@@ -19,6 +19,9 @@ options:
   - .sbss
   - .bss
   gp_value: 5066992
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  ld_align_section_vram_end: false
   migrate_rodata_to_functions: true
   use_legacy_include_asm: false
 segments:

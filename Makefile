@@ -39,5 +39,5 @@ build/%.cpp.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-build/SLUS_215.90.elf: $(OBJS)
+build/SLUS_215.90.elf: $(OBJS) SLUS_215.90.ld
 	$(LD) $(LDFLAGS) $(OBJS) -o $@
