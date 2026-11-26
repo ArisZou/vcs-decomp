@@ -23,10 +23,16 @@ SECTIONS
         FILL(0x00000000);
         main_TEXT_START = .;
         build/asm/main.s.o(.text);
+        build/src/dummy_object.cpp.o(.text);
+        build/src/starter.cpp.o(.text);
+        build/asm/main_00102f18.s.o(.text);
         main_TEXT_END = .;
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
         build/asm/main.s.o(.data);
+        build/src/dummy_object.cpp.o(.data);
+        build/src/starter.cpp.o(.data);
+        build/asm/main_00102f18.s.o(.data);
         build/assets/vutext.bin.o(.data);
         build/asm/data/data.data.s.o(.data);
         build/assets/vudata.bin.o(.data);
@@ -34,6 +40,9 @@ SECTIONS
         main_DATA_SIZE = ABSOLUTE(main_DATA_END - main_DATA_START);
         main_RODATA_START = .;
         build/asm/main.s.o(.rodata);
+        build/src/dummy_object.cpp.o(.rodata);
+        build/src/starter.cpp.o(.rodata);
+        build/asm/main_00102f18.s.o(.rodata);
         build/asm/data/rodata.rodata.s.o(.rodata);
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
@@ -49,6 +58,9 @@ SECTIONS
         . = 0x004CD700 - 0x004CD100;
         main_BSS_START = .;
         build/asm/main.s.o(.bss);
+        build/src/dummy_object.cpp.o(.bss);
+        build/src/starter.cpp.o(.bss);
+        build/asm/main_00102f18.s.o(.bss);
         build/asm/data/bss.bss.s.o(.bss);
         main_BSS_END = .;
         main_BSS_SIZE = ABSOLUTE(main_BSS_END - main_BSS_START);

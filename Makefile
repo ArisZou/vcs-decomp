@@ -1,10 +1,10 @@
 AS      := tools/binutils/ee-as
 LD      := tools/binutils/ee-ld
 OBJCOPY := tools/binutils/ee-objcopy
-CXX     := tools/compiler/ee-gcc3.2/bin/ee-g++
+CXX     := wibo tools/compiler/ee-gcc2.95.3/bin/ee-gcc.exe
 
 ASFLAGS  := -EL -march=r5900 -mabi=eabi -Iinclude
-CXXFLAGS := -O2 -G0 -fno-exceptions -fno-rtti -march=r5900 -Iinclude
+CXXFLAGS := -x c++ -O2 -G0 -fno-exceptions -fno-rtti -fopt-stack -Iinclude
 LDFLAGS  := -EL -m elf32lr5900 --no-warn-mismatch -T SLUS_215.90.ld -T undefined_syms_auto.txt -T undefined_syms.txt -Map build/SLUS_215.90.map
 
 ASM_SRCS := $(wildcard asm/*.s asm/data/*.s)
@@ -37,7 +37,9 @@ build/%.bin.o: %.bin
 
 build/%.cpp.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLAGS) -S $< -o $@.s
+	python3 tools/fix_ee_s.py $@.s
+	$(AS) $(ASFLAGS) $@.s -o $@
 
 build/SLUS_215.90.elf: $(OBJS) SLUS_215.90.ld
 	$(LD) $(LDFLAGS) $(OBJS) -o $@

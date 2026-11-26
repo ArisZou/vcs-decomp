@@ -24,6 +24,7 @@ options:
   ld_align_section_vram_end: false
   migrate_rodata_to_functions: true
   use_legacy_include_asm: false
+  named_regs_for_c_funcs: false
 segments:
 - name: header
   type: header
@@ -38,6 +39,15 @@ segments:
   - - 4096
     - asm
     - main
+  - - 0x3B70
+    - cpp
+    - dummy_object
+  - - 0x3D18
+    - cpp
+    - starter
+  - - 0x3F18
+    - asm
+    - main_00102f18
   - - 3675472
     - bin
     - vutext
