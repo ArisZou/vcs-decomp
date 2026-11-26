@@ -8,8 +8,8 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `30,992` bytes (`0x7910`) — **0.8442%**
-- **Matched functions:** `231` / `9,559`
+- **Matched `.text` bytes:** `45,024` bytes (`0xAFE0`) — **1.2264%**
+- **Matched functions:** `288` / `9,559`
 
 ## Translation Units
 
@@ -20,17 +20,22 @@
 | [`src/starter.cpp`](src/starter.cpp) | `0x003D18`–`0x003F18` | `0x00102D18`–`0x00102F18` | `7 / 7` (`FUN_00102d18`, `FUN_00102d38`, `FUN_00102d48`, `FUN_00102d70`, `FUN_00102d80`, `FUN_00102de0`, `FUN_00102ea0`) | `512` (`0x200`) | 100% Matched |
 | [`src/lapi.cpp`](src/lapi.cpp) | `0x00A4C0`–`0x00BB68` | `0x001094C0`–`0x0010AB68` | `61 / 67` (`FUN_001094c0`–`FUN_0010ab10`; `FUN_00109de0` and 5 stripped 8B stubs in `INCLUDE_ASM`) | `5,624` (`0x15F8`) | 61/67 Matched |
 | [`src/lobject.cpp`](src/lobject.cpp) | `0x0AAA20`–`0x0AB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
+| [`src/lvm.cpp`](src/lvm.cpp) | `0x0B31D0`–`0x0B5618` | `0x001B21D0`–`0x001B4618` | `16 / 19` (`FUN_001b21d0`–`FUN_001b2cf0`, `FUN_001b2f28`; `FUN_001b2df8`, `FUN_001b3190`, `FUN_001b3350` in `INCLUDE_ASM`) | `3,728` (`0xE90`) | 16/19 Matched |
 | [`src/ltable.cpp`](src/ltable.cpp) | `0x1433C8`–`0x144350` | `0x002423C8`–`0x00243350` | `20 / 20` (`FUN_002423c8`–`FUN_002432c8`) | `3,976` (`0xF88`) | 100% Matched |
 | [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
 | [`src/lstring.cpp`](src/lstring.cpp) | `0x1C01F8`–`0x1C0588` | `0x002BF1F8`–`0x002BF588` | `4 / 4` (`FUN_002bf1f8`–`FUN_002bf508`) | `912` (`0x390`) | 100% Matched |
 | [`src/lundump.cpp`](src/lundump.cpp) | `0x1DC398`–`0x1DCEF0` | `0x002DB398`–`0x002DBEF0` | `21 / 21` (`FUN_002db398`–`FUN_002dbe88`) | `2,904` (`0xB58`) | 100% Matched |
 | [`src/ldebug.cpp`](src/ldebug.cpp) | `0x1DCEF0`–`0x1DE350` | `0x002DBEF0`–`0x002DD350` | `31 / 34` (`FUN_002dbef0`–`FUN_002dc3e8`, `FUN_002dc5d0`–`FUN_002dc7c0`, `FUN_002dccb8`–`FUN_002dd2e8`; `FUN_002dc468`, `func_002DC510`, `FUN_002dc7f8` in `INCLUDE_ASM`) | `3,640` (`0xE38`) | 31/34 Matched |
+| [`src/llex.cpp`](src/llex.cpp) | `0x1F2E98`–`0x1F47D0` | `0x002F1E98`–`0x002F37D0` | `12 / 13` (`FUN_002f1e98`–`FUN_002f2808`, `FUN_002f3058`; `FUN_002f2b98` in `INCLUDE_ASM`) | `5,240` (`0x1478`) | 12/13 Matched |
 | [`src/ldo.cpp`](src/ldo.cpp) | `0x2350F8`–`0x236298` | `0x003340F8`–`0x00335298` | `23 / 23` (`FUN_003340f8`–`FUN_003351f8`) | `4,512` (`0x11A0`) | 100% Matched |
+| [`src/lzio.cpp`](src/lzio.cpp) | `0x288278`–`0x2884A0` | `0x00387278`–`0x003874A0` | `5 / 5` (`FUN_00387278`–`FUN_00387430`) | `552` (`0x228`) | 100% Matched |
 | [`src/lmem.cpp`](src/lmem.cpp) | `0x2915F0`–`0x2917E0` | `0x003905F0`–`0x003907E0` | `2 / 2` (`FUN_003905f0`, `FUN_003906e0`) | `496` (`0x1F0`) | 100% Matched |
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`; `FUN_003a63f0` in `INCLUDE_ASM`) | `736` (`0x2E0`) | 9/10 Matched |
 | [`src/lfunc.cpp`](src/lfunc.cpp) | `0x2A7858`–`0x2A7CC8` | `0x003A6858`–`0x003A6CC8` | `11 / 11` (`FUN_003a6858`–`FUN_003a6c40`) | `1,136` (`0x470`) | 100% Matched |
 | [`src/entity.cpp`](src/entity.cpp) | `0x2C3280`–`0x2C3ED0` | `0x003C2280`–`0x003C2ED0` | `8 / 13` (`FUN_003c2280`, `FUN_003c22c0`, `FUN_003c22e0`, `FUN_003c26a0`, `FUN_003c29d0`, `FUN_003c2b88`, `FUN_003c2ca8`, `FUN_003c2d30`; `730`, `888`, `9d8`, `9e8`, `d98` in `INCLUDE_ASM`) | `1,736` (`0x6C8`) | 8/13 Matched |
+| [`src/ltm.cpp`](src/ltm.cpp) | `0x2FB130`–`0x2FB1E8` | `0x003FA130`–`0x003FA1E8` | `2 / 2` (`FUN_003fa130`, `FUN_003fa190`) | `184` (`0xB8`) | 100% Matched |
+| [`src/lgc.cpp`](src/lgc.cpp) | `0x33E9B0`–`0x33FC10` | `0x0043D9B0`–`0x0043EC10` | `22 / 24` (`FUN_0043da58`–`FUN_0043e4b0`, `FUN_0043e680`–`FUN_0043ebf0`; `FUN_0043d9b0` and `FUN_0043e5b0` in `INCLUDE_ASM`) | `4,328` (`0x10E8`) | 22/24 Matched |
 
 ## Reconstructed Types & Headers
 - [`include/common.h`](include/common.h) — Base integer/float types and `INCLUDE_ASM` macros.

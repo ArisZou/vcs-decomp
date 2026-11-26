@@ -26,6 +26,7 @@ typedef const char* (*lua_Chunkreader)(lua_State* L, void* ud, u32* sz);
 enum TMS {
     TM_INDEX,
     TM_NEWINDEX,
+    TM_USEDINDEX,
     TM_GC,
     TM_MODE,
     TM_EQ,
@@ -166,6 +167,10 @@ struct ZIO {
 #define char2int(c) ((s32)((u8)(c)))
 #define zgetc(z) (((z)->n--) > 0 ? char2int(*(z)->p++) : FUN_00387278(z))
 #define zname(z) ((z)->name)
+#define luaZ_buffer(buff) ((buff)->buffer)
+#define luaZ_sizebuffer(buff) ((buff)->buffsize)
+#define luaZ_resizebuffer(L, buff, size) \
+    (luaM_reallocvector(L, (buff)->buffer, (buff)->buffsize, size, char), (buff)->buffsize = size)
 
 struct Proto {
     GCObject* next;      // 0x00
@@ -435,6 +440,71 @@ typedef enum {
 #define setobjt2t setobj
 #define setobj2t setobj
 #define setobj2n setobj
+
+struct FuncState;
+
+#define FIRST_RESERVED 257
+
+enum RESERVED {
+    TK_AND = FIRST_RESERVED,
+    TK_BREAK,
+    TK_DO,
+    TK_ELSE,
+    TK_ELSEIF,
+    TK_END,
+    TK_FALSE,
+    TK_FOR,
+    TK_FUNCTION,
+    TK_IF,
+    TK_IN,
+    TK_LOCAL,
+    TK_NIL,
+    TK_NOT,
+    TK_OR,
+    TK_REPEAT,
+    TK_RETURN,
+    TK_THEN,
+    TK_TRUE,
+    TK_UNTIL,
+    TK_WHILE,
+    TK_NAME,
+    TK_CONCAT,
+    TK_DOTS,
+    TK_EQ,
+    TK_GE,
+    TK_LE,
+    TK_NE,
+    TK_NE2,
+    TK_NUMBER,
+    TK_STRING,
+    TK_EOS
+};
+
+#define NUM_RESERVED ((s32)(TK_WHILE - FIRST_RESERVED + 1))
+
+union SemInfo {
+    lua_Number r;
+    TString* ts;
+};
+
+struct Token {
+    s32 token;       // 0x00
+    SemInfo seminfo; // 0x04
+}; // size = 0x08
+
+struct LexState {
+    s32 current;       // 0x00
+    s32 linenumber;    // 0x04
+    s32 lastline;      // 0x08
+    Token t;           // 0x0C
+    Token lookahead;   // 0x14
+    FuncState* fs;     // 0x1C
+    lua_State* L;      // 0x20
+    ZIO* z;            // 0x24
+    Mbuffer* buff;     // 0x28
+    TString* source;   // 0x2C
+    s32 nestlevel;     // 0x30
+}; // size = 0x34
 
 #define luaM_reallocvector(L, v, oldn, n, t) \
     ((v) = (t*)FUN_003906e0(L, v, (lu_mem)(oldn) * sizeof(t), (lu_mem)(n) * sizeof(t)))

@@ -23,3 +23,9 @@
 - **`refs/reVC/src/` & `refs/re3/src/`:** *GTA: Vice City* and *GTA III* C++ source for matching Rockstar's core engine classes, field layouts, and method signatures.
 - **`ghidra_dump/decompiled.c`:** Pre-exported Ghidra C pseudocode for all 9,559 functions in `SLUS_215.90` (grep by function name or address before reading raw `.s` files).
 - **`ghidra_dump/strings.txt`:** All `.rodata` strings mapped to their referencing functions.
+
+## Token-Saving Fast Workflow (Mandatory)
+- **Before writing C++ for any translation unit:** Run `python3 tools/dump_unit.py <unit>` ONCE to get all function names, Ghidra pseudocode, and referenced strings instead of running multiple `rg`/`cat`/`sed` calls.
+- **While iterating on C++ functions:** Run `python3 tools/check_unit.py <unit>` to compile ONLY that `.o` file and diff active C++ functions. It automatically runs `make -j$(nproc) && make check` and checks SHA1 once all active C++ functions match.
+- **Keep sessions lean:** Finish 1–2 translation units, update `PROGRESS.md`, and pause cleanly so sessions can be reset without bloating context.
+

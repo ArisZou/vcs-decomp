@@ -99,6 +99,12 @@ segments:
   - - 0x1DE350
     - asm
     - main_002dd350
+  - - 0x1F2E98
+    - cpp
+    - llex
+  - - 0x1F47D0
+    - asm
+    - main_002f37d0
   - - 0x2350F8
     - cpp
     - ldo
@@ -132,6 +138,12 @@ segments:
   - - 0x2A7CC8
     - asm
     - main_003a6cc8
+  - - 0x2B3938
+    - cpp
+    - lcode
+  - - 0x2B5430
+    - asm
+    - main_003b4430
   - - 0x2C3280
     - cpp
     - entity
@@ -144,6 +156,12 @@ segments:
   - - 0x2FB1E8
     - asm
     - main_003fa1e8
+  - - 0x33E9B0
+    - cpp
+    - lgc
+  - - 0x33FC10
+    - asm
+    - main_0043ec10
   - - 3675472
     - bin
     - vutext
