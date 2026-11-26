@@ -54,6 +54,36 @@ segments:
   - - 0x3F18
     - asm
     - main_00102f18
+  - - 0xAAA20
+    - cpp
+    - lobject
+  - - 0xAB090
+    - asm
+    - main_001aa090
+  - - 0x1433C8
+    - cpp
+    - ltable
+  - - 0x144350
+    - asm
+    - main_00243350
+  - - 0x1C01F8
+    - cpp
+    - lstring
+  - - 0x1C0588
+    - asm
+    - main_002bf588
+  - - 0x2350F8
+    - cpp
+    - ldo
+  - - 0x236298
+    - asm
+    - main_00335298
+  - - 0x2915F0
+    - cpp
+    - lmem
+  - - 0x2917E0
+    - asm
+    - main_003907e0
   - - 0x2A7070
     - cpp
     - placeable

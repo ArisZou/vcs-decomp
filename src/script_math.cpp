@@ -19,19 +19,13 @@ public:
             m_bCondResult = flag;
             return;
         }
-        if (m_nAndOrState >= 1 && m_nAndOrState <= 8) {
-            m_bCondResult &= flag;
-            if (m_nAndOrState == 1) {
-                m_nAndOrState = 0;
-                return;
-            }
-            m_nAndOrState--;
-        } else {
-            m_bCondResult |= flag;
-            if (m_nAndOrState < 21) {
-                m_nAndOrState = 0;
-                return;
-            }
+        if (m_nAndOrState-- <= 8) {
+            m_bCondResult = m_bCondResult && flag;
+            return;
+        }
+        m_bCondResult = m_bCondResult ? 1 : (u8)flag;
+        if (m_nAndOrState < 21) {
+            m_nAndOrState = 0;
         }
     }
 };
@@ -47,11 +41,15 @@ public:
     f32 x, y;
     inline CVector2D() {}
     inline CVector2D(f32 x, f32 y) : x(x), y(y) {}
+    inline CVector2D(const CVector2D& o) : x(o.x), y(o.y) {}
     inline f32 Magnitude() const { return Sqrt(x * x + y * y); }
-} __attribute__((aligned(16)));
+};
 
 static inline CVector2D operator-(const CVector2D& left, const CVector2D& right) {
-    return CVector2D(left.x - right.x, left.y - right.y);
+    CVector2D r;
+    r.x = left.x - right.x;
+    r.y = left.y - right.y;
+    return r;
 }
 
 static inline f32 DotProduct2D(const CVector2D& v1, const CVector2D& v2) {
@@ -107,12 +105,17 @@ s64 FUN_00100080(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
 s64 FUN_001000c0(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     SetFloatParam(0, Sqrt(GET_FLOAT_PARAM(0)));
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/script_math", FUN_001000c0);
+#endif
 
 s64 FUN_00100138(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
@@ -162,13 +165,16 @@ s64 FUN_001003f0(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
 s64 FUN_00100470(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
-    f32 x1 = GET_FLOAT_PARAM(0);
-    f32 y1 = GET_FLOAT_PARAM(1);
-    f32 x2 = GET_FLOAT_PARAM(2);
-    f32 y2 = GET_FLOAT_PARAM(3);
-    CVector2D diff = CVector2D(x1, y1) - CVector2D(x2, y2);
+    CVector2D v1;
+    v1.x = GET_FLOAT_PARAM(0);
+    v1.y = GET_FLOAT_PARAM(1);
+    CVector2D v2;
+    v2.x = GET_FLOAT_PARAM(2);
+    v2.y = GET_FLOAT_PARAM(3);
+    CVector2D diff = v1 - v2;
     SetFloatParam(0, diff.Magnitude());
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
@@ -189,6 +195,11 @@ s64 FUN_00100530(CRunningScript* script) {
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100470);
+INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100530);
+#endif
 
 s64 FUN_00100628(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
@@ -223,13 +234,18 @@ s64 FUN_00100780(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
 s64 FUN_00100808(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    D_0050DEF8[0] = (D_0050DEF8[0] |= D_0050DEF8[1]);
-    D_0050DEF8[1] = D_0050DEF8[0];
+    s32 a = D_0050DEF8[0];
+    D_0050DEF8[1] |= a;
+    D_0050DEF8[0] = D_0050DEF8[1];
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100808);
+#endif
 
 s64 FUN_00100888(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
@@ -238,6 +254,7 @@ s64 FUN_00100888(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
 s64 FUN_00100908(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     if ((D_0050DEF8[1] & D_0050DEF8[0]) != 0) {
@@ -247,5 +264,8 @@ s64 FUN_00100908(CRunningScript* script) {
     }
     return 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100908);
+#endif
 
 }

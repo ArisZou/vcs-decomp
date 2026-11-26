@@ -5,6 +5,8 @@ CXX     := wibo tools/compiler/ee-gcc2.95.3/bin/ee-gcc.exe
 
 ASFLAGS  := -EL -march=r5900 -mabi=eabi -Iinclude
 CXXFLAGS := -x c++ -O2 -G0 -fno-exceptions -fno-rtti -fopt-stack -Iinclude
+
+build/src/ltable.cpp.o: CXXFLAGS += -ffast-math
 LDFLAGS  := -EL -m elf32lr5900 --no-warn-mismatch -T SLUS_215.90.ld -T undefined_syms_auto.txt -T undefined_syms.txt -Map build/SLUS_215.90.map
 
 ASM_SRCS := $(wildcard asm/*.s asm/data/*.s)
