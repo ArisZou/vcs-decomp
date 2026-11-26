@@ -1,7 +1,5 @@
 #include "lua_core.h"
 
-#define setsvalue2s(obj, x) \
-    { TObject* i_o = (obj); i_o->tt = LUA_TSTRING; i_o->value.gc = (GCObject*)(x); }
 #define incr_top(L) \
     { if ((char*)(L)->stack_last - (char*)(L)->top <= (s32)sizeof(TObject)) FUN_00334488(L, 1); (L)->top++; }
 

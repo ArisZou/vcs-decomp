@@ -26,9 +26,11 @@ struct SParser {
 #define incr_top(L) { luaD_checkstack(L, 1); (L)->top++; }
 #define luaC_checkGC(L) { if (G(L)->nblocks >= G(L)->GCthreshold) FUN_0043eba0(L); }
 #define luaZ_initbuffer(L, buff) ((buff)->buffer = NULL, (buff)->buffsize = 0)
-#define luaZ_freebuffer(L, buff) FUN_003906e0(L, (buff)->buffer, (buff)->buffsize, 0), (buff)->buffsize = 0
+#define luaZ_freebuffer(L, buff) (luaM_reallocvector(L, (buff)->buffer, (buff)->buffsize, 0, char), (buff)->buffsize = 0)
 
+#ifndef GETARG_C
 #define GETARG_C(i) ((s32)(((i) >> 6) & 0x1ff))
+#endif
 #define TM_CALL 15
 
 extern "C" {
@@ -58,9 +60,9 @@ extern "C" {
     Proto* FUN_002dbe88(lua_State* L, ZIO* z, Mbuffer* buff);
     void FUN_0043eba0(lua_State* L);
     u32 FUN_0045d680(const char* s);
-    s32 FUN_0045d070(jmp_buf env);
-    void FUN_0045d0d8(jmp_buf env, s32 val);
-    void FUN_004438e8(s32 status);
+    s32 setjmp(jmp_buf env);
+    __attribute__((noreturn)) void FUN_0045d0d8(jmp_buf env, s32 val);
+    __attribute__((noreturn)) void FUN_004438e8(s32 status);
 
     void FUN_003343e8(lua_State* L, s32 newsize);
     void FUN_00334488(lua_State* L, s32 n);
@@ -96,7 +98,7 @@ extern "C" {
         lj.status = 0;
         lj.previous = L->errorJmp;
         L->errorJmp = &lj;
-        if (FUN_0045d070(lj.b) == 0) {
+        if (setjmp(lj.b) == 0) {
             (*f)(L, ud);
         }
         L->errorJmp = lj.previous;
@@ -312,21 +314,22 @@ extern "C" {
     }
 
     static void FUN_00334d00(lua_State* L, void* ud) {
-        StkId firstArg = L->top - (*(s32*)ud);
+        StkId firstResult;
+        s32 nargs = *(s32*)ud;
         CallInfo* ci = L->ci;
         if (ci == L->base_ci) {
-            FUN_003348d0(L, firstArg - 1);
-        } else if ((ci->state & CI_C) == 0) {
-            ci->state &= ~CI_YIELD;
-        } else {
+            FUN_003348d0(L, L->top - (nargs + 1));
+        } else if (ci->state & CI_C) {
             s32 nresults;
             nresults = GETARG_C(*((ci - 1)->u.l.savedpc - 1)) - 1;
-            FUN_00334b58(L, nresults, firstArg);
+            FUN_00334b58(L, nresults, L->top - nargs);
             if (nresults >= 0) L->top = L->ci->top;
+        } else {
+            ci->state &= ~CI_YIELD;
         }
-        firstArg = FUN_001b3350(L);
-        if (firstArg != NULL) {
-            FUN_00334b58(L, LUA_MULTRET, firstArg);
+        firstResult = FUN_001b3350(L);
+        if (firstResult != NULL) {
+            FUN_00334b58(L, LUA_MULTRET, firstResult);
         }
     }
 

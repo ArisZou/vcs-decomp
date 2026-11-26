@@ -8,8 +8,8 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `13,688` bytes (`0x3578`) — **0.3728%**
-- **Matched functions:** `88` / `9,559`
+- **Matched `.text` bytes:** `30,992` bytes (`0x7910`) — **0.8442%**
+- **Matched functions:** `231` / `9,559`
 
 ## Translation Units
 
@@ -18,9 +18,14 @@
 | [`src/script_math.cpp`](src/script_math.cpp) | `0x001080`–`0x0019F8` | `0x00100080`–`0x001009F8` | `11 / 16` (`FUN_00100080`, `138`, `1d0`, `278`, `2f8`, `378`, `3f0`, `628`, `6c8`, `780`, `888`; `0c0`, `470`, `530`, `808`, `908` in `INCLUDE_ASM`) | `1,496` (`0x5D8`) | 11/16 Matched |
 | [`src/dummy_object.cpp`](src/dummy_object.cpp) | `0x003B70`–`0x003D18` | `0x00102B70`–`0x00102D18` | `4 / 4` (`FUN_00102b70`, `FUN_00102ba8`, `FUN_00102c68`, `FUN_00102cc0`) | `424` (`0x1A8`) | 100% Matched |
 | [`src/starter.cpp`](src/starter.cpp) | `0x003D18`–`0x003F18` | `0x00102D18`–`0x00102F18` | `7 / 7` (`FUN_00102d18`, `FUN_00102d38`, `FUN_00102d48`, `FUN_00102d70`, `FUN_00102d80`, `FUN_00102de0`, `FUN_00102ea0`) | `512` (`0x200`) | 100% Matched |
-| [`src/lobject.cpp`](src/lobject.cpp) | `0x0AA20`–`0xAB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
+| [`src/lapi.cpp`](src/lapi.cpp) | `0x00A4C0`–`0x00BB68` | `0x001094C0`–`0x0010AB68` | `61 / 67` (`FUN_001094c0`–`FUN_0010ab10`; `FUN_00109de0` and 5 stripped 8B stubs in `INCLUDE_ASM`) | `5,624` (`0x15F8`) | 61/67 Matched |
+| [`src/lobject.cpp`](src/lobject.cpp) | `0x0AAA20`–`0x0AB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
 | [`src/ltable.cpp`](src/ltable.cpp) | `0x1433C8`–`0x144350` | `0x002423C8`–`0x00243350` | `20 / 20` (`FUN_002423c8`–`FUN_002432c8`) | `3,976` (`0xF88`) | 100% Matched |
+| [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
 | [`src/lstring.cpp`](src/lstring.cpp) | `0x1C01F8`–`0x1C0588` | `0x002BF1F8`–`0x002BF588` | `4 / 4` (`FUN_002bf1f8`–`FUN_002bf508`) | `912` (`0x390`) | 100% Matched |
+| [`src/lundump.cpp`](src/lundump.cpp) | `0x1DC398`–`0x1DCEF0` | `0x002DB398`–`0x002DBEF0` | `21 / 21` (`FUN_002db398`–`FUN_002dbe88`) | `2,904` (`0xB58`) | 100% Matched |
+| [`src/ldebug.cpp`](src/ldebug.cpp) | `0x1DCEF0`–`0x1DE350` | `0x002DBEF0`–`0x002DD350` | `31 / 34` (`FUN_002dbef0`–`FUN_002dc3e8`, `FUN_002dc5d0`–`FUN_002dc7c0`, `FUN_002dccb8`–`FUN_002dd2e8`; `FUN_002dc468`, `func_002DC510`, `FUN_002dc7f8` in `INCLUDE_ASM`) | `3,640` (`0xE38`) | 31/34 Matched |
+| [`src/ldo.cpp`](src/ldo.cpp) | `0x2350F8`–`0x236298` | `0x003340F8`–`0x00335298` | `23 / 23` (`FUN_003340f8`–`FUN_003351f8`) | `4,512` (`0x11A0`) | 100% Matched |
 | [`src/lmem.cpp`](src/lmem.cpp) | `0x2915F0`–`0x2917E0` | `0x003905F0`–`0x003907E0` | `2 / 2` (`FUN_003905f0`, `FUN_003906e0`) | `496` (`0x1F0`) | 100% Matched |
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`; `FUN_003a63f0` in `INCLUDE_ASM`) | `736` (`0x2E0`) | 9/10 Matched |
@@ -38,4 +43,4 @@
 - [`include/CEntity.h`](include/CEntity.h) — `CEntity` (`0x60` bytes, inherits `CPlaceable`) and `CDummy`.
 - [`include/CDummyObject.h`](include/CDummyObject.h) — `CDummyObject` (inherits `CDummy`).
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
-- [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Node`, `Table`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`).
+- [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).

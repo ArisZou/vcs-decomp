@@ -21,6 +21,26 @@ struct UpVal;
 typedef s32 (*lua_CFunction)(lua_State* L);
 typedef void (*lua_Hook)(lua_State* L, lua_Debug* ar);
 typedef void (*Pfunc)(lua_State* L, void* ud);
+typedef const char* (*lua_Chunkreader)(lua_State* L, void* ud, u32* sz);
+
+enum TMS {
+    TM_INDEX,
+    TM_NEWINDEX,
+    TM_GC,
+    TM_MODE,
+    TM_EQ,
+    TM_ADD,
+    TM_SUB,
+    TM_MUL,
+    TM_DIV,
+    TM_POW,
+    TM_UNM,
+    TM_LT,
+    TM_LE,
+    TM_CONCAT,
+    TM_CALL,
+    TM_N
+};
 
 union Value {
     GCObject* gc;
@@ -67,9 +87,8 @@ struct stringtable {
 
 struct Mbuffer {
     char* buffer;     // 0x00
-    u32 n;            // 0x04
-    u32 buffsize;     // 0x08
-}; // size = 0x0C
+    u32 buffsize;     // 0x04
+}; // size = 0x08
 
 struct Node {
     TObject i_key;    // 0x00
@@ -127,6 +146,27 @@ union Closure {
     LClosure l;
 };
 
+struct LocVar {
+    TString* varname;    // 0x00
+    s32 startpc;         // 0x04
+    s32 endpc;           // 0x08
+}; // size = 0x0C
+
+struct ZIO {
+    u32 n;                   // 0x00
+    const char* p;           // 0x04
+    lua_Chunkreader reader;  // 0x08
+    void* data;              // 0x0C
+    const char* name;        // 0x10
+}; // size = 0x14
+
+#define LUA_MINBUFFER 32
+
+#define EOZ (-1)
+#define char2int(c) ((s32)((u8)(c)))
+#define zgetc(z) (((z)->n--) > 0 ? char2int(*(z)->p++) : FUN_00387278(z))
+#define zname(z) ((z)->name)
+
 struct Proto {
     GCObject* next;      // 0x00
     lu_byte tt;          // 0x04
@@ -135,7 +175,7 @@ struct Proto {
     Instruction* code;   // 0x0C
     Proto** p;           // 0x10
     s32* lineinfo;       // 0x14
-    void* locvars;       // 0x18
+    LocVar* locvars;     // 0x18
     TString** upvalues;  // 0x1C
     TString* source;     // 0x20
     s32 sizeupvalues;    // 0x24
@@ -200,6 +240,7 @@ struct global_State {
     TObject _defaultmeta; // 0x4C
     lua_State* mainthread;// 0x54
     Node dummynode[1];    // 0x58
+    TString* tmname[TM_N];// 0x6C
 };
 
 struct lua_longjmp;
@@ -234,9 +275,13 @@ struct lua_State {
 
 #define G(L) ((L)->l_G)
 #define gt(L) (&(L)->_gt)
+#define registry(L) (&G(L)->_registry)
 #define defaultmeta(L) (&G(L)->_defaultmeta)
 #define valtogco(v) ((GCObject*)(v))
 
+#define LUA_REGISTRYINDEX (-10000)
+#define LUA_GLOBALSINDEX  (-10001)
+#define LUA_TNONE          (-1)
 #define LUA_TNIL           0
 #define LUA_TBOOLEAN       1
 #define LUA_TLIGHTUSERDATA 2
@@ -255,10 +300,81 @@ struct lua_State {
 #define LUA_ERRERR    5
 
 #define LUA_MINSTACK   20
+#define LUA_MAXCSTACK  2048
+#define MAX_LUMEM      ((lu_mem)(~(lu_mem)0))
 #define LUA_MAXCALLS   4096
 #define LUA_MAXCCALLS  200
 #define LUA_MULTRET    (-1)
 #define EXTRA_STACK    5
+#define MAXSTACK       250
+#define LUA_IDSIZE     60
+
+#define SIZE_C         9
+#define SIZE_B         9
+#define SIZE_Bx        (SIZE_C + SIZE_B)
+#define SIZE_A         8
+#define SIZE_OP        6
+#define POS_OP         0
+#define POS_C          (POS_OP + SIZE_OP)
+#define POS_B          (POS_C + SIZE_C)
+#define POS_Bx         POS_C
+#define POS_A          (POS_B + SIZE_B)
+
+#define MASK1(n, p)    ((~((~(Instruction)0) << (n))) << (p))
+#define MASK0(n, p)    (~MASK1(n, p))
+
+typedef enum {
+    OP_MOVE,
+    OP_LOADK,
+    OP_LOADBOOL,
+    OP_LOADNIL,
+    OP_GETUPVAL,
+    OP_GETGLOBAL,
+    OP_GETTABLE,
+    OP_SETGLOBAL,
+    OP_SETUPVAL,
+    OP_SETTABLE,
+    OP_NEWTABLE,
+    OP_SELF,
+    OP_ADD,
+    OP_SUB,
+    OP_MUL,
+    OP_DIV,
+    OP_POW,
+    OP_UNM,
+    OP_NOT,
+    OP_CONCAT,
+    OP_JMP,
+    OP_EQ,
+    OP_LT,
+    OP_LE,
+    OP_TEST,
+    OP_CALL,
+    OP_TAILCALL,
+    OP_RETURN,
+    OP_FORLOOP,
+    OP_TFORLOOP,
+    OP_TFORPREP,
+    OP_SETLIST,
+    OP_SETLISTO,
+    OP_CLOSE,
+    OP_CLOSURE
+} OpCode;
+
+#define GET_OPCODE(i)  ((OpCode)((i) & MASK1(SIZE_OP, 0)))
+#define GETARG_A(i)    ((s32)((i) >> POS_A))
+#define GETARG_B(i)    ((s32)(((i) >> POS_B) & MASK1(SIZE_B, 0)))
+#define GETARG_C(i)    ((s32)(((i) >> POS_C) & MASK1(SIZE_C, 0)))
+#define GETARG_Bx(i)   ((s32)(((i) >> POS_Bx) & MASK1(SIZE_Bx, 0)))
+
+#define getstr(ts)         ((const char*)((ts) + 1))
+#define svalue(o)          getstr(tsvalue(o))
+#define ci_func(ci)        (clvalue((ci)->base - 1))
+#define pcRel(pc, p)       ((s32)((pc) - (p)->code) - 1)
+#define getline(f, pc)     (((f)->lineinfo) ? (f)->lineinfo[pc] : 0)
+#define resethookcount(L)  ((L)->hookcount = (L)->basehookcount)
+#define savestack(L, p)    ((char*)(p) - (char*)(L)->stack)
+#define restorestack(L, n) ((TObject*)((char*)(L)->stack + (n)))
 
 #define LUA_HOOKCALL    0
 #define LUA_HOOKRET     1
@@ -283,24 +399,37 @@ struct lua_State {
 #define ttisnil(o) (ttype(o) == LUA_TNIL)
 #define ttisnumber(o) (ttype(o) == LUA_TNUMBER)
 #define ttisstring(o) (ttype(o) == LUA_TSTRING)
+#define ttistable(o) (ttype(o) == LUA_TTABLE)
 #define ttisfunction(o) (ttype(o) == LUA_TFUNCTION)
+#define ttisuserdata(o) (ttype(o) == LUA_TUSERDATA)
+#define ttislightuserdata(o) (ttype(o) == LUA_TLIGHTUSERDATA)
+#define ttisthread(o) (ttype(o) == LUA_TTHREAD)
+#define iscfunction(o) (ttype(o) == LUA_TFUNCTION && clvalue(o)->c.isC)
+#define isLfunction(o) (ttype(o) == LUA_TFUNCTION && !clvalue(o)->c.isC)
+#define l_isfalse(o) (ttisnil(o) || (ttype(o) == LUA_TBOOLEAN && bvalue(o) == 0))
 
 #define gcvalue(o) ((o)->value.gc)
 #define pvalue(o) ((o)->value.p)
 #define nvalue(o) ((o)->value.n)
 #define tsvalue(o) ((TString*)(o)->value.gc)
+#define uvalue(o) ((Udata*)(o)->value.gc)
 #define clvalue(o) ((Closure*)(o)->value.gc)
 #define hvalue(o) ((Table*)(o)->value.gc)
 #define bvalue(o) ((o)->value.b)
+#define thvalue(o) ((lua_State*)(o)->value.gc)
 
 #define setnilvalue(obj) ((obj)->tt = LUA_TNIL)
 #define setnvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TNUMBER; i_o->value.n = (x); }
 #define setbvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TBOOLEAN; i_o->value.b = (x); }
+#define setpvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TLIGHTUSERDATA; i_o->value.p = (x); }
 #define setsvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TSTRING; i_o->value.gc = (GCObject*)(x); }
 #define sethvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TTABLE; i_o->value.gc = (GCObject*)(x); }
 #define setclvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TFUNCTION; i_o->value.gc = (GCObject*)(x); }
+#define setthvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TTHREAD; i_o->value.gc = (GCObject*)(x); }
+#define setuvalue(obj, x) { TObject* i_o = (obj); i_o->tt = LUA_TUSERDATA; i_o->value.gc = (GCObject*)(x); }
 #define setobj(obj1, obj2) { const TObject* o2 = (obj2); TObject* o1 = (obj1); o1->tt = o2->tt; o1->value = o2->value; }
 #define setsvalue2s setsvalue
+#define setsvalue2n setsvalue
 #define setobjs2s setobj
 #define setobj2s setobj
 #define setobjt2t setobj

@@ -54,30 +54,63 @@ segments:
   - - 0x3F18
     - asm
     - main_00102f18
+  - - 0xA4C0
+    - cpp
+    - lapi
+  - - 0xBB68
+    - asm
+    - main_0010ab68
   - - 0xAAA20
     - cpp
     - lobject
   - - 0xAB090
     - asm
     - main_001aa090
+  - - 0xB31D0
+    - cpp
+    - lvm
+  - - 0xB5618
+    - asm
+    - main_001b4618
   - - 0x1433C8
     - cpp
     - ltable
   - - 0x144350
     - asm
     - main_00243350
+  - - 0x163CE8
+    - cpp
+    - lstate
+  - - 0x163F78
+    - asm
+    - main_00262f78
   - - 0x1C01F8
     - cpp
     - lstring
   - - 0x1C0588
     - asm
     - main_002bf588
+  - - 0x1DC398
+    - cpp
+    - lundump
+  - - 0x1DCEF0
+    - cpp
+    - ldebug
+  - - 0x1DE350
+    - asm
+    - main_002dd350
   - - 0x2350F8
     - cpp
     - ldo
   - - 0x236298
     - asm
     - main_00335298
+  - - 0x288278
+    - cpp
+    - lzio
+  - - 0x2884A0
+    - asm
+    - main_003874a0
   - - 0x2915F0
     - cpp
     - lmem
@@ -105,6 +138,12 @@ segments:
   - - 0x2C3ED0
     - asm
     - main_003c2ed0
+  - - 0x2FB130
+    - cpp
+    - ltm
+  - - 0x2FB1E8
+    - asm
+    - main_003fa1e8
   - - 3675472
     - bin
     - vutext
