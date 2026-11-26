@@ -1,0 +1,3814 @@
+
+;; Function void var_if(CDummy *)
+
+;; Reorg pass #1:
+;; Reorg function #0
+;; 12 insns needing delay slots
+;; 1 got 0 delays, 11 got 1 delays
+;; Reorg function #1
+;; 1 insns needing delay slots
+;; 1 got 1 delays
+;; Reorg pass #2:
+;; Reorg function #0
+;; 0 insns needing delay slots
+;; 
+;; Reorg function #1
+;; 0 insns needing delay slots
+;; 
+(note 2 0 3 "" NOTE_INSN_DELETED)
+
+(note 3 2 6 "" NOTE_INSN_DELETED)
+
+(note 6 3 7 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 7 6 9 "" NOTE_INSN_DELETED)
+
+(note 9 7 10 0 NOTE_INSN_BLOCK_BEG)
+
+(note 10 9 12 "" NOTE_INSN_DELETED)
+
+(note 12 10 23 "" NOTE_INSN_DELETED)
+
+(note 23 12 37 "" NOTE_INSN_DELETED)
+
+(note 37 23 38 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 38 37 44 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 44 38 402 "" NOTE_INSN_DELETED)
+
+(note 402 44 51 "" NOTE_INSN_DELETED)
+
+(note/i 51 402 53 0 NOTE_INSN_BLOCK_END)
+
+(note 53 51 54 0 NOTE_INSN_BLOCK_END)
+
+(note 54 53 68 "" NOTE_INSN_DELETED)
+
+(note 68 54 69 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 69 68 70 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 70 69 82 "" NOTE_INSN_DELETED)
+
+(note/i 82 70 84 0 NOTE_INSN_BLOCK_END)
+
+(note 84 82 85 0 NOTE_INSN_BLOCK_END)
+
+(note 85 84 102 "" NOTE_INSN_DELETED)
+
+(note 102 85 103 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 103 102 104 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 104 103 116 "" NOTE_INSN_DELETED)
+
+(note/i 116 104 118 0 NOTE_INSN_BLOCK_END)
+
+(note 118 116 119 0 NOTE_INSN_BLOCK_END)
+
+(note 119 118 133 "" NOTE_INSN_DELETED)
+
+(note 133 119 134 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 134 133 135 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 135 134 147 "" NOTE_INSN_DELETED)
+
+(note/i 147 135 149 0 NOTE_INSN_BLOCK_END)
+
+(note 149 147 150 0 NOTE_INSN_BLOCK_END)
+
+(note 150 149 164 "" NOTE_INSN_DELETED)
+
+(note 164 150 165 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 165 164 166 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 166 165 178 "" NOTE_INSN_DELETED)
+
+(note/i 178 166 180 0 NOTE_INSN_BLOCK_END)
+
+(note 180 178 181 0 NOTE_INSN_BLOCK_END)
+
+(note 181 180 198 "" NOTE_INSN_DELETED)
+
+(note 198 181 199 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 199 198 200 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 200 199 212 "" NOTE_INSN_DELETED)
+
+(note/i 212 200 214 0 NOTE_INSN_BLOCK_END)
+
+(note 214 212 216 0 NOTE_INSN_BLOCK_END)
+
+(note 216 214 217 0 NOTE_INSN_BLOCK_BEG)
+
+(note 217 216 483 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 483 217 546 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 546 483 569 "" NOTE_INSN_DELETED)
+
+(note 569 546 536 "" NOTE_INSN_PROLOGUE_END)
+
+(note 536 569 548 "" NOTE_INSN_DELETED)
+
+(insn/f:TI 548 536 550 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 112 [0x70]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 550 548 552 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)
+        (reg:DI 16 s0)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn/f:TI 552 550 558 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)
+        (reg:DI 17 s1)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn/f:TI 558 552 560 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)
+        (reg:DI 20 s4)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn/f:TI 560 558 518 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)
+        (reg:DI 21 s5)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn 518 560 564 (set (reg/v:SI 20 s4)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 558 (nil))
+    (nil))
+
+(insn/f:TI 564 518 5 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)
+        (reg:DI 23 s7)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn 5 564 554 (set (reg/v:SI 21 s5)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 560 (nil))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(insn/f:TI 554 5 18 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)
+        (reg:DI 18 s2)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn 18 554 556 (set (reg:SI 4 a0)
+        (reg:SI 29 sp)) 253 {movsi_internal2} (insn_list 548 (insn_list:REG_DEP_ANTI 5 (nil)))
+    (nil))
+
+(insn/f:TI 556 18 20 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)
+        (reg:DI 19 s3)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn 20 556 562 (set (reg:SI 5 a1)
+        (reg/v:SI 21 s5)) 253 {movsi_internal2} (insn_list 5 (nil))
+    (nil))
+
+(insn/f:TI 562 20 566 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)
+        (reg:DI 22 s6)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn/f:TI 566 562 568 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)
+        (reg:DI 30 $fp)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn/f:TI 568 566 14 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 548 (nil))
+    (nil))
+
+(insn:TI 14 568 16 (set (reg:SI 3 v1)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 92 [0x5c])) 0)) 253 {movsi_internal2} (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 566 (insn_list 568 (insn_list 5 (insn_list 5 (nil)))))))))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 92 [0x5c])) 0)
+        (nil)))
+
+(insn:TI 16 14 597 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 3 v1)
+                (const_int 44 [0x2c])) 0)) 253 {movsi_internal2} (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 566 (insn_list 568 (insn_list 14 (insn_list 14 (nil)))))))))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 597 16 26 (sequence[ 
+            (call_insn:TI 22 16 530 (parallel[ 
+                        (call (mem:SI (reg:SI 2 v0) 0)
+                            (const_int 0 [0x0]))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 480 {call_internal1} (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list:REG_DEP_ANTI 566 (insn_list:REG_DEP_ANTI 568 (insn_list 18 (insn_list 20 (insn_list 16 (insn_list:REG_DEP_ANTI 14 (insn_list 16 (insn_list 18 (insn_list 20 (nil)))))))))))))))))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_DEAD (reg:SI 2 v0)
+                            (expr_list:REG_UNUSED (reg:SI 31 ra)
+                                (nil)))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 530 22 26 (set (reg/v:SI 23 s7)
+                    (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 564 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+(insn:TI 26 597 394 (set (reg:SF 39 $f7)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)) 282 {movsf_internal1} (insn_list 548 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)
+        (nil)))
+
+(insn 394 26 57 (set (reg:SI 3 v1)
+        (const_int 49 [0x31])) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 14 (insn_list:REG_DEP_ANTI 16 (insn_list:REG_DEP_ANTI 22 (nil))))
+    (expr_list:REG_EQUIV (const_int 49 [0x31])
+        (nil)))
+
+(insn:TI 57 394 39 (set (reg:SF 35 $f3)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)) 282 {movsf_internal1} (insn_list 548 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)
+        (nil)))
+
+(insn/i 39 57 28 (set (reg/v:SI 12 t4)
+        (const_int 49 [0x31])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 22 (nil))
+    (nil))
+
+(insn:TI 28 39 514 (set (reg:SF 32 $f0)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])
+        (nil)))
+
+(insn 514 28 122 (set (reg/v:SI 15 t7)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 394 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (nil))))
+    (nil))
+
+(insn:TI 122 514 91 (set (reg:SF 36 $f4)
+        (mem/s:SF (reg:SI 29 sp) 0)) 282 {movsf_internal1} (insn_list 548 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (reg:SI 29 sp) 0)
+        (nil)))
+
+(insn 91 122 153 (set (reg:SF 38 $f6)
+        (plus:SF (reg:SF 39 $f7)
+            (reg:SF 35 $f3))) 1 {addsf3} (insn_list 26 (insn_list 57 (insn_list 26 (insn_list 57 (insn_list:REG_DEP_ANTI 22 (nil))))))
+    (nil))
+
+(insn:TI 153 91 30 (set (reg:SF 37 $f5)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)) 282 {movsf_internal1} (insn_list 548 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)
+        (nil)))
+
+(insn 30 153 61 (set (reg:SF 39 $f7)
+        (mult:SF (reg:SF 39 $f7)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 91 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 26 (insn_list 28 (nil))))))
+    (nil))
+
+(insn:TI 61 30 93 (set (reg:SF 35 $f3)
+        (mult:SF (reg:SF 35 $f3)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 91 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 57 (nil)))))
+    (nil))
+
+(insn 93 61 187 (set (reg:SF 41 $f9)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])
+        (nil)))
+
+(insn:TI 187 93 32 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 36 $f4)
+            (reg:SF 37 $f5))) 1 {addsf3} (insn_list 122 (insn_list 153 (insn_list 122 (insn_list 153 (insn_list:REG_DEP_ANTI 22 (nil))))))
+    (nil))
+
+(insn 32 187 157 (set (reg:SF 33 $f1)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])
+        (nil)))
+
+(insn:TI 157 32 128 (set (reg:SF 37 $f5)
+        (mult:SF (reg:SF 37 $f5)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 187 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 153 (nil)))))
+    (nil))
+
+(insn 128 157 126 (set (reg:SF 34 $f2)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])
+        (nil)))
+
+(insn:TI 126 128 502 (set (reg:SF 36 $f4)
+        (mult:SF (reg:SF 36 $f4)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 187 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 122 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 32 $f0)
+        (nil)))
+
+(insn 502 126 95 (set (reg/v:SI 16 s0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 550 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (nil))))
+    (nil))
+
+(insn:TI 95 502 511 (set (reg:SF 38 $f6)
+        (mult:SF (reg:SF 38 $f6)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 91 (insn_list:REG_DEP_ANTI 22 (insn_list 91 (insn_list 93 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 41 $f9)
+        (nil)))
+
+(insn 511 95 191 (set (reg/v:SI 8 t0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 394 (insn_list:REG_DEP_ANTI 22 (nil)))
+    (nil))
+
+(insn:TI 191 511 508 (set (reg:SF 40 $f8)
+        (mult:SF (reg:SF 40 $f8)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 187 (insn_list 93 (insn_list 93 (insn_list:REG_DEP_ANTI 22 (insn_list 187 (nil))))))
+    (nil))
+
+(insn 508 191 33 (set (reg/v:SI 9 t1)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 394 (insn_list:REG_DEP_ANTI 22 (nil)))
+    (nil))
+
+(insn:TI 33 508 505 (set (reg:SF 39 $f7)
+        (plus:SF (reg:SF 39 $f7)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 30 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 30 (insn_list 32 (nil))))))
+    (nil))
+
+(insn 505 33 64 (set (reg/v:SI 10 t2)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 394 (insn_list:REG_DEP_ANTI 22 (nil)))
+    (nil))
+
+(insn:TI 64 505 98 (set (reg:SF 35 $f3)
+        (plus:SF (reg:SF 35 $f3)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 61 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 61 (nil)))))
+    (nil))
+
+(insn:TI 98 64 129 (set (reg:SF 38 $f6)
+        (plus:SF (reg:SF 38 $f6)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 95 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 95 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 33 $f1)
+        (nil)))
+
+(insn:TI 129 98 160 (set (reg:SF 36 $f4)
+        (plus:SF (reg:SF 36 $f4)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 126 (insn_list:REG_DEP_ANTI 22 (insn_list 126 (insn_list 128 (nil)))))
+    (nil))
+
+(insn:TI 160 129 34 (set (reg:SF 37 $f5)
+        (plus:SF (reg:SF 37 $f5)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 157 (insn_list 128 (insn_list:REG_DEP_ANTI 22 (insn_list 157 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 34 $f2)
+        (nil)))
+
+(insn:TI 34 160 65 (parallel[ 
+            (set (reg:SI 5 a1)
+                (fix:SI (reg:SF 39 $f7)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 20 (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 33 (insn_list:REG_DEP_ANTI 22 (insn_list 33 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 39 $f7)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 65 34 194 (parallel[ 
+            (set (reg:SI 6 a2)
+                (fix:SI (reg:SF 35 $f3)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 64 (insn_list:REG_DEP_ANTI 22 (insn_list 64 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 35 $f3)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 194 65 99 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 40 $f8)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 128 (insn_list 191 (insn_list 128 (insn_list:REG_DEP_ANTI 22 (insn_list 191 (nil))))))
+    (nil))
+
+(insn:TI 99 194 397 (parallel[ 
+            (set (reg:SI 13 t5)
+                (fix:SI (reg:SF 38 $f6)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 98 (insn_list:REG_DEP_ANTI 22 (insn_list 98 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 38 $f6)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn 397 99 130 (set:SI (reg:SI 4 a0)
+        (lt:SI (reg/v:SI 12 t4)
+            (reg:SI 5 a1))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 18 (insn_list 39 (insn_list 34 (insn_list:REG_DEP_ANTI 22 (insn_list 34 (insn_list 39 (nil)))))))
+    (nil))
+
+(insn:TI 130 397 398 (parallel[ 
+            (set (reg:SI 14 t6)
+                (fix:SI (reg:SF 36 $f4)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 129 (insn_list:REG_DEP_ANTI 22 (insn_list 129 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 36 $f4)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn 398 130 161 (set:SI (reg/v:SI 12 t4)
+        (if_then_else:SI (eq (reg:SI 4 a0)
+                (const_int 0 [0x0]))
+            (reg:SI 5 a1)
+            (reg/v:SI 12 t4))) 506 {nop+1} (insn_list 397 (insn_list 34 (insn_list:REG_DEP_ANTI 22 (insn_list 39 (insn_list 397 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 5 a1)
+            (nil))))
+
+(insn:TI 161 398 409 (parallel[ 
+            (set (reg:SI 11 t3)
+                (fix:SI (reg:SF 37 $f5)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 160 (insn_list:REG_DEP_ANTI 22 (insn_list 160 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 37 $f5)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 409 161 195 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 6 a2))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 34 (insn_list:REG_DEP_OUTPUT 99 (insn_list:REG_DEP_OUTPUT 130 (insn_list:REG_DEP_OUTPUT 161 (insn_list:REG_DEP_OUTPUT 16 (insn_list 65 (insn_list:REG_DEP_ANTI 22 (insn_list 394 (insn_list 65 (nil))))))))))
+    (nil))
+
+(insn 195 409 410 (parallel[ 
+            (set (reg:SI 7 a3)
+                (fix:SI (reg:SF 40 $f8)))
+            (clobber (reg:SI 17 s1))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 126 (insn_list 194 (insn_list:REG_DEP_ANTI 22 (insn_list 194 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 40 $f8)
+        (expr_list:REG_UNUSED (reg:SI 17 s1)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 410 195 421 (set:SI (reg/v:SI 15 t7)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 6 a2)
+            (reg/v:SI 15 t7))) 506 {nop+1} (insn_list 514 (insn_list 409 (insn_list 65 (insn_list:REG_DEP_ANTI 22 (insn_list 514 (insn_list 409 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg:SI 6 a2)
+            (nil))))
+
+(insn 421 410 433 (set:SI (reg:SI 4 a0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 13 t5))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 397 (insn_list:REG_DEP_ANTI 398 (insn_list 99 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (insn_list 99 (nil)))))))
+    (nil))
+
+(insn:TI 433 421 445 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 14 t6))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 409 (insn_list:REG_DEP_ANTI 410 (insn_list 130 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (insn_list 130 (nil)))))))
+    (nil))
+
+(insn 445 433 457 (set:SI (reg:SI 5 a1)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 11 t3))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 34 (insn_list:REG_DEP_ANTI 397 (insn_list:REG_DEP_ANTI 398 (insn_list 161 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (insn_list 161 (nil))))))))
+    (nil))
+
+(insn:TI 457 445 434 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 7 a3))) 403 {slt_si} (insn_list:REG_DEP_ANTI 514 (insn_list:REG_DEP_ANTI 502 (insn_list:REG_DEP_ANTI 511 (insn_list:REG_DEP_ANTI 508 (insn_list:REG_DEP_ANTI 505 (insn_list:REG_DEP_ANTI 409 (insn_list:REG_DEP_ANTI 421 (insn_list:REG_DEP_ANTI 433 (insn_list:REG_DEP_ANTI 445 (insn_list 195 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (insn_list 195 (nil))))))))))))))
+    (nil))
+
+(insn 434 457 458 (set:SI (reg/v:SI 9 t1)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 14 t6)
+            (reg/v:SI 9 t1))) 506 {nop+1} (insn_list 508 (insn_list 433 (insn_list 130 (insn_list:REG_DEP_ANTI 22 (insn_list 508 (insn_list 433 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg:SI 14 t6)
+            (nil))))
+
+(insn:TI 458 434 401 (set:SI (reg/v:SI 16 s0)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg:SI 7 a3)
+            (reg/v:SI 16 s0))) 506 {nop+1} (insn_list 502 (insn_list 457 (insn_list 195 (insn_list:REG_DEP_ANTI 22 (insn_list 502 (insn_list 457 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (expr_list:REG_DEAD (reg:SI 7 a3)
+            (nil))))
+
+(insn 401 458 413 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 12 t4)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 433 (insn_list:REG_DEP_ANTI 434 (insn_list 398 (insn_list:REG_DEP_ANTI 22 (insn_list 398 (nil))))))
+    (nil))
+
+(insn:TI 413 401 422 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 15 t7)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_ANTI 457 (insn_list:REG_DEP_ANTI 458 (insn_list 410 (insn_list:REG_DEP_ANTI 22 (insn_list 410 (nil))))))
+    (nil))
+
+(insn 422 413 414 (set:SI (reg/v:SI 8 t0)
+        (if_then_else:SI (eq (reg:SI 4 a0)
+                (const_int 0 [0x0]))
+            (reg:SI 13 t5)
+            (reg/v:SI 8 t0))) 506 {nop+1} (insn_list 511 (insn_list 421 (insn_list 99 (insn_list:REG_DEP_ANTI 22 (insn_list 511 (insn_list 421 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 13 t5)
+            (nil))))
+
+(insn:TI 414 422 219 (set:SI (reg/v:SI 15 t7)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 15 t7)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 413 (insn_list 410 (insn_list 413 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 219 414 425 (set (reg/v:SI 20 s4)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 12 t4)
+            (reg/v:SI 20 s4))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 401 (insn_list 518 (insn_list 398 (insn_list 401 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg/v:SI 12 t4)
+            (nil))))
+
+(insn:TI 425 219 437 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 8 t0)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 401 (insn_list:REG_DEP_ANTI 219 (insn_list 422 (insn_list:REG_DEP_ANTI 22 (insn_list 422 (nil))))))
+    (nil))
+
+(insn 437 425 446 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 9 t1)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 413 (insn_list:REG_DEP_ANTI 414 (insn_list 434 (insn_list:REG_DEP_ANTI 22 (insn_list 434 (nil))))))
+    (nil))
+
+(insn:TI 446 437 426 (set:SI (reg/v:SI 10 t2)
+        (if_then_else:SI (eq (reg:SI 5 a1)
+                (const_int 0 [0x0]))
+            (reg:SI 11 t3)
+            (reg/v:SI 10 t2))) 506 {nop+1} (insn_list 505 (insn_list 445 (insn_list 161 (insn_list:REG_DEP_ANTI 22 (insn_list 505 (insn_list 445 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 5 a1)
+        (expr_list:REG_DEAD (reg:SI 11 t3)
+            (nil))))
+
+(insn 426 446 438 (set:SI (reg/v:SI 8 t0)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 8 t0)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 425 (insn_list 422 (insn_list 425 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn:TI 438 426 449 (set:SI (reg/v:SI 9 t1)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 9 t1)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 437 (insn_list 434 (insn_list 437 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 449 438 461 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 10 t2)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 425 (insn_list:REG_DEP_ANTI 426 (insn_list 446 (insn_list:REG_DEP_ANTI 22 (insn_list 446 (nil))))))
+    (nil))
+
+(insn:TI 461 449 450 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 16 s0)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 437 (insn_list:REG_DEP_ANTI 438 (insn_list 458 (insn_list:REG_DEP_ANTI 22 (insn_list 458 (nil))))))
+    (nil))
+
+(insn 450 461 462 (set:SI (reg/v:SI 23 s7)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 10 t2)
+            (reg/v:SI 23 s7))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 449 (insn_list 530 (insn_list 446 (insn_list 449 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg/v:SI 10 t2)
+            (nil))))
+
+(insn:TI 462 450 521 (set:SI (reg/v:SI 16 s0)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 16 s0)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 461 (insn_list 458 (insn_list 461 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 521 462 524 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg/v:SI 15 t7)) 253 {movsi_internal2} (insn_list 548 (insn_list 22 (insn_list 414 (nil))))
+    (nil))
+
+(insn:TI 524 521 465 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)
+        (reg/v:SI 8 t0)) 253 {movsi_internal2} (insn_list 548 (insn_list 22 (insn_list 426 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 8 t0)
+        (nil)))
+
+(insn 465 524 527 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 15 t7)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 449 (insn_list:REG_DEP_ANTI 450 (insn_list 219 (insn_list:REG_DEP_ANTI 22 (insn_list 414 (insn_list 219 (nil)))))))
+    (expr_list:REG_DEAD (reg/v:SI 15 t7)
+        (nil)))
+
+(insn:TI 527 465 605 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)
+        (reg/v:SI 9 t1)) 253 {movsi_internal2} (insn_list 548 (insn_list 22 (insn_list 438 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 9 t1)
+        (nil)))
+
+(insn 605 527 220 (sequence[ 
+            (jump_insn 466 527 533 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 387))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list:REG_DEP_ANTI 566 (insn_list:REG_DEP_ANTI 568 (insn_list:REG_DEP_ANTI 518 (insn_list:REG_DEP_ANTI 521 (insn_list:REG_DEP_ANTI 524 (insn_list:REG_DEP_ANTI 527 (insn_list:REG_DEP_ANTI 530 (insn_list:REG_DEP_ANTI 533 (insn_list 465 (insn_list:REG_DEP_ANTI 5 (insn_list:REG_DEP_ANTI 14 (insn_list:REG_DEP_ANTI 16 (insn_list:REG_DEP_ANTI 18 (insn_list:REG_DEP_ANTI 20 (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_ANTI 26 (insn_list:REG_DEP_ANTI 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 33 (insn_list:REG_DEP_ANTI 34 (insn_list:REG_DEP_ANTI 39 (insn_list:REG_DEP_ANTI 394 (insn_list:REG_DEP_ANTI 397 (insn_list:REG_DEP_ANTI 398 (insn_list:REG_DEP_ANTI 401 (insn_list:REG_DEP_ANTI 57 (insn_list:REG_DEP_ANTI 61 (insn_list:REG_DEP_ANTI 64 (insn_list:REG_DEP_ANTI 65 (insn_list:REG_DEP_ANTI 409 (insn_list:REG_DEP_ANTI 514 (insn_list:REG_DEP_ANTI 410 (insn_list:REG_DEP_ANTI 413 (insn_list:REG_DEP_ANTI 414 (insn_list:REG_DEP_ANTI 91 (insn_list:REG_DEP_ANTI 93 (insn_list:REG_DEP_ANTI 95 (insn_list:REG_DEP_ANTI 98 (insn_list:REG_DEP_ANTI 99 (insn_list:REG_DEP_ANTI 421 (insn_list:REG_DEP_ANTI 511 (insn_list:REG_DEP_ANTI 422 (insn_list:REG_DEP_ANTI 425 (insn_list:REG_DEP_ANTI 426 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 126 (insn_list:REG_DEP_ANTI 128 (insn_list:REG_DEP_ANTI 129 (insn_list:REG_DEP_ANTI 130 (insn_list:REG_DEP_ANTI 433 (insn_list:REG_DEP_ANTI 508 (insn_list:REG_DEP_ANTI 434 (insn_list:REG_DEP_ANTI 437 (insn_list:REG_DEP_ANTI 438 (insn_list:REG_DEP_ANTI 153 (insn_list:REG_DEP_ANTI 157 (insn_list:REG_DEP_ANTI 160 (insn_list:REG_DEP_ANTI 161 (insn_list:REG_DEP_ANTI 445 (insn_list:REG_DEP_ANTI 505 (insn_list:REG_DEP_ANTI 446 (insn_list:REG_DEP_ANTI 449 (insn_list:REG_DEP_ANTI 450 (insn_list:REG_DEP_ANTI 187 (insn_list:REG_DEP_ANTI 191 (insn_list:REG_DEP_ANTI 194 (insn_list:REG_DEP_ANTI 195 (insn_list:REG_DEP_ANTI 457 (insn_list:REG_DEP_ANTI 502 (insn_list:REG_DEP_ANTI 458 (insn_list:REG_DEP_ANTI 461 (insn_list:REG_DEP_ANTI 462 (insn_list:REG_DEP_ANTI 219 (insn_list 465 (nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn:TI 533 466 220 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 28 [0x1c])) 0)
+                    (reg/v:SI 16 s0)) 253 {movsi_internal2} (insn_list 548 (insn_list 22 (insn_list 462 (nil))))
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+(note 220 605 484 "" NOTE_INSN_LOOP_BEG)
+
+;; Insn is in multiple basic blocks
+(note 484 220 229 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 229 484 231 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 231 229 232 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 232 231 234 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 234 232 617 (set (reg/v:SI 18 s2)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(code_label 617 234 470 45 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(insn:TI 470 617 607 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 23 s7)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 234 (insn_list 234 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 607 470 498 (sequence[ 
+            (jump_insn 471 470 496 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 377))) 360 {branch_zero} (insn_list 470 (insn_list:REG_DEP_ANTI 234 (insn_list:REG_DEP_ANTI 496 (insn_list 470 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn 496 471 498 (set (reg:SI 30 $fp)
+                    (plus:SI (reg/v:SI 20 s4)
+                        (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 2, registers live: 18 [$18] 20 [$20] 21 [$21] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 498 607 539 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 539 498 497 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 497 539 235 (set:SI (reg:SI 22 s6)
+        (xor:SI (reg/v:SI 20 s4)
+            (reg:SI 2 v0))) 165 {xorsi3+1} (insn_list 539 (nil))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 2
+
+;; Insn is in multiple basic blocks
+(note 235 497 243 "" NOTE_INSN_LOOP_BEG)
+
+;; Start of basic block 3, registers live: 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 243 235 485 39 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 485 243 244 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 244 485 245 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 245 244 255 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 255 245 260 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 260 255 248 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 248 260 599 (set (reg:SI 4 a0)
+        (reg/v:SI 18 s2)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 599 248 254 (sequence[ 
+            (call_insn:TI 252 248 250 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00472698")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 248 (insn_list 250 (insn_list 248 (insn_list 250 (nil)))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_UNUSED (reg:SI 31 ra)
+                            (nil))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 250 252 254 (set (reg:SI 5 a1)
+                    (reg/v:SI 20 s4)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 254 599 542 (set (reg/v:SI 19 s3)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 252 (insn_list 252 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn 542 254 609 (set (reg:SI 3 v1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 28 [0x1c])) 0)) 253 {movsi_internal2} (insn_list 252 (nil))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 609 542 486 (sequence[ 
+            (jump_insn 262 542 258 (set (pc)
+                    (if_then_else (ne:SI (reg/v:SI 18 s2)
+                            (reg:SI 3 v1))
+                        (label_ref 270)
+                        (pc))) 364 {branch_equality} (insn_list 542 (insn_list:REG_DEP_ANTI 248 (insn_list:REG_DEP_ANTI 250 (insn_list:REG_DEP_ANTI 252 (insn_list:REG_DEP_ANTI 254 (insn_list:REG_DEP_ANTI 258 (nil)))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 3 v1)
+                        (nil))))
+            (insn:TI 258 262 486 (set (reg/v:SI 17 s1)
+                    (plus:SI (reg/v:SI 19 s3)
+                        (const_int 52 [0x34]))) 3 {addsi3_internal} (insn_list 254 (insn_list 254 (nil)))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 4, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 486 609 476 [bb 4] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 476 486 478 (set (reg:SI 2 v0)
+        (plus:SI (reg/v:SI 19 s3)
+            (const_int 48 [0x30]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 478 476 265 (set:SI (reg/v:SI 17 s1)
+        (if_then_else:SI (ne (reg:SI 22 s6)
+                (const_int 0 [0x0]))
+            (reg/v:SI 17 s1)
+            (reg:SI 2 v0))) 506 {nop+1} (insn_list 476 (insn_list 476 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 4
+
+;; Insn is in multiple basic blocks
+(note 265 478 267 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 267 265 270 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 5, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 270 267 487 40 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 487 270 271 [bb 5] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 271 487 280 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 280 271 284 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 284 280 288 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 288 284 294 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 294 288 601 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn 601 294 278 (sequence[ 
+            (call_insn:TI 276 294 274 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_0010b548")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 274 (insn_list 274 (nil)))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn:TI 274 276 278 (set (reg:SI 4 a0)
+                    (const_int 12 [0xc])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 12 [0xc])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 278 601 282 (set (reg/v:SI 16 s0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 276 (insn_list 276 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 282 278 286 (set (mem/s:SI (reg/v:SI 16 s0) 0)
+        (reg/v:SI 21 s5)) 253 {movsi_internal2} (insn_list 278 (insn_list:REG_DEP_ANTI 276 (insn_list 278 (nil))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 286 282 290 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 4 [0x4])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 278 (insn_list:REG_DEP_ANTI 276 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 290 286 292 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 278 (insn_list 282 (insn_list 286 (insn_list:REG_DEP_ANTI 276 (nil)))))
+    (expr_list:REG_EQUIV (mem/s:SI (reg/v:SI 17 s1) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 292 290 296 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 8 [0x8])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 290 (insn_list 278 (insn_list:REG_DEP_ANTI 276 (insn_list 290 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 296 292 610 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 290 (insn_list 282 (insn_list 286 (insn_list 292 (insn_list:REG_DEP_ANTI 276 (nil))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 610 296 299 (sequence[ 
+            (jump_insn/u 298 296 305 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 306)
+                        (pc))) 360 {branch_zero} (insn_list 296 (insn_list:REG_DEP_ANTI 274 (insn_list:REG_DEP_ANTI 276 (insn_list:REG_DEP_ANTI 278 (insn_list:REG_DEP_ANTI 282 (insn_list:REG_DEP_ANTI 286 (insn_list:REG_DEP_ANTI 290 (insn_list:REG_DEP_ANTI 292 (insn_list 296 (nil))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 305 298 299 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 4 [0x4])) 0)
+                    (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 299 610 301 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 301 299 488 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 6, registers live: 2 [$2] 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 488 301 306 [bb 6] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 7, registers live: 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 306 488 489 41 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 489 306 308 [bb 7] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 308 489 311 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 311 308 320 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 320 311 324 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 324 320 328 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 328 324 332 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 332 328 336 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 336 332 342 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 342 336 310 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 310 342 603 (set (mem/s:SI (reg/v:SI 17 s1) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 603 310 318 (sequence[ 
+            (call_insn:TI 316 310 314 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00272b58")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 314 (insn_list 310 (insn_list 314 (nil))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn 314 316 318 (set (reg:SI 4 a0)
+                    (const_int 20 [0x14])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 20 [0x14])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 318 603 322 (set (reg/v:SI 3 v1)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 316 (insn_list 316 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 322 318 326 (set (mem/s:SI (reg/v:SI 3 v1) 0)
+        (reg/v:SI 17 s1)) 253 {movsi_internal2} (insn_list 318 (insn_list:REG_DEP_ANTI 316 (insn_list 318 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 17 s1)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 326 322 330 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 4 [0x4])) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (insn_list 318 (insn_list:REG_DEP_ANTI 316 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 16 s0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 330 326 334 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 8 [0x8])) 0)
+        (reg/v:SI 19 s3)) 253 {movsi_internal2} (insn_list 318 (insn_list:REG_DEP_ANTI 316 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 19 s3)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 334 330 338 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 12 [0xc])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 318 (insn_list:REG_DEP_ANTI 316 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 338 334 340 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 318 (insn_list 322 (insn_list 326 (insn_list 330 (insn_list 334 (insn_list:REG_DEP_ANTI 316 (nil)))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 340 338 344 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 16 [0x10])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 338 (insn_list 318 (insn_list:REG_DEP_ANTI 316 (insn_list 338 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 344 340 611 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 338 (insn_list 322 (insn_list 326 (insn_list 330 (insn_list 334 (insn_list 340 (insn_list:REG_DEP_ANTI 316 (nil))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 611 344 347 (sequence[ 
+            (jump_insn/u 346 344 353 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 354)
+                        (pc))) 360 {branch_zero} (insn_list 344 (insn_list:REG_DEP_ANTI 310 (insn_list:REG_DEP_ANTI 314 (insn_list:REG_DEP_ANTI 316 (insn_list:REG_DEP_ANTI 318 (insn_list:REG_DEP_ANTI 322 (insn_list:REG_DEP_ANTI 326 (insn_list:REG_DEP_ANTI 330 (insn_list:REG_DEP_ANTI 334 (insn_list:REG_DEP_ANTI 338 (insn_list:REG_DEP_ANTI 340 (insn_list 344 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 353 346 347 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 12 [0xc])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 347 611 349 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 349 347 490 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 8, registers live: 2 [$2] 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 490 349 354 [bb 8] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 9, registers live: 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 354 490 491 42 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 491 354 356 [bb 9] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 356 491 359 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 359 356 361 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 361 359 363 "" NOTE_INSN_LOOP_CONT)
+
+;; Insn is in multiple basic blocks
+(note 363 361 474 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 474 363 237 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 237 474 365 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 365 237 239 (set (reg/v:SI 18 s2)
+        (plus:SI (reg/v:SI 18 s2)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 239 365 613 (set (reg/s:SI 2 v0)
+        (lt:SI (reg/v:SI 23 s7)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 365 (insn_list 365 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 613 239 371 (sequence[ 
+            (jump_insn 240 239 358 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 243))) 360 {branch_zero} (insn_list 239 (insn_list:REG_DEP_ANTI 358 (insn_list:REG_DEP_ANTI 365 (insn_list 239 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 14 [0xe])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn 358 240 371 (set (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                            (const_int 68 [0x44])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 371 613 373 "" NOTE_INSN_LOOP_END)
+
+;; Insn is in multiple basic blocks
+(note 373 371 374 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 374 373 376 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 376 374 377 "" NOTE_INSN_LOOP_CONT)
+
+;; Start of basic block 10, registers live: 21 [$21] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 377 376 492 34 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 492 377 378 [bb 10] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 378 492 469 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 469 378 222 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 222 469 545 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 545 222 380 (set (reg:SI 17 s1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 380 545 224 (set (reg/v:SI 20 s4)
+        (reg:SI 30 $fp)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_DEAD (reg:SI 30 $fp)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 224 380 618 (set (reg/s:SI 2 v0)
+        (lt:SI (reg:SI 17 s1)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list 380 (insn_list 545 (insn_list 380 (nil))))
+    (expr_list:REG_DEAD (reg:SI 17 s1)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn 618 224 386 (sequence[ 
+            (jump_insn 225 224 234 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 617))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 545 (insn_list 224 (insn_list:REG_DEP_ANTI 380 (insn_list 224 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 16 [0x10])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn/s:TI 234 225 386 (set (reg/v:SI 18 s2)
+                    (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 24 [0x18])) 0)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 386 618 387 "" NOTE_INSN_LOOP_END)
+
+;; Start of basic block 11, registers live: 29 [$sp]
+;; Insn is in multiple basic blocks
+(code_label 387 386 493 33 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 493 387 595 [bb 11] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 595 493 572 "" NOTE_INSN_EPILOGUE_BEG)
+
+;; Insn is in multiple basic blocks
+(insn:TI 572 595 574 (set (reg:DI 16 s0)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 574 572 576 (set (reg:DI 17 s1)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 576 574 578 (set (reg:DI 18 s2)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 578 576 580 (set (reg:DI 19 s3)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 580 578 582 (set (reg:DI 20 s4)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 582 580 584 (set (reg:DI 21 s5)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 584 582 586 (set (reg:DI 22 s6)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 586 584 588 (set (reg:DI 23 s7)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 588 586 590 (set (reg:DI 30 $fp)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 590 588 591 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 591 590 615 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 588 (insn_list 590 (insn_list 586 (insn_list 584 (insn_list 582 (insn_list 580 (insn_list 578 (insn_list 576 (insn_list 574 (insn_list 572 (nil)))))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 615 591 616 (sequence[ 
+            (jump_insn 594 591 593 (parallel[ 
+                        (use (reg:SI 31 ra))
+                        (return)
+                    ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 572 (insn_list:REG_DEP_ANTI 574 (insn_list:REG_DEP_ANTI 576 (insn_list:REG_DEP_ANTI 578 (insn_list:REG_DEP_ANTI 580 (insn_list:REG_DEP_ANTI 582 (insn_list:REG_DEP_ANTI 584 (insn_list:REG_DEP_ANTI 586 (insn_list:REG_DEP_ANTI 588 (insn_list:REG_DEP_ANTI 590 (insn_list:REG_DEP_ANTI 593 (insn_list 591 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 12 [0xc])
+                    (nil)))
+            (insn:TI 593 594 616 (set (reg:SI 29 sp)
+                    (plus:SI (reg:SI 29 sp)
+                        (const_int 112 [0x70]))) 3 {addsi3_internal} (insn_list 591 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(barrier 616 615 388)
+
+;; Insn is in multiple basic blocks
+(note 388 616 389 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 389 388 515 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 515 389 0 "" NOTE_INSN_DELETED)
+
+
+;; Function void var_byval(CDummy *)
+
+;; Reorg pass #1:
+;; Reorg function #0
+;; 12 insns needing delay slots
+;; 1 got 0 delays, 11 got 1 delays
+;; Reorg function #1
+;; 1 insns needing delay slots
+;; 1 got 1 delays
+;; Reorg pass #2:
+;; Reorg function #0
+;; 0 insns needing delay slots
+;; 
+;; Reorg function #1
+;; 0 insns needing delay slots
+;; 
+(note 2 0 3 "" NOTE_INSN_DELETED)
+
+(note 3 2 6 "" NOTE_INSN_DELETED)
+
+(note 6 3 7 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 7 6 9 "" NOTE_INSN_DELETED)
+
+(note 9 7 10 0 NOTE_INSN_BLOCK_BEG)
+
+(note 10 9 22 "" NOTE_INSN_DELETED)
+
+(note 22 10 36 "" NOTE_INSN_DELETED)
+
+(note 36 22 37 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 37 36 43 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 43 37 399 "" NOTE_INSN_DELETED)
+
+(note 399 43 50 "" NOTE_INSN_DELETED)
+
+(note/i 50 399 52 0 NOTE_INSN_BLOCK_END)
+
+(note 52 50 53 0 NOTE_INSN_BLOCK_END)
+
+(note 53 52 67 "" NOTE_INSN_DELETED)
+
+(note 67 53 68 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 68 67 69 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 69 68 81 "" NOTE_INSN_DELETED)
+
+(note/i 81 69 83 0 NOTE_INSN_BLOCK_END)
+
+(note 83 81 84 0 NOTE_INSN_BLOCK_END)
+
+(note 84 83 98 "" NOTE_INSN_DELETED)
+
+(note 98 84 99 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 99 98 100 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 100 99 112 "" NOTE_INSN_DELETED)
+
+(note/i 112 100 114 0 NOTE_INSN_BLOCK_END)
+
+(note 114 112 115 0 NOTE_INSN_BLOCK_END)
+
+(note 115 114 129 "" NOTE_INSN_DELETED)
+
+(note 129 115 130 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 130 129 131 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 131 130 143 "" NOTE_INSN_DELETED)
+
+(note/i 143 131 145 0 NOTE_INSN_BLOCK_END)
+
+(note 145 143 146 0 NOTE_INSN_BLOCK_END)
+
+(note 146 145 163 "" NOTE_INSN_DELETED)
+
+(note 163 146 164 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 164 163 165 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 165 164 177 "" NOTE_INSN_DELETED)
+
+(note/i 177 165 179 0 NOTE_INSN_BLOCK_END)
+
+(note 179 177 180 0 NOTE_INSN_BLOCK_END)
+
+(note 180 179 197 "" NOTE_INSN_DELETED)
+
+(note 197 180 198 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 198 197 199 0 NOTE_INSN_BLOCK_BEG)
+
+(note/i 199 198 211 "" NOTE_INSN_DELETED)
+
+(note/i 211 199 213 0 NOTE_INSN_BLOCK_END)
+
+(note 213 211 215 0 NOTE_INSN_BLOCK_END)
+
+(note 215 213 216 0 NOTE_INSN_BLOCK_BEG)
+
+(note 216 215 481 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 481 216 544 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 544 481 567 "" NOTE_INSN_DELETED)
+
+(note 567 544 534 "" NOTE_INSN_PROLOGUE_END)
+
+(note 534 567 546 "" NOTE_INSN_DELETED)
+
+(insn/f:TI 546 534 548 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 112 [0x70]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 548 546 550 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)
+        (reg:DI 16 s0)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn/f:TI 550 548 556 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)
+        (reg:DI 17 s1)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn/f:TI 556 550 558 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)
+        (reg:DI 20 s4)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn/f:TI 558 556 516 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)
+        (reg:DI 21 s5)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn 516 558 562 (set (reg/v:SI 20 s4)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 556 (nil))
+    (nil))
+
+(insn/f:TI 562 516 5 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)
+        (reg:DI 23 s7)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn 5 562 552 (set (reg/v:SI 21 s5)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 558 (nil))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(insn/f:TI 552 5 17 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)
+        (reg:DI 18 s2)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn 17 552 554 (set (reg:SI 4 a0)
+        (reg:SI 29 sp)) 253 {movsi_internal2} (insn_list 546 (insn_list:REG_DEP_ANTI 5 (nil)))
+    (nil))
+
+(insn/f:TI 554 17 19 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)
+        (reg:DI 19 s3)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn 19 554 560 (set (reg:SI 5 a1)
+        (reg/v:SI 21 s5)) 253 {movsi_internal2} (insn_list 5 (nil))
+    (nil))
+
+(insn/f:TI 560 19 564 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)
+        (reg:DI 22 s6)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn/f:TI 564 560 566 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)
+        (reg:DI 30 $fp)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn/f:TI 566 564 13 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 546 (nil))
+    (nil))
+
+(insn:TI 13 566 15 (set (reg:SI 3 v1)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 92 [0x5c])) 0)) 253 {movsi_internal2} (insn_list 548 (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 566 (insn_list 5 (insn_list 5 (nil)))))))))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 92 [0x5c])) 0)
+        (nil)))
+
+(insn:TI 15 13 595 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 3 v1)
+                (const_int 44 [0x2c])) 0)) 253 {movsi_internal2} (insn_list 548 (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 566 (insn_list 13 (insn_list 13 (nil)))))))))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 595 15 25 (sequence[ 
+            (call_insn:TI 21 15 525 (parallel[ 
+                        (call (mem:SI (reg:SI 2 v0) 0)
+                            (const_int 0 [0x0]))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 480 {call_internal1} (insn_list:REG_DEP_ANTI 546 (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list:REG_DEP_ANTI 566 (insn_list 17 (insn_list 19 (insn_list 15 (insn_list:REG_DEP_ANTI 13 (insn_list 15 (insn_list 17 (insn_list 19 (nil)))))))))))))))))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_DEAD (reg:SI 2 v0)
+                            (expr_list:REG_UNUSED (reg:SI 31 ra)
+                                (nil)))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 525 21 25 (set (reg/v:SI 23 s7)
+                    (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 562 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+(insn:TI 25 595 391 (set (reg:SF 39 $f7)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)) 282 {movsf_internal1} (insn_list 546 (insn_list 21 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)
+        (nil)))
+
+(insn 391 25 56 (set (reg:SI 3 v1)
+        (const_int 49 [0x31])) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 13 (insn_list:REG_DEP_ANTI 15 (insn_list:REG_DEP_ANTI 21 (nil))))
+    (expr_list:REG_EQUIV (const_int 49 [0x31])
+        (nil)))
+
+(insn:TI 56 391 38 (set (reg:SF 37 $f5)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)) 282 {movsf_internal1} (insn_list 546 (insn_list 21 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)
+        (nil)))
+
+(insn/i 38 56 87 (set (reg/v:SI 12 t4)
+        (const_int 49 [0x31])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 21 (nil))
+    (nil))
+
+(insn:TI 87 38 512 (set (reg:SF 36 $f4)
+        (mem/s:SF (reg:SI 29 sp) 0)) 282 {movsf_internal1} (insn_list 546 (insn_list 21 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (reg:SI 29 sp) 0)
+        (nil)))
+
+(insn 512 87 118 (set (reg/v:SI 15 t7)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 391 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (nil))))
+    (nil))
+
+(insn:TI 118 512 186 (set (reg:SF 35 $f3)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)) 282 {movsf_internal1} (insn_list 546 (insn_list 21 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)
+        (nil)))
+
+(insn 186 118 27 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 39 $f7)
+            (reg:SF 37 $f5))) 1 {addsf3} (insn_list 25 (insn_list 56 (insn_list 25 (insn_list 56 (insn_list:REG_DEP_ANTI 21 (nil))))))
+    (nil))
+
+(insn:TI 27 186 500 (set (reg:SF 32 $f0)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 21 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])
+        (nil)))
+
+(insn 500 27 152 (set (reg/v:SI 16 s0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 548 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (nil))))
+    (nil))
+
+(insn:TI 152 500 154 (set (reg:SF 38 $f6)
+        (plus:SF (reg:SF 36 $f4)
+            (reg:SF 35 $f3))) 1 {addsf3} (insn_list 87 (insn_list 118 (insn_list 87 (insn_list 118 (insn_list:REG_DEP_ANTI 21 (nil))))))
+    (nil))
+
+(insn 154 152 29 (set (reg:SF 41 $f9)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 21 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])
+        (nil)))
+
+(insn:TI 29 154 31 (set (reg:SF 39 $f7)
+        (mult:SF (reg:SF 39 $f7)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 186 (insn_list 27 (insn_list:REG_DEP_ANTI 21 (insn_list 25 (insn_list 27 (nil))))))
+    (nil))
+
+(insn 31 29 60 (set (reg:SF 33 $f1)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 21 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])
+        (nil)))
+
+(insn:TI 60 31 93 (set (reg:SF 37 $f5)
+        (mult:SF (reg:SF 37 $f5)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 186 (insn_list 27 (insn_list:REG_DEP_ANTI 21 (insn_list 56 (nil)))))
+    (nil))
+
+(insn 93 60 122 (set (reg:SF 34 $f2)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 21 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])
+        (nil)))
+
+(insn:TI 122 93 509 (set (reg:SF 35 $f3)
+        (mult:SF (reg:SF 35 $f3)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 152 (insn_list 27 (insn_list:REG_DEP_ANTI 21 (insn_list 118 (nil)))))
+    (nil))
+
+(insn 509 122 91 (set (reg/v:SI 8 t0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 391 (insn_list:REG_DEP_ANTI 21 (nil)))
+    (nil))
+
+(insn:TI 91 509 506 (set (reg:SF 36 $f4)
+        (mult:SF (reg:SF 36 $f4)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 152 (insn_list 27 (insn_list:REG_DEP_ANTI 21 (insn_list 87 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 32 $f0)
+        (nil)))
+
+(insn 506 91 156 (set (reg/v:SI 9 t1)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 391 (insn_list:REG_DEP_ANTI 21 (nil)))
+    (nil))
+
+(insn:TI 156 506 503 (set (reg:SF 38 $f6)
+        (mult:SF (reg:SF 38 $f6)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 152 (insn_list:REG_DEP_ANTI 21 (insn_list 152 (insn_list 154 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 41 $f9)
+        (nil)))
+
+(insn 503 156 190 (set (reg/v:SI 10 t2)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 391 (insn_list:REG_DEP_ANTI 21 (nil)))
+    (nil))
+
+(insn:TI 190 503 32 (set (reg:SF 40 $f8)
+        (mult:SF (reg:SF 40 $f8)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 186 (insn_list 154 (insn_list 154 (insn_list:REG_DEP_ANTI 21 (insn_list 186 (nil))))))
+    (nil))
+
+(insn:TI 32 190 63 (set (reg:SF 39 $f7)
+        (plus:SF (reg:SF 39 $f7)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 29 (insn_list 31 (insn_list:REG_DEP_ANTI 21 (insn_list 29 (insn_list 31 (nil))))))
+    (nil))
+
+(insn:TI 63 32 159 (set (reg:SF 37 $f5)
+        (plus:SF (reg:SF 37 $f5)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 60 (insn_list 31 (insn_list:REG_DEP_ANTI 21 (insn_list 60 (nil)))))
+    (nil))
+
+(insn:TI 159 63 94 (set (reg:SF 38 $f6)
+        (plus:SF (reg:SF 38 $f6)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 93 (insn_list 156 (insn_list 93 (insn_list:REG_DEP_ANTI 21 (insn_list 156 (nil))))))
+    (nil))
+
+(insn:TI 94 159 125 (set (reg:SF 36 $f4)
+        (plus:SF (reg:SF 36 $f4)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 91 (insn_list:REG_DEP_ANTI 21 (insn_list 91 (insn_list 93 (nil)))))
+    (nil))
+
+(insn:TI 125 94 33 (set (reg:SF 35 $f3)
+        (plus:SF (reg:SF 35 $f3)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 122 (insn_list 93 (insn_list:REG_DEP_ANTI 21 (insn_list 122 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 34 $f2)
+        (nil)))
+
+(insn:TI 33 125 64 (parallel[ 
+            (set (reg:SI 5 a1)
+                (fix:SI (reg:SF 39 $f7)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 19 (insn_list:REG_DEP_OUTPUT 15 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 32 (insn_list:REG_DEP_ANTI 21 (insn_list 32 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 39 $f7)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 64 33 193 (parallel[ 
+            (set (reg:SI 6 a2)
+                (fix:SI (reg:SF 37 $f5)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 15 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 63 (insn_list:REG_DEP_ANTI 21 (insn_list 63 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 37 $f5)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 193 64 95 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 40 $f8)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 190 (insn_list 31 (insn_list:REG_DEP_ANTI 21 (insn_list 190 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 33 $f1)
+        (nil)))
+
+(insn:TI 95 193 394 (parallel[ 
+            (set (reg:SI 13 t5)
+                (fix:SI (reg:SF 36 $f4)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 15 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 94 (insn_list:REG_DEP_ANTI 21 (insn_list 94 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 36 $f4)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn 394 95 126 (set:SI (reg:SI 4 a0)
+        (lt:SI (reg/v:SI 12 t4)
+            (reg:SI 5 a1))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 17 (insn_list 38 (insn_list 33 (insn_list:REG_DEP_ANTI 21 (insn_list 33 (insn_list 38 (nil)))))))
+    (nil))
+
+(insn:TI 126 394 395 (parallel[ 
+            (set (reg:SI 14 t6)
+                (fix:SI (reg:SF 35 $f3)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 15 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 125 (insn_list:REG_DEP_ANTI 21 (insn_list 125 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 35 $f3)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn 395 126 160 (set:SI (reg/v:SI 12 t4)
+        (if_then_else:SI (eq (reg:SI 4 a0)
+                (const_int 0 [0x0]))
+            (reg:SI 5 a1)
+            (reg/v:SI 12 t4))) 506 {nop+1} (insn_list 394 (insn_list 33 (insn_list:REG_DEP_ANTI 21 (insn_list 38 (insn_list 394 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 5 a1)
+            (nil))))
+
+(insn:TI 160 395 406 (parallel[ 
+            (set (reg:SI 11 t3)
+                (fix:SI (reg:SF 38 $f6)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 15 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 159 (insn_list:REG_DEP_ANTI 21 (insn_list 159 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 38 $f6)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 406 160 194 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 6 a2))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 33 (insn_list:REG_DEP_OUTPUT 95 (insn_list:REG_DEP_OUTPUT 126 (insn_list:REG_DEP_OUTPUT 160 (insn_list:REG_DEP_OUTPUT 15 (insn_list 64 (insn_list:REG_DEP_ANTI 21 (insn_list 391 (insn_list 64 (nil))))))))))
+    (nil))
+
+(insn 194 406 407 (parallel[ 
+            (set (reg:SI 7 a3)
+                (fix:SI (reg:SF 40 $f8)))
+            (clobber (reg:SI 17 s1))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_OUTPUT 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 91 (insn_list 193 (insn_list:REG_DEP_ANTI 21 (insn_list 193 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 40 $f8)
+        (expr_list:REG_UNUSED (reg:SI 17 s1)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 407 194 418 (set:SI (reg/v:SI 15 t7)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 6 a2)
+            (reg/v:SI 15 t7))) 506 {nop+1} (insn_list 512 (insn_list 406 (insn_list 64 (insn_list:REG_DEP_ANTI 21 (insn_list 512 (insn_list 406 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg:SI 6 a2)
+            (nil))))
+
+(insn 418 407 430 (set:SI (reg:SI 4 a0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 13 t5))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 394 (insn_list:REG_DEP_ANTI 395 (insn_list 95 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (insn_list 95 (nil)))))))
+    (nil))
+
+(insn:TI 430 418 442 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 14 t6))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 406 (insn_list:REG_DEP_ANTI 407 (insn_list 126 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (insn_list 126 (nil)))))))
+    (nil))
+
+(insn 442 430 454 (set:SI (reg:SI 5 a1)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 11 t3))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 33 (insn_list:REG_DEP_ANTI 394 (insn_list:REG_DEP_ANTI 395 (insn_list 160 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (insn_list 160 (nil))))))))
+    (nil))
+
+(insn:TI 454 442 431 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg:SI 3 v1)
+            (reg:SI 7 a3))) 403 {slt_si} (insn_list:REG_DEP_ANTI 512 (insn_list:REG_DEP_ANTI 500 (insn_list:REG_DEP_ANTI 509 (insn_list:REG_DEP_ANTI 506 (insn_list:REG_DEP_ANTI 503 (insn_list:REG_DEP_ANTI 406 (insn_list:REG_DEP_ANTI 418 (insn_list:REG_DEP_ANTI 430 (insn_list:REG_DEP_ANTI 442 (insn_list 194 (insn_list 391 (insn_list:REG_DEP_ANTI 21 (insn_list 194 (nil))))))))))))))
+    (nil))
+
+(insn 431 454 455 (set:SI (reg/v:SI 9 t1)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 14 t6)
+            (reg/v:SI 9 t1))) 506 {nop+1} (insn_list 506 (insn_list 430 (insn_list 126 (insn_list:REG_DEP_ANTI 21 (insn_list 506 (insn_list 430 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg:SI 14 t6)
+            (nil))))
+
+(insn:TI 455 431 398 (set:SI (reg/v:SI 16 s0)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg:SI 7 a3)
+            (reg/v:SI 16 s0))) 506 {nop+1} (insn_list 500 (insn_list 454 (insn_list 194 (insn_list:REG_DEP_ANTI 21 (insn_list 500 (insn_list 454 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (expr_list:REG_DEAD (reg:SI 7 a3)
+            (nil))))
+
+(insn 398 455 410 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 12 t4)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 430 (insn_list:REG_DEP_ANTI 431 (insn_list 395 (insn_list:REG_DEP_ANTI 21 (insn_list 395 (nil))))))
+    (nil))
+
+(insn:TI 410 398 419 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 15 t7)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_ANTI 454 (insn_list:REG_DEP_ANTI 455 (insn_list 407 (insn_list:REG_DEP_ANTI 21 (insn_list 407 (nil))))))
+    (nil))
+
+(insn 419 410 411 (set:SI (reg/v:SI 8 t0)
+        (if_then_else:SI (eq (reg:SI 4 a0)
+                (const_int 0 [0x0]))
+            (reg:SI 13 t5)
+            (reg/v:SI 8 t0))) 506 {nop+1} (insn_list 509 (insn_list 418 (insn_list 95 (insn_list:REG_DEP_ANTI 21 (insn_list 509 (insn_list 418 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (expr_list:REG_DEAD (reg:SI 13 t5)
+            (nil))))
+
+(insn:TI 411 419 218 (set:SI (reg/v:SI 15 t7)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 15 t7)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 410 (insn_list 407 (insn_list 410 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 218 411 422 (set (reg/v:SI 20 s4)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 12 t4)
+            (reg/v:SI 20 s4))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 398 (insn_list 516 (insn_list 395 (insn_list 398 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg/v:SI 12 t4)
+            (nil))))
+
+(insn:TI 422 218 434 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 8 t0)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 398 (insn_list:REG_DEP_ANTI 218 (insn_list 419 (insn_list:REG_DEP_ANTI 21 (insn_list 419 (nil))))))
+    (nil))
+
+(insn 434 422 443 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 9 t1)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 410 (insn_list:REG_DEP_ANTI 411 (insn_list 431 (insn_list:REG_DEP_ANTI 21 (insn_list 431 (nil))))))
+    (nil))
+
+(insn:TI 443 434 423 (set:SI (reg/v:SI 10 t2)
+        (if_then_else:SI (eq (reg:SI 5 a1)
+                (const_int 0 [0x0]))
+            (reg:SI 11 t3)
+            (reg/v:SI 10 t2))) 506 {nop+1} (insn_list 503 (insn_list 442 (insn_list 160 (insn_list:REG_DEP_ANTI 21 (insn_list 503 (insn_list 442 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 5 a1)
+        (expr_list:REG_DEAD (reg:SI 11 t3)
+            (nil))))
+
+(insn 423 443 435 (set:SI (reg/v:SI 8 t0)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 8 t0)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 422 (insn_list 419 (insn_list 422 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn:TI 435 423 446 (set:SI (reg/v:SI 23 s7)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 9 t1)
+            (reg/v:SI 23 s7))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 434 (insn_list 525 (insn_list 431 (insn_list 434 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (expr_list:REG_DEAD (reg/v:SI 9 t1)
+            (nil))))
+
+(insn 446 435 458 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 10 t2)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 422 (insn_list:REG_DEP_ANTI 423 (insn_list 443 (insn_list:REG_DEP_ANTI 21 (insn_list 443 (nil))))))
+    (nil))
+
+(insn:TI 458 446 447 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 16 s0)
+            (const_int 0 [0x0]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 434 (insn_list:REG_DEP_ANTI 435 (insn_list 455 (insn_list:REG_DEP_ANTI 21 (insn_list 455 (nil))))))
+    (nil))
+
+(insn 447 458 459 (set:SI (reg/v:SI 10 t2)
+        (if_then_else:SI (eq (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 10 t2)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 446 (insn_list 443 (insn_list 446 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn:TI 459 447 519 (set:SI (reg/v:SI 16 s0)
+        (if_then_else:SI (eq (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 16 s0)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 21 (insn_list 458 (insn_list 455 (insn_list 458 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 519 459 522 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg/v:SI 15 t7)) 253 {movsi_internal2} (insn_list 546 (insn_list 21 (insn_list 411 (nil))))
+    (nil))
+
+(insn:TI 522 519 462 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)
+        (reg/v:SI 8 t0)) 253 {movsi_internal2} (insn_list 546 (insn_list 21 (insn_list 423 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 8 t0)
+        (nil)))
+
+(insn 462 522 528 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 15 t7)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 446 (insn_list:REG_DEP_ANTI 447 (insn_list 218 (insn_list:REG_DEP_ANTI 21 (insn_list 411 (insn_list 218 (nil)))))))
+    (expr_list:REG_DEAD (reg/v:SI 15 t7)
+        (nil)))
+
+(insn:TI 528 462 603 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)
+        (reg/v:SI 10 t2)) 253 {movsi_internal2} (insn_list 546 (insn_list 21 (insn_list 447 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 10 t2)
+        (nil)))
+
+(insn 603 528 219 (sequence[ 
+            (jump_insn 463 528 531 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 384))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 546 (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list:REG_DEP_ANTI 566 (insn_list:REG_DEP_ANTI 516 (insn_list:REG_DEP_ANTI 519 (insn_list:REG_DEP_ANTI 522 (insn_list:REG_DEP_ANTI 525 (insn_list:REG_DEP_ANTI 528 (insn_list:REG_DEP_ANTI 531 (insn_list 462 (insn_list:REG_DEP_ANTI 5 (insn_list:REG_DEP_ANTI 13 (insn_list:REG_DEP_ANTI 15 (insn_list:REG_DEP_ANTI 17 (insn_list:REG_DEP_ANTI 19 (insn_list:REG_DEP_ANTI 21 (insn_list:REG_DEP_ANTI 25 (insn_list:REG_DEP_ANTI 27 (insn_list:REG_DEP_ANTI 29 (insn_list:REG_DEP_ANTI 31 (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 33 (insn_list:REG_DEP_ANTI 38 (insn_list:REG_DEP_ANTI 391 (insn_list:REG_DEP_ANTI 394 (insn_list:REG_DEP_ANTI 395 (insn_list:REG_DEP_ANTI 398 (insn_list:REG_DEP_ANTI 56 (insn_list:REG_DEP_ANTI 60 (insn_list:REG_DEP_ANTI 63 (insn_list:REG_DEP_ANTI 64 (insn_list:REG_DEP_ANTI 406 (insn_list:REG_DEP_ANTI 512 (insn_list:REG_DEP_ANTI 407 (insn_list:REG_DEP_ANTI 410 (insn_list:REG_DEP_ANTI 411 (insn_list:REG_DEP_ANTI 87 (insn_list:REG_DEP_ANTI 91 (insn_list:REG_DEP_ANTI 93 (insn_list:REG_DEP_ANTI 94 (insn_list:REG_DEP_ANTI 95 (insn_list:REG_DEP_ANTI 418 (insn_list:REG_DEP_ANTI 509 (insn_list:REG_DEP_ANTI 419 (insn_list:REG_DEP_ANTI 422 (insn_list:REG_DEP_ANTI 423 (insn_list:REG_DEP_ANTI 118 (insn_list:REG_DEP_ANTI 122 (insn_list:REG_DEP_ANTI 125 (insn_list:REG_DEP_ANTI 126 (insn_list:REG_DEP_ANTI 430 (insn_list:REG_DEP_ANTI 506 (insn_list:REG_DEP_ANTI 431 (insn_list:REG_DEP_ANTI 434 (insn_list:REG_DEP_ANTI 435 (insn_list:REG_DEP_ANTI 152 (insn_list:REG_DEP_ANTI 154 (insn_list:REG_DEP_ANTI 156 (insn_list:REG_DEP_ANTI 159 (insn_list:REG_DEP_ANTI 160 (insn_list:REG_DEP_ANTI 442 (insn_list:REG_DEP_ANTI 503 (insn_list:REG_DEP_ANTI 443 (insn_list:REG_DEP_ANTI 446 (insn_list:REG_DEP_ANTI 447 (insn_list:REG_DEP_ANTI 186 (insn_list:REG_DEP_ANTI 190 (insn_list:REG_DEP_ANTI 193 (insn_list:REG_DEP_ANTI 194 (insn_list:REG_DEP_ANTI 454 (insn_list:REG_DEP_ANTI 500 (insn_list:REG_DEP_ANTI 455 (insn_list:REG_DEP_ANTI 458 (insn_list:REG_DEP_ANTI 459 (insn_list:REG_DEP_ANTI 218 (insn_list 462 (nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn:TI 531 463 219 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 28 [0x1c])) 0)
+                    (reg/v:SI 16 s0)) 253 {movsi_internal2} (insn_list 546 (insn_list 21 (insn_list 459 (nil))))
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+(note 219 603 482 "" NOTE_INSN_LOOP_BEG)
+
+;; Insn is in multiple basic blocks
+(note 482 219 228 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 228 482 230 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 230 228 231 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 231 230 233 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 233 231 615 (set (reg/v:SI 18 s2)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(code_label 615 233 467 79 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(insn:TI 467 615 605 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 23 s7)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 233 (insn_list 233 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 605 467 496 (sequence[ 
+            (jump_insn 468 467 494 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 374))) 360 {branch_zero} (insn_list 467 (insn_list:REG_DEP_ANTI 233 (insn_list:REG_DEP_ANTI 494 (insn_list 467 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn 494 468 496 (set (reg:SI 30 $fp)
+                    (plus:SI (reg/v:SI 20 s4)
+                        (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 2, registers live: 18 [$18] 20 [$20] 21 [$21] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 496 605 537 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 537 496 495 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 28 [0x1c])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 495 537 234 (set:SI (reg:SI 22 s6)
+        (xor:SI (reg/v:SI 20 s4)
+            (reg:SI 2 v0))) 165 {xorsi3+1} (insn_list 537 (nil))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 2
+
+;; Insn is in multiple basic blocks
+(note 234 495 242 "" NOTE_INSN_LOOP_BEG)
+
+;; Start of basic block 3, registers live: 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 242 234 483 72 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 483 242 243 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 243 483 244 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 244 243 254 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 254 244 247 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 247 254 597 (set (reg:SI 4 a0)
+        (reg/v:SI 18 s2)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 597 247 253 (sequence[ 
+            (call_insn:TI 251 247 249 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00472698")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 247 (insn_list 249 (insn_list 247 (insn_list 249 (nil)))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_UNUSED (reg:SI 31 ra)
+                            (nil))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 249 251 253 (set (reg:SI 5 a1)
+                    (reg/v:SI 20 s4)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 253 597 540 (set (reg/v:SI 19 s3)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 251 (insn_list 251 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn 540 253 607 (set (reg:SI 3 v1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)) 253 {movsi_internal2} (insn_list 251 (nil))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 607 540 484 (sequence[ 
+            (jump_insn 257 540 472 (set (pc)
+                    (if_then_else (ne:SI (reg/v:SI 18 s2)
+                            (reg:SI 3 v1))
+                        (label_ref 264)
+                        (pc))) 364 {branch_equality} (insn_list 540 (insn_list:REG_DEP_ANTI 247 (insn_list:REG_DEP_ANTI 249 (insn_list:REG_DEP_ANTI 251 (insn_list:REG_DEP_ANTI 253 (insn_list:REG_DEP_ANTI 472 (nil)))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 3 v1)
+                        (nil))))
+            (insn:TI 472 257 484 (set (reg/v:SI 17 s1)
+                    (plus:SI (reg/v:SI 19 s3)
+                        (const_int 52 [0x34]))) 3 {addsi3_internal} (insn_list 253 (insn_list 253 (nil)))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 4, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 484 607 474 [bb 4] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 474 484 476 (set (reg:SI 2 v0)
+        (plus:SI (reg/v:SI 19 s3)
+            (const_int 48 [0x30]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 476 474 264 (set:SI (reg/v:SI 17 s1)
+        (if_then_else:SI (ne (reg:SI 22 s6)
+                (const_int 0 [0x0]))
+            (reg/v:SI 17 s1)
+            (reg:SI 2 v0))) 506 {nop+1} (insn_list 474 (insn_list 474 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 4
+
+;; Start of basic block 5, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 264 476 485 73 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 485 264 268 [bb 5] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 268 485 277 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 277 268 281 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 281 277 285 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 285 281 291 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 291 285 599 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn 599 291 275 (sequence[ 
+            (call_insn:TI 273 291 271 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_0010b548")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 271 (insn_list 271 (nil)))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn:TI 271 273 275 (set (reg:SI 4 a0)
+                    (const_int 12 [0xc])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 12 [0xc])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 275 599 279 (set (reg/v:SI 16 s0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 273 (insn_list 273 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 279 275 283 (set (mem/s:SI (reg/v:SI 16 s0) 0)
+        (reg/v:SI 21 s5)) 253 {movsi_internal2} (insn_list 275 (insn_list:REG_DEP_ANTI 273 (insn_list 275 (nil))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 283 279 287 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 4 [0x4])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 275 (insn_list:REG_DEP_ANTI 273 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 287 283 289 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 275 (insn_list 279 (insn_list 283 (insn_list:REG_DEP_ANTI 273 (nil)))))
+    (expr_list:REG_EQUIV (mem/s:SI (reg/v:SI 17 s1) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 289 287 293 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 8 [0x8])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 287 (insn_list 275 (insn_list:REG_DEP_ANTI 273 (insn_list 287 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 293 289 608 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 287 (insn_list 279 (insn_list 283 (insn_list 289 (insn_list:REG_DEP_ANTI 273 (nil))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 608 293 296 (sequence[ 
+            (jump_insn/u 295 293 302 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 303)
+                        (pc))) 360 {branch_zero} (insn_list 293 (insn_list:REG_DEP_ANTI 271 (insn_list:REG_DEP_ANTI 273 (insn_list:REG_DEP_ANTI 275 (insn_list:REG_DEP_ANTI 279 (insn_list:REG_DEP_ANTI 283 (insn_list:REG_DEP_ANTI 287 (insn_list:REG_DEP_ANTI 289 (insn_list 293 (nil))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 302 295 296 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 4 [0x4])) 0)
+                    (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 296 608 298 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 298 296 486 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 6, registers live: 2 [$2] 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 486 298 303 [bb 6] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 7, registers live: 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 303 486 487 75 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 487 303 305 [bb 7] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 305 487 308 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 308 305 317 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 317 308 321 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 321 317 325 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 325 321 329 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 329 325 333 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 333 329 339 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 339 333 307 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 307 339 601 (set (mem/s:SI (reg/v:SI 17 s1) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 601 307 315 (sequence[ 
+            (call_insn:TI 313 307 311 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00272b58")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 311 (insn_list 307 (insn_list 311 (nil))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn 311 313 315 (set (reg:SI 4 a0)
+                    (const_int 20 [0x14])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 20 [0x14])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 315 601 319 (set (reg/v:SI 3 v1)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 313 (insn_list 313 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 319 315 323 (set (mem/s:SI (reg/v:SI 3 v1) 0)
+        (reg/v:SI 17 s1)) 253 {movsi_internal2} (insn_list 315 (insn_list:REG_DEP_ANTI 313 (insn_list 315 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 17 s1)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 323 319 327 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 4 [0x4])) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (insn_list 315 (insn_list:REG_DEP_ANTI 313 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 16 s0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 327 323 331 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 8 [0x8])) 0)
+        (reg/v:SI 19 s3)) 253 {movsi_internal2} (insn_list 315 (insn_list:REG_DEP_ANTI 313 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 19 s3)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 331 327 335 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 12 [0xc])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 315 (insn_list:REG_DEP_ANTI 313 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 335 331 337 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 315 (insn_list 319 (insn_list 323 (insn_list 327 (insn_list 331 (insn_list:REG_DEP_ANTI 313 (nil)))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 337 335 341 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 16 [0x10])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 335 (insn_list 315 (insn_list:REG_DEP_ANTI 313 (insn_list 335 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 341 337 609 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 335 (insn_list 319 (insn_list 323 (insn_list 327 (insn_list 331 (insn_list 337 (insn_list:REG_DEP_ANTI 313 (nil))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 609 341 344 (sequence[ 
+            (jump_insn/u 343 341 350 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 351)
+                        (pc))) 360 {branch_zero} (insn_list 341 (insn_list:REG_DEP_ANTI 307 (insn_list:REG_DEP_ANTI 311 (insn_list:REG_DEP_ANTI 313 (insn_list:REG_DEP_ANTI 315 (insn_list:REG_DEP_ANTI 319 (insn_list:REG_DEP_ANTI 323 (insn_list:REG_DEP_ANTI 327 (insn_list:REG_DEP_ANTI 331 (insn_list:REG_DEP_ANTI 335 (insn_list:REG_DEP_ANTI 337 (insn_list 341 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 350 343 344 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 12 [0xc])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 344 609 346 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 346 344 488 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 8, registers live: 2 [$2] 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 488 346 351 [bb 8] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 9, registers live: 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 351 488 489 76 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 489 351 353 [bb 9] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 353 489 356 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 356 353 358 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 358 356 360 "" NOTE_INSN_LOOP_CONT)
+
+;; Insn is in multiple basic blocks
+(note 360 358 471 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 471 360 236 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 236 471 362 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 362 236 238 (set (reg/v:SI 18 s2)
+        (plus:SI (reg/v:SI 18 s2)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 238 362 611 (set (reg/s:SI 2 v0)
+        (lt:SI (reg/v:SI 23 s7)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 362 (insn_list 362 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 611 238 368 (sequence[ 
+            (jump_insn 239 238 355 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 242))) 360 {branch_zero} (insn_list 238 (insn_list:REG_DEP_ANTI 355 (insn_list:REG_DEP_ANTI 362 (insn_list 238 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 14 [0xe])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn 355 239 368 (set (mem/s:SI (plus:SI (reg/v:SI 21 s5)
+                            (const_int 68 [0x44])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 368 611 370 "" NOTE_INSN_LOOP_END)
+
+;; Insn is in multiple basic blocks
+(note 370 368 371 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 371 370 373 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 373 371 374 "" NOTE_INSN_LOOP_CONT)
+
+;; Start of basic block 10, registers live: 21 [$21] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 374 373 490 67 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 490 374 375 [bb 10] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 375 490 466 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 466 375 221 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 221 466 543 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 543 221 377 (set (reg:SI 17 s1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 377 543 223 (set (reg/v:SI 20 s4)
+        (reg:SI 30 $fp)) 253 {movsi_internal2} (nil)
+    (expr_list:REG_DEAD (reg:SI 30 $fp)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 223 377 616 (set (reg/s:SI 2 v0)
+        (lt:SI (reg:SI 17 s1)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list 377 (insn_list 543 (insn_list 377 (nil))))
+    (expr_list:REG_DEAD (reg:SI 17 s1)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn 616 223 383 (sequence[ 
+            (jump_insn 224 223 233 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 615))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 543 (insn_list 223 (insn_list:REG_DEP_ANTI 377 (insn_list 223 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 16 [0x10])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn/s:TI 233 224 383 (set (reg/v:SI 18 s2)
+                    (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 383 616 384 "" NOTE_INSN_LOOP_END)
+
+;; Start of basic block 11, registers live: 29 [$sp]
+;; Insn is in multiple basic blocks
+(code_label 384 383 491 66 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 491 384 593 [bb 11] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 593 491 570 "" NOTE_INSN_EPILOGUE_BEG)
+
+;; Insn is in multiple basic blocks
+(insn:TI 570 593 572 (set (reg:DI 16 s0)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 572 570 574 (set (reg:DI 17 s1)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 574 572 576 (set (reg:DI 18 s2)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 576 574 578 (set (reg:DI 19 s3)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 578 576 580 (set (reg:DI 20 s4)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 580 578 582 (set (reg:DI 21 s5)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 582 580 584 (set (reg:DI 22 s6)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 584 582 586 (set (reg:DI 23 s7)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 586 584 588 (set (reg:DI 30 $fp)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 588 586 589 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 589 588 613 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 586 (insn_list 588 (insn_list 584 (insn_list 582 (insn_list 580 (insn_list 578 (insn_list 576 (insn_list 574 (insn_list 572 (insn_list 570 (nil)))))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 613 589 614 (sequence[ 
+            (jump_insn 592 589 591 (parallel[ 
+                        (use (reg:SI 31 ra))
+                        (return)
+                    ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 570 (insn_list:REG_DEP_ANTI 572 (insn_list:REG_DEP_ANTI 574 (insn_list:REG_DEP_ANTI 576 (insn_list:REG_DEP_ANTI 578 (insn_list:REG_DEP_ANTI 580 (insn_list:REG_DEP_ANTI 582 (insn_list:REG_DEP_ANTI 584 (insn_list:REG_DEP_ANTI 586 (insn_list:REG_DEP_ANTI 588 (insn_list:REG_DEP_ANTI 591 (insn_list 589 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 12 [0xc])
+                    (nil)))
+            (insn:TI 591 592 614 (set (reg:SI 29 sp)
+                    (plus:SI (reg:SI 29 sp)
+                        (const_int 112 [0x70]))) 3 {addsi3_internal} (insn_list 589 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(barrier 614 613 385)
+
+;; Insn is in multiple basic blocks
+(note 385 614 386 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 386 385 513 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 513 386 0 "" NOTE_INSN_DELETED)
+
+
+;; Function void var_noinline(CDummy *)
+
+;; Reorg pass #1:
+;; Reorg function #0
+;; 12 insns needing delay slots
+;; 1 got 0 delays, 11 got 1 delays
+;; Reorg function #1
+;; 1 insns needing delay slots
+;; 1 got 1 delays
+;; Reorg pass #2:
+;; Reorg function #0
+;; 0 insns needing delay slots
+;; 
+;; Reorg function #1
+;; 0 insns needing delay slots
+;; 
+(note 2 0 3 "" NOTE_INSN_DELETED)
+
+(note 3 2 6 "" NOTE_INSN_DELETED)
+
+(note 6 3 7 "" NOTE_INSN_FUNCTION_BEG)
+
+(note 7 6 9 "" NOTE_INSN_DELETED)
+
+(note 9 7 10 0 NOTE_INSN_BLOCK_BEG)
+
+(note 10 9 12 "" NOTE_INSN_DELETED)
+
+(note 12 10 23 "" NOTE_INSN_DELETED)
+
+(note 23 12 35 "" NOTE_INSN_DELETED)
+
+(note 35 23 47 "" NOTE_INSN_DELETED)
+
+(note 47 35 59 "" NOTE_INSN_DELETED)
+
+(note 59 47 71 "" NOTE_INSN_DELETED)
+
+(note 71 59 86 "" NOTE_INSN_DELETED)
+
+(note 86 71 102 "" NOTE_INSN_DELETED)
+
+(note 102 86 106 "" NOTE_INSN_DELETED)
+
+(note 106 102 107 "" NOTE_INSN_DELETED)
+
+(note 107 106 112 "" NOTE_INSN_DELETED)
+
+(note 112 107 116 "" NOTE_INSN_DELETED)
+
+(note 116 112 117 "" NOTE_INSN_DELETED)
+
+(note 117 116 122 "" NOTE_INSN_DELETED)
+
+(note 122 117 126 "" NOTE_INSN_DELETED)
+
+(note 126 122 127 "" NOTE_INSN_DELETED)
+
+(note 127 126 132 "" NOTE_INSN_DELETED)
+
+(note 132 127 136 "" NOTE_INSN_DELETED)
+
+(note 136 132 137 "" NOTE_INSN_DELETED)
+
+(note 137 136 142 "" NOTE_INSN_DELETED)
+
+(note 142 137 146 "" NOTE_INSN_DELETED)
+
+(note 146 142 147 "" NOTE_INSN_DELETED)
+
+(note 147 146 152 "" NOTE_INSN_DELETED)
+
+(note 152 147 156 "" NOTE_INSN_DELETED)
+
+(note 156 152 157 "" NOTE_INSN_DELETED)
+
+(note 157 156 162 "" NOTE_INSN_DELETED)
+
+(note 162 157 430 "" NOTE_INSN_DELETED)
+
+(note 430 162 165 "" NOTE_INSN_DELETED)
+
+(note 165 430 166 "" NOTE_INSN_DELETED)
+
+(note 166 165 171 "" NOTE_INSN_DELETED)
+
+(note 171 166 174 "" NOTE_INSN_DELETED)
+
+(note 174 171 175 "" NOTE_INSN_DELETED)
+
+(note 175 174 180 "" NOTE_INSN_DELETED)
+
+(note 180 175 183 "" NOTE_INSN_DELETED)
+
+(note 183 180 184 "" NOTE_INSN_DELETED)
+
+(note 184 183 189 "" NOTE_INSN_DELETED)
+
+(note 189 184 192 "" NOTE_INSN_DELETED)
+
+(note 192 189 193 "" NOTE_INSN_DELETED)
+
+(note 193 192 198 "" NOTE_INSN_DELETED)
+
+(note 198 193 201 "" NOTE_INSN_DELETED)
+
+(note 201 198 202 "" NOTE_INSN_DELETED)
+
+(note 202 201 207 "" NOTE_INSN_DELETED)
+
+(note 207 202 210 "" NOTE_INSN_DELETED)
+
+(note 210 207 211 "" NOTE_INSN_DELETED)
+
+(note 211 210 216 "" NOTE_INSN_DELETED)
+
+(note 216 211 217 0 NOTE_INSN_BLOCK_BEG)
+
+(note 217 216 482 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 0, registers live: 4 [$4] 29 [$sp]
+(note 482 217 542 [bb 0] NOTE_INSN_BASIC_BLOCK)
+
+(note 542 482 565 "" NOTE_INSN_DELETED)
+
+(note 565 542 511 "" NOTE_INSN_PROLOGUE_END)
+
+(note 511 565 544 "" NOTE_INSN_DELETED)
+
+(insn/f:TI 544 511 554 (set (reg:SI 29 sp)
+        (minus:SI (reg:SI 29 sp)
+            (const_int 112 [0x70]))) 27 {subsi3_internal} (nil)
+    (nil))
+
+(insn/f:TI 554 544 556 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)
+        (reg:DI 20 s4)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 556 554 520 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)
+        (reg:DI 21 s5)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn 520 556 558 (set (reg/v:SI 20 s4)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 554 (nil))
+    (nil))
+
+(insn/f:TI 558 520 560 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)
+        (reg:DI 22 s6)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 560 558 5 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)
+        (reg:DI 23 s7)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn 5 560 562 (set (reg/v:SI 22 s6)
+        (reg:SI 4 a0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 558 (nil))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(insn/f:TI 562 5 18 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)
+        (reg:DI 30 $fp)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn 18 562 546 (set (reg:SI 4 a0)
+        (reg:SI 29 sp)) 253 {movsi_internal2} (insn_list 544 (insn_list:REG_DEP_ANTI 5 (nil)))
+    (nil))
+
+(insn/f:TI 546 18 548 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)
+        (reg:DI 16 s0)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 548 546 550 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)
+        (reg:DI 17 s1)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 550 548 552 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)
+        (reg:DI 18 s2)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 552 550 564 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)
+        (reg:DI 19 s3)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn/f:TI 564 552 14 (set (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)
+        (reg:DI 31 ra)) 244 {movdi_internal2} (insn_list 544 (nil))
+    (nil))
+
+(insn:TI 14 564 16 (set (reg:SI 3 v1)
+        (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                (const_int 92 [0x5c])) 0)) 253 {movsi_internal2} (insn_list 546 (insn_list 548 (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 5 (insn_list 5 (nil)))))))))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                (const_int 92 [0x5c])) 0)
+        (nil)))
+
+(insn:TI 16 14 593 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 3 v1)
+                (const_int 44 [0x2c])) 0)) 253 {movsi_internal2} (insn_list 546 (insn_list 548 (insn_list 550 (insn_list 552 (insn_list 554 (insn_list 556 (insn_list 558 (insn_list 560 (insn_list 562 (insn_list 564 (insn_list 14 (insn_list 14 (nil)))))))))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 593 16 26 (sequence[ 
+            (call_insn:TI 22 16 20 (parallel[ 
+                        (call (mem:SI (reg:SI 2 v0) 0)
+                            (const_int 0 [0x0]))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 480 {call_internal1} (insn_list:REG_DEP_ANTI 544 (insn_list:REG_DEP_ANTI 546 (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list 18 (insn_list 20 (insn_list 16 (insn_list:REG_DEP_ANTI 14 (insn_list 16 (insn_list 18 (insn_list 20 (nil)))))))))))))))))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_DEAD (reg:SI 2 v0)
+                            (expr_list:REG_UNUSED (reg:SI 31 ra)
+                                (nil)))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 20 22 26 (set (reg:SI 5 a1)
+                    (reg/v:SI 22 s6)) 253 {movsi_internal2} (insn_list 5 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+(insn:TI 26 593 392 (set (reg:SF 38 $f6)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)) 282 {movsf_internal1} (insn_list 544 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 12 [0xc])) 0)
+        (nil)))
+
+(insn 392 26 38 (set (reg:SI 8 t0)
+        (const_int 49 [0x31])) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_int 49 [0x31])
+        (nil)))
+
+(insn:TI 38 392 428 (set (reg:SF 37 $f5)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)) 282 {movsf_internal1} (insn_list 544 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 4 [0x4])) 0)
+        (nil)))
+
+(insn 428 38 50 (set (reg:SI 5 a1)
+        (const_int -1 [0xffffffffffffffff])) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 20 (insn_list:REG_DEP_ANTI 22 (nil)))
+    (expr_list:REG_EQUIV (const_int -1 [0xffffffffffffffff])
+        (nil)))
+
+(insn:TI 50 428 62 (set (reg:SF 35 $f3)
+        (mem/s:SF (reg:SI 29 sp) 0)) 282 {movsf_internal1} (insn_list 544 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (reg:SI 29 sp) 0)
+        (nil)))
+
+(insn:TI 62 50 92 (set (reg:SF 36 $f4)
+        (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)) 282 {movsf_internal1} (insn_list 544 (insn_list 22 (nil)))
+    (expr_list:REG_EQUIV (mem/s:SF (plus:SI (reg:SI 29 sp)
+                (const_int 8 [0x8])) 0)
+        (nil)))
+
+(insn 92 62 28 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 38 $f6)
+            (reg:SF 37 $f5))) 1 {addsf3} (insn_list 26 (insn_list 38 (insn_list 26 (insn_list 38 (insn_list:REG_DEP_ANTI 22 (nil))))))
+    (nil))
+
+(insn:TI 28 92 77 (set (reg:SF 32 $f0)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f899999a0000000] 0 [0x0] [0.01250000018626452])
+        (nil)))
+
+(insn:TI 77 28 79 (set (reg:SF 39 $f7)
+        (plus:SF (reg:SF 35 $f3)
+            (reg:SF 36 $f4))) 1 {addsf3} (insn_list 50 (insn_list 62 (insn_list 50 (insn_list 62 (insn_list:REG_DEP_ANTI 22 (nil))))))
+    (nil))
+
+(insn 79 77 42 (set (reg:SF 41 $f9)
+        (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) -1610612736 [0x3f799999a0000000] 0 [0x0] [0.006250000093132258])
+        (nil)))
+
+(insn:TI 42 79 32 (set (reg:SF 37 $f5)
+        (mult:SF (reg:SF 37 $f5)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 92 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 38 (nil)))))
+    (nil))
+
+(insn 32 42 30 (set (reg:SF 33 $f1)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x4039000000000000] 0 [0x0] [25])
+        (nil)))
+
+(insn:TI 30 32 56 (set (reg:SF 38 $f6)
+        (mult:SF (reg:SF 38 $f6)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 92 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 26 (insn_list 28 (nil))))))
+    (nil))
+
+(insn 56 30 66 (set (reg:SF 34 $f2)
+        (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])) 282 {movsf_internal1} (insn_list:REG_DEP_ANTI 22 (nil))
+    (expr_list:REG_EQUIV (const_double:SF (const_int 0 [0x0]) 0 [0x403e000000000000] 0 [0x0] [30])
+        (nil)))
+
+(insn:TI 66 56 54 (set (reg:SF 36 $f4)
+        (mult:SF (reg:SF 36 $f4)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 77 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 62 (nil)))))
+    (nil))
+
+(insn:TI 54 66 81 (set (reg:SF 35 $f3)
+        (mult:SF (reg:SF 35 $f3)
+            (reg:SF 32 $f0))) 52 {mulsf3_internal} (insn_list:REG_DEP_ANTI 77 (insn_list 28 (insn_list:REG_DEP_ANTI 22 (insn_list 50 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 32 $f0)
+        (nil)))
+
+(insn:TI 81 54 96 (set (reg:SF 39 $f7)
+        (mult:SF (reg:SF 39 $f7)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 77 (insn_list:REG_DEP_ANTI 22 (insn_list 77 (insn_list 79 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 41 $f9)
+        (nil)))
+
+(insn:TI 96 81 45 (set (reg:SF 40 $f8)
+        (mult:SF (reg:SF 40 $f8)
+            (reg:SF 41 $f9))) 52 {mulsf3_internal} (insn_list 92 (insn_list 79 (insn_list 79 (insn_list:REG_DEP_ANTI 22 (insn_list 92 (nil))))))
+    (nil))
+
+(insn:TI 45 96 33 (set (reg:SF 37 $f5)
+        (plus:SF (reg:SF 37 $f5)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 42 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 42 (nil)))))
+    (nil))
+
+(insn:TI 33 45 84 (set (reg:SF 38 $f6)
+        (plus:SF (reg:SF 38 $f6)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 30 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 30 (insn_list 32 (nil))))))
+    (nil))
+
+(insn:TI 84 33 57 (set (reg:SF 39 $f7)
+        (plus:SF (reg:SF 39 $f7)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 56 (insn_list 81 (insn_list 56 (insn_list:REG_DEP_ANTI 22 (insn_list 81 (nil))))))
+    (nil))
+
+(insn:TI 57 84 69 (set (reg:SF 35 $f3)
+        (plus:SF (reg:SF 35 $f3)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 54 (insn_list:REG_DEP_ANTI 22 (insn_list 54 (insn_list 56 (nil)))))
+    (nil))
+
+(insn:TI 69 57 46 (set (reg:SF 36 $f4)
+        (plus:SF (reg:SF 36 $f4)
+            (reg:SF 34 $f2))) 1 {addsf3} (insn_list 66 (insn_list 56 (insn_list:REG_DEP_ANTI 22 (insn_list 66 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 34 $f2)
+        (nil)))
+
+(insn:TI 46 69 99 (parallel[ 
+            (set (reg/v:SI 30 $fp)
+                (fix:SI (reg:SF 37 $f5)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 45 (insn_list 45 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 37 $f5)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 99 46 58 (set (reg:SF 40 $f8)
+        (plus:SF (reg:SF 40 $f8)
+            (reg:SF 33 $f1))) 1 {addsf3} (insn_list 96 (insn_list 32 (insn_list:REG_DEP_ANTI 22 (insn_list 96 (nil)))))
+    (expr_list:REG_DEAD (reg:SF 33 $f1)
+        (nil)))
+
+(insn:TI 58 99 34 (parallel[ 
+            (set (mem:SI (plus:SI (reg:SI 29 sp)
+                        (const_int 16 [0x10])) 0)
+                (fix:SI (reg:SF 35 $f3)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list 544 (insn_list:REG_DEP_OUTPUT 16 (insn_list 22 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 57 (insn_list 57 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 35 $f3)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 34 58 70 (parallel[ 
+            (set (reg/v:SI 4 a0)
+                (fix:SI (reg:SF 38 $f6)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_OUTPUT 18 (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 33 (insn_list:REG_DEP_ANTI 22 (insn_list 33 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 38 $f6)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 70 34 85 (parallel[ 
+            (set (reg/v:SI 21 s5)
+                (fix:SI (reg:SF 36 $f4)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 69 (insn_list 69 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 36 $f4)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 85 70 100 (parallel[ 
+            (set (reg/v:SI 23 s7)
+                (fix:SI (reg:SF 39 $f7)))
+            (clobber (reg:SI 2 v0))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_OUTPUT 16 (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 84 (insn_list 84 (nil)))))))))))
+    (expr_list:REG_DEAD (reg:SF 39 $f7)
+        (expr_list:REG_UNUSED (reg:SI 2 v0)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn:TI 100 85 114 (parallel[ 
+            (set (mem:SI (plus:SI (reg:SI 29 sp)
+                        (const_int 20 [0x14])) 0)
+                (fix:SI (reg:SF 40 $f8)))
+            (clobber (reg:SI 6 a2))
+            (clobber (reg:SF 32 $f0))
+        ] ) 217 {fix_truncsfsi2} (insn_list 544 (insn_list 22 (insn_list:REG_DEP_OUTPUT 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 54 (insn_list 99 (insn_list 99 (nil))))))))))
+    (expr_list:REG_DEAD (reg:SF 40 $f8)
+        (expr_list:REG_UNUSED (reg:SI 6 a2)
+            (expr_list:REG_UNUSED (reg:SF 32 $f0)
+                (nil)))))
+
+(insn 114 100 400 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 30 $fp)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 34 (insn_list:REG_DEP_OUTPUT 58 (insn_list:REG_DEP_OUTPUT 70 (insn_list:REG_DEP_OUTPUT 85 (insn_list:REG_DEP_OUTPUT 16 (insn_list 46 (insn_list:REG_DEP_ANTI 22 (insn_list 46 (nil)))))))))
+    (nil))
+
+(insn:TI 400 114 104 (set:SI (reg/v:SI 30 $fp)
+        (if_then_else:SI (ne (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 30 $fp)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 114 (insn_list 392 (insn_list 46 (insn_list 114 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn 104 400 502 (set (reg:SI 3 v1)
+        (lt:SI (reg/v:SI 4 a0)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 14 (insn_list:REG_DEP_ANTI 16 (insn_list 34 (insn_list:REG_DEP_ANTI 22 (insn_list 34 (nil))))))
+    (nil))
+
+(insn:TI 502 104 394 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (insn_list 544 (insn_list 58 (insn_list 22 (insn_list:REG_DEP_OUTPUT 114 (insn_list:REG_DEP_ANTI 400 (nil))))))
+    (nil))
+
+(insn 394 502 505 (set:SI (reg/v:SI 4 a0)
+        (if_then_else:SI (ne (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 4 a0)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list 392 (insn_list 104 (insn_list:REG_DEP_ANTI 22 (insn_list 34 (insn_list 104 (insn_list 392 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn:TI 505 394 134 (set (reg:SI 9 t1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (insn_list 544 (insn_list 100 (insn_list 22 (nil))))
+    (nil))
+
+(insn 134 505 124 (set (reg:SI 6 a2)
+        (lt:SI (reg/v:SI 21 s5)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 100 (insn_list 70 (insn_list:REG_DEP_ANTI 22 (insn_list 70 (nil)))))
+    (nil))
+
+(insn:TI 124 134 412 (set (reg:SI 3 v1)
+        (lt:SI (reg:SI 2 v0)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 104 (insn_list:REG_DEP_ANTI 394 (insn_list 502 (insn_list:REG_DEP_ANTI 22 (insn_list 58 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn 412 124 154 (set:SI (reg/v:SI 21 s5)
+        (if_then_else:SI (ne (reg:SI 6 a2)
+                (const_int 0 [0x0]))
+            (reg/v:SI 21 s5)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 134 (insn_list 392 (insn_list 70 (insn_list 134 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 6 a2)
+        (nil)))
+
+(insn:TI 154 412 144 (set (reg:SI 2 v0)
+        (lt:SI (reg:SI 9 t1)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 502 (insn_list:REG_DEP_ANTI 124 (insn_list 505 (insn_list:REG_DEP_ANTI 22 (insn_list 100 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 9 t1)
+        (nil)))
+
+(insn 144 154 508 (set (reg:SI 7 a3)
+        (lt:SI (reg/v:SI 23 s7)
+            (const_int 50 [0x32]))) 403 {slt_si} (insn_list 85 (insn_list:REG_DEP_ANTI 22 (insn_list 85 (nil))))
+    (nil))
+
+(insn:TI 508 144 418 (set (reg:SI 9 t1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (insn_list 544 (insn_list 58 (insn_list 22 (insn_list:REG_DEP_OUTPUT 505 (insn_list:REG_DEP_ANTI 154 (nil))))))
+    (nil))
+
+(insn 418 508 406 (set:SI (reg/v:SI 23 s7)
+        (if_then_else:SI (ne (reg:SI 7 a3)
+                (const_int 0 [0x0]))
+            (reg/v:SI 23 s7)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 144 (insn_list 392 (insn_list 85 (insn_list 144 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 7 a3)
+        (expr_list:REG_DEAD (reg:SI 8 t0)
+            (nil))))
+
+(insn:TI 406 418 514 (set:SI (reg:SI 9 t1)
+        (if_then_else:SI (ne (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg:SI 9 t1)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 124 (insn_list 508 (insn_list 392 (insn_list 58 (insn_list 124 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn:TI 514 406 424 (set (reg:SI 3 v1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (insn_list 544 (insn_list 100 (insn_list 22 (insn_list:REG_DEP_OUTPUT 124 (insn_list:REG_DEP_ANTI 406 (nil))))))
+    (nil))
+
+(insn:TI 424 514 517 (set:SI (reg:SI 3 v1)
+        (if_then_else:SI (ne (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 3 v1)
+            (reg:SI 8 t0))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 154 (insn_list 514 (insn_list 392 (insn_list 100 (insn_list 154 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn:TI 517 424 429 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)
+        (reg:SI 3 v1)) 253 {movsi_internal2} (insn_list 544 (insn_list 22 (insn_list:REG_DEP_OUTPUT 100 (insn_list:REG_DEP_ANTI 505 (insn_list:REG_DEP_ANTI 514 (insn_list 424 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn 429 517 435 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 5 a1)
+            (reg/v:SI 4 a0))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 154 (insn_list:REG_DEP_ANTI 424 (insn_list 428 (insn_list 394 (insn_list:REG_DEP_ANTI 22 (insn_list 394 (insn_list 428 (nil))))))))
+    (nil))
+
+(insn:TI 435 429 219 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg:SI 5 a1)
+            (reg/v:SI 30 $fp))) 403 {slt_si} (insn_list:REG_DEP_ANTI 424 (insn_list:REG_DEP_ANTI 517 (insn_list 400 (insn_list 428 (insn_list:REG_DEP_ANTI 22 (insn_list 400 (nil)))))))
+    (nil))
+
+(insn 219 435 523 (set (reg/v:SI 20 s4)
+        (if_then_else:SI (ne (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg/v:SI 4 a0)
+            (reg/v:SI 20 s4))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 429 (insn_list 520 (insn_list 394 (insn_list 429 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (expr_list:REG_DEAD (reg/v:SI 4 a0)
+            (nil))))
+
+(insn:TI 523 219 436 (set (reg:SI 6 a2)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (insn_list 544 (insn_list 100 (insn_list 517 (insn_list 22 (insn_list:REG_DEP_OUTPUT 134 (insn_list:REG_DEP_ANTI 412 (nil)))))))
+    (nil))
+
+(insn 436 523 441 (set:SI (reg/v:SI 30 $fp)
+        (if_then_else:SI (ne (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 30 $fp)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 435 (insn_list 400 (insn_list 435 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn:TI 441 436 447 (set:SI (reg:SI 2 v0)
+        (lt:SI (reg:SI 5 a1)
+            (reg:SI 9 t1))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 429 (insn_list:REG_DEP_ANTI 219 (insn_list 406 (insn_list 428 (insn_list:REG_DEP_ANTI 22 (insn_list 406 (nil)))))))
+    (nil))
+
+(insn 447 441 459 (set:SI (reg:SI 3 v1)
+        (lt:SI (reg:SI 5 a1)
+            (reg/v:SI 21 s5))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 435 (insn_list:REG_DEP_ANTI 436 (insn_list 412 (insn_list 428 (insn_list:REG_DEP_ANTI 22 (insn_list 412 (nil)))))))
+    (nil))
+
+(insn:TI 459 447 442 (set:SI (reg:SI 4 a0)
+        (lt:SI (reg:SI 5 a1)
+            (reg:SI 6 a2))) 403 {slt_si} (insn_list:REG_DEP_ANTI 394 (insn_list:REG_DEP_ANTI 429 (insn_list:REG_DEP_ANTI 219 (insn_list 523 (insn_list 428 (insn_list:REG_DEP_ANTI 22 (insn_list 424 (nil))))))))
+    (nil))
+
+(insn 442 459 453 (set:SI (reg:SI 9 t1)
+        (if_then_else:SI (ne (reg:SI 2 v0)
+                (const_int 0 [0x0]))
+            (reg:SI 9 t1)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 441 (insn_list 406 (insn_list 441 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+(insn:TI 453 442 460 (set:SI (reg:SI 5 a1)
+        (lt:SI (reg:SI 5 a1)
+            (reg/v:SI 23 s7))) 403 {slt_si} (insn_list:REG_DEP_ANTI 429 (insn_list:REG_DEP_ANTI 435 (insn_list:REG_DEP_ANTI 459 (insn_list:REG_DEP_ANTI 441 (insn_list:REG_DEP_ANTI 447 (insn_list 418 (insn_list 428 (insn_list:REG_DEP_ANTI 22 (insn_list 418 (nil))))))))))
+    (nil))
+
+(insn 460 453 526 (set:SI (reg:SI 6 a2)
+        (if_then_else:SI (ne (reg:SI 4 a0)
+                (const_int 0 [0x0]))
+            (reg:SI 6 a2)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 523 (insn_list 459 (insn_list 424 (insn_list 459 (nil))))))
+    (expr_list:REG_DEAD (reg:SI 4 a0)
+        (nil)))
+
+(insn:TI 526 460 448 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)
+        (reg:SI 9 t1)) 253 {movsi_internal2} (insn_list 544 (insn_list 22 (insn_list:REG_DEP_OUTPUT 58 (insn_list:REG_DEP_ANTI 502 (insn_list:REG_DEP_ANTI 508 (insn_list 442 (nil)))))))
+    (expr_list:REG_DEAD (reg:SI 9 t1)
+        (nil)))
+
+(insn 448 526 454 (set:SI (reg/v:SI 21 s5)
+        (if_then_else:SI (ne (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 21 s5)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 447 (insn_list 412 (insn_list 447 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (nil)))
+
+(insn:TI 454 448 463 (set:SI (reg/v:SI 23 s7)
+        (if_then_else:SI (ne (reg:SI 5 a1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 23 s7)
+            (const_int 0 [0x0]))) 506 {nop+1} (insn_list:REG_DEP_ANTI 22 (insn_list 453 (insn_list 418 (insn_list 453 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 5 a1)
+        (nil)))
+
+(insn:TI 463 454 601 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 30 $fp)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list:REG_DEP_OUTPUT 441 (insn_list:REG_DEP_ANTI 442 (insn_list 219 (insn_list 436 (insn_list:REG_DEP_ANTI 22 (insn_list 436 (insn_list 219 (nil))))))))
+    (nil))
+
+(insn 601 463 220 (sequence[ 
+            (jump_insn 464 463 529 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 385))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 544 (insn_list:REG_DEP_ANTI 546 (insn_list:REG_DEP_ANTI 548 (insn_list:REG_DEP_ANTI 550 (insn_list:REG_DEP_ANTI 552 (insn_list:REG_DEP_ANTI 554 (insn_list:REG_DEP_ANTI 556 (insn_list:REG_DEP_ANTI 558 (insn_list:REG_DEP_ANTI 560 (insn_list:REG_DEP_ANTI 562 (insn_list:REG_DEP_ANTI 564 (insn_list:REG_DEP_ANTI 502 (insn_list:REG_DEP_ANTI 505 (insn_list:REG_DEP_ANTI 508 (insn_list:REG_DEP_ANTI 514 (insn_list:REG_DEP_ANTI 517 (insn_list:REG_DEP_ANTI 520 (insn_list:REG_DEP_ANTI 523 (insn_list:REG_DEP_ANTI 526 (insn_list:REG_DEP_ANTI 529 (insn_list 463 (insn_list:REG_DEP_ANTI 5 (insn_list:REG_DEP_ANTI 14 (insn_list:REG_DEP_ANTI 16 (insn_list:REG_DEP_ANTI 18 (insn_list:REG_DEP_ANTI 20 (insn_list:REG_DEP_ANTI 22 (insn_list:REG_DEP_ANTI 26 (insn_list:REG_DEP_ANTI 28 (insn_list:REG_DEP_ANTI 30 (insn_list:REG_DEP_ANTI 32 (insn_list:REG_DEP_ANTI 33 (insn_list:REG_DEP_ANTI 34 (insn_list:REG_DEP_ANTI 38 (insn_list:REG_DEP_ANTI 42 (insn_list:REG_DEP_ANTI 45 (insn_list:REG_DEP_ANTI 46 (insn_list:REG_DEP_ANTI 50 (insn_list:REG_DEP_ANTI 54 (insn_list:REG_DEP_ANTI 56 (insn_list:REG_DEP_ANTI 57 (insn_list:REG_DEP_ANTI 58 (insn_list:REG_DEP_ANTI 62 (insn_list:REG_DEP_ANTI 66 (insn_list:REG_DEP_ANTI 69 (insn_list:REG_DEP_ANTI 70 (insn_list:REG_DEP_ANTI 77 (insn_list:REG_DEP_ANTI 79 (insn_list:REG_DEP_ANTI 81 (insn_list:REG_DEP_ANTI 84 (insn_list:REG_DEP_ANTI 85 (insn_list:REG_DEP_ANTI 92 (insn_list:REG_DEP_ANTI 96 (insn_list:REG_DEP_ANTI 99 (insn_list:REG_DEP_ANTI 100 (insn_list:REG_DEP_ANTI 104 (insn_list:REG_DEP_ANTI 392 (insn_list:REG_DEP_ANTI 394 (insn_list:REG_DEP_ANTI 114 (insn_list:REG_DEP_ANTI 400 (insn_list:REG_DEP_ANTI 124 (insn_list:REG_DEP_ANTI 406 (insn_list:REG_DEP_ANTI 134 (insn_list:REG_DEP_ANTI 412 (insn_list:REG_DEP_ANTI 144 (insn_list:REG_DEP_ANTI 418 (insn_list:REG_DEP_ANTI 154 (insn_list:REG_DEP_ANTI 424 (insn_list:REG_DEP_ANTI 428 (insn_list:REG_DEP_ANTI 429 (insn_list:REG_DEP_ANTI 435 (insn_list:REG_DEP_ANTI 436 (insn_list:REG_DEP_ANTI 441 (insn_list:REG_DEP_ANTI 442 (insn_list:REG_DEP_ANTI 447 (insn_list:REG_DEP_ANTI 448 (insn_list:REG_DEP_ANTI 453 (insn_list:REG_DEP_ANTI 454 (insn_list:REG_DEP_ANTI 459 (insn_list:REG_DEP_ANTI 460 (insn_list:REG_DEP_ANTI 219 (insn_list 463 (nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn 529 464 220 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 20 [0x14])) 0)
+                    (reg:SI 6 a2)) 253 {movsi_internal2} (insn_list 544 (insn_list 22 (insn_list:REG_DEP_OUTPUT 100 (insn_list:REG_DEP_OUTPUT 517 (insn_list:REG_DEP_ANTI 505 (insn_list:REG_DEP_ANTI 514 (insn_list:REG_DEP_ANTI 523 (insn_list 460 (nil)))))))))
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+(note 220 601 483 "" NOTE_INSN_LOOP_BEG)
+
+;; Insn is in multiple basic blocks
+(note 483 220 229 [bb 1] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 229 483 231 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 231 229 232 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 232 231 234 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 234 232 613 (set (reg/v:SI 18 s2)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(code_label 613 234 495 107 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(insn 495 613 468 (set (reg:SI 9 t1)
+        (plus:SI (reg/v:SI 20 s4)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 468 495 603 (set (reg:SI 2 v0)
+        (lt:SI (reg/v:SI 21 s5)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 234 (insn_list 234 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 603 468 497 (sequence[ 
+            (jump_insn 469 468 532 (set (pc)
+                    (if_then_else (eq:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 375))) 360 {branch_zero} (insn_list:REG_DEP_ANTI 532 (insn_list 468 (insn_list:REG_DEP_ANTI 234 (insn_list:REG_DEP_ANTI 495 (insn_list 468 (nil))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (expr_list:REG_DEAD (reg:SI 2 v0)
+                        (nil))))
+            (insn:TI 532 469 497 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 28 [0x1c])) 0)
+                    (reg:SI 9 t1)) 253 {movsi_internal2} (insn_list 495 (nil))
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 2, registers live: 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 497 603 538 [bb 2] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 538 497 496 (set (reg:SI 2 v0)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 20 [0x14])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 496 538 535 (set:SI (reg:SI 2 v0)
+        (xor:SI (reg/v:SI 20 s4)
+            (reg:SI 2 v0))) 165 {xorsi3+1} (insn_list 538 (nil))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 535 496 235 (set (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 496 (nil))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+;; End of basic block 2
+
+;; Insn is in multiple basic blocks
+(note 235 535 243 "" NOTE_INSN_LOOP_BEG)
+
+;; Start of basic block 3, registers live: 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 243 235 484 100 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 484 243 244 [bb 3] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 244 484 245 0 NOTE_INSN_BLOCK_BEG)
+
+;; Insn is in multiple basic blocks
+(note 245 244 255 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 255 245 248 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 248 255 595 (set (reg:SI 4 a0)
+        (reg/v:SI 18 s2)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 595 248 254 (sequence[ 
+            (call_insn:TI 252 248 250 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00472698")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 248 (insn_list 250 (insn_list 248 (insn_list 250 (nil)))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_DEAD (reg:SI 5 a1)
+                        (expr_list:REG_UNUSED (reg:SI 31 ra)
+                            (nil))))
+                (expr_list (use (reg:SI 5 a1))
+                    (expr_list (use (reg:SI 4 a0))
+                        (nil))))
+            (insn 250 252 254 (set (reg:SI 5 a1)
+                    (reg/v:SI 20 s4)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 254 595 605 (set (reg/v:SI 19 s3)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 252 (insn_list 252 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn 605 254 485 (sequence[ 
+            (jump_insn 258 254 473 (set (pc)
+                    (if_then_else (ne:SI (reg/v:SI 18 s2)
+                            (reg/v:SI 23 s7))
+                        (label_ref 265)
+                        (pc))) 364 {branch_equality} (insn_list:REG_DEP_ANTI 248 (insn_list:REG_DEP_ANTI 250 (insn_list:REG_DEP_ANTI 252 (insn_list:REG_DEP_ANTI 254 (insn_list:REG_DEP_ANTI 473 (nil))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn:TI 473 258 485 (set (reg/v:SI 17 s1)
+                    (plus:SI (reg/v:SI 19 s3)
+                        (const_int 52 [0x34]))) 3 {addsi3_internal} (insn_list 254 (insn_list 254 (nil)))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Start of basic block 4, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 485 605 541 [bb 4] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(insn:TI 541 485 475 (set (reg:SI 3 v1)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 24 [0x18])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 475 541 477 (set (reg:SI 2 v0)
+        (plus:SI (reg/v:SI 19 s3)
+            (const_int 48 [0x30]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 477 475 265 (set:SI (reg/v:SI 17 s1)
+        (if_then_else:SI (ne (reg:SI 3 v1)
+                (const_int 0 [0x0]))
+            (reg/v:SI 17 s1)
+            (reg:SI 2 v0))) 506 {nop+1} (insn_list 475 (insn_list 541 (insn_list 475 (nil))))
+    (expr_list:REG_DEAD (reg:SI 3 v1)
+        (expr_list:REG_DEAD (reg:SI 2 v0)
+            (nil))))
+;; End of basic block 4
+
+;; Start of basic block 5, registers live: 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 265 477 486 101 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 486 265 269 [bb 5] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 269 486 278 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 278 269 282 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 282 278 286 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 286 282 292 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 292 286 597 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn 597 292 276 (sequence[ 
+            (call_insn:TI 274 292 272 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_0010b548")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 272 (insn_list 272 (nil)))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn:TI 272 274 276 (set (reg:SI 4 a0)
+                    (const_int 12 [0xc])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 12 [0xc])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 276 597 280 (set (reg/v:SI 16 s0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 274 (insn_list 274 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 280 276 284 (set (mem/s:SI (reg/v:SI 16 s0) 0)
+        (reg/v:SI 22 s6)) 253 {movsi_internal2} (insn_list 276 (insn_list:REG_DEP_ANTI 274 (insn_list 276 (nil))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 284 280 288 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 4 [0x4])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 276 (insn_list:REG_DEP_ANTI 274 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 288 284 290 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 276 (insn_list 280 (insn_list 284 (insn_list:REG_DEP_ANTI 274 (nil)))))
+    (expr_list:REG_EQUIV (mem/s:SI (reg/v:SI 17 s1) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 290 288 294 (set (mem/s:SI (plus:SI (reg/v:SI 16 s0)
+                (const_int 8 [0x8])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 288 (insn_list 276 (insn_list:REG_DEP_ANTI 274 (insn_list 288 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 294 290 606 (set (reg:SI 2 v0)
+        (mem/s:SI (reg/v:SI 17 s1) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 288 (insn_list 280 (insn_list 284 (insn_list 290 (insn_list:REG_DEP_ANTI 274 (nil))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 606 294 297 (sequence[ 
+            (jump_insn/u 296 294 303 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 304)
+                        (pc))) 360 {branch_zero} (insn_list 294 (insn_list:REG_DEP_ANTI 272 (insn_list:REG_DEP_ANTI 274 (insn_list:REG_DEP_ANTI 276 (insn_list:REG_DEP_ANTI 280 (insn_list:REG_DEP_ANTI 284 (insn_list:REG_DEP_ANTI 288 (insn_list:REG_DEP_ANTI 290 (insn_list 294 (nil))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 303 296 297 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 4 [0x4])) 0)
+                    (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 297 606 299 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 299 297 487 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 6, registers live: 2 [$2] 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 487 299 304 [bb 6] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 7, registers live: 16 [$16] 17 [$17] 18 [$18] 19 [$19] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 304 487 488 103 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 488 304 306 [bb 7] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 306 488 309 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 309 306 318 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 318 309 322 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 322 318 326 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 326 322 330 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 330 326 334 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 334 330 340 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 340 334 308 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 308 340 599 (set (mem/s:SI (reg/v:SI 17 s1) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 599 308 316 (sequence[ 
+            (call_insn:TI 314 308 312 (parallel[ 
+                        (set (reg:SI 2 v0)
+                            (call (mem:SI (symbol_ref:SI ("FUN_00272b58")) 0)
+                                (const_int 0 [0x0])))
+                        (clobber (reg:SI 31 ra))
+                    ] ) 492 {call_value_internal1} (insn_list 312 (insn_list 308 (insn_list 312 (nil))))
+                (expr_list:REG_DEAD (reg:SI 4 a0)
+                    (expr_list:REG_UNUSED (reg:SI 31 ra)
+                        (nil)))
+                (expr_list (use (reg:SI 4 a0))
+                    (nil)))
+            (insn 312 314 316 (set (reg:SI 4 a0)
+                    (const_int 20 [0x14])) 253 {movsi_internal2} (nil)
+                (expr_list:REG_EQUAL (const_int 20 [0x14])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 316 599 320 (set (reg/v:SI 3 v1)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 314 (insn_list 314 (nil)))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 320 316 324 (set (mem/s:SI (reg/v:SI 3 v1) 0)
+        (reg/v:SI 17 s1)) 253 {movsi_internal2} (insn_list 316 (insn_list:REG_DEP_ANTI 314 (insn_list 316 (nil))))
+    (expr_list:REG_DEAD (reg/v:SI 17 s1)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 324 320 328 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 4 [0x4])) 0)
+        (reg/v:SI 16 s0)) 253 {movsi_internal2} (insn_list 316 (insn_list:REG_DEP_ANTI 314 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 16 s0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 328 324 332 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 8 [0x8])) 0)
+        (reg/v:SI 19 s3)) 253 {movsi_internal2} (insn_list 316 (insn_list:REG_DEP_ANTI 314 (nil)))
+    (expr_list:REG_DEAD (reg/v:SI 19 s3)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 332 328 336 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 12 [0xc])) 0)
+        (const_int 0 [0x0])) 253 {movsi_internal2} (insn_list 316 (insn_list:REG_DEP_ANTI 314 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 336 332 338 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_ANTI 316 (insn_list 320 (insn_list 324 (insn_list 328 (insn_list 332 (insn_list:REG_DEP_ANTI 314 (nil)))))))
+    (expr_list:REG_EQUIV (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                (const_int 68 [0x44])) 0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 338 336 342 (set (mem/s:SI (plus:SI (reg/v:SI 3 v1)
+                (const_int 16 [0x10])) 0)
+        (reg:SI 2 v0)) 253 {movsi_internal2} (insn_list 336 (insn_list 316 (insn_list:REG_DEP_ANTI 314 (insn_list 336 (nil)))))
+    (expr_list:REG_DEAD (reg:SI 2 v0)
+        (nil)))
+
+;; Insn is in multiple basic blocks
+(insn:TI 342 338 607 (set (reg:SI 2 v0)
+        (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                (const_int 68 [0x44])) 0)) 253 {movsi_internal2} (insn_list:REG_DEP_OUTPUT 336 (insn_list 320 (insn_list 324 (insn_list 328 (insn_list 332 (insn_list 338 (insn_list:REG_DEP_ANTI 314 (nil))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 607 342 345 (sequence[ 
+            (jump_insn/u 344 342 351 (set (pc)
+                    (if_then_else (ne:SI (reg:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (label_ref 352)
+                        (pc))) 360 {branch_zero} (insn_list 342 (insn_list:REG_DEP_ANTI 308 (insn_list:REG_DEP_ANTI 312 (insn_list:REG_DEP_ANTI 314 (insn_list:REG_DEP_ANTI 316 (insn_list:REG_DEP_ANTI 320 (insn_list:REG_DEP_ANTI 324 (insn_list:REG_DEP_ANTI 328 (insn_list:REG_DEP_ANTI 332 (insn_list:REG_DEP_ANTI 336 (insn_list:REG_DEP_ANTI 338 (insn_list 342 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 5 [0x5])
+                    (nil)))
+            (insn/s 351 344 345 (set (mem/s:SI (plus:SI (reg:SI 2 v0)
+                            (const_int 12 [0xc])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 345 607 347 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 347 345 489 "" NOTE_INSN_DELETED)
+
+;; Start of basic block 8, registers live: 2 [$2] 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(note 489 347 352 [bb 8] NOTE_INSN_BASIC_BLOCK)
+
+;; Start of basic block 9, registers live: 3 [$3] 18 [$18] 20 [$20] 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 352 489 490 104 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 490 352 354 [bb 9] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 354 490 357 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 357 354 359 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 359 357 361 "" NOTE_INSN_LOOP_CONT)
+
+;; Insn is in multiple basic blocks
+(note 361 359 472 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 472 361 237 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 237 472 363 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 363 237 239 (set (reg/v:SI 18 s2)
+        (plus:SI (reg/v:SI 18 s2)
+            (const_int 1 [0x1]))) 3 {addsi3_internal} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 239 363 609 (set (reg/s:SI 2 v0)
+        (lt:SI (reg/v:SI 21 s5)
+            (reg/v:SI 18 s2))) 403 {slt_si} (insn_list 363 (insn_list 363 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 609 239 369 (sequence[ 
+            (jump_insn 240 239 356 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 243))) 360 {branch_zero} (insn_list 239 (insn_list:REG_DEP_ANTI 356 (insn_list:REG_DEP_ANTI 363 (insn_list 239 (nil)))))
+                (expr_list:REG_BR_PRED (const_int 14 [0xe])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn 356 240 369 (set (mem/s:SI (plus:SI (reg/v:SI 22 s6)
+                            (const_int 68 [0x44])) 0)
+                    (reg/v:SI 3 v1)) 253 {movsi_internal2} (nil)
+                (expr_list:REG_DEAD (const_int 0 [0x0])
+                    (nil)))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 369 609 371 "" NOTE_INSN_LOOP_END)
+
+;; Insn is in multiple basic blocks
+(note 371 369 372 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 372 371 374 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 374 372 375 "" NOTE_INSN_LOOP_CONT)
+
+;; Start of basic block 10, registers live: 21 [$21] 22 [$22] 23 [$23] 29 [$sp] 30 [$fp]
+;; Insn is in multiple basic blocks
+(code_label 375 374 491 95 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 491 375 376 [bb 10] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 376 491 467 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(note 467 376 222 "" NOTE_INSN_LOOP_VTOP)
+
+;; Insn is in multiple basic blocks
+(note 222 467 378 "" NOTE_INSN_DELETED)
+
+;; Insn is in multiple basic blocks
+(insn:TI 378 222 224 (set (reg/v:SI 20 s4)
+        (mem:SI (plus:SI (reg:SI 29 sp)
+                (const_int 28 [0x1c])) 0)) 253 {movsi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 224 378 614 (set (reg/s:SI 2 v0)
+        (lt:SI (reg/v:SI 30 $fp)
+            (reg/v:SI 20 s4))) 403 {slt_si} (insn_list 378 (insn_list 378 (nil)))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 614 224 384 (sequence[ 
+            (jump_insn 225 224 234 (set (pc)
+                    (if_then_else (ne:SI (reg/s:SI 2 v0)
+                            (const_int 0 [0x0]))
+                        (pc)
+                        (label_ref 613))) 360 {branch_zero} (insn_list 224 (insn_list:REG_DEP_ANTI 378 (insn_list 224 (nil))))
+                (expr_list:REG_BR_PRED (const_int 16 [0x10])
+                    (expr_list:REG_DEAD (reg/s:SI 2 v0)
+                        (nil))))
+            (insn/s:TI 234 225 384 (set (reg/v:SI 18 s2)
+                    (mem:SI (plus:SI (reg:SI 29 sp)
+                            (const_int 16 [0x10])) 0)) 253 {movsi_internal2} (nil)
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(note 384 614 385 "" NOTE_INSN_LOOP_END)
+
+;; Start of basic block 11, registers live: 29 [$sp]
+;; Insn is in multiple basic blocks
+(code_label 385 384 492 94 "" [num uses: 1])
+
+;; Insn is in multiple basic blocks
+(note 492 385 591 [bb 11] NOTE_INSN_BASIC_BLOCK)
+
+;; Insn is in multiple basic blocks
+(note 591 492 568 "" NOTE_INSN_EPILOGUE_BEG)
+
+;; Insn is in multiple basic blocks
+(insn:TI 568 591 570 (set (reg:DI 16 s0)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 32 [0x20])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 570 568 572 (set (reg:DI 17 s1)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 40 [0x28])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 572 570 574 (set (reg:DI 18 s2)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 48 [0x30])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 574 572 576 (set (reg:DI 19 s3)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 56 [0x38])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 576 574 578 (set (reg:DI 20 s4)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 64 [0x40])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 578 576 580 (set (reg:DI 21 s5)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 72 [0x48])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 580 578 582 (set (reg:DI 22 s6)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 80 [0x50])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 582 580 584 (set (reg:DI 23 s7)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 88 [0x58])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 584 582 586 (set (reg:DI 30 $fp)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 96 [0x60])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 586 584 587 (set (reg:DI 31 ra)
+        (mem/u:DI (plus:SI (reg:SI 29 sp)
+                (const_int 104 [0x68])) 0)) 244 {movdi_internal2} (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn:TI 587 586 611 (unspec_volatile[ 
+            (const_int 0 [0x0])
+        ]  0) 471 {blockage} (insn_list 584 (insn_list 586 (insn_list 582 (insn_list 580 (insn_list 578 (insn_list 576 (insn_list 574 (insn_list 572 (insn_list 570 (insn_list 568 (nil)))))))))))
+    (nil))
+
+;; Insn is in multiple basic blocks
+(insn 611 587 612 (sequence[ 
+            (jump_insn 590 587 589 (parallel[ 
+                        (use (reg:SI 31 ra))
+                        (return)
+                    ] ) 475 {return_internal} (insn_list:REG_DEP_ANTI 568 (insn_list:REG_DEP_ANTI 570 (insn_list:REG_DEP_ANTI 572 (insn_list:REG_DEP_ANTI 574 (insn_list:REG_DEP_ANTI 576 (insn_list:REG_DEP_ANTI 578 (insn_list:REG_DEP_ANTI 580 (insn_list:REG_DEP_ANTI 582 (insn_list:REG_DEP_ANTI 584 (insn_list:REG_DEP_ANTI 586 (insn_list:REG_DEP_ANTI 589 (insn_list 587 (nil)))))))))))))
+                (expr_list:REG_BR_PRED (const_int 12 [0xc])
+                    (nil)))
+            (insn:TI 589 590 612 (set (reg:SI 29 sp)
+                    (plus:SI (reg:SI 29 sp)
+                        (const_int 112 [0x70]))) 3 {addsi3_internal} (insn_list 587 (nil))
+                (nil))
+        ] ) -1 (nil)
+    (nil))
+
+;; Insn is in multiple basic blocks
+(barrier 612 611 386)
+
+;; Insn is in multiple basic blocks
+(note 386 612 387 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 387 386 499 0 NOTE_INSN_BLOCK_END)
+
+;; Insn is in multiple basic blocks
+(note 499 387 0 "" NOTE_INSN_DELETED)
+

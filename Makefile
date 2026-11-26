@@ -10,7 +10,9 @@ LDFLAGS  := -EL -m elf32lr5900 --no-warn-mismatch -T SLUS_215.90.ld -T undefined
 ASM_SRCS := $(wildcard asm/*.s asm/data/*.s)
 BIN_SRCS := $(wildcard assets/*.bin)
 CPP_SRCS := $(wildcard src/*.cpp)
-OBJS     := $(ASM_SRCS:%.s=build/%.s.o) $(BIN_SRCS:%.bin=build/%.bin.o) $(CPP_SRCS:%.cpp=build/%.cpp.o)
+CPP_OBJS := $(CPP_SRCS:%.cpp=build/%.cpp.o)
+CPP_DEPS := $(CPP_OBJS:%=%.d)
+OBJS     := $(ASM_SRCS:%.s=build/%.s.o) $(BIN_SRCS:%.bin=build/%.bin.o) $(CPP_OBJS)
 
 all: build/SLUS_215.90.elf
 	@echo "Build complete."
@@ -37,9 +39,12 @@ build/%.bin.o: %.bin
 
 build/%.cpp.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -S $< -o $@.s
+	$(CXX) $(CXXFLAGS) -Wp,-MD,$@.d -S $< -o $@.s
+	@sed -i -e 's/\r//g' -e '1s|^[^:]*:|$@:|' $@.d
 	python3 tools/fix_ee_s.py $@.s
-	$(AS) $(ASFLAGS) $@.s -o $@
+	$(AS) $(ASFLAGS) -G0 $@.s -o $@
+
+-include $(CPP_DEPS)
 
 build/SLUS_215.90.elf: $(OBJS) SLUS_215.90.ld
 	$(LD) $(LDFLAGS) $(OBJS) -o $@

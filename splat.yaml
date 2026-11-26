@@ -48,6 +48,27 @@ segments:
   - - 0x3F18
     - asm
     - main_00102f18
+  - - 0x2A7070
+    - cpp
+    - placeable
+  - - 0x2A72F8
+    - cpp
+    - dummy
+  - - 0x2A7850
+    - asm
+    - main_003a6850
+  - - 0x2A7858
+    - cpp
+    - lfunc
+  - - 0x2A7CC8
+    - asm
+    - main_003a6cc8
+  - - 0x2C3280
+    - cpp
+    - entity
+  - - 0x2C3ED0
+    - asm
+    - main_003c2ed0
   - - 3675472
     - bin
     - vutext

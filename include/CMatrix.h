@@ -1,0 +1,39 @@
+#ifndef CMATRIX_H
+#define CMATRIX_H
+
+#include "CVector.h"
+
+extern "C" {
+    f32 FUN_0044a0e0(f32 angle); // cosf
+    f32 FUN_0044a2d0(f32 angle); // sinf
+}
+
+struct CMatrix {
+    CVectorPad right; // 0x00..0x0F
+    CVectorPad up;    // 0x10..0x1F
+    CVectorPad at;    // 0x20..0x2F
+    CVectorPad pos;   // 0x30..0x3F
+
+    inline void SetRotateZOnly(f32 angle) {
+        f32 c = FUN_0044a0e0(angle);
+        f32 s = FUN_0044a2d0(angle);
+        right.x = c;
+        right.y = s;
+        right.z = 0.0f;
+        up.x = -s;
+        up.y = c;
+        up.z = 0.0f;
+        at.x = 0.0f;
+        at.y = 0.0f;
+        at.z = 1.0f;
+    }
+
+    inline void SetRotateZ(f32 angle) {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        SetRotateZOnly(angle);
+    }
+};
+
+#endif /* CMATRIX_H */
