@@ -1,0 +1,43 @@
+AS      := tools/binutils/ee-as
+LD      := tools/binutils/ee-ld
+OBJCOPY := tools/binutils/ee-objcopy
+CXX     := tools/compiler/ee-gcc3.2/bin/ee-g++
+
+ASFLAGS  := -EL -march=r5900 -mabi=eabi -Iinclude
+CXXFLAGS := -O2 -G0 -fno-exceptions -fno-rtti -march=r5900 -Iinclude
+LDFLAGS  := -EL -m elf32lr5900 --no-warn-mismatch -T SLUS_215.90.ld -T undefined_syms_auto.txt -T undefined_syms.txt -Map build/SLUS_215.90.map
+
+ASM_SRCS := $(wildcard asm/*.s asm/data/*.s)
+BIN_SRCS := $(wildcard assets/*.bin)
+CPP_SRCS := $(wildcard src/*.cpp)
+OBJS     := $(ASM_SRCS:%.s=build/%.s.o) $(BIN_SRCS:%.bin=build/%.bin.o) $(CPP_SRCS:%.cpp=build/%.cpp.o)
+
+all: build/SLUS_215.90.elf
+	@echo "Build complete."
+
+.PHONY: all split check
+
+split:
+	.venv/bin/splat split splat.yaml
+	python3 tools/fix_ld.py
+
+check: build/SLUS_215.90.elf
+	$(OBJCOPY) -O binary build/SLUS_215.90.elf build/SLUS_215.90.bin
+	dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/baserom.bin
+	cmp -l build/baserom.bin build/SLUS_215.90.bin
+	sha1sum build/SLUS_215.90.bin
+
+build/%.s.o: %.s
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) $< -o $@
+
+build/%.bin.o: %.bin
+	@mkdir -p $(dir $@)
+	$(LD) -EL -m elf32lr5900 -r -b binary $< -o $@
+
+build/%.cpp.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/SLUS_215.90.elf: $(OBJS)
+	$(LD) $(LDFLAGS) $(OBJS) -o $@

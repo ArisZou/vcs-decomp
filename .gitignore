@@ -1,0 +1,8 @@
+GTA_VCS.iso
+baserom/
+build/
+expected/
+ghidra_proj/
+tools/
+.venv/
+asm/
