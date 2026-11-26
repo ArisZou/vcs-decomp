@@ -1,7 +1,9 @@
 #include "lua_core.h"
 
 #define isLua(ci)   (!((ci)->state & CI_C))
+#ifndef NO_REG
 #define NO_REG      ((1 << SIZE_A) - 1)
+#endif
 #define lua_assert(c) ((void)0)
 #define lua_lock(L)   ((void)0)
 #define lua_unlock(L) ((void)0)
