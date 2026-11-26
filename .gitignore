@@ -6,3 +6,6 @@ ghidra_proj/
 tools/
 .venv/
 asm/
+
+refs/
+ghidra_dump/
