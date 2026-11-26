@@ -314,6 +314,13 @@ struct lua_State {
 #define MAXSTACK       250
 #define LUA_IDSIZE     60
 
+#define MAX_INT        (0x7FFFFFFF - 2)
+#define MAXVARS        200
+#define MAXUPVALUES    32
+#define MAXPARAMS      100
+#define LUA_MAXPARSERLEVEL 200
+#define NO_REG         MAXARG_A
+
 #define SIZE_C         9
 #define SIZE_B         9
 #define SIZE_Bx        (SIZE_C + SIZE_B)
@@ -324,6 +331,12 @@ struct lua_State {
 #define POS_B          (POS_C + SIZE_C)
 #define POS_Bx         POS_C
 #define POS_A          (POS_B + SIZE_B)
+
+#define MAXARG_Bx      ((1 << SIZE_Bx) - 1)
+#define MAXARG_sBx     (MAXARG_Bx >> 1)
+#define MAXARG_A       ((1 << SIZE_A) - 1)
+#define MAXARG_B       ((1 << SIZE_B) - 1)
+#define MAXARG_C       ((1 << SIZE_C) - 1)
 
 #define MASK1(n, p)    ((~((~(Instruction)0) << (n))) << (p))
 #define MASK0(n, p)    (~MASK1(n, p))
@@ -367,10 +380,31 @@ typedef enum {
 } OpCode;
 
 #define GET_OPCODE(i)  ((OpCode)((i) & MASK1(SIZE_OP, 0)))
+#define SET_OPCODE(i, o) ((i) = (((i) & MASK0(SIZE_OP, 0)) | (Instruction)(o)))
 #define GETARG_A(i)    ((s32)((i) >> POS_A))
+#define SETARG_A(i, u) ((i) = (((i) & MASK0(SIZE_A, POS_A)) | (((Instruction)(u) << POS_A) & MASK1(SIZE_A, POS_A))))
 #define GETARG_B(i)    ((s32)(((i) >> POS_B) & MASK1(SIZE_B, 0)))
+#define SETARG_B(i, b) ((i) = (((i) & MASK0(SIZE_B, POS_B)) | (((Instruction)(b) << POS_B) & MASK1(SIZE_B, POS_B))))
 #define GETARG_C(i)    ((s32)(((i) >> POS_C) & MASK1(SIZE_C, 0)))
+#define SETARG_C(i, b) ((i) = (((i) & MASK0(SIZE_C, POS_C)) | (((Instruction)(b) << POS_C) & MASK1(SIZE_C, POS_C))))
 #define GETARG_Bx(i)   ((s32)(((i) >> POS_Bx) & MASK1(SIZE_Bx, 0)))
+#define SETARG_Bx(i, b) ((i) = (((i) & MASK0(SIZE_Bx, POS_Bx)) | (((Instruction)(b) << POS_Bx) & MASK1(SIZE_Bx, POS_Bx))))
+#define GETARG_sBx(i)  (GETARG_Bx(i) - MAXARG_sBx)
+#define SETARG_sBx(i, b) SETARG_Bx((i), (u32)((b) + MAXARG_sBx))
+#define CREATE_ABC(o, a, b, c) \
+    ((Instruction)(o) | ((Instruction)(a) << POS_A) | ((Instruction)(b) << POS_B) | ((Instruction)(c) << POS_C))
+#define CREATE_ABx(o, a, bc) \
+    ((Instruction)(o) | ((Instruction)(a) << POS_A) | ((Instruction)(bc) << POS_Bx))
+
+enum OpMode { iABC, iABx, iAsBx };
+enum OpModeMask {
+    OpModeBreg = 2,
+    OpModeBrk,
+    OpModeCrk,
+    OpModesetA,
+    OpModeK,
+    OpModeT
+};
 
 #define getstr(ts)         ((const char*)((ts) + 1))
 #define svalue(o)          getstr(tsvalue(o))
@@ -506,8 +540,71 @@ struct LexState {
     s32 nestlevel;     // 0x30
 }; // size = 0x34
 
+typedef enum {
+    VVOID,
+    VNIL,
+    VTRUE,
+    VFALSE,
+    VK,
+    VLOCAL,
+    VUPVAL,
+    VGLOBAL,
+    VINDEXED,
+    VJMP,
+    VRELOCABLE,
+    VNONRELOC,
+    VCALL
+} expkind;
+
+struct expdesc {
+    expkind k;    // 0x00
+    s32 info;     // 0x04
+    s32 aux;      // 0x08
+    s32 t;        // 0x0C
+    s32 f;        // 0x10
+}; // size = 0x14
+
+struct BlockCnt;
+
+struct FuncState {
+    Proto* f;                       // 0x00
+    Table* h;                       // 0x04
+    FuncState* prev;                // 0x08
+    LexState* ls;                   // 0x0C
+    lua_State* L;                   // 0x10
+    BlockCnt* bl;                   // 0x14
+    s32 pc;                         // 0x18
+    s32 lasttarget;                 // 0x1C
+    s32 jpc;                        // 0x20
+    s32 freereg;                    // 0x24
+    s32 nk;                         // 0x28
+    s32 np;                         // 0x2C
+    s32 nlocvars;                   // 0x30
+    s32 nactvar;                    // 0x34
+    expdesc upvalues[MAXUPVALUES];  // 0x38
+    s32 actvar[MAXVARS];            // 0x2B8
+}; // size = 0x5D8
+
+#define NO_JUMP (-1)
+
+typedef enum BinOpr {
+    OPR_ADD, OPR_SUB, OPR_MULT, OPR_DIV, OPR_POW,
+    OPR_CONCAT,
+    OPR_NE, OPR_EQ,
+    OPR_LT, OPR_LE, OPR_GT, OPR_GE,
+    OPR_AND, OPR_OR,
+    OPR_NOBINOPR
+} BinOpr;
+
+typedef enum UnOpr {
+    OPR_MINUS, OPR_NOT, OPR_NOUNOPR
+} UnOpr;
+
 #define luaM_reallocvector(L, v, oldn, n, t) \
     ((v) = (t*)FUN_003906e0(L, v, (lu_mem)(oldn) * sizeof(t), (lu_mem)(n) * sizeof(t)))
+#define luaM_growvector(L, v, nelems, size, t, limit, e) \
+    if ((nelems) + 1 > (size)) \
+        ((v) = (t*)FUN_003905f0(L, v, &(size), sizeof(t), limit, e))
 #define luaM_freearray(L, b, n, t) FUN_003906e0(L, b, (lu_mem)(n) * sizeof(t), 0)
 #define luaM_freelem(L, t) FUN_003906e0(L, t, sizeof(*(t)), 0)
 #define luaM_new(L, t) ((t*)FUN_003906e0(L, NULL, 0, sizeof(t)))
