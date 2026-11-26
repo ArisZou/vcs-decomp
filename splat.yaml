@@ -39,6 +39,12 @@ segments:
   - - 4096
     - asm
     - main
+  - - 0x1080
+    - cpp
+    - script_math
+  - - 0x19F8
+    - asm
+    - main_001009f8
   - - 0x3B70
     - cpp
     - dummy_object

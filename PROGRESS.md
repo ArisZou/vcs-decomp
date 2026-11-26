@@ -8,8 +8,8 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `3,440` bytes (`0xD70`) — **0.0937%**
-- **Matched functions:** `35` / `9,559`
+- **Matched `.text` bytes:** `5,176` bytes (`0x1438`) — **0.1410%**
+- **Matched functions:** `43` / `9,559`
 
 ## Translation Units
 
@@ -20,6 +20,7 @@
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`; `FUN_003a63f0` in `INCLUDE_ASM`) | `736` (`0x2E0`) | 9/10 Matched |
 | [`src/lfunc.cpp`](src/lfunc.cpp) | `0x2A7858`–`0x2A7CC8` | `0x003A6858`–`0x003A6CC8` | `11 / 11` (`FUN_003a6858`–`FUN_003a6c40`) | `1,136` (`0x470`) | 100% Matched |
+| [`src/entity.cpp`](src/entity.cpp) | `0x2C3280`–`0x2C3ED0` | `0x003C2280`–`0x003C2ED0` | `8 / 13` (`FUN_003c2280`, `FUN_003c22c0`, `FUN_003c22e0`, `FUN_003c26a0`, `FUN_003c29d0`, `FUN_003c2b88`, `FUN_003c2ca8`, `FUN_003c2d30`; `730`, `888`, `9d8`, `9e8`, `d98` in `INCLUDE_ASM`) | `1,736` (`0x6C8`) | 8/13 Matched |
 
 ## Reconstructed Types & Headers
 - [`include/common.h`](include/common.h) — Base integer/float types and `INCLUDE_ASM` macros.

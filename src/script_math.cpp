@@ -1,0 +1,251 @@
+#include "CVector.h"
+
+class CRunningScript {
+public:
+    u8 pad00[0x10];
+    u32 m_nIp;            // 0x10
+    u8 pad14[0x1F2];
+    u16 m_nAndOrState;    // 0x206
+    u8 pad208;
+    u8 m_bCondResult;     // 0x209
+    u8 pad20A[2];
+    u8 m_bNotFlag;        // 0x20C
+
+    inline void UpdateCompareFlag(bool flag) {
+        if (m_bNotFlag) {
+            flag = !flag;
+        }
+        if (m_nAndOrState == 0) {
+            m_bCondResult = flag;
+            return;
+        }
+        if (m_nAndOrState >= 1 && m_nAndOrState <= 8) {
+            m_bCondResult &= flag;
+            if (m_nAndOrState == 1) {
+                m_nAndOrState = 0;
+                return;
+            }
+            m_nAndOrState--;
+        } else {
+            m_bCondResult |= flag;
+            if (m_nAndOrState < 21) {
+                m_nAndOrState = 0;
+                return;
+            }
+        }
+    }
+};
+
+static inline f32 Sqrt(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+class CVector2D {
+public:
+    f32 x, y;
+    inline CVector2D() {}
+    inline CVector2D(f32 x, f32 y) : x(x), y(y) {}
+    inline f32 Magnitude() const { return Sqrt(x * x + y * y); }
+} __attribute__((aligned(16)));
+
+static inline CVector2D operator-(const CVector2D& left, const CVector2D& right) {
+    return CVector2D(left.x - right.x, left.y - right.y);
+}
+
+static inline f32 DotProduct2D(const CVector2D& v1, const CVector2D& v2) {
+    return v1.x * v2.x + v1.y * v2.y;
+}
+
+static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static inline f32 VecMag(const CVectorPad& v) {
+    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+static inline f32 DotProduct(const CVectorPad& v1, const CVectorPad& v2) {
+    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
+extern "C" {
+    extern s32 D_0050DEF8[];
+
+    s32* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
+    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
+    void FUN_00254f70(CRunningScript* script, u32* pIp, s16 count);
+    u32 FUN_00408058(void);
+    f32 FUN_004080b8(void);
+    f32 FUN_0044a2d0(f32 x);
+    f32 FUN_0044a0e0(f32 x);
+    f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
+}
+
+#define GET_INT_PARAM(i) (D_0050DEF8[i])
+#define GET_FLOAT_PARAM(i) (*(f32*)&D_0050DEF8[i])
+
+static inline void SetFloatParam(s32 idx, f32 val) {
+    union {
+        f32 f;
+        s32 i;
+    } u;
+    u.f = val;
+    D_0050DEF8[idx] = u.i;
+}
+
+extern "C" {
+
+s64 FUN_00100080(CRunningScript* script) {
+    s32* ptr = FUN_00255168(script, &script->m_nIp, 2);
+    *ptr = FUN_00408058() & 0xFFFF;
+    return 0;
+}
+
+s64 FUN_001000c0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    SetFloatParam(0, Sqrt(GET_FLOAT_PARAM(0)));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100138(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    f32 lo = GET_FLOAT_PARAM(0);
+    f32 hi = GET_FLOAT_PARAM(1);
+    f32 r = FUN_004080b8();
+    SetFloatParam(0, lo + (hi - lo) * r);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_001001d0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    s32 minVal = GET_INT_PARAM(0);
+    s32 maxVal = GET_INT_PARAM(1);
+    u32 r = FUN_00408058();
+    D_0050DEF8[0] = minVal + (s32)(((u64)r * (u64)(s64)(maxVal - minVal)) >> 31);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100278(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    SetFloatParam(0, FUN_0044a2d0(GET_FLOAT_PARAM(0) * 0.017453294f));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_001002f8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    SetFloatParam(0, FUN_0044a0e0(GET_FLOAT_PARAM(0) * 0.017453294f));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100378(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    SetFloatParam(0, GET_FLOAT_PARAM(0) * (10.0f / 3.0f));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_001003f0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    D_0050DEF8[0] = (s32)((f32)D_0050DEF8[0] * (10.0f / 3.0f));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100470(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x1 = GET_FLOAT_PARAM(0);
+    f32 y1 = GET_FLOAT_PARAM(1);
+    f32 x2 = GET_FLOAT_PARAM(2);
+    f32 y2 = GET_FLOAT_PARAM(3);
+    CVector2D diff = CVector2D(x1, y1) - CVector2D(x2, y2);
+    SetFloatParam(0, diff.Magnitude());
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100530(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    CVectorPad v1;
+    v1.x = GET_FLOAT_PARAM(0);
+    v1.y = GET_FLOAT_PARAM(1);
+    v1.z = GET_FLOAT_PARAM(2);
+    CVectorPad v2;
+    v2.x = GET_FLOAT_PARAM(3);
+    v2.y = GET_FLOAT_PARAM(4);
+    v2.z = GET_FLOAT_PARAM(5);
+    CVectorPad diff = v1 - v2;
+    SetFloatParam(0, VecMag(diff));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100628(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x1 = GET_FLOAT_PARAM(0);
+    f32 y1 = GET_FLOAT_PARAM(1);
+    f32 x2 = GET_FLOAT_PARAM(2);
+    f32 y2 = GET_FLOAT_PARAM(3);
+    SetFloatParam(0, DotProduct2D(CVector2D(x1, y1), CVector2D(x2, y2)));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_001006c8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    CVectorPad v1;
+    v1.x = GET_FLOAT_PARAM(0);
+    v1.y = GET_FLOAT_PARAM(1);
+    v1.z = GET_FLOAT_PARAM(2);
+    CVectorPad v2;
+    v2.x = GET_FLOAT_PARAM(3);
+    v2.y = GET_FLOAT_PARAM(4);
+    v2.z = GET_FLOAT_PARAM(5);
+    SetFloatParam(0, DotProduct(v1, v2));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100780(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    SetFloatParam(0, FUN_003690b0(GET_FLOAT_PARAM(0), GET_FLOAT_PARAM(1), GET_FLOAT_PARAM(2), GET_FLOAT_PARAM(3)));
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100808(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    D_0050DEF8[0] = (D_0050DEF8[0] |= D_0050DEF8[1]);
+    D_0050DEF8[1] = D_0050DEF8[0];
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100888(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    D_0050DEF8[0] = (D_0050DEF8[1] &= ~D_0050DEF8[0]);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+
+s64 FUN_00100908(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    if ((D_0050DEF8[1] & D_0050DEF8[0]) != 0) {
+        script->UpdateCompareFlag(true);
+    } else {
+        script->UpdateCompareFlag(false);
+    }
+    return 0;
+}
+
+}

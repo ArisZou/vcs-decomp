@@ -23,6 +23,8 @@ SECTIONS
         FILL(0x00000000);
         main_TEXT_START = .;
         build/asm/main.s.o(.text);
+        build/src/script_math.cpp.o(.text);
+        build/asm/main_001009f8.s.o(.text);
         build/src/dummy_object.cpp.o(.text);
         build/src/starter.cpp.o(.text);
         build/asm/main_00102f18.s.o(.text);
@@ -37,6 +39,8 @@ SECTIONS
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
         build/asm/main.s.o(.data);
+        build/src/script_math.cpp.o(.data);
+        build/asm/main_001009f8.s.o(.data);
         build/src/dummy_object.cpp.o(.data);
         build/src/starter.cpp.o(.data);
         build/asm/main_00102f18.s.o(.data);
@@ -54,6 +58,8 @@ SECTIONS
         main_DATA_SIZE = ABSOLUTE(main_DATA_END - main_DATA_START);
         main_RODATA_START = .;
         build/asm/main.s.o(.rodata);
+        build/src/script_math.cpp.o(.rodata);
+        build/asm/main_001009f8.s.o(.rodata);
         build/src/dummy_object.cpp.o(.rodata);
         build/src/starter.cpp.o(.rodata);
         build/asm/main_00102f18.s.o(.rodata);
@@ -79,6 +85,8 @@ SECTIONS
         . = 0x004CD700 - 0x004CD100;
         main_BSS_START = .;
         build/asm/main.s.o(.bss);
+        build/src/script_math.cpp.o(.bss);
+        build/asm/main_001009f8.s.o(.bss);
         build/src/dummy_object.cpp.o(.bss);
         build/src/starter.cpp.o(.bss);
         build/asm/main_00102f18.s.o(.bss);
