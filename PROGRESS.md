@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `51,160` bytes (`0xC7D8`) — **1.3935%**
-- **Byte-Matched functions:** `337` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `11` (`FUN_003c2ed0`, `FUN_003c3290`, `FUN_003c35a8`, `FUN_003c3e58`, `FUN_003c3f58`, `FUN_003c4170`, `FUN_003c42c0`, `FUN_003c4318`, `FUN_003c44a8`, `FUN_003c44e8`, `FUN_003c47d8` in `src/entity2.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `51,452` bytes (`0xC8FC`) — **1.4014%**
+- **Byte-Matched functions:** `339` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `34` (`11` in `src/entity2.cpp` + `23` in `src/physical.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -30,6 +30,7 @@
 | [`src/llex.cpp`](src/llex.cpp) | `0x1F2E98`–`0x1F47D0` | `0x002F1E98`–`0x002F37D0` | `12 / 13` (`FUN_002f1e98`–`FUN_002f2808`, `FUN_002f3058`; `FUN_002f2b98` in `INCLUDE_ASM`) | `5,240` (`0x1478`) | 12/13 Matched |
 | [`src/ldo.cpp`](src/ldo.cpp) | `0x2350F8`–`0x236298` | `0x003340F8`–`0x00335298` | `23 / 23` (`FUN_003340f8`–`FUN_003351f8`) | `4,512` (`0x11A0`) | 100% Matched |
 | [`src/lzio.cpp`](src/lzio.cpp) | `0x288278`–`0x2884A0` | `0x00387278`–`0x003874A0` | `5 / 5` (`FUN_00387278`–`FUN_00387430`) | `552` (`0x228`) | 100% Matched |
+| [`src/physical.cpp`](src/physical.cpp) | `0x247D08`–`0x24BC70` | `0x00346D08`–`0x0034AC70` | `2 / 25` byte-matched (`FUN_00347660` Remove, `FUN_0034a8e8` AddCollisionRecord_Treadable) + `23` logic-verified `NON_MATCHING` (`FUN_00346d08`–`func_0034AAB0`) | `292` (`0x124`) | CPhysical (part 1) complete |
 | [`src/lmem.cpp`](src/lmem.cpp) | `0x2915F0`–`0x2917E0` | `0x003905F0`–`0x003907E0` | `2 / 2` (`FUN_003905f0`, `FUN_003906e0`) | `496` (`0x1F0`) | 100% Matched |
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`; `FUN_003a63f0` in `INCLUDE_ASM`) | `736` (`0x2E0`) | 9/10 Matched |
@@ -49,6 +50,7 @@
 - [`include/CPtrList.h`](include/CPtrList.h) — `CPtrNodeDoubleLink`, `CPtrListDoubleLink`, `CEntryInfoNode`, `CSector` (`m_dummies`, `m_dummiesOverlap`).
 - [`include/CPlaceable.h`](include/CPlaceable.h) — `CPlaceable` (`0x50` bytes: `m_matrix`, `m_pMatrix`, `m_pEntry`, `m_bOwnsMatrix`).
 - [`include/CEntity.h`](include/CEntity.h) — `CEntity` (`0x60` bytes, inherits `CPlaceable`) and `CDummy`.
+- [`include/CPhysical.h`](include/CPhysical.h) — `CPhysical` (`0x160` bytes, inherits `CEntity`).
 - [`include/CDummyObject.h`](include/CDummyObject.h) — `CDummyObject` (inherits `CDummy`).
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).

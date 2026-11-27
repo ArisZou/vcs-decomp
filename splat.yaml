@@ -111,6 +111,12 @@ segments:
   - - 0x236298
     - asm
     - main_00335298
+  - - 0x247D08
+    - cpp
+    - physical
+  - - 0x24BC70
+    - asm
+    - main_0034ac70
   - - 0x288278
     - cpp
     - lzio
