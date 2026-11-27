@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `51,500` bytes (`0xC92C`) — **1.4027%**
-- **Byte-Matched functions:** `341` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `53` (`11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `52,856` bytes (`0xCE78`) — **1.4397%**
+- **Byte-Matched functions:** `361` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `60` (`11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -39,6 +39,7 @@
 | [`src/lcode.cpp`](src/lcode.cpp) | `0x2B3938`–`0x2B5430` | `0x003B2938`–`0x003B4430` | `45 / 48` (`FUN_003b2938`–`FUN_003b3248`, `FUN_003b33c0`, `FUN_003b3558`–`FUN_003b3c80`, `FUN_003b3e08`–`FUN_003b43f0`; `FUN_003b32d0`, `FUN_003b3420`, `FUN_003b3d30` in `INCLUDE_ASM`) | `6,136` (`0x17F8`) | 45/48 Matched |
 | [`src/entity.cpp`](src/entity.cpp) | `0x2C3280`–`0x2C3ED0` | `0x003C2280`–`0x003C2ED0` | `8 / 13` (`FUN_003c2280`, `FUN_003c22c0`, `FUN_003c22e0`, `FUN_003c26a0`, `FUN_003c29d0`, `FUN_003c2b88`, `FUN_003c2ca8`, `FUN_003c2d30`; `730`, `888`, `9d8`, `9e8`, `d98` in `INCLUDE_ASM`) | `1,736` (`0x6C8`) | 8/13 Matched |
 | [`src/entity2.cpp`](src/entity2.cpp) | `0x2C3ED0`–`0x2C5B30` | `0x003C2ED0`–`0x003C4B30` | `4 / 17` byte-matched (`FUN_003c3208`, `FUN_003c3250`, `FUN_003c34d0`, `FUN_003c4b08`) + `11` logic-verified `NON_MATCHING` (`FUN_003c2ed0`, `FUN_003c3290`, `FUN_003c35a8`, `FUN_003c3e58`, `FUN_003c3f58`, `FUN_003c4170`, `FUN_003c42c0`, `FUN_003c4318`, `FUN_003c44a8`, `FUN_003c44e8`, `FUN_003c47d8`); 2 orphaned 4B epilogue stubs (`func_003C44A0`, `func_003C4B00`) in `INCLUDE_ASM` | `296` (`0x128`) | CEntity (part 2) complete |
+| [`src/streaming.cpp`](src/streaming.cpp) | `0x2C7598`–`0x2C8678` | `0x003C6598`–`0x003C7678` | `20 / 29` byte-matched (`FUN_003c6598`, `66b0`, `66d0`–`6778`, `6890`, `6c70`, `6c78`, `6d08`, `6eb8`, `6fb0`, `7488`, `7660`) + `7` logic-verified `NON_MATCHING` (`FUN_003c65f0`, `6780`, `68f0`, `6ae0`, `7048`, `72a8`, `7498`); 2 orphaned 4B epilogue stubs (`func_003C66C8`, `func_003C6730`) in `INCLUDE_ASM` | `1,356` (`0x54C`) | CStreaming (part 1) complete |
 | [`src/ltm.cpp`](src/ltm.cpp) | `0x2FB130`–`0x2FB1E8` | `0x003FA130`–`0x003FA1E8` | `2 / 2` (`FUN_003fa130`, `FUN_003fa190`) | `184` (`0xB8`) | 100% Matched |
 | [`src/lgc.cpp`](src/lgc.cpp) | `0x33E9B0`–`0x33FC10` | `0x0043D9B0`–`0x0043EC10` | `22 / 24` (`FUN_0043da58`–`FUN_0043e4b0`, `FUN_0043e680`–`FUN_0043ebf0`; `FUN_0043d9b0` and `FUN_0043e5b0` in `INCLUDE_ASM`) | `4,328` (`0x10E8`) | 22/24 Matched |
 
@@ -52,6 +53,7 @@
 - [`include/CPlaceable.h`](include/CPlaceable.h) — `CPlaceable` (`0x50` bytes: `m_matrix`, `m_pMatrix`, `m_pEntry`, `m_bOwnsMatrix`).
 - [`include/CEntity.h`](include/CEntity.h) — `CEntity` (`0x60` bytes, inherits `CPlaceable`) and `CDummy`.
 - [`include/CPhysical.h`](include/CPhysical.h) — `CPhysical` (`0x160` bytes, inherits `CEntity`).
+- [`include/CStreaming.h`](include/CStreaming.h) — `CStreamingInfo` (`0x18` bytes), `CStreamingRequest`, and `CStreaming` (`0xFC` bytes).
 - [`include/CDummyObject.h`](include/CDummyObject.h) — `CDummyObject` (inherits `CDummy`).
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).

@@ -162,6 +162,12 @@ segments:
   - - 0x2C5B30
     - asm
     - main_003c4b30
+  - - 0x2C7598
+    - cpp
+    - streaming
+  - - 0x2C8678
+    - asm
+    - main_003c7678
   - - 0x2FB130
     - cpp
     - ltm
