@@ -34,7 +34,9 @@ public:
     u8 m_pad114[0x0C];                          // 0x114..0x11F
     CVectorPad m_vecCentreOfMass;               // 0x120
     u64 m_nPhysicalFlags2;                      // 0x130?
-    u8 m_nPad138[0x28];                         // 0x138..0x15F
+    u8 m_nPad138[0x08];                         // 0x138..0x13F
+    CVectorPad m_vecFrictionMoveSpeed;          // 0x140..0x14F
+    u8 m_nPad150[0x10];                         // 0x150..0x15F
 };
 
 #endif /* CPHYSICAL_H */
