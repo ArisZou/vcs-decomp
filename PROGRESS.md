@@ -10,13 +10,13 @@
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
 - **Matched `.text` bytes:** `54,528` bytes (`0xD500`) — **1.4852%**
 - **Byte-Matched functions:** `382` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `83` (`5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Logic-Verified (`NON_MATCHING`) functions:** `88` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
 | File | ROM Range | VRAM Range | Matched Functions | Matched Bytes | Status |
 | --- | --- | --- | --- | --- | --- |
-| [`src/script_math.cpp`](src/script_math.cpp) | `0x001080`–`0x0019F8` | `0x00100080`–`0x001009F8` | `11 / 16` (`FUN_00100080`, `138`, `1d0`, `278`, `2f8`, `378`, `3f0`, `628`, `6c8`, `780`, `888`; `0c0`, `470`, `530`, `808`, `908` in `INCLUDE_ASM`) | `1,496` (`0x5D8`) | 11/16 Matched |
+| [`src/script_math.cpp`](src/script_math.cpp) | `0x001080`–`0x0019F8` | `0x00100080`–`0x001009F8` | `11 / 16` byte-matched (`FUN_00100080`, `138`, `1d0`, `278`, `2f8`, `378`, `3f0`, `628`, `6c8`, `780`, `888`) + `5` logic-verified `NON_MATCHING` (`0c0`, `470`, `530`, `808`, `908`) | `1,496` (`0x5D8`) | CRunningScript (math) complete |
 | [`src/dummy_object.cpp`](src/dummy_object.cpp) | `0x003B70`–`0x003D18` | `0x00102B70`–`0x00102D18` | `4 / 4` (`FUN_00102b70`, `FUN_00102ba8`, `FUN_00102c68`, `FUN_00102cc0`) | `424` (`0x1A8`) | 100% Matched |
 | [`src/starter.cpp`](src/starter.cpp) | `0x003D18`–`0x003F18` | `0x00102D18`–`0x00102F18` | `7 / 7` (`FUN_00102d18`, `FUN_00102d38`, `FUN_00102d48`, `FUN_00102d70`, `FUN_00102d80`, `FUN_00102de0`, `FUN_00102ea0`) | `512` (`0x200`) | 100% Matched |
 | [`src/lapi.cpp`](src/lapi.cpp) | `0x00A4C0`–`0x00BB68` | `0x001094C0`–`0x0010AB68` | `61 / 67` (`FUN_001094c0`–`FUN_0010ab10`; `FUN_00109de0` and 5 stripped 8B stubs in `INCLUDE_ASM`) | `5,624` (`0x15F8`) | 61/67 Matched |
