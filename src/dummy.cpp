@@ -40,7 +40,62 @@ extern "C" void FUN_003a63c8(void* ptr) {
     FUN_0047e8f0(D_00487AAC, ptr);
 }
 
+#ifdef NON_MATCHING
+// CDummy::Add (logic-verified against FUN_003a63f0; register/scheduling diff only in sector clamping)
+extern "C" void FUN_003a63f0(CDummy* self) {
+    CRect bounds;
+    ((GetBoundRectFn*)self->m_vtable)[0x2C / 4](&bounds, self);
+
+    s32 ys = (s32)(bounds.bottom * 0.0125f + 25.0f);
+    s32 ye = (s32)(bounds.top * 0.0125f + 25.0f);
+    s32 xs = (s32)(bounds.left * 0.0125f + 30.0f);
+    s32 xe = (s32)(bounds.right * 0.0125f + 30.0f);
+    s32 xm = (s32)((bounds.left + bounds.right) * 0.00625f + 30.0f);
+    s32 ym = (s32)((bounds.bottom + bounds.top) * 0.00625f + 25.0f);
+
+    if (ys > 49) ys = 49;
+    if (ye > 49) ye = 49;
+    if (xs > 49) xs = 49;
+    if (xe > 49) xe = 49;
+    if (xm > 49) xm = 49;
+    if (ym > 49) ym = 49;
+
+    if (ys < 0) ys = 0;
+    if (ye < 0) ye = 0;
+    if (xs < 0) xs = 0;
+    if (xe < 0) xe = 0;
+    if (xm < 0) xm = 0;
+    if (ym < 0) ym = 0;
+
+    for (s32 y = ys; y <= ye; y++) {
+        for (s32 x = xs; x <= xe; x++) {
+            CSector* sector = FUN_00472698(x, y);
+            CPtrListDoubleLink* list = (x == xm && y == ym) ? &sector->m_dummies : &sector->m_dummiesOverlap;
+            CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
+            node->pItem = self;
+            node->pNext = NULL;
+            node->pPrev = list->m_pNode;
+            if (list->m_pNode != NULL) {
+                list->m_pNode->pNext = node;
+            }
+            list->m_pNode = node;
+
+            CEntryInfoNode* entry = FUN_00272b58(sizeof(CEntryInfoNode));
+            entry->m_pList = list;
+            entry->m_pNode = node;
+            entry->m_pSector = sector;
+            entry->m_pPrevious = NULL;
+            entry->m_pNext = (CEntryInfoNode*)self->m_pEntry;
+            if (self->m_pEntry != NULL) {
+                ((CEntryInfoNode*)self->m_pEntry)->m_pPrevious = entry;
+            }
+            self->m_pEntry = entry;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/dummy", FUN_003a63f0);
+#endif
 
 extern "C" void FUN_003a6668(CDummy* self) {
     CEntryInfoNode* entry = (CEntryInfoNode*)self->m_pEntry;

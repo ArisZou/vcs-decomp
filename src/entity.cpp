@@ -156,10 +156,11 @@ static inline s32 IsSpecialModel(s16 id) {
 }
 
 #ifdef NON_MATCHING
-void FUN_003c2730(CEntity* self, s16 modelIndex) {
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003c2730(CEntity* self, s32 modelIndex) {
     self->m_nModelIndex = modelIndex;
     self->m_n58 = modelIndex;
-    self->m_bFlag47 = IsSpecialModel(modelIndex);
+    self->m_bFlag47 = IsSpecialModel(self->m_nModelIndex);
     if (self->m_bFlag47) {
         self->m_bFlag36 = 1;
     }
@@ -167,10 +168,10 @@ void FUN_003c2730(CEntity* self, s16 modelIndex) {
     ((EntityVoidFn*)self->m_vtable)[0x24 / 4](self);
 }
 
-void FUN_003c2888(CEntity* self, s16 modelIndex) {
+void FUN_003c2888(CEntity* self, s32 modelIndex) {
     self->m_nModelIndex = modelIndex;
     self->m_n58 = modelIndex;
-    self->m_bFlag47 = IsSpecialModel(modelIndex);
+    self->m_bFlag47 = IsSpecialModel(self->m_nModelIndex);
     if (self->m_bFlag47) {
         self->m_bFlag36 = 1;
     }
@@ -187,8 +188,7 @@ s16 FUN_003c29d0(CEntity* self) {
 
 #ifdef NON_MATCHING
 s32 FUN_003c29d8(s32 a0, CBaseModelInfo* mi) {
-    s16 v = *(volatile s16*)&mi->unk1E;
-    return 1;
+    return (*(volatile s16*)&mi->unk1E & 0) + 1;
 }
 
 void FUN_003c29e8(CEntity* self) {
@@ -320,12 +320,13 @@ void FUN_003c2d98(CEntity* self) {
         FUN_001b4a10(frame);
         self->m_pRwObject = NULL;
     } else if (obj->type == 2) {
-        self->m_pRwObject = NULL;
         FUN_002e5768(obj);
         if (FUN_0019b320(obj)) {
             FUN_002c01f8(obj, (void*)FUN_003c2d30, NULL);
         }
         FUN_002c0178(obj);
+        self->m_pRwObject = NULL;
+    } else {
         self->m_pRwObject = NULL;
     }
     CBaseModelInfo* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
