@@ -105,6 +105,18 @@ segments:
   - - 0x1F47D0
     - asm
     - main_002f37d0
+  - - 0x21BBA0
+    - cpp
+    - treadable
+  - - 0x21BCD8
+    - asm
+    - main_0031acd8
+  - - 0x22F578
+    - cpp
+    - building
+  - - 0x230528
+    - asm
+    - main_0032f528
   - - 0x2350F8
     - cpp
     - ldo
@@ -166,8 +178,11 @@ segments:
     - cpp
     - streaming
   - - 0x2C8678
+    - cpp
+    - streaming2
+  - - 0x2CA5D0
     - asm
-    - main_003c7678
+    - main_003c95d0
   - - 0x2FB130
     - cpp
     - ltm

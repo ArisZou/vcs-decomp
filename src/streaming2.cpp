@@ -1,0 +1,933 @@
+#include "CStreaming.h"
+#include "CPool.h"
+
+extern "C" {
+    extern s32 D_004CD10C;
+    extern u8** D_00486518;
+    extern s32* D_00488C60;
+    extern s32 D_004CD118;
+    extern u16 D_004CD444;
+    extern void* D_0048F4F8;
+    extern void* D_0048F4FC;
+    extern void* D_0048F820;
+    extern s32 D_004CD5AC;
+    extern s32 D_00489F7C;
+    extern s32 D_0048A014;
+    extern char* D_0048A048[];
+    extern char* D_0048A090[];
+    extern s32* D_0048A9A0;
+    extern s32 D_0048A9AC;
+    extern s32 D_0048800C;
+    extern CPool* D_00487A94;
+    extern CPool* D_00487AA4;
+    extern CPool* D_00489ECC;
+    extern void* D_0048F048;
+    extern u8 D_0051F420[];
+    extern s32 D_00749130[];
+    extern char D_00487408[];
+    extern char D_004BD9C8[];
+    extern char D_004BD9D0[];
+    extern char D_004BD9D8[];
+    extern char D_004BD9E8[];
+    extern char D_004BD9F0[];
+    extern char D_004BD9F8[];
+    extern char D_004BDA00[];
+    extern char D_004BDA18[];
+    extern char D_004BDA28[];
+    extern char D_004BDA38[];
+    extern char D_004BDA40[];
+    extern char D_004BDA50[];
+    extern char D_004BDA58[];
+    extern char D_004BDA60[];
+    extern char D_004BDA68[];
+    extern char D_004BDA70[];
+    extern char D_004BDA80[];
+    extern char D_004BDA88[];
+    extern char D_004BDA98[];
+    extern char D_004BDAA0[];
+
+    CStreamingRequest* FUN_003c6478(void* mem, s32 model, s32 size);
+    void FUN_003c6510(CStreamingRequest* req, s32 flags);
+    CStreamingInfo* FUN_003c66b0(CStreaming* self, s32 id);
+    s32 FUN_003c6700(CStreaming* self, s32 id);
+    s32 FUN_003c6710(CStreaming* self, s32 id);
+    s32 FUN_003c6720(CStreaming* self, s32 id);
+    s32 FUN_003c6738(CStreaming* self, s32 id);
+    void FUN_003c6780(CStreaming* self, s32 model);
+    void* FUN_003c6c70(CStreaming* self);
+    s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority);
+    void FUN_003c7488(CStreaming* self, s32 id, s32 size);
+    void FUN_003c7660(void* clump, s32 model);
+    s32 FUN_003c7678(CStreaming* self, void* buf, s32 model);
+    s32 FUN_003c7918(CStreaming* self, s32 model, void* buf);
+    s32 FUN_003c7940(CStreaming* self, void* buf, s32 model);
+    s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf);
+    s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model);
+    s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf);
+    s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model);
+    void FUN_003c7c58(CStreaming* self);
+    s32 FUN_003c7d00(CStreaming* self, s32 model);
+    void FUN_003c7df8(CStreaming* self, s32 model);
+    void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name);
+    void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags);
+    void FUN_003c8618(CStreaming* self, s32 model);
+    void FUN_003c88e0(CStreaming* self);
+    void FUN_003c89c0(CStreaming* self, void* pos);
+    void FUN_003c8a00(CStreaming* self, void* pos);
+    s32 FUN_003c8b48(CStreaming* self, s32 txd);
+    s32 FUN_003c8bc8(CStreaming* self, s32 animGroup);
+    void FUN_003c8ca8(CStreaming* self);
+    s32 FUN_003c8cd8(CStreaming* self, s32 model);
+    s32 FUN_003c8f28(CStreaming* self);
+    s32 FUN_003c8f60(CStreaming* self);
+    s32 FUN_003c9080(CStreaming* self, s32 idx);
+    void FUN_003c9090(CStreaming* self, void* pos);
+    void FUN_003c90e8(CStreaming* self);
+    void FUN_003c95d0(CStreaming* self, void* pos);
+    s32 FUN_003c9de8(CStreaming* self, u32 flags);
+    void FUN_003cb1d0(CStreaming* self);
+    void FUN_003cb760(CStreaming* self, s32 size);
+    void FUN_003cbb98(s32 animGroup, u32 flags);
+    void FUN_003cbc38(s16 txd, u32 flags);
+    void FUN_003cbd20(void);
+
+    void FUN_0010cd48(s32 colIndex, void* data, void* buf);
+    void FUN_0010ce80(s32 colIndex);
+    void FUN_0010d138(void* pos, s32 arg);
+    void FUN_00108e98(void* obj);
+    s32 FUN_00131708(void* ped);
+    void FUN_001754c0(void* dir, const char* name, u32* outPos, s32* outSize);
+    void FUN_0018fa50(void* ped, s32 arg);
+    void FUN_00196940(void* ped);
+    void* FUN_001a7ce8(u32 hash, s32 arg);
+    void FUN_001ce9d8(u8* mi, const char* name);
+    void FUN_001cea30(u8* mi);
+    void FUN_001cea40(u8* mi);
+    void FUN_001cea60(u8* mi);
+    void FUN_001ceb60(u8* mi, const char* name);
+    s32 FUN_001ffad8(void* veh);
+    s32 FUN_0020c310(void* veh);
+    void FUN_00220730(s32 imageId, u32 offset, s32 arg);
+    void FUN_002208d0(s32 handle);
+    s32 FUN_002213d0(s32 imageId, void* buf, s32 size, u32 prio, s32 a, s32 b);
+    void FUN_00221540(s32 handle, const char* name);
+    void FUN_00225378(void* animMgr);
+    void FUN_00225610(void* animMgr, s32 animGroup);
+    void FUN_00225888(void* animMgr, s32 animGroup);
+    void FUN_002259a8(void* animMgr, s32 animGroup, void* data, void* buf);
+    void FUN_0023c188(void* obj, void* pos);
+    s32 FUN_00241a80(void* obj, s32 model, s32 arg);
+    void FUN_0024a150(void* outPos);
+    u8* FUN_0024a430(void);
+    void FUN_0025add8(void* veh);
+    void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
+    void FUN_002bcf88(void* heap, void* ptr, s32 flag);
+    void* FUN_002bd148(s32 size);
+    void FUN_002c01f8(void* clump, void (*cb)(void*, s32), s32 model);
+    void* FUN_00324a50(void* hdr, void* buf, s32 arg);
+    void FUN_003606c8(void);
+    u32 FUN_00366480(const char* str);
+    s32 FUN_00367880(s32* islandPtr);
+    void FUN_00368260(s32* islandPtr, void* pos, void* outZone);
+    s32 FUN_003a5830(const char* name);
+    void FUN_003a5a30(s32 txdIndex);
+    void FUN_003a5b98(s32 txdIndex);
+    void FUN_003a5da8(s32 txdIndex);
+    void FUN_003a5f60(void* buf, s32 txdIndex);
+    s32 FUN_003aada0(void* wanted);
+    s32 FUN_003aadb0(void* wanted);
+    s32 FUN_003aade8(void* wanted);
+    s32 FUN_003aae20(void* wanted);
+    s32 FUN_003aae58(void* wanted);
+    void FUN_003b6b20(void* obj, s32 arg);
+    s32 FUN_00432788(void* zone);
+    s32 FUN_00432b38(s32 group);
+    void FUN_00432e90(s32 model, s32 a, u16 b);
+    void FUN_00432f08(s32 model);
+    void FUN_0046fe00(void);
+    void* FUN_00471400(void);
+    void FUN_00471458(void);
+    void FUN_004714a0(void);
+    void FUN_00472cf8(void);
+    void FUN_00476968(const char* fmt, s32 arg);
+    u32 FUN_0047ebf8(void* list);
+}
+
+static inline u8* GetModelInfo(s32 id) {
+    return (id < D_004CD10C) ? D_00486518[id] : NULL;
+}
+
+extern "C" {
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+s32 FUN_003c7678(CStreaming* self, void* buf, s32 model) {
+    u8* mi = GetModelInfo(model);
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    s32* hdr = (s32*)buf;
+    if (hdr[0] == 0x6d646c) {
+        u32 size = (u32)(info->m_size << 11);
+        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
+            s32 tag[3];
+            tag[0] = 0x6d646c;
+            tag[1] = 0;
+            void* data = FUN_00324a50(tag, buf, 0);
+            tag[2] = (s32)data;
+            (*(void (**)(u8*, void*, void*))(*(s32*)(mi + 0x24) + 0x2C))(mi, data, buf);
+            u8* clump = (*(u8* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
+            if (*clump == 2) {
+                FUN_002c01f8((*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi), FUN_003c7660, model);
+            } else {
+                clump = (*(u8* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
+                if (*clump == 1) {
+                    FUN_003c7660((*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi), model);
+                }
+            }
+            (*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
+            FUN_001cea40(mi);
+            FUN_001cea40(mi);
+            FUN_001cea60(mi);
+            s32 animGroup = (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi);
+            if (animGroup != -1) {
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                FUN_00225888(D_0048F048, (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi));
+            }
+            u32* ptrs = (u32*)((u8*)buf + hdr[4]);
+            u32* end = ptrs + hdr[5];
+            for (u32* p = ptrs; p != end; p++) {
+                u32 off = *p;
+                if (off < 0x20 || off >= (u32)hdr[3]) {
+                    *p = 0;
+                } else {
+                    void* target = *(void**)((u8*)buf + off);
+                    if (target < (void*)(hdr + 8) || target >= (void*)((u8*)buf + hdr[3])) {
+                        *p = 0;
+                    }
+                }
+            }
+            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+            FUN_002bcf88(D_0051F420, buf, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7678);
+#endif
+
+s32 FUN_003c7918(CStreaming* self, s32 model, void* buf) {
+    return FUN_003c7940(self, buf, model);
+}
+
+s32 FUN_003c7940(CStreaming* self, void* buf, s32 model) {
+    FUN_002bca70(D_0051F420, buf, *(s32*)((u8*)buf + 8), 0);
+    FUN_003a5f60(buf, FUN_003c6710(self, model));
+    return 1;
+}
+
+s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf) {
+    return FUN_003c79d0(self, buf, model);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model) {
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    s32* hdr = (s32*)buf;
+    if (hdr[0] == 0x636f6c32) {
+        u32 size = (u32)(info->m_size << 11);
+        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
+            s32 tag[3];
+            tag[0] = 0x636f6c32;
+            tag[1] = 0;
+            void* data = FUN_00324a50(tag, buf, 0);
+            tag[2] = (s32)data;
+            FUN_0010cd48(FUN_003c6700(self, model), data, buf);
+            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+            FUN_002bcf88(D_0051F420, buf, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+asm(".align 3");
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c79d0);
+#endif
+
+s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
+    FUN_003c7b28(self, buf, model);
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    FUN_00225378(D_0048F048);
+    return 1;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model) {
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    s32* hdr = (s32*)buf;
+    if (hdr[0] == 0x616e696d) {
+        u32 size = (u32)(info->m_size << 11);
+        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
+            s32 tag[3];
+            tag[0] = 0x616e696d;
+            tag[1] = 0;
+            void* data = FUN_00324a50(tag, buf, 0);
+            tag[2] = (s32)data;
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            void* animMgr = D_0048F048;
+            s32 animGroup = FUN_003c6720(self, model);
+            FUN_002259a8(animMgr, animGroup, data, buf);
+            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+            FUN_002bcf88(D_0051F420, buf, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7b28);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003c7c58(CStreaming* self) {
+    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+    CStreamingRequest* req = sentinel->m_next;
+    while (req != sentinel) {
+        if (req->m_modelIndex != -1) {
+            CStreamingInfo* info = FUN_003c66b0(self, req->m_modelIndex);
+            if (info->m_loadState == 3 && (info->m_flags & 0x83) == 0) {
+                FUN_003c66b0(self, req->m_modelIndex)->m_loadState = 0;
+                req->m_modelIndex = -1;
+                FUN_002208d0(req->m_requestHandle);
+            }
+        }
+        req = req->m_next;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7c58);
+#endif
+
+s32 FUN_003c7d00(CStreaming* self, s32 model) {
+    if (model < 0 || model >= self->m_txdOffset) {
+        return 1;
+    }
+    u8* mi = GetModelInfo(model);
+    s16 txd = *(s16*)(mi + 0x1E);
+    if (txd != -1) {
+        CStreamingInfo* txdInfo = FUN_003c66b0(self, self->m_txdOffset + txd);
+        if (txdInfo != NULL && txdInfo->m_size != 0) {
+            if (FUN_003c6738(self, self->m_txdOffset + txd) == 0) {
+                return 0;
+            }
+        }
+    }
+    s32 animGroup = (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi);
+    if (animGroup != -1) {
+        if (FUN_003c6738(self, self->m_animOffset + animGroup) == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void FUN_003c7df8(CStreaming* self, s32 model) {
+    if (model < self->m_txdOffset) {
+        u8* mi = GetModelInfo(model);
+        s16 txd = *(s16*)(mi + 0x1E);
+        if (txd != -1) {
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            FUN_003cbc38(txd, info->m_flags);
+        }
+        s32 animGroup = (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi);
+        if (animGroup != -1) {
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            FUN_003cbb98(animGroup, (info->m_flags & 0x20) | 4);
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name) {
+    if (model < self->m_txdOffset) {
+        if (D_0048F4F8 == NULL) {
+            FUN_00471458();
+        }
+        if (*(s32*)((u8*)D_0048F4F8 + 0x1C) != 0) {
+            if (D_0048F4F8 == NULL) {
+                FUN_00471458();
+            }
+            if (FUN_00241a80(D_0048F4F8, model, 0) != 0) {
+                return;
+            }
+        }
+    }
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    if (info != NULL && info->m_size != 0) {
+        if (info->m_next != NULL) {
+            info->m_next->m_prev = info->m_prev;
+            info->m_prev->m_next = info->m_next;
+            info->m_next = NULL;
+            if ((flags & 0x83) == 0) {
+                CStreamingInfo* prev = *(CStreamingInfo**)((u8*)self + 0xD4);
+                info->m_next = (CStreamingInfo*)((u8*)self + 0xCC);
+                info->m_prev = prev;
+                prev->m_next = info;
+                *(CStreamingInfo**)((u8*)self + 0xD4) = info;
+            }
+        }
+        info->m_flags |= (u8)flags;
+        if (info->m_loadState == 0) {
+            info->m_flags = (info->m_flags & 0xD7) | (u8)flags;
+            info->m_loadState = 3;
+            if (FUN_0047ebf8((u8*)self + 0xD8) >= 0x33) {
+                FUN_003c9de8(self, 0x83);
+            }
+            s32 byteSize = info->m_size << 11;
+            FUN_003cb760(self, byteSize);
+            CStreamingRequest* req = FUN_003c6478(FUN_002bd148(0x18), model, byteSize);
+            s32 imageId = self->m_imageId;
+            FUN_00220730(imageId, info->m_position << 11, 0);
+            u32 prio = ((flags & 0x20) != 0);
+            if (model >= self->m_colOffset && model < self->m_animOffset && prio == 0) {
+                prio = 500;
+            }
+            s32 handle = FUN_002213d0(imageId, req->m_buffer, byteSize, prio, 0, 1);
+            if (name == NULL) {
+                if (model < self->m_txdOffset) {
+                    FUN_00221540(handle, D_004BD9C8);
+                } else if (model < self->m_colOffset) {
+                    FUN_00221540(handle, D_004BD9D0);
+                } else if (model < self->m_animOffset) {
+                    FUN_00221540(handle, D_004BD9D8);
+                } else {
+                    FUN_00221540(handle, D_004BD9E8);
+                }
+            } else {
+                FUN_00221540(handle, name);
+            }
+            req->m_requestHandle = handle;
+            CStreamingRequest* prev = *(CStreamingRequest**)((u8*)self + 0xE0);
+            req->m_next = (CStreamingRequest*)((u8*)self + 0xD8);
+            req->m_prev = prev;
+            prev->m_next = req;
+            *(CStreamingRequest**)((u8*)self + 0xE0) = req;
+        }
+        FUN_003c7df8(self, model);
+    }
+}
+#else
+asm(".align 3");
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7ed8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags) {
+    u8* mi = GetModelInfo(model);
+    u32 nameHash = FUN_00366480(name);
+    u32 playerHash = FUN_00366480(D_00487408);
+    u32 csplrHash = FUN_00366480(D_004BD9F0);
+    if (nameHash == csplrHash) {
+        for (s32 i = 0; *D_0048A090[i] != '\0'; i++) {
+            if (playerHash == FUN_00366480(D_0048A048[i])) {
+                name = D_0048A090[i];
+                break;
+            }
+        }
+    }
+    u32 finalHash = FUN_00366480(name);
+    if (finalHash == *(u32*)(mi + 8)) {
+        FUN_003c7ed8(self, model, flags, NULL);
+        return;
+    }
+    for (char** p = D_0048A048; **p != '\0'; p++) {
+        if (finalHash == FUN_00366480(*p)) {
+            FUN_003c7ed8(self, model, flags, NULL);
+            return;
+        }
+    }
+    if (*(s16*)(mi + 0x1C) > 0) {
+        for (s32 i = D_00487A94->m_nSize - 1; i != -1 && *(s16*)(mi + 0x1C) > 0; i--) {
+            u8* veh = NULL;
+            if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+                veh = (u8*)D_00487A94->m_pSlots + i * 0xD20;
+            }
+            if (veh != NULL && *(s16*)(veh + 0x56) == model &&
+                FUN_0020c310(veh) == 0 && FUN_001ffad8(veh) != 0) {
+                FUN_0025add8(veh);
+            }
+        }
+        for (s32 i = D_00487AA4->m_nSize - 1; i != -1 && *(s16*)(mi + 0x1C) > 0; i--) {
+            u8* ped = NULL;
+            if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
+                ped = (u8*)D_00487AA4->m_pSlots + i * 0x220;
+            }
+            if (ped != NULL && *(s16*)(ped + 0x56) == model && FUN_00131708(ped) != 0) {
+                FUN_0018fa50(ped, 1);
+                FUN_00196940(ped);
+                (*(void (**)(u8*, s32))(*(s32*)(ped + 0x5C) + 0x10))(ped, 3);
+            }
+        }
+    }
+    u32 oldHash = *(u32*)(mi + 8);
+    FUN_001ceb60(mi, name);
+    void* oldMi = FUN_001a7ce8(oldHash, 0);
+    if (oldMi != NULL) {
+        s16 txd = *(s16*)((u8*)oldMi + 0x1E);
+        if (txd != -1) {
+            s32* txdSlot = NULL;
+            if (txd >= 0 && txd < D_00489ECC->m_nSize && (D_00489ECC->m_byteMap[txd] & 0x80) == 0) {
+                txdSlot = (s32*)((u8*)D_00489ECC->m_pSlots + txd * 0x1C);
+            }
+            if (*txdSlot != 0) {
+                FUN_003a5b98(txd);
+                FUN_003c8618(self, model);
+                FUN_003a5da8(txd);
+                goto lookup;
+            }
+        }
+    }
+    FUN_003c8618(self, model);
+lookup:
+    u32 pos;
+    s32 size;
+    FUN_001754c0(FUN_003c6c70(self), name, &pos, &size);
+    FUN_001cea30(mi);
+    if (FUN_003a5830(name) == -1) {
+        FUN_001ce9d8(mi, D_004BD9F8);
+    } else {
+        FUN_001ce9d8(mi, name);
+    }
+    self->m_aInfoForModel[model].m_position = pos;
+    self->m_aInfoForModel[model].m_size = size;
+    self->m_aInfoForModel[model].m_loadState = 0;
+    FUN_003c7ed8(self, model, flags, NULL);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c81b0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+void FUN_003c8618(CStreaming* self, s32 model) {
+    for (s32 i = 0; i < 20; i++) {
+        if (self->m_vehiclesLoaded[i] == model) {
+            self->m_lastVehicleIndex = i;
+            self->m_numVehiclesLoaded--;
+            self->m_vehiclesLoaded[i] = -1;
+            u8* mi = GetModelInfo(model);
+            if (*(s8*)(mi + 0x275) != -1) {
+                FUN_00432f08(model);
+            }
+            break;
+        }
+    }
+    CStreamingInfo* info = FUN_003c66b0(self, model);
+    if (info->m_loadState == 0) {
+        if (info->m_next != NULL) {
+            info->m_next->m_prev = info->m_prev;
+            info->m_prev->m_next = info->m_next;
+            info->m_next = NULL;
+        }
+        return;
+    }
+    if (model >= self->m_animOffset) {
+        if (FUN_003c8bc8(self, FUN_003c6720(self, model)) != 0) {
+            return;
+        }
+    }
+    if (info->m_loadState == 1) {
+        if (model < self->m_txdOffset) {
+            u8* mi = GetModelInfo(model);
+            (*(void (**)(u8*))(*(s32*)(mi + 0x24) + 0x10))(mi);
+            FUN_00476968(D_004BDA00, model);
+        } else if (model < self->m_colOffset) {
+            FUN_003a5a30(FUN_003c6710(self, model));
+        } else if (model < self->m_animOffset) {
+            FUN_0010ce80(FUN_003c6700(self, model));
+        } else {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            FUN_00225610(D_0048F048, FUN_003c6720(self, model));
+        }
+        if (info->m_next != NULL) {
+            info->m_next->m_prev = info->m_prev;
+            info->m_prev->m_next = info->m_next;
+            info->m_next = NULL;
+        }
+        info->m_loadState = 0;
+        CStreamingInfo* reloaded = FUN_003c66b0(self, model);
+        FUN_003c7488(self, model, reloaded->m_size * -0x800);
+    } else {
+        CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+        for (CStreamingRequest* req = sentinel->m_next; req != sentinel; req = req->m_next) {
+            if (req->m_modelIndex == model) {
+                if (req->m_requestHandle != 0) {
+                    req->m_modelIndex = -1;
+                    FUN_002208d0(req->m_requestHandle);
+                    info->m_loadState = 0;
+                    return;
+                }
+                if (req != NULL) {
+                    FUN_003c6510(req, 3);
+                    info->m_loadState = 0;
+                    return;
+                }
+                break;
+            }
+        }
+        info->m_loadState = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8618);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+void FUN_003c88e0(CStreaming* self) {
+    for (s32 i = 19; i >= 0; i--) {
+        FUN_003cbd20();
+    }
+    for (s32 model = 400; model < self->m_txdOffset; model++) {
+        if (FUN_003c6738(self, model) != 0) {
+            u8* mi = GetModelInfo(model);
+            if (*(s16*)(mi + 0x1C) == 0) {
+                FUN_003c8618(self, model);
+                FUN_003c66b0(self, model)->m_flags = 0;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c88e0);
+#endif
+
+void FUN_003c89c0(CStreaming* self, void* pos) {
+    FUN_0010d138(pos, 0);
+    FUN_003c7048(self, 1, 0);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003c8a00(CStreaming* self, void* pos) {
+    s32 island = FUN_00367880(D_00488C60);
+    if (island == 0) {
+        island = D_004CD118;
+    }
+    D_004CD118 = island;
+    if (D_0048F4F8 == NULL) {
+        FUN_00471458();
+    }
+    FUN_0023c188(D_0048F4F8, pos);
+    if (D_0048F4FC == NULL) {
+        FUN_004714a0();
+    }
+    FUN_00108e98(D_0048F4FC);
+    FUN_003c7c58(self);
+    D_004CD5AC = 0;
+    FUN_003cb1d0(self);
+    FUN_003606c8();
+    if (D_00489F7C == 0) {
+        for (s32 i = 4; i >= 0; i--) {
+            FUN_003c9090(self, pos);
+        }
+    }
+    FUN_003c95d0(self, pos);
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)((u8*)D_0048F820 + 0x20) == 0) {
+        FUN_0010d138(pos, 0);
+    }
+    FUN_003c7048(self, 1, 0);
+    FUN_003b6b20(FUN_00471400(), 0);
+}
+#else
+asm(".align 3");
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8a00);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register diff only)
+s32 FUN_003c8b48(CStreaming* self, s32 txd) {
+    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+    CStreamingRequest* req = sentinel->m_next;
+    while (req != sentinel) {
+        s32 model = req->m_modelIndex;
+        if (model != -1 && model < self->m_txdOffset) {
+            u8* mi = GetModelInfo(model);
+            if (*(s16*)(mi + 0x1E) == txd) {
+                return 1;
+            }
+        }
+        req = req->m_next;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8b48);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register diff only)
+s32 FUN_003c8bc8(CStreaming* self, s32 animGroup) {
+    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+    CStreamingRequest* req = sentinel->m_next;
+    while (req != sentinel) {
+        s32 model = req->m_modelIndex;
+        if (model != -1 && model < self->m_txdOffset) {
+            u8* mi = GetModelInfo(model);
+            if ((*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi) == animGroup) {
+                return 1;
+            }
+        }
+        req = req->m_next;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8bc8);
+#endif
+
+void FUN_003c8ca8(CStreaming* self) {
+    self->m_numVehiclesLoaded = 0;
+    self->m_lastVehicleIndex = 0;
+    FUN_003c7ed8(self, 0xCF, 1, NULL);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+s32 FUN_003c8cd8(CStreaming* self, s32 model) {
+    if (self->m_numVehiclesLoaded < self->m_desiredNumVehiclesLoaded) {
+        s32 i = 0;
+        while (self->m_vehiclesLoaded[self->m_lastVehicleIndex] != -1) {
+            self->m_lastVehicleIndex++;
+            if (self->m_lastVehicleIndex == 20) {
+                self->m_lastVehicleIndex = 0;
+            }
+            i++;
+            if (i >= 20) {
+                break;
+            }
+        }
+    } else {
+        s32 i = 0;
+        s32 evict = -1;
+        while (true) {
+            s32 v = self->m_vehiclesLoaded[self->m_lastVehicleIndex];
+            if (v != -1 && (FUN_003c66b0(self, v)->m_flags & 0x83) == 0) {
+                u8* mi = GetModelInfo(v);
+                if (*(s16*)(mi + 0x1C) == 0) {
+                    evict = v;
+                    break;
+                }
+            }
+            self->m_lastVehicleIndex++;
+            if (self->m_lastVehicleIndex == 20) {
+                self->m_lastVehicleIndex = 0;
+            }
+            i++;
+            if (i >= 20) {
+                evict = -1;
+                break;
+            }
+        }
+        if (evict == -1) {
+            s32 freeSlot = FUN_003c8f28(self);
+            if (freeSlot == -1) {
+                return 0;
+            }
+            self->m_lastVehicleIndex = freeSlot;
+        } else {
+            FUN_003c8618(self, evict);
+        }
+    }
+    self->m_numVehiclesLoaded++;
+    self->m_vehiclesLoaded[self->m_lastVehicleIndex] = model;
+    self->m_lastVehicleIndex++;
+    if (self->m_lastVehicleIndex == 20) {
+        self->m_lastVehicleIndex = 0;
+    }
+    u8* mi = GetModelInfo(model);
+    if (*(s8*)(mi + 0x275) != -1) {
+        FUN_00432e90(model, *(s8*)(mi + 0x275), *(u16*)(mi + 0x272));
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8cd8);
+#endif
+
+s32 FUN_003c8f28(CStreaming* self) {
+    for (s32 i = 0; i < 20; i++) {
+        if (self->m_vehiclesLoaded[i] == -1) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+s32 FUN_003c8f60(CStreaming* self) {
+    s32 i = 0;
+    while (true) {
+        self->m_lastVehicleIndex++;
+        if (self->m_lastVehicleIndex == 20) {
+            self->m_lastVehicleIndex = 0;
+        }
+        s32 model = self->m_vehiclesLoaded[self->m_lastVehicleIndex];
+        i++;
+        if (i >= 21) {
+            break;
+        }
+        if (model != -1) {
+            if ((FUN_003c66b0(self, model)->m_flags & 0x83) == 0) {
+                u8* mi = GetModelInfo(model);
+                if (*(s16*)(mi + 0x1C) <= 0) {
+                    if (FUN_003c6738(self, model) != 0) {
+                        FUN_003c8618(self, model);
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8f60);
+#endif
+
+s32 FUN_003c9080(CStreaming* self, s32 idx) {
+    return self->m_vehiclesLoaded[idx];
+}
+
+void FUN_003c9090(CStreaming* self, void* pos) {
+    u8 zone[80];
+    FUN_00368260(D_00488C60, pos, zone);
+    s32 group = FUN_00432788(zone);
+    s32 model = FUN_00432b38(group);
+    FUN_003c7ed8(self, model, 4, D_004BDA18);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3
+void FUN_003c90e8(CStreaming* self) {
+    if ((u16)(D_004CD444 - 1) < 2) {
+        return;
+    }
+    FUN_003c7ed8(self, 0xBF, 1, D_004BDA28);
+    FUN_003c7ed8(self, 0x77, 1, D_004BDA38);
+
+    u8* player = FUN_0024a430();
+    if (player != NULL && FUN_003aadb0(player + 0x900) != 0) {
+        FUN_003c7ed8(self, 0xEA, 1, D_004BDA40);
+        FUN_003c7ed8(self, 9, 1, D_004BDA50);
+    } else {
+        FUN_003c6780(self, 0xEA);
+        if (FUN_003c6738(self, 0xEA) == 0) {
+            FUN_003c6780(self, 9);
+        }
+    }
+
+    player = FUN_0024a430();
+    if (player != NULL && FUN_003aade8(player + 0x900) != 0) {
+        FUN_003c7ed8(self, 0xC1, 1, D_004BDA58);
+        FUN_003c7ed8(self, 10, 1, D_004BDA60);
+    } else {
+        FUN_003c6780(self, 0xC1);
+        if (FUN_003c6738(self, 0xC1) == 0) {
+            FUN_003c6780(self, 10);
+        }
+    }
+
+    player = FUN_0024a430();
+    if (player != NULL && FUN_003aae20(player + 0x900) != 0) {
+        FUN_003c7ed8(self, 0xF6, 1, D_004BDA68);
+        FUN_003c7ed8(self, 0xDA, 1, D_004BDA70);
+        FUN_003c7ed8(self, 0x0B, 1, D_004BDA80);
+    } else {
+        FUN_003c6780(self, 0xDA);
+        FUN_003c6780(self, 0xF6);
+        if (FUN_003c6738(self, 0xDA) == 0 && FUN_003c6738(self, 0xF6) == 0) {
+            FUN_003c6780(self, 0x0B);
+        }
+    }
+
+    player = FUN_0024a430();
+    if (player != NULL && FUN_003aae58(player + 0x900) > 0) {
+        FUN_003c7ed8(self, 0x105, 1, D_004BDA88);
+    } else {
+        FUN_003c6780(self, 0x105);
+    }
+
+    player = FUN_0024a430();
+    if (player != NULL && FUN_003aada0(player + 0x900) != 0) {
+        FUN_003c6780(self, 0x75);
+        FUN_003c6780(self, 0x76);
+        FUN_003c7ed8(self, 0xCC, 1, NULL);
+        if (D_0048800C == 0 && D_0048A9AC < 4 && D_0048A9AC >= 0) {
+            FUN_003c7ed8(self, 0x75, 1, D_004BDA98);
+            FUN_003c7ed8(self, 0x76, 1, D_004BDA98);
+        }
+    } else {
+        FUN_003c6780(self, 0xCC);
+        FUN_003c6780(self, 0x75);
+        FUN_003c6780(self, 0x76);
+    }
+
+    if (D_0048A014 < 0) {
+        if (self->m_numVehiclesLoaded <= self->m_desiredNumVehiclesLoaded) {
+            u8 pos[16];
+            s16 zone[40];
+            FUN_0024a150(pos);
+            FUN_00368260(D_00488C60, pos, zone);
+            s32 bestGroup = -1;
+            s32 bestScore = -1;
+            for (s32 i = 1; i < 13; i++) {
+                if (D_0048A9A0[i] != 0 && bestScore < D_00749130[i]) {
+                    if (i == 0 && zone[1] != 0) {
+                        bestScore = D_00749130[i];
+                        bestGroup = i;
+                    } else if (i >= 1 && zone[i + 1] != zone[i]) {
+                        bestScore = D_00749130[i];
+                        bestGroup = i;
+                    }
+                }
+            }
+            s32 model = FUN_00432b38(bestGroup);
+            if (FUN_003c6738(self, model) == 0) {
+                u8* mi = GetModelInfo(model);
+                if ((*(s8*)(mi + 0x276) & (1 << ((D_004CD118 - 1) & 0x1F))) != 0) {
+                    FUN_003c7ed8(self, model, 4, D_004BDAA0);
+                    D_0048A014 = 0x15E;
+                }
+            }
+            D_00749130[bestGroup] = 0;
+        }
+    } else {
+        D_0048A014--;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c90e8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/streaming2", func_003C95C8);
+
+}

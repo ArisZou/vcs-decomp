@@ -1,0 +1,14 @@
+========================================
+[2026-11-29 18:53:33] Starting batch 1 / 100
+[91m[1mError: [0m{
+  "name": "UnknownError",
+  "data": {
+    "message": "Unexpected server error. Check server logs for details.",
+    "ref": "err_cbc09179"
+  }
+}
+tools/binutils/ee-objcopy -O binary build/SLUS_215.90.elf build/SLUS_215.90.bin
+dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/baserom.bin
+cmp -l build/baserom.bin build/SLUS_215.90.bin
+sha1sum build/SLUS_215.90.bin
+e5c94f578cf10b49636d4d2e8763aab2075ccab7  build/SLUS_215.90.bin

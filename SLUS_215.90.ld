@@ -45,6 +45,10 @@ SECTIONS
         build/asm/main_002dd350.s.o(.text);
         build/src/llex.cpp.o(.text);
         build/asm/main_002f37d0.s.o(.text);
+        build/src/treadable.cpp.o(.text);
+        build/asm/main_0031acd8.s.o(.text);
+        build/src/building.cpp.o(.text);
+        build/asm/main_0032f528.s.o(.text);
         build/src/ldo.cpp.o(.text);
         build/asm/main_00335298.s.o(.text);
         build/src/physical.cpp.o(.text);
@@ -65,7 +69,8 @@ SECTIONS
         build/src/entity2.cpp.o(.text);
         build/asm/main_003c4b30.s.o(.text);
         build/src/streaming.cpp.o(.text);
-        build/asm/main_003c7678.s.o(.text);
+        build/src/streaming2.cpp.o(.text);
+        build/asm/main_003c95d0.s.o(.text);
         build/src/ltm.cpp.o(.text);
         build/asm/main_003fa1e8.s.o(.text);
         build/src/lgc.cpp.o(.text);
@@ -96,6 +101,10 @@ SECTIONS
         build/asm/main_002dd350.s.o(.data);
         build/src/llex.cpp.o(.data);
         build/asm/main_002f37d0.s.o(.data);
+        build/src/treadable.cpp.o(.data);
+        build/asm/main_0031acd8.s.o(.data);
+        build/src/building.cpp.o(.data);
+        build/asm/main_0032f528.s.o(.data);
         build/src/ldo.cpp.o(.data);
         build/asm/main_00335298.s.o(.data);
         build/src/physical.cpp.o(.data);
@@ -116,7 +125,8 @@ SECTIONS
         build/src/entity2.cpp.o(.data);
         build/asm/main_003c4b30.s.o(.data);
         build/src/streaming.cpp.o(.data);
-        build/asm/main_003c7678.s.o(.data);
+        build/src/streaming2.cpp.o(.data);
+        build/asm/main_003c95d0.s.o(.data);
         build/src/ltm.cpp.o(.data);
         build/asm/main_003fa1e8.s.o(.data);
         build/src/lgc.cpp.o(.data);
@@ -150,6 +160,10 @@ SECTIONS
         build/asm/main_002dd350.s.o(.rodata);
         build/src/llex.cpp.o(.rodata);
         build/asm/main_002f37d0.s.o(.rodata);
+        build/src/treadable.cpp.o(.rodata);
+        build/asm/main_0031acd8.s.o(.rodata);
+        build/src/building.cpp.o(.rodata);
+        build/asm/main_0032f528.s.o(.rodata);
         build/src/ldo.cpp.o(.rodata);
         build/asm/main_00335298.s.o(.rodata);
         build/src/physical.cpp.o(.rodata);
@@ -170,7 +184,8 @@ SECTIONS
         build/src/entity2.cpp.o(.rodata);
         build/asm/main_003c4b30.s.o(.rodata);
         build/src/streaming.cpp.o(.rodata);
-        build/asm/main_003c7678.s.o(.rodata);
+        build/src/streaming2.cpp.o(.rodata);
+        build/asm/main_003c95d0.s.o(.rodata);
         build/src/ltm.cpp.o(.rodata);
         build/asm/main_003fa1e8.s.o(.rodata);
         build/src/lgc.cpp.o(.rodata);
@@ -212,6 +227,10 @@ SECTIONS
         build/asm/main_002dd350.s.o(.bss);
         build/src/llex.cpp.o(.bss);
         build/asm/main_002f37d0.s.o(.bss);
+        build/src/treadable.cpp.o(.bss);
+        build/asm/main_0031acd8.s.o(.bss);
+        build/src/building.cpp.o(.bss);
+        build/asm/main_0032f528.s.o(.bss);
         build/src/ldo.cpp.o(.bss);
         build/asm/main_00335298.s.o(.bss);
         build/src/physical.cpp.o(.bss);
@@ -232,7 +251,8 @@ SECTIONS
         build/src/entity2.cpp.o(.bss);
         build/asm/main_003c4b30.s.o(.bss);
         build/src/streaming.cpp.o(.bss);
-        build/asm/main_003c7678.s.o(.bss);
+        build/src/streaming2.cpp.o(.bss);
+        build/asm/main_003c95d0.s.o(.bss);
         build/src/ltm.cpp.o(.bss);
         build/asm/main_003fa1e8.s.o(.bss);
         build/src/lgc.cpp.o(.bss);

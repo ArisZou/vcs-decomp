@@ -33,7 +33,11 @@ public:
     /* 0x0C */ s32 m_colOffset;
     /* 0x10 */ s32 m_animOffset;
     /* 0x14 */ s32 m_numStreamInfo;
-    /* 0x18 */ u8 m_pad18[0xAC];
+    /* 0x18 */ s32 m_numVehiclesLoaded;
+    /* 0x1C */ s32 m_desiredNumVehiclesLoaded;
+    /* 0x20 */ s32 m_vehiclesLoaded[20];
+    /* 0x70 */ s32 m_lastVehicleIndex;
+    /* 0x74 */ u8 m_pad74[0x50];
     /* 0xC4 */ s32 m_imageId;
     /* 0xC8 */ CStreamingInfo* m_aInfoForModel;
     /* 0xCC */ CStreamingInfo m_loadedListEnd;
