@@ -3088,3 +3088,43 @@ dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/base
 cmp -l build/baserom.bin build/SLUS_215.90.bin
 sha1sum build/SLUS_215.90.bin
 e5c94f578cf10b49636d4d2e8763aab2075ccab7  build/SLUS_215.90.bin
+========================================
+[2026-11-29 19:02:38] Starting batch 1 / 100
+[0m
+> build · gemma4-decomp
+[0m
+[0m→ [0mRead AGENTS.md
+[0m→ [0mRead PROGRESS.md
+[0m→ [0mRead splat.yaml
+[0m
+[0m# [0mTodos
+[•] Pick an untouched Rockstar class from splat.yaml (excluding Lua, libc, PS2 SDK, RenderWare).
+[ ] Decompile the selected class using fast workflow and 2-Retry Rule.
+[ ] Verify build with tools/check_unit.py and update PROGRESS.md.
+[0m
+[0m• [0mExplore Task
+[0m✗ [0mExplore Task failed
+[91m[1mError: [0mThe task tool was called with invalid arguments: SchemaError(Missing key
+  at ["description"]).
+Please rewrite the input so it satisfies the expected schema.
+[0m• [0mExplore Task
+[0m✗ [0mExplore Task failed
+[91m[1mError: [0mThe task tool was called with invalid arguments: SchemaError(Missing key
+  at ["description"]).
+Please rewrite the input so it satisfies the expected schema.
+[0m→ [0mRead src/entity.cpp
+[0m
+[0m# [0mTodos
+[•] Decompile src/entity.cpp using fast workflow and 2-Retry Rule.
+[ ] Verify build with tools/check_unit.py and update PROGRESS.md.
+[0m
+I've selected `src/entity.cpp` for decompilation as it is a Rockstar game class not yet completed in `PROGRESS.md`. I am now proceeding with the decompile following the fast workflow and 2-Retry Rule.
+
+```bash
+python3 tools/dump_unit.py src/entity.cpp
+```
+tools/binutils/ee-objcopy -O binary build/SLUS_215.90.elf build/SLUS_215.90.bin
+dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/baserom.bin
+cmp -l build/baserom.bin build/SLUS_215.90.bin
+sha1sum build/SLUS_215.90.bin
+e5c94f578cf10b49636d4d2e8763aab2075ccab7  build/SLUS_215.90.bin
