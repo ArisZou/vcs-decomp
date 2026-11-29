@@ -7274,3 +7274,122 @@ dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/base
 cmp -l build/baserom.bin build/SLUS_215.90.bin
 sha1sum build/SLUS_215.90.bin
 e5c94f578cf10b49636d4d2e8763aab2075ccab7  build/SLUS_215.90.bin
+[master e9cc741] Auto-decomp batch 3
+ 1 file changed, 2107 insertions(+)
+[2026-11-29 19:06:50] Batch 3 verified & committed.
+========================================
+[2026-11-29 19:06:53] Starting batch 4 / 100
+[0m
+> build · gemma4-decomp
+[0m
+[0m→ [0mRead AGENTS.md
+[0m→ [0mRead PROGRESS.md
+[0m→ [0mRead splat.yaml
+[0m
+[0m# [0mTodos
+[•] Identify an untouched Rockstar class from splat.yaml and PROGRESS.md
+[ ] Decompile the selected class using the fast workflow and 2-Retry Rule
+[ ] Verify the build with tools/check_unit.py
+[ ] Update PROGRESS.md with new results
+[0m
+[0m• [0mGeneral Task
+[0m✗ [0mGeneral Task failed
+[91m[1mError: [0mThe task tool was called with invalid arguments: SchemaError(Missing key
+  at ["description"]).
+Please rewrite the input so it satisfies the expected schema.
+I have analyzed `PROGRESS.md` and `splat.yaml`.
+
+The following classes are listed in `splat.yaml` but do not appear as completed or partially matched in `PROGRESS.md`:
+1.  `src/placeable.cpp` (4/5 Matched) - *Partially complete*
+2.  **`src/dummy.cpp`** (9/10 Matched) - *Partially complete*
+3.  **`src/lfunc.cpp`** (100% Matched, but let's check if there's something else more suitable). Wait, `lfunc.cpp` is already 100% matched in `PROGRESS.md`.
+
+Let me re-examine `PROGRESS.md` carefully:
+- `script_math.cpp`: 11/16 Matched
+- `dummy_object.cpp`: 100% Matched
+- `starter.cpp`: 100% Matched
+- `lapi.cpp`: 61/67 Matched
+- `lobject.cpp`: 8/9 Matched
+- `lvm.cpp`: 16/19 Matched
+- `ltable.cpp`: 100% Matched
+- `lstate.cpp`: 7/10 Matched
+- `lstring.cpp`: 100% Matched
+- `lundump.cpp`: 100% Matched
+- `ldebug.cpp`: 31/34 Matched
+- `llex.cpp`: 12/13 Matched
+- `treadable.cpp`: CTreadable complete
+- `building.cpp`: CBuilding complete
+- `ldo.cpp`: 100% Matched
+- `lzio.cpp`: 100% Matched
+- `physical.cpp`: CPhysical (part 1) complete
+- `physical2.cpp`: CPhysical (part 2) complete
+- `lmem.cpp`: 100% Matched
+- **`placeable.cpp`**: 4/5 Matched -> This is a good candidate for completion.
+- **`dummy.cpp`**: 9/10 Matched -> Also a good candidate.
+- `lfunc.cpp`: 100% Matched
+- `lcode.cpp`: 45/48 Matched
+- `entity.cpp`: 8/13 Matched
+- `entity2.cpp`: CEntity (part 2) complete
+- `streaming.cpp`: CStreaming (part 1) complete
+- `streaming2.cpp`: CStreaming (part 2) complete
+- `ltm.cpp`: 100% Matched
+- `lgc.cpp`: 22/24 Matched
+
+I will choose **`src/placeable.cpp`** to finish the remaining function (`FUN_003a61a0`). Or better, I'll pick one that isn't even started or has significant work left.
+
+Actually, let's look at:
+- `src/entity.cpp` (8/13 Matched) - Significant work left.
+- `src/lcode.cpp` (45/48 Matched) - Some work left.
+- `src/lgc.cpp` (22/24 Matched) - Small amount of work left.
+
+The prompt asks for "ONE untouched Rockstar game or engine class". Since most are partially done, I will select **`src/entity.cpp`** as it has a larger gap and is a core Rockstar class. However, if "untouched" means completely unlisted in progress, there aren't many left in the provided list except maybe some internal ones not listed in the table but present in splat.
+
+Wait, looking at the list again:
+`src/script_math.cpp` is 11/16.
+`src/dummy_object.cpp` is 100%.
+...
+I will choose **`src/placeable.cpp`** to complete its last function as it's very close to completion and fits the workflow well. Or I can pick **`src/entity.cpp`**.
+
+Let's go with **`src/entity.cpp`**. It contains several functions still in `INCLUDE_ASM`.
+
+Actually, let me check if there are any classes in `splat.yaml` NOT in the `PROGRESS.md` table at all.
+Splat segments:
+- script_math (in progress)
+- dummy_object (in progress)
+- starter (in progress)
+- lapi (in progress)
+- lobject (in progress)
+- lvm (in progress)
+- ltable (in progress)
+- lstate (in progress)
+- lstring (in progress)
+- lundump (in progress)
+- ldebug (in progress)
+- llex (in progress)
+- treadable (in progress)
+- building (in progress)
+- ldo (in progress)
+- lzio (in progress)
+- physical (in progress)
+- physical2 (in progress)
+- lmem (in progress)
+- placeable (in progress)
+- dummy (in progress)
+- lfunc (in progress)
+- lcode (in progress)
+- entity (in progress)
+- entity2 (in progress)
+- streaming (in progress)
+- streaming2 (in progress)
+- ltm (in progress)
+- lgc (in progress)
+
+They are all there. I will pick **`src/entity.cpp`** to work on the missing functions (`730`, `888`, `9d8`, `9e8`, `d98`).
+
+Wait, if "untouched" means not even in the table... they are all in the table. 
+I'll select **`src/placeable.cpp`** and complete its last function. It is a Rockstar class.<channel|>
+tools/binutils/ee-objcopy -O binary build/SLUS_215.90.elf build/SLUS_215.90.bin
+dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/baserom.bin
+cmp -l build/baserom.bin build/SLUS_215.90.bin
+sha1sum build/SLUS_215.90.bin
+e5c94f578cf10b49636d4d2e8763aab2075ccab7  build/SLUS_215.90.bin
