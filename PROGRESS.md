@@ -10,7 +10,7 @@
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
 - **Matched `.text` bytes:** `69,908` bytes (`0x11114`) — **1.9041%**
 - **Byte-Matched functions:** `669` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `493` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Logic-Verified (`NON_MATCHING`) functions:** `524` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -29,6 +29,7 @@
 | [`src/playerinfo.cpp`](src/playerinfo.cpp) | `0x1482B0`–`0x14BC48` | `0x002472B0`–`0x0024AC48` | `5 / 29` byte-matched (`FUN_0024a238`, `a2d0`, `a350`, `a650`, `a660`) + `17` logic-verified `NON_MATCHING` (`FUN_002472b0`–`abc0`); 7 stubs in `INCLUDE_ASM` | `448` (`0x1C0`) | CPlayerInfo complete |
 | [`src/thescripts.cpp`](src/thescripts.cpp) | `0x154980`–`0x157E60` | `0x00253980`–`0x00256E60` | `15 / 54` byte-matched (`FUN_00253980`, `9a8`, `9d8`, `4440`, `46f0`, `4738`, `4b40`, `4fe8`, `5168`, `5188`, `58f0`, `5928`, `5950`, `5d88`, `5da8`) + `36` logic-verified `NON_MATCHING`; 3 orphaned 4B stubs (`func_00254578`, `func_00254678`, `func_00255948`) in `INCLUDE_ASM` | `836` (`0x344`) | CTheScripts / CRunningScript (core) complete |
 | [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
+| [`src/pathfind.cpp`](src/pathfind.cpp) | `0x167B70`–`0x16C678` | `0x00266B70`–`0x0026B678` | `0 / 32` byte-matched + `31` logic-verified `NON_MATCHING`; `func_0026B630` data stub in `INCLUDE_ASM` | `0` (`0x0`) | CPathFind complete |
 | [`src/eventlist.cpp`](src/eventlist.cpp) | `0x17A1D0`–`0x17AAB8` | `0x002791D0`–`0x00279AB8` | `3 / 11` byte-matched (`FUN_00279630`, `FUN_00279a50`, `FUN_00279a90`) + `7` logic-verified `NON_MATCHING` (`FUN_002791d0`, `FUN_00279240`, `FUN_002792c0`, `FUN_002794d8`, `FUN_00279670`, `FUN_002796a0`, `FUN_00279768`); 1 orphaned 4B epilogue stub (`func_00279AB0`) in `INCLUDE_ASM` | `156` (`0x9C`) | CEventList complete |
 | [`src/pad.cpp`](src/pad.cpp) | `0x184788`–`0x189050` | `0x00283788`–`0x00288050` | `42 / 133` byte-matched (`FUN_002838e8`–`900`, `5070`–`2a8`, `5f20`–`5fa0`, `60f0`–`290`, `6578`–`7a8`, `6c08`–`e58`, `7410`–`710`) + `37` logic-verified `NON_MATCHING`; 54 remaining stubs (`UpdatePads`, cheats, camera script ops) in `INCLUDE_ASM` | `2,244` (`0x8C4`) | CPad (part 1) |
 | [`src/pools.cpp`](src/pools.cpp) | `0x189100`–`0x189440` | `0x00288100`–`0x00288440` | `6 / 11` byte-matched (`FUN_00288220`, `248`, `270`, `298`, `2c0`, `2e8`) + `3` logic-verified `NON_MATCHING` (`FUN_00288100`, `1f0`, `320`); 2 orphaned 4B/12B stubs (`func_002881E8`, `func_00288310`) in `INCLUDE_ASM` | `240` (`0xF0`) | CPools complete |
@@ -92,6 +93,7 @@
 - [`include/CCullZones.h`](include/CCullZones.h) — `CCullZone` (`0x10` bytes).
 - [`include/CSkidmarks.h`](include/CSkidmarks.h) — `CSkidmark` (`0x1A0` bytes).
 - [`include/CTheZones.h`](include/CTheZones.h) — `CZone` (`0x38` bytes), `CZoneInfo` (`0x48` bytes), and `CTheZones`.
+- [`include/CPathFind.h`](include/CPathFind.h) — `CPathNode` (`0xA` bytes), `CCarPathLink` (`0x4` bytes), `CPathLinkInfo` (`0x14` bytes), `CPathSector` (`0xC` bytes), and `CPathFind`.
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
 
@@ -111,7 +113,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 ## Phase 2 Priority Queue
 - [x] `thescripts` (`CTheScripts` — SCM bytecode interpreter & mission scripts)
 - [x] `streaming` (`CStreaming` — asset/model loading & CD/ISO streaming)
-- [ ] `pathfind` (`CPathFind` — vehicle & ped navigation nodes)
+- [x] `pathfind` (`CPathFind` — vehicle & ped navigation nodes)
 - [ ] `carctrl` (`CCarCtrl` — traffic AI, spawning & pathing)
 - [ ] `population` (`CPopulation` — ped spawning & zone density)
 - [ ] `automobile` (`CAutomobile` — 4-wheel vehicle physics & damage)

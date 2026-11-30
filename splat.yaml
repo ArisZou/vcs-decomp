@@ -114,6 +114,12 @@ segments:
   - - 0x163F78
     - asm
     - main_00262f78
+  - - 0x167B70
+    - cpp
+    - pathfind
+  - - 0x16C678
+    - asm
+    - main_0026b678
   - - 0x17A1D0
     - cpp
     - eventlist
