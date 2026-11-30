@@ -190,8 +190,11 @@ segments:
     - cpp
     - crime
   - - 0x2AC6D8
+    - cpp
+    - scriptpaths
+  - - 0x2ACA38
     - asm
-    - main_003ab6d8
+    - main_003aba38
   - - 0x2B3938
     - cpp
     - lcode
