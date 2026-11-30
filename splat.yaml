@@ -174,6 +174,12 @@ segments:
   - - 0x269718
     - asm
     - main_00368718
+  - - 0x26A0B0
+    - cpp
+    - general
+  - - 0x26A370
+    - asm
+    - main_00369370
   - - 0x288278
     - cpp
     - lzio
