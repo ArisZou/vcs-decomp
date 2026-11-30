@@ -124,6 +124,6 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `population` (`CPopulation` — ped spawning & zone density)
 - [x] `automobile` (`CAutomobile` — 4-wheel vehicle physics & damage)
 - [x] `ped` (`CPed` — pedestrian state machine, movement & combat)
-- [ ] `wanted` (`CWanted` — police star levels & crime response)
+- [x] `wanted` (`CWanted` — police star levels & crime response)
 - [x] `pickups` (`CPickups` — weapons, health, armor & bribes)
 - [x] `stats` (`CStats` — player progress, percentages & records)
