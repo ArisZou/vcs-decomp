@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `71,904` bytes (`0x118E0`) — **1.9585%**
-- **Byte-Matched functions:** `708` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `674` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `72,356` bytes (`0x11AA4`) — **1.9708%**
+- **Byte-Matched functions:** `714` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `704` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -25,6 +25,7 @@
 | [`src/lobject.cpp`](src/lobject.cpp) | `0x0AAA20`–`0x0AB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
 | [`src/world.cpp`](src/world.cpp) | `0x090570`–`0x09ACA0` | `0x0018F570`–`0x00199CA0` | `4 / 70` byte-matched (`FUN_00194180`, `9bb8`, `9bc8`, `9c80`) + `59` logic-verified `NON_MATCHING` (`FUN_0018f570`–`9b68`); 7 orphaned stubs in `INCLUDE_ASM` | `276` (`0x114`) | CWorld complete |
 | [`src/lvm.cpp`](src/lvm.cpp) | `0x0B31D0`–`0x0B5618` | `0x001B21D0`–`0x001B4618` | `16 / 19` (`FUN_001b21d0`–`FUN_001b2cf0`, `FUN_001b2f28`; `FUN_001b2df8`, `FUN_001b3190`, `FUN_001b3350` in `INCLUDE_ASM`) | `3,728` (`0xE90`) | 16/19 Matched |
+| [`src/pickups.cpp`](src/pickups.cpp) | `0x0DE8F0`–`0x0E3ED8` | `0x001DD8F0`–`0x001E2ED8` | `6 / 37` byte-matched (`FUN_001ddfc8`, `df590`, `e15a0`, `e2c30`, `e2c90`, `e2eb8`) + `30` logic-verified `NON_MATCHING`; 1 orphaned 4B epilogue stub (`func_001E1598`) in `INCLUDE_ASM` | `452` (`0x1C4`) | CPickups complete |
 | [`src/ped.cpp`](src/ped.cpp) | `0x0EE840`–`0x0F5BF0` | `0x001ED840`–`0x001F4BF0` | `10 / 50` byte-matched (`FUN_001eec40`, `c70`, `df0`, `e98`, `f918`, `f920`, `f928`, `ff60`, `1258`, `24f0`) + `38` logic-verified `NON_MATCHING`; 2 orphaned 4B epilogue stubs (`func_001EEC68`, `func_001EEC98`) in `INCLUDE_ASM` | `684` (`0x2AC`) | CPed (part 1) complete |
 | [`src/clock.cpp`](src/clock.cpp) | `0x129700`–`0x129A68` | `0x00228700`–`0x00228A68` | `5 / 8` byte-matched (`FUN_002287a8`, `7e8`, `9a0`, `9f0`, `a30`) + `3` logic-verified `NON_MATCHING` (`FUN_00228700`, `750`, `840`) | `344` (`0x158`) | CClock complete |
 | [`src/ltable.cpp`](src/ltable.cpp) | `0x1433C8`–`0x144350` | `0x002423C8`–`0x00243350` | `20 / 20` (`FUN_002423c8`–`FUN_002432c8`) | `3,976` (`0xF88`) | 100% Matched |
@@ -124,5 +125,5 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `automobile` (`CAutomobile` — 4-wheel vehicle physics & damage)
 - [x] `ped` (`CPed` — pedestrian state machine, movement & combat)
 - [ ] `wanted` (`CWanted` — police star levels & crime response)
-- [ ] `pickups` (`CPickups` — weapons, health, armor & bribes)
+- [x] `pickups` (`CPickups` — weapons, health, armor & bribes)
 - [ ] `stats` (`CStats` — player progress, percentages & records)

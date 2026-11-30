@@ -1,0 +1,1875 @@
+#include "common.h"
+#include "CVector.h"
+#include "CEntity.h"
+#include "CPool.h"
+
+struct CPickup {
+    CVectorPad m_vecPos;       // 0x00
+    u8 m_unk10[0x10];          // 0x10
+    CEntity* m_pObject;        // 0x20
+    CEntity* m_pExtraObject;   // 0x24
+    void* m_pUnk28;            // 0x28
+    u32 m_nQuantity;           // 0x2C
+    u32 m_nTimer;              // 0x30
+    u16 m_eModelIndex;         // 0x34
+    u16 m_nIndex;              // 0x36
+    u8 m_eType;                // 0x38
+    u8 m_bRemoved;             // 0x39
+    u8 m_bWasAmmoCollected : 1; // 0x3A
+    u8 m_bUnk3A_1 : 1;
+    u8 m_bUnk3B;               // 0x3B
+    s8 m_nUnk3C;               // 0x3C
+    u8 m_pad3D[3];             // 0x3D
+};
+
+struct tPickupMessage {
+    f32 x;
+    f32 y;
+    s32 weaponType;
+    f32 distX;
+    f32 distY;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    u8 bOutOfStock;
+    u8 quantity;
+    u16 money;
+};
+
+static inline f32 VecMag(f32 dx, f32 dy, f32 dz) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(dx * dx + dy * dy + dz * dz));
+    return res;
+}
+
+extern "C" {
+    extern u16 D_004CD304;
+    extern u16 D_004CD306;
+    extern CPickup D_004EA740[336];
+    extern s32 D_0072D3F8[20];
+    extern s32 D_00486988;
+    extern s32 D_00486888;
+    extern u32 D_004CD124;
+    extern u8 D_004CD128;
+    extern u32 D_004CD104;
+    extern u8* D_0048A040;
+    extern s32 D_004CD10C;
+    extern void** D_00486518;
+    extern u8* D_006EDF34;
+    extern CPool* D_00487AA4;
+    extern u16 D_004868E0[];
+    extern u16 D_00486890[];
+    extern s16 D_00486930[];
+    extern u8 D_004E4910[];
+    extern u8 D_00520D60[];
+    extern u8 D_00489F80;
+
+    void* FUN_002852a8(s32 pad);
+    s32 FUN_00286898(void* pad);
+    void* FUN_0024a430(void);
+    void* FUN_0024a2d0(void);
+    s32 FUN_001de258(CPickup* pickup, void* ped, void* veh, u8 playerId);
+    void FUN_001e2c30(u32 slot);
+    u32 FUN_001e2c90(u32 slot);
+    s32 FUN_001e2ce0(s32 index);
+    u8* FUN_00407120(s32 weaponType);
+    s32 FUN_003fb4a0(void* modelInfo);
+    void FUN_0018fa50(CEntity* ent, s32 arg);
+    s32 FUN_001ddb38(CVectorPad* pos, u16 model, u8 type, s32 quantity, s32 unk5, u64 highPriority);
+    u32 FUN_001ddfc8(s32 weaponType);
+    s32 FUN_001ddfe8(s32 model);
+    void FUN_001df590(CPickup* pickup);
+    void FUN_001e2e78(s32 a, s32 b);
+    s32 FUN_004760e8(CPool* pool);
+    void FUN_001e2398(CPickup* pickup, CEntity** obj, CEntity** extraObj, s32 handle, s32 extraHandle);
+    void FUN_0018f8f8(CEntity* ent);
+    void FUN_00200268(void* ped, s32 weaponType, s32 ammo);
+    void FUN_002fa458(f32 x, f32 y, void* audio, s32 arg4, s32 arg5);
+    f32 FUN_0044a2d0(f32 x);
+    f32 FUN_0044a0e0(f32 x);
+    void FUN_003899b0(f32, f32, f32, f32, f32, f32, f32, s32, CEntity*, s32, void*, CVectorPad*, s32, u8, u8, u8);
+    void FUN_0027dd10(f32, f32, s32, f32, CEntity*, u8, u8, u8, u8, CVectorPad*, s32, s32);
+    s32 FUN_00219d50(void* ped);
+    void FUN_001e17f0(CVectorPad* pos, s32 money);
+    u32 FUN_00408058(void);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    s32 FUN_002cea70(void* weaponSlot);
+    void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ);
+    void FUN_00200440(void* ped);
+
+    extern CVector D_006F4500;
+    extern void* D_0048917C;
+    extern f32 D_004CD110;
+    extern void* D_0048F820;
+    extern void* D_0048F374;
+    extern void* D_0048A2A0;
+    extern u32 D_004CD30C;
+    extern void* D_004CD308;
+    extern CVectorPad D_004EFB40;
+    extern u32 D_004CD310;
+    extern u8 D_004A9CE8[];
+    extern u8 D_004A9CF0[];
+    extern u8 D_004A9CF8[];
+    extern u8 D_004A9D00[];
+    extern u8 D_004A9D08[];
+    extern u8 D_004A9D50[];
+    extern u8 D_004A9D58[];
+    extern u8 D_004A9D60[];
+    extern u8 D_004A9D68[];
+    extern u8 D_004A9D70[];
+    extern u8 D_004A9D78[];
+    extern u8 D_004A9D80[];
+    extern u8 D_004A9D88[];
+    extern u8 D_004A9D90[];
+    extern u8 D_004A9D98[];
+    extern u8 D_004A9DA0[];
+    extern u8 D_004A9DA8[];
+    extern u8 D_004A9DB0[];
+    extern u8 D_004A9DB8[];
+    extern u8 D_004A9DF8[];
+    extern u8 D_004A9E00[];
+    extern u8 D_004FF1C8[];
+    extern u8 D_004FF3C8[];
+    extern tPickupMessage D_0072D448[16];
+    extern u8 D_00486990[];
+    extern u32 D_004CD314;
+    extern u8 D_006EE250;
+
+    void FUN_00472688(f32 x, f32 y, f32 z, CEntity* ent);
+    void FUN_0024a150(CVectorPad* out);
+    void FUN_003562c0(CEntity* ent, CVectorPad* speed);
+    void FUN_003c3208(CEntity* ent);
+    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
+    s32 FUN_003c5ea0(f32 x, f32 y, f32 z, f32 radius, void* veh);
+    void FUN_002fa808(void* audio, s32 sound, s32 arg3);
+    s32 FUN_002a9e08(void);
+    s32 FUN_003cba78(u16 model);
+    void FUN_002cdfb0(void* weaponSlot);
+    void FUN_00470cf8(s32 arg);
+    void* FUN_002bd148(s32 size);
+    void* FUN_003fb340(void* arg);
+    void* FUN_003fb1a8(void* text, void* key);
+    void FUN_0031c180(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5);
+    s32 FUN_00255da8(void);
+    s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, s16 modelOverride);
+    void FUN_00283908(void* pad, s32 duration, s32 freq);
+    void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
+    s32 FUN_001e1fa8(s16 model, s32 playerId);
+    s32 FUN_00235760(void* ped, s32 weaponType, s32 arg3);
+    void FUN_001ffe90(void* ped, s32 weaponType, s32 ammo, s32 arg4);
+    u8 FUN_00200148(void* ped, s32 weaponType);
+    void FUN_0045f378(void* dst, void* fmt, ...);
+    void FUN_00174a90(void* ped, s32 arg);
+    void FUN_00472cf8(void);
+    void FUN_0040e1d0(f32, f32, f32, f32, s32, CVectorPad*, CVectorPad*, s32, s32);
+    s32 FUN_0039fc48(CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 arg5);
+    void FUN_001a7660(void* src, void* dst);
+    void FUN_003f4000(s32 arg);
+    void FUN_003f3c30(void);
+    void FUN_003f41e0(s32 arg);
+    void FUN_00470e40(u8* col, u8 r, u8 g, u8 b, u8 a);
+    void FUN_003f4020(u8* col);
+    void FUN_003f3d10(void* str, s32 x, s32 y);
+    s32 FUN_0018fc88(CVectorPad* a, CVectorPad* b, s32, s32, s32, s32, s32, s32);
+    s32 FUN_00197908(f32 radius, CVectorPad* pos, s32, s32, s32, s32, s32, s32, s32);
+    void FUN_003af508(void* text, s32 time, s32 flag);
+    void FUN_002394c0(void* ped, s32 time);
+    void FUN_003289c8(void* msg, u32, void* arg3, s32 arg4);
+    void FUN_002379c0(void* ped, s32 armor);
+    void* FUN_00131380(s32 size);
+    void* FUN_001313a8(s32 size, s32 id);
+    CEntity* FUN_00130f40(void* mem, u16 model, s32 arg3);
+    void FUN_00288320(s32 handle);
+    void FUN_002c04c8(void* unk);
+
+    void FUN_001dd8f0(void);
+    void FUN_001dd978(void);
+    s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, u64 highPriority);
+    s32 FUN_001dded0(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity);
+    s32 FUN_001de078(s32 pickupId);
+    void FUN_001de0b8(s32 pickupIndex);
+    s32 FUN_001de198(void);
+    s32 FUN_001decd0(f32 rangeSq, CVectorPad* pos);
+    void FUN_001df420(CPickup* pickup, void* ped);
+    void FUN_001df618(CEntity* ent);
+    void FUN_001e0b38(CEntity* ent);
+    void FUN_001e0e08(CEntity* ent);
+    void FUN_001e10e8(void);
+    CPickup* FUN_001e15a0(CEntity* obj);
+    void FUN_001e15f0(f32 radius, CVectorPad* center);
+    void FUN_001e1700(u8* ped);
+    void FUN_001e1968(u8* ped);
+    s32 FUN_001e1f08(f32 radius, CVectorPad* center);
+    void FUN_001e2348(u32 time);
+    void FUN_001e2d20(s32 weaponType);
+    s32 FUN_001e2e08(u32 model);
+    void FUN_001e2eb8(void);
+}
+
+#ifdef NON_MATCHING
+void FUN_001dd8f0(void) {
+    D_004CD304 = 0;
+    for (s16 i = 0; i < 336; i++) {
+        D_004EA740[i].m_eType = 0;
+        D_004EA740[i].m_nIndex = 1;
+        D_004EA740[i].m_pObject = NULL;
+        D_004EA740[i].m_pExtraObject = NULL;
+        D_004EA740[i].m_bUnk3B = 0;
+        D_004EA740[i].m_nUnk3C = -1;
+    }
+    for (s32 i = 19; i >= 0; i--) {
+        D_0072D3F8[i] = 0;
+    }
+    D_004CD306 = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dd8f0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001dd978(void) {
+    if (FUN_00286898(FUN_002852a8(0)) != 0) {
+        D_00486988 = 6;
+    } else {
+        D_00486988--;
+        if (D_00486988 < 0) {
+            D_00486988 = 0;
+        }
+    }
+
+    if (D_00486888 != 0) {
+        D_00486888--;
+        if (D_00486888 < 0) {
+            D_00486888 = 0;
+        }
+    }
+
+    s32 slice = D_004CD124 % 6;
+    s32 start = slice * 0x35;
+    s32 end = (slice + 1) * 0x35;
+    for (s32 i = start; i < end; i++) {
+        if (D_004EA740[i].m_eType != 0) {
+            void* ped = FUN_0024a430();
+            void* veh = FUN_0024a2d0();
+            if (FUN_001de258(&D_004EA740[i], ped, veh, D_004CD128) != 0) {
+                FUN_001e2c30(i);
+            }
+        }
+    }
+
+    for (s32 i = 0x140; i < 0x150; i++) {
+        if (D_004EA740[i].m_eType != 0) {
+            void* ped = FUN_0024a430();
+            void* veh = FUN_0024a2d0();
+            if (FUN_001de258(&D_004EA740[i], ped, veh, D_004CD128) != 0) {
+                FUN_001e2c30(i);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dd978);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001ddb38(CVectorPad* pos, u16 model, u8 type, s32 quantity, s32 unk5, u64 highPriority) {
+    if (FUN_004760e8(D_00487AA4) < 8) {
+        return -1;
+    }
+
+    s32 slot = -1;
+    if (type == 9 || highPriority != 0) {
+        slot = 335;
+        while (slot >= 0 && D_004EA740[slot].m_eType != 0) {
+            slot--;
+        }
+    }
+
+    if (slot < 0) {
+        slot = 0;
+        while (slot < 320 && D_004EA740[slot].m_eType != 0) {
+            slot++;
+        }
+        if (slot >= 320) {
+            slot = 0;
+            while (slot < 320 && D_004EA740[slot].m_eType != 8) {
+                slot++;
+            }
+            if (slot >= 320) {
+                slot = 0;
+                while (slot < 320 && D_004EA740[slot].m_eType != 4 && D_004EA740[slot].m_eType != 5) {
+                    slot++;
+                }
+                if (slot >= 320) {
+                    return -1;
+                }
+            }
+        }
+    }
+
+    if (slot >= 336) {
+        return -1;
+    }
+
+    D_004EA740[slot].m_eType = type;
+    D_004EA740[slot].m_bRemoved = 0;
+    D_004EA740[slot].m_nQuantity = quantity;
+    D_004EA740[slot].m_nTimer = D_004CD104;
+    D_004EA740[slot].m_bWasAmmoCollected = highPriority & 1;
+    D_004EA740[slot].m_nUnk3C = -1;
+
+    if (type == 16) {
+        D_004EA740[slot].m_nTimer = D_004CD104 + quantity * 1000;
+    }
+    if (type == 4) {
+        D_004EA740[slot].m_nTimer = D_004CD104 + 20000;
+    }
+    if (type == 5) {
+        D_004EA740[slot].m_nTimer = D_004CD104 + 120000;
+    }
+    if (type == 8) {
+        D_004EA740[slot].m_nTimer = D_004CD104 + 22000;
+    }
+    D_004EA740[slot].m_eModelIndex = model;
+    D_004EA740[slot].m_vecPos = *pos;
+
+    FUN_001e2398(&D_004EA740[slot], &D_004EA740[slot].m_pObject, &D_004EA740[slot].m_pExtraObject, -1, -1);
+    if (D_004EA740[slot].m_pObject != NULL) {
+        FUN_0018f8f8(D_004EA740[slot].m_pObject);
+    }
+    if (D_004EA740[slot].m_pExtraObject != NULL) {
+        FUN_0018f8f8(D_004EA740[slot].m_pExtraObject);
+    }
+    return FUN_001e2c90(slot);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ddb38);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, u64 highPriority) {
+    CVectorPad localPos = *pos;
+    u32 model = FUN_001ddfc8(weaponType);
+    return FUN_001ddb38(&localPos, (u16)model, type, quantity, unk5, highPriority);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dde40);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001dded0(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) {
+    u32 model = FUN_001ddfc8(weaponType);
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eType == type && D_004EA740[i].m_eModelIndex == (u16)model) {
+            f32 dx = D_004EA740[i].m_vecPos.x - pos->x;
+            f32 dy = D_004EA740[i].m_vecPos.y - pos->y;
+            f32 dz = D_004EA740[i].m_vecPos.z - pos->z;
+            if (VecMag(dx, dy, dz) < 7.5f) {
+                D_004EA740[i].m_nQuantity += quantity;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dded0);
+#endif
+
+u32 FUN_001ddfc8(s32 weaponType) {
+    u8* info = FUN_00407120(weaponType);
+    return *(u32*)(info + 0x60);
+}
+
+#ifdef NON_MATCHING
+s32 FUN_001ddfe8(s32 model) {
+    if (model == *(u16*)(D_0048A040 + 0x9E)) {
+        return 0x29;
+    } else if (model == *(u16*)(D_0048A040 + 0xA2)) {
+        return 0x28;
+    } else if (model == *(u16*)(D_0048A040 + 0x9C)) {
+        return 0x29;
+    }
+    if (model == -1) {
+        return 0;
+    }
+    void* mi = (model < D_004CD10C) ? D_00486518[model] : NULL;
+    return FUN_003fb4a0(mi);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ddfe8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001de078(s32 pickupId) {
+    for (u32 i = 0; i < 20; i++) {
+        if (D_0072D3F8[i] == pickupId) {
+            D_0072D3F8[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de078);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001de0b8(s32 pickupIndex) {
+    s32 slot = FUN_001e2ce0(pickupIndex);
+    if (slot != -1) {
+        if (D_004EA740[slot].m_pObject != NULL) {
+            FUN_0018fa50(D_004EA740[slot].m_pObject, 1);
+            if (D_004EA740[slot].m_pObject != NULL) {
+                CEntity* ent = D_004EA740[slot].m_pObject;
+                (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
+            }
+            D_004EA740[slot].m_pObject = NULL;
+        }
+        if (D_004EA740[slot].m_pExtraObject != NULL) {
+            FUN_0018fa50(D_004EA740[slot].m_pExtraObject, 1);
+            if (D_004EA740[slot].m_pExtraObject != NULL) {
+                CEntity* ent = D_004EA740[slot].m_pExtraObject;
+                (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
+            }
+            D_004EA740[slot].m_pExtraObject = NULL;
+        }
+        D_004EA740[slot].m_bRemoved = 1;
+        D_004EA740[slot].m_pUnk28 = NULL;
+        D_004EA740[slot].m_eType = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de0b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001de198(void) {
+    s32 found = 0;
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eModelIndex == *(u16*)(D_0048A040 + 0x84)) {
+            u8* unk28 = (u8*)D_004EA740[i].m_pUnk28;
+            if (unk28 != NULL) {
+                if (*(s8*)(unk28 + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
+                    *(u32*)(unk28 + 0x80) = 0;
+                    void (*dtor)(void*, s32) = *(void (**)(void*, s32))(*(u32*)(unk28 + 0x84) + 0x10);
+                    dtor(unk28, 3);
+                }
+                D_004EA740[i].m_pUnk28 = NULL;
+            }
+            found = 1;
+        }
+    }
+    return found;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de198);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001de258(CPickup* pickup, void* ped, void* veh, u8 playerId) {
+    s32 ret = 0;
+
+    if (pickup->m_pObject != NULL) {
+        FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, pickup->m_pObject);
+        if (pickup->m_pExtraObject != NULL) {
+            FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, pickup->m_pExtraObject);
+        }
+    }
+
+    if (pickup->m_bRemoved != 0) {
+        if (D_004CD104 <= pickup->m_nTimer) {
+            return ret;
+        }
+        CVectorPad camPos1, camPos2, camPos3, camPos4;
+        FUN_0024a150(&camPos1);
+        f32 dx1 = camPos1.x - pickup->m_vecPos.x;
+        FUN_0024a150(&camPos2);
+        f32 dx2 = camPos2.x - pickup->m_vecPos.x;
+        FUN_0024a150(&camPos3);
+        f32 dy1 = camPos3.y - pickup->m_vecPos.y;
+        FUN_0024a150(&camPos4);
+        f32 dy2 = camPos4.y - pickup->m_vecPos.y;
+        f32 distSq = dx1 * dx2 + dy1 * dy2;
+        if (distSq <= 100.0f) {
+            if (pickup->m_eType != 1 || distSq <= 2.4f) {
+                return ret;
+            }
+        }
+        FUN_001e2398(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
+        if (pickup->m_pObject != NULL) {
+            FUN_0018f8f8(pickup->m_pObject);
+            pickup->m_bRemoved = 0;
+            if (pickup->m_pExtraObject != NULL) {
+                FUN_0018f8f8(pickup->m_pExtraObject);
+            }
+        }
+        return ret;
+    }
+
+    if (pickup->m_pObject == NULL) {
+        FUN_001e2398(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
+        if (pickup->m_pObject != NULL) {
+            FUN_0018f8f8(pickup->m_pObject);
+        }
+        if (pickup->m_pExtraObject != NULL) {
+            FUN_0018f8f8(pickup->m_pExtraObject);
+        }
+        if (pickup->m_pObject == NULL) {
+            return ret;
+        }
+    }
+
+    if ((u8)(pickup->m_eType - 9) < 2) {
+        if (pickup->m_eType == 9) {
+            CEntity* obj = pickup->m_pObject;
+            CVectorPad speed = *(CVectorPad*)((u8*)obj + 0x140);
+            speed.z -= D_004CD110 * 0.01f;
+            FUN_003562c0(obj, &speed);
+            obj = pickup->m_pObject;
+            CVectorPad delta;
+            delta.x = D_004CD110 * *(f32*)((u8*)obj + 0x140);
+            delta.y = D_004CD110 * *(f32*)((u8*)obj + 0x144);
+            delta.z = D_004CD110 * *(f32*)((u8*)obj + 0x148);
+            FUN_00472688(obj->m_matrix.pos.x + delta.x, obj->m_matrix.pos.y + delta.y, obj->m_matrix.pos.z + delta.z, obj);
+            obj = pickup->m_pObject;
+            if (obj->m_pMatrix != NULL) {
+                *obj->m_pMatrix = obj->m_matrix;
+            }
+            FUN_003c3208(pickup->m_pObject);
+            f32 groundZ;
+            obj = pickup->m_pObject;
+            if (FUN_0026ee50(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
+                if (pickup->m_pObject->m_matrix.pos.z <= groundZ) {
+                    pickup->m_eType = 10;
+                }
+            }
+        } else if (pickup->m_eType == 10) {
+            f32 groundZ;
+            CEntity* obj = pickup->m_pObject;
+            if (FUN_0026ee50(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z + 5.0f, &groundZ, 0) != 0) {
+                pickup->m_pObject->m_matrix.pos.z = groundZ;
+            }
+            obj = pickup->m_pObject;
+            if (obj->m_pMatrix != NULL) {
+                *obj->m_pMatrix = obj->m_matrix;
+            }
+            FUN_003c3208(pickup->m_pObject);
+            if (veh != NULL) {
+                obj = pickup->m_pObject;
+                if (FUN_003c5ea0(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z, 2.0f, veh) != 0) {
+                    ret = 1;
+                    FUN_001df590(pickup);
+                    pickup->m_eType = 0;
+                    pickup->m_bRemoved = 1;
+                    FUN_002fa808(D_00520D60, 0x59, 0);
+                }
+            }
+        }
+    } else {
+        bool canPickUp = false;
+        if (FUN_001e2e08(pickup->m_pObject->m_nModelIndex) == 0 || veh == NULL) {
+            if (FUN_001decd0(1.8f, &pickup->m_vecPos) != 0) {
+                canPickUp = true;
+            }
+        } else {
+            CEntity* obj = pickup->m_pObject;
+            if (FUN_003c5ea0(obj->m_matrix.pos.x, obj->m_matrix.pos.y, obj->m_matrix.pos.z, 2.0f, veh) != 0) {
+                canPickUp = true;
+            }
+        }
+        if (*(f32*)((u8*)ped + 0x4E4) <= 0.0f) {
+            canPickUp = false;
+        }
+        if (canPickUp) {
+            s32 weaponType = FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
+            if (weaponType < 0x28) {
+                if (FUN_002a9e08() != 0) {
+                    u16 m = pickup->m_pObject->m_nModelIndex;
+                    if (m != *(u16*)(D_0048A040 + 0xA6) &&
+                        m != *(u16*)(D_0048A040 + 0xA2) &&
+                        m != *(u16*)(D_0048A040 + 0x9E) &&
+                        m != *(u16*)(D_0048A040 + 0x50)) {
+                        canPickUp = false;
+                        pickup->m_bUnk3A_1 = 0;
+                        goto check_pickup;
+                    }
+                }
+                if (weaponType < 0x28 && weaponType != 0) {
+                    u8* info = FUN_00407120(weaponType);
+                    s32 slot = *(s32*)(info + 0x68);
+                    u8* playerPed = (u8*)FUN_0024a430();
+                    s32 curWeapon = *(s32*)(playerPed + slot * 0x1C + 0x578);
+                    u8* curInfo = FUN_00407120(curWeapon);
+                    if (curWeapon != weaponType) {
+                        if (*(s32*)(info + 0x68) == *(s32*)(curInfo + 0x68) &&
+                            *(s32*)((u8*)FUN_0024a430() + slot * 0x1C + 0x584) <= 0) {
+                            canPickUp = true;
+                        } else if (FUN_003cba78(pickup->m_pObject->m_nModelIndex) == 0) {
+                            canPickUp = false;
+                        } else if (curWeapon == 0) {
+                            u8* p = (u8*)FUN_0024a430();
+                            if ((u32)(D_004CD104 - *(s32*)(p + 0xCC4)) < 1500) {
+                                D_00486888 = 6;
+                                canPickUp = false;
+                            }
+                        } else {
+                            D_00486888 = 6;
+                            if ((u32)(slot - 4) < 3 && (u8)(pickup->m_eType - 2) < 3) {
+                                FUN_001df420(pickup, ped);
+                                u8* p = (u8*)FUN_0024a430();
+                                FUN_002cdfb0(p + slot * 0x1C + 0x574);
+                            }
+                            if (!pickup->m_bUnk3A_1) {
+                                if (D_0048F374 == NULL) {
+                                    FUN_00470cf8(0);
+                                }
+                                if (D_0048A2A0 == NULL) {
+                                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                                }
+                                FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004A9CE8), 0, 0, 1);
+                                pickup->m_bUnk3A_1 = 1;
+                            }
+                            if (D_00486988 == 0) {
+                                canPickUp = false;
+                            } else if (pickup->m_bUnk3A_1) {
+                                if (D_0048F374 == NULL) {
+                                    FUN_00470cf8(0);
+                                }
+                                FUN_0031c180(D_0048F374, NULL, 0, 0, 1);
+                            }
+                            u8* p = (u8*)FUN_0024a430();
+                            if ((u32)(D_004CD104 - *(s32*)(p + 0xCC4)) < 1500) {
+                                canPickUp = false;
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (pickup->m_bUnk3A_1) {
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8(0);
+            }
+            FUN_0031c180(D_0048F374, NULL, 0, 0, 1);
+            pickup->m_bUnk3A_1 = 0;
+        }
+
+    check_pickup:
+        if (canPickUp) {
+            u16 m = pickup->m_pObject->m_nModelIndex;
+            if (m == *(u16*)(D_0048A040 + 0x9E)) {
+                if ((f32)D_004E4910[playerId * 400 + 0x175] - 0.2f < *(f32*)((u8*)ped + 0x4E8)) {
+                    goto check_timeout;
+                }
+            }
+            if (m == *(u16*)(D_0048A040 + 0xA2)) {
+                if ((f32)D_004E4910[playerId * 400 + 0x174] - 0.2f < *(f32*)((u8*)ped + 0x4E4)) {
+                    goto check_timeout;
+                }
+            }
+            if (m == *(u16*)(D_0048A040 + 0xA6)) {
+                if (*(s32*)((u8*)ped + 0x920) == 0) {
+                    goto check_timeout;
+                }
+            }
+            if (m == *(u16*)(D_0048A040 + 0xA8) || m == *(u16*)(D_0048A040 + 0xAA)) {
+                if (FUN_00255da8() != 0) {
+                    goto check_timeout;
+                }
+            }
+            pickup->m_nUnk3C = playerId;
+            ret = FUN_001ded90(pickup, ped, veh, playerId, 100, -1);
+            if (pickup->m_bUnk3A_1 && ret != 0) {
+                if (D_0048F374 == NULL) {
+                    FUN_00470cf8(0);
+                }
+                FUN_0031c180(D_0048F374, NULL, 0, 0, 1);
+            }
+        }
+    }
+
+check_timeout:
+    if (pickup->m_bRemoved == 0 &&
+        (pickup->m_eType == 16 || pickup->m_eType == 4 || pickup->m_eType == 5 || pickup->m_eType == 8) &&
+        pickup->m_nTimer < D_004CD104) {
+        FUN_001df590(pickup);
+        pickup->m_eType = 0;
+        pickup->m_bRemoved = 1;
+    }
+    return ret;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de258);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001decd0(f32 rangeSq, CVectorPad* pos) {
+    u8* ped = (u8*)FUN_0024a430();
+    f32 dz = *(f32*)(ped + 0x38) - pos->z;
+    if (dz < 0.0f) dz = -dz;
+    if (dz < 2.0f) {
+        f32 dx = *(f32*)(ped + 0x30) - pos->x;
+        f32 dy = *(f32*)(ped + 0x34) - pos->y;
+        if (dx * dx + dy * dy < rangeSq) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001decd0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, s16 modelOverride) {
+    if (pickup->m_pObject == NULL && modelOverride == -1) {
+        return 0;
+    }
+    s32 ret = 0;
+    u16 model = (modelOverride == -1) ? pickup->m_pObject->m_nModelIndex : (u16)modelOverride;
+    if (model != *(u16*)(D_0048A040 + 0xB2) && model != *(u16*)(D_0048A040 + 0xB4)) {
+        FUN_00283908(FUN_002852a8(0), 0x78, 100);
+    }
+    s32 weaponType = FUN_001ddfe8(model);
+
+    switch (pickup->m_eType) {
+        case 1: {
+            s16 cost = D_00486930[weaponType];
+            if (*(s32*)(&D_004E4910[playerId * 400 + 0xBC]) < cost) {
+                FUN_0025d090(D_004A9CF0, -1, 6000, -1);
+                return 0;
+            }
+            if (FUN_001e1fa8(model, playerId) == 0) {
+                if (FUN_00235760(ped, weaponType, 0) == 0) {
+                    return 0;
+                }
+                FUN_001ffe90(ped, weaponType, D_00486890[weaponType], 1);
+                *((u8*)ped + 0xCC8) = FUN_00200148(ped, weaponType);
+                FUN_002fa808(D_00520D60, 0x4D, model - 0x156);
+            }
+            ret = 1;
+            *(s32*)(&D_004E4910[playerId * 400 + 0xBC]) -= cost;
+            FUN_001df590(pickup);
+            pickup->m_bRemoved = 1;
+            pickup->m_nTimer = D_004CD104 + 5000;
+            break;
+        }
+        case 2:
+        case 11: {
+            if (playerId >= 0) {
+                if (FUN_001e1fa8(model, playerId) == 0) {
+                    if (FUN_00235760(ped, weaponType, 0) == 0) {
+                        return 0;
+                    }
+                    if (weaponType == 0) {
+                        if (model == *(u16*)(D_0048A040 + 0xAC)) {
+                            if (veh != NULL) {
+                                FUN_002fa808(D_00520D60, 0x54, 0);
+                                D_004CD30C = 1;
+                                D_004CD308 = FUN_0024a2d0();
+                                D_004EFB40 = *(CVectorPad*)&pickup->m_pObject->m_matrix.pos;
+                                D_004CD310 = D_004CD104;
+                            }
+                        }
+                    } else {
+                        u32 ammo = pickup->m_nQuantity;
+                        if (ammo == 0) {
+                            if (!pickup->m_bWasAmmoCollected) {
+                                ammo = D_004868E0[weaponType];
+                            }
+                        }
+                        FUN_001ffe90(ped, weaponType, ammo, 1);
+                        if (*((u8*)ped + 0xCC8) == FUN_00200148(ped, 0)) {
+                            *((u8*)ped + 0xCC8) = FUN_00200148(ped, weaponType);
+                        }
+                        FUN_002fa808(D_00520D60, 0x4E, model - 0x156);
+                    }
+                }
+            }
+            if (pickup->m_eType == 2) {
+                pickup->m_nTimer = D_004CD104 + 30000;
+            } else if (pickup->m_eType == 11) {
+                s32 delay = (model == *(u16*)(D_0048A040 + 0xA6)) ? 300000 : 360000;
+                pickup->m_nTimer = D_004CD104 + delay;
+            }
+            ret = 1;
+            FUN_001df590(pickup);
+            pickup->m_bRemoved = 1;
+            break;
+        }
+        case 3:
+        case 4:
+        case 5: {
+            if (playerId >= 0 && FUN_001e1fa8(model, playerId) == 0) {
+                if (FUN_00235760(ped, weaponType, 0) == 0) {
+                    FUN_001df420(pickup, ped);
+                    return 0;
+                }
+                if (weaponType != 0) {
+                    u32 ammo = pickup->m_nQuantity;
+                    if (ammo == 0) {
+                        if (!pickup->m_bWasAmmoCollected) {
+                            ammo = D_00486890[weaponType];
+                        }
+                    }
+                    FUN_001ffe90(ped, weaponType, ammo, 1);
+                }
+                if (model != *(u16*)(D_0048A040 + 0xB0)) {
+                    FUN_002fa808(D_00520D60, 0x4E, model - 0x156);
+                }
+            }
+            ret = 1;
+            FUN_001df590(pickup);
+            pickup->m_eType = 0;
+            pickup->m_bRemoved = 1;
+            break;
+        }
+        case 8: {
+            *(s32*)(&D_004E4910[playerId * 400 + 0xBC]) += pickup->m_nQuantity;
+            FUN_0045f378(D_004FF1C8, D_004A9CF8, pickup->m_nQuantity);
+            FUN_001df590(pickup);
+            pickup->m_eType = 0;
+            pickup->m_bRemoved = 1;
+            FUN_002fa808(D_00520D60, 0x55, 0);
+            FUN_00174a90(ped, 0x79);
+            return 1;
+        }
+        case 14: {
+            if (D_00486988 == 0) {
+                return 0;
+            }
+            if (FUN_00255da8() != 0) {
+                if (D_0048F374 == NULL) {
+                    FUN_00470cf8(0);
+                }
+                if (D_0048A2A0 == NULL) {
+                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                }
+                FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004A9D00), 1, 0, 1);
+                return 0;
+            }
+            if (*(u32*)(&D_004E4910[D_004CD128 * 400 + 0xBC]) < pickup->m_nQuantity) {
+                if (D_0048F374 == NULL) {
+                    FUN_00470cf8(0);
+                }
+                if (D_0048A2A0 == NULL) {
+                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                }
+                FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004A9D08), 1, 0, 1);
+                return 0;
+            }
+            *(u32*)(&D_004E4910[D_004CD128 * 400 + 0xBC]) -= pickup->m_nQuantity;
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8(0);
+            }
+            FUN_0031c180(D_0048F374, NULL, 1, 0, 1);
+            ret = 1;
+            FUN_001df590(pickup);
+            pickup->m_eType = 0;
+            pickup->m_bRemoved = 1;
+            break;
+        }
+    }
+    return ret;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ded90);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001df420(CPickup* pickup, void* ped) {
+    s32 weaponType = FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
+    u8* info = FUN_00407120(weaponType);
+    if (pickup->m_eType != 1 && (u32)(*(s32*)(info + 0x68) - 4) < 3) {
+        if (pickup->m_nQuantity == 0) {
+            if (!pickup->m_bWasAmmoCollected) {
+                FUN_00200268(ped, weaponType, D_004868E0[weaponType]);
+                FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, *(s32*)((u8*)ped + 0x60), 0x38);
+            }
+        } else {
+            FUN_00200268(ped, weaponType, pickup->m_nQuantity);
+            FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, *(s32*)((u8*)ped + 0x60), 0x38);
+        }
+        pickup->m_nQuantity = 0;
+        pickup->m_bWasAmmoCollected = 1;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001df420);
+#endif
+
+void FUN_001df590(CPickup* pickup) {
+    if (pickup->m_pObject != NULL) {
+        FUN_0018fa50(pickup->m_pObject, 1);
+        if (pickup->m_pObject != NULL) {
+            CEntity* ent = pickup->m_pObject;
+            (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
+        }
+        pickup->m_pObject = NULL;
+    }
+    if (pickup->m_pExtraObject != NULL) {
+        FUN_0018fa50(pickup->m_pExtraObject, 1);
+        if (pickup->m_pExtraObject != NULL) {
+            CEntity* ent = pickup->m_pExtraObject;
+            (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
+        }
+        pickup->m_pExtraObject = NULL;
+    }
+}
+
+#ifdef NON_MATCHING
+void FUN_001df618(CEntity* ent) {
+    bool doEffects = true;
+    s32 colorIdx = 0;
+
+    CPickup* pickup = FUN_001e15a0(ent);
+    if (pickup == NULL) {
+        return;
+    }
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+        return;
+    }
+
+    s16 model = ent->m_nModelIndex;
+    if (model == *(u16*)(D_0048A040 + 0xA8) || model == *(u16*)(D_0048A040 + 0xAA)) {
+        if (FUN_00255da8() == 0 && FUN_002a9e08() == 0) {
+            *(u64*)((u8*)ent + 0x48) &= ~0x4000000000ULL;
+        } else {
+            *(u64*)((u8*)ent + 0x48) |= 0x4000000000ULL;
+        }
+    }
+
+    if ((*(u64*)((u8*)ent + 0x48) & 0x4000000000ULL) != 0) {
+        return;
+    }
+
+    u16 umodel = (u16)model;
+    if (umodel == *(u16*)(D_0048A040 + 0x9C) || umodel == *(u16*)(D_0048A040 + 0xAC)) {
+        doEffects = false;
+        colorIdx = 0x28;
+    } else if (umodel == *(u16*)(D_0048A040 + 0x9E)) {
+        colorIdx = 0x29;
+    } else if (umodel == *(u16*)(D_0048A040 + 0xA6) ||
+               umodel == *(u16*)(D_0048A040 + 0xA0) ||
+               umodel == *(u16*)(D_0048A040 + 0xA8) ||
+               umodel == *(u16*)(D_0048A040 + 0xAA)) {
+        doEffects = false;
+    } else if (umodel == *(u16*)(D_0048A040 + 0xA2) || umodel == *(u16*)(D_0048A040 + 0xA4)) {
+        doEffects = false;
+        colorIdx = 0x28;
+    } else if (umodel == *(u16*)(D_0048A040 + 0xB2) ||
+               umodel == *(u16*)(D_0048A040 + 0xB4) ||
+               umodel == *(u16*)(D_0048A040 + 0xAE) ||
+               umodel == *(u16*)(D_0048A040 + 0xB0)) {
+        doEffects = false;
+    } else if (umodel == *(u16*)(D_0048A040 + 0xB6) ||
+               umodel == *(u16*)(D_0048A040 + 0x92) ||
+               umodel == *(u16*)(D_0048A040 + 0x94) ||
+               umodel == *(u16*)(D_0048A040 + 0x96)) {
+        doEffects = false;
+        colorIdx = 0x28;
+    } else if (umodel == *(u16*)(D_0048A040 + 0x84) ||
+               umodel == *(u16*)(D_0048A040 + 0x98) ||
+               umodel == *(u16*)(D_0048A040 + 0x9A)) {
+        doEffects = false;
+    } else {
+        colorIdx = FUN_001ddfe8(umodel);
+    }
+
+    CVectorPad pos = pickup->m_vecPos;
+    if (doEffects) {
+        u32 t = (D_004CD104 >> 9) & 7;
+        bool b1 = false;
+        if (t > 2) {
+            b1 = true;
+            if (t == 3) {
+                b1 = (FUN_00408058() & 3) != 0;
+            }
+        }
+        u32 t2 = (t - 1) & 7;
+        bool b2 = false;
+        if (t2 > 2) {
+            b2 = true;
+            if (t2 == 3) {
+                b2 = (FUN_00408058() & 3) != 0;
+            }
+        }
+        if ((*(u64*)((u8*)ent + 0x1E0) & 0x20000) != 0) {
+            b2 = false;
+            b1 = false;
+        }
+        u8* col = &D_00486990[colorIdx * 8];
+        if (b1) {
+            FUN_0027dd10(-0.76f, 65.0f, 0, -0.4f, ent,
+                         (u8)(s32)((f32)col[0] * 0.45f),
+                         (u8)(s32)((f32)col[1] * 0.45f),
+                         (u8)(s32)((f32)col[2] * 0.45f), 0xFF, &pos, 7, 0);
+            FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
+                         D_0048917C, &pos, 0,
+                         (u8)(s32)((f32)col[0] * 0.3f),
+                         (u8)(s32)((f32)col[1] * 0.3f),
+                         (u8)(s32)((f32)col[2] * 0.3f));
+            CVectorPad pPos = pos;
+            CVectorPad pVel;
+            pVel.x = 0.0f;
+            pVel.y = 0.0f;
+            pVel.z = 0.0f;
+            u8 r = (u8)FUN_00408058();
+            FUN_0040e1d0((f32)(r & 0xF) * 0.1f + 3.0f,
+                         (f32)col[0] * 0.00390625f,
+                         (f32)col[1] * 0.00390625f,
+                         (f32)col[2] * 0.00390625f,
+                         0, &pPos, &pVel, 0, 1);
+        } else {
+            FUN_0027dd10(-0.57f, 65.0f, 0, 1.5f, ent, 0, 0, 0, 0xFF, &pos, 7, 0);
+        }
+        if (b2) {
+            FUN_0027dd10(-0.6f, 65.0f, 0, -0.4f, (CEntity*)((u8*)ent + 1),
+                         (u8)(s32)((f32)col[0] * 0.55f),
+                         (u8)(s32)((f32)col[1] * 0.55f),
+                         (u8)(s32)((f32)col[2] * 0.55f), 0xFF, &pos, 7, 0);
+            if (!b1) {
+                FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
+                             D_0048917C, &pos, 0,
+                             (u8)(s32)((f32)col[0] * 0.25f),
+                             (u8)(s32)((f32)col[1] * 0.25f),
+                             (u8)(s32)((f32)col[2] * 0.25f));
+            }
+        } else {
+            FUN_0027dd10(-0.45f, 65.0f, 0, 1.5f, (CEntity*)((u8*)ent + 1), 0, 0, 0, 0xFF, &pos, 7, 0);
+        }
+    }
+
+    u64 objFlags = *(u64*)((u8*)ent + 0x1E0);
+    if ((objFlags & 0x40000) != 0 || (objFlags & 0x80000) != 0 ||
+        *((u8*)ent + 0x1D8) != 0 || *(s16*)((u8*)ent + 0x1D4) != 0) {
+        f32 dx = D_006F4500.x - ent->m_matrix.pos.x;
+        f32 dy = D_006F4500.y - ent->m_matrix.pos.y;
+        f32 dist = VecMag(dx, dy, 0.0f);
+        if (dist < 14.0f && D_004CD304 < 16) {
+            CVectorPad worldPos;
+            worldPos.x = ent->m_matrix.pos.x;
+            worldPos.y = ent->m_matrix.pos.y;
+            worldPos.z = ent->m_matrix.pos.z + 0.7f;
+            CVectorPad screenPos;
+            f32 w, h;
+            if (FUN_0039fc48(&worldPos, &screenPos, &w, &h, 1) != 0) {
+                tPickupMessage* msg = &D_0072D448[D_004CD304];
+                msg->x = screenPos.x;
+                msg->y = screenPos.y;
+                msg->distX = w;
+                msg->distY = h;
+                msg->weaponType = FUN_001ddfe8(ent->m_nModelIndex);
+                u8* col = &D_00486990[colorIdx * 8];
+                msg->r = col[0];
+                msg->g = col[1];
+                msg->b = col[2];
+                msg->a = (u8)(s32)((1.0f - dist * 0.071428575f) * 255.0f);
+                if ((*(u64*)((u8*)ent + 0x1E0) & 0x80000) != 0) {
+                    msg->bOutOfStock |= 1;
+                } else {
+                    msg->bOutOfStock &= ~1;
+                }
+                msg->quantity = *((u8*)ent + 0x1D8);
+                msg->money = *(u16*)((u8*)ent + 0x1D4);
+                D_004CD304++;
+            }
+        }
+    }
+
+    s16 curModel = ent->m_nModelIndex;
+    u8* colModel = *(u8**)((u8*)D_00486518[curModel] + 0x14);
+    f32 dimY = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
+    f32 dimZ = *(f32*)(colModel + 0x28) - *(f32*)(colModel + 0x18);
+    f32 maxDim = (dimY < dimZ) ? dimZ : dimY;
+    f32 dimX = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
+    f32 maxDim2 = (dimX < maxDim) ? maxDim : dimX;
+    if (maxDim2 <= 0.0f) {
+        return;
+    }
+    f32 scale = 1.2f / maxDim2;
+    scale = (((scale > 1.0f) ? scale : 1.0f) - 1.0f) * 0.6f + 1.0f;
+    if (curModel == 0x16A || curModel == 0x16E) {
+        scale = 1.2f;
+    }
+
+    f32 angle = (f32)(D_004CD104 & 0x7FF) * 0.0030566407f;
+    f32 s = FUN_0044a0e0(angle) * scale;
+    f32 c = FUN_0044a2d0(angle);
+    ent->m_matrix.right.x = s;
+    ent->m_matrix.right.y = c * scale;
+    ent->m_matrix.right.z = 0.0f;
+    ent->m_matrix.up.x = -(c * scale);
+    ent->m_matrix.up.y = s;
+    ent->m_matrix.up.z = 0.0f;
+    ent->m_matrix.at.x = 0.0f;
+    ent->m_matrix.at.y = 0.0f;
+    ent->m_matrix.at.z = scale;
+
+    if (ent->m_nModelIndex == 0x16E) {
+        ent->m_matrix.pos.x = pickup->m_vecPos.x;
+        ent->m_matrix.pos.y = pickup->m_vecPos.y;
+        ent->m_matrix.pos.z = pickup->m_vecPos.z;
+        CMatrix m1;
+        f32 sa = FUN_0044a0e0(ent->m_matrix.right.z);
+        f32 ca = FUN_0044a2d0(0.0f);
+        m1.right.x = 1.0f; m1.right.y = 0.0f; m1.right.z = 0.0f;
+        m1.up.x = 0.0f; m1.up.y = sa; m1.up.z = ca;
+        m1.at.x = 0.0f; m1.at.y = -ca; m1.at.z = sa;
+        m1.pos.x = 0.0f; m1.pos.y = 0.0f; m1.pos.z = 0.0f;
+
+        f32 sx = FUN_0044a0e0(0.0781384f);
+        f32 cx = FUN_0044a2d0(0.0781384f);
+        f32 sy = FUN_0044a0e0(-0.51890385f);
+        f32 cy = FUN_0044a2d0(-0.51890385f);
+        f32 sz = FUN_0044a0e0(-0.018570304f);
+        f32 cz = FUN_0044a2d0(-0.018570304f);
+
+        CMatrix rot;
+        rot.right.x = cz * cy - sz * cx * sy;
+        rot.right.y = sz * cy + cz * cx * sy;
+        rot.right.z = -sx * sy;
+        rot.up.x = -sz * sx;
+        rot.up.y = cz * sx;
+        rot.up.z = cx;
+        rot.at.x = cz * sy + sz * cx * cy;
+        rot.at.y = sz * sy - cz * cx * cy;
+        rot.at.z = sx * cy;
+        rot.pos.x = 0.829f;
+        rot.pos.y = -0.001f;
+        rot.pos.z = 0.226f;
+
+        CMatrix m2;
+        m2.right.x = rot.right.x * m1.right.x + rot.up.x * m1.right.y + rot.at.x * m1.right.z;
+        m2.right.y = rot.right.y * m1.right.x + rot.up.y * m1.right.y + rot.at.y * m1.right.z;
+        m2.right.z = rot.right.z * m1.right.x + rot.up.z * m1.right.y + rot.at.z * m1.right.z;
+        m2.up.x = rot.right.x * m1.up.x + rot.up.x * m1.up.y + rot.at.x * m1.up.z;
+        m2.up.y = rot.right.y * m1.up.x + rot.up.y * m1.up.y + rot.at.y * m1.up.z;
+        m2.up.z = rot.right.z * m1.up.x + rot.up.z * m1.up.y + rot.at.z * m1.up.z;
+        m2.at.x = rot.right.x * m1.at.x + rot.up.x * m1.at.y + rot.at.x * m1.at.z;
+        m2.at.y = rot.right.y * m1.at.x + rot.up.y * m1.at.y + rot.at.y * m1.at.z;
+        m2.at.z = rot.right.z * m1.at.x + rot.up.z * m1.at.y + rot.at.z * m1.at.z;
+        m2.pos.x = 0.829f;
+        m2.pos.y = -0.001f;
+        m2.pos.z = 0.226f;
+
+        CMatrix out;
+        out.right.x = ent->m_matrix.right.x * m2.right.x + ent->m_matrix.up.x * m2.right.y + ent->m_matrix.at.x * m2.right.z;
+        out.right.y = ent->m_matrix.right.y * m2.right.x + ent->m_matrix.up.y * m2.right.y + ent->m_matrix.at.y * m2.right.z;
+        out.right.z = ent->m_matrix.right.z * m2.right.x + ent->m_matrix.up.z * m2.right.y + ent->m_matrix.at.z * m2.right.z;
+        out.up.x = ent->m_matrix.right.x * m2.up.x + ent->m_matrix.up.x * m2.up.y + ent->m_matrix.at.x * m2.up.z;
+        out.up.y = ent->m_matrix.right.y * m2.up.x + ent->m_matrix.up.y * m2.up.y + ent->m_matrix.at.y * m2.up.z;
+        out.up.z = ent->m_matrix.right.z * m2.up.x + ent->m_matrix.up.z * m2.up.y + ent->m_matrix.at.z * m2.up.z;
+        out.at.x = ent->m_matrix.right.x * m2.at.x + ent->m_matrix.up.x * m2.at.y + ent->m_matrix.at.x * m2.at.z;
+        out.at.y = ent->m_matrix.right.y * m2.at.x + ent->m_matrix.up.y * m2.at.y + ent->m_matrix.at.y * m2.at.z;
+        out.at.z = ent->m_matrix.right.z * m2.at.x + ent->m_matrix.up.z * m2.at.y + ent->m_matrix.at.z * m2.at.z;
+        out.pos.x = ent->m_matrix.right.x * m2.pos.x + ent->m_matrix.up.x * m2.pos.y + ent->m_matrix.at.x * m2.pos.z + ent->m_matrix.pos.x;
+        out.pos.y = ent->m_matrix.right.y * m2.pos.x + ent->m_matrix.up.y * m2.pos.y + ent->m_matrix.at.y * m2.pos.z + ent->m_matrix.pos.y;
+        out.pos.z = ent->m_matrix.right.z * m2.pos.x + ent->m_matrix.up.z * m2.pos.y + ent->m_matrix.at.z * m2.pos.z + ent->m_matrix.pos.z;
+        ent->m_matrix = out;
+        if (ent->m_pMatrix != NULL) {
+            *ent->m_pMatrix = ent->m_matrix;
+        }
+    }
+
+    if (doEffects) {
+        CVectorPad axis;
+        if (dimX == maxDim2) {
+            axis.x = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
+            axis.y = 0.0f;
+            axis.z = 0.0f;
+        } else if (dimY == maxDim2) {
+            axis.x = 0.0f;
+            axis.y = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
+            axis.z = 0.0f;
+        } else {
+            axis.x = 0.0f;
+            axis.y = 0.0f;
+            axis.z = *(f32*)(colModel + 0x28) - *(f32*)(colModel + 0x18);
+        }
+        u8* col = &D_00486990[colorIdx * 8];
+        for (s32 i = 0; i < 4; i++) {
+            f32 frac = (f32)i * 0.33333334f;
+            f32 ax = frac * axis.x;
+            f32 ay = frac * axis.y;
+            f32 az = frac * axis.z;
+            CVectorPad pt;
+            pt.x = ent->m_matrix.right.x * ax + ent->m_matrix.up.x * ay + ent->m_matrix.at.x * az + ent->m_matrix.pos.x;
+            pt.y = ent->m_matrix.right.y * ax + ent->m_matrix.up.y * ay + ent->m_matrix.at.y * az + ent->m_matrix.pos.y;
+            pt.z = ent->m_matrix.right.z * ax + ent->m_matrix.up.z * ay + ent->m_matrix.at.z * az + ent->m_matrix.pos.z;
+            FUN_0027dd10(-1.0f, 65.0f, 0, -0.5f, (CEntity*)((u8*)ent + 2 + i),
+                         (u8)(s32)((f32)col[0] * 0.15f),
+                         (u8)(s32)((f32)col[1] * 0.15f),
+                         (u8)(s32)((f32)col[2] * 0.15f), 0xFF, &pt, 0, 0);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001df618);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e0b38(CEntity* ent) {
+    CVectorPad pos = *(CVectorPad*)&ent->m_matrix.pos;
+    f32 dx = D_006F4500.x - pos.x;
+    f32 dy = D_006F4500.y - pos.y;
+    f32 dz = D_006F4500.z - pos.z;
+    f32 dist = VecMag(dx, dy, dz);
+    if (dist < 14.0f) {
+        f32 c = FUN_0044a2d0((f32)((D_004CD104 + (u32)ent) & 0x7FF) * 0.0030664064f);
+        u8 intensity = (u8)(s32)((c * 0.5f + 0.5f) * (14.0f - dist) * 0.071428575f * 255.0f);
+        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2, D_0048917C, &pos, 0, intensity, intensity, intensity);
+        FUN_0027dd10(-0.6f, 40.0f, 0, 1.5f, ent, intensity, intensity, intensity, 0xFF, &pos, 5, 0);
+    }
+    f32 angle = (f32)(D_004CD104 & 0xFFF) * 0.0015283204f;
+    f32 s = FUN_0044a0e0(angle);
+    f32 c = FUN_0044a2d0(angle);
+    ent->m_matrix.right.x = c;
+    ent->m_matrix.right.y = s;
+    ent->m_matrix.right.z = 0.0f;
+    ent->m_matrix.up.x = -s;
+    ent->m_matrix.up.y = c;
+    ent->m_matrix.up.z = 0.0f;
+    ent->m_matrix.at.x = 0.0f;
+    ent->m_matrix.at.y = 0.0f;
+    ent->m_matrix.at.z = 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e0b38);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e0e08(CEntity* ent) {
+    CVectorPad pos = *(CVectorPad*)&ent->m_matrix.pos;
+    f32 dx = D_006F4500.x - pos.x;
+    f32 dy = D_006F4500.y - pos.y;
+    f32 dz = D_006F4500.z - pos.z;
+    f32 dist = VecMag(dx, dy, dz);
+    if (dist < 20.0f) {
+        f32 c = FUN_0044a2d0((f32)((D_004CD104 + (u32)ent) & 0x3FF) * 0.0061328127f);
+        u8 intensity = (u8)(s32)((c * 0.2f + 0.3f) * (20.0f - dist) * 0.05f * 64.0f);
+        FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2, D_0048917C, &pos, 0, 0, intensity, 0);
+        FUN_0027dd10(-0.4f, 40.0f, 0, 1.5f, ent, 0, intensity, 0, 0xFF, &pos, 7, 0);
+    }
+    f32 angle = (f32)(D_004CD104 & 0x7FF) * 0.0030566407f;
+    f32 s = FUN_0044a0e0(angle);
+    f32 c = FUN_0044a2d0(angle);
+    ent->m_matrix.right.x = c;
+    ent->m_matrix.right.y = s;
+    ent->m_matrix.right.z = 0.0f;
+    ent->m_matrix.up.x = -s;
+    ent->m_matrix.up.y = c;
+    ent->m_matrix.up.z = 0.0f;
+    ent->m_matrix.at.x = 0.0f;
+    ent->m_matrix.at.y = 0.0f;
+    ent->m_matrix.at.z = 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e0e08);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e10e8(void) {
+    u8 col[16];
+    for (s32 i = 0; i < D_004CD304; i++) {
+        void* text = NULL;
+        if (D_0072D448[i].money != 0) {
+            FUN_0045f378(D_004FF1C8, D_004A9CF8, D_0072D448[i].money);
+            FUN_001a7660(D_004FF1C8, D_004FF3C8);
+            text = D_004FF3C8;
+        } else {
+            void* key = NULL;
+            switch (D_0072D448[i].quantity) {
+                case 0:
+                    if ((u32)(D_0072D448[i].weaponType - 0x28) > 1) {
+                        if ((D_0072D448[i].bOutOfStock & 1) == 0) {
+                            FUN_0045f378(D_004FF1C8, D_004A9CF8, D_00486930[D_0072D448[i].weaponType]);
+                            FUN_001a7660(D_004FF1C8, D_004FF3C8);
+                            text = D_004FF3C8;
+                            break;
+                        }
+                        key = D_004A9D50;
+                    }
+                    break;
+                case 1: key = D_004A9D58; break;
+                case 2: key = D_004A9D60; break;
+                case 3: key = D_004A9D68; break;
+                case 4: key = D_004A9D70; break;
+                case 5: key = D_004A9D78; break;
+                case 6: key = D_004A9D80; break;
+                case 7: key = D_004A9D88; break;
+                case 8: key = D_004A9D90; break;
+                case 9: key = D_004A9D98; break;
+                case 10: key = D_004A9DA0; break;
+                case 11: key = D_004A9DA8; break;
+                case 12: key = D_004A9DB0; break;
+                case 13: key = D_004A9DB8; break;
+            }
+            if (key != NULL) {
+                if (D_0048A2A0 == NULL) {
+                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                }
+                text = FUN_003fb1a8(D_0048A2A0, key);
+            }
+        }
+        if (text != NULL) {
+            FUN_003f4000(1);
+            FUN_003f3c30();
+            FUN_003f41e0(2);
+            FUN_00470e40(col, D_0072D448[i].r, D_0072D448[i].g, D_0072D448[i].b, D_0072D448[i].a);
+            FUN_003f4020(col);
+            FUN_003f3d10(text, (s32)D_0072D448[i].x, (s32)D_0072D448[i].y);
+        }
+    }
+    D_004CD304 = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e10e8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/pickups", func_001E1598);
+
+CPickup* FUN_001e15a0(CEntity* obj) {
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eType != 0 && (D_004EA740[i].m_pObject == obj || D_004EA740[i].m_pExtraObject == obj)) {
+            return &D_004EA740[i];
+        }
+    }
+    return NULL;
+}
+
+#ifdef NON_MATCHING
+void FUN_001e15f0(f32 radius, CVectorPad* center) {
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eType == 4 || D_004EA740[i].m_eType == 8) {
+            f32 dx = D_004EA740[i].m_vecPos.x - center->x;
+            f32 dy = D_004EA740[i].m_vecPos.y - center->y;
+            f32 dz = D_004EA740[i].m_vecPos.z - center->z;
+            if (VecMag(dx, dy, dz) < radius) {
+                FUN_001df590(&D_004EA740[i]);
+                D_004EA740[i].m_bRemoved = 1;
+                D_004EA740[i].m_eType = 0;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e15f0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e1700(u8* ped) {
+    if (D_00489F80 != 0) {
+        s16 model = *(s16*)(ped + 0x56);
+        if (model != 8 && model != 9 && model != 10 && model != 11 && model != 12 && model != 13 &&
+            model != 0x77 && model != 0x61 && model != 0x62 &&
+            (*(s32*)(ped + 0x8F4) != 2 || (*(u64*)(ped + 0x1D0) & 0x400000) != 0) &&
+            FUN_00219d50(ped) == 0 && *(u16*)(ped + 0x77E) >= 10) {
+            CVectorPad pos = *(CVectorPad*)(ped + 0x30);
+            FUN_001e17f0(&pos, *(u16*)(ped + 0x77E));
+            *(u16*)(ped + 0x77E) = 0;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1700);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e17f0(CVectorPad* pos, s32 money) {
+    s32 count = money / 30 + 1;
+    if (count > 3) {
+        count = 4;
+    }
+    s32 perPickup = money / count;
+    for (s32 i = 0; i < count; i++) {
+        f32 angle = (f32)(u8)FUN_00408058() * 0.024543693f;
+        pos->x += FUN_0044a2d0(angle) * 1.5f;
+        angle = (f32)(u8)FUN_00408058() * 0.024543693f;
+        pos->y += FUN_0044a0e0(angle) * 1.5f;
+        s32 found = 0;
+        f32 z = FUN_001967f8(pos->x, pos->y, pos->z, &found);
+        pos->z = z + 0.5f;
+        if (found != 0) {
+            CVectorPad spawnPos = *pos;
+            u16 model = *(u16*)(D_0048A040 + 0x50);
+            u32 r = FUN_00408058();
+            FUN_001ddb38(&spawnPos, model, 8, perPickup + (r & 3), 0, 0);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e17f0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e1968(u8* ped) {
+    if (FUN_00219d50(ped) == 0) {
+        for (s32 i = 0; i < 10; i++) {
+            u8* slot = ped + 0x574 + i * 0x1C;
+            s32 weaponType = *(s32*)(slot + 4);
+            if (weaponType != 0 && weaponType != 0x24 &&
+                (*(s32*)(slot + 0x10) != 0 || FUN_002cea70(slot) != 0)) {
+                CVectorPad pos;
+                FUN_001e1af0(ped, &pos.x, &pos.y, &pos.z);
+                pos.z += 0.3f;
+                s32 ammo = D_004868E0[weaponType] >> 1;
+                if (*(s32*)(slot + 0x10) < ammo) {
+                    ammo = *(s32*)(slot + 0x10);
+                }
+                if (FUN_001dded0(&pos, weaponType, 4, ammo) != 1) {
+                    FUN_001dde40(&pos, weaponType, 4, ammo, 0, 0);
+                }
+            }
+        }
+        FUN_00200440(ped);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1968);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ) {
+    for (s32 i = 0; i < 32; i++) {
+        f32 angle1 = (f32)(u8)FUN_00408058() * 0.024543693f;
+        f32 x = *(f32*)(ped + 0x30) + FUN_0044a2d0(angle1) * 1.5f;
+        f32 angle2 = (f32)(u8)FUN_00408058() * 0.024543693f;
+        f32 y = *(f32*)(ped + 0x34) + FUN_0044a0e0(angle2) * 1.5f;
+        s32 found = 0;
+        f32 z = FUN_001967f8(x, y, *(f32*)(ped + 0x38), &found) + 0.5f;
+        if (found != 0) {
+            CVectorPad startPos = *(CVectorPad*)(ped + 0x30);
+            startPos.z += 0.3f;
+            f32 dx = x - startPos.x;
+            f32 dy = y - startPos.y;
+            f32 dz = z - startPos.z;
+            f32 len = VecMag(dx, dy, dz);
+            f32 scale = (len + 0.4f) / len;
+            CVectorPad endPos;
+            endPos.x = startPos.x + dx * scale;
+            endPos.y = startPos.y + dy * scale;
+            endPos.z = startPos.z + dz * scale;
+
+            CVectorPad camPos1, camPos2, camPos3, camPos4;
+            FUN_0024a150(&camPos1);
+            f32 cx1 = x - camPos1.x;
+            FUN_0024a150(&camPos2);
+            f32 cx2 = x - camPos2.x;
+            FUN_0024a150(&camPos3);
+            f32 cy1 = y - camPos3.y;
+            FUN_0024a150(&camPos4);
+            f32 cy2 = y - camPos4.y;
+            bool fallback = (i > 16);
+            if ((VecMag(cx1 * cx2, cy1 * cy2, 0.0f) > 2.0f || fallback)) {
+                CVectorPad testPos;
+                testPos.x = x;
+                testPos.y = y;
+                testPos.z = z;
+                testPos.pad = *(f32*)(ped + 0x3C);
+                if (fallback || FUN_001e1f08(1.3f, &testPos) != 1) {
+                    if (FUN_0018fc88(&endPos, &startPos, 1, i < 16, 0, i < 16, 0, 0) != 0) {
+                        testPos.x = x;
+                        testPos.y = y;
+                        testPos.z = z;
+                        testPos.pad = *(f32*)(ped + 0x3C);
+                        if (fallback || FUN_00197908(1.2f, &testPos, 0, 0, 1, 0, 0, 0, 0) == 0) {
+                            *outX = x;
+                            *outY = y;
+                            *outZ = z;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    *outX = *(f32*)(ped + 0x30);
+    *outY = *(f32*)(ped + 0x34);
+    *outZ = *(f32*)(ped + 0x38) + 0.4f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1af0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001e1f08(f32 radius, CVectorPad* center) {
+    for (s32 i = 0; i < 336; i++) {
+        f32 dx = D_004EA740[i].m_vecPos.x - center->x;
+        f32 dy = D_004EA740[i].m_vecPos.y - center->y;
+        f32 dz = D_004EA740[i].m_vecPos.z - center->z;
+        if (VecMag(dx, dy, dz) < radius) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1f08);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001e1fa8(s16 model, s32 playerId) {
+    u32 idx = (playerId < 1) ? D_004CD128 : (u32)playerId;
+    u8* ped = *(u8**)(&D_004E4910[idx * 400]);
+
+    if (model == *(s16*)(D_0048A040 + 0x9C)) {
+        *(u64*)(ped + 0xCC8) |= 0x80000000000ULL;
+        *(u32*)(ped + 0xCD0) = *(u32*)(ped + 0xC68);
+        *(u32*)(ped + 0xC88) = D_004CD104 + 20000;
+        FUN_002fa808(D_00520D60, 0x52, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0x9E)) {
+        *(f32*)(ped + 0x4E8) = (f32)D_004E4910[playerId * 400 + 0x175];
+        FUN_002fa808(D_00520D60, 0x53, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0xA0)) {
+        FUN_002fa808(D_00520D60, 0x54, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0xA2)) {
+        *(f32*)(ped + 0x4E4) = (f32)D_004E4910[playerId * 400 + 0x174];
+        FUN_002fa808(D_00520D60, 0x4F, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0xA4)) {
+        FUN_002fa808(D_00520D60, 0x54, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0xA6)) {
+        u8* p = (u8*)FUN_0024a430();
+        s32 wanted = *(s32*)(p + 0x920) - 1;
+        if (wanted < 0) wanted = 0;
+        FUN_002379c0(ped, wanted);
+        FUN_002fa808(D_00520D60, 0x54, 0);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0xA8) || model == *(s16*)(D_0048A040 + 0xAA)) {
+        FUN_002fa808(D_00520D60, 0x54, 0);
+        D_004CD314 = (model == *(s16*)(D_0048A040 + 0xA8)) ? 1 : 0;
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0x98)) {
+        u8* p = (u8*)FUN_0024a430();
+        if (*(s32*)(p + 0x480) == 0) return 1;
+        if (FUN_00219d50(ped) == 0) return 1;
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_003af508(FUN_003fb1a8(D_0048A2A0, D_004A9DF8), 1000, 1);
+        u8 msg[0x30];
+        *(u16*)(msg + 0) = 0xC;
+        *(u8*)(msg + 2) = D_006EE250;
+        *(u32*)(msg + 4) = *(u16*)(D_006EDF34 + 0x3C);
+        u32 key = *(u32*)((u8*)FUN_0024a430() + 0x480);
+        *(u32*)(msg + 0x20) = key;
+        u8* root = (u8*)((void**)&D_006EDF34)[2];
+        u8* node = *(u8**)(root + 4);
+        u8* best = root;
+        while (node != NULL) {
+            if (*(u32*)(node + 0x10) < key) {
+                node = *(u8**)(node + 0xC);
+            } else {
+                best = node;
+                node = *(u8**)(node + 8);
+            }
+        }
+        if (best == root || key < *(u32*)(best + 0x10)) {
+            best = root;
+        }
+        u8* val = (best == root) ? NULL : *(u8**)(best + 0x14);
+        *(u32*)(msg + 8) = *(u16*)(val + 8);
+        u8 extra[0x10];
+        *(u16*)(extra + 2) = 0;
+        FUN_003289c8(msg, *(u32*)(msg + 4), extra, 1);
+        return 1;
+    }
+    if (model == *(s16*)(D_0048A040 + 0x9A)) {
+        if (FUN_00219d50(ped) == 0) return 1;
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_003af508(FUN_003fb1a8(D_0048A2A0, D_004A9E00), 1000, 1);
+        FUN_002394c0(FUN_0024a430(), 30000);
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1fa8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e2348(u32 time) {
+    for (s32 i = 0; i < 336; i++) {
+        if (D_004EA740[i].m_eType != 0 && D_004EA740[i].m_eType != 12) {
+            if (time < D_004EA740[i].m_nTimer) {
+                D_004EA740[i].m_nTimer -= time;
+            } else {
+                D_004EA740[i].m_nTimer = 0;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2348);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 handle, s32 extraHandle) {
+    s32 extraModel = -1;
+    *outExtraObj = NULL;
+    *outObj = NULL;
+
+    u8* mi = (pickup->m_eModelIndex < D_004CD10C) ? (u8*)D_00486518[pickup->m_eModelIndex] : NULL;
+    if (*(u8*)(mi + 0x10) == 4) {
+        s32 w = FUN_003fb4a0(mi);
+        u8* wInfo = FUN_00407120(w);
+        extraModel = *(s16*)(wInfo + 0x60);
+        if (extraModel == pickup->m_eModelIndex) {
+            extraModel = *(s16*)(wInfo + 0x64);
+        }
+    }
+
+    if (handle < 0) {
+        *outObj = FUN_00130f40(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0);
+        if (extraModel != -1) {
+            *outExtraObj = FUN_00130f40(FUN_00131380(0x1F0), (u16)extraModel, 0);
+        }
+    } else {
+        FUN_00288320(handle);
+        if (extraHandle >= 0) {
+            FUN_00288320(extraHandle);
+        }
+        if (*outObj == NULL) {
+            *outObj = FUN_00130f40(FUN_001313a8(0x1F0, handle << 8), pickup->m_eModelIndex, 0);
+        }
+        if (extraHandle >= 0 && extraModel != -1 && *outExtraObj == NULL) {
+            *outExtraObj = FUN_00130f40(FUN_001313a8(0x1F0, extraHandle << 8), (u16)extraModel, 0);
+        }
+    }
+
+    if (*outObj == NULL) {
+        return;
+    }
+
+    *((u8*)*outObj + 0x1DC) = 2;
+    FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, *outObj);
+    CEntity* obj = *outObj;
+    f32 px = obj->m_matrix.pos.x;
+    f32 py = obj->m_matrix.pos.y;
+    f32 pz = obj->m_matrix.pos.z;
+    f32 sx = FUN_0044a0e0(0.0f);
+    f32 cx = FUN_0044a2d0(0.0f);
+    f32 sy = FUN_0044a0e0(0.0f);
+    f32 cy = FUN_0044a2d0(0.0f);
+    f32 sz = FUN_0044a0e0(-1.5707964f);
+    f32 cz = FUN_0044a2d0(-1.5707964f);
+    obj->m_matrix.right.x = cz * sy - sz * cx * cy;
+    obj->m_matrix.right.y = sz * sy + cz * cx * cy;
+    obj->m_matrix.right.z = -sx * cy;
+    obj->m_matrix.up.x = -sz * sx;
+    obj->m_matrix.up.y = cz * sx;
+    obj->m_matrix.up.z = cx;
+    obj->m_matrix.at.x = cz * cy + sz * cx * sy;
+    obj->m_matrix.at.y = sz * cy - cz * cx * sy;
+    obj->m_matrix.at.z = sx * sy;
+    obj->m_matrix.pos.x = px;
+    obj->m_matrix.pos.y = py;
+    obj->m_matrix.pos.z = pz;
+    if (obj->m_pMatrix != NULL) {
+        *obj->m_pMatrix = obj->m_matrix;
+    }
+    FUN_003c3208(obj);
+    *(u64*)((u8*)obj + 0xE8) &= ~0x200000000ULL;
+    *(u64*)((u8*)obj + 0x48) = (*(u64*)((u8*)obj + 0x48) & ~0x40000ULL) | 0x40000ULL;
+    *(u64*)((u8*)obj + 0x48) &= ~0x200ULL;
+    *(u64*)((u8*)obj + 0x1E0) = (*(u64*)((u8*)obj + 0x1E0) & ~0x10000ULL) | 0x10000ULL;
+    *(u64*)((u8*)obj + 0x1E0) = (*(u64*)((u8*)obj + 0x1E0) & ~0x20000ULL) | ((u64)pickup->m_bWasAmmoCollected << 17);
+    *(u64*)((u8*)obj + 0x48) |= 0x400000000000ULL;
+
+    if (*outExtraObj != NULL) {
+        CEntity* extra = *outExtraObj;
+        *((u8*)extra + 0x1DC) = 2;
+        FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, extra);
+        f32 epx = extra->m_matrix.pos.x;
+        f32 epy = extra->m_matrix.pos.y;
+        f32 epz = extra->m_matrix.pos.z;
+        f32 esx = FUN_0044a0e0(0.0f);
+        f32 ecx = FUN_0044a2d0(0.0f);
+        f32 esy = FUN_0044a0e0(0.0f);
+        f32 ecy = FUN_0044a2d0(0.0f);
+        f32 esz = FUN_0044a0e0(-1.5707964f);
+        f32 ecz = FUN_0044a2d0(-1.5707964f);
+        extra->m_matrix.right.x = ecz * esy - esz * ecx * ecy;
+        extra->m_matrix.right.y = esz * esy + ecz * ecx * ecy;
+        extra->m_matrix.right.z = -esx * ecy;
+        extra->m_matrix.up.x = -esz * esx;
+        extra->m_matrix.up.y = ecz * esx;
+        extra->m_matrix.up.z = ecx;
+        extra->m_matrix.at.x = ecz * ecy + esz * ecx * esy;
+        extra->m_matrix.at.y = esz * ecy - ecz * ecx * esy;
+        extra->m_matrix.at.z = esx * esy;
+        extra->m_matrix.pos.x = epx;
+        extra->m_matrix.pos.y = epy;
+        extra->m_matrix.pos.z = epz;
+        if (extra->m_pMatrix != NULL) {
+            *extra->m_pMatrix = extra->m_matrix;
+        }
+        FUN_003c3208(extra);
+        *(u64*)((u8*)extra + 0xE8) &= ~0x200000000ULL;
+        *(u64*)((u8*)extra + 0x48) = (*(u64*)((u8*)extra + 0x48) & ~0x40000ULL) | 0x40000ULL;
+        *(u64*)((u8*)extra + 0x48) &= ~0x200ULL;
+        *(u64*)((u8*)extra + 0x1E0) = (*(u64*)((u8*)extra + 0x1E0) & ~0x10000ULL) | 0x10000ULL;
+        *(u64*)((u8*)extra + 0x1E0) = (*(u64*)((u8*)extra + 0x1E0) & ~0x20000ULL) | 0x20000ULL;
+        *(u64*)((u8*)extra + 0x48) |= 0x400000000000ULL;
+        *((u8*)extra + 0x1D8) = 0;
+        *(u64*)((u8*)extra + 0x1E0) &= ~0x40000ULL;
+        *(u64*)((u8*)extra + 0x1E0) &= ~0x80000ULL;
+    }
+
+    if (pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xA4) ||
+        pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xB6)) {
+        *((u8*)*outObj + 0x1D8) = (u8)pickup->m_nQuantity;
+    } else {
+        *((u8*)*outObj + 0x1D8) = 0;
+    }
+
+    switch (pickup->m_eType) {
+        case 1:
+            *(u64*)((u8*)*outObj + 0x1E0) |= 0x40000ULL;
+            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x80000ULL;
+            if (pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xA2) ||
+                pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0x9C)) {
+                *(s16*)((u8*)*outObj + 0x1D4) = 0;
+            } else {
+                s32 w = FUN_001ddfe8(pickup->m_eModelIndex);
+                *(s16*)((u8*)*outObj + 0x1D4) = D_00486930[w];
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x40000ULL;
+            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x80000ULL;
+            break;
+        case 7:
+            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x40000ULL;
+            *(u64*)((u8*)*outObj + 0x1E0) |= 0x80000ULL;
+            *(u64*)((u8*)*outObj + 0x48) |= 0x200000ULL;
+            break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2398);
+#endif
+
+void FUN_001e2c30(u32 slot) {
+    D_0072D3F8[D_004CD306] = slot | ((u32)D_004EA740[slot].m_nIndex << 16);
+    D_004CD306++;
+    if (D_004CD306 >= 20) {
+        D_004CD306 = 0;
+    }
+}
+
+u32 FUN_001e2c90(u32 slot) {
+    if (D_004EA740[slot].m_nIndex < 0xFFFE) {
+        D_004EA740[slot].m_nIndex++;
+    } else {
+        D_004EA740[slot].m_nIndex = 1;
+    }
+    return slot | ((u32)D_004EA740[slot].m_nIndex << 16);
+}
+
+#ifdef NON_MATCHING
+s32 FUN_001e2ce0(s32 index) {
+    if (index == -1) {
+        return -1;
+    }
+    return (((u32)index >> 16) == D_004EA740[index & 0xFFFF].m_nIndex) ? (s32)(index & 0xFFFF) : -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2ce0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e2d20(s32 weaponType) {
+    s32 slot = *(s32*)(FUN_00407120(weaponType) + 0x68);
+    if ((u32)(slot - 4) < 3) {
+        for (s32 i = 0; i < 336; i++) {
+            if ((u8)(D_004EA740[i].m_eType - 3) < 3 && D_004EA740[i].m_pObject != NULL) {
+                s32 w = FUN_001ddfe8(D_004EA740[i].m_pObject->m_nModelIndex);
+                if (slot == *(s32*)(FUN_00407120(w) + 0x68) && D_004EA740[i].m_nQuantity == 0) {
+                    FUN_0018fa50(D_004EA740[i].m_pObject, 1);
+                    if (D_004EA740[i].m_pObject != NULL) {
+                        CEntity* ent = D_004EA740[i].m_pObject;
+                        (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
+                    }
+                    D_004EA740[i].m_bRemoved = 1;
+                    D_004EA740[i].m_pObject = NULL;
+                    D_004EA740[i].m_eType = 0;
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2d20);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_001e2e08(u32 model) {
+    if (model == *(u16*)(D_0048A040 + 0xA6) || model == *(u16*)(D_0048A040 + 0xAC)) {
+        return 1;
+    }
+    if (model == *(u16*)(D_0048A040 + 0x98)) {
+        return 1;
+    }
+    if (model == *(u16*)(D_0048A040 + 0x9A)) {
+        return 1;
+    }
+    if (model == *(u16*)(D_0048A040 + 0x92)) {
+        return 1;
+    }
+    if (model == *(u16*)(D_0048A040 + 0x94)) {
+        return 1;
+    }
+    if (model == *(u16*)(D_0048A040 + 0x96)) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2e08);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_001e2e78(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        for (s32 i = 335; i != -1; i--) {
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2e78);
+#endif
+
+void FUN_001e2eb8(void) {
+    FUN_001e2e78(1, 0xFFFF);
+}

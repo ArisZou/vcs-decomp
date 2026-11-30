@@ -90,6 +90,12 @@ segments:
   - - 0xB5618
     - asm
     - main_001b4618
+  - - 0xDE8F0
+    - cpp
+    - pickups
+  - - 0xE3ED8
+    - asm
+    - main_001e2ed8
   - - 0xEE840
     - cpp
     - ped
