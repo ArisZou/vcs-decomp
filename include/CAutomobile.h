@@ -1,0 +1,117 @@
+#ifndef CAUTOMOBILE_H
+#define CAUTOMOBILE_H
+
+#include "CPhysical.h"
+
+struct CDamageManager {
+    f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
+    u8 m_nEngineStatus;       // 0x04 (0x3B4)
+    u8 m_anWheelStatus[4];    // 0x05 (0x3B5)
+    u8 m_anDoorStatus[6];     // 0x09 (0x3B9)
+    u8 m_pad0F[3];            // 0x0F
+    u32 m_nLightStatus;       // 0x12?
+    u8 m_bDamaged;            // 0x18 (0x3C8)
+    u8 m_pad19[7];            // 0x19..0x1F
+}; // 0x20 bytes
+
+struct CDoor {
+    f32 m_fAngle;             // 0x00
+    f32 m_fPrevAngle;         // 0x04
+    f32 m_fVelAngle;          // 0x08
+    u8 m_pad0C[0x14];         // 0x0C..0x1F
+    f32 m_fOpenAngle;         // 0x20
+    f32 m_fClosedAngle;       // 0x24
+    u8 m_nDirn;               // 0x28
+    u8 m_nAxis;               // 0x29
+    u8 m_nDoorState;          // 0x2A
+    u8 m_pad2B[5];            // 0x2B..0x2F
+}; // 0x30 bytes (verified: loop stride 0x30 * 6 = 0x120)
+
+class CVehicle : public CPhysical {
+public:
+    void* m_pHandlingData;          // 0x160
+    void* m_pFlyingHandlingData;    // 0x164
+    void* m_pHandling168;           // 0x168
+    void* m_pBikeHandlingData;      // 0x16C
+    void* m_pUnk170;                // 0x170
+    void* m_pUnk174;                // 0x174
+    u8 m_pad178[0x64];              // 0x178..0x1DB
+    u8 m_nVehicleType;              // 0x1DC
+    u8 m_pad1DD[3];                 // 0x1DD..0x1DF
+    u64 m_nVehicleFlags;            // 0x1E0
+    u8 m_pad1E8[0x74];              // 0x1E8..0x25B
+    f32 m_fUnk25C;                  // 0x25C
+    u64 m_nFlags260;                // 0x260
+    u64 m_nFlags268;                // 0x268
+    u8 m_pad270[0x30];              // 0x270..0x29F
+    s32 m_nCreatedBy;               // 0x2A0
+    u8 m_pad2A4[0x1A];              // 0x2A4..0x2BD
+    u8 m_nUnk2BE;                   // 0x2BE
+    u8 m_pad2BF[0x0D];              // 0x2BF..0x2CB
+    u16* m_pUnk2CC;                 // 0x2CC
+    u8 m_pad2D0[0x84];              // 0x2D0..0x353
+    u32 m_nUnk354;                  // 0x354
+    u32 m_nUnk358;                  // 0x358
+    u8 m_pad35C[0x54];              // 0x35C..0x3AF
+}; // 0x3B0 bytes
+
+class CAutomobile : public CVehicle {
+public:
+    CDamageManager m_damageManager; // 0x3B0..0x3CF
+    CDoor m_aDoors[6];              // 0x3D0..0x4EF
+    void* m_aCarNodes[29];          // 0x4F0..0x563
+    u8 m_pad564[0x10C];             // 0x564..0x66F
+    f32 m_aWheelSuspHeights[4];     // 0x670..0x67F
+    f32 m_aWheelSuspHeightsPrev[4]; // 0x680..0x68F
+    f32 m_aWheelTimer[4];           // 0x690..0x69F
+    f32 m_fUnk6A0;                  // 0x6A0
+    f32 m_fUnk6A4;                  // 0x6A4
+    f32 m_fUnk6A8;                  // 0x6A8
+    f32 m_aWheelRot[4];             // 0x6AC..0x6BB
+    f32 m_aWheelSpeed[4];           // 0x6BC..0x6CB
+    u8 m_pad6CC[0x10];              // 0x6CC..0x6DB
+    f32 m_aWheelSkid[4];            // 0x6DC..0x6EB
+    f32 m_aWheelPosition[4];        // 0x6EC..0x6FB
+    f32 m_aWheelSkidUnk[4];         // 0x6FC..0x70B
+    u8 m_nUnk70C;                   // 0x70C
+    u8 m_pad70D[3];                 // 0x70D..0x70F
+    u32 m_nUnk710;                  // 0x710
+    u16 m_nUnk714;                  // 0x714
+    u16 m_nHydraulicTimer;          // 0x716
+    u32 m_nUnk718;                  // 0x718
+    u32 m_nUnk71C;                  // 0x71C
+    f32 m_aWheelSuspSpringLen[4];   // 0x720..0x72F
+    f32 m_aWheelSuspLineLen[4];     // 0x730..0x73F
+    f32 m_fHeightAboveRoad;         // 0x740
+    f32 m_fTraction;                // 0x744
+    f32 m_fVelocityChangeForAudio;  // 0x748
+    u32 m_nUnk74C;                  // 0x74C
+    u32 m_nUnk750;                  // 0x750
+    f32 m_fGasPedalAudio;           // 0x754
+    f32 m_aRandom[6];               // 0x758..0x76F
+    u32 m_nUnk770;                  // 0x770
+    u32 m_aUnk774[4];               // 0x774..0x783
+    u8 m_pad784[0x0C];              // 0x784..0x78F
+    u8 m_aWheelColPoints[4 * 0x10]; // 0x790..0x7CF
+    u32 m_nUnk7D0;                  // 0x7D0
+    f32 m_fUnk7D4;                  // 0x7D4
+    f32 m_fUnk7D8;                  // 0x7D8
+    f32 m_fUnk7DC;                  // 0x7DC
+    f32 m_fUnk7E0;                  // 0x7E0
+    f32 m_fUnk7E4;                  // 0x7E4
+    s32 m_nUnk7E8;                  // 0x7E8
+    u32 m_nUnk7EC;                  // 0x7EC
+    u8 m_nUnk7F0;                   // 0x7F0
+    u8 m_pad7F1[3];                 // 0x7F1..0x7F3
+    u32 m_nUnk7F4;                  // 0x7F4
+    u8 m_pad7F8[4];                 // 0x7F8..0x7FB
+    u8 m_nUnk7FC;                   // 0x7FC
+    u8 m_nUnk7FD;                   // 0x7FD
+    u8 m_nUnk7FE;                   // 0x7FE
+    u8 m_pad7FF;                    // 0x7FF
+    u32 m_nUnk800;                  // 0x800
+    u32 m_aUnk804[4];               // 0x804..0x813
+    u8 m_pad814[0x0C];              // 0x814..0x81F
+}; // 0x820 bytes
+
+#endif /* CAUTOMOBILE_H */

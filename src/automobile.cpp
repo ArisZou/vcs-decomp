@@ -1,0 +1,918 @@
+#include "common.h"
+#include "CAutomobile.h"
+
+extern "C" {
+    void FUN_003e66f8(void* self, s32 unk);
+    void FUN_003e6910(void* self);
+    void FUN_003e6998(void* self, u32 modelIndex);
+    void FUN_001072b8(void* clump, void* nodes);
+    u8* FUN_001b50b0(void* frame);
+    f32 FUN_002f4590(void* door);
+    s32 FUN_002f4630(void* door);
+    s32 FUN_002f4670(void* door);
+    s32 FUN_003f4818(void* dmg, s32 door);
+    s32 FUN_003f4778(void* dmg, s32 panel);
+    void FUN_003f47b0(void* dmg, s32 door, s32 status);
+    void FUN_003f2340(void* veh, void* frame, s32 state);
+    s32 FUN_003e99a8(void* veh);
+    void FUN_001b47a0(void* frame, u32 cb, u32 data);
+    void FUN_002fa458(f32 unk, u32 unk2, u32 unk3, s32 audioId, s32 soundId);
+    void FUN_0012f570(void* veh, s32 unk);
+    f32 FUN_0044a648(f32 y, f32 x);
+    s32 FUN_0020c310(void* ped);
+    void FUN_0010e320(u32 addr, u8 val);
+    void FUN_001d7940(f32 dt, void* ped, s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5);
+    void* FUN_003f3968(void* veh, s32 idx);
+    void FUN_0018fa50(void* ent, s32 unk);
+    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    f32 FUN_0044a0e0(f32 angle);
+    f32 FUN_0044a2d0(f32 angle);
+    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
+    void FUN_0018f8f8(void* ent);
+    f32 FUN_002f4608(void* door);
+    s32 FUN_003f47a0(void* dmg, s32 wheel);
+    void FUN_003f4790(void* dmg, s32 wheel, s32 status);
+    void FUN_0043b558(void* veh);
+    f32 FUN_004080b8(void);
+    void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
+    void FUN_00347e78(f32 x, f32 y, f32 z, void* phys);
+    void FUN_003f46a8(void* dmg);
+    void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
+    s32 FUN_0026af98(void* veh);
+    void* FUN_0024a2d0(void);
+    void* FUN_0024a430(void);
+    void FUN_002792c0(s32 type, s32 entityType, void* entity, void* criminal, s32 time);
+    void FUN_002c04c8(void* unk);
+    void FUN_002379e0(void* player, s32 unk);
+}
+
+extern u32 D_004cda10;
+extern f32 D_004cd110;
+extern u32 D_004cd154;
+extern f32 D_00481a5c;
+extern u8 D_004cd128;
+extern void* D_004e4910[];
+extern u32 D_004de298;
+extern void* D_004de290;
+extern s32 D_004cd104;
+
+extern void* D_0048F8C0[];
+
+INCLUDE_ASM("asm/nonmatchings/automobile", func_00133758);
+
+extern "C" {
+
+void* func_001337C8(u8* atomic, void** data) {
+    if (atomic[2] & 4) {
+        *data = atomic;
+    }
+    return atomic;
+}
+
+void* func_001337E0(void* obj, void** data) {
+    *data = obj;
+    return NULL;
+}
+
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001337f0);
+
+extern "C" {
+
+void FUN_001344d0(CAutomobile* self, s32 __in_chrg) {
+    *(void***)((u8*)self + 0x5C) = D_0048F8C0;
+    FUN_003e66f8(self, 0);
+    if (__in_chrg & 1) {
+        FUN_003e6910(self);
+    }
+}
+
+void FUN_00134528(CAutomobile* self, u32 modelIndex) {
+    FUN_003e6998(self, modelIndex);
+    void FUN_00134558(CAutomobile* self);
+    FUN_00134558(self);
+}
+
+void FUN_00134558(CAutomobile* self) {
+    for (s32 i = 0x1C; i >= 0; i--) {
+        self->m_aCarNodes[i] = NULL;
+    }
+    FUN_001072b8(self->m_pRwObject, self->m_aCarNodes);
+}
+
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001345a0);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00134a28);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00135ae8(CAutomobile* self, s32 nodeId, CVector* outPos) {
+    if (self->m_aCarNodes[nodeId] != NULL) {
+        u8* ltm = FUN_001b50b0(self->m_aCarNodes[nodeId]);
+        CVector pos = *(CVector*)(ltm + 0x30);
+        *outPos = pos;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135ae8);
+#endif
+
+extern "C" {
+
+s32 func_00135B50(CAutomobile* self, s32 nodeId) {
+    return self->m_aCarNodes[nodeId] != NULL;
+}
+
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135b68);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00135f90(CAutomobile* self, f32 angle, u32 nodeId, s32 component) {
+    typedef s32 (*IsDoorReadyFn)(CAutomobile*, s32);
+    typedef void (*OpenDoorFn)(CAutomobile*, f32, u32, s32);
+    typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
+    u8* vtbl = *(u8**)((u8*)self + 0x5C);
+
+    if (self->m_nFlags260 & 0x1000000000000ULL) {
+        if (nodeId == 9 && (component == 0xB2 || component == 0xB4) &&
+            ((IsDoorReadyFn)(*(void**)(vtbl + 0x90)))(self, 4)) {
+            ((OpenDoorFn)(*(void**)(vtbl + 0x8C)))(self, angle, 0xB, component);
+        }
+        if (nodeId == 0xB && (component == 0xAE || component == 0xB0) &&
+            ((IsDoorReadyFn)(*(void**)(vtbl + 0x90)))(self, 5)) {
+            ((OpenDoorFn)(*(void**)(vtbl + 0x8C)))(self, angle, 9, component);
+        }
+    }
+
+    s32 door;
+    switch (nodeId) {
+    case 9:
+        door = 5;
+        break;
+    case 8:
+        door = 3;
+        break;
+    case 10:
+        door = 2;
+        break;
+    case 0xB:
+        door = 4;
+        break;
+    default:
+        return;
+    }
+
+    if (((IsDoorMissingFn)(*(void**)(vtbl + 0x9C)))(self, door)) {
+        return;
+    }
+
+    f32 threshold;
+    switch (component) {
+    case 0x3F:
+    case 0x43:
+    case 0x57:
+        threshold = 0.89f;
+        if (angle > 0.41f && angle < 0.89f) {
+            f32 ratio = (angle - 0.41f) / 0.48f;
+            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        break;
+    case 0x49:
+    case 0x4A:
+    case 0x5D:
+    case 0x5E:
+        if (angle > 0.2f && angle < 0.63f) {
+            f32 ratio = 1.0f - (angle - 0.2f) / 0.43f;
+            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        if (angle <= 0.63f) {
+            return;
+        }
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        return;
+    case 0x4B:
+    case 0x4C:
+        if (angle < 0.6f && angle > 0.1f) {
+            f32 ratio = (angle - 0.1f) / 0.3f;
+            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        if (angle > 0.6f && angle < 0.95f) {
+            f32 ratio = 1.0f - (angle - 0.6f) / 0.35f;
+            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        if (angle <= 0.95f) {
+            return;
+        }
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        return;
+    case 0x52:
+    case 0x53:
+    case 0x7A:
+    case 0x7B:
+        threshold = 0.43f;
+        if (angle > 0.06f && angle < 0.43f) {
+            f32 ratio = (angle - 0.06f) / 0.37f;
+            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        break;
+    case 0x54:
+    case 0x7C:
+        if (angle > 0.35f && angle < 0.5f) {
+            f32 ratio = 1.0f - (angle - 0.35f) / 0.15f;
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            return;
+        }
+        if (angle <= 0.5f) {
+            return;
+        }
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        return;
+    case 0x59:
+    case 0x5A:
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 1.0f, nodeId, door);
+        return;
+    case 0xAD:
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, angle, nodeId, door);
+        return;
+    case 0xAE:
+    case 0xB2:
+        threshold = 0.55f;
+        if (angle > 0.37f && angle < 0.55f) {
+            f32 ratio = (angle - 0.37f) / 0.18f;
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            return;
+        }
+        break;
+    case 0xB0:
+    case 0xB4:
+        if (angle > 0.5f && angle < 0.8f) {
+            f32 ratio = 1.0f - (angle - 0.5f) / 0.3f;
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            return;
+        }
+        if (angle <= 0.8f) {
+            return;
+        }
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        return;
+    case 0xB1:
+    case 0xB5:
+        threshold = 0.6f;
+        if (angle > 0.5f && angle < 0.6f) {
+            f32 ratio = (angle - 0.5f) / 0.1f;
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            return;
+        }
+        break;
+    case 0xB6:
+    case 0xB7:
+        threshold = 0.8f;
+        if (angle > 0.66f && angle < 0.8f) {
+            f32 ratio = (angle - 0.66f) / 0.14f;
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            return;
+        }
+        break;
+    case 0xB8:
+    case 0xB9:
+        if (angle > 1.0f && angle < 1.13f) {
+            f32 ratio = 1.0f - (angle - 1.0f) / 0.13f;
+            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+            }
+            return;
+        }
+        if (angle <= 1.13f) {
+            return;
+        }
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        return;
+    case 0xBA:
+        threshold = 0.3f;
+        if (angle > 0.0f && angle < 0.3f) {
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, angle / 0.3f, nodeId, door);
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+
+    if (angle > threshold) {
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 1.0f, nodeId, door);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135f90);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" s32 FUN_00136688(CAutomobile* self, s32 door) {
+    typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
+    if (FUN_002f4630(&self->m_aDoors[door]) != 0) {
+        return 1;
+    }
+    if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, door) != 0) {
+        return 1;
+    }
+    u8 mask = 0;
+    if (door == 3) {
+        mask = 4;
+    } else if (door == 2) {
+        mask = 1;
+    } else if (door == 4) {
+        mask = 2;
+    } else if (door == 5) {
+        mask = 8;
+    }
+    return (*((u8*)self + 0x233) & mask) == 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136688);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" s32 FUN_00136748(CAutomobile* self, s32 door) {
+    typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
+    if (FUN_002f4670(&self->m_aDoors[door]) != 0) {
+        return 1;
+    }
+    if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, door) != 0) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136748);
+#endif
+
+extern "C" {
+
+s32 func_001367B0(CAutomobile* self, s32 door) {
+    return FUN_002f4630(&self->m_aDoors[door]) != 0;
+}
+
+s32 FUN_001367e0(CAutomobile* self) {
+    u8 status = ((s32 (*)(void*))FUN_003f4818)(&self->m_damageManager);
+    return status == 3;
+}
+
+}
+
+#ifdef NON_MATCHING
+extern "C" s32 func_00136808(CAutomobile* self) {
+    s16 mi = self->m_nModelIndex;
+    if (mi == 0xFE) {
+        return 1;
+    }
+    if (mi == 0x10A && *((s8*)self + 0x22C) != 0 && *((s8*)self + 0x22D) != 0) {
+        return 1;
+    }
+    if (mi == 0xCE && *((s8*)self + 0x22C) != 0 && *((s8*)self + 0x22D) != 0) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", func_00136808);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136868);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136c10);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00137c78(f32 x, f32 y, f32 z, CAutomobile* self, u8 unk) {
+    *((u8*)self + 0x217) = unk;
+    *((u8*)self + 0x215) = 0x14;
+    *(f32*)((u8*)self + 0x1C0) = x;
+    *(f32*)((u8*)self + 0x1C4) = y;
+    *(f32*)((u8*)self + 0x1C8) = z;
+    *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x1F0ULL) | 0x30;
+    if (*(f32*)&self->m_nUnk74C == 0.0f) {
+        f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
+        if (angle < 0.0f) {
+            angle += 6.2831855f;
+        }
+        angle += 3.1415927f;
+        *(f32*)&self->m_nUnk74C = angle;
+        if (angle > 6.2831855f) {
+            do {
+                angle -= 6.2831855f;
+            } while (angle > 6.2831855f);
+            *(f32*)&self->m_nUnk74C = angle;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137c78);
+#endif
+
+extern "C" {
+
+void FUN_00137d68(f32 val, CAutomobile* self) {
+    self->m_fUnk7E4 = val;
+}
+
+void FUN_00137d70(CAutomobile* self) {
+    self->m_fUnk7E4 = -1.0f;
+}
+
+}
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00137d80(f32 x, f32 y, f32 z, CAutomobile* self, u8 unk) {
+    *((u8*)self + 0x217) = unk;
+    *((u8*)self + 0x215) = 0x16;
+    *(f32*)((u8*)self + 0x1C0) = x;
+    *(f32*)((u8*)self + 0x1C4) = y;
+    *(f32*)((u8*)self + 0x1C8) = z;
+    *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x1F0ULL) | 0x30;
+    if (*(f32*)&self->m_nUnk74C == 0.0f) {
+        f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
+        if (angle < 0.0f) {
+            *(f32*)&self->m_nUnk74C = angle + 6.2831855f;
+        } else {
+            *(f32*)&self->m_nUnk74C = angle;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137d80);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, s32 unk) {
+    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
+    u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
+    void** node = &self->m_aCarNodes[nodeId];
+    if (*node != NULL) {
+        if (status == 1) {
+            FUN_003f2340(self, *node, 2);
+        } else if (status == 3) {
+            if (unk == 0) {
+                FUN_00138280(self, nodeId, 0);
+            }
+            FUN_003f2340(self, *node, 0);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137e28);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, s32 unk) {
+    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
+    u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
+    void** node = &self->m_aCarNodes[nodeId];
+    if (*node != NULL) {
+        if (status == 1) {
+            if (panel == 4) {
+                FUN_002fa458(0.0f, 0x3F800000, 0x520D60, self->m_audioEntityId, 0xC);
+            }
+            FUN_003f2340(self, *node, 2);
+        } else if (status == 3) {
+            if (unk == 0) {
+                FUN_00138280(self, nodeId, 5);
+            } else if (panel == 4) {
+                FUN_0012f570(self, 0);
+            }
+            FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137ee0);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 unk) {
+    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
+    u8 status = (u8)FUN_003f4818(&self->m_damageManager, door);
+    if (self->m_aCarNodes[nodeId] == NULL) {
+        return;
+    }
+    if (self->m_nUnk354 == 4 && status == 2) {
+        status = 3;
+        FUN_003f47b0(&self->m_damageManager, door, 3);
+    }
+    if (FUN_003e99a8(self) == 0 && status > 1 && door != 0 && door != 1) {
+        status = 1;
+        FUN_003f47b0(&self->m_damageManager, door, 1);
+    }
+    if (door == 1 && status == 2 && *((s8*)self->m_pHandlingData + 0xD0) < 0) {
+        status = 3;
+        FUN_003f47b0(&self->m_damageManager, 1, 3);
+    }
+    if (status == 1) {
+        if (self->m_nUnk354 != 4) {
+            FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
+        }
+    } else if (status == 3) {
+        void** node = &self->m_aCarNodes[nodeId];
+        u8* atomic = NULL;
+        FUN_001b47a0(*node, 0x394158, (u32)&atomic);
+        if (atomic == NULL || !(atomic[2] & 4) || self->m_nUnk354 == 4) {
+            if (unk == 0) {
+                if (door == 0) {
+                    FUN_00138280(self, nodeId, 3);
+                } else if (door == 1) {
+                    FUN_00138280(self, nodeId, 4);
+                } else {
+                    FUN_00138280(self, nodeId, 2);
+                }
+            }
+            FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
+        } else {
+            FUN_003f2340(self, *node, 2);
+            FUN_001b47a0(*node, 0x394B40, 0x800);
+            FUN_003f47b0(&self->m_damageManager, door, 2);
+        }
+    } else if (status == 2) {
+        FUN_001b47a0(self->m_aCarNodes[nodeId], 0x394B40, 0x800);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137ff8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", func_00138278);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138280);
+
+extern "C" void FUN_00138b50(CAutomobile* self) {
+    if (*(s32*)((u8*)self + 0x2B4) != 0) {
+        *(s32*)((u8*)self + 0x2B4) = *(s32*)((u8*)self + 0x2B4) - 1;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138b68);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00139ed8(CAutomobile* self) {
+    u8* driver = *(u8**)((u8*)self + 0x384);
+    if (driver != NULL) {
+        *(u64*)(driver + 0xE8) |= 0x400000000000000ULL;
+        if (*(s32*)(driver + 0x8A4) != 0x10 &&
+            (FUN_0020c310(driver) != 0 || !(self->m_nFlags268 & 0x20000ULL))) {
+            if (*(f32*)(*(u8**)((u8*)self + 0x384) + 0x4E4) < 30.0f) {
+                s32 val = D_004cda10 - 8;
+                if (val < 0) {
+                    val = 0;
+                }
+                FUN_0010e320(0x4CDA08, (u8)val);
+            }
+            FUN_001d7940(D_004cd110, *(u8**)((u8*)self + 0x384), 0, 0x2E, 0, 0, 0);
+        }
+    }
+    for (s32 i = 0; i < (s32)*((u8*)self + 0x235); i++) {
+        u8* pass = (u8*)FUN_003f3968(self, i);
+        if (pass != NULL && *(s32*)(pass + 0x8A4) != 0x10) {
+            *(u64*)(pass + 0xE8) |= 0x400000000000000ULL;
+            u8* p2 = (u8*)FUN_003f3968(self, i);
+            if (FUN_0020c310(p2) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
+                FUN_001d7940(D_004cd110, FUN_003f3968(self, i), 0, 0x2E, 0, 0, 0);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00139ed8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0013a0a0);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", func_001402D0);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_001402d8(CAutomobile* self, CVector* pos) {
+    void FUN_00140af0(CAutomobile* self);
+    FUN_0018fa50(self, 2);
+    FUN_00472688(pos->x, pos->y, pos->z, self);
+    f32 cx = FUN_0044a0e0(0.0f);
+    f32 sx = FUN_0044a2d0(0.0f);
+    f32 cy = FUN_0044a0e0(0.0f);
+    f32 sy = FUN_0044a2d0(0.0f);
+    f32 cz = FUN_0044a0e0(0.0f);
+    f32 sz = FUN_0044a2d0(0.0f);
+    self->m_matrix.right.x = cz * cy - sz * sx * sy;
+    self->m_matrix.right.y = sz * cy + cz * sx * sy;
+    self->m_matrix.right.z = -cx * sy;
+    self->m_matrix.up.x = -sz * cx;
+    self->m_matrix.up.y = cz * cx;
+    self->m_matrix.up.z = sx;
+    self->m_matrix.at.x = cz * sy + sz * sx * cy;
+    self->m_matrix.at.y = sz * sy - cz * sx * cy;
+    self->m_matrix.at.z = cx * cy;
+    FUN_00356288(0.0f, 0.0f, 0.0f, self);
+    self->m_vecMoveSpeed.x = 0.0f;
+    self->m_vecMoveSpeed.y = 0.0f;
+    self->m_vecMoveSpeed.z = 0.0f;
+    FUN_00140af0(self);
+    FUN_0018f8f8(self);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001402d8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140498);
+
+#ifdef NON_MATCHING
+extern "C" void* FUN_00140a38(CAutomobile* self) {
+    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
+    if (FUN_003f4818(&self->m_damageManager, 0) == 2) {
+        if (self->m_aDoors[0].m_fAngle > FUN_002f4608(&self->m_aDoors[0]) * 0.4f) {
+            void* obj = (void*)FUN_00138280(self, 0x12, 2);
+            FUN_003f2340(self, self->m_aCarNodes[0x12], 0);
+            FUN_003f47b0(&self->m_damageManager, 0, 3);
+            return obj;
+        }
+    }
+    return NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140a38);
+#endif
+
+extern "C" void FUN_00140af0(CAutomobile* self) {
+    for (s32 i = 0; i < 4; i++) {
+        self->m_aWheelSuspHeights[i] = 1.0f;
+        self->m_aWheelTimer[i] = 0.0f;
+        self->m_aWheelSkid[i] = 0.0f;
+        self->m_aUnk804[i] = 0;
+    }
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140b28);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001419d0);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c308);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ca80);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", func_0014D008);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d070);
+
+extern "C" void func_0014D760(CAutomobile* self, u32 val) {
+    for (s32 i = 0; i < 4; i++) {
+        if (self->m_aUnk774[i] == val) {
+            self->m_aUnk774[i] = 0;
+        }
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d788);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
+    if (self->m_nModelIndex == 0xF6 || (*(u64*)((u8*)self + 0x268) & 0x800ULL)) {
+        return;
+    }
+    if (wheel == 0xE) {
+        wheel = 2;
+    } else if (wheel == 0xD) {
+        wheel = 0;
+    } else if (wheel == 0xF) {
+        wheel = 1;
+    } else if (wheel == 0x10) {
+        wheel = 3;
+    }
+    if (FUN_003f47a0(&self->m_damageManager, wheel) == 0) {
+        FUN_003f4790(&self->m_damageManager, wheel, 1);
+        D_004cd154++;
+        FUN_002fa458(0.0f, 0x3F800000, 0x520D60, self->m_audioEntityId, 0xF);
+        u64 flags = *(u64*)((u8*)self + 0x48);
+        if (((flags << 0x1C) >> 0x20 & 0x1F) == 2) {
+            *(u64*)((u8*)self + 0x48) = (flags & ~0x1F0ULL) | 0x30;
+            FUN_0043b558(self);
+        }
+        if (bImpulse != 0) {
+            f32 scale = (-D_00481a5c + (D_00481a5c - -D_00481a5c) * FUN_004080b8()) * self->m_fMass;
+            FUN_00347d20(scale * self->m_matrix.right.x, scale * self->m_matrix.right.y, scale * self->m_matrix.right.z, self);
+            FUN_004080b8();
+            FUN_00347e78(0.0f, 0.0f, 0.0f, self);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014dd60);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014df68(CAutomobile* self) {
+    FUN_003f46a8(&self->m_damageManager);
+    if (*((u8*)self->m_pHandlingData + 0xD1) & 1) {
+        FUN_003f47b0(&self->m_damageManager, 2, 3);
+        FUN_003f47b0(&self->m_damageManager, 3, 3);
+        FUN_003f47b0(&self->m_damageManager, 4, 3);
+        FUN_003f47b0(&self->m_damageManager, 5, 3);
+    }
+    self->m_nFlags260 &= ~0x200000000000000ULL;
+    FUN_002c01f8(self->m_pRwObject, 0x394210, 2);
+    if (self->m_nUnk354 != 9) {
+        for (s32 i = 0; i < 0x11; i++) {
+            u8* frame = (u8*)self->m_aCarNodes[0xC + i];
+            if (frame != NULL) {
+                *(f32*)(frame + 0x10) = 1.0f;
+                *(f32*)(frame + 0x14) = 0.0f;
+                *(f32*)(frame + 0x18) = 0.0f;
+                *(f32*)(frame + 0x20) = 0.0f;
+                *(f32*)(frame + 0x24) = 1.0f;
+                *(f32*)(frame + 0x28) = 0.0f;
+                *(f32*)(frame + 0x30) = 0.0f;
+                *(f32*)(frame + 0x34) = 0.0f;
+                *(f32*)(frame + 0x38) = 1.0f;
+            }
+        }
+    }
+    FUN_003f4790(&self->m_damageManager, 0, 0);
+    FUN_003f4790(&self->m_damageManager, 1, 0);
+    FUN_003f4790(&self->m_damageManager, 2, 0);
+    FUN_003f4790(&self->m_damageManager, 3, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014df68);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E220);
+
+extern "C" void FUN_0014e228(CAutomobile* self, u64 val) {
+    *(u64*)((u8*)self + 0x708) = (*(u64*)((u8*)self + 0x708) & ~0x80000000000ULL) | ((val & 1) << 0x2B);
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E258);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014e370(CAutomobile* self) {
+    typedef void (*UnkFn)(CAutomobile*);
+    u64 flags = *(u64*)((u8*)self + 0x218);
+    if ((((flags << 0xF) >> 0x20) & 1) || (((flags << 0x10) >> 0x20) & 1)) {
+        if (FUN_0026af98(self) == 0) {
+            ((UnkFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0xC8)))(self);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e370);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014e3e0(CAutomobile* self) {
+    u8* playerVeh = (u8*)FUN_0024a2d0();
+    if (playerVeh != NULL && *(s32*)(playerVeh + 0x354) == 0) {
+        u8* pv = (u8*)FUN_0024a2d0();
+        s32 ok = 0;
+        if (*(s16*)(pv + 0x22E) != 0 && *(s16*)(pv + 0x22E) != -1) {
+            ok = ((*(u64*)(pv + 0x48) << 0x1C) >> 0x20 & 0x1F) != 5;
+        }
+        if (ok) {
+            u8* pv2 = (u8*)FUN_0024a2d0();
+            f32 dx = *(f32*)(pv2 + 0x30) - self->m_matrix.pos.x;
+            f32 dy = *(f32*)(pv2 + 0x34) - self->m_matrix.pos.y;
+            f32 dz = *(f32*)(pv2 + 0x38) - self->m_matrix.pos.z;
+            if (dx * dx + dy * dy + dz * dz < 400.0f) {
+                FUN_002379e0(D_004e4910[(u32)D_004cd128 * 100], 1);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e3e0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e508);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ec30);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014ee28(void) {
+    if ((D_004de298 & 1) && D_004de290 != NULL) {
+        FUN_002c04c8(D_004de290);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ee28);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ee68);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f420);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f610);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 unk) {
+    u32 d = (duration > 999) ? duration : 1000;
+    if (unk == 0) {
+        self->m_nUnk71C = D_004cd104;
+    } else {
+        self->m_nUnk71C = D_004cd104 - 500;
+    }
+    self->m_nUnk718 = self->m_nUnk71C + d;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fda8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150078);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150c90);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_00151928(CAutomobile* self) {
+    typedef void (*UnkA8Fn)(void*, CAutomobile*, s32);
+    f32 vx = self->m_vecFrictionMoveSpeed.x;
+    f32 vy = self->m_vecFrictionMoveSpeed.y;
+    f32 vz = self->m_vecFrictionMoveSpeed.z;
+    if (sqrtf(vx * vx + vy * vy + vz * vz) > 0.1f &&
+        (*(u64*)((u8*)self + 0x708) & 0x800000000000ULL) != 0) {
+        for (s32 i = 0; i < (s32)*((u8*)self + 0x136); i++) {
+            u8* rec = (u8*)self->m_aCollisionRecords[i];
+            if (rec != NULL && (*(u64*)(rec + 0x48) & 0xEULL) == 4) {
+                if (*(s16*)(rec + 0x56) != 0xF6 && !(*(u64*)(rec + 0x48) & 0x200000ULL)) {
+                    if ((void*)self == FUN_0024a2d0()) {
+                        FUN_002792c0(0xD, 2, rec, FUN_0024a430(), 2000);
+                        rec = (u8*)self->m_aCollisionRecords[i];
+                    }
+                    ((UnkA8Fn)(*(void**)(*(u8**)(rec + 0x5C) + 0xA8)))(rec, self, 0);
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151928);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151a88);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151df0);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152070);
+
+extern "C" void FUN_00152338(CAutomobile* self) {
+    if ((u32)FUN_003f4818(&self->m_damageManager, 1) < 2) {
+        FUN_003f47b0(&self->m_damageManager, 1, 2);
+    }
+    *(f32*)((u8*)self + 0x408) = -2.0f;
+}
+
+asm(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152398);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152650);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152908);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152a60);
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
+
+extern "C" void func_00153F28(void) {
+}
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00153f30);
+
+extern "C" void FUN_00154468(CAutomobile* self, s32 door) {
+    if (FUN_003f4818(&self->m_damageManager, door) != 3) {
+        if (*((u8*)self->m_pHandlingData + 0xD1) & 1) {
+            FUN_003f47b0(&self->m_damageManager, door, 3);
+        } else {
+            FUN_003f47b0(&self->m_damageManager, door, 2);
+        }
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001544e8);

@@ -66,6 +66,12 @@ segments:
   - - 0x1B458
     - asm
     - main_0011a458
+  - - 0x34758
+    - cpp
+    - automobile
+  - - 0x55AB8
+    - asm
+    - main_00154ab8
   - - 0x90570
     - cpp
     - world
