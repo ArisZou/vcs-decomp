@@ -1,0 +1,195 @@
+#include "common.h"
+
+extern "C" {
+    extern s32 D_00488288;
+    extern s32 D_0048828C;
+    extern s32 D_00488290;
+    extern s64 D_00488298;
+    extern u32 D_00488280;
+    extern s32 D_00481CF8;
+    extern u32 D_004CD104;
+    extern f32 D_004CD110;
+    extern s32 D_004CD11C;
+    extern u32 D_004CD124;
+    extern s8 D_004CD138;
+    extern f32 D_004CD168;
+    extern u32 D_004CD16C;
+    extern f32 D_004CD174;
+    extern s32 D_004CD2AC;
+    extern f32 D_004CD300;
+    extern s32 D_004CD444;
+    extern u32 D_004CD448;
+    extern u32 D_004CD564;
+    extern u32 D_004CD568;
+    extern s32 D_00520688;
+    extern u8 D_00520D60[];
+
+    void FUN_00450ed8(s32 a);
+    s32 FUN_004519c0(void);
+    void FUN_00451af0(s32 a, s32 b);
+    void FUN_00451a60(s32 a);
+    void FUN_00451aa8(s32 a);
+    s64 FUN_00451c00(s32 a);
+    void FUN_003703f0(void (*cb)(void), s32 a);
+    void FUN_002fa8e8(void* audio);
+    s32 FUN_0030c984(f32 val);
+    u64 FUN_0046e278(void);
+    u64 FUN_00443c30(u64 a, u64 b);
+
+    void FUN_002f47c0(void);
+    void FUN_002f4818(void);
+    void func_002F4840(void);
+    void FUN_002f4858(void);
+    void FUN_002f4938(void);
+    void FUN_002f4960(void);
+    void FUN_002f4ca8(void);
+    void FUN_002f4cc0(void);
+    u32 FUN_002f4cf0(void);
+    bool FUN_002f4d00(void);
+    void FUN_002f4d30(void);
+    void FUN_002f4d58(void);
+    void FUN_002f4d68(void);
+    u64 FUN_002f4d78(void);
+    s32 FUN_002f4d98(void);
+    f32 FUN_002f4de8(void);
+}
+
+void FUN_002f47c0(void) {
+    if (D_00488288 < 0) {
+        FUN_00450ed8(0);
+        D_00488288 = FUN_004519c0();
+        FUN_00451af0(D_00488288, 0);
+    }
+    FUN_00451a60(D_00488288);
+}
+
+void FUN_002f4818(void) {
+    FUN_00451a60(D_00488288);
+}
+
+void func_002F4840(void) {
+    D_00488290++;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_002f4858(void) {
+    if (D_0048828C == 0) {
+        FUN_003703f0(func_002F4840, 0);
+        D_0048828C = 1;
+    }
+    D_004CD110 = 1.0f;
+    D_00520688 = 0;
+    D_004CD2AC = 0;
+    D_004CD11C = 0;
+    D_004CD104 = 1;
+    D_004CD448 = 0;
+    D_004CD168 = 1.0f;
+    D_004CD564 = 0;
+    D_004CD568 = 0;
+    D_004CD16C = 0;
+    FUN_002f47c0();
+    if (D_00488288 >= 0) {
+        FUN_00451aa8(D_00488288);
+    }
+    D_004CD124 = 0;
+    D_004CD104 = D_004CD16C;
+    FUN_002fa8e8(D_00520D60);
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/timer", FUN_002f4858);
+#endif
+
+void FUN_002f4938(void) {
+    FUN_00451aa8(D_00488288);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_002f4960(void) {
+    D_004CD16C = D_004CD104;
+    s64 cur = FUN_00451c00(D_00488288);
+    D_004CD564 = (u32)(cur - D_00488298);
+    D_00488280 += D_004CD564 / 0x24000U;
+    if (D_004CD2AC != 0 || D_004CD11C != 0) {
+        D_004CD174 = (f32)D_004CD564 * D_004CD168 * (1.0f / 2949120.0f);
+        D_004CD564 = 0;
+    }
+    D_00488298 = cur;
+    D_004CD104 += FUN_0030c984(D_004CD168 * (f32)D_004CD564 * (1.0f / 147456.0f));
+    D_004CD448 += FUN_0030c984(D_004CD168 * (f32)D_004CD564 * (1.0f / 147456.0f));
+    D_004CD110 = (f32)D_004CD564 * D_004CD168 * (1.0f / 2949120.0f);
+    FUN_002f47c0();
+    if (D_004CD110 < 0.5f && D_004CD2AC == 0 && D_004CD11C == 0 && D_00481CF8 == 0) {
+        D_004CD110 = 0.5f;
+    }
+    D_004CD300 = D_004CD110;
+    FUN_002f47c0();
+    if (D_004CD444 != 2) {
+        if (D_004CD104 >= D_004CD16C + 60) {
+            D_004CD104 = D_004CD16C + 60;
+        }
+        if (D_004CD110 > (10.0f / 3.0f)) {
+            D_004CD110 = (10.0f / 3.0f);
+        }
+    }
+    if (D_004CD138 == 1) {
+        D_004CD104 = D_004CD16C + 16;
+        D_004CD110 = 1.0f;
+    }
+    D_004CD124++;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/timer", FUN_002f4960);
+#endif
+
+void FUN_002f4ca8(void) {
+    D_00520688++;
+}
+
+void FUN_002f4cc0(void) {
+    D_00520688--;
+    if (D_00520688 == 0) {
+        FUN_002f4818();
+    }
+}
+
+u32 FUN_002f4cf0(void) {
+    return 0x24000;
+}
+
+bool FUN_002f4d00(void) {
+    return D_004CD168 < 1.0f;
+}
+
+void FUN_002f4d30(void) {
+    FUN_00451aa8(D_00488288);
+}
+
+void FUN_002f4d58(void) {
+    D_004CD2AC = 1;
+}
+
+void FUN_002f4d68(void) {
+    D_004CD2AC = 0;
+}
+
+u64 FUN_002f4d78(void) {
+    return FUN_0046e278();
+}
+
+s32 FUN_002f4d98(void) {
+    return (s32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 1000;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+f32 FUN_002f4de8(void) {
+    return (f32)(u32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 0.001f;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/timer", FUN_002f4de8);
+#endif

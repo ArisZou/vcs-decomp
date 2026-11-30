@@ -111,6 +111,12 @@ segments:
   - - 0x1F47D0
     - asm
     - main_002f37d0
+  - - 0x1F57C0
+    - cpp
+    - timer
+  - - 0x1F5E70
+    - asm
+    - main_002f4e70
   - - 0x21BBA0
     - cpp
     - treadable
