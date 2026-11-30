@@ -108,7 +108,8 @@ SECTIONS
         build/asm/main_003c4b30.s.o(.text);
         build/src/streaming.cpp.o(.text);
         build/src/streaming2.cpp.o(.text);
-        build/asm/main_003c95d0.s.o(.text);
+        build/src/streaming3.cpp.o(.text);
+        build/asm/main_003cc198.s.o(.text);
         build/src/font.cpp.o(.text);
         build/asm/main_003f4600.s.o(.text);
         build/src/ltm.cpp.o(.text);
@@ -213,7 +214,8 @@ SECTIONS
         build/asm/main_003c4b30.s.o(.data);
         build/src/streaming.cpp.o(.data);
         build/src/streaming2.cpp.o(.data);
-        build/asm/main_003c95d0.s.o(.data);
+        build/src/streaming3.cpp.o(.data);
+        build/asm/main_003cc198.s.o(.data);
         build/src/font.cpp.o(.data);
         build/asm/main_003f4600.s.o(.data);
         build/src/ltm.cpp.o(.data);
@@ -321,7 +323,8 @@ SECTIONS
         build/asm/main_003c4b30.s.o(.rodata);
         build/src/streaming.cpp.o(.rodata);
         build/src/streaming2.cpp.o(.rodata);
-        build/asm/main_003c95d0.s.o(.rodata);
+        build/src/streaming3.cpp.o(.rodata);
+        build/asm/main_003cc198.s.o(.rodata);
         build/src/font.cpp.o(.rodata);
         build/asm/main_003f4600.s.o(.rodata);
         build/src/ltm.cpp.o(.rodata);
@@ -437,7 +440,8 @@ SECTIONS
         build/asm/main_003c4b30.s.o(.bss);
         build/src/streaming.cpp.o(.bss);
         build/src/streaming2.cpp.o(.bss);
-        build/asm/main_003c95d0.s.o(.bss);
+        build/src/streaming3.cpp.o(.bss);
+        build/asm/main_003cc198.s.o(.bss);
         build/src/font.cpp.o(.bss);
         build/asm/main_003f4600.s.o(.bss);
         build/src/ltm.cpp.o(.bss);
