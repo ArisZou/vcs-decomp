@@ -96,6 +96,12 @@ segments:
   - - 0x17AAB8
     - asm
     - main_00279ab8
+  - - 0x18AC20
+    - cpp
+    - stats
+  - - 0x18C2C0
+    - asm
+    - main_0028b2c0
   - - 0x1AA568
     - cpp
     - darkel
