@@ -1,5 +1,9 @@
 #include "common.h"
 
+struct StatsRating {
+    u8 data[16];
+};
+
 extern "C" {
     extern s32 D_004CD468[];
     extern s32 D_007419F8[];
@@ -41,6 +45,165 @@ extern "C" {
     extern f32 D_004CD18C;
     extern f32 D_004CD190;
 
+    extern s32 D_004CD450;
+    extern s32 D_004CD454;
+    extern s32 D_004CD458;
+    extern s32 D_004CD45C;
+    extern s32 D_00741998[];
+    extern s32 D_004CD154;
+    extern s32 D_004CD46C;
+    extern s32 D_004CD470;
+    extern s32 D_004CD2FC;
+    extern s32 D_004CD354;
+    extern s32 D_004CD478;
+    extern s32 D_004CD47C;
+    extern s32 D_004CD198;
+    extern s32 D_004CD480;
+    extern s32 D_004CD1A0;
+    extern s32 D_004CD194;
+    extern s32 D_004CD1A8;
+    extern s32 D_004CD19C;
+    extern s32 D_004CD1B8;
+    extern s32 D_004CD1A4;
+    extern s32 D_004CD1B0;
+    extern s32 D_004CD1AC;
+    extern s32 D_004CD38C;
+    extern s32 D_004CD1C8;
+    extern s32 D_004CD37C;
+    extern s32 D_004CD1B4;
+    extern s32 D_004CD384;
+    extern s32 D_004CD388;
+    extern s32 D_004CD380;
+    extern s32 D_004CD378;
+    extern s32 D_004CD49C;
+    extern s32 D_004CD2F8;
+    extern s32 D_004CD4AC;
+    extern s32 D_004CD368;
+    extern s32 D_004CD370;
+    extern s32 D_004CD360;
+    extern s32 D_004CD36C;
+    extern s32 D_004CD374;
+    extern s32 D_004CD364;
+    extern s32 D_004CD1D4;
+    extern s32 D_004CD4B4;
+    extern s32 D_004CD150;
+    extern s32 D_004CD390;
+    extern u8 D_004CD1E8[];
+    extern s32 D_0072D3D8[];
+    extern s32 D_004CD1FC;
+    extern s32 D_004CD208;
+    extern s32 D_004CD200;
+    extern s32 D_004CD274;
+    extern s32 D_004CD204;
+    extern s32 D_004CD27C;
+    extern s32 D_004CD270;
+    extern u8 D_004CD281;
+    extern s32 D_004CD278;
+    extern u8 D_004CD283;
+    extern u8 D_004CD280;
+    extern u8 D_004CD282;
+    extern u8 D_004CD1C0[];
+    extern s32 D_004CD264;
+    extern s32 D_004CD268;
+    extern s32 D_004CD26C;
+    extern s32 D_004CD188;
+    extern s32 D_004CD440;
+    extern u16 D_004CD1E2;
+    extern u16 D_004CD1E0;
+    extern s32 D_004CD1DC;
+    extern s32 D_004CD1D8;
+    extern s32 D_004CD250;
+    extern s32 D_004CD24C;
+    extern s32 D_004CD298;
+    extern s32 D_004CD254;
+    extern s32 D_004CD1F0;
+    extern s32 D_004CD1D0;
+    extern s32 D_004CD220;
+    extern s32 D_004CD21C;
+    extern s32 D_004CD20C;
+    extern s32 D_004CD284;
+    extern s32 D_004CD210;
+    extern s32 D_004CD214;
+    extern s32 D_004CD218;
+    extern s32 D_004CD224;
+    extern s32 D_004CD228;
+    extern s32 D_004CD22C;
+    extern s32 D_004CD230;
+    extern s32 D_004CD234;
+    extern s32 D_004CD238;
+    extern s32 D_004CD288;
+    extern s32 D_004CD23C;
+    extern s32 D_004CD240;
+    extern s32 D_004CD28C;
+    extern s32 D_004CD290;
+    extern s32 D_004CD244;
+    extern s32 D_004CD294;
+    extern s32 D_004CD248;
+    extern s32 D_004CD1F4;
+    extern s32 D_004CD1F8;
+    extern s32 D_004CD258;
+    extern s32 D_004CD25C;
+    extern s32 D_004CD260;
+
+    extern u8 D_004E4910[];
+    extern char D_004B0DC0[];
+    extern char D_004B0DC8[];
+    extern char D_004B0DD0[];
+    extern char D_004B0DD8[];
+    extern char D_004B0DE0[];
+    extern char D_004B0DE8[];
+    extern char D_004B0DF0[];
+    extern char D_004B0DF8[];
+    extern char D_004B0E00[];
+    extern char D_004B0E08[];
+    extern char D_004B0E10[];
+    extern char D_004B0E18[];
+    extern char D_004B0E20[];
+    extern char D_004B0E28[];
+    extern char D_004B0E30[];
+    extern char D_004B0E38[];
+    extern char D_004B0E40[];
+    extern char D_004B0E48[];
+    extern char D_004B0E50[];
+    extern char D_004B0E58[];
+    extern char D_004B0E60[];
+    extern char D_004B0E68[];
+    extern char D_004B0E70[];
+    extern char D_004B0E78[];
+    extern char D_004B0E80[];
+    extern char D_004B0E88[];
+    extern char D_004B0E90[];
+    extern char D_004B0E98[];
+    extern char D_004B0EA0[];
+    extern char D_004B0EA8[];
+    extern char D_004B0EB0[];
+    extern char D_004B0EB8[];
+    extern char D_004B0EC0[];
+    extern char D_004B0EC8[];
+    extern char D_004B0ED0[];
+    extern char D_004B0ED8[];
+    extern char D_004B0EE0[];
+    extern char D_004B0EE8[];
+    extern char D_004B0EF0[];
+    extern char D_004B0EF8[];
+    extern char D_004B0F00[];
+    extern char D_004B0F08[];
+    extern char D_004B0F10[];
+    extern char D_004B0F18[];
+    extern char D_004B0F20[];
+    extern char D_004B0F28[];
+    extern char D_004B0F30[];
+    extern char D_004B0F38[];
+    extern char D_004B0F40[];
+    extern char D_004B0F48[];
+    extern char D_004B0F50[];
+    extern char D_004B0F58[];
+    extern char D_004B0F60[];
+    extern char D_004B0F68[];
+    extern char D_004B0F70[];
+    extern char D_004B0F78[];
+    extern char D_004B0F80[];
+
     extern char D_004B0F88[];
     extern char D_004B0F90[];
     extern char D_004B0F98[];
@@ -65,6 +228,7 @@ extern "C" {
     extern u8 D_00520D60[];
 
     f32* FUN_002facb0(void* audio);
+    void FUN_00471070(void* out, const char* key, void* tmp);
 
     void FUN_00289c20(void);
     void FUN_0028a270(s32 idx, s32 val);
@@ -91,7 +255,7 @@ extern "C" {
     void FUN_0028a660(s32 val);
     void FUN_0028a678(s32 val);
     void FUN_0028a690(s32 val);
-    void FUN_0028a6b0(void);
+    StatsRating* FUN_0028a6b0(StatsRating* out);
     char* FUN_0028ace0(f32 val);
     void FUN_0028afc0(void);
     void FUN_0028afd8(s32 val);
@@ -105,7 +269,173 @@ extern "C" {
     f32 FUN_0028b270(void);
 }
 
+static inline void ClearS32ArrayRev(s32* arr, s32 count, s32 val) {
+    s32 i = count - 1;
+    s32* p = arr + i;
+    do {
+        *p = val;
+        i--;
+        p--;
+    } while (i >= 0);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00289c20(void) {
+    s32 i;
+    s32* p32;
+    u8* p8;
+
+    D_004CD450 = 0;
+    D_004CD454 = 0;
+    D_004CD458 = 0;
+    D_004CD45C = 0;
+    D_004CD460 = 0;
+    ClearS32ArrayRev(D_00741998, 23, 0);
+    D_004CD464 = 0;
+    D_004CD18C = 0.0f;
+    D_004CD154 = 0;
+    D_004CD46C = 0;
+    D_004CD470 = 0;
+    D_004CD474 = 0;
+    D_004CD398 = 0;
+    D_004CD2FC = 0;
+    D_004CD354 = 0;
+    D_004CD478 = 0;
+    D_004CD47C = 0;
+    D_004CD394 = 0;
+    D_004CD198 = 0;
+    D_004CD480 = 0;
+    D_004CD1A0 = 0;
+    D_004CD194 = 0;
+    D_004CD1A8 = 0;
+    D_004CD19C = 0;
+    D_004CD1B8 = 0;
+    D_004CD1A4 = 0;
+    D_004CD1B0 = 0;
+    D_004CD1AC = 0;
+    D_004CD38C = 0;
+    D_004CD1C8 = 0;
+    D_004CD37C = 0;
+    D_004CD1B4 = 0;
+    D_004CD384 = 0;
+    D_004CD388 = 0;
+    D_004CD484 = 0;
+    D_004CD380 = 0;
+    D_004CD488 = 0;
+    D_004CD378 = 0;
+    D_004CD490 = 0;
+    D_004CD494 = 0;
+    D_004CD48C = 0;
+    D_004CD498 = 0;
+    D_004CD49C = 0;
+    D_004CD4A0 = 0;
+    D_004CD4A4 = 0;
+    D_004CD4A8 = 0;
+    D_004CD2F8 = 0;
+    D_004CD4AC = 0;
+    D_004CD4B0 = 0.0f;
+    D_004CD368 = 0;
+    D_004CD370 = 0;
+    D_004CD360 = 0;
+    D_004CD36C = 0;
+    D_004CD374 = 0;
+    D_004CD364 = 0;
+    D_004CD1D4 = 0;
+    D_004CD4B4 = 0;
+    D_004CD150 = 0;
+    D_004CD390 = 0;
+    D_004CD43C = 0;
+    ClearS32ArrayRev(D_004CD468, 1, 0);
+    ClearS32ArrayRev(D_007419F8, 9, 0x7fffffff);
+    ClearS32ArrayRev(D_00741A20, 9, 0);
+    ClearS32ArrayRev(D_00741A48, 9, 0);
+    ClearS32ArrayRev(D_00741A70, 12, 0);
+    ClearS32ArrayRev(D_00741AA0, 12, 0);
+    ClearS32ArrayRev(D_00741AD0, 8, 0);
+    ClearS32ArrayRev(D_00741AF0, 8, 0);
+    ClearS32ArrayRev(D_00741B10, 4, 0);
+    ClearS32ArrayRev(D_00741B20, 4, 0);
+    ClearS32ArrayRev(D_00741B30, 8, 0);
+    ClearS32ArrayRev(D_00741B50, 8, 0);
+    i = 5;
+    p8 = D_004CD1E8 + 5;
+    do {
+        *p8 = 0;
+        i--;
+        p8--;
+    } while (i >= 0);
+    ClearS32ArrayRev(D_0072D3D8, 6, 0);
+    D_004CD4B8 = 0;
+    D_004CD1FC = 0;
+    D_004CD4BC = 0;
+    D_004CD208 = 0;
+    D_004CD200 = 0;
+    D_004CD274 = 0;
+    D_004CD204 = 0;
+    D_004CD27C = 0;
+    D_004CD270 = 0;
+    D_004CD281 = 0;
+    D_004CD278 = 0;
+    D_004CD283 = 0;
+    D_004CD280 = 0;
+    D_004CD282 = 0;
+    D_004CD4C0 = 0;
+    D_004CD4C4 = 0;
+    i = 7;
+    p8 = D_004CD1C0 + 7;
+    do {
+        *p8 = 0;
+        i--;
+        p8--;
+    } while (i >= 0);
+    D_004CD264 = 0;
+    D_004CD268 = 0;
+    D_004CD26C = 0;
+    D_004CD188 = 0;
+    D_004CD440 = 0;
+    FUN_0028a4f0();
+    D_004CD4C8 = 0;
+    D_004CD1E2 = 0;
+    D_004CD1E0 = 0;
+    D_004CD1DC = 0;
+    D_004CD1D8 = 0;
+    D_004CD250 = 0;
+    D_004CD24C = 0;
+    D_004CD298 = 0;
+    D_004CD254 = 0;
+    D_004CD1F0 = 0;
+    D_004CD1D0 = 0;
+    D_004CD220 = 0;
+    D_004CD21C = 0;
+    D_004CD20C = 0;
+    D_004CD284 = 0;
+    D_004CD210 = 0x7fffffff;
+    D_004CD214 = 0x7fffffff;
+    D_004CD218 = 0x7fffffff;
+    D_004CD224 = 0;
+    D_004CD228 = 0;
+    D_004CD22C = 0;
+    D_004CD230 = 0;
+    D_004CD234 = 0;
+    D_004CD238 = 0x7fffffff;
+    D_004CD288 = 0x7fffffff;
+    D_004CD23C = 0x7fffffff;
+    D_004CD240 = 0x7fffffff;
+    D_004CD28C = 0x7fffffff;
+    D_004CD290 = 0x7fffffff;
+    D_004CD244 = 0x7fffffff;
+    D_004CD294 = 0x7fffffff;
+    D_004CD248 = 0x7fffffff;
+    D_004CD1F4 = 0;
+    D_004CD1F8 = 0;
+    D_004CD258 = 0x7fffffff;
+    D_004CD25C = 0;
+    D_004CD260 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_00289c20);
+#endif
 
 void FUN_0028a270(s32 idx, s32 val) {
     s32 cur = D_004CD468[idx];
@@ -257,7 +587,150 @@ void FUN_0028a690(s32 val) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/stats", func_0028A6A8);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+StatsRating* FUN_0028a6b0(StatsRating* out) {
+    s32 rating = FUN_0028b0d0();
+    const char* key;
+    u8 tmp[16];
+    if (rating < 0) {
+        if (rating < -499) {
+            if (rating < -1999) {
+                if (rating < -3999) {
+                    if (rating < -5999) {
+                        key = D_004B0DE0;
+                    } else {
+                        key = D_004B0DD8;
+                    }
+                } else {
+                    key = D_004B0DD0;
+                }
+            } else {
+                key = D_004B0DC8;
+            }
+        } else {
+            key = D_004B0DC0;
+        }
+    } else if (rating < 20) {
+        key = D_004B0DE8;
+    } else if (rating < 50) {
+        key = D_004B0DF0;
+    } else if (rating < 75) {
+        key = D_004B0DF8;
+    } else if (rating < 100) {
+        key = D_004B0E00;
+    } else if (rating < 120) {
+        key = D_004B0E08;
+    } else if (rating < 150) {
+        key = D_004B0E10;
+    } else if (rating < 200) {
+        key = D_004B0E18;
+    } else if (rating < 240) {
+        key = D_004B0E20;
+    } else if (rating < 270) {
+        key = D_004B0E28;
+    } else if (rating < 300) {
+        key = D_004B0E30;
+    } else if (rating < 335) {
+        key = D_004B0E38;
+    } else if (rating < 370) {
+        key = D_004B0E40;
+    } else if (rating < 400) {
+        key = D_004B0E48;
+    } else if (rating < 450) {
+        key = D_004B0E50;
+    } else if (rating < 500) {
+        key = D_004B0E58;
+    } else if (rating < 550) {
+        key = D_004B0E60;
+    } else if (rating < 600) {
+        key = D_004B0E68;
+    } else if (rating < 610) {
+        key = D_004B0E70;
+    } else if (rating < 650) {
+        key = D_004B0E78;
+    } else if (rating < 700) {
+        key = D_004B0E80;
+    } else if (rating < 850) {
+        key = D_004B0E88;
+    } else if (rating < 1000) {
+        key = D_004B0E90;
+    } else if (rating < 1005) {
+        key = D_004B0E98;
+    } else if (rating < 1150) {
+        key = D_004B0EA0;
+    } else if (rating < 1300) {
+        if (D_004CD398 < 1) {
+            key = D_004B0EA0;
+        } else {
+            key = D_004B0EA8;
+        }
+    } else if (rating < 1500) {
+        key = D_004B0EB0;
+    } else if (rating < 1700) {
+        key = D_004B0EB8;
+    } else if (rating < 2000) {
+        key = D_004B0EC0;
+    } else if (rating < 2100) {
+        key = D_004B0EC8;
+    } else if (rating < 2300) {
+        key = D_004B0ED0;
+    } else if (rating < 2500) {
+        key = D_004B0ED8;
+    } else if (rating < 2750) {
+        key = D_004B0EE0;
+    } else if (rating < 3000) {
+        key = D_004B0EE8;
+    } else if (rating < 3500) {
+        key = D_004B0EF0;
+    } else if (rating < 4000) {
+        key = D_004B0EF8;
+    } else if (rating < 5000) {
+        key = D_004B0F00;
+    } else if (rating < 7500) {
+        key = D_004B0F08;
+    } else if (rating < 10000) {
+        key = D_004B0F10;
+    } else if (rating < 20000) {
+        key = D_004B0F18;
+    } else if (rating < 30000) {
+        key = D_004B0F20;
+    } else if (rating < 40000) {
+        key = D_004B0F28;
+    } else if (rating < 50000) {
+        key = D_004B0F30;
+    } else if (rating < 65000) {
+        key = D_004B0F38;
+    } else if (rating < 80000) {
+        key = D_004B0F40;
+    } else if (rating < 100000) {
+        key = D_004B0F48;
+    } else if (rating < 150000) {
+        key = D_004B0F50;
+    } else if (rating < 200000) {
+        key = D_004B0F58;
+    } else if (rating < 300000) {
+        key = D_004B0F60;
+    } else if (rating < 375000) {
+        key = D_004B0F68;
+    } else if (rating < 500000) {
+        key = D_004B0F70;
+    } else if (rating < 1000000) {
+        key = D_004B0F78;
+    } else {
+        if (*(s32*)(D_004E4910 + (u32)D_004CD128 * 400 + 0xC0) > 10000000) {
+            key = D_004B0F80;
+        } else {
+            key = D_004B0F78;
+        }
+    }
+    FUN_00471070(out, key, tmp);
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028a6b0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop diff only)
