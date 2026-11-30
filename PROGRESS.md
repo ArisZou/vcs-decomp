@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `58,332` bytes (`0xE3DC`) — **1.5888%**
-- **Byte-Matched functions:** `430` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `128` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `58,404` bytes (`0xE424`) — **1.5908%**
+- **Byte-Matched functions:** `433` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `129` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -50,6 +50,7 @@
 | [`src/streaming.cpp`](src/streaming.cpp) | `0x2C7598`–`0x2C8678` | `0x003C6598`–`0x003C7678` | `20 / 29` byte-matched (`FUN_003c6598`, `66b0`, `66d0`–`6778`, `6890`, `6c70`, `6c78`, `6d08`, `6eb8`, `6fb0`, `7488`, `7660`) + `7` logic-verified `NON_MATCHING` (`FUN_003c65f0`, `6780`, `68f0`, `6ae0`, `7048`, `72a8`, `7498`); 2 orphaned 4B epilogue stubs (`func_003C66C8`, `func_003C6730`) in `INCLUDE_ASM` | `1,356` (`0x54C`) | CStreaming (part 1) complete |
 | [`src/streaming2.cpp`](src/streaming2.cpp) | `0x2C8678`–`0x2CA5D0` | `0x003C7678`–`0x003C95D0` | `11 / 26` byte-matched (`FUN_003c7918`, `7940`, `79a8`, `7ad8`, `7d00`, `7df8`, `89c0`, `8ca8`, `8f28`, `9080`, `9090`) + `14` logic-verified `NON_MATCHING` (`FUN_003c7678`, `79d0`, `7b28`, `7c58`, `7ed8`, `81b0`, `8618`, `88e0`, `8a00`, `8b48`, `8bc8`, `8cd8`, `8f60`, `90e8`); 1 orphaned 4B epilogue stub (`func_003C95C8`) in `INCLUDE_ASM` | `988` (`0x3DC`) | CStreaming (part 2) complete |
 | [`src/ltm.cpp`](src/ltm.cpp) | `0x2FB130`–`0x2FB1E8` | `0x003FA130`–`0x003FA1E8` | `2 / 2` (`FUN_003fa130`, `FUN_003fa190`) | `184` (`0xB8`) | 100% Matched |
+| [`src/weaponinfo.cpp`](src/weaponinfo.cpp) | `0x308110`–`0x308478` | `0x00407110`–`0x00407478` | `3 / 5` byte-matched (`FUN_00407110`, `120`, `458`) + `1` logic-verified `NON_MATCHING` (`FUN_00407150`); 1 orphaned 12B stub (`func_00407140`) in `INCLUDE_ASM` | `72` (`0x48`) | CWeaponInfo (part 1) complete |
 | [`src/cullzones.cpp`](src/cullzones.cpp) | `0x30DDF8`–`0x30E618` | `0x0040CDF8`–`0x0040D618` | `5 / 17` byte-matched (`FUN_0040d130`, `3e0`, `4a8`, `4b8`, `588`) + `11` logic-verified `NON_MATCHING` (`FUN_0040cdf8`, `e30`, `ff0`, `250`, `3f0`, `408`, `420`, `438`, `450`, `478`, `490`); 1 orphaned 12B stub (`func_0040D468`) in `INCLUDE_ASM` | `664` (`0x298`) | CCullZones complete |
 | [`src/lgc.cpp`](src/lgc.cpp) | `0x33E9B0`–`0x33FC10` | `0x0043D9B0`–`0x0043EC10` | `22 / 24` (`FUN_0043da58`–`FUN_0043e4b0`, `FUN_0043e680`–`FUN_0043ebf0`; `FUN_0043d9b0` and `FUN_0043e5b0` in `INCLUDE_ASM`) | `4,328` (`0x10E8`) | 22/24 Matched |
 

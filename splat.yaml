@@ -222,6 +222,12 @@ segments:
   - - 0x2FB1E8
     - asm
     - main_003fa1e8
+  - - 0x308110
+    - cpp
+    - weaponinfo
+  - - 0x308478
+    - asm
+    - main_00407478
   - - 0x30DDF8
     - cpp
     - cullzones

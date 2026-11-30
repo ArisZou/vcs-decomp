@@ -84,6 +84,8 @@ SECTIONS
         build/asm/main_003c95d0.s.o(.text);
         build/src/ltm.cpp.o(.text);
         build/asm/main_003fa1e8.s.o(.text);
+        build/src/weaponinfo.cpp.o(.text);
+        build/asm/main_00407478.s.o(.text);
         build/src/cullzones.cpp.o(.text);
         build/asm/main_0040d618.s.o(.text);
         build/src/lgc.cpp.o(.text);
@@ -153,6 +155,8 @@ SECTIONS
         build/asm/main_003c95d0.s.o(.data);
         build/src/ltm.cpp.o(.data);
         build/asm/main_003fa1e8.s.o(.data);
+        build/src/weaponinfo.cpp.o(.data);
+        build/asm/main_00407478.s.o(.data);
         build/src/cullzones.cpp.o(.data);
         build/asm/main_0040d618.s.o(.data);
         build/src/lgc.cpp.o(.data);
@@ -225,6 +229,8 @@ SECTIONS
         build/asm/main_003c95d0.s.o(.rodata);
         build/src/ltm.cpp.o(.rodata);
         build/asm/main_003fa1e8.s.o(.rodata);
+        build/src/weaponinfo.cpp.o(.rodata);
+        build/asm/main_00407478.s.o(.rodata);
         build/src/cullzones.cpp.o(.rodata);
         build/asm/main_0040d618.s.o(.rodata);
         build/src/lgc.cpp.o(.rodata);
@@ -305,6 +311,8 @@ SECTIONS
         build/asm/main_003c95d0.s.o(.bss);
         build/src/ltm.cpp.o(.bss);
         build/asm/main_003fa1e8.s.o(.bss);
+        build/src/weaponinfo.cpp.o(.bss);
+        build/asm/main_00407478.s.o(.bss);
         build/src/cullzones.cpp.o(.bss);
         build/asm/main_0040d618.s.o(.bss);
         build/src/lgc.cpp.o(.bss);
