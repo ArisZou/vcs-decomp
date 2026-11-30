@@ -62,6 +62,8 @@ SECTIONS
         build/src/physical.cpp.o(.text);
         build/src/physical2.cpp.o(.text);
         build/asm/main_00356448.s.o(.text);
+        build/src/thezones.cpp.o(.text);
+        build/asm/main_00368718.s.o(.text);
         build/src/lzio.cpp.o(.text);
         build/asm/main_003874a0.s.o(.text);
         build/src/lmem.cpp.o(.text);
@@ -137,6 +139,8 @@ SECTIONS
         build/src/physical.cpp.o(.data);
         build/src/physical2.cpp.o(.data);
         build/asm/main_00356448.s.o(.data);
+        build/src/thezones.cpp.o(.data);
+        build/asm/main_00368718.s.o(.data);
         build/src/lzio.cpp.o(.data);
         build/asm/main_003874a0.s.o(.data);
         build/src/lmem.cpp.o(.data);
@@ -215,6 +219,8 @@ SECTIONS
         build/src/physical.cpp.o(.rodata);
         build/src/physical2.cpp.o(.rodata);
         build/asm/main_00356448.s.o(.rodata);
+        build/src/thezones.cpp.o(.rodata);
+        build/asm/main_00368718.s.o(.rodata);
         build/src/lzio.cpp.o(.rodata);
         build/asm/main_003874a0.s.o(.rodata);
         build/src/lmem.cpp.o(.rodata);
@@ -301,6 +307,8 @@ SECTIONS
         build/src/physical.cpp.o(.bss);
         build/src/physical2.cpp.o(.bss);
         build/asm/main_00356448.s.o(.bss);
+        build/src/thezones.cpp.o(.bss);
+        build/asm/main_00368718.s.o(.bss);
         build/src/lzio.cpp.o(.bss);
         build/asm/main_003874a0.s.o(.bss);
         build/src/lmem.cpp.o(.bss);

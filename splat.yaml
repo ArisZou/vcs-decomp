@@ -156,6 +156,12 @@ segments:
   - - 0x257448
     - asm
     - main_00356448
+  - - 0x268450
+    - cpp
+    - thezones
+  - - 0x269718
+    - asm
+    - main_00368718
   - - 0x288278
     - cpp
     - lzio

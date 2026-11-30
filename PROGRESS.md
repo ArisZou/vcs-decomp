@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `58,972` bytes (`0xE65C`) — **1.6063%**
-- **Byte-Matched functions:** `441` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `139` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `59,492` bytes (`0xE864`) — **1.6204%**
+- **Byte-Matched functions:** `448` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `154` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -38,6 +38,7 @@
 | [`src/lzio.cpp`](src/lzio.cpp) | `0x288278`–`0x2884A0` | `0x00387278`–`0x003874A0` | `5 / 5` (`FUN_00387278`–`FUN_00387430`) | `552` (`0x228`) | 100% Matched |
 | [`src/physical.cpp`](src/physical.cpp) | `0x247D08`–`0x24BC70` | `0x00346D08`–`0x0034AC70` | `2 / 25` byte-matched (`FUN_00347660` Remove, `FUN_0034a8e8` AddCollisionRecord_Treadable) + `23` logic-verified `NON_MATCHING` (`FUN_00346d08`–`func_0034AAB0`) | `292` (`0x124`) | CPhysical (part 1) complete |
 | [`src/physical2.cpp`](src/physical2.cpp) | `0x24BC70`–`0x257448` | `0x0034AC70`–`0x00356448` | `2 / 21` byte-matched (`FUN_003562c0`, `func_00356440`) + `19` logic-verified `NON_MATCHING` (`FUN_0034ac70`–`FUN_003563d0`) | `48` (`0x30`) | CPhysical (part 2) complete |
+| [`src/thezones.cpp`](src/thezones.cpp) | `0x268450`–`0x269718` | `0x00367450`–`0x00368718` | `7 / 25` byte-matched (`FUN_003680f8`, `158`, `1b8`, `218`, `230`, `248`, `678`) + `15` logic-verified `NON_MATCHING` (`FUN_00367450`–`fb8`, `8260`); 3 orphaned 4B/12B stubs (`func_00367518`, `5B8`, `8670`) in `INCLUDE_ASM` | `520` (`0x208`) | CTheZones complete |
 | [`src/lmem.cpp`](src/lmem.cpp) | `0x2915F0`–`0x2917E0` | `0x003905F0`–`0x003907E0` | `2 / 2` (`FUN_003905f0`, `FUN_003906e0`) | `496` (`0x1F0`) | 100% Matched |
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` byte-matched (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`) + `1` logic-verified `NON_MATCHING` (`FUN_003a63f0`) | `736` (`0x2E0`) | CDummy complete |
@@ -75,5 +76,6 @@
 - [`include/CWanted.h`](include/CWanted.h) — `eCrimeType`, `CCrimeBeingQd` (`0x30` bytes), and `CWanted` (`0x358` bytes).
 - [`include/CCullZones.h`](include/CCullZones.h) — `CCullZone` (`0x10` bytes).
 - [`include/CSkidmarks.h`](include/CSkidmarks.h) — `CSkidmark` (`0x1A0` bytes).
+- [`include/CTheZones.h`](include/CTheZones.h) — `CZone` (`0x38` bytes), `CZoneInfo` (`0x48` bytes), and `CTheZones`.
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
