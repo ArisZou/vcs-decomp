@@ -9,3 +9,4 @@ asm/
 
 refs/
 ghidra_dump/
+tmp/

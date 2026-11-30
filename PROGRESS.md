@@ -82,3 +82,16 @@
 - [`include/CTheZones.h`](include/CTheZones.h) — `CZone` (`0x38` bytes), `CZoneInfo` (`0x48` bytes), and `CTheZones`.
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
+
+## Phase 1 Priority Queue (Core Singletons First)
+Work strictly top-to-bottom. Locate each class's contiguous function block in `splat.yaml`, split, decompile, verify, commit, and mark `[x]`:
+- [ ] `pools` (`CPools` — locks down `CPool` template/slot layout)
+- [ ] `world` (`CWorld` — sector lists, entity add/remove, `CEntity`/`CPhysical` offsets)
+- [ ] `game` (`CGame` — subsystem init/shutdown lifecycle)
+- [ ] `camera` (`CCamera` — `CMatrix`/`CVector` R5900 EABI conventions)
+- [ ] `playerinfo` (`CPlayerInfo` — bridges `CWanted`, `CPed`, `CVehicle`)
+- [ ] `pad` (`CPad` — controller input state)
+- [ ] `font` (`CFont` — UI text layout)
+- [ ] `hud` (`CHud` — HUD state & globals)
+- [ ] `radar` (`CRadar` — blips, zones, vector math)
+- [ ] `garages` (`CGarages` — vehicle/world interaction)
