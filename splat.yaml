@@ -226,8 +226,11 @@ segments:
     - cpp
     - weaponinfo
   - - 0x308478
+    - cpp
+    - skidmarks
+  - - 0x309008
     - asm
-    - main_00407478
+    - main_00408008
   - - 0x30DDF8
     - cpp
     - cullzones
