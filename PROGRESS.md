@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `54,528` bytes (`0xD500`) — **1.4852%**
-- **Byte-Matched functions:** `382` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `88` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `54,684` bytes (`0xD59C`) — **1.4895%**
+- **Byte-Matched functions:** `385` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `95` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -24,6 +24,7 @@
 | [`src/lvm.cpp`](src/lvm.cpp) | `0x0B31D0`–`0x0B5618` | `0x001B21D0`–`0x001B4618` | `16 / 19` (`FUN_001b21d0`–`FUN_001b2cf0`, `FUN_001b2f28`; `FUN_001b2df8`, `FUN_001b3190`, `FUN_001b3350` in `INCLUDE_ASM`) | `3,728` (`0xE90`) | 16/19 Matched |
 | [`src/ltable.cpp`](src/ltable.cpp) | `0x1433C8`–`0x144350` | `0x002423C8`–`0x00243350` | `20 / 20` (`FUN_002423c8`–`FUN_002432c8`) | `3,976` (`0xF88`) | 100% Matched |
 | [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
+| [`src/eventlist.cpp`](src/eventlist.cpp) | `0x17A1D0`–`0x17AAB8` | `0x002791D0`–`0x00279AB8` | `3 / 11` byte-matched (`FUN_00279630`, `FUN_00279a50`, `FUN_00279a90`) + `7` logic-verified `NON_MATCHING` (`FUN_002791d0`, `FUN_00279240`, `FUN_002792c0`, `FUN_002794d8`, `FUN_00279670`, `FUN_002796a0`, `FUN_00279768`); 1 orphaned 4B epilogue stub (`func_00279AB0`) in `INCLUDE_ASM` | `156` (`0x9C`) | CEventList complete |
 | [`src/lstring.cpp`](src/lstring.cpp) | `0x1C01F8`–`0x1C0588` | `0x002BF1F8`–`0x002BF588` | `4 / 4` (`FUN_002bf1f8`–`FUN_002bf508`) | `912` (`0x390`) | 100% Matched |
 | [`src/lundump.cpp`](src/lundump.cpp) | `0x1DC398`–`0x1DCEF0` | `0x002DB398`–`0x002DBEF0` | `21 / 21` (`FUN_002db398`–`FUN_002dbe88`) | `2,904` (`0xB58`) | 100% Matched |
 | [`src/ldebug.cpp`](src/ldebug.cpp) | `0x1DCEF0`–`0x1DE350` | `0x002DBEF0`–`0x002DD350` | `31 / 34` (`FUN_002dbef0`–`FUN_002dc3e8`, `FUN_002dc5d0`–`FUN_002dc7c0`, `FUN_002dccb8`–`FUN_002dd2e8`; `FUN_002dc468`, `func_002DC510`, `FUN_002dc7f8` in `INCLUDE_ASM`) | `3,640` (`0xE38`) | 31/34 Matched |
@@ -60,5 +61,6 @@
 - [`include/CPhysical.h`](include/CPhysical.h) — `CPhysical` (`0x160` bytes, inherits `CEntity`).
 - [`include/CStreaming.h`](include/CStreaming.h) — `CStreamingInfo` (`0x18` bytes), `CStreamingRequest`, and `CStreaming` (`0xFC` bytes, including vehicle ring-buffer fields).
 - [`include/CDummyObject.h`](include/CDummyObject.h) — `CDummyObject` (inherits `CDummy`).
+- [`include/CEventList.h`](include/CEventList.h) — `eEventType`, `eEventEntity`, and `CEvent` (`0x30` bytes) for `CEventList`.
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
