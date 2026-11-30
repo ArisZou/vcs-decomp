@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `65,096` bytes (`0xFE48`) — **1.7731%**
-- **Byte-Matched functions:** `551` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `301` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `65,784` bytes (`0x100F8`) — **1.7918%**
+- **Byte-Matched functions:** `561` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `330` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -60,6 +60,7 @@
 | [`src/entity2.cpp`](src/entity2.cpp) | `0x2C3ED0`–`0x2C5B30` | `0x003C2ED0`–`0x003C4B30` | `4 / 17` byte-matched (`FUN_003c3208`, `FUN_003c3250`, `FUN_003c34d0`, `FUN_003c4b08`) + `11` logic-verified `NON_MATCHING` (`FUN_003c2ed0`, `FUN_003c3290`, `FUN_003c35a8`, `FUN_003c3e58`, `FUN_003c3f58`, `FUN_003c4170`, `FUN_003c42c0`, `FUN_003c4318`, `FUN_003c44a8`, `FUN_003c44e8`, `FUN_003c47d8`); 2 orphaned 4B epilogue stubs (`func_003C44A0`, `func_003C4B00`) in `INCLUDE_ASM` | `296` (`0x128`) | CEntity (part 2) complete |
 | [`src/streaming.cpp`](src/streaming.cpp) | `0x2C7598`–`0x2C8678` | `0x003C6598`–`0x003C7678` | `20 / 29` byte-matched (`FUN_003c6598`, `66b0`, `66d0`–`6778`, `6890`, `6c70`, `6c78`, `6d08`, `6eb8`, `6fb0`, `7488`, `7660`) + `7` logic-verified `NON_MATCHING` (`FUN_003c65f0`, `6780`, `68f0`, `6ae0`, `7048`, `72a8`, `7498`); 2 orphaned 4B epilogue stubs (`func_003C66C8`, `func_003C6730`) in `INCLUDE_ASM` | `1,356` (`0x54C`) | CStreaming (part 1) complete |
 | [`src/streaming2.cpp`](src/streaming2.cpp) | `0x2C8678`–`0x2CA5D0` | `0x003C7678`–`0x003C95D0` | `11 / 26` byte-matched (`FUN_003c7918`, `7940`, `79a8`, `7ad8`, `7d00`, `7df8`, `89c0`, `8ca8`, `8f28`, `9080`, `9090`) + `14` logic-verified `NON_MATCHING` (`FUN_003c7678`, `79d0`, `7b28`, `7c58`, `7ed8`, `81b0`, `8618`, `88e0`, `8a00`, `8b48`, `8bc8`, `8cd8`, `8f60`, `90e8`); 1 orphaned 4B epilogue stub (`func_003C95C8`) in `INCLUDE_ASM` | `988` (`0x3DC`) | CStreaming (part 2) complete |
+| [`src/font.cpp`](src/font.cpp) | `0x2F4A80`–`0x2F5600` | `0x003F3A80`–`0x003F4600` | `10 / 40` byte-matched (`FUN_003f3c20`, `c30`, `d10`, `ff0`, `4100`, `4110`, `4138`, `4538`, `4548`, `45e0`) + `29` logic-verified `NON_MATCHING`; 1 orphaned 8B stub (`func_003F3C18`) in `INCLUDE_ASM` | `688` (`0x2B0`) | CFont complete |
 | [`src/ltm.cpp`](src/ltm.cpp) | `0x2FB130`–`0x2FB1E8` | `0x003FA130`–`0x003FA1E8` | `2 / 2` (`FUN_003fa130`, `FUN_003fa190`) | `184` (`0xB8`) | 100% Matched |
 | [`src/weaponinfo.cpp`](src/weaponinfo.cpp) | `0x308110`–`0x308478` | `0x00407110`–`0x00407478` | `3 / 5` byte-matched (`FUN_00407110`, `120`, `458`) + `1` logic-verified `NON_MATCHING` (`FUN_00407150`); 1 orphaned 12B stub (`func_00407140`) in `INCLUDE_ASM` | `72` (`0x48`) | CWeaponInfo (part 1) complete |
 | [`src/skidmarks.cpp`](src/skidmarks.cpp) | `0x308478`–`0x309008` | `0x00407478`–`0x00408008` | `0 / 7` byte-matched + `5` logic-verified `NON_MATCHING` (`FUN_00407478`, `590`, `6b0`, `b68`, `fb0`); 2 orphaned 4B stubs (`func_00407580`, `func_00407B60`) in `INCLUDE_ASM` | `0` (`0x0`) | CSkidmarks complete |
@@ -97,7 +98,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `camera` (`CCamera` — `CMatrix`/`CVector` R5900 EABI conventions)
 - [x] `playerinfo` (`CPlayerInfo` — bridges `CWanted`, `CPed`, `CVehicle`)
 - [x] `pad` (`CPad` — controller input state)
-- [ ] `font` (`CFont` — UI text layout)
+- [x] `font` (`CFont` — UI text layout)
 - [ ] `hud` (`CHud` — HUD state & globals)
 - [ ] `radar` (`CRadar` — blips, zones, vector math)
 - [ ] `garages` (`CGarages` — vehicle/world interaction)

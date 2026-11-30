@@ -279,6 +279,12 @@ segments:
   - - 0x2CA5D0
     - asm
     - main_003c95d0
+  - - 0x2F4A80
+    - cpp
+    - font
+  - - 0x2F5600
+    - asm
+    - main_003f4600
   - - 0x2FB130
     - cpp
     - ltm
