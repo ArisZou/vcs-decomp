@@ -237,6 +237,12 @@ segments:
   - - 0x2B5430
     - asm
     - main_003b4430
+  - - 0x2BA9C0
+    - cpp
+    - game
+  - - 0x2BBD28
+    - asm
+    - main_003bad28
   - - 0x2C3280
     - cpp
     - entity

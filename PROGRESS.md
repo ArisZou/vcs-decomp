@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `61,664` bytes (`0xF0E0`) — **1.6796%**
-- **Byte-Matched functions:** `492` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `226` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `61,808` bytes (`0xF170`) — **1.6835%**
+- **Byte-Matched functions:** `495` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `234` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -52,6 +52,7 @@
 | [`src/crime.cpp`](src/crime.cpp) | `0x2AC280`–`0x2AC6D8` | `0x003AB280`–`0x003AB6D8` | `1 / 5` byte-matched (`FUN_003ab280`) + `3` logic-verified `NON_MATCHING` (`FUN_003ab2a8`, `FUN_003ab388`, `FUN_003ab458`); 1 orphaned 4B epilogue stub (`func_003AB6D0`) in `INCLUDE_ASM` | `40` (`0x28`) | CWanted (Crime.cpp) complete |
 | [`src/scriptpaths.cpp`](src/scriptpaths.cpp) | `0x2AC6D8`–`0x2ACA38` | `0x003AB6D8`–`0x003ABA38` | `7 / 8` byte-matched (`FUN_003ab6d8`, `898`, `928`, `978`, `9b8`, `9d8`, `a18`) + `1` logic-verified `NON_MATCHING` (`FUN_003ab740`) | `520` (`0x208`) | Scripted Paths complete |
 | [`src/lcode.cpp`](src/lcode.cpp) | `0x2B3938`–`0x2B5430` | `0x003B2938`–`0x003B4430` | `45 / 48` (`FUN_003b2938`–`FUN_003b3248`, `FUN_003b33c0`, `FUN_003b3558`–`FUN_003b3c80`, `FUN_003b3e08`–`FUN_003b43f0`; `FUN_003b32d0`, `FUN_003b3420`, `FUN_003b3d30` in `INCLUDE_ASM`) | `6,136` (`0x17F8`) | 45/48 Matched |
+| [`src/game.cpp`](src/game.cpp) | `0x2BA9C0`–`0x2BBD28` | `0x003B99C0`–`0x003BAD28` | `3 / 11` byte-matched (`FUN_003b99d0`, `FUN_003bacc0`, `FUN_003bacf8`) + `8` logic-verified `NON_MATCHING` (`FUN_003b99c0`, `99f8`, `9ae0`, `9b60`, `a0c8`, `a350`, `a478`, `a8d8`) | `144` (`0x90`) | CGame complete |
 | [`src/entity.cpp`](src/entity.cpp) | `0x2C3280`–`0x2C3ED0` | `0x003C2280`–`0x003C2ED0` | `8 / 13` byte-matched (`FUN_003c2280`, `FUN_003c22c0`, `FUN_003c22e0`, `FUN_003c26a0`, `FUN_003c29d0`, `FUN_003c2b88`, `FUN_003c2ca8`, `FUN_003c2d30`) + `5` logic-verified `NON_MATCHING` (`FUN_003c2730`, `FUN_003c2888`, `FUN_003c29d8`, `FUN_003c29e8`, `FUN_003c2d98`) | `1,736` (`0x6C8`) | CEntity (part 1) complete |
 | [`src/entity2.cpp`](src/entity2.cpp) | `0x2C3ED0`–`0x2C5B30` | `0x003C2ED0`–`0x003C4B30` | `4 / 17` byte-matched (`FUN_003c3208`, `FUN_003c3250`, `FUN_003c34d0`, `FUN_003c4b08`) + `11` logic-verified `NON_MATCHING` (`FUN_003c2ed0`, `FUN_003c3290`, `FUN_003c35a8`, `FUN_003c3e58`, `FUN_003c3f58`, `FUN_003c4170`, `FUN_003c42c0`, `FUN_003c4318`, `FUN_003c44a8`, `FUN_003c44e8`, `FUN_003c47d8`); 2 orphaned 4B epilogue stubs (`func_003C44A0`, `func_003C4B00`) in `INCLUDE_ASM` | `296` (`0x128`) | CEntity (part 2) complete |
 | [`src/streaming.cpp`](src/streaming.cpp) | `0x2C7598`–`0x2C8678` | `0x003C6598`–`0x003C7678` | `20 / 29` byte-matched (`FUN_003c6598`, `66b0`, `66d0`–`6778`, `6890`, `6c70`, `6c78`, `6d08`, `6eb8`, `6fb0`, `7488`, `7660`) + `7` logic-verified `NON_MATCHING` (`FUN_003c65f0`, `6780`, `68f0`, `6ae0`, `7048`, `72a8`, `7498`); 2 orphaned 4B epilogue stubs (`func_003C66C8`, `func_003C6730`) in `INCLUDE_ASM` | `1,356` (`0x54C`) | CStreaming (part 1) complete |
@@ -89,7 +90,7 @@
 Work strictly top-to-bottom. Locate each class's contiguous function block in `splat.yaml`, split, decompile, verify, commit, and mark `[x]`:
 - [x] `pools` (`CPools` — locks down `CPool` template/slot layout)
 - [x] `world` (`CWorld` — sector lists, entity add/remove, `CEntity`/`CPhysical` offsets)
-- [ ] `game` (`CGame` — subsystem init/shutdown lifecycle)
+- [x] `game` (`CGame` — subsystem init/shutdown lifecycle)
 - [ ] `camera` (`CCamera` — `CMatrix`/`CVector` R5900 EABI conventions)
 - [ ] `playerinfo` (`CPlayerInfo` — bridges `CWanted`, `CPed`, `CVehicle`)
 - [ ] `pad` (`CPad` — controller input state)
