@@ -330,6 +330,9 @@ segments:
   - - 0x2CD198
     - asm
     - main_003cc198
+  - - 0x2E6FF8
+    - cpp
+    - vehicle
   - - 0x2F4A80
     - cpp
     - font
