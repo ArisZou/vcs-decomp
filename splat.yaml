@@ -324,6 +324,12 @@ segments:
   - - 0x30E618
     - asm
     - main_0040d618
+  - - 0x31F658
+    - cpp
+    - garages
+  - - 0x327088
+    - asm
+    - main_00426088
   - - 0x33E9B0
     - cpp
     - lgc

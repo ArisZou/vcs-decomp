@@ -1,0 +1,2514 @@
+#include "common.h"
+#include "CVector.h"
+#include "CEntity.h"
+#include "CPool.h"
+
+struct CStoredCar {
+    s32 m_nModelIndex;       // 0x00
+    f32 m_fPosX;             // 0x04
+    f32 m_fPosY;             // 0x08
+    f32 m_fPosZ;             // 0x0C
+    f32 m_fForwardX;         // 0x10
+    f32 m_fForwardY;         // 0x14
+    f32 m_fForwardZ;         // 0x18
+    f32 m_fTractionMultiplier; // 0x1C
+    s32 m_nFlags;            // 0x20
+    u8 m_nPrimaryColor;      // 0x24
+    u8 m_nSecondaryColor;    // 0x25
+    u8 m_nTertiaryColor;     // 0x26
+    u8 m_nQuaternaryColor;   // 0x27
+    u8 m_nExtraColors[4];    // 0x28
+    u8 m_nRadioStation;      // 0x2C
+    u8 m_nVariationA;        // 0x2D
+    u8 m_nVariationB;        // 0x2E
+    u8 pad2F;                // 0x2F
+};
+
+struct CGarage {
+    CEntity* m_pDoor1;       // 0x00
+    CEntity* m_pDoor2;       // 0x04
+    void* field_08;          // 0x08
+    void* field_0C;          // 0x0C
+    f32 m_fInfX;             // 0x10
+    f32 m_fSupX;             // 0x14
+    f32 m_fInfY;             // 0x18
+    f32 m_fSupY;             // 0x1C
+    f32 m_fDoor1X;           // 0x20
+    f32 m_fDoor1Y;           // 0x24
+    f32 m_fDoor2X;           // 0x28
+    f32 m_fDoor2Y;           // 0x2C
+    f32 m_fCorner1X;         // 0x30
+    f32 m_fCorner1Y;         // 0x34
+    f32 m_fInfZ;             // 0x38
+    u8 m_nMaxStoredCars;     // 0x3C
+    u8 m_eGarageType;        // 0x3D
+    u8 m_eGarageState;       // 0x3E
+    u8 field_3F;             // 0x3F
+    s32 m_bClosingWithoutTargetCar; // 0x40
+    s32 m_nTargetModelIndex; // 0x44
+    s32 m_bResprayHappened;  // 0x48
+    u8 pad4C[0x04];          // 0x4C
+    u8 m_bDoor1IsDummy;      // 0x50
+    u8 m_bDoor2IsDummy;      // 0x51
+    u8 pad52[0x02];          // 0x52
+    s32 field_54;            // 0x54
+    s32 field_58;            // 0x58
+    s32 field_5C;            // 0x5C
+    s32 m_bRotatedDoor;      // 0x60
+    s32 m_bDeactivated;      // 0x64
+    f32 m_vDir1X;            // 0x68
+    f32 m_vDir1Y;            // 0x6C
+    f32 m_vDir2X;            // 0x70
+    f32 m_vDir2Y;            // 0x74
+    f32 m_fSupZ;             // 0x78
+    u8 pad7C[0x04];          // 0x7C
+    CVector m_vecSSGaragePos; // 0x80
+    u8 pad8C[0x04];          // 0x8C
+    f32 m_fDir1Len;          // 0x90
+    f32 m_fDir2Len;          // 0x94
+    u32 m_nTimeCrusherCraneActivated; // 0x98
+    f32 m_fDoorPos2;         // 0x9C
+    f32 m_fDoorHeight;       // 0xA0
+    f32 m_fDoor1Z;           // 0xA4
+    f32 m_fDoor2Z;           // 0xA8
+    u32 m_nTimeToStartAction; // 0xAC
+    u8 field_B0;             // 0xB0
+    u8 padB1[0x03];          // 0xB1
+    void* m_pTarget;         // 0xB4
+    u8 field_B8;             // 0xB8
+    u8 padB9[0x03];          // 0xB9
+    s32 field_BC;            // 0xBC
+    s32 m_bLocked;           // 0xC0
+    u8 field_C4;             // 0xC4
+    u8 padC5[0x03];          // 0xC5
+    s32 field_C8;            // 0xC8
+    u8 padCC[0x04];          // 0xCC
+};
+
+extern "C" {
+    extern s32 D_0048A688[];
+    extern u32 D_00487450[];
+    extern u16 D_00486468;
+    extern u32 D_00486518;
+    extern u8* D_00489250;
+    extern CPool* D_00487A94;
+    extern CPool* D_00487A98;
+    extern CPool* D_00487AA4;
+    extern CPool* D_00487AAC;
+    extern f32 D_004CD110;
+    extern u8 D_004CD128;
+    extern u32 D_004CD104;
+    extern u32 D_004CD124;
+    extern u8 D_004CD40C;
+    extern s32 D_004CD46C;
+    extern s32 D_004CD478;
+    extern s32 D_004CD47C;
+    extern f32 D_004CD4B4;
+    extern s32 D_0048743C;
+    extern s32 D_00487440;
+    extern s32 D_00487460;
+    extern u32 D_00487464;
+    extern u8 D_00487468;
+    extern u32 D_0048746C;
+    extern void* D_0048A2A0;
+    extern void* D_0048F374;
+    extern f32 D_004C7F70;
+    extern u8 D_004E4910[];
+    extern s32 D_004E49CC;
+    extern u8 D_0050F980[];
+    extern u8 D_00520D60[];
+    extern u8* D_006EDF34;
+    extern u8 D_006F44D0[];
+    extern f32 D_006F4500;
+    extern f32 D_006F4504;
+    extern f32 D_006F4508;
+    extern f32 D_006F450C;
+    extern CGarage* D_006F4CCC;
+    extern CGarage* D_006F4CD0;
+    extern const char D_004C7E48[];
+    extern const char D_004C7E50[];
+    extern const char D_004C7E58[];
+    extern const char D_004C7E60[];
+    extern const char D_004C7E68[];
+    extern const char D_004C7E70[];
+    extern const char D_004C7E78[];
+    extern const char D_004C7E80[];
+    extern const char D_004C7EA8[];
+    extern const char D_004C7EB0[];
+    extern const char D_004C7EB8[];
+    extern const char D_004C7EC0[];
+    extern const char D_004C7ED0[];
+    extern const char D_004C7ED8[];
+    extern const char D_004C7EE0[];
+    extern const char D_004C7EE8[];
+    extern const char D_004C7EF0[];
+    extern const char D_004C7EF8[];
+    extern const char D_004C7F00[];
+    extern const char D_004C7F28[];
+    extern const char D_004C7F68[];
+    extern const char D_004C8008[];
+
+    void FUN_0014df68(void* autoVeh);
+    void FUN_00152398(void* autoVeh);
+    void FUN_00152650(void* autoVeh);
+    void FUN_00152908(void* autoVeh);
+    void FUN_0018f8f8(void* ent);
+    void FUN_0018fa50(void* ent, s32 flag);
+    void FUN_001943b8(void);
+    void FUN_00195880(f32* minPt, f32* maxPt, s16* count, s32 maxCount, void** out, s32 a, s32 b, s32 c);
+    void FUN_00198e30(f32 minX, f32 minY, f32 maxX, f32 maxY);
+    void* FUN_0019c200(void* mem, s32 mi, s32 createdBy);
+    s32 FUN_001a7d68(s32 mi);
+    s32 FUN_001a7e08(s32 mi);
+    s32 FUN_001a7ea0(s32 mi);
+    s32 FUN_001a7f38(s32 mi);
+    s32 FUN_001a7fd0(s32 mi);
+    s32 FUN_001a8068(s32 mi);
+    s32 FUN_001a8100(s32 mi);
+    void FUN_001d7940(f32 range, void* player, s32 a, s32 b, s32 c, s32 d, s32 e);
+    void FUN_001e9078(s32 a, s32 b, f32* pos, f32* dir, s32 c, u32* col, s32 d, s32 e, s32 f);
+    void FUN_0024a150(CVector* out);
+    void* FUN_0024a2d0(void);
+    void* FUN_0024a430(void);
+    void FUN_0024a8c0(void* playerInfo, void* veh);
+    void* FUN_0024ebc8(void* mem, s32 mi, s32 createdBy);
+    s32 FUN_00255da8(void);
+    s32 FUN_0025cf90(void* veh);
+    void FUN_0025d090(const char* key, s32 a, s32 time, s32 b);
+    void FUN_0025d6c8(void);
+    s32 FUN_0025d900(u8 garageType);
+    s32 FUN_0025df78(u8 garageType);
+    s32 FUN_0025e6a0(s16 mi);
+    void* FUN_002852a8(s32 pad);
+    void FUN_0028b0a0(void);
+    void* FUN_002bd148(s32 size);
+    void* FUN_002e62e8(void* mem, s32 mi, s32 createdBy);
+    void FUN_002fa458(f32 a, f32 b, void* audio, s32 c, s32 d);
+    void FUN_002fa808(void* audio, s32 sound, s32 flag);
+    void FUN_0031c180(void* hud, void* text, s32 a, s32 b, s32 c);
+    void* FUN_00335298(void* mem, s32 mi, s32 createdBy);
+    void FUN_00345080(void* bike);
+    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
+    void FUN_003562c0(void* phys, CVector* spd);
+    void FUN_0036d480(void* ent, void* ref);
+    void FUN_0036d4f8(void* ent, void* ref);
+    void FUN_0037c2c8(void* cam);
+    void FUN_003aaed8(void* wanted);
+    void FUN_003b0130(void* msg, s32 time, s32 a, s32 val, s32 b, s32 c, s32 d, s32 e);
+    void FUN_003c3208(void* ent);
+    void FUN_003cb900(s32 mi, s32 a, const char* name);
+    s32 FUN_003cba78(s32 mi);
+    void* FUN_003e68e0(s32 size);
+    s32 FUN_003e69f0(void* veh);
+    void FUN_003e9ec8(void* veh);
+    void FUN_003f3398(void* veh);
+    void FUN_003f3918(void* veh, s32 a);
+    u32 FUN_003f4848(void* door);
+    void* FUN_003f4c68(void* mem, s32 mi, s32 createdBy);
+    void* FUN_003fb1a8(void* gxt, const char* key);
+    void* FUN_003fb340(void* mem);
+    void* FUN_00401b58(void* mem, s32 mi, s32 createdBy);
+    u32 FUN_00408058(void);
+    f32 FUN_004080b8(void);
+    void* FUN_001337f0(void* mem, s32 mi, s32 createdBy, s32 d);
+    f32 FUN_0044a0e0(f32 x);
+    f32 FUN_0044a2d0(f32 x);
+    f32 FUN_0044aa28(f32 a, f32 b);
+    void FUN_00470cf8(void);
+    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void* FUN_00472698(s32 x, s32 y);
+    u8 FUN_00472e20(CPool* pool, void* ent);
+    s32 FUN_00478928(CPool* pool, void* ent);
+    s32 FUN_004789c0(CPool* pool);
+    s32 FUN_004789e0(CPool* pool);
+    u8 FUN_0047fab0(CPool* pool, void* ent);
+
+    CGarage* FUN_0041e658(CGarage* garage);
+    void FUN_0041e738(CGarage* garage);
+    void FUN_0041ea90(CGarage* garage);
+    void FUN_0041fc10(CGarage* garage);
+    void FUN_00420468(CGarage* garage);
+    void FUN_00420860(CGarage* garage);
+    void FUN_00420de8(CGarage* garage);
+    void FUN_00420f78(CGarage* garage);
+    void FUN_00421320(CGarage* garage);
+    void FUN_004219a0(CGarage* garage);
+    void FUN_00421d98(CGarage* garage);
+    void FUN_00421e60(CGarage* garage);
+    void FUN_00421fc0(CGarage* garage);
+    void FUN_00422478(CGarage* garage);
+    void FUN_00422758(CGarage* garage);
+    s32 FUN_00422930(CGarage* garage);
+    s32 FUN_00422b18(f32 margin, CGarage* garage, void* ent);
+    s32 FUN_00422d48(f32 margin, CGarage* garage, void* ent);
+    s32 FUN_00422f40(CGarage* garage);
+    s32 FUN_00423020(CGarage* garage);
+    s32 FUN_00423078(CGarage* garage, void* ent);
+    s32 FUN_00423288(f32 margin, CGarage* garage, void* ent);
+    s32 FUN_00423408(CGarage* garage, void* exc);
+    void FUN_00423628(CGarage* garage, void* exc);
+    s32 FUN_00423978(CGarage* garage, void* exc);
+    s32 FUN_00423b80(CGarage* garage);
+    s32 FUN_00423d78(CGarage* garage, void* exc);
+    void FUN_00423e88(CGarage* garage);
+    void FUN_00423fe8(CGarage* garage);
+    void FUN_00424270(f32 ratio, CGarage* garage, void* door);
+    void FUN_00424350(CGarage* garage);
+    void FUN_00424490(CGarage* garage, s32 force);
+    bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx);
+    s32 FUN_004246c8(CGarage* garage, s32 mi);
+    void FUN_00424790(CGarage* garage);
+    void FUN_004247c0(CGarage* garage);
+    f32 FUN_004247e8(f32 x, f32 y, CGarage* garage);
+    f32 FUN_00424858(f32 x, f32 y, CGarage* garage);
+    void FUN_00424958(CGarage* garage);
+    void FUN_00424c98(CGarage* garage, void** list, s32 isDummy);
+    void FUN_00424e18(CGarage* garage, CStoredCar* cars, s32 maxCars);
+    s32 FUN_00425058(CGarage* garage, CStoredCar* cars);
+    void FUN_004250f8(CGarage* garage);
+    void FUN_00425268(CGarage* garage);
+    void FUN_004254e0(CGarage* garage);
+    void FUN_00425578(CGarage* garage, void* veh);
+    s32 FUN_004256f8(CGarage* garage, const CVector& pos);
+    s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos);
+    s32 FUN_004258a8(CGarage* garage);
+    void FUN_004258c0(CStoredCar* out, void* veh);
+    void* FUN_00425b68(CStoredCar* car);
+}
+
+
+
+static inline u8* GetPoolSlot(CPool* pool, s32 idx, s32 slotSize) {
+    if (idx >= 0 && idx < pool->m_nSize && !(pool->m_byteMap[idx] & 0x80)) {
+        return (u8*)pool->m_pSlots + idx * slotSize;
+    }
+    return NULL;
+}
+
+static inline CVector TransformSphere(const f32* m, const f32* s) {
+    CVector out;
+    out.x = m[0] * s[0] + m[4] * s[1] + m[8] * s[2] + m[12];
+    out.y = m[1] * s[0] + m[5] * s[1] + m[9] * s[2] + m[13];
+    out.z = m[2] * s[0] + m[6] * s[1] + m[10] * s[2] + m[14];
+    return out;
+}
+
+static inline void UpdateDoorRW(u32* door) {
+    u32* rw = (u32*)door[0x10];
+    if (rw != NULL) {
+        rw[0] = door[0];
+        rw[1] = door[1];
+        rw[2] = door[2];
+        rw[4] = door[4];
+        rw[5] = door[5];
+        rw[6] = door[6];
+        rw[8] = door[8];
+        rw[9] = door[9];
+        rw[10] = door[10];
+        rw[12] = door[12];
+        rw[13] = door[13];
+        rw[14] = door[14];
+    }
+    FUN_003c3208(door);
+}
+
+#ifdef NON_MATCHING
+CGarage* FUN_0041e658(CGarage* garage) {
+    u32* p = (u32*)garage;
+    p[0] = 0;
+    garage->m_nMaxStoredCars = 4;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[10] = 0;
+    p[11] = 0;
+    p[12] = 0;
+    p[13] = 0;
+    p[14] = 0;
+    garage->m_eGarageType = 0;
+    garage->m_eGarageState = 0;
+    p[16] = 0;
+    p[17] = 0;
+    p[18] = 0;
+    p[19] = 0;
+    garage->m_bDoor1IsDummy = 0;
+    garage->m_bDoor2IsDummy = 0;
+    p[21] = 0;
+    p[22] = 0;
+    p[23] = 0;
+    p[24] = 0;
+    p[25] = 0;
+    p[26] = 0;
+    p[27] = 0;
+    p[28] = 0;
+    p[29] = 0;
+    p[30] = 0;
+    *(u32*)&garage->m_vecSSGaragePos.x = 0;
+    *(u32*)&garage->m_vecSSGaragePos.z = 0;
+    *(u32*)&garage->m_vecSSGaragePos.y = 0;
+    p[36] = 0;
+    p[37] = 0;
+    p[38] = 0;
+    p[39] = 0;
+    p[40] = 0;
+    p[41] = 0;
+    p[42] = 0;
+    p[43] = 0;
+    garage->field_B0 = 0;
+    p[45] = 0;
+    garage->field_B8 = 0;
+    p[47] = 0;
+    p[48] = 0;
+    garage->field_C4 = 0;
+    p[50] = 0;
+    return garage;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_0041e658);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0041e738(CGarage* garage) {
+    s32 resprayFlag;
+    if (garage->m_eGarageType == 11 || garage->m_eGarageState == 6) {
+        resprayFlag = garage->m_nTargetModelIndex;
+    } else if (garage->m_eGarageState == 7) {
+        resprayFlag = garage->m_nTargetModelIndex;
+    } else if (FUN_0024a430() != NULL && garage->m_bDeactivated == 0) {
+        void* player = FUN_0024a430();
+        if (FUN_00422b18(0.25f, garage, player)) {
+            D_004CD40C = 1;
+            D_006F4CCC = garage;
+        }
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL) {
+            s32 outside = FUN_00422d48(0.0f, garage, veh);
+            if (!outside) {
+                D_006F4CD0 = garage;
+            }
+            if (*(s16*)(veh + 0x56) == 0xF4) {
+                f32 x = *(f32*)(veh + 0x30);
+                f32 y = *(f32*)(veh + 0x34);
+                if (x > garage->m_fInfX - 0.5f && x < garage->m_fSupX + 0.5f &&
+                    y > garage->m_fInfY - 0.5f && y < garage->m_fSupY + 0.5f) {
+                    D_004CD40C = 1;
+                    D_006F4CCC = garage;
+                }
+            }
+        }
+        resprayFlag = garage->m_nTargetModelIndex;
+    } else {
+        resprayFlag = garage->m_nTargetModelIndex;
+    }
+
+    if (resprayFlag != 0 && garage->m_eGarageState == 0) {
+        return;
+    }
+
+    if (garage->m_bDeactivated != 0) {
+        if (garage->m_eGarageState == 3) {
+            u8* player = (u8*)FUN_0024a430();
+            u8* playerVeh = *(u8**)(player + 0x514);
+            if (garage->m_pDoor1 != NULL && playerVeh == (u8*)garage->m_pDoor1) {
+                *(u64*)(playerVeh + 0x48) &= ~0x200ULL;
+            }
+            if (garage->m_pDoor2 != NULL && playerVeh == (u8*)garage->m_pDoor2) {
+                *(u64*)(playerVeh + 0x48) &= ~0x200ULL;
+            }
+        } else if (garage->m_eGarageState == 1) {
+            if (garage->m_pDoor1 != NULL) {
+                *(u64*)((u8*)garage->m_pDoor1 + 0x48) |= 0x200ULL;
+            }
+            if (garage->m_pDoor2 != NULL) {
+                *(u64*)((u8*)garage->m_pDoor2 + 0x48) |= 0x200ULL;
+            }
+        }
+    }
+
+    switch (garage->m_eGarageType) {
+    case 1: FUN_00420468(garage); break;
+    case 2:
+    case 3:
+    case 4: FUN_0041fc10(garage); break;
+    case 5: FUN_0041ea90(garage); break;
+    case 6:
+    case 7:
+    case 8:
+    case 20: FUN_00420860(garage); break;
+    case 9: FUN_00420de8(garage); break;
+    case 10: FUN_00420f78(garage); break;
+    case 11: FUN_00421320(garage); break;
+    case 12:
+    case 19: FUN_004219a0(garage); break;
+    case 13: FUN_00421d98(garage); break;
+    case 14:
+    case 15:
+    case 16:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30: FUN_00421fc0(garage); break;
+    case 17: FUN_00421e60(garage); break;
+    case 18: FUN_00422478(garage); break;
+    case 21: FUN_00422758(garage); break;
+    }
+}
+
+void FUN_0041ea90(CGarage* garage) {
+    switch (garage->m_eGarageState) {
+    case 0: {
+        garage->m_fDoorPos2 = 0.0f;
+        if (D_004CD104 > garage->m_nTimeToStartAction) {
+            garage->m_eGarageState = 3;
+            FUN_002fa808(D_00520D60, 0x41, 1);
+            s32 resprayHappened = 0;
+            u8* player = (u8*)FUN_0024a430();
+            if (*(s32*)(player + 0x920) != 0) {
+                resprayHappened = 1;
+                D_004CD478 += *(s32*)(player + 0x920);
+                *(s32*)(player + 0x904) = *(s32*)(player + 0x900);
+                *(s32*)(player + 0x924) = *(s32*)(player + 0x920);
+                *(u32*)(player + 0x910) = D_004CD104;
+                *(s32*)(player + 0x900) = 0;
+                *(s32*)(player + 0x920) = 0;
+                FUN_003aaed8(player + 0x900);
+            }
+            u8* pad = (u8*)FUN_002852a8(0);
+            *(u16*)(pad + 0x96) &= ~4;
+            *(u64*)(player + 0x918) &= ~0x1000000000000ULL;
+
+            u8* veh = (u8*)FUN_0024a2d0();
+            if (veh != NULL) {
+                s32 vt = *(s32*)(veh + 0x354);
+                if (vt == 0 || vt == 6 || vt == 8 || vt == 9) {
+                    if (*(f32*)(veh + 0x27C) / *(f32*)(veh + 0x278) < 0.97f) {
+                        resprayHappened = 1;
+                    }
+                    *(f32*)(veh + 0x27C) = *(f32*)(veh + 0x278);
+                    if (vt == 6 || vt == 8) {
+                        *(u32*)(veh + 0x604) = 0;
+                        FUN_00345080(veh);
+                    } else if (vt == 0) {
+                        *(u32*)(veh + 0x770) = 0;
+                        FUN_0014df68(veh);
+                        FUN_00152908(veh);
+                        FUN_00152398(veh);
+                        FUN_00152650(veh);
+                    } else if (vt == 9) {
+                        *(u32*)(veh + 0x770) = 0;
+                        void (**vtable)(void*) = *(void (***)(void*))(veh + 0x5C);
+                        vtable[0xEC / 4](veh);
+                    }
+                    *(u32*)(veh + 0x2A0) = 1;
+                    D_004CD47C++;
+                    if (*(f32*)(veh + 0x28) < 0.0f) {
+                        *(f32*)(veh + 0x20) = -*(f32*)(veh + 0x20);
+                        *(f32*)(veh + 0x24) = -*(f32*)(veh + 0x24);
+                        *(f32*)(veh + 0x28) = -*(f32*)(veh + 0x28);
+                        *(f32*)(veh + 0x00) = -*(f32*)(veh + 0x00);
+                        *(f32*)(veh + 0x04) = -*(f32*)(veh + 0x04);
+                        *(f32*)(veh + 0x08) = -*(f32*)(veh + 0x08);
+                    }
+                    s32 changedColor = 0;
+                    if (!(*(u64*)(veh + 0x268) & 1ULL)) {
+                        u16 tries = 0;
+                        s8 origCol = *(s8*)(veh + 0x380);
+                        FUN_003f3398(veh);
+                        changedColor = 1;
+                        while (changedColor && *(s8*)(veh + 0x380) == origCol) {
+                            FUN_003f3398(veh);
+                            tries++;
+                            changedColor = (tries < 10);
+                        }
+                        if (changedColor) {
+                            u32 col32 = *(u32*)(veh + 0x224);
+                            CVector corners[4];
+                            corners[0].x = garage->m_fInfX; corners[0].y = garage->m_fInfY; corners[0].z = 0.0f;
+                            corners[1].x = garage->m_fInfX; corners[1].y = garage->m_fSupY; corners[1].z = 0.0f;
+                            corners[2].x = garage->m_fSupX; corners[2].y = garage->m_fInfY; corners[2].z = 0.0f;
+                            corners[3].x = garage->m_fSupX; corners[3].y = garage->m_fSupY; corners[3].z = 0.0f;
+                            f32 dx = garage->m_fSupX - garage->m_fInfX;
+                            f32 dy = garage->m_fSupY - garage->m_fInfY;
+                            CVector mids[4];
+                            mids[0].x = garage->m_fInfX + dx * 0.5f; mids[0].y = garage->m_fInfY; mids[0].z = 0.0f;
+                            mids[1].x = garage->m_fInfX; mids[1].y = garage->m_fInfY + dy * 0.5f; mids[1].z = 0.0f;
+                            mids[2].x = garage->m_fInfX + dx * 0.5f; mids[2].y = garage->m_fInfY + dy; mids[2].z = 0.0f;
+                            mids[3].x = garage->m_fInfX + dx; mids[3].y = garage->m_fInfY + dy * 0.5f; mids[3].z = 0.0f;
+                            s32 bestC = 0, bestM = 0;
+                            for (s32 k = 1; k < 4; k++) {
+                                f32 cdx = corners[k].x - D_006F4500, cdy = corners[k].y - D_006F4504, cdz = corners[k].z - D_006F4508;
+                                f32 bcdx = corners[bestC].x - D_006F4500, bcdy = corners[bestC].y - D_006F4504, bcdz = corners[bestC].z - D_006F4508;
+                                if (cdx * cdx + cdy * cdy + cdz * cdz < bcdx * bcdx + bcdy * bcdy + bcdz * bcdz) bestC = k;
+                                f32 mdx = mids[k].x - D_006F4500, mdy = mids[k].y - D_006F4504, mdz = mids[k].z - D_006F4508;
+                                f32 bmdx = mids[bestM].x - D_006F4500, bmdy = mids[bestM].y - D_006F4504, bmdz = mids[bestM].z - D_006F4508;
+                                if (mdx * mdx + mdy * mdy + mdz * mdz < bmdx * bmdx + bmdy * bmdy + bmdz * bmdz) bestM = k;
+                            }
+                            f32 vx = mids[bestM].x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+                            f32 vy = mids[bestM].y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+                            f32 vz = mids[bestM].z;
+                            f32 len2 = vx * vx + vy * vy + vz * vz;
+                            if (len2 > 0.0f) {
+                                f32 inv = 1.0f / sqrtf(len2);
+                                vx *= inv; vy *= inv; vz *= inv;
+                            } else {
+                                vx = 1.0f;
+                            }
+                            f32 ox = mids[bestM].x - vx * 0.5f;
+                            f32 oy = mids[bestM].y - vy * 0.5f;
+                            f32 oz = mids[bestM].z - vz * 0.5f;
+                            u32 particleCol = (col32 & 0xFF) | ((col32 >> 8) & 0xFF) << 8 | ((col32 >> 16) & 0xFF) << 16 | 0x96000000;
+                            for (s16 p = 0; p < 200; p++) {
+                                f32 s1 = (FUN_004080b8() * 2.0f - 1.0f);
+                                f32 px = ox + s1 * vy;
+                                f32 py = oy - s1 * vx;
+                                f32 r2 = FUN_004080b8() * -6.4f + 0.4f;
+                                px += r2 * vx;
+                                py += r2 * vy;
+                                f32 pz = garage->m_fInfZ - 0.4f + 0.4f * FUN_004080b8();
+                                f32 pos[3] = { px, py, pz };
+                                f32 dir[3] = { vx * 0.04f, vy * 0.04f, vz * 0.04f };
+                                FUN_001e9078(0, 0x18, pos, dir, 0, &particleCol, 0, 0, 0);
+                            }
+                        }
+                    }
+                    FUN_00425578(garage, veh);
+                }
+            }
+            if (resprayHappened == 0) {
+                if (changedColor) {
+                    if (FUN_00408058() & 1) {
+                        FUN_0025d090(D_004C7E78, -1, 4000, -1);
+                    } else {
+                        FUN_0025d090(D_004C7E80, -1, 4000, -1);
+                    }
+                }
+            } else {
+                const char* msg;
+                if (D_00487440 == 0) {
+                    D_004CD4B4 += 100.0f;
+                    s32* money = (s32*)(&D_004E49CC + D_004CD128 * 100);
+                    *money -= 100;
+                    if (*money < 0) *money = 0;
+                    u8* v = (u8*)FUN_0024a2d0();
+                    msg = (v == NULL || *(s32*)(v + 0x354) != 8) ? D_004C7E60 : D_004C7E58;
+                } else {
+                    u8* v = (u8*)FUN_0024a2d0();
+                    msg = (v == NULL || *(s32*)(v + 0x354) != 8) ? D_004C7E70 : D_004C7E68;
+                }
+                FUN_0025d090(msg, -1, 4000, -1);
+            }
+            garage->m_bResprayHappened = 1;
+        }
+        break;
+    }
+    case 1: {
+        garage->m_fDoorPos2 = garage->m_fDoorHeight;
+        if (FUN_00422930(garage)) {
+            void* veh = FUN_0024a2d0();
+            if (!FUN_0025cf90(veh)) {
+                FUN_0025d090(D_004C7E50, -1, 4000, -1);
+                garage->m_eGarageState = 4;
+                FUN_002fa808(D_00520D60, 0x40, 1);
+            } else {
+                s32 money = *(s32*)(&D_004E49CC + D_004CD128 * 100);
+                if (money < 100 && D_00487440 == 0) {
+                    u8* v = (u8*)FUN_0024a2d0();
+                    u8* p = (u8*)FUN_0024a430();
+                    if (*(f32*)(v + 0x27C) / *(f32*)(v + 0x278) < 0.97f || *(s32*)(p + 0x920) != 0) {
+                        FUN_0025d090(D_004C7E48, -1, 4000, -1);
+                        garage->m_eGarageState = 4;
+                        FUN_002fa808(D_00520D60, 0x3F, 1);
+                        goto check_stream;
+                    }
+                }
+                garage->m_eGarageState = 2;
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) |= 4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+            }
+        }
+    check_stream:
+        u8* v = (u8*)FUN_0024a2d0();
+        if (v == NULL) return;
+        if (FUN_004247e8(*(f32*)(v + 0x30), *(f32*)(v + 0x34), garage) >= 64.0f) return;
+        break;
+    }
+    case 2: {
+        void* veh = FUN_0024a2d0();
+        if (veh != NULL) {
+            FUN_00423628(garage, veh);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            garage->m_eGarageState = 0;
+            garage->m_nTimeToStartAction = D_004CD104 + 2000;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            FUN_0028b0a0();
+        }
+        FUN_00423fe8(garage);
+        u8* v = (u8*)FUN_0024a2d0();
+        if (v != NULL) {
+            s32 vt = *(s32*)(v + 0x354);
+            if (vt == 6 || vt == 8) {
+                *(u32*)(v + 0x604) = 0;
+            } else if (vt == 0 || vt == 9) {
+                *(u32*)(v + 0x770) = 0;
+            }
+            *(u8*)(v + 0x273) = 1;
+        }
+        break;
+    }
+    case 3: {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 4;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+        return;
+    }
+    case 4: {
+        u8* v = (u8*)FUN_0024a2d0();
+        if (v != NULL) {
+            *(u8*)(v + 0x273) = 0;
+        }
+        if (FUN_00423020(garage)) {
+            garage->m_eGarageState = 1;
+        }
+    }
+    default:
+        return;
+    }
+    FUN_00198e30(garage->m_fInfX - 50.0f, garage->m_fInfY - 50.0f,
+                 garage->m_fSupX + 50.0f, garage->m_fSupY + 50.0f);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_0041e738);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_0041ea90);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages", func_0041FC08);
+
+#ifdef NON_MATCHING
+void FUN_0041fc10(CGarage* garage) {
+    if (garage->m_bLocked != 0) {
+        FUN_00423fe8(garage);
+        return;
+    }
+    switch (garage->m_eGarageState) {
+    case 0: {
+        if (D_004CD104 <= garage->m_nTimeToStartAction) return;
+        u8 type = garage->m_eGarageType;
+        if (type == 4 && !FUN_003cba78(0x16B)) {
+            FUN_003cb900(0x16B, 1, D_004C7EC0);
+            return;
+        }
+        if (type == 3) {
+            FUN_002fa808(D_00520D60, 0x44, 1);
+        } else if (type == 2) {
+            FUN_002fa808(D_00520D60, 0x43, 1);
+        } else if (type == 4) {
+            FUN_002fa808(D_00520D60, 0x45, 1);
+        }
+        garage->m_eGarageState = 3;
+        if (D_0048743C == 0) {
+            s32* money = (s32*)(&D_004E49CC + D_004CD128 * 100);
+            *money -= 500;
+            if (*money < 0) *money = 0;
+        }
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL && *(s32*)(veh + 0x354) == 0) {
+            u64 bType = (u64)((s32)(garage->m_eGarageType - 1) & 7);
+            *(u64*)(veh + 0x708) = (*(u64*)(veh + 0x708) & ~0x70000000000ULL) | (bType << 0x28);
+            *(void**)(veh + 0x710) = FUN_0024a430();
+            for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+                u8* v = GetPoolSlot(D_00487A98, i, 0x8C0);
+                if (v != NULL && *(s32*)(v + 0x354) == 0 &&
+                    (((*(s64*)(v + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5) {
+                    *(u32*)(v + 0x710) = 0;
+                    *(u32*)(v + 0x294) = 0;
+                }
+            }
+            if (garage->m_eGarageType == 4) {
+                FUN_0025d6c8();
+            }
+            D_004CD46C += 10;
+        }
+        type = garage->m_eGarageType;
+        if (type == 3) {
+            u8* pad = (u8*)FUN_002852a8(0);
+            u16 mode = *(u16*)(pad + 0x92);
+            const char* k = (mode < 2) ? D_004C7EE0 : (mode <= 3 ? D_004C7EE8 : NULL);
+            if (k != NULL) {
+                if (D_0048F374 == NULL) FUN_00470cf8();
+                if (D_0048A2A0 == NULL) D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, k), 0, 0, 1);
+            }
+        } else if (type == 2) {
+            u8* pad = (u8*)FUN_002852a8(0);
+            u16 mode = *(u16*)(pad + 0x92);
+            const char* k = (mode < 2) ? D_004C7ED0 : (mode <= 3 ? D_004C7ED8 : NULL);
+            if (k != NULL) {
+                if (D_0048F374 == NULL) FUN_00470cf8();
+                if (D_0048A2A0 == NULL) D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, k), 0, 0, 1);
+            }
+        } else if (type == 4) {
+            if (D_0048F374 == NULL) FUN_00470cf8();
+            if (D_0048A2A0 == NULL) D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004C7EF0), 0, 0, 1);
+        }
+        FUN_0025d090(D_0048743C == 0 ? D_004C7EF8 : D_004C7F00, -1, 4000, -1);
+        u8* pad = (u8*)FUN_002852a8(0);
+        *(u16*)(pad + 0x96) &= ~4;
+        u8* p = (u8*)FUN_0024a430();
+        *(u64*)(p + 0x918) &= ~0x1000000000000ULL;
+        break;
+    }
+    case 1: {
+        FUN_00423fe8(garage);
+        if (!FUN_00422930(garage)) return;
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (*(s32*)(veh + 0x354) == 0) {
+            if (veh == NULL || (*(u64*)(veh + 0x708) & 0x70000000000ULL)) {
+                FUN_0025d090(D_004C7EB8, -1, 4000, -1);
+                garage->m_eGarageState = 4;
+                FUN_002fa808(D_00520D60, 0x42, 1);
+            } else if (D_0048743C != 0 || *(s32*)(&D_004E49CC + D_004CD128 * 100) >= 500) {
+                garage->m_eGarageState = 2;
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) |= 4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+            } else {
+                FUN_0025d090(D_004C7EB0, -1, 4000, -1);
+                garage->m_eGarageState = 4;
+                FUN_002fa808(D_00520D60, 0x3F, 1);
+            }
+        } else {
+            FUN_0025d090(D_004C7EA8, -1, 4000, -1);
+            garage->m_eGarageState = 4;
+            FUN_002fa808(D_00520D60, 0x42, 1);
+        }
+        break;
+    }
+    case 2: {
+        void* veh = FUN_0024a2d0();
+        if (veh != NULL) FUN_00423628(garage, veh);
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            garage->m_eGarageState = 0;
+            garage->m_nTimeToStartAction = D_004CD104 + 2000;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+        }
+        u8* v = (u8*)FUN_0024a2d0();
+        if (v != NULL) *(u8*)(v + 0x273) = 1;
+        FUN_00423fe8(garage);
+        if (garage->m_eGarageType == 4) {
+            FUN_003cb900(0x16B, 1, D_004C7EC0);
+        }
+        break;
+    }
+    case 3: {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 4;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+        break;
+    }
+    case 4: {
+        u8* v = (u8*)FUN_0024a2d0();
+        if (v != NULL) *(u8*)(v + 0x273) = 0;
+        if (FUN_00423020(garage)) {
+            garage->m_eGarageState = 1;
+        }
+        break;
+    }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_0041fc10);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00420468(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        CVector pos;
+        FUN_0024a150(&pos);
+        f32 dx = pos.x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dy = pos.y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        if (dx * dx + dy * dy > 900.0f) {
+            if ((D_004CD124 & 0x1F) == 0 && !FUN_00423408(garage, NULL)) {
+                garage->m_bClosingWithoutTargetCar = 1;
+                garage->m_eGarageState = 2;
+            }
+        } else if (garage->m_pTarget != NULL && FUN_00422b18(0.0f, garage, garage->m_pTarget)) {
+            if (FUN_00422d48(2.0f, garage, FUN_0024a430())) {
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) |= 4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+                garage->m_eGarageState = 2;
+                garage->m_bClosingWithoutTargetCar = 0;
+            }
+        }
+    } else if (state == 0) {
+        void* veh = FUN_0024a2d0();
+        if (veh == garage->m_pTarget && veh != NULL) {
+            u8* v = (u8*)veh;
+            if (FUN_004247e8(*(f32*)(v + 0x30), *(f32*)(v + 0x34), garage) < 64.0f) {
+                garage->m_eGarageState = 3;
+            }
+        }
+    } else if (state == 2) {
+        if (garage->m_pTarget != NULL) {
+            FUN_00423628(garage, garage->m_pTarget);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (!FUN_00422d48(1.0f, garage, FUN_0024a430())) {
+            garage->m_eGarageState = 3;
+        } else if (garage->m_fDoorPos2 == 0.0f) {
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            if (garage->m_bClosingWithoutTargetCar == 0) {
+                if (garage->m_pTarget == NULL) {
+                    garage->m_eGarageState = 0;
+                } else {
+                    garage->m_eGarageState = 5;
+                    FUN_003e9ec8(garage->m_pTarget);
+                    garage->m_pTarget = NULL;
+                }
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) &= ~4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) &= ~0x1000000000000ULL;
+            } else {
+                garage->m_eGarageState = 0;
+            }
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+void FUN_00420860(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL && FUN_00424648(garage, *(s16*)(veh + 0x56), 0, 0)) {
+            garage->m_pTarget = veh;
+            FUN_0036d480(veh, &garage->m_pTarget);
+        }
+        CVector pos;
+        FUN_0024a150(&pos);
+        f32 dx = pos.x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dy = pos.y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        if (dx < 0.0f) dx = -dx;
+        if (dy < 0.0f) dy = -dy;
+        if (dx > 40.0f || dy > 40.0f || pos.z > garage->m_fSupZ) {
+            garage->m_pTarget = NULL;
+            garage->m_eGarageState = 2;
+            return;
+        }
+        if (garage->m_pTarget == NULL || FUN_0024a2d0() != NULL) return;
+        if (!FUN_00422b18(0.0f, garage, garage->m_pTarget)) return;
+        if (!FUN_00422d48(2.0f, garage, FUN_0024a430())) return;
+
+        u8* t = (u8*)garage->m_pTarget;
+        s32 vt = *(s32*)(t + 0x354);
+        bool ready = false;
+        if (vt == 6 || vt == 8) {
+            if (!(*(u64*)(t + 0x588) & 0x800000000ULL) && *(f32*)(t + 0x604) == 0.0f) {
+                ready = true;
+            }
+        } else if ((vt == 9 || vt == 0) && FUN_003f4848(t + 0x3B0) <= 0xE1 && *(f32*)(t + 0x770) == 0.0f) {
+            ready = true;
+        }
+        if (ready && (((*(s64*)(t + 0x48) << 0x1C) >> 0x20) & 0x1F) != 5) {
+            u8* pad = (u8*)FUN_002852a8(0);
+            *(u16*)(pad + 0x96) |= 4;
+            u8* p = (u8*)FUN_0024a430();
+            *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+            garage->m_eGarageState = 2;
+            FUN_0037c2c8(D_006F44D0);
+        }
+    } else if (state == 2) {
+        if (garage->m_pTarget != NULL) {
+            FUN_00423628(garage, garage->m_pTarget);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            garage->m_eGarageState = 0;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            if (garage->m_pTarget != NULL) {
+                FUN_004246c8(garage, *(s16*)((u8*)garage->m_pTarget + 0x56));
+                FUN_003e9ec8(garage->m_pTarget);
+                garage->m_pTarget = NULL;
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) &= ~4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) &= ~0x1000000000000ULL;
+            }
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL && FUN_00424648(garage, *(s16*)(veh + 0x56), 0, 0)) {
+            garage->m_pTarget = veh;
+            FUN_0036d480(veh, &garage->m_pTarget);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 0) {
+        if (FUN_00255da8()) {
+            garage->m_pTarget = NULL;
+            return;
+        }
+        if (!FUN_00422d48(0.0f, garage, FUN_0024a430())) {
+            garage->m_eGarageState = 3;
+        }
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL &&
+            FUN_00424858(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), garage) < 64.0f &&
+            *(f32*)(veh + 0x38) < garage->m_fSupZ &&
+            FUN_00424648(garage, *(s16*)(veh + 0x56), 0, 0) &&
+            *(s8*)(veh + 0x264) != 2) {
+            garage->m_eGarageState = 3;
+        }
+        garage->m_pTarget = NULL;
+    }
+}
+
+void FUN_00420de8(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        if (FUN_00422f40(garage)) {
+            garage->m_eGarageState = 2;
+        }
+    } else if (state == 2) {
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            garage->m_eGarageState = 0;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+        }
+        FUN_00423fe8(garage);
+        if (!FUN_00422f40(garage)) {
+            garage->m_eGarageState = 3;
+        }
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+void FUN_00420f78(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        if (garage->field_0C == NULL) return;
+        u8* crate = (u8*)garage->field_0C;
+        u8* veh = *(u8**)(crate + 0x80);
+        if (veh != NULL && FUN_00422b18(0.0f, garage, veh)) {
+            if (garage->field_08 != NULL) {
+                FUN_0036d4f8(garage->field_08, &garage->field_08);
+            }
+            garage->field_08 = *(void**)(crate + 0x80);
+            if (garage->field_08 == NULL) return;
+            FUN_0036d480(garage->field_08, &garage->field_08);
+        } else {
+            if (garage->field_08 != NULL) {
+                FUN_0036d4f8(garage->field_08, &garage->field_08);
+            }
+            garage->field_08 = NULL;
+        }
+        if (garage->field_08 != NULL && FUN_0024a2d0() == NULL &&
+            garage->field_08 == *(void**)(crate + 0x80)) {
+            if (FUN_00422d48(6.0f, garage, FUN_0024a430())) {
+                u8* player = (u8*)FUN_0024a430();
+                if (*(f32*)(player + 0x4E4) > 0.0f) {
+                    if (garage->field_08 != NULL) {
+                        FUN_0036d4f8(garage->field_08, &garage->field_08);
+                    }
+                    FUN_0018fa50(garage->field_08, 0);
+                    if (garage->field_08 != NULL) {
+                        void (**vtable)(void*, s32) = *(void (***)(void*, s32))((u8*)garage->field_08 + 0x5C);
+                        vtable[4](garage->field_08, 3);
+                    }
+                    garage->field_08 = NULL;
+                    garage->field_C8 = 1;
+                    garage->field_0C = NULL;
+                    garage->field_BC = 1;
+                }
+            }
+        }
+    } else if (state == 0) {
+        if (*(u16*)(D_006EDF34 + 0x3C) != (u16)garage->field_C4) return;
+        u8* p = (u8*)FUN_0024a430();
+        if (FUN_004247e8(*(f32*)(p + 0x30), *(f32*)(p + 0x34), garage) > 100.0f) {
+            garage->m_eGarageState = 3;
+        }
+    } else if (state == 2) {
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            if (*(u16*)(D_006EDF34 + 0x3C) == (u16)garage->field_C4 &&
+                garage->field_08 != NULL && *(void**)((u8*)garage->field_0C + 0x80) != NULL &&
+                FUN_00422b18(0.0f, garage, garage->field_08)) {
+                FUN_0036d4f8(garage->field_08, &garage->field_08);
+                FUN_0018fa50(garage->field_08, 1);
+                void (**vtable)(void*, s32) = *(void (***)(void*, s32))((u8*)garage->field_08 + 0x5C);
+                vtable[4](garage->field_08, 3);
+                garage->field_08 = NULL;
+                garage->field_BC = 1;
+                garage->field_0C = NULL;
+            }
+            garage->m_eGarageState = 0;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->field_C8 = 0;
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00420468);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00420860);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00420de8);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00420f78);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00421320(CGarage* garage) {
+    switch (garage->m_eGarageState) {
+    case 1: {
+        s32 n = D_00487A98->m_nSize;
+        s32 start = ((D_004CD124 & 7) * n) >> 3;
+        s32 end = (((D_004CD124 & 7) + 1) * n) >> 3;
+        for (s32 i = start; i < end; i++) {
+            u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+            if (veh != NULL) {
+                s32 vt = *(s32*)(veh + 0x354);
+                if ((vt == 0 || vt == 6 || vt == 9) && FUN_00422b18(0.0f, garage, veh)) {
+                    garage->m_eGarageState = 7;
+                    garage->m_nTimeCrusherCraneActivated = D_004CD104;
+                    garage->m_pTarget = veh;
+                    FUN_0036d480(veh, &garage->m_pTarget);
+                }
+            }
+        }
+        break;
+    }
+    case 2: {
+        u8* t = (u8*)garage->m_pTarget;
+        if (t == NULL) {
+            garage->m_eGarageState = 3;
+        } else {
+            f32 pos = garage->m_fDoorPos2 - D_004CD110 * 0.005f;
+            if (pos < 0.0f) pos = 0.0f;
+            garage->m_fDoorPos2 = pos;
+            if (pos < 1.2566371f) {
+                *(u64*)(t + 0x48) &= ~0x200ULL;
+                *(u64*)(t + 0xE8) &= ~0x200000000ULL;
+                FUN_00356288(0.0f, 0.0f, 0.0f, t);
+            } else {
+                f32 f = FUN_0044aa28(0.8f, D_004CD110);
+                CVector spd;
+                spd.x = f * *(f32*)(t + 0x140);
+                spd.y = f * *(f32*)(t + 0x144);
+                spd.z = f * *(f32*)(t + 0x148);
+                FUN_003562c0(t, &spd);
+            }
+            if (garage->m_fDoorPos2 == 0.0f) {
+                D_00487460 = FUN_00478928(D_00487A98, t);
+                u32 val = *(u32*)(*(u8**)(t + 0x160) + 0x90);
+                f32 reward = (f32)val * *(f32*)(t + 0x27C) * 2e-6f + 25.0f;
+                if (reward > 125.0f) reward = 125.0f;
+                s32 money = (s32)reward * D_00487468;
+                *(s32*)(&D_004E49CC + D_004CD128 * 100) += money;
+                if (D_0048A2A0 == NULL) D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                FUN_003b0130(FUN_003fb1a8(D_0048A2A0, D_004C7F28), 5000, 1, money, -1, -1, -1, -1);
+                FUN_003e9ec8(t);
+                garage->m_pTarget = NULL;
+                garage->m_eGarageState = 6;
+                garage->m_nTimeToStartAction = D_004CD104 + 3000;
+                FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            }
+        }
+        FUN_00424350(garage);
+        break;
+    }
+    case 3: {
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * 0.005f;
+        if (pos > 1.5707964f) pos = 1.5707964f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 1.5707964f) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00424350(garage);
+        break;
+    }
+    case 6:
+        if (D_004CD104 > garage->m_nTimeToStartAction) {
+            garage->m_eGarageState = 3;
+        }
+        break;
+    case 7:
+        if (garage->m_pTarget == NULL) {
+            garage->m_eGarageState = 3;
+        } else if ((f32)(D_004CD104 - garage->m_nTimeCrusherCraneActivated) > 3000.0f) {
+            garage->m_eGarageState = 2;
+        }
+        break;
+    }
+    if ((D_004CD124 & 0x1F) == 0x17) {
+        CVector pos;
+        FUN_0024a150(&pos);
+        if (pos.x > garage->m_fInfX && pos.x < garage->m_fSupX &&
+            pos.y > garage->m_fInfY && pos.y < garage->m_fSupY &&
+            pos.z > garage->m_fInfZ - 1.0f && pos.z < garage->m_fSupZ) {
+            FUN_001d7940(300.0f, FUN_0024a430(), 0, 0x2A, 0, 0, 0);
+        }
+    }
+}
+
+void FUN_004219a0(CGarage* garage) {
+    switch (garage->m_eGarageState) {
+    case 0: {
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh == garage->m_pTarget && veh != NULL) {
+            if (FUN_004247e8(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), garage) < 289.0f) {
+                garage->m_eGarageState = 3;
+            }
+        }
+        break;
+    }
+    case 1: {
+        FUN_00423fe8(garage);
+        CVector pos;
+        FUN_0024a150(&pos);
+        f32 dx = pos.x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dy = pos.y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        if (dx * dx + dy * dy > 900.0f || garage->m_pTarget == NULL) {
+            if ((D_004CD124 & 0x1F) == 0 && !FUN_00423408(garage, NULL)) {
+                garage->m_bClosingWithoutTargetCar = 1;
+                garage->m_eGarageState = 2;
+            }
+        } else if (garage->m_pTarget == FUN_0024a2d0() && FUN_00422930(garage) && !FUN_00423b80(garage)) {
+            u8* pad = (u8*)FUN_002852a8(0);
+            *(u16*)(pad + 0x96) |= 4;
+            u8* p = (u8*)FUN_0024a430();
+            *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+            garage->m_eGarageState = 2;
+            garage->m_bClosingWithoutTargetCar = 0;
+        }
+        break;
+    }
+    case 2: {
+        if (garage->m_pTarget != NULL) {
+            FUN_00423628(garage, garage->m_pTarget);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            if (garage->m_bClosingWithoutTargetCar == 0) {
+                if (garage->m_pTarget == NULL) {
+                    garage->m_eGarageState = 0;
+                } else {
+                    garage->m_eGarageState = 5;
+                    garage->m_pTarget = NULL;
+                    garage->m_nTimeToStartAction = D_004CD104 + 2000;
+                }
+                u8* pad = (u8*)FUN_002852a8(0);
+                *(u16*)(pad + 0x96) &= ~4;
+                u8* p = (u8*)FUN_0024a430();
+                *(u64*)(p + 0x918) &= ~0x1000000000000ULL;
+            } else {
+                garage->m_eGarageState = 0;
+            }
+        }
+        FUN_00423fe8(garage);
+        break;
+    }
+    case 3: {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+        break;
+    }
+    case 5:
+        if (garage->m_eGarageType == 12 && D_004CD104 > garage->m_nTimeToStartAction) {
+            garage->m_eGarageState = 3;
+        }
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00421320);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004219a0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00421d98(CGarage* garage) {
+    if (garage->m_eGarageState == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+void FUN_00421e60(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 2) {
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            garage->m_eGarageState = 0;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00421d98);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00421e60);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages", func_00421FB8);
+
+#ifdef NON_MATCHING
+void FUN_00421fc0(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        CVector pos;
+        FUN_0024a150(&pos);
+        f32 dist = FUN_004247e8(pos.x, pos.y, garage);
+        if ((dist <= 225.0f && (dist <= 10.24f || FUN_0024a2d0() != NULL)) || FUN_00423b80(garage)) {
+            if (FUN_0024a2d0() != NULL) {
+                if (FUN_00423d78(garage, FUN_0024a2d0()) >= FUN_004258a8(garage)) {
+                    garage->m_eGarageState = 2;
+                    return;
+                }
+            }
+            if (dist > 4900.0f) {
+                garage->m_eGarageState = 2;
+                FUN_00423e88(garage);
+            }
+        } else {
+            garage->m_eGarageState = 2;
+        }
+    } else if (state == 2) {
+        f32 spd = garage->m_bRotatedDoor ? 0.034f : 0.068f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (!FUN_00423020(garage)) {
+            garage->m_eGarageState = 3;
+        } else if (garage->m_fDoorPos2 == 0.0f) {
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            garage->m_eGarageState = 0;
+            s32 idx = FUN_0025df78(garage->m_eGarageType);
+            FUN_00424e18(garage, (CStoredCar*)(D_0050F980 + idx * 0xC0), 4);
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.0255f : 0.0595f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 0) {
+        f32 dist;
+        if (*(u32*)(&D_004E4910[D_004CD128 * 400]) == 0) {
+            dist = D_004C7F70;
+        } else {
+            CVector pos;
+            FUN_0024a150(&pos);
+            dist = FUN_004247e8(pos.x, pos.y, garage);
+        }
+        if (dist >= 7.84f && (dist >= 100.0f || FUN_0024a2d0() == NULL)) {
+            return;
+        }
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL && FUN_0025d900(garage->m_eGarageType) >= FUN_004258a8(garage)) {
+            if (garage->m_pDoor1 != NULL) {
+                f32* d1 = (f32*)garage->m_pDoor1;
+                f32 dx = d1[12] - *(f32*)(veh + 0x30);
+                f32 dy = d1[13] - *(f32*)(veh + 0x34);
+                if (dx * dx + dy * dy < 25.0f && (D_004CD104 - D_00487464) >= 0x4651) {
+                    if (D_0048F374 == NULL) FUN_00470cf8();
+                    if (D_0048A2A0 == NULL) D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                    FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004C7F68), 0, 0, 1);
+                    D_00487464 = D_004CD104;
+                }
+            }
+            return;
+        }
+        s32 idx = FUN_0025df78(garage->m_eGarageType);
+        if (FUN_00425058(garage, (CStoredCar*)(D_0050F980 + idx * 0xC0))) {
+            garage->m_eGarageState = 3;
+        }
+    }
+}
+
+void FUN_00422478(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        CVector pos;
+        FUN_0024a150(&pos);
+        f32 dx = pos.x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dy = pos.y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        if (dx * dx + dy * dy > 900.0f && garage->m_pTarget != NULL && FUN_00422d48(0.0f, garage, garage->m_pTarget)) {
+            garage->m_bClosingWithoutTargetCar = 1;
+            garage->m_eGarageState = 2;
+        }
+    } else if (state == 0) {
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh == garage->m_pTarget && veh != NULL) {
+            if (FUN_004247e8(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), garage) < 64.0f) {
+                garage->m_eGarageState = 3;
+            }
+        }
+    } else if (state == 2) {
+        if (garage->m_pTarget != NULL) {
+            FUN_00423628(garage, garage->m_pTarget);
+        }
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            garage->m_eGarageState = 0;
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+void FUN_00422758(CGarage* garage) {
+    u8 state = garage->m_eGarageState;
+    if (state == 1) {
+        if (garage->m_pTarget != NULL &&
+            FUN_00422b18(0.0f, garage, garage->m_pTarget) &&
+            !FUN_00423b80(garage) &&
+            FUN_00423020(garage)) {
+            u8* pad = (u8*)FUN_002852a8(0);
+            *(u16*)(pad + 0x96) |= 4;
+            garage->m_eGarageState = 2;
+            garage->m_bClosingWithoutTargetCar = 0;
+        }
+    } else if (state == 2) {
+        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
+        if (pos < 0.0f) pos = 0.0f;
+        garage->m_fDoorPos2 = pos;
+        if (pos == 0.0f) {
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
+            garage->m_eGarageState = 0;
+            u8* pad = (u8*)FUN_002852a8(0);
+            *(u16*)(pad + 0x96) &= ~4;
+        }
+        FUN_00423fe8(garage);
+    } else if (state == 3) {
+        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
+        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        garage->m_fDoorPos2 = pos;
+        if (pos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = 1;
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
+        }
+        FUN_00423fe8(garage);
+    }
+}
+
+s32 FUN_00422930(CGarage* garage) {
+    u8* veh = (u8*)FUN_0024a2d0();
+    if (veh != NULL) {
+        s32 vt = *(s32*)(veh + 0x354);
+        if (vt == 0 || vt == 6 || vt == 9 || vt == 8 || vt == 4 || vt == 5) {
+            u8* p = (u8*)FUN_0024a430();
+            if (*(s32*)(p + 0x8C4) == 0x37 && *(s32*)(p + 0x8A4) != 0x10) {
+                f32 x = *(f32*)(veh + 0x30);
+                f32 y = *(f32*)(veh + 0x34);
+                if (x >= garage->m_fInfX && x <= garage->m_fSupX &&
+                    y >= garage->m_fInfY && y <= garage->m_fSupY) {
+                    f32 vx = *(f32*)(veh + 0x140); if (vx < 0.0f) vx = -vx;
+                    f32 vy = *(f32*)(veh + 0x144); if (vy < 0.0f) vy = -vy;
+                    f32 vz = *(f32*)(veh + 0x148); if (vz < 0.0f) vz = -vz;
+                    if (vx <= 0.01f && vy <= 0.01f && vz <= 0.01f &&
+                        vx * vx + vy * vy + vz * vz <= 0.0001f) {
+                        return FUN_00422b18(0.0f, garage, veh);
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+s32 FUN_00422b18(f32 margin, CGarage* garage, void* ent) {
+    f32* m = (f32*)ent;
+    s16 mi = *(s16*)((u8*)ent + 0x56);
+    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+    if (m[12] < garage->m_fInfX - margin || m[12] > garage->m_fSupX + margin) return 0;
+    if (m[13] < garage->m_fInfY - margin || m[13] > garage->m_fSupY + margin) return 0;
+    if (m[14] < garage->m_fInfZ - margin || m[14] > garage->m_fSupZ + margin) return 0;
+    s32 n = *(u8*)(col + 0x34);
+    u8* spheres = *(u8**)(col + 0x38);
+    for (s32 i = 0; i < n; i++) {
+        f32* s = (f32*)(spheres + i * 0x20);
+        CVector pos = TransformSphere(m, s);
+        if (FUN_004257c8(margin - s[3], garage, pos) != 1) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00421fc0);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422478);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422758);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422930);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422b18);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages", func_00422D40);
+
+#ifdef NON_MATCHING
+s32 FUN_00422d48(f32 margin, CGarage* garage, void* ent) {
+    f32* m = (f32*)ent;
+    if (m[12] > garage->m_fInfX - margin && m[12] < garage->m_fSupX + margin &&
+        m[13] > garage->m_fInfY - margin && m[13] < garage->m_fSupY + margin) {
+        return 0;
+    }
+    s16 mi = *(s16*)((u8*)ent + 0x56);
+    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+    s32 n = *(u8*)(col + 0x34);
+    u8* spheres = *(u8**)(col + 0x38);
+    for (s32 i = 0; i < n; i++) {
+        f32* s = (f32*)(spheres + i * 0x20);
+        CVector pos = TransformSphere(m, s);
+        if (FUN_004257c8(margin + s[3], garage, pos)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+
+
+s32 FUN_00422f40(CGarage* garage) {
+    f32 minPt[3] = { garage->m_fInfX, garage->m_fInfY, garage->m_fInfZ };
+    f32 maxPt[3] = { garage->m_fSupX, garage->m_fSupY, garage->m_fSupZ };
+    s16 count;
+    void* out[16];
+    FUN_00195880(minPt, maxPt, &count, 16, out, 0, 1, 1);
+    for (s16 i = 0; i < count; i++) {
+        if (FUN_00423078(garage, out[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422d48);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422f40);
+#endif
+
+s32 FUN_00423020(CGarage* garage) {
+    void* ent = FUN_0024a2d0();
+    if (ent == NULL) {
+        ent = FUN_0024a430();
+    } else {
+        ent = FUN_0024a2d0();
+    }
+    return FUN_00422d48(0.0f, garage, ent);
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00423078(CGarage* garage, void* ent) {
+    f32* m = (f32*)ent;
+    s16 mi = *(s16*)((u8*)ent + 0x56);
+    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+    f32 r = *(f32*)(col + 0x0C);
+    if (m[12] < garage->m_fInfX - r || m[12] > garage->m_fSupX + r) return 0;
+    if (m[13] < garage->m_fInfY - r || m[13] > garage->m_fSupY + r) return 0;
+    if (m[14] < garage->m_fInfZ - r || m[14] > garage->m_fSupZ + r) return 0;
+    s32 n = *(u8*)(col + 0x34);
+    u8* spheres = *(u8**)(col + 0x38);
+    for (s32 i = 0; i < n; i++) {
+        f32* s = (f32*)(spheres + i * 0x20);
+        CVector pos = TransformSphere(m, s);
+        if (FUN_004257c8(s[3], garage, pos)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 FUN_00423288(f32 margin, CGarage* garage, void* ent) {
+    f32* m = (f32*)ent;
+    s16 mi = *(s16*)((u8*)ent + 0x56);
+    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+    s32 n = *(u8*)(col + 0x34);
+    u8* spheres = *(u8**)(col + 0x38);
+    for (s32 i = 0; i < n; i++) {
+        f32* s = (f32*)(spheres + i * 0x20);
+        CVector pos = TransformSphere(m, s);
+        if (FUN_004257c8(margin + s[3], garage, pos) != 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 FUN_00423408(CGarage* garage, void* exc) {
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL && veh != exc) {
+            if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) != 5 && FUN_00423078(garage, veh)) {
+                s16 mi = *(s16*)(veh + 0x56);
+                u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+                s32 n = *(u8*)(col + 0x34);
+                u8* spheres = *(u8**)(col + 0x38);
+                for (s32 j = 0; j < n; j++) {
+                    f32* s = (f32*)(spheres + j * 0x20);
+                    CVector pos = TransformSphere((f32*)veh, s);
+                    if (FUN_004257c8(s[3], garage, pos)) {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+void FUN_00423628(CGarage* garage, void* exc) {
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL && veh != exc && FUN_00423078(garage, veh)) {
+            s16 mi = *(s16*)(veh + 0x56);
+            u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+            s32 n = *(u8*)(col + 0x34);
+            u8* spheres = *(u8**)(col + 0x38);
+            for (s32 j = 0; j < n; j++) {
+                f32* s = (f32*)(spheres + j * 0x20);
+                CVector pos = TransformSphere((f32*)veh, s);
+                if (FUN_004257c8(0.0f, garage, pos) != 1) {
+                    f32 dx = *(f32*)(veh + 0x30) - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+                    f32 dy = *(f32*)(veh + 0x34) - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+                    f32 len2 = dx * dx + dy * dy;
+                    if (len2 > 0.0f) {
+                        f32 inv = 1.0f / sqrtf(len2);
+                        dx *= inv;
+                        dy *= inv;
+                    } else {
+                        dx = 1.0f;
+                    }
+                    CVector spd;
+                    spd.x = *(f32*)(veh + 0x140) + D_004CD110 * (dx * 0.02f);
+                    spd.y = *(f32*)(veh + 0x144) + D_004CD110 * (dy * 0.02f);
+                    spd.z = *(f32*)(veh + 0x148) + D_004CD110 * 0.0f;
+                    FUN_003562c0(veh, &spd);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+s32 FUN_00423978(CGarage* garage, void* exc) {
+    for (s32 i = D_00487A94->m_nSize - 1; i >= 0; i--) {
+        u8* ped = GetPoolSlot(D_00487A94, i, 0xD20);
+        if (ped != NULL && ped != exc && FUN_00423078(garage, ped)) {
+            s16 mi = *(s16*)(ped + 0x56);
+            u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+            s32 n = *(u8*)(col + 0x34);
+            u8* spheres = *(u8**)(col + 0x38);
+            for (s32 j = 0; j < n; j++) {
+                f32* s = (f32*)(spheres + j * 0x20);
+                CVector pos = TransformSphere((f32*)ped, s);
+                if (FUN_004257c8(s[3], garage, pos)) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+s32 FUN_00423b80(CGarage* garage) {
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL && FUN_00423078(garage, veh)) {
+            s16 mi = *(s16*)(veh + 0x56);
+            u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+            s32 n = *(u8*)(col + 0x34);
+            u8* spheres = *(u8**)(col + 0x38);
+            for (s32 j = 0; j < n; j++) {
+                f32* s = (f32*)(spheres + j * 0x20);
+                CVector pos = TransformSphere((f32*)veh, s);
+                if (FUN_004257c8(s[3], garage, pos) != 1) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+s32 FUN_00423d78(CGarage* garage, void* exc) {
+    s32 count = 0;
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL && veh != exc) {
+            CVector pos = *(CVector*)(veh + 0x30);
+            if (FUN_004256f8(garage, pos)) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+void FUN_00423e88(CGarage* garage) {
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL && FUN_00423078(garage, veh)) {
+            CVector pos = *(CVector*)(veh + 0x30);
+            if (FUN_004256f8(garage, pos) != 1) {
+                if (!(*(u64*)(veh + 0x260) & 0x80000000000ULL) && FUN_003e69f0(veh)) {
+                    FUN_0018fa50(veh, 1);
+                    void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
+                    vtable[4](veh, 3);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+void FUN_00423fe8(CGarage* garage) {
+    FUN_00424490(garage, 0);
+    if (garage->m_pDoor1 != NULL) {
+        f32* d1 = (f32*)garage->m_pDoor1;
+        d1[14] = garage->m_fDoorPos2 + garage->m_fDoor1Z;
+        if (garage->m_pTarget != 0) {
+            d1[12] = d1[5] * garage->m_fDoorPos2 * 0.8333333f + garage->m_fDoor1X;
+            d1[13] = -d1[4] * garage->m_fDoorPos2 * 0.8333333f + garage->m_fDoor1Y;
+            FUN_00424270(garage->m_fDoorPos2 / garage->m_fDoorHeight, garage, d1);
+        }
+        UpdateDoorRW((u32*)d1);
+    }
+    if (garage->m_pDoor2 != NULL) {
+        f32* d2 = (f32*)garage->m_pDoor2;
+        d2[14] = garage->m_fDoorPos2 + garage->m_fDoor2Z;
+        if (garage->m_pTarget != 0) {
+            d2[12] = d2[5] * garage->m_fDoorPos2 * 0.8333333f + garage->m_fDoor2X;
+            d2[13] = -d2[4] * garage->m_fDoorPos2 * 0.8333333f + garage->m_fDoor2Y;
+            FUN_00424270(garage->m_fDoorPos2 / garage->m_fDoorHeight, garage, d2);
+        }
+        UpdateDoorRW((u32*)d2);
+    }
+}
+
+void FUN_00424270(f32 ratio, CGarage* garage, void* door) {
+    f32* d = (f32*)door;
+    f32 s = FUN_0044a2d0(-ratio * 1.5707964f);
+    f32 c = FUN_0044a0e0(-ratio * 1.5707964f);
+    f32 y5 = d[5];
+    f32 x4 = d[4];
+    f32 ax = -s * y5;
+    f32 ay = s * x4;
+    d[10] = c;
+    d[9] = ay;
+    d[8] = ax;
+    d[2] = ax * y5 - ay * x4;
+    d[0] = ay * d[6] - c * y5;
+    d[1] = -ax * d[6] + c * x4;
+}
+
+void FUN_00424350(CGarage* garage) {
+    FUN_00424490(garage, 0);
+    f32* d2 = (f32*)garage->m_pDoor2;
+    f32 ang = 6.2831855f - garage->m_fDoorPos2;
+    f32 c = FUN_0044a0e0(ang);
+    f32 s = FUN_0044a2d0(ang);
+    d2[10] = c;
+    d2[0] = 1.0f;
+    d2[1] = 0.0f;
+    d2[9] = -s;
+    d2[2] = 0.0f;
+    d2[4] = 0.0f;
+    d2[5] = c;
+    d2[6] = s;
+    d2[8] = 0.0f;
+    UpdateDoorRW((u32*)d2);
+}
+
+void FUN_00424490(CGarage* garage, s32 force) {
+    bool needRefresh = false;
+    if (force != 0 || garage->field_5C != 0) {
+        needRefresh = true;
+    }
+    garage->field_5C = 0;
+    if (garage->m_pDoor1 != NULL) {
+        if (garage->field_54 == 0) {
+            s32 idx = FUN_004789c0(D_00487AA4);
+            if ((s8)D_00487AA4->m_byteMap[idx] < 0) {
+                needRefresh = true;
+            } else {
+                u8 poolIdx = FUN_00472e20(D_00487AA4, garage->m_pDoor1);
+                if (garage->m_bDoor1IsDummy != (poolIdx & 0x7F) || !FUN_0025e6a0(*(s16*)((u8*)garage->m_pDoor1 + 0x56))) {
+                    needRefresh = true;
+                }
+            }
+        } else {
+            s32 idx = FUN_004789e0(D_00487AAC);
+            if ((s8)D_00487AAC->m_byteMap[idx] < 0) {
+                needRefresh = true;
+            } else {
+                u8 poolIdx = FUN_0047fab0(D_00487AAC, garage->m_pDoor1);
+                if (garage->m_bDoor1IsDummy != (poolIdx & 0x7F) || !FUN_0025e6a0(*(s16*)((u8*)garage->m_pDoor1 + 0x56))) {
+                    needRefresh = true;
+                }
+            }
+        }
+    }
+    if (garage->m_pDoor2 != NULL) {
+        if (garage->field_58 == 0) {
+            s32 idx = FUN_004789c0(D_00487AA4);
+            if ((s8)D_00487AA4->m_byteMap[idx] < 0) {
+                needRefresh = true;
+            } else {
+                u8 poolIdx = FUN_00472e20(D_00487AA4, garage->m_pDoor2);
+                if (garage->m_bDoor2IsDummy != (poolIdx & 0x7F) || !FUN_0025e6a0(*(s16*)((u8*)garage->m_pDoor2 + 0x56))) {
+                    needRefresh = true;
+                }
+            }
+        } else {
+            s32 idx = FUN_004789e0(D_00487AAC);
+            if ((s8)D_00487AAC->m_byteMap[idx] < 0) {
+                needRefresh = true;
+            } else {
+                u8 poolIdx = FUN_0047fab0(D_00487AAC, garage->m_pDoor2);
+                if (garage->m_bDoor2IsDummy != (poolIdx & 0x7F) || !FUN_0025e6a0(*(s16*)((u8*)garage->m_pDoor2 + 0x56))) {
+                    needRefresh = true;
+                }
+            }
+        }
+    }
+    if (needRefresh) {
+        FUN_00424958(garage);
+    }
+}
+
+#else
+asm(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423078);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423288);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423408);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423628);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423978);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423b80);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423d78);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423e88);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00423fe8);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424270);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424350);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424490);
+#endif
+
+#ifdef NON_MATCHING
+bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx) {
+    u32 total = 0;
+    if (garage->m_eGarageType == 6) {
+        idx = 0;
+        total = 16;
+    }
+    for (u32 i = 0; i < total; i++) {
+        if (D_0048A688[idx * 16 + i] == mi) {
+            return (D_00487450[idx] & (1 << (i & 31))) == 0;
+        }
+    }
+    return false;
+}
+
+s32 FUN_004246c8(CGarage* garage, s32 mi) {
+    u32 total = 0;
+    s32 idx;
+    if (garage->m_eGarageType == 6) {
+        idx = 0;
+        total = 16;
+    }
+    for (u32 i = 0; i < total; i++) {
+        if (D_0048A688[idx * 16 + i] == mi) {
+            D_00487450[idx] |= (1 << (i & 31));
+            for (u32 j = 0; j < total; j++) {
+                if ((D_00487450[idx] & (1 << (j & 31))) == 0) {
+                    return 0;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424648);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004246c8);
+#endif
+
+void FUN_00424790(CGarage* garage) {
+    u8 s = garage->m_eGarageState;
+    if (s == 0 || s == 2 || s == 5) {
+        garage->m_eGarageState = 3;
+    }
+}
+
+void FUN_004247c0(CGarage* garage) {
+    if (garage->m_eGarageState == 1 || garage->m_eGarageState == 3) {
+        garage->m_eGarageState = 2;
+    }
+}
+
+f32 FUN_004247e8(f32 x, f32 y, CGarage* garage) {
+    f32 dx;
+    if (x < garage->m_fInfX) {
+        dx = x - garage->m_fInfX;
+    } else if (x > garage->m_fSupX) {
+        dx = x - garage->m_fSupX;
+    } else {
+        dx = 0.0f;
+    }
+
+    f32 dy;
+    if (y < garage->m_fInfY) {
+        dy = y - garage->m_fInfY;
+    } else if (y > garage->m_fSupY) {
+        dy = y - garage->m_fSupY;
+    } else {
+        dy = 0.0f;
+    }
+
+    return dx * dx + dy * dy;
+}
+
+#ifdef NON_MATCHING
+f32 FUN_00424858(f32 x, f32 y, CGarage* garage) {
+    f32 dist1 = 1e7f;
+    f32 dist2 = 1e7f;
+    f32 distMid = 1e7f;
+    if (garage->m_pDoor1 != NULL) {
+        dist1 = (garage->m_fDoor1X - x) * (garage->m_fDoor1X - x) +
+                (garage->m_fDoor1Y - y) * (garage->m_fDoor1Y - y);
+    }
+    if (garage->m_pDoor2 != NULL) {
+        dist2 = (garage->m_fDoor2X - x) * (garage->m_fDoor2X - x) +
+                (garage->m_fDoor2Y - y) * (garage->m_fDoor2Y - y);
+    }
+    if (garage->m_pDoor1 == NULL && garage->m_pDoor2 == NULL) {
+        f32 dx = (garage->m_fCorner1X + garage->m_vDir1X * 0.5f + garage->m_vDir2X * 0.5f) - x;
+        f32 dy = (garage->m_fCorner1Y + garage->m_vDir1Y * 0.5f + garage->m_vDir2Y * 0.5f) - y;
+        distMid = (dx * dx + dy * dy) * 0.5f;
+    }
+    f32 min12 = (dist2 < dist1) ? dist2 : dist1;
+    return (distMid < min12) ? distMid : min12;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424858);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00424958(CGarage* garage) {
+    f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+    f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+    garage->m_pDoor1 = NULL;
+    garage->m_pDoor2 = NULL;
+
+    s32 xMin = (s32)((cx - 100.0f) * 0.0125f + 30.0f);
+    s32 yMin = (s32)((cy - 100.0f) * 0.0125f + 25.0f);
+    s32 xMax = (s32)((cx + 100.0f) * 0.0125f + 30.0f);
+    s32 yMax = (s32)((cy + 100.0f) * 0.0125f + 25.0f);
+
+    if (xMin > 49) xMin = 49;
+    if (yMin > 49) yMin = 49;
+    if (xMax > 49) xMax = 49;
+    if (yMax > 49) yMax = 49;
+    if (xMin < 0) xMin = 0;
+    if (yMin < 0) yMin = 0;
+    if (xMax < 0) xMax = 0;
+    if (yMax < 0) yMax = 0;
+
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+
+    for (s32 y = yMin; y <= yMax; y++) {
+        for (s32 x = xMin; x <= xMax; x++) {
+            u8* sector = (u8*)FUN_00472698(x, y);
+            FUN_00424c98(garage, (void**)(sector + 0x0C), 0);
+            FUN_00424c98(garage, (void**)(sector + 0x10), 0);
+            FUN_00424c98(garage, (void**)(sector + 0x30), 1);
+            FUN_00424c98(garage, (void**)(sector + 0x34), 1);
+        }
+    }
+
+    if (garage->m_pDoor2 != NULL && garage->m_pDoor1 != NULL) {
+        f32 d2x = ((f32*)garage->m_pDoor2)[12] - cx;
+        f32 d2y = ((f32*)garage->m_pDoor2)[13] - cy;
+        f32 d1x = ((f32*)garage->m_pDoor1)[12] - cx;
+        f32 d1y = ((f32*)garage->m_pDoor1)[13] - cy;
+        if (d1x * d2x + d1y * d2y > 0.0f) {
+            if (d2x * d2x + d2y * d2y <= d1x * d1x + d1y * d1y) {
+                garage->m_pDoor1 = garage->m_pDoor2;
+                garage->field_54 = garage->field_58;
+            }
+            garage->m_pDoor2 = NULL;
+            garage->field_58 = 0;
+        }
+    }
+
+    if (garage->m_pDoor1 != NULL) {
+        *(u64*)((u8*)garage->m_pDoor1 + 0x48) |= 0x200ULL;
+    }
+    if (garage->m_pDoor2 != NULL) {
+        *(u64*)((u8*)garage->m_pDoor2 + 0x48) |= 0x200ULL;
+    }
+}
+
+void FUN_00424c98(CGarage* garage, void** list, s32 isDummy) {
+    struct Node {
+        void* item;
+        Node* prev;
+        Node* next;
+    };
+    Node* node = (Node*)*list;
+    while (node != NULL) {
+        u8* ent = (u8*)node->item;
+        node = node->next;
+        if (*(u16*)(ent + 0x54) != D_00486468) {
+            *(u16*)(ent + 0x54) = D_00486468;
+            if (ent != NULL && FUN_0025e6a0(*(s16*)(ent + 0x56))) {
+                f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+                f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+                f32 dx = *(f32*)(ent + 0x30) - cx;
+                f32 dy = *(f32*)(ent + 0x34) - cy;
+                if (dx < 0.0f) dx = -dx;
+                if (dy < 0.0f) dy = -dy;
+                if (dx < 20.0f && dy < 20.0f) {
+                    if (garage->m_pDoor1 == NULL) {
+                        garage->m_pDoor1 = (CEntity*)ent;
+                        garage->field_54 = isDummy;
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, ent) : FUN_0047fab0(D_00487AAC, ent);
+                        garage->m_bDoor1IsDummy = idx & 0x7F;
+                    } else {
+                        garage->m_pDoor2 = (CEntity*)ent;
+                        garage->field_58 = isDummy;
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, ent) : FUN_0047fab0(D_00487AAC, ent);
+                        garage->m_bDoor2IsDummy = idx & 0x7F;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void FUN_00424e18(CGarage* garage, CStoredCar* cars, s32 maxCars) {
+    for (s32 i = 3; i >= 0; i--) {
+        cars[i].m_nModelIndex = 0;
+    }
+    s32 count = 0;
+    for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL) {
+            CVector pos = *(CVector*)(veh + 0x30);
+            if (FUN_004256f8(garage, pos)) {
+                if (*(s8*)(veh + 0x264) != 2 || (*(u64*)(veh + 0x268) & 0x10000ULL)) {
+                    s32 limit = (maxCars < 4) ? maxCars : 4;
+                    if (count < limit && !FUN_00423288(1.0f, garage, veh)) {
+                        if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) != 5) {
+                            FUN_004258c0(&cars[count++], veh);
+                        }
+                    }
+                    FUN_0024a8c0(&D_004E4910[D_004CD128 * 400], veh);
+                    FUN_0018fa50(veh, 1);
+                    void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
+                    vtable[4](veh, 3);
+                }
+            }
+        }
+    }
+    for (s32 i = count; i < 4; i++) {
+        cars[i].m_nModelIndex = 0;
+    }
+}
+
+s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
+    for (s32 i = 0; i < 4; i++) {
+        if (cars[i].m_nModelIndex != 0) {
+            void* veh = FUN_00425b68(&cars[i]);
+            if (veh != NULL) {
+                FUN_0018f8f8(veh);
+                cars[i].m_nModelIndex = 0;
+            }
+        }
+    }
+    for (s32 i = 0; i < 4; i++) {
+        if (cars[i].m_nModelIndex != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void FUN_004250f8(CGarage* garage) {
+    for (s32 i = D_00487A98->m_nSize - 1; i > 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL) {
+            s32 vt = *(s32*)(veh + 0x354);
+            if (vt == 0 || vt == 6 || vt == 9 || vt == 8) {
+                CVector pos = *(CVector*)(veh + 0x30);
+                if (FUN_004256f8(garage, pos)) {
+                    if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5 || *(f32*)(veh + 0x28) < 0.5f) {
+                        FUN_0018fa50(veh, 1);
+                        void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
+                        vtable[4](veh, 3);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void FUN_00425268(CGarage* garage) {
+    for (s32 i = D_00487A98->m_nSize - 1; i > 0; i--) {
+        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+        if (veh != NULL) {
+            s32 vt = *(s32*)(veh + 0x354);
+            if ((vt == 0 || vt == 6 || vt == 9 || vt == 8) &&
+                (((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5 &&
+                FUN_00423078(garage, veh)) {
+                bool remove = false;
+                if (garage->m_eGarageState == 0) {
+                    remove = true;
+                } else {
+                    s16 mi = *(s16*)(veh + 0x56);
+                    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
+                    s32 n = *(u8*)(col + 0x34);
+                    u8* spheres = *(u8**)(col + 0x38);
+                    for (s32 j = 0; j < n; j++) {
+                        f32* s = (f32*)(spheres + j * 0x20);
+                        CVector pos = TransformSphere((f32*)veh, s);
+                        if (FUN_004257c8(s[3], garage, pos) != 1) {
+                            remove = true;
+                        }
+                    }
+                }
+                if (remove) {
+                    FUN_0018fa50(veh, 1);
+                    void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
+                    vtable[4](veh, 3);
+                }
+            }
+        }
+    }
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424958);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424c98);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424e18);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425058);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004250f8);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425268);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004254e0(CGarage* garage) {
+    switch (garage->m_eGarageType) {
+    case 1:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+        if (garage->m_eGarageState != 0 && garage->m_eGarageState <= 3) {
+            garage->m_eGarageState = 2;
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 11:
+        if (garage->m_eGarageState == 0 || (garage->m_eGarageState != 1 && garage->m_eGarageState < 4)) {
+            garage->m_eGarageState = 3;
+        }
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004254e0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00425578(CGarage* garage, void* veh) {
+    if (FUN_00423408(garage, FUN_0024a2d0())) {
+        return;
+    }
+    if (FUN_00423978(garage, FUN_0024a430())) {
+        return;
+    }
+    u8* v = (u8*)veh;
+    f32 x = *(f32*)(v + 0x30);
+    f32 y = *(f32*)(v + 0x34);
+    f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+    f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+    f32 z = *(f32*)(v + 0x38);
+    f32 dx = cx - x;
+    f32 dy = cy - y;
+    f32 dist = sqrtf(dx * dx + dy * dy);
+    if (dist < 0.4f) {
+        *(f32*)(v + 0x30) = cx;
+        *(f32*)(v + 0x34) = cy;
+    } else {
+        f32 scale = 0.4f / dist;
+        *(f32*)(v + 0x34) += dy * scale;
+        *(f32*)(v + 0x30) = x + dx * scale;
+    }
+    if (!FUN_00422b18(0.3f, garage, veh)) {
+        FUN_00472688(x, y, z, veh);
+    }
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425578);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
+    if (pos.z < garage->m_fInfZ || pos.z > garage->m_fSupZ) {
+        return 0;
+    }
+    f32 dx = pos.x - garage->m_fCorner1X;
+    f32 dy = pos.y - garage->m_fCorner1Y;
+    f32 dp1 = dx * garage->m_vDir1X + dy * garage->m_vDir1Y;
+    if (dp1 < 0.0f || dp1 > garage->m_fDir1Len) {
+        return 0;
+    }
+    f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
+    if (dp2 < 0.0f || dp2 > garage->m_fDir2Len) {
+        return 0;
+    }
+    return 1;
+}
+
+s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
+    if (pos.z < garage->m_fInfZ - margin || pos.z > garage->m_fSupZ + margin) {
+        return 0;
+    }
+    f32 dx = pos.x - garage->m_fCorner1X;
+    f32 dy = pos.y - garage->m_fCorner1Y;
+    f32 dp1 = dx * garage->m_vDir1X + dy * garage->m_vDir1Y;
+    if (dp1 < -margin || dp1 > garage->m_fDir1Len + margin) {
+        return 0;
+    }
+    f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
+    if (dp2 < -margin || dp2 > garage->m_fDir2Len + margin) {
+        return 0;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004256f8);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004257c8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004258a8(CGarage* garage) {
+    s32 maxCars = 4;
+    s32 n = garage->m_nMaxStoredCars;
+    return (maxCars < n) ? maxCars : n;
+}
+
+void FUN_004258c0(CStoredCar* out, void* veh) {
+    u8* v = (u8*)veh;
+    out->m_nModelIndex = *(s16*)(v + 0x56);
+    out->m_fPosX = *(f32*)(v + 0x30);
+    out->m_fPosY = *(f32*)(v + 0x34);
+    out->m_fPosZ = *(f32*)(v + 0x38);
+    out->m_fForwardX = *(f32*)(v + 0x10);
+    out->m_fForwardY = *(f32*)(v + 0x14);
+    out->m_fForwardZ = *(f32*)(v + 0x18);
+    out->m_nPrimaryColor = *(u8*)(v + 0x224);
+    out->m_nSecondaryColor = *(u8*)(v + 0x225);
+    out->m_nTertiaryColor = *(u8*)(v + 0x226);
+    out->m_nQuaternaryColor = *(u8*)(v + 0x227);
+    out->m_nExtraColors[0] = *(u8*)(v + 0x228);
+    out->m_nExtraColors[1] = *(u8*)(v + 0x229);
+    out->m_nExtraColors[2] = *(u8*)(v + 0x22A);
+    out->m_nExtraColors[3] = *(u8*)(v + 0x22B);
+    out->m_nRadioStation = *(u8*)(v + 0x2BA);
+    out->m_nVariationA = *(u8*)(v + 0x22C);
+    out->m_nVariationB = *(u8*)(v + 0x22D);
+    out->m_fTractionMultiplier = 1.0f;
+    out->m_nFlags = 0;
+
+    if (*(u64*)(v + 0x268) & 0x10000ULL) out->m_nFlags |= 0x8000;
+    if (*(u64*)(v + 0x48) & 0x4000000ULL) out->m_nFlags |= 1;
+    if (*(u64*)(v + 0x48) & 0x8000000ULL) out->m_nFlags |= 2;
+    if (*(u64*)(v + 0x48) & 0x40000ULL) out->m_nFlags |= 4;
+    if (*(u64*)(v + 0x48) & 0x10000000ULL) out->m_nFlags |= 8;
+    if (*(u64*)(v + 0x48) & 0x20000000ULL) out->m_nFlags |= 0x10;
+    if (*(u64*)(v + 0x268) & 0x800ULL) out->m_nFlags |= 0x20;
+    if (*(u64*)(v + 0x260) & 0x100000000000000ULL) out->m_nFlags |= 0x40;
+    if (*(u64*)(v + 0xE8) & 0x100000000ULL) out->m_nFlags |= 0x80;
+
+    s32 vt = *(s32*)(v + 0x354);
+    if (vt == 0 || vt == 9) {
+        if (*(u64*)(v + 0x268) & 1ULL) out->m_nFlags |= 0x100;
+        if (*(u64*)(v + 0x708) & 0x400000000000ULL) out->m_nFlags |= 0x200;
+        u64 bombBits = (*(u64*)(v + 0x708) >> 0x28) & 7ULL;
+        if (bombBits != 0) out->m_nFlags |= (s32)bombBits << 10;
+        out->m_fTractionMultiplier = *(f32*)(v + 0x744);
+    } else if (vt == 6 || vt == 8) {
+        if (*(u64*)(v + 0x268) & 1ULL) out->m_nFlags |= 0x100;
+        out->m_fTractionMultiplier = *(f32*)(v + 0x5D4);
+    }
+}
+
+void* FUN_00425b68(CStoredCar* car) {
+    FUN_003cb900(car->m_nModelIndex, 4, D_004C8008);
+    s32 createdBy = (car->m_nFlags & 0x8000) ? 2 : 1;
+    if (!FUN_003cba78(car->m_nModelIndex)) {
+        return NULL;
+    }
+    D_00489250[6] = car->m_nVariationA;
+    D_00489250[7] = car->m_nVariationB;
+    void* veh;
+    if (FUN_001a8100(car->m_nModelIndex)) {
+        veh = FUN_00335298(FUN_003e68e0(0x6C0), car->m_nModelIndex, createdBy);
+        *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+    } else if (FUN_001a7d68(car->m_nModelIndex)) {
+        veh = FUN_0019c200(FUN_003e68e0(0x4A0), car->m_nModelIndex, createdBy);
+    } else if (FUN_001a7e08(car->m_nModelIndex)) {
+        veh = FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1);
+    } else if (FUN_001a7fd0(car->m_nModelIndex)) {
+        veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), car->m_nModelIndex, createdBy);
+        *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+    } else if (FUN_001a8068(car->m_nModelIndex)) {
+        veh = FUN_00401b58(FUN_003e68e0(0x860), car->m_nModelIndex, createdBy);
+    } else if (FUN_001a7ea0(car->m_nModelIndex)) {
+        veh = FUN_002e62e8(FUN_003e68e0(0x8C0), car->m_nModelIndex, createdBy);
+    } else if (FUN_001a7f38(car->m_nModelIndex)) {
+        veh = FUN_003f4c68(FUN_003e68e0(0x8B0), car->m_nModelIndex, createdBy);
+    } else {
+        veh = FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1);
+    }
+
+    u8* v = (u8*)veh;
+    *(u64*)(v + 0x48) = (*(u64*)(v + 0x48) & ~0x1F0ULL) | 0x40ULL;
+    *(f32*)(v + 0x30) = car->m_fPosX;
+    *(f32*)(v + 0x34) = car->m_fPosY;
+    *(f32*)(v + 0x38) = car->m_fPosZ;
+    *(f32*)(v + 0x10) = car->m_fForwardX;
+    *(f32*)(v + 0x14) = car->m_fForwardY;
+    *(f32*)(v + 0x18) = car->m_fForwardZ;
+    *(f32*)(v + 0x00) = car->m_fForwardY;
+    *(f32*)(v + 0x04) = -car->m_fForwardX;
+    *(f32*)(v + 0x08) = 0.0f;
+    *(f32*)(v + 0x20) = 0.0f;
+    *(f32*)(v + 0x24) = 0.0f;
+    *(f32*)(v + 0x28) = 1.0f;
+    FUN_003f3918(veh, 0);
+
+    *(u8*)(v + 0x224) = car->m_nPrimaryColor;
+    *(u8*)(v + 0x225) = car->m_nSecondaryColor;
+    *(u8*)(v + 0x226) = car->m_nTertiaryColor;
+    *(u8*)(v + 0x227) = car->m_nQuaternaryColor;
+    *(u8*)(v + 0x228) = car->m_nExtraColors[0];
+    *(u8*)(v + 0x229) = car->m_nExtraColors[1];
+    *(u8*)(v + 0x22A) = car->m_nExtraColors[2];
+    *(u8*)(v + 0x22B) = car->m_nExtraColors[3];
+    *(u8*)(v + 0x2BA) = car->m_nRadioStation;
+    *(u32*)(v + 0x2A0) = 1;
+    *(u64*)(v + 0x260) = (*(u64*)(v + 0x260) & ~0x800000000000ULL) | 0x400000000000000ULL;
+
+    if (car->m_nFlags & 0x8000) *(u64*)(v + 0x268) |= 0x10000ULL;
+    if (car->m_nFlags & 1) *(u64*)(v + 0x48) |= 0x4000000ULL;
+    if (car->m_nFlags & 2) *(u64*)(v + 0x48) |= 0x8000000ULL;
+    if (car->m_nFlags & 4) *(u64*)(v + 0x48) |= 0x40000ULL;
+    if (car->m_nFlags & 8) *(u64*)(v + 0x48) |= 0x10000000ULL;
+    if (car->m_nFlags & 0x10) *(u64*)(v + 0x48) |= 0x20000000ULL;
+    if (car->m_nFlags & 0x20) *(u64*)(v + 0x268) |= 0x800ULL;
+    if (car->m_nFlags & 0x40) *(u64*)(v + 0x260) |= 0x100000000000000ULL;
+
+    u8* handling = *(u8**)(v + 0x160);
+    if (car->m_nFlags & 0x80) {
+        *(u64*)(v + 0xE8) |= 0x100000000ULL;
+        *(f32*)(v + 0xD0) = *(f32*)(handling + 0xBC) * 3.0f;
+        *(f32*)(v + 0xD4) = *(f32*)(handling + 0xC0) * 5.0f;
+    } else {
+        *(u64*)(v + 0xE8) &= ~0x100000000ULL;
+        *(f32*)(v + 0xD0) = *(f32*)(handling + 0xBC);
+        *(f32*)(v + 0xD4) = *(f32*)(handling + 0xC0);
+    }
+
+    s32 vt = *(s32*)(v + 0x354);
+    if (vt == 0 || vt == 9) {
+        if (car->m_nFlags & 0x100) *(u64*)(v + 0x268) |= 1ULL;
+        if (car->m_nFlags & 0x200) *(u64*)(v + 0x708) |= 0x400000000000ULL;
+        if (car->m_nFlags & 0x1C00) {
+            *(u64*)(v + 0x708) = (*(u64*)(v + 0x708) & ~0x70000000000ULL) | ((u64)(car->m_nFlags & 0x1C00) << 0x1E);
+        }
+        *(f32*)(v + 0x744) = car->m_fTractionMultiplier;
+    } else if (vt == 6 || vt == 8) {
+        if (car->m_nFlags & 0x100) *(u64*)(v + 0x268) |= 1ULL;
+        *(f32*)(v + 0x5D4) = car->m_fTractionMultiplier;
+    }
+    return veh;
+}
+
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004258a8);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_004258c0);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425b68);
+#endif
