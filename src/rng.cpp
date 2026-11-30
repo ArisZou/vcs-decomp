@@ -1,0 +1,78 @@
+#include "common.h"
+
+extern "C" {
+    extern s32 D_0048A5B8;
+    extern s32 D_0048A5BC;
+    extern u32 D_0048A5C0[2];
+    extern u32 D_00715C40[624];
+
+    void FUN_00408028(u32 seed);
+    u32 FUN_00408058(void);
+    f32 FUN_004080b8(void);
+    void FUN_00408118(u32 seed);
+    u32 FUN_004081a8(void);
+}
+
+void FUN_00408028(u32 seed) {
+    FUN_00408118(seed);
+    D_0048A5B8 = FUN_004081a8();
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u32 FUN_00408058(void) {
+    s32 s = D_0048A5B8;
+    s = (s % 127773) * 16807 - (s / 127773) * 2836;
+    D_0048A5B8 = s;
+    if (s <= 0) {
+        D_0048A5B8 = s + 0x7FFFFFFF;
+    }
+    return D_0048A5B8;
+}
+
+f32 FUN_004080b8(void) {
+    return (f32)FUN_00408058() * (1.0f / 2147483648.0f);
+}
+
+void FUN_00408118(u32 seed) {
+    D_00715C40[0] = seed;
+    for (D_0048A5BC = 1; D_0048A5BC < 624; D_0048A5BC++) {
+        D_00715C40[D_0048A5BC] =
+            1812433253U * (D_00715C40[D_0048A5BC - 1] ^ (D_00715C40[D_0048A5BC - 1] >> 30)) + D_0048A5BC;
+    }
+}
+
+u32 FUN_004081a8(void) {
+    u32 y;
+    if (D_0048A5BC >= 624) {
+        s32 kk;
+        if (D_0048A5BC == 625) {
+            FUN_00408118(5489);
+        }
+        for (kk = 0; kk < 227; kk++) {
+            y = (D_00715C40[kk] & 0x80000000U) | (D_00715C40[kk + 1] & 0x7FFFFFFFU);
+            D_00715C40[kk] = D_00715C40[kk + 397] ^ (y >> 1) ^ D_0048A5C0[y & 1];
+        }
+        for (; kk < 623; kk++) {
+            y = (D_00715C40[kk] & 0x80000000U) | (D_00715C40[kk + 1] & 0x7FFFFFFFU);
+            D_00715C40[kk] = D_00715C40[kk - 227] ^ (y >> 1) ^ D_0048A5C0[y & 1];
+        }
+        y = (D_00715C40[623] & 0x80000000U) | (D_00715C40[0] & 0x7FFFFFFFU);
+        D_00715C40[623] = D_00715C40[396] ^ (y >> 1) ^ D_0048A5C0[y & 1];
+        D_0048A5BC = 0;
+    }
+    y = D_00715C40[D_0048A5BC++];
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    y ^= (y >> 18);
+    return y;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/rng", FUN_00408058);
+INCLUDE_ASM("asm/nonmatchings/rng", FUN_004080b8);
+INCLUDE_ASM("asm/nonmatchings/rng", FUN_00408118);
+INCLUDE_ASM("asm/nonmatchings/rng", FUN_004081a8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/rng", func_00408378);

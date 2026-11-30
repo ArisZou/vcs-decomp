@@ -231,6 +231,12 @@ segments:
   - - 0x309008
     - asm
     - main_00408008
+  - - 0x309028
+    - cpp
+    - rng
+  - - 0x309380
+    - asm
+    - main_00408380
   - - 0x30DDF8
     - cpp
     - cullzones
