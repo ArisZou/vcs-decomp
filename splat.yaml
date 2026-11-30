@@ -102,6 +102,12 @@ segments:
   - - 0x14BC48
     - asm
     - main_0024ac48
+  - - 0x154980
+    - cpp
+    - thescripts
+  - - 0x157E60
+    - asm
+    - main_00256e60
   - - 0x163CE8
     - cpp
     - lstate
