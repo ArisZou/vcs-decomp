@@ -90,6 +90,12 @@ segments:
   - - 0x144350
     - asm
     - main_00243350
+  - - 0x1482B0
+    - cpp
+    - playerinfo
+  - - 0x14BC48
+    - asm
+    - main_0024ac48
   - - 0x163CE8
     - cpp
     - lstate
