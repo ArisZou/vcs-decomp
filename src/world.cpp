@@ -1,0 +1,2940 @@
+#include "CEntity.h"
+#include "CPool.h"
+#include "CPtrList.h"
+
+extern "C" {
+    extern u8 D_004CD2D0;
+    extern u8 D_004CD2D1;
+    extern u8 D_004CD180;
+    extern u8 D_004CD2D2;
+    extern u8 D_004CD2D3;
+    extern u8 D_004CD140;
+    extern u8 D_004CD2D4;
+    extern u8 D_004CD2D5;
+    extern u32 D_004CD184;
+    extern u32 D_004CD2D8;
+    extern u8 D_004CD2DC;
+
+    extern u32 D_006EDEC0[];
+    extern u32 D_004891B0;
+    extern u8* D_0048F820;
+    extern u8* D_0048F050;
+    extern u8 D_004E4910[];
+    extern u8* D_00486464;
+    extern CPtrNodeDoubleLink*** D_0048646C;
+    extern CPool* D_00487A94;
+    extern u8 D_00520D60[];
+
+    void FUN_00175600(void);
+    void FUN_00472cf8(void);
+    void FUN_002801d8(void*);
+    void FUN_0046ffb8(s32);
+    void FUN_002e43c8(void*);
+    void FUN_00181b78(void);
+    void FUN_00133398(void);
+    void FUN_00133480(void);
+    void FUN_002b0da8(void);
+    void FUN_002472b0(void*);
+    void* FUN_00471788(CPool*, u32);
+    void FUN_004740b0(CPool*);
+    void FUN_002881f0(void);
+    void FUN_002fa430(void*, u32, s32);
+    void FUN_00347c28(CEntity*);
+    void FUN_00347ca0(CEntity*);
+    void FUN_003e6660(CEntity*);
+    void FUN_003021c0(CEntity*);
+    void FUN_00219f08(CEntity*, s32);
+
+    extern u16 D_00486468;
+    extern u32* D_00486518;
+
+    void FUN_001943b8(void);
+    CSector* FUN_00472698(s32 x, s32 y);
+    void FUN_003931d0(void* colLine, const CVector* pos1, const CVector* pos2);
+    s32 FUN_00192360(CSector* sector, void* colLine, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
+    s32 FUN_001925c8(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, void* poly, s32 ignore);
+    s32 FUN_002b8508(void* colLine, CEntity* entity, void* colModel, void* colPoint, f32* minDist, s32 a5, s32 seeThrough, void* poly);
+    void FUN_001929a8(f32 radius, s32 a1, CPtrListDoubleLink* list, const CVector* pos, void* a4, void* a5, void* a6, void* a7);
+
+    s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly);
+    void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, void* a5, void* a6);
+
+    extern s32 D_00486470;
+    extern CEntity* D_004E5AB0[];
+    extern CPtrNodeDoubleLink* D_004E4AA0;
+
+    CEntity* FUN_0024a430(void);
+    CEntity* FUN_0024a2d0(void);
+    u32 FUN_00199b00(CEntity*);
+    s32 FUN_002b7a10(void*, CEntity*, void*, void*, s32);
+
+    CEntity* FUN_00194180(s32 idx);
+    void FUN_001941b0(void);
+    void FUN_001943b8(void);
+    s32 FUN_001944b8(CSector* sector, void* colLine, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, void* poly, s32 ignore, s32 a9);
+    s32 FUN_001946b8(CPtrListDoubleLink* list, void* colLine, void* poly, s32 ignore, s32 a4);
+
+    extern CPool* D_00487A98;
+    extern CPool* D_00487AA4;
+    extern u8 D_0051D7D0[];
+
+    void FUN_00355e68(CEntity*, CEntity*);
+    s32 FUN_00219d50(CEntity*);
+    void FUN_002bd7c8(f32, void*, CEntity*, CEntity*, s32, s32);
+    s32 FUN_0020c310(CEntity*);
+    void FUN_00205a68(CEntity*, void*, s32);
+    void FUN_001d7940(f32, CEntity*, CEntity*, s32, s32, s32, s32);
+
+    f32 FUN_00196778(f32 x, f32 y);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound);
+    f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound);
+    void FUN_00196940(CEntity* entity);
+    void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+    void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+    void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+    void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+
+    extern u32 D_006F4D14;
+    extern u32 D_004E4AA0_tail;
+
+    extern u32 D_004CD104;
+
+    s32 FUN_001ffa80(CEntity*);
+    s32 FUN_003e69f0(CEntity*);
+    void FUN_003e8f50(CEntity*);
+    void FUN_003f3918(CEntity*, s32);
+    void FUN_002195d8(CEntity*, s32);
+    CEntity* FUN_003f3968(CEntity*, s32);
+    void FUN_003e8ab8(CEntity*, CEntity*);
+    void FUN_003f3978(CEntity*, s32, CEntity*);
+    void FUN_0043b4e0(CEntity*);
+    void FUN_00133568(f32, void*);
+    void FUN_002be9f8(f32, void*, void*);
+    void FUN_002e3448(f32, void*);
+    void FUN_0038dfe0(void);
+    void FUN_001e15f0(f32, const CVector*);
+    void FUN_003ea548(void);
+    void FUN_003562c0(CEntity*, void*);
+    s32 FUN_001fd9e0(CEntity*);
+    void FUN_002190c0(CEntity*, s32);
+    void FUN_003271e8(CEntity*);
+    void FUN_00201ef0(CEntity*);
+    void FUN_003bb4e0(CEntity*, s32);
+    s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat);
+    s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32);
+    f32 FUN_0044a1e8(f32);
+    s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
+
+    void FUN_001984a8(f32 radius, const CVector* pos, u32 flag);
+    void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
+    void FUN_00198ae0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
+    void FUN_00198c78(u64 val);
+    void FUN_00198d20(f32 radius, const CVector* pos);
+    void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2);
+    void FUN_001990e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list);
+    void FUN_00199458(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list);
+    s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps);
+
+    void FUN_00356288(f32, f32, f32, CEntity*);
+    s32 FUN_0025e6a0(s16);
+    void FUN_00288440(void*);
+
+    void FUN_00199a20(void);
+    s32 FUN_00199b68(CEntity* entity);
+    u32 FUN_00199bb8(void);
+    void FUN_00199bc8(s32 a0, u32 a1);
+    void FUN_00199c80(void);
+
+    void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat);
+    void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
+    void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects);
+    void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
+    void FUN_00195288(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
+
+    void FUN_00195380(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
+    void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
+    void FUN_00195880(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
+    void FUN_00195c08(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities);
+    void FUN_00195d30(f32 minX, f32 minY, f32 maxX, f32 maxY, s32 a4, s32 a5, s32 a6, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
+    void FUN_001960f0(CPtrListDoubleLink* list, f32 minX, f32 minY, f32 maxX, f32 maxY, s32 a4, s32 a5, s32 a6, s16* outCount, s16 maxCount, CEntity** outEntities);
+    void FUN_00196300(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects, s32 a8, s32 a9);
+    void FUN_00196620(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 a6, s32 a7);
+
+    extern s32 D_004CD10C;
+    extern s16** D_00487490;
+
+    void FUN_002b33a0(CEntity*);
+    s32 FUN_00268880(u32, s16**, void*, s32, s32, s32, s32, s32, s32);
+    void FUN_0036d480(s32, void*);
+    void FUN_00180ec0(s64);
+
+    void FUN_002884f0(void*, s32);
+
+    void FUN_001971f8(void);
+    void FUN_00197480(void);
+    void FUN_001977c0(s32 arg);
+    void FUN_00197ef0(void);
+    void FUN_00198408(CEntity* entity);
+
+    extern u8* D_00481960;
+
+    s32 FUN_00125f78(void*);
+    s32 FUN_00191c00(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignore, s32 a7);
+
+    s32 FUN_001918e8(CSector* sector, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 a12, s32 repeat);
+    void FUN_00193248(CEntity* entity);
+
+    extern u8 D_004CD2D2;
+    extern u8 D_004CD2D3;
+    extern u8* D_0048A040;
+    extern u32 D_006F4CC0;
+    extern u8 D_004E4900;
+    extern f32 D_004E48B0;
+    extern f32 D_004E48AC;
+    extern f32 D_004E48B4;
+    extern f32 D_004E48B8;
+    extern f32 D_004E48C0;
+    extern f32 D_004E48C4;
+    extern f32 D_004E48C8;
+    extern void* D_004E48D8;
+    extern u32 D_004E48A0;
+    extern u32 D_004E48A8;
+    extern u8 D_004E48D4;
+    extern u8 D_004E48D2;
+    extern u8 D_004E48D5;
+    extern u8 D_004E48D0;
+    extern u8 D_004E52B0[];
+
+    void* FUN_00328fe8(u32, void*);
+    s32 FUN_003f3300(void);
+    void* FUN_0038e9f8(void*, void*, void*);
+    s32 FUN_002b7e88(void*, CEntity*, void*, void*, f32*, s32, s32);
+    void FUN_00108d58(void*, void*);
+    void FUN_002d00b8(CEntity*);
+    void FUN_0012f420(CEntity*, void*);
+    void FUN_00228e88(s32, void*, s32);
+    void FUN_001330d0(f32, CEntity*, s32);
+    void FUN_00347d20(f32, f32, f32, CEntity*);
+    void FUN_00347e78(f32, f32, f32, s32, s32, f32, CEntity*);
+    void FUN_0043b558(CEntity*);
+    void FUN_003e80a0(f32, CEntity*, CEntity*, u32, void*);
+    u32 FUN_001fbbf0(CEntity*, void*);
+    void FUN_002022f0(CEntity*, s32, u32, s32);
+    void FUN_002792c0(s32, s32, CEntity*, CEntity*, s32);
+    void FUN_00307550(CEntity*, CEntity*);
+    void FUN_00460530(void (*)(void));
+    void FUN_002c04c8(void);
+    s32 FUN_002b8ed0(void*, void*, CEntity*, void*, void*, s32, s32);
+
+    s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 a8, s32 repeat, s32 a10);
+    CEntity* FUN_00197f18(f32 radius, CPtrListDoubleLink* list, const CVectorPad* pos, CEntity* ignore, s32 a4, s32 a5);
+
+    extern u32 D_004CD124;
+    extern u8 D_004CD128;
+    extern f32 D_00486474;
+    extern f32 D_004CD110;
+    extern u32 D_0048F370;
+
+    void FUN_0036d698(void);
+    u64 FUN_0011b680(void);
+    void FUN_0011c958(u64);
+    void FUN_002ac0d8(void*);
+    void FUN_002ac080(void*);
+    void FUN_003c3208(CEntity*);
+    f32 FUN_0044aa28(f32, f32);
+    void FUN_00213fb8(CEntity*);
+    void FUN_00219cb8(CEntity*, s32);
+    void FUN_00301dd8(CEntity*);
+    void FUN_00301500(CEntity*);
+    void FUN_0020c468(CEntity*);
+    void FUN_003033d0(CEntity*);
+    void FUN_00132328(CEntity*);
+    void FUN_003aebf8(void);
+    void FUN_00470cb0(void);
+    void FUN_00104bb0(u32);
+    void FUN_002473c0(void);
+    void FUN_002fcc58(void);
+    void FUN_002fcc60(void);
+    CEntity* FUN_002804b0(void*, s32);
+
+    void FUN_001933c0(void);
+
+    void FUN_0018f570(void);
+    void FUN_0018f5d0(void);
+    void FUN_0018f8f8(CEntity* entity);
+    void FUN_0018fa50(CEntity* entity, s32 flag);
+}
+
+#ifdef NON_MATCHING
+// Byte-identical body; trailing alignment nop before INCLUDE_ASM(FUN_0018f5d0)
+void FUN_0018f570(void) {
+    D_004CD2D0 = 0;
+    D_004CD2D1 = 0;
+    D_004CD180 = 0;
+    D_004CD2D2 = 0;
+    D_004CD2D3 = 0;
+    D_004CD140 = 0;
+    D_004CD2D4 = 0;
+    D_004CD2D5 = 0;
+    D_004CD184 = 0;
+    D_004CD2D8 = 0;
+    D_004CD2DC = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f570);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_0018f5d0(void) {
+    typedef void (*DtorFn)(void*, s32);
+    D_006EDEC0[5] = 1;
+    D_004891B0 = 1;
+    FUN_00175600();
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)(D_0048F820 + 0x34) == 2) {
+        if (D_0048F820 == NULL) {
+            FUN_00472cf8();
+        }
+        FUN_002801d8(D_0048F820);
+    }
+    if (D_0048F050 == NULL) {
+        FUN_0046ffb8(0);
+    }
+    FUN_002e43c8(D_0048F050);
+    FUN_00181b78();
+    FUN_00133398();
+    FUN_00133480();
+    FUN_002b0da8();
+
+    u8* player = D_004E4910;
+    s32 i = 0;
+    do {
+        CEntity* ped = *(CEntity**)player;
+        if (ped != NULL) {
+            FUN_0018fa50(ped, 1);
+            ped = *(CEntity**)player;
+            if (ped != NULL) {
+                (*(DtorFn*)(*(u32*)ped->m_vtable + 0x10))(ped, 3);
+            }
+            *(CEntity**)player = NULL;
+        }
+        i--;
+        FUN_002472b0(player);
+        player += 0x190;
+    } while (i >= 0);
+
+    for (s32 s = 0; s < 0x9C4; s++) {
+        u8* sector = D_00486464 + s * 0x38;
+        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + 0x24);
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            FUN_0018fa50(ent, 1);
+            if (ent != NULL) {
+                (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+            }
+        }
+        node = **D_0048646C;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (ent->m_nFlags1_3 == 2 && *(s32*)((u8*)ent + 0x354) == 5) {
+                FUN_0018fa50(ent, 1);
+                if (ent != NULL) {
+                    (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+                }
+            }
+        }
+        node = *(CPtrNodeDoubleLink**)(sector + 0x1C);
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            FUN_0018fa50(ent, 1);
+            if (ent != NULL) {
+                (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+            }
+        }
+    }
+
+    s32 k = 0x9C2;
+    do {
+        k--;
+    } while (k >= 0);
+
+    for (u32 idx = 0; idx < (u32)D_00487A94->m_nSize; idx++) {
+        CEntity* ped = (CEntity*)FUN_00471788(D_00487A94, idx);
+        if (ped != NULL) {
+            FUN_0018fa50(ped, 1);
+            (*(DtorFn*)(*(u32*)ped->m_vtable + 0x10))(ped, 3);
+        }
+    }
+    FUN_004740b0(D_00487A94);
+    FUN_002881f0();
+    D_004891B0 = 0;
+    D_006EDEC0[5] = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f5d0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (bitfield shift/scheduling diff only)
+void FUN_0018f8f8(CEntity* entity) {
+    typedef void (*AddFn)(CEntity*);
+    if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
+        FUN_002fa430(D_00520D60, *(u32*)((u8*)entity + 0x60), 1);
+    }
+    if (entity->m_nFlags1_3 == 2) {
+        *(u64*)((u8*)entity + 0x268) |= 0x8000000ULL;
+    }
+    if (!entity->m_bFlag23) {
+        (*(AddFn*)(*(u32*)entity->m_vtable + 8))(entity);
+    } else {
+        CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
+        node->pItem = entity;
+        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nStatus & 7];
+        node->pNext = NULL;
+        node->pPrev = *head;
+        if (*head != NULL) {
+            (*head)->pNext = node;
+        }
+        *head = node;
+    }
+    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 && !entity->m_bFlag11 && !entity->m_bFlag43) {
+        FUN_00347c28(entity);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f8f8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (bitfield shift/scheduling diff only)
+void FUN_0018fa50(CEntity* entity, s32 flag) {
+    typedef void (*RemoveFn)(CEntity*);
+    if (entity->m_nFlags1_3 == 2) {
+        if (flag != 2) {
+            entity->m_nEntityStatus = 4;
+            FUN_003e6660(entity);
+        }
+        *(u64*)((u8*)entity + 0x268) &= ~0x8000000ULL;
+    } else if (entity->m_nFlags1_3 == 3 && flag != 2) {
+        if (*(s32*)((u8*)entity + 0x480) != 0) {
+            FUN_00219f08(entity, 1);
+        } else if (*(s32*)((u8*)entity + 0x8C4) == 0x3D) {
+            FUN_003021c0(entity);
+        }
+    }
+    if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
+        FUN_002fa430(D_00520D60, *(u32*)((u8*)entity + 0x60), 0);
+    }
+    if (!entity->m_bFlag23) {
+        (*(RemoveFn*)(*(u32*)entity->m_vtable + 0xC))(entity);
+    } else {
+        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nStatus & 7];
+        CPtrNodeDoubleLink* node = *head;
+        while (node != NULL) {
+            CPtrNodeDoubleLink* next = node->pPrev;
+            if (node->pItem == entity) {
+                if (*head == node) {
+                    *head = node->pPrev;
+                }
+                if (node->pNext != NULL) {
+                    node->pNext->pPrev = node->pPrev;
+                }
+                if (node->pPrev != NULL) {
+                    node->pPrev->pNext = node->pNext;
+                }
+                FUN_0010b570(node);
+            }
+            node = next;
+        }
+    }
+    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 && !entity->m_bFlag11 && !entity->m_bFlag43) {
+        FUN_00347ca0(entity);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_0018fa50);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_0018fc88(const CVector* p1, const CVector* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 a7) {
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    f32 x1f = p1->x;
+    f32 y1f = p1->y;
+    f32 x2f = p2->x;
+    f32 y2f = p2->y;
+    s32 x1 = (s32)(x1f * 0.0125f + 30.0f);
+    s32 y1 = (s32)(y1f * 0.0125f + 25.0f);
+    s32 x2 = (s32)(x2f * 0.0125f + 30.0f);
+    s32 y2 = (s32)(y2f * 0.0125f + 25.0f);
+    if (x1 >= 50) x1 = 49;
+    if (y1 >= 50) y1 = 49;
+    if (y2 >= 50) y2 = 49;
+    if (x2 >= 50) x2 = 49;
+    if (x1 < 0) x1 = 0;
+    if (y1 < 0) y1 = 0;
+    if (x2 < 0) x2 = 0;
+    if (y2 < 0) y2 = 0;
+
+    u8 colLine[0x20];
+    if (x1 == x2) {
+        if (y1 == y2) {
+            CSector* s = FUN_00472698(x2, y1);
+            FUN_003931d0(colLine, p1, p2);
+            return FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0);
+        }
+        s32 dy = (y1 < y2) ? 1 : -1;
+        while ((dy > 0) ? (y1 <= y2) : (y1 >= y2)) {
+            CSector* s = FUN_00472698(x1, y1);
+            FUN_003931d0(colLine, p1, p2);
+            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
+                return 0;
+            }
+            y1 += dy;
+        }
+        return 1;
+    }
+    if (y1 == y2) {
+        s32 dx = (x1 < x2) ? 1 : -1;
+        while ((dx > 0) ? (x1 <= x2) : (x1 >= x2)) {
+            CSector* s = FUN_00472698(x1, y1);
+            FUN_003931d0(colLine, p1, p2);
+            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
+                return 0;
+            }
+            x1 += dx;
+        }
+        return 1;
+    }
+
+    f32 slope = (y2f - y1f) / (x2f - x1f);
+    s32 dx = (x1f < x2f) ? 1 : -1;
+    f32 edgeOffset = (x1f < x2f) ? -29.0f : -30.0f;
+    s32 nextY = (s32)((y1f + ((f32)x1 + edgeOffset) * 80.0f * slope - x1f * slope) * 0.0125f + 25.0f);
+    if (nextY >= 50) nextY = 49;
+    if (nextY < 0) nextY = 0;
+
+    s32 dy1 = (y1 < nextY) ? 1 : -1;
+    while ((dy1 > 0) ? (y1 <= nextY) : (y1 >= nextY)) {
+        CSector* s = FUN_00472698(x1, y1);
+        FUN_003931d0(colLine, p1, p2);
+        if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
+            return 0;
+        }
+        y1 += dy1;
+    }
+
+    s32 curY = nextY;
+    s32 curX = x1 + dx;
+    while ((dx > 0) ? (curX < x2) : (curX > x2)) {
+        f32 edge = ((f32)curX + edgeOffset) * 80.0f;
+        s32 endY = (s32)((p1->y + (edge - p1->x) * slope) * 0.0125f + 25.0f);
+        if (endY >= 50) endY = 49;
+        if (endY < 0) endY = 0;
+        s32 stepY = (curY < endY) ? 1 : -1;
+        while ((stepY > 0) ? (curY <= endY) : (curY >= endY)) {
+            CSector* s = FUN_00472698(curX, curY);
+            FUN_003931d0(colLine, p1, p2);
+            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
+                return 0;
+            }
+            curY += stepY;
+        }
+        curY = endY;
+        curX += dx;
+    }
+
+    s32 stepY = (curY < y2) ? 1 : -1;
+    while ((stepY > 0) ? (curY <= y2) : (curY >= y2)) {
+        CSector* s = FUN_00472698(x2, curY);
+        FUN_003931d0(colLine, p1, p2);
+        if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
+            return 0;
+        }
+        curY += stepY;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_0018fc88);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat) {
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *entity = NULL;
+    if (p1->x <= -2400.0f || p1->x >= 1600.0f || p1->y <= -2000.0f || p1->y >= 2000.0f) {
+        return 0;
+    }
+    if (p2->x <= -2400.0f || p2->x >= 1600.0f || p2->y <= -2000.0f || p2->y >= 2000.0f) {
+        return 0;
+    }
+    f32 x1f = p1->x;
+    f32 y1f = p1->y;
+    f32 x2f = p2->x;
+    f32 y2f = p2->y;
+    s32 x1 = (s32)(x1f * 0.0125f + 30.0f);
+    s32 y1 = (s32)(y1f * 0.0125f + 25.0f);
+    s32 x2 = (s32)(x2f * 0.0125f + 30.0f);
+    s32 y2 = (s32)(y2f * 0.0125f + 25.0f);
+    if (x1 >= 50) x1 = 49;
+    if (y1 >= 50) y1 = 49;
+    if (y2 >= 50) y2 = 49;
+    if (x2 >= 50) x2 = 49;
+    if (x1 < 0) x1 = 0;
+    if (y1 < 0) y1 = 0;
+    if (x2 < 0) x2 = 0;
+    if (y2 < 0) y2 = 0;
+
+    f32 minDist = 1.0f;
+    u8 colLine[0x20];
+    if (x1 == x2) {
+        if (y1 == y2) {
+            CSector* s = FUN_00472698(x2, y1);
+            FUN_003931d0(colLine, p1, p2);
+            return FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+        }
+        s32 dy = (y1 < y2) ? 1 : -1;
+        while ((dy > 0) ? (y1 <= y2) : (y1 >= y2)) {
+            CSector* s = FUN_00472698(x1, y1);
+            FUN_003931d0(colLine, p1, p2);
+            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+            y1 += dy;
+        }
+        return minDist < 1.0f;
+    }
+    if (y1 == y2) {
+        s32 dx = (x1 < x2) ? 1 : -1;
+        while ((dx > 0) ? (x1 <= x2) : (x1 >= x2)) {
+            CSector* s = FUN_00472698(x1, y1);
+            FUN_003931d0(colLine, p1, p2);
+            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+            x1 += dx;
+        }
+        return minDist < 1.0f;
+    }
+
+    f32 slope = (y2f - y1f) / (x2f - x1f);
+    s32 dx = (x1f < x2f) ? 1 : -1;
+    f32 edgeOffset = (x1f < x2f) ? -29.0f : -30.0f;
+    s32 nextY = (s32)((y1f + ((f32)x1 + edgeOffset) * 80.0f * slope - x1f * slope) * 0.0125f + 25.0f);
+    if (nextY >= 50) nextY = 49;
+    if (nextY < 0) nextY = 0;
+
+    s32 dy1 = (y1 < nextY) ? 1 : -1;
+    while ((dy1 > 0) ? (y1 <= nextY) : (y1 >= nextY)) {
+        CSector* s = FUN_00472698(x1, y1);
+        FUN_003931d0(colLine, p1, p2);
+        FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+        y1 += dy1;
+    }
+
+    s32 curY = nextY;
+    s32 curX = x1 + dx;
+    while ((dx > 0) ? (curX < x2) : (curX > x2)) {
+        f32 edge = ((f32)curX + edgeOffset) * 80.0f;
+        s32 endY = (s32)((p1->y + (edge - p1->x) * slope) * 0.0125f + 25.0f);
+        if (endY >= 50) endY = 49;
+        if (endY < 0) endY = 0;
+        s32 stepY = (curY < endY) ? 1 : -1;
+        while ((stepY > 0) ? (curY <= endY) : (curY >= endY)) {
+            CSector* s = FUN_00472698(curX, curY);
+            FUN_003931d0(colLine, p1, p2);
+            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+            curY += stepY;
+        }
+        curY = endY;
+        curX += dx;
+    }
+
+    s32 stepY = (curY < y2) ? 1 : -1;
+    while ((stepY > 0) ? (curY <= y2) : (curY >= y2)) {
+        CSector* s = FUN_00472698(x2, curY);
+        FUN_003931d0(colLine, p1, p2);
+        FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+        curY += stepY;
+    }
+    return minDist < 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001908c0);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_001918e8(CSector* sector, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 a12, s32 repeat) {
+    f32 dist = *minDist;
+    u8 b1 = D_004CD180 != 0;
+    u8 b2 = D_004CD2D3 != 0;
+    D_004CD180 = 0;
+    D_004CD2D3 = 0;
+    u8* s = (u8*)sector;
+    if (buildings) {
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x00), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x04), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x14), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x18), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+    }
+    if (vehicles) {
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x1C), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x20), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+    }
+    if (peds) {
+        if (b1) D_004CD180 = 1;
+        if (b2) D_004CD2D3 = 1;
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x24), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x28), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        D_004CD180 = 0;
+        D_004CD2D3 = 0;
+    }
+    if (objects) {
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x0C), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x10), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
+    }
+    if (repeat) {
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x08), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
+    }
+    if (dummies) {
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x30), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        FUN_00191c00((CPtrListDoubleLink*)(s + 0x34), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+    }
+    D_004CD180 = b1;
+    D_004CD2D3 = b2;
+    f32 orig = *minDist;
+    if (dist < orig) {
+        *minDist = dist;
+    }
+    return dist < orig;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001918e8);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_00191c00(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignore, s32 a7) {
+    typedef s32 (*ColCheckFn)(void*, void*);
+    typedef s32 (*TestFn)(CEntity*, void*);
+    f32 dist = *minDist;
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    u8 tempColModel[0x100];
+    FUN_00288440(tempColModel);
+    bool bPedCheck = false;
+    u32 bDeadCheck = 0;
+    s32 bExtraCheck = 0;
+    if (D_004CD2D2 != 0) {
+        if (node == NULL) {
+            FUN_002884f0(tempColModel, 2);
+            return dist < *minDist;
+        }
+        if (((CEntity*)node->pItem)->m_nFlags1_3 == 2) {
+            tempColModel[0x34] = 6;
+            bExtraCheck = 1;
+            tempColModel[0x35] = 0;
+            *(u16*)(tempColModel + 0x30) = 0;
+            *(u16*)(tempColModel + 0x32) = 0;
+            *(u8**)(tempColModel + 0x38) = tempColModel + 0x60;
+        }
+    }
+    if (node != NULL) {
+        if (D_004CD180 != 0 && ((CEntity*)node->pItem)->m_nFlags1_3 == 3) {
+            bPedCheck = true;
+        }
+        if (D_004CD2D3 != 0) {
+            bDeadCheck = (((CEntity*)node->pItem)->m_nFlags1_3 == 3);
+        }
+        f32* line = (f32*)colLine;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if ((u16)ent->m_n54 != D_00486468 && ent != (CEntity*)D_004CD184 &&
+                (ent->m_bUsesCollision || bPedCheck || bDeadCheck != 0) &&
+                (!ignore || FUN_00199b00(ent) == 0)) {
+                ent->m_n54 = D_00486468;
+                f32 tmpDist = dist;
+                void* colModel = NULL;
+                if (ent->m_nFlags1_3 == 3) {
+                    if (ent->m_bUsesCollision || (bPedCheck && *(s32*)((u8*)ent + 0x8C4) == 0x3A)) {
+                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
+                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                    } else if (bDeadCheck != 0 && FUN_00219d50(ent) != 0 && *(f32*)((u8*)ent + 0x480) != 0.0f && FUN_003f3300() != 0) {
+                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
+                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                    }
+                } else {
+                    if (ent->m_nFlags1_3 == 7) {
+                        void* sub = *(void**)((u8*)ent + 0x160);
+                        if (sub == NULL || !(*(ColCheckFn*)(*(u32*)((u8*)sub + 0x84) + 0x0C))(sub, (void*)0x474108)) {
+                            sub = NULL;
+                        }
+                        if (sub != NULL) {
+                            if (!ent->m_bUsesCollision) {
+                                if (bPedCheck) {
+                                    u32 anim = *(u32*)((u8*)sub + 0x78);
+                                    if (anim == 0) {
+                                        f32 tmp = *(f32*)((u8*)sub + 10);
+                                        u8 buf[4];
+                                        *(void**)((u8*)sub + 0x78) = FUN_0038e9f8(sub, &tmp, buf);
+                                        *(u8*)((u8*)sub + 4) = buf[0];
+                                        anim = *(u32*)((u8*)sub + 0x78);
+                                    }
+                                    if (*(u8*)(anim + 0xB4) == ':') {
+                                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
+                                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                                    }
+                                }
+                            } else {
+                                u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
+                                colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                            }
+                            goto check_col;
+                        }
+                    }
+                    if (ent->m_bUsesCollision) {
+                        colModel = *(void**)(D_00486518[ent->m_nModelIndex] + 0x14);
+                    }
+                }
+check_col:
+                if (colModel != NULL && FUN_002b7e88(colLine, ent, colModel, colPoint, &dist, seeThrough, a7)) {
+                    *entity = ent;
+                }
+                if (bExtraCheck && (*(TestFn*)(*(u32*)ent->m_vtable + 0xAC))(ent, tempColModel)) {
+                    u8 tmpPt[0x40];
+                    if (FUN_002b7e88(colLine, ent, tempColModel, tmpPt, &tmpDist, 0, a7)) {
+                        if (dist <= tmpDist) {
+                            f32* cp = (f32*)colPoint;
+                            f32 dx = cp[0] - ent->m_matrix.pos.x;
+                            f32 dy = cp[1] - ent->m_matrix.pos.y;
+                            f32 dz = cp[2] - ent->m_matrix.pos.z;
+                            f32 dotLine = (line[4] - line[0]) * ent->m_matrix.right.x + (line[5] - line[1]) * ent->m_matrix.right.y + (line[6] - line[2]) * ent->m_matrix.right.z;
+                            f32 dotPt = dx * ent->m_matrix.right.x + dy * ent->m_matrix.right.y + dz * ent->m_matrix.right.z;
+                            if ((dotLine >= -0.85f || dotPt <= 0.0f) && (dotLine <= 0.85f || dotPt >= 0.0f)) {
+                                continue;
+                            }
+                        }
+                        dist = tmpDist;
+                        FUN_00108d58(colPoint, tmpPt);
+                        *entity = ent;
+                    }
+                }
+            }
+        }
+    }
+    bool hit = dist < *minDist;
+    if (hit) {
+        *minDist = dist;
+    }
+    FUN_002884f0(tempColModel, 2);
+    return hit;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00191c00);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
+s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly) {
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    s32 x = (s32)(pos->x * 0.0125f + 30.0f);
+    s32 y = (s32)(pos->y * 0.0125f + 25.0f);
+    if (x >= 50) x = 49;
+    if (y >= 50) y = 49;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x >= 50) x = 49;
+    if (y >= 50) y = 49;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    CSector* sector = FUN_00472698(x, y);
+    CVector pos2;
+    pos2.x = pos->x;
+    pos2.y = pos->y;
+    pos2.z = z;
+    u8 colLine[0x20];
+    FUN_003931d0(colLine, pos, &pos2);
+    return FUN_00192360(sector, colLine, colPoint, entity, buildings, vehicles, peds, objects, dummies, seeThrough, poly, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001921a0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/world", func_00192358);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+s32 FUN_00192360(CSector* sector, void* colLine, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) {
+    f32 minDist = 1.0f;
+    u8* s = (u8*)sector;
+    if (buildings) {
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x00), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x04), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x14), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x18), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+    }
+    if (vehicles) {
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x1C), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x20), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+    }
+    if (peds) {
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x24), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x28), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+    }
+    if (objects) {
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x0C), colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x10), colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
+    }
+    if (dummies) {
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x30), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        FUN_001925c8((CPtrListDoubleLink*)(s + 0x34), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+    }
+    return minDist < 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00192360);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+s32 FUN_001925c8(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, void* poly, s32 ignore) {
+    f32 dist = *minDist;
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (ent != NULL) {
+            if (ent->m_nFlags1_3 != 4 || !(*(u64*)((u8*)ent + 0x1E0) & 0x2000000ULL) || !ignore || ent->m_matrix.at.z >= 0.66f) {
+                if ((u16)ent->m_n54 != D_00486468 && ent->m_bUsesCollision) {
+                    ent->m_n54 = D_00486468;
+                    if (FUN_002b8508(colLine, ent, *(void**)(D_00486518[ent->m_nModelIndex] + 0x14), colPoint, &dist, 0, seeThrough, poly)) {
+                        *entity = ent;
+                    }
+                }
+            }
+        }
+    }
+    if (dist < *minDist) {
+        *minDist = dist;
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001925c8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
+void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, void* a5, void* a6) {
+    s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
+    s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
+    s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
+    s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (minX >= 50) minX = 49;
+    if (maxY < 0) maxY = 0;
+    if (minY < 0) minY = 0;
+    if (maxX >= 50) maxX = 49;
+    if (minX < 0) minX = 0;
+    if (maxX < 0) maxX = 0;
+    if (minY < 0) minY = 0;
+    if (maxY > 49) maxY = 49;
+    if (minX < 1) minX = 0;
+    if (maxX > 49) maxX = 49;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* sector = (u8*)FUN_00472698(x, y);
+            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x1C), pos, a3, a4, a5, a6);
+            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x24), pos, a3, a4, a5, a6);
+            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x0C), pos, a3, a4, a5, a6);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00192760);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bArg5, s32 bArg6, u32 crimeType) {
+    typedef s32 (*IsBikeFn)(CEntity*);
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        f32 ez = ent->m_matrix.pos.z;
+        f32 dx = ent->m_matrix.pos.x - pos->x;
+        f32 dy = ent->m_matrix.pos.y - pos->y;
+        f32 dz = ez - pos->z;
+        f32 distSq = dx * dx + dy * dy + dz * dz;
+        f32 dist;
+        __asm__("sqrt.s %0, %1" : "=f"(dist) : "f"(distSq));
+        if (dist < radius) {
+            FUN_002d00b8(ent);
+            if (!ent->m_bFlag50) {
+                if (ent->m_nFlags1_3 == 3 && FUN_00219d50(ent) != 0) {
+                    continue;
+                }
+                if (ent->m_bFlag11 || ent->m_bFlag43) {
+                    if (ent->m_nFlags1_3 == 4) {
+                        if ((*(f32*)((u8*)ent + 0x1C8) > 0.0f && force > *(f32*)((u8*)ent + 0x1C8)) ||
+                            ent->m_nModelIndex == *(u16*)(D_0048A040 + 0xBA) ||
+                            ent->m_nModelIndex == *(u16*)(D_0048A040 + 0xBC)) {
+                            u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
+                            u8 t = *(u8*)(mi + 0x10);
+                            u16 flags = *(u16*)(mi + 0x3A);
+                            if ((t == 1 || t == 3) && ((flags & 0x2000) || (flags & 0x4000))) {
+                                CVectorPad p = *(const CVectorPad*)pos;
+                                FUN_0012f420(ent, &p);
+                            } else {
+                                ent->m_bFlag11 = 0;
+                                FUN_00347c28(ent);
+                                if (ent->m_nModelIndex == *(u16*)(D_0048A040 + 0x4C)) {
+                                    if (!(*(u64*)((u8*)ent + 0x1E0) & (1ULL << 22))) {
+                                        CVectorPad p = ent->m_matrix.pos;
+                                        p.z -= 0.5f;
+                                        FUN_00228e88(5, &p, 1);
+                                        FUN_00228e88(6, &p, 1);
+                                        *(u64*)((u8*)ent + 0x1E0) |= (1ULL << 22);
+                                    }
+                                } else if (ent->m_nFlags1_3 == 4 && (*(IsBikeFn*)(*(u32*)ent->m_vtable + 0x14))(ent) == 0) {
+                                    u16 m = (u16)ent->m_nModelIndex;
+                                    if (m != *(u16*)(D_0048A040 + 0x8A) && m != *(u16*)(D_0048A040 + 0xBE) && m != *(u16*)(D_0048A040 + 0xC0)) {
+                                        *(u64*)((u8*)ent + 0x1E0) |= (1ULL << 22);
+                                    }
+                                }
+                            }
+                        }
+                        if (ent->m_bFlag11 || ent->m_bFlag43) {
+                            f32 f = ((radius - dist) * 2.0f) / radius;
+                            if (f > 1.0f) f = 1.0f;
+                            FUN_001330d0(f * 3000.0f, ent, 0);
+                        }
+                    } else {
+                        ent->m_bFlag11 = 0;
+                        FUN_00347c28(ent);
+                    }
+                    if (ent->m_bFlag11 || ent->m_bFlag43) {
+                        continue;
+                    }
+                }
+                f32 f = ((radius - dist) * 2.0f) / radius;
+                if (f > 1.0f) f = 1.0f;
+                f32 clampedDist = (dist > 0.01f) ? dist : 0.01f;
+                f32 scale = (force * *(f32*)((u8*)ent + 0xD0) * f * 0.0007142857f) / clampedDist;
+                f32 fx = scale * dx;
+                f32 fy = scale * dy;
+                f32 fz = scale * dz;
+                if (fz < 0.0f) fz = 0.0f;
+                if (ent == FUN_0024a430() && fz > 1.0f) fz = 1.0f;
+                FUN_00347d20(fx, fy, fz, ent);
+                if (!ent->m_bUsesCollision) {
+                    f32 dzOff = pos->z - ez;
+                    f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
+                    if (dzOff < -colRad) dzOff = -colRad;
+                    if (dzOff > colRad) dzOff = colRad;
+                    FUN_00347e78(fx, fy, fz, 0, 0, dzOff, ent);
+                }
+                if (ent->m_nFlags1_3 == 2) {
+                    if (ent->m_nEntityStatus == 2) {
+                        ent->m_nEntityStatus = 3;
+                        FUN_0043b558(ent);
+                    }
+                    s32 mult = bArg6 ? 2 : 1;
+                    f32 dummy[3] = {0.0f, 0.0f, 0.0f};
+                    FUN_003e80a0(f * (f32)mult * 1100.0f, ent, reason, crimeType, dummy);
+                    if (bArg5 && *(u16*)((u8*)ent + 0x2B0) != 0) {
+                        *(u16*)((u8*)ent + 0x2B0) /= 10;
+                    }
+                } else if (ent->m_nFlags1_3 == 3) {
+                    if (ent != FUN_0024a430() || D_006F4CC0 != 0x2D || *(s32*)((u8*)ent + 0x8C4) != 0xC) {
+                        f32 dir[2];
+                        dir[0] = -fx;
+                        dir[1] = -fy;
+                        u32 d = FUN_001fbbf0(ent, dir);
+                        CEntity* veh = *(CEntity**)((u8*)ent + 0x858);
+                        if (veh == NULL || (veh->m_nFlags1_3 == 2 && veh->m_nEntityStatus != 5)) {
+                            if (veh == NULL) {
+                                *(u64*)((u8*)ent + 0x1C8) &= ~1ULL;
+                                FUN_00347d20(0.0f, 0.0f, 2.0f, ent);
+                            }
+                            s32 mult = bArg6 ? 2 : 1;
+                            FUN_001d7940(f * (f32)mult * 250.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                        } else {
+                            FUN_001d7940(1000.0f, ent, reason, crimeType, 0, d & 0xFF, 0);
+                        }
+                        if (*(s32*)((u8*)ent + 0x8C4) != 0x39) {
+                            FUN_002022f0(ent, 2000, d + 0x1C, 0);
+                        }
+                        if (reason != NULL && reason->m_nFlags1_3 == 3) {
+                            if (*(s32*)((u8*)ent + 0x550) == 6) {
+                                FUN_002792c0(0xC, 1, ent, reason, 10000);
+                            } else {
+                                FUN_002792c0(0xB, 1, ent, reason, 10000);
+                            }
+                            FUN_00307550(ent, reason);
+                        }
+                    }
+                } else if (ent->m_nFlags1_3 == 4) {
+                    FUN_001330d0(f * 300.0f, ent, 0);
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001929a8);
+#endif
+INCLUDE_ASM("asm/nonmatchings/world", func_00193240);
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00193248(CEntity* entity) {
+    typedef void* (*GetInfoFn)(CEntity*);
+    typedef s32 (*GetIdFn)(void*);
+    if (entity->m_nFlags1_3 == 3) {
+        void* info = (*(GetInfoFn*)(*(u32*)entity->m_vtable + 0x70))(entity);
+        CEntity* parent = *(CEntity**)((u8*)info + 0x0C);
+        if (parent != NULL && parent->m_nFlags1_3 == 3) {
+            void* pInfo = (*(GetInfoFn*)(*(u32*)parent->m_vtable + 0x70))(parent);
+            void* eInfo = (*(GetInfoFn*)(*(u32*)entity->m_vtable + 0x70))(entity);
+            s32 eId = (*(GetIdFn*)(*(u32*)((u8*)eInfo + 0x28) + 8))(eInfo);
+            u8* base1 = *(u8**)(D_00481960 + 8);
+            s32 pId = (*(GetIdFn*)(*(u32*)((u8*)pInfo + 0x28) + 8))(pInfo);
+            u8* base2 = *(u8**)(D_00481960 + 8);
+            u32 pFlags = *(u32*)((u8*)pInfo + 8);
+            if (((pFlags >> 10) & 1) || ((pFlags >> 9) & 1) || FUN_00125f78(pInfo) != 0 || ((pFlags >> 12) & 1) ||
+                ((*(u64*)(base1 + eId * 0x40 + 0x28) >> 42) & 1) ||
+                ((*(u64*)(base2 + pId * 0x40 + 0x28) >> 42) & 1)) {
+                D_004CD2D8 = (u32)parent;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00193248);
+#endif
+static inline void SyncEntityMatrix(CEntity* ent) {
+    if (ent->m_pMatrix != NULL) {
+        ent->m_pMatrix->right.x = ent->m_matrix.right.x;
+        ent->m_pMatrix->right.y = ent->m_matrix.right.y;
+        ent->m_pMatrix->right.z = ent->m_matrix.right.z;
+        ent->m_pMatrix->up.x = ent->m_matrix.up.x;
+        ent->m_pMatrix->up.y = ent->m_matrix.up.y;
+        ent->m_pMatrix->up.z = ent->m_matrix.up.z;
+        ent->m_pMatrix->at.x = ent->m_matrix.at.x;
+        ent->m_pMatrix->at.y = ent->m_matrix.at.y;
+        ent->m_pMatrix->at.z = ent->m_matrix.at.z;
+        ent->m_pMatrix->pos.x = ent->m_matrix.pos.x;
+        ent->m_pMatrix->pos.y = ent->m_matrix.pos.y;
+        ent->m_pMatrix->pos.z = ent->m_matrix.pos.z;
+    }
+    FUN_003c3208(ent);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001933c0(void) {
+    typedef void (*VoidFn)(CEntity*);
+    typedef s32 (*BoolFn)(CEntity*);
+    typedef void* (*PtrFn)(CEntity*);
+    if ((D_004CD124 & 0x3F) == 0) {
+        FUN_0036d698();
+    }
+    if (D_004CD2D4 == 0) {
+        CPtrNodeDoubleLink* node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (!ent->m_bFlag32) {
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x48))(ent);
+            }
+        }
+        FUN_001941b0();
+        FUN_0011c958(FUN_0011b680());
+        node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (!ent->m_bFlag32) {
+                if (D_0048F820 == NULL) {
+                    FUN_00472cf8();
+                }
+                bool doCtrl = true;
+                if (*(s32*)(D_0048F820 + 0x20) != 0 && (*(BoolFn*)(*(u32*)ent->m_vtable + 0x18))(ent) == 0) {
+                    doCtrl = false;
+                    if (ent->m_nFlags1_3 == 2) {
+                        *(u64*)((u8*)ent + 0x268) |= 0x4000000ULL;
+                    }
+                }
+                if (doCtrl) {
+                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                    if (lk != NULL) FUN_002ac0d8(lk);
+                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
+                    if (lk != NULL) FUN_002ac080(lk);
+                }
+                if (ent->m_bFlag11 || ent->m_bFlag43) {
+                    FUN_00347ca0(ent);
+                }
+            } else {
+                FUN_00198408(ent);
+            }
+        }
+        D_004CD140 = 1;
+        node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (ent->m_bFlag49) {
+                if (!ent->m_bFlag32) {
+                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                    if (lk != NULL) FUN_002ac0d8(lk);
+                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
+                    if (lk != NULL) FUN_002ac080(lk);
+                    if (ent->m_bFlag11 || ent->m_bFlag43) {
+                        FUN_00347ca0(ent);
+                    }
+                } else {
+                    FUN_00198408(ent);
+                }
+            }
+        }
+        D_004CD140 = 0;
+        D_004CD2D1 = 0;
+        node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (!ent->m_bFlag47) {
+                void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                if (lk != NULL) FUN_002ac0d8(lk);
+                FUN_00193248(ent);
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
+                D_004CD2D8 = 0;
+                if (lk != NULL) FUN_002ac080(lk);
+                SyncEntityMatrix(ent);
+            }
+        }
+        D_004CD2D1 = 1;
+        for (s32 pass = 0; pass < 4; pass++) {
+            node = D_004E4AA0;
+            while (node != NULL) {
+                CEntity* ent = (CEntity*)node->pItem;
+                node = node->pPrev;
+                if (!ent->m_bFlag47) {
+                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                    if (lk != NULL) FUN_002ac0d8(lk);
+                    FUN_00193248(ent);
+                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
+                    D_004CD2D8 = 0;
+                    if (lk != NULL) FUN_002ac080(lk);
+                    SyncEntityMatrix(ent);
+                }
+            }
+        }
+        if (D_004E4AA0 != NULL) {
+            node = D_004E4AA0;
+            while (node != NULL) {
+                CEntity* ent = (CEntity*)node->pItem;
+                node = node->pPrev;
+                if (!ent->m_bFlag47) {
+                    ent->m_bFlag14 = 1;
+                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                    if (lk != NULL) FUN_002ac0d8(lk);
+                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
+                    if (lk != NULL) FUN_002ac080(lk);
+                    SyncEntityMatrix(ent);
+                    if (!ent->m_bFlag47) {
+                        ent->m_bFlag14 = 1;
+                    }
+                }
+            }
+            D_004CD2D5 = 0;
+            node = D_004E4AA0;
+            while (node != NULL) {
+                CEntity* ent = (CEntity*)node->pItem;
+                node = node->pPrev;
+                if (!ent->m_bFlag47) {
+                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x38))(ent);
+                    SyncEntityMatrix(ent);
+                    if (!ent->m_bFlag47) {
+                        ent->m_bFlag14 = 1;
+                    }
+                }
+            }
+        }
+        D_004CD2D5 = 1;
+        node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (!ent->m_bFlag47) {
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x38))(ent);
+                SyncEntityMatrix(ent);
+                if (!ent->m_bFlag47) {
+                    ent->m_bFlag14 = 1;
+                    if (ent->m_nEntityStatus == 0) {
+                        f32 dec = FUN_0044aa28(D_00486474, D_004CD110);
+                        CVectorPad speed;
+                        speed.x = dec * *(f32*)((u8*)ent + 0x140);
+                        speed.y = dec * *(f32*)((u8*)ent + 0x144);
+                        speed.z = dec * *(f32*)((u8*)ent + 0x148);
+                        FUN_003562c0(ent, &speed);
+                        (*(VoidFn*)(*(u32*)ent->m_vtable + 100))(ent);
+                        (*(VoidFn*)(*(u32*)ent->m_vtable + 0x68))(ent);
+                    }
+                }
+            }
+        }
+        node = D_004E4AA0;
+        while (node != NULL) {
+            CEntity* ent = (CEntity*)node->pItem;
+            node = node->pPrev;
+            if (ent->m_nFlags1_3 == 3) {
+                s32 pedState = *(s32*)((u8*)ent + 0x8C4);
+                if (FUN_00219d50(ent) != 0 && pedState != 0x35) {
+                    if (*(s32*)((u8*)ent + 0x480) == 0) {
+                        FUN_00219cb8(ent, 0);
+                        FUN_003021c0(ent);
+                        continue;
+                    }
+                    switch (pedState) {
+                    case 0x39: case 0x3A: break;
+                    case 0x3B: case 0x3D: FUN_00301dd8(ent); break;
+                    case 0x3C: FUN_00301500(ent); break;
+                    case 0x3F: FUN_003033d0(ent); break;
+                    case 0x41:
+                        if (*(s32*)((u8*)ent + 0x8C8) == 0x3C) {
+                            FUN_00301500(ent);
+                        } else {
+                            FUN_0020c468(ent);
+                        }
+                        break;
+                    default: FUN_0020c468(ent); break;
+                    }
+                    SyncEntityMatrix(ent);
+                } else if (pedState == 0x3D || pedState == 0x3B) {
+                    if (*(s32*)((u8*)ent + 0x480) == 0) {
+                        FUN_00219cb8(ent, 0);
+                        FUN_003021c0(ent);
+                        continue;
+                    }
+                    FUN_00301dd8(ent);
+                    SyncEntityMatrix(ent);
+                } else if (*(s32*)((u8*)ent + 0x858) != 0) {
+                    FUN_00213fb8(ent);
+                    SyncEntityMatrix(ent);
+                }
+            } else if (ent->m_nFlags1_3 == 4 && *(s32*)((u8*)ent + 0x1C0) != 0) {
+                FUN_00132328(ent);
+                SyncEntityMatrix(ent);
+            }
+        }
+        FUN_003aebf8();
+        if (D_0048F370 == 0) {
+            FUN_00470cb0();
+        }
+        FUN_00104bb0(D_0048F370);
+        if (*(u32*)(D_004E4910 + (u32)D_004CD128 * 0x190) != 0) {
+            FUN_002473c0();
+        }
+        FUN_002fcc58();
+        if ((D_004CD124 & 7) == 1) {
+            FUN_001971f8();
+        } else if ((D_004CD124 & 7) == 5) {
+            FUN_00197480();
+        }
+    } else {
+        for (s32 i = 0; i < 0x32; i++) {
+            if (D_0048F820 == NULL) {
+                FUN_00472cf8();
+            }
+            CEntity* ent = FUN_002804b0(D_0048F820, i);
+            if (ent != NULL && *(u32*)((u8*)ent + 0xE4) != 0) {
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x48))(ent);
+                void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
+                if (lk != NULL) FUN_002ac0d8(lk);
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
+                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
+                if (lk != NULL) FUN_002ac080(lk);
+                SyncEntityMatrix(ent);
+            }
+        }
+        FUN_002fcc60();
+        FUN_002fcc58();
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001933c0);
+#endif
+CEntity* FUN_00194180(s32 idx) {
+    if (idx >= D_00486470) {
+        return NULL;
+    }
+    return D_004E5AB0[idx];
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001941b0(void) {
+    s32 dists[20];
+    CPtrNodeDoubleLink* node = D_004E4AA0;
+    D_00486470 = 0;
+    CEntity* player = FUN_0024a430();
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        if (ent->m_nFlags1_3 == 2) {
+            bool ok = (*(u64*)((u8*)ent + 0x268) & 0x200000ULL) != 0;
+            if (!ok) {
+                s16 driver = *(s16*)((u8*)ent + 0x22E);
+                if (driver != 0 && driver != -1 && ent->m_nEntityStatus != 5) {
+                    ok = true;
+                }
+            }
+            if (ok && FUN_0024a2d0() != ent) {
+                D_004E5AB0[D_00486470] = ent;
+                f32 dx = player->m_matrix.pos.x - ent->m_matrix.pos.x;
+                f32 dy = player->m_matrix.pos.y - ent->m_matrix.pos.y;
+                f32 d = dx * dx + dy * dy;
+                f32 s;
+                __asm__("sqrt.s %0, %1" : "=f"(s) : "f"(d));
+                dists[D_00486470] = (s32)s;
+                D_00486470++;
+                if (D_00486470 >= 20) {
+                    break;
+                }
+            }
+        }
+        node = node->pPrev;
+    }
+
+    bool swapped;
+    do {
+        swapped = false;
+        for (s32 i = 0; i < D_00486470 - 1; i++) {
+            if (dists[i + 1] < dists[i]) {
+                s32 tmpD = dists[i];
+                dists[i] = dists[i + 1];
+                dists[i + 1] = tmpD;
+                CEntity* tmpE = D_004E5AB0[i];
+                D_00486470;
+                D_004E5AB0[i] = D_004E5AB0[i + 1];
+                D_004E5AB0[i + 1] = tmpE;
+                swapped = true;
+            }
+        }
+    } while (swapped);
+}
+
+void FUN_001943b8(void) {
+    static const s32 offsets[5] = { 0x00, 0x1C, 0x24, 0x0C, 0x30 };
+    for (s32 i = 0; i < 0x9C4; i++) {
+        u8* sector = D_00486464 + i * 0x38;
+        for (s32 j = 0; j < 5; j++) {
+            CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + offsets[j]);
+            while (node != NULL) {
+                ((CEntity*)node->pItem)->m_n54 = 0;
+                node = node->pPrev;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001941b0);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001943b8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_001944b8(CSector* sector, void* colLine, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, void* poly, s32 ignore, s32 a9) {
+    u8* s = (u8*)sector;
+    if (buildings) {
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x00), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x04), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x14), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x18), colLine, poly, 0, 0)) return 0;
+    }
+    if (vehicles) {
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x1C), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x20), colLine, poly, 0, 0)) return 0;
+    }
+    if (peds) {
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x24), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x28), colLine, poly, 0, 0)) return 0;
+    }
+    if (objects) {
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x0C), colLine, poly, ignore, a9)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x10), colLine, poly, ignore, a9)) return 0;
+    }
+    if (dummies) {
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x30), colLine, poly, 0, 0)) return 0;
+        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x34), colLine, poly, 0, 0)) return 0;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001944b8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_001946b8(CPtrListDoubleLink* list, void* colLine, void* poly, s32 ignore, s32 a4) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (ent != NULL) {
+            if (ent->m_nFlags1_3 != 4 || !(*(u64*)((u8*)ent + 0x1E0) & 0x2000000ULL) || !a4 || ent->m_matrix.at.z >= 0.66f) {
+                bool ok = true;
+                if (D_004CD180 == 0 && ent->m_nFlags1_3 == 3 && *(s32*)((u8*)ent + 0x8C4) == 0x3A) {
+                    ok = false;
+                }
+                if (ok && (u16)ent->m_n54 != D_00486468 && ent->m_bUsesCollision) {
+                    ent->m_n54 = D_00486468;
+                    if (ent != (CEntity*)D_004CD184) {
+                        if ((!ignore || FUN_00199b00(ent) == 0) &&
+                            FUN_002b7a10(colLine, ent, *(void**)(D_00486518[ent->m_nModelIndex] + 0x14), poly, 0)) {
+                            return 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001946b8);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
+void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat) {
+    s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
+    s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
+    s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
+    s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (maxX >= 50) maxX = 49;
+    if (minX < 0) minX = 0;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (maxX < 0) maxX = 0;
+    if (minX < 1) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX > 49) maxX = 49;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 49) maxY = 49;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x00), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x04), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (vehicles) {
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x1C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x20), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (peds) {
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x24), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x28), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (objects) {
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x0C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x10), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (dummies) {
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x30), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x34), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (repeat) {
+                FUN_00194d00(radius, (CPtrListDoubleLink*)(s + 0x08), pos, b2D, outCount, maxCount, outEntities, vehicles, peds, objects);
+            }
+        }
+    }
+}
+
+void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            f32 dx = pos->x - ent->m_matrix.pos.x;
+            f32 dy = pos->y - ent->m_matrix.pos.y;
+            f32 dz = pos->z - ent->m_matrix.pos.z;
+            f32 distSq = b2D ? (dx * dx + dy * dy) : (dx * dx + dy * dy + dz * dz);
+            if (distSq < radius * radius && *outCount < maxCount) {
+                if (outEntities != NULL) {
+                    outEntities[*outCount] = ent;
+                }
+                (*outCount)++;
+            }
+        }
+    }
+}
+
+void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) {
+    typedef s32 (*CheckFn)(void*, u32);
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            void* sub = *(void**)((u8*)ent + 0x160);
+            void* vtbl = *(void**)((u8*)sub + 0x84);
+            bool match = false;
+            if ((*(CheckFn*)((u8*)vtbl + 0x0C))(sub, 0x474108)) {
+                if (peds) match = true;
+            } else if ((*(CheckFn*)((u8*)vtbl + 0x0C))(sub, 0x470C20)) {
+                if (vehicles) match = true;
+            } else if (objects) {
+                match = true;
+            }
+            if (match) {
+                f32 dx = pos->x - ent->m_matrix.pos.x;
+                f32 dy = pos->y - ent->m_matrix.pos.y;
+                f32 dz = pos->z - ent->m_matrix.pos.z;
+                f32 distSq = b2D ? (dx * dx + dy * dy) : (dx * dx + dy * dy + dz * dz);
+                if (distSq < radius * radius) {
+                    if (*outCount >= maxCount) {
+                        return;
+                    }
+                    if (outEntities != NULL) {
+                        outEntities[*outCount] = ent;
+                    }
+                    (*outCount)++;
+                }
+            }
+        }
+    }
+}
+
+void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
+    s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
+    s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
+    s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
+    s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (maxX >= 50) maxX = 49;
+    if (minX < 0) minX = 0;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (maxX < 0) maxX = 0;
+    if (minX < 1) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x00), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x04), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (vehicles) {
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x1C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x20), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (peds) {
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x24), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x28), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (objects) {
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x0C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x10), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (dummies) {
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x30), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x34), pos, b2D, outCount, maxCount, outEntities);
+            }
+        }
+    }
+}
+
+void FUN_00195288(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            if (ent->m_nModelIndex == modelId) {
+                f32 dx = pos->x - ent->m_matrix.pos.x;
+                f32 dy = pos->y - ent->m_matrix.pos.y;
+                f32 dz = pos->z - ent->m_matrix.pos.z;
+                f32 distSq = b2D ? (dx * dx + dy * dy) : (dx * dx + dy * dy + dz * dz);
+                if (distSq < radius * radius) {
+                    if (*outCount >= maxCount) {
+                        return;
+                    }
+                    if (outEntities != NULL) {
+                        outEntities[*outCount] = ent;
+                    }
+                    (*outCount)++;
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194858);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194c10);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194d00);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194ec8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195288);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
+void FUN_00195380(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
+    s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
+    s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
+    s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
+    s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (maxX >= 50) maxX = 49;
+    if (minX < 0) minX = 0;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (maxX < 0) maxX = 0;
+    if (minX < 1) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x00), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x04), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x14), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x18), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (vehicles) {
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x1C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x20), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x08), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (peds) {
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x24), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x28), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (objects) {
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x0C), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x10), pos, b2D, outCount, maxCount, outEntities);
+            }
+            if (dummies) {
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x30), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195760(radius, (CPtrListDoubleLink*)(s + 0x34), pos, b2D, outCount, maxCount, outEntities);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195380);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/world", func_00195758);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
+void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            f32 dx = pos->x - ent->m_matrix.pos.x;
+            f32 dy = pos->y - ent->m_matrix.pos.y;
+            f32 dz = pos->z - ent->m_matrix.pos.z;
+            f32 distSq = b2D ? (dx * dx + dy * dy) : (dx * dx + dy * dy + dz * dz);
+            f32 dist;
+            __asm__("sqrt.s %0, %1" : "=f"(dist) : "f"(distSq));
+            f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
+            if (dist < radius + colRad) {
+                if (*outCount >= maxCount) {
+                    return;
+                }
+                if (outEntities != NULL) {
+                    outEntities[*outCount] = ent;
+                }
+                (*outCount)++;
+            }
+        }
+    }
+}
+
+void FUN_00195880(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
+    s32 minX = (s32)(minPos->x * 0.0125f + 30.0f);
+    s32 maxX = (s32)(maxPos->x * 0.0125f + 30.0f);
+    s32 minY = (s32)(minPos->y * 0.0125f + 25.0f);
+    s32 maxY = (s32)(maxPos->y * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (minX < 0) minX = 0;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (minX < 1) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX >= 50) maxX = 49;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxX < 0) maxX = 0;
+    if (maxY > 50) maxY = 50;
+    if (maxX > 50) maxX = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x00), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x04), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x14), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x18), minPos, maxPos, outCount, maxCount, outEntities);
+            }
+            if (vehicles) {
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x1C), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x20), minPos, maxPos, outCount, maxCount, outEntities);
+            }
+            if (peds) {
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x24), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x28), minPos, maxPos, outCount, maxCount, outEntities);
+            }
+            if (objects) {
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x0C), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x10), minPos, maxPos, outCount, maxCount, outEntities);
+            }
+            if (dummies) {
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x30), minPos, maxPos, outCount, maxCount, outEntities);
+                FUN_00195c08((CPtrListDoubleLink*)(s + 0x34), minPos, maxPos, outCount, maxCount, outEntities);
+            }
+        }
+    }
+}
+
+void FUN_00195c08(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
+            if (minPos->x <= ent->m_matrix.pos.x + colRad && ent->m_matrix.pos.x - colRad <= maxPos->x &&
+                minPos->y <= ent->m_matrix.pos.y + colRad && ent->m_matrix.pos.y - colRad <= maxPos->y &&
+                minPos->z <= ent->m_matrix.pos.z + colRad && ent->m_matrix.pos.z - colRad <= maxPos->z) {
+                if (*outCount >= maxCount) {
+                    return;
+                }
+                if (outEntities != NULL) {
+                    outEntities[*outCount] = ent;
+                }
+                (*outCount)++;
+            }
+        }
+    }
+}
+
+void FUN_00195d30(f32 minXf, f32 minYf, f32 maxXf, f32 maxYf, s32 a4, s32 a5, s32 a6, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
+    s32 minX = (s32)(minXf * 0.0125f + 30.0f);
+    s32 maxX = (s32)(maxXf * 0.0125f + 30.0f);
+    s32 minY = (s32)(minYf * 0.0125f + 25.0f);
+    s32 maxY = (s32)(maxYf * 0.0125f + 25.0f);
+    if (minY >= 50) minY = 49;
+    if (minX >= 50) minX = 49;
+    if (maxY >= 50) maxY = 49;
+    if (maxX >= 50) maxX = 49;
+    if (minY < 0) minY = 0;
+    if (minX < 0) minX = 0;
+    if (maxX < 0) maxX = 0;
+    if (minX < 1) minX = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x00), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x04), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x14), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x18), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+            }
+            if (vehicles) {
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x1C), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x20), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+            }
+            if (peds) {
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x24), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x28), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+            }
+            if (objects) {
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x0C), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x10), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+            }
+            if (dummies) {
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x30), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+                FUN_001960f0((CPtrListDoubleLink*)(s + 0x34), minXf, minYf, maxXf, maxYf, a4, a5, a6, outCount, maxCount, outEntities);
+            }
+        }
+    }
+}
+
+void FUN_001960f0(CPtrListDoubleLink* list, f32, f32, f32, f32, s32 a4, s32 a5, s32 a6, s16* outCount, s16 maxCount, CEntity** outEntities) {
+    f32* box = (f32*)a4;
+    f32* mat = (f32*)a5;
+    f32* origin = (f32*)a6;
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            f32 dx = ent->m_matrix.pos.x - origin[0];
+            f32 dy = ent->m_matrix.pos.y - origin[1];
+            f32 dz = ent->m_matrix.pos.z - origin[2];
+            f32 lz = mat[8] * dx + mat[9] * dy + mat[10] * dz;
+            f32 lx = mat[0] * dx + mat[1] * dy + mat[2] * dz;
+            f32 ly = mat[4] * dx + mat[5] * dy + mat[6] * dz;
+            f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
+            if (box[0] <= lx + colRad && lx - colRad <= box[4] &&
+                box[1] <= ly + colRad && ly - colRad <= box[5] &&
+                box[2] <= lz + colRad && lz - colRad <= box[6]) {
+                if (*outCount >= maxCount) {
+                    return;
+                }
+                if (outEntities != NULL) {
+                    outEntities[*outCount] = ent;
+                }
+                (*outCount)++;
+            }
+        }
+    }
+}
+
+void FUN_00196300(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects, s32 a8, s32 a9) {
+    s32 minX = (s32)(minPos->x * 0.0125f + 30.0f);
+    s32 maxX = (s32)(maxPos->x * 0.0125f + 30.0f);
+    s32 minY = (s32)(minPos->y * 0.0125f + 25.0f);
+    s32 maxY = (s32)(maxPos->y * 0.0125f + 25.0f);
+    if (maxX >= 50) maxX = 49;
+    if (minY >= 50) minY = 49;
+    if (minX >= 50) minX = 49;
+    if (maxX < 0) maxX = 0;
+    if (maxY >= 50) maxY = 49;
+    if (minX < 0) minX = 0;
+    if (minY < 0) minY = 0;
+    if (minX < 1) minX = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    *outCount = 0;
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (vehicles) {
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x1C), minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x20), minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
+            }
+            if (peds) {
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x24), minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x28), minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
+            }
+            if (objects) {
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x0C), minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
+                FUN_00196620((CPtrListDoubleLink*)(s + 0x10), minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
+            }
+        }
+    }
+}
+
+void FUN_00196620(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 a6, s32 a7) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ent->m_n54 != D_00486468) {
+            ent->m_n54 = D_00486468;
+            u32 createdBy;
+            if (a6 != 0) {
+                createdBy = *(u8*)((u8*)ent + 0x264);
+            } else if (a7 != 0) {
+                createdBy = *(u32*)((u8*)ent + 0x8F4);
+            } else {
+                createdBy = *(u8*)((u8*)ent + 0x1DC);
+            }
+            if (createdBy == 2) {
+                f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
+                if (minPos->x <= ent->m_matrix.pos.x + colRad && ent->m_matrix.pos.x - colRad <= maxPos->x &&
+                    minPos->y <= ent->m_matrix.pos.y + colRad && ent->m_matrix.pos.y - colRad <= maxPos->y &&
+                    minPos->z <= ent->m_matrix.pos.z + colRad && ent->m_matrix.pos.z - colRad <= maxPos->z) {
+                    if (*outCount >= maxCount) {
+                        return;
+                    }
+                    if (outEntities != NULL) {
+                        outEntities[*outCount] = ent;
+                    }
+                    (*outCount)++;
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195760);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195880);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195c08);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195d30);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001960f0);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196300);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196620);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (stack/scheduling diff only)
+f32 FUN_00196778(f32 x, f32 y) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = 1000.0f;
+    u8 colPoint[0x40];
+    CEntity* entity;
+    if (FUN_001921a0(-1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL)) {
+        return *(f32*)(colPoint + 0x08);
+    }
+    return 20.0f;
+}
+
+f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    u8 colPoint[0x40];
+    CEntity* entity;
+    if (FUN_001921a0(-1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL)) {
+        if (outFound != NULL) {
+            *outFound = 1;
+        }
+        return *(f32*)(colPoint + 0x08);
+    }
+    if (outFound != NULL) {
+        *outFound = 0;
+    }
+    return 0.0f;
+}
+
+f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    u8 colPoint[0x40];
+    CEntity* entity;
+    if (FUN_001921a0(1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL)) {
+        if (outFound != NULL) {
+            *outFound = 1;
+        }
+        return *(f32*)(colPoint + 0x08);
+    }
+    if (outFound != NULL) {
+        *outFound = 0;
+    }
+    return 20.0f;
+}
+
+INCLUDE_ASM("asm/nonmatchings/world", func_00196938);
+
+void FUN_00196940(CEntity* entity) {
+    typedef void (*RemoveRefFn)(CEntity*, CEntity*);
+    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && ped != entity) {
+            FUN_00355e68(ped, entity);
+            if (*(CEntity**)((u8*)ped + 0x514) == entity) {
+                *(CEntity**)((u8*)ped + 0x514) = NULL;
+            }
+        }
+    }
+    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL && veh != entity) {
+            FUN_00355e68(veh, entity);
+            (*(RemoveRefFn*)(*(u32*)veh->m_vtable + 0xA4))(veh, entity);
+        }
+    }
+    for (s32 i = D_00487AA4->m_nSize - 1; i != -1; i--) {
+        CEntity* obj = NULL;
+        if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
+            obj = (CEntity*)((u8*)D_00487AA4->m_pSlots + i * 0x220);
+        }
+        if (obj != NULL && obj != entity) {
+            FUN_00355e68(obj, entity);
+        }
+    }
+}
+
+static inline f32 AbsF(f32 x) {
+    return x < 0.0f ? -x : x;
+}
+
+void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && *(s32*)((u8*)ped + 0x8C4) != 0x3A && FUN_00219d50(ped) == 0 &&
+            *(s32*)((u8*)ped + 0x6B0) == 0 && !ped->m_bFlag27 &&
+            AbsF(ped->m_matrix.pos.z - z) < 5.0f &&
+            AbsF(ped->m_matrix.pos.x - x) < radius &&
+            AbsF(ped->m_matrix.pos.y - y) < radius) {
+            FUN_002bd7c8(0.8f, D_0051D7D0, ped, reason, 1, 1);
+        }
+    }
+}
+
+void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && *(s32*)((u8*)ped + 0x8C4) != 0x3A && FUN_00219d50(ped) == 0 &&
+            *(s32*)((u8*)ped + 0x6B0) == 0 && !ped->m_bFlag27 &&
+            AbsF(ped->m_matrix.pos.z - z) < 5.0f &&
+            AbsF(ped->m_matrix.pos.x - x) < radius &&
+            AbsF(ped->m_matrix.pos.y - y) < radius) {
+            if (FUN_0020c310(ped) == 0) {
+                f32 pt[2];
+                pt[0] = x;
+                pt[1] = y;
+                FUN_00205a68(ped, pt, 10000);
+            }
+            FUN_001d7940(1.0f, ped, reason, 0x10, 0, 0, 0);
+        }
+    }
+}
+
+void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL && veh->m_nEntityStatus != 5 && *(s32*)((u8*)veh + 0x254) == 0 && !veh->m_bFlag27 &&
+            AbsF(veh->m_matrix.pos.z - z) < 5.0f &&
+            AbsF(veh->m_matrix.pos.x - x) < radius &&
+            AbsF(veh->m_matrix.pos.y - y) < radius) {
+            FUN_002bd7c8(0.8f, D_0051D7D0, veh, reason, 1, 1);
+        }
+    }
+}
+
+void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    for (s32 i = D_00487AA4->m_nSize - 1; i != -1; i--) {
+        CEntity* obj = NULL;
+        if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
+            obj = (CEntity*)((u8*)D_00487AA4->m_pSlots + i * 0x220);
+        }
+        if (obj != NULL &&
+            AbsF(obj->m_matrix.pos.z - z) < 5.0f &&
+            AbsF(obj->m_matrix.pos.x - x) < radius &&
+            AbsF(obj->m_matrix.pos.y - y) < radius) {
+            obj->m_nPad5B = 0x21;
+            FUN_002bd7c8(0.8f, D_0051D7D0, obj, reason, 1, 1);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196778);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001967f8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196898);
+INCLUDE_ASM("asm/nonmatchings/world", func_00196938);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196940);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196b38);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196cf0);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196ec8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00197068);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001971f8(void) {
+    typedef void (*TeleportFn)(CEntity*, CVector*);
+    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && ped->m_matrix.pos.z < -250.0f) {
+            if (*(s32*)((u8*)ped + 0x8F4) == 1 && FUN_0020c310(ped) == 0) {
+                FUN_002b33a0(ped);
+            } else {
+                u32 mi = (ped->m_nModelIndex < D_004CD10C) ? D_00486518[ped->m_nModelIndex] : 0;
+                CVectorPad pos = ped->m_matrix.pos;
+                s32 nodeIdx = FUN_00268880(0x497423FE, D_00487490, &pos, 1, 0, 0, 0, 0, *(s32*)(mi + 0x38) == 0x27);
+                s16* node = &(*D_00487490)[nodeIdx * 5];
+                f32 x = (f32)node[0] * 0.125f;
+                f32 y = (f32)node[1] * 0.125f;
+                f32 z = (f32)(s8)node[2];
+                if ((s8)node[2] < 0) {
+                    z -= 100.0f;
+                }
+                CVector newPos;
+                newPos.x = x;
+                newPos.y = y;
+                newPos.z = z + 2.0f;
+                (*(TeleportFn*)(*(u32*)ped->m_vtable + 0x3C))(ped, &newPos);
+                FUN_00356288(0.0f, 0.0f, 0.0f, ped);
+            }
+        }
+    }
+}
+
+void FUN_00197480(void) {
+    typedef void (*TeleportFn)(CEntity*, CVector*);
+    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL && veh->m_matrix.pos.z < -250.0f) {
+            if ((*(u8*)((u8*)veh + 0x154) >> 2) & 1) {
+                CVector newPos;
+                newPos.x = veh->m_matrix.pos.x;
+                newPos.y = veh->m_matrix.pos.y;
+                newPos.z = veh->m_matrix.pos.z + 1.0f;
+                (*(TeleportFn*)(*(u32*)veh->m_vtable + 0x3C))(veh, &newPos);
+            } else {
+                bool keep = (*(u8*)((u8*)veh + 0x264) == 2 && !veh->m_bFlag21);
+                if (!keep && FUN_0024a2d0() != veh) {
+                    if (*(s32*)((u8*)veh + 900) != 0 && FUN_0020c310(veh) != 0) {
+                        keep = true;
+                    }
+                    if (!keep) {
+                        u8 createdBy = *(u8*)((u8*)veh + 0x264);
+                        if (createdBy == 1 || createdBy == 3) {
+                            FUN_0018fa50(veh, 1);
+                            (*(void (**)(void*, s32))(*(u32*)veh->m_vtable + 0x10))(veh, 3);
+                        }
+                        continue;
+                    }
+                }
+                CVectorPad pos = veh->m_matrix.pos;
+                s32 nodeIdx = FUN_00268880(0x497423FE, D_00487490, &pos, 0, 0, 0, 0, 0, 0);
+                s16* node = &(*D_00487490)[nodeIdx * 5];
+                f32 x = (f32)node[0] * 0.125f;
+                f32 y = (f32)node[1] * 0.125f;
+                f32 z = (f32)(s8)node[2];
+                if ((s8)node[2] < 0) {
+                    z -= 100.0f;
+                }
+                CVector newPos;
+                newPos.x = x;
+                newPos.y = y;
+                newPos.z = z + 3.0f;
+                (*(TeleportFn*)(*(u32*)veh->m_vtable + 0x3C))(veh, &newPos);
+                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001971f8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00197480);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/world", func_001977B8);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001977c0(s32 arg) {
+    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL && *(s32*)((u8*)veh + 0x354) == 0 &&
+            (*(u64*)((u8*)veh + 0x708) & 0x70000000000ULL) == 0x30000000000ULL) {
+            s32 owner = *(s32*)((u8*)veh + 0x710);
+            if (owner == arg && (u16)(*(u16*)((u8*)veh + 0x2B0) - 1) > 499) {
+                *(u16*)((u8*)veh + 0x2B0) = 500;
+                *(s32*)((u8*)veh + 0x294) = owner;
+                if (owner != 0) {
+                    FUN_0036d480(owner, (u8*)veh + 0x294);
+                }
+            }
+        }
+    }
+    FUN_00180ec0(-1);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001977c0);
+#endif
+INCLUDE_ASM("asm/nonmatchings/world", func_00197900);
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 a8, s32 repeat, s32 a10) {
+    s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
+    s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
+    s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
+    s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (maxX >= 50) maxX = 49;
+    if (minX < 0) minX = 0;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (maxX < 0) maxX = 0;
+    if (minX < 1) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY < 0) maxY = 0;
+    if (minY < 1) minY = 0;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            if (buildings) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x00), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x04), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x14), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x18), &p, ignore, 0, 0) != NULL) return 1;
+            }
+            if (vehicles) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x1C), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x20), &p, ignore, 0, 0) != NULL) return 1;
+            }
+            if (peds) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x24), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x28), &p, ignore, 0, 0) != NULL) return 1;
+            }
+            if (objects) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x0C), &p, ignore, a8, a10) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x10), &p, ignore, a8, a10) != NULL) return 1;
+            }
+            if (dummies) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x30), &p, ignore, 0, 0) != NULL) return 1;
+                p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x34), &p, ignore, 0, 0) != NULL) return 1;
+            }
+            if (repeat) {
+                CVectorPad p = *pos;
+                if (FUN_00197f18(radius, (CPtrListDoubleLink*)(s + 0x08), &p, ignore, 0, 0) != NULL) return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00197908);
+#endif
+#ifdef NON_MATCHING
+// Byte-identical body; trailing alignment nop before INCLUDE_ASM(FUN_00197f18)
+void FUN_00197ef0(void) {
+    FUN_002884f0((void*)0x4E48A0, 2);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00197ef0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+CEntity* FUN_00197f18(f32 radius, CPtrListDoubleLink* list, const CVectorPad* pos, CEntity* ignore, s32 a4, s32 a5) {
+    if (D_004E4900 == 0) {
+        FUN_00288440((void*)0x4E48A0);
+        D_004E4900 = 1;
+        FUN_00460530(FUN_00197ef0);
+    }
+    D_004E48B0 = -radius;
+    u8 colSphere[0x18] = {0};
+    D_004E48D8 = colSphere;
+    D_004E48A0 = 0;
+    D_004E48A8 = 0;
+    D_004E48D4 = 1;
+    D_004E48D2 = 0;
+    D_004E48D5 = 0;
+    D_004E48D0 = 0;
+    D_004E48AC = radius;
+    D_004E48B4 = -radius;
+    D_004E48B8 = -radius;
+    D_004E48C0 = radius;
+    D_004E48C4 = radius;
+    D_004E48C8 = radius;
+    CMatrix mat;
+    mat.right.x = 1.0f; mat.right.y = 0.0f; mat.right.z = 0.0f;
+    mat.up.x = 0.0f; mat.up.y = 1.0f; mat.up.z = 0.0f;
+    mat.at.x = 0.0f; mat.at.y = 0.0f; mat.at.z = 1.0f;
+    mat.pos.x = pos->x; mat.pos.y = pos->y; mat.pos.z = pos->z; mat.pos.pad = 1.0f;
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ent = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (ent != NULL && (ent->m_nFlags1_3 != 4 || ignore == NULL || *(CEntity**)((u8*)ent + 0x1C0) != ignore)) {
+            if (ent->m_nFlags1_3 == 4 && (*(u64*)((u8*)ent + 0x1E0) & 0x2000000ULL) && a5 != 0 && ent->m_matrix.at.z < 0.66f) {
+                continue;
+            }
+            if ((u16)ent->m_n54 != D_00486468) {
+                ent->m_n54 = D_00486468;
+                if (ent != ignore && ent->m_bUsesCollision) {
+                    if (a4 == 0 || FUN_00199b00(ent) == 0) {
+                        u32 colModel = *(u32*)(D_00486518[ent->m_nModelIndex] + 0x14);
+                        f32* sp = (f32*)colModel;
+                        f32 wx = ent->m_matrix.right.x * sp[0] + ent->m_matrix.up.x * sp[1] + ent->m_matrix.at.x * sp[2] + ent->m_matrix.pos.x;
+                        f32 wy = ent->m_matrix.right.y * sp[0] + ent->m_matrix.up.y * sp[1] + ent->m_matrix.at.y * sp[2] + ent->m_matrix.pos.y;
+                        f32 wz = ent->m_matrix.right.z * sp[0] + ent->m_matrix.up.z * sp[1] + ent->m_matrix.at.z * sp[2] + ent->m_matrix.pos.z;
+                        f32 dx = pos->x - wx;
+                        f32 dy = pos->y - wy;
+                        f32 dz = pos->z - wz;
+                        f32 distSq = dx * dx + dy * dy + dz * dz;
+                        f32 sumR = radius + sp[3];
+                        if (distSq < sumR * sumR) {
+                            if (FUN_002b8ed0(&mat, (void*)0x4E48A0, ent, (void*)colModel, D_004E52B0, 0, 0) != 0) {
+                                return ent;
+                            }
+                            if (ent->m_nFlags1_3 == 2 && *(f32*)((u8*)ent + 0x354) == 0.0f && ent->m_nModelIndex != -0x3B6 &&
+                                distSq < radius + sp[8]) {
+                                return ent;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00197f18);
+#endif
+INCLUDE_ASM("asm/nonmatchings/world", func_001983F8);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00198408(CEntity* entity) {
+    if (!entity->m_bFlag34) {
+        if (entity->m_nFlags1_3 == 3) {
+            if (FUN_0024a430() == entity) {
+                FUN_0018fa50(entity, 0);
+            } else {
+                FUN_002b33a0(entity);
+            }
+        } else {
+            FUN_0018fa50(entity, 1);
+            if (entity != NULL) {
+                (*(void (**)(void*, s32))(*(u32*)entity->m_vtable + 0x10))(entity, 3);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198408);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_001984a8(f32 radius, const CVector* pos, u32 flag) {
+    u32 bFlag = flag & 0xFF;
+    for (s32 i = 0; i < D_00487A94->m_nSize; i++) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && FUN_0020c310(ped) == 0 && FUN_001ffa80(ped) != 0) {
+            f32 dx = ped->m_matrix.pos.x - pos->x;
+            f32 dy = ped->m_matrix.pos.y - pos->y;
+            if (dx * dx + dy * dy < radius * radius) {
+                FUN_002b33a0(ped);
+            }
+        }
+    }
+    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL) {
+            f32 dx = veh->m_matrix.pos.x - pos->x;
+            f32 dy = veh->m_matrix.pos.y - pos->y;
+            if (dx * dx + dy * dy < radius * radius &&
+                (!(*(u64*)((u8*)veh + 0x260) & 0x80000000000ULL) || veh->m_nModelIndex == 0xCF) &&
+                FUN_003e69f0(veh) != 0) {
+                CEntity* driver = *(CEntity**)((u8*)veh + 900);
+                if (driver != NULL) {
+                    FUN_003e8f50(veh);
+                    FUN_002b33a0(driver);
+                    FUN_003f3918(veh, 0);
+                    FUN_002195d8(driver, 0);
+                }
+                u8 nPass = *(u8*)((u8*)veh + 0x235);
+                for (s32 j = 0; j < (s32)nPass; j++) {
+                    CEntity* pass = FUN_003f3968(veh, j);
+                    if (pass != NULL) {
+                        FUN_003e8ab8(veh, pass);
+                        FUN_002b33a0(pass);
+                        FUN_003f3978(veh, j, NULL);
+                        FUN_002195d8(pass, 0);
+                    }
+                }
+                FUN_0043b4e0(veh);
+                FUN_0018fa50(veh, 1);
+                (*(void (**)(void*, s32))(*(u32*)veh->m_vtable + 0x10))(veh, 3);
+            }
+        }
+    }
+    CVectorPad copy = *(const CVectorPad*)pos;
+    FUN_00133568(radius, &copy);
+    copy = *(const CVectorPad*)pos;
+    FUN_002be9f8(radius, D_0051D7D0, &copy);
+    copy = *(const CVectorPad*)pos;
+    FUN_00198d20(radius, (const CVector*)&copy);
+    copy = *(const CVectorPad*)pos;
+    FUN_002e3448(radius, &copy);
+    if (bFlag != 0) {
+        FUN_00181b78();
+        FUN_0038dfe0();
+    }
+    FUN_001e15f0(radius, pos);
+}
+
+void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
+    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL &&
+            x1 <= veh->m_matrix.pos.x && veh->m_matrix.pos.x <= x2 &&
+            y1 <= veh->m_matrix.pos.y && veh->m_matrix.pos.y <= y2 &&
+            z1 <= veh->m_matrix.pos.z && veh->m_matrix.pos.z <= z2 &&
+            !(*(u64*)((u8*)veh + 0x260) & 0x80000000000ULL) &&
+            FUN_003e69f0(veh) != 0) {
+            CEntity* driver = *(CEntity**)((u8*)veh + 900);
+            if (driver != NULL) {
+                FUN_002b33a0(driver);
+                FUN_003f3918(veh, 0);
+            }
+            u8 nPass = *(u8*)((u8*)veh + 0x235);
+            for (s32 j = 0; j < (s32)nPass; j++) {
+                CEntity* pass = FUN_003f3968(veh, j);
+                if (pass != NULL) {
+                    FUN_002b33a0(pass);
+                    FUN_003f3978(veh, j, NULL);
+                }
+            }
+            FUN_0043b4e0(veh);
+            FUN_003e6660(veh);
+            FUN_0018fa50(veh, 1);
+            (*(void (**)(void*, s32))(*(u32*)veh->m_vtable + 0x10))(veh, 3);
+        }
+    }
+}
+
+void FUN_00198ae0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
+    for (s32 i = 0; i < D_00487A94->m_nSize; i++) {
+        CEntity* ped = NULL;
+        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
+            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
+        }
+        if (ped != NULL && FUN_0020c310(ped) == 0 && FUN_001ffa80(ped) != 0 &&
+            x1 <= ped->m_matrix.pos.x && ped->m_matrix.pos.x <= x2 &&
+            y1 <= ped->m_matrix.pos.y && ped->m_matrix.pos.y <= y2 &&
+            z1 <= ped->m_matrix.pos.z && ped->m_matrix.pos.z <= z2) {
+            FUN_002b33a0(ped);
+        }
+    }
+}
+
+void FUN_00198c78(u64 val) {
+    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL) {
+            *(u64*)((u8*)veh + 0x260) = (*(u64*)((u8*)veh + 0x260) & 0xBFFFFFFFFFFFFFFFULL) | ((val & 1) << 62);
+        }
+    }
+}
+
+void FUN_00198d20(f32 radius, const CVector* pos) {
+    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL) {
+            f32 dx = pos->x - veh->m_matrix.pos.x;
+            f32 dy = pos->y - veh->m_matrix.pos.y;
+            f32 dz = pos->z - veh->m_matrix.pos.z;
+            if (dx * dx + dy * dy + dz * dz < radius * radius) {
+                FUN_003ea548();
+            }
+        }
+    }
+}
+
+void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2) {
+    f32 x1b = x1 - 20.0f;
+    f32 y2b = y2 + 20.0f;
+    f32 y1b = y1 - 20.0f;
+    f32 x2b = x2 + 20.0f;
+    s32 minX = (s32)(x1b * 0.0125f + 30.0f);
+    s32 maxX = (s32)(x2b * 0.0125f + 30.0f);
+    s32 minY = (s32)(y1b * 0.0125f + 25.0f);
+    s32 maxY = (s32)(y2b * 0.0125f + 25.0f);
+    if (minX >= 50) minX = 49;
+    if (minY >= 50) minY = 49;
+    if (maxY >= 50) maxY = 49;
+    if (minX < 0) minX = 0;
+    if (minY < 0) minY = 0;
+    if (maxX >= 50) maxX = 49;
+    if (maxX < 0) maxX = 0;
+    if (maxY < 0) maxY = 0;
+    if (minX < 1) minX = 0;
+    if (minY < 1) minY = 0;
+    if (maxX > 50) maxX = 50;
+    if (maxY > 50) maxY = 50;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    for (s32 y = minY; y <= maxY; y++) {
+        for (s32 x = minX; x <= maxX; x++) {
+            u8* s = (u8*)FUN_00472698(x, y);
+            FUN_001990e8(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x1C));
+            FUN_001990e8(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x20));
+            FUN_00199458(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x24));
+            FUN_00199458(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x28));
+        }
+    }
+}
+
+void FUN_001990e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* veh = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)veh->m_n54 != D_00486468) {
+            veh->m_n54 = D_00486468;
+            CEntity* playerVeh = FUN_0024a2d0();
+            if (veh != playerVeh &&
+                x1b < veh->m_matrix.pos.x && veh->m_matrix.pos.x < x2b &&
+                y1b < veh->m_matrix.pos.y && veh->m_matrix.pos.y < y2b &&
+                (*(u64*)((u8*)veh + 0x260) & 0x10000000000ULL)) {
+                u8 st = *(u8*)((u8*)veh + 0x215);
+                if (st == 2 || st == 3 || st == 4 || st == 5) {
+                    *(u8*)((u8*)veh + 0x216) = 1;
+                    *(f32*)((u8*)veh + 0x200) = (f32)(D_004CD104 + 2000);
+                    u32 col = *(u32*)(D_00486518[veh->m_nModelIndex] + 0x14);
+                    bool hit = false;
+                    u8 nSpheres = *(u8*)(col + 0x34);
+                    for (s32 i = 0; i < (s32)nSpheres; i++) {
+                        f32* sp = (f32*)(*(u32*)(col + 0x38) + i * 0x20);
+                        f32 wx = veh->m_matrix.right.x * sp[0] + veh->m_matrix.up.x * sp[1] + veh->m_matrix.at.x * sp[2] + veh->m_matrix.pos.x;
+                        f32 wy = veh->m_matrix.right.y * sp[0] + veh->m_matrix.up.y * sp[1] + veh->m_matrix.at.y * sp[2] + veh->m_matrix.pos.y;
+                        f32 r = sp[3];
+                        if (x1 < wx + r && wx - r < x2 && y1 < wy + r && wy - r < y2) {
+                            hit = true;
+                        }
+                    }
+                    if (hit) {
+                        CVectorPad speed = *(CVectorPad*)((u8*)veh + 0x140);
+                        bool clearX = ((x1 + x2) * 0.5f < veh->m_matrix.pos.x) ? (speed.x > 0.0f) : (speed.x < 0.0f);
+                        if (!clearX) speed.x = 0.0f;
+                        bool clearY = ((y1 + y2) * 0.5f < veh->m_matrix.pos.y) ? (speed.y > 0.0f) : (speed.y < 0.0f);
+                        if (!clearY) speed.y = 0.0f;
+                        FUN_003562c0(veh, &speed);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void FUN_00199458(f32 x1, f32 y1, f32 x2, f32 y2, f32, f32, f32, f32, CPtrListDoubleLink* list) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    while (node != NULL) {
+        CEntity* ped = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if ((u16)ped->m_n54 != D_00486468) {
+            ped->m_n54 = D_00486468;
+            CEntity* player = FUN_0024a430();
+            if (ped != player && *(CEntity**)((u8*)ped + 0x2A4) != player &&
+                x1 < ped->m_matrix.pos.x && ped->m_matrix.pos.x < x2 &&
+                y1 < ped->m_matrix.pos.y && ped->m_matrix.pos.y < y2) {
+                CEntity* owner = *(CEntity**)((u8*)ped + 0x8A0);
+                bool ok = (owner == player);
+                if (!ok) {
+                    CEntity* veh = *(CEntity**)((u8*)ped + 0x484);
+                    if (veh != NULL && veh == FUN_0024a2d0()) {
+                        ok = true;
+                    }
+                }
+                if (ok) {
+                    s32 pedType = *(s32*)((u8*)ped + 0x8C4);
+                    if (pedType != 0x3A && pedType != 0x39) {
+                        s32 state = *(s32*)((u8*)ped + 0x8A4);
+                        if (state == 8 || state == 0x12 || state == 9) {
+                            if (FUN_001fd9e0(ped) == 0) {
+                                *(u32*)((u8*)ped + 0x280) = 0;
+                                FUN_002190c0(ped, 1);
+                            } else {
+                                if (*(s32*)((u8*)ped + 0x550) == 6) {
+                                    FUN_003271e8(ped);
+                                } else {
+                                    FUN_00201ef0(ped);
+                                }
+                                FUN_003bb4e0(ped, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps) {
+    f32 z1 = p1->z;
+    f32 z2 = p2->z;
+    if (AbsF(z1 - z2) > maxZDiff) {
+        return 0;
+    }
+    CVector c1;
+    c1.x = p1->x;
+    c1.y = p1->y;
+    c1.z = (z2 < z1) ? z2 : z1;
+    CVector c2;
+    c2.x = p2->x;
+    c2.y = p2->y;
+    c2.z = c1.z;
+    if (FUN_0018fc88(&c1, &c2, 1, 0, 0, 0, 0, 0) != 1) {
+        return 0;
+    }
+    CVector diff;
+    diff.x = p2->x - p1->x;
+    diff.y = p2->y - p1->y;
+    diff.z = p2->z - p1->z;
+    f32 lenSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+    f32 len;
+    __asm__("sqrt.s %0, %1" : "=f"(len) : "f"(lenSq));
+    s32 nSteps = (s32)FUN_0044a1e8(len);
+    if (maxSteps < nSteps) {
+        nSteps = maxSteps;
+    }
+    if (nSteps != 0) {
+        if (lenSq <= 0.0f) {
+            diff.x = 1.0f;
+        } else {
+            f32 invLen = 1.0f / len;
+            diff.x *= invLen;
+            diff.y *= invLen;
+            diff.z *= invLen;
+        }
+        for (s32 step = 1; step < nSteps; step++) {
+            f32 s = (f32)step;
+            CVector pos;
+            pos.x = p1->x + diff.x * s;
+            pos.y = p1->y + diff.y * s;
+            pos.z = p1->z + diff.z * s;
+            f32 level;
+            if (FUN_0026ee50(pos.x, pos.y, pos.z, &level, 0)) {
+                CVector checkPos;
+                checkPos.x = pos.x;
+                checkPos.y = pos.y;
+                checkPos.z = level;
+                u8 colPoint[0x40];
+                CEntity* ent = NULL;
+                if (!FUN_001921a0((p1->z < p2->z) ? p2->z : p1->z, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+                    return 0;
+                }
+            }
+        }
+        CEntity* ent = NULL;
+        u8 colPoint[0x40];
+        if (!FUN_001921a0(p1->z - 5.0f, p1, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+            return 0;
+        }
+        f32 height = *(f32*)(colPoint + 0x08) + 0.5f;
+        for (s32 step = 1; step < nSteps; step++) {
+            f32 s = (f32)step;
+            CVector checkPos;
+            checkPos.x = p1->x + diff.x * s;
+            checkPos.y = p1->y + diff.y * s;
+            checkPos.z = height;
+            if (!FUN_001921a0(height - 2.0f, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+                return 0;
+            }
+            if (AbsF(*(f32*)(colPoint + 0x08) - height) > 1.0f) {
+                return 0;
+            }
+            height = *(f32*)(colPoint + 0x08) + 0.5f;
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001984a8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001988a8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198ae0);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198c78);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198d20);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198e30);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001990e8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199458);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199600);
+#endif
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/jump-table diff only)
+void FUN_00199a20(void) {
+    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+        CEntity* veh = NULL;
+        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        }
+        if (veh != NULL && (*(u64*)((u8*)veh + 0x260) & 0x10000000000ULL)) {
+            FUN_00356288(0.0f, 0.0f, 0.0f, veh);
+        }
+    }
+}
+
+u32 FUN_00199b00(CEntity* entity) {
+    if (entity->m_nFlags1_3 == 5) {
+        return 0;
+    }
+    if (FUN_0025e6a0(entity->m_nModelIndex) != 0) {
+        return 0;
+    }
+    return ((*(u64*)((u8*)entity + 0x1E0) >> 0x1B) & 1) ^ 1;
+}
+
+s32 FUN_00199b68(CEntity* entity) {
+    if (*(s32*)((u8*)entity + 0x8F4) != 2) {
+        return 0;
+    }
+    switch (entity->m_nModelIndex) {
+    case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D:
+    case 0x7F: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84:
+    case 0x86: case 0x87: case 0x88: case 0x89: case 0x8A: case 0x8B:
+    case 0x8C: case 0x8D: case 0x8E: case 0x8F: case 0x90: case 0x91:
+    case 0x92: case 0x93: case 0x94: case 0x95: case 0x97: case 0x99:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199a20);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b00);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b68);
+#endif
+
+u32 FUN_00199bb8(void) {
+    return D_006F4D14;
+}
+
+void FUN_00199bc8(s32 a0, u32 a1) {
+    if (a1 == 0xFFFF && a0 != 0) {
+        u8* player = D_004E4910;
+        s32 i = 0;
+        do {
+            i--;
+            FUN_00288440(player + 0x10);
+            player += 0x190;
+        } while (i != -1);
+        D_004E4AA0 = NULL;
+        for (s32 j = 0x1F; j != -1; j--) {}
+        for (s32 j = 0x1F; j != -1; j--) {}
+    }
+}
+
+void FUN_00199c80(void) {
+    FUN_00199bc8(1, 0xFFFF);
+}

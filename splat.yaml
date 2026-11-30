@@ -60,6 +60,12 @@ segments:
   - - 0xBB68
     - asm
     - main_0010ab68
+  - - 0x90570
+    - cpp
+    - world
+  - - 0x9ACA0
+    - asm
+    - main_00199ca0
   - - 0xAAA20
     - cpp
     - lobject
