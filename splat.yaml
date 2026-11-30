@@ -165,6 +165,9 @@ segments:
   - - 0x2A7CC8
     - asm
     - main_003a6cc8
+  - - 0x2AB608
+    - cpp
+    - wanted
   - - 0x2AC280
     - cpp
     - crime

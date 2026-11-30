@@ -65,6 +65,7 @@ SECTIONS
         build/asm/main_003a6850.s.o(.text);
         build/src/lfunc.cpp.o(.text);
         build/asm/main_003a6cc8.s.o(.text);
+        build/src/wanted.cpp.o(.text);
         build/src/crime.cpp.o(.text);
         build/asm/main_003ab6d8.s.o(.text);
         build/src/lcode.cpp.o(.text);
@@ -125,6 +126,7 @@ SECTIONS
         build/asm/main_003a6850.s.o(.data);
         build/src/lfunc.cpp.o(.data);
         build/asm/main_003a6cc8.s.o(.data);
+        build/src/wanted.cpp.o(.data);
         build/src/crime.cpp.o(.data);
         build/asm/main_003ab6d8.s.o(.data);
         build/src/lcode.cpp.o(.data);
@@ -188,6 +190,7 @@ SECTIONS
         build/asm/main_003a6850.s.o(.rodata);
         build/src/lfunc.cpp.o(.rodata);
         build/asm/main_003a6cc8.s.o(.rodata);
+        build/src/wanted.cpp.o(.rodata);
         build/src/crime.cpp.o(.rodata);
         build/asm/main_003ab6d8.s.o(.rodata);
         build/src/lcode.cpp.o(.rodata);
@@ -259,6 +262,7 @@ SECTIONS
         build/asm/main_003a6850.s.o(.bss);
         build/src/lfunc.cpp.o(.bss);
         build/asm/main_003a6cc8.s.o(.bss);
+        build/src/wanted.cpp.o(.bss);
         build/src/crime.cpp.o(.bss);
         build/asm/main_003ab6d8.s.o(.bss);
         build/src/lcode.cpp.o(.bss);
