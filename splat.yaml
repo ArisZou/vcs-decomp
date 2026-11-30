@@ -165,6 +165,12 @@ segments:
   - - 0x2A7CC8
     - asm
     - main_003a6cc8
+  - - 0x2AC280
+    - cpp
+    - crime
+  - - 0x2AC6D8
+    - asm
+    - main_003ab6d8
   - - 0x2B3938
     - cpp
     - lcode
