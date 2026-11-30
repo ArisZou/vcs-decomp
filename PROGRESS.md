@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `59,492` bytes (`0xE864`) — **1.6204%**
-- **Byte-Matched functions:** `448` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `154` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `59,828` bytes (`0xE9B4`) — **1.6296%**
+- **Byte-Matched functions:** `451` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `155` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -30,6 +30,7 @@
 | [`src/lstring.cpp`](src/lstring.cpp) | `0x1C01F8`–`0x1C0588` | `0x002BF1F8`–`0x002BF588` | `4 / 4` (`FUN_002bf1f8`–`FUN_002bf508`) | `912` (`0x390`) | 100% Matched |
 | [`src/lundump.cpp`](src/lundump.cpp) | `0x1DC398`–`0x1DCEF0` | `0x002DB398`–`0x002DBEF0` | `21 / 21` (`FUN_002db398`–`FUN_002dbe88`) | `2,904` (`0xB58`) | 100% Matched |
 | [`src/ldebug.cpp`](src/ldebug.cpp) | `0x1DCEF0`–`0x1DE350` | `0x002DBEF0`–`0x002DD350` | `31 / 34` (`FUN_002dbef0`–`FUN_002dc3e8`, `FUN_002dc5d0`–`FUN_002dc7c0`, `FUN_002dccb8`–`FUN_002dd2e8`; `FUN_002dc468`, `func_002DC510`, `FUN_002dc7f8` in `INCLUDE_ASM`) | `3,640` (`0xE38`) | 31/34 Matched |
+| [`src/explosion.cpp`](src/explosion.cpp) | `0x1E2140`–`0x1E4568` | `0x002E1140`–`0x002E3568` | `3 / 7` byte-matched (`FUN_002e3398`, `448`, `528`) + `1` logic-verified `NON_MATCHING` (`FUN_002e34c8`); `FUN_002e1140`, `23a0` and 1 28B stub (`func_002E3548`) in `INCLUDE_ASM` | `336` (`0x150`) | CExplosion (partial) |
 | [`src/llex.cpp`](src/llex.cpp) | `0x1F2E98`–`0x1F47D0` | `0x002F1E98`–`0x002F37D0` | `12 / 13` (`FUN_002f1e98`–`FUN_002f2808`, `FUN_002f3058`; `FUN_002f2b98` in `INCLUDE_ASM`) | `5,240` (`0x1478`) | 12/13 Matched |
 | [`src/timer.cpp`](src/timer.cpp) | `0x1F57C0`–`0x1F5E70` | `0x002F47C0`–`0x002F4E70` | `13 / 16` byte-matched (`FUN_002f47c0`, `818`, `func_002F4840`, `938`, `ca8`–`d98`) + `3` logic-verified `NON_MATCHING` (`FUN_002f4858`, `960`, `de8`) | `468` (`0x1D4`) | CTimer complete |
 | [`src/treadable.cpp`](src/treadable.cpp) | `0x21BBA0`–`0x21BCD8` | `0x0031ABA0`–`0x0031ACD8` | `5 / 6` (`FUN_0031aba0`, `FUN_0031abd8`, `FUN_0031ac38`, `FUN_0031ac60`, `FUN_0031acb8`; `func_0031AC30` 4B stub in `INCLUDE_ASM`) | `292` (`0x124`) | CTreadable complete |

@@ -117,6 +117,12 @@ segments:
   - - 0x1DE350
     - asm
     - main_002dd350
+  - - 0x1E2140
+    - cpp
+    - explosion
+  - - 0x1E4568
+    - asm
+    - main_002e3568
   - - 0x1F2E98
     - cpp
     - llex
