@@ -204,6 +204,12 @@ segments:
   - - 0x2FB1E8
     - asm
     - main_003fa1e8
+  - - 0x30DDF8
+    - cpp
+    - cullzones
+  - - 0x30E618
+    - asm
+    - main_0040d618
   - - 0x33E9B0
     - cpp
     - lgc
