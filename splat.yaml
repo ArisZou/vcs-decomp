@@ -60,6 +60,12 @@ segments:
   - - 0xBB68
     - asm
     - main_0010ab68
+  - - 0x114A0
+    - cpp
+    - radar
+  - - 0x1B458
+    - asm
+    - main_0011a458
   - - 0x90570
     - cpp
     - world
