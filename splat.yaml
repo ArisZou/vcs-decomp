@@ -96,6 +96,12 @@ segments:
   - - 0x17AAB8
     - asm
     - main_00279ab8
+  - - 0x1AA568
+    - cpp
+    - darkel
+  - - 0x1ABBE0
+    - asm
+    - main_002aabe0
   - - 0x1C01F8
     - cpp
     - lstring
