@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `57,260` bytes (`0xDFAC`) — **1.5596%**
-- **Byte-Matched functions:** `417` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `117` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `57,604` bytes (`0xE104`) — **1.5690%**
+- **Byte-Matched functions:** `422` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `120` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -22,6 +22,7 @@
 | [`src/lapi.cpp`](src/lapi.cpp) | `0x00A4C0`–`0x00BB68` | `0x001094C0`–`0x0010AB68` | `61 / 67` (`FUN_001094c0`–`FUN_0010ab10`; `FUN_00109de0` and 5 stripped 8B stubs in `INCLUDE_ASM`) | `5,624` (`0x15F8`) | 61/67 Matched |
 | [`src/lobject.cpp`](src/lobject.cpp) | `0x0AAA20`–`0x0AB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
 | [`src/lvm.cpp`](src/lvm.cpp) | `0x0B31D0`–`0x0B5618` | `0x001B21D0`–`0x001B4618` | `16 / 19` (`FUN_001b21d0`–`FUN_001b2cf0`, `FUN_001b2f28`; `FUN_001b2df8`, `FUN_001b3190`, `FUN_001b3350` in `INCLUDE_ASM`) | `3,728` (`0xE90`) | 16/19 Matched |
+| [`src/clock.cpp`](src/clock.cpp) | `0x129700`–`0x129A68` | `0x00228700`–`0x00228A68` | `5 / 8` byte-matched (`FUN_002287a8`, `7e8`, `9a0`, `9f0`, `a30`) + `3` logic-verified `NON_MATCHING` (`FUN_00228700`, `750`, `840`) | `344` (`0x158`) | CClock complete |
 | [`src/ltable.cpp`](src/ltable.cpp) | `0x1433C8`–`0x144350` | `0x002423C8`–`0x00243350` | `20 / 20` (`FUN_002423c8`–`FUN_002432c8`) | `3,976` (`0xF88`) | 100% Matched |
 | [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
 | [`src/eventlist.cpp`](src/eventlist.cpp) | `0x17A1D0`–`0x17AAB8` | `0x002791D0`–`0x00279AB8` | `3 / 11` byte-matched (`FUN_00279630`, `FUN_00279a50`, `FUN_00279a90`) + `7` logic-verified `NON_MATCHING` (`FUN_002791d0`, `FUN_00279240`, `FUN_002792c0`, `FUN_002794d8`, `FUN_00279670`, `FUN_002796a0`, `FUN_00279768`); 1 orphaned 4B epilogue stub (`func_00279AB0`) in `INCLUDE_ASM` | `156` (`0x9C`) | CEventList complete |

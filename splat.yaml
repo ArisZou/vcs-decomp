@@ -72,6 +72,12 @@ segments:
   - - 0xB5618
     - asm
     - main_001b4618
+  - - 0x129700
+    - cpp
+    - clock
+  - - 0x129A68
+    - asm
+    - main_00228a68
   - - 0x1433C8
     - cpp
     - ltable
