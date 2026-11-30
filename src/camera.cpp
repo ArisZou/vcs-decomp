@@ -1,0 +1,562 @@
+#include "common.h"
+
+extern "C" {
+
+extern u32 D_004CD104;
+extern u8 D_004CD124;
+extern u8 D_004CD128;
+extern f32 D_004CD12C;
+extern f32 D_004CD130;
+extern f32 D_00481CDC;
+extern s32 D_00481CF8;
+extern u8* D_00486838;
+extern f32 D_00487484;
+extern f32 D_00487488;
+extern u8 D_0048748F;
+extern f32 D_004887F8;
+extern s32 D_00488F6C;
+extern u32 D_00488F78;
+extern f32 D_00488F90;
+extern s32 D_0048A654;
+extern u8* D_0048F374;
+extern u8* D_0048F820;
+extern u8 D_004E4910[];
+extern u8 D_0051E490[];
+extern u8 D_0051F420[];
+extern f32 D_0072D658[];
+extern f32 D_0072E658[];
+
+void FUN_0018f3b0(f32, void*);
+f32 FUN_0018f3f8(void*);
+void* FUN_0018f440(void*);
+f32 FUN_0018f448(void*);
+s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
+void FUN_001abae0(void*);
+void FUN_001b4688(void*);
+void FUN_001ccf20(void*);
+void FUN_0021c270(void);
+void FUN_0021dbf0(void*);
+void* FUN_0021df78(s32);
+void* FUN_0024a2d0(void);
+void* FUN_0024a430(void);
+void FUN_002653e0(f32);
+f32 FUN_002717f8(f32, f32);
+void* FUN_002852a8(s32);
+s32 FUN_00285dd0(void*);
+void FUN_00292b48(void*);
+void FUN_00294140(void*, void*, void*, void*, void*, void*, void*);
+void FUN_00294540(void*);
+void FUN_002a2ed0(void*);
+void FUN_002bc9f8(void*, void*);
+void FUN_002bcfc0(void*);
+void FUN_002bf1d8(f32, f32, f32, f32, void*);
+void FUN_002e5900(void);
+void FUN_002e5e88(void*, s32, s32);
+void FUN_002e5f50(void*, s32);
+void FUN_002f4ca8(void);
+void FUN_002f4cc0(void);
+void FUN_003287d8(void*, u8, u8, u8, u8);
+f32 FUN_00369178(f32);
+void FUN_00372450(void*);
+void FUN_0037b2c8(void*);
+void FUN_0037b620(void*);
+void FUN_0037b778(void*);
+void FUN_0037bef0(void*);
+void FUN_0037c5e0(f32);
+void FUN_0037d598(void*, void*, void*, void*, void*);
+void FUN_0037d6f0(void*);
+void FUN_0037d928(void*);
+void FUN_0037df48(void*);
+void FUN_003cbe90(void*);
+void FUN_003e0b10(void*, void*, s32);
+u32 FUN_00408058(void);
+s32 FUN_0040d3f0(void);
+f32 FUN_0044a0e0(f32);
+f32 FUN_0044a2d0(f32);
+f32 FUN_0044a3c0(f32);
+f32 FUN_0044a548(f32);
+f32 FUN_0044a648(f32, f32);
+void FUN_0045cfb8(void*, s32, s32);
+void FUN_00470cf8(void);
+void FUN_00472cf8(void);
+
+extern u32 D_004CD118;
+
+void FUN_00378dd8(u8* cam);
+u32 FUN_00377418(u8* cam);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)
+void FUN_00376988(f32 force, u8* cam) {
+    f32 cur = *(f32*)(cam + 0x7C0) - (f32)(D_004CD104 - *(u32*)(cam + 0x7C4)) * 0.001f;
+    cur = (2.0f < cur) ? 2.0f : cur;
+    cur = (0.0f > cur) ? 0.0f : cur;
+    if (cur < force) {
+        *(f32*)(cam + 0x7C0) = force;
+        *(u32*)(cam + 0x7C4) = D_004CD104;
+    }
+}
+
+void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, u8* cam) {
+    u8 activeCam = *(u8*)(cam + 0x50);
+    f32 dx = *(f32*)(activeCam * 0x270 + cam + 0x90) - x;
+    f32 dy = *(f32*)(activeCam * 0x270 + cam + 0x94) - y;
+    f32 dz = *(f32*)(activeCam * 0x270 + cam + 0x98) - z;
+    f32 dist2d = sqrtf(dx * dx + dy * dy);
+    f32 dist = sqrtf(dist2d * dist2d + dz * dz);
+    if (dist > 100.0f) {
+        dist = 100.0f;
+    }
+    if (dist < 0.0f) {
+        dist = 0.0f;
+    }
+    f32 scale = 1.0f - dist * 0.01f;
+    force *= scale;
+    f32 cur = (*(f32*)(cam + 0x7C0) - (f32)(D_004CD104 - *(u32*)(cam + 0x7C4)) * 0.001f) * scale;
+    cur = (2.0f < cur) ? 2.0f : cur;
+    cur = (0.0f > cur) ? 0.0f : cur;
+    if (cur < force) {
+        *(f32*)(cam + 0x7C0) = force;
+        *(u32*)(cam + 0x7C4) = D_004CD104;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376988);
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376a28);
+#endif
+
+void FUN_00376b98(u8* cam) {
+    if (D_00481CF8 != 1) {
+        u8* sub = cam + 0xBD8;
+        if (*(s32*)(sub + 0x2C) == 1) {
+            *(s32*)(sub + 0x2C) = 0;
+        }
+        u16 mode = *(u16*)(cam + 0x7F0);
+        if ((u16)(mode - 7) < 2 || (s16)mode == 0x2E || (s16)mode == 0x2F || (s16)mode == 0x22) {
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8();
+            }
+            *(u32*)(D_0048F374 + 0x2C24) = 0;
+        }
+        *(s16*)(cam + 0x7F0) = 0;
+    }
+}
+
+void FUN_00376c40(u8* cam) {
+    if (*(void**)(cam + 0xA90) != NULL) {
+        FUN_002e5f50(cam + 0xA90, 0);
+        FUN_002bc9f8(D_0051F420, *(u8**)(cam + 0xA90) - 0x20);
+        *(void**)(cam + 0xA90) = NULL;
+    }
+}
+
+void FUN_00376c90(void) {
+    D_00488F78 = 0;
+}
+
+void FUN_00376ca0(u8* cam) {
+    u8 rect[16];
+    u8 col[16];
+    f32 w = 480.0f;
+    FUN_002bf1d8(0.0f, *(f32*)(cam + 0x824) * 1.36f, w, 0.0f, rect);
+    FUN_003287d8(col, 0, 0, 0, 0xFF);
+    FUN_003e0b10(rect, col, 1);
+    FUN_002bf1d8(0.0f, 272.0f, w, 272.0f - *(f32*)(cam + 0x824) * 1.36f, rect);
+    FUN_003287d8(col + 4, 0, 0, 0, 0xFF);
+    FUN_003e0b10(rect, col + 4, 1);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00376d90(f32 duration, u8* cam, s16 inOut) {
+    if (FUN_00377418(cam) == 2 && inOut != 0) {
+        FUN_002f4ca8();
+        FUN_00378dd8(cam);
+        FUN_003cbe90(cam + 0x30);
+        FUN_0021dbf0(FUN_0021df78(D_004CD118));
+        FUN_0021c270();
+        FUN_002bcfc0(D_0051F420);
+        FUN_002e5900();
+        *(f32*)(D_00486838 + 0x3378) = (*(s32*)(D_00486838 + 0x3374) == 0) ? 0.0f : 1.0f;
+        FUN_001ccf20(D_00486838);
+        FUN_002f4cc0();
+        extern u32 D_00486DE4;
+        D_00486DE4 = 0;
+    }
+    s32 oldFlags = *(s32*)(cam + 0x870);
+    *(u8*)(cam + 0xAF0) = 1;
+    *(u8*)(cam + 0xAF1) = 1;
+    *(s16*)(cam + 0xBC8) = inOut;
+    *(f32*)(cam + 0xBA4) = duration;
+    if (oldFlags == 0) {
+        *(f32*)(cam + 0xBA8) = duration;
+        *(u8*)(cam + 0xB04) = 1;
+        *(s16*)(cam + 0xBD2) = inOut;
+    }
+}
+
+void FUN_00376e98(u8* cam) {
+    FUN_0037c5e0(100.0f);
+    *(s32*)(cam + 0x85C) = 1;
+    *(f32*)(cam + 0x938) = 1.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376e98);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_00376ed8(f32 dist, u8* cam, f32* pos, f32* outStart, f32* outEnd) {
+    void* player = FUN_002852a8(0);
+    if (FUN_00285dd0(player) == 0) {
+        f32 aimX = *(f32*)(cam + 0x950);
+        f32 aimY = *(f32*)(cam + 0x954);
+        u8 active = *(u8*)(cam + 0x50);
+        u8* c = cam + active * 0x270;
+        f32 fovScale = D_00487488 * 1.8f;
+        f32 fov = *(f32*)(c + 0x1A4);
+        outStart[0] = *(f32*)(c + 0x90);
+        outStart[1] = *(f32*)(c + 0x94);
+        outStart[2] = *(f32*)(c + 0x98);
+        outStart[3] = *(f32*)(c + 0x9C);
+        outEnd[0] = *(f32*)(c + 0x80);
+        outEnd[1] = *(f32*)(c + 0x84);
+        outEnd[2] = *(f32*)(c + 0x88);
+        outEnd[3] = *(f32*)(c + 0x8C);
+        f32 pitchOffset = FUN_0044a3c0((0.5f - aimY) * fov * 0.9f * 0.017453294f);
+        outEnd[0] += pitchOffset * *(f32*)(c + 0xD0);
+        outEnd[1] += pitchOffset * *(f32*)(c + 0xD4);
+        outEnd[2] += pitchOffset * *(f32*)(c + 0xD8);
+        f32 yawOffset = FUN_0044a3c0((aimX - 0.5f) * fovScale * fov * 0.5f * 0.017453294f);
+        f32 ux = *(f32*)(c + 0xD0), uy = *(f32*)(c + 0xD4), uz = *(f32*)(c + 0xD8);
+        f32 fx = *(f32*)(c + 0x80), fy = *(f32*)(c + 0x84), fz = *(f32*)(c + 0x88);
+        f32 rx = outEnd[0] + yawOffset * (fy * uz - fz * uy);
+        f32 ry = outEnd[1] + yawOffset * (-fx * uz + fz * ux);
+        f32 rz = outEnd[2] + yawOffset * (fx * uy - fy * ux);
+        outEnd[0] = rx;
+        outEnd[1] = ry;
+        outEnd[2] = rz;
+        f32 len2 = rx * rx + ry * ry + rz * rz;
+        if (len2 <= 0.0f) {
+            outEnd[0] = 1.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf(len2);
+            outEnd[0] = rx * inv;
+            outEnd[1] = ry * inv;
+            outEnd[2] = rz * inv;
+        }
+        f32 proj = (pos[0] - outStart[0]) * outEnd[0] + (pos[1] - outStart[1]) * outEnd[1] + (pos[2] - outStart[2]) * outEnd[2];
+        outStart[0] += proj * outEnd[0];
+        outStart[1] += proj * outEnd[1];
+        outStart[2] += proj * outEnd[2];
+        outEnd[0] = outStart[0] + dist * outEnd[0];
+        outEnd[1] = outStart[1] + dist * outEnd[1];
+        outEnd[2] = outStart[2] + dist * outEnd[2];
+        return 1;
+    } else {
+        outStart[0] = pos[0];
+        outStart[1] = pos[1];
+        outStart[2] = pos[2];
+        outStart[3] = pos[3];
+        f32* front = *(f32**)(*(u8*)(cam + 0x50) * 0x270 + cam + 0xE0);
+        outEnd[0] = outStart[0] + dist * front[4];
+        outEnd[1] = outStart[1] + dist * front[5];
+        outEnd[2] = outStart[2] + dist * front[6];
+        return 0;
+    }
+}
+
+f32 FUN_00377308(u8* cam) {
+    f32 aimY = *(f32*)(cam + 0x954);
+    u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
+    f32 fov = *(f32*)(c + 0x1A4);
+    f32 fz = *(f32*)(c + 0x88);
+    if (fz > 1.0f) fz = 1.0f;
+    if (fz < -1.0f) fz = -1.0f;
+    f32 pitch = FUN_0044a548(fz);
+    return -((0.5f - aimY) * fov * 0.9f * 0.017453294f + pitch);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376ed8);
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377308);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/branch diff only)
+s32 FUN_003773b0(u8* cam) {
+    u8 active = *(u8*)(cam + 0x50);
+    u8* c = active * 0x270 + cam;
+    if (*(s16*)(c + 0x70) == 0x11) {
+        return *(s32*)(c + 0x124);
+    }
+    c = ((active + 1) & 1) * 0x270 + cam;
+    if (*(s16*)(c + 0x70) == 0x11) {
+        return *(s32*)(c + 0x124);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_003773b0);
+#endif
+
+u8 FUN_00377400(u8* cam) {
+    return *(u8*)(cam + 0xAF1);
+}
+
+INCLUDE_ASM("asm/nonmatchings/camera", func_00377408);
+
+u8 FUN_00377410(u8* cam) {
+    return *(u8*)(cam + 0x884);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
+u32 FUN_00377418(u8* cam) {
+    f32 alpha = *(f32*)(cam + 0xAF4);
+    if (alpha == 0.0f) {
+        return 0;
+    }
+    if (alpha == 255.0f) {
+        return 2;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377418);
+#endif
+
+u8* FUN_00377460(u8* cam) {
+    return cam + 0xA50;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
+s32 FUN_00377468(u8* cam) {
+    u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
+    if (*(s16*)(c + 0x70) == 0x10 && *(s32*)(c + 0xE4) != 3) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377468);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_003774a8(u8* cam) {
+    u8 active = *(u8*)(cam + 0x50);
+    s16 mode = *(s16*)(active * 0x270 + cam + 0x70);
+    if (mode == 0x12 || mode == 0x10 || mode == 0x16 || mode == 4) {
+        s32 dir = *(s32*)(active * 0x270 + cam + 0xE4);
+        if (dir == 3) {
+            return 3;
+        }
+        return dir;
+    }
+    return 3;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_003774a8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
+s32 FUN_00377520(u8* cam) {
+    u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
+    if (*(s16*)(c + 0x70) == 0x10 && *(s32*)(c + 0xE4) == 3) {
+        return 1;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377520);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (jump table order diff only)
+s32 FUN_00377560(void* cam, s32 inMode, s32* outMode) {
+    switch (inMode) {
+        case 1:
+            *outMode = 0;
+            return 1;
+        case 2:
+            *outMode = 1;
+            return 1;
+        case 3:
+            *outMode = 2;
+            return 1;
+        case 4:
+            *outMode = 4;
+            return 1;
+        case 5:
+            *outMode = 3;
+            return 1;
+        default:
+            return 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377560);
+#endif
+
+f32 FUN_003775c8(u8* cam) {
+    return *(f32*)(cam + 0x938);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003775d0(u8* cam) {
+    FUN_0045cfb8(cam, 0, 0xC10);
+    u32* p = (u32*)cam;
+    p[0x2A4] = 0;
+    p[0x1FD] = 0;
+    p[0x21E] = 0;
+    p[0x24E] = 0;
+    p[0x18] = 0;
+    p[0x17] = 0;
+    FUN_00292b48(p + 0x1C);
+    FUN_00292b48(p + 0xB8);
+    FUN_00292b48(p + 0x154);
+    p[0x230] = 0;
+    p[0x231] = 0;
+    p[0x224] = 0;
+    *(u16*)(p + 0xB8) = 4;
+    *(f32*)(p + 0x74) = 0.23378f;
+    *(f32*)(p + 0x70) = 0.06f;
+    *(f32*)(p + 0x71) = -0.1f;
+    *(f32*)(p + 0x72) = -0.07f;
+    *(u16*)(p + 0x1C) = 4;
+    *(f32*)(p + 0x73) = 1.85f;
+    FUN_00376b98(cam);
+    *(f32*)(p + 0x2EB) = 0.25f;
+    *(f32*)(p + 0x2EC) = 0.75f;
+    p[0x2F3] = 0x1E;
+    *(f32*)(p + 0x24A) = 0.9f;
+    *(f32*)(p + 0x1FB) = 2.0f;
+    p[0x1F5] = 0;
+    p[0x38] = 0;
+    p[0xD4] = 0;
+    p[0x170] = 0;
+    p[0x56] = 0;
+    p[0x57] = 0;
+    p[0xF2] = 0;
+    p[0xF3] = 0;
+    p[0x44] = 0;
+    p[0xE0] = 0;
+    p[0x17C] = 0;
+    p[0x2C0] = 0;
+    p[0x1F1] = 0;
+    p[0x1F0] = 0;
+    p[0x21C] = 0;
+    p[0x22E] = 0;
+    p[0x1FF] = 0;
+    p[0x200] = 0;
+    p[0x21D] = 0;
+    p[0x21F] = 0;
+    p[0x225] = 0;
+    p[0x2BF] = 0;
+    p[0x214] = 0;
+    p[0x215] = 0;
+    *(u8*)((u8*)p + 0xB05) = 0;
+    p[0x211] = 0;
+    p[0x208] = 0;
+    *(f32*)(p + 0x1F2) = 2.0f;
+    p[0x23E] = 0;
+    p[0x24D] = 0;
+    p[0x1FE] = 0;
+    if (FUN_0024a2d0() == NULL) {
+        p[0x1FE] = *(u32*)(D_004E4910 + (u32)D_004CD128 * 0x190);
+    } else {
+        p[0x1FE] = (u32)FUN_0024a2d0();
+    }
+    p[0x213] = 0;
+    p[0x209] = 0;
+    p[0x211] = 0;
+    p[0x22F] = 0;
+    p[0x212] = 0;
+    p[0x246] = 0;
+    if (D_0048A654 == 0) {
+        *(u8*)(p + 0x2BC) = 0;
+        *(u8*)((u8*)p + 0xAF1) = 0;
+        D_0048748F = 0;
+        *(f32*)(p + 0x252) = 0.0025f;
+        *(f32*)(p + 0x253) = 0.003f;
+        p[0x2BD] = 0;
+        *(u8*)(p + 0x2C1) = 0;
+        p[0x2EA] = 0;
+        p[0x2E8] = 0;
+    }
+    if (D_0048A654 == 1) {
+        p[0x2EA] = 0;
+    }
+    *(u16*)(p + 0x2F5) = 1;
+    *(u8*)(p + 0x227) = 0;
+    p[0x22C] = 0;
+    p[0x22D] = 0;
+    p[0x24C] = 0;
+    p[0x249] = 0;
+    p[0x22A] = 0;
+    *(u8*)(p + 0x221) = 0;
+    p[0x22B] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[4] = 0;
+    p[6] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[0xC] = 0;
+    p[0xD] = 0;
+    p[0xE] = 0;
+    p[0x228] = 0;
+    p[0x21B] = 0;
+    p[0x235] = 0;
+    p[0x21A] = 0;
+    p[0x16] = 0;
+    p[0x216] = 0;
+    p[0x2BE] = 0;
+    *(u16*)(p + 0x2F4) = 4;
+    *(f32*)(p + 0x1F7) = 1.0f;
+    *(f32*)(p + 0) = 1.0f;
+    *(f32*)(p + 5) = 1.0f;
+    *(f32*)(p + 10) = 1.0f;
+    FUN_001abae0(p + 0x2F6);
+    p[0x247] = 0;
+    p[0x218] = 0;
+    p[0x232] = 0;
+    p[0x23C] = 0;
+    p[0x248] = 0;
+    p[0x258] = 0;
+    p[0x259] = 0;
+    p[0x25A] = 0;
+    p[0x222] = 1;
+    p[0x220] = 1;
+    *(f32*)(p + 0x2BD) = 255.0f;
+    p[0x239] = 4;
+    *(f32*)(p + 0x254) = 0.53f;
+    *(f32*)(p + 0x255) = 0.47f;
+    p[0x15] = 0;
+    p[0x23A] = 0;
+    *(u8*)(p + 0x234) = 0;
+    p[0x236] = 0;
+    D_0048748F = 0xFF;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_003775d0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377938);
+
+INCLUDE_ASM("asm/nonmatchings/camera", func_0037799C);
+
+void FUN_00378d90(u8* cam, void* data) {
+    FUN_00376c40(cam);
+    *(void**)(cam + 0xA90) = data;
+    *(u8*)(cam + 0x89C) = 0;
+    FUN_002e5e88(cam + 0xA90, 0, 1);
+}
+
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00378dd8);
+
+} // extern "C"

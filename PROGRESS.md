@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `61,808` bytes (`0xF170`) — **1.6835%**
-- **Byte-Matched functions:** `495` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `234` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `62,404` bytes (`0xF3C4`) — **1.6997%**
+- **Byte-Matched functions:** `504` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `247` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -44,6 +44,7 @@
 | [`src/physical2.cpp`](src/physical2.cpp) | `0x24BC70`–`0x257448` | `0x0034AC70`–`0x00356448` | `2 / 21` byte-matched (`FUN_003562c0`, `func_00356440`) + `19` logic-verified `NON_MATCHING` (`FUN_0034ac70`–`FUN_003563d0`) | `48` (`0x30`) | CPhysical (part 2) complete |
 | [`src/thezones.cpp`](src/thezones.cpp) | `0x268450`–`0x269718` | `0x00367450`–`0x00368718` | `7 / 25` byte-matched (`FUN_003680f8`, `158`, `1b8`, `218`, `230`, `248`, `678`) + `15` logic-verified `NON_MATCHING` (`FUN_00367450`–`fb8`, `8260`); 3 orphaned 4B/12B stubs (`func_00367518`, `5B8`, `8670`) in `INCLUDE_ASM` | `520` (`0x208`) | CTheZones complete |
 | [`src/general.cpp`](src/general.cpp) | `0x26A0B0`–`0x26A370` | `0x003690B0`–`0x00369370` | `1 / 5` byte-matched (`FUN_003690b0`) + `4` logic-verified `NON_MATCHING` (`FUN_003690e0`, `178`, `258`, `2f0`) | `48` (`0x30`) | CGeneral complete |
+| [`src/camera.cpp`](src/camera.cpp) | `0x277988`–`0x27C2C8` | `0x00376988`–`0x0037B2C8` | `9 / 26` byte-matched (`FUN_00376b98`, `6c40`, `6c90`, `6ca0`, `7400`, `7410`, `7460`, `75c8`, `8d90`) + `13` logic-verified `NON_MATCHING` (`FUN_00376988`–`75d0`); 4 stubs (`func_00377408`, `FUN_00377938`, `func_0037799C`, `FUN_00378dd8`) in `INCLUDE_ASM` | `596` (`0x254`) | CCamera (part 1) |
 | [`src/lmem.cpp`](src/lmem.cpp) | `0x2915F0`–`0x2917E0` | `0x003905F0`–`0x003907E0` | `2 / 2` (`FUN_003905f0`, `FUN_003906e0`) | `496` (`0x1F0`) | 100% Matched |
 | [`src/placeable.cpp`](src/placeable.cpp) | `0x2A7070`–`0x2A72F8` | `0x003A6070`–`0x003A62F8` | `4 / 5` (`FUN_003a6070`, `FUN_003a60c8`, `FUN_003a61b0`, `FUN_003a6238`; `func_003A61A0` stub in `INCLUDE_ASM`) | `632` (`0x278`) | 4/5 Matched |
 | [`src/dummy.cpp`](src/dummy.cpp) | `0x2A72F8`–`0x2A7850` | `0x003A62F8`–`0x003A6850` | `9 / 10` byte-matched (`FUN_003a62f8`, `FUN_003a6348`, `FUN_003a63a0`, `FUN_003a63c8`, `FUN_003a6668`, `FUN_003a6748`, `FUN_003a6780`, `FUN_003a67d8`, `FUN_003a6830`) + `1` logic-verified `NON_MATCHING` (`FUN_003a63f0`) | `736` (`0x2E0`) | CDummy complete |
@@ -91,7 +92,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `pools` (`CPools` — locks down `CPool` template/slot layout)
 - [x] `world` (`CWorld` — sector lists, entity add/remove, `CEntity`/`CPhysical` offsets)
 - [x] `game` (`CGame` — subsystem init/shutdown lifecycle)
-- [ ] `camera` (`CCamera` — `CMatrix`/`CVector` R5900 EABI conventions)
+- [x] `camera` (`CCamera` — `CMatrix`/`CVector` R5900 EABI conventions)
 - [ ] `playerinfo` (`CPlayerInfo` — bridges `CWanted`, `CPed`, `CVehicle`)
 - [ ] `pad` (`CPad` — controller input state)
 - [ ] `font` (`CFont` — UI text layout)
