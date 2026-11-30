@@ -1,0 +1,3952 @@
+#include "common.h"
+#include "CPool.h"
+#include "CVector.h"
+
+static inline f32 sqrtf(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+static inline f32 fabsf_c(f32 x) {
+    return x < 0.0f ? -x : x;
+}
+
+extern "C" {
+extern u8 D_004CD128;
+extern u8 D_004E4910[];
+extern u8* D_0048F820;
+extern s32 D_00489F7C;
+extern u8 D_0048A994;
+extern s32 D_0048A96C;
+extern f32 D_0048A968;
+extern s32 D_0048A970;
+extern s32 D_0048A974;
+extern s32 D_0048A978;
+extern s32 D_0048A97C;
+extern s32 D_0048A980;
+extern s32 D_0048A984;
+extern s32 D_0048A988;
+extern s32 D_0048A98C;
+extern s32 D_0048A9A4;
+extern s32 D_004CD10C;
+extern s32 D_0048A998;
+extern s32 D_0048A9A8;
+extern s32 D_0048A61C;
+extern s32 D_006F4D14;
+extern u8 D_00716600[];
+extern s32 D_0051D7D0[];
+extern u8 D_004C8C00[];
+extern s32 D_00718900[];
+extern u32 D_00718908[];
+extern u32 D_004CD104;
+extern f32 D_004CD110;
+extern u32 D_004CD124;
+extern u32 D_004CD16C;
+extern u8 D_004CD61C;
+extern u16 D_00486468;
+extern void** D_00486518;
+extern u32* D_00487490[];
+extern f32 D_0048A680;
+extern s32 D_0048A990;
+extern s32 D_0048A9B4;
+extern s32 D_0048A9C0;
+extern u8 D_00488C60[];
+extern u8 D_00487498[];
+extern s32 D_0048F048;
+extern s32 D_004CD31C;
+extern f32 D_006F4534;
+extern f32 D_006F4538;
+extern u8 D_004C8AA8[];
+extern u8 D_004C8AC0[];
+extern s32 D_0048A9AC;
+extern u32 D_0048A9B0;
+extern u32 D_0048A9B8;
+extern u32 D_0048A9BC;
+extern s32* D_0048A9A0;
+extern s32* D_004CD590;
+extern CPool* D_00487A98;
+extern s32 D_00749130[];
+extern s32 D_0074D4F0[];
+extern s32 D_0074D528[];
+extern s32 D_0074DA40[];
+extern s32 D_006F3CA8[];
+extern u8 D_006F44D0[];
+extern f32 D_006F44E8;
+extern f32 D_006F4500;
+extern f32 D_006F4504;
+extern f32 D_006F4508;
+extern u8 D_006F4520;
+extern s32 D_006F45C4[];
+extern f32 D_006F4CA0;
+
+void FUN_00472cf8(void);
+void FUN_00430290(void);
+void FUN_0043be00(void);
+u32 FUN_00408058(void);
+s64 FUN_00443bc8(u32 a, s32 b);
+s32 FUN_00432a38(s32 rating);
+s32 FUN_0024a430(void);
+f32* FUN_0024a458(u8 playerIdx);
+s32 FUN_003aada0(s32 a);
+s32 FUN_003aadb0(s32 a);
+s32 FUN_003aade8(s32 a);
+s32 FUN_003aae20(s32 a);
+s32 FUN_003cba78(s32 mi);
+void FUN_00433378(u8* veh);
+void FUN_0040ada0(u8* veh, u8 door);
+s32 FUN_0047fc30(CPool* pool);
+s32 FUN_0043b4a0(u8* veh);
+s32 FUN_003e69f0(u8* veh);
+s32 FUN_002612e8(u8* veh);
+void FUN_0018fa50(u8* ent, s32 b);
+s32 FUN_0036ed68(u8* rwObj);
+s32 FUN_003c4318(u8* ent);
+s32 FUN_003774a8(void* cam);
+s32 FUN_0025d998(CVectorPad* pos);
+s32 FUN_00312ce0(u8* veh, s32 a);
+s32 FUN_003155b8(u8* veh);
+void FUN_002d1d90(u8* ap);
+void FUN_003562c0(u8* phys, CVector* speed);
+void FUN_002d1230(s32 a, u8* ap);
+f32 FUN_00443ae8(u32 t);
+s32 FUN_00435fb8(u8* veh, s32 a, s32 b, s32 c);
+u32 FUN_0047fc60(u8* ap);
+void FUN_00434178(u8* veh);
+void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
+void FUN_00437b98(u8* veh, CVectorPad* pos);
+void FUN_001943b8(void);
+u8* FUN_00472698(s32 x, s32 y);
+void FUN_004342d8(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
+void FUN_00434948(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
+s32 FUN_00288270(u8* veh);
+f32 FUN_00433ae8(u8* veh);
+void FUN_0042a9c8(u8* veh);
+void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed);
+f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd1, CVector* fwd2);
+u8* FUN_0024a2d0(void);
+void FUN_0043b558(u8* veh);
+void FUN_00209cd0(u8* ped, u8* veh, s32 a);
+void FUN_00209908(u8* ped, u8* veh, s32 a);
+f32 FUN_0044a648(f32 y, f32 x);
+f32 FUN_00369178(f32 angle);
+void FUN_00205c20(u8* ped, u8* veh, s32 t);
+void FUN_001ef918(u8* ped, s32 a);
+s32 FUN_0020c310(u8* ped);
+s32 FUN_001fd9e0(u8* ped);
+void FUN_00237ff8(u8* ped, s32 a);
+void FUN_001f0d68(u8* ped, u8* veh, s32 a, s32 b, s32 c);
+void FUN_00203a70(u8* ped, s32 a);
+void FUN_004357d0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight);
+void FUN_00435cc0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight);
+void FUN_00435e38(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, f32* pLeft, f32* pRight);
+void FUN_0047fcf0(u8* other, u8* veh, f32* pLeft, f32* pRight);
+void FUN_00480028(u8* ped, u8* veh, f32* pLeft, f32* pRight);
+void FUN_004801a8(u8* obj, u8* veh, f32* pLeft, f32* pRight);
+void FUN_00408028(s16 seed);
+s32 FUN_004369d0(s32 prevNode, s32 curNode, s32 nextNode);
+void FUN_00266e80(f32 distLimit, void* pathFind, s32 a, CVector* pos, s32 nodeIdx, CVector* target, s32* outNodes, u16* outCount, s32 maxNodes);
+void FUN_00266bc0(CVector* outPos, void* carLink);
+s16* FUN_004371e8(s16* curNode, f32* dir, s16* prevNode);
+void FUN_002d1320(u8* ap);
+s32 FUN_002b8d00(f32 minZ, CVectorPad* top, CVectorPad* outPos, u8* a4);
+s32 FUN_001921a0(f32 minZ, CVectorPad* top, CVectorPad* outPos, void* outEnt, s32 b, s32 c, s32 d, s32 e, s32 f);
+s64 FUN_0043c928(void);
+f32 FUN_00449d60(f32 x);
+f32 FUN_0044a0e0(f32 x);
+f32 FUN_0044a2d0(f32 x);
+void FUN_00472688(f32 x, f32 y, f32 z, u8* ent);
+void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_0024a150(CVector* outPos);
+void FUN_00439580(f32 tx, f32 ty, u8* veh, u8* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_00439928(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_00439a40(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake);
+void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_0043a6a0(u8* veh);
+void FUN_0043ad78(u8* veh);
+void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+void FUN_0043c968(u8* veh);
+void FUN_0043d8f8(u8* veh);
+void FUN_00266cf0(void* carLink, s8* outX, s8* outY);
+s32 FUN_0026b5a8(void* carLink);
+f32 FUN_00438a50(u8* veh);
+f32 FUN_00438060(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef);
+s32 FUN_003e9878(u8* veh);
+void FUN_0042ad80(u8* veh);
+u8* FUN_0024a350(void);
+void FUN_002cf908(u8* veh);
+f32 FUN_0044aa28(f32 base, f32 exp);
+s32 FUN_00269600(f32 fx, f32 fy, void* pathFind, CVectorPad* pos, s32 a);
+void FUN_0043bac8(u8* veh, void* node1, void* node2);
+void FUN_002d1bc0(u8* ap, void* n1, void* n2, u8* veh, s32 b);
+void FUN_002d1e40(u8* ap, u8* veh, void* pos);
+void FUN_00267208(void* pathFind, CVectorPad* pos, u8* ap, s16* outCount);
+f32 FUN_00129ef0(CVector* p1, CVector* p2, u8* p3);
+u32 FUN_00408de0(void* mgr);
+void FUN_003cbeb8(s32 mi);
+void* FUN_00408ca0(void* mgr, CVectorPad* pos, f32* pDist);
+void FUN_003cb900(s32 mi, s32 flags, void* msg);
+s32 FUN_0043c130(s32 mi, CVectorPad* targetPos);
+s32 FUN_002bd4d8(void* fireMgr);
+void* FUN_002bd520(void* fireMgr, CVectorPad* pos, f32* pDist, s32 b);
+s32 FUN_00267928(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, void* pathFind, s32 type, CVector* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b);
+void FUN_00195380(f32 radius, CVector* pos, s32 a, s16* outCount, s32 maxCount, s32 b, s32 c, s32 d, s32 e);
+void* FUN_003e68e0(s32 size);
+u8* FUN_001337f0(void* mem, s32 mi, s32 a, s32 b);
+s32 FUN_0043b858(u8* veh, CVectorPad* pos, s32 unused);
+f32 FUN_003c4b08(u8* ent);
+void FUN_0018f8f8(u8* ent);
+void FUN_0042ad50(u8* veh);
+void FUN_0042ad20(u8* veh);
+f32* FUN_0024a238(void);
+void FUN_00368260(void* zones, CVectorPad* pos, u16* outFreqs);
+u32 FUN_002bb658(void);
+u32 FUN_002bc1a8(u32 a);
+u64 FUN_003cbdc8(s32 mi);
+s32 FUN_00268880(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e);
+s32 FUN_0043c938(void);
+s32 FUN_00432800(u16* zoneFreqs);
+s32 FUN_00432bb0(s32 rating);
+s32 FUN_00432888(u16* zoneFreqs, s32* outRating);
+s32 FUN_00367bb0(void* zones, CVectorPad* pos);
+u8* FUN_00335298(void* mem, s32 mi, s32 a);
+u8* FUN_0024ebc8(void* mem, s32 mi, s32 a);
+u8* FUN_0019c200(void* mem, s32 mi, s32 a);
+u8* FUN_00401b58(void* mem, s32 mi, s32 a);
+f32 FUN_004080b8(void);
+u8 FUN_0042b1c0(u8* veh);
+s8 FUN_0042b210(u8* veh);
+u8 FUN_0042b050(u8* veh);
+u8 FUN_0042b140(u8* veh);
+void FUN_00108d58(CVector* outNorm, CVectorPad* colPoint);
+s32 FUN_0026ee50(f32 x, f32* outZ, s32 a);
+s32 FUN_001a7d68(s16 mi);
+void FUN_003c61e0(u8* ent, CVector* norm);
+void FUN_003ea0e0(u8* veh, s32 a);
+void FUN_0036ed60(f32 x, s32 a);
+void FUN_003955d0(void* miPtr, u8* c1, u8* c2);
+void FUN_0042abb0(u8* veh);
+void FUN_003e90e8(u8* veh);
+s32 FUN_001a7e08(s16 mi);
+void FUN_0046fe00(s32 a);
+s32 FUN_00224e48(s32 txd, void* name);
+void FUN_003e91b0(u8* veh, s32 idx);
+u8* FUN_003f3968(u8* veh, s32 idx);
+s32 FUN_003e6938(u8* veh);
+void FUN_003287d8(u8* col, u8 r, u8 g, u8 b, u8 a);
+void FUN_00395190(void* miPtr, u8* c1, u8* c2);
+s32 FUN_002b3020(CVector* pos, u8* veh);
+void FUN_00356288(f32 x, f32 y, f32 z, u8* ent);
+void FUN_003bb670(u8* ped, s32 a, u8* veh);
+void FUN_002190c0(u8* ped, s32 a);
+void FUN_0036d480(u8* ent, void* ptr);
+s32 FUN_00432788(u16* zoneFreqs);
+s32 FUN_00432be8(void);
+s32 FUN_00432e20(s32 gang);
+
+#ifdef NON_MATCHING
+bool FUN_004300e0(u8* veh) {
+    bool res = false;
+    s32 createdBy = *(s32*)(veh + 0x354);
+    if (createdBy == 13 || createdBy == 24) {
+        u8* player = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
+        if (*(s32*)(player + 0x920) > 0) {
+            res = true;
+        } else if ((*(u64*)(veh + 0x268) & 0x10000000ULL) != 0) {
+            res = true;
+        }
+    } else if ((*(u64*)(veh + 0x268) & 0x10000000ULL) != 0) {
+        res = true;
+    }
+    return res;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004300e0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00430148(void) {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)(D_0048F820 + 0x1C) != 0 || D_00489F7C == 4) {
+        D_0048A994 = 2;
+        return;
+    }
+    if (D_0048A96C < 30) {
+        if (D_0048A994 == 0) {
+            for (s32 i = 5; i >= 0; i--) {
+                FUN_00430290();
+            }
+        } else {
+            D_0048A994--;
+            if (D_0048A994 == 0) {
+                for (s32 i = 0; i < 100; i++) {
+                    FUN_00430290();
+                    FUN_00430290();
+                    FUN_00430290();
+                }
+                D_004CD61C = 20;
+            }
+        }
+    }
+    if ((D_004CD104 & 0xFFFFF000) != (D_004CD16C & 0xFFFFF000)) {
+        FUN_0043be00();
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430148);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00430290(void) {
+    u32 playerIdx = D_004CD128;
+    bool bEmergency = false;
+    s16 node1[4] = {0, 0, 0, 0};
+    s16 node2[4] = {0, 0, 0, 0};
+    s32 bBehind = 0;
+
+    CVectorPad playerPos = *(CVectorPad*)FUN_0024a458(playerIdx);
+    CVectorPad playerSpd = *(CVectorPad*)FUN_0024a238();
+
+    u16 zoneFreqs[40];
+    FUN_00368260(D_00488C60, &playerPos, zoneFreqs);
+    f32 density = (f32)(s32)((f32)zoneFreqs[0] * *(f32*)(D_004E4910 + playerIdx * 0x190 + 0x148));
+    *(s16*)(D_004E4910 + playerIdx * 0x190 + 0x144) = (s16)(s32)density;
+    if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)D_0048A96C) {
+        return;
+    }
+    if (D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984) {
+        return;
+    }
+    if (FUN_002bc1a8(FUN_002bb658()) < 0x19000) {
+        return;
+    }
+
+    u8* playerPed = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
+    s32 wantedLevel = *(s32*)(playerPed + 0x920);
+    if (wantedLevel > 1 &&
+        D_0048A970 < (s32)*(u8*)(playerPed + 0x91A) &&
+        *(u8*)(playerPed + 0x918) < *(u8*)(playerPed + 0x919) &&
+        D_00489F7C == 0) {
+        u32 rnd = FUN_00408058();
+        switch (wantedLevel) {
+        case 2:
+            bEmergency = (rnd & 0xFFFF) % 31 > 15;
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            bEmergency = true;
+            break;
+        }
+    }
+
+    s32 rating = 0;
+    s32 model = -1;
+    s32 tries = 0;
+    if (bEmergency) {
+        model = FUN_00432be8();
+        rating = (model == 0xBF) ? 24 : 13;
+    } else {
+        do {
+            model = FUN_00432888(zoneFreqs, &rating);
+            if (model == -1) {
+                return;
+            }
+            tries++;
+        } while ((rating == 13 || rating == 24) && wantedLevel > 0 && tries < 5);
+        if (rating == 13 && FUN_00432be8() == 0xBF) {
+            model = 0xBF;
+            rating = 24;
+        }
+    }
+
+    if (model >= 0 && (FUN_003cbdc8(model) & 2) != 0) {
+        return;
+    }
+
+    f32 dirX, dirY, distMax, cosAngle;
+    s32 bUseDir = 1;
+    if (D_006F44E8 < -0.9f) {
+        dirX = 0.707f;
+        dirY = 0.707f;
+        bBehind = 1;
+        bUseDir = 1;
+        cosAngle = -1.0f;
+        distMax = 55.0f;
+    } else {
+        u8* playerVeh = FUN_0024a2d0();
+        if (playerVeh == NULL) {
+            bUseDir = 1;
+            dirX = D_006F4534;
+            dirY = D_006F4538;
+            if ((D_004CD124 & 1) == 0) {
+                cosAngle = 0.707f;
+                distMax = D_006F4CA0 * 110.0f;
+            } else {
+                bUseDir = 0;
+                cosAngle = 0.707f;
+                distMax = 40.0f;
+            }
+        } else {
+            f32 vx = *(f32*)(playerVeh + 0x140);
+            f32 vy = *(f32*)(playerVeh + 0x144);
+            f32 spd = sqrtf(vx * vx + vy * vy);
+            if (spd > 0.4f) {
+                dirX = vx / spd;
+                dirY = vy / spd;
+                u32 m = D_004CD124 & 3;
+                if (m < 2) {
+                    bUseDir = 1;
+                    cosAngle = 0.85f;
+                    distMax = D_006F4CA0 * 110.0f;
+                } else if (m == 3) {
+                    bUseDir = 0;
+                    cosAngle = 0.707f;
+                    distMax = 40.0f;
+                } else {
+                    bUseDir = 1;
+                    cosAngle = 0.707f;
+                    distMax = D_006F4CA0 * 110.0f;
+                }
+            } else if (spd > 0.1f) {
+                dirX = vx / spd;
+                dirY = vy / spd;
+                u32 m = D_004CD124 & 3;
+                if (m == 0) {
+                    bUseDir = 1;
+                    cosAngle = 0.85f;
+                    distMax = D_006F4CA0 * 110.0f;
+                } else if (m == 1) {
+                    bUseDir = 1;
+                    cosAngle = 0.707f;
+                    distMax = D_006F4CA0 * 110.0f;
+                } else {
+                    bUseDir = 0;
+                    cosAngle = 0.707f;
+                    distMax = 40.0f;
+                }
+            } else {
+                bUseDir = 1;
+                dirX = D_006F4534;
+                dirY = D_006F4538;
+                if ((D_004CD124 & 1) == 0) {
+                    cosAngle = 0.707f;
+                    distMax = D_006F4CA0 * 110.0f;
+                } else {
+                    bUseDir = 0;
+                    cosAngle = 0.707f;
+                    distMax = 40.0f;
+                }
+            }
+        }
+    }
+
+    CVector curPos;
+    FUN_0024a150(&curPos);
+    s32 closestNode = FUN_00268880(D_006F4CA0 * 110.0f, D_00487490, &curPos, 0, 0, 0, 0, 2, 0);
+    if (closestNode == -1) {
+        return;
+    }
+    bool bIgnoreDisabled = false;
+    if (rating == 13 || rating == 24) {
+        bIgnoreDisabled = (wantedLevel > 0);
+    }
+    u8* nodes = (u8*)D_00487490[0];
+    CVector spawnPos;
+    s32 n1Idx, n2Idx;
+    f32 t;
+    if (FUN_00267928(playerPos.x, playerPos.y, dirX, dirY, distMax, cosAngle, D_00487490, bUseDir,
+                     &spawnPos, &n1Idx, &n2Idx, &t, bIgnoreDisabled,
+                     (*(u16*)(nodes + closestNode * 10 + 8) >> 8) & 1) == 0) {
+        return;
+    }
+
+    s32 bWater = 0;
+    u8 d1 = D_00487498[(*(u16*)(nodes + n2Idx * 10 + 8) >> 12) & 3];
+    u8 d2 = D_00487498[(*(u16*)(nodes + n1Idx * 10 + 8) >> 12) & 3];
+    u8 minDensity = (d2 < d1) ? d2 : d1;
+    if (FUN_0043c938() == 0) {
+        return;
+    }
+    if (minDensity < (FUN_00408058() & 0xF)) {
+        return;
+    }
+
+    if ((*(u16*)(nodes + n1Idx * 10 + 8) & 0x100) != 0) {
+        if (D_0048A9C0 == 0) {
+            return;
+        }
+        bWater = 1;
+        if (rating == 13 || rating == 24) {
+            model = 0xDB;
+            rating = 23;
+            if (FUN_003cba78(0xDB) == 0) {
+                FUN_003cb900(0xDB, 4, D_004C8AA8);
+                return;
+            }
+        } else {
+            s32 boatTries = 10;
+            do {
+                boatTries--;
+                s32 r = FUN_00432800(zoneFreqs);
+                rating = r;
+                model = FUN_00432bb0(r);
+                if (model != -1 && FUN_003cba78(model) != 0) break;
+            } while (boatTries > 0);
+            if (boatTries == 0) {
+                return;
+            }
+        }
+    }
+
+    if (bWater == 0) {
+        s32 z1 = FUN_00367bb0(D_00488C60, &playerPos);
+        s32 z2 = FUN_00367bb0(D_00488C60, (CVectorPad*)&spawnPos);
+        if (z1 != z2) {
+            u16 spawnFreqs[40];
+            FUN_00368260(D_00488C60, (CVectorPad*)&spawnPos, spawnFreqs);
+            if (bEmergency) {
+                model = FUN_00432be8();
+                rating = (model == 0xBF) ? 24 : 13;
+            } else {
+                s32 rTries = 0;
+                do {
+                    model = FUN_00432888(spawnFreqs, &rating);
+                    if (model == -1) {
+                        return;
+                    }
+                    rTries++;
+                } while ((rating == 13 || rating == 24) && wantedLevel > 0 && rTries < 5);
+            }
+            if (rating == 13 && FUN_00432be8() == 0xBF) {
+                model = 0xBF;
+                rating = 24;
+            }
+        }
+    }
+
+    s16 colCount[8];
+    colCount[0] = 0;
+    FUN_00195380(bWater != 0 ? 40.0f : 10.0f, &spawnPos, 1, colCount, 2, 0, 0, 1, 1);
+    if (colCount[0] != 0) {
+        return;
+    }
+
+    u16* links = (u16*)D_00487490[0x1EE8];
+    u16* linkCarIdx = (u16*)D_00487490[2];
+    u8* carLinks = (u8*)D_00487490[1];
+    s16 baseLink = *(s16*)(nodes + n1Idx * 10 + 6);
+    u32 numLinks = *(u16*)(nodes + n1Idx * 10 + 8) & 0xF;
+    s32 linkIdx = 0;
+    for (; linkIdx < (s32)numLinks; linkIdx++) {
+        if ((links[baseLink + linkIdx] & 0x3FFF) == (u32)n2Idx) break;
+    }
+    s16 carLink = (s16)linkCarIdx[baseLink + linkIdx];
+    u16* pCarLink = (u16*)(carLinks + carLink * 4);
+    u32 maxLanes = ((pCarLink[0] & 0x3FFF) == (u32)n2Idx) ? (pCarLink[1] & 7) : ((pCarLink[1] >> 3) & 7);
+    if (maxLanes == 0) {
+        return;
+    }
+
+    u8* mi = (model < D_004CD10C) ? (u8*)D_00486518[model] : NULL;
+    s32 vehType = *(s32*)(mi + 0x54);
+    u8* veh = NULL;
+    if (vehType == 6) {
+        veh = FUN_00335298(FUN_003e68e0(0x6C0), model, 1);
+    } else if (vehType == 8) {
+        veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 1);
+    } else if (vehType == 2 || vehType == 1) {
+        veh = FUN_0019c200(FUN_003e68e0(0x4A0), model, 1);
+    } else if (vehType == 9) {
+        veh = FUN_00401b58(FUN_003e68e0(0x860), model, 1);
+    } else {
+        veh = FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+    }
+
+    node1[0] = (s16)n1Idx;
+    node2[0] = (s16)n2Idx;
+    if (rating == 23) {
+        *(u8*)(veh + 0x216) = 0;
+        *(u8*)(veh + 0x214) = 2;
+        s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+        *(s8*)(veh + 0x217) = spd;
+        *(f32*)(veh + 0x208) = (f32)spd;
+        *(u8*)(veh + 0x215) = FUN_0042b1c0(veh);
+        *(u64*)(veh + 0x268) |= 0x1000ULL;
+    } else if (rating == 13 || rating == 24) {
+        *(u8*)(veh + 0x216) = 0;
+        *(u64*)(veh + 0x218) |= 0x80000ULL;
+        if (wantedLevel == 0) {
+            *(u8*)(veh + 0x215) = 1;
+            *(u8*)(veh + 0x214) = 0;
+            s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+            *(s8*)(veh + 0x217) = spd;
+            *(f32*)(veh + 0x208) = (f32)spd;
+        } else {
+            s8 spd = FUN_0042b210(veh);
+            *(s8*)(veh + 0x217) = spd;
+            *(f32*)(veh + 0x208) = (f32)spd;
+            *(u8*)(veh + 0x215) = (rating == 13) ? FUN_0042b050(veh) : FUN_0042b140(veh);
+            *(u8*)(veh + 0x214) = 2;
+        }
+        if (rating == 13 && model == 0xC1) {
+            *(u8*)(veh + 0x224) = 0;
+            *(u8*)(veh + 0x225) = 0;
+            *(u8*)(veh + 0x226) = 0;
+            *(u8*)(veh + 0x228) = 0;
+            *(u8*)(veh + 0x229) = 0;
+            *(u8*)(veh + 0x22A) = 0;
+        }
+        *(u64*)(veh + 0x268) |= 0x1000ULL;
+    } else {
+        s8 spd = (s8)(FUN_004080b8() * 5.0f + 9.0f);
+        if (rating == 3) {
+            spd = (s8)(FUN_004080b8() * 6.0f + 12.0f);
+        } else if (rating == 1) {
+            spd = (s8)(FUN_004080b8() * 3.0f + 7.0f);
+        }
+        *(s8*)(veh + 0x217) = spd;
+        u8* col = *(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14);
+        if (*(f32*)(col + 0x24) - *(f32*)(col + 0x14) > 10.0f || rating == 5) {
+            *(s8*)(veh + 0x217) = (s8)(((s32)*(s8*)(veh + 0x217) * 3) / 4);
+        }
+        *(u8*)(veh + 0x215) = 1;
+        *(u8*)(veh + 0x216) = 0;
+        *(u8*)(veh + 0x214) = 0;
+        *(f32*)(veh + 0x208) = (f32)*(s8*)(veh + 0x217);
+    }
+
+    if (*(s16*)(veh + 0x56) == 0xF4) {
+        *(u64*)(veh + 0x268) |= 0x200000ULL;
+    }
+    node2[1] = carLink;
+    *((u8*)node1 + 5) = (u8)((FUN_00408058() & 0xFFFF) % maxLanes);
+
+    s16* pn1 = (s16*)(nodes + n1Idx * 10);
+    s16* pn2 = (s16*)(nodes + n2Idx * 10);
+    f32 segDx = (f32)pn1[0] * 0.125f - (f32)pn2[0] * 0.125f;
+    f32 segDy = (f32)pn1[1] * 0.125f - (f32)pn2[1] * 0.125f;
+    f32 segLen = sqrtf(segDx * segDx + segDy * segDy);
+    u8* vCol = *(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14);
+    f32 halfLen = (*(f32*)(vCol + 0x24) - *(f32*)(vCol + 0x14)) * 0.5f + 1.0f;
+    if (segLen * 0.5f < halfLen) {
+        t = 0.5f;
+    } else {
+        f32 minT = halfLen / segLen;
+        f32 maxT = 1.0f - minT;
+        if (t < minT) t = minT;
+        if (t > maxT) t = maxT;
+    }
+    *((s8*)node2 + 4) = ((s32)n2Idx <= n1Idx) ? 1 : -1;
+    *((s8*)node2 + 5) = *((s8*)node1 + 5);
+
+    if ((*(u16*)(nodes + n1Idx * 10 + 8) & 0xF) != 1) {
+        s16 prevLink = carLink;
+        u32 randIdx;
+        do {
+            u32 nl = *(u16*)(nodes + n1Idx * 10 + 8) & 0xF;
+            randIdx = (FUN_00408058() & 0xFFFF) % nl;
+            prevLink = (s16)linkCarIdx[*(s16*)(nodes + n1Idx * 10 + 6) + randIdx];
+        } while (prevLink == carLink);
+        *((s8*)node1 + 4) = ((s32)(links[*(s16*)(nodes + n1Idx * 10 + 6) + randIdx] & 0x3FFF) < n1Idx) ? -1 : 1;
+
+        f32 z2 = (f32)*((s8*)pn2 + 4); if (*((s8*)pn2 + 4) < 0) z2 -= 100.0f;
+        f32 z1 = (f32)*((s8*)pn1 + 4); if (*((s8*)pn1 + 4) < 0) z1 -= 100.0f;
+        f32 fdx = (f32)pn2[0] * 0.125f - (f32)pn1[0] * 0.125f;
+        f32 fdy = (f32)pn2[1] * 0.125f - (f32)pn1[1] * 0.125f;
+        f32 fdz = z2 - z1;
+        f32 flen2d = sqrtf(fdx * fdx + fdy * fdy);
+        f32 rx = 1.0f, ry = fdy;
+        if (flen2d != 0.0f) {
+            rx = fdx / flen2d;
+            ry = fdy / flen2d;
+        }
+        f32 flen3d = fdx * fdx + fdy * fdy + fdz * fdz;
+        f32 fx = 1.0f, fy = fdy, fz = fdz;
+        if (flen3d > 0.0f) {
+            f32 inv = 1.0f / sqrtf(flen3d);
+            fx = fdx * inv;
+            fy = fdy * inv;
+            fz = fdz * inv;
+        }
+        *(f32*)(veh + 0x10) = fx;
+        *(f32*)(veh + 0x14) = fy;
+        *(f32*)(veh + 0x18) = fz;
+        *(f32*)(veh + 0x00) = ry;
+        *(f32*)(veh + 0x04) = -rx;
+        *(f32*)(veh + 0x08) = 0.0f;
+        *(f32*)(veh + 0x20) = 0.0f;
+        *(f32*)(veh + 0x24) = 0.0f;
+        *(f32*)(veh + 0x28) = 1.0f;
+        node1[1] = prevLink;
+
+        FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
+        FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
+        CVector initSpd;
+        FUN_002d16a8((f32)(s32)(D_004CD104 - *(s32*)(veh + 0x1F0)) / (f32)*(s32*)(veh + 0x1F4),
+                     veh + 0x180, (CVectorPad*)&spawnPos, &initSpd);
+
+        f32 backDx = (f32)pn1[0] * 0.125f - (f32)pn2[0] * 0.125f;
+        f32 backDy = (f32)pn1[1] * 0.125f - (f32)pn2[1] * 0.125f;
+        f32 backDz = z1 - z2;
+        f32 bScale = 2.0f / sqrtf(backDx * backDx + backDy * backDy + backDz * backDz);
+        CVectorPad testPos;
+        testPos.x = spawnPos.x + bScale * backDx;
+        testPos.y = spawnPos.y + bScale * backDy;
+        f32 estZ = z1 * (1.0f - t) + z2 * t;
+        bool bHitGround = false;
+        f32 hitZ = 1e9f;
+        CVector hitNorm;
+        if (bWater == 0) {
+            testPos.z = estZ + 1.5f;
+            CVectorPad hitPos;
+            u8 hitEnt[4];
+            if (FUN_001921a0(1000.0f, &testPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
+                bHitGround = true;
+                FUN_00108d58(&hitNorm, &hitPos);
+                hitZ = hitPos.z;
+            }
+            if (FUN_001921a0(-1000.0f, &testPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0 &&
+                fabsf_c(hitPos.z - estZ) < fabsf_c(hitZ - estZ)) {
+                bHitGround = true;
+                FUN_00108d58(&hitNorm, &hitPos);
+                hitZ = hitPos.z;
+            }
+            testPos.z = estZ;
+        } else {
+            testPos.z = estZ;
+            if (FUN_0026ee50(testPos.x, &hitZ, 1) == 0) {
+                goto cleanup;
+            }
+        }
+        if (hitZ == 1e9f || fabsf_c(hitZ - testPos.z) > 7.0f) {
+            goto cleanup;
+        }
+        if (FUN_001a7d68(*(s16*)(veh + 0x56)) == 0) {
+            testPos.z = hitZ + (*(f32 (**)(u8*))(*(u8**)(veh + 0x5C) + 0xC4))(veh);
+        } else {
+            *(u64*)(veh + 0x260) |= 0x80000000000000ULL;
+            testPos.z = hitZ;
+        }
+        FUN_00472688(testPos.x, testPos.y, testPos.z, veh);
+        if (bHitGround) {
+            FUN_003c61e0(veh, &hitNorm);
+        }
+        FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
+        FUN_002d16a8((f32)(s32)(D_004CD104 - *(s32*)(veh + 0x1F0)) / (f32)*(s32*)(veh + 0x1F4),
+                     veh + 0x180, (CVectorPad*)&spawnPos, &initSpd);
+        CVector scaledSpd;
+        scaledSpd.x = initSpd.x * 0.016666668f;
+        scaledSpd.y = initSpd.y * 0.016666668f;
+        scaledSpd.z = initSpd.z * 0.016666668f;
+        FUN_003562c0(veh, &scaledSpd);
+
+        f32 relVx = scaledSpd.x - playerSpd.x;
+        f32 relVy = scaledSpd.y - playerSpd.y;
+        f32 relPx = spawnPos.x - playerPos.x;
+        f32 relPy = spawnPos.y - playerPos.y;
+
+        if (rating == 23) {
+            FUN_003ea0e0(veh, 1);
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+        } else if (rating == 13 || rating == 24) {
+            u64 statusVal = (*(u8*)(veh + 0x215) == 1) ? 0x20ULL : 0x30ULL;
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | statusVal;
+            FUN_003ea0e0(veh, 1);
+        } else {
+            u64 statusVal = bWater ? 0x30ULL : 0x20ULL;
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | statusVal;
+        }
+        FUN_0036ed60(*(f32*)(veh + 0x50), 0);
+
+        if (FUN_003c4318(veh) == 0) {
+            f32 d = sqrtf((playerPos.x - *(f32*)(veh + 0x30)) * (playerPos.x - *(f32*)(veh + 0x30)) +
+                          (playerPos.y - *(f32*)(veh + 0x34)) * (playerPos.y - *(f32*)(veh + 0x34)));
+            f32 limit = ((*(u64*)(veh + 0x260) & 0x80000000000000ULL) != 0) ? 90.0f : 60.0f;
+            if (d > limit && (bBehind ^ 1) != 0) {
+                goto cleanup;
+            }
+        } else {
+            f32 d = sqrtf((playerPos.x - *(f32*)(veh + 0x30)) * (playerPos.x - *(f32*)(veh + 0x30)) +
+                          (playerPos.y - *(f32*)(veh + 0x34)) * (playerPos.y - *(f32*)(veh + 0x34)));
+            f32 maxD = D_006F4CA0 * 160.0f;
+            if ((*(u64*)(veh + 0x260) & 0x80000000000000ULL) != 0) maxD *= 1.5f;
+            if (d > maxD || d < D_006F4CA0 * 100.0f) {
+                goto cleanup;
+            }
+            f32 camD = sqrtf((D_006F4500 - *(f32*)(veh + 0x30)) * (D_006F4500 - *(f32*)(veh + 0x30)) +
+                             (D_006F4504 - *(f32*)(veh + 0x34)) * (D_006F4504 - *(f32*)(veh + 0x34)));
+            if (camD < D_006F4CA0 * 82.5f || bBehind != 0 || *(s16*)(veh + 0x56) == 0xF8) {
+                goto cleanup;
+            }
+        }
+
+        f32 radius = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x0C);
+        if (bBehind != 0) {
+            FUN_00195380(radius + 20.0f, (CVector*)(veh + 0x30), 1, colCount, 2, 0, 0, 1, 0);
+            if (colCount[0] != 0) goto cleanup;
+        }
+        FUN_00195380(radius, (CVector*)(veh + 0x30), 1, colCount, 2, 0, 0, 1, 1);
+        if (colCount[0] != 0 || relVx * relPx + relVy * relPy >= 0.0f) {
+            goto cleanup;
+        }
+
+        void* miPtr = (*(s16*)(veh + 0x56) < D_004CD10C) ? D_00486518[*(s16*)(veh + 0x56)] : NULL;
+        FUN_003955d0(miPtr, veh + 0x224, veh + 0x228);
+        FUN_0018f8f8(veh);
+        if (rating == 13 || rating == 24 || rating == 23) {
+            FUN_0042abb0(veh);
+        } else {
+            s32 numPeds = 0;
+            FUN_003e90e8(veh);
+            u8 maxPass = *(u8*)(veh + 0x235);
+            for (u32 p = 0; p < maxPass; p++) {
+                if (FUN_004080b8() < 0.125f) numPeds++;
+            }
+            s16 miIdx = *(s16*)(veh + 0x56);
+            if (FUN_001a7e08(miIdx) != 0) {
+                if (D_0048F048 == 0) FUN_0046fe00(0);
+                s32 txd = FUN_00224e48(D_0048F048, D_004C8AC0);
+                void* pMi = (miIdx < D_004CD10C) ? D_00486518[miIdx] : NULL;
+                s32 vTxd = (*(s32 (**)(void*))(*(u8**)((u8*)pMi + 0x24) + 0x28))(pMi);
+                if (vTxd == txd && numPeds > 0) numPeds = 1;
+            }
+            if (*(s32*)(veh + 0x354) == 9) numPeds = 0;
+            for (s32 i = 0; i < numPeds; i++) {
+                FUN_003e91b0(veh, i);
+                u8* pass = FUN_003f3968(veh, i);
+                if (pass != NULL) {
+                    *(u64*)(pass + 0x1D0) |= 0x40000ULL;
+                    D_004CD31C++;
+                }
+            }
+        }
+
+        s32 vClass = FUN_003e6938(veh);
+        u32 thresh = (vClass == 2) ? 20 : ((vClass == 4) ? 40 : 3);
+        if ((FUN_00408058() & 0x7F) < thresh || D_0048A9B4 != 0) {
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+            *(u8*)(veh + 0x214) = 2;
+            *(s8*)(veh + 0x217) += 10;
+        }
+        if (rating == 13 || rating == 24) {
+            D_0048A990 = D_004CD104;
+        }
+        if (*(s16*)(veh + 0x56) == -1000) {
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+            *(u8*)(veh + 0x214) = 2;
+        }
+        if ((rating == 13 || rating == 24) && *(s16*)(veh + 0x56) == 0xCC) {
+            u8 c0[4], c1[4], c2[4], c3[4], c4[4];
+            FUN_003287d8(c0, 0xB8, 0xB8, 0xB8, 0xFF);
+            FUN_003287d8(c1, 0x1C, 0x29, 0x48, 0xFF);
+            FUN_003287d8(c2, 0x1C, 0x37, 0x6F, 0xFF);
+            FUN_003287d8(c3, 0x8A, 0x3A, 0x42, 0xFF);
+            FUN_003287d8(c4, 0x24, 0x2F, 0x2B, 0xFF);
+            void* pMi = (*(s16*)(veh + 0x56) < D_004CD10C) ? D_00486518[*(s16*)(veh + 0x56)] : NULL;
+            u8* colSel = NULL;
+            if (D_0048A9AC == 0) colSel = c2;
+            else if (D_0048A9AC == 1) colSel = c3;
+            else if (D_0048A9AC == 2) colSel = c4;
+            else if (D_0048A9AC == 3) colSel = c1;
+            if (colSel != NULL) {
+                FUN_00395190(pMi, colSel, c0);
+            }
+        }
+        if (FUN_004080b8() >= 0.995f &&
+            FUN_001a7e08(*(s16*)(veh + 0x56)) != 0 &&
+            (*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0) {
+            CVector dropPos;
+            dropPos.x = *(f32*)(veh + 0x30) + *(f32*)(veh + 0x10) * 6.0f;
+            dropPos.y = *(f32*)(veh + 0x34) + *(f32*)(veh + 0x14) * 6.0f;
+            dropPos.z = *(f32*)(veh + 0x38) + *(f32*)(veh + 0x18) * 6.0f;
+            if (FUN_002b3020(&dropPos, veh) != 0) {
+                *(u8*)(veh + 0x217) = 0;
+                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
+                u8 maxP = *(u8*)(veh + 0x235);
+                for (s32 i = 0; i < (s32)maxP; i++) {
+                    u8* pass = FUN_003f3968(veh, i);
+                    if (pass != NULL) {
+                        FUN_003bb670(pass, 16, veh);
+                        FUN_002190c0(pass, 5);
+                        *(u8**)(pass + 0x538) = veh;
+                        *(u64*)(pass + 0x1D0) |= 0x40000000ULL;
+                        FUN_0036d480(veh, pass + 0x538);
+                    }
+                }
+                u8* driver = *(u8**)(veh + 0x384);
+                if (driver != NULL) {
+                    FUN_003bb670(driver, 16, veh);
+                    FUN_002190c0(driver, 5);
+                    *(u8**)(driver + 0x538) = veh;
+                    *(u64*)(driver + 0x1D0) |= 0x40000000ULL;
+                    if (*(u8**)(driver + 0x538) != NULL) {
+                        FUN_0036d480(*(u8**)(driver + 0x538), driver + 0x538);
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+cleanup:
+    if (veh != NULL) {
+        (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430290);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432784);
+
+#ifdef NON_MATCHING
+s32 FUN_00432788(u16* zoneFreqs) {
+    u16 total = zoneFreqs[9];
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), total) << 1) >> 32);
+    s32 i = 0;
+    do {
+        zoneFreqs++;
+        if (rnd < (s32)*zoneFreqs) {
+            return i;
+        }
+        i++;
+    } while (i < 8);
+    return i;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432788);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432800(u16* zoneFreqs) {
+    u16 base = zoneFreqs[9];
+    u16 total = zoneFreqs[13];
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), (s32)total - (s32)base) << 1) >> 32);
+    u16* p = zoneFreqs + 10;
+    for (s32 i = 9; i < 12; i++) {
+        if ((s32)base + rnd < (s32)*p) {
+            return i;
+        }
+        p++;
+    }
+    return 12;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432888(u16* zoneFreqs, s32* outRating) {
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+    s32 tries = 10;
+    s32 model = -1;
+    while (true) {
+        if (rnd < (s32)zoneFreqs[23]) {
+            model = FUN_00432be8();
+            *outRating = (model == 0xBF) ? 24 : 13;
+        } else {
+            s32 gang = 0;
+            for (; gang < 9; gang++) {
+                if (rnd < (s32)zoneFreqs[14 + gang]) {
+                    *outRating = gang + 14;
+                    model = FUN_00432e20(gang);
+                    break;
+                }
+            }
+            if (gang == 9) {
+                s32 rating = FUN_00432788(zoneFreqs);
+                *outRating = rating;
+                model = FUN_00432a38(rating);
+            }
+        }
+        tries--;
+        if (tries < 1) {
+            break;
+        }
+        if (model != -1 && FUN_003cba78(model) != 0) {
+            break;
+        }
+    }
+    if (tries != 0) {
+        u8* mi = (model < D_004CD10C) ? (u8*)D_00486518[model] : NULL;
+        if (mi != NULL && *(u8**)(mi + 0x14) != NULL && *(f32*)(*(u8**)(mi + 0x14) + 0x0C) <= 20.0f) {
+            return model;
+        }
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432888);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432A34);
+
+#ifdef NON_MATCHING
+s32 FUN_00432a38(s32 rating) {
+    D_00749130[rating]++;
+    if (D_0074D4F0[rating] == 0) {
+        return -1;
+    }
+    s32 total = D_0074D528[rating * 25 + D_0074D4F0[rating] - 1];
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), total) << 1) >> 32);
+    s32* p = &D_0074D528[rating * 25];
+    s32 i = 0;
+    while (*p < rnd) {
+        p++;
+        i++;
+    }
+    return D_0074DA40[rating * 25 + i];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432b38(s32 rating) {
+    s32 count = D_0048A9A0[rating];
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), count) << 1) >> 32);
+    return D_004CD590[rating * 25 + rnd];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432b38);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432bb0(s32 rating) {
+    D_00749130[rating]++;
+    return FUN_00432a38(rating);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432bb0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432be8(void) {
+    s32 pos = FUN_0024a430();
+    if (FUN_003aada0(pos + 0x900) != 0 &&
+        D_0048A9B0 + 120000U < D_004CD104 &&
+        FUN_003cba78(0xCC) != 0 &&
+        D_0048A9AC < 4 && D_0048A9AC >= 0 &&
+        FUN_003cba78(0x75) != 0 && FUN_003cba78(0x76) != 0) {
+        return 0xCC;
+    }
+    pos = FUN_0024a430();
+    if (FUN_003aadb0(pos + 0x900) != 0 &&
+        FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
+        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
+        return (rnd == 2) ? 0xEA : 0xCF;
+    }
+    pos = FUN_0024a430();
+    if (FUN_003aade8(pos + 0x900) != 0 &&
+        FUN_003cba78(0xC1) != 0 && FUN_003cba78(10) != 0) {
+        return 0xC1;
+    }
+    pos = FUN_0024a430();
+    if (FUN_003aae20(pos + 0x900) != 0 &&
+        FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
+        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32);
+        return (rnd == 0) ? 0xDA : 0xF6;
+    }
+    u8* player = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
+    if (*(s32*)(player + 0x920) < 2 &&
+        FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
+        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
+        if (rnd == 2) {
+            return 0xBF;
+        }
+    }
+    return 0xCF;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432be8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00432e20(s32 gang) {
+    if (FUN_003cba78(D_006F3CA8[gang * 7 + 1]) != 0 &&
+        FUN_003cba78(D_006F3CA8[gang * 7 + 2]) != 0) {
+        return D_006F3CA8[gang * 7];
+    }
+    return -1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432e20);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432E88);
+
+#ifdef NON_MATCHING
+void FUN_00432e90(s32 mi, s32 rating, s32 freq) {
+    s32 count = D_0074D4F0[rating];
+    s32 idx = rating * 25 + count;
+    D_0074DA40[idx] = mi;
+    D_0074D528[idx] = freq;
+    if (count != 0) {
+        D_0074D528[idx] = freq + D_0074D528[idx - 1];
+    }
+    D_0074D4F0[rating] = count + 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432e90);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00432f08(s32 mi, s32 rating) {
+    s32 i = 0;
+    s32 base = rating * 25;
+    while (D_0074DA40[base + i] != -1 && D_0074DA40[base + i] != mi) {
+        i++;
+    }
+    s32 freq = D_0074D528[base + i];
+    if (i > 0) {
+        freq -= D_0074D528[base + i - 1];
+    }
+    s32 j = i + 1;
+    while (D_0074DA40[base + j] != -1) {
+        D_0074DA40[base + i] = D_0074DA40[base + j];
+        D_0074D528[base + i] = D_0074D528[base + j] - freq;
+        i = j;
+        j++;
+    }
+    D_0074D4F0[rating]--;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432f08);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00433008(void) {
+    CPool* pool = D_00487A98;
+    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
+        u8* veh = NULL;
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (u8*)pool->m_pSlots + i * 0x8C0;
+        }
+        if (veh != NULL) {
+            FUN_00433378(veh);
+            if ((*(u64*)(veh + 0x260) & 0x2000000000000000ULL) != 0) {
+                f32* playerPos = FUN_0024a458(D_004CD128);
+                f32 dx = *(f32*)(veh + 0x30) - playerPos[0];
+                f32 dy = *(f32*)(veh + 0x34) - playerPos[1];
+                if (sqrtf(dx * dx + dy * dy) < 51.0f) {
+                    FUN_0040ada0(veh, *(u8*)(veh + 0x272));
+                    *(u64*)(veh + 0x260) &= ~0x2000000000000000ULL;
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433008);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00433188(void) {
+    CPool* pool = D_00487A98;
+    if ((D_004CD124 & 7) == 2 && FUN_0047fc30(pool) < 8) {
+        f32 minDist = 1e7f;
+        u8* bestVeh = NULL;
+        for (s32 i = pool->m_nSize - 1; i != -1; i--) {
+            u8* veh = NULL;
+            if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+                veh = (u8*)pool->m_pSlots + i * 0x8C0;
+            }
+            if (veh != NULL &&
+                FUN_0043b4a0(veh) == 0 &&
+                (*(u64*)(veh + 0x260) & 0x80000000000ULL) == 0 &&
+                FUN_003e69f0(veh) != 0 &&
+                FUN_002612e8(veh) == 0) {
+                f32 dx = D_006F4500 - *(f32*)(veh + 0x30);
+                f32 dy = D_006F4504 - *(f32*)(veh + 0x34);
+                f32 dz = D_006F4508 - *(f32*)(veh + 0x38);
+                f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
+                if (dist < minDist) {
+                    minDist = dist;
+                    bestVeh = veh;
+                }
+            }
+        }
+        if (bestVeh != NULL) {
+            FUN_0018fa50(bestVeh, 1);
+            (*(void (**)(u8*, s32))(*(u8**)(bestVeh + 0x5C) + 0x10))(bestVeh, 3);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433188);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00433378(u8* veh) {
+    if (FUN_0043b4a0(veh) == 0 &&
+        (*(u64*)(veh + 0x260) & 0x80000000000ULL) == 0 &&
+        FUN_003e69f0(veh) != 0 &&
+        FUN_002612e8(veh) == 0) {
+        if ((*(u64*)(veh + 0x260) & 0x800000000000000ULL) != 0 &&
+            FUN_0036ed68(*(u8**)(veh + 0x50)) == 0) {
+            FUN_0018fa50(veh, 1);
+            if (veh != NULL) {
+                (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+            }
+            return;
+        }
+        f32* pPos = FUN_0024a458(D_004CD128);
+        f32 px = pPos[0];
+        f32 py = pPos[1];
+        f32 pz = pPos[2];
+        f32 dx = *(f32*)(veh + 0x30) - px;
+        f32 dy = *(f32*)(veh + 0x34) - py;
+        f32 maxDist;
+        s32 camIdx = D_006F4520 * 0x9C;
+        if (FUN_003c4318(veh) == 0 &&
+            D_006F45C4[camIdx + 1] == 0 &&
+            D_006F45C4[camIdx + 2] == 0 &&
+            D_006F45C4[camIdx] == 0 &&
+            FUN_003774a8(D_006F44D0) != 0 &&
+            *(s8*)(veh + 0x264) != 3 &&
+            *(s16*)(veh + 0x56) != 0xE3 &&
+            *(s16*)(veh + 0x56) != 0xC2 &&
+            (*(u64*)(veh + 0x268) & 0x20ULL) == 0 &&
+            *(u32*)(veh + 0x288) <= D_004CD104) {
+            maxDist = 60.0f;
+        } else {
+            maxDist = D_006F4CA0 * 160.0f;
+        }
+        if (D_006F44E8 < -0.9f) {
+            maxDist = 70.0f;
+        }
+        if ((*(u64*)(veh + 0x260) & 0x80000000000000ULL) != 0) {
+            maxDist *= 1.5f;
+        }
+        if (sqrtf(dx * dx + dy * dy) > maxDist) {
+            CVectorPad pos = *(CVectorPad*)(veh + 0x30);
+            if (FUN_0025d998(&pos) == 0) {
+                if (FUN_003c4318(veh) != 0) {
+                    *(u64*)(veh + 0x260) |= 0x800000000000000ULL;
+                    return;
+                }
+                FUN_0018fa50(veh, 1);
+                if (veh != NULL) {
+                    (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+                }
+                return;
+            }
+        }
+        u32 status = (*(u64*)(veh + 0x48) >> 4) & 0x1F;
+        if ((status == 2 || (status == 3 && (*(s8*)(veh + 0x214) == 0 || *(s8*)(veh + 0x214) == 4))) &&
+            D_004CD104 - *(u32*)(veh + 0x1FC) >= 5001 &&
+            *(u32*)(veh + 0x288) < D_004CD104 &&
+            FUN_003c4318(veh) == 0) {
+            f32 vx = *(f32*)(veh + 0x30) - px;
+            f32 vy = *(f32*)(veh + 0x34) - py;
+            if (sqrtf(vx * vx + vy * vy) > 22.0f &&
+                FUN_0043b4a0(veh) == 0 &&
+                (*(u64*)(veh + 0x260) & 0x80000000000ULL) == 0 &&
+                FUN_003e69f0(veh) != 0 &&
+                FUN_00312ce0(veh, 1) == 0 &&
+                FUN_003155b8(veh) == 0) {
+                CVectorPad pos = *(CVectorPad*)(veh + 0x30);
+                if (FUN_0025d998(&pos) == 0) {
+                    FUN_0018fa50(veh, 1);
+                    if (veh != NULL) {
+                        (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+                    }
+                    return;
+                }
+            }
+        }
+        if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) == 5 &&
+            *(u32*)(veh + 0x290) != 0 &&
+            *(u32*)(veh + 0x290) + 60000U < D_004CD104 &&
+            *(u32*)(veh + 0x288) < D_004CD104 &&
+            FUN_003c4318(veh) == 0) {
+            CVectorPad pos = *(CVectorPad*)(veh + 0x30);
+            f32 vx = pos.x - px;
+            f32 vy = pos.y - py;
+            f32 vz = pos.z - pz;
+            if (vx * vx + vy * vy + vz * vz > 42.25f) {
+                if (FUN_0025d998(&pos) == 0) {
+                    FUN_0018fa50(veh, 1);
+                    if (veh != NULL) {
+                        (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+                    }
+                }
+            }
+        }
+        return;
+    }
+    u32 status = (*(u64*)(veh + 0x48) >> 4) & 0x1F;
+    if ((status == 2 || (status == 3 && (*(s8*)(veh + 0x214) == 0 || *(s8*)(veh + 0x214) == 4))) &&
+        D_004CD104 - *(u32*)(veh + 0x1FC) >= 5001 &&
+        *(u32*)(veh + 0x288) < D_004CD104 &&
+        FUN_003c4318(veh) == 0) {
+        // unreachable in practice since px/py/pz wouldn't be init, let's check
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433378);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_00433888);
+
+#ifdef NON_MATCHING
+s32 FUN_00433890(s16 modelIndex) {
+    CPool* pool = D_00487A98;
+    s32 count = 0;
+    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
+        u8* veh = NULL;
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (u8*)pool->m_pSlots + i * 0x8C0;
+        }
+        if (veh != NULL && *(s16*)(veh + 0x56) == modelIndex) {
+            count++;
+        }
+    }
+    return count;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433890);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00433918(u8* veh, bool bInit) {
+    u8* ap = veh + 0x180;
+    if (bInit) {
+        FUN_002d1d90(ap);
+    }
+    if (*(s8*)(veh + 0x216) == 1) {
+        CVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        FUN_003562c0(veh, &zero);
+        FUN_002d1230(0, ap);
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            *(s8*)(veh + 0x216) = 0;
+            *(u32*)(veh + 0x1F8) = D_004CD104;
+            *(u32*)(veh + 0x1FC) = D_004CD104;
+        }
+    } else {
+        if ((f32)(*(s32*)(veh + 0x1F0) + *(s32*)(veh + 0x1F4)) <= FUN_00443ae8(D_004CD104)) {
+            FUN_00435fb8(veh, 2, 1, 0);
+        }
+        *(u32*)(veh + 0x210) = FUN_0047fc60(ap);
+        FUN_00434178(veh);
+        if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) != 3) {
+            CVectorPad targetPos;
+            CVector speed;
+            FUN_002d16a8((f32)(s32)(D_004CD104 - *(s32*)(veh + 0x1F0)) / (f32)*(s32*)(veh + 0x1F4), ap, &targetPos, &speed);
+            targetPos.pad = 15.0f;
+            FUN_00437b98(veh, &targetPos);
+            speed.x *= 0.016666668f;
+            speed.y *= 0.016666668f;
+            speed.z *= 0.016666668f;
+            FUN_003562c0(veh, &speed);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433918);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00433ae8(u8* veh) {
+    f32 speed;
+    if (*(s8*)(veh + 0x214) == 2 || *(s8*)(veh + 0x214) == 3) {
+        speed = (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C);
+    } else {
+        f32 xMin = *(f32*)(veh + 0x30) - 16.0f;
+        f32 yMin = *(f32*)(veh + 0x34) - 16.0f;
+        f32 xMax = *(f32*)(veh + 0x30) + 16.0f;
+        f32 yMax = *(f32*)(veh + 0x34) + 16.0f;
+        s32 xStart = (s32)(xMin * 0.0125f + 30.0f);
+        s32 xEnd = (s32)(xMax * 0.0125f + 30.0f);
+        s32 yStart = (s32)(yMin * 0.0125f + 25.0f);
+        s32 yEnd = (s32)(yMax * 0.0125f + 25.0f);
+        if (xStart < 0) xStart = 0;
+        if (xStart > 49) xStart = 49;
+        if (xEnd < 0) xEnd = 0;
+        if (xEnd > 49) xEnd = 49;
+        if (yStart < 0) yStart = 0;
+        if (yStart > 49) yStart = 49;
+        if (yEnd < 0) yEnd = 0;
+        if (yEnd > 49) yEnd = 49;
+        if (D_00486468 < 0xFFFF) {
+            D_00486468++;
+        } else {
+            FUN_001943b8();
+            D_00486468 = 1;
+        }
+        speed = (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C);
+        for (s32 y = yStart; y <= yEnd; y++) {
+            for (s32 x = xStart; x <= xEnd; x++) {
+                u8* sector = FUN_00472698(x, y);
+                f32 curSpeed = (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C);
+                FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, sector + 0x1C, veh, &speed);
+                FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, sector + 0x20, veh, &speed);
+                FUN_00434948(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x08, veh, &speed);
+                FUN_004342d8(xMin, yMin, xMax, yMax, curSpeed, sector + 0x24, veh, &speed);
+                FUN_004342d8(xMin, yMin, xMax, yMax, curSpeed, sector + 0x28, veh, &speed);
+            }
+        }
+        *(u64*)(veh + 0x260) |= 0x20000000000000ULL;
+        if (*(s8*)(veh + 0x214) != 0 && *(s8*)(veh + 0x214) != 4) {
+            speed = (speed + (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C)) * 0.5f;
+        }
+    }
+    return speed;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433ae8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00433eb0(u8* veh) {
+    f32 xMin = *(f32*)(veh + 0x30) - 11.0f;
+    f32 yMin = *(f32*)(veh + 0x34) - 11.0f;
+    f32 xMax = *(f32*)(veh + 0x30) + 11.0f;
+    f32 yMax = *(f32*)(veh + 0x34) + 11.0f;
+    bool bWasBlocked = (*(u64*)(veh + 0x218) & 0x20000ULL) != 0;
+    s32 xStart = (s32)(xMin * 0.0125f + 30.0f);
+    s32 xEnd = (s32)(xMax * 0.0125f + 30.0f);
+    s32 yStart = (s32)(yMin * 0.0125f + 25.0f);
+    s32 yEnd = (s32)(yMax * 0.0125f + 25.0f);
+    if (xStart < 0) xStart = 0;
+    if (xStart > 49) xStart = 49;
+    if (xEnd < 0) xEnd = 0;
+    if (xEnd > 49) xEnd = 49;
+    if (yStart < 0) yStart = 0;
+    if (yStart > 49) yStart = 49;
+    if (yEnd < 0) yEnd = 0;
+    if (yEnd > 49) yEnd = 49;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    f32 speed = (f32)*(s8*)(veh + 0x217);
+    for (s32 y = yStart; y <= yEnd; y++) {
+        for (s32 x = xStart; x <= xEnd; x++) {
+            u8* sector = FUN_00472698(x, y);
+            FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x24, veh, &speed);
+            FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x28, veh, &speed);
+        }
+    }
+    *(u64*)(veh + 0x260) |= 0x20000000000000ULL;
+    if (bWasBlocked) {
+        *(u64*)(veh + 0x218) |= 0x20000ULL;
+    } else {
+        *(u64*)(veh + 0x218) &= ~0x20000ULL;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433eb0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00434178(u8* veh) {
+    f32 targetSpeed;
+    if (FUN_00312ce0(veh, 0) == 0 && FUN_003155b8(veh) == 0) {
+        s32 idx = FUN_00288270(veh);
+        if (D_004CD124 % 3 != (u32)(idx % 3)) {
+            return;
+        }
+        targetSpeed = FUN_00433ae8(veh);
+    } else {
+        FUN_0042a9c8(veh);
+        targetSpeed = 0.0f;
+    }
+    f32 curSpeed = *(f32*)(veh + 0x208);
+    if (targetSpeed < curSpeed) {
+        if (curSpeed != 0.0f) {
+            if (curSpeed < 0.1f) {
+                FUN_002d1230(0, veh + 0x180);
+            } else {
+                f32 nextSpeed = curSpeed - D_004CD110 * 0.7f;
+                if (nextSpeed < targetSpeed) {
+                    nextSpeed = targetSpeed;
+                }
+                FUN_002d1230((s32)nextSpeed, veh + 0x180);
+            }
+        }
+    } else if (curSpeed < targetSpeed) {
+        f32 nextSpeed = curSpeed + D_004CD110 * 0.05f;
+        if (targetSpeed < nextSpeed) {
+            nextSpeed = targetSpeed;
+        }
+        FUN_002d1230((s32)nextSpeed, veh + 0x180);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434178);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004342d8(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed) {
+    u32* node = *(u32**)list;
+    f32 frontDist = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x24);
+    while (node != NULL) {
+        u8* ped = (u8*)node[0];
+        node = (u32*)node[2];
+        if (*(u16*)(ped + 0x54) != D_00486468 && (*(u64*)(ped + 0x48) & 0x800ULL) != 0) {
+            f32 px = *(f32*)(ped + 0x30);
+            *(u16*)(ped + 0x54) = D_00486468;
+            f32 py = *(f32*)(ped + 0x34);
+            if (xMin < px && px < xMax && yMin < py && py < yMax) {
+                f32 dz = *(f32*)(ped + 0x38) - *(f32*)(veh + 0x38);
+                if (fabsf_c(dz) < 4.0f) {
+                    f32 dx = px - *(f32*)(veh + 0x30);
+                    f32 dy = py - *(f32*)(veh + 0x34);
+                    f32 fwdProj = *(f32*)(veh + 0x10) * dx + *(f32*)(veh + 0x14) * dy + *(f32*)(veh + 0x18) * dz;
+                    f32 fwdSpeed = *(f32*)(veh + 0x10) * *(f32*)(veh + 0x140) +
+                                   *(f32*)(veh + 0x14) * *(f32*)(veh + 0x144) +
+                                   *(f32*)(veh + 0x18) * *(f32*)(veh + 0x148);
+                    f32 distInFront = fwdProj - frontDist;
+                    if (frontDist < fwdProj && distInFront < fwdSpeed * 200.0f) {
+                        f32 halfWidth = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x20);
+                        f32 sideDist = fabsf_c(*(f32*)(veh + 0x00) * dx + *(f32*)(veh + 0x04) * dy + *(f32*)(veh + 0x08) * dz);
+                        if (*(s32*)(veh + 0x354) == 6) {
+                            halfWidth *= 1.6f;
+                        }
+                        if (sideDist <= halfWidth + 0.5f) {
+                            if ((*(u64*)(ped + 0x48) & 0xEULL) == 6 &&
+                                *(s32*)(ped + 0x8C4) != 0x1F && *(s32*)(ped + 0x8C4) != 0x30) {
+                                s32 pedState = *(s32*)(ped + 0x8C4);
+                                if (distInFront < fwdSpeed * 50.0f) {
+                                    if (*(s16*)(veh + 0x56) == -0x3AF) {
+                                        if (distInFront < fwdSpeed * 25.0f) {
+                                            FUN_00209908(ped, veh, 0);
+                                        }
+                                    } else if (fwdSpeed > 0.3f) {
+                                        if (halfWidth + 0.1f < sideDist) {
+                                            FUN_00209908(ped, veh, 0);
+                                        } else {
+                                            FUN_00209cd0(ped, veh, 0);
+                                        }
+                                    } else if (fwdSpeed > 0.1f && pedState != 0x11) {
+                                        if (sideDist <= halfWidth - 0.5f) {
+                                            FUN_00209cd0(ped, veh, 0);
+                                        } else {
+                                            FUN_00209908(ped, veh, 0);
+                                        }
+                                    }
+                                } else if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) == 0 && pedState != 9 && *(s32*)(ped + 0x8F4) == 1) {
+                                    f32 angle = FUN_00369178(FUN_0044a648(*(f32*)(ped + 0x30) - *(f32*)(veh + 0x30),
+                                                                          *(f32*)(veh + 0x34) - *(f32*)(ped + 0x34)));
+                                    f32 pedRot = FUN_00369178(*(f32*)(ped + 0x8E0));
+                                    *(f32*)(ped + 0x8E0) = pedRot;
+                                    f32 diff = fabsf_c(angle - pedRot);
+                                    if (diff > 3.1415927f) {
+                                        diff = 6.2831855f - diff;
+                                    }
+                                    if (diff < 1.5707964f || *(f32*)(veh + 0x2B4) != 0.0f) {
+                                        FUN_00205c20(ped, veh, 2000);
+                                        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
+                                        FUN_001ef918(ped, 4);
+                                    }
+                                } else if (FUN_0020c310(ped) != 0 &&
+                                           fwdProj < frontDist + 3.0f &&
+                                           FUN_001fd9e0(ped) != 0 &&
+                                           *(f32*)(ped + 0xC64) < 1.0f &&
+                                           (*(u64*)(ped + 0x1C8) & 0x10ULL) == 0 &&
+                                           *(u32*)(ped + 0x6C8) < D_004CD104) {
+                                    FUN_00237ff8(ped, 0);
+                                    FUN_001f0d68(ped, veh, 1, 0, 0);
+                                    FUN_00203a70(ped, 0x5DC);
+                                    s32 pedType = *(s32*)(ped + 0x578 + *(s8*)(ped + 0x789) * 0x1C);
+                                    if (pedType == 0 || pedType == 6 || pedType == 0x13 || pedType == 0x19) {
+                                        *(u64*)(ped + 0x1D0) |= 0x100ULL;
+                                    }
+                                }
+                            }
+                            if (distInFront < 10.0f) {
+                                s8 drivingStyle = *(s8*)(veh + 0x214);
+                                if (drivingStyle == 0 || drivingStyle == 4 || drivingStyle == 1) {
+                                    f32 d = distInFront - 1.0f;
+                                    if (d < 0.0f) d = 0.0f;
+                                    f32 s = d * speed * 0.1f;
+                                    if (s < *pSpeed) {
+                                        *pSpeed = s;
+                                    }
+                                    *(u64*)(veh + 0x218) |= 0x20000ULL;
+                                    if (distInFront < 2.0f) {
+                                        *(s8*)(veh + 0x216) = 1;
+                                        *(u32*)(veh + 0x200) = D_004CD104 + 3000;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004342d8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00434948(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed) {
+    u32* node = *(u32**)list;
+    while (node != NULL) {
+        u8* ent = (u8*)node[0];
+        node = (u32*)node[2];
+        if (ent != veh && *(u16*)(ent + 0x54) != D_00486468 && (*(u64*)(ent + 0x48) & 0x800ULL) != 0) {
+            *(u16*)(ent + 0x54) = D_00486468;
+            f32* colCenter = *(f32**)((u8*)D_00486518[*(s16*)(ent + 0x56)] + 0x14);
+            f32 cx = colCenter[0];
+            f32 cy = colCenter[1];
+            f32 cz = colCenter[2];
+            f32* mat = (f32*)ent;
+            f32 wx = mat[0] * cx + mat[4] * cy + mat[8] * cz + mat[12];
+            f32 wy = mat[1] * cx + mat[5] * cy + mat[9] * cz + mat[13];
+            f32 wz = mat[2] * cx + mat[6] * cy + mat[10] * cz + mat[14];
+            if (xMin < wx && wx < xMax && yMin < wy && wy < yMax &&
+                fabsf_c(wz - *(f32*)(veh + 0x38)) < 5.0f) {
+                FUN_00434b68(speed, ent, veh, pSpeed);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434948);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed) {
+    CVector fwdVeh;
+    fwdVeh.x = *(f32*)(veh + 0x10);
+    fwdVeh.y = *(f32*)(veh + 0x14);
+    fwdVeh.z = 0.0f;
+    f32 len = sqrtf(fwdVeh.x * fwdVeh.x + fwdVeh.y * fwdVeh.y);
+    if (len == 0.0f) {
+        fwdVeh.x = 1.0f;
+    } else {
+        fwdVeh.x /= len;
+        fwdVeh.y /= len;
+    }
+    if ((*(f32*)(other + 0x30) - *(f32*)(veh + 0x30)) * fwdVeh.x +
+        (*(f32*)(other + 0x34) - *(f32*)(veh + 0x34)) * fwdVeh.y >= 0.0f) {
+        CVector fwdOther;
+        fwdOther.x = *(f32*)(other + 0x10);
+        fwdOther.y = *(f32*)(other + 0x14);
+        fwdOther.z = 0.0f;
+        f32 lenOther = sqrtf(fwdOther.x * fwdOther.x + fwdOther.y * fwdOther.y);
+        if (lenOther == 0.0f) {
+            fwdOther.x = 1.0f;
+        } else {
+            fwdOther.x /= lenOther;
+            fwdOther.y /= lenOther;
+        }
+        f32 dvx = *(f32*)(other + 0x140) * 60.0f - fwdVeh.x * speed;
+        f32 dvy = *(f32*)(other + 0x144) * 60.0f - fwdVeh.y * speed;
+        f32 t1 = FUN_00434f20(dvx, dvy, other, veh, &fwdVeh, &fwdOther);
+        f32 t2 = FUN_00434f20(-dvx, -dvy, veh, other, &fwdOther, &fwdVeh);
+        f32 t = t2 < t1 ? t2 : t1;
+        if (t >= 0.0f && t < 1.5f) {
+            f32 factor = (t - 0.2f) * 0.7692308f;
+            *(u64*)(veh + 0x218) |= 0x10000ULL;
+            if (factor < 0.0f) factor = 0.0f;
+            f32 newSpeed = factor * speed;
+            if (newSpeed < *pSpeed) {
+                *pSpeed = newSpeed;
+            }
+        }
+        if (t >= 0.0f && t < 0.5f &&
+            (*(u64*)(other + 0x48) & 0xEULL) == 4 &&
+            D_004CD104 - *(u32*)(veh + 0x1FC) > 15000 &&
+            D_004CD104 - *(u32*)(other + 0x1FC) > 15000) {
+            f32 dot = *(f32*)(veh + 0x10) * *(f32*)(other + 0x10) +
+                      *(f32*)(veh + 0x14) * *(f32*)(other + 0x14);
+            if (other != FUN_0024a2d0() && dot < -0.5f && veh < other) {
+                f32 slowed = speed * 0.2f;
+                if (*pSpeed < slowed) {
+                    *pSpeed = slowed;
+                }
+                if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) == 2) {
+                    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+                    FUN_0043b558(veh);
+                }
+                *(s8*)(veh + 0x214) = 2;
+                *(u32*)(veh + 0x200) = D_004CD104 + 1000;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434b68);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd2, CVector* fwd1) {
+    u8* col2 = *(u8**)((u8*)D_00486518[*(s16*)(v2 + 0x56)] + 0x14);
+    u8* col1 = *(u8**)((u8*)D_00486518[*(s16*)(v1 + 0x56)] + 0x14);
+    f32 minY2 = -*(f32*)(col2 + 0x14);
+    f32 maxY2 = *(f32*)(col2 + 0x24);
+    f32 maxX2 = *(f32*)(col2 + 0x20);
+    f32 minY1 = -*(f32*)(col1 + 0x14);
+    f32 maxY1 = *(f32*)(col1 + 0x24);
+    f32 maxX1 = *(f32*)(col1 + 0x20);
+    f32 dx = *(f32*)(v1 + 0x30) - *(f32*)(v2 + 0x30);
+    f32 dy = *(f32*)(v1 + 0x34) - *(f32*)(v2 + 0x34);
+    f32 bestT = 1.0f;
+
+    for (s32 i = 0; i < 4; i++) {
+        f32 cx = 0.0f;
+        f32 cy = 0.0f;
+        switch (i) {
+        case 0:
+            cx = dx + maxY1 * fwd1->x + maxX1 * fwd1->y;
+            cy = dy + maxY1 * fwd1->y - maxX1 * fwd1->x;
+            break;
+        case 1:
+            cx = dx + maxY1 * fwd1->x - maxX1 * fwd1->y;
+            cy = dy + maxY1 * fwd1->y + maxX1 * fwd1->x;
+            break;
+        case 2:
+            cx = dx - minY1 * fwd1->x + maxX1 * fwd1->y;
+            cy = dy - minY1 * fwd1->y - maxX1 * fwd1->x;
+            break;
+        case 3:
+            cx = dx - minY1 * fwd1->x - maxX1 * fwd1->y;
+            cy = dy - minY1 * fwd1->y + maxX1 * fwd1->x;
+            break;
+        }
+
+        f32 xProj = cx * fwd2->y - cy * fwd2->x;
+        f32 vxProj = dvx * fwd2->y - dvy * fwd2->x;
+        f32 tEnterX = 0.0f;
+        f32 tLeaveX = 1.0f;
+        if (xProj > maxX2) {
+            tEnterX = 1.0f;
+            if (vxProj < 0.0f) {
+                tEnterX = (maxX2 - xProj) / vxProj;
+                if (tEnterX >= 1.0f) {
+                    tEnterX = 1.0f;
+                } else {
+                    f32 tl = tEnterX - (maxX2 + maxX2) / vxProj;
+                    if (tl < 1.0f) tLeaveX = tl;
+                }
+            }
+        } else if (xProj < -maxX2) {
+            tEnterX = 1.0f;
+            if (vxProj > 0.0f) {
+                tEnterX = -(xProj + maxX2) / vxProj;
+                if (tEnterX >= 1.0f) {
+                    tEnterX = 1.0f;
+                } else {
+                    f32 tl = tEnterX + (maxX2 + maxX2) / vxProj;
+                    if (tl < 1.0f) tLeaveX = tl;
+                }
+            }
+        } else if (vxProj > 0.0f) {
+            tLeaveX = (maxX2 - xProj) / vxProj;
+        } else if (vxProj < 0.0f) {
+            tLeaveX = -(maxX2 + xProj) / vxProj;
+        }
+
+        f32 yProj = cx * fwd2->x + cy * fwd2->y;
+        f32 vyProj = dvx * fwd2->x + dvy * fwd2->y;
+        f32 tEnterY = 0.0f;
+        f32 tLeaveY = 1.0f;
+        f32 tEnter = tEnterX;
+        if (yProj > maxY2) {
+            tEnterY = 1.0f;
+            if (vyProj < 0.0f) {
+                tEnterY = (maxY2 - yProj) / vyProj;
+                if (tEnterY >= 1.0f) {
+                    tEnterY = 1.0f;
+                } else {
+                    f32 tl = tEnterY - (maxY2 + minY2) / vyProj;
+                    if (tl < 1.0f) tLeaveY = tl;
+                }
+            }
+            if (tEnter < tEnterY) tEnter = tEnterY;
+        } else if (yProj < -minY2) {
+            tEnterY = 1.0f;
+            if (vyProj > 0.0f) {
+                tEnterY = -(yProj + minY2) / vyProj;
+                if (tEnterY >= 1.0f) {
+                    tEnterY = 1.0f;
+                } else {
+                    f32 tl = tEnterY + (maxY2 + minY2) / vyProj;
+                    if (tl < 1.0f) tLeaveY = tl;
+                }
+            }
+            if (tEnter < tEnterY) tEnter = tEnterY;
+        } else if (vyProj > 0.0f) {
+            tLeaveY = (maxY2 - yProj) / vyProj;
+            if (tEnter < tEnterY) tEnter = tEnterY;
+        } else if (vyProj < 0.0f) {
+            tLeaveY = -(minY2 + yProj) / vyProj;
+            if (tEnter < tEnterY) tEnter = tEnterY;
+        } else {
+            if (tEnter < 0.0f) tEnter = 0.0f;
+        }
+
+        if (tEnter < tLeaveX && tEnter < tLeaveY) {
+            if (tEnter < bestT) {
+                bestT = tEnter;
+            }
+        }
+    }
+    return bestT;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434f20);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00435348(f32 angleToTarget, f32 angleForward, u8* veh, u8* target) {
+    f32 spd = sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
+                    *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 2.5f + 1.0f;
+    if (spd > 2.0f) spd = 2.0f;
+    f32 radius = spd * 12.0f;
+    f32 xMin = *(f32*)(veh + 0x30) - radius;
+    f32 xMax = *(f32*)(veh + 0x30) + radius;
+    f32 yMin = *(f32*)(veh + 0x34) - radius;
+    f32 yMax = *(f32*)(veh + 0x34) + radius;
+    s32 xStart = (s32)(xMin * 0.0125f + 30.0f);
+    s32 xEnd = (s32)(xMax * 0.0125f + 30.0f);
+    s32 yStart = (s32)(yMin * 0.0125f + 25.0f);
+    s32 yEnd = (s32)(yMax * 0.0125f + 25.0f);
+    if (xStart < 0) xStart = 0;
+    if (xStart > 49) xStart = 49;
+    if (xEnd < 0) xEnd = 0;
+    if (xEnd > 49) xEnd = 49;
+    if (yStart < 0) yStart = 0;
+    if (yStart > 49) yStart = 49;
+    if (yEnd < 0) yEnd = 0;
+    if (yEnd > 49) yEnd = 49;
+
+    f32 angleLeft = angleToTarget;
+    f32 angleRight = angleToTarget;
+    if (D_00486468 < 0xFFFF) {
+        D_00486468++;
+    } else {
+        FUN_001943b8();
+        D_00486468 = 1;
+    }
+    f32 diffAngle = angleForward - angleToTarget;
+    if (angleLeft != -9999.9f || angleRight != -9999.9f) {
+        f32 prevLeft, prevRight;
+        do {
+            prevLeft = angleLeft;
+            prevRight = angleRight;
+            for (s32 y = yStart; y <= yEnd; y++) {
+                for (s32 x = xStart; x <= xEnd; x++) {
+                    u8* sector = FUN_00472698(x, y);
+                    FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x1C, veh, target, &angleLeft, &angleRight);
+                    FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x20, veh, target, &angleLeft, &angleRight);
+                    FUN_00435cc0(xMin, yMin, xMax, yMax, sector + 0x24, veh, target, &angleLeft, &angleRight);
+                    FUN_00435cc0(xMin, yMin, xMax, yMax, sector + 0x28, veh, target, &angleLeft, &angleRight);
+                    FUN_00435e38(xMin, yMin, xMax, yMax, sector + 0x0C, veh, &angleLeft, &angleRight);
+                    FUN_00435e38(xMin, yMin, xMax, yMax, sector + 0x10, veh, &angleLeft, &angleRight);
+                }
+            }
+        } while (prevLeft != angleLeft || angleRight != prevRight);
+    }
+
+    f32 targetAngle = FUN_00369178(angleToTarget + FUN_00369178(diffAngle) * 0.5f);
+    f32 dLeft = fabsf_c(FUN_00369178(angleLeft - targetAngle));
+    f32 dRight = fabsf_c(FUN_00369178(angleRight - targetAngle));
+    if (dLeft > 1.5707964f && dRight > 1.5707964f) {
+        return targetAngle;
+    }
+    if (fabsf_c(dLeft - dRight) < 0.08f) {
+        return angleRight;
+    }
+    if (dRight <= dLeft) {
+        return angleRight;
+    }
+    return angleLeft;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435348);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004357d0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight) {
+    u32* node = *(u32**)list;
+    while (node != NULL) {
+        u8* ent = (u8*)node[0];
+        node = (u32*)node[2];
+        if (*(u16*)(ent + 0x54) != D_00486468 &&
+            (*(u64*)(ent + 0x48) & 0x800ULL) != 0 &&
+            ent != target) {
+            *(u16*)(ent + 0x54) = D_00486468;
+            f32* colCenter = *(f32**)((u8*)D_00486518[*(s16*)(ent + 0x56)] + 0x14);
+            f32* mat = (f32*)ent;
+            f32 wx = mat[0] * colCenter[0] + mat[4] * colCenter[1] + mat[8] * colCenter[2] + mat[12];
+            f32 wy = mat[1] * colCenter[0] + mat[5] * colCenter[1] + mat[9] * colCenter[2] + mat[13];
+            if (xMin < wx && wx < xMax && yMin < wy && wy < yMax &&
+                fabsf_c(*(f32*)(ent + 0x38) - *(f32*)(veh + 0x38)) < 4.0f) {
+                if (ent != veh && ((*(u64*)(veh + 0x268) & 0x80ULL) == 0 || (*(u64*)(ent + 0x268) & 0x80ULL) == 0)) {
+                    FUN_0047fcf0(ent, veh, pLeft, pRight);
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004357d0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00435cc0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight) {
+    u32* node = *(u32**)list;
+    while (node != NULL) {
+        u8* ped = (u8*)node[0];
+        node = (u32*)node[2];
+        if (*(u16*)(ped + 0x54) != D_00486468 &&
+            (*(u64*)(ped + 0x48) & 0x800ULL) != 0 &&
+            ped != target) {
+            *(u16*)(ped + 0x54) = D_00486468;
+            if (xMin < *(f32*)(ped + 0x30) && *(f32*)(ped + 0x30) < xMax &&
+                yMin < *(f32*)(ped + 0x34) && *(f32*)(ped + 0x34) < yMax &&
+                fabsf_c(*(f32*)(ped + 0x38) - *(f32*)(veh + 0x38)) < 4.0f &&
+                *(u8**)(ped + 0x530) != veh && *(u8**)(ped + 0x858) != veh) {
+                FUN_00480028(ped, veh, pLeft, pRight);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435cc0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00435e38(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, f32* pLeft, f32* pRight) {
+    u32* node = *(u32**)list;
+    while (node != NULL) {
+        u8* obj = (u8*)node[0];
+        node = (u32*)node[2];
+        if (*(u16*)(obj + 0x54) != D_00486468 &&
+            (*(u64*)(obj + 0x48) & 0x800ULL) != 0) {
+            *(u16*)(obj + 0x54) = D_00486468;
+            if (xMin < *(f32*)(obj + 0x30) && *(f32*)(obj + 0x30) < xMax &&
+                yMin < *(f32*)(obj + 0x34) && *(f32*)(obj + 0x34) < yMax &&
+                fabsf_c(*(f32*)(obj + 0x38) - *(f32*)(veh + 0x38)) < 8.0f &&
+                *(f32*)(obj + 0x28) > 0.9f) {
+                FUN_004801a8(obj, veh, pLeft, pRight);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435e38);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435fb8);
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043615C);
+
+#ifdef NON_MATCHING
+void FUN_004361a8(u8* veh, s32 slot, u16* outNode) {
+    if (*(s16*)(veh + 0x230) != 0) {
+        FUN_00408028(*(s16*)(veh + 0x230));
+        *(s16*)(veh + 0x230) += 1;
+    }
+    s16* nodeSlot = (s16*)(veh + 0x180 + slot * 6 + 0x26);
+    s16 curNode = nodeSlot[0];
+    s16 curLink = nodeSlot[1];
+    u16 prevNode = *(u16*)(veh + 0x180 + slot * 6 + 0x20);
+    outNode[0] = (u16)curNode;
+    outNode[1] = (u16)curLink;
+    outNode[2] = (u16)nodeSlot[2];
+
+    u8* nodes = (u8*)D_00487490[0];
+    u8* carLinks = (u8*)D_00487490[1];
+    u16* linkCarIdx = (u16*)D_00487490[2];
+    u16* links = (u16*)D_00487490[0x1EE8];
+
+    u16* pCarLink = (u16*)(carLinks + curLink * 4);
+    u16 curFlags = *(u16*)(nodes + curNode * 10 + 8);
+    u32 numLinks = curFlags & 0xF;
+    u32 numLanes;
+    u16 oppLanes;
+    if ((pCarLink[0] & 0x3FFF) == (u16)curNode) {
+        numLanes = pCarLink[1] & 0xFF;
+        oppLanes = pCarLink[1] & 0x38;
+    } else {
+        oppLanes = pCarLink[1] & 7;
+        numLanes = pCarLink[1] >> 3;
+    }
+
+    u32 dirMask = 4;
+    s8 curLane = *((s8*)nodeSlot + 5);
+    if (curLane != 0) {
+        dirMask = 0;
+    }
+    if ((s32)curLane == (s32)((numLanes & 7) - 1)) {
+        dirMask |= 2;
+    }
+    if ((numLanes & 7) < 3 || dirMask == 0) {
+        dirMask |= 1;
+    }
+
+    s32 attempts = 0;
+    u32 dir = 0;
+    bool bDeadEnd = true;
+    bool bNoOut = true;
+    u32 linkIdx = 0;
+    s16 baseLink = *(s16*)(nodes + curNode * 10 + 6);
+    do {
+        if (outNode[0] != prevNode && (dir & dirMask) != 0) {
+            u16 prevFlags = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
+            u16 oldFlags = *(u16*)(nodes + (s16)prevNode * 10 + 8);
+            if (((prevFlags & 0x10) == 0 || (oldFlags & 0x10) != 0) &&
+                ((prevFlags & 0x20) == 0 || (oldFlags & 0x20) != 0) &&
+                (((*(u64*)(veh + 0x218) & 0x40000ULL) == 0) || (prevFlags & 0x40) == 0 || (oldFlags & 0x40) != 0) &&
+                !bDeadEnd && (oppLanes != 0 || !bNoOut)) {
+                break;
+            }
+        }
+        linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
+        outNode[0] = links[baseLink + linkIdx] & 0x3FFF;
+        dir = FUN_004369d0((s16)prevNode, curNode, (s16)outNode[0]);
+        u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + linkIdx] * 4);
+        u16 l1, l2;
+        if ((pNewLink[0] & 0x3FFF) == (u16)curNode) {
+            l1 = pNewLink[1] & 7;
+            l2 = pNewLink[1] & 0x38;
+        } else {
+            l1 = pNewLink[1] & 0x38;
+            l2 = pNewLink[1] & 7;
+        }
+        bNoOut = (l1 == 0);
+        bDeadEnd = (l2 == 0);
+        attempts++;
+    } while (attempts < 15);
+
+    if (attempts >= 15) {
+        s32 tries = 0;
+        u16 nextFlags;
+        u16 inLanes;
+        do {
+            linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
+            outNode[0] = links[baseLink + linkIdx] & 0x3FFF;
+            u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + linkIdx] * 4);
+            inLanes = ((pNewLink[0] & 0x3FFF) == (u16)curNode) ? (pNewLink[1] & 0x38) : (pNewLink[1] & 7);
+            tries++;
+            if (tries >= 15) break;
+            if (outNode[0] == prevNode) continue;
+            nextFlags = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
+            u16 oldFlags = *(u16*)(nodes + (s16)prevNode * 10 + 8);
+            if (((nextFlags & 0x20) != 0 && (oldFlags & 0x20) == 0) ||
+                (((*(u64*)(veh + 0x218) & 0x40000ULL) != 0) && (nextFlags & 0x40) != 0 && (oldFlags & 0x40) == 0) ||
+                inLanes == 0) {
+                continue;
+            }
+            break;
+        } while (true);
+
+        if (tries >= 15) {
+            u32 j = 0;
+            for (; (s32)j < (s32)numLinks; j++) {
+                outNode[0] = links[baseLink + j] & 0x3FFF;
+                u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + j] * 4);
+                u16 inL = ((pNewLink[0] & 0x3FFF) == (u16)curNode) ? (pNewLink[1] & 0x38) : (pNewLink[1] & 7);
+                if (inL != 0) {
+                    u16 nf = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
+                    u16 of = *(u16*)(nodes + (s16)prevNode * 10 + 8);
+                    if (((nf & 0x20) == 0 || (of & 0x20) != 0) &&
+                        (((*(u64*)(veh + 0x218) & 0x40000ULL) == 0) || (nf & 0x40) == 0 || (of & 0x40) != 0)) {
+                        linkIdx = j;
+                        break;
+                    }
+                }
+            }
+            if ((s32)j >= (s32)numLinks) {
+                outNode[0] = prevNode;
+                linkIdx = 0;
+            }
+        }
+    }
+
+    if (prevNode == outNode[0]) {
+        *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+        FUN_0043b558(veh);
+    }
+
+    u16 newCarLink = linkCarIdx[baseLink + linkIdx];
+    outNode[1] = newCarLink;
+    u32 maxLane;
+    if (curNode < (s16)outNode[0]) {
+        *((s8*)outNode + 4) = -1;
+        maxLane = (*(u16*)(carLinks + newCarLink * 4 + 2)) >> 3;
+    } else {
+        *((s8*)outNode + 4) = 1;
+        maxLane = *(u8*)(carLinks + newCarLink * 4 + 2);
+    }
+    s32 laneLimit = (s32)(maxLane & 7);
+    if (laneLimit >= 0) {
+        if ((FUN_00408058() & 0x600) == 0) {
+            s16* n1 = (s16*)(nodes + nodeSlot[0] * 10);
+            s16* n2 = (s16*)(nodes + (s16)outNode[0] * 10);
+            f32 dx = (f32)n2[0] * 0.125f - (f32)n1[0] * 0.125f;
+            f32 dy = (f32)n2[1] * 0.125f - (f32)n1[1] * 0.125f;
+            if (dx * dx + dy * dy >= 196.0f) {
+                if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+                    *((s8*)outNode + 5) += 1;
+                } else {
+                    *((s8*)outNode + 5) -= 1;
+                }
+            }
+        }
+        s32 lane = *((s8*)outNode + 5);
+        if (lane > laneLimit - 1) lane = laneLimit - 1;
+        if (lane < 0) lane = 0;
+        *((s8*)outNode + 5) = (s8)lane;
+    }
+    if ((*(u64*)(veh + 0x218) & 0x80000ULL) != 0) {
+        *((s8*)outNode + 5) = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004361a8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_004369C8);
+
+#ifdef NON_MATCHING
+s32 FUN_004369d0(s32 prevNode, s32 curNode, s32 nextNode) {
+    u8* nodes = (u8*)D_00487490[0];
+    s16* nCur = (s16*)(nodes + curNode * 10);
+    f32 cx = (f32)nCur[0] * 0.125f;
+    f32 cy = (f32)nCur[1] * 0.125f;
+    s16* nNext = (s16*)(nodes + nextNode * 10);
+    f32 dx2 = (f32)nNext[0] * 0.125f - cx;
+    f32 dy2 = (f32)nNext[1] * 0.125f - cy;
+    s16* nPrev = (s16*)(nodes + prevNode * 10);
+    f32 dx1 = cx - (f32)nPrev[0] * 0.125f;
+    f32 dy1 = cy - (f32)nPrev[1] * 0.125f;
+    f32 len1 = sqrtf(dx1 * dx1 + dy1 * dy1);
+    if (len1 != 0.0f) {
+        f32 len2 = sqrtf(dx2 * dx2 + dy2 * dy2);
+        if (len2 != 0.0f) {
+            f32 cross = (dx1 / len1) * (dy2 / len2) - (dy1 / len1) * (dx2 / len2);
+            if (cross > 0.77f) return 4;
+            if (cross < -0.77f) return 2;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004369d0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode) {
+    if (*(s16*)(veh + 0x230) != 0) {
+        FUN_00408028(*(s16*)(veh + 0x230));
+        *(s16*)(veh + 0x230) += 1;
+    }
+    u8* ap = veh + 0x180;
+    s16* nodeSlot = (s16*)(ap + slot * 6 + 0x26);
+    s32 curNode = nodeSlot[0];
+    u32 prevNode = (u16)*(s16*)(ap + slot * 6 + 0x20);
+
+    u8* nodes = (u8*)D_00487490[0];
+    u8* carLinks = (u8*)D_00487490[1];
+    u16* linkCarIdx = (u16*)D_00487490[2];
+    u16* links = (u16*)D_00487490[0x1EE8];
+
+    s16* nCur = (s16*)(nodes + curNode * 10);
+    CVector curPos;
+    curPos.x = (f32)nCur[0] * 0.125f;
+    curPos.y = (f32)nCur[1] * 0.125f;
+    curPos.z = (f32)*((s8*)nCur + 4);
+    if (*((s8*)nCur + 4) < 0) {
+        curPos.z -= 100.0f;
+    }
+    CVector targetPos;
+    targetPos.x = tx;
+    targetPos.y = ty;
+    targetPos.z = 0.0f;
+    FUN_004300e0(veh);
+
+    s32 foundNodes[2];
+    u16 numFound[8];
+    FUN_00266e80(100.0f, D_00487490, 0, &curPos, curNode, &targetPos, foundNodes, numFound, 2);
+
+    s32 bestLinkIdx = 0;
+    u32 bestNode = 0;
+    u8* curNodePtr = nodes + curNode * 10;
+    s16 baseLink = *(s16*)(curNodePtr + 6);
+    if (numFound[0] == 1 || numFound[0] == 2) {
+        if ((u8*)foundNodes[0] != curNodePtr) {
+            bestNode = (u32)((u8*)foundNodes[0] - nodes) / 10;
+            u16* pL = &links[baseLink];
+            while ((*pL & 0x3FFF) != bestNode) {
+                pL++;
+                bestLinkIdx++;
+            }
+            outNode[0] = (u16)bestNode;
+            goto found;
+        }
+    }
+    if (numFound[0] == 2 && (u8*)foundNodes[1] != curNodePtr) {
+        bestNode = (u32)((u8*)foundNodes[1] - nodes) / 10;
+        u16* pL = &links[baseLink];
+        while ((*pL & 0x3FFF) != bestNode) {
+            pL++;
+            bestLinkIdx++;
+        }
+        outNode[0] = (u16)bestNode;
+    } else {
+        f32 targetAngle = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+        if (targetAngle < 0.0f) targetAngle += 6.2831855f;
+        f32 bestDiff = 10.0f;
+        u32 numLinks = *(u16*)(curNodePtr + 8) & 0xF;
+        for (s32 i = 0; i < (s32)numLinks; i++) {
+            u32 candNode = links[baseLink + i] & 0x3FFF;
+            if (candNode != prevNode || numLinks < 2) {
+                s16* nCand = (s16*)(nodes + candNode * 10);
+                f32 candAngle = FUN_0044a648((f32)nCand[1] * 0.125f - (f32)nCur[1] * 0.125f,
+                                             (f32)nCand[0] * 0.125f - (f32)nCur[0] * 0.125f);
+                if (candAngle < 0.0f) candAngle += 6.2831855f;
+                f32 diff = fabsf_c(FUN_00369178(candAngle - targetAngle));
+                if (diff <= bestDiff) {
+                    bestDiff = diff;
+                    bestLinkIdx = i;
+                    bestNode = candNode;
+                }
+            }
+        }
+        outNode[0] = (u16)bestNode;
+    }
+
+found:
+    u16 newCarLink = linkCarIdx[baseLink + bestLinkIdx];
+    outNode[1] = newCarLink;
+    u32 maxLane;
+    if (curNode < (s16)bestNode) {
+        *((s8*)outNode + 4) = -1;
+        maxLane = *(u8*)(carLinks + newCarLink * 4 + 2);
+    } else {
+        *((s8*)outNode + 4) = 1;
+        maxLane = (*(u16*)(carLinks + newCarLink * 4 + 2)) >> 3;
+    }
+    CVector p1, p2;
+    FUN_00266bc0(&p1, carLinks + (s16)outNode[1] * 4);
+    FUN_00266bc0(&p2, carLinks + nodeSlot[1] * 4);
+    f32 dx = p1.x - p2.x;
+    f32 dy = p1.y - p2.y;
+    if (dx * dx + dy * dy > 49.0f) {
+        s8 style = *(s8*)(ap + 0x95);
+        if (style != 2 && style != 4 && style != 15 && style != 17) {
+            if ((FUN_00408058() & 0x600) == 0) {
+                if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+                    *((s8*)outNode + 5) += 1;
+                } else {
+                    *((s8*)outNode + 5) -= 1;
+                }
+            }
+        }
+    }
+    s32 lane = *((s8*)outNode + 5);
+    s32 laneLimit = (s32)((maxLane & 7) - 1);
+    if (lane > laneLimit) lane = laneLimit;
+    if (lane < 0) lane = 0;
+    *((s8*)outNode + 5) = (s8)lane;
+    if ((*(u64*)(ap + 0x98) & 0x80000ULL) != 0) {
+        *((s8*)outNode + 5) = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00436b88);
+#endif
+
+#ifdef NON_MATCHING
+s16* FUN_004371e8(s16* curNode, f32* dir, s16* prevNode) {
+    f32 dx = dir[0];
+    f32 dy = dir[1];
+    dir[2] = 0.0f;
+    f32 bestDot = -1.0f;
+    f32 lenSq = dx * dx + dy * dy;
+    f32 nx = 1.0f;
+    s16* bestNode = NULL;
+    if (lenSq > 0.0f) {
+        f32 invLen = 1.0f / sqrtf(lenSq);
+        nx = dx * invLen;
+        dir[1] = dy * invLen;
+    }
+    dir[0] = nx;
+
+    u8* nodes = (u8*)D_00487490[0];
+    u16* links = (u16*)D_00487490[0x1EE8];
+    u32 numLinks = (u16)curNode[4] & 0xF;
+    for (s32 i = 0; i < (s32)numLinks; i++) {
+        s16* cand = (s16*)(nodes + (links[curNode[3] + i] & 0x3FFF) * 10);
+        if (cand != prevNode) {
+            f32 cx = (f32)cand[0] * 0.125f - (f32)curNode[0] * 0.125f;
+            f32 cy = (f32)cand[1] * 0.125f - (f32)curNode[1] * 0.125f;
+            f32 cLenSq = cx * cx + cy * cy;
+            if (cLenSq <= 0.0f) {
+                cx = 1.0f;
+            } else {
+                f32 invC = 1.0f / sqrtf(cLenSq);
+                cy *= invC;
+                cx *= invC;
+            }
+            f32 dot = cx * dir[0] + cy * dir[1] + dir[2] * 0.0f;
+            if (bestDot < dot) {
+                bestDot = dot;
+                bestNode = cand;
+            }
+        }
+    }
+    return bestNode;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004371e8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00437408(u8* veh, s32 slot, s16* outNode) {
+    if (*(s16*)(veh + 0x230) != 0) {
+        FUN_00408028(*(s16*)(veh + 0x230));
+        *(s16*)(veh + 0x230) += 1;
+    }
+    u8* ap = veh + 0x180;
+    s16* nodeSlot = (s16*)(ap + slot * 6 + 0x26);
+    s16 curNode = nodeSlot[0];
+    s16* prevSlot = (s16*)(ap + slot * 6 + 0x20);
+    u8* nodes = (u8*)D_00487490[0];
+    u8* carLinks = (u8*)D_00487490[1];
+    u16* linkCarIdx = (u16*)D_00487490[2];
+    u16* links = (u16*)D_00487490[0x1EE8];
+
+    if (*(s16*)(veh + 0x1BC) == 0) {
+        CVectorPad targetPos = *(CVectorPad*)(veh + 0x1C0);
+        CVectorPad curPos = *(CVectorPad*)(veh + 0x30);
+        s16 numFound[8];
+        numFound[0] = 0;
+        FUN_004300e0(veh);
+        FUN_00266e80(100.0f, D_00487490, 0, (CVector*)&curPos, curNode, (CVector*)&targetPos, (s32*)ap, (u16*)numFound, 8);
+        if (numFound[0] >= 0 && ((*(u8**)ap - nodes) / 10) == *prevSlot) {
+            numFound[0] = 0;
+        }
+        *(s16*)(veh + 0x1BC) = numFound[0];
+        if (numFound[0] < 1) {
+            s16* nCur = (s16*)(nodes + nodeSlot[0] * 10);
+            f32 zCur = (f32)*((s8*)nCur + 4);
+            if (*((s8*)nCur + 4) < 0) zCur -= 100.0f;
+            s16* nPrev = (s16*)(nodes + *prevSlot * 10);
+            f32 zPrev = (f32)*((s8*)nPrev + 4);
+            if (*((s8*)nPrev + 4) < 0) zPrev -= 100.0f;
+            CVectorPad dir;
+            dir.x = (f32)nCur[0] * 0.125f - (f32)nPrev[0] * 0.125f;
+            dir.y = (f32)nCur[1] * 0.125f - (f32)nPrev[1] * 0.125f;
+            dir.z = zCur - zPrev;
+            void* nextPtr = FUN_004371e8(nCur, &dir.x, nPrev);
+            if (nextPtr == NULL) {
+                outNode[0] = nodeSlot[0];
+                outNode[1] = nodeSlot[1];
+                outNode[2] = nodeSlot[2];
+                *(s16*)(veh + 0x1BC) = 0;
+                return 1;
+            }
+            *(void**)(veh + 0x180) = nextPtr;
+            *(s16*)(veh + 0x1BC) = 1;
+        }
+    }
+
+    s16 nextNode = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
+    outNode[0] = nextNode;
+    s16 rem = *(s16*)(veh + 0x1BC);
+    while (nodeSlot[0] == nextNode && rem > 0) {
+        FUN_002d1320(ap);
+        nextNode = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
+        outNode[0] = nextNode;
+        rem = *(s16*)(veh + 0x1BC);
+    }
+    if (rem == 0 || nodeSlot[0] == outNode[0]) {
+        *(s16*)(veh + 0x1BC) = 0;
+        return 1;
+    }
+    FUN_002d1320(ap);
+    s16 baseLink = *(s16*)(nodes + nodeSlot[0] * 10 + 6);
+    u16* pL = &links[baseLink];
+    s32 linkIdx = 0;
+    while ((*pL & 0x3FFF) != outNode[0] && linkIdx < 25) {
+        pL++;
+        linkIdx++;
+    }
+    if (linkIdx == 25) {
+        *(s16*)(veh + 0x1BC) = 0;
+        return 1;
+    }
+    u16 newCarLink = linkCarIdx[baseLink + linkIdx];
+    outNode[1] = (s16)newCarLink;
+    u32 maxLane;
+    if (curNode < outNode[0]) {
+        *((s8*)outNode + 4) = -1;
+        maxLane = *(u8*)(carLinks + newCarLink * 4 + 2);
+    } else {
+        *((s8*)outNode + 4) = 1;
+        maxLane = (*(u16*)(carLinks + newCarLink * 4 + 2)) >> 3;
+    }
+    CVector p1, p2;
+    FUN_00266bc0(&p1, carLinks + outNode[1] * 4);
+    FUN_00266bc0(&p2, carLinks + nodeSlot[1] * 4);
+    f32 dx = p1.x - p2.x;
+    f32 dy = p1.y - p2.y;
+    if (dx * dx + dy * dy > 49.0f) {
+        if ((FUN_00408058() & 0x600) == 0) {
+            if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
+                *((s8*)outNode + 5) += 1;
+            } else {
+                *((s8*)outNode + 5) -= 1;
+            }
+        }
+    }
+    s32 lane = *((s8*)outNode + 5);
+    s32 laneLimit = (s32)((maxLane & 7) - 1);
+    if (lane > laneLimit) lane = laneLimit;
+    if (lane < 0) lane = 0;
+    *((s8*)outNode + 5) = (s8)lane;
+    if ((*(u64*)(veh + 0x218) & 0x80000ULL) != 0) {
+        *((s8*)outNode + 5) = 0;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437408);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004379e0(void) {
+    D_0048A994 = 2;
+    D_0048A968 = 1.0f;
+    D_0048A96C = 0;
+    D_0048A970 = 0;
+    D_0048A974 = 0;
+    D_0048A978 = 0;
+    D_0048A97C = 0;
+    D_0048A980 = 0;
+    D_0048A984 = 0;
+    D_0048A988 = 0;
+    D_0048A98C = 0;
+    D_0048A9A4 = 0;
+    for (s32 i = 1; i >= 0; i--) {
+        D_00718900[i] = 0;
+    }
+    for (s32 r = 0; r < 13; r++) {
+        for (s32 j = 24; j >= 0; j--) {
+            D_0074DA40[r * 25 + j] = -1;
+        }
+        D_00749130[r] = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004379e0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00437ae8(void) {
+    D_0048A994 = 2;
+    D_0048A968 = 1.0f;
+    D_0048A96C = 0;
+    D_0048A970 = 0;
+    D_0048A974 = 0;
+    D_0048A978 = 0;
+    D_0048A97C = 0;
+    D_0048A980 = 0;
+    D_0048A984 = 0;
+    for (s32 i = 1; i >= 0; i--) {
+        D_00718900[i] = 0;
+    }
+    for (s32 i = 12; i >= 0; i--) {
+        D_00749130[i] = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437ae8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00437b98(u8* veh, CVectorPad* targetPos) {
+    f32 tx = targetPos->x;
+    f32 ty = targetPos->y;
+    f32 bx = *(f32*)(veh + 0x30) - *(f32*)(veh + 0x10) * 1.5f;
+    f32 by = *(f32*)(veh + 0x34) - *(f32*)(veh + 0x14) * 1.5f;
+    f32 dx = tx - bx;
+    f32 dy = ty - by;
+    f32 invLen = 3.0f / sqrtf(dx * dx + dy * dy);
+    f32 rx = tx + (bx - tx) * invLen;
+    f32 ry = ty + (by - ty) * invLen;
+
+    CVectorPad probe;
+    probe.x = tx;
+    probe.y = ty;
+    probe.z = *(f32*)(veh + 0x38) + 3.0f;
+    CVectorPad hitPos;
+    void* hitEnt[4];
+    f32 frontZ;
+    if (FUN_002b8d00(*(f32*)(veh + 0x38) - 3.0f, &probe, &hitPos, veh + 0x2D0) != 0) {
+        frontZ = hitPos.z;
+    } else {
+        probe.z = *(f32*)(veh + 0x38) + 1.5f;
+        if (FUN_001921a0(*(f32*)(veh + 0x38) - 2.0f, &probe, &hitPos, hitEnt, 1, 0, 0, 0, 0) != 0 ||
+            (probe.z = *(f32*)(veh + 0x38) + 3.0f,
+             FUN_001921a0(*(f32*)(veh + 0x38) - 3.0f, &probe, &hitPos, hitEnt, 1, 0, 0, 0, 0) != 0)) {
+            *(void**)(veh + 0x250) = hitEnt[0];
+            frontZ = hitPos.z;
+            if (FUN_0043c928() != 0) {
+                *(f32*)(veh + 0x300) = 0.0f;
+            }
+        } else {
+            frontZ = *(f32*)(veh + 0x298);
+        }
+    }
+    *(f32*)(veh + 0x298) = frontZ;
+
+    probe.x = rx;
+    probe.y = ry;
+    probe.z = *(f32*)(veh + 0x38) + 3.0f;
+    f32 rearZ;
+    if (FUN_002b8d00(*(f32*)(veh + 0x38) - 3.0f, &probe, &hitPos, veh + 0x310) != 0) {
+        rearZ = hitPos.z;
+    } else {
+        probe.z = *(f32*)(veh + 0x38) + 1.5f;
+        if (FUN_001921a0(*(f32*)(veh + 0x38) - 2.0f, &probe, &hitPos, hitEnt, 1, 0, 0, 0, 0) != 0 ||
+            (probe.z = *(f32*)(veh + 0x38) + 3.0f,
+             FUN_001921a0(*(f32*)(veh + 0x38) - 3.0f, &probe, &hitPos, hitEnt, 1, 0, 0, 0, 0) != 0)) {
+            *(void**)(veh + 0x250) = hitEnt[0];
+            rearZ = hitPos.z;
+            if (FUN_0043c928() != 0) {
+                *(f32*)(veh + 0x340) = 0.0f;
+            }
+        } else {
+            rearZ = *(f32*)(veh + 0x29C);
+        }
+    }
+    *(f32*)(veh + 0x29C) = rearZ;
+
+    f32 pitch = FUN_00449d60((frontZ - rearZ) * 0.33333334f);
+    f32 sinP = FUN_0044a0e0(pitch);
+    f32 cosP = FUN_0044a2d0(pitch);
+
+    f32 fwdX = (tx - rx) * 0.33333334f;
+    f32 fwdY = (ty - ry) * 0.33333334f;
+    f32 rightX = fwdY;
+    f32 rightY = -fwdX;
+
+    *(f32*)(veh + 0x00) = rightX;
+    *(f32*)(veh + 0x04) = rightY;
+    *(f32*)(veh + 0x08) = 0.0f;
+
+    *(f32*)(veh + 0x10) = -sinP * rightY;
+    *(f32*)(veh + 0x14) = sinP * rightX;
+    *(f32*)(veh + 0x18) = cosP;
+
+    *(f32*)(veh + 0x20) = rightY * cosP;
+    *(f32*)(veh + 0x24) = -rightX * cosP;
+    *(f32*)(veh + 0x28) = rightX * *(f32*)(veh + 0x14) - rightY * *(f32*)(veh + 0x10);
+
+    f32 cx = (tx + rx) * 0.5f;
+    f32 cy = (ty + ry) * 0.5f;
+    f32 cz = (frontZ + rearZ) * 0.5f;
+    f32 h = (*(f32 (**)(u8*))(*(u8**)(veh + 0x5C) + 0xC4))(veh);
+    FUN_00472688(cx, cy, cz + h, veh);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437b98);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00438060(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) {
+    f32 absAngle = fabsf_c(FUN_00369178(angleChange));
+    f32 excess = absAngle - minAngle;
+    if (excess < 0.0f) excess = 0.0f;
+    f32 mult = 1.0f - (excess / (maxAngle - minAngle)) * (1.0f - coef);
+    if (excess > maxAngle - minAngle) {
+        mult = coef;
+    }
+    return mult;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438060);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004380e0);
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_00438180);
+
+#ifdef NON_MATCHING
+void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    switch (*(u8*)(veh + 0x215)) {
+    case 0:
+        *pSwerve = 0.0f;
+        *pAccel = 0.0f;
+        *pHandbrake = 1;
+        *pBrake = 0.5f;
+        break;
+    case 1:
+        if (FUN_003155b8(veh) == 0) {
+            if ((*(u64*)(veh + 0x218) & 0x100000ULL) != 0) {
+                *pSwerve = 0.0f;
+                *pAccel = 1.0f;
+                *pHandbrake = 0;
+                *pBrake = 0.0f;
+            } else {
+                FUN_00438a80(veh, pSwerve, pAccel, pBrake, pHandbrake);
+            }
+        } else {
+            *pAccel = 0.0f;
+            *pHandbrake = 1;
+            *pBrake = 1.0f;
+        }
+        break;
+    case 2:
+    case 4:
+    case 8:
+    case 12:
+    case 15:
+    case 17:
+        if ((*(u64*)(veh + 0x218) & 0x100000ULL) != 0) {
+            *pSwerve = 0.0f;
+            *pAccel = 1.0f;
+            *pHandbrake = 0;
+            *pBrake = 0.0f;
+        } else {
+            FUN_00438a80(veh, pSwerve, pAccel, pBrake, pHandbrake);
+        }
+        break;
+    case 3: {
+        CVector targetPos;
+        FUN_0024a150(&targetPos);
+        u8* playerVeh = FUN_0024a2d0();
+        if (playerVeh != NULL) {
+            if ((*(u64*)(veh + 0x48) & 0x40000000000000ULL) == 0 ||
+                *(f32*)(playerVeh + 0x10) * *(f32*)(veh + 0x10) +
+                *(f32*)(playerVeh + 0x14) * *(f32*)(veh + 0x14) +
+                *(f32*)(playerVeh + 0x18) * *(f32*)(veh + 0x18) <= 0.5f) {
+                targetPos.x += *(f32*)(playerVeh + 0x00) * 26843546.0f;
+                targetPos.y += *(f32*)(playerVeh + 0x04) * 26843546.0f;
+            } else {
+                f32 w1 = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(playerVeh + 0x56)] + 0x14) + 0x20);
+                f32 w2 = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x20);
+                f32 offset = w1 + w2 - 0.2f;
+                if ((*(u64*)(veh + 0x48) & 0x80000000000000ULL) == 0) {
+                    targetPos.x -= *(f32*)(playerVeh + 0x00) * offset;
+                    targetPos.y -= *(f32*)(playerVeh + 0x04) * offset;
+                } else {
+                    targetPos.x += *(f32*)(playerVeh + 0x00) * offset;
+                    targetPos.y += *(f32*)(playerVeh + 0x04) * offset;
+                }
+                f32 dvx = *(f32*)(playerVeh + 0x140) - *(f32*)(veh + 0x140);
+                f32 dvy = *(f32*)(playerVeh + 0x144) - *(f32*)(veh + 0x144);
+                f32 dvz = *(f32*)(playerVeh + 0x148) - *(f32*)(veh + 0x148);
+                f32 dx = *(f32*)(veh + 0x30) - targetPos.x;
+                f32 dy = *(f32*)(veh + 0x34) - targetPos.y;
+                if (sqrtf(dx * dx + dy * dy) < sqrtf(dvx * dvx + dvy * dvy + dvz * dvz) * 12.0f + 2.0f &&
+                    *(s8*)(veh + 0x216) == 0) {
+                    *(s8*)(veh + 0x216) = ((*(u64*)(veh + 0x48) & 0x80000000000000ULL) == 0) ? 7 : 6;
+                    *(u32*)(veh + 0x200) = D_004CD104 + 250;
+                }
+            }
+        }
+        FUN_00439580(targetPos.x, targetPos.y, veh, playerVeh, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    }
+    case 5: {
+        CVector targetPos, dummyPos;
+        FUN_0024a150(&targetPos);
+        FUN_0024a150(&dummyPos);
+        f32* vel = FUN_0024a458(D_004CD128);
+        // Note: FUN_0024a238 is FindPlayerSpeed
+        FUN_00439928(targetPos.x, targetPos.y, vel[0], vel[1], veh, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    }
+    case 6: {
+        CVector targetPos, dummyPos;
+        FUN_0024a150(&targetPos);
+        FUN_0024a150(&dummyPos);
+        f32* vel = FUN_0024a458(D_004CD128);
+        FUN_00439a40(targetPos.x, targetPos.y, vel[0], vel[1], veh, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    }
+    case 9:
+    case 13:
+        FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    case 10:
+    case 11:
+        *pSwerve = 0.0f;
+        *pAccel = 0.0f;
+        *pHandbrake = 1;
+        *pBrake = 0.5f;
+        break;
+    case 14:
+        FUN_0043a0a8(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, pSwerve, pAccel, pBrake);
+        *pHandbrake = 0;
+        break;
+    case 16: {
+        u8* targetEnt = *(u8**)(veh + 0x1B8);
+        if (targetEnt != NULL) {
+            FUN_00439580(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34), veh, targetEnt, pSwerve, pAccel, pBrake, pHandbrake);
+        }
+        break;
+    }
+    case 18: {
+        u8* targetEnt = *(u8**)(veh + 0x1B8);
+        if (targetEnt != NULL) {
+            FUN_00439928(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34),
+                         *(f32*)(targetEnt + 0x140), *(f32*)(targetEnt + 0x144),
+                         veh, pSwerve, pAccel, pBrake, pHandbrake);
+        }
+        break;
+    }
+    case 19: {
+        u8* targetEnt = *(u8**)(veh + 0x1B8);
+        if (targetEnt != NULL) {
+            FUN_00439a40(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34),
+                         *(f32*)(targetEnt + 0x140), *(f32*)(targetEnt + 0x144),
+                         veh, pSwerve, pAccel, pBrake, pHandbrake);
+        }
+        break;
+    }
+    case 20:
+        FUN_0043a6a0(veh);
+        break;
+    case 21:
+        FUN_0043a320(veh, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    case 22:
+        FUN_0043ad78(veh);
+        break;
+    case 24:
+        FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    case 25: {
+        CVector targetPos, dummyPos;
+        FUN_0024a150(&targetPos);
+        FUN_0024a150(&dummyPos);
+        FUN_00439580(targetPos.x, targetPos.y, veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    }
+    case 26:
+        FUN_00439ce0(veh, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    case 27:
+        FUN_0043c968(veh);
+        break;
+    case 30:
+        FUN_0043d8f8(veh);
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438420);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00438a50(u8* veh) {
+    if (*(s16*)(veh + 0x56) == 0xEA) {
+        return 0.7f;
+    }
+    return 0.5f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438a50);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    f32 fwdX = *(f32*)(veh + 0x10);
+    f32 fwdY = *(f32*)(veh + 0x14);
+    f32 len = sqrtf(fwdX * fwdX + fwdY * fwdY);
+    if (len == 0.0f) {
+        fwdX = 1.0f;
+    } else {
+        fwdX /= len;
+        fwdY /= len;
+    }
+    u8* carLinks = (u8*)D_00487490[1];
+    s16 curLink = *(s16*)(veh + 0x1A8);
+    s8 curDir = *(s8*)(veh + 0x1AA);
+    s8 curLane = *(s8*)(veh + 0x1AB);
+    s16 nextLink = *(s16*)(veh + 0x1AE);
+    s8 nextDir = *(s8*)(veh + 0x1B0);
+    s8 nextLane = *(s8*)(veh + 0x1B1);
+
+    s8 dirX1, dirY1, dirX2, dirY2;
+    FUN_00266cf0(carLinks + curLink * 4, &dirX1, &dirY1);
+    f32 offX1 = (f32)dirY1 * (f32)curDir * 0.01f;
+    f32 offY1 = (f32)dirX1 * (f32)curDir * 0.01f;
+    FUN_00266cf0(carLinks + nextLink * 4, &dirX2, &dirY2);
+    f32 offX2 = (f32)dirY2 * (f32)nextDir * 0.01f;
+    f32 offY2 = (f32)dirX2 * (f32)nextDir * 0.01f;
+
+    f32 laneW1 = ((f32)curLane + (f32)FUN_0026b5a8(carLinks + curLink * 4)) * 5.0f;
+    f32 laneW2 = ((f32)nextLane + (f32)FUN_0026b5a8(carLinks + nextLink * 4)) * 5.0f;
+
+    CVector linkPos1, linkPos2;
+    FUN_00266bc0(&linkPos1, carLinks + curLink * 4);
+    f32 x1 = linkPos1.x + offX1 * laneW1;
+    f32 y1 = linkPos1.y - offY1 * laneW1;
+    FUN_00266bc0(&linkPos2, carLinks + nextLink * 4);
+    f32 x2 = linkPos2.x + offX2 * laneW2;
+    f32 y2 = linkPos2.y - offY2 * laneW2;
+
+    f32 segX = x2 - x1;
+    f32 segY = y2 - y1;
+    f32 dx = *(f32*)(veh + 0x30) - x1;
+    f32 dy = *(f32*)(veh + 0x34) - y1;
+    f32 dist1 = sqrtf(dx * dx + dy * dy);
+    f32 dot = segX * dx + segY * dy;
+    if (dist1 < 5.0f || (dot > 0.0f && dist1 < 8.0f) ||
+        dot / (dist1 * sqrtf(segX * segX + segY * segY)) > 0.7f ||
+        nextLink == curLink) {
+        if (FUN_00435fb8(veh, 2, 2, 0) != 0) {
+            if (*(u8*)(veh + 0x215) == 8) {
+                *(u8*)(veh + 0x215) = 9;
+                FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+                return;
+            }
+            if (*(u8*)(veh + 0x215) == 12) {
+                *(u8*)(veh + 0x215) = 13;
+                FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+                return;
+            }
+            curLink = *(s16*)(veh + 0x1A8);
+            curDir = *(s8*)(veh + 0x1AA);
+            nextLink = *(s16*)(veh + 0x1AE);
+            nextDir = *(s8*)(veh + 0x1B0);
+        }
+        FUN_0026b5a8(carLinks + curLink * 4);
+        f32 tx = x1 - *(f32*)(veh + 0x30);
+        f32 ty = y1 - *(f32*)(veh + 0x34);
+        dist1 = sqrtf(tx * tx + ty * ty);
+        FUN_00266cf0(carLinks + curLink * 4, &dirX1, &dirY1);
+        offX1 = (f32)dirY1 * (f32)curDir * 0.01f;
+        offY1 = (f32)dirX1 * (f32)curDir * 0.01f;
+        FUN_00266cf0(carLinks + nextLink * 4, &dirX2, &dirY2);
+        offX2 = (f32)dirY2 * (f32)nextDir * 0.01f;
+        offY2 = (f32)dirX2 * (f32)nextDir * 0.01f;
+    }
+
+    f32 aimX = x1 - offY1 * dist1 * 0.4f;
+    f32 aimY = y1 - offX1 * dist1 * 0.4f;
+    if (dist1 > 40.0f) {
+        aimX = x1;
+        aimY = y1;
+    }
+
+    f32 angleToTarget = FUN_0044a648(aimY - *(f32*)(veh + 0x34), aimX - *(f32*)(veh + 0x30));
+    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+    f32 angleFwd = FUN_0044a648(fwdY, fwdX);
+    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    if (*(s8*)(veh + 0x214) == 2) {
+        angleToTarget = FUN_00435348(angleToTarget, angleFwd, veh, NULL);
+    }
+    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    f32 maxSteer = FUN_00438a50(veh);
+    if (swerve < -maxSteer) swerve = -maxSteer;
+    if (swerve > maxSteer) swerve = maxSteer;
+
+    f32 spdSq = *(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
+                *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
+                *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148);
+    if (sqrtf(spdSq) > 0.45f) {
+        if (swerve < -0.2f) swerve = -0.2f;
+        if (swerve > 0.2f) swerve = 0.2f;
+    }
+
+    s8 style = *(s8*)(veh + 0x214);
+    f32 speedMult = 1.0f;
+    f32 curFwdSpeed = (*(f32*)(veh + 0x140) * *(f32*)(veh + 0x10) +
+                       *(f32*)(veh + 0x144) * *(f32*)(veh + 0x14) +
+                       *(f32*)(veh + 0x148) * *(f32*)(veh + 0x18)) * 60.0f;
+    if (style >= 0 && (style < 2 || style == 4)) {
+        if (*(s8*)(veh + 0x217) == 0) {
+            speedMult = FUN_00433ae8(veh);
+        } else {
+            speedMult = FUN_00433ae8(veh) / (f32)*(s8*)(veh + 0x217);
+        }
+    }
+    if (style >= 0 && style < 2 && FUN_00312ce0(veh, 0) != 0) {
+        speedMult = 0.0f;
+        FUN_0042a9c8(veh);
+    }
+    if (FUN_003155b8(veh) != 0) {
+        speedMult = 0.0f;
+        FUN_0042a9c8(veh);
+    }
+
+    FUN_0026b5a8(carLinks + curLink * 4);
+    f32 angleLink1 = FUN_0044a648(y1 - *(f32*)(veh + 0x34), x1 - *(f32*)(veh + 0x30));
+    if (angleLink1 < 0.0f) angleLink1 += 6.2831855f;
+    f32 m1 = FUN_00438060(angleLink1 - angleFwd, 0.4f, 1.2f, 0.4f);
+
+    f32 dirAng1 = FUN_0044a648(offX1, offY1);
+    if (dirAng1 < 0.0f) dirAng1 += 6.2831855f;
+    f32 dirAng2 = FUN_0044a648(offX2, offY2);
+    if (dirAng2 < 0.0f) dirAng2 += 6.2831855f;
+    f32 m2 = FUN_00438060(dirAng1 - dirAng2, 0.1f, 1.2f, 0.4f);
+
+    f32 mCorner;
+    if (dist1 > 40.0f || *(s8*)(veh + 0x217) < 12) {
+        mCorner = 1.0f;
+    } else {
+        mCorner = 1.0f - (1.0f - m2) * (1.0f - dist1 * 0.025f);
+    }
+    f32 mFinal = (mCorner < m1) ? mCorner : m1;
+    if (speedMult < mFinal) mFinal = speedMult;
+
+    *pBrake = 0.0f;
+    f32 targetSpeed = (f32)*(s8*)(veh + 0x217) * mFinal;
+    f32 diffSpeed = targetSpeed - curFwdSpeed;
+    if (targetSpeed < 0.05f && diffSpeed < 0.03f) {
+        *pBrake = 1.0f;
+        *pAccel = 0.0f;
+    } else if (diffSpeed > 0.0f) {
+        f32 k = (curFwdSpeed < 2.0f) ? 0.25f : 0.125f;
+        f32 a = diffSpeed * k;
+        if (a >= 1.0f) a = 1.0f;
+        *pAccel = a;
+    } else {
+        *pAccel = 0.0f;
+        f32 b = -diffSpeed * 0.05f;
+        if (b >= 0.5f) b = 0.5f;
+        *pBrake = b;
+    }
+    *pSwerve = swerve;
+    *pHandbrake = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438a80);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00439580(f32 tx, f32 ty, u8* veh, u8* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    *pHandbrake = 0;
+    f32 fwdX = *(f32*)(veh + 0x10);
+    f32 fwdY = *(f32*)(veh + 0x14);
+    f32 len = sqrtf(fwdX * fwdX + fwdY * fwdY);
+    if (len == 0.0f) {
+        fwdX = 1.0f;
+    } else {
+        fwdX /= len;
+        fwdY /= len;
+    }
+    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+    f32 angleFwd = FUN_0044a648(fwdY, fwdX);
+    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    if (*(s8*)(veh + 0x214) == 2) {
+        angleToTarget = FUN_00435348(angleToTarget, angleFwd, veh, target);
+    }
+    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    f32 spd = sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
+                    *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
+                    *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148));
+    if (spd > 0.3f && fabsf_c(swerve) > 0.7f) {
+        *pHandbrake = 1;
+    }
+    f32 maxSteer = FUN_00438a50(veh);
+    if (swerve < -maxSteer) swerve = -maxSteer;
+    if (swerve > maxSteer) swerve = maxSteer;
+
+    f32 rawAngle = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+    if (rawAngle < 0.0f) rawAngle += 6.2831855f;
+    f32 mult = FUN_00438060(rawAngle - angleFwd, 0.4f, 1.2f, 0.4f);
+    f32 curSpeed = spd * 60.0f;
+    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) * mult - curSpeed;
+    *pBrake = 0.0f;
+    if (diffSpeed > 0.0f) {
+        if (curSpeed < 25.0f) {
+            f32 a = diffSpeed * 0.1f;
+            if (a >= 1.0f) a = 1.0f;
+            *pAccel = a;
+        } else {
+            *pAccel = 1.0f;
+        }
+    } else {
+        *pAccel = 0.0f;
+        f32 b = -diffSpeed * 0.05f;
+        if (b >= 0.5f) b = 0.5f;
+        *pBrake = b;
+    }
+    *pSwerve = swerve;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439580);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00439928(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    f32 spd = sqrtf(vx * vx + vy * vy);
+    if (spd > 0.13f) {
+        f32 scale = 0.13f / spd;
+        vx *= scale;
+        vy *= scale;
+    }
+    *(s8*)(veh + 0x214) = 2;
+    tx += vx * 60.0f;
+    ty += vy * 60.0f;
+    FUN_00439580(tx, ty, veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+    f32 dx = tx - *(f32*)(veh + 0x30);
+    f32 dy = ty - *(f32*)(veh + 0x34);
+    if (dx * dx + dy * dy < 25.0f) {
+        *(s8*)(veh + 0x215) = (*(s8*)(veh + 0x215) == 18) ? 19 : 6;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439928);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00439a40(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    *pSwerve = 0.0f;
+    *pAccel = 0.0f;
+    *pBrake = 1.0f;
+    *pHandbrake = 1;
+    f32 dx = *(f32*)(veh + 0x30) - tx;
+    f32 dy = *(f32*)(veh + 0x34) - ty;
+    f32 distSq = dx * dx + dy * dy;
+    if (distSq > 100.0f) {
+        if (*(s8*)(veh + 0x215) == 19) {
+            *(s8*)(veh + 0x215) = 18;
+        } else {
+            *(s8*)(veh + 0x215) = 5;
+        }
+    } else {
+        if (*(s8*)(veh + 0x215) == 19) {
+            if (*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) + *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) >= 0.0001f) {
+                return;
+            }
+            if (vx * vx + vy * vy >= 0.0004f) {
+                return;
+            }
+            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0) {
+                return;
+            }
+        } else {
+            u8* playerVeh = FUN_0024a2d0();
+            if (playerVeh == NULL) {
+                *(u16*)(veh + 0x2AE) = 0;
+            } else {
+                f32 pSpd = sqrtf(*(f32*)(playerVeh + 0x140) * *(f32*)(playerVeh + 0x140) +
+                                 *(f32*)(playerVeh + 0x144) * *(f32*)(playerVeh + 0x144) +
+                                 *(f32*)(playerVeh + 0x148) * *(f32*)(playerVeh + 0x148));
+                if (pSpd < 0.05f) {
+                    *(u16*)(veh + 0x2AE) = (u16)((f32)*(u16*)(veh + 0x2AE) + D_004CD110 * 16.666666f);
+                } else {
+                    *(u16*)(veh + 0x2AE) = 0;
+                }
+            }
+            if (playerVeh != NULL && FUN_003e9878(playerVeh) == 0) {
+                f32 pSpd = sqrtf(*(f32*)(playerVeh + 0x140) * *(f32*)(playerVeh + 0x140) +
+                                 *(f32*)(playerVeh + 0x144) * *(f32*)(playerVeh + 0x144) +
+                                 *(f32*)(playerVeh + 0x148) * *(f32*)(playerVeh + 0x148));
+                if (pSpd >= 0.05f || *(u16*)(veh + 0x2AE) < 2501) {
+                    return;
+                }
+            }
+            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0 || distSq >= 100.0f) {
+                return;
+            }
+        }
+        FUN_0042ad80(veh);
+        *(s8*)(veh + 0x215) = 0;
+        *(s8*)(veh + 0x217) = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439a40);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    *pSwerve = 0.0f;
+    *pHandbrake = 0;
+    f32* pVel = FUN_0024a458(D_004CD128);
+    u8* pPlayer = (u8*)FUN_0024a350();
+    f32 pvx = pVel[0] + *(f32*)(pPlayer + 0x10) * 0.1f;
+    f32 pvy = pVel[1] + *(f32*)(pPlayer + 0x14) * 0.1f;
+
+    f32 rx = *(f32*)(veh + 0x00);
+    f32 ry = *(f32*)(veh + 0x04);
+    f32 rLenSq = rx * rx + ry * ry;
+    f32 rnx = 1.0f;
+    f32 rny = ry;
+    if (rLenSq > 0.0f) {
+        f32 inv = 1.0f / sqrtf(rLenSq);
+        rnx = rx * inv;
+        rny = ry * inv;
+    }
+
+    f32 fx = *(f32*)(veh + 0x10);
+    f32 fy = *(f32*)(veh + 0x14);
+    f32 fLenSq = fx * fx + fy * fy;
+    f32 fnx = 1.0f;
+    f32 fny = fy;
+    if (fLenSq > 0.0f) {
+        f32 inv = 1.0f / sqrtf(fLenSq);
+        fnx = fx * inv;
+        fny = fy * inv;
+    }
+
+    CVector playerPos;
+    FUN_0024a150(&playerPos);
+    f32 denom = pvx * rnx + pvy * rny;
+    if (denom == 0.0f) denom = 0.01f;
+    f32 t = -((playerPos.x - *(f32*)(veh + 0x30)) * rnx + (playerPos.y - *(f32*)(veh + 0x34)) * rny) / denom;
+    if (t < 0.0f) {
+        *pAccel = 0.0f;
+    } else {
+        FUN_0024a150(&playerPos);
+        f32 vehFwdSpd = *(f32*)(veh + 0x140) * fnx + *(f32*)(veh + 0x144) * fny;
+        f32 diff = ((playerPos.x - *(f32*)(veh + 0x30)) * fnx +
+                    (playerPos.y - *(f32*)(veh + 0x34)) * fny +
+                    t * (pvx * fnx + pvy * fny)) - vehFwdSpd * t;
+        if (diff > 0.0f) {
+            f32 a = diff * 0.1f;
+            if (a >= 1.0f) a = 1.0f;
+            *pAccel = a;
+        } else {
+            if (vehFwdSpd > 0.0f) {
+                f32 b = -diff * 0.1f;
+                *pAccel = 0.0f;
+                if (b >= 1.0f) b = 1.0f;
+                *pBrake = b;
+                if (b > 0.95f) {
+                    *pHandbrake = 1;
+                }
+                return;
+            }
+            f32 a = diff * 0.1f;
+            if (a <= -1.0f) a = -1.0f;
+            *pAccel = a;
+        }
+    }
+    *pBrake = 0.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439ce0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake) {
+    f32 fx = *(f32*)(veh + 0x10);
+    f32 fy = *(f32*)(veh + 0x14);
+    f32 len = sqrtf(fx * fx + fy * fy);
+    if (len == 0.0f) {
+        fx = 1.0f;
+    } else {
+        fx /= len;
+        fy /= len;
+    }
+    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+    f32 angleFwd = FUN_0044a648(fy, fx);
+    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    if (swerve < -0.5f) swerve = -0.5f;
+    if (swerve > 0.5f) swerve = 0.5f;
+    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) -
+                    sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
+                          *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 60.0f;
+    if (diffSpeed <= 0.0f) {
+        *pAccel = -0.1f;
+        if (diffSpeed < -5.0f) {
+            *pAccel = -0.2f;
+        }
+        swerve = -swerve;
+    } else {
+        f32 ratio = diffSpeed / (f32)*(s8*)(veh + 0x217);
+        if (ratio > 0.25f) {
+            *pAccel = 1.0f;
+        } else {
+            *pAccel = 1.0f - (0.25f - ratio) * 4.0f;
+        }
+    }
+    *pBrake = 0.0f;
+    *pSwerve = swerve;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a0a8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    CVector pPos;
+    FUN_0024a150(&pPos);
+    f32 dx = pPos.x - *(f32*)(veh + 0x30);
+    f32 dy = pPos.y - *(f32*)(veh + 0x34);
+    f32 dz = pPos.z - *(f32*)(veh + 0x38);
+    f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
+    f32 lead = dist * 0.05f;
+    if (lead > 2.0f) lead = 2.0f;
+
+    f32 fx = *(f32*)(veh + 0x10);
+    f32 fy = *(f32*)(veh + 0x14);
+    f32 len = sqrtf(fx * fx + fy * fy);
+    if (len == 0.0f) {
+        fx = 1.0f;
+    } else {
+        fx /= len;
+        fy /= len;
+    }
+    f32* pVel = FUN_0024a458(D_004CD128);
+    CVector tmp;
+    FUN_0024a150(&tmp);
+    f32 tx = tmp.x + pVel[0] * lead * 60.0f;
+    f32 ty = tmp.y + pVel[1] * lead * 60.0f;
+    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+    f32 angleFwd = FUN_0044a648(fy, fx);
+    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
+    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) -
+                    sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
+                          *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 60.0f;
+    if (diffSpeed <= 0.0f) {
+        *pAccel = -0.1f;
+        if (diffSpeed < -5.0f) {
+            *pAccel = -0.2f;
+        }
+    } else {
+        f32 ratio = diffSpeed / (f32)*(s8*)(veh + 0x217);
+        if (ratio > 0.25f) {
+            *pAccel = 1.0f;
+        } else {
+            *pAccel = 1.0f - (0.25f - ratio) * 4.0f;
+        }
+    }
+    *pBrake = 0.0f;
+    *pSwerve = swerve;
+    *pHandbrake = 0;
+    if (*(s16*)(veh + 0x56) == 0xDB && dist < 40.0f && swerve < 0.15f) {
+        FUN_002cf908(veh);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a320);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043a6a0(u8* veh) {
+    f32 rotor = *(f32*)(veh + 0x700);
+    if (rotor < 0.22f) {
+        rotor += 0.001f;
+        *(f32*)(veh + 0x700) = rotor;
+    }
+    if (rotor < 0.15f) {
+        return;
+    }
+    f32 dx = *(f32*)(veh + 0x1C0) - *(f32*)(veh + 0x30);
+    f32 dy = *(f32*)(veh + 0x1C4) - *(f32*)(veh + 0x34);
+    f32 dist = sqrtf(dx * dx + dy * dy);
+    f32 maxSpd = (f32)*(s8*)(veh + 0x217) * 0.01f;
+    if (dist <= 100.0f) {
+        if (dist <= 75.0f) {
+            if (dist > 10.0f) maxSpd *= 0.4f;
+            else maxSpd *= 0.2f;
+        } else {
+            maxSpd *= 0.7f;
+        }
+    }
+    if (dist == 0.0f) {
+        dx = 1.0f;
+    } else {
+        dx /= dist;
+        dy /= dist;
+    }
+    f32 reqVx = dx * maxSpd;
+    f32 reqVy = dy * maxSpd;
+    f32 damp = FUN_0044aa28(0.997f, D_004CD110);
+    f32 dvx = reqVx - *(f32*)(veh + 0x140) * damp;
+    f32 dvy = reqVy - *(f32*)(veh + 0x144) * damp;
+    f32 dLen = sqrtf(dvx * dvx + dvy * dvy);
+    if (dLen == 0.0f) {
+        dvx = 1.0f;
+    } else {
+        dvx /= dLen;
+        dvy /= dLen;
+    }
+    f32 maxStep = D_004CD110 * 0.002f;
+    if (dist < 5.0f) maxStep *= 0.2f;
+    CVector newSpd;
+    if (dLen < maxStep) {
+        newSpd.x = reqVx;
+        newSpd.y = reqVy;
+    } else {
+        newSpd.x = *(f32*)(veh + 0x140) * damp + dvx * maxStep;
+        newSpd.y = *(f32*)(veh + 0x144) * damp + dvy * maxStep;
+    }
+    *(f32*)(veh + 0x30) += newSpd.x * D_004CD110;
+    *(f32*)(veh + 0x34) += newSpd.y * D_004CD110;
+    f32 tz = *(f32*)(veh + 0x1C8);
+    if ((D_004CD104 & 0x800) != 0) {
+        tz += 2.0f;
+    }
+    f32 reqVz = (tz - *(f32*)(veh + 0x38)) * 0.01f;
+    f32 vz = *(f32*)(veh + 0x148);
+    f32 zStep = D_004CD110 * 0.001f;
+    f32 dz = reqVz - vz;
+    if ((*(u64*)(veh + 0x708) & 0x2000000000000ULL) == 0) {
+        if (fabsf_c(dz) < zStep) {
+            vz = reqVz;
+        } else if (dz < 0.0f) {
+            vz -= zStep;
+        } else {
+            vz += zStep * 1.5f;
+        }
+    }
+    newSpd.z = vz;
+    *(f32*)(veh + 0x38) += vz * D_004CD110;
+    FUN_003562c0(veh, &newSpd);
+
+    f32 rotDamp = FUN_0044aa28(0.99f, D_004CD110);
+    *(f32*)(veh + 0x78) *= rotDamp;
+    f32 targetRotZ = 0.0f;
+    if (dist >= 8.0f || *(f32*)(veh + 0x7E4) >= 0.0f) {
+        f32 ang = FUN_0044a648(dy, dx);
+        if (ang < 0.0f) ang += 6.2831855f;
+        ang += 3.1415927f;
+        if (*(f32*)(veh + 0x7E4) >= 0.0f) {
+            ang = *(f32*)(veh + 0x7E4);
+        }
+        f32 diff = FUN_00369178(ang - *(f32*)(veh + 0x74C));
+        if (fabsf_c(diff) > 0.4f) {
+            targetRotZ = (diff < 0.0f) ? -0.03f : 0.03f;
+        }
+    }
+    f32 curRotZ = *(f32*)(veh + 0x78);
+    f32 rotStep = D_004CD110 * 0.0002f;
+    if (fabsf_c(targetRotZ - curRotZ) < rotStep) {
+        *(f32*)(veh + 0x78) = targetRotZ;
+    } else if (targetRotZ - curRotZ < 0.0f) {
+        *(f32*)(veh + 0x78) = curRotZ - rotStep;
+    } else {
+        *(f32*)(veh + 0x78) = curRotZ + rotStep;
+    }
+    *(f32*)(veh + 0x74C) = FUN_00369178(*(f32*)(veh + 0x74C) + D_004CD110 * *(f32*)(veh + 0x78));
+
+    f32 tiltScale = ((*(u64*)(veh + 0x268) & 0x100ULL) == 0) ? 3.0f : 0.5f;
+    f32 ux = *(f32*)(veh + 0x140) * tiltScale;
+    f32 uy = *(f32*)(veh + 0x144) * tiltScale;
+    f32 uLenSq = ux * ux + uy * uy + 1.0f;
+    f32 uz = 1.0f;
+    if (uLenSq <= 0.0f) {
+        ux = 1.0f;
+    } else {
+        uz = 1.0f / sqrtf(uLenSq);
+        ux *= uz;
+        uy *= uz;
+    }
+    f32 s = FUN_0044a0e0(*(f32*)(veh + 0x74C));
+    f32 c = FUN_0044a2d0(*(f32*)(veh + 0x74C));
+    f32 rx = -(uz * c);
+    f32 ry = uz * s;
+    f32 rz = ux * c - uy * s;
+    *(f32*)(veh + 0x00) = rx;
+    *(f32*)(veh + 0x04) = ry;
+    *(f32*)(veh + 0x08) = rz;
+    *(f32*)(veh + 0x10) = uy * rz - uz * ry;
+    *(f32*)(veh + 0x14) = -ux * rz + uz * rx;
+    *(f32*)(veh + 0x18) = ux * ry - uy * rx;
+    *(f32*)(veh + 0x20) = ux;
+    *(f32*)(veh + 0x24) = uy;
+    *(f32*)(veh + 0x28) = uz;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a6a0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043ad78(u8* veh) {
+    f32 dx = *(f32*)(veh + 0x1C0) - *(f32*)(veh + 0x30);
+    f32 dy = *(f32*)(veh + 0x1C4) - *(f32*)(veh + 0x34);
+    f32 fz = (*(f32*)(veh + 0x1C8) - *(f32*)(veh + 0x38)) / sqrtf(dx * dx + dy * dy);
+    if (fz < -0.3f) fz = -0.3f;
+    if (fz > 0.3f) fz = 0.3f;
+    f32 ang = FUN_0044a648(dy, dx);
+    if (ang < 0.0f) ang += 6.2831855f;
+    while (ang > 6.2831855f) ang -= 6.2831855f;
+    f32 diff = FUN_00369178(ang - *(f32*)(veh + 0x74C));
+    f32 targetRot = (diff > 0.0f) ? 0.04f : -0.04f;
+    if (fabsf_c(diff) < 0.2f) {
+        targetRot = targetRot * 5.0f * fabsf_c(diff);
+    }
+    f32 curRot = *(f32*)(veh + 0x750) * FUN_0044aa28(0.96f, D_004CD110);
+    *(f32*)(veh + 0x750) = curRot;
+    f32 step = D_004CD110 * 0.003f;
+    if (fabsf_c(targetRot - curRot) < step) {
+        *(f32*)(veh + 0x750) = targetRot;
+    } else if (targetRot - curRot < 0.0f) {
+        *(f32*)(veh + 0x750) = curRot - step;
+    } else {
+        *(f32*)(veh + 0x750) = curRot + step;
+    }
+    *(f32*)(veh + 0x74C) += D_004CD110 * *(f32*)(veh + 0x750);
+    f32 fx = FUN_0044a0e0(*(f32*)(veh + 0x74C));
+    f32 fy = FUN_0044a2d0(*(f32*)(veh + 0x74C));
+    f32 fLenSq = fx * fx + fy * fy + fz * fz;
+    if (fLenSq <= 0.0f) {
+        fx = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(fLenSq);
+        fx *= inv;
+        fy *= inv;
+        fz *= inv;
+    }
+    f32 rx = -fy;
+    f32 ry = fx;
+    f32 rz = -*(f32*)(veh + 0x750) * 5.0f;
+    f32 rLenSq = rx * rx + ry * ry + rz * rz;
+    if (rLenSq <= 0.0f) {
+        rx = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(rLenSq);
+        rx *= inv;
+        ry *= inv;
+        rz *= inv;
+    }
+    f32 ux = fy * rz - fz * ry;
+    f32 uy = -fx * rz + fz * rx;
+    f32 uz = fx * ry - fy * rx;
+    f32 uLenSq = ux * ux + uy * uy + uz * uz;
+    if (uLenSq <= 0.0f) {
+        ux = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(uLenSq);
+        ux *= inv;
+        uy *= inv;
+        uz *= inv;
+    }
+    *(f32*)(veh + 0x10) = fx;
+    *(f32*)(veh + 0x14) = fy;
+    *(f32*)(veh + 0x18) = fz;
+    *(f32*)(veh + 0x20) = ux;
+    *(f32*)(veh + 0x24) = uy;
+    *(f32*)(veh + 0x28) = uz;
+    *(f32*)(veh + 0x00) = fy * uz - fz * uy;
+    *(f32*)(veh + 0x04) = -fx * uz + fz * ux;
+    *(f32*)(veh + 0x08) = fx * uy - fy * ux;
+
+    f32 blend = 1.0f - FUN_0044aa28(0.95f, D_004CD110);
+    f32 cruiseSpd = (f32)*(s8*)(veh + 0x217) * 0.01f;
+    f32 keep = 1.0f - blend;
+    CVector spd;
+    spd.x = fx * cruiseSpd * blend + *(f32*)(veh + 0x140) * keep;
+    spd.y = fy * cruiseSpd * blend + *(f32*)(veh + 0x144) * keep;
+    spd.z = fz * cruiseSpd * blend + *(f32*)(veh + 0x148) * keep;
+    FUN_003562c0(veh, &spd);
+    *(f32*)(veh + 0x70) = 0.0f;
+    *(f32*)(veh + 0x74) = 0.0f;
+    *(f32*)(veh + 0x78) = 0.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043ad78);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043b370(s32 veh) {
+    u32 t = D_004CD104;
+    for (s32 i = 0; i < 2; i++) {
+        if (D_00718900[i] == veh) {
+            D_00718908[i] = t;
+            return;
+        }
+    }
+    for (s32 i = 0; i < 2; i++) {
+        if (D_00718900[i] == 0) {
+            D_00718900[i] = veh;
+            D_00718908[i] = t;
+            return;
+        }
+    }
+    u32 oldestTime = 0xFFFFFFFF;
+    s32 oldestIdx = 0;
+    for (s32 i = 0; i < 2; i++) {
+        if (D_00718900[i] != 0 && D_00718908[i] < oldestTime) {
+            oldestTime = D_00718908[i];
+            oldestIdx = i;
+        }
+    }
+    D_00718900[oldestIdx] = veh;
+    D_00718908[oldestIdx] = t;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b370);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0043b4a0(u8* veh) {
+    for (s32 i = 0; i < 2; i++) {
+        if (D_00718900[i] == (s32)veh) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b4a0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043b4e0(u8* veh) {
+    for (s32 i = 0; i < 2; i++) {
+        if (D_00718900[i] == (s32)veh) {
+            D_00718900[i] = 0;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b4e0);
+#endif
+
+void FUN_0043b520(void) {
+    for (s32 i = 1; i >= 0; i--) {
+        D_00718900[i] = 0;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043B550);
+
+#ifdef NON_MATCHING
+void FUN_0043b558(u8* veh) {
+    *(u8*)(veh + 0x215) = 1;
+    *(u8*)(veh + 0x216) = 0;
+    *(u32*)(veh + 0x1F8) = D_004CD104;
+    *(u32*)(veh + 0x1FC) = D_004CD104;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b558);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043b580(u8* veh) {
+    CVectorPad pos = *(CVectorPad*)(veh + 0x30);
+    s16 node1[4];
+    s16 node2[4];
+    node1[0] = 0; node1[1] = 0; node1[2] = 0;
+    node2[0] = 0; node2[1] = 0; node2[2] = 0;
+
+    s32 curNodeIdx = FUN_00269600(*(f32*)(veh + 0x10), *(f32*)(veh + 0x14), D_00487490, &pos, 0);
+    u8* nodes = (u8*)D_00487490[0];
+    u16* links = (u16*)D_00487490[0x1EE8];
+    s16* nCur = (s16*)(nodes + curNodeIdx * 10);
+    f32 curX = (f32)nCur[0] * 0.125f;
+    f32 curY = (f32)nCur[1] * 0.125f;
+
+    f32 minDist = 999999.9f;
+    s32 bestNodeIdx = -1;
+    u32 numLinks = (u16)nCur[4] & 0xF;
+    f32 bestX = curX, bestY = curY;
+    for (s32 i = 0; i < (s32)numLinks; i++) {
+        s32 candIdx = links[nCur[3] + i] & 0x3FFF;
+        s16* nCand = (s16*)(nodes + candIdx * 10);
+        f32 cx = (f32)nCand[0] * 0.125f;
+        f32 cy = (f32)nCand[1] * 0.125f;
+        f32 dx = pos.x - cx;
+        f32 dy = pos.y - cy;
+        f32 d = sqrtf(dx * dx + dy * dy);
+        if (d < minDist) {
+            minDist = d;
+            bestNodeIdx = candIdx;
+            bestX = cx;
+            bestY = cy;
+        }
+    }
+    if (bestNodeIdx >= 0) {
+        f32 fx = *(f32*)(veh + 0x10);
+        f32 fy = *(f32*)(veh + 0x14);
+        if (fx == 0.0f && fy == 0.0f) fx = 1.0f;
+        s16* nBest = (s16*)(nodes + bestNodeIdx * 10);
+        f32 bx = (f32)nBest[0] * 0.125f;
+        f32 by = (f32)nBest[1] * 0.125f;
+        s32 firstIdx = bestNodeIdx;
+        s32 secondIdx = curNodeIdx;
+        if (fx * (bestX - bx) + fy * (bestY - by) < 0.0f) {
+            firstIdx = curNodeIdx;
+            secondIdx = bestNodeIdx;
+        }
+        node1[0] = (s16)firstIdx;
+        node2[0] = (s16)secondIdx;
+        *(s16*)(veh + 0x1BC) = 0;
+        FUN_0043bac8(veh, node1, node2);
+        *((s8*)node1 + 5) = 0;
+        *((s8*)node2 + 5) = 0;
+    }
+    FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b580);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0043b858(u8* veh, CVectorPad* targetPos, s32 unused) {
+    u8* ap = veh + 0x180;
+    s16 node1[4];
+    s16 node2[4];
+    node1[0] = 0; node1[1] = 0; node1[2] = 0;
+    node2[0] = 0; node2[1] = 0; node2[2] = 0;
+    FUN_002d1e40(ap, veh, targetPos);
+    if ((*(u64*)(veh + 0x218) & 0x100000ULL) == 0) {
+        CVectorPad curPos = *(CVectorPad*)(veh + 0x30);
+        f32 dx = *(f32*)(veh + 0x1C0) - curPos.x;
+        f32 dy = *(f32*)(veh + 0x1C4) - curPos.y;
+        f32 rad = (f32)*(u8*)(veh + 0x1BE);
+        if (dx * dx + dy * dy >= rad * rad) {
+            CVectorPad dst = *targetPos;
+            s16 numFound[8];
+            numFound[0] = *(s16*)(veh + 0x1BC);
+            FUN_004300e0(veh);
+            FUN_00266e80(100.0f, D_00487490, 0, (CVector*)&curPos, -1, (CVector*)&dst, (s32*)ap, (u16*)numFound, 8);
+            curPos = *(CVectorPad*)(veh + 0x30);
+            FUN_00267208(D_00487490, &curPos, ap, numFound);
+            *(s16*)(veh + 0x1BC) = numFound[0];
+            if (numFound[0] > 1) {
+                u8* nodes = (u8*)D_00487490[0];
+                node1[0] = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
+                FUN_002d1320(ap);
+                node2[0] = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
+                FUN_002d1320(ap);
+                FUN_0043bac8(veh, node1, node2);
+                *((s8*)node1 + 5) = 0;
+                *((s8*)node2 + 5) = 0;
+                FUN_002d1bc0(ap, node1, node2, veh, 1);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b858);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043bac8(u8* veh, void* pNode1, void* pNode2) {
+    s16* node1 = (s16*)pNode1;
+    s16* node2 = (s16*)pNode2;
+    if (*(s16*)(veh + 0x230) != 0) {
+        FUN_00408028(*(s16*)(veh + 0x230));
+        *(s16*)(veh + 0x230) += 1;
+    }
+    u8* nodes = (u8*)D_00487490[0];
+    u16* linkCarIdx = (u16*)D_00487490[2];
+    u16* links = (u16*)D_00487490[0x1EE8];
+
+    s16 baseLink = *(s16*)(nodes + node1[0] * 10 + 6);
+    u16* pL = &links[baseLink];
+    s32 i = 0;
+    while ((*pL & 0x3FFF) != (u32)node2[0] && i < 12) {
+        pL++;
+        i++;
+    }
+    node2[1] = (s16)linkCarIdx[baseLink + i];
+    *((s8*)node2 + 4) = (node2[0] <= node1[0]) ? 1 : -1;
+
+    u16 flags = *(u16*)(nodes + node1[0] * 10 + 8);
+    s32 bestIdx;
+    if ((flags & 0xF) == 1) {
+        bestIdx = 0;
+    } else {
+        f32 minDist = 999999.9f;
+        bestIdx = -1;
+        s32 numLinks = flags & 0xF;
+        for (s32 j = 0; j < numLinks; j++) {
+            s16* n1 = (s16*)(nodes + node1[0] * 10);
+            s32 candIdx = links[n1[3] + j] & 0x3FFF;
+            if (candIdx != node2[0]) {
+                CVector p1, p2;
+                p1.x = (f32)n1[0] * 0.125f;
+                p1.y = (f32)n1[1] * 0.125f;
+                p1.z = (f32)*((s8*)n1 + 4);
+                if (*((s8*)n1 + 4) < 0) p1.z -= 100.0f;
+                s16* nCand = (s16*)(nodes + candIdx * 10);
+                p2.x = (f32)nCand[0] * 0.125f;
+                p2.y = (f32)nCand[1] * 0.125f;
+                p2.z = (f32)*((s8*)nCand + 4);
+                if (*((s8*)nCand + 4) < 0) p2.z -= 100.0f;
+                f32 d = FUN_00129ef0(&p1, &p2, veh + 0x30);
+                if (d < minDist) {
+                    minDist = d;
+                    bestIdx = j;
+                }
+            }
+        }
+    }
+    node1[1] = (s16)linkCarIdx[*(s16*)(nodes + node1[0] * 10 + 6) + bestIdx];
+    s32 nextIdx = links[*(s16*)(nodes + node1[0] * 10 + 6) + bestIdx] & 0x3FFF;
+    *((s8*)node1 + 4) = (nextIdx < node1[0]) ? -1 : 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043bac8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043be00(void) {
+    u8* player = (u8*)FUN_0024a430();
+    if (*(s32*)(player + 0x920) < 4 &&
+        D_00489F7C == 0 &&
+        D_006F4D14 == 0 &&
+        D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984 <= D_0048A9A8) {
+        if (D_0048A980 == 0 && D_0048A61C != 0) {
+            if (FUN_00408de0(D_00716600) < 2) {
+                if (FUN_003cba78(0xE3) == 0) {
+                    FUN_003cbeb8(12);
+                }
+            } else {
+                CVectorPad pos;
+                f32 dist = 30.0f;
+                FUN_0024a150((CVector*)&pos);
+                void* pedPtr = FUN_00408ca0(D_00716600, &pos, &dist);
+                if (pedPtr != NULL &&
+                    FUN_00433890(0xE3) < 2 &&
+                    D_0048A988 + 30000 < D_004CD104) {
+                    FUN_003cb900(0xE3, 4, D_004C8C00);
+                    FUN_003cb900(12, 1, D_004C8C00);
+                    if (FUN_003cba78(0xE3) != 0 && FUN_003cba78(12) != 0) {
+                        u8* ped = *(u8**)pedPtr;
+                        CVectorPad targetPos = *(CVectorPad*)(ped + 0x30);
+                        if (FUN_0043c130(0xE3, &targetPos) != 0) {
+                            D_0048A988 = D_004CD104;
+                        }
+                    }
+                }
+            }
+        }
+        if (D_0048A984 == 0 && D_0048A61C != 0) {
+            void* fire = NULL;
+            if (D_0051D7D0[0] >= 3) {
+                fire = (void*)FUN_002bd4d8(D_0051D7D0);
+            }
+            if (fire == NULL) {
+                if (FUN_003cba78(0xC2) == 0) {
+                    FUN_003cbeb8(13);
+                }
+            } else {
+                CVectorPad pos;
+                f32 dist = 30.0f;
+                FUN_0024a150((CVector*)&pos);
+                u8* firePtr = (u8*)FUN_002bd520(D_0051D7D0, &pos, &dist, 1);
+                if (firePtr != NULL &&
+                    D_0048A98C + 35000 < D_004CD104 &&
+                    FUN_00433890(0xC2) < 2) {
+                    FUN_003cb900(0xC2, 4, D_004C8C00);
+                    FUN_003cb900(13, 1, D_004C8C00);
+                    if (FUN_003cba78(0xC2) != 0 && FUN_003cba78(13) != 0) {
+                        CVectorPad targetPos = *(CVectorPad*)(firePtr + 0x10);
+                        if (FUN_0043c130(0xC2, &targetPos) != 0) {
+                            D_0048A98C = D_004CD104;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043be00);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0043c130(s32 mi, CVectorPad* targetPos) {
+    f32* pPos = FUN_0024a458(D_004CD128);
+    f32 px = pPos[0];
+    f32 py = pPos[1];
+    CVector spawnPos;
+    s32 node1 = 0, node2 = 0;
+    f32 t = 0.0f;
+    bool bFound = false;
+    for (s32 attempt = 0; attempt < 5 && !bFound; attempt++) {
+        if (FUN_00267928(px, py, 0.707f, 0.707f, 110.0f, -1.0f, D_00487490, 1,
+                         &spawnPos, &node1, &node2, &t, 0, 0) != 0) {
+            u8* nodes = (u8*)D_00487490[0];
+            if ((*(u16*)(nodes + node1 * 10 + 8) & 0x100) == 0) {
+                s16 count[8];
+                FUN_00195380(10.0f, &spawnPos, 1, count, 2, 0, 0, 1, 1);
+                if (count[0] == 0) {
+                    bFound = true;
+                }
+            }
+        }
+    }
+    if (!bFound) {
+        return 0;
+    }
+    u8* veh = FUN_001337f0(FUN_003e68e0(0x820), mi, 1, 1);
+    FUN_002d1e40(veh + 0x180, veh, targetPos);
+    FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
+    CVectorPad dst = *(CVectorPad*)(veh + 0x1C0);
+    if (FUN_0043b858(veh, &dst, 0) == 0) {
+        *(u8*)(veh + 0x215) = 9;
+    } else {
+        *(u8*)(veh + 0x215) = 8;
+    }
+    *(u8*)(veh + 0x214) = 2;
+    *(u8*)(veh + 0x217) = 25;
+    *(f32*)(veh + 0x208) = 25.0f;
+    *(u8*)(veh + 0x216) = 0;
+    f32 dx = *(f32*)(veh + 0x1C0) - spawnPos.x;
+    f32 dy = *(f32*)(veh + 0x1C4) - spawnPos.y;
+    f32 len = sqrtf(dx * dx + dy * dy);
+    if (len == 0.0f) {
+        dx = 1.0f;
+    } else {
+        dx /= len;
+        dy /= len;
+    }
+    *(f32*)(veh + 0x10) = dx;
+    *(f32*)(veh + 0x14) = dy;
+    *(f32*)(veh + 0x18) = 0.0f;
+    *(f32*)(veh + 0x00) = dy;
+    *(f32*)(veh + 0x04) = -dx;
+    *(f32*)(veh + 0x08) = 0.0f;
+    *(f32*)(veh + 0x20) = 0.0f;
+    *(f32*)(veh + 0x24) = 0.0f;
+    *(f32*)(veh + 0x28) = 1.0f;
+
+    u8* nodes = (u8*)D_00487490[0];
+    s16* n1 = (s16*)(nodes + node1 * 10);
+    f32 z1 = (f32)*((s8*)n1 + 4);
+    if (*((s8*)n1 + 4) < 0) z1 -= 100.0f;
+    s16* n2 = (s16*)(nodes + node2 * 10);
+    f32 z2 = (f32)*((s8*)n2 + 4);
+    if (*((s8*)n2 + 4) < 0) z2 -= 100.0f;
+    f32 estZ = z1 * (1.0f - t) + z2 * t;
+
+    CVectorPad hitPos;
+    u8 hitEnt[4];
+    f32 bestZ = 1e9f;
+    if (FUN_001921a0(1000.0f, (CVectorPad*)&spawnPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
+        bestZ = hitPos.z;
+    }
+    if (FUN_001921a0(-1000.0f, (CVectorPad*)&spawnPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
+        if (fabsf_c(hitPos.z - estZ) < fabsf_c(bestZ - estZ)) {
+            bestZ = hitPos.z;
+        }
+    }
+    if (bestZ == 1e9f) {
+        if (veh != NULL) {
+            (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+        }
+        return 0;
+    }
+    spawnPos.z = bestZ + FUN_003c4b08(veh);
+    FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
+    CVector spd;
+    spd.x = 0.0f;
+    spd.y = 0.0f;
+    spd.z = 0.0f;
+    FUN_003562c0(veh, &spd);
+    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+    FUN_0018f8f8(veh);
+    if (mi == 0xC2) {
+        *(u64*)(veh + 0x260) |= 0x40000000000ULL;
+        D_0048A984++;
+        FUN_0042ad50(veh);
+    } else if (mi == 0xE3) {
+        *(u64*)(veh + 0x260) |= 0x20000000000ULL;
+        D_0048A980++;
+        FUN_0042ad20(veh);
+    }
+    *(u64*)(veh + 0x268) |= 0x200000ULL;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c130);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0043c798(u8* veh, bool bRemove) {
+    u8 createdBy = *(u8*)(veh + 0x264);
+    if (!bRemove) {
+        switch (createdBy) {
+        case 1:
+            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) != 0) {
+                D_0048A970++;
+            }
+            D_0048A96C++;
+            break;
+        case 2:
+            D_0048A974++;
+            break;
+        case 3:
+            D_0048A978++;
+            break;
+        case 4:
+            D_0048A97C++;
+            break;
+        }
+    } else {
+        switch (createdBy) {
+        case 1:
+            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) != 0) {
+                D_0048A970--;
+                if (D_0048A970 < 0) {
+                    D_0048A970 = 0;
+                }
+            }
+            D_0048A96C--;
+            if (D_0048A96C < 0) {
+                D_0048A96C = 0;
+            }
+            break;
+        case 2:
+            D_0048A974--;
+            if (D_0048A974 < 0) {
+                D_0048A974 = 0;
+            }
+            break;
+        case 3:
+            D_0048A978--;
+            if (D_0048A978 < 0) {
+                D_0048A978 = 0;
+            }
+            break;
+        case 4:
+            D_0048A97C--;
+            if (D_0048A97C < 0) {
+                D_0048A97C = 0;
+            }
+            break;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c798);
+#endif
+
+s64 FUN_0043c928(void) {
+    return 0;
+}
+
+s64 FUN_0043c930(void) {
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0043c938(void) {
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c938);
+#endif
+
+void FUN_0043c948(u32 limit) {
+    D_0048A9B8 = limit;
+}
+
+void FUN_0043c958(u32 toggle) {
+    D_0048A9BC = toggle;
+}
+
+} // extern "C"

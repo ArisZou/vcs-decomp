@@ -345,6 +345,12 @@ segments:
   - - 0x327088
     - asm
     - main_00426088
+  - - 0x3310E0
+    - cpp
+    - carctrl
+  - - 0x33D968
+    - asm
+    - main_0043c968
   - - 0x33E9B0
     - cpp
     - lgc

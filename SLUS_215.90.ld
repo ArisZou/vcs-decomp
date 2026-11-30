@@ -125,6 +125,8 @@ SECTIONS
         build/asm/main_0040d618.s.o(.text);
         build/src/garages.cpp.o(.text);
         build/asm/main_00426088.s.o(.text);
+        build/src/carctrl.cpp.o(.text);
+        build/asm/main_0043c968.s.o(.text);
         build/src/lgc.cpp.o(.text);
         build/asm/main_0043ec10.s.o(.text);
         main_TEXT_END = .;
@@ -233,6 +235,8 @@ SECTIONS
         build/asm/main_0040d618.s.o(.data);
         build/src/garages.cpp.o(.data);
         build/asm/main_00426088.s.o(.data);
+        build/src/carctrl.cpp.o(.data);
+        build/asm/main_0043c968.s.o(.data);
         build/src/lgc.cpp.o(.data);
         build/asm/main_0043ec10.s.o(.data);
         build/assets/vutext.bin.o(.data);
@@ -344,6 +348,8 @@ SECTIONS
         build/asm/main_0040d618.s.o(.rodata);
         build/src/garages.cpp.o(.rodata);
         build/asm/main_00426088.s.o(.rodata);
+        build/src/carctrl.cpp.o(.rodata);
+        build/asm/main_0043c968.s.o(.rodata);
         build/src/lgc.cpp.o(.rodata);
         build/asm/main_0043ec10.s.o(.rodata);
         build/asm/data/rodata.rodata.s.o(.rodata);
@@ -463,6 +469,8 @@ SECTIONS
         build/asm/main_0040d618.s.o(.bss);
         build/src/garages.cpp.o(.bss);
         build/asm/main_00426088.s.o(.bss);
+        build/src/carctrl.cpp.o(.bss);
+        build/asm/main_0043c968.s.o(.bss);
         build/src/lgc.cpp.o(.bss);
         build/asm/main_0043ec10.s.o(.bss);
         build/asm/data/bss.bss.s.o(.bss);

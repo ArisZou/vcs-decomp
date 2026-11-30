@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `69,908` bytes (`0x11114`) — **1.9041%**
-- **Byte-Matched functions:** `669` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `524` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `69,992` bytes (`0x11168`) — **1.9064%**
+- **Byte-Matched functions:** `674` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `584` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `5` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -73,6 +73,7 @@
 | [`src/cullzones.cpp`](src/cullzones.cpp) | `0x30DDF8`–`0x30E618` | `0x0040CDF8`–`0x0040D618` | `5 / 17` byte-matched (`FUN_0040d130`, `3e0`, `4a8`, `4b8`, `588`) + `11` logic-verified `NON_MATCHING` (`FUN_0040cdf8`, `e30`, `ff0`, `250`, `3f0`, `408`, `420`, `438`, `450`, `478`, `490`); 1 orphaned 12B stub (`func_0040D468`) in `INCLUDE_ASM` | `664` (`0x298`) | CCullZones complete |
 | [`src/lgc.cpp`](src/lgc.cpp) | `0x33E9B0`–`0x33FC10` | `0x0043D9B0`–`0x0043EC10` | `22 / 24` (`FUN_0043da58`–`FUN_0043e4b0`, `FUN_0043e680`–`FUN_0043ebf0`; `FUN_0043d9b0` and `FUN_0043e5b0` in `INCLUDE_ASM`) | `4,328` (`0x10E8`) | 22/24 Matched |
 | [`src/garages.cpp`](src/garages.cpp) | `0x31F658`–`0x327088` | `0x0041E658`–`0x00426088` | `4 / 54` byte-matched (`FUN_00423020`, `4790`, `47c0`, `47e8`) + `47` logic-verified `NON_MATCHING`; 3 orphaned 4B epilogue stubs (`func_0041FC08`, `func_00421FB8`, `func_00422D40`) in `INCLUDE_ASM` | `280` (`0x118`) | CGarages complete |
+| [`src/carctrl.cpp`](src/carctrl.cpp) | `0x3310E0`–`0x33D968` | `0x004300E0`–`0x0043C968` | `5 / 75` byte-matched (`FUN_0043b520`, `c928`, `c930`, `c948`, `c958`) + `60` logic-verified `NON_MATCHING`; 2 jump-table switches (`FUN_00435fb8`, `FUN_004380e0`) + 8 `func_*` stubs in `INCLUDE_ASM` | `84` (`0x54`) | CCarCtrl complete |
 
 ## Reconstructed Types & Headers
 - [`include/common.h`](include/common.h) — Base integer/float types and `INCLUDE_ASM` macros.
@@ -114,7 +115,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `thescripts` (`CTheScripts` — SCM bytecode interpreter & mission scripts)
 - [x] `streaming` (`CStreaming` — asset/model loading & CD/ISO streaming)
 - [x] `pathfind` (`CPathFind` — vehicle & ped navigation nodes)
-- [ ] `carctrl` (`CCarCtrl` — traffic AI, spawning & pathing)
+- [x] `carctrl` (`CCarCtrl` — traffic AI, spawning & pathing)
 - [ ] `population` (`CPopulation` — ped spawning & zone density)
 - [ ] `automobile` (`CAutomobile` — 4-wheel vehicle physics & damage)
 - [ ] `ped` (`CPed` — pedestrian state machine, movement & combat)
