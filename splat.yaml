@@ -96,6 +96,12 @@ segments:
   - - 0x17AAB8
     - asm
     - main_00279ab8
+  - - 0x189100
+    - cpp
+    - pools
+  - - 0x189440
+    - asm
+    - main_00288440
   - - 0x18AC20
     - cpp
     - stats
