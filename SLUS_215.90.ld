@@ -46,6 +46,8 @@ SECTIONS
         build/asm/main_00262f78.s.o(.text);
         build/src/eventlist.cpp.o(.text);
         build/asm/main_00279ab8.s.o(.text);
+        build/src/pad.cpp.o(.text);
+        build/asm/main_00288050.s.o(.text);
         build/src/pools.cpp.o(.text);
         build/asm/main_00288440.s.o(.text);
         build/src/stats.cpp.o(.text);
@@ -65,6 +67,8 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.text);
         build/src/treadable.cpp.o(.text);
         build/asm/main_0031acd8.s.o(.text);
+        build/src/hud.cpp.o(.text);
+        build/asm/main_0031fce8.s.o(.text);
         build/src/building.cpp.o(.text);
         build/asm/main_0032f528.s.o(.text);
         build/src/ldo.cpp.o(.text);
@@ -101,6 +105,8 @@ SECTIONS
         build/src/streaming.cpp.o(.text);
         build/src/streaming2.cpp.o(.text);
         build/asm/main_003c95d0.s.o(.text);
+        build/src/font.cpp.o(.text);
+        build/asm/main_003f4600.s.o(.text);
         build/src/ltm.cpp.o(.text);
         build/asm/main_003fa1e8.s.o(.text);
         build/src/weaponinfo.cpp.o(.text);
@@ -139,6 +145,8 @@ SECTIONS
         build/asm/main_00262f78.s.o(.data);
         build/src/eventlist.cpp.o(.data);
         build/asm/main_00279ab8.s.o(.data);
+        build/src/pad.cpp.o(.data);
+        build/asm/main_00288050.s.o(.data);
         build/src/pools.cpp.o(.data);
         build/asm/main_00288440.s.o(.data);
         build/src/stats.cpp.o(.data);
@@ -158,6 +166,8 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.data);
         build/src/treadable.cpp.o(.data);
         build/asm/main_0031acd8.s.o(.data);
+        build/src/hud.cpp.o(.data);
+        build/asm/main_0031fce8.s.o(.data);
         build/src/building.cpp.o(.data);
         build/asm/main_0032f528.s.o(.data);
         build/src/ldo.cpp.o(.data);
@@ -194,6 +204,8 @@ SECTIONS
         build/src/streaming.cpp.o(.data);
         build/src/streaming2.cpp.o(.data);
         build/asm/main_003c95d0.s.o(.data);
+        build/src/font.cpp.o(.data);
+        build/asm/main_003f4600.s.o(.data);
         build/src/ltm.cpp.o(.data);
         build/asm/main_003fa1e8.s.o(.data);
         build/src/weaponinfo.cpp.o(.data);
@@ -235,6 +247,8 @@ SECTIONS
         build/asm/main_00262f78.s.o(.rodata);
         build/src/eventlist.cpp.o(.rodata);
         build/asm/main_00279ab8.s.o(.rodata);
+        build/src/pad.cpp.o(.rodata);
+        build/asm/main_00288050.s.o(.rodata);
         build/src/pools.cpp.o(.rodata);
         build/asm/main_00288440.s.o(.rodata);
         build/src/stats.cpp.o(.rodata);
@@ -254,6 +268,8 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.rodata);
         build/src/treadable.cpp.o(.rodata);
         build/asm/main_0031acd8.s.o(.rodata);
+        build/src/hud.cpp.o(.rodata);
+        build/asm/main_0031fce8.s.o(.rodata);
         build/src/building.cpp.o(.rodata);
         build/asm/main_0032f528.s.o(.rodata);
         build/src/ldo.cpp.o(.rodata);
@@ -290,6 +306,8 @@ SECTIONS
         build/src/streaming.cpp.o(.rodata);
         build/src/streaming2.cpp.o(.rodata);
         build/asm/main_003c95d0.s.o(.rodata);
+        build/src/font.cpp.o(.rodata);
+        build/asm/main_003f4600.s.o(.rodata);
         build/src/ltm.cpp.o(.rodata);
         build/asm/main_003fa1e8.s.o(.rodata);
         build/src/weaponinfo.cpp.o(.rodata);
@@ -339,6 +357,8 @@ SECTIONS
         build/asm/main_00262f78.s.o(.bss);
         build/src/eventlist.cpp.o(.bss);
         build/asm/main_00279ab8.s.o(.bss);
+        build/src/pad.cpp.o(.bss);
+        build/asm/main_00288050.s.o(.bss);
         build/src/pools.cpp.o(.bss);
         build/asm/main_00288440.s.o(.bss);
         build/src/stats.cpp.o(.bss);
@@ -358,6 +378,8 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.bss);
         build/src/treadable.cpp.o(.bss);
         build/asm/main_0031acd8.s.o(.bss);
+        build/src/hud.cpp.o(.bss);
+        build/asm/main_0031fce8.s.o(.bss);
         build/src/building.cpp.o(.bss);
         build/asm/main_0032f528.s.o(.bss);
         build/src/ldo.cpp.o(.bss);
@@ -394,6 +416,8 @@ SECTIONS
         build/src/streaming.cpp.o(.bss);
         build/src/streaming2.cpp.o(.bss);
         build/asm/main_003c95d0.s.o(.bss);
+        build/src/font.cpp.o(.bss);
+        build/asm/main_003f4600.s.o(.bss);
         build/src/ltm.cpp.o(.bss);
         build/asm/main_003fa1e8.s.o(.bss);
         build/src/weaponinfo.cpp.o(.bss);

@@ -171,6 +171,12 @@ segments:
   - - 0x21BCD8
     - asm
     - main_0031acd8
+  - - 0x21CD98
+    - cpp
+    - hud
+  - - 0x220CE8
+    - asm
+    - main_0031fce8
   - - 0x22F578
     - cpp
     - building
