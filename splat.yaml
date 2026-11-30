@@ -108,6 +108,12 @@ segments:
   - - 0x17AAB8
     - asm
     - main_00279ab8
+  - - 0x184788
+    - cpp
+    - pad
+  - - 0x189050
+    - asm
+    - main_00288050
   - - 0x189100
     - cpp
     - pools
