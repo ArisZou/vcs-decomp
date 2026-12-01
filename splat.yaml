@@ -186,6 +186,12 @@ segments:
   - - 0x1C0588
     - asm
     - main_002bf588
+  - - 0x1C1CE8
+    - cpp
+    - weapon
+  - - 0x1D18C8
+    - asm
+    - main_002d08c8
   - - 0x1DC398
     - cpp
     - lundump

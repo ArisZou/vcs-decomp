@@ -72,6 +72,8 @@ SECTIONS
         build/asm/main_002b5d60.s.o(.text);
         build/src/lstring.cpp.o(.text);
         build/asm/main_002bf588.s.o(.text);
+        build/src/weapon.cpp.o(.text);
+        build/asm/main_002d08c8.s.o(.text);
         build/src/lundump.cpp.o(.text);
         build/src/ldebug.cpp.o(.text);
         build/asm/main_002dd350.s.o(.text);
@@ -193,6 +195,8 @@ SECTIONS
         build/asm/main_002b5d60.s.o(.data);
         build/src/lstring.cpp.o(.data);
         build/asm/main_002bf588.s.o(.data);
+        build/src/weapon.cpp.o(.data);
+        build/asm/main_002d08c8.s.o(.data);
         build/src/lundump.cpp.o(.data);
         build/src/ldebug.cpp.o(.data);
         build/asm/main_002dd350.s.o(.data);
@@ -317,6 +321,8 @@ SECTIONS
         build/asm/main_002b5d60.s.o(.rodata);
         build/src/lstring.cpp.o(.rodata);
         build/asm/main_002bf588.s.o(.rodata);
+        build/src/weapon.cpp.o(.rodata);
+        build/asm/main_002d08c8.s.o(.rodata);
         build/src/lundump.cpp.o(.rodata);
         build/src/ldebug.cpp.o(.rodata);
         build/asm/main_002dd350.s.o(.rodata);
@@ -449,6 +455,8 @@ SECTIONS
         build/asm/main_002b5d60.s.o(.bss);
         build/src/lstring.cpp.o(.bss);
         build/asm/main_002bf588.s.o(.bss);
+        build/src/weapon.cpp.o(.bss);
+        build/asm/main_002d08c8.s.o(.bss);
         build/src/lundump.cpp.o(.bss);
         build/src/ldebug.cpp.o(.bss);
         build/asm/main_002dd350.s.o(.bss);
