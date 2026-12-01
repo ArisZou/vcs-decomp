@@ -21,7 +21,7 @@
     "*": "allow",
     "task": "deny",
     "external_directory": "ask",
-    "doom_loop": "ask",
+    "doom_loop": "deny",
     "bash": {
       "*": "allow",
       "rm -rf *": "deny",
