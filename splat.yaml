@@ -108,6 +108,12 @@ segments:
   - - 0x129A68
     - asm
     - main_00228a68
+  - - 0x130708
+    - cpp
+    - playerped
+  - - 0x13BE50
+    - asm
+    - main_0023ae50
   - - 0x1433C8
     - cpp
     - ltable
