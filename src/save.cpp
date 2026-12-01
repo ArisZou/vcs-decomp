@@ -243,17 +243,12 @@ void FUN_003ac6b0(void* ptr) {
 }
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac6d8(void* buf, u32 size) {
-    D_00489EF8 = (u8*)buf;
-    D_00489F04 = size;
     D_00489EF0 = (u8*)buf;
     D_00489EF4 = (u8*)buf;
+    D_00489EF8 = (u8*)buf;
+    D_00489F04 = size;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac6d8);
-#endif
 
 void* FUN_003ac700(void) {
     return D_00489EF0;
@@ -280,14 +275,10 @@ void FUN_003ac710(const char* tag, const void* data, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac710);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool FUN_003ac800(const char* tag) {
     return FUN_0045d980(D_00489EF8, tag, 4) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac800);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003AC830);
 
@@ -317,11 +308,12 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac858);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac8c0(void* dst, u32 maxSize) {
-    u32 sz = *(u32*)(D_00489EF8 + 4);
+    u8* p = D_00489EF8;
+    u32 sz = *(u32*)(p + 4);
     if (maxSize < sz) {
-        FUN_0045ce10(dst, D_00489EF8 + 8, maxSize);
+        FUN_0045ce10(dst, p + 8, maxSize);
     } else {
-        FUN_0045ce10(dst, D_00489EF8 + 8, sz);
+        FUN_0045ce10(dst, p + 8, sz);
     }
     D_00489EF8 += sz + 8;
 }
@@ -661,29 +653,20 @@ void FUN_003ad480(u32* dt) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad480);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003ad4a0(s32* dt) {
     if (dt[0] == 0 && dt[1] == 0 && dt[2] == 0 && dt[3] == 0 && dt[4] == 0 && dt[5] == 0) {
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad4a0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003ad4f8(u32* dt) {
     if (dt[0] < 60 && dt[1] < 60 && dt[2] < 24 && dt[3] != 0 && dt[3] < 32 && dt[4] != 0 && dt[4] < 13) {
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad4f8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -710,31 +693,24 @@ bool FUN_003ad560(s32* dt) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad560);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003ad668(u32* a, u32* b) {
-    if (b[5] < a[5]) return 1;
+    if (a[5] > b[5]) return 1;
     if (a[5] == b[5]) {
-        if (b[4] < a[4]) return 1;
+        if (a[4] > b[4]) return 1;
         if (a[4] == b[4]) {
-            if (b[3] < a[3]) return 1;
+            if (a[3] > b[3]) return 1;
             if (a[3] == b[3]) {
-                if (b[2] < a[2]) return 1;
+                if (a[2] > b[2]) return 1;
                 if (a[2] == b[2]) {
-                    if (b[1] < a[1]) return 1;
-                    if (a[1] == b[1] && b[0] < a[0]) return 1;
+                    if (a[1] > b[1]) return 1;
+                    if (a[1] == b[1] && a[0] > b[0]) return 1;
                 }
             }
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad668);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003ad720(u32* a, u32* b) {
     if (a[5] < b[5]) return 1;
     if (a[5] == b[5]) {
@@ -752,9 +728,7 @@ s32 FUN_003ad720(u32* a, u32* b) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad720);
-#endif
+__asm__(".balign 8\n\tnop\n\tnop\n");
 
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y) {
     dt[0] = *s;
@@ -923,8 +897,6 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003adae0);
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003ADDF0);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003addf8(s32* outFd, s32* outSize) {
     FUN_002751d8(&D_00510480, D_00510514, D_00510554 + D_00510514 * 0x4C0);
     if (D_005104D4 != 0x1B) {
@@ -937,9 +909,7 @@ s32 FUN_003addf8(s32* outFd, s32* outSize) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003addf8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -951,36 +921,25 @@ bool FUN_003ade98(s32 fd, void* buf, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ade98);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool FUN_003adee0(s32 slot) {
     FUN_0045d568(D_0070F298, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
-    s32 ok = FUN_003ae480(slot, D_0070F298);
-    if (ok != 0) {
+    if (FUN_003ae480(slot, D_0070F298) != 0) {
         FUN_003cc118();
+        return true;
     }
-    return ok != 0;
+    return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003adee0);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003ADF58);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003adf68(void) {
     FUN_0024d5b8(0x168);
     s32 p = FUN_0024a430();
-    *(u32*)(p + 0xCD0) = *(u32*)(p + 0xC68);
+    *(f32*)(p + 0xCD0) = *(f32*)(p + 0xC68);
     FUN_00188a20(D_004E41E0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003adf68);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003adfa0(char* str) {
     while (*str != '\0' && *str != '\n') {
         if (*str == '?') {
@@ -989,9 +948,7 @@ void FUN_003adfa0(char* str) {
         str++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003adfa0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1209,16 +1166,14 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae820);
 
 INCLUDE_ASM("asm/nonmatchings/save", func_003AE8F0);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ae8f8(Float4* a, u32 b, u32 c) {
-    D_0070EE40 = *a;
+    D_0070EE40.a = a->a;
+    D_0070EE40.b = a->b;
+    D_0070EE40.c = a->c;
+    D_0070EE40.d = a->d;
     D_00489EFC = b;
     D_00489F00 = c;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae8f8);
-#endif
 
 void FUN_003ae938(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
