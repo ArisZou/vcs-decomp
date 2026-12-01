@@ -36,6 +36,8 @@ SECTIONS
         build/src/object.cpp.o(.text);
         build/src/automobile.cpp.o(.text);
         build/asm/main_00154ab8.s.o(.text);
+        build/src/specialfx.cpp.o(.text);
+        build/asm/main_0016eec8.s.o(.text);
         build/src/bridges.cpp.o(.text);
         build/asm/main_001767d8.s.o(.text);
         build/src/projectile.cpp.o(.text);
@@ -194,6 +196,8 @@ SECTIONS
         build/src/object.cpp.o(.data);
         build/src/automobile.cpp.o(.data);
         build/asm/main_00154ab8.s.o(.data);
+        build/src/specialfx.cpp.o(.data);
+        build/asm/main_0016eec8.s.o(.data);
         build/src/bridges.cpp.o(.data);
         build/asm/main_001767d8.s.o(.data);
         build/src/projectile.cpp.o(.data);
@@ -355,6 +359,8 @@ SECTIONS
         build/src/object.cpp.o(.rodata);
         build/src/automobile.cpp.o(.rodata);
         build/asm/main_00154ab8.s.o(.rodata);
+        build/src/specialfx.cpp.o(.rodata);
+        build/asm/main_0016eec8.s.o(.rodata);
         build/src/bridges.cpp.o(.rodata);
         build/asm/main_001767d8.s.o(.rodata);
         build/src/projectile.cpp.o(.rodata);
@@ -524,6 +530,8 @@ SECTIONS
         build/src/object.cpp.o(.bss);
         build/src/automobile.cpp.o(.bss);
         build/asm/main_00154ab8.s.o(.bss);
+        build/src/specialfx.cpp.o(.bss);
+        build/asm/main_0016eec8.s.o(.bss);
         build/src/bridges.cpp.o(.bss);
         build/asm/main_001767d8.s.o(.bss);
         build/src/projectile.cpp.o(.bss);

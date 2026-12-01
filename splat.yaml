@@ -78,6 +78,12 @@ segments:
   - - 0x55AB8
     - asm
     - main_00154ab8
+  - - 0x67AE0
+    - cpp
+    - specialfx
+  - - 0x6FEC8
+    - asm
+    - main_0016eec8
   - - 0x765E0
     - cpp
     - bridges
