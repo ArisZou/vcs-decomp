@@ -279,6 +279,12 @@ segments:
   - - 0x230528
     - asm
     - main_0032f528
+  - - 0x2331F0
+    - cpp
+    - gtag
+  - - 0x233648
+    - asm
+    - main_00332648
   - - 0x2350F8
     - cpp
     - ldo
