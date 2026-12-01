@@ -1,0 +1,5728 @@
+#include "common.h"
+
+static inline f32 Sqrt(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+static inline void UpdateCompareFlag(u8* script, bool flag) {
+    if (script[0x20C] != 0) {
+        flag = !flag;
+    }
+    u16 op = *(u16*)(script + 0x206);
+    if (op == 0) {
+        script[0x209] = flag;
+    } else {
+        *(u16*)(script + 0x206) = op - 1;
+        if (op < 9) {
+            script[0x209] = (script[0x209] != 0) && flag;
+        } else {
+            script[0x209] = (script[0x209] != 0) || flag;
+            if (*(u16*)(script + 0x206) < 0x15) {
+                *(u16*)(script + 0x206) = 0;
+            }
+        }
+    }
+}
+
+#define REG_DMAC_CTRL (*(volatile u32*)0x1000E000)
+#define REG_DMAC_STAT (*(volatile u32*)0x1000E010)
+
+#define PARAM_I(n) (D_0050DEF8[n])
+#define PARAM_U(n) (*(u32*)&D_0050DEF8[n])
+#define PARAM_F(n) (*(f32*)&D_0050DEF8[n])
+#define CollectParameters(script, count) FUN_00254b90(script, (u32*)((u8*)(script) + 0x10), count, D_0050DEF8)
+#define StoreParameters(script, count) FUN_00254f70(script, (u32*)((u8*)(script) + 0x10), count)
+#define GetPed(h) ((u8*)FUN_00471788(D_00487A94, h))
+#define GetVehicle(h) ((u8*)FUN_004717d0(D_00487A98, h))
+#define GetObject(h) ((u8*)FUN_00471818(D_00487AA4, h))
+
+extern "C" {
+    extern u8 _gp[];
+    extern u8 D_002F18C0[];
+    extern s32 D_00486518;
+    extern s32 D_00486B08;
+    extern s32 D_0048741C;
+    extern s32* D_00487A94;
+    extern s32* D_00487A98;
+    extern s32* D_00487AA4;
+    extern f32 D_00487FF8;
+    extern s32 D_00487FFC;
+    extern s16 D_004883AE;
+    extern s32 D_00488C60;
+    extern s32 D_0048A038;
+    extern s32 D_0048A2A0;
+    extern s32 D_0048A5D0;
+    extern f32 D_0048A5D8[];
+    extern s32 D_0048A96C;
+    extern s32 D_0048A974;
+    extern s32 D_0048A978;
+    extern s32 D_0048F048;
+    extern s32 D_0048F3D0;
+    extern s32 D_0048F820;
+    extern u8 D_00491EB8[];
+    extern u32 D_004CD104;
+    extern s32 D_004CD10C;
+    extern u8 D_004CD128;
+    extern f32 D_004CD14C;
+    extern s32 D_004CD340;
+    extern u8 D_004CD3BD;
+    extern s32 D_004CD3C0;
+    extern s32 D_004CD3E0;
+    extern u8 D_004E4910[];
+    extern s32 D_004FE70C;
+    extern s32 D_0050DEF8[16];
+    extern u8 D_00520F90[];
+    extern u64* D_00520FA8;
+    extern s32 D_00672F40;
+    extern s32 D_00672F44;
+    extern u8 D_00673094[];
+    extern s32 D_006730AC;
+    extern f32 D_006F4500[3];
+    extern u8 D_007169F0[];
+    extern f32 D_007171F0[];
+    extern u32 D_0074D470[];
+
+    s32 CreateThread(void*);
+    void TerminateThread(s32);
+    void DeleteThread(s32);
+    void RotateThreadReadyQueue(s32);
+    s32 AddIntcHandler(s32, s32, s32);
+    void RemoveIntcHandler(s32, s32);
+    s32 AddDmacHandler(s32, s32, s32);
+    void RemoveDmacHandler(s32, s32);
+    void FlushCache(s32);
+
+    void FUN_0010d138(void*, s32);
+    s32 FUN_0010d458(void*);
+    void FUN_00174a90(void*, s32);
+    void FUN_00175198(s32, s32);
+    void FUN_00178750(s32);
+    s32 FUN_001787e8(s32, s32);
+    void FUN_0017a2b0(void*, s32, s32, s32, s32, s32, void*, void*);
+    void FUN_0017a818(f32, f32, f32, f32, void*);
+    void FUN_00181ed8(void*);
+    void FUN_0018f8f8(void*);
+    void FUN_0018fa50(void*, s32);
+    s32 FUN_0018fc88(void*, void*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
+    f32 FUN_00196778(f32, f32);
+    f32 FUN_001967f8(f32, f32, f32, s32*);
+    void FUN_00196940(void*);
+    void FUN_00198ae0(f32, f32, f32, f32, f32, f32);
+    s32 FUN_00199600(s32, void*, void*, s32);
+    void FUN_001a6b80(f32, f32, f32, void*);
+    void FUN_001a6ce0(void);
+    void FUN_001aaa38(void*, void*, void*);
+    void FUN_001d7940(f32, void*, s32, s32, s32, s32, s32);
+    s32 FUN_001ddfc8(void);
+    void FUN_001e1af0(void*, void*, void*, void*);
+    void FUN_001e37c0(void);
+    void FUN_001e3860(void);
+    s32 FUN_001e78f0(void*, void*);
+    void FUN_001e7b70(void*);
+    s32 FUN_001e7bc0(void*, s32, s32);
+    void FUN_001ec578(void*, void*, s32, s32);
+    void FUN_001ec628(void*);
+    void FUN_001ec760(void*);
+    void FUN_001ec780(void*);
+    s32 FUN_001ec8f8(void*);
+    void FUN_001ec910(void*);
+    void FUN_001ecd30(s32);
+    void FUN_001ecd98(s32);
+    void* FUN_001eec40(s32);
+    void FUN_001eedf0(void*, s32);
+    s32 FUN_001ef4c0(void*, void*, s32);
+    void FUN_001ef918(void*, s32);
+    void FUN_001ef928(void*, s32);
+    void FUN_001eff60(void*);
+    void FUN_001f0d68(void*, void*, s32, s32, s32);
+    void FUN_001f0e48(void*);
+    void FUN_001f13d0(void*);
+    void FUN_001fa430(void*, void*);
+    s32 FUN_001fd9e0(void*);
+    void FUN_001ffc90(void*, s32);
+    s32 FUN_001ffe90(void*, s32, s32, s32);
+    void FUN_00200168(void*, s32);
+    void FUN_00200268(void*, s32, s32);
+    void FUN_00200358(void*, s32, s32);
+    void FUN_00200440(void*);
+    void FUN_002005c8(void*);
+    void FUN_00203a70(void*, s32);
+    void FUN_00209cd0(void*, void*, s32);
+    void FUN_0020a3b8(f32, s32, void*, s32, s32);
+    void FUN_0020a818(void*);
+    void FUN_0020aab0(void*, void*, s32);
+    void FUN_0020b0e0(void*);
+    void FUN_0020b1c0(void*);
+    s32 FUN_0020c310(void*);
+    void FUN_0020eb78(void*);
+    void FUN_0020ed50(void*, s32, void*, s32, s32);
+    void FUN_00212fd0(void*, void*);
+    void FUN_00213308(void*, void*);
+    void FUN_00213738(f32, void*, void*, void*, s32, s32);
+    void FUN_00213d98(void*);
+    void FUN_00214900(void*);
+    void FUN_00214a08(void*);
+    void FUN_00215928(void*, s32, s32, s32);
+    void FUN_00217af8(void*, void*, s32);
+    void FUN_00218750(void*);
+    void* FUN_00218b38(void*);
+    void FUN_002190c0(void*, s32);
+    void FUN_00219340(void*, s32);
+    void FUN_00219418(void*, s32);
+    u8* FUN_00219438(void*);
+    void FUN_00219590(void*, s32);
+    void FUN_002195d8(void*, void*);
+    void FUN_00219cb8(void*, s32);
+    s32 FUN_00219d50(void*);
+    void FUN_00225148(f32, s32, s32, s32, s32);
+    u8* FUN_00237fb0(void*);
+    void FUN_0024a0d8(void*, void*);
+    void FUN_0024a150(void*);
+    u8* FUN_0024a430(void);
+    void* FUN_0024aca0(void);
+    void FUN_0024b080(void*, u16);
+    void FUN_00253d80(s32, s32, s32, void*);
+    void FUN_00253de0(s32, s32, s32, void*, s32);
+    s32 FUN_00254b90(void*, u32*, s16, s32*);
+    void FUN_00254f70(void*, u32*, s16);
+    void FUN_00258258(void*, s32, void*);
+    s32 FUN_00258e60(void*, u8);
+    void FUN_0025a428(void*, void*, void*);
+    void FUN_0025a810(f32, f32, f32, f32, f32, s32);
+    s32 FUN_0025acc0(void*, void*);
+    void FUN_0025add8(void*);
+    void FUN_0025aee0(void*, s32, void*);
+    s32 FUN_0025b5b8(void*, s16, f32, f32, f32, f32, f32);
+    s32 FUN_0025b668(void*, s32, f32, f32, f32);
+    void FUN_0025b6c8(void*, void*, void*, void*, void*, void*);
+    void FUN_00279ab8(void*);
+    void FUN_00279b20(void*, s32);
+    s32 FUN_00279ba0(void*);
+    void FUN_0027b5d8(void*);
+    void FUN_00284390(void);
+    u8* FUN_002852a8(s32);
+    s32 FUN_00287430(void*);
+    void FUN_00288c80(void*, u32, s32, s32);
+    void FUN_00288cc8(void*);
+    s32 FUN_00288ce0(void*);
+    s32 FUN_002ae958(s32, s32, s32);
+    void FUN_002aef38(s32, s32, s32);
+    s32 FUN_002b35b0(u16);
+    void* FUN_002b3ca0(void*, s32);
+    void* FUN_002bd148(s32);
+    void* FUN_002bd178(s32);
+    void FUN_002bd1a8(void*);
+    void FUN_002bf1a8(void*);
+    void FUN_002bf1d8(f32, f32, f32, f32, void*);
+    void FUN_002c0ec0(void*);
+    s32 FUN_002cea98(void*);
+    void* FUN_002d85c8(void*, s32, s32);
+    void FUN_002f13d0(void);
+    void FUN_002f4960(void);
+    void FUN_002f4d30(void);
+    void FUN_002f7370(void*);
+    void FUN_002facf0(s32, void*, s32);
+    void FUN_002fdea8(void*);
+    void FUN_003021c0(void*);
+    void FUN_0030a150(void*, s32, s32);
+    void FUN_0030a468(void*, s32);
+    void FUN_0030aac8(void*, void*, s32);
+    void FUN_0030ae08(void*, s32);
+    u32 FUN_0030c984(f32);
+    s32 FUN_003156a0(void*, s32, void*, void*);
+    void FUN_003157e0(s32);
+    void FUN_0031a398(s32, s32, s32, s32, s32, s32, s32, s32);
+    void FUN_0031a4a0(s32, s32, s32, s32, s32);
+    void FUN_0031a508(s32);
+    s32 FUN_0031a548(void*);
+    void FUN_0031a550(void*, s32);
+    s32 FUN_0031a5d0(void*);
+    s32 FUN_0031a6a8(void*);
+    void FUN_0031a6f0(void);
+    void* FUN_00324d08(void*, s32, s32);
+    void FUN_003287d8(void*, u8, u8, u8, u8);
+    void FUN_00329458(void*, s32, void*);
+    void FUN_00329540(void*, s32, void*);
+    void FUN_0032e388(void*, void*, void*);
+    void FUN_0032e440(void*);
+    void FUN_0032e530(f32, void*, void*);
+    void FUN_00347c28(void*);
+    s32 FUN_0034aa58(void*, void*);
+    void FUN_00356288(f32, f32, f32, void*);
+    void FUN_003562c0(void*, void*);
+    void FUN_00365800(s32, s32);
+    void FUN_00365bd0(s32);
+    void FUN_00365be8(s32);
+    s32 FUN_00365bf0(void*, void*);
+    void FUN_00365c20(void*, s32);
+    s32 FUN_00365c68(void*, void*);
+    void FUN_00365cb0(void*, s32);
+    s32 FUN_00367528(s32, void*, s32);
+    u16 FUN_003675c0(s32, s32, s32);
+    u8 FUN_00367880(s32, void*);
+    s32 FUN_00368230(s32, u16);
+    void FUN_00368260(s32, void*, void*);
+    void FUN_0036ed60(s32, s32);
+    s32 FUN_003816f8(s32, s32, void*, s32);
+    s32 FUN_00387ad0(s32, void*);
+    s32 FUN_00387c38(s32, void*);
+    s32 FUN_00387e40(s32, const void*);
+    void FUN_00392f10(void*);
+    void FUN_0039cd88(s32, s32, s32, s32, void*);
+    s32 FUN_0039fc48(void*, void*, void*, void*, s32);
+    void FUN_0039fde8(void);
+    void FUN_003a07d8(f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+    void FUN_003a60c8(f32, void*);
+    s32 FUN_003a61b0(f32, f32, f32, f32, void*);
+    s32 FUN_003a6238(f32, f32, f32, f32, f32, f32, void*);
+    void FUN_003ab740(u16);
+    void FUN_003ab898(u16, void*);
+    u8* FUN_003b5ba8(void*);
+    void FUN_003bb670(void*, s32, void*);
+    void FUN_003bc8f8(void*);
+    f32 FUN_003c4b08(void*);
+    void FUN_003cba50(s32);
+    s32 FUN_003d0370(void*);
+    s32 FUN_003e15e0(void*);
+    s32 FUN_003e1870(void*);
+    s32 FUN_003e20a0(void*);
+    s32 FUN_003e26d8(void*);
+    void FUN_003e29f8(void*, s32, s32);
+    void FUN_003e2ce8(s32, s32, s32, s32, s32);
+    void FUN_003e3570(s32);
+    void FUN_003e35d8(void);
+    s32 FUN_003e6938(void*);
+    void FUN_003e87c0(void*, void*);
+    void FUN_003e8930(void*, void*, u8);
+    void FUN_003e8ab8(void*, void*);
+    void FUN_003e8f50(void*);
+    s32 FUN_003e9520(void*, void*);
+    s32 FUN_003ea160(void*);
+    void FUN_003f3918(void*, void*);
+    void* FUN_003f3968(void*, s32);
+    void FUN_003f3c30(void);
+    void FUN_003f3d88(s32, s32, s32, void*, void*, s32);
+    void FUN_003f4000(s16);
+    void FUN_003f4020(void*);
+    void* FUN_003f4040(void);
+    void FUN_003f4050(void*);
+    void FUN_003f40b0(f32);
+    void FUN_003f41e0(s32);
+    s32 FUN_003fb1a8(s32, void*);
+    s32 FUN_003fb340(void*);
+    void* FUN_003fe718(void);
+    void FUN_003ffee8(void*, void*, s32, s32);
+    u8* FUN_00407120(s32);
+    f32 FUN_004080b8(void);
+    void* FUN_00408f90(void*, s32);
+    void FUN_0040f280(s32, s32);
+    void FUN_00412010(s32, s32);
+    void FUN_0043b4e0(void*);
+    f32 FUN_004453a8(void*);
+    void FUN_00447548(void);
+    void FUN_00447670(s32, s32, s32, s32);
+    void FUN_00447ae0(s32, s32, s32, s32, s32, s32, s32);
+    void FUN_004486b0(s32);
+    f32 FUN_0044a0e0(f32);
+    f32 FUN_0044a2d0(f32);
+    f32 FUN_0044a648(f32, f32);
+    s32 FUN_0044ed60(s32);
+    s32 FUN_0044f040(void);
+    s32 FUN_0044f068(void);
+    void FUN_00452dc8(void);
+    s32 FUN_00456ce8(void*, s32, s32, void*, s32);
+    void FUN_0045c1d8(void);
+    void FUN_0045c298(s32, s32, s32);
+    void FUN_0045ce10(void*, s32, s32);
+    void* FUN_0045cebc(void*, void*, s32);
+    s32 FUN_0045d680(s32);
+    void FUN_0045f378(void*, s32, u32, s32);
+    s32 FUN_004605d0(s32);
+    s32 FUN_004605f0(s32);
+    void FUN_00467f10(s32);
+    void FUN_00467f78(s32);
+    void FUN_00467fe0(s32);
+    void FUN_00468048(s32);
+    void FUN_00468318(s32);
+    void FUN_004683e0(s32, s32);
+    void FUN_0046a530(s32);
+    void FUN_0046cb70(void);
+    void* FUN_0046fc98(u32);
+    void FUN_0046fcf0(void*);
+    void FUN_0046fe00(void);
+    s32 FUN_004701b8(s32*, void*);
+    void FUN_00470e40(void*, u8, u8, u8, u8);
+    void FUN_00470f88(void*);
+    void FUN_00470fa8(s32);
+    void FUN_00471070(void*, s32, void*);
+    void* FUN_00471400(void);
+    void* FUN_00471788(s32*, s32);
+    void* FUN_004717d0(s32*, s32);
+    void* FUN_00471818(s32*, s32);
+    void FUN_00472688(f32, f32, f32, void*);
+    void FUN_00472cf8(void);
+    void FUN_00473dc8(const char*);
+    u32 FUN_00478628(void*);
+    s32 FUN_00478928(s32*, void*);
+}
+
+extern "C" {
+
+void FUN_0040d618(u16* param_1) {
+    void* mgr = FUN_0024aca0();
+    FUN_0024b080(mgr, *param_1);
+}
+
+void FUN_0040d648(u16* param_1) {
+    void* mgr = FUN_0024aca0();
+    FUN_0024b080(mgr, param_1[1]);
+}
+
+void FUN_0040d678(u8* param_1) {
+    u8* ped = FUN_0024a430();
+    f32 target = (*(f32*)(ped + 0x38) - 1.04f) + 0.3f;
+    u8* veh = *(u8**)(ped + 0x480);
+    if (veh == NULL || *(s32*)(veh + 0x354) == 0) {
+        f32* pz = (f32*)(param_1 + 8);
+        if (*pz < target - 1.0f || *pz > target + 1.0f) {
+            *pz = target;
+        }
+    }
+}
+
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", func_0040D710);
+
+#ifdef NON_MATCHING
+void FUN_0040d718(u8* param_1) {
+    void** vtbl = *(void***)(param_1 + 8);
+    ((void (*)(void))vtbl[8])();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040d718);
+#endif
+
+void FUN_0040d740(void) {
+}
+
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", func_0040D748);
+
+f32 FUN_0040d750(void) {
+    return 0.3f;
+}
+
+#ifdef NON_MATCHING
+void FUN_0040d768(u16* param_1) {
+    param_1[1] = 0xFFFF;
+    param_1[0] = 0xFFFF;
+    *(u32*)(param_1 + 2) &= 0xFFFFFFC1;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040d768);
+#endif
+
+#ifdef NON_MATCHING
+void* FUN_0040d7a8(void* param_1, u8* param_2) {
+    void** vtbl = *(void***)(param_2 + 8);
+    ((void (*)(void))vtbl[3])();
+    return param_1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040d7a8);
+#endif
+
+void FUN_0040d7d8(void) {
+    FUN_001e37c0();
+    FUN_0046a530(0);
+    FUN_0046cb70();
+    FUN_00447548();
+    FUN_004486b0(1);
+    FUN_00447670(0, 1, 2, 1);
+    FUN_003e2ce8(0, 0, 0, 0x280, 0x1E0);
+    FUN_00447ae0(D_00486B08 + 0x6730C0, 0, 0x280, 0xF0, 0, 0, 1);
+    FlushCache(0);
+    FUN_00452dc8();
+    FUN_0045c1d8();
+    FUN_0045c298(1, 0x8000, 0);
+}
+
+void FUN_0040d898(void) {
+    FUN_001e3860();
+}
+
+void FUN_0040dd30(void* param_1);
+s32 FUN_0040d930(void* param_1, u8* param_2, u8* param_3, u32 param_4, s32 param_5);
+void FUN_0040e008(void);
+
+void FUN_0040d8b8(void* param_1, u32 param_2, s32 param_3) {
+    FUN_0040dd30(param_1);
+    FUN_0040d930((void*)(D_00486B08 + 0x672F80), (u8*)(D_00486B08 + 0x58FF00), (u8*)(D_00486B08 + 0x672F48), param_2, param_3);
+    FUN_0040e008();
+}
+
+void FUN_0040d928(void) {
+}
+
+void FUN_0040dc30(void);
+s32 FUN_0040dc50(void);
+void FUN_0040e138(void);
+
+#ifdef NON_MATCHING
+s32 FUN_0040d930(void* param_1, u8* param_2, u8* param_3, u32 param_4, s32 param_5) {
+    bool bVar2 = false;
+    s32 iVar6 = *(s32*)(param_3 + 4);
+    s32 iStack_58 = 1;
+    s32 iVar8 = param_5 != 0 ? param_5 : iVar6;
+    iVar8 = iVar6 - iVar8;
+    s32 iVar7 = iVar6;
+    s32 uStack_60[2];
+    while (iStack_58 == 1 && iVar6 > 4 && FUN_0031a548(param_1) != 3) {
+        FUN_00284390();
+        u8* pad = FUN_002852a8(0);
+        if (*(s16*)(pad + 10) != 0) {
+            pad = FUN_002852a8(0);
+            if (*(s16*)(pad + 0xE) != 0) {
+                pad = FUN_002852a8(0);
+                if (*(s16*)(pad + 0x2A) != 0) {
+                    void* p = FUN_002852a8(0);
+                    if (FUN_00287430(p) != 0) {
+                        FUN_0040d928();
+                    }
+                }
+            }
+        }
+        if (param_4 != 0 || (param_4 = (u32)(iVar6 < iVar8), param_4 != 0)) {
+            u8* p = FUN_002852a8(0);
+            bool bVar1 = false;
+            if (*(s16*)(p + 0x2A) != 0) {
+                bVar1 = (*(s16*)(p + 0x5A) == 0);
+            }
+            if (bVar1) {
+                iStack_58 = 0;
+                FUN_001ecd30(0);
+                FUN_001ecd98(0);
+                FUN_0031a550(param_1, 1);
+            }
+        }
+        s32 lVar5 = FUN_00365bf0(param_2, &uStack_60[0]);
+        if (iVar7 > 0 && lVar5 > 0xFFFF) {
+            s32 n = FUN_001e7bc0(param_3, uStack_60[0], 0x10000);
+            iVar7 -= n;
+            FUN_00365c20(param_2, n);
+        }
+        FUN_0040dc30();
+        lVar5 = FUN_00365c68(param_2, &uStack_60[1]);
+        if (lVar5 > 0) {
+            s32 n = FUN_00456ce8(param_1, uStack_60[1], lVar5, param_2, *(s32*)(param_2 + 0x50008));
+            iVar6 -= n;
+            FUN_00365cb0(param_2, n);
+        }
+        FUN_0040e138();
+        if (!bVar2 && FUN_00288ce0(D_00673094 + D_00486B08) != 0 && FUN_0040dc50() != 0) {
+            FUN_003e3570(1);
+            bVar2 = true;
+            if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
+                FUN_001ec760((void*)(D_00486B08 + 0x673038));
+                bVar2 = true;
+            }
+        }
+    }
+    while (FUN_0031a5d0(param_1) == 0) {
+        FUN_0040dc30();
+    }
+    while (FUN_0031a6a8(param_1) == 0 && FUN_0031a548(param_1) != 3) {
+        FUN_0040dc30();
+    }
+    FUN_003e35d8();
+    if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
+        FUN_001ec780((void*)(D_00486B08 + 0x673038));
+    }
+    return 1;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040d930);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages2", func_0040DC28);
+
+void FUN_0040dc30(void) {
+    RotateThreadReadyQueue(1);
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0040dc50(void) {
+    if (*(s32*)((u8*)&D_006730AC + D_00486B08) == 0) {
+        return 1;
+    }
+    return FUN_001ec8f8((void*)(D_00486B08 + 0x673038));
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dc50);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040dc98(void) {
+    while (true) {
+        while (true) {
+            s32 l1 = FUN_0044f068();
+            s32 l2 = FUN_0044ed60(1);
+            if (l1 != 1 && l2 != 6) break;
+            FUN_00468318(1000);
+        }
+        FUN_0044ed60(0);
+        if (FUN_0044f040() == 0x14) break;
+        FUN_00468318(1000);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dc98);
+#endif
+
+void FUN_0040e110(void);
+
+#ifdef NON_MATCHING
+void FUN_0040dd30(void* param_1) {
+    struct ThreadParam {
+        s32 status;
+        void* entry;
+        void* stack;
+        s32 stackSize;
+        void* gpReg;
+        s32 initPriority;
+        s32 currentPriority;
+        u32 attr;
+        u32 option;
+    } tp;
+    REG_DMAC_CTRL |= 3;
+    REG_DMAC_STAT = 4;
+    FUN_00365bd0(D_00486B08 + 0x58FF00);
+    FUN_0031a398(D_00486B08 + 0x672F80, D_00486B08 + 0x3C5500, 0x1CA200, D_00486B08 + 0x5EBF40,
+                 D_00486B08 + 0x3C44C0, 0x100, D_00486B08 + 0x66FF40, 0x200);
+    FUN_001ec578((void*)(D_00486B08 + 0x673038), (void*)(D_00486B08 + 0x5DFF40), 0xC000, 0x6000);
+    FUN_0031a4a0(D_00486B08 + 0x672F80, 0, 0, 0x174C88, D_00486B08 + 0x58FF00);
+    if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
+        FUN_0031a4a0(D_00486B08 + 0x672F80, 2, 0, 0x174DC8, D_00486B08 + 0x58FF00);
+    }
+    FUN_00288c80(D_00673094 + D_00486B08, ((u32)(D_00486B08 + 0x840) & 0x0FFFFFFF) | 0x20000000,
+                 D_00486B08 + 0x32A840, 2);
+    tp.stack = (void*)(D_00486B08 + 0x58F700);
+    tp.entry = (void*)FUN_0040e110;
+    tp.stackSize = 0x800;
+    tp.initPriority = 1;
+    tp.gpReg = _gp;
+    tp.option = 0;
+    s32 tid = CreateThread(&tp);
+    *(s32*)((u8*)&D_00672F44 + D_00486B08) = tid;
+    FUN_004683e0(tid, 0);
+    tp.stack = (void*)(D_00486B08 + 0x66BF40);
+    tp.entry = (void*)FUN_0031a6f0;
+    tp.stackSize = 0x4000;
+    tp.initPriority = 1;
+    tp.gpReg = _gp;
+    tp.option = 0;
+    tid = CreateThread(&tp);
+    *(s32*)((u8*)&D_00672F40 + D_00486B08) = tid;
+    FUN_004683e0(tid, D_00486B08 + 0x672F80);
+    while (FUN_001e78f0((void*)(D_00486B08 + 0x672F48), param_1) == 0) {
+        FUN_0040dc98();
+    }
+    s32 ih = AddIntcHandler(2, 0x3E3318, 0);
+    *(s32*)(D_00486B08 + 0x673034) = ih;
+    FUN_00467f78(2);
+    s32 dh = AddDmacHandler(2, 0x3E3518, 0);
+    *(s32*)(D_00486B08 + 0x673030) = dh;
+    FUN_00468048(2);
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dd30);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages2", func_0040E000);
+
+#ifdef NON_MATCHING
+void FUN_0040e008(void) {
+    FUN_00365be8(D_00486B08 + 0x58FF00);
+    FUN_00288cc8(D_00673094 + D_00486B08);
+    TerminateThread(*(s32*)((u8*)&D_00672F40 + D_00486B08));
+    DeleteThread(*(s32*)((u8*)&D_00672F40 + D_00486B08));
+    TerminateThread(*(s32*)((u8*)&D_00672F44 + D_00486B08));
+    DeleteThread(*(s32*)((u8*)&D_00672F44 + D_00486B08));
+    FUN_00467fe0(2);
+    RemoveDmacHandler(2, *(s32*)(D_00486B08 + 0x673030));
+    FUN_00467f10(2);
+    RemoveIntcHandler(2, *(s32*)(D_00486B08 + 0x673034));
+    FUN_0031a508(D_00486B08 + 0x672F80);
+    FUN_001ec628((void*)(D_00486B08 + 0x673038));
+    FUN_001e7b70((void*)(D_00486B08 + 0x672F48));
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e008);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040e110(void) {
+    do {
+        FUN_0040dc30();
+    } while (true);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e110);
+#endif
+
+void FUN_0040e130(void) {
+}
+
+void FUN_0040e138(void) {
+    FUN_001ec910((void*)(D_00486B08 + 0x673038));
+}
+
+#ifdef NON_MATCHING
+void FUN_0040e168(void) {
+    u32* puVar1 = D_0074D470;
+    f32* puVar2 = D_007171F0;
+    s32 i = 0x1F;
+    do {
+        puVar2[0] = 0.0f;
+        i--;
+        puVar2[1] = 0.0f;
+        puVar2[2] = 0.0f;
+        *puVar1 = 0;
+        puVar2 += 4;
+        puVar1++;
+        D_0048A5D0 = 0;
+    } while (i >= 0);
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e168);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040e1d0(u32 param_1, f32 param_2, f32 param_3, f32 param_4, u8 param_5,
+                  f32* param_6, u32* param_7, u8 param_8, u32 param_9) {
+    s32 idx = D_004CD340;
+    f32 dx = param_6[0] - D_006F4500[0];
+    if (dx < 22.0f && dx > -22.0f) {
+        f32 dy = param_6[1] - D_006F4500[1];
+        if (dy < 22.0f && dy > -22.0f && D_004CD340 < 0x20) {
+            f32 dz = param_6[2] - D_006F4500[2];
+            f32 dist = Sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < 22.0f) {
+                u8* entry = D_007169F0 + idx * 0x40;
+                entry[0x30] = param_5;
+                entry[0x31] = param_8;
+                *(f32*)(entry + 0x00) = param_6[0];
+                *(f32*)(entry + 0x04) = param_6[1];
+                *(f32*)(entry + 0x08) = param_6[2];
+                *(f32*)(entry + 0x0C) = param_6[3];
+                *(u32*)(entry + 0x10) = param_7[0];
+                *(u32*)(entry + 0x14) = param_7[1];
+                *(u32*)(entry + 0x18) = param_7[2];
+                *(u32*)(entry + 0x1C) = param_7[3];
+                *(u32*)(entry + 0x20) = param_1;
+                *(u32*)(entry + 0x34) = param_9;
+                if (dist < 16.5f) {
+                    *(f32*)(entry + 0x2C) = param_4;
+                    *(f32*)(entry + 0x24) = param_2;
+                    *(f32*)(entry + 0x28) = param_3;
+                } else {
+                    f32 scale = 1.0f - (dist * 0.045454547f - 0.75f) * 4.0f;
+                    *(f32*)(entry + 0x2C) = param_4 * scale;
+                    *(f32*)(entry + 0x24) = param_2 * scale;
+                    *(f32*)(entry + 0x28) = param_3 * scale;
+                }
+                D_004CD340++;
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e1d0);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_0040e380(f32* param_1) {
+    f32 ret = 1.0f;
+    if (D_004CD340 > 0) {
+        s32 i = 0;
+        u8* p = D_007169F0;
+        do {
+            u8 type = p[0x30];
+            if ((u8)(type - 3) > 1) {
+                f32 vec[3];
+                vec[0] = *(f32*)(p + 0) - param_1[0];
+                vec[1] = *(f32*)(p + 4) - param_1[1];
+                vec[2] = *(f32*)(p + 8) - param_1[2];
+                f32 range = *(f32*)(p + 0x20);
+                f32 dist = Sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
+                if (dist < range) {
+                    if (type == 2) {
+                        ret *= (dist / range);
+                    } else {
+                        f32 strength;
+                        if (dist / range < 0.5f) {
+                            strength = 1.0f;
+                        } else {
+                            f32 t = dist / range - 0.5f;
+                            strength = 1.0f - (t + t);
+                        }
+                        if (dist != 0.0f) {
+                            f32 invDist = 1.0f / dist;
+                            vec[2] *= invDist;
+                            vec[0] *= invDist;
+                            vec[1] *= invDist;
+                            if (type == 1) {
+                                f32 dot = -(vec[0] * *(f32*)(p + 0x10) + vec[1] * *(f32*)(p + 0x14) + vec[2] * *(f32*)(p + 0x18)) - 0.5f;
+                                dot += dot;
+                                if (dot <= 0.0f) {
+                                    dot = 0.0f;
+                                }
+                                strength *= dot;
+                            }
+                            if (strength > 0.0f) {
+                                f32 half = strength * 0.5f;
+                                FUN_001a6b80(*(f32*)(p + 0x24) * half, *(f32*)(p + 0x28) * half, *(f32*)(p + 0x2C) * half, vec);
+                            }
+                        }
+                    }
+                }
+            }
+            i++;
+            p += 0x40;
+        } while (i < D_004CD340);
+    }
+    return ret;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e380);
+#endif
+
+void FUN_0040e5e0(void) {
+    FUN_001a6ce0();
+}
+
+s32 FUN_0040f0f0(f32* param_1, f32* param_2);
+
+#ifdef NON_MATCHING
+void FUN_0040e600(void) {
+    if (D_0048F820 == 0) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)(D_0048F820 + 0x1C) != 0) {
+        return;
+    }
+    FUN_00175198(6, 0);
+    FUN_00175198(10, 1);
+    FUN_00175198(8, 2);
+    FUN_00175198(9, 2);
+    FUN_00175198(1, D_004FE70C);
+    if (D_004CD340 > 0) {
+        s16 i = 0;
+        u8* p = D_007169F0;
+        do {
+            u8 fogType = p[0x31];
+            if ((u8)(fogType - 1) < 2) {
+                f32 intensity = (fogType == 1) ? D_004CD14C : 1.0f;
+                if (intensity != 0.0f) {
+                    u8 type = p[0x30];
+                    if (type == 1) {
+                        f32 x0 = *(f32*)(p + 0x00);
+                        f32 y0 = *(f32*)(p + 0x04);
+                        f32 z0 = *(f32*)(p + 0x08);
+                        f32 dx = *(f32*)(p + 0x10) * 12.0f;
+                        f32 dy = *(f32*)(p + 0x14) * 12.0f;
+                        f32 dz = *(f32*)(p + 0x18) * 12.0f;
+                        f32 x1 = x0 + dx;
+                        f32 y1 = y0 + dy;
+                        f32 minX = x1 < x0 ? x1 : x0;
+                        f32 maxX = x1 < x0 ? x0 : x1;
+                        f32 minY = y1 < y0 ? y1 : y0;
+                        f32 maxY = y1 < y0 ? y0 : y1;
+                        s16 sx0 = (s16)(minX - 5.0f);
+                        s16 sx1 = (s16)(maxX + 5.0f) + 4;
+                        s16 x = (s16)(minX - 5.0f) - (sx0 % 4);
+                        for (; x <= sx1; x += 4) {
+                            s16 sy0 = (s16)(minY - 5.0f);
+                            s16 sy1 = (s16)(maxY + 5.0f) + 4;
+                            s16 y = (s16)(minY - 5.0f) - (sy0 % 4);
+                            for (; y <= sy1; y += 4) {
+                                u32 checker = (u32)(y ^ x) >> 2;
+                                if (checker & 1) {
+                                    f32 fx = (f32)x;
+                                    f32 fy = (f32)y;
+                                    f32 rx = fx - x0;
+                                    f32 ry = fy - y0;
+                                    f32 dot2d = rx * *(f32*)(p + 0x10) + ry * *(f32*)(p + 0x14);
+                                    if (dot2d > 0.0f && dot2d < 12.0f && (rx * rx + ry * ry - dot2d * dot2d) < 25.0f) {
+                                        f32 pos[4];
+                                        pos[0] = fx;
+                                        pos[1] = fy;
+                                        pos[2] = z0 + 10.0f;
+                                        f32 colPoint[12];
+                                        s32 hitEnt;
+                                        if (FUN_001921a0(pos[2] - 20.0f, pos, colPoint, &hitEnt, 1, 0, 0, 0, 1)) {
+                                            f32 pz = colPoint[2] + 1.3f;
+                                            f32 rz = pz - z0;
+                                            f32 dot3d = rx * *(f32*)(p + 0x10) + ry * *(f32*)(p + 0x14) + rz * *(f32*)(p + 0x18);
+                                            if (dot3d > 0.0f && dot3d < 12.0f) {
+                                                f32 d2 = rx * rx + ry * ry + rz * rz;
+                                                f32 perp2 = d2 - dot3d * dot3d;
+                                                if (perp2 < 25.0f) {
+                                                    f32 perp = Sqrt(perp2);
+                                                    f32 alpha = ((intensity * dot3d * 158.0f) / Sqrt(d2)) * (1.0f - dot3d * dot3d * 0.006944445f) * (1.0f - perp * perp * 0.040000003f);
+                                                    f32 sp[3] = { fx, fy, pz };
+                                                    f32 sc[3];
+                                                    f32 w, h;
+                                                    if (FUN_0039fc48(sp, sc, &w, &h, 1)) {
+                                                        f32 s = D_0048A5D8[(checker & 0xF) >> 1];
+                                                        FUN_003a07d8(sc[0], sc[1], sc[2], s * w, s * h, 1.0f / sc[2],
+                                                            (f32)(D_004CD104 & 0x1FFF) * 0.0007666016f,
+                                                            (s32)(alpha * *(f32*)(p + 0x24)) & 0xFF,
+                                                            (s32)(alpha * *(f32*)(p + 0x28)) & 0xFF,
+                                                            (s32)(alpha * *(f32*)(p + 0x2C)) & 0xFF,
+                                                            (s16)alpha, 0xFF);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (type == 0 || type == 4 || type == 3) {
+                        f32 pos[4];
+                        pos[0] = *(f32*)(p + 0x00);
+                        pos[1] = *(f32*)(p + 0x04);
+                        pos[2] = *(f32*)(p + 0x08);
+                        pos[3] = *(f32*)(p + 0x0C);
+                        f32 gz;
+                        if (FUN_0040f0f0(pos, &gz)) {
+                            f32 x0 = *(f32*)(p + 0x00);
+                            f32 y0 = *(f32*)(p + 0x04);
+                            s16 sx0 = (s16)(x0 - 9.0f);
+                            s16 sx1 = (s16)(x0 + 9.0f) + 2;
+                            s16 x = (s16)(x0 - 9.0f) - (sx0 % 2);
+                            for (; x <= sx1; x += 2) {
+                                s16 sy0 = (s16)(y0 - 9.0f);
+                                s16 sy1 = (s16)(y0 + 9.0f) + 2;
+                                s16 y = (s16)(y0 - 9.0f) - (sy0 % 2);
+                                for (; y <= sy1; y += 2) {
+                                    u32 checker = (u32)((x < 0 ? -x : x) ^ (y < 0 ? -y : y)) >> 1;
+                                    if (checker & 1) {
+                                        f32 fx = (f32)x;
+                                        f32 fy = (f32)y;
+                                        f32 rx = fx - x0;
+                                        f32 ry = fy - y0;
+                                        f32 r = Sqrt(rx * rx + ry * ry);
+                                        if (r < 9.0f) {
+                                            f32 cd = Sqrt((fx - D_006F4500[0]) * (fx - D_006F4500[0]) + (fy - D_006F4500[1]) * (fy - D_006F4500[1]));
+                                            if (cd < 22.0f) {
+                                                f32 fade = cd < 11.0f ? 1.0f : 1.0f - (cd - 11.0f) * 0.09090909f;
+                                                f32 alpha = fade * intensity * (1.0f - r * r * 0.012345679f) * 132.0f;
+                                                f32 sp[3] = { fx, fy, gz + 1.6f };
+                                                f32 sc[3];
+                                                f32 w, h;
+                                                if (FUN_0039fc48(sp, sc, &w, &h, 1)) {
+                                                    f32 s = D_0048A5D8[(checker & 0xF) >> 1];
+                                                    FUN_003a07d8(sc[0], sc[1], sc[2], s * w, s * h, 1.0f / sc[2],
+                                                        (f32)(D_004CD104 & 0x3FFF) * 0.0003833008f,
+                                                        (s32)(alpha * *(f32*)(p + 0x24)) & 0xFF,
+                                                        (s32)(alpha * *(f32*)(p + 0x28)) & 0xFF,
+                                                        (s32)(alpha * *(f32*)(p + 0x2C)) & 0xFF,
+                                                        (s16)alpha, 0xFF);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                FUN_0039fde8();
+            }
+            i++;
+            p += 0x40;
+        } while (i < D_004CD340);
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e600);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0040f0f0(f32* param_1, f32* param_2) {
+    s32 i = 0;
+    f32* cache = D_007171F0;
+    while (true) {
+        if (cache[0] == param_1[0] && cache[1] == param_1[1] && cache[2] == param_1[2]) {
+            *param_2 = *(f32*)&D_0074D470[i];
+            return 1;
+        }
+        i++;
+        cache += 4;
+        if (i > 0x1F) {
+            f32 colPoint[12];
+            s32 hitEnt;
+            if (FUN_001921a0(param_1[2] - 20.0f, param_1, colPoint, &hitEnt, 1, 0, 0, 0, 1) == 0) {
+                return 0;
+            }
+            s32 idx = D_0048A5D0;
+            D_007171F0[idx * 4 + 0] = param_1[0];
+            D_007171F0[idx * 4 + 1] = param_1[1];
+            D_007171F0[idx * 4 + 2] = param_1[2];
+            D_007171F0[idx * 4 + 3] = param_1[3];
+            D_0074D470[idx] = *(u32*)&colPoint[2];
+            D_0048A5D0 = (idx + 1) % 32;
+            *param_2 = colPoint[2];
+            return 1;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f0f0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040f280(s32 param_1, s32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        s32 i = 0x1E;
+        do { i--; } while (i >= 0);
+        i = 0x1E;
+        do { i--; } while (i >= 0);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f280);
+#endif
+
+void FUN_0040f2e8(void) {
+    FUN_0040f280(1, 0xFFFF);
+}
+
+void FUN_0040f428(u8* param_1, s32 param_2, f32* param_3);
+void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5);
+void FUN_0040f530(u8* param_1, u8 param_2, u8 param_3, u8 param_4);
+
+#ifdef NON_MATCHING
+u8* FUN_0040f308(u8* param_1) {
+    f32 vec[4];
+    *(s32*)(param_1 + 0x90) = 0;
+    for (u32 i = 0; i < 4; i++) {
+        FUN_0039cd88(0, 0, 0, 0, vec);
+        FUN_0040f428(param_1, i, vec);
+        FUN_0040f4b8(param_1, i, 0, 0, 0);
+    }
+    FUN_0040f530(param_1, 0, 0, 0);
+    return param_1;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f308);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040f400(void* param_1, u32 param_2) {
+    if (param_2 & 1) {
+        FUN_002bd1a8(param_1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f400);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040f428(u8* param_1, s32 param_2, f32* param_3) {
+    f32 v[4];
+    v[0] = param_3[0];
+    v[1] = param_3[1];
+    v[2] = param_3[2];
+    v[3] = param_3[3];
+    FUN_0032e440(v);
+    s32 off = param_2 * 4;
+    *(f32*)(param_1 + off + 0x00) = -v[0];
+    *(f32*)(param_1 + off + 0x10) = -v[1];
+    *(f32*)(param_1 + off + 0x20) = -v[2];
+    FUN_002f7370(param_1);
+    *(s32*)(param_1 + 0x90) = 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f428);
+#endif
+
+void FUN_0040f4b8(u8* param_1, s32 param_2, u8 param_3, u8 param_4, u8 param_5) {
+    u8* p = param_1 + param_2 * 0x10;
+    *(f32*)(p + 0x30) = (f32)param_3;
+    *(f32*)(p + 0x34) = (f32)param_4;
+    *(f32*)(p + 0x38) = (f32)param_5;
+    *(u32*)(p + 0x3C) = 0;
+    FUN_002f7370(param_1);
+    *(s32*)(param_1 + 0x90) = 1;
+}
+
+#ifdef NON_MATCHING
+void FUN_0040f530(u8* param_1, u8 param_2, u8 param_3, u8 param_4) {
+    *(u32*)(param_1 + 0x7C) = 0;
+    *(f32*)(param_1 + 0x70) = (f32)param_2;
+    *(f32*)(param_1 + 0x74) = (f32)param_3;
+    *(f32*)(param_1 + 0x78) = (f32)param_4;
+    FUN_002f7370(param_1);
+    *(s32*)(param_1 + 0x90) = 1;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f530);
+#endif
+
+void FUN_0040f5a0(u8* param_1, u8 param_2, u8 param_3, u8 param_4) {
+    *(f32*)(param_1 + 0x80) = (f32)param_2;
+    *(f32*)(param_1 + 0x84) = (f32)param_3;
+    *(f32*)(param_1 + 0x88) = (f32)param_4;
+}
+
+u32 FUN_0040f6c8(u32 param_1, u32 param_2);
+u32 FUN_0040f798(u32 param_1, u8* param_2);
+
+#ifdef NON_MATCHING
+void FUN_0040f5e0(u32 param_1, void* param_2, s32 param_3) {
+    struct PipeInfo {
+        void* start;
+        u32 a;
+        u32 b;
+    } pipeInfo;
+    struct {
+        u32 pad;
+        void* cb1;
+        void* cb2;
+        u32 arg;
+        u32 zero;
+    } ctx;
+    pipeInfo.b = 0xFFFFFFFF;
+    pipeInfo.a = 0xFFFFFFFF;
+    ctx.cb1 = (void*)FUN_0040f6c8;
+    ctx.cb2 = (void*)FUN_0040f798;
+    ctx.pad = 0;
+    ctx.zero = 0;
+    ctx.arg = param_1;
+    if (param_3 == 0) {
+        pipeInfo.start = (void*)FUN_002f13d0;
+        FUN_0017a2b0(param_2, 0x2F13D0, 0x2F18C0, 0x495DF0, 0x495EB0, 0x48A5F8, &pipeInfo, &ctx);
+    } else {
+        pipeInfo.start = D_002F18C0;
+        FUN_0017a2b0(param_2, 0x2F18C0, 0x2F1D10, 0x495DF0, 0x495EB0, 0x48A608, &pipeInfo, &ctx);
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f5e0);
+#endif
+
+#ifdef NON_MATCHING
+u32 FUN_0040f6c8(u32 param_1, u32 param_2) {
+    D_00520FA8[0] = 0x10000009;
+    D_00520FA8[1] = ((u64)(param_1 | 0x6C090000) << 32) | 0x10000000;
+    u64* dst = D_00520FA8 + 2;
+    D_00520FA8 = dst;
+    u32 space = FUN_00478628(D_00520F90);
+    u64* p = NULL;
+    if (space > 0x8F) {
+        D_00520FA8 += 0x12;
+        p = dst;
+    }
+    u32* src = (u32*)param_2;
+    u32* end = (u32*)(param_2 + 0x80);
+    do {
+        u32* out = (u32*)p;
+        out[0] = src[0]; out[1] = src[1]; out[2] = src[2]; out[3] = src[3];
+        out[4] = src[4]; out[5] = src[5]; out[6] = src[6]; out[7] = src[7];
+        src += 8;
+        p += 4;
+    } while (src != end);
+    u32* out = (u32*)p;
+    out[0] = src[0]; out[1] = src[1]; out[2] = src[2]; out[3] = src[3];
+    *(u32*)(param_2 + 0x90) = 0;
+    return 9;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f6c8);
+#endif
+
+#ifdef NON_MATCHING
+u32 FUN_0040f798(u32 param_1, u8* param_2) {
+    if (*(s32*)(param_2 + 0x90) != 0) {
+        return FUN_0040f6c8(param_1, (u32)param_2);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f798);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040f7c0(u8* param_1, s32 param_2) {
+    s32 cur = *(s32*)(param_1 + 0x2A8);
+    if (cur < 8 && cur >= 0) {
+        *(s32*)(param_1 + 0x2A8) = param_2;
+    } else {
+        FUN_00473dc8("Unknown formation type, PedAI.cpp");
+        *(s32*)(param_1 + 0x2A8) = param_2;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f7c0);
+#endif
+
+#ifdef NON_MATCHING
+f32* FUN_0040f810(f32* param_1, u8* param_2) {
+    u8* leader = *(u8**)(param_2 + 0x8A0);
+    if (leader == NULL) {
+        param_1[0] = *(f32*)(param_2 + 0x30);
+        param_1[1] = *(f32*)(param_2 + 0x34);
+        param_1[2] = *(f32*)(param_2 + 0x38);
+        param_1[3] = *(f32*)(param_2 + 0x3C);
+        return param_1;
+    }
+    if (*(s32*)(leader + 0x8C4) == 0x3A) {
+        if (*(u8**)(leader + 0x8A0) == NULL) {
+            *(u32*)(param_2 + 0x8A0) = 0;
+            param_1[0] = *(f32*)(param_2 + 0x30);
+            param_1[1] = *(f32*)(param_2 + 0x34);
+            param_1[2] = *(f32*)(param_2 + 0x38);
+            param_1[3] = *(f32*)(param_2 + 0x3C);
+            return param_1;
+        }
+        *(u8**)(param_2 + 0x8A0) = *(u8**)(leader + 0x8A0);
+        leader = *(u8**)(param_2 + 0x8A0);
+    }
+    f32 lx = *(f32*)(leader + 0x30);
+    f32 ly = *(f32*)(leader + 0x34);
+    f32 lz = *(f32*)(leader + 0x38);
+    f32 r = (FUN_004080b8() * 0.25f + 1.0f) * 1.75f;
+    f32 ox = r, oy = r;
+    switch (*(s32*)(param_2 + 0x2A8)) {
+        default: ox = 0.0f; oy = 0.0f; break;
+        case 1: oy = -oy; ox = 0.0f; break;
+        case 2: ox = -ox; oy = ox; break;
+        case 3: oy = -oy; break;
+        case 4: ox = -ox; break;
+        case 5: break;
+        case 6: oy = 0.0f; ox = -ox; break;
+        case 7: oy = 0.0f; break;
+        case 8: ox = 0.0f; break;
+    }
+    f32* m = *(f32**)(param_2 + 0x8A0);
+    param_1[0] = m[0] * ox + m[4] * oy + m[8] * 0.0f + lx;
+    param_1[1] = m[1] * ox + m[5] * oy + m[9] * 0.0f + ly;
+    param_1[2] = m[2] * ox + m[6] * oy + m[10] * 0.0f + lz;
+    return param_1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f810);
+#endif
+
+void FUN_00410228(u32* param_1);
+
+#ifdef NON_MATCHING
+u32* FUN_0040fb70(u32 param_1, u32* param_2, u32 param_3, u32 param_4, u32 param_5) {
+    param_2[8] = param_1;
+    param_2[10] = (1 << (param_3 & 0x1F)) - 1;
+    param_2[11] = (1 << (param_4 & 0x1F)) - 1;
+    param_2[12] = param_5;
+    param_2[0] = param_3;
+    param_2[1] = param_4;
+    for (u32 i = 0; i < 2; i++) {
+        u32* row = (u32*)FUN_002bd178(((1 << (param_2[0] & 0x1F)) + 1) * 4);
+        param_2[i + 2] = (u32)row;
+        u32 x = 0;
+        do {
+            s32 n = 1 << (param_2[1] & 0x1F);
+            row[x] = (u32)FUN_002bd178((n + 1) * 0x10);
+            x++;
+        } while ((x >> (param_2[0] & 0x1F)) == 0);
+        row[x] = row[0];
+    }
+    FUN_00410228(param_2);
+    return param_2;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040fb70);
+#endif
+
+void FUN_0040ffc0(f32 param_1, f32 param_2, s32* param_3, u32* param_4, u32* param_5, s32 param_6);
+
+#ifdef NON_MATCHING
+void* FUN_0040fcc8(f32 param_1, f32 param_2, void* param_3, u8* param_4) {
+    u32 a[16], b[16];
+    for (u32 i = 0; i < 3; i++) {
+        FUN_0040ffc0(param_1, param_2, (s32*)param_4, &a[i * 4], &b[i * 4], i);
+    }
+    f32 weights[4] = { 1.0f, 0.5f, 0.25f, 0.0f };
+    u32 res[8];
+    u32 tmp1[4], tmp2[4];
+    FUN_001aaa38(&res[0], a, weights);
+    FUN_001aaa38(&res[4], b, weights);
+    FUN_0032e530(1.0f - *(f32*)(param_4 + 0x24), tmp1, &res[*(s32*)(param_4 + 0x10) * 4]);
+    FUN_0032e530(*(f32*)(param_4 + 0x24), tmp2, &res[*(s32*)(param_4 + 0x14) * 4]);
+    FUN_0032e388(param_3, tmp1, tmp2);
+    return param_3;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040fcc8);
+#endif
+
+void FUN_00410290(u32* param_1, s32 param_2);
+
+#ifdef NON_MATCHING
+void FUN_0040feb8(f32 param_1, u8* param_2) {
+    u32 mask = 0;
+    f32 t1 = *(f32*)(param_2 + 0x1C) - param_1;
+    *(f32*)(param_2 + 0x1C) = t1;
+    *(f32*)(param_2 + 0x18) -= param_1;
+    if (t1 < 0.0f) {
+        u32 i0 = *(u32*)(param_2 + 0x10);
+        u32 i1 = *(u32*)(param_2 + 0x14);
+        f32 t0;
+        do {
+            t0 = t1;
+            i1 ^= 1;
+            t1 = t0 + *(f32*)(param_2 + 0x20);
+            mask |= 1 << (i1 & 0x1F);
+            i0 ^= 1;
+        } while (t1 < 0.0f);
+        *(u32*)(param_2 + 0x14) = i1;
+        *(u32*)(param_2 + 0x10) = i0;
+        *(f32*)(param_2 + 0x18) = t0;
+        *(f32*)(param_2 + 0x1C) = t1;
+    }
+    *(f32*)(param_2 + 0x24) = -*(f32*)(param_2 + 0x18) / (*(f32*)(param_2 + 0x1C) - *(f32*)(param_2 + 0x18));
+    if (mask & 1) FUN_00410290((u32*)param_2, 0);
+    if (mask & 2) FUN_00410290((u32*)param_2, 1);
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040feb8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0040ff90(f32 param_1, u8* param_2) {
+    if (*(f32*)(param_2 + 0x20) != param_1) {
+        *(f32*)(param_2 + 0x20) = param_1;
+        FUN_00410228((u32*)param_2);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040ff90);
+#endif
+
+u32 FUN_004101d8(f32 param_1);
+
+#ifdef NON_MATCHING
+void FUN_0040ffc0(f32 param_1, f32 param_2, s32* param_3, u32* param_4, u32* param_5, s32 param_6) {
+    param_1 *= (f32)(1 << ((param_3[0] + param_6) & 0x1F));
+    param_2 *= (f32)(1 << ((param_3[1] + param_6) & 0x1F));
+    u32 ufx = FUN_004101d8(param_1);
+    u32 ufy = FUN_004101d8(param_2);
+    f32 fx = *(f32*)&ufx;
+    f32 fy = *(f32*)&ufy;
+    u32 ix = FUN_0030c984(fx);
+    u32 iy = FUN_0030c984(fy);
+    f32 dx = param_1 - fx;
+    f32 dy = param_2 - fy;
+    f32 w[4];
+    f32 invY = 1.0f - dy;
+    w[0] = (1.0f - dx) * invY;
+    w[1] = dx * invY;
+    w[2] = dx * dy;
+    w[3] = dx * dy;
+    s32 rowOff = (ix & param_3[10]) * 4;
+    s32 colOff = (iy & param_3[11]) * 0x10;
+    u32 mat[16];
+    u32* r0 = (u32*)(param_3[2] + rowOff);
+    u32* p00 = (u32*)(r0[0] + colOff);
+    u32* p10 = (u32*)(r0[1] + colOff);
+    mat[0] = p00[0]; mat[1] = p00[1]; mat[2] = p00[2]; mat[3] = p00[3];
+    mat[4] = p10[0]; mat[5] = p10[1]; mat[6] = p10[2]; mat[7] = p10[3];
+    mat[8] = p00[4]; mat[9] = p00[5]; mat[10] = p00[6]; mat[11] = p00[7];
+    mat[12] = p10[4]; mat[13] = p10[5]; mat[14] = p10[6]; mat[15] = p10[7];
+    FUN_001aaa38(param_4, mat, w);
+    u32* r1 = (u32*)(param_3[3] + rowOff);
+    p00 = (u32*)(r1[0] + colOff);
+    p10 = (u32*)(r1[1] + colOff);
+    mat[0] = p00[0]; mat[1] = p00[1]; mat[2] = p00[2]; mat[3] = p00[3];
+    mat[4] = p10[0]; mat[5] = p10[1]; mat[6] = p10[2]; mat[7] = p10[3];
+    mat[8] = p00[4]; mat[9] = p00[5]; mat[10] = p00[6]; mat[11] = p00[7];
+    mat[12] = p10[4]; mat[13] = p10[5]; mat[14] = p10[6]; mat[15] = p10[7];
+    FUN_001aaa38(param_5, mat, w);
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040ffc0);
+#endif
+
+#ifdef NON_MATCHING
+u32 FUN_004101d8(f32 param_1) {
+    if (param_1 < 1.0f) {
+        return 0;
+    }
+    u32 bits = *(u32*)&param_1;
+    return bits & ~(0x7FFFFFU >> (((bits >> 23) + 1) & 0x1F));
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004101d8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00410228(u32* param_1) {
+    for (u32 i = 0; i < 2; i++) {
+        FUN_00410290(param_1, i);
+    }
+    param_1[5] = 1;
+    param_1[7] = param_1[8];
+    param_1[6] = 0;
+    param_1[4] = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410228);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00410290(u32* param_1, s32 param_2) {
+    u32* rows = (u32*)param_1[param_2 + 2];
+    u32 (*fn)(void) = (u32 (*)(void))param_1[12];
+    u32 x = 0;
+    do {
+        u32* p0 = (u32*)rows[x];
+        u32* p = p0;
+        u32 y = 0;
+        do {
+            p[0] = fn();
+            p[1] = fn();
+            p[2] = fn();
+            p[3] = fn();
+            p += 4;
+            y++;
+        } while ((y >> (param_1[1] & 0x1F)) == 0);
+        p0[y * 4 + 0] = p0[0];
+        p0[y * 4 + 1] = p0[1];
+        p0[y * 4 + 2] = p0[2];
+        p0[y * 4 + 3] = p0[3];
+        x++;
+    } while ((x >> (param_1[0] & 0x1F)) == 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410290);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages2", func_00410378);
+
+#ifdef NON_MATCHING
+u8* FUN_00410380(u8* param_1) {
+    u8 dummy[32];
+    FUN_00279ab8(param_1);
+    *(u32*)(param_1 + 0x2C) = 0;
+    *(u32*)(param_1 + 0x30) = 0;
+    *(u32*)(param_1 + 0x34) = 0;
+    *(void**)(param_1 + 0x28) = D_00491EB8;
+    FUN_00471070(param_1 + 0x38, 0x4C7AE0, dummy);
+    *(u32*)(param_1 + 0x48) = 0;
+    *(u32*)(param_1 + 0x4C) = 0;
+    FUN_003287d8(param_1 + 0x50, 0xFF, 0xFF, 0xFF, 0xFF);
+    *(f32*)(param_1 + 0x58) = 0.5f;
+    *(f32*)(param_1 + 0x5C) = 0.7f;
+    *(u16*)(param_1 + 0x68) = 1;
+    *(u32*)(param_1 + 0x60) = 0;
+    *(u32*)(param_1 + 0x64) = 1;
+    u32* p = (u32*)(param_1 + 0x6C);
+    for (s32 i = 6; i >= 0; i--) {
+        p[0] = 0;
+        p[1] = 0;
+        p[3] = 0;
+        p += 4;
+    }
+    return param_1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410380);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00410448(u8* param_1, s32 param_2) {
+    *(void**)(param_1 + 0x28) = D_00491EB8;
+    for (s32 i = 0; i < 7; i++) {
+        u32* vec = (u32*)(param_1 + 0x6C + i * 0x10);
+        u32 count = (vec[1] - vec[0]) >> 2;
+        for (u32 j = 0; j < count; j++) {
+            u8* item = *(u8**)(vec[0] + j * 4);
+            if (item != NULL) {
+                void** vtbl = *(void***)(item + 0x24);
+                ((void (*)(void*, s32))vtbl[2])(item, 3);
+            }
+        }
+        vec[1] = vec[0];
+    }
+    for (s32 i = 6; i >= 0; i--) {
+        u32* vec = (u32*)(param_1 + 0x6C + i * 0x10);
+        if (vec[0] != 0) {
+            if ((vec[3] - vec[0]) < 0x101) {
+                FUN_0046fcf0((void*)vec[0]);
+            } else {
+                FUN_002bd1a8((void*)vec[0]);
+            }
+        }
+    }
+    u32 strBuf = *(u32*)(param_1 + 0x38);
+    if (strBuf != 0) {
+        if ((*(u32*)(param_1 + 0x44) - strBuf) < 0x101) {
+            FUN_0046fcf0((void*)strBuf);
+        } else {
+            FUN_002bd1a8((void*)strBuf);
+        }
+    }
+    FUN_00279b20(param_1, param_2);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410448);
+#endif
+
+void FUN_00411d88(u8* param_1);
+void FUN_00411f08(u8* param_1);
+
+#ifdef NON_MATCHING
+void FUN_00410608(u8* param_1) {
+    if (*(s32*)(param_1 + 0x34) != 0) {
+        FUN_00411d88(param_1);
+        FUN_00411f08(param_1);
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410608);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00410648(u8* param_1) {
+    if (*(s32*)(param_1 + 0x34) != 0) {
+        FUN_00411d88(param_1);
+        u32 c = *(u32*)(param_1 + 0x54);
+        u8 col[16];
+        FUN_00470e40(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
+        FUN_003f4020(col);
+        FUN_00411f08(param_1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410648);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004106b0(u8* param_1, s32 param_2, void* param_3, void* param_4, void* param_5) {
+    void* mem = FUN_002bd148(0x28);
+    s32 item = FUN_003156a0(mem, (s32)param_3, param_4, param_5);
+    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
+    u32 count = (vec[1] - vec[0]) >> 2;
+    for (u32 i = 0; i < count; i++) {
+        if (*(s32*)(vec[0] + i * 4) == item) {
+            return 1;
+        }
+    }
+    s32* end = (s32*)vec[1];
+    if (end == (s32*)vec[3]) {
+        s32 cur = end - (s32*)vec[0];
+        s32 add = cur != 0 ? cur : 1;
+        u32 newCap = (cur + add) * 4;
+        s32* newBuf = NULL;
+        if (newCap != 0) {
+            newBuf = newCap < 0x101 ? (s32*)FUN_0046fc98(newCap) : (s32*)FUN_002bd148(newCap);
+        }
+        s32* dst = newBuf;
+        if (end != (s32*)vec[0]) {
+            dst = (s32*)((u8*)FUN_0045cebc(newBuf, (void*)vec[0], (u8*)end - (u8*)vec[0]) + ((u8*)end - (u8*)vec[0]));
+        }
+        *dst++ = item;
+        if (vec[0] != 0) {
+            if ((vec[3] - vec[0]) < 0x101) {
+                FUN_0046fcf0((void*)vec[0]);
+            } else {
+                FUN_002bd1a8((void*)vec[0]);
+            }
+        }
+        vec[0] = (u32)newBuf;
+        vec[3] = (u32)newBuf + newCap;
+        vec[1] = (u32)dst;
+    } else {
+        if (end != NULL) {
+            *end = item;
+        }
+        vec[1] += 4;
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004106b0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004108c8(u8* param_1, s32 param_2) {
+    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
+    u32 count = (vec[1] - vec[0]) >> 2;
+    for (u32 i = 0; i < count; i++) {
+        u8* item = *(u8**)(vec[0] + i * 4);
+        if (item != NULL) {
+            void** vtbl = *(void***)(item + 0x24);
+            ((void (*)(void*, s32))vtbl[2])(item, 3);
+        }
+    }
+    vec[1] = vec[0];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004108c8);
+#endif
+
+s32 FUN_004109a0(u8* param_1) {
+    void* p = FUN_00471400();
+    u8* v = FUN_003b5ba8(p);
+    return *(u8**)(v + 0x3C) == param_1;
+}
+
+#ifdef NON_MATCHING
+void FUN_004109d8(u8* param_1, s32 param_2) {
+    if (*(s32*)(param_1 + 0x2C) != 0) {
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8(0);
+        }
+        FUN_002aef38(D_0048F3D0, *(s32*)(param_1 + 0x2C), param_2);
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004109d8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00410a40(u8* param_1, s32 param_2) {
+    if (*(s32*)(param_1 + 0x2C) == 0) {
+        return -1;
+    }
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8(0);
+    }
+    return FUN_002ae958(D_0048F3D0, *(s32*)(param_1 + 0x2C), param_2);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410a40);
+#endif
+
+static inline void FreeStr(u8* s[4]) {
+    if (s[0] != NULL) {
+        if ((u32)(s[2] - s[0]) < 0x101) {
+            FUN_0046fcf0(s[0]);
+        } else {
+            FUN_002bd1a8(s[0]);
+        }
+    }
+}
+
+static inline void AssignCStr(u8* s[4], const char* cstr) {
+    u32 len = FUN_0045d680((s32)cstr);
+    u32 curLen = (u32)(s[1] - s[0]);
+    if (curLen < len) {
+        if (curLen != 0) {
+            FUN_0045ce10(s[0], (s32)cstr, curLen);
+        }
+        const char* rest = cstr + curLen;
+        u32 rem = len - curLen;
+        if (rem != 0) {
+            if ((u32)(s[2] - s[0]) - 1 < curLen + rem) {
+                u32 add = rem > curLen ? rem : curLen;
+                u32 cap = curLen + add + 1;
+                u8* nb = cap < 0x101 ? (u8*)FUN_0046fc98(cap) : (u8*)FUN_002bd148(cap);
+                u8* dst = nb;
+                if (curLen != 0) {
+                    dst = (u8*)FUN_0045cebc(nb, s[0], curLen) + curLen;
+                }
+                dst = (u8*)FUN_0045cebc(dst, (void*)rest, rem) + rem;
+                *dst = 0;
+                FreeStr(s);
+                s[0] = nb;
+                s[1] = dst;
+                s[2] = nb + cap;
+            } else {
+                if (rem > 1) {
+                    FUN_0045cebc(s[1] + 1, (void*)(rest + 1), rem - 1);
+                }
+                s[1][rem] = 0;
+                s[1][0] = *rest;
+                s[1] += rem;
+            }
+        }
+    } else {
+        if (len != 0) {
+            FUN_0045ce10(s[0], (s32)cstr, len);
+        }
+        u8* p = s[0] + len;
+        if (p != s[1]) {
+            FUN_0045cebc(p, s[1], 1);
+            s[1] -= (s[1] - p);
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00410ab0(u8* param_1, s32 param_2) {
+    if (FUN_00279ba0(param_1) == 0) {
+        return 0;
+    }
+    u8* str1[4];
+    u8* str2[4];
+    u8* tmp[4];
+    u8 dummy[16];
+    FUN_003e29f8(str1, 0x8E, 0);
+    s32 node = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    while (node != 0) {
+        FUN_003e29f8(str1, 0xB4, 0);
+        s32 attr = FUN_00387e40(node, str1[0]);
+        FreeStr(str1);
+        FUN_00471070(str1, attr, dummy);
+        s32 cat = FUN_003e15e0(str1);
+        FreeStr(str1);
+        FUN_003e29f8(str1, 0x8F, 0);
+        s32 child = FUN_00387ad0(node, str1[0]);
+        FreeStr(str1);
+        if (child != 0) {
+            do {
+                FUN_00471070(str1, 0x4C7AE0, dummy);
+                FUN_00471070(str2, 0x4C7AE0, dummy);
+                FUN_003e29f8(tmp, 0xAD, 0);
+                s32 a = FUN_00387e40(child, tmp[0]);
+                FreeStr(tmp);
+                FUN_00471070(tmp, a, dummy);
+                s32 id = FUN_003e1870(tmp);
+                FreeStr(tmp);
+                s32 lbl = FUN_00387e40(child, (const void*)0x4C7B60);
+                if (lbl != 0) {
+                    AssignCStr(str1, (const char*)lbl);
+                }
+                s32 lbl2 = FUN_00387e40(child, (const void*)0x4C7B68);
+                if (lbl2 != 0) {
+                    AssignCStr(str2, (const char*)lbl2);
+                }
+                FUN_004106b0(param_1, cat, (void*)id, str1, str2);
+                FUN_003e29f8(tmp, 0x8F, 0);
+                child = FUN_00387c38(child, tmp[0]);
+                FreeStr(tmp);
+                FreeStr(str2);
+                FreeStr(str1);
+            } while (child != 0);
+        }
+        FUN_003e29f8(str1, 0x8E, 0);
+        node = FUN_00387c38(node, str1[0]);
+        FreeStr(str1);
+    }
+    FUN_003e29f8(str1, 0x90, 0);
+    s32 n90 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n90 != 0) {
+        FUN_003e29f8(str1, 0xAD, 0);
+        s32 a = FUN_00387e40(n90, str1[0]);
+        FreeStr(str1);
+        if (a != 0) {
+            FUN_00471070(str1, a, dummy);
+            *(s32*)(param_1 + 0x2C) = FUN_003e20a0(str1);
+            FreeStr(str1);
+        }
+        s32 b = FUN_00387e40(n90, (const void*)0x4C7B70);
+        if (b != 0) {
+            FUN_00471070(str1, b, dummy);
+            *(s32*)(param_1 + 0x30) = FUN_003e26d8(str1);
+            FreeStr(str1);
+        }
+    }
+    FUN_003e29f8(str1, 0x91, 0);
+    s32 n91 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n91 != 0) {
+        FUN_003e29f8(str1, 0xAD, 0);
+        s32 a = FUN_00387e40(n91, str1[0]);
+        s32 v = FUN_004605f0(a);
+        FreeStr(str1);
+        *(u32*)(param_1 + 0x34) = (u32)(v != 0);
+    }
+    FUN_003e29f8(str1, 0x92, 0);
+    s32 n92 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n92 != 0) {
+        *(s32*)(param_1 + 0x48) = FUN_004605f0(FUN_00387e40(n92, (const void*)0x4C7B78));
+        *(s32*)(param_1 + 0x4C) = FUN_004605f0(FUN_00387e40(n92, (const void*)0x4C7B80));
+    }
+    FUN_003e29f8(str1, 0x93, 0);
+    s32 n93 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n93 != 0) {
+        FUN_003e29f8(str1, 0xAD, 0);
+        s32 a = FUN_00387e40(n93, str1[0]);
+        FreeStr(str1);
+        if (a != 0) {
+            FUN_00471070(str1, a, dummy);
+            AssignCStr((u8**)(param_1 + 0x38), (const char*)str1[0]);
+            FreeStr(str1);
+        }
+    }
+    FUN_003e29f8(str1, 0x94, 0);
+    s32 n94 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n94 != 0) {
+        u8 c[4];
+        FUN_003287d8(c,
+            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B88)),
+            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B90)),
+            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7B98)),
+            (u8)FUN_004605f0(FUN_00387e40(n94, (const void*)0x4C7BA0)));
+        *(u32*)(param_1 + 0x50) = *(u32*)c;
+    }
+    FUN_003e29f8(str1, 0x95, 0);
+    s32 n95 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n95 != 0) {
+        u8 c[4];
+        FUN_003287d8(c,
+            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B88)),
+            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B90)),
+            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7B98)),
+            (u8)FUN_004605f0(FUN_00387e40(n95, (const void*)0x4C7BA0)));
+        *(u32*)(param_1 + 0x54) = *(u32*)c;
+    }
+    FUN_003e29f8(str1, 0x96, 0);
+    s32 n96 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n96 != 0) {
+        f32 sx = 0.5f, sy = 0.7f;
+        s32 ax = FUN_00387e40(n96, (const void*)0x4C7BA8);
+        if (ax != 0) sx = FUN_004453a8((void*)FUN_004605d0(ax));
+        s32 ay = FUN_00387e40(n96, (const void*)0x4C7BB0);
+        if (ay != 0) sy = FUN_004453a8((void*)FUN_004605d0(ay));
+        *(f32*)(param_1 + 0x58) = sx;
+        *(f32*)(param_1 + 0x5C) = sy;
+    }
+    FUN_003e29f8(str1, 0x97, 0);
+    s32 n97 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n97 != 0) {
+        s16 v = 1;
+        FUN_003e29f8(str1, 0xAD, 0);
+        s32 a = FUN_00387e40(n97, str1[0]);
+        FreeStr(str1);
+        if (a != 0) {
+            FUN_003e29f8(tmp, 0xAD, 0);
+            v = (s16)FUN_004605f0(FUN_00387e40(n97, tmp[0]));
+            FreeStr(tmp);
+        }
+        *(s16*)(param_1 + 0x68) = v;
+    }
+    FUN_003e29f8(str1, 0x98, 0);
+    s32 n98 = FUN_00387ad0(param_2, str1[0]);
+    FreeStr(str1);
+    if (n98 != 0) {
+        s32 h = FUN_00387e40(n98, (const void*)0x4C7BB8);
+        if (h != 0) *(s32*)(param_1 + 0x60) = FUN_004605f0(h);
+        s32 v = FUN_00387e40(n98, (const void*)0x4C7BC8);
+        if (v != 0) *(s32*)(param_1 + 0x64) = FUN_004605f0(v);
+    }
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410ab0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00411d88(u8* param_1) {
+    FUN_003f4000(*(s16*)(param_1 + 0x68));
+    FUN_003f3c30();
+    u8 rect[16];
+    FUN_0017a818((f32)*(s32*)(param_1 + 0x10), (f32)*(s32*)(param_1 + 0x14),
+                 (f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x18)),
+                 (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x1C)), rect);
+    FUN_003f4050(rect);
+    u32 c = *(u32*)(param_1 + 0x50);
+    u8 col[16];
+    FUN_00470e40(col, (u8)c, (u8)(c >> 8), (u8)(c >> 16), (u8)(c >> 24));
+    FUN_003f4020(col);
+    FUN_003f40b0(*(f32*)(param_1 + 0x5C));
+    if (*(s32*)(param_1 + 0x60) == 2) {
+        FUN_003f41e0(4);
+    } else if (*(s32*)(param_1 + 0x60) == 1) {
+        FUN_003f41e0(2);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00411d88);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00411e70(u8* param_1, s32 param_2) {
+    u32* vec = (u32*)(param_1 + 0x6C + param_2 * 0x10);
+    u32 count = (vec[1] - vec[0]) >> 2;
+    for (u32 i = 0; i < count; i++) {
+        FUN_003157e0(*(s32*)(vec[0] + i * 4));
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00411e70);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00411f08(u8* param_1) {
+    FUN_003f4000(*(s16*)(param_1 + 0x68));
+    FUN_003f41e0(4);
+    f32 x = (f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48));
+    f32 y = (f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C));
+    u8 rect[16];
+    FUN_0017a818(x - (f32)*(s32*)(param_1 + 0x18), y, x, y + (f32)*(s32*)(param_1 + 0x1C), rect);
+    u8* pcol = (u8*)FUN_003f4040();
+    u8 col[4];
+    col[0] = pcol[0]; col[1] = pcol[1]; col[2] = pcol[2]; col[3] = pcol[3];
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 text = FUN_003fb1a8(D_0048A2A0, *(void**)(param_1 + 0x38));
+    FUN_003f3d88(text, *(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x48),
+                 *(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x4C), col, rect, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00411f08);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00412010(s32 param_1, s32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        FUN_003287d8((void*)0x7173F0, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_003287d8((void*)0x7173F8, 0xFF, 0xFF, 0xFF, 0xFF);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412010);
+#endif
+
+void FUN_00412068(void) {
+    FUN_00412010(1, 0xFFFF);
+}
+
+#ifdef NON_MATCHING
+void FUN_00412088(u8* param_1) {
+    switch (*(s32*)(param_1 + 0x550)) {
+        case 8:
+        case 9:
+        case 0xC:
+        case 0xD:
+        case 0xF:
+            *(u64*)(param_1 + 0x1D0) |= 0x800000000000ULL;
+            break;
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412088);
+#endif
+
+static inline void* CreatePedForScript(s32 pedType, s32 modelId) {
+    if (pedType == 0xB) {
+        if (modelId == 6) pedType = 4;
+    } else if (pedType > 0xB) {
+        if (pedType == 0xD) {
+            if (modelId == 0x11) pedType = modelId;
+        } else if (pedType < 0xD) {
+            if (modelId == 0x10) pedType = modelId;
+        } else if (pedType == 0x77) {
+            if (modelId == 6) pedType = modelId;
+        }
+    } else if (pedType == 9) {
+        if (modelId == 6) pedType = 2;
+    } else if (pedType == 8) {
+        if (modelId == 6) pedType = 0;
+    } else if (pedType >= 10) {
+        if (modelId == 6) pedType = 1;
+    }
+    if (pedType < 0xB && modelId == 6) {
+        return FUN_00324d08(FUN_001eec40(0x950), pedType, 0);
+    }
+    if ((u32)(modelId - 0x10) < 2) {
+        return FUN_00408f90(FUN_001eec40(0x920), pedType);
+    }
+    return FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
+}
+
+static inline void ResetPedRotationAndSetPos(u8* ped, f32 x, f32 y, f32 z) {
+    FUN_00472688(x, y, z, ped);
+    f32* m = (f32*)ped;
+    f32 px = m[12], py = m[13], pz = m[14];
+    f32 sx = FUN_0044a0e0(0.0f), cx = FUN_0044a2d0(0.0f);
+    f32 sy = FUN_0044a0e0(0.0f), cy = FUN_0044a2d0(0.0f);
+    f32 sz = FUN_0044a0e0(0.0f), cz = FUN_0044a2d0(0.0f);
+    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
+    m[6] = cx;
+    m[1] = cz * sy + sz * cx * cy;
+    m[0] = sz * sy - cz * cx * cy;
+    m[4] = -cz * sx;
+    m[8] = sz * cy + cz * cx * sy;
+    m[9] = cz * cy - sz * cx * sy;
+    m[2] = -sx * cy;
+    m[10] = sx * sy;
+    m[5] = sz * sx;
+    m[12] = px; m[13] = py; m[14] = pz;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004120d8(u8* script) {
+    CollectParameters(script, 5);
+    u8* ped = (u8*)CreatePedForScript(PARAM_I(1), PARAM_I(0));
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1C8) &= ~0x0200000000040000ULL;
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    f32 pos[4];
+    pos[0] = PARAM_F(2);
+    pos[1] = PARAM_F(3);
+    pos[2] = PARAM_F(4);
+    if (pos[2] == -100.0f || pos[2] <= -250.0f) {
+        pos[2] = FUN_00196778(pos[0], pos[1]);
+    }
+    pos[2] += 1.0f;
+    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    FUN_0025a428(pos, ped, script);
+    if (script[0x20A] != 0) {
+        *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+    }
+    FUN_0018f8f8(ped);
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004120d8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412540(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && FUN_0020c310(ped) == 0) {
+        FUN_0025add8(ped);
+        if (script[0x20A] != 0) {
+            FUN_00253de0(0x50C970, PARAM_I(0), 2, script, 0);
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412540);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004125e0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        ent = *(u8**)(ped + 0x480);
+    }
+    PARAM_F(0) = *(f32*)(ent + 0x30);
+    PARAM_F(1) = *(f32*)(ent + 0x34);
+    PARAM_F(2) = *(f32*)(ent + 0x38);
+    StoreParameters(script, 3);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004125e0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004126b0(f32 x, f32 y, f32 z, u8* script, u8* ped, s32 unused, s32 noOffset) {
+    u8* veh = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        veh = *(u8**)(ped + 0x480);
+    }
+    if (veh != NULL) {
+        if (noOffset == 0) {
+            z += FUN_003c4b08(veh);
+        }
+        f32 pos[4] = { x, y, z, 0.0f };
+        void** vtbl = *(void***)(veh + 0x5C);
+        ((void (*)(void*, f32*))vtbl[15])(veh, pos);
+        FUN_0025a428(pos, veh, script);
+        return;
+    }
+    if (noOffset == 0) {
+        z += FUN_003c4b08(ped);
+    }
+    f32 pos[4] = { x, y, z, 0.0f };
+    void** vtbl = *(void***)(ped + 0x5C);
+    ((void (*)(void*, f32*))vtbl[15])(ped, pos);
+    FUN_0025a428(pos, ped, script);
+    u16 nFollowers = *(u16*)(ped + 0x77A);
+    if (nFollowers != 0) {
+        for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
+            u8* f = *(u8**)(ped + 0x6F8 + i * 4);
+            if (FUN_0020c310(ped) == 0) {
+                if (*(u8**)(f + 0x2A4) == ped && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                    f32 p2[4] = { x, y, z, 0.0f };
+                    void** fv = *(void***)(f + 0x5C);
+                    ((void (*)(void*, f32*))fv[15])(f, p2);
+                    FUN_0027b5d8(f);
+                }
+            } else if (*(u8**)(f + 0x8A0) == ped && *(s32*)(f + 0x8A4) == 0xF && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                f32 p2[4];
+                FUN_0040f810(p2, f);
+                FUN_0025a428(p2, f, script);
+                s32 hit = 0;
+                f32 gz = FUN_001967f8(p2[0], p2[1], p2[2] + 1.0f, &hit);
+                if (hit != 0) {
+                    p2[2] = gz + 1.0f;
+                    if (FUN_0018fc88(p2, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
+                        void** fv = *(void***)(f + 0x5C);
+                        ((void (*)(void*, f32*))fv[15])(f, p2);
+                    }
+                }
+            } else if (*(u8**)(f + 0x2A4) == ped && ((*(u64*)(f + 0xE8) & 0x4000000000000000ULL) == 0)) {
+                f32 p2[4];
+                if (*(s32*)(f + 0x2A8) == 0) {
+                    p2[0] = *(f32*)(ped + 0x30) + *(f32*)(f + 0x30);
+                    p2[1] = *(f32*)(ped + 0x34) + *(f32*)(f + 0x34);
+                    p2[2] = *(f32*)(ped + 0x38) + *(f32*)(f + 0x38);
+                } else {
+                    FUN_0040f810(p2, f);
+                }
+                FUN_0025a428(p2, f, script);
+                s32 hit = 0;
+                f32 gz = FUN_001967f8(p2[0], p2[1], p2[2] + 1.0f, &hit);
+                if (hit != 0) {
+                    p2[2] = gz + 1.0f;
+                    if (FUN_0018fc88(p2, ped + 0x30, 1, 0, 0, 1, 0, 0) != 0) {
+                        void** fv = *(void***)(f + 0x5C);
+                        ((void (*)(void*, f32*))fv[15])(f, p2);
+                    }
+                }
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004126b0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412ae0(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x = PARAM_F(1);
+    f32 y = PARAM_F(2);
+    f32 z = PARAM_F(3);
+    f32 pos[4] = { x, y, z, 0.0f };
+    FUN_0010d138(pos, 0);
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    FUN_004126b0(x, y, z, script, ped, (s32)(script + 0x20F), 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412ae0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412be0(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x = PARAM_F(1);
+    f32 y = PARAM_F(2);
+    f32 z = PARAM_F(3);
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    FUN_004126b0(x, y, z, script, ped, (s32)(script + 0x20F), 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412be0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412cc0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool dead = false;
+    if (ped != NULL) {
+        if (FUN_0020c310(ped) == 0) {
+            s32 st = *(s32*)(ped + 0x8C4);
+            if (st != 0x3A && st != 0x39) {
+                dead = true;
+            }
+        } else {
+            u8* info = FUN_00237fb0(ped);
+            dead = (info[0xE0] != 1);
+        }
+    }
+    UpdateCompareFlag(script, dead);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412cc0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412dd8(u8* script) {
+    CollectParameters(script, 6);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0) {
+        u8* veh = *(u8**)(ped + 0x480);
+        if (FUN_003d0370(veh) == 0 && veh != NULL) {
+            ent = veh;
+        }
+    }
+    bool res = FUN_003a61b0(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), ent) != 0;
+    UpdateCompareFlag(script, res);
+    if (PARAM_I(5) != 0) {
+        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, (s32)(script + *(s32*)(script + 0x10)));
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412dd8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00412f40(u8* script) {
+    CollectParameters(script, 8);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0) {
+        u8* veh = *(u8**)(ped + 0x480);
+        if (FUN_003d0370(veh) == 0 && veh != NULL) {
+            ent = veh;
+        }
+    }
+    bool res = FUN_003a6238(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), PARAM_F(5), PARAM_F(6), ent) != 0;
+    UpdateCompareFlag(script, res);
+    if (PARAM_I(7) != 0) {
+        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(4), PARAM_F(5), (PARAM_F(3) + PARAM_F(6)) * 0.5f, (s32)(script + *(s32*)(script + 0x10)));
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00412f40);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004130c0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        veh = *(u8**)(ped + 0x480);
+    }
+    s32 vh = FUN_00478928(D_00487A98, veh);
+    if (vh != D_004CD3C0 && script[0x20A] != 0) {
+        u8* oldVeh = GetVehicle(D_004CD3C0);
+        if (oldVeh != NULL) {
+            FUN_0043b4e0(oldVeh);
+            if (oldVeh[0x264] == 2 && D_004CD3BD != 0) {
+                oldVeh[0x264] = 1;
+                *(u64*)(oldVeh + 0x260) &= ~0x80000000000ULL;
+                D_0048A96C++;
+                D_0048A974--;
+                FUN_00253de0(0x50C970, D_004CD3C0, 1, script, 0);
+            }
+        }
+        u8 createdBy = veh[0x264];
+        D_004CD3C0 = vh;
+        if (createdBy == 2 || createdBy == 4) {
+            D_004CD3BD = 0;
+        } else if (createdBy == 1) {
+            veh[0x264] = 2;
+            D_0048A96C--;
+            D_004CD3BD = 1;
+            D_0048A974++;
+            FUN_00253d80(0x50C970, D_004CD3C0, 1, script);
+        } else if (createdBy == 3) {
+            veh[0x264] = 2;
+            D_0048A978--;
+            D_004CD3BD = 1;
+            D_0048A974++;
+            FUN_00253d80(0x50C970, D_004CD3C0, 1, script);
+        }
+    }
+    PARAM_I(0) = D_004CD3C0;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004130c0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413310(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    u8* pv = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        pv = *(u8**)(ped + 0x480);
+    }
+    UpdateCompareFlag(script, pv != NULL && pv == veh);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413310);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413420(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* pv = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        pv = *(u8**)(ped + 0x480);
+    }
+    bool res = false;
+    if (pv != NULL) {
+        res = (*(s16*)(pv + 0x56) == PARAM_I(1));
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413420);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413520(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (FUN_00219d50(ped) != 0) {
+        res = (*(u8**)(ped + 0x480) != NULL);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413520);
+#endif
+
+s32 FUN_00413600(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_00200268(ped, PARAM_I(1), PARAM_I(2));
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00413660(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = true;
+    if (ped != NULL) {
+        if (FUN_0020c310(ped) == 0) {
+            s32 st = *(s32*)(ped + 0x8C4);
+            if (st != 0x3A && st != 0x39 && *(s32*)(ped + 0x8A4) != 0x26) {
+                res = false;
+            }
+        } else {
+            u8* info = FUN_00237fb0(ped);
+            res = (info[0xE0] == 1);
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413660);
+#endif
+
+s32 FUN_00413780(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u32*)(ped + 0x2AC) |= PARAM_U(1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004137e8(u8* script) {
+    CollectParameters(script, 3);
+    u8* veh = GetVehicle(PARAM_I(0));
+    u8* ped = (u8*)CreatePedForScript(PARAM_I(2), PARAM_I(1));
+    if (ped == NULL) {
+        PARAM_I(0) = -1;
+        StoreParameters(script, 1);
+        return 0;
+    }
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    u64 flags = *(u64*)(ped + 0x1C8);
+    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
+        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    }
+    f32 pos[4];
+    pos[0] = *(f32*)(veh + 0x30);
+    pos[1] = *(f32*)(veh + 0x34);
+    pos[2] = *(f32*)(veh + 0x38);
+    pos[3] = *(f32*)(veh + 0x3C);
+    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    FUN_002195d8(ped, veh);
+    FUN_003f3918(veh, ped);
+    FUN_00219cb8(ped, 1);
+    FUN_00219340(ped, 0x37);
+    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+    if (*(s32*)(veh + 0x354) != 1 && *(s32*)(veh + 0x354) != 2) {
+        veh[0x215] = 1;
+    }
+    *(u64*)(veh + 0x260) |= 0x100000000000ULL;
+    *(u64*)(ped + 0x48) &= ~0x200ULL;
+    FUN_0030aac8(ped, veh, 1);
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    FUN_0018f8f8(ped);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004137e8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413cd0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 zoneOff;
+    CollectParameters(script, 1);
+    zoneOff = PARAM_I(0);
+    if (zoneOff != 0) {
+        zoneOff = D_0048741C + zoneOff;
+    }
+    u16 zidx = FUN_003675c0(D_00488C60, zoneOff, 0);
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        ent = *(u8**)(ped + 0x480);
+    }
+    f32 pos[4];
+    pos[0] = *(f32*)(ent + 0x30);
+    pos[1] = *(f32*)(ent + 0x34);
+    pos[2] = *(f32*)(ent + 0x38);
+    pos[3] = *(f32*)(ent + 0x3C);
+    s32 zone = FUN_00368230(D_00488C60, zidx);
+    UpdateCompareFlag(script, FUN_00367528(D_00488C60, pos, zone) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413cd0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413e60(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        ent = *(u8**)(ped + 0x480);
+    }
+    f32 x = *(f32*)(ent + 0x10);
+    f32 y = *(f32*)(ent + 0x14);
+    f32 ang = 0.0f;
+    if (-x != 0.0f || y != 0.0f) {
+        ang = FUN_0044a648(-x, y);
+    }
+    f32 deg = ang * 57.295776f;
+    if (deg < 0.0f) deg += 360.0f;
+    if (deg > 360.0f) deg -= 360.0f;
+    PARAM_F(0) = deg;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413e60);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00413fa0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        veh = *(u8**)(ped + 0x480);
+    }
+    if (veh == NULL) {
+        f32 rad = PARAM_F(1) * 0.017453294f;
+        *(f32*)(ped + 0x8E4) = rad;
+        *(f32*)(ped + 0x8E0) = rad;
+        FUN_003a60c8(rad, ped);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00413fa0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00414038(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    void* obj = GetObject(PARAM_I(1));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        ent = *(u8**)(ped + 0x480);
+    }
+    UpdateCompareFlag(script, FUN_0034aa58(ent, obj) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414038);
+#endif
+
+s32 FUN_00414150(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_00200358(ped, PARAM_I(1), PARAM_I(2));
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004141b0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(f32*)(ped + 0x4E4) > (f32)PARAM_I(1));
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004141b0);
+#endif
+
+s32 FUN_004142a8(u8* script, s32 param_2) {
+    FUN_00258258(script, param_2, script + 0x10);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004142c8(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 slot = FUN_001ffe90(ped, PARAM_I(1), PARAM_I(2), 1);
+    FUN_00200168(ped, slot);
+    bool inVeh = false;
+    if (FUN_00219d50(ped) != 0) {
+        inVeh = (*(u8**)(ped + 0x480) != NULL);
+    }
+    if ((*(u64*)(ped + 0x1D8) & 0x100000000ULL) == 0) {
+        if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL &&
+            FUN_003e9520(*(u8**)(ped + 0x480), ped) != 0) {
+            u8* info = FUN_00407120(*(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578));
+            FUN_001ffc90(ped, *(s32*)(info + 0x60));
+        } else if (!inVeh && FUN_0020c310(ped) == 0) {
+            FUN_00407120(*(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578));
+            s32 anim = FUN_002cea98(ped + (s8)ped[0x789] * 0x1C + 0x574);
+            FUN_00219418(ped, 0);
+            FUN_001eff60(ped);
+            FUN_00178750(*(s32*)(ped + 0x50));
+            s32 st = (anim == 0) ? 0 : 0x21;
+            *(s32*)(ped + 0x308) = st;
+            FUN_00215928(ped, *(s32*)(ped + 0x50), st, 6);
+        }
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004142c8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00414488(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        FUN_00200168(ped, 0);
+        if (*(s32*)(ped + 0x8C4) != 0x37) {
+            FUN_001787e8(*(s32*)(ped + 0x50), 6);
+            if (*(s32*)(ped + 0x308) != 0) {
+                FUN_00219418(ped, 0);
+                FUN_001eff60(ped);
+                FUN_00178750(*(s32*)(ped + 0x50));
+                *(s32*)(ped + 0x308) = 0;
+                FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+            }
+        }
+    } else {
+        for (u32 i = 0; i < 10; i++) {
+            if (*(s32*)(ped + 0x578 + i * 0x1C) == PARAM_I(1)) {
+                FUN_00200168(ped, i);
+            }
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414488);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004145a0(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* ent = ped;
+    u8* veh = NULL;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        veh = *(u8**)(ped + 0x480);
+        ent = veh;
+    }
+    f32 ang = FUN_0044a648(*(f32*)(ent + 0x34) - PARAM_F(2), *(f32*)(ent + 0x30) - PARAM_F(1));
+    if (ang < 0.0f) ang += 6.2831855f;
+    ang += 1.5707964f;
+    if (ang > 6.2831855f) ang -= 6.2831855f;
+    if (veh == NULL) {
+        *(f32*)(ped + 0x8E0) = ang;
+        *(f32*)(ped + 0x8E4) = ang;
+        FUN_003a60c8(ang, ped);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004145a0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00414718(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        FUN_0025aee0(ped, 0, script);
+        if (script[0x20A] != 0) {
+            FUN_00253de0(0x50C970, PARAM_I(0), 2, script, 0);
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414718);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004147a0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        FUN_00219590(ped, 2);
+        FUN_00253de0(0x50C970, PARAM_I(0), 2, script, 0);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004147a0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00414820(u8* script) {
+    CollectParameters(script, 4);
+    u8* veh = GetVehicle(PARAM_I(0));
+    u8* ped = (u8*)CreatePedForScript(PARAM_I(2), PARAM_I(1));
+    if (ped == NULL) {
+        PARAM_I(0) = -1;
+        StoreParameters(script, 1);
+        return 0;
+    }
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    u64 flags = *(u64*)(ped + 0x1C8);
+    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
+        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    }
+    f32 pos[4];
+    pos[0] = *(f32*)(veh + 0x30);
+    pos[1] = *(f32*)(veh + 0x34);
+    pos[2] = *(f32*)(veh + 0x38);
+    pos[3] = *(f32*)(veh + 0x3C);
+    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    FUN_0018f8f8(ped);
+    if (PARAM_I(3) < 0) {
+        FUN_003e87c0(veh, ped);
+    } else {
+        FUN_003e8930(veh, ped, (u8)PARAM_I(3));
+    }
+    FUN_002195d8(ped, veh);
+    FUN_00219cb8(ped, 1);
+    FUN_00219340(ped, 0x37);
+    *(u64*)(ped + 0x48) &= ~0x200ULL;
+    FUN_0030aac8(ped, veh, 0);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414820);
+#endif
+
+s32 FUN_00414ce8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    FUN_003bb670(ped1, 0x1D, ped2);
+    return 0;
+}
+
+s32 FUN_00414d60(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_00181ed8(ped);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00414db0(u8* script) {
+    CollectParameters(script, 4);
+    f32 pos[4] = { PARAM_F(1), PARAM_F(2), PARAM_F(3), 0.0f };
+    FUN_003ab898((u16)PARAM_I(0), pos);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414db0);
+#endif
+
+s32 FUN_00414e18(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u32*)(ped + 0x2AC) = 0;
+    FUN_001fa430(ped, NULL);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00414e70(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    u8* e1 = ped1;
+    u8* veh1 = NULL;
+    if (FUN_00219d50(ped1) != 0 && *(u8**)(ped1 + 0x480) != NULL) {
+        veh1 = *(u8**)(ped1 + 0x480);
+        e1 = veh1;
+    }
+    u8* e2 = ped2;
+    if (FUN_00219d50(ped2) != 0 && *(u8**)(ped2 + 0x480) != NULL) {
+        e2 = *(u8**)(ped2 + 0x480);
+    }
+    f32 ang = FUN_0044a648(*(f32*)(e1 + 0x34) - *(f32*)(e2 + 0x34), *(f32*)(e1 + 0x30) - *(f32*)(e2 + 0x30));
+    if (ang < 0.0f) ang += 6.2831855f;
+    ang += 1.5707964f;
+    if (ang > 6.2831855f) ang -= 6.2831855f;
+    if (veh1 == NULL) {
+        *(f32*)(ped1 + 0x8E0) = ang;
+        *(f32*)(ped1 + 0x8E4) = ang;
+        FUN_003a60c8(ang, ped1);
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00414e70);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415038(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        if (FUN_00219d50(ped) == 0 || *(u8**)(ped + 0x480) == NULL) {
+            FUN_0020a3b8(4.0f, 0, ped, 0x10, 0);
+        } else {
+            FUN_0020a818(ped);
+            if (FUN_0020c310(ped) == 0) {
+                void** vtbl = *(void***)(ped + 0x5C);
+                ((void (*)(void*))vtbl[21])(ped);
+            }
+        }
+    } else {
+        *(f32*)(ped + 0x4E4) = (f32)PARAM_I(1);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415038);
+#endif
+
+s32 FUN_00415118(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = (s32)*(f32*)(ped + 0x4E4);
+    StoreParameters(script, 1);
+    return 0;
+}
+
+s32 FUN_00415190(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    FUN_001f0d68(ped1, ped2, 1, 1, 0);
+    FUN_00203a70(ped1, 60000);
+    *(u64*)(ped1 + 0x1C8) |= 0x40ULL;
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00415230(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u64*)(ped + 0x1C8) &= ~0x40ULL;
+    FUN_001f0e48(ped);
+    *(u64*)(ped + 0x1C8) &= ~0x20ULL;
+    if (*(s32*)(ped + 0x8C4) == 3 || *(s32*)(ped + 0x8C4) == 2) {
+        FUN_00392f10(ped);
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415230);
+#endif
+
+s32 FUN_004152c0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_001eedf0(ped, PARAM_I(1));
+    return 0;
+}
+
+s32 FUN_00415320(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s32*)(ped + 0x308) = PARAM_I(1);
+    *(u64*)(ped + 0x1D0) &= ~0x0010000000000000ULL;
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004153a8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x40000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004153a8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415438(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, FUN_0025acc0(ped, script) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415438);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415510(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x48) &= ~0x40000000ULL;
+    } else {
+        *(u64*)(ped + 0x48) |= 0x40000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415510);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415590(u8* script) {
+    CollectParameters(script, 6);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) *(u64*)(ped + 0x48) &= ~0x04000000ULL; else *(u64*)(ped + 0x48) |= 0x04000000ULL;
+    if (PARAM_I(2) == 0) *(u64*)(ped + 0x48) &= ~0x08000000ULL; else *(u64*)(ped + 0x48) |= 0x08000000ULL;
+    if (PARAM_I(3) == 0) *(u64*)(ped + 0x48) &= ~0x00040000ULL; else *(u64*)(ped + 0x48) |= 0x00040000ULL;
+    if (PARAM_I(4) == 0) *(u64*)(ped + 0x48) &= ~0x10000000ULL; else *(u64*)(ped + 0x48) |= 0x10000000ULL;
+    if (PARAM_I(5) == 0) *(u64*)(ped + 0x48) &= ~0x20000000ULL; else *(u64*)(ped + 0x48) |= 0x20000000ULL;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415590);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004156d0(u8* script) {
+    CollectParameters(script, 1);
+    f32* ped = (f32*)GetPed(PARAM_I(0));
+    s16 mi = *(s16*)((u8*)ped + 0x56);
+    s32 col = *(s32*)(*(s32*)(mi * 4 + D_00486518) + 0x14);
+    f32* off = (f32*)col;
+    f32 center[4];
+    center[0] = ped[0] * off[0] + ped[4] * off[1] + ped[8] * off[2] + ped[12];
+    center[1] = ped[1] * off[0] + ped[5] * off[1] + ped[9] * off[2] + ped[13];
+    center[2] = ped[2] * off[0] + ped[6] * off[1] + ped[10] * off[2] + ped[14];
+    bool vis = FUN_003816f8(*(s32*)(col + 0xC), 0x6F44D0, center, 0x6F4F70) != 0;
+    UpdateCompareFlag(script, vis);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004156d0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004158b0(u8* script) {
+    CollectParameters(script, 6);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (*(u64*)(ped + 0x1C8) & 0x800000ULL) {
+        res = FUN_003a61b0(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), ped) != 0;
+    }
+    UpdateCompareFlag(script, res);
+    if (PARAM_I(5) != 0) {
+        FUN_0025a810(PARAM_F(1), PARAM_F(2), PARAM_F(3), PARAM_F(4), -100.0f, (s32)(script + *(s32*)(script + 0x10)));
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004158b0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004159f8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = *(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578) == PARAM_I(1);
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004159f8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415ae8(u8* script) {
+    CollectParameters(script, 7);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
+            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
+            FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
+            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
+            crime = FUN_004701b8(D_00487A94, ped);
+            D_004CD3E0 = crime;
+            FUN_00219590(ped, 2);
+            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            if (script[0x20A] != 0) {
+                FUN_00253d80(0x50C970, crime, 2, script);
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415ae8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00415d68(u8* script) {
+    CollectParameters(script, 1);
+    s32 zoneOff = PARAM_I(0);
+    if (zoneOff != 0) {
+        zoneOff = D_0048741C + zoneOff;
+    }
+    u16 zidx = FUN_003675c0(D_00488C60, zoneOff, 0);
+    s32 zone = FUN_00368230(D_00488C60, zidx);
+    CollectParameters(script, 3);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
+            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
+            FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
+            (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
+            *(s32*)(ped + 0x2A4) == 0) {
+            f32 pos[4];
+            pos[0] = *(f32*)(ped + 0x30);
+            pos[1] = *(f32*)(ped + 0x34);
+            pos[2] = *(f32*)(ped + 0x38);
+            pos[3] = *(f32*)(ped + 0x3C);
+            if (FUN_00367528(D_00488C60, pos, zone) != 0 &&
+                pos[2] >= ppos[2] - 5.0f && pos[2] <= ppos[2] + 5.0f) {
+                crime = FUN_004701b8(D_00487A94, ped);
+                D_004CD3E0 = crime;
+                FUN_00219590(ped, 2);
+                *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+                if (script[0x20A] != 0) {
+                    FUN_00253d80(0x50C970, crime, 2, script);
+                }
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415d68);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416068(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, (*(u64*)(ped + 0x1C8) & 0x800000ULL) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416068);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416140(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 v = (f32)(u8)PARAM_I(1) * 1.25f;
+    if (v >= 100.0f) v = 100.0f;
+    ped[0x78E] = (u8)(s32)v;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416140);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004161c8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(s16*)(ped + 0x56) == PARAM_I(1));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004161c8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004162a8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x4000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x4000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004162a8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416328(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (ped != NULL) {
+        if ((u32)(PARAM_I(1) - 0x31) < 2) {
+            res = FUN_00258e60(script, ped[0x5B]) != 0;
+        } else {
+            res = ((s8)ped[0x5B] == PARAM_I(1));
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416328);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416438(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* leader = GetPed(PARAM_I(1));
+    bool res = false;
+    if (*(u8**)(ped + 0x2A4) == leader && ((*(u64*)(ped + 0x1D0) & 0x2000000ULL) == 0)) {
+        res = true;
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416438);
+#endif
+
+s32 FUN_00416548(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_001d7940(1000.0f, ped, 0, 0x1E, 6, 0, 0);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004165b0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x8000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x8000000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004165b0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416630(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x80000ULL) | 0x8000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x8000000000000ULL) | 0x80000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416630);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004166e0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        if (FUN_0020c310(ped) == 0 && *(s32*)(ped + 0x8F4) == 2) {
+            if (FUN_00219d50(ped) == 0 || *(u8**)(ped + 0x480) == NULL) {
+                FUN_00219590(ped, 1);
+                *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x1000000000000ULL) | 0x40000ULL;
+                FUN_00181ed8(ped);
+                *(u64*)(ped + 0x1C8) |= 0x8000000000000000ULL;
+                FUN_00196940(ped);
+            } else {
+                FUN_0025add8(ped);
+            }
+        }
+        if (FUN_0020c310(ped) == 0 && script[0x20A] != 0) {
+            FUN_00253de0(0x50C970, PARAM_I(0), 2, script, 0);
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004166e0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416820(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x20000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x20000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416820);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004168c0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 off;
+    CollectParameters(script, 1);
+    off = PARAM_I(0);
+    u8* s = off != 0 ? (u8*)(D_0048741C + off) : NULL;
+    for (u8 i = 0; s[i] != 0; i++) {
+        if ((u8)(s[i] - 'A') < 26) {
+            s[i] += 0x20;
+        }
+    }
+    FUN_00214900(ped);
+    FUN_002f4d30();
+    FUN_003cba50(0);
+    FUN_002f4960();
+    FUN_00214a08(ped);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004168c0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004169c0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 armour = *(f32*)(ped + 0x4E8) + (f32)PARAM_I(1);
+    f32 maxArmour = 100.0f;
+    if (FUN_0020c310(ped) != 0) {
+        u8* info = FUN_00237fb0(ped);
+        maxArmour = (f32)info[0x175];
+    }
+    if (armour > maxArmour) armour = maxArmour;
+    if (armour < 0.0f) armour = 0.0f;
+    *(f32*)(ped + 0x4E8) = armour;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004169c0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416a80(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x = PARAM_F(1), y = PARAM_F(2), z = PARAM_F(3);
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        u8* veh = *(u8**)(ped + 0x480);
+        if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
+            *(u64*)(ped + 0x1C8) |= 0x80000ULL;
+        }
+        if (*(u8**)(veh + 0x384) == ped) {
+            FUN_003e8f50(veh);
+            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x40ULL;
+            *(u64*)(veh + 0x260) &= ~0x100000000000ULL;
+            veh[0x217] = 0;
+            FUN_00356288(0.0f, 0.0f, -0.00001f, veh);
+            *(u32*)(veh + 0x70) = 0;
+            *(u32*)(veh + 0x74) = 0;
+            *(u32*)(veh + 0x78) = 0;
+        } else {
+            FUN_003e8ab8(veh, ped);
+        }
+        u16 door = *(u16*)(ped + 0x8F2);
+        if (door != 0) {
+            s32 doorId = 2;
+            if (door == 9) doorId = 5;
+            else if (door == 10) doorId = 2;
+            else if (door == 0xB) doorId = 4;
+            else if (door == 8) doorId = 3;
+            s32 st = *(s32*)(ped + 0x8C4);
+            bool doDamage = (st == 0x3F || st == 0x3C);
+            if (!doDamage) {
+                void** vv = *(void***)(veh + 0x5C);
+                if (((s32 (*)(void*, s32))vv[38])(veh, doorId) == 0) {
+                    doDamage = true;
+                }
+            }
+            if (doDamage) {
+                u8 mask = 0;
+                if (*(s32*)(veh + 0x354) == 6) {
+                    s16 d = *(s16*)(ped + 0x8F2);
+                    if (d == 10 || d == 8 || d == 0x14) mask = 5;
+                    else if (d == 0xB || d == 9) mask = 10;
+                } else {
+                    if (door == 9) mask = 8;
+                    else if (door == 10) mask = veh[0x235] != 0 ? 1 : 3;
+                    else if (door == 0xB) mask = veh[0x235] != 0 ? 2 : 3;
+                    else if (door == 8) mask = 4;
+                }
+                veh[0x234] &= ~mask;
+                void** vv = *(void***)(veh + 0x5C);
+                ((void (*)(s32, void*, s16, s32))vv[35])(0, veh, *(s16*)(ped + 0x8F2), 0xAD);
+            }
+        }
+    }
+    FUN_0030ae08(ped, 1);
+    FUN_00219cb8(ped, 0);
+    FUN_00219340(ped, 1);
+    FUN_002190c0(ped, 0);
+    FUN_002195d8(ped, NULL);
+    *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x200ULL) | 0x200ULL;
+    f32 zero[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    FUN_003562c0(ped, zero);
+    FUN_002005c8(ped);
+    u8* task = FUN_00219438(ped);
+    if (task != NULL) {
+        *(f32*)(task + 0x24) = -1000.0f;
+    }
+    FUN_00219418(ped, 0);
+    FUN_001eff60(ped);
+    FUN_001ef918(ped, 0);
+    if (D_0048F048 == 0) {
+        FUN_0046fe00();
+    }
+    FUN_00225148(1000.0f, D_0048F048, *(s32*)(ped + 0x50), *(s32*)(ped + 0x308), 6);
+    f32 zoff = FUN_003c4b08(ped);
+    f32 pos[4] = { x, y, z + zoff, 0.0f };
+    void** pv = *(void***)(ped + 0x5C);
+    ((void (*)(void*, f32*))pv[15])(ped, pos);
+    FUN_0025a428(pos, ped, script);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416a80);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00416f08(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    UpdateCompareFlag(script, FUN_001ef4c0(ped1, ped2, 1) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416f08);
+#endif
+
+s32 FUN_00417008(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    FUN_003bb670(ped, 0x12, veh);
+    FUN_00212fd0(ped, veh);
+    FUN_003bc8f8(ped);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00417098(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 ammo = PARAM_I(2);
+    if (ped != NULL) {
+        if (ammo < 0) {
+            FUN_0020ed50(ped, PARAM_I(1), NULL, 0, 0);
+        } else {
+            FUN_0020ed50(ped, PARAM_I(1), &ammo, 0, 0);
+        }
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417098);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417130(u8* script) {
+    CollectParameters(script, 3);
+    f32 ppos[4];
+    FUN_0024a0d8(ppos, D_004E4910 + (u32)D_004CD128 * 100);
+    u8 zoneData[0x50];
+    FUN_00368260(D_00488C60, ppos, zoneData);
+    s32 pedType = 6;
+    s32 modelId;
+    u16 tries = 0;
+    do {
+        modelId = FUN_002b35b0(*(u16*)(zoneData + 0x46));
+        u8* mi = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
+        void** vtbl = *(void***)(mi + 0x24);
+        if (((s32 (*)(void*))vtbl[7])(mi) != 0) {
+            u8* mi2 = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
+            pedType = *(s32*)(mi2 + 0x34);
+        }
+        tries++;
+    } while ((u32)(pedType - 4) > 1 && tries < 5);
+    u8* mi = modelId < D_004CD10C ? *(u8**)(modelId * 4 + D_00486518) : NULL;
+    void** vtbl = *(void***)(mi + 0x24);
+    if (((s32 (*)(void*))vtbl[7])(mi) == 0) {
+        modelId = 0xE;
+        u8* mi2 = D_004CD10C < 0xF ? NULL : *(u8**)(D_00486518 + 0x38);
+        pedType = *(s32*)(mi2 + 0x34);
+    }
+    u8* ped = (u8*)FUN_002d85c8(FUN_001eec40(0x960), modelId, pedType);
+    if (ped == NULL) {
+        PARAM_I(0) = -1;
+        StoreParameters(script, 1);
+        return 0;
+    }
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1C8) &= ~0x0200000000040000ULL;
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    f32 pos[4];
+    pos[0] = PARAM_F(0);
+    pos[1] = PARAM_F(1);
+    pos[2] = PARAM_F(2);
+    if (pos[2] == -100.0f || pos[2] <= -250.0f) {
+        pos[2] = FUN_00196778(pos[0], pos[1]);
+    }
+    pos[2] += 1.0f;
+    ResetPedRotationAndSetPos(ped, pos[0], pos[1], pos[2]);
+    FUN_0025a428(pos, ped, script);
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    if (script[0x20A] != 0) {
+        *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+    }
+    FUN_0018f8f8(ped);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417130);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004175e8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x4000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x4000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004175e8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417680(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 wep = *(s32*)(ped + 0x550);
+    UpdateCompareFlag(script, wep != 0x14 && wep != 5);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417680);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417768(u8* script) {
+    CollectParameters(script, 1);
+    FUN_003ab740((u16)PARAM_I(0));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417768);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004177a8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    void* veh = NULL;
+    if (FUN_00219d50(ped) != 0) {
+        veh = *(void**)(ped + 0x480);
+    }
+    PARAM_I(0) = FUN_00478928(D_00487A98, veh);
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004177a8);
+#endif
+
+s32 FUN_00417848(u8* script) {
+    CollectParameters(script, 1);
+    D_00487FF8 = PARAM_F(0);
+    return 0;
+}
+
+s32 FUN_00417888(u8* script) {
+    CollectParameters(script, 1);
+    D_00487FFC = PARAM_I(0);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_004178c8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, FUN_001fd9e0(ped) != 0);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004178c8);
+#endif
+
+s32 FUN_00417998(u8* script) {
+    CollectParameters(script, 2);
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) |= PARAM_U(1);
+    return 0;
+}
+
+s32 FUN_00417a00(u8* script) {
+    CollectParameters(script, 2);
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) &= ~PARAM_U(1);
+    return 0;
+}
+
+s32 FUN_00417a70(u8* script) {
+    CollectParameters(script, 1);
+    *(u32*)(*(s32*)(PARAM_I(0) * 4 + D_0048A038) + 4) = 0;
+    return 0;
+}
+
+s32 FUN_00417ac0(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    FUN_0020aab0(ped1, ped2, PARAM_I(2));
+    FUN_0020aab0(ped2, ped1, PARAM_I(2));
+    return 0;
+}
+
+s32 FUN_00417b50(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s16*)(ped + 0x77E) = (s16)PARAM_I(1);
+    *(u64*)(ped + 0x1D0) |= 0x400000ULL;
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00417bc0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
+        ped[0x379] = 0x1E;
+        ped[0x378] = 0xF;
+    } else {
+        FUN_00218750(ped);
+        *(u64*)(ped + 0x1C8) |= 0x40000000ULL;
+        ped[0x379] = 0xF;
+        ped[0x378] = 2;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417bc0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417c68(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x80000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x80000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417c68);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417cf0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x100000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x100000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417cf0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417d78(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
+        ped[0x379] = 0x1E;
+        ped[0x378] = 0xF;
+    } else {
+        FUN_00218750(ped);
+        *(u64*)(ped + 0x1C8) |= 0x40000000ULL;
+        ped[0x379] = 0xF;
+        ped[0x378] = 2;
+    }
+    if (PARAM_I(2) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x100000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x100000000ULL;
+    }
+    if (PARAM_I(3) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x80000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x80000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417d78);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417ea0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x200000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x200000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417ea0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417f28(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0xF) {
+        FUN_00174a90(ped, 0x92);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417f28);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00417f98(u8* script) {
+    CollectParameters(script, 6);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), z1 = PARAM_F(2);
+    f32 x2 = PARAM_F(3), y2 = PARAM_F(4), z2 = PARAM_F(5);
+    f32 minX = x2 < x1 ? x2 : x1, maxX = x2 < x1 ? x1 : x2;
+    f32 minY = y2 < y1 ? y2 : y1, maxY = y2 < y1 ? y1 : y2;
+    f32 minZ = z2 < z1 ? z2 : z1, maxZ = z2 < z1 ? z1 : z2;
+    FUN_00198ae0(minX, minY, minZ, maxX, maxY, maxZ);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417f98);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418040(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    FUN_00213308(ped, veh);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418040);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004180c8(u8* script) {
+    CollectParameters(script, 2);
+    u8* veh = GetVehicle(PARAM_I(0));
+    void* pass = FUN_003f3968(veh, PARAM_I(1));
+    if (pass == NULL) {
+        PARAM_I(0) = -1;
+    } else {
+        PARAM_I(0) = FUN_004701b8(D_00487A94, pass);
+    }
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004180c8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418180(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x80ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x80ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418180);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418200(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) |= 0x200ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x200ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418200);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418280(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    bool res = false;
+    if (*(s32*)(ped + 0x8C4) == 0x37 && *(s32*)(ped + 0x8A4) != 0x10) {
+        res = (*(u8**)(ped + 0x480) == veh);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418280);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418398(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (*(s32*)(ped + 0x8C4) == 0x37) {
+        res = (*(s32*)(ped + 0x8A4) != 0x10);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418398);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418480(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (FUN_00219d50(ped) == 0) {
+        s32 mv = *(s32*)(ped + 0x8A4);
+        res = (mv != 0x11 && mv != 0x12);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418480);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418578(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    u8* t = *(u8**)(ped1 + 0x820);
+    bool res = false;
+    if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
+        res = (t == ped2);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418578);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418698(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* obj = GetObject(PARAM_I(1));
+    u8* t = *(u8**)(ped + 0x820);
+    bool res = false;
+    if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 8) {
+        res = (t == obj);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418698);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004187b8(u8* script) {
+    CollectParameters(script, 8);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    f32 off[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
+    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, veh, off, PARAM_I(5), PARAM_I(7));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004187b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418860(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && *(s32*)(ped + 0x858) != 0) {
+        FUN_00213d98(ped);
+        *(u64*)(ped + 0x1C8) &= ~0x100ULL;
+        if (FUN_0020c310(ped) != 0) {
+            *(u32*)(ped + 0xCB0) = 0;
+            *(u32*)(ped + 0xCB4) = 0;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418860);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004188f0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
+        f32 rad = PARAM_F(1) * 0.017453294f;
+        *(f32*)(ped + 0xCB0) = rad;
+        *(f32*)(ped + 0xCB4) = rad;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004188f0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418990(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        ped[0x5B] = 0xFF;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418990);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004189e8(u8* script) {
+    CollectParameters(script, 9);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *(s32*)(ped + 0x550) == 6 &&
+            FUN_0025b5b8(script, *(s16*)(ped + 0x56), PARAM_F(4), PARAM_F(5), PARAM_F(6), PARAM_F(7), PARAM_F(8)) != 0 &&
+            *(s32*)(ped + 0x8F4) == 1) {
+            if (FUN_001fd9e0(ped) != 0 || *(s32*)(ped + 0x8C4) == 0x37 || *(s32*)(ped + 0x8C4) == 0x29) {
+                if ((*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+                    *(s64*)(ped + 0x1C8) >= 0 &&
+                    (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
+                    *(s32*)(ped + 0x2A4) == 0 &&
+                    FUN_003a61b0(PARAM_F(0), PARAM_F(1), PARAM_F(2), PARAM_F(3), ped) != 0 &&
+                    *(f32*)(ped + 0x38) >= ppos[2] - 10.0f && *(f32*)(ped + 0x38) <= ppos[2] + 10.0f) {
+                    crime = FUN_004701b8(D_00487A94, ped);
+                    D_004CD3E0 = crime;
+                    FUN_00219590(ped, 2);
+                    *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+                    if (script[0x20A] != 0) {
+                        FUN_00253d80(0x50C970, crime, 2, script);
+                    }
+                }
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004189e8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418c88(u8* script) {
+    CollectParameters(script, 1);
+    u8* leader = GetPed(PARAM_I(0));
+    u32 count = 0;
+    for (s32 i = D_00487A94[2] - 1; i >= 0; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && *(u8**)(ped + 0x2A4) == leader) {
+            count = (count + 1) & 0xFF;
+        }
+    }
+    PARAM_U(0) = count;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418c88);
+#endif
+
+s32 FUN_00418d80(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = *(s32*)(ped + (s8)ped[0x789] * 0x1C + 0x578);
+    StoreParameters(script, 1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00418e08(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        res = (FUN_003e6938(*(u8**)(ped + 0x480)) == 2);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418e08);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00418f10(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 model = PARAM_I(1);
+    bool res = false;
+    for (u32 i = 0; i < *(u16*)(ped + 0x77A); i++) {
+        u8* f = *(u8**)(ped + 0x6F8 + i * 4);
+        if (*(f32*)(f + 0x4E4) <= 0.0f && *(s32*)(f + 0x550) == model) {
+            if (FUN_001ef4c0(ped, f, 0) != 0) {
+                res = true;
+            }
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418f10);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419078(u8* script) {
+    CollectParameters(script, 1);
+    s16 v = (s16)PARAM_I(0);
+    if (v < 1) v = 1;
+    D_004883AE = v;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419078);
+#endif
+
+s32 FUN_004190d8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s32*)(ped + 0x6F0) = PARAM_I(1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00419130(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_002facf0(0x520D60, ped, PARAM_I(1) == 0 ? 1 : 0);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419130);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004191b8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (FUN_0020c310(ped) == 0) {
+        FUN_00219418(ped, 0);
+        FUN_001eff60(ped);
+        FUN_00178750(*(s32*)(ped + 0x50));
+        *(s32*)(ped + 0x308) = 0;
+        FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+    }
+    FUN_00200440(ped);
+    *(u64*)(ped + 0x1C8) &= ~0x100ULL;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004191b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419258(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (FUN_0020c310(ped) == 0) {
+        FUN_00219418(ped, 0);
+        FUN_001eff60(ped);
+        FUN_00178750(*(s32*)(ped + 0x50));
+        *(s32*)(ped + 0x308) = 0;
+        FUN_00215928(ped, *(s32*)(ped + 0x50), 0, 6);
+    }
+    FUN_002c0ec0(ped + PARAM_I(1) * 0x1C + 0x574);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419258);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419308(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    for (u32 i = 0; i < 10; i++) {
+        if (*(s32*)(ped + 0x578 + i * 0x1C) == PARAM_I(1)) {
+            res = true;
+            break;
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419308);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419428(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x, y, z;
+    FUN_001e1af0(ped, &x, &y, &z);
+    PARAM_F(0) = x;
+    PARAM_F(1) = y;
+    PARAM_F(2) = z;
+    StoreParameters(script, 3);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419428);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004194d0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (ped != NULL && (*(u64*)(ped + 0xE8) & 0x10000000000ULL) != 0) {
+        res = true;
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004194d0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004195b8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* slot = ped + PARAM_I(1) * 0x1C;
+    PARAM_I(0) = *(s32*)(slot + 0x55C);
+    PARAM_I(1) = *(s32*)(slot + 0x568);
+    PARAM_I(2) = FUN_001ddfc8();
+    StoreParameters(script, 3);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004195b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419660(u8* script) {
+    CollectParameters(script, 4);
+    f32* m = (f32*)GetPed(PARAM_I(0));
+    f32 ox = PARAM_F(1), oy = PARAM_F(2), oz = PARAM_F(3);
+    PARAM_F(0) = m[0] * ox + m[4] * oy + m[8] * oz + m[12];
+    PARAM_F(1) = m[1] * ox + m[5] * oy + m[9] * oz + m[13];
+    PARAM_F(2) = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
+    StoreParameters(script, 3);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419660);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004197d8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = (*(u64*)(ped + 0x1D0) & 0x800000ULL) != 0;
+    if (res) {
+        *(u64*)(ped + 0x1D0) &= ~0x800000ULL;
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004197d8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004198d0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0xE8) &= ~0x4000000000000000ULL;
+        if (FUN_0010d458(ped + 0x30) == 0) {
+            *(u64*)(ped + 0x48) &= ~0x0010000000000000ULL;
+            void** vtbl = *(void***)(ped + 0x5C);
+            ((void (*)(void*))vtbl[22])(ped);
+        }
+    } else {
+        *(u64*)(ped + 0xE8) |= 0x4000000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004198d0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_004199b0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x1000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x1000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004199b0);
+#endif
+
+s32 FUN_00419a30(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = (s32)*(f32*)(ped + 0x4E8);
+    StoreParameters(script, 1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00419aa8(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        FUN_0030a468(ped, 1);
+        *(u64*)(ped + 0x1C8) &= ~0x100000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) |= 0x100000000000ULL;
+        FUN_0030a150(ped, PARAM_I(2), 1);
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419aa8);
+#endif
+
+s32 FUN_00419b58(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_002fdea8(ped);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00419ba8(u8* script) {
+    CollectParameters(script, 8);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* obj = GetObject(PARAM_I(1));
+    f32 off[4] = { PARAM_F(2), PARAM_F(3), PARAM_F(4), 0.0f };
+    FUN_00213738(PARAM_F(6) * 0.017453294f, ped, obj, off, PARAM_I(5), PARAM_I(7));
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419ba8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419c50(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped2 = GetPed(PARAM_I(1));
+    FUN_00237fb0(ped2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(2) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x10000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x10000000ULL;
+        *(u32*)(ped + 0x2AC) &= ~1U;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419c50);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419d00(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(s32*)(ped + 0x8A4) == 0x26);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419d00);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419dd0(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    u16 bit = (u16)(1 << (PARAM_U(1) & 0x1F)) & 0xFF;
+    if (PARAM_I(2) == 0) {
+        *(u16*)(ped + 0x1DE) &= ~bit;
+    } else {
+        *(u16*)(ped + 0x1DE) |= bit;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419dd0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419e58(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    bool res = false;
+    if (ped1 != NULL && *(u8**)(ped1 + 0x748) != NULL) {
+        res = (*(u8**)(ped1 + 0x748) == ped2);
+        if (FUN_00219d50(ped2) != 0 && *(u8**)(ped1 + 0x748) == *(u8**)(ped2 + 0x480)) {
+            res = true;
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419e58);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_00419f98(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    bool res = false;
+    if (ped != NULL && *(u8**)(ped + 0x748) != NULL) {
+        res = (*(u8**)(ped + 0x748) == veh);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419f98);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a0a0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (ped != NULL) {
+        res = (*(s32*)(ped + 0x8C4) == 0x44);
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a0a0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a180(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x80000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x80000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a180);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a208(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        FUN_0020b1c0(ped);
+    } else {
+        FUN_0020b0e0(ped);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a208);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a280(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) |= 0x100000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x100000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a280);
+#endif
+
+s32 FUN_0041a308(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_0020eb78(ped);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041a358(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    u8* ent = ped;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        ent = *(u8**)(ped + 0x480);
+    }
+    UpdateCompareFlag(script, FUN_0034aa58(ent, veh) != 0);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a358);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a470(u8* script) {
+    CollectParameters(script, 6);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x1 = *(f32*)(ped + 0x30) - PARAM_F(1);
+    f32 x2 = *(f32*)(ped + 0x30) + PARAM_F(1);
+    f32 y1 = *(f32*)(ped + 0x34) - PARAM_F(2);
+    f32 y2 = *(f32*)(ped + 0x34) + PARAM_F(2);
+    f32 z1 = *(f32*)(ped + 0x38) - PARAM_F(3);
+    f32 z2 = *(f32*)(ped + 0x38) + PARAM_F(3);
+    bool res = false;
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && !res; i--) {
+        u8* p = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            p = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (p != NULL && (*(s16*)(p + 0x56) == PARAM_I(4) || *(s16*)(p + 0x56) == PARAM_I(5))) {
+            if (FUN_003a6238(x1, y1, z1, x2, y2, z2, p) != 0) {
+                res = true;
+            }
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a470);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a698(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x400000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x400000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a698);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a720(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        *(u32*)(ped + 0x748) = 0;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a720);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a770(u8* script) {
+    CollectParameters(script, 1);
+    u8* veh = GetVehicle(PARAM_I(0));
+    u8* ped = (u8*)FUN_002b3ca0(veh, 1);
+    if (ped == NULL) {
+        PARAM_I(0) = -1;
+        StoreParameters(script, 1);
+        return 0;
+    }
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    u64 flags = *(u64*)(ped + 0x1C8);
+    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
+        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    }
+    f32 pos[4];
+    pos[0] = *(f32*)(veh + 0x30);
+    pos[1] = *(f32*)(veh + 0x34);
+    pos[2] = *(f32*)(veh + 0x38);
+    pos[3] = *(f32*)(veh + 0x3C);
+    FUN_002195d8(ped, veh);
+    FUN_00219cb8(ped, 1);
+    FUN_00219340(ped, 0x37);
+    FUN_0030aac8(ped, veh, 1);
+    FUN_003f3918(veh, ped);
+    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+    if (*(s32*)(veh + 0x354) != 1 && *(s32*)(veh + 0x354) != 2) {
+        veh[0x215] = 0;
+    }
+    *(u64*)(veh + 0x260) |= 0x100000000000ULL;
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a770);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041a9a8(u8* script) {
+    CollectParameters(script, 2);
+    u8* veh = GetVehicle(PARAM_I(0));
+    u8* ped = (u8*)FUN_002b3ca0(veh, 0);
+    if (ped == NULL) {
+        PARAM_I(0) = -1;
+        StoreParameters(script, 1);
+        return 0;
+    }
+    FUN_00219590(ped, 2);
+    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
+    u64 flags = *(u64*)(ped + 0x1C8);
+    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
+        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    }
+    f32 pos[4];
+    pos[0] = *(f32*)(veh + 0x30);
+    pos[1] = *(f32*)(veh + 0x34);
+    pos[2] = *(f32*)(veh + 0x38);
+    pos[3] = *(f32*)(veh + 0x3C);
+    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    if (PARAM_I(1) < 0) {
+        FUN_003e87c0(veh, ped);
+    } else {
+        FUN_003e8930(veh, ped, (u8)PARAM_I(1));
+    }
+    FUN_002195d8(ped, veh);
+    FUN_00219cb8(ped, 1);
+    FUN_00219340(ped, 0x37);
+    FUN_0030aac8(ped, veh, 0);
+    FUN_00412088(ped);
+    PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
+    StoreParameters(script, 1);
+    if (script[0x20A] != 0) {
+        FUN_00253d80(0x50C970, PARAM_I(0), 2, script);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a9a8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041abc8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x8000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x8000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041abc8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ac50(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x10000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ac50);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041acd8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x20000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x20000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041acd8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ad60(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    bool res = false;
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        if (FUN_003ea160(*(u8**)(ped + 0x480)) != 0) {
+            res = (*(s16*)(*(u8**)(ped + 0x480) + 0x56) != 0xDB);
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ad60);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ae70(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, ped != NULL);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ae70);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041af38(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(s32*)(ped + 0x8CC) == 0xC);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041af38);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b008(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x20010000000ULL;
+        FUN_002190c0(ped, 0);
+    } else {
+        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x20000000000ULL) | 0x20010000000ULL;
+        FUN_002190c0(ped, 0);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b008);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b0e0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && *(s32*)(ped + 0x8C4) != 0x37 && *(s32*)(ped + 0x8C4) != 0x16) {
+        FUN_00219418(ped, 0);
+        FUN_001eff60(ped);
+        if (*(s32*)(ped + 0x8C4) == 0x3D || *(s32*)(ped + 0x8C4) == 0x3B) {
+            FUN_003021c0(ped);
+        }
+        FUN_00178750(*(s32*)(ped + 0x50));
+        FUN_00219340(ped, 1);
+        FUN_001ef918(ped, 1);
+        FUN_002190c0(ped, 0);
+        *(u64*)(ped + 0x1C8) &= ~0x3000ULL;
+        FUN_001f13d0(ped);
+        FUN_001f0e48(ped);
+        *(u64*)(ped + 0x1C8) &= ~0x8ULL;
+        if (FUN_0020c310(ped) == 0) {
+            FUN_001ef928(ped, 1);
+        } else {
+            *(u32*)(ped + 0xC64) = 0;
+        }
+        FUN_00215928(ped, *(s32*)(ped + 0x50), *(s32*)(ped + 0x308), 6);
+        *(u64*)(ped + 0x1C8) &= ~0x20000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b0e0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b220(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    if (*(s32*)(ped + 0x53C) != 0) {
+        void* fire = FUN_003fe718();
+        FUN_003ffee8(fire, ped, *(s32*)(ped + 0x53C), 0);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b220);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b290(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, (*(u64*)(ped + 0x1D0) & 0x10000ULL) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b290);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b368(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        u64 f = *(u64*)(ped + 0x48);
+        *(u64*)(ped + 0xE8) |= 0x200000000000ULL;
+        if (f & 0x80000000000ULL) {
+            *(u64*)(ped + 0x48) = f & ~0x80000000000ULL;
+            if ((f & 0x800ULL) == 0) {
+                FUN_00347c28(ped);
+            }
+        }
+    } else {
+        *(u64*)(ped + 0xE8) &= ~0x200000000000ULL;
+        if (script[0x20A] != 0) {
+            FUN_0018fa50(ped, 2);
+            *(u64*)(ped + 0x48) |= 0x80000000000ULL;
+            FUN_0018f8f8(ped);
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b368);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b480(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, (*(u64*)(ped + 0x1D0) & 0x200000000000ULL) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b480);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b560(u8* script) {
+    CollectParameters(script, 7);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
+            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
+            (*(u64*)(ped + 0x1D0) & 0x10000ULL) == 0 &&
+            *(s32*)(ped + 0x53C) == 0 &&
+            FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(4), PARAM_F(5), PARAM_F(6)) != 0 &&
+            (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
+            *(s32*)(ped + 0x2A4) == 0 &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
+            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
+            crime = FUN_004701b8(D_00487A94, ped);
+            D_004CD3E0 = crime;
+            FUN_00219590(ped, 2);
+            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            if (script[0x20A] != 0) {
+                FUN_00253d80(0x50C970, crime, 2, script);
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b560);
+#endif
+
+s32 FUN_0041b828(u8* script) {
+    CollectParameters(script, 2);
+    FUN_00365800(PARAM_I(0) + 7, PARAM_I(1) != 0);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041b880(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x0040000004000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x0040000004000000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b880);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041b930(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, FUN_001787e8(*(s32*)(ped + 0x50), 0x99) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b930);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ba08(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) |= 0x1000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x1000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ba08);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ba98(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x2000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x2000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ba98);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041bb28(u8* script) {
+    CollectParameters(script, 4);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            FUN_0020c310(ped) == 0 && *(s64*)(ped + 0x1C8) >= 0 &&
+            *(s32*)(ped + 0x8CC) == 0 &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
+            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
+            crime = FUN_004701b8(D_00487A94, ped);
+            D_004CD3E0 = crime;
+            FUN_00219590(ped, 2);
+            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            if (script[0x20A] != 0) {
+                FUN_00253d80(0x50C970, crime, 2, script);
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041bb28);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041bd68(u8* script) {
+    CollectParameters(script, 4);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), x2 = PARAM_F(2), y2 = PARAM_F(3);
+    s32 crime = -1;
+    f32 ppos[4];
+    FUN_0024a150(ppos);
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            FUN_0020c310(ped) == 0 && *(s64*)(ped + 0x1C8) >= 0 &&
+            *(s32*)(ped + 0x8CC) == 0 && FUN_00219d50(ped) == 0 &&
+            FUN_003a61b0(x1, y1, x2, y2, ped) != 0 &&
+            *(f32*)(ped + 0x38) >= ppos[2] - 5.0f && *(f32*)(ped + 0x38) <= ppos[2] + 5.0f) {
+            crime = FUN_004701b8(D_00487A94, ped);
+            D_004CD3E0 = crime;
+            FUN_00219590(ped, 2);
+            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            if (script[0x20A] != 0) {
+                FUN_00253d80(0x50C970, crime, 2, script);
+            }
+        }
+    }
+    PARAM_I(0) = crime;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041bd68);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041bfb8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) |= 0x20000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x20000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041bfb8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041c048(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, (*(u64*)(ped + 0x1C8) & 0x200000000000ULL) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c048);
+#endif
+
+s32 FUN_0041c128(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    u8* veh = GetVehicle(PARAM_I(1));
+    *(u64*)(ped + 0x1C8) |= 0x40000ULL;
+    FUN_00209cd0(ped, veh, 1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041c1b0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = -1;
+    if (ped != NULL) {
+        u8* t = *(u8**)(ped + 0x820);
+        if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
+            PARAM_I(0) = FUN_004701b8(D_00487A94, t);
+        }
+    }
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c1b0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041c260(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = -1;
+    if (ped != NULL) {
+        u8* t = (u8*)FUN_00218b38(ped);
+        if (t != NULL && (*(u64*)(t + 0x48) & 0xE) == 6) {
+            PARAM_I(0) = FUN_004701b8(D_00487A94, t);
+        }
+    }
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c260);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041c330(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 v = (f32)PARAM_I(1);
+    *(f32*)(ped + 0x4E4) = v;
+    *(f32*)(ped + 0x828) = v;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c330);
+#endif
+
+s32 FUN_0041c398(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s32*)(ped + 0x4F0) = PARAM_I(1);
+    return 0;
+}
+
+s32 FUN_0041c3f0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s32*)(ped + 0x4F4) = PARAM_I(1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041c448(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x80000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x80000000000000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c448);
+#endif
+
+s32 FUN_0041c4d8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u64*)(ped + 0x1D0) |= 0x10000000000000ULL;
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041c538(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 ammo = PARAM_I(2);
+    if (ped != NULL) {
+        if (ammo < 0) {
+            FUN_0020ed50(ped, PARAM_I(1), NULL, 1, 0);
+        } else {
+            FUN_0020ed50(ped, PARAM_I(1), &ammo, 1, 0);
+        }
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c538);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041c5d0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(2) == 0) {
+        *(u64*)(ped + 0x1D0) &= ~0x0200000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) |= 0x0200000000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c5d0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041c688(u8* script) {
+    CollectParameters(script, 5);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 pos[3] = { PARAM_F(1), PARAM_F(2), PARAM_F(3) };
+    UpdateCompareFlag(script, FUN_00199600(PARAM_I(4), ped + 0x30, pos, 4) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c688);
+#endif
+
+s32 FUN_0041c788(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(s32*)(ped + 0x8B0) = PARAM_I(1);
+    return 0;
+}
+
+s32 FUN_0041c7e0(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = *(s32*)(ped + 0x8B0);
+    StoreParameters(script, 1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041c858(u8* script) {
+    CollectParameters(script, 8);
+    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), z1 = PARAM_F(2);
+    f32 x2 = PARAM_F(3), y2 = PARAM_F(4), z2 = PARAM_F(5);
+    s32 m1 = PARAM_I(6), m2 = PARAM_I(7);
+    bool found = false;
+    u8* foundPed = NULL;
+    for (s32 i = D_00487A94[2] - 1; i >= 0 && !found; i--) {
+        u8* ped = NULL;
+        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (u8*)(D_00487A94[0] + i * 0xD20);
+        }
+        if (ped != NULL && *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
+            (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
+            *(s64*)(ped + 0x1C8) >= 0 &&
+            (*(s16*)(ped + 0x56) == m1 || *(s16*)(ped + 0x56) == m2) &&
+            FUN_003a6238(x1, y1, z1, x2, y2, z2, ped) != 0) {
+            D_004CD3E0 = i;
+            FUN_00219590(ped, 2);
+            *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
+            if (script[0x20A] != 0) {
+                s32 h = FUN_004701b8(D_00487A94, ped);
+                FUN_00253d80(0x50C970, h, 2, script);
+            }
+            foundPed = ped;
+            found = true;
+        }
+    }
+    PARAM_I(0) = found ? FUN_004701b8(D_00487A94, foundPed) : -1;
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041c858);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ca98(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(f32*)(ped + 0x4E8) > (f32)PARAM_I(1));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ca98);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cb90(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(s32*)(ped + 0x550) == PARAM_I(1));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cb90);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cc70(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x = *(f32*)(ped + 0x10);
+    f32 y = *(f32*)(ped + 0x14);
+    PARAM_F(0) = x / Sqrt(x * x + y * y);
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cc70);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cd08(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    f32 x = *(f32*)(ped + 0x10);
+    f32 y = *(f32*)(ped + 0x14);
+    PARAM_F(0) = y / Sqrt(x * x + y * y);
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cd08);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cda0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        *(u64*)(ped + 0x1D8) = (*(u64*)(ped + 0x1D8) & ~8ULL) | ((PARAM_U(1) & 1ULL) << 3);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cda0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041ce18(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 st = *(s32*)(ped + 0x8CC);
+    UpdateCompareFlag(script, st == 0x11 || st == 0x12);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ce18);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cf00(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = *(s32*)(ped + 0x30);
+    PARAM_I(1) = *(s32*)(ped + 0x34);
+    PARAM_I(2) = *(s32*)(ped + 0x38);
+    StoreParameters(script, 3);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cf00);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041cf98(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    u8* modelInfo = mi < D_004CD10C ? *(u8**)(mi * 4 + D_00486518) : NULL;
+    PARAM_U(0) = modelInfo[0x47];
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041cf98);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d030(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    void* modelInfo = mi < D_004CD10C ? *(void**)(mi * 4 + D_00486518) : NULL;
+    FUN_00329458(modelInfo, PARAM_I(1), ped + 0x4FC);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d030);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d0b8(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s32 st = *(s32*)(ped + 0x8D4);
+    bool res = false;
+    if (st == 2 || st == 6 ||
+        (*(f32*)(ped + 0x140) * *(f32*)(ped + 0x140) +
+         *(f32*)(ped + 0x144) * *(f32*)(ped + 0x144) +
+         *(f32*)(ped + 0x148) * *(f32*)(ped + 0x148)) > 0.0f) {
+        if (st < 3) {
+            s32 s = *(s32*)(ped + 0x8C4);
+            if (s != 0x2B && s != 0x2C && s != 0x2D && FUN_00219d50(ped) == 0) {
+                res = true;
+            }
+        }
+    }
+    UpdateCompareFlag(script, res);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d0b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d230(u8* script) {
+    f32 rect[4];
+    FUN_002bf1a8(rect);
+    CollectParameters(script, 1);
+    f32* ped = (f32*)GetPed(PARAM_I(0));
+    s16 mi = *(s16*)((u8*)ped + 0x56);
+    s32 col = *(s32*)(*(s32*)(mi * 4 + D_00486518) + 0x14);
+    f32* off = (f32*)col;
+    f32 cx = ped[0] * off[0] + ped[4] * off[1] + ped[8] * off[2] + ped[12];
+    f32 cy = ped[1] * off[0] + ped[5] * off[1] + ped[9] * off[2] + ped[13];
+    f32 cz = ped[2] * off[0] + ped[6] * off[1] + ped[10] * off[2] + ped[14];
+    f32 r = *(f32*)(col + 0xC);
+    f32 tmp[4] = { cx, cy, cz, 0.0f };
+    FUN_002bf1d8(cx - r, cz + r, cx + r, cz - r, tmp);
+    rect[0] = tmp[0]; rect[1] = tmp[1]; rect[2] = tmp[2]; rect[3] = tmp[3];
+    f32 pt[4] = { rect[0], cy, cz, 0.0f };
+    s32 x1, x2, y1, y2, dummy;
+    FUN_0025b6c8(script, pt, &x1, &dummy, &dummy, &dummy);
+    pt[0] = rect[2]; pt[1] = cy; pt[2] = cz;
+    FUN_0025b6c8(script, pt, &dummy, &x2, &dummy, &dummy);
+    pt[0] = cx; pt[1] = cy; pt[2] = rect[1];
+    FUN_0025b6c8(script, pt, &dummy, &dummy, &y1, &dummy);
+    pt[0] = cx; pt[1] = cy; pt[2] = rect[3];
+    FUN_0025b6c8(script, pt, &dummy, &dummy, &dummy, &y2);
+    PARAM_I(0) = x1;
+    PARAM_I(1) = x2;
+    PARAM_I(2) = y1;
+    PARAM_I(3) = y2;
+    StoreParameters(script, 4);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d230);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d508(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u64*)(ped + 0x1D8) = (*(u64*)(ped + 0x1D8) & ~0x3000ULL) | ((PARAM_U(1) & 3ULL) << 12);
+    *(s32*)(ped + 0x6E8) = PARAM_I(2);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d508);
+#endif
+
+s32 FUN_0041d588(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped1 = GetPed(PARAM_I(0));
+    u8* ped2 = GetPed(PARAM_I(1));
+    FUN_001fa430(ped1, ped2);
+    return 0;
+}
+
+s32 FUN_0041d600(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    void* veh = GetVehicle(PARAM_I(1));
+    FUN_001fa430(ped, veh);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041d670(u8* script) {
+    CollectParameters(script, 2);
+    s32 set = PARAM_I(1);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    u8* modelInfo = mi < D_004CD10C ? *(u8**)(mi * 4 + D_00486518) : NULL;
+    if ((s32)modelInfo[0x47] <= set) {
+        char buf[256];
+        FUN_0045f378(buf, 0x4C7C60, modelInfo[0x47], set);
+    }
+    FUN_00329458(modelInfo, set, ped + 0x4FC);
+    ped[0x8F0] = (u8)set;
+    ped[0x8F1] = 0xFF;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d670);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d740(u8* script) {
+    CollectParameters(script, 2);
+    s32 set = PARAM_I(1);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    u8* modelInfo = mi < D_004CD10C ? *(u8**)(mi * 4 + D_00486518) : NULL;
+    if ((s32)modelInfo[0x48] <= set) {
+        char buf[256];
+        FUN_0045f378(buf, 0x4C7CA0, modelInfo[0x48], set);
+    }
+    FUN_00329540(modelInfo, set, ped + 0x4FC);
+    ped[0x8F1] = (u8)set;
+    ped[0x8F0] = 0xFF;
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d740);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d810(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = (s8)ped[0x8F0];
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d810);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d888(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    PARAM_I(0) = (s8)ped[0x8F1];
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d888);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d900(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    u8* modelInfo = mi < D_004CD10C ? *(u8**)(mi * 4 + D_00486518) : NULL;
+    PARAM_U(0) = modelInfo[0x47];
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d900);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041d998(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    s16 mi = *(s16*)(ped + 0x56);
+    u8* modelInfo = mi < D_004CD10C ? *(u8**)(mi * 4 + D_00486518) : NULL;
+    PARAM_U(0) = modelInfo[0x48];
+    StoreParameters(script, 1);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041d998);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041da30(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x48) &= ~0x200ULL;
+    } else {
+        *(u64*)(ped + 0x48) |= 0x200ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041da30);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041daa8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x800ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x800ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041daa8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041db20(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
+        *(f32*)(ped + 0xCB0) = PARAM_F(1) * 0.017453294f;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041db20);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041dbb8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL && *(s32*)(ped + 0x858) != 0 && FUN_0020c310(ped) != 0) {
+        *(f32*)(ped + 0xCB4) = PARAM_F(1) * 0.017453294f;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dbb8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041dc50(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
+        u8* f = *(u8**)(ped + 0x6F8 + i * 4);
+        if (*(u8**)(f + 0x2A4) == ped) {
+            FUN_00181ed8(f);
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dc50);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041dce8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        if (PARAM_I(1) == 0) {
+            *(u64*)(ped + 0x1D8) &= ~0x4000ULL;
+        } else {
+            *(u64*)(ped + 0x1D8) |= 0x4000ULL;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dce8);
+#endif
+
+s32 FUN_0041dd60(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    FUN_0036ed60(*(s32*)(ped + 0x50), 0);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041ddb0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u16*)(ped + 0x79C) |= (u16)(1 << (PARAM_U(1) & 0x1F));
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ddb0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041de20(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u16*)(ped + 0x79C) &= ~(u16)(1 << (PARAM_U(1) & 0x1F));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041de20);
+#endif
+
+s32 FUN_0041de90(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    *(u16*)(ped + 0x79C) = 0;
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041ded8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x20000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x20000000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ded8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041df58(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (ped != NULL) {
+        if (PARAM_I(1) == 0) {
+            *(u64*)(ped + 0x6F0) &= ~0x200000000ULL;
+        } else {
+            *(u64*)(ped + 0x6F0) |= 0x200000000ULL;
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041df58);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041dfe0(u8* script) {
+    CollectParameters(script, 4);
+    u8* ped = GetPed(PARAM_I(0));
+    void* target;
+    if (PARAM_I(1) == 0) {
+        target = GetPed(PARAM_I(2));
+    } else {
+        target = GetVehicle(PARAM_I(2));
+    }
+    FUN_00217af8(ped, target, PARAM_I(3));
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041dfe0);
+#endif
+
+s32 FUN_0041e088(u8* script) {
+    CollectParameters(script, 4);
+    GetPed(PARAM_I(0));
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041e0d0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x400000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x400000000ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e0d0);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e158(u8* script) {
+    CollectParameters(script, 1);
+    u8* ped = GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, *(s32*)(ped + 0x6B0) != 0);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e158);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e228(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x800000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x800000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e228);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e2a8(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x2000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x2000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e2a8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e330(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x1000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x1000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e330);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e3b8(u8* script) {
+    CollectParameters(script, 3);
+    u8* ped = GetPed(PARAM_I(0));
+    GetVehicle(PARAM_I(1));
+    s32 v = PARAM_I(2);
+    if (v < 3 && v >= 0) {
+        *(u32*)(ped + 0x1DC) = (*(u32*)(ped + 0x1DC) & ~0xC0U) | ((u32)(v & 3) << 6);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e3b8);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e458(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x10000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x10000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e458);
+#endif
+
+#ifdef NON_MATCHING
+s32 FUN_0041e4e0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1D8) &= ~0x20000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) |= 0x20000000000ULL;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e4e0);
+#endif
+
+s32 FUN_0041e568(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    ped[0x793] = (u8)PARAM_I(1);
+    return 0;
+}
+
+#ifdef NON_MATCHING
+s32 FUN_0041e5c0(u8* script) {
+    CollectParameters(script, 2);
+    u8* ped = GetPed(PARAM_I(0));
+    if (PARAM_I(1) == 0) {
+        *(u64*)(ped + 0x1E0) &= ~1ULL;
+    } else {
+        *(u64*)(ped + 0x1E0) |= 1ULL;
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e5c0);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/garages2", func_0041E648);
+
+}

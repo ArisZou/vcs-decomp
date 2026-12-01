@@ -520,8 +520,8 @@ segments:
     - cpp
     - cullzones
   - - 0x30E618
-    - asm
-    - main_0040d618
+    - cpp
+    - garages2
   - - 0x31F658
     - cpp
     - garages
