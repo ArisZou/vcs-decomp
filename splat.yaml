@@ -90,6 +90,12 @@ segments:
   - - 0x82C58
     - asm
     - main_00181c58
+  - - 0x879E8
+    - cpp
+    - watercannon
+  - - 0x889D0
+    - asm
+    - main_001879d0
   - - 0x90570
     - cpp
     - world
