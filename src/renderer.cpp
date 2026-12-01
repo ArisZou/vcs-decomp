@@ -30,10 +30,10 @@ extern "C" {
     extern void* D_0048F4FC;
     extern void* D_0048F050;
     extern u16 D_00486468;
-    extern u8 D_004864C8;
-    extern u8 D_004864CC;
+    extern s32 D_004864C8;
+    extern s32 D_004864CC;
     extern u8 D_00489EA8;
-    extern u8 D_00489EB8;
+    extern s32 D_00489EB8;
     extern u32 D_004E4880;
     extern f32 D_006F44E0;
     extern f32 D_006F44E4;
@@ -77,7 +77,7 @@ extern "C" {
     void FUN_003fbac0(void);
     CEntity* FUN_0024a430(void);
     void FUN_0032e750(CEntity* ent);
-    void FUN_00471458(s32 arg);
+    void FUN_00471458(void);
     void FUN_004714a0(void);
     void FUN_0046ffb8(void);
     void FUN_002422a8(void* arg);
@@ -97,7 +97,7 @@ extern "C" {
     s32 FUN_00370b60(void);
     u32 FUN_00370ba0(void);
     void* FUN_00265880(void);
-    void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h);
+    void FUN_002f39d8(u32 a, s32 b, u32 c, u32 d, s32 e, s32 f, u32 g, u32 h, s32 i, s32 j, s32 k);
     f32 FUN_0044a648(f32 y, f32 x);
     void FUN_00317fb8(void* a, void* b, s32 c, s32 d);
     void FUN_00317c90(void* a, s32 b, u64 c);
@@ -188,43 +188,34 @@ void FUN_0035c0c8(void) {
 
 #ifdef NON_MATCHING
 void FUN_0035c0f8(void) {
-    CPool* pool = D_00487A9C;
     D_004887F4 = 0;
-    s32 i = pool->m_nSize - 1;
-    if (i != -1) {
-        do {
-            CEntity* ent = NULL;
-            if (i >= 0 && i < D_00487A9C->m_nSize && (D_00487A9C->m_byteMap[i] & 0x80) == 0) {
-                ent = (CEntity*)((u8*)D_00487A9C->m_pSlots + i * 0x60);
+    CPool* pool = D_00487A9C;
+    s32 i = pool->m_nSize;
+    while (--i != -1) {
+        CEntity* ent = (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0)
+            ? (CEntity*)((u8*)pool->m_pSlots + i * 0x60)
+            : NULL;
+        if (ent != NULL) {
+            CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
+            if (mi->m_num2dEffects != 0) {
+                D_004887F4++;
             }
-            if (ent != NULL) {
-                CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
-                if (mi->m_num2dEffects != 0) {
-                    D_004887F4++;
-                }
-            }
-            i--;
-        } while (i != -1);
+        }
     }
 
+    i = pool->m_nSize;
     s32 idx = 0;
-    s32 count = D_00487A9C->m_nSize;
     D_004887F0 = (CEntity**)FUN_002bd178(D_004887F4 * 4);
-    i = count - 1;
-    if (i != -1) {
-        do {
-            CEntity* ent = NULL;
-            if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
-                ent = (CEntity*)((u8*)pool->m_pSlots + i * 0x60);
+    while (--i != -1) {
+        CEntity* ent = (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0)
+            ? (CEntity*)((u8*)pool->m_pSlots + i * 0x60)
+            : NULL;
+        if (ent != NULL) {
+            CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
+            if (mi->m_num2dEffects != 0) {
+                D_004887F0[idx++] = ent;
             }
-            if (ent != NULL) {
-                CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
-                if (mi->m_num2dEffects != 0) {
-                    D_004887F0[idx++] = ent;
-                }
-            }
-            i--;
-        } while (i != -1);
+        }
     }
 }
 #else
@@ -253,10 +244,11 @@ void FUN_0035e620(void);
 #ifdef NON_MATCHING
 void FUN_0035c310(void) {
     FUN_003fbac0();
-    D_006F3C00.x = D_006F4500.x;
-    D_006F3C00.pad = D_006F4500.pad;
-    D_006F3C00.y = D_006F4500.y;
-    D_006F3C00.z = D_006F4500.z;
+    CVectorPad* pos = (CVectorPad*)(D_006F44D0 + 0x30);
+    D_006F3C00.x = pos->x;
+    D_006F3C00.pad = pos->pad;
+    D_006F3C00.y = pos->y;
+    D_006F3C00.z = pos->z;
     D_006F3C56 = 0;
     D_006F3C54 = 0;
     FUN_0035e620();
@@ -272,10 +264,11 @@ extern "C" {
 void FUN_0035c378(void) {
     bool bAbove = true;
     CEntity* player = FUN_0024a430();
-    if (player != NULL) {
-        bAbove = FUN_0024a430()->m_matrix.pos.z > -50.0f;
+    if (player != NULL && FUN_0024a430()->m_matrix.pos.z <= -50.0f) {
+        bAbove = false;
     }
-    for (s32 i = 0; i < D_004887F4; i++) {
+    s32 i = 0;
+    while (i < D_004887F4) {
         CEntity* ent = D_004887F0[i];
         if (ent->m_bUsesCollision) {
             f32 z = ent->m_matrix.pos.z;
@@ -287,9 +280,10 @@ void FUN_0035c378(void) {
                 FUN_0032e750(ent);
             }
         }
+        i++;
     }
     if (D_0048F4F8 == NULL) {
-        FUN_00471458(0);
+        FUN_00471458();
     }
     FUN_002422a8(D_0048F4F8);
 }
@@ -331,14 +325,13 @@ void FUN_0035c4b8(void) {
 
 void FUN_0035d5e8(CEntity* ent);
 
-#ifdef NON_MATCHING
 void FUN_0035c618(void) {
     FUN_00175198(0xB, 1);
     FUN_001a6f50();
     FUN_001a6fb0();
     for (s32 i = 0; i < D_004CD598; i++) {
         CEntity* ent = D_00742B80[i];
-        if (ent->m_nFlags1_3 == 1) {
+        if (ent->IsBuilding()) {
             CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
             if ((*(u16*)((u8*)mi + 0x3A) & 4) != 0) {
                 FUN_0035d5e8(ent);
@@ -346,12 +339,6 @@ void FUN_0035c618(void) {
         }
     }
 }
-#else
-}
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035c618);
-extern "C" {
-#endif
 
 void FUN_0035c710(void) {
     FUN_00175198(0xB, 1);
@@ -362,22 +349,41 @@ void FUN_0035c710(void) {
 
 void FUN_0035d610(CEntity* ent, s32 arg);
 
+static inline bool IsPedEntity(CEntity* ent) {
+    return ent->m_nFlags1_3 == 3;
+}
+
+static inline bool IsObjectEntity(CEntity* ent) {
+    return ent->m_nFlags1_3 == 4;
+}
+
+static inline bool IsDummyEntity(CEntity* ent) {
+    return ent->m_nFlags1_3 == 5;
+}
+
+static inline f32 SqrtF(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
 #ifdef NON_MATCHING
 void FUN_0035c748(void) {
     for (s32 i = 0; i < D_004CD598; i++) {
         CEntity* ent = D_00742B80[i];
-        if (ent->m_nFlags1_3 == 1) {
+        if (ent->IsBuilding()) {
             CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
             if ((*(u16*)((u8*)mi + 0x3A) & 4) != 0) {
                 continue;
             }
         }
-        if ((ent->m_nFlags1_3 == 3 || ent->m_bFlag49) && FUN_0036ed68(ent->m_pRwObject) != 0xFF) {
-            f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
-            f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
-            f32 dz = D_006F3C00.z - ent->m_matrix.pos.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-            if (FUN_0036ee70(dist, ent) != 1) {
+        if ((IsPedEntity(ent) || ent->m_bFlag49) && FUN_0036ed68(ent->m_pRwObject) != 0xFF) {
+            CVector diff;
+            diff.x = D_006F3C00.x - ent->m_matrix.pos.x;
+            diff.y = D_006F3C00.y - ent->m_matrix.pos.y;
+            diff.z = D_006F3C00.z - ent->m_matrix.pos.z;
+            f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+            if (!FUN_0036ee70(dist, ent)) {
                 FUN_0035d610(ent, 0);
             }
         } else {
@@ -402,10 +408,18 @@ struct WaterVert {
 #ifdef NON_MATCHING
 void FUN_0035c8f0(s16 x1, s16 y1, s32 u1, s32 v1, s16 x2, s16 y2, s32 u2, s32 v2) {
     WaterVert verts[4];
-    verts[0].x = x1 + 0x800;
-    verts[0].y = y1 + 0x800;
-    verts[1].x = x2 + 0x800;
-    verts[2].y = y2 + 0x800;
+    s32 sx1 = x1 + 0x800;
+    s32 sy1 = y1 + 0x800;
+    s32 sx2 = x2 + 0x800;
+    s32 sy2 = y2 + 0x800;
+    verts[0].x = sx1;
+    verts[0].y = sy1;
+    verts[1].x = sx2;
+    verts[1].y = sy1;
+    verts[2].x = sx1;
+    verts[2].y = sy2;
+    verts[3].x = sx2;
+    verts[3].y = sy2;
     verts[0].u = 0;
     verts[0].v = 0;
     verts[1].u = (s16)0x8000;
@@ -414,17 +428,13 @@ void FUN_0035c8f0(s16 x1, s16 y1, s32 u1, s32 v1, s16 x2, s16 y2, s32 u2, s32 v2
     verts[2].v = (s16)0x8000;
     verts[3].u = (s16)0x8000;
     verts[3].v = (s16)0x8000;
-    for (s32 i = 0; i < 4; i++) {
+    for (s32 i = 0; i != 4; i++) {
         verts[i].r = 0xFF;
         verts[i].g = 0xFF;
         verts[i].b = 0xFF;
         verts[i].a = 0xFF;
         verts[i].z = 0;
     }
-    verts[1].y = verts[0].y;
-    verts[2].x = verts[0].x;
-    verts[3].x = verts[1].x;
-    verts[3].y = verts[2].y;
     FUN_002fb9d0(4, 0, 4, 0, verts, 1, 1);
 }
 
@@ -436,7 +446,7 @@ void FUN_0035c9e0(void) {
     s32 e = FUN_00370b60();
     u32 f = FUN_00370ba0();
     u8* p = (u8*)FUN_00265880();
-    FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880);
+    FUN_002f39d8(*(u32*)(p + 0x1C), a << 11, d, b, c, e, f, D_004E4880, 7, 7, 2);
 
     f32 angle = 0.0f;
     if (-D_006F44E0 != 0.0f || D_006F44E4 != 0.0f) {
@@ -506,7 +516,7 @@ void FUN_0035cd98(void) {
         if (ent->m_bFlag49 && *(s32*)((u8*)ent + 0x8C4) == 0x37) {
             bHeli = (FUN_003774a8(D_006F44D0) == 3);
         }
-        if (ent->m_nFlags1_3 == 3 || ent->m_bFlag49) {
+        if (IsPedEntity(ent) || ent->m_bFlag49) {
             if (*(s32*)((u8*)ent + 0x8C4) != 0x37 && !bHeli) {
                 s32 vis = ent->m_bFlag49 ? (s32)((*(u64*)((u8*)ent + 0xE8) >> 0x28) & 1) : FUN_0035c058(ent);
                 if (vis == 0) {
@@ -537,7 +547,7 @@ void FUN_0035cd98(void) {
             f32 dx = D_006F3C00.x - ent->m_matrix.pos.x;
             f32 dy = D_006F3C00.y - ent->m_matrix.pos.y;
             f32 dz = D_006F3C00.z - ent->m_matrix.pos.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             if (FUN_0036ee70(dist, ent) != 1) {
                 FUN_0035d610(ent, 0);
             }
@@ -574,20 +584,21 @@ void FUN_0035d0d0(void) {
     FUN_0019b118();
     for (s32 i = 0; i < D_004CD5A0; i++) {
         CEntity* ent = D_00746C80[i];
-        if (ent->m_nFlags1_3 == 5) {
+        if (IsDummyEntity(ent)) {
             FUN_0035d610(ent, 0);
             CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
-            if (mi != NULL && *(u8*)((u8*)mi + 0x38) > 1) {
+            if (mi != NULL && (s32)*(u8*)((u8*)mi + 0x38) > 1) {
                 RwObject* rw = ent->m_pRwObject;
                 u8** frames = *(u8***)((u8*)mi + 0x28);
                 u8* frame1 = (frames != NULL) ? frames[1] : NULL;
                 if (frame1 != NULL && rw != NULL) {
-                    FUN_00120c40(rw->parent, (void*)func_0035D0B8, 0);
+                    FUN_00120c40(*(void**)((u8*)rw + 0x14), (void*)func_0035D0B8, 0);
                     FUN_00120c40(*(void**)(frame1 + 0x14), (void*)func_0035D0B8, 0);
                     D_00489EB8 = 1;
                     FUN_0039e160(rw, *(void**)(frame1 + 0x14), 4);
                     FUN_0035d610(ent, 0);
-                    u8* frame0 = (frames != NULL) ? frames[0] : NULL;
+                    u8** frames0 = *(u8***)((u8*)mi + 0x28);
+                    u8* frame0 = (frames0 != NULL) ? frames0[0] : NULL;
                     FUN_0039e160(rw, *(void**)(frame0 + 0x14), 4);
                     D_00489EB8 = 0;
                 }
@@ -597,8 +608,8 @@ void FUN_0035d0d0(void) {
     D_004864CC = 0;
     for (s32 i = 0; i < D_004CD5A0; i++) {
         CEntity* ent = D_00746C80[i];
-        FUN_00120c40(ent->m_pRwObject->parent, (void*)func_0035D0B8, 0);
-        if (ent->m_nFlags1_3 == 4) {
+        FUN_00120c40(*(void**)((u8*)ent->m_pRwObject + 0x14), (void*)func_0035D0B8, 0);
+        if (IsObjectEntity(ent)) {
             FUN_0035d610(ent, 0);
         }
     }
@@ -703,7 +714,7 @@ void FUN_0035d610(CEntity* ent, s32 bAddToList) {
     }
     if (bAddToList != 0) {
         bool bDefer = false;
-        if (ent->m_nFlags1_3 == 5) {
+        if (IsDummyEntity(ent)) {
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
             }
@@ -767,11 +778,12 @@ s32 FUN_0035d930(CEntity* ent) {
     }
     u32 alpha = 0xFF;
     FUN_001a6310();
-    f32 dx = ent->m_matrix.pos.x - D_006F4500.x;
-    f32 dy = ent->m_matrix.pos.y - D_006F4500.y;
-    f32 dz = ent->m_matrix.pos.z - D_006F4500.z;
-    f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-    if (dist > 90.0f) {
+    CVector diff;
+    diff.x = ent->m_matrix.pos.x - D_006F4500.x;
+    diff.y = ent->m_matrix.pos.y - D_006F4500.y;
+    diff.z = ent->m_matrix.pos.z - D_006F4500.z;
+    f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    if (!(dist <= 90.0f)) {
         alpha = (s32)((1.0f - (dist - 90.0f) * 0.004784689f) * 255.0f);
         if ((s32)alpha < 0) {
             alpha = 0;
@@ -806,7 +818,7 @@ s32 FUN_0035da78(CEntity* ent) {
         D_00489EB0 = 1;
         return 1;
     }
-    if ((((*(s64*)((u8*)ent + 0x1E0) << 16) >> 32) & 1) != 0) {
+    if (((*(s64*)((u8*)ent + 0x1E0) << 16) >> 32) & 1) {
         FUN_001a6f78();
         return 1;
     }
@@ -849,7 +861,8 @@ s32 FUN_0035db98(CEntity* ent) {
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        if (FUN_0040e380(&pos) != 1.0f) {
+        f32 res = FUN_0040e380(&pos);
+        if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
@@ -879,7 +892,8 @@ s32 FUN_0035dc90(CEntity* ent) {
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        if (FUN_0040e380(&pos) != 1.0f) {
+        f32 res = FUN_0040e380(&pos);
+        if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
@@ -909,7 +923,8 @@ s32 FUN_0035dd88(CEntity* ent) {
     D_00489EB0 = 0;
     if (!ent->m_bFlag21) {
         CVectorPad pos = ent->m_matrix.pos;
-        if (FUN_0040e380(&pos) != 1.0f) {
+        f32 res = FUN_0040e380(&pos);
+        if (res != 1.0f) {
             FUN_001a6d28();
             return 1;
         }
@@ -1325,7 +1340,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             flags = *(u16*)((u8*)mi2 + 0x3A) & 3;
         }
         if (D_0048F4F8 == NULL) {
-            FUN_00471458(0);
+            FUN_00471458();
         }
         s32 res = FUN_00241a80(D_0048F4F8, ent->m_nModelIndex, flags);
         if (res != 0) {
@@ -1336,7 +1351,7 @@ s32 FUN_0035efd8(CEntity* ent) {
                 return 2;
             }
             if (D_0048F4F8 == NULL) {
-                FUN_00471458(0);
+                FUN_00471458();
             }
             FUN_00241d28(D_0048F4F8, res, ent);
             return 1;
@@ -1380,7 +1395,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             FUN_0036ee70(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
@@ -1404,7 +1419,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             FUN_0036ee70(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
@@ -1427,7 +1442,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             FUN_0036ee70(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
@@ -1455,7 +1470,7 @@ s32 FUN_0035efd8(CEntity* ent) {
             f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
             f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
             f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
-            f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
             FUN_0036ee70(dist, ent);
             *(u64*)((u8*)ent + 0x48) &= ~0x8000000000ULL;
             return 0;
@@ -1468,7 +1483,7 @@ s32 FUN_0035efd8(CEntity* ent) {
     f32 dx = ent->m_matrix.pos.x - D_006F3C00.x;
     f32 dy = ent->m_matrix.pos.y - D_006F3C00.y;
     f32 dz = ent->m_matrix.pos.z - D_006F3C00.z;
-    f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+    f32 dist = SqrtF(dx * dx + dy * dy + dz * dz);
     if (dist > 330.0f && dist < FUN_003a5380(mi)) {
         dist = FUN_003a5380(mi);
     }
@@ -1549,30 +1564,36 @@ s32 FUN_0035efd8(CEntity* ent) {
     return bCanRender ? 3 : 0;
 }
 
+static inline bool IsType6Entity(CEntity* ent) {
+    return ent->m_nFlags1_3 == 6;
+}
+
 s32 FUN_0035f910(CEntity* ent, CVector* camPos) {
     CBaseModelInfo* mi = GetModelInfoById(ent->m_nModelIndex);
-    u8 mtype = mi->m_type;
-    if (mtype == 1 && (ent->m_nFlags1_3 == 6 || ent->m_nFlags1_3 == 4)) {
+    if (mi->m_type == 1 && (IsType6Entity(ent) || IsObjectEntity(ent))) {
         if (D_0048F4F8 == NULL) {
-            FUN_00471458(0);
+            FUN_00471458();
         }
         if (FUN_00241a80(D_0048F4F8, ent->m_nModelIndex, 0) != 0) {
             return 0;
         }
     }
-    if (mtype == 3 && FUN_002287e8(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
+    if (mi->m_type == 3 && FUN_002287e8(*(u8*)((u8*)mi + 0x40), *(u8*)((u8*)mi + 0x44)) == 0) {
         return 0;
     }
-    f32 dx = ent->m_matrix.pos.x - camPos->x;
-    f32 dy = ent->m_matrix.pos.y - camPos->y;
-    f32 dz = ent->m_matrix.pos.z - camPos->z;
-    f32 dist = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-    if ((*(u16*)((u8*)mi + 0x3A) & 0x20) == 0) {
-        if (dist - 50.0f < FUN_003a5380(mi)) {
+    CVectorPad* pos = &ent->m_matrix.pos;
+    CVectorPad diff;
+    diff.x = pos->x - camPos->x;
+    diff.y = pos->y - camPos->y;
+    diff.z = pos->z - camPos->z;
+    diff.pad = pos->pad;
+    f32 dist = SqrtF(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    if ((*(u16*)((u8*)mi + 0x3A) & 0x20) != 0) {
+        if (FUN_003a5380(mi) > dist - 30.0f) {
             return 1;
         }
     } else {
-        if (dist - 30.0f < FUN_003a5380(mi)) {
+        if (FUN_003a5380(mi) > dist - 50.0f) {
             return 1;
         }
     }
@@ -1580,13 +1601,16 @@ s32 FUN_0035f910(CEntity* ent, CVector* camPos) {
 }
 
 void FUN_0035fae8(CSector* sector) {
-    for (s32 i = 0; i < 12; i++) {
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)((u8*)sector + 8 + i * 4);
+    CPtrNodeDoubleLink** lists = (CPtrNodeDoubleLink**)((u8*)sector + 8);
+    s32 i = 0xB;
+    do {
+        CPtrNodeDoubleLink* node = *lists;
+        lists++;
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if (ent->m_n54 != (s16)D_00486468) {
-                ent->m_n54 = (s16)D_00486468;
+            if ((u16)ent->m_n54 != D_00486468) {
+                ent->m_n54 = D_00486468;
                 *(u64*)((u8*)ent + 0x48) &= ~0x40000000000ULL;
                 s32 vis = FUN_0035efd8(ent);
                 if (ent->m_bFlag50) {
@@ -1644,17 +1668,21 @@ void FUN_0035fae8(CSector* sector) {
                 }
             }
         }
-    }
+        i--;
+    } while (i != -1);
 }
 
 void FUN_0035fed0(CSector* sector) {
-    for (s32 i = 0; i < 12; i++) {
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)((u8*)sector + 8 + i * 4);
+    CPtrNodeDoubleLink** lists = (CPtrNodeDoubleLink**)((u8*)sector + 8);
+    s32 i = 0xB;
+    do {
+        CPtrNodeDoubleLink* node = *lists;
+        lists++;
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if (ent->m_n54 != (s16)D_00486468) {
-                ent->m_n54 = (s16)D_00486468;
+            if ((u16)ent->m_n54 != D_00486468) {
+                ent->m_n54 = D_00486468;
                 *(u64*)((u8*)ent + 0x48) &= ~0x40000000000ULL;
                 s32 vis = FUN_0035efd8(ent);
                 if (ent->m_bFlag50) {
@@ -1719,17 +1747,21 @@ void FUN_0035fed0(CSector* sector) {
                 }
             }
         }
-    }
+        i--;
+    } while (i != -1);
 }
 
 void FUN_003602f8(CSector* sector) {
-    for (s32 i = 0; i < 12; i++) {
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)((u8*)sector + 8 + i * 4);
+    CPtrNodeDoubleLink** lists = (CPtrNodeDoubleLink**)((u8*)sector + 8);
+    s32 i = 0xB;
+    do {
+        CPtrNodeDoubleLink* node = *lists;
+        lists++;
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if (ent->m_n54 != (s16)D_00486468) {
-                ent->m_n54 = (s16)D_00486468;
+            if ((u16)ent->m_n54 != D_00486468) {
+                ent->m_n54 = D_00486468;
                 u32 type = ent->m_nFlags1_3;
                 if (ent->m_bFlag35 || type == 2 || type == 3 || ent->m_bFlag49) {
                     s32 vis = FUN_0035efd8(ent);
@@ -1765,25 +1797,57 @@ void FUN_003602f8(CSector* sector) {
                 }
             }
         }
-    }
+        i--;
+    } while (i != -1);
 }
+#else
+}
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035dea8);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035e590);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035e620);
+
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", func_0035EFD0);
+
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035efd8);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035f910);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035fae8);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035fed0);
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/renderer", FUN_003602f8);
+extern "C" {
+#endif
+
+s32 FUN_0035f910(CEntity* ent, CVector* camPos);
 
 void FUN_00360600(CSector* sector) {
-    for (s32 i = 0; i < 12; i++) {
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)((u8*)sector + 8 + i * 4);
+    CPtrNodeDoubleLink** lists = (CPtrNodeDoubleLink**)((u8*)sector + 8);
+    s32 i = 0xB;
+    do {
+        CPtrNodeDoubleLink* node = *lists;
+        lists++;
         while (node != NULL) {
             CEntity* ent = (CEntity*)node->pItem;
             node = node->pPrev;
-            if (ent->m_n54 != (s16)D_00486468) {
-                ent->m_n54 = (s16)D_00486468;
+            if ((u16)ent->m_n54 != D_00486468) {
+                ent->m_n54 = D_00486468;
                 if (FUN_0035f910(ent, (CVector*)&D_006F3C00) != 0) {
                     FUN_003cb938(ent->m_nModelIndex, D_004B8900);
                 }
             }
         }
-    }
+        i--;
+    } while (i != -1);
 }
 
+#ifdef NON_MATCHING
 void FUN_003606c8(void) {
     f32* viewWin = FUN_0018f4c0(D_006F4CC4);
     f32 farClip = FUN_0018f3f8(D_006F4CC4);
@@ -1891,28 +1955,6 @@ void FUN_003606c8(void) {
 }
 #else
 }
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035dea8);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035e590);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035e620);
-
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", func_0035EFD0);
-
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035efd8);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035f910);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035fae8);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_0035fed0);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_003602f8);
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/renderer", FUN_00360600);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/renderer", FUN_003606c8);
 extern "C" {
