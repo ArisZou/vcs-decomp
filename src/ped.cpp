@@ -16,7 +16,7 @@ extern "C" {
     s32 FUN_002eeed0(void* unk);
     u8* FUN_00407120(s32 weaponType);
     s32 FUN_00217a88(void* ped);
-    s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4);
+    s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6, s32 b7, s32 b8);
     void* FUN_001787e8(void* clump, s32 animId);
     void* FUN_00215868(f32 blendDelta, void* ped, void* clump, s32 groupId, s32 animId);
     void FUN_002186e8(void* ped, void* target);
@@ -462,55 +462,50 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ed840);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001ee730(u8* ped) {
-    if (FUN_00219d50(ped) == 0) {
-        s32 state = *(s32*)(ped + 0x8C4);
-        if (state == 0x3D || state == 0x3B) {
-            FUN_003021c0(ped);
+    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
+        u16 door = *(u16*)(ped + 0x8F2);
+        u8 doorBit = 0;
+        switch (door) {
+            case 8: doorBit = 4; break;
+            case 10: doorBit = 1; break;
+            case 0xB: doorBit = 2; break;
+            case 9: doorBit = 8; break;
         }
-        return;
-    }
-    u8* veh = *(u8**)(ped + 0x480);
-    if (veh == NULL) {
-        s32 state = *(s32*)(ped + 0x8C4);
-        if (state == 0x3D || state == 0x3B) {
-            FUN_003021c0(ped);
-        }
-        return;
-    }
-    u16 door = *(u16*)(ped + 0x8F2);
-    u8 doorBit = 0;
-    if (door == 9) doorBit = 8;
-    else if (door == 8) doorBit = 4;
-    else if (door == 10) doorBit = 1;
-    else if (door == 0xB) doorBit = 2;
-
-    if (*(u8**)(veh + 0x384) == ped) {
-        if (*(s32*)(ped + 0x8C4) == 0x37) {
-            FUN_00219340(ped, 1);
-        }
-        FUN_003f3918(*(void**)(ped + 0x480), NULL);
-    } else {
-        for (s32 i = 0; i < (s32)*(u8*)(veh + 0x235); i++) {
-            u8* pass = (u8*)FUN_003f3968(*(void**)(ped + 0x480), i);
-            if (pass == ped) {
-                if (*(s32*)(pass + 0x8C4) == 0x37) {
-                    FUN_00219340(FUN_003f3968(*(void**)(ped + 0x480), i), 1);
+        if (*(u8**)(*(u8**)(ped + 0x480) + 0x384) == ped) {
+            if (*(s32*)(ped + 0x8C4) == 0x37) {
+                FUN_00219340(ped, 1);
+            }
+            FUN_003f3918(*(void**)(ped + 0x480), NULL);
+        } else {
+            for (s32 i = 0; i < (s32)*(u8*)(*(u8**)(ped + 0x480) + 0x235); i++) {
+                u8* pass = (u8*)FUN_003f3968(*(void**)(ped + 0x480), i);
+                if (pass == ped) {
+                    if (*(s32*)((u8*)FUN_003f3968(*(void**)(ped + 0x480), i) + 0x8C4) == 0x37) {
+                        FUN_00219340(FUN_003f3968(*(void**)(ped + 0x480), i), 1);
+                    }
+                    FUN_003f3978(*(void**)(ped + 0x480), i, NULL);
                 }
-                FUN_003f3978(*(void**)(ped + 0x480), i, NULL);
             }
         }
+        s32 state = *(s32*)(ped + 0x8C4);
+        if (state == 0x3F || state == 0x3C) {
+            *(u8*)(*(u8**)(ped + 0x480) + 0x234) &= ~doorBit;
+        }
+        switch (*(s32*)(ped + 0x8A4)) {
+            case 0x11:
+            case 0x12:
+                FUN_003021c0(ped);
+                break;
+        }
+        FUN_00219cb8(ped, 0);
+        FUN_002195d8(ped, 0);
+        FUN_00219340(ped, 0);
+    } else {
+        s32 state = *(s32*)(ped + 0x8C4);
+        if (state == 0x3D || state == 0x3B) {
+            FUN_003021c0(ped);
+        }
     }
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state == 0x3F || state == 0x3C) {
-        *(u8*)(*(u8**)(ped + 0x480) + 0x234) &= ~doorBit;
-    }
-    s32 obj = *(s32*)(ped + 0x8A4);
-    if (obj == 0x11 || obj == 0x12) {
-        FUN_003021c0(ped);
-    }
-    FUN_00219cb8(ped, 0);
-    FUN_002195d8(ped, 0);
-    FUN_00219340(ped, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ee730);
@@ -604,7 +599,7 @@ void FUN_001eeca0(u8* ped) {
     FUN_00178358(*(void**)(ped + 0x50), ped + 0x2BC);
     s16 modelIdx = *(s16*)(ped + 0x56);
     u8* mi = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : NULL;
-    u8* miRaw = D_00486518[modelIdx];
+    u8* miRaw = D_00486518[*(s16*)(ped + 0x56)];
     if (*(s32*)(miRaw + 0x14) != D_00486560 + 0x60) {
         u8* miSet = (D_004CD10C <= modelIdx) ? NULL : miRaw;
         *(s32*)(miSet + 0x14) = D_00486560 + 0x60;
@@ -615,7 +610,8 @@ void FUN_001eeca0(u8* ped) {
     FUN_00210720(ped);
     FUN_00215928(ped, *(void**)(ped + 0x50), *(s32*)(ped + 0x308), 6);
     if (FUN_001f0c48(ped) == 0) {
-        *(u32*)(ped + 0x35C) |= 2;
+        u8* sub = ped + 0x330;
+        *(u32*)(sub + 0x2C) |= 2;
     }
     *(u8**)(*(u8**)(*(u8**)(ped + 0x50) + 0x18) + 0xC) = ped + 0x318;
     if (*(s32*)(mi + 0x40) == 0) {
@@ -754,20 +750,16 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eeeb8);
 
 s32 FUN_001ef590(u8* ped, u8* target, s32 checkBuildingsOnly);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_001ef4c0(u8* ped, u8* target, s32 checkBuildingsOnly) {
-    f32 dx = *(f32*)(target + 0x30) - *(f32*)(ped + 0x30);
-    f32 dy = *(f32*)(target + 0x34) - *(f32*)(ped + 0x34);
-    if ((*(f32*)(ped + 0x10) * dx + *(f32*)(ped + 0x14) * dy < 0.0f && FUN_00217a88(ped) == 0) ||
-        1600.0f <= dx * dx + dy * dy) {
-        return 0;
+    struct { f32 x, y; } d;
+    d.x = *(f32*)(target + 0x30) - *(f32*)(ped + 0x30);
+    d.y = *(f32*)(target + 0x34) - *(f32*)(ped + 0x34);
+    if ((0.0f <= *(f32*)(ped + 0x10) * d.x + *(f32*)(ped + 0x14) * d.y || FUN_00217a88(ped) != 0) &&
+        d.x * d.x + d.y * d.y < 1600.0f) {
+        return FUN_001ef590(ped, target, checkBuildingsOnly);
     }
-    return FUN_001ef590(ped, target, checkBuildingsOnly);
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ef4c0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -780,21 +772,21 @@ s32 FUN_001ef590(u8* ped, u8* target, s32 checkBuildingsOnly) {
     start.x = *(f32*)(ped + 0x30);
     start.y = *(f32*)(ped + 0x34);
     start.z = *(f32*)(ped + 0x38) + 1.0f;
-    start.pad = *(u32*)(ped + 0x3C);
+    start.pad = *(f32*)(ped + 0x3C);
 
     end.x = *(f32*)(target + 0x30);
     end.y = *(f32*)(target + 0x34);
     end.z = *(f32*)(target + 0x38) + 1.0f;
-    end.pad = *(u32*)(target + 0x3C);
+    end.pad = *(f32*)(target + 0x3C);
 
-    if (checkBuildingsOnly == 0) {
-        if (FUN_001908c0(&start, &end, colPoint, hitEnt, 1, 1, 0, 0) != 0 &&
-            hitEnt[0] != *(void**)(ped + 0x480)) {
+    if (checkBuildingsOnly != 0) {
+        if (FUN_001908c0(&start, &end, colPoint, hitEnt, 1, 0, 0, 1, 0, 0, 0, 0) != 0 &&
+            hitEnt[0] != (void*)target) {
             return 0;
         }
     } else {
-        if (FUN_001908c0(&start, &end, colPoint, hitEnt, 1, 0, 0, 1) != 0 &&
-            hitEnt[0] != (void*)target) {
+        if (FUN_001908c0(&start, &end, colPoint, hitEnt, 1, 1, 0, 0, 0, 0, 0, 0) != 0 &&
+            hitEnt[0] != *(void**)(ped + 0x480)) {
             return 0;
         }
     }
@@ -864,25 +856,25 @@ void FUN_001ef928(u8* ped, s32 state) {
 void* FUN_001ef930(f32 blendDelta, u8* ped, u8* animAssoc, s32 groupId) {
     void* clump = *(void**)(ped + 0x50);
     u8* a = (u8*)FUN_001787e8(clump, 6);
-    if (a != NULL || (a = (u8*)FUN_001787e8(clump, 0xFA)) != NULL || (a = (u8*)FUN_001787e8(clump, 0x2C)) != NULL) {
-        if (0.0f < *(f32*)(a + 0x24)) {
-            return animAssoc;
+    if ((a == NULL && (a = (u8*)FUN_001787e8(clump, 0xFA)) == NULL && (a = (u8*)FUN_001787e8(clump, 0x2C)) == NULL) ||
+        *(f32*)(a + 0x24) <= 0.0f) {
+        if (animAssoc != NULL) {
+            *(u32*)(animAssoc + 8) |= 4;
         }
+        s32 animId;
+        s32 grp = groupId;
+        if (*(s32*)(ped + 0x8C4) == 0x11) {
+            grp = 0;
+            animId = 0x2C;
+        } else if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) {
+            grp = 0x3C;
+            animId = 0xFA;
+        } else {
+            animId = 6;
+        }
+        return FUN_00215868(blendDelta, ped, clump, grp, animId);
     }
-    if (animAssoc != NULL) {
-        *(u32*)(animAssoc + 8) |= 4;
-    }
-    s32 animId;
-    if (*(s32*)(ped + 0x8C4) == 0x11) {
-        groupId = 0;
-        animId = 0x2C;
-    } else if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0) {
-        animId = 6;
-    } else {
-        groupId = 0x3C;
-        animId = 0xFA;
-    }
-    return FUN_00215868(blendDelta, ped, clump, groupId, animId);
+    return animAssoc;
 }
 #else
 asm(".balign 8\n");
@@ -982,35 +974,24 @@ void FUN_001efa58(u8* ped, u32* excludeAssoc) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001efa58);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* FUN_001efe90(u8* ped) {
-    void* clump = *(void**)(ped + 0x50);
-    void* res = (void*)FUN_002159a8(ped, clump, 2);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, clump, 3);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, clump, 4);
-    if (res == NULL) res = (void*)FUN_002159a8(ped, clump, 5);
+    void* res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 2);
+    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 3);
+    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 4);
+    if (res == NULL) res = (void*)FUN_002159a8(ped, *(void**)(ped + 0x50), 5);
     return res;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001efe90);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001eff08(u8* ped) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
-        u32 flags = assoc[2];
+        s32 flags = assoc[2];
         if ((flags & 0x10) == 0) {
             assoc[2] = flags & ~1;
         }
         assoc = (u32*)*assoc;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001eff08);
-#endif
 
 void FUN_001eff60(u8* ped) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
@@ -1126,7 +1107,7 @@ u32 FUN_001effb0(u8* ped) {
             } else if (!foundVisible && *(s32*)(other + 0x8C4) == 0x10) {
                 u8 colPoint[0x40];
                 void* hitEnt = NULL;
-                if (FUN_001908c0(ped + 0x30, other + 0x30, colPoint, &hitEnt, 1, 1, 0, (s32)((*(u64*)(ped + 0x1D0) >> 0x27) & 1)) == 0) {
+                if (FUN_001908c0(ped + 0x30, other + 0x30, colPoint, &hitEnt, 1, 1, 0, (s32)((*(u64*)(ped + 0x1D0) >> 0x27) & 1), 0, 0, 0, 0) == 0) {
                     if (*(u8**)(other + 0x8A0) == ped) {
                         f32 d2 = dx * dx + dy * dy;
                         if (d2 < bestGunDist * bestGunDist) {
@@ -1204,15 +1185,15 @@ void FUN_001f0b28(u8* ped) {
         *(s32*)(ped + 0x2B4) = 0;
         s32 threat = FUN_001effb0(ped);
         *(s32*)(ped + 0x76C) = threat;
-        if (threat == 0) {
-            *(u32*)(ped + 0x770) = 0;
-        } else {
+        if (threat != 0) {
             if (FUN_00218b38(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
                 *(u32*)(ped + 0x770) = 0;
                 *(s32*)(ped + 0x76C) = 0;
             } else {
                 *(u32*)(ped + 0x770) = D_004CD104 + *(s32*)(ped + 0x774);
             }
+        } else {
+            *(u32*)(ped + 0x770) = 0;
         }
     }
 }
@@ -1220,13 +1201,9 @@ void FUN_001f0b28(u8* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0b28);
 #endif
 
-
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f0bb0(u8* ped) {
-    s32 t = FUN_00218b38(ped);
-    if (t != 0) {
-        if (FUN_003c4fe8(t) == 0) {
+    if (FUN_00218b38(ped) != 0) {
+        if (FUN_003c4fe8(FUN_00218b38(ped)) == 0) {
             *(s32*)(ped + 0x76C) = 0;
             FUN_002186e8(ped, NULL);
         }
@@ -1239,30 +1216,17 @@ void FUN_001f0bb0(u8* ped) {
         *(s32*)(ped + 0x76C) = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0bb0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_001f0c48(u8* ped) {
     s32 state = *(s32*)(ped + 0x8C4);
     if (state == 0x37 || state == 0x3C || state == 0x11 ||
-        (*(u64*)(ped + 0x1C8) & 0x200000000000ULL) != 0) {
-        return 0;
-    }
-    s32 moveState = *(s32*)(ped + 0x308);
-    if (moveState == 0x2F || moveState == 0x2C || moveState == 0) {
+        (*(u64*)(ped + 0x1C8) & 0x200000000000ULL) != 0 ||
+        *(s32*)(ped + 0x308) == 0x2F || *(s32*)(ped + 0x308) == 0x2C || *(s32*)(ped + 0x308) == 0) {
         return 0;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0c48);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
@@ -1270,53 +1234,47 @@ void FUN_001f0cb0(f32 heading, u8* ped, u64 run, s32 force, s32 forceDead) {
         *(s32*)(ped + 0x6B4) = 0;
         *(u32*)(ped + 0x6C8) = 0;
         *(f32*)(ped + 0x6B8) = heading;
-        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0xA0ULL) | 0x10ULL | ((run & 1ULL) << 5);
+        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x10ULL) & ~0x80ULL;
+        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x20ULL) | ((run & 1ULL) << 5);
         if (FUN_001f0c48(ped) != 0) {
-            *(u32*)(ped + 0x35C) &= ~2;
+            u8* sub = ped + 0x330;
+            *(s32*)(sub + 0x2C) &= ~2;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0cb0);
-#endif
 
-
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead) {
     if ((*(s32*)(ped + 0x8C4) != 0x11 || forceDead != 0) &&
         (*(u64*)(ped + 0x1C8) & 0x40ULL) == 0 &&
         (*(u32*)(ped + 0x6C8) < D_004CD104 || force != 0)) {
+        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x10ULL) & ~0x80ULL;
         *(void**)(ped + 0x6B4) = target;
-        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x80ULL) | 0x10ULL;
         FUN_0036d480(target, ped + 0x6B4);
         *(u32*)(ped + 0x6C8) = 0;
         *(f32*)(ped + 0x6B8) = 999999.0f;
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x20ULL) | ((run & 1ULL) << 5);
         if (FUN_001f0c48(ped) != 0) {
-            *(u32*)(ped + 0x35C) &= ~2;
+            u8* sub = ped + 0x330;
+            *(s32*)(sub + 0x2C) &= ~2;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0d68);
-#endif
-
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f0e48(u8* ped) {
     if ((*(u64*)(ped + 0x1C8) & 0x50ULL) == 0x10ULL) {
-        *(u64*)(ped + 0x1D0) &= ~0x100ULL;
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x10ULL) | 0x80ULL;
+        *(u64*)(ped + 0x1D0) &= ~0x100ULL;
         if (FUN_001f0c48(ped) != 0) {
-            *(u32*)(ped + 0x35C) &= ~2;
+            u8* sub = ped + 0x330;
+            *(s32*)(sub + 0x2C) &= ~2;
         }
         s32 timer;
-        if (FUN_0020c310(ped) == 0) {
-            timer = D_004CD104 + 4000;
-        } else {
+        if (FUN_0020c310(ped) != 0) {
             timer = D_004CD104 + 2000;
+        } else {
+            timer = D_004CD104 + 4000;
         }
         *(s32*)(ped + 0x6C8) = timer;
         if (*(s32*)(ped + 0x8C4) == 3 || *(s32*)(ped + 0x8C4) == 2) {
@@ -1420,33 +1378,28 @@ void FUN_001f1258(u8* ped) {
     }
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f1298(f32 heading, u8* ped) {
     *(u32*)(ped + 0x6C8) = 0;
     *(s32*)(ped + 0x6B4) = 0;
     *(f32*)(ped + 0x6B8) = heading;
-    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x200ULL) | 0x100ULL;
+    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;
     FUN_00218478(ped, NULL);
     if ((*(u64*)(ped + 0x1C8) & 0x200000000000ULL) != 0) {
-        *(u32*)(ped + 0x35C) &= ~4;
+        u8* sub = ped + 0x330;
+        *(s32*)(sub + 0x2C) &= ~4;
     }
     u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
-    if (*(s8*)wi < 0) {
-        *(u32*)(ped + 0x35C) |= 4;
+    if ((u8)((*(u64*)wi >> 7) & 1) != 0) {
+        u8* sub = ped + 0x330;
+        *(s32*)(sub + 0x2C) |= 4;
     } else {
-        *(u32*)(ped + 0x35C) &= ~4;
+        u8* sub = ped + 0x330;
+        *(s32*)(sub + 0x2C) &= ~4;
     }
 }
-#else
-asm(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1298);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f1358(u8* ped, void* target) {
-    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x200ULL) | 0x100ULL;
+    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) | 0x100ULL) & ~0x200ULL;
     if (*(void**)(ped + 0x6B4) != NULL) {
         FUN_0036d4f8(*(void**)(ped + 0x6B4), ped + 0x6B4);
     }
@@ -1455,92 +1408,75 @@ void FUN_001f1358(u8* ped, void* target) {
     FUN_00218478(ped, target);
     *(u32*)(ped + 0x6C8) = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1358);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f13d0(u8* ped) {
     if ((*(u64*)(ped + 0x1C8) & 0x100ULL) != 0) {
+        u8* sub = ped + 0x330;
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x100ULL) | 0x200ULL;
-        *(u32*)(ped + 0x35C) &= ~4;
+        *(s32*)(sub + 0x2C) &= ~4;
         *(u32*)(ped + 0x6C8) = 0;
     }
     if (FUN_0020c310(ped) != 0) {
         *(u32*)(ped + 0xCAC) = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f13d0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f1438(u8* ped) {
-    void* clump = *(void**)(ped + 0x50);
-    if (FUN_002159a8(ped, clump, 0xAC) != 0 || FUN_002159a8(ped, clump, 0xDA) != 0) {
+    if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0xAC) != 0 || FUN_002159a8(ped, *(void**)(ped + 0x50), 0xDA) != 0) {
         return;
     }
+    u8* sub = ped + 0x330;
     if (FUN_0020c310(ped) != 0 && (*(u64*)(ped + 0x1C8) & 0x200000000000ULL) != 0) {
-        *(u32*)(ped + 0x35C) &= ~4;
+        *(s32*)(sub + 0x2C) &= ~4;
     }
-    u8* target = (u8*)FUN_00218990(ped);
-    if (target == NULL) {
-        u32 unk = (FUN_0020c310(ped) != 0) ? *(u32*)(ped + 0xCAC) : 0;
-        u64 res = FUN_002ee6f0(*(f32*)(ped + 0x6B8), unk, ped + 0x330);
-        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x400ULL) | ((res & 1ULL) << 10);
-    } else {
+    if (FUN_00218990(ped) != NULL) {
         CVectorPad pos;
-        if ((*(u64*)(target + 0x48) & 0xEULL) == 6) {
-            FUN_002edcd8(target + 0x330, &pos, 1);
+        bool isPed = ((*(u64*)((u8*)FUN_00218990(ped) + 0x48) & 0xEULL) == 6);
+        if (isPed) {
+            FUN_002edcd8((u8*)FUN_00218990(ped) + 0x330, &pos, 1);
         } else {
-            pos.x = *(f32*)(target + 0x30);
-            pos.y = *(f32*)(target + 0x34);
-            pos.z = *(f32*)(target + 0x38);
-            pos.pad = *(u32*)(target + 0x3C);
+            CVectorPad* p = (CVectorPad*)((u8*)FUN_00218990(ped) + 0x30);
+            pos.x = p->x;
+            pos.y = p->y;
+            pos.z = p->z;
+            pos.pad = p->pad;
         }
         if (FUN_0020c310(ped) == 0) {
             FUN_00174a90(ped, 0x89);
         }
-        u64 res = FUN_002ee5c8(ped + 0x330, &pos);
+        u64 res = FUN_002ee5c8(sub, &pos);
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x400ULL) | ((res & 1ULL) << 10);
-        if (*(void**)(ped + 0x6B4) != target) {
-            FUN_001f0d68(ped, target, 1, 1, 0);
+        if (*(void**)(ped + 0x6B4) != (void*)FUN_00218990(ped)) {
+            FUN_001f0d68(ped, (void*)FUN_00218990(ped), 1, 1, 0);
         }
+    } else {
+        u32 unk = (FUN_0020c310(ped) != 0) ? *(u32*)(ped + 0xCAC) : 0;
+        u64 res = FUN_002ee6f0(*(f32*)(ped + 0x6B8), unk, sub);
+        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x400ULL) | ((res & 1ULL) << 10);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1438);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f1610(u8* ped) {
-    if ((*(u64*)(ped + 0x1C8) & 0x10ULL) == 0) {
-        if (FUN_002eeed0(ped + 0x330) != 0) {
-            *(u64*)(ped + 0x1C8) &= ~0x200ULL;
-        } else if (FUN_0020c310(ped) != 0) {
-            *(u32*)(ped + 0xCAC) = 0;
-        }
-    } else {
-        *(u32*)(ped + 0x35C) &= ~2;
+    if ((*(u64*)(ped + 0x1C8) & 0x10ULL) != 0) {
+        u8* sub = ped + 0x330;
+        *(s32*)(sub + 0x2C) &= ~2;
         *(u64*)(ped + 0x1C8) &= ~0x200ULL;
+    } else if (FUN_002eeed0(ped + 0x330) != 0) {
+        *(u64*)(ped + 0x1C8) &= ~0x200ULL;
+    } else if (FUN_0020c310(ped) != 0) {
+        *(u32*)(ped + 0xCAC) = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1610);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 u8 FUN_001f1698(u8* ped) {
     u8* wi = FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578));
-    return (*wi >> 7) & 1;
+    return (*(u64*)wi >> 7) & 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1698);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1637,28 +1573,25 @@ void FUN_001f16d0(u8* ped) {
     }
 }
 #else
+asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f16d0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_001f1c50(u8* ped1, u8* ped2) {
     if (FUN_00218d48(ped1) != 0) return 0;
-    if (*(s8*)(ped1 + 0x137) == 1) return 0;
+    if (*(u8*)(ped1 + 0x137) == 1) return 0;
     if (ped1 == ped2) return 0;
-    if ((u16)(*(u16*)(ped2 + 0x56) - 0x42) <= 2) return 0;
-    if (*(u16*)(ped2 + 0x56) == 0x36) return 0;
+    if ((u16)(*(u16*)(ped2 + 0x56) - 0x42) <= 2 || *(s16*)(ped2 + 0x56) == 0x36) return 0;
     if (*(s32*)(ped1 + 0x550) == *(s32*)(ped2 + 0x550)) return 1;
     if (*(s32*)(ped1 + 0x550) == 0x12) return 0;
     if (*(s32*)(ped2 + 0x550) == 6) return 0;
     if (FUN_0020c310(ped2) != 0) return 0;
-    if (FUN_0020c320(ped1) == 0 && FUN_0020c320(ped2) == 0) return 1;
-    if (*(s32*)(ped1 + 0x550) == *(s32*)(ped2 + 0x550)) return 1;
-    return 0;
+    if ((FUN_0020c320(ped1) != 0 || FUN_0020c320(ped2) != 0) &&
+        *(s32*)(ped1 + 0x550) != *(s32*)(ped2 + 0x550)) {
+        return 0;
+    }
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f1c50);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1927,9 +1860,7 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f25f0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f2df0(f32* ped) {
     if (FUN_001fd9e0(ped) != 0) {
-        f32 px = ped[0xC];
-        f32 py = ped[0xD];
-        f32 pz = ped[0xE];
+        CVectorPad pos = *(CVectorPad*)(ped + 0xC);
         f32 rot = ped[0x238];
         f32 cx = FUN_0044a0e0(0.0f);
         f32 sx = FUN_0044a2d0(0.0f);
@@ -1937,9 +1868,9 @@ void FUN_001f2df0(f32* ped) {
         f32 sy = FUN_0044a2d0(0.0f);
         f32 cz = FUN_0044a0e0(rot);
         f32 sz = FUN_0044a2d0(rot);
-        ped[0xC] = px;
-        ped[0xD] = py;
-        ped[0xE] = pz;
+        ped[0xC] = pos.x;
+        ped[0xD] = pos.y;
+        ped[0xE] = pos.z;
         ped[6] = sx;
         ped[0] = cz * cy - sz * sx * sy;
         ped[1] = sz * cy + cz * sx * sy;
@@ -1975,7 +1906,8 @@ void FUN_001f2f40(u8* ped) {
         *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x200ULL) | 0x200ULL;
         FUN_001d0820(ped);
         *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~8ULL) | 0x80000ULL;
-        *(u64*)(ped + 0x1D0) &= ~0x40000000001ULL;
+        *(u64*)(ped + 0x1D0) &= ~0x40000000000ULL;
+        *(u64*)(ped + 0x1D0) &= ~1ULL;
         *(u32*)(ped + 0x854) = 0;
     }
 }
@@ -2028,22 +1960,22 @@ void FUN_001f31a0(u8* ped) {
     while (assoc != NULL) {
         s32 animId = *(s16*)(assoc + 0xC);
         s32 groupId = *(s16*)((u8*)assoc + 0x32);
-        if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0) {
-            FUN_002155f0(ped, clump, &groupId, &animId);
-        } else {
+        if (((u32)(*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) {
             FUN_00215560(ped, clump, &groupId, &animId);
+        } else {
+            FUN_002155f0(ped, clump, &groupId, &animId);
         }
         if (animId != *(s16*)(assoc + 0xC)) {
             u32 flags = assoc[2];
-            u32 blendDelta = assoc[4];
-            u32 speed = assoc[9];
+            f32 blendDelta = ((f32*)assoc)[4];
+            f32 speed = ((f32*)assoc)[9];
             u8* newAssoc = (u8*)FUN_00215928(ped, clump, groupId, animId);
             *(u32*)(newAssoc + 8) = flags;
-            *(u32*)(newAssoc + 0x10) = blendDelta;
-            *(u32*)(newAssoc + 0x24) = speed;
-            FUN_0018eb70(*(f32*)(*(s32*)(newAssoc + 0x20) + 0x20) * ((f32)assoc[10] / *(f32*)(assoc[8] + 0x20)), newAssoc);
+            *(f32*)(newAssoc + 0x10) = blendDelta;
+            *(f32*)(newAssoc + 0x24) = speed;
+            FUN_0018eb70((((f32*)assoc)[10] / *(f32*)(assoc[8] + 0x20)) * *(f32*)(*(s32*)(newAssoc + 0x20) + 0x20), newAssoc);
             *(u32*)(newAssoc + 0x2C) = assoc[0xB];
-            assoc[9] = 0xC1000000;
+            ((f32*)assoc)[9] = -8.0f;
             assoc[2] |= 0xC;
         }
         assoc = (u32*)*assoc;
@@ -2241,8 +2173,6 @@ void FUN_001f3390(u8* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3390);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
@@ -2250,18 +2180,15 @@ bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
             FUN_0046fe00();
         }
         u8* animDef = FUN_00224f98(D_0048F048, *(s16*)((u8*)assoc + 0x32), *(s16*)(assoc + 0xC));
-        if ((assoc[2] & 0x10) == 0 || ((assoc[2] & 0x40000) != 0 && (*(u32*)(animDef + 8) & 0x10) == 0)) {
+        if (assoc != NULL && ((assoc[2] & 0x10) == 0 || ((assoc[2] & 0x40000) != 0 && (*(u32*)(animDef + 8) & 0x10) == 0))) {
             if (excludeAssoc == NULL || excludeAssoc != assoc) {
-                return true;
+                break;
             }
         }
         assoc = (u32*)*assoc;
     }
-    return false;
+    return assoc != NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f4998);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2269,6 +2196,7 @@ s32 FUN_001f4a60(void) {
     return 0;
 }
 #else
+asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f4a60);
 #endif
 
@@ -2281,13 +2209,17 @@ void FUN_001f4a70(u8* ped) {
     void* pedType = ((void*(*)(void*))(*(void***)(*(s32*)(ped + 0x5C)))[0x1C])(ped);
     s32 idx = ((s32(*)(void*))(*(void***)(*(s32*)((u8*)pedType + 0x28)))[2])(pedType);
     u8* info = (u8*)FUN_00120d50(*(u8**)(D_00481960 + 8) + idx * 0x40, ped);
-    if (0.0f < (f32)*(u8*)(info + 0x14) && *(u16*)(ped + 0x77A) != 0) {
+    if ((f32)*(u8*)(info + 0x14) <= 0.0f) {
+        return;
+    }
+    if (*(u16*)(ped + 0x77A) != 0) {
         for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
             u8* other = *(u8**)(ped + 0x6F8 + i * 4);
-            f32 dx = *(f32*)(other + 0x30) - *(f32*)(ped + 0x30);
-            f32 dy = *(f32*)(other + 0x34) - *(f32*)(ped + 0x34);
-            f32 dz = *(f32*)(other + 0x38) - *(f32*)(ped + 0x38);
-            if (dx * dx + dy * dy + dz * dz < 16.0f &&
+            CVector d;
+            d.x = *(f32*)(other + 0x30) - *(f32*)(ped + 0x30);
+            d.y = *(f32*)(other + 0x34) - *(f32*)(ped + 0x34);
+            d.z = *(f32*)(other + 0x38) - *(f32*)(ped + 0x38);
+            if (d.x * d.x + d.y * d.y + d.z * d.z < 16.0f &&
                 FUN_002fce00(2.0943952f, other, ped) != 0) {
                 s32 unk = 0;
                 if (FUN_001d5878(other, ped, &unk) != 0) {
