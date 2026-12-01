@@ -366,6 +366,12 @@ segments:
   - - 0x2CD198
     - asm
     - main_003cc198
+  - - 0x2E4638
+    - cpp
+    - weather
+  - - 0x2E6CB0
+    - asm
+    - main_003e5cb0
   - - 0x2E6FF8
     - cpp
     - vehicle

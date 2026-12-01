@@ -1,0 +1,790 @@
+#include "common.h"
+#include "CVector.h"
+
+struct RwIm3DVertexStub {
+    f32 x, y, z;
+    f32 u, v;
+    u8 r, g, b, a;
+};
+
+struct tRainStreak {
+    CVector pos;
+    CVector dir;
+    u32 timer;
+};
+
+extern "C" {
+    extern s16 D_004CD29E;
+    extern s16 D_004CD2A0;
+    extern s16 D_004CD608;
+    extern f32 D_004CD2F0;
+    extern s32 D_004CD60C;
+    extern u32 D_004CD634;
+    extern s32 D_004CD2F4;
+    extern s32 D_0048A11C;
+    extern u8 D_00520D60[];
+    extern CVectorPad D_00711730;
+    extern s16* D_0048A118;
+    extern s32 D_004CD188;
+    extern u32 D_004CD2E0;
+    extern s32 D_004CD638;
+    extern u32 D_004CD63C;
+    extern u32 D_004CD640;
+    extern u32 D_004CD644;
+    extern u32 D_004CD104;
+    extern u32 D_004CD124;
+    extern u8 D_004CD148;
+    extern u8 D_004CD149;
+    extern u16 D_004CD2C4;
+    extern f32 D_004CD13C;
+    extern f32 D_004CD144;
+    extern f32 D_004CD2C8;
+    extern f32 D_004CD14C;
+    extern f32 D_004CD2CC;
+    extern f32 D_004CD648;
+    extern f32 D_004CD434;
+    extern s32 D_00481CF8;
+    extern s32 D_00711728;
+    extern f32 D_004CD2A4;
+    extern f32 D_004CD42C;
+    extern f32 D_00711720;
+    extern f32 D_00711724;
+    extern f32 D_004CD584;
+    extern f32 D_0048A0F8[];
+    extern s32 D_00489F7C;
+    extern u8* D_0048F820;
+
+    extern s16 D_004CD64C;
+    extern s16 D_004CD64E;
+    extern f32 D_004CD650;
+    extern f32 D_004CD654;
+    extern s32 D_004CD658;
+
+    extern s32 D_0048A120;
+    extern s32 D_0048A0F0;
+    extern u8* D_00486838;
+    extern u8 D_006F44D0[];
+    extern f32 D_006F4CB8;
+    extern u8* D_006F4CC8;
+    extern CVectorPad D_006F4CE0;
+    extern f32 D_006F4DEC;
+    extern f32 D_0072D658[];
+    extern f32 D_0072E658[];
+
+    extern s32 D_0070CE50;
+    extern s32 D_0070CE54;
+    extern u16 D_0070C650[];
+    extern RwIm3DVertexStub D_00709650[];
+    extern f32 D_00711710;
+    extern f32 D_00711714;
+    extern f32 D_00711718;
+    extern s32 D_004CD2AC;
+    extern s32 D_004CD11C;
+    extern tRainStreak D_00711740[];
+    extern void** D_004FE7B8;
+
+    s32 FUN_002fa3f0(void*, s32, s32);
+    void FUN_002fa430(void*, s32, s32);
+    void FUN_002fa458(f32, f32, void*, s32, s32);
+    u8* FUN_002852a8(s32);
+    void FUN_00283908(u8*, s16, u8);
+    s32 FUN_0024a2d0(void);
+    f32* FUN_0024a238(void);
+    u8* FUN_0024a430(void);
+    s32 FUN_00202ad0(u8*);
+    void FUN_00472cf8(void);
+    u32 FUN_00408058(void);
+    f32 FUN_004080b8(void);
+    f32 FUN_001967f8(f32, f32, f32, s32*);
+    f32 FUN_0044a2d0(f32);
+    f32 FUN_0044a0e0(f32);
+    s32 FUN_0040d478(void);
+    s32 FUN_0040d490(void);
+    s32 FUN_00377468(void*);
+    s32 FUN_003ea5d0(s32);
+    void FUN_001ebc98(s32);
+    void FUN_001e9040(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32);
+    void FUN_001e9078(f32, s32, CVectorPad*, CVector*, void*, void*, s32, s32, s32);
+    void FUN_00175198(s32, s32);
+    s32 FUN_002fbfa8(void*, s32, void*, s32);
+    void FUN_002fc2e8(s32, void*, s32);
+    void FUN_002fc1f0(void);
+    f32 sqrtf(f32);
+
+    void FUN_003e3638(void);
+    void FUN_003e3720(void);
+    void FUN_003e4228(s16 weather);
+    void FUN_003e4238(s16 weather);
+    void FUN_003e4260(void);
+    void FUN_003e4270(void);
+    void FUN_003e4528(void);
+    void FUN_003e47b8(void);
+    void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* dir, s32 intensity, s32 scale);
+    void FUN_003e52c8(void);
+    void FUN_003e5a80(void);
+    void FUN_003e5ad0(void);
+    void FUN_003e5b18(void);
+    void FUN_003e5b20(void);
+    void FUN_003e5c88(s32, s32);
+    void FUN_003e5c90(void);
+}
+
+#ifdef NON_MATCHING
+static inline f32 RsqrtF(f32 x) {
+    f32 r;
+    __asm__("rsqrt.s\t%0,%1,%2" : "=f"(r) : "f"(1.0f), "f"(x));
+    return r;
+}
+
+static inline f32 AbsF(f32 x) {
+    f32 r;
+    __asm__("abs.s\t%0,%1" : "=f"(r) : "f"(x));
+    return r;
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e3638(void) {
+    D_004CD2A0 = 4;
+    D_004CD29E = 4;
+    D_004CD608 = -1;
+    D_004CD2F0 = 0.0f;
+    D_004CD60C = 0;
+    D_004CD634 = 0;
+    D_004CD2F4 = 0;
+    D_0048A11C = FUN_002fa3f0(D_00520D60, 3, 1);
+    if (D_0048A11C >= 0) {
+        FUN_002fa430(D_00520D60, D_0048A11C, 1);
+    }
+    CVectorPad v;
+    v.x = 0.7f;
+    v.y = 0.7f;
+    v.z = 1.0f;
+    f32 invLen = RsqrtF(v.x * v.x + v.y * v.y + v.z * v.z);
+    v.x *= invLen;
+    v.y *= invLen;
+    v.z *= invLen;
+    D_00711730 = v;
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e3720(void) {
+    f32 fNewInterpolation = (D_004CD149 + (u8)D_004CD2C4 / 60.0f) / 60.0f;
+    if (fNewInterpolation < D_004CD2F0) {
+        D_004CD29E = D_004CD2A0;
+        if (D_004CD608 < 0) {
+            D_004CD60C = (D_004CD60C + 1) % 256;
+            D_004CD2A0 = D_0048A118[D_004CD60C];
+            if (D_004CD188 != 0 && D_004CD2A0 == 5) {
+                D_004CD2A0 = 2;
+            }
+        } else {
+            D_004CD2A0 = D_004CD608;
+        }
+    }
+    D_004CD2F0 = fNewInterpolation;
+
+    u8* pad1 = FUN_002852a8(1);
+    if (*(s16*)(pad1 + 0x30) != 0 && *(s16*)(pad1 + 0x60) == 0) {
+        pad1 = FUN_002852a8(1);
+        if (*(s16*)(pad1 + 0x2A) != 0 && *(s16*)(pad1 + 0x5A) == 0) {
+            D_004CD2A0 = (D_004CD2A0 + 1) % 5;
+            D_004CD29E = D_004CD2A0;
+        }
+    }
+
+    if (D_004CD2A0 != 2 || D_004CD29E != 2 || FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
+        D_004CD2E0 = 0;
+        D_004CD638 = 0;
+    } else if (D_004CD638 != 0) {
+        if ((u8)FUN_00408058() >= 32) {
+            if (D_004CD104 - D_004CD644 > 50) {
+                u32 oldFlash = D_004CD2E0;
+                D_004CD2E0 = FUN_00408058() & 1;
+                if (D_004CD2E0 != oldFlash) {
+                    D_004CD644 = D_004CD104;
+                }
+            }
+        } else {
+            D_004CD638 = 0;
+            u32 dur = D_004CD124 - D_004CD63C;
+            if (dur > 20) dur = 20;
+            D_004CD640 = dur;
+            D_004CD2E0 = 0;
+            D_004CD634 = D_004CD104 + 150 * (20 - dur);
+        }
+    } else {
+        if ((u16)FUN_00408058() < 200) {
+            D_004CD638 = 1;
+            D_004CD63C = D_004CD124;
+            D_004CD644 = D_004CD104;
+            D_004CD2E0 = 1;
+        } else {
+            D_004CD2E0 = 0;
+        }
+    }
+
+    if (D_004CD634 != 0 && D_004CD104 > D_004CD634) {
+        FUN_002fa458((f32)D_004CD640, 1.0f, D_00520D60, D_0048A11C, 0xB8);
+        u8* pad0 = FUN_002852a8(0);
+        FUN_00283908(pad0, (s16)(40 * D_004CD640 + 100), (u8)(2 * D_004CD640 + 80));
+        D_004CD634 = 0;
+    }
+
+    if (D_004CD29E == 2 || D_004CD29E == 5) {
+        if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+            D_004CD13C = 1.0f;
+        } else {
+            D_004CD13C = 1.0f - D_004CD2F0;
+        }
+    } else {
+        if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+            D_004CD13C = D_004CD2F0;
+        } else {
+            D_004CD13C = 0.0f;
+        }
+    }
+
+    f32 fNewRain;
+    if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
+        fNewRain = (((u16)D_004CD104 >> 14) & 1) * 0.33f;
+        if (D_004CD29E != 2 && D_004CD29E != 5) {
+            if (D_004CD2F0 < 0.4f) {
+                fNewRain = 0.5f;
+            } else {
+                fNewRain = 0.25f + (((u16)D_004CD104 >> 14) & 1) * 0.25f;
+            }
+        }
+        if (fNewRain < 0.5f) {
+            fNewRain = 0.5f;
+        }
+    } else {
+        fNewRain = 0.0f;
+    }
+    D_004CD144 = fNewRain;
+
+    if (D_004CD29E != 0 && D_004CD29E != 4 && D_004CD29E != 7) {
+        D_004CD2C8 = 1.0f - D_004CD2F0;
+    } else {
+        D_004CD2C8 = 0.0f;
+    }
+    if (D_004CD2A0 != 0 && D_004CD2A0 != 4 && D_004CD2A0 != 7) {
+        D_004CD2C8 += D_004CD2F0;
+    }
+
+    if (D_004CD29E == 3) {
+        D_004CD14C = 1.0f - D_004CD2F0;
+    } else {
+        D_004CD14C = 0.0f;
+    }
+    if (D_004CD29E == 3) {
+        D_004CD14C += D_004CD2F0;
+    }
+
+    if (D_004CD29E == 4 || D_004CD29E == 7) {
+        D_004CD2CC = 1.0f - D_004CD2F0;
+    } else {
+        D_004CD2CC = 0.0f;
+    }
+    if (D_004CD2A0 == 4 || D_004CD2A0 == 7) {
+        D_004CD2CC += D_004CD2F0;
+    }
+
+    if (D_004CD29E == 1 && (D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) &&
+        D_004CD2F0 < 0.5f && D_004CD148 > 6 && D_004CD148 < 21) {
+        D_004CD648 = 1.0f - 4.0f * AbsF(D_004CD2F0 - 0.25f);
+    } else {
+        D_004CD648 = 0.0f;
+    }
+
+    if (D_004CD29E == 4 || D_004CD29E == 7) {
+        D_004CD434 = 1.0f - D_004CD2F0;
+    } else {
+        D_004CD434 = 0.0f;
+    }
+    if (D_004CD2A0 == 4 || D_004CD2A0 == 7) {
+        D_004CD434 += D_004CD2F0;
+    }
+    if (D_004CD434 > 0.0f) {
+        s32 dirIdx = *(s32*)(D_00486838 + 0x3368);
+        f32 sunZ = *(f32*)(D_00486838 + dirIdx * 0x10 + 8) * 7.0f;
+        if (sunZ >= 1.0f) sunZ = 1.0f;
+        D_004CD434 *= sunZ;
+        if (D_004CD434 < 0.0f) D_004CD434 = 0.0f;
+        if (D_004CD434 >= 1.0f) D_004CD434 = 1.0f;
+        if (!D_00481CF8) {
+            D_004CD434 *= (1.0f - (FUN_00408058() & 0x1F) * 0.007f);
+        }
+    }
+
+    D_00711728 = 0;
+    D_004CD2A4 = D_004CD2F0 * D_0048A0F8[D_004CD2A0] + (1.0f - D_004CD2F0) * D_0048A0F8[D_004CD29E];
+    D_004CD42C = (D_004CD2A4 >= 1.0f) ? 1.0f : D_004CD2A4;
+    D_00711720 = D_004CD42C * 0.7f;
+
+    if (D_004CD148 > 20) {
+        D_004CD584 = 1.0f;
+    } else if (D_004CD148 > 19) {
+        D_004CD584 = D_004CD149 / 60.0f;
+    } else if (D_004CD148 > 6) {
+        D_004CD584 = 0.0f;
+    } else if (D_004CD148 > 5) {
+        D_004CD584 = 1.0f - D_004CD149 / 60.0f;
+    } else {
+        D_004CD584 = 1.0f;
+    }
+    if (D_004CD13C > D_004CD584) D_004CD584 = D_004CD13C;
+    if (D_004CD14C > D_004CD584) D_004CD584 = D_004CD14C;
+    if (D_004CD144 > D_004CD584) D_004CD584 = D_004CD144;
+    D_00711724 = D_00711720;
+
+    FUN_003e47b8();
+
+    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
+        if (!D_0048F820) {
+            FUN_00472cf8();
+        }
+        if (*(s32*)(D_0048F820 + 0x1C) == 0 && (D_004CD124 & 7) == 0) {
+            u8* ped = FUN_0024a430();
+            if (!FUN_00202ad0(ped) || (FUN_00202ad0(FUN_0024a430()) && *(f32*)(FUN_0024a430() + 0x38) < 7.5f)) {
+                if (D_004CD148 > 6 && D_004CD148 < 18) {
+                    FUN_003e5b18();
+                }
+            }
+        }
+    }
+
+    if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
+        if (!D_0048F820) {
+            FUN_00472cf8();
+        }
+        if (*(s32*)(D_0048F820 + 0x1C) == 0) {
+            FUN_003e5b20();
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e3638);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e3720);
+#endif
+
+void FUN_003e4228(s16 weather) {
+    D_004CD608 = weather;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e4238(s16 weather) {
+    D_004CD2A0 = weather;
+    D_004CD608 = weather;
+    D_004CD29E = weather;
+}
+#else
+__asm__(".balign 8");
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4238);
+#endif
+
+void FUN_003e4260(void) {
+    D_004CD608 = -1;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e4270(void) {
+    if (D_004CD148 < 7 || D_004CD148 > 17) {
+        D_0048A120 = 800;
+        D_0048A0F0 = 0;
+        return;
+    }
+    u32 colour = 0x18FFFFFF;
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    CVectorPad pos = D_006F4CC8 ? *(CVectorPad*)(D_006F4CC8 + 0x30) : *camPos;
+    s32 foundGround;
+    f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.2f;
+    if (!foundGround) {
+        groundZ = pos.z + 0.75f;
+    }
+    for (s32 i = 0; i < 20; i++) {
+        f32 dist = (-10.0f + (30.0f - (-10.0f)) * FUN_004080b8()) + (u8)FUN_00408058() / 255.0f;
+        f32 angle;
+        u8 rnd = FUN_00408058();
+        if ((rnd & 1) == 0) {
+            angle = D_006F4CB8 + (rnd - 128) / 160.0f;
+        } else {
+            angle = (u8)FUN_00408058() * 0.02453125f;
+        }
+        pos.x = camPos->x + dist * FUN_0044a2d0(angle);
+        pos.y = camPos->y + dist * FUN_0044a0e0(angle);
+        pos.z = groundZ;
+        CVector dir = { 0.0f, 0.0f, 0.015f };
+        FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e4528(void) {
+    u32 colour = 0x20FFFFFF;
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    CVectorPad pos = D_006F4CC8 ? *(CVectorPad*)(D_006F4CC8 + 0x30) : *camPos;
+    s32 foundGround;
+    f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.1f;
+    if (!foundGround) {
+        groundZ = pos.z + 0.5f;
+    }
+    for (s32 i = 0; i < 20; i++) {
+        f32 dist = (FUN_004080b8() * 40.0f - 10.0f) + (u8)FUN_00408058() / 255.0f;
+        f32 angle;
+        u8 rnd = FUN_00408058();
+        if ((rnd & 1) == 0) {
+            angle = D_006F4CB8 + (rnd - 128) / 160.0f;
+        } else {
+            angle = (u8)FUN_00408058() * 0.02453125f;
+        }
+        pos.x = camPos->x + dist * FUN_0044a2d0(angle);
+        pos.y = camPos->y + dist * FUN_0044a0e0(angle);
+        pos.z = groundZ;
+        if (foundGround) {
+            CVector dir = { -0.002f, -0.002f, 0.015f };
+            FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
+        }
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e47b8(void) {
+    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
+        return;
+    }
+    if (FUN_00377468(D_006F44D0)) {
+        s32 veh = FUN_0024a2d0();
+        if (veh && FUN_003ea5d0(veh)) {
+            FUN_001ebc98(0x55);
+            return;
+        }
+    }
+    if (D_004CD144 > 0.0f) {
+        D_0048A120 = 800;
+        D_0048A0F0 = 1;
+    } else if (D_0048A0F0 != 0) {
+        if (D_0048A120 > 0) {
+            FUN_003e4270();
+            D_0048A120--;
+        } else {
+            D_0048A120 = 800;
+            D_0048A0F0 = 0;
+        }
+    }
+    if (D_004CD2A4 > 1.1f) {
+        FUN_003e4528();
+    }
+    if (D_004CD144 <= 0.1f) {
+        return;
+    }
+    s32 numDrops = (s32)(D_004CD144 * 5.0f);
+    CVectorPad pos;
+    CVector dir;
+    u32 dummy = 0;
+    for (s32 i = 0; i < numDrops; i++) {
+        pos.x = (f32)(FUN_00408058() % 640);
+        pos.y = (f32)(FUN_00408058() % 89);
+        pos.z = 0.0f;
+        dir.x = 0.0f;
+        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.z = 0.0f;
+        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+
+        pos.x = (f32)(FUN_00408058() % 640);
+        pos.y = (f32)(FUN_00408058() % 135 + 89);
+        pos.z = 0.0f;
+        dir.x = 0.0f;
+        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.z = 0.0f;
+        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+
+        pos.x = (f32)(FUN_00408058() % 640);
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        dir.x = 0.0f;
+        dir.y = 30.0f + (40.0f - 30.0f) * FUN_004080b8();
+        dir.z = 0.0f;
+        FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, s32 scale) {
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    f32 dx = pos->x - camPos->x;
+    f32 dy = pos->y - camPos->y;
+    s32 scaledInt = (s32)(intensity * 3.5f);
+    if (scaledInt > 255) scaledInt = 255;
+
+    f32 len2 = dx * dx + dy * dy;
+    f32 rx, ry;
+    if (len2 > 0.0f) {
+        f32 inv = RsqrtF(len2);
+        rx = dx * inv;
+        ry = dy * inv;
+    } else {
+        rx = 1.0f;
+        ry = 0.0f;
+    }
+    f32 rightX = -ry;
+    f32 rightY = rx;
+    if (rightX == 0.0f && rightY == 0.0f) {
+        rightX = 1.0f;
+    }
+
+    f32 upX = -rx * 0.1f;
+    f32 upY = -ry * 0.1f;
+    f32 upZ = 1.0f;
+    f32 upLen2 = upX * upX + upY * upY + 1.0f;
+    if (upLen2 > 0.0f) {
+        f32 inv = RsqrtF(upLen2);
+        upX *= inv;
+        upY *= inv;
+        upZ *= inv;
+    } else {
+        upX = 1.0f;
+    }
+
+    s32 idx = D_0070CE50;
+    s32 vtx = D_0070CE54;
+    D_0070C650[idx + 0] = vtx + 0;
+    D_0070C650[idx + 1] = vtx + 2;
+    D_0070C650[idx + 2] = vtx + 1;
+    D_0070C650[idx + 3] = vtx + 0;
+    D_0070C650[idx + 4] = vtx + 3;
+    D_0070C650[idx + 5] = vtx + 2;
+    D_0070C650[idx + 6] = vtx + 1;
+    D_0070C650[idx + 7] = vtx + 2;
+    D_0070C650[idx + 8] = vtx + 4;
+    D_0070C650[idx + 9] = vtx + 2;
+    D_0070C650[idx + 10] = vtx + 3;
+    D_0070C650[idx + 11] = vtx + 4;
+
+    D_00709650[vtx + 0].r = 0;
+    D_00709650[vtx + 0].g = 0;
+    D_00709650[vtx + 0].b = 0;
+    D_00709650[vtx + 0].a = 0;
+    D_00709650[vtx + 0].x = pos->x + upX * 11.0f;
+    D_00709650[vtx + 0].y = pos->y + upY * 11.0f;
+    D_00709650[vtx + 0].z = pos->z + upZ * 11.0f;
+
+    D_00709650[vtx + 1].r = 0;
+    D_00709650[vtx + 1].g = 0;
+    D_00709650[vtx + 1].b = 0;
+    D_00709650[vtx + 1].a = 0;
+    D_00709650[vtx + 1].x = pos->x - rightX * 9.0f;
+    D_00709650[vtx + 1].y = pos->y - rightY * 9.0f;
+    D_00709650[vtx + 1].z = pos->z;
+
+    u8 rg = (u8)((170 * scaledInt) >> 8);
+    D_00709650[vtx + 2].r = rg;
+    D_00709650[vtx + 2].g = rg;
+    D_00709650[vtx + 2].b = (u8)scaledInt;
+    D_00709650[vtx + 2].a = 255;
+    D_00709650[vtx + 2].x = pos->x;
+    D_00709650[vtx + 2].y = pos->y;
+    D_00709650[vtx + 2].z = pos->z;
+
+    D_00709650[vtx + 3].r = 0;
+    D_00709650[vtx + 3].g = 0;
+    D_00709650[vtx + 3].b = 0;
+    D_00709650[vtx + 3].a = 0;
+    D_00709650[vtx + 3].x = pos->x + rightX * 9.0f;
+    D_00709650[vtx + 3].y = pos->y + rightY * 9.0f;
+    D_00709650[vtx + 3].z = pos->z;
+
+    D_00709650[vtx + 4].r = 0;
+    D_00709650[vtx + 4].g = 0;
+    D_00709650[vtx + 4].b = 0;
+    D_00709650[vtx + 4].a = 0;
+    D_00709650[vtx + 4].x = pos->x - upX * 11.0f;
+    D_00709650[vtx + 4].y = pos->y - upY * 11.0f;
+    D_00709650[vtx + 4].z = pos->z - upZ * 11.0f;
+
+    f32 u = 10.0f;
+    f32 v = 18.0f;
+    if (scale) {
+        u *= 1.23f;
+        v *= 1.23f;
+    }
+    f32 distCoeff;
+    if (distance < 8.0f) {
+        distCoeff = 1.0f;
+    } else if (distance > 16.0f) {
+        distCoeff = 0.5f;
+    } else {
+        distCoeff = 1.0f - (distance - 8.0f) * 0.0625f;
+    }
+    u *= distCoeff;
+    v *= distCoeff;
+
+    if (!D_004CD2AC && !D_004CD11C) {
+        D_00711710 = 0.0f;
+        D_00711714 = 0.0f;
+        D_00711718 = 0.0f;
+    }
+    f32 halfU = u * 0.5f;
+    D_00709650[vtx + 0].u = (halfU - D_00711710) + D_00711714;
+    D_00709650[vtx + 0].v = -v * 0.5f + D_00711718;
+    D_00709650[vtx + 1].u = D_00711714;
+    D_00709650[vtx + 1].v = D_00711718;
+    D_00709650[vtx + 2].u = halfU + D_00711714;
+    D_00709650[vtx + 2].v = D_00711718;
+    D_00709650[vtx + 3].u = u + D_00711714;
+    D_00709650[vtx + 3].v = D_00711718;
+    D_00709650[vtx + 4].u = halfU + D_00711710 + D_00711714;
+    D_00709650[vtx + 4].v = v * 0.5f + D_00711718;
+
+    D_0070CE50 += 12;
+    D_0070CE54 += 5;
+}
+
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e52c8(void) {
+    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f || D_004CD11C != 0) {
+        return;
+    }
+    s32 base_intensity = (s32)((s32)(255.0f * D_004CD144) * (1.0f / 64.0f) * (64.0f - (f32)*(s32*)(D_00486838 + 0x336C)));
+    if (base_intensity == 0 || D_006F4DEC > 1.75f) {
+        return;
+    }
+    D_0070CE50 = 0;
+    D_0070CE54 = 0;
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    for (s32 i = 0; i < 35; i++) {
+        if (D_00711740[i].timer) {
+            f32 secondsElapsed = (D_004CD104 - D_00711740[i].timer) / 1024.0f;
+            if (secondsElapsed > 4.0f) {
+                D_00711740[i].timer = 0;
+            } else {
+                s32 intensity;
+                if (secondsElapsed < 0.3f) {
+                    intensity = (s32)(base_intensity * 0.25f * secondsElapsed / 0.3f);
+                } else if (secondsElapsed > 3.7f) {
+                    intensity = (s32)((4.0f - secondsElapsed) * 0.25f * base_intensity / 0.3f);
+                } else {
+                    intensity = (s32)(base_intensity * 0.25f);
+                }
+                CVectorPad dir;
+                dir.x = D_00711740[i].dir.x;
+                dir.y = D_00711740[i].dir.y;
+                dir.z = D_00711740[i].dir.z;
+                f32 len2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                if (len2 > 0.0f) {
+                    f32 inv = RsqrtF(len2);
+                    dir.x *= inv;
+                    dir.y *= inv;
+                    dir.z *= inv;
+                } else {
+                    dir.x = 1.0f;
+                }
+                CVectorPad pos;
+                pos.x = D_00711740[i].pos.x + secondsElapsed * D_00711740[i].dir.x;
+                pos.y = D_00711740[i].pos.y + secondsElapsed * D_00711740[i].dir.y;
+                pos.z = D_00711740[i].pos.z + secondsElapsed * D_00711740[i].dir.z;
+                f32 dx = pos.x - camPos->x;
+                f32 dy = pos.y - camPos->y;
+                f32 dz = pos.z - camPos->z;
+                FUN_003e4bd0(sqrtf(dx * dx + dy * dy + dz * dz), &pos, &dir, intensity, 0);
+            }
+        } else if ((FUN_00408058() & 0xF00) == 0) {
+            D_00711740[i].dir.x = 0.0f;
+            D_00711740[i].dir.y = 0.0f;
+            D_00711740[i].dir.z = -12.0f;
+            D_00711740[i].pos.x = camPos->x + ((f32*)(D_006F44D0 + 0x10))[0] * 6.0f;
+            D_00711740[i].pos.y = camPos->y + ((f32*)(D_006F44D0 + 0x10))[1] * 6.0f;
+            D_00711740[i].pos.z = camPos->z + ((f32*)(D_006F44D0 + 0x10))[2] * 6.0f + 8.0f;
+            if (!D_0048F820) {
+                FUN_00472cf8();
+            }
+            if (*(s32*)(D_0048F820 + 0x1C) == 0) {
+                D_00711740[i].pos.x += FUN_0024a238()[0] * 54.0f;
+                D_00711740[i].pos.y += FUN_0024a238()[1] * 54.0f;
+            } else {
+                D_00711740[i].pos.x += (camPos->x - D_006F4CE0.x) * 20.0f;
+                D_00711740[i].pos.y += (camPos->y - D_006F4CE0.y) * 20.0f;
+                D_00711740[i].pos.z += (camPos->z - D_006F4CE0.z) * 20.0f;
+            }
+            D_00711740[i].pos.x += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
+            D_00711740[i].pos.y += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
+            D_00711740[i].timer = D_004CD104;
+        }
+    }
+    if (D_0070CE50) {
+        FUN_00175198(6, 0);
+        FUN_00175198(4, 1);
+        FUN_00175198(0xB, 0);
+        FUN_00175198(0xD, 1);
+        FUN_00175198(8, 2);
+        FUN_00175198(9, 2);
+        FUN_00175198(10, 1);
+        FUN_00175198(1, (s32)*D_004FE7B8);
+        if (FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
+            FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+            FUN_002fc1f0();
+        }
+        FUN_00175198(6, 1);
+        FUN_00175198(4, 1);
+        FUN_00175198(8, 5);
+        FUN_00175198(9, 6);
+        FUN_00175198(0xB, 0);
+        FUN_00175198(10, 0);
+    }
+    D_0070CE50 = 0;
+    D_0070CE54 = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4270);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4528);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e47b8);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);
+#endif
+
+void FUN_003e5a80(void) {
+    D_004CD64C = D_004CD29E;
+    D_004CD64E = D_004CD2A0;
+    D_004CD650 = D_004CD2F0;
+    D_004CD654 = D_004CD144;
+    D_004CD658 = 1;
+}
+
+void FUN_003e5ad0(void) {
+    D_004CD29E = D_004CD64C;
+    D_004CD2A0 = D_004CD64E;
+    D_004CD2F0 = D_004CD650;
+    D_004CD144 = D_004CD654;
+}
+
+void FUN_003e5b18(void) {
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003e5b20(void) {
+    if (FUN_0024a2d0() != 0 || (D_004CD124 % 10) != 0 || (FUN_00408058() & 5) == 0) {
+        return;
+    }
+    CVectorPad pos = *(CVectorPad*)(D_006F44D0 + 0x30);
+    f32 dist = FUN_004080b8() * 60.0f + 90.0f;
+    u32 angle = FUN_00408058() & 0x3FF;
+    f32 c = D_0072E658[angle];
+    f32 s = D_0072D658[angle];
+    pos.x += dist * (c - s);
+    pos.y += dist * (c + s);
+    pos.z += FUN_004080b8() * 22.5f + 7.5f;
+    CVector dir = { 0.0f, 0.0f, 0.0f };
+    FUN_001e9040(0.0f, 0x54, &pos, &dir, NULL, NULL, 0, 0, 0);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e5b20);
+#endif
+
+void FUN_003e5c88(s32, s32) {
+}
+
+void FUN_003e5c90(void) {
+    FUN_003e5c88(1, 0xFFFF);
+}
