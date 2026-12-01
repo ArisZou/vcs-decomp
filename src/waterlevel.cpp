@@ -1,0 +1,977 @@
+#include "common.h"
+#include "CVector.h"
+#include "CMatrix.h"
+#include "CEntity.h"
+#include "CPhysical.h"
+#include "CModelInfo.h"
+
+struct cBuoyancy {
+    f32 m_fVolumeUnderWater; // 0x00
+    u32 pad04[3];            // 0x04..0x0F
+    CVectorPad m_position;   // 0x10..0x1F
+    CMatrix m_matrix;        // 0x20..0x5F
+    void* m_pAttachMatrix;   // 0x60
+    u32 pad64;               // 0x64
+    u64 m_bOwnsAttachedMatrix : 1; // 0x68
+    u32 pad6C;               // 0x6C
+    CVectorPad m_positionZ;  // 0x70..0x7F
+    CVectorPad m_impulsePoint; // 0x80..0x8F
+    f32 m_waterlevel;        // 0x90
+    f32 m_buoyancy;          // 0x94
+    u32 pad98[2];            // 0x98..0x9F
+    CVectorPad m_dimMax;     // 0xA0..0xAF
+    CVectorPad m_dimMin;     // 0xB0..0xBF
+    f32 m_numSteps;          // 0xC0
+    s32 m_haveVolume;        // 0xC4
+    CVector m_step;          // 0xC8..0xD3
+    CVector m_stepRatio;     // 0xD4..0xDF
+    s32 m_isBoat;            // 0xE0
+};
+
+extern "C" {
+    extern u8 D_006F3DB8[];
+    extern cBuoyancy D_006F3F20;
+    extern s32 D_004CD5B0;
+    extern s32 D_004CD10C;
+    extern void** D_00486518;
+    extern f32 D_004CD110;
+    extern f32 D_00488C64;
+    extern f32 D_00488C68;
+    extern s32 D_006F3F10;
+    extern f32 D_006F3EF0;
+    extern f32 D_006F3EF4;
+    extern f32 D_006F3EF8;
+    extern f32 D_006F3F00;
+    extern f32 D_006F3F04;
+    extern f32 D_006F3F08;
+    extern f32 D_006F4500;
+    extern f32 D_006F4504;
+    extern f32 D_006F4508;
+    extern s32 D_004CD104;
+    extern u32 D_004CD124;
+    extern f32 D_004CD2A4;
+    extern f32 D_006F4CB8;
+    extern s32 D_004CD5B4;
+    extern u8* D_00486838;
+    extern f32 D_00488C70[];
+    extern f32 D_00488CB4[];
+    extern void* D_006F4010[];
+    extern s16 D_006F4020[];
+    extern s16 D_006F4022;
+    extern s16 D_006F4024;
+    extern s16 D_006F4026;
+    extern s16 D_006F4028;
+    extern s16 D_006F402A;
+    extern const char D_004B8D68[];
+    extern const char D_004B8D78[];
+    extern const char D_004B8D88[];
+    extern const char D_004B8D98[];
+    extern const char D_004B8DA8[];
+    extern u8 D_00746D00[];
+    extern u8 D_00747600[];
+    extern u8 D_00747648[];
+    extern u8 D_00747690[];
+    extern u8 D_007476D8[];
+    extern u8 D_00747720[];
+    extern u8 D_00747768[];
+    extern u8* D_00747688;
+    extern u8* D_0074768C;
+    extern u8* D_00747640;
+    extern u8* D_00747644;
+    extern u8* D_007476D0;
+    extern u8* D_007476D4;
+    extern u8* D_00747718;
+    extern u8* D_0074771C;
+    extern u8* D_00747760;
+    extern u8* D_00747764;
+    extern u8* D_007477A8;
+    extern u8* D_007477AC;
+    extern u8 D_00709650[];
+    extern s16 D_0070C650[];
+    extern s32 D_0070CE50;
+    extern s32 D_0070CE54;
+
+    void* FUN_002bb740(void* self);
+    void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
+    void* FUN_002bd178(s32 size);
+    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves);
+    void FUN_0026f1a8(f32 x, f32 y, CVectorPad* outNormal);
+    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, void* phys);
+    void FUN_0024a150(CVectorPad* outPos);
+    u32 FUN_00408058(void);
+    f32 FUN_0044a2d0(f32 angle);
+    f32 FUN_0044a0e0(f32 angle);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    u16 FUN_0040cff0(const CVectorPad* pos, s32* wanted);
+    s32 FUN_0030c984(f32 val);
+    void FUN_00175198(s32 state, s32 value);
+    void FUN_003a5b40(void);
+    void* FUN_003a5830(const char* name);
+    void FUN_003a5ad8(void* txd);
+    void* FUN_00346c80(const char* name, s32 flags);
+    void FUN_003a5b68(void);
+    s32 FUN_002fbfa8(void* verts, s32 count, void* mat, s32 flags);
+    void FUN_002fc2e8(s32 primType, void* indices, s32 count);
+    void FUN_002fc1f0(void);
+}
+
+extern "C" void* FUN_00369370(void* self) {
+    FUN_002bb740(self);
+    *(s32*)((u8*)self + 0x12C) = 0;
+    *(s32*)((u8*)self + 0x130) = 0;
+    return self;
+}
+
+extern "C" void FUN_003693a0(void* self) {
+    if (*(s32*)((u8*)self + 0x130) == 0) {
+        void* buf = FUN_002bd178(0x7D000);
+        *(void**)((u8*)self + 0x130) = buf;
+        FUN_002bb768(self, buf, 0x7D000, 0);
+        *(s32*)((u8*)self + 0x12C) = 1;
+    }
+}
+
+extern "C" void FUN_00369400(s32 init, s32 prio) {
+    if (prio == 0xFFFF && init != 0) {
+        FUN_00369370(D_006F3DB8);
+    }
+}
+
+extern "C" void FUN_00369430(void) {
+    FUN_00369400(1, 0xFFFF);
+}
+
+extern "C" void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity);
+extern "C" void FUN_00369db0(cBuoyancy* self);
+extern "C" s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse);
+extern "C" void FUN_00369bd8(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal);
+extern "C" f32 FUN_00369ee8(cBuoyancy* self, CVectorPad* pt);
+extern "C" void FUN_0036c0c0(u8* node, u8* head);
+extern "C" void FUN_0036c0e0(u8* node);
+extern "C" void FUN_0036a9d8(s32 init, s32 prio);
+
+#ifdef NON_MATCHING
+extern "C" s32 FUN_00369450(f32 buoyancy, cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse) {
+    CVectorPad* pos = (CVectorPad*)(entity + 0x30);
+    if (!FUN_0026ee50(pos->x, pos->y, pos->z, &self->m_waterlevel, (s32)((*(u64*)(entity + 0xE8) >> 0x3A) & 1))) {
+        return 0;
+    }
+    self->m_matrix = *(CMatrix*)entity;
+    if (self->m_pAttachMatrix != NULL) {
+        f32* dst = (f32*)self->m_pAttachMatrix;
+        dst[0] = self->m_matrix.right.x;
+        dst[1] = self->m_matrix.right.y;
+        dst[2] = self->m_matrix.right.z;
+        dst[4] = self->m_matrix.up.x;
+        dst[5] = self->m_matrix.up.y;
+        dst[6] = self->m_matrix.up.z;
+        dst[8] = self->m_matrix.at.x;
+        dst[9] = self->m_matrix.at.y;
+        dst[10] = self->m_matrix.at.z;
+        dst[12] = self->m_matrix.pos.x;
+        dst[13] = self->m_matrix.pos.y;
+        dst[14] = self->m_matrix.pos.z;
+    }
+    FUN_00369630(buoyancy, self, entity);
+    FUN_00369db0(self);
+    f32 res = (f32)FUN_00369950(self, entity, outPoint, outImpulse);
+    if (self->m_isBoat == 0 && res == 0.0f) {
+        return 0;
+    }
+    return 1;
+}
+
+extern "C" void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity) {
+    u8* pedModelInfo = NULL;
+    if ((*(u64*)(entity + 0x48) & 0xE) == 4) {
+        s16 modelIdx = *(s16*)(entity + 0x56);
+        if (modelIdx < D_004CD10C) {
+            pedModelInfo = (u8*)D_00486518[modelIdx];
+        }
+    }
+    s16 modelIdx = *(s16*)(entity + 0x56);
+    u8* colModel = *(u8**)((u8*)D_00486518[modelIdx] + 0x14);
+    if (modelIdx == 0x106 || modelIdx == 0x107 || modelIdx == 0x117) {
+        colModel = *(u8**)((u8*)D_00486518[0x105] + 0x14);
+    }
+    self->m_dimMin = *(CVectorPad*)(colModel + 0x10);
+    self->m_dimMax = *(CVectorPad*)(colModel + 0x20);
+    if (pedModelInfo != NULL) {
+        u8* animGroup = *(u8**)(pedModelInfo + 0x38);
+        if ((*(u32*)(animGroup + 0xD0) & 0x8000000) != 0) {
+            u8* stats = *(u8**)(pedModelInfo + 0x44);
+            self->m_dimMin.x *= *(f32*)(stats + 0x80);
+            self->m_dimMax.x *= *(f32*)(stats + 0x70);
+            self->m_dimMin.y *= *(f32*)(stats + 0x84);
+            self->m_dimMax.y *= *(f32*)(stats + 0x74);
+            self->m_dimMin.z += *(f32*)(stats + 0x88);
+            self->m_dimMax.z += *(f32*)(stats + 0x78);
+        }
+    }
+    f32 stepX = (self->m_dimMax.x - self->m_dimMin.x) * 0.5f;
+    f32 stepY = (self->m_dimMax.y - self->m_dimMin.y) * 0.5f;
+    f32 stepZ = (self->m_dimMax.z - self->m_dimMin.z) * 0.5f;
+    self->m_step.x = stepX;
+    self->m_step.y = stepY;
+    self->m_step.z = stepZ;
+    if (stepX < stepZ && stepY < stepZ) {
+        self->m_stepRatio.z = 1.0f;
+        self->m_stepRatio.y = stepY / stepZ;
+        self->m_stepRatio.x = stepX / stepZ;
+    } else if (self->m_step.x < self->m_step.y && self->m_step.z < self->m_step.y) {
+        self->m_stepRatio.y = 1.0f;
+        self->m_stepRatio.z = self->m_step.z / self->m_step.y;
+        self->m_stepRatio.x = self->m_step.x / self->m_step.y;
+    } else {
+        self->m_stepRatio.x = 1.0f;
+        self->m_stepRatio.y = self->m_step.y / self->m_step.x;
+        self->m_stepRatio.z = self->m_step.z / self->m_step.x;
+    }
+    self->m_fVolumeUnderWater = 0.0f;
+    self->m_numSteps = 1.0f;
+    self->m_haveVolume = 0;
+    self->m_impulsePoint.x = 0.0f;
+    self->m_impulsePoint.y = 0.0f;
+    self->m_impulsePoint.z = 0.0f;
+    self->m_position = *(CVectorPad*)(entity + 0x30);
+    self->m_buoyancy = buoyancy;
+    self->m_positionZ.x = 0.0f;
+    self->m_positionZ.z = self->m_position.z;
+    self->m_positionZ.y = 0.0f;
+}
+
+extern "C" s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse) {
+    if (self->m_haveVolume == 0) {
+        return 0;
+    }
+    CVectorPad pt = self->m_impulsePoint;
+    outPoint->x = self->m_matrix.right.x * pt.x + self->m_matrix.up.x * pt.y + self->m_matrix.at.x * pt.z;
+    outPoint->y = self->m_matrix.right.y * pt.x + self->m_matrix.up.y * pt.y + self->m_matrix.at.y * pt.z;
+    outPoint->z = self->m_matrix.right.z * pt.x + self->m_matrix.up.z * pt.y + self->m_matrix.at.z * pt.z;
+    outImpulse->x = 0.0f;
+    outImpulse->y = 0.0f;
+    f32 zForce = self->m_fVolumeUnderWater * self->m_buoyancy * D_004CD110;
+    outImpulse->z = zForce;
+    f32 weight = *(f32*)(entity + 0x148) * *(f32*)(entity + 0xD0);
+    if (zForce * 4.0f < weight) {
+        f32 diff = zForce - weight;
+        outImpulse->z = (diff > outImpulse->x) ? diff : outImpulse->x;
+    }
+    return 1;
+}
+
+extern "C" void FUN_00369a80(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos) {
+    *waterPos = 1;
+    f32 lx = waterLevel->x;
+    f32 ly = waterLevel->y;
+    f32 lz = waterLevel->z;
+    f32 wx = self->m_matrix.right.x * lx + self->m_matrix.up.x * ly + self->m_matrix.at.x * lz + self->m_position.x;
+    f32 wy = self->m_matrix.right.y * lx + self->m_matrix.up.y * ly + self->m_matrix.at.y * lz + self->m_position.y;
+    f32 wz = self->m_position.z;
+    FUN_0026ee50(wx, wy, wz, &waterLevel->z, 1);
+    f32 relZ = waterLevel->z - (self->m_matrix.right.z * lx + self->m_matrix.up.z * ly + self->m_matrix.at.z * lz + posZ->z);
+    waterLevel->z = relZ;
+    if (relZ > self->m_dimMax.z) {
+        waterLevel->z = self->m_dimMax.z;
+        *waterPos = 2;
+    } else if (relZ < self->m_dimMin.z) {
+        waterLevel->z = self->m_dimMin.z;
+        *waterPos = 0;
+    }
+}
+
+extern "C" void FUN_00369bd8(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal) {
+    *waterPos = 1;
+    f32 lx = waterLevel->x;
+    f32 ly = waterLevel->y;
+    f32 lz = waterLevel->z;
+    CVectorPad norm;
+    norm.x = self->m_matrix.right.x * lx + self->m_matrix.up.x * ly + self->m_matrix.at.x * lz;
+    norm.y = self->m_matrix.right.y * lx + self->m_matrix.up.y * ly + self->m_matrix.at.y * lz;
+    norm.z = self->m_matrix.right.z * lx + self->m_matrix.up.z * ly + self->m_matrix.at.z * lz;
+    f32 wx = norm.x + self->m_position.x;
+    f32 wy = norm.y + self->m_position.y;
+    FUN_0026ee50(wx, wy, self->m_position.z, &waterLevel->z, 1);
+    waterLevel->z -= (norm.z + posZ->z);
+    if (waterLevel->z >= self->m_dimMin.z) {
+        FUN_0026f1a8(wx, wy, &norm);
+        *outNormal = norm;
+    }
+    if (waterLevel->z > self->m_dimMax.z) {
+        waterLevel->z = self->m_dimMax.z;
+        *waterPos = 2;
+    } else if (waterLevel->z < self->m_dimMin.z) {
+        waterLevel->z = self->m_dimMin.z;
+        FUN_0026f1a8(wx, wy, &norm);
+        *outNormal = norm;
+        *waterPos = 0;
+    }
+}
+
+extern "C" void FUN_00369db0(cBuoyancy* self) {
+    for (f32 x = self->m_dimMin.x; x <= self->m_dimMax.x; x += self->m_step.x) {
+        for (f32 y = self->m_dimMin.y; y <= self->m_dimMax.y; y += self->m_step.y) {
+            CVectorPad pt;
+            s32 waterPos;
+            pt.x = x;
+            pt.y = y;
+            pt.z = 0.0f;
+            FUN_00369a80(self, &self->m_positionZ, &pt, &waterPos);
+            D_00488C64 = 1.0f;
+            if (waterPos != 0) {
+                CVectorPad pt2 = pt;
+                FUN_00369ee8(self, &pt2);
+            }
+        }
+    }
+    self->m_fVolumeUnderWater /= ((self->m_dimMax.z - self->m_dimMin.z) * 9.0f);
+}
+
+extern "C" f32 FUN_00369ee8(cBuoyancy* self, CVectorPad* pt) {
+    if (D_006F3F10 == 0) {
+        D_006F3F10 = 1;
+    }
+    f32 diff = pt->z - self->m_dimMin.z;
+    if (diff < 0.0f) {
+        diff = -diff;
+    }
+    D_006F3EF8 = diff - (1.0f - D_00488C64);
+    if (D_006F3EF8 < 0.0f) {
+        return 0.0f;
+    }
+    if (self->m_isBoat != 0) {
+        D_006F3EF8 = D_006F3EF8 * D_00488C64 * D_006F3EF8 * D_00488C64;
+    }
+    self->m_fVolumeUnderWater += D_006F3EF8;
+    D_006F3F08 = (pt->z + self->m_dimMin.z) * self->m_stepRatio.z * 0.5f;
+    D_006F3F00 = pt->x * self->m_stepRatio.x;
+    D_006F3F04 = pt->y * self->m_stepRatio.y;
+    D_006F3EF0 = 1.0f / self->m_numSteps;
+    D_006F3EF4 = 1.0f - D_006F3EF0;
+    CVectorPad newPt;
+    newPt.x = D_006F3EF4 * self->m_impulsePoint.x + D_006F3EF8 * D_006F3EF0 * D_006F3F00;
+    newPt.y = D_006F3EF4 * self->m_impulsePoint.y + D_006F3EF8 * D_006F3EF0 * D_006F3F04;
+    newPt.z = D_006F3EF4 * self->m_impulsePoint.z + D_006F3EF8 * D_006F3EF0 * D_006F3F08;
+    self->m_impulsePoint = newPt;
+    self->m_haveVolume = 1;
+    self->m_numSteps += 1.0f;
+    return D_006F3EF8;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369450);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369630);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369950);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369a80);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369bd8);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369db0);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_00369ee8);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" s32 FUN_0036a090(f32 buoyancy, cBuoyancy* self, u8* boat, CVectorPad* outPoint, CVector* outImpulse, s32 noTurnForce) {
+    s16 modelIdx = *(s16*)(boat + 0x56);
+    u8* vehModelInfo = (modelIdx < D_004CD10C) ? (u8*)D_00486518[modelIdx] : NULL;
+    if (boat != NULL) {
+        f32 zOffset = *(f32*)(boat + 0x44C);
+        if (zOffset != 0.0f) {
+            FUN_00472688(*(f32*)(boat + 0x30), *(f32*)(boat + 0x34), *(f32*)(boat + 0x38) + zOffset, boat);
+            *(f32*)(boat + 0x44C) = 0.0f;
+        }
+    }
+    CVectorPad* pos = (CVectorPad*)(boat + 0x30);
+    f32 posX = pos->x;
+    f32 posY = pos->y;
+    f32 posZ = pos->z;
+    if (!FUN_0026ee50(posX, posY, posZ, &self->m_waterlevel, (s32)((*(u64*)(boat + 0xE8) >> 0x3A) & 1))) {
+        return 0;
+    }
+    self->m_matrix = *(CMatrix*)boat;
+    if (self->m_pAttachMatrix != NULL) {
+        f32* dst = (f32*)self->m_pAttachMatrix;
+        dst[0] = self->m_matrix.right.x;
+        dst[1] = self->m_matrix.right.y;
+        dst[2] = self->m_matrix.right.z;
+        dst[4] = self->m_matrix.up.x;
+        dst[5] = self->m_matrix.up.y;
+        dst[6] = self->m_matrix.up.z;
+        dst[8] = self->m_matrix.at.x;
+        dst[9] = self->m_matrix.at.y;
+        dst[10] = self->m_matrix.at.z;
+        dst[12] = self->m_matrix.pos.x;
+        dst[13] = self->m_matrix.pos.y;
+        dst[14] = self->m_matrix.pos.z;
+    }
+    FUN_00369630(buoyancy, self, boat);
+
+    f32 invZ = 1.0f / ((self->m_dimMax.z - self->m_dimMin.z) * 9.0f);
+    CVectorPad lastSampled;
+    CVectorPad lastPos;
+    f32 x = self->m_dimMin.x;
+    for (s16 ix = 0; (f32)ix <= 2.0f; ix++) {
+        f32 y = self->m_dimMin.y;
+        for (s16 iy = 0; (f32)iy <= 2.0f; iy++) {
+            CVectorPad pt;
+            CVectorPad norm;
+            s32 waterPos;
+            pt.x = x;
+            pt.y = y;
+            pt.z = 0.0f;
+            norm.x = 0.0f;
+            norm.y = 0.0f;
+            norm.z = 1.0f;
+            FUN_00369bd8(self, &self->m_positionZ, &pt, &waterPos, &norm);
+            CVectorPad upVec;
+            upVec.x = 0.0f;
+            upVec.y = 0.0f;
+            upVec.z = 1.0f;
+            f32 scale = D_00488C68;
+            f32 invScale = 1.0f / (scale + 1.0f);
+            CVectorPad scaledUp;
+            scaledUp.x = upVec.x * scale;
+            scaledUp.y = upVec.y * scale;
+            scaledUp.z = upVec.z * scale;
+            CVectorPad blended;
+            blended.x = scaledUp.x + norm.x;
+            blended.y = scaledUp.y + norm.y;
+            blended.z = scaledUp.z + norm.z;
+            norm.x = invScale * blended.x;
+            norm.y = invScale * blended.y;
+            norm.z = invScale * blended.z;
+            lastSampled = norm;
+
+            u8* boatData = *(u8**)(vehModelInfo + 0x44);
+            D_00488C64 = *(f32*)(boatData + ix * 4 + iy * 0xC + 0x40);
+            if (waterPos != 0) {
+                CVectorPad ptCopy = pt;
+                f32 vol = FUN_00369ee8(self, &ptCopy);
+                CVector relPos;
+                relPos.x = *(f32*)(boat + 0x0) * x + *(f32*)(boat + 0x10) * y;
+                relPos.y = *(f32*)(boat + 0x4) * x + *(f32*)(boat + 0x14) * y;
+                relPos.z = *(f32*)(boat + 0x8) * x + *(f32*)(boat + 0x18) * y;
+                CVector turnVel;
+                turnVel.x = *(f32*)(boat + 0x70) + *(f32*)(boat + 0x90);
+                turnVel.y = *(f32*)(boat + 0x74) + *(f32*)(boat + 0x94);
+                turnVel.z = *(f32*)(boat + 0x78) + *(f32*)(boat + 0x98);
+                CVector cross;
+                cross.x = turnVel.y * relPos.z - turnVel.z * relPos.y;
+                cross.y = -turnVel.x * relPos.z + turnVel.z * relPos.x;
+                cross.z = turnVel.x * relPos.y - turnVel.y * relPos.x;
+                CVector ptVel;
+                ptVel.x = cross.x + *(f32*)(boat + 0x140);
+                ptVel.y = cross.y + *(f32*)(boat + 0x144);
+                ptVel.z = cross.z + *(f32*)(boat + 0x148);
+                CVector totalVel;
+                totalVel.x = ptVel.x + *(f32*)(boat + 0x80);
+                totalVel.y = ptVel.y + *(f32*)(boat + 0x84);
+                totalVel.z = ptVel.z + *(f32*)(boat + 0x88);
+                f32 dot = totalVel.x * norm.x + totalVel.y * norm.y + totalVel.z * norm.z;
+                f32 factor = 1.0f - *(f32*)(*(u32*)(boat + 0x160) + 0x78) * dot;
+                if (factor < 0.0f) factor = 0.0f;
+                f32 impMag = invZ * vol * self->m_buoyancy * D_004CD110 * factor;
+                CVector imp;
+                imp.x = impMag * norm.x;
+                imp.y = impMag * norm.y;
+                imp.z = impMag * norm.z;
+                outImpulse->x += imp.x;
+                outImpulse->y += imp.y;
+                outImpulse->z += imp.z;
+                lastSampled.x = imp.x;
+                lastSampled.y = imp.y;
+                lastSampled.z = imp.z;
+                if (noTurnForce == 0) {
+                    pt.z = self->m_dimMax.z;
+                    CVector worldPt;
+                    worldPt.x = self->m_matrix.right.x * pt.x + self->m_matrix.up.x * pt.y + self->m_matrix.at.x * pt.z;
+                    worldPt.y = self->m_matrix.right.y * pt.x + self->m_matrix.up.y * pt.y + self->m_matrix.at.y * pt.z;
+                    worldPt.z = self->m_matrix.right.z * pt.x + self->m_matrix.up.z * pt.y + self->m_matrix.at.z * pt.z;
+                    lastPos.x = worldPt.x;
+                    lastPos.y = worldPt.y;
+                    lastPos.z = worldPt.z;
+                    FUN_00347e78(imp.x, imp.y, imp.z, worldPt.x, worldPt.y, worldPt.z, boat);
+                }
+            }
+            y += self->m_step.y;
+        }
+        x += self->m_step.x;
+    }
+    FUN_0024a150(&lastSampled);
+    f32 extraZ = 0.0f;
+    f32 dx = lastSampled.x - posX;
+    f32 dy = lastSampled.y - posY;
+    f32 dz = lastSampled.z - posZ;
+    if (dx * dx + dy * dy + dz * dz > 5000.0f) {
+        FUN_0024a150(&lastPos);
+        f32 dx2 = lastPos.x - posX;
+        f32 dy2 = lastPos.y - posY;
+        f32 dz2 = lastPos.z - posZ;
+        extraZ = (dx2 * dx2 + dy2 * dy2 + dz2 * dz2) - 5000.0f;
+    }
+    if (boat != NULL) {
+        if ((*(u64*)(boat + 0x48) & 0x200000) == 0) {
+            f32 sink = 0.0f;
+            if (extraZ > 0.0f) {
+                f32 t = extraZ * 0.0002f;
+                if (t > 0.75f) t = 0.75f;
+                sink = (*(f32*)(boat + 0x38) - 6.0f) * (t + 0.25f);
+            }
+            *(f32*)(boat + 0x44C) = sink;
+            FUN_00472688(*(f32*)(boat + 0x30), *(f32*)(boat + 0x34), *(f32*)(boat + 0x38) - sink, boat);
+        }
+    }
+    self->m_fVolumeUnderWater *= invZ;
+    CVectorPad impPt = self->m_impulsePoint;
+    outPoint->x = self->m_matrix.right.x * impPt.x + self->m_matrix.up.x * impPt.y + self->m_matrix.at.x * impPt.z;
+    outPoint->y = self->m_matrix.right.y * impPt.x + self->m_matrix.up.y * impPt.y + self->m_matrix.at.y * impPt.z;
+    outPoint->z = self->m_matrix.right.z * impPt.x + self->m_matrix.up.z * impPt.y + self->m_matrix.at.z * impPt.z;
+    if (self->m_isBoat != 0) {
+        return 1;
+    }
+    return self->m_haveVolume;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a090);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
+    if (prio == 0xFFFF && init != 0) {
+        struct CMatrixAttach {
+            CMatrix m;
+            void* pAttach;
+            u32 pad44;
+            u64 owns : 1;
+            u32 pad4C;
+        };
+        CMatrixAttach* ma = (CMatrixAttach*)&D_006F3F20.m_matrix;
+        ma->pAttach = NULL;
+        ma->owns = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a9d8);
+#endif
+
+extern "C" void FUN_0036aa10(void) {
+    FUN_0036a9d8(1, 0xFFFF);
+}
+
+__asm__(".balign 8\n");
+static inline f32 abs_f(f32 v) {
+    return (v < 0.0f) ? -v : v;
+}
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0036aa30(s16* plane, u8* verts, u16* tri) {
+    s16* v0 = (s16*)(verts + tri[0]);
+    s16* v1 = (s16*)(verts + tri[1]);
+    s16* v2 = (s16*)(verts + tri[2]);
+    f32 x0 = (f32)v0[0] * 0.0078125f;
+    f32 y0 = (f32)v0[1] * 0.0078125f;
+    f32 z0 = (f32)v0[2] * 0.0078125f;
+    f32 e1x = (f32)v1[0] * 0.0078125f - x0;
+    f32 e1y = (f32)v1[1] * 0.0078125f - y0;
+    f32 e1z = (f32)v1[2] * 0.0078125f - z0;
+    f32 e2x = (f32)v2[0] * 0.0078125f - x0;
+    f32 e2y = (f32)v2[1] * 0.0078125f - y0;
+    f32 e2z = (f32)v2[2] * 0.0078125f - z0;
+    bool degen = false;
+    CVector n;
+    if (e2x == 0.0f && e1x == 0.0f && ((e2y == 0.0f && e1y == 0.0f) || (e2z == 0.0f && e1z == 0.0f))) {
+        degen = true;
+        n.x = 0.0f;
+        n.y = -1.0f;
+        n.z = 0.0f;
+    } else {
+        n.x = e2y * e1z - e2z * e1y;
+        n.y = -e2x * e1z + e2z * e1x;
+        n.z = e2x * e1y - e2y * e1x;
+        f32 lenSq = n.x * n.x + n.y * n.y + n.z * n.z;
+        if (lenSq <= 0.0f) {
+            n.x = 1.0f;
+        } else {
+            f32 invLen = 1.0f / __builtin_sqrtf(lenSq);
+            n.x *= invLen;
+            n.y *= invLen;
+            n.z *= invLen;
+        }
+    }
+    plane[0] = (s16)(s32)(n.x * 4096.0f + 0.5f);
+    plane[1] = (s16)(s32)(n.y * 4096.0f + 0.5f);
+    plane[2] = (s16)(s32)(n.z * 4096.0f + 0.5f);
+    f32 d = -1000.0f;
+    if (!degen) {
+        d = n.x * x0 + n.y * y0 + n.z * z0;
+    }
+    plane[3] = (s16)(s32)(d * 128.0f + 0.5f);
+    u8 dir;
+    if (abs_f(n.x) > abs_f(n.y) && abs_f(n.x) > abs_f(n.z)) {
+        dir = (n.x > 0.0f) ? 0 : 1;
+    } else if (abs_f(n.y) > abs_f(n.z)) {
+        dir = (n.y > 0.0f) ? 2 : 3;
+    } else {
+        dir = (n.z > 0.0f) ? 4 : 5;
+    }
+    *((u8*)plane + 8) = dir;
+}
+
+extern "C" void FUN_0036ae10(void) {
+    u8* base = D_00746D00;
+    for (s16 i = 0; i < 32; i++) {
+        u8* cur = base + i * 0x48;
+        *(u8*)(cur + 0x1C) = 0;
+        *(void**)(cur + 0x40) = (i < 31) ? (void*)(cur + 0x48) : (void*)D_00747600;
+        *(void**)(cur + 0x44) = (i < 1) ? (void*)D_00747648 : (void*)(cur - 0x48);
+    }
+    D_00747644 = D_00746D00 + 31 * 0x48;
+    D_0074771C = D_00747690;
+    D_007477AC = D_00747720;
+    D_006F402A = 2;
+    D_0074768C = NULL;
+    D_006F4020[0] = 0;
+    D_006F4026 = 1;
+    D_006F4028 = 3;
+    D_00747688 = D_00746D00;
+    D_00747640 = NULL;
+    D_007476D0 = D_007476D8;
+    D_007476D4 = NULL;
+    D_00747718 = NULL;
+    D_00747760 = D_00747768;
+    D_00747764 = NULL;
+    D_007477A8 = NULL;
+    D_006F4022 = 1;
+    D_006F4024 = 2;
+    FUN_003a5b40();
+    void* txd = FUN_003a5830(D_004B8D68);
+    FUN_003a5ad8(txd);
+    D_006F4010[0] = FUN_00346c80(D_004B8D78, 0);
+    D_006F4010[1] = FUN_00346c80(D_004B8D88, 0);
+    D_006F4010[2] = FUN_00346c80(D_004B8D98, 0);
+    D_006F4010[3] = FUN_00346c80(D_004B8DA8, 0);
+    FUN_003a5b68();
+    D_004CD5B0 = 0;
+    D_004CD5B4 = 0xFF;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036aa30);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036ae10);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", func_0036AFC8);
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0036afd0(void) {
+    u8* freeNode = D_00747688;
+    if (D_004CD5B0 == 0) {
+        s32 a = D_004CD5B4 + 5;
+        D_004CD5B4 = (a < 0x100) ? a : 0xFF;
+    } else {
+        D_004CD5B4 -= 5;
+        if (D_004CD5B4 < 0) D_004CD5B4 = 0;
+    }
+    if (D_004CD5B4 == 0) {
+        return;
+    }
+    if (freeNode != D_00747600) {
+        f32 dist = (f32)(u8)FUN_00408058() * 0.003921569f + 23.0f;
+        s16 r = (s16)FUN_00408058();
+        f32 ang;
+        if ((r & 1) == 0) {
+            ang = D_006F4CB8 + (f32)(s32)((r & 0xFF) - 0x80) * 0.00625f;
+        } else {
+            ang = (f32)(u8)FUN_00408058() * 0.02453125f;
+        }
+        f32* pf = (f32*)freeNode;
+        pf[0] = D_006F4500 + dist * FUN_0044a2d0(ang);
+        pf[1] = D_006F4504 + dist * FUN_0044a0e0(ang);
+        s32 found = 0;
+        pf[2] = FUN_001967f8(pf[0], pf[1], D_006F4508, &found) + 0.1f;
+        if (found != 0) {
+            CVectorPad pos;
+            pos.x = pf[0];
+            pos.y = pf[1];
+            pos.z = pf[2];
+            *(u8*)(freeNode + 0x1C) = 1;
+            pf[13] = (f32)(u8)FUN_00408058() * 0.02453125f;
+            if ((FUN_0040cff0(&pos, NULL) & 8) == 0) {
+                *(s32*)(freeNode + 0x38) = 1;
+            } else {
+                *(s32*)(freeNode + 0x38) = 0;
+            }
+            FUN_0036c0e0(freeNode);
+            FUN_0036c0c0(freeNode, D_00747690);
+        }
+    }
+    u8* node = D_00747760;
+    while (node != D_00747768) {
+        u8* next = *(u8**)(node + 0x40);
+        f32* pf = (f32*)node;
+        u32 duration = *(u32*)(node + 0x24);
+        u32 elapsed = D_004CD104 - *(s32*)(node + 0x20);
+        if (elapsed < duration) {
+            s16 idx = (s16)((s32)(elapsed * 16) / (s32)duration);
+            f32 frac = (f32)(s32)(elapsed - idx * (duration >> 4)) / (f32)(s32)(duration >> 4);
+            u8 type = *(u8*)(node + 0x1D);
+            f32 xyCurve = D_00488C70[idx + type * 0x22] * (1.0f - frac) + D_00488C70[idx + 1 + type * 0x22] * frac;
+            pf[4] = pf[1] + pf[12] * xyCurve;
+            pf[3] = pf[0] + pf[11] * xyCurve;
+            f32 t = (f32)elapsed / (f32)duration;
+            f32 zCurve = D_00488CB4[idx + type * 0x22] * (1.0f - frac) + D_00488CB4[idx + 1 + type * 0x22] * frac;
+            pf[5] = (1.0f - t) * pf[2] + t * pf[6] + zCurve * pf[10];
+            pf[13] += D_004CD110 * 0.04f;
+            if (pf[13] > 6.28f) {
+                pf[13] -= 6.28f;
+            }
+        } else {
+            pf[2] = pf[6];
+            pf[0] += pf[11];
+            pf[1] += pf[12];
+            *(u8*)(node + 0x1C) = 1;
+            *(u32*)(node + 0x38) = *(u32*)(node + 0x3C);
+            FUN_0036c0e0(node);
+            FUN_0036c0c0(node, D_00747690);
+        }
+        node = next;
+    }
+    u32 mask = 0x1F;
+    if (D_004CD2A4 >= 0.1f) {
+        mask = 7;
+        if (D_004CD2A4 >= 0.4f) {
+            mask = (D_004CD2A4 < 0.7f) ? 1 : 0;
+        }
+    }
+    if ((D_004CD124 & mask) == 0) {
+        u32 slot = FUN_00408058() & 0x1F;
+        u8* c = D_00746D00 + slot * 0x48;
+        if (*(u8*)(c + 0x1C) == 1) {
+            *(s32*)(c + 0x20) = D_004CD104;
+            *(s32*)(c + 0x24) = FUN_0030c984(D_004CD2A4 * 1500.0f + 1000.0f);
+            *(f32*)(c + 0x28) = 0.2f;
+            f32 dist = D_004CD2A4 * 3.0f;
+            *(f32*)(c + 0x2C) = dist;
+            *(f32*)(c + 0x30) = dist;
+            s32 found = 0;
+            f32 destZ = FUN_001967f8(*(f32*)c + dist, *(f32*)(c + 4) + dist, *(f32*)(c + 8) + 3.0f, &found) + 0.1f;
+            *(f32*)(c + 0x18) = destZ;
+            CVectorPad pos;
+            pos.x = *(f32*)c + *(f32*)(c + 0x2C);
+            pos.y = *(f32*)(c + 4) + *(f32*)(c + 0x30);
+            pos.z = destZ;
+            *(s32*)(c + 0x3C) = ((FUN_0040cff0(&pos, NULL) & 8) == 0) ? 1 : 0;
+            if (found != 0) {
+                *(u8*)(c + 0x1D) = 1;
+                *(u8*)(c + 0x1C) = 2;
+                FUN_0036c0e0(c);
+                FUN_0036c0c0(c, D_00747720);
+            }
+        }
+    }
+    u32 start = (D_004CD124 & 0xF) * 2;
+    for (s16 i = (s16)start; i < (s16)(start + 2); i++) {
+        u8* c = D_00746D00 + i * 0x48;
+        if (*(u8*)(c + 0x1C) == 1) {
+            f32 dx = *(f32*)c - D_006F4500;
+            f32 dy = *(f32*)(c + 4) - D_006F4504;
+            if (dx * dx + dy * dy > 576.0f) {
+                *(u8*)(c + 0x1C) = 0;
+                FUN_0036c0e0(c);
+                FUN_0036c0c0(c, D_00747648);
+            }
+        }
+    }
+}
+
+extern "C" void FUN_0036b7e0(void) {
+    f32 r = (f32)(s32)(*(f32*)(D_00486838 + 0x3280) * 255.0f);
+    f32 g = (f32)(s32)(*(f32*)(D_00486838 + 0x3284) * 255.0f);
+    f32 b = (f32)(s32)(*(f32*)(D_00486838 + 0x3288) * 255.0f);
+    if (r > 255.0f) r = 255.0f;
+    if (g > 255.0f) g = 255.0f;
+    if (b > 255.0f) b = 255.0f;
+    if (D_004CD5B4 != 0 && *(f32*)(D_00486838 + 0x3378) <= 0.0f) {
+        FUN_00175198(6, 0);
+        FUN_00175198(10, 1);
+        FUN_00175198(11, 1);
+        u8 cr = (r >= 0.0f) ? (u8)(s32)r : 0;
+        u8 cg = (g >= 0.0f) ? (u8)(s32)g : 0;
+        u8 cb = (b >= 0.0f) ? (u8)(s32)b : 0;
+        for (s16 pass = 0; pass < 4; pass++) {
+            if (pass < 3) {
+                FUN_00175198(1, *(s32*)D_006F4010[pass]);
+            }
+            D_0070CE50 = 0;
+            D_0070CE54 = 0;
+            for (s16 i = pass * 8; i < (pass + 1) * 8; i++) {
+                u8* c = D_00746D00 + i * 0x48;
+                u8 state = *(u8*)(c + 0x1C);
+                if (state == 0) continue;
+                u32 alpha = 100;
+                f32 x, y, z;
+                if (state == 1) {
+                    x = *(f32*)c;
+                    y = *(f32*)(c + 4);
+                    z = *(f32*)(c + 8);
+                    if (*(s32*)(c + 0x38) == 0) alpha = 0;
+                } else {
+                    x = *(f32*)(c + 0xC);
+                    y = *(f32*)(c + 0x10);
+                    z = *(f32*)(c + 0x14);
+                    if (*(s32*)(c + 0x38) == 0 || *(s32*)(c + 0x3C) == 0) {
+                        f32 t = (f32)(u32)(D_004CD104 - *(s32*)(c + 0x20)) / (f32)*(u32*)(c + 0x24);
+                        f32 a = 0.0f;
+                        if (*(s32*)(c + 0x38) != 0) a = 1.0f - t;
+                        if (*(s32*)(c + 0x3C) != 0) a += t;
+                        alpha = FUN_0030c984(a * 100.0f);
+                    }
+                }
+                f32 dist = __builtin_sqrtf((x - D_006F4500) * (x - D_006F4500) + (y - D_006F4504) * (y - D_006F4504));
+                if (dist < 2.0f) {
+                    z -= (2.0f - dist) * 0.0495f;
+                }
+                if (dist < 23.0f) {
+                    if (dist >= 20.0f) {
+                        f32 fa = (f32)alpha;
+                        alpha = FUN_0030c984(fa - fa * (dist - 20.0f) * 0.33333334f);
+                    }
+                    u8 ca = (u8)((s32)(alpha * D_004CD5B4) >> 8);
+                    f32 sz = (pass == 0) ? 0.4f : (pass == 1 ? 0.8f : 0.3f);
+                    f32 rot = *(f32*)(c + 0x34);
+                    f32 ux = FUN_0044a2d0(rot) * sz;
+                    f32 uy = FUN_0044a0e0(rot) * sz;
+                    f32 vx = FUN_0044a0e0(rot) * sz;
+                    f32 vy = FUN_0044a2d0(rot) * -sz;
+
+                    struct Vtx { f32 x, y, z; u8 r, g, b, a; f32 u, v; };
+                    Vtx* v = (Vtx*)D_00709650 + D_0070CE54;
+                    v[0].x = x + ux + vx; v[0].y = y + uy + vy; v[0].z = z;
+                    v[1].x = x + ux - vx; v[1].y = y + uy - vy; v[1].z = z;
+                    v[2].x = x - ux + vx; v[2].y = y - uy + vy; v[2].z = z;
+                    v[3].x = x - ux - vx; v[3].y = y - uy - vy; v[3].z = z;
+                    for (int k = 0; k < 4; k++) {
+                        v[k].r = cr; v[k].g = cg; v[k].b = cb; v[k].a = ca;
+                    }
+                    if (pass < 2) {
+                        v[0].u = 0.0f; v[0].v = 0.0f;
+                        v[1].u = 1.0f; v[1].v = 0.0f;
+                        v[2].u = 0.0f; v[2].v = 1.0f;
+                        v[3].u = 1.0f; v[3].v = 1.0f;
+                    } else {
+                        v[0].u = 1.0f; v[0].v = 0.0f;
+                        v[1].u = 0.0f; v[1].v = 0.0f;
+                        v[2].u = 1.0f; v[2].v = 1.0f;
+                        v[3].u = 0.0f; v[3].v = 1.0f;
+                    }
+                    s16 baseVtx = (s16)D_0070CE54;
+                    for (s16 k = 0; k < 6; k++) {
+                        D_0070C650[D_0070CE50 + k] = D_006F4020[k] + baseVtx;
+                    }
+                    D_0070CE54 += 4;
+                    D_0070CE50 += 6;
+                }
+            }
+            if (D_0070CE50 != 0 && FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
+                FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+                FUN_002fc1f0();
+            }
+        }
+        FUN_00175198(11, 0);
+        FUN_00175198(6, 0);
+        FUN_00175198(10, 1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036afd0);
+
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036b7e0);
+#endif
+
+extern "C" void FUN_0036c0c0(u8* node, u8* head) {
+    void* next = *(void**)(head + 0x40);
+    *(void**)(node + 0x44) = head;
+    *(void**)(node + 0x40) = next;
+    *(void**)(head + 0x40) = node;
+    *(void**)(*(u8**)(node + 0x40) + 0x44) = node;
+}
+
+extern "C" void FUN_0036c0e0(u8* node) {
+    *(void**)(*(u8**)(node + 0x40) + 0x44) = *(void**)(node + 0x44);
+    *(void**)(*(u8**)(node + 0x44) + 0x40) = *(void**)(node + 0x40);
+}
+
+#ifdef NON_MATCHING
+extern "C" void FUN_0036c100(u8* veh) {
+    if ((((*(u64*)(veh + 0x48) >> 0x36) ^ (s32)D_004CD124) & 3) != 0) {
+        return;
+    }
+    f32 vx_pos = *(f32*)(veh + 0x30);
+    f32 vy_pos = *(f32*)(veh + 0x34);
+    if (abs_f(vx_pos - D_006F4500) >= 20.0f || abs_f(vy_pos - D_006F4504) >= 20.0f) {
+        return;
+    }
+    f32 sx = *(f32*)(veh + 0x140);
+    f32 sy = *(f32*)(veh + 0x144);
+    if (abs_f(sx) <= 0.05f && abs_f(sy) <= 0.05f) {
+        return;
+    }
+    f32 speed = __builtin_sqrtf(sx * sx + sy * sy);
+    if (speed <= 0.05f) {
+        return;
+    }
+    f32 upX = *(f32*)(veh + 0x10);
+    f32 upY = *(f32*)(veh + 0x14);
+    s16 modelIdx = *(s16*)(veh + 0x56);
+    u8* colModel = *(u8**)((u8*)D_00486518[modelIdx] + 0x14);
+    f32 maxX = *(f32*)(colModel + 0x20);
+    f32 maxY = *(f32*)(colModel + 0x24);
+    for (u8* c = D_007476D0; c != D_007476D8; c = *(u8**)(c + 0x40)) {
+        f32 cx = *(f32*)c;
+        f32 cy = *(f32*)(c + 4);
+        f32 projFwd = (cx - vx_pos) * upX + (cy - vy_pos) * upY;
+        bool inRange;
+        if (sx * upX + sy * upY <= 0.0f) {
+            inRange = (projFwd > maxY * 0.5f && projFwd < maxY * 1.5f);
+        } else {
+            inRange = (projFwd < maxY * -0.5f && projFwd > maxY * -1.5f);
+        }
+        if (inRange) {
+            f32 projSide = abs_f((cx - vx_pos) * *(f32*)(veh + 0x0) + (cy - vy_pos) * *(f32*)(veh + 0x4));
+            if (projSide < maxX * 1.5f) {
+                f32 jumpSpeed = (projSide >= maxX) ? (speed * 0.5f) : speed;
+                if (jumpSpeed > 0.05f) {
+                    *(u8*)(c + 0x1C) = 2;
+                    *(u8*)(c + 0x1D) = (jumpSpeed <= 0.15f) ? 1 : 2;
+                    *(s32*)(c + 0x24) = 2000;
+                    *(f32*)(c + 0x28) = speed * 3.0f;
+                    f32 vx = *(f32*)(veh + 0x140);
+                    f32 vy = *(f32*)(veh + 0x144);
+                    f32 scale = (speed * 25.0f) / __builtin_sqrtf(vx * vx + vy * vy);
+                    f32 dx = vx * scale;
+                    f32 dy = vy * scale;
+                    *(f32*)(c + 0x2C) = dx;
+                    *(f32*)(c + 0x30) = dy;
+                    *(s32*)(c + 0x20) = D_004CD104;
+                    *(f32*)(c + 0x18) = FUN_001967f8(cx + dx, cy + dy, *(f32*)(c + 8) + 3.0f, NULL) + 0.1f;
+                    FUN_0036c0e0(c);
+                    FUN_0036c0c0(c, D_00747720);
+                }
+            }
+        }
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036c100);
+#endif
+
+extern "C" void FUN_0036c4e8(s32 enable) {
+    D_004CD5B0 = enable ^ 1;
+}

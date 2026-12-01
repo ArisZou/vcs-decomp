@@ -116,7 +116,8 @@ SECTIONS
         build/src/thezones.cpp.o(.text);
         build/asm/main_00368718.s.o(.text);
         build/src/general.cpp.o(.text);
-        build/asm/main_00369370.s.o(.text);
+        build/src/waterlevel.cpp.o(.text);
+        build/asm/main_0036c4f8.s.o(.text);
         build/src/camera.cpp.o(.text);
         build/asm/main_0037b2c8.s.o(.text);
         build/src/lzio.cpp.o(.text);
@@ -266,7 +267,8 @@ SECTIONS
         build/src/thezones.cpp.o(.data);
         build/asm/main_00368718.s.o(.data);
         build/src/general.cpp.o(.data);
-        build/asm/main_00369370.s.o(.data);
+        build/src/waterlevel.cpp.o(.data);
+        build/asm/main_0036c4f8.s.o(.data);
         build/src/camera.cpp.o(.data);
         build/asm/main_0037b2c8.s.o(.data);
         build/src/lzio.cpp.o(.data);
@@ -419,7 +421,8 @@ SECTIONS
         build/src/thezones.cpp.o(.rodata);
         build/asm/main_00368718.s.o(.rodata);
         build/src/general.cpp.o(.rodata);
-        build/asm/main_00369370.s.o(.rodata);
+        build/src/waterlevel.cpp.o(.rodata);
+        build/asm/main_0036c4f8.s.o(.rodata);
         build/src/camera.cpp.o(.rodata);
         build/asm/main_0037b2c8.s.o(.rodata);
         build/src/lzio.cpp.o(.rodata);
@@ -580,7 +583,8 @@ SECTIONS
         build/src/thezones.cpp.o(.bss);
         build/asm/main_00368718.s.o(.bss);
         build/src/general.cpp.o(.bss);
-        build/asm/main_00369370.s.o(.bss);
+        build/src/waterlevel.cpp.o(.bss);
+        build/asm/main_0036c4f8.s.o(.bss);
         build/src/camera.cpp.o(.bss);
         build/asm/main_0037b2c8.s.o(.bss);
         build/src/lzio.cpp.o(.bss);
