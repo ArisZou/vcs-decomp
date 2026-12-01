@@ -9,7 +9,7 @@ extern "C" {
     extern u32 D_004CD118;
     extern void* D_0048F370;
     extern u8 D_004E4910[];
-    extern u32 D_004CD424;
+    extern f32 D_004CD424;
     extern void* D_0048F548;
     extern u8 D_004CD128;
     extern u32 D_0048A620;
@@ -87,7 +87,7 @@ extern "C" {
     void FUN_003a5770(void);
     void FUN_003321f0(void);
     void FUN_003f3a80(s32);
-    void FUN_00470cf8(s32);
+    void FUN_00470cf8(void);
     void FUN_0031bd98(void*, s32);
     void* FUN_002bd148(u32);
     void* FUN_003fb340(void*);
@@ -114,7 +114,7 @@ extern "C" {
     void FUN_0042c2e8(void);
     void FUN_0023b218(void);
     void FUN_003ae990(void);
-    void FUN_00470cb0(s32);
+    void FUN_00470cb0(void);
     void FUN_00104988(void*);
     void FUN_003b1070(void);
     void FUN_002fcc28(void);
@@ -286,13 +286,9 @@ extern "C" {
     s32 FUN_003bacf8(void);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (empty 0x120 stack frame diff only)
 void FUN_003b99c0(void) {
+    u8 buf[0x120];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003b99c0);
-#endif
 
 s32 FUN_003b99d0(void) {
     FUN_001790d0();
@@ -300,8 +296,6 @@ s32 FUN_003b99d0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (alignment/scheduling diff only)
 s32 FUN_003b99f8(void) {
     FUN_003b99c0();
     void* camera = FUN_001aba60(0x280, 0x1C0, 1);
@@ -318,7 +312,7 @@ s32 FUN_003b99f8(void) {
     FUN_003321f0();
     FUN_003f3a80(0);
     if (D_0048F374 == NULL) {
-        FUN_00470cf8(0);
+        FUN_00470cf8();
     }
     FUN_0031bd98(D_0048F374, 0);
     return 1;
@@ -336,13 +330,15 @@ s32 FUN_003b9ae0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 s32 FUN_003b9b60(const char* datFile) {
     FUN_0021df88();
     FUN_0045d568(D_00749110, datFile);
     FUN_001a9930(D_00480550, 0x40000040);
     FUN_00288100();
-    D_00489F7C = 0;
     D_004CD118 = 1;
+    D_00489F7C = 0;
     FUN_0021e170(D_004BCF40, D_004BCF58, FUN_0021deb0(), 0);
     FUN_0024c400();
     FUN_0036d428();
@@ -356,7 +352,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0023b218();
     FUN_003ae990();
     if (D_0048F370 == NULL) {
-        FUN_00470cb0(0);
+        FUN_00470cb0();
     }
     FUN_00104988(D_0048F370);
     FUN_003b1070();
@@ -377,7 +373,7 @@ s32 FUN_003b9b60(const char* datFile) {
         player += 0x190;
     } while (i >= 0);
     FUN_002653e0(120.0f);
-    D_004CD424 = 0x43FA0000;
+    D_004CD424 = 500.0f;
     FUN_0021e170(D_004BCF40, D_004BCF70, 0, 0);
     FUN_003cba50(0);
     FUN_003cb880();
@@ -459,7 +455,13 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_002fa908(D_00520D60, 1);
     return res;
 }
+#else
+__asm__(".section .text\n\t.balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/game", FUN_003b9b60);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (v0 vs v1 register allocation diff only)
 s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
@@ -470,13 +472,13 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_0023b218();
     FUN_003ae990();
     if (D_0048F370 == NULL) {
-        FUN_00470cb0(0);
+        FUN_00470cb0();
     }
     FUN_00104988(D_0048F370);
     FUN_00370db0();
     D_004CD2D0 = 0;
     if (D_0048F374 == NULL) {
-        FUN_00470cf8(0);
+        FUN_00470cf8();
     }
     FUN_0031bf18(D_0048F374);
     if (D_0048F548 == NULL) {
@@ -485,7 +487,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00110928(D_0048F548);
     FUN_00437ae8();
     FUN_002653e0(120.0f);
-    D_004CD424 = 0x43FA0000;
+    D_004CD424 = 500.0f;
     if (D_0048F4F8 == NULL) {
         FUN_00471458();
     }
@@ -499,7 +501,7 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002c0d40();
     FUN_002afce8();
     u8* player = D_004E4910;
-    for (s32 i = 0; i < 1; i++) {
+    for (s16 i = 0; i < 1; i++) {
         FUN_002472b0(player);
         player += 0x190;
     }
@@ -531,12 +533,16 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002837f0(FUN_002852a8(1), 1);
     return res;
 }
+#else
+__asm__(".section .text\n\t.balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba0c8);
+#endif
 
 void FUN_003ba350(void) {
     FUN_002fa518(D_00520D60);
     FUN_002435b8();
     u8* player = D_004E4910;
-    for (s32 i = 0; i < 1; i++) {
+    for (s16 i = 0; i < 1; i++) {
         FUN_002472b0(player);
         player += 0x190;
     }
@@ -562,6 +568,8 @@ void FUN_003ba350(void) {
     FUN_0047ea70(D_00487AA8);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 void FUN_003ba478(void) {
     u8 rect[16];
     u8 col[16];
@@ -635,21 +643,26 @@ void FUN_003ba478(void) {
     D_0048A640 = 0;
     D_0048A648 = 0;
 }
+#else
+__asm__(".section .text\n\t.balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba478);
+#endif
 
 void FUN_003ba8d8(void) {
     if (D_0048A650 != 0) {
         FUN_00255d88();
         FUN_002559c8();
         FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F4500);
+        FUN_003cbe90(D_006F44D0 + 0x30);
         D_0051C395 = 0;
         FUN_00378dd8(D_006F44D0);
-        FUN_003cbe90(D_006F4500);
+        FUN_003cbe90(D_006F44D0 + 0x30);
         D_0048A650 = 0;
     }
     FUN_00284390();
-    if (D_0051C78C == 1 && D_0051C790 == 0) {
-        FUN_002aac20(D_0051C660, 0);
+    u8* audio = D_0051C660;
+    if (*(u32*)(audio + 0x12C) == 1 && *(u32*)(audio + 0x130) == 0) {
+        FUN_002aac20(audio, 0);
     }
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
@@ -748,16 +761,6 @@ void FUN_003ba8d8(void) {
         FUN_00433188();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003b99f8);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003b9ae0);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003b9b60);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba0c8);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba350);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba478);
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba8d8);
-#endif
-
 s32 FUN_003bacc0(void) {
     return (D_00489F7C == 0 || D_00489F7C == 4 || D_00489F7C == 2 || D_00489F7C == 1);
 }
