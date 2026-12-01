@@ -75,6 +75,12 @@ segments:
   - - 0x55AB8
     - asm
     - main_00154ab8
+  - - 0x765E0
+    - cpp
+    - bridges
+  - - 0x777D8
+    - asm
+    - main_001767d8
   - - 0x90570
     - cpp
     - world
