@@ -246,7 +246,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 ## Phase 5 Discovery Priority Queue (Untouched Subsystems & Scoped Part 2 Slices)
 - [x] `missionaudio` (`cMusicManager` / PS2 IOP mission & music RPCs — VRAM `0x0010AB68..0x001104A0`, ~22 KB)
 - [x] `waypoints` (`CRadar` / GPS waypoint & route helpers — VRAM `0x00356448..0x0035C058`, ~23 KB)
-- [ ] `empire` (Empire Building & Gang stats/records `PER_COM`/`BAL_BUR` — VRAM `0x0028B2C0..0x002994E8`, ~52 KB)
+- [x] `empire` (Empire Building & Gang stats/records `PER_COM`/`BAL_BUR` — VRAM `0x0028B2C0..0x002994E8`, ~52 KB)
 - [ ] `stuntjumps` (`CStuntJumpManager` / Rampages / Red Balloons `MO_USJ`/`MO_RAMP`/`MO_HP` — VRAM `0x0026B678..0x002791D0`, ~56 KB)
 - [ ] `audiomgr` (`cAudioManager` core engine after `cDMAudio` — VRAM `0x002FAEA0..0x00308000`, ~53 KB)
 - [ ] `ped2` (`CPed` part 2 — AI & combat state machine slice 1, VRAM `0x001F4BF0..0x00205A68`, ~66 KB)

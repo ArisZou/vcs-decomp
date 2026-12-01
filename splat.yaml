@@ -238,8 +238,11 @@ segments:
     - cpp
     - stats
   - - 0x18C2C0
+    - cpp
+    - empire
+  - - 0x19A4E8
     - asm
-    - main_0028b2c0
+    - main_002994e8
   - - 0x1AA568
     - cpp
     - darkel
