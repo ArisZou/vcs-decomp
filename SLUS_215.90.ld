@@ -133,7 +133,7 @@ SECTIONS
         build/src/scriptpaths.cpp.o(.text);
         build/asm/main_003aba38.s.o(.text);
         build/src/lcode.cpp.o(.text);
-        build/asm/main_003b4430.s.o(.text);
+        build/src/frontend.cpp.o(.text);
         build/src/game.cpp.o(.text);
         build/asm/main_003bad28.s.o(.text);
         build/src/entity.cpp.o(.text);
@@ -279,7 +279,7 @@ SECTIONS
         build/src/scriptpaths.cpp.o(.data);
         build/asm/main_003aba38.s.o(.data);
         build/src/lcode.cpp.o(.data);
-        build/asm/main_003b4430.s.o(.data);
+        build/src/frontend.cpp.o(.data);
         build/src/game.cpp.o(.data);
         build/asm/main_003bad28.s.o(.data);
         build/src/entity.cpp.o(.data);
@@ -428,7 +428,7 @@ SECTIONS
         build/src/scriptpaths.cpp.o(.rodata);
         build/asm/main_003aba38.s.o(.rodata);
         build/src/lcode.cpp.o(.rodata);
-        build/asm/main_003b4430.s.o(.rodata);
+        build/src/frontend.cpp.o(.rodata);
         build/src/game.cpp.o(.rodata);
         build/asm/main_003bad28.s.o(.rodata);
         build/src/entity.cpp.o(.rodata);
@@ -585,7 +585,7 @@ SECTIONS
         build/src/scriptpaths.cpp.o(.bss);
         build/asm/main_003aba38.s.o(.bss);
         build/src/lcode.cpp.o(.bss);
-        build/asm/main_003b4430.s.o(.bss);
+        build/src/frontend.cpp.o(.bss);
         build/src/game.cpp.o(.bss);
         build/asm/main_003bad28.s.o(.bss);
         build/src/entity.cpp.o(.bss);

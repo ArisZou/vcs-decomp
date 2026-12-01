@@ -370,8 +370,8 @@ segments:
     - cpp
     - lcode
   - - 0x2B5430
-    - asm
-    - main_003b4430
+    - cpp
+    - frontend
   - - 0x2BA9C0
     - cpp
     - game
