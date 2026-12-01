@@ -160,8 +160,11 @@ segments:
     - cpp
     - ped2
   - - 0x106A68
+    - cpp
+    - ped3
+  - - 0x1171F8
     - asm
-    - main_00205a68
+    - main_002161f8
   - - 0x129700
     - cpp
     - clock
