@@ -111,6 +111,12 @@ segments:
   - - 0xE3ED8
     - asm
     - main_001e2ed8
+  - - 0xE90E0
+    - cpp
+    - particle
+  - - 0xED3A8
+    - asm
+    - main_001ec3a8
   - - 0xEE840
     - cpp
     - ped

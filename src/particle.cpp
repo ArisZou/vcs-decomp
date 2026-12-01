@@ -1,0 +1,1532 @@
+#include "common.h"
+#include "CParticle.h"
+
+extern "C" {
+void FUN_003b9940(void*);
+void FUN_001e80d0(CParticle*);
+f32 FUN_004080b8();
+u32 FUN_00408058();
+void FUN_00228e00();
+f32 FUN_0044a2d0(f32);
+f32 FUN_0044a0e0(f32);
+s32 FUN_003a5830(const char*);
+void FUN_003a5b40();
+void FUN_003a5ad8(s32);
+void FUN_003a5b68();
+void** FUN_00346c80(const char*, s32);
+CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+                      CEntity* pEntity, s32 nRotationSpeed,
+                      s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
+CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+                      CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
+                      s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
+void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData);
+u64 FUN_00443bc8(u32, u32);
+f32 FUN_0030c984(f32);
+s32 FUN_001921a0(f32, const void*, void*, void*, s32, s32, s32, s32, s32);
+f32 FUN_001967f8(f32, f32, f32, s32*);
+f32 FUN_0044aa28(f32, f32);
+void FUN_00229418();
+void FUN_003287d8(RwRGBA*, u8, u8, u8, u8);
+void FUN_0026f108(f32, f32, f32, f32*);
+s32 FUN_003774a8(void*);
+void FUN_00154c38(s32, CParticle*, s32);
+void FUN_003898e8(u32, u32, u32, u32, u32, u32, s32, u32, const void*, u8, u8, u8, u8, s32);
+void FUN_00175198(s32, s32);
+void FUN_0039ff00();
+void FUN_0039fde8();
+s32 FUN_00476770(void*);
+void FUN_0039fbf0(f32);
+void FUN_003a2c08(f32, f32, f32, f32, f32, const RwRGBA*, u8, u8);
+void FUN_003a2ac0(f32, f32, f32, f32, const RwRGBA*, u8, u8);
+s32 FUN_0039fc48(const void*, void*, f32*, f32*, s32);
+f32 FUN_0044a548(f32);
+void FUN_003a18f0(f32, f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+void FUN_0039ff48(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
+}
+
+extern s32 D_004CD2AC;
+extern s32 D_004CD11C;
+extern u32 D_004CD104;
+extern f32 D_004CD110;
+extern f32 D_004CD2A4;
+extern s8 D_004CD148;
+extern s8 D_004CD149;
+extern f32 D_006F4500;
+extern f32 D_006F4504;
+extern f32 D_006F4508;
+extern f32 D_006F450C;
+extern u8 D_006F4520;
+extern u8 D_006F4678;
+extern u8 D_006F44D0;
+extern s32 D_004EFC20;
+extern s32 D_00486D74;
+extern f32 D_00486D78;
+extern f32 D_00486D7C;
+extern s32 D_00486D80;
+extern u32 D_00486D68;
+extern u32 D_00489190;
+extern f32 D_004EFC10;
+extern f32 D_004EFC14;
+extern f32 D_004EFC18;
+extern f32 D_004EFC1C;
+extern f32 D_004EFC24;
+extern s32 D_004883A0;
+extern s32 D_0048839C;
+extern s32 D_004864C8;
+extern u8 D_00520F90;
+extern f32 D_004AB03C;
+
+extern tParticleSystemData* D_0070F318;
+extern CParticle* D_004CD318;
+extern CParticle D_004EFC30[750];
+extern f32 D_0072D608[20];
+extern f32 D_0072D658[1024];
+extern f32 D_0072E658[1024];
+extern void** D_0048775C;
+extern void** D_00487770;
+extern void* D_004FE690;
+extern void** D_004FE694;
+extern void* D_004FE698;
+extern void** D_004FE69C;
+extern void* D_004FE6A0;
+extern void** D_004FE6A8[5];
+extern void* D_004FE6C0[5];
+extern void* D_004FE6D0;
+extern void** D_004FE6D4;
+extern void* D_004FE6D8;
+extern void** D_004FE6E0[4];
+extern void* D_004FE6F0[4];
+extern void** D_004FE700;
+extern void* D_004FE704;
+extern void** D_004FE708;
+extern void* D_004FE70C;
+extern void** D_004FE710[5];
+extern void* D_004FE728[5];
+extern void** D_004FE740[5];
+extern void* D_004FE758[5];
+extern void** D_004FE770[3];
+extern void* D_004FE780[3];
+extern void** D_004FE790[4];
+extern void* D_004FE7A0[4];
+extern void** D_004FE7B0;
+extern void* D_004FE7B4;
+extern void** D_004FE7B8;
+extern void* D_004FE7BC;
+extern void** D_004FE7C0;
+extern void* D_004FE7C4;
+extern void** D_004FE7C8;
+extern void** D_004FE7CC;
+extern void* D_004FE7D0;
+extern void* D_004FE7D4;
+extern void** D_004FE7D8;
+extern void** D_004FE7DC;
+extern void* D_004FE7E0;
+extern void* D_004FE7E4;
+extern void** D_004FE7E8;
+extern void* D_004FE7EC;
+extern void** D_004FE7F0[6];
+extern void* D_004FE808[6];
+extern void** D_004FE820;
+extern void* D_004FE824;
+extern void** D_004FE828;
+extern void* D_004FE82C;
+extern void** D_004FE830;
+extern void* D_004FE834;
+extern void** D_004FE838;
+extern void* D_004FE83C;
+extern void** D_004FE840;
+extern void* D_004FE844;
+extern void** D_004FE848[4];
+extern void* D_004FE858[4];
+extern void** D_004FE868[4];
+extern void* D_004FE878[4];
+extern void** D_004FE888[8];
+extern void* D_004FE8A8[8];
+extern void** D_004FE8C8;
+extern void* D_004FE8CC;
+extern void** D_004FE8D0;
+extern void* D_004FE8D4;
+extern void** D_004FE8D8;
+extern void* D_004FE8DC;
+extern void** D_004FE8E8;
+extern void* D_004FE8EC;
+extern void** D_004FE8F0;
+extern void* D_004FE8F4;
+extern void** D_004FE8F8;
+extern void* D_004FE8FC;
+extern void** D_004FE900;
+extern void** D_004FE904;
+extern void* D_004FE908;
+extern void* D_004FE90C;
+extern void** D_004FE910;
+extern void* D_004FE918;
+extern void** D_004FE920;
+extern void** D_004FE928;
+extern void** D_004FE92C;
+extern void** D_004FE930;
+extern void* D_004FE938;
+extern void* D_004FE93C;
+extern void* D_004FE940;
+extern void** D_004FE944;
+extern void* D_004FE948;
+extern void** D_004FE94C;
+extern void* D_004FE950;
+extern void** D_004FE958;
+extern void** D_004FE95C;
+extern void** D_004FE960;
+extern void* D_004FE968;
+extern void* D_004FE96C;
+extern void* D_004FE970;
+
+static inline f32 sqrtf(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/stack-frame diff only)
+extern "C" void FUN_001e80e0() {
+    FUN_003b9940(&D_0070F318);
+    D_004CD318 = D_004EFC30;
+    for (s32 i = 0; i < 750; i++) {
+        CParticle* p = &D_004EFC30[i];
+        if (i < 749) {
+            p->m_pNext = &D_004EFC30[i + 1];
+        } else {
+            p->m_pNext = NULL;
+        }
+        p->m_vecPosition.x = 0.0f;
+        p->m_vecPosition.y = 0.0f;
+        p->m_vecPosition.z = 0.0f;
+        p->m_vecVelocity.x = 0.0f;
+        p->m_vecVelocity.y = 0.0f;
+        p->m_vecVelocity.z = 0.0f;
+        p->m_nTimeWhenWillBeDestroyed = 0;
+        p->m_nTimeWhenColorWillBeChanged = 0;
+        p->m_fSize = 0.2f;
+        p->m_fExpansionRate = 0.0f;
+        p->m_nColorIntensity = 0xFF;
+        p->m_nFadeToBlackTimer = 0;
+        p->m_nAlpha = 0xFF;
+        p->m_nFadeAlphaTimer = 0;
+        p->m_nCurrentFrame = 0;
+        p->m_nAnimationSpeedTimer = 0;
+        p->m_nRotation = 0;
+        p->m_nRotationStep = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001e80e0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling/rodata layout diff only)
+extern "C" void FUN_001e81c8() {
+    FUN_001e80e0();
+    FUN_00228e00();
+
+    f32 val = -1.0f;
+    for (s32 i = 0; i < 20; i++) {
+        D_0072D608[i] = val;
+        val += 0.1f;
+    }
+
+    const f32 degToRad = 0.017453294f;
+    for (s32 i = 0; i < 1024; i++) {
+        f32 angle = (f32)i * 0.3515625f * degToRad;
+        D_0072D658[i] = FUN_0044a2d0(angle);
+        D_0072E658[i] = FUN_0044a0e0(angle);
+    }
+
+    s32 txd = FUN_003a5830("particle");
+    FUN_003a5b40();
+    FUN_003a5ad8(txd);
+
+    static const char* smokeNames[] = { "smoke1", "smoke2", "smoke3", "smoke4", "smoke5" };
+    for (s32 i = 0; i < 5; i++) {
+        D_004FE6A8[i] = FUN_00346c80(smokeNames[i], 0);
+        D_004FE6C0[i] = *D_004FE6A8[i];
+    }
+
+    D_004FE6D4 = FUN_00346c80("smokeII_3", 0);
+    D_004FE6D8 = *D_004FE6D4;
+
+    static const char* rubberNames[] = { "rubber1", "rubber2", "rubber3", "rubber4", "rubber5" };
+    for (s32 i = 0; i < 5; i++) {
+        D_004FE710[i] = FUN_00346c80(rubberNames[i], 0);
+        D_004FE728[i] = *D_004FE710[i];
+    }
+
+    static const char* splashNames[] = { "splash1", "splash2", "splash3", "splash4", "splash5" };
+    for (s32 i = 0; i < 5; i++) {
+        D_004FE740[i] = FUN_00346c80(splashNames[i], 0);
+        D_004FE758[i] = *D_004FE740[i];
+    }
+
+    static const char* watersprayNames[] = { "waterspray1", "waterspray2", "waterspray3" };
+    for (s32 i = 0; i < 3; i++) {
+        D_004FE770[i] = FUN_00346c80(watersprayNames[i], 0);
+        D_004FE780[i] = *D_004FE770[i];
+    }
+
+    static const char* exploNames[] = { "explo01", "explo02", "explo03", "explo04", "explo05", "explo06" };
+    for (s32 i = 0; i < 6; i++) {
+        D_004FE7F0[i] = FUN_00346c80(exploNames[i], 0);
+        D_004FE808[i] = *D_004FE7F0[i];
+    }
+
+    static const char* gunflashNames[] = { "gunflash1", "gunflash2", "gunflash3", "gunflash4" };
+    for (s32 i = 0; i < 4; i++) {
+        D_004FE6E0[i] = FUN_00346c80(gunflashNames[i], 0);
+        D_004FE6F0[i] = *D_004FE6E0[i];
+    }
+
+    D_004FE7B8 = FUN_00346c80("raindrop4", 0);
+    D_004FE7BC = *D_004FE7B8;
+
+    static const char* splashUpNames[] = { "splash_up1", "splash_up2" };
+    void*** pSplashUpTex = &D_004FE7C8;
+    void** pSplashUpRas = &D_004FE7D0;
+    for (s32 i = 0; i < 2; i++) {
+        pSplashUpTex[i] = FUN_00346c80(splashUpNames[i], 0);
+        pSplashUpRas[i] = *pSplashUpTex[i];
+    }
+
+    static const char* birdfNames[] = { "birdf_01", "birdf_02", "birdf_03", "birdf_04" };
+    for (s32 i = 0; i < 4; i++) {
+        D_004FE868[i] = FUN_00346c80(birdfNames[i], 0);
+        D_004FE878[i] = *D_004FE868[i];
+    }
+
+    static const char* boatsNames[] = { "boats_01", "boats_02", "boats_03", "boats_04", "boats_05", "boats_06", "boats_07", "boats_08" };
+    for (s32 i = 0; i < 8; i++) {
+        D_004FE888[i] = FUN_00346c80(boatsNames[i], 0);
+        D_004FE8A8[i] = *D_004FE888[i];
+    }
+
+    static const char* cardebrisNames[] = { "cardebris_01", "cardebris_02", "cardebris_03", "cardebris_04" };
+    for (s32 i = 0; i < 4; i++) {
+        D_004FE848[i] = FUN_00346c80(cardebrisNames[i], 0);
+        D_004FE858[i] = *D_004FE848[i];
+    }
+
+    static const char* carsplashNames[] = { "carsplash_01", "carsplash_02", "carsplash_03", "carsplash_04" };
+    for (s32 i = 0; i < 4; i++) {
+        D_004FE790[i] = FUN_00346c80(carsplashNames[i], 0);
+        D_004FE7A0[i] = *D_004FE790[i];
+    }
+
+    D_004FE7B0 = FUN_00346c80("boatwake2", 0);
+    D_004FE7B4 = *D_004FE7B0;
+    D_004FE694 = FUN_00346c80("flame1", 0);
+    D_004FE698 = *D_004FE694;
+    D_004FE69C = FUN_00346c80("flame5", 0);
+    D_004FE6A0 = *D_004FE694;
+    D_004FE7C0 = FUN_00346c80("rainsmall", 0);
+    D_004FE7C4 = *D_004FE7C0;
+    D_004FE700 = FUN_00346c80("blood", 0);
+    D_004FE704 = *D_004FE700;
+    D_004FE7D8 = FUN_00346c80("gameleaf01_64", 0);
+    D_004FE7E0 = *D_004FE7D8;
+    D_004FE7DC = FUN_00346c80("letter", 0);
+    D_004FE7E4 = *D_004FE7DC;
+    D_004FE820 = FUN_00346c80("cloud3", 0);
+    D_004FE824 = *D_004FE820;
+    D_004FE828 = FUN_00346c80("cloudmasked", 0);
+    D_004FE82C = *D_004FE828;
+    D_004FE830 = FUN_00346c80("bloodsplat2", 0);
+    D_004FE834 = *D_004FE830;
+    D_004FE7E8 = FUN_00346c80("gunge", 0);
+    D_004FE7EC = *D_004FE7E8;
+    D_004FE840 = FUN_00346c80("collisionsmoke", 0);
+    D_004FE844 = *D_004FE840;
+    D_004FE838 = FUN_00346c80("bullethitsmoke", 0);
+    D_004FE83C = *D_004FE838;
+    D_004FE8C8 = FUN_00346c80("gunshell", 0);
+    D_004FE8CC = *D_004FE8C8;
+    D_004FE708 = FUN_00346c80("pointlight", 0);
+    D_004FE70C = *D_004FE708;
+    D_004FE8D0 = FUN_00346c80("spark", 0);
+    D_004FE8D4 = *D_004FE8D0;
+    D_004FE8D8 = FUN_00346c80("gunsmoke3", 0);
+    D_004FE8DC = *D_004FE8D8;
+    D_004FE8E8 = FUN_00346c80("smoke4", 0);
+    D_004FE8EC = *D_004FE8E8;
+    D_004FE8F0 = FUN_00346c80("beastie", 0);
+    D_004FE8F4 = *D_004FE8F0;
+    D_004FE900 = FUN_00346c80("raindrip64", 0);
+    D_004FE908 = *D_004FE900;
+    D_004FE904 = FUN_00346c80("raindripb64", 0);
+    D_004FE90C = *D_004FE904;
+    D_004FE910 = FUN_00346c80("raindrip64_d", 0);
+    D_004FE918 = *D_004FE910;
+    D_004FE8F8 = FUN_00346c80("mphit", 0);
+    D_004FE8FC = *D_004FE8F8;
+    D_004FE920 = FUN_00346c80("firehose", 0);
+    D_004FE690 = *D_004FE920;
+
+    D_004FE928 = D_004FE740[0];
+    D_004FE92C = D_004FE7CC;
+    D_004FE940 = D_004FE7D4;
+    D_004FE958 = D_004FE8D0;
+    D_004FE930 = D_004FE7C8;
+    D_004FE938 = D_004FE758[0];
+    D_004FE93C = D_004FE7D0;
+    D_004FE968 = D_004FE8D4;
+    D_004FE95C = D_0048775C;
+    D_004FE96C = *D_0048775C;
+    D_004FE960 = D_00487770;
+    D_004FE970 = *D_00487770;
+
+    D_004FE944 = FUN_00346c80("swimwake", 0);
+    D_004FE948 = *D_004FE944;
+    D_004FE94C = FUN_00346c80("swimwake2", 0);
+    D_004FE950 = *D_004FE94C;
+
+    FUN_003a5b68();
+
+    for (s32 i = 0; i < 90; i++) {
+        tParticleSystemData* pData = &D_0070F318[i];
+        void** ras = NULL;
+        switch (i) {
+            case 0:
+            case 1:
+            case 0x23:
+            case 0x36:
+            case 0x59:
+                ras = &D_004FE7C4;
+                break;
+            case 2:
+                ras = &D_004FE8D4;
+                break;
+            case 3:
+            case 4:
+            case 0x1d:
+            case 0x1e:
+            case 0x1f:
+            case 0x20:
+            case 0x21:
+            case 0x33:
+            case 0x34:
+            case 0x41:
+            case 0x58:
+                ras = &D_004FE6D8;
+                break;
+            case 5:
+            case 0xc:
+            case 0x14:
+            case 0x15:
+            case 0x16:
+            case 0x18:
+            case 0x1c:
+            case 0x30:
+            case 0x31:
+            case 0x35:
+            case 0x3b:
+            case 0x44:
+            case 0x56:
+                ras = D_004FE6C0;
+                break;
+            case 6:
+                ras = &D_004FE704;
+                break;
+            case 7:
+            case 8:
+                ras = &D_004FE834;
+                break;
+            case 9:
+            case 0x3c:
+                ras = &D_004FE7E0;
+                break;
+            case 10:
+                ras = &D_004FE7EC;
+                break;
+            case 0xd:
+            case 0x1b:
+                ras = &D_004FE698;
+                break;
+            case 0xe:
+            case 0x4a:
+                ras = &D_004FE6A0;
+                break;
+            case 0xf:
+            case 0x10:
+                ras = D_004FE6F0;
+                break;
+            case 0x11:
+                pData->m_ppRaster = NULL;
+                continue;
+            case 0x12:
+            case 0x2e:
+            case 0x42:
+                ras = D_004FE728;
+                break;
+            case 0x13:
+                ras = &D_004FE8DC;
+                break;
+            case 0x17:
+                ras = &D_004FE8EC;
+                break;
+            case 0x19:
+            case 0x22:
+            case 0x55:
+                ras = &D_004FE7BC;
+                break;
+            case 0x1a:
+            case 0x2c:
+            case 0x2f:
+            case 0x32:
+            case 0x4f:
+                ras = D_004FE7A0;
+                break;
+            case 0x24:
+            case 0x25:
+                ras = D_004FE758;
+                break;
+            case 0x26:
+                ras = &D_004FE7D0;
+                break;
+            case 0x27:
+                ras = D_004FE780;
+                break;
+            case 0x28:
+            case 0x29:
+            case 0x2a:
+            case 0x2b:
+                ras = D_004FE808;
+                break;
+            case 0x2d:
+                ras = &D_004FE7B4;
+                break;
+            case 0x37:
+            case 0x38:
+            case 0x39:
+            case 0x3a:
+            case 0x49:
+            case 0x51:
+                ras = &D_004FE82C;
+                break;
+            case 0x3d:
+            case 0x43:
+                ras = &D_004FE844;
+                break;
+            case 0x3e:
+            case 0x3f:
+            case 0x40:
+                ras = D_004FE858;
+                break;
+            case 0x45:
+            case 0x46:
+            case 0x47:
+            case 0x48:
+                ras = &D_004FE8CC;
+                break;
+            case 0x4b:
+                ras = &D_004FE938;
+                break;
+            case 0x4c:
+                ras = &D_004FE948;
+                break;
+            case 0x4d:
+                ras = &D_004FE950;
+                break;
+            case 0x4e:
+                ras = &D_004FE6D0;
+                break;
+            case 0x50:
+                ras = &D_004FE968;
+                break;
+            case 0x52:
+                pData->m_ppRaster = (RwRaster**)D_004FE878;
+                pData->Flags &= ~4;
+                continue;
+            case 0x53:
+                ras = D_004FE8A8;
+                break;
+            case 0x54:
+                ras = &D_004FE8F4;
+                break;
+            case 0x57:
+                ras = &D_004FE8FC;
+                break;
+            default:
+                continue;
+        }
+        pData->m_ppRaster = (RwRaster**)ras;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001e81c8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/stack-frame diff only)
+extern "C" void FUN_001e8e70(s32 type, const CVectorPad& vecStart, const CVectorPad& vecEnd,
+                              const CVectorPad& vecDir, f32 fPower, CEntity* pEntity,
+                              f32 fSize, s32 nRotationSpeed, s32 nRotation,
+                              s32 nCurFrame, s32 nLifeSpan) {
+    f32 dx = vecEnd.x - vecStart.x;
+    f32 dy = vecEnd.y - vecStart.y;
+    f32 dz = vecEnd.z - vecStart.z;
+    f32 dist = sqrtf(dx * dx + dy * dy + dz * dz) / fPower;
+    s32 numSteps = (s32)(dist > 1.0f ? dist : 1.0f);
+    f32 invSteps = 1.0f / (f32)numSteps;
+    for (s32 i = 0; i < numSteps; i++) {
+        f32 t = (f32)i;
+        CVectorPad pos;
+        pos.x = vecStart.x + t * dx * invSteps;
+        pos.y = vecStart.y + t * dy * invSteps;
+        pos.z = vecStart.z + t * dz * invSteps;
+        FUN_001e9040(fSize, type, pos, vecDir, pEntity, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001e8e70);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/particle", func_001E9038);
+
+extern "C" CParticle* FUN_001e9040(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+                                 CEntity* pEntity, s32 nRotationSpeed,
+                                 s32 nRotation, s32 nCurFrame, s32 nLifeSpan) {
+    RwRGBA color;
+    *(u32*)&color = 0;
+    return FUN_001e9078(fSize, type, vecPos, vecDir, pEntity, color, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/stack frame diff only)
+extern "C" CParticle* FUN_001e9078(f32 fSize, s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
+                                 CEntity* pEntity, const RwRGBA& color, s32 nRotationSpeed,
+                                 s32 nRotation, s32 nCurFrame, s32 nLifeSpan) {
+    if (D_004CD2AC != 0 || D_004CD11C != 0) {
+        return NULL;
+    }
+    CParticle* p = D_004CD318;
+    if (p == NULL) {
+        return NULL;
+    }
+    tParticleSystemData* pData = &D_0070F318[type];
+    if (pData->m_fCreateRange != 0.0f) {
+        f32 dx = D_006F4500 - vecPos.x;
+        f32 dy = D_006F4504 - vecPos.y;
+        f32 dz = D_006F4508 - vecPos.z;
+        if (pData->m_fCreateRange < dx * dx + dy * dy + dz * dz) {
+            return NULL;
+        }
+    }
+
+    p->m_fSize = pData->m_fDefaultInitialRadius;
+    p->m_fExpansionRate = pData->m_fExpansionRate;
+    if (nLifeSpan == 0) {
+        p->m_nTimeWhenWillBeDestroyed = D_004CD104 + pData->m_nLifeSpan;
+    } else {
+        p->m_nTimeWhenWillBeDestroyed = D_004CD104 + nLifeSpan;
+    }
+
+    p->m_nColorIntensity = pData->m_nFadeToBlackInitialIntensity;
+    p->m_nFadeToBlackTimer = pData->m_nFadeToBlackAmount;
+    if (pData->m_nFadeToBlackTime != 0) {
+        p->m_nFadeToBlackTimer = (s16)(pData->m_nFadeToBlackAmount / (s32)(u32)pData->m_nFadeToBlackTime);
+    }
+
+    p->m_nAlpha = pData->m_nFadeAlphaInitialIntensity;
+    p->m_nFadeAlphaTimer = pData->m_nFadeAlphaAmount;
+    if (pData->m_nFadeAlphaTime != 0) {
+        p->m_nFadeAlphaTimer = (s16)(pData->m_nFadeAlphaAmount / (s32)(u32)pData->m_nFadeAlphaTime);
+    }
+
+    if (nCurFrame == 0) {
+        p->m_nCurrentFrame = pData->m_nStartAnimationFrame;
+    } else {
+        p->m_nCurrentFrame = (u8)nCurFrame;
+    }
+    p->m_nAnimationSpeedTimer = 0;
+    p->m_fZGround = 0.0f;
+    p->m_vecPosition = vecPos;
+    p->m_vecVelocity = vecDir;
+    p->m_nTimeWhenColorWillBeChanged = 0;
+
+    if (color.alpha == 0) {
+        p->m_Color = pData->m_RenderColouring;
+        if (pData->m_ColorFadeTime != 0) {
+            p->m_nTimeWhenColorWillBeChanged = D_004CD104 + pData->m_ColorFadeTime;
+        }
+        u8 var = pData->m_InitialColorVariation;
+        if (var != 0) {
+            u32 r = FUN_00408058();
+            s64 d = FUN_00443bc8(r, (u32)var * 2);
+            f32 factor = (f32)(s32)((s32)(d >> 32) - (s32)(u32)var) * 0.01f;
+            s32 cr = (s32)p->m_Color.red + (s32)((f32)p->m_Color.red * factor);
+            s32 cg = (s32)p->m_Color.green + (s32)((f32)p->m_Color.green * factor);
+            s32 cb = (s32)p->m_Color.blue + (s32)((f32)p->m_Color.blue * factor);
+            if (cr < 0) cr = 0; else if (cr > 255) cr = 255;
+            if (cg < 0) cg = 0; else if (cg > 255) cg = 255;
+            if (cb < 0) cb = 0; else if (cb > 255) cb = 255;
+            p->m_Color.red = (u8)cr;
+            p->m_Color.green = (u8)cg;
+            p->m_Color.blue = (u8)cb;
+        }
+    } else {
+        p->m_Color = color;
+    }
+
+    p->m_nRotation = (s16)nRotation;
+    if (nRotationSpeed == 0) {
+        p->m_nRotationStep = pData->m_nRotationSpeed;
+    } else {
+        p->m_nRotationStep = (s16)nRotationSpeed;
+    }
+    if ((FUN_00408058() & 1) != 0) {
+        p->m_nRotationStep = -p->m_nRotationStep;
+    }
+
+    if (pData->m_fPositionRandomError != 0.0f) {
+        p->m_vecPosition.x += pData->m_fPositionRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        p->m_vecPosition.y += pData->m_fPositionRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        if ((pData->Flags & 0x20) != 0) {
+            p->m_vecPosition.z += pData->m_fPositionRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        }
+    }
+
+    if (pData->m_fVelocityRandomError != 0.0f) {
+        p->m_vecVelocity.x += pData->m_fVelocityRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        p->m_vecVelocity.y += pData->m_fVelocityRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        if ((pData->Flags & 0x20) != 0) {
+            p->m_vecVelocity.z += pData->m_fVelocityRandomError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+        }
+    }
+
+    if (pData->m_fExpansionRateError != 0.0f && (pData->Flags & 8) == 0) {
+        p->m_fExpansionRate += pData->m_fExpansionRateError +
+            pData->m_fExpansionRateError * D_0072D608[(FUN_00408058() & 0xFFFF) % 20];
+    }
+
+    if (pData->m_nRotationRateError != 0) {
+        s32 range = pData->m_nRotationRateError << 1;
+        p->m_nRotationStep += (s16)((s32)(FUN_00408058() & 0xFFFF) % range) - (s16)pData->m_nRotationRateError;
+    }
+
+    if (pData->m_nLifeSpanErrorShape != 0) {
+        u32 idx = (FUN_00408058() & 0xFFFF) % 20;
+        f32 rnd = D_0072D608[idx];
+        f32 delta;
+        if (rnd > 0.0f) {
+            delta = rnd * (f32)(u32)pData->m_nLifeSpan * (f32)pData->m_nLifeSpanErrorShape;
+        } else {
+            delta = (rnd * (f32)(u32)pData->m_nLifeSpan) / (f32)pData->m_nLifeSpanErrorShape;
+        }
+        p->m_nTimeWhenWillBeDestroyed = (u32)(s32)FUN_0030c984((f32)p->m_nTimeWhenWillBeDestroyed + delta);
+    }
+
+    if ((pData->Flags & 1) != 0) {
+        if (D_004EFC20 == 0) {
+            D_004EFC20 = 1;
+        }
+        bool cached = false;
+        if (D_00486D74 != 0) {
+            if (vecPos.x == D_004EFC10 && vecPos.y == D_004EFC14 && vecPos.z == D_004EFC18) {
+                cached = true;
+            }
+        }
+        if (cached) {
+            p->m_fZGround = D_004EFC24;
+        } else {
+            CVectorPad colPos;
+            u8 colPoint[16];
+            CVectorPad start;
+            start.x = p->m_vecPosition.x;
+            start.y = p->m_vecPosition.y;
+            start.z = p->m_vecPosition.z + 0.5f;
+            D_00486D74 = 0;
+            if (FUN_001921a0(-100.0f, &start, &colPos, colPoint, 1, 1, 0, 0, 1) == 0) {
+                return NULL;
+            }
+            if (p->m_vecPosition.z <= colPos.z) {
+                return NULL;
+            }
+            p->m_fZGround = colPos.z;
+            D_004EFC10 = vecPos.x;
+            D_004EFC24 = colPos.z;
+            D_004EFC14 = vecPos.y;
+            D_004EFC18 = vecPos.z;
+            D_004EFC1C = vecPos.pad;
+            D_00486D74 = 1;
+        }
+    }
+
+    if ((pData->Flags & 0x1000) != 0) {
+        if ((pData->Flags & 0x2000) != 0) {
+            s32 found = 0;
+            D_00486D78 = FUN_001967f8(vecPos.x, vecPos.y, vecPos.z, &found);
+            if (found == 0) {
+                return NULL;
+            }
+            p->m_fZGround = D_00486D78;
+        }
+        p->m_fZGround = D_00486D78;
+    }
+
+    if (type == 0x28) {
+        u8 r = (u8)FUN_00408058();
+        p->m_nColorIntensity += (u8)((r & 1) * -30);
+        p->m_nAnimationSpeedTimer = (s16)(FUN_00408058() & 7);
+        p->m_fSize = FUN_004080b8() * 0.5f + 0.3f;
+        p->m_vecPosition.z -= FUN_004080b8() * 0.2f - 0.1f;
+    } else if (type == 9) {
+        p->m_vecVelocity.z *= (FUN_004080b8() * 2.5f + 0.5f);
+    } else if (type == 0x29) {
+        u8 r = (u8)FUN_00408058();
+        p->m_nColorIntensity += (u8)((r & 1) * -30);
+        p->m_nAnimationSpeedTimer = (s16)(FUN_00408058() & 7);
+        p->m_fSize = FUN_004080b8() * 0.59999996f + 0.8f;
+        p->m_vecPosition.z -= FUN_004080b8() * 0.6f - 0.3f;
+    } else if (type == 0x2f) {
+        p->m_vecPosition.z += pData->m_fPositionRandomError *
+            D_0072D608[(FUN_00408058() & 0xFFFF) % 20] * 20.0f;
+    }
+
+    if (fSize != 0.0f) {
+        p->m_fSize = fSize;
+    }
+
+    D_004CD318 = p->m_pNext;
+    p->m_pNext = pData->m_pParticles;
+    pData->m_pParticles = p;
+    return p;
+}
+
+extern "C" void FUN_001e9c90() {
+    if (D_004CD2AC != 0 || D_004CD11C != 0) {
+        return;
+    }
+    f32 dt = D_004CD110;
+    f32 f50 = FUN_0044aa28(0.5f, dt);
+    f32 f80 = FUN_0044aa28(0.8f, dt);
+    f32 f90 = FUN_0044aa28(0.9f, dt);
+    f32 f95 = FUN_0044aa28(0.95f, dt);
+    f32 f96 = FUN_0044aa28(0.96f, dt);
+    f32 f99 = FUN_0044aa28(0.99f, dt);
+    FUN_00229418();
+
+    if (D_004CD148 == 0x17 && (D_004CD149 == 0 || D_004CD149 == 0xf || D_004CD149 == 0x1e || D_004CD149 == 0x2d)) {
+        CVectorPad pos, dir;
+        pos.x = 557.029f;
+        pos.y = -4.0f;
+        pos.z = 151.464f;
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 2.5f;
+        RwRGBA col;
+        FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+        FUN_001e9078(2.0f, 0x2c, pos, dir, NULL, col, 0, 0, 1, 0);
+    }
+
+    for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
+        tParticleSystemData* pData = &D_0070F318[sysIdx];
+        CParticle* p = pData->m_pParticles;
+        CParticle* prev = NULL;
+        while (p != NULL) {
+            CVectorPad wind;
+            wind.x = 0.0f;
+            wind.y = 0.0f;
+            wind.z = 0.0f;
+            CVectorPad step;
+            step.x = D_004CD110 * p->m_vecVelocity.x;
+            step.y = D_004CD110 * p->m_vecVelocity.y;
+            step.z = D_004CD110 * p->m_vecVelocity.z;
+            CVectorPad nextPos = p->m_vecPosition;
+            bool bRemove = false;
+
+            if (pData->m_Type == 0x54) {
+                u32 idx = (u32)(s32)((f32)p->m_nRotation * 2.8444445f) & 0x3FF;
+                p->m_vecVelocity.z = D_0072D658[idx] * 0.25f;
+                p->m_vecVelocity.y = D_0072E658[idx];
+                p->m_vecVelocity.x = D_0072E658[idx] * 0.5f;
+                f32 speed = sqrtf(p->m_vecVelocity.x * p->m_vecVelocity.x +
+                                            p->m_vecVelocity.y * p->m_vecVelocity.y +
+                                            p->m_vecVelocity.z * p->m_vecVelocity.z);
+                if (speed <= 2.0f) {
+                    if (nextPos.z <= 40.0f) {
+                        f32 cx = D_006F4500 - nextPos.x;
+                        f32 cy = D_006F4504 - nextPos.y;
+                        f32 cz = D_006F4508 - nextPos.z;
+                        if (sqrtf(cx * cx + cy * cy + cz * cz) >= 60.0f) {
+                            goto update_pos;
+                        }
+                    }
+                    bRemove = true;
+                } else {
+                    bRemove = true;
+                }
+            } else {
+            update_pos:
+                nextPos.x += step.x;
+                nextPos.y += step.y;
+                nextPos.z += step.z;
+
+                if (D_004CD2A4 > 0.0f) {
+                    f32 stepLen = sqrtf(step.x * step.x + step.y * step.y + step.z * step.z);
+                    if (stepLen != 0.0f) {
+                        f32 r1 = FUN_004080b8();
+                        f32 r2 = FUN_004080b8();
+                        f32 wf = D_00486D7C * pData->m_fWindFactor * D_004CD110;
+                        wind.x = -D_004CD2A4 * (r1 * 0.5f + 0.75f) * wf;
+                        wind.y = -D_004CD2A4 * (r2 * 0.5f + 0.75f) * wf;
+                        wind.z *= wf;
+                        p->m_vecVelocity.x += wind.x;
+                        p->m_vecVelocity.y += wind.y;
+                        p->m_vecVelocity.z += wind.z;
+                    }
+                }
+
+                s32 t = pData->m_Type;
+                if ((t == 0x2c || t == 0x2d || t == 0x55 || t == 0x22 || t == 0x23 || t == 0x24 || t == 0x25)) {
+                    FUN_00408058();
+                    if (pData->m_Type == 0x2c || pData->m_Type == 0x2d) {
+                        f32 waterZ = 0.0f;
+                        FUN_0026f108(nextPos.x, nextPos.y, nextPos.z, &waterZ);
+                        if (nextPos.z + p->m_fSize < waterZ) {
+                            bRemove = true;
+                            goto next_particle;
+                        }
+                        FUN_003774a8(&D_006F44D0);
+                    }
+                }
+
+                if (p->m_nTimeWhenWillBeDestroyed < D_004CD104 || p->m_nAlpha == 0) {
+                    bRemove = true;
+                } else {
+                    if (p->m_nTimeWhenColorWillBeChanged != 0) {
+                        if (D_004CD104 < p->m_nTimeWhenColorWillBeChanged) {
+                            f32 frac = 1.0f - (f32)(p->m_nTimeWhenColorWillBeChanged - D_004CD104) / (f32)pData->m_ColorFadeTime;
+                            s32 r = (s32)pData->m_RenderColouring.red + (s32)((f32)((s32)pData->m_FadeDestinationColor.red - (s32)pData->m_RenderColouring.red) * frac);
+                            s32 g = (s32)pData->m_RenderColouring.green + (s32)((f32)((s32)pData->m_FadeDestinationColor.green - (s32)pData->m_RenderColouring.green) * frac);
+                            s32 b = (s32)pData->m_RenderColouring.blue + (s32)((f32)((s32)pData->m_FadeDestinationColor.blue - (s32)pData->m_RenderColouring.blue) * frac);
+                            if (r < 0) r = 0; else if (r > 255) r = 255;
+                            if (g < 0) g = 0; else if (g > 255) g = 255;
+                            if (b < 0) b = 0; else if (b > 255) b = 255;
+                            p->m_Color.red = (u8)r;
+                            p->m_Color.green = (u8)g;
+                            p->m_Color.blue = (u8)b;
+                        } else {
+                            p->m_Color = pData->m_FadeDestinationColor;
+                        }
+                    }
+
+                    if ((pData->Flags & 0x800) != 0) {
+                        if (p->m_vecPosition.x < -10.0f || p->m_vecPosition.x > 650.0f ||
+                            p->m_vecPosition.y < -10.0f || p->m_vecPosition.y > 458.0f) {
+                            bRemove = true;
+                            goto next_particle;
+                        }
+                    }
+
+                    if ((pData->Flags & 8) == 0) {
+                        f32 expRate = p->m_fExpansionRate;
+                        f32 sz = p->m_fSize;
+                        if (expRate > 0.0f) {
+                            f32 wLen = sqrtf(wind.x * wind.x + wind.y * wind.y + wind.z * wind.z);
+                            f32 sLen = sqrtf(step.x * step.x + step.y * step.y + step.z * step.z);
+                            f32 maxLen = (wLen <= sLen) ? sLen : wLen;
+                            if (pData->m_Type == 0x41 || pData->m_Type == 0x21) {
+                                maxLen += maxLen;
+                            }
+                            if ((pData->m_Type != 0x2c && pData->m_Type != 0x2d) || sz <= 1.2f) {
+                                sz = sz + maxLen * expRate + expRate;
+                            } else {
+                                sz = sz - (maxLen * expRate + expRate);
+                                p->m_vecVelocity.z -= 0.15f;
+                            }
+                        } else {
+                            sz += expRate;
+                        }
+                        if (sz < 0.0f) {
+                            bRemove = true;
+                            goto next_particle;
+                        }
+                        p->m_fSize = sz;
+                    }
+
+                    f32 fric = 1.0f;
+                    switch (pData->m_nFrictionDecceleration) {
+                        case 50: fric = f50; break;
+                        case 80: fric = f80; break;
+                        case 90: fric = f90; break;
+                        case 95: fric = f95; break;
+                        case 96: fric = f96; break;
+                        case 99: fric = f99; break;
+                        default: fric = 0.0f; break;
+                    }
+                    if (fric != 0.0f) {
+                        p->m_vecVelocity.x *= fric;
+                        p->m_vecVelocity.y *= fric;
+                        p->m_vecVelocity.z *= fric;
+                    }
+
+                    f32 grav = pData->m_fGravitationalAcceleration;
+                    if (grav > 0.0f) {
+                        if (grav * -50.0f < p->m_vecVelocity.z) {
+                            p->m_vecVelocity.z -= grav * D_004CD110;
+                        }
+                        if ((pData->Flags & 1) != 0) {
+                            if (p->m_vecPosition.z < p->m_fZGround) {
+                                switch (pData->m_Type) {
+                                    case 5: {
+                                        bRemove = true;
+                                        u32 r = FUN_00408058();
+                                        if ((r & 1) != 0) {
+                                            CVectorPad spPos = p->m_vecPosition;
+                                            spPos.z = p->m_fZGround + 0.05f;
+                                            CVectorPad spVel;
+                                            spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.0f;
+                                            s32 spType = ((r & 0xFFFF) % 5 == 0) ? 0x24 : 0x26;
+                                            FUN_001e9040(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
+                                        }
+                                        break;
+                                    }
+                                    case 6:
+                                    case 7: {
+                                        bRemove = true;
+                                        CVectorPad spPos = p->m_vecPosition;
+                                        spPos.z += 1.0f;
+                                        D_00486D68++;
+                                        if ((D_00486D68 & 7) == 5) {
+                                            u32 r = FUN_00408058();
+                                            FUN_003898e8(0x3dcccccd, 0, 0, 0xbdcccccd, 0x40800000, 0x3f800000, 1,
+                                                         D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 2000);
+                                        } else if ((D_00486D68 & 7) == 2) {
+                                            u32 r = FUN_00408058();
+                                            FUN_003898e8(0x3e4ccccd, 0, 0, 0xbe4ccccd, 0x40800000, 0x3f800000, 1,
+                                                         D_00489190, &spPos, 0xff, 0xff, 0, 0, (r & 0xfff) + 8000);
+                                        }
+                                        break;
+                                    }
+                                    case 0x22:
+                                    case 0x23: {
+                                        u32 r = FUN_00408058();
+                                        s32 spType = ((r & 1) == 0) ? 0x26 : 0x24;
+                                        bRemove = true;
+                                        CVectorPad spPos = p->m_vecPosition;
+                                        spPos.z = p->m_fZGround + 0.05f;
+                                        CVectorPad spVel;
+                                        spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.0f;
+                                        FUN_001e9040(0.0f, spType, spPos, spVel, NULL, 0, 0, 0, 0);
+                                        break;
+                                    }
+                                    default:
+                                        break;
+                                }
+                            }
+                        } else if ((pData->Flags & 2) != 0) {
+                            CVectorPad colPos;
+                            u8 colPoint[16];
+                            if (FUN_001921a0(nextPos.z, p, &colPos, colPoint, 1, 1, 0, 0, 1) != 0 &&
+                                nextPos.z <= colPos.z) {
+                                nextPos.z = colPos.z;
+                                if (pData->m_Type == 10) {
+                                    f32 vz = p->m_vecVelocity.z;
+                                    p->m_vecVelocity.z = vz * -0.4f;
+                                    p->m_vecVelocity.x *= 0.8f;
+                                    p->m_vecVelocity.y *= 0.8f;
+                                    if (vz * -0.4f < 0.005f) {
+                                        p->m_vecVelocity.z = 0.0f;
+                                    }
+                                }
+                            }
+                        } else if ((pData->Flags & 0x1000) != 0 && p->m_vecPosition.z < p->m_fZGround) {
+                            if (pData->m_Type == 0x47) {
+                                CVectorPad spVel, spPos;
+                                spVel.x = 0.0f; spVel.y = 0.0f;
+                                spVel.z = FUN_004080b8() * 0.03f + 0.03f;
+                                spPos.x = p->m_vecPosition.x;
+                                spPos.y = p->m_vecPosition.y;
+                                spPos.z = p->m_fZGround + 0.05f;
+                                RwRGBA zeroCol; *(u32*)&zeroCol = 0;
+                                FUN_001e9078(p->m_fSize, 0x48, spPos, spVel, NULL, zeroCol, 0, 0, 0, 0);
+                                bRemove = true;
+                                FUN_00154c38(0x57, p, 0);
+                            } else if (pData->m_Type == 0x45 || pData->m_Type == 0x46) {
+                                CVectorPad spVel, spPos;
+                                spVel.x = FUN_004080b8() * 0.04f + -0.02f;
+                                spVel.y = FUN_004080b8() * 0.04f + -0.02f;
+                                spVel.z = FUN_004080b8() * 0.05f + 0.05f;
+                                spPos.x = p->m_vecPosition.x;
+                                spPos.y = p->m_vecPosition.y;
+                                spPos.z = p->m_fZGround + 0.05f;
+                                RwRGBA zeroCol; *(u32*)&zeroCol = 0;
+                                FUN_001e9078(p->m_fSize, 0x47, spPos, spVel, NULL, zeroCol, p->m_nRotationStep, 0, 0, 0);
+                                bRemove = true;
+                                FUN_00154c38(0x56, p, 0);
+                            } else if (pData->m_Type == 0x48) {
+                                bRemove = true;
+                                goto next_particle;
+                            }
+                        }
+                    } else if (grav < 0.0f) {
+                        if (p->m_vecVelocity.z < grav * -5.0f) {
+                            p->m_vecVelocity.z -= grav * D_004CD110;
+                        }
+                    } else if ((pData->Flags & 2) != 0) {
+                        CVectorPad colPos;
+                        u8 colPoint[16];
+                        if (FUN_001921a0(nextPos.z, p, &colPos, colPoint, 1, 0, 0, 0, 1) != 0 &&
+                            nextPos.z <= colPos.z) {
+                            nextPos.z = colPos.z;
+                            if (pData->m_Type == 0x36) {
+                                CVectorPad spVel;
+                                spVel.x = 0.0f; spVel.y = 0.0f; spVel.z = 0.05f;
+                                bRemove = true;
+                                FUN_001e9040(0.2f, 0x1c, nextPos, spVel, NULL, 0, 0, 0, 0);
+                                goto next_particle;
+                            }
+                        }
+                    }
+
+                    if (p->m_nFadeToBlackTimer != 0) {
+                        s32 val = (s32)p->m_nColorIntensity - (s32)p->m_nFadeToBlackTimer;
+                        if (val < 0) val = 0;
+                        else if (val > 255) val = 255;
+                        p->m_nColorIntensity = (u8)val;
+                    }
+                    if (p->m_nFadeAlphaTimer != 0) {
+                        s32 val = (s32)p->m_nAlpha - (s32)p->m_nFadeAlphaTimer;
+                        s32 maxA = (pData->m_Type == 0x3a) ? 100 : 255;
+                        if (val < 0) val = 0;
+                        else if (val >= maxA) val = maxA;
+                        p->m_nAlpha = (u8)val;
+                        if ((val & 0xFF) == 0) {
+                            bRemove = true;
+                            goto next_particle;
+                        }
+                    }
+                    if (pData->m_nAnimationSpeed != 0) {
+                        if (pData->m_nAnimationSpeed < (u16)p->m_nAnimationSpeedTimer) {
+                            p->m_nAnimationSpeedTimer = 0;
+                            p->m_nCurrentFrame++;
+                            if (p->m_nCurrentFrame > pData->m_nFinalAnimationFrame) {
+                                if ((pData->Flags & 0x40) != 0) {
+                                    p->m_nCurrentFrame = pData->m_nStartAnimationFrame;
+                                } else {
+                                    p->m_nCurrentFrame--;
+                                }
+                            }
+                        } else {
+                            p->m_nAnimationSpeedTimer++;
+                        }
+                    }
+                    if (p->m_nRotationStep != 0) {
+                        p->m_nRotation += p->m_nRotationStep;
+                    }
+                    p->m_vecPosition = nextPos;
+                }
+            }
+
+        next_particle:
+            if (bRemove) {
+                FUN_001ebcf0(p, prev, pData);
+                if (prev == NULL) {
+                    p = pData->m_pParticles;
+                } else {
+                    p = prev->m_pNext;
+                }
+            } else {
+                prev = p;
+                p = p->m_pNext;
+            }
+        }
+    }
+}
+
+extern "C" void FUN_001ead88() {
+    D_004883A0 = 1;
+    s32 curTex = 0;
+    FUN_00175198(2, 0);
+    u32 prevFlags = 4;
+    FUN_00175198(3, 1);
+    FUN_00175198(0xb, 0);
+    FUN_00175198(6, 0);
+    FUN_00175198(10, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_0039ff00();
+
+    f32 screenScale = *(f32*)(&D_006F4678 + (u32)D_006F4520 * 0x270);
+
+    for (s32 sysIdx = 0; sysIdx < 90; sysIdx++) {
+        tParticleSystemData* pData = &D_0070F318[sysIdx];
+        RwRaster** ppRas = pData->m_ppRaster;
+        CParticle* p = pData->m_pParticles;
+        D_0048839C = 0;
+        s32 t = pData->m_Type;
+        if ((t >= 0x37 && t <= 0x38) || t == 0x21 || t == 0x39 || t == 0x42 || t == 0x43 || t == 0x41 ||
+            t == 0x3d || t == 0x4b || t == 0x4c || t == 0x4d || t == 0x25 || t == 0x2d || t == 0x2c) {
+            D_0048839C = 1;
+        }
+        if (p != NULL) {
+            if ((prevFlags & 0x84) != (pData->Flags & 0x84)) {
+                FUN_0039fde8();
+                if ((pData->Flags & 4) == 0) {
+                    if ((pData->Flags & 0x80) == 0) {
+                        FUN_00175198(8, 2);
+                        FUN_00175198(9, 2);
+                    } else {
+                        FUN_00175198(8, 5);
+                        FUN_00175198(9, 2);
+                    }
+                } else {
+                    FUN_00175198(8, 5);
+                    FUN_00175198(9, 6);
+                }
+                prevFlags = pData->Flags;
+            }
+            if (ppRas != NULL) {
+                s32 tex = *(s32*)ppRas;
+                if (tex != curTex) {
+                    FUN_0039fde8();
+                    FUN_00175198(1, tex);
+                    curTex = tex;
+                }
+            }
+        }
+
+        if (sysIdx == 0x4c || sysIdx == 0x25) {
+            D_004864C8 = 0;
+            FUN_00175198(4, 0);
+        }
+
+        while (p != NULL) {
+            bool bDraw = (p->m_nAlpha != 0);
+            s32 bufUsed = FUN_00476770(&D_00520F90);
+            if ((0xE6670U - bufUsed < 0x64000U) || D_00486D80 != 0) {
+                bDraw = false;
+            }
+
+            RwRGBA col;
+            if (bDraw && pData->m_nFinalAnimationFrame != 0 && ppRas != NULL) {
+                s32 tex = *(s32*)((u8*)ppRas + (u32)p->m_nCurrentFrame * 4);
+                if (curTex != tex) {
+                    FUN_0039fde8();
+                    FUN_00175198(1, tex);
+                    curTex = tex;
+                }
+            }
+            col = p->m_Color;
+
+            if (bDraw && (pData->Flags & 0x400) != 0) {
+                FUN_0039fbf0(p->m_vecPosition.z);
+                f32 sx, sy;
+                if ((sysIdx >= 0x22 && sysIdx <= 0x23) || sysIdx == 0x55) {
+                    sx = pData->m_vecTextureStretchX * (0.1f + 0.9f * FUN_004080b8()) * (f32)p->m_nCurrentFrame + 63.0f;
+                    sy = pData->m_vecTextureStretchY * (0.1f + 0.9f * FUN_004080b8()) * (f32)p->m_nCurrentFrame;
+                } else {
+                    sx = pData->m_vecTextureStretchX * (0.1f + 0.9f * FUN_004080b8()) + 63.0f;
+                    sy = pData->m_vecTextureStretchY * (0.1f + 0.9f * FUN_004080b8());
+                }
+                if (bDraw) {
+                    if (p->m_nRotation != 0) {
+                        FUN_003a2c08(p->m_vecPosition.x, p->m_vecPosition.y,
+                                     p->m_fSize * sx * screenScale,
+                                     p->m_fSize * (sy + 63.0f) * screenScale,
+                                     (f32)p->m_nRotation * 0.017453294f, &col,
+                                     p->m_nColorIntensity, p->m_nAlpha);
+                    } else {
+                        FUN_003a2ac0(p->m_vecPosition.x, p->m_vecPosition.y,
+                                     p->m_fSize * sx * screenScale,
+                                     p->m_fSize * (sy + 63.0f) * screenScale,
+                                     &col, p->m_nColorIntensity, p->m_nAlpha);
+                    }
+                }
+                bDraw = false;
+            }
+
+            CVectorPad worldPos = p->m_vecPosition;
+            if (sysIdx == 0x59) {
+                worldPos.z += p->m_fSize;
+            }
+
+            if (bDraw) {
+                CVectorPad screenPos;
+                f32 w, h;
+                if (FUN_0039fc48(&worldPos, &screenPos, &w, &h, 1) != 0) {
+                    if ((pData->Flags & 0x4000) != 0) {
+                        f32 dx = p->m_vecPosition.x - D_006F4500;
+                        f32 dy = p->m_vecPosition.y - D_006F4504;
+                        f32 dz = p->m_vecPosition.z - D_006F4508;
+                        f32 distSq = dx * dx + dy * dy + dz * dz;
+                        if (distSq <= 0.0f) {
+                            dx = 1.0f;
+                        } else {
+                            f32 inv = 1.0f / sqrtf(distSq);
+                            dx *= inv;
+                            dy *= inv;
+                        }
+                        f32 horiz = sqrtf(dx * dx + dy * dy);
+                        if (horiz > 0.001f) {
+                            w *= D_0072E658[(s32)(horiz * 1.5707964f * 162.97466f)];
+                        }
+                    }
+
+                    if ((sysIdx >= 0x37 && sysIdx <= 0x38) || sysIdx == 0x21 || sysIdx == 0x39 ||
+                        sysIdx == 0x42 || sysIdx == 0x43 || sysIdx == 0x41 || sysIdx == 0x3d) {
+                        s32 camMode = FUN_003774a8(&D_006F44D0);
+                        if (camMode > 0 && camMode < 3) {
+                            w += pData->m_vecTextureStretchX * (FUN_004080b8() * 6.5f + 1.0f);
+                            h += pData->m_vecTextureStretchY * (0.1f + 0.9f * FUN_004080b8());
+                        } else {
+                            w += pData->m_vecTextureStretchX * (0.1f + 0.9f * FUN_004080b8());
+                            h += pData->m_vecTextureStretchY * (0.1f + 0.9f * FUN_004080b8());
+                        }
+                    } else if (sysIdx == 0x2f) {
+                        f32 life = (f32)p->m_nTimeWhenWillBeDestroyed;
+                        f32 ratio = 1.0f - (f32)(u32)(((s32)life - (s32)D_004CD104) / (s32)life);
+                        w += pData->m_vecTextureStretchX * ratio;
+                        h += pData->m_vecTextureStretchY * ratio;
+                    } else if (sysIdx == 0xb) {
+                        w += pData->m_vecTextureStretchX;
+                        if (w < D_004AB03C) w = D_004AB03C;
+                        h += pData->m_vecTextureStretchY;
+                        if (h < D_004AB03C) h = D_004AB03C;
+                    } else {
+                        w += pData->m_vecTextureStretchX * (0.1f + 0.9f * FUN_004080b8());
+                        h += pData->m_vecTextureStretchY * (0.1f + 0.9f * FUN_004080b8());
+                    }
+
+                    if (sysIdx == 0x2f) {
+                        FUN_0039fbf0(p->m_vecPosition.z);
+                    } else if (p->m_nRotation != 0 && sysIdx != 0x54) {
+                        if (sysIdx != 0x4a || p->m_nAlpha != 0xFF) {
+                            FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                                         p->m_fSize * w * screenScale,
+                                         p->m_fSize * h * screenScale,
+                                         1.0f / screenPos.z,
+                                         (f32)p->m_nRotation * 0.017453294f,
+                                         col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                        }
+                    } else if ((pData->Flags & 8) != 0) {
+                        f32 ang = 0.0f;
+                        f32 len = 0.0f;
+                        if (p->m_fZGround != 0.0f) {
+                            f32 dx = screenPos.x - p->m_fZGround;
+                            f32 dy = screenPos.y - p->m_fExpansionRate;
+                            len = sqrtf(dx * dx + dy * dy);
+                            if (len == 0.0f) len = 1.0f;
+                            f32 ca = dx / len;
+                            if (ca < -1.0f) ca = -1.0f;
+                            else if (ca > 1.0f) ca = 1.0f;
+                            ang = FUN_0044a548(ca);
+                            if (dy < 0.0f) {
+                                ang = 3.1415927f - ang;
+                            }
+                            f32 maxLen = sqrtf(p->m_vecVelocity.x * p->m_vecVelocity.x +
+                                                         p->m_vecVelocity.y * p->m_vecVelocity.y +
+                                                         p->m_vecVelocity.z * p->m_vecVelocity.z) * D_004CD110 * w;
+                            maxLen += maxLen;
+                            if (maxLen < len) len = maxLen;
+                        }
+                        FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                                     p->m_fSize * w * screenScale,
+                                     (p->m_fSize * h + pData->m_fTrailLengthMultiplier * len) * screenScale,
+                                     1.0f / screenPos.z, ang,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                        p->m_fZGround = screenPos.x;
+                        p->m_fExpansionRate = screenPos.y;
+                    } else if ((pData->Flags & 0x10) != 0) {
+                        CVectorPad tailWorld;
+                        tailWorld.x = p->m_vecPosition.x - p->m_vecVelocity.x;
+                        tailWorld.y = p->m_vecPosition.y - p->m_vecVelocity.y;
+                        tailWorld.z = p->m_vecPosition.z - p->m_vecVelocity.z;
+                        CVectorPad tailScreen;
+                        f32 tw, th;
+                        if (FUN_0039fc48(&tailWorld, &tailScreen, &tw, &th, 1) == 0) {
+                            tw = 0.0f;
+                            th = 0.0f;
+                        } else {
+                            f32 dx = screenPos.x - tailScreen.x;
+                            f32 dy = screenPos.y - tailScreen.y;
+                            tw = sqrtf(dx * dx + dy * dy);
+                            f32 ca = dx / tw;
+                            if (ca < -1.0f) ca = -1.0f;
+                            else if (ca > 1.0f) ca = 1.0f;
+                            th = FUN_0044a548(ca);
+                            if (dy < 0.0f) {
+                                th = 3.1415927f - th;
+                            }
+                        }
+                        FUN_003a18f0(screenPos.x, screenPos.y, screenPos.z,
+                                     p->m_fSize * w * screenScale,
+                                     (p->m_fSize * h + pData->m_fTrailLengthMultiplier * tw) * screenScale,
+                                     1.0f / screenPos.z, th,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                    } else if ((pData->Flags & 0x100) != 0) {
+                        f32 vz = p->m_vecVelocity.z * 10.0f;
+                        if (vz < 0.0f) vz = -vz;
+                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                                     p->m_fSize * w * screenScale,
+                                     (p->m_fSize + pData->m_fTrailLengthMultiplier * vz) * h * screenScale,
+                                     1.0f / screenPos.z,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                    } else if (sysIdx == 0x23) {
+                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                                     p->m_fSize * w * screenScale * 0.05f,
+                                     p->m_fSize * h * screenScale,
+                                     1.0f / screenPos.z,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                    } else if (sysIdx == 0x59) {
+                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                                     w * screenScale * 0.01f,
+                                     p->m_fSize * h * screenScale,
+                                     1.0f / screenPos.z,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                    } else {
+                        FUN_0039ff48(screenPos.x, screenPos.y, screenPos.z,
+                                     p->m_fSize * w * screenScale,
+                                     p->m_fSize * h * screenScale,
+                                     1.0f / screenPos.z,
+                                     col.red, col.green, col.blue, p->m_nColorIntensity, p->m_nAlpha);
+                    }
+                }
+            }
+            p = p->m_pNext;
+        }
+
+        FUN_0039fde8();
+        if (sysIdx == 0x4c || sysIdx == 0x25) {
+            D_004864C8 = 1;
+            FUN_00175198(4, 1);
+        }
+    }
+
+    FUN_00175198(10, 0);
+    FUN_00175198(6, 1);
+    FUN_00175198(4, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    D_0048839C = 0;
+    D_004883A0 = 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001e9078);
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001e9c90);
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001ead88);
+#endif
+
+extern "C" void FUN_001ebc98(s32 type) {
+    tParticleSystemData* pData = &D_0070F318[type];
+    CParticle* p = pData->m_pParticles;
+    while (p != NULL) {
+        FUN_001ebcf0(p, NULL, pData);
+        p = pData->m_pParticles;
+    }
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+extern "C" void FUN_001ebcf0(CParticle* pParticle, CParticle* pPrevParticle, tParticleSystemData* pPSystemData) {
+    CParticle* p = pParticle;
+    if (pPrevParticle != NULL) {
+        pPrevParticle->m_pNext = p->m_pNext;
+    } else {
+        pPSystemData->m_pParticles = p->m_pNext;
+    }
+    p->m_pNext = D_004CD318;
+    D_004CD318 = p;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001ebcf0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/stack frame diff only)
+extern "C" void FUN_001ebd28(f32 fPower, f32 fSize, const CVectorPad& vecPos) {
+    RwRGBA color;
+    *(u32*)&color = 0xfff0f0f0;
+    if (fPower < 1.0f) {
+        fPower = 1.0f;
+    }
+    f32 rx = FUN_004080b8() * 0.8f + -0.4f;
+    f32 ry = FUN_004080b8() * 0.8f + -0.4f;
+    f32 rz = FUN_004080b8() * 0.20000002f + 0.1f;
+    CVectorPad pos = vecPos;
+    s32 count = (s32)(fPower * 4.0f);
+    for (s32 i = count; i > 0; i--) {
+        f32 f1 = -0.02f;
+        f32 f2 = 0.04f;
+        CVectorPad vel;
+        vel.x = f1 + (0.02f - f1) * FUN_004080b8();
+        vel.y = f1 + (0.02f - f1) * FUN_004080b8();
+        vel.z = f1 + (0.0f - f1) * FUN_004080b8();
+        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        f32 range = f2 - (-0.04f);
+        vel.x = range * FUN_004080b8() + -0.04f;
+        vel.y = range * FUN_004080b8() + -0.04f;
+        vel.z = 0.07f * FUN_004080b8() + 0.0f;
+        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        vel.x = range * FUN_004080b8() + -0.04f;
+        vel.y = range * FUN_004080b8() + -0.04f;
+        vel.z = 0.07f * FUN_004080b8() + 0.0f;
+        FUN_001e9078(fSize, 0x2a, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        pos.x += rx + rx;
+        pos.y += ry + ry;
+        pos.z += rz + rz;
+    }
+}
+
+extern "C" void FUN_001ec068(f32 fPower, s32 type, f32 fSize, const CVectorPad& vecPos, const CVectorPad& vecOffset) {
+    RwRGBA color;
+    *(u32*)&color = 0xfff0f0f0;
+    if (fPower < 1.0f) {
+        fPower = 1.0f;
+    }
+    CVectorPad pos = vecPos;
+    s32 count = (s32)(fPower * 4.0f);
+    for (s32 i = count; i > 0; i--) {
+        f32 f1 = -0.02f;
+        f32 f2 = 0.04f;
+        CVectorPad vel;
+        vel.x = f1 + (0.02f - f1) * FUN_004080b8();
+        vel.y = f1 + (0.02f - f1) * FUN_004080b8();
+        vel.z = f1 + (0.0f - f1) * FUN_004080b8();
+        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        f32 range = f2 - (-0.04f);
+        vel.x = range * FUN_004080b8() + -0.04f;
+        vel.y = range * FUN_004080b8() + -0.04f;
+        vel.z = 0.07f * FUN_004080b8() + 0.0f;
+        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        vel.x = range * FUN_004080b8() + -0.04f;
+        vel.y = range * FUN_004080b8() + -0.04f;
+        vel.z = 0.07f * FUN_004080b8() + 0.0f;
+        FUN_001e9078(fSize, type, pos, vel, NULL, color, 0, 0, 0, 0);
+
+        pos.x += vecOffset.x;
+        pos.y += vecOffset.y;
+        pos.z += vecOffset.z;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001ebd28);
+INCLUDE_ASM("asm/nonmatchings/particle", FUN_001ec068);
+#endif
+
+extern "C" void FUN_001ec328(s32 arg0, s32 arg1) {
+    if (arg1 == 0xFFFF && arg0 != 0) {
+        CParticle* p = D_004EFC30;
+        s32 i = 749;
+        do {
+            i--;
+            FUN_001e80d0(p);
+            p++;
+        } while (i != -1);
+    }
+}
+
+extern "C" void FUN_001ec388() {
+    FUN_001ec328(1, 0xFFFF);
+}
