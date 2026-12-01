@@ -280,8 +280,11 @@ segments:
     - cpp
     - ldo
   - - 0x236298
+    - cpp
+    - bike
+  - - 0x247980
     - asm
-    - main_00335298
+    - main_00346980
   - - 0x247D08
     - cpp
     - physical

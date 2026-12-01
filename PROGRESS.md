@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `86,756` bytes (`0x152E4`) — **2.3630%**
-- **Byte-Matched functions:** `842` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `1,004` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `7` in `src/modelinfo.cpp` + `27` in `src/renderer.cpp` + `9` in `src/weather.cpp` + `13` in `src/fire.cpp` + `9` in `src/particle.cpp` + `5` in `src/coronas.cpp` + `25` in `src/shadows.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `87,268` bytes (`0x154E4`) — **2.3770%**
+- **Byte-Matched functions:** `851` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `1,025` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `7` in `src/modelinfo.cpp` + `27` in `src/renderer.cpp` + `9` in `src/weather.cpp` + `13` in `src/fire.cpp` + `9` in `src/particle.cpp` + `5` in `src/coronas.cpp` + `25` in `src/shadows.cpp` + `21` in `src/bike.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -58,6 +58,7 @@
 | [`src/treadable.cpp`](src/treadable.cpp) | `0x21BBA0`–`0x21BCD8` | `0x0031ABA0`–`0x0031ACD8` | `5 / 6` (`FUN_0031aba0`, `FUN_0031abd8`, `FUN_0031ac38`, `FUN_0031ac60`, `FUN_0031acb8`; `func_0031AC30` 4B stub in `INCLUDE_ASM`) | `292` (`0x124`) | CTreadable complete |
 | [`src/building.cpp`](src/building.cpp) | `0x22F578`–`0x230528` | `0x0032E578`–`0x0032F528` | `5 / 9` byte-matched (`FUN_0032e5d8`, `FUN_0032e638`, `FUN_0032e6b8`, `FUN_0032f4b0`, `FUN_0032f508`) + `3` logic-verified `NON_MATCHING` (`FUN_0032e578`, `FUN_0032e660`, `FUN_0032e750`); `func_0032E630` 4B stub in `INCLUDE_ASM` | `392` (`0x188`) | CBuilding complete |
 | [`src/ldo.cpp`](src/ldo.cpp) | `0x2350F8`–`0x236298` | `0x003340F8`–`0x00335298` | `23 / 23` (`FUN_003340f8`–`FUN_003351f8`) | `4,512` (`0x11A0`) | 100% Matched |
+| [`src/bike.cpp`](src/bike.cpp) | `0x236298`–`0x247980` | `0x00335298`–`0x00346980` | `9 / 41` byte-matched (`FUN_00335ab0`, `5ae0`, `6ca0`, `d548`, `3f30`, `5078`, `68d8`, `68f0`, `6908`) + `21` logic-verified `NON_MATCHING`; `FUN_00337208`, `FUN_0033f010`, `FUN_00336180`+`func_00336448`, and 7 `func_*` stubs in `INCLUDE_ASM` | `512` (`0x200`) | CBike (part 1) |
 | [`src/lzio.cpp`](src/lzio.cpp) | `0x288278`–`0x2884A0` | `0x00387278`–`0x003874A0` | `5 / 5` (`FUN_00387278`–`FUN_00387430`) | `552` (`0x228`) | 100% Matched |
 | [`src/shadows.cpp`](src/shadows.cpp) | `0x289FF0`–`0x28F1F8` | `0x00388FF0`–`0x0038E1F8` | `10 / 39` byte-matched (`FUN_00388ff0`, `9270`, `92b8`, `9300`, `9308`, `9310`, `96f8`, `d710`, `dfe0`, `e148`) + `25` logic-verified `NON_MATCHING`; `func_00389E88` jump-table + 3 orphaned stubs in `INCLUDE_ASM` | `972` (`0x3CC`) | CShadows complete |
 | [`src/physical.cpp`](src/physical.cpp) | `0x247D08`–`0x24BC70` | `0x00346D08`–`0x0034AC70` | `2 / 25` byte-matched (`FUN_00347660` Remove, `FUN_0034a8e8` AddCollisionRecord_Treadable) + `23` logic-verified `NON_MATCHING` (`FUN_00346d08`–`func_0034AAB0`) | `292` (`0x124`) | CPhysical (part 1) complete |
@@ -114,6 +115,7 @@
 - [`include/CTheZones.h`](include/CTheZones.h) — `CZone` (`0x38` bytes), `CZoneInfo` (`0x48` bytes), and `CTheZones`.
 - [`include/CPathFind.h`](include/CPathFind.h) — `CPathNode` (`0xA` bytes), `CCarPathLink` (`0x4` bytes), `CPathLinkInfo` (`0x14` bytes), `CPathSector` (`0xC` bytes), and `CPathFind`.
 - [`include/CAutomobile.h`](include/CAutomobile.h) — `CDamageManager` (`0x20` bytes), `CDoor` (`0x30` bytes), `CVehicle` (`0x3B0` bytes), and `CAutomobile` (`0x820` bytes).
+- [`include/CBike.h`](include/CBike.h) — `CBike` (`0x6C0` bytes, inherits `CVehicle`).
 - [`include/CObject.h`](include/CObject.h) — `CObject` (`0x220` bytes, inherits `CPhysical`).
 - [`include/CCollision.h`](include/CCollision.h) — `CSphere`, `CBox`, `CColSphere`, `CColBox`, `CColSubBox`, `CColLine`, `CColPoint`, `CColTriangle`, `CColTrianglePlane`, `CStoredCollPoly`, and `CColModel`.
 - [`include/CModelInfo.h`](include/CModelInfo.h) — `CBaseModelInfo`, `CVehicleModelInfo`, and `CModelInfo`.
@@ -165,7 +167,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `particle` (`CParticle` — particle emitters, smoke, sparks & blood)
 - [x] `coronas` (`CCoronas` — light flares, headlights & streetlamps)
 - [x] `shadows` (`CShadows` — dynamic entity & static ground shadows)
-- [ ] `bike` (`CBike` — two-wheel vehicle physics & rider leaning)
+- [x] `bike` (`CBike` — two-wheel vehicle physics & rider leaning)
 - [ ] `boat` (`CBoat` — buoyancy, water physics & wakes)
 - [ ] `heli` (`CHeli` — rotor physics & helicopter flight handling)
 - [ ] `frontend` (`CMenuManager` — pause menu, map screen & settings)
