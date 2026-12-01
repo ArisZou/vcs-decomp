@@ -183,7 +183,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `modelinfo` (6/7 `NON_MATCHING` converted; 1 remains `NON_MATCHING`)
 - [x] `stats` (3/7 `NON_MATCHING` converted; 4 remain `NON_MATCHING`)
 - [x] `game` (5/8 `NON_MATCHING` converted; 3 remain `NON_MATCHING`)
-- [ ] `weather` (convert 9 `NON_MATCHING` → byte-matched)
+- [x] `weather` (0/9 `NON_MATCHING` converted; 9 remain `NON_MATCHING`)
 - [ ] `particle` (convert 9 `NON_MATCHING` → byte-matched)
 - [ ] `collision` (convert 11 `NON_MATCHING` → byte-matched)
 - [ ] `camera` (convert 13 `NON_MATCHING` → byte-matched)

@@ -129,7 +129,6 @@ extern "C" {
     void FUN_003e5c90(void);
 }
 
-#ifdef NON_MATCHING
 static inline f32 RsqrtF(f32 x) {
     f32 r;
     __asm__("rsqrt.s\t%0,%1,%2" : "=f"(r) : "f"(1.0f), "f"(x));
@@ -142,6 +141,7 @@ static inline f32 AbsF(f32 x) {
     return r;
 }
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e3638(void) {
     D_004CD2A0 = 4;
@@ -168,7 +168,7 @@ void FUN_003e3638(void) {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e3720(void) {
-    f32 fNewInterpolation = (D_004CD149 + (u8)D_004CD2C4 / 60.0f) / 60.0f;
+    f32 fNewInterpolation = (D_004CD149 + (u8)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
         D_004CD29E = D_004CD2A0;
         if (D_004CD608 < 0) {
@@ -324,11 +324,11 @@ void FUN_003e3720(void) {
     if (D_004CD148 > 20) {
         D_004CD584 = 1.0f;
     } else if (D_004CD148 > 19) {
-        D_004CD584 = D_004CD149 / 60.0f;
+        D_004CD584 = D_004CD149 * (1.0f / 60.0f);
     } else if (D_004CD148 > 6) {
         D_004CD584 = 0.0f;
     } else if (D_004CD148 > 5) {
-        D_004CD584 = 1.0f - D_004CD149 / 60.0f;
+        D_004CD584 = 1.0f - D_004CD149 * (1.0f / 60.0f);
     } else {
         D_004CD584 = 1.0f;
     }
@@ -448,7 +448,12 @@ void FUN_003e4528(void) {
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4270);
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4528);
+#endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e47b8(void) {
     if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
@@ -509,7 +514,11 @@ void FUN_003e47b8(void) {
         FUN_001e9078(0.1f + 0.65f * FUN_004080b8(), 0x55, &pos, &dir, NULL, &dummy, 0, 0, (s32)D_004CD144 & 3);
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e47b8);
+#endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, s32 scale) {
     CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
@@ -640,14 +649,26 @@ void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensi
     D_0070CE50 += 12;
     D_0070CE54 += 5;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
+#endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e52c8(void) {
-    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f || D_004CD11C != 0) {
+    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
         return;
     }
-    s32 base_intensity = (s32)((s32)(255.0f * D_004CD144) * (1.0f / 64.0f) * (64.0f - (f32)*(s32*)(D_00486838 + 0x336C)));
-    if (base_intensity == 0 || D_006F4DEC > 1.75f) {
+    s32 base_intensity = (s32)(255.0f * D_004CD144);
+    if (D_004CD11C != 0) {
+        return;
+    }
+    base_intensity = (s32)(base_intensity * (1.0f / 64.0f) * (64.0f - (f32)*(s32*)(D_00486838 + 0x336C)));
+    if (base_intensity == 0) {
+        return;
+    }
+    u8* pCam = D_006F44D0;
+    if (*(f32*)(pCam + 0x91C) > 1.75f) {
         return;
     }
     D_0070CE50 = 0;
@@ -703,9 +724,9 @@ void FUN_003e52c8(void) {
                 D_00711740[i].pos.x += FUN_0024a238()[0] * 54.0f;
                 D_00711740[i].pos.y += FUN_0024a238()[1] * 54.0f;
             } else {
-                D_00711740[i].pos.x += (camPos->x - D_006F4CE0.x) * 20.0f;
-                D_00711740[i].pos.y += (camPos->y - D_006F4CE0.y) * 20.0f;
-                D_00711740[i].pos.z += (camPos->z - D_006F4CE0.z) * 20.0f;
+                D_00711740[i].pos.x += (camPos->x - ((CVectorPad*)(pCam + 0x810))->x) * 20.0f;
+                D_00711740[i].pos.y += (camPos->y - ((CVectorPad*)(pCam + 0x810))->y) * 20.0f;
+                D_00711740[i].pos.z += (camPos->z - ((CVectorPad*)(pCam + 0x810))->z) * 20.0f;
             }
             D_00711740[i].pos.x += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
             D_00711740[i].pos.y += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
@@ -736,10 +757,6 @@ void FUN_003e52c8(void) {
     D_0070CE54 = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4270);
-INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4528);
-INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e47b8);
-INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e52c8);
 #endif
 
@@ -767,14 +784,15 @@ void FUN_003e5b20(void) {
     if (FUN_0024a2d0() != 0 || (D_004CD124 % 10) != 0 || (FUN_00408058() & 5) == 0) {
         return;
     }
-    CVectorPad pos = *(CVectorPad*)(D_006F44D0 + 0x30);
-    f32 dist = FUN_004080b8() * 60.0f + 90.0f;
+    u8* cam = D_006F44D0;
+    CVectorPad pos = *(CVectorPad*)(cam + 0x30);
+    f32 dist = 90.0f + 60.0f * FUN_004080b8();
     u32 angle = FUN_00408058() & 0x3FF;
     f32 c = D_0072E658[angle];
     f32 s = D_0072D658[angle];
     pos.x += dist * (c - s);
-    pos.y += dist * (c + s);
-    pos.z += FUN_004080b8() * 22.5f + 7.5f;
+    pos.y += dist * (s + c);
+    pos.z += 7.5f + 22.5f * FUN_004080b8();
     CVector dir = { 0.0f, 0.0f, 0.0f };
     FUN_001e9040(0.0f, 0x54, &pos, &dir, NULL, NULL, 0, 0, 0);
 }
