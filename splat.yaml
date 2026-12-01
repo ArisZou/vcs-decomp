@@ -157,8 +157,11 @@ segments:
     - cpp
     - ped
   - - 0xF5BF0
+    - cpp
+    - ped2
+  - - 0x106A68
     - asm
-    - main_001f4bf0
+    - main_00205a68
   - - 0x129700
     - cpp
     - clock
