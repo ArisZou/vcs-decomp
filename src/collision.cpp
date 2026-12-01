@@ -1,6 +1,30 @@
 #include "common.h"
 #include "CCollision.h"
 
+static inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static inline CVectorPad operator*(const CVectorPad& a, f32 s) {
+    CVectorPad r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+
 extern "C" {
     void FUN_002c04c8(void*);
     f32 sqrtf(f32);
@@ -15,8 +39,10 @@ struct CMatrixOwned {
     u64 m_bOwnsMatrix;
 
     inline ~CMatrixOwned() {
-        if ((m_bOwnsMatrix & 1) && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
+        if (m_bOwnsMatrix & 1) {
+            if (m_pMatrix != NULL) {
+                FUN_002c04c8(m_pMatrix);
+            }
         }
     }
 };
@@ -32,6 +58,9 @@ extern "C" {
     void FUN_0012a798(const CColLine* line, const CColBox* box, CColPoint* point, f32* minDist);
     void FUN_0039dfe0(void* dst, const void* mat, const void* src);
     void FUN_0039e050(void* dst, s32 count, const void* mat, const void* src, s32 stride);
+    void FUN_002b6ae0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist);
+    s32 FUN_002b6fa0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line);
+    void FUN_002b7300(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri);
 }
 
 static inline void InvertMatrixTo(CMatrixOwned& invMat, const CMatrix* mat) {
@@ -82,6 +111,14 @@ static inline void TransformColPointBack(CColPoint* point, const CMatrix* mat) {
     point->m_vecNormal.x = mat->right.x * nx + mat->up.x * ny + mat->at.x * nz;
     point->m_vecNormal.y = mat->right.y * nx + mat->up.y * ny + mat->at.y * nz;
     point->m_vecNormal.z = mat->right.z * nx + mat->up.z * ny + mat->at.z * nz;
+}
+
+static inline bool IsSeeThrough(u8 surf) {
+    return surf == 7 || surf == 8 || surf == 16 || surf == 31 || surf == 12;
+}
+
+static inline bool IsShootThrough(u8 surf) {
+    return surf == 8 || surf == 16 || surf == 31 || surf == 12;
 }
 
 static inline bool SkipSurface(u8 surf, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
@@ -347,34 +384,43 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
     }
 
     for (s32 i = 0; i < (s32)model->m_nNumSpheres; i++) {
-        CColSphere* sph = &model->m_pSpheres[i];
-        if (!SkipSurface(sph->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
-            if (FUN_00129d70(&localLine, sph)) {
-                return 1;
-            }
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
+        }
+        if (ignoreShootThrough && IsShootThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
+        }
+        if (FUN_00129d70(&localLine, &model->m_pSpheres[i])) {
+            return 1;
         }
     }
 
     for (s32 i = 0; i < (s32)model->m_nNumBoxes; i++) {
-        CColBox* box = &model->m_pBoxes[i];
-        if (!SkipSurface(box->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
-            if (FUN_0012a278(&localLine, box)) {
-                return 1;
-            }
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
+        }
+        if (ignoreShootThrough && IsShootThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
+        }
+        if (FUN_0012a278(&localLine, &model->m_pBoxes[i])) {
+            return 1;
         }
     }
 
     FUN_00128db0(model);
 
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes < 2) {
-            return FUN_002b6fa0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine);
-        }
-        for (s32 i = 0; i < (s32)model->m_nNumSubBoxes; i++) {
-            CColSubBox sub = model->m_pSubBoxes[i];
-            if (FUN_0012a278(&localLine, (const CColBox*)&sub)) {
-                return FUN_002b6fa0(model, sub.m_nStartTri, sub.m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine);
+        if (model->m_nNumSubBoxes >= 2) {
+            s32 numSubBoxes = model->m_nNumSubBoxes;
+            for (s32 i = 0; i < numSubBoxes; i++) {
+                CColSubBox* sub = &model->m_pSubBoxes[i];
+                CBox subBox = *(const CBox*)sub;
+                if (FUN_0012a278(&localLine, (const CColBox*)&subBox)) {
+                    return FUN_002b6fa0(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine);
+                }
             }
+        } else {
+            return FUN_002b6fa0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine);
         }
     }
     return 0;
@@ -394,9 +440,7 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        localLine.m_vecEnd.x = localLine.m_vecStart.x + (localLine.m_vecEnd.x - localLine.m_vecStart.x) * d;
-        localLine.m_vecEnd.y = localLine.m_vecStart.y + (localLine.m_vecEnd.y - localLine.m_vecStart.y) * d;
-        localLine.m_vecEnd.z = localLine.m_vecStart.z + (localLine.m_vecEnd.z - localLine.m_vecStart.z) * d;
+        localLine.m_vecEnd = localLine.m_vecStart + (localLine.m_vecEnd - localLine.m_vecStart) * d;
     }
 
     if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
@@ -405,31 +449,39 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 localDist = 1.0f;
     for (s32 i = 0; i < (s32)model->m_nNumSpheres; i++) {
-        CColSphere* sph = &model->m_pSpheres[i];
-        if (!SkipSurface(sph->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
-            FUN_0012a038(&localLine, sph, point, &localDist);
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
         }
+        if (ignoreShootThrough && IsShootThrough(model->m_pSpheres[i].m_nSurface)) {
+            continue;
+        }
+        FUN_0012a038(&localLine, &model->m_pSpheres[i], point, &localDist);
     }
 
     for (s32 i = 0; i < (s32)model->m_nNumBoxes; i++) {
-        CColBox* box = &model->m_pBoxes[i];
-        if (!SkipSurface(box->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
-            FUN_0012a798(&localLine, box, point, &localDist);
+        if (ignoreSeeThrough && IsSeeThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
         }
+        if (ignoreShootThrough && IsShootThrough(model->m_pBoxes[i].m_nSurface)) {
+            continue;
+        }
+        FUN_0012a798(&localLine, &model->m_pBoxes[i], point, &localDist);
     }
 
     FUN_00128db0(model);
 
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes < 2) {
-            FUN_002b6ae0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
-        } else {
-            for (s32 i = 0; i < (s32)model->m_nNumSubBoxes; i++) {
-                CColSubBox sub = model->m_pSubBoxes[i];
-                if (FUN_0012a278(&localLine, (const CColBox*)&sub)) {
-                    FUN_002b6ae0(model, sub.m_nStartTri, sub.m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
+        if (model->m_nNumSubBoxes >= 2) {
+            s32 numSubBoxes = model->m_nNumSubBoxes;
+            for (s32 i = 0; i < numSubBoxes; i++) {
+                CColSubBox* sub = &model->m_pSubBoxes[i];
+                CBox subBox = *(const CBox*)sub;
+                if (FUN_0012a278(&localLine, (const CColBox*)&subBox)) {
+                    FUN_002b6ae0(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
                 }
             }
+        } else {
+            FUN_002b6ae0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
         }
     }
 
@@ -450,14 +502,13 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
     CMatrixOwned invMat;
     InvertMatrixTo(invMat, mat);
 
+    CStoredCollPoly localPoly;
     CColLine localLine;
     FUN_0039e050(&localLine, 2, &invMat, line, 0x10);
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        localLine.m_vecEnd.x = localLine.m_vecStart.x + (localLine.m_vecEnd.x - localLine.m_vecStart.x) * d;
-        localLine.m_vecEnd.y = localLine.m_vecStart.y + (localLine.m_vecEnd.y - localLine.m_vecStart.y) * d;
-        localLine.m_vecEnd.z = localLine.m_vecStart.z + (localLine.m_vecEnd.z - localLine.m_vecStart.z) * d;
+        localLine.m_vecEnd = localLine.m_vecStart + (localLine.m_vecEnd - localLine.m_vecStart) * d;
     }
 
     if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
@@ -475,18 +526,19 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     FUN_00128db0(model);
 
-    CStoredCollPoly localPoly;
     localPoly.valid = 0;
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes < 2) {
-            FUN_002b7300(model, &localLine, point, &localDist, &localPoly, 0, model->m_nNumTriangles);
-        } else {
-            for (s32 i = 0; i < (s32)model->m_nNumSubBoxes; i++) {
-                CColSubBox sub = model->m_pSubBoxes[i];
-                if (FUN_0012a6e0(&localLine, (const CColBox*)&sub)) {
-                    FUN_002b7300(model, &localLine, point, &localDist, &localPoly, sub.m_nStartTri, sub.m_nEndTri + 1);
+        if (model->m_nNumSubBoxes >= 2) {
+            s32 numSubBoxes = model->m_nNumSubBoxes;
+            for (s32 i = 0; i < numSubBoxes; i++) {
+                CColSubBox* sub = &model->m_pSubBoxes[i];
+                CBox subBox = *(const CBox*)sub;
+                if (FUN_0012a6e0(&localLine, (const CColBox*)&subBox)) {
+                    FUN_002b7300(model, &localLine, point, &localDist, &localPoly, sub->m_nStartTri, sub->m_nEndTri + 1);
                 }
             }
+        } else {
+            FUN_002b7300(model, &localLine, point, &localDist, &localPoly, 0, model->m_nNumTriangles);
         }
     }
 
