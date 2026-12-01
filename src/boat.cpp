@@ -76,13 +76,17 @@ void* FUN_0022c718(void* self, s32 modelIndex, u8 createdBy) {
     *(s32*)(p + 0x354) = 5;
     *(void**)(p + 0x160) = *(void**)(mi + 0x38);
     FUN_0022c8a8(self, modelIndex);
-    *(u32*)(p + 0xD4) = 0x4CBEBC20;
-    *(u32*)(p + 0xDC) = 0x3F7FD8AE;
-    *(u32*)(p + 0xE0) = 0x3D4CCCCD;
-    *(u64*)(p + 0xE8) |= 0x0080000C00000000ULL;
-    *(u64*)(p + 0x48) = (*(u64*)(p + 0x48) & ~0x3F0ULL) | 0x2B0ULL;
+    CPlaceable* pl = (CPlaceable*)self;
+    pl->m_bFlag9 = 1;
+    *(u64*)(p + 0xE8) |= 0x0080000000000000ULL;
+    *(u64*)(p + 0xE8) |= 0x0000000400000000ULL;
+    pl->m_nEntityStatus = 0xB;
     *(u64*)(p + 0x58) &= ~0x70000ULL;
-    *(u32*)(p + 0xD0) = 0x4CBEBC20;
+    *(u64*)(p + 0xE8) |= 0x0000000800000000ULL;
+    *(f32*)(p + 0xD4) = 100000000.0f;
+    *(f32*)(p + 0xDC) = 0.9994f;
+    *(f32*)(p + 0xE0) = 0.05f;
+    *(f32*)(p + 0xD0) = 100000000.0f;
     *(u8*)(p + 0x3C0) = 0;
     return self;
 }
@@ -115,14 +119,14 @@ void FUN_0022c8c8(void* self) {
             FUN_002c04c8(*(void**)(p + 0x40));
             *(void**)(p + 0x40) = NULL;
         }
-        u8* rwObj = *(u8**)(p + 0x50);
-        if (*rwObj == 1) {
-            void* frame = *(void**)(rwObj + 4);
+        RwObject* rwObj = ((CEntity*)self)->m_pRwObject;
+        if (1 == rwObj->type) {
+            void* frame = rwObj->parent;
             FUN_0039fae8(rwObj);
             FUN_001b4a10(frame);
-            *(void**)(p + 0x50) = NULL;
+            ((CEntity*)self)->m_pRwObject = NULL;
         } else {
-            *(void**)(p + 0x50) = NULL;
+            ((CEntity*)self)->m_pRwObject = NULL;
         }
     }
     FUN_003c2d98(self);
@@ -140,11 +144,12 @@ void FUN_0022c968(void* self) {
         return;
     }
     FUN_003ef900(self);
+    CVector* camPos = (CVector*)((u8*)D_006F44D0 + 0x30);
     CVector diff;
-    diff.x = pf[0xC] - D_006F4500.x;
-    diff.y = pf[0xD] - D_006F4500.y;
-    diff.z = pf[0xE] - D_006F4500.z;
-    f32 dist = __builtin_sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    diff.x = pf[0xC] - camPos->x;
+    diff.y = pf[0xD] - camPos->y;
+    diff.z = pf[0xE] - camPos->z;
+    f32 dist = sqrtf_ee(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     if (dist == 0.0f) {
         diff.x = 1.0f;
         diff.y = 0.0f;
@@ -234,7 +239,7 @@ void FUN_0022d098(void) {
         FUN_0022d088(NULL);
     }
     for (s32 i = 0; i < 3; i++) {
-        D_00486F64->m_apPlanes[i] = NULL;
+        *(u8**)((u32)D_00486F64 + i * 4) = NULL;
     }
     FUN_003cba50(0);
     FUN_003cb938(0x118, D_004AD6A0);
@@ -249,7 +254,7 @@ void FUN_0022d098(void) {
         pf[8] = 0.0f; pf[9] = 0.0f; pf[10] = 1.0f;
         pf[12] = 0.0f; pf[13] = 0.0f; pf[14] = 0.0f;
         *(s16*)(p + 0x3B4) = 0;
-        *(u64*)(p + 0x48) = (*(u64*)(p + 0x48) & ~0x1F0ULL) | 0x40ULL;
+        ((CPlaceable*)p)->m_nEntityStatus = 4;
         *(u64*)(p + 0x260) |= 0x80000000000ULL;
         FUN_0018f8f8(p);
         D_00486F64->m_apPlanes[i] = p;
@@ -265,33 +270,32 @@ void FUN_0022d1f8(void) {
     if (D_0048A678 != 0) {
         return;
     }
-    u8* mgr = (u8*)D_00486F64;
     for (s32 i = 0; i < 3; i++) {
-        f32 t = (f32)((D_004CD104 + i * 0x2AAAA) & 0x7FFFF) * 1.9073486e-06f * *(f32*)(mgr + 0x18);
+        f32 t = (f32)((D_004CD104 + i * 0x2AAAA) & 0x7FFFF) * 1.9073486e-06f * *(f32*)((u8*)D_00486F64 + 0x18);
         s32 seg = 0;
-        if (*(f32*)(mgr + 0x60) < t) {
-            f32* p = (f32*)(mgr + 0x60);
+        if (*(f32*)((u8*)D_00486F64 + 0x60) < t) {
+            f32* p = (f32*)((u8*)D_00486F64 + 0x60);
             do {
                 p += 5;
                 seg++;
             } while (*p < t);
         }
         s32 off = seg * 0x14;
-        *(u32*)(mgr + i * 4 + 0x28) = *(u32*)(mgr + i * 4 + 0x1C);
-        u8 mode = *(u8*)(mgr + off + 0x48);
+        *(u32*)((u8*)D_00486F64 + i * 4 + 0x28) = *(u32*)((u8*)D_00486F64 + i * 4 + 0x1C);
+        u8 mode = *(u8*)((u8*)D_00486F64 + off + 0x48);
         if (mode == 1) {
-            u8* base = mgr + off;
-            *(f32*)(mgr + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * (t - *(f32*)(base + 0x4C));
-            *(f32*)(mgr + i * 4 + 0x34) = *(f32*)(mgr + off + 0x54) * 0.0019073486f * *(f32*)(mgr + 0x18);
+            u8* base = (u8*)D_00486F64 + off;
+            *(f32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * (t - *(f32*)(base + 0x4C));
+            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = *(f32*)((u8*)D_00486F64 + off + 0x54) * 0.0019073486f * *(f32*)((u8*)D_00486F64 + 0x18);
         } else if (mode == 0) {
-            *(u32*)(mgr + i * 4 + 0x1C) = *(u32*)(mgr + off + 0x50);
-            *(f32*)(mgr + i * 4 + 0x34) = 0.0f;
+            *(u32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(u32*)((u8*)D_00486F64 + off + 0x50);
+            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = 0.0f;
         } else if (mode == 2) {
-            u8* base = mgr + off;
+            u8* base = (u8*)D_00486F64 + off;
             f32 dt = t - *(f32*)(base + 0x4C);
-            *(f32*)(mgr + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * dt + *(f32*)(base + 0x58) * dt * dt;
-            f32 c = *(f32*)(mgr + off + 0x58);
-            *(f32*)(mgr + i * 4 + 0x34) = (*(f32*)(mgr + off + 0x54) + (c + c) * dt) * 0.0019073486f * *(f32*)(mgr + 0x18);
+            *(f32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * dt + *(f32*)(base + 0x58) * dt * dt;
+            f32 c = *(f32*)((u8*)D_00486F64 + off + 0x58);
+            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = (*(f32*)((u8*)D_00486F64 + off + 0x54) + (c + c) * dt) * 0.0019073486f * *(f32*)((u8*)D_00486F64 + 0x18);
         }
     }
 }
@@ -751,26 +755,24 @@ INCLUDE_ASM("asm/nonmatchings/boat", func_0022F4A4);
 
 #ifdef NON_MATCHING
 s32 FUN_0022f4b8(CVector* pos) {
-    u32 frame = D_004CD124;
-    s32 i = (s32)D_00487A98[2] - 1;
-    while (i != -1) {
+    for (s32 i = (s32)D_00487A98[2] - 1; i >= 0; i--) {
         u8* veh = NULL;
         if (i >= 0 && i < (s32)D_00487A98[2] && (((u8*)D_00487A98[1])[i] & 0x80) == 0) {
             veh = (u8*)D_00487A98[0] + i * 0x8C0;
         }
         if (veh != NULL && *(s16*)(veh + 0x56) != 0x118 && *(s16*)(veh + 0x56) == -0x3C2 && veh[0x3C0] == 0) {
-            f32 dx = pos->x - *(f32*)(veh + 0x30);
-            f32 dy = pos->y - *(f32*)(veh + 0x34);
-            f32 dz = pos->z - *(f32*)(veh + 0x38);
+            CVector* vp = (CVector*)(veh + 0x30);
+            f32 dx = pos->x - vp->x;
+            f32 dy = pos->y - vp->y;
+            f32 dz = pos->z - vp->z;
             if (dx * dx + dy * dy + dz * dz < 25.0f) {
                 veh[0x3C0] = 1;
-                *(u32*)(veh + 0x3BC) = frame;
-                CVector vehPos = { *(f32*)(veh + 0x30), *(f32*)(veh + 0x34), *(f32*)(veh + 0x38) };
+                *(u32*)(veh + 0x3BC) = D_004CD124;
+                CVector vehPos = { vp->x, vp->y, vp->z };
                 FUN_003aab08(D_004E4910[D_004CD128 * 100] + 0x900, 0x10, &vehPos, i + 0x7BF, 0);
                 return 1;
             }
         }
-        i--;
     }
     return 0;
 }
