@@ -505,8 +505,11 @@ segments:
     - cpp
     - garages
   - - 0x327088
+    - cpp
+    - cutscene
+  - - 0x3299D0
     - asm
-    - main_00426088
+    - main_004289d0
   - - 0x3310E0
     - cpp
     - carctrl

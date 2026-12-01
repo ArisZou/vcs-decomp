@@ -1,0 +1,75 @@
+#ifndef CCUTSCENEMGR_H
+#define CCUTSCENEMGR_H
+
+#include "common.h"
+#include "CVector.h"
+#include "CEntity.h"
+#include "CObject.h"
+
+struct CCutsceneRemoveInfo {
+    CVector pos;
+    char name[32];
+}; // size 0x2C
+
+struct CCutsceneAttachment {
+    s32 childIdx;
+    s32 parentIdx;
+    s32 boneId;
+}; // size 0xC
+
+struct CCutsceneData {
+    s32 m_aEntitySlots[50];          // 0x0000
+    char m_aAnimNames[50][32];       // 0x00C8
+    char m_aAttachNames[50][32];     // 0x0708
+    s32 m_aModelIds[50];             // 0x0D48
+    char m_aSubtitleKeys[64][8];     // 0x0E10
+    u32 m_aSubtitleStartTimes[64];   // 0x1010
+    u32 m_aSubtitleDurations[64];    // 0x1110
+    CCutsceneRemoveInfo m_aRemoveInfo[50]; // 0x1210
+    CEntity* m_aRemovedEntities[274]; // 0x1AA8
+    CObject* m_aEntities[50];        // 0x1EF0
+    u8 m_aEffects[8][0x20];          // 0x1FB8
+    CCutsceneAttachment m_aAttachments[50]; // 0x20B8
+    s32 m_aRestoreModels[10];        // 0x2310
+    s32 m_aRestoreTypes[10];         // 0x2338
+}; // size 0x2360
+
+struct CCutsceneMgr {
+    u8 unk_00[0x0C];                 // 0x00
+    char m_szCutsceneName[12];       // 0x0C
+    s32 m_bAnimLoaded;               // 0x18
+    s32 m_bRunning;                  // 0x1C
+    s32 m_bLoaded;                   // 0x20
+    s32 unk_24;                      // 0x24
+    s32 m_bForceCull;                // 0x28
+    s32 m_bCutsceneFinished;         // 0x2C
+    s32 m_nStartStep;                // 0x30
+    s32 m_nState;                    // 0x34
+    f32 m_fTime;                     // 0x38
+    u8 m_animGroup[0x14];            // 0x3C
+    s32 m_nArchiveHandle;            // 0x50
+    s32 m_numCutsceneObjs;           // 0x54
+    s32 m_numSubtitles;              // 0x58
+    s32 m_currSubtitle;              // 0x5C
+    s32 m_numRemovedEntities;        // 0x60
+    s32 unk_64;                      // 0x64
+    s32 m_numEntities;               // 0x68
+    s32 unk_6C;                      // 0x6C
+    CVectorPad m_vecOffset;          // 0x70
+    s32 unk_80;                      // 0x80
+    s32 m_numAttachments;            // 0x84
+    s32 m_nOldHour;                  // 0x88
+    s32 m_bOldWeather;               // 0x8C
+    s32 m_nOldExtraColour;           // 0x90
+    s32 m_nOldExtraColourOn;         // 0x94
+    s32 m_nSkipFadeTimer;            // 0x98
+    s32 m_bSkipping;                 // 0x9C
+    s32 m_numRestoreItems;           // 0xA0
+    u8 unk_A4[0x0C];                 // 0xA4
+    s32 m_bHasStoredWeapons;         // 0xB0
+    s32 m_bHasCam;                   // 0xB4
+    s32 m_bFading;                   // 0xB8
+    CCutsceneData* m_pData;          // 0xBC
+};
+
+#endif
