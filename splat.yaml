@@ -382,8 +382,8 @@ segments:
     - cpp
     - camera
   - - 0x27C2C8
-    - asm
-    - main_0037b2c8
+    - cpp
+    - camera2
   - - 0x288278
     - cpp
     - lzio

@@ -253,7 +253,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `ped3` (`CPed` part 3 — mission/random ped & task helpers slice 2, VRAM `0x00205A68..0x002161F8`, ~69 KB)
 - [x] `tasks` (`CTask` hierarchy & ped intelligence slice 3, VRAM `0x002161F8..0x00228700`, ~75 KB)
 - [x] `world2` (`CWorld` part 2 — sector scans & line-of-sight queries, VRAM `0x00199CA0..0x001A7BD0`, ~57 KB)
-- [ ] `camera2` (`CCamera` part 2 — spline/cutscene/mode transitions, VRAM `0x0037B2C8..0x00387278`, ~49 KB)
+- [x] `camera2` (`CCamera` part 2 — spline/cutscene/mode transitions, VRAM `0x0037B2C8..0x00387278`, ~49 KB)
 - [ ] `garages2` (`CGarages` part 2 / cranes / pay-n-spray, VRAM `0x0040D618..0x0041E658`, ~69 KB)
 - [ ] `weapon2` (`CWeapon` / script area vehicle & road helpers, VRAM `0x002D08C8..0x002DB398`, ~43 KB)
 - [ ] `multiplayer` (Ad-hoc multiplayer game events & peer sync `SYNC_PEER_GROUP`/`GAMESTATE`, VRAM `0x0031FCE8..0x0032E578`, ~59 KB)
