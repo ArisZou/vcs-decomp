@@ -244,7 +244,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `thescripts2` (`CRunningScript` part 2 — remaining mission script opcodes)
 
 ## Phase 5 Discovery Priority Queue (Untouched Subsystems & Scoped Part 2 Slices)
-- [ ] `missionaudio` (`cMusicManager` / PS2 IOP mission & music RPCs — VRAM `0x0010AB68..0x001104A0`, ~22 KB)
+- [x] `missionaudio` (`cMusicManager` / PS2 IOP mission & music RPCs — VRAM `0x0010AB68..0x001104A0`, ~22 KB)
 - [ ] `waypoints` (`CRadar` / GPS waypoint & route helpers — VRAM `0x00356448..0x0035C058`, ~23 KB)
 - [ ] `empire` (Empire Building & Gang stats/records `PER_COM`/`BAL_BUR` — VRAM `0x0028B2C0..0x002994E8`, ~52 KB)
 - [ ] `stuntjumps` (`CStuntJumpManager` / Rampages / Red Balloons `MO_USJ`/`MO_RAMP`/`MO_HP` — VRAM `0x0026B678..0x002791D0`, ~56 KB)

@@ -58,8 +58,8 @@ segments:
     - cpp
     - lapi
   - - 0xBB68
-    - asm
-    - main_0010ab68
+    - cpp
+    - missionaudio
   - - 0x114A0
     - cpp
     - radar
