@@ -346,8 +346,8 @@ segments:
     - cpp
     - physical2
   - - 0x257448
-    - asm
-    - main_00356448
+    - cpp
+    - waypoints
   - - 0x25D058
     - cpp
     - renderer
