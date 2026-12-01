@@ -238,7 +238,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `replay` (N/A — `GTA_REPLAY` is PC-only; `CReplay` is stubbed out on PS2 and absent from `CGame::Initialise`/`ShutDown`/`Process`)
 - [x] `audio` (`cDMAudio` — 58/58 C++ functions byte-matched; 2 orphaned 4B stubs in `INCLUDE_ASM`)
 - [x] `automobile2` (`CAutomobile` part 2a — VRAM `0x00154AB8..0x0015DC50`, ~36 KB)
-- [ ] `automobile3` (`CAutomobile` part 2b — VRAM `0x0015DC50..0x00166AE0`, ~36 KB)
+- [x] `automobile3` (`CAutomobile` part 2b — VRAM `0x0015DC50..0x00166AE0`, ~36 KB)
 - [ ] `ped2` (`CPed` part 2 — remaining AI tasks & combat state machine)
 - [ ] `pad2` (`CPad` part 2 — `UpdatePads`, cheats & camera controls)
 - [ ] `thescripts2` (`CRunningScript` part 2 — remaining mission script opcodes)

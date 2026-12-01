@@ -79,8 +79,8 @@ segments:
     - cpp
     - automobile2
   - - 0x5EC50
-    - asm
-    - main_0015dc50
+    - cpp
+    - automobile3
   - - 0x67AE0
     - cpp
     - specialfx
