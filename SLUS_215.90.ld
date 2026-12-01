@@ -67,6 +67,8 @@ SECTIONS
         build/asm/main_0026b678.s.o(.text);
         build/src/eventlist.cpp.o(.text);
         build/asm/main_00279ab8.s.o(.text);
+        build/src/coronas.cpp.o(.text);
+        build/asm/main_0027f150.s.o(.text);
         build/src/pad.cpp.o(.text);
         build/asm/main_00288050.s.o(.text);
         build/src/pools.cpp.o(.text);
@@ -205,6 +207,8 @@ SECTIONS
         build/asm/main_0026b678.s.o(.data);
         build/src/eventlist.cpp.o(.data);
         build/asm/main_00279ab8.s.o(.data);
+        build/src/coronas.cpp.o(.data);
+        build/asm/main_0027f150.s.o(.data);
         build/src/pad.cpp.o(.data);
         build/asm/main_00288050.s.o(.data);
         build/src/pools.cpp.o(.data);
@@ -346,6 +350,8 @@ SECTIONS
         build/asm/main_0026b678.s.o(.rodata);
         build/src/eventlist.cpp.o(.rodata);
         build/asm/main_00279ab8.s.o(.rodata);
+        build/src/coronas.cpp.o(.rodata);
+        build/asm/main_0027f150.s.o(.rodata);
         build/src/pad.cpp.o(.rodata);
         build/asm/main_00288050.s.o(.rodata);
         build/src/pools.cpp.o(.rodata);
@@ -495,6 +501,8 @@ SECTIONS
         build/asm/main_0026b678.s.o(.bss);
         build/src/eventlist.cpp.o(.bss);
         build/asm/main_00279ab8.s.o(.bss);
+        build/src/coronas.cpp.o(.bss);
+        build/asm/main_0027f150.s.o(.bss);
         build/src/pad.cpp.o(.bss);
         build/asm/main_00288050.s.o(.bss);
         build/src/pools.cpp.o(.bss);

@@ -1,0 +1,570 @@
+#include "CCoronas.h"
+#include "CEntity.h"
+
+static inline f32 my_sqrtf(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+struct C2dEffect {
+    CVector pos;        // 0x00..0x0B
+    u32 pad0C;          // 0x0C
+    u8 r;               // 0x10
+    u8 g;               // 0x11
+    u8 b;               // 0x12
+    u8 a;               // 0x13
+    u8 type;            // 0x14
+    u8 pad15[3];        // 0x15..0x17
+    f32 dist;           // 0x18
+    f32 range;          // 0x1C
+    f32 size;           // 0x20
+    f32 shadowSize;     // 0x24
+    u8 lightType;       // 0x28
+    u8 flareType;       // 0x29
+    u8 roadReflection;  // 0x2A
+    u8 shadowIntensity; // 0x2B
+    u8 flags;           // 0x2C
+    u8 pad2D[3];        // 0x2D..0x2F
+    u32 corona;         // 0x30
+    u32 shadow;         // 0x34
+    u32 pad38[2];       // 0x38..0x3F
+};
+
+extern "C" {
+    extern void* D_00487758[9];
+    extern char D_00487780[9][0x20];
+    extern const char D_004B0740[];
+    extern CRegisteredCorona D_00512560[56];
+    extern u8 D_006F44D0[];
+    extern u8* D_00486838;
+    extern u8* D_0048F820;
+    extern s32 D_00489F7C;
+    extern f32 D_00487A24;
+    extern f32 D_004878A4;
+    extern f32 D_004878A8;
+
+    extern s32 D_004CD10C;
+    extern void** D_00486518;
+    extern f32 D_004CD434;
+    extern s32 D_004CD148;
+    extern f32 D_004CD13C;
+    extern u32 D_004CD104;
+
+    void FUN_003a5b40();
+    s32 FUN_003a5830(const char* name);
+    void FUN_003a5ad8(s32 slot);
+    void* FUN_00346c80(const char* name, const char* mask);
+    void FUN_003a5b68();
+    void FUN_00472cf8();
+    s32 FUN_0039fc48(CVectorPad* pos, f32* out2d, f32* w, f32* h, s32 check);
+    void* FUN_00476898();
+    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
+    void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
+}
+
+extern "C" void FUN_0027dc40() {
+    FUN_003a5b40();
+    s32 slot = FUN_003a5830(D_004B0740);
+    FUN_003a5ad8(slot);
+    for (u16 i = 0; i < 9; i++) {
+        if (D_00487758[i] == NULL) {
+            D_00487758[i] = FUN_00346c80(D_00487780[i], NULL);
+        }
+    }
+    FUN_003a5b68();
+    for (u16 i = 0; i < 56; i++) {
+        D_00512560[i].id = 0;
+    }
+}
+
+extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
+    const CVectorPad& coors, f32 size, f32 drawDist, void* tex,
+    u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
+    s32 useNearDist, f32 nearDist, void* pAttachedTo);
+
+extern "C" void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
+    const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
+    u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
+    s32 useNearDist, f32 nearDist, void* pAttachedTo) {
+    FUN_0027dd80(id, red, green, blue, alpha, coors, size, drawDist,
+        D_00487758[type], flareType, reflection, LOScheck, drawStreak,
+        someAngle, useNearDist, nearDist, pAttachedTo);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (sq vs sd prologue/epilogue diff only)
+extern "C" void FUN_0027dd80(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
+    const CVectorPad& coors, f32 size, f32 drawDist, void* tex,
+    u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
+    s32 useNearDist, f32 nearDist, void* pAttachedTo) {
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    f32 dx = camPos->x - coors.x;
+    f32 dy = camPos->y - coors.y;
+    f32 distSq2d = dx * dx + dy * dy;
+    if (distSq2d > drawDist * drawDist) {
+        return;
+    }
+    if (useNearDist) {
+        f32 dz = camPos->z - coors.z;
+        f32 dist = my_sqrtf(distSq2d + dz * dz);
+        if (dist < 35.0f) {
+            return;
+        }
+        if (dist < 50.0f) {
+            alpha = (u8)((f32)alpha * (1.0f / 15.0f) * (dist - 35.0f));
+        }
+    }
+
+    u16 i = 0;
+    if (D_00512560[0].id != id) {
+        for (i = 1; i < 56; i++) {
+            if (D_00512560[i].id == id) {
+                break;
+            }
+        }
+    }
+
+    if (i == 56) {
+        if (alpha == 0) {
+            return;
+        }
+        i = 0;
+        if (D_00512560[0].id != 0) {
+            for (i = 1; i < 56; i++) {
+                if (D_00512560[i].id == 0) {
+                    break;
+                }
+            }
+        }
+        if (i == 56) {
+            return;
+        }
+        D_00512560[i].fadeAlpha = 0;
+        D_00512560[i].lastLOScheck = 0;
+        D_00512560[i].sightClear = 0;
+        D_00512560[i].renderReflection = 0;
+        D_00512560[i].offScreen = 1;
+        D_00512560[i].firstUpdate = 1;
+        for (s32 j = 5; j >= 0; j--) {
+            D_00512560[i].hasValue[j] = 0;
+        }
+    } else if (D_00512560[i].fadeAlpha == 0 && alpha == 0) {
+        D_00512560[i].id = 0;
+        return;
+    }
+
+    CRegisteredCorona& corona = D_00512560[i];
+    corona.id = id;
+    corona.m_pAttachedTo = pAttachedTo;
+    corona.red = red;
+    corona.green = green;
+    corona.blue = blue;
+    corona.alpha = alpha;
+    corona.coors = coors;
+    if (size > 0.0f) {
+        corona.size = size * *(f32*)(D_00486838 + 0x32FC);
+    } else {
+        corona.size = -size;
+    }
+    corona.nearDist = nearDist;
+    corona.someAngle = someAngle;
+    corona.registeredThisFrame = 1;
+    corona.drawDist = drawDist;
+    corona.texture = tex;
+    corona.flareType = flareType;
+    corona.reflection = reflection;
+    corona.LOScheck = LOScheck;
+    corona.drawStreak = drawStreak;
+    corona.useNearDist = useNearDist;
+}
+#else
+asm(".align 3");
+INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027dd80);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (loop unroll/scheduling diff only)
+extern "C" void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle) {
+    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    f32 dx = camPos->x - coors.x;
+    f32 dy = camPos->y - coors.y;
+    if (dx * dx + dy * dy > drawDist * drawDist) {
+        return;
+    }
+    u16 i = 0;
+    if (D_00512560[0].id != id) {
+        for (i = 1; i < 56; i++) {
+            if (D_00512560[i].id == id) {
+                break;
+            }
+        }
+    }
+    if (i == 56) {
+        return;
+    }
+    if (D_00512560[i].fadeAlpha == 0) {
+        D_00512560[i].id = 0;
+        return;
+    }
+    D_00512560[i].coors.x = coors.x;
+    D_00512560[i].coors.y = coors.y;
+    D_00512560[i].coors.z = coors.z;
+    D_00512560[i].coors.pad = coors.pad;
+    D_00512560[i].someAngle = someAngle;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027e0e8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+extern "C" void FUN_0027e1c8() {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)(D_0048F820 + 0x20) == 0) {
+        CVectorPad* sunDir = (CVectorPad*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10);
+        CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+        CVectorPad sunPos = *sunDir;
+        sunPos.x = sunDir->x * 150.0f + camPos->x;
+        sunPos.y = sunDir->y * 150.0f + camPos->y;
+        sunPos.z = sunDir->z * 150.0f + camPos->z;
+
+        if (*(f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10 + 8) > -0.2f &&
+            *(f32*)(D_00486838 + 0x3378) == 0.0f) {
+            FUN_0027dd10(1,
+                D_00486838[0x32E0], D_00486838[0x32E4], D_00486838[0x32E8], 0xFF,
+                sunPos,
+                *(f32*)(D_00486838 + 0x32F8) * 10.64f,
+                999999.875f,
+                0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL);
+
+            if (*(f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10 + 8) > 0.0f &&
+                D_00489F7C == 0) {
+                FUN_0027dd10(2,
+                    D_00486838[0x32EC], D_00486838[0x32F0], D_00486838[0x32F4], 0xFF,
+                    sunPos,
+                    D_00487A24 * *(f32*)(D_00486838 + 0x32F8),
+                    999999.875f,
+                    0, 1, 0, 1, 0, 0.0f, 0, 1.5f, (void*)1);
+            }
+        }
+
+        f32 out2d[2];
+        f32 w, h;
+        if (FUN_0039fc48(&sunPos, out2d, &w, &h, 1)) {
+            D_004878A4 = out2d[0];
+            D_004878A8 = out2d[1];
+        } else {
+            D_004878A4 = 1000000.0f;
+            D_004878A8 = 1000000.0f;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027e1c8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
+extern "C" void FUN_0027e430(CEntity* self) {
+    u64 flags = *(u64*)((u8*)self + 0x48);
+    if ((flags & 0x2080000ULL) != 0x80000ULL || self->m_matrix.at.z < 0.96f) {
+        return;
+    }
+
+    u8* modelInfo = NULL;
+    if (self->m_nModelIndex < D_004CD10C) {
+        modelInfo = (u8*)D_00486518[self->m_nModelIndex];
+    }
+
+    s32 nEffects = *(u8*)(modelInfo + 0x11);
+    for (s32 i = 0; i < nEffects; i++) {
+        s16 firstEffect = *(s16*)(modelInfo + 0x18);
+        C2dEffect* effect = NULL;
+        if (firstEffect >= 0) {
+            effect = (C2dEffect*)((u8*)FUN_00476898() + (firstEffect + i) * 0x40);
+        }
+
+        if (effect->type != 0) {
+            if (effect->type == 4 && D_004CD434 >= 0.0f) {
+                CVectorPad worldPos;
+                worldPos.x = self->m_matrix.right.x * effect->pos.x + self->m_matrix.up.x * effect->pos.y + self->m_matrix.at.x * effect->pos.z + self->m_matrix.pos.x;
+                worldPos.y = self->m_matrix.right.y * effect->pos.x + self->m_matrix.up.y * effect->pos.y + self->m_matrix.at.y * effect->pos.z + self->m_matrix.pos.y;
+                worldPos.z = self->m_matrix.right.z * effect->pos.x + self->m_matrix.up.z * effect->pos.y + self->m_matrix.at.z * effect->pos.z + self->m_matrix.pos.z;
+
+                CVectorPad dir;
+                dir.x = worldPos.x - self->m_matrix.pos.x;
+                dir.y = worldPos.y - self->m_matrix.pos.y;
+                dir.z = worldPos.z - self->m_matrix.pos.z;
+                f32 lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                if (lenSq <= 0.0f) {
+                    dir.x = 1.0f;
+                } else {
+                    f32 invLen = 1.0f / my_sqrtf(lenSq);
+                    dir.z *= invLen;
+                    dir.x *= invLen;
+                    dir.y *= invLen;
+                }
+
+                CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+                CVectorPad camDir;
+                camDir.x = camPos->x - worldPos.x;
+                camDir.y = camPos->y - worldPos.y;
+                camDir.z = camPos->z - worldPos.z;
+                f32 camDist = my_sqrtf(camDir.x * camDir.x + camDir.y * camDir.y + camDir.z * camDir.z);
+                f32 invCam = 2.0f / camDist;
+                camDir.x *= invCam;
+                camDir.y *= invCam;
+                camDir.z *= invCam;
+
+                dir.x += camDir.x;
+                dir.y += camDir.y;
+                dir.z += camDir.z;
+                lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+                if (lenSq <= 0.0f) {
+                    dir.x = 1.0f;
+                } else {
+                    f32 invLen = 1.0f / my_sqrtf(lenSq);
+                    dir.z *= invLen;
+                    dir.x *= invLen;
+                    dir.y *= invLen;
+                }
+
+                f32* sunDir = (f32*)(D_00486838 + *(s32*)(D_00486838 + 0x3368) * 0x10);
+                f32 dot = -(dir.x * sunDir[0] + dir.y * sunDir[1] + dir.z * sunDir[2]);
+                if (dot > 0.0f) {
+                    worldPos.x += camDir.x;
+                    f32 intensity = my_sqrtf(dot) * D_004CD434;
+                    worldPos.y += camDir.y;
+                    worldPos.z += camDir.z;
+                    FUN_0027dd10(
+                        (s32)self + i + 0x21,
+                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E0) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E4) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        (s32)(intensity * (f32)(*(s32*)(D_00486838 + 0x32E8) + 0x1FE) * (1.0f / 3.0f)) & 0xFF,
+                        0xFF, worldPos,
+                        D_004CD434 * my_sqrtf(camDist) * 0.5f,
+                        120.0f, 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, NULL
+                    );
+                }
+            }
+            continue;
+        }
+
+        CVectorPad worldPos;
+        worldPos.x = self->m_matrix.right.x * effect->pos.x + self->m_matrix.up.x * effect->pos.y + self->m_matrix.at.x * effect->pos.z + self->m_matrix.pos.x;
+        worldPos.y = self->m_matrix.right.y * effect->pos.x + self->m_matrix.up.y * effect->pos.y + self->m_matrix.at.y * effect->pos.z + self->m_matrix.pos.y;
+        worldPos.z = self->m_matrix.right.z * effect->pos.x + self->m_matrix.up.z * effect->pos.y + self->m_matrix.at.z * effect->pos.z + self->m_matrix.pos.z;
+
+        bool lightOn = false;
+        bool lightFlickering = false;
+        switch (effect->lightType) {
+        case 0:
+            lightOn = true;
+            break;
+        case 1:
+            if (D_004CD148 > 18 || D_004CD148 < 7) {
+                lightOn = true;
+            }
+            break;
+        case 2:
+            if ((self->m_nRandomSeed ^ D_004CD104) & 0x60) {
+                lightOn = true;
+            } else {
+                lightFlickering = true;
+            }
+            if ((self->m_nRandomSeed ^ (D_004CD104 >> 11)) & 3) {
+                lightOn = true;
+            }
+            break;
+        case 3:
+            if (D_004CD148 > 18 || D_004CD148 < 7 || D_004CD13C > 0.5f) {
+                if ((self->m_nRandomSeed ^ D_004CD104) & 0x60) {
+                    lightOn = true;
+                } else {
+                    lightFlickering = true;
+                }
+                if ((self->m_nRandomSeed ^ (D_004CD104 >> 11)) & 3) {
+                    lightOn = true;
+                }
+            }
+            break;
+        case 4:
+            lightOn = ((D_004CD104 + i * 0x80) & 0x200) != 0;
+            break;
+        case 5:
+            if (D_004CD148 > 18 || D_004CD148 < 7) {
+                lightOn = ((D_004CD104 + i * 0x80) & 0x200) != 0;
+            }
+            break;
+        case 6:
+            lightOn = ((D_004CD104 + i * 0x100) & 0x400) != 0;
+            break;
+        case 7:
+            if (D_004CD148 > 18 || D_004CD148 < 7) {
+                lightOn = ((D_004CD104 + i * 0x100) & 0x400) != 0;
+            }
+            break;
+        case 8:
+            lightOn = ((D_004CD104 + i * 0x200) & 0x800) != 0;
+            break;
+        case 9:
+            if (D_004CD148 > 18 || D_004CD148 < 7) {
+                lightOn = ((D_004CD104 + i * 0x200) & 0x800) != 0;
+            }
+            break;
+        case 10: {
+            u32 seed = self->m_nRandomSeed;
+            if (seed > 16) {
+                lightOn = true;
+            } else {
+                if ((D_004CD104 ^ (seed << 3)) & 0x60) {
+                    lightOn = true;
+                } else {
+                    lightFlickering = true;
+                }
+                if (((D_004CD104 >> 11) ^ seed) & 3) {
+                    lightOn = true;
+                }
+            }
+            break;
+        }
+        case 11:
+            if (D_004CD148 > 18 || D_004CD148 < 7) {
+                u32 seed = self->m_nRandomSeed;
+                if (seed > 16) {
+                    lightOn = true;
+                } else {
+                    if ((D_004CD104 ^ (seed << 3)) & 0x60) {
+                        lightOn = true;
+                    } else {
+                        lightFlickering = true;
+                    }
+                    if (((D_004CD104 >> 11) ^ seed) & 3) {
+                        lightOn = true;
+                    }
+                }
+            }
+            break;
+        }
+
+        if (effect->flags & 8) {
+            self->m_bFlag38 = !lightOn;
+            return;
+        }
+
+        CVectorPad p1 = worldPos;
+        CVectorPad p2 = worldPos;
+        if (lightOn) {
+            FUN_0027dd80((s32)self + i, effect->r, effect->g, effect->b, 0xFF,
+                worldPos, effect->size, effect->dist, (void*)effect->corona,
+                0, effect->roadReflection, 0, 0, 0.0f, 0, 1.5f, NULL);
+        } else if (lightFlickering) {
+            FUN_0027dd80((s32)self + i, 0, 0, 0, 0xFF,
+                worldPos, effect->size, effect->dist, (void*)effect->corona,
+                0, effect->roadReflection, 0, 0, 0.0f, 0, 1.5f, NULL);
+        }
+
+        bool processedFog = false;
+        if (effect->range != 0.0f && lightOn) {
+            if (effect->r == 0 && effect->g == 0 && effect->b == 0) {
+                CVectorPad zeroDir;
+                zeroDir.x = 0.0f;
+                zeroDir.y = 0.0f;
+                zeroDir.z = 0.0f;
+                p1 = worldPos;
+                FUN_0040e1d0(effect->range, 0.0f, 0.0f, 0.0f, 0, &p1, &zeroDir, 0, 1);
+            } else {
+                CVectorPad zeroDir;
+                zeroDir.x = 0.0f;
+                zeroDir.y = 0.0f;
+                zeroDir.z = 0.0f;
+                p1 = worldPos;
+                f32 brightness = *(f32*)(D_00486838 + 0x3300);
+                FUN_0040e1d0(
+                    effect->range,
+                    (f32)effect->r * brightness * (1.0f / 256.0f),
+                    (f32)effect->g * brightness * (1.0f / 256.0f),
+                    (f32)effect->b * brightness * (1.0f / 256.0f),
+                    0, &p1, &zeroDir, (effect->flags & 6) >> 1, 1
+                );
+                processedFog = true;
+            }
+        }
+
+        if (!processedFog) {
+            if (effect->flags & 4) {
+                CVectorPad zeroDir;
+                zeroDir.x = 0.0f;
+                zeroDir.y = 0.0f;
+                zeroDir.z = 0.0f;
+                p1 = worldPos;
+                FUN_0040e1d0(
+                    0.0f,
+                    (f32)effect->r * (1.0f / 256.0f),
+                    (f32)effect->g * (1.0f / 256.0f),
+                    (f32)effect->b * (1.0f / 256.0f),
+                    3, &p1, &zeroDir, 2, 1
+                );
+            } else if ((effect->flags & 2) && lightOn && effect->range == 0.0f) {
+                CVectorPad zeroDir;
+                zeroDir.x = 0.0f;
+                zeroDir.y = 0.0f;
+                zeroDir.z = 0.0f;
+                p1 = worldPos;
+                FUN_0040e1d0(
+                    0.0f,
+                    (f32)effect->r * (1.0f / 256.0f),
+                    (f32)effect->g * (1.0f / 256.0f),
+                    (f32)effect->b * (1.0f / 256.0f),
+                    4, &p1, &zeroDir, 1, 1
+                );
+            }
+        }
+
+        if (effect->shadowSize != 0.0f) {
+            if (lightOn) {
+                FUN_003899b0(
+                    effect->shadowSize, 0.0f, 0.0f, -effect->shadowSize,
+                    15.0f, 1.0f, 40.0f, 0,
+                    (s32)self + i, 2, effect->shadow, &worldPos,
+                    0x80, effect->r, effect->g, effect->b
+                );
+            } else if (lightFlickering) {
+                FUN_003899b0(
+                    effect->shadowSize, 0.0f, 0.0f, -effect->shadowSize,
+                    15.0f, 1.0f, 40.0f, 0,
+                    (s32)self + i, 2, effect->shadow, &worldPos,
+                    0, 0, 0, 0
+                );
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027e430);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (loop scheduling diff only)
+extern "C" void FUN_0027f0f0(s32 a0, u32 a1) {
+    if (a1 == 0xFFFF && a0 != 0) {
+        s32 i = 0x37;
+        i--;
+        do {
+            __asm__("nop\n\tnop\n\tnop\n\tnop");
+            i--;
+        } while (i != -1);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027f0f0);
+#endif
+
+extern "C" void FUN_0027f0f0(s32 a0, u32 a1);
+
+extern "C" void FUN_0027f130() {
+    FUN_0027f0f0(1, 0xFFFF);
+}

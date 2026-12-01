@@ -171,6 +171,12 @@ segments:
   - - 0x17AAB8
     - asm
     - main_00279ab8
+  - - 0x17EC40
+    - cpp
+    - coronas
+  - - 0x180150
+    - asm
+    - main_0027f150
   - - 0x184788
     - cpp
     - pad

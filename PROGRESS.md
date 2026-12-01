@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `85,436` bytes (`0x14DBC`) — **2.3271%**
-- **Byte-Matched functions:** `829` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `974` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `7` in `src/modelinfo.cpp` + `27` in `src/renderer.cpp` + `9` in `src/weather.cpp` + `13` in `src/fire.cpp` + `9` in `src/particle.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `85,784` bytes (`0x14F18`) — **2.3366%**
+- **Byte-Matched functions:** `832` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `979` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `7` in `src/modelinfo.cpp` + `27` in `src/renderer.cpp` + `9` in `src/weather.cpp` + `13` in `src/fire.cpp` + `9` in `src/particle.cpp` + `5` in `src/coronas.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -38,6 +38,7 @@
 | [`src/lstate.cpp`](src/lstate.cpp) | `0x163CE8`–`0x163F78` | `0x00262CE8`–`0x00262F78` | `7 / 10` (`FUN_00262ce8`–`FUN_00262f18`; 3 orphaned stubs in `INCLUDE_ASM`) | `624` (`0x270`) | 7/10 Matched |
 | [`src/pathfind.cpp`](src/pathfind.cpp) | `0x167B70`–`0x16C678` | `0x00266B70`–`0x0026B678` | `0 / 32` byte-matched + `31` logic-verified `NON_MATCHING`; `func_0026B630` data stub in `INCLUDE_ASM` | `0` (`0x0`) | CPathFind complete |
 | [`src/eventlist.cpp`](src/eventlist.cpp) | `0x17A1D0`–`0x17AAB8` | `0x002791D0`–`0x00279AB8` | `3 / 11` byte-matched (`FUN_00279630`, `FUN_00279a50`, `FUN_00279a90`) + `7` logic-verified `NON_MATCHING` (`FUN_002791d0`, `FUN_00279240`, `FUN_002792c0`, `FUN_002794d8`, `FUN_00279670`, `FUN_002796a0`, `FUN_00279768`); 1 orphaned 4B epilogue stub (`func_00279AB0`) in `INCLUDE_ASM` | `156` (`0x9C`) | CEventList complete |
+| [`src/coronas.cpp`](src/coronas.cpp) | `0x17EC40`–`0x180150` | `0x0027DC40`–`0x0027F150` | `3 / 8` byte-matched (`FUN_0027dc40`, `FUN_0027dd10`, `FUN_0027f130`) + `5` logic-verified `NON_MATCHING` (`FUN_0027dd80`, `FUN_0027e0e8`, `FUN_0027e1c8`, `FUN_0027e430`, `FUN_0027f0f0`) | `348` (`0x15C`) | CCoronas complete |
 | [`src/pad.cpp`](src/pad.cpp) | `0x184788`–`0x189050` | `0x00283788`–`0x00288050` | `42 / 133` byte-matched (`FUN_002838e8`–`900`, `5070`–`2a8`, `5f20`–`5fa0`, `60f0`–`290`, `6578`–`7a8`, `6c08`–`e58`, `7410`–`710`) + `37` logic-verified `NON_MATCHING`; 54 remaining stubs (`UpdatePads`, cheats, camera script ops) in `INCLUDE_ASM` | `2,244` (`0x8C4`) | CPad (part 1) |
 | [`src/pools.cpp`](src/pools.cpp) | `0x189100`–`0x189440` | `0x00288100`–`0x00288440` | `6 / 11` byte-matched (`FUN_00288220`, `248`, `270`, `298`, `2c0`, `2e8`) + `3` logic-verified `NON_MATCHING` (`FUN_00288100`, `1f0`, `320`); 2 orphaned 4B/12B stubs (`func_002881E8`, `func_00288310`) in `INCLUDE_ASM` | `240` (`0xF0`) | CPools complete |
 | [`src/colmodel.cpp`](src/colmodel.cpp) | `0x189440`–`0x189C80` | `0x00288440`–`0x00288C80` | `4 / 9` byte-matched (`FUN_00288440`, `FUN_002884f0`, `FUN_00288b08`, `FUN_00288b98`) + `4` logic-verified `NON_MATCHING` (`FUN_00288540`, `FUN_00288bd0`, `FUN_00288c00`, `FUN_00288c30`); `func_00288B00` 4B stub in `INCLUDE_ASM` | `448` (`0x1C0`) | CColModel complete |
@@ -117,6 +118,7 @@
 - [`include/CModelInfo.h`](include/CModelInfo.h) — `CBaseModelInfo`, `CVehicleModelInfo`, and `CModelInfo`.
 - [`include/CFire.h`](include/CFire.h) — `CFire` (`0x40` bytes) and `CFireManager` (`0xA10` bytes, 40-slot fire pool).
 - [`include/CParticle.h`](include/CParticle.h) — `CParticle` (`0x50` bytes) and `tParticleSystemData` (`0x84` bytes).
+- [`include/CCoronas.h`](include/CCoronas.h) — `CRegisteredCorona` (`0x90` bytes) and `CCoronas`.
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
 
@@ -159,7 +161,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `timecycle` (`CTimeCycle` — sky, ambient & directional lighting tables)
 - [x] `fire` (`CFireManager` — fire propagation, burning entities & extinguishers)
 - [x] `particle` (`CParticle` — particle emitters, smoke, sparks & blood)
-- [ ] `coronas` (`CCoronas` — light flares, headlights & streetlamps)
+- [x] `coronas` (`CCoronas` — light flares, headlights & streetlamps)
 - [ ] `shadows` (`CShadows` — dynamic entity & static ground shadows)
 - [ ] `bike` (`CBike` — two-wheel vehicle physics & rider leaning)
 - [ ] `boat` (`CBoat` — buoyancy, water physics & wakes)
