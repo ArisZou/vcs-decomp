@@ -321,6 +321,12 @@ segments:
   - - 0x2884A0
     - asm
     - main_003874a0
+  - - 0x289FF0
+    - cpp
+    - shadows
+  - - 0x28F1F8
+    - asm
+    - main_0038e1f8
   - - 0x2915F0
     - cpp
     - lmem
