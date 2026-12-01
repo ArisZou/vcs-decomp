@@ -44,6 +44,8 @@ SECTIONS
         build/asm/main_00181c58.s.o(.text);
         build/src/watercannon.cpp.o(.text);
         build/asm/main_001879d0.s.o(.text);
+        build/src/clouds.cpp.o(.text);
+        build/asm/main_0018e540.s.o(.text);
         build/src/world.cpp.o(.text);
         build/asm/main_00199ca0.s.o(.text);
         build/src/modelinfo.cpp.o(.text);
@@ -204,6 +206,8 @@ SECTIONS
         build/asm/main_00181c58.s.o(.data);
         build/src/watercannon.cpp.o(.data);
         build/asm/main_001879d0.s.o(.data);
+        build/src/clouds.cpp.o(.data);
+        build/asm/main_0018e540.s.o(.data);
         build/src/world.cpp.o(.data);
         build/asm/main_00199ca0.s.o(.data);
         build/src/modelinfo.cpp.o(.data);
@@ -367,6 +371,8 @@ SECTIONS
         build/asm/main_00181c58.s.o(.rodata);
         build/src/watercannon.cpp.o(.rodata);
         build/asm/main_001879d0.s.o(.rodata);
+        build/src/clouds.cpp.o(.rodata);
+        build/asm/main_0018e540.s.o(.rodata);
         build/src/world.cpp.o(.rodata);
         build/asm/main_00199ca0.s.o(.rodata);
         build/src/modelinfo.cpp.o(.rodata);
@@ -538,6 +544,8 @@ SECTIONS
         build/asm/main_00181c58.s.o(.bss);
         build/src/watercannon.cpp.o(.bss);
         build/asm/main_001879d0.s.o(.bss);
+        build/src/clouds.cpp.o(.bss);
+        build/asm/main_0018e540.s.o(.bss);
         build/src/world.cpp.o(.bss);
         build/asm/main_00199ca0.s.o(.bss);
         build/src/modelinfo.cpp.o(.bss);

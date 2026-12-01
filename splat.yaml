@@ -102,6 +102,12 @@ segments:
   - - 0x889D0
     - asm
     - main_001879d0
+  - - 0x8DCD8
+    - cpp
+    - clouds
+  - - 0x8F540
+    - asm
+    - main_0018e540
   - - 0x90570
     - cpp
     - world
