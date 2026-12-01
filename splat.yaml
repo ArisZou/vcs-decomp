@@ -193,8 +193,8 @@ segments:
     - cpp
     - thescripts
   - - 0x157E60
-    - asm
-    - main_00256e60
+    - cpp
+    - thescripts2
   - - 0x163CE8
     - cpp
     - lstate

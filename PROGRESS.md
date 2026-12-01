@@ -241,7 +241,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `automobile3` (`CAutomobile` part 2b — VRAM `0x0015DC50..0x00166AE0`, ~36 KB)
 - [x] `ped2` (`CPed` part 2 — remaining AI tasks & combat state machine)
 - [x] `pad2` (`CPad` part 2 — `UpdatePads`, cheats & camera controls)
-- [ ] `thescripts2` (`CRunningScript` part 2 — remaining mission script opcodes)
+- [x] `thescripts2` (`CRunningScript` part 2 — remaining mission script opcodes)
 
 ## Phase 5 Discovery Priority Queue (Untouched Subsystems & Scoped Part 2 Slices)
 - [ ] `missionaudio` (`cMusicManager` / PS2 IOP mission & music RPCs — VRAM `0x0010AB68..0x001104A0`, ~22 KB)
