@@ -64,7 +64,8 @@ SECTIONS
         build/src/pad.cpp.o(.text);
         build/asm/main_00288050.s.o(.text);
         build/src/pools.cpp.o(.text);
-        build/asm/main_00288440.s.o(.text);
+        build/src/colmodel.cpp.o(.text);
+        build/asm/main_00288c80.s.o(.text);
         build/src/stats.cpp.o(.text);
         build/asm/main_0028b2c0.s.o(.text);
         build/src/darkel.cpp.o(.text);
@@ -190,7 +191,8 @@ SECTIONS
         build/src/pad.cpp.o(.data);
         build/asm/main_00288050.s.o(.data);
         build/src/pools.cpp.o(.data);
-        build/asm/main_00288440.s.o(.data);
+        build/src/colmodel.cpp.o(.data);
+        build/asm/main_00288c80.s.o(.data);
         build/src/stats.cpp.o(.data);
         build/asm/main_0028b2c0.s.o(.data);
         build/src/darkel.cpp.o(.data);
@@ -319,7 +321,8 @@ SECTIONS
         build/src/pad.cpp.o(.rodata);
         build/asm/main_00288050.s.o(.rodata);
         build/src/pools.cpp.o(.rodata);
-        build/asm/main_00288440.s.o(.rodata);
+        build/src/colmodel.cpp.o(.rodata);
+        build/asm/main_00288c80.s.o(.rodata);
         build/src/stats.cpp.o(.rodata);
         build/asm/main_0028b2c0.s.o(.rodata);
         build/src/darkel.cpp.o(.rodata);
@@ -456,7 +459,8 @@ SECTIONS
         build/src/pad.cpp.o(.bss);
         build/asm/main_00288050.s.o(.bss);
         build/src/pools.cpp.o(.bss);
-        build/asm/main_00288440.s.o(.bss);
+        build/src/colmodel.cpp.o(.bss);
+        build/asm/main_00288c80.s.o(.bss);
         build/src/stats.cpp.o(.bss);
         build/asm/main_0028b2c0.s.o(.bss);
         build/src/darkel.cpp.o(.bss);

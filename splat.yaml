@@ -163,8 +163,11 @@ segments:
     - cpp
     - pools
   - - 0x189440
+    - cpp
+    - colmodel
+  - - 0x189C80
     - asm
-    - main_00288440
+    - main_00288c80
   - - 0x18AC20
     - cpp
     - stats
