@@ -249,7 +249,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `empire` (Empire Building & Gang stats/records `PER_COM`/`BAL_BUR` — VRAM `0x0028B2C0..0x002994E8`, ~52 KB)
 - [x] `stuntjumps` (`CStuntJumpManager` / Rampages / Red Balloons `MO_USJ`/`MO_RAMP`/`MO_HP` — VRAM `0x0026B678..0x002791D0`, ~56 KB)
 - [x] `audiomgr` (`cAudioManager` core engine after `cDMAudio` — VRAM `0x002FAEA0..0x00308000`, ~53 KB)
-- [ ] `ped2` (`CPed` part 2 — AI & combat state machine slice 1, VRAM `0x001F4BF0..0x00205A68`, ~66 KB)
+- [x] `ped2` (`CPed` part 2 — AI & combat state machine slice 1, VRAM `0x001F4BF0..0x00205A68`, ~66 KB)
 - [ ] `ped3` (`CPed` part 3 — mission/random ped & task helpers slice 2, VRAM `0x00205A68..0x002161F8`, ~69 KB)
 - [ ] `tasks` (`CTask` hierarchy & ped intelligence slice 3, VRAM `0x002161F8..0x00228700`, ~75 KB)
 - [ ] `thescripts2` (`CRunningScript` part 2 — script opcodes & `GA_19`/`GA_20`, VRAM `0x00256E60..0x00262CE8`, ~48 KB)
