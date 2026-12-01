@@ -167,7 +167,7 @@ void FUN_00376ca0(u8* cam) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
 void FUN_00376d90(f32 duration, u8* cam, s16 inOut) {
     if (FUN_00377418(cam) == 2 && inOut != 0) {
         FUN_002f4ca8();
@@ -189,21 +189,20 @@ void FUN_00376d90(f32 duration, u8* cam, s16 inOut) {
     *(s16*)(cam + 0xBC8) = inOut;
     *(f32*)(cam + 0xBA4) = duration;
     if (oldFlags == 0) {
-        *(f32*)(cam + 0xBA8) = duration;
         *(u8*)(cam + 0xB04) = 1;
         *(s16*)(cam + 0xBD2) = inOut;
+        *(f32*)(cam + 0xBA8) = duration;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
+#endif
 
 void FUN_00376e98(u8* cam) {
     FUN_0037c5e0(100.0f);
     *(s32*)(cam + 0x85C) = 1;
     *(f32*)(cam + 0x938) = 1.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376e98);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -266,7 +265,12 @@ s32 FUN_00376ed8(f32 dist, u8* cam, f32* pos, f32* outStart, f32* outEnd) {
         return 0;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376ed8);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (min.s/max.s diff only)
 f32 FUN_00377308(u8* cam) {
     f32 aimY = *(f32*)(cam + 0x954);
     u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
@@ -278,27 +282,20 @@ f32 FUN_00377308(u8* cam) {
     return -((0.5f - aimY) * fov * 0.9f * 0.017453294f + pitch);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376ed8);
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377308);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/branch diff only)
 s32 FUN_003773b0(u8* cam) {
     u8 active = *(u8*)(cam + 0x50);
-    u8* c = active * 0x270 + cam;
-    if (*(s16*)(c + 0x70) == 0x11) {
-        return *(s32*)(c + 0x124);
+    if (*(s16*)(cam + active * 0x270 + 0x70) == 0x11) {
+        return *(s32*)(cam + active * 0x270 + 0x124);
     }
-    c = ((active + 1) & 1) * 0x270 + cam;
-    if (*(s16*)(c + 0x70) == 0x11) {
-        return *(s32*)(c + 0x124);
+    u8 other = (active + 1) & 1;
+    if (*(s16*)(cam + other * 0x270 + 0x70) == 0x11) {
+        return *(s32*)(cam + other * 0x270 + 0x124);
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_003773b0);
-#endif
 
 u8 FUN_00377400(u8* cam) {
     return *(u8*)(cam + 0xAF1);
@@ -330,7 +327,6 @@ u8* FUN_00377460(u8* cam) {
     return cam + 0xA50;
 }
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
 s32 FUN_00377468(u8* cam) {
     u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
@@ -339,29 +335,22 @@ s32 FUN_00377468(u8* cam) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377468);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+#define ACTIVE_CAM(cam) ((cam) + *(u8*)((cam) + 0x50) * 0x270)
 s32 FUN_003774a8(u8* cam) {
-    u8 active = *(u8*)(cam + 0x50);
-    s16 mode = *(s16*)(active * 0x270 + cam + 0x70);
-    if (mode == 0x12 || mode == 0x10 || mode == 0x16 || mode == 4) {
-        s32 dir = *(s32*)(active * 0x270 + cam + 0xE4);
-        if (dir == 3) {
-            return 3;
+    if (*(s16*)(ACTIVE_CAM(cam) + 0x70) == 0x12 ||
+        *(s16*)(ACTIVE_CAM(cam) + 0x70) == 0x10 ||
+        *(s16*)(ACTIVE_CAM(cam) + 0x70) == 0x16 ||
+        *(s16*)(ACTIVE_CAM(cam) + 0x70) == 4) {
+        s32 dir = *(s32*)(ACTIVE_CAM(cam) + 0xE4);
+        if (dir != 3) {
+            return dir;
         }
-        return dir;
     }
     return 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_003774a8);
-#endif
+#undef ACTIVE_CAM
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (trailing alignment nop before INCLUDE_ASM)
 s32 FUN_00377520(u8* cam) {
     u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
@@ -370,12 +359,9 @@ s32 FUN_00377520(u8* cam) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377520);
-#endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (jump table order diff only)
+// Logic-verified against ee-gcc2.95.3 (jump table order & alignment nop diff only)
 s32 FUN_00377560(void* cam, s32 inMode, s32* outMode) {
     switch (inMode) {
         case 1:
@@ -398,6 +384,7 @@ s32 FUN_00377560(void* cam, s32 inMode, s32* outMode) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377560);
 #endif
 
