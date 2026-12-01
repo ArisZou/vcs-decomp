@@ -66,6 +66,9 @@ segments:
   - - 0x1B458
     - asm
     - main_0011a458
+  - - 0x2D2D0
+    - cpp
+    - glass
   - - 0x31DC8
     - cpp
     - object
