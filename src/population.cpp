@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CPool.h"
 #include "CVector.h"
+#include "CMatrix.h"
 
 static inline f32 sqrtf(f32 x) {
     f32 res;
@@ -11,9 +12,13 @@ static inline f32 sqrtf(f32 x) {
 extern "C" {
 extern void* D_00488C60;
 extern s16 D_00488010;
-extern s16 D_00741E40[];
+struct PedZone {
+    s16 group;
+    u16 idx;
+};
+extern PedZone D_00741E40[];
 extern f32 D_00487FF8;
-extern s8 D_004CD3BA;
+extern u8 D_004CD3BA;
 extern s32 D_00487FFC;
 extern s32 D_004CD50C;
 extern s32 D_004CD510;
@@ -98,7 +103,7 @@ extern s32 D_0048A9AC;
 
 s32 FUN_003675c0(void* zones, const char* name, s32 type);
 s32 FUN_00367710(void* zones, const char* name, s32 type);
-void* FUN_00368218(void* zones, s16 idx);
+void* FUN_00368218(void* zones, u16 idx);
 s32 FUN_00367528(void* zones, const CVector* pos, void* zone);
 void FUN_0045cfb8(void* dst, s32 val, s32 size);
 void FUN_00472cf8(void);
@@ -124,19 +129,19 @@ s32 FUN_004793e8(void* pool);
 s32 FUN_00131380(s32 size);
 s32 FUN_00130fe8(s32 mem, s32 dummy);
 void FUN_0018f8f8(s32 ent);
-void FUN_00356288(s32, s32, f32, s32);
+void FUN_00356288(f32, f32, f32, s32);
 void FUN_00347c28(s32 ent);
 s32 FUN_003a63a0(s32 size);
 s32 FUN_00102ba8(s32 mem, s32 obj);
 void FUN_003c3208(s32 ent);
-void FUN_00195380(u32, void*, s32, void*, s32, s32, s32, s32, s32);
+void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
 s32 FUN_00472698(s32 x, s32 y);
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
 s32 FUN_002b8ed0(s32, void*, s32, void*, void*, s32, s32);
 void FUN_00219340(s32 ped, s32 obj);
 void FUN_001248d8(s32, s32, s32, s32);
 void FUN_0017aca8(s32);
-void FUN_001921a0(f32 z, void* pos, void* colPoint, void* entity, s32, s32, s32, s32, s32);
+void FUN_001921a0(f32 z, void* pos, void* colPoint, void* entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL);
 s32 FUN_002bb658(void);
 u32 FUN_002bc1a8(s32);
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
@@ -181,8 +186,8 @@ f32 FUN_0044a648(f32 dx, f32 dy);
 void FUN_0020aab0(s32, s32, s32);
 void FUN_003a60c8(f32, s32);
 
-void FUN_002afb60(const char* name, s16 group);
-void* FUN_002afc20(const CVector* pos, s16 group);
+void FUN_002afb60(const char* name, s32 group);
+void* FUN_002afc20(const CVector* pos, s32 group);
 void FUN_002afce8(void);
 void FUN_002afe80(s32 addPeds);
 void FUN_002b0070(void);
@@ -209,7 +214,7 @@ s32 FUN_002b3c60(u8 surfaceType);
 s32 FUN_002b3c80(s16 gangId);
 s32 FUN_002b3ca0(s32 car, s32 isDriver);
 s32 FUN_002b4208(void);
-void FUN_002b4210(s32 pedType, s8 decrease);
+void FUN_002b4210(s32 pedType, u8 decrease);
 f32 FUN_002b44c8(void);
 s32 FUN_002b4588(s32 model);
 s32 FUN_002b4590(s32 model);
@@ -222,28 +227,20 @@ void FUN_002b52e8(const CVector* pos, s32 group);
 void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, const CVector* pos);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002afb60(const char* name, s16 group) {
+void FUN_002afb60(const char* name, s32 group) {
     s32 idx = FUN_003675c0(D_00488C60, name, 2);
     while (idx >= 0) {
-        s32 n = D_00488010;
-        D_00488010 = n + 1;
-        D_00741E40[n * 2] = group;
-        D_00741E40[n * 2 + 1] = (s16)idx;
+        D_00741E40[D_00488010].group = (s16)group;
+        D_00741E40[D_00488010].idx = (s16)idx;
+        D_00488010++;
         idx = FUN_00367710(D_00488C60, name, 2);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002afb60);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_002afc20(const CVector* pos, s16 group) {
+void* FUN_002afc20(const CVector* pos, s32 group) {
     for (s32 i = 0; i < D_00488010; i++) {
-        if (D_00741E40[i * 2] == group) {
-            void* zone = FUN_00368218(D_00488C60, D_00741E40[i * 2 + 1]);
+        if (D_00741E40[i].group == group) {
+            void* zone = FUN_00368218(D_00488C60, D_00741E40[i].idx);
             if (FUN_00367528(D_00488C60, pos, zone) != 0) {
                 return zone;
             }
@@ -251,9 +248,6 @@ void* FUN_002afc20(const CVector* pos, s16 group) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002afc20);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -290,6 +284,7 @@ void FUN_002afce8(void) {
     FUN_002afb60(D_004B2218, 2);
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002afce8);
 #endif
 
@@ -301,28 +296,24 @@ void FUN_002afe80(s32 addPeds) {
     FUN_002b4208();
     FUN_002b0200();
     FUN_002b0c00();
-    if (D_004CD3BA == 0) {
-        D_004CD52C = D_004CD51C + D_004CD520 + D_004CD524 + D_004CD534 + D_004CD538 + D_004CD53C + D_004CD540 + D_004CD544 + D_004CD548;
+    if (D_004CD3BA != 0) {
+        D_004CD3BA--;
+        if (D_004CD3BA == 0) {
+            FUN_002b0070();
+        }
+    } else {
         D_004CD528 = D_004CD50C + D_004CD510;
+        D_004CD52C = D_004CD51C + D_004CD520 + D_004CD524 + D_004CD534 + D_004CD538 + D_004CD53C + D_004CD540 + D_004CD544 + D_004CD548;
         D_004CD550 = D_004CD528 + D_004CD52C + D_004CD514 + D_004CD518 + D_004CD54C - D_004CD31C;
         if (D_0048F820 == NULL) {
             FUN_00472cf8();
         }
         if (*(s32*)(D_0048F820 + 0x20) == 0 && addPeds != 0) {
-            f32 m1 = FUN_002b44c8();
-            f32 minD = D_006F4CA0 * m1 * 35.0f;
-            f32 m2 = FUN_002b44c8();
-            f32 maxD = D_006F4CA0 * m2 * 60.0f;
-            f32 m3 = FUN_002b44c8();
-            f32 minOff = m3 * 20.0f - 10.0f;
-            f32 m4 = FUN_002b44c8();
-            f32 maxOff = m4 * 20.0f;
+            f32 minD = FUN_002b44c8() * 35.0f * D_006F4CA0;
+            f32 maxD = FUN_002b44c8() * 60.0f * D_006F4CA0;
+            f32 minOff = FUN_002b44c8() * 20.0f - 10.0f;
+            f32 maxOff = FUN_002b44c8() * 20.0f;
             FUN_002b17a8(minD, maxD, minOff, maxOff);
-        }
-    } else {
-        D_004CD3BA--;
-        if (D_004CD3BA == 0) {
-            FUN_002b0070();
         }
     }
 }
@@ -333,13 +324,14 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002afe80);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b0070(void) {
-    for (s32 i = 0; i < 100; i++) {
+    for (s16 i = 0; i < 100; i++) {
         D_004CD528 = D_004CD50C + D_004CD510;
         D_004CD52C = D_004CD51C + D_004CD520 + D_004CD524 + D_004CD534 + D_004CD538 + D_004CD53C + D_004CD540 + D_004CD544 + D_004CD548;
         D_004CD550 = D_004CD528 + D_004CD52C + D_004CD514 + D_004CD518 + D_004CD54C - D_004CD31C;
+        f32 minD = 10.0f;
         f32 maxD = FUN_002b44c8() * 60.0f;
         f32 maxOff = FUN_002b44c8() * 60.0f;
-        FUN_002b17a8(10.0f, maxD, 10.0f, maxOff);
+        FUN_002b17a8(minD, maxD, minD, maxOff);
     }
 }
 #else
@@ -517,7 +509,7 @@ void FUN_002b0c00(void) {
         }
         if (pedToRemove != 0) {
             FUN_0018fa50(pedToRemove, 1);
-            ((void(*)(s32, s32))(*(void***)(*(s32*)(pedToRemove + 0x5C)))[4])(pedToRemove, 3);
+            ((void(**)(s32, s32))*(s32*)(pedToRemove + 0x5C))[4](pedToRemove, 3);
         }
     }
 }
@@ -528,12 +520,10 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b0c00);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b0da8(void) {
-    u8* objPool = D_00487AA4;
-    for (s32 i = *(s32*)(objPool + 8) - 1; i >= 0; i--) {
-        u8* obj = NULL;
-        if (i >= 0 && i < *(s32*)(objPool + 8) && !((*(u8**)(objPool + 4))[i] & 0x80)) {
-            obj = *(u8**)objPool + i * 0x220;
-        }
+    for (s32 i = *(s32*)(D_00487AA4 + 8) - 1; i != -1; i--) {
+        u8* obj = (i >= 0 && i < *(s32*)(D_00487AA4 + 8))
+            ? ((((*(u8**)(D_00487AA4 + 4))[i] & 0x80) == 0) ? (*(u8**)D_00487AA4 + i * 0x220) : NULL)
+            : NULL;
         if (obj != NULL && FUN_00131708((s32)obj)) {
             FUN_002b1070((s32)obj);
         }
@@ -552,32 +542,34 @@ void FUN_002b0e78(s32 dummy) {
         if (obj != 0) {
             FUN_0018fa50(dummy, 2);
             if (dummy != 0) {
-                ((void(*)(s32, s32))(*(void***)(*(s32*)(dummy + 0x5C)))[4])(dummy, 3);
+                ((void(**)(s32, s32))*(s32*)(dummy + 0x5C))[4](dummy, 3);
             }
             FUN_0018f8f8(obj);
-            s16 mi = *(s16*)(obj + 0x56);
-            u8* modelInfo = (mi < D_004CD10C) ? *(u8**)(D_00486518 + mi * 4) : NULL;
+            u8* modelInfo = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
             bool isGlass = false;
-            if ((*(s8*)(modelInfo + 0x10) == 1 || *(s8*)(modelInfo + 0x10) == 3) &&
-                ((*(u16*)(modelInfo + 0x3A) & 0x2000) || (*(u16*)(modelInfo + 0x3A) & 0x4000))) {
-                isGlass = true;
+            if (*(u8*)(modelInfo + 0x10) == 1 || *(u8*)(modelInfo + 0x10) == 3) {
+                if ((*(u16*)(modelInfo + 0x3A) & 0x2000) != 0) {
+                    isGlass = true;
+                } else if ((*(u16*)(modelInfo + 0x3A) & 0x4000) != 0) {
+                    isGlass = true;
+                }
             }
             if (isGlass) {
-                u8* mi2 = (mi < D_004CD10C) ? *(u8**)(D_00486518 + mi * 4) : NULL;
+                u8* mi2 = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
                 if (!(*(u16*)(mi2 + 0x3A) & 0x4000)) {
                     *(u64*)(obj + 0x48) &= ~0x80000ULL;
                     return;
                 }
             }
-            u32 u = (u32)(u16)mi;
-            if (u == *(u16*)(D_0048A040 + 0xC2) ||
-                u == *(u16*)(D_0048A040 + 0xC4) ||
-                u == *(u16*)(D_0048A040 + 0xC6) ||
-                u == *(u16*)(D_0048A040 + 0xC8) ||
-                u == *(u16*)(D_0048A040 + 0xCA) ||
-                u == *(u16*)(D_0048A040 + 0xCC)) {
+            bool isLamp = (*(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC2) ||
+                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC4) ||
+                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC6) ||
+                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC8) ||
+                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xCA) ||
+                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xCC));
+            if (isLamp) {
                 *(u64*)(obj + 0x48) &= ~0x800ULL;
-                FUN_00356288(0, 0, -0.001f, obj);
+                FUN_00356288(0.0f, 0.0f, -0.001f, obj);
                 *(u64*)(obj + 0xE8) |= 0x400000000000000ULL;
                 FUN_00347c28(obj);
             }
@@ -591,44 +583,59 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b0e78);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b1070(s32 obj) {
+    struct CMatrix16 { CMatrix m; } __attribute__((aligned(16)));
     s32 mem = FUN_003a63a0(0x60);
     s32 dummy = FUN_00102ba8(mem, obj);
-    f32* dst = (f32*)dummy;
-    f32* src = (f32*)(obj + 0x160);
-    for (s32 i = 0; i < 16; i++) {
-        dst[i] = src[i];
+    CMatrix16* m = (CMatrix16*)(obj + 0x160);
+    *(CMatrix16*)dummy = *m;
+    if (*(f32**)(dummy + 0x40) != NULL) {
+        (*(f32**)(dummy + 0x40))[0] = *(f32*)(dummy + 0x00);
+        (*(f32**)(dummy + 0x40))[1] = *(f32*)(dummy + 0x04);
+        (*(f32**)(dummy + 0x40))[2] = *(f32*)(dummy + 0x08);
+        (*(f32**)(dummy + 0x40))[4] = *(f32*)(dummy + 0x10);
+        (*(f32**)(dummy + 0x40))[5] = *(f32*)(dummy + 0x14);
+        (*(f32**)(dummy + 0x40))[6] = *(f32*)(dummy + 0x18);
+        (*(f32**)(dummy + 0x40))[8] = *(f32*)(dummy + 0x20);
+        (*(f32**)(dummy + 0x40))[9] = *(f32*)(dummy + 0x24);
+        (*(f32**)(dummy + 0x40))[10] = *(f32*)(dummy + 0x28);
+        (*(f32**)(dummy + 0x40))[12] = *(f32*)(dummy + 0x30);
+        (*(f32**)(dummy + 0x40))[13] = *(f32*)(dummy + 0x34);
+        (*(f32**)(dummy + 0x40))[14] = *(f32*)(dummy + 0x38);
     }
     if (*(f32**)(dummy + 0x40) != NULL) {
-        f32* m = *(f32**)(dummy + 0x40);
-        m[0] = dst[0]; m[1] = dst[1]; m[2] = dst[2];
-        m[4] = dst[4]; m[5] = dst[5]; m[6] = dst[6];
-        m[8] = dst[8]; m[9] = dst[9]; m[10] = dst[10];
-        m[12] = dst[12]; m[13] = dst[13]; m[14] = dst[14];
-    }
-    if (*(f32**)(dummy + 0x40) != NULL) {
-        f32* m = *(f32**)(dummy + 0x40);
-        m[0] = dst[0]; m[1] = dst[1]; m[2] = dst[2];
-        m[4] = dst[4]; m[5] = dst[5]; m[6] = dst[6];
-        m[8] = dst[8]; m[9] = dst[9]; m[10] = dst[10];
-        m[12] = dst[12]; m[13] = dst[13]; m[14] = dst[14];
+        (*(f32**)(dummy + 0x40))[0] = *(f32*)(dummy + 0x00);
+        (*(f32**)(dummy + 0x40))[1] = *(f32*)(dummy + 0x04);
+        (*(f32**)(dummy + 0x40))[2] = *(f32*)(dummy + 0x08);
+        (*(f32**)(dummy + 0x40))[4] = *(f32*)(dummy + 0x10);
+        (*(f32**)(dummy + 0x40))[5] = *(f32*)(dummy + 0x14);
+        (*(f32**)(dummy + 0x40))[6] = *(f32*)(dummy + 0x18);
+        (*(f32**)(dummy + 0x40))[8] = *(f32*)(dummy + 0x20);
+        (*(f32**)(dummy + 0x40))[9] = *(f32*)(dummy + 0x24);
+        (*(f32**)(dummy + 0x40))[10] = *(f32*)(dummy + 0x28);
+        (*(f32**)(dummy + 0x40))[12] = *(f32*)(dummy + 0x30);
+        (*(f32**)(dummy + 0x40))[13] = *(f32*)(dummy + 0x34);
+        (*(f32**)(dummy + 0x40))[14] = *(f32*)(dummy + 0x38);
     }
     FUN_003c3208(dummy);
     s16 mi = *(s16*)(obj + 0x56);
     u8* modelInfo = (mi < D_004CD10C) ? *(u8**)(D_00486518 + mi * 4) : NULL;
     bool isGlass = false;
-    if ((*(s8*)(modelInfo + 0x10) == 1 || *(s8*)(modelInfo + 0x10) == 3) &&
-        ((*(u16*)(modelInfo + 0x3A) & 0x2000) || (*(u16*)(modelInfo + 0x3A) & 0x4000))) {
-        isGlass = true;
+    if (*(u8*)(modelInfo + 0x10) == 1 || *(u8*)(modelInfo + 0x10) == 3) {
+        if ((*(u16*)(modelInfo + 0x3A) & 0x2000) != 0) {
+            isGlass = true;
+        } else if ((*(u16*)(modelInfo + 0x3A) & 0x4000) != 0) {
+            isGlass = true;
+        }
     }
     if (isGlass) {
-        u8* mi2 = (mi < D_004CD10C) ? *(u8**)(D_00486518 + mi * 4) : NULL;
+        u8* mi2 = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
         if (!(*(u16*)(mi2 + 0x3A) & 0x4000)) {
             *(u64*)(dummy + 0x48) &= ~0x80000ULL;
         }
     }
     FUN_0018fa50(obj, 2);
     if (obj != 0) {
-        ((void(*)(s32, s32))(*(void***)(*(s32*)(obj + 0x5C)))[4])(obj, 3);
+        ((void(**)(s32, s32))*(s32*)(obj + 0x5C))[4](obj, 3);
     }
     FUN_0018f8f8(dummy);
 }
@@ -639,14 +646,9 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b1070);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b12f8(s32 obj) {
-    f32 pos[4];
+    CVectorPad pos = *(CVectorPad*)(obj + 0x190);
     s16 count;
-    pos[0] = *(f32*)(obj + 0x190);
-    pos[1] = *(f32*)(obj + 0x194);
-    pos[2] = *(f32*)(obj + 0x198);
-    pos[3] = *(f32*)(obj + 0x19C);
-    u32 colModel = *(u32*)(*(s32*)(*(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) + 0x14) + 0xC);
-    FUN_00195380(colModel, pos, 0, &count, 2, 0, 0, 1, 1);
+    FUN_00195380(*(f32*)(*(s32*)(*(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) + 0x14) + 0xC), (CVector*)&pos, 0, &count, 2, 0, 0, 1, 1, 0, 0);
     return count == 0;
 }
 #else
@@ -1260,33 +1262,31 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3020);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b33a0(s32 ped) {
     if (*(s32*)(ped + 0x8C4) == 0x11) {
-        u8* pedPool = D_00487A94;
-        for (s32 i = *(s32*)(pedPool + 8) - 1; i >= 0; i--) {
-            u8* other = NULL;
-            if (i >= 0 && i < *(s32*)(pedPool + 8) && !((*(u8**)(pedPool + 4))[i] & 0x80)) {
-                other = *(u8**)pedPool + i * 0xD20;
-            }
+        for (s32 i = *(s32*)(D_00487A94 + 8) - 1; i != -1; i--) {
+            u8* other = (i >= 0 && i < *(s32*)(D_00487A94 + 8))
+                ? ((((*(u8**)(D_00487A94 + 4))[i] & 0x80) == 0) ? (*(u8**)D_00487A94 + i * 0xD20) : NULL)
+                : NULL;
             if (other != NULL && *(s32*)(other + 0x8C4) == 0x11 && (s32)other != ped) {
-                s32 intel = ((s32(*)(s32))(*(void***)(*(s32*)(other + 0x5C)))[0x70 / 4])((s32)other);
+                s32 intel = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
                 if (*(s32*)(intel + 0xC) == ped) {
                     FUN_00219340((s32)other, 1);
-                    s32 intel2 = ((s32(*)(s32))(*(void***)(*(s32*)(other + 0x5C)))[0x70 / 4])((s32)other);
-                    ((void(*)(s32, s32, s32, s32))(*(void***)(*(s32*)(intel2 + 0x28)))[0x18 / 4])(intel2, (s32)other, 0, 1);
-                    s32 intel3 = ((s32(*)(s32))(*(void***)(*(s32*)(other + 0x5C)))[0x70 / 4])((s32)other);
+                    s32 intel2 = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
+                    ((void(**)(s32, s32, s32, s32))*(s32*)(intel2 + 0x28))[0x18 / 4](intel2, (s32)other, 0, 1);
+                    s32 intel3 = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
                     FUN_001248d8(intel3, 0, (s32)other, 0);
                 }
             }
         }
         FUN_00219340(ped, 1);
-        s32 intel = ((s32(*)(s32))(*(void***)(*(s32*)(ped + 0x5C)))[0x70 / 4])(ped);
-        ((void(*)(s32, s32, s32, s32))(*(void***)(*(s32*)(intel + 0x28)))[0x18 / 4])(intel, ped, 0, 1);
-        s32 intel2 = ((s32(*)(s32))(*(void***)(*(s32*)(ped + 0x5C)))[0x70 / 4])(ped);
+        s32 intel = ((s32(**)(s32))*(s32*)(ped + 0x5C))[0x70 / 4](ped);
+        ((void(**)(s32, s32, s32, s32))*(s32*)(intel + 0x28))[0x18 / 4](intel, ped, 0, 1);
+        s32 intel2 = ((s32(**)(s32))*(s32*)(ped + 0x5C))[0x70 / 4](ped);
         FUN_001248d8(intel2, 0, ped, 0);
     }
     FUN_0017aca8(ped + 0x360);
     FUN_0018fa50(ped, 1);
     if (ped != 0) {
-        ((void(*)(s32, s32))(*(void***)(*(s32*)(ped + 0x5C)))[4])(ped, 3);
+        ((void(**)(s32, s32))*(s32*)(ped + 0x5C))[4](ped, 3);
     }
 }
 #else
@@ -1301,31 +1301,28 @@ s32 FUN_002b3590(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b35b0(s32 group) {
-    s32* groups = (s32*)D_00488014;
+    s32 model;
     if (D_004CD144 > 0.1f) {
         s32 tries = 0;
         do {
             tries++;
             D_0051CFC0 = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-            s32 model = groups[group * 16 + D_0051CFC0];
+            model = ((s32(*)[16])D_00488014)[group][D_0051CFC0];
             if (!FUN_002b4588(model)) {
                 return model;
             }
         } while (tries < 8);
-        return groups[group * 16 + D_0051CFC0];
+        return model;
     } else {
         D_0051CFC0 = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-        return groups[group * 16 + D_0051CFC0];
+        return ((s32(*)[16])D_00488014)[group][D_0051CFC0];
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b35b0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b36c0(s32 group) {
-    s32* groups = (s32*)D_00488014;
     if (D_004CD144 > 0.1f) {
         s32 tries = 0;
         s32 model;
@@ -1335,30 +1332,29 @@ s32 FUN_002b36c0(s32 group) {
                 D_0051CFC0 = 0;
             }
             tries++;
-            model = groups[group * 16 + D_0051CFC0];
-        } while (FUN_002b4588(model) && tries < 16);
+            model = ((s32(*)[16])D_00488014)[group][D_0051CFC0];
+            if (!FUN_002b4588(model)) {
+                return model;
+            }
+        } while (tries < 16);
         return model;
     } else {
         D_0051CFC0++;
         if (D_0051CFC0 >= 16) {
             D_0051CFC0 = 0;
         }
-        return groups[group * 16 + D_0051CFC0];
+        return ((s32(*)[16])D_00488014)[group][D_0051CFC0];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002b36c0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002b37c8(s32 group, s32* man, s32* woman) {
-    s32* groups = (s32*)D_00488014;
     *man = -1;
     *woman = -1;
     s32 tries = 0;
     while (*man < 0 && tries < 8) {
-        s32 model = groups[group * 16 + (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32)];
+        s32 model = ((s32(*)[16])D_00488014)[group][(s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32)];
         if (*man == -1) {
             if (FUN_002b3a08(model)) {
                 u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
@@ -1371,7 +1367,7 @@ void FUN_002b37c8(s32 group, s32* man, s32* woman) {
     }
     if (*man != -1) {
         for (s32 i = 0; i < 16; i++) {
-            s32 model = groups[group * 16 + i];
+            s32 model = ((s32(*)[16])D_00488014)[group][i];
             if (FUN_002b3ad8(model)) {
                 u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
                 if (*(s32*)(mi + 0x34) == 5) {
@@ -1418,38 +1414,38 @@ s32 FUN_002b3ad8(s32 model) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (alignment/register diff only)
 s32 FUN_002b3b90(s32 pedType) {
     return pedType == 0xB;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3b90);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b3ba0(const CVector* pos) {
+    CVector offset;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = 2.0f;
     CVector testPos;
-    testPos.x = pos->x + 0.0f;
-    testPos.y = pos->y + 0.0f;
-    testPos.z = pos->z + 2.0f;
+    testPos.x = pos->x + offset.x;
+    testPos.y = pos->y + offset.y;
+    testPos.z = pos->z + offset.z;
     u8 colPoint[0x40];
     s32 entity = 0;
-    FUN_001921a0(pos->z - 2.0f, &testPos, colPoint, &entity, 1, 0, 0, 0, 0);
-    if (entity != 0 && FUN_002b3c60((s8)colPoint[0x32])) {
+    FUN_001921a0(pos->z - 2.0f, &testPos, colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL);
+    if (entity != 0 && FUN_002b3c60(colPoint[0x32])) {
         return 1;
     }
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3ba0);
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b3c60(u8 surfaceType) {
-    return surfaceType == 1 || surfaceType == 5;
+    return (surfaceType == 1 || surfaceType == 5) ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3c60);
@@ -1575,8 +1571,8 @@ s32 FUN_002b4208(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b4210(s32 pedType, s8 decrease) {
+// Logic-verified against ee-gcc2.95.3 (jump-table rodata labels in INCLUDE_ASM)
+void FUN_002b4210(s32 pedType, u8 decrease) {
     if (decrease == 0) {
         switch (pedType) {
             case 0:
@@ -1586,16 +1582,12 @@ void FUN_002b4210(s32 pedType, s8 decrease) {
             case 0x13:
             case 0x15:
                 break;
-            case 4:
-            case 0x12:
-                D_004CD50C++;
-                break;
-            case 5:
-            case 0x14:
-                D_004CD510++;
-                break;
             case 6:
                 D_004CD514++;
+                break;
+            case 0x10:
+            case 0x11:
+                D_004CD518++;
                 break;
             case 7:
                 D_004CD51C++;
@@ -1624,9 +1616,13 @@ void FUN_002b4210(s32 pedType, s8 decrease) {
             case 0xf:
                 D_004CD548++;
                 break;
-            case 0x10:
-            case 0x11:
-                D_004CD518++;
+            case 4:
+            case 0x12:
+                D_004CD50C++;
+                break;
+            case 5:
+            case 0x14:
+                D_004CD510++;
                 break;
             case 0x16:
                 D_004CD54C++;
@@ -1644,16 +1640,12 @@ void FUN_002b4210(s32 pedType, s8 decrease) {
             case 0x13:
             case 0x15:
                 break;
-            case 4:
-            case 0x12:
-                D_004CD50C--;
-                break;
-            case 5:
-            case 0x14:
-                D_004CD510--;
-                break;
             case 6:
                 D_004CD514--;
+                break;
+            case 0x10:
+            case 0x11:
+                D_004CD518--;
                 break;
             case 7:
                 D_004CD51C--;
@@ -1682,9 +1674,13 @@ void FUN_002b4210(s32 pedType, s8 decrease) {
             case 0xf:
                 D_004CD548--;
                 break;
-            case 0x10:
-            case 0x11:
-                D_004CD518--;
+            case 4:
+            case 0x12:
+                D_004CD50C--;
+                break;
+            case 5:
+            case 0x14:
+                D_004CD510--;
                 break;
             case 0x16:
                 D_004CD54C--;
@@ -1700,7 +1696,7 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4210);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (min.s/max.s diff only)
 f32 FUN_002b44c8(void) {
     if (FUN_0024a2d0() == NULL) {
         return 1.0f;
@@ -1716,6 +1712,7 @@ f32 FUN_002b44c8(void) {
     return (clampedMin < 1.5f) ? clampedMin : 1.5f;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b44c8);
 #endif
 
@@ -1727,17 +1724,12 @@ s32 FUN_002b4590(s32 model) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b4598(s32 model) {
-    if (model == 0x1F) return 1;
-    if (model == 0x32) return 1;
-    if (model == 0x4C) return 1;
+    if (model == 0x1F || model == 0x32 || model == 0x4C) {
+        return 1;
+    }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4598);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1745,6 +1737,7 @@ s32 FUN_002b45c8(void) {
     return (s32)((FUN_00443bc8((u64)FUN_00408058(), 2) << 1) >> 32) + 2;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b45c8);
 #endif
 
