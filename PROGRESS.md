@@ -179,7 +179,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 
 ## Phase 4 Matching Pass Priority Queue
 - [x] `boat` (0/7 `NON_MATCHING` converted; 7 remain `NON_MATCHING`)
-- [ ] `heli` (convert 7 `NON_MATCHING` → byte-matched)
+- [x] `heli` (0/7 `NON_MATCHING` converted; 7 remain `NON_MATCHING`)
 - [ ] `modelinfo` (convert 7 `NON_MATCHING` → byte-matched)
 - [ ] `stats` (convert 7 `NON_MATCHING` → byte-matched)
 - [ ] `game` (convert 8 `NON_MATCHING` → byte-matched)
