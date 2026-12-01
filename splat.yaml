@@ -81,6 +81,12 @@ segments:
   - - 0x9ACA0
     - asm
     - main_00199ca0
+  - - 0xA8BD0
+    - cpp
+    - modelinfo
+  - - 0xA9258
+    - asm
+    - main_001a8258
   - - 0xAAA20
     - cpp
     - lobject

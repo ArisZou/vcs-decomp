@@ -1,0 +1,42 @@
+#ifndef CMODELINFO_H
+#define CMODELINFO_H
+
+#include "common.h"
+
+struct CBaseModelInfo {
+    u8 pad00[0x08];
+    u32 m_hashKey;   // 0x08
+    u8 pad0C[0x04];
+    u8 m_type;       // 0x10
+    u8 m_num2dEffects; // 0x11
+    u8 pad12[0x06];
+    s16 m_2dEffectsID; // 0x18
+    u8 pad1A[0x04];
+    s16 m_refCount;  // 0x1E
+    u8 pad20[0x04];
+    void** vtable;   // 0x24
+};
+
+struct CVehicleModelInfo {
+    CBaseModelInfo base; // 0x00..0x28
+    u8 pad28[0x2C];
+    s32 m_vehicleType;   // 0x54
+};
+
+class CModelInfo {
+public:
+    static CBaseModelInfo* GetModelInfo(const char* name, s32* id) __asm__("FUN_001a7c50");
+    static CBaseModelInfo* GetModelInfoFromHashKey(u32 hashKey, s32* id) __asm__("FUN_001a7ce8");
+    static void Load2dEffects(u32 numEffects, void* effects) __asm__("FUN_001a7d50");
+    static void ReInit2dEffects(void) __asm__("FUN_001a7d60");
+    static u8 IsBoatModel(s32 id) __asm__("FUN_001a7d68");
+    static u8 IsCarModel(s32 id) __asm__("FUN_001a7e08");
+    static u8 IsTrainModel(s32 id) __asm__("FUN_001a7ea0");
+    static u8 IsBikeModel(s32 id) __asm__("FUN_001a7f38");
+    static u8 IsBmxModel(s32 id) __asm__("FUN_001a7fd0");
+    static u8 IsHeliModel(s32 id) __asm__("FUN_001a8068");
+    static u8 IsPlaneModel(s32 id) __asm__("FUN_001a8100");
+    static void Load(u32 numModelInfos, CBaseModelInfo** modelInfos) __asm__("FUN_001a8198");
+};
+
+#endif
