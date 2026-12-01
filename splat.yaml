@@ -270,6 +270,12 @@ segments:
   - - 0x257448
     - asm
     - main_00356448
+  - - 0x25D058
+    - cpp
+    - renderer
+  - - 0x261E98
+    - asm
+    - main_00360e98
   - - 0x268450
     - cpp
     - thezones
