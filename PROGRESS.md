@@ -8,9 +8,9 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `74,824` bytes (`0x12448`) — **2.0380%**
-- **Byte-Matched functions:** `767` / `9,559`
-- **Logic-Verified (`NON_MATCHING`) functions:** `873` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
+- **Matched `.text` bytes:** `74,948` bytes (`0x124C4`) — **2.0414%**
+- **Byte-Matched functions:** `771` / `9,559`
+- **Logic-Verified (`NON_MATCHING`) functions:** `894` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
 
@@ -21,6 +21,7 @@
 | [`src/starter.cpp`](src/starter.cpp) | `0x003D18`–`0x003F18` | `0x00102D18`–`0x00102F18` | `7 / 7` (`FUN_00102d18`, `FUN_00102d38`, `FUN_00102d48`, `FUN_00102d70`, `FUN_00102d80`, `FUN_00102de0`, `FUN_00102ea0`) | `512` (`0x200`) | 100% Matched |
 | [`src/lapi.cpp`](src/lapi.cpp) | `0x00A4C0`–`0x00BB68` | `0x001094C0`–`0x0010AB68` | `61 / 67` (`FUN_001094c0`–`FUN_0010ab10`; `FUN_00109de0` and 5 stripped 8B stubs in `INCLUDE_ASM`) | `5,624` (`0x15F8`) | 61/67 Matched |
 | [`src/radar.cpp`](src/radar.cpp) | `0x0114A0`–`0x01B458` | `0x001104A0`–`0x0011A458` | `5 / 69` byte-matched (`FUN_00110a88`, `1128`, `12b8`, `7110`, `a438`) + `54` logic-verified `NON_MATCHING`; `FUN_00112498` + 9 `func_*` stubs in `INCLUDE_ASM` | `64` (`0x40`) | CRadar complete |
+| [`src/object.cpp`](src/object.cpp) | `0x031DC8`–`0x034758` | `0x00130DC8`–`0x00133758` | `4 / 25` byte-matched (`FUN_00131380`, `13a8`, `13d0`, `2318`) + `21` logic-verified `NON_MATCHING` | `124` (`0x7C`) | CObject complete |
 | [`src/automobile.cpp`](src/automobile.cpp) | `0x034758`–`0x055AB8` | `0x00133758`–`0x00154AB8` | `17 / 79` byte-matched (`func_001337C8`, `7E0`, `FUN_001344d0`, `528`, `558`, `func_00135B50`, `67B0`, `FUN_001367e0`, `7d68`, `7d70`, `8b50`, `40af0`, `4d760`, `4e228`, `52338`, `53F28`, `54468`) + `20` logic-verified `NON_MATCHING`; 42 remaining functions/stubs in `INCLUDE_ASM` | `748` (`0x2EC`) | CAutomobile (part 1) |
 | [`src/lobject.cpp`](src/lobject.cpp) | `0x0AAA20`–`0x0AB090` | `0x001A9A20`–`0x001AA090` | `8 / 9` (`FUN_001a9a20`–`FUN_001a9f38`; `func_001AA080` in `INCLUDE_ASM`) | `1,632` (`0x660`) | 8/9 Matched |
 | [`src/world.cpp`](src/world.cpp) | `0x090570`–`0x09ACA0` | `0x0018F570`–`0x00199CA0` | `4 / 70` byte-matched (`FUN_00194180`, `9bb8`, `9bc8`, `9c80`) + `59` logic-verified `NON_MATCHING` (`FUN_0018f570`–`9b68`); 7 orphaned stubs in `INCLUDE_ASM` | `276` (`0x114`) | CWorld complete |
@@ -103,6 +104,7 @@
 - [`include/CTheZones.h`](include/CTheZones.h) — `CZone` (`0x38` bytes), `CZoneInfo` (`0x48` bytes), and `CTheZones`.
 - [`include/CPathFind.h`](include/CPathFind.h) — `CPathNode` (`0xA` bytes), `CCarPathLink` (`0x4` bytes), `CPathLinkInfo` (`0x14` bytes), `CPathSector` (`0xC` bytes), and `CPathFind`.
 - [`include/CAutomobile.h`](include/CAutomobile.h) — `CDamageManager` (`0x20` bytes), `CDoor` (`0x30` bytes), `CVehicle` (`0x3B0` bytes), and `CAutomobile` (`0x820` bytes).
+- [`include/CObject.h`](include/CObject.h) — `CObject` (`0x220` bytes, inherits `CPhysical`).
 - [`include/lua_func.h`](include/lua_func.h) — Lua 5.0 `TObject`, `GCObject`, `UpVal`, `CClosure`, `LClosure`, `LocVar`, `Proto`, `lua_State`.
 - [`include/lua_core.h`](include/lua_core.h) — Shared Lua 5.0 `Value`, `TObject`, `TString`, `Udata`, `Node`, `Table`, `Proto`, `UpVal`, `Closure`, `CallInfo`, `lua_Debug`, `global_State`, and `lua_State` layouts (`lmem`, `ltable`, `lstring`, `lobject`, `ldo`).
 
@@ -135,7 +137,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `vehicle` (`CVehicle` — base vehicle class shared by cars, bikes, boats & helis)
 - [x] `playerped` (`CPlayerPed` — player movement, targeting, stamina & controls)
 - [x] `weapon` (`CWeapon` — firing, reloading, projectiles & damage)
-- [ ] `object` (`CObject` — dynamic world props, breakables & mission objects)
+- [x] `object` (`CObject` — dynamic world props, breakables & mission objects)
 - [ ] `collision` (`CCollision` — sphere/box/triangle intersection & physics response)
 - [ ] `colmodel` (`CColModel` / `CColStore` — collision bounds & streaming)
 - [ ] `handling` (`cHandlingDataMgr` — vehicle physics parameters & table loading)

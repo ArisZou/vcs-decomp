@@ -32,6 +32,7 @@ SECTIONS
         build/asm/main_0010ab68.s.o(.text);
         build/src/radar.cpp.o(.text);
         build/asm/main_0011a458.s.o(.text);
+        build/src/object.cpp.o(.text);
         build/src/automobile.cpp.o(.text);
         build/asm/main_00154ab8.s.o(.text);
         build/src/world.cpp.o(.text);
@@ -155,6 +156,7 @@ SECTIONS
         build/asm/main_0010ab68.s.o(.data);
         build/src/radar.cpp.o(.data);
         build/asm/main_0011a458.s.o(.data);
+        build/src/object.cpp.o(.data);
         build/src/automobile.cpp.o(.data);
         build/asm/main_00154ab8.s.o(.data);
         build/src/world.cpp.o(.data);
@@ -281,6 +283,7 @@ SECTIONS
         build/asm/main_0010ab68.s.o(.rodata);
         build/src/radar.cpp.o(.rodata);
         build/asm/main_0011a458.s.o(.rodata);
+        build/src/object.cpp.o(.rodata);
         build/src/automobile.cpp.o(.rodata);
         build/asm/main_00154ab8.s.o(.rodata);
         build/src/world.cpp.o(.rodata);
@@ -415,6 +418,7 @@ SECTIONS
         build/asm/main_0010ab68.s.o(.bss);
         build/src/radar.cpp.o(.bss);
         build/asm/main_0011a458.s.o(.bss);
+        build/src/object.cpp.o(.bss);
         build/src/automobile.cpp.o(.bss);
         build/asm/main_00154ab8.s.o(.bss);
         build/src/world.cpp.o(.bss);
