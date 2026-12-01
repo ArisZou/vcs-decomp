@@ -86,27 +86,35 @@ u8 CModelInfo::IsBoatModel(s32 id) {
     }
     return 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7d68);
+#endif
 
 u8 CModelInfo::IsCarModel(s32 id) {
     CBaseModelInfo* mi = GetModelInfoById(id);
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 0) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 0;
+    return 0;
 }
 
+__asm__("nop\nnop\n");
 u8 CModelInfo::IsTrainModel(s32 id) {
     CBaseModelInfo* mi = GetModelInfoById(id);
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 4) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 4;
+    return 0;
 }
 
 u8 CModelInfo::IsBikeModel(s32 id) {
@@ -114,10 +122,12 @@ u8 CModelInfo::IsBikeModel(s32 id) {
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 5) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 5;
+    return 0;
 }
 
 u8 CModelInfo::IsBmxModel(s32 id) {
@@ -125,10 +135,12 @@ u8 CModelInfo::IsBmxModel(s32 id) {
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 8) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 8;
+    return 0;
 }
 
 u8 CModelInfo::IsHeliModel(s32 id) {
@@ -136,10 +148,12 @@ u8 CModelInfo::IsHeliModel(s32 id) {
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 9) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 9;
+    return 0;
 }
 
 u8 CModelInfo::IsPlaneModel(s32 id) {
@@ -147,20 +161,13 @@ u8 CModelInfo::IsPlaneModel(s32 id) {
     if (mi == NULL) {
         return 0;
     }
-    if (mi->m_type != 6) {
-        return 0;
+    if (mi->m_type == 6) {
+        if (((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 6) {
+            return 1;
+        }
     }
-    return ((CVehicleModelInfo*)GetModelInfoById(id))->m_vehicleType == 6;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7d68);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7e08);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7ea0);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7f38);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7fd0);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a8068);
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a8100);
-#endif
 
 typedef void* (*GetRwObjectFn)(CBaseModelInfo* self);
 
