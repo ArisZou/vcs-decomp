@@ -115,8 +115,8 @@ segments:
     - cpp
     - world
   - - 0x9ACA0
-    - asm
-    - main_00199ca0
+    - cpp
+    - world2
   - - 0xA8BD0
     - cpp
     - modelinfo
