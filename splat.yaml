@@ -76,8 +76,11 @@ segments:
     - cpp
     - automobile
   - - 0x55AB8
+    - cpp
+    - automobile2
+  - - 0x5EC50
     - asm
-    - main_00154ab8
+    - main_0015dc50
   - - 0x67AE0
     - cpp
     - specialfx
