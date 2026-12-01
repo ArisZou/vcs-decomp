@@ -307,8 +307,11 @@ segments:
     - cpp
     - audio
   - - 0x1FBEA0
+    - cpp
+    - audiomgr
+  - - 0x208900
     - asm
-    - main_002faea0
+    - main_00307900
   - - 0x21BBA0
     - cpp
     - treadable
