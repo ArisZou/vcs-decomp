@@ -420,6 +420,12 @@ segments:
   - - 0x2FB1E8
     - asm
     - main_003fa1e8
+  - - 0x302B58
+    - cpp
+    - heli
+  - - 0x304738
+    - asm
+    - main_00403738
   - - 0x308110
     - cpp
     - weaponinfo

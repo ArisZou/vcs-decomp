@@ -150,6 +150,8 @@ SECTIONS
         build/asm/main_003f4600.s.o(.text);
         build/src/ltm.cpp.o(.text);
         build/asm/main_003fa1e8.s.o(.text);
+        build/src/heli.cpp.o(.text);
+        build/asm/main_00403738.s.o(.text);
         build/src/weaponinfo.cpp.o(.text);
         build/src/skidmarks.cpp.o(.text);
         build/asm/main_00408008.s.o(.text);
@@ -294,6 +296,8 @@ SECTIONS
         build/asm/main_003f4600.s.o(.data);
         build/src/ltm.cpp.o(.data);
         build/asm/main_003fa1e8.s.o(.data);
+        build/src/heli.cpp.o(.data);
+        build/asm/main_00403738.s.o(.data);
         build/src/weaponinfo.cpp.o(.data);
         build/src/skidmarks.cpp.o(.data);
         build/asm/main_00408008.s.o(.data);
@@ -441,6 +445,8 @@ SECTIONS
         build/asm/main_003f4600.s.o(.rodata);
         build/src/ltm.cpp.o(.rodata);
         build/asm/main_003fa1e8.s.o(.rodata);
+        build/src/heli.cpp.o(.rodata);
+        build/asm/main_00403738.s.o(.rodata);
         build/src/weaponinfo.cpp.o(.rodata);
         build/src/skidmarks.cpp.o(.rodata);
         build/asm/main_00408008.s.o(.rodata);
@@ -596,6 +602,8 @@ SECTIONS
         build/asm/main_003f4600.s.o(.bss);
         build/src/ltm.cpp.o(.bss);
         build/asm/main_003fa1e8.s.o(.bss);
+        build/src/heli.cpp.o(.bss);
+        build/asm/main_00403738.s.o(.bss);
         build/src/weaponinfo.cpp.o(.bss);
         build/src/skidmarks.cpp.o(.bss);
         build/asm/main_00408008.s.o(.bss);
