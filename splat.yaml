@@ -163,8 +163,8 @@ segments:
     - cpp
     - ped3
   - - 0x1171F8
-    - asm
-    - main_002161f8
+    - cpp
+    - tasks
   - - 0x129700
     - cpp
     - clock
