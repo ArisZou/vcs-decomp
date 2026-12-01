@@ -1,0 +1,98 @@
+#ifndef CCOLLISION_H
+#define CCOLLISION_H
+
+#include "common.h"
+#include "CVector.h"
+#include "CMatrix.h"
+
+struct CColSphere {
+    CVector m_vecCenter; // 0x00..0x0B
+    f32 m_fRadius;       // 0x0C..0x0F
+    u8 m_nSurface;       // 0x10
+    u8 m_nPiece;         // 0x11
+    u8 m_pad[0xE];       // 0x12..0x1F
+};
+
+struct CColBox {
+    CVectorPad m_vecMin; // 0x00..0x0F
+    CVectorPad m_vecMax; // 0x10..0x1F
+    u8 m_nSurface;       // 0x20
+    u8 m_nPiece;         // 0x21
+    u8 m_pad[0xE];       // 0x22..0x2F
+};
+
+struct CColSubBox {
+    CVectorPad m_vecMin; // 0x00..0x0F
+    CVectorPad m_vecMax; // 0x10..0x1F
+    s16 m_nStartTri;     // 0x20..0x21
+    s16 m_nEndTri;       // 0x22..0x23
+    u8 m_pad[0xC];       // 0x24..0x2F
+};
+
+struct CColLine {
+    CVectorPad m_vecStart; // 0x00..0x0F
+    CVectorPad m_vecEnd;   // 0x10..0x1F
+};
+
+struct CColPoint {
+    CVectorPad m_vecPosition; // 0x00..0x0F
+    f32 m_fDepth;             // 0x10..0x13 (or pad/unknown)
+    u8 m_pad14[0xC];          // 0x14..0x1F
+    CVectorPad m_vecNormal;   // 0x20..0x2F
+    u8 m_nSurfaceTypeA;       // 0x30
+    u8 m_nPieceTypeA;         // 0x31
+    u8 m_nSurfaceTypeB;       // 0x32
+    u8 m_nPieceTypeB;         // 0x33
+    f32 m_fDepth2;            // 0x34..0x37
+};
+
+struct CColTriangle {
+    u16 a;          // 0x00..0x01 (byte offset into vertices)
+    u16 b;          // 0x02..0x03
+    u16 c;          // 0x04..0x05
+    u8 m_nSurface;  // 0x06
+    u8 m_nLighting; // 0x07
+};
+
+struct CColTrianglePlane {
+    s16 normalX; // 0x00..0x01
+    s16 normalY; // 0x02..0x03
+    s16 normalZ; // 0x04..0x05
+    s16 distLo;  // 0x06..0x07
+    s16 distHi;  // 0x08..0x09
+};
+
+struct CStoredCollPoly {
+    CVectorPad verts[3]; // 0x00..0x2F
+    s32 valid;           // 0x30..0x33
+};
+
+struct CSphere {
+    CVector m_vecCenter; // 0x00..0x0B
+    f32 m_fRadius;       // 0x0C..0x0F
+};
+
+struct CBox {
+    CVectorPad m_vecMin; // 0x00..0x0F
+    CVectorPad m_vecMax; // 0x10..0x1F
+};
+
+struct CColModel {
+    CSphere m_boundSphere;               // 0x00..0x0F
+    CBox m_boundBox;                     // 0x10..0x2F
+    u16 m_nNumBoxes;                     // 0x30..0x31
+    u16 m_nNumTriangles;                 // 0x32..0x33
+    u8 m_nNumSpheres;                    // 0x34
+    u8 m_nLevel;                         // 0x35
+    u8 m_nNumSubBoxes;                   // 0x36
+    u8 m_nFlags;                         // 0x37
+    CColSphere* m_pSpheres;              // 0x38..0x3B
+    void* m_pLines;                      // 0x3C..0x3F
+    CColBox* m_pBoxes;                   // 0x40..0x43
+    CColSubBox* m_pSubBoxes;             // 0x44..0x47
+    s16* m_pVertices;                    // 0x48..0x4B
+    CColTriangle* m_pTriangles;          // 0x4C..0x4F
+    CColTrianglePlane* m_pTrianglePlanes;// 0x50..0x53
+};
+
+#endif /* CCOLLISION_H */

@@ -183,6 +183,12 @@ segments:
   - - 0x1B6D60
     - asm
     - main_002b5d60
+  - - 0x1B7AE0
+    - cpp
+    - collision
+  - - 0x1BBF40
+    - asm
+    - main_002baf40
   - - 0x1C01F8
     - cpp
     - lstring
