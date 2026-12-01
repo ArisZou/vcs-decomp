@@ -294,6 +294,12 @@ segments:
   - - 0x1F5E70
     - asm
     - main_002f4e70
+  - - 0x1FB390
+    - cpp
+    - audio
+  - - 0x1FBEA0
+    - asm
+    - main_002faea0
   - - 0x21BBA0
     - cpp
     - treadable

@@ -8,8 +8,8 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `117,324` bytes (`0x1CA4C`) — **3.1956%**
-- **Byte-Matched functions:** `1,130` / `9,559`
+- **Matched `.text` bytes:** `120,052` bytes (`0x1D4F4`) — **3.2700%**
+- **Byte-Matched functions:** `1,188` / `9,559`
 - **Logic-Verified (`NON_MATCHING`) functions:** `1,065` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `4` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `3` in `src/game.cpp` + `8` in `src/camera.cpp` + `5` in `src/playerinfo.cpp` + `10` in `src/pad.cpp` + `4` in `src/font.cpp` + `5` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `30` in `src/thescripts.cpp` + `29` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `27` in `src/population.cpp` + `14` in `src/automobile.cpp` + `24` in `src/ped.cpp` + `26` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `15` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `1` in `src/modelinfo.cpp` + `25` in `src/renderer.cpp` + `9` in `src/weather.cpp` + `11` in `src/fire.cpp` + `9` in `src/particle.cpp` + `5` in `src/coronas.cpp` + `22` in `src/shadows.cpp` + `16` in `src/bike.cpp` + `7` in `src/boat.cpp` + `7` in `src/heli.cpp` + `55` in `src/frontend.cpp` + `17` in `src/save.cpp` + `1` in `src/gtag.cpp` + `14` in `src/waterlevel.cpp` + `3` in `src/bridges.cpp` + `11` in `src/projectile.cpp` + `16` in `src/glass.cpp` + `32` in `src/specialfx.cpp` + `4` in `src/clouds.cpp` + `9` in `src/sprite2d.cpp` + `11` in `src/cutscene.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
@@ -107,6 +107,7 @@
 | [`src/clouds.cpp`](src/clouds.cpp) | `0x08DCD8`–`0x08F540` | `0x0018CCD8`–`0x0018E540` | `2 / 6` byte-matched (`FUN_0018ccd8`, `FUN_0018dd90`) + `4` logic-verified `NON_MATCHING` (`FUN_0018cd88`, `FUN_0018ce80`, `FUN_0018ddc0`, `FUN_0018e380`) | `220` (`0xDC`) | CClouds complete |
 | [`src/sprite2d.cpp`](src/sprite2d.cpp) | `0x2E0B58`–`0x2E1D98` | `0x003DFB58`–`0x003E0D98` | `17 / 28` byte-matched (`FUN_003dfb58`–`c10`, `ce8`–`ff80`, `ffd0`, `0ad0`–`0c90`) + `9` logic-verified `NON_MATCHING`; 2 orphaned 4B stubs (`func_003DFCE0`, `func_003DFF78`) in `INCLUDE_ASM` | `1,728` (`0x6C0`) | CSprite2d complete |
 | [`src/cutscene.cpp`](src/cutscene.cpp) | `0x327088`–`0x3299D0` | `0x00426088`–`0x004289D0` | `5 / 19` byte-matched (`FUN_00426188`, `func_0042621C`, `FUN_004277b8`, `FUN_00428110`, `FUN_00428170`) + `11` logic-verified `NON_MATCHING`; jump-table `FUN_00426220`+`func_00426858` and 4B stub `func_00428168` in `INCLUDE_ASM` | `480` (`0x1E0`) | CCutsceneMgr complete |
+| [`src/audio.cpp`](src/audio.cpp) | `0x1FB390`–`0x1FBEA0` | `0x002FA390`–`0x002FAEA0` | `58 / 60` byte-matched (`FUN_002fa390`–`FUN_002fae60`; 2 orphaned 4B stubs `func_002FAAA8`, `func_002FAC18` in `INCLUDE_ASM`) | `2,728` (`0xAA8`) | cDMAudio complete |
 
 ## Reconstructed Types & Headers
 - [`include/common.h`](include/common.h) — Base integer/float types and `INCLUDE_ASM` macros.
@@ -235,7 +236,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `sprite2d` (`CSprite2d` — 2D HUD/menu sprite rendering)
 - [x] `cutscene` (`CCutsceneMgr` — cutscene playback & camera tracks)
 - [x] `replay` (N/A — `GTA_REPLAY` is PC-only; `CReplay` is stubbed out on PS2 and absent from `CGame::Initialise`/`ShutDown`/`Process`)
-- [ ] `audio` (`cAudioManager` / `cDMAudio` — sound effects & radio hooks)
+- [x] `audio` (`cDMAudio` — 58/58 C++ functions byte-matched; 2 orphaned 4B stubs in `INCLUDE_ASM`)
 - [ ] `automobile2` (`CAutomobile` part 2 — remaining vehicle physics & damage)
 - [ ] `ped2` (`CPed` part 2 — remaining AI tasks & combat state machine)
 - [ ] `pad2` (`CPad` part 2 — `UpdatePads`, cheats & camera controls)
