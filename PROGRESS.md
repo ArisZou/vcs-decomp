@@ -143,7 +143,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `object` (`CObject` — dynamic world props, breakables & mission objects)
 - [x] `collision` (`CCollision` — sphere/box/triangle intersection & physics response)
 - [x] `colmodel` (`CColModel` / `CColStore` — collision bounds & streaming)
-- [ ] `handling` (`cHandlingDataMgr` — vehicle physics parameters & table loading)
+- [x] `handling` (N/A — pre-compiled into `GTAG` binary archive `FUN_003321f0`)
 - [ ] `modelinfo` (`CModelInfo` — model descriptors & archetype registry)
 - [ ] `renderer` (`CRenderer` — frustum culling, visible lists & render pipeline)
 - [ ] `weather` (`CWeather` — weather transitions, rain, wind & fog state)
