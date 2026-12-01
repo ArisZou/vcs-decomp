@@ -205,8 +205,8 @@ segments:
     - cpp
     - pathfind
   - - 0x16C678
-    - asm
-    - main_0026b678
+    - cpp
+    - stuntjumps
   - - 0x17A1D0
     - cpp
     - eventlist
