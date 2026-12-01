@@ -81,6 +81,12 @@ segments:
   - - 0x777D8
     - asm
     - main_001767d8
+  - - 0x7FFA8
+    - cpp
+    - projectile
+  - - 0x82C58
+    - asm
+    - main_00181c58
   - - 0x90570
     - cpp
     - world
