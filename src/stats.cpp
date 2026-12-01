@@ -475,36 +475,29 @@ void FUN_0028a3b0(s32 idx, s32 val) { UpdateMinPosArray(D_00741AF0, idx, val); }
 void FUN_0028a3e0(s32 idx, s32 val) { UpdateMinPosArray(D_00741B10, idx, val); }
 void FUN_0028a410(s32 idx, s32 val) { UpdateMinPosArray(D_00741B20, idx, val); }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 void FUN_0028a440(s32 val) {
-    if (D_004CD4B8 == 0) {
+    s32 cur = D_004CD4B8;
+    if (cur == 0) {
         D_004CD4B8 = val;
         return;
     }
-    s32 cur = D_004CD4B8;
     if (val <= cur) {
         cur = val;
     }
     D_004CD4B8 = cur;
 }
 
-// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 void FUN_0028a468(s32 val) {
-    if (D_004CD4BC == 0) {
+    s32 cur = D_004CD4BC;
+    if (cur == 0) {
         D_004CD4BC = val;
         return;
     }
-    s32 cur = D_004CD4BC;
     if (val <= cur) {
         cur = val;
     }
     D_004CD4BC = cur;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028a440);
-INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028a468);
-#endif
 
 void FUN_0028a490(s32 idx, s32 val) { UpdateMinPosArray(D_00741B30, idx, val); }
 void FUN_0028a4c0(s32 idx, s32 val) { UpdateMinPosArray(D_00741B50, idx, val); }
@@ -588,146 +581,141 @@ void FUN_0028a690(s32 val) {
 
 INCLUDE_ASM("asm/nonmatchings/stats", func_0028A6A8);
 
+struct Unk4E4910 {
+    u8 pad0[0xbc];
+    s32 f_bc;
+    s32 f_c0;
+    u8 pad1[400 - 0xc4];
+};
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+#define RET_RATING(str) do { FUN_00471070(out, (str), tmp); return out; } while (0)
+
 StatsRating* FUN_0028a6b0(StatsRating* out) {
     s32 rating = FUN_0028b0d0();
-    const char* key;
     u8 tmp[16];
     if (rating < 0) {
-        if (rating < -499) {
-            if (rating < -1999) {
-                if (rating < -3999) {
-                    if (rating < -5999) {
-                        key = D_004B0DE0;
-                    } else {
-                        key = D_004B0DD8;
-                    }
-                } else {
-                    key = D_004B0DD0;
-                }
-            } else {
-                key = D_004B0DC8;
-            }
-        } else {
-            key = D_004B0DC0;
-        }
+        if (rating >= -499) RET_RATING(D_004B0DC0);
+        else if (rating >= -1999) RET_RATING(D_004B0DC8);
+        else if (rating >= -3999) RET_RATING(D_004B0DD0);
+        else if (rating >= -5999) RET_RATING(D_004B0DD8);
+        else RET_RATING(D_004B0DE0);
     } else if (rating < 20) {
-        key = D_004B0DE8;
+        RET_RATING(D_004B0DE8);
     } else if (rating < 50) {
-        key = D_004B0DF0;
+        RET_RATING(D_004B0DF0);
     } else if (rating < 75) {
-        key = D_004B0DF8;
+        RET_RATING(D_004B0DF8);
     } else if (rating < 100) {
-        key = D_004B0E00;
+        RET_RATING(D_004B0E00);
     } else if (rating < 120) {
-        key = D_004B0E08;
+        RET_RATING(D_004B0E08);
     } else if (rating < 150) {
-        key = D_004B0E10;
+        RET_RATING(D_004B0E10);
     } else if (rating < 200) {
-        key = D_004B0E18;
+        RET_RATING(D_004B0E18);
     } else if (rating < 240) {
-        key = D_004B0E20;
+        RET_RATING(D_004B0E20);
     } else if (rating < 270) {
-        key = D_004B0E28;
+        RET_RATING(D_004B0E28);
     } else if (rating < 300) {
-        key = D_004B0E30;
+        RET_RATING(D_004B0E30);
     } else if (rating < 335) {
-        key = D_004B0E38;
+        RET_RATING(D_004B0E38);
     } else if (rating < 370) {
-        key = D_004B0E40;
+        RET_RATING(D_004B0E40);
     } else if (rating < 400) {
-        key = D_004B0E48;
+        RET_RATING(D_004B0E48);
     } else if (rating < 450) {
-        key = D_004B0E50;
+        RET_RATING(D_004B0E50);
     } else if (rating < 500) {
-        key = D_004B0E58;
+        RET_RATING(D_004B0E58);
     } else if (rating < 550) {
-        key = D_004B0E60;
+        RET_RATING(D_004B0E60);
     } else if (rating < 600) {
-        key = D_004B0E68;
+        RET_RATING(D_004B0E68);
     } else if (rating < 610) {
-        key = D_004B0E70;
+        RET_RATING(D_004B0E70);
     } else if (rating < 650) {
-        key = D_004B0E78;
+        RET_RATING(D_004B0E78);
     } else if (rating < 700) {
-        key = D_004B0E80;
+        RET_RATING(D_004B0E80);
     } else if (rating < 850) {
-        key = D_004B0E88;
+        RET_RATING(D_004B0E88);
     } else if (rating < 1000) {
-        key = D_004B0E90;
+        RET_RATING(D_004B0E90);
     } else if (rating < 1005) {
-        key = D_004B0E98;
+        RET_RATING(D_004B0E98);
     } else if (rating < 1150) {
-        key = D_004B0EA0;
+        RET_RATING(D_004B0EA0);
     } else if (rating < 1300) {
-        if (D_004CD398 < 1) {
-            key = D_004B0EA0;
+        if (D_004CD398 > 0) {
+            RET_RATING(D_004B0EA8);
         } else {
-            key = D_004B0EA8;
+            RET_RATING(D_004B0EA0);
         }
     } else if (rating < 1500) {
-        key = D_004B0EB0;
+        RET_RATING(D_004B0EB0);
     } else if (rating < 1700) {
-        key = D_004B0EB8;
+        RET_RATING(D_004B0EB8);
     } else if (rating < 2000) {
-        key = D_004B0EC0;
+        RET_RATING(D_004B0EC0);
     } else if (rating < 2100) {
-        key = D_004B0EC8;
+        RET_RATING(D_004B0EC8);
     } else if (rating < 2300) {
-        key = D_004B0ED0;
+        RET_RATING(D_004B0ED0);
     } else if (rating < 2500) {
-        key = D_004B0ED8;
+        RET_RATING(D_004B0ED8);
     } else if (rating < 2750) {
-        key = D_004B0EE0;
+        RET_RATING(D_004B0EE0);
     } else if (rating < 3000) {
-        key = D_004B0EE8;
+        RET_RATING(D_004B0EE8);
     } else if (rating < 3500) {
-        key = D_004B0EF0;
+        RET_RATING(D_004B0EF0);
     } else if (rating < 4000) {
-        key = D_004B0EF8;
+        RET_RATING(D_004B0EF8);
     } else if (rating < 5000) {
-        key = D_004B0F00;
+        RET_RATING(D_004B0F00);
     } else if (rating < 7500) {
-        key = D_004B0F08;
+        RET_RATING(D_004B0F08);
     } else if (rating < 10000) {
-        key = D_004B0F10;
+        RET_RATING(D_004B0F10);
     } else if (rating < 20000) {
-        key = D_004B0F18;
+        RET_RATING(D_004B0F18);
     } else if (rating < 30000) {
-        key = D_004B0F20;
+        RET_RATING(D_004B0F20);
     } else if (rating < 40000) {
-        key = D_004B0F28;
+        RET_RATING(D_004B0F28);
     } else if (rating < 50000) {
-        key = D_004B0F30;
+        RET_RATING(D_004B0F30);
     } else if (rating < 65000) {
-        key = D_004B0F38;
+        RET_RATING(D_004B0F38);
     } else if (rating < 80000) {
-        key = D_004B0F40;
+        RET_RATING(D_004B0F40);
     } else if (rating < 100000) {
-        key = D_004B0F48;
+        RET_RATING(D_004B0F48);
     } else if (rating < 150000) {
-        key = D_004B0F50;
+        RET_RATING(D_004B0F50);
     } else if (rating < 200000) {
-        key = D_004B0F58;
+        RET_RATING(D_004B0F58);
     } else if (rating < 300000) {
-        key = D_004B0F60;
+        RET_RATING(D_004B0F60);
     } else if (rating < 375000) {
-        key = D_004B0F68;
+        RET_RATING(D_004B0F68);
     } else if (rating < 500000) {
-        key = D_004B0F70;
+        RET_RATING(D_004B0F70);
     } else if (rating < 1000000) {
-        key = D_004B0F78;
+        RET_RATING(D_004B0F78);
     } else {
-        if (*(s32*)(D_004E4910 + (u32)D_004CD128 * 400 + 0xC0) > 10000000) {
-            key = D_004B0F80;
+        if (((Unk4E4910*)D_004E4910)[(u32)D_004CD128].f_c0 > 10000000) {
+            RET_RATING(D_004B0F80);
         } else {
-            key = D_004B0F78;
+            RET_RATING(D_004B0F78);
         }
     }
-    FUN_00471070(out, key, tmp);
-    return out;
 }
+#undef RET_RATING
 #else
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028a6b0);
 #endif
@@ -802,20 +790,18 @@ void FUN_0028b0c0(void) {
     D_004CD4C4 = 0;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_0028b0d0(void) {
-    s32 rating = D_004CD4C0 + D_004CD398 * -3 + D_004CD394 * -3 + D_004CD464 * 30 +
+    s32 rating = D_004CD4C0 - D_004CD398 * 3 - D_004CD394 * 3 + D_004CD464 * 30 +
                  D_004CD484 + D_004CD488 + D_004CD494 * 10 + D_004CD48C * 10 + D_004CD498 +
-                 *(s32*)(D_004E49CC + (u32)D_004CD128 * 400) / 5000;
-    if (D_00487A54 == 0 && D_004CD43C < 1) {
-        if (rating < 1) {
-            rating = 0;
-        }
-    } else {
+                 ((Unk4E4910*)D_004E4910)[(u32)D_004CD128].f_bc / 5000;
+    if (D_00487A54 != 0 || D_004CD43C > 0) {
         rating -= D_004CD43C;
         if (rating < -9999) {
             rating = -10000;
+        }
+    } else {
+        if (rating < 1) {
+            rating = 0;
         }
     }
     if (D_004CD460 > 100) {
@@ -827,6 +813,7 @@ s32 FUN_0028b0d0(void) {
     return rating;
 }
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s vs c.olt.s diff only)
 f32 FUN_0028b270(void) {
     f32 pct = 0.0f;
@@ -836,7 +823,5 @@ f32 FUN_0028b270(void) {
     return (pct < 100.0f) ? pct : 100.0f;
 }
 #else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028b0d0);
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028b270);
 #endif
