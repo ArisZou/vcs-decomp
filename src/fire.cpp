@@ -1,9 +1,10 @@
 #include "common.h"
 #include "CFire.h"
 #include "CRect.h"
+#include "CEntity.h"
 
 extern "C" {
-    extern u32 D_004CD104;
+    extern volatile u32 D_004CD104;
     extern f32 D_004CD110;
     extern s32 D_004CD10C;
     extern void* D_00486518;
@@ -82,6 +83,13 @@ static inline f32 sqrtf(f32 x) {
     return res;
 }
 
+static inline void CopyVecPad(CVectorPad& dst, const CVectorPad& src) {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.pad = src.pad;
+}
+
 static inline u32 GetEntityType(CEntity* ent) {
     return (*(u64*)((u8*)ent + 0x48)) & 0xE;
 }
@@ -91,7 +99,6 @@ static inline u32 GetEntityTypeShifted(CEntity* ent) {
 }
 
 // 0x002bd340: CFire::CFire()
-#ifdef NON_MATCHING
 extern "C" CFire* FUN_002bd340(CFire* self) {
     self->m_bIsOngoing = 0;
     self->m_bIsScriptFire = 0;
@@ -101,7 +108,7 @@ extern "C" CFire* FUN_002bd340(CFire* self) {
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    self->m_vecPos = zero;
+    CopyVecPad(self->m_vecPos, zero);
     self->m_nExtinguishTime = 0;
     self->m_nStartTime = 0;
     self->m_pEntity = NULL;
@@ -112,10 +119,8 @@ extern "C" CFire* FUN_002bd340(CFire* self) {
     self->m_bUnk04 = 0;
     return self;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd340);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/fire", func_002BD3C8);
 
 // 0x002bd3d0: CFireManager::CFireManager()
@@ -718,12 +723,11 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002beab8);
 extern "C" s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) {
     u8* ent = (u8*)target;
     if (target != NULL) {
-        u32 type = GetEntityType(target);
-        if (type == 6) {
+        if (GetEntityType(target) == 6) {
             if (*(CFire**)(ent + 0x6B0) != NULL) {
                 FUN_002be8d0(*(CFire**)(ent + 0x6B0));
             }
-        } else if (type == 4) {
+        } else if (GetEntityType(target) == 4) {
             if (*(CFire**)(ent + 0x254) != NULL) {
                 FUN_002be8d0(*(CFire**)(ent + 0x254));
             }
@@ -752,7 +756,7 @@ extern "C" s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* 
     fire->m_nNextTimeToAddFlames = 0;
 
     if (target != NULL) {
-        u32 type = GetEntityType(target);
+        u64 type = GetEntityType(target);
         if (type == 6) {
             *(CFire**)(ent + 0x6B0) = fire;
             if (target != FUN_0024a430()) {
@@ -820,17 +824,13 @@ extern "C" void FUN_002bf188() {
 }
 
 // 0x002bf1a8
-#ifdef NON_MATCHING
 extern "C" CRect* FUN_002bf1a8(CRect* r) {
-    r->bottom = 1000000.0f;
-    r->top = -1000000.0f;
     r->left = 1000000.0f;
     r->right = -1000000.0f;
+    r->bottom = 1000000.0f;
+    r->top = -1000000.0f;
     return r;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bf1a8);
-#endif
 
 // 0x002bf1d8
 extern "C" CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top) {
