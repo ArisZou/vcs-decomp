@@ -99,6 +99,12 @@ segments:
   - - 0xB5618
     - asm
     - main_001b4618
+  - - 0xCDD00
+    - cpp
+    - timecycle
+  - - 0xCF8E0
+    - asm
+    - main_001ce8e0
   - - 0xDE8F0
     - cpp
     - pickups

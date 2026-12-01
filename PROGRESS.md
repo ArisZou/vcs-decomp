@@ -8,8 +8,8 @@
 
 ## Summary
 - **Total `.text` size:** `3,671,368` bytes (`0x380548`)
-- **Matched `.text` bytes:** `77,400` bytes (`0x12E58`) — **2.1082%**
-- **Byte-Matched functions:** `805` / `9,559`
+- **Matched `.text` bytes:** `84,536` bytes (`0x14A38`) — **2.3026%**
+- **Byte-Matched functions:** `815` / `9,559`
 - **Logic-Verified (`NON_MATCHING`) functions:** `952` (`5` in `src/script_math.cpp` + `5` in `src/entity.cpp` + `11` in `src/entity2.cpp` + `23` in `src/physical.cpp` + `19` in `src/physical2.cpp` + `7` in `src/streaming.cpp` + `14` in `src/streaming2.cpp` + `12` in `src/streaming3.cpp` + `3` in `src/building.cpp` + `1` in `src/dummy.cpp` + `7` in `src/eventlist.cpp` + `3` in `src/crime.cpp` + `5` in `src/wanted.cpp` + `11` in `src/cullzones.cpp` + `3` in `src/timer.cpp` + `3` in `src/clock.cpp` + `8` in `src/darkel.cpp` + `1` in `src/weaponinfo.cpp` + `5` in `src/skidmarks.cpp` + `4` in `src/rng.cpp` + `1` in `src/scriptpaths.cpp` + `15` in `src/thezones.cpp` + `1` in `src/explosion.cpp` + `7` in `src/stats.cpp` + `4` in `src/general.cpp` + `3` in `src/pools.cpp` + `59` in `src/world.cpp` + `8` in `src/game.cpp` + `13` in `src/camera.cpp` + `17` in `src/playerinfo.cpp` + `37` in `src/pad.cpp` + `29` in `src/font.cpp` + `14` in `src/hud.cpp` + `54` in `src/radar.cpp` + `47` in `src/garages.cpp` + `36` in `src/thescripts.cpp` + `31` in `src/pathfind.cpp` + `60` in `src/carctrl.cpp` + `32` in `src/population.cpp` + `20` in `src/automobile.cpp` + `38` in `src/ped.cpp` + `30` in `src/pickups.cpp` + `74` in `src/vehicle.cpp` + `55` in `src/playerped.cpp` + `38` in `src/weapon.cpp` + `21` in `src/object.cpp` + `11` in `src/collision.cpp` + `4` in `src/colmodel.cpp` + `7` in `src/modelinfo.cpp` + `27` in `src/renderer.cpp` + `9` in `src/weather.cpp`; register/scheduling diffs only, still `INCLUDE_ASM` in default build)
 
 ## Translation Units
@@ -46,6 +46,7 @@
 | [`src/collision.cpp`](src/collision.cpp) | `0x1B7AE0`–`0x1BBF40` | `0x002B6AE0`–`0x002BAF40` | `0 / 11` byte-matched + `11` logic-verified `NON_MATCHING` (`FUN_002b6ae0`–`bab80`) | `0` (`0x0`) | CCollision complete |
 | [`src/weapon.cpp`](src/weapon.cpp) | `0x1C1CE8`–`0x1D18C8` | `0x002C0CE8`–`0x002D08C8` | `13 / 56` byte-matched (`FUN_002c0d40`, `d88`, `1b18`, `5aa8`, `dfb0`, `ea70`, `eb30`, `f818`, `f840`, `fdf8`, `0320`, `07f0`, `0870`) + `38` logic-verified `NON_MATCHING`; 5 orphaned 4B epilogue stubs (`func_002C0D80`, `func_002C5314`, `func_002C9658`, `func_002CA598`, `func_002D0348`) in `INCLUDE_ASM` | `1,092` (`0x444`) | CWeapon complete |
 | [`src/lstring.cpp`](src/lstring.cpp) | `0x1C01F8`–`0x1C0588` | `0x002BF1F8`–`0x002BF588` | `4 / 4` (`FUN_002bf1f8`–`FUN_002bf508`) | `912` (`0x390`) | 100% Matched |
+| [`src/timecycle.cpp`](src/timecycle.cpp) | `0x0CDD00`–`0x0CF8E0` | `0x001CCD00`–`0x001CE8E0` | `10 / 10` (`FUN_001ccd00`–`FUN_001ce8c0`) | `7,136` (`0x1BE0`) | 100% Matched |
 | [`src/lundump.cpp`](src/lundump.cpp) | `0x1DC398`–`0x1DCEF0` | `0x002DB398`–`0x002DBEF0` | `21 / 21` (`FUN_002db398`–`FUN_002dbe88`) | `2,904` (`0xB58`) | 100% Matched |
 | [`src/ldebug.cpp`](src/ldebug.cpp) | `0x1DCEF0`–`0x1DE350` | `0x002DBEF0`–`0x002DD350` | `31 / 34` (`FUN_002dbef0`–`FUN_002dc3e8`, `FUN_002dc5d0`–`FUN_002dc7c0`, `FUN_002dccb8`–`FUN_002dd2e8`; `FUN_002dc468`, `func_002DC510`, `FUN_002dc7f8` in `INCLUDE_ASM`) | `3,640` (`0xE38`) | 31/34 Matched |
 | [`src/explosion.cpp`](src/explosion.cpp) | `0x1E2140`–`0x1E4568` | `0x002E1140`–`0x002E3568` | `3 / 7` byte-matched (`FUN_002e3398`, `448`, `528`) + `1` logic-verified `NON_MATCHING` (`FUN_002e34c8`); `FUN_002e1140`, `23a0` and 1 28B stub (`func_002E3548`) in `INCLUDE_ASM` | `336` (`0x150`) | CExplosion (partial) |
@@ -151,7 +152,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `modelinfo` (`CModelInfo` — model descriptors & archetype registry)
 - [x] `renderer` (`CRenderer` — frustum culling, visible lists & render pipeline)
 - [x] `weather` (`CWeather` — weather transitions, rain, wind & fog state)
-- [ ] `timecycle` (`CTimeCycle` — sky, ambient & directional lighting tables)
+- [x] `timecycle` (`CTimeCycle` — sky, ambient & directional lighting tables)
 - [ ] `fire` (`CFireManager` — fire propagation, burning entities & extinguishers)
 - [ ] `particle` (`CParticle` — particle emitters, smoke, sparks & blood)
 - [ ] `coronas` (`CCoronas` — light flares, headlights & streetlamps)
