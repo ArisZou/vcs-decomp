@@ -1,0 +1,844 @@
+#include "common.h"
+#include "CFire.h"
+#include "CRect.h"
+
+extern "C" {
+    extern u32 D_004CD104;
+    extern f32 D_004CD110;
+    extern s32 D_004CD10C;
+    extern void* D_00486518;
+    extern void* D_0048917C;
+    extern CFireManager D_0051D7D0;
+    extern const char* D_0072A590;
+    extern char D_004B25D0[];
+    extern u8 D_0051E1E0;
+
+    s32 FUN_001fd9e0(CEntity* ped);
+    u32 FUN_003f4848(void* handling);
+    void FUN_003f4828(void* handling, s32 val);
+    void* FUN_0038e9f8(void* modelInfo, void* a1, void* a2);
+    CEntity* FUN_0024a430();
+    CEntity* FUN_0024a2d0();
+    void FUN_00205a68(CEntity* ped, void* pos, s32 time);
+    void FUN_00205c20(CEntity* ped, CEntity* target, s32 time);
+    void FUN_002185d0(CEntity* ped, s32 a1);
+    void FUN_003bb4e0(CEntity* ped, s32 a1);
+    void FUN_00218478(CEntity* ped, s32 a1);
+    void FUN_001ef918(CEntity* ped, s32 a1);
+    void FUN_00219340(CEntity* ped, s32 a1);
+    void FUN_002792c0(s32 type, s32 entityType, CEntity* victim, CEntity* criminal, s32 time);
+    void FUN_002794d8(s32 type, CVectorPad* pos, s32 time);
+    s32 FUN_001a8100(s16 modelIndex);
+    s32 FUN_001a7e08(s16 modelIndex);
+    void FUN_0042aea8(CEntity* veh);
+    s32 FUN_0020c310(CEntity* ped);
+    u32 FUN_00408058();
+    f32 FUN_004080b8();
+    s64 FUN_00443bc8(u64 a, s32 b);
+    void FUN_0036d480(CEntity* entity, CEntity** ref);
+    void FUN_001e9040(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* a5, s32 a6, s32 a7, s32 a8);
+    void FUN_001e9078(f32 size, s32 type, CVectorPad* pos, CVectorPad* dir, s32 a4, void* rgba, s32 a6, s32 a7, s32 a8);
+    s32 FUN_00219d50(CEntity* ped);
+    s32 FUN_001d7940(f32 dmg, CEntity* ped, CEntity* attacker, s32 weaponType, s32 bodyPart, s32 a5, s32 a6);
+    void FUN_003e80a0(f32 dmg, CEntity* veh, CEntity* attacker, s32 weaponType, CVectorPad* pos);
+    void FUN_00132f30(f32 dmg, CEntity* obj, s32 a2);
+    void FUN_00237fc8(CEntity* ped);
+    void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, void* id, s32 type, void* tex, CVectorPad* pos, s32 alpha, u8 r, u8 g, u8 b);
+    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 fogType, CVectorPad* pos, CVectorPad* dir, s32 a7, s32 a8);
+    s32 FUN_001fdae0(CEntity* ped);
+    void FUN_00201ef0(CEntity* ped);
+    void FUN_002190c0(CEntity* ped, s32 a1);
+    void FUN_00206568(CEntity* ped, s32 a1);
+    void FUN_0020ed50(CEntity* ped, s32 a1, s32 a2, s32 a3, s32 a4);
+
+    CFire* FUN_002bd340(CFire* self);
+    CFireManager* FUN_002bd3d0(CFireManager* self);
+    s32 FUN_002bd438(CFireManager* self);
+    void FUN_002bd478(CFireManager* self);
+    s32 FUN_002bd4d8(CFireManager* self);
+    CFire* FUN_002bd520(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithFlames);
+    CFire* FUN_002bd608(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange);
+    void FUN_002bd6f0(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation);
+    CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation);
+    void FUN_002bdd68(CFire* self);
+    void FUN_002bddc8(CFire* self);
+    void FUN_002be8d0(CFire* self);
+    void FUN_002be9f8(CFireManager* self, const CVector& point, f32 range);
+    s32 FUN_002beab8(CFireManager* self, const CVector& point, f32 range);
+    s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation);
+    bool FUN_002bf020(CFireManager* self, s16 index);
+    void FUN_002bf038(CFireManager* self, s16 index);
+    void FUN_002bf080(CFireManager* self);
+    void FUN_002bf0e0(CFireManager* self);
+    void FUN_002bf140(s32 a0, s32 a1);
+    void FUN_002bf188();
+    CRect* FUN_002bf1a8(CRect* r);
+    CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+}
+
+static inline f32 sqrtf(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+static inline u32 GetEntityType(CEntity* ent) {
+    return (*(u64*)((u8*)ent + 0x48)) & 0xE;
+}
+
+static inline u32 GetEntityTypeShifted(CEntity* ent) {
+    return ((s64)(*(u64*)((u8*)ent + 0x48) << 31) >> 32) & 7;
+}
+
+// 0x002bd340: CFire::CFire()
+#ifdef NON_MATCHING
+extern "C" CFire* FUN_002bd340(CFire* self) {
+    self->m_bIsOngoing = 0;
+    self->m_bIsScriptFire = 0;
+    self->m_bPropagationFlag = 1;
+    self->m_bAudioSet = 1;
+    CVectorPad zero;
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    self->m_vecPos = zero;
+    self->m_nExtinguishTime = 0;
+    self->m_nStartTime = 0;
+    self->m_pEntity = NULL;
+    self->m_pSource = NULL;
+    self->m_fStrength = 0.8f;
+    self->m_fWaterExtinguishCountdown = 1.0f;
+    self->m_bExtinguishedWithWater = 0;
+    self->m_bUnk04 = 0;
+    return self;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd340);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/fire", func_002BD3C8);
+
+// 0x002bd3d0: CFireManager::CFireManager()
+#ifdef NON_MATCHING
+extern "C" CFireManager* FUN_002bd3d0(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        FUN_002bd340(&self->m_aFires[i]);
+    }
+    self->m_nTotalFires = 0;
+    return self;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd3d0);
+#endif
+
+// 0x002bd438: CFireManager::GetNextFreeFireIndex()
+extern "C" s32 FUN_002bd438(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (!self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// 0x002bd478: CFireManager::Update()
+#ifdef NON_MATCHING
+extern "C" void FUN_002bd478(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing) {
+            FUN_002bddc8(&self->m_aFires[i]);
+        }
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd478);
+#endif
+
+// 0x002bd4d8: CFireManager::IsAnyFireActive()
+extern "C" s32 FUN_002bd4d8(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire && self->m_aFires[i].m_pEntity != NULL) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x002bd520: CFireManager::FindNearestFire()
+#ifdef NON_MATCHING
+extern "C" CFire* FUN_002bd520(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithEntity) {
+    f32 minDist = 999999.0f;
+    s32 minIdx = -1;
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire) {
+            if (!bOnlyWithEntity || self->m_aFires[i].m_pEntity != NULL) {
+                f32 dx = self->m_aFires[i].m_vecPos.x - vecPos.x;
+                f32 dy = self->m_aFires[i].m_vecPos.y - vecPos.y;
+                f32 dist = sqrtf(dx * dx + dy * dy);
+                if (dist < minDist) {
+                    minDist = dist;
+                    minIdx = i;
+                }
+            }
+        }
+    }
+    *pDistance = minDist;
+    if (minIdx == -1) {
+        return NULL;
+    }
+    return &self->m_aFires[minIdx];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd520);
+#endif
+
+// 0x002bd608: CFireManager::FindFurthestFire_NeverMindFireMen()
+#ifdef NON_MATCHING
+extern "C" CFire* FUN_002bd608(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange) {
+    f32 maxDist = 0.0f;
+    s32 maxIdx = -1;
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing && !self->m_aFires[i].m_bIsScriptFire) {
+            f32 dx = self->m_aFires[i].m_vecPos.x - coords.x;
+            f32 dy = self->m_aFires[i].m_vecPos.y - coords.y;
+            f32 dist = sqrtf(dx * dx + dy * dy);
+            if (dist > minRange && dist < maxRange && dist > maxDist) {
+                maxDist = dist;
+                maxIdx = i;
+            }
+        }
+    }
+    if (maxIdx == -1) {
+        return NULL;
+    }
+    return &self->m_aFires[maxIdx];
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd608);
+#endif
+
+// 0x002bd6f0: CFireManager::StartFire(CVectorPad, f32, u8)
+#ifdef NON_MATCHING
+extern "C" void FUN_002bd6f0(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation) {
+    s32 idx = FUN_002bd438(self);
+    if (idx != -1) {
+        CFire* fire = &self->m_aFires[idx];
+        fire->m_bPropagationFlag = propagation;
+        fire->m_bAudioSet = 1;
+        fire->m_bIsOngoing = 1;
+        fire->m_bIsScriptFire = 0;
+        fire->m_vecPos = pos;
+        fire->m_nExtinguishTime = D_004CD104 + 10000;
+        fire->m_pEntity = NULL;
+        fire->m_pSource = NULL;
+        fire->m_nNextTimeToAddFlames = 0;
+        fire->m_nStartTime = D_004CD104 + 400;
+        FUN_002bdd68(fire);
+        fire->m_fStrength = size;
+        fire->m_bExtinguishedWithWater = 0;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd6f0);
+#endif
+
+// 0x002bd7c8: CFireManager::StartFire(CEntity*, CEntity*, f32, u8)
+#ifdef NON_MATCHING
+extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation) {
+    u8* ent = (u8*)entityOnFire;
+    u32 type = GetEntityType(entityOnFire);
+    if (type == 6) {
+        if (*(s32*)(ent + 0x6B0) != 0) {
+            return NULL;
+        }
+        if (!FUN_001fd9e0(entityOnFire)) {
+            return NULL;
+        }
+    } else if (type == 8) {
+        if (*(s8*)(ent + 0x1DE) < 1) {
+            return NULL;
+        }
+        if (*(s32*)(ent + 0x1C4) != 0) {
+            return NULL;
+        }
+    } else if (type == 4) {
+        if (*(s32*)(ent + 0x254) != 0) {
+            return NULL;
+        }
+        if (*(s32*)(ent + 0x354) == 0 && FUN_003f4848(ent + 0x3B0) > 0xE0) {
+            return NULL;
+        }
+    } else if (type == 0xE) {
+        u8* p = *(u8**)(ent + 0x160);
+        typedef s32 (*GetSubTypeFn)(void*);
+        s32 subType = (*(GetSubTypeFn*)(*(u8**)(p + 0x84) + 0x24))(p);
+        switch (subType) {
+        case 0:
+        case 1:
+            if (*(s32*)(ent + 0x178) != 0) {
+                return NULL;
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 8:
+        case 9:
+        case 10:
+        case 11: {
+            if (*(s32*)(ent + 0x170) != 0) {
+                return NULL;
+            }
+            u8* mi = *(u8**)(ent + 0x160);
+            u8* h = *(u8**)(mi + 0x78);
+            if (h == NULL) {
+                u32 id = *(u32*)(mi + 10);
+                u8 tmp[4];
+                h = (u8*)FUN_0038e9f8(mi, &id, tmp);
+                *(u8**)(mi + 0x78) = h;
+                *(u8*)(mi + 4) = tmp[0];
+            }
+            if (*(f32*)(h + 0x248) < 250.0f) {
+                u8* mi2 = *(u8**)(ent + 0x160);
+                u8* h2 = *(u8**)(mi2 + 0x78);
+                if (h2 == NULL) {
+                    u32 id = *(u32*)(mi2 + 10);
+                    u8 tmp[12];
+                    h2 = (u8*)FUN_0038e9f8(mi2, &id, tmp);
+                    *(u8**)(mi2 + 0x78) = h2;
+                    *(u8*)(mi2 + 4) = tmp[0];
+                }
+                if (*(s8*)(h2 + 0xC2) != 5) {
+                    return NULL;
+                }
+            }
+            break;
+        }
+        }
+    }
+
+    s32 idx = FUN_002bd438(self);
+    if (idx == -1) {
+        return NULL;
+    }
+
+    CFire* fire = &self->m_aFires[idx];
+    type = GetEntityType(entityOnFire);
+    if (type == 6) {
+        *(CFire**)(ent + 0x6B0) = fire;
+        if (entityOnFire != FUN_0024a430()) {
+            if (fleeFrom == NULL) {
+                f32 pos2d[2];
+                pos2d[0] = *(f32*)(ent + 0x30);
+                pos2d[1] = *(f32*)(ent + 0x34);
+                FUN_00205a68(entityOnFire, pos2d, 10000);
+                FUN_002185d0(entityOnFire, 0);
+            } else {
+                FUN_00205c20(entityOnFire, fleeFrom, 10000);
+            }
+            FUN_003bb4e0(entityOnFire, 0);
+            FUN_00218478(entityOnFire, 0);
+            *(u32*)(ent + 0x558) = D_004CD104 + 10000;
+            *(u64*)(ent + 0x1C8) &= ~0x40000000ULL;
+            FUN_001ef918(entityOnFire, 5);
+            typedef void (*SetPedStateFn)(CEntity*, s32);
+            (*(SetPedStateFn*)(*(u8**)(ent + 0x5C) + 0x80))(entityOnFire, 0);
+            FUN_00219340(entityOnFire, 0x20);
+        }
+        if (fleeFrom != NULL) {
+            s32 evType = (*(s32*)(ent + 0x550) == 6) ? 15 : 14;
+            FUN_002792c0(evType, 1, entityOnFire, fleeFrom, 10000);
+        }
+    } else if (type == 8) {
+        *(CFire**)(ent + 0x1C4) = fire;
+    } else if (type == 4) {
+        *(CFire**)(ent + 0x254) = fire;
+        s16 modelIdx = *(s16*)(ent + 0x56);
+        if (FUN_001a8100(modelIdx) || FUN_001a7e08(modelIdx)) {
+            FUN_0042aea8(entityOnFire);
+        }
+        if (fleeFrom != NULL) {
+            FUN_002792c0(16, 2, entityOnFire, fleeFrom, 10000);
+        }
+    } else if (type == 0xE) {
+        u8* p = *(u8**)(ent + 0x160);
+        typedef s32 (*GetSubTypeFn)(void*);
+        s32 subType = (*(GetSubTypeFn*)(*(u8**)(p + 0x84) + 0x24))(p);
+        if (subType >= 0) {
+            if (subType < 2) {
+                *(CFire**)(ent + 0x178) = fire;
+            } else if (subType < 4) {
+                *(CFire**)(ent + 0x170) = fire;
+            }
+        }
+    }
+
+    fire->m_bIsOngoing = 1;
+    fire->m_bExtinguishedWithWater = 0;
+    fire->m_bIsScriptFire = 0;
+    fire->m_vecPos = *(CVectorPad*)(ent + 0x30);
+
+    if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && FUN_0020c310(entityOnFire)) {
+        fire->m_nExtinguishTime = D_004CD104 + 0xD05;
+    } else if (GetEntityTypeShifted(entityOnFire) == 2) {
+        u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+        fire->m_nExtinguishTime = D_004CD104 + r + 4000;
+    } else {
+        u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
+        fire->m_nExtinguishTime = D_004CD104 + r + 10000;
+    }
+
+    fire->m_pEntity = entityOnFire;
+    fire->m_nStartTime = D_004CD104 + 400;
+    FUN_0036d480(entityOnFire, &fire->m_pEntity);
+    fire->m_pSource = fleeFrom;
+    if (fleeFrom != NULL) {
+        FUN_0036d480(fleeFrom, &fire->m_pSource);
+    }
+    FUN_002bdd68(fire);
+    fire->m_fStrength = strength;
+    fire->m_bPropagationFlag = propagation;
+    fire->m_bAudioSet = 1;
+    fire->m_nNextTimeToAddFlames = 0;
+    return fire;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd7c8);
+#endif
+
+// 0x002bdd68: CFire::ReportThisFire()
+extern "C" void FUN_002bdd68(CFire* self) {
+    D_0051D7D0.m_nTotalFires++;
+    CVectorPad pos = self->m_vecPos;
+    FUN_002794d8(7, &pos, 1000);
+}
+
+// 0x002bddc8: CFire::ProcessFire()
+#ifdef NON_MATCHING
+extern "C" void FUN_002bddc8(CFire* self) {
+    self->m_fWaterExtinguishCountdown += D_004CD110 * 0.002f;
+    if (self->m_fWaterExtinguishCountdown > 1.0f) {
+        self->m_fWaterExtinguishCountdown = 1.0f;
+    }
+
+    if (self->m_pEntity != NULL) {
+        u8* ent = (u8*)self->m_pEntity;
+        self->m_vecPos = *(CVectorPad*)(ent + 0x30);
+        u32 type = GetEntityType(self->m_pEntity);
+        u32 shifted = GetEntityTypeShifted(self->m_pEntity);
+        if (shifted == 3) {
+            if ((*(u64*)(ent + 0xE8) >> 40) & 1) {
+                CVectorPad pos = self->m_vecPos;
+                FUN_002be8d0(self);
+                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                CVectorPad dir;
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.2f;
+                FUN_001e9040(0.5f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.1f;
+                FUN_001e9040(0.8f, 0x1F, &pos, &dir, 0, NULL, 0, 0, 0);
+                return;
+            }
+            if (*(CFire**)(ent + 0x6B0) != self) {
+                FUN_002be8d0(self);
+                return;
+            }
+            if (*(s32*)(ent + 0x8D4) != 4) {
+                self->m_vecPos.z -= 1.0f;
+            }
+            u8* veh;
+            if (FUN_00219d50(self->m_pEntity) && (veh = *(u8**)(ent + 0x480)) != NULL) {
+                if (*(s32*)(veh + 0x354) == 0) {
+                    *(f32*)(veh + 0x27C) = 75.0f;
+                }
+            } else {
+                if (self->m_pEntity == FUN_0024a430()) {
+                    FUN_001d7940(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0);
+                } else {
+                    if (FUN_001d7940(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, 0, 0, 0)) {
+                        *(u64*)(ent + 0x48) |= 0x200000ULL;
+                    }
+                }
+            }
+        } else if (shifted == 2) {
+            if (*(CFire**)(ent + 0x254) != self) {
+                FUN_002be8d0(self);
+                return;
+            }
+            if (!self->m_bIsScriptFire) {
+                CVectorPad zero;
+                zero.x = 0.0f;
+                zero.y = 0.0f;
+                zero.z = 0.0f;
+                FUN_003e80a0(D_004CD110 * 1.2f, self->m_pEntity, self->m_pSource, 0x21, &zero);
+            }
+        } else if (type == 8) {
+            if (*(CFire**)(ent + 0x1C4) != self) {
+                FUN_002be8d0(self);
+                return;
+            }
+            if (!self->m_bIsScriptFire && !(*(u64*)(ent + 0x48) & 0x8000000ULL)) {
+                FUN_00132f30(D_004CD110 + D_004CD110, self->m_pEntity, 1);
+            }
+        }
+    }
+
+    if (FUN_0024a2d0() == NULL) {
+        CEntity* player = FUN_0024a430();
+        if (*(s32*)((u8*)player + 0x6B0) == 0 && !(*(u64*)((u8*)player + 0x48) & 0x8000000ULL)) {
+            u8* p = (u8*)FUN_0024a430();
+            CVectorPad diff;
+            diff.x = *(f32*)(p + 0x30) - self->m_vecPos.x;
+            diff.y = *(f32*)(p + 0x34) - self->m_vecPos.y;
+            diff.z = *(f32*)(p + 0x38) - self->m_vecPos.z;
+            if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 2.0f) {
+                FUN_00237fc8(FUN_0024a430());
+                FUN_002bd7c8(&D_0051D7D0, FUN_0024a430(), self->m_pSource, 0.8f, 1);
+            }
+        }
+    }
+
+    if (D_004CD104 > self->m_nNextTimeToAddFlames) {
+        u32 delay = 400;
+        if (self->m_fWaterExtinguishCountdown >= 0.3f) {
+            delay = (self->m_fWaterExtinguishCountdown >= 0.7f) ? 80 : 200;
+        }
+        self->m_nNextTimeToAddFlames = D_004CD104 + delay;
+
+        CVectorPad firePos = self->m_vecPos;
+        f32 strength = self->m_fStrength;
+        CEntity* entPtr = self->m_pEntity;
+        if (entPtr != NULL && GetEntityType(entPtr) == 4) {
+            f32* m = (f32*)entPtr;
+            s32 modelIdx = *(s16*)((u8*)entPtr + 0x56);
+            if (modelIdx == 0xC6) {
+                CVectorPad off;
+                off.x = 0.0f;
+                off.y = -1.0f;
+                off.z = 0.0f;
+                firePos.x = m[0] * off.x + m[4] * off.y + m[12];
+                firePos.y = m[1] * off.x + m[5] * off.y + m[13];
+                firePos.z = m[2] * off.x + m[6] * off.y + m[14] + 0.15f;
+            } else if (modelIdx == 0xDE) {
+                CVectorPad off;
+                off.x = 0.0f;
+                off.y = 2.7f;
+                off.z = 1.0f;
+                firePos.x = m[0] * off.x + m[4] * off.y + m[8] * off.z + m[12];
+                firePos.y = m[1] * off.x + m[5] * off.y + m[9] * off.z + m[13];
+                firePos.z = m[2] * off.x + m[6] * off.y + m[10] * off.z + m[14] + 0.15f;
+            } else if (*(s32*)((u8*)entPtr + 0x354) != 0) {
+                if (*(s32*)((u8*)entPtr + 0x354) == 4) {
+                    CVectorPad off;
+                    off.x = 0.0f;
+                    off.y = -0.5f;
+                    off.z = 1.0f;
+                    firePos.x = m[0] * off.x + m[4] * off.y + m[8] * off.z + m[12];
+                    firePos.y = m[1] * off.x + m[5] * off.y + m[9] * off.z + m[13];
+                    firePos.z = m[2] * off.x + m[6] * off.y + m[10] * off.z + m[14] + 0.15f;
+                }
+            } else {
+                u8* mi = (modelIdx < D_004CD10C) ? ((u8**)D_00486518)[modelIdx] : NULL;
+                f32 hx = *(f32*)(mi + 0x60);
+                f32 hy = *(f32*)(mi + 0x64);
+                f32 hz = *(f32*)(mi + 0x68);
+                f32* mat = (f32*)self->m_pEntity;
+                firePos.x = mat[0] * hx + mat[4] * hy + mat[8] * hz + mat[12];
+                firePos.y = mat[1] * hx + mat[5] * hy + mat[9] * hz + mat[13];
+                firePos.z = mat[2] * hx + mat[6] * hy + mat[10] * hz + mat[14] + 0.15f;
+            }
+        }
+
+        f32 minZ = strength * 0.0125f;
+        f32 maxZ = strength * 0.1f;
+        CVectorPad dir;
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = minZ + (maxZ - minZ) * FUN_004080b8();
+        FUN_001e9040(strength, 0x1B, &firePos, &dir, 0, NULL, 0, 0, 0);
+
+        f32 maxOff = strength * 0.625f;
+        f32 minOff = -strength * 0.625f;
+        f32 span = maxOff - minOff;
+        CVectorPad smokePos = firePos;
+        smokePos.x += minOff + span * FUN_004080b8();
+        smokePos.y += minOff + span * FUN_004080b8();
+        smokePos.z += maxOff + (strength * 2.5f - maxOff) * FUN_004080b8();
+        CVectorPad smokeDir;
+        smokeDir.x = 0.0f;
+        smokeDir.y = 0.0f;
+        smokeDir.z = 0.0f;
+        FUN_001e9040(0.3f, 0x39, &firePos, &smokeDir, 0, NULL, 0, 0, 0);
+    }
+
+    if (D_004CD104 < self->m_nExtinguishTime || self->m_bIsScriptFire) {
+        if (D_004CD104 > self->m_nStartTime) {
+            self->m_nStartTime = D_004CD104 + 400;
+        }
+        s16 randNum = (s16)(FUN_00408058() & 0x7F);
+        CVectorPad lightPos = self->m_vecPos;
+        lightPos.z += 5.0f;
+        if (self->m_pEntity == NULL && !self->m_bUnk04) {
+            u8 c = (u8)(randNum >> 1);
+            FUN_003899b0(7.0f, 0.0f, 0.0f, -7.0f, 10.0f, 1.0f, 40.0f, 0, self, 2, D_0048917C, &lightPos, 0, c, c, 0);
+        }
+        f32 col = (f32)randNum * 0.0078125f;
+        CVectorPad pos = self->m_vecPos;
+        CVectorPad dir;
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 0.0f;
+        FUN_0040e1d0(12.0f, col, col, 0.0f, 0, &pos, &dir, 0, 0);
+    } else {
+        FUN_002be8d0(self);
+    }
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bddc8);
+#endif
+
+// 0x002be8d0: CFire::Extinguish()
+#ifdef NON_MATCHING
+extern "C" void FUN_002be8d0(CFire* self) {
+    if (!self->m_bIsOngoing) {
+        return;
+    }
+    if (!self->m_bIsScriptFire) {
+        D_0051D7D0.m_nTotalFires--;
+    }
+    self->m_nExtinguishTime = 0;
+    self->m_bIsOngoing = 0;
+    self->m_bExtinguishedWithWater = 0;
+    if (self->m_pEntity == NULL) {
+        return;
+    }
+    u8* ent = (u8*)self->m_pEntity;
+    u32 shifted = GetEntityTypeShifted(self->m_pEntity);
+    if (shifted == 3) {
+        if (FUN_001fdae0(self->m_pEntity) && *(s32*)(ent + 0x8C4) != 0x37) {
+            if (*(s32*)(ent + 0x8C4) == 0x2D) {
+                *(u32*)(ent + 0x6B0) = 0;
+            } else if (FUN_0020c310(self->m_pEntity)) {
+                FUN_00201ef0(self->m_pEntity);
+                *(u32*)(ent + 0x6B0) = 0;
+            } else {
+                FUN_002190c0(self->m_pEntity, 0);
+                FUN_00206568(self->m_pEntity, 0);
+                FUN_0020ed50(self->m_pEntity, 0x14, 0, 0, 0);
+                *(u32*)(ent + 0x6B0) = 0;
+            }
+        } else {
+            *(u32*)(ent + 0x6B0) = 0;
+        }
+    } else if (shifted == 2) {
+        *(u32*)(ent + 0x254) = 0;
+    } else if (GetEntityType(self->m_pEntity) == 8) {
+        *(u32*)(ent + 0x1C4) = 0;
+    }
+    self->m_pEntity = NULL;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002be8d0);
+#endif
+
+// 0x002be9f8: CFireManager::ExtinguishPoint()
+#ifdef NON_MATCHING
+extern "C" void FUN_002be9f8(CFireManager* self, const CVector& point, f32 range) {
+    f32 rangeSq = range * range;
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing) {
+            f32 dx = point.x - self->m_aFires[i].m_vecPos.x;
+            f32 dy = point.y - self->m_aFires[i].m_vecPos.y;
+            f32 dz = point.z - self->m_aFires[i].m_vecPos.z;
+            if (dx * dx + dy * dy + dz * dz < rangeSq) {
+                FUN_002be8d0(&self->m_aFires[i]);
+            }
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002be9f8);
+#endif
+
+// 0x002beab8: CFireManager::ExtinguishPointWithWater()
+#ifdef NON_MATCHING
+extern "C" s32 FUN_002beab8(CFireManager* self, const CVector& point, f32 range) {
+    f32 rangeSq = range * range;
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing) {
+            CVectorPad pos = self->m_aFires[i].m_vecPos;
+            f32 dx = point.x - pos.x;
+            f32 dy = point.y - pos.y;
+            f32 dz = point.z - pos.z;
+            if (dx * dx + dy * dy + dz * dz < rangeSq) {
+                u32 rgba = 0x5AF0D2D2;
+                self->m_aFires[i].m_fWaterExtinguishCountdown -= D_004CD110 * 0.012f;
+                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                CVectorPad dir;
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.1f;
+                FUN_001e9078(1.2f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.05f;
+                FUN_001e9078(1.4f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                pos.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.015f;
+                pos.z += (f32)(u8)FUN_00408058() * 0.005f;
+                dir.x = 0.0f;
+                dir.y = 0.0f;
+                dir.z = 0.15f;
+                FUN_001e9078(1.0f, 0x1C, &pos, &dir, 0, &rgba, 0, 0, 0);
+                self->m_aFires[i].m_bExtinguishedWithWater = 1;
+                if (self->m_aFires[i].m_fWaterExtinguishCountdown < 0.0f) {
+                    FUN_002be8d0(&self->m_aFires[i]);
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002beab8);
+#endif
+
+// 0x002bee00: CFireManager::StartScriptFire()
+#ifdef NON_MATCHING
+extern "C" s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) {
+    u8* ent = (u8*)target;
+    if (target != NULL) {
+        u32 type = GetEntityType(target);
+        if (type == 6) {
+            if (*(CFire**)(ent + 0x6B0) != NULL) {
+                FUN_002be8d0(*(CFire**)(ent + 0x6B0));
+            }
+        } else if (type == 4) {
+            if (*(CFire**)(ent + 0x254) != NULL) {
+                FUN_002be8d0(*(CFire**)(ent + 0x254));
+            }
+            if (*(s32*)(ent + 0x354) == 0 && FUN_003f4848(ent + 0x3B0) > 0xE0) {
+                FUN_003f4828(ent + 0x3B0, 0xD7);
+            }
+        }
+    }
+
+    s32 idx = FUN_002bd438(self);
+    CFire* fire = &self->m_aFires[idx];
+    fire->m_bPropagationFlag = propagation;
+    fire->m_bIsOngoing = 1;
+    fire->m_bIsScriptFire = 1;
+    fire->m_bAudioSet = 1;
+    fire->m_vecPos = pos;
+    fire->m_pEntity = target;
+    fire->m_bExtinguishedWithWater = 0;
+    fire->m_nStartTime = D_004CD104 + 400;
+    if (target != NULL) {
+        FUN_0036d480(target, &fire->m_pEntity);
+    }
+    fire->m_fStrength = strength;
+    fire->m_fWaterExtinguishCountdown = 1.0f;
+    fire->m_pSource = NULL;
+    fire->m_nNextTimeToAddFlames = 0;
+
+    if (target != NULL) {
+        u32 type = GetEntityType(target);
+        if (type == 6) {
+            *(CFire**)(ent + 0x6B0) = fire;
+            if (target != FUN_0024a430()) {
+                f32 pos2d[2];
+                pos2d[0] = *(f32*)(ent + 0x30);
+                pos2d[1] = *(f32*)(ent + 0x34);
+                FUN_00205a68(target, pos2d, 10000);
+                typedef void (*SetPedStateFn)(CEntity*, s32);
+                (*(SetPedStateFn*)(*(u8**)(ent + 0x5C) + 0x80))(target, 0);
+                FUN_00219340(target, 0x20);
+                fire->m_bUnk04 = 1;
+            }
+        } else if (type == 4) {
+            *(CFire**)(ent + 0x254) = fire;
+        }
+    }
+    return idx;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bee00);
+#endif
+
+// 0x002bf020: CFireManager::IsScriptFireExtinguish()
+extern "C" bool FUN_002bf020(CFireManager* self, s16 index) {
+    return !self->m_aFires[index].m_bIsOngoing;
+}
+
+// 0x002bf038: CFireManager::RemoveScriptFire()
+extern "C" void FUN_002bf038(CFireManager* self, s16 index) {
+    FUN_002be8d0(&self->m_aFires[index]);
+    self->m_aFires[index].m_bIsScriptFire = 0;
+}
+
+// 0x002bf080: CFireManager::RemoveAllScriptFires()
+extern "C" void FUN_002bf080(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsScriptFire) {
+            FUN_002be8d0(&self->m_aFires[i]);
+            self->m_aFires[i].m_bIsScriptFire = 0;
+        }
+    }
+}
+
+// 0x002bf0e0: CFireManager::ExtinguishAllFires()
+extern "C" void FUN_002bf0e0(CFireManager* self) {
+    for (s32 i = 0; i < 40; i++) {
+        if (self->m_aFires[i].m_bIsOngoing) {
+            FUN_002be8d0(&self->m_aFires[i]);
+        }
+    }
+}
+
+// 0x002bf140
+extern "C" void FUN_002bf140(s32 a0, s32 a1) {
+    if (a1 == 0xFFFF && a0 != 0) {
+        FUN_002bd3d0(&D_0051D7D0);
+        D_0051E1E0 = 0;
+        D_0072A590 = D_004B25D0;
+    }
+}
+
+// 0x002bf188
+extern "C" void FUN_002bf188() {
+    FUN_002bf140(1, 0xFFFF);
+}
+
+// 0x002bf1a8
+#ifdef NON_MATCHING
+extern "C" CRect* FUN_002bf1a8(CRect* r) {
+    r->bottom = 1000000.0f;
+    r->top = -1000000.0f;
+    r->left = 1000000.0f;
+    r->right = -1000000.0f;
+    return r;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bf1a8);
+#endif
+
+// 0x002bf1d8
+extern "C" CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top) {
+    r->left = left;
+    r->bottom = bottom;
+    r->right = right;
+    r->top = top;
+    return r;
+}
+
+INCLUDE_ASM("asm/nonmatchings/fire", func_002BF1F0);
