@@ -19,6 +19,17 @@ struct CPathNode {
         if (z < 0) fz -= 100.0f;
         return fz;
     }
+    inline CVectorPad GetPos() const {
+        f32 fx = (f32)x * 0.125f;
+        f32 fy = (f32)y * 0.125f;
+        f32 fz = (f32)z;
+        if (z < 0) fz -= 100.0f;
+        CVectorPad v;
+        v.x = fx;
+        v.y = fy;
+        v.z = fz;
+        return v;
+    }
     inline u32 NumLinks() const { return m_flags & 0xF; }
 };
 
@@ -33,7 +44,7 @@ struct CPathLinkInfo {
     CPathNode* node2;     /* 0x08 */
     u16 node1Idx;         /* 0x0C */
     u16 node2Idx;         /* 0x0E */
-    s16 linkIdx;          /* 0x10 */
+    u16 linkIdx;          /* 0x10 */
     u16 pad;              /* 0x12 */
 };
 

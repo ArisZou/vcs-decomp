@@ -16,6 +16,7 @@ struct CVectorPad {
     f32 pad;
 
     inline CVectorPad() {}
+    inline CVectorPad(f32 x_, f32 y_, f32 z_) : x(x_), y(y_), z(z_) {}
     inline CVectorPad(const CVectorPad& other)
         : x(other.x), y(other.y), z(other.z), pad(other.pad) {}
 };

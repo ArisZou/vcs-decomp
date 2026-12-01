@@ -40,48 +40,42 @@ void FUN_0011ca80(void* a, void* b);
 s32 FUN_0011cc78(void* a, void* b);
 void FUN_0011cbd8(void* a, void* b);
 
-#ifdef NON_MATCHING
 u8 FUN_00266b70(CCarPathLink* link) {
     CPathLinkInfo info;
-    u16 buf[16];
+    u16 buf[8];
     FUN_0026a2b0(D_00487490, link, buf, &info);
     u8 w1 = info.node1->m_width;
     u8 w2 = info.node2->m_width;
-    if (w2 < w1) {
-        w2 = w1;
-    }
-    return w2;
+    return (w2 < w1) ? w1 : w2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266b70);
-#endif
 
 #ifdef NON_MATCHING
 CVectorPad FUN_00266bc0(CCarPathLink* link) {
     CPathLinkInfo info;
-    u8 buf[0x40];
-    FUN_0026a2b0(D_00487490, link, (u16*)buf, &info);
-    CPathNode* n1 = info.node1;
-    CPathNode* n2 = info.node2;
-    f32 z1 = n1->GetZ();
-    f32 z2 = n2->GetZ();
+    u16 buf[8];
+    FUN_0026a2b0(D_00487490, link, buf, &info);
+    CVectorPad p1 = info.node1->GetPos();
+    CVectorPad p2 = info.node2->GetPos();
     CVectorPad res;
-    res.x = (n1->GetX() + n2->GetX()) * 0.5f;
-    res.y = (n1->GetY() + n2->GetY()) * 0.5f;
-    res.z = (z1 + z2) * 0.5f;
+    res.x = (p1.x + p2.x) * 0.5f;
+    res.y = (p1.y + p2.y) * 0.5f;
+    res.z = (p1.z + p2.z) * 0.5f;
     return res;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266bc0);
 #endif
 
 #ifdef NON_MATCHING
 void FUN_00266cf0(CCarPathLink* link, s8* outX, s8* outY) {
     CPathLinkInfo info;
-    u8 buf[0x40];
-    FUN_0026a2b0(D_00487490, link, (u16*)buf, &info);
-    f32 dx = info.node1->GetX() - info.node2->GetX();
-    f32 dy = info.node1->GetY() - info.node2->GetY();
+    u16 buf[8];
+    FUN_0026a2b0(D_00487490, link, buf, &info);
+    CVectorPad p2 = info.node2->GetPos();
+    CVectorPad p1 = info.node1->GetPos();
+    f32 dx = p1.x - p2.x;
+    f32 dy = p1.y - p2.y;
     f32 len = sqrtf(dx * dx + dy * dy);
     if (len == 0.0f) {
         len = 1.0f;
@@ -168,22 +162,23 @@ void FUN_00266e80(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266e80);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00267208(CPathFind* paths, CVectorPad* pos, CPathNode** nodes, s16* pNumNodes) {
-    s16 n = *pNumNodes;
-    if (n > 1) {
-        if ((nodes[0]->GetX() - pos->x) * (nodes[1]->GetX() - pos->x) +
-            (nodes[0]->GetY() - pos->y) * (nodes[1]->GetY() - pos->y) < 0.0f) {
-            *pNumNodes = n - 1;
-            for (s32 i = 0; i < *pNumNodes; i++) {
+    if (*pNumNodes > 1) {
+        CVectorPad p0;
+        p0.x = nodes[0]->GetX();
+        p0.y = nodes[0]->GetY();
+        CVectorPad p1;
+        p1.x = nodes[1]->GetX();
+        p1.y = nodes[1]->GetY();
+        if ((p0.x - pos->x) * (p1.x - pos->x) +
+            (p0.y - pos->y) * (p1.y - pos->y) < 0.0f) {
+            (*pNumNodes)--;
+            for (s16 i = 0; i < *pNumNodes; i++) {
                 nodes[i] = nodes[i + 1];
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00267208);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00267308(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode** lastNode, CPathNode** nextNode, u8 curDir, u8* nextDir, s32 extra) {
@@ -288,6 +283,7 @@ found:
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00267308);
 #endif
 
@@ -382,42 +378,46 @@ s32 FUN_00267928(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f32 angleLimit
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00267928);
 #endif
 
+static inline CVectorPad VecSub(const f32* a, const f32* b) {
+    return CVectorPad(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 #ifdef NON_MATCHING
 s32 FUN_00267e98(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2) {
-    f32 p1y = p1[1];
-    f32 p1x = p1[0];
-    f32 dy = p2[1] - p1y;
-    f32 dx = p2[0] - p1x;
-    f32 p1z = p1[2];
-    f32 dz = p2[2] - p1z;
-    f32 len = sqrtf(dx * dx + dy * dy + dz * dz);
-    if (len != 0.0f) {
-        f32 invLen = 1.0f / len;
-        f32 proj = dx * invLen * (center[0] - p1x) +
-                   dy * invLen * (center[1] - p1y) +
-                   dz * invLen * (center[2] - p1z);
-        if (proj >= 0.0f) {
-            f32 rx = center[0] - (p1x + proj * dx * invLen);
-            f32 ry = center[1] - (p1y + proj * dy * invLen);
-            f32 rz = center[2] - (p1z + proj * dz * invLen);
-            f32 dist = sqrtf(rx * rx + ry * ry + rz * rz);
-            f32 disc = radius * radius - dist * dist;
-            if (disc >= 0.0f) {
-                f32 half = sqrtf(disc);
-                f32 t2 = proj + half;
-                *outT1 = proj - half;
-                *outT2 = t2;
-                if (len < t2) {
-                    *outT2 = len;
-                }
-                if (*outT1 < 0.0f) {
-                    *outT1 = 0.0f;
-                }
-                *outT1 *= invLen;
-                *outT2 *= invLen;
-                return 1;
-            }
+    CVectorPad diff = VecSub(p2, p1);
+    f32 len = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    if (len == 0.0f) {
+        return 0;
+    }
+    f32 invLen = 1.0f / len;
+    CVectorPad toCenter = VecSub(center, p1);
+    diff.x *= invLen;
+    diff.y *= invLen;
+    diff.z *= invLen;
+    f32 proj = diff.x * toCenter.x + diff.y * toCenter.y + diff.z * toCenter.z;
+    if (proj < 0.0f) {
+        return 0;
+    }
+    CVectorPad closest(p1[0] + proj * diff.x, p1[1] + proj * diff.y, p1[2] + proj * diff.z);
+    f32 rx = center[0] - closest.x;
+    f32 ry = center[1] - closest.y;
+    f32 rz = center[2] - closest.z;
+    f32 dist = sqrtf(rx * rx + ry * ry + rz * rz);
+    f32 disc = radius * radius - dist * dist;
+    if (disc >= 0.0f) {
+        f32 half = sqrtf(disc);
+        f32 t2 = proj + half;
+        *outT1 = proj - half;
+        *outT2 = t2;
+        if (len < t2) {
+            *outT2 = len;
         }
+        if (*outT1 < 0.0f) {
+            *outT1 = 0.0f;
+        }
+        *outT1 *= invLen;
+        *outT2 *= invLen;
+        return 1;
     }
     return 0;
 }
@@ -531,18 +531,18 @@ void FUN_00268750(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* 
     s32 x2 = (s32)((pos->x + dist) * 0.0125f + 30.0f);
     s32 y1 = (s32)((pos->y - dist) * 0.0125f + 25.0f);
     s32 y2 = (s32)((pos->y + dist) * 0.0125f + 25.0f);
-    if (x1 > 0x31) x1 = 0x31;
-    if (x2 > 0x31) x2 = 0x31;
-    if (y1 > 0x31) y1 = 0x31;
-    if (y2 > 0x31) y2 = 0x31;
-    if (y1 < 0) y1 = 0;
-    if (x2 < 0) x2 = 0;
-    if (x1 < 0) x1 = 0;
-    if (y2 < 0) y2 = 0;
-    if (x1 < 1) x1 = 0;
-    if (y2 > 0x30) y2 = 0x31;
-    if (y1 < 1) y1 = 0;
-    if (x2 > 0x30) x2 = 0x31;
+    x1 = (x1 > 0x31) ? 0x31 : x1;
+    x2 = (x2 > 0x31) ? 0x31 : x2;
+    y1 = (y1 > 0x31) ? 0x31 : y1;
+    y2 = (y2 > 0x31) ? 0x31 : y2;
+    y1 = (y1 < 0) ? 0 : y1;
+    x2 = (x2 < 0) ? 0 : x2;
+    x1 = (x1 < 0) ? 0 : x1;
+    y2 = (y2 < 0) ? 0 : y2;
+    if (x1 <= 0) x1 = 0;
+    if (y2 >= 0x31) y2 = 0x31;
+    if (y1 <= 0) y1 = 0;
+    if (x2 >= 0x31) x2 = 0x31;
     outRect[0] = (f32)x1;
     outRect[3] = (f32)y1;
     outRect[2] = (f32)x2;
@@ -862,8 +862,10 @@ f32 FUN_0026a0d8(CPathFind* paths, s32 nodeIdx) {
         return 0.0f;
     }
     CPathNode* next = &paths->m_pathNodes[paths->m_connections[node->m_firstLink] & 0x3FFF];
-    f32 dx = next->GetX() - node->GetX();
-    f32 dy = next->GetY() - node->GetY();
+    CVectorPad p1 = next->GetPos();
+    CVectorPad p2 = node->GetPos();
+    f32 dx = p1.x - p2.x;
+    f32 dy = p1.y - p2.y;
     f32 lenSq = dx * dx + dy * dy;
     f32 nx = 1.0f;
     if (lenSq > 0.0f) {
@@ -884,16 +886,16 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a0d8);
 #ifdef NON_MATCHING
 void FUN_0026a2b0(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info) {
     info->link = link;
-    info->linkIdx = (s16)(link - paths->m_carPathLinks);
+    info->linkIdx = (u16)(link - paths->m_carPathLinks);
     info->node1Idx = link->m_attachedToNode & 0x3FFF;
-    info->node1 = &paths->m_pathNodes[info->node1Idx];
+    CPathNode* node1 = &paths->m_pathNodes[info->node1Idx];
+    info->node1 = node1;
     *outIdx = 0;
-    while (*outIdx < info->node1->NumLinks()) {
-        s32 idx = info->node1->m_firstLink + *outIdx;
+    while (*outIdx < node1->NumLinks()) {
+        s32 idx = node1->m_firstLink + *outIdx;
         if (paths->m_carPathConnections[idx] == info->linkIdx) {
-            u16 n2 = paths->m_connections[idx] & 0x3FFF;
-            info->node2Idx = n2;
-            info->node2 = &paths->m_pathNodes[n2];
+            info->node2Idx = paths->m_connections[idx] & 0x3FFF;
+            info->node2 = &paths->m_pathNodes[info->node2Idx];
             return;
         }
         (*outIdx)++;
@@ -908,15 +910,10 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a2b0);
 #ifdef NON_MATCHING
 void FUN_0026a388(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
     for (s32 i = 0; i < paths->m_numCarPathNodes; i++) {
-        CPathNode* node = &paths->m_pathNodes[i];
-        f32 z = node->GetZ();
-        f32 x = node->GetX();
-        if (x1 <= x && x <= x2) {
-            f32 y = node->GetY();
-            if (y1 <= y && y <= y2 && z1 <= z && z <= z2) {
-                if (((node->m_flags >> 5) & 1) != (disable & 0xFFFF)) {
-                    FUN_0026ab80(paths, i, disable);
-                }
+        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
+            if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
+                FUN_0026ab80(paths, i, disable);
             }
         }
     }
@@ -928,15 +925,10 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a388);
 #ifdef NON_MATCHING
 void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
     for (s32 i = paths->m_numCarPathNodes; i < paths->m_numPathNodes; i++) {
-        CPathNode* node = &paths->m_pathNodes[i];
-        f32 z = node->GetZ();
-        f32 x = node->GetX();
-        if (x1 <= x && x <= x2) {
-            f32 y = node->GetY();
-            if (y1 <= y && y <= y2 && z1 <= z && z <= z2) {
-                if (((node->m_flags >> 5) & 1) != (disable & 0xFFFF)) {
-                    FUN_0026ab80(paths, i, disable);
-                }
+        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
+            if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
+                FUN_0026ab80(paths, i, disable);
             }
         }
     }
@@ -1008,9 +1000,8 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a6e0);
 
 #ifdef NON_MATCHING
 void FUN_0026ab80(CPathFind* paths, s32 nodeIdx, u32 disable) {
-    CPathNode* node = &paths->m_pathNodes[nodeIdx];
-    node->m_flags = (node->m_flags & 0xFFDF) | (u16)((disable & 1) << 5);
-    if (node->NumLinks() < 3) {
+    paths->m_pathNodes[nodeIdx].m_flags = (paths->m_pathNodes[nodeIdx].m_flags & 0xFFDF) | (u16)((disable & 1) << 5);
+    if (paths->m_pathNodes[nodeIdx].NumLinks() < 3) {
         for (s32 i = 0; i < (s32)paths->m_pathNodes[nodeIdx].NumLinks(); i++) {
             u32 nextIdx = paths->m_connections[paths->m_pathNodes[nodeIdx].m_firstLink + i] & 0x3FFF;
             u16 flags = paths->m_pathNodes[nextIdx].m_flags;
@@ -1027,15 +1018,10 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ab80);
 #ifdef NON_MATCHING
 void FUN_0026ac98(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths) {
     for (s32 i = 0; i < paths->m_numCarPathNodes; i++) {
-        CPathNode* node = &paths->m_pathNodes[i];
-        f32 z = node->GetZ();
-        f32 x = node->GetX();
-        if (x1 <= x && x <= x2) {
-            f32 y = node->GetY();
-            if (y1 <= y && y <= y2 && z1 <= z && z <= z2) {
-                if ((node->m_flags & 0x40) == 0) {
-                    FUN_0026ae20(paths, i);
-                }
+        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
+            if ((paths->m_pathNodes[i].m_flags & 0x40) == 0) {
+                FUN_0026ae20(paths, i);
             }
         }
     }
@@ -1046,9 +1032,8 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ac98);
 
 #ifdef NON_MATCHING
 void FUN_0026ae20(CPathFind* paths, s32 nodeIdx) {
-    CPathNode* node = &paths->m_pathNodes[nodeIdx];
-    node->m_flags |= 0x40;
-    if (node->NumLinks() < 3) {
+    paths->m_pathNodes[nodeIdx].m_flags |= 0x40;
+    if (paths->m_pathNodes[nodeIdx].NumLinks() < 3) {
         for (s32 i = 0; i < (s32)paths->m_pathNodes[nodeIdx].NumLinks(); i++) {
             u32 nextIdx = paths->m_connections[paths->m_pathNodes[nodeIdx].m_firstLink + i] & 0x3FFF;
             u16 flags = paths->m_pathNodes[nextIdx].m_flags;
@@ -1064,11 +1049,17 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ae20);
 
 #ifdef NON_MATCHING
 bool FUN_0026af18(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
+    s32 numLinks = node1->NumLinks();
+    if (numLinks == 0) {
+        return false;
+    }
     u16* conns = &paths->m_connections[node1->m_firstLink];
-    for (s32 i = 0; i < (s32)node1->NumLinks(); i++) {
-        if (&paths->m_pathNodes[conns[i] & 0x3FFF] == node2) {
-            return ((conns[i] >> 14) & 1) != 0;
+    for (s16 i = 0; i < numLinks; i++) {
+        u16 c = *conns;
+        if (&paths->m_pathNodes[c & 0x3FFF] == node2) {
+            return (c >> 14) & 1;
         }
+        conns++;
     }
     return false;
 }
@@ -1088,18 +1079,19 @@ s32 FUN_0026af98(u8* veh) {
     }
     s16 nextNode = *(s16*)(veh + 0x1AC);
     if (nextNode != 0) {
-        CPathNode* n = &D_00487490->m_pathNodes[curNode];
-        u32 numLinks = n->NumLinks();
-        s32 i = 0;
-        u16* conns = &D_00487490->m_connections[n->m_firstLink];
-        for (; i < (s32)numLinks; i++) {
-            if ((conns[i] & 0x3FFF) == nextNode) {
-                break;
+        s16 i = 0;
+        u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
+        if (numLinks != 0) {
+            u16* conns = &D_00487490->m_connections[D_00487490->m_pathNodes[curNode].m_firstLink];
+            for (; i < (s32)numLinks; i++) {
+                if ((*conns & 0x3FFF) == nextNode) {
+                    break;
+                }
+                conns++;
             }
         }
-        n = &D_00487490->m_pathNodes[curNode];
-        if (i < (s32)n->NumLinks()) {
-            s16 linkIdx = D_00487490->m_carPathConnections[n->m_firstLink + i];
+        if (i < (s32)D_00487490->m_pathNodes[curNode].NumLinks()) {
+            s16 linkIdx = D_00487490->m_carPathConnections[D_00487490->m_pathNodes[curNode].m_firstLink + i];
             if ((D_00487490->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
                 return 1;
             }
@@ -1107,18 +1099,19 @@ s32 FUN_0026af98(u8* veh) {
     }
     s16 prevNode = *(s16*)(veh + 0x1A0);
     if (prevNode != 0) {
-        CPathNode* n = &D_00487490->m_pathNodes[curNode];
-        u32 numLinks = n->NumLinks();
-        s32 i = 0;
-        u16* conns = &D_00487490->m_connections[n->m_firstLink];
-        for (; i < (s32)numLinks; i++) {
-            if ((conns[i] & 0x3FFF) == prevNode) {
-                break;
+        s16 i = 0;
+        u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
+        if (numLinks != 0) {
+            u16* conns = &D_00487490->m_connections[D_00487490->m_pathNodes[curNode].m_firstLink];
+            for (; i < (s32)numLinks; i++) {
+                if ((*conns & 0x3FFF) == prevNode) {
+                    break;
+                }
+                conns++;
             }
         }
-        n = &D_00487490->m_pathNodes[curNode];
-        if (i < (s32)n->NumLinks()) {
-            s16 linkIdx = D_00487490->m_carPathConnections[n->m_firstLink + i];
+        if (i < (s32)D_00487490->m_pathNodes[curNode].NumLinks()) {
+            s16 linkIdx = D_00487490->m_carPathConnections[D_00487490->m_pathNodes[curNode].m_firstLink + i];
             if ((D_00487490->m_carPathLinks[linkIdx].m_attachedToNode & 0xC000) != 0) {
                 return 1;
             }
@@ -1132,11 +1125,17 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026af98);
 
 #ifdef NON_MATCHING
 bool FUN_0026b180(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
+    s32 numLinks = node1->NumLinks();
+    if (numLinks == 0) {
+        return false;
+    }
     u16* conns = &paths->m_connections[node1->m_firstLink];
-    for (s32 i = 0; i < (s32)node1->NumLinks(); i++) {
-        if (&paths->m_pathNodes[conns[i] & 0x3FFF] == node2) {
-            return (s16)conns[i] < 0;
+    for (s16 i = 0; i < numLinks; i++) {
+        u16 c = *conns;
+        if (&paths->m_pathNodes[c & 0x3FFF] == node2) {
+            return (c >> 15) & 1;
         }
+        conns++;
     }
     return false;
 }
@@ -1154,13 +1153,12 @@ CVectorPad FUN_0026b200(CPathFind* paths, s32 nodeIdx) {
         return res;
     }
     CPathNode* node = &paths->m_pathNodes[nodeIdx];
-    f32 x = node->GetX();
-    f32 y = node->GetY();
-    f32 z = node->GetZ();
+    CVectorPad pos = node->GetPos();
     if (node->m_width != 0 && node->NumLinks() != 0) {
         CPathNode* next = &paths->m_pathNodes[paths->m_connections[node->m_firstLink] & 0x3FFF];
-        f32 dx = next->GetX() - x;
-        f32 dy = next->GetY() - y;
+        CVectorPad nextPos = next->GetPos();
+        f32 dx = nextPos.x - pos.x;
+        f32 dy = nextPos.y - pos.y;
         f32 lenSq = dx * dx + dy * dy;
         f32 nx = 1.0f;
         if (lenSq > 0.0f) {
@@ -1174,14 +1172,14 @@ CVectorPad FUN_0026b200(CPathFind* paths, s32 nodeIdx) {
         }
         u8 w = paths->m_pathNodes[nodeIdx].m_width;
         f32 offset = (f32)w * 0.0625f + 2.5f;
-        res.z = z;
-        res.y = y + offset * nx;
-        res.x = x + offset * -dy;
+        res.z = pos.z;
+        res.y = pos.y + offset * nx;
+        res.x = pos.x + offset * -dy;
         return res;
     }
-    res.x = x;
-    res.y = y;
-    res.z = z;
+    res.x = pos.x;
+    res.y = pos.y;
+    res.z = pos.z;
     return res;
 }
 #else
@@ -1190,14 +1188,17 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b200);
 
 #ifdef NON_MATCHING
 CVectorPad FUN_0026b428(CPathNode* node, u32 lane) {
-    s16 x = node->x;
-    s16 y = node->y;
+    lane &= 0xFFFF;
+    f32 x = node->GetX();
+    f32 y = node->GetY();
     f32 z = node->GetZ();
     u8 w = node->m_width;
+    s32 laneY = ((lane >> 4) & 0xF) - 7;
+    s32 laneX = (lane & 0xF) - 7;
     CVectorPad res;
+    res.x = x + (f32)(laneX * w) * 0.00775f;
+    res.y = y + (f32)(laneY * w) * 0.00775f;
     res.z = z;
-    res.y = (f32)y * 0.125f + (f32)(s32)((((lane & 0xFFFF) >> 4 & 0xF) - 7) * (u32)w) * 0.00775f;
-    res.x = (f32)x * 0.125f + (f32)(s32)(((lane & 0xF) - 7) * (u32)w) * 0.00775f;
     return res;
 }
 #else
@@ -1206,16 +1207,11 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b428);
 
 #ifdef NON_MATCHING
 void FUN_0026b510(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) {
-    u8 w = node2->m_width;
-    if (node1->m_width < w) {
-        w = node1->m_width;
-    }
-    *outX += (f32)(s32)(((lane & 0xF) - 7) * (u32)w) * 0.00775f;
-    w = node2->m_width;
-    if (node1->m_width < w) {
-        w = node1->m_width;
-    }
-    *outY += (f32)(s32)((u32)w * (((lane & 0xFFFF) >> 4 & 0xF) - 7)) * 0.00775f;
+    lane &= 0xFFFF;
+    u8 w = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
+    *outX += (f32)(((lane & 0xF) - 7) * w) * 0.00775f;
+    u8 w2 = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
+    *outY += (f32)(((lane >> 4 & 0xF) - 7) * w2) * 0.00775f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b510);
@@ -1232,7 +1228,7 @@ f32 FUN_0026b5a8(CCarPathLink* link) {
     } else {
         val = *(u8*)&link->m_flags;
     }
-    return 0.5f - (f32)(val & 7) * 0.5f;
+    return 0.5f - (f32)(s32)(val & 7) * 0.5f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b5a8);
