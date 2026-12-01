@@ -49,3 +49,9 @@ Produce clean, verified, PC-portable C++ for Rockstar Leeds *GTA: Vice City Stor
    - **Pre-commit gate:** Run `python3 tools/check_unit.py <unit> --full` (full binary link + SHA1 verification) **strictly once** right before `git commit`. Never run `--full` after intermediate edits.
 3. **No Raw Ghidra Grepping:** Immediately after `make split`, run `python3 tools/dump_unit.py <unit> && python3 tools/slice_ghidra.py <unit>` and read `tmp/<unit>_ghidra.c`. Do not run `rg` across `ghidra_dump/decompiled.c` unless a specific symbol is reported missing by `slice_ghidra.py`.
 4. **Strict Queue Order:** Do not scan random `asm/main_*.s` files to choose the next unit. Always pick the top unchecked item from the `## Phase 1 Priority Queue` section in `PROGRESS.md` and check it off when committed.
+
+## Discovered `ee-gcc 2.95.3` Byte-Matching Idioms
+- **Trailing alignment `nop` before `INCLUDE_ASM`:** Add `__asm__(".balign 8\n");` immediately before `INCLUDE_ASM(...)` when a matched C++ function precedes an assembly stub and has a single trailing `nop` mismatch.
+- **4-float vector copies (`lqc2`/`sqc2` or 4-word moves):** Use `CVectorPad` (`include/CVector.h`) instead of manual component-by-component copies.
+- **Large `u64` bitfield clears:** Split into `~1ULL` and `~0x0080040080000000ULL` style masks when single-mask clears emit wrong immediate loads.
+- **Pointer vs. array indexing & `switch` layout:** Avoid caching struct sub-pointers (`driver`/`pass`) across branches when the binary reloads from base; convert `if/else` chains on dense enum/door IDs into `switch` statements to match jump-table/branch ordering.
