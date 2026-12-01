@@ -234,7 +234,7 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `clouds` (`CClouds` — sky dome, sun/moon & stars)
 - [x] `sprite2d` (`CSprite2d` — 2D HUD/menu sprite rendering)
 - [x] `cutscene` (`CCutsceneMgr` — cutscene playback & camera tracks)
-- [ ] `replay` (`CReplay` — action replay buffer & playback)
+- [x] `replay` (N/A — `GTA_REPLAY` is PC-only; `CReplay` is stubbed out on PS2 and absent from `CGame::Initialise`/`ShutDown`/`Process`)
 - [ ] `audio` (`cAudioManager` / `cDMAudio` — sound effects & radio hooks)
 - [ ] `automobile2` (`CAutomobile` part 2 — remaining vehicle physics & damage)
 - [ ] `ped2` (`CPed` part 2 — remaining AI tasks & combat state machine)
