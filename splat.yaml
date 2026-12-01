@@ -366,6 +366,12 @@ segments:
   - - 0x2ACA38
     - asm
     - main_003aba38
+  - - 0x2AD678
+    - cpp
+    - save
+  - - 0x2AF990
+    - asm
+    - main_003ae990
   - - 0x2B3938
     - cpp
     - lcode

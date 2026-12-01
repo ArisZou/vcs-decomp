@@ -132,6 +132,8 @@ SECTIONS
         build/src/crime.cpp.o(.text);
         build/src/scriptpaths.cpp.o(.text);
         build/asm/main_003aba38.s.o(.text);
+        build/src/save.cpp.o(.text);
+        build/asm/main_003ae990.s.o(.text);
         build/src/lcode.cpp.o(.text);
         build/src/frontend.cpp.o(.text);
         build/src/game.cpp.o(.text);
@@ -278,6 +280,8 @@ SECTIONS
         build/src/crime.cpp.o(.data);
         build/src/scriptpaths.cpp.o(.data);
         build/asm/main_003aba38.s.o(.data);
+        build/src/save.cpp.o(.data);
+        build/asm/main_003ae990.s.o(.data);
         build/src/lcode.cpp.o(.data);
         build/src/frontend.cpp.o(.data);
         build/src/game.cpp.o(.data);
@@ -427,6 +431,8 @@ SECTIONS
         build/src/crime.cpp.o(.rodata);
         build/src/scriptpaths.cpp.o(.rodata);
         build/asm/main_003aba38.s.o(.rodata);
+        build/src/save.cpp.o(.rodata);
+        build/asm/main_003ae990.s.o(.rodata);
         build/src/lcode.cpp.o(.rodata);
         build/src/frontend.cpp.o(.rodata);
         build/src/game.cpp.o(.rodata);
@@ -584,6 +590,8 @@ SECTIONS
         build/src/crime.cpp.o(.bss);
         build/src/scriptpaths.cpp.o(.bss);
         build/asm/main_003aba38.s.o(.bss);
+        build/src/save.cpp.o(.bss);
+        build/asm/main_003ae990.s.o(.bss);
         build/src/lcode.cpp.o(.bss);
         build/src/frontend.cpp.o(.bss);
         build/src/game.cpp.o(.bss);
