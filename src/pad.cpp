@@ -103,9 +103,7 @@ s32 FUN_00287580(u8*);
 s16 FUN_00287640(u8*);
 s16 FUN_00287678(u8*);
 
-#ifdef NON_MATCHING
 void FUN_00283788(s16* s) {
-    s[0xC] = 0;
     s[3] = 0;
     s[2] = 0;
     s[1] = 0;
@@ -129,11 +127,10 @@ void FUN_00283788(s16* s) {
     s[0xF] = 0;
     s[0xE] = 0;
     s[0xD] = 0;
+    s[0xC] = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00283788);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_002837f0);
 
 s32 FUN_002838e8(u8* pad) {
@@ -173,18 +170,21 @@ static inline s32 justDown(s16 cur, s16 old) {
     return cur != 0 && old == 0;
 }
 
-#ifdef NON_MATCHING
+static inline s32 justDownOff(u8* pad, s32 off) {
+    return *(s16*)(pad + off) != 0 && *(s16*)(pad + off + 0x30) == 0;
+}
+
 void FUN_002850d8(u8* pad, s32) {
-    if (justDown(*(s16*)(pad + 0x28), *(s16*)(pad + 0x58))) {
+    if (justDownOff(pad, 0x28)) {
         FUN_00283c60(pad, 'T');
     }
-    if (justDown(*(s16*)(pad + 0x2C), *(s16*)(pad + 0x5C))) {
+    if (justDownOff(pad, 0x2C)) {
         FUN_00283c60(pad, 'C');
     }
-    if (justDown(*(s16*)(pad + 0x2A), *(s16*)(pad + 0x5A))) {
+    if (justDownOff(pad, 0x2A)) {
         FUN_00283c60(pad, 'X');
     }
-    if (justDown(*(s16*)(pad + 0x26), *(s16*)(pad + 0x56))) {
+    if (justDownOff(pad, 0x26)) {
         FUN_00283c60(pad, 'S');
     }
     if (FUN_00287490(pad) != 0) {
@@ -199,16 +199,13 @@ void FUN_002850d8(u8* pad, s32) {
     if (FUN_00287580(pad) != 0) {
         FUN_00283c60(pad, 'R');
     }
-    if (justDown(*(s16*)(pad + 0x0A), *(s16*)(pad + 0x3A))) {
+    if (justDownOff(pad, 0x0A)) {
         FUN_00283c60(pad, '1');
     }
-    if (justDown(*(s16*)(pad + 0x0E), *(s16*)(pad + 0x3E))) {
+    if (justDownOff(pad, 0x0E)) {
         FUN_00283c60(pad, '2');
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002850d8);
-#endif
 
 void FUN_00285230(void) {
     FUN_00285258(FUN_002852a8(0), 0);
@@ -231,7 +228,6 @@ u8* FUN_002852a8(s32 idx) {
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_002852c0);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285460);
 
-#ifdef NON_MATCHING
 s32 FUN_00285518(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -249,11 +245,7 @@ s32 FUN_00285518(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285518);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00285580(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -264,11 +256,7 @@ s32 FUN_00285580(u8* pad) {
     }
     return (s16)((FUN_00287430(pad) - FUN_00287410(pad)) / 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285580);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00285600(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -284,11 +272,7 @@ s32 FUN_00285600(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285600);
-#endif
 
-#ifdef NON_MATCHING
 s16 FUN_00285690(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0 || *(s16*)pad >= 7) {
         return 0;
@@ -297,20 +281,19 @@ s16 FUN_00285690(u8* pad) {
         case 0:
         case 1:
         case 2:
-        case 3:
+        case 3: {
             *(s16*)(pad + 0x62) = (s16)FUN_00285700(pad);
-            return ((s16*)(pad + 0x62))[*(s32*)(pad + 0x8C)];
+            struct PadView { u8 unk[0x62]; s16 arr[10]; u8 unk2[0x16]; s32 mode; };
+            PadView* pv = (PadView*)pad;
+            return pv->arr[pv->mode];
+        }
         default:
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285690);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285700);
 
-#ifdef NON_MATCHING
 s16 FUN_002857e8(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0 || *(s16*)pad >= 7) {
         return 0;
@@ -319,23 +302,22 @@ s16 FUN_002857e8(u8* pad) {
         case 0:
         case 1:
         case 2:
-        case 3:
+        case 3: {
             *(s16*)(pad + 0x76) = (s16)FUN_00285858(pad);
-            return ((s16*)(pad + 0x76))[*(s32*)(pad + 0x8C)];
+            struct PadView { u8 unk[0x76]; s16 arr[10]; u8 unk2[0x2]; s32 mode; };
+            PadView* pv = (PadView*)pad;
+            return pv->arr[pv->mode];
+        }
         default:
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002857e8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285858);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285940);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285ab0);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285c20);
 
-#ifdef NON_MATCHING
 s32 FUN_00285dd0(u8* pad) {
     if (D_00489F7C != 0) {
         return 0;
@@ -345,11 +327,7 @@ s32 FUN_00285dd0(u8* pad) {
     }
     return *(s16*)(pad + 0x30) != 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285dd0);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00285e08(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -366,9 +344,6 @@ s32 FUN_00285e08(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285e08);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00285e80(u8* pad) {
@@ -388,6 +363,7 @@ s32 FUN_00285e80(u8* pad) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00285e80);
 #endif
 
@@ -433,18 +409,13 @@ s32 FUN_00285fa0(u8* pad) {
     }
 }
 
-#ifdef NON_MATCHING
 s16 FUN_00286030(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
     return *(s16*)(pad + 0x26);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286030);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00286050(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -459,28 +430,22 @@ s32 FUN_00286050(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286050);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_002860A0);
 
-#ifdef NON_MATCHING
 s32 FUN_002860b0(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
-    if (*(u8*)(pad + 0x98) == 0) {
-        if (*(u8*)(pad + 0xA3) != 0) {
-            return 0;
-        }
-        return *(s16*)(pad + 0x28) != 0;
+    if (*(u8*)(pad + 0x98) != 0) {
+        return 0;
     }
-    return 0;
+    if (*(u8*)(pad + 0xA3) != 0) {
+        return 0;
+    }
+    return *(s16*)(pad + 0x28) != 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002860b0);
-#endif
 
 s32 FUN_002860f0(u8* pad) {
     return *(s16*)(pad + 0x28) != 0;
@@ -563,19 +528,13 @@ s32 FUN_00286290(u8* pad) {
     }
 }
 
-#ifdef NON_MATCHING
 s32 FUN_002862d8(u8* pad) {
     s32 res = 0;
-    if (FUN_00286220(pad) != 0) {
-        res = 1;
-    } else if (FUN_00286290(pad) != 0) {
+    if (FUN_00286220(pad) != 0 || FUN_00286290(pad) != 0) {
         res = 1;
     }
     return res;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002862d8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00286328(u8* pad) {
@@ -599,7 +558,6 @@ s32 FUN_00286328(u8* pad) {
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286328);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002863e0(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -614,11 +572,7 @@ s32 FUN_002863e0(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002863e0);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00286408(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -633,11 +587,7 @@ s32 FUN_00286408(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286408);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00286458(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
@@ -652,9 +602,6 @@ s32 FUN_00286458(u8* pad) {
             return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286458);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002864a8(u8* pad) {
@@ -673,6 +620,7 @@ s32 FUN_002864a8(u8* pad) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_002864a8);
 #endif
 
@@ -826,30 +774,23 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286898);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286928);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286a20);
 
-#ifdef NON_MATCHING
 s16 FUN_00286af0(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
     return *(s16*)(FUN_002852a8(0) + 6);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286af0);
-#endif
 
-#ifdef NON_MATCHING
 s16 FUN_00286b20(u8* pad) {
     if (*(u16*)(pad + 0x96) != 0) {
         return 0;
     }
     if (D_00487A58 != 0) {
-        return -*(s16*)(FUN_002852a8(0) + 8);
+        s32 v = *(s16*)(FUN_002852a8(0) + 8);
+        return -v;
     }
     return *(s16*)(FUN_002852a8(0) + 8);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286b20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286b78);
 
@@ -903,13 +844,9 @@ s32 FUN_00286d78(u8* pad) {
     return *(s16*)(pad + 0x28) == 0 && *(s16*)(pad + 0x58) != 0;
 }
 
-#ifdef NON_MATCHING
 s32 FUN_00286dc8(u8* pad) {
     return *(s16*)(pad + 0x2A) != 0 && *(s16*)(pad + 0x5A) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286dc8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00286de8(u8* pad) {
@@ -925,6 +862,7 @@ s32 FUN_00286de8(u8* pad) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286de8);
 #endif
 
@@ -953,7 +891,6 @@ INCLUDE_ASM("asm/nonmatchings/pad", func_00286E88);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286e90);
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287198);
 
-#ifdef NON_MATCHING
 s32 FUN_002872a8(void) {
     s32 y = FUN_00287678(FUN_002852a8(0));
     if (y < -15 && D_00487A80 > -6) {
@@ -973,12 +910,7 @@ s32 FUN_00287300(void) {
     D_00487A82 = y;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002872a8);
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287300);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00287358(void) {
     s32 x = FUN_00287640(FUN_002852a8(0));
     if (x < -15 && D_00487A84 > -6) {
@@ -988,11 +920,7 @@ s32 FUN_00287358(void) {
     D_00487A84 = x;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287358);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_002873b0(void) {
     s32 x = FUN_00287640(FUN_002852a8(0));
     if (x > 25 && D_00487A86 < 21) {
@@ -1002,10 +930,8 @@ s32 FUN_002873b0(void) {
     D_00487A86 = x;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002873b0);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287408);
 
 s16 FUN_00287410(u8* pad) {
@@ -1036,56 +962,44 @@ s16 FUN_00287470(u8* pad) {
     return *(s16*)(pad + 0x18);
 }
 
-#ifdef NON_MATCHING
 s32 FUN_00287490(u8* pad) {
     if (D_00487A5C != 0) {
         return *(s16*)(pad + 0x1A) != 0 && *(s16*)(pad + 0x4A) == 0;
     }
     return *(s16*)(pad + 0x12) != 0 && *(s16*)(pad + 0x42) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287490);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_002874D8);
 
-#ifdef NON_MATCHING
 s32 FUN_002874e0(u8* pad) {
     if (D_00487A5C != 0) {
         return *(s16*)(pad + 0x1C) != 0 && *(s16*)(pad + 0x4C) == 0;
     }
     return *(s16*)(pad + 0x14) != 0 && *(s16*)(pad + 0x44) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_002874e0);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287528);
 
-#ifdef NON_MATCHING
 s32 FUN_00287530(u8* pad) {
     if (D_00487A5C != 0) {
         return *(s16*)(pad + 0x1E) != 0 && *(s16*)(pad + 0x4E) == 0;
     }
     return *(s16*)(pad + 0x16) != 0 && *(s16*)(pad + 0x46) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287530);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_00287578);
 
-#ifdef NON_MATCHING
 s32 FUN_00287580(u8* pad) {
     if (D_00487A5C != 0) {
         return *(s16*)(pad + 0x20) != 0 && *(s16*)(pad + 0x50) == 0;
     }
     return *(s16*)(pad + 0x18) != 0 && *(s16*)(pad + 0x48) == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00287580);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", func_002875C8);
 
 s16 FUN_002875d0(u8* pad) {
