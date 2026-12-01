@@ -159,6 +159,8 @@ SECTIONS
         build/src/streaming2.cpp.o(.text);
         build/src/streaming3.cpp.o(.text);
         build/asm/main_003cc198.s.o(.text);
+        build/src/sprite2d.cpp.o(.text);
+        build/asm/main_003e0d98.s.o(.text);
         build/src/weather.cpp.o(.text);
         build/asm/main_003e5cb0.s.o(.text);
         build/src/vehicle.cpp.o(.text);
@@ -321,6 +323,8 @@ SECTIONS
         build/src/streaming2.cpp.o(.data);
         build/src/streaming3.cpp.o(.data);
         build/asm/main_003cc198.s.o(.data);
+        build/src/sprite2d.cpp.o(.data);
+        build/asm/main_003e0d98.s.o(.data);
         build/src/weather.cpp.o(.data);
         build/asm/main_003e5cb0.s.o(.data);
         build/src/vehicle.cpp.o(.data);
@@ -486,6 +490,8 @@ SECTIONS
         build/src/streaming2.cpp.o(.rodata);
         build/src/streaming3.cpp.o(.rodata);
         build/asm/main_003cc198.s.o(.rodata);
+        build/src/sprite2d.cpp.o(.rodata);
+        build/asm/main_003e0d98.s.o(.rodata);
         build/src/weather.cpp.o(.rodata);
         build/asm/main_003e5cb0.s.o(.rodata);
         build/src/vehicle.cpp.o(.rodata);
@@ -659,6 +665,8 @@ SECTIONS
         build/src/streaming2.cpp.o(.bss);
         build/src/streaming3.cpp.o(.bss);
         build/asm/main_003cc198.s.o(.bss);
+        build/src/sprite2d.cpp.o(.bss);
+        build/asm/main_003e0d98.s.o(.bss);
         build/src/weather.cpp.o(.bss);
         build/asm/main_003e5cb0.s.o(.bss);
         build/src/vehicle.cpp.o(.bss);
