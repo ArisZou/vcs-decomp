@@ -129,6 +129,9 @@ segments:
   - - 0x129A68
     - asm
     - main_00228a68
+  - - 0x12D718
+    - cpp
+    - boat
   - - 0x130708
     - cpp
     - playerped
