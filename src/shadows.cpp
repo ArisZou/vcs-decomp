@@ -75,13 +75,17 @@ extern "C" {
     void FUN_003a5ad8(void* txd);
     void* FUN_00346c80(const char* name, s32 flags);
     void FUN_003a5b68(void);
-    void FUN_0016eb38(f32 a, f32 b, s32 n, CVectorPad* p, u8 r, u8 g, u8 b2, u8 a2, s32 flags, s32 unk);
+    void FUN_0016eb38(f32 a, f32 b, CVector* pos, s32 n, CVectorPad* p, u8 r, u8 g, u8 b2, u8 a2, s32 flags, s32 unk);
+    void FUN_00389128(CStaticShadow* shadow);
     void FUN_00389338(f32 a, f32 b, CVector* pos, CShadowPolyVert* verts, s32 numVerts, u32 color, CVectorPad* off, s32 c, s32 d);
     void FUN_0038e0a0(s32 a, s32 b);
     void FUN_0038da30(CStaticShadow* shadow);
     s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8, u32 id, u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 r, u8 g, u8 b, s32 temp, f32 upDist, f32 unk19);
     void FUN_0038ae30(f32 dispX, f32 dispY, f32 frontX, f32 frontY, f32 sideX, f32 sideY, void* ped);
     void FUN_0038b170(u8 type);
+    void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist,
+                      u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
+                      u64 drawOnWater, s32 drawOnBuildings, u8 pad37);
 
     void FUN_00317d48(f32 a, f32 b, void* p);
     void FUN_00317ce8(void* p);
@@ -370,8 +374,11 @@ void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
         CPermanentShadow* s = &D_006FDD80[i];
         s->m_nType = type;
         s->m_pTexture = texture;
+        s->m_vecPos.x = pos->x;
+        s->m_vecPos.y = pos->y;
+        s->m_vecPos.z = pos->z;
+        s->m_vecPos.pad = pos->pad;
         s->m_nTimeCreated = D_004CD104;
-        s->m_vecPos = *pos;
         s->m_fFrontX = frontX;
         s->m_fFrontY = frontY;
         s->m_fSideX = sideX;
@@ -381,7 +388,6 @@ void FUN_003898e8(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
         s->m_nGreen = green;
         s->m_nBlue = blue;
         s->m_fZDistance = zDist;
-        s->m_fScale = scale;
         s->m_nLifeTime = lifeTime;
     }
 }
@@ -495,12 +501,13 @@ void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 s
                   u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
                   u64 drawOnWater, s32 drawOnBuildings, u8 pad37) {
     if (D_004CD5F2 < MAX_STOREDSHADOWS) {
-        u32 idx = D_004CD5F2;
-        CStoredShadow* s = &D_006FB980[idx];
+        CStoredShadow* s = &D_006FB980[D_004CD5F2];
         s->m_ShadowType = type;
         s->m_pTexture = texture;
-        D_004CD5F2 = idx + 1;
-        s->m_vecPos = *pos;
+        s->m_vecPos.x = pos->x;
+        s->m_vecPos.y = pos->y;
+        s->m_vecPos.z = pos->z;
+        s->m_vecPos.pad = pos->pad;
         s->m_nIntensity = intensity;
         s->m_nRed = red;
         s->m_nGreen = green;
@@ -513,7 +520,9 @@ void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 s
         s->m_fZDistance = zDist;
         s->m_fScale = scale;
         u64* flags64 = (u64*)&s->m_nIntensity;
-        *flags64 = (*flags64 & 0xFFFADFFFFFFFFFFFULL) | ((drawOnWater & 1) << 48) | (((u64)drawOnBuildings & 1) << 50);
+        *flags64 = (*flags64 & ~(1ULL << 48)) | ((drawOnWater & 1) << 48);
+        *flags64 = (*flags64 & ~(1ULL << 50)) | (((u64)drawOnBuildings & 1) << 50);
+        D_004CD5F2++;
         s->m_nPad37 = pad37;
     }
 }
@@ -786,8 +795,6 @@ INCLUDE_ASM("asm/nonmatchings/shadows", func_0038B168);
 
 extern "C" {
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038b170(u8 type) {
     D_004864C8 = 0;
     switch (type) {
@@ -808,9 +815,6 @@ void FUN_0038b170(u8 type) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038b170);
-#endif
 
 } // extern "C"
 
@@ -895,6 +899,7 @@ void FUN_0038b248(void) {
     D_004CD5F2 = 0;
 }
 #else
+__asm__(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038b248);
 #endif
 
@@ -1234,22 +1239,19 @@ void FUN_0038d7a0(void) {
         if (s->m_nType != 0) {
             u32 elapsed = D_004CD104 - s->m_nTimeCreated;
             if (elapsed < s->m_nLifeTime) {
-                s16 intensity;
-                u8 r, g, b;
                 if (elapsed < (s->m_nLifeTime * 3) >> 2) {
-                    intensity = s->m_nIntensity;
-                    r = s->m_nRed;
-                    g = s->m_nGreen;
-                    b = s->m_nBlue;
+                    if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, s->m_nIntensity, s->m_nRed, s->m_nGreen, s->m_nBlue, 0, 0.0f, 0.0f) == 0) {
+                        s->m_nType = 0;
+                    }
                 } else {
                     f32 factor = 1.0f - ((f32)elapsed - (f32)s->m_nLifeTime * 0.75f) / ((f32)s->m_nLifeTime * 0.25f);
-                    intensity = (s16)((f32)s->m_nIntensity * factor);
-                    r = (u8)((f32)s->m_nRed * factor);
-                    g = (u8)((f32)s->m_nGreen * factor);
-                    b = (u8)((f32)s->m_nBlue * factor);
-                }
-                if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, intensity, r, g, b, 0, 0.0f, 0.0f) == 0) {
-                    s->m_nType = 0;
+                    s16 intensity = (s16)((f32)s->m_nIntensity * factor);
+                    u8 r = (u8)((f32)s->m_nRed * factor);
+                    u8 g = (u8)((f32)s->m_nGreen * factor);
+                    u8 b = (u8)((f32)s->m_nBlue * factor);
+                    if (FUN_003899b0(s->m_fFrontX, s->m_fFrontY, s->m_fSideX, s->m_fSideY, s->m_fZDistance, 1.0f, 40.0f, 0.0f, (u32)s, s->m_nType, s->m_pTexture, &s->m_vecPos, intensity, r, g, b, 0, 0.0f, 0.0f) == 0) {
+                        s->m_nType = 0;
+                    }
                 }
             } else {
                 s->m_nType = 0;
@@ -1266,24 +1268,16 @@ INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038d7a0);
 
 extern "C" {
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038da30(CStaticShadow* shadow) {
     if (shadow->m_pPolyData != NULL) {
         FUN_002bd1d8(shadow->m_pPolyData);
-        shadow->m_nId = 0;
-        shadow->m_pPolyData = NULL;
-    } else {
-        shadow->m_nId = 0;
-        shadow->m_pPolyData = NULL;
     }
+    shadow->m_pPolyData = NULL;
+    shadow->m_nId = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038da30);
-#endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (div.s nop scheduling diff only)
 void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* sideY, f32* dispX, f32* dispY) {
     *frontX = -lightDir->x;
     *frontY = -lightDir->y;
@@ -1303,6 +1297,7 @@ void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* 
     *dispY *= 0.5f;
 }
 #else
+__asm__(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038da70);
 #endif
 
@@ -1377,28 +1372,26 @@ INCLUDE_ASM("asm/nonmatchings/shadows", func_0038E010);
 extern "C" {
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (max.s/scheduling diff only)
 void FUN_0038e020(f32 a, f32 b, f32 c, f32 d, CVector* pos, void* unused1, void* unused2, CVectorPad* p) {
     f32 negD = -d;
-    f32 maxVal = (negD > a) ? negD : a;
+    f32 maxVal = (a < negD) ? negD : a;
     CVectorPad local = *p;
-    FUN_0016eb38(maxVal, 0.2f, 6, &local, D_004B96D0[0], D_004B96D0[1], D_004B96D0[2], 0xFF, 0x800, 0);
+    FUN_0016eb38(maxVal, 0.2f, pos, 6, &local, D_004B96D0[0], D_004B96D0[1], D_004B96D0[2], 0xFF, 0x800, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038e020);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0038e0a0(s32 a, s32 b) {
     if ((b == 0xFFFF) && (a != 0)) {
-        s32 i = 46;
+        s32 i = 47;
         do {
         } while (--i != -1);
-        i = 46;
+        i = 47;
         do {
         } while (--i != -1);
-        i = 46;
+        i = 47;
         do {
         } while (--i != -1);
         f32 zero = 0.0f;
@@ -1407,9 +1400,6 @@ void FUN_0038e0a0(s32 a, s32 b) {
         D_006FE980.z = zero;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038e0a0);
-#endif
 
 void FUN_0038e148(void) {
     FUN_0038e0a0(1, 0xFFFF);
@@ -1419,15 +1409,13 @@ void FUN_0038e148(void) {
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_0038e168(s32* list, f32* pt) {
     s32 count = list[1];
-    if (count > 0) {
-        f32* boxes = (f32*)list[0];
-        for (s32 i = 0; i < count; i++) {
-            if (boxes[0] <= pt[0] && pt[0] <= boxes[1] &&
-                boxes[2] <= pt[1] && pt[1] <= boxes[3]) {
-                return 1;
-            }
-            boxes += 4;
+    f32* boxes = (f32*)list[0];
+    for (s32 i = 0; i < count; i++) {
+        if (boxes[0] <= pt[0] && pt[0] <= boxes[1] &&
+            boxes[2] <= pt[1] && pt[1] <= boxes[3]) {
+            return 1;
         }
+        boxes += 4;
     }
     return 0;
 }
