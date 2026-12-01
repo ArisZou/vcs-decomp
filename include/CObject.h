@@ -3,19 +3,33 @@
 
 #include "CPhysical.h"
 
+extern "C" {
+    void FUN_002c04c8(void* rwMatrix);
+}
+
 class CDummyObject;
+
+struct CObjectPlaceable {
+    CMatrix m_matrix;       // 0x00..0x3F
+    CMatrix* m_pMatrix;     // 0x40
+    void* m_pEntry;         // 0x44
+    union {
+        struct {
+            u64 m_bOwnsMatrix : 1; // 0x48 bit 0
+        };
+        u64 m_nFlags;       // 0x48..0x4F
+    };
+
+    inline ~CObjectPlaceable() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+};
 
 class CObject : public CPhysical {
 public:
-    CMatrix m_objectMatrix;                  // 0x160..0x19F
-    CMatrix* m_pObjectMatrix;                // 0x1A0
-    void* m_pObjectEntry;                    // 0x1A4
-    union {
-        struct {
-            u64 m_bOwnsObjectMatrix : 1;     // 0x1A8 bit 0
-        };
-        u64 m_nObjectMatrixFlags;            // 0x1A8..0x1AF
-    };
+    CObjectPlaceable m_objectPlaceable;      // 0x160..0x1AF
     u8 m_aColIndices1[4];                    // 0x1B0..0x1B3
     u8 m_aColIndices2[4];                    // 0x1B4..0x1B7
     CEntity* m_pCurSurface;                  // 0x1B8
@@ -31,7 +45,7 @@ public:
     u8 m_nCollisionDamageEffect;             // 0x1D9
     u8 m_nSpecialCollisionResponseCases;     // 0x1DA
     u8 m_nBeachballBounces;                  // 0x1DB
-    s8 ObjectCreatedBy;                      // 0x1DC
+    u8 ObjectCreatedBy;                      // 0x1DC
     u8 m_nLastWeaponToDamage;                // 0x1DD
     s8 m_nHealth;                            // 0x1DE
     u8 m_nAttachBone;                        // 0x1DF
@@ -40,6 +54,22 @@ public:
             u8 m_nDamageEffect0;             // 0x1E0
             u8 m_nDamageEffect1;             // 0x1E1
             u8 m_nPad1E2[6];                 // 0x1E2..0x1E7
+        };
+        struct {
+            u64 m_nPad1E0_16 : 16;
+            u64 m_bIsPickup : 1;             // bit 16
+            u64 m_bIsPickupInShop : 1;       // bit 17
+            u64 m_bIsPickupInShopOutOfStock : 1; // bit 18
+            u64 m_bGlassCracked : 1;         // bit 19
+            u64 m_bGlassBroken : 1;          // bit 20
+            u64 m_bHasBeenDamaged : 1;       // bit 21
+            u64 m_bUseVehicleColours : 1;    // bit 22
+            u64 m_bIsLightObject : 1;        // bit 23
+            u64 m_bIsStreetLight : 1;        // bit 24
+            u64 m_bObjFlag25 : 1;            // bit 25
+            u64 m_bObjFlag26 : 1;            // bit 26
+            u64 m_bObjFlag27 : 1;            // bit 27
+            u64 m_bObjFlag28 : 1;            // bit 28
         };
         u64 m_nObjectFlags;                  // 0x1E0..0x1E7
     };
@@ -66,11 +96,11 @@ public:
     bool SpecialObjectDamage(f32 amount, bool bFromExplosion) __asm__("FUN_00132f30");
     void ObjectDamage(f32 amount) __asm__("FUN_001330d0");
     void RefModelInfo(s32 modelId) __asm__("FUN_00133258");
-    void Teleport(CVector vecPos) __asm__("FUN_001332a8");
+    void Teleport(const CVector& vecPos) __asm__("FUN_001332a8");
 
     static void DeleteAllTempObjects() __asm__("FUN_00133398");
     static void DeleteAllMissionObjects() __asm__("FUN_00133480");
-    static void DeleteAllTempObjectsInArea(CVector point, f32 fRadius) __asm__("FUN_00133568");
+    static void DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) __asm__("FUN_00133568");
 };
 
 #endif /* COBJECT_H */

@@ -37,6 +37,8 @@ public:
     u8 m_nPad138[0x08];                         // 0x138..0x13F
     CVectorPad m_vecFrictionMoveSpeed;          // 0x140..0x14F
     u8 m_nPad150[0x10];                         // 0x150..0x15F
+
+    CPhysical() __asm__("FUN_00346d08");
 };
 
 #endif /* CPHYSICAL_H */

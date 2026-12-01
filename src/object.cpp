@@ -8,7 +8,7 @@ extern "C" {
     extern s32 D_0048F548;
     extern s32 D_004CD10C;
     extern void** D_00486518;
-    extern s16 D_004819E8;
+    extern u16 D_004819E8;
     extern u16 D_0048A040[];
     extern f32 D_004CD110;
     extern u8 D_006F3F20[];
@@ -73,116 +73,117 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" CObject* FUN_00130dc8(CObject* self) {
-    FUN_00346d08(self);
-    self->m_vtable = D_0048F848;
-    self->m_pObjectMatrix = NULL;
-    self->m_bOwnsObjectMatrix = 0;
-    self->m_nStatus = 13;
-    self->m_nFlags1_3 = 4;
-    self->m_nObjectFlags &= 0xFFFFFFFFF502FFFFULL;
-    self->m_nPad5B = 0xFF;
-    self->m_nRefModelIndex = -1;
-    self->m_fUprootLimit = 0.0f;
-    self->m_nCollisionDamageEffect = 0;
-    self->m_nSpecialCollisionResponseCases = 0;
-    self->ObjectCreatedBy = 0;
-    self->m_nEndOfLifeTime = 0;
-    self->m_aColIndices1[3] = 0;
-    self->m_aColIndices1[2] = 0;
-    self->m_aColIndices1[1] = 0;
-    self->m_aColIndices1[0] = 0;
-    self->m_aColIndices2[3] = 0;
-    self->m_aColIndices2[2] = 0;
-    self->m_aColIndices2[1] = 0;
-    self->m_aColIndices2[0] = 0;
-    self->m_nBonusValue = 0;
-    self->m_nCostValue = 0;
-    self->m_pCurSurface = NULL;
-    self->m_pCollidingEntity = NULL;
-    self->m_pAttachedTo = NULL;
-    self->m_nBeachballBounces = 0;
-    self->m_nHealth = 0;
-    self->m_nDamageEffect0 = 0;
-    self->m_nDamageEffect1 = 0;
-    self->m_pUnk1C4 = NULL;
-    self->m_nObjectFlags &= ~0x10000000ULL;
-    return self;
+CObject::CObject() {
+    m_vtable = D_0048F848;
+    CObjectPlaceable* op = &m_objectPlaceable;
+    op->m_pMatrix = NULL;
+    op->m_bOwnsMatrix = 0;
+    m_nStatus = 13;
+    m_nFlags1_3 = 4;
+    m_bObjFlag27 = 0;
+    m_bIsLightObject = 0;
+    m_bIsPickup = 0;
+    m_bIsPickupInShopOutOfStock = 0;
+    m_bGlassCracked = 0;
+    m_bGlassBroken = 0;
+    m_bHasBeenDamaged = 0;
+    m_bUseVehicleColours = 0;
+    m_bObjFlag25 = 0;
+    m_nPad5B = 0xFF;
+    m_nRefModelIndex = -1;
+    m_fUprootLimit = 0.0f;
+    m_nCollisionDamageEffect = 0;
+    m_nSpecialCollisionResponseCases = 0;
+    ObjectCreatedBy = 0;
+    m_nEndOfLifeTime = 0;
+    m_aColIndices1[3] = 0;
+    m_aColIndices1[2] = 0;
+    m_aColIndices1[1] = 0;
+    m_aColIndices1[0] = 0;
+    m_aColIndices2[3] = 0;
+    m_aColIndices2[2] = 0;
+    m_aColIndices2[1] = 0;
+    m_aColIndices2[0] = 0;
+    m_nBonusValue = 0;
+    m_nCostValue = 0;
+    m_pCurSurface = NULL;
+    m_pCollidingEntity = NULL;
+    m_pAttachedTo = NULL;
+    m_nBeachballBounces = 0;
+    m_nHealth = 0;
+    m_nDamageEffect0 = 0;
+    m_nDamageEffect1 = 0;
+    m_pUnk1C4 = NULL;
+    m_bObjFlag28 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00130dc8);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" CObject* FUN_00130f40(CObject* self, s32 modelIndex, bool createRW) {
-    FUN_00346d08(self);
-    self->m_vtable = D_0048F848;
-    self->m_pObjectMatrix = NULL;
-    self->m_bOwnsObjectMatrix = 0;
+CObject::CObject(s32 modelIndex, bool createRW) {
+    m_vtable = D_0048F848;
+    CObjectPlaceable* op = &m_objectPlaceable;
+    op->m_pMatrix = NULL;
+    op->m_bOwnsMatrix = 0;
     if (createRW) {
-        self->SetModelIndex(modelIndex);
+        SetModelIndex(modelIndex);
     } else {
-        self->SetModelIndexNoCreate(modelIndex);
+        SetModelIndexNoCreate(modelIndex);
     }
-    self->Init();
-    self->m_nObjectFlags &= ~0x10000000ULL;
-    return self;
+    Init();
+    m_bObjFlag28 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_00130f40);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" CObject* FUN_00130fe8(CObject* self, CDummyObject* dummy) {
-    FUN_00346d08(self);
-    self->m_vtable = D_0048F848;
-    self->m_pObjectMatrix = NULL;
-    self->m_bOwnsObjectMatrix = 0;
-    self->SetModelIndexNoCreate(dummy->m_nModelIndex);
+CObject::CObject(CDummyObject* dummy) {
+    m_vtable = D_0048F848;
+    CObjectPlaceable* op = &m_objectPlaceable;
+    op->m_pMatrix = NULL;
+    op->m_bOwnsMatrix = 0;
+    SetModelIndexNoCreate(dummy->m_nModelIndex);
     if (dummy->m_pRwObject != NULL) {
-        self->AttachToRwObject(dummy->m_pRwObject);
+        AttachToRwObject(dummy->m_pRwObject);
     } else {
-        self->m_matrix = dummy->m_matrix;
-        if (self->m_pMatrix != NULL) {
-            self->m_pMatrix->right.x = self->m_matrix.right.x;
-            self->m_pMatrix->right.y = self->m_matrix.right.y;
-            self->m_pMatrix->right.z = self->m_matrix.right.z;
-            self->m_pMatrix->up.x = self->m_matrix.up.x;
-            self->m_pMatrix->up.y = self->m_matrix.up.y;
-            self->m_pMatrix->up.z = self->m_matrix.up.z;
-            self->m_pMatrix->at.x = self->m_matrix.at.x;
-            self->m_pMatrix->at.y = self->m_matrix.at.y;
-            self->m_pMatrix->at.z = self->m_matrix.at.z;
-            self->m_pMatrix->pos.x = self->m_matrix.pos.x;
-            self->m_pMatrix->pos.y = self->m_matrix.pos.y;
-            self->m_pMatrix->pos.z = self->m_matrix.pos.z;
+        m_matrix = dummy->m_matrix;
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = m_matrix.right.x;
+            m_pMatrix->right.y = m_matrix.right.y;
+            m_pMatrix->right.z = m_matrix.right.z;
+            m_pMatrix->up.x = m_matrix.up.x;
+            m_pMatrix->up.y = m_matrix.up.y;
+            m_pMatrix->up.z = m_matrix.up.z;
+            m_pMatrix->at.x = m_matrix.at.x;
+            m_pMatrix->at.y = m_matrix.at.y;
+            m_pMatrix->at.z = m_matrix.at.z;
+            m_pMatrix->pos.x = m_matrix.pos.x;
+            m_pMatrix->pos.y = m_matrix.pos.y;
+            m_pMatrix->pos.z = m_matrix.pos.z;
         }
     }
-    self->m_objectMatrix = dummy->m_matrix;
-    if (self->m_pObjectMatrix != NULL) {
-        self->m_pObjectMatrix->right.x = self->m_objectMatrix.right.x;
-        self->m_pObjectMatrix->right.y = self->m_objectMatrix.right.y;
-        self->m_pObjectMatrix->right.z = self->m_objectMatrix.right.z;
-        self->m_pObjectMatrix->up.x = self->m_objectMatrix.up.x;
-        self->m_pObjectMatrix->up.y = self->m_objectMatrix.up.y;
-        self->m_pObjectMatrix->up.z = self->m_objectMatrix.up.z;
-        self->m_pObjectMatrix->at.x = self->m_objectMatrix.at.x;
-        self->m_pObjectMatrix->at.y = self->m_objectMatrix.at.y;
-        self->m_pObjectMatrix->at.z = self->m_objectMatrix.at.z;
-        self->m_pObjectMatrix->pos.x = self->m_objectMatrix.pos.x;
-        self->m_pObjectMatrix->pos.y = self->m_objectMatrix.pos.y;
-        self->m_pObjectMatrix->pos.z = self->m_objectMatrix.pos.z;
+    m_objectPlaceable.m_matrix = dummy->m_matrix;
+    if (m_objectPlaceable.m_pMatrix != NULL) {
+        m_objectPlaceable.m_pMatrix->right.x = m_objectPlaceable.m_matrix.right.x;
+        m_objectPlaceable.m_pMatrix->right.y = m_objectPlaceable.m_matrix.right.y;
+        m_objectPlaceable.m_pMatrix->right.z = m_objectPlaceable.m_matrix.right.z;
+        m_objectPlaceable.m_pMatrix->up.x = m_objectPlaceable.m_matrix.up.x;
+        m_objectPlaceable.m_pMatrix->up.y = m_objectPlaceable.m_matrix.up.y;
+        m_objectPlaceable.m_pMatrix->up.z = m_objectPlaceable.m_matrix.up.z;
+        m_objectPlaceable.m_pMatrix->at.x = m_objectPlaceable.m_matrix.at.x;
+        m_objectPlaceable.m_pMatrix->at.y = m_objectPlaceable.m_matrix.at.y;
+        m_objectPlaceable.m_pMatrix->at.z = m_objectPlaceable.m_matrix.at.z;
+        m_objectPlaceable.m_pMatrix->pos.x = m_objectPlaceable.m_matrix.pos.x;
+        m_objectPlaceable.m_pMatrix->pos.y = m_objectPlaceable.m_matrix.pos.y;
+        m_objectPlaceable.m_pMatrix->pos.z = m_objectPlaceable.m_matrix.pos.z;
     }
     dummy->DetachFromRwObject();
-    self->Init();
-    self->m_nObjectFlags &= ~0x10000000ULL;
-    self->m_nType = dummy->m_nType;
-    self->m_nStatus = dummy->m_nStatus;
-    return self;
+    Init();
+    m_bObjFlag28 = 0;
+    m_nType = dummy->m_nType;
+    m_nStatus = dummy->m_nStatus;
 }
 #else
+__asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00130fe8);
 #endif
 
@@ -205,8 +206,9 @@ extern "C" void FUN_00131248(CObject* self, s32 inChrg) {
     if (self->ObjectCreatedBy == 3 && D_004819E8 != 0) {
         D_004819E8--;
     }
-    if (self->m_bOwnsObjectMatrix && self->m_pObjectMatrix != NULL) {
-        FUN_002c04c8(self->m_pObjectMatrix);
+    CObjectPlaceable* op = &self->m_objectPlaceable;
+    if (op->m_bOwnsMatrix && op->m_pMatrix != NULL) {
+        FUN_002c04c8(op->m_pMatrix);
     }
     FUN_003470f0(self, 0);
     if (inChrg & 1) {
@@ -239,7 +241,14 @@ void CObject::Init() {
     m_bFlag11 = 1;
     m_nRefModelIndex = -1;
     ObjectCreatedBy = 1;
-    m_nObjectFlags &= 0xFFFFFFFFFE02FFFFULL;
+    m_bIsPickup = 0;
+    m_bIsPickupInShopOutOfStock = 0;
+    m_bGlassCracked = 0;
+    m_bGlassBroken = 0;
+    m_bHasBeenDamaged = 0;
+    m_bUseVehicleColours = 0;
+    m_bIsLightObject = 0;
+    m_bIsStreetLight = 0;
     m_nEndOfLifeTime = 0;
     m_aColIndices1[3] = 0;
     m_aColIndices1[2] = 0;
@@ -271,7 +280,7 @@ void CObject::Init() {
 
     u8* modelInfo = (m_nModelIndex < D_004CD10C) ? (u8*)D_00486518[m_nModelIndex] : NULL;
     if (modelInfo[0x10] == 4) {
-        m_nObjectFlags |= 0x1000000ULL;
+        m_bIsStreetLight = 1;
     }
 
     if (mi == D_0048A040[6 / 2] || mi == D_0048A040[0xE2 / 2] ||
@@ -279,9 +288,9 @@ void CObject::Init() {
         mi == D_0048A040[0xE / 2] || mi == D_0048A040[0x10 / 2] ||
         mi == D_0048A040[8 / 2] || mi == D_0048A040[2 / 2] ||
         mi == D_0048A040[0xBA / 2] || mi == D_0048A040[0xBC / 2]) {
-        m_nObjectFlags = (m_nObjectFlags & ~0x2000000ULL) | 0x2000000ULL;
+        m_bObjFlag25 = 1;
     } else {
-        m_nObjectFlags &= ~0x2000000ULL;
+        m_bObjFlag25 = 0;
     }
 
     m_pUnk1C4 = NULL;
@@ -483,24 +492,22 @@ void CObject::ProcessControl() {
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00131748);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::Render() {
     if (m_bFlag38) {
         return;
     }
-    if (m_nRefModelIndex != -1 && ObjectCreatedBy == 3 && ((m_nObjectFlags >> 23) & 1)) {
-        void* mi = (m_nRefModelIndex < D_004CD10C) ? D_00486518[m_nRefModelIndex] : NULL;
-        FUN_00395190(mi, m_aColIndices1, m_aColIndices2);
+    if (m_nRefModelIndex != -1 && ObjectCreatedBy == 3) {
+        bool isLight = m_bIsLightObject;
+        if (isLight) {
+            void* mi = (m_nRefModelIndex < D_004CD10C) ? D_00486518[m_nRefModelIndex] : NULL;
+            FUN_00395190(mi, m_aColIndices1, m_aColIndices2);
+        }
     }
     if (ObjectCreatedBy == 4) {
         FUN_00175198(0xB, 0);
     }
     FUN_003c3e58(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_001320d8);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -511,22 +518,22 @@ CEntity* CObject::AttachToEntity(CEntity* entity, CVector* offset, u8 bone) {
     m_pAttachedTo = entity;
     m_nAttachBone = bone;
     FUN_0036d480(entity, &m_pAttachedTo);
-    m_objectMatrix = m_matrix;
-    if (m_pObjectMatrix != NULL) {
-        m_pObjectMatrix->right.x = m_objectMatrix.right.x;
-        m_pObjectMatrix->right.y = m_objectMatrix.right.y;
-        m_pObjectMatrix->right.z = m_objectMatrix.right.z;
-        m_pObjectMatrix->up.x = m_objectMatrix.up.x;
-        m_pObjectMatrix->up.y = m_objectMatrix.up.y;
-        m_pObjectMatrix->up.z = m_objectMatrix.up.z;
-        m_pObjectMatrix->at.x = m_objectMatrix.at.x;
-        m_pObjectMatrix->at.y = m_objectMatrix.at.y;
-        m_pObjectMatrix->at.z = m_objectMatrix.at.z;
-        m_pObjectMatrix->pos.x = m_objectMatrix.pos.x;
-        m_pObjectMatrix->pos.y = m_objectMatrix.pos.y;
-        m_pObjectMatrix->pos.z = m_objectMatrix.pos.z;
+    m_objectPlaceable.m_matrix = m_matrix;
+    if (m_objectPlaceable.m_pMatrix != NULL) {
+        m_objectPlaceable.m_pMatrix->right.x = m_objectPlaceable.m_matrix.right.x;
+        m_objectPlaceable.m_pMatrix->right.y = m_objectPlaceable.m_matrix.right.y;
+        m_objectPlaceable.m_pMatrix->right.z = m_objectPlaceable.m_matrix.right.z;
+        m_objectPlaceable.m_pMatrix->up.x = m_objectPlaceable.m_matrix.up.x;
+        m_objectPlaceable.m_pMatrix->up.y = m_objectPlaceable.m_matrix.up.y;
+        m_objectPlaceable.m_pMatrix->up.z = m_objectPlaceable.m_matrix.up.z;
+        m_objectPlaceable.m_pMatrix->at.x = m_objectPlaceable.m_matrix.at.x;
+        m_objectPlaceable.m_pMatrix->at.y = m_objectPlaceable.m_matrix.at.y;
+        m_objectPlaceable.m_pMatrix->at.z = m_objectPlaceable.m_matrix.at.z;
+        m_objectPlaceable.m_pMatrix->pos.x = m_objectPlaceable.m_matrix.pos.x;
+        m_objectPlaceable.m_pMatrix->pos.y = m_objectPlaceable.m_matrix.pos.y;
+        m_objectPlaceable.m_pMatrix->pos.z = m_objectPlaceable.m_matrix.pos.z;
     }
-    m_objectMatrix.pos = *(CVectorPad*)offset;
+    m_objectPlaceable.m_matrix.pos = *(CVectorPad*)offset;
     if (entity->m_nFlags1_3 == 2) {
         m_pCollidingEntity = entity;
     }
@@ -566,9 +573,9 @@ void CObject::UpdateAttach() {
         mat.at.x = boneMat->at.x;
         mat.at.y = boneMat->at.y;
         mat.at.z = boneMat->at.z;
-        worldPos.x = mat.right.x * m_objectMatrix.pos.x + mat.up.x * m_objectMatrix.pos.y + mat.at.x * m_objectMatrix.pos.z + boneMat->pos.x;
-        worldPos.y = mat.right.y * m_objectMatrix.pos.x + mat.up.y * m_objectMatrix.pos.y + mat.at.y * m_objectMatrix.pos.z + boneMat->pos.y;
-        worldPos.z = mat.right.z * m_objectMatrix.pos.x + mat.up.z * m_objectMatrix.pos.y + mat.at.z * m_objectMatrix.pos.z + boneMat->pos.z;
+        worldPos.x = mat.right.x * m_objectPlaceable.m_matrix.pos.x + mat.up.x * m_objectPlaceable.m_matrix.pos.y + mat.at.x * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.x;
+        worldPos.y = mat.right.y * m_objectPlaceable.m_matrix.pos.x + mat.up.y * m_objectPlaceable.m_matrix.pos.y + mat.at.y * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.y;
+        worldPos.z = mat.right.z * m_objectPlaceable.m_matrix.pos.x + mat.up.z * m_objectPlaceable.m_matrix.pos.y + mat.at.z * m_objectPlaceable.m_matrix.pos.z + boneMat->pos.z;
         CPhysical* pUnk = *(CPhysical**)((u8*)target + 0x858);
         if (pUnk != NULL && pUnk->m_nFlags1_3 == 2) {
             worldPos.z += D_004CD110 * pUnk->m_vecFrictionMoveSpeed.z;
@@ -585,21 +592,21 @@ void CObject::UpdateAttach() {
         mat.at.x = target->m_matrix.at.x;
         mat.at.y = target->m_matrix.at.y;
         mat.at.z = target->m_matrix.at.z;
-        worldPos.x = mat.right.x * m_objectMatrix.pos.x + mat.up.x * m_objectMatrix.pos.y + mat.at.x * m_objectMatrix.pos.z + target->m_matrix.pos.x;
-        worldPos.y = mat.right.y * m_objectMatrix.pos.x + mat.up.y * m_objectMatrix.pos.y + mat.at.y * m_objectMatrix.pos.z + target->m_matrix.pos.y;
-        worldPos.z = mat.right.z * m_objectMatrix.pos.x + mat.up.z * m_objectMatrix.pos.y + mat.at.z * m_objectMatrix.pos.z + target->m_matrix.pos.z;
+        worldPos.x = mat.right.x * m_objectPlaceable.m_matrix.pos.x + mat.up.x * m_objectPlaceable.m_matrix.pos.y + mat.at.x * m_objectPlaceable.m_matrix.pos.z + target->m_matrix.pos.x;
+        worldPos.y = mat.right.y * m_objectPlaceable.m_matrix.pos.x + mat.up.y * m_objectPlaceable.m_matrix.pos.y + mat.at.y * m_objectPlaceable.m_matrix.pos.z + target->m_matrix.pos.y;
+        worldPos.z = mat.right.z * m_objectPlaceable.m_matrix.pos.x + mat.up.z * m_objectPlaceable.m_matrix.pos.y + mat.at.z * m_objectPlaceable.m_matrix.pos.z + target->m_matrix.pos.z;
     }
 
     FUN_0018fa50(this, 2);
-    m_matrix.right.x = mat.right.x * m_objectMatrix.right.x + mat.up.x * m_objectMatrix.right.y + mat.at.x * m_objectMatrix.right.z;
-    m_matrix.right.y = mat.right.y * m_objectMatrix.right.x + mat.up.y * m_objectMatrix.right.y + mat.at.y * m_objectMatrix.right.z;
-    m_matrix.right.z = mat.right.z * m_objectMatrix.right.x + mat.up.z * m_objectMatrix.right.y + mat.at.z * m_objectMatrix.right.z;
-    m_matrix.up.x = mat.right.x * m_objectMatrix.up.x + mat.up.x * m_objectMatrix.up.y + mat.at.x * m_objectMatrix.up.z;
-    m_matrix.up.y = mat.right.y * m_objectMatrix.up.x + mat.up.y * m_objectMatrix.up.y + mat.at.y * m_objectMatrix.up.z;
-    m_matrix.up.z = mat.right.z * m_objectMatrix.up.x + mat.up.z * m_objectMatrix.up.y + mat.at.z * m_objectMatrix.up.z;
-    m_matrix.at.x = mat.right.x * m_objectMatrix.at.x + mat.up.x * m_objectMatrix.at.y + mat.at.x * m_objectMatrix.at.z;
-    m_matrix.at.y = mat.right.y * m_objectMatrix.at.x + mat.up.y * m_objectMatrix.at.y + mat.at.y * m_objectMatrix.at.z;
-    m_matrix.at.z = mat.right.z * m_objectMatrix.at.x + mat.up.z * m_objectMatrix.at.y + mat.at.z * m_objectMatrix.at.z;
+    m_matrix.right.x = mat.right.x * m_objectPlaceable.m_matrix.right.x + mat.up.x * m_objectPlaceable.m_matrix.right.y + mat.at.x * m_objectPlaceable.m_matrix.right.z;
+    m_matrix.right.y = mat.right.y * m_objectPlaceable.m_matrix.right.x + mat.up.y * m_objectPlaceable.m_matrix.right.y + mat.at.y * m_objectPlaceable.m_matrix.right.z;
+    m_matrix.right.z = mat.right.z * m_objectPlaceable.m_matrix.right.x + mat.up.z * m_objectPlaceable.m_matrix.right.y + mat.at.z * m_objectPlaceable.m_matrix.right.z;
+    m_matrix.up.x = mat.right.x * m_objectPlaceable.m_matrix.up.x + mat.up.x * m_objectPlaceable.m_matrix.up.y + mat.at.x * m_objectPlaceable.m_matrix.up.z;
+    m_matrix.up.y = mat.right.y * m_objectPlaceable.m_matrix.up.x + mat.up.y * m_objectPlaceable.m_matrix.up.y + mat.at.y * m_objectPlaceable.m_matrix.up.z;
+    m_matrix.up.z = mat.right.z * m_objectPlaceable.m_matrix.up.x + mat.up.z * m_objectPlaceable.m_matrix.up.y + mat.at.z * m_objectPlaceable.m_matrix.up.z;
+    m_matrix.at.x = mat.right.x * m_objectPlaceable.m_matrix.at.x + mat.up.x * m_objectPlaceable.m_matrix.at.y + mat.at.x * m_objectPlaceable.m_matrix.at.z;
+    m_matrix.at.y = mat.right.y * m_objectPlaceable.m_matrix.at.x + mat.up.y * m_objectPlaceable.m_matrix.at.y + mat.at.y * m_objectPlaceable.m_matrix.at.z;
+    m_matrix.at.z = mat.right.z * m_objectPlaceable.m_matrix.at.x + mat.up.z * m_objectPlaceable.m_matrix.at.y + mat.at.z * m_objectPlaceable.m_matrix.at.z;
     m_matrix.pos.x = worldPos.x;
     m_matrix.pos.y = worldPos.y;
     m_matrix.pos.z = worldPos.z;
@@ -627,12 +634,12 @@ void CObject::UpdateAttach() {
     }
 }
 #else
-__asm__(".balign 8\n");
+__asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00132328);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
 void CObject::DoDamageEffect(CVector* pos, s32 secondary) {
     u8 effect = secondary ? m_nDamageEffect1 : m_nDamageEffect0;
     CVectorPad p;
@@ -689,7 +696,7 @@ void CObject::BreakObject() {
     }
     m_bFlag9 = 0;
     m_bUsesCollision = 0;
-    if (!m_bFlag11 && !m_bFlag43) {
+    if (!m_bFlag43 && !m_bFlag11) {
         FUN_00347ca0(this);
     }
     m_bFlag11 = 1;
@@ -745,7 +752,7 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00132f30);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
 void CObject::ObjectDamage(f32 amount) {
     if (SpecialObjectDamage(amount, false)) {
         return;
@@ -797,9 +804,7 @@ void CObject::RefModelInfo(s32 modelId) {
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00133258);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void CObject::Teleport(CVector vecPos) {
+void CObject::Teleport(const CVector& vecPos) {
     FUN_0018fa50(this, 2);
     FUN_00472688(vecPos.x, vecPos.y, vecPos.z, this);
     if (m_pMatrix != NULL) {
@@ -819,20 +824,19 @@ void CObject::Teleport(CVector vecPos) {
     FUN_003c3208(this);
     FUN_0018f8f8(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_001332a8);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+static inline CObject* GetObjectSlot(CPool* pool, s32 i) {
+    if (i < 0 || i >= pool->m_nSize || (pool->m_byteMap[i] & 0x80)) {
+        return NULL;
+    }
+    return (CObject*)((u8*)pool->m_pSlots + i * sizeof(CObject));
+}
+
 void CObject::DeleteAllTempObjects() {
     CPool* pool = D_00487AA4;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
-        CObject* obj = NULL;
-        if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-            obj = (CObject*)((u8*)pool->m_pSlots + i * sizeof(CObject));
-        }
+        CObject* obj = GetObjectSlot(pool, i);
         if (obj != NULL && obj->ObjectCreatedBy == 3) {
             FUN_0018fa50(obj, 1);
             typedef void (*DtorFn)(CObject*, s32);
@@ -841,20 +845,12 @@ void CObject::DeleteAllTempObjects() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_00133398);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::DeleteAllMissionObjects() {
     CPool* pool = D_00487AA4;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
-        CObject* obj = NULL;
-        if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-            obj = (CObject*)((u8*)pool->m_pSlots + i * sizeof(CObject));
-        }
+        CObject* obj = GetObjectSlot(pool, i);
         if (obj != NULL && obj->ObjectCreatedBy == 2) {
             FUN_0018fa50(obj, 1);
             typedef void (*DtorFn)(CObject*, s32);
@@ -863,24 +859,19 @@ void CObject::DeleteAllMissionObjects() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_00133480);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void CObject::DeleteAllTempObjectsInArea(CVector point, f32 fRadius) {
+void CObject::DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) {
     CPool* pool = D_00487AA4;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
-        CObject* obj = NULL;
-        if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-            obj = (CObject*)((u8*)pool->m_pSlots + i * sizeof(CObject));
-        }
+        CObject* obj = GetObjectSlot(pool, i);
         if (obj != NULL && obj->ObjectCreatedBy == 3) {
-            f32 dx = point.x - obj->m_matrix.pos.x;
-            f32 dy = point.y - obj->m_matrix.pos.y;
-            f32 dz = point.z - obj->m_matrix.pos.z;
+            const CVectorPad& pos = obj->m_matrix.pos;
+            f32 dx = point.x - pos.x;
+            f32 dy = point.y - pos.y;
+            f32 dz = point.z - pos.z;
             if (dx * dx + dy * dy + dz * dz < fRadius * fRadius) {
                 FUN_0018fa50(obj, 1);
                 typedef void (*DtorFn)(CObject*, s32);
@@ -891,25 +882,20 @@ void CObject::DeleteAllTempObjectsInArea(CVector point, f32 fRadius) {
     }
 }
 #else
+__asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00133568);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" bool FUN_001336b0(CObject* pObject) {
     extern bool FUN_00133700(CObject* pObject);
     if (!FUN_00133700(pObject)) {
         return false;
     }
-    bool ret = true;
     if (!pObject->m_bFlag23) {
-        ret = pObject->m_pEntryInfoList != NULL;
+        return pObject->m_pEntryInfoList != NULL;
     }
-    return ret;
+    return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_001336b0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -924,5 +910,6 @@ extern "C" bool FUN_00133700(CObject* pObject) {
     return !(D_00487AA4->m_nSize < idx);
 }
 #else
+__asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00133700);
 #endif
