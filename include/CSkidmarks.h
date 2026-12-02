@@ -15,7 +15,7 @@ struct CSkidmark {
     u32 m_fadeStart;      // 0x188
     u32 m_fadeEnd;        // 0x18C
     u64 m_type : 32;      // 0x190..0x193
-    u64 m_numParts : 16;  // 0x194..0x195
+    s64 m_numParts : 16;  // 0x194..0x195
     u64 m_state : 7;      // 0x196 bits 0..6
     u64 m_bActive : 1;    // 0x196 bit 7
     u64 m_pad56 : 8;      // 0x197

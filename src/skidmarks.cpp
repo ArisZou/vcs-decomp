@@ -40,8 +40,6 @@ static inline f32 AbsF(f32 x) {
     return r;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00407478(void) {
     FUN_003a5b40();
     FUN_003a5ad8(FUN_003a5830(D_004C37C8));
@@ -54,19 +52,15 @@ void FUN_00407478(void) {
     }
 
     u16* idx = D_00715B80;
-    for (s32 i = 0; i < 16; i++) {
+    for (s32 i = 0; i < 16; i++, idx += 6) {
         idx[0] = i * 2;
         idx[1] = i * 2 + 2;
         idx[2] = i * 2 + 1;
         idx[3] = i * 2 + 1;
         idx[4] = i * 2 + 2;
         idx[5] = i * 2 + 3;
-        idx += 6;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_00407478);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/skidmarks", func_00407580);
@@ -267,16 +261,15 @@ void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u
     }
     *pStop = 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_00407b68);
+#endif
 
 void FUN_00407fb0(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
-        for (s32 i = 30; i >= 0; i--) {
-            for (s32 j = 14; j >= 0; j--) {
+        for (s32 i = 32; i-- != 0; ) {
+            for (s32 j = 16; j-- != 0; ) {
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_00407b68);
-INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_00407fb0);
-#endif
