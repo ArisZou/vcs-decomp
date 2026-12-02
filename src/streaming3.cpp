@@ -1,5 +1,6 @@
 #include "CStreaming.h"
 #include "CPool.h"
+#include "CVector.h"
 
 extern "C" {
     extern s32 D_004CD10C;
@@ -105,7 +106,7 @@ static inline u8* GetModelInfo(s32 id) {
 }
 
 static inline f32 absf(f32 x) {
-    return (x < 0.0f) ? -x : x;
+    return __builtin_fabsf(x);
 }
 
 extern "C" {
@@ -264,12 +265,11 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c95d0);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003c9b08(CStreaming* self) {
     s32 i;
-    s32* loadedGroup = (s32*)((u8*)self + 0x78);
-    if (*loadedGroup != -1) {
+    if (*(s32*)((u8*)self + 0x78) != -1) {
         s32* pedLoaded = (s32*)((u8*)self + 0x7C);
         for (i = 0; i < 16; i++) {
             pedLoaded[i] = 0;
-            s32 model = D_00488014[*loadedGroup * 16 + i];
+            s32 model = D_00488014[*(s32*)((u8*)self + 0x78) * 16 + i];
             if (model != -1) {
                 FUN_003c6780(self, model);
                 FUN_003c6890(self, model);
@@ -294,7 +294,7 @@ void FUN_003c9b08(CStreaming* self) {
         }
     }
     *(s32*)((u8*)self + 0xC0) = 0;
-    *loadedGroup = -1;
+    *(s32*)((u8*)self + 0x78) = -1;
     *(s32*)((u8*)self + 0xBC) = 0;
 }
 #else
@@ -334,9 +334,8 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9c90);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003c9de8(CStreaming* self, u32 flags) {
     if (*(s32*)((u8*)self + 0xF4) == 0) {
-        CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
-        CStreamingRequest* req = sentinel->m_next;
-        while (req != sentinel) {
+        CStreamingRequest* req = self->m_requestList.m_next;
+        while (req != &self->m_requestList) {
             s32 model = req->m_modelIndex;
             if (model < 0) {
                 req = req->m_next;
@@ -379,9 +378,8 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9de8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003c9f10(CStreaming* self, u32 flags) {
-    CStreamingInfo* sentinel = (CStreamingInfo*)((u8*)self + 0xCC);
-    CStreamingInfo* info = sentinel->m_next;
-    while (info != sentinel) {
+    CStreamingInfo* info = self->m_loadedListEnd.m_next;
+    while (info != &self->m_loadedListEnd) {
         if ((info->m_flags & flags) == 0 && info->m_loadState != 0) {
             s32 model = (s32)(info - self->m_aInfoForModel);
             if (model < self->m_txdOffset) {
@@ -725,8 +723,6 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003ca188);
 
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CAEC0);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
     u8** node = (u8**)*list;
     while (node != NULL) {
@@ -735,9 +731,6 @@ s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
         if ((*(u64*)(entity + 0x48) & 0x480000000ULL) == 0 && *(s32*)(entity + 0x50) != 0) {
             s16 model = *(s16*)(entity + 0x56);
             CStreamingInfo* info = FUN_003c66b0(self, model);
-            if (info->m_unk00 + 4 != 0) { /* info->m_next != NULL? offset 4 is m_next */
-                /* Wait: *(int*)(info + 4) != 0 is info->m_next != NULL */
-            }
             if (info->m_next != NULL && *(u8**)(FUN_0024a430() + 0x530) != entity) {
                 typedef void (*VtblFn)(void*);
                 (*(VtblFn*)(*(u8**)(entity + 0x5C) + 0x28))(entity);
@@ -754,9 +747,6 @@ s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003caec8);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -787,6 +777,7 @@ s32 FUN_003cb010(CStreaming* self, void** list, u32 size) {
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb010);
 #endif
 
@@ -802,30 +793,25 @@ void FUN_003cb168(CStreaming* self, void** list) {
     }
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003cb1d0(CStreaming* self) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
-            u8** sec = FUN_00472698(x, y);
-            FUN_003cb168(self, (void**)sec);
-            FUN_003cb168(self, (void**)((u8*)sec + 0x04));
-            FUN_003cb168(self, (void**)((u8*)sec + 0x0C));
-            FUN_003cb168(self, (void**)((u8*)sec + 0x10));
-            FUN_003cb168(self, (void**)((u8*)sec + 0x30));
-            FUN_003cb168(self, (void**)((u8*)sec + 0x34));
+            FUN_003cb168(self, (void**)FUN_00472698(x, y));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
         }
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb1d0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003cb2c8(CStreaming* self, f32* pos) {
+    CVectorPad camPos(*(CVectorPad*)(D_006F44D0 + 0x30 / 4));
+    (void)camPos;
     s32 sx = (s32)(pos[0] * 0.0125f + 30.0f);
     s32 sy = (s32)(pos[1] * 0.0125f + 25.0f);
     if (sx > 49) sx = 49;
@@ -836,15 +822,14 @@ void FUN_003cb2c8(CStreaming* self, f32* pos) {
     s32 x, y;
     for (x = 0; x < 50; x++) {
         for (y = 0; y < 50; y++) {
-            if (absf((f32)(sx - x)) > 3.0f && absf((f32)(sy - y)) > 3.0f) {
-                u8** sec = FUN_00472698(x, y);
-                FUN_003cb168(self, (void**)sec);
-                FUN_003cb168(self, (void**)((u8*)sec + 0x04));
-                FUN_003cb168(self, (void**)((u8*)sec + 0x0C));
-                FUN_003cb168(self, (void**)((u8*)sec + 0x10));
-                FUN_003cb168(self, (void**)((u8*)sec + 0x30));
-                FUN_003cb168(self, (void**)((u8*)sec + 0x34));
-            }
+            if (absf((f32)(sx - x)) <= 3.0f) continue;
+            if (absf((f32)(sy - y)) <= 3.0f) continue;
+            FUN_003cb168(self, (void**)FUN_00472698(x, y));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
+            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
         }
     }
 }
@@ -858,19 +843,18 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CB4C8);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003cb4d0(CStreaming* self) {
     s32 i;
-    for (i = 0; i < 20; i++) {
+    for (i = 19; i >= 0; i--) {
         FUN_003cbd20();
     }
-    CStreamingInfo* sentinel = (CStreamingInfo*)((u8*)self + 0xCC);
-    CStreamingInfo* info = sentinel->m_next;
-    while (info != sentinel) {
+    CStreamingInfo* info = self->m_loadedListEnd.m_next;
+    while (info != &self->m_loadedListEnd) {
         s32 model = (s32)(info - self->m_aInfoForModel);
         info = info->m_next;
         if (model < self->m_txdOffset) {
             u8* mi = GetModelInfo(model);
             if (*(s16*)(mi + 0x1C) == 0) {
                 FUN_003c8618(self, model);
-                info = sentinel->m_next;
+                info = self->m_loadedListEnd.m_next;
             }
         } else if (model < self->m_colOffset) {
             s32 txd = FUN_003c6710(self, model);
@@ -890,11 +874,10 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb4d0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003cb640(CStreaming* self, u32 size) {
-    CStreamingInfo* sentinel = (CStreamingInfo*)((u8*)self + 0xCC);
-    CStreamingInfo* info = sentinel->m_next;
-    while (info != sentinel) {
+    CStreamingInfo* info = self->m_loadedListEnd.m_next;
+    while (info != &self->m_loadedListEnd) {
+        CStreamingInfo* next = info->m_next;
         s32 model = (s32)(info - self->m_aInfoForModel);
-        info = info->m_next;
         if (model >= self->m_txdOffset && model < self->m_colOffset) {
             s32 txd = FUN_003c6710(self, model);
             if (FUN_003a5e00(txd) == 0 && FUN_003c8b48(self, txd) == 0) {
@@ -905,6 +888,7 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
                 }
             }
         }
+        info = next;
     }
     return 0;
 }
