@@ -75,20 +75,15 @@ void FUN_002e3448(f32 radius, const CVectorPad* pos) {
     } while ((s32)e < (s32)&D_0051E510[48]);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register swap $a0/$v0 only)
 void FUN_002e34c8(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
         for (s32 i = 48; i-- != 0;) {
         }
-        D_0072A590.name = D_004B41E0;
+        const char* name = D_004B41E0;
+        D_0072A590.name = name;
         D_0051F410 = 0x32;
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/explosion", FUN_002e34c8);
-#endif
 
 void FUN_002e3528(void) {
     FUN_002e34c8(1, 0xFFFF);
