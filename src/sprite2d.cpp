@@ -9,8 +9,8 @@ struct CRGBA {
 };
 
 struct RwIm2DVertex {
-    s16 u;
-    s16 v;
+    u16 u;
+    u16 v;
     u8 r;
     u8 g;
     u8 b;
@@ -251,7 +251,7 @@ void FUN_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bSca
     D_0072A510[1].x = (s16)(s32)rect.right;
     D_0072A510[1].y = (s16)(s32)rect.bottom;
     D_0072A510[1].z = D_004CD630;
-    D_0072A510[1].u = (s16)0x8000;
+    D_0072A510[1].u = 0x8000;
     D_0072A510[1].v = 0;
     D_0072A510[1].r = c3->r;
     D_0072A510[1].g = c3->g;
@@ -261,8 +261,8 @@ void FUN_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bSca
     D_0072A510[2].x = (s16)(s32)rect.right;
     D_0072A510[2].y = (s16)(s32)rect.top;
     D_0072A510[2].z = D_004CD630;
-    D_0072A510[2].u = (s16)0x8000;
-    D_0072A510[2].v = (s16)0x8000;
+    D_0072A510[2].u = 0x8000;
+    D_0072A510[2].v = 0x8000;
     D_0072A510[2].r = c1->r;
     D_0072A510[2].g = c1->g;
     D_0072A510[2].b = c1->b;
@@ -272,7 +272,7 @@ void FUN_003e0198(CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2, CRGBA* c3, s32 bSca
     D_0072A510[3].y = (s16)(s32)rect.top;
     D_0072A510[3].z = D_004CD630;
     D_0072A510[3].u = 0;
-    D_0072A510[3].v = (s16)0x8000;
+    D_0072A510[3].v = 0x8000;
     D_0072A510[3].r = c0->r;
     D_0072A510[3].g = c0->g;
     D_0072A510[3].b = c0->b;
@@ -298,7 +298,7 @@ void FUN_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
     D_0072A510[1].x = (s16)(s32)x4;
     D_0072A510[1].y = (s16)(s32)y4;
     D_0072A510[1].z = D_004CD630;
-    D_0072A510[1].u = (s16)0x8000;
+    D_0072A510[1].u = 0x8000;
     D_0072A510[1].v = 0;
     D_0072A510[1].r = c3->r;
     D_0072A510[1].g = c3->g;
@@ -308,8 +308,8 @@ void FUN_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
     D_0072A510[2].x = (s16)(s32)x2;
     D_0072A510[2].y = (s16)(s32)y2;
     D_0072A510[2].z = D_004CD630;
-    D_0072A510[2].u = (s16)0x8000;
-    D_0072A510[2].v = (s16)0x8000;
+    D_0072A510[2].u = 0x8000;
+    D_0072A510[2].v = 0x8000;
     D_0072A510[2].r = c1->r;
     D_0072A510[2].g = c1->g;
     D_0072A510[2].b = c1->b;
@@ -319,7 +319,7 @@ void FUN_003e0368(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4
     D_0072A510[3].y = (s16)(s32)y1;
     D_0072A510[3].z = D_004CD630;
     D_0072A510[3].u = 0;
-    D_0072A510[3].v = (s16)0x8000;
+    D_0072A510[3].v = 0x8000;
     D_0072A510[3].r = c0->r;
     D_0072A510[3].g = c0->g;
     D_0072A510[3].b = c0->b;
@@ -395,23 +395,20 @@ void FUN_003e0720(s32 n, f32* positions, f32* uvs, CRGBA* col) {
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0720);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e0820(s32 n, f32* positions) {
     u32 z = D_004CD630;
     for (s32 i = 0; i < n; i++) {
-        D_0072A510[i].x = (s16)(s32)positions[i * 2 + 0];
-        D_0072A510[i].y = (s16)(s32)positions[i * 2 + 1];
+        f32 x = positions[i * 2 + 0];
+        f32 y = positions[i * 2 + 1];
         D_0072A510[i].z = z;
         D_0072A510[i].r = 255;
         D_0072A510[i].g = 255;
+        D_0072A510[i].x = (s16)(s32)x;
+        D_0072A510[i].y = (s16)(s32)y;
         D_0072A510[i].b = 255;
         D_0072A510[i].a = 255;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0820);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -457,6 +454,7 @@ void FUN_003e0888(RwIm2DVertex* verts, CRect* r, CRGBA* c0, CRGBA* c1, CRGBA* c2
     verts[3].a = c0->a;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/sprite2d", FUN_003e0888);
 #endif
 
