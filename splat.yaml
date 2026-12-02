@@ -277,8 +277,8 @@ segments:
     - cpp
     - weapon
   - - 0x1D18C8
-    - asm
-    - main_002d08c8
+    - cpp
+    - weapon2
   - - 0x1DC398
     - cpp
     - lundump
