@@ -19,7 +19,7 @@ extern "C" {
     CObject* FUN_0031acd8(void* mem);
     void FUN_0031ae30(CObject* obj);
     CEntryInfoNode* FUN_001cfa48(void* group);
-    void FUN_0018eb70(s32 a, CEntryInfoNode* node);
+    void FUN_0018eb70(CEntryInfoNode* node, f32 time);
     void* FUN_0019b478(void* clump);
     void* FUN_0024e880(void* hier, s32 boneId);
     void FUN_0037c2a0(void* cam, CVectorPad* pos);
@@ -43,7 +43,7 @@ extern "C" {
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
-    void FUN_0046fe00(s32 arg);
+    void FUN_0046fe00(void);
     s32 FUN_00224e48(s32 mgr, const char* name);
     void FUN_002259a8(s32 mgr, s32 idx, void* anim, void* buf);
     void FUN_00225610(s32 mgr, s32 idx);
@@ -195,7 +195,7 @@ s32 FUN_00426088(const char* name) {
         const char* q = entry->name;
         bool diff;
         while (*p != '\0') {
-            s32 c1 = FUN_0045cc68((u8)*p) ? (s8)(*p - 0x20) : (s8)*p;
+            s32 c1 = FUN_0045cc68(*p) ? (s8)(*p - 0x20) : (s8)*p;
             s32 c2 = FUN_0045cc68(*q) ? (s8)(*q - 0x20) : (s8)*q;
             p++;
             if (c1 != c2) {
@@ -277,10 +277,8 @@ void FUN_00427318(CCutsceneMgr* mgr) {
         FUN_003cc030(size << 11);
         FUN_00272a00(handle, pos << 11);
     }
-    s32 byteSize = size << 11;
-    if (size == 0) {
-        mgr->m_bAnimLoaded = 0;
-    } else {
+    if (size != 0) {
+        s32 byteSize = size << 11;
         FUN_003cc030(byteSize);
         void* buf = FUN_002bc730(D_0051F420, byteSize);
         FUN_00272a78(handle, buf, byteSize);
@@ -290,24 +288,24 @@ void FUN_00427318(CCutsceneMgr* mgr) {
         void* anim = FUN_00324a50(hdr, buf, 0);
         hdr[2] = (u32)anim;
         if (D_0048F048 == 0) {
-            FUN_0046fe00(0);
+            FUN_0046fe00();
         }
         s32 idx = FUN_00224e48(D_0048F048, mgr->m_szCutsceneName);
         if (D_0048F048 == 0) {
-            FUN_0046fe00(0);
+            FUN_0046fe00();
         }
         FUN_002259a8(D_0048F048, idx, anim, buf);
         FUN_002bcf88(D_0051F420, buf, 1);
         FUN_002729a8(handle, 0);
         FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName, mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
         mgr->m_bAnimLoaded = 1;
+    } else {
+        mgr->m_bAnimLoaded = 0;
     }
     FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
     s32 fd = FUN_00179188(D_004FF1C8, D_004C83C0);
     FUN_0045f378(D_004FF1C8, D_004C83C8, mgr->m_szCutsceneName);
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &pos, &size) < 0) {
-        mgr->m_bHasCam = 0;
-    } else {
+    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &pos, &size) >= 0) {
         FUN_001791d8(fd, pos << 11, 0);
         s32 camSize = size << 11;
         FUN_003cc030(camSize);
@@ -321,6 +319,8 @@ void FUN_00427318(CCutsceneMgr* mgr) {
         FUN_00378d90(D_006F44D0, camData);
         FUN_002bcf88(D_0051F420, buf, 1);
         mgr->m_bHasCam = 1;
+    } else {
+        mgr->m_bHasCam = 0;
     }
     FUN_00179208(fd);
     mgr->m_fTime = 0.0f;
@@ -340,19 +340,15 @@ void FUN_00427640(CCutsceneMgr* mgr) {
     FUN_00427318(mgr);
     CObject* lastObj = NULL;
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
-        CCutsceneData* data = mgr->m_pData;
-        if (data->m_aEntitySlots[i] == 0) {
-            lastObj = FUN_00427f50(mgr, data->m_aModelIds[i]);
-            data = mgr->m_pData;
+        if (mgr->m_pData->m_aEntitySlots[i] == 0) {
+            lastObj = FUN_00427f50(mgr, mgr->m_pData->m_aModelIds[i]);
         }
-        if (data->m_aAttachNames[i][0] != '\0') {
-            FUN_00428098(mgr, data->m_aAttachNames[i], lastObj);
+        if (mgr->m_pData->m_aAttachNames[i][0] != '\0') {
+            FUN_00428098(mgr, mgr->m_pData->m_aAttachNames[i], lastObj);
         }
     }
     for (s32 i = 0; i < mgr->m_numAttachments; i++) {
-        CCutsceneData* data = mgr->m_pData;
-        CCutsceneAttachment* att = &data->m_aAttachments[i];
-        FUN_00428110(mgr, data->m_aEntities[att->parentIdx], data->m_aEntities[att->childIdx], att->boneId);
+        FUN_00428110(mgr, mgr->m_pData->m_aEntities[mgr->m_pData->m_aAttachments[i].parentIdx], mgr->m_pData->m_aEntities[mgr->m_pData->m_aAttachments[i].childIdx], mgr->m_pData->m_aAttachments[i].boneId);
     }
 }
 #else
@@ -419,11 +415,11 @@ void FUN_00427820(CCutsceneMgr* mgr) {
     FUN_001cf848(mgr->m_animGroup);
     if (mgr->m_bAnimLoaded != 0) {
         if (D_0048F048 == 0) {
-            FUN_0046fe00(0);
+            FUN_0046fe00();
         }
         s32 idx = FUN_00224e48(D_0048F048, mgr->m_szCutsceneName);
         if (D_0048F048 == 0) {
-            FUN_0046fe00(0);
+            FUN_0046fe00();
         }
         FUN_00225610(D_0048F048, idx);
     }
@@ -490,6 +486,9 @@ void FUN_00427820(CCutsceneMgr* mgr) {
     FUN_003cba50(0);
     FUN_002f4cc0();
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427820);
+#endif
 
 void* FUN_00427d50(void* atomic, f32* maxRadius) {
     f32* sphere = (f32*)FUN_0039fb60(atomic);
@@ -501,13 +500,14 @@ void* FUN_00427d50(void* atomic, f32* maxRadius) {
         FUN_00175280(&pos, &pos, 1, frame + 0x10);
         frame = *(u8**)(frame + 4);
     }
-    f32 dist = radius + cs_sqrtf(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
-    if (dist > *maxRadius) {
-        *maxRadius = dist;
+    radius += cs_sqrtf(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
+    if (radius > *maxRadius) {
+        *maxRadius = radius;
     }
     return atomic;
 }
 
+#ifdef NON_MATCHING
 void FUN_00427e38(void* clump, s32 modelId) {
     f32 maxRadius = D_004DD550[modelId].col.m_boundSphere.m_fRadius;
     f32 r = maxRadius;
@@ -520,13 +520,15 @@ void FUN_00427e38(void* clump, s32 modelId) {
     }
     CColModel* col = &D_004DD550[modelId].col;
     col->m_boundSphere.m_fRadius = r;
-    f32 negR = -r;
-    col->m_boundBox.m_vecMin.x = negR;
-    col->m_boundBox.m_vecMin.y = negR;
-    col->m_boundBox.m_vecMin.z = negR;
-    col->m_boundBox.m_vecMax.x = r;
-    col->m_boundBox.m_vecMax.y = r;
-    col->m_boundBox.m_vecMax.z = r;
+    CVectorPad v;
+    v.x = -r;
+    v.y = -r;
+    v.z = -r;
+    col->m_boundBox.m_vecMin = v;
+    v.x = r;
+    v.y = r;
+    v.z = r;
+    col->m_boundBox.m_vecMax = v;
 }
 
 CObject* FUN_00427f50(CCutsceneMgr* mgr, s32 modelId) {
@@ -549,31 +551,26 @@ CObject* FUN_00427f50(CCutsceneMgr* mgr, s32 modelId) {
     mgr->m_numEntities++;
     return obj;
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427e38);
+
+INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427f50);
+#endif
 
 void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj) {
     u8* rwObj = *(u8**)((u8*)obj + 0x50);
     s32* assoc = (s32*)FUN_001cfa48(mgr->m_animGroup);
-    FUN_0018eb70(0, (CEntryInfoNode*)assoc);
-    assoc[2] = (assoc[2] & ~1) | 0x40;
+    FUN_0018eb70((CEntryInfoNode*)assoc, 0.0f);
+    assoc[2] = (assoc[2] | 0x40) & ~1;
     s32* headPtr = *(s32**)(rwObj + 0x18);
     if (*headPtr != 0) {
         *(s32**)(*headPtr + 4) = assoc;
     }
-    assoc[1] = (s32)headPtr;
     assoc[0] = *headPtr;
+    assoc[1] = (s32)headPtr;
     *headPtr = (s32)assoc;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427820);
-
-INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427d50);
-
-INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427e38);
-
-INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427f50);
-
-INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00428098);
-#endif
 
 void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId) {
     void* hier = FUN_0019b478(*(void**)((u8*)parent + 0x50));
