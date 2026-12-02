@@ -5,7 +5,7 @@ cd ~/projects/vcs-decomp
 QUEUE_FILE="MATCH_QUEUE.txt"
 LOG_FILE="match_decomp.log"
 TMP_LOG="tmp/last_match_run.log"
-MODEL="gemini-4-hydrogen-medium"
+MODEL="${MODEL:-gemini-4-hydrogen-medium}"
 CONSECUTIVE_EMPTY=0
 
 mkdir -p tmp
@@ -52,13 +52,18 @@ Read AGENTS.md. Do NOT modify splat.yaml or delete asm/ files. Stay lean on tool
     echo "[$(date '+%H:%M:%S')] No new matches on $UNIT_NAME (skipped, streak=$CONSECUTIVE_EMPTY)." | tee -a "$LOG_FILE"
 
     if [ "$CONSECUTIVE_EMPTY" -ge 15 ]; then
-      echo "[$(date '+%H:%M:%S')] 2 consecutive empty runs — stopping to avoid burning quota." | tee -a "$LOG_FILE"
+      echo "[$(date '+%H:%M:%S')] $CONSECUTIVE_EMPTY consecutive empty runs — stopping to avoid burning quota." | tee -a "$LOG_FILE"
       break
     fi
   else
     CONSECUTIVE_EMPTY=0
     sed -i "0,/^- \[ \] $UNIT_NAME$/s//- [x] $UNIT_NAME/" "$QUEUE_FILE"
     echo "[$(date '+%H:%M:%S')] Committed $(git log -1 --oneline) — moving to next unit..." | tee -a "$LOG_FILE"
+    if git push origin master 2>&1 | tee -a "$LOG_FILE"; then
+      echo "[$(date '+%H:%M:%S')] Pushed origin/master." | tee -a "$LOG_FILE"
+    else
+      echo "[$(date '+%H:%M:%S')] WARNING: git push failed (commit kept locally)." | tee -a "$LOG_FILE"
+    fi
   fi
 
   sleep 2
