@@ -33,28 +33,22 @@ static inline f32 AbsF(f32 x) {
     return r;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00228700(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
     D_004CD348 = D_004CD104;
     D_004CD148 = 12;
-    D_004CD114 = 1.0f;
     D_004CD149 = 0;
     D_004CD2C4 = 0;
     D_004CD34C = 0;
+    D_004CD114 = 1.0f;
 }
 
 void FUN_00228750(u8 hours, u8 mins) {
     D_004CD348 = D_004CD104;
     D_004CD148 = hours % 24;
-    D_004CD2C4 = 0;
     D_004CD149 = mins % 60;
+    D_004CD2C4 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/clock", FUN_00228700);
-INCLUDE_ASM("asm/nonmatchings/clock", FUN_00228750);
-#endif
 
 u32 FUN_002287a8(u8 hours, u8 mins) {
     u32 target = hours * 60 + mins;
