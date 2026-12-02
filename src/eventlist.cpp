@@ -51,6 +51,13 @@ static inline f32 VecMag(CVectorPad v) {
     return res;
 }
 
+static inline void CopyVecPad(CVectorPad& dst, const CVectorPad& src) {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.pad = src.pad;
+}
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002791d0(void) {
@@ -59,9 +66,7 @@ void FUN_002791d0(void) {
         e->type = EVENT_NULL;
         e->entityType = EVENT_ENTITY_NONE;
         e->entityRef = 0;
-        e->posn.x = 0.0f;
-        e->posn.y = 0.0f;
-        e->posn.z = 0.0f;
+        CopyVecPad(e->posn, CVectorPad(0.0f, 0.0f, 0.0f));
         e->timeout = 0;
         e->state = EVENT_STATE_0;
         e++;
@@ -110,19 +115,18 @@ void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32
         ref = FUN_002882c0(ent);
         break;
     default:
-        FUN_00473dc8(D_004B0548);
         ref = 0;
+        FUN_00473dc8(D_004B0548);
         break;
     }
 
     s32 i;
     bool found = false;
-    u32 newTimeout = D_004CD104 + timeout;
     for (i = 0; i < NUMEVENTS && !found; i++) {
         if (D_00511960[i].type == type &&
             D_00511960[i].entityType == entityType &&
             D_00511960[i].entityRef == ref) {
-            D_00511960[i].timeout = newTimeout;
+            D_00511960[i].timeout = D_004CD104 + timeout;
             found = true;
         }
     }
@@ -130,13 +134,9 @@ void FUN_002792c0(s32 type, s32 entityType, CEntity* ent, CEntity* criminal, s32
         return;
     }
 
-    for (i = D_004CD430; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type == EVENT_NULL) {
-            D_004CD430 = i;
-            break;
-        }
-    }
+    for (i = D_004CD430; i < NUMEVENTS && D_00511960[i].type != EVENT_NULL; i++) {}
     if (i < NUMEVENTS) {
+        D_004CD430 = i;
         D_00511960[i].type = type;
         D_00511960[i].entityType = entityType;
         D_00511960[i].timeout = D_004CD104 + timeout;
@@ -176,13 +176,9 @@ void FUN_002794d8(s32 type, const CVectorPad* posn, s32 timeout) {
         }
     }
 
-    for (i = D_004CD430; i < NUMEVENTS; i++) {
-        if (D_00511960[i].type == EVENT_NULL) {
-            D_004CD430 = i;
-            break;
-        }
-    }
+    for (i = D_004CD430; i < NUMEVENTS && D_00511960[i].type != EVENT_NULL; i++) {}
     if (i < NUMEVENTS) {
+        D_004CD430 = i;
         D_00511960[i].type = type;
         D_00511960[i].entityType = EVENT_ENTITY_NONE;
         D_00511960[i].timeout = D_004CD104 + timeout;
@@ -209,18 +205,12 @@ s32 FUN_00279630(s32 type, s32* event) {
     return 0;
 }
 
-__asm__(".balign 8\n");
-
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00279670(s32 event) {
-    if (D_00511960[event].state != EVENT_STATE_CANDELETE) {
-        D_00511960[event].state = EVENT_STATE_CLEAR;
+    CEvent* e = &D_00511960[event];
+    if (e->state != EVENT_STATE_CANDELETE) {
+        e->state = EVENT_STATE_CLEAR;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_00279670);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -250,19 +240,19 @@ INCLUDE_ASM("asm/nonmatchings/eventlist", FUN_002796a0);
 void FUN_00279768(s32 type, CEntity* crimeId, s32 copsDontCare) {
     s32 crime;
     switch (type) {
-    case EVENT_ASSAULT: crime = 2; break;
     case EVENT_RUN_REDLIGHT: crime = 7; break;
-    case EVENT_ASSAULT_POLICE: crime = 3; break;
-    case EVENT_GUNSHOT: crime = 1; break;
-    case EVENT_STEAL_CAR: crime = 6; break;
-    case EVENT_HIT_AND_RUN: crime = 10; break;
-    case EVENT_HIT_AND_RUN_COP: crime = 11; break;
     case EVENT_SHOOT_PED: crime = 4; break;
     case EVENT_SHOOT_COP: crime = 5; break;
-    case EVENT_EXPLOSION: crime = 17; break;
+    case EVENT_STEAL_CAR: crime = 6; break;
+    case EVENT_ASSAULT: crime = 2; break;
+    case EVENT_ASSAULT_POLICE: crime = 3; break;
+    case EVENT_GUNSHOT: crime = 1; break;
+    case EVENT_HIT_AND_RUN: crime = 10; break;
+    case EVENT_HIT_AND_RUN_COP: crime = 11; break;
     case EVENT_PED_SET_ON_FIRE: crime = 13; break;
     case EVENT_COP_SET_ON_FIRE: crime = 14; break;
     case EVENT_CAR_SET_ON_FIRE: crime = 15; break;
+    case EVENT_EXPLOSION: crime = 17; break;
     case EVENT_ASSAULT_NASTYWEAPON: crime = 18; break;
     case EVENT_ASSAULT_NASTYWEAPON_POLICE: crime = 19; break;
     default: crime = 0; break;
