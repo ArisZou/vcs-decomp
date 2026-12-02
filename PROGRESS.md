@@ -256,4 +256,4 @@ Work strictly top-to-bottom. Locate each class's contiguous function block in `s
 - [x] `camera2` (`CCamera` part 2 — spline/cutscene/mode transitions, VRAM `0x0037B2C8..0x00387278`, ~49 KB)
 - [x] `garages2` (`CGarages` part 2 / cranes / pay-n-spray, VRAM `0x0040D618..0x0041E658`, ~69 KB)
 - [x] `weapon2` (`CWeapon` / script area vehicle & road helpers, VRAM `0x002D08C8..0x002DB398`, ~43 KB)
-- [ ] `multiplayer` (Ad-hoc multiplayer game events & peer sync `SYNC_PEER_GROUP`/`GAMESTATE`, VRAM `0x0031FCE8..0x0032E578`, ~59 KB)
+- [x] `multiplayer` (Ad-hoc multiplayer game events & peer sync `SYNC_PEER_GROUP`/`GAMESTATE`, VRAM `0x0031FCE8..0x0032E578`, ~59 KB)
