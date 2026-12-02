@@ -236,20 +236,28 @@ s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf) {
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
+    u32 size = (u32)(info->m_size << 11);
     s32* hdr = (s32*)buf;
-    if (hdr[0] == 0x636f6c32) {
-        u32 size = (u32)(info->m_size << 11);
-        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
-            s32 tag[3];
-            tag[0] = 0x636f6c32;
-            tag[1] = 0;
-            void* data = FUN_00324a50(tag, buf, 0);
-            tag[2] = (s32)data;
-            FUN_0010cd48(FUN_003c6700(self, model), data, buf);
-            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
-            FUN_002bcf88(D_0051F420, buf, 1);
-            return 1;
+    s32 magic = hdr[0];
+    if (magic == 0x636f6c32) {
+        if (size < (u32)hdr[2]) {
+            return 0;
         }
+        if (size < (u32)hdr[4]) {
+            return 0;
+        }
+        if (size < (u32)(hdr[4] + hdr[5] * 4)) {
+            return 0;
+        }
+        s32 tag[3];
+        tag[0] = magic;
+        tag[1] = 0;
+        void* data = FUN_00324a50(tag, buf, 0);
+        tag[2] = (s32)data;
+        FUN_0010cd48(FUN_003c6700(self, model), data, buf);
+        FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+        FUN_002bcf88(D_0051F420, buf, 1);
+        return 1;
     }
     return 0;
 }
@@ -271,25 +279,33 @@ s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
+    u32 size = (u32)(info->m_size << 11);
     s32* hdr = (s32*)buf;
-    if (hdr[0] == 0x616e696d) {
-        u32 size = (u32)(info->m_size << 11);
-        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
-            s32 tag[3];
-            tag[0] = 0x616e696d;
-            tag[1] = 0;
-            void* data = FUN_00324a50(tag, buf, 0);
-            tag[2] = (s32)data;
-            if (D_0048F048 == NULL) {
-                FUN_0046fe00();
-            }
-            void* animMgr = D_0048F048;
-            s32 animGroup = FUN_003c6720(self, model);
-            FUN_002259a8(animMgr, animGroup, data, buf);
-            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
-            FUN_002bcf88(D_0051F420, buf, 1);
-            return 1;
+    s32 magic = hdr[0];
+    if (magic == 0x616e696d) {
+        if (size < (u32)hdr[2]) {
+            return 0;
         }
+        if (size < (u32)hdr[4]) {
+            return 0;
+        }
+        if (size < (u32)(hdr[4] + hdr[5] * 4)) {
+            return 0;
+        }
+        s32 tag[3];
+        tag[0] = magic;
+        tag[1] = 0;
+        void* data = FUN_00324a50(tag, buf, 0);
+        tag[2] = (s32)data;
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        void* animMgr = D_0048F048;
+        s32 animGroup = FUN_003c6720(self, model);
+        FUN_002259a8(animMgr, animGroup, data, buf);
+        FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+        FUN_002bcf88(D_0051F420, buf, 1);
+        return 1;
     }
     return 0;
 }
@@ -305,7 +321,7 @@ void FUN_003c7c58(CStreaming* self) {
     while (req != sentinel) {
         if (req->m_modelIndex != -1) {
             CStreamingInfo* info = FUN_003c66b0(self, req->m_modelIndex);
-            if (info->m_loadState == 3 && (info->m_flags & 0x83) == 0) {
+            if ((*(u32*)&info->m_loadState & 0x83FF) == 3) {
                 FUN_003c66b0(self, req->m_modelIndex)->m_loadState = 0;
                 req->m_modelIndex = -1;
                 FUN_002208d0(req->m_requestHandle);
@@ -781,11 +797,9 @@ s32 FUN_003c8f28(CStreaming* self) {
     return -1;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 s32 FUN_003c8f60(CStreaming* self) {
     s32 i = 0;
-    while (true) {
+    do {
         self->m_lastVehicleIndex++;
         if (self->m_lastVehicleIndex == 20) {
             self->m_lastVehicleIndex = 0;
@@ -793,7 +807,7 @@ s32 FUN_003c8f60(CStreaming* self) {
         s32 model = self->m_vehiclesLoaded[self->m_lastVehicleIndex];
         i++;
         if (i >= 21) {
-            break;
+            return 0;
         }
         if (model != -1) {
             if ((FUN_003c66b0(self, model)->m_flags & 0x83) == 0) {
@@ -806,12 +820,8 @@ s32 FUN_003c8f60(CStreaming* self) {
                 }
             }
         }
-    }
-    return 0;
+    } while (true);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8f60);
-#endif
 
 s32 FUN_003c9080(CStreaming* self, s32 idx) {
     return self->m_vehiclesLoaded[idx];
