@@ -18,30 +18,36 @@ void FUN_00408028(u32 seed) {
     D_0048A5B8 = FUN_004081a8();
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 u32 FUN_00408058(void) {
-    s32 s = D_0048A5B8;
-    s = (s % 127773) * 16807 - (s / 127773) * 2836;
-    D_0048A5B8 = s;
-    if (s <= 0) {
-        D_0048A5B8 = s + 0x7FFFFFFF;
+    s32 hi = D_0048A5B8 / 127773;
+    s32 lo = D_0048A5B8 % 127773;
+    s32 test = lo * 16807 - hi * 2836;
+    D_0048A5B8 = test;
+    if (test <= 0) {
+        D_0048A5B8 = test + 0x7FFFFFFF;
     }
     return D_0048A5B8;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 f32 FUN_004080b8(void) {
     return (f32)FUN_00408058() * (1.0f / 2147483648.0f);
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/rng", FUN_004080b8);
+#endif
 
 void FUN_00408118(u32 seed) {
     D_00715C40[0] = seed;
     for (D_0048A5BC = 1; D_0048A5BC < 624; D_0048A5BC++) {
         D_00715C40[D_0048A5BC] =
-            1812433253U * (D_00715C40[D_0048A5BC - 1] ^ (D_00715C40[D_0048A5BC - 1] >> 30)) + D_0048A5BC;
+            (u32)(1812433253UL * (u64)(D_00715C40[D_0048A5BC - 1] ^ (D_00715C40[D_0048A5BC - 1] >> 30))) + D_0048A5BC;
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 u32 FUN_004081a8(void) {
     u32 y;
     if (D_0048A5BC >= 624) {
@@ -69,9 +75,6 @@ u32 FUN_004081a8(void) {
     return y;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/rng", FUN_00408058);
-INCLUDE_ASM("asm/nonmatchings/rng", FUN_004080b8);
-INCLUDE_ASM("asm/nonmatchings/rng", FUN_00408118);
 INCLUDE_ASM("asm/nonmatchings/rng", FUN_004081a8);
 #endif
 
