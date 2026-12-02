@@ -71,8 +71,6 @@ void CModelInfo::Load2dEffects(u32 numEffects, void* effects) {
 void CModelInfo::ReInit2dEffects(void) {
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (branch/scheduling diff only)
 u8 CModelInfo::IsBoatModel(s32 id) {
     CBaseModelInfo* mi = GetModelInfoById(id);
     if (mi == NULL) {
@@ -80,15 +78,16 @@ u8 CModelInfo::IsBoatModel(s32 id) {
     }
     if (mi->m_type == 6) {
         CVehicleModelInfo* vmi = (CVehicleModelInfo*)GetModelInfoById(id);
-        if (vmi->m_vehicleType == 1 || vmi->m_vehicleType == 2) {
+        if (vmi->m_vehicleType == 1) {
+            goto boat;
+        }
+        if (vmi->m_vehicleType == 2) {
+        boat:
             return 1;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/modelinfo", FUN_001a7d68);
-#endif
 
 u8 CModelInfo::IsCarModel(s32 id) {
     CBaseModelInfo* mi = GetModelInfoById(id);
