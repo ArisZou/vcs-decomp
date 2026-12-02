@@ -4,10 +4,17 @@
 2. Convert `move dst,src` to `daddu dst,src,$0` (matches original 2.95.3 encoding).
 3. Pad R5900 short loops (< 6 instructions including branch+delay) with `nop`s.
 """
-
 from pathlib import Path
 import re
 import sys
+
+INCLUDE_RE = re.compile(r'^\s*\.include\s+"([^"]+)"')
+SPLAT_VU0_RE = re.compile(
+    r"^(\s*/\*\s*[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+"
+    r"([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})(4[AaBb])\s*\*/\s*)"
+    r"(v[a-z0-9_.]+.*)$"
+)
+
 
 BRANCH_RE = re.compile(
     r"^\s*(b(?:eq|ne|gez|gtz|lez|ltz|eqz|nez|gezal|ltzal|c1f|c1t)(?:l)?)\b.*[\s,](\$L\w+|\.L\w+)\s*$"
@@ -88,6 +95,24 @@ def is_instruction(line: str) -> bool:
         return False
     return True
 
+def sanitize_vu0_include(inc_path: Path) -> None:
+    """Convert splat VU0 COP2 macro instructions in an included .s file to .word directives."""
+    if not inc_path.is_file():
+        return
+    raw_lines = inc_path.read_text(errors="replace").splitlines(keepends=True)
+    changed = False
+    new_lines: list[str] = []
+    for raw in raw_lines:
+        m = SPLAT_VU0_RE.match(raw.rstrip("\r\n"))
+        if m:
+            prefix, b0, b1, b2, b3, insn = m.groups()
+            word = f"0x{b3.upper()}{b2.upper()}{b1.upper()}{b0.upper()}"
+            new_lines.append(f"{prefix}.word {word}  /* {insn.strip()} */\n")
+            changed = True
+        else:
+            new_lines.append(raw)
+    if changed:
+        inc_path.write_text("".join(new_lines))
 
 def process_lines(lines: list[str]) -> list[str]:
     out: list[str] = []
@@ -111,6 +136,9 @@ def process_lines(lines: list[str]) -> list[str]:
             continue
 
         if in_app:
+            m_inc = INCLUDE_RE.match(line)
+            if m_inc:
+                sanitize_vu0_include(Path(m_inc.group(1)))
             out.append(line + "\n")
             continue
 
