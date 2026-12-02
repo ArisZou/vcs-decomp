@@ -92,11 +92,20 @@ static inline u8* GetModelInfo(s32 id) {
 }
 
 static inline void LinkLoaded(CStreaming* self, CStreamingInfo* info) {
-    CStreamingInfo* prev = *(CStreamingInfo**)((u8*)self + 0xD4);
-    info->m_next = (CStreamingInfo*)((u8*)self + 0xCC);
+    CStreamingInfo* end = &self->m_loadedListEnd;
+    CStreamingInfo* prev = end->m_prev;
+    info->m_next = end;
     info->m_prev = prev;
-    prev->m_next = info;
-    *(CStreamingInfo**)((u8*)self + 0xD4) = info;
+    end->m_prev->m_next = info;
+    end->m_prev = info;
+}
+
+static inline s32* GetTxdSlot(s16 txd) {
+    s32* pool = D_00489ECC;
+    if (txd >= 0 && txd < pool[2] && (*(u8*)(pool[1] + txd) & 0x80) == 0) {
+        return (s32*)(pool[0] + txd * 0x1C);
+    }
+    return NULL;
 }
 
 extern "C" {
@@ -175,8 +184,6 @@ s32 FUN_003c6778(CStreaming* self) {
     return self->m_disableStreaming;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003c6780(CStreaming* self, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
     info->m_flags &= ~0x01;
@@ -187,16 +194,15 @@ void FUN_003c6780(CStreaming* self, s32 model) {
         }
     }
     if ((FUN_003c66b0(self, model)->m_flags & 0x82) == 0) {
-        if (FUN_003c6738(self, model) == 0) {
+        if (FUN_003c6738(self, model) != 0) {
+            if (FUN_003c66b0(self, model)->m_next == NULL) {
+                LinkLoaded(self, FUN_003c66b0(self, model));
+            }
+        } else {
             FUN_003c8618(self, model);
-        } else if (FUN_003c66b0(self, model)->m_next == NULL) {
-            LinkLoaded(self, FUN_003c66b0(self, model));
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c6780);
-#endif
 
 void FUN_003c6890(CStreaming* self, s32 id) {
     u8* mi = GetModelInfo(id);
@@ -204,8 +210,6 @@ void FUN_003c6890(CStreaming* self, s32 id) {
     FUN_003c6780(self, FUN_003cbb48(txd));
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003c68f0(CStreaming* self, s32 model) {
     if (model >= self->m_numStreamInfo) {
         return;
@@ -222,19 +226,17 @@ void FUN_003c68f0(CStreaming* self, s32 model) {
             isPed = true;
         }
     }
-    if ((model < self->m_txdOffset || model >= self->m_colOffset) && !isPed) {
+    if ((model >= self->m_txdOffset && model < self->m_colOffset) || !isPed) {
         if ((FUN_003c66b0(self, model)->m_flags & 0x81) == 0) {
-            if (FUN_003c6738(self, model) == 0) {
-                FUN_003c8618(self, model);
-            } else {
-                if (FUN_003c66b0(self, model)->m_next != NULL) {
-                    goto check_txd;
+            if (FUN_003c6738(self, model) != 0) {
+                if (FUN_003c66b0(self, model)->m_next == NULL) {
+                    LinkLoaded(self, FUN_003c66b0(self, model));
                 }
-                LinkLoaded(self, FUN_003c66b0(self, model));
+            } else {
+                FUN_003c8618(self, model);
             }
         }
     }
-check_txd:
     if (model < self->m_txdOffset) {
         u8* mi = GetModelInfo(model);
         if (*(s16*)(mi + 0x1E) != -1) {
@@ -242,37 +244,27 @@ check_txd:
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c68f0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003c6ae0(CStreaming* self, s32 model) {
     if ((FUN_003c66b0(self, model)->m_flags & 0x80) != 0) {
         FUN_00476968(D_004BD980, model);
     }
     FUN_003c66b0(self, model)->m_flags &= ~0x80;
 
-    if (model >= self->m_txdOffset && model < self->m_colOffset) {
-        goto check_txd;
-    }
-    if (model < self->m_txdOffset) {
+    if (model < self->m_txdOffset || model >= self->m_colOffset) {
         u8* mi = GetModelInfo(model);
         if (*(u8*)(mi + 0x10) == 6) {
             goto check_txd;
         }
     }
-    if ((FUN_003c66b0(self, model)->m_flags & 0x03) != 0) {
-        goto check_txd;
-    }
-    if (FUN_003c6738(self, model) == 0) {
-        FUN_003c8618(self, model);
-    } else {
-        if (FUN_003c66b0(self, model)->m_next != NULL) {
-            goto check_txd;
+    if ((FUN_003c66b0(self, model)->m_flags & 0x03) == 0) {
+        if (FUN_003c6738(self, model) != 0) {
+            if (FUN_003c66b0(self, model)->m_next == NULL) {
+                LinkLoaded(self, FUN_003c66b0(self, model));
+            }
+        } else {
+            FUN_003c8618(self, model);
         }
-        LinkLoaded(self, FUN_003c66b0(self, model));
     }
 check_txd:
     if (model < self->m_txdOffset) {
@@ -282,9 +274,6 @@ check_txd:
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c6ae0);
-#endif
 
 void* FUN_003c6c70(CStreaming* self) {
     return &self->m_requestList;
@@ -475,7 +464,7 @@ INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c7048);
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
-    s32 size = info->m_size;
+    s32 size = info->m_size << 11;
     s32 ok;
 
     if (model < self->m_txdOffset) {
@@ -518,7 +507,7 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
 
     LinkLoaded(self, info);
 done:
-    FUN_003c7488(self, model, size << 11);
+    FUN_003c7488(self, model, size);
     return 1;
 }
 #else
@@ -534,17 +523,7 @@ void FUN_003c7488(CStreaming* self, s32 id, s32 size) {
 s32 FUN_003c7498(CStreaming* self, s32 model, void* buf, s32 arg) {
     u8* mi = GetModelInfo(model);
     s32 animGroup = (*(s32 (**)(u8*))(*(u32*)(mi + 0x24) + 0x28))(mi);
-    s16 txd = *(s16*)(mi + 0x1E);
-
-    s32* txdSlot = NULL;
-    if (txd >= 0) {
-        s32* pool = D_00489ECC;
-        if (txd < pool[2]) {
-            if ((*(u8*)(pool[1] + txd) & 0x80) == 0) {
-                txdSlot = (s32*)(pool[0] + txd * 0x1C);
-            }
-        }
-    }
+    s32* txdSlot = GetTxdSlot(*(s16*)(mi + 0x1E));
 
     if (*txdSlot == 0) {
         return 0;
