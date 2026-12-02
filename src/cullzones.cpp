@@ -7,6 +7,8 @@ struct CCameraStub {
     u8 pad[0x30];
     f32 x;
     f32 y;
+    u8 pad2[0x820 - 0x38];
+    s32 unk820;
 };
 
 extern "C" {
@@ -28,17 +30,17 @@ extern "C" {
 
     void FUN_0040cdf8(s32 numZones, CCullZone* zones);
     void FUN_0040ce30(void);
-    u16 FUN_0040cff0(const CVectorPad* pos, s32* wantedLevelDrop);
+    u16 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop);
     CCullZone* FUN_0040d130(void);
     void FUN_0040d250(s32 active);
     s32 FUN_0040d3e0(void);
-    bool FUN_0040d3f0(void);
-    bool FUN_0040d408(void);
-    bool FUN_0040d420(void);
-    bool FUN_0040d438(void);
-    bool FUN_0040d450(void);
-    bool FUN_0040d478(void);
-    bool FUN_0040d490(void);
+    s32 FUN_0040d3f0(void);
+    s32 FUN_0040d408(void);
+    s32 FUN_0040d420(void);
+    s32 FUN_0040d438(void);
+    s32 FUN_0040d450(void);
+    s32 FUN_0040d478(void);
+    s32 FUN_0040d490(void);
     s32 FUN_0040d4a8(void);
     s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4);
     void FUN_0040d588(void);
@@ -49,9 +51,9 @@ extern "C" {
 void FUN_0040cdf8(s32 numZones, CCullZone* zones) {
     D_004CD678 = numZones;
     D_004CD67C = zones;
-    D_004CD688 = 0;
-    D_004CD684 = 0;
     D_004CD680 = 0;
+    D_004CD684 = 0;
+    D_004CD688 = 0;
     D_004CD68C = 0;
 }
 
@@ -60,7 +62,7 @@ void FUN_0040ce30(void) {
     case 2: {
         CVectorPad* camPos = FUN_00377460((u8*)&D_006F44D0);
         CVectorPad pos(*camPos);
-        D_004CD680 = FUN_0040cff0(&pos, NULL);
+        D_004CD680 = FUN_0040cff0(pos, NULL);
         s32 bOutside = (D_004CD680 & 0x80) == 0;
         if (bOutside != D_004CD68C) {
             if (pos.z < 5.0f) {
@@ -78,28 +80,28 @@ void FUN_0040ce30(void) {
     case 6: {
         CVectorPad pos;
         FUN_0024a150(&pos);
-        D_004CD684 = FUN_0040cff0(&pos, &D_004CD688);
+        D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
         break;
     }
     }
 
-    if (((u8*)&D_006F44D0)[0x820] != 0) {
+    if (D_006F44D0.unk820 != 0) {
         CVectorPad pos;
         FUN_0024a150(&pos);
-        D_004CD684 = FUN_0040cff0(&pos, &D_004CD688);
+        D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
     }
 }
 
-u16 FUN_0040cff0(const CVectorPad* pos, s32* wantedLevelDrop) {
+u16 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
     u16 flags = 0;
     if (wantedLevelDrop != NULL) {
         *wantedLevelDrop = 0;
     }
     for (s32 i = 0; i < D_004CD678; i++) {
         CCullZone* zone = &D_004CD67C[i];
-        if (pos->x > (f32)zone->minx && pos->x < (f32)zone->maxx &&
-            pos->y > (f32)zone->miny && pos->y < (f32)zone->maxy &&
-            pos->z > (f32)zone->minz && pos->z < (f32)zone->maxz) {
+        if (pos.x > (f32)zone->minx && pos.x < (f32)zone->maxx &&
+            pos.y > (f32)zone->miny && pos.y < (f32)zone->maxy &&
+            pos.z > (f32)zone->minz && pos.z < (f32)zone->maxz) {
             flags |= zone->flags;
             if (wantedLevelDrop != NULL) {
                 if ((s32)zone->wantedLevelDrop > *wantedLevelDrop) {
@@ -138,27 +140,25 @@ void FUN_0040d250(s32 active) {
     CPool* bldPool = D_00487A9C;
     CPool* pedPool = D_00487A98;
 
-    for (s32 i = bldPool->m_nSize - 1; i >= 0; i--) {
-        CEntity* ent = NULL;
-        if (i >= 0 && i < bldPool->m_nSize && (bldPool->m_byteMap[i] & 0x80) == 0) {
-            ent = (CEntity*)((u8*)bldPool->m_pSlots + i * 0x60);
-        }
+    for (s32 i = bldPool->m_nSize - 1; i != -1; i--) {
+        CEntity* ent = (i >= 0 && i < bldPool->m_nSize && (bldPool->m_byteMap[i] & 0x80) == 0)
+            ? (CEntity*)((u8*)bldPool->m_pSlots + i * 0x60)
+            : NULL;
         if (ent != NULL && ent->m_bFlag35) {
             ent->m_bUsesCollision = active;
         }
     }
 
-    for (s32 i = objPool->m_nSize - 1; i >= 0; i--) {
-        CEntity* ent = NULL;
-        if (i >= 0 && i < objPool->m_nSize && (objPool->m_byteMap[i] & 0x80) == 0) {
-            ent = (CEntity*)((u8*)objPool->m_pSlots + i * 0x60);
-        }
+    for (s32 i = objPool->m_nSize - 1; i != -1; i--) {
+        CEntity* ent = (i >= 0 && i < objPool->m_nSize && (objPool->m_byteMap[i] & 0x80) == 0)
+            ? (CEntity*)((u8*)objPool->m_pSlots + i * 0x60)
+            : NULL;
         if (ent != NULL && ent->m_bFlag35) {
             ent->m_bUsesCollision = active;
         }
     }
 
-    for (s32 i = pedPool->m_nSize - 1; i >= 0; i--) {
+    for (s32 i = pedPool->m_nSize - 1; i != -1; i--) {
     }
 }
 #else
@@ -169,50 +169,57 @@ s32 FUN_0040d3e0(void) {
     return D_004CD684 & 1;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-bool FUN_0040d3f0(void) {
-    return D_004CD684 & 2;
+s32 FUN_0040d3f0(void) {
+    if (D_004CD684 & 2) {
+        return 1;
+    }
+    return 0;
 }
 
-bool FUN_0040d408(void) {
-    return D_004CD684 & 4;
+s32 FUN_0040d408(void) {
+    if (D_004CD684 & 4) {
+        return 1;
+    }
+    return 0;
 }
 
-bool FUN_0040d420(void) {
-    return D_004CD684 & 0x10;
+s32 FUN_0040d420(void) {
+    if (D_004CD684 & 0x10) {
+        return 1;
+    }
+    return 0;
 }
 
-bool FUN_0040d438(void) {
-    return D_004CD684 & 0x100;
+s32 FUN_0040d438(void) {
+    if (D_004CD684 & 0x100) {
+        return 1;
+    }
+    return 0;
 }
 
-bool FUN_0040d450(void) {
-    return D_004CD680 & 0x200;
+s32 FUN_0040d450(void) {
+    if (D_004CD680 & 0x200) {
+        return 1;
+    }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d3f0);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d408);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d420);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d438);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d450);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cullzones", func_0040D468);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-bool FUN_0040d478(void) {
-    return D_004CD680 & 8;
+s32 FUN_0040d478(void) {
+    if (D_004CD680 & 8) {
+        return 1;
+    }
+    return 0;
 }
 
-bool FUN_0040d490(void) {
-    return D_004CD684 & 8;
+s32 FUN_0040d490(void) {
+    if (D_004CD684 & 8) {
+        return 1;
+    }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d478);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040d490);
-#endif
 
 s32 FUN_0040d4a8(void) {
     return D_004CD688;
