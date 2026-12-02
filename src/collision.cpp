@@ -1,7 +1,11 @@
 #include "common.h"
 #include "CCollision.h"
 
-static inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
+struct CVectorPad16 {
+    f32 x, y, z, pad;
+} __attribute__((aligned(16)));
+
+static inline CVectorPad operator+(CVectorPad a, CVectorPad b) {
     CVectorPad r;
     r.x = a.x + b.x;
     r.y = a.y + b.y;
@@ -9,7 +13,7 @@ static inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
     return r;
 }
 
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+static inline CVectorPad operator-(CVectorPad a, CVectorPad b) {
     CVectorPad r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;
@@ -17,11 +21,11 @@ static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
     return r;
 }
 
-static inline CVectorPad operator*(const CVectorPad& a, f32 s) {
+static inline CVectorPad operator*(f32 s, CVectorPad a) {
     CVectorPad r;
-    r.x = a.x * s;
-    r.y = a.y * s;
-    r.z = a.z * s;
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
     return r;
 }
 
@@ -36,10 +40,12 @@ struct CMatrixOwned {
     CVectorPad at;
     CVectorPad pos;
     void* m_pMatrix;
-    u64 m_bOwnsMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
 
     inline ~CMatrixOwned() {
-        if (m_bOwnsMatrix & 1) {
+        if (m_bOwnsMatrix) {
             if (m_pMatrix != NULL) {
                 FUN_002c04c8(m_pMatrix);
             }
@@ -64,7 +70,7 @@ extern "C" {
 }
 
 static inline void InvertMatrixTo(CMatrixOwned& invMat, const CMatrix* mat) {
-    invMat.m_bOwnsMatrix &= ~1ULL;
+    invMat.m_bOwnsMatrix = 0;
     invMat.m_pMatrix = NULL;
 
     invMat.right.x = mat->right.x;
@@ -370,7 +376,6 @@ void FUN_002b78d0(CColTriangle* tris, s16* verts, CColModel* model, const CColSp
 INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b78d0);
 #endif
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
     CMatrixOwned invMat;
@@ -410,8 +415,8 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
     FUN_00128db0(model);
 
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes >= 2) {
-            s32 numSubBoxes = model->m_nNumSubBoxes;
+        s32 numSubBoxes = model->m_nNumSubBoxes;
+        if (numSubBoxes >= 2) {
             for (s32 i = 0; i < numSubBoxes; i++) {
                 CColSubBox* sub = &model->m_pSubBoxes[i];
                 CBox subBox = *(const CBox*)sub;
@@ -425,9 +430,6 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b7a10);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -440,7 +442,7 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        localLine.m_vecEnd = localLine.m_vecStart + (localLine.m_vecEnd - localLine.m_vecStart) * d;
+        *(CVectorPad16*)&localLine.m_vecEnd = *(const CVectorPad16*)&(localLine.m_vecStart + d * (localLine.m_vecEnd - localLine.m_vecStart));
     }
 
     if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
@@ -471,8 +473,8 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
     FUN_00128db0(model);
 
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes >= 2) {
-            s32 numSubBoxes = model->m_nNumSubBoxes;
+        s32 numSubBoxes = model->m_nNumSubBoxes;
+        if (numSubBoxes >= 2) {
             for (s32 i = 0; i < numSubBoxes; i++) {
                 CColSubBox* sub = &model->m_pSubBoxes[i];
                 CBox subBox = *(const CBox*)sub;
@@ -508,7 +510,7 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        localLine.m_vecEnd = localLine.m_vecStart + (localLine.m_vecEnd - localLine.m_vecStart) * d;
+        *(CVectorPad16*)&localLine.m_vecEnd = *(const CVectorPad16*)&(localLine.m_vecStart + d * (localLine.m_vecEnd - localLine.m_vecStart));
     }
 
     if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
@@ -528,8 +530,8 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     localPoly.valid = 0;
     if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes >= 2) {
-            s32 numSubBoxes = model->m_nNumSubBoxes;
+        s32 numSubBoxes = model->m_nNumSubBoxes;
+        if (numSubBoxes >= 2) {
             for (s32 i = 0; i < numSubBoxes; i++) {
                 CColSubBox* sub = &model->m_pSubBoxes[i];
                 CBox subBox = *(const CBox*)sub;
