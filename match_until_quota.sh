@@ -42,7 +42,7 @@ Read AGENTS.md. Do NOT modify splat.yaml or delete asm/ files. Stay lean on tool
     git checkout -- src/ include/ undefined_syms.txt 2>/dev/null || true
     git clean -fd src/ include/ 2>/dev/null || true
 
-    if grep -qiE "quota|rate.?limit|exhausted|429|authentication required" "$TMP_LOG"; then
+    if grep -qiE "quota|rate.?limit|exhausted|429|authentication required|invalid model selection" "$TMP_LOG"; then
       echo "[$(date '+%H:%M:%S')] Quota/auth limit hit on $UNIT_NAME. Stopping cleanly." | tee -a "$LOG_FILE"
       break
     fi
