@@ -36,6 +36,11 @@ Produce clean, verified, PC-portable C++ for Rockstar Leeds *GTA: Vice City Stor
 - **`ghidra_dump/decompiled.c`:** Pre-exported Ghidra C pseudocode for all 9,559 functions.
 - **`ghidra_dump/strings.txt`:** All `.rodata` strings mapped to referencing functions.
 
+## Code Quality & Anti-Slop Standards (Mandatory)
+1. **Check `refs/reLCS` & `refs/reVC` FIRST:** Before writing or renaming any function, search `refs/reLCS/src/` and `refs/reVC/src/` for the matching class, method, field offsets, and variable names. Never leave raw `FUN_00xxxxxx` or `D_00xxxxxx` names when the Rockstar name is known.
+2. **Use shared headers (`include/`), never local throwaway structs:** Never define fake local structs or raw pointer-offset hacks inside a `.cpp` function to access game objects. Put real struct/class fields in the shared headers under `include/`.
+3. **Human-readable C++ over compiler gymnastics:** Write natural C++ matching Rockstar's style in `reLCS`/`reVC`. If clean C++ differs only in register choice or instruction scheduling after 2 retries, wrap it in `#ifdef NON_MATCHING` instead of contorting the code.
+
 ## Token-Saving Fast Workflow (Mandatory)
 1. **Gather context in 1 command:** Run `python3 tools/dump_unit.py <unit>` ONCE per unit instead of multiple `rg`/`cat`/`sed` calls.
 2. **Verify in 1 command:** Run `python3 tools/check_unit.py <unit>` to compile ONLY that `.o`, diff active C++ functions, and auto-run full `make check` + SHA1 when green.
