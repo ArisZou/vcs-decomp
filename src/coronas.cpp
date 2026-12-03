@@ -183,22 +183,21 @@ asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027dd80);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (loop unroll/scheduling diff only)
 extern "C" void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle) {
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
-    f32 dx = camPos->x - coors.x;
-    f32 dy = camPos->y - coors.y;
+    struct CamPosOff {
+        u8 pad[0x30];
+        f32 x;
+        f32 y;
+    };
+    const CamPosOff& cam = *(const CamPosOff*)D_006F44D0;
+    f32 dx = cam.x - coors.x;
+    f32 dy = cam.y - coors.y;
     if (dx * dx + dy * dy > drawDist * drawDist) {
         return;
     }
     u16 i = 0;
-    if (D_00512560[0].id != id) {
-        for (i = 1; i < 56; i++) {
-            if (D_00512560[i].id == id) {
-                break;
-            }
-        }
+    while (i < 56 && D_00512560[i].id != id) {
+        i++;
     }
     if (i == 56) {
         return;
@@ -207,15 +206,15 @@ extern "C" void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 
         D_00512560[i].id = 0;
         return;
     }
-    D_00512560[i].coors.x = coors.x;
-    D_00512560[i].coors.y = coors.y;
-    D_00512560[i].coors.z = coors.z;
-    D_00512560[i].coors.pad = coors.pad;
+    CVectorPad* dst = &D_00512560[i].coors;
+    dst->x = coors.x;
+    dst->y = coors.y;
+    dst->z = coors.z;
+    dst->pad = coors.pad;
     D_00512560[i].someAngle = someAngle;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027e0e8);
-#endif
+
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
