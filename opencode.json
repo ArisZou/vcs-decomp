@@ -1,22 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/gemma4-decomp",
-  "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Ollama",
-      "options": {
-        "baseURL": "http://127.0.0.1:11434/v1",
-        "apiKey": "ollama"
-      },
-      "models": {
-        "gemma4-decomp": {
-          "name": "Gemma 4 12B (Decomp Tuned)",
-          "tools": true
-        }
-      }
-    }
-  },
+  "model": "deepseek/deepseek-flash",
   "permission": {
     "*": "allow",
     "task": "deny",
