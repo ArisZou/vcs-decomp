@@ -42,7 +42,11 @@ extern "C" {
     extern s32 D_004DE238;
     extern s32 D_004DE23C;
     extern RwIm3DVertexStub D_00709650[];
+    extern RwIm3DVertexStub D_0070AE50[];
+    extern RwIm3DVertexStub D_0070BA50[];
     extern u16 D_0070C650[];
+    extern u16 D_0070CA50[];
+    extern u16 D_0070CC50[];
     extern u8 D_006F44D0[];
     extern u32* D_0048917C;
     extern u32 D_004FE7A8;
@@ -673,8 +677,8 @@ void FUN_0012eb20(void) {
         FUN_00175198(1, D_004FE7A8);
         FUN_00175198(8, 5);
         FUN_00175198(9, 6);
-        if (FUN_002fbfa8(D_00709650 + 0x100, D_004DE234 - 256, 0, 1)) {
-            FUN_002fc2e8(3, D_0070C650 + 0x200, D_004DE230 - 512);
+        if (FUN_002fbfa8(D_0070AE50, D_004DE234 - 256, 0, 1)) {
+            FUN_002fc2e8(3, D_0070CA50, D_004DE230 - 512);
             FUN_002fc1f0();
         }
         D_004DE234 = 256;
@@ -687,8 +691,8 @@ void FUN_0012ebd8(void) {
         FUN_00175198(1, *D_00489180);
         FUN_00175198(8, 5);
         FUN_00175198(9, 6);
-        if (FUN_002fbfa8(D_00709650 + 0x180, D_004DE23C - 384, 0, 1)) {
-            FUN_002fc2e8(3, D_0070C650 + 0x300, D_004DE238 - 768);
+        if (FUN_002fbfa8(D_0070BA50, D_004DE23C - 384, 0, 1)) {
+            FUN_002fc2e8(3, D_0070CC50, D_004DE238 - 768);
             FUN_002fc1f0();
         }
         D_004DE23C = 384;
