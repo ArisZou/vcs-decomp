@@ -1077,62 +1077,45 @@ L_done_success:
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
 #endif
 
-#ifdef NON_MATCHING
 // CPhysical::ProcessCollision
 s32 FUN_0034a220(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
-    u16 next = D_00486468 + 1;
     if (D_00486468 > 0xFFFE) {
         FUN_001943b8();
-        next = 1;
+        D_00486468 = 1;
+    } else {
+        D_00486468++;
     }
-    D_00486468 = next;
     CEntryInfoNode* entry = self->m_pEntryInfoList;
-    if (entry == NULL) {
-        return 0;
-    }
-    while (true) {
+    while (entry != NULL) {
         if (FUN_0034fd60(self, (CEntity*)entry->m_pSector) != 0) {
             return 1;
         }
         entry = entry->m_pNext;
-        if (entry == NULL) {
-            return 0;
-        }
     }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a220);
-#endif
 
-#ifdef NON_MATCHING
 // CPhysical::ProcessShift / CheckCollisionAlt
 s32 FUN_0034a2b8(CPhysical* self) {
     *(u64*)((u8*)self + 0x48) &= ~0x400ULL;
-    u16 next = D_00486468 + 1;
     if (D_00486468 > 0xFFFE) {
         FUN_001943b8();
-        next = 1;
+        D_00486468 = 1;
+    } else {
+        D_00486468++;
     }
-    D_00486468 = next;
     CEntryInfoNode* entry = self->m_pEntryInfoList;
-    if (entry == NULL) {
-        return 0;
-    }
-    while (true) {
+    while (entry != NULL) {
         if (FUN_00354dd8(self, (CEntity*)entry->m_pSector) != 0) {
             return 1;
         }
         entry = entry->m_pNext;
-        if (entry == NULL) {
-            return 0;
-        }
     }
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a2b8);
-#endif
 
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // CPhysical::ProcessCollision
 void FUN_0034a350(CPhysical* self) {
