@@ -281,21 +281,19 @@ void FUN_0031ca18(u8* hud, s16 a, s16 b) {
 
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ca80);
 
-#ifdef NON_MATCHING
-void FUN_0031d8a8(u8* hud, s16* text, u8 flag) {
+void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
     u16 i = 0;
     if (*text != 0) {
+        u16* dst = (u16*)(hud + 0x1C);
         do {
-            *(s16*)(hud + 0x1C + i * 2) = text[i];
+            u16* q = dst + i;
+            *q = text[i];
             i++;
         } while (i <= 0xFF && text[i] != 0);
     }
-    *(s16*)(hud + i * 2 + 0x1C) = 0;
+    *(s16*)((u32)hud + (i << 1) + 0x1C) = 0;
     hud[0x21C] = flag;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031d8a8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031d910);
 
@@ -304,20 +302,18 @@ u8* FUN_0031da80(u8* hud, u16 idx) {
 }
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
-void FUN_0031da98(u8* hud, s16* text) {
+void FUN_0031da98(u8* hud, u16* text) {
     u16 i = 0;
     if (*text != 0) {
+        u16* dst = (u16*)(hud + 0x221E);
         do {
-            *(s16*)(hud + 0x221E + i * 2) = text[i];
+            u16* q = dst + i;
+            *q = text[i];
             i++;
         } while (i <= 0xFF && text[i] != 0);
     }
-    *(s16*)(hud + i * 2 + 0x221E) = 0;
+    *(s16*)((u32)hud + (i << 1) + 0x221E) = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031da98);
-#endif
 
 void FUN_0031db00(u8* hud) {
     D_006EDE28[2] = 0.0f;
@@ -426,23 +422,18 @@ s16 FUN_0031f3e8(u8* hud) {
     return *(s16*)(hud + 0x2438);
 }
 
-#ifdef NON_MATCHING
 void FUN_0031f3f0(u8* hud, s16 val) {
     *(s16*)(hud + 0x2438) = val;
-    u8* p;
     if (val == 10) {
-        p = hud + 0x2C04;
+        u8* p = hud + 0x2C04;
+        p[1] = 4;
+        p[2] = 0x28;
     } else if (val == 11) {
-        p = hud + 0x2C07;
-    } else {
-        return;
+        u8* p = hud + 0x2C07;
+        p[1] = 4;
+        p[2] = 0x28;
     }
-    p[1] = 4;
-    p[2] = 0x28;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031f3f0);
-#endif
 
 void FUN_0031f430(u8* hud, u8 idx, s32 val) {
     hud += idx * 4;
