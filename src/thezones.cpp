@@ -17,8 +17,8 @@ extern "C" {
 
     void FUN_00367450(CTheZones* self);
     s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone);
-    u16 FUN_003675c0(CTheZones* self, const char* name, s32 type);
-    u16 FUN_00367710(CTheZones* self, const char* name, s32 type);
+    s16 FUN_003675c0(CTheZones* self, const char* name, s32 type);
+    s16 FUN_00367710(CTheZones* self, const char* name, s32 type);
     s32 FUN_00367880(CTheZones* self, const CVectorPad* pos);
     s32 FUN_003679d8(CTheZones* self, const CVectorPad* pos);
     CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos);
@@ -68,25 +68,20 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367450);
 
 INCLUDE_ASM("asm/nonmatchings/thezones", func_00367518);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone) {
     if (zone->minx <= pos->x && pos->x <= zone->maxx &&
-        zone->miny <= pos->y && pos->y <= zone->maxy &&
+        pos->y >= zone->miny && pos->y <= zone->maxy &&
         zone->minz <= pos->z && pos->z <= zone->maxz) {
         return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367528);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/thezones", func_003675B8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
+s16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
     FUN_0045d568((char*)&buf, name);
     switch (type) {
@@ -128,11 +123,11 @@ u16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
             }
             break;
     }
-    return 0xFFFF;
+    return -1;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
+s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
     self->FindIndex++;
     FUN_0045d568((char*)&buf, name);
@@ -172,7 +167,7 @@ u16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
             }
             break;
     }
-    return 0xFFFF;
+    return -1;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
