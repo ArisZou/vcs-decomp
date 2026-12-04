@@ -897,19 +897,16 @@ extern "C" bool FUN_001336b0(CObject* pObject) {
     return true;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 extern "C" bool FUN_00133700(CObject* pObject) {
+    bool result;
     if (pObject == NULL) {
-        return false;
+        result = false;
+    } else {
+        s32 idx = FUN_00473000(D_00487AA4, pObject);
+        result = false;
+        if (idx >= 0) {
+            result = idx <= D_00487AA4->m_nSize;
+        }
     }
-    s32 idx = FUN_00473000(D_00487AA4, pObject);
-    if (idx < 0) {
-        return false;
-    }
-    return !(D_00487AA4->m_nSize < idx);
+    return result;
 }
-#else
-__asm__(".section .text\n\t.balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/object", FUN_00133700);
-#endif
