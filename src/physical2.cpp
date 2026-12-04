@@ -1726,8 +1726,6 @@ s32 FUN_00355d28(CPhysical* self, CEntity* other, void* colPoint) {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00355d28);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00355e68(CPhysical* self, CEntity* ent) {
     s16 i = 0;
     while (i < (s32)*((u8*)self + 0x136)) {
@@ -1741,9 +1739,7 @@ void FUN_00355e68(CPhysical* self, CEntity* ent) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00355e68);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
