@@ -44,7 +44,7 @@ extern u32 D_004CD348;
 extern u16 D_004CD608;
 extern u32 D_004CD60C;
 
-extern u32 D_006F4500;
+extern u32 D_006F4500[];
 extern u32 D_006F4504;
 extern u32 D_006F4508;
 extern u32 D_006F4C98;
@@ -305,21 +305,17 @@ bool FUN_003ac858(void* dst, u32 maxSize) {
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac858);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac8c0(void* dst, u32 maxSize) {
     u8* p = D_00489EF8;
     u32 sz = *(u32*)(p + 4);
+    u8* src = p + 8;
     if (maxSize < sz) {
-        FUN_0045ce10(dst, p + 8, maxSize);
+        FUN_0045ce10(dst, src, maxSize);
     } else {
-        FUN_0045ce10(dst, p + 8, sz);
+        FUN_0045ce10(dst, src, sz);
     }
     D_00489EF8 += sz + 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac8c0);
-#endif
 
 void FUN_003ac930(void) {
     D_00489EF8 += ((*(u32*)(D_00489EF8 + 4) + 3) & ~3U) + 8;
@@ -639,19 +635,14 @@ void* FUN_003ad460(u32* dt) {
     return dt;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ad480(u32* dt) {
-    dt[5] = 0;
     dt[0] = 0;
     dt[1] = 0;
     dt[2] = 0;
     dt[3] = 0;
     dt[4] = 0;
+    dt[5] = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad480);
-#endif
 
 s32 FUN_003ad4a0(s32* dt) {
     if (dt[0] == 0 && dt[1] == 0 && dt[2] == 0 && dt[3] == 0 && dt[4] == 0 && dt[5] == 0) {
@@ -671,23 +662,21 @@ __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 bool FUN_003ad560(s32* dt) {
-    u8 clk[8];
     s8 sec, min, hour, day, mon;
     s16 year;
-    u8 buf[8];
+    u8 clk[8];
 
-    s32 res = FUN_0044f1f8(clk);
-    if (res != 0) {
-        FUN_00452208(clk);
-        buf[1] = (clk[1] >> 4) * 10 + (clk[1] & 0xF);
-        buf[2] = (clk[2] >> 4) * 10 + (clk[2] & 0xF);
-        buf[3] = (clk[3] >> 4) * 10 + (clk[3] & 0xF);
-        buf[4] = (clk[5] >> 4) * 10 + (clk[5] & 0xF);
-        buf[5] = (clk[6] >> 4) * 10 + (clk[6] & 0xF);
-        year = (clk[7] & 0xF) + (clk[7] >> 4) * 10 + 2000;
-        FUN_003ad7e0(dt, (s8*)&buf[1], (s8*)&buf[2], (s8*)&buf[3], (s8*)&buf[4], (s8*)&buf[5], year);
-    }
-    return res != 0;
+    if (FUN_0044f1f8(clk) == 0)
+        return 0;
+    FUN_00452208(clk);
+    sec = (clk[1] >> 4) * 10 + (clk[1] & 0xF);
+    min = (clk[2] >> 4) * 10 + (clk[2] & 0xF);
+    hour = (clk[3] >> 4) * 10 + (clk[3] & 0xF);
+    day = (clk[5] >> 4) * 10 + (clk[5] & 0xF);
+    mon = (clk[6] >> 4) * 10 + (clk[6] & 0xF);
+    year = (clk[7] & 0xF) + (clk[7] >> 4) * 10 + 2000;
+    FUN_003ad7e0(dt, &sec, &min, &hour, &day, &mon, year);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad560);
@@ -739,16 +728,11 @@ void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y) {
     dt[5] = y;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ad818(void) {
-    for (s32 i = 8; i >= 0; i--) {
+    for (s32 i = 0; i <= 8; i++) {
         D_0070F2D8[i] = -1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad818);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1118,26 +1102,23 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae480);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3
 bool FUN_003ae720(void) {
-    u8 buf[0x38];
-    u32 v[4];
-    u8 rest[999 - 0x48];
-
+    u8 buf[999];
     s32 fd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
-    bool ok = false;
-    if (D_005104D4 == 0x1B) {
-        FUN_002759e8(&D_00510480, fd, buf, 999);
-        if (D_005104D4 == 0x1B) {
-            D_006F4500 = v[1];
-            D_006F4504 = v[2];
-            D_004CD118 = v[0];
-            D_006F4508 = v[3];
-            FUN_00275890(&D_00510480, fd);
-            ok = D_005104D4 == 0x1B;
-        }
-    }
-    return ok;
+    s32 status = D_005104D4;
+    if (status != 0x1B)
+        return false;
+    FUN_002759e8(&D_00510480, fd, buf, 999);
+    s32 status2 = D_005104D4;
+    if (status2 != status)
+        return false;
+    __builtin_memcpy(&D_006F4500[0], (u8*)((u32)buf) + 0x3C, 4);
+    __builtin_memcpy(&D_006F4500[1], (u8*)((u32)buf) + 0x40, 4);
+    __builtin_memcpy(&D_004CD118, (u8*)((u32)buf) + 0x38, 4);
+    __builtin_memcpy(&D_006F4500[2], (u8*)((u32)buf) + 0x44, 4);
+    FUN_00275890(&D_00510480, fd);
+    return D_005104D4 == 0x1B;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae720);
