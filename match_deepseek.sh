@@ -104,7 +104,7 @@ while true; do
   if [ "${#BATCH[@]}" -eq 1 ]; then
     UNIT_NAME="${BATCH[0]}"
     PROMPT="Byte-match remaining functions in unit ONLY: \`$UNIT_NAME\` (src/${UNIT_NAME}.cpp).
-Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns:
+Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
 1. Check refs/reLCS/src/ and refs/reVC/src/ first for real Rockstar class, method, and variable names; put shared struct fields in include/ (never throwaway local structs).
 2. Read src/${UNIT_NAME}.cpp and inspect target assembly for remaining \`#ifdef NON_MATCHING\` and \`INCLUDE_ASM\` functions (use \`asm/nonmatchings/${UNIT_NAME}/\` or \`python3 tools/check_unit.py $UNIT_NAME\`).
 3. Edit src/${UNIT_NAME}.cpp (and shared headers in include/ if needed) to byte-match those functions under ee-gcc 2.95.3, removing their \`#ifdef NON_MATCHING\` / \`INCLUDE_ASM\` wrappers once matched.
@@ -116,7 +116,7 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify spl
     LAST_UNIT="${BATCH[${#BATCH[@]}-1]}"
     PROMPT="Byte-match remaining functions across these small units ONLY (in order):
 ${UNIT_LIST}
-Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns:
+Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
 1. For each unit, check refs/reLCS/src/ and refs/reVC/src/ first for real Rockstar names; put shared struct fields in include/ (never throwaway local structs).
 2. Inspect remaining \`#ifdef NON_MATCHING\` and \`INCLUDE_ASM\` functions and test each unit with \`python3 tools/check_unit.py <unit>\` (HARD CAP: at most 2 edit/check iterations per unit).
 3. For any function still unmatched after 2 tries, keep/restore its clean \`#ifdef NON_MATCHING\` + \`INCLUDE_ASM\` fallback and move to the next unit in the bundle.

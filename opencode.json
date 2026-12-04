@@ -4,7 +4,9 @@
   "permission": {
     "*": "allow",
     "task": "deny",
-    "external_directory": "ask",
+    "external_directory": {
+      "/tmp/*": "allow"
+    },
     "doom_loop": "deny",
     "bash": {
       "*": "allow",
