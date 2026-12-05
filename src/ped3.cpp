@@ -315,7 +315,7 @@ extern "C" {
     void FUN_00214900(u8* ped, const char* name);
     void FUN_00214a08(u8* ped);
     void FUN_00214a90(u8* ped, u32 a, s32 time);
-    s16 FUN_00214ac0(u8* ped);
+    u16 FUN_00214ac0(u8* ped);
     void FUN_00214ad0(u8* ped, f32* pos);
     void FUN_00214bc0(u8* ped, u8* veh);
     void FUN_00215150(u8* ped);
@@ -3684,15 +3684,12 @@ void FUN_00210a78(u8* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210a78);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00210d00(u8* ped) {
     if (*(s32*)(ped + 0x8c4) != 0x1d && FUN_001fd9e0(ped) != 0 && *(s32*)(ped + 0x484) != 0) {
         FUN_00219340(ped, 0x1d);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210d00);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_00210d58(u8* ped) {
@@ -4170,14 +4167,11 @@ void FUN_00212510(u8* assoc, u8* ped) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212510);
 #endif
 
-#ifdef NON_MATCHING
 void func_00212D20(u8* assoc, u8* ped) {
     *(u64*)(ped + 0x1c8) = (*(u64*)(ped + 0x1c8) | 0x0400000000000000ULL) & ~0x2000ULL;
     *(f32*)(assoc + 0x24) = -1000.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped3", func_00212D20);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_00212d50(u8* assoc, u8* ped) {
@@ -4363,13 +4357,10 @@ void FUN_00213308(u8* ped, u8* veh, s32 seat) {
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213308);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_00213648(u8* ped) {
     return *(s32*)(ped + 0x53c) != 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213648);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_00213658(s32 a, f32 time, u8* ped, u8** assocPtr, s32 b, s32 c) {
@@ -4694,14 +4685,11 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00214a90);
 #endif
 
-#ifdef NON_MATCHING
-s16 FUN_00214ac0(u8* ped) {
-    return *(s16*)(ped + 0x77c);
+u16 FUN_00214ac0(u8* ped) {
+    return *(u16*)(ped + 0x77c);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00214ac0);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", func_00214AC8);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00214ad0(u8* ped, f32* pos) {
