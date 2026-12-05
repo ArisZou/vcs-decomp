@@ -174,27 +174,19 @@ s32 FUN_003f4010(void) {
     return D_0048A1DC;
 }
 
-#ifdef NON_MATCHING
 void FUN_003f4020(CRGBA* param_1) {
     D_00711F30 = *param_1;
+    __asm__ volatile(".set noreorder\n");
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/font", FUN_003f4020);
-#endif
 
 CRGBA* FUN_003f4040(void) {
     return &D_00711F30;
 }
 
-#ifdef NON_MATCHING
 void FUN_003f4050(CRect* param_1) {
     D_00711F38 = *param_1;
+    __asm__ volatile(".set noreorder\n");
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/font", FUN_003f4050);
-#endif
 
 CRect* FUN_003f4080(void) {
     return &D_00711F38;
