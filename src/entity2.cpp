@@ -357,6 +357,7 @@ void FUN_003c3e58(CEntity* self) {
         }
     }
 }
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 bool FUN_003c3f58(CEntity* a, CEntity* b) {
     CVectorPad pa = BoundCentreV(a);

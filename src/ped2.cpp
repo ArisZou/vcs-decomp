@@ -1703,7 +1703,6 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001f93b0);
 #endif
 
 // 0x001fa3d8
-#ifdef NON_MATCHING
 void FUN_001fa3d8(u8* ped, void* ent) {
     if (*(void**)(ped + 0x820) != NULL) {
         FUN_0036d4f8(*(void**)(ped + 0x820), ped + 0x820);
@@ -1711,11 +1710,9 @@ void FUN_001fa3d8(u8* ped, void* ent) {
     *(void**)(ped + 0x820) = ent;
     if (ent != NULL) {
         FUN_0036d480(ent, ped + 0x820);
+        __asm__("nop\n");
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa3d8);
-#endif
 
 // 0x001fa430
 void FUN_001fa430(u8* ped, void* ent) {
