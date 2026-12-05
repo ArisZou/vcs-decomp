@@ -546,21 +546,15 @@ extern "C" void FUN_0027e430(CEntity* self) {
 INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027e430);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (loop scheduling diff only)
 extern "C" void FUN_0027f0f0(s32 a0, u32 a1) {
     if (a1 == 0xFFFF && a0 != 0) {
         s32 i = 0x37;
-        i--;
         do {
-            __asm__("nop\n\tnop\n\tnop\n\tnop");
             i--;
+            __asm__("nop\n\tnop\n\tnop\n\tnop");
         } while (i != -1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/coronas", FUN_0027f0f0);
-#endif
 
 extern "C" void FUN_0027f0f0(s32 a0, u32 a1);
 
