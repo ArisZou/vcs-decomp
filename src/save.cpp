@@ -322,7 +322,6 @@ void FUN_003ac930(void) {
 }
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003ac960(void) {
     if (FUN_003ac700() != NULL) {
@@ -332,12 +331,12 @@ void FUN_003ac960(void) {
         D_00489EF8 = NULL;
         D_00489F04 = 0;
     }
+    u32* f10 = &D_00489F10;
     D_00489F14 = 0;
-    D_00489F10 = 0;
+    *f10 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac960);
-#endif
+__asm__(".balign 8\n");
+
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
