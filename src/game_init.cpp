@@ -1,5 +1,20 @@
 #include "common.h"
 
+extern "C" {
+    extern u8 D_004CDA08;
+    extern u8 D_00514A90[];
+
+    void FUN_0010e2b8(void*, u8);
+    void FUN_0010e2c0(void*, u8);
+    void FUN_0010e2c8(void*, u8);
+    void FUN_0010e2d0(void*, u8);
+    void FUN_002a5ea0(u32, u32);
+    void FUN_002a5f78(void*);
+    void FUN_002a90c8(u32, u32);
+    u64 FUN_002a92c0(u64, void*);
+    void FUN_002bd1a8(void*);
+}
+
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002994e8);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_00299610);
@@ -54,7 +69,9 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5b40);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5ea0);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5f50);
+extern "C" void FUN_002a5f50(void) {
+    FUN_002a5ea0(1, 0xffff);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A5F70);
 
@@ -80,18 +97,32 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6838);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a68c0);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a69a8);
+extern "C" void FUN_002a69a8(u8* param_1, s32 param_2, u8 param_3) {
+    if (param_1[0] != '\0' && param_2 >= 0 && param_2 < 0xfa &&
+        param_1[param_2 * 0x38 + 0x2a98] != '\0') {
+        param_1[param_2 * 0x38 + 0x2a99] = param_3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a69e0);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6c10);
+extern "C" void FUN_002a6c10(void*, u8 param_2) {
+    FUN_0010e2b8(&D_004CDA08, param_2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6c38);
+extern "C" void FUN_002a6c38(void*, u8 param_2) {
+    FUN_0010e2c0(&D_004CDA08, param_2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6c60);
+extern "C" void FUN_002a6c60(void*, u8 param_2) {
+    FUN_0010e2c8(&D_004CDA08, param_2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6c88);
+extern "C" void FUN_002a6c88(void*, u8 param_2) {
+    FUN_0010e2d0(&D_004CDA08, param_2);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6cb0);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6e18);
@@ -134,14 +165,25 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8fd8);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a90c8);
+extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
+    if (param_2 == 0xffff && param_1 != 0) {
+        FUN_002a5f78(D_00514A90);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a90f8);
+extern "C" void FUN_002a90f8(void) {
+    FUN_002a90c8(1, 0xffff);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9118);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9180);
+extern "C" void FUN_002a9180(void* param_1, u32 param_2) {
+    if (param_2 & 1) {
+        FUN_002bd1a8(param_1);
+    }
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a91a8);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9228);
@@ -150,6 +192,11 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9268);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a92c0);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9538);
+extern "C" u64 FUN_002a9538(u64 param_1, u8* param_2) {
+    if (*(s32*)(param_2 + 0x18) != 0) {
+        return FUN_002a92c0(param_1, param_2);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A9560);
