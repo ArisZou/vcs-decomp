@@ -242,7 +242,7 @@ extern "C" {
     void FUN_00473318(f32 x, f32 y, f32 z, void* vert);
     s32 FUN_0010d458(CVectorPad* pos);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, s32);
-    void func_0016B9A8(void);
+    u32 func_0016B9A8(u32 value, u32* out);
 
     void FUN_00166ae0(void);
     void FUN_00166c68(void);
@@ -886,7 +886,6 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169098);
 extern "C" void FUN_00169140(void) {
 }
 
-#ifdef NON_MATCHING
 extern "C" void FUN_00169148(void) {
     FUN_00175198(0xB, 0);
     FUN_00175198(8, 2);
@@ -913,6 +912,7 @@ extern "C" void FUN_00169148(void) {
     D_00481CC0 = 0;
 }
 
+#ifdef NON_MATCHING
 extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     scale1 *= FUN_004080b8() * 0.2f + 1.0f;
     scale2 *= FUN_004080b8() * 0.2f + 1.0f;
@@ -1027,8 +1027,7 @@ extern "C" void FUN_001692e0(f32 scale1, f32 scale2, s32 idx) {
     FUN_002fc1f0();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169148);
-
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001692e0);
 #endif
 
@@ -1526,7 +1525,10 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b888);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/specialfx", func_0016B9A8);
+extern "C" u32 func_0016B9A8(u32 value, u32* out) {
+    *out = value;
+    return value;
+}
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 id, u16 type, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate) {
@@ -1570,6 +1572,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     return marker->m_pAtomic != NULL;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b9b8);
 #endif
 
