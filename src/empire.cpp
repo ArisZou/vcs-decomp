@@ -71,7 +71,6 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e980);
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028fab8);
 
-#ifdef NON_MATCHING
 extern "C" s32 FUN_00290c28(s32 val) {
     s32 count = 0;
     while (val >= 60) {
@@ -85,12 +84,10 @@ extern "C" s32 FUN_00290c58(s32 val) {
     while (val >= 60) {
         val -= 60;
     }
-    if (val < 0) {
-        return -val;
-    }
-    return val;
+    return val > -1 ? val : -val;
 }
 
+#ifdef NON_MATCHING
 extern "C" void FUN_00290c98(f32 speed, void* pos, s32 unk) {
     u32 col[2];
     CVector dir;
@@ -302,10 +299,7 @@ extern "C" void FUN_00291c78(void* pos, s32 unk) {
     FUN_00154c38(0x28, pos, unk);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/empire", FUN_00290c28);
-
-INCLUDE_ASM("asm/nonmatchings/empire", FUN_00290c58);
-
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00290c98);
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00290e88);
@@ -383,16 +377,17 @@ extern "C" void FUN_002921d8(void) {
 
 extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
     s32 target = *(s32*)(cam + 0x70);
-    if (target != 0) {
-        s16 mi = *(s16*)(target + 0x56);
-        s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
-        s32 colModel = *(s32*)(modelInfo + 0x44);
-        if (colModel != 0) {
-            *outZ = *(f32*)(colModel + 0x1C);
-            return 1;
-        }
+    if (target == 0) {
+        return 0;
     }
-    return 0;
+    s16 mi = *(s16*)(target + 0x56);
+    s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
+    s32 colModel = *(s32*)(modelInfo + 0x44);
+    if (colModel == 0) {
+        return 0;
+    }
+    *outZ = *(f32*)(colModel + 0x1C);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002921d8);
