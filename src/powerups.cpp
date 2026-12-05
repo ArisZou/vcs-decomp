@@ -1,4 +1,5 @@
 #include "common.h"
+#include "powerups.h"
 
 extern "C" {
     void FUN_0030b3a0(s32, s32);
@@ -7,6 +8,7 @@ extern "C" {
     void FUN_00310e90(void);
     void* FUN_00471400(void);
     void* FUN_003b5ba8(void*);
+    void FUN_003b5bd8(void*, u32);
     void FUN_003ce260(void*);
     void FUN_002589a8(u8*, s32, u32*);
     extern u32 D_004CD104;
@@ -95,23 +97,43 @@ extern "C" void FUN_0030c298(void) {
     FUN_0030c230(1, 0xffff);
 }
 
+extern "C" void FUN_0030c2b8(u32, u32, PowerUpCommand*);
+
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c2b8);
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c2e8);
+extern "C" void FUN_0030c2e8(u8 a, PowerUpCommand* cmd) {
+    u8 v = a;
+    FUN_0030c2b8((u32)&v, 1, cmd);
+}
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c310);
+extern "C" void FUN_0030c310(u32 a, PowerUpCommand* cmd) {
+    u32 v = a;
+    FUN_0030c2b8((u32)&v, 4, cmd);
+}
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c338);
+extern "C" void FUN_0030c338(u32 a, PowerUpCommand* cmd) {
+    u32 v = a;
+    FUN_0030c2b8((u32)&v, 4, cmd);
+}
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c360);
+extern "C" void FUN_0030c360(u32 a, f32 f) {
+    f32 v = f;
+    FUN_0030c2b8((u32)&v, 4, (PowerUpCommand*)a);
+}
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c388);
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c400);
+extern "C" void FUN_0030c400(u8* p, PowerUpCommand* cmd) {
+    FUN_0030c310(*(u32*)(p + 0x2c), cmd);
+    FUN_0030c2b8(*(u32*)(p + 0xc), *(u32*)(p + 0x2c) << 3, cmd);
+}
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c448);
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c4f0);
+extern "C" void FUN_0030c4f0(u8* p, PowerUpCommand* cmd) {
+    FUN_0030c310(*(u32*)(p + 0x30), cmd);
+    FUN_0030c2b8(*(u32*)(p + 0x14), *(u32*)(p + 0x30) << 2, cmd);
+}
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c538);
 
@@ -339,7 +361,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315ae0);
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315b70);
+extern "C" s32 FUN_00315b70(u8* p) {
+    void* v = FUN_00471400();
+    FUN_003b5bd8(v, *(u32*)(p + 4));
+    return 1;
+}
 
 extern "C" s32 FUN_00315ba8(void) {
     u8* p = (u8*)FUN_00471400();

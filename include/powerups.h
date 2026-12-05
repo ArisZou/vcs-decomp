@@ -1,0 +1,16 @@
+#ifndef POWERUPS_H
+#define POWERUPS_H
+
+#include "common.h"
+
+// 3-word script command descriptor used by the 0x0030c2b8 dispatcher:
+//   [0] first argument, [4] target function, [8] extra argument
+typedef void (*PowerUpCommandFn)(u32, u32, u32, u32);
+
+struct PowerUpCommand {
+    u32 m_nArg0;
+    PowerUpCommandFn m_pfn;
+    u32 m_nArg2;
+};
+
+#endif
