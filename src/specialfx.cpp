@@ -86,8 +86,15 @@ struct C3dMarker {
     f32 m_fRotateZ;           // 0x78
     u16 m_nType;              // 0x7C
     u16 m_nPulsePeriod;       // 0x7E
-    s16 m_nRotateRate;        // 0x80
-    u8 m_pad82[14];           // 0x82
+    union {
+        u64 m_nFlags2;        // 0x80
+        struct {
+            s16 m_nRotateRate; // 0x80
+            u16 m_pad80;       // 0x82
+            u32 m_pad84;       // 0x84
+        } m_rate;
+    };
+    u8 m_pad88[8];            // 0x88
 }; // 0x90 bytes
 
 struct CMoneyMessage {
@@ -550,19 +557,19 @@ INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_001676c8);
 #ifdef NON_MATCHING
 extern "C" void FUN_00167d78(u8 intensity) {
     D_00481CD8 = intensity;
-    if (intensity == 0) {
+    if (intensity != 0) {
+        s32 minPeriod = 0x2000 / intensity;
+        D_00481CE8 = D_004CD104;
+        s32 range = 0x4000 / intensity - minPeriod;
+        s32 r = (s32)((FUN_00443bc8(FUN_00408058(), range) << 1) >> 32);
+        D_00481CEC = minPeriod + r;
+        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * FUN_004080b8() + 0.2f;
+    } else {
         D_006F50D0 = -1;
         D_004CD168 = 1.0f;
         D_006F50A8 = -1;
         D_006F50B0 = -1;
         D_006F50AC = -1;
-    } else {
-        u32 minPeriod = 0x2000U / intensity;
-        D_00481CE8 = D_004CD104;
-        s32 range = (s32)(0x4000U / intensity - minPeriod);
-        s32 r = (s32)((FUN_00443bc8(FUN_00408058(), range) << 1) >> 32);
-        D_00481CEC = minPeriod + r;
-        D_00481CF0 = ((f32)D_00481CD8 * 0.5f - 0.2f) * FUN_004080b8() + 0.2f;
     }
 }
 #else
@@ -1576,20 +1583,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016b9b8);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0016bbe0(C3dMarker* marker) {
     marker->m_nType = 0x101;
+    marker->m_nFlags2 &= ~0x10000ULL;
     marker->m_nIdentifier = 0;
+    marker->m_nFlags2 &= ~0x20000ULL;
     marker->m_nStartTime = 0;
-    marker->m_nFlags &= ~0x30000ULL;
     void* frame = *(void**)((u8*)marker->m_pAtomic + 4);
     FUN_0039fae8(marker->m_pAtomic);
     FUN_001b4a10(frame);
     marker->m_pAtomic = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bbe0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0016bc58(C3dMarker* marker) {
@@ -1633,18 +1638,23 @@ extern "C" void FUN_0016bc58(C3dMarker* marker) {
         *(f32*)(geo + 0x2C) = origRadius;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bc58);
+#endif
 
+#ifdef NON_MATCHING
 extern "C" void FUN_0016bf08(void** clumpArray) {
     for (s32 i = 0; i < 32; i++) {
         D_004E01D0[i].m_pAtomic = NULL;
+        D_004E01D0[i].m_nFlags2 &= ~0x10000ULL;
         D_004E01D0[i].m_nType = 0x101;
+        D_004E01D0[i].m_nFlags2 &= ~0x20000ULL;
         D_004E01D0[i].m_nIdentifier = 0;
-        D_004E01D0[i].m_nFlags &= ~0x30000ULL;
-        D_004E01D0[i].m_nRotateRate = 5;
+        D_004E01D0[i].m_rate.m_nRotateRate = 5;
         D_004E01D0[i].m_r = 0xFF;
         D_004E01D0[i].m_g = 0xFF;
         D_004E01D0[i].m_b = 0xFF;
-        D_004E01D0[i].m_nFlags &= ~0x40000ULL;
+        D_004E01D0[i].m_nFlags2 &= ~0x40000ULL;
         D_004E01D0[i].m_a = 0xFF;
         D_004E01D0[i].m_nPulsePeriod = 0x400;
         D_004E01D0[i].m_nStartTime = 0;
@@ -1658,8 +1668,6 @@ extern "C" void FUN_0016bf08(void** clumpArray) {
     D_004CD164 = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bc58);
-
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016bf08);
 #endif
 
