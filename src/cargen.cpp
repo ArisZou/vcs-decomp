@@ -1,546 +1,967 @@
 #include "common.h"
+#include "CarGen.h"
+#include "CRunningScript.h"
 
+extern "C" {
+    extern u32 D_004CD104;
+    extern s32 D_004CD618;
+    extern u8 D_004CD61C;
+    extern u8 D_004CD61D;
+    extern s32 D_004CD620;
+    extern s32 D_0048A038;
+    extern s32 D_004CD320;
+    extern s32 D_0050DEF8[];
+    extern u8 D_0050CB10[];
+    extern void* D_00487A98;
+    extern s16 D_004883AC;
+    extern u8 D_0051F710[];
+    extern s32 D_0048F374;
+
+    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
+    void FUN_00254ab0(void* p, s32 v);
+    void* FUN_004717d0(void* pool, s32 handle);
+    void FUN_0042ad80(void* p);
+    void FUN_00137d70(void* p);
+    void FUN_00152070(void* p);
+    void FUN_00152338(void* p);
+    void FUN_0036ed60(s32 a, s32 b);
+    void* FUN_0011b680(void);
+    void FUN_0011be20(void* p, s32 v);
+    void FUN_0011b6c8(void* p, s32 v, s32 t);
+    void FUN_0011c158(void* p, s32 v);
+    void FUN_0011b490(void* p, s32 v);
+    void FUN_003af3d0(void);
+    void FUN_003af468(void);
+    void FUN_00470cf8(void);
+    void FUN_0031c968(s32 v);
+    void FUN_00258ed0(void* self, s32 a, void* b);
+    void FUN_002592b0(void* self, s32 a, void* b);
+    void FUN_002596e8(void* self, s32 a, void* b);
+    void FUN_00259af8(void* self, s32 a, void* b);
+    u32 FUN_003d9470(void);
+    s64 FUN_003d47e0(CRunningScript*);
+    s64 FUN_003d4fc0(CRunningScript*);
+    s64 FUN_003d51f8(CRunningScript*);
+    s64 FUN_003d5240(CRunningScript*);
+    s64 FUN_003d58d0(CRunningScript*);
+    s64 FUN_003d5a68(CRunningScript*);
+    s64 FUN_003d5c50(CRunningScript*);
+    s64 FUN_003d6478(CRunningScript*);
+    s64 FUN_003d8b38(CRunningScript*);
+    s64 FUN_003d8f90(CRunningScript*);
+    void FUN_003d9418(CCarGenerator*);
+    void FUN_003d9430(CCarGenerator*);
+    void FUN_003da400(void);
+    void FUN_003da438(s32);
+    void FUN_003da460(s32);
+    s64 FUN_003dab38(void);
+    s64 FUN_003dc440(void);
+    s64 FUN_003ddbf8(CRunningScript*);
+    s64 FUN_003ddce0(CRunningScript*);
+    s64 FUN_003ddd28(CRunningScript*);
+    s64 FUN_003ddd78(CRunningScript*);
+    s64 FUN_003ddfb0(CRunningScript*);
+    s64 FUN_003de610(CRunningScript*);
+    s64 FUN_003de660(CRunningScript*);
+    s64 FUN_003de990(CRunningScript*);
+    s64 FUN_003deae0(CRunningScript*);
+    s64 FUN_003deb28(CRunningScript*);
+    s64 FUN_003df1c8(void*, s32);
+    s64 FUN_003df1e8(void*, s32);
+    s64 FUN_003df208(void*, s32);
+    s64 FUN_003df228(void*, s32);
+    s64 FUN_003df3e8(void);
+}
+
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2970);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2af8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2b80);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2c00);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2cd8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2d58);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2e98);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2f80);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3150);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3330);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3450);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d34d8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3538);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3628);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d36c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3758);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3868);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d38f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3ae0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3b58);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3be0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3c60);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3cc8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3d48);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3df8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f20);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f98);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d40d8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4688);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4768);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d47e0);
+s64 FUN_003d47e0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00254ab0(D_0050CB10, D_0050DEF8[0]);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4828);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4908);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4990);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a00);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4a70);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4b38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4cb0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4d40);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4db8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4e50);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4f48);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4fc0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5010);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d50a8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5100);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5188);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d51f8);
+s64 FUN_003d51f8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    D_004883AC = (s16)*(f32*)&D_0050DEF8[0];
+    return 0;
+}
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5240);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5298);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5328);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5450);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5618);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5680);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5758);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d57d8);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d58d0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5920);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5988);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a08);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a68);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ab8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5b78);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5bd0);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5c50);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ca0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5da0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ee0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5fe8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6058);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d61e0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6260);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6478);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d64c8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d65a8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6600);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6748);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6860);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6990);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d69f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6a78);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6b60);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6c30);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6d00);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6dd0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6eb0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6f90);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7088);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d71d0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7270);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7418);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d74c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7540);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7798);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7830);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d78c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7a68);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7b08);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7b78);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7bf8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7cd0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7d38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7db0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7e30);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7ff8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d80f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d83c8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8588);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8748);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d87c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8838);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d88d0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8968);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8a00);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b80);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8c38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8cf8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8d88);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e18);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e88);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f10);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f90);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8fe0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9068);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9140);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9218);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9320);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9378);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9418);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9430);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9470);
+u32 FUN_003d9470(void) {
+    return D_004CD104 + 4;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9480);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9c90);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9db0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9e08);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da070);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da278);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da360);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da400);
+void FUN_003da400(void) {
+    D_004CD620 = 0;
+    D_004CD618 = 0;
+    D_004CD61D = 0;
+    D_004CD61C = 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA428);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da438);
+void FUN_003da438(s32 v) {
+    D_0048A038 = v;
+}
 
 extern "C" void FUN_003da448(void) {
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA450);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da460);
+void FUN_003da460(s32 v) {
+    D_004CD320 = v;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA470);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da480);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da510);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da5e8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da678);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da7c8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da8a8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da980);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003daa60);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dab38);
+s64 FUN_003dab38(void) {
+    FUN_003af3d0();
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dab58);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dac50);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dad40);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dae38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003daf28);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db008);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db100);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db170);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db260);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db358);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db448);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db538);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db630);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db720);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db810);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dba28);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbaa0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbb60);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbbf0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbc80);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd08);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd98);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbe28);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbf20);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc018);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc160);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc1f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc280);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc310);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc3d0);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc440);
+s64 FUN_003dc440(void) {
+    FUN_003af468();
+    if (D_0048F374 == 0)
+        FUN_00470cf8();
+    FUN_0031c968(D_0048F374);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc488);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc4d8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc660);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc7f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc900);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc960);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dca48);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcb30);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcc68);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcda0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dce80);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcf78);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd070);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd130);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd1f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd2d8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd3c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd4c8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd5a0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd630);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd710);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd8b0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddac0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddb18);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddb98);
 
+__asm__(".balign 8
+");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddbf8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DDC48);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddce0);
+s64 FUN_003ddce0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011be20(p, D_0050DEF8[0]);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddd28);
+s64 FUN_003ddd28(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 1);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddd78);
+s64 FUN_003ddd78(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 3);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dddc8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddea0);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddfb0);
+s64 FUN_003ddfb0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 6);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de000);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de070);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de0e0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de150);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de1c0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de230);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de2a0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de310);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de380);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de3f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de500);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de598);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de610);
+s64 FUN_003de610(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 0x23);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de660);
+s64 FUN_003de660(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 0x10);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de6b0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de720);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de790);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de800);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de898);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de8f8);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de990);
+s64 FUN_003de990(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b6c8(p, D_0050DEF8[0], 0x20);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de9e0);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deae0);
+s64 FUN_003deae0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011c158(p, D_0050DEF8[0]);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb28);
+s64 FUN_003deb28(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    void* p = FUN_0011b680();
+    FUN_0011b490(p, D_0050DEF8[0]);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dece8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dedd8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee40);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee98);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003defa0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df078);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df1c8);
+s64 FUN_003df1c8(void* self, s32 arg) {
+    FUN_00258ed0(self, arg, (u8*)self + 0x10);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df1e8);
+s64 FUN_003df1e8(void* self, s32 arg) {
+    FUN_002592b0(self, arg, (u8*)self + 0x10);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df208);
+s64 FUN_003df208(void* self, s32 arg) {
+    FUN_002596e8(self, arg, (u8*)self + 0x10);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df228);
+s64 FUN_003df228(void* self, s32 arg) {
+    FUN_00259af8(self, arg, (u8*)self + 0x10);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df248);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df318);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df380);
 
-INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df3e8);
+s64 FUN_003df3e8(void) {
+    *(s32*)FUN_0011b680() = 1;
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df410);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df4b8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df4f8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df588);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df5c8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df600);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df658);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df720);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df7f8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df960);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dfa68);
