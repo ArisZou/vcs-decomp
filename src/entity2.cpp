@@ -328,12 +328,11 @@ L_tail:
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c35a8);
 #endif
-#ifdef NON_MATCHING
 void FUN_003c3e58(CEntity* self) {
     if (self->m_pRwObject != NULL) {
         u64 f;
         if (EntIsPedType(self)) {
-            if (((((s64)(*(s64*)((u8*)self + 0x1E0) << 16)) >> 32) & 1) != 0) {
+            if (((int)(*(u64*)((u8*)self + 0x1E0) >> 16) & 1) != 0) {
                 if (D_0048F820 == NULL) {
                     FUN_00472cf8();
                 }
@@ -358,9 +357,6 @@ void FUN_003c3e58(CEntity* self) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c3e58);
-#endif
 #ifdef NON_MATCHING
 bool FUN_003c3f58(CEntity* a, CEntity* b) {
     CVectorPad pa = BoundCentreV(a);
@@ -416,17 +412,11 @@ INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c4318);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/entity2", func_003C44A0);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling-only diff: beqzl vs beqz/nop)
 bool FUN_003c44a8(CEntity* self) {
-    if ((EntFlags(self) & 0xE) == 0xE) {
-        return *(u16*)(*(u8**)((u8*)self + 0x160) + 8) == 1;
-    }
-    return false;
+    bool b = ((EntFlags(self) & 0xE) == 0xE);
+    if (!b) return false;
+    return *(u16*)(*(u8**)((u8*)self + 0x160) + 8) == 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c44a8);
-#endif
 
 #ifdef NON_MATCHING
 static inline void GetSectorBounds(CEntity* self, s32* xstart, s32* xend, s32* xmid, s32* ystart, s32* yend, s32* ymid) {
