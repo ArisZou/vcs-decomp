@@ -446,15 +446,11 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180ec0);
 #endif
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00180f70(s32 id, s32 bExplode) {
     FUN_00180fc8(&D_004E3460[id], D_0072D358[id], bExplode);
     D_0072D358[id] = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180f70);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
@@ -505,7 +501,6 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180fc8);
 #endif
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
     if (weaponType == 12) {
@@ -516,9 +511,6 @@ void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
         FUN_002e1140(NULL, entity, 2, pos, 0, 1, 0, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00181170);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -695,11 +687,10 @@ void FUN_00181b78(void) {
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00181b78);
 #endif
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00181be0(CObject* object, s32 bExplode) {
-    CObject** proj = D_0072D358;
     CProjectileInfo* info = D_004E3460;
+    CObject** proj = D_0072D358;
     for (s32 i = 0; i < 32; i++) {
         if (*proj == object) {
             FUN_00180fc8(info, *proj, bExplode);
@@ -711,9 +702,6 @@ s32 FUN_00181be0(CObject* object, s32 bExplode) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00181be0);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", func_00181C50);
