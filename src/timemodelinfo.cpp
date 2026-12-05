@@ -1,16 +1,42 @@
 #include "common.h"
 
+extern "C" {
+
+extern u8 D_004CB271[];
+extern u8* D_00486B08;
+extern void* D_0048F820;
+
+void FUN_002bd310(void*);
+void FUN_002801d8(void*);
+void FUN_00428170(void*);
+void FUN_00472cf8(void);
+void FUN_001e3888(s32, s32);
+
+}
+
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2ed8);
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2f88);
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e2fe8);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3068);
+extern "C" s32 FUN_001e3068(void) {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    FUN_00428170(D_0048F820);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e30a8);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3168);
+extern "C" s32 FUN_001e3168(void) {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    FUN_002801d8(D_0048F820);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e31a8);
 
@@ -28,33 +54,68 @@ INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3498);
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3518);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e35d8);
+extern "C" f32* FUN_001e35d8(f32* dst, u8* src) {
+    f32* s = (f32*)(src + 0x10);
+    dst[0] = s[0];
+    dst[1] = s[1];
+    dst[2] = s[2];
+    dst[3] = s[3];
+    return dst;
+}
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", func_001E3608);
+extern "C" s32* func_001E3608(s32* p) {
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    return p;
+}
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", func_001E3620);
+extern "C" f32 func_001E3620(void) {
+    return 0.0f;
+}
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", func_001E3630);
+extern "C" s32 func_001E3630(void) {
+    return 0;
+}
 
 extern "C" void func_001E3638(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3640);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", func_001E37A8);
+extern "C" void func_001E37A8(void*, void*, s32* p) {
+    p[1] = 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", func_001E37B8);
+extern "C" s32 func_001E37B8(void) {
+    return 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e37c0);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3860);
+extern "C" void FUN_001e3860(void) {
+    FUN_002bd310(D_00486B08);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3888);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e38f8);
+extern "C" void FUN_001e38f8(void) {
+    FUN_001e3888(1, 0xFFFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3918);
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3a68);
+extern "C" u32 FUN_001e3a68(u8 c) {
+    if (c < 0x7F) {
+        return D_004CB271[c] & 3;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e3a98);
+extern "C" u32 FUN_001e3a98(u8 c) {
+    if (c < 0x7F) {
+        return D_004CB271[c] & 7;
+    }
+    return 1;
+}
