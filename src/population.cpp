@@ -1442,14 +1442,11 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3ba0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002b3c60(u8 surfaceType) {
-    return (surfaceType == 1 || surfaceType == 5) ? 1 : 0;
+    if (surfaceType == 1) return 1;
+    if (surfaceType == 5) return 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3c60);
-#endif
 
 s32 FUN_002b3c80(s16 gangId) {
     return FUN_00365aa0(gangId);
