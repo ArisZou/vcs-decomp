@@ -52,8 +52,14 @@ segments:
     - cpp
     - starter
   - - 0x3F18
-    - asm
-    - main_00102f18
+    - cpp
+    - empire_hud
+  - - 0x7918
+    - cpp
+    - memmgr
+  - - 0x8500
+    - cpp
+    - memcard_screens
   - - 0xA4C0
     - cpp
     - lapi
@@ -65,7 +71,10 @@ segments:
     - radar
   - - 0x1B458
     - asm
-    - main_0011a458
+    - lualibs
+  - - 0x29D38
+    - cpp
+    - player_scripts
   - - 0x2D2D0
     - cpp
     - glass
@@ -103,8 +112,8 @@ segments:
     - cpp
     - watercannon
   - - 0x889D0
-    - asm
-    - main_001879d0
+    - cpp
+    - frontend_audio
   - - 0x8DCD8
     - cpp
     - clouds
@@ -145,8 +154,20 @@ segments:
     - cpp
     - pickups
   - - 0xE3ED8
+    - cpp
+    - timemodelinfo
+  - - 0xE4AC8
     - asm
-    - main_001e2ed8
+    - tinyxml
+  - - 0xE6EE8
+    - cpp
+    - xtracomps
+  - - 0xE7B38
+    - asm
+    - ldblib
+  - - 0xE9060
+    - cpp
+    - camera_scripts
   - - 0xE90E0
     - cpp
     - particle
@@ -178,8 +199,8 @@ segments:
     - cpp
     - playerped
   - - 0x13BE50
-    - asm
-    - main_0023ae50
+    - cpp
+    - world_sectors
   - - 0x1433C8
     - cpp
     - ltable
@@ -190,8 +211,8 @@ segments:
     - cpp
     - playerinfo
   - - 0x14BC48
-    - asm
-    - main_0024ac48
+    - cpp
+    - restart_taxi
   - - 0x154980
     - cpp
     - thescripts
@@ -244,8 +265,8 @@ segments:
     - cpp
     - empire
   - - 0x19A4E8
-    - asm
-    - main_002994e8
+    - cpp
+    - game_init
   - - 0x1AA568
     - cpp
     - darkel
@@ -292,8 +313,11 @@ segments:
     - cpp
     - explosion
   - - 0x1E4568
-    - asm
-    - main_002e3568
+    - cpp
+    - empire2
+  - - 0x1F1B20
+    - cpp
+    - frontend_xtra
   - - 0x1F2E98
     - cpp
     - llex
@@ -499,14 +523,14 @@ segments:
     - cpp
     - font
   - - 0x2F5600
-    - asm
-    - main_003f4600
+    - cpp
+    - plane
   - - 0x2FB130
     - cpp
     - ltm
   - - 0x2FB1E8
-    - asm
-    - main_003fa1e8
+    - cpp
+    - gxt_text
   - - 0x302B58
     - cpp
     - heli
@@ -541,8 +565,8 @@ segments:
     - cpp
     - cutscene
   - - 0x3299D0
-    - asm
-    - main_004289d0
+    - cpp
+    - entity_track
   - - 0x3310E0
     - cpp
     - carctrl
