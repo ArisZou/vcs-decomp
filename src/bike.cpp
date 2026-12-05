@@ -1170,7 +1170,14 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00344360);
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_00344840);
 
-INCLUDE_ASM("asm/nonmatchings/bike", func_00344AD0);
+extern "C" void func_00344AD0(CBike* self, void* ent) {
+    void** p = (void**)self->m_afUnk608;
+    for (s32 i = 3; i >= 0; i--, p++) {
+        if (*p == ent) {
+            *p = NULL;
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_00344af8(CBike* self, u32* out) {
