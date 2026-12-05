@@ -37,7 +37,7 @@ s32 FUN_00254dc8(void*, u32);
 void FUN_00254f70(void*, void*, s16);
 void FUN_00471a48(void);
 s32 FUN_00110e78(void*, s32);
-void FUN_00111128(s32, void*);
+void FUN_00111128(void*, f32);
 s32 FUN_00114f00(void*, s32, void*, s32, s32);
 s32 FUN_00115150(void*, s32, void*, s32, s32);
 s32 FUN_001151e0(void*, s32, s32, s32, s32);
@@ -456,13 +456,10 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003596e0);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_00359780);
 
-#ifdef NON_MATCHING
 void FUN_003597a8(u8* param_1, u8* param_2, u32 param_3) {
     FUN_003596e0(param_1, param_3, *(u16*)(param_2 + 4));
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003597a8);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003597d0);
 
@@ -590,7 +587,6 @@ void FUN_0035aeb8(u16* param_1, u8* param_2) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035aeb8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0035b038(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     if (D_0048F548 == NULL) {
@@ -599,9 +595,6 @@ s32 FUN_0035b038(u8* param_1) {
     FUN_001153b0(D_0048F548, D_0050DEF8[0]);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b038);
-#endif
 
 s32 FUN_0035b098(void) {
     if (D_0048F548 == NULL) {
@@ -987,18 +980,14 @@ s32 FUN_0035be70(u8* param_1) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035be70);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0035bff0(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
-    s32 blip = D_0050DEF8[0];
+    f32 value = *(f32*)&D_0050DEF8[0];
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    FUN_00111128(blip, D_0048F548);
+    FUN_00111128(D_0048F548, value);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bff0);
-#endif
 
 } // extern "C"
