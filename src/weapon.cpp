@@ -270,8 +270,6 @@ extern "C" {
     s32 FUN_002d0870(void* p1, void* p2, void* colPoint, void* entity, s32 unk1, s32 unk2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk3, s32 ig, s32 rp);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo) {
     weap->unk0 = 0;
     weap->m_eWeaponState = 0;
@@ -283,9 +281,6 @@ CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo) {
     weap->m_bAddRotOffset = 0;
     return weap;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c0ce8);
-#endif
 
 void FUN_002c0d40(void) {
     FUN_00179650();
@@ -305,8 +300,6 @@ void FUN_002c0d88(void) {
     FUN_003c1348();
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
     if (type > 0x35) {
         type = 0;
@@ -330,13 +323,7 @@ void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo) {
         FUN_001ceb00(mi);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c0dc0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002c0ec0(CWeapon* weap) {
     s32 m1 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x60);
     s32 m2 = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x64);
@@ -354,9 +341,6 @@ void FUN_002c0ec0(CWeapon* weap) {
     weap->m_nAmmoInClip = 0;
     weap->m_nTimer = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c0ec0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -3415,17 +3399,15 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cea98);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002ceb08(CWeapon* weap) {
-    if (weap->m_eWeaponType > 0x23 || weap->m_eWeaponType < 0x13) {
-        return 0;
+    s32 t = weap->m_eWeaponType;
+    if (t < 0x24) {
+        if (t >= 0x13) {
+            return 1;
+        }
     }
-    return 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ceb08);
-#endif
 
 void* FUN_002ceb30(void* veh) {
     u8* v = (u8*)veh;
