@@ -708,16 +708,13 @@ void FUN_0037c0e8(u8* cam) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c0e8);
 #endif
 
-#ifdef NON_MATCHING
-void FUN_0037c2a0(u8* cam, u32* vec) {
-    *(u32*)(cam + 0x830) = vec[0];
-    *(u32*)(cam + 0x834) = vec[1];
-    *(u32*)(cam + 0x838) = vec[2];
-    *(u32*)(cam + 0x83C) = vec[3];
+void FUN_0037c2a0(u8* cam, f32* vec) {
+    f32* dst = (f32*)(cam + 0x830);
+    dst[0] = vec[0];
+    dst[1] = vec[1];
+    dst[2] = vec[2];
+    dst[3] = vec[3];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c2a0);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_0037c2c8(u8* cam) {
@@ -753,25 +750,22 @@ void FUN_0037c338(u8* cam) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c338);
 #endif
 
-#ifdef NON_MATCHING
-void FUN_0037c3a8(u8* cam, u32* v1, u32* v2) {
-    *(u32*)(cam + 0x990) = v1[0];
-    *(u32*)(cam + 0x994) = v1[1];
-    *(u32*)(cam + 0x998) = v1[2];
-    *(u32*)(cam + 0x99C) = v1[3];
-    *(u32*)(cam + 0x9A0) = v2[0];
-    *(u32*)(cam + 0x9A4) = v2[1];
-    *(u32*)(cam + 0x9A8) = v2[2];
-    *(u32*)(cam + 0x9AC) = v2[3];
+void FUN_0037c3a8(u8* cam, f32* v1, f32* v2) {
+    f32* p1 = (f32*)(cam + 0x990);
+    f32* p2 = (f32*)(cam + 0x9A0);
+    p1[0] = v1[0];
+    p1[1] = v1[1];
+    p1[2] = v1[2];
+    p1[3] = v1[3];
+    p2[0] = v2[0];
+    p2[1] = v2[1];
+    p2[2] = v2[2];
+    p2[3] = v2[3];
     *(u32*)(cam + 0xAF8) = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c3a8);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
-    if (*(s8*)(cam + 0xAF0) == 0 && (f32)D_0048748F != 255.0f) {
+    if (*(u8*)(cam + 0xAF0) == 0 && (f32)D_0048748F != 255.0f) {
         *(u32*)(cam + 0x7CC) = 0;
         if (r == 2 && g == 2 && b == 2) {
             *(u32*)(cam + 0x7CC) = 1;
@@ -781,18 +775,11 @@ void FUN_0037c3f8(u8* cam, u8 r, u8 g, u8 b) {
         D_0048748E = b;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c3f8);
-#endif
 
-#ifdef NON_MATCHING
-void FUN_0037c478(u32 val, u8* cam) {
-    *(u32*)(cam + 0x928) = val;
+void FUN_0037c478(f32 val, u8* cam) {
+    *(f32*)(cam + 0x928) = val;
     *(u32*)(cam + 0x894) = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c478);
-#endif
 
 void FUN_0037c488(u8* cam, s16 mode) {
     s32 m = (s32)mode;
@@ -820,16 +807,13 @@ s32 FUN_0037c568(u8* cam) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void FUN_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) {
     *(u32*)(cam + 0xBC4) = p4;
     *(u32*)(cam + 0xB00) = 1;
-    *(f32*)(cam + 0xBC0) = p2 * 0.01f;
     *(f32*)(cam + 0xBBC) = p1 * 0.01f;
+    *(f32*)(cam + 0xBC0) = p2 * 0.01f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c5b0);
-#endif
+__asm__("nop\n");
 
 #ifdef NON_MATCHING
 void FUN_0037c5e0(f32 scale, u8* cam) {
@@ -1266,16 +1250,13 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037e210);
 
 INCLUDE_ASM("asm/nonmatchings/camera2", func_0037E2C0);
 
-#ifdef NON_MATCHING
-void FUN_00381478(u8* cam, u32* vec) {
-    *(u32*)(cam + 0x970) = vec[0];
-    *(u32*)(cam + 0x974) = vec[1];
-    *(u32*)(cam + 0x978) = vec[2];
-    *(u32*)(cam + 0x97C) = vec[3];
+void FUN_00381478(u8* cam, f32* vec) {
+    f32* dst = (f32*)(cam + 0x970);
+    dst[0] = vec[0];
+    dst[1] = vec[1];
+    dst[2] = vec[2];
+    dst[3] = vec[3];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381478);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_003814a0(u8* cam) {
