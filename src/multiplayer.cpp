@@ -90,7 +90,7 @@ extern u32 D_006EDF90;
 extern u8 D_006EDF94[];
 extern u8 D_006EDFBC[];
 extern s32* D_006EDFF4;
-extern u32 D_006EE040;
+extern u8 D_006EE040;
 extern u32* D_006EE048[];
 extern u32 D_006EE04C;
 extern u32 D_006EE0C8[];
@@ -274,8 +274,8 @@ void FUN_003297b0(s32, s32);
 void FUN_00329c00(s32, s32);
 void FUN_0032a040(void*, s32);
 void FUN_0032af08(void*, void*, void*);
-void FUN_0032b0c8(s32, s32, u32);
-u32 FUN_0032b120(s32, s32);
+void FUN_0032b0c8(s32, u32, u32);
+u32 FUN_0032b120(s32, u32);
 u32 FUN_0032b160(void*, s8*, u32);
 s32 FUN_0032b220(s32, u32, s32);
 void FUN_0032b2b8(void*, u32);
@@ -600,15 +600,11 @@ void FUN_00324c00(void* param_1, void* param_2) {
     FUN_002bca70(uVar1, param_2, *(u32*)((u8*)param_2 + 0xC), 0);
 }
 
-#ifdef NON_MATCHING
 void FUN_00324c38(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
         D_006EE040 = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324c38);
-#endif
 
 void FUN_00324c58(void) {
     FUN_00324c38(1, 0xFFFF);
@@ -617,10 +613,13 @@ void FUN_00324c58(void) {
 #ifdef NON_MATCHING
 void FUN_00324c78(s32 param_1, s32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
-        FUN_001ce8e0(D_006EE1C8, 2);
-        D_006EE1F4 = 0xFFFFFFFF;
-        D_006EE1EC = &D_00490CA8;
-        FUN_00324950(D_006EE208, D_004B7690, D_006EE1C8, 0x28);
+        u8* p = D_006EE1C8;
+        FUN_001ce8e0(p, 2);
+        void* q = &D_00490CA8;
+        s32 n = -1;
+        *(s32*)(p + 0x2C) = n;
+        *(void**)(p + 0x24) = q;
+        FUN_00324950(D_006EE208, D_004B7690, p, 0x28);
     }
 }
 #else
@@ -1319,22 +1318,21 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b020);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032b0c8(s32 param_1, s32 param_2, u32 param_3) {
+void FUN_0032b0c8(s32 param_1, u32 param_2, u32 param_3) {
+    u16* puVar2 = (u16*)(param_1 + 0x2C);
+    u32 q = param_2 / 5;
     u32 uVar1 = (param_2 % 5) * 3;
-    u16* puVar2 = (u16*)(param_1 + 0x2C + (param_2 / 5) * 2);
-    *puVar2 = (*puVar2 & ~(u16)(7 << (uVar1 & 0x1F))) | (u16)((param_3 & 0xFFFF) << (uVar1 & 0x1F));
+    puVar2 += q;
+    *puVar2 = (*puVar2 & ~(u16)(7 << uVar1)) | (u16)((param_3 & 0xFFFF) << uVar1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b0c8);
 #endif
 
-#ifdef NON_MATCHING
-u32 FUN_0032b120(s32 param_1, s32 param_2) {
-    return (*(u16*)(param_1 + (param_2 / 5) * 2 + 0x2C) >> ((param_2 % 5) * 3 & 0x1F)) & 7;
+u32 FUN_0032b120(s32 param_1, u32 param_2) {
+    u16* puVar2 = (u16*)((u8*)param_1 + (param_2 / 5) * 2);
+    return (*(u16*)((u8*)puVar2 + 0x2C) >> ((param_2 % 5) * 3)) & 7;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b120);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_0032b160(void* param_1, s8* param_2, u32 param_3) {
@@ -1368,6 +1366,7 @@ u32 FUN_0032b160(void* param_1, s8* param_2, u32 param_3) {
     return (param_3 == uVar1 || param_3 == 5) ? 1 : 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b160);
 #endif
 
@@ -1701,15 +1700,12 @@ s32 FUN_0032ccd8(s32 param_1) {
 }
 
 __asm__(".balign 8\n");
-#ifdef NON_MATCHING
 s32 FUN_0032cd08(void) {
     __asm__("break 0");
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd08);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032CD18);
 
 void FUN_0032cd20(void) {
