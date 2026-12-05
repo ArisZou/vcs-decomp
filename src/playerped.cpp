@@ -2970,7 +2970,6 @@ extern "C" void FUN_00237fc8(void* ped) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void FUN_00237ff8(void* ped, s64 flag) {
     u8* data = *(u8**)((u8*)ped + 0x554);
     if ((s8)data[0x17] < 0x34) {
@@ -2983,9 +2982,6 @@ extern "C" void FUN_00237ff8(void* ped, s64 flag) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237ff8);
-#endif
 
 extern "C" void FUN_00238038(void* ped) {
     u8* p = (u8*)ped;
@@ -3634,7 +3630,6 @@ extern "C" s32 FUN_0023a5a8(void* ped, f32* pos, u8* weap, s64 bCheckAngle) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a5a8);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
     s32* arr = (s32*)((u8*)ped + 0xC78);
     for (s32 i = 0; i < 4; i++) {
@@ -3647,10 +3642,8 @@ extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a6d0);
-#endif
 
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" s32 FUN_0023a768(void* ped, void* posPtr, void* weapPtr) {
     u8* p = (u8*)ped;
@@ -3805,7 +3798,6 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ad18);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0023ad28(void* ped, void* ent) {
     u8* p = (u8*)ped;
     FUN_001fa3d8(ped, ent);
@@ -3817,10 +3809,6 @@ extern "C" void FUN_0023ad28(void* ped, void* ent) {
         FUN_0036d480(ent, p + 0xD14);
     }
 }
-#else
-asm(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ad28);
-#endif
 
 extern "C" u8 FUN_0023ada0(void* ped) {
     return (((u8*)ped)[0xD12] >> 5) & 1;
