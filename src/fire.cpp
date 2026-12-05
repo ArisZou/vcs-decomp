@@ -124,17 +124,15 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/fire", func_002BD3C8);
 
 // 0x002bd3d0: CFireManager::CFireManager()
-#ifdef NON_MATCHING
 extern "C" CFireManager* FUN_002bd3d0(CFireManager* self) {
-    for (s32 i = 0; i < 40; i++) {
-        FUN_002bd340(&self->m_aFires[i]);
+    CFire* fire = self->m_aFires;
+    for (s32 i = 39; i != -1; i--) {
+        FUN_002bd340(fire);
+        fire++;
     }
     self->m_nTotalFires = 0;
     return self;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd3d0);
-#endif
 
 // 0x002bd438: CFireManager::GetNextFreeFireIndex()
 extern "C" s32 FUN_002bd438(CFireManager* self) {
