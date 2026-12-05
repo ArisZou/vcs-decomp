@@ -2174,17 +2174,12 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274280);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_002742d0(s32 p) {
     WaitSema(*(s32*)(p + 0x40));
     s32 cur = *(s32*)(p + 0x14);
     *(s32*)(p + 0x14) = ((cur + 0x7ff) / 0x800) << 0xb;
     SignalSema(*(s32*)(p + 0x40));
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002742d0);
-#endif
 
 #ifdef NON_MATCHING
 u64 FUN_00274328(s32 p, s32 pts) {
