@@ -813,15 +813,10 @@ s32 FUN_0028b0d0(void) {
     return rating;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (min.s vs c.olt.s diff only)
 f32 FUN_0028b270(void) {
-    f32 pct = 0.0f;
-    if (D_004CD190 != 0.0f) {
-        pct = (D_004CD18C * 100.0f) / D_004CD190;
-    }
-    return (pct < 100.0f) ? pct : 100.0f;
+    f32 pct = (D_004CD190 == 0.0f) ? 0.0f : (D_004CD18C * 100.0f) / D_004CD190;
+    f32 limit = 100.0f;
+    __asm__ volatile("nop" : "+f"(limit));
+    pct = (limit >= pct) ? pct : limit;
+    return pct;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028b270);
-#endif
