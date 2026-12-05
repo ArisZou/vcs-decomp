@@ -265,8 +265,6 @@ extern "C" {
     void FUN_0018fa50(CEntity* entity, s32 flag);
 }
 
-#ifdef NON_MATCHING
-// Byte-identical body; trailing alignment nop before INCLUDE_ASM(FUN_0018f5d0)
 void FUN_0018f570(void) {
     D_004CD2D0 = 0;
     D_004CD2D1 = 0;
@@ -280,9 +278,6 @@ void FUN_0018f570(void) {
     D_004CD2D8 = 0;
     D_004CD2DC = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f570);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -377,6 +372,7 @@ void FUN_0018f5d0(void) {
     D_006EDEC0[5] = 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f5d0);
 #endif
 
@@ -2414,14 +2410,10 @@ s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildin
 #else
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00197908);
 #endif
-#ifdef NON_MATCHING
-// Byte-identical body; trailing alignment nop before INCLUDE_ASM(FUN_00197f18)
 void FUN_00197ef0(void) {
-    FUN_002884f0((void*)0x4E48A0, 2);
+    FUN_002884f0(&D_004E48A0, 2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00197ef0);
-#endif
+
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -2490,6 +2482,7 @@ CEntity* FUN_00197f18(f32 radius, CPtrListDoubleLink* list, const CVectorPad* po
     return NULL;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00197f18);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world", func_001983F8);
