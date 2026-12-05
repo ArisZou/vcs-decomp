@@ -515,29 +515,33 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_00402e70);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00403640(void* self, void* ped) {
     u8* p = (u8*)self;
     u8* pedPtr = (u8*)ped;
     s32 doorNode = *(u16*)(pedPtr + 0x8F2);
-    if (doorNode == 10 || doorNode == 11) {
-        if (D_0048F048 == 0) {
-            FUN_0046fe00();
-        }
-        s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC2);
-        FUN_00219418(ped, task);
-    } else {
-        if (D_0048F048 == 0) {
-            FUN_0046fe00();
-        }
-        s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC3);
-        FUN_00219418(ped, task);
+    s32 task;
+    if (doorNode == 10) {
+        goto front;
     }
+    if (doorNode != 11) {
+        goto other;
+    }
+front:
+    if (D_0048F048 == 0) {
+        FUN_0046fe00();
+    }
+    task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC2);
+    FUN_00219418(ped, task);
+    goto done;
+other:
+    if (D_0048F048 == 0) {
+        FUN_0046fe00();
+    }
+    task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC3);
+    FUN_00219418(ped, task);
+done:;
     FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
     *(s8*)(p + 0x26C) = -1;
     *(u64*)(p + 0x260) |= 0x1000000000000000ULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/heli", FUN_00403640);
-#endif
 }
