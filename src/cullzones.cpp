@@ -30,7 +30,7 @@ extern "C" {
 
     void FUN_0040cdf8(s32 numZones, CCullZone* zones);
     void FUN_0040ce30(void);
-    u16 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop);
+    s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop);
     CCullZone* FUN_0040d130(void);
     void FUN_0040d250(s32 active);
     s32 FUN_0040d3e0(void);
@@ -91,32 +91,29 @@ void FUN_0040ce30(void) {
         D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040cdf8);
+INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040ce30);
+#endif
 
-u16 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
-    u16 flags = 0;
+s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop) {
+    s32 flags = 0;
     if (wantedLevelDrop != NULL) {
         *wantedLevelDrop = 0;
     }
     for (s32 i = 0; i < D_004CD678; i++) {
-        CCullZone* zone = &D_004CD67C[i];
-        if (pos.x > (f32)zone->minx && pos.x < (f32)zone->maxx &&
-            pos.y > (f32)zone->miny && pos.y < (f32)zone->maxy &&
-            pos.z > (f32)zone->minz && pos.z < (f32)zone->maxz) {
-            flags |= zone->flags;
+        if (pos.x > (f32)D_004CD67C[i].minx && pos.x < (f32)D_004CD67C[i].maxx &&
+            pos.y > (f32)D_004CD67C[i].miny && pos.y < (f32)D_004CD67C[i].maxy &&
+            pos.z > (f32)D_004CD67C[i].minz && pos.z < (f32)D_004CD67C[i].maxz) {
+            flags |= D_004CD67C[i].flags;
             if (wantedLevelDrop != NULL) {
-                if ((s32)zone->wantedLevelDrop > *wantedLevelDrop) {
-                    *wantedLevelDrop = zone->wantedLevelDrop;
-                }
+                *wantedLevelDrop = (*wantedLevelDrop > D_004CD67C[i].wantedLevelDrop)
+                    ? *wantedLevelDrop : D_004CD67C[i].wantedLevelDrop;
             }
         }
     }
     return flags;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040cdf8);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040ce30);
-INCLUDE_ASM("asm/nonmatchings/cullzones", FUN_0040cff0);
-#endif
 
 CCullZone* FUN_0040d130(void) {
     CVectorPad pos;
@@ -136,8 +133,8 @@ CCullZone* FUN_0040d130(void) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_0040d250(s32 active) {
-    CPool* objPool = D_00487AA0;
     CPool* bldPool = D_00487A9C;
+    CPool* objPool = D_00487AA0;
     CPool* pedPool = D_00487A98;
 
     for (s32 i = bldPool->m_nSize - 1; i != -1; i--) {
