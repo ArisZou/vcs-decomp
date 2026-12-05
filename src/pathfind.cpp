@@ -907,10 +907,12 @@ void FUN_0026a2b0(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkIn
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a2b0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0026a388(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
     for (s32 i = 0; i < paths->m_numCarPathNodes; i++) {
-        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        CVectorPad pos;
+        pos.x = paths->m_pathNodes[i].GetX();
+        pos.y = paths->m_pathNodes[i].GetY();
+        pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
                 FUN_0026ab80(paths, i, disable);
@@ -918,14 +920,13 @@ void FUN_0026a388(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a388);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths, u32 disable) {
     for (s32 i = paths->m_numCarPathNodes; i < paths->m_numPathNodes; i++) {
-        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        CVectorPad pos;
+        pos.x = paths->m_pathNodes[i].GetX();
+        pos.y = paths->m_pathNodes[i].GetY();
+        pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
                 FUN_0026ab80(paths, i, disable);
@@ -933,9 +934,8 @@ void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a530);
-#endif
+
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0026a6e0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPathFind* paths, u8 type, u8 mode) {
@@ -1018,7 +1018,10 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ab80);
 #ifdef NON_MATCHING
 void FUN_0026ac98(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths) {
     for (s32 i = 0; i < paths->m_numCarPathNodes; i++) {
-        CVectorPad pos = paths->m_pathNodes[i].GetPos();
+        CVectorPad pos;
+        pos.x = paths->m_pathNodes[i].GetX();
+        pos.y = paths->m_pathNodes[i].GetY();
+        pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if ((paths->m_pathNodes[i].m_flags & 0x40) == 0) {
                 FUN_0026ae20(paths, i);
