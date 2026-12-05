@@ -1705,13 +1705,10 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025acc0);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025AD98);
 
-#ifdef NON_MATCHING
 s32 FUN_0025ada0(u8* veh, void* script) {
     return *(f32*)(veh + 0x108) <= D_004CD110 * 0.01f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ada0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025add8(u8* ped) {
@@ -1801,7 +1798,6 @@ void FUN_0025aee0(u8* ped, s32 bKeepWeapon) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025aee0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025b178(u8* veh) {
     if (veh != NULL && veh[0x264] == 2) {
         *(u64*)(veh + 0x260) &= ~0x80000000000ULL;
@@ -1811,9 +1807,7 @@ void FUN_0025b178(u8* veh) {
         D_0048A974--;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b178);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025b1f8(u8* obj) {
@@ -2011,13 +2005,10 @@ void FUN_0025b8f0(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b8f0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025ba20(void) {
     FUN_0025b8f0(1, 0xFFFF);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ba20);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025ba40(void) {
@@ -2353,16 +2344,13 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cc80);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025CCF8);
 
-#ifdef NON_MATCHING
 void FUN_0025cd00(s16 index, u8 type, s32 model) {
     u8* g = D_0050DF80 + index * 0xD0;
     g[0x3D] = type;
     *(s32*)(g + 0x4C) = model;
     g[0x3E] = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cd00);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025cd30(s16 index, s32 target) {
@@ -2522,13 +2510,10 @@ s32 FUN_0025d310(s16 index) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d310);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_0025d338(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 5;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d338);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 bool FUN_0025d368(s16 index, u32 bit) {
@@ -2555,7 +2540,6 @@ bool FUN_0025d368(s16 index, u32 bit) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d368);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0025d428(s16 index) {
     u8 st = D_0050DF80[index * 0xD0 + 0x3E];
     if (st == 1 || st == 4) {
@@ -2563,17 +2547,12 @@ s32 FUN_0025d428(s16 index) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d428);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 bool FUN_0025d470(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d470);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025D498);
 
@@ -2618,13 +2597,10 @@ void FUN_0025d578(s16 index) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d578);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_0025d5b0(s32 index) {
     return D_00487460 == index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d5b0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_0025d5c8(f32* pos) {
@@ -2648,13 +2624,10 @@ s32 FUN_0025d5c8(f32* pos) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d5c8);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_0025d6b8(void) {
     return D_004CD40C;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d6b8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025d6c8(void) {
@@ -2672,16 +2645,12 @@ void FUN_0025d6c8(void) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d6c8);
 #endif
 
-#ifdef NON_MATCHING
 f32 FUN_0025d740(s32 model) {
     u8* col = *(u8**)(D_00486518[model] + 0x14);
     return (*(f32*)(col + 0x28) - *(f32*)(col + 0x18)) - 0.1f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d740);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_0025d778(void) {
     for (s32 i = 0; i < 32; i++) {
         u8* g = D_0050DF80 + i * 0xD0;
@@ -2692,9 +2661,7 @@ void FUN_0025d778(void) {
     D_00487438 = 0;
     D_00487434 = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d778);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025d7e0(void) {
@@ -2717,7 +2684,6 @@ void FUN_0025d7e0(void) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d7e0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0025d900(u8 type) {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -2728,9 +2694,7 @@ s32 FUN_0025d900(u8 type) {
     }
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d900);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_0025d998(f32* pos) {
@@ -2754,7 +2718,6 @@ s32 FUN_0025d998(f32* pos) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d998);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0025da50(f32* pos) {
     f32 v[4];
     for (s32 i = 0; i < 32; i++) {
@@ -2771,9 +2734,7 @@ s32 FUN_0025da50(f32* pos) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025da50);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025dae0(void) {
@@ -2960,7 +2921,6 @@ void FUN_0025e2e8(u32* buf) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e2e8);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_0025e6a0(u32 model) {
     u16* m = (u16*)D_0048A040;
     if (model == m[0x54 / 2] || model == m[0x56 / 2] || model == m[0x58 / 2] || model == m[0x5A / 2] ||
@@ -2973,9 +2933,7 @@ bool FUN_0025e6a0(u32 model) {
     }
     return model == m[0x12A / 2];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e6a0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025e7d0(s32 a, s32 b) {
@@ -2989,13 +2947,10 @@ void FUN_0025e7d0(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e7d0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025e870(void) {
     FUN_0025e7d0(1, 0xFFFF);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025e870);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E890);
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025E8B8);
@@ -3085,13 +3040,10 @@ void FUN_0025ec40(u8* obj) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025ec40);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025edd0(u8* crane) {
     *(u32*)(crane + 0x04) = 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025edd0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025edd8(f32 x1, f32 x2, f32 y1, f32 y2, f32 dropX, f32 dropY, f32 dropZ, f32 heading, s32 isCrusher, s32 isMilitary, f32 px, f32 py) {
@@ -3609,13 +3561,10 @@ s32 FUN_002609d8(s32 model) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002609d8);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_00260a78(void) {
     return (D_0048747C & 0x7F) == 0x7F;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00260a78);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_00260a90(f32 rot, f32 ext, f32 hookZ, f32 speed, u8* crane) {
@@ -3818,7 +3767,6 @@ void* FUN_00261358(void* self) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261358);
 #endif
 
-#ifdef NON_MATCHING
 void* FUN_002613d8(void) {
     if (D_005102B8 == 0) {
         FUN_00261358(D_00510280);
@@ -3826,9 +3774,7 @@ void* FUN_002613d8(void) {
     }
     return D_00510280;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002613d8);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00261420);
 
@@ -3864,7 +3810,6 @@ void* FUN_00261498(u8* self, void* a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261498);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00261558(u8* self, u32 flags) {
     *(u32**)(self + 0x5C) = D_00490528;
     FUN_00131248(self, 0);
@@ -3872,11 +3817,8 @@ void FUN_00261558(u8* self, u32 flags) {
         FUN_001313d0(self);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00261558);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d) {
     self[0] = a;
     self[1] = b;
@@ -3886,57 +3828,37 @@ void* FUN_002615b0(u16* self, u16 a, u16 b, u32 c, u16 d) {
     self[7] = 0;
     return self;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615b0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void* FUN_002615d0(void* self) {
     return self;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615d0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 u32 FUN_002615d8(u8* self) {
     return *(u32*)(self + 0x14);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615d8);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_002615e0(u8* self, u16 val) {
     *(u16*)(self + 0x18) = val;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615e0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 s16 FUN_002615e8(u8* self) {
     return *(s16*)(self + 0x18);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615e8);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_002615f0(u8* self, u16 val) {
     *(u16*)(self + 0x1A) = val;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615f0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 s16 FUN_002615f8(u8* self) {
     return *(s16*)(self + 0x1A);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002615f8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_00261600(f32 scale, void* font, void* glyph, s32 x, s32 y, void* color, f32* rect) {
@@ -4196,29 +4118,20 @@ void FUN_00262550(u8* font, u32* color) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262550);
 #endif
 
-#ifdef NON_MATCHING
 u8* FUN_00262568(u8* font) {
     return font + 0x1C;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262568);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_00262570(f32 scale, u8* font) {
     *(f32*)(font + 0x20) = scale;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262570);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 f32 FUN_00262578(u8* font) {
     return *(f32*)(font + 0x20);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262578);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 f32 FUN_00262580(void) {
@@ -4231,37 +4144,25 @@ f32 FUN_00262580(void) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262580);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_002625d0(u8* font, u32 val) {
     *(u32*)(font + 0x24) = val;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625d0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 u32 FUN_002625d8(u8* font) {
     return *(u32*)(font + 0x24);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625d8);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_002625e0(u8* font, u32 val) {
     *(u32*)(font + 0x28) = val;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625e0);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 u32 FUN_002625e8(u8* font) {
     return *(u32*)(font + 0x28);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_002625e8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_002625f0(void* font, s16* str, s32* outChars) {
@@ -4412,13 +4313,10 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262ac0);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_00262C64);
 
-#ifdef NON_MATCHING
 u8* FUN_00262c70(u8* font) {
     return font + 0x2C;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262c70);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_00262c78(u8* font, u32 a, u32* b) {
@@ -4429,21 +4327,15 @@ void FUN_00262c78(u8* font, u32 a, u32* b) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262c78);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_00262c98(u8* font) {
     return *(u32*)(font + 0x3C);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262c98);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 u8* FUN_00262ca0(u8* font) {
     return font + 0x40;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262ca0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_00262ca8(u8* font, u32 a, u32* b) {
