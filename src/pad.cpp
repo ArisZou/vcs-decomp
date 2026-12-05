@@ -1878,7 +1878,6 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286de8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00286e30(u8* pad) {
     switch (*(u16*)(pad + 0x92)) {
         case 0:
@@ -1886,13 +1885,8 @@ s32 FUN_00286e30(u8* pad) {
         case 2:
         case 3:
             return *(s16*)(pad + 0x2E) != 0;
-        default:
-            return 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pad", FUN_00286e30);
-#endif
 
 void FUN_00286e58(u8* pad) {
     *(s32*)(pad + 0xB8) = FUN_00286148(pad);
