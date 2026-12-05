@@ -1614,11 +1614,11 @@ s32 FUN_001e1fa8(s16 model, s32 playerId) {
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1fa8);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_001e2348(u32 time) {
     CPickup* p = D_004EA740;
+    s32 skipType = 12;
     for (s32 i = 335; i >= 0; i--, p++) {
-        if (p->m_eType != 0 && p->m_eType != 12) {
+        if (p->m_eType != 0 && p->m_eType != skipType) {
             if (time < p->m_nTimer) {
                 p->m_nTimer -= time;
             } else {
@@ -1627,10 +1627,8 @@ void FUN_001e2348(u32 time) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2348);
-#endif
 
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 handle, s32 extraHandle) {
     s32 extraModel = -1;
