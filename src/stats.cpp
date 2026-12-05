@@ -720,34 +720,34 @@ StatsRating* FUN_0028a6b0(StatsRating* out) {
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028a6b0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop diff only)
+static inline f32 LoadFpuConst(f32 v) {
+    __asm__ volatile("nop" : "+f"(v));
+    return v;
+}
+
 char* FUN_0028ace0(f32 val) {
-    if (val < 20.0f) return D_004B0F88;
-    if (val < 50.0f) return D_004B0F90;
-    if (val < 75.0f) return D_004B0F98;
-    if (val < 100.0f) return D_004B0FA0;
-    if (val < 150.0f) return D_004B0FA8;
-    if (val < 200.0f) return D_004B0FB0;
-    if (val < 250.0f) return D_004B0FB8;
-    if (val < 300.0f) return D_004B0FC0;
-    if (val < 350.0f) return D_004B0FC8;
-    if (val < 400.0f) return D_004B0FD0;
-    if (val < 500.0f) return D_004B0FD8;
-    if (val < 600.0f) return D_004B0FE0;
-    if (val < 700.0f) return D_004B0FE8;
-    if (val < 800.0f) return D_004B0FF0;
-    if (val < 900.0f) return D_004B0FF8;
-    if (val < 1000.0f) return D_004B1000;
-    if (val < 1200.0f) return D_004B1008;
-    if (val < 1400.0f) return D_004B1010;
-    if (val < 1600.0f) return D_004B1018;
-    if (val < 1800.0f) return D_004B1020;
+    if (val < LoadFpuConst(20.0f)) return D_004B0F88;
+    if (val < LoadFpuConst(50.0f)) return D_004B0F90;
+    if (val < LoadFpuConst(75.0f)) return D_004B0F98;
+    if (val < LoadFpuConst(100.0f)) return D_004B0FA0;
+    if (val < LoadFpuConst(150.0f)) return D_004B0FA8;
+    if (val < LoadFpuConst(200.0f)) return D_004B0FB0;
+    if (val < LoadFpuConst(250.0f)) return D_004B0FB8;
+    if (val < LoadFpuConst(300.0f)) return D_004B0FC0;
+    if (val < LoadFpuConst(350.0f)) return D_004B0FC8;
+    if (val < LoadFpuConst(400.0f)) return D_004B0FD0;
+    if (val < LoadFpuConst(500.0f)) return D_004B0FD8;
+    if (val < LoadFpuConst(600.0f)) return D_004B0FE0;
+    if (val < LoadFpuConst(700.0f)) return D_004B0FE8;
+    if (val < LoadFpuConst(800.0f)) return D_004B0FF0;
+    if (val < LoadFpuConst(900.0f)) return D_004B0FF8;
+    if (val < LoadFpuConst(1000.0f)) return D_004B1000;
+    if (val < LoadFpuConst(1200.0f)) return D_004B1008;
+    if (val < LoadFpuConst(1400.0f)) return D_004B1010;
+    if (val < LoadFpuConst(1600.0f)) return D_004B1018;
+    if (val < LoadFpuConst(1800.0f)) return D_004B1020;
     return D_004B1028;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/stats", FUN_0028ace0);
-#endif
 
 void FUN_0028afc0(void) {
     D_004CD4A0++;
