@@ -27,6 +27,8 @@ extern "C" void FUN_0031abd8(CTreadable* self, s32 inChrg) {
     }
 }
 
+__asm__(".balign 8\n");
+
 INCLUDE_ASM("asm/nonmatchings/treadable", func_0031AC30);
 
 extern "C" void FUN_0031ac38(void* ptr) {
