@@ -234,18 +234,16 @@ s64 FUN_00100780(CRunningScript* script) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s64 FUN_00100808(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    s32 a = D_0050DEF8[0];
-    D_0050DEF8[1] |= a;
-    D_0050DEF8[0] = D_0050DEF8[1];
+    register s32 result asm("$3");
+    result = D_0050DEF8[1];
+    result |= D_0050DEF8[0];
+    D_0050DEF8[1] = result;
+    D_0050DEF8[0] = result;
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/script_math", FUN_00100808);
-#endif
 
 s64 FUN_00100888(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
