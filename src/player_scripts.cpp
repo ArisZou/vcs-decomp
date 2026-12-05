@@ -1,65 +1,170 @@
 #include "common.h"
+#include "CPtrList.h"
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128d38);
+static inline f32 Fabs(f32 x) {
+    return __builtin_fabsf(x);
+}
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128d88);
+extern "C" {
+    extern u8 D_004DC898;
+    extern u8 D_004DC8A0;
+    extern char D_0049AF28[];
+    extern char D_0049AF48[];
+    extern u8 D_0072A590[];
+    extern u8 D_00711E50[];
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128DA8);
+    void FUN_00288b98(void* self);
+    void* FUN_00288c00(void);
+    void FUN_002e5f50(void* a, s32 b);
+    void FUN_00472de0(void* list, void* node);
+    void FUN_002f4d30(void);
+    void FUN_002f4960(void);
+    void FUN_003cba50(s32 a);
+    void* FUN_002f4ea8(void);
+    void FUN_00128d38(s32 arg0, s32 arg1);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128db0);
+#ifdef NON_MATCHING
+    void FUN_00128d38(s32 arg0, s32 arg1) {
+        if (arg1 == 0xFFFF && arg0 != 0) {
+            u8* base = D_0072A590;
+            D_004DC898 = 0x30;
+            D_004DC8A0 = 0x31;
+            *(char**)(base + 0xC4) = D_0049AF48;
+            *(char**)(base + 0xC0) = D_0049AF28;
+        }
+    }
+#else
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128d38);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128e90);
+    void FUN_00128d88(void) {
+        FUN_00128d38(1, 0xFFFF);
+    }
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128ef8);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128DA8);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128F58);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128db0);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128f60);
+    void FUN_00128e90(void* param_1) {
+        if (*(s32*)((u8*)param_1 + 0x50) != 0) {
+            void* p = FUN_00288c00();
+            FUN_002e5f50(p, 0);
+            FUN_00472de0(&D_00711E50, p);
+            FUN_00288b98(param_1);
+        }
+    }
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129150);
+    __asm__(".balign 8\n");
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00129D68);
+#ifdef NON_MATCHING
+    void FUN_00128ef8(void) {
+        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(D_00711E50 + 0x10);
+        while ((void*)node != (void*)D_00711E50) {
+            FUN_00128e90(node->pItem);
+            node = *(CPtrNodeDoubleLink**)(D_00711E50 + 0x10);
+        }
+    }
+#else
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128ef8);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129d70);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128F58);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129ef0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128f60);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a038);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129150);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a278);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00129D68);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a6e0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129d70);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a798);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129ef0);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ae48);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a038);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b238);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a278);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b758);
+#ifdef NON_MATCHING
+    s32 FUN_0012a6e0(f32* param_1, f32* param_2) {
+        if ((((*param_1 <= *param_2) || (param_1[1] <= param_2[1])) ||
+             (param_2[4] <= *param_1)) || (param_2[5] <= param_1[1])) {
+            return 0;
+        }
+        f32 max = param_1[6];
+        f32 min = param_1[2];
+        if (!(param_1[2] < param_1[6])) {
+            max = param_1[2];
+            min = param_1[6];
+        }
+        if (param_2[6] < min) {
+            return 0;
+        }
+        if (max < param_2[2]) {
+            return 0;
+        }
+        return 1;
+    }
+#else
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a6e0);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b800);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a798);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b8b0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ae48);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ba28);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b238);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012baf8);
+#ifdef NON_MATCHING
+    f32 FUN_0012b758(u8* param_1, u16 param_2, u16 param_3) {
+        u8* base = (u8*)FUN_002f4ea8();
+        u8 count = *(u8*)(base + *(s16*)(param_1 + 4) * 0x1A0 + 0x187);
+        if (((s16)param_2 / (s32)count == (s16)param_3 / (s32)count) ||
+            ((s16)param_2 % (s32)count == (s16)param_3 % (s32)count)) {
+            return 1.0f;
+        }
+        return 1.41f;
+    }
+#else
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b758);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bbe8);
+#ifdef NON_MATCHING
+    f32 FUN_0012b800(u8* param_1, u16 param_2, u16 param_3) {
+        u8* base = (u8*)FUN_002f4ea8();
+        u8 count = *(u8*)(base + *(s16*)(param_1 + 4) * 0x1A0 + 0x187);
+        return Fabs((f32)((s16)param_2 / (s32)count - (s16)param_3 / (s32)count)) +
+               Fabs((f32)((s16)param_2 % (s32)count - (s16)param_3 % (s32)count));
+    }
+#else
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b800);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bcb0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b8b0);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bd80);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ba28);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012be70);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012baf8);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bfc0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bbe8);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bff0);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bcb0);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c088);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bd80);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c0f8);
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012be70);
 
-INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c1e0);
+    s32 FUN_0012bfc0(void) {
+        FUN_002f4d30();
+        FUN_003cba50(0);
+        FUN_002f4960();
+        return 0;
+    }
+
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bff0);
+
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c088);
+
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c0f8);
+
+    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c1e0);
+}
