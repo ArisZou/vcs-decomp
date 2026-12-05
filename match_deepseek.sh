@@ -143,7 +143,7 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). AGENTS.md and PRO
     git checkout -- src/ include/ undefined_syms.txt 2>/dev/null || true
     git clean -fd src/ include/ 2>/dev/null || true
 
-    if grep -qiE "insufficient_balance|status[=: ]+402|status[=: ]+429|http[ /]+402|http[ /]+429|rate_limit_exceeded|rate limit exceeded|invalid_api_key|invalid api key|authentication_error|authentication required|invalid model selection" "$TMP_LOG"; then
+    if tail -n 25 "$TMP_LOG" | grep -qiE "insufficient_balance|status[=: ]+402|http[ /]+402|invalid_api_key|authentication_error|authentication required"; then
       echo "[$(date '+%H:%M:%S')] Quota/auth/model error hit on ${BATCH_LABEL}. Stopping cleanly." | tee -a "$LOG_FILE"
       break
     fi
