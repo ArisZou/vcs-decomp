@@ -23,6 +23,14 @@ struct CVehicleModelInfo {
     s32 m_vehicleType;   // 0x54
 };
 
+struct CXtraCompsModelInfo {
+    u8 pad00[0x24];
+    void* m_vtable;      // 0x24
+    u8 pad28[0x04];
+    s32 field_2C;        // 0x2C
+    s32 field_30;        // 0x30
+};
+
 class CModelInfo {
 public:
     static CBaseModelInfo* GetModelInfo(const char* name, s32* id) __asm__("FUN_001a7c50");
