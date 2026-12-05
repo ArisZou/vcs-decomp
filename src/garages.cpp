@@ -468,6 +468,7 @@ void FUN_0041e738(CGarage* garage) {
 void FUN_0041ea90(CGarage* garage) {
     switch (garage->m_eGarageState) {
     case 0: {
+        s32 changedColor = 0;
         garage->m_fDoorPos2 = 0.0f;
         if (D_004CD104 > garage->m_nTimeToStartAction) {
             garage->m_eGarageState = 3;
@@ -520,7 +521,7 @@ void FUN_0041ea90(CGarage* garage) {
                         *(f32*)(veh + 0x04) = -*(f32*)(veh + 0x04);
                         *(f32*)(veh + 0x08) = -*(f32*)(veh + 0x08);
                     }
-                    s32 changedColor = 0;
+                    changedColor = 0;
                     if (!(*(u64*)(veh + 0x268) & 1ULL)) {
                         u16 tries = 0;
                         s8 origCol = *(s8*)(veh + 0x380);
@@ -2326,9 +2327,11 @@ void FUN_00425578(CGarage* garage, void* veh) {
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425578);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
-    if (pos.z < garage->m_fInfZ || pos.z > garage->m_fSupZ) {
+    if (pos.z < garage->m_fInfZ) {
+        return 0;
+    }
+    if (pos.z > garage->m_fSupZ) {
         return 0;
     }
     f32 dx = pos.x - garage->m_fCorner1X;
@@ -2338,14 +2341,20 @@ s32 FUN_004256f8(CGarage* garage, const CVector& pos) {
         return 0;
     }
     f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
-    if (dp2 < 0.0f || dp2 > garage->m_fDir2Len) {
+    if (dp2 < 0.0f) {
+        return 0;
+    }
+    if (dp2 > garage->m_fDir2Len) {
         return 0;
     }
     return 1;
 }
 
 s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
-    if (pos.z < garage->m_fInfZ - margin || pos.z > garage->m_fSupZ + margin) {
+    if (pos.z < garage->m_fInfZ - margin) {
+        return 0;
+    }
+    if (pos.z > garage->m_fSupZ + margin) {
         return 0;
     }
     f32 dx = pos.x - garage->m_fCorner1X;
@@ -2355,15 +2364,14 @@ s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos) {
         return 0;
     }
     f32 dp2 = dx * garage->m_vDir2X + dy * garage->m_vDir2Y;
-    if (dp2 < -margin || dp2 > garage->m_fDir2Len + margin) {
+    if (dp2 < -margin) {
+        return 0;
+    }
+    if (dp2 > garage->m_fDir2Len + margin) {
         return 0;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_004256f8);
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_004257c8);
-#endif
 
 s32 FUN_004258a8(CGarage* garage) {
     s32 maxCars = 4;
