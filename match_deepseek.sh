@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd ~/projects/vcs-decomp
-QUEUE_FILE="MATCH_QUEUE.txt"
-LOG_FILE="match_decomp.log"
-TMP_LOG="tmp/last_match_run.log"
+WORK_DIR="${WORK_DIR:-$(pwd)}"
+cd "$WORK_DIR"
+
+QUEUE_FILE="${QUEUE_FILE:-MATCH_QUEUE.txt}"
+LOG_FILE="${LOG_FILE:-match_decomp.log}"
+TMP_LOG="${TMP_LOG:-tmp/last_match_run.log}"
 MODEL="${MODEL:-deepseek/deepseek-flash}"
-MAX_BUNDLE="${MAX_BUNDLE:-3}"
+MAX_BUNDLE="${MAX_BUNDLE:-1}"
 MAX_BUNDLE_STUBS="${MAX_BUNDLE_STUBS:-4}"
 SMALL_UNIT_MAX_STUBS="${SMALL_UNIT_MAX_STUBS:-2}"
+MERGE_LOCK="${MERGE_LOCK:-}"
+MAIN_REPO="${MAIN_REPO:-}"
 DRY_RUN=0
 CONSECUTIVE_EMPTY=0
 
@@ -104,9 +108,9 @@ while true; do
   if [ "${#BATCH[@]}" -eq 1 ]; then
     UNIT_NAME="${BATCH[0]}"
     PROMPT="Byte-match remaining functions in unit ONLY: \`$UNIT_NAME\` (src/${UNIT_NAME}.cpp).
-Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
+Read AGENTS.md (including Code Quality & Anti-Slop Standards). AGENTS.md and PROGRESS.md are strictly read-only — NEVER modify either file, splat.yaml, or asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
 1. Check refs/reLCS/src/ and refs/reVC/src/ first for real Rockstar class, method, and variable names; put shared struct fields in include/ (never throwaway local structs).
-2. Read src/${UNIT_NAME}.cpp and inspect target assembly for remaining \`#ifdef NON_MATCHING\` and \`INCLUDE_ASM\` functions (use \`asm/nonmatchings/${UNIT_NAME}/\` or \`python3 tools/check_unit.py $UNIT_NAME\`).
+2. Read src/${UNIT_NAME}.cpp and tmp/${UNIT_NAME}_ghidra.c (if present), and inspect target assembly for remaining \`#ifdef NON_MATCHING\` and \`INCLUDE_ASM\` functions (use \`asm/nonmatchings/${UNIT_NAME}/\` or \`python3 tools/check_unit.py $UNIT_NAME\`).
 3. Edit src/${UNIT_NAME}.cpp (and shared headers in include/ if needed) to byte-match those functions under ee-gcc 2.95.3, removing their \`#ifdef NON_MATCHING\` / \`INCLUDE_ASM\` wrappers once matched.
 4. HARD CAP: at most 4 \`python3 tools/check_unit.py $UNIT_NAME\` edit/check iterations. For any function still unmatched at the cap, keep/restore its clean \`#ifdef NON_MATCHING\` + \`INCLUDE_ASM\` fallback so the build stays clean.
 5. If at least 1 new function byte-matched: run \`python3 tools/check_unit.py $UNIT_NAME --full\` ONCE. If green, run \`git add src/ include/ && git add -u undefined_syms.txt && git commit -m \"Match $UNIT_NAME\"\` and exit immediately.
@@ -116,7 +120,7 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify spl
     LAST_UNIT="${BATCH[${#BATCH[@]}-1]}"
     PROMPT="Byte-match remaining functions across these small units ONLY (in order):
 ${UNIT_LIST}
-Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify splat.yaml, PROGRESS.md, or delete asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
+Read AGENTS.md (including Code Quality & Anti-Slop Standards). AGENTS.md and PROGRESS.md are strictly read-only — NEVER modify either file, splat.yaml, or asm/ files. Stay lean on tool turns (put any scratch files in local tmp/, never /tmp/):
 1. For each unit, check refs/reLCS/src/ and refs/reVC/src/ first for real Rockstar names; put shared struct fields in include/ (never throwaway local structs).
 2. Inspect remaining \`#ifdef NON_MATCHING\` and \`INCLUDE_ASM\` functions and test each unit with \`python3 tools/check_unit.py <unit>\` (HARD CAP: at most 2 edit/check iterations per unit).
 3. For any function still unmatched after 2 tries, keep/restore its clean \`#ifdef NON_MATCHING\` + \`INCLUDE_ASM\` fallback and move to the next unit in the bundle.
@@ -131,6 +135,11 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify spl
   AFTER_SHA=$(git rev-parse HEAD)
 
   if [ "$BEFORE_SHA" = "$AFTER_SHA" ]; then
+    PATCH_TAG=$(echo "${BATCH[0]}" | tr -c 'A-Za-z0-9_' '_')
+    if ! git diff --quiet -- src/ include/ undefined_syms.txt 2>/dev/null; then
+      git diff --binary -- src/ include/ undefined_syms.txt > "tmp/${PATCH_TAG}.partial.patch"
+      echo "[$(date '+%H:%M:%S')] Saved partial diff to tmp/${PATCH_TAG}.partial.patch before rollback." | tee -a "$LOG_FILE"
+    fi
     git checkout -- src/ include/ undefined_syms.txt 2>/dev/null || true
     git clean -fd src/ include/ 2>/dev/null || true
 
@@ -159,11 +168,23 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify spl
         sed -i "0,/^- \[ \] ${u}$/s//- [~] ${u}/" "$QUEUE_FILE"
       fi
     done
-    echo "[$(date '+%H:%M:%S')] Committed $(git log -1 --oneline) — moving to next run..." | tee -a "$LOG_FILE"
-    if git push origin master 2>&1 | tee -a "$LOG_FILE"; then
-      echo "[$(date '+%H:%M:%S')] Pushed origin/master." | tee -a "$LOG_FILE"
+    echo "[$(date '+%H:%M:%S')] Committed $(git log -1 --oneline)" | tee -a "$LOG_FILE"
+
+    if [ -n "$MERGE_LOCK" ] && [ -n "$MAIN_REPO" ]; then
+      (
+        flock -x 200
+        git -C "$MAIN_REPO" cherry-pick "$AFTER_SHA"
+        make -C "$MAIN_REPO" check
+        git -C "$MAIN_REPO" push origin master
+        git reset --hard "$(git -C "$MAIN_REPO" rev-parse HEAD)"
+      ) 200>"$MERGE_LOCK" 2>&1 | tee -a "$LOG_FILE"
+      echo "[$(date '+%H:%M:%S')] Merged, verified SHA1, and pushed to origin/master." | tee -a "$LOG_FILE"
     else
-      echo "[$(date '+%H:%M:%S')] WARNING: git push failed (commit kept locally)." | tee -a "$LOG_FILE"
+      if git push origin master 2>&1 | tee -a "$LOG_FILE"; then
+        echo "[$(date '+%H:%M:%S')] Pushed origin/master." | tee -a "$LOG_FILE"
+      else
+        echo "[$(date '+%H:%M:%S')] WARNING: git push failed (commit kept locally)." | tee -a "$LOG_FILE"
+      fi
     fi
   fi
 
