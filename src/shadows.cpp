@@ -12,6 +12,12 @@ static inline f32 my_fabsf(f32 x) {
     return res;
 }
 
+static inline f32 my_divf_nop(f32 a, f32 b) {
+    f32 res;
+    __asm__("nop\n\tdiv.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
 extern "C" {
     extern CShadowPolyVert* D_006FE990;
     extern CShadowPolyVert* D_006FE994;
@@ -1276,17 +1282,15 @@ void FUN_0038da30(CStaticShadow* shadow) {
     shadow->m_nId = 0;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (div.s nop scheduling diff only)
 void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* sideY, f32* dispX, f32* dispY) {
     *frontX = -lightDir->x;
     *frontY = -lightDir->y;
     f32 len = my_sqrtf((*frontX) * (*frontX) + (*frontY) * (*frontY));
-    f32 scale = (len + 1.0f) / len;
+    f32 scale = my_divf_nop(len + 1.0f, len);
     *frontX *= scale;
     *frontY *= scale;
     *sideX = -lightDir->y / len;
-    *sideY = lightDir->x / len;
+    *sideY = my_divf_nop(lightDir->x, len);
     *dispX = -lightDir->x;
     *dispY = -lightDir->y;
     *frontX *= 0.5f;
@@ -1296,10 +1300,6 @@ void FUN_0038da70(CVector* lightDir, f32* frontX, f32* frontY, f32* sideX, f32* 
     *dispX *= 0.5f;
     *dispY *= 0.5f;
 }
-#else
-__asm__(".balign 8");
-INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038da70);
-#endif
 
 } // extern "C"
 
