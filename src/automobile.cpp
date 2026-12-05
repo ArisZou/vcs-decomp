@@ -64,6 +64,8 @@ extern UnkDE250 D_004DE250;
 extern s32 D_004cd104;
 extern u8 D_00520D60[];
 extern u8 D_004CDA08[];
+extern void** D_00486518;
+extern s32 D_004CD10C;
 
 extern void* D_0048F8C0[];
 
@@ -891,8 +893,34 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152398);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152650);
 
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152908);
+extern "C" void FUN_00152908(CAutomobile* self) {
+    typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
+    typedef void (*OpenDoorFn)(CAutomobile*, f32, s32, s32);
+    u8* mi;
+    if ((s32)self->m_nModelIndex < D_004CD10C) {
+        mi = (u8*)D_00486518[self->m_nModelIndex];
+    } else {
+        mi = NULL;
+    }
+    if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, 2) == 0) {
+        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, 10, 2);
+    }
+    if (*(s8*)(mi + 0x274) > 1) {
+        if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, 3) == 0) {
+            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, 8, 3);
+        }
+        if (*(s8*)(mi + 0x274) > 2) {
+            if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, 4) == 0) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, 0xB, 4);
+            }
+            if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, 5) == 0) {
+                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, 9, 5);
+            }
+        }
+    }
+}
 
+asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152a60);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
