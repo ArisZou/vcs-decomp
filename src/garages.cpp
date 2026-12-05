@@ -2161,6 +2161,11 @@ void FUN_00424e18(CGarage* garage, CStoredCar* cars, s32 maxCars) {
         cars[i].m_nModelIndex = 0;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424958);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424c98);
+INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424e18);
+#endif
 
 s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
     for (s32 i = 0; i < 4; i++) {
@@ -2179,7 +2184,9 @@ s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
     }
     return 1;
 }
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
 void FUN_004250f8(CGarage* garage) {
     for (s32 i = D_00487A98->m_nSize - 1; i > 0; i--) {
         u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
@@ -2234,10 +2241,6 @@ void FUN_00425268(CGarage* garage) {
 }
 
 #else
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424958);
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424c98);
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424e18);
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425058);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_004250f8);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425268);
 #endif
@@ -2362,13 +2365,14 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_004256f8);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_004257c8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_004258a8(CGarage* garage) {
     s32 maxCars = 4;
     s32 n = garage->m_nMaxStoredCars;
-    return (maxCars < n) ? maxCars : n;
+    return (n < maxCars) ? n : maxCars;
 }
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
 void FUN_004258c0(CStoredCar* out, void* veh) {
     u8* v = (u8*)veh;
     out->m_nModelIndex = *(s16*)(v + 0x56);
@@ -2508,7 +2512,6 @@ void* FUN_00425b68(CStoredCar* car) {
 }
 
 #else
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_004258a8);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_004258c0);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425b68);
 #endif
