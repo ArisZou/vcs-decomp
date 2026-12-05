@@ -1,5 +1,31 @@
 #include "common.h"
 
+extern "C" {
+void* FUN_0019a088(void*, s32, const char*);
+void  FUN_002fa8c8(void*);
+void  FUN_00473e30(void);
+void  FUN_00470cf8(void);
+void  FUN_0031ca18(void*, s32, s32);
+s32 FUN_0043f330(void*);
+s32 FUN_0043f358(void*);
+s32 FUN_0043f380(void*);
+s32 FUN_0043f3a8(void*);
+void FUN_00440ac8(s32, s32);
+void FUN_00440dd0(u8*);
+s32 FUN_00442ec8(void*);
+s32 FUN_00442f10(void);
+void FUN_00443078(u32, u32);
+u8* FUN_004465c0(u8*, u32*);
+extern const char D_004C8D18[];
+extern const char D_004C94B8[];
+extern const char D_004C94C8[];
+extern u8   D_00520D60[];
+extern u8   D_00718E50;
+extern u32  D_0072A65C;
+extern u32  D_0048FCB0;
+extern u8*  D_0048F374;
+}
+
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec10);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec68);
@@ -12,14 +38,30 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f1e0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f308);
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f330);
+s32 FUN_0043f330(void* param_1) {
+    FUN_0019a088(param_1, 1, D_004C8D18);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f358);
+s32 FUN_0043f358(void* param_1) {
+    FUN_0019a088(param_1, 1, D_004C8D18);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f380);
+s32 FUN_0043f380(void* param_1) {
+    FUN_0019a088(param_1, 1, D_004C8D18);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f3a8);
+s32 FUN_0043f3a8(void* param_1) {
+    s32* p = (s32*)FUN_0019a088(param_1, 1, D_004C8D18);
+    if (p != 0 && *p != -1) {
+        *p = -1;
+    }
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f3f0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f428);
@@ -70,7 +112,11 @@ extern "C" void FUN_00440ab8(void) {
 extern "C" void FUN_00440ac0(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440ac8);
+void FUN_00440ac8(s32 param_1, s32 param_2) {
+    if (param_2 != 0 && D_0048FCB0 == 0) {
+        FUN_00473e30();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440af8);
 
@@ -80,8 +126,12 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440c80);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440dd0);
+void FUN_00440dd0(u8* param_1) {
+    FUN_002fa8c8(D_00520D60);
+    *(u32*)(param_1 + 0x130) = 0x14;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e78);
@@ -168,9 +218,21 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442da8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442e38);
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442ec8);
+s32 FUN_00442ec8(void* param_1) {
+    s32* p = (s32*)FUN_0019a088(param_1, 1, D_004C94B8);
+    if (p != 0 && *p != -1) {
+        *p = -1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442f10);
+s32 FUN_00442f10(void) {
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031ca18(D_0048F374, -1, -1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442f58);
 
@@ -178,8 +240,14 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442fe0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443070);
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443078);
+void FUN_00443078(u32 param_1, u32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        D_00718E50 = 0x33;
+        D_0072A65C = (u32)D_004C94C8;
+    }
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004430b0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004430d0);
@@ -312,8 +380,20 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004463d8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004465B4);
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004465c0);
+u8* FUN_004465c0(u8* param_1, u32* param_2) {
+    u8 b = *param_1++;
+    u32 result = b & 0x7F;
+    s32 shift = 0;
+    while (b & 0x80) {
+        b = *param_1++;
+        shift += 7;
+        result |= (u32)(b & 0x7F) << shift;
+    }
+    *param_2 = result;
+    return param_1;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446608);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446658);
