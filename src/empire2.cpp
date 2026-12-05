@@ -1,4 +1,25 @@
 #include "common.h"
+#include "CVector.h"
+
+extern "C" {
+    void* FUN_002bb740(void* self);
+    void FUN_002bb768(void* self, void* buf, s32 size, s32 unk);
+    void* FUN_002bd178(s32 size);
+    void FUN_002bd1a8(void* ptr);
+    void FUN_002c01f8(void* obj, void* callback, void* data);
+    void FUN_002f73d8(void);
+    void FUN_002f5560(void* a);
+    void FUN_002e5e88(int* a, s32 b, s64 c);
+    void FUN_002e5f50(int a, s32 b);
+    void FUN_002e6220(s64 a, s64 b);
+    void FUN_002eba08(s64 a, s64 b);
+    void FUN_00408f20(void* value);
+
+    u8* FUN_002e56d8(u8* self);
+    u8* FUN_002e5710(u8* self);
+    void FUN_002e6050(u8* self);
+    void FUN_002e6110(u8* self);
+}
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e3568);
 
@@ -12,7 +33,10 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e45a8);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4a60);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ac8);
+extern "C" s32 FUN_002e4ac8(u8* self, s32 index) {
+    return *(s32*)(self + 0x10) + index * 0x50;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ae0);
 
@@ -36,21 +60,50 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e55d0);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5628);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5658);
+extern "C" u8* FUN_002e5658(u8* self) {
+    FUN_002bb740(self);
+    *(u32*)(self + 0x12C) = 0;
+    *(u32*)(self + 0x130) = 0;
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5688);
+extern "C" void FUN_002e5688(u8* self) {
+    void* buf = FUN_002bd178(0x567000);
+    *(void**)(self + 0x130) = buf;
+    FUN_002bb768(self, buf, 0x567000, 0);
+    *(s32*)(self + 0x12C) = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e56d8);
+extern "C" u8* FUN_002e56d8(u8* self) {
+    FUN_002e5e88((int*)(self + 0x14), 2, 1);
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5710);
+extern "C" u8* FUN_002e5710(u8* self) {
+    FUN_002e5f50((int)(self + 0x14), 2);
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5740);
+extern "C" void FUN_002e5740(u8* self) {
+    FUN_002c01f8(self, (void*)FUN_002e56d8, NULL);
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5768);
+extern "C" void FUN_002e5768(u8* self) {
+    FUN_002c01f8(self, (void*)FUN_002e5710, NULL);
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5790);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e58b8);
+extern "C" u8* FUN_002e58b8(u8* self) {
+    s32** p = (s32**)self;
+    if (**p != 0) {
+        FUN_00408f20((void*)**p);
+        **p = 0;
+    }
+    return self;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5900);
 
@@ -62,16 +115,22 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6050);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6110);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e61c8);
+extern "C" void FUN_002e61c8(u8* self) {
+    FUN_002c01f8(self, (void*)FUN_002e6050, NULL);
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e61f0);
+extern "C" void FUN_002e61f0(u8* self) {
+    FUN_002c01f8(self, (void*)FUN_002e6110, NULL);
+}
 
 extern "C" void FUN_002e6218(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6220);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62c8);
+extern "C" void FUN_002e62c8(void) {
+    FUN_002e6220(1, 0xFFFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62e8);
 
@@ -131,7 +190,9 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EB9D8);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba08);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba70);
+extern "C" void FUN_002eba70(void) {
+    FUN_002eba08(1, 0xFFFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba90);
 
@@ -150,9 +211,15 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec070);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec0e0);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1a8);
+extern "C" void FUN_002ec1a8(u8* self, CVectorPad* a, CVectorPad* b) {
+    __asm__("lq $2, 0(%0)\n\tsq $2, 0x40(%1)" : : "r"(a), "r"(self) : "$2", "memory");
+    __asm__("lq $3, 0(%0)\n\tsq $3, 0x50(%1)" : : "r"(b), "r"(self) : "$3", "memory");
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1c0);
+extern "C" void FUN_002ec1c0(void) {
+    FUN_002f73d8();
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1e0);
 
@@ -160,11 +227,17 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec360);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC520);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec528);
+extern "C" void FUN_002ec528(u8* self) {
+    *(u32*)(self + 0x74) ^= 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec538);
+extern "C" void FUN_002ec538(u8* self, u32 value) {
+    *(u32*)(self + 0x80) = value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec540);
+extern "C" void FUN_002ec540(u8* self, u8 value) {
+    *(u8*)(self + 0x84) = value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec548);
 
@@ -176,7 +249,9 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC610);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec618);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec690);
+extern "C" void FUN_002ec690(u8* self, u32 value) {
+    *(u32*)(self + 0x16B0) = value;
+}
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec698);
 
@@ -224,9 +299,16 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef390);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef430);
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef490);
+extern "C" void* FUN_002ef490(void* self) {
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef498);
+extern "C" void FUN_002ef498(void* self, u32 flags) {
+    if (flags & 1) {
+        FUN_002bd1a8(self);
+    }
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef4c0);
 
