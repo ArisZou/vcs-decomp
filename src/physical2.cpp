@@ -66,6 +66,7 @@ static inline f32 PhysFabs(f32 x) {
     return (x < 0.0f) ? -x : x;
 }
 
+
 static inline u64 PhysEntFlags(CEntity* e) {
     return *(u64*)((u8*)e + 0x48);
 }
@@ -1717,7 +1718,7 @@ s32 FUN_00355d28(CPhysical* self, CEntity* other, void* colPoint) {
             FUN_0034a930(other, self);
         }
         if ((PhysEntFlags(other) & 0xE) == 2 || (PhysEntFlags(other) & 0x80000000800ULL) != 0) {
-            *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x200000000ULL) | 0x200000000ULL;
+            *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & 0x5FFFFFFFFULL) | 0x200000000ULL;
         }
     }
     return res;
@@ -1777,8 +1778,6 @@ void FUN_00355f10(CPhysical* self, CPhysical* other, const CVector* offset) {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00355f10);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003561c0(const CVectorPad* vectors, const CVector* dir) {
     const CVectorPad* v0 = &vectors[0];
     const CVectorPad* v1 = &vectors[1];
@@ -1807,9 +1806,6 @@ s32 FUN_003561c0(const CVectorPad* vectors, const CVector* dir) {
     }
     return res;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003561c0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1858,17 +1854,18 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003562e8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003563d0(CPhysical* self) {
-    if (((*((u8*)self + 0x154) >> 2) & 1) == 0) {
-        u64 flags = *(u64*)((u8*)self + 0xE8);
-        if ((flags & 0x10000000000ULL) == 0) {
-            if ((flags & 0xC080000000000000ULL) == 0) {
-                return FUN_003c51c0(self);
-            }
-        }
-    } else {
+    if (((*((u8*)self + 0x154) >> 2) & 1) != 0) {
         FUN_003562e8(self);
+        return 0;
     }
-    return 0;
+    u64 flags = *(u64*)((u8*)self + 0xE8);
+    if ((flags & 0x10000000000ULL) != 0) {
+        return 0;
+    }
+    if ((flags & 0xC080000000000000ULL) != 0) {
+        return 0;
+    }
+    return FUN_003c51c0(self);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003563d0);
