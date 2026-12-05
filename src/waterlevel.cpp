@@ -540,7 +540,6 @@ extern "C" s32 FUN_0036a090(f32 buoyancy, cBuoyancy* self, u8* boat, CVectorPad*
 INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a090);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
     if (prio == 0xFFFF && init != 0) {
         struct CMatrixAttach {
@@ -550,14 +549,12 @@ extern "C" void FUN_0036a9d8(s32 init, s32 prio) {
             u64 owns : 1;
             u32 pad4C;
         };
-        CMatrixAttach* ma = (CMatrixAttach*)&D_006F3F20.m_matrix;
+        u32 base = (u32)&D_006F3F20;
+        CMatrixAttach* ma = (CMatrixAttach*)(base + 0x20);
         ma->pAttach = NULL;
         ma->owns = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036a9d8);
-#endif
 
 extern "C" void FUN_0036aa10(void) {
     FUN_0036a9d8(1, 0xFFFF);
