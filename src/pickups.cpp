@@ -1817,10 +1817,10 @@ s32 FUN_001e2ce0(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2ce0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_001e2d20(s32 weaponType) {
     s32 slot = *(s32*)(FUN_00407120(weaponType) + 0x68);
     if ((u32)(slot - 4) < 3) {
+        s32 one = 1;
         CPickup* p = D_004EA740;
         for (s32 i = 335; i >= 0; i--, p++) {
             if ((u8)(p->m_eType - 3) < 3 && p->m_pObject != NULL) {
@@ -1831,7 +1831,7 @@ void FUN_001e2d20(s32 weaponType) {
                         CEntity* ent = p->m_pObject;
                         (*(void (**)(CEntity*, s32))(*(u32*)((u8*)ent + 0x5C) + 0x10))(ent, 3);
                     }
-                    p->m_bRemoved = 1;
+                    p->m_bRemoved = one;
                     p->m_pObject = NULL;
                     p->m_eType = 0;
                 }
@@ -1839,10 +1839,8 @@ void FUN_001e2d20(s32 weaponType) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e2d20);
-#endif
 
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 s32 FUN_001e2e08(u32 model) {
     if (model == *(u16*)(D_0048A040 + 0xA6)) {
