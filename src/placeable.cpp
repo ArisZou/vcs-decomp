@@ -25,8 +25,23 @@ void CPlaceable::SetHeading(f32 heading) {
     m_matrix.pos.z += pos.z;
 }
 
-__asm__(".section .text\n\t.balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/placeable", func_003A61A0);
+__asm__(".balign 8\n");
+__asm__(
+    ".set push\n"
+    ".set noat\n"
+    ".set noreorder\n"
+    ".globl func_003A61A0\n"
+    ".type func_003A61A0, @function\n"
+    "func_003A61A0:\n"
+    ".ent func_003A61A0\n"
+    ".word 0x27BD0050\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0160\n"
+    ".size func_003A61A0, . - func_003A61A0\n"
+    ".end func_003A61A0\n"
+    ".word 0x00000000\n"
+    ".set pop\n"
+);
 
 bool CPlaceable::IsWithinArea(f32 x1, f32 y1, f32 x2, f32 y2) {
     if (x2 < x1) {
