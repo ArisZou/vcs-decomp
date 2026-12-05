@@ -1215,11 +1215,19 @@ void FUN_00255fa8(void* script) {
         }
     }
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255de0);
+INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255e70);
+INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255fa8);
+#endif
+
+__asm__(".balign 8\n");
 
 struct tScriptHandler {
     s16 delta;
     s16 idx;
-    s8 (*fn)(void*);
+    s32 (*fn)(void*);
 };
 
 s8 FUN_002560d8(void* script) {
@@ -1234,7 +1242,8 @@ s8 FUN_002560d8(void* script) {
     } else {
         s[0x20C] = 0;
     }
-    tScriptHandler entry = ((tScriptHandler*)D_004BEAF0)[opcode & 0x7FFF];
+    opcode &= 0x7FFF;
+    tScriptHandler entry = ((tScriptHandler*)D_004BEAF0)[opcode];
     s8 ret = -1;
     if (entry.idx != 0) {
         ret = entry.fn(s + entry.delta);
@@ -1242,6 +1251,7 @@ s8 FUN_002560d8(void* script) {
     return ret;
 }
 
+#ifdef NON_MATCHING
 void FUN_00256180(void* script) {
     u8* s = (u8*)script;
     u16 sp = --(*(u16*)(s + 0x204));
@@ -1272,10 +1282,6 @@ void FUN_00256180(void* script) {
 }
 #else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255de0);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255e70);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255fa8);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002560d8);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256180);
 #endif
 
