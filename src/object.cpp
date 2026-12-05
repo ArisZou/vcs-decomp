@@ -793,16 +793,13 @@ void CObject::ObjectDamage(f32 amount) {
 INCLUDE_ASM("asm/nonmatchings/object", FUN_001330d0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::RefModelInfo(s32 modelId) {
+    s32* maxModel = &D_004CD10C;
     m_nRefModelIndex = (s16)modelId;
-    void* mi = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
+    __asm__ volatile("" : : : "memory");
+    void* mi = (modelId < *maxModel) ? D_00486518[modelId] : NULL;
     FUN_001ceb00(mi);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/object", FUN_00133258);
-#endif
 
 void CObject::Teleport(const CVector& vecPos) {
     FUN_0018fa50(this, 2);
