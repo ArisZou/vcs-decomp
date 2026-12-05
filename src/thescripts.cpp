@@ -120,7 +120,7 @@ extern "C" {
     void FUN_002bc9f8(void* heap, void* ptr);
 
     void FUN_002539a8(CMissionCleanup* self);
-    tCleanupEntity* FUN_002539d8(CMissionCleanup* self);
+    tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void* param);
     void FUN_00253de0(CMissionCleanup* self, s32 handle, u8 type, void* param4, s32 bDontRemove);
     void FUN_00254440(CUpsideDownCarCheck* self);
     s32 FUN_00254480(CUpsideDownCarCheck* self, s32 carHandle);
@@ -183,7 +183,7 @@ void FUN_002539a8(CMissionCleanup* self) {
     }
 }
 
-tCleanupEntity* FUN_002539d8(CMissionCleanup* self) {
+tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void*) {
     tCleanupEntity* p = self->m_sEntities;
     for (u16 i = 0; i < 50; i++) {
         if (p->m_nType == 0) {
@@ -275,16 +275,21 @@ void FUN_00253a10(CMissionCleanup* self) {
     }
 }
 
-void FUN_00253d80(CMissionCleanup* self, s32 handle, u8 type) {
-    u8 t = type;
-    tCleanupEntity* e = FUN_002539d8(self);
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253a10);
+#endif
+
+void FUN_00253d80(CMissionCleanup* self, s32 handle, u8 type, void* param4) {
+    tCleanupEntity* e = FUN_002539d8(self, param4);
     if (e != NULL) {
-        e->m_nType = t;
         e->m_nHandle = handle;
+        e->m_nType = type;
         self->m_nCount++;
     }
 }
 
+#ifdef NON_MATCHING
 void FUN_00253de0(CMissionCleanup* self, s32 handle, u8 type, void* param4, s32 bDontRemove) {
     tCleanupEntity* p = self->m_sEntities;
     for (u16 i = 0; i < 50; i++, p++) {
@@ -406,8 +411,6 @@ void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
 }
 #else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253a10);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253d80);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253de0);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253f98);
 #endif
@@ -1300,19 +1303,17 @@ s32 FUN_002562a8(u32 idx) {
     return idx | ((u32)((tScriptMarker*)D_0050CE10)[idx].gen << 16);
 }
 
-#ifdef NON_MATCHING
 s32 FUN_002562f8(s32 handle) {
-    if (handle == -1) {
+    s32 idx = handle & 0xFFFF;
+    if (handle == -1)
         return -1;
-    }
-    u16 idx = handle & 0xFFFF;
-    s32 ret = -1;
-    if (((u32)handle >> 16) == ((tScriptMarker*)D_0050CE10)[idx].gen) {
-        ret = idx;
-    }
-    return ret;
+    if (((u32)handle >> 16) != ((tScriptMarker*)D_0050CE10)[idx].gen)
+        return -1;
+    return idx;
 }
 
+__asm__(".balign 8\n");
+#ifdef NON_MATCHING
 void FUN_00256338(void) {
     u32* marker = (u32*)D_0050CE10;
     for (u32 i = 0; i < 16; i++, marker += 8) {
@@ -1329,12 +1330,14 @@ void FUN_00256338(void) {
     }
 }
 
-s32 FUN_002564a8(f32 a, s32 b, tScriptMarkerPos* pos, u8 type) {
+#else
+INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256338);
+#endif
+
+s32 FUN_002564a8(s32 b, tScriptMarkerPos* pos, u8 type, float a) {
     u32 i = 0;
-    while (i < 16) {
-        if (((tScriptMarker*)D_0050CE10)[i].active == 0) break;
+    while (((tScriptMarker*)D_0050CE10)[i].active != 0 && i < 16)
         i++;
-    }
     tScriptMarker* marker = &((tScriptMarker*)D_0050CE10)[i];
     marker->id = b + i;
     marker->active = 1;
@@ -1342,16 +1345,10 @@ s32 FUN_002564a8(f32 a, s32 b, tScriptMarkerPos* pos, u8 type) {
     marker->pos.y = pos->y;
     marker->pos.z = pos->z;
     marker->pos.pad = pos->pad;
-    marker->type = type;
     *(f32*)&marker->unk14 = a;
+    marker->type = type;
     return FUN_002562a8(i);
 }
-
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002562f8);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256338);
-INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002564a8);
-#endif
 
 void FUN_00256548(s32 handle) {
     s32 idx = FUN_002562f8(handle);
