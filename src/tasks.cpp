@@ -4666,22 +4666,14 @@ void FUN_0021c1f8(s32 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c1f8);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021C230);
 #endif
-#ifdef NON_MATCHING
 void FUN_0021c238(u64 _a0, u64 _a1)
 {
   return;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c238);
-#endif
-#ifdef NON_MATCHING
 void FUN_0021c240(u64 _a0, u64 _a1)
 {
   return;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c240);
-#endif
 #ifdef NON_MATCHING
 void FUN_0021c248(u64 _a0, u64 _a1)
 {
@@ -6448,16 +6440,12 @@ u8 FUN_0021f950(u64 param_1, u64 param_2)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021f950);
 INCLUDE_ASM("asm/nonmatchings/tasks", func_0021FA18);
 #endif
-#ifdef NON_MATCHING
 void FUN_0021fa20(u64 _a0, u64 _a1)
 {
   D_00486E20 = 0;
   D_00486DE4 = 0;
   return;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fa20);
-#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 u64 FUN_0021fa38(s32 param_1, u32 param_2, u32 param_3, s64 param_4)
@@ -6503,15 +6491,11 @@ void FUN_0021fae8(s64 param_1, s64 param_2)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fae8);
 #endif
-#ifdef NON_MATCHING
 void FUN_0021fb18(u64 _a0, u64 _a1)
 {
   FUN_0021fae8(1,0xffff);
   return;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021fb18);
-#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_0021fb38(u64 param_1, s32 param_2)
@@ -6955,15 +6939,11 @@ void FUN_002206a0(s64 param_1, s64 param_2)
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002206a0);
 #endif
-#ifdef NON_MATCHING
 void FUN_002206d0(u64 _a0, u64 _a1)
 {
   FUN_002206a0(1,0xffff);
   return;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002206d0);
-#endif
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_002206f0(u64 _a0, u64 _a1)
