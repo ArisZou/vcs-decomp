@@ -313,8 +313,17 @@ segments:
     - cpp
     - audiomgr
   - - 0x208900
+    - cpp
+    - powerups
+  - - 0x216F50
+    - cpp
+    - memcard_ui
+  - - 0x217610
+    - cpp
+    - liolib
+  - - 0x219CE0
     - asm
-    - main_00307900
+    - main_00318ce0
   - - 0x21BBA0
     - cpp
     - treadable
@@ -466,8 +475,11 @@ segments:
     - cpp
     - streaming3
   - - 0x2CD198
-    - asm
-    - main_003cc198
+    - cpp
+    - frontend2
+  - - 0x2D3970
+    - cpp
+    - cargen
   - - 0x2E0B58
     - cpp
     - sprite2d
@@ -541,8 +553,11 @@ segments:
     - cpp
     - lgc
   - - 0x33FC10
+    - cpp
+    - hud_tail
+  - - 0x348670
     - asm
-    - main_0043ec10
+    - ps2sdk_ee
   - - 3675472
     - bin
     - vutext

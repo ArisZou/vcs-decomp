@@ -114,7 +114,10 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.text);
         build/src/audio.cpp.o(.text);
         build/src/audiomgr.cpp.o(.text);
-        build/asm/main_00307900.s.o(.text);
+        build/src/powerups.cpp.o(.text);
+        build/src/memcard_ui.cpp.o(.text);
+        build/src/liolib.cpp.o(.text);
+        build/asm/main_00318ce0.s.o(.text);
         build/src/treadable.cpp.o(.text);
         build/asm/main_0031acd8.s.o(.text);
         build/src/hud.cpp.o(.text);
@@ -165,7 +168,8 @@ SECTIONS
         build/src/streaming.cpp.o(.text);
         build/src/streaming2.cpp.o(.text);
         build/src/streaming3.cpp.o(.text);
-        build/asm/main_003cc198.s.o(.text);
+        build/src/frontend2.cpp.o(.text);
+        build/src/cargen.cpp.o(.text);
         build/src/sprite2d.cpp.o(.text);
         build/asm/main_003e0d98.s.o(.text);
         build/src/weather.cpp.o(.text);
@@ -190,7 +194,8 @@ SECTIONS
         build/src/carctrl.cpp.o(.text);
         build/asm/main_0043c968.s.o(.text);
         build/src/lgc.cpp.o(.text);
-        build/asm/main_0043ec10.s.o(.text);
+        build/src/hud_tail.cpp.o(.text);
+        build/asm/ps2sdk_ee.s.o(.text);
         main_TEXT_END = .;
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
@@ -286,7 +291,10 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.data);
         build/src/audio.cpp.o(.data);
         build/src/audiomgr.cpp.o(.data);
-        build/asm/main_00307900.s.o(.data);
+        build/src/powerups.cpp.o(.data);
+        build/src/memcard_ui.cpp.o(.data);
+        build/src/liolib.cpp.o(.data);
+        build/asm/main_00318ce0.s.o(.data);
         build/src/treadable.cpp.o(.data);
         build/asm/main_0031acd8.s.o(.data);
         build/src/hud.cpp.o(.data);
@@ -337,7 +345,8 @@ SECTIONS
         build/src/streaming.cpp.o(.data);
         build/src/streaming2.cpp.o(.data);
         build/src/streaming3.cpp.o(.data);
-        build/asm/main_003cc198.s.o(.data);
+        build/src/frontend2.cpp.o(.data);
+        build/src/cargen.cpp.o(.data);
         build/src/sprite2d.cpp.o(.data);
         build/asm/main_003e0d98.s.o(.data);
         build/src/weather.cpp.o(.data);
@@ -362,7 +371,8 @@ SECTIONS
         build/src/carctrl.cpp.o(.data);
         build/asm/main_0043c968.s.o(.data);
         build/src/lgc.cpp.o(.data);
-        build/asm/main_0043ec10.s.o(.data);
+        build/src/hud_tail.cpp.o(.data);
+        build/asm/ps2sdk_ee.s.o(.data);
         build/assets/vutext.bin.o(.data);
         build/asm/data/data.data.s.o(.data);
         build/assets/vudata.bin.o(.data);
@@ -461,7 +471,10 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.rodata);
         build/src/audio.cpp.o(.rodata);
         build/src/audiomgr.cpp.o(.rodata);
-        build/asm/main_00307900.s.o(.rodata);
+        build/src/powerups.cpp.o(.rodata);
+        build/src/memcard_ui.cpp.o(.rodata);
+        build/src/liolib.cpp.o(.rodata);
+        build/asm/main_00318ce0.s.o(.rodata);
         build/src/treadable.cpp.o(.rodata);
         build/asm/main_0031acd8.s.o(.rodata);
         build/src/hud.cpp.o(.rodata);
@@ -512,7 +525,8 @@ SECTIONS
         build/src/streaming.cpp.o(.rodata);
         build/src/streaming2.cpp.o(.rodata);
         build/src/streaming3.cpp.o(.rodata);
-        build/asm/main_003cc198.s.o(.rodata);
+        build/src/frontend2.cpp.o(.rodata);
+        build/src/cargen.cpp.o(.rodata);
         build/src/sprite2d.cpp.o(.rodata);
         build/asm/main_003e0d98.s.o(.rodata);
         build/src/weather.cpp.o(.rodata);
@@ -537,7 +551,8 @@ SECTIONS
         build/src/carctrl.cpp.o(.rodata);
         build/asm/main_0043c968.s.o(.rodata);
         build/src/lgc.cpp.o(.rodata);
-        build/asm/main_0043ec10.s.o(.rodata);
+        build/src/hud_tail.cpp.o(.rodata);
+        build/asm/ps2sdk_ee.s.o(.rodata);
         build/asm/data/rodata.rodata.s.o(.rodata);
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
@@ -644,7 +659,10 @@ SECTIONS
         build/asm/main_002f4e70.s.o(.bss);
         build/src/audio.cpp.o(.bss);
         build/src/audiomgr.cpp.o(.bss);
-        build/asm/main_00307900.s.o(.bss);
+        build/src/powerups.cpp.o(.bss);
+        build/src/memcard_ui.cpp.o(.bss);
+        build/src/liolib.cpp.o(.bss);
+        build/asm/main_00318ce0.s.o(.bss);
         build/src/treadable.cpp.o(.bss);
         build/asm/main_0031acd8.s.o(.bss);
         build/src/hud.cpp.o(.bss);
@@ -695,7 +713,8 @@ SECTIONS
         build/src/streaming.cpp.o(.bss);
         build/src/streaming2.cpp.o(.bss);
         build/src/streaming3.cpp.o(.bss);
-        build/asm/main_003cc198.s.o(.bss);
+        build/src/frontend2.cpp.o(.bss);
+        build/src/cargen.cpp.o(.bss);
         build/src/sprite2d.cpp.o(.bss);
         build/asm/main_003e0d98.s.o(.bss);
         build/src/weather.cpp.o(.bss);
@@ -720,7 +739,8 @@ SECTIONS
         build/src/carctrl.cpp.o(.bss);
         build/asm/main_0043c968.s.o(.bss);
         build/src/lgc.cpp.o(.bss);
-        build/asm/main_0043ec10.s.o(.bss);
+        build/src/hud_tail.cpp.o(.bss);
+        build/asm/ps2sdk_ee.s.o(.bss);
         build/asm/data/bss.bss.s.o(.bss);
         main_BSS_END = .;
         main_BSS_SIZE = ABSOLUTE(main_BSS_END - main_BSS_START);

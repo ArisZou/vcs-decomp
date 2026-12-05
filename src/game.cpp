@@ -194,7 +194,7 @@ extern "C" {
     void FUN_003cb800(void);
     void FUN_00117110(void*);
     void FUN_0022be28(void);
-    void FUN_003da448(void);
+    extern "C" void FUN_003da448(void);
     void FUN_00166c68(void);
     void FUN_004740b0(void*);
     void FUN_0047e9c0(void*);
