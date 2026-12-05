@@ -2832,20 +2832,16 @@ s32 FUN_00415438(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415438);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00415510(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x48) &= ~0x40000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x48) |= 0x40000000ULL;
+    } else {
+        *(u64*)(ped + 0x48) &= ~0x40000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415510);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00415590(u8* script) {
@@ -3032,20 +3028,17 @@ s32 FUN_004161c8(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004161c8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_004162a8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x4000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1C8) |= 0x4000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) &= ~0x4000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004162a8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_00416328(u8* script) {
@@ -3393,20 +3386,17 @@ s32 FUN_00417130(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417130);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_004175e8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x4000000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1C8) |= 0x4000000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) &= ~0x4000000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004175e8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_00417680(u8* script) {
@@ -3526,35 +3516,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417bc0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00417c68(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x80000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1C8) |= 0x80000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) &= ~0x80000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417c68);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_00417cf0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x100000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1C8) |= 0x100000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) &= ~0x100000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417cf0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00417d78(u8* script) {
@@ -3586,20 +3568,16 @@ s32 FUN_00417d78(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417d78);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00417ea0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x200000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1C8) |= 0x200000000ULL;
+    } else {
+        *(u64*)(ped + 0x1C8) &= ~0x200000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00417ea0);
-#endif
 
 s32 FUN_00417f28(u8* script) {
     CollectParameters(script, 2);
@@ -3655,20 +3633,17 @@ s32 FUN_004180c8(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004180c8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00418180(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x80ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x80ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x80ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00418180);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_00418200(u8* script) {
@@ -4105,20 +4080,16 @@ s32 FUN_004198d0(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004198d0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_004199b0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x1000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x1000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x1000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004199b0);
-#endif
 
 s32 FUN_00419a30(u8* script) {
     CollectParameters(script, 1);
@@ -4262,20 +4233,16 @@ s32 FUN_0041a0a0(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a0a0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041a180(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x80000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x80000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x80000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a180);
-#endif
 
 s32 FUN_0041a208(u8* script) {
     CollectParameters(script, 2);
@@ -4356,20 +4323,16 @@ s32 FUN_0041a470(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a470);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041a698(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x400000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x400000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x400000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a698);
-#endif
 
 s32 FUN_0041a720(u8* script) {
     CollectParameters(script, 1);
@@ -4470,50 +4433,38 @@ s32 FUN_0041a9a8(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a9a8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041abc8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x8000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x8000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x8000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041abc8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041ac50(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x10000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x10000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ac50);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041acd8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x20000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D0) |= 0x20000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D0) &= ~0x20000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041acd8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0041ad60(u8* script) {
@@ -5543,35 +5494,27 @@ s32 FUN_0041e228(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e228);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041e2a8(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x2000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D8) |= 0x2000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) &= ~0x2000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e2a8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041e330(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x1000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D8) |= 0x1000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) &= ~0x1000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e330);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0041e3b8(u8* script) {
@@ -5588,35 +5531,27 @@ s32 FUN_0041e3b8(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e3b8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041e458(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x10000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D8) |= 0x10000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) &= ~0x10000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e458);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0041e4e0(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1D8) &= ~0x20000000000ULL;
-    } else {
+    if (PARAM_I(1) != 0) {
         *(u64*)(ped + 0x1D8) |= 0x20000000000ULL;
+    } else {
+        *(u64*)(ped + 0x1D8) &= ~0x20000000000ULL;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041e4e0);
-#endif
 
 s32 FUN_0041e568(u8* script) {
     CollectParameters(script, 2);
