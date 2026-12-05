@@ -202,7 +202,7 @@ s32 FUN_0010d788(void);
 s32 FUN_0010dce8(void);
 s32 FUN_0010dd50(u32, s32);
 void FUN_0010e320(u8*, u8);
-u8 FUN_0010e418(s32, u32);
+s8 FUN_0010e418(s32, u32);
 s32 FUN_0010e918(void);
 s32 FUN_0010e970(u32, s32);
 void FUN_0010e9c8(s32, s32);
@@ -1135,17 +1135,13 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d0a0);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D0F0);
 #endif
 
-#ifdef NON_MATCHING
-void FUN_0010d100(u32* param_1) {
+void FUN_0010d100(f32* param_1) {
     D_004CD9F0 = 1;
-    D_004CD980[0] = param_1[0];
-    D_004CD984 = param_1[1];
-    D_004CD988 = param_1[2];
-    D_004CD98C = param_1[3];
+    ((f32*)D_004CD980)[0] = param_1[0];
+    ((f32*)D_004CD980)[1] = param_1[1];
+    ((f32*)D_004CD980)[2] = param_1[2];
+    ((f32*)D_004CD980)[3] = param_1[3];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d100);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_0010d138(f32* param_1) {
@@ -1527,14 +1523,11 @@ u8 FUN_0010de00(void* param_1, u32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010de00);
 #endif
 
-#ifdef NON_MATCHING
-u8 FUN_0010de78(void* param_1, u32 param_2) {
+s8 FUN_0010de78(void* param_1, u32 param_2) {
     (void)param_1;
-    return (u8)FUN_0010e970(0xb0100, ((param_2 & 0xff) << 8) | 0xff);
+    return (s8)FUN_0010e970(0xb0100, ((param_2 & 0xff) << 8) | 0xff);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010de78);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 u8 FUN_0010deb0(void* param_1, s32 param_2) {
@@ -1548,14 +1541,10 @@ u8 FUN_0010deb0(void* param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010deb0);
 #endif
 
-#ifdef NON_MATCHING
-u8 FUN_0010df18(void* param_1, s32 param_2) {
+s8 FUN_0010df18(void* param_1, s32 param_2) {
     (void)param_1;
-    return (u8)FUN_0010e970(0xb0200, (param_2 << 8) | 0xff);
+    return (s8)FUN_0010e970(0xb0200, (param_2 << 8) | 0xff);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010df18);
-#endif
 
 s32 FUN_0010df48(u8* param_1, s32 param_2) {
     s32 base = *(s32*)(param_1 + 0x14);
@@ -1682,7 +1671,6 @@ void FUN_0010e2d0(u8* param_1, u8 param_2) {
     param_1[7] = param_2;
 }
 
-#ifdef NON_MATCHING
 u8 FUN_0010e2d8(u8* param_1) {
     if (FUN_003b5130(FUN_00471400()) != 0) {
         return 0x7f;
@@ -1692,9 +1680,6 @@ u8 FUN_0010e2d8(u8* param_1) {
     }
     return param_1[7];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e2d8);
-#endif
 
 void FUN_0010e320(u8* param_1, u8 param_2) {
     param_1[8] = param_2;
@@ -1748,13 +1733,9 @@ void FUN_0010e3e8(void) {
 void FUN_0010e410(void) {
 }
 
-#ifdef NON_MATCHING
-u8 FUN_0010e418(s32 param_1, u32 param_2) {
-    return (u8)FUN_0010e970(0xb0200, (param_1 << 8) | param_2);
+s8 FUN_0010e418(s32 param_1, u32 param_2) {
+    return (s8)FUN_0010e970(0xb0200, (param_1 << 8) | param_2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e418);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_0010e448(u8* param_1) {
@@ -1828,18 +1809,13 @@ s32 FUN_0010e678(void* param_1, u32 param_2, s32 param_3) {
     return FUN_0010dd50((param_2 & 0xff) | 0x80200, (u32)(param_3 * 7) >> 8) == 1;
 }
 
-#ifdef NON_MATCHING
+__asm__(".balign 8\n");
 void FUN_0010e6b8(void) {
     if (FUN_0010dd50(0x80e00, 0) != 0) {
         FUN_0010dd50(0x80700, 0);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e6b8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010e6f0(void) {
     s32 pos = FUN_0010dd50(0x90100, 0);
     if (FUN_00189078(&D_004E41E0, 0x17) != 0) {
@@ -1851,9 +1827,7 @@ s32 FUN_0010e6f0(void) {
     }
     return (pos << 8) / 7;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e6f0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0010e780(u8* param_1, u8 param_2, u8 param_3, s32 param_4, s8 param_5, s8 param_6) {
@@ -1914,7 +1888,6 @@ void FUN_0010e8f8(void) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e8f8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010e918(void) {
     FUN_0046a530(0);
     do {
@@ -1924,9 +1897,6 @@ s32 FUN_0010e918(void) {
     } while (D_004D3D64 == 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e918);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0010e970(u32 param_1, s32 param_2) {
