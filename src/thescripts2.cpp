@@ -324,7 +324,7 @@ extern "C" {
     void FUN_0025bba8(void);
     s16 FUN_0025bd10(f32 angle, f32* pos);
     s16 FUN_0025c8f8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 x3, f32 y3, f32 z2, u8 type, s32 model);
-    bool FUN_0025caa0(s32 index, s8 type);
+    bool FUN_0025caa0(s32 index, u8 type);
     void FUN_0025cc80(void);
     void FUN_0025cd00(s16 index, u8 type, s32 model);
     void FUN_0025cd30(s16 index, s32 target);
@@ -1972,19 +1972,15 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b6c8);
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025B8A0);
 
-#ifdef NON_MATCHING
 s32 FUN_0025b8a8(s32* a, s32 b, s8 c) {
     for (u16 i = 0; i < 0x32; i++) {
-        if ((s8)a[1] == c && *a == b) {
+        if ((u8)a[1] == (u8)c && *a == b) {
             return 1;
         }
         a += 2;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025b8a8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025B8E8);
 
@@ -2278,7 +2274,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025c8f8);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_0025caa0(s32 index, s8 type) {
+bool FUN_0025caa0(s32 index, u8 type) {
     u8* g = D_0050DF80 + index * 0xD0;
     FUN_00424490(g, 1);
     u8* d1 = *(u8**)(g + 0x00);
@@ -2329,7 +2325,6 @@ bool FUN_0025caa0(s32 index, s8 type) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025caa0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025cc80(void) {
     for (u32 i = 0; i < (u32)D_00487430; i++) {
         u8* g = D_0050DF80 + i * 0xD0;
@@ -2338,9 +2333,6 @@ void FUN_0025cc80(void) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025cc80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025CCF8);
 
