@@ -1,8 +1,18 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae50);
+extern "C" void FUN_0023ae78(void* p);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae78);
+extern "C" void* FUN_0023ae50(void* p) {
+    FUN_0023ae78(p);
+    return p;
+}
+
+extern "C" void FUN_0023ae78(void* p) {
+    volatile u8* q = (volatile u8*)p;
+    *(volatile u16*)(q + 0x8) = 0;
+    *(volatile u32*)(q + 0x0) = 0;
+    *(volatile u32*)(q + 0x4) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae88);
 
@@ -10,9 +20,16 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023AFA8);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023afb0);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b090);
+extern "C" void FUN_0023b0b8(void* p);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b0b8);
+extern "C" void* FUN_0023b090(void* p) {
+    FUN_0023b0b8(p);
+    return p;
+}
+
+extern "C" void FUN_0023b0b8(void* p) {
+    *(u32*)p = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b0c0);
 
@@ -24,17 +41,28 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b260);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b2a8);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b330);
+extern "C" void FUN_0023b2a8(s32, s32);
+
+extern "C" void FUN_0023b330(void) {
+    FUN_0023b2a8(1, 0xffff);
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023B350);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b3a8);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b810);
+extern "C" int FUN_0023b810(void* p, int index) {
+    return **(int**)((u8*)p + 0x1c) + index * 0xc;
+}
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b828);
+extern "C" int FUN_0023b828(void* p, int value) {
+    return value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b830);
+extern "C" void FUN_0023b830(void* p, u32 value) {
+    *(u32*)(*(u32*)((u8*)p + 0x5ac) + *(u32*)((u8*)p + 0x5bc) * 4) = value;
+    *(u32*)((u8*)p + 0x5bc) = (*(u32*)((u8*)p + 0x5bc) + 1) & (*(u32*)((u8*)p + 0x5c0) - 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b860);
 
@@ -65,7 +93,17 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c530);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c5b0);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c6b0);
+extern "C" void FUN_003cd8a0(void* p);
+extern "C" void FUN_0023c530(void* p);
+extern "C" void FUN_0023c5b0(void* p);
+
+extern "C" void FUN_0023c6b0(void* p) {
+    FUN_003cd8a0(p);
+    for (int i = 2; i >= 0; i--) {
+        FUN_0023c530(p);
+        FUN_0023c5b0(p);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c700);
 
@@ -103,13 +141,22 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023E324);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e328);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e3a0);
+extern "C" void FUN_0023e3c0(s32, s32, s32, s32);
+extern "C" void FUN_00175198(s32, s32);
+
+extern "C" void FUN_0023e3a0(s32 value) {
+    FUN_00175198(6, value ^ 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e3c0);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e470);
+extern "C" void FUN_0023e470(void) {
+    FUN_0023e3c0(7, 0xf0, 0xff, 1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e498);
+extern "C" void FUN_0023e498(void) {
+    FUN_0023e3c0(7, 0x10, 0xff, 0);
+}
 
 extern "C" void FUN_0023e4c0(void) {
 }
@@ -118,9 +165,15 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e4c8);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e548);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e6f8);
+extern "C" void FUN_002f6268(s32, s32, void*);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e720);
+extern "C" void FUN_0023e6f8(void* p) {
+    FUN_002f6268(0, 0x40, p);
+}
+
+extern "C" void FUN_0023e720(void* p) {
+    FUN_002f6268(0, 0x10, p);
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e748);
 
@@ -163,11 +216,21 @@ extern "C" void FUN_002419c8(void) {
 extern "C" void FUN_002419d0(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002419d8);
+extern "C" void FUN_002419d8(void* p) {
+    *(u32*)((u8*)p + 0x270) |= 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002419e8);
+extern "C" void FUN_002419e8(void* p) {
+    *(u32*)((u8*)p + 0x270) |= 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002419f8);
+extern "C" bool FUN_002419f8(void* p) {
+    bool result = false;
+    if (*(u32*)((u8*)p + 0x270) == 0) {
+        result = *(u32*)((u8*)p + 0x27c) == 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241a18);
 
@@ -195,4 +258,8 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002422a8);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242368);
 
-INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002423a8);
+extern "C" void FUN_00242368(s32, s32);
+
+extern "C" void FUN_002423a8(void) {
+    FUN_00242368(1, 0xffff);
+}
