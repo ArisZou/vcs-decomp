@@ -209,7 +209,7 @@ extern "C" {
     f32 FUN_004080b8(void);
     s32 FUN_0040d478(void);
     void FUN_0040f428(u32, u8, void*);
-    void FUN_0040f4b8(u32, u8, u32, u32, u32);
+    void FUN_0040f4b8(u32, s32, u32, u32, u32);
     void FUN_0040f530(u32, u32, u32, u32);
     void FUN_0040f5a0(u32, u32, u32, u32);
     void FUN_00428c48(void*);
@@ -443,16 +443,12 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5648);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A5FDC);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6250);
 
-#ifdef NON_MATCHING
 void FUN_001a6258(f32* col) {
-    s32 r = FUN_0030c984(col[0] * D_004864F8 * 255.0f);
-    s32 g = FUN_0030c984(col[1] * D_004864F8 * 255.0f);
-    s32 b = FUN_0030c984(col[2] * D_004864F8 * 255.0f);
+    s32 r = FUN_0030c984(col[0] * (D_004864F8 * 255.0f));
+    s32 g = FUN_0030c984(col[1] * (D_004864F8 * 255.0f));
+    s32 b = FUN_0030c984(col[2] * (D_004864F8 * 255.0f));
     D_004E5C08 = r * 0x10000 + g * 0x100 + b;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6258);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
@@ -567,16 +563,19 @@ void FUN_001a7000(void) {
     __asm__ __volatile__("nop");
 }
 
-#ifdef NON_MATCHING
+__asm__(".balign 8\n");
 void FUN_001a7038(void) {
     u8* mgr = (u8*)FUN_00265880();
     u32 pipe = *(u32*)(mgr + 0x10);
     FUN_0040f530(pipe, 0, 0, 0);
-    for (s32 i = 0; i < 4; i++) {
-        FUN_0040f4b8(pipe, (u8)i, 0, 0, 0);
-    }
+    s32 i = 0;
+    do {
+        FUN_0040f4b8(pipe, i, 0, 0, 0);
+        i++;
+    } while (i != 4);
 }
 
+#ifdef NON_MATCHING
 void FUN_001a70b0(u8* light) {
     if (light != NULL) {
         u32 b = (u32)FUN_0030c984(*(f32*)(light + 0x20) * 255.0f);
@@ -653,7 +652,6 @@ void FUN_001a73e0(u8* atomic) {
 }
 #else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7038);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a70b0);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a73e0);
@@ -693,26 +691,24 @@ u16* FUN_001a76f8(u16* dst, u16* src) {
     return dst;
 }
 
-#ifdef NON_MATCHING
 u16* FUN_001a7728(u16* dst, u16* src) {
     u16* p = dst;
     u16 c = *src;
     while (c != 0) {
         if (c >= 'a' && c <= 'z') {
-            *p = (u16)(c + 0xFFE0u);
+            c = (u16)(c + 0xFFE0u);
+            src++;
+            *p = c;
         } else {
             *p = c;
+            src++;
         }
-        src++;
         p++;
         c = *src;
     }
     *p = 0;
     return dst;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7728);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7778);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7930);
