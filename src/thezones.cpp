@@ -11,7 +11,7 @@ extern "C" {
 
     void FUN_0024a150(CVectorPad* out);
     f64 FUN_00445600(f32 x);
-    void FUN_0045d568(char* dst, const char* src);
+    char* FUN_0045d568(char* dst, const char* src);
     void FUN_0045f378(char* buf, const char* fmt, ...);
     s32 FUN_002287e8(s32 h1, s32 h2);
 
@@ -79,7 +79,6 @@ s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone) {
 
 INCLUDE_ASM("asm/nonmatchings/thezones", func_003675B8);
 
-#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s16 FUN_003675c0(CTheZones* self, const char* name, s32 type) {
     u64 buf = 0;
@@ -170,6 +169,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
     return -1;
 }
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_00367880(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
@@ -332,8 +332,6 @@ void FUN_00367fb8(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity, s16 p5, 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003675c0);
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367710);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367880);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367ac8);
