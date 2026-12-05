@@ -63,7 +63,7 @@ extern "C" {
     extern void* D_00488C60;
     extern s32 D_00489F80;
     extern u8* D_0048A040;
-    extern s32 D_0048A150;
+    extern f32 D_0048A150;
     extern u32 D_0048A17C;
     extern u32 D_0048A180;
     extern u32 D_0048A64C;
@@ -307,7 +307,7 @@ extern "C" {
     s32 FUN_00478928(CPool*, ...);
     void FUN_00479958(s32, s32);
 
-    void func_002D6368();
+    s32 func_002D6368();
     void func_002D6470();
     void func_002D64B8();
     void func_002D6568();
@@ -598,6 +598,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1bc0);
 #endif
 
 #ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002d1d90(u8* param_1) {
     *(s32*)(param_1 + 0x70) = (s32)((f32)D_004CD104 - (f32)*(s32*)(param_1 + 0x74) * *(f32*)(param_1 + 0x90));
 }
@@ -619,21 +620,17 @@ void FUN_002d1df0(u8* param_1, s32 param_2, s32 param_3) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1df0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_002d1e40(u8* param_1, s32 param_2, CVectorPad* param_3) {
-    *(CVectorPad*)(param_1 + 0x40) = *param_3;
+    CVectorPad* dst = (CVectorPad*)(param_1 + 0x40);
+    dst->x = param_3->x;
+    dst->y = param_3->y;
+    dst->z = param_3->z;
+    dst->pad = param_3->pad;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1e40);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_002d1e68(u8* param_1, u8 param_2) {
     param_1[0x3E] = param_2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1e68);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_002d1e70(f32* param_1, u32 param_2) {
@@ -1010,14 +1007,10 @@ s32 FUN_002d3368(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3368);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002d3450(void) {
     FUN_002aa820();
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3450);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d3470(u8* script) {
@@ -1261,15 +1254,11 @@ s32 FUN_002d3df0(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3df0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002d3e90(void) {
     s32 cam = FUN_002852a8(0);
     *(u16*)(cam + 0x96) &= 0xFFFE;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3e90);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d3ec0(u8* script) {
@@ -1505,15 +1494,11 @@ s32 FUN_002d4a10(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4a10);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002d4a98(void) {
     FUN_0024d728();
     FUN_0024e210();
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4a98);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d4ac0(u8* script) {
@@ -1630,15 +1615,11 @@ s32 FUN_002d4f60(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4f60);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002d5068(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    D_0048A150 = D_0050DEF8[0];
+    D_0048A150 = *(f32*)&D_0050DEF8[0];
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5068);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d50a8(u8* script) {
@@ -2024,7 +2005,10 @@ s32 FUN_002d6180(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6180);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D61E8);
+s32 func_002D61E8(void) {
+    D_004CD558 = 0;
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 FUN_002d61f8(s32 param_1) {
@@ -2066,7 +2050,9 @@ s32 FUN_002d6318(s32 param_1) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d6318);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D6368);
+s32 func_002D6368(void) {
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 FUN_002d6370(s32 param_1) {
