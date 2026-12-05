@@ -113,7 +113,7 @@ extern "C" {
     void FUN_0019b118(void);
     void FUN_00120c40(void* atomic, void* cb, s32 data);
     void FUN_0039e160(void* obj, void* frame, s32 flags);
-    void func_0035D0B8(void);
+    void* func_0035D0B8(void* p);
     s32 FUN_00476770(void* a);
     s32 FUN_003c34d0(CEntity* ent);
     void FUN_0036daa8(RwObject* obj);
@@ -572,7 +572,14 @@ extern "C" {
 
 } // extern "C"
 
-INCLUDE_ASM("asm/nonmatchings/renderer", func_0035D0B8);
+void* func_0035D0B8(void* p) {
+    void* node = p;
+    void* q = *(void**)((u8*)node + 0xC);
+    if (q != NULL) {
+        *(void**)((u8*)q + 0xC) = NULL;
+    }
+    return node;
+}
 
 extern "C" {
 
