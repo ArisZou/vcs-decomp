@@ -1226,7 +1226,6 @@ s32 FUN_003e9520(void* self, void* ped) {
     return ped == *(void**)((u8*)self + 0x384);
 }
 
-#ifdef NON_MATCHING
 s32 FUN_003e9540(void* self, s32 modelIndex) {
     void* drv = *(void**)((u8*)self + 0x384);
     if (drv != 0) {
@@ -1234,11 +1233,7 @@ s32 FUN_003e9540(void* self, s32 modelIndex) {
     }
     return 0;
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9540);
-extern "C" {
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_003e9568(void* self) {
@@ -1286,7 +1281,6 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9568);
 extern "C" {
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_003e9700(void* self) {
     u8* pu = (u8*)self;
     for (s32 i = 0; i < (s32)pu[0x235]; i++) {
@@ -1294,13 +1288,8 @@ s32 FUN_003e9700(void* self) {
     }
     return 0;
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9700);
-extern "C" {
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 s32 FUN_003e9768(void* self) {
     s16 m = *(s16*)((u8*)self + 0x56);
     switch (m) {
@@ -1322,11 +1311,6 @@ s32 FUN_003e9768(void* self) {
             return 0;
     }
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9768);
-extern "C" {
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_003e9840(void* self) {
@@ -1387,7 +1371,6 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9930);
 extern "C" {
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_003e99a8(void* self) {
     u32 doorLock = *(u32*)((u8*)self + 0x2a0);
     if (doorLock < 2 || doorLock == 9) {
@@ -1395,11 +1378,6 @@ s32 FUN_003e99a8(void* self) {
     }
     return 0;
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e99a8);
-extern "C" {
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_003e99d0(void* self) {
@@ -1539,16 +1517,11 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9fb0);
 extern "C" {
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_003ea008(void* ptr) {
     if (ptr == 0) return 0;
     return FUN_0047ede8(D_00487A98, ptr) < 0x29;
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea008);
-extern "C" {
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 s32 FUN_003ea040(void* self) {
@@ -1938,17 +1911,12 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", func_003EEE20);
 
 extern "C" {
 
-#ifdef NON_MATCHING
 void FUN_003eee30(void* unused, void* obj) {
     u8* atomic = *(u8**)((u8*)obj + 0x14);
     atomic[2] |= 0x40;
     FUN_00120c40(atomic, &func_003EEE20);
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003eee30);
-extern "C" {
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_003eee68(void* self) {
@@ -2606,7 +2574,6 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2380);
 extern "C" {
 #endif
 
-#ifdef NON_MATCHING
 void FUN_003f2918(f32 ang, f32* m) {
     m[0] = FUN_0044a2d0(ang);
     m[1] = -FUN_0044a0e0(ang);
@@ -2618,23 +2585,12 @@ void FUN_003f2918(f32 ang, f32* m) {
     m[9] = 0.0f;
     m[10] = 1.0f;
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2918);
-extern "C" {
-#endif
 
-#ifdef NON_MATCHING
 void FUN_003f2990(void* self) {
     u8* pu = (u8*)self;
     if (*(void**)(pu + 0x170) != 0) FUN_00178038(*(void**)(pu + 0x170));
     if (*(void**)(pu + 0x174) != 0) FUN_00178038(*(void**)(pu + 0x174));
 }
-#else
-} // extern "C"
-INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2990);
-extern "C" {
-#endif
 
 #ifdef NON_MATCHING
 void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4) {
