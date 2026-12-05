@@ -21,14 +21,74 @@
 - [x] cutscene
 - [x] streaming2
 - [~] waterlevel
-- [ ] thezones
-- [ ] object
-- [ ] hud
-- [ ] glass
-- [ ] save
-- [ ] physical2
-- [ ] physical
-- [ ] scriptpaths
-- [ ] clock
-- [ ] dummy
-- [ ] gtag
+- [x] thezones
+- [x] object
+- [~] hud
+- [x] glass
+- [x] save
+- [x] physical2
+- [x] physical
+- [~] scriptpaths
+- [~] clock
+- [~] dummy
+- [~] gtag
+- [~] modelinfo
+- [~] placeable
+- [~] treadable
+- [x] weaponinfo
+- [x] audio
+- [~] bridges
+- [~] game
+- [~] rng
+- [~] timer
+- [x] building
+- [~] crime
+- [x] font
+- [x] general
+- [~] automobile3
+- [x] colmodel
+- [~] entity
+- [x] pools
+- [x] script_math
+- [~] skidmarks
+- [x] stats
+- [~] wanted
+- [x] ped
+- [x] shadows
+- [x] bike
+- [x] pickups
+- [x] renderer
+- [~] pathfind
+- [x] population
+- [x] thescripts
+- [x] specialfx
+- [x] empire
+- [x] weapon
+- [x] waypoints
+- [x] garages
+- [x] pad
+- [x] audiomgr
+- [x] automobile
+- [x] camera2
+- [x] playerped
+- [x] frontend
+- [x] radar
+- [~] ped2
+- [x] world
+- [x] carctrl
+- [x] vehicle
+- [x] ped3
+- [x] world2
+- [x] automobile2
+- [x] multiplayer
+- [x] missionaudio
+- [x] stuntjumps
+- [x] thescripts2
+- [x] weapon2
+- [x] garages2
+- [x] tasks
+- [x] powerups
+- [x] memcard_ui
+- [x] frontend2
+- [x] cargen
+- [x] hud_tail

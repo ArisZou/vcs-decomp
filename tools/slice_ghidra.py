@@ -19,7 +19,7 @@ if not asm_dir.exists():
 targets = {p.stem.lower() for p in asm_dir.glob("*.s")}
 addr_re = re.compile(r"([0-9a-f]{8})$", re.IGNORECASE)
 target_addrs = {m.group(1).lower(): t for t in targets if (m := addr_re.search(t))}
-header_re = re.compile(r"^//\s*===\s*(\S+)(?:\s*@\s*([0-9a-f]+))?", re.IGNORECASE)
+header_re = re.compile(r"^//\s*===\s*(\S+)(?:\s+@\s*([0-9a-f]+))?", re.IGNORECASE)
 
 matched = []
 capturing = False
