@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern "C" {
-    void* FUN_00473108(void* pool, s32 size);
+    void* FUN_00473108(void* pool);
     void FUN_004731a8(void* pool, void* ptr);
     s32 FUN_002a6740(void* mgr, u16 id, void* pos, s32 unk);
     void FUN_002a66d0(void* mgr, u16 id, void* pos, s32 unk);
@@ -178,55 +178,38 @@ void FUN_00154ab8(s32 param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154ab8);
 #endif
 
-#ifdef NON_MATCHING
+void FUN_00154ab8(s32 param_1, s32 param_2);
+
 void FUN_00154b20(void) {
     FUN_00154ab8(1, 0xffff);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154b20);
-#endif
 
 void* FUN_00154b40(void* param_1);
 void FUN_00154c08(u16* param_1);
 void FUN_00154be0(void* param_1);
 void* FUN_00154bb0(s32 size);
 
-#ifdef NON_MATCHING
 void* FUN_00154b40(void* param_1) {
     FUN_00154c08((u16*)param_1);
     return param_1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154b40);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_00154b68(void* param_1, u32 param_2) {
     FUN_00154c08((u16*)param_1);
     if (param_2 & 1) {
         FUN_00154be0(param_1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154b68);
-#endif
 
-#ifdef NON_MATCHING
 void* FUN_00154bb0(s32 size) {
-    return FUN_00473108(D_00487AB0, size);
+    return FUN_00473108(D_00487AB0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154bb0);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154BD8);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_00154be0(void* param_1) {
     FUN_004731a8(D_00487AB0, param_1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154be0);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00154c08(u16* param_1) {
@@ -239,8 +222,8 @@ void FUN_00154c08(u16* param_1) {
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154c08);
-INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154C30);
 #endif
+INCLUDE_ASM("asm/nonmatchings/automobile2", func_00154C30);
 
 #ifdef NON_MATCHING
 void FUN_00154c38(u16 param_1, void* param_2, s32 param_3) {
@@ -457,15 +440,11 @@ void FUN_00155068(void* param_1, void* param_2) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155068);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_001552f8(void* param_1, void* param_2) {
     if ((*(u8*)param_1 & 8) != 0 && *(s32*)(D_00481A68 + 0xc) != 0) {
         FUN_00155338((u8*)param_1, (s32*)param_2);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001552f8);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00155338(u8* param_1, s32* param_2) {
@@ -975,17 +954,13 @@ void FUN_00156298(u8* param_1, s32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156298);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_001566e0(s32 param_1) {
     u32* puVar1 = *(u32**)(param_1 + 0x18);
-    if (FUN_00178690() == 0) {
-        return 0;
+    if (FUN_00178690() != 0) {
+        return *puVar1;
     }
-    return *puVar1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001566e0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00156710(f32 param_1, f32 param_2, void* param_3) {
@@ -1064,8 +1039,8 @@ s32 FUN_00156800(f32 param_1, void* param_2) {
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156800);
-INCLUDE_ASM("asm/nonmatchings/automobile2", func_001568F0);
 #endif
+INCLUDE_ASM("asm/nonmatchings/automobile2", func_001568F0);
 
 #ifdef NON_MATCHING
 void* FUN_001568f8(void* param_1) {
