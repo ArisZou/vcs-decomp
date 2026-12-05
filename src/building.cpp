@@ -37,16 +37,12 @@ extern "C" {
     void FUN_003899b0(f32 x1, f32 y1, f32 x2, f32 y2, f32 dist, f32 intensity, f32 scale, s32 a7, s32 id, s32 type, u32 tex, CVectorPad* pos, s32 alpha, s32 r, s32 g, s32 b);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (bitfield mask/or optimization diff only)
 CBuilding::CBuilding() {
     m_vtable = &D_00490DD8;
     m_nFlags1_3 = 1;
+    m_bFlag9 = 0;
     m_bFlag9 = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/building", FUN_0032e578);
-#endif
 
 extern "C" void FUN_0032e5d8(CBuilding* self, s32 inChrg) {
     self->m_vtable = &D_00490DD8;
@@ -63,18 +59,14 @@ extern "C" void FUN_0032e638(void* ptr) {
     FUN_0047aff8(D_00487A9C, ptr);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (bitfield mask/or and halfword store order diff only)
 void CBuilding::ReplaceWithNewModel(s32 modelIndex) {
     m_nModelIndex = modelIndex;
     m_n58 = modelIndex;
+    m_bFlag9 = 0;
     m_bFlag9 = 1;
     FUN_0018fa50(this, 2);
     FUN_0018f8f8(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/building", FUN_0032e660);
-#endif
 
 extern "C" bool FUN_0032e6b8(CBuilding* pBuilding) {
     if (!pBuilding) {
