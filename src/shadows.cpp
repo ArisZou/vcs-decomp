@@ -1405,23 +1405,17 @@ void FUN_0038e148(void) {
     FUN_0038e0a0(1, 0xFFFF);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_0038e168(s32* list, f32* pt) {
-    s32 count = list[1];
     f32* boxes = (f32*)list[0];
-    for (s32 i = 0; i < count; i++) {
+    for (s32 i = 0; i < list[1]; i++) {
         if (boxes[0] <= pt[0] && pt[0] <= boxes[1] &&
-            boxes[2] <= pt[1] && pt[1] <= boxes[3]) {
+            pt[1] >= boxes[2] && pt[1] <= boxes[3]) {
             return 1;
         }
         boxes += 4;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/shadows", FUN_0038e168);
-#endif
 
 } // extern "C"
 
