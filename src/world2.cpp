@@ -260,7 +260,7 @@ extern "C" {
     void FUN_001a7260(u8* light, u8 idx);
     void FUN_001a73e0(u8* atomic);
     void FUN_001a7660(const char* src, u16* dst);
-    s16* FUN_001a7690(s16* dst, s16* src);
+    u16* FUN_001a7690(u16* dst, u16* src);
     u16* FUN_001a76f8(u16* dst, u16* src);
     u16* FUN_001a7728(u16* dst, u16* src);
 }
@@ -395,29 +395,43 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4548);
 void FUN_001a4b20(void* boat) {
     u8* p = (u8*)boat;
     u8* driver = *(u8**)(p + 900);
-    if (driver != NULL && *(s32*)(driver + 0x8c4) == 0x37) {
-        f32 dir[4];
-        dir[0] = -*(f32*)(p + 0x140);
-        dir[1] = -*(f32*)(p + 0x144);
-        dir[2] = -*(f32*)(p + 0x148);
-        u64 piece = FUN_001fbbf0(driver, dir);
-        driver = *(u8**)(p + 900);
-        if (driver != NULL && *(s32*)(driver + 0x8c4) == 0x37) {
-            FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver, 0);
-        }
-        void* pass = FUN_003f3968(boat, 0);
-        if (pass != NULL) {
-            if (piece == (u64)-10) {
-                pass = FUN_003f3968(boat, 0);
-                piece = FUN_001fbbf0(pass, dir);
-            }
-            u8* pass2 = (u8*)FUN_003f3968(boat, 0);
-            if (pass2 != NULL && *(s32*)(pass2 + 0x8c4) == 0x37) {
-                void* pass3 = FUN_003f3968(boat, 0);
-                FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, pass3, 0);
-            }
-        }
+    if (driver == NULL) {
+        return;
     }
+    s32 type = *(s32*)(driver + 0x8c4);
+    if (type != 0x37) {
+        return;
+    }
+    CVector vec;
+    vec.x = -*(f32*)(p + 0x140);
+    vec.y = -*(f32*)(p + 0x144);
+    vec.z = -*(f32*)(p + 0x148);
+    f32 dir[2];
+    dir[0] = vec.x;
+    dir[1] = vec.y;
+    s64 piece = FUN_001fbbf0(driver, dir);
+    u8* driver2 = *(u8**)(p + 900);
+    if (driver2 != NULL && *(s32*)(driver2 + 0x8c4) == type) {
+        FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
+    }
+    void* pass = FUN_003f3968(boat, 0);
+    if (pass == NULL) {
+        return;
+    }
+    if (piece == (s64)-10) {
+        pass = FUN_003f3968(boat, 0);
+        piece = FUN_001fbbf0(pass, dir);
+    }
+    u8* pass2 = (u8*)FUN_003f3968(boat, 0);
+    if (pass2 == NULL) {
+        return;
+    }
+    u8* pass2b = (u8*)FUN_003f3968(boat, 0);
+    if (*(s32*)(pass2b + 0x8c4) != 0x37) {
+        return;
+    }
+    void* pass3 = FUN_003f3968(boat, 0);
+    FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, pass3, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4b20);
@@ -444,15 +458,16 @@ INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6920);
 
-#ifdef NON_MATCHING
 void FUN_001a6b30(f32 val) {
-    RwRGBAReal* col = (RwRGBAReal*)(D_004864D0 + 0x18);
-    col->red = val;
-    col->green = val;
-    col->blue = val;
+    RwRGBAReal col;
+    col.red = val;
+    col.green = val;
+    col.blue = val;
+    *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
     D_004864D4[2] = 0;
 }
 
+#ifdef NON_MATCHING
 void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
     f32 maxc = (r < g) ? g : r;
     s32 strength = (s32)((maxc < b) ? b : maxc);
@@ -488,7 +503,7 @@ void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6b30);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6b80);
 #endif
 
@@ -499,7 +514,6 @@ void FUN_001a6ce0(void) {
     D_004864E4 = 0;
 }
 
-#ifdef NON_MATCHING
 void FUN_001a6d28(f32 mult) {
     D_004E5BE8.red = D_004E5BB8.red * mult;
     D_004E5BE8.green = D_004E5BB8.green * mult;
@@ -509,6 +523,7 @@ void FUN_001a6d28(f32 mult) {
     D_004E5BF8.blue = D_004E5BD8.blue * mult;
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BE8;
     *(RwRGBAReal*)(D_004864D4 + 0x18) = D_004E5BF8;
+    __asm__ __volatile__("nop");
 }
 
 void FUN_001a6df0(void) {
@@ -520,12 +535,8 @@ void FUN_001a6df0(void) {
     D_004E5BF8.blue = D_004E5BD8.blue + (1.0f - D_004E5BD8.blue) * 0.4f;
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BE8;
     *(RwRGBAReal*)(D_004864D4 + 0x18) = D_004E5BF8;
+    __asm__ __volatile__("nop");
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6d28);
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6df0);
-#endif
 
 void FUN_001a6ed0(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
@@ -541,25 +552,22 @@ void FUN_001a6f60(void) {
     D_004864D4[2] = 1;
 }
 
-#ifdef NON_MATCHING
 void FUN_001a6f78(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004864E8;
+    __asm__ __volatile__("nop");
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6f78);
-#endif
 
 void FUN_001a6fb0(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
     FUN_001a6258(&D_004E5BB8.red);
 }
 
-#ifdef NON_MATCHING
 void FUN_001a7000(void) {
     *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BC8;
+    __asm__ __volatile__("nop");
 }
 
+#ifdef NON_MATCHING
 void FUN_001a7038(void) {
     u8* mgr = (u8*)FUN_00265880();
     u32 pipe = *(u32*)(mgr + 0x10);
@@ -645,7 +653,6 @@ void FUN_001a73e0(u8* atomic) {
 }
 #else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7000);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7038);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a70b0);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);
@@ -662,8 +669,8 @@ void FUN_001a7660(const char* src, u16* dst) {
 }
 
 #ifdef NON_MATCHING
-s16* FUN_001a7690(s16* dst, s16* src) {
-    s16* p = dst;
+u16* FUN_001a7690(u16* dst, u16* src) {
+    u16* p = dst;
     while (*p != 0) {
         p++;
     }
@@ -689,15 +696,16 @@ u16* FUN_001a76f8(u16* dst, u16* src) {
 #ifdef NON_MATCHING
 u16* FUN_001a7728(u16* dst, u16* src) {
     u16* p = dst;
-    while (*src != 0) {
-        u16 c = *src;
+    u16 c = *src;
+    while (c != 0) {
         if (c >= 'a' && c <= 'z') {
-            *p = c - 0x20;
+            *p = (u16)(c + 0xFFE0u);
         } else {
             *p = c;
         }
         src++;
         p++;
+        c = *src;
     }
     *p = 0;
     return dst;
