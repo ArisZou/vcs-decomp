@@ -106,8 +106,6 @@ void* FUN_0024a430(void);
 CVectorPad FUN_0024a0d8(u8** p);
 void FUN_0024a8c0(u8** p, s32 veh);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (store scheduling diff)
 void FUN_002472b0(u32* p) {
     u8* remote = (u8*)p[0x1C];
     p[0] = 0;
@@ -150,7 +148,6 @@ void FUN_002472b0(u32* p) {
     p[0x4D] = 0;
     p[0x4E] = 0;
     p[0x4F] = 0;
-    ((u8*)p)[0x174] = 100;
     p[0x60] = 1;
     *(u16*)((u8*)p + 0x186) = 0x14;
     p[0x58] = 0;
@@ -162,12 +159,14 @@ void FUN_002472b0(u32* p) {
     p[0x59] = 0;
     p[0x5E] = 0;
     p[0x5F] = 0;
+    p[0x53] = 0;
+    p[0x54] = 0;
+    p[0x55] = 0;
     p[0x56] = 0;
     *(u8*)(p + 0x61) = 0;
+    ((u8*)p)[0x174] = 100;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002472b0);
-#endif
+
 
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002473c0);
 
