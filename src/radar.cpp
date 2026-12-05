@@ -212,6 +212,7 @@ void FUN_00114ab0(u8* radar);
 void FUN_00114c98(u8* radar, f32* out, f32* in, f32 scale);
 void FUN_00114d80(u8* radar, f32* out, f32* in, f32 scale);
 void FUN_00114e68(u8* radar, f32* out, f32* in, s32 x, s32 y);
+u32 FUN_00114f00(u8* radar, u32 type, f32* pos, u32 color, u64 display);
 void FUN_00115788(u8* radar, f32 x, f32 y, u8 display, u8 r, u8 g, u8 b, u8 a, u8 mode);
 void FUN_00116860(void);
 u32 FUN_00116928(u8* radar, u32 color, u32 bright);
@@ -1131,8 +1132,8 @@ void FUN_00114d80(u8* radar, f32* out, f32* in, f32 scale) {
 
 void FUN_00114e68(u8* radar, f32* out, f32* in, s32 x, s32 y) {
     (void)radar;
-    out[0] = ((in[0] - (f32)((x - 4) * 500)) * (1.0f / 500.0f) * 127.0f + 0.5f) / 128.0f;
-    out[1] = ((f32)(((8 - y) - 4) * 500) - in[1]) * (1.0f / 500.0f) * 127.0f + 0.5f;
+    out[0] = ((in[0] - (f32)(x * 500 - 2000)) * (1.0f / 500.0f) * 127.0f + 0.5f) / 128.0f;
+    out[1] = ((f32)((8 - y) * 500 - 2000) - in[1]) * (1.0f / 500.0f) * 127.0f + 0.5f;
     out[1] /= 128.0f;
 }
 
@@ -1183,14 +1184,35 @@ u32 FUN_00115030(u8* radar, f32* pos) {
     }
     return 0xFFFFFFFF;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_001145e8);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114678);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114758);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114978);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114ab0);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114c98);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114d80);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114e68);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114f00);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115030);
+#endif
 
 s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
-    u32 tmp[4];
-    tmp[0] = ((u32*)pos)[0];
-    tmp[1] = ((u32*)pos)[1];
-    tmp[2] = ((u32*)pos)[2];
-    tmp[3] = ((u32*)pos)[3];
-    s32 blip = (s32)FUN_00114f00(radar, type, (f32*)tmp, color, display);
+    f32 tmp[4];
+    tmp[0] = pos[0];
+    tmp[1] = pos[1];
+    tmp[2] = pos[2];
+    tmp[3] = pos[3];
+    s32 blip = (s32)FUN_00114f00(radar, type, tmp, color, display);
     if (blip != -1) {
         s32 idx = FUN_00110e78(radar, blip);
         *(u64*)(radar + idx * 0x30 + 0x2A0) |= 8ULL;
@@ -1198,7 +1220,9 @@ s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     }
     return -1;
 }
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
 u32 FUN_001151e0(u8* radar, u32 type, u32 handle, u32 color, u64 display) {
     u32 idx = 0;
     while (idx < 75 && ((*(u64*)(radar + idx * 0x30 + 0x2A0) >> 2) & 1) != 0) {
@@ -1224,9 +1248,13 @@ void FUN_001152e8(u8* radar, s32 type, s32 handle) {
         u8* trace = radar + i * 0x30;
         if (*(s32*)(trace + 0x284) == type && *(s32*)(trace + 0x288) == handle) {
             FUN_00116a00(radar, (s32)i, 0);
+            u64 flags = *(u64*)(trace + 0x2A0);
             *(s32*)(trace + 0x284) = 0;
             trace[0x2A9] = 0;
-            *(u64*)(trace + 0x2A0) &= ~0xF4ULL;
+            flags &= ~0x4ULL;
+            flags &= ~0x10ULL;
+            flags &= ~0xE0ULL;
+            *(u64*)(trace + 0x2A0) = flags;
         }
     }
 }
@@ -1236,9 +1264,13 @@ void FUN_001153b0(u8* radar, s32 blipIndex) {
     if (idx != -1) {
         FUN_00116a00(radar, idx, 0);
         u8* trace = radar + idx * 0x30;
+        u64 flags = *(u64*)(trace + 0x2A0);
         trace[0x2A9] = 0;
         *(s32*)(trace + 0x284) = 0;
-        *(u64*)(trace + 0x2A0) &= ~0xF4ULL;
+        flags &= ~0x4ULL;
+        flags &= ~0x10ULL;
+        flags &= ~0xE0ULL;
+        *(u64*)(trace + 0x2A0) = flags;
     }
 }
 
@@ -1246,11 +1278,24 @@ void FUN_00115430(u8* radar) {
     for (s32 i = 0; i < 75; i++) {
         FUN_00116a00(radar, i, 0);
         u8* trace = radar + i * 0x30;
+        u64 flags = *(u64*)(trace + 0x2A0);
         *(s32*)(trace + 0x284) = 0;
         trace[0x2A9] = 0;
-        *(u64*)(trace + 0x2A0) &= ~0xF4ULL;
+        flags &= ~0x4ULL;
+        flags &= ~0x10ULL;
+        flags &= ~0xE0ULL;
+        *(u64*)(trace + 0x2A0) = flags;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_001151e0);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_001152e8);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_001153b0);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115430);
+#endif
 
 void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
     s32 idx = FUN_00110e78(radar, blipIndex);
@@ -1258,7 +1303,9 @@ void FUN_001154c8(u8* radar, s32 blipIndex, u32 color) {
         *(u32*)(radar + idx * 0x30 + 0x280) = color;
     }
 }
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
 void FUN_00115518(u8* radar, s32 blipIndex, s32 bright) {
     s32 idx = FUN_00110e78(radar, blipIndex);
     if (idx != -1) {
@@ -1280,6 +1327,11 @@ void FUN_00115590(u8* radar, s32 blipIndex, u8 display) {
         radar[idx * 0x30 + 0x2A8] = display;
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115518);
+
+INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115590);
+#endif
 
 void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
     s32 idx = FUN_00110e78(radar, blipIndex);
@@ -1288,7 +1340,9 @@ void FUN_001155e8(u8* radar, s32 blipIndex, u32 scale) {
         *flags = (*flags & ~0xE0ULL) | ((u64)(scale & 7) << 5);
     }
 }
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
 void FUN_00115650(u8* radar, s32 blipIndex, u8 sprite) {
     s32 idx = FUN_00110e78(radar, blipIndex);
     if (idx != -1) {
@@ -1296,44 +1350,6 @@ void FUN_00115650(u8* radar, s32 blipIndex, u8 sprite) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001145e8);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114678);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114758);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114978);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114ab0);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114c98);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114d80);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114e68);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00114f00);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115030);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115150);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001151e0);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001152e8);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001153b0);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115430);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001154c8);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115518);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115590);
-
-INCLUDE_ASM("asm/nonmatchings/radar", FUN_001155e8);
-
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00115650);
 #endif
 
@@ -1552,8 +1568,8 @@ void FUN_00117110(void) {
 
 #ifdef NON_MATCHING
 void FUN_00117118(s32 x, s32 y, f32* out) {
-    f32 x1 = (f32)((x - 4) * 500);
     f32 y1 = (f32)((3 - y) * 500);
+    f32 x1 = (f32)((x - 4) * 500);
     f32 x2 = (f32)((x - 3) * 500);
     f32 y2 = (f32)((3 - y) * 500 + 500);
     out[0] = x1;
