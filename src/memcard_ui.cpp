@@ -190,21 +190,16 @@ s32 FUN_003163d8(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (branch-likely vs plain branch diff only)
 bool FUN_00316490(void* param_1) {
     void* page = FUN_003b5ba8(FUN_00471400());
     void* elem = FUN_003ce150(page, (u8*)param_1 + 4);
-    if (elem == NULL) {
-        return 0;
+    if (elem != NULL) {
+        void* pad = FUN_002852a8(0);
+        FUN_00283908(pad, 0x400, 0x80);
+        return 1;
     }
-    void* pad = FUN_002852a8(0);
-    FUN_00283908(pad, 0x400, 0x80);
-    return 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/memcard_ui", FUN_00316490);
-#endif
 
 s32 FUN_003164f0(s32 a, s32 b) {
     FUN_00256e60(a, b, a + 0x10);
