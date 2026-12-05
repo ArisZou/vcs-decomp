@@ -134,7 +134,7 @@ Read AGENTS.md (including Code Quality & Anti-Slop Standards). Do NOT modify spl
     git checkout -- src/ include/ undefined_syms.txt 2>/dev/null || true
     git clean -fd src/ include/ 2>/dev/null || true
 
-    if grep -qiE "insufficient.?balance|402|quota exceeded|rate.?limit|exhausted|429|authentication required|invalid api key|invalid model" "$TMP_LOG"; then
+    if grep -qiE "insufficient_balance|status[=: ]+402|status[=: ]+429|http[ /]+402|http[ /]+429|rate_limit_exceeded|rate limit exceeded|invalid_api_key|invalid api key|authentication_error|authentication required|invalid model selection" "$TMP_LOG"; then
       echo "[$(date '+%H:%M:%S')] Quota/auth/model error hit on ${BATCH_LABEL}. Stopping cleanly." | tee -a "$LOG_FILE"
       break
     fi
