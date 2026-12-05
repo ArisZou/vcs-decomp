@@ -72,7 +72,7 @@ extern "C" {
     s32 FUN_003e69f0(void* ped);
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_0046fe00(s32 arg);
+    void FUN_0046fe00(void);
     u8** FUN_00472698(s32 x, s32 y);
     void FUN_0047ebf8(void* list);
 
@@ -375,10 +375,9 @@ s32 FUN_003c9de8(CStreaming* self, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9de8);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003c9f10(CStreaming* self, u32 flags) {
-    CStreamingInfo* info = self->m_loadedListEnd.m_next;
+    CStreamingInfo* end = &self->m_loadedListEnd;
+    CStreamingInfo* info = end->m_next;
     while (info != &self->m_loadedListEnd) {
         if ((info->m_flags & flags) == 0 && info->m_loadState != 0) {
             s32 model = (s32)(info - self->m_aInfoForModel);
@@ -400,7 +399,7 @@ s32 FUN_003c9f10(CStreaming* self, u32 flags) {
             } else {
                 s32 anim = FUN_003c6720(self, model);
                 if (D_0048F048 == NULL) {
-                    FUN_0046fe00(0);
+                    FUN_0046fe00();
                 }
                 if (FUN_00225940(D_0048F048, anim) < 1 && FUN_003c8bc8(self, anim) == 0) {
                     FUN_003c8618(self, model);
@@ -434,9 +433,6 @@ s32 FUN_003c9f10(CStreaming* self, u32 flags) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9f10);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -871,10 +867,9 @@ void FUN_003cb4d0(CStreaming* self) {
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb4d0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003cb640(CStreaming* self, u32 size) {
-    CStreamingInfo* info = self->m_loadedListEnd.m_next;
+    CStreamingInfo* end = &self->m_loadedListEnd;
+    CStreamingInfo* info = end->m_next;
     while (info != &self->m_loadedListEnd) {
         CStreamingInfo* next = info->m_next;
         s32 model = (s32)(info - self->m_aInfoForModel);
@@ -892,9 +887,6 @@ s32 FUN_003cb640(CStreaming* self, u32 size) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003cb640);
-#endif
 
 void FUN_003cb760(CStreaming* self, u32 size) {
     FUN_003cd710();
