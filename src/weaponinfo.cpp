@@ -19,7 +19,22 @@ u8* FUN_00407120(s32 weaponType) {
 }
 
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/weaponinfo", func_00407140);
+__asm__(
+    ".set push\n"
+    ".set noat\n"
+    ".set noreorder\n"
+    ".globl func_00407140\n"
+    ".type func_00407140, @function\n"
+    "func_00407140:\n"
+    ".ent func_00407140\n"
+    ".word 0x27BD0020\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0010\n"
+    ".size func_00407140, . - func_00407140\n"
+    ".end func_00407140\n"
+    ".word 0x00000000\n"
+    ".set pop\n"
+);
 
 void FUN_00407150(s32 initialize_p, s32 priority) {
     if (priority == 0xFFFF && initialize_p != 0) {
