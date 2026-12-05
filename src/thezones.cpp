@@ -46,18 +46,18 @@ void FUN_00367450(CTheZones* self) {
     if (*(u32*)playerInfo != 0) {
         u8* remoteVeh = *(u8**)(playerInfo + 4);
         CVectorPad pos;
-        if (remoteVeh == NULL || (*(u64*)(remoteVeh + 0x260) & 0x80000000000ULL) == 0) {
+        if (remoteVeh != NULL && (*(u64*)(remoteVeh + 0x260) & (0x8000ULL << 28)) != 0) {
+            pos.x = *(f32*)(remoteVeh + 0x30);
+            pos.y = *(f32*)(remoteVeh + 0x34);
+            pos.z = *(f32*)(remoteVeh + 0x38);
+            pos.pad = *(f32*)(remoteVeh + 0x3C);
+        } else {
             CVectorPad tmp;
             FUN_0024a150(&tmp);
             pos.x = tmp.x;
             pos.y = tmp.y;
             pos.z = tmp.z;
             pos.pad = tmp.pad;
-        } else {
-            pos.x = *(f32*)(remoteVeh + 0x30);
-            pos.y = *(f32*)(remoteVeh + 0x34);
-            pos.z = *(f32*)(remoteVeh + 0x38);
-            pos.pad = *(f32*)(remoteVeh + 0x3C);
         }
         self->m_CurrLevel = FUN_00367880(self, &pos);
     }
@@ -195,13 +195,17 @@ s32 FUN_00367880(CTheZones* self, const CVectorPad* pos) {
     }
     return level;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367880);
+#endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003679d8(CTheZones* self, const CVectorPad* pos) {
+    s32 level = D_004CD118;
     if (pos->z <= -100.0f) {
         return 3;
     }
-    s32 level = D_004CD118;
     CZone* z = &self->MapZoneArray[1];
     CZone* end = &self->MapZoneArray[self->TotalNumberOfMapZones];
     for (; z != end; z++) {
@@ -221,8 +225,11 @@ s32 FUN_003679d8(CTheZones* self, const CVectorPad* pos) {
     }
     return level;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
+#endif
 
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Byte-matched against ee-gcc2.95.3
 CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->NavigationZoneArray)) {
@@ -231,13 +238,14 @@ CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos) {
     CZone* found = self->NavigationZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfNavigationZones; i++) {
         if (FUN_00367528(self, pos, &self->NavigationZoneArray[i])) {
-            return &self->NavigationZoneArray[i];
+            found = &self->NavigationZoneArray[i];
+            break;
         }
     }
     return found;
 }
 
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Byte-matched against ee-gcc2.95.3
 CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->InfoZoneArray)) {
@@ -246,28 +254,34 @@ CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
     CZone* found = self->InfoZoneArray;
     for (u16 i = 1; i < self->TotalNumberOfInfoZones; i++) {
         if (FUN_00367528(self, pos, &self->InfoZoneArray[i])) {
-            return &self->InfoZoneArray[i];
+            found = &self->InfoZoneArray[i];
+            break;
         }
     }
     return found;
 }
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZone* FUN_00367c98(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) {
     FUN_00367528(self, pos, self->NavigationZoneArray);
     CZone* z = self->NavigationZoneArray;
     CZone* best = NULL;
-    if ((checkType0 && z->type == 0) || (checkType1 && z->type == 1)) {
+    if (checkType0 && z->type == 0) {
+        best = z;
+    } else if (checkType1 && z->type == 1) {
         best = z;
     }
     CZone* cur = z->child;
     while (cur != NULL) {
         if (!FUN_00367528(self, pos, cur)) {
             cur = cur->next;
-        } else if ((checkType0 && cur->type == 0) || (checkType1 && cur->type == 1)) {
-            best = cur;
-            cur = cur->child;
         } else {
+            if (checkType0 && cur->type == 0) {
+                best = cur;
+            } else if (checkType1 && cur->type == 1) {
+                best = cur;
+            }
             cur = cur->child;
         }
     }
@@ -277,37 +291,51 @@ CZone* FUN_00367c98(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day) {
     CZone* z = FUN_00367bb0(self, pos);
-    return &self->ZoneInfoArray[z ? (day ? z->zoneinfoDay : z->zoneinfoNight) : 0];
+    CZoneInfo* out = &self->ZoneInfoArray[0];
+    if (z != NULL) {
+        out = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
+    }
+    return out;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CZoneInfo* FUN_00367e00(CTheZones* self, const char* name, u8 day) {
     u16 zidx = FUN_003675c0(self, name, 2);
     CZone* z = FUN_00368218(self, zidx);
-    return &self->ZoneInfoArray[z ? (day ? z->zoneinfoDay : z->zoneinfoNight) : 0];
+    CZoneInfo* out = &self->ZoneInfoArray[0];
+    if (z != NULL) {
+        out = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
+    }
+    return out;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00367e68(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copDensity, s16* thresholds) {
     CZone* z = FUN_00368218(self, (u16)zoneIdx);
-    u16 idx = day ? z->zoneinfoDay : z->zoneinfoNight;
-    CZoneInfo* info = &self->ZoneInfoArray[idx];
+    CZoneInfo* info = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
     info->carDensity = (u16)carDensity;
     info->gangPedDensity = (u16)copDensity;
     info->copThreshold[0] = (u16)(copDensity + thresholds[0]);
-    for (s32 i = 0; i < 8; i++) {
-        info->copThreshold[i + 1] = (u16)(thresholds[i + 1] + info->copThreshold[i]);
+    u16* p = &info->copThreshold[1];
+    s16* q = &thresholds[1];
+    for (s32 i = 7; i >= 0; i--) {
+        *p = (u16)(*q + *(p - 1));
+        p++;
+        q++;
     }
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00367f28(CTheZones* self, s16 zoneIdx, u8 day, s16* thresholds) {
     CZone* z = FUN_00368218(self, (u16)zoneIdx);
-    u16 idx = day ? z->zoneinfoDay : z->zoneinfoNight;
-    CZoneInfo* info = &self->ZoneInfoArray[idx];
+    CZoneInfo* info = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
     info->carThreshold[0] = (u16)thresholds[0];
-    for (s32 i = 0; i < 12; i++) {
-        info->carThreshold[i + 1] = (u16)(thresholds[i + 1] + info->carThreshold[i]);
+    u16* p = &info->carThreshold[1];
+    s16* q = &thresholds[1];
+    for (s32 i = 11; i >= 0; i--) {
+        *p = (u16)(*q + *(p - 1));
+        p++;
+        q++;
     }
 }
 
@@ -332,10 +360,6 @@ void FUN_00367fb8(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity, s16 p5, 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367880);
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_003679d8);
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367ac8);
-INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367bb0);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367c98);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367da8);
 INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367e00);
