@@ -29,6 +29,26 @@ struct RwIm3DVertexStub {
     u8 r, g, b, a;
 }; // 0x18 bytes
 
+static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+static inline CVectorPad operator*(f32 s, const CVectorPad& a) {
+    CVectorPad r;
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
+    return r;
+}
+
+static inline f32 DotProduct(const CVectorPad& v1, const CVectorPad& v2) {
+    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+}
+
 extern "C" {
     extern CFallingGlassPane D_004DC8B0[45];
     extern CVector2D D_004DE200[5];
@@ -104,19 +124,17 @@ extern "C" {
     s32 FUN_002baac0(const void* sph, const void* verts, const void* tri, const void* plane);
 }
 
-#ifdef NON_MATCHING
 void FUN_0012c2d0(void) {
     for (s32 i = 44; i >= 0; i--) {
         D_004DC8B0[i].m_bActive = 0;
     }
     for (u32 i = 0; i < 5; i++) {
-        D_004DE200[i].x = (D_00481968[i][0].x + D_00481968[i][1].x + D_00481968[i][2].x) * (1.0f / 3.0f);
-        D_004DE200[i].y = (D_00481968[i][0].y + D_00481968[i][1].y + D_00481968[i][2].y) * (1.0f / 3.0f);
+        f32 cx = (D_00481968[i][0].x + D_00481968[i][1].x + D_00481968[i][2].x) * (1.0f / 3.0f);
+        f32 cy = (D_00481968[i][0].y + D_00481968[i][1].y + D_00481968[i][2].y) * (1.0f / 3.0f);
+        D_004DE200[i].x = cx;
+        D_004DE200[i].y = cy;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012c2d0);
-#endif
 
 void FUN_0012c370(void) {
     for (s32 i = 0; i < 45; i++) {
@@ -193,18 +211,19 @@ INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012c3c8);
 
 #ifdef NON_MATCHING
 void FUN_0012c898(void) {
-    D_004DE234 = 256;
-    D_004DE230 = 512;
     D_004DE22C = 0;
     D_004DE228 = 0;
+    D_004DE234 = 256;
+    D_004DE230 = 512;
     D_004DE23C = 384;
     D_004DE238 = 768;
     FUN_0019b118();
     FUN_00175198(6, 0);
     FUN_00175198(7, 2);
     FUN_00175198(11, 1);
-    u32 col = (*(s32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000U |
-              (*(s32*)(D_00486838 + 0x32D8) << 8) | *(u32*)(D_00486838 + 0x32D4);
+    u32 col = (*(s32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000U;
+    col |= *(s32*)(D_00486838 + 0x32D8) << 8;
+    col |= *(u32*)(D_00486838 + 0x32D4);
     FUN_00175198(12, col);
     FUN_00175198(8, 2);
     FUN_00175198(9, 2);
@@ -638,17 +657,16 @@ void FUN_0012ddc8(CEntity* entity) {
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012ddc8);
 #endif
 
+static inline CVectorPad GetCameraForward(void) {
+    return *(CVectorPad*)(D_006F44D0 + 0x10);
+}
+
 #ifdef NON_MATCHING
 s32 FUN_0012e940(CVector* normal) {
-    CVector* camUp = (CVector*)(D_006F44D0 + 0x10);
-    f32 dot = normal->x * camUp->x + normal->y * camUp->y + normal->z * camUp->z;
-    f32 rx = camUp->x - 2.0f * dot * normal->x;
-    f32 ry = camUp->y - 2.0f * dot * normal->y;
-    f32 rz = camUp->z - 2.0f * dot * normal->z;
-    f32 light = rx * 0.57f + ry * 0.57f + rz * -0.57f;
-    f32 l2 = light * light;
-    f32 l6 = l2 * l2 * l2;
-    return (s32)(l6 * 235.0f + 20.0f) & 0xFF;
+    f32 fwdDir = 2.0f * DotProduct(*(CVectorPad*)normal, GetCameraForward());
+    f32 fwdDot = DotProduct(GetCameraForward() - fwdDir * *(CVectorPad*)normal, CVectorPad(0.57f, 0.57f, -0.57f));
+    f32 l2 = fwdDot * fwdDot;
+    return (s32)(l2 * l2 * l2 * 235.0f + 20.0f) & 0xFF;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/glass", FUN_0012e940);
