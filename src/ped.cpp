@@ -1177,8 +1177,6 @@ asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001effb0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001f0b28(u8* ped) {
     if (*(s32*)(ped + 0x76C) == 0) {
         FUN_002186e8(ped, NULL);
@@ -1187,8 +1185,8 @@ void FUN_001f0b28(u8* ped) {
         *(s32*)(ped + 0x76C) = threat;
         if (threat != 0) {
             if (FUN_00218b38(ped) == 0 && *(s32*)(ped + 0x2B4) == 0) {
-                *(u32*)(ped + 0x770) = 0;
                 *(s32*)(ped + 0x76C) = 0;
+                *(u32*)(ped + 0x770) = 0;
             } else {
                 *(u32*)(ped + 0x770) = D_004CD104 + *(s32*)(ped + 0x774);
             }
@@ -1197,9 +1195,6 @@ void FUN_001f0b28(u8* ped) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f0b28);
-#endif
 
 void FUN_001f0bb0(u8* ped) {
     if (FUN_00218b38(ped) != 0) {
