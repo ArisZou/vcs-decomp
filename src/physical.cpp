@@ -452,7 +452,6 @@ void FUN_00347740(CPhysical* self) {
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347740);
 #endif
 
-#ifdef NON_MATCHING
 // CPhysical::AddToMovingList
 void FUN_00347c28(CPhysical* self) {
     if (*(CPtrNodeDoubleLink**)((u8*)self + 0xE8) == NULL &&
@@ -461,16 +460,14 @@ void FUN_00347c28(CPhysical* self) {
         node->pItem = self;
         *(CPtrNodeDoubleLink**)((u8*)self + 0xE8) = node;
         node->pNext = NULL;
-        node->pPrev = D_004E4AA0;
-        if (D_004E4AA0 != NULL) {
-            D_004E4AA0->pNext = node;
+        CPtrNodeDoubleLink*& list = D_004E4AA0;
+        node->pPrev = list;
+        if (list != NULL) {
+            list->pNext = node;
         }
-        D_004E4AA0 = node;
+        list = node;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347c28);
-#endif
 
 #ifdef NON_MATCHING
 // CPhysical::RemoveFromMovingList
@@ -1245,23 +1242,19 @@ void FUN_0034a930(CPhysical* self, CEntity* ent) {
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a930);
 #endif
 
-#ifdef NON_MATCHING
 // CPhysical::GetHasCollidedWith
 s32 FUN_0034aa58(CPhysical* self, CEntity* ent) {
-    if (!self->m_bFlag16) {
+    u64 f = PhysEntFlags(self);
+    if ((((s32)(f >> 16)) & 1) == 0) {
         return 0;
     }
-    u8 count = *((u8*)self + 0x136);
-    for (s32 i = 0; i < (s32)count; i++) {
+    for (s32 i = 0; i < *((u8*)self + 0x136); i++) {
         if (self->m_aCollisionRecords[i] == ent) {
             return 1;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034aa58);
-#endif
 
 #ifdef NON_MATCHING
 // CPhysical::ApplyTurnSpeed
