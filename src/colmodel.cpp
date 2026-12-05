@@ -242,11 +242,8 @@ void* FUN_00288c00(CColModel* self) {
 INCLUDE_ASM("asm/nonmatchings/colmodel", FUN_00288c00);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00288c30(CColModel* self) {
     FUN_00128e90(self);
-    self->m_pTriangles = NULL;
     self->m_nNumSpheres = 0;
     self->m_nNumSubBoxes = 0;
     self->m_nLevel = 0;
@@ -256,9 +253,7 @@ void FUN_00288c30(CColModel* self) {
     self->m_pLines = NULL;
     self->m_pBoxes = NULL;
     self->m_pVertices = NULL;
+    self->m_pTriangles = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/colmodel", FUN_00288c30);
-#endif
 
 } /* extern "C" */
