@@ -1942,50 +1942,35 @@ void FUN_003b83d8(CMenuManager* self) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b83d8);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b8450(CMenuManager* self) {
-    s32 res = FUN_00276bf0(&D_00510480, 0);
-    if (res != 0) {
+    if (FUN_00276bf0(&D_00510480, 0) != 0) {
         FUN_003b7aa8(self, D_004BCC40);
+        return 1;
     }
-    return res != 0;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8450);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b84a0(CMenuManager* self) {
-    s32 res = FUN_00276bf0(&D_00510480, 0);
-    if (res == 1) {
+    if (FUN_00276bf0(&D_00510480, 0) == 1) {
         FUN_003b7aa8(self, D_004BCC50);
+        return 1;
     }
-    return res == 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b84a0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
-    if (FUN_003adee0(arg) == 0) {
-        CMenuManager* mgr = (CMenuManager*)FUN_00471400();
-        FUN_003b5bd8(mgr, D_004BCC60);
-        FUN_003b6250((CMenuManager*)FUN_00471400());
-    } else {
+    if (FUN_003adee0(arg) != 0) {
         CMenuManager* mgr = (CMenuManager*)FUN_00471400();
         mgr->m_unk58 = 1;
         FUN_003ac960();
         D_00489F24 = 1;
+    } else {
+        CMenuManager* mgr = (CMenuManager*)FUN_00471400();
+        FUN_003b5bd8(mgr, D_004BCC60);
+        FUN_003b6250((CMenuManager*)FUN_00471400());
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b84f0);
-#endif
 
 s32 FUN_003b8568(CMenuManager* self) {
     FUN_003b5bd8(self, D_004BCC78);
@@ -2188,14 +2173,10 @@ void FUN_003b8ea0(f32 scale, void* tex, u16* uv, f32* rect, u8* rgba) {
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ea0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003b9368(void) {
     FUN_003dfdd8();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9368);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/frontend", func_003B9388);
 
