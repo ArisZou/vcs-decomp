@@ -1,56 +1,118 @@
 #include "common.h"
+#include "CPlaneObjList.h"
+
+extern "C" {
+
+extern u8* D_006EDF34;
+extern u8 D_006EDE10[];
+extern const char D_004B6E90[];
+
+u32 FUN_0045d680(const char* s);
+void FUN_0046f8c0(void* dst, const char* name, u32 value);
+
+void FUN_0031ba18(CPlaneObjList* self, u8 id);
+CPlaneObj* FUN_0031bb00(CPlaneObjList* self, u8 id);
+s32 FUN_0031b868(CPlaneObj* p);
 
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031acd8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031ad70);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031adc8);
 
-extern "C" void FUN_0031ae30(void) {
+void FUN_0031ae30(void) {
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031ae38);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b2f8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031B690);
+s32 func_0031B690(void) {
+    return 1;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031B698);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b6a0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b830);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b868);
+s32 FUN_0031b868(CPlaneObj* p) {
+    if (p->m_nId == *(u16*)(D_006EDF34 + 0x3C)) {
+        return 1;
+    }
+    if (p->m_n2C == 0) {
+        return 0;
+    }
+    return p->m_n30 == 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b8a8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b8f0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031b9a0);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BA08);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031ba18);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bb00);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BB60);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bb68);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bc00);
+s32 FUN_0031bc00(CPlaneObjList* self, u8 id) {
+    CPlaneObj* p = FUN_0031bb00(self, id);
+    if (p == 0) {
+        return 0;
+    }
+    return FUN_0031b868(p);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BC38);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bc60);
+s32 FUN_0031bc60(void) {
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BC68);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bc70);
+void FUN_0031bc70(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        const char* name = D_004B6E90;
+        u8* buf = D_006EDE10;
+        u32 id = FUN_0045d680(name);
+        FUN_0046f8c0(buf, name, id);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bcc8);
+void FUN_0031bcc8(void) {
+    FUN_0031bc70(1, 0xFFFF);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BCE8);
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bcf0);
+
+}
