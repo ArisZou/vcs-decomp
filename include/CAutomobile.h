@@ -3,6 +3,13 @@
 
 #include "CPhysical.h"
 
+struct tHandlingData {
+    u8 m_pad00[0xD0];               // 0x00..0xCF
+    u8 m_padFlags0_6 : 7;           // 0xD0 bits 0..6
+    u8 m_bNoSwingBoot : 1;          // 0xD0 bit 7
+    u8 m_bNoDoors : 1;              // 0xD1 bit 0
+};
+
 struct CDamageManager {
     f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
     u8 m_nEngineStatus;       // 0x04 (0x3B4)
@@ -27,6 +34,24 @@ struct CDoor {
     u8 m_pad2B[5];            // 0x2B..0x2F
 }; // 0x30 bytes (verified: loop stride 0x30 * 6 = 0x120)
 
+struct CAutoPilot {
+    u8 m_pad00[0x40];               // 0x00..0x3F (0x180..0x1BF)
+    CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
+    u8 m_pad4C[0x49];               // 0x4C..0x94 (0x1CC..0x214)
+    u8 m_nCarMission;               // 0x95 (0x215)
+    u8 m_nTempAction;               // 0x96 (0x216)
+    u8 m_nCruiseSpeed;              // 0x97 (0x217)
+    union {
+        u64 m_nFlags;               // 0x98 (0x218)
+        struct {
+            u64 m_nPadFlags0_15 : 16;
+            u64 m_bSlowedDownBecauseOfPeds : 1; // bit 16
+            u64 m_bSlowedDownBecauseOfCars : 1; // bit 17
+            u64 m_nPadFlags18_63 : 46;
+        };
+    };
+}; // 0xA0 bytes (0x180..0x21F)
+
 class CVehicle : public CPhysical {
 public:
     void* m_pHandlingData;          // 0x160
@@ -35,11 +60,9 @@ public:
     void* m_pBikeHandlingData;      // 0x16C
     void* m_pUnk170;                // 0x170
     void* m_pUnk174;                // 0x174
-    u8 m_pad178[0x64];              // 0x178..0x1DB
-    u8 m_nVehicleType;              // 0x1DC
-    u8 m_pad1DD[3];                 // 0x1DD..0x1DF
-    u64 m_nVehicleFlags;            // 0x1E0
-    u8 m_pad1E8[0x74];              // 0x1E8..0x25B
+    u8 m_pad178[0x08];              // 0x178..0x17F
+    CAutoPilot AutoPilot;           // 0x180..0x21F
+    u8 m_pad220[0x3C];              // 0x220..0x25B
     f32 m_fUnk25C;                  // 0x25C
     u64 m_nFlags260;                // 0x260
     u64 m_nFlags268;                // 0x268
@@ -78,14 +101,14 @@ public:
     u32 m_nUnk710;                  // 0x710
     u16 m_nUnk714;                  // 0x714
     u16 m_nHydraulicTimer;          // 0x716
-    u32 m_nUnk718;                  // 0x718
-    u32 m_nUnk71C;                  // 0x71C
+    u32 m_nBusDoorTimerEnd;         // 0x718
+    u32 m_nBusDoorTimerStart;       // 0x71C
     f32 m_aWheelSuspSpringLen[4];   // 0x720..0x72F
     f32 m_aWheelSuspLineLen[4];     // 0x730..0x73F
     f32 m_fHeightAboveRoad;         // 0x740
     f32 m_fTraction;                // 0x744
     f32 m_fVelocityChangeForAudio;  // 0x748
-    u32 m_nUnk74C;                  // 0x74C
+    f32 m_fOrientation;             // 0x74C
     u32 m_nUnk750;                  // 0x750
     f32 m_fGasPedalAudio;           // 0x754
     f32 m_aRandom[6];               // 0x758..0x76F

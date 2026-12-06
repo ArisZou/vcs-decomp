@@ -15,8 +15,8 @@ extern "C" {
     void FUN_003f47b0(void* dmg, s32 door, s32 status);
     void FUN_003f2340(void* veh, void* frame, s32 state);
     s32 FUN_003e99a8(void* veh);
-    void FUN_001b47a0(void* frame, u32 cb, u32 data);
-    void FUN_002fa458(f32 unk, f32 unk2, void* unk3, s32 audioId, s32 soundId);
+    void FUN_001b47a0(void* frame, void* cb, u32 data);
+    void FUN_002fa458(void* audio, s32 audioId, s32 soundId, f32 vol, f32 unk2);
     void FUN_0012f570(void* veh, s32 unk);
     f32 FUN_0044a648(f32 y, f32 x);
     s32 FUN_0020c310(void* ped);
@@ -39,19 +39,21 @@ extern "C" {
     void FUN_003f46a8(void* dmg);
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
     s32 FUN_0026af98(void* veh);
-    void* FUN_0024a2d0(void);
+    CVehicle* FUN_0024a2d0(void);
     void* FUN_0024a430(void);
     void FUN_002792c0(s32 type, s32 entityType, void* entity, void* criminal, s32 time);
     void FUN_002c04c8(void* unk);
     void FUN_002379e0(void* player, s32 unk);
+    void D_00394158(void);
+    void FUN_00394b40(void);
 }
 
 extern u32 D_004cda10;
 extern f32 D_004CD110;
-extern u32 D_004cd154;
+extern u32 D_004CD154;
 extern f32 D_00481a5c;
-extern u8 D_004cd128;
-extern void* D_004e4910[];
+extern u8 D_004CD128;
+extern void* D_004E4910[];
 extern u32 D_004de298;
 extern void* D_004de290;
 struct UnkDE250 {
@@ -61,7 +63,7 @@ struct UnkDE250 {
     u64 unk48 : 1;
 };
 extern UnkDE250 D_004DE250;
-extern s32 D_004cd104;
+extern u32 D_004CD104;
 extern u8 D_00520D60[];
 extern u8 D_004CDA08[];
 extern void** D_00486518;
@@ -403,25 +405,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136868);
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136c10);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137c78(f32 x, f32 y, f32 z, CAutomobile* self, u8 unk) {
-    *((u8*)self + 0x217) = unk;
-    *((u8*)self + 0x215) = 0x14;
-    *(f32*)((u8*)self + 0x1C0) = x;
-    *(f32*)((u8*)self + 0x1C4) = y;
-    *(f32*)((u8*)self + 0x1C8) = z;
-    *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x1F0ULL) | 0x30;
-    if (*(f32*)&self->m_nUnk74C == 0.0f) {
+extern "C" void FUN_00137c78(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
+    self->AutoPilot.m_nCruiseSpeed = speed;
+    self->AutoPilot.m_nCarMission = 0x14;
+    self->AutoPilot.m_vecDestinationCoors.x = x;
+    self->AutoPilot.m_vecDestinationCoors.y = y;
+    self->AutoPilot.m_vecDestinationCoors.z = z;
+    self->m_nEntityStatus = 3;
+    if (self->m_fOrientation == 0.0f) {
         f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
-        angle += 3.1415927f;
-        *(f32*)&self->m_nUnk74C = angle;
-        if (angle > 6.2831855f) {
-            do {
-                angle -= 6.2831855f;
-            } while (angle > 6.2831855f);
-            *(f32*)&self->m_nUnk74C = angle;
+        self->m_fOrientation = angle + 3.1415927f;
+        while (self->m_fOrientation > 6.2831855f) {
+            self->m_fOrientation -= 6.2831855f;
         }
     }
 }
@@ -442,72 +440,64 @@ void FUN_00137d70(CAutomobile* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137d80(f32 x, f32 y, f32 z, CAutomobile* self, u8 unk) {
-    *((u8*)self + 0x217) = unk;
-    *((u8*)self + 0x215) = 0x16;
-    *(f32*)((u8*)self + 0x1C0) = x;
-    *(f32*)((u8*)self + 0x1C4) = y;
-    *(f32*)((u8*)self + 0x1C8) = z;
-    *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x1F0ULL) | 0x30;
-    if (*(f32*)&self->m_nUnk74C == 0.0f) {
+extern "C" void FUN_00137d80(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
+    self->AutoPilot.m_nCruiseSpeed = speed;
+    self->AutoPilot.m_nCarMission = 0x16;
+    self->AutoPilot.m_vecDestinationCoors.x = x;
+    self->AutoPilot.m_vecDestinationCoors.y = y;
+    self->AutoPilot.m_vecDestinationCoors.z = z;
+    self->m_nEntityStatus = 3;
+    if (self->m_fOrientation == 0.0f) {
         f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
-        *(f32*)&self->m_nUnk74C = angle;
+        self->m_fOrientation = angle;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137d80);
 #endif
 
-#ifdef NON_MATCHING
-extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, s32 unk) {
+extern "C" void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
-    void** node = &self->m_aCarNodes[nodeId];
-    if (*node != NULL) {
-        if (status == 1) {
-            FUN_003f2340(self, *node, 2);
-        } else if (status == 3) {
-            if (unk == 0) {
-                FUN_00138280(self, nodeId, 0);
-            }
-            FUN_003f2340(self, *node, 0);
+    if (self->m_aCarNodes[nodeId] == NULL) {
+        return;
+    }
+    if (status == 1) {
+        FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
+    } else if (status == 3) {
+        if (!noFlying) {
+            FUN_00138280(self, nodeId, 0);
         }
+        FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137e28);
-#endif
 
-#ifdef NON_MATCHING
-extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, s32 unk) {
+extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     u8 status = (u8)FUN_003f4778(&self->m_damageManager, panel);
-    void** node = &self->m_aCarNodes[nodeId];
-    if (*node != NULL) {
-        if (status == 1) {
-            if (panel == 4) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0xC);
-            }
-            FUN_003f2340(self, *node, 2);
-        } else if (status == 3) {
-            if (unk == 0) {
-                FUN_00138280(self, nodeId, 5);
-            } else if (panel == 4) {
-                FUN_0012f570(self, 0);
-            }
-            FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
+    if (self->m_aCarNodes[nodeId] == NULL) {
+        return;
+    }
+    if (status == 1) {
+        if (panel == 4) {
+            FUN_002fa458(D_00520D60, self->m_audioEntityId, 0xC, 0.0f, 1.0f);
         }
+        FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
+    } else if (status == 3) {
+        if (!noFlying) {
+            FUN_00138280(self, nodeId, 5);
+        } else if (panel == 4) {
+            FUN_0012f570(self, 0);
+        }
+        FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137ee0);
-#endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 unk) {
+extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying) {
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
     u8 status = (u8)FUN_003f4818(&self->m_damageManager, door);
     if (self->m_aCarNodes[nodeId] == NULL) {
@@ -521,7 +511,7 @@ extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 unk) {
         status = 1;
         FUN_003f47b0(&self->m_damageManager, door, 1);
     }
-    if (door == 1 && status == 2 && (*((u8*)self->m_pHandlingData + 0xD0) >> 7)) {
+    if (door == 1 && status == 2 && ((tHandlingData*)self->m_pHandlingData)->m_bNoSwingBoot) {
         FUN_003f47b0(&self->m_damageManager, 1, 3);
         status = 3;
     }
@@ -530,11 +520,14 @@ extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 unk) {
             FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
         }
     } else if (status == 3) {
-        void** node = &self->m_aCarNodes[nodeId];
         u8* atomic = NULL;
-        FUN_001b47a0(*node, 0x394158, (u32)&atomic);
-        if (atomic == NULL || !(atomic[2] & 4) || self->m_nUnk354 == 4) {
-            if (unk == 0) {
+        FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)D_00394158, (u32)&atomic);
+        if (atomic != NULL && (atomic[2] & 4) && self->m_nUnk354 != 4) {
+            FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
+            FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)FUN_00394b40, 0x800);
+            FUN_003f47b0(&self->m_damageManager, door, 2);
+        } else {
+            if (!noFlying) {
                 if (door == 0) {
                     FUN_00138280(self, nodeId, 3);
                 } else if (door == 1) {
@@ -544,16 +537,13 @@ extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 unk) {
                 }
             }
             FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
-        } else {
-            FUN_003f2340(self, *node, 2);
-            FUN_001b47a0(*node, 0x394B40, 0x800);
-            FUN_003f47b0(&self->m_damageManager, door, 2);
         }
     } else if (status == 2) {
-        FUN_001b47a0(self->m_aCarNodes[nodeId], 0x394B40, 0x800);
+        FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)FUN_00394b40, 0x800);
     }
 }
 #else
+asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137ff8);
 #endif
 
@@ -706,11 +696,10 @@ extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
     }
     if (FUN_003f47a0(&self->m_damageManager, wheel) == 0) {
         FUN_003f4790(&self->m_damageManager, wheel, 1);
-        D_004cd154++;
-        FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0xF);
-        u64 flags = *(u64*)((u8*)self + 0x48);
-        if (((flags << 0x1C) >> 0x20 & 0x1F) == 2) {
-            *(u64*)((u8*)self + 0x48) = (flags & ~0x1F0ULL) | 0x30;
+        D_004CD154++;
+        FUN_002fa458(D_00520D60, self->m_audioEntityId, 0xF, 0.0f, 1.0f);
+        if (self->m_nEntityStatus == 2) {
+            self->m_nEntityStatus = 3;
             FUN_0043b558(self);
         }
         if (bImpulse != 0) {
@@ -773,8 +762,7 @@ INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E258);
 #ifdef NON_MATCHING
 extern "C" void FUN_0014e370(CAutomobile* self) {
     typedef void (*UnkFn)(CAutomobile*);
-    u64 flags = *(u64*)((u8*)self + 0x218);
-    if ((((flags << 0xF) >> 0x20) & 1) || (((flags << 0x10) >> 0x20) & 1)) {
+    if (self->AutoPilot.m_bSlowedDownBecauseOfCars || self->AutoPilot.m_bSlowedDownBecauseOfPeds) {
         if (FUN_0026af98(self) == 0) {
             ((UnkFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0xC8)))(self);
         }
@@ -785,20 +773,26 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e370);
 #endif
 
 #ifdef NON_MATCHING
+static inline f32 VecMagnitudeSqr(const CVectorPad& v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad res;
+    res.x = a.x - b.x;
+    res.y = a.y - b.y;
+    res.z = a.z - b.z;
+    return res;
+}
+
 extern "C" void FUN_0014e3e0(CAutomobile* self) {
-    if (FUN_0024a2d0() != NULL && *(s32*)((u8*)FUN_0024a2d0() + 0x354) == 0) {
-        u8* pv = (u8*)FUN_0024a2d0();
-        s32 ok = 0;
-        if (*(u16*)(pv + 0x22E) != 0 && *(u16*)(pv + 0x22E) != 0xFFFF) {
-            ok = ((*(u64*)(pv + 0x48) << 0x1C) >> 0x20 & 0x1F) != 5;
-        }
-        if (ok) {
-            u8* pv2 = (u8*)FUN_0024a2d0();
-            f32 dx = *(f32*)(pv2 + 0x30) - self->m_matrix.pos.x;
-            f32 dy = *(f32*)(pv2 + 0x34) - self->m_matrix.pos.y;
-            f32 dz = *(f32*)(pv2 + 0x38) - self->m_matrix.pos.z;
-            if (dx * dx + dy * dy + dz * dz < 400.0f) {
-                FUN_002379e0(D_004e4910[(u32)D_004cd128 * 100], 1);
+    if (FUN_0024a2d0() != NULL && FUN_0024a2d0()->m_nUnk354 == 0) {
+        CVehicle* pv = FUN_0024a2d0();
+        u16 alarm = *(u16*)((u8*)pv + 0x22E);
+        bool alarmOn = (alarm != 0 && alarm != 0xFFFF && pv->m_nEntityStatus != 5);
+        if (alarmOn) {
+            if (VecMagnitudeSqr(FUN_0024a2d0()->GetPosition() - self->GetPosition()) < 400.0f) {
+                FUN_002379e0(D_004E4910[(u32)D_004CD128 * 100], 1);
             }
         }
     }
@@ -823,19 +817,17 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f420);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f610);
 
-#ifdef NON_MATCHING
-extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 unk) {
-    u32 d = (duration > 999) ? duration : 1000;
-    if (unk == 0) {
-        self->m_nUnk71C = D_004cd104;
-    } else {
-        self->m_nUnk71C = D_004cd104 - 500;
+extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
+    if (duration < 1000) {
+        duration = 1000;
     }
-    self->m_nUnk718 = self->m_nUnk71C + d;
+    if (type == 0) {
+        self->m_nBusDoorTimerStart = D_004CD104;
+    } else {
+        self->m_nBusDoorTimerStart = D_004CD104 - 500;
+    }
+    self->m_nBusDoorTimerEnd = self->m_nBusDoorTimerStart + duration;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fda8);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
 
@@ -843,38 +835,36 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150078);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150c90);
 
-#ifdef NON_MATCHING
-static inline f32 sqrtf_ee(f32 x) {
+static inline f32 VecMagnitude(const CVectorPad* v) {
     f32 res;
-    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    f32 sq = v->x * v->x + v->y * v->y + v->z * v->z;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(sq));
     return res;
+}
+
+static inline bool IsVehicleEntity(const CEntity* e) {
+    return !e->m_bFlag1 && e->m_bFlag2 && !e->m_bFlag3;
 }
 
 extern "C" void FUN_00151928(CAutomobile* self) {
     typedef void (*UnkA8Fn)(void*, CAutomobile*, s32);
-    f32 vx = self->m_vecFrictionMoveSpeed.x;
-    f32 vy = self->m_vecFrictionMoveSpeed.y;
-    f32 vz = self->m_vecFrictionMoveSpeed.z;
-    if (sqrtf_ee(vx * vx + vy * vy + vz * vz) > 0.1f &&
+    if (VecMagnitude(&self->m_vecFrictionMoveSpeed) > 0.1f &&
         (*(u64*)((u8*)self + 0x708) & 0x800000000000ULL) != 0) {
         for (s32 i = 0; i < (s32)*((u8*)self + 0x136); i++) {
-            u8* rec = (u8*)self->m_aCollisionRecords[i];
-            if (rec != NULL && (*(u64*)(rec + 0x48) & 0xEULL) == 4) {
-                if (*(s16*)(rec + 0x56) != 0xF6 && !(*(u64*)(rec + 0x48) & 0x200000ULL)) {
-                    if ((void*)self == FUN_0024a2d0()) {
-                        FUN_002792c0(0xD, 2, self->m_aCollisionRecords[i], FUN_0024a430(), 2000);
-                        rec = (u8*)self->m_aCollisionRecords[i];
-                    }
-                    ((UnkA8Fn)(*(void**)(*(u8**)(rec + 0x5C) + 0xA8)))(rec, self, 0);
+            if (self->m_aCollisionRecords[i] != NULL &&
+                IsVehicleEntity(self->m_aCollisionRecords[i]) &&
+                self->m_aCollisionRecords[i]->m_nModelIndex != 0xF6 &&
+                !self->m_aCollisionRecords[i]->m_bFlag21) {
+                if ((CVehicle*)self == FUN_0024a2d0()) {
+                    FUN_002792c0(0xD, 2, self->m_aCollisionRecords[i], FUN_0024a430(), 2000);
                 }
+                ((UnkA8Fn)(*(void**)((u8*)self->m_aCollisionRecords[i]->m_vtable + 0xA8)))(self->m_aCollisionRecords[i], self, 0);
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151928);
-#endif
 
+asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151a88);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151df0);
