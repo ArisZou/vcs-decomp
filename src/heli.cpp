@@ -252,22 +252,19 @@ s32 FUN_004022d8(void* self) {
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_004022d8);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_004026e8(void* self, u8 padNum) {
     FUN_0014ca80(self, padNum);
     s32 input = FUN_00285460(FUN_002852a8(padNum));
     u8* p = (u8*)self;
     f32 hi = 1.0f;
+    f32 lo = -1.0f;
     f32 val = *(f32*)(p + 0x834) + ((f32)(-input) * 0.0078125f - *(f32*)(p + 0x834)) * (D_004CD110 * 0.2f);
-    *(f32*)(p + 0x834) = hi <? (-1.0f >? val);
+    *(f32*)(p + 0x834) = hi <? (lo >? val);
     u8* pad = (u8*)FUN_002852a8(padNum);
     if (*(u16*)(pad + 0x96) != 0) {
         *(f32*)(p + 0x834) = 0.0f;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/heli", FUN_004026e8);
-#endif
 
 void FUN_004027a0(void* self, void* a1) {
     u8* p = (u8*)self;
