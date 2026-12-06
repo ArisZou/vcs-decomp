@@ -1,5 +1,32 @@
 #include "common.h"
 
+extern "C" {
+    void  FUN_00410648(void);
+    void* FUN_00471400(void);
+    s32   FUN_003b62d8(void* p);
+    s32   FUN_0018cb18(void);
+    void  FUN_002fa8c8(void* self);
+    s32   FUN_00410ab0(void);
+
+    void  FUN_003a5b40(void);
+    s32   FUN_003a5830(const char* name);
+    void  FUN_003a5ad8(s32 slot);
+    void* FUN_00346c80(const char* name, const char* mask);
+    void  FUN_003a5b68(void);
+
+    void  FUN_001a97e8(void);
+    void  FUN_001a9808(void);
+    s32   FUN_001a9858(void);
+    void  FUN_001a9878(u8* self);
+    void  FUN_001a98f0(void);
+    void  FUN_001a9910(void);
+    void  FUN_001a9930(u32 tadr, u32 chcr);
+    void  FUN_001a99a0(s32 arg);
+    s32   FUN_001a99e0(volatile u32* p);
+
+    extern u8 D_00520D60[];
+}
+
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", func_001A8258);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a8268);
@@ -8,17 +35,38 @@ INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9590);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9660);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a97e8);
+void FUN_001a97e8(void) {
+    FUN_00410648();
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9808);
+void FUN_001a9808(void) {
+    void* v = FUN_00471400();
+    if (FUN_003b62d8(v) == 1 && FUN_0018cb18() != 0) {
+        FUN_002fa8c8((void*)D_00520D60);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9858);
+s32 FUN_001a9858(void) {
+    return FUN_00410ab0() != 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9878);
+void FUN_001a9878(u8* self) {
+    FUN_003a5b40();
+    FUN_003a5ad8(FUN_003a5830(*(const char**)(self + 0x190)));
+    for (s32 i = 0; i < 9; i++) {
+        const char* s = *(const char**)(self + 0x100 + i * 0x10);
+        *(void**)(self + 0xdc + i * 4) = FUN_00346c80(s, s);
+    }
+    FUN_003a5b68();
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a98f0);
+void FUN_001a98f0(void) {
+    FUN_001a99a0(0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9910);
+void FUN_001a9910(void) {
+    FUN_001a99e0((volatile u32*)0x10008000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9930);
 
@@ -26,4 +74,12 @@ INCLUDE_ASM("asm/nonmatchings/misc_001a8258", func_001A9970);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a99a0);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a99e0);
+s32 FUN_001a99e0(volatile u32* p) {
+    s32 n = 0;
+    while (*p & 0x100) {
+        n++;
+    }
+    return n;
+}
+
+__asm__(".word 0\n.word 0\n.word 0\n.word 0\n");
