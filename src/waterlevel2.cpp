@@ -1,5 +1,9 @@
 #include "common.h"
 
+extern "C" {
+    extern u8* D_00488E88;
+}
+
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c4f8);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c558);
@@ -54,11 +58,17 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d9d0);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036da30);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036da78);
+extern "C" void FUN_0036da78(u8* self, u32 flags) {
+    *(u16*)(self + 0x2A) |= flags;
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036da88);
+extern "C" void FUN_0036da88(u8* self, u32 flags) {
+    *(u16*)(self + 0x2A) &= ~flags;
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036daa0);
+extern "C" s16 FUN_0036daa0(u8* self) {
+    return *(s16*)(self + 0x2A);
+}
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036daa8);
 
@@ -110,15 +120,21 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebf8);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ed38);
+extern "C" s32 FUN_0036ed38(u8* rwObj) {
+    return *(s32*)(rwObj + 0xAC);
+}
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036ED40);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036ED48);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ed60);
+extern "C" void FUN_0036ed60(u8* rwObj, s32 alpha) {
+    *(s32*)(rwObj + 0x14) = alpha;
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ed68);
+extern "C" s32 FUN_0036ed68(u8* rwObj) {
+    return *(s32*)(rwObj + 0x14);
+}
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ed70);
 
@@ -192,15 +208,25 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b18);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b38);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b60);
+extern "C" s16 FUN_00370b60(void) {
+    return *(s16*)(D_00488E88 + 0x4C);
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b70);
+extern "C" s16 FUN_00370b70(void) {
+    return *(s16*)(D_00488E88 + 0x5A);
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b80);
+extern "C" s16 FUN_00370b80(void) {
+    return *(s16*)(D_00488E88 + 0x5C);
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b90);
+extern "C" s16 FUN_00370b90(void) {
+    return *(s16*)(D_00488E88 + 0x58);
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370ba0);
+extern "C" s16 FUN_00370ba0(void) {
+    return *(s16*)(D_00488E88 + 0x5E);
+}
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370bb0);
 
