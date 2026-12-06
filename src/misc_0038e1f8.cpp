@@ -1,4 +1,10 @@
 #include "common.h"
+#include "misc_0038e1f8.h"
+
+extern "C" {
+    void FUN_0038e778(void* p);
+    void FUN_0038f9b0(void* p, u32* v);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038e1f8);
 
@@ -25,13 +31,34 @@ INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038e9f8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f5c0);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (delay-slot scheduling diff only)
+extern "C" void FUN_0038f6d8(void* p, u8 a, u16 b, CScriptCommandKey* q) {
+    *(u32*)((u8*)p + 0x7c) = 0;
+    ((u8*)p)[2] = ((u8*)p)[3];
+    *(u16*)((u8*)p + 6) = *(u16*)((u8*)p + 8);
+    ((u8*)p)[3] = a;
+    *(u16*)((u8*)p + 8) = b;
+    *(CScriptCommandKey*)((u8*)p + 0xa) = *q;
+    *(CScriptCommandKey*)((u8*)p + 0xe) = *q;
+    FUN_0038e778(p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f6d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f738);
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f808);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f958);
+extern "C" void FUN_0038f958(void* p, CScriptCommandKey* key, CScriptCommandKey* val) {
+    CScriptCommandKey k = *val;
+    if (((u16)(key->m_nTime - k.m_nTime) & 0x8000) == 0) {
+        k = *val;
+        FUN_0038f9b0(p, (u32*)&k);
+    }
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038f9b0);
 
