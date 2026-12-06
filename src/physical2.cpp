@@ -1832,24 +1832,22 @@ void FUN_003562c0(CPhysical* self, const CVectorPad* v) {
     dst[3] = v->pad;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003562e8(CPhysical* self) {
     if (FUN_0010d438(self) == 0) {
         if (((*(u64*)((u8*)self + 0x48) >> 52) & 1) == 0) {
-            *(u64*)((u8*)self + 0xE8) |= 0x4000000000000000ULL;
             *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x0010000000000000ULL) | 0x0010000000000000ULL;
+            *(u64*)((u8*)self + 0xE8) |= 0x4000000000000000ULL;
         }
     } else {
-        if (((*(u64*)((u8*)self + 0x48) >> 52) & 1) != 0) {
+        if (((*(u64*)((u8*)self + 0x48) >> 52) & 1) == 0) {
+        } else {
             *(u64*)((u8*)self + 0x48) &= ~0x0010000000000000ULL;
             *(u64*)((u8*)self + 0xE8) &= ~0x4000000000000000ULL;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003562e8);
-#endif
+
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
