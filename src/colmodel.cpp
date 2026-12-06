@@ -220,27 +220,17 @@ void FUN_00288b98(CColModel* self) {
     }
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00288bd0(CColModel* self, void* linkPtr) {
-    u16 n = self->m_nNumTriangles;
-    u32 base = (u32)self->m_pTrianglePlanes;
-    *(void**)((base + n * sizeof(CColTrianglePlane) + 3) & ~3) = linkPtr;
+    u32 ptr = (u32)&self->m_pTrianglePlanes[self->m_nNumTriangles];
+    ptr = (ptr + 3) & ~3u;
+    *(void**)ptr = linkPtr;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/colmodel", FUN_00288bd0);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* FUN_00288c00(CColModel* self) {
-    u16 n = self->m_nNumTriangles;
-    u32 base = (u32)self->m_pTrianglePlanes;
-    return *(void**)((base + n * sizeof(CColTrianglePlane) + 3) & ~3);
+    u32 ptr = (u32)&self->m_pTrianglePlanes[self->m_nNumTriangles];
+    ptr = (ptr + 3) & ~3u;
+    return *(void**)ptr;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/colmodel", FUN_00288c00);
-#endif
 
 void FUN_00288c30(CColModel* self) {
     FUN_00128e90(self);
