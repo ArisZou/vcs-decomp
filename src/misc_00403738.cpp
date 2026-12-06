@@ -1,27 +1,91 @@
 #include "common.h"
+#include "CMatrix.h"
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403738);
+extern "C" {
+extern CVector D_007124B0;
+extern u32 D_00491CA0;
+extern u32 D_00491BC0;
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403778);
+void FUN_003a30c0();
+void FUN_002bd1a8();
+void FUN_003a3738();
+void FUN_003a4250();
+void FUN_003a4288();
+
+void FUN_00403738(void* param_1, u32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        D_007124B0.x = 0.995f;
+        D_007124B0.y = 0.995f;
+        D_007124B0.z = 1.0f;
+    }
+}
+
+void FUN_00403778(void) {
+    FUN_00403738((void*)1, 0xFFFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403798);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+CMatrix* FUN_004037e8(CMatrix* m) {
+    m->right.x = 1.0f;
+    m->right.y = 0.0f;
+    m->right.z = 0.0f;
+    m->up.x = 0.0f;
+    m->up.y = 1.0f;
+    m->up.z = 0.0f;
+    m->at.x = 0.0f;
+    m->at.y = 0.0f;
+    m->at.z = 1.0f;
+    return m;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004037e8);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403820);
+void FUN_00403820(void* param_1, u32 param_2) {
+    if (param_2 & 1) {
+        FUN_002bd1a8();
+    }
+}
 
+__asm__(".balign 8\n");
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00403848(f32 a, f32 b, f32 c, f32 d, CMatrix* m) {
+    m->right.x = a;
+    m->right.y = 0.0f;
+    m->right.z = 0.0f;
+    m->up.x = 0.0f;
+    m->up.y = c;
+    m->up.z = 0.0f;
+    m->at.x = b;
+    m->at.y = d;
+    m->at.z = 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403848);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403878);
+void* FUN_00403878(void* param_1) {
+    FUN_003a30c0();
+    *(u32*)((u8*)param_1 + 4) = (u32)&D_00491CA0;
+    return param_1;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004038b0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403930);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403980);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403a20);
+void FUN_00403a20(void) {
+    FUN_003a3738();
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403a40);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403a70);
@@ -40,9 +104,29 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403f58);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403f98);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void* FUN_00404008(void* param_1) {
+    FUN_003a4250();
+    *(s32*)((u8*)param_1 + 0x17C) = 4;
+    *(u32*)((u8*)param_1 + 0x5C) = (u32)&D_00491BC0;
+    *(s32*)((u8*)param_1 + 0x180) = 0;
+    *(s32*)((u8*)param_1 + 0x184) = 0;
+    return param_1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404008);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00404050(void* param_1) {
+    *(u32*)((u8*)param_1 + 0x5C) = (u32)&D_00491BC0;
+    FUN_003a4288();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404050);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404078);
 
@@ -183,3 +267,5 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406e88);
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406ef8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", func_004070C0);
+
+}
