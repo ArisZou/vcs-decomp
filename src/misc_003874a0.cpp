@@ -1,12 +1,31 @@
 #include "common.h"
 
+extern "C" {
+    extern u8 D_004B9330[];
+    extern u8 D_004B9440[];
+    extern u8 D_004B9450[];
+
+    void FUN_002e0d70(void*, const char*);
+    void FUN_002bd1d8(void*);
+    void FUN_002bd1a8(void*);
+    void FUN_003879c8(void*, void*);
+    void FUN_003874a0(void*, void*);
+}
+
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003874a0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003874f8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003877f8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00387868);
+extern "C" void FUN_00387868(void* self, u32 flags) {
+    if (*(void**)self != 0) {
+        FUN_002bd1d8(*(void**)self);
+    }
+    if (flags & 1) {
+        FUN_002bd1a8(self);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003878b8);
 
@@ -80,13 +99,23 @@ INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388780);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", func_00388868);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003888f0);
+extern "C" void FUN_003888f0(void* a0, void* a1) {
+    FUN_003879c8(a0, a1);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388910);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388978);
+extern "C" void FUN_00388978(void* a0, void* a1) {
+    FUN_003874a0((char*)a0 + 0x20, a1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388998);
+extern "C" void FUN_00388998(void* a0, void* a1) {
+    FUN_003879c8(a0, a1);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_003889b8);
 
@@ -98,7 +127,11 @@ INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388bc0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388c58);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388cc8);
+extern "C" void FUN_00388cc8(void* a0, void* a1) {
+    FUN_003879c8(a0, a1);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003874a0", FUN_00388ce8);
 
