@@ -5,7 +5,11 @@ INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038e1f8);
 extern "C" void FUN_0038e350(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038e358);
+extern "C" void FUN_0038e358(int p, u8 a, u16 b) {
+    *(u8*)(p + 3) = a;
+    *(u16*)(p + 8) = b;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038e368);
 
@@ -38,7 +42,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_0038fea0);
 extern "C" void func_00390270(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_00390278);
+extern "C" void FUN_00390278(int p) {
+    (*(void (**)(int))(*(int*)(p + 0x84) + 0x3c))(p);
+}
+__asm__(".balign 8\n");
 
 extern "C" void func_003902A0(void) {
 }
@@ -47,6 +54,11 @@ INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_003902a8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", FUN_00390328);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", func_003905D8);
+extern "C" s32 func_003905D8(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_0038e1f8", func_003905E0);
+extern "C" void func_003905E0(u8* p) {
+    p[1] = 1;
+}
+__asm__(".balign 8\n");
