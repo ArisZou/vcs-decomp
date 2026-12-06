@@ -43,8 +43,8 @@ segments:
     - cpp
     - script_math
   - - 0x19F8
-    - asm
-    - main_001009f8
+    - cpp
+    - misc_001009f8
   - - 0x3B70
     - cpp
     - dummy_object
@@ -94,14 +94,14 @@ segments:
     - cpp
     - specialfx
   - - 0x6FEC8
-    - asm
-    - main_0016eec8
+    - cpp
+    - gs_tex
   - - 0x765E0
     - cpp
     - bridges
   - - 0x777D8
-    - asm
-    - main_001767d8
+    - cpp
+    - cdrom_loader
   - - 0x7FFA8
     - cpp
     - projectile
@@ -118,8 +118,8 @@ segments:
     - cpp
     - clouds
   - - 0x8F540
-    - asm
-    - main_0018e540
+    - cpp
+    - misc_0018e540
   - - 0x90570
     - cpp
     - world
@@ -130,14 +130,14 @@ segments:
     - cpp
     - modelinfo
   - - 0xA9258
-    - asm
-    - main_001a8258
+    - cpp
+    - misc_001a8258
   - - 0xAAA20
     - cpp
     - lobject
   - - 0xAB090
-    - asm
-    - main_001aa090
+    - cpp
+    - lparser
   - - 0xB31D0
     - cpp
     - lvm
@@ -172,8 +172,8 @@ segments:
     - cpp
     - particle
   - - 0xED3A8
-    - asm
-    - main_001ec3a8
+    - cpp
+    - misc_001ec3a8
   - - 0xEE840
     - cpp
     - ped
@@ -190,8 +190,8 @@ segments:
     - cpp
     - clock
   - - 0x129A68
-    - asm
-    - main_00228a68
+    - cpp
+    - misc_00228a68
   - - 0x12D718
     - cpp
     - boat
@@ -205,8 +205,8 @@ segments:
     - cpp
     - ltable
   - - 0x144350
-    - asm
-    - main_00243350
+    - cpp
+    - misc_00243350
   - - 0x1482B0
     - cpp
     - playerinfo
@@ -223,8 +223,8 @@ segments:
     - cpp
     - lstate
   - - 0x163F78
-    - asm
-    - main_00262f78
+    - cpp
+    - misc_00262f78
   - - 0x167B70
     - cpp
     - pathfind
@@ -235,20 +235,20 @@ segments:
     - cpp
     - eventlist
   - - 0x17AAB8
-    - asm
-    - main_00279ab8
+    - cpp
+    - eventlist2
   - - 0x17EC40
     - cpp
     - coronas
   - - 0x180150
-    - asm
-    - main_0027f150
+    - cpp
+    - cheats
   - - 0x184788
     - cpp
     - pad
   - - 0x189050
-    - asm
-    - main_00288050
+    - cpp
+    - misc_00288050
   - - 0x189100
     - cpp
     - pools
@@ -256,8 +256,8 @@ segments:
     - cpp
     - colmodel
   - - 0x189C80
-    - asm
-    - main_00288c80
+    - cpp
+    - misc_00288c80
   - - 0x18AC20
     - cpp
     - stats
@@ -277,14 +277,14 @@ segments:
     - cpp
     - population
   - - 0x1B6D60
-    - asm
-    - main_002b5d60
+    - cpp
+    - misc_002b5d60
   - - 0x1B7AE0
     - cpp
     - collision
   - - 0x1BBF40
-    - asm
-    - main_002baf40
+    - cpp
+    - misc_002baf40
   - - 0x1BE340
     - cpp
     - fire
@@ -292,8 +292,8 @@ segments:
     - cpp
     - lstring
   - - 0x1C0588
-    - asm
-    - main_002bf588
+    - cpp
+    - misc_002bf588
   - - 0x1C1CE8
     - cpp
     - weapon
@@ -307,8 +307,8 @@ segments:
     - cpp
     - ldebug
   - - 0x1DE350
-    - asm
-    - main_002dd350
+    - cpp
+    - misc_002dd350
   - - 0x1E2140
     - cpp
     - explosion
@@ -322,14 +322,14 @@ segments:
     - cpp
     - llex
   - - 0x1F47D0
-    - asm
-    - main_002f37d0
+    - cpp
+    - misc_002f37d0
   - - 0x1F57C0
     - cpp
     - timer
   - - 0x1F5E70
-    - asm
-    - main_002f4e70
+    - cpp
+    - timer2
   - - 0x1FB390
     - cpp
     - audio
@@ -346,14 +346,14 @@ segments:
     - cpp
     - liolib
   - - 0x219CE0
-    - asm
-    - main_00318ce0
+    - cpp
+    - misc_00318ce0
   - - 0x21BBA0
     - cpp
     - treadable
   - - 0x21BCD8
-    - asm
-    - main_0031acd8
+    - cpp
+    - misc_0031acd8
   - - 0x21CD98
     - cpp
     - hud
@@ -364,14 +364,14 @@ segments:
     - cpp
     - building
   - - 0x230528
-    - asm
-    - main_0032f528
+    - cpp
+    - misc_0032f528
   - - 0x2331F0
     - cpp
     - gtag
   - - 0x233648
-    - asm
-    - main_00332648
+    - cpp
+    - misc_00332648
   - - 0x2350F8
     - cpp
     - ldo
@@ -379,8 +379,8 @@ segments:
     - cpp
     - bike
   - - 0x247980
-    - asm
-    - main_00346980
+    - cpp
+    - misc_00346980
   - - 0x247D08
     - cpp
     - physical
@@ -394,8 +394,8 @@ segments:
     - cpp
     - renderer
   - - 0x261E98
-    - asm
-    - main_00360e98
+    - cpp
+    - renderer2
   - - 0x268450
     - cpp
     - thezones
@@ -409,8 +409,8 @@ segments:
     - cpp
     - waterlevel
   - - 0x26D4F8
-    - asm
-    - main_0036c4f8
+    - cpp
+    - waterlevel2
   - - 0x277988
     - cpp
     - camera
@@ -421,14 +421,14 @@ segments:
     - cpp
     - lzio
   - - 0x2884A0
-    - asm
-    - main_003874a0
+    - cpp
+    - misc_003874a0
   - - 0x289FF0
     - cpp
     - shadows
   - - 0x28F1F8
-    - asm
-    - main_0038e1f8
+    - cpp
+    - misc_0038e1f8
   - - 0x2915F0
     - cpp
     - lmem
@@ -442,14 +442,14 @@ segments:
     - cpp
     - dummy
   - - 0x2A7850
-    - asm
-    - main_003a6850
+    - cpp
+    - misc_003a6850
   - - 0x2A7858
     - cpp
     - lfunc
   - - 0x2A7CC8
-    - asm
-    - main_003a6cc8
+    - cpp
+    - misc_003a6cc8
   - - 0x2AB608
     - cpp
     - wanted
@@ -460,14 +460,14 @@ segments:
     - cpp
     - scriptpaths
   - - 0x2ACA38
-    - asm
-    - main_003aba38
+    - cpp
+    - misc_003aba38
   - - 0x2AD678
     - cpp
     - save
   - - 0x2AF990
-    - asm
-    - main_003ae990
+    - cpp
+    - misc_003ae990
   - - 0x2B3938
     - cpp
     - lcode
@@ -478,8 +478,8 @@ segments:
     - cpp
     - game
   - - 0x2BBD28
-    - asm
-    - main_003bad28
+    - cpp
+    - game2
   - - 0x2C3280
     - cpp
     - entity
@@ -487,8 +487,8 @@ segments:
     - cpp
     - entity2
   - - 0x2C5B30
-    - asm
-    - main_003c4b30
+    - cpp
+    - misc_003c4b30
   - - 0x2C7598
     - cpp
     - streaming
@@ -508,14 +508,14 @@ segments:
     - cpp
     - sprite2d
   - - 0x2E1D98
-    - asm
-    - main_003e0d98
+    - cpp
+    - misc_003e0d98
   - - 0x2E4638
     - cpp
     - weather
   - - 0x2E6CB0
-    - asm
-    - main_003e5cb0
+    - cpp
+    - misc_003e5cb0
   - - 0x2E6FF8
     - cpp
     - vehicle
@@ -535,8 +535,8 @@ segments:
     - cpp
     - heli
   - - 0x304738
-    - asm
-    - main_00403738
+    - cpp
+    - misc_00403738
   - - 0x308110
     - cpp
     - weaponinfo
@@ -544,14 +544,14 @@ segments:
     - cpp
     - skidmarks
   - - 0x309008
-    - asm
-    - main_00408008
+    - cpp
+    - misc_00408008
   - - 0x309028
     - cpp
     - rng
   - - 0x309380
-    - asm
-    - main_00408380
+    - cpp
+    - misc_00408380
   - - 0x30DDF8
     - cpp
     - cullzones
@@ -571,8 +571,8 @@ segments:
     - cpp
     - carctrl
   - - 0x33D968
-    - asm
-    - main_0043c968
+    - cpp
+    - misc_0043c968
   - - 0x33E9B0
     - cpp
     - lgc
