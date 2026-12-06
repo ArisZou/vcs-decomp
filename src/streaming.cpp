@@ -116,6 +116,7 @@ void FUN_003c6598(CStreaming* self) {
     *(s32*)((u8*)self + 0xF4) = 0;
 }
 
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003c65f0(CStreaming* self) {
@@ -133,6 +134,7 @@ void FUN_003c65f0(CStreaming* self) {
 #else
 INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c65f0);
 #endif
+
 
 CStreamingInfo* FUN_003c66b0(CStreaming* self, s32 id) {
     return &self->m_aInfoForModel[id];
@@ -460,8 +462,6 @@ asm(".align 3");
 INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c7048);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
     s32 size = info->m_size << 11;
@@ -496,23 +496,20 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
                 info->m_loadState = prevState;
                 return 0;
             }
-            goto done;
+        } else {
+            if (*(u8*)(mi + 0x10) != 7 && (info->m_flags & 0x83) == 0) {
+                LinkLoaded(self, info);
+            }
         }
-        if (*(u8*)(mi + 0x10) == 7 || (info->m_flags & 0x83) != 0) {
-            goto done;
+    } else {
+        if (!(info->m_flags & 0x01)) {
+            LinkLoaded(self, info);
         }
-    } else if ((info->m_flags & 0x01) != 0) {
-        goto done;
     }
 
-    LinkLoaded(self, info);
-done:
     FUN_003c7488(self, model, size);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/streaming", FUN_003c72a8);
-#endif
 
 void FUN_003c7488(CStreaming* self, s32 id, s32 size) {
     self->m_memoryUsed += size;
