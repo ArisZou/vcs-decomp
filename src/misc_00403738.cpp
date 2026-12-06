@@ -1,16 +1,41 @@
 #include "common.h"
 #include "CMatrix.h"
+#include "CQuaternion.h"
+#include "CCamera.h"
+#include "CRunningScript.h"
 
 extern "C" {
 extern CVector D_007124B0;
 extern u32 D_00491CA0;
 extern u32 D_00491BC0;
+extern u32 D_00491C38;
+extern u32 D_00491D18;
+extern u32 D_00491D78;
+extern s32 D_0050DEF8[];
+
+extern u32 D_00481CD4;
+extern u8* D_0048F374;
 
 void FUN_003a30c0();
+void* FUN_002bd148(s32 size);
 void FUN_002bd1a8();
+void FUN_003a36b0();
 void FUN_003a3738();
-void FUN_003a4250();
-void FUN_003a4288();
+void FUN_003a4088(void* param_1, void* param_2);
+void FUN_003a4250(void* param_1, void* param_2);
+void FUN_003a4288(void* param_1, s32 param_2);
+void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
+void FUN_00256548(s32 param_1, CRunningScript* script);
+void FUN_0017c438(s32 param_1, f32 x, f32 y, f32 z);
+void FUN_0017c4e0();
+void FUN_0021fa20();
+void FUN_00167d78(u8 param_1);
+void FUN_002e0010(void* param_1);
+void FUN_002af6c8(void* param_1);
+void FUN_0038e778(void* param_1);
+void FUN_0031f3f0(u8* param_1, s16 param_2);
+void FUN_00470cf8();
+void FUN_002e01b0(void* param_1, s32 param_2);
 
 void FUN_00403738(void* param_1, u32 param_2) {
     if (param_2 == 0xFFFF && param_1 != 0) {
@@ -24,25 +49,26 @@ void FUN_00403778(void) {
     FUN_00403738((void*)1, 0xFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403798);
+void* FUN_00403798(void** param_1, void* param_2, u16 param_3) {
+    *param_1 = param_2;
+    for (s32 i = 0; i < (s32)param_3; i++) {
+        *(s16*)((u8*)(*param_1) + i * 0x10 + 0xC) = (s16)((i + 1) % (s32)param_3);
+    }
+    return param_1;
+}
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 CMatrix* FUN_004037e8(CMatrix* m) {
-    m->right.x = 1.0f;
-    m->right.y = 0.0f;
-    m->right.z = 0.0f;
     m->up.x = 0.0f;
-    m->up.y = 1.0f;
-    m->up.z = 0.0f;
+    m->right.x = 1.0f;
     m->at.x = 0.0f;
+    m->right.y = 0.0f;
+    m->up.y = 1.0f;
     m->at.y = 0.0f;
+    m->right.z = 0.0f;
+    m->up.z = 0.0f;
     m->at.z = 1.0f;
     return m;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004037e8);
-#endif
 
 void FUN_00403820(void* param_1, u32 param_2) {
     if (param_2 & 1) {
@@ -51,22 +77,17 @@ void FUN_00403820(void* param_1, u32 param_2) {
 }
 
 __asm__(".balign 8\n");
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00403848(f32 a, f32 b, f32 c, f32 d, CMatrix* m) {
     m->right.x = a;
+    m->at.x = b;
+    m->up.y = c;
+    m->at.y = d;
+    m->up.x = 0.0f;
     m->right.y = 0.0f;
     m->right.z = 0.0f;
-    m->up.x = 0.0f;
-    m->up.y = c;
     m->up.z = 0.0f;
-    m->at.x = b;
-    m->at.y = d;
     m->at.z = 1.0f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403848);
-#endif
 
 void* FUN_00403878(void* param_1) {
     FUN_003a30c0();
@@ -77,7 +98,19 @@ void* FUN_00403878(void* param_1) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004038b0);
 
+void* FUN_00404008(void* param_1, void* param_2);
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void* FUN_00403930(void* param_1) {
+    FUN_003a36b0();
+    *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00491C38;
+    *(void**)((u8*)param_1 + 0x88) = FUN_00404008(FUN_002bd148(0x190), param_1);
+    return param_1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403930);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403980);
 
@@ -100,14 +133,26 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403e50);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403ea0);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_00403f58(void* param_1, void* param_2) {
+    u8* p = *(u8**)((u8*)param_2 + 4);
+    u8 flags = *p++;
+    *(u8**)((u8*)param_2 + 4) = p + 3;
+    if (flags & 1) {
+        FUN_003a4088(param_1, param_2);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403f58);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00403f98);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_00404008(void* param_1) {
-    FUN_003a4250();
+void* FUN_00404008(void* param_1, void* param_2) {
+    FUN_003a4250(param_1, param_2);
     *(s32*)((u8*)param_1 + 0x17C) = 4;
     *(u32*)((u8*)param_1 + 0x5C) = (u32)&D_00491BC0;
     *(s32*)((u8*)param_1 + 0x180) = 0;
@@ -118,15 +163,10 @@ void* FUN_00404008(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404008);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00404050(void* param_1) {
+void FUN_00404050(void* param_1, s32 param_2) {
     *(u32*)((u8*)param_1 + 0x5C) = (u32)&D_00491BC0;
-    FUN_003a4288();
+    FUN_003a4288(param_1, param_2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404050);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404078);
 
@@ -144,43 +184,106 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404e10);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", func_00404F68);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404f80);
+void FUN_00405210(CQuaternion* dst, const CQuaternion* src);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404fb8);
+void FUN_00404f80(CQuaternion* q, f32 s) {
+    q->x *= s;
+    q->y *= s;
+    q->z *= s;
+    q->w *= s;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00404fe0);
+CQuaternion* FUN_00404fb8(CQuaternion* dst, const CQuaternion* src) {
+    FUN_00405210(dst, src);
+    return dst;
+}
+
+f32 FUN_00404fe0(const CQuaternion* q) {
+    return q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405010);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004050a8);
+CQuaternion* FUN_004050a8(CQuaternion* dst, const CQuaternion* src) {
+    dst->x += src->x;
+    dst->y += src->y;
+    dst->z += src->z;
+    dst->w += src->w;
+    return dst;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004050f0);
+CQuaternion* FUN_004050f0(CQuaternion* dst, const CQuaternion* src) {
+    dst->x -= src->x;
+    dst->y -= src->y;
+    dst->z -= src->z;
+    dst->w -= src->w;
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", func_00405138);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405140);
+f32 FUN_00405140(const CQuaternion* a, const CQuaternion* b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405180);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405210);
+void FUN_00405210(CQuaternion* dst, const CQuaternion* src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", func_00405238);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004053b0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004054d0);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405620);
+s32 FUN_00405620(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00256548(D_0050DEF8[0], script);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405670);
+s32 FUN_00405670(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031f3f0(D_0048F374, (s16)D_0050DEF8[0]);
+    return 0;
+}
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_004056d0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] != 0) {
+        D_00481CD4 = 1;
+    } else {
+        D_00481CD4 = 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004056d0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405728);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004057a8);
+s32 FUN_004057a8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_0017c438(0, *(f32*)&D_0050DEF8[0], *(f32*)&D_0050DEF8[1], *(f32*)&D_0050DEF8[2]);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405800);
+s32 FUN_00405800(void) {
+    FUN_0017c4e0();
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405820);
 
@@ -198,7 +301,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405c18);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405e10);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405f18);
+s32 FUN_00405f18(void) {
+    FUN_0021fa20();
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405f38);
 
@@ -206,11 +312,32 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00405fa8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004060a8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004061f8);
+s32 FUN_004061f8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00256548(D_0050DEF8[0], script);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406248);
+s32 FUN_00406248(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00167d78((u8)D_0050DEF8[0]);
+    return 0;
+}
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_00406288(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    *(s32*)(D_0048F374 + 0x2C20) = D_0050DEF8[0];
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406288);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004062e8);
 
@@ -220,8 +347,13 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004063b8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004064a0);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406518);
+s32 FUN_00406518(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    D_006F44D0.Cams[D_006F44D0.ActiveCam].FOV = *(f32*)&D_0050DEF8[0];
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406570);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004065e0);
@@ -232,9 +364,25 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004066c0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406740);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void* FUN_00406838(void* param_1) {
+    FUN_002e0010(param_1);
+    *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00491D18;
+    u8* sub = (u8*)param_1 + 0x88;
+    FUN_002af6c8(sub);
+    sub[1] = 0;
+    return param_1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406838);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_00406888);
+void FUN_00406888(void* param_1, s32 param_2) {
+    *(u32*)((u8*)param_1 + 0x84) = (u32)&D_00491D78;
+    FUN_0038e778(param_1);
+    FUN_002e01b0(param_1, param_2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004068d0);
 
