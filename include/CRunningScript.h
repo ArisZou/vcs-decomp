@@ -11,7 +11,8 @@ public:
     u16 m_nAndOrState;
     u8 pad208;
     u8 m_bCondResult;
-    u8 pad20A[2];
+    u8 m_bIsMissionScript;
+    u8 pad20B;
     u8 m_bNotFlag;
 
     inline void UpdateCompareFlag(bool flag) {
