@@ -457,40 +457,40 @@ void FUN_0018ddc0(s16 topred, s16 topgreen, s16 topblue, s16 botred, s16 botgree
 
     D_00488370 = 1;
 }
-
-void FUN_0018e380(void) {
-    if (!FUN_0018dd90()) {
-        D_004E4828.a = 230;
-        D_004E4820.a = 80;
-
-        f32 topleft = D_004CD2C0 + D_004CD2BC;
-        f32 topright = D_004CD2C0 - D_004CD2BC;
-        f32 botleft = topleft + 4.0f;
-        f32 botright = topright + 4.0f;
-
-        FUN_003e0c90(0.0f, topleft, 640.0f, topright, 0.0f, botleft, 640.0f, botright, &D_004E4820, &D_004E4820, &D_004E4828, &D_004E4828);
-
-        D_004E4830.r = 100;
-        D_004E4830.g = 100;
-        D_004E4830.b = 100;
-        D_004E4830.a = 0;
-
-        topleft = botleft;
-        topright = botright;
-        botleft = (D_004CD2C0 + D_004CD2BC) + 32.0f + 4.0f;
-        botright = (D_004CD2C0 - D_004CD2BC) + 32.0f + 4.0f;
-
-        FUN_003e0c90(0.0f, topleft, 640.0f, topright, 0.0f, botleft, 640.0f, botright, &D_004E4828, &D_004E4828, &D_004E4830, &D_004E4830);
-
-        if (D_004E4830.a != 0) {
-            f32 bl = (f32)(s32)(botleft > 448.0f ? botleft : 448.0f);
-            f32 br = (f32)(s32)(botright > 448.0f ? botright : 448.0f);
-            FUN_003e0c90(0.0f, botleft, 640.0f, botright, 0.0f, bl, 640.0f, br, &D_004E4830, &D_004E4830, &D_004E4830, &D_004E4830);
-        }
-    }
-}
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/clouds", FUN_0018ddc0);
-INCLUDE_ASM("asm/nonmatchings/clouds", FUN_0018e380);
 #endif
+
+#define Max(a,b) ((a) > (b) ? (a) : (b))
+
+void FUN_0018e380(void) {
+    if (FUN_0018dd90()) {
+        return;
+    }
+
+    D_004E4828.a = 230;
+    D_004E4820.a = 80;
+
+    FUN_003e0c90(0.0f, D_004CD2C0 + D_004CD2BC, 640.0f, D_004CD2C0 - D_004CD2BC,
+                 0.0f, D_004CD2C0 + D_004CD2BC + 4.0f, 640.0f, D_004CD2C0 - D_004CD2BC + 4.0f,
+                 &D_004E4820, &D_004E4820, &D_004E4828, &D_004E4828);
+
+    D_004E4830.r = 100;
+    D_004E4830.g = 100;
+    D_004E4830.b = 100;
+    D_004E4830.a = 0;
+
+    f32 botleft = D_004CD2C0 + D_004CD2BC + 32.0f + 4.0f;
+    f32 botright = D_004CD2C0 - D_004CD2BC + 32.0f + 4.0f;
+
+    FUN_003e0c90(0.0f, D_004CD2C0 + D_004CD2BC + 4.0f, 640.0f, D_004CD2C0 - D_004CD2BC + 4.0f,
+                 0.0f, botleft, 640.0f, botright,
+                 &D_004E4828, &D_004E4828, &D_004E4830, &D_004E4830);
+
+    if (D_004E4830.a != 0) {
+        FUN_003e0c90(0.0f, botleft, 640.0f, botright,
+                     0.0f, (f32)(s32)Max(botleft, 448.0f), 640.0f, (f32)(s32)Max(botright, 448.0f),
+                     &D_004E4830, &D_004E4830, &D_004E4830, &D_004E4830);
+    }
+}
