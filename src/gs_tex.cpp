@@ -1,0 +1,125 @@
+#include "common.h"
+
+extern "C" {
+    extern u8 D_00520F90[];
+
+    void FUN_002faec8(void);
+    void FUN_00317c90(void*, u32, u32);
+    void FUN_00317788(void*);
+    void FUN_00370480(u32, u32, u32, u32, u32, u32, u32, u32, u32);
+    void FUN_003a73f8(...);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016eec8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016ef80);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016efe8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016f0a8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016f5e8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_001704d8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00170950);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00170b18);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00170d48);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171720);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171878);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00171E88);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171e98);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00171F18);
+
+void FUN_00171f20(void) {
+    FUN_003a73f8();
+}
+__asm__(".balign 8\n");
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171f40);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_001720a0);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00172178);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_001721f8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174578);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174600);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00174818);
+
+bool FUN_00174838(u8* param_1) {
+    return *(u16*)(param_1 + 0x7B2) == 0x66;
+}
+
+void FUN_00174848(u8* param_1) {
+    *(u16*)(param_1 + 0x7B2) = 0xEF;
+}
+__asm__(".balign 8\n");
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174858);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174a90);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174c88);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174dc8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174eb0);
+
+int FUN_00174fe0(void) {
+    FUN_002faec8();
+    return 1;
+}
+
+int FUN_00175000(void) {
+    FUN_00370480(3, 3, 0x280, 0x1C0, 0, 0x280, 0x1C0, 0, 0x31);
+    FUN_00317788(D_00520F90);
+    return 1;
+}
+
+int FUN_00175050(void) {
+    return 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00175058);
+
+void FUN_00175060(u32 param_1, u32 param_2) {
+    FUN_00317c90(D_00520F90, param_1, param_2);
+}
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175088);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175198);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175280);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175338);
+
+int FUN_001753f0(void) {
+    return 0;
+}
+
+int FUN_001753f8(void) {
+    return 0;
+}
+
+int FUN_00175400(void) {
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175408);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", func_001754A8);
+
+INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_001754c0);
+
+}
