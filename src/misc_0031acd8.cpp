@@ -1,16 +1,20 @@
 #include "common.h"
 #include "CPlaneObjList.h"
+#include "misc_0031acd8.h"
 
 extern "C" {
 
 extern u8* D_006EDF34;
 extern u8 D_006EDE10[];
 extern const char D_004B6E90[];
+extern u8 D_00490C80[];
+
+void FUN_003dfb58(void* p);
+void FUN_002af6c8(void* p);
 
 u32 FUN_0045d680(const char* s);
 void FUN_0046f8c0(void* dst, const char* name, u32 value);
 
-void FUN_0031ba18(CPlaneObjList* self, u8 id);
 CPlaneObj* FUN_0031bb00(CPlaneObjList* self, u8 id);
 s32 FUN_0031b868(CPlaneObj* p);
 
@@ -112,7 +116,26 @@ void FUN_0031bcc8(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", func_0031BCE8);
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_0031acd8", FUN_0031bcf0);
+CPlaneObjManager* FUN_0031bcf0(CPlaneObjManager* self) {
+    self->m_pVtable = (void*)D_00490C80;
+    u32* p = self->m_n2AE4;
+    s32 n = 0x47;
+    do {
+        n--;
+        FUN_003dfb58(p);
+        p++;
+    } while (n != -1);
+    FUN_002af6c8(&self->m_n2C04);
+    FUN_002af6c8(&self->m_n2C07);
+    self->m_n2C0C = 0xD1;
+    self->m_n2C0D = 0;
+    self->m_n2C0E = 0;
+    self->m_n2C10 = 0;
+    self->m_n2C12 = 0;
+    self->m_n2C14 = 0;
+    self->m_n2C18 = 0;
+    self->m_n2C34 = 0;
+    return self;
+}
 
 }
