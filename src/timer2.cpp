@@ -42,6 +42,16 @@ extern "C" {
     void FUN_002fa118(s32 v);
     s32 FUN_002fa128(void);
 
+    extern s32 D_00520840;
+    extern u8 D_00520690[];
+    extern u8 D_00520D10[];
+    void FUN_002f4e70(void* p);
+    void FUN_002f55b0(void* p);
+    void FUN_002fa138(s32 a, s32 b);
+    u8* FUN_002f4ea8(void);
+    void FUN_002f5608(void);
+    void FUN_002fa2a0(void);
+
     void FUN_002f8710(void);
     void FUN_0022f6b8(s32 a);
     void FUN_0022f6e8(s32 a);
@@ -49,7 +59,13 @@ extern "C" {
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4e70);
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4ea8);
+u8* FUN_002f4ea8(void) {
+    if (D_00520840 == 0) {
+        FUN_002f4e70(D_00520690);
+        D_00520840 = 1;
+    }
+    return D_00520690;
+}
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4EF0);
 
@@ -79,7 +95,9 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5560);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f55b0);
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5608);
+void FUN_002f5608(void) {
+    FUN_002f55b0(D_00520D10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5628);
 
@@ -331,6 +349,8 @@ __asm__("nop\n");
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa138);
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa2a0);
+void FUN_002fa2a0(void) {
+    FUN_002fa138(1, 0xFFFF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa2c0);
