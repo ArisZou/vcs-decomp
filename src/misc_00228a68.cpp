@@ -1,4 +1,9 @@
 #include "common.h"
+#include "CParticleObject.h"
+
+extern "C" {
+    void FUN_0022bf00(CParticleObject**, CParticleObject**, CParticleObject*);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_00228a68);
 
@@ -30,7 +35,32 @@ INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022bd50);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00228a68", func_0022BE20);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022be28);
+extern "C" {
+
+void FUN_0022be28(void) {
+    CParticleObject* p = D_00486F58;
+    while (p != 0) {
+        CParticleObject* next = p->m_pNext;
+        if (p->m_nRemoveTimer != 0) {
+            FUN_0022bf00(&D_00486F58, &D_00486F60, p);
+            p->m_nState = POBJECTSTATE_FREE;
+        }
+        p = next;
+    }
+
+    CParticleObject* q = D_00486F5C;
+    while (q != 0) {
+        CParticleObject* next = q->m_pNext;
+        if (q->m_nRemoveTimer != 0) {
+            FUN_0022bf00(&D_00486F5C, &D_00486F60, q);
+            q->m_nState = POBJECTSTATE_FREE;
+        }
+        q = next;
+    }
+}
+
+}
+__asm__(".word 0\n.word 0\n.word 0\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_00228a68", FUN_0022bf00);
 
