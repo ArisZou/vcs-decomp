@@ -27,6 +27,11 @@ void FUN_003179a0(void* ptr);
 void FUN_003cd710(void);
 void FUN_002f7418(void);
 void FUN_002f9e68(void);
+void* FUN_00281300(CInstanceNode* node);
+void FUN_00280f98(f32 alpha, CInstanceNode* node);
+void* FUN_002bd148(int size);
+void FUN_00474098(void* p, int type);
+void* FUN_0018f440(CScriptedEffect* self);
 
 }
 
@@ -85,9 +90,17 @@ extern "C" void FUN_0018ec98(CInstanceList* self, f32 alpha) {
 
 INCLUDE_ASM("asm/nonmatchings/misc_0018e540", func_0018ECC0);
 
-INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018ecd0);
+extern "C" void FUN_0018ecd0(CInstanceList* self, int a, int b) {
+    self->m_nParam2 = b;
+    self->m_nParam1 = a;
+    self->m_nState = 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018ece8);
+extern "C" void FUN_0018ece8(CInstanceList* self, int a, int b) {
+    self->m_nParam2 = b;
+    self->m_nParam1 = a;
+    self->m_nState = 1;
+}
 
 extern "C" void FUN_0018ed00(CInstanceList* self) {
     if (self)
@@ -121,8 +134,13 @@ extern "C" CScriptedEffect* FUN_0018f3a0(CScriptedEffect* self, void* obj) {
     return self;
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018f3b0);
+extern "C" CScriptedEffect* FUN_0018f3b0(CScriptedEffect* self, f32 value) {
+    self->m_fUnk78 = value;
+    void* obj = FUN_0018f440(self);
+    if (obj)
+        FUN_001b4688(obj);
+    return self;
+}
 
 extern "C" void* FUN_0018f3f0(CScriptedEffect* self) {
     return &self->m_fMatrix[0];
@@ -132,7 +150,13 @@ extern "C" f32 FUN_0018f3f8(CScriptedEffect* self) {
     return self->m_fUnk7C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_0018e540", FUN_0018f400);
+extern "C" CScriptedEffect* FUN_0018f400(CScriptedEffect* self, f32 value) {
+    self->m_fUnk7C = value;
+    void* obj = FUN_0018f440(self);
+    if (obj)
+        FUN_001b4688(obj);
+    return self;
+}
 
 extern "C" void* FUN_0018f440(CScriptedEffect* self) {
     return self->m_pObject;
