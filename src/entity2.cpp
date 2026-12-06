@@ -385,18 +385,21 @@ bool FUN_003c4170(float radius, CEntity* e, float* p) {
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c4170);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// CEntity::? (logic-verified against FUN_003c42c0)
 int FUN_003c42c0(CEntity* self) {
-    if (self->m_pRwObject != NULL && (EntFlags(self) & 0x80000) != 0 && ((EntFlags(self) >> 52) & 1) == 0) {
-        return FUN_003c4318_ret(self);
+    if (self->m_pRwObject == NULL) {
+        return 0;
     }
-    return 0;
+    if ((EntFlags(self) & 0x80000) == 0) {
+        return 0;
+    }
+    if (((u32)(EntFlags(self) >> 52) & 1) != 0) {
+        return 0;
+    }
+    return FUN_003c4318_ret(self);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c42c0);
-#endif
 
+__asm__(".balign 8\n");
 #ifdef NON_MATCHING
 void FUN_003c4318(CEntity* e) {
     CVectorPad pos = BoundCentreV(e);
