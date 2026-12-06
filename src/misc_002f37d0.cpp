@@ -1,5 +1,10 @@
 #include "common.h"
 #include "misc_002f37d0.h"
+#include "CAutomobile.h"
+
+static inline f32 fabsf_c(f32 x) {
+    return __builtin_fabsf(x);
+}
 
 extern "C" {
     void FUN_002f7370(void);
@@ -15,7 +20,17 @@ INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f37d0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", func_002F38C8);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_002f38d0(RenderRegisterNode* node, CVectorPad* vec0, CVectorPad* vec1) {
+    struct Quad16 { u64 lo, hi; } __attribute__((aligned(16)));
+    *(Quad16*)&node->m_vVec0 = *(Quad16*)vec0;
+    node->m_nFlags |= 1;
+    *(Quad16*)&node->m_vVec1 = *(Quad16*)vec1;
+    FUN_002f7370();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f38d0);
+#endif
 
 extern "C" void FUN_002f3908(RenderRegisterNode* node, u32 mode) {
     mode &= 0xFF;
@@ -65,17 +80,70 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f40b0);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_002f4510(f32 ratio, CDoor* door) {
+    f32 open = door->m_fOpenAngle;
+    door->m_fPrevAngle = door->m_fAngle;
+    if (fabsf_c(open) < fabsf_c(door->m_fClosedAngle))
+        open = door->m_fClosedAngle;
+    if (ratio < 1.0f) {
+        door->m_fAngle = open * ratio;
+        if (open * ratio == 0.0f) {
+            door->m_fVelAngle = 0.0f;
+            return;
+        }
+    } else {
+        door->m_fAngle = open;
+        door->m_nDoorState = 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f4510);
+#endif
 
+#ifdef NON_MATCHING
+extern "C" f32 FUN_002f4590(CDoor* door) {
+    f32 open = door->m_fOpenAngle;
+    if (fabsf_c(open) < fabsf_c(door->m_fClosedAngle))
+        open = door->m_fClosedAngle;
+    f32 ratio = 0.0f;
+    if (open != 0.0f)
+        ratio = door->m_fAngle / open;
+    return ratio;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f4590);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f45e0);
+extern "C" f32 FUN_002f45e0(CDoor* door) {
+    if (fabsf_c(door->m_fOpenAngle) < fabsf_c(door->m_fClosedAngle))
+        return door->m_fOpenAngle;
+    else
+        return door->m_fClosedAngle;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f4608);
+extern "C" f32 FUN_002f4608(CDoor* door) {
+    if (fabsf_c(door->m_fOpenAngle) < fabsf_c(door->m_fClosedAngle))
+        return door->m_fClosedAngle;
+    else
+        return door->m_fOpenAngle;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f4630);
+extern "C" bool FUN_002f4630(CDoor* door) {
+    f32 angle = door->m_fAngle;
+    return angle == FUN_002f45e0(door);
+}
 
+__asm__(".balign 8\n");
+
+#ifdef NON_MATCHING
+extern "C" bool FUN_002f4670(CDoor* door) {
+    f32 angle = fabsf_c(door->m_fAngle);
+    return fabsf_c(FUN_002f4608(door)) - 0.5f <= angle;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", FUN_002f4670);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_002f37d0", func_002F46C0);
 
