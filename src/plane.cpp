@@ -278,8 +278,9 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e00);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9E20);
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e48);
+extern "C" void* FUN_003f9e48(void* self) {
+    return self;
+}
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e50);
