@@ -1,5 +1,19 @@
 #include "common.h"
 
+extern "C" {
+void FUN_00364318(void);
+void FUN_00365758(s32, s32);
+void FUN_00365b50(s32, s32);
+void FUN_003663b0(s32, s32);
+void FUN_003e4260(void);
+void FUN_003e5a80(void);
+void FUN_003e5ad0(void);
+void FUN_002289f0(void);
+void FUN_00228a30(void);
+extern s32 D_006F3CA8[];
+extern s32 D_00488838[];
+}
+
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00360e98);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003614c8);
@@ -44,7 +58,12 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00363f90);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364318);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364360);
+extern "C" {
+void FUN_00364360(void) {
+    FUN_00364318();
+}
+}
+__asm__("nop\n");
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364380);
 
@@ -72,13 +91,29 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365560);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365758);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003657c0);
+extern "C" {
+void FUN_003657c0(void) {
+    FUN_00365758(1, 0xFFFF);
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", func_003657E0);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365800);
+extern "C" {
+void FUN_00365800(s32 type, s32 will) {
+    if ((u32)(type - 7) < 9)
+        D_00488838[type - 7] = will;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365828);
+extern "C" {
+s32 FUN_00365828(s32 type) {
+    if ((u32)(type - 7) >= 9)
+        return 0;
+    return D_00488838[type - 7];
+}
+}
+__asm__("nop\n");
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365858);
 
@@ -86,11 +121,28 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365890);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365898);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003659a8);
+extern "C" {
+void FUN_003659a8(s16 i, s32 v) {
+    D_006F3CA8[i * 7] = v;
+}
+}
+__asm__("nop\n");
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003659d0);
+extern "C" {
+void FUN_003659d0(s16 i, s32 a, s32 b) {
+    s32* g = D_006F3CA8 + i * 7;
+    g[1] = a;
+    g[2] = b;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003659f8);
+extern "C" {
+void FUN_003659f8(s16 i, s32 a, s32 b) {
+    s32* g = D_006F3CA8 + i * 7;
+    g[4] = a;
+    g[5] = b;
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365a20);
 
@@ -106,7 +158,11 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", func_00365B48);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365b50);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365bb0);
+extern "C" {
+void FUN_00365bb0(void) {
+    FUN_00365b50(1, 0xFFFF);
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365bd0);
 
@@ -133,15 +189,40 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365de8);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365e28);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365e68);
+extern "C" {
+u32 FUN_00365e68(void) {
+    FUN_003e4260();
+    return 0;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365e88);
+extern "C" {
+u32 FUN_00365e88(void) {
+    FUN_003e5a80();
+    return 0;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365ea8);
+extern "C" {
+u32 FUN_00365ea8(void) {
+    FUN_003e5ad0();
+    return 0;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365ec8);
+extern "C" {
+u32 FUN_00365ec8(void) {
+    FUN_002289f0();
+    return 0;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365ee8);
+extern "C" {
+u32 FUN_00365ee8(void) {
+    FUN_00228a30();
+    return 0;
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365f08);
 
@@ -167,7 +248,11 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366328);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003663b0);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366400);
+extern "C" {
+void FUN_00366400(void) {
+    FUN_003663b0(1, 0xFFFF);
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", func_00366420);
 
@@ -207,7 +292,11 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366d40);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366d88);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", func_00366DC8);
+extern "C" {
+u32 func_00366DC8(void) {
+    return 0;
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366dd0);
 
@@ -223,7 +312,11 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00366fc0);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00367030);
 
-INCLUDE_ASM("asm/nonmatchings/renderer2", func_00367098);
+extern "C" {
+u32 func_00367098(void) {
+    return 0;
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_003670a0);
 
