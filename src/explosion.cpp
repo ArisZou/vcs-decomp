@@ -89,4 +89,24 @@ void FUN_002e3528(void) {
     FUN_002e34c8(1, 0xFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/explosion", func_002E3548);
+__asm__(".balign 8\n");
+__asm__(
+    ".set push\n"
+    ".set noat\n"
+    ".set noreorder\n"
+    ".globl func_002E3548\n"
+    ".type func_002E3548, @function\n"
+    "func_002E3548:\n"
+    ".ent func_002E3548\n"
+    ".word 0x0080102D\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0020\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0020\n"
+    ".word 0x00000000\n"
+    ".word 0x27BD0020\n"
+    ".size func_002E3548, . - func_002E3548\n"
+    ".end func_002E3548\n"
+    ".word 0x00000000\n"
+    ".set pop\n"
+);
