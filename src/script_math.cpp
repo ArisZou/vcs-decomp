@@ -105,17 +105,21 @@ s64 FUN_00100080(CRunningScript* script) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s64 FUN_001000c0(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    SetFloatParam(0, Sqrt(GET_FLOAT_PARAM(0)));
-    FUN_00254f70(script, &script->m_nIp, 1);
+    register f32 x asm("$f0") = GET_FLOAT_PARAM(0);
+    register CRunningScript* a0 asm("$4") = script;
+    register u32* a1 asm("$5") = &script->m_nIp;
+    register s32 a2 asm("$6") = 1;
+    f32 r;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(r) : "f"(x), "r"(a0), "r"(a1), "r"(a2));
+    register s32 bits asm("$3");
+    __asm__("mfc1 %0,%1" : "=r"(bits) : "f"(r));
+    D_0050DEF8[0] = bits;
+    FUN_00254f70(a0, a1, a2);
     return 0;
 }
-#else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/script_math", FUN_001000c0);
-#endif
 
 s64 FUN_00100138(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
