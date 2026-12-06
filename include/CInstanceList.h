@@ -1,0 +1,34 @@
+#ifndef CINSTANCELIST_H
+#define CINSTANCELIST_H
+
+#include "common.h"
+
+struct CInstanceNode {
+    u8    m_pad0[0x14];     // 0x00
+    void* m_pObjectDay;     // 0x14
+    void* m_pParent;        // 0x18
+    void* m_pObjectNight;   // 0x1C
+};
+
+struct CInstanceList {
+    CInstanceList* m_pNext;        // 0x00
+    CInstanceList* m_pPrev;        // 0x04
+    u32            m_nFlags;       // 0x08
+    u32            m_nUnk0C;       // 0x0C
+    f32            m_fUnk10;       // 0x10
+    u32            m_nUnk14;       // 0x14
+    s32            m_nNumNodes;    // 0x18
+    CInstanceNode* m_pNodes;       // 0x1C
+    void*          m_pDefinition;  // 0x20
+    f32            m_fUnk24;       // 0x24
+    f32            m_fAlpha;       // 0x28
+    f32            m_fScale;       // 0x2C
+    u16            m_nUnk30;       // 0x30
+    u16            m_nUnk32;       // 0x32
+    s32            m_nState;       // 0x34
+    s32            m_nParam1;      // 0x38
+    s32            m_nParam2;      // 0x3C
+    u32            m_nUnk40;       // 0x40
+};
+
+#endif /* CINSTANCELIST_H */
