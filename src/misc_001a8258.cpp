@@ -1,5 +1,12 @@
 #include "common.h"
 
+#define REG_DMAC_0_VIF0_CHCR (*(volatile u32*)0x10008000)
+#define REG_DMAC_0_VIF0_QWC  (*(volatile u32*)0x10008020)
+#define REG_DMAC_0_VIF0_TADR (*(volatile u32*)0x10008030)
+#define REG_DMAC_CTRL        (*(volatile u32*)0x1000E000)
+#define REG_DMAC_STAT        (*(volatile u32*)0x1000E010)
+#define REG_DMAC_PCR         (*(volatile u32*)0x1000E020)
+
 extern "C" {
     void  FUN_00410648(void);
     void* FUN_00471400(void);
@@ -68,11 +75,23 @@ void FUN_001a9910(void) {
     FUN_001a99e0((volatile u32*)0x10008000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a9930);
+void FUN_001a9930(u32 tadr, u32 chcr) {
+    REG_DMAC_0_VIF0_QWC = 0;
+    REG_DMAC_0_VIF0_TADR = tadr;
+    REG_DMAC_STAT = 1;
+    REG_DMAC_0_VIF0_CHCR = chcr | 0x104;
+    __asm__ __volatile__(".set\tnoreorder\n\t.set\treorder");
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_001a8258", func_001A9970);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001a8258", FUN_001a99a0);
+void FUN_001a99a0(s32 arg) {
+    u32 ctrl = REG_DMAC_CTRL;
+    u32 pcr = REG_DMAC_PCR;
+    REG_DMAC_CTRL = ctrl | 1;
+    REG_DMAC_PCR = pcr | (1 << (arg + 0x10));
+    __asm__ __volatile__(".set\tnoreorder\n\t.set\treorder");
+}
 
 s32 FUN_001a99e0(volatile u32* p) {
     s32 n = 0;
