@@ -1,5 +1,11 @@
 #include "common.h"
 
+extern "C" {
+
+void FUN_002bd178(u32 size);
+u32 FUN_0030c984(float value);
+void FUN_0040c370(long param_1, long param_2);
+
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_00408380);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_004083b0);
@@ -74,7 +80,9 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c340);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c370);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c3b0);
+void FUN_0040c3b0(void) {
+    FUN_0040c370(1, 0xffff);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c3d0);
 
@@ -82,14 +90,32 @@ INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c400);
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c430);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c498);
+void FUN_0040c498(int param_1) {
+    FUN_002bd178(param_1 << 4);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040c4b8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040cc70);
+void FUN_0040cc70(float param_1) {
+    FUN_0030c984(param_1 * 16.0f);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040cc98);
+float FUN_0040cc98(float param_1) {
+    u32 bits = *(u32*)&param_1;
+    if (param_1 < 1.0f) {
+        return 0.0f;
+    }
+    bits = bits & ~(0x7fffff >> ((bits >> 23) + 1));
+    return *(float*)&bits;
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040cce8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_00408380", FUN_0040cdc0);
+void FUN_0040cdc0(float* a, float* b, float* out) {
+    out[0] = b[2] / a[2];
+    out[1] = b[0] - (a[0] * b[2]) / a[2];
+}
+
+}
