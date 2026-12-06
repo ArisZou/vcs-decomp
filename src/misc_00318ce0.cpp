@@ -1,10 +1,18 @@
 #include "common.h"
+#include "CVector.h"
+#include "misc_00288c80.h"
+#include "misc_00318ce0.h"
 
 extern "C" {
     extern u8 D_006EDD30[];
     extern u32 D_00486B08;
     extern s32 D_004883D8;
     extern s32 D_006F4D14;
+    extern u8 D_00673094[];
+    extern s32 D_006730A0;
+    extern CVectorPad D_006EDD70;
+    extern CVectorPad D_006EDD80;
+    extern RawWord4 D_004B6DE0;
 
     void FUN_00318cd0(void*);
     void FUN_003199a8(void);
@@ -13,17 +21,20 @@ extern "C" {
 
     void FUN_0031a148(int, int);
 
-    s32 FUN_00273a98(void*);
-    s32 FUN_00273b90(void*);
+    s32 FUN_00273a98(void*, s32*, s32*, s32*, s32*);
+    s32 FUN_00273b90(void*, s32);
     s32 FUN_00274228(void*);
     s32 FUN_00274280(void*);
     s32 FUN_00273de8(void*);
     s32 FUN_00273ef8(void*);
     s32 FUN_00273be8(void*);
+    u32 FUN_00273938(u32*);
+    void FUN_002742d0(void*);
     s32 FUN_00274598(void*, void*);
     s32 FUN_00274488(void*, void*);
     s32 FUN_004570c8(void);
-    s32 FUN_0040dc30(void);
+    void FUN_0040dc30(void);
+    void* FUN_0045ce10(void*, const void*, u32);
     s32 FUN_00452e78(void*);
     s32 FUN_00452f68(void*);
     void FUN_00452320(void);
@@ -31,10 +42,13 @@ extern "C" {
     void FUN_002738c0(void*, void*, void*, void*, void*, void*);
     s32 FUN_0031a500(void*);
     s32 func_0031A980(void);
-    void FUN_0031a988(void);
+    s32 FUN_0031a988(void);
     s32 func_0031A9C0(void);
     s32 func_0031A9F0(void);
     s32 FUN_0031aa20(void*, char*);
+    s32 FUN_0031aa70(s32, s32, s32, s32, s32, s32, s32, s32);
+    void FUN_0031a780(void*);
+    void FUN_00288cd0(StreamBufferQueue*);
 }
 
 __asm__(".balign 8\n");
@@ -125,12 +139,12 @@ extern "C" s32 FUN_0031a4a0(void) {
     return 1;
 }
 
-extern "C" s32 FUN_0031a4c0(void* p) {
-    return FUN_00273a98((char*)p + 0x48);
+extern "C" s32 FUN_0031a4c0(void* p, s32* out0, s32* out1, s32* out2, s32* out3) {
+    return FUN_00273a98((char*)p + 0x48, out0, out1, out2, out3);
 }
 
-extern "C" s32 FUN_0031a4e0(void* p) {
-    return FUN_00273b90((char*)p + 0x48);
+extern "C" s32 FUN_0031a4e0(void* p, s32 n) {
+    return FUN_00273b90((char*)p + 0x48, n);
 }
 
 extern "C" s32 FUN_0031a500(void* p) {
@@ -156,8 +170,14 @@ extern "C" s32 FUN_0031a550(void* p, s32 v) {
     return old;
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_00318ce0", FUN_0031a560);
+extern "C" void FUN_0031a560(void* p, s64 src, s64 dst, s32 size, s32 flag) {
+    StreamDmaPacket packet;
+    packet.m_nSrc = src;
+    packet.m_nDst = dst;
+    packet.m_nSize = size - *(s32*)((char*)p + 0x48);
+    packet.m_nFlag = flag;
+    FUN_00274488((void*)(D_00486B08 + 0x672FC8), &packet);
+}
 
 extern "C" s32 FUN_0031a5a8(void* p) {
     return FUN_00274280((char*)p + 0x48);
@@ -187,8 +207,11 @@ extern "C" s32 func_0031A980(void) {
     return 1;
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_00318ce0", FUN_0031a988);
+extern "C" s32 FUN_0031a988(void) {
+    FUN_0040dc30();
+    FUN_00273be8((void*)(D_00486B08 + 0x672FC8));
+    return 1;
+}
 
 extern "C" s32 func_0031A9C0(void) {
     FUN_00273de8((void*)(D_00486B08 + 0x672FC8));
