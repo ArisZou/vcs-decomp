@@ -21,13 +21,18 @@ class CRunningScript {
 public:
     u8 pad00[0x10];
     u32 m_nIp;
-    u8 pad14[0x1F2];
+    u32 m_anStack[16];
+    s32 m_anLocalVariables[108];
+    u16 m_nStackPointer;
     u16 m_nAndOrState;
-    u8 pad208;
+    u8 m_bIsActive;
     u8 m_bCondResult;
     u8 m_bIsMissionScript;
     u8 pad20B;
     u8 m_bNotFlag;
+    u8 pad20D[2];
+    char m_abScriptName[8];
+    u8 m_bMissionFlag;
 
     inline void UpdateCompareFlag(bool flag) {
         if (m_bNotFlag) {

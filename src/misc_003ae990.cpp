@@ -10,14 +10,22 @@ static inline f32 AbsF(f32 x) {
 extern "C" {
     extern s32 D_0048741C;
     extern s32 D_004CD3D4;
+    extern s32 D_004CD3D8;
+    extern u8 D_004CD3E7;
+    extern void* D_004CD3C4;
+    extern void* D_004CD3C8;
+    extern f32 D_004CD110;
     extern s32 D_0050DEF8[];
     extern u8 D_0050C970[];
 
     void* FUN_00255168(CRunningScript* script, u32* pIp, s16 type);
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
-    void* FUN_00255950(u32 ip);
+    void* FUN_00255950(s32 ip);
     void FUN_00256180(void* script);
     void FUN_00253f98(void* self, void* param2, s32 param3);
+    void FUN_002558f0(CRunningScript* script, void* list);
+    void FUN_00255928(CRunningScript* script, void* list);
+    void FUN_0045db48(char* dst, const char* src, s32 len);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003ae990);
 
@@ -100,43 +108,150 @@ int func_003B1170(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1178);
+s64 FUN_003b1178(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] < 0) {
+        script->m_nIp = D_004CD3D8 - D_0050DEF8[0];
+    } else {
+        script->m_nIp = D_0050DEF8[0];
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b11d8);
+s64 FUN_003b11d8(CRunningScript* script) {
+    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p = D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1248);
+s64 FUN_003b1248(CRunningScript* script) {
+    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p += D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b12c0);
+s64 FUN_003b12c0(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p += *(f32*)&D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1338);
+s64 FUN_003b1338(CRunningScript* script) {
+    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p -= D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b13b0);
+s64 FUN_003b13b0(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p -= *(f32*)&D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1428);
+s64 FUN_003b1428(CRunningScript* script) {
+    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p *= D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b14a0);
+s64 FUN_003b14a0(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p *= *(f32*)&D_0050DEF8[0];
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1518);
+s64 FUN_003b1518(CRunningScript* script) {
+    s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p /= D_0050DEF8[0];
+    return 0;
+}
 
+#ifdef NON_MATCHING
+s64 FUN_003b15a0(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    *p /= *(f32*)&D_0050DEF8[0];
+    return 0;
+}
+
+s64 FUN_003b1620(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->UpdateCompareFlag(D_0050DEF8[0] > D_0050DEF8[1]);
+    return 0;
+}
+
+s64 FUN_003b16f0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->UpdateCompareFlag(D_0050DEF8[0] >= D_0050DEF8[1]);
+    return 0;
+}
+
+s64 FUN_003b17b8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->UpdateCompareFlag(*(f32*)&D_0050DEF8[0] > *(f32*)&D_0050DEF8[1]);
+    return 0;
+}
+
+s64 FUN_003b1898(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->UpdateCompareFlag(*(f32*)&D_0050DEF8[0] >= *(f32*)&D_0050DEF8[1]);
+    return 0;
+}
+
+s64 FUN_003b1978(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    script->UpdateCompareFlag(D_0050DEF8[0] == D_0050DEF8[1]);
+    return 0;
+}
+
+s64 FUN_003b1a48(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    f32 delta = *(f32*)&D_0050DEF8[0] * D_004CD110;
+    *p += delta;
+    return 0;
+}
+
+s64 FUN_003b1ad0(CRunningScript* script) {
+    f32* p = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    f32 delta = *(f32*)&D_0050DEF8[0] * D_004CD110;
+    *p -= delta;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b15a0);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1620);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b16f0);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b17b8);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1898);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1978);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1a48);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1ad0);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1b58);
+s64 FUN_003b1b58(CRunningScript* script) {
+    s32* p1 = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    f32* p2 = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    *p1 = (s32)*p2;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1bc0);
+s64 FUN_003b1bc0(CRunningScript* script) {
+    f32* p1 = (f32*)FUN_00255168(script, &script->m_nIp, 0);
+    s32* p2 = (s32*)FUN_00255168(script, &script->m_nIp, 0);
+    *p1 = (f32)*p2;
+    return 0;
+}
 
 s64 FUN_003b1c28(CRunningScript* script) {
     s32* p = (s32*)FUN_00255168(script, &script->m_nIp, 0);
@@ -149,28 +264,115 @@ s64 FUN_003b1c60(CRunningScript* script) {
     *p = AbsF(*p);
     return 0;
 }
+
+#ifdef NON_MATCHING
+s64 FUN_003b1c98(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (script->m_bCondResult) {
+        if (D_0050DEF8[0] < 0) {
+            script->m_nIp = D_004CD3D8 - D_0050DEF8[0];
+        } else {
+            script->m_nIp = D_0050DEF8[0];
+        }
+    }
+    return 0;
+}
+
+s64 FUN_003b1d00(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (!script->m_bCondResult) {
+        if (D_0050DEF8[0] < 0) {
+            script->m_nIp = D_004CD3D8 - D_0050DEF8[0];
+        } else {
+            script->m_nIp = D_0050DEF8[0];
+        }
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1c98);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1d00);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1d68);
+s64 FUN_003b1d68(CRunningScript* script) {
+    if (script->m_bMissionFlag) {
+        D_004CD3E7 = 0;
+    }
+    FUN_002558f0(script, &D_004CD3C4);
+    FUN_00255928(script, &D_004CD3C8);
+    script->m_bIsActive = 0;
+    return 1;
+}
 
+#ifdef NON_MATCHING
+s64 FUN_003b1dc0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    s32 idx = D_0050DEF8[0];
+    if (idx < 0) {
+        idx = 0;
+    }
+    CRunningScript* s = (CRunningScript*)FUN_00255950(idx);
+    FUN_00254b90(script, &script->m_nIp, 0x60, s->m_anLocalVariables);
+    return 0;
+}
+
+s64 FUN_003b1e30(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    u16 sp = script->m_nStackPointer;
+    script->m_anStack[sp] = script->m_nIp;
+    script->m_nStackPointer = sp + 1;
+    if (D_0050DEF8[0] < 0) {
+        script->m_nIp = D_004CD3D8 - D_0050DEF8[0];
+    } else {
+        script->m_nIp = D_0050DEF8[0];
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1dc0);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1e30);
+#endif
 
 s64 FUN_003b1eb0(CRunningScript* script) {
     FUN_00256180(script);
     return 0;
 }
 
+#ifdef NON_MATCHING
+s64 FUN_003b1ed0(CRunningScript* script) {
+    script->UpdateCompareFlag(true);
+    FUN_00256180(script);
+    return 0;
+}
+
+s64 FUN_003b1f58(CRunningScript* script) {
+    script->UpdateCompareFlag(false);
+    FUN_00256180(script);
+    return 0;
+}
+
+s64 FUN_003b1fe0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    u16 andOr = D_0050DEF8[0];
+    bool nonzero = andOr != 0;
+    script->m_nAndOrState = andOr;
+    if (nonzero) {
+        if (andOr < 9) {
+            script->m_bCondResult = 1;
+        } else {
+            script->m_bCondResult = 0;
+        }
+    }
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1ed0);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1f58);
-
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b1fe0);
+#endif
 
 s64 FUN_003b2048(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
@@ -193,9 +395,37 @@ s64 FUN_003b20c8(CRunningScript* script) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s64 FUN_003b2100(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    u16 sp = script->m_nStackPointer;
+    script->m_anStack[sp] = script->m_nIp;
+    script->m_nStackPointer = sp + 1;
+    script->m_nIp = D_0050DEF8[0];
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b2100);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/misc_003ae990", FUN_003b2168);
+s64 FUN_003b2168(CRunningScript* script) {
+    s32 param[4];
+    FUN_00254b90(script, &script->m_nIp, 1, param);
+    const char* name;
+    if (param[0] == 0) {
+        name = 0;
+    } else {
+        name = (const char*)(D_0048741C + param[0]);
+    }
+    FUN_0045db48(script->m_abScriptName, name, 8);
+    for (u8 i = 0; i < 8; i++) {
+        if ((u8)(script->m_abScriptName[i] - 'A') < 26) {
+            script->m_abScriptName[i] += 0x20;
+        }
+    }
+    return 0;
+}
 
 int func_003B2200(void) {
     return 0;
