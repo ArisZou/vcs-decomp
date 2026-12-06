@@ -1,5 +1,28 @@
 #include "common.h"
 
+struct lua_State;
+
+struct MatchState {
+    const char* src_init;
+    const char* src_end;
+    lua_State* L;
+    s32 level;
+    struct {
+        const char* init;
+        long len;
+    } capture[32];
+};
+
+#define CAP_UNFINISHED (-1)
+
+extern "C" {
+    const char* FUN_0019a218(lua_State*, s32, u32*);
+    void FUN_00109e80(lua_State*, f32);
+    s32 FUN_00199ea8(lua_State*, const char*, ...);
+
+    extern char D_004BBDA8[];
+    extern char D_004BBDC0[];
+
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a6cc8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a6db8);
@@ -42,7 +65,10 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8270);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8328);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8398);
+    long FUN_003a8398(long pos, u32 len) {
+        return (pos >= 0) ? pos : (long)len + pos + 1;
+    }
+    __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a83b8);
 
@@ -60,9 +86,19 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8860);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8880);
 
-INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a88f0);
+    s32 FUN_003a88f0(MatchState* ms, s32 l) {
+        l -= '1';
+        if (l < 0 || l >= ms->level || ms->capture[l].len == CAP_UNFINISHED)
+            return FUN_00199ea8(ms->L, D_004BBDA8);
+        return l;
+    }
 
-INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a8950);
+    s32 FUN_003a8950(MatchState* ms) {
+        s32 level = ms->level;
+        for (level--; level >= 0; level--)
+            if (ms->capture[level].len == CAP_UNFINISHED) return level;
+        return FUN_00199ea8(ms->L, D_004BBDC0);
+    }
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003a89b0);
 
@@ -123,3 +159,4 @@ INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003aa4c8);
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003aa598);
 
 INCLUDE_ASM("asm/nonmatchings/misc_003a6cc8", FUN_003aa5b8);
+}
