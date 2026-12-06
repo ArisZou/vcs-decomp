@@ -33,7 +33,16 @@ INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171878);
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00171E88);
 
-INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00171e98);
+float FUN_00171e98(u32 param_1, int param_2, int param_3, int param_4) {
+    u32 uVar1 = param_1 & ((1 << (param_3 + param_4)) - 1);
+    float fVar2 = (float)uVar1;
+
+    fVar2 = fVar2 / (float)(1 << param_4);
+    if (param_2 != 0 && (((param_1 >> (param_3 + param_4)) & 1) != 0)) {
+        fVar2 = -fVar2;
+    }
+    return fVar2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", func_00171F18);
 
@@ -50,7 +59,22 @@ INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00172178);
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_001721f8);
 
-INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174578);
+u32 FUN_00174578(u32 param_1, u8* param_2, int param_3) {
+    if ((((int)param_1 < 0xb) || (param_1 == 0xc)) || (param_1 == 0xd)) {
+        if ((param_3 != 0) && ((param_1 - 4) < 2) && ((*(u32*)(param_2 + 0xc) & 0x8000) != 0)) {
+            return param_1 + 8;
+        }
+        return param_1;
+    } else if (param_1 == 0xe) {
+        if (param_3 != 0) {
+            return *(u32*)(param_2 + 8) & 0x7f;
+        }
+        return 0xff;
+    } else {
+        return (param_1 != 0xf) ? 0xb : 0xff;
+    }
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00174600);
 
