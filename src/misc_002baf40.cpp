@@ -1,5 +1,23 @@
 #include "common.h"
 
+extern "C" {
+    extern u8 D_0051D6A0[];
+    extern u32 D_0051D7CC;
+    extern u32 D_00488018;
+    extern u8 D_74DF54[];
+    extern u8 D_1FE0000[];
+
+    void FUN_002bb5b8(u32, u32);
+    void FUN_002bb740(void*);
+    void* FUN_002bb6a0(void*);
+    void FUN_002bb6f8(void*, u32);
+    void FUN_002bb768(void*, void*, u32, u32);
+    void* FUN_002bc730(void*, s32);
+    void FUN_002bc9f8(void*, void*);
+    void* FUN_002bc890(void*, u32, u32);
+    void FUN_0045cfb8(void*, s32, s32);
+}
+
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002baf40);
 
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002baf78);
@@ -12,13 +30,32 @@ INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb390);
 
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb5b8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb638);
+extern "C" void FUN_002bb638(void) {
+    FUN_002bb5b8(1, 0xFFFF);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb658);
+extern "C" void* FUN_002bb658(void) {
+    if (D_0051D7CC == 0) {
+        FUN_002bb6a0(&D_0051D6A0);
+        D_0051D7CC = 1;
+    }
+    return &D_0051D6A0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb6a0);
+extern "C" void* FUN_002bb6a0(void* self) {
+    FUN_002bb740(self);
+    if (D_00488018 == 0) {
+        D_00488018 = 1;
+        FUN_002bb6f8(D_74DF54, D_1FE0000 - D_74DF54);
+    }
+    return self;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb6f8);
+extern "C" void FUN_002bb6f8(void* start, u32 size) {
+    FUN_002bb768(FUN_002bb658(), start, size, 0x80000);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bb740);
 
@@ -104,24 +141,49 @@ INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd038);
 
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd0c8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd148);
+extern "C" void* FUN_002bd148(s32 size) {
+    return FUN_002bc730(FUN_002bb658(), size);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd178);
+extern "C" void* FUN_002bd178(s32 size) {
+    return FUN_002bc730(FUN_002bb658(), size);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd1a8);
+extern "C" void FUN_002bd1a8(void* ptr) {
+    FUN_002bc9f8(FUN_002bb658(), ptr);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd1d8);
+extern "C" void FUN_002bd1d8(void* ptr) {
+    FUN_002bc9f8(FUN_002bb658(), ptr);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd208);
+extern "C" void* FUN_002bd208(s32 size) {
+    return FUN_002bc730(FUN_002bb658(), size);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_002baf40", func_002BD238);
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd240);
+extern "C" void* FUN_002bd240(u32 a, u32 b) {
+    return FUN_002bc890(FUN_002bb658(), b, a);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd280);
+extern "C" void* FUN_002bd280(s32 num, s32 size) {
+    s32 total = num * size;
+    void* p = FUN_002bd208(total);
+    if (p) {
+        FUN_0045cfb8(p, 0, total);
+    }
+    return p;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd2d0);
+extern "C" void FUN_002bd2d0(void* unused, s32 size) {
+    FUN_002bd208(size);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd2f0);
+extern "C" void FUN_002bd2f0(void* unused, s32 a, s32 b) {
+    FUN_002bd280(a, b);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_002baf40", FUN_002bd310);
+extern "C" void FUN_002bd310(void* ptr) {
+    FUN_002bc9f8(FUN_002bb658(), ptr);
+}
