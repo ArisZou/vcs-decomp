@@ -52,22 +52,22 @@ extern "C" {
     void FUN_001c20e8(void*, u8);
 
     void FUN_001c6788(void*, u8, const char*);
-    void FUN_001c6820(void*, u8);
-    u8 FUN_001c6968(void*, u8);
-    u8 FUN_001c69a8(void*, u8);
+    void FUN_001c6820(void*, u8, s32);
+    s32 FUN_001c6968(void*);
+    s32 FUN_001c69a8(void*);
     void FUN_001c6a30(void*, u8, f32, f32, f32);
     u8 FUN_001c6bd8(void*, u8);
-    void FUN_001c6c30(void*, u8);
+    void FUN_001c6c30(void*, u8, f32, f32, f32);
     u8 FUN_001c6c68(void*, u8);
-    void FUN_001c6d78(void*, u8);
-    void FUN_001c6fa8(void*, u8);
+    void FUN_001c6d78(void*, u8, s32);
+    void FUN_001c6fa8(void*, void*);
     u8 FUN_001c7158(void*, u8);
     void FUN_001c7208(void*, u8);
 
     void FUN_00470fa8(void*);
     void FUN_002af318(void*, s32);
     void FUN_002af328(void*, s32);
-    s32 FUN_004431f8(s32, s32);
+    s64 FUN_004431f8(s64, s32);
 }
 
 extern "C" {
@@ -239,40 +239,25 @@ void FUN_002fa998(void* self, u8 slot, const char* name) {
     }
 }
 
-#ifdef NON_MATCHING
-void FUN_002fa9c8(void* self, u8 slot) {
+void FUN_002fa9c8(void* self, u8 slot, s32 a) {
     if (D_00481900 == 0) {
-        FUN_001c6820(D_00514A90, slot);
+        FUN_001c6820(D_00514A90, slot, a);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fa9c8);
-#endif
 
-#ifdef NON_MATCHING
-u8 FUN_002fa9f8(void* self, u8 slot) {
+s32 FUN_002fa9f8(void* self) {
     if (D_00481900 == 0) {
-        return FUN_001c6968(D_00514A90, slot);
+        return FUN_001c6968(D_00514A90);
     }
     return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fa9f8);
-#endif
 
-#ifdef NON_MATCHING
-u8 FUN_002faa30(void* self, u8 slot) {
+s32 FUN_002faa30(void* self) {
     if (D_00481900 == 0) {
-        return FUN_001c69a8(D_00514A90, slot);
+        return FUN_001c69a8(D_00514A90);
     }
     return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002faa30);
-#endif
 
 void FUN_002faa68(void* self, u8 slot, f32 x, f32 y, f32 z) {
     if (slot < 5 && D_00481900 == 0) {
@@ -303,16 +288,11 @@ u8 FUN_002faab0(void* self, u8 slot) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-void FUN_002faae8(void* self, u8 slot) {
+void FUN_002faae8(void* self, u8 slot, f32 a, f32 b, f32 c) {
     if (D_00481900 == 0) {
-        FUN_001c6c30(D_00514A90, slot);
+        FUN_001c6c30(D_00514A90, slot, a, b, c);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002faae8);
-#endif
 
 u8 FUN_002fab18(void* self, u8 slot) {
     if (D_00481900 == 0) {
@@ -321,27 +301,17 @@ u8 FUN_002fab18(void* self, u8 slot) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-void FUN_002fab50(void* self, u8 slot) {
+void FUN_002fab50(void* self, u8 slot, s32 b) {
     if (D_00481900 == 0) {
-        FUN_001c6d78(D_00514A90, slot);
+        FUN_001c6d78(D_00514A90, slot, b);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fab50);
-#endif
 
-#ifdef NON_MATCHING
-void FUN_002fab80(void* self, u8 slot) {
+void FUN_002fab80(void* self, void* p) {
     if (D_00481900 == 0) {
-        FUN_001c6fa8(D_00514A90, slot);
+        FUN_001c6fa8(D_00514A90, p);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fab80);
-#endif
 
 u8 FUN_002fabb0(void* self, u8 slot) {
     if (D_00481900 == 0) {
@@ -436,18 +406,13 @@ void FUN_002fae10(void* self) {
     FUN_00188f80(D_004E41E0);
 }
 
-#ifdef NON_MATCHING
 s32 FUN_002fae30(void* self, s32 val) {
-    return FUN_004431f8(val << 8, 0x134);
+    return (s32)FUN_004431f8((s64)val << 8, 0x134);
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/audio", FUN_002fae30);
-#endif
 
 #ifdef NON_MATCHING
-s8 FUN_002fae60(void* self, s32 val) {
-    return (s8)((val * 0x134) >> 8);
+s32 FUN_002fae60(void* self, s64 val) {
+    return (s32)((val * 0x134) / 256);
 }
 #else
 __asm__(".balign 8\n");
