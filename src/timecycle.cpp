@@ -481,17 +481,23 @@ void FUN_001ccf20(CTimeCycle* self) {
         }
     }
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccec0);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccf20);
+#endif
 
 void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate) {
     self->m_nExtraColour = colour;
     self->m_bExtraColourOn = 1;
-    if (immediate == 0) {
-        self->m_fExtraColourInter = 1.0f;
-    } else {
+    if (immediate != 0) {
         self->m_fExtraColourInter = 0.0f;
+    } else {
+        self->m_fExtraColourInter = 1.0f;
     }
 }
 
+#ifdef NON_MATCHING
 void FUN_001ce6c8(CTimeCycle* self, s32 fade) {
     self->m_bExtraColourOn = 0;
     if (fade == 0) {
@@ -502,17 +508,17 @@ void FUN_001ce6c8(CTimeCycle* self, s32 fade) {
     dir.y = 0.7f;
     dir.z = 1.0f;
     f32 invLen = RsqrtF(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-    dir.x *= invLen;
-    dir.y *= invLen;
-    dir.z *= invLen;
-    D_00711730 = dir;
+    D_00711730.x = dir.x * invLen;
+    D_00711730.y = dir.y * invLen;
+    D_00711730.z = dir.z * invLen;
+    D_00711730.pad = dir.pad;
 }
 
 u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) {
     CTimeCycle* tc = D_00486838;
-    s32 r = (s32)(mult1 * (tc->m_fCurrentAmbientRed_Obj + tc->m_fCurrentDirectionalRed * mult2) * 255.0f);
-    s32 g = (s32)(mult1 * (tc->m_fCurrentAmbientGreen_Obj + tc->m_fCurrentDirectionalGreen * mult2) * 255.0f);
-    s32 b = (s32)(mult1 * (tc->m_fCurrentAmbientBlue_Obj + tc->m_fCurrentDirectionalBlue * mult2) * 255.0f);
+    s32 r = (s32)((tc->m_fCurrentAmbientRed_Obj + tc->m_fCurrentDirectionalRed * mult2) * 255.0f * mult1);
+    s32 g = (s32)((tc->m_fCurrentAmbientGreen_Obj + tc->m_fCurrentDirectionalGreen * mult2) * 255.0f * mult1);
+    s32 b = (s32)((tc->m_fCurrentAmbientBlue_Obj + tc->m_fCurrentDirectionalBlue * mult2) * 255.0f * mult1);
 
     if (r < 0) r = 0;
     else if (r > 255) r = 255;
@@ -523,25 +529,20 @@ u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha)
     if (b < 0) b = 0;
     else if (b > 255) b = 255;
 
-    s32 a = minAlpha + (s32)((FUN_00443bc8(FUN_00408058(), maxAlpha - minAlpha) << 1) >> 32);
-    return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) | (a << 24);
+    return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) |
+           ((minAlpha + (s32)((FUN_00443bc8(FUN_00408058(), maxAlpha - minAlpha) << 1) >> 32)) << 24);
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce738);
+#endif
 
 void FUN_001ce880(s32 bDelete, s32 count) {
     if (count == 0xFFFF && bDelete != 0) {
-        for (s32 i = 15; i >= 0; i--) {
+        for (s32 i = 15; i != -1; i--) {
         }
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccec0);
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccf20);
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6a0);
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce738);
-INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce880);
-#endif
 
 void FUN_001ce8c0(void) {
     FUN_001ce880(1, 0xFFFF);
