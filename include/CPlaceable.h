@@ -68,6 +68,7 @@ public:
             u64 m_bFlag3 : 1;       // 0x48 bit 3
             u64 m_nRest4 : 60;
         };
+        u64 m_nFlags;            // 0x48 raw entity flags
     };
 
     CPlaceable() __asm__("FUN_003a6070");

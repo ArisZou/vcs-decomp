@@ -9,7 +9,8 @@ struct CBaseModelInfo {
     u8 pad0C[0x04];
     u8 m_type;       // 0x10
     u8 m_num2dEffects; // 0x11
-    u8 pad12[0x06];
+    u8 pad12[0x02];
+    void* m_pColModel; // 0x14
     s16 m_2dEffectsID; // 0x18
     u8 pad1A[0x04];
     s16 m_refCount;  // 0x1E
