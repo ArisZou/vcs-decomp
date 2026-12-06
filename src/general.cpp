@@ -11,6 +11,12 @@ static inline f32 DelayF(f32 x) {
     return x;
 }
 
+static inline f32 MinF(f32 a, f32 b) {
+    f32 res;
+    __asm__("min.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
 extern "C" {
     f32 FUN_0044a648(f32 y, f32 x);
     f32 FUN_0044a8e8(f32 x, f32 y);
@@ -44,28 +50,24 @@ f32 FUN_003690e0(f32 angle) {
     return angle;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop/branch diff only)
 f32 FUN_00369178(f32 angle) {
-    if (angle < -3.1415927f || angle >= 3.1415927f) {
-        if (angle < -25.0f) {
-            angle = -25.0f;
-        } else if (angle >= 25.0f) {
-            angle = 25.0f;
+    if (angle < -3.1415927f || angle >= DelayF(3.1415927f)) {
+        f32 negLimit = DelayF(-25.0f);
+        if (angle < negLimit) {
+            angle = negLimit;
+        } else {
+            angle = MinF(angle, DelayF(25.0f));
         }
         angle = FUN_0044a8e8(angle, 6.2831855f);
         if (angle < -3.1415927f) {
             angle += 6.2831855f;
         }
-        if (angle >= 3.1415927f) {
+        if (angle >= DelayF(3.1415927f)) {
             angle -= 6.2831855f;
         }
     }
     return angle;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/general", FUN_00369178);
-#endif
 
 u16 FUN_00369258(f32 x, f32 y) {
     f32 angle = FUN_0044a648(-x, y);
