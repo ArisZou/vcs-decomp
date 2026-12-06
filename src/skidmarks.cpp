@@ -65,35 +65,45 @@ void FUN_00407478(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/skidmarks", func_00407580);
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Byte-matched against ee-gcc2.95.3
 void FUN_00407590(void) {
     u32 now = D_004CD104;
+    u32 t1 = now + 2500;
+    u32 t2 = now + 5000;
+    u32 t3 = now + 10000;
+    u32 t4 = now + 20000;
     for (s32 i = 0; i < NUMSKIDMARKS; i++) {
         CSkidmark* s = &D_00712780[i];
-        if (s->m_state == 1) {
-            if (!s->m_bActive) {
+        switch (s->m_state) {
+        case 1: {
+            u8 active = s->m_bActive;
+            if (active == 0) {
                 s->m_state = 2;
                 if ((s16)s->m_numParts < 4) {
-                    s->m_fadeStart = now + 2500;
-                    s->m_fadeEnd = now + 5000;
+                    s->m_fadeStart = t1;
+                    s->m_fadeEnd = t2;
                 } else if ((s16)s->m_numParts < 9) {
-                    s->m_fadeStart = now + 5000;
-                    s->m_fadeEnd = now + 10000;
+                    s->m_fadeStart = t2;
+                    s->m_fadeEnd = t3;
                 } else {
-                    s->m_fadeStart = now + 10000;
-                    s->m_fadeEnd = now + 20000;
+                    s->m_fadeStart = t3;
+                    s->m_fadeEnd = t4;
                 }
             }
-        } else if (s->m_state == 2) {
+            break;
+        }
+        case 2:
             if (now > s->m_fadeEnd) {
                 s->m_state = 0;
             }
+            break;
         }
         s->m_bActive = 0;
     }
 }
 
+__asm__(".balign 8\n");
+#ifdef NON_MATCHING
 void FUN_004076b0(void) {
     FUN_00175198(6, 0);
     FUN_00175198(10, 1);
@@ -174,7 +184,6 @@ void FUN_004076b0(void) {
     FUN_00175198(4, 1);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_00407590);
 INCLUDE_ASM("asm/nonmatchings/skidmarks", FUN_004076b0);
 #endif
 
