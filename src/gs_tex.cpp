@@ -8,6 +8,8 @@ extern "C" {
     void FUN_00317788(void*);
     void FUN_00370480(u32, u32, u32, u32, u32, u32, u32, u32, u32);
     void FUN_003a73f8(...);
+    void FUN_002f6088(int, float*);
+    void FUN_002f7908(void);
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_0016eec8);
 
@@ -140,7 +142,17 @@ int FUN_00175400(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gs_tex", FUN_00175408);
+void FUN_00175408(int a, int b, int c, int d) {
+    float v[4];
+    v[0] = (float)a * 1.3333334f;
+    v[1] = (float)b * 1.6470588f;
+    v[3] = (float)d * 1.6470588f;
+    v[2] = (float)c * 1.3333334f;
+    FUN_002f6088(0, v);
+    FUN_002f6088(1, v);
+    FUN_002f7908();
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gs_tex", func_001754A8);
 
