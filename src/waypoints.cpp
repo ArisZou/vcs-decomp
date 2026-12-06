@@ -1,4 +1,9 @@
 #include "common.h"
+#include "waypoints.h"
+
+typedef struct {
+    u8 b[4];
+} Unaligned4;
 
 extern "C" {
 
@@ -107,15 +112,21 @@ static inline f32 Sqrt(f32 x) {
 }
 
 static inline f32 Fabs(f32 x) {
-    return x < 0.0f ? -x : x;
+    f32 res;
+    __asm__("abs.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
 }
 
 static inline f32 MinF(f32 a, f32 b) {
-    return a < b ? a : b;
+    f32 res;
+    __asm__("min.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
 }
 
 static inline f32 MaxF(f32 a, f32 b) {
-    return a > b ? a : b;
+    f32 res;
+    __asm__("max.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
 }
 
 // Forward declarations for internal functions
@@ -259,21 +270,18 @@ void FUN_00356808(void* param_1, u8* param_2, s32 param_3) {
     u8* p160 = *(u8**)(param_2 + 0x160);
     u8* p78 = *(u8**)(p160 + 0x78);
     if (p78 == NULL) {
-        u32 tmp1[4];
+        Unaligned4 tmp1 = *(Unaligned4*)(p160 + 10);
         u8 tmp2[16];
-        tmp1[0] = *(u32*)(p160 + 10);
-        p78 = (u8*)FUN_0038e9f8(p160, tmp1, tmp2);
-        *(u8**)(p160 + 0x78) = p78;
+        *(u8**)(p160 + 0x78) = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
         p160[4] = tmp2[0];
+        p78 = *(u8**)(p160 + 0x78);
     }
     f32 cur = *(f32*)(param_2 + 0x178);
     f32 target = Fabs(*(f32*)(p78 + 0xb8));
     if (cur < target) {
-        cur += 0.09f;
-        cur = MinF(cur, target);
+        cur = MinF(target, cur + 0.09f);
     } else {
-        cur -= 0.07f;
-        cur = MaxF(cur, target);
+        cur = MaxF(target, cur - 0.07f);
     }
     *(f32*)(param_2 + 0x178) = cur;
 }
@@ -367,39 +375,27 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003589b0);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358d18);
 
-#ifdef NON_MATCHING
 s32 FUN_00358fe8(void* param_1, s32* param_2) {
     s16 model = *(s16*)(*(u8**)&param_2[3] + 0x56);
-    if (model < 0xc3) {
-        if (model < 0xc1) {
-            if (model < -0x3a5) {
-                if (model < -0x3a7 && model != -0x3e0) {
-                    return 0;
-                }
-            } else if (model != 0xbf) {
-                return 0;
-            }
-        }
-    } else if (model != 0xdb) {
-        if (model < 0xdc) {
-            if (model != 0xcc && model != 0xcf) {
-                return 0;
-            }
-        } else if (model != 0xea) {
-            if (model < 0xeb) {
-                if (model != 0xe3) {
-                    return 0;
-                }
-            } else if (model != 0xf4) {
-                return 0;
-            }
-        }
+    switch (model) {
+    case -0x3e0:
+    case -0x3a7:
+    case -0x3a6:
+    case 0xbf:
+    case 0xc1:
+    case 0xc2:
+    case 0xcc:
+    case 0xcf:
+    case 0xdb:
+    case 0xe3:
+    case 0xea:
+    case 0xf4:
+        return 1;
+    default:
+        return 0;
     }
-    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358fe8);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void* FUN_003590a8(void* param_1) {
@@ -516,28 +512,26 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", func_0035ABD0);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035abd8);
 
-#ifdef NON_MATCHING
 void FUN_0035ae48(u16* param_1) {
-    u32 i = 0;
-    do {
-        f32* pf = (f32*)((u8*)param_1 + i * 4 + 0x104);
-        f32 val = *pf;
-        if (val <= 0.0f) {
-            *param_1 = (u16)i;
+    CWaypointTrail* trail = (CWaypointTrail*)param_1;
+    u8* pf = (u8*)trail->timer;
+    for (u16 i = 0; i < 0x20; i++) {
+        f32* pTimer = (f32*)(pf + i * 4);
+        f32 val = *pTimer;
+        if (val > 0.0f) {
+            if (val > D_004CD110) {
+                *pTimer = val - D_004CD110;
+            } else {
+                *pTimer = 0.0f;
+                trail->count = i;
+                return;
+            }
+        } else {
+            trail->count = i;
             return;
         }
-        if (val <= D_004CD110) {
-            *pf = 0.0f;
-            *param_1 = (u16)i;
-            return;
-        }
-        *pf = val - D_004CD110;
-        i = (i + 1) & 0xffff;
-    } while (i <= 0x1f);
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035ae48);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_0035aeb8(u16* param_1, u8* param_2) {
