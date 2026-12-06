@@ -9,19 +9,17 @@ extern "C" {
 
     void FUN_001e8060(s32 arg0, s32 arg1);
 
-#ifdef NON_MATCHING
-    // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     void FUN_001e8060(s32 arg0, s32 arg1) {
         if (arg1 == 0xFFFF && arg0 != 0) {
+            register char* nameA asm("$7") = D_004AAC00;
+            register char** cmdTable asm("$3") = D_0072A590;
+            register char* nameB asm("$4") = D_004AAC10;
             D_004EFBF8 = 0x15;
             D_004EFC00 = 0x16;
-            D_0072A590[0x16] = D_004AAC10;
-            D_0072A590[0x15] = D_004AAC00;
+            cmdTable[0x15] = nameA;
+            cmdTable[0x16] = nameB;
         }
     }
-#else
-    INCLUDE_ASM("asm/nonmatchings/camera_scripts", FUN_001e8060);
-#endif
 
     void FUN_001e80b0(void) {
         FUN_001e8060(1, 0xFFFF);
