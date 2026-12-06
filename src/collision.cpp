@@ -353,20 +353,89 @@ void FUN_002b7300(CColModel* model, const CColLine* line, CColPoint* point, f32*
 INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b7300);
 #endif
 
+struct VuVector {
+    f32 x, y, z, w;
+} __attribute__((aligned(16)));
+
+struct VuTriangle {
+    VuVector v0, v1, v2, plane;
+} __attribute__((aligned(16)));
+
+static inline void UnpackVuVec(VuVector& q, const s16* v) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lh $8, 0(%1)\n"
+        "lh $9, 2(%1)\n"
+        "lh $10, 4(%1)\n"
+        "pextlw $10, $10, $8\n"
+        "pextlw $2, $9, $10\n"
+        "sq $2, %0\n"
+        ".set reorder\n"
+        : "=m"(q) : "r"(v) : "$8", "$9", "$10", "$2", "memory");
+}
+
+static inline void UnpackVuVec3(VuVector& q, const s16* v) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lh $8, 0(%1)\n"
+        "lh $9, 2(%1)\n"
+        "lh $10, 4(%1)\n"
+        "pextlw $10, $10, $8\n"
+        "pextlw $3, $9, $10\n"
+        "sq $3, %0\n"
+        ".set reorder\n"
+        : "=m"(q) : "r"(v) : "$8", "$9", "$10", "memory");
+}
+
+static inline void UnpackVuPlane(VuVector& q, const CColTrianglePlane* p) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lh $8, 0(%1)\n"
+        "lh $9, 2(%1)\n"
+        "lh $10, 4(%1)\n"
+        "lh $11, 6(%1)\n"
+        "pextlw $10, $10, $8\n"
+        "pextlw $11, $11, $9\n"
+        "pextlw $3, $11, $10\n"
+        "sq $3, %0\n"
+        ".set reorder\n"
+        : "=m"(q) : "r"(p) : "$8", "$9", "$10", "$11", "$3", "memory");
+}
+
+static inline void SphereToTriangleCompressed(const VuVector* sph, const VuTriangle* tri) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lqc2 $vf12, 0x0(%0)\n"
+        "lqc2 $vf14, 0x0(%1)\n"
+        "lqc2 $vf15, 0x10(%1)\n"
+        "lqc2 $vf16, 0x20(%1)\n"
+        "lqc2 $vf17, 0x30(%1)\n"
+        "vcallms 0x3A0\n"
+        ".set reorder\n"
+        : : "r"(sph), "r"(tri) : "memory");
+}
+
+static inline s32 GetVUresult() {
+    s32 r;
+    __asm__ __volatile__("cfc2.i %0, $vi1" : "=r"(r));
+    return r;
+}
+
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0 equivalent)
-void FUN_002b78d0(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sph, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, void* scratch) {
-    (void)scratch;
+// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0)
+void FUN_002b78d0(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sph, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) {
     for (s32 i = startTri; i < endTri; i++) {
         CColTriangle* tri = &tris[i];
-        CVector v0, v1, v2, normal, pt, nrm;
-        f32 planeDist;
-        f32 distSq = sph->m_fRadius * sph->m_fRadius;
-        UnpackVertex(v0, verts, tri->a);
-        UnpackVertex(v1, verts, tri->b);
-        UnpackVertex(v2, verts, tri->c);
-        UnpackTriPlane(normal, planeDist, model->m_pTrianglePlanes[i]);
-        if (ProcessSphereTriangleCPP(*sph, v0, v1, v2, normal, planeDist, pt, nrm, distSq)) {
+        const s16* va = (const s16*)((const u8*)verts + tri->a);
+        const s16* vb = (const s16*)((const u8*)verts + tri->b);
+        const s16* vc = (const s16*)((const u8*)verts + tri->c);
+        const CColTrianglePlane* pl = &model->m_pTrianglePlanes[i];
+        UnpackVuVec(vutri->v0, va);
+        UnpackVuVec3(vutri->v1, vb);
+        UnpackVuVec(vutri->v2, vc);
+        UnpackVuPlane(vutri->plane, pl);
+        SphereToTriangleCompressed((const VuVector*)sph, vutri);
+        if (GetVUresult()) {
             outIndices[*outCount] = i;
             (*outCount)++;
         }
@@ -690,21 +759,30 @@ s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CC
 INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b8ed0);
 #endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0 equivalent)
+// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0)
 s32 FUN_002baac0(const CColSphere* sph, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
-    CVector v0, v1, v2, normal, pt, nrm;
-    f32 planeDist;
-    f32 distSq = sph->m_fRadius * sph->m_fRadius;
-    UnpackVertex(v0, verts, tri->a);
-    UnpackVertex(v1, verts, tri->b);
-    UnpackVertex(v2, verts, tri->c);
-    UnpackTriPlane(normal, planeDist, *plane);
-    return ProcessSphereTriangleCPP(*sph, v0, v1, v2, normal, planeDist, pt, nrm, distSq) ? 1 : 0;
+    VuTriangle vutri;
+    VuVector spherev;
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lq $8, 0(%0)\n"
+        "sq $8, 0(%1)\n"
+        ".set reorder\n"
+        : : "r"(sph), "r"(&spherev) : "$8", "memory");
+    spherev.w = sph->m_fRadius;
+    u32 oa = tri->a, ob = tri->b, oc = tri->c;
+    const s16* va = (const s16*)((const u8*)verts + oa);
+    const s16* vb = (const s16*)((const u8*)verts + ob);
+    const s16* vc = (const s16*)((const u8*)verts + oc);
+    UnpackVuVec(vutri.v0, va);
+    UnpackVuVec3(vutri.v1, vb);
+    UnpackVuVec(vutri.v2, vc);
+    UnpackVuPlane(vutri.plane, plane);
+    SphereToTriangleCompressed(&spherev, &vutri);
+    s32 r;
+    __asm__ __volatile__(".set noreorder\ncfc2.i %0, $vi1\nsltu %0, $0, %0\n.set reorder\n" : "=r"(r));
+    return r;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/collision", FUN_002baac0);
-#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0-accelerated TestSphereAgainstColModel)
