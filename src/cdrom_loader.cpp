@@ -5,6 +5,28 @@ void* FUN_00272510();
 u32 FUN_00272628();
 u32 FUN_00272670(s32 dst, s32 size, s32 count, u32* f);
 void FUN_00178770(int param_1, u32 param_2);
+u32 FUN_002bd208(s32 size);
+void FUN_002bd310(void* p);
+u32 FUN_002bb658();
+void FUN_002bca70(u32 a, u32 b, u32 c, u32 d);
+void FUN_002bc9f8(u32 a, u32 b);
+void FUN_00272860(const char* s);
+u32 FUN_002727b0(u32 a, u32 b);
+void FUN_0010aff0(s32 a, s32 b, const char* c, s32 d);
+void FUN_00473ce0(void* p);
+void FUN_00473d78(void* p, void* q);
+void FUN_00179fd8(s32 a, s32 b);
+void FUN_0017c2b0(s32 a, s32 b);
+extern u8 D_004A5B50[];
+extern u8 D_004A5B78[];
+extern u32 D_0048A628;
+extern void* D_00487AA8;
+extern u32 D_00486118;
+void FUN_0042db40(void* p);
+u32 FUN_0024aca0();
+u32 FUN_0024b080(u32 a, u32 b);
+void FUN_0017a2e0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern u8 D_004E3440[];
 }
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_001767D8);
@@ -47,10 +69,19 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00176f48);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00177860);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00177868);
+extern "C" {
+void FUN_00177868(s32 a, s32 b, s32 c) {
+    FUN_002bd208(b * c);
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00177888);
+extern "C" {
+void FUN_00177888(s32 a, void* p) {
+    FUN_002bd310(p);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001778a8);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00177900);
@@ -132,10 +163,19 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00178930);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_001789A0);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001789b0);
+extern "C" {
+void FUN_001789b0(u32 a, u32 b, u32 c) {
+    FUN_002bca70(FUN_002bb658(), a, c, 1);
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001789f8);
+extern "C" {
+void FUN_001789f8(u32 a) {
+    FUN_002bc9f8(FUN_002bb658(), a);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00178A28);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00178A50);
@@ -146,8 +186,13 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00178A70);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00178A80);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001790d0);
+extern "C" {
+void FUN_001790d0(void) {
+    FUN_00272860((const char*)D_004A5B50);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001790f0);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00179180);
@@ -180,13 +225,18 @@ void FUN_00179208(void) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00179228);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00179230);
+extern "C" {
+void FUN_00179230(void) {
+    FUN_0010aff0(2, D_0048A628 ^ 1, (const char*)D_004A5B78, 0);
+}
+}
 
 extern "C" {
 void FUN_00179268(void) {
 }
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_00179270);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_001792a0);
@@ -213,16 +263,26 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00179b58);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_00179fd8);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a018);
+extern "C" {
+void FUN_0017a018(void) {
+    FUN_00179fd8(1, 0xFFFF);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_0017A038);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a080);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a190);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a2b0);
+extern "C" {
+void FUN_0017a2b0(s32 a, s32 b, s32 c, u32 d, u32 e, s32 f, s32 g, s32 h) {
+    FUN_0017a2e0(a, b, c, (e - d) >> 4, f, g, h);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a2e0);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017a488);
@@ -255,10 +315,21 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017aca8);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ace8);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ad48);
+extern "C" {
+bool FUN_0017ad48(u16* p, u32 val) {
+    u32 h = FUN_0024aca0();
+    return FUN_0024b080(h, *p) == val;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ad90);
+extern "C" {
+bool FUN_0017ad90(u16* p, u32 val) {
+    u32 h = FUN_0024aca0();
+    return FUN_0024b080(h, p[1]) == val;
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017add8);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ae90);
@@ -311,10 +382,20 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_0017C250);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c258);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c2b0);
+extern "C" {
+void FUN_0017c2b0(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0)
+        FUN_0042db40(D_004E3440);
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c2e0);
+extern "C" {
+void FUN_0017c2e0(void) {
+    FUN_0017c2b0(1, 0xFFFF);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", func_0017C300);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c328);
@@ -354,8 +435,13 @@ void FUN_0017c430(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c438);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c4e0);
+extern "C" {
+void FUN_0017c4e0(void) {
+    D_00486118 = 0;
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017c4f0);
 
 extern "C" {
@@ -391,11 +477,28 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017d8a8);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017de38);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017deb0);
+extern "C" {
+u32* FUN_0017deb0(u32* p) {
+    *p = 0;
+    return p;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017dec0);
+extern "C" {
+u32* FUN_0017dec0(u32* p) {
+    *p = 0;
+    return p;
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ded0);
+__asm__(".balign 8\n");
+extern "C" {
+u32* FUN_0017ded0(u32* p) {
+    *p = 0;
+    FUN_0017dec0(p + 4);
+    return p;
+}
+}
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017df00);
 
@@ -445,8 +548,17 @@ INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ee68);
 
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017eeb8);
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ef10);
+extern "C" {
+void FUN_0017ef10(void) {
+    FUN_00473ce0(D_00487AA8);
+}
+}
 
-INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ef38);
+extern "C" {
+void FUN_0017ef38(void* p) {
+    FUN_00473d78(D_00487AA8, p);
+}
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cdrom_loader", FUN_0017ef60);
