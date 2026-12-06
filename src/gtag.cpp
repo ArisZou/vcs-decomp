@@ -48,7 +48,7 @@ extern "C" {
     void FUN_002bc9f8(void* heap, void* ptr);
     void* FUN_002206f0(void* path);
     s32 FUN_00220750(void* file);
-    void FUN_00220778(void* file, void* dst, s32 size);
+    s32 FUN_00220778(void* file, void* dst, s32 size);
     void FUN_00220710(void* file);
     void FUN_0021fa38(void* buf, void* src, s32 size, s32 arg);
     void* FUN_00324a50(void* hdr, void* buf, s32 flag);
@@ -88,8 +88,6 @@ extern "C" {
     void FUN_003f3a80(void* a);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only: 2 swapped daddu at 0x80/0x84)
 extern "C" s32 FUN_003321f0(void) {
     GtagHeader hdr;
     void* buf = FUN_002bc730(FUN_002bb658(), 0x68B000);
@@ -189,9 +187,6 @@ extern "C" s32 FUN_003321f0(void) {
     FUN_003f3a80(table[53]);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/gtag", FUN_003321f0);
-#endif
 
 extern "C" s32 FUN_003325f0(void) {
     void* buf = D_00488788;
