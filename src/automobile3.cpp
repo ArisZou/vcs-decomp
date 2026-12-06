@@ -1,5 +1,7 @@
 #include "common.h"
 
+#ifdef NON_MATCHING
+
 extern "C" {
     extern u8 D_00514A90[];
     s32 FUN_001c2d08(void* mgr);
@@ -3615,3 +3617,130 @@ INCLUDE_ASM("asm/nonmatchings/automobile3", func_00166AD8);
 #endif
 
 } // extern "C"
+
+#else
+
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015dc50);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015ddc8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015df40);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e0b8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e230);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e3a8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e520);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e698);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e7f8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e8c8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015e998);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015ea70);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015ebe8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015ed60);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015eed8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f028);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f1a0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f318);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f490);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f608);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f780);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_0015F850);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f868);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015f940);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015fa10);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015fae0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015fc58);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015fdd0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_0015fea0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160018);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00160190);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160198);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160268);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001603e0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160540);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160610);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160788);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00160900);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160908);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001609c0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160a40);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160b10);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160be0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160cb0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160d80);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160e50);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00160f28);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001610a0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161218);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161270);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001612c8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161320);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161378);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161448);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161518);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001615e8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001616b8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161788);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161858);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161928);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_001619F8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00161B70);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161ce8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161db8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161e88);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00161f50);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162018);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001620e8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001621b8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162288);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162358);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00162430);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162438);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001625e0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162760);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001628e0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162a28);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162bc0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162d68);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00162ef8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163058);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163208);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001633b0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163548);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001636b0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163780);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001638f8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163a70);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163be8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163d60);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00163ed8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164050);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001641c8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164340);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001644b8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00164630);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001647a8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164920);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164a98);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164c00);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164d78);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00164ef0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165068);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001651e0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165330);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001654a8);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165620);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165798);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165910);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165a88);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165c00);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00165d78);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00165EF0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00166068);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001661e0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00166358);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001664d0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00166648);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_001667c0);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00166938);
+INCLUDE_ASM("asm/nonmatchings/automobile3", FUN_00166a08);
+INCLUDE_ASM("asm/nonmatchings/automobile3", func_00166AD8);
+
+#endif

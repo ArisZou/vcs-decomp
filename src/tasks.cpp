@@ -3718,6 +3718,7 @@ u32 FUN_0021a9e8(u64 _a0, u64 _a1)
   return 1;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a9e8);
 #endif
 #ifdef NON_MATCHING
@@ -6953,6 +6954,7 @@ void FUN_00220730(u64 _a0, u64 _a1)
   return;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00220730);
 #endif
 void FUN_00220750(s32 _a0, u64 _a1)
@@ -6960,6 +6962,7 @@ void FUN_00220750(s32 _a0, u64 _a1)
   FUN_00220e88(_a0);
   return;
 }
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00220770);
 #ifdef NON_MATCHING
 u32 FUN_00220778(u64 param_1, u64 param_2, u32 param_3)
@@ -7952,6 +7955,7 @@ s32 FUN_00224ea0(s32 param_1, u64 param_2, s32 param_3)
   }
   return 0;
 }
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", func_00224F40);
 s32 FUN_00224f48(s32 param_1, s32 param_2)
 {
@@ -9670,6 +9674,7 @@ u32 FUN_00227828(u32 * param_1, f32 * param_2, f32 * param_3)
   return uVar2;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00227828);
 #endif
 #ifdef NON_MATCHING

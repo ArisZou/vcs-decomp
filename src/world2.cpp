@@ -710,6 +710,7 @@ u16* FUN_001a7728(u16* dst, u16* src) {
     return dst;
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7778);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7930);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7B28);

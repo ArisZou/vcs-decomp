@@ -212,6 +212,7 @@ f32 FUN_001cce48(void* self, f32* a, f32* b) {
            D_004EA58C * b[D_004CD2A0];
 }
 
+#ifdef NON_MATCHING
 void FUN_001ccec0(CTimeCycle* self) {
     if ((self->m_fExtraColourInter != 0.0f && self->m_fExtraColourInter != 1.0f) ||
         (D_004CD124 & 0xF) == 0) {
@@ -532,6 +533,15 @@ void FUN_001ce880(s32 bDelete, s32 count) {
         }
     }
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccec0);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ccf20);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6a0);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce6c8);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce738);
+INCLUDE_ASM("asm/nonmatchings/timecycle", FUN_001ce880);
+#endif
 
 void FUN_001ce8c0(void) {
     FUN_001ce880(1, 0xFFFF);

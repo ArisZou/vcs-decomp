@@ -64,6 +64,7 @@ extern "C" {
     void FUN_00187960(void);
 }
 
+#ifdef NON_MATCHING
 // 0x001869e8: CWaterCannon::Init()
 extern "C" void FUN_001869e8(CWaterCannon* self) {
     self->m_nId = 0;
@@ -335,6 +336,13 @@ extern "C" void FUN_00187250(CWaterCannon* self) {
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_001869e8);
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186aa8);
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186cb8);
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186d30);
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00187250);
+#endif
 
 // 0x00187770: CWaterCannons::Init()
 extern "C" void FUN_00187770(void) {

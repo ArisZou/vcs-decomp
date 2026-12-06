@@ -714,6 +714,7 @@ void FUN_003ca188(CStreaming* self, u32 size) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003ca188);
 #endif
 

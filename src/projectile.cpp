@@ -667,6 +667,7 @@ void FUN_00181208(void) {
     }
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00181208);
 #endif
 

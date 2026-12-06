@@ -105,6 +105,7 @@ extern "C" void FUN_0023c6b0(void* p) {
     }
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c700);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c728);
@@ -175,6 +176,7 @@ extern "C" void FUN_0023e720(void* p) {
     FUN_002f6268(0, 0x10, p);
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e748);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_002404C8);
@@ -232,6 +234,7 @@ extern "C" bool FUN_002419f8(void* p) {
     return result;
 }
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241a18);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_00241A78);
