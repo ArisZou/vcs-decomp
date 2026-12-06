@@ -9,6 +9,12 @@ extern "C" {
     s32 FUN_003bb4a0(void* ped, s32 state);
     s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2);
     void FUN_003c11b0(void);
+
+    void FUN_003bc028(void* ped, s32 state, s16 a, s16 b);
+
+    void FUN_001d0820(void* ped);
+    void FUN_003bb408(void* ped);
+    void FUN_00392c18(void* ped, s16 a, s16 b);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
@@ -50,8 +56,43 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb670);
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bbd68);
 
-INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc028);
+void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
+    u8* p = (u8*)ped;
+    if (*(s32*)(p + 0x8C4) == 0x39) {
+        return;
+    }
+    if (*(s32*)(p + 0x8C4) == 0x3A) {
+        return;
+    }
+    {
+        if (*(s32*)(p + 0x280) == state) {
+            if (state != 0) {
+                return;
+            }
+        }
+        s32 cur = *(s32*)(p + 0x8A4);
+        if (cur != state || state != 0x1E || FUN_003c1168(ped, a, b) == 0) {
+            FUN_001d0820(ped);
+            FUN_003bb3d8(ped, 0);
+            *(u64*)(p + 0x1C8) &= 0xFFFFFF7FFFFFFFFFULL;
+            if (FUN_003bb4a0(ped, *(s32*)(p + 0x8A4)) != 0) {
+                *(s32*)(p + 0x280) = state;
+            } else {
+                if (*(s32*)(p + 0x8A4) == state) {
+                    *(s32*)(p + 0x8A4) = state;
+                } else {
+                    FUN_003bb408(ped);
+                    *(s32*)(p + 0x8A4) = state;
+                }
+            }
+            if (state == 0x1E) {
+                FUN_00392c18(ped, a, b);
+            }
+        }
+    }
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc148);
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc6c8);
