@@ -1,40 +1,136 @@
 #include "common.h"
+#include "CStream.h"
+#include "CDmaChain.h"
+
+extern "C" {
+
+extern u8* D_00486B08;
+
+void* FUN_002bd178(s32 size);
+void  FUN_002bd1d8(void* ptr);
+void  FUN_002bd1a8(void* ptr);
+u32   FUN_0045c298(...);
+void  FUN_0045cfb8(void* dst, s32 val, s32 size);
+s32   FUN_0046cbf8(s32 size);
+void  FUN_0046cce0(s32 id);
+void  FlushCache(s32 mode);
+u32   sceSifSetDma(void* desc, s32 count);
+s32   sceSifDmaStat(u32 id);
+
+s32 FUN_001eccb0(s32, s32, s32);
+void FUN_001ecd30(u32);
+void FUN_001ecd98(u32);
+void FUN_001ec668(CStream*);
+void FUN_001ec6f0(CStream*);
+void FUN_001ec780(CStream*);
+void FUN_001ecac0(s32*, s32*, s32*, s32*, CStream*, s32);
+s32  FUN_001ecb68(void*, s32, void*, s32, void*, s32, void*, s32);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec3a8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec4e8);
+void FUN_001ec4e8(CDmaChain* self, u32 flag) {
+    if (self->m_pData != 0)
+        FUN_002bd1d8(self->m_pData);
+    if (flag & 1)
+        FUN_002bd1a8(self);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", func_001EC538);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec578);
+s32 FUN_001ec578(CStream* s, void* buf, s32 len, s32 size) {
+    s->m_nState = 0;
+    s->m_nHeaderOffset = 0;
+    s->m_nReadOffset = 0;
+    s->m_nConsumed = 0;
+    s->m_nTotalRead = 0;
+    s->m_nPlayPos = 0;
+    s->m_nWritePos = 0;
+    s->m_nBufferSize = 0;
+    s->m_pBuffer = buf;
+    s->m_nLength = len;
+    s->m_nSize = size;
+    s32 handle = FUN_0046cbf8(size);
+    s->m_nChannel = handle;
+    if (handle < 0)
+        return 0;
+    handle = FUN_0046cbf8(0x800);
+    s->m_nAuxChannel = handle;
+    if (handle < 0)
+        return 0;
+    FUN_0045cfb8(D_00486B08, 0, 0x800);
+    FUN_001eccb0(s->m_nAuxChannel, (s32)D_00486B08, 0x800);
+    FUN_001ecd30(0x3FFF);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec628);
+s32 FUN_001ec628(CStream* s) {
+    FUN_0046cce0(s->m_nChannel);
+    FUN_0046cce0(s->m_nAuxChannel);
+    FUN_001ec780(s);
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec668);
+void FUN_001ec668(CStream* s) {
+    s->m_nState = 3;
+    FUN_001ecd98(0);
+    s->m_nBufferSize = (FUN_0045c298(1, 0x80E0, 0, 2, 0, 0) & 0xFFFFFF) - s->m_nChannel;
+    FUN_0045c298(1, 0x80D0, 0, 0, s->m_nAuxChannel, 0x4000, 0x800);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec6f0);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec760);
+void FUN_001ec760(CStream* s) {
+    FUN_001ec6f0(s);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec780);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec7c8);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec878);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec8f8);
+s32 FUN_001ec8f8(CStream* s) {
+    return !(s->m_nPlayPos < s->m_nSize);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec910);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecac0);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecb68);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001eccb0);
+s32 FUN_001eccb0(s32 dst, s32 src, s32 len) {
+    if (len < 1)
+        return 0;
+    u32 desc[4];
+    desc[0] = (u32)src;
+    desc[1] = (u32)dst;
+    desc[2] = (u32)len;
+    desc[3] = 0;
+    FlushCache(0);
+    u32 id = sceSifSetDma(desc, 1);
+    while (sceSifDmaStat(id) >= 0) {
+    }
+    return len;
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecd30);
+void FUN_001ecd30(u32 a) {
+    s32 i = 0;
+    do {
+        FUN_0045c298(1, 0x8010, i | 0x980, a);
+        FUN_0045c298(1, 0x8010, i | 0xA80, a);
+        i++;
+    } while (i < 2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecd98);
+void FUN_001ecd98(u32 a) {
+    FUN_0045c298(1, 0x8010, 0xF80, a);
+    FUN_0045c298(1, 0x8010, 0x1080, a);
+}
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", func_001ECDE0);
 
@@ -43,3 +139,5 @@ INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", func_001ED210);
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ed220);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", func_001ED838);
+
+}
