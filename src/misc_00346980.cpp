@@ -1,12 +1,13 @@
 #include "common.h"
 #include "RwTexture.h"
+#include "CPool.h"
 
 extern "C" {
 
 extern void* D_004887B8;
 extern f32 D_006F2B20[4];
 extern RwLLLink D_006F2B30;
-extern s32* D_00489ECC;
+extern CPool* D_00489ECC;
 extern char D_004B84B0[];
 
 RwTexture* FUN_00346b80(const char* name);
@@ -72,21 +73,13 @@ RwTexture* FUN_00346b00(RwTexDictionary* dict, s32 hash) {
 
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 RwTexture* FUN_00346b80(const char* name) {
     if (D_004887B8 != NULL) {
         RwTexture* tex = FUN_00346a80((RwTexDictionary*)D_004887B8, name);
         if (tex == NULL) {
             s32 id = FUN_003a5830(D_004B84B0);
             if (id != -1) {
-                TxdDef* def = NULL;
-                if (id >= 0) {
-                    if (id < D_00489ECC[2]) {
-                        if ((*(u8*)(D_00489ECC[1] + id) & 0x80) == 0)
-                            def = (TxdDef*)(D_00489ECC[0] + id * 0x1C);
-                    }
-                }
+                TxdDef* def = D_00489ECC->GetSlot<TxdDef>(id);
                 tex = FUN_00346a80(def->texDict, name);
             }
         }
@@ -103,9 +96,6 @@ RwTexture* FUN_00346b80(const char* name) {
     }
     return NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/misc_00346980", FUN_00346b80);
-#endif
 
 void** FUN_00346c80(const char* name) {
     RwTexture* tex = FUN_00346b80(name);

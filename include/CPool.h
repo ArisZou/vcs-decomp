@@ -8,6 +8,12 @@ struct CPool {
     u8* m_byteMap;      // 0x04
     s32 m_nSize;        // 0x08
     s32 m_nFirstFree;   // 0x0C
+
+    template <class T> T* GetSlot(s32 i) {
+        if (i < 0 || i >= m_nSize || (m_byteMap[i] & 0x80))
+            return NULL;
+        return (T*)((u8*)m_pSlots + i * sizeof(T));
+    }
 };
 
 extern "C" {
