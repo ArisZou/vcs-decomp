@@ -128,7 +128,7 @@ extern "C" {
     void FUN_001aaa90(void);
     void FUN_002472b0(void*);
     void FUN_002653e0(f32);
-    void FUN_003cba50(s32);
+    s32 FUN_003cba50(s32);
     void FUN_003cb880(void);
     void FUN_003cb828(void);
     void FUN_003ab6d8(void);
@@ -200,10 +200,10 @@ extern "C" {
     void FUN_0047e9c0(void*);
     void FUN_0047ea18(void*);
     void FUN_0047ea70(void*);
-    void FUN_002bf1d8(f32, f32, f32, f32, void*);
-    void FUN_003287d8(void*, s32, s32, s32, s32);
-    void FUN_0021dbf0(const char*);
-    void FUN_0021cd20(s32, s32, s32, s32, s32, s32, s32);
+    void* FUN_002bf1d8(f32, f32, f32, f32, void*);
+    void* FUN_003287d8(void*, s32, s32, s32, s32);
+    void* FUN_0021dbf0(const char*);
+    s32 FUN_0021cd20(s32, s32, s32, s32, s32, s32, s32);
     void FUN_0021dad8(s32);
     void FUN_003b6918(u32, const char*, s32);
     void FUN_003ae720(void);
@@ -330,8 +330,6 @@ s32 FUN_003b9ae0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
 s32 FUN_003b9b60(const char* datFile) {
     FUN_0021df88();
     FUN_0045d568(D_00749110, datFile);
@@ -365,13 +363,9 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_001dd8f0();
     FUN_003da400();
     FUN_001aaa90();
-    u8* player = D_004E4910;
-    s32 i = 0;
-    do {
-        i--;
-        FUN_002472b0(player);
-        player += 0x190;
-    } while (i >= 0);
+    for (s32 i = 0; i < 1; i++) {
+        FUN_002472b0(D_004E4910 + i * 0x190);
+    }
     FUN_002653e0(120.0f);
     D_004CD424 = 500.0f;
     FUN_0021e170(D_004BCF40, D_004BCF70, 0, 0);
@@ -447,7 +441,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_0021e170(D_004BCF40, D_004BD010, 0, 0);
     FUN_00378dd8(D_006F44D0);
     FUN_0021e170(D_004BCF40, D_004BD028, 0, 0);
-    FUN_003cbe90(D_006F4500);
+    FUN_003cbe90(D_006F44D0 + 0x30);
     FUN_0021e170(D_004BCF40, D_004BD058, 0, 0);
     D_004CD614 = D_004CD118;
     FUN_002837f0(FUN_002852a8(0), 1);
@@ -455,13 +449,7 @@ s32 FUN_003b9b60(const char* datFile) {
     FUN_002fa908(D_00520D60, 1);
     return res;
 }
-#else
-__asm__(".section .text\n\t.balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003b9b60);
-#endif
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (v0 vs v1 register allocation diff only)
 s32 FUN_003ba0c8(s32 bRestart) {
     FUN_00228700(1000);
     FUN_0024c400();
@@ -533,10 +521,6 @@ s32 FUN_003ba0c8(s32 bRestart) {
     FUN_002837f0(FUN_002852a8(1), 1);
     return res;
 }
-#else
-__asm__(".section .text\n\t.balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/game", FUN_003ba0c8);
-#endif
 
 void FUN_003ba350(void) {
     FUN_002fa518(D_00520D60);
@@ -569,7 +553,7 @@ void FUN_003ba350(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
+// Logic-verified against ee-gcc2.95.3 (s6/s7/s8 GCSE register allocation diff only)
 void FUN_003ba478(void) {
     u8 rect[16];
     u8 col[16];
@@ -585,14 +569,14 @@ void FUN_003ba478(void) {
         FUN_0021dad8(1);
         FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
         FUN_0021dad8(1);
-        if (D_0048A650 == 0 && D_00489F24 == 0) {
-            for (s32 i = 0x27; i >= 0; i--) {
-                FUN_003b6918(FUN_00471400(), D_004BD078, 1);
+        if (D_0048A650 != 0 || D_00489F24 != 0) {
+            FUN_003ae720();
+            for (s32 i = 0; i < 40; i++) {
+                FUN_003b6918(FUN_00471400(), D_004BD070, 1);
             }
         } else {
-            FUN_003ae720();
-            for (s32 i = 0x27; i >= 0; i--) {
-                FUN_003b6918(FUN_00471400(), D_004BD070, 1);
+            for (s32 i = 0; i < 40; i++) {
+                FUN_003b6918(FUN_00471400(), D_004BD078, 1);
             }
         }
     }
@@ -611,21 +595,32 @@ void FUN_003ba478(void) {
             FUN_0021dad8(1);
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
             FUN_0021dad8(1);
-            for (s32 i = 0x45; i >= 0; i--) {
+            for (s32 i = 0; i < 70; i++) {
                 FUN_003b6918(FUN_00471400(), D_004BD080, 1);
             }
-        } else {
-            const char* msg = D_004BD090;
-            if (D_004CD610 != 0) {
-                D_004CD610 = 0;
-                msg = D_004BD088;
+        } else if (D_004CD610 != 0) {
+            D_004CD610 = 0;
+            FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
+            FUN_0021dad8(1);
+            FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
+            FUN_0021dad8(1);
+            for (s32 i = 0; i < 70; i++) {
+                FUN_003b6918(FUN_00471400(), D_004BD088, 1);
             }
+            FUN_0037c3f8(D_006F44D0, 0, 0, 0);
+            FUN_003ba350();
+            FUN_002f4d30();
+            FUN_002f4858();
+            FUN_003ba0c8(0);
+            D_004CD118 = 0;
+            FUN_003e5cf8();
+        } else {
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
             FUN_0021dad8(1);
             FUN_0021cd20(0, 0, 0, 0, 0, 0, 0xFF);
             FUN_0021dad8(1);
-            for (s32 i = 0x45; i >= 0; i--) {
-                FUN_003b6918(FUN_00471400(), msg, 1);
+            for (s32 i = 0; i < 70; i++) {
+                FUN_003b6918(FUN_00471400(), D_004BD090, 1);
             }
             FUN_0037c3f8(D_006F44D0, 0, 0, 0);
             FUN_003ba350();
