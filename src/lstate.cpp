@@ -11,16 +11,16 @@ extern "C" {
     void FUN_0043ebf0(lua_State* L, GCObject* o, lu_byte tt);
     void FUN_003a6a00(lua_State* L, StkId level);
 
-    static lua_State* FUN_00262ce8(lua_State* L) {
+    lua_State* FUN_00262ce8(lua_State* L) {
         lu_byte* block = (lu_byte*)luaM_malloc(L, sizeof(lua_State));
         return (lua_State*)block;
     }
 
-    static void FUN_00262d10(lua_State* L, lua_State* L1) {
+    void FUN_00262d10(lua_State* L, lua_State* L1) {
         luaM_free(L, (lu_byte*)L1, sizeof(lua_State));
     }
 
-    static void FUN_00262d30(lua_State* L1, lua_State* L) {
+    void FUN_00262d30(lua_State* L1, lua_State* L) {
         L1->stack = luaM_newvector(L, BASIC_STACK_SIZE + EXTRA_STACK, TObject);
         L1->stacksize = BASIC_STACK_SIZE + EXTRA_STACK;
         L1->top = L1->stack;
@@ -35,14 +35,14 @@ extern "C" {
         L1->end_ci = L1->base_ci + L1->size_ci;
     }
 
-    static void FUN_00262df0(lua_State* L, lua_State* L1) {
+    void FUN_00262df0(lua_State* L, lua_State* L1) {
         luaM_freearray(L, L1->base_ci, L1->size_ci, CallInfo);
         luaM_freearray(L, L1->stack, L1->stacksize, TObject);
     }
 
     INCLUDE_ASM("asm/nonmatchings/lstate", func_00262E50);
 
-    static void FUN_00262e58(lua_State* L) {
+    void FUN_00262e58(lua_State* L) {
         L->stack = NULL;
         L->stacksize = 0;
         L->errorJmp = NULL;
