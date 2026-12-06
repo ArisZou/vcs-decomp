@@ -126,21 +126,44 @@ extern "C" void FUN_00186aa8(CWaterCannon* self, s16 index) {
         FUN_00187250(self);
     }
 
-    for (s16 i = 0; i < NUM_SEGMENTPOINTS; i++) {
+    s16 i = 0;
+    while (1) {
         if (self->m_abUsed[i]) {
+            break;
+        }
+        if (++i >= NUM_SEGMENTPOINTS) {
+            self->m_nId = 0;
             return;
         }
     }
-    self->m_nId = 0;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_001869e8);
+INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186aa8);
+#endif
 
 // 0x00186cb8: CWaterCannon::Update_NewInput(CVector*, CVector*)
 extern "C" void FUN_00186cb8(CWaterCannon* self, const CVectorPad* pos, const CVectorPad* dir) {
-    self->m_avecPos[self->m_nCur] = *pos;
-    self->m_avecVelocity[self->m_nCur] = *dir;
+    CVectorPad* p = (CVectorPad*)(self->m_nCur * sizeof(CVectorPad));
+    p = (CVectorPad*)((u32)p + (u32)self);
+    p = (CVectorPad*)((u32)p + 0x10);
+    __asm__("" : "+r"(p));
+    p->x = pos->x;
+    p->y = pos->y;
+    p->z = pos->z;
+    p->pad = pos->pad;
+    CVectorPad* v = (CVectorPad*)(self->m_nCur * sizeof(CVectorPad));
+    v = (CVectorPad*)((u32)v + (u32)self);
+    v = (CVectorPad*)((u32)v + 0x110);
+    __asm__("" : "+r"(v));
+    v->x = dir->x;
+    v->y = dir->y;
+    v->z = dir->z;
+    v->pad = dir->pad;
     self->m_abUsed[self->m_nCur] = 1;
 }
 
+#ifdef NON_MATCHING
 // 0x00186d30: CWaterCannon::Render()
 extern "C" void FUN_00186d30(CWaterCannon* self) {
     FUN_00175198(6, 0);
@@ -337,9 +360,6 @@ extern "C" void FUN_00187250(CWaterCannon* self) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_001869e8);
-INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186aa8);
-INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186cb8);
 INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00186d30);
 INCLUDE_ASM("asm/nonmatchings/watercannon", FUN_00187250);
 #endif
