@@ -294,7 +294,7 @@ extern "C" {
     void FUN_0016c020(void);
     C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
     C3dMarker* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod);
-    C3dMarker* FUN_0016ec68(u32 oldId, u32 newId);
+    C3dMarker* FUN_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active);
     void FUN_0016ed30(s32 initialize_p, s32 priority);
     void FUN_0016eea0(void);
 }
@@ -1055,17 +1055,14 @@ extern "C" void FUN_00169cc0(void) {
 #ifdef NON_MATCHING
 extern "C" void FUN_00169d18(void) {
     bool bRenderStateSet = false;
-    for (s32 i = 3; i >= 0; i--) {
+    for (s32 i = 0; i < 4; i++) {
         if (D_004DE7D0[i].m_id != 0) {
             if (!bRenderStateSet) {
                 FUN_00175198(6, 0);
                 bRenderStateSet = true;
                 FUN_00175198(10, 1);
                 FUN_00175198(0xB, 1);
-                u32 r = *(u32*)(D_00486838 + 0x32D4);
-                u32 g = *(u32*)(D_00486838 + 0x32D8);
-                u32 b = *(u32*)(D_00486838 + 0x32DC);
-                FUN_00175198(0xC, (b << 16) | 0xFF000000 | (g << 8) | r);
+                FUN_00175198(0xC, (*(u32*)(D_00486838 + 0x32DC) << 16) | 0xFF000000 | (*(u32*)(D_00486838 + 0x32D8) << 8) | *(u32*)(D_00486838 + 0x32D4));
                 FUN_00175198(8, 5);
                 FUN_00175198(9, 6);
                 FUN_00175198(1, 0);
@@ -1081,6 +1078,10 @@ extern "C" void FUN_00169d18(void) {
         FUN_0023e720(1);
     }
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169d18);
+#endif
 
 extern "C" void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2) {
     (void)a;
@@ -1089,8 +1090,14 @@ extern "C" void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVe
             D_004DE7D0[i].m_red = r;
             D_004DE7D0[i].m_green = g;
             D_004DE7D0[i].m_blue = b;
-            D_004DE7D0[i].m_pos1[0] = *p1;
-            D_004DE7D0[i].m_pos2[0] = *p2;
+            D_004DE7D0[i].m_pos1[0].x = p1->x;
+            D_004DE7D0[i].m_pos1[0].y = p1->y;
+            D_004DE7D0[i].m_pos1[0].z = p1->z;
+            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
+            D_004DE7D0[i].m_pos2[0].x = p2->x;
+            D_004DE7D0[i].m_pos2[0].y = p2->y;
+            D_004DE7D0[i].m_pos2[0].z = p2->z;
+            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
             D_004DE7D0[i].m_isValid[0] = 1;
             return;
         }
@@ -1101,16 +1108,24 @@ extern "C" void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVe
             D_004DE7D0[i].m_red = r;
             D_004DE7D0[i].m_green = g;
             D_004DE7D0[i].m_blue = b;
-            D_004DE7D0[i].m_pos1[0] = *p1;
-            D_004DE7D0[i].m_pos2[0] = *p2;
+            D_004DE7D0[i].m_pos1[0].x = p1->x;
+            D_004DE7D0[i].m_pos1[0].y = p1->y;
+            D_004DE7D0[i].m_pos1[0].z = p1->z;
+            D_004DE7D0[i].m_pos1[0].pad = p1->pad;
+            D_004DE7D0[i].m_pos2[0].x = p2->x;
+            D_004DE7D0[i].m_pos2[0].y = p2->y;
+            D_004DE7D0[i].m_pos2[0].z = p2->z;
+            D_004DE7D0[i].m_pos2[0].pad = p2->pad;
             D_004DE7D0[i].m_isValid[0] = 1;
-            D_004DE7D0[i].m_isValid[1] = 0;
-            D_004DE7D0[i].m_isValid[2] = 0;
+            for (s32 j = 1; j < 3; j++) {
+                D_004DE7D0[i].m_isValid[j] = 0;
+            }
             return;
         }
     }
 }
 
+#ifdef NON_MATCHING
 extern "C" void FUN_00169f88(CRegisteredMotionBlurStreak* streak) {
     bool anyValid = false;
     for (s32 i = 2; i >= 1; i--) {
@@ -1126,7 +1141,12 @@ extern "C" void FUN_00169f88(CRegisteredMotionBlurStreak* streak) {
         streak->m_id = 0;
     }
 }
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169f88);
+#endif
 
+#ifdef NON_MATCHING
 extern "C" void FUN_0016a048(CRegisteredMotionBlurStreak* streak) {
     for (s32 i = 0; i < 2; i++) {
         if (streak->m_isValid[i] != 0 && streak->m_isValid[i + 1] != 0) {
@@ -1178,12 +1198,6 @@ extern "C" void FUN_0016a048(CRegisteredMotionBlurStreak* streak) {
 }
 #else
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169d18);
-
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169e48);
-
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_00169f88);
-
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016a048);
 #endif
 
@@ -1573,7 +1587,7 @@ extern "C" s32 FUN_0016b9b8(f32 size, f32 pulseFraction, C3dMarker* marker, u32 
     marker->m_a = a;
     marker->m_nPulsePeriod = pulsePeriod;
     marker->m_fPulseFraction = pulseFraction;
-    marker->m_nRotateRate = rotateRate;
+    marker->m_rate.m_nRotateRate = rotateRate;
     marker->m_nStartTime = D_004CD104;
     marker->m_nType = type;
     return marker->m_pAtomic != NULL;
@@ -1918,9 +1932,9 @@ extern "C" C3dMarker* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, 
             f32 factor = (pulse > 0.0f) ? 0.7f : 0.4f;
             marker->m_a = (u8)((s32)((f32)a + (f32)a * pulse * factor));
         }
-        if (marker->m_nRotateRate != 0) {
+        if (marker->m_rate.m_nRotateRate != 0) {
             CVectorPad savedPos = marker->m_Matrix.pos;
-            marker->m_Matrix.SetRotateZOnly((f32)marker->m_nRotateRate * D_004CD110 * 0.017453294f);
+            marker->m_Matrix.SetRotateZOnly((f32)marker->m_rate.m_nRotateRate * D_004CD110 * 0.017453294f);
             marker->m_Matrix.pos.x = savedPos.x;
             marker->m_Matrix.pos.y = savedPos.y;
             marker->m_Matrix.pos.z = savedPos.z;
@@ -2035,7 +2049,17 @@ extern "C" C3dMarker* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type
     return ret;
 }
 
-extern "C" C3dMarker* FUN_0016ec68(u32 oldId, u32 newId) {
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016c020);
+
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016c4b0);
+
+INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016eb38);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" C3dMarker* FUN_0016ec68(u32 oldId, u32 newId, u8 forcePos, u8 active) {
     for (s32 i = 0; i < 32; i++) {
         if (D_004E01D0[i].m_nIdentifier == oldId) {
             CVector pos;
@@ -2045,19 +2069,12 @@ extern "C" C3dMarker* FUN_0016ec68(u32 oldId, u32 newId) {
             return FUN_0016c4b0(D_004E01D0[i].m_fSize, D_004E01D0[i].m_fPulseFraction, 100.0f, newId,
                                 D_004E01D0[i].m_nType, (CVectorPad*)&pos, D_004E01D0[i].m_r, D_004E01D0[i].m_g,
                                 D_004E01D0[i].m_b, D_004E01D0[i].m_a, D_004E01D0[i].m_nPulsePeriod,
-                                D_004E01D0[i].m_nRotateRate, NULL, 0, 0);
+                                D_004E01D0[i].m_rate.m_nRotateRate, NULL, forcePos, active);
         }
     }
     return NULL;
 }
 #else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016c020);
-
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016c4b0);
-
-INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016eb38);
-
 INCLUDE_ASM("asm/nonmatchings/specialfx", FUN_0016ec68);
 #endif
 
