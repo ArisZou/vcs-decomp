@@ -1,42 +1,306 @@
 #include "common.h"
+#include "misc_00408380.h"
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316610);
+struct lua_State;
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003166d8);
+extern "C" {
+    extern const char D_004B5AB0[];
+    extern const char D_004B5AB8[];
+    extern const char D_004B5AC0[];
+    extern const char D_004B5AC8[];
+    extern const char D_004B5AD8[];
+    extern const char D_004B5AE8[];
+    extern const char D_004B5AF0[];
+    extern const char D_004B5B10[];
+    extern const char D_004B5B18[];
+    extern const char D_004B5B20[];
+    extern const char D_004B5B28[];
+    extern const char D_004B5B38[];
+    extern const char D_004B5B40[];
+    extern const char D_004B5B58[];
+    extern const char D_004B5B60[];
+    extern const char D_004B5B68[];
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316740);
+    struct GsRegPair {
+        u64 val;
+        u64 reg;
+    };
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003167c0);
+    extern void** D_0048D36C;
+    extern s32 D_00488308;
+    extern s32 D_004883C8;
+    extern s32 D_004883CC;
+    extern s32 D_004883D0;
+    extern u8 D_00520F50[];
+    extern s32 D_00520F80;
+    extern GsBuffer00520F90 D_00520F90;
+    extern GsState006EDCA0 D_006EDCA0;
+    extern u64 D_006EDCD0[];
+    extern GsRegPair D_00729510[];
+    extern f32 D_004E4878;
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316810);
+    s32 FUN_00109770(lua_State* L);
+    void FUN_00109928(lua_State* L, s32 idx);
+    s32 FUN_00109970(lua_State* L, s32 idx);
+    const char* FUN_00109c38(lua_State* L, s32 idx);
+    void* FUN_00109d48(lua_State* L, s32 idx);
+    void FUN_00109e68(lua_State* L);
+    void FUN_00109e80(lua_State* L, f32 n);
+    void FUN_00109ea0(lua_State* L, const char* s, u32 len);
+    void FUN_00109f28(lua_State* L, const char* s);
+    const char* FUN_00109fe8(lua_State* L, const char* fmt, ...);
+    void FUN_0010a068(lua_State* L, void* fn, s32 n);
+    void FUN_0010a148(lua_State* L, s32 b);
+    void FUN_0010a1e0(lua_State* L, s32 idx);
+    void FUN_0010a448(lua_State* L, s32 idx);
+    s32 FUN_0010a520(lua_State* L, s32 idx);
+    void* FUN_0010a980(lua_State* L, u32 size);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316868);
+    s32 FUN_00199ca0(lua_State* L, s32 narg, const char* extramsg);
+    s32 FUN_00199ea8(lua_State* L, const char* fmt, ...);
+    void FUN_0019a058(lua_State* L, const char* tname);
+    void* FUN_0019a088(lua_State* L, s32 ud, const char* tname);
+    const char* FUN_0019a218(lua_State* L, s32 narg, u32* len);
+    const char* FUN_0019a290(lua_State* L, s32 narg, const char* def, u32* len);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003168f0);
+    void FUN_00272268(void* addr, void* data);
+    void FUN_00272318(void);
+    void FUN_002723a0(s32, s32, s32, s32, s32, s32, s32);
+    void FUN_002723e8(s32, void*);
+    s32 FUN_00272480(s32, s32);
 
+    void FUN_002f62b8(s32, s32, s32, s32, s32, s32, s32, s32);
+    void FUN_002f6a78(s32, s32, s32, s32, s32);
+    void FUN_002f6f58(s32, s32, s32, s32);
+    f32 FUN_002f7008(f32);
+    void FUN_002f7090(void*);
+    void FUN_002f7348(void);
+    void FUN_002f7388(s32);
+
+    void FUN_003703b8(void);
+    void FUN_003703f0(void (*)(void), s32);
+    void FUN_003706c8(void);
+    u32 FUN_00370b18(void);
+    u32 FUN_00370b38(void);
+    u32 FUN_00370b70(void);
+    u32 FUN_00370b80(void);
+
+    void FUN_004037e8(void*);
+    void FUN_00403820(void*, s32);
+    void FUN_00403848(f32, s32, f32, s32, void*);
+
+    void FUN_00447548(void);
+    void FUN_00447670(s32, s32, s32, s32);
+
+    s32* FUN_0045cc80(void);
+    void* FUN_0045cfb8(void* s, s32 c, u32 n);
+    s32 FUN_0045dd10(void* f);
+    s32 FUN_0045ddc8(void* f);
+    void* FUN_0045e320(const char* filename, const char* mode);
+    s32 FUN_0045e578(void* f, const char* fmt, ...);
+    s32 FUN_0045f378(char* s, const char* fmt, ...);
+    void FUN_00460530(void (*)(void));
+    const char* FUN_00461c10(s32 errnum);
+    void FlushCache(s32 mode);
+
+    s32 FUN_003170c0(lua_State* L, void* f, s32 arg);
+    s32 FUN_00317360(lua_State* L);
+    s32 FUN_003173f8(lua_State* L, void* f, s32 arg);
+    void FUN_00317aa8(void);
+    void FUN_00317ac8(GsBuffer00520F90* buf);
+    GsBuffer00520F90* FUN_00317740(GsBuffer00520F90* buf);
+    GsState006EDCA0* FUN_00317cc0(GsState006EDCA0* state);
+    void FUN_00317ce8(GsState006EDCA0* state);
+
+s32 FUN_00316610(lua_State* L, s32 status, const char* filename) {
+    if (status) {
+        FUN_0010a148(L, 1);
+        return 1;
+    } else {
+        FUN_00109e68(L);
+        if (filename) {
+            FUN_00109fe8(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
+        } else {
+            FUN_00109fe8(L, D_004B5AB8, FUN_00461c10(*FUN_0045cc80()));
+        }
+        FUN_00109e80(L, *FUN_0045cc80());
+        return 3;
+    }
+}
+
+void** FUN_003166d8(lua_State* L, s32 findex) {
+    void** f = (void**)FUN_0019a088(L, findex, D_004B5AC0);
+    if (f == NULL) {
+        FUN_00199ca0(L, findex, D_004B5AC8);
+    }
+    return f;
+}
+
+s32 FUN_00316740(lua_State* L) {
+    void** f = (void**)FUN_0019a088(L, 1, D_004B5AC0);
+    if (f == NULL) {
+        FUN_00109e68(L);
+    } else if (*f == NULL) {
+        FUN_00109ea0(L, D_004B5AD8, 11);
+    } else {
+        FUN_00109ea0(L, D_004B5AE8, 4);
+    }
+    return 1;
+}
+
+void* FUN_003167c0(lua_State* L, s32 findex) {
+    void** f = FUN_003166d8(L, findex);
+    if (*f == NULL) {
+        FUN_00199ea8(L, D_004B5AF0);
+    }
+    return *f;
+}
+
+void** FUN_00316810(lua_State* L) {
+    void** pf = (void**)FUN_0010a980(L, 4);
+    *pf = NULL;
+    FUN_0019a058(L, D_004B5AC0);
+    FUN_0010a520(L, -2);
+    return pf;
+}
+
+s32 FUN_00316868(lua_State* L) {
+    void* f = FUN_003167c0(L, 1);
+    if (f == D_0048D36C[1] || f == D_0048D36C[2] || f == D_0048D36C[3]) {
+        return 0;
+    } else {
+        s32 ok = (FUN_0045dd10(f) == 0);
+        if (ok) {
+            *(void**)FUN_00109d48(L, 1) = NULL;
+        }
+        return ok;
+    }
+}
+
+s32 FUN_003168f0(lua_State* L) {
+    if (FUN_00109970(L, 1) == -1 && FUN_00109970(L, -10002) == 5) {
+        FUN_00109f28(L, D_004B5B10);
+        FUN_0010a1e0(L, -10002);
+    }
+    return FUN_00316610(L, FUN_00316868(L), NULL);
+}
+
+#ifdef NON_MATCHING
+s32 FUN_00316968(lua_State* L) {
+    void** f = FUN_003166d8(L, 1);
+    if (*f != NULL) {
+        FUN_00316868(L);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316968);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003169a8);
 
+#ifdef NON_MATCHING
+s32 FUN_00316a40(lua_State* L) {
+    const char* filename = FUN_0019a218(L, 1, NULL);
+    const char* mode = FUN_0019a290(L, 2, D_004B5B38, NULL);
+    void** pf = FUN_00316810(L);
+    *pf = FUN_0045e320(filename, mode);
+    return (*pf == NULL) ? FUN_00316610(L, 0, filename) : 1;
+}
+
+s32 FUN_00316ae0(lua_State* L) {
+    FUN_00199ea8(L, D_004B5B40);
+    return 0;
+}
+
+void* FUN_00316b08(lua_State* L, const char* name) {
+    FUN_00109f28(L, name);
+    FUN_0010a1e0(L, -10002);
+    return FUN_003167c0(L, -1);
+}
+
+s32 FUN_00316b48(lua_State* L, const char* f, const char* mode) {
+    if (FUN_00109970(L, 1) > 0) {
+        const char* filename = FUN_00109c38(L, 1);
+        FUN_00109f28(L, f);
+        if (filename) {
+            void** pf = FUN_00316810(L);
+            *pf = FUN_0045e320(filename, mode);
+            if (*pf == NULL) {
+                FUN_00109fe8(L, D_004B5AB0, filename, FUN_00461c10(*FUN_0045cc80()));
+                FUN_00199ca0(L, 1, FUN_00109c38(L, -1));
+            }
+        } else {
+            FUN_003167c0(L, 1);
+            FUN_00109928(L, 1);
+        }
+        FUN_0010a448(L, -10002);
+    }
+    FUN_00109f28(L, f);
+    FUN_0010a1e0(L, -10002);
+    return 1;
+}
+
+s32 FUN_00316c68(lua_State* L) {
+    return FUN_00316b48(L, D_004B5B58, D_004B5B38);
+}
+
+s32 FUN_00316c90(lua_State* L) {
+    return FUN_00316b48(L, D_004B5B10, D_004B5B60);
+}
+
+void FUN_00316cb8(lua_State* L, s32 first, s32 toclose) {
+    FUN_00109ea0(L, D_004B5AC0, 5);
+    FUN_0010a1e0(L, -10000);
+    FUN_00109928(L, first);
+    FUN_0010a148(L, toclose);
+    FUN_0010a068(L, (void*)FUN_00317360, 3);
+}
+
+s32 FUN_00316d38(lua_State* L) {
+    FUN_003167c0(L, 1);
+    FUN_00316cb8(L, 1, 0);
+    return 1;
+}
+
+s32 FUN_00316d78(lua_State* L) {
+    if (FUN_00109970(L, 1) <= 0) {
+        FUN_00109f28(L, D_004B5B58);
+        FUN_0010a1e0(L, -10002);
+        return FUN_00316d38(L);
+    } else {
+        const char* filename = FUN_0019a218(L, 1, NULL);
+        void** pf = FUN_00316810(L);
+        *pf = FUN_0045e320(filename, D_004B5B38);
+        if (*pf == NULL) {
+            FUN_00199ca0(L, 1, FUN_00461c10(*FUN_0045cc80()));
+        }
+        FUN_00316cb8(L, FUN_00109770(L), 1);
+        return 1;
+    }
+}
+
+s32 FUN_00316e58(lua_State* L, void* f) {
+    f32 d;
+    if (FUN_0045e578(f, D_004B5B68, &d) == 1) {
+        FUN_00109e80(L, d);
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316a40);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316ae0);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316b08);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316b48);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316c68);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316c90);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316cb8);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316d38);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316d78);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316e58);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00316ea8);
 
@@ -46,61 +310,221 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317000);
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003170c0);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003172e8);
+#ifdef NON_MATCHING
+s32 FUN_003172e8(lua_State* L) {
+    return FUN_003170c0(L, FUN_00316b08(L, D_004B5B58), 1);
+}
 
+s32 FUN_00317328(lua_State* L) {
+    return FUN_003170c0(L, FUN_003167c0(L, 1), 2);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003172e8);
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317328);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317360);
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003173f8);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317538);
+#ifdef NON_MATCHING
+s32 FUN_00317538(lua_State* L) {
+    return FUN_003173f8(L, FUN_00316b08(L, D_004B5B10), 1);
+}
 
+s32 FUN_00317578(lua_State* L) {
+    return FUN_003173f8(L, FUN_003167c0(L, 1), 2);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317538);
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317578);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003175b0);
 
+#ifdef NON_MATCHING
+s32 FUN_003176b8(lua_State* L) {
+    return FUN_00316610(L, FUN_0045ddc8(FUN_00316b08(L, D_004B5B10)) == 0, NULL);
+}
+
+s32 FUN_00317700(lua_State* L) {
+    return FUN_00316610(L, FUN_0045ddc8(FUN_003167c0(L, 1)) == 0, NULL);
+}
+
+GsBuffer00520F90* FUN_00317740(GsBuffer00520F90* buf) {
+    FUN_0045cfb8(buf, 0, sizeof(GsBuffer00520F90));
+    buf->unk08 = -1;
+    buf->unk14 = -1;
+    buf->unk0C = *(volatile s32*)&buf->unk08;
+    return buf;
+}
+
+void FUN_00317788(GsBuffer00520F90* buf) {
+    buf->unk1CCD00 = 0;
+    FUN_00272318();
+    FUN_002723a0(1, 1, 1, 0, 0, 0, 0);
+    FUN_003703f0(FUN_00317aa8, 0);
+}
+
+void FUN_003177e0(u64* pkt) {
+    u32 w = FUN_00370b18();
+    u32 h = FUN_00370b38();
+    u32 psm = FUN_00370b70();
+    u32 tex = FUN_00370b80();
+
+    pkt[0] = 0x70000005;
+    *(u32*)(pkt + 1) = 0;
+    pkt[6] = 0;
+    *(u32*)((u8*)pkt + 0xc) = 0x50000005;
+    pkt[2] = 0x1000000000008004ULL;
+    pkt[3] = 0xe;
+    pkt[5] = 0x50;
+    pkt[7] = 0x51;
+    pkt[9] = 0x52;
+    pkt[11] = 0x53;
+    pkt[10] = 2;
+    pkt[4] = ((u64)(psm >> 6) << 48) | ((u64)((w << 11) >> 6) << 32) |
+             ((u64)(psm >> 6) << 16) | (u64)((h << 11) >> 6);
+    pkt[8] = ((u64)tex << 32) | (u64)psm;
+    FlushCache(0);
+    FUN_002723e8(1, pkt);
+    FUN_00272480(1, 1000);
+}
+
+void FUN_00317900(void) {
+    if (D_004883CC != 0) {
+        FUN_003177e0(D_006EDCD0);
+    }
+}
+
+void FUN_00317930(void) {
+    D_004883CC = 0;
+    if (D_004883D0 != 0 || FUN_00272480(1, D_004883C8) != 1) {
+        D_004883CC = 1;
+        FUN_00447670(0, 1, 2, 0);
+        FUN_00447548();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003176b8);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317700);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317740);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317788);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003177e0);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317900);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317930);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_003179a0);
 
+#ifdef NON_MATCHING
+void FUN_00317aa8(void) {
+    FUN_00317ac8(&D_00520F90);
+}
+
+void FUN_00317ac8(GsBuffer00520F90* buf) {
+    buf->unk04++;
+}
+
+void FUN_00317ae0(GsBuffer00520F90* buf) {
+    while (*(volatile s32*)&buf->unk0C != -1) {
+        FUN_003703b8();
+    }
+    if (buf->unk08 != -1) {
+        FUN_00317930();
+    }
+}
+
+s32 FUN_00317b50(GsBuffer00520F90* buf, s32 idx) {
+    if (buf->unk08 == idx) {
+        return FUN_00272480(1, 0x20) != 1;
+    }
+    return (idx == buf->unk14) || (idx == buf->unk0C);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317aa8);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317ac8);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317ae0);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317b50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317ba8);
 
+#ifdef NON_MATCHING
+void FUN_00317c38(GsBuffer00520F90* buf) {
+    buf->unk1CCD00 = 1;
+    if (buf->unk14 == -1) {
+        s32 idx = buf->unk00 & 1;
+        buf->unk14 = idx;
+        buf->unk18 = (u32)(buf->buf[idx]);
+        buf->unk1C = (u32)(buf->buf[idx] + 0xE6670);
+    }
+}
+
+void FUN_00317c90(GsBuffer00520F90* buf, u64 reg, u64 val) {
+    s32 idx = D_00488308;
+    D_00729510[idx].reg = reg;
+    D_00729510[idx].val = val;
+    D_00488308 = idx + 1;
+}
+
+void FUN_00317ce8(GsState006EDCA0* state);
+
+GsState006EDCA0* FUN_00317cc0(GsState006EDCA0* state) {
+    FUN_00317ce8(state);
+    return state;
+}
+
+void FUN_00317ce8(GsState006EDCA0* state) {
+    FUN_0045cfb8(state, 0x88, sizeof(GsState006EDCA0));
+    state->unk1C[1] = NULL;
+    state->unk1C[0] = NULL;
+}
+
+void FUN_00317d20(void) {
+    FUN_00403820(D_00520F50, 2);
+}
+
+void FUN_00317d48(f32 x, f32 y, f32* cur) {
+    if (x != cur[0] || y != cur[1]) {
+        cur[1] = y;
+        cur[0] = x;
+        if (D_00520F80 == 0) {
+            FUN_004037e8(D_00520F50);
+            D_00520F80 = 1;
+            FUN_00460530(FUN_00317d20);
+        }
+        FUN_00403848(x, 0, y, 0, D_00520F50);
+        FUN_002f7090(D_00520F50);
+    }
+}
+
+void FUN_00317e00(GsState006EDCA0* state, u32* a, u32* b) {
+    *a = (state->unk08 != 0);
+    *b = (state->unk0C != 0);
+}
+
+void FUN_00317e20(GsState006EDCA0* state, s32 a, s32 b) {
+    if (a != state->unk08 || b != state->unk0C) {
+        state->unk08 = a;
+        u8 val = (a != 0);
+        if (b != 0) {
+            val |= 4;
+        }
+        state->unk0C = b;
+        FUN_00317c90(&D_00520F90, 8, val);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317c38);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317c90);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317cc0);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317ce8);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317d20);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317d48);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317e00);
-
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317e20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317e80);
 
@@ -108,11 +532,21 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317f10);
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00317fb8);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318128);
+void FUN_00318128(void) {
+    FUN_002f7388(0x80);
+    FUN_002f7348();
+}
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318150);
+void FUN_00318150(s32 a, s32 b) {
+    if (b == 0xffff && a != 0) {
+        FUN_00317740(&D_00520F90);
+        FUN_00317cc0(&D_006EDCA0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318190);
+void FUN_00318190(void) {
+    FUN_00318150(1, 0xffff);
+}
 
 INCLUDE_ASM("asm/nonmatchings/liolib", func_003181B0);
 
@@ -122,6 +556,10 @@ INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318528);
 
 INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318870);
 
-INCLUDE_ASM("asm/nonmatchings/liolib", FUN_00318cd0);
+u64 FUN_00318cd0(u64 a) {
+    return a;
+}
+
+} // extern "C"
 
 INCLUDE_ASM("asm/nonmatchings/liolib", func_00318CD8);
