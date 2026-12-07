@@ -1,9 +1,16 @@
 #include "common.h"
+#include "CVector.h"
+#include "CEntity.h"
 #include "waypoints.h"
 
 typedef struct {
     u8 b[4];
 } Unaligned4;
+
+typedef struct {
+    Unaligned4 v;
+    u8 pad[12];
+} Unaligned4Pad;
 
 extern "C" {
 
@@ -127,6 +134,18 @@ static inline f32 MaxF(f32 a, f32 b) {
     f32 res;
     __asm__("max.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
     return res;
+}
+
+static inline f32 LoadFpuConst(f32 v) {
+    __asm__("nop" : "+f"(v));
+    return v;
+}
+
+static inline CRadar* GetRadar(void) {
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    return (CRadar*)D_0048F548;
 }
 
 // Forward declarations for internal functions
@@ -270,8 +289,9 @@ void FUN_00356808(void* param_1, u8* param_2, s32 param_3) {
     u8* p160 = *(u8**)(param_2 + 0x160);
     u8* p78 = *(u8**)(p160 + 0x78);
     if (p78 == NULL) {
-        Unaligned4 tmp1 = *(Unaligned4*)(p160 + 10);
+        Unaligned4Pad tmp1;
         u8 tmp2[16];
+        tmp1.v = *(Unaligned4*)(p160 + 10);
         *(u8**)(p160 + 0x78) = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
         p160[4] = tmp2[0];
         p78 = *(u8**)(p160 + 0x78);
@@ -295,25 +315,23 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003573e8);
 
 #ifdef NON_MATCHING
 f32 FUN_00357658(f32 param_1, f32 param_2, void* param_3, u8* param_4, s32 param_5, u8* param_6) {
+    CVectorPad v;
     f32 fVar5 = 0.0f;
     if (param_5 == 2) {
-        fVar5 = Fabs(param_2) / *(f32*)(param_6 + 0x50);
-        param_1 = MinF(fVar5, 1.0f);
-        fVar5 = param_1;
+        fVar5 = MinF(Fabs(param_2) / *(f32*)(param_6 + 0x50), 1.0f);
     } else if (param_5 < 3) {
         if (param_5 == 1 && param_1 > 0.4f) {
-            param_1 = (param_1 - 0.4f) * 1.6666666f * 0.75f;
-            fVar5 = param_1;
+            fVar5 = (param_1 - 0.4f) * 1.6666666f * 0.75f;
         }
     } else if (param_5 == 3) {
         if (param_1 > 0.4f) {
             param_1 = (param_1 - 0.4f) * 1.6666666f;
         }
-        if (Fabs(param_2) > 0.04f) {
-            fVar5 = Fabs(param_2) / *(f32*)(param_6 + 0x50);
-            fVar5 = MinF(fVar5, 1.0f);
+        param_2 = Fabs(param_2);
+        if (param_2 > 0.04f) {
+            fVar5 = MinF(param_2 / *(f32*)(param_6 + 0x50), 1.0f);
         }
-        if (param_1 > fVar5) {
+        if (fVar5 < param_1) {
             fVar5 = param_1;
         }
     }
@@ -321,16 +339,16 @@ f32 FUN_00357658(f32 param_1, f32 param_2, void* param_3, u8* param_4, s32 param
     u8* p160 = *(u8**)(param_4 + 0x160);
     u8* p78 = *(u8**)(p160 + 0x78);
     if (p78 == NULL) {
-        u32 tmp1[4];
+        Unaligned4Pad tmp1;
         u8 tmp2[16];
-        tmp1[0] = *(u32*)(p160 + 10);
-        p78 = (u8*)FUN_0038e9f8(p160, tmp1, tmp2);
-        *(u8**)(p160 + 0x78) = p78;
+        tmp1.v = *(Unaligned4*)(p160 + 10);
+        *(u8**)(p160 + 0x78) = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
         p160[4] = tmp2[0];
+        p78 = *(u8**)(p160 + 0x78);
     }
-    f32 fVar4 = Fabs(*(f32*)(p78 + 0x78)) * 20.0f;
-    fVar4 = MinF(fVar4, 1.0f);
-    return MaxF(fVar5, fVar4);
+    v = *(CVectorPad*)(p78 + 0x70);
+    f32 fVar4 = MinF(Fabs(v.z) * 20.0f, 1.0f);
+    return MaxF(fVar4, fVar5);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357658);
@@ -338,24 +356,24 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357658);
 
 #ifdef NON_MATCHING
 f32 FUN_00357818(f32 param_1, void* param_2, u8* param_3, s32 param_4, u8* param_5) {
+    CVectorPad v;
     f32 fVar5 = 0.0f;
     if (param_4 == 2) {
-        fVar5 = Fabs(param_1) / *(f32*)(param_5 + 0x50);
-        fVar5 = MinF(fVar5, 1.0f);
+        fVar5 = MinF(Fabs(param_1) / *(f32*)(param_5 + 0x50), 1.0f);
     }
     u8* p160 = *(u8**)(param_3 + 0x160);
     u8* p78 = *(u8**)(p160 + 0x78);
     if (p78 == NULL) {
-        u32 tmp1[4];
+        Unaligned4Pad tmp1;
         u8 tmp2[16];
-        tmp1[0] = *(u32*)(p160 + 10);
-        p78 = (u8*)FUN_0038e9f8(p160, tmp1, tmp2);
-        *(u8**)(p160 + 0x78) = p78;
+        tmp1.v = *(Unaligned4*)(p160 + 10);
+        *(u8**)(p160 + 0x78) = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
         p160[4] = tmp2[0];
+        p78 = *(u8**)(p160 + 0x78);
     }
-    f32 fVar4 = Fabs(*(f32*)(p78 + 0x78)) * 20.0f;
-    fVar4 = MinF(fVar4, 1.0f);
-    return MaxF(fVar5, fVar4);
+    v = *(CVectorPad*)(p78 + 0x70);
+    f32 fVar4 = MinF(Fabs(v.z) * 20.0f, 1.0f);
+    return MaxF(fVar4, fVar5);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357818);
@@ -470,11 +488,11 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", func_00359B30);
 void FUN_00359b38(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         D_006F3BA0 = 0x34;
-        D_006F3BA8 = 0x35;
-        D_006F3BB0 = 0x36;
         D_0072A590[0x34] = D_004B8798;
-        D_0072A590[0x36] = D_004B87B8;
+        D_006F3BA8 = 0x35;
         D_0072A590[0x35] = D_004B87A8;
+        D_006F3BB0 = 0x36;
+        D_0072A590[0x36] = D_004B87B8;
     }
 }
 #else
@@ -497,7 +515,7 @@ void FUN_00359bc0(f32 param_1, f32 param_2) {
     if (D_004887E4 >= 1.0f) {
         D_004887E4 = 0.0f;
     }
-    for (s32 i = 0; i < 4 && D_00742B60[i] != 0; i++) {
+    for (s32 i = 0; D_00742B60[i] != 0 && i < 4; i++) {
         FUN_0035ae48(*(u16**)(D_00742B60[i] + 0x2cc));
     }
 }
@@ -535,47 +553,42 @@ void FUN_0035ae48(u16* param_1) {
 
 #ifdef NON_MATCHING
 void FUN_0035aeb8(u16* param_1, u8* param_2) {
+    CWaypointTrail* trail = (CWaypointTrail*)param_1;
+    CEntity* ent = (CEntity*)param_2;
     f32 distSq = D_004887E8 * D_004887E8;
-    if (*(s16*)(param_2 + 0x56) == 0xaa) {
+    if (ent->m_nModelIndex == 0xaa) {
         distSq *= 0.125f;
     }
-    if (*(f32*)(param_1 + 0x82) > 0.0f) {
-        f32 dx = *(f32*)(param_2 + 0x30) - *(f32*)(param_1 + 2);
-        f32 dy = *(f32*)(param_2 + 0x34) - *(f32*)(param_1 + 4);
-        if (dx * dx + dy * dy > distSq) {
-            u32 maxPts;
-            if ((((*(s64*)(param_2 + 0x48) << 0x1c) >> 0x20) & 0x1fU) == 0) {
-                maxPts = 0x1f;
-            } else if (*(s8*)(param_2 + 0x264) == 2) {
-                maxPts = 0x14;
-            } else {
-                maxPts = 0xf;
-            }
-            u32 count = *param_1;
-            if (count < maxPts) {
-                maxPts = count;
-            }
-            for (u32 i = maxPts; i != 0; ) {
-                u32 prev = i - 1;
-                u16* dst = param_1 + i * 4;
-                *(u32*)(dst + 2) = *(u32*)(dst - 2);
-                *(u32*)(dst + 4) = *(u32*)dst;
-                *(u32*)(param_1 + i * 2 + 0x82) = *(u32*)(param_1 + prev * 2 + 0x82);
-                i = prev & 0xffff;
-            }
-            *(u32*)(param_1 + 2) = *(u32*)(param_2 + 0x30);
-            *(u32*)(param_1 + 4) = *(u32*)(param_2 + 0x34);
-            *(f32*)(param_1 + 0x82) = D_004887EC;
-            if (*param_1 < 0x20) {
-                *param_1 = *param_1 + 1;
-            }
-        }
+    if (trail->timer[0] <= 0.0f) {
+        trail->pos[0][0] = ent->m_matrix.pos.x;
+        trail->pos[0][1] = ent->m_matrix.pos.y;
+        trail->count = 1;
+        trail->timer[0] = D_004887EC;
         return;
     }
-    *(u32*)(param_1 + 2) = *(u32*)(param_2 + 0x30);
-    *(u32*)(param_1 + 4) = *(u32*)(param_2 + 0x34);
-    *param_1 = 1;
-    *(f32*)(param_1 + 0x82) = D_004887EC;
+    f32 dx = ent->m_matrix.pos.x - trail->pos[0][0];
+    f32 dy = ent->m_matrix.pos.y - trail->pos[0][1];
+    if (dx * dx + dy * dy > distSq) {
+        s32 maxPts;
+        if (ent->m_nEntityStatus == 0) {
+            maxPts = (trail->count < 0x1f) ? (s32)trail->count : 0x1f;
+        } else if (*(u8*)(param_2 + 0x264) == 2) {
+            maxPts = (trail->count < 0x14) ? (s32)trail->count : 0x14;
+        } else {
+            maxPts = (trail->count < 0xf) ? (s32)trail->count : 0xf;
+        }
+        for (u16 i = maxPts; i != 0; i--) {
+            trail->pos[i][0] = trail->pos[i - 1][0];
+            trail->pos[i][1] = trail->pos[i - 1][1];
+            trail->timer[i] = trail->timer[i - 1];
+        }
+        trail->pos[0][0] = ent->m_matrix.pos.x;
+        trail->pos[0][1] = ent->m_matrix.pos.y;
+        trail->timer[0] = D_004887EC;
+        if (trail->count < 0x20) {
+            trail->count++;
+        }
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035aeb8);
@@ -601,10 +614,7 @@ s32 FUN_0035b098(void) {
 #ifdef NON_MATCHING
 s32 FUN_0035b0d8(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_001154c8(D_0048F548, D_0050DEF8[0], D_0050DEF8[1]);
+    GetRadar()->ChangeBlipColour(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
 #else
@@ -614,54 +624,38 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b0d8);
 #ifdef NON_MATCHING
 s32 FUN_0035b148(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115518(D_0048F548, D_0050DEF8[0], D_0050DEF8[1]);
+    GetRadar()->ChangeBlipBrightness(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b148);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0035b1b8(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 5, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
     f32 z = *(f32*)&D_0050DEF8[2];
-    if (z == -100.0f || z <= -250.0f) {
+    if (z == -100.0f || z <= LoadFpuConst(-250.0f)) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    D_0050DEF8[0] = FUN_00114f00(D_0048F548, 4, pos, D_0050DEF8[3], D_0050DEF8[4]);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    D_0050DEF8[0] = GetRadar()->SetCoordBlip(4, &pos, D_0050DEF8[3], D_0050DEF8[4]);
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b1b8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0035b310(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, D_0050DEF8[0], D_0050DEF8[1]);
+    GetRadar()->ChangeBlipDisplay(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
 #else
@@ -673,21 +667,11 @@ s32 FUN_0035b380(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1) {
-        if (D_0048F548 == NULL) {
-            FUN_00471a48();
-        }
-    } else if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_001151e0(D_0048F548, 1, D_0050DEF8[0], 0, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, blip, 3);
+    s32 blip = GetRadar()->SetEntityBlip(1, D_0050DEF8[0], 0, 3);
+    GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -701,21 +685,11 @@ s32 FUN_0035b498(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     FUN_00471788(D_00487A94, D_0050DEF8[0]);
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1) {
-        if (D_0048F548 == NULL) {
-            FUN_00471a48();
-        }
-    } else if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_001151e0(D_0048F548, 2, D_0050DEF8[0], 0, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, blip, 3);
+    s32 blip = GetRadar()->SetEntityBlip(2, D_0050DEF8[0], 0, 3);
+    GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -729,21 +703,11 @@ s32 FUN_0035b5b0(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1) {
-        if (D_0048F548 == NULL) {
-            FUN_00471a48();
-        }
-    } else if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_001151e0(D_0048F548, 3, D_0050DEF8[0], 1, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, blip, 3);
+    s32 blip = GetRadar()->SetEntityBlip(3, D_0050DEF8[0], 1, 3);
+    GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -754,7 +718,6 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b5b0);
 
 #ifdef NON_MATCHING
 s32 FUN_0035b6c8(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 3, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
@@ -763,23 +726,15 @@ s32 FUN_0035b6c8(u8* param_1) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_00114f00(D_0048F548, 4, pos, 5, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, blip, 3);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
+    GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -791,10 +746,7 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b6c8);
 #ifdef NON_MATCHING
 s32 FUN_0035b840(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_001155e8(D_0048F548, D_0050DEF8[0], D_0050DEF8[1]);
+    GetRadar()->ChangeBlipScale(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
 #else
@@ -803,7 +755,6 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b840);
 
 #ifdef NON_MATCHING
 s32 FUN_0035b8b0(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
@@ -812,23 +763,15 @@ s32 FUN_0035b8b0(u8* param_1) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_00114f00(D_0048F548, 5, pos, 2, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115650(D_0048F548, blip, D_0050DEF8[3]);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s32 blip = GetRadar()->SetCoordBlip(5, &pos, 2, 3);
+    GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -839,7 +782,6 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b8b0);
 
 #ifdef NON_MATCHING
 s32 FUN_0035ba30(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
@@ -848,23 +790,15 @@ s32 FUN_0035ba30(u8* param_1) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_00114f00(D_0048F548, 4, pos, 5, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115650(D_0048F548, blip, D_0050DEF8[3]);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
+    GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -875,7 +809,6 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035ba30);
 
 #ifdef NON_MATCHING
 s32 FUN_0035bbb0(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
@@ -884,23 +817,15 @@ s32 FUN_0035bbb0(u8* param_1) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_00115150(D_0048F548, 4, pos, 5, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115650(D_0048F548, blip, D_0050DEF8[3]);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s32 blip = GetRadar()->SetShortRangeCoordBlip(4, &pos, 5, 3);
+    GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -913,23 +838,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bbb0);
 s32 FUN_0035bd30(u8* param_1) {
     FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
     s32 idx = FUN_001e2ce0(D_0050DEF8[0]);
-    s32 handle = *(s32*)(D_004EA740 + 0x20 + idx * 0x40);
+    u8* pickup = D_004EA740 + idx * 0x40;
+    s32 handle = *(s32*)(pickup + 0x20);
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
     s32 obj = FUN_00472e20(D_00487AA4, handle);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_001151e0(D_0048F548, 3, obj, 1, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, blip, 3);
+    s32 blip = GetRadar()->SetEntityBlip(3, obj, 1, 3);
+    GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
@@ -940,7 +857,6 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bd30);
 
 #ifdef NON_MATCHING
 s32 FUN_0035be70(u8* param_1) {
-    f32 pos[3];
     FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
     f32 x = *(f32*)&D_0050DEF8[0];
     f32 y = *(f32*)&D_0050DEF8[1];
@@ -949,23 +865,15 @@ s32 FUN_0035be70(u8* param_1) {
         z = FUN_00196778(x, y);
     }
     s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
+    if (GetRadar()->GetBlipIndex(thread) != -1) {
+        GetRadar();
     }
-    if (FUN_00110e78(D_0048F548, thread) != -1 && D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    pos[0] = x;
-    pos[1] = y;
-    pos[2] = z;
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 blip = FUN_00115150(D_0048F548, 5, pos, 2, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115650(D_0048F548, blip, D_0050DEF8[3]);
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s32 blip = GetRadar()->SetShortRangeCoordBlip(5, &pos, 2, 3);
+    GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
     FUN_00254f70(param_1, param_1 + 0x10, 1);
     return 0;
