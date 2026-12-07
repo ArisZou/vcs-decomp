@@ -1,6 +1,8 @@
 #include "common.h"
 #include "CEntity.h"
 #include "CPool.h"
+#include "CGarage.h"
+#include "CCrane.h"
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -9,15 +11,21 @@ static inline f32 Sqrt(f32 x) {
 }
 
 static inline f32 Abs(f32 x) {
-    return x < 0.0f ? -x : x;
+    f32 res;
+    __asm__("abs.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
 }
 
 static inline f32 MinF(f32 a, f32 b) {
-    return a < b ? a : b;
+    f32 res;
+    __asm__("min.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
 }
 
 static inline f32 MaxF(f32 a, f32 b) {
-    return a > b ? a : b;
+    f32 res;
+    __asm__("max.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
 }
 
 static inline void UpdateCompareFlag(u8* script, bool flag) {
@@ -245,7 +253,7 @@ extern "C" {
     u32 FUN_00408058(void);
     void FUN_0041e658(void*);
     void FUN_0041e738(void*);
-    void FUN_00422b18(s32, void*);
+    void FUN_00422b18(void*, f32);
     void FUN_00423e88(void*);
     void FUN_00423fe8(void*);
     void FUN_00424270(s32, void*, void*);
@@ -2494,13 +2502,10 @@ void FUN_0025d2a8(u8 a, s16 index, u8* entity) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d2a8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0025d310(s16 index) {
-    return *(s32*)(D_0050DF80 + index * 0xD0 + 0xBC);
+    return ((CGarage*)D_0050DF80)[index].field_BC;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d310);
-#endif
+__asm__(".balign 8\n");
 
 bool FUN_0025d338(s16 index) {
     return D_0050DF80[index * 0xD0 + 0x3E] == 5;
@@ -2548,16 +2553,13 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/thescripts2", func_0025D498);
 
-#ifdef NON_MATCHING
 s32 FUN_0025d4a0(s16 index) {
-    s32* p = (s32*)(D_0050DF80 + index * 0xD0 + 0x48);
-    s32 val = *p;
-    *p = 0;
+    CGarage* g = &((CGarage*)D_0050DF80)[index];
+    s32 val = g->m_bResprayHappened;
+    g->m_bResprayHappened = 0;
     return val;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d4a0);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_0025d4c8(s16 index) {
@@ -2573,21 +2575,15 @@ void FUN_0025d4c8(s16 index) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d4c8);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0025d550(s16 index) {
-    *(u32*)(D_0050DF80 + index * 0xD0 + 0x64) = 1;
+    ((CGarage*)D_0050DF80)[index].m_bDeactivated = 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d550);
-#endif
+__asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 void FUN_0025d578(s16 index) {
-    FUN_00422b18(0, D_0050DF80 + index * 0xD0);
+    FUN_00422b18(D_0050DF80 + index * 0xD0, 0.0f);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d578);
-#endif
+__asm__(".balign 8\n");
 
 bool FUN_0025d5b0(s32 index) {
     return D_00487460 == index;
@@ -4125,16 +4121,13 @@ f32 FUN_00262578(u8* font) {
 }
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
 f32 FUN_00262580(void) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    return FUN_002af658(D_0048F3D0) != 0 ? 0.75f : 1.0f;
+    return FUN_002af658(D_0048F3D0) == 0 ? 1.0f : 0.75f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00262580);
-#endif
+__asm__(".balign 8\n");
 
 void FUN_002625d0(u8* font, u32 val) {
     *(u32*)(font + 0x24) = val;
