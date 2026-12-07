@@ -70,7 +70,7 @@ extern s32 D_00749130[];
 extern s32 D_0074D4F0[];
 extern s32 D_0074D528[][25];
 extern s32 D_0074DA40[][25];
-extern s32 D_006F3CA8[];
+extern s32 D_006F3CA8[][7];
 extern u8 D_006F44D0[];
 extern f32 D_006F44E8;
 extern f32 D_006F4500;
@@ -249,13 +249,9 @@ s32 FUN_00432e20(s32 gang);
 bool FUN_004300e0(u8* veh) {
     bool res = false;
     s32 createdBy = *(s32*)(veh + 0x354);
-    if (createdBy == 13 || createdBy == 24) {
-        u8* player = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
-        if (*(s32*)(player + 0x920) > 0) {
-            res = true;
-        } else if ((*(u64*)(veh + 0x268) & 0x10000000ULL) != 0) {
-            res = true;
-        }
+    if ((createdBy == 13 || createdBy == 24) &&
+        *(s32*)(*(u8**)(D_004E4910 + D_004CD128 * 0x190) + 0x920) > 0) {
+        res = true;
     } else if ((*(u64*)(veh + 0x268) & 0x10000000ULL) != 0) {
         res = true;
     }
@@ -928,13 +924,14 @@ s32 FUN_00432800(u16* zoneFreqs) {
     u16 total = zoneFreqs[13];
     s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), (s32)total - (s32)base) << 1) >> 32);
     u16* p = zoneFreqs + 10;
-    for (s32 i = 9; i < 12; i++) {
+    s32 i;
+    for (i = 9; i < 12; i++) {
         if ((s32)base + rnd < (s32)*p) {
             return i;
         }
         p++;
     }
-    return 12;
+    return i;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
@@ -992,7 +989,8 @@ s32 FUN_00432a38(s32 rating) {
     if (D_0074D4F0[rating] == 0) {
         return -1;
     }
-    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), D_0074D528[rating][D_0074D4F0[rating] - 1]) << 1) >> 32);
+    s32 maxVal = D_0074D528[rating][D_0074D4F0[rating] - 1];
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), maxVal) << 1) >> 32);
     s32 index = 0;
     while (rnd > D_0074D528[rating][index]) {
         index++;
@@ -1013,14 +1011,10 @@ s32 FUN_00432b38(s32 rating) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432b38);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00432bb0(s32 rating) {
     D_00749130[rating]++;
     return FUN_00432a38(rating);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432bb0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00432be8(void) {
@@ -1060,38 +1054,30 @@ s32 FUN_00432be8(void) {
     return 0xCF;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432be8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00432e20(s32 gang) {
-    if (FUN_003cba78(D_006F3CA8[gang * 7 + 1]) != 0 &&
-        FUN_003cba78(D_006F3CA8[gang * 7 + 2]) != 0) {
-        return D_006F3CA8[gang * 7];
+    if (FUN_003cba78(D_006F3CA8[gang][1]) == 0 ||
+        FUN_003cba78(D_006F3CA8[gang][2]) == 0) {
+        return -1;
     }
-    return -1;
+    return D_006F3CA8[gang][0];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432e20);
-#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432E88);
 
-#ifdef NON_MATCHING
 void FUN_00432e90(s32 mi, s32 rating, s32 freq) {
-    s32 count = D_0074D4F0[rating];
-    D_0074DA40[rating][count] = mi;
-    D_0074D528[rating][count] = freq;
-    if (count != 0) {
-        D_0074D528[rating][count] = freq + D_0074D528[rating][count - 1];
+    D_0074DA40[rating][D_0074D4F0[rating]] = mi;
+    D_0074D528[rating][D_0074D4F0[rating]] = freq;
+    if (D_0074D4F0[rating] != 0) {
+        D_0074D528[rating][D_0074D4F0[rating]] += D_0074D528[rating][D_0074D4F0[rating] - 1];
     }
-    D_0074D4F0[rating] = count + 1;
+    D_0074D4F0[rating]++;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432e90);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_00432f08(s32 mi, s32 rating) {
     s32 index = 0;
     while (D_0074DA40[rating][index] != -1) {
@@ -1111,9 +1097,6 @@ void FUN_00432f08(s32 mi, s32 rating) {
     }
     D_0074D4F0[rating]--;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432f08);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00433008(void) {
@@ -2450,8 +2433,6 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004379e0);
 
 #ifdef NON_MATCHING
 void FUN_00437ae8(void) {
-    D_0048A994 = 2;
-    D_0048A968 = 1.0f;
     D_0048A96C = 0;
     D_0048A970 = 0;
     D_0048A974 = 0;
@@ -2459,10 +2440,12 @@ void FUN_00437ae8(void) {
     D_0048A97C = 0;
     D_0048A980 = 0;
     D_0048A984 = 0;
-    for (s32 i = 1; i >= 0; i--) {
+    D_0048A994 = 2;
+    D_0048A968 = 1.0f;
+    for (s32 i = 0; i < 2; i++) {
         D_00718900[i] = 0;
     }
-    for (s32 i = 12; i >= 0; i--) {
+    for (s32 i = 0; i < 13; i++) {
         D_00749130[i] = 0;
     }
 }
@@ -2563,11 +2546,11 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437b98);
 #ifdef NON_MATCHING
 f32 FUN_00438060(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) {
     f32 absAngle = fabsf_c(FUN_00369178(angleChange));
-    f32 excess = absAngle - minAngle;
-    if (excess < 0.0f) excess = 0.0f;
-    f32 mult = 1.0f - (excess / (maxAngle - minAngle)) * (1.0f - coef);
-    if (excess > maxAngle - minAngle) {
-        mult = coef;
+    f32 d = maxAngle - minAngle;
+    f32 excess = maxf_c(absAngle - minAngle, 0.0f);
+    f32 mult = 1.0f - (excess / d) * (1.0f - coef);
+    if (excess > d) {
+        return coef;
     }
     return mult;
 }
@@ -2747,16 +2730,12 @@ void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438420);
 #endif
 
-#ifdef NON_MATCHING
 f32 FUN_00438a50(u8* veh) {
     if (*(s16*)(veh + 0x56) == 0xEA) {
         return 0.7f;
     }
     return 0.5f;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438a50);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
@@ -2922,6 +2901,7 @@ void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     *pHandbrake = 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438a80);
 #endif
 
@@ -3452,59 +3432,50 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043ad78);
 
 #ifdef NON_MATCHING
 void FUN_0043b370(s32 veh) {
-    u32 t = D_004CD104;
-    for (s32 i = 0; i < 2; i++) {
+    for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == veh) {
-            D_00718908[i] = t;
+            D_00718908[i] = D_004CD104;
             return;
         }
     }
-    for (s32 i = 0; i < 2; i++) {
+    for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == 0) {
             D_00718900[i] = veh;
-            D_00718908[i] = t;
+            D_00718908[i] = D_004CD104;
             return;
         }
     }
     u32 oldestTime = 0xFFFFFFFF;
-    s32 oldestIdx = 0;
-    for (s32 i = 0; i < 2; i++) {
+    s16 oldestIdx = 0;
+    for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] != 0 && D_00718908[i] < oldestTime) {
             oldestTime = D_00718908[i];
             oldestIdx = i;
         }
     }
     D_00718900[oldestIdx] = veh;
-    D_00718908[oldestIdx] = t;
+    D_00718908[oldestIdx] = D_004CD104;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b370);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0043b4a0(u8* veh) {
-    for (s32 i = 0; i < 2; i++) {
+    for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == (s32)veh) {
             return 1;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b4a0);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_0043b4e0(u8* veh) {
-    for (s32 i = 0; i < 2; i++) {
+    for (s16 i = 0; i < 2; i++) {
         if (D_00718900[i] == (s32)veh) {
             D_00718900[i] = 0;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b4e0);
-#endif
 
 void FUN_0043b520(void) {
     for (s32 i = 1; i >= 0; i--) {
