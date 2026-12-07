@@ -1,18 +1,39 @@
 #include "common.h"
+#include "cAudioManager.h"
 
 extern "C" {
+    extern u32 D_004CD104;
     extern u8 D_004CDA08;
+    extern u8 D_00487F90[];
+    extern u8 D_00487FD0;
+    extern u32 D_00487FD4;
+    extern u8 D_00487FD8[];
+    extern u8 D_003ABB38[];
+    extern u8 D_003AC670[];
+    extern void* D_0051E490;
     extern u8 D_00514A90[];
+    extern u8 func_003ABAA0[];
 
+    s32 FUN_0010de78(void*, u8);
+    void FUN_0010de00(void*, u8);
     void FUN_0010e2b8(void*, u8);
     void FUN_0010e2c0(void*, u8);
     void FUN_0010e2c8(void*, u8);
     void FUN_0010e2d0(void*, u8);
+    void FUN_0017a2e0(void*, void*, void*, s32, void*, s32, void*);
+    u32 FUN_0017a748(void*, void*, void*);
+    f32 FUN_0018f448(void*);
+    void FUN_001b5b18(void*, u32);
     void FUN_002a5ea0(u32, u32);
     void FUN_002a5f78(void*);
     void FUN_002a90c8(u32, u32);
+    void FUN_002a9268(void*, u32*);
     u64 FUN_002a92c0(u64, void*);
+    u64 FUN_002a9538(u64, u8*);
     void FUN_002bd1a8(void*);
+    void FUN_002f7370(void);
+    u32 FUN_00408058(void);
+    f32 FUN_0044a3c0(f32);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002994e8);
@@ -51,7 +72,11 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4740);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4d38);
+extern "C" f32 FUN_002a4d38(u8* self) {
+    f32 a = FUN_0044a3c0(*(f32*)(self + 0x134) * 0.008726647f);
+    f32 b = FUN_0018f448(D_0051E490);
+    return (b * a) * 1.15f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4d90);
 
@@ -139,9 +164,38 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7370);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7410);
 
+#ifdef NON_MATCHING
+// cAudioManager::RandomDisplacement
+extern "C" s32 FUN_002a7560(cAudioManager* self, u32 seed) {
+    if (seed == 0) {
+        return 0;
+    }
+    u32 idx = (seed + D_00487FD4) % 5;
+    u32 val = self->m_anRandomTable[idx] % seed;
+    D_00487FD4 += val;
+    if (val & 1) {
+        D_00487FD0 = !D_00487FD0;
+    }
+    return D_00487FD0 ? (s32)val : -(s32)val;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7560);
+#endif
 
+#ifdef NON_MATCHING
+// cAudioManager::InterrogateAudioEntities
+extern "C" void FUN_002a75d8(cAudioManager* self) {
+    if (self->m_nActiveEntities != 0) {
+        u32* p = self->m_aAudioEntityOrderList;
+        for (u32 i = 0; i < self->m_nActiveEntities; i++, p++) {
+            FUN_001b5b18(self, *p);
+            self->m_asAudioEntities[*p * 0x38 + 0x34] = 0;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a75d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7658);
 
@@ -155,14 +209,41 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8218);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a84c0);
 
+#ifdef NON_MATCHING
+// cAudioManager::ClearRequestedQueue
+extern "C" void FUN_002a8e70(cAudioManager* self) {
+    if (self->m_nActiveSamples != 0) {
+        u8* q = &self->m_aRequestedOrderList[0][0];
+        for (u32 i = 0; i < self->m_nActiveSamples; i++) {
+            q[self->m_nActiveQueue * 0x25 + i] = self->m_nActiveSamples;
+        }
+    }
+    self->m_nRequestedCount[self->m_nActiveQueue] = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8e70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8ec8);
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8f90);
+// cAudioManager::GenerateIntegerRandomNumberTable
+extern "C" void FUN_002a8f90(cAudioManager* self) {
+    u32* p = self->m_anRandomTable;
+    for (u32 i = 0; i < 5; i++, p++) {
+        *p = FUN_00408058();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8fd8);
+// cAudioManager::LoadBankIfNecessary
+extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
+    if (FUN_0010de78(&D_004CDA08, bank) != 0) {
+        return 1;
+    }
+    FUN_0010de00(&D_004CDA08, bank);
+    return 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 
 extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
@@ -184,11 +265,34 @@ extern "C" void FUN_002a9180(void* param_1, u32 param_2) {
 }
 
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a91a8);
+extern "C" void FUN_002a91a8(s32* a0, void* a1) {
+    void* s[5];
+    s[0] = (void*)FUN_002a9268;
+    s[1] = (void*)FUN_002a92c0;
+    s[2] = (void*)FUN_002a9538;
+    s[3] = a0;
+    s[4] = a1;
+    FUN_0017a2e0(a1, (void*)func_003ABAA0, D_003AC670, (*a0 << 2) | 1, D_00487FD8, 0, s);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9228);
+extern "C" void FUN_002a9228(u32* self, u32 a1, u32 a2, s32 a3) {
+    self[6] = 1;
+    if (a3 != 0) {
+        self[3] = 1;
+    } else {
+        self[3] = 0;
+    }
+    self[4] = a2;
+    self[1] = a1;
+    self[2] = 0;
+    FUN_002f7370();
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9268);
+extern "C" void FUN_002a9268(void* a0, u32* a1) {
+    u8 buf[16];
+    a1[7] = FUN_0017a748(a0, (void*)func_003ABAA0, buf);
+    a1[8] = FUN_0017a748(a0, D_003ABB38, buf);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a92c0);
 
