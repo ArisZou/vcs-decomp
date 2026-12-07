@@ -1,15 +1,7 @@
 #include "common.h"
 #include "CVector.h"
-
-struct CWeapon {
-    s32 unk0;
-    s32 m_eWeaponType;
-    s32 m_eWeaponState;
-    s32 m_nAmmoInClip;
-    s32 m_nAmmoTotal;
-    u32 m_nTimer;
-    s32 m_bAddRotOffset;
-};
+#include "CWeapon.h"
+#include "CEntity.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -607,7 +599,7 @@ s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b) {
     if (weap->m_nAmmoInClip < 1) {
         return 0;
     }
-    if (FUN_002cb7c0(weap, entity) == 0) {
+    if (FUN_002cb7c0(weap, entity, a, b) == 0) {
         return 1;
     }
     u8* e = (u8*)entity;
@@ -1032,22 +1024,28 @@ s32 FUN_002c3ce8(CWeapon* weap, CVector* p1, CVector* p2, u8* colPoint, s32 chec
             return 0;
         }
         if (p1->z > 6.2f) {
-            f32 dz = p2->z - p1->z;
-            f32 dx = p2->x - p1->x;
-            f32 dy = p2->y - p1->y;
-            f32 t = (6.2f - p1->z) / dz;
-            f32 ix = p1->x + t * dx;
-            f32 iy = p1->y + t * dy;
-            f32 outZ = p1->z + t * dz;
-            if (FUN_0026ee50(ix, iy, outZ, &outZ, 1) == 0) {
+            CVectorPad diff;
+            diff.x = p2->x - p1->x;
+            diff.y = p2->y - p1->y;
+            diff.z = p2->z - p1->z;
+            f32 t = (6.2f - p1->z) / diff.z;
+            CVectorPad step;
+            step.x = t * diff.x;
+            step.y = t * diff.y;
+            step.z = t * diff.z;
+            CVectorPad hit;
+            hit.x = p1->x + step.x;
+            hit.y = p1->y + step.y;
+            hit.z = p1->z + step.z;
+            if (FUN_0026ee50(hit.x, hit.y, hit.z, &step.z, 1) == 0) {
                 return 0;
             }
-            if (checkBetter != 0 && outZ <= *(f32*)(colPoint + 8)) {
+            if (checkBetter != 0 && step.z <= *(f32*)(colPoint + 8)) {
                 return 0;
             }
-            *(f32*)(colPoint + 0) = ix;
-            *(f32*)(colPoint + 4) = iy;
-            *(f32*)(colPoint + 8) = outZ;
+            step.x = hit.x;
+            step.y = hit.y;
+            *(CVectorPad*)colPoint = step;
             colPoint[0x32] = 0x13;
             colPoint[0x33] = 0;
             colPoint[0x30] = 0;
@@ -1468,22 +1466,12 @@ void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir) {
         D_0051E274 = 0.0f;
     }
     u8* e = (u8*)ent;
-    CVectorPad entPos;
-    entPos.x = *(f32*)(e + 0x30);
-    entPos.y = *(f32*)(e + 0x34);
-    entPos.z = *(f32*)(e + 0x38);
-    entPos.pad = *(f32*)(e + 0x3C);
+    CVectorPad entPos = *(CVectorPad*)(e + 0x30);
     f32 dx = entPos.x - D_0051E270;
     f32 dy = entPos.y - D_0051E274;
     f32 dz = entPos.z - D_0051E278;
-    if (dx < 0.0f) dx = -dx;
-    if (dy < 0.0f) dy = -dy;
-    if (dz < 0.0f) dz = -dz;
-    if (dx + dy + dz > 1.5f) {
-        D_0051E270 = entPos.x;
-        D_0051E274 = entPos.y;
-        D_0051E278 = entPos.z;
-        D_0051E27C = *(u32*)&entPos.pad;
+    if (__builtin_fabsf(dx) + __builtin_fabsf(dy) + __builtin_fabsf(dz) > 1.5f) {
+        *(CVectorPad*)&D_0051E270 = entPos;
         FUN_001e9078(scale, 0x45, pos, &vel, 0, col, rot, 0, 0);
     } else {
         FUN_001e9078(scale, 0x46, pos, &vel, 0, col, rot, 0, 0);
@@ -3377,22 +3365,19 @@ s32 FUN_002cea70(CWeapon* weap) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 s32 FUN_002cea98(CWeapon* weap) {
-    switch (weap->m_eWeaponType) {
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x1C:
-    case 0x1D:
-    case 0x1E:
-    case 0x1F:
-    case 0x21:
-    case 0x22:
-    case 0x23:
-    case 0x25:
-        return 1;
-    default:
-        return 0;
-    }
+    s32 t = weap->m_eWeaponType;
+    if (t == 0x1C) return 1;
+    if (t == 0x1D) return 1;
+    if (t == 0x23) return 1;
+    if (t == 0x17) return 1;
+    if (t == 0x16) return 1;
+    if (t == 0x15) return 1;
+    if (t == 0x1E) return 1;
+    if (t == 0x1F) return 1;
+    if (t == 0x22) return 1;
+    if (t == 0x25) return 1;
+    if (t != 0x21) return 0;
+    return 1;
 }
 #else
 __asm__(".balign 8\n");
@@ -3678,8 +3663,6 @@ void FUN_002cf840(void* veh) {
     }
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_002cf868(void* veh) {
     if (*(s32*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0xE4) == 3) {
         void* pad = FUN_002852a8(0);
@@ -3687,15 +3670,13 @@ void FUN_002cf868(void* veh) {
         if (FUN_00285f20(pad) != 0 && (*(u64*)(v + 0x268) & 8) == 0) {
             FUN_002cf908(veh);
         } else {
-            if (*(u32*)(v + 0x28C) + 1400U < D_004CD104) {
+            if (D_004CD104 > *(u32*)(v + 0x28C) + 1400U) {
                 *(u8*)(v + 0x271) = 0x14;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cf868);
-#endif
+__asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -3784,18 +3765,30 @@ void FUN_002cfdf8(void* veh) {
     }
 }
 
+static inline f32 min_f(f32 a, f32 b) {
+    f32 res;
+    __asm__("min.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
+static inline f32 max_f(f32 a, f32 b) {
+    f32 res;
+    __asm__("max.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)
 void FUN_002cfea8(void* ent, CVector* p1, CVector* p2) {
     u32* pool = D_00487A94;
     f32 x1 = p1->x, y1 = p1->y, z1 = p1->z;
     f32 x2 = p2->x, y2 = p2->y, z2 = p2->z;
-    f32 minX = (x2 < x1 ? x2 : x1) - 2.0f;
-    f32 maxX = (x1 < x2 ? x2 : x1) + 2.0f;
-    f32 minY = (y2 < y1 ? y2 : y1) - 2.0f;
-    f32 maxY = (y1 < y2 ? y2 : y1) + 2.0f;
-    f32 minZ = (z2 < z1 ? z2 : z1) - 2.0f;
-    f32 maxZ = (z1 < z2 ? z2 : z1) + 2.0f;
+    f32 minX = min_f(x2, x1) - 2.0f;
+    f32 maxX = max_f(x2, x1) + 2.0f;
+    f32 minY = min_f(y2, y1) - 2.0f;
+    f32 maxY = max_f(y2, y1) + 2.0f;
+    f32 minZ = min_f(z2, z1) - 2.0f;
+    f32 maxZ = max_f(z2, z1) + 2.0f;
     s32 i = (s32)pool[2] - 1;
     for (; i >= 0; i--) {
         u8* ped = NULL;
@@ -3826,29 +3819,23 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cfea8);
 void FUN_002d00b8(void* ent) {
     if (ent == NULL) return;
     u8* e = (u8*)ent;
-    u64 mi = (u64)*(s16*)(e + 0x56);
+    s32 mi = *(s16*)(e + 0x56);
     s32 isHeliOrPlane = 0;
     if (mi == *(u16*)(D_0048A040 + 0x8A) || mi == *(u16*)(D_0048A040 + 0xBE) || mi == *(u16*)(D_0048A040 + 0xC0)) {
         isHeliOrPlane = 1;
     }
     if (isHeliOrPlane) {
         if (((*(u64*)(e + 0x1E0) >> 0x16) & 1) == 0) {
-            if ((*(u64*)(e + 0x48) & 0xE) != 8) return;
+            if (((CEntity*)ent)->m_nFlags1_3 != 4) return;
             *(u64*)(e + 0x1E0) |= 0x400000ULL;
-            CVectorPad pos;
-            pos.x = *(f32*)(e + 0x30);
-            pos.y = *(f32*)(e + 0x34);
-            pos.z = *(f32*)(e + 0x38) + 0.5f;
-            pos.pad = *(f32*)(e + 0x3C);
+            CVectorPad pos = *(CVectorPad*)(e + 0x30);
+            pos.z += 0.5f;
             FUN_002e1140(ent, FUN_0024a430(), 9, &pos, 100, 1, 1, 0);
-            CVectorPad vel;
-            vel.x = *(f32*)(e + 0x140);
-            vel.y = *(f32*)(e + 0x144);
-            vel.pad = *(f32*)(e + 0x14C);
-            if ((s64)*(s16*)(e + 0x56) == (s64)*(u16*)(D_0048A040 + 0x8A)) {
-                vel.z = *(f32*)(e + 0x148) + 0.55f;
+            CVectorPad vel = *(CVectorPad*)(e + 0x140);
+            if (*(s16*)(e + 0x56) == *(u16*)(D_0048A040 + 0x8A)) {
+                vel.z += 0.55f;
             } else {
-                vel.z = *(f32*)(e + 0x148) + 0.45f;
+                vel.z += 0.45f;
             }
             vel.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.0002f;
             vel.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.0002f;
