@@ -19,4 +19,20 @@ struct cAudioManager {
     u32 m_anRandomTable[5];       // 0x78F0
 };
 
+struct CSfxCtrl {
+    s32 unk00[2];                 // 0x00
+    s32 unk08;                    // 0x08
+    u32 unk0c[2];                 // 0x0C
+    u32 unk14[2];                 // 0x14
+    s32 unk1c[2];                 // 0x1C
+    s32 sampleId[44];             // 0x24
+    u32 unkD4[44];                // 0xD4
+    s32 unk184[44];               // 0x184
+    s32 unk234[44];               // 0x234
+    s32 freq[44];                 // 0x2E4
+    s32 pan[44];                  // 0x394
+    s32 vol[44];                  // 0x444
+    u8 pad4f4[0x5A4 - 0x4F4];     // 0x4F4
+};
+
 #endif

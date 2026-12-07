@@ -1,4 +1,6 @@
 #include "common.h"
+#include "CPool.h"
+#include "cAudioManager.h"
 
 extern "C" {
 
@@ -8,10 +10,12 @@ union ScriptParam {
     f32 f;
 };
 
-struct CPoolStub {
-    u8* objects;
-    u8* flags;
-    s32 size;
+struct ZoneSlot {
+    u8 pad00[4];
+    s32 unk04;
+    f32 rect[4];
+    u8 pad18[0x2C];
+    s32 unk44;
 };
 
 extern u8 D_00499728[];
@@ -49,7 +53,7 @@ extern s32 D_004CD918;
 
 extern s32 D_004818C8;
 extern void (*D_004818DC)(s32);
-extern CPoolStub* D_004818F8;
+extern CPool* D_004818F8;
 extern s32 D_004818FC;
 extern s32 D_00481900;
 extern s32 D_00481904;
@@ -84,17 +88,7 @@ extern u8 D_004CDA20[];
 extern f32 D_004CDA24;
 extern f32 D_004CDA28;
 extern s32 D_004CDB00[];
-extern s32 D_004CDC40[];
-#define D_004CDC48 (D_004CDC40[2])
-#define D_004CDC4C ((u32*)(D_004CDC40 + 3))
-#define D_004CDC54 ((u32*)(D_004CDC40 + 5))
-#define D_004CDC64 (D_004CDC40 + 9)
-#define D_004CDD14 ((u32*)(D_004CDC40 + 0x35))
-#define D_004CDDC4 (D_004CDC40 + 0x61)
-#define D_004CDE74 (D_004CDC40 + 0x8d)
-#define D_004CDF24 (D_004CDC40 + 0xb9)
-#define D_004CDFD4 (D_004CDC40 + 0xe5)
-#define D_004CE084 (D_004CDC40 + 0x111)
+extern CSfxCtrl D_004CDC40;
 extern s32 D_004CE280;
 extern u8 D_004CE2C0[];
 #define D_004CE2E4 (*(s32*)(D_004CE2C0 + 0x24))
@@ -102,8 +96,7 @@ extern s32 D_004CE300;
 extern u8 D_004D3D40[];
 #define D_004D3D64 (*(s32*)(D_004D3D40 + 0x24))
 
-extern u8 D_004E41E0;
-extern u8 D_004E4758;
+extern u8 D_004E41E0[];
 extern ScriptParam D_0050DEF8[];
 extern u8 D_00514A90[];
 extern u8 D_0051F420[];
@@ -171,7 +164,7 @@ void FUN_0045f378(char*, const char*, ...);
 void FUN_00468a08(void);
 void FUN_0046a530(s32);
 s32 FUN_0046ab78(void*, s32, s32);
-void FUN_0046ad58(void*, u32, s32, void*, s32, void*, s32, s32);
+void FUN_0046ad58(void*, u32, s32, void*, s32, void*, s32, s32, s32);
 void FUN_0046bcf8(void);
 s32 FUN_0046bd30(const char*, s32, s32);
 void FUN_0046bfc0(s32);
@@ -194,7 +187,7 @@ s32 FUN_00189078(void*, s32);
 void FUN_0010ab68(char* dst);
 s32 FUN_0010ad58(const char* name, char* outPath);
 void FUN_0010b500(s32);
-void FUN_0010d678(void*, const char*);
+void FUN_0010d678(void*, const char*, ...);
 void FUN_0010d6b0(s32, u32);
 s32 FUN_0010d6d8(s32, s32*, s32*);
 void* FUN_0010d718(void*);
@@ -492,10 +485,10 @@ void FUN_0010b570(s32 param_1) {
 #ifdef NON_MATCHING
 u8* FUN_0010b598(u8* param_1, s32 param_2) {
     u16 next = *(u16*)(param_1 + 0xc);
-    if (next != 0) {
-        param_1 = FUN_0010b598((u8*)(param_2 + (u32)next * 0x10), param_2);
+    if (next == 0) {
+        return param_1;
     }
-    return param_1;
+    return FUN_0010b598((u8*)(param_2 + next * 0x10), param_2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b598);
@@ -669,7 +662,6 @@ s32 FUN_0010bb58(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bb58);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010bbc8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -678,11 +670,7 @@ s32 FUN_0010bbc8(u8* script) {
     FUN_003bb670(ped, 8, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bbc8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010bc60(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -691,11 +679,7 @@ s32 FUN_0010bc60(u8* script) {
     FUN_003bb670(ped, 9, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bc60);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010bcf8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -704,11 +688,7 @@ s32 FUN_0010bcf8(u8* script) {
     FUN_003bb670(ped, 11, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bcf8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010bd90(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -717,9 +697,6 @@ s32 FUN_0010bd90(u8* script) {
     FUN_003bb670(ped, 12, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010bd90);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0010be28(u8* script) {
@@ -731,6 +708,7 @@ s32 FUN_0010be28(u8* script) {
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010be28);
 #endif
 
@@ -839,7 +817,6 @@ s32 FUN_0010c240(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c240);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010c310(u8* script) {
     FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -849,9 +826,6 @@ s32 FUN_0010c310(u8* script) {
     FUN_0040f7c0(ped, D_0050DEF8[2].i);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c310);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0010c3b0(u8* script) {
@@ -890,7 +864,6 @@ s32 FUN_0010c490(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c490);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010c520(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -899,11 +872,7 @@ s32 FUN_0010c520(u8* script) {
     FUN_003bb670(ped, 13, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c520);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010c5b8(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
@@ -912,9 +881,6 @@ s32 FUN_0010c5b8(u8* script) {
     FUN_003bb670(ped, 46, ped2);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c5b8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0010c650(u8* script) {
@@ -930,6 +896,7 @@ s32 FUN_0010c650(u8* script) {
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010c650);
 #endif
 
@@ -1070,10 +1037,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010CD38);
 
 static inline u8* GetZoneSlot(s32 idx) {
-    if (idx < 0 || idx >= D_004818F8->size || (D_004818F8->flags[idx] & 0x80) != 0) {
-        return NULL;
-    }
-    return D_004818F8->objects + idx * 0x48;
+    return (u8*)D_004818F8->GetSlot<ZoneSlot>(idx);
 }
 
 #ifdef NON_MATCHING
@@ -1126,14 +1090,10 @@ void FUN_0010ce80(u32 param_1) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ce80);
 #endif
 
-#ifdef NON_MATCHING
 u8* FUN_0010d0a0(s32 param_1) {
     return GetZoneSlot(param_1) + 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d0a0);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D0F0);
-#endif
 
 void FUN_0010d100(f32* param_1) {
     D_004CD9F0 = 1;
@@ -1147,13 +1107,13 @@ void FUN_0010d100(f32* param_1) {
 void FUN_0010d138(f32* param_1) {
     u8 found = 0;
     if (FUN_003cc008() == 0) {
-        for (s32 i = 1; i < D_004818F8->size; i++) {
+        for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
             u8* slot = GetZoneSlot(i);
             if (slot != NULL && FUN_0010d598(i) == 0) {
                 FUN_003cbeb8(FUN_003cbb20(i));
             }
         }
-        for (s32 i = 1; i < D_004818F8->size; i++) {
+        for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
             u8* slot = GetZoneSlot(i);
             if (slot != NULL && FUN_0010d598(i) != 0) {
                 void* p = FUN_003cbb20(i);
@@ -1185,7 +1145,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D364);
 #ifdef NON_MATCHING
 void FUN_0010d368(s32 param_1) {
     (void)param_1;
-    for (s32 i = 1; i < D_004818F8->size; i++) {
+    for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
         if (slot != NULL && FUN_0010d598(i) != 0) {
             FUN_003cbbe8(i, 9);
@@ -1214,7 +1174,7 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d490);
 
 #ifdef NON_MATCHING
 void FUN_0010d4a0(void) {
-    for (s32 i = 1; i < D_004818F8->size; i++) {
+    for (s32 i = 1; i < D_004818F8->m_nSize; i++) {
         u8* slot = GetZoneSlot(i);
         if (slot != NULL && (FUN_003cbaf8(i) & 0x82) == 0) {
             FUN_003cbeb8(FUN_003cbb20(i));
@@ -1226,25 +1186,20 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d4a0);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", func_0010D570);
 #endif
 
-void FUN_0010d580(s32 param_1, CPoolStub* param_2) {
+void FUN_0010d580(s32 param_1, CPool* param_2) {
     D_004818F8 = param_2;
     D_004818FC = param_1;
 }
 
-#ifdef NON_MATCHING
 s32 FUN_0010d598(s32 param_1) {
-    if (GetZoneSlot(param_1) == NULL) {
-        return 0;
+    if (GetZoneSlot(param_1) != NULL) {
+        if (param_1 < 0x18) {
+            return 1;
+        }
+        return param_1 == D_004CD118 + 0x17;
     }
-    if (param_1 < 0x18) {
-        return 1;
-    }
-    return param_1 == D_004CD118 + 0x17;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d598);
-#endif
 
 void FUN_0010d618(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
@@ -1265,14 +1220,10 @@ void* FUN_0010d670(void* param_1) {
     return param_1;
 }
 
-#ifdef NON_MATCHING
-void FUN_0010d678(void* param_1, const char* param_2) {
+void FUN_0010d678(void* param_1, const char* param_2, ...) {
     (void)param_1;
     (void)param_2;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d678);
-#endif
 
 void FUN_0010d6b0(s32 param_1, u32 param_2) {
     FUN_0010e970(0xb0300, (param_1 << 8) | param_2);
@@ -1280,17 +1231,18 @@ void FUN_0010d6b0(s32 param_1, u32 param_2) {
 
 #ifdef NON_MATCHING
 s32 FUN_0010d6d8(s32 param_1, s32* param_2, s32* param_3) {
-    if ((u32)param_1 > 0x2b) {
+    if (param_1 >= 0x2c) {
         return 0;
     }
     if (param_1 < 0x18) {
         *param_2 = param_1;
         *param_3 = 0;
+        return 1;
     } else {
         *param_2 = param_1 - 0x18;
         *param_3 = 1;
+        return 1;
     }
-    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d6d8);
@@ -1433,33 +1385,33 @@ s32 FUN_0010d868(u8* param_1) {
     if (FUN_0010d788() != 0) {
         *(s32*)(param_1 + 0x14) = FUN_002bd178((D_00481910 + 0x1752) * 0xc);
         for (s32 i = 0; i < 2; i++) {
-            D_004CDC4C[i] = 0;
-            D_004CDC54[i] = 0;
+            D_004CDC40.unk0c[i] = 0;
+            D_004CDC40.unk14[i] = 0;
         }
         for (s32 i = 0; i < 0x2c; i++) {
-            D_004CDC64[i] = -1;
-            D_004CDE74[i] = 0;
-            D_004CDD14[i] = -1;
-            D_004CDF24[i] = -1;
-            D_004CDFD4[i] = -1;
-            D_004CE084[i] = -1;
+            D_004CDC40.sampleId[i] = -1;
+            D_004CDC40.unk234[i] = 0;
+            D_004CDC40.unkD4[i] = -1;
+            D_004CDC40.freq[i] = -1;
+            D_004CDC40.pan[i] = -1;
+            D_004CDC40.vol[i] = -1;
         }
         D_00481904 = 0;
         if (FUN_0010e918() >= 0) {
             if (FUN_0010e970(0xa0000, D_00481910) > 0) {
-                D_004CDC48 = 0;
+                D_004CDC40.unk08 = 0;
                 for (s32 i = 0; i < 2; i++) {
-                    D_004CDC40[i] = 0;
-                    D_004CDC4C[i] = 0;
-                    D_004CDC54[i] = 0;
-                    D_004CDC40[i + 7] = 0;
+                    D_004CDC40.unk00[i] = 0;
+                    D_004CDC40.unk0c[i] = 0;
+                    D_004CDC40.unk14[i] = 0;
+                    D_004CDC40.unk1c[i] = 0;
                 }
                 for (s32 i = 0; i < 0x2c; i++) {
-                    D_004CDC64[i] = -1;
-                    D_004CDD14[i] = -1;
-                    D_004CDF24[i] = -1;
-                    D_004CDFD4[i] = -1;
-                    D_004CE084[i] = -1;
+                    D_004CDC40.sampleId[i] = -1;
+                    D_004CDC40.unkD4[i] = -1;
+                    D_004CDC40.freq[i] = -1;
+                    D_004CDC40.pan[i] = -1;
+                    D_004CDC40.vol[i] = -1;
                 }
                 for (s32 i = 0; i < D_00481910 + 0x1752; i++) {
                     s32 base = *(s32*)(param_1 + 0x14) + i * 0xc;
@@ -1482,7 +1434,6 @@ s32 FUN_0010d868(u8* param_1) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010d868);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0010dce8(void) {
     FUN_0046a530(0);
     do {
@@ -1493,35 +1444,31 @@ s32 FUN_0010dce8(void) {
     } while (D_004CE2E4 == 0);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010dce8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0010dd50(u32 param_1, s32 param_2) {
-    D_004CE280 = param_2;
     if ((param_1 & 0xfff00) == 0x80200) {
-        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0);
+        D_004CE280 = param_2;
+        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
+        return D_004CE280;
     } else {
-        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0);
+        D_004CE280 = param_2;
+        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
+        return D_004CE280;
     }
-    return D_004CE280;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010dd50);
 #endif
 
-#ifdef NON_MATCHING
-u8 FUN_0010de00(void* param_1, u32 param_2) {
+s8 FUN_0010de00(void* param_1, u32 param_2) {
     (void)param_1;
-    if (D_004CD11C == 0 && (D_004E41E0 == 0 || D_004E4758 != 2 || (param_2 & 0xff) < 2)) {
-        return (u8)FUN_0010e970(0xa0d00, ((param_2 & 0xff) << 8) | 0xff);
+    u8 idx = (u8)param_2;
+    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2 && idx >= 2)) {
+        return 0;
     }
-    return 0;
+    return FUN_0010e970(0xa0d00, (idx << 8) | 0xff);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010de00);
-#endif
 
 s8 FUN_0010de78(void* param_1, u32 param_2) {
     (void)param_1;
@@ -1529,17 +1476,13 @@ s8 FUN_0010de78(void* param_1, u32 param_2) {
 }
 __asm__(".balign 8\n");
 
-#ifdef NON_MATCHING
-u8 FUN_0010deb0(void* param_1, s32 param_2) {
+s8 FUN_0010deb0(void* param_1, s32 param_2) {
     (void)param_1;
-    if (D_004CD11C == 0 && (D_004E41E0 == 0 || D_004E4758 != 2)) {
-        return (u8)FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);
+    if (D_004CD11C != 0 || (D_004E41E0[0] != 0 && D_004E41E0[0x578] == 2)) {
+        return 0;
     }
-    return 0;
+    return FUN_0010e970(0xb0300, (param_2 << 8) | 0xff);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010deb0);
-#endif
 
 s8 FUN_0010df18(void* param_1, s32 param_2) {
     (void)param_1;
@@ -1571,22 +1514,22 @@ void FUN_0010df98(u8* param_1, s32 param_2, u32 param_3, s32 param_4) {
     u32 uvol = vol;
     if ((u32)(param_2 - 0x26) < 5) {
         if (D_006F4FD4 == 0) {
-            D_004CE084[param_2] = (s32)(param_3 * uvol) / 0x7f;
+            D_004CDC40.vol[param_2] = (s32)(param_3 * uvol) / 0x7f;
             return;
         }
-        D_004CE084[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
-        D_004CDFD4[param_2] = 0x40;
+        D_004CDC40.vol[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
+        D_004CDC40.pan[param_2] = 0x40;
         return;
     }
-    if (D_004CDD14[param_2] == 3) {
-        D_004CE084[param_2] = (s32)(param_3 * uvol) / 0xa8;
+    if (D_004CDC40.unkD4[param_2] == 3) {
+        D_004CDC40.vol[param_2] = (s32)(param_3 * uvol) / 0xa8;
         return;
     }
-    if (D_004CDDC4[param_2] == 0) {
-        D_004CE084[param_2] = (s32)((f32)(param_3 * uvol * (u32)param_1[6]) * D_00481918 * (1.0f / 21336.0f));
+    if (D_004CDC40.unk184[param_2] == 0) {
+        D_004CDC40.vol[param_2] = (s32)((f32)(param_3 * uvol * (u32)param_1[6]) * D_00481918 * (1.0f / 21336.0f));
         return;
     }
-    D_004CE084[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
+    D_004CDC40.vol[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
 }
 #else
 __asm__(".balign 8\n");
@@ -1605,55 +1548,42 @@ void FUN_0010e128(void* param_1, s32 param_2, u32 param_3) {
     if (param_3 > 0x7e) {
         param_3 = 0x7f;
     }
-    D_004CDFD4[param_2] = (s32)param_3;
+    D_004CDC40.pan[param_2] = (s32)param_3;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e128);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0010e1a0(void* param_1, s32 param_2, u32 param_3) {
     (void)param_1;
     if (param_3 > 44000) {
         param_3 = 44000;
     }
-    D_004CDF24[param_2] = (s32)param_3;
+    D_004CDC40.freq[param_2] = (s32)param_3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e1a0);
-#endif
 
 u8 FUN_0010e1c8(void* param_1, u32 param_2) {
     (void)param_1;
     return (u8)FUN_0010e970(param_2 | 0xa0a00, 0);
 }
 
-#ifdef NON_MATCHING
 void FUN_0010e1f8(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
     if (FUN_0010d6d8(param_2, &bit, &word) != 0) {
-        D_004CDC4C[word] |= (1 << (bit & 0x1f));
+        D_004CDC40.unk0c[word] |= (1 << bit);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e1f8);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_0010e258(void* param_1, s32 param_2) {
     (void)param_1;
     s32 bit;
     s32 word = 0;
     if (FUN_0010d6d8(param_2, &bit, &word) != 0) {
-        D_004CDC54[word] |= (1 << (bit & 0x1f));
+        D_004CDC40.unk14[word] |= (1 << bit);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e258);
-#endif
 
 void FUN_0010e2b8(u8* param_1, u8 param_2) {
     param_1[4] = param_2;
@@ -1685,43 +1615,36 @@ void FUN_0010e320(u8* param_1, u8 param_2) {
     param_1[8] = param_2;
 }
 
-#ifdef NON_MATCHING
 void FUN_0010e328(void* param_1, s32 param_2, s32 param_3, u32 param_4, s32 param_5, s32 param_6) {
     (void)param_1;
-    D_004CDC64[param_2] = param_3;
-    D_004CDD14[param_2] = param_4 & 0xff;
-    D_004CDDC4[param_2] = param_6;
-    D_004CDE74[param_2] = param_5;
+    D_004CDC40.sampleId[param_2] = param_3;
+    D_004CDC40.unkD4[param_2] = param_4 & 0xff;
+    D_004CDC40.unk184[param_2] = param_6;
+    D_004CDC40.unk234[param_2] = param_5;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e328);
-#endif
 
 #ifdef NON_MATCHING
-u8 FUN_0010e360(void* param_1, u8 param_2, s32 param_3, u32 param_4) {
+s32 FUN_0010e360(void* param_1, u8 param_2, s32 param_3) {
     (void)param_1;
     if (param_2 < 8) {
         D_00481908 = 300;
-        FUN_0010d6b0(param_3, param_4);
+        FUN_0010d6b0(param_3, param_2);
         return 1;
     }
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e360);
 #endif
 
-#ifdef NON_MATCHING
-s32 FUN_0010e3a8(void* param_1, u8 param_2, s32 param_3, u32 param_4) {
+s32 FUN_0010e3a8(void* param_1, u8 param_2, s32 param_3) {
     (void)param_1;
     if (param_2 < 8) {
-        return FUN_0010e418(param_3, param_4);
+        return FUN_0010e418(param_3, param_2);
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e3a8);
-#endif
 
 void FUN_0010e3e0(void) {
 }
@@ -1775,18 +1698,18 @@ void FUN_0010e448(u8* param_1) {
         D_00481918 = f;
     }
 
-    FUN_0046ad58(D_004D3D40, 0xb0000, 0, D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0);
-    D_004CDC48 = 0;
+    FUN_0046ad58(D_004D3D40, 0xb0000, 0, &D_004CDC40, 0x5a4, &D_004CE300, 0x5a4, 0, 0);
+    D_004CDC40.unk08 = 0;
     for (s32 i = 0; i < 2; i++) {
-        D_004CDC4C[i] = 0;
-        D_004CDC54[i] = 0;
+        D_004CDC40.unk0c[i] = 0;
+        D_004CDC40.unk14[i] = 0;
     }
     for (s32 i = 0; i < 0x2c; i++) {
-        D_004CDC64[i] = -1;
-        D_004CDD14[i] = -1;
-        D_004CDF24[i] = -1;
-        D_004CDFD4[i] = -1;
-        D_004CE084[i] = -1;
+        D_004CDC40.sampleId[i] = -1;
+        D_004CDC40.unkD4[i] = -1;
+        D_004CDC40.freq[i] = -1;
+        D_004CDC40.pan[i] = -1;
+        D_004CDC40.vol[i] = -1;
     }
 }
 #else
@@ -1818,7 +1741,7 @@ void FUN_0010e6b8(void) {
 
 s32 FUN_0010e6f0(void) {
     s32 pos = FUN_0010dd50(0x90100, 0);
-    if (FUN_00189078(&D_004E41E0, 0x17) != 0) {
+    if (FUN_00189078(D_004E41E0, 0x17) != 0) {
         if (pos != D_0048191C) {
             D_00481920 = D_004CD104;
             D_0048191C = pos;
@@ -1830,17 +1753,17 @@ s32 FUN_0010e6f0(void) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0010e780(u8* param_1, u8 param_2, u8 param_3, s32 param_4, s8 param_5, s8 param_6) {
+void FUN_0010e780(u8* param_1, u8 param_2, u8 param_3, s32 param_4, u8 param_5, u8 param_6) {
     (void)param_4;
     u32 vol = param_2;
     param_1[0x10] = param_2;
     param_1[0x11] = param_3;
-    param_1[0x12] = (u8)param_5;
+    param_1[0x12] = param_5;
 
     u32 left;
     u32 right;
     if (param_3 < 0x40) {
-        right = ((u32)param_3 * 2 * vol) / 0x7f;
+        right = ((s32)param_3 * 2 * (s32)vol) / 0x7f;
         left = vol;
     } else {
         left = (s32)((0x7f - (u32)param_3) * vol) >> 6;
@@ -1857,10 +1780,10 @@ void FUN_0010e780(u8* param_1, u8 param_2, u8 param_3, s32 param_4, s8 param_5, 
         rvol = 0x3fff;
     }
     u32 packed = (lvol << 16) | rvol;
-    if (param_6 == 0) {
-        FUN_0010dd50(0xb00, (s32)packed);
-    } else {
+    if (param_6 != 0) {
         FUN_0010dd50(0xc00, (s32)packed);
+    } else {
+        FUN_0010dd50(0xb00, (s32)packed);
     }
 }
 #else
@@ -1880,13 +1803,10 @@ s32 FUN_0010e8d0(void) {
     return FUN_0010dd50(0x80e00, 0) != 0;
 }
 
-#ifdef NON_MATCHING
-void FUN_0010e8f8(void) {
-    FUN_0010dd50(0x90400, 0);
+void FUN_0010e8f8(void* param_1, s32 param_2) {
+    (void)param_1;
+    FUN_0010dd50(0x90400, param_2);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e8f8);
-#endif
 
 s32 FUN_0010e918(void) {
     FUN_0046a530(0);
@@ -1901,25 +1821,21 @@ s32 FUN_0010e918(void) {
 #ifdef NON_MATCHING
 s32 FUN_0010e970(u32 param_1, s32 param_2) {
     D_004CE300 = param_2;
-    FUN_0046ad58(D_004D3D40, param_1, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0);
+    FUN_0046ad58(D_004D3D40, param_1, 0, &D_004CE300, 0x10, &D_004CE300, 0x40, 0, 0);
     return D_004CE300;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e970);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_0010e9c8(s32 param_1, s32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
         FUN_0010d718(D_004CDA08);
-        FUN_0010d670(D_004CDA20);
-        D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
+        ((void* (*)(void*, s32, s32))FUN_0010d670)(D_004CDA20, 0x4000, 0x20);
         D_004CDA24 = (1.0f - D_00481914) * (1.0f / 3.0f);
+        D_004CDA28 = (1.0f - D_00481914) * (1.0f / 12.0f);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e9c8);
-#endif
 
 void FUN_0010ea50(void) {
     FUN_0010e9c8(1, 0xffff);
