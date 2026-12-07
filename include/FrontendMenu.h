@@ -10,7 +10,8 @@ public:
     u8 m_nType;
     u8 m_pad09[3];
     void* m_pOwner;
-    u8 m_pad10[8];
+    u8 m_pad10[4];
+    void* m_pUnk14;
     u32 m_nId;
     u8 m_pad1C[0x14];
     CVectorPad m_vec;

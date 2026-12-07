@@ -37,7 +37,8 @@ struct CDoor {
 struct CAutoPilot {
     u8 m_pad00[0x40];               // 0x00..0x3F (0x180..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
-    u8 m_pad4C[0x49];               // 0x4C..0x94 (0x1CC..0x214)
+    u8 m_pad4C[0x48];               // 0x4C..0x93 (0x1CC..0x213)
+    s8 m_nDrivingStyle;             // 0x94 (0x214)
     u8 m_nCarMission;               // 0x95 (0x215)
     u8 m_nTempAction;               // 0x96 (0x216)
     u8 m_nCruiseSpeed;              // 0x97 (0x217)
@@ -62,11 +63,17 @@ public:
     void* m_pUnk174;                // 0x174
     u8 m_pad178[0x08];              // 0x178..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F
-    u8 m_pad220[0x3C];              // 0x220..0x25B
+    u8 m_pad220[0x0E];              // 0x220..0x22D
+    u16 m_nAlarmState;              // 0x22E..0x22F
+    u8 m_pad230[0x05];              // 0x230..0x234
+    u8 m_nDoorLock;                 // 0x235
+    u8 m_pad236[0x26];              // 0x236..0x25B
     f32 m_fUnk25C;                  // 0x25C
     u64 m_nFlags260;                // 0x260
     u64 m_nFlags268;                // 0x268
-    u8 m_pad270[0x30];              // 0x270..0x29F
+    u8 m_pad270[0x0C];              // 0x270..0x27B
+    f32 m_fUnk27C;                  // 0x27C..0x27F
+    u8 m_pad280[0x20];              // 0x280..0x29F
     s32 m_nCreatedBy;               // 0x2A0
     u8 m_pad2A4[0x1A];              // 0x2A4..0x2BD
     u8 m_nUnk2BE;                   // 0x2BE
