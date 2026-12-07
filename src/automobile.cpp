@@ -35,7 +35,7 @@ extern "C" {
     void FUN_0043b558(void* veh);
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
-    void FUN_00347e78(f32 x, f32 y, f32 z, void* phys);
+    void FUN_00347e78(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys);
     void FUN_003f46a8(void* dmg);
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
     s32 FUN_0026af98(void* veh);
@@ -406,21 +406,23 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136c10);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00137c78(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
-    self->AutoPilot.m_nCruiseSpeed = speed;
-    self->AutoPilot.m_nCarMission = 0x14;
-    self->AutoPilot.m_vecDestinationCoors.x = x;
-    self->AutoPilot.m_vecDestinationCoors.y = y;
-    self->AutoPilot.m_vecDestinationCoors.z = z;
+    CAutoPilot* ap = &self->AutoPilot;
+    ap->m_nCruiseSpeed = speed;
+    ap->m_nCarMission = 0x14;
+    ap->m_vecDestinationCoors.x = x;
+    ap->m_vecDestinationCoors.y = y;
+    ap->m_vecDestinationCoors.z = z;
     self->m_nEntityStatus = 3;
     if (self->m_fOrientation == 0.0f) {
         f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
-        self->m_fOrientation = angle + 3.1415927f;
-        while (self->m_fOrientation > 6.2831855f) {
-            self->m_fOrientation -= 6.2831855f;
+        f32 orient = angle + 3.1415927f;
+        while (orient > 6.2831855f) {
+            orient -= 6.2831855f;
         }
+        self->m_fOrientation = orient;
     }
 }
 #else
@@ -441,11 +443,12 @@ void FUN_00137d70(CAutomobile* self) {
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00137d80(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
-    self->AutoPilot.m_nCruiseSpeed = speed;
-    self->AutoPilot.m_nCarMission = 0x16;
-    self->AutoPilot.m_vecDestinationCoors.x = x;
-    self->AutoPilot.m_vecDestinationCoors.y = y;
-    self->AutoPilot.m_vecDestinationCoors.z = z;
+    CAutoPilot* ap = &self->AutoPilot;
+    ap->m_nCruiseSpeed = speed;
+    ap->m_nCarMission = 0x16;
+    ap->m_vecDestinationCoors.x = x;
+    ap->m_vecDestinationCoors.y = y;
+    ap->m_vecDestinationCoors.z = z;
     self->m_nEntityStatus = 3;
     if (self->m_fOrientation == 0.0f) {
         f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
@@ -593,12 +596,14 @@ extern "C" void FUN_001402d8(CAutomobile* self, CVector* pos) {
     void FUN_00140af0(CAutomobile* self);
     FUN_0018fa50(self, 2);
     FUN_00472688(pos->x, pos->y, pos->z, self);
+    CVectorPad savedPos = self->m_matrix.pos;
     f32 cx = FUN_0044a0e0(0.0f);
     f32 sx = FUN_0044a2d0(0.0f);
     f32 cy = FUN_0044a0e0(0.0f);
     f32 sy = FUN_0044a2d0(0.0f);
     f32 cz = FUN_0044a0e0(0.0f);
     f32 sz = FUN_0044a2d0(0.0f);
+    self->m_matrix.pos.x = 0.0f;
     self->m_matrix.right.x = cz * cy - sz * sx * sy;
     self->m_matrix.right.y = sz * cy + cz * sx * sy;
     self->m_matrix.right.z = -cx * sy;
@@ -608,6 +613,9 @@ extern "C" void FUN_001402d8(CAutomobile* self, CVector* pos) {
     self->m_matrix.at.x = cz * sy + sz * sx * cy;
     self->m_matrix.at.y = sz * sy - cz * sx * cy;
     self->m_matrix.at.z = cx * cy;
+    self->m_matrix.pos.x = savedPos.x;
+    self->m_matrix.pos.y = savedPos.y;
+    self->m_matrix.pos.z = savedPos.z;
     FUN_00356288(0.0f, 0.0f, 0.0f, self);
     self->m_vecMoveSpeed.x = 0.0f;
     self->m_vecMoveSpeed.y = 0.0f;
@@ -676,6 +684,18 @@ extern "C" void func_0014D760(CAutomobile* self, u32 val) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d788);
 
 #ifdef NON_MATCHING
+static inline f32 GetRandomNumberInRange(f32 min, f32 max) {
+    return min + (max - min) * FUN_004080b8();
+}
+
+static inline CVector VecScale(const CVectorPad& v, f32 s) {
+    CVector r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
 extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
     if (self->m_nModelIndex == 0xF6 || (*(u64*)((u8*)self + 0x268) & 0x800ULL)) {
         return;
@@ -703,10 +723,10 @@ extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
             FUN_0043b558(self);
         }
         if (bImpulse != 0) {
-            f32 scale = (-D_00481a5c + (D_00481a5c - -D_00481a5c) * FUN_004080b8()) * self->m_fMass;
-            FUN_00347d20(scale * self->m_matrix.right.x, scale * self->m_matrix.right.y, scale * self->m_matrix.right.z, self);
-            FUN_004080b8();
-            FUN_00347e78(0.0f, 0.0f, 0.0f, self);
+            CVector force = VecScale(self->m_matrix.right, GetRandomNumberInRange(-D_00481a5c, D_00481a5c) * self->m_fMass);
+            FUN_00347d20(force.x, force.y, force.z, self);
+            CVector force2 = VecScale(self->m_matrix.right, GetRandomNumberInRange(-D_00481a5c, D_00481a5c) * self->m_fTurnMass);
+            FUN_00347e78(force2.x, force2.y, force2.z, self->m_matrix.up.x, self->m_matrix.up.y, self->m_matrix.up.z, self);
         }
     }
 }
@@ -759,21 +779,21 @@ extern "C" void FUN_0014e228(CAutomobile* self, u64 val) {
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014E258);
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0014e370(CAutomobile* self) {
     typedef void (*UnkFn)(CAutomobile*);
-    if (self->AutoPilot.m_bSlowedDownBecauseOfCars || self->AutoPilot.m_bSlowedDownBecauseOfPeds) {
+    bool call = self->AutoPilot.m_bSlowedDownBecauseOfCars;
+    if (!call) {
+        call = self->AutoPilot.m_bSlowedDownBecauseOfPeds;
+    }
+    if (call) {
         if (FUN_0026af98(self) == 0) {
             ((UnkFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0xC8)))(self);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e370);
-#endif
 
 #ifdef NON_MATCHING
-static inline f32 VecMagnitudeSqr(const CVectorPad& v) {
+static inline f32 VecMagnitudeSqr(CVectorPad v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
@@ -798,6 +818,7 @@ extern "C" void FUN_0014e3e0(CAutomobile* self) {
     }
 }
 #else
+asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e3e0);
 #endif
 
