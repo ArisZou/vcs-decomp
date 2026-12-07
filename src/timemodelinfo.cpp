@@ -5,12 +5,15 @@ extern "C" {
 extern u8 D_004CB271[];
 extern u8* D_00486B08;
 extern void* D_0048F820;
+extern u32 D_004AA000;
 
 void FUN_002bd310(void*);
 void FUN_002801d8(void*);
 void FUN_00428170(void*);
 void FUN_00472cf8(void);
 void FUN_001e3888(s32, s32);
+void* FUN_002bb658(void);
+void* FUN_002bc890(void*, u32, u32);
 
 }
 
@@ -91,7 +94,18 @@ extern "C" s32 func_001E37B8(void) {
     return 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/timemodelinfo", FUN_001e37c0);
+extern "C" void FUN_001e37c0(void) {
+    D_00486B08 = (u8*)FUN_002bc890(FUN_002bb658(), 0x673300, 0x40);
+    *(u32*)(D_00486B08 + 0x800) = 0;
+    *(u32*)(D_00486B08 + 0x804) = 0;
+    *(u32*)(D_00486B08 + 0x808) = 0;
+    *(u32*)(D_00486B08 + 0x80C) = 0;
+    *(u32*)(D_00486B08 + 0x810) = 0;
+    *(u32*)(D_00486B08 + 0x6730AC) = 1;
+    *(u32*)(D_00486B08 + 0x6732F0) = 0;
+    *(u32*)(D_00486B08 + 0x6730B4) = D_004AA000;
+    *(u32*)(D_00486B08 + 0x6730B0) = 0;
+}
 
 extern "C" void FUN_001e3860(void) {
     FUN_002bd310(D_00486B08);
