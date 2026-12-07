@@ -1207,7 +1207,6 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156d00);
 u32 FUN_00157628(s32 param_1);
 void FUN_00157c28(void* param_1);
 
-#ifdef NON_MATCHING
 void FUN_00156e38(void* param_1) {
     u8* iVar2 = (u8*)param_1;
     if (*(s32*)(iVar2 + 0xe0) == 3) {
@@ -1216,9 +1215,7 @@ void FUN_00156e38(void* param_1) {
     *(u32*)(iVar2 + 0xf4) = FUN_00157628((s32)param_1);
     FUN_00157c28(param_1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156e38);
-#endif
+__asm__(".balign 8\n");
 
 void FUN_00157798(void* param_1);
 
@@ -1440,22 +1437,22 @@ f32 FUN_001576b0(void* param_1, u16 param_2) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001576b0);
 #endif
 
-#ifdef NON_MATCHING
-f32 FUN_00157720(void* param_1, u32 param_2) {
+f32 FUN_001576b0(void* param_1, u16 param_2);
+
+f32 FUN_00157720(void* param_1, u16 param_2) {
     u32 uVar1 = 0;
     f32 fVar3 = 0.0f;
-    if ((param_2 & 0xffff) != 0) {
+    if (param_2 != 0) {
         do {
             f32 fVar2 = FUN_001576b0(param_1, uVar1 & 0xffff);
             uVar1++;
-            fVar3 += fVar2 + (f32)*(s32*)((u8*)param_1 + 0xf0);
-        } while ((s32)uVar1 < (s32)(param_2 & 0xffff));
+            fVar3 += fVar2;
+            fVar3 += (f32)*(s32*)((u8*)param_1 + 0xf0);
+        } while ((s32)uVar1 < (s32)param_2);
     }
     return fVar3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157720);
-#endif
+__asm__(".balign 8\n");
 
 static inline void vec_push_u32(s32* vec_base, u32 val) {
     u32* cur = (u32*)vec_base[1];
@@ -1826,49 +1823,46 @@ s32 FUN_00157fc0(void* param_1, s32 param_2, u16 param_3) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157fc0);
 #endif
 
-static inline s32 sfx_lookup(s32 param_2, u32 soundId, s32 flags) {
+#define SFX_LOOKUP(soundId, flags) \
+    FUN_001c87d8(D_00514A90, &out, (void*)(param_2 + 0x6bc), (soundId), (flags)); break
+
+s32 FUN_00158de0(void* param_1, s32 param_2, u16 param_3) {
     s32 out;
-    FUN_001c87d8(D_00514A90, &out, (void*)(param_2 + 0x6bc), soundId, flags);
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(299, 3);
+    case 0x89: SFX_LOOKUP(0x128, 3);
+    case 0x8f: SFX_LOOKUP(0x125, 3);
+    case 0x9f: SFX_LOOKUP(0x12e, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
+}
+
+s32 FUN_00158eb0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x136, 2);
+    case 0x89: SFX_LOOKUP(0x133, 3);
+    case 0x8f: SFX_LOOKUP(0x131, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
     return out;
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00158de0(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x128;
-    else if (param_3 == 0x77) id = 299;
-    else if (param_3 == 0x8f) id = 0x125;
-    else if (param_3 == 0x9f) id = 0x12e;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00158de0);
-#endif
-
-#ifdef NON_MATCHING
-s32 FUN_00158eb0(void* param_1, s32 param_2, u16 param_3) {
-    if (param_3 == 0x89) return sfx_lookup(param_2, 0x133, 3);
-    if (param_3 == 0x77) return sfx_lookup(param_2, 0x136, 2);
-    if (param_3 == 0x8f) return sfx_lookup(param_2, 0x131, 2);
-    return FUN_001c2d08(D_00514A90);
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00158eb0);
-#endif
-
-#ifdef NON_MATCHING
 s32 func_00158F68(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x16d, 2);
-    case 0x73: return sfx_lookup(param_2, 0x186, 6);
-    case 0x76: return sfx_lookup(param_2, 0x17d, 3);
-    case 0x86: return sfx_lookup(param_2, 0x172, 6);
-    case 0x89: return sfx_lookup(param_2, 0x17a, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x178, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x16f, 3);
+    case 0x6d: SFX_LOOKUP(0x16d, 2);
+    case 0x73: SFX_LOOKUP(0x186, 6);
+    case 0x76: SFX_LOOKUP(0x17d, 3);
+    case 0x86: SFX_LOOKUP(0x172, 6);
+    case 0x89: SFX_LOOKUP(0x17a, 3);
+    case 0x8d: SFX_LOOKUP(0x178, 2);
+    case 0x9b: SFX_LOOKUP(0x16f, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_00158F68);
@@ -1876,19 +1870,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_00158F68);
 
 #ifdef NON_MATCHING
 s32 FUN_00159088(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x14b, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x14d, 3);
-    case 0x89: return sfx_lookup(param_2, 0x145, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x141, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x13f, 2);
-    case 0x91: return sfx_lookup(param_2, 0x143, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x150, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x138, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x13b, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x148, 3);
+    case 0x76: SFX_LOOKUP(0x14b, 2);
+    case 0x7a: SFX_LOOKUP(0x14d, 3);
+    case 0x89: SFX_LOOKUP(0x145, 3);
+    case 0x8d: SFX_LOOKUP(0x141, 2);
+    case 0x8f: SFX_LOOKUP(0x13f, 2);
+    case 0x91: SFX_LOOKUP(0x143, 2);
+    case 0x9a: SFX_LOOKUP(0x150, 1);
+    case 0x9b: SFX_LOOKUP(0x138, 3);
+    case 0x9c: SFX_LOOKUP(0x13b, 4);
+    case 0x9e: SFX_LOOKUP(0x148, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159088);
@@ -1896,51 +1892,55 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159088);
 
 #ifdef NON_MATCHING
 s32 FUN_00159200(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x164, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x166, 3);
-    case 0x89: return sfx_lookup(param_2, 0x15e, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x15a, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x158, 2);
-    case 0x91: return sfx_lookup(param_2, 0x15c, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x16b, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x151, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x154, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x161, 3);
+    case 0x76: SFX_LOOKUP(0x164, 2);
+    case 0x7a: SFX_LOOKUP(0x166, 3);
+    case 0x89: SFX_LOOKUP(0x15e, 3);
+    case 0x8d: SFX_LOOKUP(0x15a, 2);
+    case 0x8f: SFX_LOOKUP(0x158, 2);
+    case 0x91: SFX_LOOKUP(0x15c, 2);
+    case 0x9a: SFX_LOOKUP(0x16b, 1);
+    case 0x9b: SFX_LOOKUP(0x151, 3);
+    case 0x9c: SFX_LOOKUP(0x154, 4);
+    case 0x9e: SFX_LOOKUP(0x161, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159200);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_00159378(void* param_1, s32 param_2, u16 param_3) {
-    if (param_3 == 0x89) return sfx_lookup(param_2, 0x18e, 3);
-    if (param_3 == 0x77) return sfx_lookup(param_2, 0x191, 2);
-    if (param_3 == 0x8f) return sfx_lookup(param_2, 0x18c, 2);
-    if (param_3 == 0x9f) return sfx_lookup(param_2, 0x193, 2);
-    return FUN_001c2d08(D_00514A90);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x191, 2);
+    case 0x89: SFX_LOOKUP(0x18e, 3);
+    case 0x8f: SFX_LOOKUP(0x18c, 2);
+    case 0x9f: SFX_LOOKUP(0x193, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159378);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00159450(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x1a8, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x1aa, 3);
-    case 0x89: return sfx_lookup(param_2, 0x1a2, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x19e, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x19c, 2);
-    case 0x91: return sfx_lookup(param_2, 0x1a0, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x1ad, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x195, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x198, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x1a5, 3);
+    case 0x76: SFX_LOOKUP(0x1a8, 2);
+    case 0x7a: SFX_LOOKUP(0x1aa, 3);
+    case 0x89: SFX_LOOKUP(0x1a2, 3);
+    case 0x8d: SFX_LOOKUP(0x19e, 2);
+    case 0x8f: SFX_LOOKUP(0x19c, 2);
+    case 0x91: SFX_LOOKUP(0x1a0, 2);
+    case 0x9a: SFX_LOOKUP(0x1ad, 1);
+    case 0x9b: SFX_LOOKUP(0x195, 3);
+    case 0x9c: SFX_LOOKUP(0x198, 4);
+    case 0x9e: SFX_LOOKUP(0x1a5, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159450);
@@ -1948,19 +1948,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159450);
 
 #ifdef NON_MATCHING
 s32 FUN_001595c8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x1c0, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x1c2, 3);
-    case 0x89: return sfx_lookup(param_2, 0x1bb, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x1b7, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x1b5, 2);
-    case 0x91: return sfx_lookup(param_2, 0x1b9, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x1c5, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x1ae, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x1b1, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x1be, 2);
+    case 0x76: SFX_LOOKUP(0x1c0, 2);
+    case 0x7a: SFX_LOOKUP(0x1c2, 3);
+    case 0x89: SFX_LOOKUP(0x1bb, 3);
+    case 0x8d: SFX_LOOKUP(0x1b7, 2);
+    case 0x8f: SFX_LOOKUP(0x1b5, 2);
+    case 0x91: SFX_LOOKUP(0x1b9, 2);
+    case 0x9a: SFX_LOOKUP(0x1c5, 1);
+    case 0x9b: SFX_LOOKUP(0x1ae, 3);
+    case 0x9c: SFX_LOOKUP(0x1b1, 4);
+    case 0x9e: SFX_LOOKUP(0x1be, 2);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001595c8);
@@ -1968,19 +1970,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001595c8);
 
 #ifdef NON_MATCHING
 s32 FUN_00159740(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x1d9, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x1db, 3);
-    case 0x89: return sfx_lookup(param_2, 0x1d3, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x1cf, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x1cd, 2);
-    case 0x91: return sfx_lookup(param_2, 0x1d1, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x1de, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x1c6, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x1c9, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x1d6, 3);
+    case 0x76: SFX_LOOKUP(0x1d9, 2);
+    case 0x7a: SFX_LOOKUP(0x1db, 3);
+    case 0x89: SFX_LOOKUP(0x1d3, 3);
+    case 0x8d: SFX_LOOKUP(0x1cf, 2);
+    case 0x8f: SFX_LOOKUP(0x1cd, 2);
+    case 0x91: SFX_LOOKUP(0x1d1, 2);
+    case 0x9a: SFX_LOOKUP(0x1de, 1);
+    case 0x9b: SFX_LOOKUP(0x1c6, 3);
+    case 0x9c: SFX_LOOKUP(0x1c9, 4);
+    case 0x9e: SFX_LOOKUP(0x1d6, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159740);
@@ -1988,19 +1992,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159740);
 
 #ifdef NON_MATCHING
 s32 FUN_001598b8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x1f1, 2);
-    case 0x7a: return sfx_lookup(param_2, 499, 3);
-    case 0x89: return sfx_lookup(param_2, 0x1ec, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x1e8, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x1e6, 2);
-    case 0x91: return sfx_lookup(param_2, 0x1ea, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x1f6, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x1df, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x1e2, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x1ef, 2);
+    case 0x76: SFX_LOOKUP(0x1f1, 2);
+    case 0x7a: SFX_LOOKUP(499, 3);
+    case 0x89: SFX_LOOKUP(0x1ec, 3);
+    case 0x8d: SFX_LOOKUP(0x1e8, 2);
+    case 0x8f: SFX_LOOKUP(0x1e6, 2);
+    case 0x91: SFX_LOOKUP(0x1ea, 2);
+    case 0x9a: SFX_LOOKUP(0x1f6, 1);
+    case 0x9b: SFX_LOOKUP(0x1df, 3);
+    case 0x9c: SFX_LOOKUP(0x1e2, 4);
+    case 0x9e: SFX_LOOKUP(0x1ef, 2);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001598b8);
@@ -2008,19 +2014,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001598b8);
 
 #ifdef NON_MATCHING
 s32 FUN_00159a30(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x20a, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x20c, 3);
-    case 0x89: return sfx_lookup(param_2, 0x204, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x200, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x1fe, 2);
-    case 0x91: return sfx_lookup(param_2, 0x202, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x20f, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x1f7, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x1fa, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x207, 3);
+    case 0x76: SFX_LOOKUP(0x20a, 2);
+    case 0x7a: SFX_LOOKUP(0x20c, 3);
+    case 0x89: SFX_LOOKUP(0x204, 3);
+    case 0x8d: SFX_LOOKUP(0x200, 2);
+    case 0x8f: SFX_LOOKUP(0x1fe, 2);
+    case 0x91: SFX_LOOKUP(0x202, 2);
+    case 0x9a: SFX_LOOKUP(0x20f, 1);
+    case 0x9b: SFX_LOOKUP(0x1f7, 3);
+    case 0x9c: SFX_LOOKUP(0x1fa, 4);
+    case 0x9e: SFX_LOOKUP(0x207, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159a30);
@@ -2028,19 +2036,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159a30);
 
 #ifdef NON_MATCHING
 s32 FUN_00159ba8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x222, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x224, 3);
-    case 0x89: return sfx_lookup(param_2, 0x21d, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x219, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x217, 2);
-    case 0x91: return sfx_lookup(param_2, 0x21b, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x227, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x210, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x213, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x220, 2);
+    case 0x76: SFX_LOOKUP(0x222, 2);
+    case 0x7a: SFX_LOOKUP(0x224, 3);
+    case 0x89: SFX_LOOKUP(0x21d, 3);
+    case 0x8d: SFX_LOOKUP(0x219, 2);
+    case 0x8f: SFX_LOOKUP(0x217, 2);
+    case 0x91: SFX_LOOKUP(0x21b, 2);
+    case 0x9a: SFX_LOOKUP(0x227, 1);
+    case 0x9b: SFX_LOOKUP(0x210, 3);
+    case 0x9c: SFX_LOOKUP(0x213, 4);
+    case 0x9e: SFX_LOOKUP(0x220, 2);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159ba8);
@@ -2048,19 +2058,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159ba8);
 
 #ifdef NON_MATCHING
 s32 FUN_00159d20(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x23b, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x23d, 3);
-    case 0x89: return sfx_lookup(param_2, 0x235, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x231, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x22f, 2);
-    case 0x91: return sfx_lookup(param_2, 0x233, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x240, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x228, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x22b, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x238, 3);
+    case 0x76: SFX_LOOKUP(0x23b, 2);
+    case 0x7a: SFX_LOOKUP(0x23d, 3);
+    case 0x89: SFX_LOOKUP(0x235, 3);
+    case 0x8d: SFX_LOOKUP(0x231, 2);
+    case 0x8f: SFX_LOOKUP(0x22f, 2);
+    case 0x91: SFX_LOOKUP(0x233, 2);
+    case 0x9a: SFX_LOOKUP(0x240, 1);
+    case 0x9b: SFX_LOOKUP(0x228, 3);
+    case 0x9c: SFX_LOOKUP(0x22b, 4);
+    case 0x9e: SFX_LOOKUP(0x238, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159d20);
@@ -2068,19 +2080,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159d20);
 
 #ifdef NON_MATCHING
 s32 FUN_00159e98(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x253, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x255, 3);
-    case 0x89: return sfx_lookup(param_2, 0x24e, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x24a, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x248, 2);
-    case 0x91: return sfx_lookup(param_2, 0x24c, 2);
-    case 0x9a: return sfx_lookup(param_2, 600, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x241, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x244, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x251, 2);
+    case 0x76: SFX_LOOKUP(0x253, 2);
+    case 0x7a: SFX_LOOKUP(0x255, 3);
+    case 0x89: SFX_LOOKUP(0x24e, 3);
+    case 0x8d: SFX_LOOKUP(0x24a, 2);
+    case 0x8f: SFX_LOOKUP(0x248, 2);
+    case 0x91: SFX_LOOKUP(0x24c, 2);
+    case 0x9a: SFX_LOOKUP(600, 1);
+    case 0x9b: SFX_LOOKUP(0x241, 3);
+    case 0x9c: SFX_LOOKUP(0x244, 4);
+    case 0x9e: SFX_LOOKUP(0x251, 2);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159e98);
@@ -2088,19 +2102,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00159e98);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a010(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x26e, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x270, 3);
-    case 0x89: return sfx_lookup(param_2, 0x268, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x264, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x261, 3);
-    case 0x91: return sfx_lookup(param_2, 0x266, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x273, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x259, 4);
-    case 0x9c: return sfx_lookup(param_2, 0x25d, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x26b, 3);
+    case 0x76: SFX_LOOKUP(0x26e, 2);
+    case 0x7a: SFX_LOOKUP(0x270, 3);
+    case 0x89: SFX_LOOKUP(0x268, 3);
+    case 0x8d: SFX_LOOKUP(0x264, 2);
+    case 0x8f: SFX_LOOKUP(0x261, 3);
+    case 0x91: SFX_LOOKUP(0x266, 2);
+    case 0x9a: SFX_LOOKUP(0x273, 1);
+    case 0x9b: SFX_LOOKUP(0x259, 4);
+    case 0x9c: SFX_LOOKUP(0x25d, 4);
+    case 0x9e: SFX_LOOKUP(0x26b, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a010);
@@ -2108,19 +2124,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a010);
 
 #ifdef NON_MATCHING
 s32 func_0015A188(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x286, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x288, 3);
-    case 0x89: return sfx_lookup(param_2, 0x280, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x27c, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x27a, 2);
-    case 0x91: return sfx_lookup(param_2, 0x27e, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x28b, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x274, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x277, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x283, 3);
+    case 0x76: SFX_LOOKUP(0x286, 2);
+    case 0x7a: SFX_LOOKUP(0x288, 3);
+    case 0x89: SFX_LOOKUP(0x280, 3);
+    case 0x8d: SFX_LOOKUP(0x27c, 2);
+    case 0x8f: SFX_LOOKUP(0x27a, 2);
+    case 0x91: SFX_LOOKUP(0x27e, 2);
+    case 0x9a: SFX_LOOKUP(0x28b, 1);
+    case 0x9b: SFX_LOOKUP(0x274, 3);
+    case 0x9c: SFX_LOOKUP(0x277, 3);
+    case 0x9e: SFX_LOOKUP(0x283, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015A188);
@@ -2128,36 +2146,40 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015A188);
 
 #ifdef NON_MATCHING
 s32 func_0015A2F0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x29c, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x29e, 3);
-    case 0x89: return sfx_lookup(param_2, 0x299, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x295, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x293, 2);
-    case 0x91: return sfx_lookup(param_2, 0x297, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x2a1, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x28c, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x28f, 4);
+    case 0x76: SFX_LOOKUP(0x29c, 2);
+    case 0x7a: SFX_LOOKUP(0x29e, 3);
+    case 0x89: SFX_LOOKUP(0x299, 3);
+    case 0x8d: SFX_LOOKUP(0x295, 2);
+    case 0x8f: SFX_LOOKUP(0x293, 2);
+    case 0x91: SFX_LOOKUP(0x297, 2);
+    case 0x9a: SFX_LOOKUP(0x2a1, 1);
+    case 0x9b: SFX_LOOKUP(0x28c, 3);
+    case 0x9c: SFX_LOOKUP(0x28f, 4);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015A2F0);
-INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015A450);
 #endif
+INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015A450);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a460(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x2ba, 2);
-    case 0x73: return sfx_lookup(param_2, 0x2cc, 6);
-    case 0x89: return sfx_lookup(param_2, 0x2c7, 2);
-    case 0x8d: return sfx_lookup(param_2, 0x2c5, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x2bf, 6);
-    case 0x9b: return sfx_lookup(param_2, 700, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x2c9, 3);
+    case 0x6d: SFX_LOOKUP(0x2ba, 2);
+    case 0x73: SFX_LOOKUP(0x2cc, 6);
+    case 0x89: SFX_LOOKUP(0x2c7, 2);
+    case 0x8d: SFX_LOOKUP(0x2c5, 2);
+    case 0x8f: SFX_LOOKUP(0x2bf, 6);
+    case 0x9b: SFX_LOOKUP(700, 3);
+    case 0x9e: SFX_LOOKUP(0x2c9, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a460);
@@ -2165,19 +2187,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a460);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a580(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x2e5, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x2e7, 3);
-    case 0x89: return sfx_lookup(param_2, 0x2df, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x2db, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x2d9, 2);
-    case 0x91: return sfx_lookup(param_2, 0x2dd, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x2ea, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x2d2, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x2d5, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x2e2, 3);
+    case 0x76: SFX_LOOKUP(0x2e5, 2);
+    case 0x7a: SFX_LOOKUP(0x2e7, 3);
+    case 0x89: SFX_LOOKUP(0x2df, 3);
+    case 0x8d: SFX_LOOKUP(0x2db, 2);
+    case 0x8f: SFX_LOOKUP(0x2d9, 2);
+    case 0x91: SFX_LOOKUP(0x2dd, 2);
+    case 0x9a: SFX_LOOKUP(0x2ea, 1);
+    case 0x9b: SFX_LOOKUP(0x2d2, 3);
+    case 0x9c: SFX_LOOKUP(0x2d5, 4);
+    case 0x9e: SFX_LOOKUP(0x2e2, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a580);
@@ -2185,19 +2209,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a580);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a6f8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x2fe, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x300, 3);
-    case 0x89: return sfx_lookup(param_2, 0x2f8, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x2f4, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x2f2, 2);
-    case 0x91: return sfx_lookup(param_2, 0x2f6, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x303, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x2eb, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x2ee, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x2fb, 3);
+    case 0x76: SFX_LOOKUP(0x2fe, 2);
+    case 0x7a: SFX_LOOKUP(0x300, 3);
+    case 0x89: SFX_LOOKUP(0x2f8, 3);
+    case 0x8d: SFX_LOOKUP(0x2f4, 2);
+    case 0x8f: SFX_LOOKUP(0x2f2, 2);
+    case 0x91: SFX_LOOKUP(0x2f6, 2);
+    case 0x9a: SFX_LOOKUP(0x303, 1);
+    case 0x9b: SFX_LOOKUP(0x2eb, 3);
+    case 0x9c: SFX_LOOKUP(0x2ee, 4);
+    case 0x9e: SFX_LOOKUP(0x2fb, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a6f8);
@@ -2205,19 +2231,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a6f8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a870(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x317, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x319, 3);
-    case 0x89: return sfx_lookup(param_2, 0x311, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x30d, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x30b, 2);
-    case 0x91: return sfx_lookup(param_2, 0x30f, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x31c, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x304, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x307, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x314, 3);
+    case 0x76: SFX_LOOKUP(0x317, 2);
+    case 0x7a: SFX_LOOKUP(0x319, 3);
+    case 0x89: SFX_LOOKUP(0x311, 3);
+    case 0x8d: SFX_LOOKUP(0x30d, 2);
+    case 0x8f: SFX_LOOKUP(0x30b, 2);
+    case 0x91: SFX_LOOKUP(0x30f, 2);
+    case 0x9a: SFX_LOOKUP(0x31c, 1);
+    case 0x9b: SFX_LOOKUP(0x304, 3);
+    case 0x9c: SFX_LOOKUP(0x307, 4);
+    case 0x9e: SFX_LOOKUP(0x314, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a870);
@@ -2225,19 +2253,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a870);
 
 #ifdef NON_MATCHING
 s32 FUN_0015a9e8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x330, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x332, 3);
-    case 0x89: return sfx_lookup(param_2, 0x32a, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x326, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x324, 2);
-    case 0x91: return sfx_lookup(param_2, 0x328, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x335, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x31d, 3);
-    case 0x9c: return sfx_lookup(param_2, 800, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x32d, 3);
+    case 0x76: SFX_LOOKUP(0x330, 2);
+    case 0x7a: SFX_LOOKUP(0x332, 3);
+    case 0x89: SFX_LOOKUP(0x32a, 3);
+    case 0x8d: SFX_LOOKUP(0x326, 2);
+    case 0x8f: SFX_LOOKUP(0x324, 2);
+    case 0x91: SFX_LOOKUP(0x328, 2);
+    case 0x9a: SFX_LOOKUP(0x335, 1);
+    case 0x9b: SFX_LOOKUP(0x31d, 3);
+    case 0x9c: SFX_LOOKUP(800, 4);
+    case 0x9e: SFX_LOOKUP(0x32d, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a9e8);
@@ -2245,19 +2275,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015a9e8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015ab60(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x348, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x34a, 3);
-    case 0x89: return sfx_lookup(param_2, 0x342, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x33e, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x33c, 2);
-    case 0x91: return sfx_lookup(param_2, 0x340, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x34d, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x336, 2);
-    case 0x9c: return sfx_lookup(param_2, 0x338, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x345, 3);
+    case 0x76: SFX_LOOKUP(0x348, 2);
+    case 0x7a: SFX_LOOKUP(0x34a, 3);
+    case 0x89: SFX_LOOKUP(0x342, 3);
+    case 0x8d: SFX_LOOKUP(0x33e, 2);
+    case 0x8f: SFX_LOOKUP(0x33c, 2);
+    case 0x91: SFX_LOOKUP(0x340, 2);
+    case 0x9a: SFX_LOOKUP(0x34d, 1);
+    case 0x9b: SFX_LOOKUP(0x336, 2);
+    case 0x9c: SFX_LOOKUP(0x338, 4);
+    case 0x9e: SFX_LOOKUP(0x345, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ab60);
@@ -2265,19 +2297,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ab60);
 
 #ifdef NON_MATCHING
 s32 FUN_0015acd8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x361, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x363, 3);
-    case 0x89: return sfx_lookup(param_2, 0x35b, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x357, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x355, 2);
-    case 0x91: return sfx_lookup(param_2, 0x359, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x366, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x34e, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x351, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x35e, 3);
+    case 0x76: SFX_LOOKUP(0x361, 2);
+    case 0x7a: SFX_LOOKUP(0x363, 3);
+    case 0x89: SFX_LOOKUP(0x35b, 3);
+    case 0x8d: SFX_LOOKUP(0x357, 2);
+    case 0x8f: SFX_LOOKUP(0x355, 2);
+    case 0x91: SFX_LOOKUP(0x359, 2);
+    case 0x9a: SFX_LOOKUP(0x366, 1);
+    case 0x9b: SFX_LOOKUP(0x34e, 3);
+    case 0x9c: SFX_LOOKUP(0x351, 4);
+    case 0x9e: SFX_LOOKUP(0x35e, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015acd8);
@@ -2285,19 +2319,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015acd8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015ae50(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x37a, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x37c, 3);
-    case 0x89: return sfx_lookup(param_2, 0x374, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x370, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x36e, 2);
-    case 0x91: return sfx_lookup(param_2, 0x372, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x37f, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x367, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x36a, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x377, 3);
+    case 0x76: SFX_LOOKUP(0x37a, 2);
+    case 0x7a: SFX_LOOKUP(0x37c, 3);
+    case 0x89: SFX_LOOKUP(0x374, 3);
+    case 0x8d: SFX_LOOKUP(0x370, 2);
+    case 0x8f: SFX_LOOKUP(0x36e, 2);
+    case 0x91: SFX_LOOKUP(0x372, 2);
+    case 0x9a: SFX_LOOKUP(0x37f, 1);
+    case 0x9b: SFX_LOOKUP(0x367, 3);
+    case 0x9c: SFX_LOOKUP(0x36a, 4);
+    case 0x9e: SFX_LOOKUP(0x377, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ae50);
@@ -2305,19 +2341,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ae50);
 
 #ifdef NON_MATCHING
 s32 FUN_0015afc8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x393, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x395, 3);
-    case 0x89: return sfx_lookup(param_2, 0x38d, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x389, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x387, 2);
-    case 0x91: return sfx_lookup(param_2, 0x38b, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x398, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x380, 3);
-    case 0x9c: return sfx_lookup(param_2, 899, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x390, 3);
+    case 0x76: SFX_LOOKUP(0x393, 2);
+    case 0x7a: SFX_LOOKUP(0x395, 3);
+    case 0x89: SFX_LOOKUP(0x38d, 3);
+    case 0x8d: SFX_LOOKUP(0x389, 2);
+    case 0x8f: SFX_LOOKUP(0x387, 2);
+    case 0x91: SFX_LOOKUP(0x38b, 2);
+    case 0x9a: SFX_LOOKUP(0x398, 1);
+    case 0x9b: SFX_LOOKUP(0x380, 3);
+    case 0x9c: SFX_LOOKUP(899, 4);
+    case 0x9e: SFX_LOOKUP(0x390, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015afc8);
@@ -2325,19 +2363,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015afc8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015b140(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x3ac, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x3ae, 3);
-    case 0x89: return sfx_lookup(param_2, 0x3a6, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x3a2, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x3a0, 2);
-    case 0x91: return sfx_lookup(param_2, 0x3a4, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x3b1, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x399, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x39c, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x3a9, 3);
+    case 0x76: SFX_LOOKUP(0x3ac, 2);
+    case 0x7a: SFX_LOOKUP(0x3ae, 3);
+    case 0x89: SFX_LOOKUP(0x3a6, 3);
+    case 0x8d: SFX_LOOKUP(0x3a2, 2);
+    case 0x8f: SFX_LOOKUP(0x3a0, 2);
+    case 0x91: SFX_LOOKUP(0x3a4, 2);
+    case 0x9a: SFX_LOOKUP(0x3b1, 1);
+    case 0x9b: SFX_LOOKUP(0x399, 3);
+    case 0x9c: SFX_LOOKUP(0x39c, 4);
+    case 0x9e: SFX_LOOKUP(0x3a9, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b140);
@@ -2345,19 +2385,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b140);
 
 #ifdef NON_MATCHING
 s32 FUN_0015b2b8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x3c5, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x3c7, 3);
-    case 0x89: return sfx_lookup(param_2, 0x3bf, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x3bb, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x3b9, 2);
-    case 0x91: return sfx_lookup(param_2, 0x3bd, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x3ca, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x3b2, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x3b5, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x3c2, 3);
+    case 0x76: SFX_LOOKUP(0x3c5, 2);
+    case 0x7a: SFX_LOOKUP(0x3c7, 3);
+    case 0x89: SFX_LOOKUP(0x3bf, 3);
+    case 0x8d: SFX_LOOKUP(0x3bb, 2);
+    case 0x8f: SFX_LOOKUP(0x3b9, 2);
+    case 0x91: SFX_LOOKUP(0x3bd, 2);
+    case 0x9a: SFX_LOOKUP(0x3ca, 1);
+    case 0x9b: SFX_LOOKUP(0x3b2, 3);
+    case 0x9c: SFX_LOOKUP(0x3b5, 4);
+    case 0x9e: SFX_LOOKUP(0x3c2, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b2b8);
@@ -2365,54 +2407,57 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b2b8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015b430(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x3de, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x3e0, 3);
-    case 0x89: return sfx_lookup(param_2, 0x3d8, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x3d4, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x3d2, 2);
-    case 0x91: return sfx_lookup(param_2, 0x3d6, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x3e3, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x3cb, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x3ce, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x3db, 3);
+    case 0x76: SFX_LOOKUP(0x3de, 2);
+    case 0x7a: SFX_LOOKUP(0x3e0, 3);
+    case 0x89: SFX_LOOKUP(0x3d8, 3);
+    case 0x8d: SFX_LOOKUP(0x3d4, 2);
+    case 0x8f: SFX_LOOKUP(0x3d2, 2);
+    case 0x91: SFX_LOOKUP(0x3d6, 2);
+    case 0x9a: SFX_LOOKUP(0x3e3, 1);
+    case 0x9b: SFX_LOOKUP(0x3cb, 3);
+    case 0x9c: SFX_LOOKUP(0x3ce, 4);
+    case 0x9e: SFX_LOOKUP(0x3db, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b430);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015b5a8(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 999;
-    else if (param_3 == 0x77) id = 0x3ea;
-    else if (param_3 == 0x8f) id = 0x3e4;
-    else if (param_3 == 0x9f) id = 0x3ed;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x3ea, 3);
+    case 0x89: SFX_LOOKUP(999, 3);
+    case 0x8f: SFX_LOOKUP(0x3e4, 3);
+    case 0x9f: SFX_LOOKUP(0x3ed, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b5a8);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015B678);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015b680(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x41b, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x41d, 3);
-    case 0x89: return sfx_lookup(param_2, 0x414, 4);
-    case 0x8d: return sfx_lookup(param_2, 0x410, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x40e, 2);
-    case 0x91: return sfx_lookup(param_2, 0x412, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x420, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x407, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x40a, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x418, 3);
+    case 0x76: SFX_LOOKUP(0x41b, 2);
+    case 0x7a: SFX_LOOKUP(0x41d, 3);
+    case 0x89: SFX_LOOKUP(0x414, 4);
+    case 0x8d: SFX_LOOKUP(0x410, 2);
+    case 0x8f: SFX_LOOKUP(0x40e, 2);
+    case 0x91: SFX_LOOKUP(0x412, 2);
+    case 0x9a: SFX_LOOKUP(0x420, 1);
+    case 0x9b: SFX_LOOKUP(0x407, 3);
+    case 0x9c: SFX_LOOKUP(0x40a, 4);
+    case 0x9e: SFX_LOOKUP(0x418, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b680);
@@ -2420,51 +2465,54 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b680);
 
 #ifdef NON_MATCHING
 s32 FUN_0015b7f8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x434, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x436, 3);
-    case 0x89: return sfx_lookup(param_2, 0x42e, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x42a, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x428, 2);
-    case 0x91: return sfx_lookup(param_2, 0x42c, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x439, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x421, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x424, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x431, 3);
+    case 0x76: SFX_LOOKUP(0x434, 2);
+    case 0x7a: SFX_LOOKUP(0x436, 3);
+    case 0x89: SFX_LOOKUP(0x42e, 3);
+    case 0x8d: SFX_LOOKUP(0x42a, 2);
+    case 0x8f: SFX_LOOKUP(0x428, 2);
+    case 0x91: SFX_LOOKUP(0x42c, 2);
+    case 0x9a: SFX_LOOKUP(0x439, 1);
+    case 0x9b: SFX_LOOKUP(0x421, 3);
+    case 0x9c: SFX_LOOKUP(0x424, 4);
+    case 0x9e: SFX_LOOKUP(0x431, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b7f8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015b970(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x43d;
-    else if (param_3 == 0x77) id = 0x440;
-    else if (param_3 == 0x8f) id = 0x43a;
-    else if (param_3 == 0x9f) id = 0x443;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x440, 3);
+    case 0x89: SFX_LOOKUP(0x43d, 3);
+    case 0x8f: SFX_LOOKUP(0x43a, 3);
+    case 0x9f: SFX_LOOKUP(0x443, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015b970);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015BA40);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015ba48(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x452, 2);
-    case 0x73: return sfx_lookup(param_2, 0x465, 6);
-    case 0x86: return sfx_lookup(param_2, 0x457, 6);
-    case 0x89: return sfx_lookup(param_2, 0x45f, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x45d, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x454, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x462, 3);
+    case 0x6d: SFX_LOOKUP(0x452, 2);
+    case 0x73: SFX_LOOKUP(0x465, 6);
+    case 0x86: SFX_LOOKUP(0x457, 6);
+    case 0x89: SFX_LOOKUP(0x45f, 3);
+    case 0x8d: SFX_LOOKUP(0x45d, 2);
+    case 0x9b: SFX_LOOKUP(0x454, 3);
+    case 0x9e: SFX_LOOKUP(0x462, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ba48);
@@ -2472,16 +2520,18 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ba48);
 
 #ifdef NON_MATCHING
 s32 func_0015BB68(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x46b, 1);
-    case 0x73: return sfx_lookup(param_2, 0x47f, 6);
-    case 0x86: return sfx_lookup(param_2, 0x470, 6);
-    case 0x89: return sfx_lookup(param_2, 0x478, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x476, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x46d, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x47b, 4);
+    case 0x6d: SFX_LOOKUP(0x46b, 1);
+    case 0x73: SFX_LOOKUP(0x47f, 6);
+    case 0x86: SFX_LOOKUP(0x470, 6);
+    case 0x89: SFX_LOOKUP(0x478, 3);
+    case 0x8d: SFX_LOOKUP(0x476, 2);
+    case 0x9b: SFX_LOOKUP(0x46d, 3);
+    case 0x9e: SFX_LOOKUP(0x47b, 4);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015BB68);
@@ -2489,16 +2539,18 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015BB68);
 
 #ifdef NON_MATCHING
 s32 FUN_0015bca0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x485, 2);
-    case 0x73: return sfx_lookup(param_2, 0x497, 6);
-    case 0x86: return sfx_lookup(param_2, 0x48a, 6);
-    case 0x89: return sfx_lookup(param_2, 0x492, 2);
-    case 0x8d: return sfx_lookup(param_2, 0x490, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x487, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x494, 3);
+    case 0x6d: SFX_LOOKUP(0x485, 2);
+    case 0x73: SFX_LOOKUP(0x497, 6);
+    case 0x86: SFX_LOOKUP(0x48a, 6);
+    case 0x89: SFX_LOOKUP(0x492, 2);
+    case 0x8d: SFX_LOOKUP(0x490, 2);
+    case 0x9b: SFX_LOOKUP(0x487, 3);
+    case 0x9e: SFX_LOOKUP(0x494, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bca0);
@@ -2506,16 +2558,18 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bca0);
 
 #ifdef NON_MATCHING
 s32 FUN_0015bdc0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x49d, 2);
-    case 0x73: return sfx_lookup(param_2, 0x4b0, 7);
-    case 0x86: return sfx_lookup(param_2, 0x4a2, 6);
-    case 0x89: return sfx_lookup(param_2, 0x4aa, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x4a8, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x49f, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x4ad, 3);
+    case 0x6d: SFX_LOOKUP(0x49d, 2);
+    case 0x73: SFX_LOOKUP(0x4b0, 7);
+    case 0x86: SFX_LOOKUP(0x4a2, 6);
+    case 0x89: SFX_LOOKUP(0x4aa, 3);
+    case 0x8d: SFX_LOOKUP(0x4a8, 2);
+    case 0x9b: SFX_LOOKUP(0x49f, 3);
+    case 0x9e: SFX_LOOKUP(0x4ad, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bdc0);
@@ -2523,16 +2577,18 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bdc0);
 
 #ifdef NON_MATCHING
 s32 FUN_0015bef0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x4b7, 2);
-    case 0x73: return sfx_lookup(param_2, 0x4ca, 6);
-    case 0x86: return sfx_lookup(param_2, 0x4bc, 6);
-    case 0x89: return sfx_lookup(param_2, 0x4c4, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x4c2, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x4b9, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x4c7, 3);
+    case 0x6d: SFX_LOOKUP(0x4b7, 2);
+    case 0x73: SFX_LOOKUP(0x4ca, 6);
+    case 0x86: SFX_LOOKUP(0x4bc, 6);
+    case 0x89: SFX_LOOKUP(0x4c4, 3);
+    case 0x8d: SFX_LOOKUP(0x4c2, 2);
+    case 0x9b: SFX_LOOKUP(0x4b9, 3);
+    case 0x9e: SFX_LOOKUP(0x4c7, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bef0);
@@ -2540,37 +2596,41 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015bef0);
 
 #ifdef NON_MATCHING
 s32 FUN_0015c010(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x6d: return sfx_lookup(param_2, 0x4d0, 2);
-    case 0x73: return sfx_lookup(param_2, 0x4e3, 6);
-    case 0x86: return sfx_lookup(param_2, 0x4d5, 6);
-    case 0x89: return sfx_lookup(param_2, 0x4dd, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x4db, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x4d2, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x4e0, 3);
+    case 0x6d: SFX_LOOKUP(0x4d0, 2);
+    case 0x73: SFX_LOOKUP(0x4e3, 6);
+    case 0x86: SFX_LOOKUP(0x4d5, 6);
+    case 0x89: SFX_LOOKUP(0x4dd, 3);
+    case 0x8d: SFX_LOOKUP(0x4db, 2);
+    case 0x9b: SFX_LOOKUP(0x4d2, 3);
+    case 0x9e: SFX_LOOKUP(0x4e0, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c010);
-INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015C130);
 #endif
+INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015C130);
 
 #ifdef NON_MATCHING
 s32 FUN_0015c148(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x515, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x517, 3);
-    case 0x89: return sfx_lookup(param_2, 0x510, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x50c, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x509, 3);
-    case 0x91: return sfx_lookup(param_2, 0x50e, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x51a, 2);
-    case 0x9b: return sfx_lookup(param_2, 0x501, 4);
-    case 0x9c: return sfx_lookup(param_2, 0x505, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x513, 2);
+    case 0x76: SFX_LOOKUP(0x515, 2);
+    case 0x7a: SFX_LOOKUP(0x517, 3);
+    case 0x89: SFX_LOOKUP(0x510, 3);
+    case 0x8d: SFX_LOOKUP(0x50c, 2);
+    case 0x8f: SFX_LOOKUP(0x509, 3);
+    case 0x91: SFX_LOOKUP(0x50e, 2);
+    case 0x9a: SFX_LOOKUP(0x51a, 2);
+    case 0x9b: SFX_LOOKUP(0x501, 4);
+    case 0x9c: SFX_LOOKUP(0x505, 4);
+    case 0x9e: SFX_LOOKUP(0x513, 2);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c148);
@@ -2578,323 +2638,328 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c148);
 
 #ifdef NON_MATCHING
 s32 FUN_0015c2b0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x530, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x532, 3);
-    case 0x89: return sfx_lookup(param_2, 0x52a, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x525, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x523, 2);
-    case 0x91: return sfx_lookup(param_2, 0x527, 3);
-    case 0x9a: return sfx_lookup(param_2, 0x535, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x51c, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x51f, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x52d, 3);
+    case 0x76: SFX_LOOKUP(0x530, 2);
+    case 0x7a: SFX_LOOKUP(0x532, 3);
+    case 0x89: SFX_LOOKUP(0x52a, 3);
+    case 0x8d: SFX_LOOKUP(0x525, 2);
+    case 0x8f: SFX_LOOKUP(0x523, 2);
+    case 0x91: SFX_LOOKUP(0x527, 3);
+    case 0x9a: SFX_LOOKUP(0x535, 1);
+    case 0x9b: SFX_LOOKUP(0x51c, 3);
+    case 0x9c: SFX_LOOKUP(0x51f, 4);
+    case 0x9e: SFX_LOOKUP(0x52d, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c2b0);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015c428(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x539;
-    else if (param_3 == 0x77) id = 0x53c;
-    else if (param_3 == 0x8f) id = 0x536;
-    else if (param_3 == 0x9f) id = 0x53f;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x53c, 3);
+    case 0x89: SFX_LOOKUP(0x539, 3);
+    case 0x8f: SFX_LOOKUP(0x536, 3);
+    case 0x9f: SFX_LOOKUP(0x53f, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c428);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015c4f8(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x545;
-    else if (param_3 == 0x77) id = 0x548;
-    else if (param_3 == 0x8f) id = 0x542;
-    else if (param_3 == 0x9f) id = 0x54b;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x548, 3);
+    case 0x89: SFX_LOOKUP(0x545, 3);
+    case 0x8f: SFX_LOOKUP(0x542, 3);
+    case 0x9f: SFX_LOOKUP(0x54b, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c4f8);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015c5c8(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x550;
-    else if (param_3 == 0x77) id = 0x598;
-    else if (param_3 == 0x8f) id = 0x54e;
-    else if (param_3 == 0x9f) id = 0x59a;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 2);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x598, 2);
+    case 0x89: SFX_LOOKUP(0x550, 2);
+    case 0x8f: SFX_LOOKUP(0x54e, 2);
+    case 0x9f: SFX_LOOKUP(0x59a, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c5c8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015c698(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x564, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x566, 3);
-    case 0x89: return sfx_lookup(param_2, 0x55e, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x55a, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x557, 3);
-    case 0x91: return sfx_lookup(param_2, 0x55c, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x569, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x552, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x555, 2);
-    case 0x9e: return sfx_lookup(param_2, 0x561, 3);
+    case 0x76: SFX_LOOKUP(0x564, 2);
+    case 0x7a: SFX_LOOKUP(0x566, 3);
+    case 0x89: SFX_LOOKUP(0x55e, 3);
+    case 0x8d: SFX_LOOKUP(0x55a, 2);
+    case 0x8f: SFX_LOOKUP(0x557, 3);
+    case 0x91: SFX_LOOKUP(0x55c, 2);
+    case 0x9a: SFX_LOOKUP(0x569, 1);
+    case 0x9b: SFX_LOOKUP(0x552, 3);
+    case 0x9c: SFX_LOOKUP(0x555, 2);
+    case 0x9e: SFX_LOOKUP(0x561, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c698);
 #endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015c800(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x57a, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x57c, 3);
-    case 0x89: return sfx_lookup(param_2, 0x574, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x570, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x56e, 2);
-    case 0x91: return sfx_lookup(param_2, 0x572, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x57f, 1);
-    case 0x9c: return sfx_lookup(param_2, 0x56a, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x577, 3);
+    case 0x76: SFX_LOOKUP(0x57a, 2);
+    case 0x7a: SFX_LOOKUP(0x57c, 3);
+    case 0x89: SFX_LOOKUP(0x574, 3);
+    case 0x8d: SFX_LOOKUP(0x570, 2);
+    case 0x8f: SFX_LOOKUP(0x56e, 2);
+    case 0x91: SFX_LOOKUP(0x572, 2);
+    case 0x9a: SFX_LOOKUP(0x57f, 1);
+    case 0x9c: SFX_LOOKUP(0x56a, 4);
+    case 0x9e: SFX_LOOKUP(0x577, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c800);
+#endif
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015C960);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015c970(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x59f;
-    else if (param_3 == 0x77) id = 0x5a2;
-    else if (param_3 == 0x8f) id = 0x59c;
-    else if (param_3 == 0x9f) id = 0x5a5;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x5a2, 3);
+    case 0x89: SFX_LOOKUP(0x59f, 3);
+    case 0x8f: SFX_LOOKUP(0x59c, 3);
+    case 0x9f: SFX_LOOKUP(0x5a5, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015c970);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015ca40(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x5ab;
-    else if (param_3 == 0x77) id = 0x5ae;
-    else if (param_3 == 0x8f) id = 0x5a8;
-    else if (param_3 == 0x9f) id = 0x5b1;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x5ae, 3);
+    case 0x89: SFX_LOOKUP(0x5ab, 3);
+    case 0x8f: SFX_LOOKUP(0x5a8, 3);
+    case 0x9f: SFX_LOOKUP(0x5b1, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015ca40);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015cb10(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x5b7;
-    else if (param_3 == 0x77) id = 0x5ba;
-    else if (param_3 == 0x8f) id = 0x5b4;
-    else if (param_3 == 0x9f) id = 0x5bd;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x5ba, 3);
+    case 0x89: SFX_LOOKUP(0x5b7, 3);
+    case 0x8f: SFX_LOOKUP(0x5b4, 3);
+    case 0x9f: SFX_LOOKUP(0x5bd, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015cb10);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015CBE0);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015cbf0(void* param_1, s32 param_2, u16 param_3) {
-    if (param_3 == 0x73) return sfx_lookup(param_2, 0x5d6, 5);
-    if (param_3 == 0x8c) return sfx_lookup(param_2, 0x5db, 2);
-    return FUN_001c2d08(D_00514A90);
+    s32 out;
+    switch (param_3) {
+    case 0x73: SFX_LOOKUP(0x5d6, 5);
+    case 0x8c: SFX_LOOKUP(0x5db, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015cbf0);
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015CC78);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015cc80(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x642, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x644, 3);
-    case 0x89: return sfx_lookup(param_2, 0x63c, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x637, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x635, 2);
-    case 0x91: return sfx_lookup(param_2, 0x639, 3);
-    case 0x9a: return sfx_lookup(param_2, 0x647, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x632, 3);
-    case 0x9e: return sfx_lookup(param_2, 0x63f, 3);
+    case 0x76: SFX_LOOKUP(0x642, 2);
+    case 0x7a: SFX_LOOKUP(0x644, 3);
+    case 0x89: SFX_LOOKUP(0x63c, 3);
+    case 0x8d: SFX_LOOKUP(0x637, 2);
+    case 0x8f: SFX_LOOKUP(0x635, 2);
+    case 0x91: SFX_LOOKUP(0x639, 3);
+    case 0x9a: SFX_LOOKUP(0x647, 1);
+    case 0x9b: SFX_LOOKUP(0x632, 3);
+    case 0x9e: SFX_LOOKUP(0x63f, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015cc80);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015cdd0(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x64a;
-    else if (param_3 == 0x77) id = 0x64c;
-    else if (param_3 == 0x8f) id = 0x648;
-    else if (param_3 == 0x9f) id = 0x64e;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 2);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x64c, 2);
+    case 0x89: SFX_LOOKUP(0x64a, 2);
+    case 0x8f: SFX_LOOKUP(0x648, 2);
+    case 0x9f: SFX_LOOKUP(0x64e, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015cdd0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015cea0(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x663, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x665, 3);
-    case 0x89: return sfx_lookup(param_2, 0x65d, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x659, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x657, 2);
-    case 0x91: return sfx_lookup(param_2, 0x65b, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x668, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x650, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x653, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x660, 3);
+    case 0x76: SFX_LOOKUP(0x663, 2);
+    case 0x7a: SFX_LOOKUP(0x665, 3);
+    case 0x89: SFX_LOOKUP(0x65d, 3);
+    case 0x8d: SFX_LOOKUP(0x659, 2);
+    case 0x8f: SFX_LOOKUP(0x657, 2);
+    case 0x91: SFX_LOOKUP(0x65b, 2);
+    case 0x9a: SFX_LOOKUP(0x668, 1);
+    case 0x9b: SFX_LOOKUP(0x650, 3);
+    case 0x9c: SFX_LOOKUP(0x653, 4);
+    case 0x9e: SFX_LOOKUP(0x660, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015cea0);
 #endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015d018(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x67e, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x680, 3);
-    case 0x89: return sfx_lookup(param_2, 0x678, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x674, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x671, 3);
-    case 0x91: return sfx_lookup(param_2, 0x676, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x683, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x669, 4);
-    case 0x9c: return sfx_lookup(param_2, 0x66d, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x67b, 3);
+    case 0x76: SFX_LOOKUP(0x67e, 2);
+    case 0x7a: SFX_LOOKUP(0x680, 3);
+    case 0x89: SFX_LOOKUP(0x678, 3);
+    case 0x8d: SFX_LOOKUP(0x674, 2);
+    case 0x8f: SFX_LOOKUP(0x671, 3);
+    case 0x91: SFX_LOOKUP(0x676, 2);
+    case 0x9a: SFX_LOOKUP(0x683, 1);
+    case 0x9b: SFX_LOOKUP(0x669, 4);
+    case 0x9c: SFX_LOOKUP(0x66d, 4);
+    case 0x9e: SFX_LOOKUP(0x67b, 3);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d018);
+#endif
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015D190);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015d1a0(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x69f;
-    else if (param_3 == 0x77) id = 0x6a2;
-    else if (param_3 == 0x8f) id = 0x69c;
-    else if (param_3 == 0x9f) id = 0x6a5;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x6a2, 3);
+    case 0x89: SFX_LOOKUP(0x69f, 3);
+    case 0x8f: SFX_LOOKUP(0x69c, 3);
+    case 0x9f: SFX_LOOKUP(0x6a5, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d1a0);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015d270(void* param_1, s32 param_2, u16 param_3) {
-    u32 id;
-    if (param_3 == 0x89) id = 0x6ab;
-    else if (param_3 == 0x77) id = 0x6ae;
-    else if (param_3 == 0x8f) id = 0x6a8;
-    else if (param_3 == 0x9f) id = 0x6b1;
-    else return FUN_001c2d08(D_00514A90);
-    return sfx_lookup(param_2, id, 3);
+    s32 out;
+    switch (param_3) {
+    case 0x77: SFX_LOOKUP(0x6ae, 3);
+    case 0x89: SFX_LOOKUP(0x6ab, 3);
+    case 0x8f: SFX_LOOKUP(0x6a8, 3);
+    case 0x9f: SFX_LOOKUP(0x6b1, 3);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d270);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_0015D340(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x77: return sfx_lookup(param_2, 0x6bb, 2);
-    case 0x89: return sfx_lookup(param_2, 0x6b6, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x6b4, 2);
-    case 0x9e: return sfx_lookup(param_2, 0x6b8, 3);
-    case 0x9f: return sfx_lookup(param_2, 0x6bd, 2);
+    case 0x77: SFX_LOOKUP(0x6bb, 2);
+    case 0x89: SFX_LOOKUP(0x6b6, 2);
+    case 0x8f: SFX_LOOKUP(0x6b4, 2);
+    case 0x9e: SFX_LOOKUP(0x6b8, 3);
+    case 0x9f: SFX_LOOKUP(0x6bd, 2);
     default: return FUN_001c2d08(D_00514A90);
     }
+    return out;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_0015D340);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_0015d428(void* param_1, s32 param_2, u16 param_3) {
-    if (param_3 == 0x77) return sfx_lookup(param_2, 0x6c2, 3);
-    if (param_3 == 0x73) return sfx_lookup(param_2, 0x6c7, 6);
-    if (param_3 == 0x89) return sfx_lookup(param_2, 0x6bf, 3);
-    if (param_3 == 0x9a) return sfx_lookup(param_2, 0x6c5, 2);
-    return FUN_001c2d08(D_00514A90);
+    s32 out;
+    switch (param_3) {
+    case 0x73: SFX_LOOKUP(0x6c7, 6);
+    case 0x77: SFX_LOOKUP(0x6c2, 3);
+    case 0x89: SFX_LOOKUP(0x6bf, 3);
+    case 0x9a: SFX_LOOKUP(0x6c5, 2);
+    default: return FUN_001c2d08(D_00514A90);
+    }
+    return out;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d428);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015d510(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x6e0, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x6e2, 3);
-    case 0x89: return sfx_lookup(param_2, 0x6da, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x6d6, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x6d4, 2);
-    case 0x91: return sfx_lookup(param_2, 0x6d8, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x6e5, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x6cd, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x6d0, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x6dd, 3);
+    case 0x76: SFX_LOOKUP(0x6e0, 2);
+    case 0x7a: SFX_LOOKUP(0x6e2, 3);
+    case 0x89: SFX_LOOKUP(0x6da, 3);
+    case 0x8d: SFX_LOOKUP(0x6d6, 2);
+    case 0x8f: SFX_LOOKUP(0x6d4, 2);
+    case 0x91: SFX_LOOKUP(0x6d8, 2);
+    case 0x9a: SFX_LOOKUP(0x6e5, 1);
+    case 0x9b: SFX_LOOKUP(0x6cd, 3);
+    case 0x9c: SFX_LOOKUP(0x6d0, 4);
+    case 0x9e: SFX_LOOKUP(0x6dd, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d510);
 #endif
 
 #ifdef NON_MATCHING
 s32 FUN_0015d688(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x6f6, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x6f8, 3);
-    case 0x89: return sfx_lookup(param_2, 0x6f3, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x6ef, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x6ed, 2);
-    case 0x91: return sfx_lookup(param_2, 0x6f1, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x6fb, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x6e6, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x6e9, 4);
+    case 0x76: SFX_LOOKUP(0x6f6, 2);
+    case 0x7a: SFX_LOOKUP(0x6f8, 3);
+    case 0x89: SFX_LOOKUP(0x6f3, 3);
+    case 0x8d: SFX_LOOKUP(0x6ef, 2);
+    case 0x8f: SFX_LOOKUP(0x6ed, 2);
+    case 0x91: SFX_LOOKUP(0x6f1, 2);
+    case 0x9a: SFX_LOOKUP(0x6fb, 1);
+    case 0x9b: SFX_LOOKUP(0x6e6, 3);
+    case 0x9c: SFX_LOOKUP(0x6e9, 4);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d688);
@@ -2902,19 +2967,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d688);
 
 #ifdef NON_MATCHING
 s32 FUN_0015d7e8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x70e, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x710, 3);
-    case 0x89: return sfx_lookup(param_2, 0x709, 2);
-    case 0x8d: return sfx_lookup(param_2, 0x705, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x703, 2);
-    case 0x91: return sfx_lookup(param_2, 0x707, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x713, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x6fc, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x6ff, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x70b, 3);
+    case 0x76: SFX_LOOKUP(0x70e, 2);
+    case 0x7a: SFX_LOOKUP(0x710, 3);
+    case 0x89: SFX_LOOKUP(0x709, 2);
+    case 0x8d: SFX_LOOKUP(0x705, 2);
+    case 0x8f: SFX_LOOKUP(0x703, 2);
+    case 0x91: SFX_LOOKUP(0x707, 2);
+    case 0x9a: SFX_LOOKUP(0x713, 1);
+    case 0x9b: SFX_LOOKUP(0x6fc, 3);
+    case 0x9c: SFX_LOOKUP(0x6ff, 4);
+    case 0x9e: SFX_LOOKUP(0x70b, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d7e8);
@@ -2922,19 +2989,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d7e8);
 
 #ifdef NON_MATCHING
 s32 FUN_0015d960(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x727, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x729, 3);
-    case 0x89: return sfx_lookup(param_2, 0x721, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x71d, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x71b, 2);
-    case 0x91: return sfx_lookup(param_2, 0x71f, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x72c, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x714, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x717, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x724, 3);
+    case 0x76: SFX_LOOKUP(0x727, 2);
+    case 0x7a: SFX_LOOKUP(0x729, 3);
+    case 0x89: SFX_LOOKUP(0x721, 3);
+    case 0x8d: SFX_LOOKUP(0x71d, 2);
+    case 0x8f: SFX_LOOKUP(0x71b, 2);
+    case 0x91: SFX_LOOKUP(0x71f, 2);
+    case 0x9a: SFX_LOOKUP(0x72c, 1);
+    case 0x9b: SFX_LOOKUP(0x714, 3);
+    case 0x9c: SFX_LOOKUP(0x717, 4);
+    case 0x9e: SFX_LOOKUP(0x724, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d960);
@@ -2942,19 +3011,21 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015d960);
 
 #ifdef NON_MATCHING
 s32 FUN_0015dad8(void* param_1, s32 param_2, u16 param_3) {
+    s32 out;
     switch (param_3) {
-    case 0x76: return sfx_lookup(param_2, 0x740, 2);
-    case 0x7a: return sfx_lookup(param_2, 0x742, 3);
-    case 0x89: return sfx_lookup(param_2, 0x73a, 3);
-    case 0x8d: return sfx_lookup(param_2, 0x736, 2);
-    case 0x8f: return sfx_lookup(param_2, 0x734, 2);
-    case 0x91: return sfx_lookup(param_2, 0x738, 2);
-    case 0x9a: return sfx_lookup(param_2, 0x745, 1);
-    case 0x9b: return sfx_lookup(param_2, 0x72d, 3);
-    case 0x9c: return sfx_lookup(param_2, 0x730, 4);
-    case 0x9e: return sfx_lookup(param_2, 0x73d, 3);
+    case 0x76: SFX_LOOKUP(0x740, 2);
+    case 0x7a: SFX_LOOKUP(0x742, 3);
+    case 0x89: SFX_LOOKUP(0x73a, 3);
+    case 0x8d: SFX_LOOKUP(0x736, 2);
+    case 0x8f: SFX_LOOKUP(0x734, 2);
+    case 0x91: SFX_LOOKUP(0x738, 2);
+    case 0x9a: SFX_LOOKUP(0x745, 1);
+    case 0x9b: SFX_LOOKUP(0x72d, 3);
+    case 0x9c: SFX_LOOKUP(0x730, 4);
+    case 0x9e: SFX_LOOKUP(0x73d, 3);
     default: return FUN_001c2de0(D_00514A90);
     }
+    return out;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_0015dad8);
