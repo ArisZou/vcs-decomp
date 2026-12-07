@@ -1,28 +1,189 @@
 #include "common.h"
+#include "CVector.h"
+#include "CEntity.h"
+
+struct WaterNode {
+    WaterNode* next;
+    s32 val;
+};
+
+struct AlphaNode {
+    void* item;
+    f32 dist;
+    AlphaNode* next;
+    AlphaNode* prev;
+};
+
+struct AlphaList {
+    u8 pad[0x18];
+    AlphaNode* head;
+};
 
 extern "C" {
     extern u8* D_00488E88;
     extern s32 D_00488EA0;
-    extern u8 D_006F4030[];
+    extern f32* D_00488E0C;
+    extern void** D_00486518;
+    extern s32 D_004CD10C;
+    extern f32 D_004CD13C;
+    extern f32* D_004CD594;
+    extern WaterNode* D_004CD5B8;
+    extern f32 D_004CD5E8;
+    extern u8 D_004CD5F0;
+    extern AlphaList D_006F4030;
+    extern s32 D_006F4070;
     extern u8 D_006F4078[];
+    extern s32 D_006F40C8;
     extern u8 D_006F40D0[];
+    extern s32 D_006F4110;
     extern u8 D_006F4118[];
+    extern s32 D_006F4158;
     extern volatile s32 D_006F4268;
+    extern f32 D_006F43D0[];
+    extern WaterNode D_007477B0[];
 
-    void FUN_0047c140(void*);
-    void FUN_0047c1f8(void*);
+    void* FUN_001b50b0(void*);
+    void* FUN_0024a2d0(void);
+    void* FUN_0024a430(void);
+    void FUN_0036d548(CEntity*);
+    f32 FUN_00369178(f32);
     void FUN_0036efa8(void*);
     void FUN_0036f188(s32, s32);
+    void FUN_0036f598(void*);
     void FUN_00371780(s32, s32);
+    void FUN_0039ec18(void*);
+    void FUN_0047c140(void*);
+    void FUN_0047c1f8(void*);
 }
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c4f8);
+extern "C" s32 FUN_0036c558(u8 param_1);
 
+extern "C" f32 FUN_0036c4f8(u8* param_1) {
+    s32 a = FUN_0036c558(param_1[0x30]);
+    s32 b = FUN_0036c558(param_1[0x32]);
+    return D_004CD594[b * 6 + a];
+}
+
+__asm__(".balign 8\n");
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (jump table / branch ordering diff)
+extern "C" s32 FUN_0036c558(u8 param_1) {
+    switch (param_1) {
+        case 0x11:
+        case 0x17:
+        case 0x1D:
+            return 0;
+        case 4:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 0xB:
+        case 0xC:
+        case 0xD:
+        case 0xE:
+        case 0xF:
+        case 0x10:
+        case 0x18:
+        case 0x1B:
+        case 0x1C:
+        case 0x1F:
+        case 0x20:
+            return 1;
+        case 0:
+        case 1:
+        case 5:
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0x22:
+            return 2;
+        case 2:
+        case 3:
+        case 0x19:
+        case 0x1A:
+        case 0x1E:
+            return 3;
+        case 0x12:
+        case 0x21:
+            return 4;
+        case 0x13:
+            return 5;
+        default:
+            return 2;
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (jump table ordering diff)
+extern "C" f32 FUN_0036c5b8(u8 param_1) {
+    f32 fVar1;
+    switch (param_1) {
+        case 2:
+        case 6:
+        case 7:
+        case 9:
+        case 10:
+        case 0xB:
+        case 0xC:
+        case 0xD:
+        case 0xE:
+        case 0xF:
+        case 0x10:
+        case 0x11:
+        case 0x17:
+        case 0x18:
+        case 0x1A:
+        case 0x1B:
+        case 0x1C:
+        case 0x1D:
+        case 0x20:
+            fVar1 = 0.3f;
+            break;
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+        case 8:
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0x19:
+        case 0x1E:
+        case 0x1F:
+        case 0x22:
+            fVar1 = 0.2f;
+            break;
+        case 0x12:
+        case 0x21:
+            return D_004CD13C * 0.5f + 1.0f;
+        default:
+            return 1.0f;
+    }
+    return 1.0f - D_004CD13C * fVar1;
+}
+
+// Logic-verified against ee-gcc2.95.3 (slti vs sltiu diff)
+extern "C" s32 FUN_0036c650(u8 param_1) {
+    if (param_1 != 0x12) {
+        if (param_1 < 0x13) {
+            if (param_1 != 2) {
+                return 0;
+            }
+        } else if (param_1 != 0x21) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c558);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c5b8);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c650);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c698);
 
@@ -50,25 +211,147 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d140);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d2f0);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d428);
+extern "C" void FUN_0036d428(void) {
+    D_004CD5B8 = D_007477B0;
+    for (s16 i = 0; i < 800; i++) {
+        D_007477B0[i].next = &D_007477B0[i + 1];
+        D_007477B0[i].val = 0;
+    }
+    D_007477B0[799].next = NULL;
+}
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (bitfield/register allocation diff)
+extern "C" void FUN_0036d480(CEntity* param_1, s32 param_2) {
+    if (param_1->m_nFlags1_3 != 1) {
+        WaterNode* node = (WaterNode*)param_1->m_pEntry;
+        while (node != NULL) {
+            if (node->val == param_2) {
+                return;
+            }
+            node = node->next;
+        }
+        WaterNode* freeNode = D_004CD5B8;
+        if (freeNode != NULL) {
+            D_004CD5B8 = freeNode->next;
+            freeNode->next = (WaterNode*)param_1->m_pEntry;
+            param_1->m_pEntry = freeNode;
+            freeNode->val = param_2;
+        }
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (register allocation diff)
+extern "C" void FUN_0036d4f8(CEntity* param_1, s32 param_2) {
+    WaterNode* node = (WaterNode*)param_1->m_pEntry;
+    if (node != NULL) {
+        s32 val = node->val;
+        WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
+        while (true) {
+            if (val == param_2) {
+                *prev = node->next;
+                node->next = D_004CD5B8;
+                D_004CD5B8 = node;
+                return;
+            }
+            prev = &node->next;
+            node = node->next;
+            if (node == NULL) {
+                break;
+            }
+            val = node->val;
+        }
+    }
+}
+
+// Logic-verified against ee-gcc2.95.3 (bitfield/register allocation diff)
+extern "C" void FUN_0036d548(CEntity* param_1) {
+    if (param_1->m_nFlags1_3 != 6) {
+        WaterNode* node = (WaterNode*)param_1->m_pEntry;
+        while (node != NULL) {
+            CEntity** ptr = (CEntity**)node->val;
+            if (*ptr == param_1) {
+                *ptr = NULL;
+            }
+            node = node->next;
+        }
+        node = (WaterNode*)param_1->m_pEntry;
+        if (node != NULL) {
+            while (node->next != NULL) {
+                node = node->next;
+            }
+            node->next = D_004CD5B8;
+            D_004CD5B8 = (WaterNode*)param_1->m_pEntry;
+            param_1->m_pEntry = NULL;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d480);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d4f8);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d548);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d5e8);
+extern "C" void FUN_0036d5e8(CEntity* param_1) {
+    WaterNode* node = (WaterNode*)param_1->m_pEntry;
+    WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
+    while (node != NULL) {
+        CEntity** ptr = (CEntity**)node->val;
+        if (*ptr != param_1) {
+            WaterNode* next = node->next;
+            *prev = next;
+            node->next = D_004CD5B8;
+            D_004CD5B8 = node;
+            node = next;
+        } else {
+            prev = &node->next;
+            node = node->next;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d640);
+extern "C" void FUN_0036d640(void) {
+    if (FUN_0024a2d0() != NULL) {
+        FUN_0036d548((CEntity*)FUN_0024a2d0());
+    }
+    if (FUN_0024a430() != NULL) {
+        FUN_0036d548((CEntity*)FUN_0024a430());
+    }
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d698);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d9d0);
+extern "C" void FUN_0036d9d0(u8* param_1, void* param_2) {
+    if (param_2 != NULL) {
+        for (s32 i = 0; i < 9000; i++) {
+            void* mi = (i < D_004CD10C) ? D_00486518[i] : NULL;
+            if (param_2 == mi) {
+                *(s16*)(param_1 + 0x28) = (s16)i;
+                return;
+            }
+        }
+    }
+    *(s16*)(param_1 + 0x28) = -1;
+}
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (branch inversion diff)
+extern "C" void* FUN_0036da30(u8* param_1) {
+    s16 idx = *(s16*)(param_1 + 0x28);
+    if (idx != -1 && idx < D_004CD10C) {
+        return D_00486518[idx];
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036da30);
+#endif
 
 extern "C" void FUN_0036da78(u8* self, u32 flags) {
     *(u16*)(self + 0x2A) |= flags;
@@ -128,7 +411,17 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EB28);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036eb70);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (redundant null check optimized out)
+extern "C" void FUN_0036ebd8(u8* param_1, void* param_2) {
+    if (param_2 == NULL) {
+        param_2 = (void*)FUN_0039ec18;
+    }
+    *(void**)(param_1 + 0x24) = param_2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebf8);
 
@@ -149,7 +442,7 @@ extern "C" s32 FUN_0036ed68(u8* rwObj) {
 }
 
 extern "C" void FUN_0036ed70(void) {
-    FUN_0047c140(D_006F4030);
+    FUN_0047c140(&D_006F4030);
 }
 
 extern "C" void FUN_0036ed90(void) {
@@ -169,7 +462,16 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036edf0);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ee70);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (load-delay nop scheduling diff)
+extern "C" void FUN_0036eed0(void) {
+    for (AlphaNode* p = D_006F4030.head; p != (AlphaNode*)&D_006F4030; p = p->next) {
+        FUN_0039ec18(p->item);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036eed0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EF28);
 
@@ -181,11 +483,32 @@ extern "C" void FUN_0036f0a0(void) {
     FUN_0036efa8(D_006F40D0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f0c0);
+extern "C" f32 FUN_0036f0c0(void* param_1) {
+    u8* m = (u8*)FUN_001b50b0(param_1);
+    CVector* pos = (CVector*)(m + 0x30);
+    CVector diff;
+    diff.x = pos->x - D_00488E0C[0];
+    diff.y = pos->y - D_00488E0C[1];
+    diff.z = pos->z - D_00488E0C[2];
+    return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f130);
+extern "C" f32 FUN_0036f130(CVector* param_1) {
+    CVector diff;
+    diff.x = param_1->x - D_00488E0C[0];
+    diff.y = param_1->y - D_00488E0C[1];
+    diff.z = param_1->z - D_00488E0C[2];
+    return diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+}
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f188);
+extern "C" void FUN_0036f188(s32 param_1, s32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        D_006F4070 = 0;
+        D_006F40C8 = 0;
+        D_006F4110 = 0;
+        D_006F4158 = 0;
+    }
+}
 
 extern "C" void FUN_0036f1c0(void) {
     FUN_0036f188(1, 0xFFFF);
@@ -209,9 +532,25 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370160);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370300);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
+extern "C" s32 FUN_003703a8(void) {
+    return D_00488EA0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703a8);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
+extern "C" void FUN_003703b8(void) {
+    do {
+    } while (D_006F4268 == 0);
+    D_006F4268 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703b8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_003703E8);
 
@@ -234,9 +573,21 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370B10);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register allocation diff)
+extern "C" s16 FUN_00370b18(void) {
+    return *(s16*)(D_00488E88 + *(s32*)(D_00488E88 + 0x44) * 2 + 0x40);
+}
+
+// Logic-verified against ee-gcc2.95.3 (register allocation diff)
+extern "C" u32 FUN_00370b38(void) {
+    return *(u32*)(D_00488E88 + (*(u32*)(D_00488E88 + 0x44) ^ 1) * 8 + 0x20) & 0x1FF;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b18);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b38);
+#endif
 
 extern "C" s16 FUN_00370b60(void) {
     return *(s16*)(D_00488E88 + 0x4C);
@@ -260,7 +611,13 @@ extern "C" s16 FUN_00370ba0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370bb0);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370c38);
+extern "C" void FUN_00370c38(s16 param_1, s16 param_2) {
+    *(s16*)(D_00488E88 + 0x54) = param_1;
+    *(s16*)(D_00488E88 + 0x56) = param_2;
+    FUN_0036f598(D_00488E88);
+}
+
+__asm__("nop\nnop\n");
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370C70);
 
@@ -280,7 +637,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371730);
+extern "C" void FUN_00371730(f32 param_1, f32* param_2) {
+    D_006F43D0[0] = param_2[0];
+    D_006F43D0[1] = param_2[1];
+    D_006F43D0[2] = param_2[2];
+    D_006F43D0[3] = param_2[3];
+    D_004CD5E8 = param_1;
+    D_004CD5F0 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00371770);
 
@@ -294,7 +658,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371808);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371938);
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371a68);
+extern "C" void FUN_00371a68(f32* param_1) {
+    *param_1 = FUN_00369178(*param_1);
+}
+
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371a98);
 
