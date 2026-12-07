@@ -2,9 +2,15 @@
 
 #include "common.h"
 
+struct Timer2RegEntry {
+    u64 f00;
+    u32 f08;
+    u32 f0c;
+};
+
 // Register block starting at D_00742AE0 (fields up to 0x4C).
 struct Timer2CtrlBlock {
-    u8 pad00[0x20];
+    Timer2RegEntry regs[2];
     u32 f20;
     u32 f24;
     u32 f28;
@@ -17,6 +23,23 @@ struct Timer2CtrlBlock {
     u32 f44;
     f32 f48;
     f32 f4c;
+};
+
+struct Timer2GsRegPair {
+    u64 val;
+    u64 reg;
+};
+
+struct Timer2FlagPair {
+    u32 f[2];
+};
+
+struct Timer2MatBlock {
+    u8 pad00[0x28];
+    f32 f28;
+    f32 f2c;
+    u8 pad30[0x08];
+    f32 f38;
 };
 
 // Register block at D_00742B10 (0x20 bytes).
