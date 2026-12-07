@@ -151,7 +151,7 @@ extern "C" {
     s32 FUN_0040d490(void);
     void FUN_003287d8(void* rgba, u8 r, u8 g, u8 b, u8 a);
     void* FUN_00218990(void* ped);
-    void FUN_002071a0(s32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
+    void FUN_002071a0(f32 a, void* ped, void* pos, s32 b, void* ent, s32 c, s32 d);
     s32 FUN_00197908(f32 r, void* pos, void* ignore, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6);
     void FUN_00392f10(void* ped);
     void FUN_003bc8f8(void* ped);
@@ -2024,24 +2024,16 @@ u32 FUN_001fbbf0(u8* ped, f32* dir) {
 }
 
 // 0x001fbc10
-#ifdef NON_MATCHING
 void FUN_001fbc10(u8* ped, void* ent) {
-    u8 pos[16];
+    f32 pos[4];
     if (FUN_00204830(ped) == 0) {
-        s32 time = 0xFA;
-        if (*(s32*)(ped + 0x8D4) == 2 || *(s32*)(ped + 0x8D4) == 6) {
-            time = 2000;
-        }
+        s32 time = (*(s32*)(ped + 0x8D4) == 2 || *(s32*)(ped + 0x8D4) == 6) ? 2000 : 0xFA;
         FUN_00218990(ped);
         s32 obj = *(s32*)(ped + 0x8A0);
         FUN_002189e0(pos, ped);
-        FUN_002071a0(0, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
+        FUN_002071a0(0.0f, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fbc10);
-#endif
-
 // 0x001fbcb0
 #ifdef NON_MATCHING
 void FUN_001fbcb0(u8* ped, u8* ent) {
@@ -2312,6 +2304,7 @@ lbl_got_corner:
     *(u32*)(ped + 0x81C) = FUN_0030c984((f32)D_004CD104 + dist * speedMul * 280.0f);
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fbcb0);
 #endif
 
@@ -3157,17 +3150,13 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200358);
 #endif
 
 // 0x00200440
-#ifdef NON_MATCHING
 void FUN_00200440(u8* ped) {
     FUN_001ffc90(ped, -1);
-    for (s32 i = 0; i < 10; i++) {
+    for (s16 i = 0; i < 10; i++) {
         FUN_002c0ec0(ped + 0x574 + i * 0x1C);
     }
     FUN_00200238(ped, 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200440);
-#endif
 
 // 0x002004b8
 #ifdef NON_MATCHING
@@ -3732,20 +3721,18 @@ void FUN_00202c68(u8* ped) {
 }
 
 // 0x00202d28
-#ifdef NON_MATCHING
 s32 FUN_00202d28(u8* ped) {
+    s32 ret = 0;
     u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
     while (assoc != NULL) {
         if ((assoc[2] & 0x4000) != 0) {
-            return 1;
+            ret = 1;
+            break;
         }
         assoc = (u32*)*assoc;
     }
-    return 0;
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00202d28);
-#endif
 
 // 0x00202d78
 #ifdef NON_MATCHING
