@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CMatrix.h"
 
 extern "C" {
     extern void* D_0048F048;
@@ -7,7 +8,13 @@ extern "C" {
     extern u8 D_001071C0[];
     extern u8 D_00510480[];
     extern u8 D_00729480[];
+    extern u8 D_00728A80[];
+    extern u8 D_004CD770[];
+    extern u8 D_004CD7A0[];
+    extern u8 D_0048F398[];
+    extern u8 D_00499418[];
     extern s32 D_004818B4;
+    extern s32 D_004818A8;
 
     void FUN_0024ebb8(void);
     void FUN_0024eba0(void* a, void* b);
@@ -37,6 +44,25 @@ extern "C" {
     void* FUN_00106fa8(void);
     void* FUN_00107048(s32 self);
     void* FUN_00107228(void* a, void* b);
+
+    void FUN_0021cd20(u8 p1, u8 p2, u8 p3, u8 p4, u8 p5, u8 p6, s16 p7);
+    void FUN_003dfc50(void);
+    void FUN_0019b118(void);
+    void FUN_003f4000(s32 a);
+    void FUN_003f3c30(void);
+    void FUN_003f40b0(f32 a);
+    void FUN_001a7660(const char* src, u16* dst);
+    void FUN_003f3d10(void* s, s32 a, s32 b);
+
+    void FUN_00284390(void);
+    void* FUN_002852a8(s32 pad);
+    void FUN_0021c258(void);
+    void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void FUN_0045ce10(void* dst, const char* src, s32 size);
+
+    void FUN_001ce8e0(void* self, s32 type);
+    void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
+    void FUN_002e5740(u8* self);
 }
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106918);
@@ -45,14 +71,55 @@ INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106C64);
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106CC8);
 
-INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106ce0);
+extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
+    FUN_0021cd20(a, b, c, a, b, c, 0xff);
+    FUN_003dfc50();
+    FUN_0019b118();
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f40b0(0.75f);
+    u16 buf[512];
+    FUN_001a7660(d, buf);
+    FUN_003f3d10(buf, 8, 8);
+}
 
-INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106d70);
+extern "C" void FUN_00106d70(const char* d, s32 x, s32 y) {
+    u16 buf[512];
+    FUN_001a7660(d, buf);
+    FUN_003f3d10(buf, x, y);
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106DB8);
 
-INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106dc0);
+extern "C" s32 FUN_00106dc0(const char* name) {
+    while (1) {
+        FUN_00284390();
+        u8* pad = (u8*)FUN_002852a8(0);
+        s32 b1 = 0;
+        if (*(s16*)(pad + 0x22) == 0 && *(s16*)(pad + 0x52) != 0)
+            b1 = 1;
+        if (b1)
+            return 1;
+        if (name != 0) {
+            u8* pad2 = (u8*)FUN_002852a8(0);
+            s32 b2 = 0;
+            if (*(s16*)(pad2 + 0x24) == 0 && *(s16*)(pad2 + 0x54) != 0)
+                b2 = 1;
+            if (b2 && D_004818A8 < 0x14) {
+                FUN_0045cfb8(D_00728A80 + D_004818A8 * 0x80, 0, 0x80);
+                s32 len = FUN_0045d680(name);
+                FUN_0045ce10(D_00728A80 + D_004818A8 * 0x80, name,
+                             len < 0x81 ? len : 0x80);
+                D_004818A8 = D_004818A8 + 1;
+                return 1;
+            }
+        }
+        FUN_0021c258();
+    }
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106EE8);
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106ef0);
@@ -62,7 +129,18 @@ extern "C" void* FUN_00106fa8(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106fc8);
+extern "C" u8* FUN_00106fc8(s32 self, CMatrix* mat) {
+    struct CMatrix16 { CMatrix m; } __attribute__((aligned(16)));
+    if (*(s32*)(self + 0x28) == 0)
+        return 0;
+    typedef u8* (*CreateFn)(s32);
+    CreateFn create = *(CreateFn*)(*(s32*)(self + 0x24) + 0x14);
+    u8* r = create(self);
+    CMatrix16* dst = (CMatrix16*)(*(u32*)(r + 4) + 0x10);
+    *dst = *(CMatrix16*)mat;
+    FUN_002e5740(r);
+    return r;
+}
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register-only diff)
@@ -140,7 +218,20 @@ extern "C" void FUN_001072e0(s32 self, void* param, u32 value) {
     FUN_002e5e88((void*)(self + 0x28), 2, 1);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register-only diff)
+extern "C" void FUN_00107338(s32 a, u32 b) {
+    if (b == 0xffff && a != 0) {
+        FUN_001ce8e0((void*)D_004CD770, 5);
+        *(void**)(D_004CD770 + 0x24) = (void*)D_0048F398;
+        *(s32*)(D_004CD770 + 0x2c) = -1;
+        FUN_00324950((void*)D_004CD7A0, (const char*)D_00499418,
+                     (void*)D_004CD770, 0x28);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00107338);
+#endif
 
 extern "C" void FUN_001073a8(void) {
     FUN_00107338(1, 0xffff);
@@ -176,17 +267,19 @@ extern "C" void FUN_00107480(void* self) {
     FUN_00410448(self);
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (instruction-scheduling diff only)
 extern "C" void FUN_001074a8(void) {
     s32 r = FUN_00276bf0((void*)D_00510480, 0);
-    if (r == 0)
-        D_004818B4 = 2;
-    else if (r == 1)
-        D_004818B4 = 1;
-    else
-        D_004818B4 = 0;
+    s32 v;
+    switch (r) {
+    case 0:
+        v = 2;
+        break;
+    case 1:
+        v = 1;
+        break;
+    default:
+        v = 0;
+        break;
+    }
+    D_004818B4 = v;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_001074a8);
-#endif
