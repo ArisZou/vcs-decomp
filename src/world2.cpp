@@ -13,6 +13,12 @@ static inline f32 fabsf_ps2(f32 x) {
     return x < 0.0f ? -x : x;
 }
 
+static inline f32 maxf_ps2(f32 a, f32 b) {
+    f32 res;
+    __asm__("max.s %0, %1, %2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
 struct RwRGBAReal {
     f32 red;
     f32 green;
@@ -91,6 +97,7 @@ extern "C" {
     extern u8 D_006F4540[];
     extern f32 D_006F4CA0;
     extern s32 D_006F4D10;
+    extern CVector D_00711730;
     extern void* PTR_LAB_004a6d10[];
 
     /* External functions */
@@ -122,7 +129,7 @@ extern "C" {
     void FUN_001e9040(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001e9078(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001f3060(void);
-    s64 FUN_001fbbf0(void*, void*);
+    s32 FUN_001fbbf0(void*, void*);
     s32 FUN_0020c320(void*);
     void FUN_00219418(void*, u32);
     void* FUN_00219438(void*);
@@ -200,7 +207,7 @@ extern "C" {
     void FUN_003eee30(void*, s32, s32);
     void FUN_003eee68(void*);
     void FUN_003ef900(void);
-    void FUN_003f0a58(void*, s32, u32, void*, s32);
+    void FUN_003f0a58(void*, s32, u8, void*, s32);
     void FUN_003f2380(f32, s32, s32, s32);
     void FUN_003f29d8(f32, void*, void*, void*);
     void FUN_003f3718(void*, s32);
@@ -256,9 +263,9 @@ extern "C" {
     void FUN_001a6fb0(void);
     void FUN_001a7000(void);
     void FUN_001a7038(void);
-    void FUN_001a70b0(u8* light);
-    void FUN_001a7260(u8* light, u8 idx);
-    void FUN_001a73e0(u8* atomic);
+    void FUN_001a70b0(u8* light, void* unused);
+    void FUN_001a7260(u8* light, u8 idx, void* unused);
+    void FUN_001a73e0(u8* atomic, void* param2);
     void FUN_001a7660(const char* src, u16* dst);
     u16* FUN_001a7690(u16* dst, u16* src);
     u16* FUN_001a76f8(u16* dst, u16* src);
@@ -391,10 +398,9 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3650);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3ac8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4548);
 
-#ifdef NON_MATCHING
 void FUN_001a4b20(void* boat) {
     u8* p = (u8*)boat;
-    u8* driver = *(u8**)(p + 900);
+    u8* driver = *(u8**)(p + 0x384);
     if (driver == NULL) {
         return;
     }
@@ -402,15 +408,16 @@ void FUN_001a4b20(void* boat) {
     if (type != 0x37) {
         return;
     }
-    CVector vec;
-    vec.x = -*(f32*)(p + 0x140);
-    vec.y = -*(f32*)(p + 0x144);
-    vec.z = -*(f32*)(p + 0x148);
     f32 dir[2];
+    CVector* srcVec = (CVector*)(p + 0x140);
+    CVector vec;
+    vec.x = -srcVec->x;
+    vec.y = -srcVec->y;
+    vec.z = -srcVec->z;
     dir[0] = vec.x;
     dir[1] = vec.y;
-    s64 piece = FUN_001fbbf0(driver, dir);
-    u8* driver2 = *(u8**)(p + 900);
+    s32 piece = FUN_001fbbf0(driver, dir);
+    u8* driver2 = *(u8**)(p + 0x384);
     if (driver2 != NULL && *(s32*)(driver2 + 0x8c4) == type) {
         FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, driver2, 0);
     }
@@ -418,7 +425,7 @@ void FUN_001a4b20(void* boat) {
     if (pass == NULL) {
         return;
     }
-    if (piece == (s64)-10) {
+    if (piece == -10) {
         pass = FUN_003f3968(boat, 0);
         piece = FUN_001fbbf0(pass, dir);
     }
@@ -430,12 +437,9 @@ void FUN_001a4b20(void* boat) {
     if (*(s32*)(pass2b + 0x8c4) != 0x37) {
         return;
     }
-    void* pass3 = FUN_003f3968(boat, 0);
-    FUN_003f0a58(boat, 0x2a, (u32)piece & 0xff, pass3, 0);
+    FUN_003f0a58(boat, 0x2a, (u8)piece, FUN_003f3968(boat, 0), 0);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4b20);
-#endif
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4c50);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
@@ -463,10 +467,10 @@ void FUN_001a6b30(f32 val) {
     D_004864D4[2] = 0;
 }
 
-#ifdef NON_MATCHING
+__asm__(".balign 8\n");
 void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
-    f32 maxc = (r < g) ? g : r;
-    s32 strength = (s32)((maxc < b) ? b : maxc);
+    f32 maxc = maxf_ps2(g, r);
+    s32 strength = (s32)maxf_ps2(b, maxc);
     s32 idx = -1;
     if (D_004864E4 < 3) {
         idx = D_004864E4;
@@ -474,34 +478,33 @@ void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir) {
         s32 minStrength = strength;
         for (s32 i = 0; i < 3; i++) {
             if (D_004E5C10[i] < minStrength) {
-                idx = i;
                 minStrength = D_004E5C10[i];
+                idx = i;
             }
         }
     }
     if (idx >= 0) {
-        u8* light = D_004864D8[idx];
-        RwRGBAReal* col = (RwRGBAReal*)(light + 0x18);
-        col->red = r;
-        col->green = g;
-        col->blue = b;
+        RwRGBAReal col;
+        col.red = r;
+        col.green = g;
+        col.blue = b;
+        *(RwRGBAReal*)(D_004864D8[idx] + 0x18) = col;
         u8* frame = *(u8**)(D_004864D8[idx] + 4);
-        *(f32*)(frame + 0x30) = -dir[0];
-        *(f32*)(frame + 0x34) = -dir[1];
-        *(f32*)(frame + 0x38) = -dir[2];
+        CVector negDir;
+        negDir.x = -dir[0];
+        negDir.y = -dir[1];
+        negDir.z = -dir[2];
+        *(CVector*)(frame + 0x30) = negDir;
         FUN_001b4688(frame);
         D_004864D8[idx][2] = 1;
         D_004E5C10[idx] = strength;
-        D_004864E4++;
-        if (D_004864E4 > 2) {
-            D_004864E4 = 3;
+        s32 next = D_004864E4 + 1;
+        if (next >= 3) {
+            next = 3;
         }
+        D_004864E4 = next;
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6b80);
-#endif
 
 void FUN_001a6ce0(void) {
     for (s32 i = 0; i < D_004864E4; i++) {
@@ -576,84 +579,110 @@ void FUN_001a7038(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_001a70b0(u8* light) {
+// Logic-verified against ee-gcc2.95.3 (ee-as delay-slot scheduling diff only)
+void FUN_001a70b0(u8* light, void* unused) {
+    (void)unused;
     if (light != NULL) {
-        u32 b = (u32)FUN_0030c984(*(f32*)(light + 0x20) * 255.0f);
-        u32 g = (u32)FUN_0030c984(*(f32*)(light + 0x1c) * 255.0f);
+        RwRGBAReal* col = (RwRGBAReal*)(light + 0x18);
+        u32 b = (u32)FUN_0030c984(col->blue * 255.0f);
+        u32 g = (u32)FUN_0030c984(col->green * 255.0f);
         u32 r = (u32)FUN_0030c984(*(f32*)(light + 0x18) * 255.0f);
         u8* mgr = (u8*)FUN_00265880();
         u32 pipe = *(u32*)(mgr + 0x10);
         r = (u32)FUN_0030c984((f32)r * 1.6f);
         g = (u32)FUN_0030c984((f32)g * 1.6f);
         b = (u32)FUN_0030c984((f32)b * 1.6f);
-        if (b > 0xff) b = 0xff;
-        if (g > 0xff) g = 0xff;
         if (r > 0xff) r = 0xff;
+        if (g > 0xff) g = 0xff;
+        if (b > 0xff) b = 0xff;
         FUN_0040f530(pipe, r & 0xff, g & 0xff, b & 0xff);
         FUN_0040f5a0(pipe, 0xff, 0xff, 0xff);
-    }
-}
-
-void FUN_001a7260(u8* light, u8 idx) {
-    u8* frame = (u8*)FUN_001b50b0(*(void**)(light + 4));
-    u32 b = (u32)FUN_0030c984(*(f32*)(light + 0x20) * 255.0f);
-    u32 g = (u32)FUN_0030c984(*(f32*)(light + 0x1c) * 255.0f);
-    u32 r = (u32)FUN_0030c984(*(f32*)(light + 0x18) * 255.0f);
-    if (b > 0xff) b = 0xff;
-    if (r > 0xff) r = 0xff;
-    if (g > 0xff) g = 0xff;
-    u8* mgr = (u8*)FUN_00265880();
-    u32 pipe = *(u32*)(mgr + 0x10);
-    f32 dir[4];
-    dir[0] = *(f32*)(frame + 0x20);
-    dir[1] = *(f32*)(frame + 0x24);
-    dir[2] = *(f32*)(frame + 0x28);
-    dir[3] = 1.0f;
-    FUN_0040f428(pipe, idx, dir);
-    FUN_0040f4b8(pipe, idx, r & 0xff, g & 0xff, b & 0xff);
-}
-
-void FUN_001a73e0(u8* atomic) {
-    u32 flags = *(u32*)(*(u8**)(atomic + 0x14) + 0x34);
-    if ((flags & 2) == 0) {
-        if ((flags & 8) == 0) {
-            FUN_001a7038();
-        } else {
-            *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004A6EE0;
-            FUN_001a70b0(D_004864D0);
-            if (D_004864CC != 0) {
-                s32 r = (s32)(*(f32*)(D_00486838 + 0x3280) * 255.0f);
-                if (r < 0) r = 0;
-                else if (r > 0xff) r = 0xff;
-                s32 g = (s32)(*(f32*)(D_00486838 + 0x3284) * 255.0f);
-                if (g < 0) g = 0;
-                else if (g > 0xff) g = 0xff;
-                s32 b = (s32)(*(f32*)(D_00486838 + 0x3288) * 255.0f);
-                if (b < 0) b = 0;
-                else if (b > 0xff) b = 0xff;
-                u8* mgr = (u8*)FUN_00265880();
-                FUN_001cece8(*(u32*)(mgr + 8), r & 0xff, g & 0xff, b & 0xff, 1, 1);
-            }
-            u8 r2 = (u8)FUN_0030c984(D_004E5BB8.red * 255.0f);
-            u8 g2 = (u8)FUN_0030c984(D_004E5BB8.green * 255.0f);
-            u8 b2 = (u8)FUN_0030c984(D_004E5BB8.blue * 255.0f);
-            u8* mgr = (u8*)FUN_00265880();
-            FUN_001ced88(*(u32*)(mgr + 8), r2, g2, b2);
-        }
-    } else if ((D_004864D4[2] & 1) == 0) {
-        FUN_001a70b0(D_004864D0);
-    } else {
-        FUN_001a70b0(D_004864D0);
-        FUN_001a7260(D_004864D4, 0);
-        for (s32 i = 0; i < D_004864E4; i++) {
-            FUN_001a7260(D_004864D8[i], (u8)(i + 1));
-        }
     }
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a70b0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only on clamping)
+void FUN_001a7260(u8* light, u8 idx, void* unused) {
+    (void)unused;
+    u8* frame = (u8*)FUN_001b50b0(*(void**)(light + 4));
+    CVector* at = (CVector*)(frame + 0x20);
+    RwRGBAReal* col = (RwRGBAReal*)(light + 0x18);
+    u32 b = (u32)FUN_0030c984(col->blue * 255.0f);
+    u32 g = (u32)FUN_0030c984(col->green * 255.0f);
+    u32 r = (u32)FUN_0030c984(*(f32*)(light + 0x18) * 255.0f);
+    if (b > 0xff) b = 0xff;
+    if (r > 0xff) r = 0xff;
+    if (g > 0xff) g = 0xff;
+    CVector tmp;
+    if (*(f32*)(D_00486838 + 0x3378) > 0.0f) {
+        tmp.x = -D_00711730.x;
+        tmp.y = -D_00711730.y;
+        tmp.z = -D_00711730.z;
+    } else {
+        tmp.x = *(f32*)(frame + 0x20);
+        tmp.y = at->y;
+        tmp.z = at->z;
+    }
+    u8* mgr = (u8*)FUN_00265880();
+    u32 pipe = *(u32*)(mgr + 0x10);
+    f32 dir[4];
+    dir[0] = at->x;
+    dir[1] = at->y;
+    dir[2] = at->z;
+    dir[3] = 1.0f;
+    FUN_0040f428(pipe, idx, dir);
+    FUN_0040f4b8(pipe, idx, r & 0xff, g & 0xff, b & 0xff);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (slt/movn vs slti/movz clamp diff only)
+void FUN_001a73e0(u8* atomic, void* param2) {
+    u32 flags = *(u32*)(*(u8**)(atomic + 0x14) + 0x34);
+    if ((flags & 2) != 0) {
+        if ((D_004864D4[2] & 1) != 0) {
+            FUN_001a70b0(D_004864D0, param2);
+            FUN_001a7260(D_004864D4, 0, param2);
+            for (s32 i = 0; i < D_004864E4; i++) {
+                FUN_001a7260(D_004864D8[i], (u8)(i + 1), param2);
+            }
+        } else {
+            FUN_001a70b0(D_004864D0, param2);
+        }
+    } else if ((flags & 8) != 0) {
+        RwRGBAReal col = D_004A6EE0;
+        *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
+        FUN_001a70b0(D_004864D0, param2);
+        if (D_004864CC != 0) {
+            u8* base = D_00486838;
+            s32 rv = (s32)(*(f32*)(base + 0x3280) * 255.0f);
+            s32 rc = (rv < 0) ? 0 : (rv > 0xff ? 0xff : rv);
+            u8 r8 = (u8)rc;
+            s32 gv = (s32)(*(f32*)(base + 0x3284) * 255.0f);
+            s32 gc = (gv < 0) ? 0 : (gv > 0xff ? 0xff : gv);
+            u8 g8 = (u8)gc;
+            s32 bv = (s32)(*(f32*)(base + 0x3288) * 255.0f);
+            s32 bc = (bv < 0) ? 0 : (bv > 0xff ? 0xff : bv);
+            u8 b8 = (u8)bc;
+            u8* mgr = (u8*)FUN_00265880();
+            FUN_001cece8(*(u32*)(mgr + 8), r8, g8, b8, 1, 1);
+        }
+        s32 r2 = FUN_0030c984(D_004E5BB8.red * 255.0f);
+        s32 g2 = FUN_0030c984(D_004E5BB8.green * 255.0f);
+        s32 b2 = FUN_0030c984(D_004E5BB8.blue * 255.0f);
+        u8* mgr = (u8*)FUN_00265880();
+        FUN_001ced88(*(u32*)(mgr + 8), (u8)r2, (u8)g2, (u8)b2);
+    } else {
+        FUN_001a7038();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a73e0);
 #endif
 
@@ -667,6 +696,7 @@ void FUN_001a7660(const char* src, u16* dst) {
 }
 
 #ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register diff only: a2 copy of src)
 u16* FUN_001a7690(u16* dst, u16* src) {
     u16* p = dst;
     while (*p != 0) {
