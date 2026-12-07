@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CText.h"
 
 extern "C" {
     extern u32 D_004CD668;
@@ -7,62 +8,308 @@ extern "C" {
     extern s16 D_0048A4AA;
     extern s16 D_0048A4AC;
     extern s16 D_0048A4AE;
+    extern char D_004C2D68[];
+    extern char D_004C2F50[];
+    extern char D_004C2F58[];
+    extern u32 D_0048F048;
+    extern u32 D_00491938;
+    extern char D_00711F78[256];
+    extern char D_00712078[256];
+    extern char D_00712178[256];
+    extern u16 D_00712278[25];
+    extern u8 D_007122B0[];
+    extern u8 D_007122F8[];
+    extern u32 D_007124A0[];
 
+    extern u32 D_0048A4B0[];
+
+    s32 FUN_001791a8(s32 fd, void* buf, s32 size);
+    void FUN_001a76f8(u16* dst, const u16* src);
+    void FUN_001ce8e0(void* p, s32 n);
+    s32 FUN_00224e48(u32 a, s32 b);
+    void* FUN_002bb658(void);
+    void FUN_002bc9f8(void* a, void* b);
+    void* FUN_002bd148(s32 size);
+    void* FUN_002bd178(s32 size);
+    void FUN_002bd1a8(void* p);
     void FUN_002bd1d8(void* p);
+    void FUN_00324950(void* a, void* b, void* c, s32 d);
+    void FUN_003b1070(void);
     void FUN_003fb580(s32 a, s32 b);
     void FUN_003fd978(s32 a, s32 b);
     void FUN_003fda10(s32 a, s32 b);
     void FUN_003fde50(void* dst, void* src);
+    void* FUN_003fe928(s32 a);
     void FUN_00401980(s32 a, s32 b);
     f32 FUN_004080b8(void);
+    s32 FUN_0045d41c(const char* a, const char* b);
+    char* FUN_0045d568(char* dst, const char* src);
+    s32 FUN_0045d680(const char* s);
+    void FUN_0045f378(char* dst, const char* fmt, ...);
+    s32 FUN_00461b00(const char* s, const char* sub);
+    void FUN_0046fe00(void);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa1e8);
+void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
+    u32 i = 0;
+    self->numEntries = length / sizeof(CKeyEntry);
+    self->entries = (CKeyEntry*)FUN_002bd178(self->numEntries * sizeof(CKeyEntry));
+    if (length != 0) {
+        do {
+            u8 byte;
+            FUN_001791a8(file, &byte, 1);
+            ((u8*)self->entries)[i] = byte;
+            i++;
+            (*offset)++;
+        } while (i < length);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa298);
+void FUN_003fa298(CKeyArray* self) {
+    if (self->entries != NULL) {
+        FUN_002bd1d8(self->entries);
+        self->entries = NULL;
+    }
+    self->numEntries = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa2d8);
+void FUN_003fa2d8(CKeyArray* self, u32 chars) {
+    u32 i = 0;
+    CKeyEntry* entry = self->entries;
+    if (self->numEntries != 0) {
+        do {
+            i++;
+            entry->value = (u16*)(chars + (u32)entry->value);
+            entry++;
+        } while (i < (u32)self->numEntries);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa310);
+CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa3b8);
+u16* FUN_003fa310(CKeyArray* self, const char* key, u8* result) {
+    char errstr[25];
+    CKeyEntry* found = FUN_003fa3b8(self, key, self->entries, 0, (s16)(self->numEntries - 1));
+    if (found == NULL) {
+        *result = 0;
+        FUN_0045f378(errstr, D_004C2D68);
+        for (u16 i = 0; i < 25; i++) {
+            D_00712278[i] = errstr[i];
+        }
+        return D_00712278;
+    }
+    *result = 1;
+    return found->value;
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa4b8);
+CKeyEntry* FUN_003fa3b8(CKeyArray* self, const char* key, CKeyEntry* entries, s16 low, s16 high) {
+    if (low > high) {
+        return NULL;
+    }
+    u16 mid = (low + high) / 2;
+    CKeyEntry* entry = &entries[mid];
+    s32 diff = FUN_0045d41c(key, entry->key);
+    if (diff == 0) {
+        return entry;
+    }
+    if (diff < 0) {
+        return FUN_003fa3b8(self, key, entries, low, (s16)(mid - 1));
+    }
+    if (diff > 0) {
+        return FUN_003fa3b8(self, key, entries, (s16)(mid + 1), high);
+    }
+    return NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa558);
+void FUN_003fa4b8(CData* self, u32 length, s32 file, s32* offset) {
+    self->numChars = length >> 1;
+    self->chars = (u16*)FUN_002bd178(self->numChars * 2);
+    u32 i = 0;
+    if (length != 0) {
+        do {
+            u8 byte;
+            FUN_001791a8(file, &byte, 1);
+            ((u8*)self->chars)[i] = byte;
+            i++;
+            (*offset)++;
+        } while (i < length);
+    }
+}
+
+void FUN_003fa558(CData* self) {
+    if (self->chars != NULL) {
+        FUN_002bd1d8(self->chars);
+        self->chars = NULL;
+    }
+    self->numChars = 0;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa598);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FA6D8);
 
+#ifdef NON_MATCHING
+char* FUN_003fa798(u16* src) {
+    s32 len = 0;
+    if (src != NULL && *src != 0) {
+        char* dst = D_00711F78;
+        for (; src != NULL && len < 255 && *src != 0; src++, dst++, len++) {
+            if (*src < 128) {
+                *dst = *src;
+            } else {
+                *dst = '#';
+            }
+        }
+    }
+    D_00711F78[len] = '\0';
+    return D_00711F78;
+}
+
+char* FUN_003fa808(u16* src) {
+    s32 len = 0;
+    if (src != NULL && *src != 0) {
+        char* dst = D_00712078;
+        for (; src != NULL && len < 255 && *src != 0; src++, dst++, len++) {
+            *dst = *src;
+        }
+    }
+    D_00712078[len] = '\0';
+    return D_00712078;
+}
+
+char* FUN_003fa868(u16* src) {
+    s32 len = 0;
+    if (src != NULL && *src != 0) {
+        char* dst = D_00712178;
+        for (; src != NULL && len < 256 && *src != 0; src++, dst++, len++) {
+            if (*src < 256) {
+                *dst = *src;
+            } else {
+                *dst = '#';
+            }
+        }
+    }
+    D_00712178[len] = '\0';
+    return D_00712178;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa798);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa808);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa868);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FA8D8);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa8e0);
+void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
+    u8* raw = (u8*)buf;
+    for (u16 i = 0; i < sizeof(ChunkHeader); i++) {
+        u8 byte;
+        FUN_001791a8(file, &byte, 1);
+        raw[i] = byte;
+        (*offset)++;
+    }
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa960);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FAD80);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fad88);
+void FUN_003fad88(CText* self, char* outName) {
+    FUN_0045d568(outName, self->szMissionTableName);
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fadb0);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb130);
+void FUN_003fb130(CText* self) {
+    self->bIsLoaded = 0;
+    FUN_003b1070();
+    FUN_003fa298(&self->keyArray);
+    FUN_003fa558(&self->data);
+    FUN_003fa298(&self->mission_keyArray);
+    FUN_003fa558(&self->mission_data);
+    self->bIsMissionTextLoaded = 0;
+    for (u16 i = 0; i < 8; i++) {
+        self->szMissionTableName[i] = 0;
+    }
+}
+__asm__(".balign 16\n");
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb1a8);
+u16* FUN_003fb1a8(CText* self, const char* key) {
+    u8 result = 0;
+    u16* outstr = FUN_003fa310(&self->keyArray, key, &result);
+    if (!result && self->bHasMissionTextOffsets && self->bIsMissionTextLoaded) {
+        outstr = FUN_003fa310(&self->mission_keyArray, key, &result);
+    }
+    return outstr;
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb218);
+u8 FUN_003fb218(CText* self, const char* key) {
+    u8 result = 0;
+    FUN_003fa310(&self->keyArray, key, &result);
+    if (!result && self->bHasMissionTextOffsets && self->bIsMissionTextLoaded) {
+        FUN_003fa310(&self->mission_keyArray, key, &result);
+    }
+    return result;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FB288);
 
+#ifdef NON_MATCHING
+void FUN_003fb290(u16* s) {
+    u16 buf[256];
+    FUN_001a76f8(buf, s);
+    s32 i = 0;
+    u16* p = buf;
+    while (*p != 0) {
+        if (*p == '~') {
+            p++;
+            if (*p == '~') {
+                p++;
+            } else {
+                p++;
+                while (*p != '~') {
+                    p++;
+                }
+                p++;
+            }
+        } else {
+            s[i++] = *p++;
+        }
+    }
+    s[i] = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb290);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb340);
+CText* FUN_003fb340(CText* self) {
+    self->keyArray.entries = NULL;
+    self->keyArray.numEntries = 0;
+    self->data.chars = NULL;
+    self->data.numChars = 0;
+    self->mission_keyArray.entries = NULL;
+    self->mission_keyArray.numEntries = 0;
+    self->mission_data.chars = NULL;
+    self->mission_data.numChars = 0;
+    self->MissionTextOffsets.size = 0;
+    self->encoding = 'e';
+    self->bIsMissionTextLoaded = 0;
+    self->bHasMissionTextOffsets = 0;
+    self->m_bUnknown991 = 0;
+    self->bIsLoaded = 0;
+    for (u16 i = 0; i < 8; i++) {
+        self->szMissionTableName[i] = 0;
+    }
+    for (u16 i = 0; i < 25; i++) {
+        D_00712278[i] = 0;
+    }
+    return self;
+}
 
 s32 FUN_003fb3d8(s32 p) { return p + 0x992; }
 
@@ -80,11 +327,39 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb408);
 
 u32 FUN_003fb4a0(u32 p) { return *(u32*)(p + 0x3c); }
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb4a8);
+void FUN_003fb4a8(u8* p, const char* s) {
+    if (FUN_00461b00(s, D_004C2F50) != 0) {
+        char* copy = (char*)FUN_002bd178(FUN_0045d680(s) + 1);
+        *(char**)(p + 0x40) = copy;
+        FUN_0045d568(copy, s);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb510);
+void FUN_003fb510(u8* p) {
+    if (*(s32*)(p + 0x40) != -1) {
+        if (D_0048F048 == 0) {
+            FUN_0046fe00();
+        }
+        s32 res = FUN_00224e48(D_0048F048, *(s32*)(p + 0x40));
+        if (*(void**)(p + 0x40) != NULL) {
+            FUN_002bd1d8(*(void**)(p + 0x40));
+        }
+        *(s32*)(p + 0x40) = res;
+    }
+}
 
+#ifdef NON_MATCHING
+void FUN_003fb580(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        FUN_001ce8e0(D_007122B0, 4);
+        *(s32*)(D_007122B0 + 0x40) = -1;
+        *(u32*)(D_007122B0 + 0x24) = (u32)&D_00491938;
+        FUN_00324950(D_007122F8, D_004C2F58, D_007122B0, 0x28);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb580);
+#endif
 
 void FUN_003fb5f0(void) { FUN_003fb580(1, 0xFFFF); }
 
@@ -92,7 +367,12 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb610);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb778);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb898);
+s32 FUN_003fb898(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 dx, f32 dy) {
+    f32 d1 = (x1 - x3) * dy - (y1 - y3) * dx;
+    f32 d2 = (x2 - x3) * dy - (y2 - y3) * dx;
+    return (d1 * d2) < 0.0f;
+}
+__asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb8e8);
 
@@ -172,7 +452,20 @@ u32 func_003FE678(u32 p, u32 key) {
 
 u32 func_003FE690(void) { return 1; }
 
+#ifdef NON_MATCHING
+s32 FUN_003fe698(u8* p, u32 val) {
+    u32* start = *(u32**)(p + 0x14);
+    s32 count = (*(s32*)(p + 0x18) - (s32)start) >> 2;
+    for (s32 i = 0; i < count; i++, start++) {
+        if (*start == val) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe698);
+#endif
 
 s32 FUN_003fe6d8(u32 p) {
     return ((*(s32*)(p + 0x18) - *(s32*)(p + 0x14)) >> 2) +
@@ -184,17 +477,65 @@ s32 FUN_003fe700(u32 p) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+u32* FUN_003fe718(void) {
+    if (D_0048A4B0[0] == 0) {
+        u32* p = (u32*)FUN_002bd148(0x70);
+        D_0048A4B0[0] = (u32)p;
+        p[0] = 0;
+        p[1] = 0;
+        p[3] = 0;
+        p[4] = 0;
+        p[5] = 0;
+        p[7] = 0;
+        p[8] = 0;
+        p[9] = 0;
+        p[11] = 0;
+        p[12] = 0;
+        p[13] = 0;
+        p[15] = 0;
+        p[16] = 0;
+        p[17] = 0;
+        p[19] = 0;
+        p[20] = 0;
+        p[21] = 0;
+        p[23] = 0;
+        p[24] = 0;
+        p[25] = 0;
+        p[27] = 0;
+    }
+    return (u32*)D_0048A4B0[0];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe718);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe7a8);
 
+#ifdef NON_MATCHING
+void FUN_003fe898(s32* p, s32 a, f32* out) {
+    if (*p != 0) {
+        f32* v = (f32*)FUN_003fe928(a);
+        out[2] = *(f32*)(p + 0x16) + v[2];
+        out[0] = *(f32*)(p + 0x14) + v[0];
+        out[1] = *(f32*)(p + 0x15) + v[1];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe898);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe928);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fed40);
 
+#ifdef NON_MATCHING
+void FUN_003fede0(s32 a, s32 b, f32* out) {
+    *out = 6.2831855f * FUN_004080b8();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fede0);
+#endif
 
 void FUN_003fee20(u32 p, s32 a1, s32 flag, f32* out) {
     *out = (flag != 0) ? *(f32*)(p + 0x30) : *(f32*)(p + 0x2c);
@@ -301,7 +642,17 @@ void func_00401960(u32 a, u8* b) {
     }
 }
 
+#ifdef NON_MATCHING
+void FUN_00401980(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        D_007124A0[0] = 0;
+        D_007124A0[3] = 0;
+        D_007124A0[1] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401980);
+#endif
 
 void FUN_004019b0(void) { FUN_00401980(1, 0xFFFF); }
 
@@ -316,9 +667,47 @@ void* FUN_004019d0(void* p) {
 }
 __asm__(".balign 8\n");
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004019f0);
+void FUN_004019f0(u32* p, u32 flags) {
+    if ((u32*)p[1] != NULL) {
+        *(u32*)p[1] = p[0];
+    }
+    if (p[0] != 0) {
+        *(u32*)(p[0] + 4) = p[1];
+    }
+    void* buf = (void*)p[4];
+    p[0] = 0;
+    p[1] = 0;
+    if (buf != NULL) {
+        FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
+    }
+    if (flags & 1) {
+        FUN_002bd1a8(p);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401a78);
+void FUN_00401a78(u32* p, s32 count) {
+    if (p[4] != 0) {
+        FUN_002bc9f8(FUN_002bb658(), (void*)p[4]);
+    }
+    void* buf = FUN_002bd178(count * 0x18);
+    p[2] = count;
+    p[4] = (u32)buf;
+}
+__asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void FUN_00401ad8(u32* p, void (*cb)(void*, s32), s32 arg) {
+    s32 i = 0;
+    if (p[2] > 0) {
+        s32 off = 0;
+        do {
+            i++;
+            cb((void*)(p[4] + off), arg);
+            off += 0x18;
+        } while (i < (s32)p[2]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401ad8);
+#endif
 }
