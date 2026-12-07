@@ -2,18 +2,45 @@
 #define CEMPIREHUD_H
 
 #include "common.h"
+#include "CRect.h"
+#include "CRGBA.h"
 
 extern "C" {
     extern u8 D_0048F110[];
     extern u8 D_0048F210[];
-    extern u8 D_00499150[];
+    extern const char D_00499148[];
+    extern const char D_00499150[];
 
     void FUN_0045f180(const char* msg);
     void FUN_004604f0(void) __attribute__((noreturn));
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
     void FUN_001072b8(void* a, void* b);
+    s32 FUN_003a5830(const char* name);
+    void FUN_003a5a30(s32 txdIndex);
+    void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
+    void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
+    void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
+    void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale);
 }
+
+struct EmpireHudSubEntry {
+    u8 m_pad00[0x08];
+    s32 m_nId;      // 0x08
+    s32 m_nUnk0C;   // 0x0C
+    s32 m_nUnk10;   // 0x10
+    s32 m_nUnk14;   // 0x14
+    s32 m_nUnk18;   // 0x18
+    f32 m_fUnk1C;   // 0x1C
+    CRGBA m_cUnk20; // 0x20
+    s8 m_nUnk24;    // 0x24
+    CRGBA m_cUnk25; // 0x25
+    s8 m_nCount29;  // 0x29
+    u8 m_pad2A[0x30 - 0x2A];
+    s16 m_nUnk30;   // 0x30
+    s16 m_nUnk32;   // 0x32
+    s32 m_aUnk34[6]; // 0x34..0x4B (size 0x4C)
+};
 
 struct EmpireHudEntry {
     s32 m_nUnk00;
@@ -22,12 +49,37 @@ struct EmpireHudEntry {
     s32 m_nW;
     s32 m_nH;
     s32 m_nUnk14;
-    s32 m_nUnk18;
-    s32 m_nUnk1C;
-    s32 m_nUnk20;
-    s32 m_nUnk24;
+    CRGBA m_cUnk18;
+    CRGBA m_cUnk1C;
+    EmpireHudSubEntry* m_pSubBegin; // 0x20
+    EmpireHudSubEntry* m_pSubEnd;   // 0x24
     s32 m_nUnk28;
     s32 m_nUnk2C;
+};
+
+struct EmpireHudFindResult {
+    EmpireHudSubEntry* m_pSub;
+    u32 m_nIndex;
+
+    EmpireHudFindResult() : m_pSub(0), m_nIndex(0) {}
+};
+
+struct EmpireHudEntryVec {
+    EmpireHudEntry** m_pBegin;
+    EmpireHudEntry** m_pEnd;
+    EmpireHudEntry** m_pCap;
+
+    inline u32 Size() const {
+        return (u32)(m_pEnd - m_pBegin);
+    }
+
+    inline EmpireHudEntry* At(u32 index) {
+        if (index >= Size()) {
+            FUN_0045f180(D_00499150);
+            FUN_004604f0();
+        }
+        return m_pBegin[index];
+    }
 };
 
 class CEmpireHudList {
@@ -41,11 +93,15 @@ public:
     u32 m_nUnk1C;
     u32 m_nUnk20;
     u32 m_nUnk24;
-    u32 m_nUnk28;
+    s32 m_nUnk28;
+
+    inline EmpireHudEntryVec* Vec() {
+        return (EmpireHudEntryVec*)&m_pBegin;
+    }
 
     inline EmpireHudEntry* GetEntry(u32 index) {
         if (index >= (u32)(m_pEnd - m_pBegin)) {
-            FUN_0045f180((const char*)D_00499150);
+            FUN_0045f180(D_00499150);
             FUN_004604f0();
         }
         EmpireHudEntry** p = m_pBegin;
@@ -54,11 +110,20 @@ public:
     }
 };
 
+struct CEmpireHudUnk88 {
+    u8 m_pad00[0x50];
+    void* m_pUnk50;
+};
+
 class CEmpireHudObject {
 public:
     u8 m_pad00[0x5C];
     void* m_pVtable;
-    u8 m_pad60[0x17C - 0x60];
+    u8 m_pad60[0x88 - 0x60];
+    CEmpireHudUnk88* m_pUnk88;
+    u8 m_pad8C[0xD0 - 0x8C];
+    u32 m_aUnkD0[10];
+    u8 m_padF8[0x17C - 0xF8];
     s32 m_nType;
 };
 
