@@ -1,6 +1,8 @@
 #include "CEntity.h"
 #include "CPool.h"
 #include "CPtrList.h"
+#include "CCollision.h"
+#include "CObject.h"
 
 extern "C" {
     extern u8 D_004CD2D0;
@@ -56,7 +58,7 @@ extern "C" {
     s32 FUN_002b8508(void* colLine, CEntity* entity, void* colModel, void* colPoint, f32* minDist, s32 a5, s32 seeThrough, void* poly);
     void FUN_001929a8(f32 radius, s32 a1, CPtrListDoubleLink* list, const CVector* pos, void* a4, void* a5, void* a6, void* a7);
 
-    s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly);
+    s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
     void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, void* a5, void* a6);
 
     extern s32 D_00486470;
@@ -223,7 +225,6 @@ extern "C" {
     void FUN_002792c0(s32, s32, CEntity*, CEntity*, s32);
     void FUN_00307550(CEntity*, CEntity*);
     void FUN_00460530(void (*)(void));
-    void FUN_002c04c8(void);
     s32 FUN_002b8ed0(void*, void*, CEntity*, void*, void*, s32, s32);
 
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 a8, s32 repeat, s32 a10);
@@ -865,8 +866,10 @@ s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s3
     pos2.z = z;
     u8 colLine[0x20];
     FUN_003931d0(colLine, pos, &pos2);
-    return FUN_00192360(sector, colLine, colPoint, entity, buildings, vehicles, peds, objects, dummies, seeThrough, poly, 0);
+    return FUN_001921a0(z, pos, colPoint, entity, buildings, vehicles, peds, objects, dummies, seeThrough, poly, 0);
 }
+#endif
+#ifdef NON_MATCHING
 #else
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001921a0);
 #endif
@@ -1437,21 +1440,42 @@ void FUN_001941b0(void) {
     } while (swapped);
 }
 
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001941b0);
+#endif
+
+#ifdef NON_MATCHING
 void FUN_001943b8(void) {
-    static const s32 offsets[5] = { 0x00, 0x1C, 0x24, 0x0C, 0x30 };
     for (s32 i = 0; i < 0x9C4; i++) {
         u8* sector = D_00486464 + i * 0x38;
-        for (s32 j = 0; j < 5; j++) {
-            CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + offsets[j]);
-            while (node != NULL) {
-                ((CEntity*)node->pItem)->m_n54 = 0;
-                node = node->pPrev;
-            }
+        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + 0x00);
+        while (node != NULL) {
+            ((CEntity*)node->pItem)->m_n54 = 0;
+            node = node->pPrev;
+        }
+        node = *(CPtrNodeDoubleLink**)(sector + 0x1C);
+        while (node != NULL) {
+            ((CEntity*)node->pItem)->m_n54 = 0;
+            node = node->pPrev;
+        }
+        node = *(CPtrNodeDoubleLink**)(sector + 0x24);
+        while (node != NULL) {
+            ((CEntity*)node->pItem)->m_n54 = 0;
+            node = node->pPrev;
+        }
+        node = *(CPtrNodeDoubleLink**)(sector + 0x0C);
+        while (node != NULL) {
+            ((CEntity*)node->pItem)->m_n54 = 0;
+            node = node->pPrev;
+        }
+        node = *(CPtrNodeDoubleLink**)(sector + 0x30);
+        while (node != NULL) {
+            ((CEntity*)node->pItem)->m_n54 = 0;
+            node = node->pPrev;
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_001941b0);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001943b8);
 #endif
 
@@ -1572,7 +1596,11 @@ void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 ma
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194858);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
@@ -1593,7 +1621,11 @@ void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194c10);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) {
     typedef s32 (*CheckFn)(void*, u32);
     CPtrNodeDoubleLink* node = list->m_pNode;
@@ -1681,7 +1713,12 @@ void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* out
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194d00);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00194ec8);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00195288(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
@@ -1708,10 +1745,6 @@ void FUN_00195288(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVect
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00194858);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00194c10);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00194d00);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00194ec8);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00195288);
 #endif
 #ifdef NON_MATCHING
@@ -1776,7 +1809,6 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00195380);
 INCLUDE_ASM("asm/nonmatchings/world", func_00195758);
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
 void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
@@ -1803,7 +1835,11 @@ void FUN_00195760(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195760);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00195880(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
     s32 minX = (s32)(minPos->x * 0.0125f + 30.0f);
     s32 maxX = (s32)(maxPos->x * 0.0125f + 30.0f);
@@ -1856,7 +1892,11 @@ void FUN_00195880(const CVector* minPos, const CVector* maxPos, s16* outCount, s
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195880);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00195c08(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
@@ -1879,7 +1919,11 @@ void FUN_00195c08(CPtrListDoubleLink* list, const CVector* minPos, const CVector
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00195c08);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00195d30(f32 minXf, f32 minYf, f32 maxXf, f32 maxYf, s32 a4, s32 a5, s32 a6, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
     s32 minX = (s32)(minXf * 0.0125f + 30.0f);
     s32 maxX = (s32)(maxXf * 0.0125f + 30.0f);
@@ -2041,25 +2085,21 @@ void FUN_00196620(CPtrListDoubleLink* list, const CVector* minPos, const CVector
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00195760);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00195880);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00195c08);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00195d30);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001960f0);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196300);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196620);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (stack/scheduling diff only)
 f32 FUN_00196778(f32 x, f32 y) {
     CVector pos;
     pos.x = x;
     pos.y = y;
     pos.z = 1000.0f;
-    u8 colPoint[0x40];
+    CColPoint colPoint;
     CEntity* entity;
-    if (FUN_001921a0(-1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL)) {
-        return *(f32*)(colPoint + 0x08);
+    if (FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
+        return colPoint.m_vecPosition.z;
     }
     return 20.0f;
 }
@@ -2069,18 +2109,18 @@ f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    u8 colPoint[0x40];
+    CColPoint colPoint;
     CEntity* entity;
-    if (FUN_001921a0(-1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL)) {
+    if (!FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL, 0)) {
         if (outFound != NULL) {
-            *outFound = 1;
+            *outFound = 0;
         }
-        return *(f32*)(colPoint + 0x08);
+        return 0.0f;
     }
     if (outFound != NULL) {
-        *outFound = 0;
+        *outFound = 1;
     }
-    return 0.0f;
+    return colPoint.m_vecPosition.z;
 }
 
 f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound) {
@@ -2088,22 +2128,28 @@ f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    u8 colPoint[0x40];
+    CColPoint colPoint;
     CEntity* entity;
-    if (FUN_001921a0(1000.0f, &pos, colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL)) {
+    if (!FUN_001921a0(1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
         if (outFound != NULL) {
-            *outFound = 1;
+            *outFound = 0;
         }
-        return *(f32*)(colPoint + 0x08);
+        return 20.0f;
     }
     if (outFound != NULL) {
-        *outFound = 0;
+        *outFound = 1;
     }
-    return 20.0f;
+    return colPoint.m_vecPosition.z;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196778);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001967f8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00196898);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world", func_00196938);
 
+#ifdef NON_MATCHING
 void FUN_00196940(CEntity* entity) {
     typedef void (*RemoveRefFn)(CEntity*, CEntity*);
     for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
@@ -2212,10 +2258,6 @@ void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00196778);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_001967f8);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00196898);
-INCLUDE_ASM("asm/nonmatchings/world", func_00196938);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196940);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196b38);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196cf0);
@@ -2312,12 +2354,12 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00197480);
 INCLUDE_ASM("asm/nonmatchings/world", func_001977B8);
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_001977c0(s32 arg) {
-    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+    CPool* pool = D_00487A98;
+    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
         CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
         }
         if (veh != NULL && *(s32*)((u8*)veh + 0x354) == 0 &&
             (*(u64*)((u8*)veh + 0x708) & 0x70000000000ULL) == 0x30000000000ULL) {
@@ -2488,10 +2530,10 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00197f18);
 INCLUDE_ASM("asm/nonmatchings/world", func_001983F8);
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00198408(CEntity* entity) {
     if (!entity->m_bFlag34) {
-        if (entity->m_nFlags1_3 == 3) {
+        u32 type = entity->m_nFlags1_3;
+        if (type == 3) {
             if (FUN_0024a430() == entity) {
                 FUN_0018fa50(entity, 0);
             } else {
@@ -2500,7 +2542,7 @@ void FUN_00198408(CEntity* entity) {
         } else {
             FUN_0018fa50(entity, 1);
             if (entity != NULL) {
-                (*(void (**)(void*, s32))(*(u32*)entity->m_vtable + 0x10))(entity, 3);
+                ((void (**)(void*, s32))entity->m_vtable)[4](entity, 3);
             }
         }
     }
@@ -2621,12 +2663,20 @@ void FUN_00198ae0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001984a8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_001988a8);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198ae0);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00198c78(u64 val) {
-    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+    CPool* pool = D_00487A98;
+    s32 size = pool->m_nSize;
+    for (s32 i = 0; i < size; i++) {
         CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
         }
         if (veh != NULL) {
             *(u64*)((u8*)veh + 0x260) = (*(u64*)((u8*)veh + 0x260) & 0xBFFFFFFFFFFFFFFFULL) | ((val & 1) << 62);
@@ -2635,10 +2685,12 @@ void FUN_00198c78(u64 val) {
 }
 
 void FUN_00198d20(f32 radius, const CVector* pos) {
-    for (s32 i = 0; i < D_00487A98->m_nSize; i++) {
+    CPool* pool = D_00487A98;
+    s32 size = pool->m_nSize;
+    for (s32 i = 0; i < size; i++) {
         CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
         }
         if (veh != NULL) {
             f32 dx = pos->x - veh->m_matrix.pos.x;
@@ -2650,7 +2702,12 @@ void FUN_00198d20(f32 radius, const CVector* pos) {
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198c78);
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00198d20);
+#endif
 
+#ifdef NON_MATCHING
 void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2) {
     f32 x1b = x1 - 20.0f;
     f32 y2b = y2 + 20.0f;
@@ -2825,14 +2882,14 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
                 checkPos.z = level;
                 u8 colPoint[0x40];
                 CEntity* ent = NULL;
-                if (!FUN_001921a0((p1->z < p2->z) ? p2->z : p1->z, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+                if (!FUN_001921a0((p1->z < p2->z) ? p2->z : p1->z, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                     return 0;
                 }
             }
         }
         CEntity* ent = NULL;
         u8 colPoint[0x40];
-        if (!FUN_001921a0(p1->z - 5.0f, p1, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+        if (!FUN_001921a0(p1->z - 5.0f, p1, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
             return 0;
         }
         f32 height = *(f32*)(colPoint + 0x08) + 0.5f;
@@ -2842,7 +2899,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
             checkPos.x = p1->x + diff.x * s;
             checkPos.y = p1->y + diff.y * s;
             checkPos.z = height;
-            if (!FUN_001921a0(height - 2.0f, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL)) {
+            if (!FUN_001921a0(height - 2.0f, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                 return 0;
             }
             if (AbsF(*(f32*)(colPoint + 0x08) - height) > 1.0f) {
@@ -2854,45 +2911,45 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_001984a8);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_001988a8);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00198ae0);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00198c78);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00198d20);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00198e30);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001990e8);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00199458);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00199600);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/jump-table diff only)
 void FUN_00199a20(void) {
-    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
+    CPool* pool = D_00487A98;
+    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
         CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
+        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
+            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
         }
         if (veh != NULL && (*(u64*)((u8*)veh + 0x260) & 0x10000000000ULL)) {
             FUN_00356288(0.0f, 0.0f, 0.0f, veh);
         }
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/world", FUN_00199a20);
+#endif
 
 u32 FUN_00199b00(CEntity* entity) {
-    if (entity->m_nFlags1_3 == 5) {
+    if (entity->IsDummy()) {
         return 0;
     }
     if (FUN_0025e6a0(entity->m_nModelIndex) != 0) {
         return 0;
     }
-    return ((*(u64*)((u8*)entity + 0x1E0) >> 0x1B) & 1) ^ 1;
+    return ((CObject*)entity)->m_bObjFlag27 ^ 1;
 }
 
+#ifdef NON_MATCHING
 s32 FUN_00199b68(CEntity* entity) {
     if (*(s32*)((u8*)entity + 0x8F4) != 2) {
         return 0;
     }
-    switch (entity->m_nModelIndex) {
+    s32 modelId = entity->m_nModelIndex;
+    switch (modelId) {
     case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D:
     case 0x7F: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84:
     case 0x86: case 0x87: case 0x88: case 0x89: case 0x8A: case 0x8B:
@@ -2904,8 +2961,7 @@ s32 FUN_00199b68(CEntity* entity) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00199a20);
-INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b00);
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00199b68);
 #endif
 
