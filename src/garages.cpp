@@ -278,6 +278,24 @@ extern "C" {
 
 
 
+static inline f32 SqrtF(f32 x) {
+    f32 res;
+    __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+static inline f32 MinF(f32 a, f32 b) {
+    f32 res;
+    __asm__("min.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
+static inline f32 MaxF(f32 a, f32 b) {
+    f32 res;
+    __asm__("max.s\t%0,%1,%2" : "=f"(res) : "f"(a), "f"(b));
+    return res;
+}
+
 static inline u8* GetPoolSlot(CPool* pool, s32 idx, s32 slotSize) {
     if (idx >= 0 && idx < pool->m_nSize && !(pool->m_byteMap[idx] & 0x80)) {
         return (u8*)pool->m_pSlots + idx * slotSize;
@@ -312,7 +330,6 @@ static inline void UpdateDoorRW(u32* door) {
     FUN_003c3208(door);
 }
 
-#ifdef NON_MATCHING
 CGarage* FUN_0041e658(CGarage* garage) {
     u32* p = (u32*)garage;
     p[0] = 0;
@@ -349,9 +366,10 @@ CGarage* FUN_0041e658(CGarage* garage) {
     p[28] = 0;
     p[29] = 0;
     p[30] = 0;
+    CVector* ssPos = &garage->m_vecSSGaragePos;
     *(u32*)&garage->m_vecSSGaragePos.x = 0;
-    *(u32*)&garage->m_vecSSGaragePos.z = 0;
-    *(u32*)&garage->m_vecSSGaragePos.y = 0;
+    *(u32*)&ssPos->y = 0;
+    *(u32*)&ssPos->z = 0;
     p[36] = 0;
     p[37] = 0;
     p[38] = 0;
@@ -369,9 +387,6 @@ CGarage* FUN_0041e658(CGarage* garage) {
     p[50] = 0;
     return garage;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_0041e658);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_0041e738(CGarage* garage) {
@@ -1329,41 +1344,49 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_004219a0);
 
 #ifdef NON_MATCHING
 void FUN_00421d98(CGarage* garage) {
-    if (garage->m_eGarageState == 3) {
+    switch (garage->m_eGarageState) {
+    case 0:
+    case 1:
+    case 2:
+        break;
+    case 3: {
         f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
-        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
-        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        f32 pos = MinF(garage->m_fDoorPos2 + D_004CD110 * spd, garage->m_fDoorHeight);
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = 1;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
         }
         FUN_00423fe8(garage);
+        break;
+    }
     }
 }
 
 void FUN_00421e60(CGarage* garage) {
-    u8 state = garage->m_eGarageState;
-    if (state == 2) {
+    switch (garage->m_eGarageState) {
+    case 2: {
         f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
-        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
-        if (pos < 0.0f) pos = 0.0f;
+        f32 pos = MaxF(garage->m_fDoorPos2 - D_004CD110 * spd, 0.0f);
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
             garage->m_eGarageState = 0;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
         }
         FUN_00423fe8(garage);
-    } else if (state == 3) {
+        break;
+    }
+    case 3: {
         f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
-        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
-        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+        f32 pos = MinF(garage->m_fDoorPos2 + D_004CD110 * spd, garage->m_fDoorHeight);
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
             garage->m_eGarageState = 1;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
         }
         FUN_00423fe8(garage);
+        break;
+    }
     }
 }
 
@@ -1935,33 +1958,39 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424350);
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424490);
 #endif
 
-#ifdef NON_MATCHING
 bool FUN_00424648(CGarage* garage, s32 mi, s32 unused, s32 idx) {
-    u32 total = 0;
+    u32 total;
     if (garage->m_eGarageType == 6) {
         idx = 0;
         total = 16;
+    } else {
+        total = 0;
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[idx * 16 + i] == mi) {
-            return (D_00487450[idx] & (1 << (i & 31))) == 0;
+            if (D_00487450[idx] & (1 << i)) {
+                return false;
+            }
+            return true;
         }
     }
     return false;
 }
 
 s32 FUN_004246c8(CGarage* garage, s32 mi) {
-    u32 total = 0;
+    u32 total;
     s32 idx;
     if (garage->m_eGarageType == 6) {
         idx = 0;
         total = 16;
+    } else {
+        total = 0;
     }
     for (u32 i = 0; i < total; i++) {
         if (D_0048A688[idx * 16 + i] == mi) {
-            D_00487450[idx] |= (1 << (i & 31));
+            D_00487450[idx] |= (1 << i);
             for (u32 j = 0; j < total; j++) {
-                if ((D_00487450[idx] & (1 << (j & 31))) == 0) {
+                if ((D_00487450[idx] & (1 << j)) == 0) {
                     return 0;
                 }
             }
@@ -1970,10 +1999,6 @@ s32 FUN_004246c8(CGarage* garage, s32 mi) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424648);
-INCLUDE_ASM("asm/nonmatchings/garages", FUN_004246c8);
-#endif
 
 void FUN_00424790(CGarage* garage) {
     u8 s = garage->m_eGarageState;
@@ -2028,8 +2053,8 @@ f32 FUN_00424858(f32 x, f32 y, CGarage* garage) {
         f32 dy = (garage->m_fCorner1Y + garage->m_vDir1Y * 0.5f + garage->m_vDir2Y * 0.5f) - y;
         distMid = (dx * dx + dy * dy) * 0.5f;
     }
-    f32 min12 = (dist2 < dist1) ? dist2 : dist1;
-    return (distMid < min12) ? distMid : min12;
+    f32 min12 = MinF(dist2, dist1);
+    return MinF(distMid, min12);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424858);
@@ -2189,17 +2214,20 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 void FUN_004250f8(CGarage* garage) {
-    for (s32 i = D_00487A98->m_nSize - 1; i > 0; i--) {
-        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
+    CPool* pool = D_00487A98;
+    for (s32 i = pool->m_nSize - 1; i != 0; i--) {
+        u8* veh = GetPoolSlot(pool, i, 0x8C0);
         if (veh != NULL) {
             s32 vt = *(s32*)(veh + 0x354);
             if (vt == 0 || vt == 6 || vt == 9 || vt == 8) {
-                CVector pos = *(CVector*)(veh + 0x30);
-                if (FUN_004256f8(garage, pos)) {
+                CVectorPad pos = *(CVectorPad*)(veh + 0x30);
+                if (FUN_004256f8(garage, *(CVector*)&pos)) {
                     if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5 || *(f32*)(veh + 0x28) < 0.5f) {
                         FUN_0018fa50(veh, 1);
-                        void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
-                        vtable[4](veh, 3);
+                        if (veh != NULL) {
+                            void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
+                            vtable[4](veh, 3);
+                        }
                     }
                 }
             }
@@ -2249,6 +2277,21 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425268);
 #ifdef NON_MATCHING
 void FUN_004254e0(CGarage* garage) {
     switch (garage->m_eGarageType) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 11:
+        switch (garage->m_eGarageState) {
+        case 0:
+        case 2:
+        case 3:
+            garage->m_eGarageState = 3;
+            break;
+        case 1:
+            break;
+        }
+        break;
     case 1:
     case 6:
     case 7:
@@ -2274,17 +2317,14 @@ void FUN_004254e0(CGarage* garage) {
     case 28:
     case 29:
     case 30:
-        if (garage->m_eGarageState != 0 && garage->m_eGarageState <= 3) {
+        switch (garage->m_eGarageState) {
+        case 0:
+            break;
+        case 1:
+        case 2:
+        case 3:
             garage->m_eGarageState = 2;
-        }
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 11:
-        if (garage->m_eGarageState == 0 || (garage->m_eGarageState != 1 && garage->m_eGarageState < 4)) {
-            garage->m_eGarageState = 3;
+            break;
         }
         break;
     }
@@ -2309,7 +2349,7 @@ void FUN_00425578(CGarage* garage, void* veh) {
     f32 z = *(f32*)(v + 0x38);
     f32 dx = cx - x;
     f32 dy = cy - y;
-    f32 dist = sqrtf(dx * dx + dy * dy);
+    f32 dist = SqrtF(dx * dx + dy * dy);
     if (dist < 0.4f) {
         *(f32*)(v + 0x30) = cx;
         *(f32*)(v + 0x34) = cy;
