@@ -9,6 +9,14 @@ struct CVector {
     f32 z;
 };
 
+inline CVector operator-(const CVector& a, const CVector& b) {
+    CVector res;
+    res.x = a.x - b.x;
+    res.y = a.y - b.y;
+    res.z = a.z - b.z;
+    return res;
+}
+
 struct CVectorPad {
     f32 x;
     f32 y;

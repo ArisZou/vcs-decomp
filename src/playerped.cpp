@@ -8,7 +8,7 @@ extern "C" {
     extern u8* D_0048F048;
     extern s32 D_00486F70;
     extern u8 D_004AD778[];
-    extern u8 D_004873F0;
+    extern s32 D_004873F0;
     extern f32 D_004CD168;
     extern u8* D_0048A040;
     extern u8 D_006F50A8[];
@@ -434,7 +434,6 @@ extern "C" void FUN_0022fb98(void* ped) {
     FUN_003cc4d8(p + 0x7E0, ped);
 }
 
-#ifdef NON_MATCHING
 extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
     u8* p = (u8*)ped;
     *(void**)(p + 0x5C) = D_004902A8;
@@ -460,10 +459,6 @@ extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
         FUN_001eec70(ped);
     }
 }
-#else
-asm(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022fbd8);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0022fc98(s32 playerIndex, s32 modelIndex) {
@@ -1766,7 +1761,6 @@ extern "C" void FUN_00233728(void* ped, void* pad) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233728);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void FUN_00233920(void* ped, void* pad) {
     u8* p = (u8*)ped;
     u32* wInfo = (u32*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
@@ -1780,10 +1774,8 @@ extern "C" void FUN_00233920(void* ped, void* pad) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233920);
-#endif
 
+asm(".balign 8\n");
 #ifdef NON_MATCHING
 extern "C" void FUN_002339d0(void* ped, void* pad) {
     u8* p = (u8*)ped;
@@ -3662,9 +3654,19 @@ extern "C" s32 FUN_0023a768(void* ped, void* posPtr, void* weapPtr) {
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a768);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/playerped", func_0023A810);
+extern "C" void* func_0023A810(void* ped) {
+    if (D_0048A630 != 0) {
+        return (u8*)ped + 0x7E0;
+    }
+    return *(u8**)((u8*)ped + 0xCEC) + 4;
+}
 
-INCLUDE_ASM("asm/nonmatchings/playerped", func_0023A838);
+extern "C" void* func_0023A838(void* ped) {
+    if (D_0048A630 != 0) {
+        return (u8*)ped + 0x7E0;
+    }
+    return *(u8**)((u8*)ped + 0xCEC) + 4;
+}
 
 extern "C" void* FUN_0023a860(void* ped) {
     return *(u8**)((u8*)ped + 0xCEC) + 0x9C;
@@ -3833,18 +3835,17 @@ extern "C" void* FUN_0023adf0(void* ped) {
 asm(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerped", func_0023AE00);
 
-#ifdef NON_MATCHING
 extern "C" s32 FUN_0023ae08(void* ped) {
     u32* assoc = (u32*)**(u32***)(*(u8**)((u8*)ped + 0x50) + 0x18);
     while (assoc != NULL) {
-        if ((assoc[2] & 0x40000) && !(assoc[2] & 0x10)) {
+        if ((assoc[2] & 0x40000) == 0) {
+            assoc = (u32*)assoc[0];
+            continue;
+        }
+        if (!(assoc[2] & 0x10)) {
             return 1;
         }
         assoc = (u32*)assoc[0];
     }
     return 0;
 }
-#else
-asm(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ae08);
-#endif
