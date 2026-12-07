@@ -1,5 +1,6 @@
 #include "common.h"
 #include "CVector.h"
+#include "CEntity.h"
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -16,11 +17,11 @@ extern "C" {
     extern s32 D_00486518;
 
     extern s32 D_00514970;
-    extern CVectorPad D_00514960;
+    extern CVector4 D_00514960;
     extern s32 D_00514990;
-    extern CVectorPad D_00514980;
+    extern CVector4 D_00514980;
     extern s32 D_005149B0;
-    extern CVectorPad D_005149A0;
+    extern CVector4 D_005149A0;
     extern s32 D_005149B8;
     extern f32 D_005149B4;
     extern s32 D_005149C0;
@@ -325,10 +326,13 @@ INCLUDE_ASM("asm/nonmatchings/empire", func_002921D0);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002921d8(void) {
-    s32 ped = *(s32*)(D_006F44D0 + 0x7F8);
-    f32* camPos = (f32*)FUN_00377460(D_006F44D0);
-    FUN_0044a648(*(f32*)(ped + 0x34) - camPos[1], *(f32*)(ped + 0x30) - camPos[0]);
-    f32 camAngle = FUN_0044a648(*(f32*)(D_006F44D0 + 0x14), *(f32*)(D_006F44D0 + 0x10));
+    u8* cam = D_006F44D0;
+    s32 ped = *(s32*)(cam + 0x7F8);
+    CVector4* camPos = (CVector4*)FUN_00377460(cam);
+    CVector4 pedPos = *(CVector4*)(ped + 0x30);
+    CVector4 delta(pedPos.x - camPos->x, pedPos.y - camPos->y, pedPos.z - camPos->z);
+    FUN_0044a648(delta.y, delta.x);
+    f32 camAngle = FUN_0044a648(*(f32*)(cam + 0x14), *(f32*)(cam + 0x10));
     if (camAngle < 0.0f) {
         camAngle += 6.2831855f;
     }
@@ -351,7 +355,7 @@ extern "C" void FUN_002921d8(void) {
 
     if (found) {
         s32 ent = *(s32*)(plr + idx * 4 + 0x6F8);
-        f32* cPos = (f32*)FUN_00377460(D_006F44D0);
+        f32* cPos = (f32*)FUN_00377460(cam);
         f32 dx = *(f32*)(ent + 0x30) - cPos[0];
         f32 dy = *(f32*)(ent + 0x34) - cPos[1];
         f32 entAngle = FUN_0044a648(dy, dx);
@@ -376,66 +380,80 @@ extern "C" void FUN_002921d8(void) {
 }
 
 extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
-    s32 target = *(s32*)(cam + 0x70);
+    CEntity* target = *(CEntity**)(cam + 0x70);
     if (target == 0) {
         return 0;
     }
-    s16 mi = *(s16*)(target + 0x56);
+    s16 mi = target->m_nModelIndex;
     s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
     s32 colModel = *(s32*)(modelInfo + 0x44);
-    if (colModel == 0) {
-        return 0;
+    if (colModel != 0) {
+        *outZ = *(f32*)(colModel + 0x1C);
+        return 1;
     }
-    *outZ = *(f32*)(colModel + 0x1C);
-    return 1;
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002921d8);
-
-INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292440);
 #endif
 
+extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
+    CEntity* target = *(CEntity**)(cam + 0x70);
+    if (target == 0) {
+        return 0;
+    }
+    s16 mi = target->m_nModelIndex;
+    s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
+    s32 colModel = *(s32*)(modelInfo + 0x44);
+    if (colModel != 0) {
+        *outZ = *(f32*)(colModel + 0x1C);
+        return 1;
+    }
+    return 0;
+}
+
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002924a0);
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_00292b00(s32 cam) {
-    s32 target = *(s32*)(cam + 0x70);
-    if (target == 0 || (*(u64*)(target + 0x48) & 0xE) != 6) {
+    CEntity* target = *(CEntity**)(cam + 0x70);
+    if (target == 0 || !target->IsPed()) {
         return 0;
     }
-    return *(s32*)(*(s8*)(target + 0x789) * 0x1C + target + 0x58C);
+    return *(s32*)(*(s8*)((u8*)target + 0x789) * 0x1C + (u8*)target + 0x58C);
 }
 
 extern "C" void FUN_00292b48(u8* cam) {
-    *(CVectorPad*)(cam + 0x90) = CVectorPad(0.0f, 0.0f, 0.0f);
+    *(CVector4*)(cam + 0x90) = CVector4(0.0f, 0.0f, 0.0f);
     *(u16*)cam = 4;
-    *(CVectorPad*)(cam + 0x10) = CVectorPad(0.0f, 0.0f, -1.0f);
-    *(CVectorPad*)(cam + 0x60) = CVectorPad(0.0f, 0.0f, 1.0f);
+    *(CVector4*)(cam + 0x10) = CVector4(0.0f, 0.0f, -1.0f);
+    *(CVector4*)(cam + 0x60) = CVector4(0.0f, 0.0f, 1.0f);
     *(s32*)(cam + 0xB8) = 9;
     *(s32*)(cam + 0x40) = 1;
     *(s32*)(cam + 0xB0) = 0;
     *(s32*)(cam + 0xBC) = 0;
     *(s32*)(cam + 0xA4) = 1;
-    *(s32*)(cam + 0x10C) = 0;
-    *(s32*)(cam + 0x140) = 0;
-    *(s32*)(cam + 0x130) = 0;
-    *(s32*)(cam + 0x7C) = 0;
-    *(s32*)(cam + 0x118) = 0;
-    *(s32*)(cam + 0x11C) = 0;
-    *(s32*)(cam + 0x144) = 0;
-    *(s32*)(cam + 0x148) = 0;
-    *(s32*)(cam + 0xCC) = 0;
-    *(s32*)(cam + 0xD0) = 0;
-    *(s32*)(cam + 0xF0) = 0;
-    *(s32*)(cam + 0xF4) = 0;
-    *(s32*)(cam + 0xF8) = 0;
-    *(s32*)(cam + 0xFC) = 0;
-    *(s32*)(cam + 0x108) = 0;
-    *(s32*)(cam + 0x110) = 0;
-    *(s32*)(cam + 0xE0) = 0;
-    *(s32*)(cam + 0xE4) = 0;
-    *(s32*)(cam + 0x100) = 0;
-    *(s32*)(cam + 0x80) = 0;
+    *(f32*)(cam + 0x10C) = 0.0f;
+    *(f32*)(cam + 0x140) = 0.0f;
+    *(f32*)(cam + 0x130) = 0.0f;
+    *(f32*)(cam + 0x7C) = 0.0f;
+    *(f32*)(cam + 0x118) = 0.0f;
+    *(f32*)(cam + 0x11C) = 0.0f;
+    *(f32*)(cam + 0x144) = 0.0f;
+    *(f32*)(cam + 0x148) = 0.0f;
+    *(f32*)(cam + 0xCC) = 0.0f;
+    *(f32*)(cam + 0xD0) = 0.0f;
+    *(f32*)(cam + 0xF0) = 0.0f;
+    *(f32*)(cam + 0xF4) = 0.0f;
+    *(f32*)(cam + 0xF8) = 0.0f;
+    *(f32*)(cam + 0xFC) = 0.0f;
+    *(f32*)(cam + 0x108) = 0.0f;
+    *(f32*)(cam + 0x110) = 0.0f;
+    *(f32*)(cam + 0xE0) = 0.0f;
+    *(f32*)(cam + 0xE4) = 0.0f;
+    *(f32*)(cam + 0x100) = 0.0f;
+    *(f32*)(cam + 0x80) = 0.0f;
     *(f32*)(cam + 0xC8) = 0.03490659f;
     *(f32*)(cam + 4) = 30.0f;
     *(s32*)(cam + 0xAC) = 1;
@@ -448,20 +466,43 @@ extern "C" void FUN_00292b48(u8* cam) {
     *(s32*)(cam + 0x88) = 0;
     *(s32*)(cam + 0x8C) = 0;
 
-    CVectorPad* vecs = (CVectorPad*)(cam + 0x220);
+    CVector4* vecs = (CVector4*)(cam + 0x220);
     s32* ints = (s32*)(cam + 0x260);
     for (s32 i = 3; i >= 0; i--) {
-        vecs[i] = CVectorPad(0.0f, 0.0f, 0.0f);
+        vecs[i] = CVector4(0.0f, 0.0f, 0.0f);
         ints[i] = 0;
     }
+}
+
+extern "C" s32 FUN_00292cf0(s32 cam, s32 ret) {
+    CEntity* target = *(CEntity**)(cam + 0x70);
+    if (target == 0) {
+        return 0;
+    }
+    if (target->IsPed()) {
+        s32 state = *(s32*)((u8*)target + 0x8C4);
+        if ((*(u64*)((u8*)target + 0xE8) & 0x10000000000ULL) != 0) {
+            bool b = false;
+            if (state == 0x3A || state == 0x39) {
+                b = true;
+            }
+            if (b) {
+                return 1;
+            }
+        }
+        return state == 0x44;
+    } else if (target->IsVehicle()) {
+        return ((*(s64*)((u8*)target + 0x268) << 22) >> 32) & 1;
+    }
+    return ret;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292b00);
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292b48);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292cf0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire", func_00292D98);
 
@@ -470,7 +511,7 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292da0);
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002936b8);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00294140(u8* cam, CVectorPad* pos, CVectorPad* target, CVectorPad* up, f32* beta, f32* alpha, f32* fov) {
+extern "C" void FUN_00294140(u8* cam, CVector4* pos, CVector4* target, CVector4* up, f32* beta, f32* alpha, f32* fov) {
     if (D_00514970 == 0) {
         D_00514960 = *pos;
         D_00514970 = 1;
@@ -502,9 +543,9 @@ extern "C" void FUN_00294140(u8* cam, CVectorPad* pos, CVectorPad* target, CVect
         D_005149A0 = *up;
     }
 
-    *(CVectorPad*)(cam + 0x170) = CVectorPad(pos->x - D_00514960.x, pos->y - D_00514960.y, pos->z - D_00514960.z);
-    *(CVectorPad*)(cam + 0x180) = CVectorPad(target->x - D_00514980.x, target->y - D_00514980.y, target->z - D_00514980.z);
-    *(CVectorPad*)(cam + 0x190) = CVectorPad(up->x - D_005149A0.x, up->y - D_005149A0.y, up->z - D_005149A0.z);
+    *(CVector4*)(cam + 0x170) = CVector4(pos->x - D_00514960.x, pos->y - D_00514960.y, pos->z - D_00514960.z);
+    *(CVector4*)(cam + 0x180) = CVector4(target->x - D_00514980.x, target->y - D_00514980.y, target->z - D_00514980.z);
+    *(CVector4*)(cam + 0x190) = CVector4(up->x - D_005149A0.x, up->y - D_005149A0.y, up->z - D_005149A0.z);
     *(f32*)(cam + 0x104) = *fov - D_005149C4;
     *(f32*)(cam + 0xDC) = *alpha - D_005149B4;
     FUN_00371a68((f32*)(cam + 0xDC));
@@ -578,11 +619,11 @@ extern "C" CVectorPad* FUN_002962d8(CVectorPad* out, u8* cam, f32* ped) {
     return out;
 }
 
-extern "C" void FUN_00296618(f32 a0, u8* cam, CVectorPad* targetPos) {
+extern "C" void FUN_00296618(f32 a0, u8* cam, CVector4* targetPos) {
     *(f32*)(cam + 0x134) = 70.0f;
-    s32 target = *(s32*)(cam + 0x70);
-    if ((*(u64*)(target + 0x48) & 0xE) == 4) {
-        CVectorPad pos = *targetPos;
+    CEntity* target = *(CEntity**)(cam + 0x70);
+    if (target->IsVehicle()) {
+        CVector4 pos = *targetPos;
         pos.z -= 0.2f;
         *(f32*)(cam + 0x148) = 9.95f;
         *(f32*)(cam + 0x144) = 8.5f;
@@ -610,11 +651,11 @@ extern "C" void FUN_00296618(f32 a0, u8* cam, CVectorPad* targetPos) {
         *(f32*)(cam + 0x78) = 0.43633232f;
         *(f32*)(cam + 0x28) = pos.z + *(f32*)(cam + 0x148) * FUN_0044a2d0(0.43633232f);
         FUN_002a2868(a0, cam, &pos);
-        *(CVectorPad*)(cam + 0x1A0) = pos;
+        *(CVector4*)(cam + 0x1A0) = pos;
 
-        CVectorPad src = *(CVectorPad*)(cam + 0x20);
+        CVector4 src = *(CVector4*)(cam + 0x20);
         FUN_00371a98(*(f32*)(cam + 0x134), D_006F44D0, &src, cam + 0x1A0, cam + 0x20);
-        *(CVectorPad*)(cam + 0x10) = CVectorPad(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
+        *(CVector4*)(cam + 0x10) = MakeVec4(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
         *(s32*)(cam + 0xAC) = 0;
         FUN_002924a0(cam);
     }
@@ -628,12 +669,12 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00296618);
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002968e0);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00296dc8(u8* cam, CVectorPad* targetPos) {
+extern "C" void FUN_00296dc8(u8* cam, CVector4* targetPos) {
     if (*(s32*)(cam + 0x74) != 3) {
         *(s32*)(cam + 0x74) = 3;
     }
-    *(CVectorPad*)(cam + 0x20) = *(CVectorPad*)(cam + 0x1C0);
-    *(CVectorPad*)(cam + 0x10) = CVectorPad(targetPos->x - *(f32*)(cam + 0x20), targetPos->y - *(f32*)(cam + 0x24), targetPos->z - *(f32*)(cam + 0x28));
+    *(CVector4*)(cam + 0x20) = *(CVector4*)(cam + 0x1C0);
+    *(CVector4*)(cam + 0x10) = CVector4(targetPos->x - *(f32*)(cam + 0x20), targetPos->y - *(f32*)(cam + 0x24), targetPos->z - *(f32*)(cam + 0x28));
 
     f32 lenSq = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x10) + *(f32*)(cam + 0x14) * *(f32*)(cam + 0x14) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x18);
     if (lenSq <= 0.0f) {
@@ -645,10 +686,10 @@ extern "C" void FUN_00296dc8(u8* cam, CVectorPad* targetPos) {
         *(f32*)(cam + 0x18) *= inv;
     }
 
-    *(CVectorPad*)(cam + 0x1A0) = *targetPos;
+    *(CVector4*)(cam + 0x1A0) = *targetPos;
     FUN_002924a0(cam);
 
-    *(CVectorPad*)(cam + 0x60) = CVectorPad(0.0f, 0.0f, 1.0f);
+    *(CVector4*)(cam + 0x60) = CVector4(0.0f, 0.0f, 1.0f);
     *(f32*)(cam + 0x60) += *(f32*)(cam + 0x1D0);
     *(f32*)(cam + 0x64) += *(f32*)(cam + 0x1D4);
     *(f32*)(cam + 0x68) += *(f32*)(cam + 0x1D8);
@@ -676,7 +717,7 @@ extern "C" void FUN_00296dc8(u8* cam, CVectorPad* targetPos) {
         rz *= inv;
     }
 
-    *(CVectorPad*)(cam + 0x60) = CVectorPad(
+    *(CVector4*)(cam + 0x60) = CVector4(
         ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14),
         -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10),
         rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10)
@@ -693,11 +734,11 @@ INCLUDE_ASM("asm/nonmatchings/empire", func_00297BC0);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00297bc8(u8* cam, f32* outMax, f32* outMin) {
-    s32 target = *(s32*)(cam + 0x70);
-    if ((*(u64*)(target + 0x48) & 0xE) == 6 && FUN_0020c310((void*)target) != 0 &&
-        (*(f32*)(target + 0xCB4) != 0.0f || *(f32*)(target + 0xCB0) != 0.0f)) {
-        *outMax = *(f32*)(target + 0xCB0);
-        *outMin = *(f32*)(target + 0xCB4);
+    CEntity* target = *(CEntity**)(cam + 0x70);
+    if (target->IsPed() && FUN_0020c310((void*)target) != 0 &&
+        (*(f32*)((u8*)target + 0xCB4) != 0.0f || *(f32*)((u8*)target + 0xCB0) != 0.0f)) {
+        *outMax = *(f32*)((u8*)target + 0xCB0);
+        *outMin = *(f32*)((u8*)target + 0xCB4);
     } else {
         *outMax = 1.0471976f;
         *outMin = 1.5620698f;
@@ -710,4 +751,5 @@ extern "C" void FUN_00297bc8(u8* cam, f32* outMax, f32* outMin) {
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00297bc8);
 #endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00297cb8);

@@ -23,6 +23,8 @@ public:
     void* m_vtable;           // 0x5C
 
     inline bool IsBuilding() const { return m_bFlag1 && !m_bFlag2 && !m_bFlag3; }
+    inline bool IsVehicle() const { return (m_nFlags & 0xE) == 4; }
+    inline bool IsPed() const { return (m_nFlags & 0xE) == 6; }
 
     CEntity() __asm__("FUN_003c22e0");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_003c2730");
