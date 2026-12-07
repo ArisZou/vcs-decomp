@@ -342,8 +342,6 @@ extern "C" {
         }
     }
 
-#ifdef NON_MATCHING
-    // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
     void FUN_003b35b0(FuncState* fs, expdesc* e, s32 reg) {
         FUN_003b3420(fs, e, reg);
         if (e->k == VJMP) {
@@ -354,7 +352,10 @@ extern "C" {
             s32 p_f = NO_JUMP;
             s32 p_t = NO_JUMP;
             if (FUN_003b2c08(fs, e->t, 1) || FUN_003b2c08(fs, e->f, 0)) {
-                s32 fj = (e->k == VJMP) ? NO_JUMP : FUN_003b2a20(fs);
+                s32 fj = NO_JUMP;
+                if (e->k != VJMP) {
+                    fj = FUN_003b2a20(fs);
+                }
                 p_f = FUN_003b33c0(fs, reg, 0, 1);
                 p_t = FUN_003b33c0(fs, reg, 1, 0);
                 FUN_003b2ed0(fs, fj);
@@ -367,10 +368,6 @@ extern "C" {
         e->info = reg;
         e->k = VNONRELOC;
     }
-#else
-    __asm__(".balign 8\n");
-    INCLUDE_ASM("asm/nonmatchings/lcode", FUN_003b35b0);
-#endif
 
     void FUN_003b3728(FuncState* fs, expdesc* e) {
         FUN_003b32d0(fs, e);
