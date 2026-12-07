@@ -563,7 +563,7 @@ extern "C" {
     u32 FUN_002738c0(void* p, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts);
     u32 FUN_00273938(u32* p);
     void FUN_00273a98(s32* p, s32* p0, s32* s0, s32* p1, s32* s1);
-    void FUN_00273b90(s32 p, s64 size);
+    void FUN_00273b90(s32 p, s32 size);
     u32 FUN_00273be8(void* p);
     u32 FUN_00273de8(s32 p);
     u32 FUN_00273ef8(void* p);
@@ -590,7 +590,7 @@ extern "C" {
     u32 FUN_002754a8(void* mgr, s32 port, u32* fd);
     u32 FUN_00275508(s32 mgr, s32 port);
     u32 FUN_00275538(void* mgr, s32 port);
-    u32 FUN_00275628(void* mgr, s32 port, const void* n0, const void* n1, const void* n2);
+    u32 FUN_00275628(void* mgr, s32 port);
     u32 FUN_00275890(s32 mgr, u32 fd);
     s32 FUN_00275918(s32 mgr, s32 port, const void* path, s32 mode);
     s32 FUN_002759e8(s32 mgr, u32 fd, void* buf, s32 size);
@@ -663,31 +663,26 @@ void FUN_0026b8a0(void* self) {
     FUN_0026ba60(self);
 }
 
-#ifdef NON_MATCHING
 void FUN_0026b8c0(void) {
     u32 uVar1 = FUN_00471400();
     uVar1 = FUN_003b58d8(uVar1, 4);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    if (FUN_002af168(D_0048F3D0) == 0) {
-        FUN_003ce068(uVar1, D_004AFD48, 1);
-    } else {
+    if (FUN_002af168(D_0048F3D0) != 0) {
         FUN_003ce068(uVar1, D_004AFD48, 0);
+    } else {
+        FUN_003ce068(uVar1, D_004AFD48, 1);
     }
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    if (FUN_002af148(D_0048F3D0) == 0) {
-        FUN_003ce068(uVar1, D_004AFD58, 1);
-    } else {
+    if (FUN_002af148(D_0048F3D0) != 0) {
         FUN_003ce068(uVar1, D_004AFD58, 0);
+    } else {
+        FUN_003ce068(uVar1, D_004AFD58, 1);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026b8c0);
-#endif
 
 void FUN_0026b998(void* self) {
     FUN_0026b8c0();
@@ -1397,7 +1392,6 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002721f8);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00272268(u32 addr, u32 tag) {
     if (D_00510438 == 0) {
         D_00510438 = addr;
@@ -1405,19 +1399,14 @@ void FUN_00272268(u32 addr, u32 tag) {
         return;
     }
     u32 phys = addr & 0xcfffffff;
-    if ((addr & 0xc0000000) != 0) {
+    if ((phys & 0xc0000000) != 0) {
         phys += 0x40000000;
     }
     *(u8*)(D_0051043C + 3) = 0x20;
     *(u32*)(D_0051043C + 4) = phys;
     D_0051043C = tag;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272268);
-#endif
 
-#ifdef NON_MATCHING
 void FUN_002722c8(u32 addr, s32 tag) {
     if (D_00510438 == 0) {
         D_00510438 = addr;
@@ -1425,17 +1414,13 @@ void FUN_002722c8(u32 addr, s32 tag) {
         return;
     }
     u32 phys = D_00510438 & 0xcfffffff;
-    if ((D_00510438 & 0xc0000000) != 0) {
+    if ((phys & 0xc0000000) != 0) {
         phys += 0x40000000;
     }
     *(u32*)(tag + 4) = phys;
     *(u8*)(tag + 3) = 0x20;
     D_00510438 = addr;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002722c8);
-#endif
 
 #ifdef NON_MATCHING
 void FUN_00272318(void) {
@@ -1589,18 +1574,9 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002727b0);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00272860(const char* prefix) {
-    s32 len = 0;
-    if (prefix != NULL) {
-        len = FUN_0045d680(prefix);
-    }
-    FUN_0046fe48(D_00510440, prefix, len);
+    FUN_0046fe48(D_00510440, prefix, (prefix != NULL) ? FUN_0045d680(prefix) : 0);
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272860);
-#endif
 
 #ifdef NON_MATCHING
 void* FUN_002728b8(s32 type, u32 mode, const void* arg) {
@@ -2000,14 +1976,9 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273828);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00273898(u64* tag, s32 addr, u64 id, u64 qwc) {
-    *tag = ((u64)addr << 0x20) | ((id & 0xffffffff) << 0x1c) | (qwc & 0xffffffff);
+    *tag = ((u64)addr << 32) | ((id << 32) >> 4) | ((qwc << 32) >> 32);
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273898);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_002738c0(void* p, u32 buf, u32 tag, s32 numBlocks, u32 pts, u32 numPts) {
@@ -2088,17 +2059,12 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273a98);
 #endif
 
-#ifdef NON_MATCHING
-void FUN_00273b90(s32 p, s64 size) {
+void FUN_00273b90(s32 p, s32 size) {
     WaitSema(*(s32*)(p + 0x40));
-    *(s32*)(p + 0x14) += (s32)size;
-    *(s64*)(p + 0x48) += size;
+    *(s32*)(p + 0x14) += size;
+    *(s64*)(p + 0x48) = (s64)size + *(s64*)(p + 0x48);
     SignalSema(*(s32*)(p + 0x40));
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273b90);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_00273be8(void* p) {
@@ -2152,18 +2118,12 @@ u32 FUN_00274228(s32 p) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 FUN_00274280(s32 p) {
     WaitSema(*(s32*)(p + 0x40));
-    s32 a = *(s32*)(p + 0x10);
-    s32 b = *(s32*)(p + 0x14);
+    s32 res = *(s32*)(p + 0x10) * 0x800 + *(s32*)(p + 0x14);
     SignalSema(*(s32*)(p + 0x40));
-    return a * 0x800 + b;
+    return res;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274280);
-#endif
 
 void FUN_002742d0(s32 p) {
     WaitSema(*(s32*)(p + 0x40));
@@ -2377,7 +2337,6 @@ u32 FUN_00274c98(void* mgr, void* a, void* b) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 u32 FUN_00274cf0(s32 mgr, s32 port) {
     s32 buf[4];
     buf[2] = 1;
@@ -2387,7 +2346,11 @@ u32 FUN_00274cf0(s32 mgr, s32 port) {
     FUN_0044fe80(0, &buf[2], &buf[3]);
     if (buf[0] == 2) {
         if ((u32)(buf[3] + 1) < 2) {
-            *(s32*)(mgr + 0x54) = (buf[1] == 0) ? 1 : 0x1b;
+            if (buf[1] == 0) {
+                *(s32*)(mgr + 0x54) = 1;
+            } else {
+                *(s32*)(mgr + 0x54) = 0x1b;
+            }
             return *(u32*)(mgr + 0x54);
         }
         if (buf[3] == -2) {
@@ -2403,10 +2366,6 @@ u32 FUN_00274cf0(s32 mgr, s32 port) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274cf0);
-#endif
 
 u32 FUN_00274de8(s32 mgr, s32 port) {
     s32 buf[4];
@@ -2432,7 +2391,6 @@ u32 FUN_00274de8(s32 mgr, s32 port) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     s32 b[4];
     s32 r[4];
@@ -2449,7 +2407,7 @@ u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     if (b[0] == 2) {
         if ((u32)(r[0] + 1) < 2) {
             if (a2 != 0) *(s32*)(base + 0xc4) = 0;
-            *(s32*)(base + 200) = 2;
+            *(s32*)(base + 200) = b[0];
             if (a4 != 0) *(s32*)(base + 0xcc) = b[1];
             if (a5 != 0) *(s32*)(base + 0xd0) = b[2];
             *(s32*)(mgr + 0x54) = 0x1b;
@@ -2463,10 +2421,6 @@ u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
     *(s32*)(mgr + 0x54) = 0;
     return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274eb0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00274fd0(s32 mgr, s32 port) {
@@ -2517,57 +2471,51 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275068);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_00275128(s32 mgr, s32 port, const void* dir) {
     s32 buf[4];
     buf[0] = 0xb;
     FUN_0044fa48(*(s32*)(port * 0x4c0 + mgr + 0xc0), 0, dir);
     FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r;
     if (buf[1] == 0) {
-        r = 0x1b;
-    } else if (buf[1] == -2) {
-        r = 1;
-    } else if (buf[1] == -3) {
-        r = 0xf;
-    } else if (buf[1] == -4) {
-        r = 0x10;
-    } else {
-        *(s32*)(mgr + 0x54) = 0;
-        return 0;
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 0x1b;
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    if (buf[1] == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 1;
+    }
+    if (buf[1] == -3) {
+        *(s32*)(mgr + 0x54) = 0xf;
+        return 0xf;
+    }
+    if (buf[1] == -4) {
+        *(s32*)(mgr + 0x54) = 0x10;
+        return 0x10;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275128);
-#endif
 
-#ifdef NON_MATCHING
 u32 FUN_002751d8(s32 mgr, s32 port, const void* dir) {
     s32 buf[4];
     buf[0] = 0xc;
     FUN_00450300(*(s32*)(port * 0x4c0 + mgr + 0xc0), 0, dir, 0);
     FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r;
     if (buf[1] == 0) {
-        r = 0x1b;
-    } else if (buf[1] == -2) {
-        r = 1;
-    } else if (buf[1] == -4) {
-        r = 3;
-    } else {
-        *(s32*)(mgr + 0x54) = 0;
-        return 0;
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 0x1b;
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    if (buf[1] == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 1;
+    }
+    if (buf[1] == -4) {
+        *(s32*)(mgr + 0x54) = 3;
+        return 3;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002751d8);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_00275278(void* mgr, s32 port, const void* s0, const void* s1, const void* s2, u32* fd) {
@@ -2583,14 +2531,9 @@ u32 FUN_002754a8(void* mgr, s32 port, u32* fd) {
     return *(s32*)((s32)mgr + 0x54) == 0x1b;
 }
 
-#ifdef NON_MATCHING
 u32 FUN_00275508(s32 mgr, s32 port) {
-    return FUN_00275628((void*)mgr, *(s32*)(port * 0x4c0 + mgr + 0xc0), D_004875C0, D_004875D0, D_004875E0) == 1;
+    return FUN_00275628((void*)mgr, *(s32*)(port * 0x4c0 + mgr + 0xc0)) == 1;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275508);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_00275538(void* mgr, s32 port) {
@@ -2627,30 +2570,26 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275628);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_00275890(s32 mgr, u32 fd) {
     s32 buf[4];
     buf[0] = 3;
     FUN_0044fa80((s32)fd);
     FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r;
     if (buf[1] == 0) {
-        r = 0x1b;
-    } else if (buf[1] == -2) {
-        r = 1;
-    } else if (buf[1] == -4) {
-        r = 4;
-    } else {
-        *(s32*)(mgr + 0x54) = 0;
-        return 0;
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 0x1b;
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    if (buf[1] == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 1;
+    }
+    if (buf[1] == -4) {
+        *(s32*)(mgr + 0x54) = 4;
+        return 4;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275890);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00275918(s32 mgr, s32 port, const void* path, s32 mode) {
@@ -2719,34 +2658,34 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002759e8);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_00275aa8(s32 mgr, s32 port, const void* name) {
     s32 buf[4];
     buf[0] = 0xf;
     FUN_00450510(*(s32*)(port * 0x4c0 + mgr + 0xc0), 0, name);
     FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r;
     if (buf[1] == 0) {
-        r = 0x1b;
-    } else if (buf[1] == -2) {
-        r = 1;
-    } else if (buf[1] == -4) {
-        r = 5;
-    } else if (buf[1] == -5) {
-        r = 6;
-    } else if (buf[1] == -6) {
-        r = 7;
-    } else {
-        *(s32*)(mgr + 0x54) = 0;
-        return 0;
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 0x1b;
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    if (buf[1] == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 1;
+    }
+    if (buf[1] == -4) {
+        *(s32*)(mgr + 0x54) = 5;
+        return 5;
+    }
+    if (buf[1] == -5) {
+        *(s32*)(mgr + 0x54) = 6;
+        return 6;
+    }
+    if (buf[1] == -6) {
+        *(s32*)(mgr + 0x54) = 7;
+        return 7;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275aa8);
-#endif
 
 #ifdef NON_MATCHING
 u32 FUN_00275b70(s32 mgr, u32 fd, const void* buf, s32 size) {
@@ -2789,7 +2728,7 @@ u32 FUN_00275b70(s32 mgr, u32 fd, const void* buf, s32 size) {
     return r;
 }
 #else
-__asm__(".balign 8\n");
+__asm__(".balign 8\nnop\nnop\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00275b70);
 #endif
 
@@ -2997,57 +2936,41 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276488);
 #endif
 
-#ifdef NON_MATCHING
 u32 FUN_00276528(s32 mgr, s32 port, s32* out) {
     s32 buf[4];
     *out = 0;
     buf[0] = 0x12;
     FUN_004508c8(port, 0, D_00487630);
     FUN_0044fe80(0, buf, out);
-    s32 r = *out;
-    u32 st = 0x1b;
-    u32 ret = 1;
-    if (r < 0) {
-        ret = 0;
-        if (r != -2) {
-            *(s32*)(mgr + 0x54) = 0;
-            return 0;
-        }
-        st = 1;
+    if (*out >= 0) {
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 1;
     }
-    *(u32*)(mgr + 0x54) = st;
-    return ret;
+    if (*out == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 0;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276528);
-#endif
 
-#ifdef NON_MATCHING
 u32 FUN_002765b8(s32 mgr, s32 port, s32* out) {
     s32 buf[4];
     *out = 0;
     buf[0] = 0x12;
     FUN_004508c8(port, 0, D_004B01D8);
     FUN_0044fe80(0, buf, out);
-    s32 r = *out;
-    u32 st = 0x1b;
-    u32 ret = 1;
-    if (r < 0) {
-        ret = 0;
-        if (r != -2) {
-            *(s32*)(mgr + 0x54) = 0;
-            return 0;
-        }
-        st = 1;
+    if (*out >= 0) {
+        *(s32*)(mgr + 0x54) = 0x1b;
+        return 1;
     }
-    *(u32*)(mgr + 0x54) = st;
-    return ret;
+    if (*out == -2) {
+        *(s32*)(mgr + 0x54) = 1;
+        return 0;
+    }
+    *(s32*)(mgr + 0x54) = 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002765b8);
-#endif
 
 u32 FUN_00276648(void* mgr, s32 port) {
     s32 cnt[4];
@@ -3149,7 +3072,6 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276800);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00276AA8);
 
-#ifdef NON_MATCHING
 u32 FUN_00276ab0(void* mgr, s32 port) {
     FUN_00274eb0((s32)D_00510480, port, 0, 0, 1, 1);
     if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
@@ -3157,19 +3079,15 @@ u32 FUN_00276ab0(void* mgr, s32 port) {
     if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
     FUN_00275068((s32)mgr, port);
     if (*(s32*)(D_00510480 + 0x54) != 0x1b) return 0;
-    if (FUN_00274c08((s32)D_00510480, port, D_004B01C0) == 0 ||
-        FUN_00274c08((s32)D_00510480, port, D_004875C0) == 0 ||
-        FUN_00274c08((s32)D_00510480, port, D_004875D0) == 0 ||
-        FUN_00274c08((s32)D_00510480, port, D_004875E0) == 0 ||
-        FUN_00274c08((s32)mgr, port, (void*)(port * 0x4c0 + (s32)mgr + 0xd5)) == 0) {
-        return 0;
+    if (FUN_00274c08((s32)D_00510480, port, D_004B01C0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875C0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875D0) != 0 &&
+        FUN_00274c08((s32)D_00510480, port, D_004875E0) != 0 &&
+        FUN_00274c08((s32)mgr, port, (void*)(port * 0x4c0 + (s32)mgr + 0xd5)) != 0) {
+        return FUN_00275538(mgr, port) != 0;
     }
-    return FUN_00275538(mgr, port) != 0;
+    return 0;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276ab0);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00276bf0(void* mgr, s32 port) {
@@ -3285,7 +3203,6 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002778a8);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_002779f0(s32 mgr, s32 slot) {
     FUN_002751d8((s32)D_00510480, 0, (void*)(*(s32*)(mgr + 0x94) * 0x4c0 + mgr + 0xd4));
     if (*(s32*)(mgr + 0x54) == 0x1b) {
@@ -3293,10 +3210,6 @@ void FUN_002779f0(s32 mgr, s32 slot) {
         FUN_00275aa8((s32)D_00510480, 0, (void*)name);
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002779f0);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277A88);
@@ -3318,23 +3231,14 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277a90);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_00277b20(void* mgr, const u8* src, u16* dst) {
     if (src != NULL) {
-        if (*src == 0) {
-            *dst = 0;
-        } else {
-            do {
-                *dst++ = *src++;
-            } while (*src != 0);
-            *dst = 0;
+        while (*src != 0) {
+            *dst++ = *src++;
         }
+        *dst = 0;
     }
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00277b20);
-#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277B60);
