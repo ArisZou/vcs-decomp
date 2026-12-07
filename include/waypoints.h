@@ -11,6 +11,26 @@ struct CWaypointTrail {
     f32 timer[32];
 };
 
+struct sRadarTrace {
+    u32 m_nColor;           // 0x00
+    s32 m_eBlipType;        // 0x04
+    s32 m_nEntityHandle;    // 0x08
+    s32 m_unk0C;            // 0x0C
+    CVectorPad m_vecPos;    // 0x10
+    u64 m_bUnused0 : 1;     // 0x20 bit 0
+    u64 m_bDim : 1;         // 0x20 bit 1
+    u64 m_bInUse : 1;       // 0x20 bit 2
+    u64 m_bShortRange : 1;  // 0x20 bit 3
+    u64 m_bFriendly : 1;    // 0x20 bit 4
+    u64 m_eBlipDisplay : 3; // 0x20 bits 5..7
+    f32 m_fRadius;          // 0x24
+    u8 m_nScale;            // 0x28
+    u8 m_nSprite;           // 0x29
+    u16 m_BlipIndex;        // 0x2A
+    u8 m_nLegend;           // 0x2C
+    u8 m_pad2D[3];          // 0x2D..0x2F
+};
+
 struct CRadar {
     s32 GetBlipIndex(s32 thread) __asm__("FUN_00110e78");
     void SetRadarRange(f32 range) __asm__("FUN_00111128");
