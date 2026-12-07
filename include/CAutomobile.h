@@ -75,7 +75,10 @@ public:
     u8 m_pad2D0[0x84];              // 0x2D0..0x353
     u32 m_nUnk354;                  // 0x354
     u32 m_nUnk358;                  // 0x358
-    u8 m_pad35C[0x54];              // 0x35C..0x3AF
+    u8 m_pad35C[0x28];              // 0x35C..0x383
+    void* m_pDriver;                // 0x384
+    void* m_apPassengers[8];        // 0x388..0x3A7
+    u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 }; // 0x3B0 bytes
 
 class CAutomobile : public CVehicle {
