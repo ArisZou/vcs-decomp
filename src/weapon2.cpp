@@ -112,7 +112,7 @@ extern "C" {
     extern u8 D_0072A990[];
     extern s32 D_00740C08;
 
-    s32 FUN_00109b90(void*, s32);
+    f32 FUN_00109b90(void*, s32);
     s32 FUN_00109be8(void*, s32);
     void FUN_0010a148(void*, s32);
     s32 FUN_0010d458(void*);
@@ -234,7 +234,7 @@ extern "C" {
     void FUN_002f72c8(s32, s32, s32, s32);
     void FUN_002f7908(void);
     void FUN_0030a150(s32, s32, s32);
-    s32 FUN_0030c984(s32);
+    s32 FUN_0030c984(f32);
     f32 FUN_003181d0(void*, void*, void*, void*, void*);
     f32 FUN_00318528(void*, void*, void*, void*);
     void FUN_00318870(f32, f32, void*, void*, void*, void*, void*, void*, s32, s32);
@@ -606,7 +606,6 @@ void FUN_002d1d90(u8* param_1) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1d90);
 #endif
 
-#ifdef NON_MATCHING
 void FUN_002d1df0(u8* param_1, s32 param_2, s32 param_3) {
     if (*(s32*)(param_1 + 0x38) != 0) {
         FUN_0036d4f8(*(s32*)(param_1 + 0x38), param_1 + 0x38);
@@ -616,9 +615,6 @@ void FUN_002d1df0(u8* param_1, s32 param_2, s32 param_3) {
         FUN_0036d480(param_3, param_1 + 0x38);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1df0);
-#endif
 
 void FUN_002d1e40(u8* param_1, s32 param_2, CVectorPad* param_3) {
     CVectorPad* dst = (CVectorPad*)(param_1 + 0x40);
@@ -1011,16 +1007,12 @@ s32 FUN_002d3450(void) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 FUN_002d3470(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_0050DEF8[0] = FUN_002aa850(D_0050DEF8[0]);
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3470);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d34d8(u8* script) {
@@ -1118,7 +1110,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d37d0);
 s32 FUN_002d3880(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_0024a430();
-    *(s32*)(ped + 0x914) = D_0050DEF8[0];
+    *(f32*)(ped + 0x914) = *(f32*)D_0050DEF8;
     return 0;
 }
 #else
@@ -1704,15 +1696,11 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d54a8);
 
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D5558);
 
-#ifdef NON_MATCHING
 s32 FUN_002d55e8(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     D_00487468 = (u8)D_0050DEF8[0];
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d55e8);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d5628(u8* script) {
@@ -1848,7 +1836,8 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5a38);
 #ifdef NON_MATCHING
 s32 FUN_002d5b50(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    *(u32*)(D_004E4910 + 0x170 + D_004CD128 * 400) = (D_0050DEF8[0] != 0) ? 1 : 0;
+    u8* base = D_004E4910 + D_004CD128 * 400;
+    *(u32*)(base + 0x170) = (D_0050DEF8[0] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -2689,15 +2678,11 @@ s32 FUN_002d7c48(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7c48);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002d7d08(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     FUN_001de0b8(D_0050DEF8[0]);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7d08);
-#endif
 
 #ifdef NON_MATCHING
 s32 FUN_002d7d48(u8* script) {
@@ -2715,6 +2700,7 @@ s32 FUN_002d7d48(u8* script) {
     return 0;
 }
 #else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7d48);
 #endif
 
@@ -3718,23 +3704,15 @@ s32 FUN_002db0b8(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db0b8);
 #endif
 
-#ifdef NON_MATCHING
 s32 FUN_002db180(void* param_1) {
     D_0048A99C = FUN_0030c984(FUN_00109b90(param_1, 1));
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db180);
-#endif
 
-#ifdef NON_MATCHING
 s32 FUN_002db1b0(void* param_1) {
     FUN_0043c948(FUN_0030c984(FUN_00109b90(param_1, 1)));
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002db1b0);
-#endif
 
 s32 FUN_002db1e0(void* param_1) {
     D_0048A64C = (FUN_00109be8(param_1, 1) == 0) ? 1 : 0;
