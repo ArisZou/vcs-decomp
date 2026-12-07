@@ -32,4 +32,14 @@ struct TxdDef {
     u8 pad[0x1C - 4];          // 0x04
 };
 
+struct RwIm3DVertex {
+    f32 x, y, z;
+    u32 col;
+    f32 u, v;
+};
+
+struct RwIm2DVertexRaw {
+    u8 data[16];
+};
+
 #endif /* RWTEXTURE_H */

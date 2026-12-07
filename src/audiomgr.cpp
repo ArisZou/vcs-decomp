@@ -1,4 +1,5 @@
 #include "common.h"
+#include "RwTexture.h"
 
 extern "C" {
     extern u32 D_00488388;
@@ -327,22 +328,14 @@ extern "C" {
     }
 }
 
-#ifdef NON_MATCHING
-extern "C" u32 FUN_002fbd78(u32 param_1, u32 param_2, s32 param_3, s32 param_4) {
-        u64 tmp[4];
-        u64* p1 = (u64*)(param_1 + param_3 * 0x10);
-        u64* p2 = (u64*)(param_1 + param_4 * 0x10);
-        tmp[0] = p1[0];
-        tmp[1] = p1[1];
-        tmp[2] = p2[0];
-        tmp[3] = p2[1];
-        FUN_002fbd70(tmp, 2);
-        FUN_002fbd50(2, 0, 2, 0, (u32)tmp);
-        return 1;
+extern "C" u32 FUN_002fbd78(RwIm2DVertexRaw* param_1, u32 param_2, s32 param_3, s32 param_4) {
+    RwIm2DVertexRaw tmp[2];
+    tmp[0] = param_1[param_3];
+    tmp[1] = param_1[param_4];
+    FUN_002fbd70(tmp, 2);
+    FUN_002fbd50(2, 0, 2, 0, (u32)tmp);
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbd78);
-#endif
 
 extern "C" {
     u32 FUN_002fbe08(u32 param_1, u32 param_2, u32 param_3) {
@@ -361,113 +354,108 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002fbed8(f32* param_1, f32* param_2) {
+    if (param_2 != NULL) {
+        param_1[0] = param_2[0];
+        param_1[1] = param_2[1];
+        param_1[2] = param_2[2];
+        param_1[3] = 0.0f;
+        param_1[4] = param_2[4];
+        param_1[5] = param_2[5];
+        param_1[6] = param_2[6];
+        param_1[7] = 0.0f;
+        param_1[8] = param_2[8];
+        param_1[9] = param_2[9];
+        param_1[10] = param_2[10];
+        param_1[11] = 0.0f;
+        param_1[12] = param_2[12];
+        param_1[13] = param_2[13];
+        param_1[14] = param_2[14];
+        param_1[15] = 1.0f;
+    } else {
+        param_1[0] = 1.0f;
         param_1[1] = 0.0f;
-        if (param_2 != NULL) {
-            param_1[0] = param_2[0];
-            param_1[1] = param_2[1];
-            param_1[2] = param_2[2];
-            param_1[3] = 0.0f;
-            param_1[4] = param_2[4];
-            param_1[5] = param_2[5];
-            param_1[6] = param_2[6];
-            param_1[7] = 0.0f;
-            param_1[8] = param_2[8];
-            param_1[9] = param_2[9];
-            param_1[10] = param_2[10];
-            param_1[11] = 0.0f;
-            param_1[12] = param_2[12];
-            param_1[13] = param_2[13];
-            param_1[14] = param_2[14];
-            param_1[15] = 1.0f;
-        } else {
-            param_1[15] = 1.0f;
-            param_1[0] = 1.0f;
-            param_1[2] = 0.0f;
-            param_1[3] = 0.0f;
-            param_1[4] = 0.0f;
-            param_1[5] = 1.0f;
-            param_1[6] = 0.0f;
-            param_1[7] = 0.0f;
-            param_1[8] = 0.0f;
-            param_1[9] = 0.0f;
-            param_1[10] = 1.0f;
-            param_1[11] = 0.0f;
-            param_1[12] = 0.0f;
-            param_1[13] = 0.0f;
-            param_1[14] = 0.0f;
-        }
+        param_1[2] = 0.0f;
+        param_1[3] = 0.0f;
+        param_1[4] = 0.0f;
+        param_1[5] = 1.0f;
+        param_1[6] = 0.0f;
+        param_1[7] = 0.0f;
+        param_1[8] = 0.0f;
+        param_1[9] = 0.0f;
+        param_1[10] = 1.0f;
+        param_1[11] = 0.0f;
+        param_1[12] = 0.0f;
+        param_1[13] = 0.0f;
+        param_1[14] = 0.0f;
+        param_1[15] = 1.0f;
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbed8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, u32* param_3) {
-        f32 mat[16];
-        FUN_003f9e48(mat);
-        D_00488380 = param_1;
-        D_00488384 = param_2;
-        if (param_3 == NULL) {
-            FUN_003f9e50(mat);
-        } else {
-            ((u32*)mat)[0] = param_3[0];
-            ((u32*)mat)[1] = param_3[1];
-            ((u32*)mat)[2] = param_3[2];
-            ((u32*)mat)[4] = param_3[4];
-            ((u32*)mat)[5] = param_3[5];
-            ((u32*)mat)[6] = param_3[6];
-            ((u32*)mat)[8] = param_3[8];
-            ((u32*)mat)[9] = param_3[9];
-            ((u32*)mat)[10] = param_3[10];
-            ((u32*)mat)[12] = param_3[12];
-            ((u32*)mat)[13] = param_3[13];
-            ((u32*)mat)[14] = param_3[14];
-            ((u32*)mat)[15] = 0x3f800000;
-            ((u32*)mat)[3] = 0;
-            ((u32*)mat)[7] = 0;
-            ((u32*)mat)[11] = 0;
-        }
-        mat[12] += D_006FE980;
-        mat[13] += (&D_006FE980)[1];
-        mat[14] += (&D_006FE980)[2];
-        FUN_002f5560(mat);
-        FUN_002f5cd8(D_0048838C);
-        FUN_002f5e30(1);
-        FUN_002f5d40(0xd);
-        FUN_002f5d68(1);
-        FUN_002fbed8((f32*)0x520d98, (f32*)param_3);
-        return 1;
+extern "C" u32 FUN_002fbfa8(u32 param_1, u32 param_2, f32* param_3) {
+    f32 mat[16];
+    FUN_003f9e48(mat);
+    D_00488380 = param_1;
+    D_00488384 = param_2;
+    if (param_3 != NULL) {
+        mat[0] = param_3[0];
+        mat[1] = param_3[1];
+        mat[2] = param_3[2];
+        mat[4] = param_3[4];
+        mat[5] = param_3[5];
+        mat[6] = param_3[6];
+        mat[8] = param_3[8];
+        mat[9] = param_3[9];
+        mat[10] = param_3[10];
+        mat[12] = param_3[12];
+        mat[13] = param_3[13];
+        mat[14] = param_3[14];
+        mat[15] = 1.0f;
+        mat[3] = 0.0f;
+        mat[7] = 0.0f;
+        mat[11] = 0.0f;
+    } else {
+        FUN_003f9e50(mat);
+    }
+    mat[12] += D_006FE980;
+    mat[13] += (&D_006FE980)[1];
+    mat[14] += (&D_006FE980)[2];
+    FUN_002f5560(mat);
+    FUN_002f5cd8(D_0048838C);
+    FUN_002f5e30(1);
+    FUN_002f5d40(0xd);
+    FUN_002f5d68(1);
+    FUN_002fbed8((f32*)0x520d98, param_3);
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fbfa8);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" u32 FUN_002fc0f8(s32 param_1, s32 param_2) {
-        u32 v1[6];
-        u32 v2[6];
-        u32* p1 = (u32*)(param_1 * 0x18 + D_00488380);
-        u32* p2 = (u32*)(param_2 * 0x18 + D_00488380);
-        v1[0] = p1[0];
-        v1[1] = p1[1];
-        v1[2] = p1[2];
-        v1[4] = 0;
-        v1[5] = 0;
-        v1[3] = ((u8*)p1)[0x17] * 0x1000000 + ((u8*)p1)[0x16] * 0x10000 + ((u8*)p1)[0x15] * 0x100 + ((u8*)p1)[0x14];
-        v2[0] = p2[0];
-        v2[1] = p2[1];
-        v2[2] = p2[2];
-        v2[5] = 0x3f800000;
-        v2[4] = 0x3f800000;
-        v2[3] = ((u8*)p2)[0x17] * 0x1000000 + ((u8*)p2)[0x16] * 0x10000 + ((u8*)p2)[0x15] * 0x100 + ((u8*)p2)[0x14];
-        FUN_002f9388();
-        FUN_002f95e0(0, 8, v1, v2);
-        FUN_002f97e8();
-        return 1;
+    RwIm3DVertex v[2];
+    f32* p1 = (f32*)(param_1 * 0x18 + D_00488380);
+    f32* p2 = (f32*)(param_2 * 0x18 + D_00488380);
+    v[0].x = p1[0];
+    v[0].y = p1[1];
+    v[0].z = p1[2];
+    v[0].u = 0.0f;
+    v[0].v = 0.0f;
+    v[0].col = ((u8*)p1)[0x17] * 0x1000000 + ((u8*)p1)[0x16] * 0x10000 + ((u8*)p1)[0x15] * 0x100 + ((u8*)p1)[0x14];
+    v[1].x = p2[0];
+    v[1].y = p2[1];
+    v[1].z = p2[2];
+    v[1].u = 1.0f;
+    v[1].v = 1.0f;
+    v[1].col = ((u8*)p2)[0x17] * 0x1000000 + ((u8*)p2)[0x16] * 0x10000 + ((u8*)p2)[0x15] * 0x100 + ((u8*)p2)[0x14];
+    FUN_002f9388();
+    FUN_002f95e0(0, 8, &v[0], &v[1]);
+    FUN_002f97e8();
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fc0f8);
-#endif
 
 extern "C" {
     u32 FUN_002fc1f0(void) {
@@ -532,27 +520,24 @@ INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fcc80);
 
 #ifdef NON_MATCHING
 extern "C" u32 FUN_002fce00(f32 param_1, u8* param_2, u8* param_3) {
-        f32 angle = FUN_003690b0(*(f32*)(param_3 + 0x30), *(f32*)(param_3 + 0x34),
-                                 *(f32*)(param_2 + 0x30), *(f32*)(param_2 + 0x34)) * 0.017453294f;
-        if (angle > 6.2831855f) {
-            angle -= 6.2831855f;
-        } else if (angle < 0.0f) {
-            angle += 6.2831855f;
-        }
-        f32 heading = *(f32*)(param_2 + 0x8e0);
-        if (heading > 6.2831855f) {
-            heading -= 6.2831855f;
-        } else if (heading < 0.0f) {
-            heading += 6.2831855f;
-        }
-        f32 diff = angle - heading;
-        if (diff < 0.0f) {
-            diff = -diff;
-        }
-        if (param_1 <= diff && diff <= 6.2831855f - param_1) {
-            return 0;
-        }
+    f32 angle = FUN_003690b0(*(f32*)(param_3 + 0x30), *(f32*)(param_3 + 0x34),
+                             *(f32*)(param_2 + 0x30), *(f32*)(param_2 + 0x34)) * 0.017453294f;
+    if (angle > 6.2831855f) {
+        angle -= 6.2831855f;
+    } else if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    f32 heading = *(f32*)(param_2 + 0x8e0);
+    if (heading > 6.2831855f) {
+        heading -= 6.2831855f;
+    } else if (heading < 0.0f) {
+        heading += 6.2831855f;
+    }
+    f32 diff = __builtin_fabsf(angle - heading);
+    if (diff < param_1 || diff > 6.2831855f - param_1) {
         return 1;
+    }
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fce00);
@@ -573,29 +558,29 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002fcf98(u8* param_1, u8* param_2) {
-        void FUN_003021c0(void*);
-        u8* veh = *(u8**)(param_2 + 0x480);
-        if (param_1 != NULL) {
-            if (param_1 == (u8*)FUN_00219438(param_2)) {
-                FUN_00219418(param_2, NULL);
-            }
-            *(u32*)(param_1 + 0x24) = 0xc47a0000;
+    void FUN_003021c0(void*);
+    u8* veh = *(u8**)(param_2 + 0x480);
+    if (param_1 != NULL) {
+        if (param_1 == (u8*)FUN_00219438(param_2)) {
+            FUN_00219418(param_2, NULL);
         }
-        if (veh != NULL && (((*(s64*)(veh + 0x48) << 0x1c) >> 0x20) & 0x1f) != 5) {
-            s32 state = *(s32*)(param_2 + 0x8c4);
-            if (state == 0x3d || state == 0x3b) {
-                if (*(s16*)(param_2 + 0x8f2) != 0 && *(f32*)(param_2 + 0x4e4) != 0.0f) {
-                    u32 doorInfo[4];
-                    FUN_002fcc80(doorInfo, veh, *(s16*)(param_2 + 0x8f2));
-                    typedef void (*VtblFn)(void*, void*, u32);
-                    ((VtblFn)(*(void***)(veh + 0x5c))[0x70 / 4])(veh, param_2, doorInfo[0]);
-                    return;
-                }
-            } else if (state == 0x37) {
+        *(f32*)(param_1 + 0x24) = -1000.0f;
+    }
+    if (veh != NULL && (((*(s64*)(veh + 0x48) << 0x1c) >> 0x20) & 0x1f) != 5) {
+        s32 state = *(s32*)(param_2 + 0x8c4);
+        if (state == 0x3d || state == 0x3b) {
+            if (*(u16*)(param_2 + 0x8f2) != 0 && *(f32*)(param_2 + 0x4e4) != 0.0f) {
+                u32 doorInfo[4];
+                FUN_002fcc80(doorInfo, veh, *(u16*)(param_2 + 0x8f2));
+                typedef void (*VtblFn)(void*, void*, u32);
+                ((VtblFn)(*(void***)(veh + 0x5c))[0x70 / 4])(veh, param_2, doorInfo[0]);
                 return;
             }
-            FUN_003021c0(param_2);
+        } else if (state == 0x37) {
+            return;
         }
+        FUN_003021c0(param_2);
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/audiomgr", FUN_002fcf98);
