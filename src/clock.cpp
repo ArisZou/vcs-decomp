@@ -33,6 +33,11 @@ static inline f32 AbsF(f32 x) {
     return r;
 }
 
+static inline u32 GetTimeInMilliseconds(void) {
+    return D_004CD104;
+}
+
+// CClock::Initialise
 void FUN_00228700(u32 msPerGameMinute) {
     D_004CD344 = msPerGameMinute;
     D_004CD348 = D_004CD104;
@@ -72,13 +77,11 @@ s32 FUN_002287e8(u8 hourA, u8 hourB) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// CClock::Update
 void FUN_00228840(void) {
-    u8* pad = FUN_002852a8(1);
-    if (*(s16*)(pad + 0xE) != 0) {
+    if (*(s16*)(FUN_002852a8(1) + 0xE) != 0) {
         D_004CD149 += 8;
-        D_004CD348 = D_004CD104;
+        D_004CD348 = GetTimeInMilliseconds();
         if (D_004CD149 >= 60) {
             D_004CD149 = 0;
             D_004CD148++;
@@ -86,29 +89,23 @@ void FUN_00228840(void) {
                 D_004CD148 = 0;
             }
         }
-    } else {
-        if (D_004CD104 - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
-            D_004CD348 += D_004CD344;
-            D_004CD149++;
-            if (D_0048A618 != 0) {
-                D_004CD348 = D_004CD104;
-            }
-            if (D_004CD149 >= 60) {
-                D_004CD149 = 0;
-                D_004CD148++;
-                if (D_004CD148 >= 24) {
-                    D_004CD148 = 0;
-                    D_004CD354++;
-                }
+    } else if (GetTimeInMilliseconds() - D_004CD348 > D_004CD344 || D_0048A618 != 0) {
+        D_004CD149++;
+        D_004CD348 += D_004CD344;
+        if (D_0048A618 != 0) {
+            D_004CD348 = GetTimeInMilliseconds();
+        }
+        if (D_004CD149 >= 60) {
+            D_004CD149 = 0;
+            D_004CD148++;
+            if (D_004CD148 >= 24) {
+                D_004CD148 = 0;
+                D_004CD354++;
             }
         }
     }
-    D_004CD2C4 = (D_004CD104 - D_004CD348) * 60 / D_004CD344;
+    D_004CD2C4 = 60 * (GetTimeInMilliseconds() - D_004CD348) / D_004CD344;
 }
-#else
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/clock", FUN_00228840);
-#endif
 
 void FUN_002289a0(void) {
     f32 v = 1.0f - AbsF((f32)D_004CD148 * (1.0f / 24.0f) - 0.5f);
