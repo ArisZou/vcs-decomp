@@ -44,8 +44,8 @@ Produce clean, verified, PC-portable C++ for Rockstar Leeds *GTA: Vice City Stor
 ## Token-Saving Fast Workflow (Mandatory)
 1. **Gather context in 1 command:** Run `python3 tools/dump_unit.py <unit>` ONCE per unit instead of multiple `rg`/`cat`/`sed` calls.
 2. **Verify in 1 command:** Run `python3 tools/check_unit.py <unit>` to compile ONLY that `.o`, diff active C++ functions, and auto-run full `make check` + SHA1 when green.
-3. **Update `PROGRESS.md`:** Track both **Byte-Matched** and **Logic-Verified (`NON_MATCHING`)** function counts.
-4. **Keep sessions lean:** Finish 1-2 Rockstar classes per session, update `PROGRESS.md`, and stop cleanly.
+3. **Leave `PROGRESS.md` untouched:** Do not read, edit, or pick units from `PROGRESS.md`; progress is tracked automatically via git history, `tools/check_unit.py`, and the active `QUEUE_WAVE*.txt` file.
+4. **Keep sessions lean:** Finish the assigned unit (or 1-2 Rockstar classes in manual sessions), verify with `--full`, and stop cleanly.
 
 ## Workflow & Token Optimization Rules (Mandatory)
 1. **Hard 2-Attempt Cap on Register/Scheduling Diffs:** If a function compiles cleanly and matches original control flow/logic, spend at most **2 edits** attempting to resolve pure register-allocation or instruction-scheduling differences. If it still differs, immediately wrap it in `NON_MATCHING` (`INCLUDE_ASM` with `.balign 8` if required) and move to the next function. Leave pure register swaps for Phase 2/3 (`decomp-permuter`).
@@ -53,7 +53,7 @@ Produce clean, verified, PC-portable C++ for Rockstar Leeds *GTA: Vice City Stor
    - **During iteration:** Run `python3 tools/check_unit.py <unit>` (fast single-`.o` compile and diff only).
    - **Pre-commit gate:** Run `python3 tools/check_unit.py <unit> --full` (full binary link + SHA1 verification) **strictly once** right before `git commit`. Never run `--full` after intermediate edits.
 3. **No Raw Ghidra Grepping:** Immediately after `make split`, run `python3 tools/dump_unit.py <unit> && python3 tools/slice_ghidra.py <unit>` and read `tmp/<unit>_ghidra.c`. Do not run `rg` across `ghidra_dump/decompiled.c` unless a specific symbol is reported missing by `slice_ghidra.py`.
-4. **Strict Queue Order:** Do not scan random `asm/main_*.s` files to choose the next unit. Always pick the top unchecked item from the `## Phase 1 Priority Queue` section in `PROGRESS.md` and check it off when committed.
+4. **Strict Queue Order:** Do not scan random `asm/main_*.s` files or `PROGRESS.md` to choose the next unit. Work strictly on the unit assigned by your prompt or the top unchecked `[ ]` item in the active `QUEUE_WAVE*.txt` file.
 
 ## Discovered `ee-gcc 2.95.3` Byte-Matching Idioms
 - **Trailing alignment `nop` before `INCLUDE_ASM`:** Add `__asm__(".balign 8\n");` immediately before `INCLUDE_ASM(...)` when a matched C++ function precedes an assembly stub and has a single trailing `nop` mismatch.

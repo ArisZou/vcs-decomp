@@ -1,0 +1,74 @@
+- [~] camera_scripts
+- [x] clock
+- [~] dummy
+- [~] game
+- [~] general
+- [ ] llex
+- [~] lobject
+- [ ] memcard_ui
+- [~] modelinfo
+- [ ] scriptpaths
+- [~] treadable
+- [ ] building
+- [ ] explosion
+- [ ] font
+- [ ] lgc
+- [ ] misc_0043c968
+- [~] pools
+- [ ] bridges
+- [ ] coronas
+- [ ] ldebug
+- [ ] lvm
+- [ ] misc_001009f8
+- [ ] misc_003aba38
+- [ ] rng
+- [ ] script_math
+- [ ] stats
+- [ ] timer
+- [ ] audio
+- [ ] crime
+- [ ] cullzones
+- [ ] entity
+- [ ] lapi
+- [ ] wanted
+- [ ] darkel
+- [ ] eventlist
+- [ ] misc_003e5cb0
+- [ ] xtracomps
+- [ ] boat
+- [ ] projectile
+- [ ] weather
+- [ ] particle
+- [ ] sprite2d
+- [ ] frontend_xtra
+- [ ] misc_003c4b30
+- [ ] playerinfo
+- [ ] camera
+- [ ] cutscene
+- [ ] fire
+- [ ] eventlist2
+- [ ] misc_001ec3a8
+- [ ] object
+- [ ] thezones
+- [ ] streaming2
+- [ ] waterlevel
+- [ ] hud
+- [ ] glass
+- [ ] physical2
+- [ ] streaming3
+- [ ] game2
+- [ ] save
+- [ ] memcard_screens
+- [ ] physical
+- [ ] shadows
+- [ ] ped
+- [ ] pickups
+- [ ] bike
+- [ ] pathfind
+- [ ] renderer
+- [ ] player_scripts
+- [ ] population
+- [ ] thescripts
+- [ ] misc_002bf588
+- [ ] automobile3
+- [ ] tasks

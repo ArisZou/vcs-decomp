@@ -53,6 +53,8 @@ SDK_PATH_TOKENS = (
     "libscf", "libipu", "libpc", "liblout", "libssyn", "libmsin", "libsd",
     "libc", "libm", "libgcc", "libstdc++", "crt0", "crti", "crtn",
     "ee/lib", "ps2sdk", 
+    "main_001b4618", "main_003907e0", "main_001ce8e0",
+    "main_002aabe0", "main_00181c58", "main_00368718", "lualibs",
 )
 
 SDK_SYM_PREFIXES = (

@@ -5,6 +5,9 @@ CXX     := wibo tools/compiler/ee-gcc2.95.3/bin/ee-gcc.exe
 
 ASFLAGS  := -EL -march=r5900 -mabi=eabi -Iinclude
 CXXFLAGS := -x c++ -O2 -G0 -fno-exceptions -fno-rtti -fopt-stack -Iinclude
+ifeq ($(NON_MATCHING),1)
+CXXFLAGS += -DNON_MATCHING
+endif
 
 build/src/ltable.cpp.o: CXXFLAGS += -ffast-math
 build/src/stats.cpp.o: CXXFLAGS += -ffast-math
