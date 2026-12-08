@@ -33,7 +33,7 @@ split:
 check: build/SLUS_215.90.elf
 	$(OBJCOPY) -O binary build/SLUS_215.90.elf build/SLUS_215.90.bin
 	dd if=baserom/SLUS_215.90 bs=1 skip=4096 count=3985576 status=none of=build/baserom.bin
-	cmp -l build/baserom.bin build/SLUS_215.90.bin
+	cmp -l build/baserom.bin build/SLUS_215.90.bin | awk 'NR<=20{print} END{if(NR>0){if(NR>20) printf "... (%d total differing bytes)\n", NR; exit 1}}'
 	sha1sum build/SLUS_215.90.bin
 
 build/%.s.o: %.s
