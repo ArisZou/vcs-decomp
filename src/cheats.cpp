@@ -39,6 +39,11 @@ extern "C" {
     extern s32 D_00489E78;
     extern s32 D_00489E7C;
     extern s32 D_00486D94;
+    extern u8 D_004E4758;
+    extern u8* D_00488C60;
+
+    u16 FUN_00368678(u8*, u8*);
+    void FUN_0027ff60(u8*);
 
     void FUN_004277b8(void);
     void FUN_00427820(void);
@@ -139,7 +144,112 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f330);
 
+#ifdef NON_MATCHING
+static void PushCheatQueue(u8* queue, s32 val) {
+    if (queue[0xf0] != 0x3c) {
+        ((s32*)queue)[queue[0xf1]] = val;
+        queue[0xf0]++;
+        queue[0xf1] = (queue[0xf1] + 1) % 0x3c;
+    }
+}
+
+extern "C" s32 func_0027F3D0(u8* param_1) {
+    if (D_004E4758 == 2) {
+        return 1;
+    }
+    u8* queue = param_1 + 0x6e0c;
+    if ((u8)(0x3c - queue[0xf0]) < 10) {
+        FUN_0027ff60(param_1);
+        return 1;
+    }
+
+    u8 i = 0;
+    for (; i < 10; i++) {
+        if (*(s32*)(param_1 + (u32)i * 0x30 + 0x6f00) != 0) {
+            break;
+        }
+    }
+    if (i == 10) {
+        return 0;
+    }
+
+    u8* slot = param_1 + (u32)i * 0x30;
+    u16 idx = FUN_00368678(D_00488C60, slot + 0x6f10);
+    if (idx < 0x24) {
+        s16 entryIdx = *(s16*)(D_00488C60 + idx * 2 + 0x24);
+        u8* pEntry = *(u8**)(D_00488C60 + 0xc) + entryIdx * 0x38;
+        u64 key = *(u64*)pEntry;
+        u8 j = 0;
+        for (; j < 0x24; j++) {
+            if (key == D_00514510[(u32)j * 2]) {
+                break;
+            }
+        }
+        if (j < 0x24) {
+            s32 val9 = *(s32*)&D_00514510[(u32)j * 2 + 1];
+            PushCheatQueue(queue, 0x41);
+            PushCheatQueue(queue, (*(u32*)(param_1 + 0x78f0) % 3) + 0x41);
+            PushCheatQueue(queue, 0x41);
+
+            switch (*(s32*)(slot + 0x6f00)) {
+            case 0xd:
+            case 0x12:
+                *(s32*)(slot + 0x6f00) = 2;
+                break;
+            case 0xe:
+            case 0x13:
+                *(s32*)(slot + 0x6f00) = 3;
+                break;
+            case 0xf:
+            case 0x11:
+                *(s32*)(slot + 0x6f00) = 6;
+                break;
+            case 0x10:
+                *(s32*)(slot + 0x6f00) = 0xc;
+                break;
+            default:
+                break;
+            }
+
+            PushCheatQueue(queue, *(s32*)(slot + 0x6f00) + 0x124);
+            PushCheatQueue(queue, 0x41);
+
+            f32 y1 = *(f32*)(pEntry + 0x0c);
+            f32 y2 = *(f32*)(pEntry + 0x18);
+            f32 dy = y2 - y1;
+            f32 cy = y1 + dy * 0.5f;
+            f32 hy = dy * 0.25f;
+
+            f32 x1 = *(f32*)(pEntry + 0x08);
+            f32 x2 = *(f32*)(pEntry + 0x14);
+            f32 dx = x2 - x1;
+            f32 cx = x1 + dx * 0.5f;
+            f32 hx = dx * 0.25f;
+
+            f32 py = *(f32*)(slot + 0x6f14);
+            f32 px = *(f32*)(slot + 0x6f10);
+            s32 pushed = 0;
+            if (cy + hy < py || py < cy - hy) {
+                PushCheatQueue(queue, 0x41);
+                pushed = 1;
+            }
+            if (cx + hx < px || px < cx - hx || !pushed) {
+                PushCheatQueue(queue, 0x41);
+            }
+
+            PushCheatQueue(queue, val9);
+            PushCheatQueue(queue, 0x41);
+            PushCheatQueue(queue, D_00481910 + 0x1752);
+        }
+    }
+
+    *(s32*)(slot + 0x6f00) = 0;
+    FUN_0027ff60(param_1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", func_0027F3D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f990);
 

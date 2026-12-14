@@ -20,6 +20,8 @@ extern "C" {
     void FUN_0010e2c0(void*, u8);
     void FUN_0010e2c8(void*, u8);
     void FUN_0010e2d0(void*, u8);
+    void FUN_00154b68(s32, s32);
+    void FUN_002a68c0(void*, u32);
     void FUN_0017a2e0(void*, void*, void*, s32, void*, s32, void*);
     u32 FUN_0017a748(void*, void*, void*);
     f32 FUN_0018f448(void*);
@@ -150,7 +152,37 @@ extern "C" void FUN_002a6c88(void*, u8 param_2) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6cb0);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_002a6e18(u8* param_1) {
+    if (param_1[0] == 0) {
+        return;
+    }
+    for (u32 i = 0; i < 0xfa; i++) {
+        u8* entry = param_1 + i * 0x38;
+        if (entry[0x2a98] != 0) {
+            switch (*(u32*)(entry + 0x2a90)) {
+            case 4:
+                if (*(s32*)(entry + 0x2a94) != 0) {
+                    FUN_00154b68(*(s32*)(entry + 0x2a94), 3);
+                }
+                // fallthrough
+            case 0:
+            case 1:
+            case 3:
+            case 9:
+            case 10:
+                FUN_002a68c0(param_1, i);
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    *(u32*)(param_1 + 0x6634) = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6e18);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6ed0);
 

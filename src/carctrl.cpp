@@ -2544,6 +2544,9 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00437b98);
 #endif
 
 #ifdef NON_MATCHING
+static inline f32 maxf_c(f32 a, f32 b) {
+    return (a > b) ? a : b;
+}
 f32 FUN_00438060(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) {
     f32 absAngle = fabsf_c(FUN_00369178(angleChange));
     f32 d = maxAngle - minAngle;
@@ -2558,9 +2561,113 @@ f32 FUN_00438060(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438060);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_003f3718(u8* veh, s32 handbrake);
+void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
+
+extern "C" void FUN_004380e0(u8* veh) {
+    f32 swerve = 0.0f;
+    f32 accel = 0.0f;
+    f32 brake = 0.0f;
+    s32 handbrake = 0;
+
+    switch (*(s8*)(veh + 0x216)) {
+    case 1:
+        brake = 0.2f;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+            *(u32*)(veh + 0x1f8) = D_004CD104;
+            *(u32*)(veh + 0x1fc) = D_004CD104;
+        }
+        break;
+    case 2: {
+        FUN_00438420(veh, &swerve, &accel, &brake, &handbrake);
+        handbrake = 0;
+        swerve = -swerve;
+        f32 dot = (*(f32*)(veh + 0x10) * *(f32*)(veh + 0x140)) +
+                  (*(f32*)(veh + 0x14) * *(f32*)(veh + 0x144)) +
+                  (*(f32*)(veh + 0x18) * *(f32*)(veh + 0x148));
+        if (dot > 0.04f) {
+            accel = 0.0f;
+            brake = 0.5f;
+        } else {
+            accel = -0.5f;
+            brake = 0.0f;
+        }
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+            if (veh[0x264] == 2 && *(s8*)(veh + 0x214) != 0) {
+                *(s8*)(veh + 0x214) = veh[0x264];
+            }
+        }
+        break;
+    }
+    case 3:
+        swerve = 1.0f;
+        handbrake = 1;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 4:
+        swerve = -1.0f;
+        handbrake = 1;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 5:
+        handbrake = 1;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 6:
+        swerve = 1.0f;
+        accel = 1.0f;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 7:
+        swerve = -1.0f;
+        accel = 1.0f;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 8:
+        accel = 0.5f;
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    case 9:
+    case 10:
+        swerve = (*(s8*)(veh + 0x216) == 10) ? 0.15f : -0.15f;
+        brake = 0.001f;
+        if (*(u32*)(veh + 0x200) - 1000 < D_004CD104) {
+            swerve = -swerve;
+        }
+        if (*(u32*)(veh + 0x200) < D_004CD104) {
+            veh[0x216] = 0;
+        }
+        break;
+    default:
+        FUN_00438420(veh, &swerve, &accel, &brake, &handbrake);
+        break;
+    }
+
+    *(f32*)(veh + 0x258) = swerve;
+    *(f32*)(veh + 0x25c) = accel;
+    *(f32*)(veh + 0x260) = brake;
+    FUN_003f3718(veh, handbrake);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004380e0);
 
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_00438180);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {

@@ -34,6 +34,22 @@ extern "C" {
     void FUN_002469a0(CEscalator* self);
     void FUN_002470b0(CEscalator* self);
     void FUN_00247158(s32 a0, s32 a1);
+
+    extern s32 D_004CD104;
+    extern f32 D_006F4500;
+    extern f32 D_006F4504;
+    extern f32 D_006F4508;
+    extern u8* D_0048F4F8;
+    extern f32 D_00487030[];
+    extern CMovingThing D_0050B4F0;
+
+    f32 FUN_0044a0e0(f32);
+    f32 FUN_0044a2d0(f32);
+    void FUN_0027dd10(f32, f32, s32, f32, s32, u8, u8, u8, u8, void*, s32, s32);
+    void FUN_00471458(void);
+    void FUN_003c3208(void*);
+    void FUN_00244478(CMovingThing* self, CMovingThing* pThing);
+    void FUN_00244498(CMovingThing* self);
 }
 
 extern "C" {
@@ -75,7 +91,174 @@ void FUN_002438a0(void) {
     FUN_0025f260();
 }
 
+#ifdef NON_MATCHING
+static inline f32 misc243350_fabsf(f32 x) {
+    return x < 0.0f ? -x : x;
+}
+static inline f32 misc243350_sqrtf(f32 x) {
+    f32 r;
+    __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
+    return r;
+}
+static void CopyCMatrixToRwMatrix(u32* mtx) {
+    if (mtx[0x10] != 0) {
+        u32* rw = (u32*)mtx[0x10];
+        rw[0] = mtx[0]; rw[1] = mtx[1]; rw[2] = mtx[2];
+        rw[4] = mtx[4]; rw[5] = mtx[5]; rw[6] = mtx[6];
+        rw[8] = mtx[8]; rw[9] = mtx[9]; rw[10] = mtx[10];
+        rw[12] = mtx[12]; rw[13] = mtx[13]; rw[14] = mtx[14];
+    }
+}
+static void UpdateClockPart(u8* base, u32 flagOff, u32 activeOff, u32 mtxOff, const u32* src) {
+    if (*(s32*)(base + flagOff) != 0) {
+        *(s32*)(base + activeOff) = 1;
+        u32* dst = (u32*)(base + mtxOff);
+        for (s32 i = 0; i < 16; i++) {
+            dst[i] = src[i];
+        }
+        CopyCMatrixToRwMatrix(dst);
+    }
+}
+
+void FUN_00243910(CMovingThing* self) {
+    u8* p = (u8*)self;
+    u32* mtx = *(u32**)(p + 0x20);
+    f32* fmtx = (f32*)mtx;
+
+    switch (*(u16*)(p + 8)) {
+    case 1: {
+        f32 ang = (f32)(D_004CD104 & 0x3fff) * 0.0003834952f;
+        f32 s = FUN_0044a0e0(ang);
+        f32 c = FUN_0044a2d0(ang);
+        fmtx[0] = -c;
+        fmtx[1] = s;
+        fmtx[2] = 0.0f;
+        fmtx[4] = 0.0f;
+        fmtx[5] = 0.0f;
+        fmtx[6] = 1.0f;
+        fmtx[8] = s;
+        fmtx[9] = c;
+        fmtx[10] = 0.0f;
+        if (D_004CD148 > 0x13 || D_004CD148 < 5) {
+            if (misc243350_fabsf(D_006F4500 - fmtx[12]) < 600.0f &&
+                misc243350_fabsf(D_006F4504 - fmtx[13]) < 600.0f) {
+                f32 dx = fmtx[12] - D_006F4500;
+                f32 dy = fmtx[13] - D_006F4504;
+                f32 dz = fmtx[14] - D_006F4508;
+                f32 invLen = 1.0f / misc243350_sqrtf(dx * dx + dy * dy + dz * dz);
+                if (dx * invLen * (-c) + dy * invLen * s < -0.92f) {
+                    f32 pos[3];
+                    pos[0] = fmtx[12] - dx * invLen * 10.0f;
+                    pos[1] = fmtx[13] - dy * invLen * 10.0f;
+                    pos[2] = fmtx[14] - dz * invLen * 10.0f;
+                    FUN_0027dd10(70.0f, 600.0f, 0, 1.5f, 0x2b, 0x80, 0x80, 100, 0xff, pos, 0, 0);
+                }
+            }
+        }
+        break;
+    }
+    case 2: {
+        f32 ang = (f32)(D_004CD104 & 0x7ff) * 0.0030679617f;
+        f32 s = FUN_0044a0e0(ang);
+        f32 c = FUN_0044a2d0(ang);
+        fmtx[0] = s;
+        fmtx[1] = c;
+        fmtx[2] = 0.0f;
+        fmtx[4] = -c;
+        fmtx[5] = s;
+        fmtx[6] = 0.0f;
+        fmtx[8] = 0.0f;
+        fmtx[9] = 0.0f;
+        fmtx[10] = 1.0f;
+        if (D_0048F4F8 == NULL) {
+            FUN_00471458();
+        }
+        u8 subType = p[0xb];
+        if (subType == 1) {
+            UpdateClockPart(D_0048F4F8, 0xab0, 0xab4, 0xa60, mtx);
+        } else if (subType == 0) {
+            UpdateClockPart(D_0048F4F8, 0x9e0, 0x9e4, 0x990, mtx);
+        } else if (subType == 2) {
+            UpdateClockPart(D_0048F4F8, 0xb80, 0xb84, 0xb30, mtx);
+        }
+        break;
+    }
+    case 3: {
+        f32 ang = (f32)(D_004CD104 & 0x3ff) * 0.0061359233f;
+        f32 s = FUN_0044a0e0(ang);
+        f32 c = FUN_0044a2d0(ang);
+        fmtx[0] = s;
+        fmtx[1] = c;
+        fmtx[2] = 0.0f;
+        fmtx[4] = -c;
+        fmtx[5] = s;
+        fmtx[6] = 0.0f;
+        fmtx[8] = 0.0f;
+        fmtx[9] = 0.0f;
+        fmtx[10] = 1.0f;
+        break;
+    }
+    case 4: {
+        f32 ang = (f32)(D_004CD104 & 0x3ffff) * 2.396845e-05f;
+        f32 s = FUN_0044a0e0(ang);
+        f32 c = FUN_0044a2d0(ang);
+        fmtx[0] = -s;
+        fmtx[1] = -c;
+        fmtx[2] = 0.0f;
+        fmtx[4] = c;
+        fmtx[5] = -s;
+        fmtx[6] = 0.0f;
+        fmtx[8] = 0.0f;
+        fmtx[9] = 0.0f;
+        fmtx[10] = 1.0f;
+        fmtx[12] = s * 350.0f - 465.0f;
+        fmtx[13] = c * 350.0f + 1163.0f;
+        fmtx[14] = 260.0f;
+        break;
+    }
+    case 5: {
+        f32 ang = (f32)(D_004CD104 & 0x7ffff) * 1.1984248e-05f;
+        f32 s = FUN_0044a0e0(ang);
+        f32 c = FUN_0044a2d0(ang);
+        fmtx[0] = s;
+        fmtx[1] = c;
+        fmtx[2] = 0.0f;
+        fmtx[4] = -c;
+        fmtx[5] = s;
+        fmtx[6] = 0.0f;
+        fmtx[8] = 0.0f;
+        fmtx[9] = 0.0f;
+        fmtx[10] = 1.0f;
+        if (D_0048F4F8 == NULL) {
+            FUN_00471458();
+        }
+        UpdateClockPart(D_0048F4F8, 0x840, 0x844, 0x7f0, mtx);
+        UpdateClockPart(D_0048F4F8, 0x910, 0x914, 0x8c0, mtx);
+        break;
+    }
+    default:
+        break;
+    }
+
+    CopyCMatrixToRwMatrix(mtx);
+    FUN_003c3208(mtx);
+
+    f32 dx = fmtx[12] - D_006F4500;
+    f32 dy = fmtx[13] - D_006F4504;
+    f32 dist = D_00487030[*(u16*)(p + 8)];
+    if (dx * dx + dy * dy < dist * dist) {
+        if (p[10] == 1) {
+            FUN_00244478(self, &D_0050B4F0);
+            p[10] = 0;
+        }
+    } else if (p[10] == 0) {
+        FUN_00244498(self);
+        p[10] = 1;
+    }
+}
+#else
 __asm__(".balign 8\n");INCLUDE_ASM("asm/nonmatchings/misc_00243350", FUN_00243910);
+#endif
 
 void FUN_00244478(CMovingThing* self, CMovingThing* pThing) {
     self->m_pNext = pThing->m_pNext;

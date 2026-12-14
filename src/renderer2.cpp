@@ -85,6 +85,21 @@ extern u32 D_006F4D40;
 extern u8 D_004E41E0[];
 extern u8 D_0048F288;
 extern void* D_0048A2A0;
+extern u16 D_004819E8;
+extern u8 func_001337C8[];
+void FUN_001b47a0(void*, void*, void*);
+void* FUN_00131380(s32);
+u8* FUN_00130dc8(void*);
+u32* FUN_001b50b0(void*);
+u8* FUN_001b46b0(void);
+void* FUN_0039e3f8(void*, s32);
+void FUN_0039fb38(void*, void*);
+void FUN_0036ebd8(void*, s32);
+void FUN_002e56d8(void*, s32);
+void FUN_003c2b88(void*, void*);
+u32 FUN_0030c984(f32);
+void FUN_003562c0(void*, void*);
+void FUN_0018f8f8(void*);
 }
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00360e98);
@@ -158,7 +173,112 @@ INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364b30);
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00364e28);
 
+#ifdef NON_MATCHING
+extern "C" s32 FUN_00365068(u8* param_1, s32 param_2, u32 param_3, s32 param_4, void* param_5, u32* param_6, s32 param_7) {
+    if (D_004819E8 >= 0x28) {
+        return 0;
+    }
+
+    void* atomic = NULL;
+    void* frame = *(void**)(param_1 + 0xd0 + param_2 * 4);
+    if (frame != NULL) {
+        FUN_001b47a0(frame, func_001337C8, &atomic);
+    }
+    if (atomic == NULL) {
+        return 0;
+    }
+
+    u8* obj = FUN_00130dc8(FUN_00131380(0x1f0));
+    if (obj == NULL) {
+        return 0;
+    }
+
+    *(u64*)(obj + 0x130) &= ~1ULL;
+    typedef void (*VFunc)(void*, s32);
+    if (param_2 == 0x14) {
+        VFunc fn = *(VFunc*)(*(u8**)(obj + 0x5c) + 0x20);
+        fn(obj, 0x139);
+    } else {
+        VFunc fn = *(VFunc*)(*(u8**)(obj + 0x5c) + 0x20);
+        switch (param_3) {
+        case 0:
+            fn(obj, 0x137);
+            break;
+        case 1:
+            fn(obj, 0x13b);
+            break;
+        case 2:
+            fn(obj, 0x136);
+            *(f32*)(obj + 0xc0) = 0.0f;
+            *(f32*)(obj + 0xc4) = -0.5f;
+            *(f32*)(obj + 0xc8) = 0.0f;
+            *(u64*)(obj + 0x48) |= 0x1000000000ULL;
+            break;
+        case 3:
+            fn(obj, 0x139);
+            *(f32*)(obj + 0xc0) = 0.0f;
+            *(f32*)(obj + 0xc4) = 0.4f;
+            *(f32*)(obj + 0xc8) = 0.0f;
+            break;
+        case 4:
+            fn(obj, 0x13a);
+            *(f32*)(obj + 0xc0) = 0.0f;
+            *(f32*)(obj + 0xc4) = -0.3f;
+            *(f32*)(obj + 0xc8) = 0.0f;
+            break;
+        default:
+            fn(obj, 0x138);
+            break;
+        }
+    }
+
+    u32* srcMtx = FUN_001b50b0(*(void**)(param_1 + 0xd0 + param_2 * 4));
+    u8* rwMtx = FUN_001b46b0();
+    atomic = FUN_0039e3f8(atomic, 0);
+    u32* dstMtx = (u32*)(rwMtx + 0x10);
+    for (s32 i = 0; i < 16; i++) {
+        dstMtx[i] = srcMtx[i];
+    }
+    FUN_0039fb38(atomic, rwMtx);
+    FUN_0036ebd8(atomic, 0);
+    FUN_002e56d8(atomic, 0);
+    FUN_003c2b88(obj, atomic);
+
+    *(u32*)(obj + 0xd0) = 0x41200000;
+    *(u32*)(obj + 0xd4) = 0x41c80000;
+    *(u32*)(obj + 0xdc) = 0x3f7851ec;
+    *(u32*)(obj + 0xe0) = 0x3dcccccd;
+    *(u32*)(obj + 0x158) = 0x3dda740f;
+    obj[0x1dc] = 3;
+    *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & ~0x800ULL) | 0x100000000000ULL;
+    *(u64*)(obj + 0x1e0) = (*(u64*)(obj + 0x1e0) & ~0x810000ULL) | 0x800000ULL;
+    for (s32 i = 0; i < 8; i++) {
+        obj[0x1b0 + i] = param_1[0xa0 + i];
+    }
+
+    D_004819E8++;
+    if (D_004819E8 < 0x15) {
+        if (D_004819E8 < 0xb) {
+            *(u32*)(obj + 0x1d0) = (u32)D_004CD104 + 20000;
+        } else {
+            *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)D_004CD104 + 10000.0f);
+        }
+    } else {
+        *(u32*)(obj + 0x1d0) = FUN_0030c984((f32)(u32)D_004CD104 + 4000.0f);
+    }
+
+    FUN_003562c0(obj, param_5);
+    *(u32*)(obj + 0x70) = param_6[0];
+    *(u32*)(obj + 0x74) = param_6[1];
+    *(u32*)(obj + 0x78) = param_6[2];
+    *(u32*)(obj + 0x7c) = param_6[3];
+    *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & ~0x200000ULL) | ((u64)(param_7 & 1) << 0x15);
+    FUN_0018f8f8(obj);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365068);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/renderer2", FUN_00365560);
 

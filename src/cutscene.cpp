@@ -160,6 +160,51 @@ extern f32 D_004CD110;
 extern void* D_0048A2A0;
 extern const char D_004C8220[];
 extern const char D_004C8120[];
+extern const char D_004C8058[];
+extern const char D_004C82A0[];
+extern const char D_004C82A8[];
+extern const char D_004C82C8[];
+extern const char D_004C82D0[];
+extern const char D_004C82D8[];
+extern const char D_004C82E0[];
+extern const char D_004C82E8[];
+extern const char D_004C82F8[];
+extern const char D_004C8300[];
+extern const char D_004C8308[];
+extern const char D_004C8310[];
+extern const char D_004C8320[];
+extern const char D_004C8328[];
+extern const char D_004C8338[];
+extern const char D_004C8340[];
+extern const char D_004C8350[];
+extern const char D_004C8360[];
+extern const char D_004C8378[];
+extern const char D_004C8380[];
+extern "C" {
+extern u8 D_00637574[];
+
+void FUN_002801f8(void*);
+void FUN_002fa930(void*, u8);
+void FUN_003cba00(s32);
+void FUN_001ceb60(void*, const char*);
+void FUN_0036c4e8(s32);
+void* FUN_002bd148(s32);
+void* FUN_002bd178(s32);
+void FUN_002bd1d8(void*);
+void FUN_00219d50(void*);
+s32 FUN_0045f400(const char*, const char*, ...);
+char* FUN_004621f0(char*, const char*);
+void FUN_00461fb0(char*);
+u32 FUN_0045d680(const char*);
+void FUN_00280160(void*, const char*);
+void FUN_0045cfb8(void*, s32, s32);
+void FUN_0045db48(char*, const char*, s32);
+s32 FUN_004605f0(const char*);
+double FUN_004605d0(const char*, char**);
+s32 FUN_00461b00(const char*, const char*);
+void FUN_003cb968(s32, const char*, s32);
+void FUN_00427318(CCutsceneMgr* mgr);
+}
 
 static inline f32 cs_sqrtf(f32 x) {
     f32 res;
@@ -231,9 +276,287 @@ char* FUN_00426188(char* src, char* dst) {
     return src;
 }
 
+#ifdef NON_MATCHING
+static s32 cs_strcmp_eq(const char* a, const char* b) {
+    while (*a != '\0') {
+        if (*a != *b) {
+            return 0;
+        }
+        a++;
+        b++;
+    }
+    return (*b == '\0');
+}
+
+void FUN_00426220(CCutsceneMgr* mgr) {
+    s32 specialId = 0;
+    mgr->m_pData = (CCutsceneData*)FUN_002bd148(0x2360);
+    FUN_002801f8(mgr);
+
+    if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
+        FUN_002fa908(D_00520D60, 2);
+        s32 trackId = FUN_00426088(mgr->m_szCutsceneName);
+        if (trackId != -1) {
+            FUN_002fa930(D_00520D60, (u8)trackId);
+        }
+    }
+
+    for (s32 i = 0x17c; i < 0x186; i++) {
+        u8* mi = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
+        if (*(s16*)(mi + 0x1c) < 1) {
+            if (FUN_003cba78(i) != 0) {
+                FUN_003cba00(i);
+            }
+            mi = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
+            FUN_001ceb60(mi, D_004C82A0);
+        }
+    }
+
+    mgr->m_nOldHour = *(s32*)(D_00486838 + 0x3370);
+    mgr->m_bOldWeather = (*(s32*)(D_00486838 + 0x3374) != 0);
+    mgr->m_nOldExtraColour = D_00487FF8;
+    mgr->m_nOldExtraColourOn = D_0048A968;
+    mgr->m_vecOffset.x = 0.0f;
+    mgr->m_vecOffset.y = 0.0f;
+    mgr->m_vecOffset.z = 0.0f;
+    mgr->m_numSubtitles = 0;
+    mgr->m_currSubtitle = 0;
+    mgr->m_numCutsceneObjs = 0;
+    mgr->unk_80 = 0;
+    mgr->m_numAttachments = 0;
+    mgr->m_numRemovedEntities = 0;
+    mgr->unk_64 = 0;
+    mgr->m_bFading = 0;
+
+    for (s32 i = 0; i < 8; i++) {
+        mgr->m_pData->m_aEffects[i][0] = 0;
+    }
+    for (s32 i = 0; i < 50; i++) {
+        mgr->m_pData->m_aModelIds[i] = 0;
+    }
+
+    FUN_0036c4e8(0);
+    u8* playerPed = FUN_0024a430();
+    u32 playerIdx = D_004CD128;
+    FUN_003ab280(playerPed + 0x900);
+    *(u32*)(playerPed + 0xcd0) = *(u32*)(playerPed + 0xc68);
+    *(u64*)(playerPed + 0x48) &= ~0x80000ULL;
+    u8* pad = FUN_002852a8(0);
+    *(u16*)(pad + 0x96) |= 0x80;
+    FUN_0024a940(D_004E4910 + playerIdx * 100, 1);
+
+    FUN_0045f378(D_004FF1C8, D_004C82A8, mgr->m_szCutsceneName);
+    s32 offset, size;
+    if (FUN_001754c0((s32)mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+        offset <<= 11;
+        size <<= 11;
+        void* buf = FUN_002bd178(size);
+        FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
+        s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
+        FUN_00272a00(handle, offset);
+        FUN_00272a78(handle, buf, size);
+
+        struct {
+            u8* hdr;
+            u32 zero;
+            void* stream;
+        } streamCtx;
+        streamCtx.zero = 0;
+        streamCtx.hdr = D_00637574;
+        streamCtx.stream = FUN_00324a50(&streamCtx, buf, 0);
+        char* curLine = (char*)streamCtx.stream;
+        FUN_002729a8(handle, 0);
+
+        s32 section = 0;
+        s32 bExtraColSet = 0;
+        char line[1024];
+        while ((curLine = FUN_00426188(curLine, line)) != NULL) {
+            if (cs_strcmp_eq(line, D_004C82C8)) {
+                section = 0;
+                continue;
+            }
+            switch (section) {
+            case 0:
+                if (cs_strcmp_eq(line, D_004C82D0)) section = 1;
+                if (cs_strcmp_eq(line, D_004C82D8)) section = 2;
+                if (cs_strcmp_eq(line, D_004C82E0)) section = 3;
+                if (cs_strcmp_eq(line, D_004C82E8)) section = 4;
+                if (cs_strcmp_eq(line, D_004C82F8)) section = 5;
+                if (cs_strcmp_eq(line, D_004C8300)) section = 6;
+                if (cs_strcmp_eq(line, D_004C8308)) section = 7;
+                if (cs_strcmp_eq(line, D_004C8310)) section = 8;
+                break;
+            case 1: {
+                s32 match = 1;
+                for (s32 k = 0; k < 6; k++) {
+                    if (line[k] != D_004C8320[k]) {
+                        match = 0;
+                        break;
+                    }
+                }
+                if (match) {
+                    f32 x, y, z;
+                    FUN_0045f400(line + 7, D_004C8328, &x, &y, &z);
+                    FUN_00219d50(FUN_0024a430());
+                    mgr->m_vecOffset.x = x;
+                    mgr->m_vecOffset.y = y;
+                    mgr->m_vecOffset.z = z;
+                }
+                break;
+            }
+            case 2: {
+                s32 num;
+                char objName[32];
+                char animName[32];
+                FUN_0045f400(FUN_004621f0(line, D_004C8338), D_004C8058, &num);
+                FUN_0045d568(objName, FUN_004621f0(NULL, D_004C8338));
+                char* pAnim = FUN_004621f0(NULL, D_004C8338);
+                FUN_00461fb0(objName);
+                s32 first = 1;
+                if (pAnim != NULL) {
+                    do {
+                        FUN_0045d568(animName, pAnim);
+                        FUN_00461fb0(animName);
+                        FUN_0045d568((char*)mgr->m_pData + mgr->m_numCutsceneObjs * 0x20 + 200, objName);
+                        FUN_0045d568(mgr->m_pData->m_aAttachNames[mgr->m_numCutsceneObjs], animName);
+                        if (first) {
+                            first = 0;
+                            mgr->m_pData->m_aModelIds[mgr->m_numCutsceneObjs] = 2;
+                        } else {
+                            mgr->m_pData->m_aModelIds[mgr->m_numCutsceneObjs] = 3;
+                        }
+                        mgr->m_numCutsceneObjs++;
+                        pAnim = FUN_004621f0(NULL, D_004C8338);
+                    } while (pAnim != NULL);
+                }
+                break;
+            }
+            case 3: {
+                s32 startTime, endTime;
+                char textKey[8];
+                FUN_0045f400(line, D_004C8340, &startTime, &endTime, textKey);
+                for (u32 k = 0; k < FUN_0045d680(textKey); k++) {
+                    if ((u8)(textKey[k] - 'a') < 26) {
+                        textKey[k] -= 0x20;
+                    }
+                }
+                FUN_0045d568(mgr->m_pData->m_aSubtitleKeys[mgr->m_numSubtitles], textKey);
+                mgr->m_pData->m_aSubtitleStartTimes[mgr->m_numSubtitles] = startTime;
+                mgr->m_pData->m_aSubtitleDurations[mgr->m_numSubtitles] = endTime - startTime;
+                mgr->m_numSubtitles++;
+                break;
+            }
+            case 4:
+                FUN_00280160(mgr, FUN_004621f0(line, D_004C8338));
+                break;
+            case 5: {
+                s32 a, b, c;
+                FUN_0045f400(line, D_004C8350, &a, &b, &c);
+                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].childIdx = a;
+                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].parentIdx = b;
+                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].boneId = c;
+                mgr->m_numAttachments++;
+                break;
+            }
+            case 6: {
+                f32 x, y, z;
+                char name[32];
+                FUN_0045f400(line, D_004C8360, &x, &y, &z, name);
+                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.x = x;
+                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.y = y;
+                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.z = z;
+                FUN_0045d568(mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].name, name);
+                mgr->m_numRemovedEntities++;
+                break;
+            }
+            case 7: {
+                char name[32];
+                char name2[32];
+                FUN_0045cfb8(name, 0, 32);
+                FUN_0045cfb8(name2, 0, 32);
+                FUN_0045db48(name, FUN_004621f0(line, D_004C8338), 31);
+                s32 iTime = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
+                s32 unk1 = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
+                s32 unk2 = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
+                FUN_0045db48(name2, FUN_004621f0(NULL, D_004C8338), 31);
+                f32 x = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                f32 y = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                f32 z = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                f32 ux = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                f32 uy = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                f32 uz = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
+                u8* pe = (u8*)mgr->m_pData + mgr->unk_64 * 0x70;
+                *(s32*)(pe + 0x1b90) = 0;
+                *(s32*)(pe + 0x1b94) = iTime;
+                *(s32*)(pe + 0x1b98) = unk1;
+                *(s32*)(pe + 0x1b9c) = unk2;
+                FUN_0045d568((char*)(pe + 0x1ba0), name2);
+                *(f32*)(pe + 0x1bc0) = x;
+                *(f32*)(pe + 0x1bc4) = y;
+                *(f32*)(pe + 0x1bc8) = z;
+                *(f32*)(pe + 0x1bcc) = ux;
+                *(f32*)(pe + 0x1bd0) = uy;
+                *(f32*)(pe + 0x1bd4) = uz;
+                *(s32*)(pe + 0x1bd8) = 0;
+                *(s32*)(pe + 0x1bdc) = 0;
+                FUN_0045d568((char*)(pe + 0x1b70), name);
+                mgr->unk_64++;
+                break;
+            }
+            case 8:
+                if (!bExtraColSet) {
+                    s32 colorId;
+                    FUN_0045f400(line, D_004C8058, &colorId);
+                    if (colorId != 0) {
+                        FUN_001ce6a0(D_00486838, colorId - 1, 0);
+                        bExtraColSet = 1;
+                    }
+                }
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (buf != NULL) {
+            FUN_002bd1d8(buf);
+        }
+
+        if (mgr->m_numCutsceneObjs != 0) {
+            for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
+                const char* objName = (const char*)mgr->m_pData + i * 0x20 + 200;
+                if (FUN_00461b00(objName, D_004C8378) == 0) {
+                    mgr->m_pData->m_aModelIds[i] = 1;
+                } else if (mgr->m_pData->m_aModelIds[i] == 2) {
+                    s32 modelId;
+                    if (FUN_001a7c50(objName, &modelId) == 0) {
+                        mgr->m_pData->m_aModelIds[i] = specialId + 0x17c;
+                        specialId++;
+                        FUN_003cb968(mgr->m_pData->m_aModelIds[i], objName, 0xe);
+                        while (FUN_003cba78(specialId + 0x17c) != 0) {
+                            specialId++;
+                        }
+                    } else {
+                        mgr->m_pData->m_aModelIds[i] = modelId;
+                        FUN_003cb900(modelId, 0xe, (s32)D_004C8380);
+                    }
+                } else if (mgr->m_pData->m_aModelIds[i] == 3) {
+                    mgr->m_pData->m_aModelIds[i] = mgr->m_pData->m_aModelIds[i - 1];
+                }
+            }
+            FUN_003cba50(0);
+            mgr->m_nState = 1;
+            return;
+        }
+    }
+
+    FUN_00427318(mgr);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00426220);
 
 INCLUDE_ASM("asm/nonmatchings/cutscene", func_00426858);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00427170(CCutsceneMgr* mgr) {

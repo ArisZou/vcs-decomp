@@ -4,6 +4,7 @@
 extern "C" {
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
+    void FUN_00266608(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
 }
 
 extern "C" void FUN_00288c80(StreamBufferQueue* q, u32 base, u32 slots, s32 count) {
@@ -73,7 +74,117 @@ extern "C" void FUN_00288e30(StreamBufferQueue* q) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void* func_00288E50(u8* param_1, u32* param_2, u64* param_3) {
+    *param_3 = 0;
+    u32 mipCount = param_2[5];
+    u32 qwords = (((mipCount + (param_2[9] != 0 ? 1 : 0)) << 7) + 0x60) >> 4;
+    void* (*allocFn)(u32, void*) = *(void* (**)(u32, void*))(param_1 + 0x30);
+    u8* pkt = (u8*)allocFn(qwords, *(void**)(param_1 + 0x38));
+    u8* curPkt = pkt;
+
+    if (param_2[9] != 0) {
+        u32 clutBpp = 0;
+        if (param_2[2] == 0) {
+            clutBpp = 0x20;
+        } else if (param_2[2] == 2 || param_2[2] == 0xa) {
+            clutBpp = 0x10;
+        }
+        u32 clutTbp = *(u32*)(param_1 + 0x28 + param_2[0] * 4);
+        if (param_2[1] == 0x13) {
+            FUN_00266608(pkt, param_2[2], 4, 4, clutBpp << 5, (u8*)param_2[9], clutTbp);
+        } else {
+            FUN_00266608(pkt, param_2[2], 3, 1, clutBpp << 1, (u8*)param_2[9], clutTbp);
+        }
+        curPkt += 0x80;
+        *param_3 = ((u64)(clutTbp >> 6) << 37) | ((u64)param_2[1] << 51) | (0x8000ULL << 46);
+    }
+
+    if (param_2[8] != 0) {
+        u32 bpp = 0;
+        switch (param_2[1]) {
+        case 0:
+            bpp = 0x20;
+            break;
+        case 1:
+            bpp = 0x18;
+            break;
+        case 2:
+        case 0xa:
+            bpp = 0x10;
+            break;
+        case 0x13:
+        case 0x1b:
+            bpp = 8;
+            break;
+        case 0x14:
+        case 0x24:
+        case 0x2c:
+            bpp = 4;
+            break;
+        default:
+            break;
+        }
+
+        u32 tbpArr[8];
+        u32 tbwArr[8];
+        u32 tbp = *(u32*)(param_1 + 0x20 + param_2[0] * 4);
+        u32 w = param_2[3];
+        u32 h = param_2[4];
+        u8* data = (u8*)param_2[8];
+
+        for (u32 mip = 0; mip < param_2[5]; mip++) {
+            u32 mipBytes = (bpp << (w + h)) >> 3;
+            tbpArr[mip] = tbp;
+            FUN_00266608(curPkt, param_2[1], w, h, mipBytes, data, tbp);
+            tbwArr[mip] = (w < 6) ? 0 : (w - 6);
+            tbp = (tbp + (mipBytes >> 2) + 0x3f) & ~0x3fU;
+            data += mipBytes;
+            if (w != 0) w--;
+            if (h != 0) h--;
+            curPkt += 0x80;
+        }
+
+        *(u64*)(curPkt + 0x00) = 0x60000005ULL;
+        *(u32*)(curPkt + 0x08) = 0;
+        *(u32*)(curPkt + 0x0c) = 0x50000005;
+        *(u64*)(curPkt + 0x10) = (0x8000ULL << 45) | 0x8004ULL;
+        *(u64*)(curPkt + 0x18) = 0xeULL;
+        *(u64*)(curPkt + 0x20) = (u64)((u8*)param_2)[0x1c] << 32;
+        *(u64*)(curPkt + 0x28) = 0x3bULL;
+        *(u64*)(curPkt + 0x30) = ((u64)(1 << tbwArr[3]) << 54) |
+                                 ((u64)(tbpArr[3] >> 6) << 40) |
+                                 ((u64)(1 << tbwArr[2]) << 34) |
+                                 ((u64)(tbpArr[2] >> 6) << 20) |
+                                 ((u64)(1 << tbwArr[1]) << 14) |
+                                 ((u64)(tbpArr[1] >> 6));
+        *(u64*)(curPkt + 0x38) = (u64)(param_2[0] + 0x34);
+        *(u64*)(curPkt + 0x40) = ((u64)(1 << tbwArr[6]) << 54) |
+                                 ((u64)(tbpArr[6] >> 6) << 40) |
+                                 ((u64)(1 << tbwArr[5]) << 34) |
+                                 ((u64)(tbpArr[5] >> 6) << 20) |
+                                 ((u64)(1 << tbwArr[4]) << 14) |
+                                 ((u64)(tbpArr[4] >> 6));
+        *(u64*)(curPkt + 0x48) = (u64)(param_2[0] + 0x36);
+        *(u64*)(curPkt + 0x50) = 0x42ULL;
+        *(u64*)(curPkt + 0x58) = 0x3fULL;
+
+        u64 tex0 = ((u64)param_2[4] << 30) |
+                   ((u64)param_2[3] << 26) |
+                   ((u64)param_2[1] << 20) |
+                   ((u64)(1 << tbwArr[0]) << 14) |
+                   ((u64)(tbpArr[0] >> 6));
+        if (param_2[6] != 0) {
+            tex0 |= (0x8000ULL << 19);
+        }
+        *param_3 |= tex0;
+    }
+
+    return pkt;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00288c80", func_00288E50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00288c80", func_00289360);
 

@@ -17,7 +17,7 @@ extern "C" {
 // External functions
 void* FUN_0038e9f8(void*, void*, void*);
 s32 FUN_001b56c0(void*, void*);
-void FUN_001b5740(void*, void*);
+void FUN_001b5740(void*, void*, f32);
 s32 FUN_0030c984(f32);
 s8 FUN_002a7120(f32, f32, void*, u32);
 s32 FUN_002a7560(void*, s32);
@@ -379,7 +379,156 @@ f32 FUN_00357818(f32 param_1, void* param_2, u8* param_3, s32 param_4, u8* param
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357818);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_003578e0(void* param_1, s32* param_2) {
+    u8 count = 0;
+    f32 maxVal = 0.0f;
+    f32 curVal = 0.0f;
+
+    if (*(f32*)&param_2[2] >= 1600.0f) {
+        return 0;
+    }
+
+    u32 numWheels;
+    if (param_2[0] == 0) {
+        for (s32 i = 0; i < 4; i++) {
+            u8* p160 = *(u8**)((u8*)param_2[3] + 0x160);
+            u8* p78 = *(u8**)(p160 + 0x78);
+            if (p78 == NULL) {
+                Unaligned4Pad tmp1;
+                u8 tmp2[16];
+                tmp1.v = *(Unaligned4*)(p160 + 10);
+                p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
+                *(u8**)(p160 + 0x78) = p78;
+                p160[4] = tmp2[0];
+            }
+            if (p78[(u8)i + 0xd1] != 0) {
+                count++;
+            }
+        }
+        numWheels = 4;
+    } else if (param_2[0] == 6) {
+        for (s32 i = 0; i < 2; i++) {
+            u8* p160 = *(u8**)((u8*)param_2[3] + 0x160);
+            u8* p78 = *(u8**)(p160 + 0x78);
+            if (p78 == NULL) {
+                Unaligned4Pad tmp1;
+                u8 tmp2[16];
+                tmp1.v = *(Unaligned4*)(p160 + 10);
+                p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
+                *(u8**)(p160 + 0x78) = p78;
+                p160[4] = tmp2[0];
+            }
+            if (p78[(u8)i + 0xd1] != 0) {
+                count++;
+            }
+        }
+        numWheels = 2;
+    } else {
+        return 1;
+    }
+
+    f32 f178 = *(f32*)((u8*)param_2[3] + 0x178);
+    if (count != 0) {
+        FUN_001b5740(param_1, &param_2[1], *(f32*)&param_2[2]);
+        for (u32 i = 0; i < numWheels; i++) {
+            u8* p160 = *(u8**)((u8*)param_2[3] + 0x160);
+            u8* p78 = *(u8**)(p160 + 0x78);
+            if (p78 == NULL) {
+                Unaligned4Pad tmp1;
+                u8 tmp2[16];
+                tmp1.v = *(Unaligned4*)(p160 + 10);
+                p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
+                *(u8**)(p160 + 0x78) = p78;
+                p160[4] = tmp2[0];
+            }
+            s32 surface = *(s32*)(p78 + i * 4 + 0xd8);
+            if (surface != 0) {
+                u8* handling = (u8*)param_2[4];
+                s8 driveType = *(s8*)(handling + 0x5c);
+                if (driveType == 'F') {
+                    if (i == 0 || i == 2) {
+                        curVal = FUN_00357658(f178, *(f32*)&param_2[6], param_1, (u8*)param_2[3], surface, handling);
+                    } else {
+                        curVal = FUN_00357818(*(f32*)&param_2[6], param_1, (u8*)param_2[3], surface, handling);
+                    }
+                } else if (driveType == '4') {
+                    curVal = FUN_00357658(f178, *(f32*)&param_2[6], param_1, (u8*)param_2[3], surface, handling);
+                } else if (driveType == 'R') {
+                    if (i == 1 || i == 3) {
+                        curVal = FUN_00357658(f178, *(f32*)&param_2[6], param_1, (u8*)param_2[3], surface, handling);
+                    } else {
+                        curVal = FUN_00357818(*(f32*)&param_2[6], param_1, (u8*)param_2[3], surface, handling);
+                    }
+                }
+                if (maxVal < curVal) {
+                    maxVal = curVal;
+                }
+            }
+        }
+
+        if (maxVal > 0.0f) {
+            u8* pAudio = (u8*)param_1;
+            s8 vol = FUN_002a7120(40.0f, *(f32*)(pAudio + 0x4c), param_1, (u8)(s32)(maxVal * 55.0f));
+            pAudio[0x48] = (u8)vol;
+            if ((u8)vol != 0) {
+                *(s32*)(pAudio + 0x34) = 3;
+                u8* p160 = *(u8**)((u8*)param_2[3] + 0x160);
+                u8* p78 = *(u8**)(p160 + 0x78);
+                if (p78 == NULL) {
+                    Unaligned4Pad tmp1;
+                    u8 tmp2[16];
+                    tmp1.v = *(Unaligned4*)(p160 + 10);
+                    p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
+                    *(u8**)(p160 + 0x78) = p78;
+                    p160[4] = tmp2[0];
+                }
+                u8 type = p78[0x160];
+                switch (type) {
+                case 2:
+                case 0x19:
+                    *(s32*)(pAudio + 0x38) = 0xef;
+                    *(s32*)(pAudio + 0x44) = FUN_0030c984(maxVal * 13000.0f + 35000.0f);
+                    pAudio[0x48] >>= 2;
+                    if (pAudio[0x48] == 0) {
+                        return 1;
+                    }
+                    break;
+                case 3:
+                case 4:
+                case 0x12:
+                case 0x13:
+                case 0x21:
+                    *(s32*)(pAudio + 0x38) = 0xaf;
+                    *(s32*)(pAudio + 0x44) = FUN_0030c984(maxVal * 3000.0f + 5000.0f);
+                    break;
+                default:
+                    *(s32*)(pAudio + 0x38) = 0x104;
+                    s32 freq = FUN_0030c984(maxVal * 5000.0f + 11000.0f);
+                    *(s32*)(pAudio + 0x44) = freq;
+                    if (param_2[0] == 6) {
+                        *(s32*)(pAudio + 0x44) = freq + 2000;
+                    }
+                    break;
+                }
+                pAudio[0x71] = 0;
+                pAudio[0x3c] = 0;
+                pAudio[0x3d] = 0;
+                *(s32*)(pAudio + 0x50) = 0;
+                pAudio[0x5c] = 0;
+                *(s32*)(pAudio + 0x40) = 8;
+                *(f32*)(pAudio + 0x54) = 3.0f;
+                *(f32*)(pAudio + 0x58) = 40.0f;
+                *(s32*)(pAudio + 0x74) = 3;
+                FUN_002a7658(D_00514A90, 0);
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003578e0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357d90);
 

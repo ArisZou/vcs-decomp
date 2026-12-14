@@ -497,7 +497,45 @@ s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 sc
 INCLUDE_ASM("asm/nonmatchings/shadows", FUN_003899b0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_00389E88(u8 type, CVectorPad* pos, f32 frontX, f32 frontY, f32 sideX, f32 sideY,
+                              s16 intensity, u8 red, u8 green, u8 blue) {
+    u8 shadowType;
+    void* tex;
+    switch (type) {
+    case 1:
+        shadowType = 1;
+        tex = D_00489168;
+        break;
+    case 2:
+        shadowType = 1;
+        tex = D_0048916C;
+        break;
+    case 3:
+        shadowType = 2;
+        tex = D_0048917C;
+        break;
+    case 4:
+        shadowType = 1;
+        tex = D_00489170;
+        break;
+    case 5:
+        shadowType = 2;
+        tex = D_00489180;
+        break;
+    case 6:
+        shadowType = 1;
+        tex = D_00489190;
+        break;
+    default:
+        return;
+    }
+    FUN_0038a000(frontX, frontY, sideX, sideY, 15.0f, 1.0f, 0.0f,
+                 shadowType, tex, pos, intensity, red, green, blue, 0, 0, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/shadows", func_00389E88);
+#endif
 
 extern "C" {
 

@@ -57,6 +57,15 @@ extern "C" {
     void* FUN_00266868(s32);
     void FUN_002668d0(s32);
 
+    extern const char D_004AF7D8[];
+    extern const char D_004AF7F8[];
+    extern const char D_004AF828[];
+    extern const char D_004AF848[];
+    extern const char D_004AF890[];
+    extern const char D_004AF8B8[];
+    u32 FUN_0045d680(const char*);
+    void FUN_0046fe48(void*, const char*, u32);
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void* FUN_00262f78(u8* p) {
@@ -192,7 +201,40 @@ s32 FUN_00265208(u8* strm) {
 
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+s32 func_00265278(u32 param_1, void* param_2) {
+    const char* str;
+    switch (param_1) {
+    case 0:
+        return 1;
+    case 1:
+        str = D_004AF7D8;
+        break;
+    case 2:
+        str = D_004AF890;
+        break;
+    case 3:
+        str = D_004AF7F8;
+        break;
+    case 4:
+        str = D_004AF828;
+        break;
+    case 5:
+        str = D_004AF848;
+        break;
+    default:
+        str = D_004AF8B8;
+        break;
+    }
+    if (param_2 != NULL) {
+        u32 len = (str != NULL) ? FUN_0045d680(str) : 0;
+        FUN_0046fe48(param_2, str, len);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", func_00265278);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_00262f78", func_002653A0);
 

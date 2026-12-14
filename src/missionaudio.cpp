@@ -78,6 +78,26 @@ extern s32 D_004CD10C;
 extern s32 D_004CD118;
 extern s32 D_004CD11C;
 extern u32 D_004CD980[];
+
+extern const char D_00499C10[];
+extern const char D_00499C20[];
+extern const char D_00499C28[];
+extern const char D_00499C30[];
+extern const char D_00499C40[];
+extern const char D_00499C50[];
+extern const char D_00499C60[];
+extern const char D_00499C70[];
+void FUN_0019a1c8(void*, s32);
+s32 FUN_0019a468(void*, s32, const char*);
+u32 FUN_00109970(void*, s32);
+void FUN_00109ea0(void*, const char*, s32);
+s32 FUN_00109be8(void*, s32);
+s32 FUN_00109d48(void*, s32);
+const char* FUN_00109c38(void*, s32);
+void FUN_00109928(void*, s32);
+s32 FUN_00109de0(void*, s32);
+s32 FUN_00109da0(void*, s32);
+void FUN_00109f28(void*, const char*);
 #define D_004CD984 (D_004CD980[1])
 #define D_004CD988 (D_004CD980[2])
 #define D_004CD98C (D_004CD980[3])
@@ -1872,7 +1892,52 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f668);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f6e8);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f778);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f7e0);
+#ifdef NON_MATCHING
+s32 FUN_0010f858(void* param_1) {
+    char buf[128];
+    const char* str = buf;
+
+    FUN_0019a1c8(param_1, 1);
+    if (FUN_0019a468(param_1, 1, D_00499C10) != 0) {
+        return 1;
+    }
+
+    switch (FUN_00109970(param_1, 1)) {
+    case 0:
+        FUN_00109ea0(param_1, D_00499C70, 3);
+        return 1;
+    case 1:
+        str = (FUN_00109be8(param_1, 1) != 0) ? D_00499C20 : D_00499C28;
+        break;
+    case 2:
+    case 7:
+        FUN_0045f378(buf, D_00499C50, FUN_00109d48(param_1, 1));
+        break;
+    case 3:
+        str = FUN_00109c38(param_1, 1);
+        break;
+    case 4:
+        FUN_00109928(param_1, 1);
+        return 1;
+    case 5:
+        FUN_0045f378(buf, D_00499C30, FUN_00109de0(param_1, 1));
+        break;
+    case 6:
+        FUN_0045f378(buf, D_00499C40, FUN_00109de0(param_1, 1));
+        break;
+    case 8:
+        FUN_0045f378(buf, D_00499C60, FUN_00109da0(param_1, 1));
+        break;
+    default:
+        break;
+    }
+
+    FUN_00109f28(param_1, str);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f858);
+#endif
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f9e0);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fae8);
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fb58);

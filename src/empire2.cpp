@@ -43,6 +43,41 @@ extern "C" {
     u8* FUN_002e5710(u8* self);
     void FUN_002e6050(u8* self);
     void FUN_002e6110(u8* self);
+
+    extern u8 D_004CD128;
+    extern s32 D_004CD104;
+    extern s32 D_004CD124;
+    extern u32 D_004CD16C;
+    extern u8 D_004E4910[];
+    extern u8 D_006F44D0[];
+    extern f32 D_006F4500;
+    extern f32 D_006F4504;
+    extern void* D_0048F048;
+    extern s32 D_00520620;
+    extern u8 D_00520624;
+    extern s32 D_00520628;
+    extern u8 D_0052062C;
+    extern void* D_00520630;
+
+    u8* FUN_0024a430(void);
+    void FUN_0024a940(void*, s32);
+    void FUN_0037c800(void*);
+    void FUN_0037c7b8(void*);
+    u8* FUN_001787e8(void*, s32);
+    u8* FUN_002852a8(s32);
+    void FUN_00219340(u8*, s32);
+    void FUN_0046fe00(void);
+    u8* FUN_00225148(f32, void*, void*, s32, s32);
+    void FUN_0018ece8(void*, void*, void*);
+    u8* FUN_0024a2d0(void);
+    u32 FUN_00408058(void);
+    void FUN_00154c38(s32, void*, s32);
+    void FUN_003c3208(void*);
+    s32 FUN_001fd9e0(void*);
+    f32 FUN_0044a648(f32, f32);
+    void FUN_003a60c8(void*, f32);
+    void FUN_002ef1e8(void);
+    void FUN_002ef390(void);
 }
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e3568);
@@ -487,7 +522,172 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EF5E0);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef5e8);
 
+#ifdef NON_MATCHING
+static inline f32 empire2_fabsf(f32 x) {
+    return x < 0.0f ? -x : x;
+}
+static inline f32 empire2_sqrtf(f32 x) {
+    f32 r;
+    __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
+    return r;
+}
+extern "C" void FUN_002ef6a8(u8* param_1) {
+    u8* playerPed = FUN_0024a430();
+    u32 playerIdx = D_004CD128;
+
+    if (D_00520624 != 0 && D_00520620 < D_004CD104) {
+        FUN_0024a940(D_004E4910 + playerIdx * 100, 0);
+        FUN_0037c800(D_006F44D0);
+        D_00520624 = 0;
+        D_00520628 = 0;
+
+        u8* anim = FUN_001787e8(*(void**)(playerPed + 0x50), 0xa1);
+        if (anim == NULL || *(f32*)(anim + 0x10) <= 0.5f) {
+            u8* pad = FUN_002852a8(0);
+            *(u16*)(pad + 0x96) &= 0xffbf;
+            if (*(s32*)(playerPed + 0x8c4) == 0x13) {
+                FUN_00219340(playerPed, 1);
+            }
+        } else {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            u8* assoc = FUN_00225148(8.0f, D_0048F048, *(void**)(playerPed + 0x50), 0, 0xa0);
+            *(u32*)(assoc + 8) &= ~4;
+            FUN_0018ece8(assoc, (void*)FUN_002ef390, playerPed);
+        }
+    }
+
+    u8* playerVeh = FUN_0024a2d0();
+    f32 targetX, targetY;
+    if (playerVeh != NULL) {
+        targetX = *(f32*)(FUN_0024a2d0() + 0x30);
+        targetY = *(f32*)(FUN_0024a2d0() + 0x34);
+    } else {
+        targetX = *(f32*)(playerPed + 0x30);
+        targetY = *(f32*)(playerPed + 0x34);
+    }
+
+    for (s32 i = 0; i < *(s32*)(param_1 + 4); i++) {
+        u8* entry = param_1 + i * 0x40;
+        if (*(s32*)(entry + 0x44) == 0) {
+            u64 flags = *(u64*)(*(u8**)(entry + 0x3c) + 0x48);
+            if ((((u32)(flags >> 0x36) + D_004CD124) & 0xf) == 0) {
+                f32 dy = D_006F4504 - *(f32*)(entry + 0x14);
+                f32 dx = D_006F4500 - *(f32*)(entry + 0x10);
+                if (dx * dx + dy * dy < 6400.0f) {
+                    *(s32*)(entry + 0x44) = 1;
+                }
+            } else {
+                continue;
+            }
+        } else {
+            switch (*(s32*)(entry + 0x40)) {
+            case 4:
+            case 5:
+            case 6: {
+                u32 blink = 0;
+                u32 sndBlink = 0;
+                if (D_0052062C == 0) {
+                    blink = (D_004CD104 / 0x758) & 1;
+                    sndBlink = (D_004CD16C / 0x758) & 1;
+                }
+                u32* mtx = *(u32**)(entry + 0x3c);
+                if (blink == 0) {
+                    *(f32*)((u8*)mtx + 0x28) = 1.0f;
+                } else {
+                    u32 r = FUN_00408058();
+                    *(f32*)((u8*)mtx + 0x28) = (f32)(r & 0x3ff) * 6.25e-05f + 1.0f;
+                    if (sndBlink == 0) {
+                        FUN_00154c38(0x4c, (u8*)mtx + 0x30, 0);
+                    }
+                }
+                if (mtx[0x10] != 0) {
+                    u32* rw = (u32*)mtx[0x10];
+                    rw[0] = mtx[0]; rw[1] = mtx[1]; rw[2] = mtx[2];
+                    rw[4] = mtx[4]; rw[5] = mtx[5]; rw[6] = mtx[6];
+                    rw[8] = mtx[8]; rw[9] = mtx[9]; rw[10] = mtx[10];
+                    rw[12] = mtx[12]; rw[13] = mtx[13]; rw[14] = mtx[14];
+                }
+                FUN_003c3208(mtx);
+                if (playerVeh == NULL && D_0052062C == 0 && FUN_001fd9e0(playerPed) != 0) {
+                    if (empire2_fabsf(targetX - *(f32*)(entry + 0x10)) < 1.0f &&
+                        empire2_fabsf(targetY - *(f32*)(entry + 0x14)) < 1.0f) {
+                        f32 dx = targetX - *(f32*)(entry + 0x10);
+                        f32 dy = targetY - *(f32*)(entry + 0x14);
+                        u8* mtxBytes = *(u8**)(entry + 0x3c);
+                        f32 dot = *(f32*)(mtxBytes + 0x10) * dx + *(f32*)(mtxBytes + 0x14) * dy;
+                        if (dot / empire2_sqrtf(dx * dx + dy * dy) < -0.85f) {
+                            f32 ang = FUN_0044a648(targetY - *(f32*)(mtxBytes + 0x34),
+                                                   targetX - *(f32*)(mtxBytes + 0x30));
+                            if (ang < 0.0f) {
+                                ang += 6.2831855f;
+                            }
+                            ang += 1.5707964f;
+                            if (ang > 6.2831855f) {
+                                ang -= 6.2831855f;
+                            }
+                            *(f32*)(playerPed + 0x8e0) = ang;
+                            *(f32*)(playerPed + 0x8e4) = ang;
+                            FUN_003a60c8(playerPed, ang);
+                            FUN_00219340(playerPed, 0x13);
+                            u8* pad = FUN_002852a8(0);
+                            *(u16*)(pad + 0x96) |= 0x40;
+                            FUN_0037c7b8(D_006F44D0);
+                            FUN_0024a940(D_004E4910 + playerIdx * 100, 1);
+                            if (D_0048F048 == NULL) {
+                                FUN_0046fe00();
+                            }
+                            u8* assoc = FUN_00225148(4.0f, D_0048F048, *(void**)(playerPed + 0x50), 0, 0x9f);
+                            FUN_0018ece8(assoc, (void*)FUN_002ef1e8, entry + 0x10);
+                            D_0052062C = 1;
+                            D_00520630 = playerPed;
+                        }
+                    }
+                }
+                break;
+            }
+            case 8:
+                if (D_004CD104 - *(s32*)(entry + 0x38) > 60000) {
+                    *(s32*)(entry + 0x40) = 6;
+                }
+                break;
+            case 9: {
+                u32 sndBlink = (D_004CD16C / 0x758) & 1;
+                u32* mtx = *(u32**)(entry + 0x3c);
+                if (((D_004CD104 / 0x758) & 1) == 0) {
+                    *(f32*)((u8*)mtx + 0x28) = 1.0f;
+                } else {
+                    u32 r = FUN_00408058();
+                    *(f32*)((u8*)mtx + 0x28) = (f32)(r & 0x3ff) * 6.25e-05f + 1.0f;
+                    if (sndBlink == 0 && *(f32*)(FUN_0024a430() + 0x38) > -5.0f) {
+                        FUN_00154c38(0x4c, (u8*)mtx + 0x30, 0);
+                    }
+                }
+                if (mtx[0x10] != 0) {
+                    u32* rw = (u32*)mtx[0x10];
+                    rw[0] = mtx[0]; rw[1] = mtx[1]; rw[2] = mtx[2];
+                    rw[4] = mtx[4]; rw[5] = mtx[5]; rw[6] = mtx[6];
+                    rw[8] = mtx[8]; rw[9] = mtx[9]; rw[10] = mtx[10];
+                    rw[12] = mtx[12]; rw[13] = mtx[13]; rw[14] = mtx[14];
+                }
+                FUN_003c3208(mtx);
+                break;
+            }
+            default:
+                break;
+            }
+        }
+        f32 dx = D_006F4500 - *(f32*)(entry + 0x10);
+        f32 dy = D_006F4504 - *(f32*)(entry + 0x14);
+        if (dx * dx + dy * dy > 10000.0f) {
+            *(s32*)(entry + 0x44) = 0;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef6a8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002efeb0);
 
