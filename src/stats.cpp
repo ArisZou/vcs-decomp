@@ -269,29 +269,19 @@ extern "C" {
     f32 FUN_0028b270(void);
 }
 
-static inline void ClearS32ArrayRev(s32* arr, s32 count, s32 val) {
-    s32 i = count - 1;
-    s32* p = arr + i;
-    do {
-        *p = val;
-        i--;
-        p--;
-    } while (i >= 0);
-}
-
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against ee-gcc2.95.3 (scheduling diff in 444..4c8 only)
+#define CLEAR_ARR(arr, count, val) for (i = 0; i < (count); i++) (arr)[i] = (val)
+
 void FUN_00289c20(void) {
     s32 i;
-    s32* p32;
-    u8* p8;
 
     D_004CD450 = 0;
     D_004CD454 = 0;
     D_004CD458 = 0;
     D_004CD45C = 0;
     D_004CD460 = 0;
-    ClearS32ArrayRev(D_00741998, 23, 0);
+    CLEAR_ARR(D_00741998, 23, 0);
     D_004CD464 = 0;
     D_004CD18C = 0.0f;
     D_004CD154 = 0;
@@ -346,26 +336,22 @@ void FUN_00289c20(void) {
     D_004CD150 = 0;
     D_004CD390 = 0;
     D_004CD43C = 0;
-    ClearS32ArrayRev(D_004CD468, 1, 0);
-    ClearS32ArrayRev(D_007419F8, 9, 0x7fffffff);
-    ClearS32ArrayRev(D_00741A20, 9, 0);
-    ClearS32ArrayRev(D_00741A48, 9, 0);
-    ClearS32ArrayRev(D_00741A70, 12, 0);
-    ClearS32ArrayRev(D_00741AA0, 12, 0);
-    ClearS32ArrayRev(D_00741AD0, 8, 0);
-    ClearS32ArrayRev(D_00741AF0, 8, 0);
-    ClearS32ArrayRev(D_00741B10, 4, 0);
-    ClearS32ArrayRev(D_00741B20, 4, 0);
-    ClearS32ArrayRev(D_00741B30, 8, 0);
-    ClearS32ArrayRev(D_00741B50, 8, 0);
-    i = 5;
-    p8 = D_004CD1E8 + 5;
-    do {
-        *p8 = 0;
-        i--;
-        p8--;
-    } while (i >= 0);
-    ClearS32ArrayRev(D_0072D3D8, 6, 0);
+    CLEAR_ARR(D_004CD468, 1, 0);
+    CLEAR_ARR(D_007419F8, 9, 0x7fffffff);
+    CLEAR_ARR(D_00741A20, 9, 0);
+    CLEAR_ARR(D_00741A48, 9, 0);
+    CLEAR_ARR(D_00741A70, 12, 0);
+    CLEAR_ARR(D_00741AA0, 12, 0);
+    CLEAR_ARR(D_00741AD0, 8, 0);
+    CLEAR_ARR(D_00741AF0, 8, 0);
+    CLEAR_ARR(D_00741B10, 4, 0);
+    CLEAR_ARR(D_00741B20, 4, 0);
+    CLEAR_ARR(D_00741B30, 8, 0);
+    CLEAR_ARR(D_00741B50, 8, 0);
+    for (i = 0; i < 6; i++) {
+        D_004CD1E8[i] = 0;
+    }
+    CLEAR_ARR(D_0072D3D8, 6, 0);
     D_004CD4B8 = 0;
     D_004CD1FC = 0;
     D_004CD4BC = 0;
@@ -382,13 +368,9 @@ void FUN_00289c20(void) {
     D_004CD282 = 0;
     D_004CD4C0 = 0;
     D_004CD4C4 = 0;
-    i = 7;
-    p8 = D_004CD1C0 + 7;
-    do {
-        *p8 = 0;
-        i--;
-        p8--;
-    } while (i >= 0);
+    for (i = 0; i < 8; i++) {
+        D_004CD1C0[i] = 0;
+    }
     D_004CD264 = 0;
     D_004CD268 = 0;
     D_004CD26C = 0;
@@ -433,6 +415,7 @@ void FUN_00289c20(void) {
     D_004CD25C = 0;
     D_004CD260 = 0;
 }
+#undef CLEAR_ARR
 #else
 INCLUDE_ASM("asm/nonmatchings/stats", FUN_00289c20);
 #endif

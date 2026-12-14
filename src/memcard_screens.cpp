@@ -1,4 +1,5 @@
 #include "common.h"
+#include "GsRegPair.h"
 
 extern "C" {
 
@@ -9,6 +10,8 @@ extern void* D_0048F4FC;
 extern s32 D_004818C0;
 extern s32 D_004818BC;
 extern s32 D_004818B8;
+extern s32 D_00488308;
+extern GsRegPair D_00729510[];
 
 void* FUN_001073f8(void* self);
 void  FUN_00107480(void* self);
@@ -18,6 +21,8 @@ s32   FUN_00109368(void* self);
 void  FUN_00410608(void);
 s32   FUN_00410ab0(void);
 void  FUN_004714a0(void);
+void  FUN_002d0fa0(s32 a, u32 b, s32 c);
+void  FUN_002f7908(void);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107500);
 
@@ -109,7 +114,15 @@ void FUN_00108f30(void* self) {
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108f38);
 
-INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108ff0);
+void FUN_00108ff0(void) {
+    FUN_002d0fa0(3, 0xffffff, 0);
+    s32 idx = D_00488308;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x5c003;
+    D_00729510[idx + 1].reg = 0x48;
+    D_00729510[idx + 1].val = 0x5c003;
+    D_00488308 = idx + 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00109070);
 

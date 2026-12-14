@@ -1,5 +1,7 @@
 #include "common.h"
 #include "CPtrList.h"
+#include "CRunningScript.h"
+#include "ScriptParam.h"
 
 static inline f32 Fabs(f32 x) {
     return __builtin_fabsf(x);
@@ -12,6 +14,11 @@ extern "C" {
     extern char D_0049AF48[];
     extern u8 D_0072A590[];
     extern u8 D_00711E50[];
+    extern ScriptParam D_0050DEF8[];
+
+    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, void* params);
+    void FUN_003cbf60(s32 model);
+    void FUN_003cbfe0(s32 model);
 
     void FUN_00288b98(void* self);
     void* FUN_00288c00(void);
@@ -162,7 +169,21 @@ extern "C" {
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bff0);
 
+#ifdef NON_MATCHING
+    // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
+    s32 FUN_0012c088(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 model = --D_0050DEF8[0].i;
+        if (script->m_bIsMissionScript != 0) {
+            FUN_003cbf60(model);
+        } else {
+            FUN_003cbfe0(model);
+        }
+        return 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c088);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c0f8);
 
