@@ -3,24 +3,24 @@
 - [~] dummy
 - [~] game
 - [~] general
-- [ ] llex
+- [~] llex
 - [~] lobject
-- [ ] memcard_ui
+- [~] memcard_ui
 - [~] modelinfo
-- [ ] scriptpaths
+- [~] scriptpaths
 - [~] treadable
-- [ ] building
-- [ ] explosion
-- [ ] font
-- [ ] lgc
-- [ ] misc_0043c968
+- [~] building
+- [~] explosion
+- [~] font
+- [~] lgc
+- [~] misc_0043c968
 - [~] pools
-- [ ] bridges
-- [ ] coronas
-- [ ] ldebug
-- [ ] lvm
-- [ ] misc_001009f8
-- [ ] misc_003aba38
+- [~] bridges
+- [~] coronas
+- [~] ldebug
+- [~] lvm
+- [~] misc_001009f8
+- [~] misc_003aba38
 - [ ] rng
 - [ ] script_math
 - [ ] stats
