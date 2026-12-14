@@ -4,17 +4,31 @@
 #include "common.h"
 #include "CRect.h"
 #include "CRGBA.h"
+#include "C3dMarkers.h"
+
+class CEmpireHudObject;
 
 extern "C" {
     extern u8 D_0048F110[];
+    extern u8 D_0048F188[];
     extern u8 D_0048F210[];
+    extern u8 D_007094E8[];
     extern const char D_00499148[];
     extern const char D_00499150[];
 
     void FUN_0045f180(const char* msg);
     void FUN_004604f0(void) __attribute__((noreturn));
+    void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void* FUN_002bd148(s32 size);
+    void* FUN_002bc730(void* heap, s32 size);
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
+    void FUN_0038e1f8(void* self);
+    void FUN_0038f5c0(void* self, CNetMarkerId id, void* state);
+    void* FUN_00102f18(void* mem, s32 unk80);
+    void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf);
+    void FUN_00103818(void* self, void* a1, s32 a2, u32* buf);
+    CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self);
     void FUN_001072b8(void* a, void* b);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5a30(s32 txdIndex);
@@ -125,6 +139,18 @@ public:
     u32 m_aUnkD0[10];
     u8 m_padF8[0x17C - 0xF8];
     s32 m_nType;
+};
+
+class CEmpireHudNetObject {
+public:
+    u8 m_pad00[0x80];
+    s32 m_nUnk80;               // 0x80
+    void** m_pVtable;           // 0x84
+    CEmpireHudObject* m_pHudObject; // 0x88
+    u8 m_pad8C[4];
+    u64 m_nUnk90;               // 0x90
+    u8 m_pad98[0xF8 - 0x98];
+    u32 m_aUnkF8[4];            // 0xF8..0x107
 };
 
 #endif /* CEMPIREHUD_H */

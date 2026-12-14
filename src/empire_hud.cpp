@@ -6,7 +6,21 @@ extern "C" void FUN_001068b0(CEmpireHudList* self);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00102f18);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CEmpireHudNetObject* FUN_00103150(CEmpireHudNetObject* self) {
+    FUN_0038e1f8(self);
+    self->m_nUnk90 = 0;
+    self->m_pVtable = (void**)D_0048F188;
+    for (s32 i = 3; i >= 0; i--) {
+        self->m_aUnkF8[i] = 0;
+    }
+    self->m_pHudObject = FUN_00103bd8((CEmpireHudObject*)FUN_002bd148(0x180));
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103150);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001031c8);
 
@@ -17,11 +31,38 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103298);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103340);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00103440(CEmpireHudNetObject* self, CNetMarkerId* idPtr) {
+    if (self->m_nUnk80 == 0) {
+        if (self != NULL) {
+            ((void (*)(CEmpireHudNetObject*, s32))self->m_pVtable[4])(self, 3);
+        }
+    } else {
+        CNetMarkerId id = *idPtr;
+        void* mem = FUN_002bc730(D_007094E8, 0x2B0);
+        void* state = FUN_00102f18(mem, self->m_nUnk80);
+        FUN_0038f5c0(self, id, state);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103440);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001034c8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_00103650(void* self, void* a1, s32 a2, s32 a3, s32 a4) {
+    u32 buf[8];
+    FUN_0045cfb8(buf, 0, sizeof(buf));
+    FUN_001036e0(self, a2, a3, a4, buf);
+    FUN_00103818(self, a1, a2, buf);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103650);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001036e0);
 
