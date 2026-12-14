@@ -53,4 +53,9 @@ public:
     }
 };
 
+struct tUsedObject {
+    char name[24];
+    s32 index;
+};
+
 #endif

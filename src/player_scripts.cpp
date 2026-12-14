@@ -14,11 +14,15 @@ extern "C" {
     extern char D_0049AF48[];
     extern u8 D_0072A590[];
     extern u8 D_00711E50[];
+    extern tUsedObject D_0072A990[];
     extern ScriptParam D_0050DEF8[];
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, void* params);
+    void FUN_003cbf08(s32 model);
     void FUN_003cbf60(s32 model);
+    void FUN_003cbf88(s32 model);
     void FUN_003cbfe0(s32 model);
+    void FUN_003cc158(s32 model, u16 nextID);
 
     void FUN_00288b98(void* self);
     void* FUN_00288c00(void);
@@ -167,7 +171,20 @@ extern "C" {
         return 0;
     }
 
-    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bff0);
+    s32 FUN_0012bff0(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 model = D_0050DEF8[0].i;
+        if (model < 0) {
+            model = D_0072A990[-model].index;
+        }
+        if (script->m_bIsMissionScript != 0) {
+            FUN_003cbf08(model);
+        } else {
+            FUN_003cbf88(model);
+        }
+        FUN_003cc158(model, 0);
+        return 0;
+    }
 
 #ifdef NON_MATCHING
     // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
