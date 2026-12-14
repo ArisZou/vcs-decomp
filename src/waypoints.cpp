@@ -817,7 +817,76 @@ s32 FUN_00358358(void* param_1, s32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358358);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
+    if (params.m_fDistance >= 900.0f) {
+        return 0;
+    }
+
+    s32 wheelBurst = 0;
+    if (params.m_VehicleType == 0) {
+        for (u8 i = 0; i < 4; i++) {
+            u8* state = GetVehicleAudioState(params.m_pVehicle);
+            if (*(s32*)(state + 0xD8 + i * 4) == 1) {
+                state = GetVehicleAudioState(params.m_pVehicle);
+                if ((f32)state[0xD1 + i] > 0.0f) {
+                    wheelBurst = 1;
+                    break;
+                }
+            }
+        }
+    } else if (params.m_VehicleType == 6) {
+        for (u8 i = 0; i < 2; i++) {
+            u8* state = GetVehicleAudioState(params.m_pVehicle);
+            if (*(s32*)(state + 0xD8 + i * 4) == 1) {
+                state = GetVehicleAudioState(params.m_pVehicle);
+                if ((f32)state[0xD1 + i] > 0.0f) {
+                    wheelBurst = 1;
+                    break;
+                }
+            }
+        }
+    } else {
+        return 1;
+    }
+
+    if (!wheelBurst) {
+        return 1;
+    }
+
+    f32 modifier = MinF(Fabs(params.m_fVelocityChange) / (params.m_pTransmission->m_fMaxVelocity * 0.3f), 1.0f);
+    if (modifier > 0.01f) {
+        FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+        u8 vol = (u8)(s32)(modifier * 100.0f);
+        m_sQueueSample.m_nVolume = (u8)FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol);
+        if (m_sQueueSample.m_nVolume != 0) {
+            m_sQueueSample.m_nCounter = 0x5F;
+            m_sQueueSample.m_nSampleIndex = 0x11B;
+            m_sQueueSample.m_nBankIndex = 0;
+            m_sQueueSample.m_bIs2D = 0;
+            m_sQueueSample.m_nPriority = 5;
+            m_sQueueSample.m_nFrequency = FUN_0030c984(modifier * 5500.0f) + 8000;
+            m_sQueueSample.m_nLoopCount = 0;
+            m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+            m_sQueueSample.m_MaxDistance = 30.0f;
+            m_sQueueSample.m_bStatic = 0;
+            m_sQueueSample.m_bReflections = 0;
+            m_sQueueSample.m_nFramesToPlay = 3;
+            FUN_002a7658(D_00514A90, 0);
+        }
+    }
+    return 1;
+}
+
+extern "C" {
+s32 FUN_00358628(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleBurstTyre(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358628);
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1388,9 +1457,282 @@ void FUN_00359bc0(f32 param_1, f32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359bc0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359d08);
+#ifdef NON_MATCHING
+void FUN_00359d08(void) {
+    FUN_00175198(1, D_004874E0);
+    FUN_00175198(11, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_0035abd8();
 
+    f32 invMaxAgeScale = 0.01f / D_004887EC;
+    if (D_00742B60[0] != 0) {
+        s16 boatIdx = 0;
+        do {
+            CVehicle* veh = (CVehicle*)D_00742B60[boatIdx];
+            CWaypointTrail* trail = (CWaypointTrail*)veh->m_pUnk2CC;
+
+            f32 dir[2];
+            dir[0] = veh->m_matrix.up.x;
+            dir[1] = veh->m_matrix.up.y;
+            f32 prevDir[2];
+            prevDir[0] = dir[0];
+            prevDir[1] = dir[1];
+
+            s16 modelId = veh->m_nModelIndex;
+            u8* modelInfo = *(u8**)(D_00486518 + modelId * 4);
+            f32 baseWidth = *(f32*)(*(u8**)(modelInfo + 0x14) + 0x20) * 0.65f;
+            if (modelId == 0x116) {
+                baseWidth *= 0.4f;
+            }
+            f32 w0 = baseWidth;
+            f32 a0 = 255.0f;
+            if (modelId == 0xE9) {
+                w0 = baseWidth + baseWidth;
+            }
+
+            f32 buf[4];
+            FUN_0045cfb8(buf, 0, sizeof(buf));
+
+            boatIdx++;
+            s16 ptIdx = 1;
+            do {
+                u8 draw = 1;
+                f32 age = D_004887EC - trail->timer[ptIdx];
+                f32 w1 = ((baseWidth + (age * 3.8f) / D_004887EC) - invMaxAgeScale * MaxF(age, 0.0f)) / D_004887E8;
+                if (w1 < 0.0f) {
+                    w1 = 1.0f;
+                }
+
+                f32 a1;
+                if (ptIdx == trail->count - 1) {
+                    a1 = 0.0f;
+                } else {
+                    a1 = MaxF(MinF(500.0f - (age * 600.0f) / D_004887EC, 140.0f), 0.0f);
+                }
+
+                f32 dx = trail->pos[ptIdx - 1][0] - trail->pos[ptIdx][0];
+                f32 dy = trail->pos[ptIdx - 1][1] - trail->pos[ptIdx][1];
+                f32 distSq = dx * dx + dy * dy;
+                if (distSq > 9.0f) {
+                    f32 invDist = 1.0f / Sqrt(distSq);
+                    dx *= invDist;
+                    dy *= invDist;
+                    prevDir[0] = dx;
+                    prevDir[1] = dy;
+                    if (distSq > 13.0f) {
+                        draw = 0;
+                    }
+                }
+
+                f32 p0[2];
+                f32 p1[2];
+                if (ptIdx == 1) {
+                    f32 toTrailX = trail->pos[0][0] - veh->m_matrix.pos.x;
+                    f32 toTrailY = trail->pos[0][1] - veh->m_matrix.pos.y;
+                    f32 ang1 = FUN_0044a648(toTrailX, -toTrailY);
+                    f32 ang2 = 0.0f;
+                    if (-veh->m_matrix.up.x != 0.0f || veh->m_matrix.up.y != 0.0f) {
+                        ang2 = FUN_0044a648(-veh->m_matrix.up.x, veh->m_matrix.up.y);
+                    }
+                    f32 diff = FUN_00369178(ang1 - ang2);
+                    if (diff >= -1.5707964f && diff <= 1.5707964f) {
+                        p0[0] = veh->m_matrix.pos.x - w0 * dir[1];
+                        p0[1] = veh->m_matrix.pos.y + w0 * dir[0];
+                        p1[0] = veh->m_matrix.pos.x + w0 * dir[1];
+                        p1[1] = veh->m_matrix.pos.y - w0 * dir[0];
+                    } else {
+                        p1[0] = veh->m_matrix.pos.x - w0 * dir[1];
+                        p1[1] = veh->m_matrix.pos.y + w0 * dir[0];
+                        p0[0] = veh->m_matrix.pos.x + w0 * dir[1];
+                        p0[1] = veh->m_matrix.pos.y - w0 * dir[0];
+                    }
+                } else {
+                    f32* prevPt = trail->pos[ptIdx - 1];
+                    p0[0] = prevPt[0] - w0 * dir[1];
+                    p0[1] = prevPt[1] + w0 * dir[0];
+                    p1[0] = prevPt[0] + w0 * dir[1];
+                    p1[1] = prevPt[1] - w0 * dir[0];
+                }
+
+                f32 p2[2];
+                f32 p3[2];
+                p2[0] = trail->pos[ptIdx][0] + w1 * dy;
+                p2[1] = trail->pos[ptIdx][1] - w1 * dx;
+                p3[0] = trail->pos[ptIdx][0] - w1 * dy;
+                p3[1] = trail->pos[ptIdx][1] + w1 * dx;
+
+                if (draw) {
+                    if (ptIdx == 1 && trail->count < 4) {
+                        f32 firstAlpha = MaxF(MinF((trail->timer[0] / (D_004887EC * 0.2f)) * a0, 255.0f), 0.0f);
+                        FUN_0035a358(p0, p1, p2, p3, &w0, &w1, &firstAlpha, &a1, buf);
+                    } else {
+                        FUN_0035a358(p0, p1, p2, p3, &w0, &w1, &a0, &a1, buf);
+                    }
+                }
+
+                ptIdx++;
+                dir[0] = dx;
+                dir[1] = dy;
+                w0 = w1;
+                a0 = a1;
+            } while (ptIdx < (s32)trail->count || ptIdx == 1);
+        } while (boatIdx < 4 && D_00742B60[boatIdx] != 0);
+    }
+
+    FUN_002719f8(0);
+    FUN_00175198(6, 1);
+    FUN_00175198(4, 1);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359d08);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0, f32* a1, f32* outZ) {
+    struct WakeVertex {
+        f32 x;
+        f32 y;
+        f32 z;
+        f32 u;
+        f32 v;
+        u8 r;
+        u8 g;
+        u8 b;
+        u8 a;
+    };
+
+    u32 useWaterLevel = (outZ[0] == 0.0f);
+    f32 fade = 1.0f;
+    f32 zOut[4];
+    FUN_0045cfb8(zOut, 0, sizeof(zOut));
+
+    f32 dx = p0[0] - D_006F44D0[12];
+    f32 dy = p0[1] - D_006F44D0[13];
+    f32 dz = -D_006F44D0[14];
+    f32 distSq = dx * dx + dy * dy + dz * dz;
+
+    u8 r = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3350) + 64.0f, 255.0f), 0.0f);
+    u8 g = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3354) + 64.0f, 255.0f), 0.0f);
+    u8 b = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3358) + 64.0f, 255.0f), 0.0f);
+    f32 waveBias = D_004CD42C * 0.2f;
+
+    if (distSq > 4800.0f && distSq < 6400.0f) {
+        fade = MinF(MaxF(fade - (distSq - 4800.0f) * 0.00067934784f, 0.0f), fade);
+    } else if (distSq >= 6400.0f) {
+        fade = 0.0f;
+    }
+
+    for (s32 i = 0; i < 3; i++) {
+        if (D_0070CE50 > 0x3F9 || D_0070CE54 > 0x1FB) {
+            FUN_002719f8(0);
+        }
+
+        s32 idx = D_0070CE54;
+        WakeVertex* v0 = (WakeVertex*)(D_00709650 + idx * 6);
+        WakeVertex* v1 = (WakeVertex*)(D_00709668 + idx * 6);
+        WakeVertex* v2 = (WakeVertex*)(D_00709680 + idx * 6);
+        WakeVertex* v3 = (WakeVertex*)(D_00709698 + idx * 6);
+
+        f32 t0 = (f32)i * (1.0f / 3.0f);
+        f32 t1 = (f32)(i + 1) * (1.0f / 3.0f);
+        f32 invT0 = 1.0f - t0;
+        f32 invT1 = 1.0f - t1;
+
+        v0->r = r;
+        v0->g = g;
+        v0->b = b;
+        v0->a = (u8)(s32)(fade * *a0 * D_004887D0[i]);
+
+        v1->r = r;
+        v1->g = g;
+        v1->b = b;
+        v1->a = (u8)(s32)(fade * *a0 * D_004887D0[i + 1]);
+
+        v2->r = r;
+        v2->g = g;
+        v2->b = b;
+        v2->a = (u8)(s32)(fade * *a1 * D_004887D0[i + 1]);
+
+        v3->r = r;
+        v3->g = g;
+        v3->b = b;
+        v3->a = (u8)(s32)(fade * *a1 * D_004887D0[i]);
+
+        f32 x0 = invT0 * p0[0] + t0 * p1[0];
+        f32 y0 = invT0 * p0[1] + t0 * p1[1];
+        f32 x1 = invT1 * p0[0] + t1 * p1[0];
+        f32 y1 = invT1 * p0[1] + t1 * p1[1];
+        f32 x3 = invT0 * p3[0] + t0 * p2[0];
+        f32 y3 = invT0 * p3[1] + t0 * p2[1];
+        f32 x2 = invT1 * p3[0] + t1 * p2[0];
+        f32 y2 = invT1 * p3[1] + t1 * p2[1];
+
+        f32 u0 = x0 * 0.25f + D_004887E0;
+        f32 u1 = x1 * 0.25f + D_004887E0;
+        f32 u2 = x2 * 0.25f + D_004887E0;
+        f32 u3 = x3 * 0.25f + D_004887E0;
+        f32 uBase = FUN_0044a1e8(MinF(MinF(MinF(u3, u2), u1), u0));
+
+        f32 v0_uv = y0 * 0.25f + D_004887E4;
+        f32 v1_uv = y1 * 0.25f + D_004887E4;
+        f32 v2_uv = y2 * 0.25f + D_004887E4;
+        f32 v3_uv = y3 * 0.25f + D_004887E4;
+        f32 vBase = FUN_0044a1e8(MinF(MinF(MinF(v3_uv, v2_uv), v1_uv), v0_uv));
+
+        v0->u = u0 - uBase;
+        v0->v = v0_uv - vBase;
+        v1->u = u1 - uBase;
+        v1->v = v1_uv - vBase;
+        v2->u = u2 - uBase;
+        v2->v = v2_uv - vBase;
+        v3->u = u3 - uBase;
+        v3->v = v3_uv - vBase;
+
+        f32 z0 = useWaterLevel ? (FUN_0011b088(x0, y0, D_00487504) + waveBias) : outZ[i];
+        v0->x = x0;
+        v0->y = y0;
+        v0->z = z0 + 6.0755f;
+
+        f32 z1 = useWaterLevel ? (FUN_0011b088(x1, y1, D_00487504) + waveBias) : outZ[i + 1];
+        v1->x = x1;
+        v1->y = y1;
+        v1->z = z1 + 6.0755f;
+
+        f32 z2 = FUN_0011b088(x2, y2, D_00487504) + waveBias;
+        zOut[i + 1] = z2;
+        v2->x = x2;
+        v2->y = y2;
+        v2->z = z2 + 6.0755f;
+
+        if (i == 0) {
+            zOut[0] = FUN_0011b088(x3, y3, D_00487504) + waveBias;
+        }
+        v3->x = x3;
+        v3->y = y3;
+        v3->z = zOut[i] + 6.0755f;
+
+        s16 base = (s16)D_0070CE54;
+        s32 idxPos = D_0070CE50;
+        D_0070C650[idxPos + 0] = base;
+        D_0070C650[idxPos + 1] = base + 2;
+        D_0070C650[idxPos + 2] = base + 1;
+        D_0070C650[idxPos + 3] = base;
+        D_0070C650[idxPos + 4] = base + 3;
+        D_0070C650[idxPos + 5] = base + 2;
+
+        D_0070CE54 += 4;
+        D_0070CE50 += 6;
+    }
+
+    outZ[0] = zOut[0];
+    outZ[3] = zOut[3];
+    outZ[1] = zOut[1];
+    outZ[2] = zOut[2];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035a358);
+#endif
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_0035ABD0);
 
 #ifdef NON_MATCHING

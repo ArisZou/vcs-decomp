@@ -79,6 +79,7 @@ struct cAudioManager {
     s32 ProcessVehicleFlatTyre(cVehicleParams& params);
     s32 ProcessEngineDamage(cVehicleParams& params);
     s32 ProcessVehicleDoors(cVehicleParams& params);
+    s32 ProcessVehicleBurstTyre(cVehicleParams& params);
     s32 ProcessVehicleHorn(cVehicleParams& params);
     s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params);
 };
