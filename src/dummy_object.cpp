@@ -8,9 +8,9 @@ extern "C" {
     extern u8 D_004CD760[];
     extern const char D_004990C0[];
 
-    void FUN_003a6348(void* self, s32 inChrg);
-    void FUN_003a63c8(void* ptr);
-    void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
+    void CDummy_Destroy(void* self, s32 inChrg) __asm__("FUN_003a6348");
+    void CDummy_Delete(void* ptr) __asm__("FUN_003a63c8");
+    void RegisterClassType(void* dst, const char* name, void* obj, s32 size) __asm__("FUN_00324950");
 }
 
 CDummyObject::CDummyObject() {
@@ -29,17 +29,17 @@ CDummyObject::CDummyObject(CObject* pObject) {
     m_nStatus = obj->m_nStatus;
 }
 
-extern "C" void FUN_00102c68(CEntity* self, s32 inChrg) {
-    self->m_vtable = &D_0048F0A8;
-    FUN_003a6348(self, 0);
+void CDummyObject::Destroy(s32 inChrg) {
+    m_vtable = &D_0048F0A8;
+    CDummy_Destroy(this, 0);
     if (inChrg & 1) {
-        FUN_003a63c8(self);
+        CDummy_Delete(this);
     }
 }
 
-extern "C" void FUN_00102cc0(s32 a0, u32 a1) {
-    if (a1 == 0xFFFF && a0 != 0) {
+void CDummyObject::StaticInit(s32 initialize_p, u32 priority) {
+    if (priority == 0xFFFF && initialize_p != 0) {
         new (D_004CD700) CDummyObject();
-        FUN_00324950(D_004CD760, D_004990C0, D_004CD700, 0x60);
+        RegisterClassType(D_004CD760, D_004990C0, D_004CD700, sizeof(CDummyObject));
     }
 }
