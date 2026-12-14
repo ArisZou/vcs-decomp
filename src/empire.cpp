@@ -2,6 +2,7 @@
 #include "CVector.h"
 #include "CEntity.h"
 #include "CCamera.h"
+#include "CAutomobile.h"
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -72,6 +73,41 @@ extern "C" {
     void FUN_00371a98(f32 a, void* b, void* c, void* d, void* e);
     void FUN_002924a0(void* cam);
     s32 FUN_0020c310(void* veh);
+
+    extern char D_004FF2C8[];
+    extern const char D_004B1628[];
+    extern const char D_004B1630[];
+    extern const char D_004B1638[];
+    extern const char D_004B1648[];
+    extern const char D_004B1650[];
+    extern const char D_004B1660[];
+    extern const char D_004B1670[];
+    extern const char D_004B1688[];
+    extern const char D_004B1698[];
+    extern const char D_004B16B0[];
+    extern const char D_004B16C8[];
+    extern const char D_004B16D0[];
+    extern const char D_004B16D8[];
+    extern const char D_004B16E0[];
+    extern const char D_004B16E8[];
+    extern const char D_004B16F0[];
+    extern const char D_004B16F8[];
+    void FUN_0045f378(char* dst, const char* fmt, ...);
+    f64 FUN_00445600(f32 x);
+    void* FUN_004769a0(void);
+    char* FUN_003fa798(u16* src);
+    char* FUN_003fa808(u16* src);
+
+    extern u8 D_00481CD8;
+    extern f32 D_00481CE4;
+    f32 FUN_0044a448(f32 x);
+    void FUN_00404ce8(void* quat, void* axis, f32 angle);
+    void FUN_00404be0(void* quat, void* vec);
+
+    extern f32 D_004CD110;
+    void* FUN_0024a2d0(void);
+    s32 FUN_003e6938(void* veh);
+    void FUN_002edcd8(void* ik, void* outPos, s32 bone);
 }
 
 static inline f32 sqrtf_inline(f32 x) {
@@ -82,7 +118,125 @@ static inline f32 sqrtf_inline(f32 x) {
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028b2c0);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent) {
+    if (key == NULL) {
+        return;
+    }
+
+    D_004FF2C8[0] = 0;
+    if (flag == 1) {
+        if (*(s32*)val2 < 10) {
+            FUN_0045f378(D_004FF2C8, D_004B1628, *(s32*)val1);
+        } else {
+            FUN_0045f378(D_004FF2C8, D_004B1630, *(s32*)val1);
+        }
+    } else if (val2 == NULL) {
+        if (val1 != NULL) {
+            switch (mode) {
+            case 0:
+                FUN_0045f378(D_004FF2C8, D_004B16C8, *(s32*)val1);
+                break;
+            case 1:
+                FUN_0045f378(D_004FF2C8, D_004B16D0, FUN_00445600(*(f32*)val1));
+                break;
+            case 2:
+                FUN_0045f378(D_004FF2C8, D_004B16D8, *(s32*)val1);
+                break;
+            case 3:
+                if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
+                    FUN_0045f378(D_004FF2C8, D_004B16F0, FUN_00445600(*(f32*)val1));
+                } else {
+                    FUN_0045f378(D_004FF2C8, D_004B16F8, FUN_00445600(*(f32*)val1));
+                }
+                break;
+            case 4:
+                FUN_0045f378(D_004FF2C8, D_004B16E8, *(s32*)val1);
+                break;
+            case 5:
+                FUN_0045f378(D_004FF2C8, D_004B16E0, FUN_00445600(*(f32*)val1));
+                break;
+            }
+        }
+    } else {
+        const char* fmt;
+        switch (mode) {
+        case 0:
+            fmt = D_004B1638;
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
+            break;
+        case 1:
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, D_004B1650, FUN_00445600(*(f32*)val1), FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
+            break;
+        case 2:
+            fmt = D_004B1660;
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
+            break;
+        case 3:
+            if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
+                fmt = D_004B1698;
+            } else {
+                fmt = D_004B16B0;
+            }
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, fmt, FUN_00445600(*(f32*)val1), FUN_003fa798(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
+            break;
+        case 4:
+            fmt = D_004B1688;
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
+            break;
+        case 5:
+            if (D_0048A2A0 == NULL) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            FUN_0045f378(D_004FF2C8, D_004B1670, FUN_00445600(*(f32*)val1), FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
+            break;
+        }
+    }
+
+    if ((u32)(indent - 1) < 0xFF) {
+        u16 buf[256];
+        u16 space[8];
+        buf[0] = 0;
+        FUN_001a7660(D_004B1700, space);
+        if (indent > 1) {
+            for (s32 i = indent - 1; i != 0; i--) {
+                FUN_001a7690(buf, space);
+            }
+        }
+        FUN_001a76f8(D_004FF3C8, buf);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key));
+        FUN_003fb290(D_004FF3C8);
+        FUN_001a7660(D_004FF2C8, D_004FF5C8);
+    } else {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key));
+        FUN_003fb290(D_004FF3C8);
+        FUN_001a7660(D_004FF2C8, D_004FF5C8);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e2b8);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0028e7e8(const char* key1, const char* key2, s32 indent) {
@@ -496,8 +650,111 @@ extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+void CCam::GetVectorsReadyForRW(void) {
+    Up = CVectorPad(0.0f, 0.0f, 1.0f);
+    CVehicle* target = (CVehicle*)CamTargetEntity;
+    if (target != NULL && (target->m_vehType == 1 || target->m_vehType == 2)) {
+        f32 f0 = sqrtf_inline(target->m_vecFrictionMoveSpeed.x * target->m_vecFrictionMoveSpeed.x +
+                              target->m_vecFrictionMoveSpeed.y * target->m_vecFrictionMoveSpeed.y) * 0.65449846f;
+        f32 maxAngle = 0.09817477f;
+        if (f0 >= 0.09817477f) {
+            maxAngle = f0 < 0.19634955f ? f0 : 0.19634955f;
+        }
+        CVectorPad targetUp = target->m_matrix.at;
+        if (targetUp.z < 0.0f) {
+            targetUp.z = -targetUp.z;
+        }
+        f32 angle = FUN_0044a448(Up.x * targetUp.x + Up.y * targetUp.y + Up.z * targetUp.z);
+        if ((angle < 0.0f ? -angle : angle) >= maxAngle) {
+            CVectorPad axis(
+                Up.y * targetUp.z - Up.z * targetUp.y,
+                -Up.x * targetUp.z + Up.z * targetUp.x,
+                Up.x * targetUp.y - Up.y * targetUp.x
+            );
+            u8 quat[16];
+            FUN_00404ce8(quat, &axis, maxAngle - angle);
+            FUN_00404be0(quat, &targetUp);
+        }
+        Up = targetUp;
+    } else if (D_00481CD8 != 0) {
+        CVectorPad right(
+            Front.y * Up.z - Front.z * Up.y,
+            -Front.x * Up.z + Front.z * Up.x,
+            Front.x * Up.y - Front.y * Up.x
+        );
+        f32 rLenSq = right.x * right.x + right.y * right.y + right.z * right.z;
+        if (rLenSq <= 0.0f) {
+            right.x = 1.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf_inline(rLenSq);
+            right.x *= inv;
+            right.y *= inv;
+            right.z *= inv;
+        }
+        right.x *= D_00481CE4;
+        right.y *= D_00481CE4;
+        right.z *= D_00481CE4;
+        f32 d = 10.0f - (f32)D_00481CD8;
+        f32 invScale = 1.0f / (d < 0.0f ? -d : d);
+        Up.x += invScale * right.x * 0.5f;
+        Up.y += invScale * right.y * 0.5f;
+        Up.z += invScale * right.z * 0.5f;
+        f32 uLenSq = Up.x * Up.x + Up.y * Up.y + Up.z * Up.z;
+        if (uLenSq <= 0.0f) {
+            Up.x = 1.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf_inline(uLenSq);
+            Up.x *= inv;
+            Up.y *= inv;
+            Up.z *= inv;
+        }
+    }
+
+    f32 fLenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
+    if (fLenSq <= 0.0f) {
+        Front.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_inline(fLenSq);
+        Front.x *= inv;
+        Front.y *= inv;
+        Front.z *= inv;
+    }
+
+    if (Front.x == 0.0f && Front.y == 0.0f) {
+        Front.y = 0.0001f;
+        Front.x = 0.0001f;
+    }
+
+    CVectorPad right(
+        Front.y * Up.z - Front.z * Up.y,
+        -Front.x * Up.z + Front.z * Up.x,
+        Front.x * Up.y - Front.y * Up.x
+    );
+    f32 rLenSq = right.x * right.x + right.y * right.y + right.z * right.z;
+    if (rLenSq <= 0.0f) {
+        right.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_inline(rLenSq);
+        right.x *= inv;
+        right.y *= inv;
+        right.z *= inv;
+    }
+
+    Up = CVectorPad(
+        right.y * Front.z - right.z * Front.y,
+        -right.x * Front.z + right.z * Front.x,
+        right.x * Front.y - right.y * Front.x
+    );
+}
+
+extern "C" void FUN_002924a0(void* cam) {
+    ((CCam*)cam)->GetVectorsReadyForRW();
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002924a0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_00292b00(s32 cam) {
@@ -590,7 +847,126 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292cf0);
 
 INCLUDE_ASM("asm/nonmatchings/empire", func_00292D98);
 
+#ifdef NON_MATCHING
+void CCam::LookBehind(void) {
+    if (FUN_0024a2d0() != NULL && ((CVehicle*)FUN_0024a2d0())->m_vehType == 3) {
+        return;
+    }
+
+    CVectorPad TargetCoors = CamTargetEntity->m_matrix.pos;
+    Front = CVectorPad(
+        CamTargetEntity->m_matrix.pos.x - Source.x,
+        CamTargetEntity->m_matrix.pos.y - Source.y,
+        CamTargetEntity->m_matrix.pos.z - Source.z
+    );
+
+    if ((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_BEHINDBOAT || Mode == MODE_BEHINDCAR) && CamTargetEntity->IsVehicle()) {
+        LookingBehind = 1;
+        f32 Dist = 15.5f;
+        if (Mode == MODE_CAM_ON_A_STRING) {
+            Dist = CA_MAX_DISTANCE;
+        }
+        CVectorPad TargetFwd = CamTargetEntity->m_matrix.up;
+        f32 lenSq = TargetFwd.x * TargetFwd.x + TargetFwd.y * TargetFwd.y + TargetFwd.z * TargetFwd.z;
+        if (lenSq <= 0.0f) {
+            TargetFwd.x = 1.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf_inline(lenSq);
+            TargetFwd.x *= inv;
+            TargetFwd.y *= inv;
+            TargetFwd.z *= inv;
+        }
+        f32 TargetOrientation = FUN_0044a648(TargetFwd.y, TargetFwd.x);
+        if (TargetOrientation < 0.0f) {
+            TargetOrientation += 6.2831855f;
+        }
+        Source.x = TargetCoors.x + Dist * FUN_0044a0e0(TargetOrientation);
+        Source.y = TargetCoors.y + Dist * FUN_0044a2d0(TargetOrientation);
+        CVectorPad OrigSource = Source;
+        FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+        Front = CVectorPad(
+            CamTargetEntity->m_matrix.pos.x - Source.x,
+            CamTargetEntity->m_matrix.pos.y - Source.y,
+            CamTargetEntity->m_matrix.pos.z - Source.z
+        );
+        GetVectorsReadyForRW();
+    }
+
+    if (Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()) {
+        LookingBehind = 1;
+        FUN_0018f3b0(0.03125f, D_0051E490);
+        Front = CamTargetEntity->m_matrix.up;
+        f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
+        if (lenSq <= 0.0f) {
+            Front.x = 1.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf_inline(lenSq);
+            Front.x *= inv;
+            Front.y *= inv;
+            Front.z *= inv;
+        }
+        CVehicle* veh = (CVehicle*)CamTargetEntity;
+        if (veh->m_vehType == 1 || veh->m_vehType == 2) {
+            Source.z -= 0.6f;
+            Source.x += Front.x * -0.275f;
+            Source.y += Front.y * -0.275f;
+            Source.z += Front.z * -0.275f;
+            Front = CVectorPad(-Front.x, -Front.y, -Front.z);
+        } else {
+            if (FUN_003e6938(veh) == 2) {
+                f32 FrontDist = 1.1f;
+                if (veh->m_pDriver != NULL) {
+                    CVectorPad ExtraFwd(0.0f, 0.0f, 0.0f);
+                    FUN_002edcd8((u8*)veh->m_pDriver + 0x330, &ExtraFwd, 2);
+                    CVectorPad vel(
+                        D_004CD110 * veh->m_vecFrictionMoveSpeed.x,
+                        D_004CD110 * veh->m_vecFrictionMoveSpeed.y,
+                        D_004CD110 * veh->m_vecFrictionMoveSpeed.z
+                    );
+                    f32 dot = (ExtraFwd.x + (vel.x - veh->m_matrix.pos.x)) * veh->m_matrix.up.x +
+                              (ExtraFwd.y + (vel.y - veh->m_matrix.pos.y)) * veh->m_matrix.up.y +
+                              (ExtraFwd.z + (vel.z - veh->m_matrix.pos.z)) * veh->m_matrix.up.z;
+                    FrontDist = (dot > 0.0f ? dot : 0.0f) + 0.2f + 1.1f;
+                }
+                Source.x += FrontDist * Front.x;
+                Source.y += FrontDist * Front.y;
+                Source.z += FrontDist * Front.z;
+                Front = CVectorPad(-Front.x, -Front.y, -Front.z);
+                Up = veh->m_matrix.at;
+            } else if (FUN_003e6938(veh) == 3) {
+                Front = CVectorPad(-veh->m_matrix.at.x, -veh->m_matrix.at.y, -veh->m_matrix.at.z);
+                Up = veh->m_matrix.up;
+                Source.x += Front.x * 0.25f;
+                Source.y += Front.y * 0.25f;
+                Source.z += Front.z * 0.25f;
+            } else {
+                Source.x += Front.x * 0.25f;
+                Source.y += Front.y * 0.25f;
+                Source.z += Front.z * 0.25f;
+                Front = CVectorPad(-Front.x, -Front.y, -Front.z);
+            }
+        }
+    }
+
+    if (CamTargetEntity->IsPed()) {
+        CVectorPad diff = CVectorPad(Source.x - TargetCoors.x, Source.y - TargetCoors.y, Source.z - TargetCoors.z);
+        f32 Angle = FUN_0044a648(diff.y, diff.x);
+        if (Angle < 0.0f) {
+            Angle += 6.2831855f;
+        }
+        Angle += 3.1415927f;
+        Source.x = TargetCoors.x + FUN_0044a0e0(Angle) * 4.5f;
+        Source.y = TargetCoors.y + FUN_0044a2d0(Angle) * 4.5f;
+        Source.z = TargetCoors.z + 1.15f;
+        CVectorPad OrigSource = Source;
+        FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+        Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
+        GetVectorsReadyForRW();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292da0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002936b8);
 

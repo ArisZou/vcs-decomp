@@ -114,7 +114,9 @@ struct CCam {
     f32 FOV;                            // 0x134
     u8 m_pad0138[0x140 - 0x138];
     f32 BetaSpeed;                      // 0x140
-    u8 m_pad0144[0x170 - 0x144];
+    f32 CA_MIN_DISTANCE;                // 0x144
+    f32 CA_MAX_DISTANCE;                // 0x148
+    u8 m_pad014C[0x170 - 0x14C];
     CVectorPad m_cvecSourceSpeedOverOneFrame; // 0x170..0x17F
     CVectorPad m_cvecTargetSpeedOverOneFrame; // 0x180..0x18F
     CVectorPad m_cvecUpOverOneFrame;          // 0x190..0x19F
@@ -127,6 +129,8 @@ struct CCam {
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
     void Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation);
+    void GetVectorsReadyForRW(void);
+    void LookBehind(void);
 };
 
 struct CCamera {
