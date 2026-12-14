@@ -1,6 +1,7 @@
 #include "common.h"
 #include "GsRegPair.h"
 #include "MemcardScreens.h"
+#include "CRect.h"
 #include "CRGBA.h"
 #include "CPool.h"
 
@@ -21,10 +22,15 @@ extern GsRegPair D_00729510[];
 
 void* FUN_001073f8(void* self);
 void  FUN_00107480(void* self);
-void* FUN_00107720(void* self);
+void  FUN_00107720(void* self);
 void  FUN_00107880(void* self);
 void  FUN_00108f38(void* self);
 s32   FUN_00109368(void* self);
+void  FUN_003f4000(s32 a);
+void  FUN_003f3c30(void);
+CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+void  FUN_003f4050(CRect* r);
+void  FUN_003f40b0(f32 a);
 void  FUN_00410608(void);
 void  FUN_00410648(void);
 s32   FUN_00410ab0(void);
@@ -42,7 +48,34 @@ void  FUN_0019ed50(void* boat);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107500);
 
+static inline CRGBA32 GetMemcardCol50(void* self) {
+    return *(CRGBA32*)((u8*)self + 0x50);
+}
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (addiu v0,sp,0x10 CSE diff on col return slot only)
+void FUN_00107720(void* self) {
+    u8* p = (u8*)self;
+    FUN_003f4000(*(u16*)(p + 0x68));
+    FUN_003f3c30();
+    {
+        CRect rect;
+        s32 x = *(s32*)(p + 0x10);
+        s32 y = *(s32*)(p + 0x14);
+        s32 w = *(s32*)(p + 0x18);
+        s32 h = *(s32*)(p + 0x1C);
+        FUN_0017a818(&rect, (f32)x, (f32)y, (f32)(x + w), (f32)(y + h));
+        FUN_003f4050(&rect);
+    }
+    CRGBA32 col = GetMemcardCol50(self);
+    u8 buf[16];
+    FUN_00470e40(buf, col.r, col.g, col.b, col.a);
+    FUN_003f4020(buf);
+    FUN_003f40b0(*(f32*)(p + 0x5C));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107720);
+#endif
 
 void FUN_001077d8(void* self) {
     FUN_00410608();

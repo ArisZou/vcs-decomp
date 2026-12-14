@@ -1,10 +1,17 @@
 #include "common.h"
+#include "CRunningScript.h"
 #include "CVector.h"
+#include "ScriptParam.h"
 
 extern "C" {
     extern u32 D_004CD104;
     extern s32 D_0048A638;
     extern u32 D_0070F320[];
+    extern void* D_00487A94;
+    extern ScriptParam D_0050DEF8[];
+
+    void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
+    void* FUN_00471788(void* pool, s32 handle);
 
     void FUN_003bb3d8(void* ped, s32 time);
     s32 FUN_003bb4a0(void* ped, s32 state);
@@ -27,7 +34,17 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
+extern "C" s32 FUN_003bb0b8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    script->UpdateCompareFlag(ped != NULL && ((*(u64*)(ped + 0x1D8) >> 5) & 1));
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 

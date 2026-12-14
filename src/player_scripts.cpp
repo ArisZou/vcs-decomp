@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CCollision.h"
 #include "CPtrList.h"
 #include "CRunningScript.h"
 #include "ScriptParam.h"
@@ -26,9 +27,15 @@ extern "C" {
     void FUN_003cbfe0(s32 model);
     void FUN_003cc158(s32 model, u16 nextID);
 
+    void FUN_00288b08(CColModel* self);
     void FUN_00288b98(void* self);
-    void* FUN_00288c00(void);
+    void FUN_00288bd0(CColModel* self, void* linkPtr);
+    void* FUN_00288c00(void* self);
+    void FUN_002e5e88(void* a, s32 b, s32 c);
     void FUN_002e5f50(void* a, s32 b);
+    void FUN_00472d40(void* node);
+    void FUN_00472d60(void* head, void* node);
+    void* FUN_00472d80(void* list, CColModel* const* item);
     void FUN_00472de0(void* list, void* node);
     void FUN_002f4d30(void);
     void FUN_002f4960(void);
@@ -56,11 +63,38 @@ extern "C" {
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128DA8);
 
+#ifdef NON_MATCHING
+    // CCollision::CalculateTrianglePlanes — logic-verified against ee-gcc2.95.3 (extra move v1, a0 only)
+    void FUN_00128db0(CColModel* model) {
+        if (model->m_nNumTriangles == 0) {
+            return;
+        }
+        void* lptr;
+        if (model->m_pTrianglePlanes != NULL) {
+            lptr = FUN_00288c00(model);
+            FUN_00472d40(lptr);
+            FUN_00472d60(D_00711E50, lptr);
+        } else {
+            lptr = FUN_00472d80(D_00711E50, &model);
+            if (lptr == NULL) {
+                void* tailPrev = *(void**)(D_00711E50 + 0x10);
+                FUN_00288b98(*(void**)tailPrev);
+                FUN_002e5f50(tailPrev, 0);
+                FUN_00472de0(D_00711E50, tailPrev);
+                lptr = FUN_00472d80(D_00711E50, &model);
+            }
+            FUN_002e5e88(lptr, 0, 1);
+            FUN_00288b08(model);
+            FUN_00288bd0(model, lptr);
+        }
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128db0);
+#endif
 
     void FUN_00128e90(void* param_1) {
         if (*(s32*)((u8*)param_1 + 0x50) != 0) {
-            void* p = FUN_00288c00();
+            void* p = FUN_00288c00(param_1);
             FUN_002e5f50(p, 0);
             FUN_00472de0(&D_00711E50, p);
             FUN_00288b98(param_1);
