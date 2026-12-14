@@ -46,4 +46,60 @@ struct CRadar {
     void SetBlipSprite(s32 blip, s32 sprite) __asm__("FUN_00115650");
 };
 
+struct sWaypointMapNode {
+    u32 m_color;                // 0x00
+    sWaypointMapNode* m_parent; // 0x04
+    sWaypointMapNode* m_left;   // 0x08
+    sWaypointMapNode* m_right;  // 0x0C
+    s32 m_key;                  // 0x10
+    u32 m_pad14;                // 0x14
+    s32 m_value;                // 0x18
+};
+
+struct sWaypointMap {
+    u32 m_unk00;                // 0x00
+    sWaypointMapNode* m_head;   // 0x04
+    u8 m_unk08;                 // 0x08
+    u8 m_pad09[3];              // 0x09..0x0B
+    u32 m_size;                 // 0x0C
+};
+
+struct sWaypointEntry {
+    u16 m_nId;                  // 0x00
+    u16 m_nType;                // 0x02
+    u8 m_pad04[12];             // 0x04..0x0F
+    CVectorPad m_vecPos;        // 0x10
+    CVectorPad m_vecDir;        // 0x20
+    CVectorPad m_vecRight;      // 0x30
+    f32 m_fUnk40;               // 0x40
+    u8 m_nFlags[4];             // 0x44..0x47
+    f32 m_fUnk48;               // 0x48
+    u32 m_nUnk4C;               // 0x4C
+    u32 m_nUnk50;               // 0x50
+    u8 m_pad54[12];             // 0x54..0x5F
+};
+
+struct sWaypointData {
+    u8 m_pad00[4];              // 0x00
+    u16 m_nType;                // 0x04
+    CVector m_vecPos;           // 0x06
+    CVector m_vecDir;           // 0x12
+    CVector m_vecRight;         // 0x1E
+    f32 m_fUnk2A;               // 0x2A
+    u32 m_nFlags;               // 0x2E
+    f32 m_fUnk32;               // 0x32
+    u32 m_nUnk36;               // 0x36
+    u32 m_nUnk3A;               // 0x3A
+} __attribute__((packed));
+
+struct sWaypointManager {
+    u32 m_unk00;                // 0x00
+    sWaypointMap m_map;         // 0x04..0x13
+    sWaypointEntry** m_begin;   // 0x14
+    sWaypointEntry** m_end;     // 0x18
+    u32 m_unk1C;                // 0x1C
+    sWaypointEntry** m_capEnd;  // 0x20
+    u32 m_unk24;                // 0x24
+};
+
 #endif

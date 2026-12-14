@@ -162,10 +162,12 @@ s32 FUN_00358628(void* param_1, s32* param_2);
 s32 FUN_003589b0(void* param_1, s32* param_2);
 s32 FUN_00358d18(void* param_1, s32* param_2);
 s32 FUN_00358fe8(void* param_1, s32* param_2);
-void FUN_00359380(u8* param_1, s32 param_2);
+void FUN_00359380(sWaypointManager* mgr, s32 key);
 void FUN_003596e0(u8* param_1, u32 param_2, u32 param_3);
-void FUN_003597d0(u8* param_1, u8* param_2, u16 param_3, void* param_4, s32 param_5);
-void* FUN_00359a08(u32, u32, void*, u16, u16, void*, void*, void*, u32, u32, u32);
+void FUN_003597d0(sWaypointManager* mgr, const sWaypointData* data, u16 id);
+sWaypointEntry* FUN_00359a08(sWaypointEntry* entry, u16 id, u16 type,
+                             const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* right,
+                             f32 f40, u32 flags, f32 f48, u32 unk4C, u32 unk50);
 void FUN_00359b38(s32 param_1, s32 param_2);
 void FUN_0035a358(f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*);
 void FUN_0035abd8(void);
@@ -589,7 +591,46 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003590a8);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359128);
 
+#ifdef NON_MATCHING
+void FUN_00359380(sWaypointManager* mgr, s32 key) {
+    sWaypointMap* map = &mgr->m_map;
+    sWaypointMapNode* y = map->m_head;
+    sWaypointMapNode* cur = y->m_parent;
+    while (cur != NULL) {
+        if (cur->m_key < key) {
+            cur = cur->m_right;
+        } else {
+            y = cur;
+            cur = cur->m_left;
+        }
+    }
+
+    bool shouldInsert = (y == map->m_head) || (key < y->m_key);
+    if (shouldInsert) {
+        struct {
+            s32 key;
+            s32 pad04;
+            s32 pad08;
+            s32 pad0C;
+            s32 val;
+            s32 pad14;
+        } entry;
+        entry.key = key;
+        entry.pad04 = 0;
+        entry.pad08 = 0;
+        entry.val = 0;
+        entry.pad14 = 0;
+
+        sWaypointMapNode* outIter[4];
+        sWaypointMapNode* hint = y;
+        FUN_0047b5a8(outIter, map, &hint, &entry);
+        y = outIter[0];
+    }
+    y->m_value = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359380);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359450);
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_003596D8);
@@ -624,13 +665,103 @@ void FUN_003597a8(u8* param_1, u8* param_2, u32 param_3) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void FUN_003597d0(sWaypointManager* mgr, const sWaypointData* data, u16 id) {
+    sWaypointEntry* raw = (sWaypointEntry*)FUN_002bd148(sizeof(sWaypointEntry));
+    CVectorPad pos(data->m_vecPos.x, data->m_vecPos.y, data->m_vecPos.z);
+    CVectorPad dir(data->m_vecDir.x, data->m_vecDir.y, data->m_vecDir.z);
+    CVectorPad right(data->m_vecRight.x, data->m_vecRight.y, data->m_vecRight.z);
+    sWaypointEntry* entry = FUN_00359a08(
+        raw, id, data->m_nType, &pos, &dir, &right,
+        data->m_fUnk2A, data->m_nFlags, data->m_fUnk32, data->m_nUnk36, data->m_nUnk3A);
+
+    sWaypointEntry** pEnd = mgr->m_end;
+    if (pEnd != mgr->m_capEnd) {
+        if (pEnd != NULL) {
+            *pEnd = entry;
+        }
+        mgr->m_end = pEnd + 1;
+        return;
+    }
+
+    s32 oldSize = pEnd - mgr->m_begin;
+    s32 growBy = (oldSize != 0) ? oldSize : 1;
+    s32 newCap = oldSize + growBy;
+    u32 newBytes = (u32)(newCap * 4);
+
+    sWaypointEntry** newBegin;
+    if (newCap == 0) {
+        newBegin = NULL;
+        newBytes = 0;
+    } else if (newBytes < 0x101) {
+        newBegin = (sWaypointEntry**)FUN_0046fc98(newBytes);
+    } else {
+        newBegin = (sWaypointEntry**)FUN_002bd148(newBytes);
+    }
+
+    sWaypointEntry** oldBegin = mgr->m_begin;
+    sWaypointEntry** newEnd;
+    if (pEnd == oldBegin) {
+        newEnd = newBegin;
+    } else {
+        s32 copyBytes = (u8*)pEnd - (u8*)oldBegin;
+        newEnd = (sWaypointEntry**)((u8*)FUN_0045cebc(newBegin, oldBegin, copyBytes) + copyBytes);
+    }
+
+    *newEnd = entry;
+    newEnd++;
+
+    if (oldBegin != NULL) {
+        u32 oldBytes = (u32)((mgr->m_capEnd - oldBegin) * 4);
+        if (oldBytes < 0x101) {
+            FUN_0046fcf0(oldBegin, oldBytes);
+        } else {
+            FUN_002bd1a8(oldBegin);
+        }
+    }
+
+    mgr->m_begin = newBegin;
+    mgr->m_capEnd = (sWaypointEntry**)((u8*)newBegin + newBytes);
+    mgr->m_end = newEnd;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003597d0);
+#endif
 
 void FUN_00359a00(u8* param_1, u32 param_2) {
     *(u32*)(param_1 + 0x24) = param_2;
 }
 
+#ifdef NON_MATCHING
+sWaypointEntry* FUN_00359a08(sWaypointEntry* entry, u16 id, u16 type,
+                             const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* right,
+                             f32 f40, u32 flags, f32 f48, u32 unk4C, u32 unk50) {
+    entry->m_nId = id;
+    entry->m_nType = type;
+    entry->m_vecPos = *pos;
+    entry->m_vecDir = *dir;
+    entry->m_vecRight = *right;
+    entry->m_fUnk40 = f40;
+    entry->m_nFlags[0] = (u8)flags;
+    entry->m_nFlags[1] = (u8)(flags >> 8);
+    entry->m_nFlags[2] = (u8)(flags >> 16);
+    entry->m_nFlags[3] = (u8)(flags >> 24);
+    entry->m_fUnk48 = f48;
+    entry->m_nUnk4C = unk4C;
+    entry->m_nUnk50 = unk50;
+    if (entry->m_vecPos.z <= -100.0f) {
+        entry->m_vecPos.z = FUN_00196778(entry->m_vecPos.x, entry->m_vecPos.y);
+    }
+    if (D_006EDFB8 == 1) {
+        FUN_0017c438(entry->m_vecPos.x, entry->m_vecPos.y, entry->m_vecPos.z);
+    } else {
+        FUN_0017c4e0(0);
+    }
+    return entry;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359a08);
+#endif
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_00359B30);
 
 #ifdef NON_MATCHING
