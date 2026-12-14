@@ -86,8 +86,19 @@ void FUN_001ec760(CStream* s) {
 }
 
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec780);
+void FUN_001ec780(CStream* s) {
+    FUN_001ec668(s);
+    s->m_nState = 0;
+    s->m_nHeaderOffset = 0;
+    s->m_nReadOffset = 0;
+    s->m_nConsumed = 0;
+    s->m_nTotalRead = 0;
+    s->m_nPlayPos = 0;
+    s->m_nWritePos = 0;
+    s->m_nBufferSize = 0;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec7c8);
 
 void FUN_001ec878(CStream* s, u32 bytes) {
