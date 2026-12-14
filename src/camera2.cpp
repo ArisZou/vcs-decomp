@@ -2053,7 +2053,142 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383c18);
 
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383ca8);
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003846c8);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCam fixed "fly-by" mode 0x33 (OBBE slot 0x17): picks a random LOS-clear camera spot near the player.
+s32 FUN_003853f8(u8* cam) {
+    D_006F4D64 = 0;
+    u8* target = *(u8**)(cam + 0x70);
+    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+        return 0;
+    }
+    void* ent1;
+    void* ent2;
+    f32 pos[4];
+    f32 camPos[4];
+    f32 up[4];
+    f32 right[4];
+    f32 front[4];
+    f32 moveSpeed[4];
+    f32 moveMag;
+    f32 turnSpeed[4];
+    f32 turnMag;
+    u8 scratch[16];
+    FUN_00381af0(cam, &ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right, (u32*)front,
+                 moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    s32 curTime = D_004CD104;
+    if (D_006F4490 == 0) {
+        D_006F4490 = 1;
+    }
+    if (D_00489084 != 0x33 || D_00488FD8 < (u32)D_004CD124 - 1U) {
+        D_00489084 = 0x33;
+        D_00488FE0 = curTime + D_00488FF4;
+        D_00489060[3] = 0;
+        D_00488FDC = curTime;
+        s32 blocked = 0;
+        s32 i;
+        for (i = 0; i < D_004890E4; i++) {
+            u8 col[64];
+            u8 entTmp[16];
+            f32 half;
+            camPos[0] = pos[0];
+            camPos[1] = pos[1];
+            camPos[2] = pos[2] - D_004890E8;
+            camPos[3] = pos[3];
+            half = D_004890EC * 0.5f;
+            camPos[0] += half + (D_004890EC - half) * FUN_004080b8();
+            half = D_004890EC * 0.5f;
+            camPos[1] += half + (D_004890EC - half) * FUN_004080b8();
+            D_004CD184 = (u32)ent1;
+            blocked = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0) ^ 1;
+            D_004CD184 = 0;
+            if (blocked == 0) {
+                D_006F4480 = *(f32*)col;
+                D_006F4484 = *(f32*)(col + 4);
+                D_006F4488 = *(f32*)(col + 8) + 2.0f;
+                D_006F448C = *(u32*)(col + 12);
+                break;
+            }
+        }
+        if (blocked != 0) {
+            D_00489060[3] = 1;
+            return 0;
+        }
+        D_004890F0 = (FUN_00443bc8(FUN_00408058(), 2) == 0);
+    }
+    camPos[0] = D_006F4480;
+    camPos[1] = D_006F4484;
+    camPos[2] = D_006F4488;
+    *(u32*)&camPos[3] = D_006F448C;
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
+    f32 dx = D_006F4480 - pos[0];
+    f32 dy = D_006F4484 - pos[1];
+    f32 fov = 70.0f;
+    if (sqrtf_ps2(dx * dx + dy * dy) < 5.0f) {
+        D_00489060[3] = 1;
+        return 0;
+    }
+    if (D_004890F0 != 0) {
+        f32 ex = pos[0] - D_006F4480;
+        f32 ey = pos[1] - D_006F4484;
+        f32 ez = pos[2] - D_006F4488;
+        f32 r = sqrtf_ps2(ex * ex + ey * ey + ez * ez) / D_004890F4;
+        if (0.0f <= r) {
+            if (r >= 1.0f) r = 1.0f;
+        } else {
+            r = 0.0f;
+        }
+        fov = D_004890F8 + (FUN_0044a2d0((270.0f - r * 180.0f) * 0.017453294f) + 1.0f) *
+                               (D_004890FC - D_004890F8) * 0.5f;
+        if (t < D_00489100) {
+            if (D_006F4498 == 0) {
+                D_006F4494 = D_004890F8;
+                D_006F4498 = 1;
+            }
+            f32 u = t / D_00489100;
+            if (0.0f <= u) {
+                if (u >= 1.0f) u = 1.0f;
+            } else {
+                u = 0.0f;
+            }
+            fov = D_006F4494 + (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+                                   (fov - D_006F4494) * 0.5f;
+        }
+    }
+    {
+        u8 col[64];
+        u8 entTmp[16];
+        D_004CD184 = (u32)ent1;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (D_006F44A0 == 0) {
+            D_006F44A0 = 1;
+            D_006F449C = D_00489104;
+        }
+        if (hit == 1) {
+            D_006F449C--;
+            if (D_006F449C == -1) {
+                D_00489060[3] = 1;
+                return 0;
+            }
+        } else {
+            s32 old = D_006F449C;
+            D_006F449C = old + 1;
+            if (D_00489104 < old) {
+                D_006F449C = D_00489104;
+            }
+        }
+    }
+    if (FUN_00386d10(t, cam, 0x17, camPos, pos, 0) == 0) {
+        FUN_003825a8(0.0f, fov, fov * -0.13857143f + 10.0f, 1.0f, cam, camPos, pos);
+        return 1;
+    }
+    D_00489060[3] = 1;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003853f8);
+#endif
 
 s32 FUN_00385aa0(void) {
     D_006F4D64 = 0;
@@ -2073,9 +2208,230 @@ f32 FUN_00385ac0(f32 a, f32 b, f32 c, f32 d) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385ac0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCam fixed mode 0x36 (OBBE slot 0x1A): orbiting side camera around the player.
+s32 FUN_00385b10(u8* cam) {
+    *(u32*)(D_006F44D0 + 0x894) = 0;
+    u8* target = *(u8**)(cam + 0x70);
+    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+        return 0;
+    }
+    u8* ent1;
+    void* ent2;
+    f32 pos[4];
+    f32 camPos[4];
+    f32 up[4];
+    f32 right[4];
+    f32 front[4];
+    f32 moveSpeed[4];
+    f32 moveMag;
+    f32 turnSpeed[4];
+    f32 turnMag;
+    u8 scratch[16];
+    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
+                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    s32 curTime = D_004CD104;
+    if (pos[2] < D_0048910C) {
+        D_00489078 = 1;
+        return 0;
+    }
+    if (D_00489084 != 0x36 || D_00488FD8 < (u32)D_004CD124 - 1U) {
+        u8 col[64];
+        u8 entTmp[16];
+        D_00488FE0 = curTime + D_00489000;
+        D_00489084 = 0x36;
+        D_004CD184 = (u32)ent1;
+        D_00488FDC = curTime;
+        D_00489060[6] = 0;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (hit != 0) {
+            D_00489060[6] = 1;
+            return 0;
+        }
+        D_006F44A4 = 1.0f;
+        if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
+            D_006F44A4 = -D_006F44A4;
+        }
+        if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
+            D_00489108 = -1.0f;
+        }
+    } else if (FUN_00381ab0(cam) < D_00489110) {
+        D_00489078 = 1;
+        return 0;
+    }
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
+    f32 n1[3];
+    f32 n2[3];
+    f32 lenSq = front[0] * front[0] + front[1] * front[1] + front[2] * front[2];
+    n1[1] = front[1];
+    n1[2] = front[2];
+    if (lenSq <= 0.0f) {
+        n1[0] = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_ps2(lenSq);
+        n1[2] = front[2] * inv;
+        n1[0] = front[0] * inv;
+        n1[1] = front[1] * inv;
+    }
+    lenSq = right[0] * right[0] + right[1] * right[1] + right[2] * right[2];
+    n2[1] = right[1];
+    n2[2] = right[2];
+    if (lenSq <= 0.0f) {
+        n2[0] = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_ps2(lenSq);
+        n2[2] = right[2] * inv;
+        n2[0] = right[0] * inv;
+        n2[1] = right[1] * inv;
+    }
+    n2[0] *= D_00489108;
+    n2[1] *= D_00489108;
+    n2[2] *= D_00489108;
+    f32 s = t - 0.5f;
+    f32 qx = s * (D_00489128 * up[0]);
+    f32 qy = s * (D_00489128 * up[1]);
+    f32 qz = s * (D_00489128 * up[2]);
+    f32 base[3];
+    base[0] = pos[0] + D_00489114 * n1[0] + D_00489118 * n2[0] + D_0048911C * up[0] + D_006F44A4 * qx;
+    base[1] = pos[1] + D_00489114 * n1[1] + D_00489118 * n2[1] + D_0048911C * up[1] + D_006F44A4 * qy;
+    base[2] = pos[2] + D_00489114 * n1[2] + D_00489118 * n2[2] + D_0048911C * up[2] + D_006F44A4 * qz;
+    f32 ang = FUN_00385ac0((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489124);
+    camPos[0] = base[0] + ang * (D_00489120 * up[0]);
+    camPos[1] = base[1] + ang * (D_00489120 * up[1]);
+    camPos[2] = base[2] + ang * (D_00489120 * up[2]);
+    {
+        u8 col[64];
+        u8 entTmp[16];
+        D_004CD184 = (u32)ent1;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (D_006F44AC == 0) {
+            D_006F44AC = 1;
+            D_006F44A8 = D_0048912C;
+        }
+        if (hit == 1) {
+            D_006F44A8--;
+            if (D_006F44A8 == -1) {
+                D_00489060[6] = 1;
+                return 0;
+            }
+        } else {
+            s32 old = D_006F44A8;
+            D_006F44A8 = old + 1;
+            if (D_0048912C < old) {
+                D_006F44A8 = D_0048912C;
+            }
+        }
+    }
+    if (FUN_00386d10(t, cam, 0x1A, camPos, pos, 0) == 0) {
+        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+        return 1;
+    }
+    D_00489060[6] = 1;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385b10);
+#endif
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003861d8);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCam fixed mode 0x38 (OBBE slot 0x1C): chase camera placed relative to the target's collision box.
+s32 FUN_003868c0(u8* cam) {
+    D_006F4D64 = 0;
+    u8* target = *(u8**)(cam + 0x70);
+    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+        return 0;
+    }
+    u8* ent1;
+    void* ent2;
+    f32 pos[4];
+    f32 camPos[4];
+    f32 up[4];
+    f32 right[4];
+    f32 front[4];
+    f32 moveSpeed[4];
+    f32 moveMag;
+    f32 turnSpeed[4];
+    f32 turnMag;
+    u8 scratch[16];
+    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
+                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    s32 curTime = D_004CD104;
+    if (pos[2] < D_00489150) {
+        D_00489080 = 1;
+        return 0;
+    }
+    if (D_00489084 != 0x38 || D_00488FD8 < (u32)D_004CD124 - 1U) {
+        u8 col[64];
+        u8 entTmp[16];
+        D_00488FE0 = curTime + D_00489008;
+        D_00489084 = 0x38;
+        D_004CD184 = (u32)ent1;
+        D_00489060[8] = 0;
+        D_00488FDC = curTime;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (hit != 0) {
+            D_00489060[8] = 1;
+            return 0;
+        }
+    }
+    f32* colModel = *(f32**)(*(s32*)(*(s16*)(ent1 + 0x56) * 4 + D_00486518) + 0x14);
+    f32 sizeY = (colModel[9] - colModel[5]) * 0.5f;
+    f32 sizeZ = (colModel[10] - colModel[6]) * 0.5f;
+    f32 sizeX = (colModel[8] - colModel[4]) * 0.5f;
+    D_00489154 = sizeY + sizeY;
+    f32 off[3];
+    f32 off2[3];
+    off[0] = D_00489154 * front[0];
+    off[1] = D_00489154 * front[1];
+    off[2] = D_00489154 * front[2];
+    off2[0] = D_00489158 * up[0];
+    off2[1] = D_00489158 * up[1];
+    off2[2] = D_00489158 * up[2];
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
+    (void)sizeX;
+    (void)sizeZ;
+    camPos[0] = pos[0] + off[0] + off2[0];
+    camPos[1] = pos[1] + off[1] + off2[1];
+    camPos[2] = pos[2] + off[2] + off2[2];
+    {
+        u8 col[64];
+        u8 entTmp[16];
+        D_004CD184 = (u32)ent1;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (D_006F44C4 == 0) {
+            D_006F44C4 = 1;
+            D_006F44C0 = D_0048915C;
+        }
+        if (hit == 1) {
+            D_006F44C0--;
+            if (D_006F44C0 == -1) {
+                D_00489060[8] = 1;
+                return 0;
+            }
+        } else {
+            s32 old = D_006F44C0;
+            D_006F44C0 = old + 1;
+            if (D_0048915C < old) {
+                D_006F44C0 = D_0048915C;
+            }
+        }
+    }
+    if (FUN_00386d10(t, cam, 0x1C, camPos, pos, 0) == 0) {
+        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+        return 1;
+    }
+    D_00489060[8] = 1;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003868c0);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00386d10(f32 t, u8* cam, s32 mode, void* p4, void* p5, s32 checkLos) {
