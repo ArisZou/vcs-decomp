@@ -191,32 +191,32 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00130fe8);
 
 #ifdef NON_MATCHING
 // CObject::~CObject (register/scheduling diff only)
-extern "C" void FUN_00131248(CObject* pObject, s32 inChrg) {
-    pObject->m_vtable = D_0048F848;
-    if (pObject->m_pFire != NULL) {
-        pObject->m_pFire->Extinguish();
+CObject::~CObject() {
+    m_vtable = D_0048F848;
+    if (m_pFire != NULL) {
+        m_pFire->Extinguish();
     }
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, pObject));
-    s16 refModelIndex = pObject->m_nRefModelIndex;
-    if (refModelIndex != -1) {
-        CBaseModelInfo* modelInfo = (refModelIndex < D_004CD10C)
-            ? (CBaseModelInfo*)D_00486518[refModelIndex]
+    FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, this));
+    if (m_nRefModelIndex != -1) {
+        CBaseModelInfo* modelInfo = (m_nRefModelIndex < D_004CD10C)
+            ? (CBaseModelInfo*)D_00486518[m_nRefModelIndex]
             : NULL;
         modelInfo->RemoveRef();
     }
-    if (pObject->ObjectCreatedBy == TEMP_OBJECT && CObject::nNoTempObjects != 0) {
-        CObject::nNoTempObjects--;
+    if (ObjectCreatedBy == TEMP_OBJECT && nNoTempObjects != 0) {
+        nNoTempObjects--;
     }
-    CObjectPlaceable* placeable = &pObject->m_objectPlaceable;
-    if (placeable->m_bOwnsMatrix && placeable->m_pMatrix != NULL) {
-        FUN_002c04c8(placeable->m_pMatrix);
-    }
-    FUN_003470f0(pObject, 0);
+    FUN_003470f0(this, 0);
+}
+
+extern "C" void FUN_00131248(CObject* pObject, s32 inChrg) {
     if (inChrg & 1) {
-        CObject::operator delete(pObject);
+        delete pObject;
+    } else {
+        pObject->~CObject();
     }
 }
 #else

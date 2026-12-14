@@ -94,7 +94,7 @@ public:
     CObject() __asm__("FUN_00130dc8");
     CObject(s32 modelIndex, bool createRW) __asm__("FUN_00130f40");
     CObject(CDummyObject* dummy) __asm__("FUN_00130fe8");
-    ~CObject() __asm__("FUN_00131248");
+    ~CObject();
 
     void Init() __asm__("FUN_001313f8");
     bool CanBeDeleted() __asm__("FUN_00131708");
