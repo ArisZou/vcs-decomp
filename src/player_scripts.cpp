@@ -2,6 +2,7 @@
 #include "CCollision.h"
 #include "CPtrList.h"
 #include "CRunningScript.h"
+#include "CVector.h"
 #include "ScriptParam.h"
 
 static inline f32 Fabs(f32 x) {
@@ -19,13 +20,24 @@ extern "C" {
     extern ScriptParam D_0050DEF8[];
     extern s32 D_004CD10C;
     extern void** D_00486518;
+    extern u8* D_0048741C;
+    extern void* D_0048F4F8;
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, void* params);
+    void FUN_00254f70(CRunningScript* script, u32* pIp, s16 count);
+    void FUN_003cb900(s32 modelId, s32 flags, void* arg);
+    void FUN_003cb9a0(s32 slot, const char* name, s32 flags);
+    s32 FUN_003cbad0(s32 slot);
+    s32 FUN_003cbcf8(void);
     void FUN_003cbf08(s32 model);
     void FUN_003cbf60(s32 model);
     void FUN_003cbf88(s32 model);
     void FUN_003cbfe0(s32 model);
     void FUN_003cc158(s32 model, u16 nextID);
+    s32 FUN_001a7c50(const char* name, s32* outModelId);
+    void FUN_003da510(CVectorPad* out, void* base, s16 idx);
+    void FUN_00471458(void);
+    s32 FUN_002419f8(void* p);
 
     void FUN_00288b08(CColModel* self);
     void FUN_00288b98(void* self);
@@ -188,16 +200,112 @@ extern "C" {
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b8b0);
 
-    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ba28);
+    void FUN_0012ba28(u8* param_1, u16 param_2, u16 param_3, CVectorPad* param_4, CVectorPad* param_5) {
+        u8* base = (u8*)FUN_002f4ea8() + *(s16*)(param_1 + 4) * 0x1A0;
+        CVectorPad tmp;
+        FUN_003da510(&tmp, base, (s16)param_2);
+        param_4->x = tmp.x;
+        param_4->y = tmp.y;
+        param_4->z = tmp.z;
+        param_4->pad = tmp.pad;
+        FUN_003da510(&tmp, base, (s16)param_3);
+        param_5->x = tmp.x;
+        param_5->y = tmp.y;
+        param_5->z = tmp.z;
+        param_5->pad = tmp.pad;
+    }
 
+#ifdef NON_MATCHING
+    // Logic-verified against ee-gcc2.95.3 (v0/v1 register & branch scheduling diff only)
+    s32 FUN_0012baf8(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        D_0050DEF8[0].i--;
+        s32 offset;
+        FUN_00254b90(script, &script->m_nIp, 1, &offset);
+        char* str;
+        if (offset == 0) {
+            str = NULL;
+        } else {
+            str = (char*)(D_0048741C + offset);
+        }
+        if (*str != '\0') {
+            u8 i = 0;
+            do {
+                u8 c = (u8)str[i];
+                if ((u8)(c - 'A') < 26) {
+                    str[i] = c + 0x20;
+                }
+                i++;
+            } while (str[i] != '\0');
+        }
+        if (script->m_bIsMissionScript != 0) {
+            FUN_003cb9a0(D_0050DEF8[0].i, str, 6);
+        } else {
+            FUN_003cb9a0(D_0050DEF8[0].i, str, 0x84);
+        }
+        return 0;
+    }
+#else
+    __asm__(".balign 8\n");
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012baf8);
+#endif
 
+#ifdef NON_MATCHING
+    // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag movn/beqz diff only)
+    s32 FUN_0012bbe8(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 loaded = FUN_003cbad0(--D_0050DEF8[0].i);
+        script->UpdateCompareFlag(loaded != 0);
+        return 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bbe8);
+#endif
 
-    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bcb0);
+    s32 FUN_0012bcb0(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 model = D_0050DEF8[0].i;
+        if (model < 0) {
+            model = D_0072A990[-model].index;
+        }
+        if (script->m_bIsMissionScript != 0) {
+            FUN_003cb900(model, 0x16, script->m_abScriptName);
+        } else {
+            FUN_003cb900(model, 0x94, script->m_abScriptName);
+        }
+        FUN_003cc158(model, *(u16*)((u8*)script + 8));
+        if (model == 0x16A) {
+            FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
+        }
+        return 0;
+    }
 
-    INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012bd80);
+    s32 FUN_0012bd80(CRunningScript* script) {
+        s32 model = -1;
+        s32 offset;
+        FUN_00254b90(script, &script->m_nIp, 1, &offset);
+        char* name;
+        if (offset == 0) {
+            name = NULL;
+        } else {
+            name = (char*)(D_0048741C + offset);
+        }
+        FUN_001a7c50(name, &model);
+        if (script->m_bIsMissionScript != 0) {
+            FUN_003cb900(model, 0x16, script->m_abScriptName);
+        } else {
+            FUN_003cb900(model, 0x94, script->m_abScriptName);
+        }
+        FUN_003cc158(model, *(u16*)((u8*)script + 8));
+        if (model == 0x16A) {
+            FUN_003cb900(0x16E, 0x16, script->m_abScriptName);
+        }
+        D_0050DEF8[0].i = model;
+        FUN_00254f70(script, &script->m_nIp, 1);
+        return 0;
+    }
 
+    __asm__(".balign 8\n");
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012be70);
 
     s32 FUN_0012bfc0(void) {
@@ -251,5 +359,20 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c0f8);
 #endif
 
+#ifdef NON_MATCHING
+    // Logic-verified against ee-gcc2.95.3 (UpdateCompareFlag addiu vs li/addu diff only)
+    s32 FUN_0012c1e0(CRunningScript* script) {
+        if (D_0048F4F8 == NULL) {
+            FUN_00471458();
+        }
+        if (FUN_002419f8(D_0048F4F8) == 0 || FUN_003cbcf8() >= 6) {
+            script->UpdateCompareFlag(true);
+        } else {
+            script->UpdateCompareFlag(false);
+        }
+        return 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c1e0);
+#endif
 }

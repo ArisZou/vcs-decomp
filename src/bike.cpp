@@ -401,8 +401,11 @@ extern "C" void FUN_00336100(CBike* self, s32 nodeIdx, CVectorPad* out) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bike", func_00336168);
+extern "C" bool func_00336168(CBike* self, s32 nodeIdx) {
+    return self->m_aBikeNodes[nodeIdx] != NULL;
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00336180);
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_00336448);

@@ -46,7 +46,21 @@ extern "C" s32 FUN_003bb0b8(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (beql/movn vs beqz/xori diff in UpdateCompareFlag only)
+extern "C" s32 FUN_003bb198(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    bool flag = false;
+    if (ped != NULL && (*(u64*)(ped + 0x1D0) & 0x4000000000000000ULL) != 0) {
+        flag = true;
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
 
@@ -61,9 +75,76 @@ void FUN_003bb3d8(void* ped, s32 time) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
+void FUN_003bb408(void* ped) {
+    u8* p = (u8*)ped;
+    if (*(s32*)(p + 0x280) != *(s32*)(p + 0x8A4)) {
+        switch (*(s32*)(p + 0x8A4)) {
+        case 3:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 24:
+        case 25:
+        case 39:
+        case 40:
+        case 43:
+        case 44:
+        case 45:
+        case 49:
+        case 53:
+            break;
+        default:
+            *(s32*)(p + 0x280) = *(s32*)(p + 0x8A4);
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb408);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
+extern "C" void FUN_003bb450(void* ped, s32 arg) {
+    u8* p = (u8*)ped;
+    if ((u32)(arg - 0x11) < 2) {
+        switch (*(s32*)(p + 0x8A4)) {
+        case 3:
+        case 8:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 17:
+        case 18:
+        case 24:
+        case 25:
+        case 39:
+        case 40:
+        case 43:
+        case 44:
+        case 45:
+        case 49:
+        case 53:
+            return;
+        }
+    }
+    *(s32*)(p + 0x280) = *(s32*)(p + 0x8A4);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb450);
+#endif
 
 s32 FUN_003bb4a0(void* ped, s32 state) {
     if (state == 0x10 || state == 0x1D || state == 0x12 || state == 0x11 || state == 0x26) {
