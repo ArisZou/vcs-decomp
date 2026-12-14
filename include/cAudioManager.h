@@ -6,11 +6,22 @@
 
 class CVehicle;
 
+struct tGear {
+    f32 m_fMaxVelocity;           // 0x00
+    f32 m_fShiftUpVelocity;       // 0x04
+    f32 m_fShiftDownVelocity;     // 0x08
+};
+
 struct cTransmission {
-    u8 m_pad00[0x50];             // 0x00..0x4F
+    tGear m_aGears[6];            // 0x00..0x47
+    u8 m_pad48[0x08];             // 0x48..0x4F
     f32 m_fMaxVelocity;           // 0x50
     u8 m_pad54[0x04];             // 0x54..0x57
     f32 m_fMaxReverseVelocity;    // 0x58
+    s8 m_nDriveType;              // 0x5C
+    s8 m_nEngineType;             // 0x5D
+    u8 m_nNumberOfGears;          // 0x5E
+    u8 m_nFlags;                  // 0x5F
 };
 
 struct cVehicleParams {
@@ -75,6 +86,7 @@ struct cAudioManager {
     u32 m_pad7904;                // 0x7904
     u32 m_FrameCounter;           // 0x7908
 
+    s32 ProcessVehicleEngine(cVehicleParams& params);
     s32 ProcessReverseGear(cVehicleParams& params);
     s32 ProcessVehicleFlatTyre(cVehicleParams& params);
     s32 ProcessEngineDamage(cVehicleParams& params);

@@ -328,7 +328,235 @@ void FUN_00356808(void* param_1, u8* param_2, s32 param_3) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00356808);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
+    bool isMoped = false;
+    bool isGolfCart = false;
+    f32 traction = 0.0f;
+    u32 freq = 0;
+    u8 vol;
+    u8 currentGear;
+    f32 modificator;
+
+    if (params.m_fDistance >= 1369.0f) {
+        return 0;
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+
+    cTransmission* transmission = params.m_pTransmission;
+    if (transmission != NULL) {
+        CVehicle* veh = params.m_pVehicle;
+        switch (veh->m_nModelIndex) {
+        case -0x3C9:
+        case -0x3C8:
+        case 0xE5:
+            isMoped = true;
+            currentGear = transmission->m_nNumberOfGears;
+            break;
+        case -0x3E8:
+        case 0xAE:
+        case 0xB8:
+        case 0xD0:
+            isGolfCart = true;
+            currentGear = transmission->m_nNumberOfGears;
+            break;
+        default:
+            currentGear = GetVehicleAudioState(veh)[0xC4];
+            break;
+        }
+
+        u32 wheelsOnGround;
+        u32 wheelsOnGroundPrev;
+        switch (params.m_VehicleType) {
+        case 0:
+            wheelsOnGround = 4;
+            wheelsOnGroundPrev = 4;
+            break;
+        case 6:
+            wheelsOnGround = 2;
+            wheelsOnGroundPrev = 2;
+            break;
+        default:
+            return 1;
+        }
+
+        f32* gasPedalAudioPtr = &params.m_pVehicle->m_fGasPedalAudio;
+        if (wheelsOnGround > 0) {
+            u8* state = GetVehicleAudioState(params.m_pVehicle);
+            if (state[0xC0] != 0 && (!isMoped || !isGolfCart)) {
+                if (params.m_fVelocityChange == 0.0f) {
+                    traction = 0.9f;
+                }
+            } else if (GetVehicleAudioState(params.m_pVehicle)[0xC2] == 2 || isMoped || isGolfCart) {
+                traction = 0.0f;
+            } else {
+                switch (params.m_pTransmission->m_nDriveType) {
+                case '4':
+                    if (params.m_VehicleType == 6) {
+                        for (u8 i = 0; i < 2; i++) {
+                            if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8 + i * 4) == 1) {
+                                traction += 0.1f;
+                            }
+                        }
+                    } else {
+                        for (u8 i = 0; i < 4; i++) {
+                            if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8 + i * 4) == 1) {
+                                traction += 0.05f;
+                            }
+                        }
+                    }
+                    break;
+                case 'F':
+                    if (params.m_VehicleType == 6) {
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8) == 1) {
+                            traction += 0.2f;
+                        }
+                    } else {
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8) == 1) {
+                            traction += 0.1f;
+                        }
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xE0) == 1) {
+                            traction += 0.1f;
+                        }
+                    }
+                    break;
+                case 'R':
+                    if (params.m_VehicleType == 6) {
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xDC) == 1) {
+                            traction += 0.2f;
+                        }
+                    } else {
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xDC) == 1) {
+                            traction += 0.1f;
+                        }
+                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xE4) == 1) {
+                            traction += 0.1f;
+                        }
+                    }
+                    break;
+                default:
+                    break;
+                }
+            }
+
+            cTransmission* trans = params.m_pTransmission;
+            if (trans->m_fMaxVelocity > 0.0f) {
+                if (isMoped || isGolfCart) {
+                    modificator = MinF(Fabs(params.m_fVelocityChange / trans->m_fMaxVelocity), 1.0f);
+                } else if (currentGear > 0) {
+                    f32 relativeGearChange = MinF(
+                        (params.m_fVelocityChange - trans->m_aGears[currentGear].m_fShiftDownVelocity) / trans->m_fMaxVelocity * 2.5f,
+                        1.0f);
+                    if (traction == 0.0f &&
+                        GetVehicleAudioState(params.m_pVehicle)[0xC2] != 2 &&
+                        params.m_fVelocityChange < params.m_pTransmission->m_aGears[1].m_fShiftUpVelocity) {
+                        traction = 0.7f;
+                    }
+                    modificator = traction * (*gasPedalAudioPtr) * 0.95f + (1.0f - traction) * relativeGearChange;
+                } else {
+                    modificator = MinF(
+                        1.0f - Fabs((params.m_fVelocityChange - trans->m_aGears[0].m_fShiftDownVelocity) / trans->m_fMaxReverseVelocity),
+                        1.0f);
+                }
+            } else {
+                modificator = 0.0f;
+            }
+        } else {
+            if (wheelsOnGroundPrev > 0) {
+                *gasPedalAudioPtr *= 0.4f;
+            }
+            modificator = *gasPedalAudioPtr;
+        }
+
+        if (currentGear == 0 && wheelsOnGround != 0) {
+            if (params.m_VehicleType == 6) {
+                freq = 22050;
+            } else {
+                freq = FUN_0030c984(modificator * 13000.0f) + 14000;
+            }
+        } else {
+            freq = FUN_0030c984(modificator * 18000.0f) + 14000 + currentGear * 1200;
+        }
+
+        if (modificator < 0.75f) {
+            vol = (u8)(s32)(modificator * 20.0f + 90.0f);
+        } else {
+            vol = 0x69;
+        }
+    } else {
+        modificator = traction;
+        vol = 0x5A;
+    }
+
+    if (isGolfCart) {
+        vol = (u8)(s32)(modificator * 100.0f);
+        freq = FUN_0030c984(modificator * 2130.0f) + 0x10AE;
+        m_sQueueSample.m_nCounter = 2;
+    }
+
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(37.0f, m_sQueueSample.m_fDistance, this, vol);
+    if (m_sQueueSample.m_nVolume == 0) {
+        return 1;
+    }
+
+    if (isGolfCart) {
+        m_sQueueSample.m_nSampleIndex = 0x4A;
+        m_sQueueSample.m_nBankIndex = 0;
+        m_sQueueSample.m_nFrequency = freq + (m_sQueueSample.m_nEntityIndex * 20) % 100;
+    } else {
+        s16 modelId = params.m_pVehicle->m_nModelIndex;
+        u8* modelInfo = NULL;
+        if ((s32)modelId < D_004CD10C) {
+            modelInfo = *(u8**)(D_00486518 + modelId * 4);
+        }
+        u8 bank = *(u8*)(modelInfo + 0x288);
+        bool useIdle = false;
+        if (GetVehicleAudioState(params.m_pVehicle)[0xC2] == 2) {
+            if (modificator < 0.02f) {
+                useIdle = true;
+            }
+        } else {
+            if (*(f32*)(GetVehicleAudioState(params.m_pVehicle) + 0xB8) < 0.02f) {
+                useIdle = true;
+            }
+        }
+        if (useIdle) {
+            m_sQueueSample.m_nSampleIndex = D_004B86A0[(bank - 4) * 2];
+            freq = FUN_0030c984(modificator * 10000.0f) + 22050;
+            m_sQueueSample.m_nCounter = 52;
+        } else {
+            m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x284);
+            m_sQueueSample.m_nCounter = 2;
+        }
+        m_sQueueSample.m_nBankIndex = 0;
+        m_sQueueSample.m_nFrequency = freq + (m_sQueueSample.m_nEntityIndex * 100) % 1000;
+    }
+
+    m_sQueueSample.m_bIs2D = 0;
+    m_sQueueSample.m_nPriority = 3;
+    if (m_sQueueSample.m_nSampleIndex == 0x40 || m_sQueueSample.m_nSampleIndex == 0x57) {
+        m_sQueueSample.m_nFrequency >>= 1;
+    }
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+    m_sQueueSample.m_MaxDistance = 37.0f;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_nFramesToPlay = 8;
+    m_sQueueSample.m_bReflections = 0;
+    FUN_002a7658(D_00514A90, 0);
+    return 1;
+}
+
+extern "C" {
+s32 FUN_003568c8(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleEngine(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003568c8);
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"

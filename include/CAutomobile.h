@@ -95,7 +95,8 @@ public:
     void* m_pBikeHandlingData;      // 0x16C
     void* m_pUnk170;                // 0x170
     void* m_pUnk174;                // 0x174
-    u8 m_pad178[0x08];              // 0x178..0x17F
+    f32 m_fGasPedalAudio;           // 0x178
+    u8 m_pad17C[0x04];              // 0x17C..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F
     u8 m_pad220[0x0E];              // 0x220..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
