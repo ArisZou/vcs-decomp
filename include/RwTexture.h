@@ -38,6 +38,24 @@ struct RwIm3DVertex {
     f32 u, v;
 };
 
+struct RwIm2DVertex {
+    u16 u;
+    u16 v;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    s16 x;
+    s16 y;
+    u32 z;
+};
+
+struct RwIm3DVertexStub {
+    f32 x, y, z;
+    f32 u, v;
+    u8 r, g, b, a;
+};
+
 struct RwIm2DVertexRaw {
     u8 data[16];
 };

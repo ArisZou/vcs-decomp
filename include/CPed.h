@@ -8,7 +8,16 @@ class CVehicle;
 
 class CPed : public CPhysical {
 public:
-    u8 m_pad160[0x144];         // 0x160..0x2A3
+    u8 m_pad160[0x70];          // 0x160..0x1CF
+    union {
+        u64 m_nPedFlags;        // 0x1D0..0x1D7
+        struct {
+            u64 m_nPedFlagsPad0_45 : 46;
+            u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
+            u64 m_nPedFlagsPad47_63 : 17;
+        };
+    };
+    u8 m_pad1D8[0xCC];          // 0x1D8..0x2A3
     CPed* m_leader;             // 0x2A4
     u8 m_pad2A8[0x1D8];         // 0x2A8..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
@@ -24,7 +33,9 @@ public:
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_pad78A[0xA6];          // 0x78A..0x82F
     f32 m_fSprintStamina;       // 0x830
-    u8 m_pad834[0x434];         // 0x834..0xC67
+    u8 m_pad834[0xBE];          // 0x834..0x8F1
+    u16 m_vehDoor;              // 0x8F2..0x8F3
+    u8 m_pad8F4[0x374];         // 0x8F4..0xC67
     f32 m_fMaxBreath;           // 0xC68
     u8 m_padC6C[0x64];          // 0xC6C..0xCCF
     f32 m_fBreath;              // 0xCD0
@@ -34,6 +45,7 @@ public:
     }
 
     bool PositionPedOutOfCollision();
+    bool PositionPedOutOfCollisionFallback();
     bool PositionAnyPedOutOfCollision();
     bool WarpPedToNearLeaderOffScreen();
     bool WarpPedToNearEntityOffScreen(CEntity* warpTo);

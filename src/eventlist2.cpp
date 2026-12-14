@@ -6,6 +6,18 @@
 #include "CModelInfo.h"
 #include "CPathFind.h"
 #include "CPed.h"
+#include "CTimeCycle.h"
+#include "RwTexture.h"
+
+struct FlareDef {
+    f32 position;
+    f32 size;
+    s16 red;
+    s16 green;
+    s16 blue;
+    s16 alpha;
+    s16 texture;
+};
 
 extern "C" {
     extern u8 D_00490630[];
@@ -17,13 +29,31 @@ extern "C" {
     extern f32 D_004CD110;
     extern u32 D_004CD124;
     extern f32 D_004CD13C;
+    extern f32 D_004CD14C;
+    extern CEntity* D_004CD184;
+    extern f32 D_004CD2A4;
+    extern f32 D_004CD2C8;
     extern f32 D_004878A0;
     extern s32 D_004878AC;
     extern s32 D_004878B0;
     extern s32 D_00487A20;
+    extern s32 D_0048839C;
+    extern FlareDef D_004878B8[];
+    extern FlareDef D_00487958[];
+    extern void* D_00487758[9];
     extern void** D_00487764;
     extern void* D_0051E490;
     extern CRegisteredCorona D_00512560[56];
+    extern RwIm2DVertex D_005144E0[2];
+    extern CTimeCycle* D_00486838;
+    extern const s32 D_004B072C;
+    extern const s32 D_004B0730;
+    extern const s32 D_004B0734;
+    extern const s32 D_004B0738;
+    extern RwIm3DVertexStub D_00709650[];
+    extern u16 D_0070C650[];
+    extern s32 D_0070CE50;
+    extern s32 D_0070CE54;
 
     void FUN_00471070(void*, void*, void*);
     void FUN_00470f88(void*);
@@ -49,15 +79,29 @@ extern "C" {
     void FUN_00175198(s32 state, s32 value);
     s32 FUN_0039fc48(const CVectorPad* pos, CVectorPad* screenPos, f32* w, f32* h, s32 checkSize);
     f32 FUN_0018f448(void* camera);
+    f32 FUN_0018f3f8(void* camera);
     void FUN_0039ff48(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, u8 a, u8 unk);
+    void FUN_003a03a8(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, u8 r, u8 g, u8 b, s16 a, u8 unk);
+    void FUN_003a0d08(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
+    void FUN_003a12b0(f32 x, f32 y, f32 z, f32 halfW, f32 halfH, f32 recipz, f32 angle, u8 r, u8 g, u8 b, s16 a, u8 unk, s32 unk2);
+    u32 FUN_002fbd78(RwIm2DVertex* verts, u32 numVerts, s32 a, s32 b);
+    s32 FUN_002fbfa8(void* verts, s32 numVerts, u32 ltm, s32 flags);
+    void FUN_002fc2e8(s32 primType, void* indices, s32 numIndices);
+    void FUN_002fc1f0(void);
+    void FUN_003562c0(CPhysical* phys, const CVectorPad* v);
+    s32 FUN_003e98c8(CVehicle* veh);
+    void FUN_00303800(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped);
     void FUN_0039fde8(void);
 
     u8* FUN_00279ab8(u8*);
     void FUN_00279b20(u8*, u32);
     s32 FUN_00279ba0(void* self, void* xmlNode);
     s32 FUN_0027a1a8(CPhysical* phys, CVehicle* veh, const CVectorPad* p1, const CVectorPad* p2);
+    s32 FUN_0027a2a8(void* ped);
     s32 FUN_0027b008(void* ped);
+    void FUN_0027c418(void);
     void FUN_0027cfb8(void);
+    void FUN_0027d488(void);
 }
 
 extern "C" u8* FUN_00279ab8(u8* param_1) {
@@ -244,11 +288,169 @@ extern "C" s32 FUN_0027a1a8(CPhysical* phys, CVehicle* veh, const CVectorPad* p1
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027a1a8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+static inline bool CheckPedCollisionPos(CPed* ped, CVehicle* veh, const CVectorPad& vehPos, const CVectorPad& testPos) {
+    ped->m_matrix.SetTranslate(testPos);
+    return FUN_0027a1a8(ped, veh, &vehPos, &testPos) != 0;
+}
+
+bool CPed::PositionPedOutOfCollision() {
+    CVehicle* veh = m_pMyVehicle;
+    if (veh == NULL) {
+        veh = m_pLastVehicle;
+        if (veh == NULL) {
+            return false;
+        }
+    }
+    if (bDonePositionOutOfCollision) {
+        return true;
+    }
+
+    CColModel* vehCol = D_00486518[veh->m_nModelIndex]->GetColModel();
+    CVectorPad vehPos = veh->GetPosition();
+    CVectorPad ourPos = GetPosition();
+    bool foundAPos = false;
+
+    D_004CD184 = veh;
+    m_bFlag9 = 0;
+    m_bJustCheckCollision = 1;
+    CVectorPad zeroVec(0.0f, 0.0f, 0.0f);
+    FUN_003562c0(this, &zeroVec);
+
+    if (FUN_003e98c8(veh) != 0) {
+        CVectorPad newPos = vehPos;
+        newPos.z += vehCol->m_boundBox.m_vecMax.x + 1.04f;
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    } else if (m_vehDoor != 0) {
+        CVectorPad doorPos;
+        FUN_00303800(&doorPos, veh, m_vehDoor, this);
+        CVectorPad savedPos = GetPosition();
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, doorPos);
+        m_matrix.SetTranslate(savedPos);
+    }
+
+    f32 vehRelativeExitX = vehCol->m_boundBox.m_vecMin.x - 0.355f;
+    if (m_vehDoor == 8 || m_vehDoor == 9) {
+        vehRelativeExitX = vehCol->m_boundBox.m_vecMax.x + 0.355f;
+    }
+
+    if (!foundAPos) {
+        CVectorPad diff(ourPos.x - vehPos.x, ourPos.y - vehPos.y, ourPos.z - vehPos.z);
+        f32 exitOffset = vehRelativeExitX - (diff.x * veh->m_matrix.right.x + diff.y * veh->m_matrix.right.y + diff.z * veh->m_matrix.right.z);
+        CVectorPad newPos(
+            ourPos.x + exitOffset * veh->m_matrix.right.x,
+            ourPos.y + exitOffset * veh->m_matrix.right.y,
+            ourPos.z + exitOffset * veh->m_matrix.right.z);
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    }
+
+    if (!foundAPos) {
+        f32 minY = vehCol->m_boundBox.m_vecMin.y;
+        f32 ySection = (vehCol->m_boundBox.m_vecMax.y - minY) * 0.33333334f;
+        for (s32 i = 0; i < 4; i++) {
+            f32 fwdMult = minY + (f32)i * ySection;
+            CVectorPad newPos(
+                vehPos.x + vehRelativeExitX * veh->m_matrix.right.x + fwdMult * veh->m_matrix.up.x,
+                vehPos.y + vehRelativeExitX * veh->m_matrix.right.y + fwdMult * veh->m_matrix.up.y,
+                vehPos.z + vehRelativeExitX * veh->m_matrix.right.z + fwdMult * veh->m_matrix.up.z);
+            if (CheckPedCollisionPos(this, veh, vehPos, newPos)) {
+                foundAPos = true;
+                break;
+            }
+        }
+    }
+
+    if (!foundAPos) {
+        f32 backMult = vehCol->m_boundBox.m_vecMin.y - 0.355f;
+        CVectorPad newPos(
+            vehPos.x + backMult * veh->m_matrix.up.x,
+            vehPos.y + backMult * veh->m_matrix.up.y,
+            vehPos.z + backMult * veh->m_matrix.up.z);
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    }
+
+    if (!foundAPos) {
+        f32 frontMult = vehCol->m_boundBox.m_vecMax.y + 0.355f;
+        CVectorPad newPos(
+            vehPos.x + frontMult * veh->m_matrix.up.x,
+            vehPos.y + frontMult * veh->m_matrix.up.y,
+            vehPos.z + frontMult * veh->m_matrix.up.z);
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    }
+
+    if (!foundAPos) {
+        f32 yMin = vehCol->m_boundBox.m_vecMin.y;
+        CVectorPad newPos(
+            vehPos.x - vehRelativeExitX * veh->m_matrix.right.x + yMin * veh->m_matrix.up.x,
+            vehPos.y - vehRelativeExitX * veh->m_matrix.right.y + yMin * veh->m_matrix.up.y,
+            vehPos.z - vehRelativeExitX * veh->m_matrix.right.z + yMin * veh->m_matrix.up.z);
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    }
+
+    if (!foundAPos) {
+        f32 yMax = vehCol->m_boundBox.m_vecMax.y;
+        CVectorPad newPos(
+            vehPos.x - vehRelativeExitX * veh->m_matrix.right.x + yMax * veh->m_matrix.up.x,
+            vehPos.y - vehRelativeExitX * veh->m_matrix.right.y + yMax * veh->m_matrix.up.y,
+            vehPos.z - vehRelativeExitX * veh->m_matrix.right.z + yMax * veh->m_matrix.up.z);
+        foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+    }
+
+    if (!foundAPos) {
+        if (veh->m_vehType == 0) {
+            f32 zMax = vehCol->m_boundBox.m_vecMax.z;
+            CVectorPad newPos(
+                vehPos.x + zMax * veh->m_matrix.at.x,
+                vehPos.y + zMax * veh->m_matrix.at.y,
+                vehPos.z + zMax * veh->m_matrix.at.z + 1.04f);
+            foundAPos = CheckPedCollisionPos(this, veh, vehPos, newPos);
+        } else if (veh->m_vehType == 6) {
+            if (vehPos.x < -1313.0f && vehPos.x > -1428.0f && vehPos.y < -1196.0f && vehPos.y > -1296.0f) {
+                f32 zMax = vehCol->m_boundBox.m_vecMax.z;
+                CVectorPad newPos(
+                    vehPos.x + zMax * veh->m_matrix.at.x,
+                    vehPos.y + zMax * veh->m_matrix.at.y,
+                    vehPos.z + zMax * veh->m_matrix.at.z + 1.04f);
+                m_matrix.SetTranslate(newPos);
+                if (FUN_0034a220(this) == 0) {
+                    foundAPos = true;
+                }
+            }
+            if (!foundAPos && vehPos.x < -899.0f && vehPos.x > -911.0f && vehPos.y < -827.0f && vehPos.y > -963.0f) {
+                f32 zMax = vehCol->m_boundBox.m_vecMax.z;
+                CVectorPad newPos(
+                    vehPos.x + zMax * veh->m_matrix.at.x,
+                    vehPos.y + zMax * veh->m_matrix.at.y,
+                    vehPos.z + zMax * veh->m_matrix.at.z + 1.04f);
+                m_matrix.SetTranslate(newPos);
+                if (FUN_0034a220(this) == 0) {
+                    foundAPos = true;
+                }
+            }
+        }
+    }
+
+    D_004CD184 = NULL;
+    m_bFlag9 = 1;
+    m_bJustCheckCollision = 0;
+    bDonePositionOutOfCollision = 1;
+    if (foundAPos) {
+        return true;
+    }
+    return FUN_0027b008(this) != 0;
+}
+
+extern "C" s32 FUN_0027a2a8(void* ped) {
+    return ((CPed*)ped)->PositionPedOutOfCollision() ? 1 : 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027a2a8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-bool CPed::PositionPedOutOfCollision() {
+bool CPed::PositionPedOutOfCollisionFallback() {
     CVehicle* ent = m_pMyVehicle;
     if (ent == NULL) {
         ent = m_pLastVehicle;
@@ -337,7 +539,7 @@ bool CPed::PositionPedOutOfCollision() {
 }
 
 extern "C" s32 FUN_0027b008(void* ped) {
-    return ((CPed*)ped)->PositionPedOutOfCollision() ? 1 : 0;
+    return ((CPed*)ped)->PositionPedOutOfCollisionFallback() ? 1 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027b008);
@@ -564,7 +766,209 @@ extern "C" void FUN_0027c308(void) {
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027c308);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCoronas::Render() {
+    FUN_00175198(6, 0);
+    FUN_00175198(10, 1);
+    FUN_00175198(8, 2);
+    FUN_00175198(9, 2);
+
+    for (s16 i = 0; i < 56; i++) {
+        CRegisteredCorona& corona = D_00512560[i];
+        for (s32 j = 5; j > 0; j--) {
+            corona.prevX[j] = corona.prevX[j - 1];
+            corona.prevY[j] = corona.prevY[j - 1];
+            corona.prevRed[j] = corona.prevRed[j - 1];
+            corona.prevGreen[j] = corona.prevGreen[j - 1];
+            corona.prevBlue[j] = corona.prevBlue[j - 1];
+            corona.hasValue[j] = corona.hasValue[j - 1];
+        }
+        corona.hasValue[0] = 0;
+
+        if (corona.id == 0 || (corona.fadeAlpha == 0 && corona.alpha == 0)) {
+            continue;
+        }
+
+        CVectorPad spriteCoors;
+        f32 spritew, spriteh;
+        if (FUN_0039fc48(&corona.coors, &spriteCoors, &spritew, &spriteh, 1) == 0) {
+            corona.offScreen = 1;
+            corona.sightClear = 0;
+            continue;
+        }
+
+        corona.offScreen = 0;
+        if (spriteCoors.x < 0.0f || spriteCoors.y < 0.0f ||
+            spriteCoors.x > (f32)D_004B072C || spriteCoors.y > (f32)D_004B0730) {
+            corona.offScreen = 1;
+            corona.sightClear = 0;
+        } else {
+            if (D_004CD104 > corona.lastLOScheck + 2000U) {
+                corona.lastLOScheck = D_004CD104;
+                if (corona.drawStreak &&
+                    FUN_0018fc88(&corona.coors, &D_006F44D0.Cams[D_006F44D0.ActiveCam].Source, 1, 1, 0, 0, 0, 1, 0, 0) != 0) {
+                    corona.sightClear = 1;
+                } else {
+                    corona.sightClear = 0;
+                }
+            }
+            if (corona.sightClear) {
+                corona.prevX[0] = (s16)(s32)spriteCoors.x;
+                corona.prevY[0] = (s16)(s32)spriteCoors.y;
+                corona.prevRed[0] = corona.red;
+                corona.prevGreen[0] = corona.green;
+                corona.prevBlue[0] = corona.blue;
+                corona.hasValue[0] = 1;
+            }
+            if (corona.hasValue[1] != 0) {
+                s32 dx = corona.prevX[0] - corona.prevX[1];
+                if (dx < 0) dx = -dx;
+                s32 dy = corona.prevY[0] - corona.prevY[1];
+                if (dy < 0) dy = -dy;
+                if ((f32)dx > 50.0f || (f32)dy > 50.0f) {
+                    corona.hasValue[0] = 0;
+                }
+            }
+        }
+
+        if (corona.fadeAlpha != 0 && spriteCoors.z < corona.drawDist) {
+            f32 recipz = 1.0f / spriteCoors.z;
+            f32 fadeDistance = corona.drawDist * 0.5f;
+            f32 distanceFade = (spriteCoors.z < fadeDistance) ? 1.0f : (1.0f - (spriteCoors.z - fadeDistance) / fadeDistance);
+            s16 totalFade = (s16)((f32)corona.fadeAlpha * distanceFade);
+
+            if (corona.LOScheck == 0) {
+                FUN_00175198(4, 1);
+            } else if (corona.LOScheck == 1) {
+                FUN_00175198(4, 0);
+            }
+
+            if (corona.texture != NULL) {
+                f32 clampedZ = (spriteCoors.z < 40.0f) ? spriteCoors.z : 40.0f;
+                f32 fogscale = D_004CD14C * clampedZ * 0.025f + 1.0f;
+                if (corona.id == SUN_CORE) {
+                    spriteCoors.z = FUN_0018f3f8(D_0051E490) * 0.95f;
+                }
+                FUN_00175198(1, *(s32*)corona.texture);
+                spriteCoors.z -= corona.nearDist;
+
+                if (corona.texture == D_00487758[8]) {
+                    f32 f = 1.0f - corona.someAngle * 0.63661975f;
+                    f32 f8 = f * f;
+                    f8 = f8 * f8;
+                    f8 = f8 * f8;
+                    f32 wscale = 6.0f * f8 + 0.5f;
+                    f32 hscale = 0.35f - (wscale - 0.5f) * 0.06f;
+                    if (hscale < 0.15f) hscale = 0.15f;
+
+                    FUN_003a03a8(
+                        spriteCoors.x, spriteCoors.y, spriteCoors.z,
+                        spritew * corona.size * wscale,
+                        spriteh * corona.size * fogscale * hscale,
+                        recipz,
+                        (s32)((f32)corona.red / fogscale) & 0xFF,
+                        (s32)((f32)corona.green / fogscale) & 0xFF,
+                        (s32)((f32)corona.blue / fogscale) & 0xFF,
+                        totalFade, 0xFF);
+                } else if (corona.m_pAttachedTo != NULL) {
+                    D_0048839C = 1;
+                    FUN_003a12b0(
+                        spriteCoors.x, spriteCoors.y, spriteCoors.z,
+                        spritew * corona.size * fogscale,
+                        spriteh * corona.size * fogscale,
+                        recipz, recipz * 20.0f,
+                        (s32)((f32)corona.red / fogscale) & 0xFF,
+                        (s32)((f32)corona.green / fogscale) & 0xFF,
+                        (s32)((f32)corona.blue / fogscale) & 0xFF,
+                        totalFade, 0xFF, 1);
+                    D_0048839C = 0;
+                } else {
+                    FUN_003a0d08(
+                        spriteCoors.x, spriteCoors.y, spriteCoors.z,
+                        spritew * corona.size * fogscale,
+                        spriteh * corona.size * fogscale,
+                        recipz, recipz * 20.0f,
+                        (s32)((f32)corona.red / fogscale) & 0xFF,
+                        (s32)((f32)corona.green / fogscale) & 0xFF,
+                        (s32)((f32)corona.blue / fogscale) & 0xFF,
+                        totalFade, 0xFF, 1);
+                }
+            }
+
+            if (corona.flareType != 0) {
+                FlareDef* flare = NULL;
+                switch (corona.flareType) {
+                case 1: flare = D_004878B8; break;
+                case 2: flare = D_00487958; break;
+                }
+                while (flare->texture != 0) {
+                    FUN_00175198(1, *(s32*)D_00487758[flare->texture + 4]);
+                    FUN_003a03a8(
+                        (f32)D_004B0734 + flare->position * (spriteCoors.x - (f32)D_004B0734),
+                        (f32)D_004B0738 + flare->position * (spriteCoors.y - (f32)D_004B0738),
+                        spriteCoors.z,
+                        4.0f * flare->size * spritew / spriteh,
+                        4.0f * flare->size,
+                        recipz,
+                        ((s32)corona.red * flare->red) >> 8 & 0xFF,
+                        ((s32)corona.green * flare->green) >> 8 & 0xFF,
+                        ((s32)corona.blue * flare->blue) >> 8 & 0xFF,
+                        (s16)((totalFade * flare->alpha) >> 8),
+                        0xFF);
+                    flare++;
+                }
+            }
+        }
+    }
+
+    FUN_00175198(6, 1);
+    FUN_00175198(4, 0);
+    FUN_00175198(10, 1);
+    FUN_00175198(8, 2);
+    FUN_00175198(9, 2);
+    FUN_00175198(1, 0);
+
+    for (s16 i = 0; i < 56; i++) {
+        CRegisteredCorona& corona = D_00512560[i];
+        if (corona.id == 0 || !corona.drawStreak) {
+            continue;
+        }
+        for (s16 j = 0; j < 5; j++) {
+            if (corona.hasValue[j] == 0 || corona.hasValue[j + 1] == 0) {
+                continue;
+            }
+            s32 alpha1 = (s32)((f32)(6 - j) * 21.333334f);
+            s32 alpha2 = (s32)((f32)(5 - j) * 21.333334f);
+
+            D_005144E0[0].x = corona.prevX[j];
+            D_005144E0[1].x = corona.prevX[j + 1];
+            D_005144E0[0].y = corona.prevY[j];
+            D_005144E0[1].y = corona.prevY[j + 1];
+            D_005144E0[0].r = (u8)((alpha1 * corona.prevRed[j]) >> 8);
+            D_005144E0[0].g = (u8)((alpha1 * corona.prevGreen[j]) >> 8);
+            D_005144E0[0].b = (u8)((alpha1 * corona.prevBlue[j]) >> 8);
+            D_005144E0[1].r = (u8)((alpha2 * corona.prevRed[j + 1]) >> 8);
+            D_005144E0[1].g = (u8)((alpha2 * corona.prevGreen[j + 1]) >> 8);
+            D_005144E0[1].b = (u8)((alpha2 * corona.prevBlue[j + 1]) >> 8);
+            D_005144E0[0].a = 0xFF;
+            D_005144E0[1].a = 0xFF;
+
+            FUN_002fbd78(D_005144E0, 2, 0, 1);
+        }
+    }
+
+    FUN_00175198(10, 0);
+    FUN_00175198(4, 1);
+    FUN_00175198(6, 1);
+}
+
+extern "C" void FUN_0027c418(void) {
+    CCoronas::Render();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027c418);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -655,4 +1059,173 @@ extern "C" void FUN_0027cfb8(void) {
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027cfb8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCoronas::RenderSunReflection() {
+    const CVectorPad& sunDir = D_00486838->m_vecDir[D_00486838->m_nCurrentStoredValue];
+    if (sunDir.z <= -0.05f) {
+        return;
+    }
+
+    f32 dz = sunDir.z - 0.25f;
+    if (dz < 0.0f) dz = -dz;
+    f32 intensity = (0.3f - dz) * 3.333f *
+        (1.0f - D_004CD2C8) *
+        (1.0f - D_004CD14C) *
+        (1.0f - D_004CD2A4);
+    if (intensity <= 0.0f) {
+        return;
+    }
+
+    intensity *= 0.25f;
+    u8 r = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaRed + D_00486838->m_nCurrentSunCoreRed) * intensity);
+    u8 g = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaGreen + D_00486838->m_nCurrentSunCoreGreen) * intensity);
+    u8 b = (u8)(s32)((f32)(D_00486838->m_nCurrentSunCoronaBlue + D_00486838->m_nCurrentSunCoreBlue) * intensity);
+
+    CVectorPad sunPos(
+        sunDir.x * 40.0f + D_006F44D0.m_matrix.pos.x,
+        sunDir.y * 40.0f + D_006F44D0.m_matrix.pos.y,
+        D_004CD2A4 * 0.5f + 6.1f);
+
+    CVectorPad dir = D_00486838->m_vecDir[D_00486838->m_nCurrentStoredValue];
+    dir.z = 0.0f;
+    f32 lenSq = dir.x * dir.x + dir.y * dir.y;
+    if (lenSq <= 0.0f) {
+        dir.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / CVectorSqrt(lenSq);
+        dir.x *= inv;
+        dir.y *= inv;
+    }
+
+    f32 zOff = 0.3f;
+    D_0070CE54 = 0;
+    s32 base = D_0070CE54;
+    D_0070C650[0] = (u16)(base + 2);
+    D_0070C650[1] = (u16)(base + 1);
+    D_0070C650[2] = (u16)base;
+    D_0070C650[3] = (u16)(base + 2);
+    D_0070C650[4] = (u16)(base + 3);
+    D_0070C650[5] = (u16)(base + 1);
+
+    f32 sideY30 = dir.y * 30.0f;
+    f32 sideX30 = dir.x * 30.0f;
+    f32 fwdX60 = sunPos.x + dir.x * 60.0f;
+    f32 fwdY60 = sunPos.y + dir.y * 60.0f;
+    f32 initialZ = sunPos.z + 0.3f;
+
+    D_00709650[0].x = sunPos.x + sideY30;
+    D_00709650[0].y = sunPos.y - sideX30;
+    D_00709650[0].z = initialZ;
+    D_00709650[0].u = 0.0f;
+    D_00709650[0].v = 1.0f;
+    D_00709650[0].r = r;
+    D_00709650[0].g = g;
+    D_00709650[0].b = b;
+    D_00709650[0].a = 0xFF;
+
+    D_00709650[1].x = sunPos.x - sideY30;
+    D_00709650[1].y = sunPos.y + sideX30;
+    D_00709650[1].z = initialZ;
+    D_00709650[1].u = 1.0f;
+    D_00709650[1].v = 1.0f;
+    D_00709650[1].r = r;
+    D_00709650[1].g = g;
+    D_00709650[1].b = b;
+    D_00709650[1].a = 0xFF;
+
+    D_00709650[2].x = fwdX60 + sideY30;
+    D_00709650[2].y = fwdY60 - sideX30;
+    D_00709650[2].z = initialZ;
+    D_00709650[2].u = 0.0f;
+    D_00709650[2].v = 0.5f;
+    D_00709650[2].r = r;
+    D_00709650[2].g = g;
+    D_00709650[2].b = b;
+    D_00709650[2].a = 0xFF;
+
+    D_00709650[3].x = fwdX60 - sideY30;
+    D_00709650[3].y = fwdY60 + sideX30;
+    D_00709650[3].z = initialZ;
+    D_00709650[3].u = 1.0f;
+    D_00709650[3].v = 0.5f;
+    D_00709650[3].r = r;
+    D_00709650[3].g = g;
+    D_00709650[3].b = b;
+    D_00709650[3].a = 0xFF;
+
+    D_0070CE50 = 6;
+    D_0070CE54 = 4;
+
+    for (s32 i = 0; i < 20; i++) {
+        s32 idx = D_0070CE50;
+        u16 vtx = (u16)D_0070CE54;
+        D_0070C650[idx + 0] = vtx;
+        D_0070C650[idx + 1] = vtx - 1;
+        D_0070C650[idx + 2] = vtx - 2;
+        D_0070C650[idx + 3] = vtx;
+        D_0070C650[idx + 4] = vtx + 1;
+        D_0070C650[idx + 5] = vtx - 1;
+
+        f32 fwdLen = (f32)(i * 72 + 60);
+        f32 wave = FUN_0044a2d0((f32)((D_004CD104 + i * 900) & 0x7FF) * 0.0030679617f);
+        f32 sideLen = (f32)((i * 970) / 20 + 30) + wave * 10.0f;
+        if (zOff > 0.0f) {
+            zOff -= 0.05f;
+        }
+
+        s32 v = D_0070CE54;
+        D_00709650[v + 0].x = sunPos.x + fwdLen * dir.x + sideLen * dir.y;
+        D_00709650[v + 0].y = sunPos.y + fwdLen * dir.y - sideLen * dir.x;
+        D_00709650[v + 0].z = sunPos.z + zOff;
+        D_00709650[v + 0].u = 0.0f;
+        D_00709650[v + 0].v = 0.5f;
+        D_00709650[v + 0].r = r;
+        D_00709650[v + 0].g = g;
+        D_00709650[v + 0].b = b;
+        D_00709650[v + 0].a = 0xFF;
+
+        D_00709650[v + 1].x = sunPos.x + fwdLen * dir.x - sideLen * dir.y;
+        D_00709650[v + 1].y = sunPos.y + fwdLen * dir.y + sideLen * dir.x;
+        D_00709650[v + 1].z = sunPos.z + zOff;
+        D_00709650[v + 1].u = 1.0f;
+        D_00709650[v + 1].v = 0.5f;
+        D_00709650[v + 1].r = r;
+        D_00709650[v + 1].g = g;
+        D_00709650[v + 1].b = b;
+        D_00709650[v + 1].a = 0xFF;
+
+        D_0070CE50 += 6;
+        D_0070CE54 += 2;
+    }
+
+    FUN_00175198(6, 0);
+    FUN_00175198(4, 1);
+    FUN_00175198(0xB, 0);
+    FUN_00175198(0xD, 1);
+    FUN_00175198(8, 2);
+    FUN_00175198(9, 2);
+    FUN_00175198(10, 1);
+    FUN_00175198(1, *(s32*)D_00487758[4]);
+
+    if (FUN_002fbfa8(D_00709650, D_0070CE54, 0, 1) != 0) {
+        FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+        FUN_002fc1f0();
+    }
+
+    FUN_00175198(6, 1);
+    FUN_00175198(4, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_00175198(0xB, 0);
+    FUN_00175198(10, 0);
+    D_0070CE50 = 0;
+    D_0070CE54 = 0;
+}
+
+extern "C" void FUN_0027d488(void) {
+    CCoronas::RenderSunReflection();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027d488);
+#endif

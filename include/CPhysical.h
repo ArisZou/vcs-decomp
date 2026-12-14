@@ -26,7 +26,14 @@ public:
     f32 m_fAirResistance;                       // 0xDC
     f32 m_fElasticity;                          // 0xE0
     CEntryInfoNode* m_pEntryInfoList;           // 0xE4
-    u64 m_nPhysicalFlags;                       // 0xE8 (64-bit flags + movingListNode? check!)
+    union {
+        u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags + movingListNode? check!)
+        struct {
+            u64 m_nPhysicalFlagsPad0_46 : 47;
+            u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47
+            u64 m_nPhysicalFlagsPad48_63 : 16;
+        };
+    };
     CEntity* m_aCollisionRecords[PHYSICAL_MAX_COLLISIONRECORDS]; // 0xF0..0x107
     f32 m_fDistanceTravelled;                   // 0x108
     f32 m_fDamageImpulse;                       // 0x10C

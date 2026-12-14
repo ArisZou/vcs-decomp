@@ -30,8 +30,11 @@ struct CRegisteredCorona {
     u64 sightClear : 1;         // 0x48 bit 4
     u64 useNearDist : 1;        // 0x48 bit 5
     u64 renderReflection : 1;   // 0x48 bit 6
-    u64 flagsPad : 57;          // 0x48 bits 7..63
-    u8 unk50[0x24];             // 0x50..0x73
+    s16 prevX[6];               // 0x4A..0x55
+    s16 prevY[6];               // 0x56..0x61
+    u8 prevRed[6];              // 0x62..0x67
+    u8 prevGreen[6];            // 0x68..0x6D
+    u8 prevBlue[6];             // 0x6E..0x73
     u32 hasValue[6];            // 0x74..0x8B
     u32 unk8C;                  // 0x8C..0x8F
 
@@ -47,7 +50,9 @@ public:
 
     static void Init();
     static void Update();
+    static void Render();
     static void RenderReflections();
+    static void RenderSunReflection();
     static void RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
         u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
