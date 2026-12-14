@@ -201,8 +201,8 @@ CObject::~CObject() {
     }
     FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, this));
     if (m_nRefModelIndex != -1) {
-        CBaseModelInfo* modelInfo = (m_nRefModelIndex < D_004CD10C)
-            ? (CBaseModelInfo*)D_00486518[m_nRefModelIndex]
+        CBaseModelInfo* modelInfo = (m_nRefModelIndex < CModelInfo::ms_numModelInfos)
+            ? CModelInfo::ms_modelInfoPtrs[m_nRefModelIndex]
             : NULL;
         modelInfo->RemoveRef();
     }
