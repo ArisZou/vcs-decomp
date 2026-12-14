@@ -124,8 +124,18 @@ void FUN_00108ff0(void) {
     D_00488308 = idx + 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00109070);
+void FUN_00109070(void) {
+    FUN_002d0fa0(3, 0xffffffff, 0);
+    s32 idx = D_00488308;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x58003;
+    D_00729510[idx + 1].reg = 0x48;
+    D_00729510[idx + 1].val = 0x58003;
+    D_00488308 = idx + 2;
+    FUN_002f7908();
+}
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_001090f8);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_001091d0);
