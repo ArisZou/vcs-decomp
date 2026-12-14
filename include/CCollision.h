@@ -99,6 +99,9 @@ struct CColModel {
 class CCollision {
 public:
     static f32 DistToLine(const CVector* l0, const CVector* l1, const CVector* point);
+    static bool TestLineSphere(const CColLine& line, const CColSphere& sph);
+    static bool ProcessSphereSphere(const CColSphere& s1, const CColSphere& s2, CColPoint& point, f32& minDistSq);
+    static bool ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& point, f32& minDist);
 };
 
 #endif /* CCOLLISION_H */

@@ -25,6 +25,121 @@ f32 CCollision::DistToLine(const CVector* l0, const CVector* l1, const CVector* 
     }
     return CVectorSqrt(distSqr);
 }
+
+bool CCollision::TestLineSphere(const CColLine& line, const CColSphere& sph) {
+    CVector v01;
+    v01.x = line.m_vecEnd.x - line.m_vecStart.x;
+    v01.y = line.m_vecEnd.y - line.m_vecStart.y;
+    v01.z = line.m_vecEnd.z - line.m_vecStart.z;
+
+    CVector v0c;
+    v0c.x = sph.m_vecCenter.x - line.m_vecStart.x;
+    v0c.y = sph.m_vecCenter.y - line.m_vecStart.y;
+    v0c.z = sph.m_vecCenter.z - line.m_vecStart.z;
+
+    f32 lineLen = v01.Magnitude();
+    f32 linesq = lineLen * lineLen;
+    f32 projline = -2.0f * DotProduct(v0c, v01);
+    f32 dotStart = sph.m_vecCenter.x * line.m_vecStart.x + sph.m_vecCenter.y * line.m_vecStart.y + sph.m_vecCenter.z * line.m_vecStart.z;
+    f32 startSqr = line.m_vecStart.x * line.m_vecStart.x + line.m_vecStart.y * line.m_vecStart.y + line.m_vecStart.z * line.m_vecStart.z;
+    f32 centerSqr = sph.m_vecCenter.MagnitudeSqr();
+    f32 tansq = 4.0f * linesq * ((centerSqr + startSqr) - 2.0f * dotStart - sph.m_fRadius * sph.m_fRadius);
+    f32 diffsq = projline * projline - tansq;
+    if (diffsq < 0.0f) {
+        return false;
+    }
+    f32 f = (-projline - CVectorSqrt(diffsq)) / (2.0f * linesq);
+    return f >= 0.0f && f <= 1.0f;
+}
+
+bool CCollision::ProcessSphereSphere(const CColSphere& s1, const CColSphere& s2, CColPoint& point, f32& minDistSq) {
+    CVector dist = s1.m_vecCenter - s2.m_vecCenter;
+    if (dist.x == 0.0f && dist.y == 0.0f && dist.z == 0.0f) {
+        return false;
+    }
+    f32 distSq = dist.MagnitudeSqr();
+    f32 len = CVectorSqrt(distSq);
+    f32 d = len - s2.m_fRadius;
+    f32 depth = s1.m_fRadius - d;
+    if (d < 0.0f) {
+        d = 0.0f;
+    }
+    if (d * d < minDistSq && d < s1.m_fRadius) {
+        if (distSq <= 0.0f) {
+            dist.x = 1.0f;
+        } else {
+            f32 invLen = 1.0f / len;
+            dist.x *= invLen;
+            dist.y *= invLen;
+            dist.z *= invLen;
+        }
+        point.m_vecPosition.x = s1.m_vecCenter.x - d * dist.x;
+        point.m_vecPosition.y = s1.m_vecCenter.y - d * dist.y;
+        point.m_vecPosition.z = s1.m_vecCenter.z - d * dist.z;
+        point.m_vecNormal.x = dist.x;
+        point.m_vecNormal.y = dist.y;
+        point.m_vecNormal.z = dist.z;
+        point.m_nSurfaceTypeA = s1.m_nSurface;
+        point.m_nPieceTypeA = s1.m_nPiece;
+        point.m_nSurfaceTypeB = s2.m_nSurface;
+        point.m_nPieceTypeB = s2.m_nPiece;
+        point.m_fDepth = depth;
+        minDistSq = d * d;
+        return true;
+    }
+    return false;
+}
+
+bool CCollision::ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& point, f32& minDist) {
+    CVector v01;
+    v01.x = line.m_vecEnd.x - line.m_vecStart.x;
+    v01.y = line.m_vecEnd.y - line.m_vecStart.y;
+    v01.z = line.m_vecEnd.z - line.m_vecStart.z;
+
+    CVector v0c;
+    v0c.x = sphere.m_vecCenter.x - line.m_vecStart.x;
+    v0c.y = sphere.m_vecCenter.y - line.m_vecStart.y;
+    v0c.z = sphere.m_vecCenter.z - line.m_vecStart.z;
+
+    f32 linesq = v01.MagnitudeSqr();
+    f32 projline = DotProduct(v0c, v01);
+    f32 tansq = (v0c.MagnitudeSqr() - sphere.m_fRadius * sphere.m_fRadius) * linesq;
+    f32 diffsq = (-projline) * (-projline) - tansq;
+    if (diffsq < 0.0f) {
+        return false;
+    }
+    f32 t = (projline - CVectorSqrt(diffsq)) / linesq;
+    if (t < 0.0f || t > 1.0f || t >= minDist) {
+        return false;
+    }
+    CVector pos;
+    pos.x = line.m_vecStart.x + t * v01.x;
+    pos.y = line.m_vecStart.y + t * v01.y;
+    pos.z = line.m_vecStart.z + t * v01.z;
+
+    CVector norm = pos - sphere.m_vecCenter;
+    f32 normSq = norm.MagnitudeSqr();
+    if (normSq <= 0.0f) {
+        norm.x = 1.0f;
+    } else {
+        f32 invLen = 1.0f / CVectorSqrt(normSq);
+        norm.x *= invLen;
+        norm.y *= invLen;
+        norm.z *= invLen;
+    }
+    point.m_vecPosition.x = pos.x;
+    point.m_vecPosition.y = pos.y;
+    point.m_vecPosition.z = pos.z;
+    point.m_vecNormal.x = norm.x;
+    point.m_vecNormal.y = norm.y;
+    point.m_vecNormal.z = norm.z;
+    point.m_nSurfaceTypeA = 0;
+    point.m_nPieceTypeA = 0;
+    point.m_nSurfaceTypeB = sphere.m_nSurface;
+    point.m_nPieceTypeB = sphere.m_nPiece;
+    minDist = t;
+    return true;
+}
 #endif
 
 extern "C" {
@@ -150,13 +265,27 @@ extern "C" {
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00128F58);
 
+#ifdef NON_MATCHING
+    // CCollision::ProcessSphereSphere — logic-verified against SLUS_215.90
+    s32 FUN_00128f60(const CColSphere* s1, const CColSphere* s2, CColPoint* point, f32* minDistSq) {
+        return CCollision::ProcessSphereSphere(*s1, *s2, *point, *minDistSq) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128f60);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129150);
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00129D68);
 
+#ifdef NON_MATCHING
+    // CCollision::TestLineSphere — logic-verified against SLUS_215.90
+    s32 FUN_00129d70(const CColLine* line, const CColSphere* sphere) {
+        return CCollision::TestLineSphere(*line, *sphere) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129d70);
+#endif
 
 #ifdef NON_MATCHING
     // CCollision::DistToLine — logic-verified against SLUS_215.90
@@ -167,7 +296,14 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129ef0);
 #endif
 
+#ifdef NON_MATCHING
+    // CCollision::ProcessLineSphere — logic-verified against SLUS_215.90
+    s32 FUN_0012a038(const CColLine* line, const CColSphere* sphere, CColPoint* point, f32* minDist) {
+        return CCollision::ProcessLineSphere(*line, *sphere, *point, *minDist) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a038);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a278);
 
