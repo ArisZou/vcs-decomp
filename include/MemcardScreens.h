@@ -33,4 +33,10 @@ struct MemcardList {
     MemcardListIter end() { return MemcardListIter(head); }
 };
 
+struct MemcardVehicleSlot {
+    u8 pad00[0x354];
+    s32 type;
+    u8 pad358[0x8C0 - 0x358];
+};
+
 #endif /* MEMCARDSCREENS_H */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CVector.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -11,9 +12,14 @@ extern "C" {
     void FUN_003c11b0(void);
 
     void FUN_003bc028(void* ped, s32 state, s16 a, s16 b);
+    void FUN_003bc148(void* ped, s32 state, CVectorPad* v);
+    void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v);
+    void FUN_003bc8f8(void* ped);
 
     void FUN_001d0820(void* ped);
+    void FUN_00219078(void* ped, s32 arg);
     void FUN_003bb408(void* ped);
+    void FUN_003bb670(void* ped, s32 arg);
     void FUN_00392c18(void* ped, s16 a, s16 b);
 }
 
@@ -95,12 +101,44 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc148);
 
-INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc6c8);
+void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
+    if (state == 0x27 || state == 0x28 || state == 0x2B || state == 0x2C || state == 0x2D || state == 0x35) {
+        FUN_001d0820(ped);
+        CVectorPad tmp = *v;
+        FUN_003bc148(ped, state, &tmp);
+        *(f32*)((u8*)ped + 0x2A0) = val;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc778);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (v0 vs a2 register diff at 0x480 load only)
+void FUN_003bc8f8(void* ped) {
+    u8* p = (u8*)ped;
+    if (*(s32*)(p + 0x8A4) == 0) {
+        return;
+    }
+    if (*(s32*)(p + 0x8A4) != 0x10 && *(s32*)(p + 0x8A4) != 0x12 &&
+        *(s32*)(p + 0x8A4) != 0x11 && *(s32*)(p + 0x8C4) != 0x3B) {
+        FUN_00219078(ped, 0);
+    }
+    if (*(s32*)(p + 0x8A4) == 7) {
+        *(s32*)(p + 0x8A4) = 0;
+        if (*(s32*)(p + 0x480) != 0) {
+            FUN_003bb670(ped, 0x10);
+        }
+    } else {
+        *(s32*)(p + 0x8A4) = *(s32*)(p + 0x280);
+        *(s32*)(p + 0x280) = 0;
+    }
+    *(u64*)(p + 0x1C8) &= 0xFFFFFF7FFFFFFFFFULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc8f8);
+#endif
 
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc9a8);
 
 s32 FUN_003c1168(void* ped, s32 arg1, s32 arg2) {

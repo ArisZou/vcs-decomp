@@ -2,6 +2,7 @@
 #include "GsRegPair.h"
 #include "MemcardScreens.h"
 #include "CRGBA.h"
+#include "CPool.h"
 
 extern "C" {
 
@@ -15,12 +16,14 @@ extern s32 D_004818BC;
 extern s32 D_004818B8;
 extern s32 D_00488308;
 extern u8  D_004818AC;
+extern CPool* D_00487A98;
 extern GsRegPair D_00729510[];
 
 void* FUN_001073f8(void* self);
 void  FUN_00107480(void* self);
 void* FUN_00107720(void* self);
 void  FUN_00107880(void* self);
+void  FUN_00108f38(void* self);
 s32   FUN_00109368(void* self);
 void  FUN_00410608(void);
 void  FUN_00410648(void);
@@ -33,6 +36,9 @@ void  FUN_002d10b0(u64 a);
 void  FUN_002f7908(void);
 void* FUN_0046fc98(s32 size);
 void  FUN_004714e8(void* list);
+void  FUN_0026ff38(void);
+void  FUN_002289a0(void);
+void  FUN_0019ed50(void* boat);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107500);
 
@@ -187,7 +193,7 @@ void FUN_00108f30(void* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay-slot scheduling on FUN_002d10b0 only)
-void FUN_00108f38(void) {
+void FUN_00108f38(void* self) {
     FUN_002d0fa0(3, 0xff000000, 1);
     D_00729510[D_00488308].reg = 0x47;
     D_00729510[D_00488308].val = 0x30003;
@@ -223,8 +229,24 @@ void FUN_00109070(void) {
     FUN_002f7908();
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (v0 vs v1 register allocation on pool->m_nSize only)
+void FUN_001090f8(void* self) {
+    FUN_0026ff38();
+    FUN_002289a0();
+    FUN_00108f38(self);
+    CPool* pool = D_00487A98;
+    for (s32 i = 0; i < pool->m_nSize; i++) {
+        MemcardVehicleSlot* veh = pool->GetSlot<MemcardVehicleSlot>(i);
+        if (veh != NULL && veh->type == 1) {
+            FUN_0019ed50(veh);
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_001090f8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_001091d0);
 
