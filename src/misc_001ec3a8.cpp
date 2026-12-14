@@ -90,7 +90,21 @@ INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec780);
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec7c8);
 
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec878);
+void FUN_001ec878(CStream* s, u32 bytes) {
+    if (s->m_nState == 0) {
+        u32 rem = 0x28 - s->m_nHeaderOffset;
+        u32 take = (rem < bytes) ? rem : bytes;
+        u32 off = s->m_nHeaderOffset + take;
+        s->m_nHeaderOffset = off;
+        if (off >= 0x28) {
+            s->m_nState = 1;
+        }
+        bytes -= take;
+    }
+    s->m_nReadOffset = (s32)(s->m_nReadOffset + bytes) % s->m_nLength;
+    s->m_nConsumed += bytes;
+    s->m_nTotalRead += bytes;
+}
 
 s32 FUN_001ec8f8(CStream* s) {
     return !(s->m_nPlayPos < s->m_nSize);

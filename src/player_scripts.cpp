@@ -16,6 +16,8 @@ extern "C" {
     extern u8 D_00711E50[];
     extern tUsedObject D_0072A990[];
     extern ScriptParam D_0050DEF8[];
+    extern s32 D_004CD10C;
+    extern void** D_00486518;
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, void* params);
     void FUN_003cbf08(s32 model);
@@ -202,7 +204,18 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c088);
 #endif
 
+#ifdef NON_MATCHING
+    // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
+    s32 FUN_0012c0f8(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 idx = D_0050DEF8[0].i;
+        void* mi = (idx < D_004CD10C) ? D_00486518[idx] : NULL;
+        script->UpdateCompareFlag(mi != NULL);
+        return 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c0f8);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012c1e0);
 }
