@@ -5,6 +5,12 @@ struct CPlaneManager {
     u8* m_apPlanes[3]; // 0x00
 };
 
+static inline f32 sqrtf_ee(f32 x) {
+    f32 res;
+    __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
 extern "C" {
     extern void* D_004901C8;
     extern s32 D_004CD10C;

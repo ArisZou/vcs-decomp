@@ -378,21 +378,6 @@ extern "C" void FUN_002921d8(void) {
         }
     }
 }
-
-extern "C" s32 FUN_00292440(s32 cam, f32* outZ) {
-    CEntity* target = *(CEntity**)(cam + 0x70);
-    if (target == 0) {
-        return 0;
-    }
-    s16 mi = target->m_nModelIndex;
-    s32 modelInfo = (mi < D_004CD10C) ? *(s32*)(mi * 4 + D_00486518) : 0;
-    s32 colModel = *(s32*)(modelInfo + 0x44);
-    if (colModel != 0) {
-        *outZ = *(f32*)(colModel + 0x1C);
-        return 1;
-    }
-    return 0;
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002921d8);
 #endif
@@ -655,7 +640,7 @@ extern "C" void FUN_00296618(f32 a0, u8* cam, CVector4* targetPos) {
 
         CVector4 src = *(CVector4*)(cam + 0x20);
         FUN_00371a98(*(f32*)(cam + 0x134), D_006F44D0, &src, cam + 0x1A0, cam + 0x20);
-        *(CVector4*)(cam + 0x10) = MakeVec4(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
+        *(CVector4*)(cam + 0x10) = CVector4(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
         *(s32*)(cam + 0xAC) = 0;
         FUN_002924a0(cam);
     }
