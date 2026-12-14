@@ -448,7 +448,7 @@ extern "C" {
     void FUN_0044fa80(s32);
     s32 FUN_0044fbf0(s32, s32, s32);
     s32 FUN_0044fd08(s32, s32, s32);
-    void FUN_0044fe80(s32, void*, void*);
+    s32 FUN_0044fe80(s32, void*, void*);
     void FUN_0044ffa0(s32, s32, void*, void*, void*);
     s32 FUN_00450120(s32, s32, const void*, s32, s32, void*);
     s32 FUN_00450300(s32, s32, const void*, s32);
@@ -636,6 +636,8 @@ extern "C" {
     void FUN_002788e0(void* a0, s32 res, s32 done);
     void FUN_00278c68(void);
     void FUN_00278e08(void* a0, s32 res, s32 done);
+    s32 FUN_00272480(u32 ch, s32 timeout);
+    s32 FUN_00278f48(s32 a0, s32 a1, s32* a2);
     void FUN_00279170(s32 a0, s32 a1);
     void FUN_002791b0(void);
 }
@@ -1476,11 +1478,40 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002723e8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (handwritten Sony PS2 SDK sceDmaSync)
+s32 FUN_00272480(u32 ch, s32 timeout) {
+    volatile u32* chcr = D_00487588[ch];
+    __asm__ volatile("sync\n\tsync.p");
+    u32 count = (u32)(timeout - 1);
+    while ((*chcr & 0x100) != 0) {
+        do {
+            u32 low = count & 0x7F;
+            count--;
+            if (low == 0) {
+                break;
+            }
+            if (count == 0) {
+                goto done;
+            }
+        } while (true);
+    }
+done:
+    REG_DMAC_PCR = 1 << (ch & 0x1F);
+    if (count == 0) {
+        return 0;
+    }
+    while ((*chcr & 0x100) != 0) {
+    }
+    return 1;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00272470);
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00272480);
+#endif
 
 #ifdef NON_MATCHING
 void* FUN_00272510(const void* path, const char* mode) {
@@ -3689,11 +3720,79 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00278e08);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (jump table in rodata; splat split func_00278EF0/func_00279148)
+s32 FUN_00278f48(s32 a0, s32 a1, s32* a2) {
+    s32 sp0 = -1;
+    s32 sp4 = -1;
+    s32 syncRes = FUN_0044fe80(1, &sp0, &sp4);
+    if (syncRes == 1) {
+        D_00487744 = sp4;
+    }
+
+    switch (D_00487724) {
+    case 0:
+        if (D_0048772C == -1) {
+            FUN_0044ffa0(a0, a1, &D_00487738, &(&D_00487738)[1], &(&D_00487738)[2]);
+        }
+        break;
+    case 1:
+        if (syncRes == -1) {
+            if (D_00487738 == 2) {
+                D_00487724 = D_0048772C;
+                D_0048772C = syncRes;
+            } else {
+                FUN_00277e00();
+                return -1;
+            }
+        }
+        break;
+    case 2:
+        FUN_00277f58((void*)sp0, sp4, syncRes);
+        break;
+    case 3:
+        FUN_00278218((void*)sp0, sp4, syncRes);
+        break;
+    case 4:
+        FUN_00278128((void*)sp0, sp4, syncRes);
+        break;
+    case 5:
+        FUN_00278008((void*)sp0, sp4, syncRes);
+        break;
+    case 6:
+        FUN_00278490((void*)sp0, sp4, syncRes);
+        break;
+    case 7:
+        FUN_00278310((void*)sp0, sp4, syncRes);
+        break;
+    case 8:
+        FUN_002786f0((void*)sp0, sp4, syncRes);
+        break;
+    case 9:
+        FUN_00278e08((void*)sp0, sp4, syncRes);
+        break;
+    case 10:
+        FUN_00278c68();
+        break;
+    case 11:
+        FUN_002788e0((void*)sp0, sp4, syncRes);
+        break;
+    }
+
+    if (a2 != NULL) {
+        a2[0] = D_00487738;
+        a2[1] = (&D_00487738)[1];
+        a2[2] = (&D_00487738)[2];
+    }
+    return D_00487724;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00278EF0);
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00279148);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00279170(s32 a0, s32 a1) {

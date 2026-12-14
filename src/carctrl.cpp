@@ -111,6 +111,13 @@ void FUN_003562c0(u8* phys, CVector* speed);
 void FUN_002d1230(s32 a, u8* ap);
 f32 FUN_00443ae8(u32 t);
 s32 FUN_00435fb8(u8* veh, s32 a, s32 b, s32 c);
+void FUN_004361a8(u8* veh, s32 slot, u16* outNode);
+void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode);
+s32 FUN_00437408(u8* veh, s32 slot, s16* outNode);
+void FUN_002d1a20(u8* ap, void* node, u8* veh, s32 c);
+void FUN_002d1370(u8* ap);
+void FUN_002d17e8(u8* ap);
+void FUN_0047fcc8(u8* ap);
 u32 FUN_0047fc60(u8* ap);
 void FUN_00434178(u8* veh);
 void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
@@ -1923,9 +1930,78 @@ void FUN_00435e38(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, f
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435e38);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (jump table in rodata & split tail func_0043615C)
+struct CCarCtrlNodeAddr {
+    u16 a;
+    u16 b;
+    u16 c;
+};
+
+s32 FUN_00435fb8(u8* veh, s32 a, s32 b, s32 c) {
+    s32 ret = 0;
+    CCarCtrlNodeAddr node;
+    node.a = 0;
+    node.b = 0;
+    node.c = 0;
+
+    *(u8*)(veh + 0x218) = (*(u16*)(*(s16*)(veh + 0x1AC) * 10 + (u8*)D_00487490[0] + 8) >> 10) & 3;
+
+    if (c == 0) {
+        s8 mission = *(s8*)(veh + 0x215);
+        switch (mission) {
+        case 2:
+        case 4: {
+            CVector pos1, pos2;
+            FUN_0024a150(&pos1);
+            FUN_0024a150(&pos2);
+            FUN_00436b88(pos1.x, pos2.y, veh, a, &node.a);
+            break;
+        }
+        case 8:
+        case 12:
+            ret = FUN_00437408(veh, a, (s16*)&node.a);
+            break;
+        case 15:
+        case 17: {
+            u8* target = *(u8**)(veh + 0x1B8);
+            if (target != NULL) {
+                FUN_00436b88(*(f32*)(target + 0x30), *(f32*)(target + 0x34), veh, a, &node.a);
+            }
+            break;
+        }
+        default:
+            FUN_004361a8(veh, a, &node.a);
+            break;
+        }
+    } else {
+        ret = FUN_00437408(veh, a, (s16*)&node.a);
+    }
+
+    if (b < 3) {
+        if (b > 0) {
+            u8* ap = veh + 0x180;
+            FUN_002d1370(ap);
+            *(CCarCtrlNodeAddr*)(veh + 0x1B2) = node;
+            FUN_002d17e8(ap);
+            FUN_0047fcc8(ap);
+        } else if (b == 0) {
+            FUN_002d1a20(veh + 0x180, &node, veh, c);
+        }
+    } else if (b == 3) {
+        u8* ap = veh + 0x180;
+        *(CCarCtrlNodeAddr*)(veh + 0x1B2) = node;
+        FUN_002d17e8(ap);
+        FUN_0047fcc8(ap);
+    }
+
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435fb8);
 
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043615C);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_004361a8(u8* veh, s32 slot, u16* outNode) {

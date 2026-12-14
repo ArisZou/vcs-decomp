@@ -1081,7 +1081,40 @@ s32 FUN_00258d38(void* a, s16 b, s16 c) {
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258d38);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (jump table in rodata)
+s32 FUN_00258e60(void* a, s32 b, s32 c) {
+    if (b == -1) {
+        return 0;
+    }
+    if (c == 0x31) {
+        if (b >= 0) {
+            if (b < 0xC) {
+                return 1;
+            }
+            if (b < 0x31) {
+                return 0;
+            }
+        }
+    } else if (c == 0x32) {
+        switch (b) {
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
+        case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23:
+        case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+        case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
+        case 44: case 45:
+            return 1;
+        case 40: case 41: case 42: case 43:
+        case 46: case 47: case 48:
+            return 0;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_00258e60);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00258ed0(u8* script, s32 opcode, u32* pIp) {

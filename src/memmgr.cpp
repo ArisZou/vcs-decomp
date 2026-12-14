@@ -63,13 +63,152 @@ extern "C" {
     void FUN_001ce8e0(void* self, s32 type);
     void FUN_00324950(void* dst, const char* name, void* obj, s32 size);
     void FUN_002e5740(u8* self);
+    void FUN_002e61f0(void);
+    void FUN_002e5f50(void* a, s32 b);
+    void FUN_001ceab0(s32 self);
+    void FUN_002258b8(void* mgr, s32 id);
+    u32* FUN_002bb658(void);
+    u32 FUN_002bc1a8(void* heap);
+    u32 FUN_002bbb00(void* heap);
+    s32 FUN_002bc1c8(void* heap);
+    void FUN_0021dad8(s32 a);
+    void FUN_003cbe38(void);
+    void FUN_002bc268(void* heap);
+    s32 FUN_00106dc0(const char* a);
+    void FUN_0045f378(char* dst, const char* fmt, ...);
+    void FUN_00106918(u32* heap, u32 size);
+    void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d);
+    void FUN_00106d70(const char* d, s32 x, s32 y);
+    void FUN_00106ef0(s32 self);
+
+    extern u32 D_0051F420[];
+    extern u32 D_0051C660[];
+    extern s32* D_0051F42C;
+    extern s32* D_0051F430;
+    extern const char D_004991B0[];
+    extern const char D_004991B8[];
+    extern const char D_004991C8[];
+    extern const char D_004991D8[];
+    extern const char D_004991F8[];
+    extern const char D_00499210[];
+    extern const char D_00499240[];
+    extern const char D_00499270[];
+    extern const char D_00499290[];
+    extern const char D_004992C0[];
+    extern const char D_004992E0[];
+    extern const char D_00499300[];
+    extern const char D_00499320[];
+    extern const char D_00499340[];
+    extern const char D_00499360[];
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (jump table in rodata; split tails func_00106C64/func_00106CC8)
+extern "C" void FUN_00106918(u32* heap, u32 size) {
+    char buf[512];
+    s32 frame = 0;
+
+    while (true) {
+        const char* heapName;
+        if (heap == FUN_002bb658()) {
+            heapName = D_004991B0;
+        } else if (heap == D_0051F420) {
+            heapName = D_004991B8;
+        } else {
+            heapName = D_004991C8;
+        }
+
+        FUN_00106ce0(0xFF, 0, 0, D_004991D8);
+        FUN_0045f378(buf, D_004991F8, size, heapName);
+        FUN_00106d70(buf, 8, 0x1E);
+
+        s32 x = 8;
+        s32 nextFrame = frame + 1;
+
+        u32* mainHeap = FUN_002bb658();
+        u32 mainTotal = *mainHeap >> 10;
+        u32 mainFree = FUN_002bc1a8(FUN_002bb658()) >> 10;
+        u32 mainLargest = FUN_002bbb00(FUN_002bb658()) >> 10;
+        FUN_0045f378(buf, D_00499210, mainTotal, mainFree, mainLargest);
+        FUN_00106d70(buf, 8, 0x32);
+
+        u32 streamTotal = D_0051F420[0] >> 10;
+        u32 streamFree = FUN_002bc1a8(D_0051F420) >> 10;
+        u32 streamLargest = FUN_002bbb00(D_0051F420) >> 10;
+        FUN_0045f378(buf, D_00499240, streamTotal, streamFree, streamLargest);
+        FUN_00106d70(buf, 8, 0x41);
+
+        s32 streamCount = FUN_002bc1c8(D_0051F420);
+        FUN_0045f378(buf, D_00499270, streamCount);
+        FUN_00106d70(buf, 8, 0x50);
+
+        u32 volTotal = D_0051C660[0] >> 10;
+        u32 volFree = FUN_002bc1a8(D_0051C660) >> 10;
+        u32 volLargest = FUN_002bbb00(D_0051C660) >> 10;
+        FUN_0045f378(buf, D_00499290, volTotal, volFree, volLargest);
+        FUN_00106d70(buf, 8, 0x5F);
+
+        FUN_003f40b0(0.5f);
+
+        s32 count = FUN_002bc1c8(D_0051F420);
+        s32* endBlock = D_0051F430;
+        if (count != 0 && D_0051F42C != NULL && D_0051F42C != endBlock) {
+            s32* block = D_0051F42C;
+            s32 y = 0x6E;
+            while (block != endBlock) {
+                s32 flags = block[1];
+                if (flags >= 0 && ((flags >> 28) & 1) == 0) {
+                    const char* fmt;
+                    s8 tag = *(s8*)((u8*)block + 10);
+                    switch (tag) {
+                    case 'm':
+                        fmt = D_00499320;
+                        break;
+                    case 'n':
+                        fmt = D_004992C0;
+                        break;
+                    case 'o':
+                        fmt = D_004992E0;
+                        break;
+                    case 't':
+                        fmt = D_00499300;
+                        break;
+                    case 'x':
+                        fmt = D_00499340;
+                        break;
+                    default:
+                        fmt = D_00499360;
+                        break;
+                    }
+                    FUN_0045f378(buf, fmt, block + 2, block[0] - 8);
+                    FUN_00106d70(buf, x, y);
+                    y += 10;
+                    if (y >= 0xFA) {
+                        y = 0x6E;
+                        x = 0xF0;
+                    }
+                }
+                block = (s32*)((u8*)block + block[0]);
+            }
+        }
+
+        frame = nextFrame;
+        FUN_0021dad8(1);
+        if (frame >= 4) {
+            FUN_003cbe38();
+            FUN_002bc268(heap);
+            FUN_00106dc0(NULL);
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106918);
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106C64);
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106CC8);
+#endif
 
 extern "C" void FUN_00106ce0(u8 a, u8 b, u8 c, const char* d) {
     FUN_0021cd20(a, b, c, a, b, c, 0xff);
@@ -119,10 +258,33 @@ extern "C" s32 FUN_00106dc0(const char* name) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00106ef0(s32 self) {
+    if (*(s32*)(self + 0x28) != 0) {
+        FUN_002e61f0();
+        FUN_002e5f50((void*)(self + 0x28), 2);
+        typedef void (*VtblFn30)(s32);
+        ((VtblFn30)*(u32*)(*(s32*)(self + 0x24) + 0x30))(self);
+        *(s32*)(self + 0x28) = 0;
+        FUN_001ceab0(self);
+        typedef s32 (*VtblFn28)(s32);
+        s32 id = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
+        if (id != -1) {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            s32 id2 = ((VtblFn28)*(u32*)(*(s32*)(self + 0x24) + 0x28))(self);
+            FUN_002258b8(D_0048F048, id2);
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memmgr", func_00106EE8);
 
 INCLUDE_ASM("asm/nonmatchings/memmgr", FUN_00106ef0);
+#endif
 
 extern "C" void* FUN_00106fa8(void) {
     FUN_0024ebb8();

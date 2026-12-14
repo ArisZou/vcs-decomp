@@ -385,8 +385,27 @@ INCLUDE_ASM("asm/nonmatchings/pad", FUN_002839d0);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/pad", func_00283B18);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (jump table in rodata & split tail func_00283B6C)
+s32 FUN_00283b20(u8* keyBuf, u8* cheatStr) {
+    static const s8 kCheatOffsets[12] = { -2, -5, -10, -1, -7, -6, -10, -11, -7, -9, -3, -8 };
+    for (u32 i = 0; ; i++) {
+        s8 ch = (s8)cheatStr[i];
+        if (ch == 0) {
+            return 0;
+        }
+        if (i >= 12) {
+            return 1;
+        }
+        if ((s8)keyBuf[i] != (s32)ch + kCheatOffsets[i]) {
+            return 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/pad", FUN_00283b20);
 INCLUDE_ASM("asm/nonmatchings/pad", func_00283B6C);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00283c60(u8* pad, u8 ch) {
