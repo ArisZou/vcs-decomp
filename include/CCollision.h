@@ -107,6 +107,7 @@ public:
     static bool TestLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane);
     static bool ProcessSphereSphere(const CColSphere& s1, const CColSphere& s2, CColPoint& point, f32& minDistSq);
     static bool ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& point, f32& minDist);
+    static bool ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& point, f32& mindist);
     static bool ProcessLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane, CColPoint& point, f32& mindist, CStoredCollPoly* poly = NULL);
 };
 

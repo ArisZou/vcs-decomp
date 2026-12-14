@@ -230,7 +230,7 @@ bool CCollision::TestLineBox(const CColLine& line, const CBox& box) {
     return false;
 }
 
-static inline void UnpackTriVert(CVector& out, const s16* verts, u16 byteOffset) {
+static inline void UnpackTriVert(CVectorPad& out, const s16* verts, u16 byteOffset) {
     const s16* v = (const s16*)((const u8*)verts + byteOffset);
     out.x = (f32)v[0] * (1.0f / 128.0f);
     out.y = (f32)v[1] * (1.0f / 128.0f);
@@ -239,7 +239,7 @@ static inline void UnpackTriVert(CVector& out, const s16* verts, u16 byteOffset)
 
 static inline bool TestLineTriangleCore(
     const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane,
-    CVector& outPos, CVector& outNormal, f32& outT, CVector& outVa, CVector& outVb, CVector& outVc) {
+    CVectorPad& outPos, CVectorPad& outNormal, f32& outT, CVectorPad& outVa, CVectorPad& outVb, CVectorPad& outVc) {
     outNormal.x = (f32)plane.normalX * (1.0f / 4096.0f);
     outNormal.y = (f32)plane.normalY * (1.0f / 4096.0f);
     outNormal.z = (f32)plane.normalZ * (1.0f / 4096.0f);
@@ -313,19 +313,13 @@ static inline bool TestLineTriangleCore(
 }
 
 bool CCollision::TestLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane) {
-    CVector pos, normal, va, vb, vc;
+    CVectorPad pos, normal, va, vb, vc;
     f32 t;
     return TestLineTriangleCore(line, verts, tri, plane, pos, normal, t, va, vb, vc);
 }
 
-static inline void CopyVecToPad(CVectorPad& dst, const CVector& src) {
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
-}
-
 bool CCollision::ProcessLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane, CColPoint& point, f32& mindist, CStoredCollPoly* poly) {
-    CVector pos, normal, va, vb, vc;
+    CVectorPad pos, normal, va, vb, vc;
     f32 t;
     if (!TestLineTriangleCore(line, verts, tri, plane, pos, normal, t, va, vb, vc)) {
         return false;
@@ -333,19 +327,135 @@ bool CCollision::ProcessLineTriangle(const CColLine& line, const s16* verts, con
     if (t >= mindist) {
         return false;
     }
-    CopyVecToPad(point.m_vecPosition, pos);
-    CopyVecToPad(point.m_vecNormal, normal);
+    point.m_vecPosition = pos;
+    point.m_vecNormal = normal;
     point.m_nSurfaceTypeA = 0;
     point.m_nPieceTypeA = 0;
     point.m_nSurfaceTypeB = tri.m_nSurface;
     point.m_nPieceTypeB = 0;
     mindist = t;
     if (poly != NULL) {
-        CopyVecToPad(poly->verts[0], va);
-        CopyVecToPad(poly->verts[1], vb);
-        CopyVecToPad(poly->verts[2], vc);
+        poly->verts[0] = va;
+        poly->verts[1] = vb;
+        poly->verts[2] = vc;
         poly->valid = 1;
     }
+    return true;
+}
+
+bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& point, f32& mindist) {
+    f32 mint = 1.0f;
+    f32 t, x, y, z;
+    CVectorPad p;
+    CVectorPad normal;
+
+    // Min x plane
+    if ((box.m_vecMin.x - line.m_vecEnd.x) * (box.m_vecMin.x - line.m_vecStart.x) < 0.0f) {
+        t = (box.m_vecMin.x - line.m_vecStart.x) / (line.m_vecEnd.x - line.m_vecStart.x);
+        y = line.m_vecStart.y + (line.m_vecEnd.y - line.m_vecStart.y) * t;
+        if (y > box.m_vecMin.y && y < box.m_vecMax.y) {
+            z = line.m_vecStart.z + (line.m_vecEnd.z - line.m_vecStart.z) * t;
+            if (z > box.m_vecMin.z && z < box.m_vecMax.z) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(box.m_vecMin.x, y, z);
+                    normal = CVectorPad(-1.0f, 0.0f, 0.0f);
+                }
+            }
+        }
+    }
+
+    // Max x plane
+    if ((line.m_vecEnd.x - box.m_vecMax.x) * (line.m_vecStart.x - box.m_vecMax.x) < 0.0f) {
+        t = (line.m_vecStart.x - box.m_vecMax.x) / (line.m_vecStart.x - line.m_vecEnd.x);
+        y = line.m_vecStart.y + (line.m_vecEnd.y - line.m_vecStart.y) * t;
+        if (y > box.m_vecMin.y && y < box.m_vecMax.y) {
+            z = line.m_vecStart.z + (line.m_vecEnd.z - line.m_vecStart.z) * t;
+            if (z > box.m_vecMin.z && z < box.m_vecMax.z) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(box.m_vecMax.x, y, z);
+                    normal = CVectorPad(1.0f, 0.0f, 0.0f);
+                }
+            }
+        }
+    }
+
+    // Min y plane
+    if ((box.m_vecMin.y - line.m_vecStart.y) * (box.m_vecMin.y - line.m_vecEnd.y) < 0.0f) {
+        t = (box.m_vecMin.y - line.m_vecStart.y) / (line.m_vecEnd.y - line.m_vecStart.y);
+        x = line.m_vecStart.x + (line.m_vecEnd.x - line.m_vecStart.x) * t;
+        if (x > box.m_vecMin.x && x < box.m_vecMax.x) {
+            z = line.m_vecStart.z + (line.m_vecEnd.z - line.m_vecStart.z) * t;
+            if (z > box.m_vecMin.z && z < box.m_vecMax.z) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(x, box.m_vecMin.y, z);
+                    normal = CVectorPad(0.0f, -1.0f, 0.0f);
+                }
+            }
+        }
+    }
+
+    // Max y plane
+    if ((line.m_vecStart.y - box.m_vecMax.y) * (line.m_vecEnd.y - box.m_vecMax.y) < 0.0f) {
+        t = (line.m_vecStart.y - box.m_vecMax.y) / (line.m_vecStart.y - line.m_vecEnd.y);
+        x = line.m_vecStart.x + (line.m_vecEnd.x - line.m_vecStart.x) * t;
+        if (x > box.m_vecMin.x && x < box.m_vecMax.x) {
+            z = line.m_vecStart.z + (line.m_vecEnd.z - line.m_vecStart.z) * t;
+            if (z > box.m_vecMin.z && z < box.m_vecMax.z) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(x, box.m_vecMax.y, z);
+                    normal = CVectorPad(0.0f, 1.0f, 0.0f);
+                }
+            }
+        }
+    }
+
+    // Min z plane
+    if ((box.m_vecMin.z - line.m_vecStart.z) * (box.m_vecMin.z - line.m_vecEnd.z) < 0.0f) {
+        t = (box.m_vecMin.z - line.m_vecStart.z) / (line.m_vecEnd.z - line.m_vecStart.z);
+        x = line.m_vecStart.x + (line.m_vecEnd.x - line.m_vecStart.x) * t;
+        if (x > box.m_vecMin.x && x < box.m_vecMax.x) {
+            y = line.m_vecStart.y + (line.m_vecEnd.y - line.m_vecStart.y) * t;
+            if (y > box.m_vecMin.y && y < box.m_vecMax.y) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(x, y, box.m_vecMin.z);
+                    normal = CVectorPad(0.0f, 0.0f, -1.0f);
+                }
+            }
+        }
+    }
+
+    // Max z plane
+    if ((line.m_vecStart.z - box.m_vecMax.z) * (line.m_vecEnd.z - box.m_vecMax.z) < 0.0f) {
+        t = (line.m_vecStart.z - box.m_vecMax.z) / (line.m_vecStart.z - line.m_vecEnd.z);
+        x = line.m_vecStart.x + (line.m_vecEnd.x - line.m_vecStart.x) * t;
+        if (x > box.m_vecMin.x && x < box.m_vecMax.x) {
+            y = line.m_vecStart.y + (line.m_vecEnd.y - line.m_vecStart.y) * t;
+            if (y > box.m_vecMin.y && y < box.m_vecMax.y) {
+                if (t < mint) {
+                    mint = t;
+                    p = CVectorPad(x, y, box.m_vecMax.z);
+                    normal = CVectorPad(0.0f, 0.0f, 1.0f);
+                }
+            }
+        }
+    }
+
+    if (mint >= mindist) {
+        return false;
+    }
+
+    point.m_vecPosition = p;
+    point.m_vecNormal = normal;
+    point.m_nSurfaceTypeA = 0;
+    point.m_nPieceTypeA = 0;
+    point.m_nSurfaceTypeB = box.m_nSurface;
+    point.m_nPieceTypeB = box.m_nPiece;
+    mindist = mint;
     return true;
 }
 #endif
@@ -546,7 +656,14 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a6e0);
 #endif
 
+#ifdef NON_MATCHING
+    // CCollision::ProcessLineBox — logic-verified against SLUS_215.90
+    s32 FUN_0012a798(const CColLine* line, const CColBox* box, CColPoint* point, f32* minDist) {
+        return CCollision::ProcessLineBox(*line, *box, *point, *minDist) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a798);
+#endif
 
 #ifndef NON_MATCHING
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ae48);
