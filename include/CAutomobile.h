@@ -146,7 +146,10 @@ public:
     u16* m_pUnk2CC;                 // 0x2CC
     u8 m_pad2D0[0x80];              // 0x2D0..0x34F
     f32 m_fSteerInput;              // 0x350
-    u32 m_nUnk354;                  // 0x354
+    union {
+        u32 m_nUnk354;              // 0x354
+        s32 m_vehType;              // 0x354
+    };
     u32 m_nUnk358;                  // 0x358
     u8 m_pad35C[0x28];              // 0x35C..0x383
     void* m_pDriver;                // 0x384

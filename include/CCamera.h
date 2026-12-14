@@ -84,7 +84,10 @@ struct CCam {
     f32 Alpha;                          // 0x78
     f32 Beta;                           // 0x7C
     f32 m_fUnk80;                       // 0x80
-    u8 m_pad0084[0xA0 - 0x84];
+    s32 LookingBehind;                  // 0x84
+    s32 LookingLeft;                    // 0x88
+    s32 LookingRight;                   // 0x8C
+    u8 m_pad0090[0xA0 - 0x90];
     s32 m_bCamLookingAtVector;          // 0xA0
     u8 m_pad00A4[0xAC - 0xA4];
     s32 ResetStatics;                   // 0xAC

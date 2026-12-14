@@ -34,11 +34,19 @@ struct CRegisteredCorona {
     u8 unk50[0x24];             // 0x50..0x73
     u32 hasValue[6];            // 0x74..0x8B
     u32 unk8C;                  // 0x8C..0x8F
+
+    void Update();
 };
 
 class CCoronas {
 public:
+    enum {
+        SUN_CORE = 1,
+        SUN_CORONA = 2
+    };
+
     static void Init();
+    static void Update();
     static void RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
         u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
