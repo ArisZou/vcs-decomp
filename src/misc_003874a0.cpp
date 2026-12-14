@@ -36,7 +36,7 @@ extern "C" {
     void FUN_00476268(TiXmlCursor*);
 
     void FUN_003874f8(const TiXmlString*, TiXmlString*);
-    void FUN_003879c8(void*, void*);
+    void FUN_003879c8(TiXmlNode*, TiXmlNode*);
     TiXmlNode* FUN_00387a88(TiXmlNode*, TiXmlNode*);
     void FUN_00388140(TiXmlElement*, TiXmlElement*);
     s32 FUN_00388428(TiXmlDocument*, const char*, void*);

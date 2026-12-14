@@ -3711,7 +3711,7 @@ void FUN_002cf908(void* veh) {
         end.x += rx;
         end.y += ry;
         end.z += rz;
-        FUN_002cd5f8(veh, *(void**)(v + 0x384), &start, &end);
+        FUN_002cd5f8(veh, *(void**)(v + 0x384), (CVector*)&start, (CVector*)&end);
         FUN_002ce4a0(&start, &end, 0xF);
 
         start.x = fv[0] * -0.95f + fv[4] * 9.3f + fv[8] * 0.85f + fv[12];
@@ -3729,7 +3729,7 @@ void FUN_002cf908(void* veh) {
         end.x += rx;
         end.y += ry;
         end.z += rz;
-        FUN_002cd5f8(veh, *(void**)(v + 0x384), &start, &end);
+        FUN_002cd5f8(veh, *(void**)(v + 0x384), (CVector*)&start, (CVector*)&end);
         FUN_002ce4a0(&start, &end, 0xF);
 
         FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(v + 0x60), 0x37);

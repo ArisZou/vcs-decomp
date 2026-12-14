@@ -1499,8 +1499,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c358);
 #ifdef NON_MATCHING
 s32 FUN_0032c438(void* param_1) {
     s32 iVar5 = (s32)param_1;
-    FUN_00254b90(param_1, iVar5 + 0x10, 1, &D_0050DEF8);
-    void* lVar4 = FUN_00471788(D_00487A94, D_0050DEF8);
+    FUN_00254b90(param_1, iVar5 + 0x10, 1, D_0050DEF8);
+    void* lVar4 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     bool bVar2 = false;
     if (lVar4 != 0) {
         bVar2 = *(s32*)((s32)lVar4 + 0x8C4) == 0x11;
@@ -1531,8 +1531,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c438);
 #ifdef NON_MATCHING
 s32 FUN_0032c518(void* param_1) {
     s32 iVar8 = (s32)param_1;
-    FUN_00254b90(param_1, iVar8 + 0x10, 1, &D_0050DEF8);
-    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8);
+    FUN_00254b90(param_1, iVar8 + 0x10, 1, D_0050DEF8);
+    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     bool bVar2 = false;
     if (lVar6 != 0) {
         typedef s32 (*Fn70)(void*);
@@ -1573,8 +1573,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c518);
 #ifdef NON_MATCHING
 s32 FUN_0032c670(void* param_1) {
     s32 iVar8 = (s32)param_1;
-    FUN_00254b90(param_1, iVar8 + 0x10, 1, &D_0050DEF8);
-    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8);
+    FUN_00254b90(param_1, iVar8 + 0x10, 1, D_0050DEF8);
+    void* lVar6 = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     bool bVar2 = false;
     if (lVar6 != 0) {
         typedef s32 (*Fn70)(void*);

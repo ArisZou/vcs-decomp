@@ -91,6 +91,11 @@ extern "C" {
     extern s32 D_004CD480;
     extern s32 D_004CD558;
     extern u8 D_004E4910[];
+    extern u8 D_004E49CC[];
+    extern u8 D_004E49E0[];
+    extern u8 D_004E49E4[];
+    extern u8 D_004E49E8[];
+    extern u8 D_004E49EC[];
     extern u8 D_004EA740[];
     extern u8 D_004EA778;
     extern u8 D_0050C970[];
@@ -98,6 +103,7 @@ extern "C" {
     extern u8 D_0051D7D0[];
     extern u8 D_0051E290[];
     extern u8 D_0051E498[];
+    extern u32 D_0051F750[];
     extern s32 D_0051E4B0;
     extern u8 D_0051E4D0;
     extern u8 D_0051E4D8;
@@ -129,7 +135,7 @@ extern "C" {
     void FUN_0018f450(s32, s32, s32);
     void FUN_0018fa50(s32, s32);
     void FUN_001921a0(u32, s32, void*, void*, s32, s32, s32, s32, s32);
-    void FUN_00194858(s32, void*, s32, s16*, s32, s32*, s32, s32, s32);
+    void FUN_00194858(f32, void*, s32, s16*, s32, s32*, s32, s32, s32);
     f32 FUN_00196778(f32, f32);
     void FUN_00199a20(void);
     s32 FUN_001a7e08(s32);
@@ -3587,7 +3593,7 @@ void FUN_002dabe8(u8* param_1) {
     }
     s32 ents[16];
     s16 count;
-    FUN_00194858(*(s32*)&r, &pos, 1, &count, 0x10, ents, 0, 1, 0);
+    FUN_00194858(r, &pos, 1, &count, 0x10, ents, 0, 1, 0);
     for (s32 i = 0; i < count; i++) {
         s32 ent = ents[i];
         if ((*(u64*)(ent + 0x48) & 0xE) == 4 && *(s32*)(ent + 900) != FUN_0024a430()) {
@@ -3660,7 +3666,7 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002dae10);
 s32 FUN_002daed0(void* param_1) {
     CVector pos;
     FUN_0021a2d8(&pos, param_1, 1, 1);
-    s32 r = FUN_00109b90(param_1, 2);
+    f32 r = FUN_00109b90(param_1, 2);
     if (pos.z <= -100.0f) {
         pos.z = FUN_00196778(pos.x, pos.y);
     }

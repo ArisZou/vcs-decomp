@@ -361,7 +361,7 @@ void FUN_003ac9c8(u8* simpleVars) {
     *(u16*)(simpleVars + 0x3C) = D_004CD608;
     *(u32*)(simpleVars + 0x40) = D_004CD60C;
     *(u32*)(simpleVars + 0x44) = D_004CD2F0;
-    *(u32*)(simpleVars + 0x48) = D_006F4500;
+    *(u32*)(simpleVars + 0x48) = D_006F4500[0];
     *(u32*)(simpleVars + 0x4C) = D_006F4504;
     *(u32*)(simpleVars + 0x50) = D_006F4508;
     *(u32*)(simpleVars + 0x54) = D_006F4C98;
@@ -488,7 +488,7 @@ void FUN_003acef0(u8* simpleVars) {
     D_004CD608 = *(u16*)(simpleVars + 0x3C);
     D_004CD60C = *(u32*)(simpleVars + 0x40);
     D_004CD2F0 = *(u32*)(simpleVars + 0x44);
-    D_006F4500 = *(u32*)(simpleVars + 0x48);
+    D_006F4500[0] = *(u32*)(simpleVars + 0x48);
     D_006F4504 = *(u32*)(simpleVars + 0x4C);
     D_006F4508 = *(u32*)(simpleVars + 0x50);
     D_006F4C98 = *(u32*)(simpleVars + 0x54);
@@ -729,7 +729,7 @@ void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y) {
 
 void FUN_003ad818(void) {
     for (s32 i = 0; i <= 8; i++) {
-        D_0070F2D8[i] = -1;
+        D_0070F2D8[i] = (u32)-1;
     }
 }
 
