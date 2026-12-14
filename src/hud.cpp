@@ -1,8 +1,13 @@
 #include "common.h"
+#include "CHud.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
 
 extern const char D_004B7390[];
+extern const char D_004B7398[];
+extern const char D_004B73A0[];
+extern const char D_004B73A8[];
 extern const char D_004B72C0[];
 extern const char D_004B7230[];
 extern const char D_004B72F8[];
@@ -20,8 +25,13 @@ extern const char* D_004883F8[];
 extern s16 D_004883E0;
 extern s16 D_004883E2;
 extern u8 D_004CD128;
+extern u8 D_004CD148;
+extern u8 D_004CD149;
+extern u8 D_004CD2C4;
 extern u8 D_004E4910[];
+extern u8 D_00520D60[];
 extern void* D_0048F3D0;
+extern s32 D_006F4D14;
 
 extern f32 D_006EDE28[];
 extern u32 D_006EDE88;
@@ -35,6 +45,7 @@ extern u16 D_006EDEB0[];
 extern u32 D_006EDEB8;
 
 s32 FUN_002af658(void*);
+void FUN_002fa808(void*, s32, s32);
 u32 FUN_00346c80(const char*, const char*);
 s32 FUN_003a5830(const char*);
 void FUN_003a5ad8(s32);
@@ -49,12 +60,18 @@ void FUN_003f3c30(void);
 void FUN_003f4000(s32);
 void FUN_003f40b0(f32);
 void FUN_003f41e0(s32);
+f32 FUN_0044a8e8(f32, f32);
+void FUN_0045f378(char*, const char*, ...);
 void FUN_00470fa8(void);
+void* FUN_004769a0(void);
 
 void FUN_0031bf18(u8* hud);
 void FUN_0031c0d8(u8* hud);
 void FUN_0031c168(u8* hud, s32 val);
+void FUN_0031c328(void* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
+void FUN_0031ef08(void* hud, const char* str, s32 unk, f32 x, f32 y);
+s32 FUN_0031f3a8(u8* hud);
 
 void FUN_0031bd98(u8* hud) {
     s32 slot = FUN_003a5830(D_004B7390);
@@ -295,7 +312,47 @@ void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
     hud[0x21C] = flag;
 }
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::SetBigMessage(u16* message, u16 style) {
+    if (D_006EDE28[style] != 0.0f) {
+        return;
+    }
+    u16 i = 0;
+    if (style == 5) {
+        if (*message != 0) {
+            do {
+                if (message[i] != m_LastBigMessage[5][i]) {
+                    D_006EDE98 = 0;
+                    D_004883E2 = 0;
+                }
+                m_BigMessage[5][i] = message[i];
+                m_LastBigMessage[5][i] = message[i];
+                i++;
+            } while (i <= 0xFF && message[i] != 0);
+        }
+    } else if (message == NULL) {
+        m_BigMessage[style][0] = 0;
+    } else {
+        if (*message != 0) {
+            do {
+                m_BigMessage[style][i] = message[i];
+                i++;
+            } while (i <= 0xFF && message[i] != 0);
+        }
+        *message = 0;
+    }
+    m_BigMessage[style][i] = 0;
+    m_LastBigMessage[style][i] = 0;
+}
+extern "C" {
+void FUN_0031d910(CHud* hud, u16* message, u16 style) {
+    hud->SetBigMessage(message, style);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031d910);
+#endif
 
 u8* FUN_0031da80(u8* hud, u16 idx) {
     return hud + (idx * 0x200 + 0x21E);
@@ -326,8 +383,91 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031db20);
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e168);
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e3f8);
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawMoneyCounter() {
+    if (m_aHudItems[2] == 0) {
+        return;
+    }
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    if (m_nLastDisplayScore == players[D_004CD128].m_nVisibleMoney) {
+        FUN_0031c328(this, 2, 0);
+    } else {
+        FUN_0031c328(this, 2, 1);
+        m_nLastDisplayScore = players[D_004CD128].m_nVisibleMoney;
+    }
+    if (m_nDisplayScoreState == 0) {
+        return;
+    }
+    char buf[208];
+    if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
+        FUN_0045f378(buf, D_004B7398, players[D_004CD128].m_nVisibleMoney);
+    } else {
+        FUN_0045f378(buf, D_004B73A0, players[D_004CD128].m_nVisibleMoney);
+    }
+    f32 y;
+    if ((D_006F4D14 != 0 || FUN_0031f3a8((u8*)this) == 0) && m_bShowTopMoney != 0) {
+        y = 16.0f;
+    } else {
+        y = 53.0f;
+    }
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 386.0f : 373.0f;
+    FUN_0031ef08(this, buf, 1, x, y);
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawClock() {
+    if (m_aHudItems[1] == 0) {
+        return;
+    }
+    if (m_nClockTargetDuration != 0) {
+        if (m_bClockTargetActive == 0) {
+            u32 hours = m_nClockTargetDuration / 60;
+            s32 mins = (s32)FUN_0044a8e8((f32)m_nClockTargetDuration, 60.0f);
+            s32 targetMin = (s32)m_nClockTargetMinute - mins;
+            if (targetMin < 0) {
+                hours++;
+                targetMin += 60;
+            }
+            s32 targetHour = (s32)m_nClockTargetHour - hours;
+            if (targetHour < 0) {
+                targetHour += 24;
+            }
+            if (D_004CD148 == targetHour && D_004CD149 == targetMin) {
+                m_bClockTargetActive = 1;
+            }
+        }
+        if (m_bClockTargetActive != 0) {
+            if (D_004CD148 == m_nClockTargetHour && D_004CD149 == m_nClockTargetMinute) {
+                m_bClockTargetActive = 0;
+                m_nClockTargetDuration = 0;
+            }
+        }
+    }
+    if (m_bClockTargetActive == 1 && D_004CD2C4 >= 0x1F) {
+        m_nClockBeepState = 1;
+        return;
+    }
+    if (m_nClockBeepState == 1) {
+        FUN_002fa808(D_00520D60, 0xA8, 0);
+    }
+    m_nClockBeepState = 0;
+    char buf[208];
+    FUN_0045f378(buf, D_004B73A8, D_004CD148, D_004CD149);
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 386.0f : 373.0f;
+    FUN_0031ef08(this, buf, 0, x, 17.0f);
+}
+extern "C" {
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031eb18);
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ed10);
+#endif
 INCLUDE_ASM("asm/nonmatchings/hud", func_0031EEF0);
 
 void FUN_0031ef00(void) {
