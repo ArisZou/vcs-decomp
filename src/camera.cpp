@@ -8,10 +8,47 @@ static inline f32 CamSqrtf(f32 x) {
     return res;
 }
 
+static inline f32 CamFabsf(f32 x) {
+    f32 res;
+    __asm__("abs.s %0, %1" : "=f"(res) : "f"(x));
+    return res;
+}
+
+static inline void NormaliseVec(CVectorPad& v) {
+    f32 len2 = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (len2 <= 0.0f) {
+        v.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / CamSqrtf(len2);
+        v.x *= inv;
+        v.y *= inv;
+        v.z *= inv;
+    }
+}
+
+static inline CVectorPad CrossProductVec(const CVectorPad& a, const CVectorPad& b) {
+    return CVectorPad(
+        a.y * b.z - a.z * b.y,
+        -a.x * b.z + a.z * b.x,
+        a.x * b.y - a.y * b.x
+    );
+}
+
+static inline void CopyVec4(CVectorPad& dst, const CVectorPad& src) {
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.pad = src.pad;
+}
+
+static inline bool IsNonZeroVec(const CVectorPad& v) {
+    return v.x != 0.0f || v.y != 0.0f || v.z != 0.0f;
+}
+
 extern "C" {
 
 extern u32 D_004CD104;
-extern u8 D_004CD124;
+extern u32 D_004CD124;
 extern u8 D_004CD128;
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
@@ -22,14 +59,14 @@ extern f32 D_00487484;
 extern f32 D_00487488;
 extern u8 D_0048748F;
 extern f32 D_004887F8;
-extern s32 D_00488F6C;
+extern f32 D_00488F6C;
 extern u32 D_00488F78;
 extern f32 D_00488F90;
 extern s32 D_0048A654;
 extern u8* D_0048F374;
 extern u8* D_0048F820;
 extern u8 D_004E4910[];
-extern u8 D_0051E490[];
+extern void* D_0051E490;
 extern u8 D_0051F420[];
 extern f32 D_0072D658[];
 extern f32 D_0072E658[];
@@ -38,7 +75,7 @@ void FUN_0018f3b0(f32, void*);
 f32 FUN_0018f3f8(void*);
 void* FUN_0018f440(void*);
 f32 FUN_0018f448(void*);
-s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
+s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, void*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void FUN_001abae0(void*);
 void FUN_001b4688(void*);
 void FUN_001ccf20(void*);
@@ -65,6 +102,7 @@ void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 void FUN_003287d8(void*, u8, u8, u8, u8);
 f32 FUN_00369178(f32);
+void FUN_00371a68(f32* angle);
 void FUN_00372450(void*);
 void FUN_0037b2c8(void*);
 void FUN_0037b620(void*);
@@ -868,6 +906,462 @@ void FUN_00378d90(u8* cam, void* data) {
     FUN_002e5e88(cam + 0xA90, 0, 1);
 }
 
+#ifdef NON_MATCHING
+static inline f32 GetATanOfXY(f32 x, f32 y) {
+    f32 angle = FUN_0044a648(y, x);
+    if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    return angle;
+}
+
+static inline f32 SmoothInter(f32 t) {
+    return 0.5f - FUN_0044a0e0(t * 3.1415927f) * 0.5f;
+}
+
+static inline void ClampPlayerMinDist(CVectorPad& src, const CVectorPad& target) {
+    f32 dx = src.x - target.x;
+    f32 dy = src.y - target.y;
+    if (CamSqrtf(dx * dx + dy * dy) < D_00488F90) {
+        f32 beta = GetATanOfXY(dx, dy);
+        src.x = target.x + D_00488F90 * FUN_0044a0e0(beta);
+        src.y = target.y + D_00488F90 * FUN_0044a2d0(beta);
+    }
+}
+
+static inline void OrthonormaliseBasis(s16 camMode, CVectorPad& camFront, CVectorPad& camUp, CVectorPad& camRight) {
+    if (camMode == 1 || camMode == 0x25) {
+        NormaliseVec(camFront);
+        camRight = CVectorPad(-1.0f, 0.0f, 0.0f);
+        camUp = CrossProductVec(camFront, camRight);
+        NormaliseVec(camUp);
+    } else {
+        NormaliseVec(camFront);
+        NormaliseVec(camUp);
+        camRight = CrossProductVec(camFront, camUp);
+        NormaliseVec(camRight);
+        camUp = CrossProductVec(camRight, camFront);
+        NormaliseVec(camUp);
+    }
+}
+
+static inline u8* GetCutsceneMgr(void) {
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    return D_0048F820;
+}
+} // extern "C"
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::Process(void) {
+    f32 deltaBeta = 0.0f;
+    f32 FOV = 0.0f;
+    bool lookLRBVehicle = false;
+    CVectorPad CamSource;
+    CVectorPad CamFront;
+    CVectorPad CamUp;
+    CVectorPad CamRight;
+    CVectorPad Target;
+
+    m_bJust_Switched = 0;
+    CopyVec4(m_RealPreviousCameraPosition, m_matrix.pos);
+
+    if (m_bLookingAtPlayer == 1 || m_bTargetJustBeenOnTrain == 1 || WhoIsInControlOfTheCamera == 3) {
+        FUN_0037d928(this);
+    }
+    if (m_pTargetEntity == NULL) {
+        m_pTargetEntity = FUN_0024a430();
+    }
+    if (Cams[ActiveCam].CamTargetEntity == NULL) {
+        Cams[ActiveCam].CamTargetEntity = (CEntity*)m_pTargetEntity;
+    }
+    s32 otherCamInit = (ActiveCam + 1) & 1;
+    if (Cams[otherCamInit].CamTargetEntity == NULL) {
+        Cams[otherCamInit].CamTargetEntity = (CEntity*)m_pTargetEntity;
+    }
+
+    FUN_00372450(this);
+    FUN_0037b620(this);
+    if (m_bMusicFading != 0) {
+        FUN_0037b778(this);
+    }
+    if (m_WideScreenOn != 0) {
+        FUN_0037bef0(this);
+    }
+
+    FUN_0018f3b0(0.1125f, D_0051E490);
+
+    f32 oldBeta;
+    if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f) {
+        oldBeta = 0.0f;
+    } else {
+        oldBeta = GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+    }
+
+    FUN_00294540(&Cams[ActiveCam]);
+    FUN_002a2ed0(&Cams[ActiveCam]);
+
+    f32 newBeta;
+    if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f) {
+        newBeta = 0.0f;
+    } else {
+        newBeta = GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+    }
+
+    if (m_uiTransitionState != 0) {
+        if (m_uiTimeTransitionStart + m_uiTransitionDuration < D_004CD104) {
+            m_uiTransitionState = 0;
+            m_vecDoingSpecialInterPolation = 0;
+            m_bWaitForInterpolToFinish = 0;
+        }
+    }
+
+    if (m_bUseNearClipScript != 0) {
+        FUN_0018f3b0(m_fNearClipScript, D_0051E490);
+    }
+
+    deltaBeta = FUN_00369178(newBeta - oldBeta);
+    if (CamFabsf(deltaBeta) > 0.3f) {
+        m_bJust_Switched = 1;
+    }
+
+    if (Cams[ActiveCam].DirectionWasLooking != 3 && ((CEntity*)m_pTargetEntity)->IsVehicle()) {
+        lookLRBVehicle = true;
+    }
+
+    if (m_uiTransitionState != 0 && !lookLRBVehicle) {
+        u32 currentTime = D_004CD104 - m_uiTimeTransitionStart;
+        if (currentTime >= m_uiTransitionDuration) {
+            currentTime = m_uiTransitionDuration;
+        }
+        f32 fractionInter = (f32)currentTime / (f32)m_uiTransitionDuration;
+        f32 fractionInterTarget = (f32)currentTime / (f32)m_uiTransitionDurationTargetCoors;
+        if (fractionInterTarget < 0.0f) {
+            fractionInterTarget = 0.0f;
+        } else if (fractionInterTarget > 1.0f) {
+            fractionInterTarget = 1.0f;
+        }
+
+        if (fractionInterTarget <= m_fFractionInterToStopMovingTarget) {
+            f32 inter = (m_fFractionInterToStopMovingTarget == 0.0f)
+                ? 0.0f
+                : (m_fFractionInterToStopMovingTarget - fractionInterTarget) / m_fFractionInterToStopMovingTarget;
+            inter = SmoothInter(inter);
+
+            m_vecTargetWhenInterPol.x = m_cvecStartingTargetForInterPol.x + inter * m_cvecTargetSpeedAtStartInter.x;
+            m_vecTargetWhenInterPol.y = m_cvecStartingTargetForInterPol.y + inter * m_cvecTargetSpeedAtStartInter.y;
+            m_vecTargetWhenInterPol.z = m_cvecStartingTargetForInterPol.z + inter * m_cvecTargetSpeedAtStartInter.z;
+            CopyVec4(Target, m_vecTargetWhenInterPol);
+        } else if (fractionInterTarget > m_fFractionInterToStopMovingTarget) {
+            f32 inter = (m_fFractionInterToStopCatchUp == 0.0f)
+                ? 1.0f
+                : (fractionInterTarget - m_fFractionInterToStopMovingTarget) / m_fFractionInterToStopCatchUpTarget;
+            inter = SmoothInter(inter);
+
+            Target.x = m_vecTargetWhenInterPol.x + inter * (Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.x - m_vecTargetWhenInterPol.x);
+            Target.y = m_vecTargetWhenInterPol.y + inter * (Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.y - m_vecTargetWhenInterPol.y);
+            Target.z = m_vecTargetWhenInterPol.z + inter * (Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.z - m_vecTargetWhenInterPol.z);
+        }
+
+        if (fractionInter <= m_fFractionInterToStopMoving) {
+            f32 inter = (m_fFractionInterToStopMoving == 0.0f)
+                ? 0.0f
+                : (m_fFractionInterToStopMoving - fractionInter) / m_fFractionInterToStopMoving;
+            inter = SmoothInter(inter);
+
+            m_vecSourceWhenInterPol.x = m_cvecStartingSourceForInterPol.x + inter * m_cvecSourceSpeedAtStartInter.x;
+            m_vecSourceWhenInterPol.y = m_cvecStartingSourceForInterPol.y + inter * m_cvecSourceSpeedAtStartInter.y;
+            m_vecSourceWhenInterPol.z = m_cvecStartingSourceForInterPol.z + inter * m_cvecSourceSpeedAtStartInter.z;
+
+            if (m_bLookingAtPlayer) {
+                ClampPlayerMinDist(m_vecSourceWhenInterPol, Target);
+            }
+
+            m_vecUpWhenInterPol.x = m_cvecStartingUpForInterPol.x + inter * m_cvecUpSpeedAtStartInter.x;
+            m_vecUpWhenInterPol.y = m_cvecStartingUpForInterPol.y + inter * m_cvecUpSpeedAtStartInter.y;
+            m_vecUpWhenInterPol.z = m_cvecStartingUpForInterPol.z + inter * m_cvecUpSpeedAtStartInter.z;
+            m_fFOVWhenInterPol = m_fStartingFOVForInterPol + inter * m_fFOVSpeedAtStartInter;
+
+            CopyVec4(CamSource, m_vecSourceWhenInterPol);
+            CamFront.x = Target.x - CamSource.x;
+            CamFront.y = Target.y - CamSource.y;
+            CamFront.z = Target.z - CamSource.z;
+            FUN_0037d598(this, &CamSource, &m_vecTargetWhenInterPol, &m_vecUpWhenInterPol, &m_fFOVWhenInterPol);
+            NormaliseVec(CamFront);
+            if (m_bLookingAtPlayer == 1) {
+                CamUp = CVectorPad(0.0f, 0.0f, 1.0f);
+            } else {
+                CopyVec4(CamUp, m_vecUpWhenInterPol);
+            }
+            NormaliseVec(CamUp);
+
+            OrthonormaliseBasis(Cams[ActiveCam].Mode, CamFront, CamUp, CamRight);
+            FOV = m_fFOVWhenInterPol;
+        } else if (fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f) {
+            f32 inter = (m_fFractionInterToStopCatchUp == 0.0f)
+                ? 1.0f
+                : (fractionInter - m_fFractionInterToStopMoving) / m_fFractionInterToStopCatchUp;
+            inter = SmoothInter(inter);
+
+            if (IsNonZeroVec(m_vecSourceWhenInterPol)) {
+                CamSource.x = m_vecSourceWhenInterPol.x + inter * (Cams[ActiveCam].Source.x - m_vecSourceWhenInterPol.x);
+                CamSource.y = m_vecSourceWhenInterPol.y + inter * (Cams[ActiveCam].Source.y - m_vecSourceWhenInterPol.y);
+                CamSource.z = m_vecSourceWhenInterPol.z + inter * (Cams[ActiveCam].Source.z - m_vecSourceWhenInterPol.z);
+            } else {
+                CopyVec4(CamSource, Cams[ActiveCam].Source);
+            }
+
+            if (m_bLookingAtPlayer) {
+                ClampPlayerMinDist(CamSource, Target);
+            }
+
+            if (m_fFOVWhenInterPol != 0.0f) {
+                FOV = m_fFOVWhenInterPol + inter * (Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
+            } else {
+                FOV = Cams[ActiveCam].FOV;
+            }
+
+            if (IsNonZeroVec(m_vecUpWhenInterPol)) {
+                CamUp.x = m_vecUpWhenInterPol.x + inter * (Cams[ActiveCam].Up.x - m_vecUpWhenInterPol.x);
+                CamUp.y = m_vecUpWhenInterPol.y + inter * (Cams[ActiveCam].Up.y - m_vecUpWhenInterPol.y);
+                CamUp.z = m_vecUpWhenInterPol.z + inter * (Cams[ActiveCam].Up.z - m_vecUpWhenInterPol.z);
+            } else {
+                CopyVec4(CamUp, Cams[ActiveCam].Up);
+            }
+
+            deltaBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
+            FUN_00371a68(&deltaBeta);
+
+            CamFront.x = Target.x - CamSource.x;
+            CamFront.y = Target.y - CamSource.y;
+            CamFront.z = Target.z - CamSource.z;
+            FUN_0037d598(this, &CamSource, &Target, &CamUp, &FOV);
+            NormaliseVec(CamFront);
+            if (m_bLookingAtPlayer == 1) {
+                CamUp = CVectorPad(0.0f, 0.0f, 1.0f);
+            }
+
+            OrthonormaliseBasis(Cams[ActiveCam].Mode, CamFront, CamUp, CamRight);
+            if (m_fFOVWhenInterPol != 0.0f) {
+                FOV = m_fFOVWhenInterPol;
+            } else {
+                FOV = Cams[ActiveCam].FOV;
+            }
+        }
+
+        f32 distX = CamSource.x - Target.x;
+        f32 distY = CamSource.y - Target.y;
+        f32 distZ = CamSource.z - Target.z;
+        f32 distOnGround = CamSqrtf(distX * distX + distY * distY);
+        f32 alpha = GetATanOfXY(distOnGround, distZ);
+        f32 beta = GetATanOfXY(distX, distY);
+        FUN_00294140(&Cams[ActiveCam], &CamSource, &Target, &CamUp, &alpha, &beta, &FOV);
+    } else {
+        CopyVec4(CamSource, Cams[ActiveCam].Source);
+        CopyVec4(CamUp, Cams[ActiveCam].Up);
+        if (m_bMoveCamToAvoidGeom) {
+            CamSource.x += m_vecClearGeometryVec.x;
+            CamSource.y += m_vecClearGeometryVec.y;
+            CamSource.z += m_vecClearGeometryVec.z;
+            CamFront.x = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.x - CamSource.x;
+            CamFront.y = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.y - CamSource.y;
+            CamFront.z = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter.z - CamSource.z;
+            NormaliseVec(CamFront);
+            CVectorPad right = CrossProductVec(CamFront, CamUp);
+            NormaliseVec(right);
+            CamUp = CrossProductVec(right, CamFront);
+            NormaliseVec(CamUp);
+        } else {
+            CopyVec4(CamFront, Cams[ActiveCam].Front);
+            CopyVec4(CamUp, Cams[ActiveCam].Up);
+        }
+        FOV = Cams[ActiveCam].FOV;
+    }
+
+    if (m_uiTransitionState != 0 &&
+        m_bLookingAtPlayer == 1 && !m_bLookingAtVector &&
+        FUN_0040d3f0() == 0 && m_bPlayerIsInGarage == 0) {
+        CEntity* entity = NULL;
+        CVectorPad colPoint;
+        if (FUN_001908c0(&((CEntity*)m_pTargetEntity)->m_matrix.pos, &CamSource, &colPoint, &entity, 1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            CopyVec4(CamSource, colPoint);
+            FUN_0018f3b0(0.05f, D_0051E490);
+        }
+    }
+
+    f32 drunkness = m_Blur.Drunkness;
+    if (drunkness > 0.0f) {
+        u32 tableIndex = (u32)(s32)(D_00488F6C * 2.8444445f) & 0x3FF;
+        D_00488F6C += 5.0f;
+        Cams[ActiveCam].FOV *= (drunkness + 1.0f);
+
+        CamSource.x += -0.02f * drunkness * D_0072E658[tableIndex];
+        CamSource.z += -0.02f * drunkness * D_0072D658[tableIndex];
+
+        CamUp.x += 0.05f * drunkness * D_0072E658[tableIndex];
+        CamUp.y += 0.05f * drunkness * D_0072D658[tableIndex];
+        NormaliseVec(CamUp);
+
+        CamFront.x += -0.1f * drunkness * D_0072E658[tableIndex];
+        CamFront.y += -0.1f * drunkness * D_0072D658[tableIndex];
+        NormaliseVec(CamFront);
+    }
+
+    CamRight = CrossProductVec(CamUp, CamFront);
+    m_matrix.right.x = CamRight.x;
+    m_matrix.right.y = CamRight.y;
+    m_matrix.right.z = CamRight.z;
+    m_matrix.up.x = CamFront.x;
+    m_matrix.up.y = CamFront.y;
+    m_matrix.up.z = CamFront.z;
+    m_matrix.at.x = CamUp.x;
+    m_matrix.at.y = CamUp.y;
+    m_matrix.at.z = CamUp.z;
+    m_matrix.pos.x = CamSource.x;
+    m_matrix.pos.y = CamSource.y;
+    m_matrix.pos.z = CamSource.z;
+
+    f32 shakeStrength = m_fCamShakeForce - (f32)(D_004CD104 - m_uiCamShakeStart) * 0.00028f;
+    if (shakeStrength > 2.0f) {
+        shakeStrength = 2.0f;
+    }
+    if (shakeStrength < 0.0f) {
+        shakeStrength = 0.0f;
+    }
+    u16 shakeRand = (u16)FUN_00408058();
+    f32 shakeOffset = shakeStrength * 0.1f;
+    m_matrix.pos.x += (f32)((s32)(shakeRand & 0xF) - 7) * shakeOffset;
+    m_matrix.pos.y += (f32)((s32)((shakeRand & 0xF0) >> 4) - 7) * shakeOffset;
+    m_matrix.pos.z += (f32)((s32)((shakeRand & 0xF00) >> 8) - 7) * shakeOffset;
+
+    if (shakeOffset > 0.0f && m_Blur.m_BlurType != 1) {
+        m_Blur.m_BlurType = 0xB;
+        s32 alpha = (s32)(shakeStrength * 255.0f) + 25;
+        if (alpha > 150) {
+            alpha = 150;
+        }
+        m_Blur.m_imotionBlurAddAlpha = alpha;
+    } else if (m_Blur.m_BlurType == 0xB) {
+        m_Blur.m_BlurType = 0;
+        m_Blur.m_imotionBlurAddAlpha = -1;
+    }
+
+    FUN_0037df48(this);
+    FUN_0037b2c8(this);
+    FUN_002653e0(FOV + D_00481CDC);
+
+    u8* frame = (u8*)FUN_0018f440(m_pRwCamera);
+    u8* rwMat = frame + 0x10;
+    m_vecGameCamPos.x = m_matrix.pos.x;
+    m_vecGameCamPos.y = m_matrix.pos.y;
+    m_vecGameCamPos.z = m_matrix.pos.z;
+    *(f32*)(rwMat + 0x30) = m_matrix.pos.x;
+    *(f32*)(rwMat + 0x34) = m_matrix.pos.y;
+    *(f32*)(rwMat + 0x38) = m_matrix.pos.z;
+    *(f32*)(rwMat + 0x20) = m_matrix.up.x;
+    *(f32*)(rwMat + 0x24) = m_matrix.up.y;
+    *(f32*)(rwMat + 0x28) = m_matrix.up.z;
+    *(f32*)(rwMat + 0x10) = m_matrix.at.x;
+    *(f32*)(rwMat + 0x14) = m_matrix.at.y;
+    *(f32*)(rwMat + 0x18) = m_matrix.at.z;
+    *(f32*)(rwMat + 0x00) = m_matrix.right.x;
+    *(f32*)(rwMat + 0x04) = m_matrix.right.y;
+    *(f32*)(rwMat + 0x08) = m_matrix.right.z;
+    FUN_001b4688(frame);
+    FUN_0037d6f0(this);
+
+    if ((D_004CD124 & 0xF) == 3) {
+        DistanceToWater = FUN_002717f8(m_matrix.pos.x, m_matrix.pos.y);
+    }
+
+    if (*(s32*)(GetCutsceneMgr() + 0x1C) == 0 || *(s32*)(GetCutsceneMgr() + 0x24) != 0) {
+        LODDistMultiplier = 70.0f / D_00487484;
+
+        bool isHeliOrPlane = false;
+        if (FUN_0024a2d0() != NULL) {
+            u32 flags = *(u32*)(*(u8**)((u8*)FUN_0024a2d0() + 0x160) + 0xD0);
+            bool isHeli = (flags & 0x2000000) != 0;
+            bool isPlane = (*(u32*)(*(u8**)((u8*)FUN_0024a2d0() + 0x160) + 0xD0) & 0x4000000) != 0;
+            isHeliOrPlane = isHeli || isPlane;
+        }
+        if ((m_matrix.pos.z > 55.0f && FUN_0024a2d0() != NULL && isHeliOrPlane) ||
+            *(s32*)((u8*)FUN_0024a430() + 0x858) != 0) {
+            f32 heightScale = (m_matrix.pos.z - 55.0f) * 0.016666668f;
+            if (heightScale < 0.0f) {
+                heightScale = 0.0f;
+            }
+            LODDistMultiplier *= (heightScale + 1.0f);
+
+            f32 heightScale2 = (m_matrix.pos.z - 55.0f) * 0.016666668f;
+            if (heightScale2 > 1.0f) {
+                heightScale2 = 1.0f;
+            }
+            f32 newNear = (heightScale2 + 1.0f) * 0.1125f;
+            if (FUN_0018f448(D_0051E490) >= 0.1125f) {
+                FUN_0018f3b0(newNear, D_0051E490);
+            }
+        }
+        if (LODDistMultiplier > 2.0f) {
+            LODDistMultiplier = 2.0f;
+        }
+    } else {
+        LODDistMultiplier = 1.0f;
+    }
+
+    D_004CD130 = FUN_0018f448(m_pRwCamera);
+    D_004CD12C = FUN_0018f3f8(m_pRwCamera);
+    GenerationDistMultiplier = LODDistMultiplier;
+    LODDistMultiplier *= D_004887F8;
+
+    if (m_bJustInitalised == 1 || m_bJust_Switched == 1) {
+        m_PreviousCameraPosition.x = m_matrix.pos.x;
+        m_PreviousCameraPosition.y = m_matrix.pos.y;
+        m_PreviousCameraPosition.z = m_matrix.pos.z;
+        m_bJustInitalised = 0;
+    }
+    f32 dx = m_matrix.pos.x - m_PreviousCameraPosition.x;
+    f32 dy = m_matrix.pos.y - m_PreviousCameraPosition.y;
+    f32 dz = m_matrix.pos.z - m_PreviousCameraPosition.z;
+    m_CameraSpeedSoFar += CamSqrtf(dx * dx + dy * dy + dz * dz);
+    m_iNumFramesSoFar++;
+    if (m_iNumFramesSoFar == m_iWorkOutSpeedThisNumFrames) {
+        m_CameraAverageSpeed = m_CameraSpeedSoFar / (f32)m_iNumFramesSoFar;
+        m_CameraSpeedSoFar = 0.0f;
+        m_iNumFramesSoFar = 0;
+    }
+    m_PreviousCameraPosition.x = m_matrix.pos.x;
+    m_PreviousCameraPosition.y = m_matrix.pos.y;
+    m_PreviousCameraPosition.z = m_matrix.pos.z;
+
+    if (Cams[ActiveCam].DirectionWasLooking != 3 && Cams[ActiveCam].Mode != 0x25) {
+        CopyVec4(Cams[ActiveCam].Source, Cams[ActiveCam].SourceBeforeLookBehind);
+        Orientation += 3.1415927f;
+    }
+
+    if (m_uiTransitionState != 0) {
+        s32 otherCam = (ActiveCam + 1) & 1;
+        if (Cams[otherCam].CamTargetEntity != NULL &&
+            m_pTargetEntity != NULL &&
+            ((CEntity*)m_pTargetEntity)->IsPed() &&
+            !Cams[otherCam].CamTargetEntity->IsVehicle() &&
+            Cams[ActiveCam].Mode != 0x25 &&
+            Cams[otherCam].DirectionWasLooking != 3) {
+            CopyVec4(Cams[otherCam].Source, Cams[ActiveCam & 1].SourceBeforeLookBehind);
+            Orientation += 3.1415927f;
+        }
+    }
+
+    m_bMoveCamToAvoidGeom = 0;
+    m_bCameraJustRestored = 0;
+}
+
+extern "C" {
+void FUN_00378dd8(u8* cam) {
+    ((CCamera*)cam)->Process();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00378dd8);
+#endif
 
 } // extern "C"

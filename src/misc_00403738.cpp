@@ -349,7 +349,7 @@ INCLUDE_ASM("asm/nonmatchings/misc_00403738", FUN_004064a0);
 
 s32 FUN_00406518(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    D_006F44D0.Cams[D_006F44D0.ActiveCam].FOV = *(f32*)&D_0050DEF8[0];
+    D_006F44D0.Cams[D_006F44D0.ActiveCam].m_fUnk80 = *(f32*)&D_0050DEF8[0];
     return 0;
 }
 
