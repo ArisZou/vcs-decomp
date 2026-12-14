@@ -115,7 +115,8 @@ struct CCam {
     f32 m_fTransitionBeta;              // 0x120
     f32 m_fTrueBeta;                    // 0x124
     f32 m_fTrueAlpha;                   // 0x128
-    u8 m_pad012C[0x134 - 0x12C];
+    f32 m_fInitialPlayerOrientation;    // 0x12C
+    u8 m_pad0130[0x134 - 0x130];
     f32 FOV;                            // 0x134
     f32 m_fLODDistMultiplier;           // 0x138
     u8 m_pad013C[0x140 - 0x13C];
@@ -140,6 +141,7 @@ struct CCam {
     void LookBehind(void);
     void LookLeftRight(s32 dir);
     void Process(void);
+    void Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
 };
 
@@ -147,7 +149,8 @@ struct CCamera {
     CMatrix m_matrix;                   // 0x00..0x3F
     u8 m_pad0040[0x50 - 0x40];
     u8 ActiveCam;                       // 0x50
-    u8 m_pad0051[0x58 - 0x51];
+    u8 m_pad0051[0x54 - 0x51];
+    f32 m_fAvoidTheGeometryProbsTimer;  // 0x54
     s32 m_bCamDirectlyInFront;          // 0x58
     u8 m_pad005C[0x60 - 0x5C];
     s32 m_bCameraJustRestored;          // 0x60

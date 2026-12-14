@@ -36,6 +36,8 @@ public:
     void AttachToRwObject(RwObject* rwObj) __asm__("FUN_003c2b88");
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");
+    void UpdateRwFrame() __asm__("FUN_003c3208");
+    void UpdateRpHAnim() __asm__("FUN_003c3250");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
 
     inline void Teleport(const CVectorPad& pos) {

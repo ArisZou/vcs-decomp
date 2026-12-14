@@ -1,0 +1,147 @@
+#ifndef CSTATS_H
+#define CSTATS_H
+
+#include "common.h"
+
+class CStats {
+public:
+    enum {
+        NUM_PEDTYPES = 23,
+        NUM_RADIOS = 9
+    };
+
+    static s32 PeopleKilledByPlayer __asm__("D_004CD458");
+    static s32 PeopleKilledByOthers __asm__("D_004CD454");
+    static s32 CarsExploded __asm__("D_004CD450");
+    static s32 BoatsExploded __asm__("D_004CD45C");
+    static s32 TyresPopped __asm__("D_004CD154");
+    static s32 RoundsFiredByPlayer __asm__("D_004CD460");
+    static s32 PedsKilledOfThisType[NUM_PEDTYPES] __asm__("D_00741998");
+    static s32 HelisDestroyed __asm__("D_004CD464");
+    static f32 ProgressMade __asm__("D_004CD18C");
+    static f32 TotalProgressInGame __asm__("D_004CD190");
+    static s32 KgsOfExplosivesUsed __asm__("D_004CD46C");
+    static s32 BulletsThatHit __asm__("D_004CD474");
+    static s32 HeadsPopped __asm__("D_004CD2FC");
+    static s32 WantedStarsAttained __asm__("D_004CD470");
+    static s32 WantedStarsEvaded __asm__("D_004CD478");
+    static s32 TimesArrested __asm__("D_004CD398");
+    static s32 TimesDied __asm__("D_004CD394");
+    static s32 DaysPassed __asm__("D_004CD354");
+    static s32 SafeHouseVisits __asm__("D_004CD480");
+    static s32 Sprayings __asm__("D_004CD47C");
+    static f32 MaximumJumpDistance __asm__("D_004CD194");
+    static f32 MaximumJumpHeight __asm__("D_004CD198");
+    static s32 MaximumJumpFlips __asm__("D_004CD19C");
+    static s32 MaximumJumpSpins __asm__("D_004CD1A0");
+    static s32 BestStuntJump __asm__("D_004CD1A4");
+    static s32 NumberOfUniqueJumpsFound __asm__("D_004CD1A8");
+    static s32 TotalNumberOfUniqueJumps __asm__("D_004CD1AC");
+    static s32 MissionsGiven __asm__("D_004CD1B8");
+    static s32 PassengersDroppedOffWithTaxi __asm__("D_004CD1B0");
+    static s32 MoneyMadeWithTaxi __asm__("D_004CD1B4");
+    static s32 IndustrialPassed __asm__("D_004CD264");
+    static s32 CommercialPassed __asm__("D_004CD268");
+    static s32 SuburbanPassed __asm__("D_004CD26C");
+    static s32 PamphletMissionPassed __asm__("D_004CD188");
+    static f32 DistanceTravelledOnFoot __asm__("D_004CD38C");
+    static f32 DistanceTravelledByCar __asm__("D_004CD388");
+    static f32 DistanceTravelledByBike __asm__("D_004CD37C");
+    static f32 DistanceTravelledByBoat __asm__("D_004CD380");
+    static f32 DistanceTravelledByGolfCart __asm__("D_004CD384");
+    static f32 DistanceTravelledByHelicopter __asm__("D_004CD378");
+    static s32 LivesSavedWithAmbulance __asm__("D_004CD484");
+    static s32 CriminalsCaught __asm__("D_004CD488");
+    static s32 FiresExtinguished __asm__("D_004CD498");
+    static s32 HighestLevelVigilanteMission __asm__("D_004CD490");
+    static s32 HighestLevelAmbulanceMission __asm__("D_004CD494");
+    static s32 HighestLevelFireMission __asm__("D_004CD48C");
+    static s32 PhotosTaken __asm__("D_004CD49C");
+    static s32 NumberKillFrenziesPassed __asm__("D_004CD4A0");
+    static s32 TotalNumberKillFrenzies __asm__("D_004CD4A4");
+    static s32 TotalNumberMissions __asm__("D_004CD4A8");
+    static s32 FlightTime __asm__("D_004CD2F8");
+    static s32 TimesDrowned __asm__("D_004CD4AC");
+    static f32 WeaponBudget __asm__("D_004CD4B0");
+    static f32 FashionBudget __asm__("D_004CD368");
+    static f32 LoanSharks __asm__("D_004CD370");
+    static f32 StoresKnockedOff __asm__("D_004CD360");
+    static f32 MovieStunts __asm__("D_004CD36C");
+    static f32 Assassinations __asm__("D_004CD374");
+    static f32 PizzasDelivered __asm__("D_004CD364");
+    static f32 GarbagePickups __asm__("D_004CD1D4");
+    static f32 IceCreamSold __asm__("D_004CD4B4");
+    static f32 TopShootingRangeScore __asm__("D_004CD150");
+    static u16 StatFlags __asm__("D_004CD4C8");
+    static s32 LongestWheelie __asm__("D_004CD390");
+    static s32 BestPositions[1] __asm__("D_004CD468");
+    static s32 KillsSinceLastCheckpoint __asm__("D_004CD4C4");
+    static s32 TotalLegitimateKills __asm__("D_004CD4C0");
+    static char LastMissionPassedName[8] __asm__("D_004CD1C0");
+    static s32 CheatedCount __asm__("D_004CD43C");
+    static f32 FavoriteRadioStationList[NUM_RADIOS] __asm__("D_00741B70");
+
+    static void CheckPointReachedSuccessfully(void) __asm__("FUN_0028b0a0");
+    static s32 PopulateFavoriteRadioStationList(void) __asm__("FUN_0028a4f0");
+    static void SaveStats(u8* buf, u32* size);
+    static void LoadStats(u8* buf, u32 size);
+};
+
+extern "C" {
+    extern s32 D_004CD24C;
+    extern s32 D_004CD250;
+    extern s32 D_004CD254;
+    extern s32 D_004CD298;
+    extern s32 D_004CD1D0;
+    extern s32 D_007419F8[9];
+    extern s32 D_00741A20[9];
+    extern s32 D_00741A48[9];
+    extern s32 D_00741A70[12];
+    extern s32 D_00741AA0[12];
+    extern s32 D_00741AD0[8];
+    extern s32 D_00741AF0[8];
+    extern s32 D_00741B10[4];
+    extern s32 D_00741B20[4];
+    extern s32 D_004CD4B8;
+    extern s32 D_004CD4BC;
+    extern s32 D_00741B30[8];
+    extern s32 D_00741B50[8];
+    extern s32 D_0072D3D8[6];
+    extern s32 D_004CD1FC;
+    extern s32 D_004CD200;
+    extern s32 D_004CD204;
+    extern s32 D_004CD208;
+    extern s32 D_004CD270;
+    extern s32 D_004CD274;
+    extern s32 D_004CD278;
+    extern s32 D_004CD27C;
+    extern s32 D_004CD1F0;
+    extern s32 D_004CD21C;
+    extern s32 D_004CD220;
+    extern s32 D_004CD20C;
+    extern s32 D_004CD284;
+    extern s32 D_004CD210;
+    extern s32 D_004CD214;
+    extern s32 D_004CD218;
+    extern s32 D_004CD224;
+    extern s32 D_004CD228;
+    extern s32 D_004CD22C;
+    extern s32 D_004CD230;
+    extern s32 D_004CD234;
+    extern s32 D_004CD238;
+    extern s32 D_004CD288;
+    extern s32 D_004CD23C;
+    extern s32 D_004CD240;
+    extern s32 D_004CD28C;
+    extern s32 D_004CD290;
+    extern s32 D_004CD244;
+    extern s32 D_004CD294;
+    extern s32 D_004CD248;
+    extern s32 D_004CD1F4;
+    extern s32 D_004CD1F8;
+    extern s32 D_004CD258;
+    extern s32 D_004CD25C;
+    extern s32 D_004CD260;
+}
+
+#endif /* CSTATS_H */

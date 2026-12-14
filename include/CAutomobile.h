@@ -168,6 +168,7 @@ public:
     inline void BurstTyre(u8 wheel, s32 bBurst) {
         ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
     }
+    s32 IsUpsideDown(void) __asm__("FUN_003e9878");
 }; // 0x3B0 bytes
 
 class CAutomobile : public CVehicle {

@@ -34,6 +34,13 @@ struct CVehicleModelInfo {
     CVectorPad m_positions[7];  // 0x60..0xCF (0: headlights, 1: taillights, 6: exhaust)
     u8 padD0[0x84];             // 0xD0..0x153
     f32 m_bikeSteerAngle;       // 0x154
+
+    inline const CVectorPad& GetFrontSeatPosn() const {
+        if (m_vehicleType == 1 || m_vehicleType == 2) {
+            return m_positions[0];
+        }
+        return m_positions[4];
+    }
 };
 
 struct CXtraCompsModelInfo {
@@ -46,6 +53,9 @@ struct CXtraCompsModelInfo {
 
 class CModelInfo {
 public:
+    static CBaseModelInfo** ms_modelInfoPtrs __asm__("D_00486518");
+    static s32 ms_numModelInfos __asm__("D_004CD10C");
+
     static CBaseModelInfo* GetModelInfo(const char* name, s32* id) __asm__("FUN_001a7c50");
     static CBaseModelInfo* GetModelInfoFromHashKey(u32 hashKey, s32* id) __asm__("FUN_001a7ce8");
     static void Load2dEffects(u32 numEffects, void* effects) __asm__("FUN_001a7d50");

@@ -78,6 +78,25 @@ public:
 
     CPlaceable() __asm__("FUN_003a6070");
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
+    inline const CVectorPad& GetForward() const { return m_matrix.up; }
+    inline const CVectorPad& GetRight() const { return m_matrix.right; }
+    inline const CVectorPad& GetUp() const { return m_matrix.at; }
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = m_matrix.right.x;
+            m_pMatrix->right.y = m_matrix.right.y;
+            m_pMatrix->right.z = m_matrix.right.z;
+            m_pMatrix->up.x = m_matrix.up.x;
+            m_pMatrix->up.y = m_matrix.up.y;
+            m_pMatrix->up.z = m_matrix.up.z;
+            m_pMatrix->at.x = m_matrix.at.x;
+            m_pMatrix->at.y = m_matrix.at.y;
+            m_pMatrix->at.z = m_matrix.at.z;
+            m_pMatrix->pos.x = m_matrix.pos.x;
+            m_pMatrix->pos.y = m_matrix.pos.y;
+            m_pMatrix->pos.z = m_matrix.pos.z;
+        }
+    }
     void SetHeading(f32 heading) __asm__("FUN_003a60c8");
     void SetPosn(f32 x, f32 y, f32 z) __asm__("FUN_00472688");
     bool IsWithinArea(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003a61b0");

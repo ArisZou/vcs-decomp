@@ -5,6 +5,9 @@
 #include "CAutomobile.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
+#include "CStats.h"
+#include "CPed.h"
+#include "CBike.h"
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -170,6 +173,13 @@ extern "C" {
     extern s32 D_00514A10;
     extern f32 D_00514A14;
     extern f32 D_00487E28;
+    extern f32 D_00487E20;
+    extern s32 D_00487E24;
+
+    s16 FUN_00286af0(void* pad);
+    s16 FUN_00286b20(void* pad);
+    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 ignoreSomeObjectsFlag, s32 ignoreCameraObjectsFlag);
+    void FUN_002a4d90(CCam* cam, f32 radius);
 }
 
 static inline f32 sqrtf_inline(f32 x) {
@@ -340,9 +350,411 @@ extern "C" void FUN_0028e7e8(const char* key1, const char* key2, s32 indent) {
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e7e8);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e980);
+#ifdef NON_MATCHING
+void CStats::SaveStats(u8* buf, u32* size) {
+    CheckPointReachedSuccessfully();
 
+    *size = sizeof(PeopleKilledByPlayer) +
+        sizeof(PeopleKilledByOthers) +
+        sizeof(CarsExploded) +
+        sizeof(BoatsExploded) +
+        sizeof(TyresPopped) +
+        sizeof(RoundsFiredByPlayer) +
+        sizeof(PedsKilledOfThisType) +
+        sizeof(HelisDestroyed) +
+        sizeof(ProgressMade) +
+        sizeof(TotalProgressInGame) +
+        sizeof(KgsOfExplosivesUsed) +
+        sizeof(BulletsThatHit) +
+        sizeof(HeadsPopped) +
+        sizeof(WantedStarsAttained) +
+        sizeof(WantedStarsEvaded) +
+        sizeof(TimesArrested) +
+        sizeof(TimesDied) +
+        sizeof(DaysPassed) +
+        sizeof(SafeHouseVisits) +
+        sizeof(Sprayings) +
+        sizeof(MaximumJumpDistance) +
+        sizeof(MaximumJumpHeight) +
+        sizeof(MaximumJumpFlips) +
+        sizeof(MaximumJumpSpins) +
+        sizeof(BestStuntJump) +
+        sizeof(NumberOfUniqueJumpsFound) +
+        sizeof(TotalNumberOfUniqueJumps) +
+        sizeof(MissionsGiven) +
+        sizeof(PassengersDroppedOffWithTaxi) +
+        sizeof(MoneyMadeWithTaxi) +
+        sizeof(IndustrialPassed) +
+        sizeof(CommercialPassed) +
+        sizeof(SuburbanPassed) +
+        sizeof(PamphletMissionPassed) +
+        sizeof(DistanceTravelledOnFoot) +
+        sizeof(DistanceTravelledByCar) +
+        sizeof(DistanceTravelledByBike) +
+        sizeof(DistanceTravelledByBoat) +
+        sizeof(DistanceTravelledByGolfCart) +
+        sizeof(DistanceTravelledByHelicopter) +
+        sizeof(LivesSavedWithAmbulance) +
+        sizeof(CriminalsCaught) +
+        sizeof(FiresExtinguished) +
+        sizeof(HighestLevelVigilanteMission) +
+        sizeof(HighestLevelAmbulanceMission) +
+        sizeof(HighestLevelFireMission) +
+        sizeof(PhotosTaken) +
+        sizeof(NumberKillFrenziesPassed) +
+        sizeof(TotalNumberKillFrenzies) +
+        sizeof(TotalNumberMissions) +
+        sizeof(FlightTime) +
+        sizeof(TimesDrowned) +
+        sizeof(WeaponBudget) +
+        sizeof(FashionBudget) +
+        sizeof(LoanSharks) +
+        sizeof(StoresKnockedOff) +
+        sizeof(MovieStunts) +
+        sizeof(Assassinations) +
+        sizeof(PizzasDelivered) +
+        sizeof(GarbagePickups) +
+        sizeof(IceCreamSold) +
+        sizeof(TopShootingRangeScore) +
+        sizeof(StatFlags) +
+        sizeof(LongestWheelie) +
+        sizeof(BestPositions) +
+        sizeof(KillsSinceLastCheckpoint) +
+        sizeof(TotalLegitimateKills) +
+        sizeof(LastMissionPassedName) +
+        sizeof(CheatedCount) +
+        sizeof(D_004CD24C) +
+        sizeof(D_004CD250) +
+        sizeof(D_004CD254) +
+        sizeof(D_004CD298) +
+        sizeof(D_004CD1D0) +
+        sizeof(D_007419F8) +
+        sizeof(D_00741A20) +
+        sizeof(D_00741A48) +
+        sizeof(D_00741A70) +
+        sizeof(D_00741AA0) +
+        sizeof(D_00741AD0) +
+        sizeof(D_00741AF0) +
+        sizeof(D_00741B10) +
+        sizeof(D_00741B20) +
+        sizeof(D_004CD4B8) +
+        sizeof(D_004CD4BC) +
+        sizeof(D_00741B30) +
+        sizeof(D_00741B50) +
+        sizeof(D_0072D3D8) +
+        sizeof(D_004CD1FC) +
+        sizeof(D_004CD200) +
+        sizeof(D_004CD204) +
+        sizeof(D_004CD208) +
+        sizeof(D_004CD270) +
+        sizeof(D_004CD274) +
+        sizeof(D_004CD278) +
+        sizeof(D_004CD27C) +
+        sizeof(D_004CD1F0) +
+        sizeof(D_004CD21C) +
+        sizeof(D_004CD220) +
+        sizeof(D_004CD20C) +
+        sizeof(D_004CD284) +
+        sizeof(D_004CD210) +
+        sizeof(D_004CD214) +
+        sizeof(D_004CD218) +
+        sizeof(D_004CD224) +
+        sizeof(D_004CD228) +
+        sizeof(D_004CD22C) +
+        sizeof(D_004CD230) +
+        sizeof(D_004CD234) +
+        sizeof(D_004CD238) +
+        sizeof(D_004CD288) +
+        sizeof(D_004CD23C) +
+        sizeof(D_004CD240) +
+        sizeof(D_004CD28C) +
+        sizeof(D_004CD290) +
+        sizeof(D_004CD244) +
+        sizeof(D_004CD294) +
+        sizeof(D_004CD248) +
+        sizeof(D_004CD1F4) +
+        sizeof(D_004CD1F8) +
+        sizeof(D_004CD258) +
+        sizeof(D_004CD25C) +
+        sizeof(D_004CD260) +
+        sizeof(FavoriteRadioStationList);
+
+#define CopyToBuf(buf, data) __builtin_memcpy((buf), &(data), sizeof(data)); (buf) += sizeof(data);
+    CopyToBuf(buf, PeopleKilledByPlayer);
+    CopyToBuf(buf, PeopleKilledByOthers);
+    CopyToBuf(buf, CarsExploded);
+    CopyToBuf(buf, BoatsExploded);
+    CopyToBuf(buf, TyresPopped);
+    CopyToBuf(buf, RoundsFiredByPlayer);
+    CopyToBuf(buf, PedsKilledOfThisType);
+    CopyToBuf(buf, HelisDestroyed);
+    CopyToBuf(buf, ProgressMade);
+    CopyToBuf(buf, TotalProgressInGame);
+    CopyToBuf(buf, KgsOfExplosivesUsed);
+    CopyToBuf(buf, BulletsThatHit);
+    CopyToBuf(buf, HeadsPopped);
+    CopyToBuf(buf, WantedStarsAttained);
+    CopyToBuf(buf, WantedStarsEvaded);
+    CopyToBuf(buf, TimesArrested);
+    CopyToBuf(buf, TimesDied);
+    CopyToBuf(buf, DaysPassed);
+    CopyToBuf(buf, SafeHouseVisits);
+    CopyToBuf(buf, Sprayings);
+    CopyToBuf(buf, MaximumJumpDistance);
+    CopyToBuf(buf, MaximumJumpHeight);
+    CopyToBuf(buf, MaximumJumpFlips);
+    CopyToBuf(buf, MaximumJumpSpins);
+    CopyToBuf(buf, BestStuntJump);
+    CopyToBuf(buf, NumberOfUniqueJumpsFound);
+    CopyToBuf(buf, TotalNumberOfUniqueJumps);
+    CopyToBuf(buf, MissionsGiven);
+    CopyToBuf(buf, PassengersDroppedOffWithTaxi);
+    CopyToBuf(buf, MoneyMadeWithTaxi);
+    CopyToBuf(buf, IndustrialPassed);
+    CopyToBuf(buf, CommercialPassed);
+    CopyToBuf(buf, SuburbanPassed);
+    CopyToBuf(buf, PamphletMissionPassed);
+    CopyToBuf(buf, DistanceTravelledOnFoot);
+    CopyToBuf(buf, DistanceTravelledByCar);
+    CopyToBuf(buf, DistanceTravelledByBike);
+    CopyToBuf(buf, DistanceTravelledByBoat);
+    CopyToBuf(buf, DistanceTravelledByGolfCart);
+    CopyToBuf(buf, DistanceTravelledByHelicopter);
+    CopyToBuf(buf, LivesSavedWithAmbulance);
+    CopyToBuf(buf, CriminalsCaught);
+    CopyToBuf(buf, FiresExtinguished);
+    CopyToBuf(buf, HighestLevelVigilanteMission);
+    CopyToBuf(buf, HighestLevelAmbulanceMission);
+    CopyToBuf(buf, HighestLevelFireMission);
+    CopyToBuf(buf, PhotosTaken);
+    CopyToBuf(buf, NumberKillFrenziesPassed);
+    CopyToBuf(buf, TotalNumberKillFrenzies);
+    CopyToBuf(buf, TotalNumberMissions);
+    CopyToBuf(buf, FlightTime);
+    CopyToBuf(buf, TimesDrowned);
+    CopyToBuf(buf, WeaponBudget);
+    CopyToBuf(buf, FashionBudget);
+    CopyToBuf(buf, LoanSharks);
+    CopyToBuf(buf, StoresKnockedOff);
+    CopyToBuf(buf, MovieStunts);
+    CopyToBuf(buf, Assassinations);
+    CopyToBuf(buf, PizzasDelivered);
+    CopyToBuf(buf, GarbagePickups);
+    CopyToBuf(buf, IceCreamSold);
+    CopyToBuf(buf, TopShootingRangeScore);
+    CopyToBuf(buf, StatFlags);
+    CopyToBuf(buf, LongestWheelie);
+    CopyToBuf(buf, BestPositions);
+    CopyToBuf(buf, KillsSinceLastCheckpoint);
+    CopyToBuf(buf, TotalLegitimateKills);
+    CopyToBuf(buf, LastMissionPassedName);
+    CopyToBuf(buf, CheatedCount);
+    CopyToBuf(buf, D_004CD24C);
+    CopyToBuf(buf, D_004CD250);
+    CopyToBuf(buf, D_004CD254);
+    CopyToBuf(buf, D_004CD298);
+    CopyToBuf(buf, D_004CD1D0);
+    CopyToBuf(buf, D_007419F8);
+    CopyToBuf(buf, D_00741A20);
+    CopyToBuf(buf, D_00741A48);
+    CopyToBuf(buf, D_00741A70);
+    CopyToBuf(buf, D_00741AA0);
+    CopyToBuf(buf, D_00741AD0);
+    CopyToBuf(buf, D_00741AF0);
+    CopyToBuf(buf, D_00741B10);
+    CopyToBuf(buf, D_00741B20);
+    CopyToBuf(buf, D_004CD4B8);
+    CopyToBuf(buf, D_004CD4BC);
+    CopyToBuf(buf, D_00741B30);
+    CopyToBuf(buf, D_00741B50);
+    CopyToBuf(buf, D_0072D3D8);
+    CopyToBuf(buf, D_004CD1FC);
+    CopyToBuf(buf, D_004CD200);
+    CopyToBuf(buf, D_004CD204);
+    CopyToBuf(buf, D_004CD208);
+    CopyToBuf(buf, D_004CD270);
+    CopyToBuf(buf, D_004CD274);
+    CopyToBuf(buf, D_004CD278);
+    CopyToBuf(buf, D_004CD27C);
+    CopyToBuf(buf, D_004CD1F0);
+    CopyToBuf(buf, D_004CD21C);
+    CopyToBuf(buf, D_004CD220);
+    CopyToBuf(buf, D_004CD20C);
+    CopyToBuf(buf, D_004CD284);
+    CopyToBuf(buf, D_004CD210);
+    CopyToBuf(buf, D_004CD214);
+    CopyToBuf(buf, D_004CD218);
+    CopyToBuf(buf, D_004CD224);
+    CopyToBuf(buf, D_004CD228);
+    CopyToBuf(buf, D_004CD22C);
+    CopyToBuf(buf, D_004CD230);
+    CopyToBuf(buf, D_004CD234);
+    CopyToBuf(buf, D_004CD238);
+    CopyToBuf(buf, D_004CD288);
+    CopyToBuf(buf, D_004CD23C);
+    CopyToBuf(buf, D_004CD240);
+    CopyToBuf(buf, D_004CD28C);
+    CopyToBuf(buf, D_004CD290);
+    CopyToBuf(buf, D_004CD244);
+    CopyToBuf(buf, D_004CD294);
+    CopyToBuf(buf, D_004CD248);
+    CopyToBuf(buf, D_004CD1F4);
+    CopyToBuf(buf, D_004CD1F8);
+    CopyToBuf(buf, D_004CD258);
+    CopyToBuf(buf, D_004CD25C);
+    CopyToBuf(buf, D_004CD260);
+    PopulateFavoriteRadioStationList();
+    for (s32 i = 0; i < NUM_RADIOS; i++) {
+        CopyToBuf(buf, FavoriteRadioStationList[i]);
+    }
+#undef CopyToBuf
+}
+
+extern "C" void FUN_0028e980(void* buf, u32* size) {
+    CStats::SaveStats((u8*)buf, size);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e980);
+#endif
+
+#ifdef NON_MATCHING
+void CStats::LoadStats(u8* buf, u32 size) {
+#define CopyFromBuf(buf, data) __builtin_memcpy(&(data), (buf), sizeof(data)); (buf) += sizeof(data);
+    CopyFromBuf(buf, PeopleKilledByPlayer);
+    CopyFromBuf(buf, PeopleKilledByOthers);
+    CopyFromBuf(buf, CarsExploded);
+    CopyFromBuf(buf, BoatsExploded);
+    CopyFromBuf(buf, TyresPopped);
+    CopyFromBuf(buf, RoundsFiredByPlayer);
+    CopyFromBuf(buf, PedsKilledOfThisType);
+    CopyFromBuf(buf, HelisDestroyed);
+    CopyFromBuf(buf, ProgressMade);
+    CopyFromBuf(buf, TotalProgressInGame);
+    CopyFromBuf(buf, KgsOfExplosivesUsed);
+    CopyFromBuf(buf, BulletsThatHit);
+    CopyFromBuf(buf, HeadsPopped);
+    CopyFromBuf(buf, WantedStarsAttained);
+    CopyFromBuf(buf, WantedStarsEvaded);
+    CopyFromBuf(buf, TimesArrested);
+    CopyFromBuf(buf, TimesDied);
+    CopyFromBuf(buf, DaysPassed);
+    CopyFromBuf(buf, SafeHouseVisits);
+    CopyFromBuf(buf, Sprayings);
+    CopyFromBuf(buf, MaximumJumpDistance);
+    CopyFromBuf(buf, MaximumJumpHeight);
+    CopyFromBuf(buf, MaximumJumpFlips);
+    CopyFromBuf(buf, MaximumJumpSpins);
+    CopyFromBuf(buf, BestStuntJump);
+    CopyFromBuf(buf, NumberOfUniqueJumpsFound);
+    CopyFromBuf(buf, TotalNumberOfUniqueJumps);
+    CopyFromBuf(buf, MissionsGiven);
+    CopyFromBuf(buf, PassengersDroppedOffWithTaxi);
+    CopyFromBuf(buf, MoneyMadeWithTaxi);
+    CopyFromBuf(buf, IndustrialPassed);
+    CopyFromBuf(buf, CommercialPassed);
+    CopyFromBuf(buf, SuburbanPassed);
+    CopyFromBuf(buf, PamphletMissionPassed);
+    CopyFromBuf(buf, DistanceTravelledOnFoot);
+    CopyFromBuf(buf, DistanceTravelledByCar);
+    CopyFromBuf(buf, DistanceTravelledByBike);
+    CopyFromBuf(buf, DistanceTravelledByBoat);
+    CopyFromBuf(buf, DistanceTravelledByGolfCart);
+    CopyFromBuf(buf, DistanceTravelledByHelicopter);
+    CopyFromBuf(buf, LivesSavedWithAmbulance);
+    CopyFromBuf(buf, CriminalsCaught);
+    CopyFromBuf(buf, FiresExtinguished);
+    CopyFromBuf(buf, HighestLevelVigilanteMission);
+    CopyFromBuf(buf, HighestLevelAmbulanceMission);
+    CopyFromBuf(buf, HighestLevelFireMission);
+    CopyFromBuf(buf, PhotosTaken);
+    CopyFromBuf(buf, NumberKillFrenziesPassed);
+    CopyFromBuf(buf, TotalNumberKillFrenzies);
+    CopyFromBuf(buf, TotalNumberMissions);
+    CopyFromBuf(buf, FlightTime);
+    CopyFromBuf(buf, TimesDrowned);
+    CopyFromBuf(buf, WeaponBudget);
+    CopyFromBuf(buf, FashionBudget);
+    CopyFromBuf(buf, LoanSharks);
+    CopyFromBuf(buf, StoresKnockedOff);
+    CopyFromBuf(buf, MovieStunts);
+    CopyFromBuf(buf, Assassinations);
+    CopyFromBuf(buf, PizzasDelivered);
+    CopyFromBuf(buf, GarbagePickups);
+    CopyFromBuf(buf, IceCreamSold);
+    CopyFromBuf(buf, TopShootingRangeScore);
+    CopyFromBuf(buf, StatFlags);
+    CopyFromBuf(buf, LongestWheelie);
+    CopyFromBuf(buf, BestPositions);
+    CopyFromBuf(buf, KillsSinceLastCheckpoint);
+    CopyFromBuf(buf, TotalLegitimateKills);
+    CopyFromBuf(buf, LastMissionPassedName);
+    CopyFromBuf(buf, CheatedCount);
+    CopyFromBuf(buf, D_004CD24C);
+    CopyFromBuf(buf, D_004CD250);
+    CopyFromBuf(buf, D_004CD254);
+    CopyFromBuf(buf, D_004CD298);
+    CopyFromBuf(buf, D_004CD1D0);
+    CopyFromBuf(buf, D_007419F8);
+    CopyFromBuf(buf, D_00741A20);
+    CopyFromBuf(buf, D_00741A48);
+    CopyFromBuf(buf, D_00741A70);
+    CopyFromBuf(buf, D_00741AA0);
+    CopyFromBuf(buf, D_00741AD0);
+    CopyFromBuf(buf, D_00741AF0);
+    CopyFromBuf(buf, D_00741B10);
+    CopyFromBuf(buf, D_00741B20);
+    CopyFromBuf(buf, D_004CD4B8);
+    CopyFromBuf(buf, D_004CD4BC);
+    CopyFromBuf(buf, D_00741B30);
+    CopyFromBuf(buf, D_00741B50);
+    CopyFromBuf(buf, D_0072D3D8);
+    CopyFromBuf(buf, D_004CD1FC);
+    CopyFromBuf(buf, D_004CD200);
+    CopyFromBuf(buf, D_004CD204);
+    CopyFromBuf(buf, D_004CD208);
+    CopyFromBuf(buf, D_004CD270);
+    CopyFromBuf(buf, D_004CD274);
+    CopyFromBuf(buf, D_004CD278);
+    CopyFromBuf(buf, D_004CD27C);
+    CopyFromBuf(buf, D_004CD1F0);
+    CopyFromBuf(buf, D_004CD21C);
+    CopyFromBuf(buf, D_004CD220);
+    CopyFromBuf(buf, D_004CD20C);
+    CopyFromBuf(buf, D_004CD284);
+    CopyFromBuf(buf, D_004CD210);
+    CopyFromBuf(buf, D_004CD214);
+    CopyFromBuf(buf, D_004CD218);
+    CopyFromBuf(buf, D_004CD224);
+    CopyFromBuf(buf, D_004CD228);
+    CopyFromBuf(buf, D_004CD22C);
+    CopyFromBuf(buf, D_004CD230);
+    CopyFromBuf(buf, D_004CD234);
+    CopyFromBuf(buf, D_004CD238);
+    CopyFromBuf(buf, D_004CD288);
+    CopyFromBuf(buf, D_004CD23C);
+    CopyFromBuf(buf, D_004CD240);
+    CopyFromBuf(buf, D_004CD28C);
+    CopyFromBuf(buf, D_004CD290);
+    CopyFromBuf(buf, D_004CD244);
+    CopyFromBuf(buf, D_004CD294);
+    CopyFromBuf(buf, D_004CD248);
+    CopyFromBuf(buf, D_004CD1F4);
+    CopyFromBuf(buf, D_004CD1F8);
+    CopyFromBuf(buf, D_004CD258);
+    CopyFromBuf(buf, D_004CD25C);
+    CopyFromBuf(buf, D_004CD260);
+    for (s32 i = 0; i < NUM_RADIOS; i++) {
+        CopyFromBuf(buf, FavoriteRadioStationList[i]);
+    }
+#undef CopyFromBuf
+}
+
+extern "C" void FUN_0028fab8(void* buf, u32 size) {
+    CStats::LoadStats((u8*)buf, size);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028fab8);
+#endif
 
 extern "C" s32 FUN_00290c28(s32 val) {
     s32 count = 0;
@@ -1416,7 +1828,7 @@ void CCam::Process(void) {
         FUN_00296dc8((u8*)this, (CVector4*)&CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_1STPERSON:
-        FUN_00295290(this, &CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+        Process_1stPerson(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_FLYBY:
         Process_FlyBy(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
@@ -1601,7 +2013,206 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00294540);
 INCLUDE_ASM("asm/nonmatchings/empire", func_00294FA4);
 #endif
 
+#ifdef NON_MATCHING
+void CCam::Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
+    f32 BackOffset = 0.3f;
+    CVectorPad TargetCoors = CameraTarget;
+
+    FOV = 70.0f;
+    if (CamTargetEntity->m_pRwObject == NULL) {
+        return;
+    }
+
+    if (ResetStatics) {
+        m_fInitialPlayerOrientation = TargetOrientation;
+        Beta = TargetOrientation;
+        Alpha = 0.0f;
+        if (CamTargetEntity->IsPed()) {
+            Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
+            m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
+        }
+        D_006F44D0.m_fAvoidTheGeometryProbsTimer = 0.0f;
+        D_00487E20 = 0.0f;
+    }
+
+    if (CamTargetEntity->IsPed()) {
+        CPed* ped = (CPed*)CamTargetEntity;
+        if (ped->bIsDucking) {
+            BackOffset = 0.8f;
+        }
+        TargetCoors = CameraTarget;
+
+        if (ResetStatics) {
+            Alpha = 0.0f;
+            Beta = ped->m_fRotationCur + 1.5707964f;
+            ResetStatics = 0;
+            m_fInitialPlayerOrientation = ped->m_fRotationCur + 1.5707964f;
+            D_00487E24 = 0;
+            m_bCollisionChecksOn = 1;
+        }
+
+        ped->UpdateRW();
+        ped->UpdateRwFrame();
+        ped->UpdateRpHAnim();
+
+        CVectorPad HeadPos;
+        ped->m_pedIK.GetComponentPosition(HeadPos, 2);
+        Source = HeadPos;
+        Source.z += 0.1f;
+        if (!ped->bIsDucking) {
+            Source.x -= BackOffset * ped->GetForward().x;
+            Source.y -= BackOffset * ped->GetForward().y;
+        } else {
+            Source.x -= ped->GetForward().x * 0.5f;
+            Source.y -= ped->GetForward().y * 0.5f;
+            Source.x -= ped->GetRight().x * 0.18f;
+            Source.y -= ped->GetRight().y * 0.18f;
+        }
+
+        f32 LookLeftRight = (f32)(-FUN_00286af0(FUN_002852a8(0)));
+        f32 LookUpDown = (f32)FUN_00286b20(FUN_002852a8(0));
+        f32 xdir = (LookLeftRight < 0.0f) ? -1.0f : 1.0f;
+        f32 ydir = (LookUpDown < 0.0f) ? -1.0f : 1.0f;
+        Beta += xdir * (LookLeftRight / 100.0f) * (LookLeftRight / 100.0f) * (0.8f / 14.0f) * (FOV / 80.0f);
+        Alpha += ydir * (LookUpDown / 150.0f) * (LookUpDown / 150.0f) * (1.0f / 14.0f) * (FOV / 80.0f);
+        Beta = FUN_00369178(Beta);
+        if (Beta < 0.0f) {
+            Beta += 6.2831855f;
+        }
+        if (Alpha > 1.0471976f) {
+            Alpha = 1.0471976f;
+        } else if (Alpha < -1.5620698f) {
+            Alpha = -1.5620698f;
+        }
+
+        f32 cosBcosA = FUN_0044a0e0(Beta) * FUN_0044a0e0(Alpha);
+        f32 sinBcosA = FUN_0044a2d0(Beta) * FUN_0044a0e0(Alpha);
+        f32 sinA = FUN_0044a2d0(Alpha);
+        CVectorPad LookVec(cosBcosA * 3.0f, sinBcosA * 3.0f, sinA * 3.0f);
+        TargetCoors.x = Source.x + LookVec.x;
+        TargetCoors.y = Source.y + LookVec.y;
+        TargetCoors.z = Source.z + LookVec.z;
+        Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
+        Front.Normalise();
+        Source.x += Front.x * 0.4f;
+        Source.y += Front.y * 0.4f;
+        Source.z += Front.z * 0.4f;
+
+        if (m_bCollisionChecksOn == 1) {
+            if (FUN_0018fc88(&TargetCoors, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
+                FUN_0018f3b0(0.05f, D_0051E490);
+                D_00487E24 = 1;
+            } else {
+                f32 c = FUN_0044a0e0(Beta + 0.6108653f) * FUN_0044a0e0(Alpha - 0.34906587f);
+                f32 s = FUN_0044a2d0(Beta + 0.6108653f) * FUN_0044a0e0(Alpha - 0.34906587f);
+                f32 sz = FUN_0044a2d0(Alpha - 0.34906587f);
+                CVectorPad TestPoint(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
+                if (FUN_0018fc88(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
+                    FUN_0018f3b0(0.05f, D_0051E490);
+                    D_00487E24 = 1;
+                } else {
+                    c = FUN_0044a0e0(Beta - 0.6108653f) * FUN_0044a0e0(Alpha - 0.34906587f);
+                    s = FUN_0044a2d0(Beta - 0.6108653f) * FUN_0044a0e0(Alpha - 0.34906587f);
+                    sz = FUN_0044a2d0(Alpha - 0.34906587f);
+                    TestPoint = CVectorPad(Source.x + c * 3.0f, Source.y + s * 3.0f, Source.z + sz * 3.0f);
+                    if (FUN_0018fc88(&TestPoint, &Source, 1, 1, 0, 1, 0, 1, 1, 0) == 0) {
+                        FUN_0018f3b0(0.05f, D_0051E490);
+                        D_00487E24 = 1;
+                    } else {
+                        D_00487E24 = 0;
+                    }
+                }
+            }
+        }
+        if (D_00487E24 != 0) {
+            FUN_0018f3b0(0.05f, D_0051E490);
+        }
+        Source.x -= Front.x * 0.4f;
+        Source.y -= Front.y * 0.4f;
+        Source.z -= Front.z * 0.4f;
+
+        GetVectorsReadyForRW();
+        f32 Rotation = FUN_0044a648(Front.y, Front.x);
+        if (Rotation < 0.0f) {
+            Rotation += 6.2831855f;
+        }
+        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+    } else {
+        CVehicle* veh = (CVehicle*)CamTargetEntity;
+        CMatrix* matrix = &veh->m_matrix;
+        if (veh->m_vehType == 6 || veh->m_vehType == 8) {
+            ((CBike*)veh)->CalculateLeanMatrix();
+            matrix = &((CBike*)veh)->m_sLeanMatrix.m_matrix;
+        }
+
+        s16 modelIndex = CamTargetEntity->m_nModelIndex;
+        CVehicleModelInfo* mi = (modelIndex < D_004CD10C)
+            ? ((CVehicleModelInfo**)D_00486518)[modelIndex]
+            : NULL;
+        CVectorPad CamPos = mi->GetFrontSeatPosn();
+        CamPos.x = 0.0f;
+        CamPos.y += 0.08f;
+        CamPos.z += 0.62f;
+        FOV = 60.0f;
+        Source = Multiply3x3(*matrix, CamPos);
+        Source.x += CamTargetEntity->m_matrix.pos.x;
+        Source.y += CamTargetEntity->m_matrix.pos.y;
+        Source.z += CamTargetEntity->m_matrix.pos.z;
+
+        if (veh->m_vehType == 1 || veh->m_vehType == 2) {
+            Source.z += 0.6f;
+        } else if ((veh->m_vehType == 6 || veh->m_vehType == 8) && veh->m_pDriver != NULL) {
+            CVectorPad Neck(0.0f, 0.0f, 0.0f);
+            ((CPed*)veh->m_pDriver)->m_pedIK.GetComponentPosition(Neck, 0x11);
+            Neck.x += veh->m_vecFrictionMoveSpeed.x * D_004CD110;
+            Neck.y += veh->m_vecFrictionMoveSpeed.y * D_004CD110;
+            Neck.z += veh->m_vecFrictionMoveSpeed.z * D_004CD110;
+            Source.z = Neck.z + 0.15f;
+        }
+
+        if (veh->IsUpsideDown()) {
+            if (D_00487E20 < 0.5f) {
+                D_00487E20 += 0.03f;
+            } else {
+                D_00487E20 = 0.5f;
+            }
+        } else {
+            if (D_00487E20 < 0.0f) {
+                D_00487E20 -= 0.03f;
+            } else {
+                D_00487E20 = 0.0f;
+            }
+        }
+        Source.z += D_00487E20;
+
+        Front = matrix->up;
+        Front.Normalise();
+        Up = matrix->at;
+        Up.Normalise();
+        CVectorPad Right = CrossProduct(Front, Up);
+        Right.Normalise();
+        Up = CrossProduct(Right, Front);
+        Up.Normalise();
+    }
+
+    ResetStatics = 0;
+
+    s32 vehType = ((CVehicle*)CamTargetEntity)->m_vehType;
+    if (vehType == 6 || vehType == 8) {
+        Source.x -= Up.x * 0.7f;
+        Source.y -= Up.y * 0.7f;
+        Source.z -= Up.z * 0.7f;
+        Source.x += 0.0f;
+        Source.y += 0.0f;
+        Source.z += 1.0f;
+        FUN_002a4d90(this, 0.1f);
+        GetVectorsReadyForRW();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00295290);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" CVectorPad* FUN_002962d8(CVectorPad* out, u8* cam, f32* ped) {

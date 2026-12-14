@@ -54,10 +54,23 @@ struct CAnimBlendAssociation {
     }
 };
 
+struct CPedIK {
+    u8 m_pad00[0x14];            // 0x00..0x13
+
+    void GetComponentPosition(CVectorPad& outPos, s32 bone) __asm__("FUN_002edcd8");
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x68];          // 0x160..0x1C7
-    u64 m_nPedFlags0;           // 0x1C8..0x1CF
+    union {
+        u64 m_nPedFlags0;       // 0x1C8..0x1CF
+        struct {
+            u64 m_nPedFlags0Pad0_44 : 45;
+            u64 bIsDucking : 1; // 0x1C8 bit 45 (0x200000000000)
+            u64 m_nPedFlags0Pad46_63 : 18;
+        };
+    };
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
@@ -84,7 +97,9 @@ public:
     f32 m_attractorHeading;     // 0x2A0..0x2A3
     CPed* m_leader;             // 0x2A4
     s32 m_pedFormation;         // 0x2A8..0x2AB
-    u8 m_pad2AC[0x1D4];         // 0x2AC..0x47F
+    u8 m_pad2AC[0x330 - 0x2AC]; // 0x2AC..0x32F
+    CPedIK m_pedIK;             // 0x330..0x343
+    u8 m_pad344[0x480 - 0x344]; // 0x344..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
     union {
         CVehicle* m_pLastVehicle;   // 0x484

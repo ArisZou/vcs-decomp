@@ -136,4 +136,12 @@ struct CMatrix {
     }
 };
 
+inline CVectorPad Multiply3x3(const CMatrix& mat, const CVectorPad& v) {
+    return CVectorPad(
+        mat.right.x * v.x + mat.up.x * v.y + mat.at.x * v.z,
+        mat.right.y * v.x + mat.up.y * v.y + mat.at.y * v.z,
+        mat.right.z * v.x + mat.up.z * v.y + mat.at.z * v.z
+    );
+}
+
 #endif /* CMATRIX_H */

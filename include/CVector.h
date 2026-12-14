@@ -56,7 +56,27 @@ struct CVectorPad {
     inline f32 Magnitude() const {
         return CVectorSqrt(x * x + y * y + z * z);
     }
+    inline void Normalise() {
+        f32 lenSq = x * x + y * y + z * z;
+        if (lenSq <= 0.0f) {
+            x = 1.0f;
+        } else {
+            f32 inv;
+            __asm__("rsqrt.s\t%0,%1,%2" : "=f"(inv) : "f"(1.0f), "f"(lenSq));
+            x *= inv;
+            y *= inv;
+            z *= inv;
+        }
+    }
 };
+
+inline CVectorPad CrossProduct(const CVectorPad& a, const CVectorPad& b) {
+    return CVectorPad(
+        a.y * b.z - a.z * b.y,
+        -a.x * b.z + a.z * b.x,
+        a.x * b.y - a.y * b.x
+    );
+}
 
 struct CVector4 {
     f32 x;

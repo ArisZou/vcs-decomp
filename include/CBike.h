@@ -156,6 +156,7 @@ public:
     void ProcessControl(void);
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);
+    void CalculateLeanMatrix(void) __asm__("FUN_00345200");
 }; // 0x6C0 bytes
 
 #endif /* CBIKE_H */
