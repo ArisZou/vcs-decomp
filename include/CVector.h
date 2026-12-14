@@ -3,11 +3,28 @@
 
 #include "common.h"
 
+static inline f32 CVectorSqrt(f32 x) {
+    f32 res;
+    __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
+
 struct CVector {
     f32 x;
     f32 y;
     f32 z;
+
+    inline f32 MagnitudeSqr() const {
+        return x * x + y * y + z * z;
+    }
+    inline f32 Magnitude() const {
+        return CVectorSqrt(x * x + y * y + z * z);
+    }
 };
+
+inline f32 DotProduct(const CVector& a, const CVector& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
 
 inline CVector operator-(const CVector& a, const CVector& b) {
     CVector res;

@@ -96,4 +96,9 @@ struct CColModel {
     CColTrianglePlane* m_pTrianglePlanes;// 0x50..0x53
 };
 
+class CCollision {
+public:
+    static f32 DistToLine(const CVector* l0, const CVector* l1, const CVector* point);
+};
+
 #endif /* CCOLLISION_H */

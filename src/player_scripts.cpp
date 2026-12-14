@@ -9,6 +9,24 @@ static inline f32 Fabs(f32 x) {
     return __builtin_fabsf(x);
 }
 
+#ifdef NON_MATCHING
+f32 CCollision::DistToLine(const CVector* l0, const CVector* l1, const CVector* point) {
+    f32 lensq = (*l1 - *l0).MagnitudeSqr();
+    f32 dot = DotProduct(*point - *l0, *l1 - *l0);
+    if (dot <= 0.0f) {
+        return (*point - *l0).Magnitude();
+    }
+    if (dot >= lensq) {
+        return (*point - *l1).Magnitude();
+    }
+    f32 distSqr = (*point - *l0).MagnitudeSqr() - dot * dot / lensq;
+    if (distSqr <= 0.0f) {
+        return 0.0f;
+    }
+    return CVectorSqrt(distSqr);
+}
+#endif
+
 extern "C" {
     extern u8 D_004DC898;
     extern u8 D_004DC8A0;
@@ -36,6 +54,9 @@ extern "C" {
     void FUN_003cc158(s32 model, u16 nextID);
     s32 FUN_001a7c50(const char* name, s32* outModelId);
     void FUN_003da510(CVectorPad* out, void* base, s16 idx);
+    s32 FUN_003da5e8(void* base, s16 node, s32 dir, u16* outNode);
+    s32 FUN_003cba78(s32 model);
+    s32 FUN_00241a80(void* worldStream, s32 model, s32 arg);
     void FUN_00471458(void);
     s32 FUN_002419f8(void* p);
 
@@ -137,7 +158,14 @@ extern "C" {
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129d70);
 
+#ifdef NON_MATCHING
+    // CCollision::DistToLine — logic-verified against SLUS_215.90
+    f32 FUN_00129ef0(const CVector* l0, const CVector* l1, const CVector* point) {
+        return CCollision::DistToLine(l0, l1, point);
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129ef0);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a038);
 
@@ -198,7 +226,34 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b800);
 #endif
 
+    struct CNavNeighbor {
+        u16 m_nNode;
+        u16 m_nPad;
+        f32 m_fCost;
+    };
+
+    struct CNavGridContext {
+        u32 m_nPad00;
+        s16 m_nGridIndex;
+    };
+
+#ifdef NON_MATCHING
+    void FUN_0012b8b0(CNavGridContext* ctx, s16 node, s32* outCount, CNavNeighbor* outNeighbors, s32* outFlag) {
+        u8* base = (u8*)FUN_002f4ea8() + ctx->m_nGridIndex * 0x1A0;
+        *outFlag = 0;
+        *outCount = 0;
+        for (s32 i = 0; i < 8; i++) {
+            u16 neighborNode;
+            if (FUN_003da5e8(base, node, i, &neighborNode) != 0) {
+                outNeighbors[*outCount].m_fCost = (i == 0 || i == 2 || i == 4 || i == 6) ? 1.0f : 1.41f;
+                outNeighbors[*outCount].m_nNode = neighborNode;
+                (*outCount)++;
+            }
+        }
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b8b0);
+#endif
 
     void FUN_0012ba28(u8* param_1, u16 param_2, u16 param_3, CVectorPad* param_4, CVectorPad* param_5) {
         u8* base = (u8*)FUN_002f4ea8() + *(s16*)(param_1 + 4) * 0x1A0;
@@ -306,7 +361,34 @@ extern "C" {
     }
 
     __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+    // COMMAND_HAS_MODEL_LOADED
+    s32 FUN_0012be70(CRunningScript* script) {
+        FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+        s32 model = D_0050DEF8[0].i;
+        if (model < 0) {
+            model = D_0072A990[-model].index;
+        }
+        bool loaded = false;
+        if (FUN_003cba78(model) != 0) {
+            loaded = true;
+        } else {
+            if (D_0048F4F8 == NULL) {
+                FUN_00471458();
+            }
+            if (*(s32*)((u8*)D_0048F4F8 + 0x1C) != 0) {
+                if (D_0048F4F8 == NULL) {
+                    FUN_00471458();
+                }
+                loaded = (FUN_00241a80(D_0048F4F8, model, 0) != 0);
+            }
+        }
+        script->UpdateCompareFlag(loaded);
+        return 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012be70);
+#endif
 
     s32 FUN_0012bfc0(void) {
         FUN_002f4d30();
