@@ -13,4 +13,13 @@ struct CWeapon {
     s32 m_bAddRotOffset;
 };
 
+struct CWeaponInfo {
+    u8 m_pad00[0x14];            // 0x00..0x13
+    s32 m_nAmountofAmmunition;   // 0x14
+    u8 m_pad18[0x48];            // 0x18..0x5F
+    s32 m_nModelId;              // 0x60
+    s32 m_nModelId2;             // 0x64
+    s32 m_nWeaponSlot;           // 0x68
+};
+
 #endif /* CWEAPON_H */

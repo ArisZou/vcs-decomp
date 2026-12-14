@@ -1,12 +1,20 @@
 #include "common.h"
 #include "CHud.h"
 #include "CPlayerInfo.h"
+#include "CPed.h"
+#include "CModelInfo.h"
+#include "CPool.h"
+#include "RwTexture.h"
+#include "CRunningScript.h"
 #include "CRect.h"
 #include "CRGBA.h"
 #include "CCamera.h"
 
 extern "C" {
 
+extern const char D_004B6ED8[];
+extern const char D_004B7498[];
+extern const char D_004B74A0[];
 extern const char D_004B7390[];
 extern const char D_004B7398[];
 extern const char D_004B73A0[];
@@ -27,12 +35,16 @@ extern u32 D_004883F4;
 extern const char* D_004883F8[];
 extern s16 D_004883E0;
 extern s16 D_004883E2;
+extern u8 D_00488638;
 extern u8 D_00481CD8;
+extern CBaseModelInfo** D_00486518;
+extern CPool* D_00489ECC;
 extern u32 D_0048A63C;
 extern s32 D_0048863C;
 extern s32 D_00488640;
 extern u8 D_004CD128;
 extern u32 D_004CD104;
+extern s32 D_004CD10C;
 extern u32 D_004CD124;
 extern f32 D_004CD110;
 extern u8 D_004CD148;
@@ -43,11 +55,17 @@ extern u8 D_004E4910[];
 extern u8 D_00520D60[];
 extern void* D_0048F3D0;
 extern void* D_0048F548;
+extern void* D_0048F820;
+extern intro_text_line D_0050D010[20];
+extern intro_script_rectangle D_0050DD30[16];
+extern void* D_0050DEB0[16];
 extern u8 D_006EDCA0[];
 extern CCamera D_006F44D0;
 extern s32 D_006F4D14;
 
 extern f32 D_006EDE28[];
+extern f32 D_006EDE48[];
+extern f32 D_006EDE68[];
 extern u32 D_006EDE88;
 extern u32 D_006EDE8C;
 extern u32 D_006EDE90;
@@ -60,6 +78,11 @@ extern u32 D_006EDEB8;
 
 void FUN_00113d50(void*);
 void FUN_00175198(s32, s32);
+void FUN_0017a818(CRect*, f32, f32, f32, f32);
+void FUN_001a7660(const char*, u16*);
+s32 FUN_002a9e08(void);
+s32 FUN_002af0f8(void*);
+s32 FUN_002af118(void*);
 s32 FUN_002af138(void*);
 s32 FUN_002af658(void*);
 void FUN_002af6e0(f32, CHudFadeBar*);
@@ -69,7 +92,10 @@ void FUN_002dfe10(void);
 void FUN_002fa808(void*, s32, s32);
 s32 FUN_0030c984(f32);
 void FUN_00317e20(void*, s32, s32);
+RwTexture* FUN_00346b00(RwTexDictionary*, u32);
 u32 FUN_00346c80(const char*, const char*);
+s32 FUN_00377418(void*);
+void FUN_003a03a8(f32, f32, f32, f32, f32, f32, u8, u8, u8, u8, u8);
 s32 FUN_003a5830(const char*);
 void FUN_003a5ad8(s32);
 void FUN_003a5b40(void);
@@ -79,20 +105,30 @@ s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_003af768(s32, s32, s32, s32, s32, s32, s32, s32);
 void FUN_003aff20(void*);
 void FUN_003dfc10(void*, const char*, const char*);
+void FUN_003dff20(void* sprite, CRect* rect, CRGBA* col);
+void FUN_003e0b10(CRect* rect, CRGBA* col, s32 bScale);
 void FUN_003f3c30(void);
 void FUN_003f3d10(void*, s32, s32);
+void FUN_003f3d88(u16*, s32, s32, CRGBA*, CRect*, s32);
 void FUN_003f4000(s32);
 void FUN_003f4020(CRGBA*);
+void FUN_003f4050(CRect*);
 void FUN_003f40b0(f32);
+f32 FUN_003f4138(void);
+void FUN_003f4180(s32);
 void FUN_00470e40(CRGBA*, u8, u8, u8, u8);
 void FUN_003f41e0(s32);
-f32 FUN_0044a8e8(f32, f32);
+s32 FUN_003f4280(u16*, s32, s32, CRect*, s32);
+void FUN_003f44e8(s32);
+CWeaponInfo* FUN_00407120(s32);
 void FUN_0045f378(char*, const char*, ...);
 void FUN_003287d8(CRGBA*, u8, u8, u8, u8);
 void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
 f32 FUN_0044a008(f32);
+f32 FUN_0044a8e8(f32, f32);
 void FUN_00470fa8(void);
 void FUN_00471a48(void);
+void FUN_00472cf8(void);
 void* FUN_004769a0(void);
 
 void FUN_0031bf18(u8* hud);
@@ -100,9 +136,12 @@ void FUN_0031c0d8(u8* hud);
 void FUN_0031c168(u8* hud, s32 val);
 f32 FUN_0031c328(CHud* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
+void FUN_0031ca80(CHud* hud);
 void FUN_0031eb18(CHud* hud);
 void FUN_0031ed10(CHud* hud);
 void FUN_0031ef08(f32 x, f32 y, void* hud, const char* str, s32 secondSet);
+f32 FUN_0031f270(void);
+f32 FUN_0031f2d0(void);
 void FUN_0031f2f0(u8* hud);
 s32 FUN_0031f3a8(u8* hud);
 void FUN_0031f478(CHud* hud);
@@ -570,7 +609,293 @@ void FUN_0031ca18(u8* hud, s16 a, s16 b) {
     }
 }
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawAfterFade() {
+    FUN_00175198(7, 1);
+    FUN_00175198(2, 1);
+    FUN_00175198(10, 0);
+
+    if (D_004CD2AC != 0) {
+        return;
+    }
+
+    if (m_nUnk18 != 0) {
+        FUN_00320338(this);
+    }
+
+    if (m_Message[0] != 0 && m_BigMessage[2][0] == 0 && m_bMessageFlag == 1) {
+        u8 flag = m_bMessageFlag;
+        if (m_nZoneState != 0) {
+            m_nZoneState = 3;
+        }
+        if (m_nVehicleState != 0) {
+            m_nVehicleState = 3;
+        }
+
+        FUN_003f4000(1);
+        FUN_003f3c30();
+        FUN_003f41e0(2);
+
+        if (D_006F4D14 == 0) {
+            if (D_00488638 != 0) {
+                m_Message[0] = 0;
+            }
+            D_00488638 = 0;
+
+            CRect rect;
+            FUN_0017a818(&rect, 0.0f, 221.0f, 10000.0f, 272.0f);
+            FUN_003f4050(&rect);
+            FUN_0017a818(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
+            s32 width = FUN_003f4280(m_Message, 0, 0, &rect, 1);
+
+            if (D_0048F3D0 == NULL) {
+                FUN_00470fa8();
+            }
+            if (FUN_002af118(D_0048F3D0) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 || (f32)width <= 292.0f) {
+                FUN_0017a818(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
+                FUN_003f4050(&rect);
+                FUN_003f3d10(m_Message, 0, 0xDD);
+            } else {
+                f32 radarX = FUN_0031f2d0();
+                f32 radarW = FUN_0031f270();
+                s32 margin = (s32)((480.0f - (456.0f - (radarX + 24.0f + radarW))) * 0.5f);
+                FUN_0017a818(&rect, (f32)margin, 0.0f, (f32)(480 - margin), 272.0f);
+                FUN_003f4050(&rect);
+                FUN_003f3d10(m_Message, 0, 0xDD);
+            }
+
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            *(s32*)((u8*)D_0048F548 + 0x1AD4) = 1;
+        } else {
+            D_00488638 = flag;
+            if (D_0048F3D0 == NULL) {
+                FUN_00470fa8();
+            }
+            if (FUN_002af0f8(D_0048F3D0) != 0) {
+                if (D_0048F820 == NULL) {
+                    FUN_00472cf8();
+                }
+                if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+                    CRect rect;
+                    FUN_0017a818(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
+                    FUN_003f4050(&rect);
+                    FUN_003f3d10(m_Message, 0, 0xD9);
+                }
+            }
+        }
+    }
+
+    for (u16 i = 0; i < 20; i++) {
+        intro_text_line* line = &D_0050D010[i];
+        if (line->m_Text[0] != 0 && !line->m_bTextBeforeFade) {
+            FUN_003f4000(line->m_nFont);
+            FUN_003f3c30();
+            FUN_003f40b0(line->m_fScaleY);
+
+            CRGBA col;
+            FUN_00470e40(&col, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
+            FUN_003f4020(&col);
+
+            if (line->m_bJustify) {
+                FUN_003f41e0(1);
+            }
+            if (line->m_bRightJustify) {
+                FUN_003f41e0(4);
+            }
+            if (line->m_bCentered) {
+                FUN_003f41e0(2);
+            }
+
+            s32 wrapX = (s32)line->m_fWrapX;
+            s32 atX = (s32)line->m_fAtX;
+            CRect rect;
+            FUN_0017a818(&rect, 0.0f, 0.0f, 10000.0f, 272.0f);
+            FUN_003f4050(&rect);
+
+            FUN_003f4180(line->m_bTextProportional);
+            FUN_0017a818(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
+            s32 width = FUN_003f4280(line->m_Text, 0, 0, &rect, 1);
+
+            if (atX + width > 480) {
+                atX = 0;
+                if (480 - width >= 0) {
+                    atX = 480 - width;
+                }
+            }
+
+            FUN_0017a818(&rect, 0.0f, 0.0f, (f32)wrapX, 272.0f);
+            FUN_003f4050(&rect);
+            FUN_003f3d10(line->m_Text, atX, (s32)line->m_fAtY);
+        }
+    }
+
+    for (u16 i = 0; i < 16; i++) {
+        intro_script_rectangle* r = &D_0050DD30[i];
+        if (r->m_bIsUsed != 0 && r->m_bBeforeFade == 0) {
+            if (r->m_nTextureId < 0) {
+                CRect rect;
+                FUN_002bf1d8(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
+                FUN_003e0b10(&rect, &r->m_sColor, 1);
+            } else {
+                CRect rect;
+                FUN_002bf1d8(&rect, r->m_sRect.left, r->m_sRect.top, r->m_sRect.right, r->m_sRect.bottom);
+                FUN_003dff20(&D_0050DEB0[r->m_nTextureId], &rect, &r->m_sColor);
+            }
+        }
+    }
+
+    if (m_BigMessage[3][0] != 0) {
+        FUN_003f4000(1);
+        FUN_003f3c30();
+        FUN_003f41e0(10);
+
+        CRGBA col;
+        FUN_00470e40(&col, 0, 0x6A, 0xA4, m_HudAlpha);
+        FUN_003f4020(&col);
+
+        CRect rect;
+        FUN_0017a818(&rect, 0.0f, 196.0f, 10000.0f, 272.0f);
+        FUN_003f4050(&rect);
+        FUN_0017a818(&rect, 0.0f, 0.0f, 478.0f, 270.0f);
+        s32 width = FUN_003f4280(m_BigMessage[3], 0, 0, &rect, 1);
+
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        if (FUN_002af118(D_0048F3D0) == 2 || m_nUnk2C20 == 2 || m_nUnk2C24 == 2 ||
+            m_bDrawRadar != 1 || (f32)width <= 292.0f) {
+            FUN_0017a818(&rect, 0.0f, 196.0f, 480.0f, 272.0f);
+            FUN_003f4050(&rect);
+        } else {
+            f32 radarX = FUN_0031f2d0();
+            f32 radarW = FUN_0031f270();
+            FUN_0017a818(&rect, radarX + 24.0f + radarW, 196.0f, 480.0f, 272.0f);
+            FUN_003f4050(&rect);
+        }
+        FUN_003f3d10(m_BigMessage[3], 0, 0);
+    }
+
+    if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0 && m_BigMessage[4][0] != 0) {
+        FUN_003f4000(1);
+        FUN_003f3c30();
+        FUN_003f41e0(2);
+
+        CRGBA col;
+        FUN_00470e40(&col, 8, 0x8F, 0x3B, m_HudAlpha);
+        FUN_003f4020(&col);
+        FUN_003f3d10(m_BigMessage[4], 0, 0xC4);
+    }
+
+    if (*(f32*)&D_006EDE98 > 0.0f) {
+        *(f32*)&D_006EDE98 -= (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+    }
+
+    if (m_BigMessage[5][0] != 0 && *(f32*)&D_006EDE98 <= 0.0f) {
+        switch (D_004883E2) {
+            case 0:
+                D_004883E2 = 1;
+                *(f32*)&D_006EDE94 = 380.0f;
+                break;
+            case 1:
+                if (*(f32*)&D_006EDE94 > 2.0f) {
+                    f32 d = *(f32*)&D_006EDE94 * 0.16666667f;
+                    if (d > 40.0f) {
+                        d = 40.0f;
+                    }
+                    *(f32*)&D_006EDE94 -= d;
+                } else {
+                    D_004883E2 = 2;
+                    D_006EDE92 = 0;
+                }
+                break;
+            case 2:
+                D_006EDE92 += (u16)FUN_0030c984(D_004CD110 * 20.0f);
+                if ((s16)D_006EDE92 > 1500) {
+                    D_004883E2 = 3;
+                }
+                break;
+            case 3:
+                {
+                    f32 d = *(f32*)&D_006EDE94 * 0.2f;
+                    if (d < 30.0f) {
+                        d = 30.0f;
+                    }
+                    *(f32*)&D_006EDE94 -= d;
+                    if (*(f32*)&D_006EDE94 < -380.0f) {
+                        D_004883E2 = 0;
+                        *(f32*)&D_006EDE98 = 5000.0f;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+        if (m_BigMessage[1][0] == 0 && m_BigMessage[6][0] == 0) {
+            FUN_003f4000(1);
+            FUN_003f3c30();
+            FUN_003f41e0(2);
+            FUN_003f3d10(m_BigMessage[5], 0, 200);
+        }
+    }
+
+    if (m_BigMessage[1][0] == 0) {
+        D_006EDE28[1] = 0.0f;
+        return;
+    }
+
+    if (D_006EDE28[1] == 0.0f) {
+        D_006EDE48[1] = -60.0f;
+        D_006EDE28[1] = 1.0f;
+        m_nUnk2424 = 0;
+        m_nVehicleState = 0;
+        return;
+    }
+
+    D_006EDE28[1] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+    if (D_006EDE48[1] < 620.0f) {
+        D_006EDE48[1] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f) * 0.3f;
+        D_006EDE68[1] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+        if (D_006EDE68[1] > 255.0f) {
+            D_006EDE68[1] = 255.0f;
+        }
+    } else {
+        if (D_006EDE28[1] >= 5000.0f) {
+            D_006EDE28[1] = 5000.0f;
+            if (FUN_00377418(&D_006F44D0) != 2) {
+                D_006EDE68[1] -= (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+            }
+        }
+        if (D_006EDE68[1] <= 0.0f) {
+            D_006EDE68[1] = 0.0f;
+            m_BigMessage[1][0] = 0;
+            D_006EDE28[1] = 0.0f;
+        }
+    }
+
+    CRGBA col;
+    FUN_00470e40(&col, 0xDC, 0xAC, 2, 0xFF);
+    FUN_003f4000(0);
+    FUN_003f3c30();
+    FUN_003f41e0(4);
+    FUN_003f4020(&col);
+    FUN_003f40b0(1.2f);
+
+    CRect rect;
+    FUN_0017a818(&rect, 0.0f, 0.0f, 460.0f, 272.0f);
+    f32 h = FUN_003f4138();
+    FUN_003f3d88(m_BigMessage[1], 0, (s32)(268.0f - h), &col, &rect, 0);
+}
+extern "C" {
+void FUN_0031ca80(CHud* hud) {
+    hud->DrawAfterFade();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ca80);
+#endif
 
 void FUN_0031d8a8(u8* hud, u16* text, u8 flag) {
     u16 i = 0;
@@ -1177,6 +1502,212 @@ s32 FUN_0031f470(u8* hud) {
     return *(s32*)(hud + 0x2A98);
 }
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawWeaponIcon() {
+    if (m_aHudItems[0] == 0) {
+        return;
+    }
+
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerPed* playerPed = players[D_004CD128].m_pPed;
+
+    f32 alpha;
+    if (m_nLastWeapon == playerPed->GetWeapon()->m_eWeaponType) {
+        alpha = DrawFadeState(HUD_WEAPON_FADING, 0);
+    } else {
+        alpha = DrawFadeState(HUD_WEAPON_FADING, 1);
+        m_nLastWeapon = playerPed->GetWeapon()->m_eWeaponType;
+    }
+
+    if ((f32)m_HudAlpha < alpha) {
+        alpha = (f32)m_HudAlpha;
+    }
+
+    if (m_nWeaponState == 0) {
+        return;
+    }
+
+    CWeapon* curWeapon = playerPed->GetWeapon();
+    s32 ammoTotal = curWeapon->m_nAmmoTotal;
+    s32 ammoAmount = FUN_00407120(curWeapon->m_eWeaponType)->m_nAmountofAmmunition;
+    s32 weaponType = playerPed->GetWeapon()->m_eWeaponType;
+    CWeaponInfo* weaponInfo = FUN_00407120(weaponType);
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 right = (FUN_002af658(D_0048F3D0) != 0) ? 465.0f : 470.0f;
+
+    f32 left;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af658(D_0048F3D0) != 0) {
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        left = right - ((FUN_002af658(D_0048F3D0) != 0) ? 45.5f : 59.0f);
+    } else {
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        left = right - ((FUN_002af658(D_0048F3D0) != 0) ? 40.5f : 54.0f);
+    }
+
+    CRect rect;
+    FUN_002bf1d8(&rect, left, 16.0f, right, 60.0f);
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af138(D_0048F3D0) == 0) {
+        return;
+    }
+
+    s32 modelId = weaponInfo->m_nModelId;
+    if (modelId <= 0 || weaponType == 0xD) {
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        if (FUN_002af138(D_0048F3D0) != 0) {
+            s32 spriteIdx = (weaponType == 0) ? 0 : 0x45;
+            CRGBA col;
+            FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, (u8)(s32)alpha);
+            FUN_003dff80(&m_Sprites[spriteIdx], &rect, &col, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+        }
+    } else {
+        CBaseModelInfo* weaponModel = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
+        RwTexDictionary* weaponTxd = D_00489ECC->GetSlot<TxdDef>(weaponModel->m_txdSlot)->texDict;
+        if (weaponTxd != NULL) {
+            CBaseModelInfo* weaponModel2 = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
+            RwTexture* weaponIcon = FUN_00346b00(weaponTxd, weaponModel2->m_hashKey);
+            if (weaponIcon != NULL) {
+                FUN_00175198(4, 0);
+                FUN_00175198(1, (s32)weaponIcon->raster);
+                rect.top *= 1.6470588f;
+                rect.bottom *= 1.6470588f;
+                rect.right *= 1.3333334f;
+                rect.left *= 1.3333334f;
+                f32 halfW = (rect.right - rect.left) * 0.5f;
+                f32 halfH = (rect.top - rect.bottom) * 0.5f;
+                FUN_003a03a8(rect.left + halfW, rect.bottom + halfH, 1.0f, halfW, halfH, 1.0f,
+                             0xFF, 0xFF, 0xFF, 0xFF, m_HudAlpha);
+                FUN_00175198(6, 0);
+            }
+        }
+    }
+
+    if (m_aHudItems[12] != 0) {
+        FUN_003f4000(3);
+        FUN_003f3c30();
+        FUN_003f40b0(0.24f);
+        FUN_003f41e0(0x12);
+
+        s32 diff = ammoTotal - playerPed->GetWeapon()->m_nAmmoInClip;
+        s32 clamped = 10000;
+        if (diff < 10001) {
+            clamped = diff;
+        }
+        if (clamped == 10000) {
+            return;
+        }
+        if (FUN_002a9e08() != 0) {
+            return;
+        }
+
+        s32 wt = playerPed->GetWeapon()->m_eWeaponType;
+        if (wt == 0 || wt == 0x24 || wt == 0x27) {
+            return;
+        }
+        if (FUN_00407120(wt)->m_nWeaponSlot < 2) {
+            return;
+        }
+
+        CRGBA col;
+        FUN_00470e40(&col, 0xFF, 0xFF, 0xFF, (u8)(s32)alpha);
+        FUN_003f4020(&col);
+
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        if (FUN_002af138(D_0048F3D0) == 0) {
+            return;
+        }
+
+        u16 wBuf[200];
+        if ((u32)(ammoAmount - 2) < 0x3E6U) {
+            char sepBuf[16];
+            f32 xOff = 0.0f;
+            s32 curType = playerPed->GetWeapon()->m_eWeaponType;
+            if (curType == 0x23 || curType == 0x22) {
+                FUN_0045f378(sepBuf, D_004B7498);
+                xOff = -4.0f;
+            } else {
+                FUN_0045f378(sepBuf, D_004B74A0);
+            }
+
+            char totalBuf[16];
+            char clipBuf[16];
+            CWeapon* w = playerPed->GetWeapon();
+            if (w->m_eWeaponType == 0x21) {
+                s32 totalDisp = (ammoTotal - w->m_nAmmoInClip) / 10;
+                if (totalDisp > 9999) {
+                    totalDisp = 9999;
+                }
+                FUN_0045f378(totalBuf, D_004B6ED8, totalDisp);
+
+                s32 clipDisp = playerPed->GetWeapon()->m_nAmmoInClip / 10;
+                if (clipDisp > 9999) {
+                    clipDisp = 9999;
+                }
+                FUN_0045f378(clipBuf, D_004B6ED8, clipDisp);
+            } else {
+                s32 totalDisp = ammoTotal - w->m_nAmmoInClip;
+                if (totalDisp > 9999) {
+                    totalDisp = 9999;
+                }
+                FUN_0045f378(totalBuf, D_004B6ED8, totalDisp);
+                FUN_0045f378(clipBuf, D_004B6ED8, playerPed->GetWeapon()->m_nAmmoInClip);
+            }
+
+            FUN_003f44e8(0);
+            CRect textRect;
+
+            FUN_0017a818(&textRect, 414.0f, 39.0f, 438.0f, 53.0f);
+            FUN_003f4050(&textRect);
+            FUN_003f41e0(0x14);
+            FUN_001a7660(totalBuf, wBuf);
+            FUN_003f3d10(wBuf, 0, 0);
+
+            FUN_0017a818(&textRect, xOff * 0.5f + 438.0f, 39.0f, xOff * 0.5f + 444.0f, 53.0f);
+            FUN_003f4050(&textRect);
+            FUN_003f41e0(0x12);
+            FUN_001a7660(sepBuf, wBuf);
+            FUN_003f3d10(wBuf, 0, 0);
+
+            FUN_0017a818(&textRect, xOff + 444.0f, 39.0f, xOff + 462.0f, 53.0f);
+            FUN_003f4050(&textRect);
+            FUN_003f41e0(0x11);
+            FUN_001a7660(clipBuf, wBuf);
+            FUN_003f3d10(wBuf, 0, 0);
+        } else {
+            char singleBuf[208];
+            FUN_0045f378(singleBuf, D_004B6ED8, ammoTotal);
+            FUN_001a7660(singleBuf, wBuf);
+            FUN_0017a818((CRect*)&col, 411.0f, 39.0f, 462.0f, 53.0f);
+            FUN_003f4050((CRect*)&col);
+            FUN_003f3d10(wBuf, 0, 0);
+        }
+    }
+}
+extern "C" {
+void FUN_0031f478(CHud* hud) {
+    hud->DrawWeaponIcon();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031f478);
+#endif
 
 }

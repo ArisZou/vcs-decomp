@@ -2,6 +2,38 @@
 #define CRUNNINGSCRIPT_H
 
 #include "common.h"
+#include "CRect.h"
+#include "CRGBA.h"
+
+struct intro_script_rectangle {
+    CRect m_sRect;          // 0x00..0x0F
+    CRGBA m_sColor;         // 0x10..0x13
+    u8 m_bIsUsed;           // 0x14
+    u8 m_bBeforeFade;       // 0x15
+    s16 m_nTextureId;       // 0x16
+};
+
+struct intro_text_line {
+    CRGBA m_sColor;                 // 0x00
+    CRGBA m_sBackgroundColor;       // 0x04
+    f32 m_fScaleX;                  // 0x08
+    f32 m_fScaleY;                  // 0x0C
+    f32 m_fWrapX;                   // 0x10
+    f32 m_fCenterSize;              // 0x14
+    u8 m_nFont;                     // 0x18
+    u8 m_pad19[3];                  // 0x19
+    f32 m_fAtX;                     // 0x1C
+    f32 m_fAtY;                     // 0x20
+    u32 m_bJustify : 1;             // 0x24 bit 0
+    u32 m_bCentered : 1;            // 0x24 bit 1
+    u32 m_bBackground : 1;          // 0x24 bit 2
+    u32 m_bBackgroundOnly : 1;      // 0x24 bit 3
+    u32 m_bTextProportional : 1;    // 0x24 bit 4
+    u32 m_bTextBeforeFade : 1;      // 0x24 bit 5
+    u32 m_bRightJustify : 1;        // 0x24 bit 6
+    u16 m_Text[64];                 // 0x26..0xA5
+    u8 m_padA6[2];                  // 0xA6..0xA7
+};
 
 struct CScriptCommandDef {
     u8 m_nPad00[0xB0];

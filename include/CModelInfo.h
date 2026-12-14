@@ -13,8 +13,9 @@ struct CBaseModelInfo {
     u8 pad12[0x02];
     void* m_pColModel; // 0x14
     s16 m_2dEffectsID; // 0x18
-    u8 pad1A[0x04];
-    s16 m_refCount;  // 0x1E
+    u8 pad1A[0x02];
+    s16 m_refCount;  // 0x1C
+    s16 m_txdSlot;   // 0x1E
     u8 pad20[0x04];
     void** vtable;   // 0x24
 
