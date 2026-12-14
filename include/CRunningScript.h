@@ -51,7 +51,9 @@ struct CScriptCommandParam {
 
 class CRunningScript {
 public:
-    u8 pad00[0x10];
+    CRunningScript* m_pNext;
+    CRunningScript* m_pPrev;
+    u8 pad08[0x08];
     u32 m_nIp;
     u32 m_anStack[16];
     s32 m_anLocalVariables[108];

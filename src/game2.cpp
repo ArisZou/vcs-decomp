@@ -6,6 +6,7 @@
 #include "CAutomobile.h"
 #include "CWeapon.h"
 #include "CBulletInfo.h"
+#include "CCamera.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -13,6 +14,40 @@ extern "C" {
     extern u32 D_0070F320[];
     extern void* D_00487A94;
     extern ScriptParam D_0050DEF8[];
+    extern u8 D_00520D60[];
+    extern u8 D_004CD3BB;
+    extern u32 D_00488EB4;
+    extern s32 D_0048A654;
+    extern u32 D_00741B70[];
+    extern s32 D_0048A620;
+    extern u32 D_004CD348;
+    extern CRunningScript* D_004CD3C4;
+    extern u8 D_0050C970[];
+    extern void* D_0048F3D0;
+    extern void* D_0048F374;
+    extern u32 D_00487A54;
+    extern u32 D_00481CD4;
+    extern u32 D_00488284;
+
+    void FUN_002fa518(void* audio);
+    void FUN_002fa3d0(void* audio);
+    void* FUN_0024a430(void);
+    void FUN_0022fc98(s32 a, s32 b);
+    void* FUN_00471400(void);
+    void FUN_003b6b20(void* a, s32 b);
+    void FUN_003b4e00(void* a);
+    void FUN_002fa628(void* audio, s32 a);
+    void FUN_002fa668(void* audio, s32 a);
+    s32 FUN_00255da8(void);
+    void FUN_00253f98(void* cleanup, void* script, s32 flag);
+    void FUN_002fa8e8(void* audio, u32 time);
+    void FUN_00289c20(void);
+    void FUN_00470fa8(void);
+    void FUN_002af170(void* obj, s32 a);
+    void FUN_00470cf8(void);
+    void FUN_0031f3d0(void* obj, s32 a);
+    void FUN_0031f3d8(void* obj, s32 a);
+    void FUN_0031c170(void* obj, s32 a);
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
     void* FUN_00471788(void* pool, s32 handle);
@@ -34,6 +69,10 @@ extern "C" {
     s32 FUN_001fd9e0(void* ped);
     void FUN_00201ef0(void* ped);
     s32 FUN_0020c310(void* ped);
+    void FUN_002097b8(void* ped);
+    void FUN_00218750(void* ped);
+    void FUN_00218500(void* ped, CVectorPad* pos);
+    void FUN_00218400(f32 dist, void* ped);
     void FUN_00219078(void* ped, s32 arg);
     void FUN_002190c0(void* ped, s32 arg);
     void FUN_00219688(void* ped, s32 arg);
@@ -42,7 +81,64 @@ extern "C" {
     void FUN_00392c18(void* ped, s16 a, s16 b);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_003bad28(void) {
+    D_004CD3BB = 0;
+    FUN_002fa518(D_00520D60);
+    D_00488EB4 = 0;
+    FUN_002fa3d0(D_00520D60);
+    D_0048A654 = 1;
+    if (FUN_0024a430() == NULL) {
+        FUN_0022fc98(0, 0);
+    }
+    FUN_003b6b20(FUN_00471400(), 0);
+    FUN_003b4e00(FUN_00471400());
+    FUN_002fa628(D_00520D60, 0);
+    FUN_002fa668(D_00520D60, 0);
+    for (s32 i = 8; i >= 0; i--) {
+        D_00741B70[i] = 0;
+    }
+    if (D_0048A620 != 0) {
+        D_0048A620 = 0;
+        D_004CD348 = D_004CD104;
+    }
+    if (FUN_00255da8() != 0) {
+        for (CRunningScript* s = D_004CD3C4; s != NULL; s = s->m_pNext) {
+            if (s->m_bIsMissionScript != 0) {
+                FUN_00253f98(D_0050C970, s, 1);
+            }
+        }
+    }
+    FUN_002fa8e8(D_00520D60, D_004CD104);
+    FUN_00289c20();
+    D_006F44D0.m_Blur.m_imotionBlurAddAlpha = -1;
+    D_00487A54 = 0;
+    D_00481CD4 = 0;
+    D_006F44D0.m_Blur.m_nUnk00 = -1;
+    D_006F44D0.m_Blur.m_nUnk08 = -1;
+    D_006F44D0.m_Blur.m_nUnk04 = -1;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    FUN_002af170(D_0048F3D0, 0);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031f3d0(D_0048F374, 0);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031f3d8(D_0048F374, 0);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0031c170(D_0048F374, 0);
+    D_00488284 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -284,7 +380,60 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb4e0);
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb670);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPed::SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist) {
+    if (m_nPedState == 0x39 || m_nPedState == 0x3A) {
+        return;
+    }
+    if (m_prevObjective == newObj && newObj != 0) {
+        return;
+    }
+    if (m_objective == newObj) {
+        if (newObj == 0x17 || newObj == 0x18 || newObj == 0x19 || newObj == 0x31) {
+            if (m_nextRoutePointPos == dest && m_distanceToCountSeekDone == safeDist) {
+                return;
+            }
+            if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
+                FUN_002097b8(this);
+            }
+        } else if (newObj == 4) {
+            if (m_vecSpotToGuard == dest && m_radiusToGuard == safeDist) {
+                return;
+            }
+        }
+    }
+    FUN_001d0820(this);
+    FUN_003bb3d8(this, 0);
+    m_nPedFlags0 &= ~0x8000000000ULL;
+    if (FUN_003bb4a0(this, m_objective) != 0) {
+        m_prevObjective = newObj;
+    } else {
+        if (m_objective != newObj) {
+            FUN_003bb408(this);
+        }
+        m_objective = newObj;
+    }
+    if (newObj == 4) {
+        m_vecSpotToGuard = dest;
+        m_radiusToGuard = safeDist;
+    } else if (newObj == 0x17 || newObj == 0x18 || newObj == 0x19 || newObj == 0x31) {
+        FUN_00218750(this);
+        m_nextRoutePointPos = dest;
+        FUN_00218500(this, &m_nextRoutePointPos);
+        m_nPedFlags0 |= 0x40000000ULL;
+        if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
+            FUN_002097b8(this);
+        }
+    }
+}
+
+extern "C" void FUN_003bbd68(f32 safeDist, void* ped, s32 newObj, CVectorPad* dest) {
+    ((CPed*)ped)->SetObjective(newObj, *dest, safeDist);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bbd68);
+#endif
 
 void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
     u8* p = (u8*)ped;
@@ -322,8 +471,135 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
+    if (m_nPedState == 0x39 || m_nPedState == 0x3A) {
+        return;
+    }
+    if (m_prevObjective == newObj && newObj != 0) {
+        return;
+    }
+    if (m_objective == newObj) {
+        if (newObj == 0x17 || newObj == 0x18 || newObj == 0x19 || newObj == 0x31) {
+            if (m_nextRoutePointPos == dest) {
+                return;
+            }
+            if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
+                FUN_002097b8(this);
+            }
+        } else if (newObj == 4) {
+            if (m_vecSpotToGuard == dest) {
+                return;
+            }
+        }
+    }
+    FUN_001d0820(this);
+    FUN_003bb3d8(this, 0);
+    m_nPedFlags0 &= ~0x8000000000ULL;
+    switch (newObj) {
+    case 4:
+        m_vecSpotToGuard = dest;
+        m_radiusToGuard = 5.0f;
+        FUN_001ef918(this, 1);
+        break;
+    case 0x17:
+    case 0x18:
+    case 0x27:
+    case 0x28:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x35:
+        m_nPedFlags0 &= ~0x4000ULL;
+        FUN_00218750(this);
+        m_nextRoutePointPos = dest;
+        FUN_00218500(this, &m_nextRoutePointPos);
+        FUN_00218400(0.5f, this);
+        if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
+            FUN_002097b8(this);
+        }
+        if (newObj == 0x27) {
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        if (newObj == 0x28) {
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        if (newObj == 0x2B) {
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        if (newObj == 0x2C) {
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        if (newObj == 0x2D) {
+            m_nPedFlags0 |= 0x4000ULL;
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        if (newObj == 0x35) {
+            m_nPedFlags0 |= 0x4000ULL;
+            FUN_00218400(m_attractor->m_fDistanceToCountSeekDone, this);
+            m_acceptableHeadingOffset = m_attractor->m_fAcceptableHeading;
+        }
+        m_nPedFlags0 &= ~0x40000000ULL;
+        {
+            f32 dx = m_nextRoutePointPos.x - m_matrix.pos.x;
+            f32 dy = m_nextRoutePointPos.y - m_matrix.pos.y;
+            if (dx * dx + dy * dy < m_distanceToCountSeekDone * m_distanceToCountSeekDone) {
+                if (newObj == 0x27 || newObj == 0x28 || newObj == 0x2B || newObj == 0x2C || newObj == 0x2D || newObj == 0x35) {
+                    f32 diff = m_fRotationCur - m_attractorHeading;
+                    if (diff < 0.0f) {
+                        diff = -diff;
+                    }
+                    if (diff < m_acceptableHeadingOffset) {
+                        return;
+                    }
+                } else {
+                    return;
+                }
+            }
+        }
+        break;
+    case 0x19:
+    case 0x31:
+        m_nPedFlags0 |= 0x4000ULL;
+        FUN_00218750(this);
+        m_nextRoutePointPos = dest;
+        FUN_00218500(this, &m_nextRoutePointPos);
+        FUN_00218400(0.5f, this);
+        m_nPedFlags0 |= 0x40000000ULL;
+        {
+            f32 dx = m_nextRoutePointPos.x - m_matrix.pos.x;
+            f32 dy = m_nextRoutePointPos.y - m_matrix.pos.y;
+            if (dx * dx + dy * dy < m_distanceToCountSeekDone * m_distanceToCountSeekDone) {
+                return;
+            }
+        }
+        break;
+    default:
+        break;
+    }
+    if (FUN_003bb4a0(this, m_objective) != 0) {
+        m_prevObjective = newObj;
+    } else {
+        if (m_objective != newObj) {
+            FUN_003bb408(this);
+        }
+        m_objective = newObj;
+    }
+}
+
+extern "C" void FUN_003bc148(void* ped, s32 newObj, CVectorPad* dest) {
+    ((CPed*)ped)->SetObjective(newObj, *dest);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc148);
+#endif
 
 void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
     if (state == 0x27 || state == 0x28 || state == 0x2B || state == 0x2C || state == 0x2D || state == 0x35) {

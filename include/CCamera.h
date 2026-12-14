@@ -8,7 +8,10 @@
 class CEntity;
 
 struct CMBlur {
-    u8 m_pad0000[0x10];                 // 0x00..0x0F
+    s32 m_nUnk00;                       // 0x00
+    s32 m_nUnk04;                       // 0x04
+    s32 m_nUnk08;                       // 0x08
+    u8 m_pad000C[0x10 - 0x0C];          // 0x0C..0x0F
     f32 Drunkness;                      // 0x10
     u8 m_pad0014[0x1C - 0x14];
     s32 m_BlurRed;                      // 0x1C

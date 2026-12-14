@@ -44,6 +44,12 @@ struct CVectorPad {
     inline CVectorPad(f32 x_, f32 y_, f32 z_) : x(x_), y(y_), z(z_) {}
     inline CVectorPad(const CVectorPad& other)
         : x(other.x), y(other.y), z(other.z), pad(other.pad) {}
+    inline bool operator==(const CVectorPad& other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
+    inline f32 MagnitudeSqr2D() const {
+        return x * x + y * y;
+    }
 };
 
 struct CVector4 {
