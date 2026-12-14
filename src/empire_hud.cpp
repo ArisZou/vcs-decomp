@@ -124,7 +124,35 @@ extern "C" s32 FUN_00103650(void* self, void* a1, s32 a2, s32 a3, s32 a4) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103650);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+static inline s32 EmpireHudFloatNear(f32 a, f32 b) {
+    f32 diff = a - b;
+    return (diff > -1.0e-6f && diff <= 1.0e-6f);
+}
+
+extern "C" void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf) {
+    (void)self;
+    (void)a3;
+    const CEmpireHudNetState* s1 = (const CEmpireHudNetState*)a1;
+    const CEmpireHudNetState* s2 = (const CEmpireHudNetState*)a2;
+
+    if (buf[1] != 0) {
+        buf[0] |= 0x1;
+    }
+    if (!EmpireHudFloatNear(s2->m_aUnk2A0[0], s1->m_aUnk2A0[0])) {
+        buf[0] |= 0x2;
+    }
+    if (!EmpireHudFloatNear(s2->m_aUnk2A0[1], s1->m_aUnk2A0[1])) {
+        buf[0] |= 0x4;
+    }
+    if (!EmpireHudFloatNear(s2->m_aUnk2A0[2], s1->m_aUnk2A0[2])) {
+        buf[0] |= 0x8;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001036e0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103818);
 
@@ -183,7 +211,32 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104bd0);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104d70);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00104f88(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
+    if (sub->m_nUnk2C != 0) {
+        FUN_00106658(self, entry, sub);
+        return;
+    }
+    if (sub->m_nCount29 == 0) {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(0x1388));
+        }
+        void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
+        FUN_003f3d10(text, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
+    } else {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(0x1388));
+        }
+        void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
+        u16 buf[256];
+        FUN_001050a0(self, text, (s32)buf, sub);
+        FUN_003f3d10(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104f88);
+#endif
 
 extern "C" void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub) {
     s32 args[6];
@@ -337,7 +390,35 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106570);
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001065d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
+    (void)self;
+    FUN_003a5b40();
+    s32 slot = FUN_003a5830(D_00499148);
+    FUN_003a5ad8(slot);
+
+    CSprite2d sprite;
+    FUN_003dfb58(&sprite);
+
+    CRect rect;
+    s32 x = sub->m_nUnk0C + entry->m_nX;
+    s32 y = sub->m_nUnk10 + entry->m_nY;
+    s16 w = sub->m_nUnk30;
+    s16 h = sub->m_nUnk32;
+    FUN_002bf1d8((f32)x, (f32)y, (f32)(x + w), (f32)(y + h), &rect);
+
+    FUN_003dfbc8(&sprite, (const char*)sub->m_pStr04);
+
+    CRGBA col;
+    FUN_003287d8(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
+    FUN_003dff20(&sprite, &rect, &col);
+    FUN_003a5b68();
+    FUN_003dfb68(&sprite, 2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106658);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00106768(CEmpireHudList* self, s32 id, s16 a, s16 b) {

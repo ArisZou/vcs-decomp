@@ -9,9 +9,13 @@
 class CEmpireHudObject;
 class CEmpireHudNetObject;
 struct EmpireHudEntry;
+struct EmpireHudSubEntry;
 class CEmpireHudList;
+struct CSprite2d;
+struct CEmpireHudNetState;
 
 extern "C" {
+    extern void* D_0048A2A0;
     extern u8 D_0048F110[];
     extern u8 D_0048F188[];
     extern u8 D_0048F210[];
@@ -53,6 +57,18 @@ extern "C" {
     void FUN_001072b8(void* a, void* b);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5a30(s32 txdIndex);
+    void FUN_003a5ad8(s32 txdIndex);
+    void FUN_003a5b40(void);
+    void FUN_003a5b68(void);
+    CSprite2d* FUN_003dfb58(CSprite2d* self);
+    void FUN_003dfb68(CSprite2d* self, u32 __in_chrg);
+    void FUN_003dfbc8(CSprite2d* self, const char* name);
+    void FUN_003dff20(CSprite2d* self, CRect* rect, CRGBA* col);
+    void* FUN_003fb340(void* mem);
+    void* FUN_003fb1a8(void* text, const void* key);
+    void FUN_003f3d10(void* str, s32 x, s32 y);
+    void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub);
+    void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
     void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
@@ -72,7 +88,8 @@ struct EmpireHudSubEntry {
     s8 m_nUnk24;    // 0x24
     CRGBA m_cUnk25; // 0x25
     s8 m_nCount29;  // 0x29
-    u8 m_pad2A[0x30 - 0x2A];
+    u8 m_pad2A[2];
+    s32 m_nUnk2C;   // 0x2C
     s16 m_nUnk30;   // 0x30
     s16 m_nUnk32;   // 0x32
     s32 m_aUnk34[6]; // 0x34..0x4B (size 0x4C)
@@ -193,6 +210,16 @@ public:
     u64 m_nUnk90;               // 0x90
     u8 m_pad98[0xF8 - 0x98];
     f32 m_aUnkF8[4];            // 0xF8..0x107
+};
+
+struct CSprite2d {
+    void* m_pTexture;
+};
+
+struct CEmpireHudNetState {
+    u8 m_pad00[0x2A0];
+    f32 m_aUnk2A0[3];           // 0x2A0..0x2AB
+    u8 m_pad2AC[0x2B0 - 0x2AC];
 };
 
 #endif /* CEMPIREHUD_H */
