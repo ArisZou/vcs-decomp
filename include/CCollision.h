@@ -60,7 +60,10 @@ struct CColTrianglePlane {
     s16 normalY; // 0x02..0x03
     s16 normalZ; // 0x04..0x05
     s16 distLo;  // 0x06..0x07
-    s16 distHi;  // 0x08..0x09
+    union {
+        s16 distHi; // 0x08..0x09 (VU0)
+        u8 dir;     // 0x08 (CPU)
+    };
 };
 
 struct CStoredCollPoly {
@@ -100,8 +103,11 @@ class CCollision {
 public:
     static f32 DistToLine(const CVector* l0, const CVector* l1, const CVector* point);
     static bool TestLineSphere(const CColLine& line, const CColSphere& sph);
+    static bool TestLineBox(const CColLine& line, const CBox& box);
+    static bool TestLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane);
     static bool ProcessSphereSphere(const CColSphere& s1, const CColSphere& s2, CColPoint& point, f32& minDistSq);
     static bool ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& point, f32& minDist);
+    static bool ProcessLineTriangle(const CColLine& line, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane, CColPoint& point, f32& mindist, CStoredCollPoly* poly = NULL);
 };
 
 #endif /* CCOLLISION_H */
