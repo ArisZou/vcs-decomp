@@ -4,6 +4,49 @@
 #include "common.h"
 #include "CVector.h"
 
+class CVehicle;
+
+struct cTransmission {
+    u8 m_pad00[0x58];             // 0x00..0x57
+    f32 m_fMaxReverseVelocity;    // 0x58
+};
+
+struct cVehicleParams {
+    s32 m_VehicleType;            // 0x00
+    u8 m_bDistanceCalculated;     // 0x04
+    u8 m_pad05[3];                // 0x05..0x07
+    f32 m_fDistance;              // 0x08
+    CVehicle* m_pVehicle;         // 0x0C
+    cTransmission* m_pTransmission; // 0x10
+    u32 m_nIndex;                 // 0x14
+    f32 m_fVelocityChange;        // 0x18
+}; // 0x1C bytes
+
+struct tSound {
+    s32 m_nEntityIndex;           // 0x00 (0x30)
+    u32 m_nCounter;               // 0x04 (0x34)
+    u32 m_nSampleIndex;           // 0x08 (0x38)
+    u8 m_nBankIndex;              // 0x0C (0x3C)
+    u8 m_bIs2D;                   // 0x0D (0x3D)
+    u8 m_pad0E[2];                // 0x0E..0x0F
+    u32 m_nPriority;              // 0x10 (0x40)
+    u32 m_nFrequency;             // 0x14 (0x44)
+    u8 m_nVolume;                 // 0x18 (0x48)
+    u8 m_pad19[3];                // 0x19..0x1B
+    f32 m_fDistance;              // 0x1C (0x4C)
+    u32 m_nLoopCount;             // 0x20 (0x50)
+    f32 m_fSpeedMultiplier;       // 0x24 (0x54)
+    f32 m_MaxDistance;            // 0x28 (0x58)
+    u8 m_bStatic;                 // 0x2C (0x5C)
+    u8 m_pad2D[3];                // 0x2D..0x2F
+    CVectorPad m_vecPos;          // 0x30..0x3F (0x60..0x6F)
+    u8 m_bReverb;                 // 0x40 (0x70)
+    u8 m_bReflections;            // 0x41 (0x71)
+    u8 m_pad42[2];                // 0x42..0x43
+    u32 m_nFramesToPlay;          // 0x44 (0x74)
+    u8 m_pad48[0x18];             // 0x48..0x5F (0x78..0x8F)
+}; // 0x60 bytes
+
 struct cAudioScriptObject {
     s16 AudioId;                  // 0x00
     u8 pad02[0x0E];               // 0x02..0x0F
@@ -15,7 +58,8 @@ struct cAudioScriptObject {
 struct cAudioManager {
     u8 pad00[0x04];
     u8 m_nActiveSamples;          // 0x04
-    u8 pad05[0x8B];
+    u8 pad05[0x2B];               // 0x05..0x2F
+    tSound m_sQueueSample;        // 0x30..0x8F
     u8 m_nActiveQueue;            // 0x90
     u8 pad91[0x1BCF];
     u8 m_aRequestedOrderList[2][0x25]; // 0x1C60
@@ -26,6 +70,9 @@ struct cAudioManager {
     u32 m_nActiveEntities;        // 0x6528
     u8 pad652C[0x13C4];
     u32 m_anRandomTable[5];       // 0x78F0
+
+    s32 ProcessReverseGear(cVehicleParams& params);
+    s32 ProcessEngineDamage(cVehicleParams& params);
 };
 
 struct CSfxCtrl {

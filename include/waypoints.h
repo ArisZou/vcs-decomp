@@ -52,8 +52,13 @@ struct sWaypointMapNode {
     sWaypointMapNode* m_left;   // 0x08
     sWaypointMapNode* m_right;  // 0x0C
     s32 m_key;                  // 0x10
-    u32 m_pad14;                // 0x14
-    s32 m_value;                // 0x18
+    union {
+        struct {
+            u32 m_pad14;        // 0x14
+            s32 m_value;        // 0x18
+        };
+        u64 m_value64;          // 0x14..0x1B (unaligned)
+    } __attribute__((packed));
 };
 
 struct sWaypointMap {
@@ -80,8 +85,13 @@ struct sWaypointEntry {
 };
 
 struct sWaypointData {
-    u8 m_pad00[4];              // 0x00
-    u16 m_nType;                // 0x04
+    u16 m_nHeader;              // 0x00
+    u8 m_nUnk02;                // 0x02
+    u8 m_pad03;                 // 0x03
+    union {
+        u16 m_nType;            // 0x04
+        u16 m_nId;              // 0x04
+    };
     CVector m_vecPos;           // 0x06
     CVector m_vecDir;           // 0x12
     CVector m_vecRight;         // 0x1E
@@ -93,7 +103,13 @@ struct sWaypointData {
 } __attribute__((packed));
 
 struct sWaypointManager {
-    u32 m_unk00;                // 0x00
+    union {
+        u32 m_unk00;            // 0x00
+        struct {
+            u16 m_nNextId;      // 0x00
+            u16 m_pad02;        // 0x02
+        };
+    };
     sWaypointMap m_map;         // 0x04..0x13
     sWaypointEntry** m_begin;   // 0x14
     sWaypointEntry** m_end;     // 0x18

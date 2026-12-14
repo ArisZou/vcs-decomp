@@ -1,6 +1,8 @@
 #include "common.h"
 #include "CVector.h"
 #include "CEntity.h"
+#include "CAutomobile.h"
+#include "cAudioManager.h"
 #include "waypoints.h"
 
 typedef struct {
@@ -96,6 +98,7 @@ extern u8 D_004CDA08[];
 extern u8 D_004EA740[];
 extern s32 D_0050DEF8[];
 extern u8 D_00514A90[];
+extern u8 D_006EDEC0[];
 extern u8* D_006EDF34;
 extern s32 D_006EDFB8;
 extern u8 D_006F3BA0;
@@ -116,6 +119,20 @@ static inline f32 Sqrt(f32 x) {
     f32 res;
     __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
     return res;
+}
+
+static inline u8* GetVehicleAudioState(CVehicle* veh) {
+    u8* p160 = (u8*)veh->m_pHandlingData;
+    u8* p78 = *(u8**)(p160 + 0x78);
+    if (p78 == NULL) {
+        Unaligned4Pad tmp1;
+        u8 tmp2[16];
+        tmp1.v = *(Unaligned4*)(p160 + 10);
+        p78 = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
+        *(u8**)(p160 + 0x78) = p78;
+        p160[4] = tmp2[0];
+    }
+    return p78;
 }
 
 static inline f32 Fabs(f32 x) {
@@ -313,7 +330,69 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00356808);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003568c8);
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessReverseGear(cVehicleParams& params) {
+    if (params.m_fDistance >= 900.0f) {
+        return 0;
+    }
+
+    CVehicle* veh = params.m_pVehicle;
+    if (veh->m_nModelIndex == -0x3E8) {
+        return 1;
+    }
+
+    u8* state = GetVehicleAudioState(veh);
+    if (*(f32*)(state + 0xB8) >= 0.0f) {
+        state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0xC4] != 0) {
+            return 1;
+        }
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    f32 modificator = params.m_fVelocityChange / params.m_pTransmission->m_fMaxReverseVelocity;
+    if (modificator < 0.0f) {
+        modificator = -modificator;
+    }
+
+    u8 vol = (u8)(s32)(modificator * 24.0f);
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol);
+    if (m_sQueueSample.m_nVolume == 0) {
+        return 1;
+    }
+
+    state = GetVehicleAudioState(params.m_pVehicle);
+    if (*(f32*)(state + 0xB8) < 0.0f) {
+        m_sQueueSample.m_nCounter = 0x3D;
+        m_sQueueSample.m_nSampleIndex = 0xF0;
+    } else {
+        m_sQueueSample.m_nCounter = 0x3E;
+        m_sQueueSample.m_nSampleIndex = 0xF1;
+    }
+
+    m_sQueueSample.m_nBankIndex = 0;
+    m_sQueueSample.m_bIs2D = 0;
+    m_sQueueSample.m_nPriority = 3;
+    m_sQueueSample.m_nFrequency = FUN_0030c984(modificator * 6000.0f) + 0x1B58;
+    m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+    m_sQueueSample.m_MaxDistance = 30.0f;
+    m_sQueueSample.m_nFramesToPlay = 5;
+    FUN_002a7658(D_00514A90, 0);
+    return 1;
+}
+
+extern "C" {
+s32 FUN_003573e8(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessReverseGear(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003573e8);
+#endif
 
 #ifdef NON_MATCHING
 f32 FUN_00357658(f32 param_1, f32 param_2, void* param_3, u8* param_4, s32 param_5, u8* param_6) {
@@ -534,7 +613,67 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003578e0);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357d90);
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
+    if (params.m_fDistance >= 900.0f) {
+        return 0;
+    }
+
+    CVehicle* veh = params.m_pVehicle;
+    if (veh->m_nModelIndex == -0x3E8) {
+        return 1;
+    }
+
+    u8* state = GetVehicleAudioState(veh);
+    if (state[0xC2] == 5) {
+        return 1;
+    }
+
+    state = GetVehicleAudioState(params.m_pVehicle);
+    if (*(f32*)(state + 0x248) >= 390.0f) {
+        return 1;
+    }
+
+    u8 vol;
+    state = GetVehicleAudioState(params.m_pVehicle);
+    if (*(f32*)(state + 0x248) < 250.0f) {
+        m_sQueueSample.m_nSampleIndex = 0x44;
+        m_sQueueSample.m_nPriority = 7;
+        m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x44);
+        vol = 0x3C;
+    } else {
+        m_sQueueSample.m_nSampleIndex = 0xDC;
+        m_sQueueSample.m_nPriority = 7;
+        m_sQueueSample.m_nFrequency = 0x6978;
+        vol = 0x1E;
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol);
+    if (m_sQueueSample.m_nVolume != 0) {
+        m_sQueueSample.m_MaxDistance = 30.0f;
+        m_sQueueSample.m_bReflections = 0;
+        m_sQueueSample.m_nBankIndex = 0;
+        m_sQueueSample.m_bIs2D = 0;
+        m_sQueueSample.m_nLoopCount = 0;
+        m_sQueueSample.m_bStatic = 0;
+        m_sQueueSample.m_nCounter = 0x1C;
+        m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+        m_sQueueSample.m_nFramesToPlay = 3;
+        FUN_002a7658(D_00514A90, 0);
+    }
+    return 1;
+}
+
+extern "C" {
+s32 FUN_00358110(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessEngineDamage(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358110);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358358);
 
@@ -589,7 +728,70 @@ void* FUN_003590a8(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003590a8);
 #endif
 
+#ifdef NON_MATCHING
+u32 FUN_00359128(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
+                 const CVector* right, f32 f2A, u32 flags, f32 f32Val, u32 unk36, u32 unk3A) {
+    u32 id = mgr->m_nNextId;
+    mgr->m_nNextId = (mgr->m_nNextId + 1) & 0x7FFF;
+
+    sWaypointMap* map = &mgr->m_map;
+    sWaypointMapNode* y = map->m_head;
+    sWaypointMapNode* cur = y->m_parent;
+    while (cur != NULL) {
+        if (cur->m_key < (s32)id) {
+            cur = cur->m_right;
+        } else {
+            y = cur;
+            cur = cur->m_left;
+        }
+    }
+
+    bool shouldInsert = (y == map->m_head) || ((s32)id < y->m_key);
+    if (shouldInsert) {
+        struct {
+            s32 key;
+            s32 pad04;
+            s32 pad08;
+            s32 pad0C;
+            s32 val;
+            s32 pad14;
+        } entry;
+        entry.key = (s32)id;
+        entry.pad04 = 0;
+        entry.pad08 = 0;
+        entry.val = 0;
+        entry.pad14 = 0;
+
+        sWaypointMapNode* outIter[4];
+        sWaypointMapNode* hint = y;
+        FUN_0047b5a8(outIter, map, &hint, &entry);
+        y = outIter[0];
+    }
+
+    y->m_value64 = (u64)type;
+
+    sWaypointData data;
+    data.m_nHeader = 0x3E;
+    data.m_nUnk02 = D_006F3BA0;
+    data.m_nId = (u16)id;
+    data.m_vecPos = *pos;
+    data.m_vecDir = *dir;
+    data.m_vecRight = *right;
+    data.m_fUnk2A = f2A;
+    data.m_nFlags = flags;
+    data.m_fUnk32 = f32Val;
+    data.m_nUnk36 = unk36;
+    data.m_nUnk3A = unk3A;
+
+    if (type == *(u16*)(*(u8**)(D_006EDEC0 + 0x74) + 0x3C)) {
+        FUN_003597d0(mgr, &data, (u16)type);
+    }
+
+    return id;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359128);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00359380(sWaypointManager* mgr, s32 key) {
