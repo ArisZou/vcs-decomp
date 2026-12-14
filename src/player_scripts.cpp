@@ -458,6 +458,109 @@ bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPo
     mindist = mint;
     return true;
 }
+
+bool CCollision::ProcessSphereBox(const CColSphere& sph, const CColBox& box, CColPoint& point, f32& minDistSq) {
+    if (sph.m_vecCenter.x + sph.m_fRadius < box.m_vecMin.x) return false;
+    if (sph.m_vecCenter.x - sph.m_fRadius > box.m_vecMax.x) return false;
+    if (sph.m_vecCenter.y + sph.m_fRadius < box.m_vecMin.y) return false;
+    if (sph.m_vecCenter.y - sph.m_fRadius > box.m_vecMax.y) return false;
+    if (sph.m_vecCenter.z + sph.m_fRadius < box.m_vecMin.z) return false;
+    if (sph.m_vecCenter.z - sph.m_fRadius > box.m_vecMax.z) return false;
+
+    s32 xpos = sph.m_vecCenter.x < box.m_vecMin.x ? 1 : (sph.m_vecCenter.x > box.m_vecMax.x ? 2 : 0);
+    s32 ypos = sph.m_vecCenter.y < box.m_vecMin.y ? 1 : (sph.m_vecCenter.y > box.m_vecMax.y ? 2 : 0);
+    s32 zpos = sph.m_vecCenter.z < box.m_vecMin.z ? 1 : (sph.m_vecCenter.z > box.m_vecMax.z ? 2 : 0);
+
+    if (xpos == 0 && ypos == 0 && zpos == 0) {
+        CVectorPad boxCenter(
+            (box.m_vecMin.x + box.m_vecMax.x) * 0.5f,
+            (box.m_vecMin.y + box.m_vecMax.y) * 0.5f,
+            (box.m_vecMin.z + box.m_vecMax.z) * 0.5f
+        );
+        CVectorPad diff(
+            sph.m_vecCenter.x - boxCenter.x,
+            sph.m_vecCenter.y - boxCenter.y,
+            sph.m_vecCenter.z - boxCenter.z
+        );
+
+        f32 dx = diff.x > 0.0f ? box.m_vecMax.x - sph.m_vecCenter.x : sph.m_vecCenter.x - box.m_vecMin.x;
+        f32 dy = diff.y > 0.0f ? box.m_vecMax.y - sph.m_vecCenter.y : sph.m_vecCenter.y - box.m_vecMin.y;
+        f32 dz = diff.z > 0.0f ? box.m_vecMax.z - sph.m_vecCenter.z : sph.m_vecCenter.z - box.m_vecMin.z;
+
+        CVectorPad pos(sph.m_vecCenter.x, sph.m_vecCenter.y, sph.m_vecCenter.z);
+        CVectorPad normal(0.0f, 0.0f, 0.0f);
+        f32 minDepth;
+
+        if (dx < dy && dx < dz) {
+            if (!(dx * dx < minDistSq)) {
+                return false;
+            }
+            if (diff.x > 0.0f) {
+                pos.x -= sph.m_fRadius;
+                normal.x = 1.0f;
+            } else {
+                pos.x += sph.m_fRadius;
+                normal.x = -1.0f;
+            }
+            minDepth = dx;
+        } else if (dy < dx && dy < dz) {
+            if (!(dy * dy < minDistSq)) {
+                return false;
+            }
+            if (diff.y > 0.0f) {
+                pos.y -= sph.m_fRadius;
+                normal.y = 1.0f;
+            } else {
+                pos.y += sph.m_fRadius;
+                normal.y = -1.0f;
+            }
+            minDepth = dy;
+        } else {
+            if (!(dz * dz < minDistSq)) {
+                return false;
+            }
+            if (diff.z > 0.0f) {
+                pos.z -= sph.m_fRadius;
+                normal.z = 1.0f;
+            } else {
+                pos.z += sph.m_fRadius;
+                normal.z = -1.0f;
+            }
+            minDepth = dz;
+        }
+
+        point.m_vecPosition = pos;
+        point.m_vecNormal = normal;
+        point.m_fDepth = minDepth;
+        point.m_nSurfaceTypeA = sph.m_nSurface;
+        point.m_nPieceTypeA = sph.m_nPiece;
+        point.m_nSurfaceTypeB = box.m_nSurface;
+        point.m_nPieceTypeB = box.m_nPiece;
+        return true;
+    }
+
+    CVector p;
+    p.x = xpos == 1 ? box.m_vecMin.x : (xpos == 2 ? box.m_vecMax.x : sph.m_vecCenter.x);
+    p.y = ypos == 1 ? box.m_vecMin.y : (ypos == 2 ? box.m_vecMax.y : sph.m_vecCenter.y);
+    p.z = zpos == 1 ? box.m_vecMin.z : (zpos == 2 ? box.m_vecMax.z : sph.m_vecCenter.z);
+
+    CVector dist = sph.m_vecCenter - p;
+    f32 lensq = dist.MagnitudeSqr();
+    if (lensq < minDistSq) {
+        f32 len = CVectorSqrt(lensq);
+        f32 invLen = 1.0f / len;
+        point.m_vecPosition = CVectorPad(p.x, p.y, p.z);
+        point.m_vecNormal = CVectorPad(dist.x * invLen, dist.y * invLen, dist.z * invLen);
+        point.m_nSurfaceTypeA = sph.m_nSurface;
+        point.m_nPieceTypeA = sph.m_nPiece;
+        point.m_nSurfaceTypeB = box.m_nSurface;
+        point.m_nPieceTypeB = box.m_nPiece;
+        point.m_fDepth = sph.m_fRadius - len;
+        minDistSq = lensq;
+        return true;
+    }
+    return false;
+}
 #endif
 
 extern "C" {
@@ -592,7 +695,14 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00128f60);
 #endif
 
+#ifdef NON_MATCHING
+    // CCollision::ProcessSphereBox — logic-verified against SLUS_215.90
+    s32 FUN_00129150(const CColSphere* sph, const CColBox* box, CColPoint* point, f32* minDistSq) {
+        return CCollision::ProcessSphereBox(*sph, *box, *point, *minDistSq) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_00129150);
+#endif
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", func_00129D68);
 
@@ -665,7 +775,17 @@ extern "C" {
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012a798);
 #endif
 
-#ifndef NON_MATCHING
+#ifdef NON_MATCHING
+    // CCollision::TestLineTriangle — logic-verified against SLUS_215.90
+    s32 FUN_0012ae48(const CColLine* line, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane) {
+        return CCollision::TestLineTriangle(*line, verts, *tri, *plane) ? 1 : 0;
+    }
+
+    // CCollision::ProcessLineTriangle — logic-verified against SLUS_215.90
+    s32 FUN_0012b238(const CColLine* line, const s16* verts, const CColTriangle* tri, const CColTrianglePlane* plane, CColPoint* point, f32* minDist, CStoredCollPoly* poly) {
+        return CCollision::ProcessLineTriangle(*line, verts, *tri, *plane, *point, *minDist, poly) ? 1 : 0;
+    }
+#else
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012ae48);
 
     INCLUDE_ASM("asm/nonmatchings/player_scripts", FUN_0012b238);
