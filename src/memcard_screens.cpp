@@ -1,5 +1,6 @@
 #include "common.h"
 #include "GsRegPair.h"
+#include "MemcardScreens.h"
 
 extern "C" {
 
@@ -22,6 +23,7 @@ void  FUN_00410608(void);
 s32   FUN_00410ab0(void);
 void  FUN_004714a0(void);
 void  FUN_002d0fa0(s32 a, u32 b, s32 c);
+void  FUN_002d10b0(u64 a);
 void  FUN_002f7908(void);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107500);
@@ -95,7 +97,13 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108868);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108a40);
 
-INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108d58);
+MemcardSaveSlot* FUN_00108d58(MemcardSaveSlot* dst, const MemcardSaveSlot* src) {
+    dst->v0 = src->v0;
+    dst->v20 = src->v20;
+    dst->p30 = src->p30;
+    dst->p32 = src->p32;
+    return dst;
+}
 
 void FUN_00108dc8(void) {
     if (D_0048F4FC == NULL) {
@@ -112,7 +120,22 @@ INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108e98);
 void FUN_00108f30(void* self) {
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (delay-slot scheduling on FUN_002d10b0 only)
+void FUN_00108f38(void) {
+    FUN_002d0fa0(3, 0xff000000, 1);
+    D_00729510[D_00488308].reg = 0x47;
+    D_00729510[D_00488308].val = 0x30003;
+    D_00488308++;
+    FUN_002f7908();
+    FUN_002d10b0(0xffffffffff000000ULL);
+    D_00729510[D_00488308].reg = 0x47;
+    D_00729510[D_00488308].val = 0x50003;
+    D_00488308++;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108f38);
+#endif
 
 void FUN_00108ff0(void) {
     FUN_002d0fa0(3, 0xffffff, 0);
