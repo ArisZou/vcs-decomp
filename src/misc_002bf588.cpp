@@ -31,6 +31,8 @@ extern "C" {
     void FUN_002bd1a8(void* ptr);
     void* FUN_002c04a8(void);
     s32 FUN_002c04c8(void* ptr);
+    void* FUN_002c0318(u8* param_1, u8* param_2);
+    void* FUN_002c0348(u8* param_1, u8* param_2);
 
     void FUN_002bf588(s32 id, s32 type);
 
@@ -282,11 +284,31 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c01f8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c0270);
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c0318);
+struct CLinkNode_2c0318 {
+    CLinkNode_2c0318* next;
+    CLinkNode_2c0318* prev;
+};
 
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c0348);
+void* FUN_002c0318(u8* param_1, u8* param_2) {
+    CLinkNode_2c0318* node = (CLinkNode_2c0318*)(param_2 + 0x1C);
+    CLinkNode_2c0318* head = (CLinkNode_2c0318*)(param_1 + 8);
+    node->next = head->next;
+    node->prev = head;
+    head->next->prev = node;
+    head->next = node;
+    *(void**)(param_2 + 0x18) = param_1;
+    return param_1;
+}
+
+__asm__(".balign 8\n");
+void* FUN_002c0348(u8* param_1, u8* param_2) {
+    CLinkNode_2c0318* node = (CLinkNode_2c0318*)(param_2 + 0x1C);
+    node->prev->next = *(CLinkNode_2c0318**)(param_2 + 0x1C);
+    (*(CLinkNode_2c0318**)(param_2 + 0x1C))->prev = node->prev;
+    *(void**)(param_2 + 0x18) = NULL;
+    return param_1;
+}
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c0370);
