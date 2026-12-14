@@ -7,7 +7,9 @@
 class CVehicle;
 
 struct cTransmission {
-    u8 m_pad00[0x58];             // 0x00..0x57
+    u8 m_pad00[0x50];             // 0x00..0x4F
+    f32 m_fMaxVelocity;           // 0x50
+    u8 m_pad54[0x04];             // 0x54..0x57
     f32 m_fMaxReverseVelocity;    // 0x58
 };
 
@@ -70,9 +72,14 @@ struct cAudioManager {
     u32 m_nActiveEntities;        // 0x6528
     u8 pad652C[0x13C4];
     u32 m_anRandomTable[5];       // 0x78F0
+    u32 m_pad7904;                // 0x7904
+    u32 m_FrameCounter;           // 0x7908
 
     s32 ProcessReverseGear(cVehicleParams& params);
+    s32 ProcessVehicleFlatTyre(cVehicleParams& params);
     s32 ProcessEngineDamage(cVehicleParams& params);
+    s32 ProcessVehicleDoors(cVehicleParams& params);
+    s32 ProcessVehicleHorn(cVehicleParams& params);
     s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params);
 };
 

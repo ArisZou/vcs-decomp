@@ -611,7 +611,87 @@ s32 FUN_003578e0(void* param_1, s32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003578e0);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleFlatTyre(cVehicleParams& params) {
+    if (params.m_fDistance >= 4900.0f) {
+        return 0;
+    }
+
+    u8 wheelBurst = 0;
+    switch (params.m_VehicleType) {
+    case 0:
+        for (s32 i = 0; i < 4; i++) {
+            u8* state = GetVehicleAudioState(params.m_pVehicle);
+            if (state[0xD1 + (u8)i] != 0) {
+                wheelBurst++;
+            }
+        }
+        break;
+    case 6:
+        for (s32 i = 0; i < 2; i++) {
+            u8* state = GetVehicleAudioState(params.m_pVehicle);
+            if (state[0xD1 + (u8)i] != 0) {
+                wheelBurst++;
+            }
+        }
+        break;
+    default:
+        wheelBurst = 4;
+        break;
+    }
+
+    if (params.m_pTransmission == NULL) {
+        return 1;
+    }
+    if (wheelBurst == 0) {
+        return 1;
+    }
+
+    f32 absVel = Fabs(params.m_fVelocityChange);
+    if (absVel <= 0.0f) {
+        return 1;
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    f32 modifier = MinF(absVel / (params.m_pTransmission->m_fMaxVelocity * 0.5f), 1.0f);
+    u8 vol = (u8)(s32)(modifier * 30.0f);
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(70.0f, m_sQueueSample.m_fDistance, this, vol);
+    if (m_sQueueSample.m_nVolume != 0) {
+        m_sQueueSample.m_nCounter = 0;
+        m_sQueueSample.m_nPriority = 3;
+        m_sQueueSample.m_nBankIndex = 0;
+        m_sQueueSample.m_bIs2D = 0;
+
+        u8* state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0x160] == 0x13) {
+            m_sQueueSample.m_nSampleIndex = 0x14;
+            m_sQueueSample.m_nFrequency = ((u32)(0x17A2 * vol) / 0x1E) + 0x3E80;
+        } else {
+            m_sQueueSample.m_nSampleIndex = 0xF4;
+            u32 baseFreq = (u32)FUN_0010df48(D_004CDA08, 0xF4);
+            m_sQueueSample.m_nFrequency = ((baseFreq * 3) >> 2) + FUN_0030c984((m_sQueueSample.m_fDistance * (1.0f / 140.0f)) * (f32)baseFreq);
+        }
+
+        m_sQueueSample.m_bReflections = 0;
+        m_sQueueSample.m_nLoopCount = 0;
+        m_sQueueSample.m_bStatic = 0;
+        m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+        m_sQueueSample.m_MaxDistance = 70.0f;
+        m_sQueueSample.m_nFramesToPlay = 4;
+        FUN_002a7658(D_00514A90, 0);
+    }
+    return 1;
+}
+
+extern "C" {
+s32 FUN_00357d90(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleFlatTyre(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00357d90);
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -675,11 +755,144 @@ s32 FUN_00358110(void* param_1, s32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358110);
 #endif
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
+    if (params.m_fDistance >= 1600.0f) {
+        return 0;
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    for (u8 i = 0; i < 6; i++) {
+        u8* state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0x378 + i] != 2) {
+            continue;
+        }
+
+        state = GetVehicleAudioState(params.m_pVehicle);
+        f32 doorAngle = *(f32*)(state + 0x2B0 + (i << 5));
+        f32 closedAngle = *(f32*)((u8*)params.m_pVehicle->m_pHandlingData + 0x144 + (i << 4));
+        if (!(doorAngle > closedAngle)) {
+            if (!(doorAngle < *(f32*)(state + 4))) {
+                continue;
+            }
+        }
+
+        state = GetVehicleAudioState(params.m_pVehicle);
+        f32 vel = Fabs(*(f32*)(state + 0x2B8 + (i << 5)));
+        if (vel <= 0.0035f) {
+            continue;
+        }
+        if (vel > 0.3f) {
+            vel = 0.3f;
+        }
+
+        u8 vol = (u8)(s32)(vel * (100.0f / 0.3f));
+        m_sQueueSample.m_nVolume = (u8)FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, vol);
+        if (m_sQueueSample.m_nVolume != 0) {
+            m_sQueueSample.m_nCounter = i + 6;
+            u32 sampleIdx = (m_anRandomTable[1] & 3) + 0x63;
+            m_sQueueSample.m_nSampleIndex = sampleIdx;
+            m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, sampleIdx) + FUN_002a7560(this, 1000);
+            m_sQueueSample.m_nBankIndex = 0;
+            m_sQueueSample.m_bIs2D = 0;
+            m_sQueueSample.m_nPriority = 10;
+            m_sQueueSample.m_nLoopCount = 1;
+            m_sQueueSample.m_fSpeedMultiplier = 1.0f;
+            m_sQueueSample.m_MaxDistance = 40.0f;
+            m_sQueueSample.m_bStatic = 1;
+            m_sQueueSample.m_bReflections = 1;
+            FUN_002a7658(D_00514A90, 0);
+        }
+    }
+    return 1;
+}
+
+extern "C" {
+s32 FUN_00358358(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleDoors(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358358);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358628);
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
+    if (params.m_fDistance >= 1600.0f) {
+        return 0;
+    }
+
+    u32 pattern = 0;
+    CVehicle* veh = params.m_pVehicle;
+    if (veh->m_nModelIndex == 0xF4 || veh->m_nModelIndex == 0xE3) {
+        return 1;
+    }
+
+    u8* state = GetVehicleAudioState(veh);
+    if (state[0xC3] == 0) {
+        return 1;
+    }
+
+    state = GetVehicleAudioState(params.m_pVehicle);
+    if (state[0xC2] != 0) {
+        state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0xC3] >= 0x2D) {
+            state = GetVehicleAudioState(params.m_pVehicle);
+            state[0xC3] = 0x2C;
+        }
+
+        state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0xC3] == 0x2C) {
+            pattern = (m_sQueueSample.m_nEntityIndex + m_FrameCounter) & 7;
+        }
+
+        state = GetVehicleAudioState(params.m_pVehicle);
+        if (D_004865C8[pattern * 0x2C + (0x2C - state[0xC3])] == 0) {
+            return 1;
+        }
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, 0x50);
+
+    s16 modelId = params.m_pVehicle->m_nModelIndex;
+    u8* modelInfo = NULL;
+    if ((s32)modelId < D_004CD10C) {
+        modelInfo = *(u8**)(D_00486518 + modelId * 4);
+    }
+
+    if (m_sQueueSample.m_nVolume == 0) {
+        return 1;
+    }
+
+    m_sQueueSample.m_nCounter = 4;
+    m_sQueueSample.m_nPriority = 2;
+    m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x28C);
+    m_sQueueSample.m_nBankIndex = 0;
+    m_sQueueSample.m_bIs2D = 0;
+    m_sQueueSample.m_fSpeedMultiplier = 5.0f;
+    m_sQueueSample.m_MaxDistance = 40.0f;
+    m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x290);
+    m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_nFramesToPlay = 4;
+    FUN_002a7658(D_00514A90, 0);
+    return 1;
+}
+
+extern "C" {
+s32 FUN_003589b0(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleHorn(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003589b0);
+#endif
 
 #ifdef NON_MATCHING
 } // extern "C"
