@@ -3,9 +3,31 @@
 
 #include "common.h"
 
+enum DRAW_FADE_STATE {
+    HUD_WANTED_FADING = 0,
+    HUD_ENERGY_FADING,
+    HUD_SCORE_FADING,
+    HUD_WEAPON_FADING,
+};
+
+enum eFadeOperation {
+    FADED_OUT = 0,
+    START_FADE_OUT,
+    FADING_IN,
+    FADING_OUT,
+    FADE_DISABLED = 5,
+};
+
+struct CHudFadeBar {
+    u8 m_nAlpha;
+    u8 m_nState;
+    u8 m_nTimer;
+};
+
 class CHud {
 public:
-    u8 m_pad00[0x1C];                  // 0x0000
+    u8 m_pad00[0x18];                  // 0x0000
+    s32 m_nUnk18;                      // 0x0018
     u16 m_HelpMessage[256];            // 0x001C
     u8 m_bHelpMessageFlag;             // 0x021C
     u8 m_pad21D;                       // 0x021D
@@ -19,21 +41,47 @@ public:
     s16 m_ItemToFlash;                 // 0x2438
     u8 m_pad243A[2];                   // 0x243A
     s32 m_aHudItems[13];               // 0x243C
-    u8 m_pad2470[0x640];               // 0x2470
+    u8 m_pad2470[0x630];               // 0x2470
+    s32 m_nLastTimeEnergyLost;         // 0x2AA0
+    s32 m_nEnergyLostTimer;            // 0x2AA4
+    s32 m_nEnergyLostFadeTimer;        // 0x2AA8
+    s32 m_nEnergyLostState;            // 0x2AAC
     s32 m_nLastDisplayScore;           // 0x2AB0
-    u8 m_pad2AB4[8];                   // 0x2AB4
+    s32 m_nDisplayScoreTimer;          // 0x2AB4
+    s32 m_nDisplayScoreFadeTimer;      // 0x2AB8
     s32 m_nDisplayScoreState;          // 0x2ABC
-    u8 m_pad2AC0[0x14D];               // 0x2AC0
+    s32 m_nLastWanted;                 // 0x2AC0
+    s32 m_nWantedTimer;                // 0x2AC4
+    s32 m_nWantedFadeTimer;            // 0x2AC8
+    s32 m_nWantedState;                // 0x2ACC
+    s32 m_nLastWeapon;                 // 0x2AD0
+    s32 m_nWeaponTimer;                // 0x2AD4
+    s32 m_nWeaponFadeTimer;            // 0x2AD8
+    s32 m_nWeaponState;                // 0x2ADC
+    s32 m_nClockState;                 // 0x2AE0
+    void* m_Sprites[72];               // 0x2AE4
+    CHudFadeBar m_StaminaFade;         // 0x2C04
+    CHudFadeBar m_BreathFade;          // 0x2C07
+    u16 m_nUnk2C0A;                    // 0x2C0A
+    u8 m_nUnk2C0C;                     // 0x2C0C
     u8 m_nClockTargetHour;             // 0x2C0D
     u8 m_nClockTargetMinute;           // 0x2C0E
     u8 m_pad2C0F;                      // 0x2C0F
     u16 m_nClockTargetDuration;        // 0x2C10
     u8 m_bClockTargetActive;           // 0x2C12
-    u8 m_pad2C13[0x1D];                // 0x2C13
+    u8 m_pad2C13[9];                   // 0x2C13
+    u8 m_bUnk2C1C;                     // 0x2C1C
+    u8 m_bUnk2C1D;                     // 0x2C1D
+    u8 m_pad2C1E[10];                  // 0x2C1E
+    s32 m_nUnk2C28;                    // 0x2C28
+    s32 m_nUnk2C2C;                    // 0x2C2C
     s32 m_bShowTopMoney;               // 0x2C30
     s32 m_nClockBeepState;             // 0x2C34
 
+    f32 DrawFadeState(DRAW_FADE_STATE fadingElement, s32 forceFadingIn);
+    void Draw();
     void SetBigMessage(u16* message, u16 style);
+    s32 DrawMeters();
     void DrawMoneyCounter();
     void DrawClock();
 };

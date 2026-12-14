@@ -1,6 +1,9 @@
 #include "common.h"
 #include "CHud.h"
 #include "CPlayerInfo.h"
+#include "CRect.h"
+#include "CRGBA.h"
+#include "CCamera.h"
 
 extern "C" {
 
@@ -24,13 +27,20 @@ extern u32 D_004883F4;
 extern const char* D_004883F8[];
 extern s16 D_004883E0;
 extern s16 D_004883E2;
+extern u8 D_00481CD8;
+extern u32 D_0048A63C;
 extern u8 D_004CD128;
+extern f32 D_004CD110;
 extern u8 D_004CD148;
 extern u8 D_004CD149;
 extern u8 D_004CD2C4;
+extern s32 D_004CD2AC;
 extern u8 D_004E4910[];
 extern u8 D_00520D60[];
 extern void* D_0048F3D0;
+extern void* D_0048F548;
+extern u8 D_006EDCA0[];
+extern CCamera D_006F44D0;
 extern s32 D_006F4D14;
 
 extern f32 D_006EDE28[];
@@ -44,8 +54,17 @@ extern u32 D_006EDEA0[];
 extern u16 D_006EDEB0[];
 extern u32 D_006EDEB8;
 
+void FUN_00113d50(void*);
+void FUN_00175198(s32, s32);
+s32 FUN_002af138(void*);
 s32 FUN_002af658(void*);
+void FUN_002af6e0(f32, CHudFadeBar*);
+void FUN_002af7c8(f32, CHudFadeBar*, CRect*, void*, void*, void*, CRGBA);
+CRect* FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+void FUN_002dfe10(void);
 void FUN_002fa808(void*, s32, s32);
+s32 FUN_0030c984(f32);
+void FUN_00317e20(void*, s32, s32);
 u32 FUN_00346c80(const char*, const char*);
 s32 FUN_003a5830(const char*);
 void FUN_003a5ad8(s32);
@@ -63,15 +82,40 @@ void FUN_003f41e0(s32);
 f32 FUN_0044a8e8(f32, f32);
 void FUN_0045f378(char*, const char*, ...);
 void FUN_00470fa8(void);
+void FUN_00471a48(void);
 void* FUN_004769a0(void);
 
 void FUN_0031bf18(u8* hud);
 void FUN_0031c0d8(u8* hud);
 void FUN_0031c168(u8* hud, s32 val);
-void FUN_0031c328(void* hud, s32 idx, s32 val);
+f32 FUN_0031c328(CHud* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
+void FUN_0031e3f8(CHud* hud);
+void FUN_0031eb18(CHud* hud);
+void FUN_0031ed10(CHud* hud);
 void FUN_0031ef08(void* hud, const char* str, s32 unk, f32 x, f32 y);
+void FUN_0031f2f0(u8* hud);
 s32 FUN_0031f3a8(u8* hud);
+void FUN_0031f478(CHud* hud);
+void FUN_0031fce8(CHud* hud);
+void FUN_0031fdf0(CHud* hud);
+void FUN_0031fff0(CHud* hud);
+void FUN_00320338(CHud* hud);
+void FUN_00320710(CHud* hud);
+void FUN_003209d0(CHud* hud);
+void FUN_00320c08(CHud* hud);
+void FUN_00320f28(CHud* hud);
+void FUN_00321500(CHud* hud);
+void FUN_00321758(CHud* hud);
+void FUN_003219e0(CHud* hud);
+void FUN_00321cf8(CHud* hud);
+void FUN_003221a0(CHud* hud);
+void FUN_00322668(CHud* hud);
+void FUN_00322760(CHud* hud);
+void FUN_00322900(CHud* hud);
+void FUN_00322c08(CHud* hud);
+void FUN_00323018(CHud* hud);
+void FUN_00323fe8(CHud* hud);
 
 void FUN_0031bd98(u8* hud) {
     s32 slot = FUN_003a5830(D_004B7390);
@@ -248,8 +292,229 @@ void FUN_0031c320(u8* hud, s32 val) {
     *(s32*)(hud + 0x2A88) = val;
 }
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+f32 CHud::DrawFadeState(DRAW_FADE_STATE fadingElement, s32 forceFadingIn) {
+    f32 alpha = 255.0f;
+    s32 timer = 0;
+    s32 operation = 0;
+    s32 fadeTimer = 0;
+
+    switch (fadingElement) {
+        case HUD_WANTED_FADING:
+            operation = m_nWantedState;
+            timer = m_nWantedTimer;
+            fadeTimer = m_nWantedFadeTimer;
+            break;
+        case HUD_ENERGY_FADING:
+            operation = m_nEnergyLostState;
+            timer = m_nEnergyLostTimer;
+            fadeTimer = m_nEnergyLostFadeTimer;
+            break;
+        case HUD_SCORE_FADING:
+            operation = m_nDisplayScoreState;
+            timer = m_nDisplayScoreTimer;
+            fadeTimer = m_nDisplayScoreFadeTimer;
+            break;
+        case HUD_WEAPON_FADING:
+            operation = m_nWeaponState;
+            timer = m_nWeaponTimer;
+            fadeTimer = m_nWeaponFadeTimer;
+            break;
+        default:
+            break;
+    }
+
+    if (forceFadingIn != 0) {
+        switch (operation) {
+            case FADED_OUT:
+                fadeTimer = 0;
+            case START_FADE_OUT:
+            case FADING_OUT:
+                operation = FADING_IN;
+                timer = 5;
+                break;
+            default:
+                break;
+        }
+    }
+
+    if (operation != FADED_OUT && operation != FADE_DISABLED) {
+        switch (operation) {
+            case START_FADE_OUT:
+                fadeTimer = 1000;
+                alpha = 255.0f;
+                if ((f32)timer > 10000.0f) {
+                    operation = FADING_OUT;
+                    fadeTimer = 3000;
+                }
+                break;
+            case FADING_IN:
+                fadeTimer += FUN_0030c984(D_004CD110 * 20.0f);
+                if ((f32)fadeTimer > 1000.0f) {
+                    fadeTimer = 1000;
+                    operation = START_FADE_OUT;
+                }
+                alpha = (f32)fadeTimer * (255.0f / 1000.0f);
+                break;
+            case FADING_OUT:
+                fadeTimer -= FUN_0030c984(D_004CD110 * 20.0f);
+                if ((f32)fadeTimer < 0.0f) {
+                    fadeTimer = 0;
+                    operation = FADED_OUT;
+                }
+                alpha = (f32)fadeTimer * (255.0f / 1000.0f);
+                break;
+            default:
+                break;
+        }
+        timer += FUN_0030c984(D_004CD110 * 20.0f);
+    }
+
+    switch (fadingElement) {
+        case HUD_WANTED_FADING:
+            m_nWantedState = operation;
+            m_nWantedTimer = timer;
+            m_nWantedFadeTimer = fadeTimer;
+            break;
+        case HUD_ENERGY_FADING:
+            m_nEnergyLostState = operation;
+            m_nEnergyLostTimer = timer;
+            m_nEnergyLostFadeTimer = fadeTimer;
+            break;
+        case HUD_SCORE_FADING:
+            m_nDisplayScoreState = operation;
+            m_nDisplayScoreTimer = timer;
+            m_nDisplayScoreFadeTimer = fadeTimer;
+            break;
+        case HUD_WEAPON_FADING:
+            m_nWeaponState = operation;
+            m_nWeaponTimer = timer;
+            m_nWeaponFadeTimer = fadeTimer;
+            break;
+        default:
+            break;
+    }
+
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
+    }
+    if (alpha > 255.0f) {
+        alpha = 255.0f;
+    }
+    return alpha;
+}
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::Draw() {
+    if (D_0048A63C == 0) {
+        FUN_00317e20(D_006EDCA0, 1, 1);
+        FUN_0031f2f0((u8*)this);
+        FUN_00175198(7, 1);
+        FUN_00175198(2, 1);
+        FUN_00175198(10, 0);
+
+        if (D_006F44D0.m_WideScreenOn == 0) {
+            FUN_00323018(this);
+            if (D_00481CD8 != 0) {
+                FUN_00323fe8(this);
+            }
+            if (m_bDrawRadar == 1) {
+                if (D_0048F3D0 == NULL) {
+                    FUN_00470fa8();
+                }
+                if (FUN_002af138(D_0048F3D0) != 0) {
+                    DrawMoneyCounter();
+                }
+                FUN_0031f478(this);
+
+                CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+                if (players[D_004CD128].m_nTimeTankShotGun == (u32)m_nLastTimeEnergyLost) {
+                    DrawFadeState(HUD_ENERGY_FADING, 0);
+                } else {
+                    DrawFadeState(HUD_ENERGY_FADING, 1);
+                    m_nLastTimeEnergyLost = players[D_004CD128].m_nTimeTankShotGun;
+                }
+
+                if (m_nEnergyLostState != 0) {
+                    FUN_0031fce8(this);
+                    if (DrawMeters() == 0) {
+                        FUN_0031e3f8(this);
+                    }
+                }
+
+                FUN_0031fdf0(this);
+                FUN_0031fff0(this);
+                if (m_nUnk18 == 0) {
+                    FUN_00320338(this);
+                }
+                FUN_00320710(this);
+
+                if (m_nClockState == 1) {
+                    if (D_0048F3D0 == NULL) {
+                        FUN_00470fa8();
+                    }
+                    if (FUN_002af138(D_0048F3D0) != 0) {
+                        DrawClock();
+                    }
+                }
+                m_bUnk2C1C = 0;
+                m_bUnk2C1D = 0;
+
+                FUN_003209d0(this);
+                FUN_00320c08(this);
+                FUN_00320f28(this);
+                FUN_00321500(this);
+            } else {
+                if (m_nUnk2C28 != 0) {
+                    FUN_00323018(this);
+                }
+                if (m_bShowTopMoney != 0) {
+                    DrawMoneyCounter();
+                }
+            }
+        } else {
+            if (m_nUnk2C28 != 0) {
+                FUN_00323018(this);
+            }
+            if (m_bShowTopMoney != 0) {
+                DrawMoneyCounter();
+            }
+        }
+
+        if (m_bWantsToDrawHud == 1 && D_006F44D0.m_WideScreenOn == 0 && m_bDrawRadar == 1) {
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00113d50(D_0048F548);
+        }
+
+        if (D_004CD2AC == 0) {
+            FUN_00321758(this);
+            FUN_003219e0(this);
+            FUN_00321cf8(this);
+            FUN_003221a0(this);
+            FUN_00322668(this);
+            FUN_00322760(this);
+            FUN_00322900(this);
+            FUN_00322c08(this);
+        }
+    }
+    FUN_002dfe10();
+    FUN_00317e20(D_006EDCA0, 0, 0);
+}
+extern "C" {
+f32 FUN_0031c328(CHud* hud, s32 idx, s32 val) {
+    return hud->DrawFadeState((DRAW_FADE_STATE)idx, val);
+}
+void FUN_0031c628(CHud* hud) {
+    hud->Draw();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c328);
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031c628);
+#endif
 
 void FUN_0031c968(u8* hud) {
     *(s32*)(hud + 0x2420) = 0;
@@ -381,7 +646,65 @@ void FUN_0031db00(u8* hud) {
 __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031db20);
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CHud::DrawMeters() {
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerPed* playerPed = players[D_004CD128].m_pPed;
+    if (playerPed == NULL) {
+        return 0;
+    }
+
+    if ((*(u64*)((u8*)playerPed + 0xE8) & 0x10000000000ULL) != 0) {
+        if (m_BreathFade.m_nState != 1) {
+            m_BreathFade.m_nState = 3;
+        } else if (m_StaminaFade.m_nState != 0 && m_StaminaFade.m_nState != 4) {
+            m_StaminaFade.m_nState = 2;
+        }
+    } else {
+        if (m_BreathFade.m_nState != 1) {
+            m_BreathFade.m_nState = 3;
+        }
+        if (m_StaminaFade.m_nState != 1) {
+            m_StaminaFade.m_nState = 3;
+        }
+    }
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x1 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x2 = (FUN_002af658(D_0048F3D0) != 0) ? 439.0f : 424.0f;
+
+    CRect rect;
+    FUN_002bf1d8(&rect, x1, 39.0f, x2, 29.0f);
+
+    s32 ret = 0;
+    FUN_002af6e0(0.02f, &m_StaminaFade);
+    if (m_StaminaFade.m_nState != 1 && m_aHudItems[10] != 0) {
+        CRGBA col = { 0x1F, 0x1F, 0x7F, 0 };
+        FUN_002af7c8(*(f32*)((u8*)playerPed + 0x830), &m_StaminaFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
+        ret = 1;
+    }
+
+    FUN_002af6e0(0.02f, &m_BreathFade);
+    if (m_BreathFade.m_nState != 1 && m_aHudItems[11] != 0) {
+        CRGBA col = { 0x1F, 0x7F, 0x1F, 0 };
+        FUN_002af7c8(*(f32*)((u8*)playerPed + 0xCD0) / *(f32*)((u8*)playerPed + 0xC68), &m_BreathFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
+        ret = 1;
+    }
+
+    return ret;
+}
+extern "C" {
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e168);
+#endif
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e3f8);
 #ifdef NON_MATCHING
 }
