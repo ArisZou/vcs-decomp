@@ -29,7 +29,11 @@ extern s16 D_004883E0;
 extern s16 D_004883E2;
 extern u8 D_00481CD8;
 extern u32 D_0048A63C;
+extern s32 D_0048863C;
+extern s32 D_00488640;
 extern u8 D_004CD128;
+extern u32 D_004CD104;
+extern u32 D_004CD124;
 extern f32 D_004CD110;
 extern u8 D_004CD148;
 extern u8 D_004CD149;
@@ -76,11 +80,17 @@ void FUN_003af768(s32, s32, s32, s32, s32, s32, s32, s32);
 void FUN_003aff20(void*);
 void FUN_003dfc10(void*, const char*, const char*);
 void FUN_003f3c30(void);
+void FUN_003f3d10(void*, s32, s32);
 void FUN_003f4000(s32);
+void FUN_003f4020(CRGBA*);
 void FUN_003f40b0(f32);
+void FUN_00470e40(CRGBA*, u8, u8, u8, u8);
 void FUN_003f41e0(s32);
 f32 FUN_0044a8e8(f32, f32);
 void FUN_0045f378(char*, const char*, ...);
+void FUN_003287d8(CRGBA*, u8, u8, u8, u8);
+void FUN_003dff80(void* sprite, CRect* rect, CRGBA* col, f32 u0, f32 v0, f32 u1, f32 v1, f32 u3, f32 v3, f32 u2, f32 v2);
+f32 FUN_0044a008(f32);
 void FUN_00470fa8(void);
 void FUN_00471a48(void);
 void* FUN_004769a0(void);
@@ -90,10 +100,9 @@ void FUN_0031c0d8(u8* hud);
 void FUN_0031c168(u8* hud, s32 val);
 f32 FUN_0031c328(CHud* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
-void FUN_0031e3f8(CHud* hud);
 void FUN_0031eb18(CHud* hud);
 void FUN_0031ed10(CHud* hud);
-void FUN_0031ef08(void* hud, const char* str, s32 unk, f32 x, f32 y);
+void FUN_0031ef08(f32 x, f32 y, void* hud, const char* str, s32 secondSet);
 void FUN_0031f2f0(u8* hud);
 s32 FUN_0031f3a8(u8* hud);
 void FUN_0031f478(CHud* hud);
@@ -440,7 +449,7 @@ void CHud::Draw() {
                 if (m_nEnergyLostState != 0) {
                     FUN_0031fce8(this);
                     if (DrawMeters() == 0) {
-                        FUN_0031e3f8(this);
+                        DrawArmourBar();
                     }
                 }
 
@@ -645,7 +654,134 @@ void FUN_0031db00(u8* hud) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+}
+static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32 y1, f32 y2, s32 insideIdx, s32 darkIdx, s32 plusYBig, s32 plusYSmall) {
+    f32 clamped = val;
+    if (maxVal < val) {
+        clamped = maxVal;
+    } else if (val < 0.0f) {
+        clamped = 0.0f;
+    }
+
+    f32 fWidth = (clamped / maxVal) * 40.0f + 16.0f + 4.0f;
+    f32 u = fWidth * 0.015625f;
+    if (isZero) {
+        u = 0.0f;
+        fWidth = 0.0f;
+    } else if (val == maxVal) {
+        u = 1.0f;
+        fWidth = 64.0f;
+    }
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    fWidth *= (FUN_002af658(D_0048F3D0) != 0) ? 0.68f : 0.85f;
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x1 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 x2 = fWidth + ((FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f);
+    CRect rect;
+    FUN_002bf1d8(&rect, x1, y1, x2, y2);
+    CRGBA col1;
+    FUN_003287d8(&col1, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+    FUN_003dff80(&hud->m_Sprites[insideIdx], &rect, &col1, 0.0f, 0.0f, u, 0.0f, 0.0f, 1.0f, u, 1.0f);
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 base1 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 base2 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    f32 endX = base2 + ((FUN_002af658(D_0048F3D0) != 0) ? 43.52f : 54.4f);
+    CRect rect2;
+    FUN_002bf1d8(&rect2, fWidth + base1, y1, endX, y2);
+    rect = rect2;
+    CRGBA col2;
+    FUN_003287d8(&col2, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+    FUN_003dff80(&hud->m_Sprites[darkIdx], &rect, &col2, u, 0.0f, 1.0f, 0.0f, u, 1.0f, 1.0f, 1.0f);
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    x1 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    base2 = (FUN_002af658(D_0048F3D0) != 0) ? 375.0f : 360.0f;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    endX = base2 + ((FUN_002af658(D_0048F3D0) != 0) ? 43.52f : 54.4f);
+    CRect rect3;
+    FUN_002bf1d8(&rect3, x1, y1, endX, y2);
+    rect = rect3;
+    CRGBA col3;
+    FUN_003287d8(&col3, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+    FUN_003dff80(&hud->m_Sprites[62], &rect, &col3, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+
+    if (maxVal > 100.0f) {
+        FUN_003f4000(1);
+        FUN_003f3c30();
+        CRGBA fontCol;
+        FUN_00470e40(&fontCol, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+        FUN_003f4020(&fontCol);
+        u16 plusStr[2];
+        plusStr[0] = '+';
+        plusStr[1] = 0;
+        if (maxVal > 125.0f) {
+            FUN_003f40b0(0.9f);
+            if (D_0048F3D0 == NULL) {
+                FUN_00470fa8();
+            }
+            s32 x = (FUN_002af658(D_0048F3D0) != 0) ? 0x181 : 0x172;
+            FUN_003f3d10(plusStr, x, plusYBig);
+        } else {
+            FUN_003f40b0(0.7f);
+            if (D_0048F3D0 == NULL) {
+                FUN_00470fa8();
+            }
+            s32 x = (FUN_002af658(D_0048F3D0) != 0) ? 0x185 : 0x176;
+            FUN_003f3d10(plusStr, x, plusYSmall);
+        }
+    }
+}
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawHealthBar(s16 value) {
+    if (m_aHudItems[4] == 0) {
+        return;
+    }
+
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    if (m_ItemToFlash == 4 && *(f32*)((u8*)players[D_004CD128].m_pPed + 0x4E4) > 10.0f) {
+        if (--D_0048863C == -1) {
+            D_0048863C = 50;
+            m_ItemToFlash = -1;
+        }
+    }
+
+    DrawStatusBar(this, (f32)value, (f32)players[D_004CD128].m_nMaxHealth, value == 0,
+                  41.0f, 51.0f, 61, 58, 0x22, 0x27);
+}
+extern "C" {
+void FUN_0031db20(void* hud, s16 value) {
+    ((CHud*)hud)->DrawHealthBar(value);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031db20);
+#endif
 #ifdef NON_MATCHING
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -705,7 +841,52 @@ extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e168);
 #endif
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawArmourBar() {
+    if (m_aHudItems[3] == 0) {
+        return;
+    }
+    if (m_ItemToFlash == 3 && (D_004CD124 & 8) == 0) {
+        return;
+    }
+
+    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerPed* playerPed = players[D_004CD128].m_pPed;
+    if (*(f32*)((u8*)playerPed + 0x4E8) <= 1.0f) {
+        return;
+    }
+
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af138(D_0048F3D0) == 0) {
+        return;
+    }
+
+    u32 armourLossTime = (u32)players[D_004CD128].m_nUpsideDownCounter;
+    if (armourLossTime != 0) {
+        if (armourLossTime + 2000U >= D_004CD104 && (D_004CD124 & 4) == 0) {
+            return;
+        }
+    }
+
+    if (m_ItemToFlash == 3 && *(f32*)((u8*)playerPed + 0x4E8) > 10.0f) {
+        if (--D_00488640 == -1) {
+            D_00488640 = 50;
+            m_ItemToFlash = -1;
+        }
+    }
+
+    s32 armourVal = (s16)(s32)*(f32*)((u8*)playerPed + 0x4E8);
+    DrawStatusBar(this, (f32)armourVal, (f32)players[D_004CD128].m_nMaxArmour, armourVal == 0,
+                  29.0f, 39.0f, 60, 57, 0x16, 0x1B);
+}
+extern "C" {
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e3f8);
+#endif
 #ifdef NON_MATCHING
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -739,7 +920,7 @@ void CHud::DrawMoneyCounter() {
         FUN_00470fa8();
     }
     f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 386.0f : 373.0f;
-    FUN_0031ef08(this, buf, 1, x, y);
+    DrawTimeAndCashNumbers(buf, x, y, 1);
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::DrawClock() {
@@ -784,7 +965,7 @@ void CHud::DrawClock() {
         FUN_00470fa8();
     }
     f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 386.0f : 373.0f;
-    FUN_0031ef08(this, buf, 0, x, 17.0f);
+    DrawTimeAndCashNumbers(buf, x, 17.0f, 0);
 }
 extern "C" {
 #else
@@ -796,7 +977,76 @@ INCLUDE_ASM("asm/nonmatchings/hud", func_0031EEF0);
 void FUN_0031ef00(void) {
 }
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CHud::DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet) {
+    CRGBA color;
+    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, m_HudAlpha);
+
+    f32 width;
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af658(D_0048F3D0) != 0) {
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        width = (FUN_002af658(D_0048F3D0) != 0) ? 9.0f : 8.25f;
+    } else {
+        if (D_0048F3D0 == NULL) {
+            FUN_00470fa8();
+        }
+        width = (FUN_002af658(D_0048F3D0) != 0) ? 12.0f : 11.0f;
+    }
+
+    while (*str != '\0') {
+        u8 c = (u8)*str;
+        u8 tmp = (u8)(c - '0');
+        if (tmp < 10) {
+            c = (secondSet != 0) ? (u8)(c - '%') : tmp;
+        } else if (c == 0x16) {
+            if (secondSet == 0) {
+                CRGBA col;
+                FUN_003287d8(&col, 0xF1, 0xAA, 0x39, m_HudAlpha);
+                color = col;
+            } else {
+                CRGBA col;
+                FUN_003287d8(&col, 0x3E, 0x8D, 0xBC, m_HudAlpha);
+                color = col;
+            }
+        } else {
+            c = (secondSet != 0) ? 0x15 : 10;
+        }
+
+        u32 row = c >> 3;
+        u32 col = c - (row << 3);
+        f32 width2 = width;
+        if (c == 0x16) {
+            width2 = width + 3.0f;
+        }
+
+        CRect rect;
+        FUN_002bf1d8(&rect, x, y, x + width2, y + 10.0f);
+        f32 u = (f32)col * 0.125f;
+        f32 v = (f32)row * 0.265625f;
+        str++;
+        FUN_003dff80(&m_Sprites[59], &rect, &color, u, v, u + 0.125f, v, u, v + 0.265625f, u + 0.125f, v + 0.265625f);
+
+        x += (width - 2.0f);
+        if (c == 10) {
+            x -= 4.0f;
+        }
+        x = FUN_0044a008(x * 1.3333334f) * 0.75f;
+    }
+}
+extern "C" {
+void FUN_0031ef08(f32 x, f32 y, void* hud, const char* str, s32 secondSet) {
+    ((CHud*)hud)->DrawTimeAndCashNumbers(str, x, y, (u8)secondSet);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031ef08);
+#endif
 
 f32 FUN_0031f270(void) {
     if (D_0048F3D0 == NULL) {

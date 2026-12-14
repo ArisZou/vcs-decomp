@@ -63,7 +63,7 @@ public:
     CHudFadeBar m_StaminaFade;         // 0x2C04
     CHudFadeBar m_BreathFade;          // 0x2C07
     u16 m_nUnk2C0A;                    // 0x2C0A
-    u8 m_nUnk2C0C;                     // 0x2C0C
+    u8 m_HudAlpha;                     // 0x2C0C
     u8 m_nClockTargetHour;             // 0x2C0D
     u8 m_nClockTargetMinute;           // 0x2C0E
     u8 m_pad2C0F;                      // 0x2C0F
@@ -82,8 +82,11 @@ public:
     void Draw();
     void SetBigMessage(u16* message, u16 style);
     s32 DrawMeters();
+    void DrawHealthBar(s16 value);
+    void DrawArmourBar();
     void DrawMoneyCounter();
     void DrawClock();
+    void DrawTimeAndCashNumbers(const char* str, f32 x, f32 y, u8 secondSet);
 };
 
 #endif /* CHUD_H */
