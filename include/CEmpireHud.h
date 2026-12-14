@@ -16,14 +16,29 @@ extern "C" {
     extern u8 D_0048F188[];
     extern u8 D_0048F210[];
     extern u8 D_007094E8[];
+    extern u8 D_0051F420[];
+    extern u8* D_006EDF34;
+    extern u8 D_004CD030[];
     extern const char D_00499148[];
     extern const char D_00499150[];
+    extern const char D_00499160[];
 
     void FUN_0045f180(const char* msg);
     void FUN_004604f0(void) __attribute__((noreturn));
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
     void* FUN_002bd148(s32 size);
+    void* FUN_002bb658(void);
     void* FUN_002bc730(void* heap, s32 size);
+    void FUN_002bc9f8(void* heap, void* ptr);
+    void FUN_00470d40(void* str, const char* src);
+    s32 FUN_002206f0(const char* path);
+    s32 FUN_00220750(s32 fp);
+    s32 FUN_00220778(s32 fp, void* buf, s32 size);
+    void FUN_00220710(s32 fp);
+    void FUN_003cc030(u32 size);
+    void FUN_003a5f60(void* buf, s32 txdIndex);
+    void* FUN_003e68e0(s32 size);
+    void* FUN_0024ebc8(void* mem, s32 modelIndex, s32 createdBy);
     void FUN_00346d08(void* self);
     void FUN_003470f0(void* self);
     void FUN_0038e1f8(void* self);
@@ -45,7 +60,8 @@ extern "C" {
 }
 
 struct EmpireHudSubEntry {
-    u8 m_pad00[0x08];
+    s32 m_nUnk00;   // 0x00
+    void* m_pStr04; // 0x04
     s32 m_nId;      // 0x08
     s32 m_nUnk0C;   // 0x0C
     s32 m_nUnk10;   // 0x10
@@ -133,6 +149,8 @@ public:
 struct CEmpireHudUnk88 {
     u8 m_pad00[0x50];
     void* m_pUnk50;
+    u8 m_pad54[2];
+    s16 m_nUnk56;
 };
 
 class CEmpireHudObject {
@@ -150,6 +168,13 @@ public:
 struct CEmpireHudUnk78 {
     u8 m_pad00[0x118];
     f32 m_aUnk118[4];           // 0x118..0x127
+    u8 m_pad128[0x28C - 0x128];
+    u8 m_nUnk28C;               // 0x28C
+};
+
+struct CEmpireHudString {
+    s32 m_nUnk00;
+    void* m_pData;
 };
 
 class CEmpireHudNetObject {

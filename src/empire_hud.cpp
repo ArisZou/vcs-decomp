@@ -65,7 +65,31 @@ extern "C" void FUN_00103298(CEmpireHudNetObject* self, CNetMarkerId id) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103298);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00103340(CEmpireHudNetObject* self, u32 param_2, s32 param_3, CNetMarkerId id) {
+    (void)param_3;
+    (void)id;
+    if (param_2 == *(u16*)(D_006EDF34 + 0x3C)) {
+        CEmpireHudUnk78* unk78 = self->m_pUnk78;
+        if (unk78 == NULL) {
+            u8 outBuf[16];
+            CNetMarkerId markerId = self->m_markerId0A;
+            self->m_pUnk78 = (CEmpireHudUnk78*)FUN_0038e9f8(self, &markerId, outBuf);
+            self->m_nUnk04 = outBuf[0];
+            unk78 = self->m_pUnk78;
+        }
+        FUN_0024ebc8(FUN_003e68e0(0x6F0), self->m_pHudObject->m_pUnk88->m_nUnk56, unk78->m_nUnk28C);
+        s32 unk80 = self->m_nUnk80;
+        CNetMarkerId markerId = self->m_markerId0A;
+        void* mem = FUN_002bc730(D_007094E8, 0x2B0);
+        void* state = FUN_00102f18(mem, unk80);
+        FUN_0038f5c0(self, markerId, state);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103340);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -208,7 +232,25 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001052d8);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001059b0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_001060a0(CEmpireHudList* self, u32 index) {
+    EmpireHudEntry* entry = self->GetEntry(index);
+    EmpireHudSubEntry* sub = entry->m_pSubBegin;
+    EmpireHudSubEntry* end = entry->m_pSubEnd;
+    if (sub != end) {
+        do {
+            if (sub->m_pStr04 != (void*)D_004CD030) {
+                FUN_002bc9f8(FUN_002bb658(), sub->m_pStr04);
+            }
+            sub++;
+        } while (sub != end);
+    }
+    entry->m_pSubEnd = entry->m_pSubBegin;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001060a0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" EmpireHudFindResult FUN_00106168(CEmpireHudList* self, s32 id) {
@@ -307,7 +349,32 @@ extern "C" void FUN_00106768(CEmpireHudList* self, s32 id, s16 a, s16 b) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106768);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_001067b8(CEmpireHudList* self) {
+    if (self->m_nUnk28 == 0) {
+        s32 txdSlot = FUN_003a5830(D_00499148);
+        CEmpireHudString str;
+        str.m_nUnk00 = 0;
+        str.m_pData = (void*)D_004CD030;
+        FUN_00470d40(&str, D_00499160);
+        s32 file = FUN_002206f0((const char*)str.m_pData);
+        s32 size = FUN_00220750(file);
+        FUN_003cc030(size);
+        void* buf = FUN_002bc730(D_0051F420, size);
+        FUN_00220778(file, buf, size);
+        FUN_00220710(file);
+        FUN_003a5f60(buf, txdSlot);
+        if (str.m_pData != (void*)D_004CD030) {
+            FUN_002bc9f8(FUN_002bb658(), str.m_pData);
+        }
+    } else {
+        self->m_nUnk28 = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001067b8);
+#endif
 
 extern "C" void FUN_001068b0(CEmpireHudList* self) {
     s32 v = self->m_nUnk28;
