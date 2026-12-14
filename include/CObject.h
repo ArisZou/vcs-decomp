@@ -85,6 +85,8 @@ public:
     };
     u8 m_nPad1E8[0x38];                      // 0x1E8..0x21F (sizeof = 0x220)
 
+    static u16 nNoTempObjects __asm__("D_004819E8");
+
     static void* operator new(u32 sz) __asm__("FUN_00131380");
     static void* operator new(u32 sz, s32 handle) __asm__("FUN_001313a8");
     static void operator delete(void* ptr) __asm__("FUN_001313d0");

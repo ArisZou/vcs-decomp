@@ -17,6 +17,8 @@ struct CBaseModelInfo {
     s16 m_refCount;  // 0x1E
     u8 pad20[0x04];
     void** vtable;   // 0x24
+
+    void RemoveRef() __asm__("FUN_001ceb28");
 };
 
 struct CVehicleModelInfo {

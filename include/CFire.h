@@ -28,7 +28,7 @@ public:
     CFire();
     void ProcessFire();
     void ReportThisFire();
-    void Extinguish();
+    void Extinguish() __asm__("FUN_002be8d0");
 };
 
 class CFireManager {

@@ -1,5 +1,7 @@
 #include "CObject.h"
 #include "CDummyObject.h"
+#include "CFire.h"
+#include "CModelInfo.h"
 #include "CPool.h"
 
 extern "C" {
@@ -192,7 +194,7 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00130fe8);
 extern "C" void FUN_00131248(CObject* pObject, s32 inChrg) {
     pObject->m_vtable = D_0048F848;
     if (pObject->m_pFire != NULL) {
-        FUN_002be8d0(pObject->m_pFire);
+        pObject->m_pFire->Extinguish();
     }
     if (D_0048F548 == 0) {
         FUN_00471a48();
@@ -200,11 +202,13 @@ extern "C" void FUN_00131248(CObject* pObject, s32 inChrg) {
     FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, pObject));
     s16 refModelIndex = pObject->m_nRefModelIndex;
     if (refModelIndex != -1) {
-        void* modelInfo = (refModelIndex < D_004CD10C) ? D_00486518[refModelIndex] : NULL;
-        FUN_001ceb28(modelInfo);
+        CBaseModelInfo* modelInfo = (refModelIndex < D_004CD10C)
+            ? (CBaseModelInfo*)D_00486518[refModelIndex]
+            : NULL;
+        modelInfo->RemoveRef();
     }
-    if (pObject->ObjectCreatedBy == TEMP_OBJECT && D_004819E8 != 0) {
-        D_004819E8--;
+    if (pObject->ObjectCreatedBy == TEMP_OBJECT && CObject::nNoTempObjects != 0) {
+        CObject::nNoTempObjects--;
     }
     CObjectPlaceable* placeable = &pObject->m_objectPlaceable;
     if (placeable->m_bOwnsMatrix && placeable->m_pMatrix != NULL) {
