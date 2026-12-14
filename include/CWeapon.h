@@ -14,7 +14,10 @@ struct CWeapon {
 };
 
 struct CWeaponInfo {
-    u8 m_pad00[0x14];            // 0x00..0x13
+    s32 m_nWeaponType;           // 0x00
+    s32 m_eWeaponFire;           // 0x04
+    f32 m_fRange;                // 0x08
+    u8 m_pad0C[0x08];            // 0x0C..0x13
     s32 m_nAmountofAmmunition;   // 0x14
     s32 m_nDamage;               // 0x18
     u8 m_pad1C[0x44];            // 0x1C..0x5F

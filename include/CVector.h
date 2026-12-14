@@ -50,6 +50,12 @@ struct CVectorPad {
     inline f32 MagnitudeSqr2D() const {
         return x * x + y * y;
     }
+    inline f32 MagnitudeSqr() const {
+        return x * x + y * y + z * z;
+    }
+    inline f32 Magnitude() const {
+        return CVectorSqrt(x * x + y * y + z * z);
+    }
 };
 
 struct CVector4 {

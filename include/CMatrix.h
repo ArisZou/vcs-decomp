@@ -77,6 +77,28 @@ struct CMatrix {
         SetRotateZOnly(angle);
     }
 
+    inline void SetRotate(f32 x, f32 y, f32 z) {
+        f32 cx = FUN_0044a0e0(x);
+        f32 sx = FUN_0044a2d0(x);
+        f32 cy = FUN_0044a0e0(y);
+        f32 sy = FUN_0044a2d0(y);
+        f32 cz = FUN_0044a0e0(z);
+        f32 sz = FUN_0044a2d0(z);
+
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        right.x = cz * cy - sz * sx * sy;
+        right.y = sz * cy + cz * sx * sy;
+        right.z = -cx * sy;
+        up.x = -sz * cx;
+        up.y = cz * cx;
+        up.z = sx;
+        at.x = cz * sy + sz * sx * cy;
+        at.y = sz * sy - cz * sx * cy;
+        at.z = cx * cy;
+    }
+
     inline CVectorPad& GetPosition() {
         return pos;
     }

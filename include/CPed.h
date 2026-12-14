@@ -7,9 +7,16 @@
 class CVehicle;
 
 struct CPedAttractor {
-    u8 m_pad00[0x34];           // 0x00..0x33
+    void* m_pEffect;            // 0x00
+    u8 m_pad04[0x30];           // 0x04..0x33
     f32 m_fDistanceToCountSeekDone; // 0x34
     f32 m_fAcceptableHeading;   // 0x38
+    u8 m_pad3C[0x44];           // 0x3C..0x7F
+    void** m_vtable;            // 0x80
+
+    inline f32 GetHeadOfQueueWaitTime() {
+        return ((f32 (*)(CPedAttractor*))m_vtable[2])(this);
+    }
 };
 
 class CPed;
@@ -26,13 +33,25 @@ struct CPedHostInfo {
     }
 };
 
+struct CAnimBlendHierarchy {
+    u8 m_pad00[0x20];           // 0x00..0x1F
+    f32 m_fTotalTime;           // 0x20..0x23
+};
+
 struct CAnimBlendAssociation {
     u8 m_pad00[0x08];           // 0x00..0x07
     u32 m_nFlags;               // 0x08..0x0B
     u8 m_pad0C[0x04];           // 0x0C..0x0F
     f32 m_fBlendAmount;         // 0x10..0x13
-    u8 m_pad14[0x10];           // 0x14..0x23
+    u8 m_pad14[0x0C];           // 0x14..0x1F
+    CAnimBlendHierarchy* m_pHierarchy; // 0x20..0x23
     f32 m_fBlendDelta;          // 0x24..0x27
+    f32 m_fCurrentTime;         // 0x28..0x2B
+    f32 m_fSpeed;               // 0x2C..0x2F
+
+    inline f32 GetProgress() const {
+        return m_fCurrentTime / m_pHierarchy->m_fTotalTime;
+    }
 };
 
 class CPed : public CPhysical {
@@ -82,21 +101,27 @@ public:
     CPedAttractor* m_attractor; // 0x53C..0x53F
     u8 m_pad540[0x10];          // 0x540..0x54F
     s32 m_nPedType;             // 0x550..0x553
-    u8 m_pad554[0x20];          // 0x554..0x573
+    void* m_pedStats;           // 0x554..0x557
+    u8 m_pad558[0x1C];          // 0x558..0x573
     CWeapon m_Weapons[10];      // 0x574..0x68B
     u8 m_pad68C[0x28];          // 0x68C..0x6B3
     CEntity* m_pSeekTarget;     // 0x6B4..0x6B7
     u8 m_pad6B8[0x08];          // 0x6B8..0x6BF
     u32 m_leaveCarTimer;        // 0x6C0
-    u8 m_pad6C4[0x10];          // 0x6C4..0x6D3
+    u8 m_pad6C4[0x04];          // 0x6C4..0x6C7
+    u32 m_lookTimer;            // 0x6C8..0x6CB
+    u8 m_pad6CC[0x04];          // 0x6CC..0x6CF
+    u32 m_attackTimer;          // 0x6D0..0x6D3
     u32 m_nShootTimer;          // 0x6D4..0x6D7
-    u8 m_pad6D8[4];             // 0x6D8..0x6DB
+    u32 m_carJackTimer;         // 0x6D8..0x6DB
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
     u8 m_pad6E0[0xA9];          // 0x6E0..0x788
     s8 m_nActiveWeaponSlot;     // 0x789
-    u8 m_pad78A[0x86];          // 0x78A..0x80F
+    u8 m_nPathDir;              // 0x78A
+    u8 m_pad78B[0x85];          // 0x78B..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
-    u8 m_pad814[0x0C];          // 0x814..0x81F
+    u8 m_pad814[0x08];          // 0x814..0x81B
+    u32 m_nPedStateTimer;       // 0x81C..0x81F
     CEntity* m_pPointGunAt;     // 0x820..0x823
     u8 m_pad824[0x0C];          // 0x824..0x82F
     f32 m_fSprintStamina;       // 0x830
@@ -114,15 +139,23 @@ public:
     f32 m_fAreaMaxX;            // 0x8BC
     f32 m_fAreaMaxY;            // 0x8C0
     s32 m_nPedState;            // 0x8C4..0x8C7
-    u8 m_pad8C8[0x08];          // 0x8C8..0x8CF
-    s32 m_nWaitTimer;           // 0x8D0..0x8D3
+    u8 m_pad8C8[0x04];          // 0x8C8..0x8CB
+    s32 m_nWaitState;           // 0x8CC..0x8CF
+    u32 m_nWaitTimer;           // 0x8D0..0x8D3
     s32 m_nMoveState;           // 0x8D4..0x8D7
     u8 m_pad8D8[0x08];          // 0x8D8..0x8DF
     f32 m_fRotationCur;         // 0x8E0..0x8E3
-    u8 m_pad8E4[0x0E];          // 0x8E4..0x8F1
+    f32 m_fRotationDest;        // 0x8E4..0x8E7
+    f32 m_headingRate;          // 0x8E8..0x8EB
+    u8 m_pad8EC[0x06];          // 0x8EC..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     s32 CharCreatedBy;          // 0x8F4..0x8F7
-    u8 m_pad8F8[0x370];         // 0x8F8..0xC67
+    u8 m_pad8F8[0x20];          // 0x8F8..0x917
+    u8 m_nCurrentCops;          // 0x918
+    u8 m_pad919[7];             // 0x919..0x91F
+    s32 m_nWantedLevel;         // 0x920..0x923
+    u8 m_pad924[0x340];         // 0x924..0xC63
+    f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
     u8 m_padC6C[0x64];          // 0xC6C..0xCCF
     f32 m_fBreath;              // 0xCD0
@@ -139,6 +172,10 @@ public:
         ((void (*)(CPed*, CEntity*))((void**)m_vtable)[31])(this, target);
     }
 
+    inline void SetMoveAnim(s32 arg = 0) {
+        ((void (*)(CPed*, s32))((void**)m_vtable)[32])(this, arg);
+    }
+
     bool PositionPedOutOfCollision();
     bool PositionPedOutOfCollisionFallback();
     bool PositionAnyPedOutOfCollision();
@@ -149,6 +186,7 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective();
+    void ProcessObjective();
 };
 
 class CPlayerPed : public CPed {

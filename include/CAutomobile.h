@@ -4,7 +4,9 @@
 #include "CPhysical.h"
 
 struct tHandlingData {
-    u8 m_pad00[0x60];               // 0x00..0x5F
+    u8 m_pad00[0x54];               // 0x00..0x53
+    f32 m_fMaxCruiseVelocity;       // 0x54
+    u8 m_pad58[0x08];               // 0x58..0x5F
     f32 m_fBrakeDeceleration;       // 0x60
     f32 m_fBrakeBias;               // 0x64
     f32 m_fSteeringLock;            // 0x68
@@ -97,7 +99,9 @@ public:
     CAutoPilot AutoPilot;           // 0x180..0x21F
     u8 m_pad220[0x0E];              // 0x220..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
-    u8 m_pad230[0x05];              // 0x230..0x234
+    u8 m_pad230[0x03];              // 0x230..0x232
+    u8 m_nGettingInDoorFlags;       // 0x233
+    u8 m_pad234;                    // 0x234
     union {
         u8 m_nDoorLock;             // 0x235
         u8 m_nMaxPassengers;        // 0x235
@@ -111,6 +115,11 @@ public:
     union {
         u64 m_nFlags260;            // 0x260
         f32 m_fBrakePedal;          // 0x260..0x263
+        struct {
+            u32 m_nFlags260Lo;      // 0x260..0x263
+            u8 m_nVehicleCreatedBy; // 0x264
+            u8 m_pad265[3];         // 0x265..0x267
+        };
     };
     union {
         u64 m_nFlags268;            // 0x268
@@ -178,9 +187,8 @@ public:
     u8 m_pad6CC[0x10];              // 0x6CC..0x6DB
     f32 m_aWheelSkid[4];            // 0x6DC..0x6EB
     f32 m_aWheelPosition[4];        // 0x6EC..0x6FB
-    f32 m_aWheelSkidUnk[4];         // 0x6FC..0x70B
-    u8 m_nUnk70C;                   // 0x70C
-    u8 m_pad70D[3];                 // 0x70D..0x70F
+    f32 m_aWheelSkidUnk[3];         // 0x6FC..0x707
+    u64 m_nAutomobileFlags;         // 0x708..0x70F
     u32 m_nUnk710;                  // 0x710
     u16 m_nUnk714;                  // 0x714
     u16 m_nHydraulicTimer;          // 0x716
