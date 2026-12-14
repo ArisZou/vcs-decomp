@@ -20,6 +20,56 @@ struct CMBlur {
 };
 
 struct CCam {
+    enum {
+        MODE_NONE = 0,
+        MODE_TOPDOWN = 1,
+        MODE_GTACLASSIC = 2,
+        MODE_BEHINDCAR = 3,
+        MODE_FOLLOWPED = 4,
+        MODE_AIMING = 5,
+        MODE_DEBUG = 6,
+        MODE_SNIPER = 7,
+        MODE_ROCKETLAUNCHER = 8,
+        MODE_MODELVIEW = 9,
+        MODE_BILL = 10,
+        MODE_SYPHON = 11,
+        MODE_CIRCLE = 12,
+        MODE_CHEESYZOOM = 13,
+        MODE_WHEELCAM = 14,
+        MODE_FIXED = 15,
+        MODE_1STPERSON = 16,
+        MODE_FLYBY = 17,
+        MODE_CAM_ON_A_STRING = 18,
+        MODE_REACTION = 19,
+        MODE_FOLLOW_PED_WITH_BIND = 20,
+        MODE_CHRIS = 21,
+        MODE_BEHINDBOAT = 22,
+        MODE_PLAYER_FALLEN_WATER = 23,
+        MODE_CAM_ON_TRAIN_ROOF = 24,
+        MODE_CAM_RUNNING_SIDE_TRAIN = 25,
+        MODE_BLOOD_ON_THE_TRACKS = 26,
+        MODE_IM_THE_PASSENGER_WOOWOO = 27,
+        MODE_SYPHON_CRIM_IN_FRONT = 28,
+        MODE_PED_DEAD_BABY = 29,
+        MODE_PILLOWS_PAPS = 30,
+        MODE_LOOK_AT_CARS = 31,
+        MODE_ARRESTCAM_ONE = 32,
+        MODE_ARRESTCAM_TWO = 33,
+        MODE_M16_1STPERSON = 34,
+        MODE_SPECIAL_FIXED_FOR_SYPHON = 35,
+        MODE_FIGHT_CAM = 36,
+        MODE_TOP_DOWN_PED = 37,
+        MODE_LIGHTHOUSE = 38,
+        MODE_SNIPER_RUNABOUT = 39,
+        MODE_ROCKETLAUNCHER_RUNABOUT = 40,
+        MODE_1STPERSON_RUNABOUT = 41,
+        MODE_M16_1STPERSON_RUNABOUT = 42,
+        MODE_FIGHT_CAM_RUNABOUT = 43,
+        MODE_EDITOR = 44,
+        MODE_HELICANNON_1STPERSON = 45,
+        MODE_CAMERA = 46,
+    };
+
     s16 Mode;                           // 0x00
     u8 m_pad0002[2];
     f32 Distance;                       // 0x04
@@ -31,22 +81,44 @@ struct CCam {
     CVectorPad Up;                      // 0x60..0x6F
     CEntity* CamTargetEntity;           // 0x70
     s32 DirectionWasLooking;            // 0x74
-    u8 m_pad0078[0x80 - 0x78];
+    f32 Alpha;                          // 0x78
+    f32 Beta;                           // 0x7C
     f32 m_fUnk80;                       // 0x80
-    u8 m_pad0084[0x124 - 0x84];
+    u8 m_pad0084[0xA0 - 0x84];
+    s32 m_bCamLookingAtVector;          // 0xA0
+    u8 m_pad00A4[0xAC - 0xA4];
+    s32 ResetStatics;                   // 0xAC
+    u8 m_pad00B0[0x104 - 0xB0];
+    f32 m_fFovSpeedOverOneFrame;        // 0x104
+    u8 m_pad0108[0x120 - 0x108];
+    f32 m_fTransitionBeta;              // 0x120
     f32 m_fTrueBeta;                    // 0x124
-    u8 m_pad0128[0x134 - 0x128];
+    f32 m_fTrueAlpha;                   // 0x128
+    u8 m_pad012C[0x134 - 0x12C];
     f32 FOV;                            // 0x134
-    u8 m_pad0138[0x1A0 - 0x138];
+    u8 m_pad0138[0x140 - 0x138];
+    f32 BetaSpeed;                      // 0x140
+    u8 m_pad0144[0x170 - 0x144];
+    CVectorPad m_cvecSourceSpeedOverOneFrame; // 0x170..0x17F
+    CVectorPad m_cvecTargetSpeedOverOneFrame; // 0x180..0x18F
+    CVectorPad m_cvecUpOverOneFrame;          // 0x190..0x19F
     CVectorPad m_cvecTargetCoorsForFudgeInter; // 0x1A0..0x1AF
-    u8 m_pad01B0[0x270 - 0x1B0];
+    CVectorPad m_cvecCamFixedModeVector;      // 0x1B0..0x1BF
+    CVectorPad m_cvecCamFixedModeSource;      // 0x1C0..0x1CF
+    CVectorPad m_cvecCamFixedModeUpOffSet;    // 0x1D0..0x1DF
+    u8 m_pad01E0[0x270 - 0x1E0];
+
+    s32 Process_ObbeLampPost(s32 flag);
+    s32 Process_ObbeTwoLampPosts(s32 flag);
 };
 
 struct CCamera {
     CMatrix m_matrix;                   // 0x00..0x3F
     u8 m_pad0040[0x50 - 0x40];
     u8 ActiveCam;                       // 0x50
-    u8 m_pad0051[0x60 - 0x51];
+    u8 m_pad0051[0x58 - 0x51];
+    s32 m_bCamDirectlyInFront;          // 0x58
+    u8 m_pad005C[0x60 - 0x5C];
     s32 m_bCameraJustRestored;          // 0x60
     u8 m_pad0064[0x70 - 0x64];
     CCam Cams[3];                       // 0x70..0x7BF
@@ -68,9 +140,12 @@ struct CCamera {
     s32 m_WideScreenOn;                 // 0x844
     u8 m_pad0848[0x84C - 0x848];
     s32 m_bTargetIsEntity;              // 0x84C
-    u8 m_pad0850[0x874 - 0x850];
+    u8 m_pad0850[0x858 - 0x850];
+    s32 m_bCamDirectlyBehind;           // 0x858
+    u8 m_pad085C[0x874 - 0x85C];
     s32 m_bPlayerIsInGarage;            // 0x874
-    u8 m_pad0878[0x880 - 0x878];
+    s32 m_bPlayerWasOnBike;             // 0x878
+    s32 m_bJustCameOutOfGarage;         // 0x87C
     s32 m_bJustInitalised;              // 0x880
     u8 m_bJust_Switched;                // 0x884
     u8 m_pad0885[0x888 - 0x885];
@@ -80,7 +155,10 @@ struct CCamera {
     s32 m_bUseNearClipScript;           // 0x894
     u8 m_pad0898[0x8A0 - 0x898];
     s32 m_bTargetJustBeenOnTrain;       // 0x8A0
-    u8 m_pad08A4[0x8B8 - 0x8A4];
+    s32 m_bTargetJustCameOffTrain;      // 0x8A4
+    u8 m_pad08A8[0x8AC - 0x8A8];
+    s32 m_bUseTransitionBeta;           // 0x8AC
+    u8 m_pad08B0[0x8B8 - 0x8B0];
     s32 m_bWaitForInterpolToFinish;     // 0x8B8
     u8 m_pad08BC[0x8D0 - 0x8BC];
     u8 m_uiTransitionState;             // 0x8D0
@@ -92,11 +170,13 @@ struct CCamera {
     s32 m_iNumFramesSoFar;              // 0x8E8
     u8 m_pad08EC[0x8FC - 0x8EC];
     f32 DistanceToWater;                // 0x8FC
-    u8 m_pad0900[0x908 - 0x900];
+    f32 m_fAlphaDuringInterPol;         // 0x900
+    f32 m_fBetaDuringInterPol;          // 0x904
     f32 m_fBetaWhenInterPol;            // 0x908
     f32 m_fFOVWhenInterPol;             // 0x90C
     f32 m_fFOVSpeedAtStartInter;        // 0x910
-    u8 m_pad0914[0x91C - 0x914];
+    f32 m_fStartingAlphaForInterPol;    // 0x914
+    f32 m_PedOrientForBehindOrInFront;  // 0x918
     f32 m_CameraAverageSpeed;           // 0x91C
     f32 m_CameraSpeedSoFar;             // 0x920
     u8 m_pad0924[0x928 - 0x924];
@@ -105,9 +185,10 @@ struct CCamera {
     f32 m_fStartingFOVForInterPol;      // 0x944
     u8 m_pad0948[0x960 - 0x948];
     CVectorPad m_PreviousCameraPosition; // 0x960..0x96F
-    u8 m_pad0970[0x990 - 0x970];
+    u8 m_pad0970[0x980 - 0x970];
+    CVectorPad m_vecFixedModeVector;    // 0x980..0x98F
     CVectorPad m_vecFixedModeSource;    // 0x990..0x99F
-    u8 m_pad09A0[0x9B0 - 0x9A0];
+    CVectorPad m_vecFixedModeUpOffSet;  // 0x9A0..0x9AF
     CVectorPad m_cvecStartingSourceForInterPol; // 0x9B0..0x9BF
     CVectorPad m_cvecStartingTargetForInterPol; // 0x9C0..0x9CF
     CVectorPad m_cvecStartingUpForInterPol;     // 0x9D0..0x9DF
@@ -119,19 +200,26 @@ struct CCamera {
     CVectorPad m_vecUpWhenInterPol;             // 0xA30..0xA3F
     CVectorPad m_vecClearGeometryVec;           // 0xA40..0xA4F
     CVectorPad m_vecGameCamPos;                 // 0xA50..0xA5F
-    u8 m_pad0A60[0xAFC - 0xA60];
+    CVectorPad SourceDuringInter;               // 0xA60..0xA6F
+    CVectorPad TargetDuringInter;               // 0xA70..0xA7F
+    CVectorPad UpDuringInter;                   // 0xA80..0xA8F
+    u8 m_pad0A90[0xAFC - 0xA90];
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
-    u8 m_pad0B00[0xB04 - 0xB00];
+    s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
     u8 m_pad0B05[0xBAC - 0xB05];
     f32 m_fFractionInterToStopMoving;           // 0xBAC
     f32 m_fFractionInterToStopCatchUp;          // 0xBB0
     f32 m_fFractionInterToStopMovingTarget;     // 0xBB4
     f32 m_fFractionInterToStopCatchUpTarget;    // 0xBB8
-    u8 m_pad0BBC[0xBD8 - 0xBBC];
+    f32 m_fScriptPercentageInterToStopMoving;   // 0xBBC
+    f32 m_fScriptPercentageInterToCatchUp;      // 0xBC0
+    u32 m_fScriptTimeForInterPolation;          // 0xBC4
+    u8 m_pad0BC8[0xBD8 - 0xBC8];
     CMBlur m_Blur;                              // 0xBD8..0xC0F
 
     void Process(void);
+    void StartTransition(s16 newMode);
 };
 
 extern "C" {
