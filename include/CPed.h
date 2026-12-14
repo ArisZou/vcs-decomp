@@ -130,7 +130,11 @@ public:
     u32 m_nShootTimer;          // 0x6D4..0x6D7
     u32 m_carJackTimer;         // 0x6D8..0x6DB
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
-    u8 m_pad6E0[0xA9];          // 0x6E0..0x788
+    u8 m_pad6E0[0x760 - 0x6E0]; // 0x6E0..0x75F
+    f32 m_attachRotStep;        // 0x760..0x763
+    u8 m_pad764[0x780 - 0x764]; // 0x764..0x77F
+    u16 m_attachType;           // 0x780..0x781
+    u8 m_pad782[0x789 - 0x782]; // 0x782..0x788
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_nPathDir;              // 0x78A
     u8 m_pad78B[0x85];          // 0x78B..0x80F
@@ -191,6 +195,8 @@ public:
         ((void (*)(CPed*, s32))((void**)m_vtable)[32])(this, arg);
     }
 
+    s32 IsPlayer() __asm__("FUN_0020c310");
+    void PositionAttachedPed() __asm__("FUN_00213fb8");
     bool PositionPedOutOfCollision();
     bool PositionPedOutOfCollisionFallback();
     bool PositionAnyPedOutOfCollision();

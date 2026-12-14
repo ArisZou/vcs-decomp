@@ -73,7 +73,7 @@ extern "C" {
     s32 FUN_002cea70(void* weap);
     s32 FUN_0024a430(void);
     s32 FUN_00219d50(void);
-    s32 FUN_001908c0(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h);
+    s32 FUN_001908c0(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0);
     void FUN_002a2868(f32 a, void* b, void* c);
     void FUN_00371a98(f32 a, void* b, void* c, void* d, void* e);
     void FUN_002924a0(void* cam);
@@ -178,6 +178,19 @@ extern "C" {
 
     s16 FUN_00286af0(void* pad);
     s16 FUN_00286b20(void* pad);
+    s32 FUN_002867a8(void* pad);
+    s32 FUN_00286768(void* pad);
+    s32 FUN_00286928(void* pad);
+    s32 FUN_00286a20(void* pad);
+    f32 FUN_0044aa28(f32 base, f32 exp);
+    void FUN_00137d68(f32 val, void* veh);
+    void FUN_002c04c8(void* ptr);
+    extern s32 D_00481CF8;
+    extern s32 D_00489F7C;
+    extern f32 D_00487E2C;
+    extern f32 D_00487E30;
+    extern f32 D_00487E34;
+    extern f32 D_00487E38;
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 ignoreSomeObjectsFlag, s32 ignoreCameraObjectsFlag);
     void FUN_002a4d90(CCam* cam, f32 radius);
 }
@@ -1812,7 +1825,7 @@ void CCam::Process(void) {
     case MODE_HELICANNON_1STPERSON:
     case MODE_CAMERA:
     case 47:
-        FUN_00297cb8(this, &CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+        Process_1stPersonWeapon(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_SYPHON:
     case MODE_SYPHON_CRIM_IN_FRONT:
@@ -2616,5 +2629,380 @@ extern "C" void FUN_00297bc8(u8* cam, f32* outMax, f32* outMin) {
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00297bc8);
 #endif
 
+#ifdef NON_MATCHING
+struct CMatrixLink : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    union {
+        struct {
+            u64 m_bOwnsMatrix : 1;
+            u64 m_nFlagsRest : 63;
+        };
+        u64 m_nFlags;
+    };
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right.x = rhs.right.x; right.y = rhs.right.y; right.z = rhs.right.z;
+        up.x = rhs.up.x;       up.y = rhs.up.y;       up.z = rhs.up.z;
+        at.x = rhs.at.x;       at.y = rhs.at.y;       at.z = rhs.at.z;
+        pos.x = rhs.pos.x;     pos.y = rhs.pos.y;     pos.z = rhs.pos.z;
+    }
+
+    inline void CopyToMatrix(CMatrix* dst) const {
+        dst->right.x = right.x; dst->right.y = right.y; dst->right.z = right.z;
+        dst->up.x = up.x;       dst->up.y = up.y;       dst->up.z = up.z;
+        dst->at.x = at.x;       dst->at.y = at.y;       dst->at.z = at.z;
+        dst->pos.x = pos.x;     dst->pos.y = pos.y;     dst->pos.z = pos.z;
+    }
+
+    inline CMatrixLink() {
+        m_bOwnsMatrix = 0;
+        m_pMatrix = NULL;
+    }
+
+    inline CMatrixLink(const CMatrixLink& rhs) {
+        m_bOwnsMatrix = 0;
+        m_pMatrix = NULL;
+        CopyFromMatrix(rhs);
+    }
+
+    inline ~CMatrixLink() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline CMatrixLink& operator=(const CMatrix& rhs) {
+        CopyFromMatrix(rhs);
+        if (m_pMatrix != NULL) {
+            CopyToMatrix(m_pMatrix);
+        }
+        return *this;
+    }
+
+    inline CMatrixLink& operator=(const CMatrixLink& rhs) {
+        CopyFromMatrix(rhs);
+        if (m_pMatrix != NULL) {
+            CopyToMatrix(m_pMatrix);
+        }
+        return *this;
+    }
+
+    inline void RotateZ(f32 angle) {
+        f32 c = FUN_0044a0e0(angle);
+        f32 s = FUN_0044a2d0(angle);
+        f32 rx = right.x, ry = right.y;
+        f32 ux = up.x, uy = up.y;
+        f32 ax = at.x, ay = at.y;
+        f32 px = pos.x, py = pos.y;
+
+        right.x = c * rx - s * ry;
+        right.y = s * rx + c * ry;
+        up.x = c * ux - s * uy;
+        up.y = s * ux + c * uy;
+        at.x = c * ax - s * ay;
+        at.y = s * ax + c * ay;
+        pos.x = c * px - s * py;
+        pos.y = s * px + c * py;
+    }
+};
+
+static inline CMatrixLink operator*(const CMatrixLink& a, const CMatrixLink& b) {
+    CMatrixLink res;
+    res.right.x = a.right.x * b.right.x + a.up.x * b.right.y + a.at.x * b.right.z;
+    res.right.y = a.right.y * b.right.x + a.up.y * b.right.y + a.at.y * b.right.z;
+    res.right.z = a.right.z * b.right.x + a.up.z * b.right.y + a.at.z * b.right.z;
+
+    res.up.x = a.right.x * b.up.x + a.up.x * b.up.y + a.at.x * b.up.z;
+    res.up.y = a.right.y * b.up.x + a.up.y * b.up.y + a.at.y * b.up.z;
+    res.up.z = a.right.z * b.up.x + a.up.z * b.up.y + a.at.z * b.up.z;
+
+    res.at.x = a.right.x * b.at.x + a.up.x * b.at.y + a.at.x * b.at.z;
+    res.at.y = a.right.y * b.at.x + a.up.y * b.at.y + a.at.y * b.at.z;
+    res.at.z = a.right.z * b.at.x + a.up.z * b.at.y + a.at.z * b.at.z;
+
+    res.pos.x = a.right.x * b.pos.x + a.up.x * b.pos.y + a.at.x * b.pos.z + a.pos.x;
+    res.pos.y = a.right.y * b.pos.x + a.up.y * b.pos.y + a.at.y * b.pos.z + a.pos.y;
+    res.pos.z = a.right.z * b.pos.x + a.up.z * b.pos.y + a.at.z * b.pos.z + a.pos.z;
+    return res;
+}
+
+void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
+    if (Mode == MODE_CAMERA && D_00481CF8 != 0) {
+        FUN_0018f3b0(0.05f, D_0051E490);
+        return;
+    }
+
+    if (CamTargetEntity->IsPed()) {
+        f32 fMaxAlpha;
+        f32 fMinAlpha;
+        FUN_00297bc8((u8*)this, &fMaxAlpha, &fMinAlpha);
+
+        f32 BackOffset = 0.3f;
+        CPed* ped = (CPed*)CamTargetEntity;
+        bool isAttached = false;
+        if (ped->IsPlayer() != 0) {
+            isAttached = ped->m_attachedTo != NULL;
+        }
+        CVectorPad TargetCoors = CameraTarget;
+
+        if (ResetStatics) {
+            if (isAttached) {
+                Beta = 0.0f;
+            } else {
+                Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
+            }
+            Alpha = 0.0f;
+            m_bCollisionChecksOn = 1;
+            ResetStatics = 0;
+            AlphaSpeed = 0.0f;
+            m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + 1.5707964f;
+            BetaSpeed = 0.0f;
+            FOVSpeed = 0.0f;
+            D_00487E2C = FOV;
+        }
+
+        if (Mode == MODE_SNIPER || Mode == MODE_CAMERA || Mode == 47) {
+            if (FUN_002867a8(FUN_002852a8(0)) != 0) {
+                FOVSpeed = 0.0f;
+                FOV = FOV * 0.0001f * (D_004CD110 * 255.0f + 10000.0f);
+                D_00487E2C = FOV;
+            } else if (FUN_00286768(FUN_002852a8(0)) != 0) {
+                FOVSpeed = 0.0f;
+                FOV = FOV / ((D_004CD110 * 255.0f + 10000.0f) * 0.0001f);
+                D_00487E2C = FOV;
+            } else {
+                f32 diff = D_00487E2C - FOV;
+                if ((diff < 0.0f ? -diff : diff) > 0.5f) {
+                    FUN_00371938(D_00487E2C, 0.5f, 0.25f, &FOV, &FOVSpeed, 0);
+                } else {
+                    FOVSpeed = 0.0f;
+                }
+            }
+
+            if (FOV > 70.0f) {
+                FOV = 70.0f;
+            } else {
+                f32 minFov = (Mode == MODE_CAMERA) ? 4.8f : 15.0f;
+                if (FOV < minFov) {
+                    FOV = minFov;
+                }
+            }
+
+            CPed* player = (CPed*)FUN_0024a430();
+            if (player->GetWeapon()->m_eWeaponType != 0x26) {
+                D_006F44D0.m_Blur.m_BlurType = 1;
+            }
+        } else {
+            FOV = 70.0f;
+        }
+
+        f32 LookLeftRight = (f32)(-FUN_00286928(FUN_002852a8(0)));
+        f32 LookUpDown = (f32)FUN_00286a20(FUN_002852a8(0));
+        f32 deltaBeta;
+        f32 deltaAlpha;
+        if (isAttached) {
+            f32 lx = LookLeftRight / 128.0f;
+            f32 ly = LookUpDown / 128.0f;
+            deltaBeta = lx * (lx < 0.0f ? -lx : lx) * (0.56f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+            deltaAlpha = ly * (ly < 0.0f ? -ly : ly) * (0.48f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+        } else {
+            f32 xdir = (LookLeftRight < 0.0f) ? -1.0f : 1.0f;
+            f32 ydir = (LookUpDown < 0.0f) ? -1.0f : 1.0f;
+            deltaBeta = xdir * (LookLeftRight / 100.0f) * (LookLeftRight / 100.0f) * (0.8f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+            deltaAlpha = ydir * (LookUpDown / 150.0f) * (LookUpDown / 150.0f) * (1.0f / 14.0f) * (FOV / 80.0f) * D_004CD110;
+        }
+
+        f32 dampParam = D_00487E30;
+        if ((LookLeftRight < 0.0f ? -LookLeftRight : LookLeftRight) < 2.0f &&
+            (LookUpDown < 0.0f ? -LookUpDown : LookUpDown) < 2.0f) {
+            dampParam = D_00487E34;
+        }
+        f32 damp = FUN_0044aa28(dampParam, D_004CD110);
+        BetaSpeed = damp * BetaSpeed + (1.0f - damp) * deltaBeta * D_00487E38;
+        Beta += BetaSpeed;
+        AlphaSpeed = damp * AlphaSpeed + (1.0f - damp) * deltaAlpha * D_00487E38;
+        Alpha += AlphaSpeed;
+
+        if (!isAttached) {
+            Beta = FUN_00369178(Beta);
+            if (Beta < 0.0f) {
+                Beta += 6.2831855f;
+            }
+        }
+        if (Alpha > fMaxAlpha) {
+            Alpha = fMaxAlpha;
+        } else if (Alpha < -fMinAlpha) {
+            Alpha = -fMinAlpha;
+        }
+
+        CPed* TargetPed = (CPed*)CamTargetEntity;
+        if (TargetPed->bIsDucking) {
+            BackOffset = 0.8f;
+        }
+
+        if (isAttached) {
+            CMatrixLink mat;
+            CMatrixLink rot;
+            TargetPed->PositionAttachedPed();
+            TargetPed->UpdateRW();
+            TargetPed->UpdateRwFrame();
+            TargetPed->UpdateRpHAnim();
+
+            CVectorPad HeadPos(0.0f, 0.0f, 0.0f);
+            TargetPed->m_pedIK.GetComponentPosition(HeadPos, 2);
+            Source = HeadPos;
+            Source.x += 0.1f * CamTargetEntity->GetUp().x;
+            Source.y += 0.1f * CamTargetEntity->GetUp().y;
+            Source.z += 0.1f * CamTargetEntity->GetUp().z;
+            Source.x -= BackOffset * CamTargetEntity->GetForward().x;
+            Source.y -= BackOffset * CamTargetEntity->GetForward().y;
+            Source.z -= BackOffset * CamTargetEntity->GetForward().z;
+
+            if (TargetPed->m_attachRotStep >= 3.1415927f) {
+                Beta = FUN_00369178(Beta);
+            } else if (Beta > TargetPed->m_attachRotStep) {
+                Beta = TargetPed->m_attachRotStep;
+                CAutomobile* heli = (CAutomobile*)TargetPed->m_attachedTo;
+                if (heli->IsVehicle() && heli->m_vehType == 0 && heli->IsRealHeli() && heli->m_fHeliOrientation > 0.0f) {
+                    f32 heliOrient = heli->m_fHeliOrientation + D_004CD110 * 0.01f;
+                    if (heliOrient < 0.0f) {
+                        heliOrient += 6.2831855f;
+                    } else if (heliOrient > 6.2831855f) {
+                        heliOrient -= 6.2831855f;
+                    }
+                    FUN_00137d68(heliOrient, heli);
+                }
+            } else if (Beta < -TargetPed->m_attachRotStep) {
+                Beta = -TargetPed->m_attachRotStep;
+                CAutomobile* heli = (CAutomobile*)TargetPed->m_attachedTo;
+                if (heli->IsVehicle() && heli->m_vehType == 0 && heli->IsRealHeli() && heli->m_fHeliOrientation > 0.0f) {
+                    f32 heliOrient = heli->m_fHeliOrientation - D_004CD110 * 0.01f;
+                    if (heliOrient < 0.0f) {
+                        heliOrient += 6.2831855f;
+                    } else if (heliOrient > 6.2831855f) {
+                        heliOrient -= 6.2831855f;
+                    }
+                    FUN_00137d68(heliOrient, heli);
+                }
+            }
+
+            mat = TargetPed->m_attachedTo->m_matrix;
+            rot.SetRotateX(Alpha);
+            switch (TargetPed->m_attachType) {
+            case 0:
+                rot.RotateZ(Beta);
+                break;
+            case 1:
+                rot.RotateZ(Beta + 1.5707964f);
+                break;
+            case 2:
+                rot.RotateZ(Beta + 3.1415927f);
+                break;
+            case 3:
+                rot.RotateZ(Beta - 1.5707964f);
+                break;
+            }
+            mat = mat * rot;
+            Front = mat.up;
+            Up = mat.at;
+            TargetCoors.x = Source.x + Front.x * 3.0f;
+            TargetCoors.y = Source.y + Front.y * 3.0f;
+            TargetCoors.z = Source.z + Front.z * 3.0f;
+            FUN_0018f3b0(0.05f, D_0051E490);
+
+            f32 Rotation = FUN_0044a648(Front.y, Front.x);
+            if (Rotation < 0.0f) {
+                Rotation += 6.2831855f;
+            }
+            ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+            ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+        } else {
+            TargetPed->UpdateRW();
+            TargetPed->UpdateRwFrame();
+            TargetPed->UpdateRpHAnim();
+
+            CVectorPad HeadPos(0.0f, 0.0f, 0.0f);
+            TargetPed->m_pedIK.GetComponentPosition(HeadPos, 2);
+            Source = HeadPos;
+            Source.z += 0.1f;
+
+            f32 cosBcosA = FUN_0044a0e0(Beta) * FUN_0044a0e0(Alpha);
+            f32 sinBcosA = FUN_0044a2d0(Beta) * FUN_0044a0e0(Alpha);
+            f32 sinA = FUN_0044a2d0(Alpha);
+            CVectorPad LookVec(cosBcosA * 3.0f, sinBcosA * 3.0f, sinA * 3.0f);
+            TargetCoors.x = Source.x + LookVec.x;
+            TargetCoors.y = Source.y + LookVec.y;
+            TargetCoors.z = Source.z + LookVec.z;
+            Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
+            Front.Normalise();
+
+            if (TargetPed->bIsDucking) {
+                Source.x -= TargetPed->GetForward().x * 0.5f;
+                Source.y -= TargetPed->GetForward().y * 0.5f;
+                Source.x -= TargetPed->GetRight().x * 0.18f;
+                Source.y -= TargetPed->GetRight().y * 0.18f;
+            } else {
+                Source.x -= Front.x * BackOffset;
+                Source.y -= Front.y * BackOffset;
+            }
+        }
+
+        f32 Rotation = FUN_0044a648(Front.y, Front.x);
+        if (Rotation < 0.0f) {
+            Rotation += 6.2831855f;
+        }
+        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationCur = Rotation - 1.5707964f;
+        ((CPed*)D_006F44D0.m_pTargetEntity)->m_fRotationDest = Rotation - 1.5707964f;
+    }
+
+    CPed* player = (CPed*)FUN_0024a430();
+    if (player != NULL && player->m_attachedTo != NULL) {
+        CVectorPad offset(Front.x * 0.3f, Front.y * 0.3f, Front.z * 0.3f);
+        Source.x += offset.x;
+        Source.y += offset.y;
+        Source.z += offset.z;
+    }
+
+    if (D_00489F7C == 0 || D_00489F7C == 4) {
+        FUN_0018f3b0(0.125f, D_0051E490);
+    } else {
+        FUN_0018f3b0(0.05f, D_0051E490);
+    }
+
+    CVectorPad origSource = Source;
+    Source.x -= Front.x * 0.4f;
+    Source.y -= Front.y * 0.4f;
+    Source.z -= Front.z * 0.4f;
+
+    CEntity* hitEnt = NULL;
+    CVectorPad lookTarget(
+        Source.x + Front.x * 10.0f,
+        Source.y + Front.y * 10.0f,
+        Source.z + Front.z * 10.0f
+    );
+    CColPoint colPoint;
+    for (s32 i = 0; i < 2; i++) {
+        if (FUN_001908c0(&origSource, &Source, &colPoint, &hitEnt, 1, 0, 0, 0, 0, 0, 1, 0, 0) == 0) {
+            break;
+        }
+        origSource = Source;
+        Source = colPoint.m_vecPosition;
+        Source.x += colPoint.m_vecNormal.x * 0.11f;
+        Source.y += colPoint.m_vecNormal.y * 0.11f;
+        Source.z += colPoint.m_vecNormal.z * 0.11f;
+    }
+
+    FUN_002a4d90(this, 0.1f);
+    Front = CVectorPad(lookTarget.x - Source.x, lookTarget.y - Source.y, lookTarget.z - Source.z);
+    Front.Normalise();
+    GetVectorsReadyForRW();
+}
+
+extern "C" void FUN_00297cb8(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar) {
+    ((CCam*)cam)->Process_1stPersonWeapon(*target, orient, speedVar, targetSpeedVar);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00297cb8);
+#endif

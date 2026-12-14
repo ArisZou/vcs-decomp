@@ -116,10 +116,10 @@ struct CCam {
     f32 m_fTrueBeta;                    // 0x124
     f32 m_fTrueAlpha;                   // 0x128
     f32 m_fInitialPlayerOrientation;    // 0x12C
-    u8 m_pad0130[0x134 - 0x130];
+    f32 AlphaSpeed;                     // 0x130
     f32 FOV;                            // 0x134
     f32 m_fLODDistMultiplier;           // 0x138
-    u8 m_pad013C[0x140 - 0x13C];
+    f32 FOVSpeed;                       // 0x13C
     f32 BetaSpeed;                      // 0x140
     f32 CA_MIN_DISTANCE;                // 0x144
     f32 CA_MAX_DISTANCE;                // 0x148
@@ -142,6 +142,7 @@ struct CCam {
     void LookLeftRight(s32 dir);
     void Process(void);
     void Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
+    void Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
 };
 

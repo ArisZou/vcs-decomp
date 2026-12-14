@@ -213,7 +213,10 @@ public:
     f32 m_fUnk7D8;                  // 0x7D8
     f32 m_fUnk7DC;                  // 0x7DC
     f32 m_fUnk7E0;                  // 0x7E0
-    f32 m_fUnk7E4;                  // 0x7E4
+    union {
+        f32 m_fUnk7E4;              // 0x7E4
+        f32 m_fHeliOrientation;     // 0x7E4
+    };
     s32 m_nUnk7E8;                  // 0x7E8
     u32 m_nUnk7EC;                  // 0x7EC
     u8 m_nUnk7F0;                   // 0x7F0
@@ -227,6 +230,10 @@ public:
     u32 m_nUnk800;                  // 0x800
     u32 m_aUnk804[4];               // 0x804..0x813
     u8 m_pad814[0x0C];              // 0x814..0x81F
+
+    inline bool IsRealHeli() const {
+        return (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0;
+    }
 }; // 0x820 bytes
 
 #endif /* CAUTOMOBILE_H */
