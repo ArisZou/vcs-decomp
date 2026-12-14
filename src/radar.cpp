@@ -4,6 +4,8 @@
 
 extern "C" {
 
+extern u32 D_00481924;
+extern s32 D_00481928;
 extern u32 D_00486518;
 extern void* D_00487A94;
 extern void* D_00487A98;
@@ -22,6 +24,40 @@ extern f32 D_0049A764;
 extern f32 D_0049A788;
 extern f32 D_0049A78C;
 extern f32 D_0049A790;
+extern const char D_0049A478[];
+extern const char D_0049A480[];
+extern const char D_0049A488[];
+extern const char D_0049A490[];
+extern const char D_0049A498[];
+extern const char D_0049A4A0[];
+extern const char D_0049A4A8[];
+extern const char D_0049A4B0[];
+extern const char D_0049A4B8[];
+extern const char D_0049A4C0[];
+extern const char D_0049A4C8[];
+extern const char D_0049A4D0[];
+extern const char D_0049A4D8[];
+extern const char D_0049A4E0[];
+extern const char D_0049A4E8[];
+extern const char D_0049A4F0[];
+extern const char D_0049A4F8[];
+extern const char D_0049A500[];
+extern const char D_0049A508[];
+extern const char D_0049A510[];
+extern const char D_0049A518[];
+extern const char D_0049A520[];
+extern const char D_0049A528[];
+extern const char D_0049A530[];
+extern const char D_0049A538[];
+extern const char D_0049A540[];
+extern const char D_0049A548[];
+extern const char D_0049A550[];
+extern const char D_0049A558[];
+extern const char D_0049A560[];
+extern const char D_0049A568[];
+extern const char D_0049A570[];
+extern const char D_0049A578[];
+extern const char D_0049A580[];
 extern const char D_0049A798[];
 extern const char D_0049A7A0[];
 extern const char D_0049A7A8[];
@@ -723,9 +759,178 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001112c0);
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00111c30);
 #endif
 
+#ifdef NON_MATCHING
+static void* GetRadarText(const char* key) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    return FUN_003fb1a8(D_0048A2A0, key);
+}
+
+s32 FUN_00112498(u8* radar, s32 x, s32 y, u64 spriteAndColor) {
+    s16 sprite = (s16)(spriteAndColor & 0xFFFF);
+    u8 drawCol[4];
+    u32 rgba = 0;
+
+    if (sprite >= 0) {
+        u8 tmpCol[4];
+        if (sprite == 0x10) {
+            FUN_003287d8(tmpCol, 0xFF, 0, 0, radar[0x1AD0]);
+        } else {
+            FUN_003287d8(tmpCol, 0xFF, 0xFF, 0xFF, radar[0x1AD0]);
+        }
+        drawCol[0] = tmpCol[0];
+        drawCol[1] = tmpCol[1];
+        drawCol[2] = tmpCol[2];
+        drawCol[3] = tmpCol[3];
+        f32 rect[4];
+        FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), rect);
+        FUN_003dff20(D_004D3D88[sprite], rect, drawCol);
+    } else {
+        u8 r = (u8)(spriteAndColor >> 32);
+        u8 g = (u8)(spriteAndColor >> 40);
+        u8 b = (u8)(spriteAndColor >> 48);
+        u8 a = (u8)(spriteAndColor >> 56);
+        drawCol[0] = r;
+        drawCol[1] = g;
+        drawCol[2] = b;
+        drawCol[3] = a;
+        rgba = ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | 0xFF;
+
+        if (sprite == -1 && radar[0x266] != 0) {
+            if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
+                return 0;
+            }
+        }
+        if (sprite == -2) {
+            if (radar[0x264] != 0 && (rgba == 0xFF484DFF || rgba == 0x7F0000FF)) {
+                return 0;
+            }
+            if (radar[0x265] != 0 && (rgba == 0x5FA06AFF || rgba == 0x7F00FF)) {
+                return 0;
+            }
+            if (radar[0x266] != 0 && (rgba == 0x484DFFFF || rgba == 0x7FFF)) {
+                return 0;
+            }
+        }
+
+        if (600 < (u32)(D_00488280 - D_00481924)) {
+            D_00481924 = D_00488280;
+            if (D_00481928 == 2) {
+                D_00481928 = 0;
+            } else {
+                D_00481928++;
+            }
+        }
+
+        if (D_00481928 == 1) {
+            u8 blkCol[4];
+            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
+            FUN_003e00a8((f32)(x + 8), (f32)(y + 13), (f32)(x + 8), (f32)(y + 13),
+                         (f32)(x + 14), (f32)(y + 2), (f32)(x + 2), (f32)(y + 2), blkCol);
+            FUN_003e00a8((f32)(x + 8), (f32)(y + 11), (f32)(x + 8), (f32)(y + 11),
+                         (f32)(x + 12), (f32)(y + 3), (f32)(x + 4), (f32)(y + 3), drawCol);
+            y++;
+        } else if (D_00481928 == 0) {
+            u8 blkCol[4];
+            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
+            FUN_003e00a8((f32)(x + 14), (f32)(y + 12), (f32)(x + 2), (f32)(y + 12),
+                         (f32)(x + 8), (f32)(y + 1), (f32)(x + 8), (f32)(y + 1), blkCol);
+            FUN_003e00a8((f32)(x + 12), (f32)(y + 11), (f32)(x + 4), (f32)(y + 11),
+                         (f32)(x + 8), (f32)(y + 3), (f32)(x + 8), (f32)(y + 3), drawCol);
+            y++;
+        } else if (D_00481928 == 2) {
+            f32 rect[4];
+            u8 blkCol[4];
+            FUN_002bf1d8((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), rect);
+            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
+            FUN_003e0b10(rect, blkCol, 1);
+            FUN_002bf1d8((f32)(x + 5), (f32)(y + 4), (f32)(x + 11), (f32)(y + 10), rect);
+            FUN_003e0b10(rect, drawCol, 1);
+            y++;
+        }
+    }
+
+    void* text = NULL;
+    switch (sprite) {
+    case -2:
+        if (rgba == 0xFF484DFF || rgba == 0x7F0000FF) {
+            text = GetRadarText(D_0049A578);
+            radar[0x264] = 1;
+        } else if (rgba == 0x5FA06AFF || rgba == 0x7F00FF) {
+            text = GetRadarText(D_0049A580);
+            radar[0x265] = 1;
+        } else if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
+            text = GetRadarText(D_0049A570);
+            radar[0x266] = 1;
+        }
+        break;
+    case -1:
+        text = GetRadarText(D_0049A568);
+        if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
+            text = GetRadarText(D_0049A570);
+            radar[0x266] = 1;
+        }
+        break;
+    case 2:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+        text = GetRadarText(D_0049A478);
+        break;
+    case 4: text = GetRadarText(D_0049A480); break;
+    case 5: text = GetRadarText(D_0049A488); break;
+    case 6: text = GetRadarText(D_0049A490); break;
+    case 7: text = GetRadarText(D_0049A498); break;
+    case 8: text = GetRadarText(D_0049A4A0); break;
+    case 9: text = GetRadarText(D_0049A4A8); break;
+    case 10: text = GetRadarText(D_0049A4B0); break;
+    case 11: text = GetRadarText(D_0049A4B8); break;
+    case 12: text = GetRadarText(D_0049A4C0); break;
+    case 16: text = GetRadarText(D_0049A4C8); break;
+    case 29:
+    case 32:
+    case 33:
+    case 34:
+        text = GetRadarText(D_0049A4D0);
+        break;
+    case 30: text = GetRadarText(D_0049A4D8); break;
+    case 31: text = GetRadarText(D_0049A4E0); break;
+    case 35: text = GetRadarText(D_0049A4E8); break;
+    case 36: text = GetRadarText(D_0049A4F0); break;
+    case 37: text = GetRadarText(D_0049A4F8); break;
+    case 38: text = GetRadarText(D_0049A500); break;
+    case 39: text = GetRadarText(D_0049A508); break;
+    case 40: text = GetRadarText(D_0049A510); break;
+    case 41: text = GetRadarText(D_0049A518); break;
+    case 42: text = GetRadarText(D_0049A520); break;
+    case 43: text = GetRadarText(D_0049A528); break;
+    case 44: text = GetRadarText(D_0049A530); break;
+    case 45: text = GetRadarText(D_0049A538); break;
+    case 46: text = GetRadarText(D_0049A540); break;
+    case 47: text = GetRadarText(D_0049A548); break;
+    case 48: text = GetRadarText(D_0049A550); break;
+    case 49: text = GetRadarText(D_0049A558); break;
+    case 50: text = GetRadarText(D_0049A560); break;
+    default:
+        break;
+    }
+
+    if (text != NULL) {
+        FUN_003f3d10(text, x + 0xF, y);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00112498);
 
 INCLUDE_ASM("asm/nonmatchings/radar", func_00112A64);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00113418(u8* radar) {

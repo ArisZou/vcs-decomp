@@ -3,9 +3,174 @@
 
 extern "C" {
 
-INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0b20);
+extern void* D_0048A2A0;
+extern const char* D_00489F38[];
+extern const char D_004B4830[];
+extern const char D_004B4838[];
 
+void FUN_0017a818(f32, f32, f32, f32, void*);
+void* FUN_002bd148(s32);
+void FUN_002bd1a8(void*);
+void* FUN_00387ad0(void*, char*);
+void* FUN_00387e40(void*, void*);
+void* FUN_003e29f8(void*, s32, s32);
+void FUN_003f3d88(void*, s32, s32, void*, void*, s32);
+void FUN_003f4000(u16);
+void* FUN_003f4040(void);
+void FUN_003f41e0(u32);
+void* FUN_003fb1a8(void*, const char*);
+void* FUN_003fb340(void*);
+void FUN_00405210(void*, void*);
+s32 FUN_00410ab0(void);
+s32 FUN_0045cd7c(const char*, const char*);
+void* FUN_0045cebc(void*, const void*, s32);
+s32 FUN_0045d680(const char*);
+void FUN_0045f378(void*, const char*, s32);
+u8 FUN_004605f0(void*);
+void* FUN_0046fc98(s32);
+void FUN_0046fcf0(void*);
+void FUN_00470f88(void*);
+void FUN_00471070(void*, void*, void*);
+void FUN_004710f8(void*, void*);
+u8* FUN_00471400(void);
+f32 FUN_00471e20(u16);
+void FUN_00473238(f32, f32, f32, f32, void*);
+
+#ifdef NON_MATCHING
+static void FXString_Free(FXString* str) {
+    if (str->m_pBegin != NULL) {
+        if ((u32)(str->m_pCap - str->m_pBegin) < 0x101) {
+            FUN_0046fcf0(str->m_pBegin);
+        } else {
+            FUN_002bd1a8(str->m_pBegin);
+        }
+    }
+}
+
+static char* FXString_Alloc(u32 size) {
+    if (size == 0) {
+        return NULL;
+    }
+    if (size < 0x101) {
+        return (char*)FUN_0046fc98((s32)size);
+    }
+    return (char*)FUN_002bd148((s32)size);
+}
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_002f0b20(CFrontendXtraWidget* self) {
+    FXString str;
+    FUN_004710f8(&str, &self->m_pItemsBegin[self->m_nSelected]);
+    FUN_003f4000(self->m_nUnk68);
+    FUN_003f41e0(1 << (self->m_nFlagMask & 0x1F));
+    f32 rect[4];
+    FUN_0017a818((f32)self->m_x, (f32)self->m_y,
+                 (f32)self->m_x + (f32)self->m_w,
+                 (f32)self->m_y + (f32)self->m_h, rect);
+    u8* rawCol = (u8*)FUN_003f4040();
+    u8 col[4];
+    col[0] = rawCol[0];
+    col[1] = rawCol[1];
+    col[2] = rawCol[2];
+    col[3] = rawCol[3];
+
+    s32 targetLen = FUN_0045d680(D_004B4830);
+    bool isMatch = false;
+    if ((s32)(str.m_pEnd - str.m_pBegin) == targetLen) {
+        if (FUN_0045cd7c(str.m_pBegin, D_004B4830) == 0) {
+            isMatch = true;
+        }
+    }
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    if (isMatch) {
+        u8* net = FUN_00471400();
+        void* text = FUN_003fb1a8(D_0048A2A0, D_00489F38[*(s32*)(net + 0x78)]);
+        FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
+    } else {
+        void* text = FUN_003fb1a8(D_0048A2A0, str.m_pBegin);
+        FUN_003f3d88(text, self->m_x, self->m_y, col, rect, 1);
+    }
+
+    FXString_Free(&str);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0b20);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src) {
+    u32 count = (u32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    if (idx >= count) {
+        return 0;
+    }
+    FXString* dst = &self->m_pItemsBegin[idx];
+    if (src != dst) {
+        char* srcEnd = src->m_pEnd;
+        char* dstCur = dst->m_pBegin;
+        char* srcCur = src->m_pBegin;
+        for (; srcCur != srcEnd; srcCur++) {
+            if (dstCur == dst->m_pEnd) {
+                if (srcCur == srcEnd) {
+                    srcCur = dst->m_pEnd;
+                    break;
+                }
+                u32 addLen = (u32)(srcEnd - srcCur);
+                u32 curLen = (u32)(dst->m_pEnd - dst->m_pBegin);
+                if (!(addLen < 0xFFFFFFFF && curLen <= (u32)(-addLen - 2))) {
+                    FUN_00470f88(dst);
+                }
+                u32 cap = (u32)(dst->m_pCap - dst->m_pBegin);
+                if (cap - 1 < curLen + addLen) {
+                    u32 maxPart = (curLen < addLen) ? addLen : curLen;
+                    u32 newCap = curLen + maxPart + 1;
+                    char* newBuf = FXString_Alloc(newCap);
+                    char* writePos = newBuf;
+                    s32 oldLen = (s32)(dst->m_pEnd - dst->m_pBegin);
+                    if (oldLen != 0) {
+                        writePos = (char*)FUN_0045cebc(writePos, dst->m_pBegin, oldLen) + oldLen;
+                    }
+                    s32 remLen = (s32)(srcEnd - srcCur);
+                    if (remLen != 0) {
+                        writePos = (char*)FUN_0045cebc(writePos, srcCur, remLen) + remLen;
+                    }
+                    *writePos = '\0';
+                    FXString_Free(dst);
+                    dst->m_pEnd = writePos;
+                    dst->m_pCap = newBuf + newCap;
+                    dst->m_pBegin = newBuf;
+                } else {
+                    char* oldEnd = dst->m_pEnd;
+                    char* srcNext = srcCur + 1;
+                    if (srcEnd != srcNext) {
+                        FUN_0045cebc(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
+                        oldEnd = dst->m_pEnd;
+                    }
+                    oldEnd[addLen] = '\0';
+                    *dst->m_pEnd = *srcCur;
+                    dst->m_pEnd += addLen;
+                }
+                return 1;
+            }
+            *dstCur = *srcCur;
+            dstCur++;
+        }
+        srcCur = dst->m_pEnd;
+        if (dstCur != srcCur) {
+            FUN_0045cebc(dstCur, srcCur, 1);
+            dst->m_pEnd -= (srcCur - dstCur);
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0d10);
+#endif
 
 void FUN_002f0f68(CFrontendXtraWidget* self) {
     if (self->m_nType != 0xC) {
@@ -22,7 +187,85 @@ void FUN_002f0f68(CFrontendXtraWidget* self) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_002f0fb8(CFrontendXtraWidget* self, void* xmlNode) {
+    if (FUN_00410ab0() == 0) {
+        return 0;
+    }
+
+    FXString key;
+    FUN_003e29f8(&key, 0x9C, 0);
+    void* node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    FXString_Free(&key);
+
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xAD, 0);
+        void* val = FUN_00387e40(node, key.m_pBegin);
+        self->m_nItemCount = FUN_004605f0(val);
+        FXString_Free(&key);
+    }
+
+    FUN_003e29f8(&key, 0x9D, 0);
+    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    FXString_Free(&key);
+
+    if (node != NULL && self->m_nItemCount != 0) {
+        s32 i = 0;
+        do {
+            FUN_0045f378(&key, D_004B4838, i);
+            void* val = FUN_00387e40(node, &key);
+            if (val != NULL) {
+                FXString item;
+                u8 pad[16];
+                FUN_00471070(&item, val, pad);
+                if (self->m_pItemsEnd == self->m_pItemsCap) {
+                    u32 curCount = (u32)(self->m_pItemsEnd - self->m_pItemsBegin);
+                    u32 addCount = (curCount != 0) ? curCount : 1;
+                    u32 newCapCount = curCount + addCount;
+                    u32 allocBytes = newCapCount * sizeof(FXString);
+                    FXString* newBuf = (FXString*)FXString_Alloc(allocBytes);
+                    FXString* dst = newBuf;
+                    for (FXString* p = self->m_pItemsBegin; p != self->m_pItemsEnd; p++) {
+                        if (dst != NULL) {
+                            FUN_004710f8(dst, p);
+                        }
+                        dst++;
+                    }
+                    if (dst != NULL) {
+                        FUN_004710f8(dst, &item);
+                    }
+                    dst++;
+                    for (FXString* p = self->m_pItemsBegin; p != self->m_pItemsEnd; p++) {
+                        FXString_Free(p);
+                    }
+                    if (self->m_pItemsBegin != NULL) {
+                        u32 oldBytes = (u32)(self->m_pItemsCap - self->m_pItemsBegin) * sizeof(FXString);
+                        if (oldBytes < 0x101) {
+                            FUN_0046fcf0(self->m_pItemsBegin);
+                        } else {
+                            FUN_002bd1a8(self->m_pItemsBegin);
+                        }
+                    }
+                    self->m_pItemsBegin = newBuf;
+                    self->m_pItemsCap = newBuf + newCapCount;
+                    self->m_pItemsEnd = dst;
+                } else {
+                    if (self->m_pItemsEnd != NULL) {
+                        FUN_004710f8(self->m_pItemsEnd, &item);
+                    }
+                    self->m_pItemsEnd++;
+                }
+                FXString_Free(&item);
+            }
+            i++;
+        } while (i < (s32)self->m_nItemCount);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f0fb8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", func_002F13D0);
 
@@ -36,7 +279,40 @@ INCLUDE_ASM("asm/nonmatchings/frontend_xtra", func_002F1568);
 
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", func_002F1578);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void* FUN_002f1d38(void* param_1, void* param_2, u16* param_3) {
+    f32 q[4];
+    f32 a = FUN_00471e20(param_3[0]);
+    f32 b = FUN_00471e20(param_3[1]);
+    f32 c = FUN_00471e20(param_3[2]);
+    f32 d = FUN_00471e20(param_3[3]);
+    FUN_00473238(a, b, c, d, q);
+    s16 mode = *(s16*)((u8*)param_2 + 8);
+    if (mode == 0) {
+        f32 out[4];
+        out[0] = q[1];
+        out[1] = q[0];
+        out[2] = -q[3];
+        out[3] = -q[2];
+        FUN_00405210(param_1, out);
+    } else if (mode == 1) {
+        f32 out[4];
+        out[0] = q[3];
+        out[1] = -q[2];
+        out[2] = -q[1];
+        out[3] = q[0];
+        FUN_00405210(param_1, out);
+    } else {
+        q[2] = -q[2];
+        q[3] = -q[3];
+        FUN_00405210(param_1, q);
+    }
+    return param_1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", FUN_002f1d38);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend_xtra", func_002F1E90);
 
