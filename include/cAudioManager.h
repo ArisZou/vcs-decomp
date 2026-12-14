@@ -73,6 +73,7 @@ struct cAudioManager {
 
     s32 ProcessReverseGear(cVehicleParams& params);
     s32 ProcessEngineDamage(cVehicleParams& params);
+    s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params);
 };
 
 struct CSfxCtrl {

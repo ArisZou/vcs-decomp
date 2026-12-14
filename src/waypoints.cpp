@@ -681,7 +681,80 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358628);
 
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003589b0);
 
+#ifdef NON_MATCHING
+} // extern "C"
+
+s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
+    if (params.m_fDistance >= 12100.0f) {
+        return 0;
+    }
+
+    u8* state = GetVehicleAudioState(params.m_pVehicle);
+    if (state[0xB0] == 0) {
+        return 1;
+    }
+
+    FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
+    state = GetVehicleAudioState(params.m_pVehicle);
+    u8 vol = ((*(u64*)(state + 0xC8) >> 35) & 1) ? 0x14 : 0x50;
+    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(110.0f, m_sQueueSample.m_fDistance, this, vol);
+
+    s16 modelId = params.m_pVehicle->m_nModelIndex;
+    u8* modelInfo = NULL;
+    if ((s32)modelId < D_004CD10C) {
+        modelInfo = *(u8**)(D_00486518 + modelId * 4);
+    }
+
+    if (m_sQueueSample.m_nVolume == 0) {
+        return 1;
+    }
+
+    m_sQueueSample.m_nCounter = 5;
+    if (FUN_00358fe8(this, (s32*)&params) == 0) {
+        m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x28C);
+        m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x290);
+    } else {
+        if (params.m_pVehicle->m_nEntityStatus == 4) {
+            return 1;
+        }
+        state = GetVehicleAudioState(params.m_pVehicle);
+        if (state[0xC3] != 0 && params.m_nIndex != 0x18 && params.m_nIndex != 0x4A) {
+            m_sQueueSample.m_nSampleIndex = 0x101;
+            if (params.m_nIndex == 0x17) {
+                m_sQueueSample.m_nFrequency = 0x317C;
+            } else {
+                m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x101);
+            }
+            m_sQueueSample.m_nCounter = 0x3C;
+        } else if (params.m_nIndex == 0x22) {
+            m_sQueueSample.m_nSampleIndex = 0xE5;
+            m_sQueueSample.m_nFrequency = 0x2CB0;
+        } else {
+            m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x294);
+            m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x298);
+        }
+    }
+
+    m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_nBankIndex = 0;
+    m_sQueueSample.m_bIs2D = 0;
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_nPriority = 1;
+    m_sQueueSample.m_MaxDistance = 110.0f;
+    m_sQueueSample.m_nFramesToPlay = 5;
+    FUN_002a7658(D_00514A90, 0);
+    return 1;
+}
+
+extern "C" {
+s32 FUN_00358d18(void* param_1, s32* param_2) {
+    return ((cAudioManager*)param_1)->ProcessVehicleSirenOrAlarm(*(cVehicleParams*)param_2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358d18);
+#endif
 
 s32 FUN_00358fe8(void* param_1, s32* param_2) {
     s16 model = *(s16*)(*(u8**)&param_2[3] + 0x56);
@@ -834,8 +907,105 @@ void FUN_00359380(sWaypointManager* mgr, s32 key) {
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359380);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_00359450(sWaypointManager* mgr, s32 key) {
+    sWaypointMap* map = &mgr->m_map;
+    sWaypointMapNode* y = map->m_head;
+    sWaypointMapNode* cur = y->m_parent;
+    while (cur != NULL) {
+        if (cur->m_key < key) {
+            cur = cur->m_right;
+        } else {
+            y = cur;
+            cur = cur->m_left;
+        }
+    }
+
+    if (y == map->m_head || key < y->m_key) {
+        struct {
+            s32 key;
+            s32 pad04;
+            s32 pad08;
+            s32 pad0C;
+            s32 val;
+            s32 pad14;
+        } entry;
+        entry.key = key;
+        entry.pad04 = 0;
+        entry.pad08 = 0;
+        entry.val = 0;
+        entry.pad14 = 0;
+
+        sWaypointMapNode* outIter[4];
+        sWaypointMapNode* hint = y;
+        FUN_0047b5a8(outIter, map, &hint, &entry);
+        y = outIter[0];
+    }
+
+    if (y->m_pad14 == *(u16*)(*(u8**)(D_006EDEC0 + 0x74) + 0x3C)) {
+        FUN_003596e0((u8*)mgr, y->m_pad14, key);
+    } else {
+        struct {
+            u16 m_nHeader;
+            u8 m_nUnk02;
+            u8 m_pad03;
+            u16 m_nId;
+        } pkt;
+        pkt.m_nHeader = 6;
+        pkt.m_nUnk02 = D_006F3BA8;
+        pkt.m_nId = (u16)key;
+    }
+
+    sWaypointMapNode* first = map->m_head;
+    cur = first->m_parent;
+    while (cur != NULL) {
+        if (cur->m_key < key) {
+            cur = cur->m_right;
+        } else {
+            first = cur;
+            cur = cur->m_left;
+        }
+    }
+
+    sWaypointMapNode* last = map->m_head;
+    cur = last->m_parent;
+    while (cur != NULL) {
+        if (key < cur->m_key) {
+            last = cur;
+            cur = cur->m_left;
+        } else {
+            cur = cur->m_right;
+        }
+    }
+
+    for (sWaypointMapNode* it = first; it != last; it = (sWaypointMapNode*)FUN_004766a8(it)) {
+    }
+
+    if (first == map->m_head->m_left && last == map->m_head) {
+        if (map->m_size != 0) {
+            FUN_0046fd90(map, map->m_head->m_parent);
+            map->m_head->m_left = map->m_head;
+            map->m_head->m_parent = NULL;
+            map->m_head->m_right = map->m_head;
+            map->m_size = 0;
+        }
+    } else {
+        while (first != last) {
+            sWaypointMapNode* toErase = first;
+            first = (sWaypointMapNode*)FUN_004766a8(first);
+            sWaypointMapNode* head = map->m_head;
+            void* node = FUN_00476eb8(toErase, &head->m_parent, &head->m_left, &head->m_right);
+            if (node != NULL) {
+                FUN_0046fcf0(node, 0x1c);
+            }
+            map->m_size--;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359450);
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_003596D8);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_003596e0(u8* param_1, u32 param_2, u32 param_3) {
@@ -1010,7 +1180,70 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359d08);
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035a358);
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_0035ABD0);
 
+#ifdef NON_MATCHING
+void FUN_0035abd8(void) {
+    for (s32 i = 0; i < 4; i++) {
+        D_00742B60[i] = 0;
+    }
+
+    f32 camX = D_006F44D0[12];
+    f32 camY = D_006F44D0[13];
+    f32 fwdX = D_006F44D0[4];
+    f32 fwdY = D_006F44D0[5];
+    f32 len = Sqrt(fwdX * fwdX + fwdY * fwdY);
+    if (len > 0.0f) {
+        fwdX /= len;
+        fwdY /= len;
+    }
+
+    s32 count = 0;
+    s32* pool = D_00487A98;
+    for (s32 i = pool[2] - 1; i != -1; i--) {
+        CVehicle* veh = NULL;
+        if (i >= 0 && i < pool[2] && (((u8*)pool[1])[i] & 0x80) == 0) {
+            veh = (CVehicle*)((u8*)pool[0] + i * 0x8C0);
+        }
+        if (veh == NULL) {
+            continue;
+        }
+        CWaypointTrail* trail = (CWaypointTrail*)veh->m_pUnk2CC;
+        if (trail == NULL || trail->count == 0) {
+            continue;
+        }
+        f32 dx = veh->m_matrix.pos.x - camX;
+        f32 dy = veh->m_matrix.pos.y - camY;
+        f32 dot = fwdX * dx + fwdY * dy;
+        if (dot > 100.0f || dot < -15.0f) {
+            continue;
+        }
+        f32 distSq = dx * dx + dy * dy;
+        if (distSq > 10000.0f) {
+            continue;
+        }
+        if (count < 4) {
+            D_00742B60[count++] = (s32)veh;
+        } else {
+            f32 minDistSq = 999999.9f;
+            s32 bestIdx = -1;
+            for (s32 j = 0; j < 4; j++) {
+                CVehicle* v = (CVehicle*)D_00742B60[j];
+                f32 vx = v->m_matrix.pos.x - camX;
+                f32 vy = v->m_matrix.pos.y - camY;
+                f32 dSq = vx * vx + vy * vy;
+                if (dSq < minDistSq) {
+                    minDistSq = dSq;
+                    bestIdx = j;
+                }
+            }
+            if (bestIdx != -1 && (distSq < minDistSq || veh->m_nEntityStatus == 0)) {
+                D_00742B60[bestIdx] = (s32)veh;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035abd8);
+#endif
 
 void FUN_0035ae48(u16* param_1) {
     CWaypointTrail* trail = (CWaypointTrail*)param_1;

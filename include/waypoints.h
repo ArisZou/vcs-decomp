@@ -64,9 +64,9 @@ struct sWaypointMapNode {
 struct sWaypointMap {
     u32 m_unk00;                // 0x00
     sWaypointMapNode* m_head;   // 0x04
-    u8 m_unk08;                 // 0x08
-    u8 m_pad09[3];              // 0x09..0x0B
-    u32 m_size;                 // 0x0C
+    u32 m_size;                 // 0x08
+    u8 m_unk0C;                 // 0x0C
+    u8 m_pad0D[3];              // 0x0D..0x0F
 };
 
 struct sWaypointEntry {
