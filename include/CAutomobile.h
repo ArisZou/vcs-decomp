@@ -4,10 +4,19 @@
 #include "CPhysical.h"
 
 struct tHandlingData {
-    u8 m_pad00[0xD0];               // 0x00..0xCF
-    u8 m_padFlags0_6 : 7;           // 0xD0 bits 0..6
-    u8 m_bNoSwingBoot : 1;          // 0xD0 bit 7
-    u8 m_bNoDoors : 1;              // 0xD1 bit 0
+    u8 m_pad00[0x94];               // 0x00..0x93
+    u8 m_nFrontLights;              // 0x94
+    u8 m_nRearLights;               // 0x95
+    u8 m_pad96[0x36];               // 0x96..0xCB
+    u32 m_nHandlingFlags;           // 0xCC..0xCF
+    union {
+        u32 m_nModelFlags;          // 0xD0..0xD3
+        struct {
+            u8 m_padFlags0_6 : 7;   // 0xD0 bits 0..6
+            u8 m_bNoSwingBoot : 1;  // 0xD0 bit 7
+            u8 m_bNoDoors : 1;      // 0xD1 bit 0
+        };
+    };
 };
 
 struct CDamageManager {
@@ -67,11 +76,20 @@ public:
     u16 m_nAlarmState;              // 0x22E..0x22F
     u8 m_pad230[0x05];              // 0x230..0x234
     u8 m_nDoorLock;                 // 0x235
-    u8 m_pad236[0x26];              // 0x236..0x25B
-    f32 m_fUnk25C;                  // 0x25C
-    u64 m_nFlags260;                // 0x260
+    u8 m_pad236[0x22];              // 0x236..0x257
+    f32 m_fSteerAngle;              // 0x258
+    union {
+        f32 m_fUnk25C;              // 0x25C
+        f32 m_fGasPedal;            // 0x25C
+    };
+    union {
+        u64 m_nFlags260;            // 0x260
+        f32 m_fBrakePedal;          // 0x260..0x263
+    };
     u64 m_nFlags268;                // 0x268
-    u8 m_pad270[0x0C];              // 0x270..0x27B
+    u8 m_pad270[3];                 // 0x270..0x272
+    u8 m_bGarageTurnedLightsOff;    // 0x273
+    u8 m_pad274[8];                 // 0x274..0x27B
     f32 m_fUnk27C;                  // 0x27C..0x27F
     u8 m_pad280[0x20];              // 0x280..0x29F
     s32 m_nCreatedBy;               // 0x2A0

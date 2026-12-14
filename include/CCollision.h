@@ -44,7 +44,8 @@ struct CColPoint {
     u8 m_nSurfaceTypeB;       // 0x32
     u8 m_nPieceTypeB;         // 0x33
     f32 m_fDepth2;            // 0x34..0x37
-};
+    u8 m_pad38[0x08];         // 0x38..0x3F
+}; // 0x40 bytes
 
 struct CColTriangle {
     u16 a;          // 0x00..0x01 (byte offset into vertices)

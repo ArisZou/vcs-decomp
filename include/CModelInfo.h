@@ -2,6 +2,7 @@
 #define CMODELINFO_H
 
 #include "common.h"
+#include "CVector.h"
 
 struct CBaseModelInfo {
     u8 pad00[0x08];
@@ -19,9 +20,14 @@ struct CBaseModelInfo {
 };
 
 struct CVehicleModelInfo {
-    CBaseModelInfo base; // 0x00..0x28
-    u8 pad28[0x2C];
-    s32 m_vehicleType;   // 0x54
+    CBaseModelInfo base;        // 0x00..0x27
+    u8 pad28[0x2C];             // 0x28..0x53
+    s32 m_vehicleType;          // 0x54
+    f32 m_wheelScale;           // 0x58
+    u8 pad5C[0x04];             // 0x5C..0x5F
+    CVectorPad m_positions[7];  // 0x60..0xCF (0: headlights, 1: taillights, 6: exhaust)
+    u8 padD0[0x84];             // 0xD0..0x153
+    f32 m_bikeSteerAngle;       // 0x154
 };
 
 struct CXtraCompsModelInfo {
