@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CVector.h"
 #include "CEntity.h"
+#include "CPool.h"
 
 static inline f32 sqrtf_ps2(f32 x) {
     f32 res;
@@ -24,6 +25,7 @@ extern u8 D_0048748C;
 extern u8 D_0048748D;
 extern u8 D_0048748E;
 extern u8 D_0048748F;
+extern CPool* D_00487A98;
 extern f32 D_00488EA8;
 extern s32 D_00488EAC;
 extern s32 D_00488EB0;
@@ -231,6 +233,8 @@ f32 FUN_0018f448(void*);
 s32 FUN_0018fc88(void*, void*, s32, s32, s32, s32, s32, s32);
 s32 FUN_001908c0(void*, void*, void*, void*, s32, s32, s32, s32);
 s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
+f32 FUN_001967f8(f32, f32, f32, s32*);
+f32 FUN_00196898(f32, f32, f32, s32*);
 void FUN_00194858(f32, void*, s32, void*, s32, void*, s32, s32, s32);
 s32 FUN_00197908(f32, void*, s32, s32, s32, s32, s32, s32, s32);
 void FUN_001abaa8(void*);
@@ -238,10 +242,14 @@ void FUN_001ace40(void*, void*);
 void FUN_001ad5c8(void*, void*);
 void* FUN_001b50b0(void*);
 void* FUN_00218990(u32);
+void FUN_0024a150(CVectorPad*);
+CVectorPad* FUN_0024a238(void);
 void* FUN_0024a2d0(void);
+void* FUN_0024a350(void);
 void* FUN_0024a430(void);
 void FUN_00254b90(void*, void*, s32, void*);
 s32 FUN_0026ee50(f32, f32, f32, void*, s32);
+s32 FUN_0026f108(f32, f32, f32, f32*);
 void FUN_00292b48(void*);
 void FUN_002c04c8(void*);
 void FUN_002fa628(void*, u32);
@@ -281,6 +289,12 @@ void FUN_00382018(f32* param_1);
 void FUN_003820c0(f32 param_1, f32* param_2);
 void FUN_00382f08(u8* param_1);
 void FUN_00382f40(u8* param_1);
+s32 FUN_00383028(u8* cam);
+s32 FUN_00383ca8(u8* cam, s32 flag);
+s32 FUN_003846c8(u8* cam, s32 flag);
+s32 FUN_00385b10(u8* cam);
+s32 FUN_003861d8(u8* cam);
+s32 FUN_003868c0(u8* cam);
 s32 FUN_00386d10(f32 param_1, u8* param_2, s32 param_3, void* param_4, void* param_5, s32 param_6);
 
 #ifdef NON_MATCHING
@@ -1237,9 +1251,699 @@ s32 FUN_0037e198(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCamera::TryToStartNewCamMode(s32 obbeMode); merges split tail fragment func_0037E2C0.
+static inline void Normalise2D(CVectorPad& v) {
+    v.z = 0.0f;
+    f32 lenSq = v.x * v.x + v.y * v.y;
+    if (lenSq > 0.0f) {
+        f32 inv = 1.0f / sqrtf_ps2(lenSq);
+        v.x *= inv;
+        v.y *= inv;
+    } else {
+        v.x = 1.0f;
+    }
+}
+
+static inline CVectorPad Multiply3x3(const CMatrix& m, const CVectorPad& v) {
+    CVectorPad r;
+    r.x = m.right.x * v.x + m.up.x * v.y + m.at.x * v.z;
+    r.y = m.right.y * v.x + m.up.y * v.y + m.at.y * v.z;
+    r.z = m.right.z * v.x + m.up.z * v.y + m.at.z * v.z;
+    r.pad = v.pad;
+    return r;
+}
+
+static inline bool IsPlayerBoatOrPlaneNotSkimmer(u8* cam) {
+    u8* veh = (u8*)FUN_0024a2d0();
+    if (veh != NULL) {
+        s32 type = *(s32*)(veh + 0x354);
+        if ((type == 1 || type == 2) && (*(CEntity**)(cam + 0x7F8))->m_nModelIndex != 0x116) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static inline void AdjustCamZGroundOrRoof(CVectorPad& camPos, f32 offset) {
+    s32 foundGround;
+    f32 ground = FUN_001967f8(camPos.x, camPos.y, camPos.z + 5.0f, &foundGround);
+    if (foundGround != 0) {
+        camPos.z = ground + offset;
+    } else {
+        ground = FUN_00196898(camPos.x, camPos.y, camPos.z - 5.0f, &foundGround);
+        if (foundGround != 0) {
+            camPos.z = ground + offset;
+        }
+    }
+}
+
+static inline void AdjustCamZRoofOrWater(CVectorPad& camPos, bool checkGround) {
+    s32 found = 0;
+    f32 ground = checkGround
+        ? FUN_001967f8(camPos.x, camPos.y, camPos.z, &found)
+        : FUN_00196898(camPos.x, camPos.y, camPos.z, &found);
+    if (found != 0) {
+        if (!checkGround || camPos.z < ground) {
+            camPos.z = ground + 0.5f;
+        }
+    } else if (FUN_0026f108(camPos.x, camPos.y, camPos.z, &ground) != 0) {
+        f32 waterOffset = 1.0f;
+        u8* veh = (u8*)FUN_0024a2d0();
+        if (veh != NULL) {
+            s32 type = *(s32*)(veh + 0x354);
+            if (type == 1 || type == 2) {
+                waterOffset = -2.0f;
+            }
+        }
+        if (camPos.z < ground + waterOffset) {
+            camPos.z = ground + waterOffset;
+        }
+    }
+}
+
+static inline void RotateSpeed2D(CVectorPad& speed, f32 angleOffset) {
+    f32 angle = FUN_0044a648(speed.y, speed.x);
+    if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    angle += angleOffset;
+    speed.x += FUN_0044a0e0(angle);
+    speed.y += FUN_0044a2d0(angle);
+    Normalise2D(speed);
+}
+
+s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
+    u8* cam = (u8*)camPtr;
+    CVectorPad playerPos;
+    CVectorPad camPos;
+    CVectorPad playerSpeed;
+    CVectorPad zeroVec;
+    CEntity* veh;
+    s32 i;
+
+    switch (obbeMode) {
+    case 0x00: {
+        veh = (CEntity*)FUN_0024a2d0();
+        if (veh == NULL) {
+            return 0;
+        }
+        s32 type = *(s32*)((u8*)veh + 0x354);
+        if ((type == 1 || type == 2) && (*(CEntity**)(cam + 0x7F8))->m_nModelIndex != 0x116) {
+            return 0;
+        }
+        if (veh->m_nModelIndex == 0xF6) {
+            return 0;
+        }
+        CVectorPad offset(-1.4f, -2.3f, 0.3f);
+        CEntity* playerVeh = (CEntity*)FUN_0024a2d0();
+        CVectorPad target = Multiply3x3(playerVeh->m_matrix, offset);
+        playerVeh = (CEntity*)FUN_0024a2d0();
+        target.x += playerVeh->m_matrix.pos.x;
+        target.y += playerVeh->m_matrix.pos.y;
+        target.z += playerVeh->m_matrix.pos.z;
+        if (FUN_0018fc88(&veh->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, veh, 0xE, 2, 3);
+        return 1;
+    }
+    case 0x01: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 20.0f * playerSpeed.x;
+        camPos.y += 20.0f * playerSpeed.y;
+        camPos.z += 20.0f * playerSpeed.z;
+        camPos.x += 3.0f * playerSpeed.y;
+        camPos.y += -3.0f * playerSpeed.x;
+        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+            return 0;
+        }
+        AdjustCamZGroundOrRoof(camPos, 1.5f);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        if (dx * dx + dy * dy > 40.0f) {
+            CVectorPad* spd = FUN_0024a238();
+            if (spd->x * dx + spd->y * dy + spd->z * 0.0f > 0.0f) {
+                return 0;
+            }
+        }
+        if (dx * dx + dy * dy + dz * dz < 2.5f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x02: {
+        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+            return 0;
+        }
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 16.0f * playerSpeed.x;
+        camPos.y += 16.0f * playerSpeed.y;
+        camPos.z += 16.0f * playerSpeed.z;
+        camPos.x += 2.5f * playerSpeed.y;
+        camPos.y += -2.5f * playerSpeed.x;
+        AdjustCamZGroundOrRoof(camPos, 0.5f);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        if (dx * dx + dy * dy > 29.0f) {
+            CVectorPad* spd = FUN_0024a238();
+            if (spd->x * dx + spd->y * dy + spd->z * 0.0f > 0.0f) {
+                return 0;
+            }
+        }
+        if (dx * dx + dy * dy + dz * dz < 2.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x03: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 30.0f * playerSpeed.x;
+        camPos.y += 30.0f * playerSpeed.y;
+        camPos.z += 30.0f * playerSpeed.z;
+        camPos.x += 8.0f * playerSpeed.y;
+        camPos.y += -8.0f * playerSpeed.x;
+        camPos.z += 16.0f;
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x04:
+        FUN_0037dda0(cam, FUN_0024a350(), 0x10, 2, 3);
+        return 1;
+    case 0x05: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 30.0f * playerSpeed.x;
+        camPos.y += 30.0f * playerSpeed.y;
+        camPos.z += 30.0f * playerSpeed.z;
+        camPos.x += -6.0f * playerSpeed.y;
+        camPos.y += 6.0f * playerSpeed.x;
+        AdjustCamZGroundOrRoof(camPos, 3.5f);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        u8* pVeh = (u8*)FUN_0024a2d0();
+        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+            camPos.z += 2.0f;
+            if (camPos.z < 8.0f) {
+                camPos.z = 8.0f;
+            }
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x06:
+        FUN_0037dda0(cam, FUN_0024a350(), 0x12, 2, 3);
+        return 1;
+    case 0x07: {
+        if (*(s32*)((u8*)FUN_0024a430() + 0x920) <= 0) {
+            return 0;
+        }
+        if (FUN_0024a2d0() == NULL) {
+            return 0;
+        }
+        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+            return 0;
+        }
+        CPool* pool = D_00487A98;
+        i = pool->m_nSize - 1;
+        while (i != -1) {
+            CEntity* slot = NULL;
+            if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
+                slot = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
+            }
+            if (slot != NULL && *(s32*)((u8*)slot + 0x354) == 0 &&
+                slot != (CEntity*)FUN_0024a2d0() &&
+                (*(u64*)((u8*)slot + 0x260) & (0x8000ULL << 25)) != 0 &&
+                slot->m_nEntityStatus == 3) {
+                FUN_0024a150(&playerPos);
+                f32 dx = slot->m_matrix.pos.x - playerPos.x;
+                FUN_0024a150(&playerPos);
+                f32 dy = slot->m_matrix.pos.y - playerPos.y;
+                CVectorPad curPos;
+                FUN_0024a150(&curPos);
+                f32 ddx = curPos.x - slot->m_matrix.pos.x;
+                f32 ddy = curPos.y - slot->m_matrix.pos.y;
+                f32 ddz = curPos.z - slot->m_matrix.pos.z;
+                if (ddx * ddx + ddy * ddy + ddz * ddz < 30.0f) {
+                    CEntity* pVeh = (CEntity*)FUN_0024a2d0();
+                    if (dx * pVeh->m_matrix.up.x + dy * pVeh->m_matrix.up.y < 0.0f) {
+                        pVeh = (CEntity*)FUN_0024a2d0();
+                        if (slot->m_matrix.up.x * pVeh->m_matrix.up.x +
+                            slot->m_matrix.up.y * pVeh->m_matrix.up.y > 0.8f) {
+                            FUN_0037dda0(cam, slot, 0x12, 2, 3);
+                            return 1;
+                        }
+                    }
+                }
+            }
+            i--;
+        }
+        return 0;
+    }
+    case 0x08: {
+        if (*(s32*)((u8*)FUN_0024a430() + 0x920) <= 0) {
+            return 0;
+        }
+        if (FUN_0024a2d0() == NULL) {
+            return 0;
+        }
+        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+            return 0;
+        }
+        CPool* pool = D_00487A98;
+        i = pool->m_nSize - 1;
+        CVectorPad offset(-1.4f, -2.3f, 0.3f);
+        while (i != -1) {
+            CEntity* slot = NULL;
+            if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
+                slot = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
+            }
+            if (slot != NULL && *(s32*)((u8*)slot + 0x354) == 0 &&
+                slot != (CEntity*)FUN_0024a2d0() &&
+                (*(u64*)((u8*)slot + 0x260) & (0x8000ULL << 25)) != 0) {
+                FUN_0024a150(&playerPos);
+                f32 dx = slot->m_matrix.pos.x - playerPos.x;
+                FUN_0024a150(&playerPos);
+                f32 dy = slot->m_matrix.pos.y - playerPos.y;
+                CVectorPad curPos;
+                FUN_0024a150(&curPos);
+                f32 ddx = curPos.x - slot->m_matrix.pos.x;
+                f32 ddy = curPos.y - slot->m_matrix.pos.y;
+                f32 ddz = curPos.z - slot->m_matrix.pos.z;
+                if (ddx * ddx + ddy * ddy + ddz * ddz < 30.0f) {
+                    CEntity* pVeh = (CEntity*)FUN_0024a2d0();
+                    if (dx * pVeh->m_matrix.up.x + dy * pVeh->m_matrix.up.y < 0.0f) {
+                        pVeh = (CEntity*)FUN_0024a2d0();
+                        if (slot->m_matrix.up.x * pVeh->m_matrix.up.x +
+                            slot->m_matrix.up.y * pVeh->m_matrix.up.y > 0.8f) {
+                            CVectorPad target = Multiply3x3(slot->m_matrix, offset);
+                            target.x += slot->m_matrix.pos.x;
+                            target.y += slot->m_matrix.pos.y;
+                            target.z += slot->m_matrix.pos.z;
+                            if (FUN_0018fc88(&slot->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) != 0) {
+                                FUN_0037dda0(cam, slot, 0xE, 2, 3);
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+            i--;
+        }
+        return 0;
+    }
+    case 0x09: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 15.0f * playerSpeed.x;
+        camPos.y += 15.0f * playerSpeed.y;
+        camPos.z += 15.0f * playerSpeed.z;
+        camPos.x += 2.0f;
+        camPos.y += 1.0f;
+        AdjustCamZGroundOrRoof(camPos, 0.5f);
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x0A: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 5.0f * playerSpeed.x;
+        camPos.y += 5.0f * playerSpeed.y;
+        camPos.z += 5.0f * playerSpeed.z;
+        camPos.x += 2.0f;
+        camPos.y += 1.0f;
+        camPos.z += 0.5f;
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x0B: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 20.0f * playerSpeed.x;
+        camPos.y += 20.0f * playerSpeed.y;
+        camPos.z += 20.0f * playerSpeed.z;
+        camPos.x += 2.0f;
+        camPos.y += 1.0f;
+        camPos.z += 20.0f;
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x0C: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 5.0f * playerSpeed.x;
+        camPos.y += 5.0f * playerSpeed.y;
+        camPos.z += 5.0f * playerSpeed.z;
+        camPos.x += 2.0f;
+        camPos.y += 1.0f;
+        camPos.z += 10.5f;
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x0D:
+        FUN_0037dda0(cam, FUN_0024a350(), 1, 2, 3);
+        return 1;
+    case 0x0E: {
+        veh = (CEntity*)FUN_0024a2d0();
+        if (veh == NULL) {
+            return 0;
+        }
+        CVectorPad offset(-1.4f, -2.3f, 0.3f);
+        CEntity* playerVeh = (CEntity*)FUN_0024a2d0();
+        CVectorPad target = Multiply3x3(playerVeh->m_matrix, offset);
+        playerVeh = (CEntity*)FUN_0024a2d0();
+        target.x += playerVeh->m_matrix.pos.x;
+        target.y += playerVeh->m_matrix.pos.y;
+        target.z += playerVeh->m_matrix.pos.z;
+        s32 type = *(s32*)((u8*)veh + 0x354);
+        if (type != 1 && type != 2) {
+            if (FUN_0018fc88(&veh->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
+                return 0;
+            }
+        }
+        FUN_0037dda0(cam, veh, 0xE, 2, 3);
+        return 1;
+    }
+    case 0x0F: {
+        if (FUN_0024a2d0() == NULL) {
+            return 0;
+        }
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        camPos.x += 34.0f * playerSpeed.x;
+        camPos.y += 34.0f * playerSpeed.y;
+        camPos.z = playerSpeed.z * 34.0f + 0.5f;
+        u8* pVeh = (u8*)FUN_0024a2d0();
+        if (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2) {
+            camPos.z += 1.0f;
+        }
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos1, curPos2;
+        FUN_0024a150(&curPos1);
+        f32 dx = curPos1.x - camPos.x;
+        f32 dy = curPos1.y - camPos.y;
+        f32 dz = curPos1.z - camPos.z;
+        FUN_0024a150(&curPos2);
+        f32 dx2 = curPos2.x - camPos.x;
+        f32 dy2 = curPos2.y - camPos.y;
+        f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+        if (dist > 44.0f) {
+            CVectorPad* spd = FUN_0024a238();
+            if (spd->x * dx2 + spd->y * dy2 > 0.0f) {
+                return 0;
+            }
+        }
+        if (dist < 3.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x10: {
+        if (FUN_0024a2d0() == NULL) {
+            return 0;
+        }
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        RotateSpeed2D(playerSpeed, 1.0471976f);
+        camPos.x += 30.0f * playerSpeed.x;
+        camPos.y += 30.0f * playerSpeed.y;
+        camPos.z = playerSpeed.z * 30.0f - 5.5f;
+        AdjustCamZRoofOrWater(camPos, false);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+        if (dist > 50.0f || dist < 3.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x11: {
+        if (FUN_0024a2d0() == NULL) {
+            return 0;
+        }
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        playerSpeed = *FUN_0024a238();
+        Normalise2D(playerSpeed);
+        RotateSpeed2D(playerSpeed, 2.5307274f);
+        camPos.x += 25.0f * playerSpeed.x;
+        camPos.y += 25.0f * playerSpeed.y;
+        camPos.z = playerSpeed.z * 25.0f - 1.0f;
+        AdjustCamZRoofOrWater(camPos, false);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+        if (dist > 50.0f) {
+            CVectorPad* spd = FUN_0024a238();
+            if (spd->x * dx + spd->y * dy > 0.0f) {
+                return 0;
+            }
+        }
+        if (dist < 2.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x12: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        u8* pVeh = (u8*)FUN_0024a2d0();
+        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+            camPos.z += 23.0f;
+        } else {
+            camPos.z -= 23.0f;
+        }
+        playerSpeed = *FUN_0024a238();
+        RotateSpeed2D(playerSpeed, 2.5307274f);
+        camPos.x += 15.0f * playerSpeed.x;
+        camPos.y += 15.0f * playerSpeed.y;
+        camPos.z += 15.0f * playerSpeed.z;
+        AdjustCamZRoofOrWater(camPos, true);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+        if (dist > 57.0f || dist < 1.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x13: {
+        FUN_0024a150(&playerPos);
+        camPos = playerPos;
+        u8* pVeh = (u8*)FUN_0024a2d0();
+        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+            camPos.z += 4.0f;
+        } else {
+            camPos.z -= 1.0f;
+        }
+        playerSpeed = *FUN_0024a238();
+        RotateSpeed2D(playerSpeed, 0.4886922f);
+        camPos.x += 12.5f * playerSpeed.x;
+        camPos.y += 12.5f * playerSpeed.y;
+        camPos.z += 12.5f * playerSpeed.z;
+        AdjustCamZRoofOrWater(camPos, true);
+        FUN_0024a150(&playerPos);
+        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+            return 0;
+        }
+        CVectorPad curPos;
+        FUN_0024a150(&curPos);
+        f32 dx = curPos.x - camPos.x;
+        f32 dy = curPos.y - camPos.y;
+        f32 dz = curPos.z - camPos.z;
+        f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+        if (dist > 36.0f || dist < 2.0f) {
+            return 0;
+        }
+        zeroVec.x = 0.0f;
+        zeroVec.y = 0.0f;
+        zeroVec.z = 0.0f;
+        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
+        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        return 1;
+    }
+    case 0x14:
+        if (FUN_00383028(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x30, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x15:
+        if (FUN_00383ca8(cam + (u32)cam[0x50] * 0x270 + 0x70, 1) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x31, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x16:
+        if (FUN_003846c8(cam + (u32)cam[0x50] * 0x270 + 0x70, 1) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x32, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x1A:
+        if (FUN_00385b10(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x36, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x1B:
+        if (FUN_003861d8(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x37, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x1C:
+        if (FUN_003868c0(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+            return 0;
+        }
+        FUN_0037dda0(cam, FUN_0024a350(), 0x38, 2, 3);
+        return FUN_0037e198() == 0;
+    case 0x1D:
+        FUN_0037dda0(cam, FUN_0024a350(), 0x12, 2, 3);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037e210);
 
 INCLUDE_ASM("asm/nonmatchings/camera2", func_0037E2C0);
+#endif
 
 void FUN_00381478(u8* cam, f32* vec) {
     f32* dst = (f32*)(cam + 0x970);
@@ -2335,7 +3039,154 @@ s32 FUN_00385b10(u8* cam) {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385b10);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCam fixed mode 0x37 (OBBE slot 0x1B): sweeping chase camera with randomized side/direction.
+s32 FUN_003861d8(u8* cam) {
+    D_006F4D64 = 0;
+    u8* target = *(u8**)(cam + 0x70);
+    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+        return 0;
+    }
+    u8* ent1;
+    void* ent2;
+    f32 pos[4];
+    f32 camPos[4];
+    f32 up[4];
+    f32 right[4];
+    f32 front[4];
+    f32 moveSpeed[4];
+    f32 moveMag;
+    f32 turnSpeed[4];
+    f32 turnMag;
+    u8 scratch[16];
+    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
+                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    s32 curTime = D_004CD104;
+    if (pos[2] < D_00489134) {
+        D_0048907C = 1;
+        return 0;
+    }
+    if (D_00489084 != 0x37 || D_00488FD8 < (u32)D_004CD124 - 1U) {
+        u8 col[64];
+        u8 entTmp[16];
+        D_00489084 = 0x37;
+        D_00488FE0 = curTime + D_00489004;
+        D_004CD184 = (u32)ent1;
+        D_00489060[7] = 0;
+        D_00488FDC = curTime;
+        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        D_004CD184 = 0;
+        if (hit != 0) {
+            D_00489060[7] = 1;
+            return 0;
+        }
+        D_006F44B0 = 1.0f;
+        if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
+            D_006F44B0 = -D_006F44B0;
+        }
+        D_006F44B4 = 1.0f;
+        if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
+            D_006F44B4 = -D_006F44B4;
+        }
+        if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
+            D_00489130 = -1.0f;
+        }
+    }
+    f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
+    f32 frontN[4];
+    frontN[0] = front[0];
+    frontN[1] = front[1];
+    frontN[2] = front[2];
+    frontN[3] = front[3];
+    f32 magSq = front[0] * front[0] + front[1] * front[1] + front[2] * front[2];
+    if (magSq <= 0.0f) {
+        frontN[0] = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_ps2(magSq);
+        frontN[0] = front[0] * inv;
+        frontN[1] = front[1] * inv;
+        frontN[2] = front[2] * inv;
+    }
+    f32 rightN[4];
+    rightN[0] = right[0];
+    rightN[1] = right[1];
+    rightN[2] = right[2];
+    rightN[3] = right[3];
+    magSq = right[0] * right[0] + right[1] * right[1] + right[2] * right[2];
+    if (magSq <= 0.0f) {
+        rightN[0] = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_ps2(magSq);
+        rightN[0] = right[0] * inv;
+        rightN[1] = right[1] * inv;
+        rightN[2] = right[2] * inv;
+    }
+    f32 sFront = (t * -2.0f + 1.0f) * D_006F44B4;
+    frontN[0] *= sFront;
+    frontN[1] *= sFront;
+    frontN[2] *= sFront;
+    f32 sRight = (1.0f - t) * D_00489130;
+    rightN[0] *= sRight;
+    rightN[1] *= sRight;
+    rightN[2] *= sRight;
+    f32 offFront[4];
+    offFront[0] = D_00489138 * frontN[0];
+    offFront[1] = D_00489138 * frontN[1];
+    offFront[2] = D_00489138 * frontN[2];
+    f32 offRight[3];
+    offRight[0] = D_0048913C * rightN[0];
+    offRight[1] = D_0048913C * rightN[1];
+    offRight[2] = D_0048913C * rightN[2];
+    f32 offUp[4];
+    offUp[0] = D_00489140 * up[0];
+    offUp[1] = D_00489140 * up[1];
+    offUp[2] = D_00489140 * up[2];
+    camPos[0] = pos[0] + offFront[0] + offRight[0] + offUp[0];
+    camPos[1] = pos[1] + offFront[1] + offRight[1] + offUp[1];
+    camPos[2] = pos[2] + offFront[2] + offRight[2] + offUp[2];
+    f32 ang = FUN_00385ac0((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489148);
+    f32 dUp[3];
+    dUp[0] = D_00489144 * up[0];
+    dUp[1] = D_00489144 * up[1];
+    dUp[2] = D_00489144 * up[2];
+    camPos[0] += ang * dUp[0];
+    camPos[1] += ang * dUp[1];
+    camPos[2] += ang * dUp[2];
+    {
+        u8 col[64];
+        u8 entTmp[16];
+        D_004CD184 = (u32)ent1;
+        u32 los = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0) ^ 1;
+        D_004CD184 = 0;
+        if (D_006F44BC == 0) {
+            D_006F44BC = 1;
+            D_006F44B8 = D_0048914C;
+        }
+        if (los == 0) {
+            D_006F44B8--;
+            if (D_006F44B8 == -1) {
+                D_00489060[7] = 1;
+                return 0;
+            }
+        } else {
+            s32 old = D_006F44B8;
+            D_006F44B8 = old + 1;
+            if (D_0048914C < old) {
+                D_006F44B8 = D_0048914C;
+            }
+        }
+    }
+    if (FUN_00386d10(t, cam, 0x1B, camPos, pos, 0) == 0) {
+        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+        return 1;
+    }
+    D_00489060[7] = 1;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003861d8);
+#endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x38 (OBBE slot 0x1C): chase camera placed relative to the target's collision box.
