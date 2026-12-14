@@ -47,6 +47,7 @@ public:
 
     static void Init();
     static void Update();
+    static void RenderReflections();
     static void RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
         u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,

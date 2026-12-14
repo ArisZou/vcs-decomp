@@ -4,11 +4,16 @@
 #include "CPhysical.h"
 #include "CWeapon.h"
 
+class CVehicle;
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x144];         // 0x160..0x2A3
     CPed* m_leader;             // 0x2A4
-    u8 m_pad2A8[0x23C];         // 0x2A8..0x4E3
+    u8 m_pad2A8[0x1D8];         // 0x2A8..0x47F
+    CVehicle* m_pMyVehicle;     // 0x480
+    CVehicle* m_pLastVehicle;   // 0x484
+    u8 m_pad488[0x5C];          // 0x488..0x4E3
     f32 m_fHealth;              // 0x4E4
     f32 m_fArmour;              // 0x4E8
     u8 m_pad4EC[0x88];          // 0x4EC..0x573
@@ -28,6 +33,7 @@ public:
         return &m_Weapons[m_nActiveWeaponSlot];
     }
 
+    bool PositionPedOutOfCollision();
     bool PositionAnyPedOutOfCollision();
     bool WarpPedToNearLeaderOffScreen();
     bool WarpPedToNearEntityOffScreen(CEntity* warpTo);

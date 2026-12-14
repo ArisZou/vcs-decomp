@@ -81,6 +81,24 @@ struct CMatrix {
         return pos;
     }
 
+    inline void SetUnity() {
+        right.x = 1.0f; right.y = 0.0f; right.z = 0.0f;
+        up.x = 0.0f;    up.y = 1.0f;    up.z = 0.0f;
+        at.x = 0.0f;    at.y = 0.0f;    at.z = 1.0f;
+        pos.x = 0.0f;   pos.y = 0.0f;   pos.z = 0.0f;
+    }
+
+    inline void SetTranslate(f32 x, f32 y, f32 z) {
+        right.x = 1.0f; right.y = 0.0f; right.z = 0.0f;
+        up.x = 0.0f;    up.y = 1.0f;    up.z = 0.0f;
+        at.x = 0.0f;    at.y = 0.0f;    at.z = 1.0f;
+        pos.x = x;      pos.y = y;      pos.z = z;
+    }
+
+    inline void SetTranslate(const CVectorPad& trans) {
+        SetTranslate(trans.x, trans.y, trans.z);
+    }
+
     inline void Translate(f32 x, f32 y, f32 z) {
         pos.x += x;
         pos.y += y;
