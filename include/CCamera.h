@@ -92,11 +92,21 @@ struct CCam {
     s32 LookingRight;                   // 0x8C
     u8 m_pad0090[0xA0 - 0x90];
     s32 m_bCamLookingAtVector;          // 0xA0
-    u8 m_pad00A4[0xAC - 0xA4];
+    s32 m_bCollisionChecksOn;           // 0xA4
+    u8 m_pad00A8[0xAC - 0xA8];
     s32 ResetStatics;                   // 0xAC
-    u8 m_pad00B0[0x104 - 0xB0];
-    f32 m_fFovSpeedOverOneFrame;        // 0x104
-    u8 m_pad0108[0x120 - 0x108];
+    u8 m_pad00B0[0xE0 - 0xB0];
+    f32 m_fBufferedTargetOrientation;      // 0xE0
+    f32 m_fBufferedTargetOrientationSpeed; // 0xE4
+    f32 m_fCamBufferedHeight;              // 0xE8
+    f32 m_fCamBufferedHeightSpeed;         // 0xEC
+    u8 m_pad00F0[0x100 - 0xF0];
+    f32 m_fPedBetweenCameraHeightOffset;   // 0x100
+    f32 m_fFovSpeedOverOneFrame;           // 0x104
+    f32 m_fDimensionOfHighestNearCar;      // 0x108
+    u8 m_pad010C[0x110 - 0x10C];
+    f32 m_fTargetBeta;                     // 0x110
+    u8 m_pad0114[0x120 - 0x114];
     f32 m_fTransitionBeta;              // 0x120
     f32 m_fTrueBeta;                    // 0x124
     f32 m_fTrueAlpha;                   // 0x128
@@ -116,6 +126,7 @@ struct CCam {
 
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
+    void Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation);
 };
 
 struct CCamera {

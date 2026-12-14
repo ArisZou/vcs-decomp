@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CVector.h"
 #include "CEntity.h"
+#include "CCamera.h"
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -30,12 +31,29 @@ extern "C" {
     extern f32 D_005149C4;
     extern u8 D_006F4D54;
 
-    extern u8 D_006F44D0[];
+    extern void* D_0048A2A0;
+    extern u16 D_004FF3C8[];
+    extern u16 D_004FF5C8[];
+    extern const char D_004B1700[];
+    extern f32 D_0072D658[];
+    extern f32 D_0072E658[];
+
+    void* FUN_002bd148(s32 size);
+    void* FUN_003fb340(void* mem);
+    u16* FUN_003fb1a8(void* text, const char* key);
+    void FUN_001a7660(const char* src, u16* dst);
+    u16* FUN_001a7690(u16* dst, u16* src);
+    u16* FUN_001a76f8(u16* dst, u16* src);
+    void FUN_003fb290(u16* s);
+    void* FUN_002852a8(s32 pad);
+    s32 FUN_00286180(void* pad);
+    void FUN_00371938(f32 target, f32 accel, f32 maxSpeed, f32* val, f32* speed, s32 isAngle);
+    f32 FUN_0044a0e0(f32 angle);
 
     u32 FUN_00408058(void);
     f32 FUN_004080b8(void);
     s64 FUN_00443bc8(u32 a, s32 b);
-    void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8);
+    void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0);
     void FUN_00154c38(s32 soundId, void* pos, s32 unk);
     void FUN_00291078(f32 speed, void* pos);
 
@@ -66,7 +84,45 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028b2c0);
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e2b8);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_0028e7e8(const char* key1, const char* key2, s32 indent) {
+    if (key1 == NULL || key2 == NULL) {
+        return;
+    }
+
+    D_004FF5C8[0] = 0;
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(D_0048A2A0, key2));
+
+    if ((u32)(indent - 1) < 0xFF) {
+        u16 buf[256];
+        u16 space[8];
+        buf[0] = 0;
+        FUN_001a7660(D_004B1700, space);
+        if (indent > 1) {
+            for (s32 i = indent - 1; i != 0; i--) {
+                FUN_001a7690(buf, space);
+            }
+        }
+        FUN_001a76f8(D_004FF3C8, buf);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key1));
+        FUN_003fb290(D_004FF3C8);
+    } else {
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key1));
+        FUN_003fb290(D_004FF3C8);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e7e8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e980);
 
@@ -320,13 +376,56 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291a88);
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291c78);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void FUN_00291ed0(CVectorPad* pos) {
+    CVectorPad dir;
+    dir.x = D_006F44D0.m_matrix.pos.x - pos->x;
+    dir.y = D_006F44D0.m_matrix.pos.y - pos->y;
+    dir.z = 0.0f;
+    if (dir.x * dir.x + dir.y * dir.y < 0.01f) {
+        dir.x = 1.0f;
+    }
+    f32 magSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+    if (magSq <= 0.0f) {
+        dir.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_inline(magSq);
+        dir.x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+    }
+
+    CVectorPad up(0.0f, 0.0f, 1.0f);
+    CVectorPad right(
+        up.y * dir.z - up.z * dir.y,
+        up.z * dir.x - up.x * dir.z,
+        up.x * dir.y - up.y * dir.x
+    );
+
+    for (s32 i = 0; i < 12; i++) {
+        u32 idx = (s32)((f32)i * 85.333336f) & 0x3FF;
+        f32 c = D_0072D658[idx] * 0.1f;
+        f32 s = D_0072E658[idx] * 0.1f;
+        CVectorPad vel(
+            s * up.x + c * right.x,
+            s * up.y + c * right.y,
+            s * up.z + c * right.z
+        );
+        u32 col = 0;
+        f32 size = (2.0f - 1.5f) * FUN_004080b8() + 1.5f;
+        FUN_001e9078(size, 0x4F, pos, &vel, 0, &col, 0, 0, 0, 1000);
+    }
+    FUN_00154c38(0x27, pos, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291ed0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire", func_002921D0);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_002921d8(void) {
-    u8* cam = D_006F44D0;
+    u8* cam = (u8*)&D_006F44D0;
     s32 ped = *(s32*)(cam + 0x7F8);
     CVector4* camPos = (CVector4*)FUN_00377460(cam);
     CVector4 pedPos = *(CVector4*)(ped + 0x30);
@@ -639,7 +738,7 @@ extern "C" void FUN_00296618(f32 a0, u8* cam, CVector4* targetPos) {
         *(CVector4*)(cam + 0x1A0) = pos;
 
         CVector4 src = *(CVector4*)(cam + 0x20);
-        FUN_00371a98(*(f32*)(cam + 0x134), D_006F44D0, &src, cam + 0x1A0, cam + 0x20);
+        FUN_00371a98(*(f32*)(cam + 0x134), &D_006F44D0, &src, cam + 0x1A0, cam + 0x20);
         *(CVector4*)(cam + 0x10) = CVector4(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
         *(s32*)(cam + 0xAC) = 0;
         FUN_002924a0(cam);
@@ -651,7 +750,94 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_002962d8);
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00296618);
 #endif
 
+#ifdef NON_MATCHING
+void CCam::Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation) {
+    if (!CamTargetEntity->IsPed()) {
+        return;
+    }
+
+    FOV = 70.0f;
+    Front = CVectorPad(Source.x - CameraTarget->x, Source.y - CameraTarget->y, Source.z - CameraTarget->z);
+    if (ResetStatics) {
+        f32 angle = FUN_0044a648(Front.y, Front.x);
+        if (angle < 0.0f) {
+            Beta = angle + 6.2831855f;
+        } else {
+            Beta = angle;
+        }
+    }
+
+    TargetOrientation = FUN_00369178(TargetOrientation);
+    Beta = FUN_00369178(Beta);
+
+    f32 BetaLeft = TargetOrientation - 2.1816616f;
+    f32 BetaRight = TargetOrientation + 2.1816616f;
+    f32 DeltaBetaLeft = FUN_00369178(Beta - BetaLeft);
+    f32 DeltaBetaRight = FUN_00369178(Beta - BetaRight);
+
+    if (ResetStatics) {
+        if ((DeltaBetaLeft < 0.0f ? -DeltaBetaLeft : DeltaBetaLeft) < (DeltaBetaRight < 0.0f ? -DeltaBetaRight : DeltaBetaRight)) {
+            m_fTargetBeta = BetaLeft;
+        } else {
+            m_fTargetBeta = BetaRight;
+        }
+        m_fBufferedTargetOrientation = TargetOrientation;
+        m_bCollisionChecksOn = 1;
+        m_fBufferedTargetOrientationSpeed = 0.0f;
+        BetaSpeed = 0.0f;
+    } else if (FUN_00286180(FUN_002852a8(0)) != 0) {
+        if ((DeltaBetaLeft < 0.0f ? -DeltaBetaLeft : DeltaBetaLeft) < (DeltaBetaRight < 0.0f ? -DeltaBetaRight : DeltaBetaRight)) {
+            m_fTargetBeta = BetaLeft;
+        } else {
+            m_fTargetBeta = BetaRight;
+        }
+    }
+
+    FUN_00371938(m_fTargetBeta, 0.015f, 0.007f, &Beta, &BetaSpeed, 1);
+
+    f32 cosBeta = FUN_0044a0e0(Beta);
+    f32 sinBeta = FUN_0044a2d0(Beta);
+    Source = CVectorPad(CameraTarget->x + cosBeta * 3.0f, CameraTarget->y + sinBeta * 3.0f, CameraTarget->z);
+    Source.z += 1.0f;
+
+    FUN_00371938(TargetOrientation, 0.07f, 0.004f, &m_fBufferedTargetOrientation, &m_fBufferedTargetOrientationSpeed, 1);
+
+    f32 cosOri = FUN_0044a0e0(m_fBufferedTargetOrientation);
+    f32 sinOri = FUN_0044a2d0(m_fBufferedTargetOrientation);
+    CVectorPad TargetCoors(CameraTarget->x + cosOri * 0.1f, CameraTarget->y + sinOri * 0.1f, CameraTarget->z);
+
+    f32 maxOffset = m_fDimensionOfHighestNearCar > m_fPedBetweenCameraHeightOffset
+                        ? m_fDimensionOfHighestNearCar
+                        : m_fPedBetweenCameraHeightOffset;
+    f32 TargetCamHeight = (CameraTarget->z + maxOffset - Source.z) + 1.0f;
+    if (TargetCamHeight > m_fCamBufferedHeight) {
+        FUN_00371938(TargetCamHeight, 0.15f, 0.04f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
+    } else {
+        FUN_00371938(0.0f, 0.08f, 0.0175f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0);
+    }
+    Source.z += m_fCamBufferedHeight;
+
+    m_cvecTargetCoorsForFudgeInter = TargetCoors;
+    CVectorPad OrigSource = Source;
+    FUN_00371a98(FOV, &D_006F44D0, &OrigSource, &TargetCoors, &Source);
+
+    Front = CVectorPad(TargetCoors.x - Source.x, TargetCoors.y - Source.y, TargetCoors.z - Source.z);
+    f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
+    if (lenSq <= 0.0f) {
+        Front.x = 1.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf_inline(lenSq);
+        Front.x *= inv;
+        Front.y *= inv;
+        Front.z *= inv;
+    }
+
+    FUN_002924a0(this);
+    ResetStatics = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002968e0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00296dc8(u8* cam, CVector4* targetPos) {
