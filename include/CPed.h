@@ -14,10 +14,21 @@ public:
         struct {
             u64 m_nPedFlagsPad0_45 : 46;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
-            u64 m_nPedFlagsPad47_63 : 17;
+            u64 m_nPedFlagsPad47_61 : 15;
+            u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
+            u64 m_nPedFlagsPad63 : 1;
         };
     };
-    u8 m_pad1D8[0xCC];          // 0x1D8..0x2A3
+    union {
+        u64 m_nPedFlags2;       // 0x1D8..0x1DF
+        struct {
+            u64 m_nPedFlags2Pad0_3 : 4;
+            u64 bMoveAreaFlag : 1;               // 0x1D8 bit 4 (0x10)
+            u64 bHitMoveArea : 1;                // 0x1D8 bit 5 (0x20)
+            u64 m_nPedFlags2Pad6_63 : 58;
+        };
+    };
+    u8 m_pad1E0[0xC4];          // 0x1E0..0x2A3
     CPed* m_leader;             // 0x2A4
     u8 m_pad2A8[0x1D8];         // 0x2A8..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
@@ -33,7 +44,12 @@ public:
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_pad78A[0xA6];          // 0x78A..0x82F
     f32 m_fSprintStamina;       // 0x830
-    u8 m_pad834[0xBE];          // 0x834..0x8F1
+    u8 m_pad834[0x80];          // 0x834..0x8B3
+    f32 m_fAreaMinX;            // 0x8B4
+    f32 m_fAreaMinY;            // 0x8B8
+    f32 m_fAreaMaxX;            // 0x8BC
+    f32 m_fAreaMaxY;            // 0x8C0
+    u8 m_pad8C4[0x2E];          // 0x8C4..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     u8 m_pad8F4[0x374];         // 0x8F4..0xC67
     f32 m_fMaxBreath;           // 0xC68

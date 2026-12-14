@@ -2,6 +2,9 @@
 #include "CRunningScript.h"
 #include "CVector.h"
 #include "ScriptParam.h"
+#include "CPed.h"
+#include "CWeapon.h"
+#include "CBulletInfo.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -12,6 +15,7 @@ extern "C" {
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
     void* FUN_00471788(void* pool, s32 handle);
+    CWeaponInfo* FUN_00407120(s32 weaponType);
 
     void FUN_003bb3d8(void* ped, s32 time);
     s32 FUN_003bb4a0(void* ped, s32 state);
@@ -32,7 +36,44 @@ extern "C" {
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003baf50(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    f32 xMin = D_0050DEF8[1].f;
+    f32 yMin = D_0050DEF8[2].f;
+    f32 xMax = D_0050DEF8[3].f;
+    f32 yMax = D_0050DEF8[4].f;
+    if (xMax < xMin) {
+        f32 tmp = xMin;
+        xMin = xMax;
+        xMax = tmp;
+    }
+    if (yMax < yMin) {
+        f32 tmp = yMin;
+        yMin = yMax;
+        yMax = tmp;
+    }
+    if (D_0050DEF8[5].i != 0) {
+        ped->m_nPedFlags2 |= 0x10ULL;
+    } else {
+        ped->m_nPedFlags2 &= ~0x10ULL;
+    }
+    if (xMin == 0.0f && yMin == 0.0f && xMax == 0.0f && yMax == 0.0f) {
+        ped->m_nPedFlags &= ~0x4000000000000000ULL;
+    } else {
+        ped->m_nPedFlags |= 0x4000000000000000ULL;
+        ped->m_fAreaMinX = xMin;
+        ped->m_fAreaMinY = yMin;
+        ped->m_fAreaMaxX = xMax;
+        ped->m_fAreaMaxY = yMax;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
@@ -62,7 +103,26 @@ extern "C" s32 FUN_003bb198(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003bb280(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    bool flag = false;
+    if (ped != NULL && (ped->m_nPedFlags & 0x4000000000000000ULL) != 0) {
+        if (ped->m_fAreaMaxX < ped->m_matrix.pos.x ||
+            ped->m_matrix.pos.x < ped->m_fAreaMinX ||
+            ped->m_fAreaMaxY < ped->m_matrix.pos.y ||
+            ped->m_matrix.pos.y < ped->m_fAreaMinY) {
+            flag = true;
+        }
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb280);
+#endif
 
 void FUN_003bb3d8(void* ped, s32 time) {
     if (time != 0) {
@@ -265,8 +325,42 @@ void FUN_003c11b0(void) {
     } while (i >= 0);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CBulletInfo::AddBullet(CEntity* pSource, s32 type, const CVectorPad& vecPosition, const CVectorPad& vecSpeed, s32 bQuadDamage) {
+    s32 i = 0;
+    for (; i < NUM_BULLETS; i++) {
+        if (!gaBulletInfo[i].m_bInUse) {
+            break;
+        }
+    }
+    if (i == NUM_BULLETS) {
+        return 0;
+    }
+    gaBulletInfo[i].m_pSource = pSource;
+    gaBulletInfo[i].m_eWeaponType = type;
+    s32 damage = FUN_00407120(type)->m_nDamage;
+    if (bQuadDamage != 0) {
+        damage <<= 2;
+        if (damage > 255) {
+            damage = 255;
+        }
+    }
+    gaBulletInfo[i].m_nDamage = (s16)damage;
+    gaBulletInfo[i].m_vecPosition = vecPosition;
+    gaBulletInfo[i].m_vecSpeed = vecSpeed;
+    gaBulletInfo[i].m_fTimer = (f32)(s32)(D_004CD104 + BULLET_LIFETIME);
+    gaBulletInfo[i].m_bInUse = 1;
+    return 1;
+}
+
+extern "C" s32 FUN_003c11e8(CEntity* pSource, s32 type, const CVectorPad* vecPosition, const CVectorPad* vecSpeed, s32 bQuadDamage) {
+    return CBulletInfo::AddBullet(pSource, type, *vecPosition, *vecSpeed, bQuadDamage);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003c11e8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003c1348);
 
