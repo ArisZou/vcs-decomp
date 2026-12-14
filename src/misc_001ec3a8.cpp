@@ -146,7 +146,25 @@ s32 FUN_001ec8f8(CStream* s) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec910);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register allocation diff only)
+void FUN_001ecac0(s32* outBuf1, s32* outLen1, s32* outBuf2, s32* outLen2, CStream* s, s32 pos) {
+    s32 len = (((pos + s->m_nSize - s->m_nWritePos - 0x400) % s->m_nSize) / 0x400) * 0x400;
+    if (s->m_nSize - s->m_nWritePos >= len) {
+        *outBuf1 = s->m_nChannel + s->m_nWritePos;
+        *outLen1 = len;
+        *outBuf2 = 0;
+        *outLen2 = 0;
+    } else {
+        *outBuf1 = s->m_nChannel + s->m_nWritePos;
+        *outLen1 = s->m_nSize - s->m_nWritePos;
+        *outBuf2 = s->m_nChannel;
+        *outLen2 = len - (s->m_nSize - s->m_nWritePos);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecac0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ecb68);
 

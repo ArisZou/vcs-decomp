@@ -1,17 +1,20 @@
 #include "common.h"
 #include "GsRegPair.h"
 #include "MemcardScreens.h"
+#include "CRGBA.h"
 
 extern "C" {
 
 extern u8  D_0048F468[];
 extern u8  D_0048F420[];
 extern u8  D_0048F3D8[];
+extern u8  D_0048F500[];
 extern void* D_0048F4FC;
 extern s32 D_004818C0;
 extern s32 D_004818BC;
 extern s32 D_004818B8;
 extern s32 D_00488308;
+extern u8  D_004818AC;
 extern GsRegPair D_00729510[];
 
 void* FUN_001073f8(void* self);
@@ -20,11 +23,16 @@ void* FUN_00107720(void* self);
 void  FUN_00107880(void* self);
 s32   FUN_00109368(void* self);
 void  FUN_00410608(void);
+void  FUN_00410648(void);
 s32   FUN_00410ab0(void);
 void  FUN_004714a0(void);
+void  FUN_00470e40(u8* col, u8 r, u8 g, u8 b, u8 a);
+void  FUN_003f4020(u8* col);
 void  FUN_002d0fa0(s32 a, u32 b, s32 c);
 void  FUN_002d10b0(u64 a);
 void  FUN_002f7908(void);
+void* FUN_0046fc98(s32 size);
+void  FUN_004714e8(void* list);
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107500);
 
@@ -35,9 +43,26 @@ void FUN_001077d8(void* self) {
     FUN_00107720(self);
     FUN_00107880(self);
 }
-__asm__(".balign 8\n");
+static inline CRGBA32 GetMemcardCol(void* self) {
+    return *(CRGBA32*)((u8*)self + 0x54);
+}
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (stack slot swap 0(sp) vs 0x10(sp) only)
+void FUN_00107810(void* self) {
+    FUN_00410648();
+    FUN_00107720(self);
+    CRGBA32 col = GetMemcardCol(self);
+    u8 buf[16];
+    FUN_00470e40(buf, col.r, col.g, col.b, col.a);
+    FUN_003f4020(buf);
+    D_004818AC = *(u8*)((u8*)self + 0xDC) - 1;
+    FUN_00107880(self);
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107810);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00107880);
 
@@ -113,9 +138,49 @@ void FUN_00108dc8(void) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (dead stack frame -0x20 vs -0x70 diff only)
+void* FUN_00108e08(void* self) {
+    u8* p = (u8*)self;
+    *(s32*)(p + 0xC) = 0;
+    *(void**)(p + 0x8) = (void*)D_0048F500;
+    u32* list1 = (u32*)(p + 0x20);
+    list1[1] = 0;
+    u32* node1 = (u32*)FUN_0046fc98(0xC);
+    node1[0] = (u32)node1;
+    node1[1] = (u32)node1;
+    list1[1] = (u32)node1;
+    *(u32*)(p + 0x28) = 0;
+    *(u32*)(p + 0x2C) = 0;
+    *(u32*)(p + 0x34) = 0;
+    u32* list2 = (u32*)(p + 0x38);
+    list2[1] = 0;
+    u32* node2 = (u32*)FUN_0046fc98(0xC);
+    node2[0] = (u32)node2;
+    node2[1] = (u32)node2;
+    list2[1] = (u32)node2;
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108e08);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (stack slot swap 0(sp)/0x10(sp) only)
+void FUN_00108e98(void* self) {
+    u8* p = (u8*)self;
+    *(s32*)(p + 0xC) = 0;
+    FUN_004714e8(p + 0x38);
+    MemcardList* list = (MemcardList*)(p + 0x20);
+    for (MemcardListIter it = list->begin(); it != list->end(); ++it) {
+        *(u64*)((u8*)(*it) + 0x48) &= ~0x400000000ULL;
+    }
+    FUN_004714e8(p + 0x20);
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/memcard_screens", FUN_00108e98);
+#endif
 
 void FUN_00108f30(void* self) {
 }
