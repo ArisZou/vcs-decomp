@@ -4,6 +4,8 @@
 #include "common.h"
 #include "CVector.h"
 
+struct CColModel;
+
 struct CBaseModelInfo {
     u8 pad00[0x08];
     u32 m_hashKey;   // 0x08
@@ -19,6 +21,7 @@ struct CBaseModelInfo {
     u8 pad20[0x04];
     void** vtable;   // 0x24
 
+    inline CColModel* GetColModel() { return (CColModel*)m_pColModel; }
     void RemoveRef() __asm__("FUN_001ceb28");
 };
 

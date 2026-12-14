@@ -6,12 +6,16 @@
 
 class CPed : public CPhysical {
 public:
-    u8 m_pad160[0x384];         // 0x160..0x4E3
+    u8 m_pad160[0x144];         // 0x160..0x2A3
+    CPed* m_leader;             // 0x2A4
+    u8 m_pad2A8[0x23C];         // 0x2A8..0x4E3
     f32 m_fHealth;              // 0x4E4
     f32 m_fArmour;              // 0x4E8
     u8 m_pad4EC[0x88];          // 0x4EC..0x573
-    CWeapon m_Weapons[13];      // 0x574..0x6DF
-    u8 m_pad6E0[0xA9];          // 0x6E0..0x788
+    CWeapon m_Weapons[10];      // 0x574..0x68B
+    u8 m_pad68C[0x34];          // 0x68C..0x6BF
+    u32 m_leaveCarTimer;        // 0x6C0
+    u8 m_pad6C4[0xC5];          // 0x6C4..0x788
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_pad78A[0xA6];          // 0x78A..0x82F
     f32 m_fSprintStamina;       // 0x830
@@ -23,6 +27,10 @@ public:
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];
     }
+
+    bool PositionAnyPedOutOfCollision();
+    bool WarpPedToNearLeaderOffScreen();
+    bool WarpPedToNearEntityOffScreen(CEntity* warpTo);
 };
 
 class CPlayerPed : public CPed {

@@ -79,6 +79,7 @@ public:
     CPlaceable() __asm__("FUN_003a6070");
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     void SetHeading(f32 heading) __asm__("FUN_003a60c8");
+    void SetPosn(f32 x, f32 y, f32 z) __asm__("FUN_00472688");
     bool IsWithinArea(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_003a61b0");
     bool IsWithinArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) __asm__("FUN_003a6238");
 };

@@ -206,7 +206,9 @@ struct CCamera {
     CVectorPad SourceDuringInter;               // 0xA60..0xA6F
     CVectorPad TargetDuringInter;               // 0xA70..0xA7F
     CVectorPad UpDuringInter;                   // 0xA80..0xA8F
-    u8 m_pad0A90[0xAFC - 0xA90];
+    u8 m_pad0A90[0x10];                          // 0xA90..0xA9F
+    CMatrix m_cameraMatrix;                     // 0xAA0..0xADF
+    u8 m_pad0AE0[0xAFC - 0xAE0];                // 0xAE0..0xAFB
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
     s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
@@ -223,6 +225,7 @@ struct CCamera {
 
     void Process(void);
     void StartTransition(s16 newMode);
+    bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");
 };
 
 extern "C" {

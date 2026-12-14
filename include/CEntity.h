@@ -33,6 +33,12 @@ public:
     void AttachToRwObject(RwObject* rwObj) __asm__("FUN_003c2b88");
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");
+    bool GetIsOnScreen() __asm__("FUN_003c4318");
+
+    inline void Teleport(const CVectorPad& pos) {
+        void** vtbl = (void**)m_vtable;
+        ((void (*)(CEntity*, const CVectorPad*))vtbl[15])(this, &pos);
+    }
 };
 
 extern "C" {
