@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "CMatrix.h"
+#include "CVector.h"
 
 struct CCam {
     f32 FOV;                            // 0x00
@@ -23,6 +24,8 @@ struct CCamera {
     };
     u8 m_pad0840[0x84C - 0x840];
     s32 m_bTargetIsEntity;              // 0x84C
+    u8 m_pad0850[0x990 - 0x850];
+    CVectorPad m_vecFixedModeSource;    // 0x990
 };
 
 extern "C" {
