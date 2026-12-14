@@ -113,7 +113,7 @@ CObject::CObject() {
     m_nHealth = 0;
     m_nDamageEffect0 = 0;
     m_nDamageEffect1 = 0;
-    m_pUnk1C4 = NULL;
+    m_pFire = NULL;
     m_bObjFlag28 = 0;
 }
 #else
@@ -188,31 +188,31 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00130fe8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_00131248(CObject* self, s32 inChrg) {
-    self->m_vtable = D_0048F848;
-    if (self->m_pUnk1C4 != NULL) {
-        FUN_002be8d0(self->m_pUnk1C4);
+// CObject::~CObject (register/scheduling diff only)
+extern "C" void FUN_00131248(CObject* pObject, s32 inChrg) {
+    pObject->m_vtable = D_0048F848;
+    if (pObject->m_pFire != NULL) {
+        FUN_002be8d0(pObject->m_pFire);
     }
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, self));
-    s16 refIdx = self->m_nRefModelIndex;
-    if (refIdx != -1) {
-        void* mi = (refIdx < D_004CD10C) ? D_00486518[refIdx] : NULL;
-        FUN_001ceb28(mi);
+    FUN_001152e8(D_0048F548, 3, FUN_00472e20(D_00487AA4, pObject));
+    s16 refModelIndex = pObject->m_nRefModelIndex;
+    if (refModelIndex != -1) {
+        void* modelInfo = (refModelIndex < D_004CD10C) ? D_00486518[refModelIndex] : NULL;
+        FUN_001ceb28(modelInfo);
     }
-    if (self->ObjectCreatedBy == 3 && D_004819E8 != 0) {
+    if (pObject->ObjectCreatedBy == TEMP_OBJECT && D_004819E8 != 0) {
         D_004819E8--;
     }
-    CObjectPlaceable* op = &self->m_objectPlaceable;
-    if (op->m_bOwnsMatrix && op->m_pMatrix != NULL) {
-        FUN_002c04c8(op->m_pMatrix);
+    CObjectPlaceable* placeable = &pObject->m_objectPlaceable;
+    if (placeable->m_bOwnsMatrix && placeable->m_pMatrix != NULL) {
+        FUN_002c04c8(placeable->m_pMatrix);
     }
-    FUN_003470f0(self, 0);
+    FUN_003470f0(pObject, 0);
     if (inChrg & 1) {
-        CObject::operator delete(self);
+        CObject::operator delete(pObject);
     }
 }
 #else
@@ -293,7 +293,7 @@ void CObject::Init() {
         m_bObjFlag25 = 0;
     }
 
-    m_pUnk1C4 = NULL;
+    m_pFire = NULL;
     m_nHealth = 0;
     m_nStatus = 13;
     m_nPad5B = 0xFF;
@@ -691,8 +691,8 @@ INCLUDE_ASM("asm/nonmatchings/object", FUN_00132c50);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CObject::BreakObject() {
-    if (m_pUnk1C4 != NULL) {
-        FUN_002be8d0(m_pUnk1C4);
+    if (m_pFire != NULL) {
+        FUN_002be8d0(m_pFire);
     }
     m_bFlag9 = 0;
     m_bUsesCollision = 0;
@@ -883,27 +883,26 @@ __asm__(".section .text\n\t.balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/object", FUN_00133568);
 #endif
 
-extern "C" bool FUN_001336b0(CObject* pObject) {
-    extern bool FUN_00133700(CObject* pObject);
-    if (!FUN_00133700(pObject)) {
+bool IsObjectPointerValid(CObject* pObject) {
+    if (!IsObjectInPool(pObject)) {
         return false;
     }
-    if (!pObject->m_bFlag23) {
+    if (!pObject->m_bIsBIGBuilding) {
         return pObject->m_pEntryInfoList != NULL;
     }
     return true;
 }
 
-extern "C" bool FUN_00133700(CObject* pObject) {
-    bool result;
+bool IsObjectInPool(CObject* pObject) {
+    bool isValid;
     if (pObject == NULL) {
-        result = false;
+        isValid = false;
     } else {
-        s32 idx = FUN_00473000(D_00487AA4, pObject);
-        result = false;
-        if (idx >= 0) {
-            result = idx <= D_00487AA4->m_nSize;
+        s32 index = FUN_00473000(D_00487AA4, pObject);
+        isValid = false;
+        if (index >= 0) {
+            isValid = index <= D_00487AA4->m_nSize;
         }
     }
-    return result;
+    return isValid;
 }

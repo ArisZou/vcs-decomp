@@ -68,6 +68,11 @@ public:
             u64 m_bFlag3 : 1;       // 0x48 bit 3
             u64 m_nRest4 : 60;
         };
+        struct {
+            u64 m_nPad0_22 : 23;
+            u64 m_bIsBIGBuilding : 1; // 0x48 bit 23
+            u64 m_nPad24_63 : 40;
+        };
         u64 m_nFlags;            // 0x48 raw entity flags
     };
 

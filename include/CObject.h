@@ -8,6 +8,16 @@ extern "C" {
 }
 
 class CDummyObject;
+class CFire;
+
+enum {
+    UNKNOWN_OBJECT = 0,
+    GAME_OBJECT = 1,
+    MISSION_OBJECT = 2,
+    TEMP_OBJECT = 3,
+    CUTSCENE_OBJECT = 4,
+    CONTROLLED_SUB_OBJECT = 5,
+};
 
 struct CObjectPlaceable {
     CMatrix m_matrix;       // 0x00..0x3F
@@ -35,7 +45,7 @@ public:
     CEntity* m_pCurSurface;                  // 0x1B8
     CEntity* m_pCollidingEntity;             // 0x1BC
     CEntity* m_pAttachedTo;                  // 0x1C0
-    void* m_pUnk1C4;                         // 0x1C4
+    CFire* m_pFire;                          // 0x1C4
     f32 m_fUprootLimit;                      // 0x1C8
     f32 m_fCollisionDamageMultiplier;        // 0x1CC
     u32 m_nEndOfLifeTime;                    // 0x1D0
@@ -102,5 +112,8 @@ public:
     static void DeleteAllMissionObjects() __asm__("FUN_00133480");
     static void DeleteAllTempObjectsInArea(const CVector& point, f32 fRadius) __asm__("FUN_00133568");
 };
+
+bool IsObjectPointerValid(CObject* pObject) __asm__("FUN_001336b0");
+bool IsObjectInPool(CObject* pObject) __asm__("FUN_00133700");
 
 #endif /* COBJECT_H */
