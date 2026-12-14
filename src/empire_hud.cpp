@@ -22,12 +22,48 @@ extern "C" CEmpireHudNetObject* FUN_00103150(CEmpireHudNetObject* self) {
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103150);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CEmpireHudNetObject* FUN_001031c8(CEmpireHudNetObject* self, s32 param_2) {
+    FUN_0038e1f8(self);
+    self->m_nUnk90 = 0;
+    self->m_pVtable = (void**)D_0048F188;
+    for (s32 i = 3; i >= 0; i--) {
+        self->m_aUnkF8[i] = 0;
+    }
+    self->m_pHudObject = FUN_00103bd8((CEmpireHudObject*)FUN_002bd148(0x180), self);
+    FUN_00103290(self);
+    CNetMarkerId id = self->m_markerId0A;
+    void* mem = FUN_002bc730(D_007094E8, 0x2B0);
+    void* state = FUN_00102f18(mem, param_2);
+    FUN_0038f5c0(self, id, state);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001031c8);
+#endif
 
-extern "C" void FUN_00103290(void) {
+extern "C" void FUN_00103290(CEmpireHudNetObject* self) {
+    (void)self;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00103298(CEmpireHudNetObject* self, CNetMarkerId id) {
+    (void)id;
+    for (s32 i = 0; i < 4; i++) {
+        if (self->m_pUnk78 == NULL) {
+            u8 outBuf[16];
+            CNetMarkerId markerId = self->m_markerId0A;
+            self->m_pUnk78 = (CEmpireHudUnk78*)FUN_0038e9f8(self, &markerId, outBuf);
+            self->m_nUnk04 = outBuf[0];
+        }
+        self->m_aUnkF8[i] = self->m_pUnk78->m_aUnk118[i];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103298);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103340);
 
@@ -78,7 +114,8 @@ extern "C" void FUN_00103b90(CEmpireHudObject* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self) {
+extern "C" CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self, CEmpireHudNetObject* netObj) {
+    (void)netObj;
     FUN_00346d08(self);
     self->m_nType = 8;
     self->m_pVtable = (void*)D_0048F110;
@@ -102,7 +139,16 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104720);
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104988);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00104af8(CEmpireHudList* self) {
+    for (u32 i = 0; i < self->Vec()->Size(); i++) {
+        FUN_00104bd0(self, self->Vec()->At(i));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104af8);
+#endif
 
 extern "C" void FUN_00104bb0(CEmpireHudList* self) {
     FUN_001068b0(self);

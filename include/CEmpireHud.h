@@ -7,6 +7,9 @@
 #include "C3dMarkers.h"
 
 class CEmpireHudObject;
+class CEmpireHudNetObject;
+struct EmpireHudEntry;
+class CEmpireHudList;
 
 extern "C" {
     extern u8 D_0048F110[];
@@ -26,9 +29,12 @@ extern "C" {
     void FUN_0038e1f8(void* self);
     void FUN_0038f5c0(void* self, CNetMarkerId id, void* state);
     void* FUN_00102f18(void* mem, s32 unk80);
+    void FUN_00103290(CEmpireHudNetObject* self);
     void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf);
     void FUN_00103818(void* self, void* a1, s32 a2, u32* buf);
-    CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self);
+    CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL);
+    void* FUN_0038e9f8(void* self, CNetMarkerId* id, u8* outBuf);
+    void FUN_00104bd0(CEmpireHudList* self, EmpireHudEntry* entry);
     void FUN_001072b8(void* a, void* b);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5a30(s32 txdIndex);
@@ -141,16 +147,27 @@ public:
     s32 m_nType;
 };
 
+struct CEmpireHudUnk78 {
+    u8 m_pad00[0x118];
+    f32 m_aUnk118[4];           // 0x118..0x127
+};
+
 class CEmpireHudNetObject {
 public:
-    u8 m_pad00[0x80];
+    u8 m_pad00[0x04];
+    u8 m_nUnk04;                // 0x04
+    u8 m_pad05[0x0A - 0x05];
+    CNetMarkerId m_markerId0A;  // 0x0A..0x0D
+    u8 m_pad0E[0x78 - 0x0E];
+    CEmpireHudUnk78* m_pUnk78;  // 0x78
+    u8 m_pad7C[4];
     s32 m_nUnk80;               // 0x80
     void** m_pVtable;           // 0x84
     CEmpireHudObject* m_pHudObject; // 0x88
     u8 m_pad8C[4];
     u64 m_nUnk90;               // 0x90
     u8 m_pad98[0xF8 - 0x98];
-    u32 m_aUnkF8[4];            // 0xF8..0x107
+    f32 m_aUnkF8[4];            // 0xF8..0x107
 };
 
 #endif /* CEMPIREHUD_H */
