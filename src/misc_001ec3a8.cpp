@@ -101,8 +101,27 @@ void FUN_001ec780(CStream* s) {
     s->m_nBufferSize = 0;
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec7c8);
+void FUN_001ec7c8(CStream* s, void** buf1, s32* len1, void** buf2, s32* len2) {
+    if (s->m_nState == 0) {
+        *buf1 = s->m_pad04 + s->m_nHeaderOffset;
+        *len1 = 0x28 - s->m_nHeaderOffset;
+        *buf2 = s->m_pBuffer;
+        *len2 = s->m_nLength;
+        return;
+    }
+    s32 space = s->m_nLength - s->m_nConsumed;
+    if (s->m_nLength - s->m_nReadOffset >= space) {
+        *buf1 = (u8*)s->m_pBuffer + s->m_nReadOffset;
+        *len1 = space;
+        *buf2 = 0;
+        *len2 = 0;
+    } else {
+        *buf1 = (u8*)s->m_pBuffer + s->m_nReadOffset;
+        *len1 = s->m_nLength - s->m_nReadOffset;
+        *buf2 = s->m_pBuffer;
+        *len2 = space - (s->m_nLength - s->m_nReadOffset);
+    }
+}
 
 void FUN_001ec878(CStream* s, u32 bytes) {
     if (s->m_nState == 0) {
