@@ -90,12 +90,16 @@ struct CCam {
     s32 LookingBehind;                  // 0x84
     s32 LookingLeft;                    // 0x88
     s32 LookingRight;                   // 0x8C
-    u8 m_pad0090[0xA0 - 0x90];
+    CVectorPad m_vecUnk90;              // 0x90..0x9F
     s32 m_bCamLookingAtVector;          // 0xA0
     s32 m_bCollisionChecksOn;           // 0xA4
     u8 m_pad00A8[0xAC - 0xA8];
     s32 ResetStatics;                   // 0xAC
-    u8 m_pad00B0[0xE0 - 0xB0];
+    u8 m_pad00B0[0xB4 - 0xB0];
+    u32 m_uiFinishTime;                 // 0xB4
+    s32 m_iDoCollisionCheckEveryNumOfFrames; // 0xB8
+    s32 m_iFrameNumWereAt;              // 0xBC
+    u8 m_pad00C0[0xE0 - 0xC0];
     f32 m_fBufferedTargetOrientation;      // 0xE0
     f32 m_fBufferedTargetOrientationSpeed; // 0xE4
     f32 m_fCamBufferedHeight;              // 0xE8
@@ -106,17 +110,20 @@ struct CCam {
     f32 m_fDimensionOfHighestNearCar;      // 0x108
     u8 m_pad010C[0x110 - 0x10C];
     f32 m_fTargetBeta;                     // 0x110
-    u8 m_pad0114[0x120 - 0x114];
+    f32 m_fTimeElapsedFloat;               // 0x114
+    u8 m_pad0118[0x120 - 0x118];
     f32 m_fTransitionBeta;              // 0x120
     f32 m_fTrueBeta;                    // 0x124
     f32 m_fTrueAlpha;                   // 0x128
     u8 m_pad012C[0x134 - 0x12C];
     f32 FOV;                            // 0x134
-    u8 m_pad0138[0x140 - 0x138];
+    f32 m_fLODDistMultiplier;           // 0x138
+    u8 m_pad013C[0x140 - 0x13C];
     f32 BetaSpeed;                      // 0x140
     f32 CA_MIN_DISTANCE;                // 0x144
     f32 CA_MAX_DISTANCE;                // 0x148
-    u8 m_pad014C[0x170 - 0x14C];
+    f32 SpeedVar;                       // 0x14C
+    u8 m_pad0150[0x170 - 0x150];
     CVectorPad m_cvecSourceSpeedOverOneFrame; // 0x170..0x17F
     CVectorPad m_cvecTargetSpeedOverOneFrame; // 0x180..0x18F
     CVectorPad m_cvecUpOverOneFrame;          // 0x190..0x19F
@@ -131,6 +138,9 @@ struct CCam {
     void Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation);
     void GetVectorsReadyForRW(void);
     void LookBehind(void);
+    void LookLeftRight(s32 dir);
+    void Process(void);
+    void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
 };
 
 struct CCamera {
@@ -163,7 +173,8 @@ struct CCamera {
     s32 m_bTargetIsEntity;              // 0x84C
     u8 m_pad0850[0x858 - 0x850];
     s32 m_bCamDirectlyBehind;           // 0x858
-    u8 m_pad085C[0x874 - 0x85C];
+    s32 m_bCutsceneFinished;            // 0x85C
+    u8 m_pad0860[0x874 - 0x860];
     s32 m_bPlayerIsInGarage;            // 0x874
     s32 m_bPlayerWasOnBike;             // 0x878
     s32 m_bJustCameOutOfGarage;         // 0x87C
@@ -174,7 +185,9 @@ struct CCamera {
     s32 m_bLookingAtVector;             // 0x88C
     s32 m_bMoveCamToAvoidGeom;          // 0x890
     s32 m_bUseNearClipScript;           // 0x894
-    u8 m_pad0898[0x8A0 - 0x898];
+    u8 m_pad0898[0x89C - 0x898];
+    u8 m_bStartingSpline;               // 0x89C
+    u8 m_pad089D[0x8A0 - 0x89D];
     s32 m_bTargetJustBeenOnTrain;       // 0x8A0
     s32 m_bTargetJustCameOffTrain;      // 0x8A4
     u8 m_pad08A8[0x8AC - 0x8A8];
@@ -202,7 +215,9 @@ struct CCamera {
     f32 m_CameraSpeedSoFar;             // 0x920
     u8 m_pad0924[0x928 - 0x924];
     f32 m_fNearClipScript;              // 0x928
-    u8 m_pad092C[0x944 - 0x92C];
+    u8 m_pad092C[0x938 - 0x92C];
+    f32 m_fPositionAlongSpline;         // 0x938
+    u8 m_pad093C[0x944 - 0x93C];
     f32 m_fStartingFOVForInterPol;      // 0x944
     u8 m_pad0948[0x960 - 0x948];
     CVectorPad m_PreviousCameraPosition; // 0x960..0x96F
@@ -224,7 +239,7 @@ struct CCamera {
     CVectorPad SourceDuringInter;               // 0xA60..0xA6F
     CVectorPad TargetDuringInter;               // 0xA70..0xA7F
     CVectorPad UpDuringInter;                   // 0xA80..0xA8F
-    u8 m_pad0A90[0x10];                          // 0xA90..0xA9F
+    f32* m_arrPathArray[4];                      // 0xA90..0xA9F
     CMatrix m_cameraMatrix;                     // 0xAA0..0xADF
     u8 m_pad0AE0[0xAFC - 0xAE0];                // 0xAE0..0xAFB
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
