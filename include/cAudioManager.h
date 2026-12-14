@@ -2,6 +2,15 @@
 #define CAUDIOMANAGER_H
 
 #include "common.h"
+#include "CVector.h"
+
+struct cAudioScriptObject {
+    s16 AudioId;                  // 0x00
+    u8 pad02[0x0E];               // 0x02..0x0F
+    CVectorPad Posn;              // 0x10..0x1F
+    s32 AudioEntity;              // 0x20
+    u8 pad24[0x0C];               // 0x24..0x2F
+}; // 0x30 bytes
 
 struct cAudioManager {
     u8 pad00[0x04];

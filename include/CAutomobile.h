@@ -155,6 +155,10 @@ public:
     void* m_pDriver;                // 0x384
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
+
+    inline void BurstTyre(u8 wheel, s32 bBurst) {
+        ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
+    }
 }; // 0x3B0 bytes
 
 class CAutomobile : public CVehicle {

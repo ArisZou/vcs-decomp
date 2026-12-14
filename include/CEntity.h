@@ -19,7 +19,10 @@ public:
     s16 m_n58;                // 0x58..0x59
     u8 m_nType : 3;           // 0x5A bits 0..2
     u8 m_nStatus : 5;         // 0x5A bits 3..7
-    u8 m_nPad5B;              // 0x5B
+    union {
+        u8 m_nPad5B;              // 0x5B
+        s8 m_nLastWeaponDamaged;  // 0x5B
+    };
     void* m_vtable;           // 0x5C
 
     inline bool IsBuilding() const { return m_bFlag1 && !m_bFlag2 && !m_bFlag3; }
