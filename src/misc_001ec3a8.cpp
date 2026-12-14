@@ -78,8 +78,11 @@ void FUN_001ec668(CStream* s) {
     FUN_0045c298(1, 0x80D0, 0, 0, s->m_nAuxChannel, 0x4000, 0x800);
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_001ec3a8", FUN_001ec6f0);
+void FUN_001ec6f0(CStream* s) {
+    FUN_001ecd98(0x7fff);
+    FUN_0045c298(1, 0x80e0, 0, 0x13, s->m_nChannel, (s->m_nSize / 0x400) * 0x400, s->m_nChannel + s->m_nBufferSize);
+    s->m_nState = 2;
+}
 
 void FUN_001ec760(CStream* s) {
     FUN_001ec6f0(s);
