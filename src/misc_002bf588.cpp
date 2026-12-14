@@ -27,6 +27,10 @@ extern "C" {
     void FUN_00424790(void* garage);
     void FUN_004247c0(void* garage);
     void* FUN_004717d0(void* pool, s32 handle);
+    void* FUN_002bd148(s32 size);
+    void FUN_002bd1a8(void* ptr);
+    void* FUN_002c04a8(void);
+    s32 FUN_002c04c8(void* ptr);
 
     void FUN_002bf588(s32 id, s32 type);
 
@@ -293,11 +297,15 @@ INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c03f8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002bf588", func_002C0498);
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c04a8);
+void* FUN_002c04a8(void) {
+    return FUN_002bd148(0x40);
+}
 
 __asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c04c8);
+s32 FUN_002c04c8(void* ptr) {
+    FUN_002bd1a8(ptr);
+    return 1;
+}
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/misc_002bf588", FUN_002c04e8);
