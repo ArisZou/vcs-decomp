@@ -193,6 +193,23 @@ extern "C" {
     extern f32 D_00487E38;
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 ignoreSomeObjectsFlag, s32 ignoreCameraObjectsFlag);
     void FUN_002a4d90(CCam* cam, f32 radius);
+
+    extern u32 D_004CD104;
+    extern u32 D_00488284;
+    extern s32 D_00488060;
+    extern s32 D_00489F80;
+    extern void* D_0048F050;
+    extern s32 D_00487AB4;
+    extern s32 D_00487AB8;
+
+    void FUN_0046ffb8(void);
+    void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent);
+    void FUN_0028e7e8(const char* key1, const char* key2, s32 indent);
+    s32 FUN_00290c28(s32 val);
+    s32 FUN_00290c58(s32 val);
+    s32 FUN_0028a578(void);
+    s32 FUN_0028a5c8(void);
+    const char* FUN_0028ace0(f32 val);
 }
 
 static inline f32 sqrtf_inline(f32 x) {
@@ -201,7 +218,532 @@ static inline f32 sqrtf_inline(f32 x) {
     return res;
 }
 
+#ifdef NON_MATCHING
+static inline void* StatsGetTextTable(void) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    return D_0048A2A0;
+}
+
+// Logic-verified against SLUS_215.90
+s32 CStats::ConstructStatLine(s32 rowIdx) {
+#define STAT_LINE_1_IND(varType, left, right1, type, indent) \
+    do { \
+        if (counter == rowIdx) { \
+            varType a = (varType)(right1); \
+            BuildStatLine((left), &a, (type), NULL, 0, (indent)); \
+            return 0; \
+        } \
+        counter++; \
+    } while (0)
+
+#define STAT_LINE_1(varType, left, right1, type) \
+    STAT_LINE_1_IND(varType, left, right1, type, 0)
+
+#define STAT_LINE_2_IND(varType, left, right1, type, right2, time, indent) \
+    do { \
+        if (counter == rowIdx) { \
+            varType a = (varType)(right1); \
+            varType b = (varType)(right2); \
+            BuildStatLine((left), &a, (type), &b, (time), (indent)); \
+            return 0; \
+        } \
+        counter++; \
+    } while (0)
+
+#define STAT_LINE_2(varType, left, right1, type, right2, time) \
+    STAT_LINE_2_IND(varType, left, right1, type, right2, time, 0)
+
+#define TEXT_ON_LEFT_IND(name, indent) \
+    do { \
+        if (counter == rowIdx) { \
+            BuildStatLine((name), NULL, 0, NULL, 0, (indent)); \
+            return 0; \
+        } \
+        counter++; \
+    } while (0)
+
+#define TEXT_ON_LEFT_GXT(name) \
+    TEXT_ON_LEFT_IND(name, 0)
+
+#define FASTEST_TIME_IND(val, str, indent) \
+    do { \
+        if (counter == rowIdx) { \
+            s32 min = FUN_00290c28(val); \
+            s32 sec = FUN_00290c58(val); \
+            BuildStatLine((str), &min, 0, &sec, 1, (indent)); \
+            return 0; \
+        } \
+        counter++; \
+    } while (0)
+
+#define FASTEST_TIME(val, str) \
+    FASTEST_TIME_IND(val, str, 0)
+
+    f32 percentCompleted = GetPercentageProgress();
+    if (percentCompleted == (f32)(s32)percentCompleted) {
+        if (rowIdx == 0) {
+            s32 a = (s32)percentCompleted;
+            BuildStatLine("PER_COM", &a, 2, NULL, 0, 0);
+            return 0;
+        }
+    } else {
+        if (rowIdx == 0) {
+            f32 a = percentCompleted;
+            BuildStatLine("PER_COM", &a, 5, NULL, 0, 0);
+            return 0;
+        }
+    }
+
+    if (rowIdx == 1) {
+        s32 a = MissionsGiven;
+        BuildStatLine("NMISON", &a, 0, NULL, 0, 0);
+        return 0;
+    }
+
+    if (rowIdx == 2) {
+        u32 mins = D_004CD104 / 60000;
+        s32 hour = (s32)mins / 60;
+        s32 minute = (s32)mins % 60;
+        BuildStatLine("ST_TIME", &hour, 0, &minute, 1, 0);
+        return 0;
+    }
+
+    u32 totalMins = (D_004CD104 + D_00488284) / 60000;
+    if (rowIdx == 3) {
+        s32 hour = (s32)totalMins / 60;
+        s32 minute = (s32)totalMins % 60;
+        BuildStatLine("ST_OVTI", &hour, 0, &minute, 1, 0);
+        return 0;
+    }
+
+    if (rowIdx == 4) {
+        s32 a = DaysPassed;
+        BuildStatLine("DAYSPS", &a, 0, NULL, 0, 0);
+        return 0;
+    }
+
+    if (rowIdx == 5) {
+        s32 a = SafeHouseVisits;
+        BuildStatLine("NUMSHV", &a, 0, NULL, 0, 0);
+        return 0;
+    }
+
+    s32 counter = 6;
+
+    if (D_00488060 != 0) {
+        TEXT_ON_LEFT_GXT("EMP_STA");
+        if (D_004CD270 != 0) {
+            STAT_LINE_1_IND(f32, "ST_E_CD", (f32)D_004CD270, 3, 4);
+        }
+        if (D_004CD274 != 0) {
+            STAT_LINE_1_IND(f32, "ST_E_CR", (f32)D_004CD274, 3, 4);
+        }
+        if (D_004CD278 != 0) {
+            STAT_LINE_1_IND(f32, "ST_E_BP", (f32)D_004CD278, 3, 4);
+        }
+        if (D_004CD27C != 0) {
+            STAT_LINE_1_IND(f32, "ST_E_TE", (f32)D_004CD27C, 3, 4);
+        }
+
+        if (D_0048F050 == NULL) {
+            FUN_0046ffb8();
+        }
+        s32 totalEmpires = ((CEmpireMgr*)D_0048F050)->m_nTotalSites;
+
+        if (D_004CD280 != 0) {
+            STAT_LINE_2_IND(s32, "ST_E_OW", D_004CD280, 0, totalEmpires, 0, 4);
+            STAT_LINE_1_IND(s32, "ST_E_OV", ((s32)D_004CD280 * 100) / totalEmpires, 2, 4);
+        }
+        if (D_004CD281 != 0) {
+            STAT_LINE_1_IND(s32, "ST_E_OC", ((s32)D_004CD281 * 100) / totalEmpires, 2, 4);
+        }
+        if (D_004CD282 != 0) {
+            STAT_LINE_1_IND(s32, "ST_E_OS", ((s32)D_004CD282 * 100) / totalEmpires, 2, 4);
+        }
+        if (D_004CD283 != 0) {
+            STAT_LINE_1_IND(s32, "ST_E_OB", ((s32)D_004CD283 * 100) / totalEmpires, 2, 4);
+        }
+
+        u32 attTotal = D_004CD1FC + D_004CD200;
+        if (attTotal != 0) {
+            STAT_LINE_1_IND(s32, "ATT_SUC", (D_004CD1FC * 100) / attTotal, 2, 4);
+        }
+        u32 defTotal = D_004CD204 + D_004CD208;
+        if (defTotal != 0) {
+            STAT_LINE_1_IND(s32, "DEF_SUC", (D_004CD204 * 100) / defTotal, 2, 4);
+        }
+
+        for (s32 i = 0; i < 6; i++) {
+            char key1[16];
+            char key2[16];
+            FUN_0045f378(key1, "PROP_T%i", i + 2);
+            if (D_004CD1E8[i] == 0) {
+                FUN_0045f378(key2, "RESP_1");
+            } else {
+                FUN_0045f378(key2, "RES_%i_%i", i + 2, (s32)D_004CD1E8[i]);
+            }
+            TEXT_ON_LEFT_IND(key1, 4);
+            if (counter == rowIdx) {
+                BuildStatLineStr("CUR_RES", key2, 8);
+                return 0;
+            }
+            counter++;
+            STAT_LINE_1_IND(s32, "JOBS_CP", D_0072D3D8[i], 0, 8);
+        }
+    }
+
+    STAT_LINE_2(s32, "FEST_RP", NumberKillFrenziesPassed, 0, TotalNumberKillFrenzies, 0);
+    if (D_004CD1E0 != 0) {
+        STAT_LINE_2(s32, "BAL_BUR", D_004CD1E0, 0, D_004CD1E2, 0);
+    }
+
+    if (D_00489F80 != 0) {
+        STAT_LINE_1(s32, "PE_WAST", PeopleKilledByPlayer, 0);
+        STAT_LINE_1(s32, "NUM_NS", TotalNumberMissions, 0);
+        STAT_LINE_1(s32, "PE_WSOT", PeopleKilledByOthers, 0);
+    }
+
+    STAT_LINE_1(s32, "CAR_EXP", CarsExploded, 0);
+    STAT_LINE_1(s32, "BOA_EXP", BoatsExploded, 0);
+    STAT_LINE_1(s32, "HEL_DST", HelisDestroyed, 0);
+    STAT_LINE_1(s32, "TYREPOP", TyresPopped, 0);
+    STAT_LINE_1(s32, "ST_STAR", WantedStarsAttained, 0);
+    STAT_LINE_1(s32, "ST_STGN", WantedStarsEvaded, 0);
+    STAT_LINE_1(s32, "TM_BUST", TimesArrested, 0);
+    STAT_LINE_1(s32, "TM_DED", TimesDied, 0);
+    STAT_LINE_1(s32, "ST_HEAD", HeadsPopped, 0);
+
+    if (D_00487AB4 != DaysPassed) {
+        D_00487AB4 = DaysPassed;
+        D_00487AB8 = (s32)((f32)((u32)(D_004CD104 & 0xFF) + 80) * 255.44f);
+    }
+    STAT_LINE_1(f32, "DAYPLC", (f32)D_00487AB8, 3);
+
+    s32 mostPatheticGang = 0;
+    s32 mostKill = 0;
+    for (s32 i = 7; i < 16; i++) {
+        if (i == 8 || i == 9 || i == 12) {
+            if (PedsKilledOfThisType[i] > mostKill) {
+                mostKill = PedsKilledOfThisType[i];
+                mostPatheticGang = i;
+            }
+        }
+    }
+    if (mostPatheticGang > 0) {
+        if (counter == rowIdx) {
+            const char* gangStr;
+            switch (mostPatheticGang) {
+            case 7: gangStr = "ST_GNG1"; break;
+            case 8: gangStr = "ST_GNG2"; break;
+            case 9: gangStr = "ST_GNG3"; break;
+            case 10: gangStr = "ST_GNG4"; break;
+            case 11: gangStr = "ST_GNG5"; break;
+            case 12: gangStr = "ST_GNG6"; break;
+            case 13: gangStr = "ST_GNG7"; break;
+            case 14: gangStr = "ST_GNG8"; break;
+            case 15: BuildStatLineStr("ST_GANG", "ST_GNG9", 0); return 0;
+            default: return 0;
+            }
+            BuildStatLineStr("ST_GANG", gangStr, 0);
+            return 0;
+        }
+        counter++;
+    }
+
+    STAT_LINE_1(s32, "GNG_WST", PedsKilledOfThisType[8] + PedsKilledOfThisType[9] + PedsKilledOfThisType[12], 0);
+    STAT_LINE_1(s32, "DED_CRI", PedsKilledOfThisType[18], 0);
+    STAT_LINE_1(s32, "KGS_EXP", KgsOfExplosivesUsed, 0);
+    STAT_LINE_1(s32, "BUL_FIR", RoundsFiredByPlayer, 0);
+    STAT_LINE_1(s32, "BUL_HIT", BulletsThatHit, 0);
+    STAT_LINE_1(s32, "ACCURA", RoundsFiredByPlayer == 0 ? 0 : (s32)((f32)BulletsThatHit * 100.0f / (f32)RoundsFiredByPlayer), 2);
+
+    s32 lang = ((CMenuPrefs*)FUN_004769a0())->m_nLanguage;
+    if (lang == 0) {
+        const f32 milesInMeter = 1.0f / 1670.0f;
+        STAT_LINE_1(f32, "FEST_DF", DistanceTravelledOnFoot * milesInMeter, 1);
+        STAT_LINE_1(f32, "DISTSWI", DistanceTravelledBySwimming * milesInMeter, 1);
+        STAT_LINE_1(f32, "FEST_DC", DistanceTravelledByCar * milesInMeter, 1);
+        STAT_LINE_1(f32, "DISTBIK", DistanceTravelledByBike * milesInMeter, 1);
+        STAT_LINE_1(f32, "DISTBOA", DistanceTravelledByBoat * milesInMeter, 1);
+        STAT_LINE_1(f32, "DISTHEL", DistanceTravelledByHelicopter * milesInMeter, 1);
+        STAT_LINE_1(f32, "TOT_DIS",
+            (DistanceTravelledOnFoot + DistanceTravelledBySwimming + DistanceTravelledByCar +
+             DistanceTravelledByBoat + DistanceTravelledByHelicopter + DistanceTravelledByBike) * milesInMeter, 1);
+    } else if (lang >= 0 && lang < 5) {
+        STAT_LINE_1(f32, "FESTDFM", (s32)DistanceTravelledOnFoot, 1);
+        STAT_LINE_1(f32, "DISTSWM", (s32)DistanceTravelledBySwimming, 1);
+        STAT_LINE_1(f32, "FESTDCM", (s32)DistanceTravelledByCar, 1);
+        STAT_LINE_1(f32, "DISTBIM", (s32)DistanceTravelledByBike, 1);
+        STAT_LINE_1(f32, "DISTBOM", (s32)DistanceTravelledByBoat, 1);
+        STAT_LINE_1(f32, "DISTHEM", (s32)DistanceTravelledByHelicopter, 1);
+        STAT_LINE_1(f32, "TOTDISM",
+            (s32)(DistanceTravelledOnFoot + DistanceTravelledBySwimming + DistanceTravelledByCar +
+                  DistanceTravelledByBoat + DistanceTravelledByHelicopter + DistanceTravelledByBike), 1);
+    }
+
+    STAT_LINE_1(f32, "MXCARDM", (s32)MaximumJumpDistance, 1);
+    STAT_LINE_1(f32, "MXCARJM", (s32)MaximumJumpHeight, 1);
+    STAT_LINE_1(s32, "MXFLIP", MaximumJumpFlips, 0);
+    STAT_LINE_1(s32, "MXJUMP", MaximumJumpSpins, 4);
+    TEXT_ON_LEFT_GXT("BSTSTU");
+
+    switch (BestStuntJump) {
+    case 1:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "INSTUN")); return 0; } counter++; break;
+    case 2:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FLINST")); return 0; } counter++; break;
+    case 3:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PRINST")); return 0; } counter++; break;
+    case 4:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBINST")); return 0; } counter++; break;
+    case 5:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBFINS")); return 0; } counter++; break;
+    case 6:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "DBPINS")); return 0; } counter++; break;
+    case 7:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "TRINST")); return 0; } counter++; break;
+    case 8:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FLTRST")); return 0; } counter++; break;
+    case 9:  if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PRTRST")); return 0; } counter++; break;
+    case 10: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "QUINST")); return 0; } counter++; break;
+    case 11: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "FQUINS")); return 0; } counter++; break;
+    case 12: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "PQUINS")); return 0; } counter++; break;
+    default: if (counter == rowIdx) { D_004FF3C8[0] = 0; FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), "NOSTUC")); return 0; } counter++; break;
+    }
+
+    STAT_LINE_2(s32, "NOUNIF", NumberOfUniqueJumpsFound, 0, TotalNumberOfUniqueJumps, 0);
+    STAT_LINE_1(s32, "ST_WHEE", LongestWheelie, 0);
+    STAT_LINE_1(f32, "ST_WHED", LongestWheelieDist, 1);
+    STAT_LINE_1(s32, "ST_STOP", LongestStoppie, 0);
+    STAT_LINE_1(f32, "ST_STOD", LongestStoppieDist, 1);
+    STAT_LINE_1(f32, "ST_FAPD", LongestFaceplantDist, 1);
+    STAT_LINE_1(s32, "ST_2WHE", Longest2Wheel, 0);
+    STAT_LINE_1(f32, "ST_2WHD", Longest2WheelDist, 1);
+
+    if (CriminalsCaught > 0) STAT_LINE_1(s32, "FEST_CC", CriminalsCaught, 0);
+    if (HighestLevelVigilanteMission > 0) STAT_LINE_1(s32, "FEST_HV", HighestLevelVigilanteMission, 0);
+    if (PassengersDroppedOffWithTaxi > 0) STAT_LINE_1(s32, "PASDRO", PassengersDroppedOffWithTaxi, 0);
+    if (MoneyMadeWithTaxi > 0) STAT_LINE_1(f32, "MONTAX", MoneyMadeWithTaxi, 3);
+    if (LivesSavedWithAmbulance > 0) STAT_LINE_1(s32, "FEST_LS", LivesSavedWithAmbulance, 0);
+    if (HighestLevelAmbulanceMission > 0) STAT_LINE_1(s32, "FEST_HA", HighestLevelAmbulanceMission, 0);
+    if (FiresExtinguished > 0) STAT_LINE_1(s32, "FEST_FE", FiresExtinguished, 0);
+    if (HighestLevelFireMission > 0) STAT_LINE_1(s32, "FIRELVL", HighestLevelFireMission, 0);
+
+    if (D_004CD1D8 > 0) STAT_LINE_2(s32, "CARSEXP", D_004CD1D8, 0, D_004CD1DC, 0);
+    if (D_004CD20C > 0) STAT_LINE_1(f32, "ST_CRA", D_004CD20C, 3);
+    if (D_004CD284 > 0) STAT_LINE_1(f32, "ST_CRA2", D_004CD284, 3);
+
+    if (D_004CD210 < 0x7fffffff) FASTEST_TIME(D_004CD210, "BMX_MAL");
+    if (D_004CD214 < 0x7fffffff) FASTEST_TIME(D_004CD214, "ST_HOVA");
+    if (D_004CD218 < 0x7fffffff) FASTEST_TIME(D_004CD218, "ST_HOVB");
+
+    if (D_004CD1F0 > 0) STAT_LINE_1(s32, "FEST_SH", D_004CD1F0, 0);
+    if (D_004CD21C > 0) STAT_LINE_1(f32, "ST_SLGS", D_004CD21C, 3);
+    if (D_004CD220 > 0) STAT_LINE_1(s32, "ST_SLHL", D_004CD220, 0);
+    if (D_004CD224 > 0) STAT_LINE_1(s32, "ST_ARHL", D_004CD224, 0);
+    if (D_004CD228 > 0) STAT_LINE_1(s32, "ST_HTHL", D_004CD228, 0);
+    if (D_004CD22C > 0) STAT_LINE_1(s32, "ST_HTSW", D_004CD22C, 0);
+    if (D_004CD230 > 0) STAT_LINE_1(s32, "ST_FHHL", D_004CD230, 0);
+    if (D_004CD234 > 0) STAT_LINE_1(s32, "ST_BPHL", D_004CD234, 0);
+
+    if (D_004CD238 < 0x7fffffff) FASTEST_TIME(D_004CD238, "ST_ARFT");
+    if (D_004CD288 < 0x7fffffff) FASTEST_TIME(D_004CD288, "ST_ARF2");
+    if (D_004CD23C < 0x7fffffff) FASTEST_TIME(D_004CD23C, "ST_PCJ1");
+    if (D_004CD240 < 0x7fffffff) FASTEST_TIME(D_004CD240, "ST_PCJ2");
+    if (D_004CD28C < 0x7fffffff) FASTEST_TIME(D_004CD28C, "ST_PCJ3");
+    if (D_004CD290 < 0x7fffffff) FASTEST_TIME(D_004CD290, "ST_PCJ4");
+    if (D_004CD244 < 0x7fffffff) FASTEST_TIME(D_004CD244, "ST_M_FT");
+    if (D_004CD294 < 0x7fffffff) FASTEST_TIME(D_004CD294, "ST_M_F2");
+    if (D_004CD248 < 0x7fffffff) FASTEST_TIME(D_004CD248, "ST_H_FT");
+
+    if (D_004CD1F4 > 0) {
+        STAT_LINE_1(s32, "ST_BSDR", D_004CD1F4, 0);
+        STAT_LINE_1(f32, "ST_HDDR", D_004CD1F8, 1);
+    }
+
+    if (D_004CD25C > 0) {
+        STAT_LINE_1(s32, "ST_BSSR", D_004CD25C, 0);
+        FASTEST_TIME(D_004CD258, "ST_BSST");
+        STAT_LINE_1(s32, "ST_BSSA", D_004CD260, 2);
+    }
+
+    for (s32 i = 0; i < 9; i++) {
+        if (D_007419F8[i] != 0x7fffffff) {
+            char key[32];
+            FUN_0045f378(key, "ST_R_%02d", i + 1);
+            TEXT_ON_LEFT_GXT(key);
+            STAT_LINE_1_IND(s32, "ST_BPOS", D_007419F8[i], 0, 2);
+            FASTEST_TIME_IND(D_00741A48[i], "ST_FTIM", 2);
+            FASTEST_TIME_IND(D_00741A20[i], "ST_FLAP", 2);
+        }
+    }
+
+    bool hasHeader = false;
+    for (s32 i = 0; i < 8; i++) {
+        if (D_00741B30[i] != 0) {
+            if (!hasHeader) {
+                TEXT_ON_LEFT_GXT("TT_JSKI");
+                hasHeader = true;
+            }
+            char key[16];
+            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            TEXT_ON_LEFT_IND(key, 2);
+            FASTEST_TIME_IND(D_00741B50[i], "ST_FTIM", 4);
+            FASTEST_TIME_IND(D_00741B30[i], "ST_FLAP", 4);
+        }
+    }
+
+    hasHeader = false;
+    bool hasAny = false;
+    for (s32 i = 0; i < 12; i++) {
+        if (D_00741A70[i] != 0) {
+            if (!hasHeader) {
+                TEXT_ON_LEFT_GXT("ST_SATT");
+                hasHeader = true;
+                hasAny = true;
+            }
+            char key[16];
+            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            TEXT_ON_LEFT_IND(key, 2);
+            FASTEST_TIME_IND(D_00741AA0[i], "ST_FTIM", 4);
+            FASTEST_TIME_IND(D_00741A70[i], "ST_FLAP", 4);
+        }
+    }
+    if (D_004CD24C > 0.0f && hasAny) {
+        STAT_LINE_1_IND(f32, "ST_MAIR", D_004CD24C, 1, 2);
+    }
+
+    hasHeader = false;
+    hasAny = false;
+    for (s32 i = 0; i < 8; i++) {
+        if (D_00741AD0[i] != 0) {
+            if (!hasHeader) {
+                TEXT_ON_LEFT_GXT("ST_BMXT");
+                hasHeader = true;
+                hasAny = true;
+            }
+            char key[16];
+            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            TEXT_ON_LEFT_IND(key, 2);
+            FASTEST_TIME_IND(D_00741AF0[i], "ST_FTIM", 4);
+            FASTEST_TIME_IND(D_00741AD0[i], "ST_FLAP", 4);
+        }
+    }
+    if (D_004CD250 > 0.0f && hasAny) {
+        STAT_LINE_1_IND(f32, "ST_MAIR", D_004CD250, 1, 2);
+    }
+
+    hasHeader = false;
+    hasAny = false;
+    for (s32 i = 0; i < 4; i++) {
+        if (D_00741B10[i] != 0) {
+            if (!hasHeader) {
+                TEXT_ON_LEFT_GXT("ST_QBTT");
+                hasHeader = true;
+                hasAny = true;
+            }
+            char key[16];
+            FUN_0045f378(key, "ST_C_%02d", i + 1);
+            TEXT_ON_LEFT_IND(key, 2);
+            FASTEST_TIME_IND(D_00741B20[i], "ST_FTIM", 4);
+            FASTEST_TIME_IND(D_00741B10[i], "ST_FLAP", 4);
+        }
+    }
+    if (D_004CD254 > 0.0f && hasAny) {
+        STAT_LINE_1_IND(f32, "ST_MAIR", D_004CD254, 1, 2);
+    }
+
+    hasAny = false;
+    if (D_004CD4B8 != 0) {
+        TEXT_ON_LEFT_GXT("TT_GOLF");
+        hasAny = true;
+        FASTEST_TIME_IND(D_004CD4BC, "ST_FTIM", 4);
+        FASTEST_TIME_IND(D_004CD4B8, "ST_FLAP", 4);
+    }
+    if (D_004CD254 > 0.0f && hasAny) {
+        STAT_LINE_1_IND(f32, "ST_MAIR", D_004CD298, 1, 2);
+    }
+
+    if (PhotosTaken > 0) STAT_LINE_1(s32, "ST_PHOT", PhotosTaken, 0);
+    if (BestPositions[0] != 0) STAT_LINE_1(s32, "STHC_04", BestPositions[0], 0);
+    STAT_LINE_1(s32, "ST_DRWN", TimesDrowned, 0);
+    if (SeagullsKilled > 0) STAT_LINE_1(s32, "SEAGULL", SeagullsKilled, 0);
+
+    if (PopulateFavoriteRadioStationList() == 0) {
+        if (counter == rowIdx) {
+            const char* radioStr;
+            switch (FUN_0028a578()) {
+            case 0: radioStr = "FEA_FM0"; break;
+            case 1: radioStr = "FEA_FM1"; break;
+            case 2: radioStr = "FEA_FM2"; break;
+            case 3: radioStr = "FEA_FM3"; break;
+            case 4: radioStr = "FEA_FM4"; break;
+            case 5: radioStr = "FEA_FM5"; break;
+            case 6: radioStr = "FEA_FM6"; break;
+            case 7: radioStr = "FEA_FM7"; break;
+            default: BuildStatLineStr("FST_MFR", "FEA_FM8", 0); return 0;
+            }
+            BuildStatLineStr("FST_MFR", radioStr, 0);
+            return 0;
+        }
+        counter++;
+        if (counter == rowIdx) {
+            const char* radioStr;
+            switch (FUN_0028a5c8()) {
+            case 0: radioStr = "FEA_FM0"; break;
+            case 1: radioStr = "FEA_FM1"; break;
+            case 2: radioStr = "FEA_FM2"; break;
+            case 3: radioStr = "FEA_FM3"; break;
+            case 4: radioStr = "FEA_FM4"; break;
+            case 5: radioStr = "FEA_FM5"; break;
+            case 6: radioStr = "FEA_FM6"; break;
+            case 7: radioStr = "FEA_FM7"; break;
+            default: BuildStatLineStr("FST_LFR", "FEA_FM8", 0); return 0;
+            }
+            BuildStatLineStr("FST_LFR", radioStr, 0);
+            return 0;
+        }
+        counter++;
+    }
+
+    STAT_LINE_1(s32, "SPRAYIN", Sprayings, 0);
+    STAT_LINE_1(f32, "ST_WEAP", WeaponBudget, 3);
+    STAT_LINE_1(f32, "ST_AUTO", AutoPaintingBudget, 3);
+    STAT_LINE_1(f32, "ST_DAMA", PropertyDamage, 3);
+
+    if (counter == rowIdx) {
+        BuildStatLineStr("CHASE", FUN_0028ace0(HighestChaseValue), 0);
+        return 0;
+    }
+    counter++;
+
+    STAT_LINE_1(s32, "TMSOUT", D_004CD1D0, 0);
+
+    hasHeader = false;
+    for (s32 i = 0; i < 16; i++) {
+        if ((StatFlags >> i) & 1) {
+            if (!hasHeader) {
+                TEXT_ON_LEFT_GXT("OUTFITS");
+                hasHeader = true;
+            }
+            char key[16];
+            FUN_0045f378(key, "OUT_F%i", i + 1);
+            TEXT_ON_LEFT_IND(key, 4);
+        }
+    }
+
+    return counter;
+
+#undef STAT_LINE_1_IND
+#undef STAT_LINE_1
+#undef STAT_LINE_2_IND
+#undef STAT_LINE_2
+#undef TEXT_ON_LEFT_IND
+#undef TEXT_ON_LEFT_GXT
+#undef FASTEST_TIME_IND
+#undef FASTEST_TIME
+}
+
+extern "C" s32 FUN_0028b2c0(s32 rowIdx) {
+    return CStats::ConstructStatLine(rowIdx);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028b2c0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent) {
@@ -402,10 +944,10 @@ void CStats::SaveStats(u8* buf, u32* size) {
         sizeof(SuburbanPassed) +
         sizeof(PamphletMissionPassed) +
         sizeof(DistanceTravelledOnFoot) +
+        sizeof(DistanceTravelledBySwimming) +
         sizeof(DistanceTravelledByCar) +
         sizeof(DistanceTravelledByBike) +
         sizeof(DistanceTravelledByBoat) +
-        sizeof(DistanceTravelledByGolfCart) +
         sizeof(DistanceTravelledByHelicopter) +
         sizeof(LivesSavedWithAmbulance) +
         sizeof(CriminalsCaught) +
@@ -417,20 +959,20 @@ void CStats::SaveStats(u8* buf, u32* size) {
         sizeof(NumberKillFrenziesPassed) +
         sizeof(TotalNumberKillFrenzies) +
         sizeof(TotalNumberMissions) +
-        sizeof(FlightTime) +
         sizeof(TimesDrowned) +
+        sizeof(SeagullsKilled) +
         sizeof(WeaponBudget) +
-        sizeof(FashionBudget) +
-        sizeof(LoanSharks) +
-        sizeof(StoresKnockedOff) +
-        sizeof(MovieStunts) +
-        sizeof(Assassinations) +
-        sizeof(PizzasDelivered) +
-        sizeof(GarbagePickups) +
-        sizeof(IceCreamSold) +
-        sizeof(TopShootingRangeScore) +
-        sizeof(StatFlags) +
         sizeof(LongestWheelie) +
+        sizeof(LongestStoppie) +
+        sizeof(Longest2Wheel) +
+        sizeof(LongestWheelieDist) +
+        sizeof(LongestStoppieDist) +
+        sizeof(Longest2WheelDist) +
+        sizeof(LongestFaceplantDist) +
+        sizeof(AutoPaintingBudget) +
+        sizeof(PropertyDamage) +
+        sizeof(StatFlags) +
+        sizeof(HighestChaseValue) +
         sizeof(BestPositions) +
         sizeof(KillsSinceLastCheckpoint) +
         sizeof(TotalLegitimateKills) +
@@ -528,10 +1070,10 @@ void CStats::SaveStats(u8* buf, u32* size) {
     CopyToBuf(buf, SuburbanPassed);
     CopyToBuf(buf, PamphletMissionPassed);
     CopyToBuf(buf, DistanceTravelledOnFoot);
+    CopyToBuf(buf, DistanceTravelledBySwimming);
     CopyToBuf(buf, DistanceTravelledByCar);
     CopyToBuf(buf, DistanceTravelledByBike);
     CopyToBuf(buf, DistanceTravelledByBoat);
-    CopyToBuf(buf, DistanceTravelledByGolfCart);
     CopyToBuf(buf, DistanceTravelledByHelicopter);
     CopyToBuf(buf, LivesSavedWithAmbulance);
     CopyToBuf(buf, CriminalsCaught);
@@ -543,20 +1085,20 @@ void CStats::SaveStats(u8* buf, u32* size) {
     CopyToBuf(buf, NumberKillFrenziesPassed);
     CopyToBuf(buf, TotalNumberKillFrenzies);
     CopyToBuf(buf, TotalNumberMissions);
-    CopyToBuf(buf, FlightTime);
     CopyToBuf(buf, TimesDrowned);
+    CopyToBuf(buf, SeagullsKilled);
     CopyToBuf(buf, WeaponBudget);
-    CopyToBuf(buf, FashionBudget);
-    CopyToBuf(buf, LoanSharks);
-    CopyToBuf(buf, StoresKnockedOff);
-    CopyToBuf(buf, MovieStunts);
-    CopyToBuf(buf, Assassinations);
-    CopyToBuf(buf, PizzasDelivered);
-    CopyToBuf(buf, GarbagePickups);
-    CopyToBuf(buf, IceCreamSold);
-    CopyToBuf(buf, TopShootingRangeScore);
-    CopyToBuf(buf, StatFlags);
     CopyToBuf(buf, LongestWheelie);
+    CopyToBuf(buf, LongestStoppie);
+    CopyToBuf(buf, Longest2Wheel);
+    CopyToBuf(buf, LongestWheelieDist);
+    CopyToBuf(buf, LongestStoppieDist);
+    CopyToBuf(buf, Longest2WheelDist);
+    CopyToBuf(buf, LongestFaceplantDist);
+    CopyToBuf(buf, AutoPaintingBudget);
+    CopyToBuf(buf, PropertyDamage);
+    CopyToBuf(buf, StatFlags);
+    CopyToBuf(buf, HighestChaseValue);
     CopyToBuf(buf, BestPositions);
     CopyToBuf(buf, KillsSinceLastCheckpoint);
     CopyToBuf(buf, TotalLegitimateKills);
@@ -668,10 +1210,10 @@ void CStats::LoadStats(u8* buf, u32 size) {
     CopyFromBuf(buf, SuburbanPassed);
     CopyFromBuf(buf, PamphletMissionPassed);
     CopyFromBuf(buf, DistanceTravelledOnFoot);
+    CopyFromBuf(buf, DistanceTravelledBySwimming);
     CopyFromBuf(buf, DistanceTravelledByCar);
     CopyFromBuf(buf, DistanceTravelledByBike);
     CopyFromBuf(buf, DistanceTravelledByBoat);
-    CopyFromBuf(buf, DistanceTravelledByGolfCart);
     CopyFromBuf(buf, DistanceTravelledByHelicopter);
     CopyFromBuf(buf, LivesSavedWithAmbulance);
     CopyFromBuf(buf, CriminalsCaught);
@@ -683,20 +1225,20 @@ void CStats::LoadStats(u8* buf, u32 size) {
     CopyFromBuf(buf, NumberKillFrenziesPassed);
     CopyFromBuf(buf, TotalNumberKillFrenzies);
     CopyFromBuf(buf, TotalNumberMissions);
-    CopyFromBuf(buf, FlightTime);
     CopyFromBuf(buf, TimesDrowned);
+    CopyFromBuf(buf, SeagullsKilled);
     CopyFromBuf(buf, WeaponBudget);
-    CopyFromBuf(buf, FashionBudget);
-    CopyFromBuf(buf, LoanSharks);
-    CopyFromBuf(buf, StoresKnockedOff);
-    CopyFromBuf(buf, MovieStunts);
-    CopyFromBuf(buf, Assassinations);
-    CopyFromBuf(buf, PizzasDelivered);
-    CopyFromBuf(buf, GarbagePickups);
-    CopyFromBuf(buf, IceCreamSold);
-    CopyFromBuf(buf, TopShootingRangeScore);
-    CopyFromBuf(buf, StatFlags);
     CopyFromBuf(buf, LongestWheelie);
+    CopyFromBuf(buf, LongestStoppie);
+    CopyFromBuf(buf, Longest2Wheel);
+    CopyFromBuf(buf, LongestWheelieDist);
+    CopyFromBuf(buf, LongestStoppieDist);
+    CopyFromBuf(buf, Longest2WheelDist);
+    CopyFromBuf(buf, LongestFaceplantDist);
+    CopyFromBuf(buf, AutoPaintingBudget);
+    CopyFromBuf(buf, PropertyDamage);
+    CopyFromBuf(buf, StatFlags);
+    CopyFromBuf(buf, HighestChaseValue);
     CopyFromBuf(buf, BestPositions);
     CopyFromBuf(buf, KillsSinceLastCheckpoint);
     CopyFromBuf(buf, TotalLegitimateKills);

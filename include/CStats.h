@@ -45,10 +45,10 @@ public:
     static s32 SuburbanPassed __asm__("D_004CD26C");
     static s32 PamphletMissionPassed __asm__("D_004CD188");
     static f32 DistanceTravelledOnFoot __asm__("D_004CD38C");
-    static f32 DistanceTravelledByCar __asm__("D_004CD388");
-    static f32 DistanceTravelledByBike __asm__("D_004CD37C");
-    static f32 DistanceTravelledByBoat __asm__("D_004CD380");
-    static f32 DistanceTravelledByGolfCart __asm__("D_004CD384");
+    static f32 DistanceTravelledBySwimming __asm__("D_004CD388");
+    static f32 DistanceTravelledByCar __asm__("D_004CD37C");
+    static f32 DistanceTravelledByBike __asm__("D_004CD380");
+    static f32 DistanceTravelledByBoat __asm__("D_004CD384");
     static f32 DistanceTravelledByHelicopter __asm__("D_004CD378");
     static s32 LivesSavedWithAmbulance __asm__("D_004CD484");
     static s32 CriminalsCaught __asm__("D_004CD488");
@@ -60,20 +60,20 @@ public:
     static s32 NumberKillFrenziesPassed __asm__("D_004CD4A0");
     static s32 TotalNumberKillFrenzies __asm__("D_004CD4A4");
     static s32 TotalNumberMissions __asm__("D_004CD4A8");
-    static s32 FlightTime __asm__("D_004CD2F8");
-    static s32 TimesDrowned __asm__("D_004CD4AC");
+    static s32 TimesDrowned __asm__("D_004CD2F8");
+    static s32 SeagullsKilled __asm__("D_004CD4AC");
     static f32 WeaponBudget __asm__("D_004CD4B0");
-    static f32 FashionBudget __asm__("D_004CD368");
-    static f32 LoanSharks __asm__("D_004CD370");
-    static f32 StoresKnockedOff __asm__("D_004CD360");
-    static f32 MovieStunts __asm__("D_004CD36C");
-    static f32 Assassinations __asm__("D_004CD374");
-    static f32 PizzasDelivered __asm__("D_004CD364");
-    static f32 GarbagePickups __asm__("D_004CD1D4");
-    static f32 IceCreamSold __asm__("D_004CD4B4");
-    static f32 TopShootingRangeScore __asm__("D_004CD150");
+    static s32 LongestWheelie __asm__("D_004CD368");
+    static s32 LongestStoppie __asm__("D_004CD370");
+    static s32 Longest2Wheel __asm__("D_004CD360");
+    static f32 LongestWheelieDist __asm__("D_004CD36C");
+    static f32 LongestStoppieDist __asm__("D_004CD374");
+    static f32 Longest2WheelDist __asm__("D_004CD364");
+    static f32 LongestFaceplantDist __asm__("D_004CD1D4");
+    static f32 AutoPaintingBudget __asm__("D_004CD4B4");
+    static s32 PropertyDamage __asm__("D_004CD150");
     static u16 StatFlags __asm__("D_004CD4C8");
-    static s32 LongestWheelie __asm__("D_004CD390");
+    static f32 HighestChaseValue __asm__("D_004CD390");
     static s32 BestPositions[1] __asm__("D_004CD468");
     static s32 KillsSinceLastCheckpoint __asm__("D_004CD4C4");
     static s32 TotalLegitimateKills __asm__("D_004CD4C0");
@@ -83,15 +83,29 @@ public:
 
     static void CheckPointReachedSuccessfully(void) __asm__("FUN_0028b0a0");
     static s32 PopulateFavoriteRadioStationList(void) __asm__("FUN_0028a4f0");
+    static f32 GetPercentageProgress(void) __asm__("FUN_0028b270");
+    static s32 ConstructStatLine(s32 rowIdx);
+    static void BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent) __asm__("FUN_0028e2b8");
+    static void BuildStatLineStr(const char* key1, const char* key2, s32 indent) __asm__("FUN_0028e7e8");
     static void SaveStats(u8* buf, u32* size);
     static void LoadStats(u8* buf, u32 size);
 };
 
+struct CEmpireMgr {
+    u8 m_pad00[0xC];
+    s32 m_nTotalSites;
+};
+
+struct CMenuPrefs {
+    u8 m_pad00[4];
+    s32 m_nLanguage;
+};
+
 extern "C" {
-    extern s32 D_004CD24C;
-    extern s32 D_004CD250;
-    extern s32 D_004CD254;
-    extern s32 D_004CD298;
+    extern f32 D_004CD24C;
+    extern f32 D_004CD250;
+    extern f32 D_004CD254;
+    extern f32 D_004CD298;
     extern s32 D_004CD1D0;
     extern s32 D_007419F8[9];
     extern s32 D_00741A20[9];
@@ -107,14 +121,14 @@ extern "C" {
     extern s32 D_00741B30[8];
     extern s32 D_00741B50[8];
     extern s32 D_0072D3D8[6];
-    extern s32 D_004CD1FC;
-    extern s32 D_004CD200;
-    extern s32 D_004CD204;
-    extern s32 D_004CD208;
-    extern s32 D_004CD270;
-    extern s32 D_004CD274;
-    extern s32 D_004CD278;
-    extern s32 D_004CD27C;
+    extern u32 D_004CD1FC;
+    extern u32 D_004CD200;
+    extern u32 D_004CD204;
+    extern u32 D_004CD208;
+    extern u32 D_004CD270;
+    extern u32 D_004CD274;
+    extern u32 D_004CD278;
+    extern u32 D_004CD27C;
     extern s32 D_004CD1F0;
     extern s32 D_004CD21C;
     extern s32 D_004CD220;
@@ -138,10 +152,19 @@ extern "C" {
     extern s32 D_004CD294;
     extern s32 D_004CD248;
     extern s32 D_004CD1F4;
-    extern s32 D_004CD1F8;
+    extern f32 D_004CD1F8;
     extern s32 D_004CD258;
     extern s32 D_004CD25C;
     extern s32 D_004CD260;
+    extern u16 D_004CD1E0;
+    extern u16 D_004CD1E2;
+    extern u8 D_004CD1E8[6];
+    extern s32 D_004CD1D8;
+    extern s32 D_004CD1DC;
+    extern u8 D_004CD280;
+    extern u8 D_004CD281;
+    extern u8 D_004CD282;
+    extern u8 D_004CD283;
 }
 
 #endif /* CSTATS_H */
