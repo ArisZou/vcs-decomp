@@ -3,6 +3,7 @@
 #include "CVector.h"
 #include "ScriptParam.h"
 #include "CPed.h"
+#include "CAutomobile.h"
 #include "CWeapon.h"
 #include "CBulletInfo.h"
 
@@ -28,9 +29,16 @@ extern "C" {
     void FUN_003bc8f8(void* ped);
 
     void FUN_001d0820(void* ped);
+    s32 FUN_001d8d78(f32 val, void* ped);
+    void FUN_001ef918(void* ped, s32 moveState);
+    s32 FUN_001fd9e0(void* ped);
+    void FUN_00201ef0(void* ped);
+    s32 FUN_0020c310(void* ped);
     void FUN_00219078(void* ped, s32 arg);
+    void FUN_002190c0(void* ped, s32 arg);
+    void FUN_00219688(void* ped, s32 arg);
     void FUN_003bb408(void* ped);
-    void FUN_003bb670(void* ped, s32 arg);
+    void FUN_003bb670(void* ped, s32 arg, void* entity = NULL);
     void FUN_00392c18(void* ped, s16 a, s16 b);
 }
 
@@ -213,8 +221,66 @@ s32 FUN_003bb4a0(void* ped, s32 state) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPed::SetObjective(s32 newObj) {
+    if (m_pLastVehicle != NULL) {
+        m_pLastVehicle->m_nFlags268 &= ~2ULL;
+    }
+    if (m_nPedState == 0x39 || m_nPedState == 0x3A) {
+        return;
+    }
+    if (m_attachedTo != NULL) {
+        return;
+    }
+
+    if (newObj == 0) {
+        if ((m_objective == 0x10 || m_objective == 0x11 || m_objective == 0x12 || m_objective == 0x26) &&
+            FUN_001fd9e0(this) == 0 && FUN_0020c310(this) == 0) {
+            m_nPedFlags0 |= 0x800000000000000ULL;
+            return;
+        }
+        m_objective = 0;
+        m_prevObjective = 0;
+    } else {
+        if (m_prevObjective == newObj && newObj != 0) {
+            return;
+        }
+        FUN_003bb3d8(this, 0);
+        if (m_objective == newObj) {
+            return;
+        }
+        if (FUN_003bb4a0(this, m_objective) != 0) {
+            m_prevObjective = newObj;
+        } else {
+            if (m_objective != newObj) {
+                FUN_003bb408(this);
+            }
+            m_objective = newObj;
+        }
+        m_nPedFlags0 &= ~0x8000000000ULL;
+        switch (newObj) {
+        case 0:
+            m_prevObjective = 0;
+            break;
+        case 0x20:
+            m_nWaitTimer = 0;
+            FUN_00201ef0(this);
+            FUN_001ef918(this, 1);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+extern "C" void FUN_003bb4e0(CPed* ped, s32 newObj) {
+    ped->SetObjective(newObj);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb4e0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb670);
 
@@ -268,7 +334,50 @@ void FUN_003bc6c8(f32 val, void* ped, s32 state, CVectorPad* v) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPed::ClearObjective() {
+    if (FUN_001fd9e0(this) != 0) {
+        m_objective = 0;
+    } else {
+        if (m_nPedState != 0x37) {
+            m_nPedFlags |= 8ULL;
+            return;
+        }
+        m_objective = 0;
+    }
+
+    FUN_00219078(this, 0);
+    FUN_00219688(this, 0);
+    if (m_nPedState != 0x37 || m_pMyVehicle == NULL) {
+        FUN_00201ef0(this);
+        FUN_001ef918(this, 1);
+        return;
+    }
+
+    if (m_pMyVehicle->m_pDriver != this) {
+        if ((m_fHealth < 1.0f && FUN_001d8d78(-0.3f, this) == 0) ||
+            (m_nPedFlags0 & 0x400000ULL) != 0) {
+            FUN_003bb670(this, 0x26, m_pMyVehicle);
+            if (FUN_0020c310(this) == 0) {
+                m_nPedFlags0 &= ~0x1000000000000ULL;
+            }
+        } else {
+            FUN_003bb670(this, 0x10, m_pMyVehicle);
+            if (FUN_0020c310(this) == 0) {
+                m_nPedFlags0 |= 0x1000000000000ULL;
+            }
+        }
+    }
+    FUN_002190c0(this, 0);
+}
+
+extern "C" void FUN_003bc778(CPed* ped) {
+    ped->ClearObjective();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc778);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (v0 vs a2 register diff at 0x480 load only)
@@ -364,4 +473,57 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003c11e8);
 
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003c1348);
 
+static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
+static inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CBulletInfo::TestForSniperBullet(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2) {
+    if (!bPlayerSniperBullet) {
+        return false;
+    }
+    f32 minP = 0.0f;
+    f32 maxP = 1.0f;
+
+    f32 minX = MinF(PlayerSniperBulletEnd.x, PlayerSniperBulletStart.x);
+    f32 maxX = MaxF(PlayerSniperBulletEnd.x, PlayerSniperBulletStart.x);
+    if (minX < x2 || maxX > x1) {
+        if (minX < x1) {
+            minP = MaxF((x1 - minX) / (maxX - minX), minP);
+        }
+        if (maxX > x2) {
+            maxP = MinF((maxX - x2) / (maxX - minX), maxP);
+        }
+    } else {
+        return false;
+    }
+
+    f32 minY = MinF(PlayerSniperBulletEnd.y, PlayerSniperBulletStart.y);
+    f32 maxY = MaxF(PlayerSniperBulletEnd.y, PlayerSniperBulletStart.y);
+    if (minY < y2 || maxY > y1) {
+        if (minY < y1) {
+            minP = MaxF((y1 - minY) / (maxY - minY), minP);
+        }
+        if (maxY > y2) {
+            maxP = MinF((maxY - y2) / (maxY - minY), maxP);
+        }
+    }
+
+    f32 minZ = MinF(PlayerSniperBulletEnd.z, PlayerSniperBulletStart.z);
+    f32 maxZ = MaxF(PlayerSniperBulletEnd.z, PlayerSniperBulletStart.z);
+    if (minZ < z2 || maxZ > z1) {
+        if (minZ < z1) {
+            minP = MaxF((z1 - minZ) / (maxZ - minZ), minP);
+        }
+        if (maxZ > z2) {
+            maxP = MinF((maxZ - z2) / (maxZ - minZ), maxP);
+        }
+    } else {
+        return false;
+    }
+
+    return minP <= maxP;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003c20f8);
+#endif

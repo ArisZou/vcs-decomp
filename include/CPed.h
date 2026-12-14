@@ -8,7 +8,8 @@ class CVehicle;
 
 class CPed : public CPhysical {
 public:
-    u8 m_pad160[0x70];          // 0x160..0x1CF
+    u8 m_pad160[0x68];          // 0x160..0x1C7
+    u64 m_nPedFlags0;           // 0x1C8..0x1CF
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
@@ -28,7 +29,9 @@ public:
             u64 m_nPedFlags2Pad6_63 : 58;
         };
     };
-    u8 m_pad1E0[0xC4];          // 0x1E0..0x2A3
+    u8 m_pad1E0[0xA0];          // 0x1E0..0x27F
+    s32 m_prevObjective;        // 0x280..0x283
+    u8 m_pad284[0x20];          // 0x284..0x2A3
     CPed* m_leader;             // 0x2A4
     u8 m_pad2A8[0x1D8];         // 0x2A8..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
@@ -44,12 +47,19 @@ public:
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_pad78A[0xA6];          // 0x78A..0x82F
     f32 m_fSprintStamina;       // 0x830
-    u8 m_pad834[0x80];          // 0x834..0x8B3
+    u8 m_pad834[0x24];          // 0x834..0x857
+    CEntity* m_attachedTo;      // 0x858..0x85B
+    u8 m_pad85C[0x48];          // 0x85C..0x8A3
+    s32 m_objective;            // 0x8A4..0x8A7
+    u8 m_pad8A8[0x0C];          // 0x8A8..0x8B3
     f32 m_fAreaMinX;            // 0x8B4
     f32 m_fAreaMinY;            // 0x8B8
     f32 m_fAreaMaxX;            // 0x8BC
     f32 m_fAreaMaxY;            // 0x8C0
-    u8 m_pad8C4[0x2E];          // 0x8C4..0x8F1
+    s32 m_nPedState;            // 0x8C4..0x8C7
+    u8 m_pad8C8[0x08];          // 0x8C8..0x8CF
+    s32 m_nWaitTimer;           // 0x8D0..0x8D3
+    u8 m_pad8D4[0x1E];          // 0x8D4..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     u8 m_pad8F4[0x374];         // 0x8F4..0xC67
     f32 m_fMaxBreath;           // 0xC68
@@ -65,6 +75,8 @@ public:
     bool PositionAnyPedOutOfCollision();
     bool WarpPedToNearLeaderOffScreen();
     bool WarpPedToNearEntityOffScreen(CEntity* warpTo);
+    void SetObjective(s32 newObj);
+    void ClearObjective();
 };
 
 class CPlayerPed : public CPed {

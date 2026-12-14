@@ -25,8 +25,12 @@ public:
 
     static void Initialise();
     static s32 AddBullet(CEntity* pSource, s32 type, const CVectorPad& vecPosition, const CVectorPad& vecSpeed, s32 bQuadDamage);
+    static bool TestForSniperBullet(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2);
 };
 
 extern CBulletInfo gaBulletInfo[CBulletInfo::NUM_BULLETS] __asm__("D_0070F320");
+extern s32 bPlayerSniperBullet __asm__("D_00489FA0");
+extern CVector PlayerSniperBulletStart __asm__("D_00710C20");
+extern CVector PlayerSniperBulletEnd __asm__("D_00710C30");
 
 #endif /* CBULLETINFO_H */
