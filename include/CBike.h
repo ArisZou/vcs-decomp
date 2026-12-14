@@ -4,6 +4,24 @@
 #include "CAutomobile.h"
 #include "CCollision.h"
 
+struct tBikeHandlingData {
+    f32 fLeanFwdCOM;                // 0x00
+    f32 fLeanFwdForce;              // 0x04
+    f32 fLeanBakCOM;                // 0x08
+    f32 fLeanBackForce;             // 0x0C
+    f32 fMaxLean;                   // 0x10
+    f32 fFullAnimLean;              // 0x14
+    f32 fDesLean;                   // 0x18
+    f32 fSpeedSteer;                // 0x1C
+    f32 fSlipSteer;                 // 0x20
+    f32 fNoPlayerCOMz;              // 0x24
+    f32 fWheelieAng;                // 0x28
+    f32 fStoppieAng;                // 0x2C
+    f32 fWheelieSteer;              // 0x30
+    f32 fWheelieStabMult;           // 0x34
+    f32 fStoppieStabMult;           // 0x38
+};
+
 class CBike : public CVehicle {
 public:
     s32 m_bLeanMatrixClean;         // 0x3B0
@@ -14,6 +32,7 @@ public:
     union {
         f32 m_fUnk430;              // 0x430
         void* m_pBikeHandlingData;  // 0x430
+        tBikeHandlingData* m_pBikeHandling; // 0x430
     };
     u8 m_anWheelStatus[2];          // 0x434..0x435
     u8 m_pad436[0x0A];              // 0x436..0x43F
@@ -47,8 +66,14 @@ public:
     f32 m_afWheelBasePosition[2];   // 0x5A8..0x5AF
     f32 m_afSuspensionSpringLength[4]; // 0x5B0..0x5BF
     f32 m_afSuspensionLineLength[4];   // 0x5C0..0x5CF
-    f32 m_fUnk5D0;                  // 0x5D0
-    f32 m_fUnk5D4;                  // 0x5D4
+    union {
+        f32 m_fUnk5D0;              // 0x5D0
+        f32 m_fHeightAboveRoad;     // 0x5D0
+    };
+    union {
+        f32 m_fUnk5D4;              // 0x5D4
+        f32 m_fTraction;            // 0x5D4
+    };
     union {
         CVector m_vecUnk5D8;        // 0x5D8..0x5E3
         struct {
@@ -62,21 +87,54 @@ public:
         f32 m_fFrontForkSlope;      // 0x5E4
     };
     u64 m_nFlags5E8;                // 0x5E8..0x5EF
-    f32 m_fUnk5F0;                  // 0x5F0
-    u16 m_nUnk5F4;                  // 0x5F4
+    union {
+        f32 m_fUnk5F0;              // 0x5F0
+        CEntity* m_pBombRigger;     // 0x5F0
+    };
+    union {
+        u16 m_nUnk5F4;              // 0x5F4
+        u16 m_doingBurnout;         // 0x5F4
+    };
     u16 m_nUnk5F6;                  // 0x5F6
-    f32 m_fUnk5F8;                  // 0x5F8
-    f32 m_fUnk5FC;                  // 0x5FC
-    f32 m_fUnk600;                  // 0x600
-    f32 m_fUnk604;                  // 0x604
-    f32 m_afUnk608[4];              // 0x608..0x617
+    union {
+        f32 m_fUnk5F8;              // 0x5F8
+        f32 m_fTireTemperature;     // 0x5F8
+    };
+    union {
+        f32 m_fUnk5FC;              // 0x5FC
+        f32 m_fBrakeDestabilization;// 0x5FC
+    };
+    union {
+        f32 m_fUnk600;              // 0x600
+        f32 m_fVelocityChangeForAudio; // 0x600
+    };
+    union {
+        f32 m_fUnk604;              // 0x604
+        f32 m_fFireBlowUpTimer;     // 0x604
+    };
+    union {
+        f32 m_afUnk608[4];          // 0x608..0x617
+        CPhysical* m_aGroundPhysical[4]; // 0x608..0x617
+    };
     u8 m_pad618[0x08];              // 0x618..0x61F
     CVectorPad m_aWheelColPos[4];   // 0x620..0x65F
-    f32 m_fUnk660;                  // 0x660
+    union {
+        f32 m_fUnk660;              // 0x660
+        CEntity* m_pSetOnFireEntity;// 0x660
+    };
     f32 m_fUnk664;                  // 0x664
-    u8 m_nUnk668;                   // 0x668
-    u8 m_nUnk669;                   // 0x669
-    u8 m_nUnk66A;                   // 0x66A
+    union {
+        u8 m_nUnk668;               // 0x668
+        u8 m_nWheelsOnGround;       // 0x668
+    };
+    union {
+        u8 m_nUnk669;               // 0x669
+        u8 m_nDriveWheelsOnGround;  // 0x669
+    };
+    union {
+        u8 m_nUnk66A;               // 0x66A
+        u8 m_nDriveWheelsOnGroundPrev; // 0x66A
+    };
     u8 m_nUnk66B;                   // 0x66B
     f32 m_fUnk66C;                  // 0x66C
     union {
@@ -93,6 +151,9 @@ public:
     void* m_aBikeNodes[10];         // 0x694..0x6BB
     u32 m_nUnk6BC;                  // 0x6BC
 
+    inline u64& BikeFlags64() { return *(u64*)((u8*)this + 0x588); }
+
+    void ProcessControl(void);
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);
 }; // 0x6C0 bytes

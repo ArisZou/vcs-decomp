@@ -4,10 +4,26 @@
 #include "CPhysical.h"
 
 struct tHandlingData {
-    u8 m_pad00[0x94];               // 0x00..0x93
+    u8 m_pad00[0x60];               // 0x00..0x5F
+    f32 m_fBrakeDeceleration;       // 0x60
+    f32 m_fBrakeBias;               // 0x64
+    f32 m_fSteeringLock;            // 0x68
+    f32 m_fTractionLoss;            // 0x6C
+    f32 m_fTractionBias;            // 0x70
+    f32 m_fSuspensionForceLevel;    // 0x74
+    f32 m_fSuspensionDampingLevel;  // 0x78
+    u8 m_pad7C[0x08];               // 0x7C..0x83
+    f32 m_fSuspensionBias;          // 0x84
+    u8 m_pad88[0x0C];               // 0x88..0x93
     u8 m_nFrontLights;              // 0x94
     u8 m_nRearLights;               // 0x95
-    u8 m_pad96[0x36];               // 0x96..0xCB
+    u8 m_pad96[0x02];               // 0x96..0x97
+    f32 m_fDragMult;                // 0x98
+    u8 m_pad9C[0x04];               // 0x9C..0x9F
+    CVectorPad m_vecCentreOfMass;   // 0xA0..0xAF
+    u8 m_padB0[0x14];               // 0xB0..0xC3
+    f32 m_fTractionMultiplier;      // 0xC4
+    u8 m_padC8[0x04];               // 0xC8..0xCB
     u32 m_nHandlingFlags;           // 0xCC..0xCF
     union {
         u32 m_nModelFlags;          // 0xD0..0xD3
@@ -46,7 +62,14 @@ struct CDoor {
 struct CAutoPilot {
     u8 m_pad00[0x40];               // 0x00..0x3F (0x180..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
-    u8 m_pad4C[0x48];               // 0x4C..0x93 (0x1CC..0x213)
+    union {
+        u8 m_pad4C[0x48];           // 0x4C..0x93 (0x1CC..0x213)
+        struct {
+            u8 m_pad4C_0[0x3C];     // 0x4C..0x87 (0x1CC..0x207)
+            f32 m_fMaxTrafficSpeed; // 0x88 (0x208)
+            u8 m_pad8C[0x08];       // 0x8C..0x93 (0x20C..0x213)
+        };
+    };
     s8 m_nDrivingStyle;             // 0x94 (0x214)
     u8 m_nCarMission;               // 0x95 (0x215)
     u8 m_nTempAction;               // 0x96 (0x216)
@@ -75,7 +98,10 @@ public:
     u8 m_pad220[0x0E];              // 0x220..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
     u8 m_pad230[0x05];              // 0x230..0x234
-    u8 m_nDoorLock;                 // 0x235
+    union {
+        u8 m_nDoorLock;             // 0x235
+        u8 m_nMaxPassengers;        // 0x235
+    };
     u8 m_pad236[0x22];              // 0x236..0x257
     f32 m_fSteerAngle;              // 0x258
     union {
@@ -86,18 +112,40 @@ public:
         u64 m_nFlags260;            // 0x260
         f32 m_fBrakePedal;          // 0x260..0x263
     };
-    u64 m_nFlags268;                // 0x268
+    union {
+        u64 m_nFlags268;            // 0x268
+        struct {
+            u32 m_nFlags268Lo;      // 0x268..0x26B
+            s8 m_nGettingInFlags;   // 0x26C
+            u8 m_pad26D[3];         // 0x26D..0x26F
+        };
+    };
     u8 m_pad270[3];                 // 0x270..0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
     u8 m_pad274[8];                 // 0x274..0x27B
-    f32 m_fUnk27C;                  // 0x27C..0x27F
-    u8 m_pad280[0x20];              // 0x280..0x29F
+    union {
+        f32 m_fUnk27C;              // 0x27C..0x27F
+        f32 m_fHealth;              // 0x27C..0x27F
+    };
+    f32 m_fEngineEnergy;            // 0x280
+    f32 m_fChangeGearTime;          // 0x284
+    u8 m_pad288[0x0C];              // 0x288..0x293
+    CEntity* m_pBlowUpEntity;       // 0x294
+    u8 m_pad298[0x08];              // 0x298..0x29F
     s32 m_nCreatedBy;               // 0x2A0
-    u8 m_pad2A4[0x1A];              // 0x2A4..0x2BD
+    u8 m_pad2A4[0x0C];              // 0x2A4..0x2AF
+    s16 m_nBombTimer;               // 0x2B0..0x2B1
+    u8 m_pad2B2[0x02];              // 0x2B2..0x2B3
+    s32 m_nCarHornTimer;            // 0x2B4..0x2B7
+    u8 m_nCarHornPattern;           // 0x2B8
+    u8 m_nCurrentGear;              // 0x2B9
+    u8 m_pad2BA[0x04];              // 0x2BA..0x2BD
     u8 m_nUnk2BE;                   // 0x2BE
-    u8 m_pad2BF[0x0D];              // 0x2BF..0x2CB
+    u8 m_nUnk2BF;                   // 0x2BF
+    u8 m_pad2C0[0x0C];              // 0x2C0..0x2CB
     u16* m_pUnk2CC;                 // 0x2CC
-    u8 m_pad2D0[0x84];              // 0x2D0..0x353
+    u8 m_pad2D0[0x80];              // 0x2D0..0x34F
+    f32 m_fSteerInput;              // 0x350
     u32 m_nUnk354;                  // 0x354
     u32 m_nUnk358;                  // 0x358
     u8 m_pad35C[0x28];              // 0x35C..0x383

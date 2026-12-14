@@ -106,11 +106,47 @@ extern "C" {
     f32 FUN_0044a448(f32 x);
     f32 FUN_0044a548(f32 x);
 
+    s32 FUN_003e6be8(void* self);
+    void FUN_003e9e38(void* self);
+    void FUN_0036c100(void* veh);
+    void FUN_003eee68(void* self);
+    void FUN_0036d5e8(void* ent);
+    void FUN_002cf818(void* veh);
+    void FUN_00428c48(void* veh);
+    void FUN_00348988(void* phys);
+    void FUN_00433918(void* veh, s32 bInit);
+    void FUN_001c8e58(f32 speed, void* handling, u8* pGear);
+    void FUN_004380e0(void* veh);
+    void FUN_002c1b18(void* ped);
+    s32 FUN_0043c930(f32 x, f32 y);
+    s32 FUN_0034a220(void* phys);
+    s64 FUN_00443bc8(u32 a, s32 b);
+    s32 FUN_0034e0e8(f32 p1, f32 p2, f32 p3, void* self, CVector* normal, CVector* pos, f32* outImpulse);
+    s32 FUN_0034e1d8(f32 p1, f32 p2, f32 p3, void* self, CVector* normal, CVector* pos, CVector* dir, f32* outImpulse);
+    s32 FUN_0034e348(f32 p1, f32 p2, void* self, CVector* normal, CVector* pos, CVector* dir);
+    f32 FUN_001c8960(void* handling, f32* gasPedal, u8* pGear, f32* pChangeGearTime, f32* pFwdSpeed, void* a, void* b, u8 driveWheels, s32 gripCheat);
+    f32 FUN_0036c4f8(void* colPoint);
+    f32 FUN_0036c5b8(u8 surfaceType);
+    void FUN_003e7618(f32 p1, f32 p2, f32 p3, f32 p4, void* self, f32* p6, f32* p7, f32* p8, f32* p9, s32 p10, s8 p11, f32* p12, s32* p13, s32 p14, s16 p15);
+    void FUN_003f34f0(void* self, f32* pos);
+    s32 FUN_003e9768(void* self);
+    s32 FUN_00285e08(void* pad);
+    s32 FUN_00285e80(void* pad);
+    u32 FUN_0030c984(f32 val);
+    void FUN_003e86d0(void* self);
+    void FUN_0042b718(void* self);
+    void FUN_00283908(void* pad, s16 duration, u8 strength);
+    void FUN_00433eb0(void* veh);
+
     extern f32 D_004CD300;
     extern f32 D_006F2B1C;
     extern f32 D_006F2B18;
 
     extern f32 D_00487A68;
+    extern f32 D_0048878C;
+    extern f32 D_00488790;
+    extern f32 D_00488794;
+    extern f32 D_00488798;
     extern f32 D_0048879C;
     extern f32 D_004887A0;
     extern f32 D_004887A4;
@@ -120,13 +156,20 @@ extern "C" {
     extern f32 D_004887B4;
     extern void* D_0048917C;
     extern void* D_00489180;
+    extern u32 D_0048A15C;
     extern f32 D_004CD110;
     extern u32 D_004CD124;
+    extern u8 D_004CD138;
     extern f32 D_004CD13C;
+    extern u8 D_004CD140;
     extern u8 D_004CD148;
     extern u8 D_004CD149;
     extern f32 D_004CD14C;
+    extern u8 D_005147A8[];
     extern u8 D_00520D60[];
+    extern f32 D_006F2B00;
+    extern s32 D_006F2B08[2];
+    extern CVectorPad D_006F2B20;
     extern u8 D_006F3F20[];
     extern f32 D_006F4CAC;
     extern char D_004B83C8[];
@@ -136,6 +179,8 @@ extern "C" {
 
 extern "C" void FUN_00335ab0(CBike* self, u32 modelIndex);
 extern "C" void FUN_00335b28(CBike* self);
+extern "C" void FUN_003451a8(CBike* self);
+extern "C" s32 FUN_003468f0(CBike* self);
 
 #ifdef NON_MATCHING
 extern "C" CBike* FUN_00335298(CBike* self, s32 modelIndex, u8 createdBy) {
@@ -438,23 +483,6 @@ struct CMatrixAttached : public CMatrix {
     u64 m_bOwnsMatrix : 1;
     u64 m_nFlagsRest : 63;
 
-    inline CMatrixAttached() {
-        m_pMatrix = NULL;
-        m_bOwnsMatrix = 0;
-    }
-
-    inline CMatrixAttached(CMatrix* mat, bool owner = false) {
-        m_bOwnsMatrix = owner;
-        m_pMatrix = mat;
-        CopyFromMatrix(*m_pMatrix);
-    }
-
-    inline ~CMatrixAttached() {
-        if (m_bOwnsMatrix && m_pMatrix != NULL) {
-            FUN_002c04c8(m_pMatrix);
-        }
-    }
-
     inline void CopyFromMatrix(const CMatrix& rhs) {
         right.x = rhs.right.x;
         right.y = rhs.right.y;
@@ -468,6 +496,29 @@ struct CMatrixAttached : public CMatrix {
         pos.x = rhs.pos.x;
         pos.y = rhs.pos.y;
         pos.z = rhs.pos.z;
+    }
+
+    inline CMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline CMatrixAttached(const CMatrix& rhs) {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix &= ~1ULL;
+        CopyFromMatrix(rhs);
+    }
+
+    inline CMatrixAttached(CMatrix* mat, bool owner = false) {
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline ~CMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
     }
 
     inline void CopyToMatrix(CMatrix* dst) const {
@@ -717,9 +768,1198 @@ extern "C" void FUN_00336cb8(CBike* self) {
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00336cb8);
 #endif
 
+#ifdef NON_MATCHING
+static inline f32 BikeDot(const CVectorPad& a, const CVectorPad& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static inline CVectorPad BikeCross(const CVectorPad& a, const CVectorPad& b) {
+    CVectorPad r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    return r;
+}
+
+static inline void BikeNormalise(CVectorPad& v) {
+    f32 lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (lenSq <= 0.0f) {
+        v.x = 1.0f;
+    } else {
+        f32 inv = BikeInvSqrtF(lenSq);
+        v.x *= inv;
+        v.y *= inv;
+        v.z *= inv;
+    }
+}
+
+static inline CVectorPad BikeMul3x3(const CMatrix& m, const CVectorPad& v) {
+    CVectorPad r;
+    r.x = m.right.x * v.x + m.up.x * v.y + m.at.x * v.z;
+    r.y = m.right.y * v.x + m.up.y * v.y + m.at.y * v.z;
+    r.z = m.right.z * v.x + m.up.z * v.y + m.at.z * v.z;
+    return r;
+}
+
+static inline CVectorPad BikeMul3x3T(const CVectorPad& v, const CMatrix& m) {
+    CVectorPad r;
+    r.x = m.right.x * v.x + m.right.y * v.y + m.right.z * v.z;
+    r.y = m.up.x * v.x + m.up.y * v.y + m.up.z * v.z;
+    r.z = m.at.x * v.x + m.at.y * v.y + m.at.z * v.z;
+    return r;
+}
+
+static inline f32 BikeMinF(f32 a, f32 b) {
+    return (a < b) ? a : b;
+}
+
+static inline f32 BikeMaxF(f32 a, f32 b) {
+    return (a > b) ? a : b;
+}
+
+static inline f32 BikeRandomRange(f32 lo, f32 hi) {
+    return lo + (hi - lo) * FUN_004080b8();
+}
+
+static inline CVectorPad BikePhysGetSpeed(CPhysical* phys, const CVectorPad& pt) {
+    CVectorPad turn(
+        phys->m_vecMoveSpeed.x + phys->m_vecMoveFriction.x,
+        phys->m_vecMoveSpeed.y + phys->m_vecMoveFriction.y,
+        phys->m_vecMoveSpeed.z + phys->m_vecMoveFriction.z
+    );
+    CVectorPad rot = BikeCross(turn, pt);
+    return CVectorPad(
+        rot.x + phys->m_vecFrictionMoveSpeed.x + phys->m_vecTurnSpeed.x,
+        rot.y + phys->m_vecFrictionMoveSpeed.y + phys->m_vecTurnSpeed.y,
+        rot.z + phys->m_vecFrictionMoveSpeed.z + phys->m_vecTurnSpeed.z
+    );
+}
+
+static inline f32 BikeGetAdhesionDestab(f32 brakeDestab, u8 surfaceB) {
+    if (brakeDestab > 0.0f) {
+        s32 grp = FUN_0036c558(surfaceB);
+        if (grp == 2) {
+            return 0.7f;
+        }
+        if (grp == 1 || grp == 3) {
+            return 0.9f;
+        }
+    }
+    return 1.0f;
+}
+
+static inline void BikeProcessFrontWheel(
+    CBike* bike, tHandlingData* pHandling, s32 frontLine, const CVectorPad& frontContact,
+    f32 traction, f32 brake, f32 brakeBiasFront, f32 tractionBiasFront, s32 bStuckInSand
+) {
+    if (bike->m_afWheelTimer[0] > 0.0f || bike->m_afWheelTimer[1] > 0.0f) {
+        s32 spec = (bike->m_afWheelTimer[2] > 0.0f || bike->m_afWheelTimer[3] > 0.0f) ? 0 : 2;
+        f32 sa = FUN_0044a2d0(bike->m_fWheelAngle);
+        f32 ca = FUN_0044a0e0(bike->m_fWheelAngle);
+        CVectorPad localFwd(-sa, ca, 0.0f);
+        CVectorPad wheelFwd = BikeMul3x3(bike->m_matrix, localFwd);
+        const CVectorPad& n = bike->m_aWheelColPoints[frontLine].m_vecNormal;
+        f32 d = BikeDot(wheelFwd, n);
+        wheelFwd.x -= d * n.x;
+        wheelFwd.y -= d * n.y;
+        wheelFwd.z -= d * n.z;
+        BikeNormalise(wheelFwd);
+        CVectorPad wheelRight = BikeCross(wheelFwd, n);
+        BikeNormalise(wheelRight);
+
+        D_006F2B00 = 0.0f;
+        bike->m_aWheelColPoints[frontLine].m_nSurfaceTypeA = 0x1D;
+        f32 adhesion = traction * FUN_0036c4f8(&bike->m_aWheelColPoints[frontLine]);
+        f32 adhesionDestab = BikeGetAdhesionDestab(bike->m_fBrakeDestabilization, bike->m_aWheelColPoints[frontLine].m_nSurfaceTypeB);
+        if (bike->m_nEntityStatus == 0) {
+            adhesion *= FUN_0036c5b8(bike->m_aWheelColPoints[frontLine].m_nSurfaceTypeB);
+        }
+        if (bike->m_anWheelStatus[0] == 1) {
+            adhesion *= 0.4f;
+        }
+        D_006F2B08[0] = bike->m_anWheelState[0];
+        CVectorPad contactSpeed = BikePhysGetSpeed(bike, frontContact);
+        CVectorPad fc = frontContact;
+        FUN_003e7618(D_006F2B00, brake * brakeBiasFront, adhesion * tractionBiasFront, adhesionDestab,
+                     bike, &wheelFwd.x, &wheelRight.x, &contactSpeed.x, &fc.x,
+                     2, 0, &bike->m_afWheelSpeed[0], &D_006F2B08[0], spec, bike->m_anWheelStatus[0]);
+        FUN_003f34f0(bike, &fc.x);
+        if (bStuckInSand && (u32)(D_006F2B08[0] - 1) < 2) {
+            D_006F2B08[0] = 0;
+        }
+    } else {
+        bike->m_afWheelSpeed[0] *= 0.95f;
+        bike->m_afWheelRotation[0] += bike->m_afWheelSpeed[0];
+    }
+}
+
+void CBike::ProcessControl(void) {
+    s32 i;
+    s32 bBalancedByRider = 0;
+    s32 bInit = FUN_003e6be8(this);
+    s32 bStuckInSand = 0;
+
+    CVehicleModelInfo* mi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+    CColModel* colModel = (CColModel*)((CVehicleModelInfo*)D_00486518[m_nModelIndex])->base.m_pColModel;
+    f32 wheelScale = mi->m_wheelScale;
+
+    m_nFlags260 &= ~0x0020000000000000ULL;
+    BikeFlags64() &= ~0x0000000400000000ULL;
+    m_nFlags268 &= ~0x2000ULL;
+    m_bLeanMatrixClean = 0;
+    m_doingBurnout = 0;
+
+    if ((s8)m_nUnk2BE >= 0) {
+        if (--m_nUnk2BF == 0) {
+            m_nUnk2BE = 0xFF;
+        }
+    }
+
+    FUN_003e9e38(this);
+
+    if (m_pDriver != NULL) {
+        if ((m_nFlags5E8 & 0x000F000000000000ULL) == 0x0005000000000000ULL) {
+            m_nBombTimer = 1000;
+            m_pBlowUpEntity = (CEntity*)m_pBombRigger;
+            if (m_pBlowUpEntity != NULL) {
+                FUN_0036d480(m_pBlowUpEntity, &m_pBlowUpEntity);
+            }
+            FUN_002fa458(1.0f, 1.0f, D_00520D60, m_audioEntityId, 0x5D);
+        }
+        m_nFlags5E8 |= 0x0008000000000000ULL;
+    } else {
+        m_nFlags5E8 &= ~0x0008000000000000ULL;
+    }
+
+    FUN_0036c100(this);
+    FUN_003eee68(this);
+
+    AutoPilot.m_nFlags &= ~0x30000ULL;
+    s32 unkLocal = 0;
+    typedef void (*VtblBCFn)(CBike*, s32*, s32);
+    ((VtblBCFn)((void**)m_vtable)[0xBC / 4])(this, &unkLocal, bInit);
+
+    tHandlingData* pHandling = (tHandlingData*)m_pHandlingData;
+
+    switch (m_nEntityStatus) {
+    case 0: {
+        bBalancedByRider = 1;
+        BikeFlags64() &= ~0x0000000100000000ULL;
+        u8* playerPed = (u8*)FUN_0024a430();
+        if (*(s32*)(playerPed + 0x8C4) == 0x3F) {
+            goto after_switch;
+        }
+        if (*(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x3C) {
+            break;
+        }
+        typedef void (*ProcessInputsFn)(CBike*, u8);
+        ((ProcessInputsFn)((void**)m_vtable)[0x7C / 4])(this, 0);
+
+        if (m_fLeanInput < 0.0f) {
+            CentreOfMass().y = pHandling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
+            if ((m_fBrakePedal == 0.0f && !(m_nFlags260 & 0x0000200000000000ULL)) || m_nWheelsOnGround == 0) {
+                f32 spd = BikeSqrtF(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                    m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                                    m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
+                f32 force;
+                if (m_nModelIndex == 0xCD) {
+                    force = (m_fGasPedal * 0.7f + 0.3f) * m_fLeanInput * m_fTurnMass *
+                            m_pBikeHandling->fLeanBackForce * BikeMinF(spd, 0.1f);
+                } else {
+                    force = (m_fGasPedal * 0.5f + 0.5f) * m_fLeanInput * m_fTurnMass *
+                            m_pBikeHandling->fLeanBackForce * BikeMinF(spd, 0.1f);
+                }
+                f32 mag = -force * D_004CD110;
+                FUN_00347e78(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                             CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y, CentreOfMass().z + m_matrix.up.z,
+                             this);
+            }
+        } else {
+            CentreOfMass().y = pHandling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
+            if (m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0) {
+                f32 spd = BikeSqrtF(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                    m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                                    m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
+                f32 mag = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * BikeMinF(spd, 0.1f)) * D_004CD110;
+                FUN_00347e78(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                             CentreOfMass().x + m_matrix.up.x, CentreOfMass().y + m_matrix.up.y, CentreOfMass().z + m_matrix.up.z,
+                             this);
+            }
+        }
+
+        FUN_0036d5e8(this);
+        if (m_nEntityStatus == 0 && D_004CD138 != 1) {
+            FUN_002cf818(this);
+        }
+
+        if ((m_afWheelSuspHeights[0] < 1.0f && FUN_0036c558(m_aWheelColPoints[0].m_nSurfaceTypeB) == 4) ||
+            (m_afWheelSuspHeights[1] < 1.0f && FUN_0036c558(m_aWheelColPoints[1].m_nSurfaceTypeB) == 4) ||
+            (m_afWheelSuspHeights[2] < 1.0f && FUN_0036c558(m_aWheelColPoints[2].m_nSurfaceTypeB) == 4) ||
+            (m_afWheelSuspHeights[3] < 1.0f && FUN_0036c558(m_aWheelColPoints[3].m_nSurfaceTypeB) == 4)) {
+            f32 dUp = BikeDot(m_vecFrictionMoveSpeed, m_matrix.at);
+            CVectorPad parallelSpeed(
+                m_vecFrictionMoveSpeed.x - dUp * m_matrix.at.x,
+                m_vecFrictionMoveSpeed.y - dUp * m_matrix.at.y,
+                m_vecFrictionMoveSpeed.z - dUp * m_matrix.at.z
+            );
+            if (m_fGasPedal > 0.3f) {
+                if (BikeDot(parallelSpeed, parallelSpeed) < 0.09f) {
+                    bStuckInSand = 1;
+                }
+                f32 dFwd = BikeDot(parallelSpeed, m_matrix.up);
+                parallelSpeed.x -= dFwd * m_matrix.up.x;
+                parallelSpeed.y -= dFwd * m_matrix.up.y;
+                parallelSpeed.z -= dFwd * m_matrix.up.z;
+            }
+            f32 scale = m_fMass * D_004CD110 * -0.02f;
+            FUN_00347d20(parallelSpeed.x * scale, parallelSpeed.y * scale, parallelSpeed.z * scale, this);
+        }
+        goto after_switch;
+    }
+
+    case 1:
+        bBalancedByRider = 1;
+        break;
+
+    case 2: {
+        FUN_00428c48(this);
+        FUN_00348988(this);
+        FUN_00433918(this, bInit);
+        m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
+        m_nDriveWheelsOnGround = 2;
+        m_nWheelsOnGround = 2;
+        FUN_001c8e58(AutoPilot.m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
+        f32 wheelRot = FUN_003e6b68(wheelScale * 0.5f, 0, &m_matrix.up.x, &m_vecFrictionMoveSpeed.x);
+        m_afWheelRotation[0] += wheelRot;
+        m_afWheelRotation[1] += wheelRot;
+        FUN_003451a8(this);
+        FUN_00336ca0(this);
+        BikeFlags64() &= ~0x0000001000000000ULL;
+        m_nFlags268 &= ~0x210ULL;
+        return;
+    }
+
+    case 3:
+        bBalancedByRider = 1;
+        FUN_00428c48(this);
+        FUN_004380e0(this);
+        FUN_003451a8(this);
+        BikeFlags64() &= ~0x0000001000000000ULL;
+        if (m_nFlags260 & 0x1000000000000000ULL) {
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = 1.0f;
+            FUN_003f3718(this, 1);
+            goto after_switch;
+        }
+        BikeFlags64() &= ~0x0000000100000000ULL;
+        break;
+
+    case 4: {
+        m_fBrakePedal = 0.0f;
+        f32 spdSq = BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed);
+        if (spdSq < 0.01f || (BikeFlags64() & 0x0000000200000000ULL)) {
+            FUN_003f3718(this, 1);
+        } else {
+            FUN_003f3718(this, 0);
+        }
+        m_fGasPedal = 0.0f;
+        m_nCarHornTimer = 0;
+        if (m_pDriver == NULL) {
+            if ((m_nMaxPassengers != 0 && FUN_003f3968(this, 0) != NULL) ||
+                (m_nFlags260 & 0x1000000000000000ULL) ||
+                m_nGettingInFlags >= 0) {
+                bBalancedByRider = ((BikeFlags64() & 0x0000000200000000ULL) == 0);
+            } else {
+                bBalancedByRider = 0;
+            }
+        } else {
+            bBalancedByRider = ((BikeFlags64() & 0x0000000200000000ULL) == 0);
+        }
+        m_fPedLeanAmountLR = 0.0f;
+        m_fPedLeanAmountUD = 0.0f;
+        BikeFlags64() &= ~0x0000001000000000ULL;
+        if (m_nFlags260 & 0x1000000000000000ULL) {
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = 1.0f;
+            FUN_003f3718(this, 1);
+            goto after_switch;
+        }
+        break;
+    }
+
+    case 5:
+        bBalancedByRider = 0;
+        m_fBrakePedal = 0.05f;
+        FUN_003f3718(this, 1);
+        m_fSteerAngle = 0.0f;
+        m_fGasPedal = 0.0f;
+        m_nCarHornTimer = 0;
+        m_fPedLeanAmountLR = 0.0f;
+        m_fPedLeanAmountUD = 0.0f;
+        BikeFlags64() &= ~0x0000001000000000ULL;
+        FUN_002c1b18(m_pBombRigger);
+        m_pBombRigger = NULL;
+        break;
+
+    case 0xD:
+        if (BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed) < 0.01f) {
+            m_fBrakePedal = 1.0f;
+            FUN_003f3718(this, 1);
+        } else {
+            m_fBrakePedal = 0.0f;
+            FUN_003f3718(this, 0);
+        }
+        m_fSteerAngle = 0.0f;
+        bBalancedByRider = 1;
+        m_fGasPedal = 0.0f;
+        BikeFlags64() &= ~0x0000001000000000ULL;
+        m_nCarHornTimer = 0;
+        break;
+    }
+
+after_switch:
+    if (BikeFlags64() & 0x0000000200000000ULL) {
+        if (BikeAbsF(m_matrix.right.z) > 0.35f || BikeAbsF(m_matrix.up.z) > 0.5f) {
+            BikeFlags64() &= ~0x0000000200000000ULL;
+        }
+    }
+
+    if (bBalancedByRider || (BikeFlags64() & 0x0000000300000000ULL)) {
+        f32 fDx = D_0048878C;
+        CVectorPad res = D_006F2B20;
+        CVectorPad localTurnSpeed = BikeMul3x3T(m_vecMoveSpeed, m_matrix);
+        if (m_nEntityStatus == 0) {
+            if (m_afWheelTimer[0] == 0.0f && m_afWheelTimer[1] == 0.0f) {
+                fDx = D_00488790;
+                if (!(m_afWheelTimer[2] == 0.0f && m_afWheelTimer[3] == 0.0f) && m_matrix.up.z > 0.0f) {
+                    res.x -= BikeMinF(0.25f * BikeAbsF(m_pBikeHandling->fWheelieAng - m_matrix.up.z), 0.07f);
+                } else {
+                    res.x = D_00488794;
+                }
+            } else if (m_afWheelTimer[2] == 0.0f && m_afWheelTimer[3] == 0.0f) {
+                fDx = D_00488790;
+                if (m_matrix.up.z < 0.0f) {
+                    res.x *= BikeMinF(0.3f * BikeAbsF(m_pBikeHandling->fStoppieAng - m_matrix.up.z), 0.1f) + 0.9f;
+                }
+            }
+        }
+        res.x *= 1.0f / (fDx * localTurnSpeed.x * localTurnSpeed.x + 1.0f);
+        res.y *= 1.0f / (D_00488798 * localTurnSpeed.y * localTurnSpeed.y + 1.0f);
+        res.x = FUN_0044aa28(res.x, D_004CD110);
+        res.y = FUN_0044aa28(res.y, D_004CD110);
+        f32 turnX = localTurnSpeed.x * (res.x - 1.0f);
+        f32 turnY = localTurnSpeed.y * (res.y - 1.0f);
+
+        CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
+        f32 fy = -turnY * m_fTurnMass;
+        FUN_00347e78(fy * m_matrix.at.x, fy * m_matrix.at.y, fy * m_matrix.at.z,
+                     m_matrix.right.x + worldCOM.x, m_matrix.right.y + worldCOM.y, m_matrix.right.z + worldCOM.z, this);
+
+        f32 fx = turnX * m_fTurnMass;
+        FUN_00347e78(fx * m_matrix.at.x, fx * m_matrix.at.y, fx * m_matrix.at.z,
+                     m_matrix.up.x + worldCOM.x, m_matrix.up.y + worldCOM.y, m_matrix.up.z + worldCOM.z, this);
+
+        if (m_nEntityStatus != 0) {
+            CentreOfMass() = pHandling->m_vecCentreOfMass;
+        }
+    } else {
+        CentreOfMass().x = pHandling->m_vecCentreOfMass.x;
+        CentreOfMass().y = pHandling->m_vecCentreOfMass.y;
+        CentreOfMass().z = m_pBikeHandling->fNoPlayerCOMz;
+    }
+
+    s32 skipPhysics = 0;
+    if (((m_nFlags >> 46) & 1) == 0 && (m_nEntityStatus == 4 || m_nEntityStatus == 5) &&
+        !(BikeFlags64() & 0x0000000100000000ULL)) {
+        s32 makeStatic = 0;
+        if (!(m_nFlags268 & 0x10ULL) &&
+            m_vecFrictionMoveSpeed.x == 0.0f && m_vecFrictionMoveSpeed.y == 0.0f && m_vecFrictionMoveSpeed.z == 0.0f &&
+            m_afWheelSuspHeightsPrev[3] != 1.0f) {
+            makeStatic = 1;
+        }
+
+        f32 moveSpeedLimit, turnSpeedLimit, distanceLimit;
+        if (m_nEntityStatus == 5) {
+            moveSpeedLimit = 0.006f;
+            turnSpeedLimit = 0.0015f;
+            distanceLimit = 0.015f;
+        } else {
+            moveSpeedLimit = 0.003f;
+            turnSpeedLimit = 0.0009f;
+            distanceLimit = 0.005f;
+        }
+
+        m_vecTurnFriction.x = (m_vecTurnFriction.x + m_vecFrictionMoveSpeed.x) * 0.5f;
+        m_vecTurnFriction.y = (m_vecTurnFriction.y + m_vecFrictionMoveSpeed.y) * 0.5f;
+        m_vecTurnFriction.z = (m_vecTurnFriction.z + m_vecFrictionMoveSpeed.z) * 0.5f;
+
+        m_vecMoveSpeedAvg.x = (m_vecMoveSpeedAvg.x + m_vecMoveSpeed.x) * 0.5f;
+        m_vecMoveSpeedAvg.y = (m_vecMoveSpeedAvg.y + m_vecMoveSpeed.y) * 0.5f;
+        m_vecMoveSpeedAvg.z = (m_vecMoveSpeedAvg.z + m_vecMoveSpeed.z) * 0.5f;
+
+        f32 moveLim = moveSpeedLimit * D_004CD110;
+        f32 turnLim = turnSpeedLimit * D_004CD110;
+        if ((BikeDot(m_vecTurnFriction, m_vecTurnFriction) <= moveLim * moveLim &&
+             BikeDot(m_vecMoveSpeedAvg, m_vecMoveSpeedAvg) <= turnLim * turnLim &&
+             m_fDistanceTravelled < distanceLimit) || makeStatic) {
+            m_nStaticFrames++;
+            if ((m_nStaticFrames > 10 || makeStatic) &&
+                FUN_0043c930(m_matrix.pos.x, m_matrix.pos.y) == 0) {
+                if (!makeStatic || m_nStaticFrames > 10) {
+                    m_nStaticFrames = 10;
+                }
+                skipPhysics = 1;
+                FUN_00356288(0.0f, 0.0f, 0.0f, this);
+                m_vecMoveSpeed.x = 0.0f;
+                m_vecMoveSpeed.y = 0.0f;
+                m_vecMoveSpeed.z = 0.0f;
+            }
+        } else {
+            m_nStaticFrames = 0;
+        }
+    }
+
+    for (i = 0; i < 4; i++) {
+        if (m_aGroundPhysical[i] != NULL) {
+            m_nFlags268 |= 0x2000ULL;
+            if (D_004CD140 != 0 && ((m_aGroundPhysical[i]->m_nFlags >> 15) & 1) != 0) {
+                m_nFlags = (m_nFlags & ~0x20000ULL) | 0x20000ULL;
+                return;
+            }
+        }
+    }
+
+    if (m_nFlags268 & 0x2000ULL) {
+        m_nStaticFrames = 0;
+        skipPhysics = 0;
+    }
+
+    typedef void (*VehicleDamageFn)(CBike*, f32, u16, void*, void*, void*, s32);
+    ((VehicleDamageFn)((void**)m_vtable)[0xD4 / 4])(this, 0.0f, 0, NULL, NULL, NULL, 0x2A);
+
+    if ((m_nFlags >> 52) & 1) {
+        m_nPhysicalFlags2 |= 2ULL;
+    } else {
+        m_nPhysicalFlags2 &= ~2ULL;
+        if (m_nPhysicalFlags2 & 1ULL) {
+            skipPhysics = 0;
+        }
+    }
+
+    f32 fwdSpeed = 0.0f;
+    f32 acceleration = 0.0f;
+    f32 brake = 0.0f;
+
+    if (skipPhysics) {
+        m_nFlags &= ~0x0000000200129000ULL;
+        m_nFlags268 &= ~0x210ULL;
+        m_vecTurnSpeed.x = 0.0f;
+        m_vecTurnSpeed.y = 0.0f;
+        m_vecTurnSpeed.z = 0.0f;
+        m_nCollisionRecords = 0;
+        m_nDamagePieceType = 0;
+        m_pDamageEntity = NULL;
+        m_fDamageImpulse = 0.0f;
+        m_vecMoveFriction.x = 0.0f;
+        m_vecMoveFriction.y = 0.0f;
+        m_vecMoveFriction.z = 0.0f;
+        m_vecTurnSpeed.x = 0.0f;
+        m_vecTurnSpeed.y = 0.0f;
+        m_vecTurnSpeed.z = 0.0f;
+        if (BikeFlags64() & 0x0000000200000000ULL) {
+            if (m_fWheelAngle < 0.34906587f) {
+                m_fWheelAngle += D_004CD110 * 0.017453294f;
+            }
+            if (BikeFlags64() & 0x0000000200000000ULL) {
+                f32 f = FUN_0044aa28(0.97f, D_004CD110);
+                f32 rz = BikeClampF(m_matrix.right.z, -1.0f, 1.0f);
+                m_fLeanLRAngle2 = m_fLeanLRAngle2 * f - (FUN_0044a548(rz) + 0.2617994f) * (1.0f - f);
+                m_fLeanLRAngle = m_fLeanLRAngle2;
+            }
+        }
+    } else {
+        if (!(m_nFlags268 & 0x10ULL)) {
+            CMatrixAttached mat(m_matrix);
+            m_nFlags &= ~0x000000020002D000ULL;
+            m_nPhysicalFlags &= ~0x0000500000000000ULL;
+            m_fDistanceTravelled = 0.0f;
+            typedef void (*VtblVoidFn)(CBike*);
+            ((VtblVoidFn)((void**)m_vtable)[0x64 / 4])(this);
+            ((VtblVoidFn)((void**)m_vtable)[0x68 / 4])(this);
+            for (u16 tries = 0; FUN_0034a220(this) != 0 && tries < 5; tries++) {
+                mat.CopyToMatrix(&m_matrix);
+                if (m_pMatrix != NULL) {
+                    mat.CopyToMatrix(m_pMatrix);
+                }
+                ((VtblVoidFn)((void**)m_vtable)[0x64 / 4])(this);
+                ((VtblVoidFn)((void**)m_vtable)[0x68 / 4])(this);
+            }
+            m_nFlags = (m_nFlags & ~0x4000ULL) | 0x8000ULL;
+        }
+
+        if (!bBalancedByRider && !(BikeFlags64() & 0x0000000300000000ULL)) {
+            if (m_matrix.right.z < 0.0f) {
+                if (m_fSteerAngle > -0.43633235f) {
+                    m_fSteerAngle -= D_004CD110 * 0.008726647f;
+                }
+            } else {
+                if (m_fSteerAngle < 0.43633235f) {
+                    m_fSteerAngle += D_004CD110 * 0.008726647f;
+                }
+            }
+        }
+
+        f32 savedAirResistance = m_fAirResistance;
+        if (m_nEntityStatus == 0 && m_pDriver != NULL) {
+            u8* assoc = (u8*)FUN_001787e8(*(void**)((u8*)m_pDriver + 0x50), 0xC0);
+            if (assoc != NULL && *(f32*)(assoc + 0x10) > 0.5f) {
+                f32 curTime = *(f32*)(assoc + 0x28);
+                if (curTime > 0.06f && curTime < 0.14f) {
+                    m_fAirResistance *= 0.6f;
+                    if (m_fGasPedal > 0.5f && BikeDot(m_vecFrictionMoveSpeed, m_matrix.up) > 0.25f) {
+                        f32 boost = m_fMass * D_004CD110 * 0.0016f;
+                        FUN_00347d20(boost * m_matrix.up.x, boost * m_matrix.up.y, boost * m_matrix.up.z, this);
+                        BikeFlags64() |= 0x0000000400000000ULL;
+                    }
+                }
+            }
+        }
+
+        FUN_00348988(this);
+        m_fAirResistance = savedAirResistance;
+        FUN_00336cb8(this);
+
+        for (i = 0; i < 4; i++) {
+            f32 wheelRadius = 1.0f - m_afSuspensionSpringLength[i] / m_afSuspensionLineLength[i];
+            m_afWheelSuspHeights[i] = (m_afWheelSuspHeights[i] - wheelRadius) / (1.0f - wheelRadius);
+        }
+
+        s32 rnd = 0;
+        f32 absFwdSpeed = BikeAbsF(BikeDot(m_vecFrictionMoveSpeed, m_matrix.up));
+        CVectorPad contactPoints[4];
+        CVectorPad contactSpeeds[4];
+        CVectorPad springDirections[4];
+        f32 springImpulses[4];
+        FUN_0045cfb8(springImpulses, 0, sizeof(springImpulses));
+
+        CColLine* colLines = (CColLine*)colModel->m_pLines;
+
+        for (i = 0; i < 4; i++) {
+            if (m_anWheelStatus[i >> 1] == 2) {
+                m_afWheelSuspHeights[i] = 1.0f;
+            } else if (m_anWheelStatus[i >> 1] == 1) {
+                if (i == 0 || i == 2) {
+                    s32 r = (s32)((FUN_00443bc8(FUN_00408058(), ((u16)(s32)(40.0f * absFwdSpeed)) + 0x62) << 1) >> 32);
+                    rnd = (r < 100);
+                }
+                if (rnd) {
+                    m_afWheelSuspHeights[i] += 0.3f * (m_afSuspensionLineLength[i] - m_afSuspensionSpringLength[i]) / m_afSuspensionSpringLength[i];
+                    if (m_afWheelSuspHeights[i] > 1.0f) {
+                        m_afWheelSuspHeights[i] = 1.0f;
+                    }
+                }
+            }
+
+            if (m_afWheelSuspHeights[i] < 1.0f) {
+                contactPoints[i].x = m_aWheelColPoints[i].m_vecPosition.x - m_matrix.pos.x;
+                contactPoints[i].y = m_aWheelColPoints[i].m_vecPosition.y - m_matrix.pos.y;
+                contactPoints[i].z = m_aWheelColPoints[i].m_vecPosition.z - m_matrix.pos.z;
+                CVectorPad lineDelta(
+                    colLines[i].m_vecEnd.x - colLines[i].m_vecStart.x,
+                    colLines[i].m_vecEnd.y - colLines[i].m_vecStart.y,
+                    colLines[i].m_vecEnd.z - colLines[i].m_vecStart.z
+                );
+                springDirections[i] = BikeMul3x3(m_matrix, lineDelta);
+                BikeNormalise(springDirections[i]);
+            }
+        }
+
+        m_anWheelSkidmarkType[0] = 0;
+        m_anWheelSkidmarkType[1] = 0;
+        m_abWheelSkidmarkUnk[0] = 0;
+        m_abWheelSkidmarkUnk[1] = 0;
+
+        for (i = 0; i < 4; i++) {
+            if (m_afWheelSuspHeights[i] < 1.0f) {
+                f32 bias = pHandling->m_fSuspensionBias;
+                if (i == 2 || i == 3) {
+                    bias = 1.0f - bias;
+                }
+                if (m_aWheelColPoints[i].m_vecNormal.z > 0.35f) {
+                    FUN_0034e1d8(pHandling->m_fSuspensionForceLevel, m_afWheelSuspHeights[i], bias, this,
+                                 (CVector*)&springDirections[i], (CVector*)&contactPoints[i],
+                                 (CVector*)&m_aWheelColPoints[i].m_vecNormal, &springImpulses[i]);
+                } else {
+                    FUN_0034e0e8(pHandling->m_fSuspensionForceLevel, m_afWheelSuspHeights[i], bias, this,
+                                 (CVector*)&springDirections[i], (CVector*)&contactPoints[i],
+                                 &springImpulses[i]);
+                }
+
+                u8 surf = m_aWheelColPoints[i].m_nSurfaceTypeB;
+                if (surf == 2 || surf == 4) {
+                    m_anWheelSkidmarkType[i >> 1] = 1;
+                } else if (surf == 0x12 || surf == 0x21) {
+                    m_abWheelSkidmarkUnk[i >> 1] = 1;
+                    m_anWheelSkidmarkType[i >> 1] = 2;
+                }
+            } else {
+                contactPoints[i] = BikeMul3x3(m_matrix, colLines[i].m_vecEnd);
+            }
+        }
+
+        for (i = 0; i < 4; i++) {
+            contactSpeeds[i] = BikePhysGetSpeed(this, contactPoints[i]);
+            if (m_aGroundPhysical[i] != NULL) {
+                CVectorPad gpSpd = BikePhysGetSpeed(m_aGroundPhysical[i], m_aWheelColPos[i]);
+                contactSpeeds[i].x -= gpSpd.x;
+                contactSpeeds[i].y -= gpSpd.y;
+                contactSpeeds[i].z -= gpSpd.z;
+                m_aGroundPhysical[i] = NULL;
+            }
+        }
+
+        if (m_afWheelSuspHeights[0] < 1.0f || m_afWheelSuspHeights[1] < 1.0f) {
+            CVectorPad normal = (m_afWheelSuspHeights[0] < 1.0f) ? m_aWheelColPoints[0].m_vecNormal : m_aWheelColPoints[1].m_vecNormal;
+            if (normal.z > 0.35f) {
+                springDirections[0].x = -normal.x;
+                springDirections[0].y = -normal.y;
+                springDirections[0].z = -normal.z;
+            }
+            normal = (m_afWheelSuspHeights[1] < 1.0f) ? m_aWheelColPoints[1].m_vecNormal : m_aWheelColPoints[0].m_vecNormal;
+            if (normal.z > 0.35f) {
+                springDirections[1].x = -normal.x;
+                springDirections[1].y = -normal.y;
+                springDirections[1].z = -normal.z;
+            }
+        }
+        if (m_afWheelSuspHeights[2] < 1.0f || m_afWheelSuspHeights[3] < 1.0f) {
+            CVectorPad normal = (m_afWheelSuspHeights[2] < 1.0f) ? m_aWheelColPoints[2].m_vecNormal : m_aWheelColPoints[3].m_vecNormal;
+            if (normal.z > 0.35f) {
+                springDirections[2].x = -normal.x;
+                springDirections[2].y = -normal.y;
+                springDirections[2].z = -normal.z;
+            }
+            normal = (m_afWheelSuspHeights[3] < 1.0f) ? m_aWheelColPoints[3].m_vecNormal : m_aWheelColPoints[2].m_vecNormal;
+            if (normal.z > 0.35f) {
+                springDirections[3].x = -normal.x;
+                springDirections[3].y = -normal.y;
+                springDirections[3].z = -normal.z;
+            }
+        }
+
+        for (i = 0; i < 4; i++) {
+            if (m_afWheelSuspHeights[i] < 1.0f) {
+                FUN_0034e348(pHandling->m_fSuspensionDampingLevel, springImpulses[i], this,
+                             (CVector*)&springDirections[i], (CVector*)&contactPoints[i], (CVector*)&contactSpeeds[i]);
+            }
+        }
+
+        for (i = 0; i < 4; i++) {
+            contactSpeeds[i] = BikePhysGetSpeed(this, contactPoints[i]);
+            if (m_aGroundPhysical[i] != NULL) {
+                CVectorPad gpSpd = BikePhysGetSpeed(m_aGroundPhysical[i], m_aWheelColPos[i]);
+                contactSpeeds[i].x -= gpSpd.x;
+                contactSpeeds[i].y -= gpSpd.y;
+                contactSpeeds[i].z -= gpSpd.z;
+                m_aGroundPhysical[i] = NULL;
+            }
+        }
+
+        fwdSpeed = BikeDot(m_vecFrictionMoveSpeed, m_matrix.up);
+        s32 gripCheat = (D_0048A15C != 0) ? 1 : 0;
+        acceleration = FUN_001c8960(m_pHandlingData, &m_fGasPedal, &m_nCurrentGear, &m_fChangeGearTime,
+                                    &fwdSpeed, NULL, NULL, m_nDriveWheelsOnGround, gripCheat);
+        acceleration /= m_fForceMultiplier;
+
+        brake = m_fBrakePedal * pHandling->m_fBrakeDeceleration * D_004CD110;
+        s32 neutralHandling = (m_nEntityStatus != 0 && m_nEntityStatus != 0xC && (pHandling->m_nHandlingFlags & 8) != 0);
+        f32 brakeBiasFront = neutralHandling ? 1.0f : (pHandling->m_fBrakeBias + pHandling->m_fBrakeBias);
+        f32 brakeBiasRear = neutralHandling ? 1.0f : (1.0f - pHandling->m_fBrakeBias) * 2.0f;
+        f32 tractionBiasFront = neutralHandling ? 1.0f : (pHandling->m_fTractionBias + pHandling->m_fTractionBias);
+        f32 tractionBiasRear = neutralHandling ? 1.0f : (2.0f - tractionBiasFront);
+
+        m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
+        m_nWheelsOnGround = 0;
+        m_nDriveWheelsOnGround = 0;
+        if (BikeAbsF(acceleration) > 0.0f) {
+            m_fEngineEnergy += BikeAbsF(acceleration);
+        } else {
+            m_fEngineEnergy = 0.0f;
+        }
+
+        for (i = 0; i < 4; i++) {
+            if (m_afWheelSuspHeights[i] < 1.0f) {
+                m_afWheelTimer[i] = 4.0f;
+            } else {
+                f32 t = m_afWheelTimer[i] - D_004CD110;
+                m_afWheelTimer[i] = (t >= 0.0f) ? t : 0.0f;
+            }
+            if (m_afWheelTimer[i] > 0.0f) {
+                m_nWheelsOnGround++;
+                if (i == 2 || i == 3) {
+                    m_nDriveWheelsOnGround = 1;
+                }
+                if (m_nWheelsOnGround == 1) {
+                    m_vecAvgSurfaceNormal = m_aWheelColPoints[i].m_vecNormal;
+                } else {
+                    m_vecAvgSurfaceNormal.x += m_aWheelColPoints[i].m_vecNormal.x;
+                    m_vecAvgSurfaceNormal.y += m_aWheelColPoints[i].m_vecNormal.y;
+                    m_vecAvgSurfaceNormal.z += m_aWheelColPoints[i].m_vecNormal.z;
+                }
+            }
+        }
+
+        if (m_nWheelsOnGround == 0) {
+            m_vecAvgSurfaceNormal.x = 0.0f;
+            m_vecAvgSurfaceNormal.y = 0.0f;
+            m_vecAvgSurfaceNormal.z = 1.0f;
+        } else {
+            f32 invW = 1.0f / (f32)m_nWheelsOnGround;
+            m_vecAvgSurfaceNormal.x *= invW;
+            m_vecAvgSurfaceNormal.y *= invW;
+            m_vecAvgSurfaceNormal.z *= invW;
+            if (BikeDot(m_vecAvgSurfaceNormal, m_matrix.at) < -0.5f) {
+                m_vecAvgSurfaceNormal.x = -m_vecAvgSurfaceNormal.x;
+                m_vecAvgSurfaceNormal.y = -m_vecAvgSurfaceNormal.y;
+                m_vecAvgSurfaceNormal.z = -m_vecAvgSurfaceNormal.z;
+            }
+        }
+
+        s32 frontLine = (m_afWheelSuspHeights[0] < m_afWheelSuspHeights[1]) ? 0 : 1;
+        f32 fcy = colLines[0].m_vecStart.y;
+        f32 fcz = (colLines[0].m_vecStart.z - m_afWheelSuspHeights[frontLine] * m_afSuspensionSpringLength[0]) - wheelScale * 0.5f;
+        CVectorPad frontContact(
+            m_matrix.up.x * fcy + m_matrix.at.x * fcz,
+            m_matrix.up.y * fcy + m_matrix.at.y * fcz,
+            m_matrix.up.z * fcy + m_matrix.at.z * fcz
+        );
+
+        s32 rearLine = (m_afWheelSuspHeights[2] < m_afWheelSuspHeights[3]) ? 2 : 3;
+        f32 rcy = colLines[3].m_vecStart.y;
+        f32 rcz = (colLines[2].m_vecStart.z - m_afWheelSuspHeights[rearLine] * m_afSuspensionSpringLength[2]) - wheelScale * 0.5f;
+        CVectorPad rearContact(
+            m_matrix.up.x * rcy + m_matrix.at.x * rcz,
+            m_matrix.up.y * rcy + m_matrix.at.y * rcz,
+            m_matrix.up.z * rcy + m_matrix.at.z * rcz
+        );
+
+        f32 traction = m_fTraction * pHandling->m_fTractionMultiplier * 0.004f * 0.25f;
+
+        if (m_nEntityStatus == 0 || (BikeFlags64() & 0x0000000300000000ULL) != 0x0000000200000000ULL) {
+            if (BikeAbsF(m_vecFrictionMoveSpeed.x) < 0.01f &&
+                BikeAbsF(m_vecFrictionMoveSpeed.y) < 0.01f &&
+                m_fSteerAngle == 0.0f) {
+                m_fWheelAngle *= FUN_0044aa28(0.96f, D_004CD110);
+            } else {
+                f32 f;
+                if (fwdSpeed > 0.01f && (m_afWheelTimer[0] > 0.0f || m_afWheelTimer[1] > 0.0f) && m_nEntityStatus == 0) {
+                    CColPoint tmpPt;
+                    tmpPt.m_nSurfaceTypeA = 0x1D;
+                    tmpPt.m_nSurfaceTypeB = 1;
+                    f32 steer = m_pBikeHandling->fSpeedSteer * traction * 4.0f * FUN_0036c4f8(&tmpPt);
+                    if (FUN_0036c558(m_aWheelColPoints[rearLine].m_nSurfaceTypeB) == 3 ||
+                        FUN_0036c558(m_aWheelColPoints[rearLine].m_nSurfaceTypeB) == 4) {
+                        steer *= m_pBikeHandling->fSlipSteer;
+                    }
+                    f32 ratio = BikeClampF(steer / (fwdSpeed * fwdSpeed), -1.0f, 1.0f);
+                    f = FUN_0044a548(ratio) / (pHandling->m_fSteeringLock * 0.017453294f);
+                    if ((m_fSteerAngle < 0.0f && m_fLeanLRAngle < 0.0f) ||
+                        (m_fSteerAngle > 0.0f && m_fLeanLRAngle > 0.0f)) {
+                        f += f;
+                    }
+                    f = BikeMinF(f, 1.0f);
+                } else {
+                    f = 1.0f;
+                }
+                if (m_nEntityStatus != 0) {
+                    f = 1.0f;
+                }
+                m_fWheelAngle = m_fSteerAngle * f;
+            }
+        } else if (m_fWheelAngle < 0.34906587f) {
+            m_fWheelAngle += D_004CD110 * 0.02617994f;
+        }
+
+        CVectorPad initialMoveSpeed = m_vecFrictionMoveSpeed;
+        s32 rearWheelsFirst = (pHandling->m_nHandlingFlags >> 29) & 1;
+
+        if (!rearWheelsFirst) {
+            BikeProcessFrontWheel(this, pHandling, frontLine, frontContact,
+                                  traction, brake, brakeBiasFront, tractionBiasFront, bStuckInSand);
+        }
+
+        if (m_afWheelTimer[2] > 0.0f || m_afWheelTimer[3] > 0.0f) {
+            f32 rearBrake = brake;
+            f32 rearTraction = traction;
+            const CVectorPad& n = m_aWheelColPoints[rearLine].m_vecNormal;
+            f32 d = BikeDot(m_matrix.up, n);
+            CVectorPad wheelFwd(
+                m_matrix.up.x - d * n.x,
+                m_matrix.up.y - d * n.y,
+                m_matrix.up.z - d * n.z
+            );
+            BikeNormalise(wheelFwd);
+            CVectorPad wheelRight = BikeCross(wheelFwd, n);
+            BikeNormalise(wheelRight);
+
+            if ((m_nFlags260 & 0x0000200000000000ULL) &&
+                (*(u16*)((u8*)FUN_002852a8(0) + 0x92) == 2 ||
+                 *(u16*)((u8*)FUN_002852a8(0) + 0x92) == 3 ||
+                 BikeAbsF(fwdSpeed) > 0.01f)) {
+                rearBrake = 20000.0f;
+                m_fTireTemperature = 1.0f;
+            } else if (m_doingBurnout) {
+                rearBrake = 0.0f;
+                rearTraction = 0.0f;
+                if (m_nModelIndex != 0xB3 && m_nModelIndex != 0xB2) {
+                    f32 mag = m_fSteerAngle * m_fTurnMass * -0.0007f;
+                    FUN_00347e78(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                                 mag * m_matrix.right.x, mag * m_matrix.right.y, mag * m_matrix.right.z, this);
+                }
+            } else if (m_fTireTemperature < 1.0f && m_fGasPedal > 0.75f) {
+                rearTraction *= m_fTireTemperature;
+                f32 mag = (1.0f - m_fTireTemperature) * m_fSteerAngle * m_fTurnMass * -0.0007f;
+                FUN_00347e78(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                             mag * m_matrix.right.x, mag * m_matrix.right.y, mag * m_matrix.right.z, this);
+            }
+
+            if (D_006F2B00 > 0.0f && brake > 0.0f) {
+                brake = 0.0f;
+            }
+            D_006F2B00 = acceleration;
+            m_aWheelColPoints[rearLine].m_nSurfaceTypeA = 0x1D;
+            f32 adhesion = rearTraction * FUN_0036c4f8(&m_aWheelColPoints[rearLine]);
+            f32 adhesionDestab = BikeGetAdhesionDestab(m_fBrakeDestabilization, m_aWheelColPoints[rearLine].m_nSurfaceTypeB);
+            if (m_nEntityStatus == 0) {
+                adhesion *= FUN_0036c5b8(m_aWheelColPoints[rearLine].m_nSurfaceTypeB);
+            }
+            if (m_anWheelStatus[1] == 1) {
+                adhesion *= 0.4f;
+            }
+            D_006F2B08[1] = m_anWheelState[1];
+            CVectorPad contactSpeed = BikePhysGetSpeed(this, rearContact);
+            CVectorPad rc = rearContact;
+            FUN_003e7618(D_006F2B00, rearBrake * brakeBiasRear, adhesion * tractionBiasRear, adhesionDestab,
+                         this, &wheelFwd.x, &wheelRight.x, &contactSpeed.x, &rc.x,
+                         2, 1, &m_afWheelSpeed[1], &D_006F2B08[1], 1, m_anWheelStatus[1]);
+            FUN_003f34f0(this, &rc.x);
+            if (bStuckInSand && (u32)(D_006F2B08[1] - 1) < 2) {
+                D_006F2B08[1] = 0;
+            }
+        } else {
+            if (m_nFlags260 & 0x0000200000000000ULL) {
+                m_afWheelSpeed[1] = 0.0f;
+            } else if (acceleration > 0.0f) {
+                if (m_afWheelSpeed[1] < 2.0f) {
+                    m_afWheelSpeed[1] -= 0.2f;
+                }
+            } else if (m_afWheelSpeed[1] > -2.0f) {
+                m_afWheelSpeed[1] += 0.1f;
+            }
+            m_afWheelRotation[1] += m_afWheelSpeed[1];
+        }
+
+        if (m_doingBurnout && m_anWheelState[1] == 1) {
+            m_fTireTemperature -= D_004CD110 * 0.002f;
+            if (m_fTireTemperature < 0.0f) {
+                m_fTireTemperature = 0.0f;
+            }
+        } else if (m_fTireTemperature < 1.0f) {
+            m_fTireTemperature += D_004CD110 * 0.005f;
+        }
+
+        if (rearWheelsFirst) {
+            BikeProcessFrontWheel(this, pHandling, frontLine, frontContact,
+                                  traction, brake, brakeBiasFront, tractionBiasFront, bStuckInSand);
+        }
+
+        f32 idleAngle = 0.0f;
+        if (m_pDriver != NULL) {
+            u8* assoc = (u8*)FUN_001787e8(*(void**)((u8*)m_pDriver + 0x50), FUN_003468f0(this));
+            if (assoc != NULL) {
+                idleAngle = *(f32*)(assoc + 0x10) * 0.17453294f;
+            }
+        }
+
+        if (bBalancedByRider || (BikeFlags64() & 0x0000000100000000ULL)) {
+            m_vecAvgSurfaceRight = BikeCross(m_matrix.up, m_vecAvgSurfaceNormal);
+            BikeNormalise(m_vecAvgSurfaceRight);
+            f32 lean;
+            if (m_nWheelsOnGround == 0) {
+                lean = -(m_fSteerAngle / (pHandling->m_fSteeringLock * 0.017453294f)) * D_004CD110 * 0.004f;
+            } else {
+                CVectorPad dv(
+                    m_vecFrictionMoveSpeed.x - initialMoveSpeed.x,
+                    m_vecFrictionMoveSpeed.y - initialMoveSpeed.y,
+                    m_vecFrictionMoveSpeed.z - initialMoveSpeed.z
+                );
+                lean = BikeDot(dv, m_vecAvgSurfaceRight);
+            }
+            lean /= BikeMaxF(D_004CD110, 0.5f) * 0.008f;
+            f32 maxLean = (m_anWheelStatus[0] == 1) ? (m_pBikeHandling->fMaxLean * 0.6f) : m_pBikeHandling->fMaxLean;
+            lean = BikeClampF(lean, -maxLean, maxLean);
+            f32 f = FUN_0044aa28(m_pBikeHandling->fDesLean, D_004CD110);
+            m_fLeanLRAngle2 = m_fLeanLRAngle2 * f + (1.0f - f) * (FUN_0044a548(BikeClampF(lean, -1.0f, 1.0f)) - idleAngle);
+        } else {
+            if (BikeFlags64() & 0x0000000200000000ULL) {
+                f32 f = FUN_0044aa28(0.97f, D_004CD110);
+                f32 rz = BikeClampF(m_matrix.right.z, -1.0f, 1.0f);
+                m_fLeanLRAngle2 = m_fLeanLRAngle2 * f - (FUN_0044a548(rz) + 0.2617994f + idleAngle) * (1.0f - f);
+            } else {
+                f32 f = FUN_0044aa28(0.95f, D_004CD110);
+                m_fLeanLRAngle2 = f * m_fLeanLRAngle2;
+            }
+        }
+        m_fLeanLRAngle = m_fLeanLRAngle2;
+
+        if ((m_afWheelSuspHeights[0] < 1.0f || m_afWheelSuspHeights[1] < 1.0f) &&
+            m_fBrakePedal - m_fGasPedal > 0.9f &&
+            fwdSpeed > 0.02f &&
+            !(m_nFlags260 & 0x0000200000000000ULL)) {
+            m_fBrakeDestabilization += BikeRandomRange(0.5f, 1.0f) * D_004CD110 * 0.2f;
+            if (m_afWheelSuspHeights[2] < 1.0f || m_afWheelSuspHeights[3] < 1.0f) {
+                f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
+                f32 forceMag = FUN_0044a2d0(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.03f;
+                FUN_00347e78(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                             forceMag * m_matrix.right.x, forceMag * m_matrix.right.y, forceMag * m_matrix.right.z, this);
+            } else {
+                f32 clampedSpd = BikeMinF(BikeMaxF(fwdSpeed, 0.5f), 0.2f);
+                f32 forceMag = FUN_0044a2d0(m_fBrakeDestabilization) * clampedSpd * m_fTurnMass * 0.007f;
+                FUN_00347e78(contactPoints[2].x, contactPoints[2].y, contactPoints[2].z,
+                             forceMag * m_matrix.right.x, forceMag * m_matrix.right.y, forceMag * m_matrix.right.z, this);
+            }
+        } else {
+            m_fBrakeDestabilization = 0.0f;
+        }
+
+        f32 frontWheelPos = colLines[frontLine].m_vecStart.z;
+        if (m_afWheelSuspHeights[frontLine] > 0.0f) {
+            frontWheelPos -= m_afWheelSuspHeights[frontLine] * m_afSuspensionSpringLength[frontLine];
+        }
+        m_afWheelPosition[0] += (frontWheelPos - m_afWheelPosition[0]) * 0.75f;
+
+        f32 rearWheelPos = colLines[rearLine].m_vecStart.z;
+        if (m_afWheelSuspHeights[rearLine] > 0.0f) {
+            rearWheelPos -= m_afWheelSuspHeights[rearLine] * m_afSuspensionSpringLength[rearLine];
+        }
+        m_afWheelPosition[1] += (rearWheelPos - m_afWheelPosition[1]) * 0.75f;
+
+        m_anWheelState[0] = D_006F2B08[0];
+        m_anWheelState[1] = D_006F2B08[1];
+
+        if (m_fGasPedal < 0.0f && m_anWheelState[1] == 1) {
+            m_anWheelState[1] = 0;
+        }
+
+        if (m_nEntityStatus == 0) {
+            if (FUN_003e9768(this) != 0) {
+                u8 idx = D_005147A8[0xA2];
+                s32 prevIdx = (idx + 7) % 8;
+                s32 nextIdx = (idx + 1) % 8;
+                if (D_005147A8[0x9A + idx] != 0) {
+                    if (D_005147A8[0x9A + prevIdx] != 0 && D_005147A8[0x9A + nextIdx] != 0) {
+                        m_nCarHornTimer = 1;
+                    } else {
+                        m_nCarHornTimer = 0;
+                    }
+                } else {
+                    if (D_005147A8[0x9A + prevIdx] != 0 && D_005147A8[0x9A + nextIdx] == 0) {
+                        m_nFlags268 ^= 0x200000ULL;
+                    }
+                    m_nCarHornTimer = 0;
+                }
+            } else {
+                s32 alarmOn = (m_nAlarmState != 0 && m_nAlarmState != 0xFFFF && m_nEntityStatus != 5);
+                if (!alarmOn) {
+                    s32 horn = FUN_00285e08(D_005147A8);
+                    if (m_nUnk354 == 8) {
+                        horn = FUN_00285e80(D_005147A8);
+                    }
+                    m_nCarHornTimer = horn ? 1 : 0;
+                }
+            }
+        } else {
+            s32 alarmOn = (m_nAlarmState != 0 && m_nAlarmState != 0xFFFF && m_nEntityStatus != 5);
+            if (!alarmOn) {
+                FUN_00336ca0(this);
+            }
+        }
+    }
+
+    if (m_fHealth < 250.0f && m_nEntityStatus != 5) {
+        if (m_nUnk354 == 8) {
+            typedef void (*BurstTyreFn)(CBike*, u8, s32);
+            ((BurstTyreFn)((void**)m_vtable)[0xB0 / 4])(this, 0xD, 1);
+            ((BurstTyreFn)((void**)m_vtable)[0xB0 / 4])(this, 0xF, 1);
+        } else {
+            CVectorPad damagePos;
+            CVectorPad fireDir;
+            if ((void*)this == FUN_0024a2d0() && FUN_00377520(&D_006F44D0) != 0) {
+                damagePos = CVectorPad(0.0f, 1.2f, -0.4f);
+                fireDir = CVectorPad(0.0f, 0.0f, BikeRandomRange(0.01125f, 0.09f));
+            } else {
+                CVehicleModelInfo* curMi = (m_nModelIndex < D_004CD10C) ? (CVehicleModelInfo*)D_00486518[m_nModelIndex] : NULL;
+                damagePos = curMi->m_positions[0];
+                damagePos.z -= 0.3f;
+                f32 rx = BikeRandomRange(0.02025f, 0.09f);
+                f32 ry = BikeRandomRange(0.02025f, 0.18f);
+                fireDir.x = rx * m_matrix.right.x - ry * m_matrix.up.x;
+                fireDir.y = rx * m_matrix.right.y - ry * m_matrix.up.y;
+                fireDir.z = BikeRandomRange(0.00225f, 0.018f);
+            }
+            damagePos = TransformVec(m_matrix, damagePos);
+            FUN_001e9040(0.9f, 0x1B, &damagePos, &fireDir, 0, 0, 0, 0, 0);
+            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+            FUN_001e9040(0.5f, 0x38, &damagePos, &zeroVel, 0, 0, 0, 0, 0);
+            damagePos.x += BikeRandomRange(-0.5625f, 0.5625f);
+            damagePos.y += BikeRandomRange(-0.5625f, 0.5625f);
+            damagePos.z += BikeRandomRange(0.5625f, 2.25f);
+            FUN_001e9040(0.0f, 0x39, &damagePos, &zeroVel, 0, 0, 0, 0, 0);
+            m_fFireBlowUpTimer += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+            if (m_fFireBlowUpTimer > 5000.0f) {
+                typedef void (*BlowUpFn)(CBike*, CEntity*, s32);
+                ((BlowUpFn)((void**)m_vtable)[0xA8 / 4])(this, m_pSetOnFireEntity, 0);
+            }
+        }
+    } else {
+        m_fFireBlowUpTimer = 0.0f;
+    }
+
+    FUN_003e86d0(this);
+
+    if ((m_nFlags268 & 0x200000ULL) != 0 && (D_004CD124 & 7) == 5 && FUN_003e9768(this) != 0) {
+        FUN_0042b718(this);
+    }
+
+    f32 suspShake = 0.0f;
+    f32 surfShake = 0.0f;
+    f32 speedSq = BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed);
+    for (i = 0; i < 4; i++) {
+        f32 suspChange = m_afWheelSuspHeightsPrev[i] - m_afWheelSuspHeights[i];
+        if (suspChange > 0.3f && (i == 0 || i == 2) && speedSq > 0.04f) {
+            if (m_nEntityStatus == 0 || m_nEntityStatus == 3) {
+                if (m_anWheelStatus[i] == 1) {
+                    FUN_002fa458(suspChange * 0.5f, 1.0f, D_00520D60, m_audioEntityId, 0xE);
+                } else {
+                    FUN_002fa458(suspChange * 0.5f, 1.0f, D_00520D60, m_audioEntityId, 0xD);
+                }
+                if (suspChange > suspShake) {
+                    suspShake = suspChange;
+                }
+            }
+        }
+        if ((void*)this == FUN_0024a2d0()) {
+            u8 surf = m_aWheelColPoints[i].m_nSurfaceTypeB;
+            if (surf == 3 || surf == 0x13 || surf == 0x19) {
+                if (surfShake < 0.2f) {
+                    surfShake = 0.3f;
+                }
+            } else if (surf == 4 || surf == 0x12 || surf == 0x21) {
+                if (surfShake < 0.1f) {
+                    surfShake = 0.2f;
+                }
+            } else if (surf == 2) {
+                if (surfShake < 0.05f) {
+                    surfShake = 0.1f;
+                }
+            }
+        }
+        m_afWheelSuspHeightsPrev[i] = m_afWheelSuspHeights[i];
+        m_afWheelSuspHeights[i] = 1.0f;
+    }
+
+    if ((suspShake > 0.0f || surfShake > 0.0f) && m_nEntityStatus == 0) {
+        f32 spSq = BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed);
+        if (spSq > 0.01f) {
+            f32 sp = BikeSqrtF(spSq);
+            if (suspShake > 0.0f) {
+                u8 freq = (u8)(s32)BikeMinF((suspShake * sp * 200.0f * 2000.0f) / m_fMass + 100.0f, 250.0f);
+                FUN_00283908(FUN_002852a8(0), (s16)(s32)((D_004CD110 * 20000.0f) / (f32)freq), freq);
+            } else {
+                u8 freq = (u8)(s32)BikeMinF((surfShake * sp * 200.0f * 2000.0f) / m_fMass + 40.0f, 150.0f);
+                FUN_00283908(FUN_002852a8(0), (s16)(s32)((D_004CD110 * 5000.0f) / (f32)freq), freq);
+            }
+        }
+    }
+
+    m_nFlags268 &= ~0x210ULL;
+
+    if (!(m_nFlags260 & 0x0020000000000000ULL)) {
+        FUN_00433eb0(this);
+    }
+
+    if (m_nPhysicalFlags & 0x0000000400000000ULL) {
+        FUN_00356288(0.0f, 0.0f, 0.0f, this);
+        m_vecMoveSpeed.x = 0.0f;    m_vecMoveSpeed.y = 0.0f;    m_vecMoveSpeed.z = 0.0f;
+        m_vecTurnSpeed.x = 0.0f;    m_vecTurnSpeed.y = 0.0f;    m_vecTurnSpeed.z = 0.0f;
+        m_vecMoveFriction.x = 0.0f; m_vecMoveFriction.y = 0.0f; m_vecMoveFriction.z = 0.0f;
+    } else if (!skipPhysics && ((acceleration == 0.0f && brake == 0.0f) || m_nEntityStatus == 5)) {
+        if (BikeAbsF(m_vecFrictionMoveSpeed.x) < 0.005f &&
+            BikeAbsF(m_vecFrictionMoveSpeed.y) < 0.005f &&
+            BikeAbsF(m_vecFrictionMoveSpeed.z) < 0.005f) {
+            FUN_00356288(0.0f, 0.0f, 0.0f, this);
+            m_vecMoveSpeed.z = 0.0f;
+        }
+    }
+
+    if (bBalancedByRider || (BikeFlags64() & 0x0000000300000000ULL)) {
+        f32 onSideness = BikeClampF(BikeDot(m_matrix.right, m_vecAvgSurfaceNormal), -1.0f, 1.0f);
+        CVectorPad worldCOM = BikeMul3x3(m_matrix, CentreOfMass());
+        if (bBalancedByRider) {
+            f32 mag = -0.07f * onSideness * m_fTurnMass * D_004CD110;
+            FUN_00347e78(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                         worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y, worldCOM.z + m_matrix.right.z, this);
+            BikeFlags64() &= ~0x0000000200000000ULL;
+        } else {
+            f32 mag = -0.1f * onSideness * m_fTurnMass * D_004CD110;
+            FUN_00347e78(mag * m_matrix.at.x, mag * m_matrix.at.y, mag * m_matrix.at.z,
+                         worldCOM.x + m_matrix.right.x, worldCOM.y + m_matrix.right.y, worldCOM.z + m_matrix.right.z, this);
+        }
+
+        if (m_nEntityStatus == 0) {
+            if (m_afWheelTimer[0] == 0.0f && m_afWheelTimer[1] == 0.0f && m_matrix.up.z > 0.0f &&
+                (m_afWheelTimer[2] != 0.0f || m_afWheelTimer[3] != 0.0f)) {
+                f32 wheelie = m_pBikeHandling->fWheelieAng - m_matrix.up.z;
+                if (wheelie > 0.15f) {
+                    wheelie = BikeMaxF(0.3f - wheelie, 0.0f);
+                } else if (wheelie < -0.08f) {
+                    wheelie = BikeMinF(-0.14f - wheelie, 0.0f);
+                }
+                f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
+                f32 stab = 0.5f * D_004CD110 * m_pBikeHandling->fWheelieStabMult * BikeMinF(spd, 0.1f) * wheelie * m_fTurnMass;
+                FUN_00347e78(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                             worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y, worldCOM.z + m_matrix.up.z, this);
+                f32 steer = 0.5f * D_004CD110 * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
+                FUN_00347e78(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                             worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y, worldCOM.z + m_matrix.up.z, this);
+            } else if (m_afWheelTimer[2] == 0.0f && m_afWheelTimer[3] == 0.0f && m_matrix.up.z < 0.0f &&
+                       (m_afWheelTimer[0] != 0.0f || m_afWheelTimer[1] != 0.0f)) {
+                f32 stoppie = m_pBikeHandling->fStoppieAng - m_matrix.up.z;
+                if (stoppie > 0.15f) {
+                    stoppie = BikeMaxF(0.3f - stoppie, 0.0f);
+                } else if (stoppie < -0.15f) {
+                    stoppie = BikeMinF(-0.3f - stoppie, 0.0f);
+                }
+                f32 spd = BikeSqrtF(BikeDot(m_vecFrictionMoveSpeed, m_vecFrictionMoveSpeed));
+                f32 stab = 0.5f * D_004CD110 * m_pBikeHandling->fStoppieStabMult * BikeMinF(spd, 0.1f) * stoppie * m_fTurnMass;
+                FUN_00347e78(stab * m_matrix.at.x, stab * m_matrix.at.y, stab * m_matrix.at.z,
+                             worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y, worldCOM.z + m_matrix.up.z, this);
+                f32 steer = 0.5f * BikeMinF(5.0f * spd, 1.0f) * D_004CD110 * m_fWheelAngle * m_pBikeHandling->fWheelieSteer * m_fTurnMass;
+                FUN_00347e78(steer * m_matrix.right.x, steer * m_matrix.right.y, steer * m_matrix.right.z,
+                             worldCOM.x + m_matrix.up.x, worldCOM.y + m_matrix.up.y, worldCOM.z + m_matrix.up.z, this);
+            }
+        }
+    }
+}
+
+extern "C" void FUN_00337208(CBike* self) {
+    self->ProcessControl();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00337208);
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_0033D380);
+#endif
 
 extern "C" void FUN_0033d548(CBike* self);
 

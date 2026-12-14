@@ -19,7 +19,7 @@ public:
     CVectorPad m_vecMoveFriction;               // 0x90
     CVectorPad m_vecTurnFriction;               // 0xA0
     CVectorPad m_vecMoveSpeedAvg;               // 0xB0
-    CVectorPad m_vecTurnSpeedAvg;               // 0xC0
+    CVectorPad m_vecTurnSpeedAvg;               // 0xC0 (CentreOfMass in VCS vehicles)
     f32 m_fMass;                                // 0xD0
     f32 m_fTurnMass;                            // 0xD4
     f32 m_fForceMultiplier;                     // 0xD8
@@ -33,10 +33,31 @@ public:
     f32 m_fBuoyancy;                            // 0x110 (init -1.0f in ctor!)
     u8 m_pad114[0x0C];                          // 0x114..0x11F
     CVectorPad m_vecCentreOfMass;               // 0x120
-    u64 m_nPhysicalFlags2;                      // 0x130?
+    union {
+        u64 m_nPhysicalFlags2;                  // 0x130?
+        struct {
+            u16 m_nPhysicalFlags130;            // 0x130..0x131
+            s16 m_nDamagePieceType;             // 0x132..0x133
+            u8 m_phys_unused2;                  // 0x134
+            u8 m_nStaticFrames;                 // 0x135
+            u8 m_nCollisionRecords;             // 0x136
+            u8 m_nSurfaceTouched;               // 0x137
+        };
+    };
     u8 m_nPad138[0x08];                         // 0x138..0x13F
-    CVectorPad m_vecFrictionMoveSpeed;          // 0x140..0x14F
-    u8 m_nPad150[0x10];                         // 0x150..0x15F
+    CVectorPad m_vecFrictionMoveSpeed;          // 0x140..0x14F (linear move speed in VCS)
+    union {
+        u8 m_nPad150[0x10];                     // 0x150..0x15F
+        struct {
+            CEntity* m_pDamageEntity;           // 0x150..0x153
+            u8 m_nZoneLevel;                    // 0x154
+            u8 m_pad155[3];                     // 0x155..0x157
+            f32 m_fPercentSubmerged;            // 0x158..0x15B
+            u8 m_pad15C[4];                     // 0x15C..0x15F
+        };
+    };
+
+    inline CVectorPad& CentreOfMass() { return m_vecTurnSpeedAvg; }
 
     CPhysical() __asm__("FUN_00346d08");
 };
