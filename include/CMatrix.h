@@ -14,6 +14,34 @@ struct CMatrix {
     CVectorPad at;    // 0x20..0x2F
     CVectorPad pos;   // 0x30..0x3F
 
+    inline void SetRotateXOnly(f32 angle) {
+        f32 c = FUN_0044a0e0(angle);
+        f32 s = FUN_0044a2d0(angle);
+        right.x = 1.0f;
+        right.y = 0.0f;
+        right.z = 0.0f;
+        up.x = 0.0f;
+        up.y = c;
+        up.z = s;
+        at.x = 0.0f;
+        at.y = -s;
+        at.z = c;
+    }
+
+    inline void SetRotateYOnly(f32 angle) {
+        f32 c = FUN_0044a0e0(angle);
+        f32 s = FUN_0044a2d0(angle);
+        right.x = c;
+        right.y = 0.0f;
+        right.z = -s;
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        at.x = s;
+        at.y = 0.0f;
+        at.z = c;
+    }
+
     inline void SetRotateZOnly(f32 angle) {
         f32 c = FUN_0044a0e0(angle);
         f32 s = FUN_0044a2d0(angle);
@@ -28,11 +56,43 @@ struct CMatrix {
         at.z = 1.0f;
     }
 
+    inline void SetRotateX(f32 angle) {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        SetRotateXOnly(angle);
+    }
+
+    inline void SetRotateY(f32 angle) {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        SetRotateYOnly(angle);
+    }
+
     inline void SetRotateZ(f32 angle) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
         SetRotateZOnly(angle);
+    }
+
+    inline CVectorPad& GetPosition() {
+        return pos;
+    }
+
+    inline void Translate(f32 x, f32 y, f32 z) {
+        pos.x += x;
+        pos.y += y;
+        pos.z += z;
+    }
+
+    inline void Translate(const CVectorPad& trans) {
+        Translate(trans.x, trans.y, trans.z);
+    }
+
+    inline void Translate(const CVector& trans) {
+        Translate(trans.x, trans.y, trans.z);
     }
 };
 

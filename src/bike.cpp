@@ -405,8 +405,72 @@ extern "C" bool func_00336168(CBike* self, s32 nodeIdx) {
     return self->m_aBikeNodes[nodeIdx] != NULL;
 }
 
+#ifdef NON_MATCHING
+struct CMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline CMatrixAttached(CMatrix* mat, bool owner = false) {
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        right.x = m_pMatrix->right.x;
+        right.y = m_pMatrix->right.y;
+        right.z = m_pMatrix->right.z;
+        up.x = m_pMatrix->up.x;
+        up.y = m_pMatrix->up.y;
+        up.z = m_pMatrix->up.z;
+        at.x = m_pMatrix->at.x;
+        at.y = m_pMatrix->at.y;
+        at.z = m_pMatrix->at.z;
+        pos.x = m_pMatrix->pos.x;
+        pos.y = m_pMatrix->pos.y;
+        pos.z = m_pMatrix->pos.z;
+    }
+
+    inline ~CMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = right.x;
+            m_pMatrix->right.y = right.y;
+            m_pMatrix->right.z = right.z;
+            m_pMatrix->up.x = up.x;
+            m_pMatrix->up.y = up.y;
+            m_pMatrix->up.z = up.z;
+            m_pMatrix->at.x = at.x;
+            m_pMatrix->at.y = at.y;
+            m_pMatrix->at.z = at.z;
+            m_pMatrix->pos.x = pos.x;
+            m_pMatrix->pos.y = pos.y;
+            m_pMatrix->pos.z = pos.z;
+        }
+    }
+};
+
+// Logic-verified against SLUS_215.90
+void CBike::SetComponentRotation(s32 component, CVector rotation) {
+    CMatrixAttached mat((CMatrix*)((u8*)m_aBikeNodes[component] + 0x10));
+    CVectorPad pos = mat.GetPosition();
+    mat.SetRotateX(rotation.x * 0.017453294f);
+    mat.SetRotateY(rotation.y * 0.017453294f);
+    mat.SetRotateZ(rotation.z * 0.017453294f);
+    mat.Translate(pos);
+    mat.UpdateRW();
+}
+
+extern "C" void FUN_00336180(CBike* self, s32 component, CVector* rotation) {
+    self->SetComponentRotation(component, *rotation);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_00336180);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/bike", func_00336448);
 

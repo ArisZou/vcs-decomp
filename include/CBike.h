@@ -49,6 +49,8 @@ public:
     u8 m_pad67C[0x18];              // 0x67C..0x693
     void* m_aBikeNodes[10];         // 0x694..0x6BB
     u32 m_nUnk6BC;                  // 0x6BC
+
+    void SetComponentRotation(s32 component, CVector rotation);
 }; // 0x6C0 bytes
 
 #endif /* CBIKE_H */
