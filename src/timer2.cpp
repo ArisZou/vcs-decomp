@@ -1,6 +1,7 @@
 #include "common.h"
 #include "timer2.h"
 #include "misc_00408380.h"
+#include "CMatrix.h"
 
 extern "C" {
     extern u32 D_004882A0;
@@ -10,7 +11,9 @@ extern "C" {
     extern s32 D_004882B0;
     extern u32 D_004882B4;
     extern s32 D_004882B8;
+    extern f32 D_004882C0[];
     extern f32 D_004882C4;
+    extern f32 D_004882C8[];
     extern f32 D_004882CC;
     extern s32 D_004882D0;
     extern s32 D_00488300[2];
@@ -43,6 +46,7 @@ extern "C" {
     extern GsBuffer00520F90 D_00520F90;
     extern Timer2GsRegPair D_00729510[];
     extern u8 D_00742AD0[];
+    extern f32 D_00742AC0[4];
     extern u64 D_00742B50[2];
     extern u8 D_004947B0[];
     extern u8 D_00494A70[];
@@ -54,7 +58,8 @@ extern "C" {
     extern Timer2CtrlBlock D_00742AE0;
     extern Timer2RegBlock D_00742B10;
 
-    void FUN_001aa998(void* p);
+    void* FUN_001aa998(void* dst, const void* src);
+    void FUN_001aa9c0(void* out, const void* a, const void* b);
     void FUN_002f4ef8(u32 *node, u32 *link);
     void FUN_002f53d8(Timer2Pair32* p1, Timer2Pair32* p2, Timer2Pair32* p3, Timer2Pair32* p4);
     void FUN_002f5520(void);
@@ -130,7 +135,11 @@ extern "C" {
     extern u8 D_002D21F0[];
     extern u8 D_002D22C8[];
     extern u8 D_002D22D8[];
+    extern u8 D_005208A0[];
     extern u8 D_00520A00[];
+    void* FUN_003f9e48(void* self);
+    void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const void* rect);
+    void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
 }
 
 #ifdef NON_MATCHING
@@ -227,7 +236,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5520);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (unused parameter move diff only)
 void FUN_002f5560(s32 v) {
-    FUN_001aa998(D_00520860);
+    FUN_001aa998(D_00520860, (const void*)v);
     D_004882B8 = 0;
     D_004882A0 |= 0x200;
     D_004882D4 |= 4;
@@ -241,7 +250,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5560);
 void FUN_002f55b0(void* p) {
     if ((s32)p != D_004882B8) {
         D_004882B8 = (s32)p;
-        FUN_001aa998(D_00520860);
+        FUN_001aa998(D_00520860, p);
         D_004882A0 |= 0x200;
         D_004882D4 |= 4;
     }
@@ -743,7 +752,40 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7908);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7b30);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f7d58(void* packet) {
+    FUN_002f8710();
+    if (D_00488308 != 0) {
+        s32 count = D_00488308;
+        s32 qwords = count + 2;
+        u64* cur = (u64*)D_00520F90.unk18;
+        u32 avail = FUN_00478628(&D_00520F90);
+        u64* pkt = NULL;
+        if (avail >= (u32)(qwords * 16)) {
+            D_00520F90.unk18 += qwords * 16;
+            pkt = cur;
+        }
+        ((u32*)pkt)[2] = 0x10000000;
+        ((u32*)pkt)[3] = (u32)(count + 1) | 0x51000000;
+        pkt[0] = (u64)(u32)((count + 1) | 0x10000000);
+        pkt[3] = 0xE;
+        pkt[2] = (u64)(u32)D_00488308 | 0x1000000000008000ULL;
+        for (u32 i = 0; i < (u32)D_00488308; i++) {
+            pkt[4 + i * 2] = D_00729510[i].val;
+            pkt[5 + i * 2] = D_00729510[i].reg;
+        }
+        D_00488308 = 0;
+    }
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = ((u64)(u32)packet << 32) | 0x50000000ULL;
+    D_00520F90.unk18 = (u32)p;
+    *p++ = 0;
+    D_00520F90.unk18 = (u32)p;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7d58);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7eb0);
 
@@ -801,7 +843,34 @@ void FUN_002f9ce8(void) {
 }
 __asm__("nop\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f9d20(void) {
+    CMatrix mat1;
+    CMatrix mat2;
+    CMatrix mat3;
+    CMatrix mat4;
+
+    FUN_003f9e48(&mat1);
+    FUN_003f9e48(&mat2);
+    FUN_003fa060(D_00742AC0[2], D_00742AC0[3], D_00742AC0[0], D_00742AC0[1], &mat1);
+    f32 scale = (f32)((1 << (D_004CD578 & 0x1F)) - 1);
+    FUN_003f9fa0(
+        -D_004882C0[D_004882D0] * scale + scale,
+        -D_004882C8[D_004882D0] * scale + scale,
+        0.0f,
+        0.0f,
+        &mat2,
+        D_00742AD0);
+    FUN_001aa9c0(&mat4, &mat2, &mat1);
+    FUN_001aa9c0(&mat3, &mat4, D_005208A0);
+    FUN_001aa998(D_00520A00, &mat3);
+    FUN_001aa9c0(&mat3, &mat2, &mat1);
+    FUN_001aa998(&D_00520A40, &mat3);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9d20);
+#endif
 
 extern "C" {
 void FUN_002f9e68(void) {
@@ -847,7 +916,39 @@ void FUN_002f9f58(f32 x) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9f58);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f9fa0(f32 x, f32 y, f32 z) {
+    FUN_002f8710();
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = 0x10000003ULL;
+    D_00520F90.unk18 = (u32)p;
+    *p++ = 0x6C02800000000000ULL;
+    D_00520F90.unk18 = (u32)p;
+    f32* out = NULL;
+    if (FUN_00478628(&D_00520F90) >= 0x30) {
+        D_00520F90.unk18 += 0x30;
+        out = (f32*)p;
+    }
+    out[7] = 1.0f;
+    out[3] = 1.0f;
+    f32 sx = (x - -x) / 65535.0f;
+    f32 sy = (y - -y) / 65535.0f;
+    f32 sz = (z - -z) / 65535.0f;
+    out[0] = sx;
+    out[1] = sy;
+    out[2] = sz;
+    out[4] = -x - sx * -32768.0f;
+    out[5] = -y - sy * -32768.0f;
+    out[6] = -z - sz * -32768.0f;
+    ((u32*)out)[8] = 0;
+    ((u32*)out)[9] = 0;
+    ((u32*)out)[10] = 0;
+    ((u32*)out)[11] = 0x14000000;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9fa0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002FA0F8);
 
