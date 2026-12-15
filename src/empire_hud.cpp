@@ -1,5 +1,8 @@
 #include "common.h"
 #include "CEmpireHud.h"
+#include "CObject.h"
+#include "CModelInfo.h"
+#include "CCollision.h"
 
 extern "C" void FUN_001068b0(CEmpireHudList* self);
 
@@ -267,7 +270,101 @@ extern "C" void FUN_00103c18(CEmpireHudObject* self) {
 extern "C" void func_00103C40(void) {
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+static inline void RotateEmpireHudFrame(CObjectPlaceable& mat, CEmpireHudFrame* frame, f32 angle) {
+    if (frame != NULL) {
+        if (mat.m_pMatrix != NULL && mat.m_bOwnsMatrix) {
+            FUN_002c04c8(mat.m_pMatrix);
+        }
+        mat.m_bOwnsMatrix = 0;
+        mat.m_matrix = frame->m_matrix;
+        mat.m_pMatrix = &frame->m_matrix;
+        CVectorPad savedPos = mat.m_matrix.pos;
+        mat.m_matrix.SetRotate(angle, 0.0f, 0.0f);
+        mat.m_matrix.pos = savedPos;
+        if (mat.m_pMatrix != NULL) {
+            *mat.m_pMatrix = mat.m_matrix;
+        }
+    }
+}
+
+extern "C" void FUN_00103c48(CEmpireHudObject* self) {
+    CPhysical* phys = (CPhysical*)self;
+    CEmpireHudNetObject* netObj = self->m_pNetObj;
+
+    CNetMarkerId markerId = netObj->m_markerId0A;
+    markerId.m_nSeq -= D_006EDF24;
+    CEmpireHudNetState* state = (CEmpireHudNetState*)FUN_0038e9f8(netObj, &markerId, NULL);
+
+    netObj = self->m_pNetObj;
+
+    CObjectPlaceable mat;
+    mat.m_bOwnsMatrix = 0;
+    mat.m_pMatrix = NULL;
+
+    s32 modelIndex = phys->m_nModelIndex;
+    CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[modelIndex];
+    CColModel* colModel = mi->GetColModel();
+    CVehicleModelInfo* vehMi = (modelIndex < CModelInfo::ms_numModelInfos) ? (CVehicleModelInfo*)mi : NULL;
+
+    CColLine* lines = (CColLine*)colModel->m_pLines;
+
+    f32 suspMin0 = 1.0f - netObj->m_fUnkB8 / netObj->m_fUnkA8;
+    f32 susp0 = (state->m_afUnk118[1] < state->m_afUnk118[0]) ? state->m_afUnk118[1] : state->m_afUnk118[0];
+    f32 comp0 = (susp0 - suspMin0) / (1.0f - suspMin0);
+    f32 z0 = lines[0].m_vecStart.z;
+    if (comp0 > 0.0f) {
+        z0 -= comp0 * netObj->m_fUnkB8;
+    }
+    state->m_afUnkF8[0] += (z0 - state->m_afUnkF8[0]) * 0.75f;
+
+    f32 suspMin1 = 1.0f - netObj->m_fUnkC0 / netObj->m_fUnkB0;
+    f32 susp1 = (state->m_afUnk118[3] < state->m_afUnk118[2]) ? state->m_afUnk118[3] : state->m_afUnk118[2];
+    f32 comp1 = (susp1 - suspMin1) / (1.0f - suspMin1);
+    f32 z1 = lines[2].m_vecStart.z;
+    if (comp1 > 0.0f) {
+        z1 -= comp1 * netObj->m_fUnkC0;
+    }
+    state->m_afUnkF8[1] += (z1 - state->m_afUnkF8[1]) * 0.75f;
+
+    f32 s = -FUN_0044a2d0(state->m_fSteerAngle);
+    f32 c = FUN_0044a0e0(state->m_fSteerAngle);
+
+    CVectorPad wheelDir;
+    wheelDir.x = phys->m_matrix.right.x * s + phys->m_matrix.up.x * c;
+    wheelDir.y = phys->m_matrix.right.y * s + phys->m_matrix.up.y * c;
+    wheelDir.z = phys->m_matrix.right.z * s + phys->m_matrix.up.z * c;
+
+    if (state->m_aUnkD1[0] > 0 || state->m_aUnkD1[1] > 0) {
+        CVector wheelOffset;
+        wheelOffset.x = 0.0f;
+        wheelOffset.y = (lines[0].m_vecStart.y + lines[1].m_vecStart.y) * 0.5f;
+        f32 minF8 = (netObj->m_aUnkF8[1] < netObj->m_aUnkF8[0]) ? netObj->m_aUnkF8[1] : netObj->m_aUnkF8[0];
+        wheelOffset.z = (lines[0].m_vecStart.z - minF8 * netObj->m_fUnkB8) - vehMi->m_wheelScale * 0.5f;
+
+        CVectorPad velSum;
+        velSum.x = phys->m_vecMoveSpeed.x + phys->m_vecMoveFriction.x;
+        velSum.y = phys->m_vecMoveSpeed.y + phys->m_vecMoveFriction.y;
+        velSum.z = phys->m_vecMoveSpeed.z + phys->m_vecMoveFriction.z;
+
+        CVectorPad ptVel;
+        ptVel.x = (velSum.y * wheelOffset.z - velSum.z * wheelOffset.y) + phys->m_vecFrictionMoveSpeed.x + phys->m_vecTurnSpeed.x;
+        ptVel.y = (-velSum.x * wheelOffset.z) + phys->m_vecFrictionMoveSpeed.y + phys->m_vecTurnSpeed.y;
+        ptVel.z = (velSum.x * wheelOffset.y) + phys->m_vecFrictionMoveSpeed.z + phys->m_vecTurnSpeed.z;
+
+        f32 wheelRot = FUN_003e6b68(vehMi->m_wheelScale * 0.5f, 0, &wheelDir.x, &ptVel.x);
+        state->m_afUnk108[0] = wheelRot;
+        state->m_afUnkE8[0] += wheelRot * D_004CD110;
+    }
+
+    RotateEmpireHudFrame(mat, netObj->m_pFrameEC, state->m_aUnk2A0[2]);
+    RotateEmpireHudFrame(mat, netObj->m_pFrameF0, state->m_aUnk2A0[0]);
+    RotateEmpireHudFrame(mat, netObj->m_pFrameF4, state->m_aUnk2A0[1]);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103c48);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -575,7 +672,51 @@ extern "C" s32 FUN_001052d8(CEmpireHudList* self, u32 index, const CEmpireHudStr
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001052d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_001059b0(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s8 count29, s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    EmpireHudEntry* entry = self->Vec()->At(index);
+
+    EmpireHudSubEntry sub;
+    sub.m_nUnk00 = 0;
+    sub.m_pStr04 = (void*)D_004CD030;
+    sub.m_nId = 0;
+    sub.m_nUnk0C = 0;
+    sub.m_nUnk10 = 0;
+    sub.m_nUnk14 = 0;
+    sub.m_nUnk18 = 1;
+    sub.m_fUnk1C = 1.0f;
+    FUN_00470e40(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
+    sub.m_nUnk24 = 0;
+    FUN_00470e40(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
+    sub.m_nCount29 = 0;
+    sub.m_nUnk2C = 0;
+    sub.m_nUnk30 = 0;
+    sub.m_nUnk32 = 0;
+
+    sub.m_nId = self->m_nUnk1C++;
+    sub.m_nCount29 = count29;
+    sub.m_aUnk34[0] = a0;
+    sub.m_aUnk34[1] = a1;
+    sub.m_aUnk34[2] = a2;
+    sub.m_aUnk34[3] = a3;
+    sub.m_aUnk34[4] = a4;
+    sub.m_aUnk34[5] = a5;
+    FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
+    sub.m_nUnk0C = x;
+    sub.m_nUnk10 = y;
+
+    entry->PushBackSub(sub);
+
+    s32 id = sub.m_nId;
+    if (sub.m_pStr04 != (void*)D_004CD030) {
+        FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
+    }
+    return id;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001059b0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90

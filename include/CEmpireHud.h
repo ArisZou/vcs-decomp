@@ -5,6 +5,7 @@
 #include "CRect.h"
 #include "CRGBA.h"
 #include "C3dMarkers.h"
+#include "CMatrix.h"
 
 class CEmpireHudObject;
 class CEmpireHudNetObject;
@@ -25,6 +26,8 @@ extern "C" {
     extern u8 D_007094E8[];
     extern u8 D_0051F420[];
     extern u8* D_006EDF34;
+    extern s16 D_006EDF24;
+    extern f32 D_004CD110;
     extern u8 D_004CD030[];
     extern const char D_00499148[];
     extern const char D_00499150[];
@@ -106,6 +109,7 @@ extern "C" {
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
     void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
     void FUN_003e0b10(CRect* r, CRGBA* col, s32 bScale);
+    f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b);
 }
 
 struct EmpireHudSubEntry {
@@ -161,6 +165,56 @@ struct EmpireHudEntry {
     EmpireHudSubEntry* m_pSubEnd;   // 0x24
     s32 m_nUnk28;
     EmpireHudSubEntry* m_pSubCap;   // 0x2C
+
+    inline void PushBackSub(const EmpireHudSubEntry& sub) {
+        if (m_pSubEnd == m_pSubCap) {
+            u32 oldSize = (u32)(m_pSubEnd - m_pSubBegin);
+            u32 grow = oldSize != 0 ? oldSize : 1;
+            u32 newCap = oldSize + grow;
+            EmpireHudSubEntry* newBuf;
+            if (newCap == 0) {
+                newBuf = NULL;
+            } else {
+                u32 bytes = newCap * sizeof(EmpireHudSubEntry);
+                if (bytes < 0x101) {
+                    newBuf = (EmpireHudSubEntry*)FUN_0046fc98(bytes);
+                } else {
+                    newBuf = (EmpireHudSubEntry*)FUN_002bd148(bytes);
+                }
+            }
+            EmpireHudSubEntry* newEnd = newBuf;
+            for (EmpireHudSubEntry* p = m_pSubBegin; p != m_pSubEnd; p++, newEnd++) {
+                if (newEnd != NULL) {
+                    newEnd->CopyFrom(*p);
+                }
+            }
+            if (newEnd != NULL) {
+                newEnd->CopyFrom(sub);
+            }
+            newEnd++;
+            for (EmpireHudSubEntry* p = m_pSubBegin; p != m_pSubEnd; p++) {
+                if (p->m_pStr04 != (void*)D_004CD030) {
+                    FUN_002bc9f8(FUN_002bb658(), p->m_pStr04);
+                }
+            }
+            if (m_pSubBegin != NULL) {
+                u32 oldBytes = (u32)(m_pSubCap - m_pSubBegin) * sizeof(EmpireHudSubEntry);
+                if (oldBytes < 0x101) {
+                    FUN_0046fcf0(m_pSubBegin, oldBytes);
+                } else {
+                    FUN_002bd1a8(m_pSubBegin);
+                }
+            }
+            m_pSubBegin = newBuf;
+            m_pSubEnd = newEnd;
+            m_pSubCap = newBuf + newCap;
+        } else {
+            if (m_pSubEnd != NULL) {
+                m_pSubEnd->CopyFrom(sub);
+            }
+            m_pSubEnd++;
+        }
+    }
 };
 
 struct EmpireHudFindResult {
@@ -265,6 +319,11 @@ struct CEmpireHudUnk88 {
     s16 m_nUnk56;
 };
 
+struct CEmpireHudFrame {
+    u8 m_pad00[0x10];
+    CMatrix m_matrix;           // 0x10..0x4F
+};
+
 class CEmpireHudObject {
 public:
     u8 m_pad00[0x5C];
@@ -273,7 +332,9 @@ public:
     CEmpireHudUnk88* m_pUnk88;
     u8 m_pad8C[0xD0 - 0x8C];
     u32 m_aUnkD0[10];
-    u8 m_padF8[0x17C - 0xF8];
+    u8 m_padF8[0x160 - 0xF8];
+    CEmpireHudNetObject* m_pNetObj; // 0x160
+    u8 m_pad164[0x17C - 0x164];
     s32 m_nType;
 };
 
@@ -305,7 +366,18 @@ public:
     CEmpireHudObject* m_pHudObject; // 0x88
     u8 m_pad8C[4];
     u64 m_nUnk90;               // 0x90
-    u8 m_pad98[0xF8 - 0x98];
+    u8 m_pad98[0xA8 - 0x98];
+    f32 m_fUnkA8;               // 0xA8
+    u8 m_padAC[4];
+    f32 m_fUnkB0;               // 0xB0
+    u8 m_padB4[4];
+    f32 m_fUnkB8;               // 0xB8
+    u8 m_padBC[4];
+    f32 m_fUnkC0;               // 0xC0
+    u8 m_padC4[0xEC - 0xC4];
+    CEmpireHudFrame* m_pFrameEC; // 0xEC
+    CEmpireHudFrame* m_pFrameF0; // 0xF0
+    CEmpireHudFrame* m_pFrameF4; // 0xF4
     f32 m_aUnkF8[4];            // 0xF8..0x107
 };
 
@@ -336,15 +408,29 @@ struct CEmpireHudNetSource {
 struct CEmpireHudNetState {
     u32 m_nUnk00;               // 0x00
     void* m_pVtable;            // 0x04
-    u8 m_pad08[0xD1 - 0x08];
+    u8 m_pad08[0xB4 - 0x08];
+    f32 m_fSteerAngle;          // 0xB4
+    u8 m_padB8[0xD1 - 0xB8];
     u8 m_aUnkD1[4];             // 0xD1..0xD4
     u8 m_padD5[3];
     u32 m_aUnkD8[2];            // 0xD8..0xDF
     u8 m_padE0[8];
-    u8 m_aUnkE8[0x10];          // 0xE8..0xF7
-    u8 m_aUnkF8[0x10];          // 0xF8..0x107
-    u8 m_aUnk108[0x10];         // 0x108..0x117
-    u8 m_aUnk118[0x18];         // 0x118..0x12F
+    union {
+        u8 m_aUnkE8[0x10];      // 0xE8..0xF7
+        f32 m_afUnkE8[4];
+    };
+    union {
+        u8 m_aUnkF8[0x10];      // 0xF8..0x107
+        f32 m_afUnkF8[4];
+    };
+    union {
+        u8 m_aUnk108[0x10];     // 0x108..0x117
+        f32 m_afUnk108[4];
+    };
+    union {
+        u8 m_aUnk118[0x18];     // 0x118..0x12F
+        f32 m_afUnk118[6];
+    };
     u8 m_aUnk130[4][0x40];      // 0x130..0x22F
     u32 m_aUnk230[2];           // 0x230..0x237
     u8 m_pad238[0x2A0 - 0x238];
