@@ -70,7 +70,9 @@ struct cAudioScriptObject {
 }; // 0x30 bytes
 
 struct cAudioManager {
-    u8 pad00[0x04];
+    u8 m_bIsInitialised;          // 0x00
+    u8 m_bIsSurround;             // 0x01
+    u8 pad02[0x02];               // 0x02..0x03
     u8 m_nActiveSamples;          // 0x04
     u8 pad05[0x2B];               // 0x05..0x2F
     tSound m_sQueueSample;        // 0x30..0x8F
@@ -90,6 +92,8 @@ struct cAudioManager {
     u32 m_FrameCounter;           // 0x7908
 
     void DoPoliceRadioCrackle();
+    void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
+    void ResetPoliceRadio();
     void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
     s32 ProcessVehicleEngine(cVehicleParams& params);
     s32 ProcessReverseGear(cVehicleParams& params);

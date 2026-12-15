@@ -4,6 +4,7 @@
 #include "CCutsceneMgr.h"
 #include "CInstanceList.h"
 #include "cAudioManager.h"
+#include "CPad.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -14,6 +15,12 @@ extern "C" {
     extern s32 D_00514508;
     extern u8 D_00487A40;
     extern u8 D_00487A41;
+    extern u8 D_00487A42;
+    extern u8 D_00487A43;
+    extern u32 D_00489EB4;
+    extern u32 D_004901A0;
+    extern s32 D_00487A4C;
+    extern s32 D_00487A50;
 
     extern void* D_0048F374;
     extern void* D_0048A2A0;
@@ -73,6 +80,10 @@ extern "C" {
 
     extern u8 D_004CDA08[];
     u32 FUN_0010df48(void*, s32);
+    u8 FUN_0010e1c8(void*, u32);
+    void FUN_0010e258(void*, s32);
+    void FUN_00477660(void);
+    s32 FUN_0022c180(u32);
     void FUN_001cefb0(void*);
     void FUN_001cefd0(void*, s32);
     void FUN_002bd1a8(void*);
@@ -161,7 +172,33 @@ void FUN_0027f1e8(u8* p) {
     } while (i < 0x14);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::ResetPoliceRadio() {
+    if (m_bIsInitialised != 0) {
+        if (m_bIsSurround == 0) {
+            if (FUN_0010e1c8(D_004CDA08, 0x25) != 0) {
+                FUN_0010e258(D_004CDA08, 0x25);
+            }
+        } else {
+            if (FUN_0010e1c8(D_004CDA08, 0x12) != 0) {
+                FUN_0010e258(D_004CDA08, 0x12);
+            }
+        }
+        InitialisePoliceRadio();
+        D_00514504 = D_00481910 + 0x1752;
+        D_00487A42 = 0;
+        D_00487A43 = 0;
+        D_00514508 = D_00514504;
+    }
+}
+
+extern "C" void FUN_0027f260(cAudioManager* self) {
+    self->ResetPoliceRadio();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f260);
+#endif
 
 u8 FUN_0027f320(void) {
     return D_00487A41;
@@ -568,7 +605,28 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002818f0);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00281B60);
 
+#ifdef NON_MATCHING
+#define SHOW_CHEAT_MSG(key) \
+    do { \
+        if (D_0048F374 == NULL) { \
+            FUN_00470cf8(); \
+        } \
+        if (D_0048A2A0 == NULL) { \
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        } \
+        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+    } while (0)
+
+// Logic-verified against SLUS_215.90
+void FUN_00281b70(void) {
+    SHOW_CHEAT_MSG(D_004B0A50);
+    D_00487A54 = 1;
+    D_00489EB4 ^= 1;
+    D_004CD43C += 1000;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281b70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281c20);
 
@@ -870,4 +928,30 @@ void FUN_00283608(void) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283608);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CPad::Initialise(void) {
+    if (D_004901A0 == 0) {
+        FUN_00477660();
+    }
+    FUN_0022c180(D_004901A0);
+    for (s32 i = 0; i < 2; i++) {
+        Pads[i].Clear(1);
+        Pads[i].Mode = 2;
+        bInvertLook4Pad = 0;
+    }
+    bObsoleteControllerMessage = 0;
+    bDisplayNoControllerMessage = 0;
+    bOldDisplayNoControllerMessage = 0;
+    D_00487A50 = 0;
+    D_00487A4C = 0;
+    GetPad(0)->m_fSensitivityY = 0.5f;
+    GetPad(0)->m_fSensitivityX = 1.05f;
+}
+
+extern "C" void FUN_002836b0(void) {
+    CPad::Initialise();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002836b0);
+#endif
