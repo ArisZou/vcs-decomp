@@ -1,5 +1,7 @@
 #include "common.h"
 #include "CPool.h"
+#include "CCutsceneMgr.h"
+#include "CInstanceList.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -61,6 +63,21 @@ extern "C" {
     void FUN_003e4238(s32);
     void FUN_001d7940(f32, u8*, s32, s32, s32, s32, s32);
     void FUN_00281358(void);
+
+    extern u8 D_00490660[];
+    extern u8 D_00490670[];
+    extern u8 D_0048F098[];
+    extern CCutsceneMgr* D_0048F820;
+
+    void FUN_001cefd0(void*, s32);
+    void FUN_002bd1a8(void*);
+    void FUN_00281100(CInstanceNode*, void*);
+    void FUN_00281180(CInstanceNode*, void*);
+    void FUN_002e6218(void*);
+
+    void FUN_002800c0(CCutsceneMgr*, u32);
+    CInstanceNode* FUN_00281288(CInstanceNode*, CInstanceNode*);
+    void* FUN_00281300(CInstanceNode*);
 
     void FUN_0027f1b0(void);
     void FUN_0027f1e8(u8*);
@@ -289,7 +306,21 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00280018);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280028);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002800c0(CCutsceneMgr* mgr, u32 flags) {
+    mgr->m_vtable = D_00490660;
+    FUN_001cefd0(mgr->m_animGroup, 2);
+    mgr->m_vtable = D_00490670;
+    D_0048F820 = NULL;
+    mgr->m_vtable = D_0048F098;
+    if ((flags & 1) != 0) {
+        FUN_002bd1a8(mgr);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002800c0);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00280138(u8* p, s32 v) {
@@ -393,9 +424,32 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281200);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281208);
 
+#ifdef NON_MATCHING
+CInstanceNode* FUN_00281288(CInstanceNode* dst, CInstanceNode* src) {
+    dst->m_fTheta = src->m_fTheta;
+    dst->m_fInvSin = src->m_fInvSin;
+    dst->m_nFrameA = src->m_nFrameA;
+    dst->m_nFrameB = src->m_nFrameB;
+    dst->m_fRemainingTime = src->m_fRemainingTime;
+    dst->m_pParent = src->m_pParent;
+    FUN_00281100(dst, src->m_pObjectDay);
+    FUN_00281180(dst, src->m_pObjectNight);
+    return dst;
+}
+
+void* FUN_00281300(CInstanceNode* node) {
+    if (*(s8*)((u8*)node->m_pParent + 9) < 0) {
+        FUN_002e6218(&node->m_pObjectNight);
+        return node->m_pObjectNight;
+    }
+    FUN_002e6218(&node->m_pObjectDay);
+    return node->m_pObjectDay;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281288);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281300);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00281350);
 

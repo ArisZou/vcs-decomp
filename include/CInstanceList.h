@@ -4,7 +4,11 @@
 #include "common.h"
 
 struct CInstanceNode {
-    u8    m_pad0[0x14];     // 0x00
+    f32   m_fTheta;         // 0x00
+    f32   m_fInvSin;        // 0x04
+    s32   m_nFrameA;        // 0x08
+    s32   m_nFrameB;        // 0x0C
+    f32   m_fRemainingTime; // 0x10
     void* m_pObjectDay;     // 0x14
     void* m_pParent;        // 0x18
     void* m_pObjectNight;   // 0x1C
