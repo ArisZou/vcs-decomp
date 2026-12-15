@@ -21,7 +21,8 @@ struct CPad {
     s16 Mode;                     // 0x92
     u8 pad94[0x02];               // 0x94..0x95
     u16 DisablePlayerControls;    // 0x96..0x97
-    u8 pad98[0xCC - 0x98];        // 0x98..0xCB
+    u8 bApplyBrakes;              // 0x98
+    u8 pad99[0xCC - 0x99];        // 0x99..0xCB
     f32 m_fSensitivityX;          // 0xCC (default 1.05f)
     f32 m_fSensitivityY;          // 0xD0 (default 0.5f)
 
@@ -35,6 +36,11 @@ struct CPad {
     static void Initialise(void);
     static CPad* GetPad(s32 padNumber) __asm__("FUN_002852a8");
     void Clear(s32 bResetPlayerControls) __asm__("FUN_002837f0");
+    s32 GetSteeringLeftRight(void) __asm__("FUN_002852c0");
+    s32 GetHandBrake(void) __asm__("FUN_00285fa0");
+    s16 GetBrake(void) __asm__("FUN_00286030");
+    s32 GetExitVehicle(void) __asm__("FUN_002860b0");
+    s16 GetAccelerate(void) __asm__("FUN_002861d0");
 };
 
 #endif

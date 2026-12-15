@@ -147,7 +147,9 @@ public:
         struct {
             u64 m_nFlags260Pad0_44 : 45;
             u64 m_bUnk45 : 1;        // 0x260 bit 45
-            u64 m_nFlags260Pad46_61 : 16;
+            u64 m_nFlags260Pad46_51 : 6;
+            u64 m_bComedyControls : 1; // 0x260 bit 52
+            u64 m_nFlags260Pad53_61 : 9;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
             u64 m_bUsingSpecialColModel : 1; // 0x260 bit 63
         };
@@ -191,7 +193,14 @@ public:
     u8 m_pad2BA[0x04];              // 0x2BA..0x2BD
     u8 m_nUnk2BE;                   // 0x2BE
     u8 m_nUnk2BF;                   // 0x2BF
-    u64 m_nFlags2C0;                // 0x2C0
+    union {
+        u64 m_nFlags2C0;                // 0x2C0
+        struct {
+            u8 m_pad2C0[3];             // 0x2C0..0x2C2
+            u8 m_nComedyControlState;   // 0x2C3
+            u32 m_pad2C4;               // 0x2C4..0x2C7
+        };
+    };
     u8 m_pad2C8[0x04];              // 0x2C8..0x2CB
     u16* m_pUnk2CC;                 // 0x2CC
     u8 m_pad2D0[0x80];              // 0x2D0..0x34F
@@ -201,7 +210,11 @@ public:
         s32 m_vehType;              // 0x354
     };
     u32 m_nUnk358;                  // 0x358
-    u8 m_pad35C[0x28];              // 0x35C..0x383
+    union {
+        u32 m_nUnk35C;              // 0x35C..0x35F
+        u32 m_bSuperBrake;          // 0x35C..0x35F
+    };
+    u8 m_pad360[0x24];              // 0x360..0x383
     void* m_pDriver;                // 0x384
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
@@ -239,7 +252,10 @@ public:
     f32 m_aWheelSkidUnk[3];         // 0x6FC..0x707
     u64 m_nAutomobileFlags;         // 0x708..0x70F
     u32 m_nUnk710;                  // 0x710
-    u16 m_nUnk714;                  // 0x714
+    union {
+        u16 m_nUnk714;              // 0x714
+        u16 m_doingBurnout;         // 0x714
+    };
     u16 m_nHydraulicTimer;          // 0x716
     u32 m_nBusDoorTimerEnd;         // 0x718
     u32 m_nBusDoorTimerStart;       // 0x71C
@@ -309,6 +325,8 @@ public:
     void CloseBonnet(void);
     void dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos);
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colpoints);
+    void ProcessSwingingDoor(s32 component, s32 door);
+    void ProcessControlInputs(u8 pad);
     void DoHoverSuspensionRatios(void);
     void SetupSuspensionLines(void);
 }; // 0x820 bytes

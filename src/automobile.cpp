@@ -4,6 +4,7 @@
 #include "CPed.h"
 #include "CModelInfo.h"
 #include "CPlayerInfo.h"
+#include "CPad.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -58,6 +59,12 @@ extern "C" {
     void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
     f32 FUN_00369178(f32 angle);
     void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
+    void FUN_002f40b0(CDoor* door, CVehicle* veh);
+    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
+    u8* FUN_00219438(void* ped);
+    void FUN_003f3718(CVehicle* veh, s32 handbrake);
+    void FUN_00237c30(void* ped);
+    s32 FUN_00460530(void (*dtor)(void), void* obj);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
     void* FUN_0019b298(void* node);
     void FUN_0039ec18(void* atomic);
@@ -99,6 +106,9 @@ struct UnkDE250 {
     u64 unk48 : 1;
 };
 extern UnkDE250 D_004DE250;
+extern u32 D_004DE2A0;
+extern u16 D_00481A4C;
+extern f32 D_004DE248;
 extern u32 D_004CD104;
 extern u8 D_00520D60[];
 extern u8 D_004CDA08[];
@@ -110,6 +120,10 @@ static inline f32 sqrtf_ee(f32 x) {
     f32 res;
     __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
     return res;
+}
+
+static inline f32 Abs(f32 x) {
+    return x < 0.0f ? -x : x;
 }
 
 extern void* D_0048F8C0[];
@@ -894,7 +908,58 @@ extern "C" void FUN_001402d8(CAutomobile* self, CVector* pos) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001402d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessSwingingDoor(s32 component, s32 door) {
+    if ((u8)m_damageManager.GetDoorStatus(door) != 2) {
+        return;
+    }
+    if (m_aCarNodes[component] == NULL) {
+        return;
+    }
+
+    CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[component] + 0x10));
+    CVectorPad pos = mat.m_matrix.GetPosition();
+    f32 axes[3];
+    FUN_0045cfb8(axes, 0, sizeof(axes));
+
+    FUN_002f40b0(&m_aDoors[door], this);
+    axes[m_aDoors[door].m_nAxis] = m_aDoors[door].m_fAngle;
+    mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
+    mat.m_matrix.Translate(pos);
+    mat.UpdateRW();
+
+    if (door == DOOR_BONNET && m_aDoors[DOOR_BONNET].m_nDoorState == 1 &&
+        DotProduct(m_vecMoveSpeed, m_matrix.up) > 0.4f) {
+        CPhysical* comp = (CPhysical*)FUN_00138280(this, CAR_BONNET, 2);
+        FUN_003f2340(this, m_aCarNodes[CAR_BONNET], 0);
+        FUN_003f47b0(&m_damageManager, DOOR_BONNET, 3);
+
+        if (comp != NULL) {
+            CVectorPad speed;
+            if (FUN_00408058() & 1) {
+                speed.x = 0.4f * m_vecMoveSpeed.x + 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
+                speed.y = 0.4f * m_vecMoveSpeed.y + 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
+                speed.z = 0.4f * m_vecMoveSpeed.z + 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
+                FUN_003562c0(comp, &speed);
+            } else {
+                speed.x = 0.4f * m_vecMoveSpeed.x - 0.1f * m_matrix.right.x + 0.5f * m_matrix.at.x;
+                speed.y = 0.4f * m_vecMoveSpeed.y - 0.1f * m_matrix.right.y + 0.5f * m_matrix.at.y;
+                speed.z = 0.4f * m_vecMoveSpeed.z - 0.1f * m_matrix.right.z + 0.5f * m_matrix.at.z;
+                FUN_003562c0(comp, &speed);
+            }
+            FUN_00347e78(10.0f * m_matrix.at.x, 10.0f * m_matrix.at.y, 10.0f * m_matrix.at.z,
+                         m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, comp);
+        }
+    }
+}
+
+extern "C" void FUN_00140498(CAutomobile* self, s32 component, s32 door) {
+    self->ProcessSwingingDoor(component, door);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140498);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void* FUN_00140a38(CAutomobile* self) {
@@ -1068,7 +1133,126 @@ s32 CAutomobile::ProcessEntityCollision(CEntity* ent, CColPoint* colpoints) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessControlInputs(u8 pad) {
+    if (this == (CAutomobile*)FUN_0024a2d0() &&
+        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL) {
+        return;
+    }
+
+    f32 speed = DotProduct(m_vecMoveSpeed, m_matrix.up);
+    CPad* pPad = CPad::GetPad(pad);
+
+    if (!pPad->GetExitVehicle() ||
+        (m_pDriver != NULL && FUN_00219438(m_pDriver) != NULL &&
+         (*(s16*)(FUN_00219438(m_pDriver) + 0x30) == 0x82 ||
+          *(s16*)(FUN_00219438(m_pDriver) + 0x30) == 0x83))) {
+        FUN_003f3718(this, CPad::GetPad(pad)->GetHandBrake() != 0);
+    } else {
+        FUN_003f3718(this, 1);
+    }
+
+    m_fSteerInput += (-(f32)CPad::GetPad(pad)->GetSteeringLeftRight() * 0.0078125f - m_fSteerInput) *
+                     D_004CD110 * 0.2f;
+    D_00481A4C = 0;
+    if (m_fSteerInput < -1.0f) {
+        m_fSteerInput = -1.0f;
+    }
+    if (m_fSteerInput > 1.0f) {
+        m_fSteerInput = 1.0f;
+    }
+
+    f32 acceleration = (f32)(CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake()) *
+                       0.003921569f;
+    if (m_nModelIndex == -0x3B6 && acceleration < 0.0f) {
+        acceleration *= 0.3f;
+    }
+
+    if (Abs(speed) < 0.01f) {
+        if ((f32)CPad::GetPad(pad)->GetAccelerate() > 150.0f &&
+            (f32)CPad::GetPad(pad)->GetBrake() > 150.0f) {
+            m_fGasPedal = (f32)CPad::GetPad(pad)->GetAccelerate() * 0.003921569f;
+            m_doingBurnout = 1;
+            m_fBrakePedal = (f32)CPad::GetPad(pad)->GetBrake() * 0.003921569f;
+        } else {
+            m_fGasPedal = acceleration;
+            m_fBrakePedal = 0.0f;
+        }
+    } else if (speed >= 0.0f) {
+        if (acceleration >= 0.0f) {
+            m_fGasPedal = acceleration;
+            m_fBrakePedal = 0.0f;
+        } else {
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = -acceleration;
+        }
+    } else {
+        if (acceleration >= 0.0f) {
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = acceleration;
+        } else {
+            m_fGasPedal = acceleration;
+            m_fBrakePedal = 0.0f;
+        }
+    }
+
+    if (m_fSteerInput >= 0.0f) {
+        D_004DE248 = m_fSteerInput * m_fSteerInput;
+    } else {
+        D_004DE248 = -m_fSteerInput * m_fSteerInput;
+    }
+    m_fSteerAngle = D_004DE248 * 0.017453294f * ((tHandlingData*)m_pHandlingData)->m_fSteeringLock;
+
+    if (m_bComedyControls) {
+        u32 rnd = (FUN_00408058() & 0xFFFF) % 10;
+        switch (m_nComedyControlState) {
+            case 0:
+                if (rnd < 2) {
+                    m_nComedyControlState = 1;
+                } else if (rnd < 4) {
+                    m_nComedyControlState = 2;
+                }
+                break;
+            case 1:
+                m_fSteerAngle += 0.05f;
+                if (rnd < 2) {
+                    m_nComedyControlState = 0;
+                }
+                break;
+            case 2:
+                m_fSteerAngle -= 0.05f;
+                if (rnd < 2) {
+                    m_nComedyControlState = 0;
+                }
+                break;
+        }
+    } else {
+        m_nComedyControlState = 0;
+    }
+
+    if (CPad::GetPad(0)->DisablePlayerControls != 0 ||
+        CPad::GetPad(0)->bApplyBrakes != 0 ||
+        m_bSuperBrake != 0) {
+        m_fBrakePedal = 1.0f;
+        FUN_003f3718(this, 1);
+        m_fGasPedal = 0.0f;
+        FUN_00237c30(FUN_0024a430());
+
+        f32 spd = m_vecMoveSpeed.Magnitude();
+        if (spd > 0.28f) {
+            CVectorPad newSpd = m_vecMoveSpeed * (0.28f / spd);
+            FUN_003562c0(this, &newSpd);
+        }
+    }
+}
+
+extern "C" void FUN_0014ca80(CAutomobile* self, u8 pad) {
+    self->ProcessControlInputs(pad);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ca80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014D008);
 
@@ -1268,7 +1452,96 @@ extern "C" void FUN_0014ee28(void) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CAutomobile::RcbanditCheck1CarWheels(CPtrListDoubleLink& list) {
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+
+    if (!D_004DE2A0) {
+        CAttachedMatrix* matW2B = (CAttachedMatrix*)&D_004DE250;
+        D_004DE2A0 = 1;
+        matW2B->m_bOwnsAttachedMatrix = 0;
+        matW2B->m_pAttachMatrix = NULL;
+        FUN_00460530(FUN_0014ee28, &D_004DE250);
+    }
+
+    for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pNext) {
+        CAutomobile* car = (CAutomobile*)node->pItem;
+        if (car == this || car->m_vehType != 0 || car->m_nModelIndex == -0x3AF ||
+            (u16)car->m_n54 == D_00486468) {
+            continue;
+        }
+        car->m_n54 = D_00486468;
+
+        if (Abs(m_matrix.pos.x - car->m_matrix.pos.x) >= 10.0f ||
+            Abs(m_matrix.pos.y - car->m_matrix.pos.y) >= 10.0f) {
+            continue;
+        }
+
+        CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->m_nModelIndex);
+
+        for (s32 i = 0; i < 4; i++) {
+            if (car->m_aWheelSuspHeightsPrev[i] < 1.0f || car->m_nEntityStatus == 2) {
+                CVectorPad wheelPos;
+                mi->GetWheelPosn(i, wheelPos, 0);
+
+                CAttachedMatrix* matW2B = (CAttachedMatrix*)&D_004DE250;
+                matW2B->m_matrix.pos.x = 0.0f;
+                matW2B->m_matrix.pos.y = 0.0f;
+                matW2B->m_matrix.pos.z = 0.0f;
+                matW2B->m_matrix.pos.pad = 1.0f;
+
+                matW2B->m_matrix.right.x = m_matrix.right.x;
+                matW2B->m_matrix.right.y = m_matrix.up.x;
+                matW2B->m_matrix.right.z = m_matrix.at.x;
+                matW2B->m_matrix.right.pad = 0.0f;
+
+                matW2B->m_matrix.up.x = m_matrix.right.y;
+                matW2B->m_matrix.up.y = m_matrix.up.y;
+                matW2B->m_matrix.up.z = m_matrix.at.y;
+                matW2B->m_matrix.up.pad = 0.0f;
+
+                matW2B->m_matrix.at.x = m_matrix.right.z;
+                matW2B->m_matrix.at.y = m_matrix.up.z;
+                matW2B->m_matrix.at.z = m_matrix.at.z;
+                matW2B->m_matrix.at.pad = 0.0f;
+
+                matW2B->m_matrix.pos.x = -(matW2B->m_matrix.right.x * m_matrix.pos.x +
+                                           matW2B->m_matrix.up.x * m_matrix.pos.y +
+                                           matW2B->m_matrix.at.x * m_matrix.pos.z);
+                matW2B->m_matrix.pos.y = -(matW2B->m_matrix.right.y * m_matrix.pos.x +
+                                           matW2B->m_matrix.up.y * m_matrix.pos.y +
+                                           matW2B->m_matrix.at.y * m_matrix.pos.z);
+                matW2B->m_matrix.pos.z = -(matW2B->m_matrix.right.z * m_matrix.pos.x +
+                                           matW2B->m_matrix.up.z * m_matrix.pos.y +
+                                           matW2B->m_matrix.at.z * m_matrix.pos.z);
+                matW2B->UpdateRW();
+
+                CVectorPad worldWheel = car->m_matrix * wheelPos;
+                CVectorPad localWheel = matW2B->m_matrix * worldWheel;
+                CColSphere sph;
+                sph.m_vecCenter.x = localWheel.x;
+                sph.m_vecCenter.y = localWheel.y;
+                sph.m_vecCenter.z = localWheel.z;
+                sph.m_fRadius = mi->m_wheelScale * 0.25f;
+
+                if (sph.m_vecCenter.x + sph.m_fRadius >= colModel->m_boundBox.m_vecMin.x &&
+                    sph.m_vecCenter.x - sph.m_fRadius <= colModel->m_boundBox.m_vecMax.x &&
+                    sph.m_vecCenter.y + sph.m_fRadius >= colModel->m_boundBox.m_vecMin.y &&
+                    sph.m_vecCenter.y - sph.m_fRadius <= colModel->m_boundBox.m_vecMax.y &&
+                    sph.m_vecCenter.z + sph.m_fRadius >= colModel->m_boundBox.m_vecMin.z &&
+                    sph.m_vecCenter.z - sph.m_fRadius <= colModel->m_boundBox.m_vecMax.z) {
+                    return 1;
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ee68);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90

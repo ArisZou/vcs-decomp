@@ -122,6 +122,10 @@ inline CVectorPad CrossProduct(const CVectorPad& a, const CVectorPad& b) {
     );
 }
 
+inline f32 DotProduct(const CVectorPad& a, const CVectorPad& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
 struct CVector4 {
     f32 x;
     f32 y;
