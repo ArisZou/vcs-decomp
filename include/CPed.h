@@ -99,7 +99,9 @@ public:
     CPed* m_leader;             // 0x2A4
     s32 m_pedFormation;         // 0x2A8..0x2AB
     u32 m_fearFlags;            // 0x2AC..0x2AF
-    u8 m_pad2B0[0x330 - 0x2B0]; // 0x2B0..0x32F
+    u8 m_pad2B0[0x5C];          // 0x2B0..0x30B
+    CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
+    u8 m_pad310[0x20];          // 0x310..0x32F
     CPedIK m_pedIK;             // 0x330..0x343
     u8 m_pad344[0x480 - 0x344]; // 0x344..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
@@ -176,14 +178,27 @@ public:
     s32 CharCreatedBy;          // 0x8F4..0x8F7
     u8 m_pad8F8[0x20];          // 0x8F8..0x917
     u8 m_nCurrentCops;          // 0x918
-    u8 m_pad919[7];             // 0x919..0x91F
+    u8 m_pad919[3];             // 0x919..0x91B
+    s32 m_nUnk91C;              // 0x91C..0x91F
     s32 m_nWantedLevel;         // 0x920..0x923
     u8 m_pad924[0x340];         // 0x924..0xC63
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[0x64];          // 0xC6C..0xCCF
+    u8 m_padC6C[0x5C];          // 0xC6C..0xCC7
+    union {
+        u64 m_nPlayerFlagsCC8;  // 0xCC8..0xCCF
+        struct {
+            s8 m_nChosenWeapon; // 0xCC8
+            u8 m_bPadCC9;       // 0xCC9
+            u8 m_nDrunkenness;  // 0xCCA
+            u8 m_nFadeDrunkenness; // 0xCCB
+            u32 m_nPlayerFlagsHigh; // 0xCCC..0xCCF
+        };
+    };
     f32 m_fBreath;              // 0xCD0
-    u8 m_padCD4[0xD20 - 0xCD4]; // 0xCD4..0xD1F
+    u8 m_padCD4[0x18];          // 0xCD4..0xCEB
+    s32 m_nUnkCEC;              // 0xCEC..0xCEF
+    u8 m_padCF0[0x30];          // 0xCF0..0xD1F
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];
