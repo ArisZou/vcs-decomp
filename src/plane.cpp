@@ -24,6 +24,52 @@ extern f32 D_0048A270;
 extern CVector D_00711F60;
 extern void* D_00491848[];
 
+
+struct CPlaneFrame {
+    u8 m_pad00[0x40]; // RwFrame header + modelling matrix
+    f32 x;            // 0x40
+    f32 y;            // 0x44
+    f32 z;            // 0x48
+};
+
+extern u32 D_004CD104;
+extern u8 D_004CD128;
+extern u32 D_004CD150;
+extern s32 D_0048A980;
+extern s32 D_0048A984;
+extern s16 D_0048A238;
+extern f32 D_0048A28C;
+extern f32 D_0048A290;
+extern f32 D_0048A294;
+extern s32 D_004E4910[];
+extern u8 D_0051D7D0[];
+
+extern "C" {
+    void func_001337C8(void);
+    CPlane* FUN_001337f0(CPlane* self, s32 id, u8 createdBy, s32 a);
+    RwObject* FUN_0019b298(void* node);
+    void FUN_00394ba0(void* mi, s32 wheel, void* out, s32 flag);
+    void FUN_003f3718(void* veh, s32 on);
+    void* FUN_0024a430(void);
+    void* FUN_0024a2d0(void);
+    s32 FUN_00136c10(f32, void*, u16, void*, void*, void*, s32);
+    s32 FUN_003e7fc0(void* self, void* damager, s32 weapon, void* buf);
+    void FUN_00136868(f32, void*, void*);
+    void FUN_003f2340(void* veh, void* node, s32 a);
+    void FUN_003f4af8(void* dm);
+    void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, s32 a);
+    void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, s32 a);
+    s32 FUN_00138280(void* self, s32 nodeId, s32 unk);
+    void FUN_001b47a0(void* frame, void* cb, void* data);
+    void FUN_00376a28(void* cam, f32 r, f32 x, f32 y, f32 z);
+    void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
+    void FUN_0014e228(void* self, u64 val);
+    void FUN_003ea0e0(void* self, s32 a);
+    void FUN_002bd7c8(f32 r, void* data, void* a, void* b, s32 c, s32 d);
+    void FUN_002aa058(void* self);
+    void FUN_002e1140(void* creator, void* target, s32 type, void* pos, s32 radius, s32 a, s32 b, s32 c);
+}
+
 struct CPlaneLinkNode {
     u32 m_pad00;             // 0x00
     CPlaneLinkNode* m_pNext; // 0x04
@@ -337,8 +383,105 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CPlane::CPlane(s32 id, u8 createdBy)
+CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy) {
+    FUN_001337f0(self, id, createdBy, 1);
+    self->m_vtable = D_00491848;
+    void* mi = (id < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[id] : NULL;
+    self->m_vehType = 5;
+    self->m_fUnk830 = 1.0f;
+    self->m_fUnk840 = 15.0f;
+    self->m_fUnk844 = 25.0f;
+    self->m_fUnk848 = 20.0f;
+    self->m_fUnk8A0 = -1.0f;
+    self->m_vecPropDamage.x = 0.0f;
+    self->m_vecPropDamage.y = 0.0f;
+    self->m_vecPropDamage.z = 0.0f;
+    self->m_fPropSpeed = 0.0f;
+    self->m_fRotorSpeed = 0.0f;
+    self->m_nUnk860 = 0;
+    self->m_fLandingGearStatus = 0.0f;
+    self->m_nUnk838 = 0;
+    self->m_nUnk83C = 0;
+    self->m_nUnk84C = 0;
+    self->m_nUnk850 = 0;
+    self->m_nUnk854 = 0;
+    self->m_nUnk858 = 0;
+    self->m_nUnk834 = 0;
+
+    void* mi2 = (self->m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
+    f32* wheelPos = self->m_aWheelPosition;
+    if ((*(u32*)((u8*)mi2 + 0x27C) & 0x40) != 0) {
+        u16* p = (u16*)FUN_002bd148(0x184);
+        *p = 0;
+        // (retail clears the remaining 31 entries with an empty loop)
+        self->m_pUnk2CC = p;
+    }
+    void* mi3 = (self->m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
+    bool isHeli = (*(u32*)((u8*)mi3 + 0x27C) & 0x40) != 0;
+    if (!isHeli) {
+        self->m_nPhysicalFlags |= 0x80000000000000ULL;
+    }
+    self->m_nFlags260 |= 0x4000000000000ULL;
+
+    CDoor* door = &self->m_aDoors[2];
+    if (id == -0x3D7 || id == -0x3D4 || id == -0x3D5) {
+        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        door->m_fClosedAngle = 0.0f;
+        door->m_nAxis = 1;
+        door->m_fOpenAngle = 1.8849558f;
+        door->m_nDirn = 0;
+    } else if (id == -0x3D3) {
+        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        door->m_fClosedAngle = 0.0f;
+        door->m_nAxis = 1;
+        door->m_fOpenAngle = -2.3561945f;
+        door->m_nDirn = 0;
+        FUN_0019b298(self->m_aCarNodes[5])->flags = 0;
+    } else if (id == -0x3D0) {
+        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        door->m_fClosedAngle = 0.0f;
+        door->m_nAxis = 2;
+        door->m_fOpenAngle = -1.2566371f;
+        door->m_nDirn = 0;
+    } else if (!isHeli && id == -0x3D6) {
+        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        door->m_fClosedAngle = 0.0f;
+        door->m_nAxis = 1;
+        door->m_fOpenAngle = 1.8849558f;
+        door->m_nDirn = 0;
+        FUN_0019b298(self->m_aCarNodes[7])->flags = 0;
+        FUN_0019b298(self->m_aCarNodes[4])->flags = 0;
+    }
+
+    for (s32 i = 0; i < 4; i++) {
+        CVectorPad a, b;
+        FUN_00394ba0(mi, i, &a, 0);
+        FUN_00394ba0(mi, i, &b, 1);
+        wheelPos[i] = (wheelPos[i] - a.z) + b.z;
+    }
+
+    self->m_nUnk86C = 0x10;
+    self->m_nPropSoundCounter = 0;
+    self->m_nUnk870 = 0;
+    self->m_nUnk874 = 0;
+    if (self->m_nModelIndex == -0x3D7) {
+        self->m_nHydraulicTimer = D_0048A238;
+    }
+    RwObject* o;
+    if ((o = FUN_0019b298(self->m_aCarNodes[5])) != NULL) o->flags = 0;
+    if ((o = FUN_0019b298(self->m_aCarNodes[2])) != NULL) o->flags = 0;
+    if ((o = FUN_0019b298(self->m_aCarNodes[7])) != NULL) o->flags = 0;
+    if ((o = FUN_0019b298(self->m_aCarNodes[4])) != NULL) o->flags = 0;
+    FUN_003f3718(self, 1);
+    return self;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4c68);
+#endif
 
 #ifdef NON_MATCHING
 void CPlane::Destroy(s32 inChrg) {
@@ -594,8 +737,151 @@ INCLUDE_ASM("asm/nonmatchings/plane", func_003F80D0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F8188);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPlane::VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVector* coors, void* dir, s32 weapon) {
+    f32 damageThreshold = D_0048A294;
+    bool bWeaponDamage = false;
+    f32 damageMultiplier = 0.333f;
+    f32 minImpulse = D_0048A28C;
+
+    void* mi = (m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
+    if ((*(u32*)((u8*)mi + 0x27C) & 0x40) != 0) {
+        FUN_00136c10(impulse, this, damagedPiece, damager, coors, dir, weapon);
+        return;
+    }
+    if ((m_nFlags260 & 0x4000000000000000ULL) == 0) {
+        return;
+    }
+    if (m_nEntityStatus != 0 && (m_nPhysicalFlags & 0x20000000000000ULL) != 0 &&
+        m_pDamageEntity != (CEntity*)FUN_0024a430() && m_pDamageEntity != (CEntity*)FUN_0024a2d0()) {
+        return;
+    }
+
+    if (impulse == 0.0f) {
+        coors = (CVector*)&m_vecDamagePos;
+        impulse = m_fDamageImpulse;
+        f32 massRatio = m_fMass / D_0048A290;
+        damageMultiplier = 1.0f;
+        damageThreshold = damageThreshold * massRatio;
+        minImpulse = minImpulse * (massRatio > 1.0f ? massRatio : 1.0f);
+        if (impulse <= 0.0f) {
+            return;
+        }
+        if ((m_nPhysicalFlags & 0x8000000000000ULL) != 0) {
+            return;
+        }
+        if (m_pDamageEntity != NULL && m_pDamageEntity->IsPed()) {
+            return;
+        }
+    } else {
+        u8 buf[16];
+        buf[0] = 0;
+        if (FUN_003e7fc0(this, damager, weapon, buf) == 0) {
+            return;
+        }
+        if (weapon != 0x12 && weapon != 0x34 && weapon != 0x33 && weapon != 0x2C) {
+            return;
+        }
+        impulse = 0.0f;
+        bWeaponDamage = true;
+    }
+
+    f32 oldHealth = m_fHealth;
+    f32 healthLoss = impulse * ((tHandlingData*)m_pHandlingData)->m_fCollisionDamageMultiplier;
+    if (this == (CPlane*)FUN_0024a2d0()) {
+        if ((m_nFlags260 & 0x100000000000000ULL) != 0) {
+            healthLoss = healthLoss * 0.16666667f;
+        } else {
+            healthLoss = healthLoss * 0.5f;
+        }
+    } else if ((m_nFlags260 & 0x100000000000000ULL) != 0) {
+        healthLoss = healthLoss * 0.083333336f;
+    } else {
+        f32 mult = 0.25f;
+        if (m_pDamageEntity != NULL && m_pDamageEntity == (CEntity*)FUN_0024a2d0()) {
+            mult = 0.6666667f;
+        }
+        healthLoss = healthLoss * mult;
+    }
+    m_fHealth = m_fHealth - healthLoss;
+    if (m_fHealth <= 0.0f && oldHealth > 0.0f) {
+        m_fHealth = 1.0f;
+    }
+
+    typedef void (*RemoveDriverFn)(CPlane*, void*, s32);
+    if (damageThreshold < impulse) {
+        ((RemoveDriverFn)((void**)m_vtable)[0xA8 / 4])(this, m_pDriver, 0);
+        return;
+    }
+    if (m_fHealth <= 1.0f && oldHealth > 0.0f) {
+        ((RemoveDriverFn)((void**)m_vtable)[0xA8 / 4])(this, m_pDriver, 0);
+        return;
+    }
+    if (impulse <= minImpulse) {
+        if (!bWeaponDamage) {
+            return;
+        }
+    }
+    if (m_nEntityStatus == 5) {
+        return;
+    }
+    if (m_fMass <= 1000.0f) {
+        return;
+    }
+
+    f32 bestDist = 1000.0f;
+    s32 bestNode = -1;
+    f32 rx = coors->x - m_matrix.pos.x;
+    f32 ry = coors->y - m_matrix.pos.y;
+    f32 rz = coors->z - m_matrix.pos.z;
+    f32 lx = m_matrix.right.x * rx + m_matrix.right.y * ry + m_matrix.right.z * rz;
+    f32 ly = m_matrix.up.x * rx + m_matrix.up.y * ry + m_matrix.up.z * rz;
+    f32 lz = m_matrix.at.x * rx + m_matrix.at.y * ry + m_matrix.at.z * rz;
+    for (s32 i = 12; i < 27; i++) {
+        CPlaneFrame* frame = (CPlaneFrame*)m_aCarNodes[i];
+        if (frame != NULL) {
+            f32 dx = frame->x - lx;
+            f32 dy = frame->y - ly;
+            f32 dz = frame->z - lz;
+            f32 distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq < bestDist * bestDist) {
+                f32 root;
+                __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(root) : "f"(distSq));
+                bestDist = root;
+                bestNode = i;
+            }
+        }
+    }
+    if (bestNode < 0) {
+        return;
+    }
+    if (bestNode == 0x10 && (FUN_00408058() & 1) != 0) {
+        if (m_aCarNodes[17] == NULL) {
+            if (m_aCarNodes[18] != NULL) {
+                bestNode = 0x12;
+            }
+        } else if ((FUN_00408058() & 1) != 0) {
+            bestNode = 0x11;
+        } else if (m_aCarNodes[18] != NULL) {
+            bestNode = 0x12;
+        }
+    }
+
+    void* dm = &m_damageManager;
+    if (FUN_003f4c08(dm, (u8)bestNode) != 0) {
+        if (FUN_003f4bf0(dm, bestNode) == 1 && bestNode > 15 && bestNode < 23) {
+            // fall through to the common bumper-damage call
+        } else if (FUN_003f4bf0(dm, bestNode) == 2) {
+            FUN_003f2340(this, m_aCarNodes[bestNode], 2);
+        }
+    }
+    FUN_00136868(impulse * damageMultiplier, this, coors);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f81b8);
+#endif
 
 #ifdef NON_MATCHING
 void CPlane::SetGearUp(void) {
@@ -755,8 +1041,90 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8eb8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ff0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPlane::BlowUpCar(CEntity* culprit) {
+    if ((m_nFlags260 & 0x4000000000000000ULL) == 0) {
+        return;
+    }
+    if (m_nEntityStatus != 0 && AutoPilot.m_nCarMission != 0x22 && m_nModelIndex != -0x3D8) {
+        AutoPilot.m_nCarMission = 0x22;
+        m_fHealth = 0.0f;
+        return;
+    }
+
+    if (culprit == (CEntity*)FUN_0024a430() || culprit == (CEntity*)FUN_0024a2d0()) {
+        s32 base = (u32)D_004CD128 * 100;
+        D_004E4910[base + 85] += 20;
+        ((f32*)D_004E4910)[base + 86] += 10.0f;
+        D_004CD150 += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
+    }
+
+    if (m_nEntityStatus == 0) {
+        m_bFlag9 = 0;
+        m_bUsesCollision = 0;
+        m_vecFrictionMoveSpeed.y = 0.0f;
+        m_vecFrictionMoveSpeed.z = 0.0f;
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecFrictionMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+    }
+    m_nEntityStatus = 5;
+    m_bFlag21 = 1;
+    m_nSetPieceExtendedRangeTime = D_004CD104;
+    FUN_003f4af8(&m_damageManager);
+
+    if (m_nModelIndex != -0x3D8) {
+        FUN_00137e28((CAutomobile*)this, 0xC, 5, 0);
+        FUN_00137e28((CAutomobile*)this, 0xD, 6, 0);
+        FUN_00137ff8((CAutomobile*)this, 0x12, 0, 0);
+        FUN_00137ff8((CAutomobile*)this, 0x13, 1, 0);
+        FUN_00137ff8((CAutomobile*)this, 10, 2, 0);
+        FUN_00137ff8((CAutomobile*)this, 8, 3, 0);
+        FUN_00137ff8((CAutomobile*)this, 0xB, 4, 0);
+        FUN_00137ff8((CAutomobile*)this, 9, 5, 0);
+        FUN_00138280(this, 5, 1);
+        if (m_aCarNodes[5] != NULL) {
+            RwObject* frame = NULL;
+            FUN_001b47a0(m_aCarNodes[5], (void*)func_001337C8, &frame);
+            if (frame != NULL) {
+                frame->flags = 0;
+            }
+        }
+    }
+
+    m_fHealth = 0.0f;
+    m_nBombTimer = 0;
+    m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
+    FUN_00376a28(&TheCamera, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
+    FUN_003e9568(this, culprit, m_matrix.pos);
+    m_bFlag880 = 0;
+    m_nFlags2C0 &= 0xFFFFFFFFFFFCFFFFULL;
+    m_nFlags260 &= 0xFFFFAFFFFFFFFFFFULL;
+    m_nFlags268 &= 0xFFFFFFFFFFDFFFFFULL;
+    FUN_0014e228(this, 0);
+    if ((m_nFlags260 & 0x20000000000ULL) != 0) {
+        m_nFlags260 &= 0xFFFFFDFFFFFFFFFFULL;
+        D_0048A980--;
+    }
+    if ((m_nFlags260 & 0x40000000000ULL) != 0) {
+        m_nFlags260 &= 0xFFFFFBFFFFFFFFFFULL;
+        D_0048A984--;
+    }
+    FUN_003ea0e0(this, 0);
+    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002aa058(this);
+    if (m_nModelIndex == -0x3D8) {
+        FUN_002e1140(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
+    } else {
+        FUN_002e1140(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f97b8);
+#endif
 
 #ifdef NON_MATCHING
 bool CAutomobile::IsDoorMissing(s32 door) {

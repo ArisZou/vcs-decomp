@@ -25,7 +25,7 @@ struct tHandlingData {
     CVectorPad m_vecCentreOfMass;   // 0xA0..0xAF
     u8 m_padB0[0x14];               // 0xB0..0xC3
     f32 m_fTractionMultiplier;      // 0xC4
-    u8 m_padC8[0x04];               // 0xC8..0xCB
+    f32 m_fCollisionDamageMultiplier; // 0xC8
     u32 m_nHandlingFlags;           // 0xCC..0xCF
     union {
         u32 m_nModelFlags;          // 0xD0..0xD3
@@ -166,7 +166,8 @@ public:
     u8 m_pad2BA[0x04];              // 0x2BA..0x2BD
     u8 m_nUnk2BE;                   // 0x2BE
     u8 m_nUnk2BF;                   // 0x2BF
-    u8 m_pad2C0[0x0C];              // 0x2C0..0x2CB
+    u64 m_nFlags2C0;                // 0x2C0
+    u8 m_pad2C8[0x04];              // 0x2C8..0x2CB
     u16* m_pUnk2CC;                 // 0x2CC
     u8 m_pad2D0[0x80];              // 0x2D0..0x34F
     f32 m_fSteerInput;              // 0x350
