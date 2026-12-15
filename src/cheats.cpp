@@ -10,6 +10,8 @@
 #include "CWeapon.h"
 #include "CAutomobile.h"
 #include "CQuaternion.h"
+#include "CTheZones.h"
+#include "CPathFind.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -141,6 +143,12 @@ extern "C" {
     u64 FUN_003cbdc8(s32);
     void FUN_003cb900(s32, s32, const char*);
     void FUN_003cba50(s32);
+    s32 FUN_003cba78(s32);
+    void FUN_003cbee0(s32);
+    s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
+    void* FUN_003e68e0(s32);
+    void* FUN_001337f0(void*, s32, s32, s32);
+    void FUN_0018f8f8(void*);
     void FUN_001ffe90(void*, s32, s32, s32);
     f32 FUN_00471e20(u16);
     s32 FUN_002809a8(CInstanceNode*);
@@ -417,7 +425,76 @@ extern "C" void FUN_0027f990(cAudioManager* audioMgr, s32 type, const CVectorPad
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f990);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::PlaySuspectLastSeen(f32 x, f32 y, f32 z) {
+    u8 processed = 0;
+    if (!m_bIsInitialised) {
+        return;
+    }
+    if (D_004E4758 == 2) {
+        return;
+    }
+    cPoliceRadioQueue* queue = &m_sPoliceRadioQueue;
+    if ((u8)(60 - queue->m_nSamplesInQueue) < 10) {
+        return;
+    }
+
+    CVectorPad vec;
+    vec.x = x;
+    vec.y = y;
+    vec.z = z;
+    u16 audioZone = FUN_00368678(D_00488C60, (u8*)&vec);
+    if (audioZone >= 0x24) {
+        return;
+    }
+
+    CTheZones* theZones = (CTheZones*)D_00488C60;
+    CZone* zone = &theZones->NavigationZoneArray[theZones->AudioZoneArray[audioZone]];
+    u8 i;
+    u32 sample = 0;
+    for (i = 0; i < 0x24; i++) {
+        if (zone->name64 == D_00514510[(u32)i * 2]) {
+            sample = *(u32*)&D_00514510[(u32)i * 2 + 1];
+            break;
+        }
+    }
+    if (i >= 0x24) {
+        return;
+    }
+
+    queue->Add(0x41);
+    queue->Add(0x41);
+    queue->Add(0x41);
+    queue->Add(0x41);
+
+    f32 rangeY = zone->maxy - zone->miny;
+    f32 halfY = rangeY * 0.5f + zone->miny;
+    f32 quarterY = rangeY * 0.25f;
+    f32 rangeX = zone->maxx - zone->minx;
+    f32 halfX = rangeX * 0.5f + zone->minx;
+    f32 quarterX = rangeX * 0.25f;
+
+    if (vec.y > halfY + quarterY || vec.y < halfY - quarterY) {
+        queue->Add(0x41);
+        processed = 1;
+    }
+    if (vec.x > halfX + quarterX || vec.x < halfX - quarterX || !processed) {
+        queue->Add(0x41);
+    }
+
+    queue->Add(sample);
+    queue->Add(0x41);
+    queue->Add(D_00481910 + 0x1752);
+    D_00487A40 = 1;
+}
+
+extern "C" void FUN_0027fae8(f32 x, f32 y, f32 z, cAudioManager* audioMgr) {
+    audioMgr->PlaySuspectLastSeen(x, y, z);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027fae8);
+#endif
 
 void FUN_0027ff60(u8* p) {
     u8 i = 0;
@@ -1288,7 +1365,53 @@ extern "C" void FUN_00281c20(u8 showMsg) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281c20);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void VehicleCheat(s32 model) {
+    SHOW_CHEAT_MSG(D_004B0A50);
+    u64 flags = FUN_003cbdc8(model);
+    FUN_003cb900(model, 1, 0);
+    FUN_003cba50(0);
+
+    if (FUN_003cba78(model) != 0) {
+        SHOW_CHEAT_MSG(D_004B0A50);
+        if (!(flags & 1)) {
+            FUN_003cbeb8(model);
+            FUN_003cbee0(model);
+        }
+
+        CVectorPad playerCoors;
+        FUN_0024a150(&playerCoors);
+        s32 node = FUN_00268880(100.0f, D_00487490, &playerCoors, 0, 0, 0, 0, 0, 0);
+        if (node >= 0) {
+            CAutomobile* veh = (CAutomobile*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+            if (veh != NULL) {
+                CVectorPad pos = D_00487490->m_pathNodes[node].GetPos();
+                veh->m_matrix.pos.x = pos.x;
+                veh->m_matrix.pos.y = pos.y;
+                veh->m_matrix.pos.z = pos.z + 4.0f;
+
+                CVectorPad savedPos = veh->m_matrix.pos;
+                veh->m_matrix.SetRotate(0.0f, 0.0f, 3.49065876f);
+                veh->m_matrix.pos = savedPos;
+
+                veh->m_nEntityStatus = 4;
+                veh->m_nCreatedBy = 1;
+                FUN_0018f8f8(veh);
+            }
+        }
+    }
+
+    D_00487A54 = 1;
+    D_004CD43C += 1000;
+}
+
+extern "C" void FUN_00281d90(s32 model) {
+    VehicleCheat(model);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281d90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00282148);
 

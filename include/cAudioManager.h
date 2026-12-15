@@ -77,6 +77,24 @@ struct cAMCrime {
     u8 pad22[0x0E];               // 0x22..0x2F
 }; // 0x30 bytes
 
+struct cPoliceRadioQueue {
+    u32 m_aSamples[60];           // 0x00..0xEF
+    u8 m_nSamplesInQueue;         // 0xF0
+    u8 m_nAddOffset;              // 0xF1
+    u8 m_nRemoveOffset;           // 0xF2
+    u8 padF3;                     // 0xF3
+
+    bool Add(u32 sample) {
+        if (m_nSamplesInQueue != 60) {
+            m_aSamples[m_nAddOffset] = sample;
+            m_nSamplesInQueue++;
+            m_nAddOffset = (m_nAddOffset + 1) % 60;
+            return true;
+        }
+        return false;
+    }
+}; // 0xF4 bytes
+
 struct cAudioManager {
     u8 m_bIsInitialised;          // 0x00
     u8 m_bIsSurround;             // 0x01
@@ -94,7 +112,7 @@ struct cAudioManager {
     u32 m_nActiveEntities;        // 0x6528
     u8 pad652C[0x6E08 - 0x652C];
     s32 m_nPoliceChannelEntity;   // 0x6E08
-    u8 pad6E0C[0xF4];             // 0x6E0C..0x6EFF
+    cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
     u8 pad70E0[0x78F0 - 0x70E0];  // 0x70E0..0x78EF
     u32 m_anRandomTable[5];       // 0x78F0
@@ -105,6 +123,7 @@ struct cAudioManager {
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
     void ReportCrime(s32 type, const CVectorPad& pos);
+    void PlaySuspectLastSeen(f32 x, f32 y, f32 z);
     void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
     s32 ProcessVehicleEngine(cVehicleParams& params);
     s32 ProcessReverseGear(cVehicleParams& params);
