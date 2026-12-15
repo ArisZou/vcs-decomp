@@ -2298,7 +2298,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
             CPad* pad = CPad::GetPad(0);
             if (m_fLeanInput < 0.0f) {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
-                m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
+                CentreOfMass().y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
                 if ((m_fBrakePedal == 0.0f && !m_bUnk45) || m_nWheelsOnGround == 0) {
                     f32 spd = m_vecFrictionMoveSpeed.Magnitude();
                     if (spd > 0.1f) {
@@ -2307,14 +2307,14 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     f32 force = -((m_fGasPedal * 0.5f + 0.5f) * m_fLeanInput * m_fTurnMass *
                                   m_pBikeHandling->fLeanBackForce * spd) * D_004CD110;
                     FUN_00347e78(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
-                                 m_vecTurnSpeedAvg.x + m_matrix.up.x,
-                                 m_vecTurnSpeedAvg.y + m_matrix.up.y,
-                                 m_vecTurnSpeedAvg.z + m_matrix.up.z,
+                                 CentreOfMass().x + m_matrix.up.x,
+                                 CentreOfMass().y + m_matrix.up.y,
+                                 CentreOfMass().z + m_matrix.up.z,
                                  this);
                 }
             } else {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
-                m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
+                CentreOfMass().y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
                 if (m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0) {
                     f32 spd = m_vecFrictionMoveSpeed.Magnitude();
                     if (spd > 0.1f) {
@@ -2322,9 +2322,9 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                     }
                     f32 force = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * spd) * D_004CD110;
                     FUN_00347e78(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
-                                 m_vecTurnSpeedAvg.x + m_matrix.up.x,
-                                 m_vecTurnSpeedAvg.y + m_matrix.up.y,
-                                 m_vecTurnSpeedAvg.z + m_matrix.up.z,
+                                 CentreOfMass().x + m_matrix.up.x,
+                                 CentreOfMass().y + m_matrix.up.y,
+                                 CentreOfMass().z + m_matrix.up.z,
                                  this);
                 }
             }
@@ -2687,13 +2687,16 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
         }
 
         if (leanL != NULL && leanL->m_fBlendAmount > 0.1f) {
+            f32 blend = leanL->m_fBlendAmount;
             m_nUnk6E0 = 1;
-            m_fUnk6CC = leanL->m_fBlendAmount * 3.1415927f + (1.0f - leanL->m_fBlendAmount) * m_fUnk6CC;
+            m_fUnk6CC = blend * 3.1415927f + (1.0f - blend) * m_fUnk6CC;
         } else if (leanR != NULL && leanR->m_fBlendAmount > 0.1f) {
+            f32 blend = leanR->m_fBlendAmount;
             m_nUnk6E0 = 1;
-            m_fUnk6CC = (1.0f - leanR->m_fBlendAmount) * m_fUnk6CC;
+            m_fUnk6CC = (1.0f - blend) * m_fUnk6CC;
         } else if (leanF != NULL && leanF->m_fBlendAmount > 0.1f) {
-            m_fUnk6CC = leanF->m_fBlendAmount * 1.5707964f + (1.0f - leanF->m_fBlendAmount) * m_fUnk6CC;
+            f32 blend = leanF->m_fBlendAmount;
+            m_fUnk6CC = blend * 1.5707964f + (1.0f - blend) * m_fUnk6CC;
         } else {
             m_fUnk6CC *= FUN_0044aa28(0.97f, D_004CD110);
         }
