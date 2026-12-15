@@ -13,7 +13,9 @@ public:
     f32 m_fLandingGearStatus;       // 0x864
     u32 m_nPropSoundCounter;        // 0x868
 
+    void Destroy(s32 inChrg) __asm__("FUN_003f5090");
     void ProcessFlyingCarStuff(void) __asm__("func_003F5B40");
+    void SetGearUp(void) __asm__("FUN_003f8830");
     void SetGearDown(void) __asm__("FUN_003f8880");
 };
 

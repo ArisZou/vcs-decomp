@@ -37,6 +37,11 @@ struct tHandlingData {
     };
 };
 
+struct tFlyingHandlingData {
+    u8 m_pad00[0x50];               // 0x00..0x4F
+    f32 m_fGearUpR;                 // 0x50
+};
+
 struct CDamageManager {
     f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
     u8 m_bSmashedDoorDoesntClose; // 0x04 (0x3B4)

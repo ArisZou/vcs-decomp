@@ -18,9 +18,39 @@ extern f32 D_0048A268;
 extern f32 D_0048A26C;
 extern f32 D_0048A270;
 extern CVector D_00711F60;
+extern void* D_00491848[];
+
+struct CPlaneLinkNode {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkNode* m_pNext; // 0x04
+};
+
+struct CPlaneLinkList {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkNode* m_pHead; // 0x04
+    CPlaneLinkNode* m_pTail; // 0x08
+
+    void PushFront(CPlaneLinkNode* node) {
+        node->m_pNext = m_pHead;
+        if (m_pHead == NULL) {
+            m_pTail = node;
+        }
+        m_pHead = node;
+    }
+};
+
+struct CPlaneLinkListOwner {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkList m_list;   // 0x04
+};
+
+extern CPlaneLinkListOwner* D_0048A298;
 
 extern "C" {
+    void FUN_001344d0(void* self, s32 inChrg);
+    void* FUN_002bd148(s32 size);
     s32 FUN_0030c984(f32);
+    void FUN_003e6910(void* self);
     f32 FUN_004080b8(void);
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a648(f32, f32);
@@ -237,8 +267,18 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4c68);
 
+#ifdef NON_MATCHING
+void CPlane::Destroy(s32 inChrg) {
+    m_vtable = D_00491848;
+    FUN_001344d0(this, 0);
+    if (inChrg & 1) {
+        FUN_003e6910(this);
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5090);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f50e8);
@@ -416,8 +456,21 @@ INCLUDE_ASM("asm/nonmatchings/plane", func_003F8188);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f81b8);
 
+#ifdef NON_MATCHING
+void CPlane::SetGearUp(void) {
+    m_fLandingGearStatus = 1.0f;
+    tFlyingHandlingData* flyingHandling = (tFlyingHandlingData*)m_pFlyingHandlingData;
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+    m_fAirResistance = flyingHandling->m_fGearUpR * 0.0005f * handling->m_fDragMult;
+    m_damageManager.m_anWheelStatus[3] = 2;
+    m_damageManager.m_anWheelStatus[0] = 2;
+    m_damageManager.m_anWheelStatus[1] = 2;
+    m_damageManager.m_anWheelStatus[2] = 2;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8830);
+#endif
 
 #ifdef NON_MATCHING
 void CPlane::SetGearDown(void) {
@@ -486,35 +539,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d90);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" CPlaneLinkListOwner* FUN_003f9db0(void) {
+    if (D_0048A298 == NULL) {
+        CPlaneLinkListOwner* owner = (CPlaneLinkListOwner*)FUN_002bd148(sizeof(CPlaneLinkListOwner));
+        D_0048A298 = owner;
+        owner->m_list.m_pTail = NULL;
+        owner->m_list.m_pHead = NULL;
+    }
+    return D_0048A298;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9db0);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9DF8);
-
-struct CPlaneLinkNode {
-    u32 m_pad00;             // 0x00
-    CPlaneLinkNode* m_pNext; // 0x04
-};
-
-struct CPlaneLinkList {
-    u32 m_pad00;             // 0x00
-    CPlaneLinkNode* m_pHead; // 0x04
-    CPlaneLinkNode* m_pTail; // 0x08
-
-    void PushFront(CPlaneLinkNode* node) {
-        node->m_pNext = m_pHead;
-        if (m_pHead == NULL) {
-            m_pTail = node;
-        }
-        m_pHead = node;
-    }
-};
-
-struct CPlaneLinkListOwner {
-    u32 m_pad00;             // 0x00
-    CPlaneLinkList m_list;   // 0x04
-};
 
 #ifdef NON_MATCHING
 extern "C" void FUN_003f9e00(CPlaneLinkListOwner* owner, CPlaneLinkNode* node) {
