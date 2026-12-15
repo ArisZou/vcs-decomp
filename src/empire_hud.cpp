@@ -4,7 +4,46 @@
 extern "C" void FUN_001068b0(CEmpireHudList* self);
 
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void* FUN_00102f18(void* mem, s32 unk80) {
+    CEmpireHudNetState* self = (CEmpireHudNetState*)mem;
+    const CEmpireHudNetSource* src = (const CEmpireHudNetSource*)unk80;
+
+    FUN_00367340(self);
+    ((volatile CEmpireHudNetState*)self)->m_pVtable = D_0048F200;
+    self->m_pVtable = D_0048F1F0;
+
+    self->m_aUnk2A0[0] = src->m_fUnk6D0;
+    self->m_aUnk2A0[1] = src->m_fUnk6D4;
+    self->m_aUnk2A0[2] = src->m_fUnk6CC;
+
+    for (s32 i = 0; i < 4; i++) {
+        self->m_aUnkD1[i] = (u8)(s32)src->m_aUnk560[i];
+    }
+
+    for (s32 i = 0; i < 2; i++) {
+        self->m_aUnkD8[i] = src->m_aUnk670[i];
+    }
+
+    FUN_0045cebc(self->m_aUnkE8, src->m_aUnk590, sizeof(src->m_aUnk590));
+    FUN_0045cebc(self->m_aUnkF8, src->m_aUnk5A0, sizeof(src->m_aUnk5A0));
+    FUN_0045cebc(self->m_aUnk108, src->m_aUnk598, sizeof(src->m_aUnk598));
+    FUN_0045cebc(self->m_aUnk118, src->m_aUnk540, sizeof(src->m_aUnk540));
+
+    for (s32 i = 0; i < 4; i++) {
+        FUN_00108d58(self->m_aUnk130[i], src->m_aMat440[i]);
+    }
+
+    for (s32 i = 0; i < 2; i++) {
+        self->m_aUnk230[i] = src->m_aUnk574[i];
+    }
+
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00102f18);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -230,7 +269,42 @@ extern "C" void func_00103C40(void) {
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103c48);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CEmpireHudList* FUN_00104720(CEmpireHudList* self) {
+    self->m_pVtable = D_0048F378;
+    self->m_pBegin = NULL;
+    self->m_pEnd = NULL;
+    self->m_pCap = NULL;
+    self->m_nUnk1C = 0;
+    self->m_nUnk28 = 0;
+    self->m_fScaleY = 1.0f;
+    self->m_fScaleX = 1.0f;
+    FUN_003a57c8(D_00499148);
+
+    for (s32 i = 0; i < 10; i++) {
+        EmpireHudEntry* entry = (EmpireHudEntry*)FUN_002bd148(sizeof(EmpireHudEntry));
+        entry->m_nUnk00 = 0;
+        entry->m_nX = 0;
+        entry->m_nY = 0;
+        entry->m_nW = 0;
+        entry->m_nH = 0;
+        entry->m_nUnk14 = 0;
+        FUN_00470e40(&entry->m_cUnk18, 0x7F, 0x7F, 0x7F, 0x7F);
+        FUN_00470e40(&entry->m_cUnk1C, 0, 0, 0, 0xFF);
+        entry->m_pSubBegin = NULL;
+        entry->m_pSubEnd = NULL;
+        entry->m_pSubCap = NULL;
+
+        self->Vec()->PushBack(entry);
+    }
+
+    FUN_00104988(self);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104720);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -413,7 +487,93 @@ extern "C" void FUN_00105288(CEmpireHudList* self, u32 index, s32 v) {
     e->m_nUnk00 = v;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_001052d8(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s32 unk2C, s16 unk30, s16 unk32) {
+    EmpireHudEntry* entry = self->Vec()->At(index);
+
+    EmpireHudSubEntry sub;
+    sub.m_nUnk00 = 0;
+    sub.m_pStr04 = (void*)D_004CD030;
+    sub.m_nId = 0;
+    sub.m_nUnk0C = 0;
+    sub.m_nUnk10 = 0;
+    sub.m_nUnk14 = 0;
+    sub.m_nUnk18 = 1;
+    sub.m_fUnk1C = 1.0f;
+    FUN_00470e40(&sub.m_cUnk20, 0xFF, 0xFF, 0xFF, 0xFF);
+    sub.m_nUnk24 = 0;
+    FUN_00470e40(&sub.m_cUnk25, 0xFF, 0, 0, 0x40);
+    sub.m_nCount29 = 0;
+    sub.m_nUnk2C = 0;
+    sub.m_nUnk30 = 0;
+    sub.m_nUnk32 = 0;
+
+    sub.m_nId = self->m_nUnk1C++;
+    FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
+    sub.m_nUnk0C = x;
+    sub.m_nUnk10 = y;
+    sub.m_nUnk2C = unk2C;
+    sub.m_nUnk30 = unk30;
+    sub.m_nUnk32 = unk32;
+
+    if (entry->m_pSubEnd == entry->m_pSubCap) {
+        u32 oldSize = (u32)(entry->m_pSubEnd - entry->m_pSubBegin);
+        u32 grow = oldSize != 0 ? oldSize : 1;
+        u32 newCap = oldSize + grow;
+        EmpireHudSubEntry* newBuf;
+        if (newCap == 0) {
+            newBuf = NULL;
+        } else {
+            u32 bytes = newCap * sizeof(EmpireHudSubEntry);
+            if (bytes < 0x101) {
+                newBuf = (EmpireHudSubEntry*)FUN_0046fc98(bytes);
+            } else {
+                newBuf = (EmpireHudSubEntry*)FUN_002bd148(bytes);
+            }
+        }
+        EmpireHudSubEntry* newEnd = newBuf;
+        for (EmpireHudSubEntry* p = entry->m_pSubBegin; p != entry->m_pSubEnd; p++, newEnd++) {
+            if (newEnd != NULL) {
+                newEnd->CopyFrom(*p);
+            }
+        }
+        if (newEnd != NULL) {
+            newEnd->CopyFrom(sub);
+        }
+        newEnd++;
+        for (EmpireHudSubEntry* p = entry->m_pSubBegin; p != entry->m_pSubEnd; p++) {
+            if (p->m_pStr04 != (void*)D_004CD030) {
+                FUN_002bc9f8(FUN_002bb658(), p->m_pStr04);
+            }
+        }
+        if (entry->m_pSubBegin != NULL) {
+            u32 oldBytes = (u32)(entry->m_pSubCap - entry->m_pSubBegin) * sizeof(EmpireHudSubEntry);
+            if (oldBytes < 0x101) {
+                FUN_0046fcf0(entry->m_pSubBegin, oldBytes);
+            } else {
+                FUN_002bd1a8(entry->m_pSubBegin);
+            }
+        }
+        entry->m_pSubBegin = newBuf;
+        entry->m_pSubEnd = newEnd;
+        entry->m_pSubCap = newBuf + newCap;
+    } else {
+        if (entry->m_pSubEnd != NULL) {
+            entry->m_pSubEnd->CopyFrom(sub);
+        }
+        entry->m_pSubEnd++;
+    }
+
+    s32 id = sub.m_nId;
+    if (sub.m_pStr04 != (void*)D_004CD030) {
+        FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
+    }
+    return id;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001052d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001059b0);
 
