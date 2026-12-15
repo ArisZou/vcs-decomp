@@ -313,6 +313,6 @@ extern "C" void FUN_0032f4b0(s32 a0, u32 a1) {
     }
 }
 
-extern "C" void FUN_0032f508() {
+void CBuilding::StaticInitThunk(void) {
     FUN_0032f4b0(1, 0xFFFF);
 }

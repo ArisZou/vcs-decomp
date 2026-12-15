@@ -8,6 +8,7 @@ public:
     CBuilding() __asm__("FUN_0032e578");
     static void operator delete(void* ptr) __asm__("FUN_0032e638");
     void ReplaceWithNewModel(s32 modelIndex) __asm__("FUN_0032e660");
+    static void StaticInitThunk(void) __asm__("FUN_0032f508");
 
     inline bool GetIsATreadable() {
         void** vtbl = (void**)m_vtable;
