@@ -73,7 +73,11 @@ extern "C" {
     void FUN_002bd1a8(void*);
     void FUN_00281100(CInstanceNode*, void*);
     void FUN_00281180(CInstanceNode*, void*);
+    void FUN_00281208(CInstanceNode*);
+    void FUN_002e5e88(void*, s32, s32);
+    void FUN_002e5f50(void*, s32);
     void FUN_002e6218(void*);
+    extern u32 D_0051F420[];
 
     void FUN_002800c0(CCutsceneMgr*, u32);
     CInstanceNode* FUN_00281288(CInstanceNode*, CInstanceNode*);
@@ -416,13 +420,44 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280e68);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280f98);
 
+#ifdef NON_MATCHING
+void FUN_00281100(CInstanceNode* node, void* obj) {
+    if ((u32)node->m_pObjectDay - D_0051F420[3] < D_0051F420[0]) {
+        FUN_002e5f50(&node->m_pObjectDay, 0);
+    }
+    node->m_pObjectDay = obj;
+    FUN_002e5e88(&node->m_pObjectDay, 0, 1);
+    FUN_002e6218(&node->m_pObjectDay);
+}
+
+void FUN_00281180(CInstanceNode* node, void* obj) {
+    if ((u32)node->m_pObjectNight - D_0051F420[3] < D_0051F420[0]) {
+        FUN_002e5f50(&node->m_pObjectNight, 0);
+    }
+    node->m_pObjectNight = obj;
+    FUN_002e5e88(&node->m_pObjectNight, 0, 1);
+    FUN_002e6218(&node->m_pObjectNight);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281100);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281180);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00281200);
 
+#ifdef NON_MATCHING
+void FUN_00281208(CInstanceNode* node) {
+    if ((u32)node->m_pObjectDay - D_0051F420[3] < D_0051F420[0]) {
+        FUN_002e5f50(&node->m_pObjectDay, 0);
+    }
+    if ((u32)node->m_pObjectNight - D_0051F420[3] < D_0051F420[0]) {
+        FUN_002e5f50(&node->m_pObjectNight, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281208);
+#endif
 
 #ifdef NON_MATCHING
 CInstanceNode* FUN_00281288(CInstanceNode* dst, CInstanceNode* src) {
