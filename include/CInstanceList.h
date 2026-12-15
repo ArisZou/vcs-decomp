@@ -25,6 +25,7 @@ struct CInstanceNode {
     s32 NextKeyFrameCompressed(void);
     void CalcDeltasCompressed(void);
     s32 FindKeyFrameCompressed(f32 t);
+    void GetCurrentTranslationCompressed(CVectorPad* outTrans, f32 weight);
     void GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight);
 };
 

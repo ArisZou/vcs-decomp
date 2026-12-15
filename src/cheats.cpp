@@ -29,6 +29,7 @@ extern "C" {
 
     extern void* D_0048F374;
     extern void* D_0048A2A0;
+    extern const char D_004B0A48[];
     extern const char D_004B0A50[];
     extern const char D_004B0A58[];
     extern const char D_004B0A68[];
@@ -84,6 +85,12 @@ extern "C" {
     void FUN_0023a300(u8*, s32);
     void FUN_003e4238(s32);
     void FUN_001d7940(f32, u8*, s32, s32, s32, s32, s32);
+    u16 FUN_00478d78(u16, u16);
+    s32 FUN_002a9e08(void);
+    void FUN_003cbeb8(s32);
+    void* FUN_003f3968(void*, s32);
+    void FUN_003bb670(void*, s32, void*);
+    void* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
     void FUN_00281358(void);
     extern void* D_0048F3D0;
     extern void* D_0048F548;
@@ -746,7 +753,51 @@ extern "C" void FUN_00280b08(CInstanceNode* node) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280b08);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CInstanceNode::GetCurrentTranslationCompressed(CVectorPad* outTrans, f32 weight) {
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    *outTrans = CVectorPad(0.0f, 0.0f, 0.0f);
+    f32 blend = m_pParent->m_fBlendAmount;
+    if ((m_pParent->m_nFlags & 0x10) == 0) {
+        blend *= weight;
+    }
+    if (blend > 0.0f) {
+        u8* kfB = seq->m_pKeyFrames + m_nFrameB;
+        u8* kfA = seq->m_pKeyFrames + m_nFrameA;
+        f32 dt = FUN_00471e20(*(u16*)(kfA + 8));
+        f32 t = 0.0f;
+        if (dt != 0.0f) {
+            t = (dt - m_fRemainingTime) / dt;
+        }
+        if (seq->m_nFlags & 2) {
+            u16 diff[3];
+            diff[0] = FUN_00478d78(*(u16*)(kfA + 10), *(u16*)(kfB + 10));
+            diff[1] = FUN_00478d78(*(u16*)(kfA + 12), *(u16*)(kfB + 12));
+            diff[2] = FUN_00478d78(*(u16*)(kfA + 14), *(u16*)(kfB + 14));
+            CVector delta;
+            CVectorPad posB;
+            FUN_00478e90(&delta, diff);
+            FUN_00478e90((CVector*)&posB, kfB + 10);
+            CVectorPad scaled;
+            scaled.x = (posB.x + t * delta.x) * blend;
+            scaled.y = (posB.y + t * delta.y) * blend;
+            scaled.z = (posB.z + t * delta.z) * blend;
+            scaled.pad = posB.pad;
+            *outTrans = scaled;
+            if ((m_pParent->m_nFlags & 0x8000) != 0) {
+                outTrans->x = -outTrans->x;
+            }
+        }
+    }
+}
+
+extern "C" void FUN_00280c80(f32 weight, CInstanceNode* node, CVectorPad* outTrans) {
+    node->GetCurrentTranslationCompressed(outTrans, weight);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280c80);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -917,7 +968,65 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
 
+#ifdef NON_MATCHING
+#define SHOW_CHEAT_MSG(key) \
+    do { \
+        if (D_0048F374 == NULL) { \
+            FUN_00470cf8(); \
+        } \
+        if (D_0048A2A0 == NULL) { \
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000)); \
+        } \
+        FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
+    } while (0)
+
+// Logic-verified against SLUS_215.90
+void WeaponCheat1(void) {
+    if (FUN_002a9e08() != 0) {
+        return;
+    }
+    SHOW_CHEAT_MSG(D_004B0A48);
+
+    FUN_003cb900(0x154, 1, 0);
+    FUN_003cb900(0x156, 1, 0);
+    FUN_003cb900(0x16B, 1, 0);
+    FUN_003cb900(0x15B, 1, 0);
+    FUN_003cb900(0x15F, 1, 0);
+    FUN_003cb900(0x163, 1, 0);
+    FUN_003cb900(0x160, 1, 0);
+    FUN_003cb900(0x166, 1, 0);
+    FUN_003cb900(0x167, 1, 0);
+    FUN_003cba50(0);
+
+    FUN_001ffe90(FUN_0024a430(), 10, 0, 1);
+    FUN_001ffe90(FUN_0024a430(), 13, 10, 1);
+    FUN_001ffe90(FUN_0024a430(), 20, 40, 1);
+    FUN_001ffe90(FUN_0024a430(), 23, 25, 1);
+    FUN_001ffe90(FUN_0024a430(), 26, 100, 1);
+    FUN_001ffe90(FUN_0024a430(), 28, 150, 1);
+    FUN_001ffe90(FUN_0024a430(), 31, 21, 1);
+    FUN_001ffe90(FUN_0024a430(), 32, 5, 1);
+
+    FUN_003cbeb8(0x154);
+    FUN_003cbeb8(0x156);
+    FUN_003cbeb8(0x16B);
+    FUN_003cbeb8(0x15B);
+    FUN_003cbeb8(0x15F);
+    FUN_003cbeb8(0x163);
+    FUN_003cbeb8(0x160);
+    FUN_003cbeb8(0x166);
+    FUN_003cbeb8(0x167);
+
+    D_00487A54 = 1;
+    D_004CD43C += 1000;
+}
+
+extern "C" void FUN_00281680(void) {
+    WeaponCheat1();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281680);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002818f0);
 
@@ -1260,7 +1369,35 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002832f0);
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283398);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void PickUpChicksCheat(void) {
+    if (FUN_0024a2d0() != NULL &&
+        (((CVehicle*)FUN_0024a2d0())->m_vehType == 0 ||
+         ((CVehicle*)FUN_0024a2d0())->m_vehType == 6)) {
+        CVehicle* veh = (CVehicle*)FUN_0024a2d0();
+        if (((CVehicle*)FUN_0024a2d0())->m_vehType == 6) {
+            if (FUN_003f3968(veh, 0) != NULL) {
+                FUN_003bb670(FUN_003f3968(veh, 0), 0x10, veh);
+            }
+        }
+        CVectorPad pos = veh->m_matrix.pos;
+        CPed* someoneElse = (CPed*)FUN_00197908(6.0f, &pos, FUN_0024a430(), 0, 0, 1, 0, 0, 0);
+        if (someoneElse != NULL && someoneElse->m_nPedState != 0x37) {
+            SHOW_CHEAT_MSG(D_004B0A50);
+            FUN_003bb670(someoneElse, 0x11, veh);
+            D_00487A54 = 1;
+            D_004CD43C += 1000;
+        }
+    }
+}
+
+extern "C" void FUN_00283448(void) {
+    PickUpChicksCheat();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00283448);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00283608(void) {
