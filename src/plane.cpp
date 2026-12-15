@@ -418,8 +418,20 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f81b8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8830);
 
+#ifdef NON_MATCHING
+void CPlane::SetGearDown(void) {
+    m_fLandingGearStatus = 0.0f;
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+    m_fAirResistance = handling->m_fDragMult * 0.0005f;
+    m_damageManager.m_anWheelStatus[3] = 0;
+    m_damageManager.m_anWheelStatus[0] = 0;
+    m_damageManager.m_anWheelStatus[1] = 0;
+    m_damageManager.m_anWheelStatus[2] = 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8880);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f88b8);
@@ -439,8 +451,14 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ff0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f97b8);
 
+#ifdef NON_MATCHING
+bool CAutomobile::IsDoorMissing(s32 door) {
+    return (u8)FUN_003f4818(&m_damageManager, door) == 3;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c40);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c68);
@@ -463,8 +481,38 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9db0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9DF8);
 
+struct CPlaneLinkNode {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkNode* m_pNext; // 0x04
+};
+
+struct CPlaneLinkList {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkNode* m_pHead; // 0x04
+    CPlaneLinkNode* m_pTail; // 0x08
+
+    void PushFront(CPlaneLinkNode* node) {
+        node->m_pNext = m_pHead;
+        if (m_pHead == NULL) {
+            m_pTail = node;
+        }
+        m_pHead = node;
+    }
+};
+
+struct CPlaneLinkListOwner {
+    u32 m_pad00;             // 0x00
+    CPlaneLinkList m_list;   // 0x04
+};
+
+#ifdef NON_MATCHING
+extern "C" void FUN_003f9e00(CPlaneLinkListOwner* owner, CPlaneLinkNode* node) {
+    owner->m_list.PushFront(node);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e00);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9E20);

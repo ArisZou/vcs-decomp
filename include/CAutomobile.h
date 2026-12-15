@@ -39,13 +39,14 @@ struct tHandlingData {
 
 struct CDamageManager {
     f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
-    u8 m_nEngineStatus;       // 0x04 (0x3B4)
-    u8 m_anWheelStatus[4];    // 0x05 (0x3B5)
-    u8 m_anDoorStatus[6];     // 0x09 (0x3B9)
-    u8 m_pad0F[3];            // 0x0F
-    u32 m_nLightStatus;       // 0x12?
+    u8 m_bSmashedDoorDoesntClose; // 0x04 (0x3B4)
+    u8 m_nEngineStatus;       // 0x05 (0x3B5)
+    u8 m_anWheelStatus[4];    // 0x06..0x09 (0x3B6..0x3B9)
+    u8 m_anDoorStatus[6];     // 0x0A..0x0F (0x3BA..0x3BF)
+    u32 m_nLightStatus;       // 0x10..0x13 (0x3C0..0x3C3)
+    u32 m_nPanelStatus;       // 0x14..0x17 (0x3C4..0x3C7)
     u8 m_bDamaged;            // 0x18 (0x3C8)
-    u8 m_pad19[7];            // 0x19..0x1F
+    u8 m_pad19[7];            // 0x19..0x1F (0x3C9..0x3CF)
 }; // 0x20 bytes
 
 struct CDoor {
@@ -236,6 +237,7 @@ public:
     inline bool IsRealHeli() const {
         return (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0;
     }
+    bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
 }; // 0x820 bytes
 
 #endif /* CAUTOMOBILE_H */
