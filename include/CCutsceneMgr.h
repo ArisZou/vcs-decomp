@@ -75,6 +75,7 @@ struct CCutsceneMgr {
     CCutsceneData* m_pData;          // 0xBC
 
     void StoreAndClearPlayerWeapons(void);
+    void RestorePlayerWeapons(void);
     void DrawBorders(void);
 };
 

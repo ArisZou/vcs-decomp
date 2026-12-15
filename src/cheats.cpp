@@ -7,6 +7,7 @@
 #include "CPad.h"
 #include "CRect.h"
 #include "CRGBA.h"
+#include "CWeapon.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -118,6 +119,14 @@ extern "C" {
     void* FUN_00281300(CInstanceNode*);
 
     void FUN_0027f1b0(void);
+    extern const char D_004B0920[];
+    CWeaponInfo* FUN_00407120(s32);
+    u64 FUN_003cbdc8(s32);
+    void FUN_003cb900(s32, s32, const char*);
+    void FUN_003cba50(s32);
+    void FUN_001ffe90(void*, s32, s32, s32);
+    f32 FUN_00471e20(u16);
+    void FUN_00280b08(CInstanceNode*);
     void FUN_0027f1e8(u8*);
     u8 FUN_0027f320(void);
     void FUN_0027ff60(u8*);
@@ -352,7 +361,40 @@ extern "C" s32 func_0027F3D0(u8* param_1) {
 INCLUDE_ASM("asm/nonmatchings/cheats", func_0027F3D0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::ReportCrime(s32 type, const CVectorPad& pos) {
+    u32 lastCrime = 10;
+    if (m_bIsInitialised && D_004E4758 != 2) {
+        CPed* playerPed = (CPed*)FUN_0024a430();
+        if (playerPed->m_nWantedLevel > 0 && (u32)D_00514750[type] <= m_FrameCounter) {
+            for (u8 i = 0; i < 10; i++) {
+                if (m_aCrimes[i].type != 0) {
+                    if (m_aCrimes[i].type == type) {
+                        m_aCrimes[i].position = pos;
+                        m_aCrimes[i].timer = 0;
+                        return;
+                    }
+                } else {
+                    lastCrime = i;
+                }
+            }
+            if (lastCrime < 10) {
+                m_aCrimes[lastCrime].type = type;
+                m_aCrimes[lastCrime].position = pos;
+                m_aCrimes[lastCrime].timer = 0;
+                D_00514750[type] = m_FrameCounter + 500;
+            }
+        }
+    }
+}
+
+extern "C" void FUN_0027f990(cAudioManager* audioMgr, s32 type, const CVectorPad* pos) {
+    audioMgr->ReportCrime(type, *pos);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f990);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027fae8);
 
@@ -511,7 +553,32 @@ extern "C" void FUN_002801f8(CCutsceneMgr* mgr) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002801f8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CCutsceneMgr::RestorePlayerWeapons(void) {
+    m_bWeaponsCleared = 0;
+    CPed* playerPed = (CPed*)FUN_0024a430();
+    for (s32 i = 0; i < m_numRestoreItems; i++) {
+        s32 modelId = FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId;
+        FUN_003cbdc8(modelId);
+        FUN_003cb900(modelId, 1, D_004B0920);
+        if (FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
+            FUN_003cb900(FUN_00407120(m_pData->m_aRestoreModels[i])->m_nModelId2, 1, D_004B0920);
+        }
+    }
+    FUN_003cba50(0);
+    for (s32 i = 0; i < m_numRestoreItems; i++) {
+        FUN_001ffe90(playerPed, m_pData->m_aRestoreModels[i], m_pData->m_aRestoreTypes[i], 1);
+    }
+    m_numRestoreItems = 0;
+}
+
+extern "C" void FUN_00280308(CCutsceneMgr* mgr) {
+    mgr->RestorePlayerWeapons();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280308);
+#endif
 
 void FUN_00280450(u8* p) {
     if (*(s32*)(p + 0x34) != 0) {
@@ -583,7 +650,48 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002805d0);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002805f0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CInstanceNode::NextKeyFrameCompressed(void) {
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    s16 numFrames = seq->m_nNumFrames;
+    if (numFrames <= 1) {
+        return 0;
+    }
+    s32 stride = (seq->m_nFlags & 2) ? 0x10 : 0x0A;
+    s32 looped = 0;
+    u8* kfEnd = seq->m_pKeyFrames + numFrames * stride;
+    u8* kf = seq->m_pKeyFrames + m_nFrameA;
+    while (m_fRemainingTime <= 0.0f) {
+        kf += stride;
+        if (kf >= kfEnd) {
+            if ((m_pParent->m_nFlags & 2) == 0) {
+                m_fRemainingTime = 0.0f;
+                return 0;
+            }
+            looped = 1;
+            kf = seq->m_pKeyFrames;
+        }
+        m_fRemainingTime += FUN_00471e20(*(u16*)(kf + 8));
+    }
+    u8* kfB;
+    if (kf == seq->m_pKeyFrames) {
+        kfB = kf + stride * (numFrames - 1);
+    } else {
+        kfB = kf - stride;
+    }
+    m_nFrameA = (s32)(kf - seq->m_pKeyFrames);
+    m_nFrameB = (s32)(kfB - seq->m_pKeyFrames);
+    FUN_00280b08(this);
+    return looped;
+}
+
+extern "C" s32 FUN_002809a8(CInstanceNode* node) {
+    return node->NextKeyFrameCompressed();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002809a8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280b08);
 

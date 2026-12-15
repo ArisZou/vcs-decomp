@@ -69,6 +69,14 @@ struct cAudioScriptObject {
     u8 pad24[0x0C];               // 0x24..0x2F
 }; // 0x30 bytes
 
+struct cAMCrime {
+    s32 type;                     // 0x00
+    u8 pad04[0x0C];               // 0x04..0x0F
+    CVectorPad position;          // 0x10..0x1F
+    u16 timer;                    // 0x20..0x21
+    u8 pad22[0x0E];               // 0x22..0x2F
+}; // 0x30 bytes
+
 struct cAudioManager {
     u8 m_bIsInitialised;          // 0x00
     u8 m_bIsSurround;             // 0x01
@@ -86,7 +94,9 @@ struct cAudioManager {
     u32 m_nActiveEntities;        // 0x6528
     u8 pad652C[0x6E08 - 0x652C];
     s32 m_nPoliceChannelEntity;   // 0x6E08
-    u8 pad6E0C[0x78F0 - 0x6E0C];
+    u8 pad6E0C[0xF4];             // 0x6E0C..0x6EFF
+    cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
+    u8 pad70E0[0x78F0 - 0x70E0];  // 0x70E0..0x78EF
     u32 m_anRandomTable[5];       // 0x78F0
     u32 m_pad7904;                // 0x7904
     u32 m_FrameCounter;           // 0x7908
@@ -94,6 +104,7 @@ struct cAudioManager {
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
+    void ReportCrime(s32 type, const CVectorPad& pos);
     void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
     s32 ProcessVehicleEngine(cVehicleParams& params);
     s32 ProcessReverseGear(cVehicleParams& params);

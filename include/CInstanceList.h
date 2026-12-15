@@ -22,6 +22,7 @@ struct CInstanceNode {
     CInstanceList* m_pParent;        // 0x18
     void*          m_pObjectNight;   // 0x1C
 
+    s32 NextKeyFrameCompressed(void);
     void GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight);
 };
 
