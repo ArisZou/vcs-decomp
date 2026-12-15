@@ -3,6 +3,7 @@
 #include "CQuaternion.h"
 #include "CMatrix.h"
 #include "CAutomobile.h"
+#include "CBike.h"
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 r;
@@ -39,7 +40,9 @@ struct UnkTextElem {
 };
 
 struct UnkTextData {
-    u8 pad00[0x20];
+    u8 pad00[4];
+    void* m_vtable;
+    u8 pad08[0x18];
     s32 field_20;
     void* field_24;
     u8 field_28;
@@ -48,8 +51,24 @@ struct UnkTextData {
     f32 field_30;
     s32 field_34;
     u8 field_38;
-    u8 pad39[0x13];
+    u8 pad39[3];
+    f32 field_3C;
+    f32 field_40;
+    f32 field_44;
+    f32 field_48;
     s32 field_4C;
+    s32 field_50;
+};
+
+struct UnkDirtyFlags {
+    u16 flags;
+    u16 baseFlags;
+} __attribute__((packed));
+
+struct CBmxStub : public CBike {
+    u8 m_pad6C0[0x18];
+    f32 m_fUnk6D8;
+    f32 m_fUnk6DC;
 };
 
 struct UnkTextObj {
@@ -177,6 +196,10 @@ extern "C" {
     void FUN_0031ca18(void*, s32, s32);
     void FUN_002f4cc0(void);
     void FUN_00219688(void*, void*);
+    f32 FUN_0044a648(f32, f32);
+    void FUN_002dff28(void*, f32, f32, f32, f32);
+    void FUN_0024b638(void*, UnkTextData*, UnkTextData*, UnkDirtyFlags*);
+    void FUN_0024b8c0(void*, void*, UnkTextData*, UnkDirtyFlags);
 }
 
 extern "C" {
@@ -306,7 +329,28 @@ UnkTextData* FUN_0024b130(UnkTextData* self) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b130);
 #endif
 
+#ifdef NON_MATCHING
+UnkTextData* FUN_0024b178(UnkTextData* self, u8 arg1, f32 x, f32 y) {
+    FUN_002dff28(self, x, y, 0.0f, 0.0f);
+    self->field_38 = arg1;
+    self->field_40 = 0.0f;
+    self->field_44 = x;
+    self->field_48 = y;
+    self->field_3C = 0.0f;
+    self->m_vtable = &D_00490428;
+    self->field_24 = &D_004CD030;
+    self->field_2C = 0.7f;
+    self->field_30 = 0.8f;
+    self->field_34 = 480;
+    self->field_50 = 1;
+    self->field_20 = 0;
+    self->field_28 = 0;
+    self->field_4C = 0;
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b178);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b240);
 
@@ -328,7 +372,20 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b638);
 
+#ifdef NON_MATCHING
+s32 FUN_0024b818(void* self, void* outBuf, UnkTextData* cur, UnkTextData* prev) {
+    UnkDirtyFlags dirty;
+    FUN_0045cfb8(&dirty, 0, sizeof(dirty));
+    FUN_0024b638(self, cur, prev, &dirty);
+    if (dirty.flags != 0 || dirty.baseFlags != 0) {
+        FUN_0024b8c0(self, outBuf, cur, dirty);
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b818);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b8c0);
 
@@ -1019,7 +1076,19 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250a88);
 
+#ifdef NON_MATCHING
+void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
+    f32 frontDelta = self->m_afWheelPosition[0] - self->m_afWheelBasePosition[0];
+    f32 rearDelta = self->m_afWheelPosition[1] - self->m_afWheelBasePosition[1];
+    f32 t = self->m_fUnk6DC;
+    *outWheelPos = t * rearDelta + (1.0f - t) * frontDelta;
+    f32 dx = frontDelta - rearDelta;
+    f32 dy = self->m_fUnk6D8;
+    *outAngle = (dx != 0.0f || dy != 0.0f) ? FUN_0044a648(dx, dy) : 0.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250b68);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250bf0);
 
