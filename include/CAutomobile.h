@@ -58,6 +58,7 @@ struct CDamageManager {
     u8 m_bDamaged;            // 0x18 (0x3C8)
     u8 m_pad19[7];            // 0x19..0x1F (0x3C9..0x3CF)
 
+    s32 GetDoorStatus(s32 door) __asm__("FUN_003f4818");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
     void FuckCarCompletely(void) __asm__("FUN_003f4af8");
 }; // 0x20 bytes
@@ -124,7 +125,9 @@ public:
         u8 m_nDoorLock;             // 0x235
         u8 m_nMaxPassengers;        // 0x235
     };
-    u8 m_pad236[0x22];              // 0x236..0x257
+    u8 m_pad236[0x1A];              // 0x236..0x24F
+    CEntity* m_pCurGroundEntity;    // 0x250..0x253
+    u8 m_pad254[0x04];              // 0x254..0x257
     f32 m_fSteerAngle;              // 0x258
     union {
         f32 m_fUnk25C;              // 0x25C
@@ -168,7 +171,8 @@ public:
     u32 m_nSetPieceExtendedRangeTime; // 0x288
     u8 m_pad28C[0x08];              // 0x28C..0x293
     CEntity* m_pBlowUpEntity;       // 0x294
-    u8 m_pad298[0x08];              // 0x298..0x29F
+    f32 m_fMapObjectHeightAhead;    // 0x298..0x29B
+    f32 m_fMapObjectHeightBehind;   // 0x29C..0x29F
     s32 m_nCreatedBy;               // 0x2A0
     u8 m_pad2A4[0x0C];              // 0x2A4..0x2AF
     s16 m_nBombTimer;               // 0x2B0..0x2B1
@@ -199,6 +203,9 @@ public:
     }
     inline void BurstTyre(u8 wheel, s32 bBurst) {
         ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
+    }
+    inline f32 GetHeightAboveRoad() {
+        return ((f32 (*)(CVehicle*))((void**)m_vtable)[0xC4 / 4])(this);
     }
     s32 IsUpsideDown(void) __asm__("FUN_003e9878");
 }; // 0x3B0 bytes
@@ -281,6 +288,9 @@ public:
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
     void ProcessAutoBusDoors(void);
+    void Render(void);
+    void PlaceOnRoadProperly(void);
+    void PopBoot(void);
     void CloseBoot(void);
     void CloseBonnet(void);
 }; // 0x820 bytes
@@ -295,12 +305,20 @@ enum eDoors {
 };
 
 enum eCarNodes {
+    CAR_WHEEL_LF = 2,
+    CAR_WHEEL_RM = 3,
+    CAR_WHEEL_RF = 4,
+    CAR_WHEEL_LB = 5,
+    CAR_WHEEL_LM = 6,
+    CAR_WHEEL_RB = 7,
     CAR_DOOR_RF = 8,
     CAR_DOOR_RR = 9,
     CAR_DOOR_LF = 10,
     CAR_DOOR_LR = 11,
+    CAR_BUMP_REAR = 13,
     CAR_BONNET = 18,
     CAR_BOOT = 19,
+    CAR_WINDSCREEN = 20,
 };
 
 #endif /* CAUTOMOBILE_H */

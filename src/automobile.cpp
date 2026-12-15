@@ -2,6 +2,7 @@
 #include "CAutomobile.h"
 #include "CWorld.h"
 #include "CPed.h"
+#include "CModelInfo.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -53,7 +54,13 @@ extern "C" {
     f32 FUN_00369178(f32 angle);
     void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void* FUN_0019b298(void* node);
+    void FUN_0039ec18(void* atomic);
+    void FUN_003eee30(void* veh, void* atomic, s32 alpha);
+    f32 FUN_00449d60(f32 val);
 }
+
+extern s32 D_0048A154;
 
 extern void* D_0048F048;
 
@@ -672,7 +679,74 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001419d0);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
 
+#ifdef NON_MATCHING
+static inline void SetRotorNodeAlpha(CAutomobile* self, void* node, s32 alpha) {
+    void* atomic = NULL;
+    if (node != NULL) {
+        FUN_001b47a0(node, (void*)func_001337C8, (u32)&atomic);
+        if (atomic != NULL) {
+            FUN_003eee30(self, atomic, alpha);
+        }
+    }
+}
+
+static inline void RenderCarNodeAtomic(void* node) {
+    u8* atomic = (u8*)FUN_0019b298(node);
+    void (*renderFn)(void*) = *(void (**)(void*))(atomic + 0x24);
+    if (renderFn != NULL && renderFn != (void (*)(void*))0xAAAAAAAA) {
+        renderFn(atomic);
+    } else {
+        FUN_0039ec18(atomic);
+    }
+}
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::Render(void) {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    m_nSetPieceExtendedRangeTime = D_004CD104 + 3000;
+    mi->SetVehicleColour(&m_aColIndices1[0], &m_aColIndices2[0]);
+
+    if (IsRealHeli()) {
+        f32 rotorNorm = m_aWheelSkidUnk[1];
+        f32 rotorAlphaF = (rotorNorm > 0.0f ? rotorNorm : 0.0f) * 7.727273f;
+        if (rotorAlphaF > 1.5f) {
+            rotorAlphaF = 1.5f;
+        }
+        s32 rotorAlpha = (s32)((1.5f - rotorAlphaF) * 255.0f);
+        if (rotorAlpha > 255) {
+            rotorAlpha = 255;
+        }
+
+        f32 blurAlphaF = rotorNorm * 6.818182f - 0.4f;
+        s32 blurAlpha = (s32)((blurAlphaF > 0.0f ? blurAlphaF : 0.0f) * 150.0f);
+        if (blurAlpha > 150) {
+            blurAlpha = 150;
+        }
+
+        SetRotorNodeAlpha(this, m_aCarNodes[CAR_BONNET], rotorAlpha);
+        SetRotorNodeAlpha(this, m_aCarNodes[CAR_BOOT], rotorAlpha);
+        SetRotorNodeAlpha(this, m_aCarNodes[CAR_WINDSCREEN], blurAlpha);
+        SetRotorNodeAlpha(this, m_aCarNodes[CAR_BUMP_REAR], blurAlpha);
+    }
+
+    if (D_0048A154 == 0) {
+        CEntity::Render();
+    } else {
+        RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_RF]);
+        RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_RB]);
+        RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_LF]);
+        RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_LB]);
+        if (m_aCarNodes[CAR_WHEEL_RM] != NULL) {
+            RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_RM]);
+        }
+        if (m_aCarNodes[CAR_WHEEL_LM] != NULL) {
+            RenderCarNodeAtomic(m_aCarNodes[CAR_WHEEL_LM]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c308);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
 
@@ -1018,8 +1092,71 @@ extern "C" void FUN_00151928(CAutomobile* self) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::PlaceOnRoadProperly(void) {
+    CColPoint point;
+    CEntity* entity;
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    f32 lenFwd = colModel->m_boundBox.m_vecMax.y;
+    f32 lenBack = -colModel->m_boundBox.m_vecMin.y;
+
+    CVectorPad front(
+        GetPosition().x + GetForward().x * lenFwd,
+        GetPosition().y + GetForward().y * lenFwd,
+        GetPosition().z + 5.0f
+    );
+    f32 frontZ;
+    if (CWorld::ProcessVerticalLine(GetPosition().z - 5.0f, &front, &point, &entity, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+        frontZ = point.m_vecPosition.z;
+        m_pCurGroundEntity = entity;
+    } else {
+        frontZ = m_fMapObjectHeightAhead;
+    }
+
+    CVectorPad rear(
+        GetPosition().x - GetForward().x * lenBack,
+        GetPosition().y - GetForward().y * lenBack,
+        GetPosition().z + 5.0f
+    );
+    f32 rearZ;
+    if (CWorld::ProcessVerticalLine(GetPosition().z - 5.0f, &rear, &point, &entity, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+        rearZ = point.m_vecPosition.z;
+        m_pCurGroundEntity = entity;
+    } else {
+        rearZ = m_fMapObjectHeightBehind;
+    }
+
+    f32 len = lenFwd + lenBack;
+    f32 angle = FUN_00449d60((frontZ - rearZ) / len);
+    f32 c = FUN_0044a0e0(angle);
+    f32 s = FUN_0044a2d0(angle);
+
+    m_matrix.right.x = (front.y - rear.y) / len;
+    m_matrix.right.y = -(front.x - rear.x) / len;
+    m_matrix.right.z = 0.0f;
+    m_matrix.up.x = -c * GetRight().y;
+    m_matrix.up.y = c * GetRight().x;
+    m_matrix.up.z = s;
+    CVectorPad up = CrossProduct(GetRight(), GetForward());
+    m_matrix.at.x = up.x;
+    m_matrix.at.y = up.y;
+    m_matrix.at.z = up.z;
+
+    CVectorPad pos((front.x + rear.x) * 0.5f, (front.y + rear.y) * 0.5f, (frontZ + rearZ) * 0.5f);
+    m_matrix.pos.x = pos.x;
+    m_matrix.pos.y = pos.y;
+    m_matrix.pos.z = pos.z;
+    SetPosn(pos.x, pos.y, pos.z + GetHeightAboveRoad());
+}
+
+extern "C" void FUN_00151a88(void* p) {
+    ((CAutomobile*)p)->PlaceOnRoadProperly();
+}
+#else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151a88);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1076,15 +1213,6 @@ CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151df0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152070);
-
-extern "C" void FUN_00152338(CAutomobile* self) {
-    if ((u32)FUN_003f4818(&self->m_damageManager, 1) < 2) {
-        FUN_003f47b0(&self->m_damageManager, 1, 2);
-    }
-    *(f32*)((u8*)self + 0x408) = -2.0f;
-}
-
 #ifdef NON_MATCHING
 struct CAttachedMatrix {
     CMatrix m_matrix;         // 0x00..0x3F
@@ -1137,6 +1265,37 @@ struct CAttachedMatrix {
         }
     }
 };
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::PopBoot(void) {
+    if ((u32)m_damageManager.GetDoorStatus(DOOR_BOOT) < 2) {
+        m_aDoors[DOOR_BOOT].m_fAngle = m_aDoors[DOOR_BOOT].m_fClosedAngle;
+        CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_BOOT] + 0x10));
+        CVectorPad pos = mat.m_matrix.GetPosition();
+        f32 axes[3];
+        FUN_0045cfb8(axes, 0, sizeof(axes));
+        axes[m_aDoors[DOOR_BOOT].m_nAxis] = m_aDoors[DOOR_BOOT].m_fAngle;
+        mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+    }
+}
+
+extern "C" void FUN_00152070(void* p) {
+    ((CAutomobile*)p)->PopBoot();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152070);
+#endif
+
+extern "C" void FUN_00152338(CAutomobile* self) {
+    if ((u32)FUN_003f4818(&self->m_damageManager, 1) < 2) {
+        FUN_003f47b0(&self->m_damageManager, 1, 2);
+    }
+    *(f32*)((u8*)self + 0x408) = -2.0f;
+}
+
+#ifdef NON_MATCHING
 
 static inline void CloseDoorFrame(CDoor& door, void* frame, f32 targetAngle) {
     door.m_fAngle = targetAngle;
