@@ -1,4 +1,31 @@
 #include "common.h"
+#include "CPlane.h"
+#include "CModelInfo.h"
+
+extern f32 D_004CD110;
+extern s32 D_004CD10C;
+extern s16 D_0048A23A;
+extern f32 D_0048A23C;
+extern f32 D_0048A240;
+extern f32 D_0048A244;
+extern f32 D_0048A248;
+extern f32 D_0048A254;
+extern f32 D_0048A258;
+extern f32 D_0048A25C;
+extern u32 D_0048A260;
+extern f32 D_0048A264;
+extern f32 D_0048A268;
+extern f32 D_0048A26C;
+extern f32 D_0048A270;
+
+extern "C" {
+    s32 FUN_0030c984(f32);
+    f32 FUN_004080b8(void);
+    f32 FUN_0044a2d0(f32);
+    f32 FUN_0044a648(f32, f32);
+    void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
+    void FUN_003f9d50(s32, s32);
+}
 
 extern "C" {
 
@@ -149,8 +176,14 @@ s32 FUN_003f4850(void* self, u8 door) {
 
 }
 
+#ifdef NON_MATCHING
+extern "C" bool FUN_003f48b0(void* self, f32 unused) {
+    return false;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f48b0);
+#endif
 
 extern "C" {
 
@@ -212,8 +245,160 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f50e8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5300);
 
+#ifdef NON_MATCHING
+void CPlane::ProcessFlyingCarStuff(void) {
+    if (D_004CD110 <= 0.0f)
+        return;
+
+    u32 nStep = (u32)FUN_0030c984(D_004CD110 * 20.0f);
+    f32 minFactor = 1.0f - D_0048A254;
+    f32 maxFactor = 1.0f + D_0048A254;
+    f32 randFactor = minFactor + (maxFactor - minFactor) * FUN_004080b8();
+    m_nPropSoundCounter += FUN_0030c984((f32)nStep * randFactor);
+
+    f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
+                + m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y
+                + m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z;
+    f32 propX = m_vecPropDamage.x;
+    f32 propY = m_vecPropDamage.y;
+    f32 propZ = m_vecPropDamage.z;
+    f32 dmgScale = 0.0f;
+
+    if (m_fHealth < 250.0f) {
+        dmgScale = speedSq * 3.0f;
+        if (dmgScale > 1.0f)
+            dmgScale = 1.0f;
+
+        if (m_nEntityStatus == 0) {
+            FUN_003f4bc0(&m_damageManager, 0xC, 2);
+            FUN_003f4bc0(&m_damageManager, 0xD, 2);
+            propX += 0.5f;
+            f32 ang1 = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
+                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
+            if (ang1 < 0.0f)
+                ang1 = -ang1;
+            if (ang1 < 2.3561945f)
+                propZ += 0.75f;
+
+            f32 ang2 = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
+                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
+            if (ang2 < 0.0f)
+                ang2 = -ang2;
+            if (ang2 > 1.5707964f)
+                propY += 0.5f;
+        }
+    }
+
+    if (m_nModelIndex != -984) {
+        for (s32 i = 0xC; i < 0x1B; i++) {
+            s32 status = FUN_003f4bf0(&m_damageManager, i);
+            if (m_aCarNodes[i] != NULL && status > 0) {
+                switch (i - 0xC) {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                    if (m_fPropSpeed > 0.0f) {
+                        f32 minF = 1.0f - D_0048A25C;
+                        f32 maxF = 1.0f + D_0048A25C;
+                        f32 rf = minF + (maxF - minF) * FUN_004080b8();
+                        f32 s = FUN_0044a2d0((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
+                        m_fPropSpeed += D_0048A258 * (f32)status * (f32)status * D_004CD110 * rf * (s - 1.0f);
+                    }
+                    break;
+                case 4: {
+                    m_vecPropDamage.x *= (1.0f - (f32)status * 0.2f);
+                    f32 amp = D_0048A264;
+                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
+                    m_vecPropDamage.x += (f32)(status * status) * dmgScale * rf * D_004CD110;
+                    propX = m_vecPropDamage.x;
+                    break;
+                }
+                case 5:
+                case 6: {
+                    m_vecPropDamage.y *= (1.0f - (f32)status * 0.2f);
+                    f32 amp = D_0048A268;
+                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
+                    m_vecPropDamage.y += (f32)(status * status) * dmgScale * rf * D_004CD110;
+                    propY = m_vecPropDamage.y;
+                    break;
+                }
+                case 7:
+                case 8: {
+                    m_vecPropDamage.z *= (1.0f - (f32)status * 0.2f);
+                    f32 amp = D_0048A26C;
+                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
+                    m_vecPropDamage.z += (f32)(status * status) * dmgScale * rf * D_004CD110;
+                    propZ = m_vecPropDamage.z;
+                    break;
+                }
+                default:
+                    break;
+                }
+            }
+        }
+    }
+
+    u8 entityStatus = m_nEntityStatus;
+    if (entityStatus == 0 || entityStatus == 0xC || entityStatus == 3) {
+        f32 baseSpeed = D_0048A240;
+        f32 targetSpeed;
+        if (m_fPropSpeed > 0.0f) {
+            targetSpeed = baseSpeed + m_fPropSpeed * (D_0048A244 - baseSpeed);
+        } else if (m_fPropSpeed < 0.0f) {
+            targetSpeed = baseSpeed + m_fPropSpeed * (baseSpeed - D_0048A23C);
+        } else {
+            targetSpeed = baseSpeed;
+        }
+        m_fRotorSpeed += (targetSpeed - m_fRotorSpeed) * D_0048A248 * D_004CD110;
+
+        if (m_nFlags268 & 0x400) {
+            m_nFlags260 &= ~(1ULL << 44);
+            m_fRotorSpeed = 0.0f;
+            m_fPropSpeed = 0.0f;
+        }
+
+        if (m_nModelIndex == -984) {
+            if ((m_nFlags268 & 0x400) == 0 && (m_nFlags260 & (1ULL << 44)) != 0) {
+                FUN_003ea6c8(propX, propY, propZ, m_fPropSpeed, this, 1);
+            }
+            return;
+        }
+
+        if ((m_nFlags260 & (1ULL << 44)) == 0)
+            return;
+
+        if (m_fRotorSpeed > D_0048A23C || speedSq > 0.05f) {
+            if (m_nModelIndex == -983 && m_nEntityStatus == 0 && (s32)m_nHydraulicTimer >= (s32)D_0048A23A) {
+                void* oldHandling = m_pFlyingHandlingData;
+                void* mi = (0x113 < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[0x113] : NULL;
+                m_pFlyingHandlingData = *(void**)((u8*)mi + 0x40);
+                if (m_fPropSpeed > 0.0f || (m_nUnk7FC < 4 && (m_nPhysicalFlags & (0x8000ULL << 43)) == 0)) {
+                    FUN_003ea6c8(propX, propY, -propZ, D_0048A270 * m_fPropSpeed, this, 6);
+                }
+                m_pFlyingHandlingData = oldHandling;
+            } else {
+                FUN_003ea6c8(propX, propY, propZ, m_fPropSpeed, this, 3);
+            }
+        }
+    } else {
+        if (m_fRotorSpeed > D_004CD110 * 0.001f) {
+            if (m_fRotorSpeed > D_0048A240) {
+                m_fRotorSpeed -= D_004CD110 * 0.003f;
+            } else {
+                m_fRotorSpeed -= D_004CD110 * 0.001f;
+            }
+            m_nStaticFrames = 0;
+        } else {
+            m_fRotorSpeed = 0.0f;
+            m_nFlags260 &= ~(1ULL << 44);
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F5B40);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f6418);
@@ -263,8 +448,14 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c68);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d50);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_003f9d90(void) {
+    FUN_003f9d50(1, 0xFFFF);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d90);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9db0);
