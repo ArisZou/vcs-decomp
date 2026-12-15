@@ -66,9 +66,11 @@ extern "C" {
     void FUN_002f5f10(s32 a, s32 b);
     void FUN_002f5fb8(u32 color);
     void FUN_002f6008(f32 a, f32 b);
+    void FUN_002f6088(s32 idx, f32* rect);
     bool FUN_002f6190(void);
     void FUN_002f61c0(s32 idx, u32 val);
     void FUN_002f6268(s32 idx, u32 mask, s32 enable);
+    void FUN_002f6968(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp);
     u64 FUN_002f6dc8(s32 i);
     void FUN_002f6de0(s32 idx, u32 val);
     void FUN_002f6e68(s32 idx, u32 val);
@@ -79,6 +81,7 @@ extern "C" {
     void FUN_002f73c0(u32 mask);
     void FUN_002f73d8(void);
     s32 FUN_002f7420(void);
+    s32 FUN_002f7528(u64 param_1, s32 param_2);
     void FUN_002f8028(void);
     void FUN_002f8048(void);
     void FUN_002f8070(s32 v);
@@ -88,7 +91,7 @@ extern "C" {
     s32 FUN_002fa128(void);
     f32 FUN_0028b270(void);
     s32 FUN_002fa2c0(void);
-    void FUN_0030c984(f32 v);
+    s32 FUN_0030c984(f32 v);
 
     extern s32 D_00520840;
     extern u8 D_00520690[];
@@ -111,9 +114,13 @@ extern "C" {
     void FUN_0039cda0(f32 scale, void* vec);
     void FUN_0030c978(s32);
     void FUN_0030c8a8(u32, u64, u32*, u32*);
+    void FUN_0030c8d4(u32, u64, u32*, u32*);
+    void FUN_0047a850(s32, s32);
     void FUN_002f7620(void);
     extern u8 func_002D21E0[];
     extern u8 D_002D21F0[];
+    extern u8 D_002D22C8[];
+    extern u8 D_002D22D8[];
     extern u8 D_00520A00[];
 }
 
@@ -352,7 +359,22 @@ void FUN_002f6008(f32 a, f32 b) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6008);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f6088(s32 idx, f32* rect) {
+    u32 x0 = (u32)FUN_0030c984(rect[0]);
+    u32 y0 = (u32)FUN_0030c984(rect[1]);
+    u32 x1 = (u32)FUN_0030c984((rect[0] + rect[2]) - 1.0f);
+    u32 y1 = (u32)FUN_0030c984((rect[1] + rect[3]) - 1.0f);
+    u64 val = ((u64)y1 << 48) | ((u64)y0 << 32) | ((u64)x1 << 16) | (u64)x0;
+    u32 i = D_00488308;
+    D_00729510[i].reg = (idx == 0) ? 0x40 : 0x41;
+    D_00729510[i].val = val;
+    D_00488308 = i + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6088);
+#endif
 
 bool FUN_002f6190(void) {
     return (D_00742B10.f00 ^ (((u32)D_002AC878 - (u32)func_002AC130) >> 3)) == 0;
@@ -392,7 +414,22 @@ __asm__("nop\n");
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f62b8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f6968(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp) {
+    D_00742B50[idx] = 0;
+    u64 tex0 = ((u64)th << 30) | ((u64)tw << 26) | ((u64)psm << 20) | ((u64)tbw << 14) | (u64)(tbp >> 6);
+    if (tcc != 0) {
+        tex0 |= 0x400000000ULL;
+    }
+    Timer2FlagPair flags = D_004B4C08;
+    D_004882E0[idx] = (D_004882E0[idx] & 0xFFFFFFF800000000ULL) | tex0;
+    FUN_0047a850(idx, 1);
+    D_004882A0 |= flags.f[idx];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6968);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6a78);
 
@@ -581,7 +618,36 @@ s32 FUN_002f7430(u64 param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7430);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_002f7528(u64 param_1, s32 param_2) {
+    u32 s0;
+    u32 s1;
+    FUN_0030c978(0xDC);
+    if (D_004882D4 != 0) {
+        FUN_002f7620();
+    }
+    u32 target = (param_2 == 0) ? (u32)D_002D22C8 : (u32)D_002D22D8;
+    u32 offset = ((target - D_004882D8->f0c) >> 3) + D_004882D8->f08;
+    FUN_0030c8d4(offset, param_1, &s0, &s1);
+    s1 &= 0xFFF;
+    s0 &= 0xFFF;
+    if ((s1 & 0x3F) != 0x3F) {
+        if ((s0 & 0x3F) != 0x3F) {
+            D_004CD580 = 0;
+            return 0;
+        }
+        if ((s1 & 0xFC0) != 0xFC0) {
+            D_004CD580 = 2;
+            return 2;
+        }
+    }
+    D_004CD580 = 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7528);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7620);
 
