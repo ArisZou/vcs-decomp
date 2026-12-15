@@ -4,12 +4,14 @@
 #include "common.h"
 #include "CVector.h"
 
+class CQuaternion;
 struct CInstanceList;
 
 struct CAnimBlendSequence {
     u16 m_nFlags;      // 0x00
     s16 m_nNumFrames;  // 0x02
     u8* m_pKeyFrames;  // 0x04
+    s16 m_nBoneTag;    // 0x08
 };
 
 struct CInstanceNode {
@@ -27,13 +29,14 @@ struct CInstanceNode {
     s32 FindKeyFrameCompressed(f32 t);
     void GetCurrentTranslationCompressed(CVectorPad* outTrans, f32 weight);
     void GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight);
+    s32 UpdateCompressed(CVector* outTrans, CQuaternion* outRot, f32 weight);
 };
 
 struct CInstanceList {
     CInstanceList* m_pNext;        // 0x00
     CInstanceList* m_pPrev;        // 0x04
     u32            m_nFlags;       // 0x08
-    u32            m_nUnk0C;       // 0x0C
+    f32            m_fTimeStep;    // 0x0C
     f32            m_fBlendAmount; // 0x10
     u32            m_nUnk14;       // 0x14
     s32            m_nNumNodes;    // 0x18
