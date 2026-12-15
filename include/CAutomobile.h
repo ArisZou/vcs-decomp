@@ -132,7 +132,8 @@ public:
     };
     u8 m_pad270[3];                 // 0x270..0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
-    u8 m_pad274[8];                 // 0x274..0x27B
+    u8 m_pad274[4];                 // 0x274..0x277
+    f32 m_fMaxHealth;               // 0x278..0x27B
     union {
         f32 m_fUnk27C;              // 0x27C..0x27F
         f32 m_fHealth;              // 0x27C..0x27F

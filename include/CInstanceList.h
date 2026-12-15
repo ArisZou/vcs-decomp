@@ -23,6 +23,8 @@ struct CInstanceNode {
     void*          m_pObjectNight;   // 0x1C
 
     s32 NextKeyFrameCompressed(void);
+    void CalcDeltasCompressed(void);
+    s32 FindKeyFrameCompressed(f32 t);
     void GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight);
 };
 

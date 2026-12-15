@@ -8,6 +8,8 @@
 #include "CRect.h"
 #include "CRGBA.h"
 #include "CWeapon.h"
+#include "CAutomobile.h"
+#include "CQuaternion.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -28,6 +30,7 @@ extern "C" {
     extern void* D_0048F374;
     extern void* D_0048A2A0;
     extern const char D_004B0A50[];
+    extern const char D_004B0A58[];
     extern const char D_004B0A68[];
     extern const char D_004B0A70[];
     extern const char D_004B0A78[];
@@ -41,6 +44,7 @@ extern "C" {
     extern f32 D_004CD168;
     extern u8 D_004CD128;
     extern u8 D_004E4910[];
+    extern u8 D_004E4A84;
     extern u8 D_004E4A85;
     extern u32 D_0048A618;
     extern u32 D_0048A15C;
@@ -71,6 +75,12 @@ extern "C" {
     void* FUN_003fb1a8(void*, const char*);
     void FUN_0031c180(void*, void*, s32, s32, s32);
     u8* FUN_0024a430(void);
+    void* FUN_0024a2d0(void);
+    void FUN_003f4790(void*, s32, u8);
+    void FUN_003f4828(void*, u32);
+    void* FUN_002f1d38(void*, void*, u16*);
+    void FUN_00405180(void*, void*, f32*, f32*);
+    void FUN_00473238(f32, f32, f32, f32, void*);
     void FUN_0023a300(u8*, s32);
     void FUN_003e4238(s32);
     void FUN_001d7940(f32, u8*, s32, s32, s32, s32, s32);
@@ -693,7 +703,48 @@ extern "C" s32 FUN_002809a8(CInstanceNode* node) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002809a8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CInstanceNode::CalcDeltasCompressed(void) {
+    CQuaternion rotB;
+    CQuaternion rotA;
+    if ((m_pParent->m_nFlags & 0x8000) != 0) {
+        CAnimBlendSequence* seq = (CAnimBlendSequence*)m_pObjectNight;
+        if ((seq->m_nFlags & 1) == 0) {
+            return;
+        }
+        u16* kfB = (u16*)(seq->m_pKeyFrames + m_nFrameB);
+        u16* kfA = (u16*)(seq->m_pKeyFrames + m_nFrameA);
+        FUN_002f1d38(&rotB, seq, kfB);
+        FUN_002f1d38(&rotA, seq, kfA);
+        FUN_00405180(&rotB, &rotA, &m_fTheta, &m_fInvSin);
+    } else {
+        CAnimBlendSequence* seq = (CAnimBlendSequence*)m_pObjectDay;
+        if ((seq->m_nFlags & 1) == 0) {
+            return;
+        }
+        u16* kfB = (u16*)(seq->m_pKeyFrames + m_nFrameB);
+        u16* kfA = (u16*)(seq->m_pKeyFrames + m_nFrameA);
+        f32 bx = FUN_00471e20(kfB[0]);
+        f32 by = FUN_00471e20(kfB[1]);
+        f32 bz = FUN_00471e20(kfB[2]);
+        f32 bw = FUN_00471e20(kfB[3]);
+        FUN_00473238(bx, by, bz, bw, &rotB);
+        f32 ax = FUN_00471e20(kfA[0]);
+        f32 ay = FUN_00471e20(kfA[1]);
+        f32 az = FUN_00471e20(kfA[2]);
+        f32 aw = FUN_00471e20(kfA[3]);
+        FUN_00473238(ax, ay, az, aw, &rotA);
+        FUN_00405180(&rotB, &rotA, &m_fTheta, &m_fInvSin);
+    }
+}
+
+extern "C" void FUN_00280b08(CInstanceNode* node) {
+    node->CalcDeltasCompressed();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280b08);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280c80);
 
@@ -732,7 +783,54 @@ extern "C" void FUN_00280e68(CInstanceNode* node, CVectorPad* outTrans, f32 weig
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280e68);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CInstanceNode::FindKeyFrameCompressed(f32 t) {
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    s16 numFrames = seq->m_nNumFrames;
+    if (numFrames < 1) {
+        return 0;
+    }
+
+    u8* kfB = seq->m_pKeyFrames;
+    u8* kfA = seq->m_pKeyFrames;
+    if (numFrames == 1) {
+        m_nFrameA = 0;
+        m_nFrameB = 0;
+        m_fRemainingTime = 0.0f;
+    } else {
+        s32 stride = (seq->m_nFlags & 2) ? 0x10 : 0x0A;
+        u8* kfEnd = seq->m_pKeyFrames + numFrames * stride;
+        while (true) {
+            kfA += stride;
+            if (t <= FUN_00471e20(*(u16*)(kfA + 8))) {
+                break;
+            }
+            t -= FUN_00471e20(*(u16*)(kfA + 8));
+            if (kfA + stride >= kfEnd) {
+                if ((m_pParent->m_nFlags & 2) == 0) {
+                    CalcDeltasCompressed();
+                    m_fRemainingTime = 0.0f;
+                    return 0;
+                }
+                kfA = seq->m_pKeyFrames - stride;
+            }
+            kfB = kfA;
+        }
+        m_nFrameA = (s32)(kfA - seq->m_pKeyFrames);
+        m_nFrameB = (s32)(kfB - seq->m_pKeyFrames);
+        m_fRemainingTime = FUN_00471e20(*(u16*)(kfA + 8)) - t;
+    }
+    CalcDeltasCompressed();
+    return 1;
+}
+
+extern "C" s32 FUN_00280f98(f32 t, CInstanceNode* node) {
+    return node->FindKeyFrameCompressed(t);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280f98);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00281100(CInstanceNode* node, void* obj) {
@@ -848,7 +946,34 @@ void FUN_00281b70(void) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281b70);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void HealthCheat(u8 showMsg) {
+    if (showMsg != 0) {
+        SHOW_CHEAT_MSG(D_004B0A58);
+    }
+    ((CPed*)FUN_0024a430())->m_fHealth = (f32)D_004E4A84;
+    if (FUN_0024a2d0() != NULL) {
+        CVehicle* veh = (CVehicle*)FUN_0024a2d0();
+        veh->m_fHealth = ((CVehicle*)FUN_0024a2d0())->m_fMaxHealth;
+        if (((CVehicle*)FUN_0024a2d0())->m_vehType == 0) {
+            FUN_003f4828(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 0);
+            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 0, 0);
+            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 1, 0);
+            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 2, 0);
+            FUN_003f4790(&((CAutomobile*)FUN_0024a2d0())->m_damageManager, 3, 0);
+        }
+    }
+    D_00487A54 = 1;
+    D_004CD43C += 1000;
+}
+
+extern "C" void FUN_00281c20(u8 showMsg) {
+    HealthCheat(showMsg);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281c20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281d90);
 
