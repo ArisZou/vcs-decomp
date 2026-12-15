@@ -62,6 +62,10 @@ struct CWanted {
     u32 m_pad2C;
     CCrimeBeingQd m_aCrimes[16];
     void* m_pCops[10];
+
+    void ClearQdCrimes();
+    bool AddCrimeToQ(eCrimeType type, s32 id, const CVectorPad& pos, bool reported, bool policeDoesntCare);
+    void UpdateCrimesQ();
 };
 
 #endif /* CWANTED_H */
