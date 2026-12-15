@@ -63,3 +63,17 @@ struct Timer2RegBlock {
     f32 f18;
     f32 f1c;
 };
+
+struct Timer2VUState {
+    u32 f00;
+    u32 f04;
+    u32 f08;
+    u32 f0c;
+};
+
+struct Timer2Vec4 {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+};
