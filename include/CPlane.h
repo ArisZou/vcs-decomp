@@ -18,6 +18,7 @@ public:
     void Render(void) __asm__("FUN_003f8058");
     void SetGearUp(void) __asm__("FUN_003f8830");
     void SetGearDown(void) __asm__("FUN_003f8880");
+    bool CanPedJumpOutCar(void) __asm__("FUN_003f9c68");
 };
 
 #endif /* CPLANE_H */

@@ -17,6 +17,9 @@ struct CVector {
     inline f32 MagnitudeSqr() const {
         return x * x + y * y + z * z;
     }
+    inline f32 Magnitude2D() const {
+        return CVectorSqrt(x * x + y * y);
+    }
     inline f32 Magnitude() const {
         return CVectorSqrt(x * x + y * y + z * z);
     }
@@ -53,6 +56,9 @@ struct CVectorPad {
     inline f32 MagnitudeSqr() const {
         return x * x + y * y + z * z;
     }
+    inline f32 Magnitude2D() const {
+        return CVectorSqrt(x * x + y * y);
+    }
     inline f32 Magnitude() const {
         return CVectorSqrt(x * x + y * y + z * z);
     }
@@ -81,6 +87,10 @@ struct CVectorPad {
         return *this;
     }
 };
+
+inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
+    return CVectorPad(a.x - b.x, a.y - b.y, a.z - b.z);
+}
 
 inline CVectorPad CrossProduct(const CVectorPad& a, const CVectorPad& b) {
     return CVectorPad(

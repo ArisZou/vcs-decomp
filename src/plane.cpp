@@ -3,9 +3,11 @@
 #include "CModelInfo.h"
 #include "CTimer.h"
 #include "CPool.h"
+#include "CCamera.h"
 
 extern f32 D_004CD110;
 extern s32 D_004CD10C;
+extern f32 D_0048A208[];
 extern s16 D_0048A23A;
 extern f32 D_0048A23C;
 extern f32 D_0048A240;
@@ -57,6 +59,7 @@ extern "C" {
     f32 FUN_0044a2d0(f32);
     f32 FUN_0044a648(f32, f32);
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
+    f32 FUN_003f3410(void* self);
     void FUN_003f9d50(s32, s32);
 }
 
@@ -238,8 +241,47 @@ s32 FUN_003f4920(void* self, u8 wheel) {
 
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CDamageManager::ApplyDamage(s32 component, f32 damage, f32 unused) {
+    u32 group;
+    u8 subComp;
+
+    FUN_003f4600(this, component, &group, &subComp);
+    damage *= D_0048A208[group];
+    if (component == 0xF) {
+        damage *= 0.6f;
+    }
+    if (damage > 150.0f) {
+        switch (group) {
+        case 1:
+            FUN_003f4920(this, subComp);
+            return true;
+        case 3:
+            if (damage > 220.0f) {
+                FUN_003f48b0(this, unused);
+            }
+        case 2:
+        case 4:
+            FUN_003f4850(this, subComp);
+            return true;
+        case 5:
+            FUN_003f4700(this, subComp, 1);
+        case 0:
+            if (damage > 220.0f && ((u32)(component - 0xB) < 2 || component == 0xF)) {
+                FUN_003f48b0(this, unused);
+            }
+            FUN_003f48c0(this, subComp);
+        default:
+            return true;
+        }
+    }
+    return false;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4980);
+#endif
 
 #ifdef NON_MATCHING
 void CDamageManager::FuckCarCompletely(void) {
@@ -539,8 +581,22 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8c40);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ce0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" bool FUN_003f8eb8(void) {
+    CVectorPad camPos = TheCamera.GetPosition();
+    if ((camPos - CVectorPad(1522.0f, -1237.0f, 0.0f)).Magnitude2D() < 800.0f) {
+        return true;
+    }
+    if ((camPos - CVectorPad(-1836.0f, 659.0f, 0.0f)).Magnitude2D() < 800.0f) {
+        return true;
+    }
+    return false;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8eb8);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ff0);
@@ -557,8 +613,22 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c40);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CPlane::CanPedJumpOutCar(void) {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((mi->m_nVehicleFlags & 0x40) != 0) {
+        return m_vecFrictionMoveSpeed.Magnitude2D() > 0.3f;
+    }
+    if (m_matrix.at.z < 0.3f) {
+        return false;
+    }
+    return FUN_003f3410(this) <= 50.0f;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c68);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_003f9d50(s32 param_1, s32 param_2) {

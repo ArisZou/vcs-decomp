@@ -37,6 +37,8 @@ struct CVehicleModelInfo {
     CVectorPad m_positions[7];  // 0x60..0xCF (0: headlights, 1: taillights, 6: exhaust)
     u8 padD0[0x84];             // 0xD0..0x153
     f32 m_bikeSteerAngle;       // 0x154
+    u8 pad158[0x124];           // 0x158..0x27B
+    u32 m_nVehicleFlags;        // 0x27C
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
 
