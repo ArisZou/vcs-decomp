@@ -68,7 +68,7 @@ struct UnkTextData {
 struct UnkDirtyFlags {
     u16 flags;
     u16 baseFlags;
-} __attribute__((packed));
+};
 
 typedef CBmx CBmxStub;
 
@@ -220,7 +220,7 @@ extern "C" {
     void FUN_002dff28(void*, f32, f32, f32, f32);
     void FUN_0024b638(void*, UnkTextData*, UnkTextData*, UnkDirtyFlags*);
     s32 FUN_0024b818(void*, void*, UnkTextData*, UnkTextData*);
-    void FUN_0024b8c0(void*, void*, UnkTextData*, UnkDirtyFlags);
+    void FUN_0024b8c0(void*, void*, UnkTextData*, const UnkDirtyFlags&);
     void FUN_0038e350(void*);
     void* FUN_002bc730(void*, s32);
     void FUN_0038f5c0(void*, PackedKey4, void*);
@@ -228,7 +228,13 @@ extern "C" {
     void FUN_001adc18(void*, void*);
     void FUN_00347d20(f32, f32, f32, CPhysical*);
     void* FUN_0038e928(void*, PackedKey4);
-    s32 FUN_0045cd7c(const void*, const void*);
+    s32 FUN_0045cd7c(const void*, const void*, s32);
+    void FUN_002e0270(void*, UnkTextData*, UnkTextData*, u16*);
+    void FUN_002e0420(void*, void*, UnkTextData*, u16);
+    void FUN_001b1c80(void*, void*);
+    void FUN_001b1de8(void*, void*);
+    f32 FUN_0044a0e0(f32);
+    f32 FUN_0044a2d0(f32);
     void FUN_002e0638(void*, UnkStream*, UnkTextData*);
     void FUN_001b2010(UnkStream*, void*);
     void FUN_001b1f60(UnkStream*, void*);
@@ -458,7 +464,7 @@ bool FUN_0024b240(UnkTextData* a, UnkTextData* b) {
     if (a->field_44 != b->field_44 || a->field_48 != b->field_48) {
         return false;
     }
-    if (a->field_20 != b->field_20 || FUN_0045cd7c(a->field_24, b->field_24) != 0) {
+    if (a->field_20 != b->field_20 || FUN_0045cd7c(a->field_24, b->field_24, a->field_20) != 0) {
         return false;
     }
     return a->field_4C == b->field_4C;
@@ -515,7 +521,56 @@ s32 FUN_0024b4f0(void* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+struct UnkTextStr {
+    s32 len;
+    void* ptr;
+};
+
+struct UnkVec2 {
+    f32 x;
+    f32 y;
+};
+
+static inline bool StrEq(const UnkTextStr* a, const UnkTextStr* b) {
+    return a->len == b->len && FUN_0045cd7c(a->ptr, b->ptr, a->len) == 0;
+}
+
+static inline bool Vec2Eq(const UnkVec2* a, const UnkVec2* b) {
+    return a->x == b->x && a->y == b->y;
+}
+
+void FUN_0024b638(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) {
+    FUN_002e0270(self, cur, prev, &dirty->baseFlags);
+    if (!StrEq((const UnkTextStr*)&prev->field_20, (const UnkTextStr*)&cur->field_20)) {
+        dirty->flags |= 0x2;
+    }
+    if (!Vec2Eq((const UnkVec2*)&prev->field_2C, (const UnkVec2*)&cur->field_2C)) {
+        dirty->flags |= 0x8;
+    }
+    if (prev->field_34 != cur->field_34) {
+        dirty->flags |= 0x10;
+    }
+    if (!Vec2Eq((const UnkVec2*)&prev->field_3C, (const UnkVec2*)&cur->field_3C)) {
+        dirty->flags |= 0x20;
+    }
+    if (!Vec2Eq((const UnkVec2*)&prev->field_44, (const UnkVec2*)&cur->field_44)) {
+        dirty->flags |= 0x40;
+    }
+    if (prev->field_38 != cur->field_38) {
+        dirty->flags |= 0x80;
+    }
+    if (prev->field_28 != cur->field_28) {
+        dirty->flags |= 0x4;
+    }
+    if (prev->field_4C != cur->field_4C) {
+        dirty->flags |= 0x100;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b638);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0024b818(void* self, void* outBuf, UnkTextData* cur, UnkTextData* prev) {
@@ -532,7 +587,53 @@ s32 FUN_0024b818(void* self, void* outBuf, UnkTextData* cur, UnkTextData* prev) 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b818);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+static inline void WriteU8(u8* buf, u8 v) {
+    buf[(*(u16*)buf)++] = v;
+}
+
+static inline void WriteU32(u8* buf, u32 v) {
+    WriteU8(buf, (u8)v);
+    WriteU8(buf, (u8)(v >> 8));
+    WriteU8(buf, (u8)(v >> 16));
+    WriteU8(buf, (u8)(v >> 24));
+}
+
+void FUN_0024b8c0(void* self, void* outBuf, UnkTextData* data, const UnkDirtyFlags& dirty) {
+    u8* buf = (u8*)outBuf;
+    u16 flags = dirty.flags;
+    WriteU8(buf, (u8)flags);
+    WriteU8(buf, (u8)(flags >> 8));
+    FUN_002e0420(self, outBuf, data, dirty.baseFlags);
+    if ((flags & 0x2) != 0) {
+        FUN_001b1de8(outBuf, &data->field_20);
+    }
+    if ((flags & 0x8) != 0) {
+        FUN_001b1c80(outBuf, &data->field_2C);
+    }
+    if ((flags & 0x10) != 0) {
+        WriteU32(buf, (u32)data->field_34);
+    }
+    if ((flags & 0x20) != 0) {
+        FUN_001b1c80(outBuf, &data->field_3C);
+    }
+    if ((flags & 0x40) != 0) {
+        FUN_001b1c80(outBuf, &data->field_44);
+    }
+    if ((flags & 0x80) != 0) {
+        WriteU8(buf, data->field_38);
+    }
+    if ((flags & 0x4) != 0) {
+        WriteU8(buf, data->field_28);
+    }
+    if ((flags & 0x100) != 0) {
+        WriteU32(buf, (u32)data->field_4C);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b8c0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1169,7 +1270,46 @@ void FUN_0024e420(const CQuaternion* src, CMatrix* dst) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e420);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CQuaternion* RtQuatRotate(f32 angle, CQuaternion* quat, const CVector* axis, s32 combineOp) {
+    f32 halfAngle = angle * 0.008726647f;
+    f32 c = FUN_0044a0e0(halfAngle);
+    f32 s = FUN_0044a2d0(halfAngle);
+
+    CQuaternion rot;
+    rot.x = axis->x * s;
+    rot.y = axis->y * s;
+    rot.z = axis->z * s;
+    rot.w = c;
+
+    if (combineOp == 0) {
+        *quat = rot;
+    } else {
+        CQuaternion cur = *quat;
+        f32 lx, ly, lz, lw;
+        f32 rx, ry, rz, rw;
+        if (combineOp == 1) {
+            lx = cur.x; ly = cur.y; lz = cur.z; lw = cur.w;
+            rx = rot.x; ry = rot.y; rz = rot.z; rw = rot.w;
+        } else {
+            lx = rot.x; ly = rot.y; lz = rot.z; lw = rot.w;
+            rx = cur.x; ry = cur.y; rz = cur.z; rw = cur.w;
+        }
+        quat->x = (ly * rz - lz * ry) + rx * lw + lx * rw;
+        quat->y = (lz * rx - lx * rz) + ry * lw + ly * rw;
+        quat->z = (lx * ry - ly * rx) + rz * lw + lz * rw;
+        quat->w = lw * rw - (lx * rx + ly * ry + lz * rz);
+    }
+    return quat;
+}
+
+CQuaternion* FUN_0024e468(f32 angle, CQuaternion* quat, const CVector* axis, s32 combineOp) {
+    return RtQuatRotate(angle, quat, axis, combineOp);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e468);
+#endif
 
 u32 FUN_0024e650(u8* self) {
     return *(u32*)(self + 0x18);
