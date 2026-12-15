@@ -17,6 +17,7 @@ extern f32 D_0048A264;
 extern f32 D_0048A268;
 extern f32 D_0048A26C;
 extern f32 D_0048A270;
+extern CVector D_00711F60;
 
 extern "C" {
     s32 FUN_0030c984(f32);
@@ -463,8 +464,18 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c40);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c68);
 
+#ifdef NON_MATCHING
+extern "C" void FUN_003f9d50(s32 param_1, s32 param_2) {
+    if (param_2 == 0xFFFF && param_1 != 0) {
+        D_00711F60.z = 0.0f;
+        D_00711F60.x = 0.0f;
+        D_00711F60.y = 0.45f;
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d50);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_003f9d90(void) {
@@ -521,8 +532,25 @@ extern "C" void* FUN_003f9e48(void* self) {
     return self;
 }
 
+#ifdef NON_MATCHING
+void RslMatrixSetIdentity(CMatrix* mat) {
+    u32* p = (u32*)mat;
+    for (s32 i = 0xF; i >= 0; i--) {
+        *p++ = 0;
+    }
+    mat->pos.pad = 1.0f;
+    mat->right.x = 1.0f;
+    mat->up.y = 1.0f;
+    mat->at.z = 1.0f;
+}
+
+extern "C" void FUN_003f9e50(void* mat) {
+    RslMatrixSetIdentity((CMatrix*)mat);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e50);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9E90);
@@ -533,8 +561,20 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9ea0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9F28);
 
+#ifdef NON_MATCHING
+void RslMatrixSetTranslate(CMatrix* mat, const CVectorPad* pos) {
+    RslMatrixSetIdentity(mat);
+    mat->pos = *pos;
+    mat->pos.pad = 1.0f;
+}
+
+extern "C" void FUN_003f9f48(void* mat, void* pos) {
+    RslMatrixSetTranslate((CMatrix*)mat, (const CVectorPad*)pos);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9f48);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9F90);
