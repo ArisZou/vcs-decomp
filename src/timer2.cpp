@@ -103,7 +103,9 @@ extern "C" {
     void FUN_002f97f0(void* v0, void* v1, void* plane);
     void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1);
     void FUN_002f9ce8(void);
+    void FUN_0032e4b4(void* color);
     void FUN_0032e4d0(void* color);
+    void FUN_0032e4ec(void* pos);
     u32 FUN_0032e508(void* clipVert);
     void FUN_002f9f58(f32 x);
     void FUN_002fa118(s32 v);
@@ -828,13 +830,8 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7528);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7620);
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7908);
-
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7b30);
-
 #ifdef NON_MATCHING
-static inline void FlushGsRegs(void) {
-    FUN_002f8710();
+static inline void FlushGsRegQueue(void) {
     if (D_00488308 != 0) {
         s32 count = D_00488308;
         s32 qwords = count + 2;
@@ -856,6 +853,62 @@ static inline void FlushGsRegs(void) {
         }
         D_00488308 = 0;
     }
+}
+
+static inline void FlushTexGsRegs(void) {
+    if ((D_004882A0 & 0x80) != 0) {
+        u64 val = D_004882E0[0];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 6;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x100) != 0) {
+        u64 val = D_004882E0[1];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 7;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x20) != 0) {
+        u64 val = D_004882F0[0];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 0x14;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x40) != 0) {
+        u64 val = D_004882F0[1];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 0x15;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    D_004882A0 &= ~0x1E0;
+    FlushGsRegQueue();
+}
+
+// Logic-verified against SLUS_215.90
+void FUN_002f7908(void) {
+    FlushTexGsRegs();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7908);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f7b30(void) {
+    FlushTexGsRegs();
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7b30);
+#endif
+
+#ifdef NON_MATCHING
+static inline void FlushGsRegs(void) {
+    FUN_002f8710();
+    FlushGsRegQueue();
 }
 
 static inline void EmitDmaCall(u32 addr) {
@@ -991,7 +1044,69 @@ void FUN_002f97e8(void) {
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f97f0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1) {
+    Timer2ClipVertex* verts[2];
+    verts[0] = (Timer2ClipVertex*)v0;
+    verts[1] = (Timer2ClipVertex*)v1;
+
+    u64* cur = (u64*)D_00520F90.unk18;
+    u64* pkt = NULL;
+    if (FUN_00478628(&D_00520F90) >= 0x90) {
+        D_00520F90.unk18 += 0x90;
+        pkt = cur;
+    }
+
+    pkt[0] = 0x10000008ULL;
+    ((u32*)pkt)[2] = 0x10000000;
+    ((u32*)pkt)[3] = 0x51000008;
+    pkt[2] = 0x1000000000008007ULL;
+    pkt[3] = 0xE;
+
+    u32 prim = (u32)param_2;
+    if (param_1 != 0) {
+        prim |= 0x200;
+    } else {
+        prim &= ~0x200;
+    }
+    prim |= 1;
+    pkt[4] = (u64)prim;
+    pkt[5] = 0;
+
+    u64* q = pkt + 6;
+    for (u32 i = 0; i < 2; i++) {
+        Timer2ClipVertex* v = verts[i];
+        Timer2Vec4 color = v->color;
+        Timer2Vec4 screenPos;
+        FUN_001aaa38(&screenPos, &D_00520920, &v->pos);
+        f32 invW = 1.0f / screenPos.w;
+        Timer2Vec4 tmp;
+        FUN_0032e530(invW, &tmp, &screenPos);
+        screenPos = tmp;
+        FUN_0032e530(invW, &tmp, &v->uv);
+        Timer2Vec4 stq = tmp;
+        FUN_0032e4ec(&screenPos);
+        FUN_0032e4b4(&color);
+
+        u32* stqU32 = (u32*)&stq;
+        u8* colU8 = (u8*)&color;
+        u32* posU32 = (u32*)&screenPos;
+
+        q[0] = ((u64)stqU32[1] << 32) | (u64)stqU32[0];
+        q[1] = 2;
+        q[2] = ((u64)stqU32[2] << 32) | ((u64)colU8[12] << 24) | ((u64)colU8[8] << 16) |
+               ((u64)colU8[4] << 8) | (u64)colU8[0];
+        q[3] = 1;
+        q[4] = ((u64)(posU32[2] >> 4) << 32) | 0xFF00000000000000ULL |
+               ((u64)posU32[1] << 16) | (u64)posU32[0];
+        q[5] = 4;
+        q += 6;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9aa0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9CE0);
 
