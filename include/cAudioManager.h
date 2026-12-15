@@ -55,7 +55,8 @@ struct tSound {
     CVectorPad m_vecPos;          // 0x30..0x3F (0x60..0x6F)
     u8 m_bReverb;                 // 0x40 (0x70)
     u8 m_bReflections;            // 0x41 (0x71)
-    u8 m_pad42[2];                // 0x42..0x43
+    u8 m_nPan;                    // 0x42 (0x72)
+    u8 m_pad43;                   // 0x43 (0x73)
     u32 m_nFramesToPlay;          // 0x44 (0x74)
     u8 m_pad48[0x18];             // 0x48..0x5F (0x78..0x8F)
 }; // 0x60 bytes
@@ -81,11 +82,15 @@ struct cAudioManager {
     u8 m_asAudioEntities[250 * 0x38]; // 0x2A90
     u32 m_aAudioEntityOrderList[250]; // 0x6140
     u32 m_nActiveEntities;        // 0x6528
-    u8 pad652C[0x13C4];
+    u8 pad652C[0x6E08 - 0x652C];
+    s32 m_nPoliceChannelEntity;   // 0x6E08
+    u8 pad6E0C[0x78F0 - 0x6E0C];
     u32 m_anRandomTable[5];       // 0x78F0
     u32 m_pad7904;                // 0x7904
     u32 m_FrameCounter;           // 0x7908
 
+    void DoPoliceRadioCrackle();
+    void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
     s32 ProcessVehicleEngine(cVehicleParams& params);
     s32 ProcessReverseGear(cVehicleParams& params);
     s32 ProcessVehicleFlatTyre(cVehicleParams& params);

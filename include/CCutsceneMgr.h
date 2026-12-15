@@ -37,7 +37,8 @@ struct CCutsceneData {
 struct CCutsceneMgr {
     u8 unk_00[0x08];                 // 0x00
     void* m_vtable;                  // 0x08
-    char m_szCutsceneName[12];       // 0x0C
+    char m_szCutsceneName[8];        // 0x0C
+    s32 unk_14;                      // 0x14
     s32 m_bAnimLoaded;               // 0x18
     s32 m_bRunning;                  // 0x1C
     s32 m_bLoaded;                   // 0x20

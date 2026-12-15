@@ -97,7 +97,8 @@ public:
     f32 m_attractorHeading;     // 0x2A0..0x2A3
     CPed* m_leader;             // 0x2A4
     s32 m_pedFormation;         // 0x2A8..0x2AB
-    u8 m_pad2AC[0x330 - 0x2AC]; // 0x2AC..0x32F
+    u32 m_fearFlags;            // 0x2AC..0x2AF
+    u8 m_pad2B0[0x330 - 0x2B0]; // 0x2B0..0x32F
     CPedIK m_pedIK;             // 0x330..0x343
     u8 m_pad344[0x480 - 0x344]; // 0x344..0x47F
     CVehicle* m_pMyVehicle;     // 0x480
@@ -178,6 +179,7 @@ public:
     f32 m_fMaxBreath;           // 0xC68
     u8 m_padC6C[0x64];          // 0xC6C..0xCCF
     f32 m_fBreath;              // 0xCD0
+    u8 m_padCD4[0xD20 - 0xCD4]; // 0xCD4..0xD1F
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];

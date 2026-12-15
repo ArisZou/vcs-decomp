@@ -1,7 +1,9 @@
 #include "common.h"
 #include "CPool.h"
+#include "CPed.h"
 #include "CCutsceneMgr.h"
 #include "CInstanceList.h"
+#include "cAudioManager.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -69,6 +71,9 @@ extern "C" {
     extern u8 D_0048F098[];
     extern CCutsceneMgr* D_0048F820;
 
+    extern u8 D_004CDA08[];
+    u32 FUN_0010df48(void*, s32);
+    void FUN_001cefb0(void*);
     void FUN_001cefd0(void*, s32);
     void FUN_002bd1a8(void*);
     void FUN_00281100(CInstanceNode*, void*);
@@ -163,7 +168,27 @@ u8 FUN_0027f320(void) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void cAudioManager::DoPoliceRadioCrackle() {
+    m_sQueueSample.m_nCounter = 0;
+    m_sQueueSample.m_nBankIndex = 0;
+    m_sQueueSample.m_nSampleIndex = 0x41;
+    m_sQueueSample.m_bIs2D = 1;
+    m_sQueueSample.m_nPriority = 10;
+    m_sQueueSample.m_nEntityIndex = m_nPoliceChannelEntity;
+    m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x41);
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_nPan = 0x3f;
+    m_sQueueSample.m_nFramesToPlay = 3;
+    m_sQueueSample.m_nVolume = (u8)((m_anRandomTable[2] % 0x19) + 0x14);
+    AddSampleToRequestedQueue(0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f330);
+#endif
 
 #ifdef NON_MATCHING
 static void PushCheatQueue(u8* queue, s32 val) {
@@ -308,7 +333,39 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00280018);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CCutsceneMgr* FUN_00280028(CCutsceneMgr* mgr) {
+    mgr->unk_14 = 0;
+    mgr->m_bAnimLoaded = 0;
+    mgr->m_bRunning = 0;
+    mgr->m_bLoaded = 0;
+    mgr->unk_24 = 0;
+    mgr->m_bCutsceneFinished = 0;
+    mgr->m_nStartStep = 0;
+    mgr->m_nState = 0;
+    mgr->m_bForceCull = 1;
+    mgr->m_vtable = D_00490660;
+    FUN_001cefb0(mgr->m_animGroup);
+    mgr->m_numCutsceneObjs = 0;
+    mgr->m_numSubtitles = 0;
+    mgr->m_currSubtitle = 0;
+    mgr->m_numRemovedEntities = 0;
+    mgr->unk_64 = 0;
+    mgr->m_numEntities = 0;
+    mgr->unk_80 = 0;
+    mgr->m_nOldHour = 0;
+    mgr->m_bOldWeather = 0;
+    mgr->m_nSkipFadeTimer = 0;
+    mgr->m_bSkipping = 0;
+    mgr->m_bHasStoredWeapons = 0;
+    mgr->m_bHasCam = 0;
+    mgr->m_pData = NULL;
+    return mgr;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280028);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -488,7 +545,20 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281300);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_00281350);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00281358(void) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i);
+        if (ped != NULL) {
+            ped->m_fearFlags = *(u32*)(D_0048A038[ped->m_nPedType] + 4);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281358);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002813f0);
 

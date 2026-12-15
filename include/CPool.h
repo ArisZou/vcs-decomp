@@ -20,9 +20,11 @@ struct CPool {
 
 class CPools {
 public:
+    static CPool* ms_pPedPool __asm__("D_00487A94");
     static CPool* ms_pBuildingPool __asm__("D_00487A9C");
     static CPool* ms_pTreadablePool __asm__("D_00487AA0");
 
+    static inline CPool* GetPedPool() { return ms_pPedPool; }
     static inline CPool* GetBuildingPool() { return ms_pBuildingPool; }
     static inline CPool* GetTreadablePool() { return ms_pTreadablePool; }
 };
