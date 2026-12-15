@@ -82,3 +82,23 @@ struct Timer2Pair32 {
     u32 f00;
     u32 f04;
 };
+
+struct Timer2Im3dVertex {
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+    f32 u;
+    f32 v;
+};
+
+struct Timer2ClipVertex {
+    Timer2Vec4 pos;
+    Timer2Vec4 color;
+    Timer2Vec4 uv;
+    u32 outcode;
+    u32 pad34[3];
+};
