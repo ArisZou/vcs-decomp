@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+extern "C" {
+    f32 CVectorAtan2(f32 y, f32 x) __asm__("FUN_0044a648"); // atan2f
+}
+
 static inline f32 CVectorSqrt(f32 x) {
     f32 res;
     __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -22,6 +26,9 @@ struct CVector {
     }
     inline f32 Magnitude() const {
         return CVectorSqrt(x * x + y * y + z * z);
+    }
+    inline f32 Heading() const {
+        return (-x == 0.0f && y == 0.0f) ? 0.0f : CVectorAtan2(-x, y);
     }
 };
 
@@ -62,6 +69,9 @@ struct CVectorPad {
     inline f32 Magnitude() const {
         return CVectorSqrt(x * x + y * y + z * z);
     }
+    inline f32 Heading() const {
+        return (-x == 0.0f && y == 0.0f) ? 0.0f : CVectorAtan2(-x, y);
+    }
     inline void Normalise() {
         f32 lenSq = x * x + y * y + z * z;
         if (lenSq <= 0.0f) {
@@ -94,6 +104,14 @@ inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
 
 inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
     return CVectorPad(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+inline CVectorPad operator*(const CVectorPad& v, f32 s) {
+    return CVectorPad(v.x * s, v.y * s, v.z * s);
+}
+
+inline CVectorPad operator*(f32 s, const CVectorPad& v) {
+    return CVectorPad(v.x * s, v.y * s, v.z * s);
 }
 
 inline CVectorPad CrossProduct(const CVectorPad& a, const CVectorPad& b) {

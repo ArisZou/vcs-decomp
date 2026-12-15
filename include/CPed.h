@@ -67,8 +67,9 @@ public:
     union {
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
-            u64 m_nPedFlags0Pad0_44 : 45;
-            u64 bIsDucking : 1; // 0x1C8 bit 45 (0x200000000000)
+            u64 bIsStanding : 1;        // 0x1C8 bit 0
+            u64 m_nPedFlags0Pad1_44 : 44;
+            u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
             u64 m_nPedFlags0Pad46_63 : 18;
         };
     };
@@ -99,7 +100,8 @@ public:
     CPed* m_leader;             // 0x2A4
     s32 m_pedFormation;         // 0x2A8..0x2AB
     u32 m_fearFlags;            // 0x2AC..0x2AF
-    u8 m_pad2B0[0x5C];          // 0x2B0..0x30B
+    u8 m_pad2B0[0x58];          // 0x2B0..0x307
+    s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
     u8 m_pad310[0x20];          // 0x310..0x32F
     CPedIK m_pedIK;             // 0x330..0x343
@@ -156,7 +158,7 @@ public:
     u8 m_pad834[0x0C];          // 0x834..0x83F
     CVectorPad m_vecSpotToGuard; // 0x840..0x84F
     f32 m_radiusToGuard;        // 0x850..0x853
-    u8 m_pad854[4];             // 0x854..0x857
+    CEntity* m_pCollidingEntity; // 0x854..0x857
     CEntity* m_attachedTo;      // 0x858..0x85B
     u8 m_pad85C[0x44];          // 0x85C..0x89F
     CPed* m_pedInObjective;     // 0x8A0..0x8A3
@@ -232,6 +234,13 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective();
     void ProcessObjective();
+    void SetPedState(s32 state) __asm__("FUN_00219340");
+    void SetMoveState(s32 state) __asm__("FUN_001ef918");
+    void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
+    void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
+    static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
+    void DeadPedMakesTyresBloody(void);
+    void MakeTyresMuddySectorList(CPtrListDoubleLink& list) __asm__("FUN_0014f610");
 };
 
 class CPlayerPed : public CPed {

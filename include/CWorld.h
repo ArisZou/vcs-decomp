@@ -2,12 +2,28 @@
 #define CWORLD_H
 
 #include "common.h"
+#include "CPtrList.h"
 
 class CEntity;
 struct CColPoint;
 
+extern u16 D_00486468;
+
 class CWorld {
 public:
+    static inline s32 GetSectorIndexX(f32 x) { return (s32)(x * 0.0125f + 30.0f); }
+    static inline s32 GetSectorIndexY(f32 y) { return (s32)(y * 0.0125f + 25.0f); }
+    static inline CSector* GetSector(s32 x, s32 y) { return FUN_00472698(x, y); }
+    static void ClearScanCodes() __asm__("FUN_001943b8");
+    static inline void AdvanceCurrentScanCode() {
+        if (D_00486468 < 0xFFFF) {
+            D_00486468++;
+        } else {
+            ClearScanCodes();
+            D_00486468 = 1;
+        }
+    }
+
     static s32 GetIsLineOfSightClear(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0) __asm__("FUN_0018fc88");
     static s32 ProcessVerticalLine(f32 z, const CVectorPad* pos, CColPoint* outColPoint, CEntity** outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
 };

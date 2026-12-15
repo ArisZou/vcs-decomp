@@ -4,6 +4,9 @@
 #include "CPhysical.h"
 #include "CCollision.h"
 
+class CPed;
+struct CPtrListDoubleLink;
+
 struct tHandlingData {
     u8 m_pad00[0x54];               // 0x00..0x53
     f32 m_fMaxCruiseVelocity;       // 0x54
@@ -265,6 +268,9 @@ public:
         return (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0;
     }
     bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
+    s32 RcbanditCheckHitWheels(void);
+    s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
+    CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
 }; // 0x820 bytes
 
 #endif /* CAUTOMOBILE_H */

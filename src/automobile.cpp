@@ -1,5 +1,7 @@
 #include "common.h"
 #include "CAutomobile.h"
+#include "CWorld.h"
+#include "CPed.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -46,7 +48,13 @@ extern "C" {
     void FUN_002379e0(void* player, s32 unk);
     void D_00394158(void);
     void FUN_00394b40(void);
+    void FUN_0046fe00(void);
+    void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
+    f32 FUN_00369178(f32 angle);
+    void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
 }
+
+extern void* D_0048F048;
 
 extern u32 D_004cda10;
 extern f32 D_004CD110;
@@ -797,14 +805,6 @@ static inline f32 VecMagnitudeSqr(CVectorPad v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
-    CVectorPad res;
-    res.x = a.x - b.x;
-    res.y = a.y - b.y;
-    res.z = a.z - b.z;
-    return res;
-}
-
 extern "C" void FUN_0014e3e0(CAutomobile* self) {
     if (FUN_0024a2d0() != NULL && FUN_0024a2d0()->m_nUnk354 == 0) {
         CVehicle* pv = FUN_0024a2d0();
@@ -824,7 +824,54 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e3e0);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e508);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CAutomobile::RcbanditCheckHitWheels(void) {
+    s32 xmin = CWorld::GetSectorIndexX(GetPosition().x - 2.0f);
+    if (xmin < 0) {
+        xmin = 0;
+    }
+    if (xmin > 49) {
+        xmin = 49;
+    }
+    s32 xmax = CWorld::GetSectorIndexX(GetPosition().x + 2.0f);
+    if (xmax < 0) {
+        xmax = 0;
+    }
+    if (xmax > 49) {
+        xmax = 49;
+    }
+    s32 ymin = CWorld::GetSectorIndexY(GetPosition().y - 2.0f);
+    if (ymin < 0) {
+        ymin = 0;
+    }
+    if (ymin > 49) {
+        ymin = 49;
+    }
+    s32 ymax = CWorld::GetSectorIndexY(GetPosition().y + 2.0f);
+    if (ymax < 0) {
+        ymax = 0;
+    }
+    if (ymax > 49) {
+        ymax = 49;
+    }
+
+    CWorld::AdvanceCurrentScanCode();
+
+    for (s32 y = ymin; y <= ymax; y++) {
+        for (s32 x = xmin; x <= xmax; x++) {
+            CSector* s = CWorld::GetSector(x, y);
+            if (RcbanditCheck1CarWheels(s->m_vehicles) ||
+                RcbanditCheck1CarWheels(s->m_vehiclesOverlap)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ec30);
+#endif
 
 extern "C" void FUN_0014ee28(void) {
     if (D_004DE250.unk48 && D_004DE250.unk40 != NULL) {
@@ -834,7 +881,55 @@ extern "C" void FUN_0014ee28(void) {
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ee68);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CPed::DeadPedMakesTyresBloody(void) {
+    s32 minX = CWorld::GetSectorIndexX(GetPosition().x - 2.0f);
+    if (minX < 0) {
+        minX = 0;
+    }
+    if (minX > 49) {
+        minX = 49;
+    }
+    s32 minY = CWorld::GetSectorIndexY(GetPosition().y - 2.0f);
+    if (minY < 0) {
+        minY = 0;
+    }
+    if (minY > 49) {
+        minY = 49;
+    }
+    s32 maxX = CWorld::GetSectorIndexX(GetPosition().x + 2.0f);
+    if (maxX < 0) {
+        maxX = 0;
+    }
+    if (maxX > 49) {
+        maxX = 49;
+    }
+    s32 maxY = CWorld::GetSectorIndexY(GetPosition().y + 2.0f);
+    if (maxY < 0) {
+        maxY = 0;
+    }
+    if (maxY > 49) {
+        maxY = 49;
+    }
+
+    CWorld::AdvanceCurrentScanCode();
+
+    for (s32 curY = minY; curY <= maxY; curY++) {
+        for (s32 curX = minX; curX <= maxX; curX++) {
+            CSector* sector = CWorld::GetSector(curX, curY);
+            MakeTyresMuddySectorList(sector->m_vehicles);
+            MakeTyresMuddySectorList(sector->m_vehiclesOverlap);
+        }
+    }
+}
+
+extern "C" void FUN_0014f420(CPed* ped) {
+    ped->DeadPedMakesTyresBloody();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f420);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f610);
 
@@ -888,7 +983,60 @@ extern "C" void FUN_00151928(CAutomobile* self) {
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151a88);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CPed* CAutomobile::KnockPedOutCar(s32 weapon, u16 door, CPed* ped) {
+    s32 anim = 0x10; // ANIM_STD_KO_FRONT
+    if (ped == NULL) {
+        return NULL;
+    }
+
+    ped->m_vehDoor = door;
+    ped->SetPedState(1); // PED_IDLE
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    FUN_00225148(100.0f, D_0048F048, ped->m_pRwObject, ped->m_animGroup, 6); // ANIM_STD_IDLE
+    CPed::PedSetOutCarCB(NULL, ped);
+    ped->SetMoveState(1); // PEDMOVE_STILL
+
+    if (GetUp().z < 0.0f) {
+        ped->SetHeading(FUN_00369178(GetForward().Heading() + 3.1415927f));
+    } else {
+        ped->SetHeading(GetForward().Heading());
+    }
+
+    switch (weapon) {
+    case 0:    // WEAPONTYPE_UNARMED
+    case 0x30: // WEAPONTYPE_UNIDENTIFIED
+        FUN_003562c0(ped, &m_vecFrictionMoveSpeed);
+        ped->m_pCollidingEntity = this;
+        anim = 0xAD; // ANIM_STD_NUM
+        break;
+
+    case 6:    // WEAPONTYPE_BASEBALLBAT
+    case 0x2A: // WEAPONTYPE_RAMMEDBYCAR
+    case 0x2F: // WEAPONTYPE_FALL
+        FUN_003562c0(ped, &m_vecFrictionMoveSpeed);
+        anim = 0x1A; // ANIM_STD_SPINFORWARD_LEFT
+        {
+            CVectorPad force = GetRight() * 8.0f + GetUp() * 4.0f;
+            FUN_00347d20(force.x, force.y, force.z, ped);
+        }
+        break;
+    }
+
+    if (weapon != 0) {
+        ped->SetFall(1000, anim, 0);
+        ped->bIsStanding = 0;
+        ped->m_headingRate = 0.0f;
+    }
+    ped->SetMyVehicle(NULL);
+    return ped;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151df0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152070);
 

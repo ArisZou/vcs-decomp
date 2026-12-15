@@ -25,10 +25,11 @@ struct CEntryInfoNode {
 
 struct CSector {
     u8 m_pad0[0x1C];
-    CPtrListDoubleLink m_vehicles;       // 0x1C
-    u8 m_pad20[0x10];
-    CPtrListDoubleLink m_dummies;        // 0x30
-    CPtrListDoubleLink m_dummiesOverlap; // 0x34
+    CPtrListDoubleLink m_vehicles;        // 0x1C
+    CPtrListDoubleLink m_vehiclesOverlap; // 0x20
+    u8 m_pad24[0x0C];
+    CPtrListDoubleLink m_dummies;         // 0x30
+    CPtrListDoubleLink m_dummiesOverlap;  // 0x34
 };
 
 extern "C" {
