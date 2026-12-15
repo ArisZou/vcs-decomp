@@ -7,7 +7,9 @@
 #include "CPathFind.h"
 #include "CPed.h"
 #include "CTimeCycle.h"
+#include "FrontendXtra.h"
 #include "RwTexture.h"
+#include "TiXml.h"
 
 struct FlareDef {
     f32 position;
@@ -20,10 +22,10 @@ struct FlareDef {
 };
 
 extern "C" {
-    extern u8 D_00490630[];
-    extern u8 D_004B0600[];
-    extern u8 D_004B0678[];
-    extern u8 D_004B0680[];
+    extern void* gFrontendWidgetVtbl[] __asm__("D_00490630");
+    extern const char gEmptyStr[] __asm__("D_004B0600");
+    extern const char gAttrX[] __asm__("D_004B0678");
+    extern const char gAttrY[] __asm__("D_004B0680");
     extern CBaseModelInfo** D_00486518;
     extern u32 D_004CD104;
     extern f32 D_004CD110;
@@ -55,19 +57,19 @@ extern "C" {
     extern s32 D_0070CE50;
     extern s32 D_0070CE54;
 
-    void FUN_00471070(void*, void*, void*);
-    void FUN_00470f88(void*);
-    void* FUN_0046fc98(u32);
-    void FUN_0046fcf0(void*, u32);
-    void* FUN_002bd148(u32);
-    void FUN_002bd1a8(void*, ...);
-    void* FUN_0045cebc(void*, const void*, u32);
-    void FUN_003e29f8(void*, s32, s32);
-    void* FUN_00387ad0(void*, void*);
-    void* FUN_00387e40(void*, void*);
-    s32 FUN_004605f0(void*);
-    s32 FUN_004605d0(const char*);
-    f32 FUN_004453a8(s32);
+    void InitFXString(FXString* out, const char* str, void* allocTmp) __asm__("FUN_00471070");
+    void ThrowStringLengthError(void* str) __asm__("FUN_00470f88");
+    void* StlPoolAlloc(u32 size) __asm__("FUN_0046fc98");
+    void StlPoolFree(void* ptr, u32 size) __asm__("FUN_0046fcf0");
+    void* OperatorNew(u32 size) __asm__("FUN_002bd148");
+    void OperatorDelete(void* ptr, ...) __asm__("FUN_002bd1a8");
+    void* MemMoveBytes(void* dst, const void* src, u32 len) __asm__("FUN_0045cebc");
+    void MakeXmlTokenString(FXString* out, s32 token, s32 unk) __asm__("FUN_003e29f8");
+    TiXmlNode* TiXmlFirstChildByName(TiXmlNode* node, const char* name) __asm__("FUN_00387ad0");
+    const char* TiXmlGetAttribute(TiXmlElement* elem, const char* name) __asm__("FUN_00387e40");
+    s32 ParseIntStr(const char* str) __asm__("FUN_004605f0");
+    u64 ParseDoubleStr(const char* str) __asm__("FUN_004605d0");
+    f32 DoubleToFloat(u64 val) __asm__("FUN_004453a8");
     s32 FUN_0034a220(CPhysical* phys);
     s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 doSeeThroughCheck, s32 unk8, s32 unk9);
     s32 FUN_001921a0(f32 z, const CVectorPad* pos, void* outColPoint, void* outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
@@ -93,9 +95,7 @@ extern "C" {
     void FUN_00303800(CVectorPad* out, CVehicle* veh, s32 door, CPed* ped);
     void FUN_0039fde8(void);
 
-    u8* FUN_00279ab8(u8*);
-    void FUN_00279b20(u8*, u32);
-    s32 FUN_00279ba0(void* self, void* xmlNode);
+    s32 FUN_00279ba0(CFrontendWidget* self, TiXmlNode* xmlNode);
     s32 FUN_0027a1a8(CPhysical* phys, CVehicle* veh, const CVectorPad* p1, const CVectorPad* p2);
     s32 FUN_0027a2a8(void* ped);
     s32 FUN_0027b008(void* ped);
@@ -104,158 +104,157 @@ extern "C" {
     void FUN_0027d488(void);
 }
 
-extern "C" u8* FUN_00279ab8(u8* param_1) {
-    u8 tmp[16];
-    *(void**)(param_1 + 0x28) = D_00490630;
-    FUN_00471070(param_1, D_004B0600, tmp);
-    *(u32*)(param_1 + 0x24) = 1;
-    *(f32*)(param_1 + 0x20) = 1.0f;
-    *(u32*)(param_1 + 0x10) = 0;
-    *(u32*)(param_1 + 0x14) = 0;
-    *(u32*)(param_1 + 0x18) = 0;
-    *(u32*)(param_1 + 0x1C) = 0;
-    return param_1;
-}
-
-extern "C" void FUN_00279b20(u8* param_1, u32 param_2) {
-    *(void**)(param_1 + 0x28) = D_00490630;
-    u32 begin = *(u32*)(param_1 + 0);
-    u32 cap = *(u32*)(param_1 + 0xC);
-    u32 size = cap - begin;
-    if (begin != 0) {
+static inline void FreeFXString(FXString* str) {
+    char* begin = str->m_pBegin;
+    u32 size = (u32)(str->m_pCap - begin);
+    if (begin != NULL) {
         if (size >= 0x101) {
-            FUN_002bd1a8((void*)begin, size);
+            OperatorDelete(begin, size);
         } else {
-            FUN_0046fcf0((void*)begin, size);
+            StlPoolFree(begin, size);
         }
     }
-    if (param_2 & 1) {
-        FUN_002bd1a8((void*)param_1);
+}
+
+CFrontendWidget::CFrontendWidget() {
+    u8 allocTmp[16];
+    m_vtable = gFrontendWidgetVtbl;
+    InitFXString(&m_name, gEmptyStr, allocTmp);
+    m_bVisible = 1;
+    m_fAlpha = 1.0f;
+    m_x = 0;
+    m_y = 0;
+    m_w = 0;
+    m_h = 0;
+}
+
+void CFrontendWidget::Destroy(u32 flags) {
+    m_vtable = gFrontendWidgetVtbl;
+    FreeFXString(&m_name);
+    if (flags & 1) {
+        OperatorDelete(this);
     }
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-static inline void FreeTempStr(u8* s[4]) {
-    if (s[0] != NULL) {
-        u32 size = (u32)(s[3] - s[0]);
-        if (size < 0x101) {
-            FUN_0046fcf0(s[0], size);
-        } else {
-            FUN_002bd1a8(s[0], size);
+static inline void AssignFXString(FXString* dst, const FXString* src) {
+    if (src != dst) {
+        char* dstIt = dst->m_pBegin;
+        char* srcIt = src->m_pBegin;
+        for (; srcIt != src->m_pEnd; srcIt++) {
+            if (dstIt == dst->m_pEnd) {
+                u32 rem = (u32)(src->m_pEnd - srcIt);
+                u32 curLen = (u32)(dst->m_pEnd - dst->m_pBegin);
+                if (!(rem < 0xFFFFFFFF && curLen <= (u32)(-rem - 2))) {
+                    ThrowStringLengthError(dst);
+                }
+                if ((u32)(dst->m_pCap - dst->m_pBegin) - 1 < curLen + rem) {
+                    u32 add = (rem > curLen) ? rem : curLen;
+                    u32 cap = curLen + add + 1;
+                    char* newBuf = NULL;
+                    if (cap != 0) {
+                        newBuf = (cap < 0x101) ? (char*)StlPoolAlloc(cap) : (char*)OperatorNew(cap);
+                    }
+                    char* out = newBuf;
+                    if (dst->m_pEnd != dst->m_pBegin) {
+                        out = (char*)MemMoveBytes(newBuf, dst->m_pBegin, curLen) + curLen;
+                    }
+                    if (src->m_pEnd != srcIt) {
+                        u32 copyLen = (u32)(src->m_pEnd - srcIt);
+                        out = (char*)MemMoveBytes(out, srcIt, copyLen) + copyLen;
+                    }
+                    *out = '\0';
+                    FreeFXString(dst);
+                    dst->m_pEnd = out;
+                    dst->m_pCap = newBuf + cap;
+                    dst->m_pBegin = newBuf;
+                } else {
+                    char* rest = srcIt + 1;
+                    if (src->m_pEnd != rest) {
+                        MemMoveBytes(dst->m_pEnd + 1, rest, (u32)(src->m_pEnd - rest));
+                    }
+                    dst->m_pEnd[rem] = '\0';
+                    *dst->m_pEnd = *srcIt;
+                    dst->m_pEnd += rem;
+                }
+                return;
+            }
+            *dstIt++ = *srcIt;
+        }
+        srcIt = dst->m_pEnd;
+        if (dstIt != srcIt) {
+            MemMoveBytes(dstIt, srcIt, 1);
+            dst->m_pEnd -= (u32)(srcIt - dstIt);
         }
     }
 }
 
-extern "C" s32 FUN_00279ba0(void* self, void* xmlNode) {
-    u8** dst = (u8**)self;
-    u8* str[4];
-    u8 dummy[16];
+static inline TiXmlNode* FindXmlTokenChild(TiXmlNode* parent, s32 token) {
+    FXString tagName;
+    MakeXmlTokenString(&tagName, token, 0);
+    TiXmlNode* child = TiXmlFirstChildByName(parent, tagName.m_pBegin);
+    FreeFXString(&tagName);
+    return child;
+}
 
-    FUN_003e29f8(str, 0x87, 0);
-    u8* node = (u8*)FUN_00387ad0(xmlNode, str[0]);
-    FreeTempStr(str);
+static inline const char* ReadXmlTokenAttribute(TiXmlElement* elem, s32 token) {
+    FXString attrName;
+    MakeXmlTokenString(&attrName, token, 0);
+    const char* value = TiXmlGetAttribute(elem, attrName.m_pBegin);
+    FreeFXString(&attrName);
+    return value;
+}
 
-    u8* child = *(u8**)(node + 0x18);
-    void* text = (*(s32*)(child + 0x24) == 0) ? (void*)D_004B0600 : *(void**)(child + 0x20);
-    FUN_00471070(str, text, dummy);
+s32 CFrontendWidget::LoadFromXml(TiXmlNode* xmlNode) {
+    u8 allocTmp[16];
 
-    if (str != dst) {
-        u8* dstIt = dst[0];
-        u8* srcIt = str[0];
-        for (; srcIt != str[1]; srcIt++) {
-            if (dstIt == dst[1]) {
-                u32 rem = (u32)(str[1] - srcIt);
-                u32 curLen = (u32)(dst[1] - dst[0]);
-                if (!(rem < 0xFFFFFFFF && curLen <= (u32)(-rem - 2))) {
-                    FUN_00470f88(dst);
-                }
-                if ((u32)(dst[3] - dst[0]) - 1 < curLen + rem) {
-                    u32 add = (rem > curLen) ? rem : curLen;
-                    u32 cap = curLen + add + 1;
-                    u8* nb = NULL;
-                    if (cap != 0) {
-                        nb = (cap < 0x101) ? (u8*)FUN_0046fc98(cap) : (u8*)FUN_002bd148(cap);
-                    }
-                    u8* out = nb;
-                    if (dst[1] != dst[0]) {
-                        out = (u8*)FUN_0045cebc(nb, dst[0], curLen) + curLen;
-                    }
-                    if (str[1] != srcIt) {
-                        u32 copyLen = (u32)(str[1] - srcIt);
-                        out = (u8*)FUN_0045cebc(out, srcIt, copyLen) + copyLen;
-                    }
-                    *out = 0;
-                    FreeTempStr(dst);
-                    dst[1] = out;
-                    dst[3] = nb + cap;
-                    dst[0] = nb;
-                } else {
-                    u8* rest = srcIt + 1;
-                    if (str[1] != rest) {
-                        FUN_0045cebc(dst[1] + 1, rest, (u32)(str[1] - rest));
-                    }
-                    dst[1][rem] = 0;
-                    *dst[1] = *srcIt;
-                    dst[1] += rem;
-                }
-                goto done_copy;
+    TiXmlNode* nameNode = FindXmlTokenChild(xmlNode, 0x87);
+    TiXmlNode* nameChild = nameNode->firstChild;
+    const char* nameText = (nameChild->value.m_cap == 0) ? gEmptyStr : nameChild->value.m_data;
+    FXString nameStr;
+    InitFXString(&nameStr, nameText, allocTmp);
+    AssignFXString(&m_name, &nameStr);
+    FreeFXString(&nameStr);
+
+    TiXmlElement* posElem = (TiXmlElement*)FindXmlTokenChild(xmlNode, 0x89);
+    s32 x = ParseIntStr(TiXmlGetAttribute(posElem, gAttrX));
+    s32 y = ParseIntStr(TiXmlGetAttribute(posElem, gAttrY));
+    m_x = x;
+    m_y = y;
+
+    TiXmlElement* visElem = (TiXmlElement*)FindXmlTokenChild(xmlNode, 0x8A);
+    if (visElem != NULL) {
+        s32 visible = ParseIntStr(ReadXmlTokenAttribute(visElem, 0xAD));
+        m_bVisible = (visible != 0) ? 1 : 0;
+    }
+
+    TiXmlElement* sizeElem = (TiXmlElement*)FindXmlTokenChild(xmlNode, 0x8B);
+    s32 w = ParseIntStr(ReadXmlTokenAttribute(sizeElem, 0xB1));
+    s32 h = ParseIntStr(ReadXmlTokenAttribute(sizeElem, 0xB2));
+    m_h = h;
+    m_w = w;
+
+    TiXmlNode* alphaNode = FindXmlTokenChild(xmlNode, 0x8C);
+    if (alphaNode != NULL) {
+        TiXmlNode* alphaChild = alphaNode->firstChild;
+        if (alphaChild != NULL) {
+            const char* alphaText = (alphaChild->value.m_cap == 0) ? gEmptyStr : alphaChild->value.m_data;
+            f32 alpha = DoubleToFloat(ParseDoubleStr(alphaText));
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
             }
-            *dstIt++ = *srcIt;
-        }
-        srcIt = dst[1];
-        if (dstIt != srcIt) {
-            FUN_0045cebc(dstIt, srcIt, 1);
-            dst[1] -= (u32)(srcIt - dstIt);
-        }
-    }
-done_copy:
-    FreeTempStr(str);
-
-    FUN_003e29f8(str, 0x89, 0);
-    void* node89 = FUN_00387ad0(xmlNode, str[0]);
-    FreeTempStr(str);
-    s32 val10 = FUN_004605f0(FUN_00387e40(node89, D_004B0678));
-    s32 val14 = FUN_004605f0(FUN_00387e40(node89, D_004B0680));
-    *(s32*)((u8*)self + 0x10) = val10;
-    *(s32*)((u8*)self + 0x14) = val14;
-
-    FUN_003e29f8(str, 0x8A, 0);
-    void* node8A = FUN_00387ad0(xmlNode, str[0]);
-    FreeTempStr(str);
-    if (node8A != NULL) {
-        FUN_003e29f8(str, 0xAD, 0);
-        s32 val24 = FUN_004605f0(FUN_00387e40(node8A, str[0]));
-        FreeTempStr(str);
-        *(u32*)((u8*)self + 0x24) = (val24 != 0) ? 1 : 0;
-    }
-
-    FUN_003e29f8(str, 0x8B, 0);
-    void* node8B = FUN_00387ad0(xmlNode, str[0]);
-    FreeTempStr(str);
-    FUN_003e29f8(str, 0xB1, 0);
-    s32 val18 = FUN_004605f0(FUN_00387e40(node8B, str[0]));
-    FreeTempStr(str);
-    FUN_003e29f8(str, 0xB2, 0);
-    s32 val1C = FUN_004605f0(FUN_00387e40(node8B, str[0]));
-    FreeTempStr(str);
-    *(s32*)((u8*)self + 0x1C) = val1C;
-    *(s32*)((u8*)self + 0x18) = val18;
-
-    FUN_003e29f8(str, 0x8C, 0);
-    u8* node8C = (u8*)FUN_00387ad0(xmlNode, str[0]);
-    FreeTempStr(str);
-    if (node8C != NULL) {
-        u8* child8C = *(u8**)(node8C + 0x18);
-        if (child8C != NULL) {
-            const char* text8C = (*(s32*)(child8C + 0x24) == 0) ? (const char*)D_004B0600 : *(const char**)(child8C + 0x20);
-            f32 f = FUN_004453a8(FUN_004605d0(text8C));
-            if (f > 1.0f) f = 1.0f;
-            if (f < 0.0f) f = 0.0f;
-            *(f32*)((u8*)self + 0x20) = f;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
+            }
+            m_fAlpha = alpha;
         }
     }
     return 1;
+}
+
+extern "C" s32 FUN_00279ba0(CFrontendWidget* self, TiXmlNode* xmlNode) {
+    return self->LoadFromXml(xmlNode);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_00279ba0);
