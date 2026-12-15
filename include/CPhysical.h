@@ -29,7 +29,9 @@ public:
     union {
         u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags + movingListNode? check!)
         struct {
-            u64 m_nPhysicalFlagsPad0_46 : 47;
+            u64 m_nPhysicalFlagsPad0_39 : 40;
+            u64 m_bIsInWater : 1;               // 0xE8 bit 40
+            u64 m_nPhysicalFlagsPad41_46 : 6;
             u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47
             u64 m_nPhysicalFlagsPad48_63 : 16;
         };
@@ -67,6 +69,7 @@ public:
     inline CVectorPad& CentreOfMass() { return m_vecTurnSpeedAvg; }
 
     CPhysical() __asm__("FUN_00346d08");
+    s32 CheckCollision() __asm__("FUN_0034a220");
 };
 
 #endif /* CPHYSICAL_H */

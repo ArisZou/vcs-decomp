@@ -7,6 +7,7 @@
 #include "CPathFind.h"
 #include "CPed.h"
 #include "CTimeCycle.h"
+#include "CWorld.h"
 #include "FrontendXtra.h"
 #include "RwTexture.h"
 #include "TiXml.h"
@@ -96,7 +97,6 @@ extern "C" {
     void FUN_0039fde8(void);
 
     s32 FUN_00279ba0(CFrontendWidget* self, TiXmlNode* xmlNode);
-    s32 FUN_0027a1a8(CPhysical* phys, CVehicle* veh, const CVectorPad* p1, const CVectorPad* p2);
     s32 FUN_0027a2a8(void* ped);
     s32 FUN_0027b008(void* ped);
     void FUN_0027c418(void);
@@ -264,19 +264,19 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", func_0027A1A4);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0027a1a8(CPhysical* phys, CVehicle* veh, const CVectorPad* p1, const CVectorPad* p2) {
-    u8 colPoint[64];
-    CEntity* hitEnt;
-    if (FUN_0034a220(phys) != 0) {
+s32 CPed::IsExitPosClear(CPhysical* phys, CVehicle* veh, const CVectorPad* vehPos, const CVectorPad* testPos) {
+    CColPoint colPoint;
+    CEntity* hitEntity;
+    if (phys->CheckCollision() != 0) {
         return 0;
     }
-    if (FUN_0018fc88(p1, p2, 1, 0, 0, 1, 0, 0, 0, 0) == 0) {
+    if (CWorld::GetIsLineOfSightClear(vehPos, testPos, 1, 0, 0, 1, 0, 0, 0, 0) == 0) {
         return 0;
     }
-    if (((veh->m_nPhysicalFlags >> 40) & 1) == 0) {
+    if (!veh->m_bIsInWater) {
         s32 vehType = veh->m_vehType;
         if (vehType != 5 && vehType != 4 && vehType != 2) {
-            if (FUN_001921a0(p2->z - 12.0f, p2, colPoint, &hitEnt, 1, 0, 0, 1, 0, 0, NULL, 0) == 0) {
+            if (CWorld::ProcessVerticalLine(testPos->z - 12.0f, testPos, &colPoint, &hitEntity, 1, 0, 0, 1, 0, 0, NULL, 0) == 0) {
                 return 0;
             }
         }
@@ -291,7 +291,7 @@ INCLUDE_ASM("asm/nonmatchings/eventlist2", FUN_0027a1a8);
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 static inline bool CheckPedCollisionPos(CPed* ped, CVehicle* veh, const CVectorPad& vehPos, const CVectorPad& testPos) {
     ped->m_matrix.SetTranslate(testPos);
-    return FUN_0027a1a8(ped, veh, &vehPos, &testPos) != 0;
+    return CPed::IsExitPosClear(ped, veh, &vehPos, &testPos) != 0;
 }
 
 bool CPed::PositionPedOutOfCollision() {
