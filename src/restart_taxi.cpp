@@ -1,5 +1,7 @@
 #include "common.h"
 #include "CVector.h"
+#include "CQuaternion.h"
+#include "CMatrix.h"
 #include "CAutomobile.h"
 
 static inline f32 sqrtf_ee(f32 x) {
@@ -132,7 +134,11 @@ extern "C" {
     void FUN_00337208(void*);
     extern void* D_00490438;
     UnkListMgr* FUN_0024ac48(UnkListMgr*);
+    u16 FUN_0024af80(UnkListMgr*, void*);
+    void* FUN_0024b080(UnkListMgr*, u16);
     void FUN_0024e3c0(s32, s32);
+    void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
+    void FUN_00404d70(const CQuaternion*, CMatrix*);
 
     extern u32 D_004CD104;
     extern u32 D_004CD3AC;
@@ -232,13 +238,46 @@ void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node) {
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024AEF0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_0024aef8(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) {
+    u16 nodeIdx = FUN_0024af80(mgr, node);
+    UnkListNode* prevNode = (UnkListNode*)FUN_0024b080(mgr, after->prev);
+    node->next = FUN_0024af80(mgr, after);
+    node->prev = after->prev;
+    if (prevNode != NULL) {
+        prevNode->next = nodeIdx;
+    }
+    after->prev = nodeIdx;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024aef8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024af80);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024B070);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void* FUN_0024b080(UnkListMgr* mgr, u16 idx) {
+    if (idx == 0xFFFF) {
+        return NULL;
+    }
+    if (idx < 3) {
+        if (idx < 2) {
+            if (idx == 0) {
+                return mgr->pool1;
+            }
+            return (u8*)mgr->pool0 + (idx - 1) * 0x20;
+        }
+        return (u8*)mgr->pool2 + (idx - 2) * 0x60;
+    }
+    return (u8*)mgr->pool3 + (idx - 3) * 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b080);
+#endif
 
 bool FUN_0024b0f0(u32 unused, u8* base, u32 idx, s32 count) {
     u16 next;
@@ -844,7 +883,16 @@ void FUN_0024e400(void) {
     FUN_0024e3c0(1, 0xFFFF);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_0024e420(const CQuaternion* src, CMatrix* dst) {
+    CQuaternion q;
+    FUN_00473238(src->x, src->y, src->z, src->w, &q);
+    FUN_00404d70(&q, dst);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e420);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e468);
 
