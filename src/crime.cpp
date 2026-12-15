@@ -61,7 +61,7 @@ void CWanted::UpdateCrimesQ() {
         CCrimeBeingQd& crime = m_aCrimes[i];
         if (crime.m_nType != CRIME_NONE) {
             if (D_004CD104 > crime.m_nTime + 500 && !crime.m_bReported) {
-                FUN_003ab458(this, crime.m_nType, &crime.m_vecPosn, crime.m_bPoliceDoesntCare);
+                ReportCrimeNow((eCrimeType)crime.m_nType, crime.m_vecPosn, crime.m_bPoliceDoesntCare != 0);
                 crime.m_bReported = true;
             }
             if (D_004CD104 > crime.m_nTime + 10000) {
@@ -94,12 +94,12 @@ INCLUDE_ASM("asm/nonmatchings/crime", FUN_003ab388);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDoesntCare) {
+void CWanted::ReportCrimeNow(eCrimeType type, const CVectorPad& coors, bool policeDoesntCare) {
     f32 sensitivity;
     if (D_004CD4CA == 1) {
-        sensitivity = wanted->m_fCrimeSensitivity * 0.3f;
+        sensitivity = m_fCrimeSensitivity * 0.3f;
     } else {
-        sensitivity = wanted->m_fCrimeSensitivity;
+        sensitivity = m_fCrimeSensitivity;
     }
 
     s32 wantedLevelDrop = FUN_0040d4a8();
@@ -116,69 +116,73 @@ void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDo
     case CRIME_POSSESSION_GUN:
         break;
     case CRIME_HIT_PED:
-        wanted->m_nChaos += 5.0f * chaos;
+        m_nChaos += 5.0f * chaos;
         break;
     case CRIME_HIT_COP:
-        wanted->m_nChaos += 45.0f * chaos;
+        m_nChaos += 45.0f * chaos;
         break;
     case CRIME_SHOOT_PED:
-        wanted->m_nChaos += 30.0f * chaos;
+        m_nChaos += 30.0f * chaos;
         break;
     case CRIME_SHOOT_COP:
-        wanted->m_nChaos += 80.0f * chaos;
+        m_nChaos += 80.0f * chaos;
         break;
     case CRIME_STEAL_CAR:
-        wanted->m_nChaos += 15.0f * chaos;
+        m_nChaos += 15.0f * chaos;
         break;
     case CRIME_RUN_REDLIGHT:
-        wanted->m_nChaos += 10.0f * chaos;
+        m_nChaos += 10.0f * chaos;
         break;
     case CRIME_RECKLESS_DRIVING:
-        wanted->m_nChaos += 5.0f * chaos;
+        m_nChaos += 5.0f * chaos;
         break;
     case CRIME_SPEEDING:
-        wanted->m_nChaos += 5.0f * chaos;
+        m_nChaos += 5.0f * chaos;
         break;
     case CRIME_RUNOVER_PED:
-        wanted->m_nChaos += 18.0f * chaos;
+        m_nChaos += 18.0f * chaos;
         break;
     case CRIME_RUNOVER_COP:
-        wanted->m_nChaos += 80.0f * chaos;
+        m_nChaos += 80.0f * chaos;
         break;
     case CRIME_SHOOT_HELI:
-        wanted->m_nChaos += 400.0f * chaos;
+        m_nChaos += 400.0f * chaos;
         break;
     case CRIME_PED_BURNED:
-        wanted->m_nChaos += 20.0f * chaos;
+        m_nChaos += 20.0f * chaos;
         break;
     case CRIME_COP_BURNED:
-        wanted->m_nChaos += 80.0f * chaos;
+        m_nChaos += 80.0f * chaos;
         break;
     case CRIME_VEHICLE_BURNED:
-        wanted->m_nChaos += 20.0f * chaos;
+        m_nChaos += 20.0f * chaos;
         break;
     case CRIME_DESTROYED_CESSNA:
-        wanted->m_nChaos += 500.0f * chaos;
+        m_nChaos += 500.0f * chaos;
         break;
     case CRIME_EXPLOSION:
-        wanted->m_nChaos += 25.0f * chaos;
+        m_nChaos += 25.0f * chaos;
         break;
     case CRIME_HIT_PED_NASTYWEAPON:
-        wanted->m_nChaos += 35.0f * chaos;
+        m_nChaos += 35.0f * chaos;
         break;
     case CRIME_HIT_COP_NASTYWEAPON:
-        wanted->m_nChaos += 100.0f * chaos;
+        m_nChaos += 100.0f * chaos;
         break;
     default:
         FUN_00473dc8(D_004BC2B0);
         break;
     }
 
-    if (wanted->m_nChaos < wanted->m_nMinChaos) {
-        wanted->m_nChaos = wanted->m_nMinChaos;
+    if (m_nChaos < m_nMinChaos) {
+        m_nChaos = m_nMinChaos;
     }
-    FUN_002fa6a8(D_00520D60, type, pos);
-    FUN_003aa918(wanted);
+    FUN_002fa6a8(D_00520D60, type, &coors);
+    FUN_003aa918(this);
+}
+
+void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDoesntCare) {
+    wanted->ReportCrimeNow((eCrimeType)type, *pos, policeDoesntCare != 0);
 }
 #else
 /* Uses jtbl_004BC2E0 in asm/data/rodata.rodata.s */
