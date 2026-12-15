@@ -25,6 +25,7 @@ extern "C" {
     extern u8 D_004CD030[];
     extern const char D_00499148[];
     extern const char D_00499150[];
+    extern const char D_00499158[];
     extern const char D_00499160[];
 
     void FUN_0045f180(const char* msg);
@@ -49,11 +50,15 @@ extern "C" {
     void FUN_0038f5c0(void* self, CNetMarkerId id, void* state);
     void* FUN_00102f18(void* mem, s32 unk80);
     void FUN_00103290(CEmpireHudNetObject* self);
+    s32 FUN_00103650(void* self, void* a1, s32 a2, s32 a3, s32 a4);
     void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf);
     void FUN_00103818(void* self, void* a1, s32 a2, u32* buf);
     CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL);
+    void* FUN_0038e928(void* self, CNetMarkerId* id);
     void* FUN_0038e9f8(void* self, CNetMarkerId* id, u8* outBuf);
     void FUN_00104bd0(CEmpireHudList* self, EmpireHudEntry* entry);
+    void FUN_00104d70(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
+    void FUN_00104f88(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
     void FUN_001072b8(void* a, void* b);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5a30(s32 txdIndex);
@@ -67,6 +72,16 @@ extern "C" {
     void* FUN_003fb340(void* mem);
     void* FUN_003fb1a8(void* text, const void* key);
     void FUN_003f3d10(void* str, s32 x, s32 y);
+    void FUN_003f3c30(void);
+    void FUN_003f4000(s32 style);
+    void FUN_003f4020(CRGBA* col);
+    void FUN_003f4050(CRect* rect);
+    void FUN_003f40b0(f32 scale);
+    void FUN_003f41e0(s32 justify);
+    void FUN_003f43b8(s32 enable, CRGBA* col);
+    void FUN_003f4450(s32 enable, CRGBA* col);
+    CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+    void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
     void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub);
     void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
@@ -144,8 +159,8 @@ public:
     u8 m_pad14[4];
     u32 m_nUnk18;
     u32 m_nUnk1C;
-    u32 m_nUnk20;
-    u32 m_nUnk24;
+    f32 m_fScaleX;
+    f32 m_fScaleY;
     s32 m_nUnk28;
 
     inline EmpireHudEntryVec* Vec() {
@@ -200,7 +215,9 @@ public:
     u8 m_nUnk04;                // 0x04
     u8 m_pad05[0x0A - 0x05];
     CNetMarkerId m_markerId0A;  // 0x0A..0x0D
-    u8 m_pad0E[0x78 - 0x0E];
+    u8 m_pad0E[0x18 - 0x0E];
+    CNetMarkerId* m_pCurMarkerId; // 0x18
+    u8 m_pad1C[0x78 - 0x1C];
     CEmpireHudUnk78* m_pUnk78;  // 0x78
     u8 m_pad7C[4];
     s32 m_nUnk80;               // 0x80
