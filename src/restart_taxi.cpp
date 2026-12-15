@@ -2285,46 +2285,55 @@ static inline f32 DotProduct(const CVectorPad& a, const CVectorPad& b) {
 // Logic-verified against SLUS_215.90
 s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
-    AutoPilot.m_nFlags &= ~0x30000ULL;
+    CAutoPilot* ap = &AutoPilot;
+    ap->m_nFlags &= ~0x30000ULL;
     m_nUnk6E0 = 0;
 
     switch (m_nEntityStatus) {
     case 0: {
         *pFlags += 2;
         BikeFlags64() &= ~0x0000000100000000ULL;
-        CPed* driver = (CPed*)m_pDriver;
-        if (driver != NULL && driver->IsPlayer()) {
-            ProcessControlInputs((u8)driver->m_nPedType);
+        if (m_pDriver != NULL && ((CPed*)m_pDriver)->IsPlayer()) {
+            ProcessControlInputs((u8)((CPed*)m_pDriver)->m_nPedType);
             CPad* pad = CPad::GetPad(0);
+            CPed* driver = (CPed*)m_pDriver;
             if (m_fLeanInput < 0.0f) {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
-                CentreOfMass().y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
+                m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
                 if ((m_fBrakePedal == 0.0f && !m_bUnk45) || m_nWheelsOnGround == 0) {
-                    f32 spd = m_vecFrictionMoveSpeed.Magnitude();
+                    const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+                    f32 spd = moveSpeed.Magnitude();
                     if (spd > 0.1f) {
                         spd = 0.1f;
                     }
                     f32 force = -((m_fGasPedal * 0.5f + 0.5f) * m_fLeanInput * m_fTurnMass *
                                   m_pBikeHandling->fLeanBackForce * spd) * D_004CD110;
-                    FUN_00347e78(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
-                                 CentreOfMass().x + m_matrix.up.x,
-                                 CentreOfMass().y + m_matrix.up.y,
-                                 CentreOfMass().z + m_matrix.up.z,
+                    const CVectorPad& up = GetUp();
+                    const CVectorPad& fwd = GetForward();
+                    const CVectorPad& com = CentreOfMass();
+                    FUN_00347e78(force * up.x, force * up.y, force * up.z,
+                                 com.x + fwd.x,
+                                 com.y + fwd.y,
+                                 com.z + fwd.z,
                                  this);
                 }
             } else {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
-                CentreOfMass().y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
+                m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
                 if (m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0) {
-                    f32 spd = m_vecFrictionMoveSpeed.Magnitude();
+                    const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+                    f32 spd = moveSpeed.Magnitude();
                     if (spd > 0.1f) {
                         spd = 0.1f;
                     }
                     f32 force = -(m_fLeanInput * m_fTurnMass * m_pBikeHandling->fLeanFwdForce * spd) * D_004CD110;
-                    FUN_00347e78(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
-                                 CentreOfMass().x + m_matrix.up.x,
-                                 CentreOfMass().y + m_matrix.up.y,
-                                 CentreOfMass().z + m_matrix.up.z,
+                    const CVectorPad& up = GetUp();
+                    const CVectorPad& fwd = GetForward();
+                    const CVectorPad& com = CentreOfMass();
+                    FUN_00347e78(force * up.x, force * up.y, force * up.z,
+                                 com.x + fwd.x,
+                                 com.y + fwd.y,
+                                 com.z + fwd.z,
                                  this);
                 }
             }
@@ -2337,14 +2346,17 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
             if (m_afWheelSuspHeights[0] == 1.0f && m_afWheelSuspHeights[1] == 1.0f &&
                 m_afWheelSuspHeights[2] == 1.0f && m_afWheelSuspHeights[3] == 1.0f) {
-                f32 vertTurn = DotProduct(m_vecMoveSpeed, m_matrix.at);
+                const CVectorPad& up = GetUp();
+                f32 vertTurn = DotProduct(m_vecMoveSpeed, up);
                 if ((vertTurn < 0.04f && (f32)FUN_002852c0(pad) < 0.0f) ||
                     (vertTurn > -0.04f && (f32)FUN_002852c0(pad) > 0.0f)) {
                     f32 steerForce = (f32)FUN_002852c0(pad) * (D_004CD110 * 0.0078125f) * (m_fTurnMass * 0.002f);
-                    FUN_00347e78(steerForce * m_matrix.right.x,
-                                 steerForce * m_matrix.right.y,
-                                 steerForce * m_matrix.right.z,
-                                 m_matrix.up.x, m_matrix.up.y, m_matrix.up.z,
+                    const CVectorPad& right = GetRight();
+                    const CVectorPad& fwd = GetForward();
+                    FUN_00347e78(steerForce * right.x,
+                                 steerForce * right.y,
+                                 steerForce * right.z,
+                                 fwd.x, fwd.y, fwd.z,
                                  this);
                 }
             }
@@ -2392,9 +2404,11 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
         m_nDriveWheelsOnGround = 2;
         m_nWheelsOnGround = 2;
-        FUN_001c8e58(AutoPilot.m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
-        m_afWheelRotation[0] += FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &m_matrix.up.x, &m_vecFrictionMoveSpeed.x);
-        m_afWheelRotation[1] += FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, 0, &m_matrix.up.x, &m_vecFrictionMoveSpeed.x);
+        FUN_001c8e58(ap->m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
+        CVectorPad& fwd = m_matrix.up;
+        CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+        m_afWheelRotation[0] += FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &fwd.x, &moveSpeed.x);
+        m_afWheelRotation[1] += FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, 0, &fwd.x, &moveSpeed.x);
         FUN_003451a8(this);
         FUN_00336ca0(this);
         m_nFlags268 &= ~0x210ULL;
@@ -2428,7 +2442,8 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
     case 4: {
         m_fBrakePedal = 0.0f;
-        f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+        const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+        f32 spdSq = moveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f || (BikeFlags64() & 0x0000000200000000ULL)) {
             FUN_003f3718(this, 1);
         } else {
@@ -2470,7 +2485,8 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     }
 
     case 0xD: {
-        f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+        const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+        f32 spdSq = moveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f) {
             m_fBrakePedal = 1.0f;
             FUN_003f3718(this, 1);
@@ -2491,8 +2507,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     CAnimBlendAssociation* leanAssoc = NULL;
     CAnimBlendAssociation* lookAssoc = NULL;
     if (m_pDriver != NULL) {
-        CPed* drv = (CPed*)m_pDriver;
-        leanAssoc = FUN_001787e8(drv->m_pRwObject, 0xC0);
+        leanAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xC0);
         if (leanAssoc == NULL || leanAssoc->m_fBlendAmount < 0.5f) {
             leanAssoc = FUN_001787e8(((CPed*)m_pDriver)->m_pRwObject, 0xBF);
         }
@@ -2518,7 +2533,8 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         }
     } else if (m_fUnk6C4 > 5.0f) {
         if (m_afWheelSuspHeights[2] < 1.0f || m_afWheelSuspHeights[3] < 1.0f) {
-            f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, m_matrix.up);
+            const CVectorPad& fwd = GetForward();
+            f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, fwd);
             f32 boost = 2.4f - (fwdSpeed / ((tHandlingData*)m_pHandlingData)->m_fMaxCruiseVelocity) * 1.5f;
             if (boost > 2.0f) {
                 boost = 2.0f;
@@ -2526,9 +2542,9 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 boost = 0.0f;
             }
             f32 force = boost * (m_fMass * 0.3f) * (D_004CD110 * 0.008f);
-            FUN_00347d20(force * m_matrix.up.x,
-                         force * m_matrix.up.y,
-                         force * m_matrix.up.z,
+            FUN_00347d20(force * fwd.x,
+                         force * fwd.y,
+                         force * fwd.z,
                          this);
         }
     }
@@ -2561,7 +2577,8 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
         FUN_001ef918(driver, 0);
     }
 
-    f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, m_matrix.up);
+    const CVectorPad& fwd = GetForward();
+    f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, fwd);
 
     CAnimBlendAssociation* pedalAssoc = FUN_001787e8(driver->m_pRwObject, 0xCE);
     CAnimBlendAssociation* sprintPedalAssoc = FUN_001787e8(driver->m_pRwObject, 0xCF);
@@ -2709,14 +2726,14 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
 
     if (driver->IsPlayer()) {
         BikeFlags64() &= ~0x0000001000000000ULL;
-        if (m_afWheelTimer[0] <= 0.0f && m_afWheelTimer[1] <= 0.0f && m_matrix.up.z > 0.0f &&
+        if (m_afWheelTimer[0] <= 0.0f && m_afWheelTimer[1] <= 0.0f && fwd.z > 0.0f &&
             (m_afWheelTimer[2] > 0.0f || m_afWheelTimer[3] > 0.0f)) {
-            if (m_pBikeHandling->fWheelieAng - m_matrix.up.z < m_pBikeHandling->fWheelieAng * 0.5f) {
+            if (m_pBikeHandling->fWheelieAng - fwd.z < m_pBikeHandling->fWheelieAng * 0.5f) {
                 BikeFlags64() |= 0x0000001000000000ULL;
             }
-        } else if (m_afWheelTimer[2] <= 0.0f && m_afWheelTimer[3] <= 0.0f && m_matrix.up.z < 0.0f &&
+        } else if (m_afWheelTimer[2] <= 0.0f && m_afWheelTimer[3] <= 0.0f && fwd.z < 0.0f &&
                    (m_afWheelTimer[0] > 0.0f || m_afWheelTimer[1] > 0.0f)) {
-            if (m_pBikeHandling->fStoppieAng - m_matrix.up.z > m_pBikeHandling->fStoppieAng * 0.6f) {
+            if (m_pBikeHandling->fStoppieAng - fwd.z > m_pBikeHandling->fStoppieAng * 0.6f) {
                 BikeFlags64() |= 0x0000001000000000ULL;
             }
         }
