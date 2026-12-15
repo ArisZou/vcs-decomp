@@ -77,3 +77,8 @@ struct Timer2Vec4 {
     f32 z;
     f32 w;
 };
+
+struct Timer2Pair32 {
+    u32 f00;
+    u32 f04;
+};

@@ -17,12 +17,14 @@ extern "C" {
     extern u32 D_00488308;
     extern s32 D_0048830C;
     extern s32 D_00488314;
+    extern u32 D_004882DC;
     extern u64 D_004882E0[];
     extern u64 D_004882F0[];
     extern s32 D_004882D4;
     extern Timer2VUState* D_004882D8;
     extern Timer2FlagPair D_004B4C08;
     extern Timer2FlagPair D_004B4CC8;
+    extern Timer2GsRegTable D_004B4CD0;
     extern Timer2GsRegTable D_004B4CE0;
     extern f32 D_004CD570[2];
     extern s32 D_004CD578;
@@ -42,7 +44,10 @@ extern "C" {
     extern Timer2GsRegPair D_00729510[];
     extern u8 D_00742AD0[];
     extern u64 D_00742B50[2];
-    extern s32 D_00742B30;
+    extern u8 D_004947B0[];
+    extern u8 D_00494A70[];
+    extern Timer2Pair32 D_00742B30[2];
+    extern Timer2Pair32 D_00742B40[2];
     extern u8 D_002AC820[];
     extern u8 D_002AC878[];
     extern u8 func_002AC130[];
@@ -51,6 +56,7 @@ extern "C" {
 
     void FUN_001aa998(void* p);
     void FUN_002f4ef8(u32 *node, u32 *link);
+    void FUN_002f53d8(Timer2Pair32* p1, Timer2Pair32* p2, Timer2Pair32* p3, Timer2Pair32* p4);
     void FUN_002f5520(void);
     void FUN_002f5560(s32 v);
     void FUN_002f5a18(void* p, s32 c, f32 a, f32 b);
@@ -75,6 +81,8 @@ extern "C" {
     void FUN_002f6de0(s32 idx, u32 val);
     void FUN_002f6e68(s32 idx, u32 val);
     void FUN_002f6ee0(s32 idx, u32 val);
+    void FUN_002f7090(void* mat);
+    void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk);
     void FUN_002f7348(void);
     void FUN_002f7370(void);
     void FUN_002f7388(u32 v);
@@ -92,6 +100,7 @@ extern "C" {
     f32 FUN_0028b270(void);
     s32 FUN_002fa2c0(void);
     s32 FUN_0030c984(f32 v);
+    u32 FUN_00478628(void* p);
 
     extern s32 D_00520840;
     extern u8 D_00520690[];
@@ -164,7 +173,42 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4F50);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4fa0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f53d8(Timer2Pair32* p1, Timer2Pair32* p2, Timer2Pair32* p3, Timer2Pair32* p4) {
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = 0x10000000ULL;
+    D_00520F90.unk18 = (u32)p;
+    p[0] = 0x1300000001000101ULL;
+    D_00520F90.unk18 = (u32)(p + 1);
+    p[1] = ((u64)(D_004882DC + 0x10) << 32) | 0x50000000ULL;
+    D_00520F90.unk18 = (u32)(p + 2);
+    p[2] = 0x1000000000000000ULL;
+    D_00520F90.unk18 = (u32)(p + 3);
+    D_004882A0 = 0x3E1F;
+    FUN_002f7348();
+    FUN_002f7370();
+    if (p1 != NULL) {
+        D_00742B30[0].f00 = p1->f00;
+        D_00742B30[0].f04 = p1->f04;
+    }
+    if (p2 != NULL) {
+        D_00742B40[0].f00 = p2->f00;
+        D_00742B40[0].f04 = p2->f04;
+    }
+    if (p3 != NULL) {
+        D_00742B30[1].f00 = p3->f00;
+        D_00742B30[1].f04 = p3->f04;
+    }
+    if (p4 != NULL) {
+        D_00742B40[1].f00 = p4->f00;
+        D_00742B40[1].f04 = p4->f04;
+    }
+    D_004882B8 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f53d8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (64-bit constant synthesis diff only)
@@ -529,9 +573,53 @@ f32 FUN_002f7008(f32 x) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7008);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7090);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f7090(void* mat) {
+    struct TexMatUnaligned {
+        u64 q[6];
+    } __attribute__((packed));
 
+    u64* p = (u64*)D_00520F90.unk18;
+    *p = 0x10000003ULL;
+    p++;
+    D_00520F90.unk18 = (u32)p;
+
+    u32 vuAddr = ((u32)D_00494A70 - (u32)D_004947B0) >> 4;
+    *p = ((u64)(0x6C030000U | vuAddr) << 32) | 0x10000000ULL;
+    p++;
+    D_00520F90.unk18 = (u32)p;
+
+    TexMatUnaligned* dst = NULL;
+    if (FUN_00478628(&D_00520F90) >= 0x30) {
+        D_00520F90.unk18 += 0x30;
+        dst = (TexMatUnaligned*)p;
+    }
+
+    *dst = *(TexMatUnaligned*)mat;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7090);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) {
+    Timer2GsRegTable regs = D_004B4CD0;
+    f32 rect[4];
+    rect[0] = 0.0f;
+    rect[1] = 0.0f;
+    rect[2] = (f32)fbw;
+    rect[3] = (f32)fbh;
+    u32 i = D_00488308;
+    D_00729510[i].reg = regs.reg[idx];
+    D_00729510[i].val = ((u64)fbmsk << 32) | ((u64)psm << 24) | ((u64)(fbw >> 6) << 16) | (u64)(fbp >> 11);
+    D_00488308 = i + 1;
+    FUN_002f6088(idx, rect);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -764,12 +852,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9fa0);
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002FA0F8);
 
 void FUN_002fa118(s32 v) {
-    D_00742B30 = v;
+    D_00742B30[0].f00 = (u32)v;
 }
 __asm__("nop\n");
 
 s32 FUN_002fa128(void) {
-    return D_00742B30;
+    return (s32)D_00742B30[0].f00;
 }
 __asm__("nop\n");
 
