@@ -52,6 +52,8 @@ struct CDamageManager {
     u32 m_nPanelStatus;       // 0x14..0x17 (0x3C4..0x3C7)
     u8 m_bDamaged;            // 0x18 (0x3C8)
     u8 m_pad19[7];            // 0x19..0x1F (0x3C9..0x3CF)
+
+    void FuckCarCompletely(void) __asm__("FUN_003f4af8");
 }; // 0x20 bytes
 
 struct CDoor {

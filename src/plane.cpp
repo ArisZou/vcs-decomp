@@ -241,8 +241,26 @@ s32 FUN_003f4920(void* self, u8 wheel) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4980);
 
+#ifdef NON_MATCHING
+void CDamageManager::FuckCarCompletely(void) {
+    for (s32 i = 3; i >= 0; i--) {
+        m_anWheelStatus[i] = 2;
+    }
+    for (s32 i = 5; i >= 0; i--) {
+        m_anDoorStatus[i] = 3;
+    }
+    for (s32 i = 0; i < 3; i++) {
+        FUN_003f48c0(this, 0x10);
+        FUN_003f48c0(this, 0x11);
+    }
+    m_nLightStatus = 0;
+    m_nPanelStatus = 0;
+    FUN_003f4828(this, 0xFA);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f4af8);
+#endif
 
 extern "C" {
 
@@ -680,11 +698,57 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9f48);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9F90);
 
+struct RslRect {
+    f32 x;
+    f32 y;
+    f32 w;
+    f32 h;
+};
+
+#ifdef NON_MATCHING
+void RslMatrixSetViewport(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const RslRect* rect) {
+    f32 wHalf = rect->w * 0.5f;
+    f32 hNegHalf = rect->h * -0.5f;
+    f32 posX = wHalf + offsetX + rect->x;
+    f32 posY = rect->h * 0.5f + offsetY + rect->y;
+    f32 posZ = (nearZ + farZ) * 0.5f;
+    f32 scaleZ = (farZ - nearZ) * 0.5f;
+
+    FUN_003f9e50(mat);
+    mat->right.x = wHalf;
+    mat->up.y = hNegHalf;
+    mat->at.z = scaleZ;
+    mat->pos.x = posX;
+    mat->pos.y = posY;
+    mat->pos.z = posZ;
+}
+
+extern "C" void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const RslRect* rect) {
+    RslMatrixSetViewport(nearZ, farZ, offsetX, offsetY, mat, rect);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9fa0);
+#endif
 
+#ifdef NON_MATCHING
+void RslMatrixSetPerspective(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat) {
+    FUN_003f9e50(mat);
+    mat->pos.pad = 0.0f;
+    mat->at.pad = 1.0f;
+    mat->up.y = viewWindowY / viewWindowX;
+    mat->at.z = -(farZ + nearZ) / (nearZ - farZ);
+    mat->pos.z = (2.0f * farZ * nearZ) / (nearZ - farZ);
+    mat->right.x = 1.0f / viewWindowX;
+}
+
+extern "C" void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat) {
+    RslMatrixSetPerspective(nearZ, farZ, viewWindowX, viewWindowY, mat);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003fa060);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003FA118);
