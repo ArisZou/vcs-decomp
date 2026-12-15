@@ -4,6 +4,8 @@
 #include "CAutomobile.h"
 #include "CCollision.h"
 
+class CPed;
+
 struct tBikeHandlingData {
     f32 fLeanFwdCOM;                // 0x00
     f32 fLeanFwdForce;              // 0x04
@@ -86,7 +88,14 @@ public:
         f32 m_fUnk5E4;              // 0x5E4
         f32 m_fFrontForkSlope;      // 0x5E4
     };
-    u64 m_nFlags5E8;                // 0x5E8..0x5EF
+    union {
+        u64 m_nFlags5E8;                // 0x5E8..0x5EF
+        struct {
+            u8 m_nUnk5E8;               // 0x5E8
+            u8 m_nUnk5E9;               // 0x5E9
+            u8 m_pad5EA[6];             // 0x5EA..0x5EF
+        };
+    };
     union {
         f32 m_fUnk5F0;              // 0x5F0
         CEntity* m_pBombRigger;     // 0x5F0
@@ -182,6 +191,8 @@ public:
     u8 m_pad6E4[0x0C];              // 0x6E4..0x6EF
 
     CBmx(s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
+    s32 ProcessControlSwitch(s32* pFlags, s32 bInit) __asm__("FUN_0024ee20");
+    void ProcessRiderAnims(CPed* driver, s32 unused = 0) __asm__("FUN_0024fcd8");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_00252f98");
 }; // 0x6F0 bytes
 

@@ -112,7 +112,9 @@ public:
     u8 m_pad488[0x5C];          // 0x488..0x4E3
     f32 m_fHealth;              // 0x4E4
     f32 m_fArmour;              // 0x4E8
-    u8 m_pad4EC[0x28];          // 0x4EC..0x513
+    u8 m_pad4EC[0x0C];          // 0x4EC..0x4F7
+    f32 m_fSprintEnergy;        // 0x4F8..0x4FB
+    u8 m_pad4FC[0x18];          // 0x4FC..0x513
     CEntity* m_pCurrentPhysSurface; // 0x514..0x517
     u8 m_pad518[0x1C];          // 0x518..0x533
     f32 m_acceptableHeadingOffset; // 0x534..0x537

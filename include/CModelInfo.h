@@ -33,7 +33,7 @@ struct CVehicleModelInfo {
     u8 pad28[0x2C];             // 0x28..0x53
     s32 m_vehicleType;          // 0x54
     f32 m_wheelScale;           // 0x58
-    u8 pad5C[0x04];             // 0x5C..0x5F
+    f32 m_wheelScaleRear;       // 0x5C
     CVectorPad m_positions[7];  // 0x60..0xCF (0: headlights, 1: taillights, 6: exhaust)
     u8 padD0[0x84];             // 0xD0..0x153
     f32 m_bikeSteerAngle;       // 0x154
