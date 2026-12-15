@@ -193,6 +193,7 @@ public:
     CBmx(s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
     s32 ProcessControlSwitch(s32* pFlags, s32 bInit) __asm__("FUN_0024ee20");
     void ProcessRiderAnims(CPed* driver, s32 unused = 0) __asm__("FUN_0024fcd8");
+    void PreRender(void) __asm__("FUN_00250bf0");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_00252f98");
 }; // 0x6F0 bytes
 

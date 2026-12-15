@@ -67,6 +67,9 @@ public:
     };
 
     inline CVectorPad& CentreOfMass() { return m_vecTurnSpeedAvg; }
+    inline CVectorPad GetSpeed(const CVectorPad& point) const {
+        return CrossProduct(m_vecMoveSpeed + m_vecMoveFriction, point) + m_vecFrictionMoveSpeed + m_vecTurnSpeed;
+    }
 
     CPhysical() __asm__("FUN_00346d08");
     s32 CheckCollision() __asm__("FUN_0034a220");

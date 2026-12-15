@@ -88,6 +88,10 @@ struct CVectorPad {
     }
 };
 
+inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
+    return CVectorPad(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
 inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
     return CVectorPad(a.x - b.x, a.y - b.y, a.z - b.z);
 }

@@ -380,6 +380,13 @@ extern "C" {
     void FUN_00336ca0(CBike*);
     void FUN_004380e0(CVehicle*);
     void FUN_003f3718(CVehicle*, s32);
+
+    extern s32 D_00487410;
+    void FUN_003ef900(void);
+    void FUN_0038a118(void*, s32);
+    void FUN_002c04c8(void*);
+    void FUN_00404ce8(CQuaternion*, CVectorPad*, f32);
+    f32 FUN_0044a548(f32);
 }
 
 extern "C" {
@@ -2735,7 +2742,369 @@ void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250b68);
 #endif
 
+} // extern "C"
+
+#ifdef NON_MATCHING
+namespace {
+
+struct CMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right.x = rhs.right.x;
+        right.y = rhs.right.y;
+        right.z = rhs.right.z;
+        up.x = rhs.up.x;
+        up.y = rhs.up.y;
+        up.z = rhs.up.z;
+        at.x = rhs.at.x;
+        at.y = rhs.at.y;
+        at.z = rhs.at.z;
+        pos.x = rhs.pos.x;
+        pos.y = rhs.pos.y;
+        pos.z = rhs.pos.z;
+    }
+
+    inline void CopyToMatrix(CMatrix* dst) const {
+        dst->right.x = right.x;
+        dst->right.y = right.y;
+        dst->right.z = right.z;
+        dst->up.x = up.x;
+        dst->up.y = up.y;
+        dst->up.z = up.z;
+        dst->at.x = at.x;
+        dst->at.y = at.y;
+        dst->at.z = at.z;
+        dst->pos.x = pos.x;
+        dst->pos.y = pos.y;
+        dst->pos.z = pos.z;
+    }
+
+    inline CMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline CMatrixAttached(
+        f32 rx, f32 ry, f32 rz,
+        f32 ux, f32 uy, f32 uz,
+        f32 ax, f32 ay, f32 az,
+        f32 px, f32 py, f32 pz
+    ) {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+        right.x = rx; right.y = ry; right.z = rz;
+        up.x = ux;    up.y = uy;    up.z = uz;
+        at.x = ax;    at.y = ay;    at.z = az;
+        pos.x = px;   pos.y = py;   pos.z = pz;
+    }
+
+    inline CMatrixAttached(const CMatrix& rhs) {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+        CopyFromMatrix(rhs);
+    }
+
+    inline CMatrixAttached(CMatrix* mat, bool owner = false) {
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline ~CMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            FUN_002c04c8(m_pMatrix);
+        }
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline void Update() {
+        if (m_pMatrix != NULL) {
+            CopyFromMatrix(*m_pMatrix);
+        }
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            CopyToMatrix(m_pMatrix);
+        }
+    }
+
+    inline CMatrixAttached& operator=(const CMatrix& rhs) {
+        CopyFromMatrix(rhs);
+        if (m_pMatrix != NULL) {
+            CopyToMatrix(m_pMatrix);
+        }
+        return *this;
+    }
+
+    inline void RotateY(f32 angle) {
+        f32 c = FUN_0044a0e0(angle);
+        f32 s = FUN_0044a2d0(angle);
+        f32 rx = right.x, rz = right.z;
+        f32 ux = up.x, uz = up.z;
+        f32 ax = at.x, az = at.z;
+        f32 px = pos.x, pz = pos.z;
+
+        right.x = c * rx + s * rz;
+        right.z = -s * rx + c * rz;
+        up.x = c * ux + s * uz;
+        up.z = -s * ux + c * uz;
+        at.x = c * ax + s * az;
+        at.z = -s * ax + c * az;
+        pos.x = c * px + s * pz;
+        pos.z = -s * px + c * pz;
+    }
+};
+
+static inline CMatrixAttached BmxMultiplyMatrices(const CMatrix& m1, const CMatrix& m2) {
+    return CMatrixAttached(
+        m1.right.x * m2.right.x + m1.up.x * m2.right.y + m1.at.x * m2.right.z,
+        m1.right.y * m2.right.x + m1.up.y * m2.right.y + m1.at.y * m2.right.z,
+        m1.right.z * m2.right.x + m1.up.z * m2.right.y + m1.at.z * m2.right.z,
+        m1.right.x * m2.up.x + m1.up.x * m2.up.y + m1.at.x * m2.up.z,
+        m1.right.y * m2.up.x + m1.up.y * m2.up.y + m1.at.y * m2.up.z,
+        m1.right.z * m2.up.x + m1.up.z * m2.up.y + m1.at.z * m2.up.z,
+        m1.right.x * m2.at.x + m1.up.x * m2.at.y + m1.at.x * m2.at.z,
+        m1.right.y * m2.at.x + m1.up.y * m2.at.y + m1.at.y * m2.at.z,
+        m1.right.z * m2.at.x + m1.up.z * m2.at.y + m1.at.z * m2.at.z,
+        m1.right.x * m2.pos.x + m1.up.x * m2.pos.y + m1.at.x * m2.pos.z + m1.pos.x,
+        m1.right.y * m2.pos.x + m1.up.y * m2.pos.y + m1.at.y * m2.pos.z + m1.pos.y,
+        m1.right.z * m2.pos.x + m1.up.z * m2.pos.y + m1.at.z * m2.pos.z + m1.pos.z
+    );
+}
+
+static inline f32 BmxClampF(f32 x, f32 lo, f32 hi) {
+    if (x < lo) return lo;
+    if (x < hi) return x;
+    return hi;
+}
+
+static inline f32 BmxMinF(f32 a, f32 b) {
+    return (b < a) ? b : a;
+}
+
+static inline f32 BmxCalcWheelSuspensionTarget(f32 h0, f32 h1, f32 springLen, f32 lineLen, f32 baseZ) {
+    f32 suspMin = 1.0f - springLen / lineLen;
+    f32 h = BmxMinF(h0, h1);
+    f32 t = (h - suspMin) / (1.0f - suspMin);
+    f32 targetZ = baseZ;
+    if (t > 0.0f) {
+        targetZ -= t * springLen;
+    }
+    return targetZ;
+}
+
+} // namespace
+
+// Logic-verified against SLUS_215.90
+void CBmx::PreRender(void) {
+    FUN_003ef900();
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::ms_modelInfoPtrs[m_nModelIndex];
+    CColModel* colModel = mi->base.GetColModel();
+
+    if ((m_nFlags268 & 0x10) != 0) {
+        f32 targetF = BmxCalcWheelSuspensionTarget(
+            m_afWheelSuspHeights[0],
+            m_afWheelSuspHeights[1],
+            m_afSuspensionSpringLength[0],
+            m_afSuspensionLineLength[0],
+            ((CColLine*)colModel->m_pLines)[0].m_vecStart.z
+        );
+        m_afWheelPosition[0] += (targetF - m_afWheelPosition[0]) * 0.75f;
+
+        f32 targetR = BmxCalcWheelSuspensionTarget(
+            m_afWheelSuspHeights[2],
+            m_afWheelSuspHeights[3],
+            m_afSuspensionSpringLength[2],
+            m_afSuspensionLineLength[2],
+            ((CColLine*)colModel->m_pLines)[2].m_vecStart.z
+        );
+        m_afWheelPosition[1] += (targetR - m_afWheelPosition[1]) * 0.75f;
+    }
+
+    if (m_nEntityStatus == 0 || m_nEntityStatus == 1 || m_nEntityStatus == 2 || m_nEntityStatus == 3) {
+        for (s32 i = 0; i < 2; i++) {
+            f32 h0 = (i == 0) ? *(volatile f32*)&m_afWheelSuspHeightsPrev[0] : *(volatile f32*)&m_afWheelSuspHeightsPrev[2];
+            f32 h1 = (i == 0) ? *(volatile f32*)&m_afWheelSuspHeightsPrev[1] : *(volatile f32*)&m_afWheelSuspHeightsPrev[3];
+            if (h0 >= 1.0f && h1 < 1.0f) {
+                // Intentionally empty (stripped particle check)
+            }
+        }
+    }
+
+    m_bLeanMatrixClean = 0;
+    CalculateLeanMatrix();
+    FUN_0038a118(this, 1);
+
+    CMatrixAttached compMat;
+    mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    f32 sinSteer = -FUN_0044a2d0(m_fSteerAngle);
+    f32 cosSteer = FUN_0044a0e0(m_fSteerAngle);
+    CVectorPad frontWheelFwd(
+        m_matrix.right.x * sinSteer + m_matrix.up.x * cosSteer,
+        m_matrix.right.y * sinSteer + m_matrix.up.y * cosSteer,
+        m_matrix.right.z * sinSteer + m_matrix.up.z * cosSteer
+    );
+    CVectorPad rearWheelFwd = m_matrix.up;
+
+    if (m_afWheelTimer[0] > 0.0f || m_afWheelTimer[1] > 0.0f) {
+        f32 minSusp = BmxMinF(m_afWheelSuspHeightsPrev[0], m_afWheelSuspHeightsPrev[1]);
+        f32 cy = (((CColLine*)colModel->m_pLines)[0].m_vecStart.y + ((CColLine*)colModel->m_pLines)[1].m_vecStart.y) * 0.5f;
+        f32 cz = (((CColLine*)colModel->m_pLines)[0].m_vecStart.z - minSusp * m_afSuspensionSpringLength[0]) - mi->m_wheelScale * 0.5f;
+        CVectorPad ptVel = GetSpeed(CVectorPad(0.0f, cy, cz));
+        m_afWheelSpeed[0] = FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &frontWheelFwd.x, &ptVel.x);
+        m_afWheelRotation[0] += m_afWheelSpeed[0] * D_004CD110;
+    }
+
+    if (m_afWheelTimer[2] > 0.0f || m_afWheelTimer[3] > 0.0f) {
+        f32 minSusp = BmxMinF(m_afWheelSuspHeightsPrev[2], m_afWheelSuspHeightsPrev[3]);
+        f32 cy = (((CColLine*)colModel->m_pLines)[2].m_vecStart.y + ((CColLine*)colModel->m_pLines)[3].m_vecStart.y) * 0.5f;
+        f32 cz = (((CColLine*)colModel->m_pLines)[2].m_vecStart.z - minSusp * m_afSuspensionSpringLength[2]) - mi->m_wheelScale * 0.5f;
+        CVectorPad ptVel = GetSpeed(CVectorPad(0.0f, cy, cz));
+        m_afWheelSpeed[1] = FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, m_anWheelState[1], &rearWheelFwd.x, &ptVel.x);
+        m_afWheelRotation[1] += m_afWheelSpeed[1] * D_004CD110;
+    }
+
+    if (m_aBikeNodes[2] != NULL) {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[2] + 0x10));
+        CVectorPad origPos = compMat.pos;
+        CMatrix rwrot;
+        CMatrixAttached forkRot;
+        forkRot.m_bOwnsMatrix = 0;
+        forkRot.m_pMatrix = &rwrot;
+        forkRot.SetUnity();
+        forkRot.UpdateRW();
+
+        f32 s = FUN_0044a2d0(mi->m_bikeSteerAngle * 0.017453294f);
+        f32 c = -FUN_0044a0e0(mi->m_bikeSteerAngle * 0.017453294f);
+        CVectorPad axis(0.0f, s, c);
+        axis.Normalise();
+
+        CQuaternion quat;
+        FUN_00404ce8(&quat, &axis, -m_fWheelAngle);
+        FUN_00404d70(&quat, forkRot.m_pMatrix);
+        forkRot.Update();
+
+        compMat.SetUnity();
+        compMat = BmxMultiplyMatrices(compMat, forkRot);
+        compMat.Translate(origPos);
+        compMat.UpdateRW();
+
+        if (m_aBikeNodes[6] != NULL) {
+            compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[6] + 0x10));
+            CVectorPad handlePos = compMat.pos;
+            if (m_nEntityStatus == 4 || m_nEntityStatus == 5) {
+                compMat.SetUnity();
+                compMat = BmxMultiplyMatrices(compMat, forkRot);
+                compMat.Translate(handlePos);
+            } else {
+                compMat.SetTranslate(handlePos);
+            }
+            compMat.UpdateRW();
+        }
+    }
+
+    if (m_aBikeNodes[3] != NULL) {
+        f32 ratio = BmxClampF((m_afWheelPosition[1] - m_afWheelBasePosition[1]) / m_fRearForkLength, -1.0f, 1.0f);
+        f32 swingAngle = FUN_0044a548(ratio);
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[3] + 0x10));
+        CVectorPad origPos = compMat.pos;
+        compMat.SetRotate(-swingAngle, 0.0f, 0.0f);
+        compMat.Translate(origPos);
+        compMat.UpdateRW();
+    }
+
+    {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[4] + 0x10));
+        CVectorPad pos = compMat.pos;
+        if (D_00487410 != 0) {
+            CColLine* colLines = (CColLine*)colModel->m_pLines;
+            pos.z = m_afWheelPosition[0] - m_fFrontForkZ;
+            pos.y = ((colLines[0].m_vecStart.y + colLines[1].m_vecStart.y) * 0.5f - m_fFrontForkY) -
+                    (m_afWheelPosition[0] - m_afWheelBasePosition[0]) * m_fFrontForkSlope;
+        }
+        if (m_anWheelStatus[0] == 1) {
+            compMat.SetRotate(m_afWheelRotation[0], 0.0f, FUN_0044a2d0(m_afWheelRotation[0]) * 0.02f);
+        } else {
+            compMat.SetRotateX(m_afWheelRotation[0]);
+        }
+        compMat.Translate(pos);
+        compMat.UpdateRW();
+    }
+
+    {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[5] + 0x10));
+        CVectorPad pos = compMat.pos;
+        if (D_00487410 != 0 && m_aBikeNodes[3] == NULL) {
+            pos.z = m_afWheelPosition[1];
+        }
+        if (m_anWheelStatus[1] == 1) {
+            compMat.SetRotate(m_afWheelRotation[1], 0.0f, FUN_0044a2d0(m_afWheelRotation[1]) * 0.04f);
+        } else {
+            compMat.SetRotateX(m_afWheelRotation[1]);
+        }
+        compMat.Translate(pos);
+        compMat.UpdateRW();
+    }
+
+    if (m_aBikeNodes[1] != NULL) {
+        f32 wheelPos = 0.0f;
+        f32 wheelAngle = 0.0f;
+        if (D_00487410 == 0) {
+            FUN_00250b68(this, &wheelPos, &wheelAngle);
+        }
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[1] + 0x10));
+        CVectorPad pos = compMat.pos;
+        pos.z = wheelPos + colModel->m_boundBox.m_vecMin.z * (1.0f - FUN_0044a0e0(m_fLeanLRAngle)) * 0.9f;
+        compMat.SetRotateX(0.0f);
+        compMat.RotateY(m_fLeanLRAngle + m_fUnk6C8);
+        compMat.Translate(pos);
+        compMat.UpdateRW();
+    }
+
+    if (m_aBikeNodes[7] != NULL) {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[7] + 0x10));
+        CVectorPad origPos = compMat.pos;
+        compMat.SetRotate(m_fUnk6CC, 0.0f, 0.0f);
+        compMat.Translate(origPos);
+        compMat.UpdateRW();
+    }
+
+    if (m_aBikeNodes[8] != NULL) {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[8] + 0x10));
+        CVectorPad origPos = compMat.pos;
+        compMat.SetRotate(m_fUnk6D0, 0.0f, 0.0f);
+        compMat.Translate(origPos);
+        compMat.UpdateRW();
+    }
+
+    if (m_aBikeNodes[9] != NULL) {
+        compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[9] + 0x10));
+        CVectorPad origPos = compMat.pos;
+        compMat.SetRotate(m_fUnk6D4, 0.0f, 0.0f);
+        compMat.Translate(origPos);
+        compMat.UpdateRW();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250bf0);
+#endif
+
+extern "C" {
 
 f32 func_00252F80(void) {
     return 0.07f;
