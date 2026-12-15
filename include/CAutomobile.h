@@ -191,6 +191,9 @@ public:
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
+    inline void ProcessControlInputs(u8 pad) {
+        ((void (*)(CVehicle*, u8))((void**)m_vtable)[0x7C / 4])(this, pad);
+    }
     inline void BurstTyre(u8 wheel, s32 bBurst) {
         ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
     }

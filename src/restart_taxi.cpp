@@ -2290,7 +2290,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         BikeFlags64() &= ~0x0000000100000000ULL;
         CPed* driver = (CPed*)m_pDriver;
         if (driver != NULL && driver->IsPlayer()) {
-            ((void (*)(CBmx*, u8))((void**)m_vtable)[0x7C / 4])(this, (u8)driver->m_nPedType);
+            ProcessControlInputs((u8)driver->m_nPedType);
             CPad* pad = CPad::GetPad(0);
             tHandlingData* handling = (tHandlingData*)m_pHandlingData;
             if (m_fLeanInput < 0.0f) {
@@ -2586,7 +2586,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     }
 
     f32 maxLean = (m_fUnk6C4 > 5.0f) ? 0.7f : 0.4f;
-    f32 absLeanLR = (m_fLeanLRAngle < 0.0f) ? -m_fLeanLRAngle : m_fLeanLRAngle;
+    f32 absLeanLR = __builtin_fabsf(m_fLeanLRAngle);
 
     if (absLeanLR < maxLean && m_fLeanInput < maxLean && fwdSpeed > 0.01f && lookAssoc == NULL) {
         bool bCreatedAnim = false;
@@ -2666,9 +2666,7 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
             m_fUnk6CC *= FUN_0044aa28(0.97f, D_004CD110);
         }
 
-        f32 absPedLR = (m_fPedLeanAmountLR < 0.0f) ? -m_fPedLeanAmountLR : m_fPedLeanAmountLR;
-        f32 absPedUD = (m_fPedLeanAmountUD < 0.0f) ? -m_fPedLeanAmountUD : m_fPedLeanAmountUD;
-        if (absPedLR > 0.05f || absPedUD > 0.05f) {
+        if (__builtin_fabsf(m_fPedLeanAmountLR) > 0.05f || __builtin_fabsf(m_fPedLeanAmountUD) > 0.05f) {
             m_fPedLeanAmountLR *= 0.95f;
             m_fPedLeanAmountUD *= 0.95f;
         }
