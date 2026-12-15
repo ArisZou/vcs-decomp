@@ -66,9 +66,10 @@ struct UnkDirtyFlags {
 } __attribute__((packed));
 
 struct CBmxStub : public CBike {
-    u8 m_pad6C0[0x18];
-    f32 m_fUnk6D8;
-    f32 m_fUnk6DC;
+    f32 m_fUnk6C0;                  // 0x6C0
+    u8 m_pad6C4[0x14];              // 0x6C4..0x6D7
+    f32 m_fUnk6D8;                  // 0x6D8
+    f32 m_fUnk6DC;                  // 0x6DC
 };
 
 struct UnkTextObj {
@@ -200,6 +201,14 @@ extern "C" {
     void FUN_002dff28(void*, f32, f32, f32, f32);
     void FUN_0024b638(void*, UnkTextData*, UnkTextData*, UnkDirtyFlags*);
     void FUN_0024b8c0(void*, void*, UnkTextData*, UnkDirtyFlags);
+    void FUN_0038e350(void*);
+    void* FUN_002bc730(void*, s32);
+    void FUN_0038f5c0(void*, PackedKey4, void*);
+    void* FUN_0021bf50(void*, void*);
+    void FUN_001adc18(void*, void*);
+    void FUN_00347d20(f32, f32, f32, CPhysical*);
+    extern u8 D_007094E8[];
+    extern u8 D_006EDEC0[];
 }
 
 extern "C" {
@@ -277,7 +286,30 @@ void FUN_0024aef8(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024aef8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+u16 FUN_0024af80(UnkListMgr* mgr, void* node) {
+    if (node == NULL) {
+        return 0xFFFF;
+    }
+    u8* p = (u8*)node;
+    if (p >= (u8*)mgr->pool1 && p < (u8*)mgr->pool1 + 0x14) {
+        return (u16)((p - (u8*)mgr->pool1) / 0x14);
+    }
+    if (p >= (u8*)mgr->pool0 && p < (u8*)mgr->pool0 + 0x20) {
+        return (u16)(1 + (p - (u8*)mgr->pool0) / 0x20);
+    }
+    if (p >= (u8*)mgr->pool2 && p < (u8*)mgr->pool2 + 0x60) {
+        return (u16)(2 + (p - (u8*)mgr->pool2) / 0x60);
+    }
+    if (p >= (u8*)mgr->pool3 && p < (u8*)mgr->pool3 + 0x80) {
+        return (u16)(3 + (p - (u8*)mgr->pool3) / 0x80);
+    }
+    return 0xFFFF;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024af80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024B070);
 
@@ -354,7 +386,22 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b178);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b240);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+UnkTextObj* FUN_0024b3a0(UnkTextObj* self, void* arg1, u8 arg2, f32 x, f32 y) {
+    FUN_002e0010(self);
+    self->m_vtable = &D_00490368;
+    FUN_0038e350(self);
+    PackedKey4 key = *(PackedKey4*)self->key;
+    UnkTextData* data = (UnkTextData*)FUN_002bc730(D_007094E8, 0x54);
+    data = FUN_0024b178(data, arg2, x, y);
+    FUN_0038f5c0(self, key, data);
+    FUN_001adc18(FUN_0021bf50(D_006EDEC0 + 0x88, arg1), self);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b3a0);
+#endif
 
 UnkTextObj* FUN_0024b470(UnkTextObj* self) {
     FUN_002e0010(self);
@@ -1074,7 +1121,26 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024fcd8);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00250a88(void* unused, CBmxStub* self) {
+    (void)unused;
+    if ((self->m_afWheelTimer[0] > 0.0f || self->m_afWheelTimer[1] > 0.0f) &&
+        (self->m_afWheelTimer[2] > 0.0f || self->m_afWheelTimer[3] > 0.0f)) {
+        f32 scale = self->m_fUnk6C0 * 0.04f;
+        if (scale > 1.0f) {
+            scale = 1.0f;
+        }
+        f32 impulse = (scale + 1.0f) * (self->m_fMass * 0.06f);
+        FUN_00347d20(impulse * self->m_matrix.at.x,
+                     impulse * self->m_matrix.at.y,
+                     impulse * self->m_matrix.at.z,
+                     self);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250a88);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
