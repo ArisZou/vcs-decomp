@@ -50,7 +50,18 @@ struct CPlaneLinkListOwner {
 
 extern CPlaneLinkListOwner* D_0048A298;
 
+extern u16 D_00486468;
+
 extern "C" {
+    u32 FUN_00408058(void);
+    f32 FUN_0044a0e0(f32);
+    void FUN_0024a150(CVectorPad* out);
+    void FUN_001943b8(void);
+    void FUN_0031a1e0(f32 r, void* out, void* pos, s32 a, s32 b);
+    s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    void FUN_0013a0a0(void* self);
+    u8* FUN_002852a8(s32 pad);
+    void FUN_0035aeb8(u16* p, void* veh);
     void FUN_001344d0(void* self, s32 inChrg);
     void* FUN_002bd148(s32 size);
     s32 FUN_0030c984(f32);
@@ -342,8 +353,67 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5090);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPlane::ProcessControl(void) {
+    if (m_nEntityStatus == 0) {
+        if (m_nModelIndex == -0x3D5 || m_nModelIndex == -0x3D6) {
+            bool b = false;
+            if (m_pDriver != NULL) {
+                b = *(s32*)((u8*)m_pDriver + 0x550) == 1;
+            }
+            u8* pad = FUN_002852a8(b);
+            bool pressed = false;
+            if (*(s16*)(pad + 0x30) != 0) {
+                pressed = *(s16*)(pad + 0x60) == 0;
+            }
+            if (pressed) {
+                m_bFlag880 = (m_bFlag880 == 0);
+            }
+        }
+    }
+
+    if (m_bFlag880 != 0) {
+        if ((m_nFlags260 & 0x100000000000ULL) == 0) {
+            m_bFlag880 = 0;
+        } else if ((m_nFlags268 & 0x400) != 0) {
+            m_bFlag880 = 0;
+        } else if (m_pDriver == NULL) {
+            m_bFlag880 = 0;
+        }
+    }
+
+    if (m_nModelIndex == 0x116) {
+        for (s32 i = 0; i < 4; i++) {
+            FUN_003f4790(&m_damageManager, i, 2);
+        }
+    }
+
+    FUN_0013a0a0(this);
+
+    if (m_pUnk2CC != NULL && m_bIsInWater) {
+        f32 spd = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
+                + m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y;
+        if (spd > 0.05f) {
+            FUN_0035aeb8(m_pUnk2CC, this);
+        }
+    }
+
+    if (m_nUnk838 != 0) {
+        m_nUnk838 = 0;
+    }
+
+    void* mi = (m_nModelIndex < CModelInfo::ms_numModelInfos) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
+    if ((*(u32*)((u8*)mi + 0x27C) & 0x40) != 0) {
+        for (s32 i = 3; i >= 0; i--) {
+            m_aUnk804[i] = 0;
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f50e8);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5300);
@@ -558,8 +628,75 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8880);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// Finds a spawn position (outPos) near the player and a target point (outTarget) ahead of the camera
+// that has a clear line of sight; outHeading receives the heading from outPos to outTarget.
+extern "C" void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) {
+    s32 iter = 0;
+    f32 radius, baseZ;
+    if (bBig) {
+        radius = 340.0f;
+        baseZ = 200.0f;
+    } else {
+        radius = 140.0f;
+        baseZ = 25.0f;
+    }
+    bool bFound = false;
+    do {
+        CVectorPad tmp;
+        u8 colBuf[32];
+        f32 angle = (f32)((FUN_00408058() & 0xFFFF) % 360) * 0.017453294f;
+        FUN_0024a150(&tmp);
+        outPos->x = tmp.x; outPos->y = tmp.y; outPos->z = tmp.z; outPos->pad = tmp.pad;
+        *outZOffset = baseZ + (f32)(FUN_00408058() & 0xF) + (f32)iter;
+        outPos->x += radius * FUN_0044a0e0(angle);
+        outPos->y += radius * FUN_0044a2d0(angle);
+        outPos->z += *outZOffset;
+
+        FUN_0024a150(&tmp);
+        outTarget->x = tmp.x; outTarget->y = tmp.y; outTarget->z = tmp.z; outTarget->pad = tmp.pad;
+        f32 dist = (f32)(FUN_00408058() & 0x1F) + 20.0f;
+        outTarget->x += dist * TheCamera.m_matrix.up.x;
+        outTarget->y += dist * TheCamera.m_matrix.up.y;
+        outTarget->z += dist * TheCamera.m_matrix.up.z;
+        outTarget->z += *outZOffset;
+
+        f32 heading = FUN_0044a648(outTarget->y - outPos->y, outTarget->x - outPos->x);
+        if (heading < 0.0f) {
+            heading += 6.2831855f;
+        }
+        *outHeading = heading;
+
+        CVectorPad delta;
+        delta.x = outTarget->x - outPos->x;
+        delta.y = outTarget->y - outPos->y;
+        delta.z = outTarget->z - outPos->z;
+        CVectorPad endPos;
+        endPos.x = outTarget->x + delta.x;
+        endPos.y = outTarget->y + delta.y;
+        endPos.z = outTarget->z + delta.z;
+
+        if (D_00486468 < 0xFFFF) {
+            D_00486468++;
+        } else {
+            FUN_001943b8();
+            D_00486468 = 1;
+        }
+        FUN_0031a1e0(15.0f, colBuf, outPos, 0, 0);
+        if (FUN_0018fc88(outPos, &endPos, 1, 0, 0, 0, 0, 0) == 0) {
+            iter += 10;
+        } else {
+            bFound = true;
+        }
+    } while (!bFound && iter < 500);
+    *outZOffset += 20.0f;
+    outTarget->z += 20.0f;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f88b8);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_003f8c40(void) {
@@ -578,8 +715,25 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8c40);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" bool FUN_003f8ce0(void) {
+    CVectorPad camPos = TheCamera.GetPosition();
+    if ((camPos - CVectorPad(-1073.0f, -675.0f, 50.0f)).Magnitude() < 200.0f) {
+        return true;
+    }
+    if (camPos.x > -2743.0f && camPos.x < -2626.0f && camPos.y > 1300.0f && camPos.y < 2200.0f) {
+        return true;
+    }
+    if (camPos.x > -1668.0f && camPos.x < -1122.0f && camPos.y > 541.0f && camPos.y < 1118.0f) {
+        return true;
+    }
+    return false;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ce0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
