@@ -2167,122 +2167,16 @@ void FUN_0024edd0(u8* self) {
     }
 }
 
-__asm__(".balign 8\n");
-
-#ifndef NON_MATCHING
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ee20);
-
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024fcd8);
-#endif
-
-#ifdef NON_MATCHING
-void CBmx_ProcessSprint(CBmx* self) {
-    CAnimBlendAssociation* assoc = NULL;
-    if (self->m_pDriver != NULL) {
-        assoc = FUN_001787e8(((CPed*)self->m_pDriver)->m_pRwObject, 0xCD);
-    }
-    if (self->m_nEntityStatus == 0 && self->m_pDriver != NULL && ((CPed*)self->m_pDriver)->IsPlayer()) {
-        CPad* pad = CPad::GetPad(0);
-        if ((pad->NewState.Cross != 0 && pad->OldState.Cross == 0) &&
-            pad->DisablePlayerControls == 0 &&
-            self->m_fUnk6C0 == 0.0f) {
-            self->m_fUnk6C0 += D_004CD110;
-            if (D_0048F048 == NULL) {
-                FUN_0046fe00();
-            }
-            assoc = FUN_00225148(D_0048F048, ((CPed*)self->m_pDriver)->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
-            FUN_0018eb70(assoc, 0.0f);
-            assoc->m_nFlags &= ~1U;
-        }
-        if (self->m_fUnk6C0 > 0.0f) {
-            if (pad->DisablePlayerControls != 0) {
-                self->m_fUnk6C0 = 0.0f;
-            } else if (assoc == NULL) {
-                self->m_fUnk6C0 = 0.0f;
-            } else if (pad->NewState.Cross != 0) {
-                self->m_fUnk6C0 += D_004CD110;
-                if (self->m_fUnk6C0 > 25.0f) {
-                    self->m_fUnk6C0 = 25.0f;
-                }
-                FUN_0018eb70(assoc, 0.06f);
-            } else {
-                assoc->m_nFlags |= 1U;
-                FUN_0018ece8(assoc, FUN_00250a88, self);
-            }
-        } else if (assoc != NULL) {
-            assoc->m_nFlags |= 5U;
-            assoc->m_fBlendDelta = -8.0f;
-        }
-        if (assoc != NULL && assoc->m_fBlendAmount > 0.5f) {
-            self->m_fGasPedal = 0.0f;
-            *(u32*)(FUN_0024a430() + 0x4F8) = 0;
-            if (!self->m_bUnk45) {
-                if (self->m_afWheelSuspHeights[0] < 1.0f ||
-                    self->m_afWheelSuspHeights[1] < 1.0f ||
-                    self->m_afWheelSuspHeights[2] < 1.0f ||
-                    self->m_afWheelSuspHeights[3] < 1.0f) {
-                    self->m_nUnk6E0 = 1;
-                }
-            }
-        }
-    } else if (assoc != NULL) {
-        assoc->m_nFlags |= 5U;
-        assoc->m_fBlendDelta = -8.0f;
-    }
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
-#endif
-
-#ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-void FUN_00250a88(void* unused, CBmxStub* self) {
-    (void)unused;
-    if ((self->m_afWheelTimer[0] > 0.0f || self->m_afWheelTimer[1] > 0.0f) &&
-        (self->m_afWheelTimer[2] > 0.0f || self->m_afWheelTimer[3] > 0.0f)) {
-        f32 scale = self->m_fUnk6C0 * 0.04f;
-        if (scale > 1.0f) {
-            scale = 1.0f;
-        }
-        f32 impulse = (scale + 1.0f) * (self->m_fMass * 0.06f);
-        FUN_00347d20(impulse * self->m_matrix.at.x,
-                     impulse * self->m_matrix.at.y,
-                     impulse * self->m_matrix.at.z,
-                     self);
-    }
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250a88);
-#endif
-
-#ifdef NON_MATCHING
-void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
-    f32 frontDelta = self->m_afWheelPosition[0] - self->m_afWheelBasePosition[0];
-    f32 rearDelta = self->m_afWheelPosition[1] - self->m_afWheelBasePosition[1];
-    f32 t = self->m_fUnk6DC;
-    *outWheelPos = t * rearDelta + (1.0f - t) * frontDelta;
-    f32 dx = frontDelta - rearDelta;
-    f32 dy = self->m_fUnk6D8;
-    *outAngle = (dx != 0.0f || dy != 0.0f) ? FUN_0044a648(dx, dy) : 0.0f;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250b68);
-#endif
-
-INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250bf0);
-
-f32 func_00252F80(void) {
-    return 0.07f;
-}
-
 } // extern "C"
 
+__asm__(".balign 8\n");
+
+#ifdef NON_MATCHING
 static inline f32 DotProduct(const CVectorPad& a, const CVectorPad& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     CAutoPilot* ap = &AutoPilot;
@@ -2301,8 +2195,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
                 m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanBakCOM;
                 if ((m_fBrakePedal == 0.0f && !m_bUnk45) || m_nWheelsOnGround == 0) {
-                    const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
-                    f32 spd = moveSpeed.Magnitude();
+                    f32 spd = m_vecFrictionMoveSpeed.Magnitude();
                     if (spd > 0.1f) {
                         spd = 0.1f;
                     }
@@ -2321,8 +2214,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 tHandlingData* handling = (tHandlingData*)m_pHandlingData;
                 m_vecTurnSpeedAvg.y = handling->m_vecCentreOfMass.y + m_fLeanInput * m_pBikeHandling->fLeanFwdCOM;
                 if (m_fBrakePedal < 0.0f || m_nWheelsOnGround == 0) {
-                    const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
-                    f32 spd = moveSpeed.Magnitude();
+                    f32 spd = m_vecFrictionMoveSpeed.Magnitude();
                     if (spd > 0.1f) {
                         spd = 0.1f;
                     }
@@ -2346,8 +2238,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
             if (m_afWheelSuspHeights[0] == 1.0f && m_afWheelSuspHeights[1] == 1.0f &&
                 m_afWheelSuspHeights[2] == 1.0f && m_afWheelSuspHeights[3] == 1.0f) {
-                const CVectorPad& up = GetUp();
-                f32 vertTurn = DotProduct(m_vecMoveSpeed, up);
+                f32 vertTurn = DotProduct(m_vecMoveSpeed, GetUp());
                 if ((vertTurn < 0.04f && (f32)FUN_002852c0(pad) < 0.0f) ||
                     (vertTurn > -0.04f && (f32)FUN_002852c0(pad) > 0.0f)) {
                     f32 steerForce = (f32)FUN_002852c0(pad) * (D_004CD110 * 0.0078125f) * (m_fTurnMass * 0.002f);
@@ -2405,10 +2296,10 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
         m_nDriveWheelsOnGround = 2;
         m_nWheelsOnGround = 2;
         FUN_001c8e58(ap->m_fMaxTrafficSpeed * 0.02f, m_pHandlingData, &m_nCurrentGear);
-        CVectorPad& fwd = m_matrix.up;
-        CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
-        m_afWheelRotation[0] += FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, &fwd.x, &moveSpeed.x);
-        m_afWheelRotation[1] += FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, 0, &fwd.x, &moveSpeed.x);
+        const CVectorPad& fwd = GetForward();
+        const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
+        m_afWheelRotation[0] += FUN_003e6b68(mi->m_wheelScale * 0.5f, 0, (f32*)&fwd.x, (f32*)&moveSpeed.x);
+        m_afWheelRotation[1] += FUN_003e6b68(mi->m_wheelScaleRear * 0.5f, 0, (f32*)&fwd.x, (f32*)&moveSpeed.x);
         FUN_003451a8(this);
         FUN_00336ca0(this);
         m_nFlags268 &= ~0x210ULL;
@@ -2442,8 +2333,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
 
     case 4: {
         m_fBrakePedal = 0.0f;
-        const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
-        f32 spdSq = moveSpeed.MagnitudeSqr();
+        f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f || (BikeFlags64() & 0x0000000200000000ULL)) {
             FUN_003f3718(this, 1);
         } else {
@@ -2485,8 +2375,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     }
 
     case 0xD: {
-        const CVectorPad& moveSpeed = m_vecFrictionMoveSpeed;
-        f32 spdSq = moveSpeed.MagnitudeSqr();
+        f32 spdSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
         if (spdSq < 0.01f) {
             m_fBrakePedal = 1.0f;
             FUN_003f3718(this, 1);
@@ -2550,8 +2439,12 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     }
     return 1;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ee20);
+#endif
 
-// Logic-verified against SLUS_215.90
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     (void)unused;
     if ((m_nFlags & 0x40000000000ULL) != 0) {
@@ -2742,7 +2635,113 @@ void CBmx::ProcessRiderAnims(CPed* driver, s32 unused) {
     m_fUnk6D4 = -m_fUnk6CC;
     m_fUnk6D0 = -m_fUnk6CC;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024fcd8);
 #endif
+
+extern "C" {
+
+#ifdef NON_MATCHING
+void CBmx_ProcessSprint(CBmx* self) {
+    CAnimBlendAssociation* assoc = NULL;
+    if (self->m_pDriver != NULL) {
+        assoc = FUN_001787e8(((CPed*)self->m_pDriver)->m_pRwObject, 0xCD);
+    }
+    if (self->m_nEntityStatus == 0 && self->m_pDriver != NULL && ((CPed*)self->m_pDriver)->IsPlayer()) {
+        CPad* pad = CPad::GetPad(0);
+        if ((pad->NewState.Cross != 0 && pad->OldState.Cross == 0) &&
+            pad->DisablePlayerControls == 0 &&
+            self->m_fUnk6C0 == 0.0f) {
+            self->m_fUnk6C0 += D_004CD110;
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            assoc = FUN_00225148(D_0048F048, ((CPed*)self->m_pDriver)->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
+            FUN_0018eb70(assoc, 0.0f);
+            assoc->m_nFlags &= ~1U;
+        }
+        if (self->m_fUnk6C0 > 0.0f) {
+            if (pad->DisablePlayerControls != 0) {
+                self->m_fUnk6C0 = 0.0f;
+            } else if (assoc == NULL) {
+                self->m_fUnk6C0 = 0.0f;
+            } else if (pad->NewState.Cross != 0) {
+                self->m_fUnk6C0 += D_004CD110;
+                if (self->m_fUnk6C0 > 25.0f) {
+                    self->m_fUnk6C0 = 25.0f;
+                }
+                FUN_0018eb70(assoc, 0.06f);
+            } else {
+                assoc->m_nFlags |= 1U;
+                FUN_0018ece8(assoc, FUN_00250a88, self);
+            }
+        } else if (assoc != NULL) {
+            assoc->m_nFlags |= 5U;
+            assoc->m_fBlendDelta = -8.0f;
+        }
+        if (assoc != NULL && assoc->m_fBlendAmount > 0.5f) {
+            self->m_fGasPedal = 0.0f;
+            *(u32*)(FUN_0024a430() + 0x4F8) = 0;
+            if (!self->m_bUnk45) {
+                if (self->m_afWheelSuspHeights[0] < 1.0f ||
+                    self->m_afWheelSuspHeights[1] < 1.0f ||
+                    self->m_afWheelSuspHeights[2] < 1.0f ||
+                    self->m_afWheelSuspHeights[3] < 1.0f) {
+                    self->m_nUnk6E0 = 1;
+                }
+            }
+        }
+    } else if (assoc != NULL) {
+        assoc->m_nFlags |= 5U;
+        assoc->m_fBlendDelta = -8.0f;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00250a88(void* unused, CBmxStub* self) {
+    (void)unused;
+    if ((self->m_afWheelTimer[0] > 0.0f || self->m_afWheelTimer[1] > 0.0f) &&
+        (self->m_afWheelTimer[2] > 0.0f || self->m_afWheelTimer[3] > 0.0f)) {
+        f32 scale = self->m_fUnk6C0 * 0.04f;
+        if (scale > 1.0f) {
+            scale = 1.0f;
+        }
+        f32 impulse = (scale + 1.0f) * (self->m_fMass * 0.06f);
+        FUN_00347d20(impulse * self->m_matrix.at.x,
+                     impulse * self->m_matrix.at.y,
+                     impulse * self->m_matrix.at.z,
+                     self);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250a88);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
+    f32 frontDelta = self->m_afWheelPosition[0] - self->m_afWheelBasePosition[0];
+    f32 rearDelta = self->m_afWheelPosition[1] - self->m_afWheelBasePosition[1];
+    f32 t = self->m_fUnk6DC;
+    *outWheelPos = t * rearDelta + (1.0f - t) * frontDelta;
+    f32 dx = frontDelta - rearDelta;
+    f32 dy = self->m_fUnk6D8;
+    *outAngle = (dx != 0.0f || dy != 0.0f) ? FUN_0044a648(dx, dy) : 0.0f;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250b68);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250bf0);
+
+f32 func_00252F80(void) {
+    return 0.07f;
+}
+
+} // extern "C"
 
 __asm__(".balign 8\n");
 
