@@ -35,6 +35,7 @@ extern "C" {
     void* FUN_002bb658(void);
     void* FUN_002bc730(void* heap, s32 size);
     void FUN_002bc9f8(void* heap, void* ptr);
+    void FUN_0046fe48(void* dst, const void* src, s32 len);
     void FUN_00470d40(void* str, const char* src);
     s32 FUN_002206f0(const char* path);
     s32 FUN_00220750(s32 fp);
@@ -77,12 +78,16 @@ extern "C" {
     void FUN_003f4020(CRGBA* col);
     void FUN_003f4050(CRect* rect);
     void FUN_003f40b0(f32 scale);
+    f32 FUN_003f4138(void);
     void FUN_003f41e0(s32 justify);
+    s32 FUN_003f4280(void* str, s32 x, s32 y, CRect* rect, s32 unk);
     void FUN_003f43b8(s32 enable, CRGBA* col);
     void FUN_003f4450(s32 enable, CRGBA* col);
+    CRect* FUN_0017a7e8(CRect* r);
     CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
     void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
     void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub);
+    void FUN_001065d0(void* self, const CRect* rect, s32 pad, const CRGBA* rgba);
     void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
@@ -237,6 +242,26 @@ struct CEmpireHudNetState {
     u8 m_pad00[0x2A0];
     f32 m_aUnk2A0[3];           // 0x2A0..0x2AB
     u8 m_pad2AC[0x2B0 - 0x2AC];
+};
+
+struct CEmpireHudNetPacket {
+    u16 m_nCursor;              // 0x00
+
+    inline void WriteU8(u8 v) {
+        u16 pos = m_nCursor;
+        m_nCursor = pos + 1;
+        ((u8*)this)[pos] = v;
+    }
+
+    inline void WriteU32(u32 v) {
+        u16 low = (u16)(v & 0xFFFF);
+        u32 high = v >> 16;
+        u8 b3 = (u8)(high >> 8);
+        WriteU8((u8)low);
+        WriteU8((u8)(low >> 8));
+        WriteU8((u8)high);
+        WriteU8(b3);
+    }
 };
 
 #endif /* CEMPIREHUD_H */
