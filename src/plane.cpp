@@ -4,6 +4,9 @@
 #include "CTimer.h"
 #include "CPool.h"
 #include "CCamera.h"
+#include "CPad.h"
+#include "CPed.h"
+#include "CCutsceneMgr.h"
 
 extern f32 D_004CD110;
 extern s32 D_004CD10C;
@@ -38,9 +41,26 @@ extern u32 D_004CD150;
 extern s32 D_0048A980;
 extern s32 D_0048A984;
 extern s16 D_0048A238;
+extern s16 D_0048A23A;
+extern f32 D_0048A234;
+extern f32 D_0048A24C;
+extern f32 D_0048A250;
+extern f32 D_0048A274;
+extern f32 D_0048A278;
+extern f32 D_0048A27C;
+extern f32 D_0048A280;
+extern f32 D_0048A284;
+extern f32 D_0048A288;
 extern f32 D_0048A28C;
 extern f32 D_0048A290;
 extern f32 D_0048A294;
+extern s32 D_0048A230;
+extern s32 D_0048A228;
+extern u32 D_0048A22C;
+extern s32 D_004CD664;
+extern s32 D_00489F7C;
+extern CCutsceneMgr* D_0048F820;
+extern char D_004C2B78[];
 extern s32 D_004E4910[];
 extern u8 D_0051D7D0[];
 
@@ -118,6 +138,44 @@ extern "C" {
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     f32 FUN_003f3410(void* self);
     void FUN_003f9d50(s32, s32);
+    s32 FUN_002852c0(void* pad);
+    s32 FUN_00285460(void* pad);
+    u32 FUN_00285ab0(void* pad);
+    s32 FUN_00285940(void* pad);
+    s32 FUN_00285fa0(void* pad);
+    s32 FUN_002861d0(void* pad);
+    s32 FUN_00286030(void* pad);
+    s32 FUN_00285518(void* pad);
+    void FUN_00237c30(void* ped);
+    void FUN_003562c0(void* phys, const CVectorPad* vel);
+    void FUN_003ef900(void* self);
+    void FUN_00152a60(void* self);
+    void FUN_00140b28(void* self);
+    void FUN_003ef3b8(f32 radius, f32 zOff, void* self, s32 count);
+    f32 FUN_0044a548(f32 x);
+    f32 FUN_0044aa28(f32 base, f32 exp);
+    void FUN_002c04c8(void* mat);
+    void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
+    void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
+    void FUN_0038a118(void* veh, s32 type);
+    s32 FUN_003f8c40(void);
+    bool FUN_003f8ce0(void);
+    bool FUN_003f8eb8(void);
+    void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig);
+    s32 FUN_003cba78(s32 model);
+    void FUN_003cb900(s32 model, s32 flags, const char* name);
+    void FUN_003cbeb8(s32 model);
+    void FUN_003cbee0(s32 model);
+    void* FUN_003e68e0(s32 size);
+    CVehicle* FUN_002e62e8(void* mem, s32 id, u8 createdBy);
+    CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy);
+    void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
+    void FUN_003f2918(f32 ang, f32* m);
+    void FUN_0043b580(void* veh);
+    void FUN_0018f8f8(void* ent);
+    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
+    void FUN_00472cf8(void);
+    s32 FUN_003e6938(void* veh);
 }
 
 extern "C" {
@@ -386,7 +444,7 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CPlane::CPlane(s32 id, u8 createdBy)
-CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy) {
+extern "C" CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy) {
     FUN_001337f0(self, id, createdBy, 1);
     self->m_vtable = D_00491848;
     void* mi = (id < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[id] : NULL;
@@ -401,12 +459,12 @@ CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy) {
     self->m_vecPropDamage.z = 0.0f;
     self->m_fPropSpeed = 0.0f;
     self->m_fRotorSpeed = 0.0f;
-    self->m_nUnk860 = 0;
+    self->m_fRotorRotation = 0.0f;
     self->m_fLandingGearStatus = 0.0f;
     self->m_nUnk838 = 0;
-    self->m_nUnk83C = 0;
-    self->m_nUnk84C = 0;
-    self->m_nUnk850 = 0;
+    self->m_fUnk83C = 0.0f;
+    self->m_fUnk84C = 0.0f;
+    self->m_fUnk850 = 0.0f;
     self->m_nUnk854 = 0;
     self->m_nUnk858 = 0;
     self->m_nUnk834 = 0;
@@ -558,8 +616,148 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f50e8);
 #endif
 
+#ifdef NON_MATCHING
+static inline f32 ClampPlaneControl(f32 val, f32 minVal, f32 maxVal) {
+    if (val < minVal) val = minVal;
+    if (val > maxVal) val = maxVal;
+    return val;
+}
+
+// Logic-verified against SLUS_215.90
+void CPlane::ProcessControlInputs(u8 padNum) {
+    f32 fwdSpeed = m_vecFrictionMoveSpeed.x * m_matrix.up.x
+                 + m_vecFrictionMoveSpeed.y * m_matrix.up.y
+                 + m_vecFrictionMoveSpeed.z * m_matrix.up.z;
+
+    m_vecPropDamage.z = ClampPlaneControl(
+        m_vecPropDamage.z + ((f32)FUN_002852c0(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.z) * CTimer::GetTimeStep() * 0.2f,
+        -1.0f, 1.0f);
+    m_vecPropDamage.y = ClampPlaneControl(
+        m_vecPropDamage.y + ((f32)FUN_00285460(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.y) * CTimer::GetTimeStep() * 0.2f,
+        -1.0f, 1.0f);
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((mi->m_nVehicleFlags & 0x40) == 0) {
+        f32 yawInput = (f32)FUN_00285ab0(CPad::GetPad(padNum));
+        if (FUN_00285940(CPad::GetPad(padNum)) != 0) {
+            yawInput = -1.0f;
+        }
+        m_vecPropDamage.x = ClampPlaneControl(
+            m_vecPropDamage.x + (yawInput - m_vecPropDamage.x) * CTimer::GetTimeStep() * 0.2f,
+            -1.0f, 1.0f);
+    } else {
+        m_vecPropDamage.x = ClampPlaneControl(
+            m_vecPropDamage.x + ((f32)FUN_002852c0(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.x) * CTimer::GetTimeStep() * 0.2f,
+            -1.0f, 1.0f);
+    }
+
+    f32 speedScale = 1.0f - fwdSpeed;
+    if (speedScale < 0.1f) {
+        speedScale = 0.1f;
+    }
+    m_fSteerAngle = -m_vecPropDamage.x * 0.017453294f * ((tHandlingData*)m_pHandlingData)->m_fSteeringLock * speedScale;
+
+    CVehicleModelInfo* mi2 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((mi2->m_nVehicleFlags & 0x40) != 0) {
+        if (FUN_00285fa0(CPad::GetPad(padNum)) != 0) {
+            m_fSteerAngle *= 1.5f;
+            m_vecPropDamage.x *= 1.5f;
+        }
+    }
+
+    s32 accel = FUN_002861d0(CPad::GetPad(padNum));
+    s32 brake = FUN_00286030(CPad::GetPad(padNum));
+    m_fPropSpeed = (f32)(accel - brake) * 0.003921569f;
+
+    CPad* pad = CPad::GetPad(padNum);
+    bool bGearJustPressed = false;
+    if (*(s16*)((u8*)pad + 0x30) != 0) {
+        bGearJustPressed = (*(s16*)((u8*)pad + 0x60) == 0);
+    }
+
+    if (bGearJustPressed &&
+        m_aWheelSuspHeights[0] == 1.0f &&
+        m_aWheelSuspHeights[1] == 1.0f &&
+        m_aWheelSuspHeights[2] == 1.0f &&
+        m_aWheelSuspHeights[3] == 1.0f &&
+        ((tFlyingHandlingData*)m_pFlyingHandlingData)->m_fGearUpR < 1.0f &&
+        m_nModelIndex != -0x3D8) {
+        if (m_fLandingGearStatus == 0.0f) {
+            m_damageManager.m_anWheelStatus[3] = 2;
+            m_damageManager.m_anWheelStatus[0] = 2;
+            m_damageManager.m_anWheelStatus[1] = 2;
+            m_damageManager.m_anWheelStatus[2] = 2;
+            m_fLandingGearStatus += D_0048A24C * CTimer::GetTimeStep();
+        } else if (m_fLandingGearStatus == 1.0f) {
+            m_fLandingGearStatus = D_0048A24C * CTimer::GetTimeStep() - 1.0f;
+        } else {
+            m_fLandingGearStatus = -m_fLandingGearStatus;
+        }
+    } else {
+        if (m_fLandingGearStatus < 0.0f) {
+            m_fLandingGearStatus += D_0048A24C * CTimer::GetTimeStep();
+            if (m_fLandingGearStatus >= 0.0f) {
+                SetGearDown();
+            }
+        } else if (m_fLandingGearStatus > 0.0f && m_fLandingGearStatus < 1.0f) {
+            m_fLandingGearStatus += D_0048A24C * CTimer::GetTimeStep();
+            if (m_fLandingGearStatus >= 1.0f) {
+                SetGearUp();
+            }
+        }
+    }
+
+    if (m_nModelIndex == -0x3D7) {
+        f32 gunUD = (f32)FUN_00285518(CPad::GetPad(padNum));
+        if ((gunUD < 0.0f ? -gunUD : gunUD) > 10.0f) {
+            s32 newVal = (s32)m_nHydraulicTimer + (s16)(s32)((f32)FUN_00285518(CPad::GetPad(padNum)) * D_0048A250 * CTimer::GetTimeStep() * 0.0078125f);
+            if (newVal < 0) {
+                newVal = 0;
+            }
+            m_nHydraulicTimer = (u16)newVal;
+            if ((s32)m_nHydraulicTimer > (s32)D_0048A238) {
+                m_nHydraulicTimer = D_0048A238;
+            }
+        }
+    }
+
+    FUN_003f3718(this, 0);
+    m_fGasPedal = 0.0f;
+    if (fwdSpeed > m_fGasPedal && FUN_00286030(CPad::GetPad(padNum)) != 0) {
+        if (fwdSpeed > 0.35f) {
+            m_fBrakePedal = (f32)FUN_00286030(CPad::GetPad(padNum)) * 0.0019607844f;
+        } else {
+            m_fBrakePedal = (f32)FUN_00286030(CPad::GetPad(padNum)) * 0.003921569f;
+        }
+    } else {
+        if (m_vecFrictionMoveSpeed.Magnitude() < 0.1f &&
+            FUN_00286030(CPad::GetPad(padNum)) < 10 &&
+            FUN_002861d0(CPad::GetPad(padNum)) < 10) {
+            m_fBrakePedal = 0.5f;
+        } else {
+            m_fBrakePedal = 0.01f;
+        }
+    }
+
+    if (*(u16*)((u8*)CPad::GetPad(padNum) + 0x96) != 0) {
+        m_fBrakePedal = 1.0f;
+        FUN_003f3718(this, 1);
+        m_fGasPedal = 0.0f;
+        FUN_00237c30(FUN_0024a430());
+        f32 spd = m_vecFrictionMoveSpeed.Magnitude();
+        if (spd > 0.28f) {
+            f32 scale = 0.28f / spd;
+            CVectorPad clampedSpeed(m_vecFrictionMoveSpeed.x * scale,
+                                    m_vecFrictionMoveSpeed.y * scale,
+                                    m_vecFrictionMoveSpeed.z * scale);
+            FUN_003562c0(this, &clampedSpeed);
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5300);
+#endif
 
 #ifdef NON_MATCHING
 void CPlane::ProcessFlyingCarStuff(void) {
@@ -716,8 +914,315 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F5B40);
 #endif
 
+#ifdef NON_MATCHING
+struct CPlaneMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right.x = rhs.right.x; right.y = rhs.right.y; right.z = rhs.right.z;
+        up.x = rhs.up.x;       up.y = rhs.up.y;       up.z = rhs.up.z;
+        at.x = rhs.at.x;       at.y = rhs.at.y;       at.z = rhs.at.z;
+        pos.x = rhs.pos.x;     pos.y = rhs.pos.y;     pos.z = rhs.pos.z;
+    }
+
+    inline CPlaneMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline ~CPlaneMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            FUN_002c04c8(m_pMatrix);
+        }
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = right.x; m_pMatrix->right.y = right.y; m_pMatrix->right.z = right.z;
+            m_pMatrix->up.x = up.x;       m_pMatrix->up.y = up.y;       m_pMatrix->up.z = up.z;
+            m_pMatrix->at.x = at.x;       m_pMatrix->at.y = at.y;       m_pMatrix->at.z = at.z;
+            m_pMatrix->pos.x = pos.x;     m_pMatrix->pos.y = pos.y;     m_pMatrix->pos.z = pos.z;
+        }
+    }
+};
+
+static inline void PlaneRotateControlNode(CPlaneMatrixAttached& mat, void* node, s32 axis, f32 angle) {
+    if (node == NULL) {
+        return;
+    }
+    mat.Attach((CMatrix*)((u8*)node + 0x10));
+    CVectorPad savedPos = mat.GetPosition();
+    if (axis == 2) {
+        mat.SetRotateZ(angle);
+    } else {
+        mat.SetRotateX(angle);
+    }
+    mat.Translate(savedPos);
+    mat.UpdateRW();
+}
+
+// Logic-verified against SLUS_215.90
+void CPlane::PreRender(void) {
+    CPlaneMatrixAttached mat;
+    RwObject* rwObj = NULL;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    FUN_003ef900(this);
+
+    CVehicleModelInfo* mi2 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((mi2->m_nVehicleFlags & 0x40) != 0) {
+        FUN_00152a60(this);
+        FUN_00140b28(this);
+        if ((m_nFlags260 & (1ULL << 44)) != 0) {
+            CVectorPad playerPos;
+            FUN_0024a150(&playerPos);
+            f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
+            if (dustRate < 2.0f) {
+                dustRate = 2.0f;
+            }
+            FUN_003ef3b8(1.0f, playerPos.z, this, (s32)dustRate);
+        }
+    }
+
+    if ((m_nFlags268 & 0x10) != 0) {
+        for (s32 i = 0; i < 4; i++) {
+            f32 ratio = 1.0f - m_aWheelSuspSpringLen[i] / m_aWheelSuspLineLen[i];
+            f32 susp = (m_aWheelSuspHeights[i] - ratio) / (1.0f - ratio);
+            CVectorPad wheelPos;
+            FUN_00394ba0(mi, i, &wheelPos, 1);
+            f32 z = wheelPos.z + ((tHandlingData*)m_pHandlingData)->m_fSuspensionUpperLimit;
+            if (susp > 0.0f) {
+                z -= susp * m_aWheelSuspSpringLen[i];
+            }
+            f32 oldPos = m_aWheelPosition[i];
+            if (z <= oldPos) {
+                if ((m_nPhysicalFlags & (1ULL << 57)) != 0 && (m_nUnk220 & 0x20000) != 0) {
+                    m_aWheelPosition[i] = z;
+                } else {
+                    m_aWheelPosition[i] = oldPos + (z - oldPos) * 0.75f;
+                }
+            } else {
+                m_aWheelPosition[i] = z;
+            }
+            if (m_nModelIndex == -0x3D1) {
+                f32 rot;
+                if (m_aWheelSuspHeights[i] < 1.0f) {
+                    f32 d = m_aWheelColPoints[i].m_vecNormal.x * m_matrix.up.x
+                          + m_aWheelColPoints[i].m_vecNormal.y * m_matrix.up.y
+                          + m_aWheelColPoints[i].m_vecNormal.z * m_matrix.up.z;
+                    d = ClampPlaneControl(d, -1.0f, 1.0f);
+                    rot = -FUN_0044a548(d);
+                } else {
+                    rot = m_aWheelSkid[i] * 0.95f;
+                }
+                m_aWheelSkid[i] = rot;
+            }
+        }
+    }
+
+    if (m_nEntityStatus == 4) {
+        m_vecPropDamage.y *= 0.6f;
+        m_vecPropDamage.z *= 0.6f;
+        m_vecPropDamage.x *= 0.6f;
+    }
+
+    m_fRotorRotation += m_fRotorSpeed * CTimer::GetTimeStep();
+    if (m_fRotorRotation > 6.2831855f) {
+        do {
+            m_fRotorRotation -= 6.2831855f;
+        } while (m_fRotorRotation > 6.2831855f);
+    }
+
+    f32 alphaScale = (m_fRotorSpeed + m_fRotorSpeed) * 2.546479f;
+    if (alphaScale > 1.0f) {
+        alphaScale = 1.0f;
+    }
+    s32 propAlpha = (s32)((1.0f - alphaScale) * 255.0f);
+
+    if (m_nEntityStatus < 5) {
+        if (m_aCarNodes[16] != NULL) {
+            PlaneRotateControlNode(mat, m_aCarNodes[16], 2, m_vecPropDamage.x * 0.69813174f);
+            CVehicleModelInfo* mi3 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+            if ((mi3->m_nVehicleFlags & 0x40) != 0) {
+                PlaneRotateControlNode(mat, m_aCarNodes[24], 2, m_vecPropDamage.x * 0.69813174f);
+            }
+        }
+        PlaneRotateControlNode(mat, m_aCarNodes[19], 0, m_vecPropDamage.y * -0.5235988f);
+        PlaneRotateControlNode(mat, m_aCarNodes[20], 0, m_vecPropDamage.y * -0.5235988f);
+        PlaneRotateControlNode(mat, m_aCarNodes[18], 0, -m_vecPropDamage.z * 0.43633235f);
+        PlaneRotateControlNode(mat, m_aCarNodes[26], 0, -m_vecPropDamage.z * 0.43633235f);
+        PlaneRotateControlNode(mat, m_aCarNodes[17], 0, m_vecPropDamage.z * 0.43633235f);
+        PlaneRotateControlNode(mat, m_aCarNodes[25], 0, m_vecPropDamage.z * 0.43633235f);
+    }
+
+    f32 dir = 1.0f;
+    s32 solidIdx = 12;
+    s32 blurIdx = 13;
+    do {
+        if (m_aCarNodes[solidIdx] != NULL) {
+            FUN_003f2380((dir + dir) * m_fRotorRotation, m_aCarNodes[solidIdx], 1, 1);
+            rwObj = NULL;
+            FUN_001b47a0(m_aCarNodes[solidIdx], (void*)func_001337C8, &rwObj);
+            if (rwObj != NULL) {
+                FUN_003eee30(this, rwObj, propAlpha);
+            }
+        }
+        if (m_aCarNodes[blurIdx] != NULL) {
+            FUN_003f2380(-dir * m_fRotorRotation, m_aCarNodes[blurIdx], 1, 1);
+            rwObj = NULL;
+            FUN_001b47a0(m_aCarNodes[blurIdx], (void*)func_001337C8, &rwObj);
+            if (rwObj != NULL) {
+                s32 blurAlpha = 0x96 - propAlpha;
+                if (blurAlpha < 0) {
+                    blurAlpha = 0;
+                }
+                FUN_003eee30(this, rwObj, blurAlpha);
+            }
+        }
+        if (solidIdx == 12) {
+            solidIdx = 14;
+            dir = -1.0f;
+            blurIdx = 15;
+        } else {
+            solidIdx = 0;
+        }
+    } while (solidIdx != 0);
+
+    s32 axis1 = -1;
+    s32 axis2 = -1;
+    f32 angle2b = 0.0f;
+    f32 angle1b = 0.0f;
+    f32 angle2a = 0.0f;
+    f32 angle1a = 0.0f;
+    switch (m_nModelIndex) {
+    case -0x3D7:
+        axis1 = 0;
+        axis2 = 0;
+        angle1a = -1.5707964f;
+        angle1b = -1.5707964f;
+        angle2a = -1.3962635f;
+        angle2b = 2.268928f;
+        break;
+    case -0x3D4:
+        axis1 = 1;
+        angle1a = -1.4835299f;
+        angle1b = 1.4835299f;
+        break;
+    case -0x3D3:
+    case -0x3CF:
+        axis1 = 1;
+        axis2 = 0;
+        angle1a = -1.4835299f;
+        angle1b = 1.4835299f;
+        angle2a = 2.268928f;
+        break;
+    case -0x3D1:
+        axis1 = 0;
+        axis2 = 0;
+        angle1a = 2.268928f;
+        angle1b = 2.268928f;
+        angle2a = -2.268928f;
+        break;
+    case -0x3D0:
+        axis1 = 0;
+        angle1a = 1.308997f;
+        angle1b = 1.308997f;
+        break;
+    }
+
+    f32 gearAbs = m_fLandingGearStatus < 0.0f ? -m_fLandingGearStatus : m_fLandingGearStatus;
+    if (axis1 >= 0) {
+        FUN_003f2380(gearAbs * angle1a, m_aCarNodes[21], axis1, 1);
+        FUN_003f2380(gearAbs * angle1b, m_aCarNodes[22], axis1, 1);
+    }
+    if (axis2 >= 0) {
+        FUN_003f2380(gearAbs * angle2a, m_aCarNodes[23], axis2, 1);
+        if (angle2b > 0.0f) {
+            FUN_003f2380(gearAbs * angle2b, m_aCarNodes[24], axis2, 1);
+        }
+    }
+
+    if (m_nModelIndex == -0x3D1) {
+        FUN_003f2380(D_0048A234 * (f32)m_nHydraulicTimer, m_aCarNodes[24], 0, 1);
+    } else if (m_nModelIndex == -0x3D7) {
+        f32 thrAng = ((f32)m_nHydraulicTimer * 1.5707964f) / (f32)(s32)D_0048A238;
+        FUN_003f2380(thrAng, m_aCarNodes[6], 0, 1);
+        FUN_003f2380(thrAng, m_aCarNodes[3], 0, 1);
+        if ((m_nFlags260 & (1ULL << 44)) != 0 && (s32)m_nHydraulicTimer >= (s32)D_0048A23A) {
+            CVectorPad playerPos;
+            FUN_0024a150(&playerPos);
+            f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
+            if (dustRate < 2.0f) {
+                dustRate = 2.0f;
+            }
+            FUN_003ef3b8(2.0f, playerPos.z, this, (s32)dustRate);
+        }
+    } else {
+        CVehicleModelInfo* mi3 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+        if ((mi3->m_nVehicleFlags & 0x40) != 0 && m_aCarNodes[23] != NULL) {
+            CVehicleModelInfo* mi4 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+            CColModel* colModel = mi4->base.GetColModel();
+            CVectorPad wheelPos;
+            FUN_00394ba0(mi, 0, &wheelPos, 0);
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[23] + 0x10));
+
+            f32 fwdDot = D_0048A274 * (m_vecFrictionMoveSpeed.x * m_matrix.up.x
+                                     + m_vecFrictionMoveSpeed.y * m_matrix.up.y
+                                     + m_vecFrictionMoveSpeed.z * m_matrix.up.z);
+            f32 rightDot = D_0048A274 * (m_vecFrictionMoveSpeed.x * m_matrix.right.x
+                                       + m_vecFrictionMoveSpeed.y * m_matrix.right.y
+                                       + m_vecFrictionMoveSpeed.z * m_matrix.right.z);
+            mat.at.y = ClampPlaneControl(fwdDot, -D_0048A278, D_0048A278);
+            mat.at.x = ClampPlaneControl(rightDot, -D_0048A278, D_0048A278);
+
+            f32 fDamp = FUN_0044aa28(D_0048A27C, CTimer::GetTimeStep());
+            CColLine* lines = (CColLine*)colModel->m_pLines;
+
+            f32 pitchTarget = (((m_aWheelPosition[0] - m_aWheelPosition[1]) + (m_aWheelPosition[2] - m_aWheelPosition[3])) * 0.5f)
+                            / (lines[0].m_vecStart.y - lines[1].m_vecStart.y);
+            pitchTarget = ClampPlaneControl(pitchTarget, -D_0048A280, D_0048A280);
+            mat.up.z = fDamp * mat.up.z + (1.0f - fDamp) * pitchTarget;
+
+            f32 rollTarget = (((m_aWheelPosition[2] - m_aWheelPosition[0]) + (m_aWheelPosition[3] - m_aWheelPosition[1])) * 0.5f)
+                           / (lines[3].m_vecStart.x - lines[1].m_vecStart.x);
+            rollTarget = ClampPlaneControl(rollTarget, -D_0048A284, D_0048A284);
+            mat.right.z = fDamp * mat.right.z + (1.0f - fDamp) * rollTarget;
+
+            f32 avgWheelZ = (m_aWheelPosition[0] + m_aWheelPosition[2] + m_aWheelPosition[1] + m_aWheelPosition[3]) * 0.25f;
+            f32 scaleZTarget = 1.0f - (avgWheelZ - wheelPos.z) / (mi->m_wheelScale * 0.5f);
+            if (scaleZTarget > D_0048A288) {
+                scaleZTarget = D_0048A288;
+            }
+            mat.at.z = fDamp * mat.at.z + (1.0f - fDamp) * scaleZTarget;
+            mat.UpdateRW();
+        }
+    }
+
+    CVehicleModelInfo* mi5 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((mi5->m_nVehicleFlags & 0x40) != 0) {
+        FUN_0038a118(this, 0);
+    } else if (m_nModelIndex == -0x3CF || m_nModelIndex == -0x3D1) {
+        FUN_0038a118(this, 5);
+    } else {
+        FUN_0038a118(this, 3);
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f6418);
+#endif
 
 #ifdef NON_MATCHING
 void CPlane::Render(void) {
@@ -1038,8 +1543,184 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8eb8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CPlane::UpdatePlanes(void) {
+    if ((CTimer::GetFrameCounter() & 0x1F) != 0x1E) {
+        return;
+    }
+    if (D_0048A230 == 0) {
+        return;
+    }
+
+    s32 numPlanes = FUN_003f8c40();
+    if (D_0048A228 == 0) {
+        if (D_00489F7C != 0 || numPlanes >= 5 || FUN_003f8ce0()) {
+            D_0048A22C = CTimer::GetTimeInMilliseconds();
+            return;
+        }
+        if (D_0048F820 == NULL) {
+            FUN_00472cf8();
+        }
+        if (D_0048F820->m_bLoaded != 0) {
+            D_0048A22C = CTimer::GetTimeInMilliseconds();
+            return;
+        }
+
+        CPed* playerPed = (CPed*)FUN_0024a430();
+        if (playerPed->m_nWantedLevel > 3 &&
+            FUN_0024a2d0() != NULL &&
+            (((CVehicle*)FUN_0024a2d0())->m_vehType == 5 || ((CVehicle*)FUN_0024a2d0())->m_vehType == 4) &&
+            ((CVehicle*)FUN_0024a2d0())->m_nModelIndex != -0x3CF &&
+            ((CVehicle*)FUN_0024a2d0())->m_nModelIndex != -0x3D1 &&
+            D_0048A22C + 60000 < CTimer::GetTimeInMilliseconds()) {
+            s32 policeChopperCount = 0;
+            CPool* pool = CPools::GetVehiclePool();
+            for (s32 i = pool->GetSize() - 1; i != -1; i--) {
+                CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+                if (veh != NULL && veh->AutoPilot.m_nCarMission == 0x21) {
+                    policeChopperCount++;
+                }
+            }
+            if (policeChopperCount < 1 || (policeChopperCount < 2 && ((CPed*)FUN_0024a430())->m_nWantedLevel > 4)) {
+                D_004CD664 = -0x3D7;
+                D_0048A228 = 1;
+            }
+        }
+
+        if (numPlanes > 0 || D_0048A228 != 0) {
+            return;
+        }
+
+        if (FUN_0024a2d0() == NULL ||
+            (FUN_003e6938(FUN_0024a2d0()) != 3 && FUN_003e6938(FUN_0024a2d0()) != 5)) {
+            if (D_0048A22C + 120000 < CTimer::GetTimeInMilliseconds()) {
+                switch (FUN_00408058() & 7) {
+                case 0:
+                case 1:
+                case 2:
+                case 7:
+                    D_004CD664 = -0x3D4;
+                    break;
+                case 3:
+                case 4:
+                    D_004CD664 = -0x3D5;
+                    break;
+                case 5:
+                case 6:
+                    D_004CD664 = -0x3CE;
+                    break;
+                }
+                D_0048A228 = 1;
+            }
+        }
+
+        if (D_0048A228 == 0 && D_0048A22C + 350000 < CTimer::GetTimeInMilliseconds()) {
+            D_0048A228 = 1;
+            D_004CD664 = 0x105;
+        }
+
+        if (D_0048A228 != 0 || CTimer::GetTimeInMilliseconds() <= D_0048A22C + 200000) {
+            return;
+        }
+        if (FUN_003f8eb8()) {
+            return;
+        }
+        if (FUN_0024a2d0() != NULL) {
+            if (FUN_003e6938(FUN_0024a2d0()) == 3 || FUN_003e6938(FUN_0024a2d0()) == 5) {
+                return;
+            }
+        }
+
+        u32 r = FUN_00408058() & 1;
+        if (r == 0) {
+            D_004CD664 = -0x3CF;
+        } else if (r == 1) {
+            D_004CD664 = -0x3D1;
+        }
+        D_0048A228 = 1;
+    } else if (D_0048A228 == 1) {
+        if (FUN_003cba78(D_004CD664) == 0) {
+            FUN_003cb900(D_004CD664, 4, D_004C2B78);
+            return;
+        }
+        if (D_004CD664 == 0x105) {
+            CVectorPad spawnPos, targetPos;
+            f32 heading, zOffset;
+            FUN_003f88b8(&spawnPos, &targetPos, &heading, &zOffset, 0);
+            CVehicle* veh = FUN_002e62e8(FUN_003e68e0(0x8C0), D_004CD664, 1);
+            FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
+            FUN_003f2918(heading, (f32*)veh);
+            FUN_0043b580(veh);
+            *(f32*)((u8*)veh + 0x700) = 0.22f;
+            veh->m_nEntityStatus = 3;
+            FUN_0018f8f8(veh);
+            veh->AutoPilot.m_nCarMission = 0x20;
+            ((CPlane*)veh)->m_fUnk84C = heading;
+            ((CPlane*)veh)->m_fUnk840 = zOffset;
+            ((CPlane*)veh)->m_fUnk848 = zOffset;
+            f32 sx = FUN_0044a0e0(heading) * 0.6666667f;
+            f32 sy = FUN_0044a2d0(heading) * 0.6666667f;
+            FUN_00356288(sx, sy, 0.0f, veh);
+            veh->m_nFlags268 |= 0x100000;
+            veh->m_nUnk26E = 0xF0;
+            veh->AutoPilot.m_nCruiseSpeed = 0x32;
+            if ((veh->m_nFlags268 & 0x400000) == 0) {
+                veh->m_nFlags260 |= (1ULL << 44);
+            } else {
+                veh->m_nFlags260 &= ~(1ULL << 44);
+            }
+            FUN_00408058();
+        } else {
+            s32 bBig = (D_004CD664 == -0x3CF || D_004CD664 == -0x3D1) ? 1 : 0;
+            CVectorPad spawnPos, targetPos;
+            f32 heading, zOffset;
+            FUN_003f88b8(&spawnPos, &targetPos, &heading, &zOffset, bBig);
+            CPlane* plane = FUN_003f4c68((CPlane*)FUN_003e68e0(0x8B0), D_004CD664, 1);
+            FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, plane);
+            plane->m_fUnk83C = heading;
+            FUN_003f2918(heading, (f32*)plane);
+            FUN_0043b580(plane);
+            plane->m_nEntityStatus = 3;
+            FUN_0018f8f8(plane);
+            plane->AutoPilot.m_nCarMission = 0x23;
+            plane->m_fUnk84C = heading;
+            plane->m_fUnk850 = heading;
+            plane->m_fUnk840 = zOffset;
+            plane->m_fUnk848 = zOffset;
+            f32 sx = FUN_0044a0e0(heading) * 0.6666667f;
+            f32 sy = FUN_0044a2d0(heading) * 0.6666667f;
+            FUN_00356288(sx, sy, 0.0f, plane);
+            plane->m_nFlags268 |= 0x100000;
+            if (bBig == 0 && D_004CD664 != -0x3D7) {
+                plane->m_nUnk26E = 0x96;
+            } else {
+                plane->m_nUnk26E = 0x168;
+                if (bBig != 0) {
+                    plane->m_bFlag9 = 0;
+                }
+            }
+            if (D_004CD664 == -0x3D7) {
+                plane->m_nHydraulicTimer = 0;
+                plane->AutoPilot.m_nCarMission = 0x21;
+            }
+            plane->SetGearUp();
+            if ((plane->m_nFlags268 & 0x400000) == 0) {
+                plane->m_nFlags260 |= (1ULL << 44);
+            } else {
+                plane->m_nFlags260 &= ~(1ULL << 44);
+            }
+            FUN_003cbeb8(D_004CD664);
+            FUN_003cbee0(D_004CD664);
+        }
+        D_0048A228 = 0;
+        D_0048A22C = CTimer::GetTimeInMilliseconds();
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ff0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)

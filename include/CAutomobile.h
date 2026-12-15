@@ -2,6 +2,7 @@
 #define CAUTOMOBILE_H
 
 #include "CPhysical.h"
+#include "CCollision.h"
 
 struct tHandlingData {
     u8 m_pad00[0x54];               // 0x00..0x53
@@ -14,7 +15,8 @@ struct tHandlingData {
     f32 m_fTractionBias;            // 0x70
     f32 m_fSuspensionForceLevel;    // 0x74
     f32 m_fSuspensionDampingLevel;  // 0x78
-    u8 m_pad7C[0x08];               // 0x7C..0x83
+    f32 m_fSuspensionUpperLimit;    // 0x7C
+    f32 m_fSuspensionLowerLimit;    // 0x80
     f32 m_fSuspensionBias;          // 0x84
     u8 m_pad88[0x0C];               // 0x88..0x93
     u8 m_nFrontLights;              // 0x94
@@ -107,7 +109,7 @@ public:
     f32 m_fGasPedalAudio;           // 0x178
     u8 m_pad17C[0x04];              // 0x17C..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F
-    u8 m_pad220[0x04];              // 0x220..0x223
+    u32 m_nUnk220;                  // 0x220..0x223
     u8 m_aColIndices1[4];           // 0x224..0x227
     u8 m_aColIndices2[4];           // 0x228..0x22B
     u8 m_pad22C[0x02];              // 0x22C..0x22D
@@ -139,7 +141,8 @@ public:
         struct {
             u32 m_nFlags268Lo;      // 0x268..0x26B
             s8 m_nGettingInFlags;   // 0x26C
-            u8 m_pad26D[3];         // 0x26D..0x26F
+            u8 m_nGettingOutFlags;  // 0x26D
+            u16 m_nUnk26E;          // 0x26E..0x26F
         };
     };
     u8 m_pad270[3];                 // 0x270..0x272
@@ -192,7 +195,8 @@ public:
     CDamageManager m_damageManager; // 0x3B0..0x3CF
     CDoor m_aDoors[6];              // 0x3D0..0x4EF
     void* m_aCarNodes[29];          // 0x4F0..0x563
-    u8 m_pad564[0x10C];             // 0x564..0x66F
+    u8 m_pad564[0x0C];              // 0x564..0x56F
+    CColPoint m_aWheelColPoints[4]; // 0x570..0x66F
     f32 m_aWheelSuspHeights[4];     // 0x670..0x67F
     f32 m_aWheelSuspHeightsPrev[4]; // 0x680..0x68F
     f32 m_aWheelTimer[4];           // 0x690..0x69F
@@ -223,7 +227,7 @@ public:
     u32 m_nUnk770;                  // 0x770
     u32 m_aUnk774[4];               // 0x774..0x783
     u8 m_pad784[0x0C];              // 0x784..0x78F
-    u8 m_aWheelColPoints[4 * 0x10]; // 0x790..0x7CF
+    CVectorPad m_aGroundOffset[4];  // 0x790..0x7CF
     u32 m_nUnk7D0;                  // 0x7D0
     f32 m_fUnk7D4;                  // 0x7D4
     f32 m_fUnk7D8;                  // 0x7D8

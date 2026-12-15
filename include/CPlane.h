@@ -10,16 +10,16 @@ public:
     f32 m_fUnk830;                  // 0x830
     u32 m_nUnk834;                  // 0x834
     u32 m_nUnk838;                  // 0x838
-    u32 m_nUnk83C;                  // 0x83C
+    f32 m_fUnk83C;                  // 0x83C
     f32 m_fUnk840;                  // 0x840
     f32 m_fUnk844;                  // 0x844
     f32 m_fUnk848;                  // 0x848
-    u32 m_nUnk84C;                  // 0x84C
-    u32 m_nUnk850;                  // 0x850
+    f32 m_fUnk84C;                  // 0x84C
+    f32 m_fUnk850;                  // 0x850
     u32 m_nUnk854;                  // 0x854
     u32 m_nUnk858;                  // 0x858
     f32 m_fRotorSpeed;              // 0x85C
-    u32 m_nUnk860;                  // 0x860
+    f32 m_fRotorRotation;           // 0x860
     f32 m_fLandingGearStatus;       // 0x864
     u32 m_nPropSoundCounter;        // 0x868
     u8 m_nUnk86C;                   // 0x86C
@@ -35,12 +35,15 @@ public:
     void VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVector* coors, void* dir, s32 weapon) __asm__("FUN_003f81b8");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_003f97b8");
     void ProcessControl(void) __asm__("FUN_003f50e8");
+    void ProcessControlInputs(u8 pad) __asm__("FUN_003f5300");
+    void PreRender(void) __asm__("FUN_003f6418");
     void Destroy(s32 inChrg) __asm__("FUN_003f5090");
     void ProcessFlyingCarStuff(void) __asm__("func_003F5B40");
     void Render(void) __asm__("FUN_003f8058");
     void SetGearUp(void) __asm__("FUN_003f8830");
     void SetGearDown(void) __asm__("FUN_003f8880");
     bool CanPedJumpOutCar(void) __asm__("FUN_003f9c68");
+    static void UpdatePlanes(void) __asm__("FUN_003f8ff0");
 };
 
 #endif /* CPLANE_H */
