@@ -41,6 +41,7 @@ struct CVehicleModelInfo {
     u32 m_nVehicleFlags;        // 0x27C
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
+    void GetWheelPosn(s32 wheel, CVectorPad& outPos, s32 flag = 0) __asm__("FUN_00394ba0");
 
     inline const CVectorPad& GetFrontSeatPosn() const {
         if (m_vehicleType == 1 || m_vehicleType == 2) {

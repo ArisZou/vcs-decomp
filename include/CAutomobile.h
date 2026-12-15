@@ -288,6 +288,9 @@ public:
     inline void OpenDoor(s32 component, s32 door, f32 openRatio) {
         ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x88 / 4])(this, component, door, openRatio);
     }
+    inline s32 IsDoorReady(s32 door) {
+        return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x90 / 4])(this, door);
+    }
     inline s32 IsDoorClosed(s32 door) {
         return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x98 / 4])(this, door);
     }
@@ -307,6 +310,7 @@ public:
     void dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos);
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colpoints);
     void DoHoverSuspensionRatios(void);
+    void SetupSuspensionLines(void);
 }; // 0x820 bytes
 
 enum eDoors {

@@ -11,7 +11,9 @@ extern "C" {
     void FUN_003e6998(void* self, u32 modelIndex);
     void FUN_001072b8(void* clump, void* nodes);
     u8* FUN_001b50b0(void* frame);
+    void FUN_002f4510(f32 ratio, void* door);
     f32 FUN_002f4590(void* door);
+    f32 FUN_002f45e0(void* door);
     s32 FUN_002f4630(void* door);
     s32 FUN_002f4670(void* door);
     s32 FUN_003f4818(void* dmg, s32 door);
@@ -21,6 +23,7 @@ extern "C" {
     s32 FUN_003e99a8(void* veh);
     void FUN_001b47a0(void* frame, void* cb, u32 data);
     void FUN_002fa458(void* audio, s32 audioId, s32 soundId, f32 vol, f32 unk2);
+    void FUN_002fa480(f32 volume, void* audioMgr, s32 audioEntity, u16 oneShot, void* veh);
     void FUN_0012f570(void* veh, s32 unk);
     f32 FUN_0044a648(f32 y, f32 x);
     s32 FUN_0020c310(void* ped);
@@ -50,6 +53,7 @@ extern "C" {
     void FUN_002379e0(void* player, s32 unk);
     void D_00394158(void);
     void FUN_00394b40(void);
+    void FUN_00394b68(void);
     void FUN_0046fe00(void);
     void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
     f32 FUN_00369178(f32 angle);
@@ -60,7 +64,12 @@ extern "C" {
     void FUN_003eee30(void* veh, void* atomic, s32 alpha);
     f32 FUN_00449d60(f32 val);
     void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e);
-    void FUN_001e9078(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame);
+    void FUN_001e9078(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame, s32 lifeSpan = 0);
+    void* FUN_002bd178(s32 size);
+    void* FUN_002852a8(s32 pad);
+    s32 FUN_002852c0(void* pad);
+    void FUN_0035aeb8(u16* p, void* veh);
+    u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha);
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
@@ -95,6 +104,13 @@ extern u8 D_00520D60[];
 extern u8 D_004CDA08[];
 extern void** D_00486518;
 extern s32 D_004CD10C;
+extern void* D_00486838;
+
+static inline f32 sqrtf_ee(f32 x) {
+    f32 res;
+    __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
+    return res;
+}
 
 extern void* D_0048F8C0[];
 
@@ -144,8 +160,136 @@ void FUN_00134558(CAutomobile* self) {
 
 }
 
+#ifdef NON_MATCHING
+struct CAttachedMatrix {
+    CMatrix m_matrix;         // 0x00..0x3F
+    CMatrix* m_pAttachMatrix; // 0x40
+    void* m_pad44;            // 0x44
+    union {
+        struct {
+            u64 m_bOwnsAttachedMatrix : 1; // 0x48 bit 0
+        };
+        u64 m_nFlags;         // 0x48..0x4F
+    };
+
+    inline CAttachedMatrix(CMatrix* rwMatrix) {
+        m_bOwnsAttachedMatrix = 0;
+        m_pAttachMatrix = rwMatrix;
+        m_matrix.right.x = rwMatrix->right.x;
+        m_matrix.right.y = rwMatrix->right.y;
+        m_matrix.right.z = rwMatrix->right.z;
+        m_matrix.up.x = rwMatrix->up.x;
+        m_matrix.up.y = rwMatrix->up.y;
+        m_matrix.up.z = rwMatrix->up.z;
+        m_matrix.at.x = rwMatrix->at.x;
+        m_matrix.at.y = rwMatrix->at.y;
+        m_matrix.at.z = rwMatrix->at.z;
+        m_matrix.pos.x = rwMatrix->pos.x;
+        m_matrix.pos.y = rwMatrix->pos.y;
+        m_matrix.pos.z = rwMatrix->pos.z;
+    }
+
+    inline ~CAttachedMatrix() {
+        if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
+            FUN_002c04c8(m_pAttachMatrix);
+        }
+    }
+
+    inline void UpdateRW() {
+        if (m_pAttachMatrix != NULL) {
+            m_pAttachMatrix->right.x = m_matrix.right.x;
+            m_pAttachMatrix->right.y = m_matrix.right.y;
+            m_pAttachMatrix->right.z = m_matrix.right.z;
+            m_pAttachMatrix->up.x = m_matrix.up.x;
+            m_pAttachMatrix->up.y = m_matrix.up.y;
+            m_pAttachMatrix->up.z = m_matrix.up.z;
+            m_pAttachMatrix->at.x = m_matrix.at.x;
+            m_pAttachMatrix->at.y = m_matrix.at.y;
+            m_pAttachMatrix->at.z = m_matrix.at.z;
+            m_pAttachMatrix->pos.x = m_matrix.pos.x;
+            m_pAttachMatrix->pos.y = m_matrix.pos.y;
+            m_pAttachMatrix->pos.z = m_matrix.pos.z;
+        }
+    }
+};
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetupSuspensionLines(void) {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    CColModel* colModel = mi->base.GetColModel();
+
+    bool adjustColModel = false;
+    if (colModel->m_pLines == NULL) {
+        colModel->m_nNumLines = 4;
+        colModel->m_pLines = (CColLine*)FUN_002bd178(sizeof(CColLine) * 4);
+        adjustColModel = true;
+    }
+
+    CColLine* lines = colModel->GetLines();
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+
+    for (s32 i = 0; i < 4; i++) {
+        CVectorPad posn;
+        mi->GetWheelPosn(i, posn, 0);
+        m_aWheelPosition[i] = posn.z;
+
+        posn.z += handling->m_fSuspensionUpperLimit;
+        lines[i].m_vecStart = posn;
+
+        f32 wheelScale = (i == 0 || i == 2) ? mi->m_wheelScale : mi->m_wheelScaleRear;
+        posn.z += (handling->m_fSuspensionLowerLimit - handling->m_fSuspensionUpperLimit) - wheelScale * 0.5f;
+        lines[i].m_vecEnd = posn;
+
+        m_aWheelSuspSpringLen[i] = handling->m_fSuspensionUpperLimit - handling->m_fSuspensionLowerLimit;
+        m_aWheelSuspLineLen[i] = lines[i].m_vecStart.z - lines[i].m_vecEnd.z;
+    }
+
+    m_fHeightAboveRoad = m_aWheelSuspSpringLen[0] * (1.0f - 1.0f / (handling->m_fSuspensionForceLevel * 4.0f)) -
+                         lines[0].m_vecStart.z + mi->m_wheelScale * 0.5f;
+    for (s32 i = 0; i < 4; i++) {
+        m_aWheelPosition[i] = mi->m_wheelScale * 0.5f - m_fHeightAboveRoad;
+    }
+
+    if (colModel->m_boundBox.m_vecMin.z > lines[0].m_vecEnd.z) {
+        colModel->m_boundBox.m_vecMin.z = lines[0].m_vecEnd.z;
+    }
+
+    f32 minMag = sqrtf_ee(colModel->m_boundBox.m_vecMin.MagnitudeSqr());
+    f32 maxMag = sqrtf_ee(colModel->m_boundBox.m_vecMax.MagnitudeSqr());
+    f32 radius = (maxMag > minMag) ? maxMag : minMag;
+    if (colModel->m_boundSphere.m_fRadius < radius) {
+        colModel->m_boundSphere.m_fRadius = radius;
+    }
+
+    if (m_nModelIndex == -0x3AF) {
+        colModel->m_boundSphere.m_fRadius = 2.0f;
+        for (s32 i = 0; i < colModel->m_nNumSpheres; i++) {
+            colModel->m_pSpheres[i].m_fRadius = 0.3f;
+        }
+    }
+
+    if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x10000000) && adjustColModel) {
+        f32 safePos = 0.25f - m_fHeightAboveRoad;
+        for (s32 i = 0; i < colModel->m_nNumSpheres; i++) {
+            CColSphere* sph = &colModel->m_pSpheres[i];
+            if (sph->m_vecCenter.z - sph->m_fRadius < safePos) {
+                if (sph->m_fRadius > 0.4f) {
+                    f32 d = sph->m_vecCenter.z - safePos;
+                    sph->m_fRadius = (d > 0.4f) ? d : 0.4f;
+                }
+                sph->m_vecCenter.z = safePos + sph->m_fRadius;
+            }
+        }
+    }
+}
+
+extern "C" void FUN_001345a0(CAutomobile* self) {
+    self->SetupSuspensionLines();
+}
+#else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001345a0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00134a28);
 
@@ -172,8 +316,46 @@ s32 func_00135B50(CAutomobile* self, s32 nodeId) {
 
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00135b68(CAutomobile* self, s32 component, u32 door, f32 openRatio) {
+    CAttachedMatrix mat((CMatrix*)((u8*)self->m_aCarNodes[component] + 0x10));
+    CVectorPad pos = mat.m_matrix.GetPosition();
+    f32 axes[3];
+    FUN_0045cfb8(axes, 0, sizeof(axes));
+
+    CDoor& doorRef = self->m_aDoors[door];
+    s32 wasClosed = 0;
+    if (FUN_002f4630(&doorRef) != 0) {
+        FUN_001b47a0(self->m_aCarNodes[component], (void*)FUN_00394b68, 0x800);
+        wasClosed = 1;
+    }
+
+    FUN_002f4510(openRatio, &doorRef);
+
+    if (wasClosed) {
+        if (doorRef.m_fAngle != FUN_002f45e0(&doorRef)) {
+            FUN_001b47a0(self->m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
+            FUN_002fa480(0.0f, &D_00520D60, self->m_audioEntityId, (u16)(door + 6), self);
+        }
+    } else if (openRatio == 0.0f) {
+        if (self->m_damageManager.GetDoorStatus(door) == 2) {
+            FUN_003f47b0(&self->m_damageManager, door, 0);
+        }
+        if (component != CAR_DOOR_LR || self->IsDoorReady(DOOR_REAR_RIGHT)) {
+            FUN_002fa480(0.0f, &D_00520D60, self->m_audioEntityId, (u16)door, self);
+        }
+    }
+
+    axes[doorRef.m_nAxis] = doorRef.m_fAngle;
+    mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
+    mat.m_matrix.Translate(pos);
+    mat.UpdateRW();
+}
+#else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135b68);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00135f90(CAutomobile* self, f32 angle, u32 nodeId, s32 component) {
@@ -1346,57 +1528,6 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00151df0);
 #endif
 
 #ifdef NON_MATCHING
-struct CAttachedMatrix {
-    CMatrix m_matrix;         // 0x00..0x3F
-    CMatrix* m_pAttachMatrix; // 0x40
-    void* m_pad44;            // 0x44
-    union {
-        struct {
-            u64 m_bOwnsAttachedMatrix : 1; // 0x48 bit 0
-        };
-        u64 m_nFlags;         // 0x48..0x4F
-    };
-
-    inline CAttachedMatrix(CMatrix* rwMatrix) {
-        m_bOwnsAttachedMatrix = 0;
-        m_pAttachMatrix = rwMatrix;
-        m_matrix.right.x = rwMatrix->right.x;
-        m_matrix.right.y = rwMatrix->right.y;
-        m_matrix.right.z = rwMatrix->right.z;
-        m_matrix.up.x = rwMatrix->up.x;
-        m_matrix.up.y = rwMatrix->up.y;
-        m_matrix.up.z = rwMatrix->up.z;
-        m_matrix.at.x = rwMatrix->at.x;
-        m_matrix.at.y = rwMatrix->at.y;
-        m_matrix.at.z = rwMatrix->at.z;
-        m_matrix.pos.x = rwMatrix->pos.x;
-        m_matrix.pos.y = rwMatrix->pos.y;
-        m_matrix.pos.z = rwMatrix->pos.z;
-    }
-
-    inline ~CAttachedMatrix() {
-        if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
-            FUN_002c04c8(m_pAttachMatrix);
-        }
-    }
-
-    inline void UpdateRW() {
-        if (m_pAttachMatrix != NULL) {
-            m_pAttachMatrix->right.x = m_matrix.right.x;
-            m_pAttachMatrix->right.y = m_matrix.right.y;
-            m_pAttachMatrix->right.z = m_matrix.right.z;
-            m_pAttachMatrix->up.x = m_matrix.up.x;
-            m_pAttachMatrix->up.y = m_matrix.up.y;
-            m_pAttachMatrix->up.z = m_matrix.up.z;
-            m_pAttachMatrix->at.x = m_matrix.at.x;
-            m_pAttachMatrix->at.y = m_matrix.at.y;
-            m_pAttachMatrix->at.z = m_matrix.at.z;
-            m_pAttachMatrix->pos.x = m_matrix.pos.x;
-            m_pAttachMatrix->pos.y = m_matrix.pos.y;
-            m_pAttachMatrix->pos.z = m_matrix.pos.z;
-        }
-    }
-};
 
 // Logic-verified against SLUS_215.90
 void CAutomobile::PopBoot(void) {
@@ -1542,7 +1673,96 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
 extern "C" void func_00153F28(void) {
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00153f30(CAutomobile* self) {
+    f32 dirSign = 1.0f;
+    f32* bikeHandling = (f32*)self->m_pBikeHandlingData;
+
+    if (self->m_fGasPedal > 0.0f) {
+        f32 thrust = bikeHandling[0];
+        CVectorPad force;
+        force.x = thrust * self->m_matrix.up.x * D_004CD110;
+        force.y = thrust * self->m_matrix.up.y * D_004CD110;
+        force.z = thrust * self->m_matrix.up.z * D_004CD110;
+        FUN_00347d20(force.x, force.y, force.z, self);
+    } else if (self->m_fGasPedal < 0.0f) {
+        f32 thrust = -bikeHandling[0];
+        dirSign = -1.0f;
+        CVectorPad force;
+        force.x = thrust * self->m_matrix.up.x * 0.75f * D_004CD110;
+        force.y = thrust * self->m_matrix.up.y * 0.75f * D_004CD110;
+        force.z = thrust * self->m_matrix.up.z * 0.75f * D_004CD110;
+        FUN_00347d20(force.x, force.y, force.z, self);
+    }
+
+    f32 turnScale = 3000.0f / self->m_fTurnMass;
+    if (turnScale >= 1.0f) {
+        turnScale = 1.0f;
+    }
+    f32 turnFactor = bikeHandling[1] * (self->m_fTurnMass * 0.0001f) * turnScale;
+    s32 steerInput = FUN_002852c0(FUN_002852a8(0));
+    f32 steerForce = dirSign * 0.0078125f * (f32)steerInput * D_004CD110 * turnFactor;
+
+    CVectorPad turnForce;
+    turnForce.x = steerForce * self->m_matrix.right.x;
+    turnForce.y = steerForce * self->m_matrix.right.y;
+    turnForce.z = steerForce * self->m_matrix.right.z;
+
+    CVectorPad turnPos;
+    turnPos.x = self->m_vecCentreOfMass.x + self->m_matrix.up.x;
+    turnPos.y = self->m_vecCentreOfMass.y + self->m_matrix.up.y;
+    turnPos.z = self->m_vecCentreOfMass.z + self->m_matrix.up.z;
+
+    FUN_00347e78(turnForce.x, turnForce.y, turnForce.z, turnPos.x, turnPos.y, turnPos.z, self);
+
+    if (sqrtf_ee(self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x +
+                 self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y) > 0.05f) {
+        FUN_0035aeb8(self->m_pUnk2CC, self);
+
+        CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex];
+        CColModel* colModel = mi->GetColModel();
+        f32* handling168 = (f32*)self->m_pHandling168;
+
+        CVectorPad localOff = colModel->m_boundBox.m_vecMin;
+        localOff.x = 0.0f;
+        localOff.y *= handling168[0];
+        localOff.z *= handling168[1];
+
+        CVectorPad worldOff;
+        worldOff.x = self->m_matrix.up.x * localOff.y + self->m_matrix.at.x * localOff.z;
+        worldOff.y = self->m_matrix.up.y * localOff.y + self->m_matrix.at.y * localOff.z;
+        worldOff.z = self->m_matrix.up.z * localOff.y + self->m_matrix.at.z * localOff.z;
+
+        CVectorPad pos;
+        pos.x = self->m_matrix.pos.x + worldOff.x;
+        pos.y = self->m_matrix.pos.y + worldOff.y;
+        pos.z = self->m_matrix.pos.z + worldOff.z;
+
+        u32 col = FUN_001ce738(0.5f, 0.5f, D_00486838, 0xA0, 0xC4);
+
+        CVectorPad vel;
+        vel.x = -self->m_matrix.up.x;
+        vel.y = -self->m_matrix.up.y;
+        vel.z = -self->m_matrix.up.z;
+
+        s32 rot1 = (s32)(FUN_004080b8() * 5.0f);
+        s32 ang1 = (s32)(FUN_004080b8() * 90.0f);
+        FUN_001e9078(1.25f, 0x2D, &pos, &vel, 0, &col, rot1, ang1, 1, 500);
+
+        CVectorPad vel2;
+        vel2.x = vel.x * 0.75f;
+        vel2.y = vel.y * 0.75f;
+        vel2.z = vel.z * 0.75f;
+
+        s32 rot2 = (s32)(FUN_004080b8() * 30.0f);
+        s32 ang2 = (s32)(FUN_004080b8() * 45.0f);
+        FUN_001e9078(0.5f, 0x2C, &pos, &vel2, 0, &col, rot2, ang2, 3, 500);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00153f30);
+#endif
 
 extern "C" void FUN_00154468(CAutomobile* self, s32 door) {
     if (FUN_003f4818(&self->m_damageManager, door) != 3) {
