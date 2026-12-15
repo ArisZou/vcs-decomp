@@ -205,6 +205,7 @@ extern "C" {
     f32 FUN_0044a648(f32, f32);
     void FUN_002dff28(void*, f32, f32, f32, f32);
     void FUN_0024b638(void*, UnkTextData*, UnkTextData*, UnkDirtyFlags*);
+    s32 FUN_0024b818(void*, void*, UnkTextData*, UnkTextData*);
     void FUN_0024b8c0(void*, void*, UnkTextData*, UnkDirtyFlags);
     void FUN_0038e350(void*);
     void* FUN_002bc730(void*, s32);
@@ -212,6 +213,8 @@ extern "C" {
     void* FUN_0021bf50(void*, void*);
     void FUN_001adc18(void*, void*);
     void FUN_00347d20(f32, f32, f32, CPhysical*);
+    void* FUN_0038e928(void*, PackedKey4);
+    s32 FUN_0045cd7c(const void*, const void*);
     extern u8 D_007094E8[];
     extern u8 D_006EDEC0[];
 }
@@ -413,7 +416,35 @@ UnkTextData* FUN_0024b178(UnkTextData* self, u8 arg1, f32 x, f32 y) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b178);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool FUN_0024b240(UnkTextData* a, UnkTextData* b) {
+    if (a->field_28 != b->field_28) {
+        return false;
+    }
+    if (a->field_2C != b->field_2C || a->field_30 != b->field_30) {
+        return false;
+    }
+    if (a->field_34 != b->field_34) {
+        return false;
+    }
+    if (a->field_38 != b->field_38) {
+        return false;
+    }
+    if (a->field_3C != b->field_3C || a->field_40 != b->field_40) {
+        return false;
+    }
+    if (a->field_44 != b->field_44 || a->field_48 != b->field_48) {
+        return false;
+    }
+    if (a->field_20 != b->field_20 || FUN_0045cd7c(a->field_24, b->field_24) != 0) {
+        return false;
+    }
+    return a->field_4C == b->field_4C;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b240);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -444,7 +475,24 @@ void FUN_0024b4a8(UnkTextObj* self, void* arg) {
     FUN_002e01b0(self, arg);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 FUN_0024b4f0(void* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) {
+    UnkDirtyFlags dirty = **(UnkDirtyFlags**)((u8*)self + 0x18);
+    if ((s16)(*(u16*)((u8*)keyB + 2) - dirty.baseFlags) < 0) {
+        FUN_0045cfb8(&dirty, -1, sizeof(dirty));
+        UnkTextData* cur = (UnkTextData*)FUN_0038e9f8(self, *keyA, NULL);
+        FUN_0024b8c0(self, outBuf, cur, dirty);
+        return 1;
+    } else {
+        UnkTextData* cur = (UnkTextData*)FUN_0038e9f8(self, *keyA, NULL);
+        UnkTextData* prev = (UnkTextData*)FUN_0038e928(self, *keyB);
+        return FUN_0024b818(self, outBuf, cur, prev);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b638);
 
@@ -1083,7 +1131,77 @@ u32 FUN_0024e668(u32* self) {
     return *self;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+struct UnkSkelNodeInfo {
+    u8 unk00;
+    u8 unk01;
+    u8 unk02;
+    u8 unk03;
+    u32 unk04;
+};
+
+struct UnkSkelTransform {
+    u32 unk00;
+    u32 unk04;
+    u32 unk08;
+    f32 qW;
+    f32 posX;
+    f32 posY;
+    f32 posZ;
+    u32 unk1C;
+    u32 unk20;
+};
+
+struct UnkSkelData {
+    u32 flags;                  // 0x00
+    s32 count;                  // 0x04
+    u8 pad08[0x20];             // 0x08..0x27
+    void* matrices;             // 0x28
+    u32 pad2C;                  // 0x2C
+    UnkSkelNodeInfo* nodeInfo;  // 0x30
+    u32 unk34;                  // 0x34
+    u8 pad38[0x08];             // 0x38..0x3F
+    UnkSkelTransform transforms[1]; // 0x40
+};
+
+UnkSkelData* FUN_0024e670(s32 count, u32* arr2, u32* arr1, u32 flags) {
+    UnkSkelData* skel = (UnkSkelData*)FUN_002bd178(count * 0x24 + 0x38);
+    FUN_0045cfb8(skel, 0, 0x38);
+    skel->flags = flags;
+    skel->count = count;
+    skel->unk34 = 0;
+    if ((flags & 2) == 0) {
+        skel->matrices = FUN_002bd178(count << 6);
+    } else {
+        skel->matrices = NULL;
+    }
+    skel->nodeInfo = (UnkSkelNodeInfo*)FUN_002bd178(count << 3);
+
+    UnkSkelTransform* xform = skel->transforms;
+    for (s32 i = 0; i < count; i++) {
+        skel->nodeInfo[i].unk04 = 0;
+        if (arr1 != NULL) {
+            skel->nodeInfo[i].unk00 = (u8)arr1[i];
+        }
+        skel->nodeInfo[i].unk01 = (u8)i;
+        if (arr2 != NULL) {
+            skel->nodeInfo[i].unk02 = (u8)arr2[i];
+        }
+        xform->unk00 = 0;
+        xform->unk04 = 0;
+        xform->unk08 = 0;
+        xform->qW = 1.0f;
+        xform->posZ = 0.0f;
+        xform->posY = 0.0f;
+        xform->posX = 0.0f;
+        xform++;
+    }
+    return skel;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e670);
+#endif
 
 void* FUN_0024e7b8(u32 a, s32 b, s32 c, f32 d) {
     u8* ptr = (u8*)FUN_002bd178(b * 0x24 + 0x14);
