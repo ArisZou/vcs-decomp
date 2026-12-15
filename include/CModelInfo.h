@@ -38,6 +38,8 @@ struct CVehicleModelInfo {
     u8 padD0[0x84];             // 0xD0..0x153
     f32 m_bikeSteerAngle;       // 0x154
 
+    void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
+
     inline const CVectorPad& GetFrontSeatPosn() const {
         if (m_vehicleType == 1 || m_vehicleType == 2) {
             return m_positions[0];

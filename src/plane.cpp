@@ -1,6 +1,8 @@
 #include "common.h"
 #include "CPlane.h"
 #include "CModelInfo.h"
+#include "CTimer.h"
+#include "CPool.h"
 
 extern f32 D_004CD110;
 extern s32 D_004CD10C;
@@ -444,8 +446,17 @@ INCLUDE_ASM("asm/nonmatchings/plane", func_003F5B40);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f6418);
 
+#ifdef NON_MATCHING
+void CPlane::Render(void) {
+    m_nSetPieceExtendedRangeTime = CTimer::GetTimeInMilliseconds() + 3000;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    mi->SetVehicleColour(m_aColIndices1, m_aColIndices2);
+    CEntity::Render();
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8058);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F80D0);
@@ -490,8 +501,22 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8880);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f88b8);
 
+#ifdef NON_MATCHING
+extern "C" s32 FUN_003f8c40(void) {
+    CPool* pool = CPools::GetVehiclePool();
+    s32 count = 0;
+    for (s32 i = pool->GetSize() - 1; i != -1; i--) {
+        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+        if (veh != NULL && (veh->m_vehType == 4 || veh->m_vehType == 5)) {
+            count++;
+        }
+    }
+    return count;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8c40);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8ce0);
@@ -596,8 +621,43 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9e50);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9E90);
 
+#ifdef NON_MATCHING
+static inline void RslMatrixSetColumn(f32 x, f32 y, f32 z, f32 w, CMatrix* mat, s32 col) {
+    switch (col) {
+    case 1:
+        mat->right.x = x;
+        mat->up.x = y;
+        mat->at.x = z;
+        mat->pos.x = w;
+        break;
+    case 2:
+        mat->right.y = x;
+        mat->up.y = y;
+        mat->at.y = z;
+        mat->pos.y = w;
+        break;
+    case 3:
+        mat->right.z = x;
+        mat->up.z = y;
+        mat->at.z = z;
+        mat->pos.z = w;
+        break;
+    case 4:
+        mat->right.pad = x;
+        mat->up.pad = y;
+        mat->at.pad = z;
+        mat->pos.pad = w;
+        break;
+    }
+}
+
+extern "C" void FUN_003f9ea0(f32 x, f32 y, f32 z, f32 w, void* mat, s32 col) {
+    RslMatrixSetColumn(x, y, z, w, (CMatrix*)mat, col);
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9ea0);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/plane", func_003F9F28);

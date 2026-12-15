@@ -104,7 +104,10 @@ public:
     f32 m_fGasPedalAudio;           // 0x178
     u8 m_pad17C[0x04];              // 0x17C..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F
-    u8 m_pad220[0x0E];              // 0x220..0x22D
+    u8 m_pad220[0x04];              // 0x220..0x223
+    u8 m_aColIndices1[4];           // 0x224..0x227
+    u8 m_aColIndices2[4];           // 0x228..0x22B
+    u8 m_pad22C[0x02];              // 0x22C..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
     u8 m_pad230[0x03];              // 0x230..0x232
     u8 m_nGettingInDoorFlags;       // 0x233
@@ -146,7 +149,8 @@ public:
     };
     f32 m_fEngineEnergy;            // 0x280
     f32 m_fChangeGearTime;          // 0x284
-    u8 m_pad288[0x0C];              // 0x288..0x293
+    u32 m_nSetPieceExtendedRangeTime; // 0x288
+    u8 m_pad28C[0x08];              // 0x28C..0x293
     CEntity* m_pBlowUpEntity;       // 0x294
     u8 m_pad298[0x08];              // 0x298..0x29F
     s32 m_nCreatedBy;               // 0x2A0

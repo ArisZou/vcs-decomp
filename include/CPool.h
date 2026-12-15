@@ -16,15 +16,23 @@ struct CPool {
             return NULL;
         return (T*)((u8*)m_pSlots + i * sizeof(T));
     }
+
+    inline void* GetSlotRaw(s32 i, s32 stride) const {
+        if (i < 0 || i >= m_nSize || (m_byteMap[i] & 0x80))
+            return NULL;
+        return (u8*)m_pSlots + i * stride;
+    }
 };
 
 class CPools {
 public:
     static CPool* ms_pPedPool __asm__("D_00487A94");
+    static CPool* ms_pVehiclePool __asm__("D_00487A98");
     static CPool* ms_pBuildingPool __asm__("D_00487A9C");
     static CPool* ms_pTreadablePool __asm__("D_00487AA0");
 
     static inline CPool* GetPedPool() { return ms_pPedPool; }
+    static inline CPool* GetVehiclePool() { return ms_pVehiclePool; }
     static inline CPool* GetBuildingPool() { return ms_pBuildingPool; }
     static inline CPool* GetTreadablePool() { return ms_pTreadablePool; }
 };

@@ -15,6 +15,7 @@ public:
 
     void Destroy(s32 inChrg) __asm__("FUN_003f5090");
     void ProcessFlyingCarStuff(void) __asm__("func_003F5B40");
+    void Render(void) __asm__("FUN_003f8058");
     void SetGearUp(void) __asm__("FUN_003f8830");
     void SetGearDown(void) __asm__("FUN_003f8880");
 };
