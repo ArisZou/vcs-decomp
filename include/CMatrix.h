@@ -144,4 +144,12 @@ inline CVectorPad Multiply3x3(const CMatrix& mat, const CVectorPad& v) {
     );
 }
 
+inline CVectorPad operator*(const CMatrix& mat, const CVector& v) {
+    return CVectorPad(
+        mat.right.x * v.x + mat.up.x * v.y + mat.at.x * v.z + mat.pos.x,
+        mat.right.y * v.x + mat.up.y * v.y + mat.at.y * v.z + mat.pos.y,
+        mat.right.z * v.x + mat.up.z * v.y + mat.at.z * v.z + mat.pos.z
+    );
+}
+
 #endif /* CMATRIX_H */

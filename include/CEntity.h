@@ -39,6 +39,7 @@ public:
     void UpdateRwFrame() __asm__("FUN_003c3208");
     void UpdateRpHAnim() __asm__("FUN_003c3250");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
+    void ProcessLightsForEntity(void) __asm__("FUN_0032e750");
 
     inline void Teleport(const CVectorPad& pos) {
         void** vtbl = (void**)m_vtable;

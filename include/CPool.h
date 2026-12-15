@@ -9,6 +9,8 @@ struct CPool {
     s32 m_nSize;        // 0x08
     s32 m_nFirstFree;   // 0x0C
 
+    inline s32 GetSize() const { return m_nSize; }
+
     template <class T> T* GetSlot(s32 i) {
         if (i < 0 || i >= m_nSize || (m_byteMap[i] & 0x80))
             return NULL;
@@ -16,10 +18,22 @@ struct CPool {
     }
 };
 
+class CPools {
+public:
+    static CPool* ms_pBuildingPool __asm__("D_00487A9C");
+    static CPool* ms_pTreadablePool __asm__("D_00487AA0");
+
+    static inline CPool* GetBuildingPool() { return ms_pBuildingPool; }
+    static inline CPool* GetTreadablePool() { return ms_pTreadablePool; }
+};
+
 extern "C" {
     void* FUN_0047e858(CPool* pool);
     void FUN_0047e8f0(CPool* pool, void* item);
     s32 FUN_0047e938(CPool* pool, void* item);
+    void DeleteBuildingPoolSlot(CPool* pool, void* ptr) __asm__("FUN_0047aff8");
+    s32 GetBuildingPoolIndex(CPool* pool, void* ptr) __asm__("FUN_00477828");
+    s32 GetTreadablePoolIndex(CPool* pool, void* ptr) __asm__("FUN_0047b040");
 }
 
 #endif /* CPOOL_H */

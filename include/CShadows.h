@@ -77,10 +77,26 @@ struct CPermanentShadow {
     u8 m_nPad3A[6];          // 0x3A..0x3F
 };
 
+enum eShadowType {
+    SHADOWTYPE_NONE = 0,
+    SHADOWTYPE_DARK,
+    SHADOWTYPE_ADDITIVE,
+    SHADOWTYPE_INVCOLOR
+};
+
 struct CShadowPolyVert {
     f32 u;                   // 0x00
     f32 v;                   // 0x04
     CVector pos;             // 0x08..0x13
+};
+
+class CShadows {
+public:
+    static s32 StoreStaticShadow(u32 id, u8 type, void* texture, const CVectorPad* pos,
+        f32 frontX, f32 frontY, f32 sideX, f32 sideY,
+        s16 intensity, u8 red, u8 green, u8 blue,
+        f32 zDist, f32 scale, f32 drawDist, f32 unk8,
+        s32 temp, f32 upDist, f32 unk19) __asm__("FUN_003899b0");
 };
 
 #endif

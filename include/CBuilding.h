@@ -6,13 +6,19 @@
 class CBuilding : public CEntity {
 public:
     CBuilding() __asm__("FUN_0032e578");
+    static void operator delete(void* ptr) __asm__("FUN_0032e638");
     void ReplaceWithNewModel(s32 modelIndex) __asm__("FUN_0032e660");
+
+    inline bool GetIsATreadable() {
+        void** vtbl = (void**)m_vtable;
+        return ((bool (*)(CBuilding*))vtbl[24])(this);
+    }
 };
+
+bool IsBuildingPointerValid(CBuilding* pBuilding) __asm__("FUN_0032e6b8");
 
 extern "C" {
     void FUN_0032e5d8(CBuilding* self, s32 inChrg);
-    void FUN_0032e638(void* ptr);
-    bool FUN_0032e6b8(CBuilding* pBuilding);
 }
 
 #endif /* CBUILDING_H */

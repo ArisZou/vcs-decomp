@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "CVector.h"
+#include "C2dEffect.h"
 
 struct CColModel;
 
@@ -22,6 +23,8 @@ struct CBaseModelInfo {
     void** vtable;   // 0x24
 
     inline CColModel* GetColModel() { return (CColModel*)m_pColModel; }
+    inline u8 GetNum2dEffects() const { return m_num2dEffects; }
+    inline C2dEffect* Get2dEffect(s32 index) const;
     void RemoveRef() __asm__("FUN_001ceb28");
 };
 
@@ -58,6 +61,10 @@ public:
 
     static CBaseModelInfo* GetModelInfo(const char* name, s32* id) __asm__("FUN_001a7c50");
     static CBaseModelInfo* GetModelInfoFromHashKey(u32 hashKey, s32* id) __asm__("FUN_001a7ce8");
+    static inline CBaseModelInfo* GetModelInfo(s32 id) {
+        return (id < ms_numModelInfos) ? ms_modelInfoPtrs[id] : NULL;
+    }
+    static C2dEffect* Get2dEffectStore(void) __asm__("FUN_00476898");
     static void Load2dEffects(u32 numEffects, void* effects) __asm__("FUN_001a7d50");
     static void ReInit2dEffects(void) __asm__("FUN_001a7d60");
     static u8 IsBoatModel(s32 id) __asm__("FUN_001a7d68");
@@ -69,5 +76,12 @@ public:
     static u8 IsPlaneModel(s32 id) __asm__("FUN_001a8100");
     static void Load(u32 numModelInfos, CBaseModelInfo** modelInfos) __asm__("FUN_001a8198");
 };
+
+inline C2dEffect* CBaseModelInfo::Get2dEffect(s32 index) const {
+    if (m_2dEffectsID >= 0) {
+        return &CModelInfo::Get2dEffectStore()[m_2dEffectsID + index];
+    }
+    return NULL;
+}
 
 #endif

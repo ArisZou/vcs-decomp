@@ -260,6 +260,7 @@ struct CCamera {
     u8 m_pad0BC8[0xBD8 - 0xBC8];
     CMBlur m_Blur;                              // 0xBD8..0xC0F
 
+    inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     void Process(void);
     void StartTransition(s16 newMode);
     bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");
@@ -267,6 +268,7 @@ struct CCamera {
 
 extern "C" {
     extern CCamera D_006F44D0;
+    extern CCamera TheCamera __asm__("D_006F44D0");
 }
 
 #endif /* CCAMERA_H */

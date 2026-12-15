@@ -47,6 +47,34 @@ public:
         SUN_CORE = 1,
         SUN_CORONA = 2
     };
+    enum {
+        TYPE_STAR = 0,
+        TYPE_NORMAL,
+        TYPE_MOON,
+        TYPE_REFLECT,
+        TYPE_HEADLIGHT,
+        TYPE_HEX,
+        TYPE_CIRCLE,
+        TYPE_RING,
+        TYPE_STREAK
+    };
+    enum {
+        FLARE_NONE = 0,
+        FLARE_SUN,
+        FLARE_HEADLIGHTS
+    };
+    enum {
+        REFLECTION_OFF = 0,
+        REFLECTION_ON
+    };
+    enum {
+        LOSCHECK_OFF = 0,
+        LOSCHECK_ON
+    };
+    enum {
+        STREAK_OFF = 0,
+        STREAK_ON
+    };
 
     static void Init();
     static void Update();
@@ -56,11 +84,11 @@ public:
     static void RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
         u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
-        s32 useNearDist, f32 nearDist, void* pAttachedTo);
+        s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd10");
     static void RegisterCorona(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
         const CVectorPad& coors, f32 size, f32 drawDist, void* tex,
         u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak, f32 someAngle,
-        s32 useNearDist, f32 nearDist, void* pAttachedTo);
+        s32 useNearDist, f32 nearDist, void* pAttachedTo) __asm__("FUN_0027dd80");
     static void UpdateCoronaCoors(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle);
     static void DoSunAndMoon();
 };

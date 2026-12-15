@@ -73,10 +73,20 @@ public:
             u64 m_bIsBIGBuilding : 1; // 0x48 bit 23
             u64 m_nPad24_63 : 40;
         };
+        struct {
+            u64 m_nPad0_18 : 19;
+            u64 m_bIsVisible : 1;     // 0x48 bit 19 (alias of m_bUsesCollision)
+            u64 m_nPad20_24 : 5;
+            u64 m_bRenderDamaged : 1; // 0x48 bit 25 (alias of m_bFlag25)
+            u64 m_nPad26_37 : 12;
+            u64 m_bDoNotRender : 1;   // 0x48 bit 38 (alias of m_bFlag38)
+            u64 m_nPad39_63 : 25;
+        };
         u64 m_nFlags;            // 0x48 raw entity flags
     };
 
     CPlaceable() __asm__("FUN_003a6070");
+    inline const CMatrix& GetMatrix() const { return m_matrix; }
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
     inline const CVectorPad& GetRight() const { return m_matrix.right; }

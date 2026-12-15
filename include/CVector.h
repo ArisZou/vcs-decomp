@@ -68,6 +68,18 @@ struct CVectorPad {
             z *= inv;
         }
     }
+    inline CVectorPad& operator+=(const CVectorPad& other) {
+        x += other.x;
+        y += other.y;
+        z += other.z;
+        return *this;
+    }
+    inline CVectorPad& operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        return *this;
+    }
 };
 
 inline CVectorPad CrossProduct(const CVectorPad& a, const CVectorPad& b) {

@@ -135,6 +135,16 @@ struct CTimeCycle {
     s32 m_nExtraColour;               // 0x3370
     s32 m_bExtraColourOn;             // 0x3374
     f32 m_fExtraColourInter;          // 0x3378
+
+    inline const CVectorPad& GetSunDirection() const { return m_vecDir[m_nCurrentStoredValue]; }
+    inline s32 GetSunCoreRed() const { return m_nCurrentSunCoreRed; }
+    inline s32 GetSunCoreGreen() const { return m_nCurrentSunCoreGreen; }
+    inline s32 GetSunCoreBlue() const { return m_nCurrentSunCoreBlue; }
+    inline f32 GetSpriteBrightness() const { return m_fCurrentSpriteBrightness; }
 };
+
+extern "C" {
+    extern CTimeCycle* gTimeCycle __asm__("D_00486838");
+}
 
 #endif /* CTIMECYCLE_H */
