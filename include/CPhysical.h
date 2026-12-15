@@ -29,7 +29,9 @@ public:
     union {
         u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags + movingListNode? check!)
         struct {
-            u64 m_nPhysicalFlagsPad0_39 : 40;
+            u64 m_nPhysicalFlagsPad0_33 : 34;
+            u64 m_bInfiniteMass : 1;            // 0xE8 bit 34
+            u64 m_nPhysicalFlagsPad35_39 : 5;
             u64 m_bIsInWater : 1;               // 0xE8 bit 40
             u64 m_nPhysicalFlagsPad41_46 : 6;
             u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47

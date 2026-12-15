@@ -3,6 +3,7 @@
 #include "CWorld.h"
 #include "CPed.h"
 #include "CModelInfo.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -58,6 +59,15 @@ extern "C" {
     void FUN_0039ec18(void* atomic);
     void FUN_003eee30(void* veh, void* atomic, s32 alpha);
     f32 FUN_00449d60(f32 val);
+    void FUN_001e9040(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, s32 b, s32 c, s32 d, s32 e);
+    void FUN_001e9078(f32 size, s32 type, const CVectorPad* pos, const CVectorPad* vel, s32 a, u32* col, s32 rot, s32 ang, s32 frame);
+    u32 FUN_00408058(void);
+    s64 FUN_00443bc8(u32 a, s32 b);
+    s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 bTouchingWater);
+    s32 FUN_002b8ed0(CAutomobile* self, CColModel* col1, CEntity* ent, CColModel* col2, CColPoint* colpoints, CColPoint* wheelColPoints, f32* wheelSuspHeights);
+    void FUN_0036d480(CEntity* target, CEntity** ref);
+    void FUN_0034a930(CEntity* self, CEntity* other);
+    CVectorPad* FUN_0024a238(void);
 }
 
 extern s32 D_0048A154;
@@ -70,6 +80,7 @@ extern u32 D_004CD154;
 extern f32 D_00481a5c;
 extern u8 D_004CD128;
 extern void* D_004E4910[];
+extern u8 D_004E4920[];
 extern u32 D_004de298;
 extern void* D_004de290;
 struct UnkDE250 {
@@ -416,7 +427,65 @@ extern "C" s32 func_00136808(CAutomobile* self) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+static inline f32 GetRandomNumberInRange(f32 min, f32 max) {
+    return min + (max - min) * FUN_004080b8();
+}
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos) {
+    if (!GetIsOnScreen()) {
+        return;
+    }
+
+    s32 n = (s32)amount;
+    FUN_0024a238();
+
+    s32 numSparks = ((n / 20) + 4) & 0x1F;
+    for (s32 i = 0; i < numSparks; i++) {
+        CVectorPad vel;
+        vel.x = GetRandomNumberInRange(-0.1f, 0.1f);
+        vel.y = GetRandomNumberInRange(-0.1f, 0.1f);
+        vel.z = 0.006f;
+        FUN_001e9040(0.0f, 1, pos, &vel, 0, 0, 0, 0, 0);
+    }
+
+    s32 numDust = (n / 20) + 2;
+    if (numDust > 15) {
+        numDust = 15;
+    }
+    for (s32 i = 0; i < numDust; i++) {
+        CVectorPad dustPos;
+        dustPos.x = pos->x + GetRandomNumberInRange(-1.2f, 1.2f);
+        dustPos.y = pos->y + GetRandomNumberInRange(-1.2f, 1.2f);
+        dustPos.z = pos->z;
+        CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+        FUN_001e9040(0.5f, 0x3D, &dustPos, &zeroVel, 0, 0, 0, 0, 0);
+    }
+
+    u32 col = m_nColIndices1_32;
+    s32 numDebris = (n / 50) + 1;
+    if (numDebris > 10) {
+        numDebris = 10;
+    }
+    for (s32 i = 0; i < numDebris; i++) {
+        CVectorPad debrisVel;
+        debrisVel.x = GetRandomNumberInRange(-0.25f, 0.25f);
+        debrisVel.y = GetRandomNumberInRange(-0.25f, 0.25f);
+        debrisVel.z = GetRandomNumberInRange(0.1f, 0.25f);
+        s32 frame = (s32)((FUN_00443bc8(FUN_00408058(), 4) << 1) >> 32);
+        s32 rot = (s32)((FUN_00443bc8(FUN_00408058(), 0x50) << 1) >> 32) - 0x28;
+        f32 size = GetRandomNumberInRange(0.02f, 0.08f);
+        FUN_001e9078(size, 0x3E, pos, &debrisVel, 0, &col, rot, 0, frame);
+    }
+}
+
+extern "C" void FUN_00136868(f32 amount, CAutomobile* self, const CVectorPad* pos) {
+    self->dmgDrawCarCollidingParticles(amount, pos);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136868);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136c10);
 
@@ -748,7 +817,74 @@ void CAutomobile::Render(void) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c308);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CAutomobile::ProcessEntityCollision(CEntity* ent, CColPoint* colpoints) {
+    if (m_nEntityStatus != 2) {
+        m_bVehicleColProcessed = 1;
+    }
+
+    CColModel* colModel;
+    if ((s64)m_nFlags260 < 0) {
+        colModel = (CColModel*)(D_004E4920 + (u32)D_004CD128 * sizeof(CPlayerInfo));
+    } else {
+        colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    }
+
+    f32 prevRatios[4];
+    for (s32 i = 0; i < 4; i++) {
+        prevRatios[i] = m_aWheelSuspHeights[i];
+    }
+
+    s32 numWheelCollisions = 0;
+    if ((m_nPhysicalFlags & 0x500000000000ULL) != 0 || ent->IsPed() ||
+        (m_nModelIndex == -0x3B6 && ent->IsVehicle())) {
+        colModel->m_nNumLines = 0;
+    }
+
+    s32 numCollisions = FUN_002b8ed0(
+        this, colModel, ent,
+        CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel(),
+        colpoints, m_aWheelColPoints, m_aWheelSuspHeights);
+
+    if (colModel->m_nNumLines == 0) {
+        colModel->m_nNumLines = 4;
+    } else {
+        for (s32 i = 0; i < 4; i++) {
+            if (m_aWheelSuspHeights[i] < 1.0f && m_aWheelSuspHeights[i] < prevRatios[i]) {
+                numWheelCollisions++;
+                if (ent->IsVehicle() || ent->IsObject()) {
+                    m_aGroundPhysical[i] = ent;
+                    if (ent != NULL) {
+                        FUN_0036d480(ent, &m_aGroundPhysical[i]);
+                    }
+                    m_aGroundOffset[i] = m_aWheelColPoints[i].m_vecPosition - ent->m_matrix.pos;
+                }
+                m_nSurfaceTouched = m_aWheelColPoints[i].m_nSurfaceTypeB;
+                if (ent->IsBuilding()) {
+                    m_pCurGroundEntity = ent;
+                }
+            }
+        }
+    }
+
+    if (numCollisions > 0 || numWheelCollisions > 0) {
+        FUN_0034a930(this, ent);
+        if (!ent->IsBuilding()) {
+            FUN_0034a930(ent, this);
+        }
+        if (numCollisions > 0) {
+            if (ent->IsBuilding() || (ent->IsObject() && ((CPhysical*)ent)->m_bInfiniteMass)) {
+                m_bHasHitWall = 1;
+            }
+        }
+    }
+
+    return numCollisions;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ca80);
 
@@ -767,10 +903,6 @@ extern "C" void func_0014D760(CAutomobile* self, u32 val) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d788);
 
 #ifdef NON_MATCHING
-static inline f32 GetRandomNumberInRange(f32 min, f32 max) {
-    return min + (max - min) * FUN_004080b8();
-}
-
 static inline CVector VecScale(const CVectorPad& v, f32 s) {
     CVector r;
     r.x = v.x * s;
@@ -1362,8 +1494,48 @@ extern "C" void FUN_00152908(CAutomobile* self) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::DoHoverSuspensionRatios(void) {
+    if (m_matrix.at.z < 0.1f) {
+        return;
+    }
+
+    CColModel* colModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+    CColLine* lines = colModel->GetLines();
+
+    for (s32 i = 0; i < 4; i++) {
+        CVectorPad upper = m_matrix * lines[i].m_vecStart;
+        CVectorPad lower = m_matrix * lines[i].m_vecEnd;
+        f32 z = (m_aWheelSuspHeights[i] < 1.0f) ? m_aWheelColPoints[i].m_vecPosition.z : -100.0f;
+        f32 waterZ;
+        if (FUN_0026ee50(lower.x, lower.y, lower.z, &waterZ, 0) != 0 &&
+            waterZ > z && lower.z - 1.0f < waterZ) {
+            if (lower.z < waterZ) {
+                if (upper.z < waterZ) {
+                    m_aWheelSuspHeights[i] = 0.0f;
+                } else {
+                    m_aWheelSuspHeights[i] = (upper.z - waterZ) / (upper.z - lower.z);
+                }
+            } else {
+                m_aWheelSuspHeights[i] = 0.99999f;
+            }
+            m_aWheelColPoints[i].m_vecPosition.x = (lower.x - upper.x) * m_aWheelSuspHeights[i] + upper.x;
+            m_aWheelColPoints[i].m_vecPosition.y = (lower.y - upper.y) * m_aWheelSuspHeights[i] + upper.y;
+            m_aWheelColPoints[i].m_vecPosition.z = waterZ;
+            m_aWheelColPoints[i].m_vecNormal = CVectorPad(0.0f, 0.0f, 1.0f);
+            m_aWheelColPoints[i].m_nSurfaceTypeB = 0x13;
+        }
+    }
+}
+
+extern "C" void FUN_00152a60(CAutomobile* self) {
+    self->DoHoverSuspensionRatios();
+}
+#else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152a60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
 

@@ -87,7 +87,10 @@ struct CColModel {
     u16 m_nNumBoxes;                     // 0x30..0x31
     u16 m_nNumTriangles;                 // 0x32..0x33
     u8 m_nNumSpheres;                    // 0x34
-    u8 m_nLevel;                         // 0x35
+    union {
+        u8 m_nLevel;                     // 0x35
+        u8 m_nNumLines;                  // 0x35
+    };
     u8 m_nNumSubBoxes;                   // 0x36
     u8 m_nFlags;                         // 0x37
     CColSphere* m_pSpheres;              // 0x38..0x3B
@@ -97,6 +100,8 @@ struct CColModel {
     s16* m_pVertices;                    // 0x48..0x4B
     CColTriangle* m_pTriangles;          // 0x4C..0x4F
     CColTrianglePlane* m_pTrianglePlanes;// 0x50..0x53
+
+    inline CColLine* GetLines() { return (CColLine*)m_pLines; }
 };
 
 class CCollision {

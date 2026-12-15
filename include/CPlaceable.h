@@ -78,7 +78,9 @@ public:
             u64 m_bIsVisible : 1;     // 0x48 bit 19 (alias of m_bUsesCollision)
             u64 m_nPad20_24 : 5;
             u64 m_bRenderDamaged : 1; // 0x48 bit 25 (alias of m_bFlag25)
-            u64 m_nPad26_37 : 12;
+            u64 m_nPad26_32 : 7;
+            u64 m_bHasHitWall : 1;    // 0x48 bit 33 (alias of m_bFlag33)
+            u64 m_nPad34_37 : 4;
             u64 m_bDoNotRender : 1;   // 0x48 bit 38 (alias of m_bFlag38)
             u64 m_nPad39_63 : 25;
         };

@@ -60,6 +60,7 @@ public:
     inline bool IsBuilding() const { return m_bFlag1 && !m_bFlag2 && !m_bFlag3; }
     inline bool IsVehicle() const { return (m_nFlags & 0xE) == 4; }
     inline bool IsPed() const { return (m_nFlags & 0xE) == 6; }
+    inline bool IsObject() const { return (m_nFlags & 0xE) == 8; }
     inline bool IsDummy() const { return (m_nFlags & 0xE) == 10; }
 
     CEntity() __asm__("FUN_003c22e0");

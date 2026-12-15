@@ -114,7 +114,10 @@ public:
     u8 m_pad17C[0x04];              // 0x17C..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F
     u32 m_nUnk220;                  // 0x220..0x223
-    u8 m_aColIndices1[4];           // 0x224..0x227
+    union {
+        u8 m_aColIndices1[4];       // 0x224..0x227
+        u32 m_nColIndices1_32;      // 0x224..0x227
+    };
     u8 m_aColIndices2[4];           // 0x228..0x22B
     u8 m_pad22C[0x02];              // 0x22C..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
@@ -146,7 +149,7 @@ public:
             u64 m_bUnk45 : 1;        // 0x260 bit 45
             u64 m_nFlags260Pad46_61 : 16;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
-            u64 m_nFlags260Pad63 : 1;
+            u64 m_bUsingSpecialColModel : 1; // 0x260 bit 63
         };
     };
     union {
@@ -156,6 +159,11 @@ public:
             s8 m_nGettingInFlags;   // 0x26C
             u8 m_nGettingOutFlags;  // 0x26D
             u16 m_nUnk26E;          // 0x26E..0x26F
+        };
+        struct {
+            u64 m_nFlags268Pad0_3 : 4;
+            u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
+            u64 m_nFlags268Pad5_63 : 59;
         };
     };
     u8 m_pad270[3];                 // 0x270..0x272
@@ -245,7 +253,10 @@ public:
     f32 m_fGasPedalAudio;           // 0x754
     f32 m_aRandom[6];               // 0x758..0x76F
     u32 m_nUnk770;                  // 0x770
-    u32 m_aUnk774[4];               // 0x774..0x783
+    union {
+        u32 m_aUnk774[4];           // 0x774..0x783
+        CEntity* m_aGroundPhysical[4]; // 0x774..0x783
+    };
     u8 m_pad784[0x0C];              // 0x784..0x78F
     CVectorPad m_aGroundOffset[4];  // 0x790..0x7CF
     u32 m_nUnk7D0;                  // 0x7D0
@@ -293,6 +304,9 @@ public:
     void PopBoot(void);
     void CloseBoot(void);
     void CloseBonnet(void);
+    void dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos);
+    s32 ProcessEntityCollision(CEntity* ent, CColPoint* colpoints);
+    void DoHoverSuspensionRatios(void);
 }; // 0x820 bytes
 
 enum eDoors {
