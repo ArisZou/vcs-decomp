@@ -24,7 +24,9 @@ extern "C" {
     extern s32 D_00488318;
     extern u32 D_004882DC;
     extern u64 D_004882E0[];
+    extern u64 D_004882E8;
     extern u64 D_004882F0[];
+    extern u64 D_004882F8;
     extern s32 D_004882D4;
     extern Timer2VUState* D_004882D8;
     extern Timer2FlagPair D_004B4C08;
@@ -53,9 +55,21 @@ extern "C" {
     extern f32 D_00742AC0[4];
     extern u64 D_00742B50[2];
     extern u8 D_004947B0[];
+    extern u8 D_004947F0[];
+    extern u8 D_00494830[];
+    extern u8 D_00494870[];
+    extern u8 D_004949B0[];
     extern u8 D_00494A70[];
+    extern u8 D_00494AC0[];
+    extern u8 D_00494B60[];
+    extern u8 D_00494BC0[];
     extern Timer2Pair32 D_00742B30[2];
     extern Timer2Pair32 D_00742B40[2];
+    extern u8 D_002AC310[];
+    extern u8 D_002AC380[];
+    extern u8 D_002AC4D8[];
+    extern u8 D_002AC548[];
+    extern u8 D_002AC5A8[];
     extern u8 D_002AC820[];
     extern u8 D_002AC878[];
     extern u8 func_002AC130[];
@@ -162,6 +176,7 @@ extern "C" {
     extern CMatrix D_00520920;
     extern CMatrix D_00520960;
     extern Timer2Vec4 D_005209A0[6];
+    extern Timer2Vec4 D_00520990;
     extern u8 D_00520A00[];
     extern CMatrix D_00520A80;
     extern Timer2Vec4 D_00520AC0;
@@ -206,6 +221,9 @@ extern "C" {
     extern u8 D_002D2590[];
     void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const void* rect);
     void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
+    s32 FUN_001cfae0(Timer2SlotLayout* out, s32 slotInfo, u32 mask, s32 flag);
+    void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags);
+    void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask);
 }
 
 #ifdef NON_MATCHING
@@ -720,7 +738,160 @@ void FUN_002f6268(s32 idx, u32 mask, s32 enable) {
 }
 __asm__("nop\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags) {
+    u64 key = ((u64)(u32)psm << 56) |
+              ((u64)(mipCount & 0xFF) << 48) |
+              ((u64)(logh & 0xFF) << 40) |
+              ((u64)(logw & 0xFF) << 32) |
+              (u64)(u32)data;
+    if (tcc != 0) {
+        key |= 0x80000000ULL;
+    }
+    if (key == D_00742B50[idx]) {
+        return;
+    }
+    D_00742B50[idx] = key;
+    if (data == NULL) {
+        return;
+    }
+
+    u32 bpp = 0;
+    switch (psm) {
+    case 0:
+        bpp = 0x20;
+        break;
+    case 1:
+        bpp = 0x18;
+        break;
+    case 2:
+    case 10:
+        bpp = 0x10;
+        break;
+    case 0x13:
+    case 0x1B:
+        bpp = 8;
+        break;
+    case 0x14:
+    case 0x24:
+    case 0x2C:
+        bpp = 4;
+        break;
+    }
+
+    u64* pkt0 = NULL;
+    u64* pkt1 = NULL;
+    if (D_00488318 == 0) {
+        u32 size = mipCount << 7;
+        u64* cur = (u64*)D_00520F90.unk18;
+        if (FUN_00478628(&D_00520F90) >= size) {
+            D_00520F90.unk18 += size;
+            pkt0 = cur;
+        }
+    } else {
+        u32 size = mipCount << 5;
+        u64* cur = (u64*)D_00520F90.unk18;
+        if (FUN_00478628(&D_00520F90) >= size) {
+            D_00520F90.unk18 += size;
+            pkt1 = cur;
+        }
+    }
+
+    u32 mipTbp[8];
+    u32 mipTbw[8];
+    u32 tbp = D_00742B30[idx].f00;
+    u32 curW = logw;
+    u32 curH = logh;
+    u8* mipData = data;
+    for (u32 i = 0; i < mipCount; i++) {
+        mipTbp[i] = tbp;
+        u32 bits = bpp << ((curW + curH) & 0x1F);
+        u32 bytes = bits >> 3;
+        s32 uploadPsm = psm;
+        u32 uploadW = curW;
+        u32 uploadH = curH;
+        u32 nextW = curW - 1;
+        u32 nextH = curH - 1;
+        if ((flags & 1) != 0) {
+            if (psm == 0x13) {
+                uploadPsm = 0;
+                uploadW = nextW;
+                uploadH = nextH;
+            }
+            if (psm == 0x14) {
+                uploadPsm = 2;
+                uploadW--;
+                uploadH--;
+            }
+        }
+        flags >>= 1;
+        if (D_00488318 == 0) {
+            FUN_00266608(pkt0, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
+        } else {
+            FUN_003298d8(pkt1, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
+        }
+        mipTbw[i] = (curW < 6) ? 0 : (curW - 6);
+        tbp = (tbp + (bytes >> 2) + 0x3F) & ~0x3F;
+        mipData += bytes;
+        if (curW != 0) {
+            curW = nextW;
+        }
+        if (curH != 0) {
+            curH = nextH;
+        }
+        pkt1 += 4;
+        pkt0 += 0x10;
+    }
+
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = 0x10000005ULL;
+    D_00520F90.unk18 = (u32)p;
+    *p++ = 0x5100000500000000ULL;
+    D_00520F90.unk18 = (u32)p;
+    u64* pkt2 = NULL;
+    if (FUN_00478628(&D_00520F90) >= 0x50) {
+        D_00520F90.unk18 = (u32)p + 0x50;
+        pkt2 = p;
+    }
+
+    pkt2[0] = 0x1000000000008004ULL;
+    pkt2[1] = 0xEULL;
+    pkt2[2] = (u64)(texa & 0xFF) << 32;
+    pkt2[3] = 0x3BULL;
+    pkt2[4] = ((u64)(u32)(1 << mipTbw[3]) << 54) |
+              ((u64)(mipTbp[3] >> 6) << 40) |
+              ((u64)(u32)(1 << mipTbw[2]) << 34) |
+              ((u64)(mipTbp[2] >> 6) << 20) |
+              ((u64)(u32)(1 << mipTbw[1]) << 14) |
+              (u64)(mipTbp[1] >> 6);
+    pkt2[5] = (u64)(u32)(idx + 0x34);
+    pkt2[6] = ((u64)(u32)(1 << mipTbw[6]) << 54) |
+              ((u64)(mipTbp[6] >> 6) << 40) |
+              ((u64)(u32)(1 << mipTbw[6]) << 34) |
+              ((u64)(mipTbp[5] >> 6) << 20) |
+              ((u64)(u32)(1 << mipTbw[4]) << 14) |
+              (u64)(mipTbp[4] >> 6);
+    pkt2[7] = (u64)(u32)(idx + 0x36);
+    pkt2[8] = 0x42ULL;
+    pkt2[9] = 0x3FULL;
+
+    u64 tex0 = ((u64)logh << 30) |
+               ((u64)logw << 26) |
+               ((u64)(u32)psm << 20) |
+               ((u64)(u32)(1 << mipTbw[0]) << 14) |
+               (u64)(D_00742B30[idx].f00 >> 6);
+    if (tcc != 0) {
+        tex0 |= 0x400000000ULL;
+    }
+    Timer2FlagPair dirtyFlags = D_004B4C08;
+    D_004882E0[idx] = (D_004882E0[idx] & 0xFFFFFFF800000000ULL) | tex0;
+    D_004882A0 |= dirtyFlags.f[idx];
+    FUN_0047a850(idx, mipCount);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f62b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1316,9 +1487,323 @@ void FUN_002f80a0(void* packet) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f80a0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f8250);
+#ifdef NON_MATCHING
+static inline void EmitIm3dAttr(u64*& pkt, u32 ptr, u32 offset, u32 batchVerts, u32 slotOff, u32 vifOp) {
+    u32 addr = ptr + offset * 0x10;
+    pkt[0] = ((u64)addr << 32) | 0x30000000ULL | (u64)batchVerts;
+    ((u32*)pkt)[2] = 0;
+    ((u32*)pkt)[3] = (batchVerts << 16) | slotOff | vifOp;
+    pkt += 2;
+}
 
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask) {
+    FUN_002f8710();
+    FlushGsRegQueue();
+
+    Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+    Timer2SlotLayout slotLayout;
+    FUN_001cfae0(&slotLayout, ctx->slotInfo, mask, 0);
+
+    u32 offset = 0;
+    u32 numBatches = 0;
+    while (offset != count) {
+        u32 next = offset + slotLayout.maxVerts;
+        offset = (next < count) ? (next - 2) : count;
+        numBatches++;
+    }
+
+    u32 qwPerBatch = 3;
+    for (u32 m = mask; m != 0; m >>= 1) {
+        qwPerBatch += (m & 1);
+    }
+
+    u32 totalQwords = qwPerBatch * numBatches + 3;
+    u64* cur = (u64*)D_00520F90.unk18;
+    u64* pkt = NULL;
+    if (FUN_00478628(&D_00520F90) >= totalQwords * 16) {
+        D_00520F90.unk18 += totalQwords * 16;
+        pkt = cur;
+    }
+
+    pkt[0] = 0x30000000ULL;
+    ((u32*)pkt)[2] = 0x20000000;
+    ((u32*)pkt)[3] = 0x40404040;
+    pkt[2] = 0x10000001ULL;
+    ((u32*)pkt)[6] = 0;
+    ((u32*)pkt)[7] = 0x30000000;
+    Timer2Vec4 zeroVec;
+    FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, &zeroVec);
+    *(Timer2Vec4*)(pkt + 4) = zeroVec;
+    pkt += 6;
+
+    offset = 0;
+    while (offset != count) {
+        u32 batchVerts = slotLayout.maxVerts;
+        u32 nextOffset = (offset + slotLayout.maxVerts) - 2;
+        if (offset + slotLayout.maxVerts >= count) {
+            batchVerts = count - offset;
+            nextOffset = count;
+        }
+
+        pkt[0] = 0x10000001ULL;
+        ((u32*)pkt)[2] = 0;
+        ((u32*)pkt)[3] = (slotLayout.slotOffsets[0] - 1) | 0x6C018000;
+        ((u32*)pkt)[4] = 0;
+        ((u32*)pkt)[5] = 0;
+        ((u32*)pkt)[6] = batchVerts;
+        ((u32*)pkt)[7] = batchVerts | 0x8000;
+        pkt += 4;
+
+        if ((mask & 0x01) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[0], offset, batchVerts, slotLayout.slotOffsets[0], 0x7C008000);
+        }
+        if ((mask & 0x02) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[1], offset, batchVerts, slotLayout.slotOffsets[1], 0x6C008000);
+        }
+        if ((mask & 0x04) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[3], offset, batchVerts, slotLayout.slotOffsets[2], 0x7C008000);
+        }
+        if ((mask & 0x08) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[2], offset, batchVerts, slotLayout.slotOffsets[3], 0x6C008000);
+        }
+        if ((mask & 0x10) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[4], offset, batchVerts, slotLayout.slotOffsets[4], 0x6C008000);
+        }
+        if ((mask & 0x20) != 0) {
+            EmitIm3dAttr(pkt, streams->stream[5], offset, batchVerts, slotLayout.slotOffsets[5], 0x6C008000);
+        }
+
+        pkt[0] = 0x10000000ULL;
+        ((u32*)pkt)[2] = 0;
+        ((u32*)pkt)[3] = 0x14000006;
+        pkt += 2;
+        offset = nextOffset;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f8250);
+#endif
+
+#ifdef NON_MATCHING
+static inline void EmitDmaCallFlushe(u32 addr) {
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = ((u64)addr << 32) | 0x50000000ULL;
+    D_00520F90.unk18 = (u32)p;
+    *p++ = 0x1000000000000000ULL;
+    D_00520F90.unk18 = (u32)p;
+}
+
+static inline u32 VuCodeOffset(const u8* sym) {
+    return ((u32)sym - (u32)func_002AC130) >> 3;
+}
+
+static inline u32 VuDataOffset(const u8* sym) {
+    return ((u32)sym - (u32)D_004947B0) >> 4;
+}
+
+static inline void QueueGsReg(u64 val, u64 reg) {
+    u32 idx = D_00488308;
+    D_00729510[idx].val = val;
+    D_00729510[idx].reg = reg;
+    D_00488308 = idx + 1;
+}
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f8710(void) {
+    if ((D_004882A0 & 0x1) != 0) {
+        EmitDmaCallFlushe((u32)D_004882A4 + 0x10);
+        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+        Timer2PluginNode* end = &ctx->pluginList;
+        Timer2PluginNode* node = end->next;
+        while (node != end) {
+            if (node->onContextChange != NULL) {
+                node->onContextChange(ctx, node->arg1, node->arg2);
+            }
+            node = node->next;
+        }
+    }
+
+    if ((D_004882A0 & 0x2) != 0) {
+        EmitDmaCallFlushe((u32)D_004882A8);
+    }
+
+    if ((D_004882A0 & 0x4) != 0) {
+        struct SlotHdr {
+            u64 q[6];
+        } __attribute__((packed));
+
+        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+        Timer2SlotLayout slotLayout;
+        FUN_001cfae0(&slotLayout, ctx->slotInfo, D_004882AC, D_004882B0);
+
+        u64* p = (u64*)D_00520F90.unk18;
+        *p++ = 0x10000003ULL;
+        D_00520F90.unk18 = (u32)p;
+        *p++ = 0x1000000000000000ULL;
+        D_00520F90.unk18 = (u32)p;
+
+        SlotHdr* dst = NULL;
+        if (FUN_00478628(&D_00520F90) >= 0x30) {
+            D_00520F90.unk18 += 0x30;
+            dst = (SlotHdr*)p;
+        }
+        *dst = *(SlotHdr*)&slotLayout;
+    }
+
+    if ((D_004882A0 & 0x1) != 0) {
+        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+        Timer2PluginNode* end = &ctx->pluginList;
+        Timer2PluginNode* node = end->next;
+        while (node != end) {
+            if (node->onPluginInit != NULL) {
+                node->onPluginInit(node->vuAddr, node->arg1, node->arg2);
+            }
+            node = node->next;
+        }
+    } else if ((D_004882A0 & 0x10) != 0) {
+        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+        Timer2PluginNode* end = &ctx->pluginList;
+        Timer2PluginNode* node = end->next;
+        while (node != end) {
+            if (node->onPluginUpdate != NULL) {
+                node->onPluginUpdate(node->vuAddr, node->arg1, node->arg2);
+            }
+            node = node->next;
+        }
+    }
+
+    if ((D_004882A0 & 0x11) != 0 && (D_004882A0 & 0x600) != 0x600) {
+        u32 w0 = 0;
+        u32 w1 = 0;
+        if ((D_004882A0 & 0x400) == 0) {
+            w0 = 0x14000000U | VuCodeOffset(D_002AC4D8);
+        }
+        if ((D_004882A0 & 0x200) == 0) {
+            w1 = 0x14000000U | VuCodeOffset(D_002AC380);
+        }
+        u64* p = (u64*)D_00520F90.unk18;
+        *p++ = 0x10000000ULL;
+        D_00520F90.unk18 = (u32)p;
+        *p++ = ((u64)w1 << 32) | (u64)w0;
+        D_00520F90.unk18 = (u32)p;
+    }
+
+    if ((D_004882A0 & 0x2000) != 0) {
+        u32** entry = (u32**)D_00742AB0[D_004CD57C];
+        u64* p = (u64*)D_00520F90.unk18;
+        p[0] = ((u64)(*entry[0]) << 32) | 0x50000000ULL;
+        p[1] = 0x10000000ULL;
+        p[2] = ((u64)(*entry[1]) << 32) | 0x50000000ULL;
+        p[3] = 0;
+        p[4] = ((u64)(*entry[2]) << 32) | 0x50000000ULL;
+        p[5] = 0;
+        D_00520F90.unk18 = (u32)(p + 6);
+    }
+
+    if ((D_004882A0 & 0x8) != 0) {
+        u64* p = (u64*)D_00520F90.unk18;
+        *p++ = 0x10000005ULL;
+        D_00520F90.unk18 = (u32)p;
+        *p++ = ((u64)(0x6C050000U | VuDataOffset(D_00494AC0)) << 32) | 0x10000000ULL;
+        D_00520F90.unk18 = (u32)p;
+
+        Timer2CtrlBlock* dst = NULL;
+        if (FUN_00478628(&D_00520F90) >= 0x50) {
+            D_00520F90.unk18 += 0x50;
+            dst = (Timer2CtrlBlock*)p;
+        }
+        *dst = D_00742AE0;
+    }
+
+    if ((D_004882A0 & 0x1000) != 0) {
+        u64* p = (u64*)D_00520F90.unk18;
+        p[0] = 0x10000000ULL;
+        p[1] = 0x10000000ULL;
+        p[2] = 0x10000005ULL;
+        p[3] = ((u64)(0x6C040000U | VuDataOffset(D_00494870)) << 32) | 0x01000101ULL;
+        *(CMatrix*)(p + 4) = D_00520920;
+        p[12] = (u64)(0x14000000U | VuCodeOffset(D_002AC5A8));
+        p[13] = 0;
+        p[14] = 0x10000001ULL;
+        p[15] = ((u64)(0x6C010000U | VuDataOffset(D_00494BC0)) << 32) | 0x10000000ULL;
+        *(Timer2Vec4*)(p + 16) = D_00520AC0;
+        D_00520F90.unk18 = (u32)(p + 18);
+    }
+
+    if ((D_004882A0 & 0x800) != 0) {
+        u64* p = (u64*)D_00520F90.unk18;
+        p[0] = 0x10000000ULL;
+        p[1] = 0x10000000ULL;
+        p[2] = 0x10000005ULL;
+        p[3] = ((u64)(0x6C040000U | VuDataOffset(D_00494830)) << 32) | 0x01000101ULL;
+        *(CMatrix*)(p + 4) = D_005208E0;
+        p[12] = (u64)(0x14000000U | VuCodeOffset(D_002AC5A8));
+        p[13] = 0;
+        p[14] = 0x10000006ULL;
+        p[15] = ((u64)(0x6C060000U | VuDataOffset(D_00494B60)) << 32);
+        D_00520F90.unk18 = (u32)(p + 16);
+
+        Timer2Vec4* dst = NULL;
+        if (FUN_00478628(&D_00520F90) >= 0x60) {
+            D_00520F90.unk18 += 0x60;
+            dst = (Timer2Vec4*)(p + 16);
+        }
+        for (u32 i = 0; i < 6; i++) {
+            dst[i] = D_005209A0[i];
+        }
+    }
+
+    if ((D_004882A0 & 0x400) != 0) {
+        u64* p = (u64*)D_00520F90.unk18;
+        p[0] = 0x10000001ULL;
+        p[1] = ((u64)(0x6C010000U | VuDataOffset(D_004949B0)) << 32) | 0x10000000ULL;
+        *(Timer2Vec4*)(p + 2) = D_00520990;
+        p[4] = 0x10000000ULL;
+        p[5] = 0x10000000ULL;
+        p[6] = 0x10000005ULL;
+        p[7] = ((u64)(0x6C040000U | VuDataOffset(D_004947F0)) << 32) | 0x01000101ULL;
+        *(CMatrix*)(p + 8) = *(CMatrix*)D_005208A0;
+        p[16] = (u64)(0x14000000U | VuCodeOffset(D_002AC548));
+        p[17] = 0;
+        D_00520F90.unk18 = (u32)(p + 18);
+    }
+
+    if ((D_004882A0 & 0x200) != 0 && D_004882B0 == 0) {
+        u64* p = (u64*)D_00520F90.unk18;
+        if (D_004882B8 == 0) {
+            p[0] = 0x10000005ULL;
+            p[1] = 0x6C04800001000101ULL;
+            *(CMatrix*)(p + 2) = *(CMatrix*)D_00520860;
+            p[10] = (u64)(0x14000000U | VuCodeOffset(D_002AC310));
+            p[11] = 0;
+            D_00520F90.unk18 = (u32)(p + 12);
+        } else {
+            p[0] = ((u64)(u32)D_004882B8 << 32) | 0x30000004ULL;
+            p[1] = 0x6C04800000000000ULL;
+            p[2] = 0x10000000ULL;
+            p[3] = (u64)(0x14000000U | VuCodeOffset(D_002AC310));
+            D_00520F90.unk18 = (u32)(p + 4);
+        }
+    }
+
+    if ((D_004882A0 & 0x80) != 0) {
+        QueueGsReg(D_004882E0[0], 6);
+    }
+    if ((D_004882A0 & 0x100) != 0) {
+        QueueGsReg(D_004882E8, 7);
+    }
+    if ((D_004882A0 & 0x20) != 0) {
+        QueueGsReg(D_004882F0[0], 0x14);
+    }
+    if ((D_004882A0 & 0x40) != 0) {
+        QueueGsReg(D_004882F8, 0x15);
+    }
+    D_004882A0 &= 0x80000000U;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f8710);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9380);
 

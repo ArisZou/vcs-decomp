@@ -102,3 +102,44 @@ struct Timer2ClipVertex {
     u32 outcode;
     u32 pad34[3];
 };
+
+struct Timer2RenderContext;
+
+struct Timer2PluginNode {
+    u8 pad00[0x34];
+    u32 vuAddr;                                                     // 0x34
+    u8 pad38[0x10];
+    void (*onContextChange)(Timer2RenderContext* ctx, void*, void*); // 0x48
+    void (*onPluginInit)(u32 vu, void*, void*);                      // 0x4C
+    void (*onPluginUpdate)(u32 vu, void*, void*);                    // 0x50
+    void* arg1;                                                      // 0x54
+    void* arg2;                                                      // 0x58
+    u8 pad5C[0x08];
+    Timer2PluginNode* next;                                          // 0x64
+};
+
+struct Timer2RenderContext {
+    u8 pad00[0x10];
+    u8 packet[0xA0];             // 0x10
+    Timer2PluginNode pluginList; // 0xB0 (pluginList.next at +0x114)
+    u8 pad118[0x1C];
+    s32 slotInfo;                // 0x134
+};
+
+struct Timer2SlotLayout {
+    u32 tag0;           // 0x00
+    u32 tag1;           // 0x04
+    u32 tag2;           // 0x08
+    u32 tag3;           // 0x0C
+    u32 slotOffsets[6]; // 0x10..0x27
+    u32 unk28;          // 0x28
+    u32 unk2C;          // 0x2C
+    u32 maxVerts;       // 0x30
+    u32 unk34;          // 0x34
+    u32 unk38;          // 0x38
+    u32 pad3C;          // 0x3C
+};
+
+struct Timer2Im3dStreams {
+    u32 stream[6];
+};
