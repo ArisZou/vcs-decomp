@@ -5,6 +5,8 @@
 #include "CInstanceList.h"
 #include "cAudioManager.h"
 #include "CPad.h"
+#include "CRect.h"
+#include "CRGBA.h"
 
 extern "C" {
     extern u64 D_00514510[];
@@ -72,6 +74,22 @@ extern "C" {
     void FUN_003e4238(s32);
     void FUN_001d7940(f32, u8*, s32, s32, s32, s32, s32);
     void FUN_00281358(void);
+    extern void* D_0048F3D0;
+    extern void* D_0048F548;
+    void FUN_00470fa8(void);
+    s32 FUN_002af658(void*);
+    void FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+    void FUN_003287d8(CRGBA*, u8, u8, u8, u8);
+    void FUN_003e0b10(CRect*, CRGBA*, s32);
+    s32 FUN_002bc1a8(void*);
+    void FUN_0024a150(CVectorPad*);
+    void FUN_001984a8(f32, CVectorPad*, s32);
+    void FUN_0010d4a0(void);
+    void FUN_00471a48(void);
+    void FUN_00117110(void*);
+    void FUN_001dd560(f32, void*, s32);
+    void FUN_00200440(void*);
+    void FUN_00478e90(CVector*, const void*);
 
     extern u8 D_00490660[];
     extern u8 D_00490670[];
@@ -456,7 +474,42 @@ void FUN_002801d8(void) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CCutsceneMgr::StoreAndClearPlayerWeapons(void) {
+    if (m_bWeaponsCleared != 0) {
+        return;
+    }
+    FUN_002bc1a8(D_0051F420);
+    CVectorPad pos;
+    FUN_0024a150(&pos);
+    FUN_001984a8(4000.0f, &pos, 1);
+    FUN_0010d4a0();
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    FUN_00117110(D_0048F548);
+    CPed* playerPed = (CPed*)FUN_0024a430();
+    FUN_001dd560(-1000.0f, playerPed, 0);
+    m_numRestoreItems = 0;
+    for (s32 i = 0; i < 10; i++) {
+        s32 weaponType = playerPed->m_Weapons[i].m_eWeaponType;
+        if (weaponType != 0) {
+            m_pData->m_aRestoreModels[m_numRestoreItems] = weaponType;
+            m_pData->m_aRestoreTypes[m_numRestoreItems] = playerPed->m_Weapons[i].m_nAmmoTotal;
+            m_numRestoreItems++;
+        }
+    }
+    FUN_00200440(playerPed);
+    m_bWeaponsCleared = 1;
+}
+
+extern "C" void FUN_002801f8(CCutsceneMgr* mgr) {
+    mgr->StoreAndClearPlayerWeapons();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002801f8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280308);
 
@@ -485,7 +538,33 @@ s32 FUN_002804b0(u8* p, s32 i) {
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002804b0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CCutsceneMgr::DrawBorders(void) {
+    if (m_nState == 0) {
+        return;
+    }
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af658(D_0048F3D0) == 0) {
+        CRect rect;
+        CRGBA col1, col2;
+        FUN_002bf1d8(&rect, 0.0f, 34.0f, 480.0f, 0.0f);
+        FUN_003287d8(&col1, 0, 0, 0, 0xFF);
+        FUN_003e0b10(&rect, &col1, 1);
+        FUN_002bf1d8(&rect, 0.0f, 272.0f, 480.0f, 238.0f);
+        FUN_003287d8(&col2, 0, 0, 0, 0xFF);
+        FUN_003e0b10(&rect, &col2, 1);
+    }
+}
+
+extern "C" void FUN_002804c8(CCutsceneMgr* mgr) {
+    mgr->DrawBorders();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002804c8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", func_002805C8);
 
@@ -510,7 +589,40 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280b08);
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280c80);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CInstanceNode::GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight) {
+    CAnimBlendSequence* seq = (CAnimBlendSequence*)FUN_00281300(this);
+    *outTrans = CVectorPad(0.0f, 0.0f, 0.0f);
+    f32 blend = m_pParent->m_fBlendAmount;
+    if ((m_pParent->m_nFlags & 0x10) == 0) {
+        blend *= weight;
+    }
+    if (blend > 0.0f) {
+        u16 flags = seq->m_nFlags;
+        s32 stride = (flags & 2) ? 0x10 : 0x0A;
+        u8* kf = seq->m_pKeyFrames + (seq->m_nNumFrames - 1) * stride;
+        if (flags & 2) {
+            CVector pos;
+            FUN_00478e90(&pos, kf + 10);
+            CVectorPad scaled;
+            scaled.x = blend * pos.x;
+            scaled.y = blend * pos.y;
+            scaled.z = blend * pos.z;
+            *outTrans = scaled;
+            if ((m_pParent->m_nFlags & 0x8000) != 0) {
+                outTrans->x = -outTrans->x;
+            }
+        }
+    }
+}
+
+extern "C" void FUN_00280e68(CInstanceNode* node, CVectorPad* outTrans, f32 weight) {
+    node->GetEndTranslationCompressed(outTrans, weight);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280e68);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280f98);
 

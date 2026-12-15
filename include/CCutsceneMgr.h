@@ -67,11 +67,15 @@ struct CCutsceneMgr {
     s32 m_nSkipFadeTimer;            // 0x98
     s32 m_bSkipping;                 // 0x9C
     s32 m_numRestoreItems;           // 0xA0
-    u8 unk_A4[0x0C];                 // 0xA4
+    u8 unk_A4[0x08];                 // 0xA4
+    s32 m_bWeaponsCleared;           // 0xAC
     s32 m_bHasStoredWeapons;         // 0xB0
     s32 m_bHasCam;                   // 0xB4
     s32 m_bFading;                   // 0xB8
     CCutsceneData* m_pData;          // 0xBC
+
+    void StoreAndClearPlayerWeapons(void);
+    void DrawBorders(void);
 };
 
 #endif

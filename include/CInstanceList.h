@@ -2,16 +2,27 @@
 #define CINSTANCELIST_H
 
 #include "common.h"
+#include "CVector.h"
+
+struct CInstanceList;
+
+struct CAnimBlendSequence {
+    u16 m_nFlags;      // 0x00
+    s16 m_nNumFrames;  // 0x02
+    u8* m_pKeyFrames;  // 0x04
+};
 
 struct CInstanceNode {
-    f32   m_fTheta;         // 0x00
-    f32   m_fInvSin;        // 0x04
-    s32   m_nFrameA;        // 0x08
-    s32   m_nFrameB;        // 0x0C
-    f32   m_fRemainingTime; // 0x10
-    void* m_pObjectDay;     // 0x14
-    void* m_pParent;        // 0x18
-    void* m_pObjectNight;   // 0x1C
+    f32            m_fTheta;         // 0x00
+    f32            m_fInvSin;        // 0x04
+    s32            m_nFrameA;        // 0x08
+    s32            m_nFrameB;        // 0x0C
+    f32            m_fRemainingTime; // 0x10
+    void*          m_pObjectDay;     // 0x14
+    CInstanceList* m_pParent;        // 0x18
+    void*          m_pObjectNight;   // 0x1C
+
+    void GetEndTranslationCompressed(CVectorPad* outTrans, f32 weight);
 };
 
 struct CInstanceList {
@@ -19,7 +30,7 @@ struct CInstanceList {
     CInstanceList* m_pPrev;        // 0x04
     u32            m_nFlags;       // 0x08
     u32            m_nUnk0C;       // 0x0C
-    f32            m_fUnk10;       // 0x10
+    f32            m_fBlendAmount; // 0x10
     u32            m_nUnk14;       // 0x14
     s32            m_nNumNodes;    // 0x18
     CInstanceNode* m_pNodes;       // 0x1C
