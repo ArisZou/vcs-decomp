@@ -34,6 +34,16 @@ struct Timer2FlagPair {
     u32 f[2];
 };
 
+struct Timer2GsRegTable {
+    u64 reg[2];
+};
+
+struct Timer2NodePool {
+    u32 count;
+    u8 pad04[0x19C];
+    u32* head;
+};
+
 struct Timer2MatBlock {
     u8 pad00[0x28];
     f32 f28;

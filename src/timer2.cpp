@@ -23,6 +23,7 @@ extern "C" {
     extern s32 D_004882D8;
     extern Timer2FlagPair D_004B4C08;
     extern Timer2FlagPair D_004B4CC8;
+    extern Timer2GsRegTable D_004B4CE0;
     extern f32 D_004CD570[2];
     extern s32 D_004CD578;
     extern s32 D_00488320;
@@ -92,7 +93,11 @@ extern "C" {
     extern s32 D_00520840;
     extern u8 D_00520690[];
     extern u8 D_00520D10[];
-    void FUN_002f4e70(void* p);
+    extern f32 D_00520D50[4];
+    void* FUN_002f4e70(void* p);
+    f32 FUN_002f7008(f32 x);
+    void FUN_002f72c8(s32 idx, u32 zbp, u32 psm, s32 zmsk);
+    f32 FUN_0032e3d0(void* a, void* b);
     void FUN_002f55b0(void* p);
     void FUN_002fa138(s32 a, s32 b);
     u8* FUN_002f4ea8(void);
@@ -104,7 +109,17 @@ extern "C" {
     void FUN_0022f6e8(s32 a);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (dead-loop constructor prologue diff only)
+void* FUN_002f4e70(void* p) {
+    Timer2NodePool* pool = (Timer2NodePool*)p;
+    pool->count = 0;
+    pool->head = (u32*)pool;
+    return pool;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4e70);
+#endif
 
 u8* FUN_002f4ea8(void) {
     if (D_00520840 == 0) {
@@ -426,13 +441,52 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6f58);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F7000);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+f32 FUN_002f7008(f32 x) {
+    union {
+        f32 f;
+        s32 i;
+        u32 u;
+    } bits;
+    bits.f = x;
+
+    union {
+        f32 f;
+        u32 u;
+    } mant;
+    mant.u = (bits.u & 0xC07FFFFF) | 0x3F800000;
+    f32 m = mant.f;
+    s32 exp = ((bits.i >> 23) & 0x7F) - 0x7F;
+
+    f32 poly[4];
+    poly[0] = m * m * m;
+    poly[1] = m * m;
+    poly[2] = m;
+    poly[3] = 1.0f;
+
+    return (f32)exp + FUN_0032e3d0(poly, D_00520D50);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7008);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7090);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_002f72c8(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
+    Timer2GsRegTable regs = D_004B4CE0;
+    u32 i = D_00488308;
+    D_00729510[i].reg = regs.reg[idx];
+    D_00729510[i].val = ((u64)zmsk << 32) | ((u64)(psm & 0xF) << 24) | (zbp >> 11);
+    D_00488308 = i + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f72c8);
+#endif
 
 void FUN_002f7348(void) {
     D_00742B50[0] = 0;
