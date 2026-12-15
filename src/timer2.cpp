@@ -136,8 +136,21 @@ extern "C" {
     extern u8 D_002D22C8[];
     extern u8 D_002D22D8[];
     extern u8 D_005208A0[];
+    extern CMatrix D_005208E0;
+    extern CMatrix D_00520920;
+    extern CMatrix D_00520960;
+    extern Timer2Vec4 D_005209A0[6];
     extern u8 D_00520A00[];
+    extern CMatrix D_00520A80;
+    extern CMatrix D_00520AD0[3];
+    extern CMatrix D_00520B90[3];
+    extern CMatrix D_00520C50[3];
+    void FUN_002736e0(void* v);
+    void FUN_0032e530(f32 scale, void* out, const void* in);
     void* FUN_003f9e48(void* self);
+    void FUN_003f9e50(void* mat);
+    void FUN_003f9ea0(f32 x, f32 y, f32 z, f32 w, void* mat, s32 col);
+    void FUN_003f9f48(void* mat, const void* pos);
     void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const void* rect);
     void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
 }
@@ -263,7 +276,40 @@ void FUN_002f5608(void) {
     FUN_002f55b0(D_00520D10);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f5628(const CMatrix* mat, const CVectorPad* pos) {
+    CMatrix m1;
+    CMatrix m2;
+    CMatrix m3;
+    CVectorPad negPos;
+    CMatrix m4;
+
+    FUN_003f9e48(&m1);
+    FUN_003f9e48(&m2);
+    FUN_003f9e48(&m3);
+
+    D_00520960.right = mat->right;
+    D_00520960.up = mat->up;
+    D_00520960.at = mat->at;
+    D_00520960.pos = *pos;
+
+    FUN_003f9e50(&m1);
+    FUN_003f9e50(&m2);
+    FUN_0032e530(-1.0f, &negPos, pos);
+    FUN_003f9f48(&m2, &negPos);
+    FUN_003f9ea0(mat->right.x, mat->right.y, mat->right.z, 0.0f, &m1, 1);
+    FUN_003f9ea0(mat->up.x, mat->up.y, mat->up.z, 0.0f, &m1, 2);
+    FUN_003f9ea0(mat->at.x, mat->at.y, mat->at.z, 0.0f, &m1, 3);
+    FUN_001aa9c0(&m4, &m1, &m2);
+    FUN_001aa998(&m3, &m4);
+    FUN_001aa998(D_005208A0, &m3);
+    D_004882A0 |= 0x400;
+    D_004882D4 |= 2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5628);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F5798);
 
@@ -753,8 +799,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7908);
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7b30);
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-void FUN_002f7d58(void* packet) {
+static inline void FlushGsRegs(void) {
     FUN_002f8710();
     if (D_00488308 != 0) {
         s32 count = D_00488308;
@@ -777,6 +822,11 @@ void FUN_002f7d58(void* packet) {
         }
         D_00488308 = 0;
     }
+}
+
+// Logic-verified against SLUS_215.90
+void FUN_002f7d58(void* packet) {
+    FlushGsRegs();
     u64* p = (u64*)D_00520F90.unk18;
     *p++ = ((u64)(u32)packet << 32) | 0x50000000ULL;
     D_00520F90.unk18 = (u32)p;
@@ -787,7 +837,19 @@ void FUN_002f7d58(void* packet) {
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7d58);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f7eb0(void* packet, u32 qwc) {
+    FlushGsRegs();
+    u64* p = (u64*)D_00520F90.unk18;
+    *p++ = ((u64)(u32)packet << 32) | 0x30000000ULL | (u64)(qwc & 0x0FFFFFFF);
+    D_00520F90.unk18 = (u32)p;
+    *p++ = 0;
+    D_00520F90.unk18 = (u32)p;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7eb0);
+#endif
 
 void FUN_002f8028(void) {
     D_004882B0 = 1;
@@ -962,7 +1024,37 @@ s32 FUN_002fa128(void) {
 }
 __asm__("nop\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002fa138(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        FUN_003f9e48(D_00520860);
+        FUN_003f9e48(D_005208A0);
+        FUN_003f9e48(&D_005208E0);
+        FUN_003f9e48(&D_00520920);
+        for (s32 i = 2; i >= 0; i--) {
+        }
+        for (s32 i = 0; i < 6; i++) {
+            FUN_002736e0(&D_005209A0[i]);
+        }
+        FUN_003f9e48(D_00520A00);
+        FUN_003f9e48(&D_00520A40);
+        FUN_003f9e48(&D_00520A80);
+        for (s32 i = 0; i < 3; i++) {
+            FUN_003f9e48(&D_00520AD0[i]);
+        }
+        for (s32 i = 0; i < 3; i++) {
+            FUN_003f9e48(&D_00520B90[i]);
+        }
+        for (s32 i = 0; i < 3; i++) {
+            FUN_003f9e48(&D_00520C50[i]);
+        }
+        FUN_003f9e48(D_00520D10);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa138);
+#endif
 
 void FUN_002fa2a0(void) {
     FUN_002fa138(1, 0xFFFF);
