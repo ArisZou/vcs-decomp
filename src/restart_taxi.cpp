@@ -19,6 +19,8 @@ struct PlayerInfoStub {
 struct UnkListNode {
     u16 next;
     u16 prev;
+    u32 flags;
+    void** vtable;
 };
 
 struct UnkListMgr {
@@ -42,7 +44,10 @@ struct UnkTextElem {
 struct UnkTextData {
     u8 pad00[4];
     void* m_vtable;
-    u8 pad08[0x18];
+    u8 pad08[4];
+    f32 field_0C;
+    f32 field_10;
+    u8 pad14[0x0C];
     s32 field_20;
     void* field_24;
     u8 field_28;
@@ -253,7 +258,31 @@ void FUN_0024ace8(UnkListMgr* mgr, UnkListNode* node) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ace8);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_0024ad58(UnkListMgr* mgr, void* node) {
+    UnkListNode* n = (UnkListNode*)node;
+    typedef void (*VtblFn)(void*);
+    ((VtblFn)n->vtable[0x38 / 4])(n);
+    n->flags &= ~1;
+
+    u8* p = (u8*)n;
+    if (p >= (u8*)mgr->pool1 && p < (u8*)mgr->pool1 + 0x14) {
+        n->next = (u16)mgr->free1;
+        mgr->free1 = (s16)((p - (u8*)mgr->pool1) / 0x14);
+    } else if (p >= (u8*)mgr->pool0 && p < (u8*)mgr->pool0 + 0x20) {
+        n->next = (u16)mgr->free0;
+        mgr->free0 = (s16)((p - (u8*)mgr->pool0) / 0x20);
+    } else if (p >= (u8*)mgr->pool3 && p < (u8*)mgr->pool3 + 0x80) {
+        n->next = (u16)mgr->free3;
+        mgr->free3 = (s16)((p - (u8*)mgr->pool3) / 0x80);
+    } else {
+        n->next = (u16)mgr->free2;
+        mgr->free2 = (s16)((p - (u8*)mgr->pool2) / 0x60);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ad58);
+#endif
 
 void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node) {
     UnkListNode* prev = (UnkListNode*)FUN_0040d648(node);
@@ -438,16 +467,57 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b8c0);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024bad8);
 
-void FUN_0024bca0(void*, void*);
-void FUN_0024bc80(void* unused, void* a, void* b) {
+void FUN_0024bca0(UnkTextData*, void*);
+void FUN_0024bc80(void* unused, UnkTextData* a, void* b) {
     FUN_0024bca0(a, b);
 }
 
+#ifdef NON_MATCHING
+void FUN_0024bca0(UnkTextData* self, void* unused) {
+    self->field_0C += self->field_3C;
+    self->field_10 += self->field_40;
+
+    if ((self->field_3C < 0.0f && self->field_0C <= self->field_44) ||
+        (self->field_3C > 0.0f && self->field_0C >= self->field_44) ||
+        (self->field_40 < 0.0f && self->field_10 <= self->field_48) ||
+        (self->field_40 > 0.0f && self->field_10 >= self->field_48)) {
+        self->field_0C = self->field_44;
+        self->field_10 = self->field_48;
+        self->field_3C = 0.0f;
+        self->field_40 = 0.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024bca0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024BDA0);
 
+#ifdef NON_MATCHING
+void FUN_0024bda8(UnkTextObj* self, f32 x, f32 y, f32 duration) {
+    UnkTextData* data = self->m_pData;
+    if (data == NULL) {
+        u8 out;
+        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->field_04 = out;
+        data = self->m_pData;
+    }
+    data->field_44 = x;
+    data->field_48 = y;
+    if (duration > 0.0f) {
+        f32 inv = 1.0f / duration;
+        data->field_3C = inv * (data->field_44 - data->field_0C);
+        data->field_40 = inv * (y - data->field_10);
+    } else {
+        data->field_3C = 0.0f;
+        data->field_0C = data->field_44;
+        data->field_40 = 0.0f;
+        data->field_10 = data->field_48;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024bda8);
+#endif
 
 #ifdef NON_MATCHING
 void* FUN_0024bec0(UnkTextObj* self) {
