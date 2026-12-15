@@ -52,6 +52,7 @@ extern "C" {
     void FUN_00225148(f32 blendDelta, void* animMgr, void* clump, s32 animGroup, s32 animId);
     f32 FUN_00369178(f32 angle);
     void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
+    void FUN_0045cfb8(void* dst, s32 val, s32 size);
 }
 
 extern void* D_0048F048;
@@ -945,7 +946,44 @@ extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
     self->m_nBusDoorTimerEnd = self->m_nBusDoorTimerStart + duration;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessAutoBusDoors(void) {
+    if (D_004CD104 < m_nBusDoorTimerEnd) {
+        if (m_nBusDoorTimerEnd != 0 && m_nBusDoorTimerEnd - 500 < D_004CD104) {
+            if (!IsDoorMissingV(DOOR_FRONT_LEFT) && (m_nGettingInDoorFlags & 1) == 0) {
+                if (IsDoorClosed(DOOR_FRONT_LEFT)) {
+                    m_nBusDoorTimerEnd = D_004CD104;
+                    OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
+                } else {
+                    OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT,
+                        1.0f - (f32)(D_004CD104 + 500 - m_nBusDoorTimerEnd) / 500.0f);
+                }
+            }
+            if (!IsDoorMissingV(DOOR_FRONT_RIGHT) && (m_nGettingInDoorFlags & 4) == 0) {
+                if (IsDoorClosed(DOOR_FRONT_RIGHT)) {
+                    m_nBusDoorTimerEnd = D_004CD104;
+                    OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
+                } else {
+                    OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT,
+                        1.0f - (f32)(D_004CD104 + 500 - m_nBusDoorTimerEnd) / 500.0f);
+                }
+            }
+        }
+    } else if (m_nBusDoorTimerStart != 0) {
+        if (!IsDoorMissingV(DOOR_FRONT_LEFT) && (m_nGettingInDoorFlags & 1) == 0) {
+            OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
+        }
+        if (!IsDoorMissingV(DOOR_FRONT_RIGHT) && (m_nGettingInDoorFlags & 4) == 0) {
+            OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
+        }
+        m_nBusDoorTimerStart = 0;
+        m_nBusDoorTimerEnd = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150078);
 
@@ -1047,10 +1085,96 @@ extern "C" void FUN_00152338(CAutomobile* self) {
     *(f32*)((u8*)self + 0x408) = -2.0f;
 }
 
+#ifdef NON_MATCHING
+struct CAttachedMatrix {
+    CMatrix m_matrix;         // 0x00..0x3F
+    CMatrix* m_pAttachMatrix; // 0x40
+    void* m_pad44;            // 0x44
+    union {
+        struct {
+            u64 m_bOwnsAttachedMatrix : 1; // 0x48 bit 0
+        };
+        u64 m_nFlags;         // 0x48..0x4F
+    };
+
+    inline CAttachedMatrix(CMatrix* rwMatrix) {
+        m_bOwnsAttachedMatrix = 0;
+        m_pAttachMatrix = rwMatrix;
+        m_matrix.right.x = rwMatrix->right.x;
+        m_matrix.right.y = rwMatrix->right.y;
+        m_matrix.right.z = rwMatrix->right.z;
+        m_matrix.up.x = rwMatrix->up.x;
+        m_matrix.up.y = rwMatrix->up.y;
+        m_matrix.up.z = rwMatrix->up.z;
+        m_matrix.at.x = rwMatrix->at.x;
+        m_matrix.at.y = rwMatrix->at.y;
+        m_matrix.at.z = rwMatrix->at.z;
+        m_matrix.pos.x = rwMatrix->pos.x;
+        m_matrix.pos.y = rwMatrix->pos.y;
+        m_matrix.pos.z = rwMatrix->pos.z;
+    }
+
+    inline ~CAttachedMatrix() {
+        if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
+            FUN_002c04c8(m_pAttachMatrix);
+        }
+    }
+
+    inline void UpdateRW() {
+        if (m_pAttachMatrix != NULL) {
+            m_pAttachMatrix->right.x = m_matrix.right.x;
+            m_pAttachMatrix->right.y = m_matrix.right.y;
+            m_pAttachMatrix->right.z = m_matrix.right.z;
+            m_pAttachMatrix->up.x = m_matrix.up.x;
+            m_pAttachMatrix->up.y = m_matrix.up.y;
+            m_pAttachMatrix->up.z = m_matrix.up.z;
+            m_pAttachMatrix->at.x = m_matrix.at.x;
+            m_pAttachMatrix->at.y = m_matrix.at.y;
+            m_pAttachMatrix->at.z = m_matrix.at.z;
+            m_pAttachMatrix->pos.x = m_matrix.pos.x;
+            m_pAttachMatrix->pos.y = m_matrix.pos.y;
+            m_pAttachMatrix->pos.z = m_matrix.pos.z;
+        }
+    }
+};
+
+static inline void CloseDoorFrame(CDoor& door, void* frame, f32 targetAngle) {
+    door.m_fAngle = targetAngle;
+    if (frame != NULL) {
+        CAttachedMatrix mat((CMatrix*)((u8*)frame + 0x10));
+        CVectorPad pos = mat.m_matrix.GetPosition();
+        f32 axes[3];
+        FUN_0045cfb8(axes, 0, sizeof(axes));
+        axes[door.m_nAxis] = door.m_fAngle;
+        mat.m_matrix.SetRotate(axes[0], axes[1], axes[2]);
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+    }
+}
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::CloseBoot(void) {
+    CloseDoorFrame(m_aDoors[DOOR_BOOT], m_aCarNodes[CAR_BOOT], m_aDoors[DOOR_BOOT].m_fOpenAngle);
+}
+
+extern "C" void FUN_00152398(CAutomobile* self) {
+    self->CloseBoot();
+}
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::CloseBonnet(void) {
+    CloseDoorFrame(m_aDoors[DOOR_BONNET], m_aCarNodes[CAR_BONNET], m_aDoors[DOOR_BONNET].m_fClosedAngle);
+}
+
+extern "C" void FUN_00152650(CAutomobile* self) {
+    self->CloseBonnet();
+}
+#else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152398);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152650);
+#endif
 
 extern "C" void FUN_00152908(CAutomobile* self) {
     typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);

@@ -267,10 +267,40 @@ public:
     inline bool IsRealHeli() const {
         return (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0;
     }
+    inline void OpenDoor(s32 component, s32 door, f32 openRatio) {
+        ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x88 / 4])(this, component, door, openRatio);
+    }
+    inline s32 IsDoorClosed(s32 door) {
+        return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x98 / 4])(this, door);
+    }
+    inline s32 IsDoorMissingV(s32 door) {
+        return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x9C / 4])(this, door);
+    }
     bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
     s32 RcbanditCheckHitWheels(void);
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
+    void ProcessAutoBusDoors(void);
+    void CloseBoot(void);
+    void CloseBonnet(void);
 }; // 0x820 bytes
+
+enum eDoors {
+    DOOR_BONNET = 0,
+    DOOR_BOOT = 1,
+    DOOR_FRONT_LEFT = 2,
+    DOOR_FRONT_RIGHT = 3,
+    DOOR_REAR_LEFT = 4,
+    DOOR_REAR_RIGHT = 5,
+};
+
+enum eCarNodes {
+    CAR_DOOR_RF = 8,
+    CAR_DOOR_RR = 9,
+    CAR_DOOR_LF = 10,
+    CAR_DOOR_LR = 11,
+    CAR_BONNET = 18,
+    CAR_BOOT = 19,
+};
 
 #endif /* CAUTOMOBILE_H */
