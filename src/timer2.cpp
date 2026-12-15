@@ -100,7 +100,7 @@ extern "C" {
     void FUN_002f8070(s32 v);
     void FUN_002f80a0(void* packet);
     void FUN_002f95e0(s32 param_1, s32 param_2, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1);
-    void FUN_002f97f0(void* v0, void* v1, void* plane);
+    void FUN_002f97f0(Timer2ClipVertex* v0, Timer2ClipVertex* v1, Timer2Vec4* plane, u32 mask);
     void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1);
     void FUN_002f9ce8(void);
     void FUN_0032e4b4(void* color);
@@ -155,7 +155,10 @@ extern "C" {
     extern CMatrix D_00520B90[3];
     extern CMatrix D_00520C50[3];
     void FUN_002736e0(void* v);
+    void FUN_002736f0(void* out, void* n, void* p);
+    void FUN_0032e388(void* out, void* a, void* b);
     void FUN_0032e530(f32 scale, void* out, const void* in);
+    void FUN_0039cd68(f32 x, f32 y, f32 z, void* out);
     void* FUN_003f9e48(void* self);
     void FUN_003f9e50(void* mat);
     void FUN_003f9ea0(f32 x, f32 y, f32 z, f32 w, void* mat, s32 col);
@@ -322,7 +325,48 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5628);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F5798);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f57a0(f32 viewWindowX, f32 viewWindowY, f32 nearZ, f32 farZ) {
+    Timer2Vec4 n;
+    Timer2Vec4 p;
+
+    D_00742AC0[0] = viewWindowX;
+    D_00742AC0[1] = viewWindowY;
+    D_00742AC0[2] = nearZ;
+    D_00742AC0[3] = farZ;
+
+    FUN_0039cd68(1.0f, 0.0f, -1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
+    FUN_002736f0(&D_005209A0[0], &n, &p);
+
+    FUN_0039cd68(-1.0f, 0.0f, -1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
+    FUN_002736f0(&D_005209A0[1], &n, &p);
+
+    FUN_0039cd68(0.0f, 1.0f, -1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
+    FUN_002736f0(&D_005209A0[2], &n, &p);
+
+    FUN_0039cd68(0.0f, -1.0f, -1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, 0.0f, &p);
+    FUN_002736f0(&D_005209A0[3], &n, &p);
+
+    FUN_0039cd68(0.0f, 0.0f, 1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, D_00742AC0[3], &p);
+    FUN_002736f0(&D_005209A0[4], &n, &p);
+
+    FUN_0039cd68(0.0f, 0.0f, -1.0f, &n);
+    FUN_0039cd68(0.0f, 0.0f, D_00742AC0[2], &p);
+    FUN_002736f0(&D_005209A0[5], &n, &p);
+
+    FUN_003fa060(nearZ, farZ, viewWindowX, viewWindowY, &D_005208E0);
+    D_004882A0 |= 0x800;
+    D_004882D4 |= 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f57a0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -981,7 +1025,50 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f8710);
 
 INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9380);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f9388(void) {
+    CMatrix m1;
+    CMatrix m2;
+
+    FUN_002f9ce8();
+    FUN_001aa9c0(&m1, &D_005208E0, D_005208A0);
+    FUN_001aa9c0(&m2, &m1, D_00520860);
+    FUN_001aa998(&D_00520A80, &m2);
+
+    if ((D_004882A0 & 0x80) != 0) {
+        u64 val = D_004882E0[0];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 6;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x100) != 0) {
+        u64 val = D_004882E0[1];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 7;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x20) != 0) {
+        u64 val = D_004882F0[0];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 0x14;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    if ((D_004882A0 & 0x40) != 0) {
+        u64 val = D_004882F0[1];
+        u32 idx = D_00488308;
+        D_00729510[idx].reg = 0x15;
+        D_00729510[idx].val = val;
+        D_00488308 = idx + 1;
+    }
+    FlushGsRegQueue();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9388);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1025,7 +1112,7 @@ void FUN_002f95e0(s32 param_1, s32 param_2, Timer2Im3dVertex* v0, Timer2Im3dVert
             return;
         }
         if (either & (1 << i)) {
-            FUN_002f97f0(&clip[0], &clip[1], plane);
+            FUN_002f97f0(&clip[0], &clip[1], plane, 1 << i);
         }
         mask = (mask << 1) & 0x3F;
         plane++;
@@ -1042,7 +1129,43 @@ void FUN_002f97e8(void) {
 }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_002f97f0(Timer2ClipVertex* v0, Timer2ClipVertex* v1, Timer2Vec4* plane, u32 mask) {
+    f32 d0 = v0->pos.x * plane->x + v0->pos.y * plane->y + v0->pos.w * plane->z + plane->w;
+    f32 d1 = v1->pos.x * plane->x + v1->pos.y * plane->y + v1->pos.w * plane->z + plane->w;
+
+    bool v0Out = (v0->outcode & mask) != 0;
+    Timer2ClipVertex* dst = v0Out ? v0 : v1;
+    Timer2ClipVertex* inside = v0Out ? v1 : v0;
+    f32 dOut = v0Out ? d0 : d1;
+    f32 dIn = v0Out ? d1 : d0;
+
+    f32 t = -dIn / (dOut - dIn);
+    f32 oneMinusT = 1.0f - t;
+
+    Timer2ClipVertex tmp;
+    Timer2Vec4 s0;
+    Timer2Vec4 s1;
+
+    FUN_0032e530(oneMinusT, &s0, &inside->pos);
+    FUN_0032e530(t, &s1, &dst->pos);
+    FUN_0032e388(&tmp.pos, &s0, &s1);
+
+    FUN_0032e530(oneMinusT, &s0, &inside->color);
+    FUN_0032e530(t, &s1, &dst->color);
+    FUN_0032e388(&tmp.color, &s0, &s1);
+
+    FUN_0032e530(oneMinusT, &s0, &inside->uv);
+    FUN_0032e530(t, &s1, &dst->uv);
+    FUN_0032e388(&tmp.uv, &s0, &s1);
+
+    *dst = tmp;
+    dst->outcode = FUN_0032e508(dst);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f97f0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
