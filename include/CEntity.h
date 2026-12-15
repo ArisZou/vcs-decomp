@@ -2,6 +2,7 @@
 #define CENTITY_H
 
 #include "CPlaceable.h"
+#include "CQuaternion.h"
 
 struct RwObject {
     u8 type;       // 0x00
@@ -9,6 +10,37 @@ struct RwObject {
     u8 flags;      // 0x02
     u8 privateFlags; // 0x03
     u8* parent;    // 0x04 (RwFrame*)
+};
+
+struct RwFrame {
+    RwObject object;    // 0x00..0x07
+    u8 pad08[8];        // 0x08..0x0F (inDirtyListLink)
+    CMatrix modelling;  // 0x10..0x4F
+    CMatrix ltm;        // 0x50..0x8F
+};
+
+struct RpHAnimNodeInfo {
+    s16 nodeID;         // 0x00
+    u8 flags;           // 0x02
+    u8 pad03;           // 0x03
+    RwFrame* pFrame;    // 0x04
+};
+
+struct RpHAnimStdKeyFrame {
+    u8 pad00[8];        // 0x00..0x07
+    CQuaternion q;      // 0x08..0x17
+    CVector t;          // 0x18..0x23
+};
+
+struct RpHAnimHierarchy {
+    s32 flags;                  // 0x00
+    s32 numNodes;               // 0x04
+    u8 pad08[0x20];             // 0x08..0x27
+    CMatrix* pMatrixArray;      // 0x28
+    void* pMatrixArrayUnaligned; // 0x2C
+    RpHAnimNodeInfo* pNodeInfo; // 0x30
+    RwFrame* parentFrame;       // 0x34
+    RpHAnimStdKeyFrame currentAnim[1]; // 0x38
 };
 
 class CEntity : public CPlaceable {

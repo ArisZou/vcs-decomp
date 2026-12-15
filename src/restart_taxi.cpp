@@ -4,6 +4,8 @@
 #include "CMatrix.h"
 #include "CAutomobile.h"
 #include "CBike.h"
+#include "CPed.h"
+#include "CPad.h"
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 r;
@@ -244,6 +246,41 @@ extern "C" {
     void FUN_003e9568(CVehicle*, CEntity*);
     extern u8 D_007094E8[];
     extern u8 D_006EDEC0[];
+
+    void FUN_0036d548(void*);
+    void FUN_00238038(CPed*);
+    void FUN_002be8d0(CFire*);
+    void FUN_003021c0(CPed*);
+    void FUN_00219cb8(CPed*, s32);
+    void FUN_00219340(CPed*, s32);
+    void FUN_002195d8(CPed*, s32);
+    void FUN_00219418(CPed*, s32);
+    void FUN_003aa730(void*);
+    void FUN_001eff60(CPed*);
+    void* FUN_00237fb0(CPed*);
+    void FUN_0024a940(void*, s32);
+    void FUN_00200440(CPed*);
+    void FUN_0023a320(CPed*, s32);
+    void FUN_0022ff20(CPed*);
+    void FUN_00356288(f32, f32, f32, CPed*);
+    void FUN_00210720(CPed*);
+    void FUN_0018fa50(CPed*, s32);
+    void FUN_0031db00(void*);
+    void FUN_003af3d0(void);
+
+    s32 FUN_001b4fa8(RwFrame*);
+    CMatrix* FUN_001b50b0(RwFrame*);
+    void FUN_002c0a40(CMatrix*, const CMatrix*, const CMatrix*);
+    void FUN_0024e420(const CQuaternion*, CMatrix*);
+
+    CAnimBlendAssociation* FUN_001787e8(RwObject*, s32);
+    extern f32 D_004CD110;
+    extern void* D_0048F048;
+    void FUN_0046fe00(void);
+    CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
+    void FUN_0018eb70(CAnimBlendAssociation*, f32);
+    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, CBmx*), CBmx*);
+    void FUN_00250a88(void*, CBmx*);
 }
 
 extern "C" {
@@ -911,7 +948,67 @@ void FUN_0024cee8(void* pos) {
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024cf50);
 
+#ifdef NON_MATCHING
+void RestorePlayerStuffDuringResurrection(CPed* pPlayerPed, const CVector& pos, f32 angle) {
+    if (pPlayerPed->m_pMyVehicle != NULL) {
+        FUN_0036d548(pPlayerPed->m_pMyVehicle);
+    }
+    FUN_0036d548(pPlayerPed);
+    pPlayerPed->m_fArmour = 0.0f;
+    pPlayerPed->m_nDeathTime = 0;
+    pPlayerPed->m_fHealth = 100.0f;
+    pPlayerPed->m_nFlags |= 0x80000ULL;
+    pPlayerPed->m_nPedFlags2 &= ~0x3000ULL;
+    FUN_00238038(pPlayerPed);
+    pPlayerPed->m_fBreath = pPlayerPed->m_fMaxBreath;
+    if (pPlayerPed->m_pFire != NULL) {
+        FUN_002be8d0(pPlayerPed->m_pFire);
+        pPlayerPed->m_pFire = NULL;
+    }
+    if (pPlayerPed->m_objective == 0x11 || pPlayerPed->m_objective == 0x12) {
+        FUN_003021c0(pPlayerPed);
+    }
+    FUN_00219cb8(pPlayerPed, 0);
+    s32 state = pPlayerPed->m_nPedState;
+    if (state == 0x37 || state == 0x39 || state == 0x3A) {
+        FUN_00219340(pPlayerPed, 1);
+    }
+    FUN_002195d8(pPlayerPed, 0);
+    FUN_00219418(pPlayerPed, 0);
+    FUN_003aa730((u8*)pPlayerPed + 0x900);
+    FUN_001eff60(pPlayerPed);
+    pPlayerPed->m_nFlags &= ~0x200000ULL;
+    FUN_0024a940(FUN_00237fb0(pPlayerPed), 0);
+    FUN_00200440(pPlayerPed);
+    pPlayerPed->m_nFlags &= ~0x100000000ULL;
+    FUN_0023a320(pPlayerPed, 0);
+    FUN_0022ff20(pPlayerPed);
+    CVectorPad offset;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = 1.0f;
+    CVectorPad dest;
+    dest.x = pos.x + offset.x;
+    dest.y = pos.y + offset.y;
+    dest.z = pos.z + offset.z;
+    pPlayerPed->Teleport(dest);
+    FUN_00356288(0.0f, 0.0f, 0.0f, pPlayerPed);
+    f32 rad = angle * 0.017453294f;
+    pPlayerPed->m_fRotationCur = rad;
+    pPlayerPed->m_fRotationDest = rad;
+    FUN_003a60c8(pPlayerPed, rad);
+    FUN_00210720(pPlayerPed);
+    FUN_0018fa50(pPlayerPed, 2);
+    FUN_0018f8f8(pPlayerPed);
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8(0);
+    }
+    FUN_0031db00(D_0048F374);
+    FUN_003af3d0();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024d350);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0024d5b8(s32 time) {
@@ -1442,7 +1539,85 @@ s32 FUN_0024e880(u8* self, u32 id) {
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e880);
 #endif
 
+#ifdef NON_MATCHING
+s32 RpHAnimHierarchyUpdateMatrices(RpHAnimHierarchy* hierarchy) {
+    CMatrix* stack[31];
+    CMatrix** stackPtr = stack;
+    CMatrix parentMat;
+    CMatrix tmpMat;
+    RwFrame* parentFrame = hierarchy->parentFrame;
+    RwFrame* curFrame;
+
+    if (parentFrame != NULL && (curFrame = (RwFrame*)parentFrame->object.parent) != NULL) {
+        if (FUN_001b4fa8(curFrame) == 0) {
+            parentMat = *FUN_001b50b0(curFrame);
+        } else {
+            parentMat = curFrame->modelling;
+            curFrame = (RwFrame*)curFrame->object.parent;
+            while (curFrame != NULL) {
+                tmpMat = parentMat;
+                FUN_002c0a40(&parentMat, &tmpMat, &curFrame->modelling);
+                curFrame = (RwFrame*)curFrame->object.parent;
+            }
+        }
+    } else {
+        parentMat.right.x = 1.0f;
+        parentMat.right.y = 0.0f;
+        parentMat.right.z = 0.0f;
+        parentMat.up.x = 0.0f;
+        parentMat.up.y = 1.0f;
+        parentMat.up.z = 0.0f;
+        parentMat.at.x = 0.0f;
+        parentMat.at.y = 0.0f;
+        parentMat.at.z = 1.0f;
+        parentMat.pos.x = 0.0f;
+        parentMat.pos.y = 0.0f;
+        parentMat.pos.z = 0.0f;
+    }
+
+    s32 numNodes = hierarchy->numNodes;
+    RpHAnimNodeInfo* nodeInfo = hierarchy->pNodeInfo;
+    CMatrix* mat = hierarchy->pMatrixArray;
+    RpHAnimStdKeyFrame* kf = hierarchy->currentAnim;
+    CMatrix* parentMatPtr = &parentMat;
+
+    for (s32 i = 0; i < numNodes; i++, kf++, mat++, nodeInfo++) {
+        FUN_0024e420(&kf->q, &tmpMat);
+        tmpMat.pos.x = kf->t.x;
+        tmpMat.pos.y = kf->t.y;
+        tmpMat.pos.z = kf->t.z;
+        FUN_002c0a40(mat, &tmpMat, parentMatPtr);
+
+        RwFrame* frame = nodeInfo->pFrame;
+        if (frame != NULL) {
+            frame->modelling = tmpMat;
+            frame->ltm = *mat;
+            frame->object.privateFlags &= 0xFD;
+        }
+
+        switch (nodeInfo->flags & 3) {
+            case 0:
+                parentMatPtr = mat;
+                break;
+            case 1:
+                --stackPtr;
+                parentMatPtr = *stackPtr;
+                break;
+            case 2:
+                *stackPtr++ = parentMatPtr;
+                parentMatPtr = mat;
+                break;
+        }
+    }
+    return 1;
+}
+
+s32 FUN_0024e8d0(void* p) {
+    return RpHAnimHierarchyUpdateMatrices((RpHAnimHierarchy*)p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024e8d0);
+#endif
 
 s32 FUN_0024eb68(void* ptr) {
     if (ptr != NULL) {
@@ -1546,7 +1721,64 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ee20);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024fcd8);
 
+#ifdef NON_MATCHING
+void CBmx_ProcessSprint(CBmx* self) {
+    CAnimBlendAssociation* assoc = NULL;
+    if (self->m_pDriver != NULL) {
+        assoc = FUN_001787e8(((CPed*)self->m_pDriver)->m_pRwObject, 0xCD);
+    }
+    if (self->m_nEntityStatus == 0 && self->m_pDriver != NULL && ((CPed*)self->m_pDriver)->IsPlayer()) {
+        CPad* pad = CPad::GetPad(0);
+        if ((pad->NewState.Cross != 0 && pad->OldState.Cross == 0) &&
+            pad->DisablePlayerControls == 0 &&
+            self->m_fUnk6C0 == 0.0f) {
+            self->m_fUnk6C0 += D_004CD110;
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            assoc = FUN_00225148(D_0048F048, ((CPed*)self->m_pDriver)->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
+            FUN_0018eb70(assoc, 0.0f);
+            assoc->m_nFlags &= ~1U;
+        }
+        if (self->m_fUnk6C0 > 0.0f) {
+            if (pad->DisablePlayerControls != 0) {
+                self->m_fUnk6C0 = 0.0f;
+            } else if (assoc == NULL) {
+                self->m_fUnk6C0 = 0.0f;
+            } else if (pad->NewState.Cross != 0) {
+                self->m_fUnk6C0 += D_004CD110;
+                if (self->m_fUnk6C0 > 25.0f) {
+                    self->m_fUnk6C0 = 25.0f;
+                }
+                FUN_0018eb70(assoc, 0.06f);
+            } else {
+                assoc->m_nFlags |= 1U;
+                FUN_0018ece8(assoc, FUN_00250a88, self);
+            }
+        } else if (assoc != NULL) {
+            assoc->m_nFlags |= 5U;
+            assoc->m_fBlendDelta = -8.0f;
+        }
+        if (assoc != NULL && assoc->m_fBlendAmount > 0.5f) {
+            self->m_fGasPedal = 0.0f;
+            *(u32*)(FUN_0024a430() + 0x4F8) = 0;
+            if (!self->m_bUnk45) {
+                if (self->m_afWheelSuspHeights[0] < 1.0f ||
+                    self->m_afWheelSuspHeights[1] < 1.0f ||
+                    self->m_afWheelSuspHeights[2] < 1.0f ||
+                    self->m_afWheelSuspHeights[3] < 1.0f) {
+                    self->m_nUnk6E0 = 1;
+                }
+            }
+        }
+    } else if (assoc != NULL) {
+        assoc->m_nFlags |= 5U;
+        assoc->m_fBlendDelta = -8.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90

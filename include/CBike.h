@@ -175,7 +175,10 @@ public:
         f32 m_fUnk6DC;              // 0x6DC
         f32 m_fPedalOffsetRatio;    // 0x6DC
     };
-    f32 m_fUnk6E0;                  // 0x6E0
+    union {
+        f32 m_fUnk6E0;              // 0x6E0
+        s32 m_nUnk6E0;              // 0x6E0
+    };
     u8 m_pad6E4[0x0C];              // 0x6E4..0x6EF
 
     CBmx(s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");

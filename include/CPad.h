@@ -3,10 +3,25 @@
 
 #include "common.h"
 
+struct CControllerState {
+    u8 pad00[0x0A];               // 0x00..0x09
+    s16 Cross;                    // 0x0A..0x0B
+    u8 pad0C[0x24];               // 0x0C..0x2F
+};
+
 struct CPad {
-    u8 pad00[0x92];               // 0x00..0x91
+    union {
+        u8 pad00[0x92];           // 0x00..0x91
+        struct {
+            CControllerState NewState; // 0x00..0x2F
+            CControllerState OldState; // 0x30..0x5F
+            u8 pad60[0x32];            // 0x60..0x91
+        };
+    };
     s16 Mode;                     // 0x92
-    u8 pad94[0xCC - 0x94];        // 0x94..0xCB
+    u8 pad94[0x02];               // 0x94..0x95
+    u16 DisablePlayerControls;    // 0x96..0x97
+    u8 pad98[0xCC - 0x98];        // 0x98..0xCB
     f32 m_fSensitivityX;          // 0xCC (default 1.05f)
     f32 m_fSensitivityY;          // 0xD0 (default 0.5f)
 

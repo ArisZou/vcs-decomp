@@ -5,6 +5,7 @@
 #include "CWeapon.h"
 
 class CVehicle;
+class CFire;
 
 struct CPedAttractor {
     void* m_pEffect;            // 0x00
@@ -120,7 +121,8 @@ public:
     void* m_pedStats;           // 0x554..0x557
     u8 m_pad558[0x1C];          // 0x558..0x573
     CWeapon m_Weapons[10];      // 0x574..0x68B
-    u8 m_pad68C[0x28];          // 0x68C..0x6B3
+    u8 m_pad68C[0x24];          // 0x68C..0x6AF
+    CFire* m_pFire;             // 0x6B0..0x6B3
     CEntity* m_pSeekTarget;     // 0x6B4..0x6B7
     u8 m_pad6B8[0x08];          // 0x6B8..0x6BF
     u32 m_leaveCarTimer;        // 0x6C0
@@ -131,7 +133,9 @@ public:
     u32 m_nShootTimer;          // 0x6D4..0x6D7
     u32 m_carJackTimer;         // 0x6D8..0x6DB
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
-    u8 m_pad6E0[0x760 - 0x6E0]; // 0x6E0..0x75F
+    u8 m_pad6E0[0x08];          // 0x6E0..0x6E7
+    u32 m_nDeathTime;           // 0x6E8..0x6EB
+    u8 m_pad6EC[0x760 - 0x6EC]; // 0x6EC..0x75F
     f32 m_attachRotStep;        // 0x760..0x763
     u8 m_pad764[0x780 - 0x764]; // 0x764..0x77F
     u16 m_attachType;           // 0x780..0x781

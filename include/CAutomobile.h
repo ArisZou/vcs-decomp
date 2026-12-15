@@ -136,7 +136,9 @@ public:
             u8 m_pad265[3];         // 0x265..0x267
         };
         struct {
-            u64 m_nFlags260Pad0_61 : 62;
+            u64 m_nFlags260Pad0_44 : 45;
+            u64 m_bUnk45 : 1;        // 0x260 bit 45
+            u64 m_nFlags260Pad46_61 : 16;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
             u64 m_nFlags260Pad63 : 1;
         };
