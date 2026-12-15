@@ -135,6 +135,11 @@ public:
             u8 m_nVehicleCreatedBy; // 0x264
             u8 m_pad265[3];         // 0x265..0x267
         };
+        struct {
+            u64 m_nFlags260Pad0_61 : 62;
+            u64 m_bCanBeDamaged : 1; // 0x260 bit 62
+            u64 m_nFlags260Pad63 : 1;
+        };
     };
     union {
         u64 m_nFlags268;            // 0x268

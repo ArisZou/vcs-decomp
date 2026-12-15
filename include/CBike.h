@@ -159,4 +159,27 @@ public:
     void CalculateLeanMatrix(void) __asm__("FUN_00345200");
 }; // 0x6C0 bytes
 
+class CBmx : public CBike {
+public:
+    f32 m_fUnk6C0;                  // 0x6C0
+    f32 m_fUnk6C4;                  // 0x6C4
+    f32 m_fUnk6C8;                  // 0x6C8
+    f32 m_fUnk6CC;                  // 0x6CC
+    f32 m_fUnk6D0;                  // 0x6D0
+    f32 m_fUnk6D4;                  // 0x6D4
+    union {
+        f32 m_fUnk6D8;              // 0x6D8
+        f32 m_fWheelBase;           // 0x6D8
+    };
+    union {
+        f32 m_fUnk6DC;              // 0x6DC
+        f32 m_fPedalOffsetRatio;    // 0x6DC
+    };
+    f32 m_fUnk6E0;                  // 0x6E0
+    u8 m_pad6E4[0x0C];              // 0x6E4..0x6EF
+
+    CBmx(s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
+    void BlowUpCar(CEntity* culprit) __asm__("FUN_00252f98");
+}; // 0x6F0 bytes
+
 #endif /* CBIKE_H */

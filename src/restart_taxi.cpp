@@ -70,11 +70,25 @@ struct UnkDirtyFlags {
     u16 baseFlags;
 } __attribute__((packed));
 
-struct CBmxStub : public CBike {
-    f32 m_fUnk6C0;                  // 0x6C0
-    u8 m_pad6C4[0x14];              // 0x6C4..0x6D7
-    f32 m_fUnk6D8;                  // 0x6D8
-    f32 m_fUnk6DC;                  // 0x6DC
+typedef CBmx CBmxStub;
+
+struct UnkStream {
+    u32 pad00;
+    u8* ptr;
+
+    inline u8 ReadU8() {
+        u8 v = *ptr;
+        ptr++;
+        return v;
+    }
+
+    inline u32 ReadU32() {
+        u8 b0 = ReadU8();
+        u8 b1 = ReadU8();
+        u8 b2 = ReadU8();
+        u8 b3 = ReadU8();
+        return (u32)b0 | ((u32)b1 << 8) | (((u32)b2 | ((u32)b3 << 8)) << 16);
+    }
 };
 
 struct UnkTextObj {
@@ -215,6 +229,13 @@ extern "C" {
     void FUN_00347d20(f32, f32, f32, CPhysical*);
     void* FUN_0038e928(void*, PackedKey4);
     s32 FUN_0045cd7c(const void*, const void*);
+    void FUN_002e0638(void*, UnkStream*, UnkTextData*);
+    void FUN_001b2010(UnkStream*, void*);
+    void FUN_001b1f60(UnkStream*, void*);
+    void FUN_00335298(CBmx*, s32, u8);
+    void FUN_002c0988(void*, void*, s32);
+    void FUN_00347e78(f32, f32, f32, f32, f32, f32, CPhysical*);
+    void FUN_003e9568(CVehicle*, CEntity*);
     extern u8 D_007094E8[];
     extern u8 D_006EDEC0[];
 }
@@ -513,7 +534,39 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b818);
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b8c0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_0024bad8(void* self, UnkStream* stream, UnkTextData* data) {
+    u16 flags = stream->ReadU8() | (stream->ReadU8() << 8);
+    FUN_002e0638(self, stream, data);
+    if ((flags & 0x002) != 0) {
+        FUN_001b2010(stream, &data->field_20);
+    }
+    if ((flags & 0x008) != 0) {
+        FUN_001b1f60(stream, &data->field_2C);
+    }
+    if ((flags & 0x010) != 0) {
+        data->field_34 = (s32)stream->ReadU32();
+    }
+    if ((flags & 0x020) != 0) {
+        FUN_001b1f60(stream, &data->field_3C);
+    }
+    if ((flags & 0x040) != 0) {
+        FUN_001b1f60(stream, &data->field_44);
+    }
+    if ((flags & 0x080) != 0) {
+        data->field_38 = stream->ReadU8();
+    }
+    if ((flags & 0x004) != 0) {
+        data->field_28 = stream->ReadU8();
+    }
+    if ((flags & 0x100) != 0) {
+        data->field_4C = (s32)stream->ReadU32();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024bad8);
+#endif
 
 void FUN_0024bca0(UnkTextData*, void*);
 void FUN_0024bc80(void* unused, UnkTextData* a, void* b) {
@@ -1282,7 +1335,53 @@ u8* FUN_0024ebb8(u8* self, u32 val) {
 
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CBmx* FUN_0024ebc8(CBmx* self, s32 modelIndex, u8 createdBy) {
+    FUN_00335298(self, modelIndex, createdBy);
+    self->m_vehType = 8;
+    self->m_vtable = &D_00490438;
+    self->m_nBikeAnimType = 0x3E;
+    self->m_fUnk6C0 = 0.0f;
+    self->m_fUnk6C4 = 0.0f;
+    self->m_fUnk6C8 = 0.0f;
+    self->m_fUnk6CC = 0.0f;
+    self->m_fUnk6D0 = 0.0f;
+    self->m_fUnk6D4 = 0.0f;
+    *(u8*)((u8*)self + 0x5E8) = 0;
+    *(u8*)((u8*)self + 0x5E9) = 0;
+    self->m_fUnk6E0 = 0.0f;
+
+    u8* frontWheel = (u8*)self->m_aBikeNodes[4];
+    CMatrix mat = *(CMatrix*)(frontWheel + 0x10);
+    for (u8* p = *(u8**)(frontWheel + 4); p != NULL; ) {
+        FUN_002c0988(&mat, p + 0x10, 2);
+        p = *(u8**)(p + 4);
+        if (p == frontWheel) {
+            p = NULL;
+        }
+    }
+    CVectorPad frontPos = mat.pos;
+
+    u8* rearWheel = (u8*)self->m_aBikeNodes[5];
+    mat = *(CMatrix*)(rearWheel + 0x10);
+    for (u8* p = *(u8**)(rearWheel + 4); p != NULL; ) {
+        FUN_002c0988(&mat, p + 0x10, 2);
+        p = *(u8**)(p + 4);
+        if (p == rearWheel) {
+            p = NULL;
+        }
+    }
+    CVectorPad rearPos = mat.pos;
+
+    f32 wheelBase = frontPos.y - rearPos.y;
+    self->m_fPedalOffsetRatio = frontPos.y / wheelBase;
+    self->m_fWheelBase = wheelBase;
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ebc8);
+#endif
 
 void FUN_0024ed78(u8* self, u32 flags) {
     *(void**)(self + 0x5C) = &D_00490438;
@@ -1354,6 +1453,35 @@ f32 func_00252F80(void) {
 
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CBmx::BlowUpCar(CEntity* culprit) {
+    if (!m_bCanBeDamaged || m_nEntityStatus == 5) {
+        return;
+    }
+
+    CVectorPad newSpeed;
+    newSpeed.x = m_vecFrictionMoveSpeed.x;
+    newSpeed.y = m_vecFrictionMoveSpeed.y;
+    newSpeed.z = m_vecFrictionMoveSpeed.z + 0.1f;
+    FUN_003562c0(this, &newSpeed);
+    BikeFlags64() &= ~0x0000000200000000ULL;
+
+    f32 turnScale = m_fTurnMass * 0.1f;
+    m_fHealth = 0.0f;
+    f32 moveScale = m_fTurnMass * 0.01f;
+    FUN_00347e78(turnScale * m_matrix.at.x,
+                 turnScale * m_matrix.at.y,
+                 turnScale * m_matrix.at.z,
+                 moveScale * m_matrix.right.x,
+                 moveScale * m_matrix.right.y,
+                 moveScale * m_matrix.right.z,
+                 this);
+    FUN_003e9568(this, culprit);
+    m_nEntityStatus = 5;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00252f98);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00253118);
