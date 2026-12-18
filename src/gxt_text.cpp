@@ -22,6 +22,8 @@ extern "C" {
     extern u32 D_007124A0[];
 
     extern u32 D_0048A4B0[];
+    extern u16 D_0048A2A8[128];
+    extern u16 D_0048A3A8[128];
 
     s32 FUN_001791a8(s32 fd, void* buf, s32 size);
     void FUN_001a76f8(u16* dst, const u16* src);
@@ -41,7 +43,9 @@ extern "C" {
     void FUN_003fde50(void* dst, void* src);
     void* FUN_003fe928(s32 a);
     void FUN_00401980(s32 a, s32 b);
+    u32 FUN_00408058(void);
     f32 FUN_004080b8(void);
+    u64 FUN_00443bc8(u32 a, s32 b);
     s32 FUN_0045d41c(const char* a, const char* b);
     char* FUN_0045d568(char* dst, const char* src);
     s32 FUN_0045d680(const char* s);
@@ -146,7 +150,40 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa598);
 
+#ifdef NON_MATCHING
+u16 func_003FA6D8(CText* self, u16 c) {
+    switch (self->encoding) {
+    case 'e':
+        if (c >= 'a' && c <= 'z') {
+            return c - 32;
+        }
+        break;
+    case 'f':
+        if (c >= 'a' && c <= 'z') {
+            return c - 32;
+        }
+        if (c >= 128 && c <= 255) {
+            return D_0048A3A8[c - 128];
+        }
+        break;
+    case 'g':
+    case 'i':
+    case 's':
+        if (c >= 'a' && c <= 'z') {
+            return c - 32;
+        }
+        if (c >= 128 && c <= 255) {
+            return D_0048A2A8[c - 128];
+        }
+        break;
+    default:
+        break;
+    }
+    return c;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FA6D8);
+#endif
 
 #ifdef NON_MATCHING
 char* FUN_003fa798(u16* src) {
@@ -410,7 +447,20 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd528);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd650);
 
+#ifdef NON_MATCHING
+void FUN_003fd978(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        // The original body runs two seven-iteration trivial initialization
+        // loops with no memory or call side effects.
+        for (s32 i = 0; i < 7; i++) {
+        }
+        for (s32 i = 0; i < 7; i++) {
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd978);
+#endif
 
 void FUN_003fd9e0(void) { FUN_003fd978(1, 0xFFFF); }
 
@@ -422,9 +472,23 @@ void FUN_003fdb08(void) { FUN_003fda10(1, 0xFFFF); }
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdb28);
 
+#ifdef NON_MATCHING
+void* FUN_003fdd70(void* dst, void* src) {
+    FUN_003fde50(dst, src);
+    return dst;
+}
+
+void FUN_003fddc8(void* self, u32 flags) {
+    *(u32*)self = 0;
+    if (flags & 1) {
+        FUN_002bd1a8(self);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdd70);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fddc8);
+#endif
 
 void* FUN_003fde28(void* dst, void* src) {
     FUN_003fde50(dst, src);
@@ -437,7 +501,39 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdf00);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe038);
 
+#ifdef NON_MATCHING
+struct CEffectPart {
+    u8 data[0x40];
+};
+
+struct CEffectEntry {
+    u32 id;
+    u8 pad04[0xC];
+    CEffectPart parts[4];
+};
+
+struct CEffectEntryList {
+    u8 pad60[0x60];
+    CEffectEntry* begin;
+    CEffectEntry* end;
+};
+
+u32 FUN_003fe2f0(CEffectEntryList* self, const CEffectPart* part) {
+    CEffectEntry* entry = self->begin;
+    s32 count = (s32)(self->end - entry);
+    for (s32 i = 0; i < count; i++, entry++) {
+        if (part == &entry->parts[0] ||
+            part == &entry->parts[1] ||
+            part == &entry->parts[2] ||
+            part == &entry->parts[3]) {
+            return entry->id;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe2f0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe378);
 
@@ -570,7 +666,35 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffa00);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FFD38);
 
+#ifdef NON_MATCHING
+struct CValueRange {
+    u32* begin;
+    u32* end;
+};
+
+struct CValueLookup {
+    u32 unknown0;
+    CValueRange range1;
+    u32 unknownC[2];
+    CValueRange range2;
+};
+
+s32 FUN_003ffd40(CValueLookup* self, u32 value) {
+    for (s32 i = 0; i < (s32)(self->range1.end - self->range1.begin); i++) {
+        if (self->range1.begin[i] == value) {
+            return 1;
+        }
+    }
+    for (s32 i = 0; i < (s32)(self->range2.end - self->range2.begin); i++) {
+        if (self->range2.begin[i] == value) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffd40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffdb0);
 
@@ -610,7 +734,25 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", func_00401334);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401338);
 
+#ifdef NON_MATCHING
+struct CPointerList {
+    u32** begin;
+    u32** end;
+};
+
+u32* FUN_00401408(u32 value, CPointerList* list) {
+    s32 count = (s32)(list->end - list->begin);
+    for (s32 i = 0; i < count; i++) {
+        u32* entry = list->begin[i];
+        if (*entry == value) {
+            return entry;
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401408);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401458);
 
@@ -620,7 +762,15 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401778);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401830);
 
+#ifdef NON_MATCHING
+void FUN_004018e8(u32 a, u8* b) {
+    (void)a;
+    s32 value = (s32)((FUN_00443bc8(FUN_00408058(), 0x32) << 1) >> 32) + 1;
+    *(u16*)(b + 0x77E) = *(u16*)(b + 0x77E) + value * 0x14;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004018e8);
+#endif
 
 extern "C" void func_00401940(void) {
 }
