@@ -218,7 +218,9 @@ struct CAutoPilot {
     union {
         u8 m_pad4C[0x48];           // 0x4C..0x93 (0x1CC..0x213)
         struct {
-            u8 m_pad4C_0[0x3C];     // 0x4C..0x87 (0x1CC..0x207)
+            u8 m_pad4C_0[0x2C];     // 0x4C..0x77 (0x1CC..0x1F7)
+            u32 m_nAntiReverseTimer; // 0x78..0x7B (0x1F8..0x1FB)
+            u8 m_pad7C[0x0C];       // 0x7C..0x87 (0x1FC..0x207)
             f32 m_fMaxTrafficSpeed; // 0x88 (0x208)
             u8 m_pad8C[0x08];       // 0x8C..0x93 (0x20C..0x213)
         };
@@ -226,7 +228,7 @@ struct CAutoPilot {
     s8 m_nDrivingStyle;             // 0x94 (0x214)
     u8 m_nCarMission;               // 0x95 (0x215)
     u8 m_nTempAction;               // 0x96 (0x216)
-    u8 m_nCruiseSpeed;              // 0x97 (0x217)
+    s8 m_nCruiseSpeed;              // 0x97 (0x217)
     union {
         u64 m_nFlags;               // 0x98 (0x218)
         struct {
