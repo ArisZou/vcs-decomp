@@ -128,7 +128,10 @@ struct CCam {
     f32 CA_MIN_DISTANCE;                // 0x144
     f32 CA_MAX_DISTANCE;                // 0x148
     f32 SpeedVar;                       // 0x14C
-    u8 m_pad0150[0x170 - 0x150];
+    f32 m_fFollowPedZoomOffset1;        // 0x150
+    f32 m_fFollowPedZoomOffset2;        // 0x154
+    f32 m_fFollowPedZoomOffset3;        // 0x158
+    u8 m_pad015C[0x170 - 0x15C];        // 0x15C..0x16F
     CVectorPad m_cvecSourceSpeedOverOneFrame; // 0x170..0x17F
     CVectorPad m_cvecTargetSpeedOverOneFrame; // 0x180..0x18F
     CVectorPad m_cvecUpOverOneFrame;          // 0x190..0x19F
@@ -137,7 +140,11 @@ struct CCam {
     CVectorPad m_cvecCamFixedModeSource;      // 0x1C0..0x1CF
     CVectorPad m_cvecCamFixedModeUpOffSet;    // 0x1D0..0x1DF
     CVectorPad m_vecLastAboveWaterCamPosition; // 0x1E0..0x1EF
-    u8 m_pad01F0[0x270 - 0x1F0];
+    u8 m_pad01F0[0x30];                 // 0x1F0..0x21F
+    CVectorPad m_vecSourcePoint0;       // 0x220..0x22F
+    CVectorPad m_vecSourcePoint1;       // 0x230..0x23F
+    u8 m_pad0240[0x20];                 // 0x240..0x25F
+    u32 m_aSourcePointTime[4];          // 0x260..0x26F
 
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
@@ -227,7 +234,9 @@ struct CCamera {
     f32 m_CameraSpeedSoFar;             // 0x920
     u8 m_pad0924[0x928 - 0x924];
     f32 m_fNearClipScript;              // 0x928
-    u8 m_pad092C[0x938 - 0x92C];
+    f32 m_fPedZoomValue;                // 0x92C
+    f32 m_fPedZoomValueScript;          // 0x930
+    f32 m_fPedZoomValueSmooth;          // 0x934
     f32 m_fPositionAlongSpline;         // 0x938
     u8 m_pad093C[0x944 - 0x93C];
     f32 m_fStartingFOVForInterPol;      // 0x944
