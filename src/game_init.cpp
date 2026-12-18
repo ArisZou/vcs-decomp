@@ -40,13 +40,18 @@ extern "C" {
     extern u8 D_006F4DA0;
     extern u8 D_00487EA0[];
     extern CVectorPad D_004E52B0;
+    extern CVectorPad D_004E52D0;
+    extern s32 D_00487E14;
+    extern f32 D_00514A34;
+    extern f32 D_00514A38;
     extern GsBuffer00520F90 D_00520F90;
     extern u8* D_0048A040;
     extern u8 D_004CD128;
     extern CPlayerInfo D_004E4910[];
     extern CVectorPad D_006F4D00;
     void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
-    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32);
+    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
+                    s32, s32, s32, s32, s32 = 0, s32 = 0, s32 = 0, s32 = 0, s32 = 0);
 
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
@@ -592,7 +597,115 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4d90);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A4EC4);
 
+#ifdef NON_MATCHING
+// Fits the follow-ped camera's near plane against the world, pushing the
+// camera probe out of collisions and shrinking the near clip when blocked.
+// Keeps the last good probe in cam->m_vecUnk90 when fitting fails.
+extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
+    f32 tanHalfFov = FUN_0044a3c0(cam->FOV * 0.008726646f);
+    f32 nearClip = FUN_0018f448(D_0051E490);
+    CVectorPad originalSource = cam->Source;
+    s32 failed = 0;
+    f32 radius = 0.0f;
+    CVectorPad probe;
+
+    for (;;) {
+        nearClip = FUN_0018f448(D_0051E490);
+        radius = nearClip * tanHalfFov * 1.15f;
+        probe = cam->Source + cam->Front * nearClip;
+
+        s32 i = 0;
+        for (;;) {
+            if (FUN_00197908(radius, &probe, cam->CamTargetEntity,
+                             1, 0, 0, 0, 0, 0) == 0) {
+                break;
+            }
+            probe = D_004E52B0 + D_004E52D0 * (radius + 0.01f);
+            if (++i == 4) {
+                break;
+            }
+        }
+
+        s32 blocked = 0;
+        if (i == 4 &&
+            FUN_00197908(radius, &probe, cam->CamTargetEntity,
+                         1, 0, 0, 0, 0, 0) != 0) {
+            blocked = 1;
+        }
+
+        if (!blocked) {
+            CColPoint colPoint;
+            CEntity* hitEntity = NULL;
+            if (FUN_001908c0(&probe, &cam->m_vecUnk90, &colPoint, &hitEntity,
+                             1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
+                CVectorPad delta = colPoint.m_vecPosition - probe;
+                if (DotProduct(delta, colPoint.m_vecNormal) > 0.0f) {
+                    blocked = 1;
+                }
+            }
+        }
+
+        if (blocked) {
+            nearClip *= 0.75f;
+            if (nearClip < 0.15f) {
+                failed = 1;
+            } else {
+                FUN_0018f3b0(nearClip, D_0051E490);
+                continue;
+            }
+        }
+        break;
+    }
+
+    bool restoreLastGood = false;
+    if (failed) {
+        restoreLastGood = !(cam->m_vecUnk90.x == 0.0f &&
+                            cam->m_vecUnk90.y == 0.0f &&
+                            cam->m_vecUnk90.z == 0.0f);
+    }
+
+    if (restoreLastGood) {
+        D_00487E14 = 1;
+        probe = cam->m_vecUnk90;
+        nearClip = D_00514A34;
+        FUN_0018f3b0(nearClip, D_0051E490);
+    } else {
+        cam->m_vecUnk90 = probe;
+        D_00514A38 = radius;
+        D_00514A34 = FUN_0018f448(D_0051E490);
+    }
+
+    if (mode != 0) {
+        if (mode == 1) {
+            cam->Front.x = targetPos->x - probe.x;
+            cam->Front.y = targetPos->y - probe.y;
+            cam->Front.z = targetPos->z - probe.z;
+            cam->Front.pad = probe.pad;
+        } else {
+            cam->Front.x = targetPos->x - cam->Source.x;
+            cam->Front.y = targetPos->y - cam->Source.y;
+            cam->Front.z = targetPos->z - cam->Source.z;
+            cam->Front.pad = probe.pad;
+        }
+        cam->Front.Normalise();
+        FUN_002924a0(cam);
+    }
+
+    cam->Source.x = probe.x - cam->Front.x * nearClip;
+    cam->Source.y = probe.y - cam->Front.y * nearClip;
+    cam->Source.z = probe.z - cam->Front.z * nearClip;
+    cam->Source.pad = probe.pad;
+
+    CVectorPad delta = *targetPos - cam->Source;
+    if (delta.MagnitudeSqr() > 8.0f) {
+        cam->Source = originalSource;
+        cam->m_vecUnk90 = cam->Source;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4ec8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A5588);
 
