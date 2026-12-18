@@ -156,7 +156,7 @@ struct cAudioManager {
     u8 m_nActiveSamples;          // 0x04
     u8 m_bUnk05;                  // 0x05
     u8 m_bDynamicAcousticModelingStatus; // 0x06
-    u8 pad07;                     // 0x07
+    u8 m_nChannelOffset;          // 0x07
     f32 m_fSpeedOfSound;          // 0x08
     u8 m_bTimerJustReset;         // 0x0C
     u8 pad0D[3];                  // 0x0D..0x0F
@@ -191,7 +191,10 @@ struct cAudioManager {
     u8 m_aAudio7470[13][0x40];    // 0x7470..0x77AF
     u8 pad77B0[0x50];             // 0x77B0..0x77FF
     u8 m_aAudio7800[0x40];        // 0x7800..0x783F
-    u8 pad7840[0xB0];             // 0x7840..0x78EF
+    u8 pad7840[0xA5];             // 0x7840..0x78E4
+    u8 m_abMissionAudioPhoneCall[5]; // 0x78E5..0x78E9
+    u8 pad78EA[5];                // 0x78EA..0x78EE
+    u8 m_nGlobalSfxVolumeMultiplier; // 0x78EF
     u32 m_anRandomTable[5];       // 0x78F0
     u8 m_nTimeSpent;              // 0x7904
     u8 m_bIsPaused;               // 0x7905

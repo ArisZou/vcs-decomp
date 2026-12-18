@@ -71,6 +71,13 @@ extern "C" {
     void FUN_0010e448(void*);
     f32 FUN_001967f8(f32, f32, f32, s32*);
     void FUN_0010e1a0(void*, s32, s32);
+    void FUN_0010e128(void*, s32, u32);
+    u8 FUN_0010e1c8(void*, u32);
+    void FUN_0010e1f8(void*, s32);
+    void FUN_0010e328(void*, s32, s32, u32, s32, s32);
+    void FUN_0010e3e0(void*, s32, s32);
+    void FUN_0010df98(u8*, s32, u32, s32);
+    s32 FUN_0010d770(void*, s32);
     void FUN_00154b68(s32, s32);
     void FUN_001b57c8(cAudioManager*);
     void FUN_001c3050(void*);
@@ -1945,7 +1952,312 @@ extern "C" void FUN_002a8218(cAudioManager* self) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8218);
 #endif
 
+#ifdef NON_MATCHING
+// cAudioManager::ProcessActiveQueues
+extern "C" void FUN_002a84c0(cAudioManager* self) {
+    u8 channelOffset = 0;
+    CVector position;
+
+    for (u32 i = 0; i < self->m_nActiveSamples; i++) {
+        self->m_aRequestedQueue[self->m_nActiveQueue][i].m_bIsBeingPlayed = 0;
+        self->m_asActiveSamples[i].m_bIsBeingPlayed = 0;
+    }
+
+    for (u32 i = 0; i < self->m_nRequestedCount[self->m_nActiveQueue]; i++) {
+        tSound& sample = self->m_aRequestedQueue[self->m_nActiveQueue]
+            [self->m_aRequestedOrderList[self->m_nActiveQueue][i]];
+        if (sample.m_nSampleIndex == (u32)D_00481910 + 0x1752) {
+            continue;
+        }
+
+        for (u32 j = 0; j < self->m_nActiveSamples; j++) {
+            tSound& active = self->m_asActiveSamples[j];
+            if (sample.m_nEntityIndex != active.m_nEntityIndex ||
+                sample.m_nCounter != active.m_nCounter ||
+                sample.m_nSampleIndex != active.m_nSampleIndex) {
+                continue;
+            }
+
+            if (sample.m_nLoopCount == 0) {
+                sample.m_bIsBeingPlayed = 1;
+            } else {
+                bool flag;
+                if (self->m_FrameCounter & 1) {
+                    flag = (j & 1) != 0;
+                } else {
+                    flag = (j & 1) == 0;
+                }
+                if (flag && FUN_0010e1c8(&D_004CDA08, j) == 0) {
+                    sample.m_bIsPlayingFinished = 1;
+                    active.m_bIsPlayingFinished = 1;
+                    active.m_nEntityIndex = -5;
+                    active.m_nSampleIndex = (u32)D_00481910 + 0x1752;
+                    continue;
+                }
+                sample.m_bIsBeingPlayed = 1;
+            }
+
+            active.m_bIsBeingPlayed = 1;
+            sample.m_nVolumeChange = -1;
+
+            if (sample.m_bStatic != 0) {
+                sample.m_bIsBeingPlayed = 0;
+                active.m_bIsBeingPlayed = 0;
+                continue;
+            }
+            if (sample.m_nLoopCount == 0 &&
+                FUN_0010e1c8(&D_004CDA08, j) == 0) {
+                sample.m_bIsBeingPlayed = 0;
+                active.m_bIsBeingPlayed = 0;
+                continue;
+            }
+
+            if (sample.m_bIs2D != 0) {
+                u32 emittingVolume;
+                if (self->m_bUnk05 != 0) {
+                    u32 vol = sample.m_nVolume;
+                    if (vol >= 0x3f) {
+                        vol = 0x3f;
+                    }
+                    emittingVolume = vol * 2;
+                } else {
+                    emittingVolume = sample.m_nVolume;
+                }
+                FUN_0010e1a0(&D_004CDA08, j, sample.m_nFrequency);
+                FUN_0010e128(&D_004CDA08, j, sample.m_nPan);
+                s32 sampleLength = FUN_0010d770(&D_004CDA08, active.m_nSampleIndex);
+                FUN_0010df98((u8*)&D_004CDA08, j, emittingVolume, sampleLength != 0);
+                break;
+            }
+
+            f32 oldDistance = active.m_fDistance;
+            f32 newDistance = sample.m_fDistance;
+            active.m_fDistance = newDistance;
+            sample.m_nFrequency = FUN_002a7410(
+                self, sample.m_nFrequency, oldDistance, newDistance,
+                sample.m_fSpeedMultiplier);
+            FUN_002f4d00();
+            if (sample.m_nFrequency != active.m_nFrequency) {
+                u32 freq = sample.m_nFrequency;
+                u32 activeFreq = active.m_nFrequency;
+                if (activeFreq < freq) {
+                    u32 maxFreq = activeFreq + 0x1770;
+                    if (maxFreq < freq) {
+                        freq = maxFreq;
+                    }
+                } else {
+                    u32 minFreq = activeFreq - 0x1770;
+                    if (freq < minFreq) {
+                        freq = minFreq;
+                    }
+                }
+                active.m_nFrequency = freq;
+                if (FUN_002f4d00()) {
+                    freq = (u32)(s32)((f32)(s32)freq * 0.75f);
+                }
+                FUN_0010e1a0(&D_004CDA08, j, freq);
+            }
+
+            if (sample.m_nVolume != active.m_nVolume) {
+                u32 vol = sample.m_nVolume;
+                u32 activeVol = active.m_nVolume;
+                if (activeVol < vol) {
+                    u32 maxVol = activeVol + 10;
+                    if (maxVol < vol) {
+                        vol = maxVol;
+                    }
+                } else {
+                    u32 minVol = activeVol - 10;
+                    if (vol < minVol) {
+                        vol = minVol;
+                    }
+                }
+                active.m_nVolume = (u8)vol;
+            }
+
+            u32 emittingVolume;
+            if (self->m_bUnk05 != 0) {
+                u32 vol = active.m_nVolume;
+                if (vol >= 0x3f) {
+                    vol = 0x3f;
+                }
+                emittingVolume = vol * 2;
+            } else {
+                emittingVolume = active.m_nVolume;
+            }
+
+            bool isPhoneCall = false;
+            for (u32 k = 0; k < 5; k++) {
+                if (self->m_abMissionAudioPhoneCall[k] != 0) {
+                    isPhoneCall = true;
+                    break;
+                }
+            }
+
+            if (isPhoneCall) {
+                u32 volume = (emittingVolume * self->m_nGlobalSfxVolumeMultiplier) / 0x7f;
+                FUN_0010df98((u8*)&D_004CDA08, j, volume & 0xff, 0);
+            } else {
+                u32 volume = emittingVolume;
+                if (self->m_nGlobalSfxVolumeMultiplier < 0x7f) {
+                    volume = (emittingVolume * self->m_nGlobalSfxVolumeMultiplier) / 0x7f;
+                }
+                FUN_0010df98((u8*)&D_004CDA08, j, volume & 0xff, 0);
+            }
+
+            FUN_002a71c0(self, (const CVector*)&sample.m_vecPos, &position);
+
+            u32 pan = FUN_002a7370(sample.m_MaxDistance, self, &position);
+            if (pan != active.m_nPan) {
+                u32 oldPan = active.m_nPan;
+                if (oldPan < pan) {
+                    u32 maxPan = oldPan + 10;
+                    if (maxPan < pan) {
+                        pan = maxPan;
+                    }
+                } else {
+                    u32 minPan = oldPan - 10;
+                    if (pan < minPan) {
+                        pan = minPan;
+                    }
+                }
+                active.m_nPan = (u8)pan;
+            }
+            FUN_0010e128(&D_004CDA08, j, active.m_nPan);
+
+            if (self->m_bIsSurround != 0) {
+                u32 mix = FUN_002a72c8(sample.m_MaxDistance, self, &position);
+                if (mix != active.m_nFrontRearPan) {
+                    u32 oldMix = active.m_nFrontRearPan;
+                    if (oldMix < mix) {
+                        u32 maxMix = oldMix + 10;
+                        if (maxMix < mix) {
+                            mix = maxMix;
+                        }
+                    } else {
+                        u32 minMix = oldMix - 10;
+                        if (mix < minMix) {
+                            mix = minMix;
+                        }
+                    }
+                    active.m_nFrontRearPan = (u8)mix;
+                }
+                FUN_0010e3e0(&D_004CDA08, j, active.m_nFrontRearPan);
+            }
+            break;
+        }
+    }
+
+    for (u32 i = 0; i < self->m_nActiveSamples; i++) {
+        tSound& active = self->m_asActiveSamples[i];
+        if (active.m_nSampleIndex != (u32)D_00481910 + 0x1752 && active.m_bIsBeingPlayed == 0) {
+            FUN_0010e258(&D_004CDA08, i);
+            active.m_nEntityIndex = -5;
+            active.m_nSampleIndex = (u32)D_00481910 + 0x1752;
+        }
+    }
+
+    for (u32 i = 0; i < self->m_nRequestedCount[self->m_nActiveQueue]; i++) {
+        tSound& sample = self->m_aRequestedQueue[self->m_nActiveQueue]
+            [self->m_aRequestedOrderList[self->m_nActiveQueue][i]];
+        if (sample.m_bIsBeingPlayed || sample.m_bIsPlayingFinished) {
+            continue;
+        }
+        if (self->m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed == 0) {
+            continue;
+        }
+        if (sample.m_nSampleIndex >= (u32)D_00481910 + 0x1752) {
+            continue;
+        }
+
+        if (sample.m_nCounter >= 0x100 && sample.m_nLoopCount != 0 &&
+            sample.m_nReflectionDelay != 0) {
+            sample.m_nReflectionDelay--;
+            sample.m_nFramesToPlay = 1;
+            continue;
+        }
+
+        for (u32 j = 0; j < self->m_nActiveSamples; j++) {
+            u32 k = (j + self->m_nChannelOffset) % self->m_nActiveSamples;
+            tSound& active = self->m_asActiveSamples[k];
+            if (active.m_bIsBeingPlayed) {
+                continue;
+            }
+
+            if (sample.m_nLoopCount != 0) {
+                u32 samplesPerFrame = sample.m_nFrequency / self->m_nTimeSpent;
+                if (samplesPerFrame == 0) {
+                    continue;
+                }
+                sample.m_nFramesToPlay = 1;
+            }
+
+            active = sample;
+
+            if (active.m_bIs2D == 0) {
+                FUN_002a71c0(self, (const CVector*)&active.m_vecPos, &position);
+                active.m_nPan = (u8)FUN_002a7370(active.m_MaxDistance, self, &position);
+            }
+
+            u32 emittingVolume;
+            if (self->m_bUnk05 != 0) {
+                u32 vol = active.m_nVolume;
+                if (vol >= 0x3f) {
+                    vol = 0x3f;
+                }
+                emittingVolume = vol * 2;
+            } else {
+                emittingVolume = active.m_nVolume;
+            }
+
+            FUN_0010e328(&D_004CDA08, k, active.m_nSampleIndex,
+                         active.m_nBankIndex, 0, active.field_51_lcs != 0);
+
+            u32 freq = active.m_nFrequency;
+            if (active.m_bIs2D == 0 && FUN_002f4d00()) {
+                freq = (u32)FUN_0030c984((f32)freq * 0.75f);
+            }
+            FUN_0010e1a0(&D_004CDA08, k, freq);
+
+            bool isPhoneCall = false;
+            for (u32 m = 0; m < 5; m++) {
+                if (self->m_abMissionAudioPhoneCall[m] != 0) {
+                    isPhoneCall = true;
+                    break;
+                }
+            }
+
+            if (isPhoneCall && active.m_bIs2D == 0) {
+                u32 volume = (emittingVolume * self->m_nGlobalSfxVolumeMultiplier) / 0x7f;
+                FUN_0010df98((u8*)&D_004CDA08, k, volume & 0xff, 0);
+            } else {
+                u32 volume = emittingVolume;
+                if (self->m_nGlobalSfxVolumeMultiplier < 0x7f) {
+                    volume = (emittingVolume * self->m_nGlobalSfxVolumeMultiplier) / 0x7f;
+                }
+                FUN_0010df98((u8*)&D_004CDA08, k, volume & 0xff, 0);
+            }
+
+            FUN_0010e128(&D_004CDA08, k, active.m_nPan);
+            if (self->m_bIsSurround != 0) {
+                FUN_0010e3e0(&D_004CDA08, k, active.m_nFrontRearPan);
+            }
+            FUN_0010e1f8(&D_004CDA08, k);
+
+            channelOffset = (u8)(channelOffset + 1);
+            active.m_bIsBeingPlayed = 1;
+            sample.m_nVolumeChange = -1;
+            sample.m_bIsBeingPlayed = 1;
+            break;
+        }
+    }
+
+    self->m_nChannelOffset = (u8)(self->m_nChannelOffset + channelOffset);
+    self->m_nChannelOffset %= self->m_nActiveSamples;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a84c0);
+#endif
 
 #ifdef NON_MATCHING
 // cAudioManager::ClearRequestedQueue
