@@ -252,7 +252,13 @@ public:
     s32 m_nUnk944;              // 0x944..0x947
     u8 m_nUnk948;               // 0x948
     u8 m_pad949[0x2E7];         // 0x949..0xC2F
-    CPed* m_apUnkC30[13];       // 0xC30..0xC63
+    union {
+        CPed* m_apUnkC30[13];       // 0xC30..0xC63
+        struct {
+            CPed* m_apUnkC30Items[12]; // 0xC30..0xC5F
+            CPed* m_pArrestingCop;     // 0xC60..0xC63
+        };
+    };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
     u8 m_padC6C[0x5C];          // 0xC6C..0xCC7
