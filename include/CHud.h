@@ -91,14 +91,15 @@ public:
     void* m_Sprites[72];               // 0x2AE4
     CHudFadeBar m_StaminaFade;         // 0x2C04
     CHudFadeBar m_BreathFade;          // 0x2C07
-    u16 m_nUnk2C0A;                    // 0x2C0A
+    u16 m_nSpriteBrightness;           // 0x2C0A
     u8 m_HudAlpha;                     // 0x2C0C
     u8 m_nClockTargetHour;             // 0x2C0D
     u8 m_nClockTargetMinute;           // 0x2C0E
     u8 m_pad2C0F;                      // 0x2C0F
     u16 m_nClockTargetDuration;        // 0x2C10
     u8 m_bClockTargetActive;           // 0x2C12
-    u8 m_pad2C13[9];                   // 0x2C13
+    u8 m_pad2C13[5];                   // 0x2C13..0x2C17
+    s32 m_nHudFadeTimer;               // 0x2C18..0x2C1B
     union {
         u8 m_bUnk2C1C;                 // 0x2C1C (legacy name used by hud.cpp)
         u8 m_nOnscreenLineCount;       // 0x2C1C
