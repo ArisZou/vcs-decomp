@@ -6,6 +6,7 @@
 #include "CPed.h"
 #include "CHud.h"
 #include "CAutomobile.h"
+#include "CBike.h"
 #include "CRunningScript.h"
 #include "CRect.h"
 #include "CRGBA.h"
@@ -185,6 +186,9 @@ extern u32 D_00490DA8;
 
 extern const char D_004B74A8[];
 extern const char D_004B74B8[];
+extern const char D_004B7508[];
+extern const char D_004B7510[];
+extern const char D_004B7518[];
 extern const char D_004B74C0[];
 extern const char D_004B7690[];
 extern const char D_004B77A0[];
@@ -257,6 +261,7 @@ extern void* D_006EE1EC;
 extern u32 D_006EE1F4;
 extern u8 D_006EE208[];
 extern u8 D_006EE218;
+extern void* D_00488C60;
 extern u8 D_006EE220;
 extern u8 D_006EE228;
 extern u8 D_006EE230;
@@ -406,6 +411,29 @@ void* FUN_002bd178(s32);
 s32 FUN_002e07d8(void*, void*);
 void* FUN_002e0860(void*);
 s64 FUN_0030c984(f32);
+void FUN_003cbe10(void);
+void FUN_003cb900(s32, s32, const char*);
+void FUN_003cba50(s32);
+void* FUN_003e68e0(s32);
+void* FUN_00335298(void*, s32, u8);
+void* FUN_0024ebc8(void*, s32, u8);
+void* FUN_00401b58(void*, s32, u8);
+void* FUN_002e62e8(void*, s32, u8);
+void* FUN_003f4c68(void*, s32, u8);
+void* FUN_0019c200(void*, s32, u8);
+void* FUN_001337f0(void*, s32, u8, s32);
+f32 FUN_00196778(f32, f32);
+void FUN_0043b580(void*);
+s32 FUN_00367880(void*, const CVector*);
+void FUN_0018f8f8(void*);
+void* FUN_00361bc0(void*, void*);
+void* FUN_003998a0(void*, void*);
+void* FUN_001031c8(void*, void*);
+void* FUN_002b5e90(void*, void*);
+void* FUN_00403980(void*, void*);
+void* FUN_0011d6e0(void*, void*);
+void* FUN_00176958(void*, void*);
+s32 FUN_00461b00(const char*, const char*);
 void FUN_0031a1c0(f32, void*, void*);
 void FUN_0031c328(void*, s32, s32);
 void FUN_0031ca18(void*, s32, s32);
@@ -1315,7 +1343,94 @@ void FUN_00321cf8(CHud* hud) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
 #endif
+
+#ifdef NON_MATCHING
+// Draw/update the multiplayer big message in the upper HUD slot.
+void FUN_003221a0(CHud* hud) {
+    if (hud->m_BigMessage[0][0] == 0) {
+        D_006EDE28[0] = 0.0f;
+        return;
+    }
+    if (D_006EDE28[0] == 0.0f) {
+        D_006EDE48[0] = -60.0f;
+        D_006EDE28[0] = 1.0f;
+        D_006EDE68[0] = 0.0f;
+        return;
+    }
+
+    FUN_003f4000(2);
+    FUN_003f3c30();
+    FUN_003f41e0(2);
+
+    D_006EDE28[0] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+    if (D_006EDE48[0] < 460.0f) {
+        D_006EDE48[0] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f) * 0.3f;
+        D_006EDE68[0] += (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f) * 0.4f;
+        if (D_006EDE68[0] > 255.0f) {
+            D_006EDE68[0] = 255.0f;
+        }
+    } else {
+        if (D_006EDE28[0] >= 5000.0f) {
+            D_006EDE28[0] = 5000.0f;
+            D_006EDE68[0] -= (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f) * 0.4f;
+        }
+        if (D_006EDE68[0] <= 0.0f) {
+            D_006EDE68[0] = 0.0f;
+            hud->m_BigMessage[0][0] = 0;
+        }
+    }
+
+    u32 alpha = (u32)(s32)D_006EDE68[0] & 0xFF;
+    if (hud->m_HudAlpha < alpha) {
+        alpha = hud->m_HudAlpha;
+    }
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    char str1[256];
+    FUN_0045d568(str1, (const char*)FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B7508)));
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    char str2[256];
+    FUN_0045d568(str2, (const char*)FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B7510)));
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    char str3[256];
+    FUN_0045d568(str3, (const char*)FUN_003fa808((void*)FUN_003fb1a8(D_0048A2A0, D_004B7518)));
+
+    u16* text = &hud->m_BigMessage[0][0];
+    f32 y = 135.0f;
+    bool different = FUN_00461b00(str1, (const char*)FUN_003fa808(text)) != 0 &&
+                     FUN_00461b00(str2, (const char*)FUN_003fa808(text)) != 0 &&
+                     FUN_00461b00(str3, (const char*)FUN_003fa808(text)) != 0;
+
+    CRGBA color;
+    if (different) {
+        FUN_00470e40(&color, 0xFF, 0xE3, 0x4F, (s32)alpha);
+        FUN_003f4020(&color);
+        if (hud->m_BigMessage[2][0] == 0) {
+            y = 98.0f;
+        }
+    } else {
+        FUN_00470e40(&color, 0xED, 0x82, 0xB4, (s32)alpha);
+        FUN_003f4020(&color);
+        if (hud->m_BigMessage[2][0] == 0) {
+            y = 110.0f;
+        }
+    }
+
+    D_00487480 = 1;
+    FUN_003f3d10(text, 0xF0, (s32)y);
+    D_00487480 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003221a0);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00322668(s32 param_1) {
@@ -1580,7 +1695,94 @@ void FUN_00323fe8(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00323fe8);
 #endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00324380);
+
+#ifdef NON_MATCHING
+// Create a mission vehicle at a position/heading and return its script entity wrapper.
+void* FUN_00324388(s32 modelIndex, const CVector* pos, f32 heading) {
+    FUN_003cbe10();
+    FUN_003cb900(modelIndex, 0x16, NULL);
+    FUN_003cba50(0);
+
+    CVehicle* vehicle = NULL;
+    if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
+        vehicle = (CVehicle*)FUN_00335298(FUN_003e68e0(0x6C0), modelIndex, 2);
+        ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
+    } else if (CModelInfo::IsBmxModel(modelIndex)) {
+        vehicle = (CVehicle*)FUN_0024ebc8(FUN_003e68e0(0x6F0), modelIndex, 2);
+        ((CBike*)vehicle)->BikeFlags64() |= 0x200000000ULL;
+    } else if (CModelInfo::IsHeliModel(modelIndex)) {
+        vehicle = (CVehicle*)FUN_00401b58(FUN_003e68e0(0x860), modelIndex, 2);
+    } else if (CModelInfo::IsTrainModel(modelIndex)) {
+        vehicle = (CVehicle*)FUN_002e62e8(FUN_003e68e0(0x8C0), modelIndex, 2);
+        *((u8*)vehicle + 0x820) = 0;
+    } else if (CModelInfo::IsBikeModel(modelIndex)) { // FUN_001a7f38
+        vehicle = (CVehicle*)FUN_003f4c68(FUN_003e68e0(0x8B0), modelIndex, 2);
+    } else if (CModelInfo::IsBoatModel(modelIndex)) {
+        vehicle = (CVehicle*)FUN_0019c200(FUN_003e68e0(0x4A0), modelIndex, 2);
+    } else if (CModelInfo::IsCarModel(modelIndex)) {
+        vehicle = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), modelIndex, 2, 1);
+    }
+
+    f32 x = pos->x;
+    f32 y = pos->y;
+    f32 z = pos->z;
+    if (z <= -100.0f) {
+        z = FUN_00196778(x, y);
+    }
+    z += vehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+    vehicle->SetPosn(x, y, z);
+    vehicle->SetHeading(heading * 0.017453294f);
+
+    vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+    vehicle->m_nFlags260 |= 0x80000000000ULL;
+    FUN_0043b580(vehicle);
+
+    vehicle->AutoPilot.m_pad00[0x25] = 0;
+    vehicle->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+    vehicle->AutoPilot.m_nCruiseSpeed = 9;
+    vehicle->AutoPilot.m_nCarMission = 0;
+    vehicle->AutoPilot.m_nTempAction = 0;
+    vehicle->AutoPilot.m_nDrivingStyle = 0;
+    vehicle->AutoPilot.m_pad00[0x37] = 0;
+    vehicle->AutoPilot.m_pad00[0x31] = 0;
+    vehicle->AutoPilot.m_pad00[0x2B] = 0;
+    vehicle->m_nFlags260 &= 0xFFFFEFFFFFFFFFFFULL;
+
+    CVector zonePos;
+    zonePos.x = x;
+    zonePos.y = y;
+    zonePos.z = z;
+    vehicle->m_nZoneLevel = (s8)FUN_00367880(D_00488C60, &zonePos);
+    vehicle->m_nFlags260 |= 0x400000000000000ULL;
+    vehicle->m_nCreatedBy = 1;
+    FUN_0018f8f8(vehicle);
+
+    if (CModelInfo::IsCarModel(modelIndex)) {
+        return FUN_00361bc0(FUN_002bd148(0x1D8), vehicle);
+    }
+    if (CModelInfo::IsPlaneModel(modelIndex)) { // FUN_001a8100
+        return FUN_003998a0(FUN_002bd148(0x120), vehicle);
+    }
+    if (CModelInfo::IsBmxModel(modelIndex)) {
+        return FUN_001031c8(FUN_002bd148(0x108), vehicle);
+    }
+    if (CModelInfo::IsHeliModel(modelIndex)) {
+        return FUN_002b5e90(FUN_002bd148(0x1A8), vehicle);
+    }
+    if (CModelInfo::IsTrainModel(modelIndex)) {
+        return FUN_00403980(FUN_002bd148(0x1A8), vehicle);
+    }
+    if (CModelInfo::IsBikeModel(modelIndex)) {
+        return FUN_0011d6e0(FUN_002bd148(0x1A8), vehicle);
+    }
+    if (CModelInfo::IsBoatModel(modelIndex)) {
+        return FUN_00176958(FUN_002bd148(0xD0), vehicle);
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324388);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00324840(s32 param_1, s32 param_2) {

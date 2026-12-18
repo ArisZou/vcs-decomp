@@ -57,13 +57,14 @@ public:
             u8 m_nSurfaceTouched;               // 0x137
         };
     };
-    u8 m_nPad138[0x08];                         // 0x138..0x13F
+    s8 m_nZoneLevel;                            // 0x138
+    u8 m_nPad139[0x07];                         // 0x139..0x13F
     CVectorPad m_vecFrictionMoveSpeed;          // 0x140..0x14F (linear move speed in VCS)
     union {
         u8 m_nPad150[0x10];                     // 0x150..0x15F
         struct {
             CEntity* m_pDamageEntity;           // 0x150..0x153
-            u8 m_nZoneLevel;                    // 0x154
+            u8 m_nUnk154;                       // 0x154
             u8 m_pad155[3];                     // 0x155..0x157
             f32 m_fPercentSubmerged;            // 0x158..0x15B
             u8 m_pad15C[4];                     // 0x15C..0x15F
