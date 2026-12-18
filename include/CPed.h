@@ -146,7 +146,9 @@ public:
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
-            u64 m_nPedFlagsPad0_45 : 46;
+            u64 m_nPedFlagsPad0_15 : 16;
+            u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
+            u64 m_nPedFlagsPad17_45 : 29;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
             u64 m_nPedFlagsPad47_61 : 15;
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
@@ -197,7 +199,8 @@ public:
     f32 m_acceptableHeadingOffset; // 0x534..0x537
     u8 m_pad538[4];             // 0x538..0x53B
     CPedAttractor* m_attractor; // 0x53C..0x53F
-    u8 m_pad540[0x10];          // 0x540..0x54F
+    s32 m_positionInQueue;      // 0x540..0x543
+    u8 m_pad544[0x0C];          // 0x544..0x54F
     s32 m_nPedType;             // 0x550..0x553
     void* m_pedStats;           // 0x554..0x557
     u8 m_pad558[0x1C];          // 0x558..0x573
