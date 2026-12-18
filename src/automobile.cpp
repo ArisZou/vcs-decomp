@@ -5,6 +5,9 @@
 #include "CModelInfo.h"
 #include "CPlayerInfo.h"
 #include "CPad.h"
+#include "CParticle.h"
+#include "CTimer.h"
+#include "CWeather.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -84,6 +87,11 @@ extern "C" {
     void FUN_0036d480(CEntity* target, CEntity** ref);
     void FUN_0034a930(CEntity* self, CEntity* other);
     CVectorPad* FUN_0024a238(void);
+    void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
+    s32 FUN_0010d438(CAutomobile* self);
+    void FUN_0024a150(CVectorPad* out);
+    void FUN_0043b580(CAutomobile* self);
+    s32 FUN_0043b858(CAutomobile* self, CVectorPad* targetPos, s32 unused);
 }
 
 extern s32 D_0048A154;
@@ -991,7 +999,102 @@ extern "C" void FUN_00140af0(CAutomobile* self) {
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140b28);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
+    if (!belowEffectSpeed &&
+        colpoint->m_nSurfaceTypeB != SURFACE_SAND &&
+        colpoint->m_nSurfaceTypeB != SURFACE_SAND_BEACH) {
+        return 0;
+    }
+
+    switch (colpoint->m_nSurfaceTypeB) {
+    case SURFACE_GRASS: {
+        CVectorPad pos = colpoint->m_vecPosition;
+        CVectorPad dir;
+        dir.x = -0.05f * m_vecFrictionMoveSpeed.x;
+        dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
+        u32 col = 0xFF328A6E;
+        for (s32 i = 0; i < 4; i++) {
+            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
+            FUN_001e9078(GetRandomNumberInRange(0.02f, 0.1f), PARTICLE_WHEEL_DIRT,
+                         &pos, &dir, 0, &col, 0, 0, 0);
+        }
+        return 0;
+    }
+    case SURFACE_GRAVEL: {
+        CVectorPad pos = colpoint->m_vecPosition;
+        CVectorPad dir;
+        dir.x = -0.05f * m_vecFrictionMoveSpeed.x;
+        dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
+        u32 col = 0xFF404040;
+        for (s32 i = 0; i < 4; i++) {
+            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
+            FUN_001e9078(GetRandomNumberInRange(0.04f, 0.09f), PARTICLE_WHEEL_DIRT,
+                         &pos, &dir, 0, &col, 0, 0, 0);
+        }
+        return 1;
+    }
+    case SURFACE_MUD_DRY: {
+        CVectorPad pos = colpoint->m_vecPosition;
+        CVectorPad dir;
+        dir.x = -0.05f * m_vecFrictionMoveSpeed.x;
+        dir.y = -0.05f * m_vecFrictionMoveSpeed.y;
+        u32 col = 0xFF102040;
+        for (s32 i = 0; i < 4; i++) {
+            dir.z = GetRandomNumberInRange(0.03f, 0.06f);
+            FUN_001e9078(GetRandomNumberInRange(0.02f, 0.06f), PARTICLE_WHEEL_DIRT,
+                         &pos, &dir, 0, &col, 0, 0, 0);
+        }
+        return 0;
+    }
+    case SURFACE_SAND:
+    case SURFACE_SAND_BEACH: {
+        if ((CTimer::GetFrameCounter() & 2) == 0) {
+            if (CWeather::WetRoads > 0.0f &&
+                GetRandomNumberInRange(CWeather::WetRoads, 1.01f) > 0.5f) {
+                return 0;
+            }
+            CVectorPad pos = colpoint->m_vecPosition;
+            CVectorPad dir;
+            dir.x = 0.5f * m_vecFrictionMoveSpeed.x;
+            dir.y = 0.5f * m_vecFrictionMoveSpeed.y;
+            u32 col = 0xFF8CA5AA;
+            for (s32 i = 0; i < 1; i++) {
+                f32 vx = m_vecFrictionMoveSpeed.x;
+                f32 vy = m_vecFrictionMoveSpeed.y;
+                f32 vz = m_vecFrictionMoveSpeed.z;
+                f32 size = sqrtf_ee(vx * vx + vy * vy + vz * vz) * 2.0f;
+                dir.z = GetRandomNumberInRange(0.02f, 0.055f);
+                FUN_001e9078(size, PARTICLE_SAND, &pos, &dir, 0, &col, 0, 0, 0);
+            }
+        }
+        return 0;
+    }
+    default: {
+        if (CWeather::WetRoads <= 0.01f) {
+            return 1;
+        }
+        CVectorPad pos = colpoint->m_vecPosition;
+        pos.z += 0.25f;
+        u32 col = 0x00403030;
+        if ((CTimer::GetFrameCounter() & 1) != 0) {
+            CVectorPad sprayPos = pos;
+            sprayPos.z += 0.25f;
+            CVectorPad vel;
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+            vel.z = GetRandomNumberInRange(0.005f, 0.04f);
+            FUN_001e9078(GetRandomNumberInRange(0.1f, 0.5f), PARTICLE_WATERSPRAY,
+                         &sprayPos, &vel, 0, &col, 0, 0, 0);
+        }
+        return 0;
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001419d0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
 
@@ -1266,7 +1369,57 @@ extern "C" void func_0014D760(CAutomobile* self, u32 val) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CAutomobile::SetUpWheelColModel(CColModel* colModel) {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    CColModel* vehColModel = mi->base.GetColModel();
+
+    if (GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
+        GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE) {
+        return false;
+    }
+
+    colModel->m_boundSphere = vehColModel->m_boundSphere;
+    colModel->m_boundBox = vehColModel->m_boundBox;
+
+    f32 wheelRadius = mi->m_wheelScale * 0.5f;
+    {
+        CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LF] + 0x10));
+        colModel->m_pSpheres[0].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_LF);
+    }
+    {
+        CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LB] + 0x10));
+        colModel->m_pSpheres[1].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
+    }
+    {
+        CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+        colModel->m_pSpheres[2].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_RF);
+    }
+    {
+        CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RB] + 0x10));
+        colModel->m_pSpheres[3].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
+    }
+
+    if (m_aCarNodes[CAR_WHEEL_LM] != NULL && m_aCarNodes[CAR_WHEEL_RM] != NULL) {
+        {
+            CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LM] + 0x10));
+            colModel->m_pSpheres[4].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
+        }
+        {
+            CAttachedMatrix mat((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RM] + 0x10));
+            colModel->m_pSpheres[5].Set(wheelRadius, mat.m_matrix.pos, SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
+        }
+        colModel->m_nNumSpheres = 6;
+    } else {
+        colModel->m_nNumSpheres = 4;
+    }
+
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d788);
+#endif
 
 #ifdef NON_MATCHING
 static inline CVector VecScale(const CVectorPad& v, f32 s) {
@@ -2047,4 +2200,119 @@ extern "C" void FUN_00154468(CAutomobile* self, s32 door) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_001544e8(CAutomobile* self) {
+    if ((self->m_nPhysicalFlags & 0xC000000000000000ULL) != 0) {
+        return;
+    }
+    if (self->m_nEntityStatus == STATUS_ABANDONED ||
+        self->m_nEntityStatus == STATUS_WRECKED) {
+        return;
+    }
+
+    CAutoPilot* ap = &self->AutoPilot;
+    if (ap->m_nCarMission == MISSION_NONE ||
+        ap->m_nCarMission == MISSION_WAITFORDELETION ||
+        ap->m_nCarMission == MISSION_STOP_FOREVER) {
+        return;
+    }
+
+    CVector routeSpeed;
+    routeSpeed.x = 0.0f;
+    routeSpeed.y = 0.0f;
+    routeSpeed.z = 0.0f;
+
+    for (f32 t = 0.0f; t < 1.0f; t += 0.1f) {
+        CVectorPad candidate;
+        FUN_002d16a8(t, (u8*)ap, &candidate, &routeSpeed);
+        candidate.z = self->m_matrix.pos.z;
+
+        s16 count;
+        CEntity* entities[4];
+        f32 radius = CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius * 1.5f;
+        CWorld::FindObjectsKindaColliding(&candidate, radius, 1, &count, 2, entities, 0, 1, 1, 0, 0);
+
+        if (count == 0 || (count == 1 && entities[0] == self)) {
+            CVectorPad savedPos = self->m_matrix.pos;
+            self->SetPosn(candidate.x, candidate.y, savedPos.z);
+
+            if (FUN_0010d438(self) != 0) {
+                CVectorPad groundStart;
+                groundStart.x = candidate.x;
+                groundStart.y = candidate.y;
+                groundStart.z = savedPos.z + 3.0f;
+                groundStart.pad = 0.0f;
+                CColPoint colPoint;
+                CEntity* hitEntity = NULL;
+                if (CWorld::ProcessVerticalLine(savedPos.z - 5.0f, &groundStart, &colPoint, &hitEntity,
+                                                1, 0, 0, 0, 0, 0, NULL, 0) != 0) {
+                    CVectorPad normal = colPoint.m_vecNormal;
+                    if (normal.z <= 0.0f) {
+                        normal.x = -normal.x;
+                        normal.y = -normal.y;
+                        normal.z = -normal.z;
+                    }
+                    f32 normalZ = normal.z;
+                    if (normalZ == 0.0f) {
+                        normalZ = 1.0f;
+                    }
+                    f32 height = self->GetDistanceFromCentreOfMassToBaseOfModel();
+                    self->SetPosn(colPoint.m_vecPosition.x, colPoint.m_vecPosition.y,
+                                  colPoint.m_vecPosition.z + height / normalZ);
+
+                    CAttachedMatrix mat(&self->m_matrix);
+                    CVectorPad newUp = CrossProduct(normal, mat.m_matrix.right);
+                    mat.m_matrix.up = newUp;
+                    mat.m_matrix.at = normal;
+                    mat.UpdateRW();
+                    self->UpdateRW();
+                }
+
+                switch (ap->m_nCarMission) {
+                case MISSION_CRUISE:
+                    FUN_0043b580(self);
+                    return;
+                case MISSION_RAMPLAYER_FARAWAY:
+                case MISSION_RAMPLAYER_CLOSE:
+                case MISSION_BLOCKPLAYER_FARAWAY:
+                case MISSION_BLOCKPLAYER_CLOSE:
+                case MISSION_BLOCKPLAYER_HANDBRAKESTOP: {
+                    CVectorPad playerPos;
+                    FUN_0024a150(&playerPos);
+                    FUN_0043b858(self, &playerPos, 0);
+                    return;
+                }
+                case MISSION_RAMCAR_FARAWAY:
+                case MISSION_RAMCAR_CLOSE:
+                case MISSION_BLOCKCAR_FARAWAY:
+                case MISSION_BLOCKCAR_CLOSE:
+                case MISSION_BLOCKCAR_HANDBRAKESTOP:
+                    if (ap->m_pTargetCar != NULL) {
+                        CVectorPad targetPos = ap->m_pTargetCar->GetPosition();
+                        FUN_0043b858(self, &targetPos, 0);
+                        return;
+                    }
+                case MISSION_GOTOCOORDS:
+                case MISSION_GOTOCOORDS_STRAIGHT:
+                case MISSION_GOTOCOORDS_ACCURATE:
+                case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE: {
+                    CVectorPad dest;
+                    dest.x = ap->m_vecDestinationCoors.x;
+                    dest.y = ap->m_vecDestinationCoors.y;
+                    dest.z = ap->m_vecDestinationCoors.z;
+                    dest.pad = 0.0f;
+                    FUN_0043b858(self, &dest, 0);
+                    return;
+                }
+                }
+                break;
+            }
+
+            self->SetPosn(savedPos.x, savedPos.y, savedPos.z);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001544e8);
+#endif

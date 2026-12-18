@@ -6,6 +6,12 @@
 
 class CEntity;
 
+enum eParticleType {
+    PARTICLE_WHEEL_DIRT = 3,
+    PARTICLE_SAND = 4,
+    PARTICLE_WATERSPRAY = 0x27,
+};
+
 struct RwRGBA {
     u8 red;
     u8 green;

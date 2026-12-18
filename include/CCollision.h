@@ -5,12 +5,52 @@
 #include "CVector.h"
 #include "CMatrix.h"
 
+enum eSurfaceType {
+    SURFACE_DEFAULT = 0,
+    SURFACE_TARMAC,
+    SURFACE_GRASS,
+    SURFACE_GRAVEL,
+    SURFACE_MUD_DRY,
+    SURFACE_PAVEMENT,
+    SURFACE_CAR,
+    SURFACE_GLASS,
+    SURFACE_TRANSPARENT_CLOTH,
+    SURFACE_GARAGE_DOOR,
+    SURFACE_CAR_PANEL,
+    SURFACE_THICK_METAL_PLATE,
+    SURFACE_SCAFFOLD_POLE,
+    SURFACE_LAMP_POST,
+    SURFACE_FIRE_HYDRANT,
+    SURFACE_GIRDER,
+    SURFACE_METAL_CHAIN_FENCE,
+    SURFACE_PED,
+    SURFACE_SAND,
+    SURFACE_WATER,
+    SURFACE_WOOD_CRATES,
+    SURFACE_WOOD_BENCH,
+    SURFACE_WOOD_SOLID,
+    SURFACE_RUBBER,
+    SURFACE_PLASTIC,
+    SURFACE_HEDGE,
+    SURFACE_STEEP_CLIFF,
+    SURFACE_CONTAINER,
+    SURFACE_NEWS_VENDOR,
+    SURFACE_WHEELBASE,
+    SURFACE_CARDBOARDBOX,
+    SURFACE_TRANSPARENT_STONE,
+    SURFACE_METAL_GATE,
+    SURFACE_SAND_BEACH,
+    SURFACE_CONCRETE_BEACH,
+};
+
 struct CColSphere {
     CVector m_vecCenter; // 0x00..0x0B
     f32 m_fRadius;       // 0x0C..0x0F
     u8 m_nSurface;       // 0x10
     u8 m_nPiece;         // 0x11
     u8 m_pad[0xE];       // 0x12..0x1F
+
+    void Set(f32 radius, const CVectorPad& center, u8 surface, u8 piece) __asm__("FUN_0031a1e0");
 };
 
 struct CColBox {

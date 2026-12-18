@@ -5,7 +5,47 @@
 #include "CCollision.h"
 
 class CPed;
+class CVehicle;
 struct CPtrListDoubleLink;
+
+enum eCarMission {
+    MISSION_NONE = 0,
+    MISSION_CRUISE,
+    MISSION_RAMPLAYER_FARAWAY,
+    MISSION_RAMPLAYER_CLOSE,
+    MISSION_BLOCKPLAYER_FARAWAY,
+    MISSION_BLOCKPLAYER_CLOSE,
+    MISSION_BLOCKPLAYER_HANDBRAKESTOP,
+    MISSION_WAITFORDELETION,
+    MISSION_GOTOCOORDS,
+    MISSION_GOTOCOORDS_STRAIGHT,
+    MISSION_EMERGENCYVEHICLE_STOP,
+    MISSION_STOP_FOREVER,
+    MISSION_GOTOCOORDS_ACCURATE,
+    MISSION_GOTO_COORDS_STRAIGHT_ACCURATE,
+    MISSION_GOTOCOORDS_ASTHECROWSWIMS,
+    MISSION_RAMCAR_FARAWAY,
+    MISSION_RAMCAR_CLOSE,
+    MISSION_BLOCKCAR_FARAWAY,
+    MISSION_BLOCKCAR_CLOSE,
+    MISSION_BLOCKCAR_HANDBRAKESTOP,
+    MISSION_HELI_FLYTOCOORS,
+    MISSION_ATTACKPLAYER,
+    MISSION_PLANE_FLYTOCOORS,
+    MISSION_HELI_LAND,
+    MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1,
+    MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2,
+    MISSION_BLOCKPLAYER_FORWARDANDBACK,
+};
+
+enum eVehicleAppearance {
+    VEHICLE_APPEARANCE_NONE = 0,
+    VEHICLE_APPEARANCE_CAR,
+    VEHICLE_APPEARANCE_BIKE,
+    VEHICLE_APPEARANCE_HELI,
+    VEHICLE_APPEARANCE_BOAT,
+    VEHICLE_APPEARANCE_PLANE,
+};
 
 struct tHandlingData {
     u8 m_pad00[0x54];               // 0x00..0x53
@@ -77,7 +117,9 @@ struct CDoor {
 }; // 0x30 bytes (verified: loop stride 0x30 * 6 = 0x120)
 
 struct CAutoPilot {
-    u8 m_pad00[0x40];               // 0x00..0x3F (0x180..0x1BF)
+    u8 m_pad00[0x38];               // 0x00..0x37 (0x180..0x1B7)
+    CVehicle* m_pTargetCar;         // 0x38 (0x1B8)
+    u8 m_pad3C[0x04];               // 0x3C..0x3F (0x1BC..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
     union {
         u8 m_pad4C[0x48];           // 0x4C..0x93 (0x1CC..0x213)
@@ -219,6 +261,8 @@ public:
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
+    s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+
     inline void ProcessControlInputs(u8 pad) {
         ((void (*)(CVehicle*, u8))((void**)m_vtable)[0x7C / 4])(this, pad);
     }
@@ -314,6 +358,8 @@ public:
         return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x9C / 4])(this, door);
     }
     bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
+    s32 AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) __asm__("FUN_001419d0");
+    bool SetUpWheelColModel(CColModel* colModel) __asm__("FUN_0014d788");
     s32 RcbanditCheckHitWheels(void);
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
@@ -341,12 +387,12 @@ enum eDoors {
 };
 
 enum eCarNodes {
-    CAR_WHEEL_LF = 2,
+    CAR_WHEEL_RF = 2,
     CAR_WHEEL_RM = 3,
-    CAR_WHEEL_RF = 4,
-    CAR_WHEEL_LB = 5,
+    CAR_WHEEL_RB = 4,
+    CAR_WHEEL_LF = 5,
     CAR_WHEEL_LM = 6,
-    CAR_WHEEL_RB = 7,
+    CAR_WHEEL_LB = 7,
     CAR_DOOR_RF = 8,
     CAR_DOOR_RR = 9,
     CAR_DOOR_LF = 10,
@@ -355,6 +401,26 @@ enum eCarNodes {
     CAR_BONNET = 18,
     CAR_BOOT = 19,
     CAR_WINDSCREEN = 20,
+};
+
+enum eCarPieces {
+    CAR_PIECE_BONNET = 1,
+    CAR_PIECE_BOOT,
+    CAR_PIECE_BUMP_FRONT,
+    CAR_PIECE_BUMP_REAR,
+    CAR_PIECE_DOOR_LF,
+    CAR_PIECE_DOOR_RF,
+    CAR_PIECE_DOOR_LR,
+    CAR_PIECE_DOOR_RR,
+    CAR_PIECE_WING_LF,
+    CAR_PIECE_WING_RF,
+    CAR_PIECE_WING_LR,
+    CAR_PIECE_WING_RR,
+    CAR_PIECE_WHEEL_LF,
+    CAR_PIECE_WHEEL_RF,
+    CAR_PIECE_WHEEL_LR,
+    CAR_PIECE_WHEEL_RR,
+    CAR_PIECE_WINDSCREEN,
 };
 
 #endif /* CAUTOMOBILE_H */

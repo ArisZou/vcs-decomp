@@ -43,6 +43,24 @@ struct RpHAnimHierarchy {
     RpHAnimStdKeyFrame currentAnim[1]; // 0x38
 };
 
+enum eEntityStatus {
+    STATUS_PLAYER = 0,
+    STATUS_PLAYER_PLAYBACKFROMBUFFER,
+    STATUS_SIMPLE,
+    STATUS_PHYSICS,
+    STATUS_ABANDONED,
+    STATUS_WRECKED,
+    STATUS_TRAIN_MOVING,
+    STATUS_TRAIN_NOT_MOVING,
+    STATUS_FERRY_MOVING,
+    STATUS_FERRY_NOT_MOVING,
+    STATUS_HELI,
+    STATUS_PLANE,
+    STATUS_PLAYER_REMOTE,
+    STATUS_PLAYER_DISABLED,
+    STATUS_GHOST,
+};
+
 class CEntity : public CPlaceable {
 public:
     RwObject* m_pRwObject;    // 0x50
@@ -72,6 +90,7 @@ public:
     void UpdateRwFrame() __asm__("FUN_003c3208");
     void UpdateRpHAnim() __asm__("FUN_003c3250");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
+    f32 GetDistanceFromCentreOfMassToBaseOfModel() __asm__("FUN_003c4b08");
     void Render() __asm__("FUN_003c3e58");
     void ProcessLightsForEntity(void) __asm__("FUN_0032e750");
 
