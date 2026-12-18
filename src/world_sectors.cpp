@@ -12,6 +12,129 @@ inline void ws_fill(ForwardIter first, ForwardIter last, const T& val) {
     }
 }
 
+struct WorldSectorCell {
+    s32 m_field00;      // 0x00
+    s32 m_field04;      // 0x04
+    s32 m_field08;      // 0x08
+    s32 m_pad0C;        // 0x0C
+    s32 m_field10;      // 0x10
+    s32 m_pad14;        // 0x14
+    s32 m_pad18;        // 0x18
+    s32 m_field1C;      // 0x1C
+    u8 m_pad20[0x80];   // 0x20..0x9F
+}; // 0xA0
+
+struct WorldSectorQuad {
+    s32 m_field00;      // 0x00
+    s32 m_field04;      // 0x04
+    s32 m_field08;      // 0x08
+    s32 m_pad0C;        // 0x0C
+    s32 m_field10;      // 0x10
+}; // 0x14
+
+struct WorldSectorSlot {
+    s32 m_field00;      // 0x00
+    u32 m_pad04;        // 0x04
+    u64 m_flags08;      // 0x08
+    u8 m_pad10[0x60];   // 0x10..0x6F
+    s32 m_field70;      // 0x70
+    u8 m_pad74[4];      // 0x74..0x77
+    u64 m_flags78;      // 0x78
+    s32 m_field80;      // 0x80
+    s32 m_field84;      // 0x84
+    u8 m_pad88[0x48];   // 0x88..0xCF
+}; // 0xD0
+
+struct WorldSectors {
+    u8 m_pad00[0x08];               // 0x00
+    u8* m_pStaticDesc;              // 0x08
+    u8 m_pad0C[4];                  // 0x0C
+    s32 m_10;                       // 0x10
+    s32 m_14;                       // 0x14
+    s32 m_nLevel;                   // 0x18
+    void* m_pWorld;                 // 0x1C
+    void* m_pWorldMem;              // 0x20
+    u8 m_pad24[0x08];               // 0x24
+    WorldSectorCell m_cells[3];     // 0x2C
+    WorldSectorQuad m_quads[3];     // 0x20C
+    WorldSectorCell* m_pCell0;      // 0x248
+    WorldSectorQuad* m_pQuad0;      // 0x24C
+    WorldSectorCell* m_pCell1;      // 0x250
+    WorldSectorQuad* m_pQuad1;      // 0x254
+    WorldSectorCell* m_pCell2;      // 0x258
+    WorldSectorQuad* m_pQuad2;      // 0x25C
+    void* m_pOverride;              // 0x260
+    s32 m_264;                      // 0x264
+    s32 m_268;                      // 0x268
+    s32 m_26c;                      // 0x26C
+    u32 m_270;                      // 0x270
+    s32 m_274;                      // 0x274
+    s32 m_278;                      // 0x278
+    s32 m_27c;                      // 0x27C
+    u8 m_pad280[0x14];              // 0x280..0x293
+    u8 m_eventTable[0x180];         // 0x294..0x413
+    s32 m_nPendingCount;            // 0x414
+    u32 m_slotValues[100];          // 0x418..0x5A7
+    s32 m_cachedBytes;              // 0x5A8
+    void* m_pQueue;                 // 0x5AC
+    u32 m_queueHead;                // 0x5B0
+    u32 m_queueTail;                // 0x5B4
+    u32 m_queueTail2;               // 0x5B8
+    u32 m_queueHead2;               // 0x5BC
+    s32 m_queueSize;                // 0x5C0
+    u8 m_pad5C4[4];                 // 0x5C4
+    f32 m_drawLevel;                // 0x5C8
+    s32 m_drawState;                // 0x5CC
+    f32 m_width;                    // 0x5D0
+    f32 m_height;                   // 0x5D4
+    u8 m_pad5D8[0x48];              // 0x5D8..0x61F
+    WorldSectorSlot m_slots[32];    // 0x620..0x201F
+    u8 m_pad2020[0x1294];           // 0x2020..0x32B3
+    void* m_pOverlayBuffer;         // 0x32B4
+    void* m_pOverlayWrite;          // 0x32B8
+    u8 m_pad32BC[4];                // 0x32BC..0x32BF
+}; // 0x32C0
+
+struct WsHeapTail {
+    u8 m_pad0000[0x130];
+    s32 m_bRegisteredHook;          // 0x130
+    s32 m_pad0134;                  // 0x134
+    s32** m_vecBegin;               // 0x138
+    s32** m_vecEnd;                 // 0x13C
+    s32* m_pad0140;                 // 0x140
+    s32** m_vecCap;                 // 0x144
+};
+
+struct SectorDrawEntry {
+    u32 m_flags;                    // 0x00
+    u16 m_modelIndex;               // 0x04
+    u16 m_width;                    // 0x06
+    u16 m_height;                   // 0x08
+    s16 m_lightA;                   // 0x0A
+    s16 m_minX;                     // 0x0C
+    s16 m_minY;                     // 0x0E
+    s16 m_minZ;                     // 0x10
+    s16 m_maxX;                     // 0x12
+    s16 m_maxY;                     // 0x14
+    s16 m_maxZ;                     // 0x16
+}; // 0x18
+
+struct SectorHeader {
+    u16 m_nEntries;                 // 0x00
+    u16 m_extraOffset;              // 0x02
+};
+
+struct WorldModelEntry {
+    u8* m_pModel;                   // 0x00
+    void* m_pCachedBlock;           // 0x04
+    u32 m_unk08;                    // 0x08
+}; // 0x0C
+
+struct WorldHeader {
+    WorldModelEntry* m_pEntries;    // 0x00
+};
+
+
 extern "C" {
     extern u8 D_004CD128;
     extern u8* D_004E4910[];
@@ -133,6 +256,26 @@ extern "C" {
     void FUN_002f7d58(void*);
     s32 FUN_002f7420(void);
     s32 FUN_00242198(void*, s32, s32);
+
+    // World-sector init / sector draw helpers.
+    void* FUN_004777f0(void*, u64, void*);
+    void* FUN_002bd178(s32);
+    void FUN_002bd1a8(void*);
+    void* FUN_0046fc98(u32);
+    void FUN_0046fcf0(void*, u32);
+    void FUN_00241b08(void*);
+    void FUN_0039cda0(f32, void*);
+    void FUN_002f5e30(s32);
+    void FUN_002f7eb0(void*, u32);
+    void FUN_002f7b30(void);
+    void FUN_002f73c0(u32);
+    void FUN_0047a850(s32, s32);
+    void FUN_00408f30(f32, void*);
+    void FUN_00317f10(GsState006EDCA0*, s16);
+    void FUN_00317e20(GsState006EDCA0*, s32, s32);
+    extern u32 D_0050ABE0;
+    extern u8 D_00490348[];
+    extern u64 D_004ADAD8;
 
     extern f32 D_00487020;
     extern s32 D_00487010;
@@ -336,7 +479,165 @@ extern "C" void FUN_0023b330(void) {
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023B350);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90.
+extern "C" void* FUN_0023b3a8(void* p) {
+    WorldSectors* ws = (WorldSectors*)p;
+
+    ws->m_pStaticDesc = D_00490348;
+    ws->m_10 = 0;
+    ws->m_14 = 0;
+    ws->m_pWorld = NULL;
+    ws->m_pWorldMem = NULL;
+
+    for (s32 i = 0; i < 3; i++) {
+        ws->m_cells[i].m_field00 = 0;
+        ws->m_cells[i].m_field04 = 0;
+        ws->m_cells[i].m_field08 = -1;
+        ws->m_cells[i].m_field10 = 0;
+        ws->m_cells[i].m_field1C = 0;
+    }
+    for (s32 i = 0; i < 3; i++) {
+        ws->m_quads[i].m_field00 = 0;
+        ws->m_quads[i].m_field04 = 0;
+        ws->m_quads[i].m_field08 = -1;
+        ws->m_quads[i].m_field10 = 0;
+    }
+
+    ws->m_pOverride = NULL;
+    ws->m_264 = 0;
+    ws->m_268 = 0;
+    ws->m_26c = 0;
+    ws->m_27c = 0;
+
+    for (s32 i = 0; i < 32; i++) {
+        ws->m_slots[i].m_field00 = 0;
+        ws->m_slots[i].m_flags08 &= ~1ULL;
+        ws->m_slots[i].m_field70 = 0;
+        ws->m_slots[i].m_flags78 &= ~1ULL;
+        ws->m_slots[i].m_field80 = 0;
+        ws->m_slots[i].m_field84 = 0;
+    }
+
+    ws->m_queueSize = 0x2000;
+    for (s32 i = 0; i < 100; i++) {
+        ws->m_slotValues[i] = 0;
+    }
+    ws->m_nPendingCount = 0;
+
+    FUN_00241b08(ws);
+
+    ws->m_pCell0 = &ws->m_cells[0];
+    ws->m_pCell1 = &ws->m_cells[1];
+    ws->m_pCell2 = &ws->m_cells[2];
+    ws->m_pQuad0 = &ws->m_quads[0];
+    ws->m_pQuad1 = &ws->m_quads[1];
+    ws->m_pQuad2 = &ws->m_quads[2];
+    ws->m_cachedBytes = 0;
+
+    WsHeapTail* heap = (WsHeapTail*)D_0051C660;
+    void* callbackMem = FUN_002bd148(0x14);
+    s32* cb = (s32*)FUN_004777f0(callbackMem, D_004ADAD8, ws);
+    if (cb != NULL) {
+        (*cb) += 1;
+    }
+
+    s32** cur = heap->m_vecEnd;
+    if (cur == heap->m_vecCap) {
+        s32 one = 1;
+        s32 sz = (s32)(cur - heap->m_vecBegin);
+        s32* pAdd = &one;
+        if (sz != 0) {
+            pAdd = &sz;
+        }
+        u32 bytes = (u32)(sz + *pAdd) * 4;
+        s32** newBuf;
+        if (sz + *pAdd == 0) {
+            bytes = 0;
+            newBuf = NULL;
+        } else if (bytes < 0x101) {
+            newBuf = (s32**)FUN_0046fc98(bytes);
+        } else {
+            newBuf = (s32**)FUN_002bd148(bytes);
+        }
+        s32** dst = newBuf;
+        for (s32** src = heap->m_vecBegin; src != cur; src++, dst++) {
+            if (dst != NULL) {
+                s32* elem = *src;
+                *dst = elem;
+                if (elem != NULL) {
+                    (*elem) += 1;
+                }
+            }
+        }
+        if (one == 1) {
+            if (dst == NULL) {
+                dst = (s32**)4;
+            } else {
+                *dst = cb;
+                if (cb != NULL) {
+                    (*cb) += 1;
+                }
+                dst++;
+            }
+        } else {
+            for (s32 k = one; k != 0; k--, dst++) {
+                if (dst != NULL) {
+                    *dst = cb;
+                    if (cb != NULL) {
+                        (*cb) += 1;
+                    }
+                }
+            }
+        }
+        s32** oldEnd = heap->m_vecEnd;
+        for (s32** src = heap->m_vecBegin; src != oldEnd; src++) {
+            s32* elem = *src;
+            if (elem != NULL) {
+                (*elem) -= 1;
+                if (*elem == 0) {
+                    FUN_002bd1a8(elem);
+                }
+            }
+        }
+        if (heap->m_vecBegin != NULL) {
+            u32 oldBytes = (u32)((s32)heap->m_vecCap - (s32)heap->m_vecBegin);
+            if (oldBytes < 0x101) {
+                FUN_0046fcf0(heap->m_vecBegin, oldBytes);
+            } else {
+                FUN_002bd1a8(heap->m_vecBegin);
+            }
+        }
+        heap->m_vecCap = (s32**)((u8*)newBuf + bytes);
+        heap->m_vecBegin = newBuf;
+        heap->m_vecEnd = dst;
+    } else {
+        if (cur != NULL) {
+            *cur = cb;
+            if (cb != NULL) {
+                (*cb) += 1;
+            }
+        }
+        heap->m_vecEnd = cur + 1;
+    }
+
+    if (heap->m_bRegisteredHook != 0) {
+        typedef void (*WsCallbackFn)(s32*, s32);
+        (*(WsCallbackFn*)(cb[1] + 8))(cb, 0);
+    }
+    if (cb != NULL) {
+        (*cb) -= 1;
+        if (*cb == 0) {
+            FUN_002bd1a8(cb);
+        }
+    }
+
+    ws->m_pOverlayBuffer = FUN_002bd178(0x3000);
+    return ws;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b3a8);
+#endif
 
 extern "C" int FUN_0023b810(void* p, int index) {
     return **(int**)((u8*)p + 0x1c) + index * 0xc;
@@ -1494,7 +1795,146 @@ extern "C" void FUN_002407b8(f32 width, f32 height, f32 drawWidth, f32 drawHeigh
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002407b8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90.
+extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
+    GsBuffer00520F90* gs = (GsBuffer00520F90*)D_00520F90;
+    s32 space = FUN_00476770(gs);
+    if ((u32)(0xe6670 - (u32)space) <= 0x12bffU) {
+        return 1;
+    }
+
+    WorldSectors* ws = (WorldSectors*)p;
+    SectorHeader* sector = (SectorHeader*)sectorPtr;
+    SectorDrawEntry* entry = (SectorDrawEntry*)((u8*)sectorPtr + 4);
+    u8* extraData = (u8*)entry + sector->m_extraOffset;
+    SectorDrawEntry* end = entry + sector->m_nEntries;
+
+    s32 state = -1;
+    s32 flag = 0;
+    s32 close = 0;
+
+    while (entry != end) {
+        if (pass != 0) {
+            CVector4 box[2];
+            const f32 kScale = 0.000030517578125f; // 1/32768
+            box[0].x = (f32)entry->m_minX;
+            box[0].y = (f32)entry->m_minY;
+            box[0].z = (f32)entry->m_minZ;
+            box[1].x = (f32)entry->m_maxX;
+            box[1].y = (f32)entry->m_maxY;
+            box[1].z = (f32)entry->m_maxZ;
+            FUN_0039cda0(kScale, &box[0]);
+            FUN_0039cda0(kScale, &box[1]);
+            box[0].pad = 1.0f;
+            box[1].pad = 1.0f;
+            s32 visible = FUN_002f7528(box, 1);
+            if (visible == 0) {
+                extraData += entry->m_flags >> 1;
+                entry++;
+                continue;
+            }
+            FUN_002f5e30(visible == 2 ? 1 : 0);
+        }
+
+        if (entry->m_modelIndex == 0xffff) {
+            FUN_00408f30(1.0f, NULL);
+        } else {
+            WorldHeader* world = (WorldHeader*)ws->m_pWorld;
+            WorldModelEntry* modelEntry = &world->m_pEntries[entry->m_modelIndex];
+            u8* model = modelEntry->m_pModel;
+            if (model == NULL) {
+                FUN_00408f30(1.0f, NULL);
+            } else {
+                FUN_00317f10(&D_006EDCA0, entry->m_lightA);
+                if (modelEntry->m_pCachedBlock == NULL) {
+                    FUN_002f7388(0x80);
+                    FUN_002f7348();
+                    FUN_00317ce8(&D_006EDCA0);
+                    u32 modelFlags = *(u32*)(model + 0xc);
+                    FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
+                    f32 w = FUN_00471e20(entry->m_width);
+                    f32 h = FUN_00471e20(entry->m_height);
+                    if ((*(u32*)(model + 4) & 0x0f000000) == 0) {
+                        FUN_0023c728(w + w, h + h);
+                    } else {
+                        FUN_002407b8(ws->m_width, ws->m_height, w + w, h + h,
+                                     model, &state, &flag, &close);
+                    }
+                    u32 before = gs->unk18;
+                    FUN_00408f30(1.0f, model);
+                    FUN_002f7b30();
+                    u32 after = gs->unk18;
+                    u32 allocSize = (after - before) + 0x10;
+                    if ((u32)D_00487010 < allocSize &&
+                        allocSize < FUN_002bbb00(D_006F3DB8)) {
+                        *(u32*)(after + 0) = 0x60000000;
+                        *(u32*)(after + 4) = 0;
+                        *(u32*)(after + 8) = 0;
+                        *(u32*)(after + 0xc) = 0;
+                        void* block = FUN_002bc730(D_006F3DB8, (s32)allocSize);
+                        modelEntry->m_pCachedBlock = block;
+                        void* heap = FUN_002bb658();
+                        s32 used = FUN_002bb8f0(heap, block);
+                        ws->m_cachedBytes += used;
+                        FUN_0045ce10(block, (void*)before, (s32)allocSize);
+                    }
+                } else {
+                    FUN_00317ce8(&D_006EDCA0);
+                    u32 modelFlags = *(u32*)(model + 0xc);
+                    FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
+                    f32 w = FUN_00471e20(entry->m_width);
+                    f32 h = FUN_00471e20(entry->m_height);
+                    if ((*(u32*)(model + 4) & 0x0f000000) == 0) {
+                        FUN_0023c728(w + w, h + h);
+                    } else {
+                        FUN_002407b8(ws->m_width, ws->m_height, w + w, h + h,
+                                     model, &state, &flag, &close);
+                    }
+                    u32 pkt = gs->unk18;
+                    *(u32*)(pkt + 0) = 0x50000000;
+                    *(u32*)(pkt + 4) = (u32)modelEntry->m_pCachedBlock;
+                    *(u32*)(pkt + 8) = 0;
+                    *(u32*)(pkt + 0xc) = 0;
+                    gs->unk18 = pkt + 0x10;
+                    FUN_002f73c0(0x80);
+                    FUN_0047a850(0, (*(u32*)(model + 0xc) >> 20) & 0xf);
+                }
+            }
+        }
+
+        u32 flags = entry->m_flags;
+        if (flags & 1) {
+            FUN_0023e4c8(ws->m_drawLevel + 2.0f);
+            ws->m_drawState = 1;
+            ((void (*)(s32))FUN_0023e4c0)(1);
+        }
+        FUN_002f7eb0(extraData, entry->m_flags >> 5);
+        if (entry->m_flags & 1) {
+            FUN_0023e4c8(ws->m_drawLevel);
+            ws->m_drawState = 0;
+            ((void (*)(s32))FUN_0023e4c0)(0);
+        }
+        extraData += entry->m_flags >> 1;
+        entry++;
+    }
+
+    if (pass != 0) {
+        FUN_002f5e30(0);
+    }
+    if (close != 0) {
+        u32 color = D_0050ABE0;
+        u32 r = color & 0xff;
+        u32 g = (color >> 8) & 0xff;
+        u32 b = (color >> 16) & 0xff;
+        u8* render = (u8*)FUN_00265880();
+        FUN_001cece8(*(void**)(render + 8), (s32)b, (s32)g, (s32)r, 1, 1);
+    }
+    return (flag != 0 || close != 0) ? 1 : 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002409c8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
