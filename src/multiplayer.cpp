@@ -1,5 +1,12 @@
 #include "common.h"
 
+struct Vec4f {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+} __attribute__((aligned(16)));
+
 extern "C" {
 
 // Globals
@@ -238,6 +245,7 @@ void FUN_00406ac8(void*, u32);
 s32 FUN_00406b30(void*);
 void FUN_00406b90(f32, void*);
 f32 FUN_00406bf8(void*);
+f32 FUN_0044a1e8(f32);
 void FUN_00406c58(void*, s32);
 u64 FUN_00406cc0(void*);
 void FUN_00406d20(void*, u32);
@@ -863,7 +871,51 @@ void* FUN_003287d8(void* param_1, u8 param_2, u8 param_3, u8 param_4, u8 param_5
     return param_1;
 }
 
+#ifdef NON_MATCHING
+void func_003287F0(f32* out1, f32* out2, f32* out3, f32 a, f32 b, f32 c) {
+    if (b == 0.0f) {
+        *out3 = c;
+        *out2 = c;
+        *out1 = c;
+        return;
+    }
+
+    f32 t = a * (1.0f / 60.0f);
+    s32 idx = (s32)FUN_0044a1e8(t);
+    f32 frac = t - (f32)idx;
+    f32 cOneMinusB = c * (1.0f - b);
+    f32 cOneMinusFrac = c * (1.0f - b * frac);
+    f32 cOneMinusInvFrac = c * (1.0f - b * (1.0f - frac));
+
+    if ((u32)idx >= 5) {
+        *out1 = c;
+        *out2 = cOneMinusB;
+        *out3 = cOneMinusFrac;
+    } else if (idx == 0) {
+        *out1 = c;
+        *out2 = cOneMinusInvFrac;
+        *out3 = cOneMinusB;
+    } else if (idx == 1) {
+        *out1 = cOneMinusFrac;
+        *out2 = c;
+        *out3 = cOneMinusB;
+    } else if (idx == 2) {
+        *out1 = cOneMinusB;
+        *out2 = c;
+        *out3 = cOneMinusInvFrac;
+    } else if (idx == 3) {
+        *out1 = cOneMinusB;
+        *out2 = cOneMinusFrac;
+        *out3 = c;
+    } else {
+        *out1 = cOneMinusInvFrac;
+        *out2 = cOneMinusB;
+        *out3 = c;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003287F0);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328970);
 
 #ifdef NON_MATCHING
@@ -1733,7 +1785,20 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d7c8);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d880);
+#ifdef NON_MATCHING
+void FUN_0032e388(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+    f32 x = a->x + b->x;
+    f32 y = a->y + b->y;
+    f32 z = a->z + b->z;
+    f32 w = a->w + b->w;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e388);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032E3AC);
 __asm__(
     ".globl FUN_0032e3d0\n"
@@ -1816,12 +1881,99 @@ __asm__(
     ".word 0xAC80000C\n"
     ".set pop\n"
 );
+#ifdef NON_MATCHING
+void FUN_0032e4b4(Vec4f* v) {
+    f32 x = v->x;
+    f32 y = v->y;
+    f32 z = v->z;
+    f32 w = v->w;
+    s32* out = (s32*)v;
+    out[0] = (s32)x;
+    out[1] = (s32)y;
+    out[2] = (s32)z;
+    out[3] = (s32)w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4b4);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0032e4d0(Vec4f* v) {
+    s32* in = (s32*)v;
+    f32 x = (f32)in[0];
+    f32 y = (f32)in[1];
+    f32 z = (f32)in[2];
+    f32 w = (f32)in[3];
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    v->w = w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4d0);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0032e4ec(Vec4f* v) {
+    f32 x = v->x;
+    f32 y = v->y;
+    f32 z = v->z;
+    f32 w = v->w;
+    s32* out = (s32*)v;
+    out[0] = (s32)(x * 16.0f);
+    out[1] = (s32)(y * 16.0f);
+    out[2] = (s32)(z * 16.0f);
+    out[3] = (s32)(w * 16.0f);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4ec);
+#endif
+
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e508);
+
+#ifdef NON_MATCHING
+void FUN_0032e530(f32 scale, Vec4f* out, const Vec4f* in) {
+    f32 x = in->x * scale;
+    f32 y = in->y * scale;
+    f32 z = in->z * scale;
+    f32 w = in->w * scale;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e530);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0032e54c(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+    f32 x = (a->x < b->x) ? a->x : b->x;
+    f32 y = (a->y < b->y) ? a->y : b->y;
+    f32 z = (a->z < b->z) ? a->z : b->z;
+    f32 w = (a->w < b->w) ? a->w : b->w;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e54c);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_0032e560(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+    f32 x = (a->x > b->x) ? a->x : b->x;
+    f32 y = (a->y > b->y) ? a->y : b->y;
+    f32 z = (a->z > b->z) ? a->z : b->z;
+    f32 w = (a->w > b->w) ? a->w : b->w;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e560);
+#endif
 
 } // extern "C"
