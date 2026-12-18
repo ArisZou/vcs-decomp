@@ -30,9 +30,11 @@ public:
     static CPool* ms_pVehiclePool __asm__("D_00487A98");
     static CPool* ms_pBuildingPool __asm__("D_00487A9C");
     static CPool* ms_pTreadablePool __asm__("D_00487AA0");
+    static CPool* ms_pObjectPool __asm__("D_00487AA4");
 
     static inline CPool* GetPedPool() { return ms_pPedPool; }
     static inline CPool* GetVehiclePool() { return ms_pVehiclePool; }
+    static inline CPool* GetObjectPool() { return ms_pObjectPool; }
     static inline CPool* GetBuildingPool() { return ms_pBuildingPool; }
     static inline CPool* GetTreadablePool() { return ms_pTreadablePool; }
 };

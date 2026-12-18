@@ -6,6 +6,7 @@
 #include "CModelInfo.h"
 #include "CTimer.h"
 #include "CCamera.h"
+#include "CPool.h"
 
 struct WaterNode {
     WaterNode* next;
@@ -116,9 +117,17 @@ struct WaterDisplayMode {
     u64 tag28;                   // 0x28
     u64 tag30;                   // 0x30
     u64 tag38;                   // 0x38
-    u8 pad40[0x0C];              // 0x40..0x4B
+    s16 field40;                 // 0x40
+    s16 field42;                 // 0x42
+    s32 field44;                 // 0x44  display buffer index
+    s32 field48;                 // 0x48
     s16 xOffset;                 // 0x4C
-    u8 pad4E[0x0C];              // 0x4E..0x59
+    s16 field4E;                 // 0x4E
+    s16 field50;                 // 0x50
+    s16 field52;                 // 0x52
+    s16 field54;                 // 0x54
+    s16 field56;                 // 0x56
+    s16 field58;                 // 0x58
     s16 width;                   // 0x5A
     s16 height;                  // 0x5C
     u16 flags;                   // 0x5E
@@ -129,6 +138,88 @@ struct WaterDisplayMode {
     s32 field70;                 // 0x70
     s32 field74;                 // 0x74
     s32 field78;                 // 0x78
+    s32 field7C;                 // 0x7C
+};
+
+struct WaterDmaSetup {
+    u64 tag00;                   // 0x00
+    u64 tag08;                   // 0x08
+    u64 data10;                  // 0x10
+    u64 cmd18;                   // 0x18
+    u64 data20;                  // 0x20
+    u64 cmd28;                   // 0x28
+    u64 pad30;                   // 0x30
+    u64 cmd38;                   // 0x38
+    u64 bounds40;                // 0x40
+    u64 cmd48;                   // 0x48
+    u64 flags50;                 // 0x50
+    u64 cmd58;                   // 0x58
+    u64 flags60;                 // 0x60
+    u64 cmd68;                   // 0x68
+    u64 flags70;                 // 0x70
+    u64 cmd78;                   // 0x78
+    u64 flags80;                 // 0x80
+    u64 cmd88;                   // 0x88
+    u64 const90;                 // 0x90
+    u64 cmd98;                   // 0x98
+};
+
+struct WaterDmaTagPacket {
+    u64 tag00;                   // 0x00
+    u64 pad08;                   // 0x08
+    u64 tag10;                   // 0x10
+    u64 pad18;                   // 0x18
+    u64 tag20;                   // 0x20
+    u64 pad28;                   // 0x28
+    u64 tag30;                   // 0x30
+    u64 pad38;                   // 0x38
+    u64 tag40;                   // 0x40
+    u64 pad48;                   // 0x48
+    u64 tag50;                   // 0x50
+    u64 pad58;                   // 0x58
+    u64 tag60;                   // 0x60
+    u64 pad68;                   // 0x68
+    u64 tag70;                   // 0x70
+    u64 pad78;                   // 0x78
+};
+
+struct WaterVifPacket {
+    u64 field00;                 // 0x00
+    u32 pad08;                   // 0x08
+    s32 field0C;                 // 0x0C
+    u32 field10;                 // 0x10
+    u32 field14;                 // 0x14
+    u32 field18;                 // 0x18
+    u32 field1C;                 // 0x1C
+    u32 field20;                 // 0x20
+    u32 field24;                 // 0x24
+    u32 pad28;                   // 0x28
+    u32 pad2C;                   // 0x2C
+    u32 field30;                 // 0x30
+    u32 field34;                 // 0x34
+    u32 pad38;                   // 0x38
+    u32 pad3C;                   // 0x3C
+    f32 field40;                 // 0x40
+    s32 field44;                 // 0x44
+    u32 pad48;                   // 0x48
+    u32 pad4C;                   // 0x4C
+    u32 field50;                 // 0x50
+    s32 field54;                 // 0x54
+    u32 pad58;                   // 0x58
+    u32 pad5C;                   // 0x5C
+};
+
+struct WaterDisplaySlot {
+    u32 reserved[12];            // 0x00..0x2F
+    u32 vifData;                 // 0x30
+    u32 vifDataCopy;             // 0x34
+    u32 dmaTag;                  // 0x38
+};
+
+struct WaterSemaParam {
+    s32 attr;                    // 0x00
+    s32 initCount;               // 0x04
+    s32 maxCount;                // 0x08
 };
 
 struct WaterRenderMesh {
@@ -143,10 +234,17 @@ struct WaterRenderMeshSet {
 
 extern "C" {
     extern u8* D_00488E88;
+    extern u32 D_00488E10[30];
     extern s32 D_00488E90;
     extern s32 D_00488E94;
     extern s32 D_00488E98;
+    extern s32 D_00488E9C;
     extern s32 D_00488EA0;
+    extern void* D_00488C60;
+    extern u8 D_006F41C0[];
+    extern WaterSemaParam D_006F4180;
+    extern s32 D_006F4240;
+    extern u64 D_004CD5E0;
     extern void* D_00488E08;
     extern f32* D_00488E0C;
     extern void** D_00486518;
@@ -212,6 +310,10 @@ extern "C" {
     f32 FUN_0026a0d8(CPathFind*, s32);
     void FUN_0026b200(CVector*, CPathFind*, s32);
     void FUN_002f4758(s32, s32);
+    s32 FUN_002f46f8(s32, void*, s32, s32);
+    s32 CreateSema(void*);
+    void FUN_00447548(void);
+    s32 FUN_00367880(void*, const void*);
     void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
     void FUN_0026a530(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
     void FUN_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8);
@@ -748,7 +850,39 @@ extern "C" s32 FUN_0036d008(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d008);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0036d140(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, (s32*)D_0050DEF8);
+
+    f32 x = D_0050DEF8[0];
+    f32 y = D_0050DEF8[1];
+    f32 z = D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+
+    s32 skipCount = ((s32*)D_0050DEF8)[3] - 1;
+    s32 nodeIdx = FUN_00268cf0(999999.9f, D_00487490, &pos, 1, 1, 1, skipCount, 0);
+    CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+    pos.x = node->GetX();
+    pos.y = node->GetY();
+    pos.z = node->GetZ();
+
+    D_0050DEF8[0] = pos.x;
+    D_0050DEF8[1] = pos.y;
+    D_0050DEF8[2] = pos.z;
+    FUN_00254f70(script, &script->m_nIp, 3);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d140);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -892,7 +1026,36 @@ extern "C" void FUN_0036d640(void) {
 
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036d698(void) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i >= 0; i--) {
+        CEntity* ped = (CEntity*)pedPool->GetSlotRaw(i, 0xD20);
+        if (ped != NULL) {
+            FUN_0036d5e8(ped);
+        }
+    }
+
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i >= 0; i--) {
+        CEntity* vehicle = (CEntity*)vehiclePool->GetSlotRaw(i, 0x8C0);
+        if (vehicle != NULL) {
+            FUN_0036d5e8(vehicle);
+        }
+    }
+
+    CPool* objectPool = CPools::GetObjectPool();
+    for (s32 i = objectPool->GetSize() - 1; i >= 0; i--) {
+        CEntity* object = (CEntity*)objectPool->GetSlotRaw(i, 0x220);
+        if (object != NULL) {
+            FUN_0036d5e8(object);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d698);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1418,7 +1581,98 @@ extern "C" void FUN_0036f1c0(void) {
     FUN_0036f188(1, 0xFFFF);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036f1e0(void* param_1) {
+    WaterDisplayMode* mode = (WaterDisplayMode*)param_1;
+
+    mode->tag00 = 0x8026;
+    if (mode->field64 == 1) {
+        mode->tag08 = (mode->field60 == 1) ? 3 : 1;
+    } else {
+        mode->tag08 = 2;
+    }
+
+    u64 oldTag20 = mode->tag20;
+    s32 field50 = (s16)mode->field50;
+    u64 bits50 = ((u64)((s32)((u32)(u16)mode->field50 << 16) >> 22) & 0x3F) << 9;
+    u64 bits4E = ((u64)mode->field4E & 0x1F) << 15;
+    mode->tag20 = (oldTag20 & 0xFFFFF800FFF001FFULL) | bits50 | bits4E;
+
+    s32 horizontalTrim;
+    if (mode->field6C == 0) {
+        mode->tag28 = (mode->tag28 & 0xFFC007FFFFFFFE00ULL) | 0x80000000000ULL;
+        horizontalTrim = 3;
+        mode->tag20 = (oldTag20 & 0xFFC00000FFF00000ULL) | bits50 | bits4E | 0x80000000000ULL;
+    } else {
+        mode->tag28 = (mode->tag28 & 0xFFC007FFFFFFFE00ULL) | ((u64)(s64)mode->field42 & 0x1FF);
+        mode->tag20 = (oldTag20 & 0xFFC00000FFF00000ULL) | bits50 | bits4E |
+                      ((u64)(s64)mode->field40 & 0x1FF);
+        horizontalTrim = 1;
+    }
+    mode->tag28 = (mode->tag28 & 0xFFFFF800FFF001FFULL) | bits50 | bits4E;
+
+    s32 field56 = (s16)mode->field56;
+    s32 field54 = (s16)mode->field54;
+    s32 field52 = (s16)mode->field52;
+
+    if (mode->field68 == 2) {
+        if (mode->field64 != 1) {
+            field56 += 0x19;
+            s32 blocks = (field50 + 0x9FF) / field50;
+            u64 packed = (u64)(field54 * blocks + 0x27C);
+            mode->tag10 = (packed & 0xFFF) |
+                          ((u64)(field56 & 0xFFF) << 12) |
+                          ((u64)(blocks - 1) << 23) |
+                          ((u64)(blocks * field50 - 1) << 32) |
+                          ((u64)(field52 - horizontalTrim) << 44);
+        } else {
+            s32 blocks = (field50 + 0x9FF) / field50;
+            u64 packed = ((u64)(field54 * blocks + 0x27C) & 0xFFF) |
+                         ((u64)((s16)mode->field56 + 0x32) & 0xFFF) << 12 |
+                         ((u64)(blocks - 1) << 23) |
+                         ((u64)(blocks * field50 - 1) << 32);
+            s32 horizontal = (mode->field60 == 0) ? (field52 - horizontalTrim)
+                                                  : (field52 * 2 - horizontalTrim);
+            mode->tag10 = packed | ((u64)horizontal << 44);
+        }
+    } else if (mode->field68 == 3) {
+        if (mode->field64 != 1) {
+            field56 += 0x24;
+            s32 blocks = (field50 + 0x9FF) / field50;
+            u64 packed = (u64)(field54 * blocks + 0x290);
+            mode->tag10 = (packed & 0xFFF) |
+                          ((u64)(field56 & 0xFFF) << 12) |
+                          ((u64)(blocks - 1) << 23) |
+                          ((u64)(blocks * field50 - 1) << 32) |
+                          ((u64)(field52 - horizontalTrim) << 44);
+        } else {
+            s32 blocks = (field50 + 0x9FF) / field50;
+            u64 packed = ((u64)(field54 * blocks + 0x290) & 0xFFF) |
+                         ((u64)((s16)mode->field56 + 0x48) & 0xFFF) << 12 |
+                         ((u64)(blocks - 1) << 23) |
+                         ((u64)(blocks * field50 - 1) << 32);
+            s32 horizontal = (mode->field60 == 0) ? (field52 - horizontalTrim)
+                                                  : (field52 * 2 - horizontalTrim);
+            mode->tag10 = packed | ((u64)horizontal << 44);
+        }
+    } else {
+        s32 blocks = 0x60E / field50;
+        mode->tag10 = (u64)(s64)(field54 + 0xE8) |
+                      ((u64)(s64)(field56 + 0x23) << 12) |
+                      ((u64)(s64)(blocks - 1) << 23) |
+                      ((u64)(s64)(field50 * blocks - 1) << 32) |
+                      ((u64)(s64)(field52 - horizontalTrim) << 44);
+    }
+
+    WaterDisplayMode* globalMode = (WaterDisplayMode*)D_00488E88;
+    if (globalMode->field7C != 0) {
+        globalMode->tag00 |= 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f1e0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1459,9 +1713,108 @@ extern "C" void FUN_0036f688(WaterDmaPacket* packet) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f688);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f6e0);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036f6e0(WaterDmaSetup* packet, s16 param_2, s16 param_3,
+                             s16 param_4, s16 param_5, s16 param_6, s16 param_7) {
+    packet->tag00 = 0x100000000000800EULL;
+    packet->tag08 = 0xE;
+    packet->cmd18 = 0x4C;
+    packet->cmd28 = 0x4E;
+    packet->cmd38 = 0x18;
+    packet->cmd48 = 0x40;
+    packet->cmd58 = 0x1A;
+    packet->cmd68 = 0x46;
+    packet->cmd78 = 0x45;
+    packet->cmd88 = 0x47;
+    packet->cmd98 = 0x44;
 
+    packet->data10 = (u64)(s64)param_2 |
+                     (((u64)(((s32)param_4 + 0x3F) >> 6) & 0x3F) << 16) |
+                     ((u64)(param_3 & 0xF) << 24);
+
+    u64 data20 = (u64)(s64)param_6 | ((u64)(param_7 & 0xF) << 24);
+    if (((packet->flags80 >> 16) & 1) == 0) {
+        packet->data20 = data20 | 0x100000000ULL;
+        packet->flags80 = (packet->flags80 & ~0x60000ULL) | 0x30000ULL;
+    } else {
+        packet->data20 = data20;
+    }
+
+    packet->bounds40 = ((u64)(s64)(param_4 - 1) << 16) |
+                       ((u64)(s64)(param_5 - 1) << 48);
+
+    packet->flags50 |= 1;
+    packet->flags60 |= 1;
+    if (param_3 & 2) {
+        packet->flags70 |= 1;
+    } else {
+        packet->flags70 &= ~1ULL;
+    }
+    packet->const90 = 0x0716524334256170ULL;
+    __asm__ volatile("sync");
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f6e0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036f900(WaterDisplayMode* mode) {
+    WaterDisplaySlot* slot = (WaterDisplaySlot*)&D_00488E10[mode->field44 * 15];
+    WaterDmaTagPacket* tag = (WaterDmaTagPacket*)slot->dmaTag;
+    WaterVifPacket* vif = (WaterVifPacket*)slot->vifData;
+    WaterVifPacket* vifCopy = (WaterVifPacket*)slot->vifDataCopy;
+
+    s32 field50Scaled = (s32)((u32)(u16)mode->field50 << 16) >> 22;
+
+    tag->tag00 = 0;
+    tag->tag10 = 0x30000;
+    tag->tag20 = (u64)(s64)mode->xOffset |
+                 ((u64)((u16)mode->field4E & 0xF) << 24) |
+                 0x100000000ULL;
+    tag->tag30 = ((u64)(s64)field50Scaled << 16) |
+                 ((u64)(s64)mode->field4E << 24);
+    tag->tag40 = (u64)(((u16)mode->field4E >> 1) & 1);
+    tag->tag60 = 0x100000261ULL;
+    tag->tag50 = ((u64)(s64)((s16)mode->field50 - 1) << 16) |
+                 ((u64)(s64)((s16)mode->field52 - 1) << 48);
+    tag->tag70 = ((u64)(s64)mode->field40 << 5) |
+                 ((u64)(s64)((s32)((u32)(u16)mode->width << 16) >> 22) << 14) |
+                 ((u64)(s64)mode->field58 << 20) |
+                 0xEA8000000ULL;
+
+    vif->field00 = 0x508B400000008001ULL;
+    vif->field0C = field50Scaled;
+    vif->field10 = 0x80;
+    vif->field14 = 0x80;
+    vif->field18 = 0x80;
+    vif->field1C = 0x80;
+    vif->field20 = 0x3F800008;
+    vif->field24 = 8;
+    vif->field30 = 0x3F800000;
+    vif->field34 = 0;
+
+    union {
+        s32 i;
+        f32 f;
+    } scaleBits;
+    s32 quotient = ((s32)mode->width << 4) / (field50Scaled * 2);
+    scaleBits.i = quotient + 0x3F800000;
+    vif->field40 = scaleBits.f - 1.0f;
+    vif->field44 = ((s32)mode->height << 4) + 8;
+    vif->field50 = 0x38800000;
+    vif->field54 = (s32)mode->field52 << 4;
+
+    u64* src = (u64*)vif;
+    u64* dst = (u64*)vifCopy;
+    for (s32 i = 0; i < 12; i++) {
+        dst[i] = src[i];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f900);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036fba0);
 
@@ -1502,7 +1855,67 @@ extern "C" void FUN_00370058(s32 param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370058);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00370160(s16 param_1, s16 param_2, u16 param_3,
+                             s16 param_4, s16 param_5, u16 param_6, u16 param_7) {
+    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+
+    mode->field78 = 0;
+    mode->field50 = param_1;
+    mode->field52 = param_2;
+    mode->field4E = (s16)param_3;
+    mode->width = param_4;
+    mode->height = param_5;
+    mode->field58 = (s16)param_6;
+    mode->flags = param_7;
+    mode->field74 = 3;
+
+    s32 widthT = param_1 + 0x3F;
+    s32 blocksX = (widthT >= 0) ? widthT : param_1 + 0x7E;
+    blocksX >>= 6;
+
+    s32 blocksY;
+    if ((param_3 & 2) == 0) {
+        s32 t = param_2 + 0x1F;
+        s32 v = (t >= 0) ? t : param_2 + 0x3E;
+        blocksY = v >> 5;
+    } else {
+        s32 t = param_2 + 0x3F;
+        s32 v = (t >= 0) ? t : param_2 + 0x7E;
+        blocksY = v >> 6;
+    }
+
+    s16 blockCount = (s16)(blocksX * blocksY);
+    mode->field42 = blockCount;
+    mode->field40 = blockCount;
+
+    s32 width2T = param_4 + 0x3F;
+    s32 blocksX2 = (width2T >= 0) ? width2T : param_4 + 0x7E;
+    blocksX2 >>= 6;
+
+    s32 blocksY2;
+    if ((param_6 & 2) == 0) {
+        s32 t = param_5 + 0x1F;
+        s32 v = (t >= 0) ? t : param_5 + 0x3E;
+        blocksY2 = v >> 5;
+    } else {
+        s32 t = param_5 + 0x3F;
+        s32 v = (t >= 0) ? t : param_5 + 0x7E;
+        blocksY2 = v >> 6;
+    }
+    mode->xOffset = (s16)(mode->field40 + (s16)(blocksX2 * blocksY2));
+
+    if (param_5 > 0x120) {
+        mode->field70 = 0;
+    }
+    mode->field6C = 0;
+    mode->field48 = 2;
+    FUN_0036f598(mode);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370160);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1572,7 +1985,52 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703f0);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370478);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
+                             s16 param_5, s16 param_6, s16 param_7, s16 param_8,
+                             s16 param_9) {
+    D_006F4240 = 1;
+
+    if (D_00488E98 == 0) {
+        WaterDisplayMode* mode = (WaterDisplayMode*)((u32)D_006F41C0 | 0x20000000u);
+        D_00488E88 = (u8*)mode;
+        mode->field68 = -1;
+        mode->field64 = -1;
+        mode->field54 = 0;
+        mode->field56 = 0;
+        mode->field44 = 0;
+    }
+
+    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+    if (param_1 == 3) {
+        mode->field7C = 1;
+    } else {
+        mode->field7C = 0;
+    }
+
+    FUN_00370058(param_2, param_1);
+
+    if (D_00488E98 == 0) {
+        for (u32 i = 0; i < 0x1E; i++) {
+            D_00488E10[i] |= 0x20000000u;
+        }
+        FUN_00447548();
+        D_006F4180.maxCount = 0;
+        D_006F4180.initCount = 1;
+        D_00488E9C = CreateSema(&D_006F4180);
+        D_00488E90 = FUN_002f46f8(2, (void*)FUN_00370300, 0, 0);
+        D_00488E94 = FUN_002f46f8(3, (void*)FUN_00370300, 0, 0);
+        D_00488E98 = 1;
+        D_004CD5E0 = 0x50000;
+    }
+
+    FUN_00370160(param_3, param_4, (u16)param_5, param_6, param_7,
+                 (u16)param_8, (u16)param_9);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370480);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (branch/register allocation diff)
@@ -1735,7 +2193,83 @@ extern "C" void FUN_00370f50(f32 value, const CVector4* pos) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370f50);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* outWeight) {
+    s32 zone = FUN_00367880(D_00488C60, inPos);
+
+    if (D_004CD5F0 != 0) {
+        outPos->x = D_006F43D0[0];
+        outPos->y = D_006F43D0[1];
+        outPos->z = D_006F43D0[2];
+        outPos->pad = D_006F43D0[3];
+        *outWeight = D_004CD5E8;
+        D_004CD5F0 = 0;
+        return;
+    }
+
+    f32 bestDist = 16000000.0f;
+    u16 bestIndex = 8;
+    if (D_004CD5EC != 0) {
+        for (u16 i = 0; i < D_004CD5EC; i++) {
+            s32 sampleZone = FUN_00367880(D_00488C60, &D_006F42D0[i]);
+            bool matches;
+            if (D_004CD3B8 == 0) {
+                matches = (sampleZone == zone) || (zone == 0);
+            } else {
+                matches = (sampleZone == (s32)D_004CD3B8);
+            }
+            if (matches) {
+                f32 dx = inPos->x - D_006F42D0[i].x;
+                f32 dy = inPos->y - D_006F42D0[i].y;
+                f32 dz = inPos->z - D_006F42D0[i].z;
+                f32 dist = dx * dx + dy * dy + dz * dz;
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIndex = i;
+                }
+            }
+        }
+    }
+
+    if (bestIndex == 8) {
+        if (D_004CD5EC != 0) {
+            for (u16 i = 0; i < D_004CD5EC; i++) {
+                f32 dx = inPos->x - D_006F42D0[i].x;
+                f32 dy = inPos->y - D_006F42D0[i].y;
+                f32 dz = inPos->z - D_006F42D0[i].z;
+                f32 dist = dx * dx + dy * dy + dz * dz;
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIndex = i;
+                }
+            }
+        }
+        if (bestIndex == 8) {
+            CVector pos;
+            pos.x = inPos->x;
+            pos.y = inPos->y;
+            pos.z = inPos->z;
+            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 1, 0, 0, 0, 0, 0);
+            CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+            outPos->x = node->GetX();
+            outPos->y = node->GetY();
+            outPos->z = node->GetZ();
+            outPos->pad = inPos->pad;
+            *outWeight = 0.0f;
+            return;
+        }
+    }
+
+    outPos->x = D_006F42D0[bestIndex].x;
+    outPos->y = D_006F42D0[bestIndex].y;
+    outPos->z = D_006F42D0[bestIndex].z;
+    outPos->pad = D_006F42D0[bestIndex].pad;
+    *outWeight = D_007490D0[bestIndex];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
 
