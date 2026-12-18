@@ -12,6 +12,8 @@
 #include "CRGBA.h"
 #include "GsRegPair.h"
 #include "CCamera.h"
+#include "CPad.h"
+#include "CObject.h"
 
 struct CUserDisplayCounterEntry {
     s32 m_nCounterOffset;       // 0x00
@@ -126,6 +128,8 @@ struct CMultiplayerAnimState {
     u32 m_nUnk60;                 // 0x60
     u8 m_pad64[0x30];             // 0x64..0x93
     u8 m_nLastAnim;               // 0x94
+    s8 m_nLastClipX;              // 0x95
+    s8 m_nLastClipY;              // 0x96
 };
 
 struct CMultiplayerAnimGroupConfig {
@@ -405,6 +409,10 @@ s32 FUN_0024a430(void);
 void FUN_00254b90(void*, s32, s32, void*);
 s32 FUN_00255da8(void);
 void* FUN_00288440(void*);
+s16 FUN_002875d0(CPad* pad);
+s16 FUN_00287608(CPad* pad);
+s16 FUN_00287640(CPad* pad);
+s16 FUN_00287678(CPad* pad);
 const char* FUN_0028ace0(f32);
 s32 FUN_002af138(s32);
 s32 FUN_002af658(s32);
@@ -3624,7 +3632,122 @@ void FUN_0032a130(void* unused, u32* flags, s32 a, s32 b, s32 c, s32 d,
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a130);
 #endif
+#ifdef NON_MATCHING
+static inline void UpdateButtonTransition(CMultiplayerTaskFlags* task, s16 cur, s16 prev, u32 bit) {
+    if (cur > 0) {
+        if (prev == 0) {
+            task->m_nDisableMask |= bit;
+        }
+        task->m_nEnableMask |= bit;
+    } else if (cur == 0 && prev != 0) {
+        task->m_nFlags |= bit;
+    }
+}
+
+void FUN_0032a288(CMultiplayerAnimState* state, CPed* ped, CPad* pad, CMultiplayerTaskFlags* task) {
+    task->m_nFlags = 0;
+    task->m_nDisableMask = 0;
+    task->m_nEnableMask = 0;
+
+    if (pad->DisablePlayerControls != 0) {
+        return;
+    }
+
+    UpdateButtonTransition(task, pad->NewState.Square, pad->OldState.Square, 0x8);
+    UpdateButtonTransition(task, pad->NewState.Triangle, pad->OldState.Triangle, 0x10);
+    UpdateButtonTransition(task, pad->NewState.Circle, pad->OldState.Circle, 0x4);
+    UpdateButtonTransition(task, pad->NewState.Cross, pad->OldState.Cross, 0x2);
+    UpdateButtonTransition(task, pad->NewState.LeftShoulder1, pad->OldState.LeftShoulder1, 0x20);
+    UpdateButtonTransition(task, pad->NewState.RightShoulder1, pad->OldState.RightShoulder1, 0x40);
+
+    s16 stickX = FUN_00287640(pad);
+    s16 stickY = FUN_00287678(pad);
+    s16 oldStickX = FUN_002875d0(pad);
+    s16 oldStickY = FUN_00287608(pad);
+
+    FUN_0032a130(state, (u32*)task, stickX, stickY, oldStickX, oldStickY, 0x10, 0x11, 0x12, 0x13);
+
+    f32 axisX0 = (f32)stickX;
+    f32 axisY0 = (f32)stickY;
+    if (__builtin_fabsf(axisY0) < __builtin_fabsf(axisX0)) {
+        axisY0 = 0.0f;
+    } else {
+        axisX0 = 0.0f;
+    }
+
+    f32 axisX1 = (f32)oldStickX;
+    f32 axisY1 = (f32)oldStickY;
+    if (__builtin_fabsf(axisY1) < __builtin_fabsf(axisX1)) {
+        axisY1 = 0.0f;
+    } else {
+        axisX1 = 0.0f;
+    }
+
+    FUN_0032a130(state, (u32*)task, (s32)axisX0, (s32)axisY0, (s32)axisX1, (s32)axisY1, 0xb, 0xc, 0xd, 0xe);
+
+    CMatrix* camMat = &D_006F44D0.m_matrix;
+    CVectorPad camForward = camMat->at;
+    camForward.z = 0.0f;
+    camForward.Normalise();
+
+    CVectorPad camRight = camMat->right;
+    camRight.z = 0.0f;
+    camRight.Normalise();
+
+    CVectorPad cameraOffset;
+    cameraOffset.x = camForward.x * -(f32)stickY + camRight.x * -(f32)stickX;
+    cameraOffset.y = camForward.y * -(f32)stickY + camRight.y * -(f32)stickX;
+    cameraOffset.z = camForward.z * -(f32)stickY + camRight.z * -(f32)stickX;
+
+    CObjectPlaceable placeable;
+    placeable.m_bOwnsMatrix = 0;
+    placeable.m_pMatrix = NULL;
+
+    CMatrix* pedMat = &ped->m_matrix;
+    placeable.m_matrix.right.x = pedMat->right.x;
+    placeable.m_matrix.right.y = pedMat->up.x;
+    placeable.m_matrix.right.z = pedMat->at.x;
+    placeable.m_matrix.right.pad = 0.0f;
+    placeable.m_matrix.up.x = pedMat->right.y;
+    placeable.m_matrix.up.y = pedMat->up.y;
+    placeable.m_matrix.up.z = pedMat->at.y;
+    placeable.m_matrix.up.pad = 0.0f;
+    placeable.m_matrix.at.x = pedMat->right.z;
+    placeable.m_matrix.at.y = pedMat->up.z;
+    placeable.m_matrix.at.z = pedMat->at.z;
+    placeable.m_matrix.at.pad = 0.0f;
+    placeable.m_matrix.pos.x = -(pedMat->right.x * pedMat->pos.x + pedMat->right.y * pedMat->pos.y + pedMat->right.z * pedMat->pos.z);
+    placeable.m_matrix.pos.y = -(pedMat->up.x * pedMat->pos.x + pedMat->up.y * pedMat->pos.y + pedMat->up.z * pedMat->pos.z);
+    placeable.m_matrix.pos.z = -(pedMat->at.x * pedMat->pos.x + pedMat->at.y * pedMat->pos.y + pedMat->at.z * pedMat->pos.z);
+    placeable.m_matrix.pos.pad = 1.0f;
+
+    CVectorPad localOffset = Multiply3x3(placeable.m_matrix, cameraOffset);
+
+    f32 clipX = localOffset.x;
+    if (clipX < -128.0f) {
+        clipX = -128.0f;
+    } else if (clipX > 127.0f) {
+        clipX = 127.0f;
+    }
+
+    f32 clipY = localOffset.y;
+    if (clipY < -128.0f) {
+        clipY = -128.0f;
+    } else if (clipY > 127.0f) {
+        clipY = 127.0f;
+    }
+
+    FUN_0032a130(state, (u32*)task, (s32)clipX, (s32)clipY,
+                 (s32)state->m_nLastClipX, (s32)state->m_nLastClipY, 7, 8, 9, 10);
+
+    task->m_fValue0C = clipX * 0.0078125f;
+    task->m_fValue10 = clipY * 0.0078125f;
+    state->m_nLastClipY = (s8)(s32)clipY;
+    state->m_nLastClipX = (s8)(s32)clipX;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a288);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0032aa78(void* param_1, void* param_2) {

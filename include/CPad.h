@@ -4,18 +4,37 @@
 #include "common.h"
 
 struct CControllerState {
-    u8 pad00[0x0A];               // 0x00..0x09
-    s16 Cross;                    // 0x0A..0x0B
-    u8 pad0C[0x24];               // 0x0C..0x2F
+    s16 LeftStickX;               // 0x00..0x01
+    s16 LeftStickY;               // 0x02..0x03
+    s16 RightStickX;              // 0x04..0x05
+    s16 RightStickY;              // 0x06..0x07
+    s16 LeftShoulder1;            // 0x08..0x09 (L1)
+    s16 LeftShoulder2;            // 0x0A..0x0B (L2)
+    s16 RightShoulder1;           // 0x0C..0x0D (R1)
+    s16 RightShoulder2;           // 0x0E..0x0F (R2)
+    s16 DPadUp;                   // 0x10..0x11
+    s16 DPadDown;                 // 0x12..0x13
+    s16 DPadLeft;                 // 0x14..0x15
+    s16 DPadRight;                // 0x16..0x17
+    s16 m_pad18[4];               // 0x18..0x1F
+    s16 Start;                    // 0x20..0x21
+    s16 Select;                   // 0x22..0x23
+    s16 Square;                   // 0x24..0x25
+    s16 Triangle;                 // 0x26..0x27
+    s16 Cross;                    // 0x28..0x29
+    s16 Circle;                   // 0x2A..0x2B
+    s16 LeftShock;                // 0x2C..0x2D (L3)
+    s16 RightShock;               // 0x2E..0x2F (R3)
 };
 
 struct CPad {
     union {
         u8 pad00[0x92];           // 0x00..0x91
         struct {
-            CControllerState NewState; // 0x00..0x2F
-            CControllerState OldState; // 0x30..0x5F
-            u8 pad60[0x32];            // 0x60..0x91
+            s16 m_nUnk00;            // 0x00..0x01
+            CControllerState NewState; // 0x02..0x31
+            CControllerState OldState; // 0x32..0x61
+            u8 pad62[0x92 - 0x62];     // 0x62..0x91
         };
     };
     s16 Mode;                     // 0x92
