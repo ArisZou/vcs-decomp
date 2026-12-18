@@ -6,6 +6,38 @@
 #include "CCollision.h"
 
 extern "C" {
+    extern u8 D_004B45A8[];
+    extern u8 D_00520F90[];
+    extern s32 D_00488308;
+    extern u64 D_00729510[];
+    f32 FUN_002e4d38(u8* self, u8* a, u8* b);
+    void FUN_002e4ef0(u8* self);
+    void FUN_002e52a8(u8* self, s32 value);
+    void FUN_003cb900(s32 id, s32 a, void* b);
+    void FUN_003cba00(s32 id);
+    s32 FUN_003cba78(s32 id);
+    s32 FUN_002f7528(void* a, s32 b);
+    s32 FUN_00478628(void* a);
+    void FUN_003a7a28(s32 a);
+    void FUN_003a7a70(s32 a, void* b);
+    u64 FUN_00444200(u64 a, u64 b);
+    void FUN_002f7418(void);
+    void FUN_002f5cd8(s32 a);
+    void FUN_002f5d68(s32 a);
+    void FUN_002f5d40(s32 a);
+    void FUN_002f5ea0(s32 a);
+    void FUN_002f8028(void);
+    void FUN_002f8048(void);
+    void FUN_002f8070(void* a);
+    void FUN_002f80a0(s32 a);
+    void FUN_002f5e30(s32 a);
+    u32 FUN_0019c1c8(void* a);
+    void* FUN_0019c1d0(void* a, u32 idx);
+    void FUN_0036d480(void* a, void* b);
+    void FUN_0036d4f8(void* a, void* b);
+    void FUN_003af028(void* a, s32 b, s32 c);
+    void FUN_001ef918(void* a, s32 b);
+
     extern u8 D_00490968[];
     extern u8 D_00490948[];
     extern u8 D_00490958[];
@@ -135,7 +167,7 @@ extern "C" {
     s32 FUN_001fd9e0(void*);
     f32 FUN_0044a648(f32, f32);
     void FUN_003a60c8(void*, f32);
-    void FUN_002ef1e8(void);
+    void FUN_002ef1e8(u8* self, u8* entry);
     void FUN_002ef390(u8* self, u8* ped);
 
     void FUN_002ec8f8(void* self, s32 idx);
@@ -196,7 +228,55 @@ extern "C" void FUN_002e43c8(u8* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e43c8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e4428(u8* self) {
+    s32 ids[16];
+    s32 count = 0;
+    s32 bestId = -1;
+    f32 bestDist = 1000000.0f;
+
+    s32 count52 = *(s32*)(self + 0x0C);
+    for (s32 i = 0; i < count52; i++) {
+        u8* entry = *(u8**)(self + 0x10) + i * 0x50;
+        f32 dist = FUN_002e4d38(entry, self + 0x20, self + 0xC8);
+        FUN_002e4ef0(entry);
+        FUN_002e52a8(entry, *(s32*)(self + 0x11C));
+
+        s32 id = *(s32*)(entry + 0x14);
+        if (id >= 0) {
+            if (FUN_003cba78(id) == 0) {
+                if (dist < bestDist) {
+                    bestId = id;
+                    bestDist = dist;
+                }
+                if (count < 0x10) {
+                    ids[count++] = id;
+                }
+            }
+        }
+        count52 = *(s32*)(self + 0x0C);
+    }
+
+    if (bestId >= 0) {
+        FUN_003cb900(bestId, 0xC, D_004B45A8);
+    }
+
+    if (count > 0) {
+        s32 n = count;
+        s32* it = ids;
+        do {
+            n--;
+            if ((*it == 0 ? 1 : 0) == bestId) {
+                FUN_003cba00(*it);
+            }
+            it++;
+        } while (n != 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4428);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e45a8);
 
@@ -295,7 +375,51 @@ extern "C" u32 FUN_002e4cb8(s32* self) {
     return *(u32*)(D_0048F050 + 0x120 + (*self) * 4);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" f32 FUN_002e4d38(u8* self, u8* param2, u8* param3) {
+    f32 posX = *(f32*)(D_006F44D0 + 0x30);
+    f32 posY = *(f32*)(D_006F44D0 + 0x34);
+
+    f32 selfX = *(f32*)(self + 0x30);
+    f32 selfY = *(f32*)(self + 0x34);
+    if (selfX == 0.0f && selfY == 0.0f) {
+        return 1000000.0f;
+    }
+
+    f32 dx = posX - selfX;
+    f32 dy = posY - selfY;
+    f32 distSq = dx * dx + dy * dy;
+
+    if (distSq > 160000.0f) {
+        s32 id = *(s32*)(self + 0x14);
+        if (id >= 0 && FUN_003cba78(id) == 0) {
+            FUN_003cba00(id);
+        }
+        *(s32*)(self + 0x14) = -1;
+    } else {
+        s32 count = *(s32*)(self + 0x08);
+        s32 row = *(s32*)(self + 0x04);
+        if (count > 0 && row >= 0) {
+            f32 adx = dx < 0.0f ? -dx : dx;
+            f32 ady = dy < 0.0f ? -dy : dy;
+            if (adx > 200.0f || ady > 200.0f) {
+                s32 val = *(s32*)(param3 + row * 0x0C + (count - 1) * 4);
+                *(s32*)(self + 0x18) = 1;
+                *(s32*)(self + 0x14) = val;
+            } else {
+                s32 index = (*(s32*)(self + 0x1C) != 0) ? count + 2 : count - 1;
+                s32 val = *(s32*)(param2 + row * 0x18 + index * 4);
+                *(s32*)(self + 0x18) = 0;
+                *(s32*)(self + 0x14) = val;
+            }
+        }
+    }
+    return distSq;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4d38);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ef0);
 
@@ -948,9 +1072,106 @@ extern "C" void FUN_002ec1c0(void) {
 }
 __asm__(".balign 8\n");
 
-INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1e0);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ec1e0(u8* self, void* param) {
+    FUN_002f5560(param);
+    s32 ret = FUN_002f7528(self + 0x40, 1);
+    if (ret == 0) {
+        return;
+    }
 
+    if (ret == 1) {
+        if (*(u32*)(self + 0x60) < *(u32*)(self + 0x68)) {
+            *(s32*)(D_00520F90 + 0x1C) -= 0x50;
+            u32 r = FUN_00478628(D_00520F90);
+            s32 value = 0;
+            if (0x4F < r) {
+                value = *(s32*)(D_00520F90 + 0x1C);
+            }
+            s32* count = (s32*)(self + 0x60);
+            s32* array = *(s32**)(self + 0x6C);
+            array[*count] = value;
+            FUN_003a7a28(array[*count]);
+            FUN_003a7a70(array[*count], param);
+            *count = *count + 1;
+        }
+    } else {
+        if (*(u32*)(self + 0x64) < *(u32*)(self + 0x68)) {
+            *(s32*)(D_00520F90 + 0x1C) -= 0x50;
+            u32 r = FUN_00478628(D_00520F90);
+            s32 value = 0;
+            if (0x4F < r) {
+                value = *(s32*)(D_00520F90 + 0x1C);
+            }
+            s32* count = (s32*)(self + 0x64);
+            s32* array = *(s32**)(self + 0x70);
+            array[*count] = value;
+            FUN_003a7a28(array[*count]);
+            FUN_003a7a70(array[*count], param);
+            *count = *count + 1;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1e0);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ec360(u8* self) {
+    FUN_002f7418();
+    FUN_002f5cd8(*(s32*)(self + 0x34));
+    FUN_002f5d68(3);
+
+    if (*(s32*)(self + 0x00) != 0) {
+        FUN_002f5d40(7);
+    } else {
+        FUN_002f5d40(5);
+    }
+
+    u8 flag = *(u8*)(self + 0x84);
+    s32 idx = D_00488308;
+    D_00729510[idx * 2] = ((u64)(flag >> 1) << 32) | 100;
+    D_00729510[idx * 2 + 1] = 0x42;
+    D_00488308 = idx + 1;
+
+    FUN_002f5ea0(*(s32*)(self + 0x80));
+    FUN_002f8028();
+
+    u32 i = 0;
+    while (i < FUN_0019c1c8(*(void**)(self + 0x28 + *(s32*)(self + 0x74) * 4))) {
+        void* item = FUN_0019c1d0(*(void**)(self + 0x28 + *(s32*)(self + 0x74) * 4), i);
+        FUN_002f8070(item);
+        FUN_002f5e30(0);
+
+        if (*(u32*)(self + 0x60) != 0) {
+            u32 j = 0;
+            do {
+                FUN_002f80a0(*(s32*)(*(s32**)(self + 0x6C) + j * 4));
+                j++;
+            } while (j < *(u32*)(self + 0x60));
+        }
+
+        FUN_002f5e30(1);
+        if (*(u32*)(self + 0x64) != 0) {
+            u32 j = 0;
+            do {
+                FUN_002f80a0(*(s32*)(*(s32**)(self + 0x70) + j * 4));
+                j++;
+            } while (j < *(u32*)(self + 0x64));
+        }
+        i++;
+    }
+
+    FUN_002f8048();
+    *(s32*)(self + 0x64) = 0;
+    *(s32*)(self + 0x60) = 0;
+    FUN_002f5d68(0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC520);
 
@@ -1010,7 +1231,41 @@ extern "C" void FUN_002ec690(u8* self, u32 value) {
     *(u32*)(self + 0x16B0) = value;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ec698(void* unused, u8* self) {
+    *(s32*)(self + 0x780) = 0;
+    for (s32 i = 0; i < 0x1E; i++) {
+        u8* src = self + i * 0x40;
+        if (*(s32*)(src + 0x10) != 0) {
+            s32 dstIndex = *(s32*)(self + 0x780);
+            if (i == dstIndex) {
+                *(s32*)(self + 0x780) = i + 1;
+                continue;
+            }
+
+            FUN_0036d4f8(*(void**)(src + 0x10), src + 0x10);
+
+            u8* dst = self + dstIndex * 0x40;
+            for (s32 k = 0; k < 13; k++) {
+                *(u32*)(dst + k * 4) = *(u32*)(src + k * 4);
+            }
+            u64 dstFlags = *(u64*)(dst + 0x30);
+            u64 srcFlags = *(u64*)(src + 0x30);
+            *(u64*)(dst + 0x30) = (dstFlags & ~(7ULL << 32)) | (srcFlags & (7ULL << 32));
+
+            void* obj = *(void**)(dst + 0x10);
+            if (obj != NULL) {
+                FUN_0036d480(obj, dst + 0x10);
+            }
+            *(s32*)(src + 0x10) = 0;
+            *(s32*)(self + 0x780) = dstIndex + 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec698);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (min/max branch vs min.s diff only)
@@ -1123,7 +1378,33 @@ extern "C" void FUN_002edcd8(u8* self, CVector* outPos, s32 node) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edcd8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+static inline f32 empire2_clamp_unit(f32 v) {
+    if (v < -1.0f) {
+        v = -1.0f;
+    } else if (v > 1.0f) {
+        v = 1.0f;
+    }
+    return v;
+}
+
+extern "C" void FUN_002edda0(void* unused, f32* vec, f32* out0, f32* out1) {
+    f32 a = FUN_0044a448(empire2_clamp_unit(vec[5]));
+    *out0 = a;
+    if (vec[4] > 0.0f) {
+        *out0 = -a;
+    }
+
+    f32 b = FUN_0044a448(empire2_clamp_unit(vec[2]));
+    *out1 = b;
+    if (vec[6] > 0.0f) {
+        *out1 = -b;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edda0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1299,7 +1580,49 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eef40);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eefe8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ef1e8(u8* self, u8* entry) {
+    u32 total = 0;
+    for (u32 i = 0; i < 6; i++) {
+        void* ptr = *(void**)(entry + 0x10 + i * 4);
+        if (ptr != NULL) {
+            FUN_003af028(ptr, 3000, 0);
+            total = (total + 3000) & 0xFFFF;
+        }
+    }
+
+    D_00520624 = 1;
+    D_00520620 = D_004CD104 + (s32)total;
+    D_0052062C = 0;
+    D_00520628 = (s32)entry;
+
+    if (*(s32*)(entry + 0x30) == 4) {
+        *(s32*)(entry + 0x30) = 7;
+    } else {
+        *(s32*)(entry + 0x30) = 8;
+        *(s32*)(entry + 0x28) = D_004CD104;
+    }
+
+    FUN_001ef918(D_00520630, 1);
+
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    FUN_00225148(8.0f, D_0048F048, *(void**)((u8*)D_00520630 + 0x50),
+                 *(s32*)((u8*)D_00520630 + 0x308), 6);
+
+    if (*(f32*)(self + 0x10) > 0.5f && D_00520630 != NULL) {
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        FUN_00225148(8.0f, D_0048F048, *(void**)((u8*)D_00520630 + 0x50), 0, 0xA1);
+    }
+    D_00520630 = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef1e8);
+#endif
 
 extern "C" void FUN_002ef390(u8* self, u8* ped) {
     *(f32*)(self + 0x24) = -1000.0f;
@@ -1605,7 +1928,42 @@ extern "C" void FUN_002f01a8(void) {
     FUN_002f0178(1, 0xFFFF);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" u64 FUN_002f01c8(u64 adler, const u8* buf, u32 len) {
+    u64 s1 = adler & 0xFFFF;
+    u64 s2 = (adler >> 16) & 0xFFFF;
+
+    if (buf == NULL) {
+        return 1;
+    }
+
+    while (len != 0) {
+        u32 n = (len < 0x15B0) ? len : 0x15B0;
+        len -= n;
+
+        while (n >= 16) {
+            for (s32 k = 0; k < 16; k++) {
+                s1 += buf[k];
+                s2 += s1;
+            }
+            buf += 16;
+            n -= 16;
+        }
+        while (n > 0) {
+            s1 += *buf++;
+            s2 += s1;
+            n--;
+        }
+
+        s1 = FUN_00444200(s1, 0xFFF1);
+        s2 = FUN_00444200(s2, 0xFFF1);
+    }
+    return (s2 << 16) | s1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f01c8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0360);
 
