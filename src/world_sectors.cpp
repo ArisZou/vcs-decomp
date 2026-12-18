@@ -15,11 +15,11 @@ inline void ws_fill(ForwardIter first, ForwardIter last, const T& val) {
 struct WorldSectorCell {
     s32 m_field00;      // 0x00
     s32 m_field04;      // 0x04
-    s32 m_field08;      // 0x08
-    s32 m_pad0C;        // 0x0C
+    s32 m_field08;      // 0x08, grid x
+    s32 m_field0C;      // 0x0C, grid y
     s32 m_field10;      // 0x10
     s32 m_pad14;        // 0x14
-    s32 m_pad18;        // 0x18
+    s32 m_field18;      // 0x18, loaded flag
     s32 m_field1C;      // 0x1C
     u8 m_pad20[0x80];   // 0x20..0x9F
 }; // 0xA0
@@ -151,6 +151,10 @@ extern "C" {
     extern CVector4 D_006FE980;
     extern void* D_0048F4F8;
     extern s32 D_0048702C;
+    extern s32 D_00487014;
+    extern s32 D_00487018;
+    extern f32 D_004ADB9C;
+    extern f32 D_004CD300;
     extern u8 D_006F3DB8[];
     extern u8 D_004ADC80[];
     extern s32 D_00487024;
@@ -240,6 +244,10 @@ extern "C" {
     void FUN_0023bf70(void*);
     void FUN_0023c188(void*, CVector4*);
     void FUN_0023c6b0(void*);
+    void FUN_0023ce30(void*);
+    u32 FUN_002bc1a8(void*);
+    CVectorPad FUN_0024a060(u8**);
+    void* FUN_0024a430(void);
     void FUN_0023d740(void*);
     f32 FUN_00471e20(u16);
     s32 FUN_002409c8(void*, void*, s32);
@@ -1196,7 +1204,150 @@ extern "C" void FUN_0023c728(f32 width, f32 height) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c728);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only).
+extern "C" void FUN_0023c820(void* p) {
+    WorldSectors* ws = (WorldSectors*)p;
+
+    FUN_0023c530(p);
+    FUN_002411c0(p);
+    if (ws->m_pWorld == NULL) {
+        return;
+    }
+
+    if (FUN_002bc1a8(D_006F3DB8) < 0x10000 || FUN_002bbb00(D_006F3DB8) < 0x200) {
+        if (ws->m_264 == 0) {
+            FUN_0023ce30(p);
+        }
+    }
+
+    if (ws->m_27c != 0) {
+        if (FUN_002218f0(4) == 0) {
+            if (D_0048F4F8 == NULL) {
+                FUN_00471458();
+            }
+            FUN_00241278(D_0048F4F8, ws->m_27c);
+        }
+    }
+
+    if (ws->m_264 == 0) {
+        FUN_0023c5b0(p);
+    } else {
+        s32 fade = (s32)((f32)ws->m_264 - D_004CD300 * (f32)D_00487018);
+        ws->m_264 = fade;
+        if (fade > 0x1ff) {
+            ws->m_264 = 0x1ff;
+            D_00487018 = -D_00487018;
+        }
+        if (ws->m_264 < 1) {
+            if (D_00487014 == 0) {
+                FUN_0023ced0(p);
+            } else {
+                ws->m_264 = 1 - ws->m_264;
+                D_00487018 = -D_00487018;
+            }
+        }
+    }
+
+    CVector4 camPos;
+    camPos.x = TheCamera.m_matrix.pos.x;
+    camPos.y = TheCamera.m_matrix.pos.y;
+    camPos.z = TheCamera.m_matrix.pos.z;
+    camPos.pad = TheCamera.m_matrix.pos.pad;
+
+    if (ws->m_pCell0->m_field08 < 1) {
+        FUN_0023c188(p, &camPos);
+    }
+
+    CVector4 cellPos;
+    FUN_00241f00((f32)ws->m_pCell0->m_field08, (f32)ws->m_pCell0->m_field0C, &cellPos);
+
+    f32 dx = cellPos.x - camPos.x;
+    f32 dy = cellPos.y - camPos.y;
+    f32 dz = cellPos.z - camPos.z;
+    f32 cell0DistSq = dx * dx + dy * dy;
+    f32 cell0Dist = CVectorSqrt(cell0DistSq);
+
+    f32 bestDist = D_004ADB9C;
+    WorldSectorCell* nextCell = ws->m_pCell1;
+    if (nextCell->m_field08 > 0 && nextCell->m_field18 != 0) {
+        if (FUN_00242078(p, nextCell->m_field08 / 3, nextCell->m_field0C / 3) != 0) {
+            FUN_00241f00((f32)nextCell->m_field08, (f32)nextCell->m_field0C, &cellPos);
+            dx = cellPos.x - camPos.x;
+            dy = cellPos.y - camPos.y;
+            dz = cellPos.z - camPos.z;
+            bestDist = CVectorSqrt(dx * dx + dy * dy);
+        }
+    }
+
+    WorldSectorCell* thirdCell = ws->m_pCell2;
+    f32 thirdDist = D_004ADB9C;
+    if (thirdCell->m_field08 > 0 && thirdCell->m_field18 != 0 && FUN_002419f8(p)) {
+        if (FUN_00242078(p, thirdCell->m_field08 / 3, thirdCell->m_field0C / 3) != 0) {
+            FUN_00241f00((f32)thirdCell->m_field08, (f32)thirdCell->m_field0C, &cellPos);
+            dx = cellPos.x - camPos.x;
+            dy = cellPos.y - camPos.y;
+            dz = cellPos.z - camPos.z;
+            thirdDist = CVectorSqrt(dx * dx + dy * dy);
+            if (thirdDist < bestDist && ws->m_264 == 0) {
+                WorldSectorCell* tmp = ws->m_pCell1;
+                ws->m_pCell1 = ws->m_pCell2;
+                ws->m_pCell2 = tmp;
+                bestDist = thirdDist;
+            }
+        }
+    }
+
+    if (bestDist < cell0Dist || (ws->m_pCell0->m_field18 == 0 && bestDist < D_004ADB9C)) {
+        FUN_0023d740(p);
+    }
+
+    if (thirdDist < bestDist) {
+        return;
+    }
+
+    if (ws->m_pOverride != NULL && ws->m_pCell0->m_field08 > 0 && ws->m_pCell0->m_field18 != 0) {
+        return;
+    }
+    if (ws->m_pCell2->m_field04 != 0) {
+        return;
+    }
+    if (ws->m_pQuad2->m_field04 != 0) {
+        return;
+    }
+    if (ws->m_268 != 0) {
+        return;
+    }
+
+    if (!FUN_002419f8(p)) {
+        FUN_002411d0(p, 0);
+        FUN_002411c0(p);
+        return;
+    }
+
+    if (FUN_0024a430() == NULL) {
+        return;
+    }
+
+    CVectorPad leaderPos;
+    leaderPos.x = camPos.x + TheCamera.m_matrix.up.x * 50.0f;
+    leaderPos.y = camPos.y + TheCamera.m_matrix.up.y * 50.0f;
+    leaderPos.z = camPos.z + TheCamera.m_matrix.up.z * 50.0f;
+
+    CVectorPad playerOffset = FUN_0024a060(&D_004E4910[(u32)D_004CD128 * 100]);
+    f32 targetX = leaderPos.x + playerOffset.x * 150.0f;
+    f32 targetY = leaderPos.y + playerOffset.y * 150.0f;
+    f32 targetZ = leaderPos.z + playerOffset.z * 150.0f;
+
+    s32 row = (s32)((targetY + 2000.0f) * 0.009237875f);
+    s32 col = (s32)((targetX + 2400.0f) * 0.008f + (f32)(row & 1) * 0.5f);
+    FUN_002415b0(p, col, row);
+    FUN_0023c528();
+    FUN_002411c0(p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c820);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0023ce30(void* p) {
