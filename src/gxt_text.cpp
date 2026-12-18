@@ -5,6 +5,9 @@
 #include "C2dEffect.h"
 #include "CPed.h"
 #include "CCamera.h"
+#include "CEntity.h"
+#include "CModelInfo.h"
+#include "CCollision.h"
 
 extern "C" {
     struct CValueLookup;
@@ -75,6 +78,8 @@ extern "C" {
 
     extern u8 D_0074B6E8[256];
     extern u8 D_0074B7E8[256];
+    extern CText* D_0048A2A0;
+    extern CBaseModelInfo** D_00486518;
     extern u32 D_004CD668;
     extern u32 D_004CD66C;
     extern s32 D_004CD670;
@@ -93,8 +98,14 @@ extern "C" {
     extern char D_004C2DE8[];
     extern char D_004C2DF8[];
     extern char D_004C2E08[];
+    extern char D_004C2E10[];
     extern char D_004C2E18[];
     extern char D_004C2E20[];
+    extern char D_004C2E28[];
+    extern char D_004C2E30[];
+    extern char D_004C2E38[];
+    extern char D_004C2E40[];
+    extern char D_004C2E48[];
     extern char D_004C2E68[];
     extern char D_004C2E98[];
     extern char D_004C2F50[];
@@ -136,6 +147,11 @@ extern "C" {
     void FUN_002bd1d8(void* p);
     void FUN_00324950(void* a, void* b, void* c, s32 d);
     void FUN_003b1070(void);
+    void FUN_003aea70(u16* dst, const u16* src, s32 count);
+    void FUN_003fb130(CText* self);
+    u16* FUN_003fb1a8(CText* self, const char* key);
+    CText* FUN_003fb340(CText* self);
+    void FUN_003fa598(CMissionTextOffsets* self, u32 length, s32 file, s32* offset);
     void FUN_003fb580(s32 a, s32 b);
     void FUN_003fd978(s32 a, s32 b);
     void FUN_003fda10(s32 a, s32 b);
@@ -408,7 +424,102 @@ void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void FUN_003fa960(CText* self) {
+    char filename[32];
+    ChunkHeader header;
+    u8 dummy;
+    s32 offset = 0;
+    bool keysLoaded = false;
+    bool dataLoaded = false;
+
+    self->bIsMissionTextLoaded = 0;
+    self->bHasMissionTextOffsets = 0;
+    FUN_003fb130(self);
+    FUN_001790f0(D_004C2DB0);
+
+    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    switch (language) {
+    case 0:
+        FUN_0045f378(filename, D_004C2DB8);
+        break;
+    case 1:
+        FUN_0045f378(filename, D_004C2DC8);
+        break;
+    case 2:
+        FUN_0045f378(filename, D_004C2DD8);
+        break;
+    case 3:
+        FUN_0045f378(filename, D_004C2DE8);
+        break;
+    case 4:
+        FUN_0045f378(filename, D_004C2DF8);
+        break;
+    }
+
+    s32 file = FUN_00179188(filename, D_004C2E08);
+
+    do {
+        FUN_003fa8e0(self, &header, file, &offset);
+        if (header.size != 0) {
+            if (FUN_0045d980(header.magic, D_004C2E10, 4) == 0) {
+                FUN_003fa598(&self->MissionTextOffsets, (u32)header.size, file, &offset);
+                self->bHasMissionTextOffsets = 1;
+            } else if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
+                FUN_003fa1e8(&self->keyArray, (u32)header.size, file, &offset);
+                keysLoaded = true;
+            } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
+                FUN_003fa4b8(&self->data, (u32)header.size, file, &offset);
+                dataLoaded = true;
+            } else {
+                u32 skip = (u32)header.size;
+                u32 i = 0;
+                if (skip != 0) {
+                    do {
+                        FUN_001791a8(file, &dummy, 1);
+                        i++;
+                        offset++;
+                    } while (i < skip);
+                }
+            }
+        }
+    } while (!keysLoaded || !dataLoaded);
+
+    FUN_003fa2d8(&self->keyArray, (u32)self->data.chars);
+    FUN_00179208(file);
+    FUN_001790f0(D_004C2D68);
+    self->bIsLoaded = 1;
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+    }
+    FUN_003aea70(self->m_aOpenCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E28), 0xFF);
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+    }
+    FUN_003aea70(self->m_aWrongCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E30), 0xFF);
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+    }
+    FUN_003aea70(self->m_aNoCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E38), 0xFF);
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+    }
+    FUN_003aea70(self->m_aLoadIn2Text, FUN_003fb1a8(D_0048A2A0, D_004C2E40), 0xFF);
+
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+    }
+    FUN_003aea70(self->m_aCDErrorText, FUN_003fb1a8(D_0048A2A0, D_004C2E48), 0xFF);
+
+    self->m_bUnknown991 = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa960);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FAD80);
 
@@ -921,7 +1032,79 @@ s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 FUN_003fd028(CEntity* self) {
+    if (D_004CD670 == 0) {
+        return 0;
+    }
+
+    CColModel* colModel = D_00486518[self->m_nModelIndex]->GetColModel();
+    const CMatrix& matrix = self->m_matrix;
+
+    CVectorPad centerWorld = matrix * colModel->m_boundSphere.m_vecCenter;
+    CVectorPad screen;
+    f32 scaleX;
+    f32 scaleY;
+    if (FUN_003fb610(&centerWorld, &screen, &scaleX, &scaleY) == 0) {
+        return 0;
+    }
+
+    f32 maxScale = scaleX < scaleY ? scaleY : scaleX;
+    f32 extent = maxScale * colModel->m_boundSphere.m_fRadius * 0.9f;
+    f32 margin = colModel->m_boundSphere.m_fRadius * 0.85f;
+
+    for (s32 i = 0; i < D_004CD670; i++) {
+        CLineListEntry* entry = &D_0074B8E8[i];
+        if (entry->distance < screen.z - margin) {
+            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+                return 1;
+            }
+            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
+                CVectorPad minWorld = matrix * colModel->m_boundBox.m_vecMin;
+                CVectorPad maxWorld = matrix * colModel->m_boundBox.m_vecMax;
+                bool occluded = false;
+
+                CVectorPad test = minWorld;
+                if (FUN_003fb778(&test, &screen) != 0) {
+                    if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        occluded = true;
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(maxWorld.x, maxWorld.y, minWorld.z);
+                    if (FUN_003fb778(&test, &screen) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(maxWorld.x, minWorld.y, maxWorld.z);
+                    if (FUN_003fb778(&test, &screen) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(minWorld.x, maxWorld.y, maxWorld.z);
+                    if (FUN_003fb778(&test, &screen) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd028);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_003fd528(f32 scale, CVectorPad* pos) {
