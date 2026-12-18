@@ -56,14 +56,15 @@ struct tSound {
     u8 m_bReverb;                 // 0x40 (0x70)
     u8 m_bReflections;            // 0x41 (0x71)
     u8 m_nPan;                    // 0x42 (0x72)
-    u8 m_pad43;                   // 0x43 (0x73)
+    u8 m_nFrontRearPan;           // 0x43 (0x73)
     u32 m_nFramesToPlay;          // 0x44 (0x74)
     u8 m_bIsBeingPlayed;          // 0x48 (0x78)
     u8 m_bIsPlayingFinished;      // 0x49 (0x79)
     u8 m_pad4A[2];                // 0x4A..0x4B (0x7A..0x7B)
     u32 m_nFinalPriority;         // 0x4C (0x7C)
     s8 m_nVolumeChange;           // 0x50 (0x80)
-    u8 m_pad51[0x0F];             // 0x51..0x5F (0x81..0x8F)
+    u8 field_51_lcs;              // 0x51 (0x81)
+    u8 m_pad52[0x0E];             // 0x52..0x5F (0x82..0x8F)
 }; // 0x60 bytes
 
 struct cAudioScriptObject {
@@ -123,7 +124,8 @@ struct tAudioEntity {
     u8 m_bStatus;                 // 0x09
     s16 m_awAudioEvent[4];        // 0x0A..0x11
     u8 m_pad12[2];                // 0x12..0x13
-    u8 m_pad14[0x20];             // 0x14..0x33
+    f32 m_afVolume[4];            // 0x14..0x23
+    f32 m_afPitch[4];             // 0x24..0x33
     u8 m_AudioEvents;             // 0x34
     u8 m_pad35[3];                // 0x35..0x37
 }; // 0x38 bytes
@@ -135,7 +137,7 @@ struct cAudioManager {
     u8 m_bReduceReleasingPriority; // 0x03
     u8 m_nActiveSamples;          // 0x04
     u8 m_bUnk05;                  // 0x05
-    u8 m_bUnk06;                  // 0x06
+    u8 m_bDynamicAcousticModelingStatus; // 0x06
     u8 pad07;                     // 0x07
     f32 m_fSpeedOfSound;          // 0x08
     u8 m_bTimerJustReset;         // 0x0C
@@ -157,7 +159,8 @@ struct cAudioManager {
     s32 m_anScriptObjectEntityIndices[40]; // 0x6594..0x6633
     s32 m_nScriptObjectEntityTotal; // 0x6634
     u8 m_bUnk6638;                // 0x6638
-    u8 pad6639[0x6E08 - 0x6639];
+    u8 m_pad6639[0x6650 - 0x6639]; // 0x6639..0x664F
+    u8 m_sPedComments[0x6E08 - 0x6650]; // 0x6650..0x6E07
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
