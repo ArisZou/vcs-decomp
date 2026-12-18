@@ -10,6 +10,7 @@
 #include "CRect.h"
 #include "CRGBA.h"
 #include "GsRegPair.h"
+#include "CCamera.h"
 
 struct CUserDisplayCounterEntry {
     s32 m_nCounterOffset;       // 0x00
@@ -81,6 +82,50 @@ struct CColNodeInfo {
     f32 m_fX;            // 0x0C
     f32 m_fZ;            // 0x10
     f32 m_fRadius;       // 0x14
+};
+
+struct CMultiplayerTaskFlags {
+    u32 m_nFlags;         // 0x00
+    u32 m_nDisableMask;   // 0x04
+    u32 m_nEnableMask;    // 0x08
+    f32 m_fValue0C;       // 0x0C
+    f32 m_fValue10;       // 0x10
+};
+
+struct CMultiplayerAnimInterface {
+    void* m_pUnk00;       // 0x00
+    void* m_pUnk04;       // 0x04
+    s32 (*m_pfnGetType)(void*);                                         // 0x08
+    void (*m_pfnPlayAnim)(void*, u8, CPed*, s32, s32, s32, s32);        // 0x0C
+    s32 (*m_pfnGetAnimValue)(void*, CPed*);                             // 0x10
+    void* m_pUnk14;       // 0x14
+    void* m_pUnk18;       // 0x18
+    void* m_pUnk1C;       // 0x1C
+    s32 (*m_pfnCheckEntry)(void*, void*, s32, CPed*);                   // 0x20
+};
+
+struct CMultiplayerAnimState {
+    u8 m_pad00[0x08];             // 0x00..0x07
+    u8 m_nAnimGroup;              // 0x08
+    u8 m_pad09[0x03];             // 0x09..0x0B
+    CEntity* m_pEntity;           // 0x0C
+    u8 m_pad10[0x04];             // 0x10..0x13
+    void* m_pAnimAssoc;           // 0x14
+    u8 m_pad18[0x10];             // 0x18..0x27
+    CMultiplayerAnimInterface* m_pInterface; // 0x28
+    u32 m_aClipFlags[12];         // 0x2C..0x5B
+    u32 m_nPlayedMask;            // 0x5C
+    u32 m_nUnk60;                 // 0x60
+    u8 m_pad64[0x30];             // 0x64..0x93
+    u8 m_nLastAnim;               // 0x94
+};
+
+struct CMultiplayerAnimGroupConfig {
+    u8 m_pad00[0x08];             // 0x00..0x07
+    u8* m_pEntries;               // 0x08
+    u8 m_pad0C[0x10];             // 0x0C..0x1B
+    u8 m_nDefaultAnimA;           // 0x1C
+    u8 m_nDefaultAnimB;           // 0x1D
 };
 
 extern "C" {
@@ -245,6 +290,7 @@ extern u32 D_006EE458;
 extern u32 D_006EE45C;
 extern s32 D_006EE460;
 extern s32 D_006EE468[];
+extern f32 D_006F4CF4;
 extern s32 D_006F4D14;
 
 extern const char* D_0072A5A0;
@@ -285,6 +331,10 @@ void* FUN_0010a980(void*, s32);
 void FUN_00120dc8(void);
 void* FUN_00120d50(s32, void*);
 u64 FUN_00121688(void*, void*, s32, s32, s32, void*);
+f32 FUN_00121ea8(void*, CPed*);
+void FUN_00123258(void*, CPed*, CVectorPad*, s32);
+s32 FUN_00123ba8(f32, f32, void*, CPed*);
+void FUN_001d8e20(CEntity*, CVectorPad*, s32);
 u32 FUN_00125fc0(void*, void*);
 u8 FUN_00122088(void*, void*, u8, u32, void*, void*);
 u32 FUN_00121550(void*, void*, void*, s32, void*);
@@ -375,6 +425,7 @@ void FUN_003f4000(s32);
 void FUN_003f4020(void*);
 void FUN_003f40b0(f32);
 void FUN_003f41e0(s32);
+s32 FUN_003f4308(void*, s32, void*, s32);
 void* FUN_003fa808(void*);
 s32 FUN_003fb1a8(s32, const char*);
 s32 FUN_003fb340(void*);
@@ -491,7 +542,11 @@ u32 FUN_0032b120(s32, u32);
 u32 FUN_0032b160(void*, s8*, u32);
 s32 FUN_0032b220(s32, u32, s32);
 void FUN_0032b2b8(void*, u32);
+s32 FUN_0032b368(void*, s32, u32, void*, void*, CPed*, s32, u8);
 void FUN_0032c130(void*, void*);
+void FUN_003aea70(void*, const void*, s32);
+u16 FUN_003aea40(const u16*);
+s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_0032c298(s32);
 s32* FUN_0032c7c8(s32);
 void FUN_0032cd60(u32);
@@ -1148,7 +1203,118 @@ void FUN_003219e0(CHud* hud) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003219e0);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00321cf8(CHud* hud) {
+    if (hud->m_aHelpText1[0] == 0) {
+        hud->m_nHelpState = 0;
+        return;
+    }
+
+    if (FUN_003aeb18(hud->m_aHelpText1, hud->m_aHelpText2, 0x100) == 0) {
+        hud->m_nHelpTimer = 5;
+        switch (hud->m_nHelpState) {
+            case 0:
+                hud->m_nHelpTimer = 0;
+                hud->m_nHelpFadeTimer = 0;
+                hud->m_nHelpState = 2;
+                FUN_003aea70(hud->m_aHelpText3, hud->m_aHelpText1, 0x100);
+                hud->m_fHelpThreshold = (f32)FUN_003aea40(hud->m_aHelpText1) * 0.05f + 3.0f;
+                if (D_006F4CF4 == 0.0f) {
+                    FUN_002fa808(D_00520D60, 0xB4, 0);
+                }
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+                hud->m_nHelpState = 4;
+                break;
+        }
+        FUN_003aea70(hud->m_aHelpText2, hud->m_aHelpText1, 0x100);
+    }
+
+    s32 state = hud->m_nHelpState;
+    if (state == 0) {
+        return;
+    }
+
+    if (state == 2) {
+        if (D_006F44D0.m_WideScreenOn == 0 || hud->m_bHideRadar != 0) {
+            s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+            s32 fade = hud->m_nHelpFadeTimer + delta * 2;
+            hud->m_nHelpFadeTimer = fade;
+            if (0.0f < (f32)fade) {
+                hud->m_nHelpFadeTimer = 0;
+                hud->m_nHelpState = 1;
+            }
+        }
+    } else if (state < 3) {
+        if (state == 1) {
+            hud->m_nHelpFadeTimer = 600;
+            if (hud->m_nHelpMode == 0) {
+                f32 timer = (f32)hud->m_nHelpTimer;
+                if (!(timer <= hud->m_fHelpThreshold * 1000.0f &&
+                      (hud->m_nHelpTime == 0 || timer <= 1500.0f))) {
+                    hud->m_nHelpState = 3;
+                }
+            }
+        }
+    } else if (state == 3) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        s32 fade = hud->m_nHelpFadeTimer - delta * 2;
+        hud->m_nHelpFadeTimer = fade;
+        if ((f32)fade < 0.0f ||
+            (D_006F44D0.m_WideScreenOn != 0 && hud->m_bHideRadar == 0)) {
+            hud->m_nHelpFadeTimer = 0;
+            hud->m_nHelpState = 0;
+            hud->m_bHideRadar = 0;
+        }
+    } else if (state == 4) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        s32 fade = hud->m_nHelpFadeTimer - delta * 2;
+        hud->m_nHelpFadeTimer = fade;
+        if ((f32)fade < 0.0f) {
+            hud->m_nHelpState = 2;
+            hud->m_nHelpFadeTimer = 0;
+            FUN_003aea70(hud->m_aHelpText3, hud->m_aHelpText2, 0x100);
+        }
+    }
+
+    if (D_006F44D0.m_WideScreenOn != 0 && hud->m_bHideRadar == 0) {
+        return;
+    }
+
+    s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+    hud->m_nHelpTimer += delta;
+
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f41e0(9);
+    FUN_003f40b0(0.6f);
+
+    CRGBA color;
+    FUN_00470e40(&color, 0, 0, 0, 0x80);
+    FUN_003f4450(1, &color);
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+    f32 right = widescreen ? 193.0f : 248.0f;
+
+    CRect rect;
+    FUN_0017a818(28.0f, 20.0f, right, 272.0f, &rect);
+    s32 lines = FUN_003f4308(hud->m_aHelpText3, (s32)rect.left, &rect, 1);
+    f32 lineHeight = FUN_003f4138();
+    rect.top = (f32)((s32)((f32)lines * lineHeight) + 20);
+
+    FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+    FUN_003f3d88(hud->m_aHelpText3, 0, 0, &color, &rect, 1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003221a0);
 
 #ifdef NON_MATCHING
@@ -3401,7 +3567,117 @@ u32 FUN_0032bb80(s32 param_1, void* param_2) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032bb80);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
+    CMultiplayerAnimState* state = (CMultiplayerAnimState*)param_1;
+    CMultiplayerTaskFlags* taskFlags = (CMultiplayerTaskFlags*)param_2;
+    CMultiplayerAnimGroupConfig* config = (CMultiplayerAnimGroupConfig*)D_00481960;
+
+    s32 initResult = 0;
+    if (param_4 == 0) {
+        initResult = FUN_00123ba8(taskFlags->m_fValue0C, taskFlags->m_fValue10, state, param_3);
+    }
+
+    f32 blend = FUN_00121ea8(state, param_3);
+    u8 alpha = (u8)(s32)(blend * 254.0f);
+    u8* animEntry = config->m_pEntries + state->m_nAnimGroup * 0x40;
+
+    if (param_4 == 0 && initResult != 0) {
+        s32 handled = state->m_pInterface->m_pfnCheckEntry(state, animEntry, 0, param_3) != 0;
+        u8 entryGroup = *(u8*)((u8*)FUN_001244a0((s32)animEntry, 0) + 0xC);
+
+        if (state->m_nAnimGroup == entryGroup || handled != 0) {
+            u32 savedClipFlags[12];
+            if (handled == 0) {
+                for (s32 i = 0; i < 12; i++) {
+                    savedClipFlags[i] = state->m_aClipFlags[i];
+                }
+                FUN_0032c130(state, param_3);
+                FUN_0032a040(state, 0);
+            } else {
+                state->m_pInterface->m_pfnPlayAnim(state, config->m_nDefaultAnimA,
+                                                   param_3, 0, 1, 0, 0);
+                FUN_0032a040(state, 0);
+                for (s32 i = 0; i < 12; i++) {
+                    savedClipFlags[i] = state->m_aClipFlags[i];
+                }
+            }
+
+            state->m_pInterface->m_pfnPlayAnim(state, state->m_nAnimGroup,
+                                               param_3, 4, 1, 0, 0);
+
+            CMultiplayerTaskFlags tempFlags;
+            tempFlags.m_nFlags = 0;
+            tempFlags.m_nDisableMask = 0;
+            tempFlags.m_nEnableMask = taskFlags->m_nFlags
+                | (taskFlags->m_nEnableMask & ~taskFlags->m_nDisableMask);
+            tempFlags.m_fValue0C = 0.0f;
+            tempFlags.m_fValue10 = 0.0f;
+
+            FUN_0032bc90(state, &tempFlags, param_3, 1);
+            for (s32 i = 0; i < 12; i++) {
+                state->m_aClipFlags[i] = savedClipFlags[i];
+            }
+            FUN_0032bc90(state, taskFlags, param_3, 0);
+            volatile u8 keepAlive = state->m_nLastAnim;
+            (void)keepAlive;
+            return;
+        } else {
+            s32 af08Result = ((s32 (*)(void*, void*, CPed*))FUN_0032af08)(
+                state, taskFlags, param_3);
+            if (af08Result != 0) {
+                FUN_0032bc90(state, taskFlags, param_3, 0);
+            }
+            return;
+        }
+    } else {
+        bool shouldUpdate = true;
+        if (FUN_0023ad18(param_3) == 0) {
+            if (config->m_nDefaultAnimA == state->m_pInterface->m_pfnGetType(state) ||
+                config->m_nDefaultAnimB == state->m_pInterface->m_pfnGetType(state)) {
+                shouldUpdate = false;
+            }
+        }
+
+        if (param_4 == 0 && shouldUpdate) {
+            CEntity* entity = state->m_pEntity;
+            if (entity != NULL) {
+                CVectorPad pos;
+                if (entity->IsPed()) {
+                    FUN_001d8e20(entity, &pos, 2);
+                } else {
+                    pos = entity->m_matrix.pos;
+                }
+                s32 animValue = state->m_pInterface->m_pfnGetAnimValue(state, param_3);
+                FUN_00123258(state, param_3, &pos, animValue);
+            }
+        }
+
+        if (state->m_nLastAnim == 0xFF) {
+            state->m_nLastAnim = alpha;
+        }
+
+        s32 count = FUN_001244f8((s32)animEntry);
+        if (count < 2) {
+            state->m_nLastAnim = alpha;
+        } else {
+            s32 i;
+            for (i = 1; i < count; i++) {
+                if (FUN_0032b368(state, i, alpha, animEntry, taskFlags,
+                                 param_3, param_4, state->m_nLastAnim) != 0) {
+                    break;
+                }
+            }
+            if (i >= count) {
+                state->m_nLastAnim = alpha;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032bc90);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_0032C128);
 
 void FUN_0032c130(void* param_1, void* param_2) {

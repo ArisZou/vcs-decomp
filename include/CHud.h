@@ -50,7 +50,15 @@ public:
     s16 m_ItemToFlash;                 // 0x2438
     u8 m_pad243A[2];                   // 0x243A
     s32 m_aHudItems[13];               // 0x243C
-    u8 m_pad2470[0x2A88 - 0x2470];     // 0x2470..0x2A87
+    u16 m_aHelpText1[256];             // 0x2470..0x266F
+    u16 m_aHelpText2[256];             // 0x2670..0x286F
+    u16 m_aHelpText3[256];             // 0x2870..0x2A6F
+    s32 m_nHelpTimer;                  // 0x2A70
+    s32 m_nHelpFadeTimer;              // 0x2A74
+    s32 m_nHelpState;                  // 0x2A78
+    s32 m_nHelpTime;                   // 0x2A7C
+    s32 m_nHelpMode;                   // 0x2A80
+    f32 m_fHelpThreshold;              // 0x2A84
     u16* m_pVehicleName;               // 0x2A88
     u16* m_pLastVehicleName;           // 0x2A8C
     s32 m_VehicleNameTimer;            // 0x2A90
