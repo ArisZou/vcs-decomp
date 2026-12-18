@@ -1067,7 +1067,93 @@ s32 FUN_003fbec0(CLineList* a, CLineList* b) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbec0);
 #endif
 
+#ifdef NON_MATCHING
+bool FUN_003fc978(CRadarNode* node, s32 indexA, s32 indexB, CLineListEntry* entry);
+
+s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry) {
+    const f32 kRadarAngleScale = 9.58738e-5f;
+    f32 scaleX;
+    f32 scaleY;
+
+    entry->lines.count = 0;
+
+    CVectorPad center((f32)node->unk06, (f32)node->unk08, (f32)node->unk0A);
+    if (FUN_003fb610(&center, &D_00712390, &scaleX, &scaleY) == 0) {
+        return 0;
+    }
+    if (D_00712390.z < -150.0f || D_00712390.z > 300.0f) {
+        return 0;
+    }
+
+    s16 extent = node->unk02 < node->unk00 ? node->unk00 : node->unk02;
+    entry->distance = D_00712390.z + (f32)extent * 0.35f;
+
+    f32 angle = (f32)(u16)node->unk0C * kRadarAngleScale;
+    f32 sinHalf = FUN_0044a2d0(angle) * 0.5f;
+    f32 cosHalf = FUN_0044a0e0(angle) * 0.5f;
+
+    CVectorPad axis0((f32)node->unk00 * sinHalf,
+                     -(f32)node->unk00 * cosHalf, 0.0f);
+    CVectorPad axis1((f32)node->unk02 * cosHalf,
+                     (f32)node->unk02 * sinHalf, 0.0f);
+    CVectorPad axis2(0.0f, 0.0f, (f32)node->unk04 * 0.5f);
+
+    const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
+    CVectorPad rel = center - camPos;
+
+    bool facePos0 = ((rel.x + axis0.x) * axis0.x +
+                     (rel.y + axis0.y) * axis0.y) < 0.0f;
+    bool faceNeg0 = ((rel.x - axis0.x) * -axis0.x +
+                     (rel.y - axis0.y) * -axis0.y) < 0.0f;
+    bool facePos1 = ((rel.x + axis1.x) * axis1.x +
+                     (rel.y + axis1.y) * axis1.y) < 0.0f;
+    bool faceNeg1 = ((rel.x - axis1.x) * -axis1.x +
+                     (rel.y - axis1.y) * -axis1.y) < 0.0f;
+    bool facePos2 = (rel.z + axis2.z) * axis2.z < 0.0f;
+    bool faceNeg2 = (rel.z - axis2.z) * -axis2.z < 0.0f;
+
+    D_00712310[0] = center + axis0 + axis1 + axis2;
+    D_00712310[1] = center - axis0 + axis1 + axis2;
+    D_00712310[2] = center + axis0 - axis1 + axis2;
+    D_00712310[3] = center - axis0 - axis1 + axis2;
+    D_00712310[4] = center + axis0 + axis1 - axis2;
+    D_00712310[5] = center - axis0 + axis1 - axis2;
+    D_00712310[6] = center + axis0 - axis1 - axis2;
+    D_00712310[7] = center - axis0 - axis1 - axis2;
+
+    for (s32 i = 0; i < 8; i++) {
+        D_00712420[i] = FUN_003fb610(&D_00712310[i], &D_007123A0[i], &scaleX, &scaleY);
+    }
+
+    D_00712440 = 999999.875f;
+    D_00712444 = -999999.875f;
+    D_00712448 = 999999.875f;
+    D_0071244C = -999999.875f;
+
+    if (facePos0 != facePos1 && FUN_003fc978(node, 0, 4, entry) != 0) return 0;
+    if (facePos0 != faceNeg1 && FUN_003fc978(node, 2, 6, entry) != 0) return 0;
+    if (facePos0 != facePos2 && FUN_003fc978(node, 0, 2, entry) != 0) return 0;
+    if (facePos0 != faceNeg2 && FUN_003fc978(node, 4, 6, entry) != 0) return 0;
+    if (faceNeg0 != facePos1 && FUN_003fc978(node, 1, 5, entry) != 0) return 0;
+    if (faceNeg0 != faceNeg1 && FUN_003fc978(node, 3, 7, entry) != 0) return 0;
+    if (faceNeg0 != facePos2 && FUN_003fc978(node, 1, 3, entry) != 0) return 0;
+    if (faceNeg0 != faceNeg2 && FUN_003fc978(node, 5, 7, entry) != 0) return 0;
+    if (facePos1 != facePos2 && FUN_003fc978(node, 0, 1, entry) != 0) return 0;
+    if (faceNeg1 != facePos2 && FUN_003fc978(node, 2, 3, entry) != 0) return 0;
+    if (faceNeg1 != faceNeg2 && FUN_003fc978(node, 6, 7, entry) != 0) return 0;
+    if (facePos1 != faceNeg2 && FUN_003fc978(node, 4, 5, entry) != 0) return 0;
+
+    if (D_00712444 - D_00712440 < 64.0f) {
+        return 0;
+    }
+    if (D_0071244C - D_00712448 < 31.36f) {
+        return 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbfc8);
+#endif
 
 #ifdef NON_MATCHING
 static inline f32 AbsF32(f32 value) {
