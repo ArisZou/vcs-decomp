@@ -43,7 +43,7 @@ struct WorldSectorCell {
     s32 m_field08;      // 0x08, grid x
     s32 m_field0C;      // 0x0C, grid y
     s32 m_field10;      // 0x10
-    s32 m_pad14;        // 0x14
+    f32 m_waterOffset;  // 0x14
     s32 m_field18;      // 0x18, loaded flag
     s32 m_field1C;      // 0x1C, number of groups
     WorldSectorGroup* m_groups[32]; // 0x20..0x9F
@@ -76,6 +76,14 @@ struct WorldSectorSlot {
     u32 m_padC8;                // 0xC8
     u32 m_padCC;                // 0xCC
 }; // 0xD0
+
+struct OverlayEntry {
+    f32 m_distance;     // 0x00
+    s16 m_next;         // 0x04
+    u16 m_model;        // 0x06
+    u32 m_pMatrix;      // 0x08
+    u32 m_time;         // 0x0C
+}; // 0x10
 
 struct WorldSectors {
     u8 m_pad00[0x08];               // 0x00
@@ -121,7 +129,9 @@ struct WorldSectors {
     f32 m_height;                   // 0x5D4
     u8 m_pad5D8[8];                 // 0x5D8..0x5DF
     WorldSectorSlot m_slots[32];    // 0x5E0..0x1FDF
-    u8 m_pad1FE0[0x12D4];           // 0x1FE0..0x32B3
+    s32 m_nOverlayCount;            // 0x1FE0
+    OverlayEntry m_overlayEntries[300]; // 0x1FE4..0x32A3
+    s16 m_overlayHeads[8];          // 0x32A4..0x32B3
     void* m_pOverlayBuffer;         // 0x32B4
     void* m_pOverlayWrite;          // 0x32B8
     u8 m_pad32BC[4];                // 0x32BC..0x32BF
@@ -2121,7 +2131,619 @@ extern "C" void FUN_0023e720(void* p) {
 }
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90. Merges the split tail fragment
+// func_002404C8 back into the sector draw pass.
+extern "C" {
+    s32 FUN_00478528(void*);
+    void FUN_00478410(void*, void*);
+    u16 FUN_00471e70(f32);
+    void FUN_001a6f50(void);
+    void FUN_001a6fb0(void);
+    void FUN_001cebe0(void*);
+    void FUN_002f5cd8(u8*);
+    void FUN_002f5d40(s32);
+    void FUN_002f5ea0(u32);
+    extern u32 D_0048701C;
+    extern s32 D_00487028;
+    extern s32 D_004E5C08;
+}
+
+static inline void WsApplyRangeMode(WorldSectors* ws, s32 mode) {
+    switch (mode) {
+    case 0:
+        ws->m_drawState = 1;
+        FUN_0023e4c0();
+        // fall through
+    case 1: {
+        f32 level = -4.0f;
+        ws->m_drawLevel = level;
+        FUN_0023e4c8(level);
+        break;
+    }
+    case 2: {
+        f32 level = -2.0f;
+        ws->m_drawLevel = level;
+        FUN_0023e4c8(level);
+        break;
+    }
+    case 5:
+        FUN_0023e3a0(1);
+        ws->m_drawLevel = 2.0f;
+        FUN_0023e4c8(2.0f);
+        ws->m_drawState = 1;
+        FUN_0023e4c0();
+        break;
+    case 6:
+        ws->m_drawState = 1;
+        FUN_0023e4c0();
+        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        FUN_00175198(8, 5);
+        FUN_00175198(9, 2);
+        ws->m_drawLevel = 2.0f;
+        FUN_0023e4c8(2.0f);
+        FUN_0023e3a0(1);
+        break;
+    default:
+        break;
+    }
+}
+
+static inline void WsResetRangeMode(WorldSectors* ws, s32 mode) {
+    switch (mode) {
+    case 0:
+        ws->m_drawState = 0;
+        FUN_0023e4c0();
+        // fall through
+    case 1:
+        ws->m_drawLevel = 0.0f;
+        FUN_0023e4c8(ws->m_drawLevel);
+        break;
+    case 2:
+        ws->m_drawLevel = 0.0f;
+        FUN_0023e4c8(ws->m_drawLevel);
+        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        break;
+    case 5:
+        FUN_0023e3a0(0);
+        ws->m_drawLevel = 0.0f;
+        FUN_0023e4c8(ws->m_drawLevel);
+        ws->m_drawState = 0;
+        FUN_0023e4c0();
+        break;
+    case 6:
+        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        FUN_00175198(8, 5);
+        FUN_00175198(9, 6);
+        ws->m_drawState = 0;
+        FUN_0023e4c0();
+        ws->m_drawLevel = 0.0f;
+        FUN_0023e4c8(ws->m_drawLevel);
+        FUN_0023e3a0(0);
+        break;
+    case 7:
+        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        break;
+    default:
+        break;
+    }
+}
+
+static inline void WsFinishRanges(WorldSectors* ws) {
+    ws->m_drawState = 0;
+    FUN_0023e4c0();
+    FUN_0023e3a0(0);
+    ws->m_drawLevel = 0.0f;
+    FUN_0023e4c8(ws->m_drawLevel);
+    FUN_00317ce8(&D_006EDCA0);
+    FUN_00317e20(&D_006EDCA0, 0, 0);
+    FUN_0023e3c0(7, 0x10, 0xff, 0);
+}
+
+static inline void WsRenderNodeVisible(void* p, WorldSectorNode* node) {
+    if (0xe6670U - (u32)FUN_00476770(D_00520F90) > 0x12bffU) {
+        CVectorPad pos;
+        pos.x = FUN_00471e20(node->m_param0);
+        pos.y = FUN_00471e20(node->m_param1);
+        pos.z = FUN_00471e20(node->m_param2);
+        f32 radius = FUN_00471e20(node->m_param3);
+        if (D_006F44D0.IsSphereVisible(radius, &pos, &D_006F44D0.m_cameraMatrix) &&
+            node != (WorldSectorNode*)D_0048701C) {
+            FUN_00240ed8(p, node);
+        }
+    }
+}
+
+static inline void WsProcessOverlayHeads(WorldSectors* ws, void* p, s32 range) {
+    s16 idx = ws->m_overlayHeads[range];
+    if (range < 6) {
+        while (idx >= 0) {
+            OverlayEntry* entry = &ws->m_overlayEntries[idx];
+            FUN_00241a88(p, (u8*)entry);
+            idx = entry->m_next;
+        }
+    } else {
+        while (idx >= 0) {
+            OverlayEntry* entry = &ws->m_overlayEntries[idx];
+            if (0xe6670U - (u32)FUN_00476770(D_00520F90) > 0x12bffU) {
+                u8* overlay = (u8*)ws->m_pOverlayWrite;
+                *(f32*)(overlay + 0) = entry->m_distance;
+                *(OverlayEntry**)(overlay + 4) = entry;
+                *(u32*)(overlay + 8) = (*(u32*)(overlay + 8) & 0xffffff0fU) | 0x70U;
+                overlay[9] = 0xff;
+                overlay[10] = 0;
+                overlay[11] = 1;
+                ws->m_pOverlayWrite = overlay + 0xc;
+            }
+            idx = entry->m_next;
+        }
+    }
+}
+
+extern "C" void FUN_0023e748(void* p, s32 pass) {
+    WorldSectors* ws = (WorldSectors*)p;
+
+    while (FUN_00478528(D_0051C660) == 0) {
+        FUN_002aac20(D_0051C660, 0);
+    }
+
+    if (pass == 0) {
+        ws->m_width += 0.05f;
+        if (ws->m_width >= 1.0f) {
+            ws->m_width -= 1.0f;
+        }
+        ws->m_height += 0.05f;
+        if (ws->m_height >= 1.0f) {
+            ws->m_height -= 1.0f;
+        }
+    }
+
+    WorldSectorCell* cell = ws->m_pCell0;
+    if (cell->m_field08 <= 0) {
+        return;
+    }
+
+    if (cell->m_waterOffset != -D_006FE980.z) {
+        WorldSectorGroup* group0 = cell->m_groups[0];
+        WorldSectorNode* node = group0->m_pNodeBounds[0];
+        WorldSectorNode* end = group0->m_pNodeBounds[8];
+        f32 delta = cell->m_waterOffset + D_006FE980.z;
+        for (; node != end; node++) {
+            node->m_matrix[14] += delta;
+        }
+        ws->m_pCell0->m_waterOffset = -D_006FE980.z;
+    }
+
+    s32 rangeStart = 0;
+    s32 rangeEnd = 8;
+    if (pass == 1) {
+        rangeStart = 4;
+        rangeEnd = 6;
+    } else if (pass < 2) {
+        if (pass == 0) {
+            rangeStart = 0;
+            rangeEnd = 4;
+        }
+    } else if (pass == 2) {
+        rangeStart = 6;
+    }
+
+    CVector4 cellPos;
+    FUN_00241f00((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
+    f32 negCellX = -cellPos.x;
+    f32 negCellY = -cellPos.y;
+    f32 negCellZ = -cellPos.z;
+
+    for (s32 range = rangeStart; range < rangeEnd; range++) {
+        WorldSectorGroup* group0 = ws->m_pCell0->m_groups[0];
+        WorldSectorNode* node = group0->m_pNodeBounds[range];
+        WorldSectorNode* end = group0->m_pNodeBounds[range + 1];
+        if (node != end && (node->m_flags & 0x7fff) < 32) {
+            do {
+                u32 slotIdx = node->m_flags & 0x7fff;
+                WorldSectorSlot* slot = &ws->m_slots[slotIdx];
+                if (slot->m_bSkipBackup != 0) {
+                    CMatrix mat = slot->m_backupMatrix;
+                    u8* world = (u8*)ws->m_pWorld;
+                    f32 vx = *(f32*)(world + 0x130 + slotIdx * 0xc);
+                    f32 vy = *(f32*)(world + 0x134 + slotIdx * 0xc);
+                    f32 vz = *(f32*)(world + 0x138 + slotIdx * 0xc);
+
+                    f32 posX = mat.right.x * vx + mat.up.x * vy + mat.at.x * vz + mat.pos.x;
+                    f32 posY = mat.right.y * vx + mat.up.y * vy + mat.at.y * vz + mat.pos.y;
+                    f32 posZ = mat.right.z * vx + mat.up.z * vy + mat.at.z * vz + mat.pos.z;
+
+                    mat.right.x *= slot->m_scaleX;
+                    mat.right.y *= slot->m_scaleX;
+                    mat.right.z *= slot->m_scaleX;
+                    mat.up.x *= slot->m_scaleY;
+                    mat.up.y *= slot->m_scaleY;
+                    mat.up.z *= slot->m_scaleY;
+                    mat.at.x *= slot->m_scaleZ;
+                    mat.at.y *= slot->m_scaleZ;
+                    mat.at.z *= slot->m_scaleZ;
+
+                    negCellZ = negCellZ + ws->m_pCell0->m_waterOffset + D_006FE980.z;
+                    posX += negCellX;
+                    posY += negCellY;
+                    posZ += negCellZ;
+
+                    mat.right.pad = 0.0f;
+                    mat.up.pad = 0.0f;
+                    mat.at.pad = 0.0f;
+                    mat.pos.x = posX;
+                    mat.pos.y = posY;
+                    mat.pos.z = posZ;
+                    mat.pos.pad = 1.0f;
+                    *(CMatrix*)node->m_matrix = mat;
+
+                    f32 localX = slot->m_backupMatrix.right.x * slot->m_vec50.x +
+                                 slot->m_backupMatrix.up.x * slot->m_vec50.y +
+                                 slot->m_backupMatrix.at.x * slot->m_vec50.z +
+                                 slot->m_backupMatrix.pos.x;
+                    f32 localY = slot->m_backupMatrix.right.y * slot->m_vec50.x +
+                                 slot->m_backupMatrix.up.y * slot->m_vec50.y +
+                                 slot->m_backupMatrix.at.y * slot->m_vec50.z +
+                                 slot->m_backupMatrix.pos.y;
+                    f32 localZ = slot->m_backupMatrix.right.z * slot->m_vec50.x +
+                                 slot->m_backupMatrix.up.z * slot->m_vec50.y +
+                                 slot->m_backupMatrix.at.z * slot->m_vec50.z +
+                                 slot->m_backupMatrix.pos.z;
+
+                    node->m_param0 = FUN_00471e70(localX);
+                    node->m_param1 = FUN_00471e70(localY);
+                    node->m_param2 = FUN_00471e70(localZ);
+                    node->m_param3 = FUN_00471e70(slot->m_vec50.pad);
+
+                    volatile u32 unusedRefresh = 0;
+                    if ((unusedRefresh & 1) != 0) {
+                        FUN_002c04c8(NULL);
+                    }
+                }
+                node++;
+            } while (node != end && (node->m_flags & 0x7fff) < 32);
+        }
+    }
+
+    FUN_00175198(0xb, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_001a6f50();
+    FUN_001a6fb0();
+
+    CVector4 cellPos2;
+    FUN_00241f00((f32)ws->m_pCell0->m_field08, (f32)ws->m_pCell0->m_field0C, &cellPos2);
+    CVector4 negCellPos;
+    negCellPos.x = -cellPos2.x;
+    negCellPos.y = -cellPos2.y;
+    negCellPos.z = -cellPos2.z;
+    negCellPos.pad = 0.0f;
+    FUN_001cebe0(&cellPos2);
+
+    s32 red = (s32)(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
+    if (red < 0) {
+        red = 0;
+    } else if (red > 0xff) {
+        red = 0xff;
+    }
+    s32 green = (s32)(gTimeCycle->m_fCurrentAmbientGreen * 255.0f);
+    if (green < 0) {
+        green = 0;
+    } else if (green > 0xff) {
+        green = 0xff;
+    }
+    s32 blue = (s32)(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
+    if (blue < 0) {
+        blue = 0;
+    } else if (blue > 0xff) {
+        blue = 0xff;
+    }
+    u32 ambientPacked = ((u32)red << 16) | ((u32)green << 8) | (u32)blue;
+    D_0050ABE0 = ambientPacked;
+    u8* render = (u8*)FUN_00265880();
+    FUN_001cece8(*(void**)(render + 8),
+                 (s32)((ambientPacked >> 16) & 0xff),
+                 (s32)((ambientPacked >> 8) & 0xff),
+                 (s32)(ambientPacked & 0xff), 1, 1);
+
+    u32 bgColor = (u32)D_004E5C08;
+    render = (u8*)FUN_00265880();
+    FUN_001ced88(*(void**)(render + 8),
+                 (s32)((bgColor >> 16) & 0xff),
+                 (s32)((bgColor >> 8) & 0xff),
+                 (s32)(bgColor & 0xff));
+
+    FUN_0023e720((void*)1);
+    FUN_002f5d40(0xd);
+    FUN_002f5ea0(0x80ffffffU);
+    render = (u8*)FUN_00265880();
+    FUN_002f5cd8(*(u8**)render);
+    FUN_002f5e30(0);
+
+    if (pass == 0) {
+        ws->m_pOverlayWrite = ws->m_pOverlayBuffer;
+    }
+
+    WorldSectorCell* nextCell = ws->m_pCell1;
+    CVector4 nextCellPos;
+    FUN_00241f00((f32)nextCell->m_field08, (f32)nextCell->m_field0C, &nextCellPos);
+    CVector4 negNextCellPos;
+    negNextCellPos.x = -nextCellPos.x;
+    negNextCellPos.y = -nextCellPos.y;
+    negNextCellPos.z = -nextCellPos.z;
+    negNextCellPos.pad = 0.0f;
+
+    ws->m_pCell0->m_field04 = 3;
+    ws->m_pQuad0->m_field04 = 3;
+
+    if (ws->m_264 < 1 || ws->m_pCell1->m_field08 < 1) {
+        FUN_002411c0(p);
+        WorldSectorNode* node = ws->m_pCell0->m_groups[0]->m_pNodeBounds[rangeStart];
+        for (s32 range = rangeStart; range < rangeEnd; range++) {
+            bool less6 = (range < 6);
+            bool less8 = (range < 8);
+            if (less6) {
+                FUN_0023e3c0(7, 0x10, 0xff, 0);
+                if (less8) {
+                    WsApplyRangeMode(ws, range);
+                }
+            }
+            WorldSectorNode* rangeEndNode = ws->m_pCell0->m_groups[0]->m_pNodeBounds[range + 1];
+            if (less6) {
+                for (; node != rangeEndNode; node++) {
+                    if ((node->m_flags & 0x8000) == 0) {
+                        WsRenderNodeVisible(p, node);
+                    }
+                }
+            } else {
+                for (; node != rangeEndNode; node++) {
+                    if ((node->m_flags & 0x8000) == 0) {
+                        FUN_0023e548(p, (u8*)node, (u32)range, 0xff, 0);
+                    }
+                }
+            }
+            WsProcessOverlayHeads(ws, p, range);
+            if (less8) {
+                WsResetRangeMode(ws, range);
+            }
+        }
+        WsFinishRanges(ws);
+    } else {
+        ws->m_pCell1->m_field04 = 3;
+        if (ws->m_pQuad1->m_field00 != 0) {
+            ws->m_pQuad1->m_field04 = 3;
+        }
+
+        f32 fade = (f32)ws->m_264;
+        if (ws->m_264 >= 0xff) {
+            s32 tmp = 0x200 - ws->m_264;
+            fade = 0xff;
+            if (tmp < 0x100) {
+                fade = (f32)tmp;
+            }
+        }
+
+        for (s32 range = rangeStart; range < rangeEnd; range++) {
+            bool less6 = (range < 6);
+            bool less8 = (range < 8);
+            if (less6) {
+                FUN_0023e3c0(7, 0x10, 0xff, 0);
+                if (less8) {
+                    WsApplyRangeMode(ws, range);
+                }
+            }
+
+            WorldSectorNode* a = ws->m_pCell1->m_groups[0]->m_pNodeBounds[range];
+            WorldSectorNode* aEnd = ws->m_pCell1->m_groups[0]->m_pNodeBounds[range + 1];
+            WorldSectorNode* b = ws->m_pCell0->m_groups[0]->m_pNodeBounds[range];
+            WorldSectorNode* bEnd = ws->m_pCell0->m_groups[0]->m_pNodeBounds[range + 1];
+
+            if (ws->m_264 < 0xff) {
+                while (a != aEnd || b != bEnd) {
+                    if (less6) {
+                        while (b != bEnd && (a == aEnd ||
+                               (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
+                            if ((b->m_flags & 0x8000) == 0) {
+                                WsRenderNodeVisible(p, b);
+                            }
+                            b++;
+                        }
+                        while (a != aEnd && (b == bEnd ||
+                               (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)a, (u32)range, (u8)fade, 1);
+                            }
+                            a++;
+                        }
+                        while (a != aEnd && b != bEnd &&
+                               (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
+                            if ((b->m_flags & 0x8000) == 0) {
+                                WsRenderNodeVisible(p, b);
+                            } else if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                            }
+                            a++;
+                            b++;
+                        }
+                    } else {
+                        while (b != bEnd && (a == aEnd ||
+                               (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
+                            if ((b->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                            }
+                            b++;
+                        }
+                        while (a != aEnd && (b == bEnd ||
+                               (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)a, (u32)range, (u8)fade, 1);
+                            }
+                            a++;
+                        }
+                        while (a != aEnd && b != bEnd &&
+                               (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
+                            if ((b->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                            } else if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                            }
+                            a++;
+                            b++;
+                        }
+                    }
+                }
+            } else {
+                D_006FE980 = negNextCellPos;
+                FUN_0018ed28(&negNextCellPos);
+                D_006FE980 = negNextCellPos;
+
+                while (a != aEnd || b != bEnd) {
+                    while (b != bEnd && (a == aEnd ||
+                           (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
+                        if ((b->m_flags & 0x8000) == 0) {
+                            FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                        }
+                        b++;
+                    }
+                    if (less6) {
+                        while (a != aEnd && (b == bEnd ||
+                               (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                WsRenderNodeVisible(p, a);
+                            }
+                            a++;
+                        }
+                        while (a != aEnd && b != bEnd &&
+                               (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                WsRenderNodeVisible(p, a);
+                            } else if ((b->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                            }
+                            a++;
+                            b++;
+                        }
+                    } else {
+                        while (a != aEnd && (b == bEnd ||
+                               (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)a, (u32)range, 0xff, 1);
+                            }
+                            a++;
+                        }
+                        while (a != aEnd && b != bEnd &&
+                               (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
+                            if ((a->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                            } else if ((b->m_flags & 0x8000) == 0) {
+                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                            }
+                            a++;
+                            b++;
+                        }
+                    }
+                }
+                FUN_0018ed28(&negCellPos);
+                D_006FE980 = negCellPos;
+            }
+
+            WsProcessOverlayHeads(ws, p, range);
+            if (less8) {
+                WsResetRangeMode(ws, range);
+            }
+        }
+        WsFinishRanges(ws);
+    }
+
+    if (pass == 2) {
+        s32 entryCount = (s32)(((u8*)ws->m_pOverlayWrite - (u8*)ws->m_pOverlayBuffer) / 0xc);
+        if (D_00487028 <= entryCount) {
+            D_00487028 = entryCount;
+        }
+        FUN_00478410(ws->m_pOverlayBuffer, ws->m_pOverlayWrite);
+
+        u8* entry = (u8*)ws->m_pOverlayBuffer;
+        u8* overlayEnd = (u8*)ws->m_pOverlayWrite;
+        if (entry != overlayEnd) {
+            u8 prevSource = 0;
+            u8 prevAlpha = 0xff;
+            s32 prevRange = -1;
+            s32 clampAlpha = 0xf0;
+            do {
+                u8 source = entry[10];
+                u8 alpha;
+                if (source == prevSource) {
+                    alpha = entry[9];
+                } else {
+                    if (source == 0) {
+                        FUN_0018ed28(&negCellPos);
+                        D_006FE980 = negCellPos;
+                    } else {
+                        FUN_0018ed28(&negNextCellPos);
+                        D_006FE980 = negNextCellPos;
+                    }
+                    alpha = entry[9];
+                    prevSource = source;
+                }
+                if (alpha != prevAlpha) {
+                    prevAlpha = alpha;
+                    render = (u8*)FUN_00265880();
+                    FUN_001cedf8(*(void**)(render + 8), (s32)prevAlpha);
+                    s32 tmp = (s32)prevAlpha - 0x10;
+                    s32 clamped = 0;
+                    if (tmp >= 0) {
+                        clamped = tmp;
+                        if (clamped > 0xf0) {
+                            clamped = 0xf0;
+                        }
+                    }
+                    clampAlpha = clamped;
+                }
+
+                s32 newRange = (s32)(entry[8] >> 4);
+                if (newRange != prevRange) {
+                    if (prevRange >= 0 && prevRange < 8) {
+                        WsResetRangeMode(ws, prevRange);
+                    }
+                    FUN_0023e3c0(7, 0x10, 0xff, 0);
+                    prevRange = newRange;
+                    WsApplyRangeMode(ws, newRange);
+                    if (newRange == 7) {
+                        FUN_0023e3c0(7, (u32)clampAlpha, 0xff, 1);
+                    }
+                }
+
+                if (entry[11] == 0) {
+                    FUN_00240ed8(p, *(void**)(entry + 4));
+                } else {
+                    FUN_00241a88(p, *(u8**)(entry + 4));
+                }
+                entry += 0xc;
+            } while (entry != overlayEnd);
+        }
+    }
+
+    FUN_0023e3c0(6, 0x10, 0xff, 0);
+    FUN_0023e3a0(0);
+    ws->m_drawLevel = 0.0f;
+    FUN_0023e4c8(ws->m_drawLevel);
+    FUN_0018ed28(&negCellPos);
+    D_006FE980 = negCellPos;
+    if (D_00487024 == 0) {
+        render = (u8*)FUN_00265880();
+        FUN_001cece8(*(void**)(render + 8), 0xff, 0xff, 0xff, 0, 0);
+    } else {
+        render = (u8*)FUN_00265880();
+        FUN_001cece8(*(void**)(render + 8), 0x80, 0x80, 0x80, 0, 0);
+    }
+    render = (u8*)FUN_00265880();
+    FUN_001cedf8(*(void**)(render + 8), 0xff);
+    render = (u8*)FUN_00265880();
+    FUN_001ced88(*(void**)(render + 8), 0, 0, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e748);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (tail fragment of FUN_0023e748).
