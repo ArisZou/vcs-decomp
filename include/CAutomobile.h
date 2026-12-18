@@ -51,9 +51,9 @@ enum eVehicleAppearance {
 struct tHandlingData {
     u8 m_pad00[0x54];               // 0x00..0x53
     f32 m_fMaxCruiseVelocity;       // 0x54
-    u8 m_pad58[0x05];               // 0x58..0x5C
-    s8 m_nEngineType;               // 0x5D
-    u8 m_pad5E[0x02];               // 0x5E..0x5F
+    u8 m_pad58[0x04];               // 0x58..0x5B
+    s8 m_nEngineType;               // 0x5C
+    u8 m_pad5D[0x03];               // 0x5D..0x5F
     f32 m_fBrakeDeceleration;       // 0x60
     f32 m_fBrakeBias;               // 0x64
     f32 m_fSteeringLock;            // 0x68
@@ -264,7 +264,7 @@ public:
             u64 m_nFlags260Pad0_39 : 40;
             u64 m_bIsLawEnforcer : 1; // 0x260 bit 40
             u64 m_nFlags260Pad41_44 : 4;
-            u64 m_bUnk45 : 1;        // 0x260 bit 45
+            u64 m_bUnk45 : 1;        // 0x260 bit 45 (handbrake)
             u64 m_nFlags260Pad46_47 : 2;
             u64 m_bIsVan : 1;        // 0x260 bit 48
             u64 m_bIsBus : 1;        // 0x260 bit 49
@@ -494,6 +494,10 @@ public:
     void TankControl(void) __asm__("FUN_00150c90");
     void ForkliftControl(void) __asm__("FUN_00150078");
     void HydraulicControl(void);
+    void ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAngle,
+                             CVectorPad* contactSpeeds, CVectorPad* contactPoints,
+                             f32 traction, f32 acceleration, f32 brake, bool bFront)
+        __asm__("FUN_00152e18");
 }; // 0x820 bytes
 
 enum eDoors {
@@ -503,6 +507,13 @@ enum eDoors {
     DOOR_FRONT_RIGHT = 3,
     DOOR_REAR_LEFT = 4,
     DOOR_REAR_RIGHT = 5,
+};
+
+enum tWheelState {
+    WHEEL_STATE_NORMAL = 0,
+    WHEEL_STATE_SPINNING,
+    WHEEL_STATE_SKIDDING,
+    WHEEL_STATE_FIXED,
 };
 
 enum eCarNodes {

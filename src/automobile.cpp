@@ -141,6 +141,13 @@ extern "C" {
     extern u8 func_00470C20[];
     void FUN_002fa458_Play(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, s32 soundId) __asm__("FUN_002fa458");
     CColModel* FUN_00288540(CColModel* self, const CColModel* other);
+    f32 FUN_0036c4f8(void* colPoint);
+    s32 FUN_0036c558(u8 surfaceType);
+    f32 FUN_0036c5b8(u8 surfaceType);
+    f32 FUN_0044aa28(f32 base, f32 exp);
+    void FUN_003e6c18(f32 p1, f32 p2, f32 p3, void* self, f32* p5, f32* p6, f32* p7, f32* p8,
+                      s32 p9, s8 p10, void* p11, s32* p12, s16 p13);
+    void FUN_003f34f0(void* self, f32* pos);
 }
 
 extern s32 D_0048A154;
@@ -4036,7 +4043,257 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152a60);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessCarWheelPair(s32 leftWheel, s32 rightWheel, f32 steerAngle,
+                                      CVectorPad* contactSpeeds, CVectorPad* contactPoints,
+                                      f32 traction, f32 acceleration, f32 brake, bool bFront) {
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+
+    bool driveWheels;
+    if (bFront) {
+        driveWheels = handling->m_nEngineType != 'R';
+    } else {
+        driveWheels = handling->m_nEngineType != 'F';
+    }
+
+    f32 suspensionBias = handling->m_fSuspensionBias + handling->m_fSuspensionBias;
+    if (!bFront) {
+        suspensionBias = 2.0f - suspensionBias;
+
+        f32 fwdSpeed = m_vecFrictionMoveSpeed.x * m_matrix.up.x
+                     + m_vecFrictionMoveSpeed.y * m_matrix.up.y
+                     + m_vecFrictionMoveSpeed.z * m_matrix.up.z;
+        if (m_bUnk45 && Abs(fwdSpeed) > 0.01f) {
+            brake = 20000.0f;
+        } else if (driveWheels && m_doingBurnout != 0) {
+            brake = 0.0f;
+            traction = 0.0f;
+            f32 mag = m_fSteerAngle * m_fTurnMass * MinF(3000.0f / m_fTurnMass, 1.0f) * -0.003f;
+            CVectorPad force = m_matrix.right * mag;
+            // VCS passes the contact point as the first vector, matching retail order.
+            FUN_00347e78(contactPoints[leftWheel].x, contactPoints[leftWheel].y, contactPoints[leftWheel].z,
+                         force.x, force.y, force.z, this);
+        } else if (handling->m_nEngineType != 'F') {
+            traction *= m_fTireTemperature;
+        }
+    }
+
+    if (m_aWheelTimer[leftWheel] > 0.0f || m_aWheelTimer[rightWheel] > 0.0f) {
+        bool canSteer = false;
+        f32 steerSin = 0.0f;
+        f32 steerCos = 0.0f;
+        if (steerAngle > -100.0f) {
+            canSteer = true;
+            steerSin = FUN_0044a2d0(steerAngle);
+            steerCos = FUN_0044a0e0(steerAngle);
+        }
+
+        u32 status = (u32)m_nEntityStatus;
+        bool neutralHandling = false;
+        if (status != STATUS_PLAYER && status != STATUS_PLAYER_REMOTE) {
+            neutralHandling = (handling->m_nHandlingFlags & 8) != 0;
+        }
+
+        f32 brakeBias;
+        f32 tractionBias;
+        if (bFront) {
+            if (neutralHandling) {
+                brakeBias = 1.0f;
+                tractionBias = 1.0f;
+            } else {
+                brakeBias = handling->m_fBrakeBias + handling->m_fBrakeBias;
+                tractionBias = handling->m_fTractionBias + handling->m_fTractionBias;
+            }
+        } else {
+            if (neutralHandling) {
+                brakeBias = 1.0f;
+                tractionBias = 1.0f;
+            } else {
+                brakeBias = 2.0f - (handling->m_fBrakeBias + handling->m_fBrakeBias);
+                tractionBias = 2.0f - (handling->m_fTractionBias + handling->m_fTractionBias);
+            }
+        }
+
+        if (m_aWheelTimer[leftWheel] > 0.0f) {
+            f32 thrust = driveWheels ? acceleration : 0.0f;
+            const CVectorPad& normal = m_aWheelColPoints[leftWheel].m_vecNormal;
+            CVectorPad wheelFwd = m_matrix.up;
+            f32 dot = wheelFwd.x * normal.x + wheelFwd.y * normal.y + wheelFwd.z * normal.z;
+            wheelFwd.x -= dot * normal.x;
+            wheelFwd.y -= dot * normal.y;
+            wheelFwd.z -= dot * normal.z;
+            wheelFwd.Normalise();
+            CVectorPad wheelRight = CrossProduct(wheelFwd, normal);
+            wheelRight.Normalise();
+            if (canSteer) {
+                CVectorPad oldFwd = wheelFwd;
+                CVectorPad oldRight = wheelRight;
+                wheelFwd.x = steerCos * oldFwd.x - steerSin * oldRight.x;
+                wheelFwd.y = steerCos * oldFwd.y - steerSin * oldRight.y;
+                wheelFwd.z = steerCos * oldFwd.z - steerSin * oldRight.z;
+                wheelRight.x = steerSin * oldFwd.x + steerCos * oldRight.x;
+                wheelRight.y = steerSin * oldFwd.y + steerCos * oldRight.y;
+                wheelRight.z = steerSin * oldFwd.z + steerCos * oldRight.z;
+            }
+
+            m_aWheelColPoints[leftWheel].m_nSurfaceTypeA = SURFACE_WHEELBASE;
+            f32 adhesion = traction * FUN_0036c4f8(&m_aWheelColPoints[leftWheel]);
+            if (m_nEntityStatus == STATUS_PLAYER) {
+                u8 surfaceB = m_aWheelColPoints[leftWheel].m_nSurfaceTypeB;
+                f32 suspensionFactor = (1.0f - m_aWheelSuspHeights[leftWheel])
+                                     * handling->m_fSuspensionForceLevel * 4.0f * suspensionBias;
+                adhesion = adhesion * FUN_0036c5b8(surfaceB) * MinF(suspensionFactor, 2.0f);
+
+                bool skipSecondBonus = false;
+                if ((handling->m_nHandlingFlags & 0x200000) != 0) {
+                    if (FUN_0036c558(surfaceB) > 3) {
+                        adhesion *= 2.5f;
+                        skipSecondBonus = true;
+                    }
+                }
+                if (!skipSecondBonus && (handling->m_nHandlingFlags & 0x100000) != 0 &&
+                    FUN_0036c558(surfaceB) > 3) {
+                    adhesion *= 1.15f;
+                }
+            }
+
+            s32 wheelState = (s32)m_aUnk804[leftWheel];
+            if (FUN_003f47a0(&m_damageManager, leftWheel) == 1) {
+                FUN_003e6c18(thrust, brake * brakeBias,
+                             adhesion * m_damageManager.m_fWheelDamageEffect * tractionBias, this,
+                             &wheelFwd.x, &wheelRight.x,
+                             &contactSpeeds[leftWheel].x, &contactPoints[leftWheel].x,
+                             m_nUnk7FC, (s8)leftWheel, &m_aWheelSkid[leftWheel],
+                             &wheelState, 1);
+            } else {
+                FUN_003e6c18(thrust, brake * brakeBias, adhesion * tractionBias, this,
+                             &wheelFwd.x, &wheelRight.x,
+                             &contactSpeeds[leftWheel].x, &contactPoints[leftWheel].x,
+                             m_nUnk7FC, (s8)leftWheel, &m_aWheelSkid[leftWheel],
+                             &wheelState, 0);
+            }
+            FUN_003f34f0(this, &contactPoints[leftWheel].x);
+            if (driveWheels && m_fGasPedal < 0.0f && wheelState == WHEEL_STATE_SPINNING) {
+                wheelState = WHEEL_STATE_NORMAL;
+            }
+            m_aUnk804[leftWheel] = wheelState;
+        }
+
+        if (m_aWheelTimer[rightWheel] > 0.0f) {
+            f32 thrust = driveWheels ? acceleration : 0.0f;
+            const CVectorPad& normal = m_aWheelColPoints[rightWheel].m_vecNormal;
+            CVectorPad wheelFwd = m_matrix.up;
+            f32 dot = wheelFwd.x * normal.x + wheelFwd.y * normal.y + wheelFwd.z * normal.z;
+            wheelFwd.x -= dot * normal.x;
+            wheelFwd.y -= dot * normal.y;
+            wheelFwd.z -= dot * normal.z;
+            wheelFwd.Normalise();
+            CVectorPad wheelRight = CrossProduct(wheelFwd, normal);
+            wheelRight.Normalise();
+            if (canSteer) {
+                CVectorPad oldFwd = wheelFwd;
+                CVectorPad oldRight = wheelRight;
+                wheelFwd.x = steerCos * oldFwd.x - steerSin * oldRight.x;
+                wheelFwd.y = steerCos * oldFwd.y - steerSin * oldRight.y;
+                wheelFwd.z = steerCos * oldFwd.z - steerSin * oldRight.z;
+                wheelRight.x = steerSin * oldFwd.x + steerCos * oldRight.x;
+                wheelRight.y = steerSin * oldFwd.y + steerCos * oldRight.y;
+                wheelRight.z = steerSin * oldFwd.z + steerCos * oldRight.z;
+            }
+
+            m_aWheelColPoints[rightWheel].m_nSurfaceTypeA = SURFACE_WHEELBASE;
+            f32 adhesion = traction * FUN_0036c4f8(&m_aWheelColPoints[rightWheel]);
+            if (m_nEntityStatus == STATUS_PLAYER) {
+                u8 surfaceB = m_aWheelColPoints[rightWheel].m_nSurfaceTypeB;
+                f32 suspensionFactor = (1.0f - m_aWheelSuspHeights[rightWheel])
+                                     * handling->m_fSuspensionForceLevel * 4.0f * suspensionBias;
+                adhesion = adhesion * FUN_0036c5b8(surfaceB) * MinF(suspensionFactor, 2.0f);
+
+                // Retail reuses the left wheel's surface for these handling-flag bonuses.
+                u8 groupSurface = m_aWheelColPoints[leftWheel].m_nSurfaceTypeB;
+                bool skipSecondBonus = false;
+                if ((handling->m_nHandlingFlags & 0x200000) != 0) {
+                    if (FUN_0036c558(groupSurface) > 3) {
+                        adhesion *= 2.5f;
+                        skipSecondBonus = true;
+                    }
+                }
+                if (!skipSecondBonus && (handling->m_nHandlingFlags & 0x100000) != 0 &&
+                    FUN_0036c558(groupSurface) > 3) {
+                    adhesion *= 1.15f;
+                }
+            }
+
+            s32 wheelState = (s32)m_aUnk804[rightWheel];
+            if (FUN_003f47a0(&m_damageManager, rightWheel) == 1) {
+                FUN_003e6c18(thrust, brake * brakeBias,
+                             adhesion * m_damageManager.m_fWheelDamageEffect * tractionBias, this,
+                             &wheelFwd.x, &wheelRight.x,
+                             &contactSpeeds[rightWheel].x, &contactPoints[rightWheel].x,
+                             m_nUnk7FC, (s8)rightWheel, &m_aWheelSkid[rightWheel],
+                             &wheelState, 1);
+            } else {
+                FUN_003e6c18(thrust, brake * brakeBias, adhesion * tractionBias, this,
+                             &wheelFwd.x, &wheelRight.x,
+                             &contactSpeeds[rightWheel].x, &contactPoints[rightWheel].x,
+                             m_nUnk7FC, (s8)rightWheel, &m_aWheelSkid[rightWheel],
+                             &wheelState, 0);
+            }
+            FUN_003f34f0(this, &contactPoints[rightWheel].x);
+            if (driveWheels && m_fGasPedal < 0.0f && wheelState == WHEEL_STATE_SPINNING) {
+                wheelState = WHEEL_STATE_NORMAL;
+            }
+            m_aUnk804[rightWheel] = wheelState;
+        }
+    }
+
+    if (!bFront) {
+        if (m_doingBurnout != 0 && driveWheels &&
+            (m_aUnk804[1] == WHEEL_STATE_SPINNING || m_aUnk804[3] == WHEEL_STATE_SPINNING)) {
+            m_fTireTemperature += D_004CD110 * 0.001f;
+            if (m_fTireTemperature > 3.0f) {
+                m_fTireTemperature = 3.0f;
+            }
+        } else if (m_fTireTemperature > 1.0f) {
+            f32 cool = FUN_0044aa28(0.995f, D_004CD110);
+            m_fTireTemperature = (m_fTireTemperature - 1.0f) * cool + 1.0f;
+        }
+    }
+
+    if ((handling->m_nModelFlags & 0x2000000) != 0) {
+        return;
+    }
+
+    if (m_aWheelTimer[leftWheel] <= 0.0f) {
+        if (!driveWheels || acceleration == 0.0f) {
+            m_aWheelSkidUnk[leftWheel] *= 0.95f;
+        } else if (acceleration > 0.0f) {
+            if (m_aWheelSkidUnk[leftWheel] < 1.0f) {
+                m_aWheelSkidUnk[leftWheel] -= 0.1f;
+            }
+        } else if (m_aWheelSkidUnk[leftWheel] > -1.0f) {
+            m_aWheelSkidUnk[leftWheel] += 0.05f;
+        }
+        m_aWheelSkid[leftWheel] += m_aWheelSkidUnk[leftWheel] * D_004CD110;
+    }
+
+    if (m_aWheelTimer[rightWheel] <= 0.0f) {
+        if (!driveWheels || acceleration == 0.0f) {
+            m_aWheelSkidUnk[rightWheel] *= 0.95f;
+        } else if (acceleration > 0.0f) {
+            if (m_aWheelSkidUnk[rightWheel] < 1.0f) {
+                m_aWheelSkidUnk[rightWheel] -= 0.1f;
+            }
+        } else if (m_aWheelSkidUnk[rightWheel] > -1.0f) {
+            m_aWheelSkidUnk[rightWheel] += 0.05f;
+        }
+        m_aWheelSkid[rightWheel] += m_aWheelSkidUnk[rightWheel] * D_004CD110;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00152e18);
+#endif
 
 extern "C" void func_00153F28(void) {
 }
