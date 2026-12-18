@@ -126,6 +126,8 @@ struct FrontendWidgetAnimState {
 extern "C" {
 
 extern u8 D_0050DEF8[];
+extern ScriptParam D_0050DEFC[];
+extern u8 D_00488C60[];
 extern u8 D_0048A968[];
 extern u8 D_00520F90[];
 extern void* D_00487A98;
@@ -203,7 +205,7 @@ void FUN_001248d8(void* self, s32 a, void* ped, s32 b);
 void FUN_001f0e48(void* ped);
 void FUN_001d8e20(void* ent, CVectorPad* outPos, s32 mode);
 void FUN_00123258(void* self, void* ped, CVectorPad* pos, u64 val);
-void FUN_003cc6d0(void* self, void* taskOut, void* ped);
+s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped);
 void FUN_0040d678(CVectorPad* vec, void* other);
 void FUN_001ceb28(void* node);
 void FUN_001ceae0(void* node);
@@ -285,6 +287,26 @@ void FUN_002bcf88(void* a, s32 b, s32 c);
 void FUN_0043b580(CVehicle* veh);
 s32 FUN_003da360(f32 x, f32 y, f32 z, f32 angle, s32 modelId, s32 color1, s32 color2,
                  u8 forceSpawn, u8 alarm, u8 doorlock, u16 minDelay, u16 maxDelay);
+
+void* FUN_003e68e0(s32 size);
+CVehicle* FUN_0019c200(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_00335298(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_00401b58(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
+CVehicle* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
+void FUN_0018f8f8(CVehicle* veh);
+s32 FUN_00478928(void* pool, CVehicle* veh);
+u8 FUN_00367880(void* zones, CVectorPad* pos);
+void FUN_00253d80(void* a, s32 handle, s32 b, CRunningScript* script);
+bool FUN_003ccda0(f32 ratio, FrontendWidgetAnimState* self, void* arg, u8 index,
+                  u8* outA, u8* outB, s8* outC);
+u32 FUN_003ccd30_Ret(u8* self, void* arg1, u8 arg2) __asm__("FUN_003ccd30");
+u32 FUN_00179450(u8* data, void* ped, void* entity);
+u8 FUN_00179410(u8* data, void* entry);
+s32 FUN_001244f8(void* animCat);
+u32 FUN_00408058(void);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -439,7 +461,208 @@ s32 FUN_003cc580(void* self, void* arg, u8 index, u32* masks) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc580);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped) {
+    struct Candidate {
+        f32 m_fProb;
+        u8 m_nOutA;
+        u8 m_nOutB;
+        s8 m_nOutC;
+        u8 m_nIndex;
+        u8 m_nColor;
+        u8 m_pad[3];
+    };
+
+    u8* colorData = *(u8**)D_004860E0 + (u32)self->m_nColorIndex * 0x2C;
+    u8* animBase = *(u8**)((u8*)D_00481960 + 8) + (u32)self->m_nAnimCategory * 0x40;
+    u32 level = FUN_00179450(colorData, ped, self->m_pEntity);
+
+    if (self->m_nAnimIndex != 0xFF) {
+        if ((self->m_nFlags2C & 0xF0000000) != 0) {
+            return 0;
+        }
+        if (level == ((self->m_nFlags2C >> 24) & 0xF) &&
+            ((u32 (*)(FrontendWidgetAnimState*, u8*, u8, void*))self->m_pVtable[0x20 / 4])(
+                self, animBase, self->m_nAnimIndex, ped) == 0) {
+            return 0;
+        }
+    }
+
+    s32 candidateCount = 0;
+    f32 ratio = FUN_00121ea8(self, ped);
+    u32 scaled = (u8)(s32)(ratio * 254.0f);
+    s32 entryCount = FUN_001244f8(animBase);
+    Candidate candidates[48];
+
+    if (entryCount > 0) {
+        u8 invScaled = (u8)(0xFE - scaled);
+        for (s32 i = 0; i < entryCount; i++) {
+            FrontendAnimEntry* entry = (FrontendAnimEntry*)FUN_001244a0(animBase, i);
+            bool ok;
+            Candidate& candidate = candidates[candidateCount];
+
+            if (i == 0) {
+                candidate.m_nOutA = 0;
+                candidate.m_nOutB = 0;
+                candidate.m_nOutC = (s8)invScaled;
+                ok = true;
+            } else {
+                if (FUN_003cc580(self, animBase, (u8)i, (u32*)taskOut) == 0) {
+                    continue;
+                }
+                ok = FUN_003ccda0(ratio, self, animBase, (u8)i,
+                                  &candidate.m_nOutA, &candidate.m_nOutB,
+                                  &candidate.m_nOutC);
+            }
+            if (!ok) {
+                continue;
+            }
+            if (*(u8*)((u8*)D_00481960 + 0x1E) == entry->m_nAnimId) {
+                continue;
+            }
+            if (((u32 (*)(FrontendWidgetAnimState*, u8*, u8, void*))self->m_pVtable[0x20 / 4])(
+                    self, animBase, (u8)i, ped) != 0) {
+                continue;
+            }
+
+            bool isDuplicate = false;
+            for (s32 j = 0; j < candidateCount; j++) {
+                FrontendAnimEntry* prev =
+                    (FrontendAnimEntry*)FUN_001244a0(animBase, candidates[j].m_nIndex);
+                if (prev->m_nItemCount == entry->m_nItemCount) {
+                    bool same = true;
+                    for (s32 k = 0; k < entry->m_nItemCount; k++) {
+                        u8* pa = (u8*)prev->m_pItems + k * 4;
+                        u8* pb = (u8*)entry->m_pItems + k * 4;
+                        if (pa[0] != pb[0] || pa[1] != pb[1]) {
+                            same = false;
+                            break;
+                        }
+                    }
+                    if (same) {
+                        isDuplicate = true;
+                        break;
+                    }
+                }
+            }
+            if (isDuplicate) {
+                continue;
+            }
+
+            candidate.m_nColor = FUN_00179410(colorData, entry);
+            candidate.m_nIndex = (u8)i;
+            bool add = true;
+            for (s32 j = 0; j < candidateCount; j++) {
+                u32 rNew = FUN_003ccd30_Ret((u8*)self, ped, (u8)i);
+                u32 rOld = FUN_003ccd30_Ret((u8*)self, ped, candidates[j].m_nIndex);
+                if (rNew == rOld) {
+                    add = false;
+                    bool bVar1 = false;
+                    bool bVar2 = false;
+                    if (rNew == entry->m_nAnimId) {
+                        FrontendAnimEntry* oldEntry = (FrontendAnimEntry*)FUN_001244a0(
+                            animBase, candidates[j].m_nIndex);
+                        if (rNew == oldEntry->m_nAnimId) {
+                            bVar1 = true;
+                        } else {
+                            bVar2 = true;
+                        }
+                    } else {
+                        bVar1 = true;
+                        FrontendAnimEntry* oldEntry = (FrontendAnimEntry*)FUN_001244a0(
+                            animBase, candidates[j].m_nIndex);
+                        if (rNew == oldEntry->m_nAnimId) {
+                            bVar1 = false;
+                        }
+                    }
+                    if (bVar1 &&
+                        (u32)(candidate.m_nOutA + candidate.m_nOutB) <
+                        (u32)(candidates[j].m_nOutA + candidates[j].m_nOutB)) {
+                        bVar2 = true;
+                    }
+                    if (bVar2) {
+                        candidates[j].m_nOutA = candidate.m_nOutA;
+                        candidates[j].m_nOutB = candidate.m_nOutB;
+                        candidates[j].m_nOutC = candidate.m_nOutC;
+                        candidates[j].m_nIndex = candidate.m_nIndex;
+                    }
+                    break;
+                }
+            }
+            if (add) {
+                candidateCount++;
+            }
+        }
+    }
+
+    if (candidateCount == 0) {
+        self->m_nAnimIndex = 0;
+        self->m_nAlphaTimer = 0xFF;
+    } else {
+        self->m_nFlags2C = (self->m_nFlags2C & 0xF0FFFFFF) |
+                           ((level & 0xF) << 24) | 0xF0000000;
+
+        f32 total = 0.0f;
+        for (s32 i = 0; i < candidateCount; i++) {
+            Candidate& cand = candidates[i];
+            if (cand.m_nColor == 0xFF) {
+                if (i == 0) {
+                    if (candidateCount < 2) {
+                        cand.m_fProb = 0.001f;
+                    } else {
+                        candidates[0].m_fProb = 0.0f;
+                    }
+                } else {
+                    cand.m_fProb = 0.001f;
+                }
+            } else {
+                u8* colorTable = *(u8**)(colorData + 0xC);
+                u8* row = *(u8**)(colorTable + (u32)cand.m_nColor * 8 + 4);
+                cand.m_fProb = (f32)row[level];
+            }
+            FrontendAnimEntry* entry =
+                (FrontendAnimEntry*)FUN_001244a0(animBase, cand.m_nIndex);
+            if (entry->m_nAnimId == self->m_nAnimCategory) {
+                cand.m_fProb *= 0.16666667f;
+            }
+            total += cand.m_fProb;
+        }
+
+        s32 selected = 0;
+        if (total != 0.0f) {
+            for (s32 i = 0; i < candidateCount; i++) {
+                Candidate& cand = candidates[i];
+                cand.m_fProb = cand.m_fProb * (100.0f / total);
+                if (i != 0) {
+                    cand.m_fProb = cand.m_fProb + candidates[i - 1].m_fProb;
+                }
+            }
+            u32 rnd = FUN_00408058();
+            f32 target = (f32)(s32)((rnd & 0xFFFF) % 100);
+            if (candidateCount > 0 && !(target < candidates[0].m_fProb)) {
+                selected = 1;
+                while (selected < candidateCount &&
+                       !(target < candidates[selected].m_fProb)) {
+                    selected++;
+                }
+            }
+        }
+
+        Candidate& chosen = candidates[selected];
+        self->m_nAnimIndex = chosen.m_nIndex;
+        if (chosen.m_nIndex == 0) {
+            self->m_nAlphaTimer = 0xFF;
+        } else {
+            self->m_nAlphaTimer =
+                chosen.m_nOutA + chosen.m_nOutB + (u8)scaled + chosen.m_nOutC;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc6d0);
+#endif
 
 void FUN_003ccd30(u8* self, void* arg1, u8 arg2) {
     u8 idx = self[0x08];
@@ -1517,7 +1740,107 @@ bool FUN_003d0370(CVehicle* veh) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0370);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+u64 FUN_003d03b0(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 4, params);
+    s32 model = params[0].i;
+    CVehicle* veh;
+
+    if (CModelInfo::IsBoatModel(model)) {
+        veh = FUN_0019c200(FUN_003e68e0(0x4A0), model, 2);
+
+        f32 x = params[1].f;
+        f32 y = params[2].f;
+        f32 z = params[3].f;
+        if (z == -100.0f || z <= -250.0f) {
+            z = FUN_00196778(x, y);
+        }
+        z += FUN_003c4b08(veh);
+
+        veh->m_matrix.pos.x = x;
+        veh->m_matrix.pos.y = y;
+        veh->m_matrix.pos.z = z;
+        CVectorPad pos(x, y, z);
+        FUN_0025a428(&pos, veh, script);
+
+        veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
+        veh->m_nFlags260 |= 0x80000000000ULL;
+        veh->AutoPilot.m_fMaxTrafficSpeed = 20.0f;
+        veh->AutoPilot.m_nCruiseSpeed = 20;
+        veh->AutoPilot.m_nCarMission = 0;
+        veh->AutoPilot.m_nTempAction = 0;
+        if (script->m_bIsMissionScript) {
+            veh->m_nFlags |= 0x80000000000ULL;
+        }
+
+        FUN_0018f8f8(veh);
+        params[0].i = FUN_00478928(D_00487A98, veh);
+        FUN_00254f70(script, &script->m_nIp, 1);
+    } else {
+        if (CModelInfo::IsPlaneModel(model)) {
+            veh = FUN_00335298(FUN_003e68e0(0x6C0), model, 2);
+            *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+        } else if (CModelInfo::IsBmxModel(model)) {
+            veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 2);
+            *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+        } else if (CModelInfo::IsHeliModel(model)) {
+            veh = FUN_00401b58(FUN_003e68e0(0x860), model, 2);
+        } else if (CModelInfo::IsTrainModel(model)) {
+            veh = FUN_002e62e8(FUN_003e68e0(0x8C0), model, 2);
+        } else if (CModelInfo::IsBikeModel(model)) {
+            veh = FUN_003f4c68(FUN_003e68e0(0x8B0), model, 2);
+        } else {
+            veh = FUN_001337f0(FUN_003e68e0(0x820), model, 2, 1);
+        }
+
+        f32 x = D_0050DEFC[0].f;
+        f32 y = D_0050DEFC[1].f;
+        f32 z = D_0050DEFC[2].f;
+        if (z == -100.0f || z <= -250.0f) {
+            z = FUN_00196778(x, y);
+        }
+        z += FUN_003c4b08(veh);
+
+        veh->SetPosn(x, y, z);
+        CVectorPad pos(x, y, z);
+        FUN_0025a428(&pos, veh, script);
+
+        veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
+        veh->m_nFlags260 |= 0x80000000000ULL;
+        FUN_0043b580(veh);
+
+        u8* ap = (u8*)&veh->AutoPilot;
+        ap[0x25] = 0;
+        veh->AutoPilot.m_nCruiseSpeed = 9;
+        veh->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+        veh->AutoPilot.m_nCarMission = 0;
+        veh->AutoPilot.m_nTempAction = 0;
+        veh->AutoPilot.m_nDrivingStyle = 0;
+        ap[0x37] = 0;
+        ap[0x31] = 0;
+        ap[0x2B] = 0;
+        veh->m_nFlags260 &= ~0x100000000000ULL;
+        veh->m_nZoneLevel = (s8)FUN_00367880(D_00488C60, &pos);
+        veh->m_nFlags260 |= 0x400000000000000ULL;
+        if (script->m_bIsMissionScript) {
+            veh->m_nFlags |= 0x80000000000ULL;
+        }
+
+        FUN_0018f8f8(veh);
+        params[0].i = FUN_00478928(D_00487A98, veh);
+        FUN_00254f70(script, &script->m_nIp, 1);
+    }
+
+    if (script->m_bIsMissionScript) {
+        FUN_00253d80(D_0050C970, params[0].i, 1, script);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d03b0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
