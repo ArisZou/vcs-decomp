@@ -74,7 +74,18 @@ extern "C" {
     void FUN_002e5900(void);
     void FUN_002e43c8(u8* self);
     void FUN_002e4bd0(u8* self, s32 flags);
-    void FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
+    s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
+    s32 FUN_002eea28(f32 a, f32 b, u8* self);
+    s32 FUN_0020c310(void* self);
+    void* FUN_003e68e0(s32 size);
+    void FUN_002d1df0(void* ap, void* a, void* b);
+    f32 FUN_00196778(f32 x, f32 y);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    void FUN_003e90e8(void* self);
+    s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* out);
+    s32 FUN_00225c20(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c);
+    u8* FUN_002b2908(s32 type, s32 model, const CVector* pos, s32 modifier, s32 flag);
+    CVector* FUN_002eaaf8(CVector* out, void* unused, s32 corner);
     void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
@@ -448,7 +459,81 @@ extern "C" f32 FUN_002e4d38(u8* self, u8* param2, u8* param3) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4d38);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e4ef0(u8* self) {
+    s32 modelId = *(s32*)(self + 0x14);
+    if (modelId < 0) {
+        FUN_002e5250(self);
+        return;
+    }
+
+    if (*(u8**)(self + 0x44) != NULL &&
+        *(s16*)(*(u8**)(self + 0x44) + 0x56) != modelId &&
+        (*(s32*)(self + 0x40) == 0 || FUN_003cba78(modelId) != 0)) {
+        FUN_002e5250(self);
+    }
+
+    if (FUN_003cba78(modelId) == 0) {
+        if (*(s32*)(self + 0x18) != 0) {
+            FUN_003cb900(modelId, 0xD, D_004B45A8);
+        }
+        return;
+    }
+
+    if (*(u8**)(self + 0x44) != NULL) {
+        return;
+    }
+
+    void* alloc = FUN_0017ef10(0x160);
+    u8* obj = FUN_0017ee68(alloc);
+    *(u8**)(self + 0x44) = obj;
+    if (obj == NULL) {
+        return;
+    }
+
+    *(s32*)(self + 0x40) = *(s32*)(self + 0x18);
+    typedef void (*SetupFn)(u8*, s32);
+    ((SetupFn)(*(void***)(obj + 0x5C))[7])(obj, modelId);
+    FUN_00472688(*(f32*)(self + 0x30), *(f32*)(self + 0x34), *(f32*)(self + 0x38), obj);
+
+    CMatrix* matrix = (CMatrix*)obj;
+    CVectorPad oldPos = matrix->pos;
+    matrix->SetRotate(0.0f, 0.0f, *(f32*)(self + 0x20));
+    matrix->pos = oldPos;
+
+    u8* rw = *(u8**)(obj + 0x40);
+    if (rw != NULL) {
+        u32* src = (u32*)matrix;
+        u32* dst = (u32*)rw;
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[4] = src[4];
+        dst[5] = src[5];
+        dst[6] = src[6];
+        dst[8] = src[8];
+        dst[9] = src[9];
+        dst[10] = src[10];
+        dst[12] = src[12];
+        dst[13] = src[13];
+        dst[14] = src[14];
+    }
+
+    FUN_003c3208(obj);
+    *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & ~0x800ULL) | 0x800ULL;
+    *(u64*)(obj + 0xE8) |= 0x800000000ULL;
+
+    CBaseModelInfo* info = NULL;
+    if (modelId < CModelInfo::ms_numModelInfos) {
+        info = CModelInfo::ms_modelInfoPtrs[modelId];
+    }
+    *(u16*)((u8*)info + 0x3A) |= 0x8000;
+    FUN_0018f8f8(obj);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ef0);
+#endif
 
 extern "C" void FUN_002e5250(u8* self) {
     u8* p = *(u8**)(self + 0x44);
@@ -1079,7 +1164,99 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EA048);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea050);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" u8* FUN_002ea060(void* player, s32 arg) {
+    s32 modelIndex;
+    u8* obj;
+    if (arg != 0) {
+        obj = (u8*)FUN_003e68e0(0x8C0);
+        modelIndex = 0x104;
+    } else {
+        obj = (u8*)FUN_003e68e0(0x8C0);
+        modelIndex = 0x105;
+    }
+    u8* ent = FUN_002e62e8(obj, modelIndex, 1);
+
+    u8* playerPtr = (u8*)player;
+    CVectorPad pos = *(CVectorPad*)(playerPtr + 0x30);
+    u8 rnd = (u8)FUN_00408058();
+    f32 angle = (f32)rnd * 0.02453125f;
+    pos.x += FUN_0044a0e0(angle) * 250.0f;
+    pos.y += FUN_0044a2d0(angle) * 250.0f;
+
+    if (pos.x < -2400.0f || pos.x > 1600.0f || pos.y < -2000.0f || pos.y > 2000.0f) {
+        angle += 3.1415927f;
+        pos.x = *(f32*)(playerPtr + 0x30);
+        pos.y = *(f32*)(playerPtr + 0x34);
+        pos.z = *(f32*)(playerPtr + 0x38);
+        pos.pad = *(f32*)(playerPtr + 0x3C);
+        pos.x += FUN_0044a0e0(angle) * 250.0f;
+        pos.y += FUN_0044a2d0(angle) * 250.0f;
+    }
+
+    f32 groundZ = FUN_00196778(pos.x, pos.y) + 20.0f;
+    pos.z += 50.0f;
+    if (pos.z < groundZ) {
+        pos.z = groundZ;
+    }
+
+    *(f32*)(ent + 0x28) = 1.0f;
+    *(u64*)(ent + 0x48) = (*(u64*)(ent + 0x48) & 0xFFFFFFFFFFFFFE0FULL) | 0x30ULL;
+    *(u64*)(ent + 0x260) |= 0x80000000000ULL;
+    *(f32*)(ent + 0x30) = pos.x;
+    *(f32*)(ent + 0x34) = pos.y;
+    *(f32*)(ent + 0x38) = pos.z;
+
+    CMatrix* matrix = (CMatrix*)ent;
+    matrix->right.x = 1.0f;
+    matrix->right.y = 0.0f;
+    matrix->right.z = 0.0f;
+    matrix->up.x = 0.0f;
+    matrix->up.y = 1.0f;
+    matrix->up.z = 0.0f;
+    matrix->at.x = 0.0f;
+    matrix->at.y = 0.0f;
+    matrix->at.z = 1.0f;
+
+    if (D_00742AA0[0] != NULL) {
+        for (s32 i = 1; i < 4 && D_00742AA0[i] != NULL; i++) {
+        }
+    }
+
+    if (arg != 0) {
+        *(u8*)(ent + 0x215) = 0x1F;
+        u8* playerPed = FUN_0024a430();
+        FUN_002d1df0(ent + 0x180, ent, playerPed);
+        *(u8*)(ent + 0x217) = 0x23;
+    } else {
+        *(u8*)(ent + 0x215) = 0x1B;
+        *(u8*)(ent + 0x217) = 0x46;
+    }
+
+    *(f32*)(ent + 0x840) = 20.0f;
+    *(f32*)(ent + 0x848) = 12.0f;
+    FUN_002d1df0(ent + 0x180, ent, player);
+
+    if (arg != 0) {
+        *(f32*)(ent + 0x840) += 10.0f;
+        *(f32*)(ent + 0x848) += 15.0f;
+    }
+
+    *(f32*)(ent + 0x700) = 0.165f;
+    FUN_0018f8f8(ent);
+    FUN_003e90e8(ent);
+
+    u8* sub = *(u8**)(ent + 0x384);
+    if (sub != NULL) {
+        *(u64*)(sub + 0x1D0) &= ~0x400000000ULL;
+    }
+
+    return ent;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea060);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1138,7 +1315,114 @@ extern "C" void FUN_002ea6a8(void) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002ea700(u8* self) {
+    u8* target = *(u8**)(self + 0x1B8);
+    if (target == NULL) {
+        return 0;
+    }
+    f32 targetZ = *(f32*)(target + 0x38);
+
+    if (*(u8*)(self + 0x851) == 0) {
+        return 0;
+    }
+    if ((*(u64*)(self + 0xE8) & 0x10000000000ULL) != 0) {
+        return 0;
+    }
+    if (FUN_003cba78(9) == 0) {
+        return 0;
+    }
+    if ((FUN_00408058() & 0x7F) != 0) {
+        return 0;
+    }
+
+    f32 dx = *(f32*)(self + 0x30) - *(f32*)(target + 0x30);
+    f32 dy = *(f32*)(self + 0x34) - *(f32*)(target + 0x34);
+    f32 dz = *(f32*)(self + 0x38) - *(f32*)(target + 0x38);
+    if (CVectorSqrt(dx * dx + dy * dy + dz * dz) > 50.0f) {
+        return 0;
+    }
+
+    f32 vx = *(f32*)(self + 0x140);
+    f32 vy = *(f32*)(self + 0x144);
+    f32 vz = *(f32*)(self + 0x148);
+    if (CVectorSqrt(vx * vx + vy * vy + vz * vz) > 0.1f) {
+        return 0;
+    }
+
+    struct LocalGuard {
+        void* ptr;
+        u32 pad;
+        u64 flags;
+    };
+    LocalGuard guard;
+    guard.ptr = NULL;
+    guard.flags &= ~1ULL;
+
+    CMatrix localMatrix;
+    localMatrix.right = *(CVectorPad*)(self + 0x00);
+    localMatrix.up = *(CVectorPad*)(self + 0x10);
+    localMatrix.at = *(CVectorPad*)(self + 0x20);
+    localMatrix.pos = *(CVectorPad*)(self + 0x30);
+
+    CVector corner;
+    FUN_002eaaf8(&corner, self, *(u8*)(self + 0x851) - 1);
+
+    CVectorPad world;
+    world.x = localMatrix.right.x * corner.x + localMatrix.up.x * corner.y + localMatrix.at.x * corner.z + localMatrix.pos.x;
+    world.y = localMatrix.right.y * corner.x + localMatrix.up.y * corner.y + localMatrix.at.y * corner.z + localMatrix.pos.y;
+    world.z = localMatrix.right.z * corner.x + localMatrix.up.z * corner.y + localMatrix.at.z * corner.z + localMatrix.pos.z;
+    world.pad = 0.0f;
+
+    f32 ground = FUN_001967f8(world.x, world.y, world.z, 0);
+    f32 heightDiff = targetZ - ground;
+    if (heightDiff < 0.0f) {
+        heightDiff = -heightDiff;
+    }
+
+    if (heightDiff < 2.5f) {
+        f32 levelZ = 0.0f;
+        s32 hasLevel = FUN_0026f108(world.x, world.y, world.z, &levelZ);
+        if (hasLevel == 0 || levelZ < ground) {
+            u8* slot = self + (*(u8*)(self + 0x851) - 1);
+            if (FUN_00225c20((s32)slot, 1, &world, 0, 0) != 0) {
+                u8* spawned = FUN_002b2908(6, 3, (const CVector*)&world, 0, 1);
+                *(u8**)(spawned + 0x930) = self;
+                *(u64*)(spawned + 0x48) = (*(u64*)(spawned + 0x48) & ~0x200ULL) | 0x200ULL;
+                if (self != NULL) {
+                    FUN_0036d480(self, spawned + 0x930);
+                }
+                *(u8**)(spawned + 0x934) = self + (*(u8*)(self + 0x851) - 1);
+                u8 newCount = *(u8*)(self + 0x851) - 1;
+                *(u8*)(self + 0x851) = newCount;
+                *(u8*)(self + 0x852 + newCount) = 0xFF;
+
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                FUN_00225148(4.0f, D_0048F048, *(void**)(spawned + 0x50), 0, 0xA7);
+
+                if (guard.flags & 1ULL) {
+                    if (guard.ptr != NULL) {
+                        FUN_002c04c8(guard.ptr);
+                    }
+                }
+                return 1;
+            }
+        }
+    }
+
+    if (guard.flags & 1ULL) {
+        if (guard.ptr != NULL) {
+            FUN_002c04c8(guard.ptr);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea700);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (branch layout/scheduling diff only)
@@ -1724,7 +2008,91 @@ extern "C" void FUN_002ed8e8(void* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed8e8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ed948(f32* entry) {
+    u8* entity = *(u8**)((u8*)entry + 0x10);
+    u32 mode = (u32)((*(u64*)(entity + 0x48) >> 1) & 7ULL);
+
+    if (mode == 2) {
+        f32 x = *(f32*)(entity + 0x140);
+        f32 y = *(f32*)(entity + 0x144);
+        f32 z = *(f32*)(entity + 0x148);
+        entry[0] = x;
+        entry[1] = y;
+        entry[2] = z;
+        entry[3] = *(f32*)(entity + 0x14C);
+        entry[7] = x * x + y * y + z * z;
+        return;
+    }
+
+    if (mode != 3) {
+        return;
+    }
+
+    if ((*(u64*)(entity + 0x1D8) & 0x10000000ULL) == 0) {
+        f32 x = *(f32*)(entity + 0x140);
+        f32 y = *(f32*)(entity + 0x144);
+        f32 z = *(f32*)(entity + 0x148);
+        entry[0] = x;
+        entry[1] = y;
+        entry[2] = z;
+        entry[3] = *(f32*)(entity + 0x14C);
+        entry[7] = x * x + y * y + z * z;
+    } else {
+        s32 type = *(s32*)(entity + 0x8D4);
+        if (type == 4 || type == 2 || type == 5) {
+            f32 x = *(f32*)(entity + 0x420);
+            f32 y = *(f32*)(entity + 0x424);
+            f32 lenSq = x * x + y * y;
+            entry[0] = x;
+            entry[1] = y;
+            entry[2] = *(f32*)(entity + 0x428);
+            entry[3] = *(f32*)(entity + 0x42C);
+            entry[2] = 0.0f;
+            if (lenSq > 0.0f) {
+                f32 invLen = 1.0f / CVectorSqrt(lenSq);
+                entry[1] = y * invLen;
+                entry[0] = x * invLen;
+            } else {
+                entry[0] = 1.0f;
+            }
+
+            if (type == 4) {
+                entry[0] *= 0.8f;
+                entry[1] *= 0.8f;
+                entry[2] *= 0.8f;
+                entry[7] = 0.64000005f;
+            } else if (type == 2) {
+                entry[0] *= 0.4f;
+                entry[1] *= 0.4f;
+                entry[2] *= 0.4f;
+                entry[7] = 0.16000001f;
+            } else {
+                entry[0] += entry[0];
+                entry[1] += entry[1];
+                entry[2] += entry[2];
+                entry[7] = 4.0f;
+            }
+        } else {
+            entry[7] = 0.0f;
+            entry[0] = entry[7];
+            entry[2] = entry[7];
+            entry[1] = entry[7];
+        }
+    }
+
+    if (FUN_0020c310(entity) != 0) {
+        entry[0] = *(f32*)(entity + 0x10);
+        entry[1] = *(f32*)(entity + 0x14);
+        entry[2] = *(f32*)(entity + 0x18);
+        entry[3] = *(f32*)(entity + 0x1C);
+        entry[7] = 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed948);
+#endif
 
 extern "C" u8* FUN_002edca8(u8* self, s32 arg1) {
     *(s32*)(self + 0x00) = arg1;
@@ -2031,7 +2399,104 @@ extern "C" void FUN_002ee5c8(u8* self, CVector* target) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee5c8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
+    s32 result = 1;
+    u8* ped = *(u8**)self;
+
+    f32 targetYaw = 0.0f;
+    f32 negUpX = -*(f32*)(ped + 0x10);
+    f32 upY = *(f32*)(ped + 0x14);
+    if (negUpX != 0.0f || upY != 0.0f) {
+        targetYaw = FUN_0044a648(negUpX, upY);
+    }
+    f32 yawDelta = FUN_00369178(yaw - targetYaw);
+
+    u32 flags = *(u32*)(self + 0x2C);
+    flags = (flags & ~1U) | 2U;
+    *(u32*)(self + 0x2C) = flags;
+
+    s32 moveResult = 0;
+    if (flags & 4U) {
+        moveResult = FUN_002eea28(yawDelta, pitch, self);
+        yawDelta = FUN_00369178(yawDelta - (*(f32*)(self + 0x14) + *(f32*)(self + 0x1C)));
+    }
+
+    if (moveResult == 0) {
+        u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
+        s32 nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2FC) + 0x14));
+        u8* base = FUN_0024e878(hierarchy);
+        u8* matrixPtr = base + nodeIndex * 0x40;
+        CMatrix matrix;
+        matrix.right = *(CVectorPad*)(matrixPtr + 0x00);
+        matrix.up = *(CVectorPad*)(matrixPtr + 0x10);
+        matrix.at = *(CVectorPad*)(matrixPtr + 0x20);
+        matrix.pos = *(CVectorPad*)(matrixPtr + 0x30);
+
+        f32 out0;
+        f32 out1;
+        FUN_002edda0(self, (f32*)&matrix, &out0, &out1);
+
+        if (*(u32*)(self + 0x2C) & 4U) {
+            f32 absYaw = yawDelta < 0.0f ? -yawDelta : yawDelta;
+            if (pitch > 0.0f) {
+                pitch = pitch - absYaw;
+                if (pitch < 0.0f) {
+                    pitch = 0.0f;
+                }
+            } else {
+                pitch = pitch + absYaw;
+                if (pitch > 0.0f) {
+                    pitch = 0.0f;
+                }
+            }
+        }
+
+        moveResult = FUN_002edf98(yawDelta, pitch, self, self + 0x0C, D_004881D8);
+        if (moveResult == 0) {
+            result = 0;
+        } else if (moveResult == 2) {
+            *(u32*)(self + 0x2C) |= 1U;
+        }
+    } else {
+        if ((*(u32*)(self + 0x2C) & 4U) != 0) {
+            if (*(f32*)(self + 0x0C) * *(f32*)(self + 0x14) < 0.0f) {
+                FUN_002edf98(0.0f, *(f32*)(self + 0x10), self, self + 0x0C, D_004881D8);
+            }
+        }
+    }
+
+    ped = *(u8**)self;
+    u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
+    u8* base = FUN_0024e878(hierarchy);
+    f32 aimYaw = 0.0f;
+    f32 negAtY = -*(f32*)(base + 0xA4);
+    f32 negAtX = -*(f32*)(base + 0xA0);
+    if (negAtY != 0.0f || negAtX != 0.0f) {
+        aimYaw = FUN_0044a648(negAtY, negAtX);
+    }
+    aimYaw = FUN_00369178(aimYaw - *(f32*)(ped + 0x8E0));
+    aimYaw = -aimYaw;
+
+    CVector axis;
+    FUN_0045cfb8(&axis, 0, 0xC);
+    axis.y = -FUN_0044a2d0(aimYaw);
+    axis.z = FUN_0044a0e0(aimYaw);
+
+    u8* aimObject = *(u8**)(ped + 0x2C0);
+    u8* target = *(u8**)(aimObject + 0x10) + 8;
+    const f32 radToDeg = 57.295776f;
+    FUN_0024e468(target, *(f32*)(self + 0x10) * radToDeg, (const char*)&axis, 2);
+    FUN_0024e468(target, *(f32*)(self + 0x0C) * radToDeg, D_004B46E8, 2);
+
+    *(u32*)(self + 0x2C) |= 0x80U;
+    *(u64*)(ped + 0x1D0) |= 0x2000ULL;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee6f0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eea28);
 
