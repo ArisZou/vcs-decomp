@@ -5,6 +5,7 @@
 #include "CPathFind.h"
 #include "CModelInfo.h"
 #include "CTimer.h"
+#include "CCamera.h"
 
 struct WaterNode {
     WaterNode* next;
@@ -19,8 +20,11 @@ struct AlphaNode {
 };
 
 struct AlphaList {
-    u8 pad[0x18];
-    AlphaNode* head;
+    u8 pad00[4];        // 0x00..0x03
+    s32 count;          // 0x04
+    u8 pad08[0x0C];     // 0x08..0x13
+    f32 maxDist;        // 0x14
+    AlphaNode* head;    // 0x18
 };
 
 struct WaterDmaPacket {
@@ -95,7 +99,11 @@ struct WaterAlphaNode {
 };
 
 struct WaterAlphaListPool {
-    u8 pad00[0x20];              // 0x00..0x1F
+    u8 pad00[4];                 // 0x00..0x03
+    s32 count;                   // 0x04
+    u8 pad08[0x10];              // 0x08..0x17
+    f32 maxDist;                 // 0x18
+    u8 pad1C[4];                 // 0x1C..0x1F
     WaterAlphaNode* head;        // 0x20
 };
 
@@ -139,6 +147,7 @@ extern "C" {
     extern s32 D_00488E94;
     extern s32 D_00488E98;
     extern s32 D_00488EA0;
+    extern void* D_00488E08;
     extern f32* D_00488E0C;
     extern void** D_00486518;
     extern s32 D_004CD10C;
@@ -150,9 +159,17 @@ extern "C" {
     extern u16 D_004CD5EE;
     extern f32 D_004CD5E8;
     extern u8 D_004CD5F0;
+    extern u8 D_004CD3B8;
+    extern u8 D_004CD3B9;
+    extern u8 D_004CD3BB;
+    extern u8 D_004CD3BC;
     extern f32 D_004CD5BC;
     extern f32 D_004CD5C0;
     extern f32 D_004CD5C4;
+    extern f32 D_004CD5C8;
+    extern f32 D_004CD5D0;
+    extern f32 D_004CD5D4;
+    extern f32 D_004CD5D8;
     extern u8 D_002AC920[];
     extern u8 D_002ACD68[];
     extern u8 D_002AD570[];
@@ -179,6 +196,7 @@ extern "C" {
     extern WaterNode D_007477B0[];
 
     void* FUN_001b50b0(void*);
+    void* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
     f32 FUN_00196778(f32, f32);
     void FUN_00175198(s32, s32);
@@ -189,6 +207,9 @@ extern "C" {
     void FUN_00254b90(CRunningScript*, u32*, s16, s32*);
     void FUN_00254f70(CRunningScript*, u32*, s16);
     s32 FUN_00268880(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32);
+    s32 FUN_00269978(f32, f32, CPathFind*, CVector*, s32, u32*, u32*, f32*, s32, s32, s32);
+    f32 FUN_0026a0d8(CPathFind*, s32);
     void FUN_0026b200(CVector*, CPathFind*, s32);
     void FUN_002f4758(s32, s32);
     void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
@@ -197,6 +218,24 @@ extern "C" {
     void FUN_0026ac98(f32, f32, f32, f32, f32, f32, CPathFind*);
     void FUN_0035d610(CEntity*, s32);
     void FUN_0036d548(CEntity*);
+    WaterRenderNode* FUN_0036db80(WaterRenderNode*);
+    WaterRenderNode* FUN_0036de58(WaterRenderNode*);
+    WaterRenderNode* FUN_0036e100(WaterRenderNode*);
+    WaterRenderNode* FUN_0036e1f8(WaterRenderNode*);
+    WaterRenderNode* FUN_0036e2e8(WaterRenderNode*);
+    WaterRenderNode* FUN_0036eb70(WaterRenderNode*);
+    void func_0036DC78(WaterRenderNode*);
+    void func_0036DF88(WaterRenderNode*);
+    void func_0036E418(WaterRenderNode*);
+    void func_0036E580(WaterRenderNode*);
+    void func_0036E5C8(WaterRenderNode*);
+    void func_0036E6C8(WaterRenderNode*);
+    void func_0036E7B8(WaterRenderNode*);
+    void func_0036E8F0(WaterRenderNode*);
+    void func_0036EA40(WaterRenderNode*);
+    void func_0036EA90(WaterRenderNode*);
+    void func_0036EAD8(WaterRenderNode*);
+    void func_0036EB28(WaterRenderNode*);
     s32 FUN_0036ed68(u8*);
     void FUN_0036dbf8(WaterRenderNode*, s32);
     f32 FUN_00369178(f32);
@@ -217,10 +256,13 @@ extern "C" {
     void* func_0036EF28(void*, s32);
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
+    void FUN_0047bf98(void*, s32);
+    void FUN_0047c048(void*, s32);
     void* FUN_0047c2f0(void*, void*);
     void* FUN_0047c250(void*, void*);
     void FUN_0047c140(void*);
     void FUN_0047c1f8(void*);
+    void FUN_00324a18(u32);
 }
 
 extern "C" s32 FUN_0036c558(u8 param_1);
@@ -490,7 +532,34 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c7f8);
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c8a8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0036c958(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+
+    f32 x = D_0050DEF8[0];
+    f32 y = D_0050DEF8[1];
+    f32 z = D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+
+    s32 nodeIdx = FUN_00268880(800.0f, D_00487490, &pos, 1, 1, 0, 0, 0, 0);
+    CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+    D_0050DEF8[0] = node->GetX();
+    D_0050DEF8[1] = node->GetY();
+    D_0050DEF8[2] = node->GetZ();
+    FUN_00254f70(script, &script->m_nIp, 3);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c958);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -536,7 +605,36 @@ extern "C" s32 FUN_0036cc28(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc28);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0036cc98(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+
+    f32 x = D_0050DEF8[0];
+    f32 y = D_0050DEF8[1];
+    f32 z = D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+
+    s32 result = FUN_00268880(800.0f, D_00487490, &pos, 0, 1, 1, 0, 0, 0);
+    FUN_0026b200(&pos, D_00487490, result);
+
+    D_0050DEF8[0] = pos.x;
+    D_0050DEF8[1] = pos.y;
+    D_0050DEF8[2] = pos.z;
+    D_0050DEF8[3] = FUN_0026a0d8(D_00487490, result);
+    FUN_00254f70(script, &script->m_nIp, 4);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc98);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -574,9 +672,81 @@ extern "C" s32 FUN_0036cdf0(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cdf0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ce98);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0036ce98(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 5, (s32*)D_0050DEF8);
 
+    CVector pos;
+    pos.x = D_0050DEF8[0];
+    pos.y = D_0050DEF8[1];
+    pos.z = D_0050DEF8[2];
+
+    u32 outNode1;
+    u32 outNode2;
+    f32 outAngle;
+    FUN_00269978(
+        D_0050DEF8[3], D_0050DEF8[4], D_00487490, &pos,
+        0, &outNode1, &outNode2, &outAngle, 1, 1, 0);
+
+    if (outNode1 == 0xFFFFFFFFu) {
+        D_0050DEF8[0] = 0.0f;
+        D_0050DEF8[1] = 0.0f;
+        D_0050DEF8[2] = 0.0f;
+        D_0050DEF8[3] = 0.0f;
+        D_0050DEF8[4] = 0.0f;
+        D_0050DEF8[5] = 0.0f;
+        D_0050DEF8[6] = 0.0f;
+    } else {
+        FUN_0026b200(&pos, D_00487490, (s32)outNode1);
+        D_0050DEF8[0] = pos.x;
+        D_0050DEF8[1] = pos.y;
+        D_0050DEF8[2] = pos.z;
+
+        CVector pos2;
+        FUN_0026b200(&pos2, D_00487490, (s32)outNode2);
+        D_0050DEF8[3] = pos2.x;
+        D_0050DEF8[4] = pos2.y;
+        D_0050DEF8[5] = pos2.z;
+        D_0050DEF8[6] = outAngle;
+    }
+    FUN_00254f70(script, &script->m_nIp, 7);
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ce98);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0036d008(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, (s32*)D_0050DEF8);
+
+    f32 x = D_0050DEF8[0];
+    f32 y = D_0050DEF8[1];
+    f32 z = D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+
+    s32 skipCount = ((s32*)D_0050DEF8)[3] - 1;
+    s32 result = FUN_00268cf0(999999.9f, D_00487490, &pos, 0, 1, 1, skipCount, 0);
+    FUN_0026b200(&pos, D_00487490, result);
+
+    D_0050DEF8[0] = pos.x;
+    D_0050DEF8[1] = pos.y;
+    D_0050DEF8[2] = pos.z;
+    FUN_00254f70(script, &script->m_nIp, 3);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d008);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d140);
 
@@ -724,7 +894,51 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d698);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036d838(void) {
+    FUN_0047bf98(&D_006F4030, 0x14);
+    D_006F4030.maxDist = 100000000.0f;
+    D_006F4030.count = 0;
+
+    WaterAlphaListPool* alphaPool = (WaterAlphaListPool*)D_006F4078;
+    FUN_0047c048(alphaPool, 0x10);
+    alphaPool->maxDist = 100000000.0f;
+    alphaPool->count = 0;
+
+    AlphaList* entityList = (AlphaList*)D_006F40D0;
+    FUN_0047bf98(entityList, 200);
+    entityList->maxDist = 100000000.0f;
+    entityList->count = 0;
+
+    AlphaList* flaggedEntityList = (AlphaList*)D_006F4118;
+    FUN_0047bf98(flaggedEntityList, 0x1E);
+    flaggedEntityList->maxDist = 100000000.0f;
+    flaggedEntityList->count = 0;
+
+    FUN_00324a18((u32)FUN_0039ec18);
+    FUN_00324a18((u32)func_0036DC78);
+    FUN_00324a18((u32)FUN_0036de58);
+    FUN_00324a18((u32)func_0036DF88);
+    FUN_00324a18((u32)FUN_0036e2e8);
+    FUN_00324a18((u32)func_0036E418);
+    FUN_00324a18((u32)FUN_0036db80);
+    FUN_00324a18((u32)FUN_0036e100);
+    FUN_00324a18((u32)FUN_0036e1f8);
+    FUN_00324a18((u32)func_0036E580);
+    FUN_00324a18((u32)func_0036E5C8);
+    FUN_00324a18((u32)func_0036E6C8);
+    FUN_00324a18((u32)func_0036E7B8);
+    FUN_00324a18((u32)func_0036E8F0);
+    FUN_00324a18((u32)func_0036EA90);
+    FUN_00324a18((u32)func_0036EA40);
+    FUN_00324a18((u32)func_0036EB28);
+    FUN_00324a18((u32)func_0036EAD8);
+    FUN_00324a18((u32)FUN_0036eb70);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
+#endif
 
 extern "C" void FUN_0036d9d0(u8* param_1, void* param_2) {
     if (param_2 != NULL) {
@@ -826,7 +1040,48 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036dbf8);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DC78);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" f32 FUN_0036dcc8(CMatrix* mat1, CMatrix* mat2, u32 flags) {
+    f32 dx = mat1->pos.x - D_00488E0C[0];
+    f32 dy = mat1->pos.y - D_00488E0C[1];
+    f32 dz = mat1->pos.z - D_00488E0C[2];
+
+    f32 dist;
+    if ((flags & 0x30) != 0) {
+        dist = dx * mat2->up.x + dy * mat2->up.y + dz * mat2->up.z;
+    } else if ((flags & 0xC) != 0) {
+        dist = dx * mat2->right.x + dy * mat2->right.y + dz * mat2->right.z;
+    } else {
+        dist = 0.0f;
+    }
+
+    if ((flags & 0x24) != 0) {
+        dist = -dist;
+    }
+
+    if ((flags & 0x600) != 0) {
+        f32 other;
+        if ((flags & 0x200) != 0) {
+            other = -(dx * mat2->up.x + dy * mat2->up.y + dz * mat2->up.z);
+        } else {
+            other = dx * mat2->up.x + dy * mat2->up.y + dz * mat2->up.z;
+        }
+        if (dist < 0.0f && other < 0.0f) {
+            dist += other;
+        }
+        if (dist <= 0.0f) {
+            return dist;
+        }
+        if (0.0f < other) {
+            dist += other;
+        }
+    }
+    return dist;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036dcc8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -973,7 +1228,32 @@ extern "C" void FUN_0036ebd8(u8* param_1, void* param_2) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036ebf8(void* param) {
+    D_00488E08 = param;
+    D_00488E0C = (f32*)((u8*)FUN_0018f440(param) + 0x40);
+
+    f32 lod = TheCamera.LODDistMultiplier;
+    s16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    if (camMode == 1 || camMode == 0x25) {
+        D_004CD5C0 = 1000000.0f;
+    } else {
+        D_004CD5C0 = lod * lod * 400.0f;
+    }
+
+    f32 gen = TheCamera.GenerationDistMultiplier;
+    D_004CD5D8 = lod * lod * 4900.0f;
+    D_004CD5BC = gen * gen * 4900.0f;
+    D_004CD5C4 = gen * gen * 22500.0f;
+    D_004CD5D0 = gen * gen * 8100.0f;
+    D_004CD5D4 = gen * gen * 10000.0f;
+    D_004CD5C8 = gen * gen * 3600.0f;
+    D_004CD5CC = D_004CD5D8;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebf8);
+#endif
 
 extern "C" s32 FUN_0036ed38(u8* rwObj) {
     return *(s32*)(rwObj + 0xAC);
@@ -1398,7 +1678,40 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370C90);
 
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370CA0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00370db0(void) {
+    CVector4 zero;
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    zero.pad = 0.0f;
+
+    for (u16 i = 0; i < 8; i++) {
+        D_006F42D0[i] = zero;
+        D_007490D0[i] = 0.0f;
+    }
+    for (u16 i = 0; i < 8; i++) {
+        D_006F4350[i] = zero;
+        D_007490F0[i] = 0.0f;
+    }
+
+    D_004CD3BC = 1;
+    D_004CD5EC = 0;
+    D_004CD5EE = 0;
+    D_004CD5F0 = 0;
+    D_004CD3BB = 1;
+    D_004CD3B8 = 0;
+    D_004CD3B9 = 0;
+    D_006F43D0[1] = 0.0f;
+    D_006F43D0[2] = 0.0f;
+    D_004CD5E8 = 0.0f;
+    D_006F43D0[0] = 0.0f;
+    D_006F43D0[3] = 0.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370db0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
