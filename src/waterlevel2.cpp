@@ -2271,7 +2271,78 @@ extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* o
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00371370(const CVectorPad* inPos, CVectorPad* outPos, f32* outWeight) {
+    s32 zone = FUN_00367880(D_00488C60, inPos);
+
+    if (D_004CD5F0 != 0) {
+        outPos->x = D_006F43D0[0];
+        outPos->y = D_006F43D0[1];
+        outPos->z = D_006F43D0[2];
+        outPos->pad = D_006F43D0[3];
+        *outWeight = D_004CD5E8;
+        D_004CD5F0 = 0;
+        return;
+    }
+
+    f32 bestDist = 16000000.0f;
+    u16 bestIndex = 8;
+    if (D_004CD5EE != 0) {
+        for (u16 i = 0; i < D_004CD5EE; i++) {
+            s32 sampleZone = FUN_00367880(D_00488C60, &D_006F4350[i]);
+            s32 targetZone = (D_004CD3B9 != 0) ? (s32)D_004CD3B9 : zone;
+            if (sampleZone == targetZone) {
+                f32 dx = inPos->x - D_006F4350[i].x;
+                f32 dy = inPos->y - D_006F4350[i].y;
+                f32 dz = inPos->z - D_006F4350[i].z;
+                f32 dist = dx * dx + dy * dy + dz * dz;
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIndex = i;
+                }
+            }
+        }
+    }
+
+    if (bestIndex == 8) {
+        if (D_004CD5EE != 0) {
+            for (u16 i = 0; i < D_004CD5EE; i++) {
+                f32 dx = inPos->x - D_006F4350[i].x;
+                f32 dy = inPos->y - D_006F4350[i].y;
+                f32 dz = inPos->z - D_006F4350[i].z;
+                f32 dist = dx * dx + dy * dy + dz * dz;
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIndex = i;
+                }
+            }
+        }
+        if (bestIndex == 8) {
+            CVector pos;
+            pos.x = inPos->x;
+            pos.y = inPos->y;
+            pos.z = inPos->z;
+            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 1, 0, 0, 0, 0, 0);
+            CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+            outPos->x = node->GetX();
+            outPos->y = node->GetY();
+            outPos->z = node->GetZ();
+            outPos->pad = inPos->pad;
+            *outWeight = 0.0f;
+            return;
+        }
+    }
+
+    outPos->x = D_006F4350[bestIndex].x;
+    outPos->y = D_006F4350[bestIndex].y;
+    outPos->z = D_006F4350[bestIndex].z;
+    outPos->pad = D_006F4350[bestIndex].pad;
+    *outWeight = D_007490F0[bestIndex];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
+#endif
 
 extern "C" void FUN_00371730(f32 param_1, f32* param_2) {
     D_006F43D0[0] = param_2[0];
