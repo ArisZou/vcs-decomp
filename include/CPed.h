@@ -145,7 +145,8 @@ public:
     f32 m_fSprintEnergy;        // 0x4F8..0x4FB
     u8 m_pad4FC[0x18];          // 0x4FC..0x513
     CEntity* m_pCurrentPhysSurface; // 0x514..0x517
-    u8 m_pad518[0x1C];          // 0x518..0x533
+    u8 m_pad518[0x18];          // 0x518..0x52F
+    CEntity* m_pCurSurface;     // 0x530..0x533
     f32 m_acceptableHeadingOffset; // 0x534..0x537
     u8 m_pad538[4];             // 0x538..0x53B
     CPedAttractor* m_attractor; // 0x53C..0x53F

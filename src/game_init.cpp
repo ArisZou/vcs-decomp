@@ -2,6 +2,7 @@
 #include "cAudioManager.h"
 #include "CCamera.h"
 #include "CPed.h"
+#include "CAutomobile.h"
 #include "CCollision.h"
 #include "CModelInfo.h"
 #include "CWorld.h"
@@ -106,6 +107,7 @@ extern "C" {
     void FUN_0027f1b0(cAudioManager*);
     void FUN_0027f1e8(cAudioManager*);
     void FUN_002924a0(CCam*);
+    CVectorPad* FUN_00377460(CCamera*);
     void FUN_002a5ea0(u32, u32);
     void* FUN_002a5f78(void*);
     void FUN_002a6ed0(cAudioManager*);
@@ -516,7 +518,213 @@ extern "C" s32 FUN_002a2e30(CCam* cam) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2e30);
 #endif
 
+#ifdef NON_MATCHING
+// CCam::ProcessSpecialHeightRoutines
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002a2ed0(CCam* cam) {
+    const f32 kNearPedRadius = 2.1f;
+    const f32 kCarProbeAngle = 0.48869222f; // DEGTORAD(28.0f)
+
+    bool standingOnBoat = false;
+
+    CEntity* cameraTarget = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
+    CVectorPad* gameCamPos = FUN_00377460(&TheCamera);
+
+    f32 toTargetX = cameraTarget->GetPosition().x - gameCamPos->x;
+    f32 toTargetY = cameraTarget->GetPosition().y - gameCamPos->y;
+    f32 distOnGround = CVectorSqrt(toTargetX * toTargetX + toTargetY * toTargetY);
+    f32 betaAngle = FUN_0044a648(toTargetY, toTargetX);
+    if (betaAngle < 0.0f) {
+        betaAngle += 6.2831855f;
+    }
+
+    CPed* player = D_004E4910[D_004CD128].m_pPed;
+    if (distOnGround > 10.0f) {
+        distOnGround = 10.0f;
+    }
+
+    CEntity* camTarget = static_cast<CEntity*>(cam->CamTargetEntity);
+    if (camTarget == NULL || !camTarget->IsPed()) {
+        return;
+    }
+
+    if (((CPed*)FUN_0024a430())->m_pCurSurface != NULL &&
+        ((CEntity*)((CPed*)FUN_0024a430())->m_pCurSurface)->IsVehicle()) {
+        CVehicle* surface = (CVehicle*)((CPed*)FUN_0024a430())->m_pCurSurface;
+        if (surface->m_vehType == 1) {
+            standingOnBoat = true;
+        } else if (((CVehicle*)((CPed*)FUN_0024a430())->m_pCurSurface)->m_vehType == 2) {
+            standingOnBoat = true;
+        }
+    }
+
+    CVectorPad* camPos = FUN_00377460(&TheCamera);
+    f32 camPosZ = camPos->z - cam->m_fCamBufferedHeight;
+    s16 mode = cam->Mode;
+
+    if (mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM || mode == CCam::MODE_PILLOWS_PAPS) {
+        f32 foundPedZ = -100.0f;
+
+        for (s32 i = 0; i < player->m_nNumNearPeds; i++) {
+            CPed* nearPed = player->m_apNearPeds[i];
+            if (nearPed == NULL) {
+                continue;
+            }
+            if (nearPed->m_nPedState == 0x3A) {
+                continue;
+            }
+
+            const CVectorPad& nearPos = nearPed->GetPosition();
+            f32 dx = nearPos.x - camPos->x;
+            f32 dy = nearPos.y - camPos->y;
+            f32 dz = nearPos.z - camPosZ;
+            if (AbsF(dz) < 1.0f) {
+                f32 distSq = dx * dx + dy * dy + dz * dz;
+                if (distSq < kNearPedRadius * kNearPedRadius) {
+                    if (nearPos.z > foundPedZ) {
+                        foundPedZ = nearPos.z;
+                    }
+                } else {
+                    f32 dist = CVectorSqrt(distSq);
+                    f32 invDist = 1.0f / dist;
+                    dx *= invDist;
+                    dy *= invDist;
+                    dz *= invDist;
+
+                    const CVectorPad& playerSpeed = player->m_vecFrictionMoveSpeed;
+                    f32 frontSpeed = cam->Front.x * playerSpeed.x +
+                                     cam->Front.y * playerSpeed.y +
+                                     cam->Front.z * playerSpeed.z;
+                    f32 diffX = frontSpeed * cam->Front.x - nearPed->m_vecFrictionMoveSpeed.x;
+                    f32 diffY = frontSpeed * cam->Front.y - nearPed->m_vecFrictionMoveSpeed.y;
+                    f32 diffZ = frontSpeed * cam->Front.z - nearPed->m_vecFrictionMoveSpeed.z;
+                    f32 speedDiff = diffX * dx + diffY * dy + diffZ * dz;
+
+                    if (speedDiff > 0.01f) {
+                        if ((cam->m_fPedBetweenCameraHeightOffset > 0.0f &&
+                             (dist - kNearPedRadius) / speedDiff < 75.0f) ||
+                            (cam->m_fPedBetweenCameraHeightOffset <= 0.0f &&
+                             (dist - kNearPedRadius) / speedDiff < 7.5f)) {
+                            if (nearPos.z > foundPedZ) {
+                                foundPedZ = nearPos.z;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (foundPedZ > -99.0f) {
+            f32 pedZDist = 0.0f;
+            if (player->GetPosition().z < foundPedZ) {
+                pedZDist = foundPedZ - player->GetPosition().z;
+            }
+
+            if (mode == CCam::MODE_FOLLOWPED) {
+                f32 offset = 0.0f;
+                if (TheCamera.PedZoomIndicator == 1.0f &&
+                    player->m_nPedState != 0x3D && player->m_nPedState != 0x3B) {
+                    offset = pedZDist + 0.45f;
+                }
+                if (TheCamera.PedZoomIndicator == 2.0f || TheCamera.PedZoomIndicator == 1.0f) {
+                    offset = pedZDist + 0.35f;
+                }
+                if (TheCamera.PedZoomIndicator == 3.0f) {
+                    offset = pedZDist + 0.25f;
+                }
+                cam->m_fPedBetweenCameraHeightOffset = offset + 1.3f;
+            } else if (mode == CCam::MODE_FIGHT_CAM) {
+                cam->m_fPedBetweenCameraHeightOffset = pedZDist + 0.5f + 1.3f;
+            } else if (mode == CCam::MODE_PILLOWS_PAPS) {
+                cam->m_fPedBetweenCameraHeightOffset = pedZDist + 0.45f + 1.3f;
+            }
+        } else {
+            cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+        }
+    }
+
+    if (cam->m_bCollisionChecksOn && (mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM)) {
+        bool foundCar = false;
+        f32 highestCar = 0.0f;
+        f32 testDist = distOnGround + 1.25f;
+        if (cam->m_fDimensionOfHighestNearCar > 0.0f) {
+            testDist += 0.3f;
+        }
+
+        CEntity* hitEntity = NULL;
+        CColPoint colPoint;
+        const CVectorPad& targetPos = camTarget->GetPosition();
+        CVectorPad testBase = targetPos;
+        testBase.z -= 0.15f;
+
+        f32 cosAngle = FUN_0044a0e0(betaAngle);
+        f32 sinAngle = FUN_0044a2d0(betaAngle);
+        CVectorPad testPoint(testBase.x - testDist * cosAngle,
+                             testBase.y - testDist * sinAngle,
+                             testBase.z);
+        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+            hitEntity->IsVehicle()) {
+            foundCar = true;
+            highestCar = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
+                         CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
+        }
+
+        cosAngle = FUN_0044a0e0(betaAngle + kCarProbeAngle);
+        sinAngle = FUN_0044a2d0(betaAngle + kCarProbeAngle);
+        testPoint = CVectorPad(testBase.x - testDist * cosAngle,
+                               testBase.y - testDist * sinAngle,
+                               testBase.z);
+        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+            hitEntity->IsVehicle()) {
+            f32 height = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
+                         CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
+            if (foundCar) {
+                if (height > highestCar) {
+                    highestCar = height;
+                }
+            } else {
+                foundCar = true;
+                highestCar = height;
+            }
+        }
+
+        cosAngle = FUN_0044a0e0(betaAngle - kCarProbeAngle);
+        sinAngle = FUN_0044a2d0(betaAngle - kCarProbeAngle);
+        testPoint = CVectorPad(testBase.x - testDist * cosAngle,
+                               testBase.y - testDist * sinAngle,
+                               testBase.z);
+        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+            hitEntity->IsVehicle()) {
+            f32 height = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
+                         CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
+            if (foundCar) {
+                if (height > highestCar) {
+                    highestCar = height;
+                }
+            } else {
+                foundCar = true;
+                highestCar = height;
+            }
+        }
+
+        if (foundCar) {
+            cam->m_fDimensionOfHighestNearCar = highestCar + 0.1f;
+            if (mode == CCam::MODE_FIGHT_CAM) {
+                cam->m_fDimensionOfHighestNearCar += 0.75f;
+            }
+        } else {
+            cam->m_fDimensionOfHighestNearCar = 0.0f;
+        }
+    }
+
+    if (standingOnBoat) {
+        cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+        cam->m_fDimensionOfHighestNearCar = 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2ed0);
+#endif
 
 #ifdef NON_MATCHING
 // CCam::Process_LightHouse

@@ -107,9 +107,9 @@ struct CCam {
     f32 m_fCamBufferedHeight;              // 0xE8
     f32 m_fCamBufferedHeightSpeed;         // 0xEC
     u8 m_pad00F0[0x100 - 0xF0];
-    f32 m_fPedBetweenCameraHeightOffset;   // 0x100
+    f32 m_fDimensionOfHighestNearCar;      // 0x100
     f32 m_fFovSpeedOverOneFrame;           // 0x104
-    f32 m_fDimensionOfHighestNearCar;      // 0x108
+    f32 m_fPedBetweenCameraHeightOffset;   // 0x108
     u8 m_pad010C[0x110 - 0x10C];
     f32 m_fTargetBeta;                     // 0x110
     f32 m_fTimeElapsedFloat;               // 0x114
@@ -169,7 +169,8 @@ struct CCamera {
     f32 LODDistMultiplier;              // 0x7DC
     u8 m_pad07E0[0x7E8 - 0x7E0];
     f32 Orientation;                    // 0x7E8
-    u8 m_pad07EC[0x7F4 - 0x7EC];
+    f32 PedZoomIndicator;               // 0x7EC
+    u8 m_pad07F0[0x7F4 - 0x7F0];
     void* m_pRwCamera;                  // 0x7F4
     void* m_pTargetEntity;              // 0x7F8
     u8 m_pad07FC[0x810 - 0x7FC];
