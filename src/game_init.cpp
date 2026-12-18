@@ -7,6 +7,7 @@
 #include "CWorld.h"
 #include "misc_00408380.h"
 #include "CPlayerInfo.h"
+#include "CTimer.h"
 
 static inline f32 AbsF(f32 x) {
     f32 res;
@@ -59,6 +60,7 @@ extern "C" {
     s32 FUN_0010de78(void*, u8);
     void* FUN_0024a430(void);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
+    s32 FUN_0026f108(f32, f32, f32, f32*);
     void FUN_0010de00(void*, u8);
     void FUN_0010e258(void*, s32);
     void FUN_0010e2b8(void*, u8);
@@ -294,7 +296,99 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029f960);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029faf0);
 
+#ifdef NON_MATCHING
+void CCam::ProcessPedsDeadBaby(void) {
+    CEntity* targetEntity = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
+    CVectorPad targetCoors;
+
+    if (targetEntity->IsPed()) {
+        CPed* ped = static_cast<CPed*>(targetEntity);
+        if (ped->m_pRwObject != NULL) {
+            ped->m_pedIK.GetComponentPosition(targetCoors, 1);
+        } else {
+            targetCoors = targetEntity->GetPosition();
+        }
+    } else if (targetEntity->IsVehicle()) {
+        targetCoors = targetEntity->GetPosition();
+        CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[targetEntity->m_nModelIndex];
+        targetCoors.z += modelInfo->GetColModel()->m_boundBox.m_vecMax.z;
+    } else {
+        return;
+    }
+
+    CVectorPad camPos;
+
+    if (ResetStatics == 0) {
+        camPos = Source;
+
+        CVectorPad probe = camPos;
+        probe.z += 0.2f;
+        if (FUN_00197908(0.3f, &probe, TheCamera.m_pTargetEntity, 1, 1, 0, 1, 0, 1) == 0) {
+            camPos.z += CTimer::ms_fTimeStep * 0.04f;
+        }
+
+        CEntity* entity = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
+        CVectorPad right = CrossProduct(entity->GetForward(), CVectorPad(0.0f, 0.0f, 1.0f));
+        right.z = 0.0f;
+        right.Normalise();
+
+        f32 elapsed = (f32)(u32)(CTimer::m_snTimeInMilliseconds - TheCamera.m_uiTimeLastChange);
+        f32 waftScalar = (elapsed < 1000.0f ? elapsed : 1000.0f) *
+                         FUN_0044a2d0(elapsed * 0.0016666667f) * 0.001f;
+
+        CVectorPad waftPos;
+        waftPos.x = targetCoors.x + waftScalar * (right.x + right.x);
+        waftPos.y = targetCoors.y + waftScalar * (right.y + right.y);
+        waftPos.z = camPos.z;
+
+        CVectorPad waftFront = waftPos - camPos;
+        waftFront.Normalise();
+
+        Front = CVectorPad(0.0f, 0.0f, -1.0f);
+        Front.Normalise();
+
+        f32 angle = (elapsed * 0.0002f + elapsed * 0.0002f) * 3.1415927f;
+        f32 cosAngle = FUN_0044a0e0(angle);
+        f32 sinAngle = FUN_0044a2d0(angle);
+        right = CVectorPad(
+            cosAngle * right.x - sinAngle * right.y,
+            sinAngle * right.x + cosAngle * right.y,
+            right.z);
+
+        Up = CrossProduct(right, Front);
+        Up.Normalise();
+    } else {
+        TheCamera.m_uiTimeLastChange = CTimer::m_snTimeInMilliseconds;
+        camPos = targetCoors;
+        camPos.z += 2.0f;
+
+        f32 waterZ = 0.0f;
+        if (FUN_0026f108(targetCoors.x, targetCoors.y, camPos.z, &waterZ) != 0) {
+            if (camPos.z < waterZ + 1.5f) {
+                camPos.z = waterZ + 1.5f;
+            }
+        }
+
+        CEntity* entity = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
+        CVectorPad right = CrossProduct(entity->GetForward(), CVectorPad(0.0f, 0.0f, 1.0f));
+        right.z = 0.0f;
+        right.Normalise();
+
+        Front = targetCoors - camPos;
+        Front.Normalise();
+        Up = CrossProduct(right, Front);
+        Up.Normalise();
+        ResetStatics = 0;
+    }
+
+    Source = camPos;
+    CVectorPad origSource = Source;
+    FUN_00371a98(FOV, &TheCamera, &origSource, &targetCoors, &Source);
+    TheCamera.m_bMoveCamToAvoidGeom = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a1de0);
+#endif
 
 #ifdef NON_MATCHING
 // CCam::RotCamIfInFrontCar

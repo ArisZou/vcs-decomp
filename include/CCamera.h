@@ -147,6 +147,7 @@ struct CCam {
     void Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
+    void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
 };
 
 struct CCamera {
@@ -203,7 +204,8 @@ struct CCamera {
     s32 m_bWaitForInterpolToFinish;     // 0x8B8
     u8 m_pad08BC[0x8D0 - 0x8BC];
     u8 m_uiTransitionState;             // 0x8D0
-    u8 m_pad08D1[0x8D8 - 0x8D1];
+    u8 m_pad08D1[0x8D4 - 0x8D1];
+    u32 m_uiTimeLastChange;             // 0x8D4
     u32 m_uiTimeTransitionStart;        // 0x8D8
     u32 m_uiTransitionDuration;         // 0x8DC
     u32 m_uiTransitionDurationTargetCoors; // 0x8E0
