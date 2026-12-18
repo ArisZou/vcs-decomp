@@ -71,7 +71,8 @@ struct tHandlingData {
     f32 m_fDragMult;                // 0x98
     u8 m_pad9C[0x04];               // 0x9C..0x9F
     CVectorPad m_vecCentreOfMass;   // 0xA0..0xAF
-    u8 m_padB0[0x04];               // 0xB0..0xB3
+    u8 m_nPercentSubmerged;         // 0xB0
+    u8 m_padB1[0x03];               // 0xB1..0xB3
     f32 m_fBuoyancy;                // 0xB4
     u8 m_padB8[0x04];               // 0xB8..0xBB
     f32 m_fMass;                    // 0xBC
