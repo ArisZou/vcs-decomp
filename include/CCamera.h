@@ -93,7 +93,7 @@ struct CCam {
     CVectorPad m_vecUnk90;              // 0x90..0x9F
     s32 m_bCamLookingAtVector;          // 0xA0
     s32 m_bCollisionChecksOn;           // 0xA4
-    u8 m_pad00A8[0xAC - 0xA8];
+    s32 m_bFixingBeta;                  // 0xA8
     s32 ResetStatics;                   // 0xAC
     u8 m_pad00B0[0xB4 - 0xB0];
     u32 m_uiFinishTime;                 // 0xB4

@@ -46,6 +46,7 @@ extern "C" {
     extern CPlayerInfo D_004E4910[];
     extern CVectorPad D_006F4D00;
     void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
+    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**, s32, s32, s32, s32);
 
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
@@ -110,6 +111,14 @@ extern "C" {
     void FUN_002f7370(void);
     s32 FUN_0030c984(f32);
     void FUN_00311db8(cAudioManager*);
+    void* FUN_002852a8(s32);
+    s32 FUN_00285c20(void*);
+    s32 FUN_00285dd0(void*);
+    s32 FUN_00285940(void*);
+    s32 FUN_00285ab0(void*);
+    f32 FUN_00369178(f32);
+    void FUN_00371938(f32, f32, f32, f32*, f32*, s32);
+    f32 FUN_0044a648(f32, f32);
     u8 FUN_00377410(CCamera*);
     s32 FUN_003b5130(void*);
     u32 FUN_00408058(void);
@@ -273,7 +282,101 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029faf0);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a1de0);
 
+#ifdef NON_MATCHING
+// CCam::RotCamIfInFrontCar
+extern "C" s32 FUN_002a2868(f32 targetOrientation, CCam* cam, const CVectorPad* targetCoords) {
+    CPhysical* phys = static_cast<CPhysical*>(cam->CamTargetEntity);
+    f32 maxSpeed = 0.15f;
+    f32 acceleration = 0.007f;
+    bool movingForward = false;
+    const f32 maxDiffBeta = 2.7925268f; // DEGTORAD(160)
+
+    f32 forwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVectorPad(0.0f, 0.0f, 0.0f)));
+    if (forwardSpeed > 0.02f) {
+        movingForward = true;
+    }
+
+    if (phys->IsVehicle() && (phys->m_nModelIndex == 0x113 || phys->m_nModelIndex == -0x3e3)) {
+        maxSpeed = 0.1f;
+        acceleration = 0.003f;
+        CVectorPad speed = phys->GetSpeed(CVectorPad(0.0f, 0.0f, 0.0f));
+        speed.z = 0.0f;
+        if (50.0f * speed.Magnitude() > 3.13f) {
+            targetOrientation = FUN_0044a648(speed.y, speed.x);
+            if (targetOrientation < 0.0f) {
+                targetOrientation += 6.2831855f;
+            }
+        }
+    }
+
+    f32 dist = (cam->Source - *targetCoords).Magnitude2D();
+    f32 deltaBeta = FUN_00369178(targetOrientation - cam->Beta);
+    if (AbsF(deltaBeta) > 3.1415927f - maxDiffBeta &&
+        movingForward &&
+        TheCamera.m_uiTransitionState == 0) {
+        cam->m_bFixingBeta = 1;
+    }
+
+    if (FUN_00285c20(FUN_002852a8(0)) == 0) {
+        if (FUN_00285dd0(FUN_002852a8(0)) == 0) {
+            if (FUN_00285940(FUN_002852a8(0)) == 0) {
+                if (FUN_00285ab0(FUN_002852a8(0)) == 0) {
+                    if (cam->DirectionWasLooking != 3) {
+                        TheCamera.m_bCamDirectlyInFront = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    if (cam->m_bFixingBeta == 0 &&
+        TheCamera.m_bUseTransitionBeta == 0 &&
+        TheCamera.m_bCamDirectlyInFront == 0 &&
+        TheCamera.m_bCamDirectlyBehind == 0) {
+        return 0;
+    }
+
+    bool setBeta = false;
+    if (TheCamera.m_bCamDirectlyInFront == 1 ||
+        TheCamera.m_bCamDirectlyBehind == 1 ||
+        TheCamera.m_bUseTransitionBeta == 1) {
+        setBeta = (&TheCamera.Cams[TheCamera.ActiveCam] == cam);
+    }
+
+    if (cam->m_bFixingBeta != 0 || setBeta) {
+        FUN_00371938(targetOrientation, maxSpeed, acceleration, &cam->Beta, &cam->BetaSpeed, 1);
+
+        if (TheCamera.m_bCamDirectlyInFront == 1 &&
+            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
+            cam->Beta = targetOrientation;
+        }
+        if (TheCamera.m_bCamDirectlyBehind == 1 &&
+            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
+            cam->Beta = targetOrientation + 3.1415927f;
+        }
+        if (TheCamera.m_bUseTransitionBeta != 0 &&
+            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
+            cam->Beta = cam->m_fTransitionBeta;
+        }
+
+        f32 cosBeta = FUN_0044a0e0(cam->Beta);
+        f32 sinBeta = FUN_0044a2d0(cam->Beta);
+        cam->Source.x = targetCoords->x + dist * -cosBeta;
+        cam->Source.y = targetCoords->y + dist * -sinBeta;
+
+        deltaBeta = FUN_00369178(targetOrientation - cam->Beta);
+        if (AbsF(deltaBeta) < 0.03490659f) {
+            cam->m_bFixingBeta = 0;
+        }
+    }
+
+    TheCamera.m_bCamDirectlyBehind = 0;
+    TheCamera.m_bCamDirectlyInFront = 0;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2868);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1530,7 +1633,64 @@ extern "C" void FUN_002a7998(cAudioManager* self) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7998);
 #endif
 
+#ifdef NON_MATCHING
+// cAudioManager::UpdateReflections
+extern "C" void FUN_002a7cc8(cAudioManager* self) {
+    CVectorPad camPos;
+    CColPoint colPoint;
+    CEntity* hitEntity;
+
+    if ((self->m_FrameCounter & 7) == 0) {
+        camPos = TheCamera.GetPosition();
+        self->m_avecReflectionsPos[0] = camPos;
+        self->m_avecReflectionsPos[0].y += 50.0f;
+        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[0], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
+            self->m_afReflectionsDistances[0] = (colPoint.m_vecPosition - camPos).Magnitude();
+        } else {
+            self->m_afReflectionsDistances[0] = 50.0f;
+        }
+    } else if (((self->m_FrameCounter + 1) & 7) == 0) {
+        camPos = TheCamera.GetPosition();
+        self->m_avecReflectionsPos[1] = camPos;
+        self->m_avecReflectionsPos[1].y -= 50.0f;
+        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[1], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
+            self->m_afReflectionsDistances[1] = (colPoint.m_vecPosition - camPos).Magnitude();
+        } else {
+            self->m_afReflectionsDistances[1] = 50.0f;
+        }
+    } else if (((self->m_FrameCounter + 2) & 7) == 0) {
+        camPos = TheCamera.GetPosition();
+        self->m_avecReflectionsPos[2] = camPos;
+        self->m_avecReflectionsPos[2].x -= 50.0f;
+        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[2], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
+            self->m_afReflectionsDistances[2] = (colPoint.m_vecPosition - camPos).Magnitude();
+        } else {
+            self->m_afReflectionsDistances[2] = 50.0f;
+        }
+    } else if (((self->m_FrameCounter + 3) & 7) == 0) {
+        camPos = TheCamera.GetPosition();
+        self->m_avecReflectionsPos[3] = camPos;
+        self->m_avecReflectionsPos[3].x += 50.0f;
+        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[3], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
+            self->m_afReflectionsDistances[3] = (colPoint.m_vecPosition - camPos).Magnitude();
+        } else {
+            self->m_afReflectionsDistances[3] = 50.0f;
+        }
+    } else if (((self->m_FrameCounter + 4) & 7) == 0) {
+        camPos = TheCamera.GetPosition();
+        self->m_avecReflectionsPos[4] = camPos;
+        self->m_avecReflectionsPos[4].z += 50.0f;
+        if (CWorld::ProcessVerticalLine(self->m_avecReflectionsPos[4].z, &camPos, &colPoint,
+                                        &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
+            self->m_afReflectionsDistances[4] = colPoint.m_vecPosition.z - camPos.z;
+        } else {
+            self->m_afReflectionsDistances[4] = 50.0f;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7cc8);
+#endif
 
 #ifdef NON_MATCHING
 // cAudioManager::AddReleasingSounds
