@@ -13,6 +13,9 @@ extern "C" {
 
     void FUN_001344d0(void* self, s32 flags);
     void FUN_0018fa50(void* obj, s32 arg);
+    void* FUN_0019b478(u32 clump);
+    u8* FUN_0024e878(void* hierarchy);
+    s32 FUN_0024e880(void* hierarchy, s32 nodeId);
     void FUN_002abd80(void* obj, s8 r, s8 g, s8 b);
     void FUN_002abde8(void* obj, f32 b, f32 a, f32 c, f32 d);
     void FUN_002abea0(void* obj, f32 a, f32 b);
@@ -46,6 +49,9 @@ extern "C" {
     s32 FUN_00410a40(void* self, void* arg);
     void FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src);
     void* FUN_00479fd8(void* self, s32 count);
+    void FUN_00479ec8(void* self, void* value);
+    void FUN_0047a038(void* self, s32 count);
+    void FUN_0047a268(void* out, void* self, void* value);
     void FUN_0047a388(void* self, void* value);
     void FUN_0047a4f0(void* self, void* end, void* value, void* out);
     void FUN_0024e468(void* dst, f32 angle, const char* name, s32 flag);
@@ -77,13 +83,17 @@ extern "C" {
     extern u8* D_0048F050;
     extern u8 D_0051F420[];
     extern u8 D_0051F558[];
+    extern u8 D_004881C0[];
+    extern s32 D_00488178[];
     extern s32 D_00488190;
     extern const char D_004B46E8[];
     extern const char D_004B4708[];
     extern const char D_004B47B0[];
 
     s32 FUN_002edf98(f32 a, f32 b, void* c, void* d, void* e);
+    bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
+    void FUN_002eefe8(void* self, void* value, f32* out0, f32* out1);
     void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
     void FUN_0046ffb8(void);
 
@@ -321,9 +331,43 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5900);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002e5e88(int* key, s32 category, s64 flag) {
+    if (flag == 0 ||
+        ((u32)*key - *(u32*)(D_0051F420 + 0x0C)) < *(u32*)(D_0051F420 + 0x00)) {
+        u32 result[3];
+        FUN_0047a038(D_0051F558, *(s32*)(D_0051F558 + 0x18) + 1);
+        FUN_0047a268(result, D_0051F558, &key);
+        if (result[2] != 0) {
+            D_00488178[category] += 1;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5e88);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002e5f50(int key, s32 category) {
+    s32 bucketCount = (*(s32*)(D_0051F558 + 0x08) - *(s32*)(D_0051F558 + 0x04)) >> 2;
+    u32 bucket = (u32)key % (u32)bucketCount;
+    u8* node = *(u8**)(*(u32*)(D_0051F558 + 0x04) + bucket * 4);
+    while (node != NULL && *(s32*)(node + 0x04) != key) {
+        node = *(u8**)node;
+    }
+    if (node != NULL) {
+        u32 iterator[2];
+        iterator[0] = (u32)node;
+        iterator[1] = (u32)D_0051F558;
+        FUN_00479ec8(D_0051F558, iterator);
+        D_00488178[category] -= 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5f50);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -517,7 +561,41 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea700);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (branch layout/scheduling diff only)
+extern "C" CVector* FUN_002eaaf8(CVector* out, void* unused, s32 corner) {
+    switch (corner) {
+        case 0:
+            out->x = -1.2f;
+            out->y = -1.0f;
+            out->z = -0.5f;
+            break;
+        case 1:
+            out->x = 1.2f;
+            out->y = -1.0f;
+            out->z = -0.5f;
+            break;
+        case 2:
+            out->x = -1.2f;
+            out->y = 1.0f;
+            out->z = -0.5f;
+            break;
+        case 3:
+            out->x = 1.2f;
+            out->y = 1.0f;
+            out->z = -0.5f;
+            break;
+        default:
+            out->x = 0.0f;
+            out->y = 0.0f;
+            out->z = 0.0f;
+            break;
+    }
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eaaf8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eabb8);
 
@@ -647,7 +725,40 @@ extern "C" void FUN_002ec070(f32 x, f32 y, f32 z, u8* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec070);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (vector copy lowering/scheduling diff only)
+extern "C" void FUN_002ec0e0(u8* self) {
+    s32 bufferIdx = *(s32*)(self + 0x74);
+    u32 rowOffset = *(u32*)(self + 0x7C) * 0x20;
+    CVectorPad* a = (CVectorPad*)(*(u32*)(self + 0x04 + bufferIdx * 4) + rowOffset);
+    CVectorPad* b = (CVectorPad*)(*(u32*)(self + 0x0C + bufferIdx * 4) + rowOffset);
+    CVectorPad* c = NULL;
+    if (*(s32*)(self + 0x00) != 0) {
+        c = (CVectorPad*)(*(u32*)(self + 0x14 + bufferIdx * 4) + rowOffset);
+    }
+
+    u32 rowCount = *(u32*)(self + 0x78);
+    for (u32 i = 0; i < rowCount - 2; i++) {
+        a[0] = a[-1];
+        a[1] = a[2];
+        b[0] = b[-1];
+        b[1] = b[2];
+        if (*(s32*)(self + 0x00) != 0) {
+            c[0] = c[-1];
+            c[1] = c[2];
+        }
+
+        s32 stride = *(s32*)(self + 0x7C);
+        a += (stride + 1) * 2;
+        b += (stride + 1) * 2;
+        if (*(s32*)(self + 0x00) != 0) {
+            c += (stride + 1) * 2;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec0e0);
+#endif
 
 extern "C" void FUN_002ec1a8(u8* self, CVectorPad* a, CVectorPad* b) {
     __asm__("lq $2, 0(%0)\n\tsq $2, 0x40(%1)" : : "r"(a), "r"(self) : "$2", "memory");
@@ -812,17 +923,77 @@ extern "C" u8* FUN_002edca8(u8* self, s32 arg1) {
     return self;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (8-byte copy lowering/scheduling diff only)
+extern "C" void FUN_002edcd8(u8* self, CVector* outPos, s32 node) {
+    u8* ped = *(u8**)self;
+    if ((*(u64*)(ped + 0x48) & 0x0008000000000000ULL) == 0) {
+        u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
+        u8* frame = *(u8**)(ped + 0x2BC + node * 4);
+        s32 index = FUN_0024e880(hierarchy, *(s32*)(frame + 0x14));
+        u8* matrix = FUN_0024e878(hierarchy) + index * 0x40;
+        outPos->x = *(f32*)(matrix + 0x30);
+        outPos->y = *(f32*)(matrix + 0x34);
+        outPos->z = *(f32*)(matrix + 0x38);
+    } else {
+        outPos->x = *(f32*)(ped + 0x30);
+        outPos->y = *(f32*)(ped + 0x34);
+        outPos->z = *(f32*)(ped + 0x38);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edcd8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edda0);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edf98);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
+extern "C" bool FUN_002ee0c8(u8* self, CVector* target) {
+    CVector origin;
+    FUN_002edcd8(*(u8**)self + 0x330, &origin, 1);
+    f32 yaw = FUN_0044a648(origin.x - target->x, target->y - origin.y);
+
+    u8* ped = *(u8**)self;
+    f32 dx = *(f32*)(ped + 0x30) - target->x;
+    f32 dy = *(f32*)(ped + 0x34) - target->y;
+    f32 pitch = FUN_0044a648(origin.z - target->z, CVectorSqrt(dx * dx + dy * dy));
+    return FUN_002ee188(yaw, pitch, self);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee0c8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee188);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
+extern "C" bool FUN_002ee4c0(u8* self) {
+    bool result = false;
+    u8* aim = *(u8**)(*(u8**)self + 0x2C4);
+    if ((*aim & 2) == 0) {
+        f32 angle0;
+        f32 angle1;
+        FUN_002eefe8(self, aim, &angle0, &angle1);
+        result = FUN_002edf98(angle0, angle1, self, self + 0x04, D_004881C0) == 2;
+    } else {
+        *aim &= 0xFD;
+    }
+
+    FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C4), self + 0x04, 0);
+    if ((*(u32*)(self + 0x2C) & 2) == 0) {
+        FUN_002edf98(0.0f, 0.0f, self, self + 0x0C, D_004881D8);
+        if ((*(u32*)(self + 0x2C) & 2) == 0) {
+            FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C0), self + 0x0C, 0);
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee4c0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee5c8);
 
@@ -900,7 +1071,29 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef4c0);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EF5E0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_002ef5e8(u8* entries, CVector* pos) {
+    s32 count = *(s32*)entries;
+    s32 bestIdx = -1;
+    f32 bestDist = 60.0f;
+    for (s32 i = 0; i < count; i++) {
+        if (*(s32*)(D_0051F710 + 0x40 + i * 0x40) == 0) {
+            f32 dx = *(f32*)(entries + 0x10) - pos->x;
+            f32 dy = *(f32*)(entries + 0x14) - pos->y;
+            f32 dist = CVectorSqrt(dx * dx + dy * dy);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+            }
+        }
+        entries += 0x40;
+    }
+    return bestIdx;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef5e8);
+#endif
 
 #ifdef NON_MATCHING
 static inline f32 empire2_fabsf(f32 x) {
