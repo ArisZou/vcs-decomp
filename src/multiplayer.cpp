@@ -23,7 +23,14 @@ struct CUserDisplayCounterEntry {
     char m_aCounterBuffer[40];  // 0x20..0x47
     u8 m_pad48[4];              // 0x48..0x4B
     s32 m_bCounterProcessed;    // 0x4C..0x4F
-    u8 m_pad50[0x0C];           // 0x50..0x5B
+    u8 m_nColorR;               // 0x50
+    u8 m_nColorG;               // 0x51
+    u8 m_nColorB;               // 0x52
+    u8 m_pad53;                 // 0x53
+    u8 m_nBarColorR;            // 0x54
+    u8 m_nBarColorG;            // 0x55
+    u8 m_nBarColorB;            // 0x56
+    u8 m_pad57[5];              // 0x57..0x5B
 };
 
 struct CMultiplayerHudState {
@@ -173,6 +180,10 @@ extern u8 D_00488678;
 extern s32 D_00488760;
 extern s32 D_00488764;
 extern s32 D_0048876C;
+extern s32 D_00488770;
+extern u32 D_00488774;
+extern s32 D_00488778;
+extern u32 D_0048877C;
 extern s32 D_0048A038;
 extern s32 D_0048A2A0;
 extern s32 D_0048F04C;
@@ -222,6 +233,7 @@ extern u8 D_004FF1C8[];
 extern u8 D_004FF3C8[];
 extern CMultiplayerHudState D_0050AA18;
 extern CUserDisplayCounterEntry D_0050AA60[3];
+extern u8 D_0050AB74;
 extern intro_text_line D_0050D010[20];
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
@@ -526,6 +538,16 @@ void FUN_0039df08(s32, void*);
 void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
 void FUN_002f6e68(s32, u32);
 void FUN_002f6ee0(s32, u32);
+void FUN_002f72c8(s32, s32, u32, s32);
+void FUN_002f9ce8(void);
+void FUN_00317e80(void*, s32, s32, s32, s32, s32, s32);
+s32 FUN_00370b18(void);
+s32 FUN_00370b60(void);
+u32 FUN_00370b70(void);
+u32 FUN_00370b80(void);
+u32 FUN_00370b90(void);
+u32 FUN_00370ba0(void);
+s32 FUN_004605f0(const char*);
 void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
 void FUN_002fe7e0(CPed*, s32);
 void FUN_00317e20(void*, s32, s32);
@@ -1040,7 +1062,148 @@ void FUN_00320c08(CHud* hud) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320c08);
 #endif
+#ifdef NON_MATCHING
+// Draw/update the three multiplayer HUD counters and optional progress bars.
+void FUN_00320f28(CHud* hud) {
+    if (D_0050AB74 != 1) {
+        return;
+    }
+
+    for (s32 i = 0; i < 3; i++) {
+        CUserDisplayCounterEntry& counter = D_0050AA60[i];
+        if (counter.m_bCounterProcessed != 1) {
+            continue;
+        }
+
+        bool draw;
+        if ((D_004CD124 & 4) != 0) {
+            draw = true;
+        } else if (D_006EDEB0[i] == 0) {
+            draw = true;
+        } else {
+            draw = counter.m_aCounterText2[0] != 0;
+        }
+
+        if (draw) {
+            f32 rightOffset;
+            if (counter.m_nType == 0) {
+                char textBuf[400];
+                FUN_0031f368(hud);
+                FUN_001a7660((u8*)counter.m_aCounterBuffer, (u8*)textBuf);
+                FUN_003f4180(0);
+
+                CRGBA color;
+                FUN_00470e40(&color, counter.m_nColorR, counter.m_nColorG,
+                             counter.m_nColorB, hud->m_HudAlpha);
+                FUN_003f4020(&color);
+
+                f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
+                            + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
+                f32 height = FUN_003f4138();
+                CRect rect;
+                FUN_0017a818(0.0f, y, 456.0f, y + height, &rect);
+                FUN_003f4050(&rect);
+
+                CRect measureRect;
+                FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, &measureRect);
+                s32 width = FUN_003f4280(textBuf, 0, 0, &measureRect, 1);
+                rightOffset = (f32)(width + 4);
+                FUN_003f3d10(textBuf, 0, 0);
+            } else {
+                s16 progressValue = (s16)FUN_004605f0(counter.m_aCounterBuffer);
+                f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
+                            + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
+                f32 barTop = y + 1.0f;
+                f32 barBottom = barTop + 11.0f;
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+                rightOffset = widescreen ? 35.0f : 47.0f;
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 borderX = (FUN_002af658(D_0048F3D0) != 0) ? 425.0f : 413.0f;
+                CRect rect;
+                FUN_002bf1d8(&rect, borderX, barTop - 1.0f, 456.0f, barBottom + 1.0f);
+                CRGBA color;
+                FUN_003287d8(&color, 0, 0, 0, hud->m_HudAlpha);
+                FUN_003e0b10(&rect, &color, 1);
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 barX = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                FUN_002bf1d8(&rect, barX, barTop, 455.0f, barBottom);
+                FUN_003287d8(&color, counter.m_nBarColorR, counter.m_nBarColorG,
+                             counter.m_nBarColorB, hud->m_HudAlpha);
+                FUN_003e0b10(&rect, &color, 1);
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 fillX = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+                f32 progress = (f32)progressValue * 0.01f;
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 fillRight = (FUN_002af658(D_0048F3D0) != 0) ? 426.0f : 414.0f;
+
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                if (FUN_002af658(D_0048F3D0) == 0) {
+                    progress = progress * 41.0f;
+                } else {
+                    progress = progress * 29.0f;
+                }
+                FUN_002bf1d8(&rect, fillX, barTop, fillRight + progress, barBottom);
+                FUN_003287d8(&color, counter.m_nColorR, counter.m_nColorG,
+                             counter.m_nColorB, hud->m_HudAlpha);
+                FUN_003e0b10(&rect, &color, 1);
+            }
+
+            if (counter.m_aCounterText1[0] != 0) {
+                if (D_0048A2A0 == 0) {
+                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                }
+                s32 text = FUN_003fb1a8(D_0048A2A0, counter.m_aCounterText1);
+
+                FUN_0031f368(hud);
+                CRGBA color;
+                FUN_00470e40(&color, counter.m_nColorR, counter.m_nColorG,
+                             counter.m_nColorB, hud->m_HudAlpha);
+                FUN_003f4020(&color);
+
+                f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 0x1F
+                            + (u32)hud->m_nOnscreenLineCount * 0x14 + 100);
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 maxX = (FUN_002af658(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 x = 456.0f - rightOffset;
+                if (x > maxX) {
+                    x = maxX;
+                }
+                x = (f32)(s32)x;
+
+                f32 height = FUN_003f4138();
+                CRect rect;
+                FUN_0017a818(0.0f, y, x, y + height, &rect);
+                FUN_003f4050(&rect);
+                FUN_003f3d10((void*)text, 0, 0);
+            }
+        }
+
+        hud->m_nOnscreenLineCount++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320f28);
+#endif
 #ifdef NON_MATCHING
 void FUN_00321500(CHud* hud) {
     if (hud->m_aHudItems[8] != 0) {
@@ -4256,7 +4419,116 @@ void FUN_0032cd20(void) {
     }
 }
 
+#ifdef NON_MATCHING
+// Draw the rounded rectangular screen-overlay border with a tinted colour.
+void FUN_0032cd60(u32 color) {
+    s32 a = FUN_00370b18();
+    FUN_00370b18();
+    u32 width = FUN_00370b70();
+    u32 height = FUN_00370b80();
+    u32 psm = FUN_00370b90();
+    s32 e = FUN_00370b60();
+    u32 f = FUN_00370ba0();
+
+    FUN_002f72c8(0, e << 0xB, f, 1);
+
+    u32 tw = 0;
+    if (width > 1) {
+        for (tw = 1; (1u << tw) < width; tw++) {
+        }
+    }
+    u32 widthBlocks = width >> 5;
+    u32 th = 0;
+    if (height > 1) {
+        for (th = 1; (1u << th) < height; th++) {
+        }
+    }
+
+    FUN_002f6968(0, psm, width >> 6, tw, th, 0, (u32)(a << 0xB));
+    FUN_00317e80(D_006EDCA0, 1, 1, 0, width - 1, 0, height - 1);
+
+    s32 idx = D_00488308;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x50003;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x11C;
+    D_00488308 = idx + 2;
+
+    FUN_002f6e68(0, 0);
+    FUN_002f6ee0(0, 0);
+    FUN_002f7908();
+
+    s32 numStrips = (s32)widthBlocks + 1;
+    u8* gfxBase = D_00520F90;
+    u64* oldPtr = *(u64**)(gfxBase + 0x18);
+    u32 space = FUN_00478628(gfxBase);
+    u64* dst = NULL;
+    if ((u32)(numStrips * 0x60 + 0x20) <= space) {
+        *(u64**)(gfxBase + 0x18) = oldPtr + numStrips * 0xC + 4;
+        dst = oldPtr;
+    }
+
+    u32 headerCount = numStrips * 6 + 1;
+    *(u32*)((u8*)dst + 0xC) = headerCount | 0x51000000;
+    dst[0] = (u64)headerCount | 0x10000000ULL;
+    dst[2] = (u64)(u32)(numStrips * 6) | 0x1000000000008000ULL;
+    dst[3] = 0xE;
+    *(u32*)((u8*)dst + 8) = 0;
+
+    u32 r = (color & 0xFF) >> 1;
+    u32 g = ((color >> 8) & 0xFF) >> 1;
+    u32 b = ((color >> 16) & 0xFF) >> 1;
+    u64 packedColor = (u64)r | ((u64)g << 8) | ((u64)b << 16);
+
+    s32 centerY = 0x800 - (s32)(height >> 1);
+    u32 edgeX = (0x800 - (width >> 1)) * 0x10;
+    f32 v = (f32)D_00488778;
+    f32 vStep = (f32)D_00488770 / (f32)(width >> 5) + 512.0f;
+    u32 texBase = D_0048877C;
+    u64 texU = (u64)texBase;
+    u32 texV = texBase + height * 0x10 + D_00488774;
+
+    u64* p = dst + 4;
+    u32 i = 0;
+    do {
+        p[1] = 3;
+        i++;
+        p[4] = ((u64)(u32)(centerY * 0x10) << 16) | edgeX;
+        p[10] = ((u64)(u32)((centerY + (s32)height) * 0x10) << 16) | edgeX;
+        p[6] = ((u64)texV << 16) | (u64)(u32)(s32)v;
+        p[0] = (texU << 16) | (u64)(u32)(s32)v;
+        edgeX += 0x200;
+        p[3] = 1;
+        v = v + vStep;
+        p[2] = packedColor;
+        p[5] = 5;
+        p[7] = 3;
+        p[9] = 1;
+        p[8] = packedColor;
+        p[11] = 5;
+        p += 0xC;
+    } while (i <= widthBlocks);
+
+    FUN_002f7908();
+    FUN_002f9ce8();
+    FUN_002f72c8(0, e << 0xB, f, 0);
+
+    idx = D_00488308;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx].val = 0x50003;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 1].val = 0x15C;
+    D_00488308 = idx + 2;
+
+    FUN_002f6e68(0, 5);
+    FUN_002f6ee0(0, 1);
+    FUN_00317e20(D_006EDCA0, 0, 0);
+    FUN_002f7908();
+    FUN_002f9ce8();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd60);
+#endif
 #ifdef NON_MATCHING
 void FUN_0032d258(s32 param_1, s32 param_2, u32 width, s32 height,
                   s32 tw, s32 th, u32 psm, s32 unused) {
