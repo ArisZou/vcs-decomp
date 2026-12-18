@@ -1,8 +1,12 @@
 #include "common.h"
 #include "cAudioManager.h"
+#include "CCamera.h"
+#include "CPed.h"
 
 extern "C" {
     extern u32 D_004CD104;
+    extern u32 D_00488EB4;
+    extern u32 D_006F4D44;
     extern u8 D_004CDA08;
     extern u8 D_00487F90[];
     extern u8 D_00487FD0;
@@ -15,6 +19,8 @@ extern "C" {
     extern u8 func_003ABAA0[];
 
     s32 FUN_0010de78(void*, u8);
+    void* FUN_0024a430(void);
+    s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
     void FUN_0010de00(void*, u8);
     void FUN_0010e2b8(void*, u8);
     void FUN_0010e2c0(void*, u8);
@@ -28,6 +34,7 @@ extern "C" {
     void FUN_001b5b18(void*, u32);
     void FUN_002a5ea0(u32, u32);
     void FUN_002a5f78(void*);
+    void FUN_002a7658(void*, s32);
     void FUN_002a90c8(u32, u32);
     void FUN_002a9268(void*, u32*);
     u64 FUN_002a92c0(u64, void*);
@@ -60,7 +67,35 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a1de0);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2868);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_002a2e30(CCam* cam) {
+    if (!D_00488EB4) {
+        return 0;
+    }
+    if (cam->Mode == CCam::MODE_FOLLOWPED) {
+        return 1;
+    }
+    if (!D_006F4D44) {
+        return 0;
+    }
+    if (FUN_0024a430() == NULL) {
+        return 0;
+    }
+    if (((CPed*)FUN_0024a430())->m_nPedState == 0x37) {
+        return 0;
+    }
+    if (cam->Mode == CCam::MODE_TOPDOWN) {
+        return 0;
+    }
+    if ((void*)cam->CamTargetEntity != FUN_0024a430()) {
+        return 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2e30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2ed0);
 
@@ -88,7 +123,21 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4ec8);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A5588);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002a5590(CCam* cam, const CVector* targetPos) {
+    if (targetPos->z < -2.0f) {
+        return;
+    }
+    f32 waterLevel = -6000.0f;
+    if (FUN_0026ee50(cam->Source.x, cam->Source.y, cam->Source.z, &waterLevel, 0) != 0 &&
+        cam->Source.z < waterLevel + 0.5f) {
+        cam->Source.z = waterLevel + 0.5f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5590);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5620);
 
@@ -114,13 +163,65 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6538);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a65f8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002a66d0(cAudioManager* self, u8 soundId, const CVectorPad* pos, s32 owner) {
+    for (u32 i = 0; i < 10; i++) {
+        tAudioScriptQueueEntry& entry = self->m_aScriptSoundQueue[i];
+        if (entry.m_nExpireTime < D_004CD104) {
+            entry.m_nSoundId = soundId;
+            entry.m_vecPos.x = pos->x;
+            entry.m_vecPos.y = pos->y;
+            entry.m_vecPos.z = pos->z;
+            entry.m_vecPos.pad = pos->pad;
+            entry.m_nExpireTime = D_004CD104 + 0xfa;
+            entry.m_nOwner = owner;
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a66d0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6740);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002a67e8(cAudioManager* self, u32 soundId, u32 owner) {
+    for (u32 i = 0; i < 15; i++) {
+        tAudioScriptOneShotSlot& slot = self->m_aScriptOneShotSlots[i];
+        if (slot.m_nExpireTime < D_004CD104) {
+            slot.m_nExpireTime = D_004CD104 + 0xfa;
+            slot.m_nSoundId = soundId;
+            slot.m_nOwner = owner;
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a67e8);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_002a6838(cAudioManager* self, u32 soundId, u32 owner) {
+    u32 maskedSound = soundId & 0xff;
+    for (u32 i = 0; i < 15; i++) {
+        tAudioScriptOneShotSlot& slot = self->m_aScriptOneShotSlots[i];
+        if (slot.m_nSoundId == maskedSound && slot.m_nOwner == owner &&
+            D_004CD104 < slot.m_nExpireTime) {
+            return 1;
+        }
+        if (slot.m_nOwner == owner && D_004CD104 < slot.m_nExpireTime - 200) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6838);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a68c0);
 
@@ -186,7 +287,31 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6e18);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6ed0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" u32 FUN_002a7120(f32 maxDistance, f32 distance, void* self, u32 volume) {
+    volume &= 0xff;
+    if (maxDistance <= 0.0f) {
+        return 0;
+    }
+    f32 minDistance = maxDistance * 0.2f;
+    if (distance < minDistance) {
+        return volume;
+    }
+    f32 ratio = ((maxDistance - minDistance) - (distance - minDistance)) /
+                (maxDistance - minDistance);
+    if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
+    u32 result = (u32)(s32)(ratio * ratio * (f32)volume) & 0xff;
+    if (result > 0x7f) {
+        result = 0x7f;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7120);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a71c0);
 
@@ -275,8 +400,33 @@ extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_002a9030(cAudioManager* self, u32 sampleIndex, u8 bankIndex, u32 counter,
+                             u32 priority, u32 frequency, u8 volume, u32 framesToPlay,
+                             s32 centerPan) {
+    self->m_sQueueSample.m_nSampleIndex = sampleIndex;
+    self->m_sQueueSample.m_bReflections = 0;
+    self->m_sQueueSample.m_nLoopCount = 0;
+    self->m_sQueueSample.m_bIs2D = 0;
+    self->m_sQueueSample.m_bStatic = 0;
+    self->m_sQueueSample.m_nPan = 0;
+    self->m_sQueueSample.m_nBankIndex = bankIndex;
+    self->m_sQueueSample.m_nCounter = counter;
+    self->m_sQueueSample.m_nFrequency = frequency;
+    self->m_sQueueSample.m_nVolume = volume;
+    self->m_sQueueSample.m_nPriority = priority;
+    self->m_sQueueSample.m_nFramesToPlay = framesToPlay & 0xff;
+    FUN_002a7658((void*)D_00514A90, 0);
+    if (centerPan == 0) {
+        self->m_sQueueSample.m_nPan = 0x7f;
+        FUN_002a7658((void*)D_00514A90, 0);
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
+#endif
 
 extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
@@ -288,7 +438,39 @@ extern "C" void FUN_002a90f8(void) {
     FUN_002a90c8(1, 0xffff);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void* FUN_002a9118(void* self, u32 count) {
+    struct StreamInit {
+        u32 m_nCapacity;     // 0x00
+        u32 m_nField04;      // 0x04
+        u32 m_nField08;      // 0x08
+        u32 m_nField0C;      // 0x0C
+        u32 m_nField10;      // 0x10
+        u32 m_nIndexMask;    // 0x14
+    };
+    StreamInit* init = (StreamInit*)self;
+    u32 capacity = 0x40;
+    if (count < 0x41) {
+        capacity = count;
+    }
+    init->m_nCapacity = capacity;
+    u32 value = capacity - 1;
+    u32 bits = 0;
+    while (value != 0) {
+        value >>= 1;
+        bits++;
+    }
+    init->m_nField0C = 0;
+    init->m_nIndexMask = (1u << ((bits + 2) & 0x1f)) - 1;
+    init->m_nField10 = 0;
+    init->m_nField04 = 0;
+    init->m_nField08 = 0;
+    return init;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9118);
+#endif
 
 extern "C" void FUN_002a9180(void* param_1, u32 param_2) {
     if (param_2 & 1) {

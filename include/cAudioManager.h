@@ -95,6 +95,22 @@ struct cPoliceRadioQueue {
     }
 }; // 0xF4 bytes
 
+struct tAudioScriptQueueEntry {
+    s32 m_nOwner;                 // 0x00
+    u8 m_pad04[0x0C];             // 0x04..0x0F
+    CVectorPad m_vecPos;          // 0x10..0x1F
+    u8 m_nSoundId;                // 0x20
+    u8 m_pad21[3];                // 0x21..0x23
+    u32 m_nExpireTime;            // 0x24
+    u8 m_pad28[0x08];             // 0x28..0x2F
+}; // 0x30 bytes
+
+struct tAudioScriptOneShotSlot {
+    u32 m_nOwner;                 // 0x00
+    u32 m_nSoundId;               // 0x04
+    u32 m_nExpireTime;            // 0x08
+}; // 0x0C bytes
+
 struct cAudioManager {
     u8 m_bIsInitialised;          // 0x00
     u8 m_bIsSurround;             // 0x01
@@ -118,6 +134,9 @@ struct cAudioManager {
     u32 m_anRandomTable[5];       // 0x78F0
     u32 m_pad7904;                // 0x7904
     u32 m_FrameCounter;           // 0x7908
+    u8 m_pad790C[0x14];           // 0x790C..0x791F
+    tAudioScriptQueueEntry m_aScriptSoundQueue[10];   // 0x7920..0x7AFF
+    tAudioScriptOneShotSlot m_aScriptOneShotSlots[15]; // 0x7B00..0x7BB3
 
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
