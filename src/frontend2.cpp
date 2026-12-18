@@ -8,10 +8,12 @@
 #include "CModelInfo.h"
 
 struct FrontendEffect {
-    u8 m_pad00[0x04];        // 0x00
+    u16 m_nUnk00;            // 0x00
+    u16 m_nUnk02;            // 0x02
     u32 m_nFlags04;          // 0x04
     void** m_pVtable08;      // 0x08
-    u8 m_pad0C[0x08];        // 0x0C..0x13
+    u32 m_nUnk0C;            // 0x0C
+    u32 m_nUnk10;            // 0x10
     CEntity* m_pEntity;      // 0x14
     u8 m_pad18[0x04];        // 0x18..0x1B
     void* m_pField1C;        // 0x1C
@@ -22,6 +24,35 @@ struct FrontendEffect {
         u64 m_nFlags50;      // 0x50
         f32 m_fRadius50;     // 0x50
     };
+};
+
+struct FrontendColLine {
+    u8 m_pad00[0x40];         // 0x00..0x3F
+    u64 m_nFlags40;           // 0x40..0x47
+    u8 m_pad48[0x08];         // 0x48..0x4F
+    FrontendEffect* m_pStart; // 0x50
+    FrontendEffect* m_pEnd;   // 0x54
+    f32 m_fLength58;          // 0x58
+    u8 m_pad5C[0x14];         // 0x5C..0x6F
+    union {
+        u64 m_nFlags70;       // 0x70
+        f32 m_fRadius70;      // 0x70
+    };
+};
+
+struct FrontendTarget {
+    u16 m_nHandle0;           // 0x00
+    u16 m_nHandle1;           // 0x02
+    u16 m_nHandle2;           // 0x04
+    u8 m_pad06[0x15];         // 0x06..0x1A
+    u8 m_nScale1B;            // 0x1B
+    u8 m_pad1C[0x08];         // 0x1C..0x23
+    u32 m_nFlags24;           // 0x24
+};
+
+struct FrontendCheckState {
+    FrontendTarget* m_pTarget; // 0x00
+    u32 m_nState;              // 0x04
 };
 
 struct FrontendColorPair {
@@ -54,6 +85,17 @@ extern u8 D_004BDCA8[];
 extern u8 D_004BDCB8[];
 extern u8 D_004BDCC8[];
 extern u8 D_004BDCD8[];
+extern u8 D_004BDD10[];
+extern u8 D_004BDD90[];
+extern u8 D_004BDDA0[];
+extern u8 D_004BDDB0[];
+extern u8 D_004BDDC0[];
+extern u8 D_004BDDD0[];
+extern u8 D_004BDDD8[];
+extern u8 D_004BDDF8[];
+extern u8 D_004BDE08[];
+extern u8 D_004BDE48[];
+extern u8 D_004BDE68[];
 extern CCarGenerator D_00749168[];
 extern u8 D_00491718[];
 extern u8 D_00491E78[];
@@ -61,11 +103,17 @@ extern void* D_004860E0;
 extern FrontendColorPair D_004BDBB0[5];
 
 struct FrontendPage {
-    u8 m_pad00[0x2C];
+    FXString m_sName;                    // 0x00..0x0F
+    u32 m_anUnk10[3];                    // 0x10..0x1B
+    FXString m_sSubName;                 // 0x1C..0x2B
     CFrontendWidget** m_ppChildrenBegin; // 0x2C
     CFrontendWidget** m_ppChildrenEnd;   // 0x30
-    u8 m_pad34[0x08];
+    u8 m_pad34[0x04];                    // 0x34..0x37
+    CFrontendWidget** m_ppChildrenCap;   // 0x38
     CFrontendWidget* m_pFocusedItem;     // 0x3C
+    u8 m_pad40[0x04];                    // 0x40..0x43
+    s32 m_nUnk44;                        // 0x44
+    u8 m_pad48[0x04];                    // 0x48..0x4B
 };
 
 void FUN_003cfae0(void* self);
@@ -103,6 +151,20 @@ void FUN_003d9418(CCarGenerator* gen);
 void FUN_003d9430(CCarGenerator* gen);
 void FUN_00121fa0(void* a, void* b, u8 c, u8 d, s32 e);
 void* FUN_003ce150(void* self, void* arg);
+s32 FUN_003ce550(void* self, const char* path);
+void FUN_0036d480(void* ent, void** refPtr);
+s32 FUN_0045f378(char* buf, const char* fmt, ...);
+void* FUN_004769a0();
+s32 FUN_002206f0(const char* path);
+void FUN_00220710(s32 fp);
+void* FUN_00396bc0(f32 radius, void* colLine);
+f32 FUN_00396e00(void* colLine);
+f32 FUN_0017bac8(void* target, void* self);
+s32 FUN_0017ace8(void* target, void* entity);
+s32 FUN_0017ad48(void* target, void* entity);
+s32 FUN_0017ad90(void* target, void* entity);
+s32 FUN_0017b800(void* target);
+void FUN_0040d740(void* a, void* b, void* c);
 void FUN_003a60c8(void* self, f32 heading);
 void FUN_00126110(void* self);
 void FUN_001ef918(void* ent, s32 a);
@@ -115,6 +177,10 @@ s32 FUN_003b5758(void* a, s32* out);
 void FUN_003cf570(CMenuWidget* self, s32 value);
 void FUN_0046fcf0(void* ptr, u32 size);
 void FUN_002bd1a8(void* ptr);
+void* FUN_0046fc98(u32 size);
+void* FUN_002bd148(s32 size);
+void* FUN_0045cebc(void* dst, const void* src, s32 size);
+void FUN_003cf8a8(FrontendEffect* self);
 void FUN_00471070(FXString* out, const char* str, void* allocTmp);
 s32 FUN_00254738(void* self, s32 carHandle, void* script);
 void FUN_00122f08(void* self, void* arg);
@@ -191,7 +257,54 @@ void FUN_003cc4d8(void* self, void* arg) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc4d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+s32 FUN_003cc580(void* self, void* arg, u8 index, u32* masks) {
+    (void)self;
+    u8* entry = (u8*)FUN_001244a0(arg, index);
+    if (entry[0xD] == 0) {
+        return 1;
+    }
+    for (u32 i = 0; i < entry[0xD]; i++) {
+        u8* item = *(u8**)(entry + 0x08) + i * 4;
+        if (item[0] < 0x15) {
+            continue;
+        }
+        u32 bit = 1U << (item[0] & 0x1F);
+        u32 status = 1;
+        if (masks[0] & bit) {
+            status = 2;
+        } else if (masks[1] & bit) {
+            status = 5;
+        } else if ((masks[2] & bit) == 0) {
+            status = 0;
+        }
+        switch (item[1]) {
+        case 0:
+            return status == 1;
+        case 1:
+            return status == 3;
+        case 2:
+            return status == 5;
+        case 3:
+            return status == 7;
+        case 4:
+            return status == 1 || status == 5;
+        case 5:
+            return status == 0;
+        case 6:
+            return (status >> 2) ^ 1;
+        case 7:
+            return status == 7 || status == 5;
+        default:
+            break;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc580);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc6d0);
 
@@ -355,11 +468,156 @@ void FUN_003cd950() {
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD970);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+FrontendPage* FUN_003cd978(FrontendPage* self, const char* name) {
+    u8 allocTmp1[16];
+    u8 allocTmp2[16];
+    char path[1024];
+    FUN_00471070(&self->m_sName, (const char*)D_004BDD10, allocTmp1);
+    self->m_anUnk10[0] = 0;
+    self->m_anUnk10[1] = 0;
+    self->m_anUnk10[2] = 0;
+    FUN_00471070(&self->m_sSubName, (const char*)D_004BDD10, allocTmp2);
+    self->m_ppChildrenBegin = NULL;
+    self->m_ppChildrenEnd = NULL;
+    self->m_ppChildrenCap = NULL;
+    self->m_pFocusedItem = NULL;
+    self->m_nUnk44 = 6;
+
+    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    const char* langDir;
+    switch (language) {
+    case 0:
+        langDir = (const char*)D_004BDD90;
+        break;
+    case 1:
+        langDir = (const char*)D_004BDDA0;
+        break;
+    case 2:
+        langDir = (const char*)D_004BDDB0;
+        break;
+    case 3:
+        langDir = (const char*)D_004BDDC0;
+        break;
+    case 4:
+        langDir = (const char*)D_004BDDD0;
+        break;
+    default:
+        langDir = (const char*)D_004BDD10;
+        break;
+    }
+    FUN_0045f378(path, (const char*)D_004BDDD8, (const char*)D_004BDDF8, langDir, name);
+    s32 fp = FUN_002206f0(path);
+    if (fp == 0) {
+        FUN_0045f378(path, (const char*)D_004BDE08, (const char*)D_004BDDF8, name);
+    } else {
+        FUN_00220710(fp);
+    }
+    FUN_003ce550(self, path);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd978);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+FrontendPage* FUN_003cdae0(FrontendPage* self, const char* name, const char* subName) {
+    u8 allocTmp1[16];
+    u8 allocTmp2[16];
+    char path[1024];
+    FUN_00471070(&self->m_sName, (const char*)D_004BDD10, allocTmp1);
+    self->m_anUnk10[0] = 0;
+    self->m_anUnk10[1] = 0;
+    self->m_anUnk10[2] = 0;
+    FUN_00471070(&self->m_sSubName, (const char*)D_004BDD10, allocTmp2);
+    self->m_ppChildrenBegin = NULL;
+    self->m_ppChildrenEnd = NULL;
+    self->m_ppChildrenCap = NULL;
+    self->m_pFocusedItem = NULL;
+    self->m_nUnk44 = 6;
+
+    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    const char* langDir;
+    switch (language) {
+    case 0:
+        langDir = (const char*)D_004BDD90;
+        break;
+    case 1:
+        langDir = (const char*)D_004BDDA0;
+        break;
+    case 2:
+        langDir = (const char*)D_004BDDB0;
+        break;
+    case 3:
+        langDir = (const char*)D_004BDDC0;
+        break;
+    case 4:
+        langDir = (const char*)D_004BDDD0;
+        break;
+    default:
+        langDir = (const char*)D_004BDD10;
+        break;
+    }
+    FUN_0045f378(path, (const char*)D_004BDE48, (const char*)D_004BDDF8, langDir, name, subName);
+    s32 fp = FUN_002206f0(path);
+    if (fp == 0) {
+        FUN_0045f378(path, (const char*)D_004BDE68, (const char*)D_004BDDF8, name, subName);
+    } else {
+        FUN_00220710(fp);
+    }
+    FUN_003ce550(self, path);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdae0);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003cdc58(FrontendPage* page, u32 flags) {
+    u32 count = (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
+    for (u32 i = 0; i < count; i++) {
+        CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+        if (widget != NULL) {
+            ((void (*)(CFrontendWidget*, s32))widget->m_vtable[4])(widget, 3);
+        }
+    }
+    page->m_ppChildrenEnd = page->m_ppChildrenBegin;
+    page->m_pFocusedItem = NULL;
+
+    if (page->m_ppChildrenBegin != NULL) {
+        u32 size = (u32)((u8*)page->m_ppChildrenCap - (u8*)page->m_ppChildrenBegin) & ~3U;
+        if (size < 0x101) {
+            FUN_0046fcf0(page->m_ppChildrenBegin, size);
+        } else {
+            FUN_002bd1a8(page->m_ppChildrenBegin);
+        }
+    }
+    if (page->m_sSubName.m_pBegin != NULL) {
+        u32 size = (u32)(page->m_sSubName.m_pCap - page->m_sSubName.m_pBegin);
+        if (size < 0x101) {
+            FUN_0046fcf0(page->m_sSubName.m_pBegin, size);
+        } else {
+            FUN_002bd1a8(page->m_sSubName.m_pBegin);
+        }
+    }
+    if (page->m_sName.m_pBegin != NULL) {
+        u32 size = (u32)(page->m_sName.m_pCap - page->m_sName.m_pBegin);
+        if (size < 0x101) {
+            FUN_0046fcf0(page->m_sName.m_pBegin, size);
+        } else {
+            FUN_002bd1a8(page->m_sName.m_pBegin);
+        }
+    }
+    if (flags & 1) {
+        FUN_002bd1a8(page);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdc58);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -556,7 +814,58 @@ void FUN_003ce370(u8* self, u32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce370);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003ce3d8(FrontendPage* self, u32 value) {
+    u32* vec = (u32*)((u8*)self + 0x2C);
+    u32* finish = (u32*)vec[1];
+    if (finish != (u32*)vec[3]) {
+        if (finish != NULL) {
+            *finish = value;
+        }
+        vec[1] = (u32)(finish + 1);
+        return;
+    }
+
+    u32 count = ((u32)finish - vec[0]) >> 2;
+    u32 newCount = count + (count != 0 ? count : 1);
+    u32 bytes = newCount * 4;
+    u32* newBuf;
+    if (bytes == 0) {
+        newBuf = NULL;
+    } else if (bytes < 0x101) {
+        newBuf = (u32*)FUN_0046fc98(bytes);
+    } else {
+        newBuf = (u32*)FUN_002bd148(bytes);
+    }
+    u32* oldBegin = (u32*)vec[0];
+    u32* newFinish;
+    if (finish == oldBegin) {
+        newFinish = newBuf;
+    } else {
+        u32 oldBytes = (u32)finish - (u32)oldBegin;
+        u32* res = (u32*)FUN_0045cebc(newBuf, oldBegin, oldBytes);
+        newFinish = (u32*)((u8*)res + oldBytes);
+    }
+    *newFinish = value;
+    newFinish++;
+
+    if (oldBegin != NULL) {
+        u32 oldCap = vec[3];
+        u32 oldSize = ((u32)((u8*)oldCap - (u8*)oldBegin) >> 2) << 2;
+        if (oldSize < 0x101) {
+            FUN_0046fcf0(oldBegin, oldSize);
+        } else {
+            FUN_002bd1a8(oldBegin);
+        }
+    }
+    vec[0] = (u32)newBuf;
+    vec[3] = (u32)newBuf + bytes;
+    vec[1] = (u32)newFinish;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce3d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce550);
 
@@ -615,7 +924,32 @@ u8* FUN_003cf618(u8* self) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf618);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+FrontendEffect* FUN_003cf700(FrontendEffect* self, CEntity* entity) {
+    self->m_nFlags04 = (self->m_nFlags04 & 0xFFFFFEC0U) | 0xC0U;
+    self->m_nUnk02 = 0xFFFF;
+    self->m_pVtable08 = (void**)D_00491718;
+    self->m_nFlags50 = (self->m_nFlags50 & 0xFFFFFEEBFFFFFFFFULL) | 0x300000000ULL;
+    self->m_nUnk00 = 0xFFFF;
+    self->m_nUnk0C = 0;
+    self->m_nUnk10 = 0;
+    self->m_pEntity = NULL;
+    self->m_pField1C = NULL;
+    if (entity != NULL) {
+        ((void (*)(FrontendEffect*))self->m_pVtable08[0x20 / 4])(self);
+        self->m_pEntity = entity;
+        FUN_003cf8a8(self);
+        if (self->m_pEntity != NULL) {
+            FUN_0036d480(self->m_pEntity, (void**)&self->m_pEntity);
+        }
+    }
+    FUN_003cf8a8(self);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf700);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CF838);
 
@@ -748,7 +1082,52 @@ void func_003D00D0(void*, void*, u32* out) {
     out[1] = 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003d00d8(FrontendEffect* self, FrontendColLine* colLine, FrontendCheckState* state) {
+    void** vtbl = *(void***)((u8*)self + 8);
+    ((void (*)(FrontendEffect*))vtbl[0x14 / 4])(self);
+
+    if ((((u8)colLine->m_pEnd->m_nFlags04) >> 6) == 1) {
+        void* hit = FUN_00396bc0(colLine->m_fRadius70, colLine);
+        if ((*(u64*)((u8*)hit + 0x40) & 0x100000000ULL) == 0) {
+            state->m_nState = 1;
+            colLine->m_pStart->m_nFlags04 &= ~2U;
+            return;
+        }
+    }
+    if (state->m_nState < 2) {
+        return;
+    }
+    f32 lineLength = FUN_00396e00(colLine);
+    f32 targetDistance = FUN_0017bac8(state->m_pTarget, self);
+    if (lineLength < targetDistance) {
+        if (FUN_0017ad90(state->m_pTarget, colLine->m_pEnd) != 0 &&
+            FUN_0017ad48(state->m_pTarget, colLine->m_pStart) != 0) {
+            state->m_nState = 4;
+            return;
+        }
+        if (FUN_0017b800(state->m_pTarget) != 0) {
+            if (FUN_0017ad48(state->m_pTarget, self) == 0) {
+                return;
+            }
+            state->m_nState = 1;
+            return;
+        }
+    }
+    if (FUN_0017ad90(state->m_pTarget, colLine->m_pEnd) == 0) {
+        if (((state->m_pTarget->m_nFlags24 >> 5) & 0xF) != 0 &&
+            FUN_0017ace8(state->m_pTarget, self) != 0) {
+            state->m_nState = 0;
+        }
+        FUN_0040d740(self, colLine, state);
+    } else {
+        state->m_nState = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d00d8);
+#endif
 
 u64 func_003D0258() {
     return 0;
@@ -983,7 +1362,25 @@ u64 FUN_003d1370(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1370);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d1490(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 8, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    bool inArea = veh->IsWithinArea(params[1].f, params[2].f, params[3].f,
+                                    params[4].f, params[5].f, params[6].f);
+    script->UpdateCompareFlag(inArea);
+    if (params[7].i != 0) {
+        FUN_0025a810(params[1].f, params[2].f, params[4].f, params[5].f,
+                     (params[3].f + params[6].f) * 0.5f,
+                     (s32)((u8*)script + script->m_nIp));
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1490);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
