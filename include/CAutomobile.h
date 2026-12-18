@@ -257,7 +257,8 @@ public:
     u8 m_aColIndices2[4];           // 0x228..0x22B
     u8 m_pad22C[0x02];              // 0x22C..0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
-    u8 m_pad230[0x03];              // 0x230..0x232
+    u8 m_pad230[0x02];              // 0x230..0x231
+    u8 m_nUnk232;                   // 0x232
     u8 m_nGettingInDoorFlags;       // 0x233
     u8 m_pad234;                    // 0x234
     union {
