@@ -79,9 +79,22 @@ extern s32 D_004CD118;
 extern s32 D_004CD11C;
 extern u32 D_004CD980[];
 
+extern void** D_0048D36C;
+extern const char D_00499A30[];
+extern const char D_00499A40[];
+extern const char D_00499A70[];
+extern const char D_00499A78[];
+extern const char D_00499A80[];
 extern const char D_00499A98[];
+extern const char D_00499AE8[];
+extern const char D_00499B08[];
+extern const char D_00499B18[];
+extern const char D_00499B20[];
 extern const char D_00499B58[];
+extern const char D_00499B60[];
+extern const char D_00499B90[];
 extern const char D_00499BC8[];
+extern const char D_00499BD0[];
 extern const char D_00499C10[];
 extern const char D_00499C20[];
 extern const char D_00499C28[];
@@ -90,10 +103,24 @@ extern const char D_00499C40[];
 extern const char D_00499C50[];
 extern const char D_00499C60[];
 extern const char D_00499C70[];
+extern const char D_00499CA8[];
+extern const char D_00499D10[];
+extern const char D_00499D30[];
+extern const char D_00499D40[];
+extern const char D_00499D70[];
+extern const char D_00499E20[];
+extern const char D_00499E28[];
+extern const char D_00499E38[];
+extern const char D_00499E48[];
+extern const char D_00499E58[];
+extern const char D_00499E60[];
+extern u8 D_00499F60[];
 void FUN_0019a1c8(void*, s32);
 void FUN_0019a178(void*, s32, s32);
 s32 FUN_0019a3e8(void*, s32, const char*);
 s32 FUN_00109aa8(void*, s32, s32);
+s32 FUN_00109a20(void*, s32);
+f32 FUN_00109b90(void*, s32);
 void FUN_00109e80(void*, f32);
 void FUN_0010a148(void*, s32);
 s32 FUN_0010a300(void*, s32);
@@ -128,7 +155,9 @@ s32 FUN_00109de0(void*, s32);
 void* FUN_00109da0(void*, s32);
 s32 FUN_00109a78(void*, s32);
 s32 FUN_0010a520(void*, s32);
+s32 FUN_0010a5a8(void*, s32);
 void FUN_0010a8c0(void*, s32);
+void* FUN_0010a980(void*, u32);
 void FUN_0010a228(void*, s32, s32);
 void FUN_00109f28(void*, const char*);
 void FUN_00109e68(void*);
@@ -153,9 +182,16 @@ s32 FUN_0019a890(void*, s32);
 void FUN_0019a128(void*, s32, const char*);
 void FUN_00199e30(void*, s32);
 s32 FUN_002dc048(void*, s32, void*);
+void FUN_002dc5d0(void*, const char*, void*);
 s32 FUN_00109610(void*, s32);
 s32 FUN_00334e70(void*, s32);
 s32 FUN_0010ff20(void*, void*, s32);
+void FUN_0045e3e0(const char*, void*);
+u64 FUN_00461aa8(const char*, char**, s32);
+f32 FUN_00443ae8(s64);
+const char* FUN_0010fae8(void*);
+const char* FUN_0010fb58(void*, const char*);
+void FUN_0010fbe0(void*);
 
 extern const char D_00499BD8[];
 extern const char D_00499BE0[];
@@ -1943,9 +1979,69 @@ void FUN_0010ea50(void) {
  * Stock Lua 5.0 lbaselib.c (0x0010ea70 .. 0x00110498) - skipped per AGENTS.md
  * ================================================================ */
 
+#ifdef NON_MATCHING
+// luaB_print
+s32 FUN_0010ea70(void* L) {
+    s32 n = FUN_00109770(L);
+    FUN_00109f28(L, D_00499A30);
+    FUN_0010a190(L, -0x2711);
+    for (s32 i = 1; i <= n; i++) {
+        FUN_00109928(L, -1);
+        FUN_00109928(L, i);
+        FUN_0010a620(L, 1, 1);
+        const char* s = FUN_00109c38(L, -1);
+        if (s == NULL)
+            return FUN_00199ea8(L, D_00499A40);
+        if (i > 1)
+            FUN_0045e3e0(D_00499A70, D_0048D36C[2]);
+        FUN_0045e3e0(s, D_0048D36C[2]);
+        FUN_00109788(L, -2);
+    }
+    FUN_0045e3e0(D_00499A78, D_0048D36C[2]);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ea70);
+#endif
+#ifdef NON_MATCHING
+// luaB_tonumber
+s32 FUN_0010ebb8(void* L) {
+    s32 base = (s32)FUN_0019a390(L, 2, 10.0f);
+    if (base == 10) {
+        FUN_0019a1c8(L, 1);
+        if (FUN_00109a20(L, 1) != 0) {
+            FUN_00109e80(L, FUN_00109b90(L, 1));
+            return 1;
+        }
+    } else {
+        const char* s1 = FUN_0019a218(L, 1, NULL);
+        char* s2;
+        if (base < 2 || base > 36)
+            FUN_00199ca0(L, 2, D_00499A80);
+        u64 n = FUN_00461aa8(s1, &s2, base);
+        if (s1 != s2) {
+            while (D_004CB271[(u8)*s2] & 8)
+                s2++;
+            if (*s2 == '\0') {
+                f32 value;
+                if ((s64)n < 0) {
+                    value = FUN_00443ae8((s64)((n >> 1) | (n & 1)));
+                    value += value;
+                } else {
+                    value = FUN_00443ae8((s64)n);
+                }
+                FUN_00109e80(L, value);
+                return 1;
+            }
+        }
+    }
+    FUN_00109e68(L);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ebb8);
+#endif
 #ifdef NON_MATCHING
 // luaB_tonumber
 void FUN_0010ed30(void* L) {
@@ -1991,7 +2087,26 @@ s32 FUN_0010ee38(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ee38);
 #endif
+#ifdef NON_MATCHING
+// getfunc
+void FUN_0010eee0(void* L) {
+    if (FUN_00109970(L, 1) == 6) {
+        FUN_00109928(L, 1);
+    } else {
+        u8 debugInfo[96];
+        s32 level = (s32)FUN_0019a390(L, 1, 1.0f);
+        if (level < 0)
+            FUN_00199ca0(L, 1, D_00499AE8);
+        if (FUN_002dc048(L, level, debugInfo) == 0)
+            FUN_00199ca0(L, 1, D_00499B08);
+        FUN_002dc5d0(L, D_00499B18, debugInfo);
+        if (FUN_00109970(L, -1) == 0)
+            FUN_00199ea8(L, D_00499B20, level);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010eee0);
+#endif
 #ifdef NON_MATCHING
 s32 FUN_0010efc8(void* L) {
     FUN_0010a398(L, -1);
@@ -2013,7 +2128,27 @@ s32 FUN_0010f020(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f020);
 #endif
+#ifdef NON_MATCHING
+// luaB_setfenv
+s32 FUN_0010f068(void* L) {
+    FUN_0019a178(L, 2, 5);
+    FUN_0010eee0(L);
+    if (FUN_0010efc8(L) != 0) {
+        FUN_00199ea8(L, D_00499B60);
+    } else {
+        FUN_00109788(L, -3);
+    }
+    FUN_00109928(L, 2);
+    if (FUN_00109a20(L, 1) != 0 && FUN_00109b90(L, 1) == 0.0f) {
+        FUN_001098d8(L, -0x2711);
+    } else if (FUN_0010a5a8(L, -2) == 0) {
+        FUN_00199ea8(L, D_00499B90);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f068);
+#endif
 #ifdef NON_MATCHING
 s32 FUN_0010f148(void* L) {
     FUN_0019a1c8(L, 1);
@@ -2100,7 +2235,26 @@ s32 FUN_0010f380(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f380);
 #endif
+#ifdef NON_MATCHING
+// luaB_ipairs
+s32 FUN_0010f3e8(void* L) {
+    f32 i = FUN_00109b90(L, 2);
+    FUN_0019a178(L, 1, 5);
+    if (i == 0.0f && FUN_00109970(L, 2) == -1) {
+        FUN_00109ea0(L, D_00499BD0, 6);
+        FUN_0010a1e0(L, -0x2711);
+        FUN_00109928(L, 1);
+        FUN_00109e80(L, 0.0f);
+        return 3;
+    }
+    i += 1.0f;
+    FUN_00109e80(L, i);
+    FUN_0010a228(L, 1, (s32)i);
+    return (FUN_00109970(L, -1) == 0) ? 0 : 2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f3e8);
+#endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 FUN_0010f4e0(void* L, s32 status) {
@@ -2246,7 +2400,35 @@ s32 FUN_0010f858(void* param_1) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f858);
 #endif
+#ifdef NON_MATCHING
+// luaB_newproxy
+s32 FUN_0010f9e0(void* L) {
+    FUN_00109788(L, 1);
+    FUN_0010a980(L, 0);
+    if (FUN_00109be8(L, 1) == 0)
+        return 1;
+    if (FUN_00109970(L, 1) == 1) {
+        FUN_0010a288(L);
+        FUN_00109928(L, -1);
+        FUN_0010a148(L, 1);
+        FUN_0010a448(L, -0x2712);
+    } else {
+        s32 validproxy = 0;
+        if (FUN_0010a300(L, 1) != 0) {
+            FUN_0010a1e0(L, -0x2712);
+            validproxy = FUN_00109be8(L, -1);
+            FUN_00109788(L, -2);
+        }
+        if (validproxy == 0)
+            FUN_00199ca0(L, 1, D_00499CA8);
+        FUN_0010a300(L, 1);
+    }
+    FUN_0010a520(L, 2);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f9e0);
+#endif
 #ifdef NON_MATCHING
 // getpath
 const char* FUN_0010fae8(void* L) {
@@ -2298,7 +2480,68 @@ void FUN_0010fbe0(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fbe0);
 #endif
+#ifdef NON_MATCHING
+// luaB_require
+s32 FUN_0010fc98(void* L) {
+    (void)FUN_0019a218(L, 1, NULL);
+    FUN_00109788(L, 1);
+    FUN_00109f28(L, D_00499D08);
+    FUN_0010a190(L, -0x2711);
+    if (FUN_00109970(L, 2) != 5)
+        return FUN_00199ea8(L, D_00499D10);
+
+    const char* path = FUN_0010fae8(L);
+    FUN_00109928(L, 1);
+    FUN_0010a1e0(L, 2);
+    if (FUN_00109be8(L, -1) != 0)
+        return 1;
+
+    s32 status = 2; // LUA_ERRFILE
+    while (status == 2) {
+        FUN_00109788(L, 3);
+        path = FUN_0010fb58(L, path);
+        if (path == NULL)
+            break;
+        FUN_0010fbe0(L);
+        const char* filename = FUN_00109c38(L, -1);
+        status = FUN_0019ada8(L, filename);
+    }
+
+    if (status == 0) {
+        FUN_00109f28(L, D_00499D30);
+        FUN_0010a190(L, -0x2711);
+        FUN_00109860(L, -2);
+        FUN_00109928(L, 1);
+        FUN_00109f28(L, D_00499D30);
+        FUN_00109860(L, -2);
+        FUN_0010a400(L, -0x2711);
+        FUN_0010a620(L, 0, 1);
+        FUN_00109860(L, -2);
+        FUN_00109f28(L, D_00499D30);
+        FUN_00109860(L, -2);
+        FUN_0010a400(L, -0x2711);
+        if (FUN_00109970(L, -1) == 0) {
+            FUN_0010a148(L, 1);
+            FUN_001098d8(L, -2);
+        }
+        FUN_00109928(L, 1);
+        FUN_00109928(L, -2);
+        FUN_0010a448(L, 2);
+        return 1;
+    }
+
+    if (status == 2) {
+        const char* name = FUN_00109c38(L, 1);
+        const char* currentPath = FUN_0010fae8(L);
+        return FUN_00199ea8(L, D_00499D40, name, currentPath);
+    }
+    const char* name = FUN_00109c38(L, 1);
+    const char* err = FUN_00109c38(L, -1);
+    return FUN_00199ea8(L, D_00499D70, name, err);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010fc98);
+#endif
 #ifdef NON_MATCHING
 // auxresume
 s32 FUN_0010ff20(void* L, void* NL, s32 nargs) {
@@ -2410,7 +2653,29 @@ s32 FUN_00110238(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110238);
 #endif
+#ifdef NON_MATCHING
+// base_open
+void FUN_00110300(void* L) {
+    FUN_00109ea0(L, D_00499E20, 2);
+    FUN_00109928(L, -0x2711);
+    FUN_0019a4f8(L, NULL, D_00499F60, 0);
+    FUN_00109ea0(L, D_00499E28, 8);
+    FUN_00109ea0(L, D_00499E38, 9);
+    FUN_0010a448(L, -3);
+    FUN_00109ea0(L, D_00499E48, 8);
+    FUN_0010a288(L);
+    FUN_00109928(L, -1);
+    FUN_0010a520(L, -2);
+    FUN_00109ea0(L, D_00499E58, 6);
+    FUN_00109ea0(L, D_00499E60, 1);
+    FUN_0010a448(L, -3);
+    FUN_0010a068(L, (void*)FUN_0010f9e0, 1);
+    FUN_0010a448(L, -3);
+    FUN_0010a448(L, -1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_00110300);
+#endif
 #ifdef NON_MATCHING
 // luaopen_base
 s32 FUN_00110420(void* L) {
