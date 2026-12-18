@@ -103,7 +103,9 @@ public:
     u8 m_pad2B0[0x58];          // 0x2B0..0x307
     s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
-    u8 m_pad310[0x20];          // 0x310..0x32F
+    u8 m_pad310[0x08];          // 0x310..0x317
+    CVectorPad m_vecAnimMoveDelta; // 0x318..0x327
+    u8 m_pad328[0x08];          // 0x328..0x32F
     CPedIK m_pedIK;             // 0x330..0x343
     u8 m_pad344[0x480 - 0x344]; // 0x344..0x47F
     CVehicle* m_pMyVehicle;     // 0x480

@@ -51,7 +51,9 @@ enum eVehicleAppearance {
 struct tHandlingData {
     u8 m_pad00[0x54];               // 0x00..0x53
     f32 m_fMaxCruiseVelocity;       // 0x54
-    u8 m_pad58[0x08];               // 0x58..0x5F
+    u8 m_pad58[0x05];               // 0x58..0x5C
+    s8 m_nEngineType;               // 0x5D
+    u8 m_pad5E[0x02];               // 0x5E..0x5F
     f32 m_fBrakeDeceleration;       // 0x60
     f32 m_fBrakeBias;               // 0x64
     f32 m_fSteeringLock;            // 0x68
@@ -69,14 +71,24 @@ struct tHandlingData {
     f32 m_fDragMult;                // 0x98
     u8 m_pad9C[0x04];               // 0x9C..0x9F
     CVectorPad m_vecCentreOfMass;   // 0xA0..0xAF
-    u8 m_padB0[0x14];               // 0xB0..0xC3
+    u8 m_padB0[0x04];               // 0xB0..0xB3
+    f32 m_fBuoyancy;                // 0xB4
+    u8 m_padB8[0x04];               // 0xB8..0xBB
+    f32 m_fMass;                    // 0xBC
+    f32 m_fTurnMass;                // 0xC0
     f32 m_fTractionMultiplier;      // 0xC4
     f32 m_fCollisionDamageMultiplier; // 0xC8
     u32 m_nHandlingFlags;           // 0xCC..0xCF
     union {
         u32 m_nModelFlags;          // 0xD0..0xD3
         struct {
-            u8 m_padFlags0_6 : 7;   // 0xD0 bits 0..6
+            u8 m_bIsVan : 1;        // 0xD0 bit 0
+            u8 m_bIsBus : 1;        // 0xD0 bit 1
+            u8 m_bLowVehicle : 1;   // 0xD0 bit 2
+            u8 m_bIsBig : 1;        // 0xD0 bit 3
+            u8 m_bRevBonnet : 1;    // 0xD0 bit 4
+            u8 m_bHangingBoot : 1;  // 0xD0 bit 5
+            u8 m_bTailgateBoot : 1; // 0xD0 bit 6
             u8 m_bNoSwingBoot : 1;  // 0xD0 bit 7
             u8 m_bNoDoors : 1;      // 0xD1 bit 0
         };
@@ -100,6 +112,10 @@ struct CDamageManager {
     u8 m_pad19[7];            // 0x19..0x1F (0x3C9..0x3CF)
 
     s32 GetDoorStatus(s32 door) __asm__("FUN_003f4818");
+    s32 GetLightStatus(s32 light) __asm__("FUN_003f4730");
+    s32 GetPanelStatus(s32 panel) __asm__("FUN_003f4778");
+    u8 GetEngineStatus(void) __asm__("FUN_003f4848");
+    void SetEngineStatus(s32 status) __asm__("FUN_003f4828");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
     void FuckCarCompletely(void) __asm__("FUN_003f4af8");
 }; // 0x20 bytes
@@ -115,6 +131,13 @@ struct CDoor {
     u8 m_nAxis;               // 0x29
     u8 m_nDoorState;          // 0x2A
     u8 m_pad2B[5];            // 0x2B..0x2F
+
+    inline void Init(f32 minAngle, f32 maxAngle, u8 dirn, u8 axis) {
+        m_fClosedAngle = minAngle;
+        m_fOpenAngle = maxAngle;
+        m_nDirn = dirn;
+        m_nAxis = axis;
+    }
 }; // 0x30 bytes (verified: loop stride 0x30 * 6 = 0x120)
 
 struct CAutoPilot {
@@ -190,7 +213,11 @@ public:
         struct {
             u64 m_nFlags260Pad0_44 : 45;
             u64 m_bUnk45 : 1;        // 0x260 bit 45
-            u64 m_nFlags260Pad46_51 : 6;
+            u64 m_nFlags260Pad46_47 : 2;
+            u64 m_bIsVan : 1;        // 0x260 bit 48
+            u64 m_bIsBus : 1;        // 0x260 bit 49
+            u64 m_bIsBig : 1;        // 0x260 bit 50
+            u64 m_bLowVehicle : 1;   // 0x260 bit 51
             u64 m_bComedyControls : 1; // 0x260 bit 52
             u64 m_nFlags260Pad53_61 : 9;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
@@ -228,7 +255,9 @@ public:
     f32 m_fMapObjectHeightAhead;    // 0x298..0x29B
     f32 m_fMapObjectHeightBehind;   // 0x29C..0x29F
     s32 m_nCreatedBy;               // 0x2A0
-    u8 m_pad2A4[0x0C];              // 0x2A4..0x2AF
+    u8 m_pad2A4[0x04];              // 0x2A4..0x2A7
+    CEntity* m_pLastDamageEntity;   // 0x2A8..0x2AB
+    u8 m_pad2AC[0x04];              // 0x2AC..0x2AF
     s16 m_nBombTimer;               // 0x2B0..0x2B1
     u8 m_pad2B2[0x02];              // 0x2B2..0x2B3
     s32 m_nCarHornTimer;            // 0x2B4..0x2B7
@@ -317,14 +346,20 @@ public:
     u32 m_nUnk750;                  // 0x750
     f32 m_fGasPedalAudio;           // 0x754
     f32 m_aRandom[6];               // 0x758..0x76F
-    u32 m_nUnk770;                  // 0x770
+    union {
+        u32 m_nUnk770;              // 0x770
+        f32 m_fFireBlowUpTimer;     // 0x770
+    };
     union {
         u32 m_aUnk774[4];           // 0x774..0x783
         CEntity* m_aGroundPhysical[4]; // 0x774..0x783
     };
     u8 m_pad784[0x0C];              // 0x784..0x78F
     CVectorPad m_aGroundOffset[4];  // 0x790..0x7CF
-    u32 m_nUnk7D0;                  // 0x7D0
+    union {
+        u32 m_nUnk7D0;              // 0x7D0
+        CEntity* m_pSetOnFireEntity; // 0x7D0
+    };
     f32 m_fUnk7D4;                  // 0x7D4
     f32 m_fUnk7D8;                  // 0x7D8
     f32 m_fUnk7DC;                  // 0x7DC

@@ -43,7 +43,9 @@ public:
     f32 m_fDamageImpulse;                       // 0x10C
     f32 m_fBuoyancy;                            // 0x110 (init -1.0f in ctor!)
     u8 m_pad114[0x0C];                          // 0x114..0x11F
-    CVectorPad m_vecCentreOfMass;               // 0x120
+    CVectorPad m_vecCentreOfMass;               // 0x120 (damage normal on VCS vehicles)
+    inline CVectorPad& DamageNormal() { return m_vecCentreOfMass; }
+    inline const CVectorPad& DamageNormal() const { return m_vecCentreOfMass; }
     union {
         u64 m_nPhysicalFlags2;                  // 0x130?
         struct {
