@@ -144,7 +144,8 @@ struct cAudioManager {
     u8 pad14[0x1C];               // 0x14..0x2F
     tSound m_sQueueSample;        // 0x30..0x8F
     u8 m_nActiveQueue;            // 0x90
-    u8 pad91[0x1BCF];
+    u8 pad91[0x0F];               // 0x91..0x9F
+    tSound m_aRequestedQueue[2][0x25]; // 0xA0..0x1C5F
     u8 m_aRequestedOrderList[2][0x25]; // 0x1C60
     u8 m_nRequestedCount[2];      // 0x1CAA
     u8 pad1CAC[0x04];             // 0x1CAC..0x1CAF
@@ -155,7 +156,8 @@ struct cAudioManager {
     u8 pad652C[0x68];             // 0x652C..0x6593
     s32 m_anScriptObjectEntityIndices[40]; // 0x6594..0x6633
     s32 m_nScriptObjectEntityTotal; // 0x6634
-    u8 pad6638[0x6E08 - 0x6638];
+    u8 m_bUnk6638;                // 0x6638
+    u8 pad6639[0x6E08 - 0x6639];
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF

@@ -132,7 +132,8 @@ struct CCam {
     CVectorPad m_cvecCamFixedModeVector;      // 0x1B0..0x1BF
     CVectorPad m_cvecCamFixedModeSource;      // 0x1C0..0x1CF
     CVectorPad m_cvecCamFixedModeUpOffSet;    // 0x1D0..0x1DF
-    u8 m_pad01E0[0x270 - 0x1E0];
+    CVectorPad m_vecLastAboveWaterCamPosition; // 0x1E0..0x1EF
+    u8 m_pad01F0[0x270 - 0x1F0];
 
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
