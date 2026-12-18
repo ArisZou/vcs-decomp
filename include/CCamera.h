@@ -79,7 +79,9 @@ struct CCam {
     u8 m_pad0008[0x10 - 0x08];
     CVectorPad Front;                   // 0x10..0x1F
     CVectorPad Source;                  // 0x20..0x2F
-    u8 m_pad0030[0x50 - 0x30];
+    CVectorPad m_vecSmoothedTarget;     // 0x30..0x3F
+    s32 m_bResetTarget;                 // 0x40
+    u8 m_pad0044[0x50 - 0x44];          // 0x44..0x4F
     CVectorPad SourceBeforeLookBehind;  // 0x50..0x5F
     CVectorPad Up;                      // 0x60..0x6F
     CEntity* CamTargetEntity;           // 0x70
@@ -95,7 +97,7 @@ struct CCam {
     s32 m_bCollisionChecksOn;           // 0xA4
     s32 m_bFixingBeta;                  // 0xA8
     s32 ResetStatics;                   // 0xAC
-    u8 m_pad00B0[0xB4 - 0xB0];
+    s32 m_nUnkB0;                       // 0xB0
     u32 m_uiFinishTime;                 // 0xB4
     s32 m_iDoCollisionCheckEveryNumOfFrames; // 0xB8
     s32 m_iFrameNumWereAt;              // 0xBC
@@ -229,7 +231,10 @@ struct CCamera {
     f32 m_fPositionAlongSpline;         // 0x938
     u8 m_pad093C[0x944 - 0x93C];
     f32 m_fStartingFOVForInterPol;      // 0x944
-    u8 m_pad0948[0x960 - 0x948];
+    u8 m_pad0948[0x950 - 0x948];        // 0x948..0x94F
+    f32 m_f3rdPersonCHairMultX;         // 0x950
+    f32 m_f3rdPersonCHairMultY;         // 0x954
+    u8 m_pad0958[0x960 - 0x958];        // 0x958..0x95F
     CVectorPad m_PreviousCameraPosition; // 0x960..0x96F
     u8 m_pad0970[0x980 - 0x970];
     CVectorPad m_vecFixedModeVector;    // 0x980..0x98F
