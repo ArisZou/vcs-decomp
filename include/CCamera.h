@@ -6,6 +6,7 @@
 #include "CVector.h"
 
 class CEntity;
+struct CGarage;
 
 struct CMBlur {
     s32 m_nUnk00;                       // 0x00
@@ -108,7 +109,10 @@ struct CCam {
     f32 m_fBufferedTargetOrientationSpeed; // 0xE4
     f32 m_fCamBufferedHeight;              // 0xE8
     f32 m_fCamBufferedHeightSpeed;         // 0xEC
-    u8 m_pad00F0[0x100 - 0xF0];
+    f32 m_fCloseInPedHeightOffset;         // 0xF0
+    f32 m_fCloseInPedHeightOffsetSpeed;    // 0xF4
+    f32 m_fCloseInCarHeightOffset;         // 0xF8
+    f32 m_fCloseInCarHeightOffsetSpeed;    // 0xFC
     f32 m_fDimensionOfHighestNearCar;      // 0x100
     f32 m_fFovSpeedOverOneFrame;           // 0x104
     f32 m_fPedBetweenCameraHeightOffset;   // 0x108
@@ -167,7 +171,7 @@ struct CCamera {
     u8 m_pad0051[0x54 - 0x51];
     f32 m_fAvoidTheGeometryProbsTimer;  // 0x54
     s32 m_bCamDirectlyInFront;          // 0x58
-    u8 m_pad005C[0x60 - 0x5C];
+    s32 m_bFreezePedZoomSwitch;         // 0x5C
     s32 m_bCameraJustRestored;          // 0x60
     u8 m_pad0064[0x70 - 0x64];
     CCam Cams[3];                       // 0x70..0x7BF
@@ -176,17 +180,24 @@ struct CCamera {
     f32 CarZoomIndicator;               // 0x7C8
     u8 m_pad07CC[0x7D0 - 0x7CC];       // 0x7CC..0x7CF
     f32 GenerationDistMultiplier;       // 0x7D0
-    u8 m_pad07D4[0x7DC - 0x7D4];
+    s32 m_bInATunnelAndABigVehicle;     // 0x7D4
+    s32 m_bJustJumpedOutOf1stPersonBecauseOfTarget; // 0x7D8
     f32 LODDistMultiplier;              // 0x7DC
-    u8 m_pad07E0[0x7E8 - 0x7E0];
+    s32 m_bObbeCinematicCarCamOn;       // 0x7E0
+    s32 m_bObbeCinematicPedCamOn;       // 0x7E4
     f32 Orientation;                    // 0x7E8
     f32 PedZoomIndicator;               // 0x7EC
-    u8 m_pad07F0[0x7F4 - 0x7F0];
+    s16 m_PlayerWeaponMode_Mode;        // 0x7F0
+    u8 m_pad07F2[0x7F4 - 0x7F2];
     void* m_pRwCamera;                  // 0x7F4
     void* m_pTargetEntity;              // 0x7F8
-    u8 m_pad07FC[0x810 - 0x7FC];
+    CGarage* pToGarageWeAreIn;          // 0x7FC
+    CGarage* pToGarageWeAreInForHackAvoidFirstPerson; // 0x800
+    u8 m_pad0804[0x810 - 0x804];
     CVectorPad m_RealPreviousCameraPosition; // 0x810..0x81F
-    u8 m_pad0820[0x840 - 0x820];
+    s32 m_bRestoreByJumpCut;            // 0x820
+    f32 m_fWideScreenReductionAmount;   // 0x824
+    u8 m_pad0828[0x840 - 0x828];
     s32 WhoIsInControlOfTheCamera;      // 0x840
     s32 m_WideScreenOn;                 // 0x844
     u8 m_pad0848[0x84C - 0x848];
@@ -194,7 +205,10 @@ struct CCamera {
     u8 m_pad0850[0x858 - 0x850];
     s32 m_bCamDirectlyBehind;           // 0x858
     s32 m_bCutsceneFinished;            // 0x85C
-    u8 m_pad0860[0x874 - 0x860];
+    s32 m_bCullZoneChecksOn;            // 0x860
+    s32 m_bFirstPersonBeingUsed;        // 0x864
+    s32 m_bIdleOn;                      // 0x868
+    u8 m_pad086C[0x874 - 0x86C];
     s32 m_bPlayerIsInGarage;            // 0x874
     s32 m_bPlayerWasOnBike;             // 0x878
     s32 m_bJustCameOutOfGarage;         // 0x87C
@@ -205,16 +219,21 @@ struct CCamera {
     s32 m_bLookingAtVector;             // 0x88C
     s32 m_bMoveCamToAvoidGeom;          // 0x890
     s32 m_bUseNearClipScript;           // 0x894
-    u8 m_pad0898[0x89C - 0x898];
+    s32 m_bStartInterScript;            // 0x898
     u8 m_bStartingSpline;               // 0x89C
     u8 m_pad089D[0x8A0 - 0x89D];
     s32 m_bTargetJustBeenOnTrain;       // 0x8A0
     s32 m_bTargetJustCameOffTrain;      // 0x8A4
-    u8 m_pad08A8[0x8AC - 0x8A8];
+    s32 m_bUseSpecialFovTrain;          // 0x8A8
     s32 m_bUseTransitionBeta;           // 0x8AC
-    u8 m_pad08B0[0x8B8 - 0x8B0];
+    s32 m_bUseScriptZoomValuePed;       // 0x8B0
+    s32 m_bUseScriptZoomValueCar;       // 0x8B4
     s32 m_bWaitForInterpolToFinish;     // 0x8B8
-    u8 m_pad08BC[0x8D0 - 0x8BC];
+    s32 m_bWantsToSwitchWidescreenOff;  // 0x8BC
+    s32 m_bEnable1rstPersonCamCntrlsScript; // 0x8C0
+    s32 m_bAllow1rstPersonWeaponsCamera; // 0x8C4
+    s32 m_bFailedCullZoneTestPreviously; // 0x8C8
+    u8 m_pad08CC[0x8D0 - 0x8CC];
     u8 m_uiTransitionState;             // 0x8D0
     u8 m_pad08D1[0x8D4 - 0x8D1];
     u32 m_uiTimeLastChange;             // 0x8D4
@@ -223,7 +242,9 @@ struct CCamera {
     u32 m_uiTransitionDurationTargetCoors; // 0x8E0
     s32 m_iWorkOutSpeedThisNumFrames;   // 0x8E4
     s32 m_iNumFramesSoFar;              // 0x8E8
-    u8 m_pad08EC[0x8F8 - 0x8EC];       // 0x8EC..0x8F7
+    u8 m_pad08EC[0x8F0 - 0x8EC];       // 0x8EC..0x8EF
+    s32 m_iZoneCullFrameNumWereAt;      // 0x8F0
+    f32 CarZoomValue;                   // 0x8F4
     f32 CarZoomValueSmooth;             // 0x8F8
     f32 DistanceToWater;                // 0x8FC
     f32 m_fAlphaDuringInterPol;         // 0x900
@@ -235,7 +256,7 @@ struct CCamera {
     f32 m_PedOrientForBehindOrInFront;  // 0x918
     f32 m_CameraAverageSpeed;           // 0x91C
     f32 m_CameraSpeedSoFar;             // 0x920
-    u8 m_pad0924[0x928 - 0x924];
+    f32 m_fCarZoomValueScript;          // 0x924
     f32 m_fNearClipScript;              // 0x928
     f32 m_fPedZoomValue;                // 0x92C
     f32 m_fPedZoomValueScript;          // 0x930
@@ -246,9 +267,11 @@ struct CCamera {
     u8 m_pad0948[0x950 - 0x948];        // 0x948..0x94F
     f32 m_f3rdPersonCHairMultX;         // 0x950
     f32 m_f3rdPersonCHairMultY;         // 0x954
-    u8 m_pad0958[0x960 - 0x958];        // 0x958..0x95F
+    s16 m_PlayerMode_Mode;              // 0x958
+    u16 m_pad095A;                      // 0x95A
+    u8 m_pad095C[0x960 - 0x95C];        // 0x95C..0x95F
     CVectorPad m_PreviousCameraPosition; // 0x960..0x96F
-    u8 m_pad0970[0x980 - 0x970];
+    CVectorPad m_cvecAimingTargetCoors; // 0x970..0x97F
     CVectorPad m_vecFixedModeVector;    // 0x980..0x98F
     CVectorPad m_vecFixedModeSource;    // 0x990..0x99F
     CVectorPad m_vecFixedModeUpOffSet;  // 0x9A0..0x9AF
@@ -268,7 +291,8 @@ struct CCamera {
     CVectorPad UpDuringInter;                   // 0xA80..0xA8F
     f32* m_arrPathArray[4];                      // 0xA90..0xA9F
     CMatrix m_cameraMatrix;                     // 0xAA0..0xADF
-    u8 m_pad0AE0[0xAFC - 0xAE0];                // 0xAE0..0xAFB
+    u8 m_pad0AE0[0xAF8 - 0xAE0];                // 0xAE0..0xAF7
+    s32 m_bGarageFixedCamPositionSet;           // 0xAF8
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
     s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
@@ -280,7 +304,11 @@ struct CCamera {
     f32 m_fScriptPercentageInterToStopMoving;   // 0xBBC
     f32 m_fScriptPercentageInterToCatchUp;      // 0xBC0
     u32 m_fScriptTimeForInterPolation;          // 0xBC4
-    u8 m_pad0BC8[0xBD8 - 0xBC8];
+    u8 m_pad0BC8[0xBD0 - 0xBC8];
+    s16 m_iModeToGoTo;                          // 0xBD0
+    s16 m_nFadeDirection;                       // 0xBD2
+    s16 m_iTypeOfSwitch;                        // 0xBD4
+    u8 m_pad0BD6[0xBD8 - 0xBD6];
     CMBlur m_Blur;                              // 0xBD8..0xC0F
 
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }

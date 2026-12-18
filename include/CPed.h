@@ -209,7 +209,7 @@ public:
     f32 m_fAreaMaxX;            // 0x8BC
     f32 m_fAreaMaxY;            // 0x8C0
     s32 m_nPedState;            // 0x8C4..0x8C7
-    u8 m_pad8C8[0x04];          // 0x8C8..0x8CB
+    s32 m_nLastPedState;        // 0x8C8..0x8CB
     s32 m_nWaitState;           // 0x8CC..0x8CF
     u32 m_nWaitTimer;           // 0x8D0..0x8D3
     s32 m_nMoveState;           // 0x8D4..0x8D7
