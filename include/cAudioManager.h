@@ -58,7 +58,12 @@ struct tSound {
     u8 m_nPan;                    // 0x42 (0x72)
     u8 m_pad43;                   // 0x43 (0x73)
     u32 m_nFramesToPlay;          // 0x44 (0x74)
-    u8 m_pad48[0x18];             // 0x48..0x5F (0x78..0x8F)
+    u8 m_bIsBeingPlayed;          // 0x48 (0x78)
+    u8 m_bIsPlayingFinished;      // 0x49 (0x79)
+    u8 m_pad4A[2];                // 0x4A..0x4B (0x7A..0x7B)
+    u32 m_nFinalPriority;         // 0x4C (0x7C)
+    s8 m_nVolumeChange;           // 0x50 (0x80)
+    u8 m_pad51[0x0F];             // 0x51..0x5F (0x81..0x8F)
 }; // 0x60 bytes
 
 struct cAudioScriptObject {
@@ -111,28 +116,55 @@ struct tAudioScriptOneShotSlot {
     u32 m_nExpireTime;            // 0x08
 }; // 0x0C bytes
 
+struct tAudioEntity {
+    s32 m_nType;                  // 0x00
+    void* m_pEntity;              // 0x04
+    u8 m_bIsUsed;                 // 0x08
+    u8 m_bStatus;                 // 0x09
+    s16 m_awAudioEvent[4];        // 0x0A..0x11
+    u8 m_pad12[2];                // 0x12..0x13
+    u8 m_pad14[0x20];             // 0x14..0x33
+    u8 m_AudioEvents;             // 0x34
+    u8 m_pad35[3];                // 0x35..0x37
+}; // 0x38 bytes
+
 struct cAudioManager {
     u8 m_bIsInitialised;          // 0x00
     u8 m_bIsSurround;             // 0x01
-    u8 pad02[0x02];               // 0x02..0x03
+    u8 m_bUnk02;                  // 0x02
+    u8 m_bReduceReleasingPriority; // 0x03
     u8 m_nActiveSamples;          // 0x04
-    u8 pad05[0x2B];               // 0x05..0x2F
+    u8 m_bUnk05;                  // 0x05
+    u8 m_bUnk06;                  // 0x06
+    u8 pad07;                     // 0x07
+    f32 m_fSpeedOfSound;          // 0x08
+    u8 m_bTimerJustReset;         // 0x0C
+    u8 pad0D[3];                  // 0x0D..0x0F
+    u32 m_nTimer;                 // 0x10
+    u8 pad14[0x1C];               // 0x14..0x2F
     tSound m_sQueueSample;        // 0x30..0x8F
     u8 m_nActiveQueue;            // 0x90
     u8 pad91[0x1BCF];
     u8 m_aRequestedOrderList[2][0x25]; // 0x1C60
     u8 m_nRequestedCount[2];      // 0x1CAA
-    u8 pad1CAC[0xDE4];
-    u8 m_asAudioEntities[250 * 0x38]; // 0x2A90
+    u8 pad1CAC[0x04];             // 0x1CAC..0x1CAF
+    tSound m_asActiveSamples[0x25]; // 0x1CB0..0x2A8F
+    tAudioEntity m_asAudioEntities[250]; // 0x2A90
     u32 m_aAudioEntityOrderList[250]; // 0x6140
     u32 m_nActiveEntities;        // 0x6528
-    u8 pad652C[0x6E08 - 0x652C];
+    u8 pad652C[0x68];             // 0x652C..0x6593
+    s32 m_anScriptObjectEntityIndices[40]; // 0x6594..0x6633
+    s32 m_nScriptObjectEntityTotal; // 0x6634
+    u8 pad6638[0x6E08 - 0x6638];
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
     u8 pad70E0[0x78F0 - 0x70E0];  // 0x70E0..0x78EF
     u32 m_anRandomTable[5];       // 0x78F0
-    u32 m_pad7904;                // 0x7904
+    u8 m_nTimeSpent;              // 0x7904
+    u8 m_bIsPaused;               // 0x7905
+    u8 m_bWasPaused;              // 0x7906
+    u8 pad7907;                   // 0x7907
     u32 m_FrameCounter;           // 0x7908
     u8 m_pad790C[0x14];           // 0x790C..0x791F
     tAudioScriptQueueEntry m_aScriptSoundQueue[10];   // 0x7920..0x7AFF
