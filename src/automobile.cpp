@@ -13,6 +13,8 @@
 #include "CStats.h"
 #include "CPool.h"
 #include "CObject.h"
+#include "CTimeCycle.h"
+#include "CParticleObject.h"
 
 extern "C" {
     void FUN_003e5ff8(void* self, u8 createdBy);
@@ -60,6 +62,12 @@ extern "C" {
     f32 FUN_004080b8(void);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     void FUN_00347e78(f32 x, f32 y, f32 z, f32 px, f32 py, f32 pz, void* phys);
+    s32 FUN_00369450(f32 buoyancy, void* water, void* ent, CVectorPad* outPoint, CVectorPad* outImpulse);
+    void FUN_00228f38(u16 type, const CVectorPad& pos, const CVectorPad& target, f32 size,
+                      u32 lifeTime, const u32* color, u8 remove);
+    void FUN_003f0a58(void* veh, s32 exitType, s32 dir, void* ped, s32 doCrime);
+    void FUN_00153f30(CAutomobile* self);
+    void FUN_00139ed8(CAutomobile* self);
     void FUN_003f46a8(void* dmg);
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
     s32 FUN_0026af98(void* veh);
@@ -179,7 +187,12 @@ extern u32 D_004DE2A0;
 extern u16 D_00481A4C;
 extern f32 D_004DE248;
 extern u32 D_004CD104;
+extern u32 D_004CD124;
 extern u8 D_00520D60[];
+extern u8 D_006F3F20[];
+extern u32 D_00481A08;
+extern u32 D_00481A0C;
+extern u32 D_0048A16C;
 extern u8 D_004CDA08[];
 extern void** D_00486518;
 extern s32 D_004CD10C;
@@ -1958,7 +1971,274 @@ extern "C" void FUN_00138b50(CAutomobile* self) {
     }
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessBuoyancy(void) {
+    const u64 VEHICLE_TOUCHING_WATER = 1ULL << 29; // m_nFlags268
+    const u64 VEHICLE_IS_DROWNING = 1ULL << 10;    // m_nFlags268
+    const u64 PHYS_TOUCHING_WATER = 1ULL << 58;    // m_nPhysicalFlags
+    const u64 PHYS_IS_HEAVY = 1ULL << 32;          // m_nPhysicalFlags
+    const s32 MODEL_SEASPAR = 0xAA;
+
+    CVectorPad point;
+    CVectorPad impulse;
+
+    if (!FUN_00369450(m_fPercentSubmerged, &D_006F3F20, this, &point, &impulse)) {
+        m_bIsInWater = false;
+        m_nFlags268 &= ~VEHICLE_TOUCHING_WATER;
+        bool bWaterTight = false;
+        if (m_vehType == 4) {
+            bWaterTight = (((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x80000) != 0;
+        }
+        if (!bWaterTight) {
+            m_nFlags268 &= ~VEHICLE_IS_DROWNING;
+        }
+
+        u32 splashColor = 0xC4B99B9B; // {155, 155, 185, 196}
+        u32 smokeColor = 0xFFFFFFFF;  // {255, 255, 255, 255}
+
+        for (s32 i = 0; i < 4; i++) {
+            if (m_aWheelSuspHeights[i] < 1.0f &&
+                m_aWheelColPoints[i].m_nSurfaceTypeB == SURFACE_WATER) {
+                CVectorPad pos = m_aWheelColPoints[i].m_vecPosition + GetUp() * 0.3f - GetPosition();
+                CVectorPad vSpeed = GetSpeed(pos);
+                vSpeed.z = 0.0f;
+
+                f32 speedSq = vSpeed.x * vSpeed.x + vSpeed.y * vSpeed.y;
+                if (speedSq > 0.0025000002f) {
+                    f32 speed = sqrtf_ee(speedSq);
+                    f32 size = (speed < 0.15f) ? (speed * 0.25f) : (speed * 0.75f);
+                    if (size > 0.6f) {
+                        size = 0.6f;
+                    }
+
+                    CVectorPad dir = GetRight() * (0.2f * speed) + vSpeed * 0.2f;
+                    CVectorPad particlePos = pos + GetPosition();
+
+                    CVectorPad splashVel = dir * -0.5f;
+                    s32 rot = (s32)(FUN_004080b8() * 10.0f);
+                    s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                    FUN_001e9078(size, 0x32, &particlePos, &splashVel, 0, &splashColor, rot, ang, 1, 0);
+
+                    CVectorPad smokeVel = dir * -0.6f;
+                    particlePos = pos + GetPosition();
+                    FUN_001e9078(size, 0x42, &particlePos, &smokeVel, 0, &smokeColor, 0, 0, 0, 0);
+
+                    if ((D_004CD124 & 0xF) == 0) {
+                        FUN_002fa458(D_00520D60, m_audioEntityId, 0x18, speed * 2000.0f, 1.0f);
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    m_nFlags268 |= VEHICLE_TOUCHING_WATER;
+    if (((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x800000) {
+        CPed* driver = (CPed*)m_pDriver;
+        if (driver != NULL && FUN_0020c310(driver) != 0) {
+            FUN_00153f30(this);
+        }
+    }
+    m_nPhysicalFlags |= PHYS_TOUCHING_WATER;
+
+    f32 gravity = (m_nPhysicalFlags & PHYS_IS_HEAVY) ? 0.0026666669f : 0.008f;
+    f32 impulseRatio = impulse.z / (m_fMass * MaxF(D_004CD110, 0.5f) * gravity);
+    f32 waterResistance = FUN_0044aa28(1.0f - impulseRatio * 0.05f, D_004CD110);
+
+    CVectorPad frictionSpeed = m_vecFrictionMoveSpeed * waterResistance;
+    FUN_003562c0(this, &frictionSpeed);
+    m_vecMoveSpeed *= waterResistance;
+
+    bool heliHitWaterHard = false;
+    if (IsRealHeli() && m_aWheelSkidUnk[1] > 0.15f) {
+        if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x80000) == 0) {
+            f32 strength = MaxF(impulseRatio * 8.0f, 1.0f);
+            CVectorPad force = impulse * (-2.0f * (1.0f / strength));
+            FUN_00347d20(force.x, force.y, force.z, this);
+
+            CVectorPad turnForce = impulse * (-1.0f * (1.0f / strength));
+            FUN_00347e78(turnForce.x, turnForce.y, turnForce.z, point.x, point.y, point.z, this);
+
+            heliHitWaterHard = true;
+            if (impulseRatio <= 0.9f) {
+                return;
+            }
+            m_aWheelSkidUnk[1] = 0.0f;
+        } else if (m_matrix.at.z < 0.7f) {
+            f32 strength = MaxF(impulseRatio * 8.0f, 1.0f);
+            heliHitWaterHard = true;
+            m_bIsInWater = true;
+            m_nFlags268 |= VEHICLE_IS_DROWNING;
+            m_aWheelSkidUnk[1] = 0.0f;
+
+            CVectorPad force = impulse * (-2.0f * (1.0f / strength));
+            FUN_00347d20(force.x, force.y, force.z, this);
+
+            CVectorPad turnForce = impulse * (-1.0f * (1.0f / strength));
+            FUN_00347e78(turnForce.x, turnForce.y, turnForce.z, point.x, point.y, point.z, this);
+
+            m_fPercentSubmerged = m_fMass * 0.013333335f;
+        }
+    }
+
+    m_nPhysicalFlags |= PHYS_TOUCHING_WATER;
+    FUN_00347d20(impulse.x, impulse.y, impulse.z, this);
+    FUN_00347e78(impulse.x, impulse.y, impulse.z, point.x, point.y, point.z, this);
+    CVectorPad initialSpeed = m_vecFrictionMoveSpeed;
+
+    bool skipModelCheck = false;
+    if (!heliHitWaterHard && (((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x80000) &&
+        !(m_nFlags268 & VEHICLE_IS_DROWNING) && impulseRatio < 3.0f &&
+        (m_matrix.at.z > -0.5f || impulseRatio < 0.6f)) {
+        m_bIsInWater = true;
+        m_nFlags268 &= ~VEHICLE_IS_DROWNING;
+        skipModelCheck = true;
+    } else if (D_0048A16C != 0 && m_nEntityStatus == STATUS_PLAYER &&
+               m_matrix.at.z > 0.1f) {
+        m_bIsInWater = false;
+        m_nFlags268 &= ~VEHICLE_IS_DROWNING;
+        skipModelCheck = true;
+    }
+
+    bool notifyOccupants = false;
+    if (!skipModelCheck) {
+        s32 modelIndex = m_nModelIndex;
+        CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(modelIndex);
+        if ((mi->m_nVehicleFlags & 0x40) || modelIndex == MODEL_SEASPAR) {
+            m_bIsInWater = true;
+            m_nFlags268 &= ~VEHICLE_IS_DROWNING;
+            if (m_matrix.at.z < -0.5f) {
+                m_nFlags268 |= VEHICLE_IS_DROWNING;
+                CPed* driver = (CPed*)m_pDriver;
+                if (driver != NULL && driver->m_objective != 0x10) {
+                    FUN_001d7940(D_004CD110, driver, 0, 0x2E, 0, 0, 0);
+                }
+            }
+        } else {
+            bool enterDrowning = false;
+            if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x800000) == 0 &&
+                (((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x80000) == 0) {
+                if (heliHitWaterHard || impulseRatio > 1.0f) {
+                    enterDrowning = true;
+                } else if (impulseRatio > 0.6f &&
+                           (m_aWheelSuspHeights[0] == 1.0f ||
+                            m_aWheelSuspHeights[1] == 1.0f ||
+                            m_aWheelSuspHeights[2] == 1.0f ||
+                            m_aWheelSuspHeights[3] == 1.0f)) {
+                    enterDrowning = true;
+                }
+            }
+
+            if (enterDrowning) {
+                m_bIsInWater = true;
+                m_nFlags268 |= VEHICLE_IS_DROWNING;
+                if (initialSpeed.z < -0.1f) {
+                    CVectorPad speed = m_vecFrictionMoveSpeed;
+                    speed.z = -0.1f;
+                    FUN_003562c0(this, &speed);
+                }
+
+                if (m_vehType == 9) {
+                    if (m_pDriver != NULL) {
+                        FUN_003f0a58(this, 0x2E, 0, m_pDriver, 0);
+                    }
+                    for (s32 i = 0; i < (s32)(u8)m_nMaxPassengers; i++) {
+                        if (FUN_003f3968(this, i) != NULL) {
+                            void* passenger = FUN_003f3968(this, i);
+                            *(u64*)((u8*)passenger + 0xE8) |= PHYS_TOUCHING_WATER;
+                            FUN_003f0a58(this, 0x2E, 0, FUN_003f3968(this, i), 0);
+                        }
+                    }
+                } else {
+                    notifyOccupants = true;
+                }
+            } else {
+                m_bIsInWater = false;
+                bool bWaterTight = false;
+                if (m_vehType == 4) {
+                    bWaterTight = (((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x80000) != 0;
+                }
+                if (!bWaterTight || !(m_nFlags268 & VEHICLE_IS_DROWNING)) {
+                    m_nFlags268 &= ~VEHICLE_IS_DROWNING;
+                } else {
+                    notifyOccupants = true;
+                }
+            }
+        }
+    }
+    if (notifyOccupants) {
+        FUN_00139ed8(this);
+    }
+
+    if ((initialSpeed.z < -0.1f && impulseRatio > 0.3f) || heliHitWaterHard) {
+        CTimeCycle* tc = gTimeCycle;
+        s32 r = (s32)((tc->m_fCurrentAmbientRed_Obj + 0.5f * tc->m_fCurrentDirectionalRed) * 114.75f) & 0xFF;
+        s32 g = (s32)((tc->m_fCurrentAmbientGreen_Obj + 0.5f * tc->m_fCurrentDirectionalGreen) * 114.75f) & 0xFF;
+        s32 b = (s32)((tc->m_fCurrentAmbientBlue_Obj + 0.5f * tc->m_fCurrentDirectionalBlue) * 114.75f) & 0xFF;
+        s32 alpha = (s32)((FUN_00443bc8(FUN_00408058(), 0x20) << 1) >> 32) + 0x80;
+        u32 color = (u32)r | ((u32)g << 8) | ((u32)b << 16) | ((u32)alpha << 24);
+
+        CVectorPad pos = m_matrix.pos;
+        CVectorPad target(0.0f, 0.0f, 0.15f + 0.3f * FUN_004080b8());
+        FUN_00228f38(POBJECT_CAR_WATER_SPLASH, pos, target, 0.0f, 75, &color, 1);
+
+        D_00481A0C = D_004CD104 + 60;
+        D_00481A08 = D_004CD104 + 300;
+
+        if (heliHitWaterHard) {
+            CVectorPad right = CrossProduct(GetForward(), CVectorPad(0.0f, 0.0f, 1.0f));
+            CVectorPad posRight = m_matrix.pos + right;
+            CVectorPad posLeft = m_matrix.pos - right;
+            FUN_00228f38(POBJECT_CAR_WATER_SPLASH, posRight, target, 0.0f, 75, &color, 1);
+            FUN_00228f38(POBJECT_CAR_WATER_SPLASH, posLeft, target, 0.0f, 75, &color, 1);
+        }
+
+        if (m_vecFrictionMoveSpeed.z < -0.2f) {
+            CVectorPad speed = m_vecFrictionMoveSpeed;
+            speed.z = -0.2f;
+            FUN_003562c0(this, &speed);
+        }
+        FUN_002fa458(D_00520D60, m_audioEntityId, 0xA5, 0.0f, 1.0f);
+    }
+
+    u32 blackColor = 0;
+    if (D_00481A0C != 0 && D_00481A0C <= D_004CD104) {
+        CVectorPad pos = m_matrix.pos;
+        f32 waterLevel = 0.0f;
+        if (FUN_0026ee50(pos.x, pos.y, pos.z, &waterLevel, 0) != 0) {
+            pos.z = waterLevel;
+        }
+        if (pos.z != 0.0f) {
+            D_00481A0C = 0;
+            pos.z += 1.0f;
+            for (s32 i = 0; i < 4; i++) {
+                CVectorPad p = pos;
+                p.x += GetRandomNumberInRange(-2.5f, 2.5f);
+                p.y += GetRandomNumberInRange(-2.5f, 2.5f);
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                FUN_001e9078(0.0f, 0x25, &p, &zeroVel, 0, &blackColor, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    if (D_00481A08 != 0 && D_00481A08 <= D_004CD104) {
+        CVectorPad pos = m_matrix.pos;
+        f32 waterLevel = 0.0f;
+        if (FUN_0026ee50(pos.x, pos.y, pos.z, &waterLevel, 0) != 0) {
+            pos.z = waterLevel;
+        }
+        if (pos.z >= 0.0f) {
+            D_00481A08 = 0;
+            pos.z += 0.5f;
+            CVectorPad target(0.0f, 0.0f, 0.0f);
+            FUN_00228f38(POBJECT_SPLASHES_AROUND, pos, target, 6.5f, 2500, &blackColor, 1);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138b68);
+#endif
 
 extern "C" void FUN_00139ed8(CAutomobile* self) {
     if (*(u8**)((u8*)self + 0x384) != NULL) {
