@@ -1,4 +1,5 @@
 #include "common.h"
+#include "TiXml.h"
 #include "FrontendMenu.h"
 #include "FrontendXtra.h"
 #include "CAutomobile.h"
@@ -155,6 +156,28 @@ extern u8 D_004BDCB8[];
 extern u8 D_004BDCC8[];
 extern u8 D_004BDCD8[];
 extern u8 D_004BDD10[];
+extern u8 D_004BDEA8[];
+extern u8 D_004BDEC0[];
+extern u8 D_004BDED8[];
+extern u8 D_004BDEE8[];
+extern u8 D_004BDEF8[];
+extern u8 D_004BDF10[];
+extern u8 D_004BDF20[];
+extern u8 D_004BDF30[];
+extern u8 D_004BDF48[];
+extern u8 D_004BDF60[];
+extern u8 D_004BDF78[];
+extern u8 D_004BDF90[];
+extern u8 D_004BDFA8[];
+extern u8 D_004BDFC0[];
+extern u8 D_004BDFD8[];
+extern u8 D_004BDFF0[];
+extern u8 D_004BE008[];
+extern u8 D_004BE020[];
+extern u8 D_004BE038[];
+extern u8 D_004BE050[];
+extern u8 D_004BE068[];
+extern u8 D_004BE088[];
 extern u8 D_004BDD90[];
 extern u8 D_004BDDA0[];
 extern u8 D_004BDDB0[];
@@ -173,7 +196,14 @@ extern FrontendColorPair D_004BDBB0[5];
 
 struct FrontendPage {
     FXString m_sName;                    // 0x00..0x0F
-    u32 m_anUnk10[3];                    // 0x10..0x1B
+    union {
+        u32 m_anUnk10[3];                // 0x10..0x1B
+        struct {
+            u32 m_nWidth;                // 0x10
+            u32 m_nHeight;               // 0x14
+            u32 m_nUnk18;                // 0x18
+        };
+    };
     FXString m_sSubName;                 // 0x1C..0x2B
     CFrontendWidget** m_ppChildrenBegin; // 0x2C
     CFrontendWidget** m_ppChildrenEnd;   // 0x30
@@ -182,7 +212,7 @@ struct FrontendPage {
     CFrontendWidget* m_pFocusedItem;     // 0x3C
     u8 m_pad40[0x04];                    // 0x40..0x43
     s32 m_nUnk44;                        // 0x44
-    u8 m_pad48[0x04];                    // 0x48..0x4B
+    s32 m_nUnk48;                        // 0x48
 };
 
 void FUN_003cfae0(void* self);
@@ -1371,7 +1401,318 @@ void FUN_003ce3d8(FrontendPage* self, u32 value) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce3d8);
 #endif
 
+#ifdef NON_MATCHING
+extern void* D_00490020[];
+
+TiXmlDocument* FUN_00388308(TiXmlDocument* self, const char* documentName);
+s32 FUN_003883a8(TiXmlDocument* self, void* encoding);
+TiXmlElement* FUN_00387bc8(TiXmlNode* self);
+TiXmlNode* FUN_00387ad0(TiXmlNode* self, const char* value);
+TiXmlNode* FUN_00387c38(TiXmlNode* self, const char* value);
+const char* FUN_00387e40(TiXmlElement* self, const char* name);
+void FUN_003e29f8(FXString* out, s32 token, s32 unk);
+s32 FUN_00461b00(const char* a, const char* b);
+s32 FUN_004605f0(const char* str);
+u32 FUN_0045d680(const char* str);
+void* FUN_0045ce10(void* dst, const void* src, u32 size);
+void FUN_00470f88(void* str);
+void FUN_00476180(TiXmlString* str);
+void FUN_00387930(TiXmlNode* self, u32 flags);
+void* FUN_002f0768(void* mem);
+void* FUN_002ab508(void* mem);
+void* FUN_001aad80(void* mem);
+void* FUN_001568f8(void* mem);
+void* FUN_0042db68(void* mem);
+void* FUN_0026b678(void* mem);
+void* FUN_0043f988(void* mem);
+void* FUN_0042d508(void* mem);
+void* FUN_00262f78(void* mem);
+void* FUN_00107438(void* mem, u32 slot);
+void* FUN_00107a00(void* mem);
+void* FUN_00107a60(void* mem);
+void* FUN_00107ac0(void* mem);
+void* FUN_001a8268(void* mem);
+
+static inline void FXString_Free(FXString* str) {
+    if (str->m_pBegin != NULL) {
+        u32 size = (u32)(str->m_pCap - str->m_pBegin);
+        if (size < 0x101) {
+            FUN_0046fcf0(str->m_pBegin, size);
+        } else {
+            FUN_002bd1a8(str->m_pBegin);
+        }
+    }
+}
+
+static inline void FXString_Assign(FXString* str, const char* src, u32 len) {
+    char* begin = str->m_pBegin;
+    char* end = str->m_pEnd;
+    u32 oldLen = (u32)(end - begin);
+
+    if (oldLen >= len) {
+        if (len != 0) {
+            FUN_0045ce10(begin, src, len);
+        }
+        char* newEnd = begin + len;
+        if (newEnd != end) {
+            FUN_0045cebc(newEnd, end, 1);
+            str->m_pEnd = newEnd;
+        }
+        return;
+    }
+
+    if (oldLen != 0) {
+        FUN_0045ce10(begin, src, oldLen);
+    }
+    const char* srcCur = src + oldLen;
+    const char* srcEnd = src + len;
+    if (srcCur == srcEnd) {
+        return;
+    }
+
+    u32 remaining = (u32)(srcEnd - srcCur);
+    if (remaining > 0xFFFFFFFEU || oldLen > 0xFFFFFFFEU - remaining) {
+        FUN_00470f88(str);
+    }
+
+    if ((u32)(str->m_pCap - str->m_pBegin) - 1 < oldLen + remaining) {
+        u32 maxGrow = (remaining > oldLen) ? remaining : oldLen;
+        u32 newCap = oldLen + maxGrow + 1;
+        char* newBuf;
+        if (newCap == 0) {
+            newBuf = NULL;
+        } else if (newCap < 0x101) {
+            newBuf = (char*)FUN_0046fc98(newCap);
+        } else {
+            newBuf = (char*)FUN_002bd148((s32)newCap);
+        }
+
+        char* writePos = newBuf;
+        if (str->m_pEnd != str->m_pBegin) {
+            u32 curLen = (u32)(str->m_pEnd - str->m_pBegin);
+            writePos = (char*)FUN_0045cebc(newBuf, str->m_pBegin, (s32)curLen) + curLen;
+        }
+        if (srcCur != srcEnd) {
+            u32 rem = (u32)(srcEnd - srcCur);
+            writePos = (char*)FUN_0045cebc(writePos, srcCur, (s32)rem) + rem;
+        }
+        *writePos = '\0';
+
+        if (str->m_pBegin != NULL) {
+            u32 oldCap = (u32)(str->m_pCap - str->m_pBegin);
+            if (oldCap < 0x101) {
+                FUN_0046fcf0(str->m_pBegin, oldCap);
+            } else {
+                FUN_002bd1a8(str->m_pBegin);
+            }
+        }
+        str->m_pEnd = writePos;
+        str->m_pCap = newBuf + newCap;
+        str->m_pBegin = newBuf;
+    } else {
+        char* oldEnd = str->m_pEnd;
+        char* srcNext = (char*)srcCur + 1;
+        if (srcEnd != srcNext) {
+            FUN_0045cebc(oldEnd + 1, srcNext, (s32)(srcEnd - srcNext));
+            oldEnd = str->m_pEnd;
+        }
+        oldEnd[remaining] = '\0';
+        *oldEnd = *srcCur;
+        str->m_pEnd = oldEnd + remaining;
+    }
+}
+
+static inline void DestroyFrontendXmlDocument(TiXmlDocument* doc) {
+    doc->node.base.vtbl = D_00490020;
+    FUN_00476180(&doc->errorDesc);
+    FUN_00387930(&doc->node, 2);
+}
+
+// Logic-verified against SLUS_215.90
+s32 FUN_003ce550(void* self, const char* path) {
+    FrontendPage* page = (FrontendPage*)self;
+    TiXmlDocument doc;
+    FXString key;
+    TiXmlElement* root;
+    TiXmlNode* node;
+    TiXmlNode* container;
+    TiXmlNode* customNode;
+    TiXmlNode* typeNode;
+    const char* attr;
+    const char* attr2;
+    const char* typeName;
+    const char* customType;
+    void* widget;
+    s32 value;
+
+    FUN_00388308(&doc, path);
+    while (FUN_003883a8(&doc, NULL) == 0) {
+    }
+    root = FUN_00387bc8(&doc.node);
+
+    FUN_003e29f8(&key, 0x83, 0);
+    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (node == NULL) {
+        goto fail;
+    }
+
+    FUN_003e29f8(&key, 0xAD, 0);
+    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    FXString_Assign(&page->m_sName, attr, FUN_0045d680(attr));
+    FXString_Free(&key);
+
+    FUN_003e29f8(&key, 0x82, 0);
+    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (node == NULL) {
+        goto fail;
+    }
+
+    FUN_003e29f8(&key, 0xB1, 0);
+    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    page->m_nWidth = (u32)FUN_004605f0(attr);
+    FXString_Free(&key);
+
+    FUN_003e29f8(&key, 0xB2, 0);
+    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    page->m_nHeight = (u32)FUN_004605f0(attr);
+    FXString_Free(&key);
+
+    FUN_003e29f8(&key, 0x84, 0);
+    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (node == NULL) {
+        goto fail;
+    }
+
+    FUN_003e29f8(&key, 0xAD, 0);
+    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    FXString_Assign(&page->m_sSubName, attr, FUN_0045d680(attr));
+    FXString_Free(&key);
+
+    FUN_003e29f8(&key, 0xAB, 0);
+    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (node != NULL) {
+        value = 0;
+        FUN_003e29f8(&key, 0xAD, 0);
+        attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+        FXString_Free(&key);
+        if (attr != NULL) {
+            FUN_003e29f8(&key, 0xAD, 0);
+            attr2 = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+            value = FUN_004605f0(attr2);
+            FXString_Free(&key);
+        }
+        page->m_nUnk44 = value;
+    }
+
+    FUN_003e29f8(&key, 0xAC, 0);
+    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (node != NULL) {
+        value = 0;
+        FUN_003e29f8(&key, 0xAD, 0);
+        attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+        FXString_Free(&key);
+        if (attr != NULL) {
+            FUN_003e29f8(&key, 0xAD, 0);
+            attr2 = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+            value = FUN_004605f0(attr2);
+            FXString_Free(&key);
+        }
+        page->m_nUnk48 = value;
+    }
+
+    FUN_003e29f8(&key, 0x85, 0);
+    container = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    FXString_Free(&key);
+    if (container == NULL) {
+        goto success;
+    }
+
+    do {
+        FUN_003e29f8(&key, 0x86, 0);
+        typeNode = FUN_00387ad0(container, key.m_pBegin);
+        FXString_Free(&key);
+        typeNode = ((TiXmlNode*)typeNode)->firstChild;
+        typeName = typeNode->value.m_cap ? typeNode->value.m_data : (const char*)D_004BDD10;
+
+        widget = NULL;
+        if (FUN_00461b00(typeName, (const char*)D_004BDEA8) == 0) {
+            widget = FUN_002f0768((void*)FUN_002bd148(0xF0));
+        } else if (FUN_00461b00(typeName, (const char*)D_004BDEC0) == 0) {
+            widget = FUN_002ab508((void*)FUN_002bd148(0xEC));
+        } else if (FUN_00461b00(typeName, (const char*)D_004BDED8) == 0) {
+            widget = FUN_001aad80((void*)FUN_002bd148(0x100));
+        } else if (FUN_00461b00(typeName, (const char*)D_004BDEE8) == 0) {
+            widget = FUN_001568f8((void*)FUN_002bd148(0x12C));
+        } else if (FUN_00461b00(typeName, (const char*)D_004BDEF8) == 0) {
+            widget = FUN_0042db68((void*)FUN_002bd148(0x14C));
+        } else if (FUN_00461b00(typeName, (const char*)D_004BDF10) == 0) {
+            FUN_003e29f8(&key, 0xAA, 0);
+            customNode = FUN_00387ad0(container, key.m_pBegin);
+            FXString_Free(&key);
+            FUN_003e29f8(&key, 0xAD, 0);
+            customType = FUN_00387e40((TiXmlElement*)customNode, key.m_pBegin);
+            FXString_Free(&key);
+            if (FUN_00461b00(customType, (const char*)D_004BDF20) == 0) {
+                widget = FUN_0026b678((void*)FUN_002bd148(0x114));
+            } else if (FUN_00461b00(customType, (const char*)D_004BDF30) == 0) {
+                widget = FUN_0043f988((void*)FUN_002bd148(0x134));
+            } else if (FUN_00461b00(customType, (const char*)D_004BDF48) == 0) {
+                widget = FUN_0042d508((void*)FUN_002bd148(0xDC));
+            } else if (FUN_00461b00(customType, (const char*)D_004BDF60) == 0) {
+                widget = FUN_00262f78((void*)FUN_002bd148(0xFC));
+            } else if (FUN_00461b00(customType, (const char*)D_004BDF78) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 1);
+            } else if (FUN_00461b00(customType, (const char*)D_004BDF90) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 2);
+            } else if (FUN_00461b00(customType, (const char*)D_004BDFA8) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 3);
+            } else if (FUN_00461b00(customType, (const char*)D_004BDFC0) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 4);
+            } else if (FUN_00461b00(customType, (const char*)D_004BDFD8) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 5);
+            } else if (FUN_00461b00(customType, (const char*)D_004BDFF0) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 6);
+            } else if (FUN_00461b00(customType, (const char*)D_004BE008) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 7);
+            } else if (FUN_00461b00(customType, (const char*)D_004BE020) == 0) {
+                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 8);
+            } else if (FUN_00461b00(customType, (const char*)D_004BE038) == 0) {
+                widget = FUN_00107a00((void*)FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, (const char*)D_004BE050) == 0) {
+                widget = FUN_00107a60((void*)FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, (const char*)D_004BE068) == 0) {
+                widget = FUN_00107ac0((void*)FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, (const char*)D_004BE088) == 0) {
+                widget = FUN_001a8268((void*)FUN_002bd148(0x194));
+            }
+        }
+
+        if (widget != NULL) {
+            ((void (*)(void*, void*))(*(void***)((u8*)widget + 0x28))[0x24 / 4])(widget, container);
+            FUN_003ce3d8(page, (u32)widget);
+        }
+
+        FUN_003e29f8(&key, 0x85, 0);
+        container = FUN_00387c38(container, key.m_pBegin);
+        FXString_Free(&key);
+    } while (container != NULL);
+
+success:
+    DestroyFrontendXmlDocument(&doc);
+    return 1;
+
+fail:
+    DestroyFrontendXmlDocument(&doc);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce550);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
