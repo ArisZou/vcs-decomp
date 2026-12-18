@@ -114,6 +114,22 @@ struct CMultiplayerAnimInterface {
     s32 (*m_pfnCheckEntry)(void*, void*, s32, CPed*);                   // 0x20
 };
 
+struct CMultiplayerAnimSubEntry {
+    u8 m_nId;                     // 0x00
+    u8 m_nType;                   // 0x01
+    u8 m_pad02[2];                // 0x02..0x03
+};
+
+struct CMultiplayerAnimEntry {
+    u32 m_nUnk00;                 // 0x00
+    u32 m_nUnk04;                 // 0x04
+    CMultiplayerAnimSubEntry* m_pSubEntries; // 0x08
+    u8 m_nGroup;                  // 0x0C
+    u8 m_nSubEntryCount;          // 0x0D
+    u8 m_pad0E;                   // 0x0E
+    u8 m_nFlags;                  // 0x0F
+};
+
 struct CMultiplayerAnimState {
     u8 m_pad00[0x08];             // 0x00..0x07
     u8 m_nAnimGroup;              // 0x08
@@ -125,8 +141,16 @@ struct CMultiplayerAnimState {
     CMultiplayerAnimInterface* m_pInterface; // 0x28
     u32 m_aClipFlags[12];         // 0x2C..0x5B
     u32 m_nPlayedMask;            // 0x5C
-    u32 m_nUnk60;                 // 0x60
-    u8 m_pad64[0x30];             // 0x64..0x93
+    union {
+        struct {
+            u32 m_nUnk60;         // 0x60..0x63
+            u8 m_pad64[0x30];     // 0x64..0x93
+        };
+        struct {
+            u8 m_pad60[3];        // 0x60..0x62
+            u8 m_aSlotAlpha[0x31]; // 0x63..0x93
+        };
+    };
     u8 m_nLastAnim;               // 0x94
     s8 m_nLastClipX;              // 0x95
     s8 m_nLastClipY;              // 0x96
@@ -601,6 +625,7 @@ u32 FUN_0032b160(void*, s8*, u32);
 s32 FUN_0032b220(s32, u32, s32);
 void FUN_0032b2b8(void*, u32);
 s32 FUN_0032b368(void*, s32, u32, void*, void*, CPed*, s32, u8);
+void FUN_0032bc90(void*, void*, CPed*, s32);
 void FUN_0032c130(void*, void*);
 void FUN_003aea70(void*, const void*, s32);
 u16 FUN_003aea40(const u16*);
@@ -4024,7 +4049,234 @@ void FUN_0032b2b8(void* param_1, u32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b2b8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
+                 void* param_5, CPed* param_6, s32 param_7, u8 param_8) {
+    CMultiplayerAnimState* state = (CMultiplayerAnimState*)param_1;
+    CMultiplayerTaskFlags* taskFlags = (CMultiplayerTaskFlags*)param_5;
+    CMultiplayerAnimEntry* entry =
+        (CMultiplayerAnimEntry*)FUN_001244a0((s32)param_4, param_2);
+
+    u32 alpha = param_3 & 0xFF;
+    u32 lastAnim = param_8 & 0xFF;
+    s32 slot = param_2;
+    u32 slotBit = 1u << (slot & 0x1F);
+
+    if (param_7 == 0 &&
+        state->m_pInterface->m_pfnCheckEntry(state, param_4, slot, param_6) != 0) {
+        FUN_0032b2b8(state, (u32)slot);
+
+        CMultiplayerTaskFlags temp;
+        temp.m_nFlags = 0;
+        temp.m_nDisableMask = 0;
+        temp.m_nEnableMask = taskFlags->m_nEnableMask;
+        temp.m_fValue0C = 0.0f;
+        temp.m_fValue10 = 0.0f;
+
+        FUN_0032b368(state, slot, alpha, param_4, &temp, param_6, 1, (u8)lastAnim);
+        state->m_nPlayedMask &= ~slotBit;
+        return 0;
+    }
+
+    s32 skipSlotCheck = 0;
+    if ((entry->m_nFlags & 0x10) == 0) {
+        skipSlotCheck = (state->m_aSlotAlpha[slot] == 0xFF) ? 1 : 0;
+    }
+
+    s32 matchedCount = 0;
+    s32 hasValidEntry = 0;
+    s32 numSubEntries = (s32)entry->m_nSubEntryCount;
+
+    for (s32 i = 0; i < numSubEntries; i++) {
+        s32 baseIndex = FUN_0032b220((s32)state, (u32)slot, i);
+        u32 stateValue = FUN_0032b120((s32)state, (u32)baseIndex);
+        CMultiplayerAnimSubEntry* subEntry = &entry->m_pSubEntries[i];
+
+        s32 alreadyMatched = (s32)FUN_0032b160(state, (s8*)subEntry, stateValue);
+
+        s32 condAlpha = 0;
+        s32 condLast = 0;
+        if (skipSlotCheck == 0) {
+            s8 outAlpha;
+            s8 outLast;
+            condAlpha = FUN_0032b020((s32)state, (u8)alpha, (s32)subEntry, slot, &outAlpha);
+            condLast = FUN_0032b020((s32)state, (u8)lastAnim, (s32)subEntry, slot, &outLast);
+        }
+
+        s32 cond = condAlpha;
+        if ((entry->m_nFlags & 0x30) == 0x20) {
+            cond = 0;
+            if (alreadyMatched == 0) {
+                cond = (i == matchedCount) ? 1 : 0;
+            } else if (i < numSubEntries - 1) {
+                u32 nextValue = FUN_0032b120((s32)state, (u32)(baseIndex + 1));
+                cond = 1;
+                if (FUN_0032b160(state, (s8*)&entry->m_pSubEntries[i + 1], nextValue) != 0) {
+                    cond = 0;
+                }
+            }
+        }
+
+        s32 combinedCond = (i != 0) ? cond : 1;
+        if (skipSlotCheck != 0) {
+            cond = combinedCond;
+        }
+
+        if (param_7 == 0 && i == 0) {
+            if (cond == 0) {
+                if (condLast != 0) {
+                    state->m_nUnk60 |= slotBit;
+                }
+            } else if (condLast == 0 && (state->m_nUnk60 & slotBit) != 0) {
+                if ((state->m_nPlayedMask & slotBit) == 0) {
+                    if ((entry->m_nFlags & 0x20) == 0) {
+                        FUN_0032b2b8(state, (u32)slot);
+
+                        CMultiplayerTaskFlags temp;
+                        temp.m_nFlags = 0;
+                        temp.m_nDisableMask = 0;
+                        temp.m_nEnableMask = taskFlags->m_nFlags |
+                            (taskFlags->m_nEnableMask & ~taskFlags->m_nDisableMask);
+                        temp.m_fValue0C = 0.0f;
+                        temp.m_fValue10 = 0.0f;
+
+                        FUN_0032b368(state, slot, alpha, param_4, &temp, param_6,
+                                     1, (u8)lastAnim);
+                        state->m_nUnk60 &= ~slotBit;
+                        return FUN_0032b368(state, slot, alpha, param_4, taskFlags,
+                                            param_6, 0, (u8)alpha);
+                    }
+                    return 0;
+                }
+
+                FUN_0032af08(state, taskFlags, param_6);
+
+                CMultiplayerTaskFlags temp;
+                temp.m_nFlags = 0;
+                temp.m_nDisableMask = 0;
+                temp.m_nEnableMask = taskFlags->m_nFlags |
+                    (taskFlags->m_nEnableMask & ~taskFlags->m_nDisableMask);
+                temp.m_fValue0C = 0.0f;
+                temp.m_fValue10 = 0.0f;
+
+                FUN_0032bc90(state, &temp, param_6, 1);
+                FUN_0032bc90(state, taskFlags, param_6, 0);
+                return 1;
+            }
+        }
+
+        if (cond != 0) {
+            if (matchedCount < i && (entry->m_nFlags & 0x30) == 0) {
+                FUN_0032b2b8(state, (u32)slot);
+                return 0;
+            }
+
+            hasValidEntry = 1;
+            u32 resultCode = 0;
+            u32 flagBit = 1u << (subEntry->m_nId & 0x1F);
+
+            if ((taskFlags->m_nFlags & flagBit) != 0) {
+                if ((stateValue & 1) != 0) {
+                    resultCode = 2;
+                }
+            } else if ((taskFlags->m_nDisableMask & flagBit) != 0) {
+                resultCode = 5;
+            } else if ((taskFlags->m_nEnableMask & flagBit) != 0) {
+                bool shouldPlay = true;
+                if (i == 0) {
+                    u8 type = subEntry->m_nType;
+                    shouldPlay = (type < 2 || type == 4 || type == 5 ||
+                                  (stateValue & 4) != 0);
+                }
+                if (shouldPlay) {
+                    resultCode = 1;
+                }
+            }
+
+            if (subEntry->m_nType == 5) {
+                stateValue &= 0xFFFE;
+            }
+
+            if (param_7 == 0 && (entry->m_nFlags & 0x10) == 0 && i == 0 &&
+                stateValue != resultCode && state->m_aSlotAlpha[slot] == 0xFF) {
+                state->m_aSlotAlpha[slot] = (u8)alpha;
+            }
+
+            stateValue = (stateValue | resultCode) & 0xFFFF;
+            FUN_0032b0c8((s32)state, (u32)baseIndex, stateValue);
+        }
+
+        if (param_7 == 0) {
+            if (FUN_0032b160(state, (s8*)subEntry, stateValue) != 0) {
+                matchedCount++;
+            }
+            if (cond == 0 && condLast != 0 && i == numSubEntries - 1 &&
+                matchedCount != numSubEntries && (entry->m_nFlags & 0x38) == 0x08) {
+                FUN_0032b2b8(state, (u32)slot);
+                return 0;
+            }
+        }
+    }
+
+    s32 result = 0;
+    if (param_7 == 0) {
+        if (matchedCount == numSubEntries) {
+            state->m_nPlayedMask |= slotBit;
+            result = 0;
+            if ((entry->m_nFlags & 0x08) != 0 &&
+                ((entry->m_nFlags & 0x20) != 0 || hasValidEntry == 0)) {
+                FUN_0032af08(state, taskFlags, param_6);
+
+                if ((entry->m_nFlags & 0x20) == 0 ||
+                    (state->m_nPlayedMask & (slotBit - 1)) != 0) {
+                    CMultiplayerTaskFlags temp;
+                    temp.m_nFlags = 0;
+                    temp.m_nDisableMask = 0;
+                    temp.m_nEnableMask = taskFlags->m_nFlags |
+                        (taskFlags->m_nEnableMask & ~taskFlags->m_nDisableMask);
+                    temp.m_fValue0C = 0.0f;
+                    temp.m_fValue10 = 0.0f;
+
+                    FUN_0032bc90(state, &temp, param_6, 1);
+                    FUN_0032bc90(state, taskFlags, param_6, 0);
+                    result = 1;
+                } else {
+                    CMultiplayerTaskFlags temp;
+                    temp.m_nFlags = taskFlags->m_nFlags;
+                    temp.m_nDisableMask = taskFlags->m_nDisableMask;
+                    temp.m_nEnableMask = taskFlags->m_nEnableMask;
+                    temp.m_fValue0C = 0.0f;
+                    temp.m_fValue10 = 0.0f;
+
+                    CMultiplayerAnimSubEntry* lastEntry =
+                        &entry->m_pSubEntries[numSubEntries - 1];
+                    u32 lastBit = 1u << (lastEntry->m_nId & 0x1F);
+                    u8 type = lastEntry->m_nType;
+
+                    if ((temp.m_nFlags & lastBit) == 0) {
+                        if (type == 4 || type == 2 || type == 7) {
+                            temp.m_nDisableMask &= ~lastBit;
+                        }
+                    }
+                    if (type == 1 || type == 3) {
+                        temp.m_nFlags &= ~lastBit;
+                    }
+
+                    FUN_0032bc90(state, &temp, param_6, 0);
+                    result = 1;
+                }
+            }
+        } else {
+            state->m_nPlayedMask &= ~slotBit;
+            result = 0;
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b368);
+#endif
 
 #ifdef NON_MATCHING
 u32 FUN_0032bb80(s32 param_1, void* param_2) {
