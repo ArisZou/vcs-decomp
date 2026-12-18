@@ -39,6 +39,8 @@ struct FrontendPage {
     u8 m_pad00[0x2C];
     CFrontendWidget** m_ppChildrenBegin; // 0x2C
     CFrontendWidget** m_ppChildrenEnd;   // 0x30
+    u8 m_pad34[0x08];
+    CFrontendWidget* m_pFocusedItem;     // 0x3C
 };
 
 void FUN_003cfae0(void* self);
@@ -76,6 +78,10 @@ void FUN_003a60c8(void* self, f32 heading);
 void FUN_00126110(void* self);
 void FUN_001ef918(void* ent, s32 a);
 void* FUN_00471400();
+s32 FUN_003b5130(CMenuManager* self);
+void* FUN_003b5ba8(CMenuManager* self);
+f32 FUN_00196778(f32 x, f32 y);
+void FUN_003d0c80(f32 x, f32 y, f32 z, CRunningScript* script, CVehicle* veh, s32 flag);
 s32 FUN_003b5758(void* a, s32* out);
 void FUN_003cf570(CMenuWidget* self, s32 value);
 void FUN_0046fcf0(void* ptr, u32 size);
@@ -281,7 +287,27 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdae0);
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdc58);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003cddd0(FrontendPage* page) {
+    u32 i = 0;
+    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+        do {
+            CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+            ((void (*)(CFrontendWidget*))widget->m_vtable[0x18 / 4])(widget);
+            if (FUN_003b5130((CMenuManager*)FUN_00471400()) == 0) {
+                return;
+            }
+            if (((CMenuManager*)FUN_00471400())->m_unk68 != 0) {
+                return;
+            }
+            i++;
+        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cddd0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -299,7 +325,28 @@ void FUN_003cde90(FrontendPage* page) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cde90);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003cdf20(FrontendPage* page) {
+    u32 i = 0;
+    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+        do {
+            CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+            if (widget->m_bVisible != 0) {
+                if (FUN_003b5ba8((CMenuManager*)FUN_00471400()) == (void*)page &&
+                    widget == page->m_pFocusedItem) {
+                    ((void (*)(CFrontendWidget*))widget->m_vtable[0x2C / 4])(widget);
+                } else {
+                    ((void (*)(CFrontendWidget*))widget->m_vtable[0x14 / 4])(widget);
+                }
+            }
+            i++;
+        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdf20);
+#endif
 
 void FUN_003cdff8(u8* self) {
     s32 val;
@@ -350,7 +397,29 @@ s32 FUN_003ce1f8(u8* self, void* arg) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+void FUN_003ce260(FrontendPage* page) {
+    u32 i = 0;
+    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+        do {
+            CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+            CFrontendWidget* obj = NULL;
+            if (widget != NULL) {
+                if (((s64 (*)(CFrontendWidget*, void*))widget->m_vtable[0xC / 4])(widget, D_0047FA50) != 0) {
+                    obj = widget;
+                }
+            }
+            if (obj != NULL) {
+                ((void (*)(CFrontendWidget*))obj->m_vtable[0x38 / 4])(obj);
+            }
+            i++;
+        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce260);
+#endif
 
 void FUN_003ce330(u8* self) {
     u8* obj = (u8*)FUN_003ce150(self, self + 0x1C);
@@ -597,11 +666,60 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0bc8);
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0c80);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d0e98(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 4, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    f32 x = params[1].f;
+    f32 y = params[2].f;
+    f32 z = params[3].f;
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    FUN_003d0c80(x, y, z, script, veh, 0);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0e98);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d0f70(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 4, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    f32 x = params[1].f;
+    f32 y = params[2].f;
+    f32 z = params[3].f;
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    FUN_003d0c80(x, y, z, script, veh, 1);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0f70);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d1048(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 1, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    bool flag = false;
+    if (veh != NULL) {
+        flag = FUN_003d0370(veh) == 0;
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1048);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -646,7 +764,33 @@ u64 FUN_003d1240(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1240);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d1298(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 2, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    s32 mission = params[1].i;
+    s8 currentMission = (s8)veh->AutoPilot.m_nCarMission;
+    bool same = false;
+    if (currentMission == mission) {
+        same = true;
+    } else if ((u32)(currentMission - 0x11) < 2) {
+        same = ((u32)(mission - 0x11) < 2);
+    }
+    if (!same) {
+        veh->AutoPilot.m_nCarMission = (u8)mission;
+        if (mission != 10) {
+            FUN_0043b580(veh);
+        }
+        veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    }
+    veh->m_nFlags260 |= 0x100000000000ULL;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1298);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1370);
 
@@ -855,7 +999,18 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2138);
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2248);
 
+#ifdef NON_MATCHING
+// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+u64 FUN_003d2328(CRunningScript* script) {
+    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+    FUN_00254b90(script, &script->m_nIp, 1, params);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    script->UpdateCompareFlag(veh->m_nCollisionRecords == 0);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2328);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d23f8);
 
