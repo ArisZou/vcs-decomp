@@ -5,6 +5,8 @@
 #include "CRGBA.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
+#include "CAutomobile.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     extern u8 D_004B45A8[];
@@ -178,8 +180,40 @@ extern "C" {
     extern s32 D_00488178[];
     extern s32 D_00488190;
     extern const char D_004B46E8[];
+    extern const char D_004B46F8[];
     extern const char D_004B4708[];
     extern const char D_004B47B0[];
+    extern u8 D_004B46B8[];
+    extern u8 D_004B46C8[];
+    extern u8 D_004B46D8[];
+    extern u8 D_004881F0[];
+    extern u8 D_00488208[];
+    extern f32 D_00488220;
+    extern f32 D_00488224;
+    extern f32 D_00488228;
+    extern f32 D_0048822C;
+    extern f32 D_00488230;
+    extern f32 D_0048823C;
+    extern f32 D_00488240;
+    extern f32 D_00488244;
+    extern s32 D_0048A980;
+    extern s32 D_0048A984;
+    extern s32 D_004CD150;
+    extern u8 D_0051D7D0[];
+
+    void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
+    void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
+    void FUN_00138280(void* self, s32 a, s32 b);
+    void FUN_0014e228(void* self, s32 value);
+    s32 FUN_002e1140(void* victim, void* creator, s32 type, const CVectorPad* pos,
+                     s32 time, u8 makeSound, u32 unk7, s32 unk8);
+    void FUN_003f4af8(void* damageManager);
+    void FUN_003ea0e0(void* self, s32 value);
+    void FUN_00376a28(u8* cam, f32 force, f32 x, f32 y, f32 z);
+    void FUN_003e9568(void* self, void* culprit, CVectorPad pos);
+    void FUN_002bd7c8(f32 strength, u8* fireMgr, void* entityOnFire, void* fleeFrom,
+                      s32 propagation, s32 unk);
+    void FUN_002aa058(void* self);
 
     s32 FUN_002edf98(f32 a, f32 b, void* c, void* d, void* e);
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
@@ -1460,7 +1494,98 @@ extern "C" CVector* FUN_002eaaf8(CVector* out, void* unused, s32 corner) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eaaf8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002eabb8(CAutomobile* self, CEntity* culprit) {
+    if ((self->m_nFlags260 & 0x4000000000000000ULL) == 0) {
+        return;
+    }
+
+    if (self->m_nEntityStatus != 0 &&
+        self->AutoPilot.m_nCarMission != 0x1C &&
+        self->m_nModelIndex != (s16)0xFFFFFC34 &&
+        self->m_nModelIndex != (s16)0xFFFFFC35) {
+        self->AutoPilot.m_nCarMission = 0x1C;
+        self->m_fHealth = 0.0f;
+        return;
+    }
+
+    if (culprit == (CEntity*)FUN_0024a430() ||
+        culprit == (CEntity*)FUN_0024a2d0()) {
+        CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[(u32)D_004CD128];
+        player->m_nHavocLevel += 20;
+        player->m_fMediaAttention += 10.0f;
+        D_004CD150 += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
+    }
+
+    if (self->m_nEntityStatus == 0) {
+        self->m_bFlag9 = 0;
+        self->m_bUsesCollision = 0;
+        self->m_vecMoveSpeed.x = 0.0f;
+        self->m_vecMoveSpeed.y = 0.0f;
+        self->m_vecMoveSpeed.z = 0.0f;
+        self->m_vecFrictionMoveSpeed.x = 0.0f;
+        self->m_vecFrictionMoveSpeed.y = 0.0f;
+        self->m_vecFrictionMoveSpeed.z = 0.0f;
+    }
+
+    self->m_nEntityStatus = STATUS_WRECKED;
+    self->m_bFlag21 = 1;
+    self->m_nTimeOfDeath = (u32)D_004CD104;
+    self->m_damageManager.FuckCarCompletely();
+
+    if ((u16)(self->m_nModelIndex + 0x3CC) >= 2) {
+        FUN_00137e28(self, 0xC, 5, 0);
+        FUN_00137e28(self, 0xD, 6, 0);
+        FUN_00137ff8(self, 0x12, 0, 0);
+        FUN_00137ff8(self, 0x13, 1, 0);
+        FUN_00137ff8(self, 10, 2, 0);
+        FUN_00137ff8(self, 8, 3, 0);
+        FUN_00137ff8(self, 0xB, 4, 0);
+        FUN_00137ff8(self, 9, 5, 0);
+        FUN_00138280(self, 5, 1);
+        RwObject* frame = NULL;
+        FUN_001b47a0(self->m_aCarNodes[5], (void*)func_001337C8, &frame);
+        if (frame != NULL) {
+            frame->flags = 0;
+        }
+    }
+
+    self->m_fHealth = 0.0f;
+    self->m_nBombTimer = 0;
+    self->m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
+    FUN_00376a28(D_006F44D0, 0.4f, self->m_matrix.pos.x, self->m_matrix.pos.y,
+                 self->m_matrix.pos.z);
+    FUN_003e9568(self, culprit, self->m_matrix.pos);
+    self->m_nFlags268 &= ~0x200000ULL;
+    self->m_nFlags2C0 &= ~0x30000ULL;
+    self->m_nFlags260 &= ~0x500000000000ULL;
+    FUN_0014e228(self, 0);
+
+    u64 flags = self->m_nFlags260;
+    if (flags & 0x20000000000ULL) {
+        self->m_nFlags260 = flags & ~0x20000000000ULL;
+        D_0048A980--;
+        flags = self->m_nFlags260;
+    }
+    if (flags & 0x40000000000ULL) {
+        self->m_nFlags260 = flags & ~0x40000000000ULL;
+        D_0048A984--;
+    }
+
+    FUN_003ea0e0(self, 0);
+    FUN_002bd7c8(0.8f, D_0051D7D0, self, culprit, 1, 1);
+    FUN_002aa058(self);
+
+    if ((u16)(self->m_nModelIndex + 0x3CC) < 2) {
+        FUN_002e1140(self, culprit, 0xC, &self->m_matrix.pos, 0, 1, 1, 0);
+    } else {
+        FUN_002e1140(self, culprit, 6, &self->m_matrix.pos, 0, 1, 1, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eabb8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2677,7 +2802,110 @@ extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee6f0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
+    const f32 radToDeg = 57.295776f;
+    const f32 degToRad = 0.017453292f;
+    f32 yawRange = D_00488220;
+    f32 pitchRange = D_00488224;
+    s32 result = 0;
+
+    u8* ped = *(u8**)self;
+    u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
+    s32 nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2FC) + 0x14));
+    u8* base = FUN_0024e878(hierarchy);
+    u8* matrix = base + nodeIndex * 0x40;
+
+    f32 currentYaw = 0.0f;
+    if (*(f32*)(matrix + 4) != 0.0f || *(f32*)(matrix + 0) != 0.0f) {
+        currentYaw = FUN_0044a648(*(f32*)(matrix + 4), *(f32*)(matrix + 0));
+    }
+    currentYaw = FUN_00369178(currentYaw - *(f32*)(*(u8**)self + 0x8E0));
+
+    f32 upZ = *(f32*)(matrix + 0x18);
+    if (upZ < -1.0f) {
+        upZ = -1.0f;
+    } else if (upZ > 1.0f) {
+        upZ = 1.0f;
+    }
+    f32 currentPitch = FUN_0044a548(upZ);
+
+    f32 yawDelta = FUN_00369178((yaw - currentYaw) - D_0048823C);
+    f32 pitchDelta = FUN_00369178((pitch - currentPitch) - D_00488240);
+
+    CVector axes[3];
+    axes[0] = *(CVector*)D_004B46B8;
+    axes[1] = *(CVector*)D_004B46C8;
+    axes[2] = *(CVector*)D_004B46D8;
+
+    s32 ret = FUN_002edf98(yawDelta, pitchDelta, self, self + 0x14, D_004881F0);
+    if (ret == 2) {
+        *(u32*)(self + 0x2C) |= 1;
+        result = 1;
+    }
+
+    if (ret == 0) {
+        yawDelta = yawDelta - *(f32*)(self + 0x14);
+        if (yawDelta > 0.0f) {
+            f32 factor = yawDelta / (D_00488228 * degToRad);
+            if (factor > 1.0f) {
+                factor = 1.0f;
+            }
+            factor = 1.0f - factor;
+            yawRange = D_00488220 * factor;
+            pitchRange = D_00488224 * factor;
+
+            ret = FUN_002edf98(yawDelta * D_0048822C, 0.0f, self, self + 0x1C, D_00488208);
+
+            f32 value = *(f32*)(self + 0x18) + D_00488230 * *(f32*)(self + 0x1C);
+            f32 limit = 1.0f - D_00488244 * (*(f32*)(self + 0x1C) + *(f32*)(self + 0x14));
+            if (limit < 0.0f) {
+                limit = 0.0f;
+            }
+            limit = *(f32*)(D_004881F0 + 0xC) * limit;
+            if (value > limit) {
+                value = limit;
+            }
+            *(f32*)(self + 0x18) = value;
+        } else {
+            ret = FUN_002edf98(yawDelta, 0.0f, self, self + 0x1C, D_00488208);
+        }
+        if (ret == 2) {
+            *(u32*)(self + 0x2C) |= 1;
+            result = 1;
+        }
+
+        ped = *(u8**)self;
+        hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
+        nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2F4) + 0x14));
+        u8* entryBase = *(u8**)(*(u8**)(ped + 0x50) + 0x18);
+        u8* table = *(u8**)(entryBase + 0x10);
+        u8* target = *(u8**)(table + nodeIndex * 0x18 + 0x10) + 8;
+        FUN_0024e468(target, -(*(f32*)(self + 0x1C) * radToDeg), D_004B4708, 0);
+        FUN_0024e468(target, -(*(f32*)(self + 0x20) * radToDeg), D_004B46E8, 2);
+        *(u64*)(*(u8**)(self) + 0x1D0) |= 0x2000ULL;
+        *(u32*)(self + 0x2C) |= 8;
+    }
+
+    ped = *(u8**)self;
+    u8* aimTarget = *(u8**)(*(u8**)(ped + 0x2CC) + 0x10) + 8;
+    FUN_0024e468(aimTarget, yawRange, D_004B46E8, 0);
+    *(f32*)(self + 0x24) = yawRange * degToRad;
+    *(f32*)(self + 0x28) = pitchRange * degToRad;
+    FUN_0024e468(aimTarget, -(*(f32*)(self + 0x18) * radToDeg), D_004B46F8, 2);
+    FUN_0024e468(aimTarget, -((*(f32*)(self + 0x14) + 1.5707964f) * radToDeg),
+                 D_004B4708, 2);
+    ped = *(u8**)self;
+    *(u64*)(ped + 0x1D0) |= 0x2000ULL;
+    u8* secondaryTarget = *(u8**)(*(u8**)(ped + 0x2D4) + 0x10) + 8;
+    FUN_0024e468(secondaryTarget, pitchRange, D_004B46E8, 1);
+    *(u32*)(self + 0x2C) |= 0x10;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eea28);
+#endif
 
 extern "C" bool FUN_002eeed0(u8* self) {
     s32 result = FUN_002edf98(0.0f, 0.0f, self, self + 0x0C, D_004881D8);
