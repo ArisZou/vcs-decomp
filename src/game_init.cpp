@@ -53,6 +53,10 @@ extern "C" {
     extern CVectorPad D_006F4D00;
     extern f32 D_00487E04;
     extern f32 D_004CD110;
+    extern f32 D_00487AC4;
+    extern f32 D_00487AC8;
+    extern f32 D_00514A48;
+    extern CEntity* D_004CD184;
     void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
                     s32, s32, s32, s32, s32 = 0, s32 = 0, s32 = 0, s32 = 0, s32 = 0);
@@ -204,7 +208,98 @@ extern "C" void FUN_00299610(CCam* cam, const CVectorPad* target,
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_00299610);
 #endif
 
+#ifdef NON_MATCHING
+// CCam::Process_WheelCam
+extern "C" bool FUN_00299998(CCam* cam, const CVectorPad*, f32, f32, f32) {
+    cam->FOV = 70.0f;
+
+    CEntity* target = (CEntity*)cam->CamTargetEntity;
+    CVectorPad wheelPos;
+    if (target->IsPed()) {
+        cam->Source = Multiply3x3(target->m_matrix, CVectorPad(-0.3f, -0.5f, 0.1f));
+        cam->Source += target->GetPosition();
+        cam->Front = CVectorPad(1.0f, 0.0f, 0.0f);
+    } else {
+        CBaseModelInfo* model = CModelInfo::ms_modelInfoPtrs[target->m_nModelIndex];
+        wheelPos = model->GetColModel()->m_boundBox.m_vecMin;
+        wheelPos.x -= D_00487AC4;
+        wheelPos.y = -2.3f;
+        wheelPos.z = 0.3f;
+        cam->Source = target->m_matrix * wheelPos;
+        cam->Front = target->GetForward();
+    }
+
+    CVehicle* vehicle = (CVehicle*)target;
+    CVectorPad newUp;
+    CVectorPad right;
+    if (target->IsVehicle() &&
+        (vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
+         vehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE)) {
+        wheelPos.x = -1.55f;
+        right = target->GetRight();
+        newUp = target->GetUp();
+        cam->Source = target->m_matrix * wheelPos;
+    } else if (target->IsVehicle() &&
+               (vehicle->m_vehType == 1 || vehicle->m_vehType == 2)) {
+        newUp = CVectorPad(0.0f, 0.0f, 1.0f);
+        right = CrossProduct(cam->Front, newUp);
+        right.Normalise();
+        newUp = CrossProduct(right, cam->Front);
+        newUp.Normalise();
+
+        CVectorPad boatCamPos(0.0f, 0.0f, 0.0f);
+        if (vehicle->m_pDriver != NULL) {
+            CPed* driver = (CPed*)vehicle->m_pDriver;
+            driver->m_pedIK.GetComponentPosition(boatCamPos, 2);
+            boatCamPos += vehicle->m_vecFrictionMoveSpeed * CTimer::GetTimeStep();
+            boatCamPos += D_00514A40.x * right;
+            boatCamPos += D_00514A40.y * target->GetForward();
+            boatCamPos.z += D_00514A40.z;
+            if (target->m_nModelIndex == 0xdb) {
+                boatCamPos += D_00514A50.x * right;
+                boatCamPos += D_00514A50.y * target->GetForward();
+                boatCamPos.z += D_00514A50.z;
+            }
+            cam->Source = boatCamPos;
+        } else {
+            cam->Source.z += D_00514A48 + D_00514A48;
+        }
+    } else if (target->IsVehicle() && vehicle->m_vehType == 6) {
+        newUp = CVectorPad(0.0f, 0.0f, 1.0f);
+        cam->Front = CrossProduct(newUp, target->GetRight());
+        cam->Front.Normalise();
+        right = CrossProduct(cam->Front, newUp);
+        right.Normalise();
+
+        wheelPos.x += D_00487AC4 - D_00487AC8;
+        cam->Source = target->GetPosition();
+        cam->Source += wheelPos.x * target->GetRight();
+        cam->Source += wheelPos.y * cam->Front;
+        cam->Source += wheelPos.z * newUp;
+    } else {
+        newUp = CVectorPad(0.0f, 0.0f, 1.0f);
+        right = CrossProduct(cam->Front, newUp);
+        right.Normalise();
+        newUp = CrossProduct(right, cam->Front);
+        newUp.Normalise();
+    }
+
+    f32 roll = FUN_0044a0e0(
+        (f32)(CTimer::GetTimeInMilliseconds() & 0x1FFFF) * 4.79369e-05f);
+    f32 rollAngle = roll * 0.4f;
+    cam->Up = FUN_0044a0e0(rollAngle) * newUp + FUN_0044a2d0(rollAngle) * right;
+
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    D_004CD184 = target;
+    s32 blocked = FUN_001908c0(&cam->Source, &target->GetPosition(), &colPoint,
+                               &hitEntity, 1, 0, 0, 1);
+    D_004CD184 = NULL;
+    return blocked == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_00299998);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029a8f0);
 
