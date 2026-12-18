@@ -4,6 +4,7 @@
 #include "common.h"
 #include "CMatrix.h"
 #include "CVector.h"
+#include "CPlaceable.h"
 
 class CEntity;
 struct CGarage;
@@ -296,7 +297,9 @@ struct CCamera {
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
     s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
-    u8 m_pad0B05[0xBAC - 0xB05];
+    u8 m_pad0B05[0xB10 - 0xB05];                // 0xB05..0xB0F
+    CPlaceable m_placeable;                     // 0xB10..0xB5F
+    u8 m_pad0B60[0xBAC - 0xB60];                // 0xB60..0xBAB
     f32 m_fFractionInterToStopMoving;           // 0xBAC
     f32 m_fFractionInterToStopCatchUp;          // 0xBB0
     f32 m_fFractionInterToStopMovingTarget;     // 0xBB4

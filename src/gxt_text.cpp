@@ -4,6 +4,7 @@
 #include "CMatrix.h"
 #include "C2dEffect.h"
 #include "CPed.h"
+#include "CCamera.h"
 
 extern "C" {
     struct CValueLookup;
@@ -35,10 +36,43 @@ extern "C" {
         s32 count;              // 0x78
     };
 
+    struct CLineListEntry {
+        CLineList lines;        // 0x00..0x7B
+        f32 distance;           // 0x7C
+    };
+
+    struct CRadarNode {
+        s16 unk00;              // 0x00
+        s16 unk02;              // 0x02
+        s16 unk04;              // 0x04
+        s16 unk06;              // 0x06
+        s16 unk08;              // 0x08
+        s16 unk0A;              // 0x0A
+        s16 unk0C;              // 0x0C
+        s16 next;               // 0x0E
+    };
+
+    struct CRadarState {
+        u32 unk00;              // 0x00
+        f32 unk04;              // 0x04
+        f32 unk08;              // 0x08
+        f32 unk0C;              // 0x0C
+        f32 unk10;              // 0x10
+        f32 unk14;              // 0x14
+        f32 unk18;              // 0x18
+        f32 unk1C;              // 0x1C
+        f32 unk20;              // 0x20
+        f32 unk24;              // 0x24
+    };
+
     extern u8 D_0074B6E8[256];
     extern u8 D_0074B7E8[256];
     extern u32 D_004CD668;
     extern u32 D_004CD66C;
+    extern s32 D_004CD670;
+    extern CLineListEntry D_0074B8E8[];
+    extern CRadarState D_00712450;
+    extern CRadarState D_00712478;
     extern s16 D_0048A4A8;
     extern s16 D_0048A4AA;
     extern s16 D_0048A4AC;
@@ -109,6 +143,11 @@ extern "C" {
     s32 FUN_00461b00(const char* s, const char* sub);
     void FUN_0046fcf0(void* p, u32 size);
     void FUN_0046fe00(void);
+    s32 FUN_003fb610(const CVectorPad* in, CVectorPad* out, f32* sx, f32* sy);
+    s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed);
+    s32 FUN_00400f38(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec, s32 flag);
+    void FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag);
+    void FUN_0045cebc(void* dst, void* src, u32 size);
 
 void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
     u32 i = 0;
@@ -489,7 +528,20 @@ void FUN_003fb5f0(void) { FUN_003fb580(1, 0xFFFF); }
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb610);
 
+#ifdef NON_MATCHING
+bool FUN_003fb778(const CVectorPad* in, CVectorPad* out) {
+    const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
+    *out = mat * *in;
+    if (out->z > 1.0f) {
+        f32 invZ = 1.0f / out->z;
+        out->x = out->x * 640.0f * invZ;
+        out->y = out->y * 448.0f * invZ;
+    }
+    return out->z > 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fb778);
+#endif
 
 s32 FUN_003fb898(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 dx, f32 dy) {
     f32 d1 = (x1 - x3) * dy - (y1 - y3) * dx;
@@ -518,13 +570,50 @@ s32 FUN_003fba90(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, f32 p7) {
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbac0);
 
+#ifdef NON_MATCHING
+s32 FUN_003fbec0(CLineList* a, CLineList* b) {
+    for (s32 i = 0; i < a->count; i++) {
+        CLine* lineA = &a->lines[i];
+        for (s32 j = 0; j < b->count; j++) {
+            CLine* lineB = &b->lines[j];
+            if (FUN_003fba90(lineB->x1, lineB->y1, lineB->x2, lineB->y2,
+                             lineA->x1, lineA->y1, 0.0f) == 0) {
+                return 0;
+            }
+            f32 t = lineA->pad10;
+            f32 px = lineA->x1 + lineA->x2 * t;
+            f32 py = lineA->y1 + lineA->y2 * t;
+            if (FUN_003fba90(lineB->x1, lineB->y1, lineB->x2, lineB->y2,
+                             px, py, 0.0f) == 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbec0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbfc8);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fc978);
 
+#ifdef NON_MATCHING
+s32 FUN_003fce88(CRadarNode* node) {
+    f32 x = (f32)node->unk06;
+    f32 y = (f32)node->unk08;
+    f32 z = (f32)node->unk0A;
+    f32 dx = D_006F44D0.m_matrix.pos.x - x;
+    f32 dy = D_006F44D0.m_matrix.pos.y - y;
+    f32 dz = D_006F44D0.m_matrix.pos.z - z;
+    f32 dist = CVectorSqrt(dx * dx + dy * dy + dz * dz);
+    s16 extent = node->unk02 < node->unk00 ? node->unk00 : node->unk02;
+    return dist - (f32)extent * 0.5f < 250.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fce88);
+#endif
 
 s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
     for (s32 i = 0; i < self->count; i++) {
@@ -538,7 +627,34 @@ s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd028);
 
+#ifdef NON_MATCHING
+s32 FUN_003fd528(f32 scale, CVectorPad* pos) {
+    if (D_004CD670 == 0) {
+        return 0;
+    }
+    CVectorPad input = *pos;
+    CVectorPad screen;
+    f32 scaleX;
+    f32 scaleY;
+    if (FUN_003fb610(&input, &screen, &scaleX, &scaleY) == 0) {
+        return 0;
+    }
+    f32 maxScale = scaleX < scaleY ? scaleY : scaleX;
+    f32 extent = maxScale * scale;
+    f32 margin = scale * 0.85f;
+    for (s32 i = 0; i < D_004CD670; i++) {
+        CLineListEntry* entry = &D_0074B8E8[i];
+        if (entry->distance < screen.z - margin) {
+            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd528);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd650);
 
@@ -561,7 +677,33 @@ void FUN_003fd9e0(void) { FUN_003fd978(1, 0xFFFF); }
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FDA00);
 
+#ifdef NON_MATCHING
+void FUN_003fda10(s32 a, s32 b) {
+    if (b == 0xFFFF && a != 0) {
+        D_00712450.unk04 = 0.0f;
+        D_00712450.unk08 = 0.0f;
+        D_00712450.unk0C = 0.0f;
+        D_00712450.unk10 = 0.0f;
+        D_00712450.unk14 = 0.0f;
+        D_00712450.unk18 = 0.0f;
+        D_00712450.unk1C = 0.0f;
+        D_00712450.unk20 = 0.0f;
+        D_00712450.unk24 = 0.0f;
+
+        D_00712478.unk04 = 0.0f;
+        D_00712478.unk08 = 1.0f;
+        D_00712478.unk0C = 0.0f;
+        D_00712478.unk10 = 0.0f;
+        D_00712478.unk14 = 0.0f;
+        D_00712478.unk18 = 1.0f;
+        D_00712478.unk1C = 0.0f;
+        D_00712478.unk20 = 0.0f;
+        D_00712478.unk24 = 1.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fda10);
+#endif
 
 void FUN_003fdb08(void) { FUN_003fda10(1, 0xFFFF); }
 
@@ -888,7 +1030,40 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffd40);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffdb0);
 
+#ifdef NON_MATCHING
+s32 FUN_003ffee8(CPedAttractorManager* self, CPed* pPed, CPedAttractor* pAttractor, s32 flag) {
+    if (pAttractor == NULL || pAttractor->m_pEffect->type != EFFECT_PED_ATTRACTOR ||
+        FUN_00400498(self, pPed) == 0) {
+        return 0;
+    }
+    CPedAttractorVector* vec;
+    switch (pAttractor->m_pEffect->pedattr.type) {
+    case ATTRACTOR_ATM:
+        vec = &self->m_atmAttractors;
+        break;
+    case ATTRACTOR_SEAT:
+        vec = &self->m_seatAttractors;
+        break;
+    case ATTRACTOR_STOP:
+        vec = &self->m_stopAttractors;
+        break;
+    case ATTRACTOR_PIZZA:
+        vec = &self->m_pizzaAttractors;
+        break;
+    case ATTRACTOR_SHELTER:
+        vec = &self->m_shelterAttractors;
+        break;
+    case ATTRACTOR_ICECREAM:
+        vec = &self->m_iceCreamAttractors;
+        break;
+    default:
+        return 0;
+    }
+    return FUN_00400f38(pPed, pAttractor, vec, flag);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffee8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffff8);
 
@@ -935,7 +1110,43 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004005c8);
 
+#ifdef NON_MATCHING
+s32 FUN_00400f38(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec, s32 flag) {
+    if (pAttractor == NULL) {
+        return 0;
+    }
+    CPedAttractor* found = NULL;
+    s32 count = (s32)(vec->m_end - vec->m_begin);
+    for (s32 i = 0; i < count; i++) {
+        if (vec->m_begin[i] == pAttractor) {
+            found = vec->m_begin[i];
+            break;
+        }
+    }
+    if (found == NULL) {
+        return 0;
+    }
+    FUN_003ff148(found, pPed, flag);
+    if (FUN_003fe6d8((u32)found) != 0) {
+        return 1;
+    }
+    for (CPedAttractor** it = vec->m_begin; it != vec->m_end; ++it) {
+        if (*it == found) {
+            if (it + 1 != vec->m_end) {
+                FUN_0045cebc(it, it + 1, (u8*)vec->m_end - (u8*)(it + 1));
+            }
+            --vec->m_end;
+            break;
+        }
+    }
+    if (found != NULL) {
+        ((void (*)(CPedAttractor*, s32))found->m_vtable[3])(found, 3);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400f38);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -963,7 +1174,43 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401058);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_004010E4);
 
+#ifdef NON_MATCHING
+s32 FUN_004010e8(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec) {
+    if (pAttractor == NULL) {
+        return 0;
+    }
+    CPedAttractor* found = NULL;
+    s32 count = (s32)(vec->m_end - vec->m_begin);
+    for (s32 i = 0; i < count; i++) {
+        if (vec->m_begin[i] == pAttractor) {
+            found = vec->m_begin[i];
+            break;
+        }
+    }
+    if (found == NULL) {
+        return 0;
+    }
+    ((s32 (*)(CPedAttractor*, CPed*))found->m_vtable[9])(found, pPed);
+    if (FUN_003fe6d8((u32)found) != 0) {
+        return 1;
+    }
+    for (CPedAttractor** it = vec->m_begin; it != vec->m_end; ++it) {
+        if (*it == found) {
+            if (it + 1 != vec->m_end) {
+                FUN_0045cebc(it, it + 1, (u8*)vec->m_end - (u8*)(it + 1));
+            }
+            --vec->m_end;
+            break;
+        }
+    }
+    if (found != NULL) {
+        ((void (*)(CPedAttractor*, s32))found->m_vtable[3])(found, 3);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004010e8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_0040120C);
 
