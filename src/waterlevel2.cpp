@@ -210,7 +210,18 @@ struct WaterVifPacket {
 };
 
 struct WaterDisplaySlot {
-    u32 reserved[12];            // 0x00..0x2F
+    void* packet;                // 0x00  DMA/display packet shared with the flip
+    u32 chain1Addr;              // 0x04
+    u32 chain1Tag;               // 0x08
+    u32 chain2Addr;              // 0x0C
+    u32 chain2Tag;               // 0x10
+    u32 chain3Addr;              // 0x14
+    u32 chain3Tag;               // 0x18
+    u32 chain4Addr;              // 0x1C
+    u32 chain4Tag;               // 0x20
+    u32 animVif;                 // 0x24
+    u32 animVifCopy;             // 0x28
+    u32 animDmaTag;              // 0x2C
     u32 vifData;                 // 0x30
     u32 vifDataCopy;             // 0x34
     u32 dmaTag;                  // 0x38
@@ -234,6 +245,7 @@ struct WaterRenderMeshSet {
 
 extern "C" {
     extern u8* D_00488E88;
+    extern s32 D_00488E8C;
     extern u32 D_00488E10[30];
     extern s32 D_00488E90;
     extern s32 D_00488E94;
@@ -312,6 +324,9 @@ extern "C" {
     void FUN_002f4758(s32, s32);
     s32 FUN_002f46f8(s32, void*, s32, s32);
     s32 CreateSema(void*);
+    void FUN_002722c8(u32 addr, s32 tag);
+    void FUN_002721f8(void);
+    void FUN_00317900(void);
     void FUN_00447548(void);
     s32 FUN_00367880(void*, const void*);
     void FUN_0026a388(f32, f32, f32, f32, f32, f32, CPathFind*, u32);
@@ -1816,7 +1831,143 @@ extern "C" void FUN_0036f900(WaterDisplayMode* mode) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f900);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0036fba0(WaterDisplayMode* mode, s32 renderMode) {
+    s32 widthT = mode->width + 0x3F;
+    s32 widthRounded = (widthT >= 0) ? widthT : mode->width + 0x7E;
+    s32 blocksX = widthRounded >> 6;
+
+    s32 blocksY;
+    if ((mode->flags & 2) == 0) {
+        s32 t = mode->height + 0x1F;
+        s32 v = (t >= 0) ? t : mode->height + 0x3E;
+        blocksY = (v << 11) >> 16;
+    } else {
+        s32 t = mode->height + 0x3F;
+        s32 v = (t >= 0) ? t : mode->height + 0x7E;
+        blocksY = v >> 6;
+    }
+    s32 blockHalf1 = (s32)((u32)(blocksX * blocksY) << 16) >> 17;
+
+    s32 widthT2 = mode->width + 0x3F;
+    s32 widthRounded2 = (widthT2 >= 0) ? widthT2 : mode->width + 0x7E;
+    s32 blocksX2 = widthRounded2 >> 6;
+
+    s32 blocksY2;
+    if ((mode->field58 & 2) == 0) {
+        s32 t = mode->height + 0x1F;
+        s32 v = (t >= 0) ? t : mode->height + 0x3E;
+        blocksY2 = (v << 11) >> 16;
+    } else {
+        s32 t = mode->height + 0x3F;
+        s32 v = (t >= 0) ? t : mode->height + 0x7E;
+        blocksY2 = v >> 6;
+    }
+    s32 blockHalf2 = (s32)((u32)(blocksX2 * blocksY2) << 16) >> 17;
+
+    s32 widthScaled = (s32)((u32)(u16)mode->width << 16) >> 22;
+    s32 bufferIndex = mode->field44;
+    WaterDisplaySlot* slot = &((WaterDisplaySlot*)D_00488E10)[bufferIndex];
+    WaterVifPacket* vif = (WaterVifPacket*)slot->animVif;
+    WaterVifPacket* vifCopy = (WaterVifPacket*)slot->animVifCopy;
+    WaterDmaTagPacket* tag = (WaterDmaTagPacket*)slot->animDmaTag;
+    s16 otherBlocks = (bufferIndex == 0) ? mode->field42 : mode->field40;
+
+    vif->field10 = 0;
+    vif->field14 = 0;
+    vif->field18 = 0;
+    vif->field1C = 0;
+    vif->pad28 = 0;
+    vif->pad38 = 0;
+
+    if (mode->field58 & 2) {
+        mode->field78 &= (s32)0xFFF8F8F8u;
+    }
+
+    s32 vifHeight = mode->height;
+
+    if (renderMode == 1) {
+        bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
+        u16 maskedHeight = (u16)mode->height & (tall ? 0x7F : 0x3F);
+        if (maskedHeight == 0) {
+            tag->tag10 = (u64)(s64)((s32)mode->xOffset + blockHalf1) |
+                         ((u64)(s64)(s16)mode->flags << 24);
+            tag->tag20 = (u64)(s64)mode->xOffset |
+                         ((u64)(s64)widthScaled << 16) |
+                         ((u64)(s64)mode->field58 << 24);
+            vifHeight = (s32)((u32)(u16)mode->height << 16) >> 17;
+        } else {
+            tag->tag10 = (u64)(s64)mode->xOffset |
+                         ((u64)(s64)(s16)mode->flags << 24);
+            tag->tag20 = (u64)(s64)otherBlocks |
+                         ((u64)(s64)widthScaled << 16) |
+                         ((u64)(s64)mode->field58 << 24) |
+                         0xFFFFFFFF00000000ULL;
+        }
+    } else if (renderMode == 2) {
+        bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
+        u16 maskedHeight = (u16)mode->height & (tall ? 0x7F : 0x3F);
+        if (maskedHeight != 0) {
+            tag->tag10 = (u64)(s64)mode->xOffset |
+                         ((u64)(s64)(s16)mode->flags << 24) |
+                         0x100000000ULL;
+        } else {
+            tag->tag10 = (u64)(s64)(otherBlocks + blockHalf2) |
+                         ((u64)(s64)(s16)mode->flags << 24);
+            vifHeight = (s32)((u32)(u16)mode->height << 16) >> 17;
+        }
+        tag->tag20 = (u64)(s64)otherBlocks |
+                     ((u64)(s64)widthScaled << 16) |
+                     ((u64)(s64)mode->field58 << 24);
+    } else if (renderMode == 3) {
+        u8* colorBytes = (u8*)&mode->field78;
+        vif->field10 = colorBytes[0];
+        vif->field14 = colorBytes[1];
+        vif->field18 = colorBytes[2];
+        vif->field1C = colorBytes[3];
+
+        bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
+        u16 maskedHeight = (u16)mode->height & (tall ? 0x3F : 0x1F);
+        bool bothFlags = (mode->field58 & 2) != 0 && (mode->flags & 2) != 0;
+        if (bothFlags && maskedHeight == 0 && mode->field78 == 0) {
+            vifHeight = ((s32)mode->height) >> 1;
+            tag->tag20 = (u64)(s64)otherBlocks |
+                         ((u64)(s64)widthScaled << 16);
+            tag->tag10 = (u64)(s64)mode->xOffset | 0x30000000ULL;
+        } else {
+            tag->tag20 = (u64)(s64)otherBlocks |
+                         ((u64)(s64)widthScaled << 16) |
+                         ((u64)(s64)mode->field58 << 24);
+            tag->tag10 = (u64)(s64)mode->xOffset |
+                         ((u64)(s64)(s16)mode->flags << 24);
+        }
+    }
+
+    if (renderMode != 0) {
+        tag->tag30 = 0;
+        tag->tag00 = 0x30000;
+        tag->tag40 = 0;
+        tag->tag50 = ((u64)(s64)(mode->width - 1) << 16) |
+                     ((u64)(s64)(mode->height - 1) << 48);
+
+        vif->field00 = 0x3003400000008001ULL;
+        vif->field0C = widthScaled;
+        vif->field30 = 0x200;
+        vif->field34 = vifHeight << 4;
+        vif->field20 = 0;
+        vif->field24 = 0;
+
+        u64* src = (u64*)vif;
+        u64* dst = (u64*)vifCopy;
+        for (s32 i = 0; i < 8; i++) {
+            dst[i] = src[i];
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036fba0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2047,7 +2198,104 @@ extern "C" s32 FUN_00370668(void) {
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370668);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_003706c8(void) {
+    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+    WaterDisplaySlot* slots = (WaterDisplaySlot*)D_00488E10;
+
+    D_00488E8C++;
+    s32 renderMode = mode->field74;
+    mode->field44 ^= 1;
+
+    u64 csr = *(volatile u64*)0x12001000ULL;
+    u32 fieldBit = (u32)((csr >> 13) & 1);
+
+    if (D_006F4240 == 0) {
+        *(volatile u64*)0x12000000ULL = mode->tag00;
+        *(volatile u64*)0x12000020ULL = mode->tag08;
+        *(volatile u64*)0x12000080ULL = mode->tag10;
+        *(volatile u64*)0x120000A0ULL = mode->tag18;
+        *(volatile u64*)0x12000070ULL = (mode->field44 == 0) ? mode->tag20 : mode->tag28;
+        *(volatile u64*)0x12000090ULL = (mode->field44 == 0) ? mode->tag30 : mode->tag38;
+    } else {
+        *(volatile u64*)0x12000000ULL = 4;
+        D_006F4240 = 0;
+    }
+
+    WaterDisplaySlot* slot = &slots[mode->field44];
+    WaterDmaPacket* packet = (WaterDmaPacket*)slot->packet;
+    packet->chain80 = D_004CD5E0;
+
+    if (mode->field48 != 0) {
+        if (mode->field44 == 0) {
+            FUN_0036f6e0((WaterDmaSetup*)slots[0].packet,
+                         mode->field42, mode->field58,
+                         mode->width, mode->height, mode->xOffset, (s16)mode->flags);
+            FUN_0036f688((WaterDmaPacket*)slots[0].packet);
+        } else {
+            FUN_0036f6e0((WaterDmaSetup*)slots[1].packet,
+                         mode->field40, mode->field58,
+                         mode->width, mode->height, mode->xOffset, (s16)mode->flags);
+            FUN_0036f688((WaterDmaPacket*)slots[1].packet);
+        }
+        FUN_0036f900(mode);
+        FUN_0036fba0(mode, renderMode);
+        mode->field48--;
+    }
+
+    s32 widthHalf = (s32)((u32)(u16)mode->width << 16) >> 17;
+    s32 heightHalf = (s32)((u32)(u16)mode->height << 16) >> 17;
+    u64 displayWindow = ((u64)(s64)(0x800 - widthHalf) << 4) |
+                        ((u64)(s64)(0x800 - heightHalf) << 36);
+    if (mode->field70 != 0 && fieldBit == 0) {
+        displayWindow += (u64)8 << 32;
+    }
+    WaterDmaPacket* displayPacket = (WaterDmaPacket*)slot->packet;
+    *(u64*)((u8*)displayPacket + 0x30) = displayWindow;
+    *(u64*)((u8*)displayPacket + 0xC0) = *(u64*)((u8*)displayPacket + 0x30);
+
+    if (mode->field6C == 0) {
+        WaterDisplaySlot* current = &slots[mode->field44];
+        WaterVifPacket* vif = (WaterVifPacket*)current->vifData;
+        WaterVifPacket* vifCopy = (WaterVifPacket*)current->vifDataCopy;
+        WaterDmaTagPacket* tag = (WaterDmaTagPacket*)current->dmaTag;
+
+        s32 value;
+        if (mode->height == mode->field52) {
+            value = 0;
+        } else {
+            value = 3;
+            if (mode->field64 != 0 && fieldBit == 0) {
+                value = 0xC;
+            }
+        }
+        vif->field34 = value;
+        vif->field54 = value + (s32)mode->field52 * 0x10;
+        vifCopy->field34 = value;
+        vifCopy->field54 = value + (s32)mode->field52 * 0x10;
+        tag->tag60 = 0x100000261ULL;
+
+        if (renderMode == 0) {
+            FUN_002722c8(current->chain3Addr, (s32)current->chain3Tag);
+        } else {
+            FUN_002722c8(current->chain1Addr, (s32)current->chain1Tag);
+        }
+    } else {
+        WaterDisplaySlot* current = &slots[mode->field44];
+        if (renderMode == 0) {
+            FUN_002722c8(current->chain4Addr, (s32)current->chain4Tag);
+        } else {
+            FUN_002722c8(current->chain2Addr, (s32)current->chain2Tag);
+        }
+    }
+
+    FUN_00317900();
+    FUN_002721f8();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003706c8);
+#endif
 
 extern "C" void FUN_00370af0(u32 param) {
     *(s32*)(D_00488E88 + 0x74) = param;
