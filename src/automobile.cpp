@@ -15,6 +15,8 @@
 #include "CObject.h"
 #include "CTimeCycle.h"
 #include "CParticleObject.h"
+#include "CCoronas.h"
+#include "CPointLights.h"
 
 extern "C" {
     void FUN_003e5ff8(void* self, u8 createdBy);
@@ -156,6 +158,30 @@ extern "C" {
     void FUN_003e6c18(f32 p1, f32 p2, f32 p3, void* self, f32* p5, f32* p6, f32* p7, f32* p8,
                       s32 p9, s8 p10, void* p11, s32* p12, s16 p13);
     void FUN_003f34f0(void* self, f32* pos);
+    void FUN_001879d0(void);
+    void FUN_003ef900(CAutomobile* self);
+    void FUN_003ef3b8(f32 rad, f32 zOff, void* self, u32 count);
+    void FUN_002bb178(f32 scale, void* self, CVectorPad* up, CVectorPad* pos);
+    void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha, const CVectorPad& coors,
+                      f32 size, f32 drawDist, u8 type, u8 flareType, u8 reflection, u8 LOScheck,
+                      u8 drawStreak, f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo);
+    void FUN_0027e0e8(u32 id, const CVectorPad& coors, f32 drawDist, f32 someAngle);
+    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at,
+                      u8 type, u8 r, u8 g, u8 b);
+    void FUN_0038aa58(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 a5, f32 a6, f32 a7,
+                      void* veh, void* id, void* texture, CVectorPad* pos,
+                      u8 red, u8 green, u8 blue, s32 flag);
+    void FUN_0038a118(void* veh, s32 type);
+    void FUN_0040e1d0(f32 range, f32 r, f32 g, f32 b, s32 type, CVectorPad* pos,
+                      CVectorPad* dir, s32 fogType, s32 castExtraShadows);
+    s32 FUN_0040d478(void);
+    s32 FUN_0040d490(void);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound);
+    void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4);
+    f32 FUN_0044a448(f32 x);
+    f32 FUN_0044a548(f32 x);
+    f32 FUN_0044a008(f32 x);
+    void FUN_00407b68(f32 dirX, f32 dirY, s32 id, const CVectorPad* pos, s32 type, u32* pStop);
 }
 
 extern s32 D_0048A154;
@@ -204,6 +230,17 @@ extern u8 D_0051D7D0[];
 extern void* D_00487AA4;
 extern u8* D_0048A040;
 extern f32 D_00481A60;
+extern f32 D_004CD144;
+extern u8 D_004CD148;
+extern u8 D_004CD149;
+extern f32 D_004CD14C;
+extern f32 D_004CD13C;
+extern f32 D_00481A44;
+extern f32 D_00481A48;
+extern f32 D_0049B540;
+extern f32 D_004DE244;
+extern f32 D_006F4CAC;
+extern void* D_00489180;
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 res;
@@ -237,6 +274,7 @@ struct CAttachedMatrix {
         u64 m_nFlags;         // 0x48..0x4F
     };
 
+    inline CAttachedMatrix() : m_pAttachMatrix(NULL), m_pad44(NULL), m_nFlags(0) {}
     inline CAttachedMatrix(CMatrix* rwMatrix) {
         m_bOwnsAttachedMatrix = 0;
         m_pAttachMatrix = rwMatrix;
@@ -257,6 +295,28 @@ struct CAttachedMatrix {
     inline ~CAttachedMatrix() {
         if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
             FUN_002c04c8(m_pAttachMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* rwMatrix) {
+        if (m_bOwnsAttachedMatrix && m_pAttachMatrix != NULL) {
+            FUN_002c04c8(m_pAttachMatrix);
+        }
+        m_bOwnsAttachedMatrix = 0;
+        m_pAttachMatrix = rwMatrix;
+        if (rwMatrix != NULL) {
+            m_matrix.right.x = rwMatrix->right.x;
+            m_matrix.right.y = rwMatrix->right.y;
+            m_matrix.right.z = rwMatrix->right.z;
+            m_matrix.up.x = rwMatrix->up.x;
+            m_matrix.up.y = rwMatrix->up.y;
+            m_matrix.up.z = rwMatrix->up.z;
+            m_matrix.at.x = rwMatrix->at.x;
+            m_matrix.at.y = rwMatrix->at.y;
+            m_matrix.at.z = rwMatrix->at.z;
+            m_matrix.pos.x = rwMatrix->pos.x;
+            m_matrix.pos.y = rwMatrix->pos.y;
+            m_matrix.pos.z = rwMatrix->pos.z;
         }
     }
 
@@ -4076,7 +4136,1424 @@ s32 CAutomobile::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed)
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001419d0);
 #endif
 
+#ifdef NON_MATCHING
+static inline f32 ClampF(f32 value, f32 minValue, f32 maxValue) {
+    if (value < minValue) {
+        return minValue;
+    }
+    if (value > maxValue) {
+        return maxValue;
+    }
+    return value;
+}
+
+// Logic-verified against SLUS_215.90
+void CAutomobile::PreRender(void) {
+    const f32 HALF_PI = 1.5707964f;
+    const f32 PI = 3.1415927f;
+    const f32 TWO_PI = 6.2831855f;
+    const f32 DEG_TO_RAD = 0.017453294f;
+
+    if (m_nModelIndex == 0xC2) {
+        FUN_001879d0();
+    }
+
+    FUN_003ef900(this);
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    CAttachedMatrix mat;
+    CVectorPad pos;
+
+    if ((mi->m_nVehicleFlags & 0x40) != 0) {
+        CVectorPad playerPos;
+        FUN_0024a150(&playerPos);
+        f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
+        if (dustRate < 2.0f) {
+            dustRate = 2.0f;
+        }
+        FUN_003ef3b8(1.0f, playerPos.z, this, (u32)(s32)dustRate);
+    }
+
+    if (m_nModelIndex == -0x3af) {
+        CVectorPad pos = m_matrix * CVectorPad(0.218f, -0.3f, 0.0f);
+        CVectorPad up = m_matrix.at;
+        FUN_002bb178(1.0f, this, &up, &pos);
+    }
+
+    f32 fwdSpeed = (m_vecFrictionMoveSpeed.x * m_matrix.up.x +
+                    m_vecFrictionMoveSpeed.y * m_matrix.up.y +
+                    m_vecFrictionMoveSpeed.z * m_matrix.up.z) * 179.99986f;
+
+    CVehicleModelInfo* particleMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((particleMi->m_nVehicleFlags & 2) == 0) {
+        if (m_nModelIndex != -0x3af) {
+            if (m_nEntityStatus == STATUS_SIMPLE) {
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RB] + 0x10));
+                pos = mat.m_matrix.pos;
+                pos.z = m_aWheelPosition[3] * 1.5f;
+                m_aWheelColPoints[3].m_vecPosition = m_matrix * pos;
+                m_aWheelColPoints[3].m_nSurfaceTypeB = SURFACE_DEFAULT;
+
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LB] + 0x10));
+                pos = mat.m_matrix.pos;
+                pos.z = m_aWheelPosition[1] * 1.5f;
+                m_aWheelColPoints[1].m_vecPosition = m_matrix * pos;
+                m_aWheelColPoints[1].m_nSurfaceTypeB = SURFACE_DEFAULT;
+
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+                pos = mat.m_matrix.pos;
+                pos.z = m_aWheelPosition[2] * 1.5f;
+                m_aWheelColPoints[2].m_vecPosition = m_matrix * pos;
+                m_aWheelColPoints[2].m_nSurfaceTypeB = SURFACE_DEFAULT;
+
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LF] + 0x10));
+                pos = mat.m_matrix.pos;
+                pos.z = m_aWheelPosition[0] * 1.5f;
+                m_aWheelColPoints[0].m_vecPosition = m_matrix * pos;
+                m_aWheelColPoints[0].m_nSurfaceTypeB = SURFACE_DEFAULT;
+            }
+
+            u32 drawParticles = (Abs(fwdSpeed) < 90.0f) ? 1 : 0;
+            if (m_nEntityStatus == STATUS_PLAYER ||
+                m_nEntityStatus == STATUS_PLAYER_PLAYBACKFROMBUFFER ||
+                m_nEntityStatus == STATUS_SIMPLE ||
+                m_nEntityStatus == STATUS_PHYSICS) {
+                u32 rearSkidding = (m_aUnk804[1] == WHEEL_STATE_SKIDDING ||
+                                    m_aUnk804[3] == WHEEL_STATE_SKIDDING) ? 1 : 0;
+
+                for (s32 i = 0; i < 4; i++) {
+                    if (m_aWheelSuspHeightsPrev[i] < 1.0f &&
+                        m_aWheelColPoints[i].m_nSurfaceTypeB != SURFACE_WATER) {
+                        u32 state = m_aUnk804[i];
+                        if (state == WHEEL_STATE_SKIDDING) {
+                            if (i == 1 || i == 3 || rearSkidding) {
+                                if (Abs(fwdSpeed) > 5.0f) {
+                                    AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
+                                    CVectorPad smokePos = m_aWheelColPoints[i].m_vecPosition;
+                                    smokePos.z += 0.25f;
+                                    CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                                    FUN_001e9040(0.0f, 0x42, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                                }
+                                if (m_aWheelTimer[i] > 0.0f) {
+                                    FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + i,
+                                                 &m_aWheelColPoints[i].m_vecPosition,
+                                                 m_aWheelSkidmarkType[i],
+                                                 (u32*)&m_aWheelSkidmarkBloody[i]);
+                                }
+                            }
+                        } else if (state == WHEEL_STATE_SPINNING) {
+                            s32 dirt = AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
+                            CVectorPad smokePos = m_aWheelColPoints[i].m_vecPosition;
+                            smokePos.z += 0.25f;
+                            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                            if (dirt != 0) {
+                                CVectorPad vel2(0.0f, 0.0f, 0.05f);
+                                FUN_001e9040(0.0f, 0x43, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                                FUN_001e9040(0.0f, 0x43, &smokePos, &vel2, 0, 0, 0, 0, 0);
+                            }
+                            FUN_001e9040(0.0f, 0x42, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                            if (m_aWheelTimer[i] > 0.0f) {
+                                FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + i,
+                                             &m_aWheelColPoints[i].m_vecPosition,
+                                             m_aWheelSkidmarkType[i],
+                                             (u32*)&m_aWheelSkidmarkBloody[i]);
+                            }
+                        } else if (state == WHEEL_STATE_FIXED) {
+                            if (Abs(fwdSpeed) > 5.0f) {
+                                AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
+                                CVectorPad smokePos = m_aWheelColPoints[i].m_vecPosition;
+                                smokePos.z += 0.25f;
+                                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                                FUN_001e9040(0.0f, 0x42, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                            }
+                            if (m_aWheelTimer[i] > 0.0f) {
+                                FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + i,
+                                             &m_aWheelColPoints[i].m_vecPosition,
+                                             m_aWheelSkidmarkType[i],
+                                             (u32*)&m_aWheelSkidmarkBloody[i]);
+                            }
+                        } else {
+                            if (Abs(fwdSpeed) > 5.0f) {
+                                AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
+                            }
+                            if ((m_aWheelSkidmarkBloody[i] != 0 || m_aWheelSkidmarkUnk[i] != 0) &&
+                                m_aWheelTimer[i] > 0.0f) {
+                                FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + i,
+                                             &m_aWheelColPoints[i].m_vecPosition,
+                                             m_aWheelSkidmarkType[i],
+                                             (u32*)&m_aWheelSkidmarkBloody[i]);
+                            }
+                        }
+                    }
+
+                    if (FUN_003f47a0(&m_damageManager, i) == WHEEL_STATUS_BURST &&
+                        m_aWheelSuspHeightsPrev[i] < 1.0f &&
+                        (D_004DE244 = m_vecFrictionMoveSpeed.MagnitudeSqr()) > 0.01f) {
+                        u8 surface = m_aWheelColPoints[i].m_nSurfaceTypeB;
+                        if (surface != SURFACE_GRASS && surface != SURFACE_MUD_DRY &&
+                            surface != SURFACE_SAND && surface != SURFACE_SAND_BEACH &&
+                            surface != SURFACE_WATER) {
+                            CVectorPad normal = m_aWheelColPoints[i].m_vecNormal;
+                            f32 normalSpeed = DotProduct(normal, m_vecFrictionMoveSpeed);
+                            CVectorPad frictionSpeed = m_vecFrictionMoveSpeed - normal * normalSpeed;
+                            if (i < 2) {
+                                frictionSpeed = frictionSpeed - GetRight() * 0.05f;
+                            } else {
+                                frictionSpeed = frictionSpeed + GetRight() * 0.05f;
+                            }
+                            CVectorPad sparkDir = frictionSpeed * 0.25f;
+                            FUN_001e9040(0.0f, 1, &m_aWheelColPoints[i].m_vecPosition,
+                                         &sparkDir, 0, 0, 0, 0, 0);
+                            if (D_004DE244 > 0.04f) {
+                                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[i].m_vecPosition,
+                                             &sparkDir, 0, 0, 0, 0, 0);
+                            }
+                            if (D_004DE244 > 0.16f) {
+                                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[i].m_vecPosition,
+                                             &sparkDir, 0, 0, 0, 0, 0);
+                                FUN_001e9040(0.0f, 1, &m_aWheelColPoints[i].m_vecPosition,
+                                             &sparkDir, 0, 0, 0, 0, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            for (s32 i = 0; i < 4; i++) {
+                s32 state = (s32)m_aUnk804[i];
+                if (state == WHEEL_STATE_SPINNING || state == WHEEL_STATE_SKIDDING) {
+                    CVectorPad smokePos = m_aWheelColPoints[i].m_vecPosition;
+                    smokePos.z += 0.05f;
+                    CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                    FUN_001e9040(0.1f, 0x42, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                } else if (state == WHEEL_STATE_FIXED) {
+                    CVectorPad smokePos = m_aWheelColPoints[i].m_vecPosition;
+                    smokePos.z += 0.05f;
+                    CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                    FUN_001e9040(0.1f, 0x42, &smokePos, &zeroVel, 0, 0, 0, 0, 0);
+                }
+            }
+        }
+    }
+
+    if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x800000) != 0) {
+        u32 color1 = FUN_001ce738(0.5f, 0.5f, D_00486838, 0xA0, 0xC4);
+        u32 color2 = FUN_001ce738(0.9f, 0.85f, D_00486838, 0xC4, 0xE4);
+        FUN_003f29d8(0.2f, this, &color2, &color1);
+    }
+
+    if (m_aCarNodes[CAR_WHEEL_RM] != NULL) {
+        CVectorPad offset = m_matrix.up * 2.0f;
+
+        if (m_aWheelSuspHeightsPrev[1] < 1.0f &&
+            m_aWheelColPoints[1].m_nSurfaceTypeB != SURFACE_WATER) {
+            s32 state = (s32)m_aUnk804[1];
+            if (state == WHEEL_STATE_SPINNING || state == WHEEL_STATE_SKIDDING) {
+                CVectorPad pos = m_aWheelColPoints[1].m_vecPosition + offset;
+                pos.z += 0.25f;
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                FUN_001e9040(0.0f, 0x42, &pos, &zeroVel, 0, 0, 0, 0, 0);
+                if (m_aWheelTimer[1] > 0.0f) {
+                    CVectorPad skidPos = m_aWheelColPoints[1].m_vecPosition + offset;
+                    FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + 5, &skidPos,
+                                 m_aWheelSkidmarkType[1],
+                                 (u32*)&m_aWheelSkidmarkBloody[1]);
+                }
+            } else if (state == WHEEL_STATE_FIXED) {
+                CVectorPad pos = m_aWheelColPoints[1].m_vecPosition + offset;
+                pos.z += 0.25f;
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                FUN_001e9040(0.0f, 0x42, &pos, &zeroVel, 0, 0, 0, 0, 0);
+                if (m_aWheelTimer[1] > 0.0f) {
+                    CVectorPad skidPos = m_aWheelColPoints[1].m_vecPosition + offset;
+                    FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + 5, &skidPos,
+                                 m_aWheelSkidmarkType[1],
+                                 (u32*)&m_aWheelSkidmarkBloody[1]);
+                }
+            }
+        }
+
+        if (m_aWheelSuspHeightsPrev[3] < 1.0f &&
+            m_aWheelColPoints[3].m_nSurfaceTypeB != SURFACE_WATER) {
+            s32 state = (s32)m_aUnk804[3];
+            if (state == WHEEL_STATE_SPINNING || state == WHEEL_STATE_SKIDDING) {
+                CVectorPad pos = m_aWheelColPoints[3].m_vecPosition + offset;
+                pos.z += 0.25f;
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                FUN_001e9040(0.0f, 0x42, &pos, &zeroVel, 0, 0, 0, 0, 0);
+                if (m_aWheelTimer[3] > 0.0f) {
+                    CVectorPad skidPos = m_aWheelColPoints[3].m_vecPosition + offset;
+                    FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + 6, &skidPos,
+                                 m_aWheelSkidmarkType[3],
+                                 (u32*)&m_aWheelSkidmarkBloody[3]);
+                }
+            } else if (state == WHEEL_STATE_FIXED) {
+                CVectorPad pos = m_aWheelColPoints[3].m_vecPosition + offset;
+                pos.z += 0.25f;
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                FUN_001e9040(0.0f, 0x42, &pos, &zeroVel, 0, 0, 0, 0, 0);
+                if (m_aWheelTimer[3] > 0.0f) {
+                    CVectorPad skidPos = m_aWheelColPoints[3].m_vecPosition + offset;
+                    FUN_00407b68(m_matrix.up.x, m_matrix.up.y, (s32)this + 6, &skidPos,
+                                 m_aWheelSkidmarkType[3],
+                                 (u32*)&m_aWheelSkidmarkBloody[3]);
+                }
+            }
+        }
+    }
+
+    if (FUN_0040d478() == 0 && FUN_0040d490() == 0 && Abs(fwdSpeed) < 20.0f &&
+        D_004CD144 > 0.02f) {
+        CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+        for (s32 i = 0; i < colModel->m_nNumTriangles; i++) {
+            CColTriangle* tri = &colModel->m_pTriangles[i];
+            s16* v1 = (s16*)((u8*)colModel->m_pVertices + tri->a);
+            s16* v2 = (s16*)((u8*)colModel->m_pVertices + tri->b);
+            s16* v3 = (s16*)((u8*)colModel->m_pVertices + tri->c);
+            CVectorPad p1 = m_matrix * CVectorPad(v1[0] * 0.0078125f, v1[1] * 0.0078125f,
+                                                  v1[2] * 0.0078125f);
+            CVectorPad p2 = m_matrix * CVectorPad(v2[0] * 0.0078125f, v2[1] * 0.0078125f,
+                                                  v2[2] * 0.0078125f);
+            CVectorPad p3 = m_matrix * CVectorPad(v3[0] * 0.0078125f, v3[1] * 0.0078125f,
+                                                  v3[2] * 0.0078125f);
+            CVectorPad center = (p1 + p2 + p3) * 0.3333f;
+            s32 n = (s32)(D_004CD144 * 4.5f) + 1;
+            for (s32 j = 0; j < n; j++) {
+                CVectorPad pos = center;
+                pos.x += -0.4f + 0.8f * FUN_004080b8();
+                pos.y += -0.4f + 0.8f * FUN_004080b8();
+                CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+                u32 frame = FUN_00408058() & 1;
+                FUN_001e9040(0.0f, 0x26, &pos, &zeroVel, 0, 0, 0, frame, 0);
+            }
+        }
+    }
+
+    FUN_00140b28(this);
+
+    if ((m_nFlags260 & (1ULL << 44)) != 0 &&
+        (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x1000) == 0 && fwdSpeed < 130.0f) {
+        CVehicleModelInfo* exhMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+        CVectorPad localExhaust = exhMi->m_positions[6];
+        if (localExhaust.x != 0.0f || localExhaust.y != 0.0f || localExhaust.z != 0.0f) {
+            CVectorPad vel(0.0f, 0.0f, 0.0f);
+            if (fwdSpeed < 10.0f) {
+                f32 s = -FUN_0044a2d0(m_fSteerAngle);
+                f32 c = FUN_0044a0e0(m_fSteerAngle);
+                CVectorPad steerFwd(s * m_matrix.right.x + c * m_matrix.up.x,
+                                    s * m_matrix.right.y + c * m_matrix.up.y,
+                                    s * m_matrix.right.z + c * m_matrix.up.z);
+                f32 mag = FUN_004080b8() * 0.03f - 0.06f;
+                vel.x = steerFwd.x * mag;
+                vel.y = steerFwd.y * mag;
+            } else {
+                vel.x = m_vecFrictionMoveSpeed.x;
+                vel.y = m_vecFrictionMoveSpeed.y;
+            }
+
+            CVectorPad pos1 = m_matrix * localExhaust;
+            CVectorPad pos2 = pos1;
+            bool dblExhaust = false;
+            if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000) != 0) {
+                dblExhaust = true;
+                CVectorPad mirrored(-localExhaust.x, localExhaust.y, localExhaust.z);
+                pos2 = m_matrix * mirrored;
+            }
+
+            if ((m_fGasPedal + 1.1f) * (FUN_004080b8() * 2.0f + 1.0f) > D_00481A44) {
+                FUN_001e9040(0.0f, 0x41, &pos1, &vel, 0, 0, 0, 0, 0);
+                if (dblExhaust) {
+                    FUN_001e9040(0.0f, 0x41, &pos2, &vel, 0, 0, 0, 0, 0);
+                }
+                if (m_fGasPedal > D_00481A48 && m_nCurrentGear < 3) {
+                    if ((FUN_00408058() & 1) == 0) {
+                        if (dblExhaust) {
+                            FUN_001e9040(0.0f, 0x41, &pos2, &vel, 0, 0, 0, 0, 0);
+                        }
+                    } else {
+                        FUN_001e9040(0.0f, 0x41, &pos1, &vel, 0, 0, 0, 0, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    // Siren, police and taxi lights.
+    {
+        u16 model = (u16)m_nModelIndex;
+        bool doTaxiLight = false;
+        CVectorPad taxiPos;
+        if (model == 0xE2) {
+            if (m_bTaxiLight) {
+                taxiPos = m_matrix.pos + GetUp() * 0.9f + GetForward() * -0.3f;
+                doTaxiLight = true;
+            }
+        } else if (model == 0xB7) {
+            if (m_bTaxiLight) {
+                taxiPos = m_matrix.pos + GetUp() * 0.9f + GetForward() * D_0049B540;
+                doTaxiLight = true;
+            }
+        } else if (model == 0xFC41 || model == 0xFC57) {
+            if (m_bTaxiLight) {
+                taxiPos = m_matrix.pos + GetUp() * 0.85f + GetForward() * -0.3f;
+                doTaxiLight = true;
+            }
+        }
+
+        if (doTaxiLight) {
+            FUN_0027dd10((u32)this + 0x11, 0x80, 0x80, 0, 0xFF, taxiPos, 0.8f, 50.0f,
+                         CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
+            CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
+            FUN_0040e1d0(10.0f, 1.0f, 1.0f, 0.5f, CPointLights::LIGHT_POINT, &taxiPos, &zeroDir,
+                         CPointLights::FOG_NONE, 1);
+        }
+
+        if (model == 0xC2 || model == 0xCF || model == 0xE3 || model == 0xEA) {
+            if ((m_nFlags268 & 0x200000) != 0) {
+                CVectorPad localPosA;
+                CVectorPad localPosB;
+                u8 r2 = 0;
+                u8 g2 = 0;
+                u8 b2 = 0;
+                if (model == 0xC2) {
+                    localPosA = CVectorPad(0.91f, 1.7f, 1.86f);
+                    localPosB = CVectorPad(-0.91f, 1.7f, 1.86f);
+                    r2 = 0xFF;
+                    g2 = 0xFF;
+                    b2 = 0;
+                } else if (model == 0xCF) {
+                    localPosA = CVectorPad(0.47f, -0.4f, 1.0f);
+                    localPosB = CVectorPad(-0.47f, -0.4f, 1.0f);
+                    r2 = 0;
+                    g2 = 0;
+                    b2 = 0xFF;
+                } else if (model == 0xE3) {
+                    localPosA = CVectorPad(0.95f, 0.64f, 1.6f);
+                    localPosB = CVectorPad(-0.95f, 0.64f, 1.6f);
+                    r2 = 0xFF;
+                    g2 = 0xFF;
+                    b2 = 0xFF;
+                } else {
+                    localPosA = CVectorPad(0.7f, 0.98f, 1.55f);
+                    localPosB = CVectorPad(-0.7f, 0.98f, 1.55f);
+                    r2 = 0;
+                    g2 = 0;
+                    b2 = 0xFF;
+                }
+
+                u32 time = CTimer::GetTimeInMilliseconds();
+                u8 red = 0;
+                u8 green = 0;
+                u8 blue = 0;
+                if ((time & 0x3FF) < 0x200) {
+                    red = 0x2A;
+                    green = 0;
+                    blue = 0;
+                } else {
+                    red = (u8)(r2 / 6);
+                    green = (u8)(g2 / 6);
+                    blue = (u8)(b2 / 6);
+                }
+                u32 phaseTime = CTimer::GetTimeInMilliseconds() & 0x1FF;
+                if (phaseTime < 100) {
+                    red = (u8)((s32)((f32)red * 0.01f * (f32)phaseTime) & 0xFF);
+                    green = (u8)((s32)((f32)green * 0.01f * (f32)phaseTime) & 0xFF);
+                    blue = (u8)((s32)((f32)blue * 0.01f * (f32)phaseTime) & 0xFF);
+                } else if (phaseTime > 0x19C) {
+                    u32 fade = 0x200 - phaseTime;
+                    red = (u8)((s32)((f32)red * 0.01f * (f32)fade) & 0xFF);
+                    green = (u8)((s32)((f32)green * 0.01f * (f32)fade) & 0xFF);
+                    blue = (u8)((s32)((f32)blue * 0.01f * (f32)fade) & 0xFF);
+                }
+
+                CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
+                f32 angle = (f32)(CTimer::GetTimeInMilliseconds() & 0x3FF) * 0.0061328127f;
+                f32 sirenSin = FUN_0044a2d0(angle) * 8.0f;
+                f32 sirenCos = FUN_0044a0e0(angle) * 8.0f;
+                (void)sirenSin;
+                (void)sirenCos;
+
+                CVectorPad lightPos = GetPosition() + GetUp() * 2.0f;
+                FUN_0040e1d0(12.0f, (f32)red * 0.02f, (f32)green * 0.02f, (f32)blue * 0.02f,
+                             CPointLights::LIGHT_POINT, &lightPos, &zeroDir, CPointLights::FOG_NONE, 1);
+
+                CVectorPad worldA = m_matrix * localPosA;
+                CVectorPad worldB = m_matrix * localPosB;
+                for (u32 i = 0; i < 4; i++) {
+                    f32 fi = (f32)i;
+                    f32 fb = 3.0f - fi;
+                    CVectorPad cpos = (worldA * fi + worldB * fb) * 0.33333334f;
+                    u32 phase = ((CTimer::GetTimeInMilliseconds() + i * 0x40) >> 8) & 3;
+                    u32 id = (u32)this + 0x15 + i;
+                    if (phase == 0 || phase == 2) {
+                        u8 r = (phase == 0) ? 0xFF : r2;
+                        u8 g = (phase == 0) ? 0 : g2;
+                        u8 b = (phase == 0) ? 0 : b2;
+                        u8 flare = (phase == 0 && i == 1) ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE;
+                        FUN_0027dd10(id, r, g, b, 0xFF, cpos, 0.4f, 50.0f, CCoronas::TYPE_STAR,
+                                     flare, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF,
+                                     CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
+                    } else {
+                        FUN_0027e0e8(id, cpos, 50.0f, 0.0f);
+                    }
+                }
+            }
+        } else if (model == 0xC1 || model == 0xCC || model == 0x10C) {
+            if ((m_nFlags268 & 0x200000) != 0) {
+                CVectorPad pos;
+                u8 red = 0xFF;
+                u8 green = 0;
+                u8 blue = 0;
+                if (model == 0x10C) {
+                    pos = m_matrix * CVectorPad(0.45f, 1.0f, 0.55f);
+                } else {
+                    pos = m_matrix * CVectorPad(0.4f, 0.6f, 0.3f);
+                    if (model == 0xCC) {
+                        green = 0x46;
+                        blue = 0x46;
+                    }
+                }
+                bool registerLight = false;
+                if ((CTimer::GetTimeInMilliseconds() & 0x100) != 0) {
+                    CVectorPad diff = m_matrix.pos - TheCamera.m_matrix.pos;
+                    if (DotProduct(GetForward(), diff) < 0.0f) {
+                        registerLight = true;
+                    }
+                }
+                if (registerLight) {
+                    FUN_0027dd10((u32)this + 0x15, red, green, blue, 0xFF, pos, 0.4f, 50.0f,
+                                 CCoronas::TYPE_STAR, CCoronas::FLARE_NONE,
+                                 CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::STREAK_OFF, 0.0f, 0, 1.5f, NULL);
+                } else {
+                    if (model == 0x10C) {
+                        FUN_0027e0e8((u32)this + 0x15, pos, 50.0f, 0.0f);
+                    } else {
+                        FUN_0027e0e8((u32)this + 0x15, pos, 50.0f, 0.0f);
+                    }
+                }
+            }
+        }
+    }
+
+    CCamera& camera = TheCamera;
+    // Vehicle lights.
+    if (m_nModelIndex != -0x3af && m_nModelIndex != -0x3b6 &&
+        m_nModelIndex != 0xF6 && m_nModelIndex != -0x3d8 &&
+        GetVehicleAppearance() != VEHICLE_APPEARANCE_HELI) {
+        bool shouldLightsBeOn =
+            D_004CD148 > 20 ||
+            (D_004CD148 > 19 && (u32)((m_nFlags >> 54) & 0x3F) < (u32)D_004CD149) ||
+            D_004CD148 < 6 ||
+            (D_004CD148 < 7 && (u32)D_004CD149 < (u32)((m_nFlags >> 54) & 0x3F)) ||
+            (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD14C ||
+            (f32)(s32)((m_nFlags >> 54) & 0xFF) * 2e-05f < D_004CD13C;
+
+        bool lightsOn = ((m_nFlags260 >> 46) & 1) != 0;
+        if (shouldLightsBeOn != lightsOn && m_nEntityStatus != STATUS_WRECKED) {
+            if (m_nEntityStatus != STATUS_ABANDONED) {
+                if (shouldLightsBeOn) {
+                    m_nFlags260 |= (1ULL << 46);
+                } else {
+                    m_nFlags260 &= ~(1ULL << 46);
+                }
+            } else if (lightsOn &&
+                       Abs(camera.m_matrix.pos.x - m_matrix.pos.x) +
+                       Abs(camera.m_matrix.pos.y - m_matrix.pos.y) > 100.0f) {
+                m_nFlags260 &= ~(1ULL << 46);
+            }
+        }
+
+        bool alarmOn = false;
+        bool alarmOff = false;
+        s16 alarm = (s16)m_nAlarmState;
+        if (alarm != 0 && alarm != -1 && m_nEntityStatus != STATUS_WRECKED) {
+            if ((CTimer::GetTimeInMilliseconds() & 0x100) == 0) {
+                alarmOff = true;
+            } else {
+                alarmOn = true;
+            }
+        }
+
+        bool playerRemote = false;
+        if (FUN_0024a2d0() == (CVehicle*)this) {
+            playerRemote = ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL;
+        }
+
+            if (((((m_nFlags260 & 0x500000000000ULL) == 0x500000000000ULL) &&
+              !m_bGarageTurnedLightsOff) || alarmOn || alarmOff) && !playerRemote) {
+            CVectorPad lookVector = m_matrix.pos - camera.m_matrix.pos;
+            f32 camDist = lookVector.Magnitude();
+            if (camDist == 0.0f) {
+                lookVector = CVectorPad(1.0f, 0.0f, 0.0f);
+            } else {
+                lookVector = lookVector * (1.0f / camDist);
+            }
+            f32 behindness = DotProduct(lookVector, GetForward());
+            behindness = ClampF(behindness, -1.0f, 1.0f);
+            f32 lightAngle = Abs(FUN_0044a448(behindness));
+
+            CVehicleModelInfo* lightMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+            CVectorPad headLightPos = lightMi->m_positions[0];
+            CVectorPad lightR = m_matrix * headLightPos;
+            CVectorPad lightL = lightR - GetRight() * (2.0f * headLightPos.x);
+
+            bool inFront = false;
+            CVectorPad toLight = lightR - camera.m_matrix.pos;
+            if (DotProduct(toLight, GetForward()) < 0.0f) {
+                if (camera.Cams[camera.ActiveCam].Mode == CCam::MODE_1STPERSON) {
+                    if ((CVehicle*)this != FUN_0024a2d0()) {
+                        inFront = true;
+                    }
+                } else {
+                    inFront = true;
+                }
+            }
+
+            if (inFront) {
+                f32 headSize = -behindness * 0.5f + 0.5f;
+                f32 intensity = -behindness * 0.5f + 0.3f;
+                if (behindness < -0.97f && camDist < 50.0f) {
+                    if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x400000) == 0) {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 6, 0xA0, 0xA0, 0x8C, 0xFF, lightL, 0.3f,
+                                         camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
+                                         0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 7, 0xA0, 0xA0, 0x8C, 0xFF, lightR, 0.3f,
+                                         camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
+                                         0, 1.5f, NULL);
+                        }
+                    } else {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 6, 0x96, 0x96, 0xC3, 0xFF, lightL, 0.3f,
+                                         camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
+                                         0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 7, 0x96, 0x96, 0xC3, 0xFF, lightR, 0.3f,
+                                         camera.LODDistMultiplier * 90.0f, CCoronas::TYPE_HEADLIGHT,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, lightAngle,
+                                         0, 1.5f, NULL);
+                        }
+                    }
+                }
+
+                if (alarmOff) {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0027dd10((u32)this, 0, 0, 0, 0, lightL, headSize, 0.0f,
+                                     CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                     CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                     CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                    }
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                        FUN_0027dd10((u32)this + 1, 0, 0, 0, 0, lightR, headSize, 0.0f,
+                                     CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                     CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                     CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                    }
+                } else if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x400000) == 0) {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                        u8 rg = (u8)((s32)(intensity * 210.0f) & 0xFF);
+                        FUN_0027dd10((u32)this, rg, rg,
+                                     (u8)((s32)(intensity * 195.0f) & 0xFF), 0xFF, lightL,
+                                     headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                        u8 rg = (u8)((s32)(intensity * 210.0f) & 0xFF);
+                        FUN_0027dd10((u32)this + 1, rg, rg,
+                                     (u8)((s32)(intensity * 195.0f) & 0xFF), 0xFF, lightR,
+                                     headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                } else {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                        u8 rg = (u8)((s32)(intensity * 190.0f) & 0xFF);
+                        FUN_0027dd10((u32)this, rg, rg,
+                                     (u8)((s32)(intensity * 255.0f) & 0xFF), 0xFF, lightL,
+                                     headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                        u8 rg = (u8)((s32)(intensity * 190.0f) & 0xFF);
+                        FUN_0027dd10((u32)this + 1, rg, rg,
+                                     (u8)((s32)(intensity * 255.0f) & 0xFF), 0xFF, lightR,
+                                     headSize, camera.LODDistMultiplier * 100.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                }
+            } else {
+                if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this, lightL, camera.LODDistMultiplier * 50.0f, lightAngle);
+                }
+                if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this + 1, lightR, camera.LODDistMultiplier * 50.0f, lightAngle);
+                }
+            }
+
+            if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK &&
+                (m_nFlags & 0x2000000000ULL) == 0) {
+                CVectorPad up = GetUp();
+                CVectorPad right = GetRight();
+                CVectorPad forward = GetForward();
+                FUN_0016af98(&lightL, &up, &right, &forward,
+                             (u8)(((tHandlingData*)m_pHandlingData)->m_nFrontLights + 4), 0, 0, 0);
+            }
+            if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK &&
+                (m_nFlags & 0x2000000000ULL) == 0) {
+                CVectorPad up = GetUp();
+                CVectorPad right = GetRight();
+                CVectorPad forward = GetForward();
+                FUN_0016af98(&lightR, &up, &right, &forward,
+                             (u8)(((tHandlingData*)m_pHandlingData)->m_nFrontLights + 4), 0, 0, 0);
+            }
+
+            CVehicleModelInfo* tailMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+            CVectorPad tailLightPos = tailMi->m_positions[1];
+            lightR = m_matrix * tailLightPos;
+            lightL = lightR - GetRight() * (2.0f * tailLightPos.x);
+
+            CVectorPad tailToCam = lightR - camera.m_matrix.pos;
+            if (DotProduct(tailToCam, GetForward()) > 0.0f) {
+                f32 tailIntensity = behindness * 0.4f + 0.4f;
+                f32 tailSize = (behindness + 1.0f) * 0.5f;
+                if (m_fGasPedal < 0.0f) {
+                    tailSize += 0.3f;
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        u8 c = (u8)((s32)((tailIntensity + 0.4f) * 128.0f) & 0xFF);
+                        FUN_0027dd10((u32)this + 0xE, c, c, c, 0xFF, lightL, tailSize,
+                                     camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                        u8 c = (u8)((s32)((tailIntensity + 0.4f) * 128.0f) & 0xFF);
+                        FUN_0027dd10((u32)this + 0xF, c, c, c, 0xFF, lightR, tailSize,
+                                     camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STREAK,
+                                     CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, lightAngle,
+                                     0, 1.5f, NULL);
+                    }
+                } else {
+                    if (m_fBrakePedal > 0.0f) {
+                        tailIntensity += 0.4f;
+                        tailSize += 0.3f;
+                    }
+                    if (alarmOff) {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xE, 0, 0, 0, 0, lightL, tailSize, 0.0f,
+                                         CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                         CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                         CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xF, 0, 0, 0, 0, lightR, tailSize, 0.0f,
+                                         CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                         CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                         CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                        }
+                    } else {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xE,
+                                         (u8)((s32)(tailIntensity * 128.0f) & 0xFF), 0, 0, 0xFF,
+                                         lightL, tailSize, camera.LODDistMultiplier * 50.0f,
+                                         CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                         CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                         CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xF,
+                                         (u8)((s32)(tailIntensity * 128.0f) & 0xFF), 0, 0, 0xFF,
+                                         lightR, tailSize, camera.LODDistMultiplier * 50.0f,
+                                         CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE,
+                                         CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                                         CCoronas::STREAK_ON, lightAngle, 0, 1.5f, NULL);
+                        }
+                    }
+                }
+            } else {
+                if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this + 0xE, lightL, 50.0f, lightAngle);
+                }
+                if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this + 0xF, lightR, 50.0f, lightAngle);
+                }
+            }
+
+            if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                CVectorPad up = GetUp();
+                CVectorPad right = GetRight();
+                CVectorPad forward = GetForward();
+                FUN_0016af98(&lightL, &up, &right, &forward,
+                             (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
+            }
+            if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                CVectorPad up = GetUp();
+                CVectorPad right = GetRight();
+                CVectorPad forward = GetForward();
+                FUN_0016af98(&lightR, &up, &right, &forward,
+                             (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
+            }
+
+            if (!alarmOff) {
+                f32 fwdX = GetForward().x;
+                f32 fwdY = GetForward().y;
+                f32 fwdLenSq = fwdX * fwdX + fwdY * fwdY;
+                f32 invFwdLen = (fwdLenSq != 0.0f) ? (1.0f / sqrtf_ee(fwdLenSq)) : 0.0f;
+                fwdX *= invFwdLen;
+                fwdY *= invFwdLen;
+
+                CVectorPad shadowPos(GetPosition().x + (headLightPos.y + 7.0f) * fwdX,
+                                     GetPosition().y + (headLightPos.y + 7.0f) * fwdY,
+                                     GetPosition().z + 2.0f);
+                if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK &&
+                    m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                    FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
+                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 &shadowPos, 0x91, 0x91, 0x91, 1);
+                } else if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                    FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
+                                 7.0f, 9.9f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 &shadowPos, 0x91, 0x91, 0x91, 0);
+                } else if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK) {
+                    FUN_0038aa58(fwdX * 7.0f, fwdY * 7.0f, -fwdY * 3.5f, 3.5f * fwdX,
+                                 7.0f, -0.4f, 1.4f, this, (void*)((u32)this + 0x16), D_00489180,
+                                 &shadowPos, 0x91, 0x91, 0x91, 0);
+                }
+
+                f32 backOffset = (headLightPos.y + 9.1f) - tailLightPos.y;
+                shadowPos.x -= backOffset * fwdX;
+                shadowPos.y -= backOffset * fwdY;
+
+                if (m_fGasPedal < 0.0f) {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK &&
+                        m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x16, 0x16, 0x16, 1);
+                    } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x16, 0x16, 0x16, 0);
+                    } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x16, 0x16, 0x16, 0);
+                    }
+                } else {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK &&
+                        m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x28, 0, 0, 1);
+                    } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, 9.9f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x28, 0, 0, 0);
+                    } else if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0038aa58(-fwdX * 2.0f, -fwdY * 2.0f, fwdY * 1.5f, -fwdX * 1.5f,
+                                     4.0f, -0.5f, 1.5f, this, (void*)((u32)this + 0x19), D_00489180,
+                                     &shadowPos, 0x28, 0, 0, 0);
+                    }
+                }
+            }
+
+            if (!alarmOff) {
+                if (FUN_0024a430() != 0) {
+                    CEntity* playerPed = FUN_0024a430();
+                    f32 dx = m_matrix.pos.x - playerPed->m_matrix.pos.x;
+                    f32 dy = m_matrix.pos.y - playerPed->m_matrix.pos.y;
+                    f32 dz = m_matrix.pos.z - playerPed->m_matrix.pos.z;
+                    if (dx * dx + dy * dy + dz * dz >= 576.0f) {
+                        goto afterLights;
+                    }
+                }
+
+                if (m_damageManager.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
+                    m_damageManager.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK) {
+                    CVectorPad pos = GetPosition();
+                    CVectorPad dir = GetForward();
+                    f32 speedSq2D = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                    m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y;
+                    if (speedSq2D < 0.20249999f) {
+                        FUN_0040e1d0(20.0f, 1.0f, 1.0f, 1.0f, CPointLights::LIGHT_DIRECTIONAL,
+                                     &pos, &dir, CPointLights::FOG_NORMAL, 0);
+                    } else {
+                        FUN_0040e1d0(20.0f, 1.0f, 1.0f, 1.0f, CPointLights::LIGHT_DIRECTIONAL,
+                                     &pos, &dir, CPointLights::FOG_NONE, 0);
+                    }
+                }
+
+                CVectorPad tailPointPos = GetPosition() - GetForward() * 4.0f;
+                if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
+                    m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                    CVectorPad zeroDir(0.0f, 0.0f, 0.0f);
+                    if (m_fBrakePedal > 0.0f) {
+                        FUN_0040e1d0(10.0f, 1.0f, 0.0f, 0.0f, CPointLights::LIGHT_POINT,
+                                     &tailPointPos, &zeroDir, CPointLights::FOG_NONE, 0);
+                    } else {
+                        FUN_0040e1d0(7.0f, 0.6f, 0.0f, 0.0f, CPointLights::LIGHT_POINT,
+                                     &tailPointPos, &zeroDir, CPointLights::FOG_NONE, 0);
+                    }
+                }
+            }
+        } else if (m_nEntityStatus != STATUS_ABANDONED &&
+                   m_nEntityStatus != STATUS_WRECKED &&
+                   !m_bGarageTurnedLightsOff && !playerRemote) {
+            CVehicleModelInfo* tailMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+            CVectorPad tailLightPos = tailMi->m_positions[1];
+            CVectorPad lightR = m_matrix * tailLightPos;
+            CVectorPad lightL = lightR - GetRight() * (2.0f * tailLightPos.x);
+
+            if (m_fBrakePedal > 0.0f || m_fGasPedal < 0.0f) {
+                CVectorPad lookVector = m_matrix.pos - camera.m_matrix.pos;
+                lookVector.Normalise();
+                f32 behindness = DotProduct(lookVector, GetForward());
+                if (behindness > 0.0f) {
+                    if (m_fGasPedal < 0.0f) {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xE, 0x78, 0x78, 0x78, 0xFF, lightL, 1.2f,
+                                         camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
+                                         0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xF, 0x78, 0x78, 0x78, 0xFF, lightR, 1.2f,
+                                         camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
+                                         0, 1.5f, NULL);
+                        }
+                    } else {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xE, 0x78, 0, 0, 0xFF, lightL, 1.2f,
+                                         camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
+                                         0, 1.5f, NULL);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            FUN_0027dd10((u32)this + 0xF, 0x78, 0, 0, 0xFF, lightR, 1.2f,
+                                         camera.LODDistMultiplier * 50.0f, CCoronas::TYPE_STAR,
+                                         CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                                         CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f,
+                                         0, 1.5f, NULL);
+                        }
+                    }
+
+                    if (m_fGasPedal < 0.0f) {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            CVectorPad up = GetUp();
+                            CVectorPad right = GetRight();
+                            CVectorPad forward = GetForward();
+                            FUN_0016af98(&lightL, &up, &right, &forward,
+                                         (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 4), 0, 0, 0);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            CVectorPad up = GetUp();
+                            CVectorPad right = GetRight();
+                            CVectorPad forward = GetForward();
+                            FUN_0016af98(&lightR, &up, &right, &forward,
+                                         (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 4), 0, 0, 0);
+                        }
+                    } else {
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                            CVectorPad up = GetUp();
+                            CVectorPad right = GetRight();
+                            CVectorPad forward = GetForward();
+                            FUN_0016af98(&lightL, &up, &right, &forward,
+                                         (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
+                        }
+                        if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                            CVectorPad up = GetUp();
+                            CVectorPad right = GetRight();
+                            CVectorPad forward = GetForward();
+                            FUN_0016af98(&lightR, &up, &right, &forward,
+                                         (u8)(((tHandlingData*)m_pHandlingData)->m_nRearLights + 8), 0, 0, 0);
+                        }
+                    }
+                } else {
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                        FUN_0027e0e8((u32)this + 0xE, lightL, camera.LODDistMultiplier * 50.0f, 0.0f);
+                    }
+                    if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                        FUN_0027e0e8((u32)this + 0xF, lightR, camera.LODDistMultiplier * 50.0f, 0.0f);
+                    }
+                }
+            } else {
+                if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this + 0xE, lightL, D_006F4CAC * 50.0f, 0.0f);
+                }
+                if (m_damageManager.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK) {
+                    FUN_0027e0e8((u32)this + 0xF, lightR, D_006F4CAC * 50.0f, 0.0f);
+                }
+            }
+        }
+    }
+
+afterLights:
+    if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) == 0) {
+        if (m_nModelIndex == -0x3d8) {
+            FUN_0038a118(this, 4);
+        } else {
+            FUN_0038a118(this, 0);
+        }
+    } else {
+        FUN_0038a118(this, 2);
+    }
+
+    if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0 &&
+        m_aWheelSkidUnk[1] > 0.112500004f && m_matrix.pos.z < 30.0f) {
+        s32 foundGround = 0;
+        f32 waterZ = -1000.0f;
+        f32 groundZ = FUN_001967f8(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &foundGround);
+        if (FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 0) == 0) {
+            waterZ = 0.0f;
+        }
+        if (groundZ < waterZ) {
+            groundZ = waterZ;
+        }
+        f32 dustRate = 16.0f - CTimer::GetTimeStep() * 4.0f;
+        if (dustRate < 2.0f) {
+            dustRate = 2.0f;
+        }
+        f32 count = FUN_0044a008((f32)(s32)dustRate *
+                                 (m_aWheelSkidUnk[1] - 0.112500004f) * 9.302326f);
+        f32 radius = 10.0f;
+        if (m_nModelIndex == -0x3cb || m_nModelIndex == -0x3cc) {
+            radius = 3.0f;
+        }
+        if (m_matrix.pos.z - groundZ < radius) {
+            FUN_003ef3b8(radius - (m_matrix.pos.z - groundZ), groundZ, this, (u32)(s32)count);
+        }
+    }
+
+    if (m_nModelIndex == 0xF6) {
+        if (m_aCarNodes[CAR_BONNET] != NULL) {
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BONNET] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            mat.m_matrix.SetRotateZ(m_fUnk7DC);
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+        }
+    }
+
+    u32 hoverParticleCol = 0x20FFFFFF;
+    CVehicleModelInfo* wheelMi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    // Rear right wheel.
+    mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RB] + 0x10));
+    pos = mat.m_matrix.GetPosition();
+    pos.z = m_aWheelPosition[3];
+    if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
+        mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
+                               0.3f * FUN_0044a2d0(m_aWheelRotation[3]));
+    } else {
+        mat.m_matrix.SetRotateX(m_aWheelRotation[3]);
+    }
+    if (m_nEntityStatus == STATUS_PLAYER) {
+        if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[3] < 1.0f &&
+            m_aWheelColPoints[3].m_nSurfaceTypeB == SURFACE_WATER) {
+            mat.m_matrix.RotateY(-HALF_PI);
+            if ((CTimer::GetFrameCounter() + 3) & 1) {
+                CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f + GetRight() * 0.1f;
+                FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
+                             &hoverParticleCol, 0, 0, 0);
+            } else {
+                CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
+                                 CVectorPad(0.0f, 0.0f, 0.1f);
+                s32 rot = (s32)(FUN_004080b8() * 10.0f);
+                s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[3].m_vecPosition, &vel, 0,
+                             &hoverParticleCol, rot, ang, 1);
+            }
+        } else {
+            f32 groundOffset = m_aWheelPosition[3] + m_fHeightAboveRoad -
+                               0.5f * wheelMi->m_wheelScale;
+            if (m_nModelIndex == -0x3e2) {
+                groundOffset *= 0.6f;
+            }
+            mat.m_matrix.RotateY(FUN_0044a548(ClampF(-groundOffset, -1.0f, 1.0f)));
+        }
+    }
+    if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x4000) == 0) {
+        mat.m_matrix.Scale(wheelMi->m_wheelScale);
+    } else {
+        mat.m_matrix.Scale(1.15f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                           wheelMi->m_wheelScale);
+    }
+    mat.m_matrix.Translate(pos);
+    mat.UpdateRW();
+
+    // Rear left wheel.
+    mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LB] + 0x10));
+    pos = mat.m_matrix.GetPosition();
+    pos.z = m_aWheelPosition[1];
+    if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
+        f32 rot = -m_aWheelRotation[1];
+        mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * FUN_0044a2d0(rot));
+    } else {
+        mat.m_matrix.SetRotate(-m_aWheelRotation[1], 0.0f, PI);
+    }
+    if (m_nEntityStatus == STATUS_PLAYER) {
+        if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[1] < 1.0f &&
+            m_aWheelColPoints[1].m_nSurfaceTypeB == SURFACE_WATER) {
+            mat.m_matrix.RotateY(HALF_PI);
+            if ((CTimer::GetFrameCounter() + 1) & 1) {
+                CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f - GetRight() * 0.1f;
+                FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
+                             &hoverParticleCol, 0, 0, 0);
+            } else {
+                CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
+                                 CVectorPad(0.0f, 0.0f, 0.1f);
+                s32 rot = (s32)(FUN_004080b8() * 10.0f);
+                s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[1].m_vecPosition, &vel, 0,
+                             &hoverParticleCol, rot, ang, 1);
+            }
+        } else {
+            f32 groundOffset = m_aWheelPosition[1] + m_fHeightAboveRoad -
+                               0.5f * wheelMi->m_wheelScale;
+            if (m_nModelIndex == -0x3e2) {
+                groundOffset *= 0.6f;
+            }
+            mat.m_matrix.RotateY(FUN_0044a548(ClampF(groundOffset, -1.0f, 1.0f)));
+        }
+    }
+    if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x4000) == 0) {
+        mat.m_matrix.Scale(wheelMi->m_wheelScale);
+    } else {
+        mat.m_matrix.Scale(1.15f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                           wheelMi->m_wheelScale);
+    }
+    mat.m_matrix.Translate(pos);
+    mat.UpdateRW();
+
+    // Mid right wheel.
+    if (m_aCarNodes[CAR_WHEEL_RM] != NULL) {
+        mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RM] + 0x10));
+        pos = mat.m_matrix.GetPosition();
+        pos.z = m_aWheelPosition[3];
+        if (FUN_003f47a0(&m_damageManager, 3) == WHEEL_STATUS_BURST) {
+            mat.m_matrix.SetRotate(m_aWheelRotation[3], 0.0f,
+                                   0.3f * FUN_0044a2d0(m_aWheelRotation[3]));
+        } else {
+            mat.m_matrix.SetRotateX(m_aWheelRotation[3]);
+        }
+        if (m_nEntityStatus == STATUS_PLAYER) {
+            if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[3] < 1.0f &&
+                m_aWheelColPoints[3].m_nSurfaceTypeB == SURFACE_WATER) {
+                mat.m_matrix.RotateY(-HALF_PI);
+            } else {
+                f32 groundOffset = m_aWheelPosition[3] + m_fHeightAboveRoad -
+                                   0.5f * wheelMi->m_wheelScale;
+                if (m_nModelIndex == -0x3e2) {
+                    groundOffset *= 0.6f;
+                }
+                mat.m_matrix.RotateY(FUN_0044a548(ClampF(-groundOffset, -1.0f, 1.0f)));
+            }
+        }
+        if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x4000) == 0) {
+            mat.m_matrix.Scale(wheelMi->m_wheelScale);
+        } else {
+            mat.m_matrix.Scale(1.15f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                               wheelMi->m_wheelScale);
+        }
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+    }
+
+    // Mid left wheel.
+    if (m_aCarNodes[CAR_WHEEL_LM] != NULL) {
+        mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LM] + 0x10));
+        pos = mat.m_matrix.GetPosition();
+        pos.z = m_aWheelPosition[1];
+        if (FUN_003f47a0(&m_damageManager, 1) == WHEEL_STATUS_BURST) {
+            f32 rot = -m_aWheelRotation[1];
+            mat.m_matrix.SetRotate(rot, 0.0f, PI + 0.3f * FUN_0044a2d0(rot));
+        } else {
+            mat.m_matrix.SetRotate(-m_aWheelRotation[1], 0.0f, PI);
+        }
+        if (m_nEntityStatus == STATUS_PLAYER) {
+            if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[1] < 1.0f &&
+                m_aWheelColPoints[1].m_nSurfaceTypeB == SURFACE_WATER) {
+                mat.m_matrix.RotateY(HALF_PI);
+            } else {
+                f32 groundOffset = m_aWheelPosition[1] + m_fHeightAboveRoad -
+                                   0.5f * wheelMi->m_wheelScale;
+                if (m_nModelIndex == -0x3e2) {
+                    groundOffset *= 0.6f;
+                }
+                mat.m_matrix.RotateY(FUN_0044a548(ClampF(groundOffset, -1.0f, 1.0f)));
+            }
+        }
+        if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x4000) == 0) {
+            mat.m_matrix.Scale(wheelMi->m_wheelScale);
+        } else {
+            mat.m_matrix.Scale(1.15f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                               wheelMi->m_wheelScale);
+        }
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+    }
+
+    if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x4000000) == 0) {
+        if (m_nModelIndex == 0xF6) {
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            pos.z = m_aWheelPosition[2];
+            mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f, 0.0f);
+            mat.m_matrix.Scale(wheelMi->m_wheelScale);
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LF] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            pos.z = m_aWheelPosition[0];
+            mat.m_matrix.SetRotate(-m_aWheelRotation[0], 0.0f, PI);
+            mat.m_matrix.Scale(wheelMi->m_wheelScale);
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+        } else if ((((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0) {
+            if (m_aCarNodes[CAR_BONNET] != NULL) {
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BONNET] + 0x10));
+                pos = mat.m_matrix.GetPosition();
+                mat.m_matrix.SetRotateZ(m_aWheelRotation[1]);
+                mat.m_matrix.Translate(pos);
+                mat.UpdateRW();
+            }
+            if (m_aCarNodes[CAR_WINDSCREEN] != NULL) {
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WINDSCREEN] + 0x10));
+                pos = mat.m_matrix.GetPosition();
+                mat.m_matrix.SetRotateZ(-m_aWheelRotation[1]);
+                mat.m_matrix.Translate(pos);
+                mat.UpdateRW();
+            }
+            if (m_aCarNodes[CAR_BOOT] != NULL) {
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BOOT] + 0x10));
+                pos = mat.m_matrix.GetPosition();
+                mat.m_matrix.SetRotateX(m_aWheelRotation[3]);
+                mat.m_matrix.Translate(pos);
+                mat.UpdateRW();
+            }
+            if (m_aCarNodes[CAR_BUMP_REAR] != NULL) {
+                mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BUMP_REAR] + 0x10));
+                pos = mat.m_matrix.GetPosition();
+                mat.m_matrix.SetRotateX(-m_aWheelRotation[3]);
+                mat.m_matrix.Translate(pos);
+                mat.UpdateRW();
+            }
+        } else {
+            // Front right wheel.
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            pos.z = m_aWheelPosition[2];
+            f32 steerRight = m_fSteerAngle;
+            if (steerRight > 0.0f) {
+                steerRight *= 0.6f;
+            }
+            if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
+                mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
+                                       steerRight + 0.3f * FUN_0044a2d0(m_aWheelRotation[2]));
+            } else {
+                mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f, steerRight);
+            }
+            if (m_nEntityStatus == STATUS_PLAYER) {
+                if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[2] < 1.0f &&
+                    m_aWheelColPoints[2].m_nSurfaceTypeB == SURFACE_WATER) {
+                    mat.m_matrix.RotateY(-HALF_PI);
+                    if ((CTimer::GetFrameCounter() + 2) & 1) {
+                        CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f + GetRight() * 0.1f;
+                        FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
+                                     &hoverParticleCol, 0, 0, 0);
+                    } else {
+                        CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f + GetRight() * 0.15f +
+                                         CVectorPad(0.0f, 0.0f, 0.1f);
+                        s32 rot = (s32)(FUN_004080b8() * 10.0f);
+                        s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                        FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[2].m_vecPosition, &vel, 0,
+                                     &hoverParticleCol, rot, ang, 1);
+                    }
+                } else {
+                    f32 groundOffset = m_aWheelPosition[2] + m_fHeightAboveRoad -
+                                       0.5f * wheelMi->m_wheelScale;
+                    if (m_nModelIndex == -0x3e2) {
+                        groundOffset *= 0.6f;
+                    }
+                    mat.m_matrix.RotateY(FUN_0044a548(ClampF(-groundOffset, -1.0f, 1.0f)));
+                }
+            }
+            if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x200) == 0) {
+                mat.m_matrix.Scale(wheelMi->m_wheelScale);
+            } else {
+                mat.m_matrix.Scale(0.7f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                                   wheelMi->m_wheelScale);
+            }
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+
+            // Front left wheel.
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_LF] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            pos.z = m_aWheelPosition[0];
+            f32 steerLeft = m_fSteerAngle;
+            if (steerLeft < 0.0f) {
+                steerLeft *= 0.6f;
+            }
+            if (FUN_003f47a0(&m_damageManager, 0) == WHEEL_STATUS_BURST) {
+                f32 rot = -m_aWheelRotation[0];
+                mat.m_matrix.SetRotate(rot, 0.0f,
+                                       PI + steerLeft + 0.3f * FUN_0044a2d0(rot));
+            } else {
+                mat.m_matrix.SetRotate(-m_aWheelRotation[0], 0.0f, PI + steerLeft);
+            }
+            if (m_nEntityStatus == STATUS_PLAYER) {
+                if (D_0048A16C != 0 && m_aWheelSuspHeightsPrev[0] < 1.0f &&
+                    m_aWheelColPoints[0].m_nSurfaceTypeB == SURFACE_WATER) {
+                    mat.m_matrix.RotateY(HALF_PI);
+                    if ((CTimer::GetFrameCounter() + 0) & 1) {
+                        CVectorPad vel = m_vecFrictionMoveSpeed * 0.5f - GetRight() * 0.1f;
+                        FUN_001e9078(0.4f, 0x1F, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
+                                     &hoverParticleCol, 0, 0, 0);
+                    } else {
+                        CVectorPad vel = m_vecFrictionMoveSpeed * 0.3f - GetRight() * 0.15f +
+                                         CVectorPad(0.0f, 0.0f, 0.1f);
+                        s32 rot = (s32)(FUN_004080b8() * 10.0f);
+                        s32 ang = (s32)(FUN_004080b8() * 90.0f);
+                        FUN_001e9078(0.15f, 0x2C, &m_aWheelColPoints[0].m_vecPosition, &vel, 0,
+                                     &hoverParticleCol, rot, ang, 1);
+                    }
+                } else {
+                    f32 groundOffset = m_aWheelPosition[0] + m_fHeightAboveRoad -
+                                       0.5f * wheelMi->m_wheelScale;
+                    if (m_nModelIndex == -0x3e2) {
+                        groundOffset *= 0.6f;
+                    }
+                    mat.m_matrix.RotateY(FUN_0044a548(ClampF(groundOffset, -1.0f, 1.0f)));
+                }
+            }
+            if ((((tHandlingData*)m_pHandlingData)->m_nHandlingFlags & 0x200) == 0) {
+                mat.m_matrix.Scale(wheelMi->m_wheelScale);
+            } else {
+                mat.m_matrix.Scale(0.7f * wheelMi->m_wheelScale, wheelMi->m_wheelScale,
+                                   wheelMi->m_wheelScale);
+            }
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+        }
+    } else {
+        // Plane-style front wheel, propeller and rudder.
+        mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+        pos = mat.m_matrix.GetPosition();
+        pos.z = m_aWheelPosition[2];
+        if (FUN_003f47a0(&m_damageManager, 2) == WHEEL_STATUS_BURST) {
+            mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f,
+                                   m_fSteerAngle + 0.3f * FUN_0044a2d0(m_aWheelRotation[2]));
+        } else {
+            mat.m_matrix.SetRotate(m_aWheelRotation[2], 0.0f, m_fSteerAngle);
+        }
+        mat.m_matrix.Scale(wheelMi->m_wheelScale);
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+
+        if (m_aCarNodes[CAR_WINDSCREEN] != NULL) {
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WINDSCREEN] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            mat.m_matrix.SetRotateY(m_fPropellerRotation);
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+
+            if (m_fGasPedal == 0.0f) {
+                m_fPropellerRotation += 0.2325926f;
+            } else {
+                m_fPropellerRotation += 0.48307696f;
+            }
+            if (m_fPropellerRotation > 6.28f) {
+                m_fPropellerRotation -= 6.28f;
+            }
+        }
+
+        if (m_damageManager.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING &&
+            m_aCarNodes[CAR_BOOT] != NULL) {
+            f32 sinSteer = FUN_0044a2d0(m_fSteerAngle);
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_BOOT] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            mat.m_matrix.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
+            mat.m_matrix.Rotate(0.0f, sinSteer * 0.38397247f, 0.0f);
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+        }
+    }
+
+    if (m_nModelIndex == -0x3df || m_nModelIndex == -0x3c7) {
+        if (m_nEntityStatus == STATUS_PLAYER && m_aCarNodes[CAR_WING_LR] != NULL) {
+            f32 rotation = 0.0f;
+            if (m_nModelIndex == -0x3c7) {
+                if (m_fPropellerRotation > TWO_PI) {
+                    m_fPropellerRotation -= TWO_PI;
+                }
+            }
+            if (Abs(m_fGasPedal) > 0.0f) {
+                if (m_nModelIndex == -0x3c7) {
+                    rotation = m_fPropellerRotation + CTimer::GetTimeStep() * 0.2f;
+                    m_fPropellerRotation = rotation;
+                } else if (m_fPropellerRotation < 1.3f) {
+                    rotation = m_fPropellerRotation + CTimer::GetTimeStep() * 0.1f;
+                    if (rotation > 1.3f) {
+                        rotation = 1.3f;
+                    }
+                    m_fPropellerRotation = rotation;
+                } else {
+                    f32 wave = FUN_0044a2d0(
+                        (f32)((s32)CTimer::GetTimeInMilliseconds() % 10000) * 0.014285714f);
+                    rotation = m_fPropellerRotation + wave * 0.13f;
+                }
+            } else if (m_nModelIndex == -0x3c7) {
+                rotation = m_fPropellerRotation + CTimer::GetTimeStep() * 0.1f;
+                m_fPropellerRotation = rotation;
+            } else if (m_fPropellerRotation > 0.0f) {
+                rotation = m_fPropellerRotation - CTimer::GetTimeStep() * 0.05f;
+                if (rotation < 0.0f) {
+                    rotation = 0.0f;
+                }
+                m_fPropellerRotation = rotation;
+            }
+
+            mat.Attach((CMatrix*)((u8*)m_aCarNodes[CAR_WING_LR] + 0x10));
+            pos = mat.m_matrix.GetPosition();
+            if (m_nModelIndex == -0x3c7) {
+                mat.m_matrix.SetRotateY(rotation);
+            } else {
+                mat.m_matrix.SetRotateX(rotation);
+            }
+            mat.m_matrix.Translate(pos);
+            mat.UpdateRW();
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00141fe8);
+#endif
 
 #ifdef NON_MATCHING
 static inline void SetRotorNodeAlpha(CAutomobile* self, void* node, s32 alpha) {

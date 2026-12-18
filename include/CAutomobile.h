@@ -150,6 +150,26 @@ enum eLightStatus {
     LIGHT_STATUS_BROKEN = 1,
 };
 
+enum eLights {
+    VEHLIGHT_FRONT_LEFT = 0,
+    VEHLIGHT_FRONT_RIGHT,
+    VEHLIGHT_REAR_LEFT,
+    VEHLIGHT_REAR_RIGHT,
+};
+
+enum eWheelStatus {
+    WHEEL_STATUS_OK = 0,
+    WHEEL_STATUS_BURST = 1,
+    WHEEL_STATUS_MISSING = 2,
+};
+
+enum eDoorStatus {
+    DOOR_STATUS_OK = 0,
+    DOOR_STATUS_SMASHED = 1,
+    DOOR_STATUS_SWINGING = 2,
+    DOOR_STATUS_MISSING = 3,
+};
+
 struct CDamageManager {
     f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
     u8 m_bSmashedDoorDoesntClose; // 0x04 (0x3B4)
@@ -475,14 +495,20 @@ public:
     };
     u8 m_nUnk7F0;                   // 0x7F0
     u8 m_pad7F1[3];                 // 0x7F1..0x7F3
-    u32 m_nUnk7F4;                  // 0x7F4
+    union {
+        u32 m_nUnk7F4;              // 0x7F4
+        f32 m_fPropellerRotation;   // 0x7F4
+    };
     u8 m_pad7F8[4];                 // 0x7F8..0x7FB
     union { u8 m_nUnk7FC; u8 m_nWheelsOnGround; };       // 0x7FC
     union { u8 m_nUnk7FD; u8 m_nDriveWheelsOnGround; };  // 0x7FD
     union { u8 m_nUnk7FE; u8 m_nDriveWheelsOnGroundPrev; }; // 0x7FE
     u8 m_pad7FF;                    // 0x7FF
     u32 m_nUnk800;                  // 0x800
-    u32 m_aUnk804[4];               // 0x804..0x813
+    union {
+        u32 m_aUnk804[4];           // 0x804..0x813
+        s32 m_aWheelState[4];       // 0x804..0x813
+    };
     u8 m_pad814[0x0C];              // 0x814..0x81F
 
     inline bool IsRealHeli() const {
@@ -519,6 +545,7 @@ public:
     void ProcessBuoyancy(void) __asm__("FUN_00138b68");
     void ProcessControl(void) __asm__("FUN_0013a0a0");
     void Render(void);
+    void PreRender(void) __asm__("FUN_00141fe8");
     void PlaceOnRoadProperly(void);
     void PopBoot(void);
     void CloseBoot(void);
