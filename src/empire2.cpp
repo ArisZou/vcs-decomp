@@ -1603,7 +1603,186 @@ extern "C" void FUN_002eba70(void) {
     FUN_002eba08(1, 0xFFFF);
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+    void* FUN_002bd148(s32 size);
+    void* FUN_002bd178(s32 size);
+    void* FUN_002f37d0(void* mem, s32 flag);
+    void FUN_002f3940(void* node, s32 v);
+    void FUN_002f3970(void* node, s32 v);
+    void FUN_002f39a0(void* node, s32 v);
+    void FUN_002f3ce8(void* node, void* tex, s32 flag);
+    void* FUN_002abcf0(void* obj);
+    void FUN_002abef0(void* obj, void* tex);
+    void* FUN_0017a080(void* buf);
+    void FUN_0017a488(void* obj, s32 flag);
+    void* FUN_00102d38(void* buf, void* ctx);
+    void FUN_00102d70(void* obj);
+    void FUN_00102d80(void* obj, void* fn);
+    void FUN_00102de0(void* obj);
+    s32 FUN_001cfae0(void* out, s32 slotInfo, u32 mask, s32 flag);
+    s32 FUN_0019bd10(void* desc, s32 count, s32 mask, void* layout);
+    void FUN_002ec538(u8* self, u32 value);
+    void FUN_002ec540(u8* self, u8 value);
+    extern u8 D_002AC800[];
+    extern u8 D_002AD6C0[];
+    extern u8 D_002AD6E0[];
+    extern u8 D_002D0D68[];
+    extern u8 D_002D0DB8[];
+    extern u8 D_002D0E08[];
+    extern u8 func_00370C70[];
+}
+
+// Logic-verified against SLUS_215.90
+extern "C" u8* FUN_002eba90(u8* selfPtr, s32 rows, s32 cols, s32 capacity, s32 mode) {
+    struct EmpireRenderTexture {
+        u8 m_pad00[0x134];
+        s32 m_nSlotInfo; // 0x134
+    };
+
+    struct EmpireMapRender {
+        s32 m_nMode;                 // 0x00
+        void* m_aPosition[2];        // 0x04..0x0B
+        void* m_aTexCoord[2];        // 0x0C..0x13
+        void* m_aAltCoord[2];        // 0x14..0x1B
+        u8 m_pad1C[0x0C];            // 0x1C..0x27
+        s32 m_aDrawId[2];            // 0x28..0x2F
+        EmpireRenderTexture* m_pTexture; // 0x30
+        void* m_pStarter;            // 0x34
+        void* m_pRegisterNode;       // 0x38
+        void* m_pRegisterObj;        // 0x3C
+        u8 m_pad40[0x20];            // 0x40..0x5F
+        s32 m_nCountA;               // 0x60
+        s32 m_nCountB;               // 0x64
+        s32 m_nCapacity;             // 0x68
+        s32* m_pListA;               // 0x6C
+        s32* m_pListB;               // 0x70
+        s32 m_nLayer;                // 0x74
+        s32 m_nRows;                 // 0x78
+        s32 m_nCols;                 // 0x7C
+        u32 m_nColor;                // 0x80
+        u8 m_nAlpha;                 // 0x84
+    };
+
+    struct MeshDrawDesc {
+        void* m_pPosition;  // 0x00
+        void* m_pAltCoord;  // 0x04
+        s32 m_nUnk08;       // 0x08
+        void* m_pTexCoord;  // 0x0C
+        s32 m_nUnk10;       // 0x10
+        s32 m_nUnk14;       // 0x14
+    };
+
+    EmpireMapRender* self = (EmpireMapRender*)selfPtr;
+    self->m_nRows = rows;
+    self->m_nCols = cols;
+    self->m_nMode = mode;
+
+    if (mode == 0) {
+        self->m_pRegisterNode = NULL;
+        self->m_pRegisterObj = NULL;
+    } else {
+        self->m_pRegisterNode = FUN_002f37d0(FUN_002bd148(0x40), 0);
+        self->m_pRegisterObj = FUN_002abcf0(FUN_002bd148(0x34));
+        FUN_002f3970(self->m_pRegisterNode, 0);
+        FUN_002f3940(self->m_pRegisterNode, 4);
+        FUN_002f39a0(self->m_pRegisterNode, 0x10);
+    }
+
+    self->m_pTexture = (EmpireRenderTexture*)FUN_0017a080(FUN_002bd148(0x140));
+    if (mode == 0) {
+        FUN_0017a488(self->m_pTexture, 0);
+    } else {
+        FUN_002f3ce8(self->m_pRegisterNode, self->m_pTexture, 1);
+        FUN_002abef0(self->m_pRegisterObj, self->m_pTexture);
+        FUN_0017a488(self->m_pTexture, 1);
+    }
+
+    self->m_pStarter = FUN_00102d38(FUN_002bd148(0x60), self->m_pTexture);
+    FUN_00102d70(self->m_pStarter);
+    if (mode != 0) {
+        FUN_00102d80(self->m_pStarter, D_002D0D68);
+    }
+    FUN_00102d80(self->m_pStarter, D_002AC800);
+    FUN_00102d80(self->m_pStarter, D_002AD6E0);
+    if (mode != 0) {
+        FUN_00102d80(self->m_pStarter, D_002D0DB8);
+        FUN_00102d80(self->m_pStarter, func_00370C70);
+        FUN_00102d80(self->m_pStarter, D_002D0E08);
+        FUN_00102d80(self->m_pStarter, D_002AD6C0);
+    }
+    FUN_00102de0(self->m_pStarter);
+
+    s32 cellCount = (rows - 1) * cols - 2 + rows;
+    u8 slotLayout[0x40];
+    if (mode == 0) {
+        FUN_001cfae0(slotLayout, self->m_pTexture->m_nSlotInfo, 5, 1);
+    } else {
+        FUN_001cfae0(slotLayout, self->m_pTexture->m_nSlotInfo, 7, 1);
+    }
+
+    s32 allocSize = cellCount << 5;
+    s32 vertexCount = cellCount * 2;
+    for (u32 i = 0; i < 2; i++) {
+        self->m_aPosition[i] = FUN_002bd178(allocSize);
+        if (cellCount != 0) {
+            s32 delay = cellCount - 2;
+            bool more;
+            do {
+                more = (delay != -1);
+                delay--;
+            } while (more);
+        }
+
+        if (mode == 0) {
+            self->m_aAltCoord[i] = NULL;
+        } else {
+            self->m_aAltCoord[i] = FUN_002bd178(allocSize);
+            if (cellCount != 0) {
+                s32 delay = cellCount - 2;
+                bool more;
+                do {
+                    more = (delay != -1);
+                    delay--;
+                } while (more);
+            }
+        }
+
+        self->m_aTexCoord[i] = FUN_002bd178(allocSize);
+        if (cellCount != 0) {
+            s32 delay = cellCount - 2;
+            bool more;
+            do {
+                more = (delay != -1);
+                delay--;
+            } while (more);
+        }
+
+        MeshDrawDesc desc;
+        desc.m_pPosition = self->m_aPosition[i];
+        desc.m_pAltCoord = (mode == 0) ? NULL : self->m_aAltCoord[i];
+        desc.m_nUnk08 = 0;
+        desc.m_pTexCoord = self->m_aTexCoord[i];
+        desc.m_nUnk10 = 0;
+        desc.m_nUnk14 = 0;
+
+        self->m_aDrawId[i] = FUN_0019bd10(&desc, vertexCount,
+                                          (mode == 0) ? 5 : 7, slotLayout);
+    }
+
+    self->m_nLayer = 0;
+    self->m_nCountA = 0;
+    self->m_nCountB = 0;
+    self->m_pListA = (s32*)FUN_002bd178(capacity * 4);
+    self->m_pListB = (s32*)FUN_002bd178(capacity * 4);
+    self->m_nCapacity = capacity;
+    FUN_002ec540(selfPtr, 0xFF);
+    FUN_002ec538(selfPtr, 0xFFFFFFFFu);
+    return selfPtr;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba90);
+#endif
 
 extern "C" void FUN_002ebeb8(void) {
 }
@@ -2996,7 +3175,118 @@ extern "C" u64 FUN_002f01c8(u64 adler, const u8* buf, u32 len) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f01c8);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+    s32 FUN_00370b38(void);
+    void FUN_00370b18(void);
+    s32 FUN_00370b70(void);
+    s32 FUN_00370b80(void);
+    u32 FUN_00370b90(void);
+    s32 FUN_00370b60(void);
+    u32 FUN_00370ba0(void);
+    void FUN_002f72c8(s32, s32, u32, s32);
+    void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
+    void FUN_002f7908(void);
+    void FUN_002f9ce8(void);
+}
+
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002f0360(u32 color) {
+    s32 a = FUN_00370b38();
+    FUN_00370b18();
+    s32 width = FUN_00370b70();
+    s32 height = FUN_00370b80();
+    u32 psm = FUN_00370b90();
+    s32 texBase = FUN_00370b60();
+    u32 unkA0 = FUN_00370ba0();
+
+    FUN_002f72c8(0, texBase << 11, unkA0, 1);
+
+    u32 tw = 0;
+    if (width > 1) {
+        for (tw = 1; (1u << tw) < (u32)width; tw++) {
+        }
+    }
+    u32 th = 0;
+    if (height > 1) {
+        for (th = 1; (1u << th) < (u32)height; th++) {
+        }
+    }
+
+    FUN_002f6968(0, psm, (u32)(width >> 6), tw, th, 0, (u32)(a << 11));
+
+    s32 idx = D_00488308;
+    D_00729510[idx * 2] = 0x30003;
+    D_00729510[idx * 2 + 1] = 0x47;
+    D_00729510[(idx + 1) * 2] = 0x15C;
+    D_00729510[(idx + 1) * 2 + 1] = 0;
+    D_00729510[(idx + 2) * 2] = ((u64)((color >> 25) & 0x7F) << 32) | 0x64;
+    D_00729510[(idx + 2) * 2 + 1] = 0x42;
+    D_00488308 = idx + 3;
+    FUN_002f7908();
+
+    struct GsPacketBuffer {
+        u8 m_pad00[0x18];
+        u64* m_pCursor;
+    };
+    GsPacketBuffer* gs = (GsPacketBuffer*)D_00520F90;
+    u32 numStrips = ((u32)width >> 5) + 1;
+    u64* oldCursor = gs->m_pCursor;
+    u32 space = (u32)FUN_00478628(gs);
+    u64* dst = NULL;
+    if (numStrips * 0x60 + 0x20 <= space) {
+        gs->m_pCursor = oldCursor + numStrips * 0xC + 4;
+        dst = oldCursor;
+    }
+
+    u32 headerCount = numStrips * 6 + 1;
+    dst[0] = (u64)headerCount | 0x10000000ULL;
+    *(u32*)((u8*)dst + 8) = 0;
+    *(u32*)((u8*)dst + 12) = headerCount | 0x51000000U;
+    dst[2] = (u64)(numStrips * 6) | 0x1000000000008000ULL;
+    dst[3] = 0xE;
+
+    u32 r = (color >> 1) & 0x7F;
+    u32 g = (color >> 9) & 0x7F;
+    u32 b = (color >> 17) & 0x7F;
+    u64 packedColor = (u64)r | ((u64)g << 8) | ((u64)b << 16);
+
+    s32 centerY = 0x800 - (height >> 1);
+    u32 edgeX = (u32)(0x800 - (width >> 1)) * 0x10;
+    u32 texU = 8;
+    u64* p = dst + 4;
+    u32 i = 0;
+    do {
+        u64 xCoord = edgeX;
+        p[0] = (u64)texU | 0x80000;
+        p[4] = ((u64)(u32)(centerY * 0x10) << 16) | xCoord;
+        edgeX += 0x200;
+        p[6] = ((u64)(u32)(height * 0x10 + 8) << 16) | (u64)texU;
+        texU += 0x200;
+        p[10] = ((u64)(u32)((centerY + height) * 0x10) << 16) | xCoord;
+        p[1] = 3;
+        p[3] = 1;
+        p[2] = packedColor;
+        p[5] = 5;
+        p[7] = 3;
+        p[9] = 1;
+        p[8] = packedColor;
+        p[11] = 5;
+        p += 0xC;
+        i++;
+    } while (i <= ((u32)width >> 5));
+
+    FUN_002f72c8(0, texBase << 11, unkA0, 0);
+    idx = D_00488308;
+    D_00729510[idx * 2] = 0x50003;
+    D_00729510[idx * 2 + 1] = 0x47;
+    D_00488308 = idx + 1;
+    FUN_002f7908();
+    FUN_002f9ce8();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002F0760);
 
