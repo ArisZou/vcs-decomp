@@ -61,6 +61,24 @@ struct CPedIK {
     void GetComponentPosition(CVectorPad& outPos, s32 bone) __asm__("FUN_002edcd8");
 };
 
+struct CPedNearObjectState {
+    u8 m_pad00[0x40];            // 0x00..0x3F
+    f32 m_fPosX;                 // 0x40
+    f32 m_fPosY;                 // 0x44
+    f32 m_fPosZ;                 // 0x48
+    u8 m_pad4C[0xB4 - 0x4C];     // 0x4C..0xB3
+    u8 m_nType;                  // 0xB4
+};
+
+struct CPedNearObject {
+    u8 m_pad00[4];               // 0x00..0x03
+    u8 m_nUnk04;                 // 0x04
+    u8 m_pad05[0x0A - 0x05];     // 0x05..0x09
+    u8 m_nId[4];                 // 0x0A..0x0D (unaligned)
+    u8 m_pad0E[0x78 - 0x0E];     // 0x0E..0x77
+    CPedNearObjectState* m_pState; // 0x78
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x68];          // 0x160..0x1C7
@@ -143,9 +161,15 @@ public:
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
     u8 m_pad6E0[0x08];          // 0x6E0..0x6E7
     u32 m_nDeathTime;           // 0x6E8..0x6EB
-    u8 m_pad6EC[0x760 - 0x6EC]; // 0x6EC..0x75F
+    u8 m_pad6EC[0x6F8 - 0x6EC]; // 0x6EC..0x6F7
+    CPed* m_apNearPeds[10];     // 0x6F8..0x71F
+    CPedNearObject* m_apNearObjects[10]; // 0x720..0x747
+    u8 m_pad748[0x760 - 0x748]; // 0x748..0x75F
     f32 m_attachRotStep;        // 0x760..0x763
-    u8 m_pad764[0x780 - 0x764]; // 0x764..0x77F
+    u8 m_pad764[0x778 - 0x764]; // 0x764..0x777
+    u16 m_nNumNearObjects;      // 0x778..0x779
+    u16 m_nNumNearPeds;         // 0x77A..0x77B
+    u8 m_pad77C[0x780 - 0x77C]; // 0x77C..0x77F
     u16 m_attachType;           // 0x780..0x781
     u8 m_pad782[0x789 - 0x782]; // 0x782..0x788
     s8 m_nActiveWeaponSlot;     // 0x789
@@ -202,7 +226,10 @@ public:
     };
     s32 m_nUnk91C;              // 0x91C..0x91F
     s32 m_nWantedLevel;         // 0x920..0x923
-    s32 m_nMinWantedLevel;      // 0x924..0x927
+    union {
+        s32 m_nMinWantedLevel;  // 0x924..0x927 (legacy name in multiplayer)
+        f32 m_fUnk924;          // 0x924..0x927
+    };
     s32 m_nUnk928;              // 0x928..0x92B
     s32 m_nUnk92C;              // 0x92C..0x92F
     s32 m_nUnk930;              // 0x930..0x933

@@ -337,6 +337,13 @@ void* FUN_00288440(void*);
 const char* FUN_0028ace0(f32);
 s32 FUN_002af138(s32);
 s32 FUN_002af658(s32);
+u16* FUN_0031f3b8(CHud*);
+void FUN_00202c68(CPed*);
+s32 FUN_00225ed0(f32, s32, CVectorPad*);
+void FUN_003562c0(void*, CVectorPad*);
+void FUN_00406ef8(CVectorPad*, s32);
+void* FUN_0038e9f8(void*, void*, void*);
+f32 FUN_00369178(f32);
 void FUN_002f7908(void);
 void* FUN_002bb658(void);
 void FUN_002bca70(void*, void*, u32, s32);
@@ -465,7 +472,7 @@ u32 FUN_00329708(s32, s32, s32);
 void FUN_003297b0(s32, s32);
 void FUN_00329c00(s32, s32);
 void FUN_0032a040(void*, s32);
-void FUN_0032ab20(void*, void*);
+void FUN_0032ab20(void*, CPed*);
 void FUN_0032af08(void*, void*, void*);
 void FUN_0032b0c8(s32, u32, u32);
 u32 FUN_0032b120(s32, u32);
@@ -592,7 +599,114 @@ void FUN_0031fff0(void) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fff0);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_00320338(CHud* hud) {
+    if (hud->m_aHudItems[6] == 0) {
+        return;
+    }
+    if (FUN_0031f3b8(hud) == NULL) {
+        return;
+    }
+
+    u16* zoneName = FUN_0031f3b8(hud);
+    s32 state = hud->m_ZoneState;
+    if (zoneName != hud->m_pLastZoneName) {
+        switch (state) {
+            case 0:
+                hud->m_nUnk2420 = 0;
+                hud->m_nUnk2424 = 0;
+                hud->m_ZoneState = 2;
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                if ((u32)(hud->m_nZoneState - 1) < 2) {
+                    hud->m_nZoneState = 3;
+                }
+                break;
+            case 1:
+                if (hud->m_nUnk18 == 0) {
+                    hud->m_ZoneState = 4;
+                }
+                hud->m_nUnk2420 = 5;
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                break;
+            case 2:
+            case 3:
+            case 4:
+                hud->m_ZoneState = 4;
+                hud->m_nUnk2420 = 5;
+                hud->m_pZoneToPrint = FUN_0031f3b8(hud);
+                break;
+            default:
+                break;
+        }
+        hud->m_pLastZoneName = FUN_0031f3b8(hud);
+        state = hud->m_ZoneState;
+    }
+
+    f32 alpha = 255.0f;
+    if (state == 0) {
+        hud->m_pZoneToPrint = NULL;
+        return;
+    }
+    if (state == 2) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        s32 timer = hud->m_nUnk2424 + delta;
+        hud->m_nUnk2424 = timer;
+        if (1000.0f < (f32)timer) {
+            hud->m_nUnk2424 = 1000;
+            hud->m_ZoneState = 1;
+        }
+        alpha = (f32)hud->m_nUnk2424 * 0.25500003f;
+    } else if (state == 1) {
+        hud->m_nUnk2424 = 1000;
+        if (10000.0f < (f32)hud->m_nUnk2420) {
+            hud->m_ZoneState = 3;
+        }
+    } else if (state == 3) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        s32 timer = hud->m_nUnk2424 - delta;
+        hud->m_nUnk2424 = timer;
+        if ((f32)timer < 0.0f) {
+            hud->m_nUnk2424 = 0;
+            hud->m_ZoneState = 0;
+        }
+        alpha = (f32)hud->m_nUnk2424 * 0.25500003f;
+    } else if (state == 4) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        s32 timer = hud->m_nUnk2424 - delta;
+        hud->m_nUnk2424 = timer;
+        if ((f32)timer < 0.0f) {
+            hud->m_ZoneState = 2;
+            hud->m_pZoneToPrint = hud->m_pLastZoneName;
+            hud->m_nUnk2424 = 0;
+        }
+        alpha = (f32)hud->m_nUnk2424 * 0.25500003f;
+    }
+
+    if (hud->m_Message[0] == 0 &&
+        D_006EDE28[1] == 0.0f &&
+        D_006EDE28[6] == 0.0f &&
+        D_006EDE28[2] == 0.0f) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        hud->m_nUnk2420 += delta;
+        FUN_003f4000(0);
+        FUN_003f3c30();
+        FUN_003f41e0(0x14);
+        FUN_003f40b0(1.0f);
+        if (D_004CD121 == 0 && hud->m_pZoneToPrint != NULL) {
+            CRGBA color;
+            FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, (s32)alpha & 0xFF);
+            f32 height = FUN_003f4138();
+            CRect rect;
+            FUN_0017a818(0.0f, 234.0f, 456.0f, height + 234.0f, &rect);
+            FUN_003f3d88(hud->m_pZoneToPrint, 0, 0, &color, &rect, 1);
+        }
+    } else {
+        hud->m_ZoneState = 3;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320338);
+#endif
 #ifdef NON_MATCHING
 void FUN_00320710(CHud* hud) {
     if (hud->m_aHudItems[7] == 0) {
@@ -1782,7 +1896,100 @@ void FUN_00327740(CPed* ped) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327740);
 #endif
+#ifdef NON_MATCHING
+void FUN_003279c8(CPed* ped) {
+    CVectorPad groundPos = ped->m_matrix.pos;
+    FUN_00219340(ped, 0x29);
+    FUN_00406ef8(&groundPos, 0);
+
+    if (ped->m_matrix.pos.z - 2.0f < groundPos.z || ped->m_nUnk930 == 0) {
+        ped->m_nFlags = (ped->m_nFlags & ~0x200ULL) | 0x200ULL;
+        CVectorPad zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.pad = 0.0f;
+        FUN_003562c0(ped, &zero);
+        FUN_00219340(ped, 1);
+        ped->m_nUnk928 = 2;
+        FUN_00202c68(ped);
+        ped->m_nPedFlags |= 1ULL;
+        return;
+    }
+
+    ped->m_fUnk924 += D_004CD110 * 0.003f;
+
+    CVectorPad velocity;
+    velocity.x = ped->m_vecFrictionMoveSpeed.x;
+    velocity.y = ped->m_vecFrictionMoveSpeed.y;
+    velocity.z = -0.03f;
+    velocity.pad = ped->m_vecFrictionMoveSpeed.pad;
+    FUN_003562c0(ped, &velocity);
+
+    f32 slope = (f32)(s32)((ped->m_nFlags >> 54) & 0x1F) * 0.003f - 0.05f;
+    ped->m_vecMoveSpeed.x = 0.0f;
+    ped->m_vecMoveSpeed.y = 0.0f;
+    ped->m_vecMoveSpeed.z = slope;
+    ped->m_vecMoveSpeed.pad = 0.0f;
+
+    typedef void (*PedUpdateFn)(CPed*);
+    ((PedUpdateFn)((void**)ped->m_vtable)[0x68 / 4])(ped);
+
+    f32 rx = ped->m_matrix.right.x;
+    f32 ry = ped->m_matrix.right.y;
+    f32 rz = ped->m_matrix.right.z;
+    f32 ux = ped->m_matrix.up.x;
+    f32 uy = ped->m_matrix.up.y;
+    f32 uz = ped->m_matrix.up.z;
+
+    f32 ax = ry * uz - rz * uy;
+    f32 ay = rz * ux - rx * uz;
+    f32 az = rx * uy - ry * ux;
+    f32 inv = 1.0f / CVectorSqrt(ax * ax + ay * ay + az * az);
+    ax *= inv;
+    ay *= inv;
+    az *= inv;
+    ped->m_matrix.at.x = ax;
+    ped->m_matrix.at.y = ay;
+    ped->m_matrix.at.z = az;
+
+    f32 nrx = az * uy - ay * uz;
+    f32 nry = ax * uz - az * ux;
+    f32 nrz = ay * ux - ax * uy;
+    inv = 1.0f / CVectorSqrt(nrx * nrx + nry * nry + nrz * nrz);
+    nrx *= inv;
+    nry *= inv;
+    nrz *= inv;
+    ped->m_matrix.right.x = nrx;
+    ped->m_matrix.right.y = nry;
+    ped->m_matrix.right.z = nrz;
+
+    ped->m_matrix.up.x = ay * nrz - az * nry;
+    ped->m_matrix.up.y = az * nrx - ax * nrz;
+    ped->m_matrix.up.z = ax * nry - ay * nrx;
+
+    CVectorPad pathPos;
+    s32 pathOk = FUN_00225ed0(ped->m_fUnk924, ped->m_nUnk934, &pathPos);
+    if (pathOk != 0 && 0.0f < ped->m_fHealth) {
+        ped->SetPosn(pathPos.x, pathPos.y, pathPos.z);
+    } else {
+        ped->m_nFlags = (ped->m_nFlags & ~0x200ULL) | 0x200ULL;
+        CVectorPad zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.pad = 0.0f;
+        FUN_003562c0(ped, &zero);
+        FUN_00219340(ped, 1);
+        ped->m_nUnk928 = 2;
+        FUN_00202c68(ped);
+        ped->m_nPedFlags |= 1ULL;
+    }
+    FUN_00174a90(ped, 0x6f);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003279c8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
 
 #ifdef NON_MATCHING
@@ -2674,7 +2881,106 @@ void FUN_0032aa78(void* param_1, void* param_2) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032aa78);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_0032ab20(void* unused, CPed* ped) {
+    (void)unused;
+    CPedNearObject* bestObject = NULL;
+    CPed* bestPed = NULL;
+    f32 bestDistSq = 1.0e12f;
+    CVector direction;
+    direction.x = 0.0f;
+    direction.y = 0.0f;
+    direction.z = 0.0f;
+    f32 cosThreshold = FUN_0044a0e0(15.0f);
+
+    if (ped->m_nNumNearObjects != 0) {
+        for (s32 i = 0; i < (s32)ped->m_nNumNearObjects; i++) {
+            CPedNearObject* obj = ped->m_apNearObjects[i];
+            CPedNearObjectState* state = obj->m_pState;
+            if (state == NULL) {
+                u32 id;
+                __builtin_memcpy(&id, obj->m_nId, 4);
+                u8 tmp;
+                state = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
+                obj->m_pState = state;
+                obj->m_nUnk04 = tmp;
+            }
+            f32 dx = state->m_fPosX - ped->m_matrix.pos.x;
+            f32 dy = state->m_fPosY - ped->m_matrix.pos.y;
+            f32 dz = state->m_fPosZ - ped->m_matrix.pos.z;
+            f32 distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq < 4.0f) {
+                if (obj->m_pState == NULL) {
+                    u32 id;
+                    __builtin_memcpy(&id, obj->m_nId, 4);
+                    u8 tmp;
+                    obj->m_pState = (CPedNearObjectState*)FUN_0038e9f8(obj, &id, &tmp);
+                    obj->m_nUnk04 = tmp;
+                }
+                state = obj->m_pState;
+                if (state->m_nType != ':') {
+                    f32 inv = 1.0f / CVectorSqrt(distSq);
+                    f32 nx = dx * inv;
+                    f32 ny = dy * inv;
+                    f32 nz = dz * inv;
+                    f32 dot = nx * ped->m_matrix.up.x + ny * ped->m_matrix.up.y + nz * ped->m_matrix.up.z;
+                    if (cosThreshold < dot && distSq < bestDistSq) {
+                        bestDistSq = distSq;
+                        bestObject = obj;
+                        direction.x = nx;
+                        direction.y = ny;
+                        direction.z = nz;
+                    }
+                }
+            }
+        }
+    }
+
+    if (bestObject == NULL) {
+        u32 count = ped->m_nNumNearPeds;
+        if (count != 0) {
+            for (u32 i = 0; i < count; i++) {
+                CPed* other = ped->m_apNearPeds[i];
+                f32 dx = other->m_matrix.pos.x - ped->m_matrix.pos.x;
+                f32 dy = other->m_matrix.pos.y - ped->m_matrix.pos.y;
+                f32 dz = other->m_matrix.pos.z - ped->m_matrix.pos.z;
+                f32 distSq = dx * dx + dy * dy + dz * dz;
+                if (distSq < 4.0f && other->m_nPedState != 0x3A) {
+                    f32 inv = 1.0f / CVectorSqrt(distSq);
+                    f32 nx = dx * inv;
+                    f32 ny = dy * inv;
+                    f32 nz = dz * inv;
+                    f32 dot = nx * ped->m_matrix.up.x + ny * ped->m_matrix.up.y + nz * ped->m_matrix.up.z;
+                    if (cosThreshold < dot && distSq < bestDistSq &&
+                        (other->m_nPedFlags & 0x10000000000ULL) == 0) {
+                        bestDistSq = distSq;
+                        bestPed = other;
+                        direction.x = nx;
+                        direction.y = ny;
+                        direction.z = nz;
+                    }
+                }
+            }
+        }
+        if (bestPed == NULL) {
+            return;
+        }
+    }
+
+    f32 angle;
+    if (-direction.x == 0.0f && direction.y == 0.0f) {
+        angle = 0.0f;
+    } else {
+        angle = CVectorAtan2(-direction.x, direction.y);
+    }
+    angle = FUN_00369178(angle);
+    ped->m_fRotationDest = angle;
+    ped->m_fRotationCur = angle;
+    ped->SetHeading(angle);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ab20);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0032af08(void* param_1, void* param_2, void* param_3) {

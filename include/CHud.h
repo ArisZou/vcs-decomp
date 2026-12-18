@@ -26,7 +26,10 @@ struct CHudFadeBar {
 
 class CHud {
 public:
-    u8 m_pad00[0x18];                  // 0x0000
+    u8 m_pad00[0x0C];                  // 0x0000..0x000B
+    u16* m_pZoneName;                  // 0x000C
+    u16* m_pLastZoneName;              // 0x0010
+    u16* m_pZoneToPrint;               // 0x0014
     s32 m_nUnk18;                      // 0x0018
     u16 m_Message[256];                // 0x001C
     u8 m_bMessageFlag;                 // 0x021C
