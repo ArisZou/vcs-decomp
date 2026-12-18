@@ -105,6 +105,26 @@ extern "C" {
     void FUN_0023cfe8(void*);
     bool FUN_002419f8(void*);
     void FUN_002208d0(s32);
+
+    extern f32 D_006F4508;
+    extern s32 D_004CD118;
+    extern void* D_00488C60;
+    extern void* D_0048F820;
+
+    void FUN_0023afb0(void*);
+    CVectorPad FUN_0024a0d8(u8**);
+    s32 FUN_00367c98(void*, CVectorPad*, s32, s32);
+    s32 FUN_002287e8(u8, u32);
+    void FUN_003693a0(void*);
+    void FUN_0045cfb8(void*, s32, s32);
+    void* FUN_00471400(void);
+    void FUN_003b6890(void*, s32);
+    void FUN_00324ac0(void*, s32, s32);
+    void FUN_00220840(s32, s32*);
+    void FUN_00472cf8(void);
+    void FUN_002419d8(void*);
+    void FUN_002419e8(void*);
+    void FUN_00241488(void*, s32*);
 }
 
 extern "C" void FUN_0023ae78(void* p);
@@ -121,7 +141,44 @@ extern "C" void FUN_0023ae78(void* p) {
     *(volatile u32*)(q + 0x4) = 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0023ae88(void* p) {
+    CVectorPad pos = FUN_0024a0d8(&D_004E4910[(u32)D_004CD128 * 100]);
+    s32 first = FUN_00367c98(D_00488C60, &pos, 0, 1);
+    s32 second = FUN_00367c98(D_00488C60, &pos, 1, 0);
+    s32* fields = (s32*)p;
+    if (first == 0) {
+        fields[0] = 0;
+    }
+    if (second == 0) {
+        fields[1] = 0;
+    }
+    u16* timer = (u16*)((u8*)p + 8);
+    if (first != fields[0]) {
+        fields[0] = first;
+        *timer = 250;
+    } else if (second != fields[1]) {
+        if (first == 0) {
+            fields[1] = second;
+            *timer = 250;
+        } else if (*timer != 0) {
+            *timer = *timer - 1;
+        }
+    } else {
+        if (first == 0 && second == 0) {
+            *timer = 0;
+            fields[0] = 0;
+            fields[1] = 0;
+        } else if (*timer != 0) {
+            *timer = *timer - 1;
+        }
+    }
+    FUN_0023afb0(p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae88);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023AFA8);
 
@@ -273,7 +330,56 @@ extern "C" void FUN_0023b860(void* p) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b860);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0023b8e8(void* p, s32 mode) {
+    u8* base = (u8*)p;
+    if (*(u32*)(D_006F3DB8 + 0x12c) == 0) {
+        FUN_003693a0(D_006F3DB8);
+    }
+    if (mode == 3 || mode == 0) {
+        u8* mem = (u8*)FUN_002bc730(FUN_002bb658(), 0x370000);
+        *(u8**)(base + 0x28) = mem;
+        if (*(u32*)(*(u8**)(base + 0x248) + 0x10) == 0) {
+            *(u8**)(base + 0xdc) = mem + 0xdc000;
+            *(u8**)(base + 0x17c) = mem + 0x1b8000;
+            *(u8**)(base + 0x230) = mem + 0x294000;
+            *(u8**)(base + 0x3c) = mem;
+        }
+        u8* buffer = (u8*)FUN_002bc730(D_006F3DB8, *(s32*)(base + 0x5c0) << 2);
+        *(u8**)(base + 0x5ac) = buffer;
+        FUN_0045cfb8(buffer, 0, *(s32*)(base + 0x5c0) << 2);
+        *(u32*)(base + 0x5bc) = 0;
+        *(u32*)(base + 0x5b0) = 0;
+        *(u32*)(base + 0x5b4) = 0;
+        *(u32*)(base + 0x5b8) = 0;
+    } else {
+        FUN_002418f0(p, 1);
+        FUN_0023ced0(p);
+        u8* sub = *(u8**)(base + 0x258);
+        *(u32*)(sub + 0) = 0;
+        *(u32*)(sub + 8) = 0xffffffffu;
+        sub = *(u8**)(base + 0x25c);
+        *(u32*)(sub + 0) = 0;
+        *(u32*)(sub + 8) = 0xffffffffu;
+        sub = *(u8**)(base + 0x250);
+        *(u32*)(sub + 0) = 0;
+        *(u32*)(sub + 8) = 0xffffffffu;
+        sub = *(u8**)(base + 0x254);
+        *(u32*)(sub + 0) = 0;
+        *(u32*)(sub + 8) = 0xffffffffu;
+        u8* obj = *(u8**)(base + 0x1c);
+        if (obj != NULL) {
+            for (s32 i = 0; i < *(s32*)(obj + 0x12c); i++) {
+                *(u32*)(*(u8**)obj + i * 0xc + 4) = 0;
+                obj = *(u8**)(base + 0x1c);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b8e8);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0023ba70(void* p) {
@@ -296,7 +402,62 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ba70);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023baf0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0023bdf8(void* p, s32 x, s32 y) {
+    void* mgr = FUN_00471400();
+    FUN_003b6890(mgr, 0);
+    if (FUN_00242078(p, x, y) != 0) {
+        return 1;
+    }
+    u8* base = (u8*)p;
+    u8* sector = *(u8**)(base + 0x25c);
+    if (*(u32*)(sector + 0x10) == 0) {
+        u8* queue = *(u8**)(base + 0x258);
+        if (*(u32*)(queue + 4) != 0) {
+            return 0;
+        }
+        *(u32*)(sector + 0) = 0;
+        *(u32*)(sector + 8) = 0xffffffffu;
+        queue = *(u8**)(base + 0x258);
+        *(u32*)(queue + 8) = 0xffffffffu;
+        *(u32*)(queue + 0) = 0;
+        u32 tmp = *(u32*)(sector + 0x10);
+        *(u32*)(sector + 0x10) = *(u32*)(queue + 0x10);
+        *(u32*)(queue + 0x10) = tmp;
+    }
+    u8* obj = *(u8**)(base + 0x1c);
+    if (obj == NULL) {
+        return 1;
+    }
+    u8* entry = NULL;
+    if ((u32)x < 11 && y >= 0 && y < 13) {
+        s32 count = *(s32*)(obj + 0x2d0);
+        if (count > 0) {
+            u8* list = *(u8**)(obj + 0x2d4);
+            for (s32 i = 0; i < count; i++) {
+                u8* candidate = list + i * 0x10;
+                if (*(u16*)candidate == x && *(u16*)(candidate + 2) == y) {
+                    entry = candidate;
+                    break;
+                }
+            }
+        }
+    }
+    if (entry == NULL) {
+        return 1;
+    }
+    if (*(s32*)(entry + 8) != 0) {
+        sector = *(u8**)(base + 0x25c);
+        *(s32*)(sector + 8) = x;
+        *(s32*)(sector + 0xc) = y;
+        FUN_002414e8(p, (s32)entry);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023bdf8);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0023bf38(void* p, void* buf) {
@@ -621,7 +782,48 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d158);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d1f0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0023d3a0(void* p, s32 id, s32 value) {
+    FUN_002411c0(p);
+    u8* base = (u8*)p;
+    u8* obj = *(u8**)(base + 0x1c);
+    bool matched = false;
+    for (s32 i = 0; i < *(s32*)(obj + 0x2b0); i++) {
+        s32* entry = (s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
+        if (entry[0] != 0) {
+            if (id == entry[1]) {
+                if (value == 0) {
+                    FUN_0023d570(p, entry[5], 0);
+                    matched = true;
+                    obj = *(u8**)(base + 0x1c);
+                    s32* e = (s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
+                    FUN_0032e660(e[0], e[3]);
+                    obj = *(u8**)(base + 0x1c);
+                } else if (entry[2] == value) {
+                    FUN_0023d570(p, entry[5], value);
+                    matched = true;
+                    obj = *(u8**)(base + 0x1c);
+                    s32* e = (s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
+                    FUN_0032e660(e[0], e[4]);
+                    obj = *(u8**)(base + 0x1c);
+                } else {
+                    obj = *(u8**)(base + 0x1c);
+                }
+            } else if (matched) {
+                FUN_002411c0(p);
+                return;
+            } else {
+                obj = *(u8**)(base + 0x1c);
+            }
+        } else {
+            obj = *(u8**)(base + 0x1c);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d3a0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void FUN_0023d4d0(void* p) {
@@ -662,7 +864,39 @@ extern "C" bool FUN_0023d570(void* p, s32 idx, u32 val) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d570);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0023d600(void* p) {
+    FUN_002411c0(p);
+    u8* base = (u8*)p;
+    u8* queue = *(u8**)(base + 0x258);
+    u8* sub = *(u8**)(queue + 0x20);
+    s32 count = *(u16*)(sub + 0x2c);
+    u8* entries = *(u8**)(sub + 0x30);
+    for (s32 i = count - 1; i >= 0; i--) {
+        u8* elem = entries + i * 4;
+        u8 kind = elem[0];
+        bool pass;
+        if (kind == 0xff) {
+            pass = true;
+        } else if ((kind & 0x80) == 0) {
+            pass = ((u32)elem[1] == *(u32*)(base + 0x418 + kind * 4));
+        } else {
+            pass = FUN_002287e8(elem[1], kind & 0x7f) != 0;
+        }
+        if (pass) {
+            s32 idx = *(s32*)(base + 0x414);
+            *(s32*)(base + 0x294 + idx * 8) = 1;
+            *(u32*)(base + 0x298 + idx * 8) =
+                *(u32*)(*(u8**)(base + 0x1c) + 4) + (u32)*(u16*)(elem + 2) * 0x20;
+            *(s32*)(base + 0x414) = idx + 1;
+        }
+    }
+    FUN_002411c0(p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d600);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d740);
 
@@ -912,7 +1146,78 @@ extern "C" void FUN_002411d0(void* p, s32 flag) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002411d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_00241278(void* p, s32 handle) {
+    u8* base = (u8*)p;
+    s32 status = -1;
+    FUN_00220840(handle, &status);
+    if (*(s32*)(base + 0x27c) != handle) {
+        return;
+    }
+    if (FUN_002419f8(p)) {
+        return;
+    }
+    s32 mode = *(s32*)(base + 0x284);
+    s32 count;
+    *(s32*)(base + 0x27c) = 0;
+    s32 requiredSize = *(s32*)(base + 0x290);
+    if (mode == 1) {
+        u8* desc = *(u8**)(base + 0x288);
+        if (*(u32*)desc == 0x746578) {
+            requiredSize -= 0x20;
+        }
+    }
+    if (status < requiredSize) {
+        goto setFlag2;
+    }
+    if (mode == 1) {
+        u8* queue = *(u8**)(base + 0x258);
+        s32 count = *(s32*)(queue + 0x1c);
+        if (count == 0) {
+            return;
+        }
+        u8* desc = *(u8**)(base + 0x288);
+        u32 entry = *(u32*)(queue + 0x20 + (count - 1) * 4);
+        struct {
+            u32 desc0;
+            u32 desc1;
+            u32 entry;
+        } args;
+        args.desc0 = *(u32*)desc;
+        args.desc1 = *(u32*)(desc + 4);
+        args.entry = entry;
+        FUN_00324ac0(&args, (s32)desc, (s32)entry);
+        if (args.entry == 0) {
+            goto setFlag2;
+        }
+        queue = *(u8**)(base + 0x258);
+        if (*(s32*)(queue + 0x1c) == mode) {
+            FUN_0023d600(p);
+        }
+    } else if (mode == 2) {
+        u8* sector = *(u8**)(base + 0x25c);
+        FUN_0023bf38(p, (void*)*(u32*)(sector + 0x10));
+    }
+    *(s32*)(base + 0x284) = 0;
+    *(s32*)(base + 0x288) = 0;
+    count = *(s32*)(base + 0x414);
+    if (count == 0) {
+        FUN_002419e8(p);
+        return;
+    }
+    count--;
+    *(s32*)(base + 0x414) = count;
+    FUN_00241488(p, (s32*)(base + 0x294 + count * 8));
+    if (*(s32*)(base + 0x27c) != 0) {
+        return;
+    }
+setFlag2:
+    FUN_002419d8(p);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241278);
+#endif
 
 extern "C" void FUN_002413f8(s32 val) {
     if (D_0048F4F8 == NULL) {
@@ -1134,11 +1439,72 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241b58);
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241d28);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_00241f00(f32 x, f32 y, CVector4* out) {
+    f32 z = (f32)((s32)(D_006F4508 + 16.0f) & ~0x1f);
+    if (D_0048F820 == NULL) {
+        FUN_00472cf8();
+    }
+    if (*(s32*)((u8*)D_0048F820 + 0x34) != 2) {
+        z = 0.0f;
+    }
+    if (D_004CD118 == 3) {
+        z = -230.0f;
+    }
+    f32 parity = (f32)((s32)y & 1);
+    out->z = z;
+    out->y = (y + 0.5f) * 108.25f - 2000.0f;
+    out->x = (x + 0.5f - parity * 0.5f) * 125.0f - 2400.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241f00);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_00242030);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_00242078(void* p, s32 x, s32 y) {
+    u8* base = (u8*)p;
+    u8* obj = *(u8**)(base + 0x1c);
+    u8* entry = NULL;
+    if ((u32)x < 11 && y >= 0 && y < 13) {
+        s32 count = *(s32*)(obj + 0x2d0);
+        if (count > 0) {
+            u8* list = *(u8**)(obj + 0x2d4);
+            for (s32 i = 0; i < count; i++) {
+                u8* candidate = list + i * 0x10;
+                if (*(u16*)candidate == x && *(u16*)(candidate + 2) == y) {
+                    entry = candidate;
+                    break;
+                }
+            }
+        }
+    }
+    if (entry == NULL) {
+        return 1;
+    }
+    u8* sector = *(u8**)(base + 0x24c);
+    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+        return 1;
+    }
+    sector = *(u8**)(base + 0x254);
+    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+        return 1;
+    }
+    if (!FUN_002419f8(p)) {
+        return 0;
+    }
+    sector = *(u8**)(base + 0x25c);
+    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242078);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 FUN_00242198(void* p, s32 x, s32 y) {
