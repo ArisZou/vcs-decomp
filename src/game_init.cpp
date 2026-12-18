@@ -6,6 +6,7 @@
 #include "CModelInfo.h"
 #include "CWorld.h"
 #include "misc_00408380.h"
+#include "CPlayerInfo.h"
 
 static inline f32 AbsF(f32 x) {
     f32 res;
@@ -41,6 +42,9 @@ extern "C" {
     extern CVectorPad D_004E52B0;
     extern GsBuffer00520F90 D_00520F90;
     extern u8* D_0048A040;
+    extern u8 D_004CD128;
+    extern CPlayerInfo D_004E4910[];
+    extern CVectorPad D_006F4D00;
     void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
 
     s32 FUN_0010d868(void*);
@@ -177,7 +181,65 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_00299998);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029a8f0);
 
+#ifdef NON_MATCHING
+// CCam::ProcessArrestCamTwo
+extern "C" s32 FUN_0029be08(CCam* cam) {
+    if (!cam->ResetStatics) {
+        return 1;
+    }
+    cam->ResetStatics = 0;
+
+    CPlayerPed* player = D_004E4910[D_004CD128].m_pPed;
+    f32 sourceX;
+    f32 sourceY;
+    if (&TheCamera.Cams[TheCamera.ActiveCam] == cam) {
+        CCam& other = TheCamera.Cams[(TheCamera.ActiveCam + 1) % 2];
+        sourceX = other.Source.x;
+        sourceY = other.Source.y;
+    } else {
+        CCam& active = TheCamera.Cams[TheCamera.ActiveCam];
+        sourceX = active.Source.x;
+        sourceY = active.Source.y;
+    }
+
+    for (s32 i = 0; i <= 1; i++) {
+        s32 dir = (i == 0) ? 1 : -1;
+
+        cam->FOV = 60.0f;
+        CVectorPad target = player->GetPosition();
+        cam->Beta = CVectorAtan2(target.y - sourceY, target.x - sourceX);
+        if (cam->Beta < 0.0f) {
+            cam->Beta += 6.2831855f;
+        }
+
+        f32 betaOffset = (f32)(dir * 0x50) * 0.017453294f;
+        f32 angle = cam->Beta + betaOffset;
+        cam->Source = target;
+        cam->Source.x += 11.5f * FUN_0044a0e0(angle);
+        cam->Source.y += 11.5f * FUN_0044a2d0(angle);
+
+        CVectorPad toCamera = cam->Source - target;
+        toCamera.Normalise();
+        target.x += 0.4f * toCamera.x;
+        target.y += 0.4f * toCamera.y;
+
+        if (CWorld::GetIsLineOfSightClear(&cam->Source, &target, 1, 1, 0, 1, 0, 1, 1)) {
+            cam->Source.z += 5.5f;
+            target.x -= 0.8f * toCamera.x;
+            target.y -= 0.8f * toCamera.y;
+            target.z += 2.2f;
+            cam->m_cvecTargetCoorsForFudgeInter = target;
+            cam->Front = target - cam->Source;
+            cam->ResetStatics = 0;
+            FUN_002924a0(cam);
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029be08);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029c280);
 
@@ -447,7 +509,92 @@ extern "C" void FUN_002a5590(CCam* cam, const CVector* targetPos) {
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5590);
 #endif
 
+#ifdef NON_MATCHING
+// FindSplinePathPositionVector
+extern "C" void FUN_002a5620(f32* out, const f32* spline, u32 time, u32* marker) {
+    u32 numFrames = (u32)FUN_0030c984(spline[0]);
+    bool canAdvance = (((*marker - 1U) / 10U) <= numFrames);
+    if (!canAdvance) {
+        *marker = (numFrames - 1) * 10 + 1;
+    }
+
+    u32 timeDelta = (u32)FUN_0030c984(
+        (spline[*marker] - spline[*marker - 10]) * 1000.0f);
+    u32 endTime = (u32)FUN_0030c984(spline[numFrames * 10 - 9] * 1000.0f);
+
+    if (time < endTime && timeDelta < 0x4c && canAdvance) {
+        u32 markerValue = *marker;
+        for (;;) {
+            *marker = markerValue + 10;
+            if (numFrames < ((markerValue + 9) / 10)) {
+                *marker = (numFrames - 1) * 10 + 1;
+                canAdvance = false;
+            }
+            markerValue = *marker;
+            timeDelta = (u32)FUN_0030c984(
+                (spline[markerValue] - spline[markerValue - 10]) * 1000.0f);
+            if (timeDelta >= 0x4c || !canAdvance) {
+                break;
+            }
+        }
+    }
+
+    if ((f32)timeDelta <= 0.0f) {
+        timeDelta = 0;
+    }
+    u32 startTime = (u32)FUN_0030c984(spline[*marker - 10] * 1000.0f);
+
+    f32 ratio = ((f32)time - (f32)startTime) / (f32)timeDelta;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
+    }
+    if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
+    if (endTime < time) {
+        ratio = 1.0f;
+    }
+
+    f32 invRatio = 1.0f - ratio;
+    f32 p0x = spline[*marker - 9];
+    f32 p0y = spline[*marker - 8];
+    f32 p0z = spline[*marker - 7];
+    f32 p1x = spline[*marker - 3];
+    f32 p1y = spline[*marker - 2];
+    f32 p1z = spline[*marker - 1];
+    f32 p2x = spline[*marker + 4];
+    f32 p2y = spline[*marker + 5];
+    f32 p2z = spline[*marker + 6];
+    f32 p3x = spline[*marker + 1];
+    f32 p3y = spline[*marker + 2];
+    f32 p3z = spline[*marker + 3];
+
+    if (p1x == p0x && p1y == p0y && p1z == p0z) {
+        out[0] = p0x + ratio * (p3x - p0x);
+        out[1] = p0y + ratio * (p3y - p0y);
+        out[2] = p0z + ratio * (p3z - p0z);
+    } else {
+        f32 invRatioSqr = invRatio * invRatio;
+        f32 invRatioCubed = invRatioSqr * invRatio;
+        f32 linearBlend = 3.0f * ratio * invRatioSqr;
+        f32 quadraticBlend = 3.0f * ratio * ratio;
+        f32 ratioCubed = ratio * ratio * ratio;
+
+        out[0] = invRatioCubed * p0x + linearBlend * p1x +
+                 quadraticBlend * p2x * invRatio + ratioCubed * p3x;
+        out[1] = invRatioCubed * p0y + linearBlend * p1y +
+                 quadraticBlend * p2y * invRatio + ratioCubed * p3y;
+        out[2] = invRatioCubed * p0z + linearBlend * p1z +
+                 quadraticBlend * p2z * invRatio + ratioCubed * p3z;
+    }
+
+    out[0] += D_006F4D00.x;
+    out[1] += D_006F4D00.y;
+    out[2] += D_006F4D00.z;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5620);
+#endif
 
 #ifdef NON_MATCHING
 // FindSplinePathPositionFloat
