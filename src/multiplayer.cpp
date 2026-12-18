@@ -115,6 +115,10 @@ extern s32 D_00487480;
 extern s32 D_00487A94;
 extern s32 D_00488308;
 extern s16 D_004883E0;
+extern f32 D_006EDE8C;
+extern s16 D_006EDE90;
+extern u8 D_00520D60[];
+extern u32 D_00487490;
 extern s32 D_00488654;
 extern u8 D_00488658;
 extern s32 D_00488660;
@@ -432,6 +436,14 @@ s32 FUN_002af118(s32);
 s32 FUN_004726e8(void*);
 void FUN_00472cf8(void);
 void FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+void FUN_002fa808(void*, s32, s32);
+void FUN_003f4450(s32, void*);
+s32 FUN_00268880(f32, u32, void*, s32, s32, s32, s32, s32, s32);
+s32 FUN_00218758(void*);
+void FUN_00218788(void*, void*);
+void FUN_0026b200(void*, u32, s32);
+void FUN_0039d340(s32);
+void FUN_0039df08(s32, void*);
 void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
 void FUN_002f6e68(s32, u32);
 void FUN_002f6ee0(s32, u32);
@@ -1249,7 +1261,103 @@ void FUN_00322900(CHud* hud) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322900);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00322c08(CHud* hud) {
+    if (D_006F4D14 != 0) {
+        return;
+    }
+
+    if (hud->m_PagerMessage[0] == 0) {
+        if (D_004883E0 == 1) {
+            D_004883E0 = 2;
+            D_006EDE90 = 0;
+        }
+        if (hud->m_PagerMessage[0] == 0 && D_004883E0 != 2) {
+            return;
+        }
+    }
+
+    if (D_004883E0 == 0) {
+        D_004883E0 = 1;
+        D_006EDE8C = 150.0f;
+    }
+
+    if (D_004883E0 == 1) {
+        if (D_006EDE8C > 0.0f) {
+            f32 step = D_006EDE8C * 0.1f;
+            if (step > 10.0f) {
+                step = 10.0f;
+            } else if (step < 2.0f) {
+                step = 2.0f;
+            }
+            D_006EDE8C -= step;
+            if (D_006EDE8C < 0.0f) {
+                D_006EDE8C = 0.0f;
+            }
+        }
+        if (D_006EDE90 == 0) {
+            FUN_002fa808(D_00520D60, 0x65, 0);
+            D_006EDE90 = 1;
+        }
+    } else if (D_004883E0 == 2) {
+        f32 step = D_006EDE8C * 0.1f;
+        if (step < 2.0f) {
+            step = 2.0f;
+        }
+        D_006EDE8C += step;
+        if (D_006EDE8C > 150.0f) {
+            D_004883E0 = 0;
+            D_006EDE8C = 150.0f;
+        }
+    }
+
+    f32 timer = D_006EDE8C;
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    bool widescreen = FUN_002af658(D_0048F3D0) != 0;
+
+    CRect rect1;
+    CRGBA color;
+    CRect rect2;
+
+    f32 rect1Right = (widescreen ? 122.0f : 154.0f) - timer;
+    FUN_002bf1d8(&rect1, 26.0f - timer, 18.666666f, rect1Right, 63.578941f);
+    FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+    FUN_003dff80((void*)&hud->m_Sprites[32], &rect1, &color,
+                 0.001f, 0.0f, 1.0f, 0.0f,
+                 0.001f, 0.999f, 1.0f, 0.999f);
+
+    FUN_003f3c30();
+    FUN_003f4000(3);
+    FUN_003f41e0(0);
+    FUN_003f40b0(0.4f);
+
+    FUN_00470e40(&color, 0, 0, 0, 0x80);
+    FUN_003f4450(0, &color);
+
+    s32 textY = (s32)(34.0f - timer);
+    FUN_00470e40(&color, 0x32, 0x32, 0x32, 0xFF);
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    widescreen = FUN_002af658(D_0048F3D0) != 0;
+    f32 rect2Left = (widescreen ? 34.0f : 38.0f) - timer;
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    widescreen = FUN_002af658(D_0048F3D0) != 0;
+    f32 rect2Right = (widescreen ? 113.0f : 142.0f) - timer;
+
+    FUN_0017a818(rect2Left, 28.0f, rect2Right, 56.0f, &rect2);
+    FUN_003f3d88(hud->m_PagerMessage, textY, 0x1C, &rect1, &rect2, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00322c08);
+#endif
 
 s32 FUN_00323008(void) {
     return 0 < D_004883E0;
@@ -1990,7 +2098,127 @@ void FUN_003279c8(CPed* ped) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003279c8);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_00327d98(CPed* ped) {
+    s32* mem = (s32*)ped->m_nUnk940;
+    if (*mem != 0) {
+        FUN_0039d340(ped->m_nUnk940);
+        return;
+    }
+
+    CVehicle* playerVehicle = (CVehicle*)FUN_0024a2d0();
+    if (playerVehicle == 0) {
+        FUN_003271e8(ped);
+        return;
+    }
+    if (((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 0 &&
+        ((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 6) {
+        FUN_003271e8(ped);
+        return;
+    }
+
+    mem = (s32*)ped->m_nUnk940;
+    if (*mem != 0) {
+        FUN_0039d340(ped->m_nUnk940);
+        return;
+    }
+
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    if (player->m_pPed->m_nWantedLevel < 1) {
+        return;
+    }
+
+    playerVehicle = (CVehicle*)FUN_0024a2d0();
+    f32 dx = ped->m_matrix.pos.x - playerVehicle->m_matrix.pos.x;
+    f32 dy = ped->m_matrix.pos.y - playerVehicle->m_matrix.pos.y;
+    f32 dz = ped->m_matrix.pos.z - playerVehicle->m_matrix.pos.z;
+
+    playerVehicle = (CVehicle*)FUN_0024a2d0();
+    f32 vx = playerVehicle->m_vecFrictionMoveSpeed.x;
+    f32 vy = playerVehicle->m_vecFrictionMoveSpeed.y;
+
+    f32 distSq = dx * dx + dy * dy;
+    if (900.0f <= distSq) {
+        return;
+    }
+    if (vx * vx + vy * vy <= 0.0f) {
+        return;
+    }
+    if (0.0f < distSq) {
+        f32 inv = 1.0f / CVectorSqrt(distSq);
+        dy *= inv;
+        dx *= inv;
+    } else {
+        dx = 1.0f;
+    }
+
+    f32 speedSq = vx * vx + vy * vy;
+    if (0.0f < speedSq) {
+        f32 inv = 1.0f / CVectorSqrt(speedSq);
+        vy *= inv;
+        vx *= inv;
+    } else {
+        vx = 1.0f;
+    }
+
+    if (dx * vx + dy * vy <= 0.8f) {
+        return;
+    }
+
+    CVectorPad searchPos = ped->m_matrix.pos;
+    s32 node = FUN_00268880(5.0f, D_00487490, &searchPos, 0, 1, 1, 1, 0, 0);
+    if (node == -1) {
+        return;
+    }
+    if (FUN_00218758(ped) == 0) {
+        return;
+    }
+    FUN_00218788(ped, &searchPos);
+
+    CVectorPad toTarget;
+    toTarget.x = ped->m_matrix.pos.x - searchPos.x;
+    toTarget.y = ped->m_matrix.pos.y - searchPos.y;
+    toTarget.z = 0.0f;
+    toTarget.pad = ped->m_matrix.pos.pad;
+    if (CVectorSqrt(toTarget.x * toTarget.x + toTarget.y * toTarget.y) <= 1.0f) {
+        return;
+    }
+
+    CVectorPad pathPos;
+    FUN_0026b200(&pathPos, D_00487490, node);
+
+    f32 pathDx = ped->m_matrix.pos.x - pathPos.x;
+    f32 pathDy = ped->m_matrix.pos.y - pathPos.y;
+    f32 cross = toTarget.x * pathDy - toTarget.y * pathDx;
+
+    f32 angle = 0.0f;
+    bool hasHeading = false;
+    if (cross < 0.0f) {
+        if (-toTarget.x != 0.0f || toTarget.y != 0.0f) {
+            angle = CVectorAtan2(-toTarget.x, toTarget.y);
+        }
+        angle += 1.5707964f;
+        hasHeading = true;
+    } else if (cross > 0.0f) {
+        if (-toTarget.x != 0.0f || toTarget.y != 0.0f) {
+            angle = CVectorAtan2(-toTarget.x, toTarget.y);
+        }
+        angle -= 1.5707964f;
+        hasHeading = true;
+    }
+    if (!hasHeading) {
+        return;
+    }
+
+    ped->SetHeading(angle);
+    ped->m_fRotationDest = angle;
+    ped->m_fRotationCur = angle;
+    FUN_0039df08(ped->m_nUnk940, ped);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00328200(void* param_1) {
