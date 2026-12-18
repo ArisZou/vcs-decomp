@@ -46,7 +46,10 @@ public:
     u32 m_nTimeLastArmourLoss;                  // 0xF4
     u32 m_nTimeTankShotGun;                     // 0xF8
     s32 m_nUpsideDownCounter;                   // 0xFC
-    s32 m_nTimeCarSpentOnTwoWheels;             // 0x100
+    union {
+        s32 m_nTimeCarSpentOnTwoWheels;         // 0x100
+        u32 m_nTankShotTimer;                   // 0x100 (VCS tank cannon cooldown)
+    };
     f32 m_nDistanceCarTravelledOnTwoWheels;     // 0x104
     s32 m_nTimeNotFullyOnGround;                // 0x108
     s32 m_nTimeSpentOnWheelie;                  // 0x10C

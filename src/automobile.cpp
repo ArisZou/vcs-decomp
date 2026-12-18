@@ -11,6 +11,8 @@
 #include "CBike.h"
 #include "CCamera.h"
 #include "CStats.h"
+#include "CPool.h"
+#include "CObject.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -104,6 +106,21 @@ extern "C" {
     void FUN_00303800(CVectorPad* out, CAutomobile* self, u32 component, s32 unk);
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     void FUN_00283908(void* pad, s16 duration, u8 strength);
+    u8* FUN_001b46b0(void);
+    u32 FUN_0039e3f8(u32 atomic, s32 flag);
+    void FUN_0039fb38(u32 atomic, void* rwObj);
+    void FUN_0036ebd8(u32 atomic, s32 flag);
+    void FUN_002e56d8(u32 atomic, s32 flag);
+    void FUN_003c2b88(CEntity* entity, void* rwObj);
+    void FUN_00133258(CObject* obj, s32 modelId);
+    s32 FUN_0030c984(f32 val);
+    s32 FUN_003c42c0(CEntity* ent);
+    s32 FUN_00285600(void* pad, s32 flag);
+    s32 FUN_00285f70(void* pad);
+    void FUN_002cd5f8(CVehicle* veh, CEntity* ped, const CVectorPad* start, CVectorPad* end);
+    s32 FUN_001908c0(const CVectorPad* start, const CVectorPad* end, void* colPoint, CEntity** hitEnt, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
+    u32 FUN_00107280(void* obj, u32 key);
+    s32 FUN_00285580(void* pad);
 }
 
 extern s32 D_0048A154;
@@ -139,6 +156,9 @@ extern s32 D_00489F80;
 extern s32 D_0048A980;
 extern s32 D_0048A984;
 extern u8 D_0051D7D0[];
+extern void* D_00487AA4;
+extern u8* D_0048A040;
+extern f32 D_00481A60;
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 res;
@@ -861,7 +881,169 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00137ff8);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_00138278);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+CObject* CAutomobile::SpawnFlyingComponent(s32 component, u32 type) {
+    if (CObject::nNoTempObjects >= 40) {
+        return NULL;
+    }
+
+    void* atomic = NULL;
+    FUN_001b47a0(m_aCarNodes[component], (void*)func_001337C8, (u32)&atomic);
+    if (atomic == NULL) {
+        return NULL;
+    }
+
+    CObject* obj = new CObject();
+    if (obj == NULL) {
+        return NULL;
+    }
+
+    obj->m_nPhysicalFlags2 &= ~1ULL;
+
+    s32 modelId;
+    if (component == CAR_WINDSCREEN) {
+        modelId = 0x139;
+    } else {
+        switch (type) {
+        case 0: modelId = 0x137; break;
+        case 1: modelId = 0x13b; break;
+        case 2:
+            modelId = 0x136;
+            obj->CentreOfMass().x = 0.0f;
+            obj->CentreOfMass().y = -0.5f;
+            obj->CentreOfMass().z = 0.0f;
+            obj->m_bFlag36 = 1;
+            break;
+        case 3:
+            modelId = 0x139;
+            obj->CentreOfMass().x = 0.0f;
+            obj->CentreOfMass().y = 0.4f;
+            obj->CentreOfMass().z = 0.0f;
+            break;
+        case 4:
+            modelId = 0x13a;
+            obj->CentreOfMass().x = 0.0f;
+            obj->CentreOfMass().y = -0.3f;
+            obj->CentreOfMass().z = 0.0f;
+            break;
+        default:
+            modelId = 0x138;
+            break;
+        }
+    }
+    ((void (*)(CEntity*, s32))((void**)obj->m_vtable)[0x20 / 4])(obj, modelId);
+
+    obj->RefModelInfo(m_nModelIndex);
+
+    u32* srcMtx = (u32*)FUN_001b50b0(m_aCarNodes[component]);
+    u8* rwMtx = FUN_001b46b0();
+    atomic = (void*)FUN_0039e3f8((u32)atomic, 0);
+    u32* dstMtx = (u32*)(rwMtx + 0x10);
+    for (s32 i = 0; i < 16; i++) {
+        dstMtx[i] = srcMtx[i];
+    }
+    FUN_0039fb38((u32)atomic, rwMtx);
+    FUN_0036ebd8((u32)atomic, 0);
+    FUN_002e56d8((u32)atomic, 0);
+    FUN_003c2b88(obj, atomic);
+
+    obj->m_fMass = 10.0f;
+    obj->m_fTurnMass = 25.0f;
+    obj->m_fAirResistance = 0.97f;
+    obj->m_fElasticity = 0.1f;
+    obj->m_fPercentSubmerged = 10.0f * 0.008f / 0.75f;
+    obj->ObjectCreatedBy = TEMP_OBJECT;
+    obj->m_bFlag11 = 0;
+    obj->m_bFlag44 = 1;
+    obj->m_bIsPickup = 0;
+    obj->m_bIsLightObject = 1;
+
+    for (s32 i = 0; i < 4; i++) {
+        obj->m_aColIndices1[i] = m_aColIndices1[i];
+        obj->m_aColIndices2[i] = m_aColIndices2[i];
+    }
+
+    CObject::nNoTempObjects++;
+    if (CObject::nNoTempObjects < 21) {
+        if (CObject::nNoTempObjects < 11) {
+            obj->m_nEndOfLifeTime = D_004CD104 + 20000;
+        } else {
+            obj->m_nEndOfLifeTime = FUN_0030c984((f32)D_004CD104 + 10000.0f);
+        }
+    } else {
+        obj->m_nEndOfLifeTime = FUN_0030c984((f32)D_004CD104 + 4000.0f);
+    }
+
+    CVectorPad speed = m_vecFrictionMoveSpeed;
+    if (speed.z > 0.0f) {
+        speed.z *= 1.5f;
+    } else if (m_matrix.at.z > 0.0f &&
+               (type == 3 || type == 4 || component == CAR_WINDSCREEN)) {
+        speed.z = speed.z * -1.5f + 0.04f;
+    } else {
+        speed.z *= 0.25f;
+    }
+    speed.x *= 0.75f;
+    speed.y *= 0.75f;
+    FUN_003562c0(obj, &speed);
+
+    obj->m_vecMoveSpeed.x = m_vecMoveSpeed.x * 2.0f;
+    obj->m_vecMoveSpeed.y = m_vecMoveSpeed.y * 2.0f;
+    obj->m_vecMoveSpeed.z = m_vecMoveSpeed.z * 2.0f;
+    obj->m_vecMoveSpeed.pad = m_vecMoveSpeed.pad;
+
+    CVectorPad dist;
+    dist.x = obj->m_matrix.pos.x - m_matrix.pos.x;
+    dist.y = obj->m_matrix.pos.y - m_matrix.pos.y;
+    dist.z = obj->m_matrix.pos.z - m_matrix.pos.z;
+    dist.Normalise();
+
+    if (type == 3 || type == 4 || component == CAR_WINDSCREEN) {
+        dist.x += m_matrix.at.x;
+        dist.y += m_matrix.at.y;
+        dist.z += m_matrix.at.z;
+        if (m_matrix.at.z > 0.0f) {
+            f32 speed2D = sqrtf_ee(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                   m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
+            obj->m_matrix.pos.x += m_matrix.at.x * speed2D;
+            obj->m_matrix.pos.y += m_matrix.at.y * speed2D;
+            obj->m_matrix.pos.z += m_matrix.at.z * speed2D;
+        }
+    }
+
+    FUN_00347d20(dist.x, dist.y, dist.z, obj);
+
+    if (type == 1) {
+        obj->m_fTurnMass = 5.0f;
+        obj->m_vecMoveSpeed.x = 0.5f;
+        obj->m_fAirResistance = 0.99f;
+    }
+
+    if (m_nEntityStatus == STATUS_WRECKED && FUN_003c42c0(this) != 0) {
+        CVectorPad camDir;
+        camDir.x = TheCamera.m_matrix.pos.x - m_matrix.pos.x;
+        camDir.y = TheCamera.m_matrix.pos.y - m_matrix.pos.y;
+        camDir.z = TheCamera.m_matrix.pos.z - m_matrix.pos.z;
+        if (dist.x * camDir.x + dist.y * camDir.y + dist.z * camDir.z > -0.5f) {
+            camDir.Normalise();
+            camDir.z += 0.3f;
+            FUN_00347d20(camDir.x * 5.0f, camDir.y * 5.0f, camDir.z * 5.0f, obj);
+        }
+    }
+
+    obj->m_pCollidingEntity = this;
+
+    if (m_bFlag21) {
+        obj->m_bFlag21 = 1;
+    }
+
+    FUN_0018f8f8(obj);
+    return obj;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00138280);
+#endif
 
 extern "C" void FUN_00138b50(CAutomobile* self) {
     if (*(s32*)((u8*)self + 0x2B4) != 0) {
@@ -2171,9 +2353,331 @@ void CAutomobile::ProcessAutoBusDoors(void) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150078);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::ForkliftControl(void) {
+    if (this != (CAutomobile*)FUN_0024a2d0()) {
+        return;
+    }
 
+    CPool* objectPool = (CPool*)D_00487AA4;
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(m_nModelIndex);
+
+    CVectorPad forkOffset;
+    forkOffset.x = m_matrix.pos.x;
+    forkOffset.y = m_matrix.pos.y;
+    forkOffset.z = m_matrix.pos.z;
+    forkOffset.pad = 0.0f;
+
+    f32 bestDist = 9999.0f;
+    s32 bestIndex = -1;
+
+    void* modelRwObj = ((void* (*)(CBaseModelInfo*))((void**)mi->vtable)[0x1C / 4])(mi);
+    RwFrame* modelFrame = (RwFrame*)FUN_00107280(modelRwObj, 0x16);
+    if (modelFrame != NULL) {
+        forkOffset.x = modelFrame->modelling.pos.x;
+        forkOffset.y = modelFrame->modelling.pos.y;
+        forkOffset.z = modelFrame->modelling.pos.z +
+                       ((f32)m_nHydraulicTimer * 0.0006f - 0.2f);
+
+        RwFrame* forkNode = (RwFrame*)m_aCarNodes[0x16];
+        CAttachedMatrix mat((CMatrix*)((u8*)forkNode + 0x10));
+        mat.m_matrix.pos.x = forkOffset.x;
+        mat.m_matrix.pos.y = forkOffset.y;
+        mat.m_matrix.pos.z = forkOffset.z;
+        mat.UpdateRW();
+    }
+
+    f32 worldX = m_matrix.right.x * forkOffset.x + m_matrix.up.x * forkOffset.y +
+                 m_matrix.at.x * forkOffset.z + m_matrix.pos.x;
+    f32 worldY = m_matrix.right.y * forkOffset.x + m_matrix.up.y * forkOffset.y +
+                 m_matrix.at.y * forkOffset.z + m_matrix.pos.y;
+    f32 worldZ = m_matrix.right.z * forkOffset.x + m_matrix.up.z * forkOffset.y +
+                 m_matrix.at.z * forkOffset.z + m_matrix.pos.z;
+
+    if (m_nUnk7E8 < 0) {
+        if (objectPool->m_nSize > 0) {
+            for (s32 i = 0; i < objectPool->m_nSize; i++) {
+                CObject* obj = objectPool->GetSlot<CObject>(i);
+                if (obj == NULL) {
+                    continue;
+                }
+                if ((u16)obj->m_nModelIndex != *(u16*)(D_0048A040 + 0x124)) {
+                    continue;
+                }
+                f32 dx = worldX - obj->m_matrix.pos.x;
+                f32 dy = worldY - obj->m_matrix.pos.y;
+                f32 dist = sqrtf_ee(dx * dx + dy * dy);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIndex = i;
+                }
+            }
+        }
+
+        if (bestIndex >= 0 && bestDist < 0.3f) {
+            CObject* obj = objectPool->GetSlot<CObject>(bestIndex);
+
+            f32 dx = obj->m_matrix.pos.x - m_matrix.pos.x;
+            f32 dy = obj->m_matrix.pos.y - m_matrix.pos.y;
+            f32 dz = obj->m_matrix.pos.z - m_matrix.pos.z;
+
+            CAttachedMatrix selfMat((CMatrix*)&m_matrix);
+            CMatrix localMatrix;
+            localMatrix.right.x = selfMat.m_matrix.right.x;
+            localMatrix.right.y = selfMat.m_matrix.up.x;
+            localMatrix.right.z = selfMat.m_matrix.at.x;
+            localMatrix.up.x = selfMat.m_matrix.right.y;
+            localMatrix.up.y = selfMat.m_matrix.up.y;
+            localMatrix.up.z = selfMat.m_matrix.at.y;
+            localMatrix.at.x = selfMat.m_matrix.right.z;
+            localMatrix.at.y = selfMat.m_matrix.up.z;
+            localMatrix.at.z = selfMat.m_matrix.at.z;
+            localMatrix.pos.x = 0.0f;
+            localMatrix.pos.y = 0.0f;
+            localMatrix.pos.z = 0.0f;
+            localMatrix.pos.pad = 1.0f;
+            CAttachedMatrix transformMat(&localMatrix);
+
+            CVectorPad worldDelta;
+            worldDelta.x = dx;
+            worldDelta.y = dy;
+            worldDelta.z = dz;
+            worldDelta.pad = 0.0f;
+            CVectorPad attachOffset = transformMat.m_matrix * worldDelta;
+            attachOffset.pad = 0.0f;
+            f32 localZ = attachOffset.z;
+
+            f32 objHeading = 0.0f;
+            if (obj->m_matrix.up.x != 0.0f || obj->m_matrix.up.y != 0.0f) {
+                objHeading = FUN_0044a648(-obj->m_matrix.up.x, obj->m_matrix.up.y);
+            }
+            f32 selfHeading = 0.0f;
+            if (selfMat.m_matrix.up.x != 0.0f || selfMat.m_matrix.up.y != 0.0f) {
+                selfHeading = FUN_0044a648(-selfMat.m_matrix.up.x, selfMat.m_matrix.up.y);
+            }
+            obj->SetHeading(objHeading - selfHeading);
+
+            obj->AttachToEntity(this, (CVector*)&attachOffset, 0xFF);
+            obj->m_pCollidingEntity = this;
+
+            m_nUnk7E8 = bestIndex;
+            m_fUnk7EC = localZ - worldZ;
+        }
+    }
+
+    if (m_nUnk7E8 >= 0) {
+        CObject* obj = objectPool->GetSlot<CObject>(m_nUnk7E8);
+        if (obj == NULL) {
+            m_nUnk7E8 = -1;
+        }
+        if (m_nUnk7E8 >= 0) {
+            obj = objectPool->GetSlot<CObject>(m_nUnk7E8);
+            if (obj != NULL) {
+                CAttachedMatrix objMat(&obj->m_objectPlaceable.m_matrix);
+                objMat.m_matrix.pos.z = worldZ + m_fUnk7EC;
+                objMat.UpdateRW();
+                if (obj->m_objectPlaceable.m_pMatrix != NULL) {
+                    CMatrix* dst = obj->m_objectPlaceable.m_pMatrix;
+                    dst->right.x = objMat.m_matrix.right.x;
+                    dst->right.y = objMat.m_matrix.right.y;
+                    dst->right.z = objMat.m_matrix.right.z;
+                    dst->up.x = objMat.m_matrix.up.x;
+                    dst->up.y = objMat.m_matrix.up.y;
+                    dst->up.z = objMat.m_matrix.up.z;
+                    dst->at.x = objMat.m_matrix.at.x;
+                    dst->at.y = objMat.m_matrix.at.y;
+                    dst->at.z = objMat.m_matrix.at.z;
+                    dst->pos.x = objMat.m_matrix.pos.x;
+                    dst->pos.y = objMat.m_matrix.pos.y;
+                    dst->pos.z = objMat.m_matrix.pos.z;
+                }
+            }
+        }
+    }
+
+    CColModel* colModel = mi->GetColModel();
+    u8 numSpheres = colModel->m_nNumSpheres;
+    if (D_00481A60 == 0.0f) {
+        D_00481A60 = colModel->m_pSpheres[numSpheres - 1].m_fRadius;
+    }
+    s32 sphereIdx = (s32)numSpheres - 1;
+    bool raised = (m_nUnk7E8 >= 0) || ((f32)m_nHydraulicTimer >= 50.0f);
+    for (s32 k = 5; k >= 0; k--) {
+        colModel->m_pSpheres[sphereIdx].m_fRadius = raised ? D_00481A60 : 1.0f;
+        sphereIdx--;
+    }
+    m_nUnk7F0 = 0;
+
+    void* pad = FUN_002852a8(0);
+    if (pad == NULL) {
+        return;
+    }
+    s32 upDown = FUN_00285580(pad);
+    if (Abs((f32)upDown) <= 0.0f) {
+        return;
+    }
+
+    f32 rate = -20.0f;
+    if ((f32)FUN_00285580(pad) < 0.0f) {
+        rate = -10.0f;
+    }
+    if ((f32)FUN_00285580(pad) > 0.0f || 0.75f < bestDist) {
+        s32 stick = FUN_00285580(pad);
+        s32 delta = (s16)(s32)((f32)stick * rate * D_004CD110 * 0.0078125f);
+        s32 timer = (s32)m_nHydraulicTimer + delta;
+        if (timer < 0) {
+            timer = 0;
+        }
+        m_nHydraulicTimer = (u16)timer;
+        if ((f32)(timer & 0xFFFF) > 2500.0f) {
+            m_nHydraulicTimer = 2500;
+        } else {
+            m_nUnk7F0 = 1;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150078);
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::TankControl(void) {
+    // Turret coordinates are 1 unit higher than they should be relative to model center.
+    CVectorPad turrentBase(0.0f, -1.394f, 2.296f);
+    CVectorPad gunEnd(0.0f, 2.95f, 2.97f);
+    CVectorPad baseToEnd = gunEnd - turrentBase;
+
+    if (this != (CAutomobile*)FUN_0024a2d0()) {
+        return;
+    }
+
+    if (((CPlayerInfo*)D_004E4910)[D_004CD128].m_WBState != WBSTATE_PLAYING) {
+        return;
+    }
+
+    f32 prevAngle = m_fUnk7DC;
+    void* pad = FUN_002852a8(0);
+    s32 gunLR = FUN_00285600(pad, 1);
+    m_fUnk7DC = m_fUnk7DC - D_004CD110 * (f32)gunLR * 0.00015f;
+
+    if (m_fUnk7DC < 0.0f) {
+        m_fUnk7DC = m_fUnk7DC + 6.2831855f;
+    }
+    if (m_fUnk7DC > 6.2831855f) {
+        m_fUnk7DC = m_fUnk7DC - 6.2831855f;
+    }
+    if (m_fUnk7DC != prevAngle) {
+        FUN_002fa458(D_00520D60, m_audioEntityId, 0x1C, Abs(m_fUnk7DC - prevAngle), 1.0f);
+    }
+
+    pad = FUN_002852a8(0);
+    if (FUN_00285f70(pad) != 0 &&
+        D_004CD104 > ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nTankShotTimer + 800U) {
+        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nTankShotTimer = D_004CD104;
+
+        f32 sinTurret = FUN_0044a2d0(-m_fUnk7DC);
+        f32 cosTurret = FUN_0044a0e0(-m_fUnk7DC);
+        CVectorPad turretDir;
+        turretDir.x = m_matrix.right.x * sinTurret + m_matrix.up.x * cosTurret;
+        turretDir.y = m_matrix.right.y * sinTurret + m_matrix.up.y * cosTurret;
+        turretDir.z = m_matrix.right.z * sinTurret + m_matrix.up.z * cosTurret;
+        turretDir.pad = 0.0f;
+
+        f32 c = FUN_0044a0e0(m_fUnk7DC);
+        f32 s = FUN_0044a2d0(m_fUnk7DC);
+        CVectorPad rotatedEnd(
+            c * baseToEnd.x - s * baseToEnd.y,
+            s * baseToEnd.x + c * baseToEnd.y,
+            baseToEnd.z - 1.0f);
+        rotatedEnd += turrentBase;
+
+        CVectorPad point1 = m_matrix * rotatedEnd;
+        CVectorPad point2 = point1 + 60.0f * turretDir;
+
+        CVectorPad recoil = m_vecFrictionMoveSpeed - 0.06f * turretDir +
+                            CVectorPad(0.0f, 0.0f, 0.05f);
+        recoil.pad = 0.0f;
+        FUN_003562c0(this, &recoil);
+
+        FUN_002cd5f8(FUN_0024a2d0(), FUN_0024a430(), &point1, &point2);
+
+        CEntity* hitEntity = NULL;
+        CColPoint colPoint;
+        CColPoint* pColPoint = &colPoint;
+        FUN_001908c0(&point1, &point2, pColPoint, &hitEntity, 1, 1, 1, 1, 1, 1, 0, 0, 0);
+
+        if (hitEntity == NULL) {
+            FUN_002e1140(NULL, FUN_0024a430(), 10, &point2, 0, 1, 1, 0);
+        } else {
+            CVectorPad hitPos = pColPoint->m_vecPosition;
+            point2 = hitPos - 0.04f * (hitPos - point1);
+            FUN_002e1140(NULL, FUN_0024a430(), 10, &point2, 0, 1, 1, 0);
+        }
+
+        u32 black = 0;
+        f32 shotDist = (point2 - point1).Magnitude();
+        s32 count = (s32)(shotDist * 0.25f);
+        for (s32 i = 0; i < count; i++) {
+            f32 t = (f32)i / (f32)count;
+            CVectorPad pos = point1 + t * (point2 - point1);
+            pos.pad = 0.0f;
+            CVectorPad zero;
+            zero.x = 0.0f;
+            zero.y = 0.0f;
+            zero.z = 0.0f;
+            zero.pad = 0.0f;
+            FUN_001e9078(0.1f, 0x35, &pos, &zero, 0, &black, 0, 0, 0);
+        }
+
+        CVectorPad shotDir = point2 - point1;
+        shotDir.Normalise();
+        shotDir.pad = 0.0f;
+
+        for (s32 i = 0; i < 15; i++) {
+            f32 t = (f32)i / 15.0f;
+            CVectorPad pos = point1;
+            f32 r = FUN_004080b8();
+            f32 scale = 0.7f + 0.3f * r;
+            CVectorPad vel = shotDir * scale * t;
+            vel.pad = 0.0f;
+            f32 r2 = FUN_004080b8();
+            f32 size = (1.0f + 0.5f * r2) * t;
+            FUN_001e9078(size, 0x12, &pos, &vel, 0, &black, 0, 0, 3);
+        }
+
+        CVectorPad zeroDir;
+        zeroDir.x = 0.0f;
+        zeroDir.y = 0.0f;
+        zeroDir.z = 0.0f;
+        zeroDir.pad = 0.0f;
+        CVectorPad flashPos = point1;
+        s32 lifeSpan = 250;
+        if (m_vecFrictionMoveSpeed.Magnitude() > 0.08f) {
+            lifeSpan = 125;
+            flashPos.x += 5.0f * m_vecFrictionMoveSpeed.x;
+            flashPos.y += 5.0f * m_vecFrictionMoveSpeed.y;
+        }
+        FUN_001e9078(0.4f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+        flashPos += 0.3f * shotDir;
+        FUN_001e9078(0.2f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+        flashPos += 0.1f * shotDir;
+        FUN_001e9078(0.15f, 0xF, &flashPos, &zeroDir, 0, &black, 0, 0, 0, lifeSpan);
+    }
+
+    RwFrame* frame = (RwFrame*)m_aCarNodes[CAR_WINDSCREEN];
+    if (frame != NULL) {
+        CAttachedMatrix mat((CMatrix*)((u8*)frame + 0x10));
+        CVectorPad pos = mat.m_matrix.GetPosition();
+        mat.m_matrix.SetRotateZ(m_fUnk7DC);
+        mat.m_matrix.Translate(pos);
+        mat.UpdateRW();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00150c90);
+#endif
 
 static inline f32 VecMagnitude(const CVectorPad* v) {
     f32 res;

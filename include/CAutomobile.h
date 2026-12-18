@@ -6,6 +6,7 @@
 
 class CPed;
 class CVehicle;
+class CObject;
 struct CPtrListDoubleLink;
 
 enum eCarMission {
@@ -333,7 +334,10 @@ public:
         f32 m_fHeliOrientation;     // 0x7E4
     };
     s32 m_nUnk7E8;                  // 0x7E8
-    u32 m_nUnk7EC;                  // 0x7EC
+    union {
+        u32 m_nUnk7EC;              // 0x7EC
+        f32 m_fUnk7EC;              // 0x7EC
+    };
     u8 m_nUnk7F0;                   // 0x7F0
     u8 m_pad7F1[3];                 // 0x7F1..0x7F3
     u32 m_nUnk7F4;                  // 0x7F4
@@ -384,6 +388,9 @@ public:
     void ProcessControlInputs(u8 pad);
     void DoHoverSuspensionRatios(void);
     void SetupSuspensionLines(void);
+    CObject* SpawnFlyingComponent(s32 component, u32 type) __asm__("FUN_00138280");
+    void TankControl(void) __asm__("FUN_00150c90");
+    void ForkliftControl(void) __asm__("FUN_00150078");
 }; // 0x820 bytes
 
 enum eDoors {
