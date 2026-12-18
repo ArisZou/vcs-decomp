@@ -56,12 +56,19 @@ struct C2dEffect {
         void* shadow;       // 0x34
     };
 
-    CVector pos;            // 0x00..0x0B
-    u32 pad0C;              // 0x0C
+    struct PedAttractor {
+        CVector queueDir;   // 0x18..0x23
+        CVector useDir;     // 0x24..0x2F
+        u8 type;            // 0x30
+    };
+
+    CVectorPad pos;         // 0x00..0x0F
     CRGBA col;              // 0x10..0x13
     u8 type;                // 0x14
-    u8 pad15[3];            // 0x15..0x17
-    Light light;            // 0x18..0x37
+    union {
+        Light light;        // 0x18..0x37
+        PedAttractor pedattr;
+    };
     u32 pad38[2];           // 0x38..0x3F
 };
 

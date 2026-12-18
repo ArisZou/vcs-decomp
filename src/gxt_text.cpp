@@ -1,10 +1,27 @@
 #include "common.h"
 #include "CText.h"
 #include "CVector.h"
+#include "CMatrix.h"
+#include "C2dEffect.h"
 #include "CPed.h"
 
 extern "C" {
     struct CValueLookup;
+    struct CPointerList;
+
+    typedef C2dEffect CEffectPart;
+    struct CEffectEntry {
+        u32 id;
+        u8 pad04[0xC];
+        CEffectPart parts[4];
+    };
+
+    struct CEffectEntryList {
+        u8 pad60[0x60];
+        CEffectEntry* begin;
+        CEffectEntry* end;
+    };
+
     struct CLine {
         f32 x1;                 // 0x00
         f32 y1;                 // 0x04
@@ -42,6 +59,8 @@ extern "C" {
     extern u32 D_0048A4B0[];
     extern u16 D_0048A2A8[128];
     extern u16 D_0048A3A8[128];
+    extern u32 D_00491970[];
+    extern u32 D_00491A90[];
 
     s32 FUN_001791a8(s32 fd, void* buf, s32 size);
     void FUN_001a76f8(u16* dst, const u16* src);
@@ -59,12 +78,26 @@ extern "C" {
     void FUN_003fd978(s32 a, s32 b);
     void FUN_003fda10(s32 a, s32 b);
     void FUN_003fde50(void* dst, void* src);
+    void FUN_003fe378(CPedAttractorManager* manager, C2dEffect* pEffect);
+    void FUN_003fe4d8(CPedAttractor* self, u32 flags);
+    CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
+                                const CMatrix& matrix, s32 maxPeds, f32 qDist,
+                                f32 waitTime, f32 approachTime, f32 distance,
+                                f32 headingDiff, f32 posDisp, f32 headDisp);
     s32 FUN_003fe698(u8* p, u32 val);
+    u32* FUN_003fe718(void);
+    void FUN_003fe7a8(CPedAttractor* self, s32 qid, CVectorPad* pos);
     void* FUN_003fe928(s32 a);
+    f32 FUN_003fee40(u32 p);
     f32 FUN_003fee78(u32 p);
     s32 FUN_003ff348(CPedAttractor* self, CPed* pPed);
     s32 FUN_003ffd40(CValueLookup* self, u32 value);
     s32 FUN_00400538(CPed* pPed, CPedAttractorVector* vec);
+    bool FUN_00401338(CPedAttractorManager* self, const C2dEffect* pEffect);
+    u32* FUN_00401408(u32 value, CPointerList* list);
+    void FUN_004016a8(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
+    void FUN_00401778(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
+    void FUN_00401830(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
     void FUN_00401980(s32 a, s32 b);
     u32 FUN_00408058(void);
     f32 FUN_004080b8(void);
@@ -74,6 +107,7 @@ extern "C" {
     s32 FUN_0045d680(const char* s);
     void FUN_0045f378(char* dst, const char* fmt, ...);
     s32 FUN_00461b00(const char* s, const char* sub);
+    void FUN_0046fcf0(void* p, u32 size);
     void FUN_0046fe00(void);
 
 void FUN_003fa1e8(CKeyArray* self, u32 length, s32 file, s32* offset) {
@@ -556,29 +590,31 @@ void* FUN_003fde28(void* dst, void* src) {
     return dst;
 }
 
+#ifdef NON_MATCHING
+void FUN_003fde50(void* dst, void* src) {
+    CEffectEntry* dEntry = reinterpret_cast<CEffectEntry*>(dst);
+    const CEffectEntry* sEntry = reinterpret_cast<const CEffectEntry*>(src);
+    dEntry->id = sEntry->id;
+    for (s32 i = 0; i < 4; i++) {
+        C2dEffect& d = dEntry->parts[i];
+        const C2dEffect& s = sEntry->parts[i];
+        d.pos = s.pos;
+        d.col = s.col;
+        d.type = s.type;
+        d.pedattr.queueDir = s.pedattr.queueDir;
+        d.pedattr.useDir = s.pedattr.useDir;
+        d.pedattr.type = s.pedattr.type;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fde50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdf00);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe038);
 
 #ifdef NON_MATCHING
-struct CEffectPart {
-    u8 data[0x40];
-};
-
-struct CEffectEntry {
-    u32 id;
-    u8 pad04[0xC];
-    CEffectPart parts[4];
-};
-
-struct CEffectEntryList {
-    u8 pad60[0x60];
-    CEffectEntry* begin;
-    CEffectEntry* end;
-};
-
 u32 FUN_003fe2f0(CEffectEntryList* self, const CEffectPart* part) {
     CEffectEntry* entry = self->begin;
     s32 count = (s32)(self->end - entry);
@@ -598,9 +634,68 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe2f0);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe378);
 
-INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe4d8);
+#ifdef NON_MATCHING
+void FUN_003fe4d8(CPedAttractor* self, u32 flags) {
+    self->m_vtable = (void**)D_00491970;
+    CPedAttractorManager* manager = reinterpret_cast<CPedAttractorManager*>(FUN_003fe718());
+    FUN_003fe378(manager, self->m_pEffect);
+    self->m_vtable = (void**)D_00491A90;
 
+    if (self->m_waitingQueue.m_begin != NULL) {
+        u32 size = (u32)(self->m_waitingQueue.m_capacity - self->m_waitingQueue.m_begin) * 4;
+        if (size > 0x100) {
+            FUN_002bd1a8(self->m_waitingQueue.m_begin);
+        } else {
+            FUN_0046fcf0(self->m_waitingQueue.m_begin, size);
+        }
+    }
+
+    if (self->m_approachingQueue.m_begin != NULL) {
+        u32 size = (u32)(self->m_approachingQueue.m_capacity - self->m_approachingQueue.m_begin) * 4;
+        if (size > 0x100) {
+            FUN_002bd1a8(self->m_approachingQueue.m_begin);
+        } else {
+            FUN_0046fcf0(self->m_approachingQueue.m_begin, size);
+        }
+    }
+
+    if (flags & 1) {
+        FUN_002bd1a8(self);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe4d8);
+#endif
+
+#ifdef NON_MATCHING
+CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
+                            const CMatrix& matrix, s32 maxPeds, f32 qDist,
+                            f32 waitTime, f32 approachTime, f32 distance,
+                            f32 headingDiff, f32 posDisp, f32 headDisp) {
+    self->m_pEffect = pEffect;
+    self->m_approachingQueue.m_begin = NULL;
+    self->m_approachingQueue.m_end = NULL;
+    self->m_approachingQueue.m_capacity = NULL;
+    self->m_waitingQueue.m_begin = NULL;
+    self->m_waitingQueue.m_end = NULL;
+    self->m_waitingQueue.m_capacity = NULL;
+    self->m_nMaxPedsInAttractor = maxPeds;
+    self->m_fQueueDistance = qDist;
+    self->m_fTimeInWaitQueue = waitTime;
+    self->m_fTimeInApproachingQueue = approachTime;
+    self->m_fDistanceToCountSeekDone = distance;
+    self->m_fAcceptableHeading = headingDiff;
+    self->m_fMaxPositionDisplacement = posDisp;
+    self->m_fMaxHeadingDisplacement = headDisp;
+    self->m_vtable = (void**)D_00491A90;
+    FUN_004016a8(pEffect, matrix, &self->m_vecEffectPos);
+    FUN_00401830(pEffect, matrix, &self->m_vecQueueDir);
+    FUN_00401778(pEffect, matrix, &self->m_vecUseDir);
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe5c0);
+#endif
 
 u32 func_003FE678(u32 p, u32 key) {
     u32 ptr = *(u32*)(p + 0x14);
@@ -667,7 +762,20 @@ u32* FUN_003fe718(void) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe718);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_003fe7a8(CPedAttractor* self, s32 qid, CVectorPad* pos) {
+    if (self->m_pEffect == NULL) {
+        return;
+    }
+    *pos = self->m_vecEffectPos - qid * self->m_vecQueueDir * self->m_fQueueDistance;
+    if (qid != 0) {
+        pos->x += FUN_003fee40((u32)self);
+        pos->y += FUN_003fee40((u32)self);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe7a8);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_003fe898(s32* p, s32 a, f32* out) {
@@ -791,10 +899,10 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400248);
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400370);
 
 s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed) {
-    if (FUN_00400538(pPed, &self->m_atmAttractors) != 0) {
+    if (FUN_00400538(pPed, &self->m_seatAttractors) != 0) {
         return 1;
     }
-    if (FUN_00400538(pPed, &self->m_seatAttractors) != 0) {
+    if (FUN_00400538(pPed, &self->m_atmAttractors) != 0) {
         return 1;
     }
     if (FUN_00400538(pPed, &self->m_stopAttractors) != 0) {
@@ -909,7 +1017,56 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004012a8);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_00401334);
 
+#ifdef NON_MATCHING
+bool FUN_00401338(CPedAttractorManager* self, const C2dEffect* pEffect) {
+    if (pEffect == NULL || pEffect->type != EFFECT_PED_ATTRACTOR) {
+        return false;
+    }
+
+    CPedAttractor* pAttractor = NULL;
+    switch (pEffect->pedattr.type) {
+    case ATTRACTOR_ATM:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_atmAttractors)));
+        break;
+    case ATTRACTOR_SEAT:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_seatAttractors)));
+        break;
+    case ATTRACTOR_STOP:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_stopAttractors)));
+        break;
+    case ATTRACTOR_PIZZA:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_pizzaAttractors)));
+        break;
+    case ATTRACTOR_SHELTER:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_shelterAttractors)));
+        break;
+    case ATTRACTOR_ICECREAM:
+        pAttractor = reinterpret_cast<CPedAttractor*>(
+            FUN_00401408(reinterpret_cast<u32>(pEffect),
+                         reinterpret_cast<CPointerList*>(&self->m_iceCreamAttractors)));
+        break;
+    default:
+        break;
+    }
+
+    if (pAttractor == NULL) {
+        return true;
+    }
+    return FUN_003fe6d8(reinterpret_cast<u32>(pAttractor)) < pAttractor->m_nMaxPedsInAttractor;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401338);
+#endif
 
 #ifdef NON_MATCHING
 struct CPointerList {
@@ -933,11 +1090,29 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401408);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401458);
 
+#ifdef NON_MATCHING
+void FUN_004016a8(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out) {
+    *out = matrix.pos + Multiply3x3(matrix, pEffect->pos);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004016a8);
+#endif
 
+#ifdef NON_MATCHING
+void FUN_00401778(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out) {
+    *out = Multiply3x3(matrix, CVectorPad(pEffect->pedattr.useDir.x, pEffect->pedattr.useDir.y, pEffect->pedattr.useDir.z));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401778);
+#endif
 
+#ifdef NON_MATCHING
+void FUN_00401830(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out) {
+    *out = Multiply3x3(matrix, CVectorPad(pEffect->pedattr.queueDir.x, pEffect->pedattr.queueDir.y, pEffect->pedattr.queueDir.z));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401830);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_004018e8(u32 a, u8* b) {

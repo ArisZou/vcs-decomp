@@ -8,22 +8,34 @@ class CVehicle;
 class CFire;
 class CPed;
 struct CPedAttractor;
+struct C2dEffect;
+
+enum ePedAttractorType {
+    ATTRACTOR_ATM = 0,
+    ATTRACTOR_SEAT,
+    ATTRACTOR_STOP,
+    ATTRACTOR_PIZZA,
+    ATTRACTOR_SHELTER,
+    ATTRACTOR_ICECREAM
+};
 
 struct CPedAttractorQueue {
     CPed** m_begin;             // 0x00
     CPed** m_end;               // 0x04
-    u8 m_pad08[0x08];           // 0x08..0x0F
+    u32 m_pad08;                // 0x08
+    CPed** m_capacity;          // 0x0C
 };
 
 struct CPedAttractorVector {
     CPedAttractor** m_begin;    // 0x00
     CPedAttractor** m_end;      // 0x04
-    u8 m_pad08[0x08];           // 0x08..0x0F
+    u32 m_pad08;                // 0x08
+    CPedAttractor** m_capacity; // 0x0C
 };
 
 struct CPedAttractorManager {
-    CPedAttractorVector m_atmAttractors;      // 0x00
-    CPedAttractorVector m_seatAttractors;     // 0x10
+    CPedAttractorVector m_seatAttractors;     // 0x00
+    CPedAttractorVector m_atmAttractors;      // 0x10
     CPedAttractorVector m_stopAttractors;     // 0x20
     CPedAttractorVector m_pizzaAttractors;    // 0x30
     CPedAttractorVector m_shelterAttractors;  // 0x40
@@ -31,7 +43,7 @@ struct CPedAttractorManager {
 };
 
 struct CPedAttractor {
-    void* m_pEffect;                        // 0x00
+    C2dEffect* m_pEffect;                   // 0x00
     CPedAttractorQueue m_approachingQueue;  // 0x04
     CPedAttractorQueue m_waitingQueue;      // 0x14
     s32 m_nMaxPedsInAttractor;              // 0x24
@@ -43,10 +55,9 @@ struct CPedAttractor {
     f32 m_fMaxPositionDisplacement;         // 0x3C
     f32 m_fMaxHeadingDisplacement;          // 0x40
     u8 m_pad44[0x0C];                       // 0x44..0x4F
-    CVector m_vecEffectPos;                 // 0x50
-    u8 m_pad5C[0x04];                       // 0x5C..0x5F
-    CVector4 m_vecQueueDir;                 // 0x60
-    CVector4 m_vecUseDir;                   // 0x70
+    CVectorPad m_vecEffectPos;              // 0x50..0x5F
+    CVectorPad m_vecQueueDir;               // 0x60..0x6F
+    CVectorPad m_vecUseDir;                 // 0x70..0x7F
     void** m_vtable;                        // 0x80
 
     inline f32 GetHeadOfQueueWaitTime() {
