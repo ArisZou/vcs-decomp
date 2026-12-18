@@ -775,7 +775,96 @@ s32 FUN_003fba90(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, f32 p7) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 FUN_003fbec0(CLineList* a, CLineList* b);
+s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry);
+s32 FUN_003fce88(CRadarNode* node);
+
+static inline CRadarNode* GetRadarNode(s16 index) {
+    return &reinterpret_cast<CRadarNode*>(D_004CD66C)[index];
+}
+
+void FUN_003fbac0(void) {
+    extern u32 D_00489F7C;
+    extern f32 D_0074B964[];
+    enum { kEntryFloatStride = sizeof(CLineListEntry) / sizeof(f32) };
+
+    D_004CD670 = 0;
+    if (D_00489F7C != 0) {
+        return;
+    }
+
+    if (D_0048A4AC == -1) {
+        D_0048A4AE = -1;
+        D_0048A4AC = D_0048A4A8;
+    }
+
+    if (D_0048A4AC != -1) {
+        for (s32 i = 0; i < 16 && D_0048A4AC != -1; i++) {
+            if (FUN_003fce88(GetRadarNode(D_0048A4AC)) == 0) {
+                D_0048A4AE = D_0048A4AC;
+                D_0048A4AC = GetRadarNode(D_0048A4AC)->next;
+            } else {
+                s16 cur = D_0048A4AC;
+                s16 next = GetRadarNode(cur)->next;
+                if (D_0048A4AE == -1) {
+                    D_0048A4A8 = next;
+                } else {
+                    GetRadarNode(D_0048A4AE)->next = next;
+                }
+                D_0048A4AC = next;
+                GetRadarNode(cur)->next = D_0048A4AA;
+                D_0048A4AA = cur;
+            }
+        }
+    }
+
+    s16 prev = -1;
+    s16 cur = D_0048A4AA;
+    while (cur != -1) {
+        s16 nodeIndex = cur;
+
+        if (D_004CD670 < 0x30) {
+            if (FUN_003fbfc8(GetRadarNode(nodeIndex), &D_0074B8E8[D_004CD670]) != 0) {
+                D_004CD670++;
+            }
+        }
+
+        if (FUN_003fce88(GetRadarNode(nodeIndex)) == 0) {
+            s16 next = GetRadarNode(nodeIndex)->next;
+            if (prev == -1) {
+                D_0048A4AA = next;
+            } else {
+                GetRadarNode(prev)->next = next;
+            }
+            GetRadarNode(nodeIndex)->next = D_0048A4A8;
+            D_0048A4A8 = nodeIndex;
+            cur = next;
+        } else {
+            prev = nodeIndex;
+            cur = GetRadarNode(nodeIndex)->next;
+        }
+    }
+
+    for (s32 i = 0; i < D_004CD670; i++) {
+        for (s32 j = 0; j < D_004CD670; j++) {
+            if (i != j) {
+                if (D_0074B964[j * kEntryFloatStride] < D_0074B964[i * kEntryFloatStride]) {
+                    if (FUN_003fbec0(&D_0074B8E8[i].lines, &D_0074B8E8[j].lines) != 0) {
+                        for (s32 k = i; k < D_004CD670 - 1; k++) {
+                            D_0074B8E8[k] = D_0074B8E8[k + 1];
+                        }
+                        D_004CD670--;
+                        i--;
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbac0);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_003fbec0(CLineList* a, CLineList* b) {
@@ -1402,7 +1491,101 @@ void FUN_003fe898(s32* p, s32 a, f32* out) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe898);
 #endif
 
+#ifdef NON_MATCHING
+void* FUN_003fe928(s32 index) {
+    extern s32 D_004C329C;
+
+    struct CRandomPointList {
+        CVectorPad* begin;    // 0x00
+        CVectorPad* end;      // 0x04
+        u32 pad08;            // 0x08
+        CVectorPad* capacity; // 0x0C
+    };
+
+    CRandomPointList* list = reinterpret_cast<CRandomPointList*>(&D_007124A0[0]);
+
+    if (list->end == list->begin && D_004C329C > 0) {
+        s32 iter = 0;
+        do {
+            CVectorPad point;
+            bool overlap;
+            do {
+                overlap = false;
+                f32 angle = FUN_004080b8() * 6.2831855f;
+                f32 cosAngle = FUN_0044a0e0(angle);
+                f32 sinAngle = FUN_0044a2d0(angle);
+                f32 radius = 2.0f * FUN_004080b8();
+                point.x = radius * cosAngle;
+                point.y = radius * sinAngle;
+                point.z = 0.0f;
+
+                s32 numPoints = (s32)((u8*)list->end - (u8*)list->begin) >> 4;
+                for (s32 i = 0; i < numPoints; i++) {
+                    const CVectorPad& p = list->begin[i];
+                    f32 dx = p.x - point.x;
+                    f32 dy = p.y - point.y;
+                    f32 dz = p.z - point.z;
+                    if (dx * dx + dy * dy + dz * dz < 1.0f) {
+                        overlap = true;
+                        break;
+                    }
+                }
+            } while (overlap);
+
+            if (list->end == list->capacity) {
+                s32 oldCount = (s32)((u8*)list->end - (u8*)list->begin) >> 4;
+                s32 appendCount = oldCount != 0 ? oldCount : 1;
+                s32 newCount = oldCount + appendCount;
+                u32 bytes = (u32)newCount * sizeof(CVectorPad);
+                CVectorPad* newBuf;
+                if (newCount == 0) {
+                    newBuf = NULL;
+                    bytes = 0;
+                } else if (bytes < 0x101) {
+                    newBuf = (CVectorPad*)FUN_0046fc98(bytes);
+                } else {
+                    newBuf = (CVectorPad*)FUN_002bd148((s32)bytes);
+                }
+
+                CVectorPad* newDst = newBuf;
+                for (CVectorPad* src = list->begin; src != list->end; ++src, ++newDst) {
+                    if (newDst != NULL) {
+                        *newDst = *src;
+                    }
+                }
+                for (s32 k = 0; k < appendCount; k++) {
+                    if (newDst != NULL) {
+                        *newDst = point;
+                    }
+                    newDst++;
+                }
+
+                if (list->begin != NULL) {
+                    u32 oldBytes = (u32)((u8*)list->capacity - (u8*)list->begin);
+                    if (oldBytes < 0x101) {
+                        FUN_0046fcf0(list->begin, oldBytes);
+                    } else {
+                        FUN_002bd1a8(list->begin);
+                    }
+                }
+                list->begin = newBuf;
+                list->capacity = (CVectorPad*)((u8*)newBuf + bytes);
+                list->end = newDst;
+            } else {
+                if (list->end != NULL) {
+                    *list->end = point;
+                }
+                list->end++;
+            }
+            iter++;
+        } while (iter < D_004C329C);
+    }
+
+    return list->begin + index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe928);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
