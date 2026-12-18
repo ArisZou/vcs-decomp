@@ -115,8 +115,9 @@ extern "C" {
     s32 FUN_00220778(void*, void*, s32);
     void FUN_0021fa38(void*, s32, s32, void*);
     void FUN_0023bf70(void*);
-    void FUN_0023c188(void*, void*);
+    void FUN_0023c188(void*, CVector4*);
     void FUN_0023c6b0(void*);
+    void FUN_0023d740(void*);
     f32 FUN_00471e20(u16);
     s32 FUN_002409c8(void*, void*, s32);
     void FUN_002f7908(void);
@@ -681,7 +682,105 @@ extern "C" void FUN_0023c0d0(void* p, void* info) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c0d0);
 #endif
 
+#ifdef NON_MATCHING
+// Updates the streaming focus cell from the camera/world position.
+extern "C" void FUN_0023c188(void* p, CVector4* pos) {
+    u8* base = (u8*)p;
+    if (*(s32*)(base + 0x18) != D_004CD118) {
+        FUN_0023baf0(p, D_004CD118, 0);
+    }
+
+    s32 rowInt = (s32)((pos->y + 2000.0f) * 0.009237875f);
+    s32 colInt = (s32)((pos->x + 2400.0f) * 0.008f + (f32)(rowInt & 1) * 0.5f);
+    u32 row = (u32)rowInt;
+    u32 col = (u32)colInt;
+    u8* override = *(u8**)(base + 0x260);
+    if (override != NULL) {
+        row = override[1];
+        col = override[0];
+    }
+    s32 cellX = (s32)(col / 3);
+    s32 cellY = (s32)(row / 3);
+
+    bool valid = false;
+    if (row < 0x24) {
+        u8* world = *(u8**)(base + 0x1c);
+        u8* entry = world + row * 8;
+        s32 baseVal = *(s32*)(entry + 4);
+        s32 minCol = *(s32*)(entry + 8);
+        s32 diff = (s32)col - minCol;
+        if (diff >= 0) {
+            u32 val = (u32)baseVal + (u32)diff * 0x20;
+            valid = val < *(u32*)(entry + 0xc);
+        }
+    }
+    if (!valid) {
+        return;
+    }
+
+    u8* nextCell = *(u8**)(base + 0x250);
+    bool sameNext = *(u32*)(nextCell + 8) == col && *(u32*)(nextCell + 0xc) == row;
+    if (sameNext && *(s32*)(nextCell + 0x18) != 0 && FUN_00242078(p, cellX, cellY) != 0) {
+        FUN_0023d740(p);
+    }
+
+    FUN_0023ced0(p);
+
+    u8* curCell = *(u8**)(base + 0x248);
+    bool sameCur = *(u32*)(curCell + 8) == col && *(u32*)(curCell + 0xc) == row;
+    if (!sameCur || *(s32*)(curCell + 0x18) == 0) {
+        if (!FUN_002419f8(p)) {
+            u8* slot = *(u8**)(base + 0x25c);
+            if (*(s32*)(slot + 0x10) == 0) {
+                slot = *(u8**)(base + 0x258);
+                bool sameSlot = *(u32*)(slot + 8) == col && *(u32*)(slot + 0xc) == row;
+                if (!sameSlot || *(s32*)(slot + 0x18) == 0) {
+                    FUN_002418f0(p, 0);
+                }
+            } else {
+                bool sameSlot = *(s32*)(slot + 8) == cellX && *(s32*)(slot + 0xc) == cellY;
+                if (!sameSlot) {
+                    FUN_002418f0(p, 0);
+                }
+            }
+            while (!FUN_002419f8(p)) {
+                FUN_002411d0(p, 1);
+            }
+        }
+
+        while (!FUN_0023bdf8(p, cellX, cellY)) {
+            FUN_0023c6b0(p);
+        }
+        while (!FUN_002419f8(p)) {
+            FUN_002411d0(p, 1);
+        }
+        while (!FUN_002415b0(p, (s32)col, (s32)row)) {
+            FUN_0023c6b0(p);
+        }
+        while (!FUN_002419f8(p)) {
+            FUN_002411d0(p, 1);
+        }
+        while (!FUN_00242198(p, (s32)col, (s32)row)) {
+            while (!FUN_002415b0(p, (s32)col, (s32)row)) {
+                FUN_0023c6b0(p);
+            }
+            while (!FUN_002419f8(p)) {
+                FUN_002411d0(p, 1);
+            }
+        }
+
+        u8* swapCell = *(u8**)(base + 0x258);
+        if (*(u32*)(swapCell + 8) == col && *(u32*)(swapCell + 0xc) == row) {
+            u8* other = *(u8**)(base + 0x250);
+            *(u8**)(base + 0x250) = swapCell;
+            *(u8**)(base + 0x258) = other;
+        }
+        FUN_0023d740(p);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c188);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023C520);
 
