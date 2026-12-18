@@ -99,7 +99,9 @@ struct CCam {
     u32 m_uiFinishTime;                 // 0xB4
     s32 m_iDoCollisionCheckEveryNumOfFrames; // 0xB8
     s32 m_iFrameNumWereAt;              // 0xBC
-    u8 m_pad00C0[0xE0 - 0xC0];
+    u8 m_pad00C0[0x14];                 // 0xC0..0xD3
+    f32 m_fSyphonModeTargetZOffSet;     // 0xD4
+    u8 m_pad00D8[0x08];                 // 0xD8..0xDF
     f32 m_fBufferedTargetOrientation;      // 0xE0
     f32 m_fBufferedTargetOrientationSpeed; // 0xE4
     f32 m_fCamBufferedHeight;              // 0xE8

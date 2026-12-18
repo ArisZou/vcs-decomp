@@ -53,7 +53,10 @@ struct tSound {
     u8 m_bStatic;                 // 0x2C (0x5C)
     u8 m_pad2D[3];                // 0x2D..0x2F
     CVectorPad m_vecPos;          // 0x30..0x3F (0x60..0x6F)
-    u8 m_bReverb;                 // 0x40 (0x70)
+    union {
+        u8 m_bReverb;             // 0x40 (0x70)
+        u8 m_nReflectionDelay;    // 0x40 (0x70)
+    };
     u8 m_bReflections;            // 0x41 (0x71)
     u8 m_nPan;                    // 0x42 (0x72)
     u8 m_nFrontRearPan;           // 0x43 (0x73)
@@ -66,6 +69,21 @@ struct tSound {
     u8 field_51_lcs;              // 0x51 (0x81)
     u8 m_pad52[0x0E];             // 0x52..0x5F (0x82..0x8F)
 }; // 0x60 bytes
+
+struct tPedComment {
+    u8 pad00[0x25];               // 0x00..0x24
+    s8 m_nLoadingTimeout;         // 0x25
+    u8 m_nEmittingVolume;         // 0x26
+    u8 pad27[0x09];               // 0x27..0x2F
+}; // 0x30 bytes
+
+struct cPedComments {
+    tPedComment m_aPedCommentQueue[2][20]; // 0x000..0x77F
+    u8 m_aPedCommentOrderList[2][20];      // 0x780..0x7A7
+    u8 m_nPedCommentCount[2];              // 0x7A8..0x7A9
+    u8 m_nActiveQueue;                     // 0x7AA
+    u8 pad7AB[0x0D];                       // 0x7AB..0x7B7
+}; // 0x7B8 bytes
 
 struct cAudioScriptObject {
     s16 AudioId;                  // 0x00
@@ -143,7 +161,8 @@ struct cAudioManager {
     u8 m_bTimerJustReset;         // 0x0C
     u8 pad0D[3];                  // 0x0D..0x0F
     u32 m_nTimer;                 // 0x10
-    u8 pad14[0x1C];               // 0x14..0x2F
+    u32 m_nUnk14;                 // 0x14
+    u8 pad18[0x18];               // 0x18..0x2F
     tSound m_sQueueSample;        // 0x30..0x8F
     u8 m_nActiveQueue;            // 0x90
     u8 pad91[0x0F];               // 0x91..0x9F
@@ -155,7 +174,9 @@ struct cAudioManager {
     tAudioEntity m_asAudioEntities[250]; // 0x2A90
     u32 m_aAudioEntityOrderList[250]; // 0x6140
     u32 m_nActiveEntities;        // 0x6528
-    u8 pad652C[0x68];             // 0x652C..0x6593
+    u8 pad652C[4];                // 0x652C..0x652F
+    CVectorPad m_avecReflectionsPos[5];    // 0x6530..0x657F
+    f32 m_afReflectionsDistances[5];       // 0x6580..0x6593
     s32 m_anScriptObjectEntityIndices[40]; // 0x6594..0x6633
     s32 m_nScriptObjectEntityTotal; // 0x6634
     u8 m_bUnk6638;                // 0x6638
@@ -164,16 +185,25 @@ struct cAudioManager {
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
-    u8 pad70E0[0x78F0 - 0x70E0];  // 0x70E0..0x78EF
+    u8 pad70E0[0x10];             // 0x70E0..0x70EF
+    u8 m_aAudio70F0[13][0x40];    // 0x70F0..0x742F
+    u8 pad7430[0x40];             // 0x7430..0x746F
+    u8 m_aAudio7470[13][0x40];    // 0x7470..0x77AF
+    u8 pad77B0[0x50];             // 0x77B0..0x77FF
+    u8 m_aAudio7800[0x40];        // 0x7800..0x783F
+    u8 pad7840[0xB0];             // 0x7840..0x78EF
     u32 m_anRandomTable[5];       // 0x78F0
     u8 m_nTimeSpent;              // 0x7904
     u8 m_bIsPaused;               // 0x7905
     u8 m_bWasPaused;              // 0x7906
     u8 pad7907;                   // 0x7907
     u32 m_FrameCounter;           // 0x7908
-    u8 m_pad790C[0x14];           // 0x790C..0x791F
+    u32 m_nUnk790C;               // 0x790C
+    u32 m_nUnk7910;               // 0x7910
+    u8 pad7914[0x0C];             // 0x7914..0x791F
     tAudioScriptQueueEntry m_aScriptSoundQueue[10];   // 0x7920..0x7AFF
     tAudioScriptOneShotSlot m_aScriptOneShotSlots[15]; // 0x7B00..0x7BB3
+    u32 m_nUnk7BB4;               // 0x7BB4
 
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
