@@ -124,9 +124,72 @@ extern "C" {
     extern u16 D_0048A2A8[128];
     extern u16 D_0048A3A8[128];
     extern u32 D_00491970[];
+    extern u32 D_004919A0[];
+    extern u32 D_004919D0[];
+    extern u32 D_00491A00[];
+    extern u32 D_00491A30[];
+    extern u32 D_00491A60[];
     extern u32 D_00491A90[];
     extern f32 D_00487484;
     extern f32 D_004C32E4;
+
+    extern CVectorPad D_00712310[8];
+    extern CVectorPad D_00712390;
+    extern CVectorPad D_007123A0[8];
+    extern u32 D_00712420[8];
+    extern f32 D_00712440;
+    extern f32 D_00712444;
+    extern f32 D_00712448;
+    extern f32 D_0071244C;
+
+    extern s32 D_004C3218;
+    extern f32 D_004C321C;
+    extern f32 D_004C3220;
+    extern f32 D_004C3224;
+    extern f32 D_004C3228;
+    extern f32 D_004C322C;
+    extern f32 D_004C3230;
+    extern f32 D_004C3234;
+    extern s32 D_004C3238;
+    extern f32 D_004C323C;
+    extern f32 D_004C3240;
+    extern f32 D_004C3244;
+    extern f32 D_004C3248;
+    extern f32 D_004C324C;
+    extern f32 D_004C3250;
+    extern f32 D_004C3254;
+    extern s32 D_004C3258;
+    extern f32 D_004C325C;
+    extern f32 D_004C3260;
+    extern f32 D_004C3264;
+    extern f32 D_004C3268;
+    extern f32 D_004C326C;
+    extern f32 D_004C3270;
+    extern f32 D_004C3274;
+    extern s32 D_004C3278;
+    extern f32 D_004C327C;
+    extern f32 D_004C3280;
+    extern f32 D_004C3284;
+    extern f32 D_004C3288;
+    extern f32 D_004C328C;
+    extern f32 D_004C3290;
+    extern f32 D_004C3294;
+    extern s32 D_004C329C;
+    extern f32 D_004C32A0;
+    extern f32 D_004C32A4;
+    extern f32 D_004C32A8;
+    extern f32 D_004C32AC;
+    extern f32 D_004C32B0;
+    extern f32 D_004C32B4;
+    extern f32 D_004C32B8;
+    extern s32 D_004C32BC;
+    extern f32 D_004C32C0;
+    extern f32 D_004C32C4;
+    extern f32 D_004C32C8;
+    extern f32 D_004C32CC;
+    extern f32 D_004C32D0;
+    extern f32 D_004C32D4;
+    extern f32 D_004C32D8;
 
     s32 FUN_001791a8(s32 fd, void* buf, s32 size);
     void FUN_001790f0(const char* dir);
@@ -198,7 +261,9 @@ extern "C" {
     s32 FUN_00401210(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec);
     s32 FUN_004012a8(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec);
     s32 FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag);
-    void FUN_0045cebc(void* dst, void* src, u32 size);
+    void* FUN_0045cebc(void* dst, void* src, u32 size);
+    bool FUN_00401458(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed);
+    s32 FUN_003feeb0(CPedAttractor* self, CPed* pPed);
     void FUN_003bb4e0(CPed* pPed, s32 objective);
     u16 FUN_00369258(f32 x, f32 y);
     void FUN_00206568(CPed* pPed, s8 heading);
@@ -1004,7 +1069,113 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbec0);
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbfc8);
 
+#ifdef NON_MATCHING
+static inline f32 AbsF32(f32 value) {
+    return value < 0.0f ? -value : value;
+}
+
+bool FUN_003fc978(CRadarNode* node, s32 indexA, s32 indexB, CLineListEntry* entry) {
+    (void)node;
+    CVectorPad screenA;
+    CVectorPad screenB;
+    f32 minX = D_00712440;
+    f32 maxX = D_00712444;
+    f32 minY = D_00712448;
+    f32 maxY = D_0071244C;
+
+    if (D_00712420[indexA] == 0) {
+        if (D_00712420[indexB] == 0) {
+            return false;
+        }
+        const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
+        f32 distB = AbsF32(mat.right.z * D_00712310[indexB].x +
+                           mat.up.z * D_00712310[indexB].y +
+                           mat.at.z * D_00712310[indexB].z + mat.pos.z - 1.1f);
+        f32 distA = AbsF32(mat.right.z * D_00712310[indexA].x +
+                           mat.up.z * D_00712310[indexA].y +
+                           mat.at.z * D_00712310[indexA].z + mat.pos.z - 1.1f);
+        f32 weightA = distB / (distA + distB);
+        f32 weightB = 1.0f - weightA;
+        CVectorPad world;
+        world.x = weightA * D_00712310[indexA].x + weightB * D_00712310[indexB].x;
+        world.y = weightA * D_00712310[indexA].y + weightB * D_00712310[indexB].y;
+        world.z = weightA * D_00712310[indexA].z + weightB * D_00712310[indexB].z;
+        f32 scaleX;
+        f32 scaleY;
+        if (FUN_003fb610(&world, &screenA, &scaleX, &scaleY) == 0) {
+            return true;
+        }
+    } else {
+        screenA = D_007123A0[indexA];
+    }
+
+    if (D_00712420[indexB] == 0) {
+        const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
+        f32 distA = AbsF32(mat.right.z * D_00712310[indexA].x +
+                           mat.up.z * D_00712310[indexA].y +
+                           mat.at.z * D_00712310[indexA].z + mat.pos.z - 1.1f);
+        f32 distB = AbsF32(mat.right.z * D_00712310[indexB].x +
+                           mat.up.z * D_00712310[indexB].y +
+                           mat.at.z * D_00712310[indexB].z + mat.pos.z - 1.1f);
+        f32 weightA = distA / (distA + distB);
+        f32 weightB = 1.0f - weightA;
+        CVectorPad world;
+        world.x = weightA * D_00712310[indexA].x + weightB * D_00712310[indexB].x;
+        world.y = weightA * D_00712310[indexA].y + weightB * D_00712310[indexB].y;
+        world.z = weightA * D_00712310[indexA].z + weightB * D_00712310[indexB].z;
+        f32 scaleX;
+        f32 scaleY;
+        if (FUN_003fb610(&world, &screenB, &scaleX, &scaleY) == 0) {
+            return true;
+        }
+    } else {
+        screenB = D_007123A0[indexB];
+    }
+
+    if (screenA.x < minX) minX = screenA.x;
+    if (screenB.x < minX) minX = screenB.x;
+    if (screenA.x > maxX) maxX = screenA.x;
+    if (screenB.x > maxX) maxX = screenB.x;
+    if (screenA.y < minY) minY = screenA.y;
+    if (screenB.y < minY) minY = screenB.y;
+    if (screenA.y > maxY) maxY = screenA.y;
+    if (screenB.y > maxY) maxY = screenB.y;
+    D_00712440 = minX;
+    D_00712444 = maxX;
+    D_00712448 = minY;
+    D_0071244C = maxY;
+
+    f32 startX = screenA.x;
+    f32 startY = screenA.y;
+    f32 dx = screenB.x - screenA.x;
+    f32 dy = screenB.y - screenA.y;
+
+    if (FUN_003fba90(startX, startY, dx, dy, D_00712390.x, D_00712390.y, 0.0f) == 0) {
+        startX += dx;
+        startY += dy;
+        dx = -dx;
+        dy = -dy;
+    }
+
+    f32 length = CVectorSqrt(dx * dx + dy * dy);
+    f32 dirX = dx / length;
+    f32 dirY = dy / length;
+    CLine* line = &entry->lines.lines[entry->lines.count];
+    line->x1 = startX;
+    line->y1 = startY;
+    line->x2 = dirX;
+    line->y2 = dirY;
+    line->pad10 = length;
+
+    if (FUN_003fb8e8(startX, startY, dirX, dirY) != 0) {
+        entry->lines.count++;
+        return false;
+    }
+    return FUN_003fba90(startX, startY, dirX, dirY, 320.0f, 224.0f, 0.0f) == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fc978);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_003fce88(CRadarNode* node) {
@@ -2484,7 +2655,147 @@ s32 FUN_00400538(CPed* pPed, CPedAttractorVector* vec) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00400538);
 #endif
 
+#ifdef NON_MATCHING
+#define PUSH_ATTRACTOR(vec, attr) \
+    do { \
+        if ((vec)->m_end == (vec)->m_capacity) { \
+            s32 oldCount = (s32)((vec)->m_end - (vec)->m_begin); \
+            s32 newCount = oldCount + (oldCount != 0 ? oldCount : 1); \
+            u32 bytes = (u32)newCount * sizeof(CPedAttractor*); \
+            CPedAttractor** newBuf; \
+            if (newCount == 0) { \
+                newBuf = NULL; \
+                bytes = 0; \
+            } else if (bytes < 0x101) { \
+                newBuf = (CPedAttractor**)FUN_0046fc98(bytes); \
+            } else { \
+                newBuf = (CPedAttractor**)FUN_002bd148((s32)bytes); \
+            } \
+            CPedAttractor** dst = newBuf; \
+            if ((vec)->m_end != (vec)->m_begin) { \
+                u32 oldSize = (u32)((u8*)(vec)->m_end - (u8*)(vec)->m_begin); \
+                dst = (CPedAttractor**)((u8*)FUN_0045cebc(newBuf, (vec)->m_begin, oldSize) + oldSize); \
+            } \
+            if (dst != NULL) { \
+                *dst = (attr); \
+            } \
+            dst++; \
+            if ((vec)->m_begin != NULL) { \
+                u32 oldBytes = (u32)((u8*)(vec)->m_capacity - (u8*)(vec)->m_begin); \
+                if (oldBytes < 0x101) { \
+                    FUN_0046fcf0((vec)->m_begin, oldBytes); \
+                } else { \
+                    FUN_002bd1a8((vec)->m_begin); \
+                } \
+            } \
+            (vec)->m_begin = newBuf; \
+            (vec)->m_end = dst; \
+            (vec)->m_capacity = (CPedAttractor**)((u8*)newBuf + bytes); \
+        } else { \
+            if ((vec)->m_end != NULL) { \
+                *(vec)->m_end = (attr); \
+            } \
+            (vec)->m_end++; \
+        } \
+    } while (0)
+
+CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matrix, CPedAttractorVector* vec) {
+    CPedAttractor* attractor = NULL;
+    s32 count = (s32)(vec->m_end - vec->m_begin);
+    for (s32 i = 0; i < count; i++) {
+        CPedAttractor* existing = vec->m_begin[i];
+        CVectorPad effectPos;
+        FUN_004016a8(pEffect, matrix, &effectPos);
+        if (existing->m_pEffect == pEffect &&
+            effectPos.x == existing->m_vecEffectPos.x &&
+            effectPos.y == existing->m_vecEffectPos.y &&
+            effectPos.z == existing->m_vecEffectPos.z) {
+            s32 slot = FUN_003fe700((u32)existing);
+            if (FUN_00401458(pEffect, matrix, slot, pPed) == 0) {
+                return NULL;
+            }
+            attractor = existing;
+            break;
+        }
+    }
+
+    if (attractor != NULL) {
+        goto register_attractor;
+    }
+
+    if (FUN_00401458(pEffect, matrix, 0, pPed) == 0) {
+        return NULL;
+    }
+
+    switch (pEffect->pedattr.type) {
+    case ATTRACTOR_ATM: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C3218, D_004C321C, D_004C3220,
+                     D_004C3224, D_004C3228, D_004C322C, D_004C3230, D_004C3234);
+        created->m_vtable = (void**)D_00491A60;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    case ATTRACTOR_SEAT: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C3238, D_004C323C, D_004C3240,
+                     D_004C3244, D_004C3248, D_004C324C, D_004C3250, D_004C3254);
+        created->m_vtable = (void**)D_00491A30;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    case ATTRACTOR_STOP: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C3258, D_004C325C, D_004C3260,
+                     D_004C3264, D_004C3268, D_004C326C, D_004C3270, D_004C3274);
+        created->m_vtable = (void**)D_00491A00;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    case ATTRACTOR_PIZZA: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C3278, D_004C327C, D_004C3280,
+                     D_004C3284, D_004C3288, D_004C328C, D_004C3290, D_004C3294);
+        created->m_vtable = (void**)D_004919D0;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    case ATTRACTOR_SHELTER: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C329C, D_004C32A0, D_004C32A4,
+                     D_004C32A8, D_004C32AC, D_004C32B0, D_004C32B4, D_004C32B8);
+        created->m_vtable = (void**)D_004919A0;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    case ATTRACTOR_ICECREAM: {
+        CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
+        FUN_003fe5c0(created, pEffect, matrix, D_004C32BC, D_004C32C0, D_004C32C4,
+                     D_004C32C8, D_004C32CC, D_004C32D0, D_004C32D4, D_004C32D8);
+        created->m_vtable = (void**)D_00491970;
+        attractor = created;
+        PUSH_ATTRACTOR(vec, attractor);
+        break;
+    }
+    default:
+        break;
+    }
+
+register_attractor:
+    if (attractor != NULL) {
+        FUN_003feeb0(attractor, pPed);
+    }
+    return attractor;
+}
+#undef PUSH_ATTRACTOR
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004005c8);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00400f38(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec, s32 flag) {
