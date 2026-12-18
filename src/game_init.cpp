@@ -2,7 +2,16 @@
 #include "cAudioManager.h"
 #include "CCamera.h"
 #include "CPed.h"
+#include "CCollision.h"
+#include "CModelInfo.h"
+#include "CWorld.h"
 #include "misc_00408380.h"
+
+static inline f32 AbsF(f32 x) {
+    f32 res;
+    __asm__("abs.s %0, %1" : "=f"(res) : "f"(x));
+    return res;
+}
 
 extern "C" {
     extern u32 D_004CD104;
@@ -31,6 +40,8 @@ extern "C" {
     extern u8 D_00487EA0[];
     extern CVectorPad D_004E52B0;
     extern GsBuffer00520F90 D_00520F90;
+    extern u8* D_0048A040;
+    void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
 
     s32 FUN_0010d868(void*);
     s32 FUN_0010de78(void*, u8);
@@ -236,7 +247,46 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2ed0);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a39b0);
 
+#ifdef NON_MATCHING
+// CCam::GetLookOverShoulderPos
+extern "C" s32 FUN_002a40e0(CCam* cam, CEntity* target, CPed* cop,
+                            const CVectorPad* targetCoors, CVectorPad* sourceOut) {
+    (void)cam;
+    if (target == NULL || cop == NULL) {
+        return 0;
+    }
+
+    CVectorPad copCoors = cop->GetPosition();
+    CVectorPad copToTarget = *targetCoors - copCoors;
+    CVectorPad side = CrossProduct(copToTarget, CVectorPad(0.0f, 0.0f, 1.0f));
+    side.Normalise();
+    copCoors = copCoors + side * 3.0f;
+    copToTarget.Normalise();
+    if (copToTarget.z < -0.7071f) {
+        copToTarget.z = -0.7071f;
+        f32 groundDist = copToTarget.Magnitude2D();
+        if (groundDist > 0.0f) {
+            copToTarget.x *= 0.7071f / groundDist;
+            copToTarget.y *= 0.7071f / groundDist;
+        }
+        copToTarget.Normalise();
+    } else if (copToTarget.z > 0.0f) {
+        copToTarget.z = 0.0f;
+        copToTarget.Normalise();
+    }
+
+    copCoors = copCoors - copToTarget * 5.0f;
+    copToTarget = *targetCoors - copCoors;
+    f32 dist = copToTarget.Magnitude();
+    if (dist < 8.0f && dist > 0.0f) {
+        copToTarget *= 8.0f / dist;
+    }
+    *sourceOut = *targetCoors - copToTarget;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a40e0);
+#endif
 
 #ifdef NON_MATCHING
 // Offsets a search point beside a pedestrian and snaps it to the ground.
@@ -266,7 +316,61 @@ extern "C" s32 FUN_002a4538(CCam* cam, CEntity* target, CEntity* entity,
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4538);
 #endif
 
+#ifdef NON_MATCHING
+static inline bool IsLampPostModel(s16 model) {
+    u8* models = D_0048A040;
+    return model == *(u16*)(models + 0x0A) ||
+           model == *(u16*)(models + 0x0C) ||
+           model == *(u16*)(models + 0x0E) ||
+           model == *(u16*)(models + 0xB8) ||
+           model == *(u16*)(models + 0xE2) ||
+           model == *(u16*)(models + 0x12) ||
+           model == *(u16*)(models + 0x14) ||
+           model == *(u16*)(models + 0xE8) ||
+           model == *(u16*)(models + 0x06) ||
+           model == *(u16*)(models + 0x08);
+}
+
+// CCam::GetLookFromLampPostPos
+extern "C" s32 FUN_002a4740(CCam* cam, CEntity* target, CPed* cop,
+                            const CVectorPad* targetCoors, CVectorPad* sourceOut) {
+    (void)cam;
+    (void)target;
+    (void)cop;
+    s16 numObjects;
+    CEntity* objects[16];
+    CEntity* nearestLampPost = NULL;
+    FUN_00194858(30.0f, targetCoors, 1, &numObjects, 15, objects,
+                 0, 0, 0, 1, 1, 0);
+    f32 nearestDist = 10000.0f;
+    for (s32 i = 0; i < numObjects; i++) {
+        CEntity* object = objects[i];
+        if (!object->GetIsStatic() || object->GetUp().z <= 0.9f) {
+            continue;
+        }
+        if (!IsLampPostModel(object->m_nModelIndex)) {
+            continue;
+        }
+        f32 dist = (object->GetPosition() - *targetCoors).Magnitude2D();
+        if (AbsF(17.0f - dist) < nearestDist) {
+            CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[object->m_nModelIndex];
+            CVectorPad testStart = modelInfo->GetColModel()->m_boundBox.m_vecMax;
+            testStart = object->GetMatrix() * testStart;
+            CVectorPad testEnd = testStart - *targetCoors;
+            testEnd.Normalise();
+            testEnd += *targetCoors;
+            if (CWorld::GetIsLineOfSightClear(&testStart, &testEnd, 1, 0, 0, 0, 0, 1, 1, 0)) {
+                nearestDist = AbsF(17.0f - dist);
+                nearestLampPost = object;
+                *sourceOut = testStart;
+            }
+        }
+    }
+    return nearestLampPost != NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4740);
+#endif
 
 #ifdef NON_MATCHING
 // Places a camera four units in front of its target at the current clock angle.
