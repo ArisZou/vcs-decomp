@@ -12,6 +12,31 @@ inline void ws_fill(ForwardIter first, ForwardIter last, const T& val) {
     }
 }
 
+struct WorldSectorGroup;
+
+struct WorldSectorPair {
+    s32 m_index;        // 0x00
+    s32 m_value;        // 0x04
+}; // 0x08
+
+struct WorldSectorNode {
+    u16 m_flags;        // 0x00 (low 15 bits: slot index; bit 15: disabled)
+    u16 m_worldIndex;   // 0x02
+    u16 m_param0;       // 0x04
+    u16 m_param1;       // 0x06
+    u16 m_param2;       // 0x08
+    u16 m_param3;       // 0x0A
+    f32* m_pMatrix;     // 0x0C
+    f32 m_matrix[16];   // 0x10..0x4F
+}; // 0x50
+
+struct WorldSectorGroup {
+    WorldSectorPair* m_pPairs;          // 0x00
+    u16 m_nPairs;                       // 0x04
+    u16 m_pad06;                        // 0x06
+    WorldSectorNode* m_pNodeBounds[9];  // 0x08..0x2B
+}; // 0x2C
+
 struct WorldSectorCell {
     s32 m_field00;      // 0x00
     s32 m_field04;      // 0x04
@@ -20,29 +45,36 @@ struct WorldSectorCell {
     s32 m_field10;      // 0x10
     s32 m_pad14;        // 0x14
     s32 m_field18;      // 0x18, loaded flag
-    s32 m_field1C;      // 0x1C
-    u8 m_pad20[0x80];   // 0x20..0x9F
+    s32 m_field1C;      // 0x1C, number of groups
+    WorldSectorGroup* m_groups[32]; // 0x20..0x9F
 }; // 0xA0
 
 struct WorldSectorQuad {
     s32 m_field00;      // 0x00
     s32 m_field04;      // 0x04
     s32 m_field08;      // 0x08
-    s32 m_pad0C;        // 0x0C
+    s32 m_field0C;      // 0x0C
     s32 m_field10;      // 0x10
 }; // 0x14
 
 struct WorldSectorSlot {
-    s32 m_field00;      // 0x00
-    u32 m_pad04;        // 0x04
-    u64 m_flags08;      // 0x08
-    u8 m_pad10[0x60];   // 0x10..0x6F
-    s32 m_field70;      // 0x70
-    u8 m_pad74[4];      // 0x74..0x77
-    u64 m_flags78;      // 0x78
-    s32 m_field80;      // 0x80
-    s32 m_field84;      // 0x84
-    u8 m_pad88[0x48];   // 0x88..0xCF
+    CMatrix m_matrix;           // 0x00..0x3F
+    s32 m_field40;              // 0x40
+    u32 m_field44;              // 0x44
+    u64 m_flags48;              // 0x48
+    CVectorPad m_vec50;         // 0x50..0x5F
+    f32 m_scaleX;               // 0x60
+    f32 m_scaleY;               // 0x64
+    f32 m_scaleZ;               // 0x68
+    u32 m_pad6C;                // 0x6C
+    CMatrix m_backupMatrix;     // 0x70..0xAF
+    void* m_pBackupTarget;      // 0xB0
+    u32 m_padB4;                // 0xB4
+    u64 m_flagsB8;              // 0xB8
+    s32 m_bInitialized;         // 0xC0
+    s32 m_bSkipBackup;          // 0xC4
+    u32 m_padC8;                // 0xC8
+    u32 m_padCC;                // 0xCC
 }; // 0xD0
 
 struct WorldSectors {
@@ -87,9 +119,9 @@ struct WorldSectors {
     s32 m_drawState;                // 0x5CC
     f32 m_width;                    // 0x5D0
     f32 m_height;                   // 0x5D4
-    u8 m_pad5D8[0x48];              // 0x5D8..0x61F
-    WorldSectorSlot m_slots[32];    // 0x620..0x201F
-    u8 m_pad2020[0x1294];           // 0x2020..0x32B3
+    u8 m_pad5D8[8];                 // 0x5D8..0x5DF
+    WorldSectorSlot m_slots[32];    // 0x5E0..0x1FDF
+    u8 m_pad1FE0[0x12D4];           // 0x1FE0..0x32B3
     void* m_pOverlayBuffer;         // 0x32B4
     void* m_pOverlayWrite;          // 0x32B8
     u8 m_pad32BC[4];                // 0x32BC..0x32BF
@@ -264,6 +296,9 @@ extern "C" {
     void FUN_002f7d58(void*);
     s32 FUN_002f7420(void);
     s32 FUN_00242198(void*, s32, s32);
+    u32 FUN_00377418(void*);
+    u8 FUN_00377410(void*);
+    void FUN_002c04c8(void*);
 
     // World-sector init / sector draw helpers.
     void* FUN_004777f0(void*, u64, void*);
@@ -519,12 +554,12 @@ extern "C" void* FUN_0023b3a8(void* p) {
     ws->m_27c = 0;
 
     for (s32 i = 0; i < 32; i++) {
-        ws->m_slots[i].m_field00 = 0;
-        ws->m_slots[i].m_flags08 &= ~1ULL;
-        ws->m_slots[i].m_field70 = 0;
-        ws->m_slots[i].m_flags78 &= ~1ULL;
-        ws->m_slots[i].m_field80 = 0;
-        ws->m_slots[i].m_field84 = 0;
+        ws->m_slots[i].m_field40 = 0;
+        ws->m_slots[i].m_flags48 &= ~1ULL;
+        ws->m_slots[i].m_pBackupTarget = 0;
+        ws->m_slots[i].m_flagsB8 &= ~1ULL;
+        ws->m_slots[i].m_bInitialized = 0;
+        ws->m_slots[i].m_bSkipBackup = 0;
     }
 
     ws->m_queueSize = 0x2000;
@@ -1642,7 +1677,314 @@ extern "C" void FUN_0023d600(void* p) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d600);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only).
+extern "C" void FUN_0023d740(void* p) {
+    WorldSectors* ws = (WorldSectors*)p;
+    FUN_002411c0(p);
+
+    CVector4 sectorPos;
+    FUN_00241f00((f32)ws->m_pCell1->m_field08,
+                 (f32)ws->m_pCell1->m_field0C, &sectorPos);
+
+    WorldSectorCell* oldCell0 = ws->m_pCell0;
+    WorldSectorCell* oldCell1 = ws->m_pCell1;
+    ws->m_pCell1 = oldCell0;
+    ws->m_pCell0 = oldCell1;
+    FUN_0023c528();
+
+    WorldSectorCell* cell = ws->m_pCell0;
+    s32 cellX = cell->m_field08 / 3;
+    s32 cellY = cell->m_field0C / 3;
+
+    u8* cellDesc = NULL;
+    u8* world = (u8*)ws->m_pWorld;
+    if ((u32)cellX < 0xB && cellY >= 0 && cellY < 0xD) {
+        s32 count = *(s32*)(world + 0x2D0);
+        if (count > 0) {
+            u8* list = *(u8**)(world + 0x2D4);
+            for (s32 i = 0; i < count; i++) {
+                u8* candidate = list + i * 0x10;
+                if (*(u16*)candidate == (u16)cellX &&
+                    *(u16*)(candidate + 2) == (u16)cellY) {
+                    cellDesc = candidate;
+                    break;
+                }
+            }
+        }
+    }
+
+    bool refreshQuad = false;
+    if (cellDesc == NULL) {
+        WorldSectorQuad* oldQuad0 = ws->m_pQuad0;
+        WorldSectorQuad* oldQuad1 = ws->m_pQuad1;
+        ws->m_pQuad1 = oldQuad0;
+        ws->m_pQuad0 = oldQuad1;
+        oldQuad1->m_field08 = -1;
+        oldQuad1->m_field00 = 0;
+    } else {
+        WorldSectorQuad* q0 = ws->m_pQuad0;
+        if (q0->m_field08 == cellX && q0->m_field0C == cellY) {
+            refreshQuad = (q0->m_field00 == 0);
+        } else {
+            if (FUN_002419f8(p)) {
+                WorldSectorQuad* q2 = ws->m_pQuad2;
+                if (q2->m_field08 == cellX && q2->m_field0C == cellY) {
+                    WorldSectorQuad* oldQuad1 = ws->m_pQuad1;
+                    ws->m_pQuad1 = q2;
+                    ws->m_pQuad2 = oldQuad1;
+                }
+            }
+            WorldSectorQuad* oldQuad0 = ws->m_pQuad0;
+            ws->m_pQuad0 = ws->m_pQuad1;
+            ws->m_pQuad1 = oldQuad0;
+            refreshQuad = true;
+        }
+    }
+
+    if (ws->m_pCell1->m_field08 <= 0 || ws->m_pCell1->m_field00 == 0 ||
+        ws->m_268 != 0 ||
+        FUN_00377418((void*)&D_006F44D0) == 2 ||
+        FUN_00377410((void*)&D_006F44D0) != 0) {
+        FUN_0023ced0(p);
+    } else if (ws->m_264 <= 0) {
+        ws->m_264 = 0x1DF;
+    } else {
+        ws->m_264 = 0x1FE - ws->m_264;
+    }
+
+    if (ws->m_264 > 0) {
+        WorldSectorCell* cell1 = ws->m_pCell1;
+        WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+        for (s32 i = 0; i < cell1->m_field1C; i++) {
+            WorldSectorGroup* group = cell1->m_groups[i];
+            if (group != NULL) {
+                WorldSectorPair* pair = group->m_pPairs;
+                WorldSectorPair* end = pair + group->m_nPairs;
+                for (; pair != end; pair++) {
+                    worldEntries[pair->m_index].m_pModel = NULL;
+                }
+            }
+        }
+    }
+
+    cell = ws->m_pCell0;
+    for (s32 i = 0; i < cell->m_field1C; i++) {
+        WorldSectorGroup* group = cell->m_groups[i];
+        if (group != NULL) {
+            WorldSectorPair* pair = group->m_pPairs;
+            WorldSectorPair* end = pair + group->m_nPairs;
+            for (; pair != end; pair++) {
+                WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+                WorldModelEntry* entry = &worldEntries[pair->m_index];
+                entry->m_pModel = (u8*)(u32)pair->m_value;
+                WorldSectorCell* curCell = ws->m_pCell0;
+                entry->m_unk08 = (u32)curCell->m_field08 | 0x40000000u |
+                                 ((u32)curCell->m_field0C << 16);
+                if (entry->m_pCachedBlock != NULL) {
+                    FUN_0023b830(p, (u32)entry->m_pCachedBlock);
+                    entry->m_pCachedBlock = NULL;
+                }
+            }
+        }
+        cell = ws->m_pCell0;
+    }
+    ws->m_pCell0->m_field00 = 1;
+
+    if (refreshQuad) {
+        s32 quadInfoOffset = ws->m_pQuad0->m_field10 + 0x20;
+        FUN_0023c018(p, (void*)(u32)quadInfoOffset,
+                     ((u32)cellY << 16) | (u32)cellX);
+        ws->m_pQuad0->m_field00 = 1;
+    }
+
+    WorldSectorGroup* group0 = ws->m_pCell0->m_groups[0];
+    WorldSectorNode* node = group0->m_pNodeBounds[0];
+    WorldSectorNode* nodeEnd = group0->m_pNodeBounds[8];
+    while (node != nodeEnd) {
+        WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+        if (worldEntries[node->m_worldIndex].m_pModel == NULL) {
+            node->m_flags |= 0x8000;
+        } else {
+            node->m_flags &= 0x7FFF;
+            u8* worldBase = (u8*)ws->m_pWorld;
+            s32 eventCount = *(s32*)(worldBase + 0x2B8);
+            u8* event = *(u8**)(worldBase + 0x2BC);
+            u8* eventEnd = event + eventCount * 4;
+            while (event != eventEnd) {
+                if (*(u16*)(event + 2) == (node->m_flags & 0x7FFF)) {
+                    u8 kind = event[0];
+                    if (kind == 0xFF) {
+                        node->m_flags |= 0x8000;
+                    } else if ((kind & 0x80) == 0) {
+                        u32 inactive =
+                            (ws->m_slotValues[kind] != (u32)event[1]) ? 1u : 0u;
+                        node->m_flags =
+                            (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
+                    } else {
+                        s32 result = FUN_002287e8(event[1], (u32)(kind & 0x7F));
+                        u32 inactive = (u32)((result ^ 1) & 1);
+                        node->m_flags =
+                            (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
+                    }
+                }
+                event += 4;
+            }
+        }
+        node++;
+    }
+
+    if (ws->m_264 > 0) {
+        WorldSectorCell* cell1 = ws->m_pCell1;
+        for (s32 i = 0; i < cell1->m_field1C; i++) {
+            WorldSectorGroup* group = cell1->m_groups[i];
+            if (group != NULL) {
+                WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+                WorldSectorPair* pair = group->m_pPairs;
+                WorldSectorPair* end = pair + group->m_nPairs;
+                for (; pair != end; pair++) {
+                    if (worldEntries[pair->m_index].m_pModel == NULL) {
+                        worldEntries[pair->m_index].m_pModel =
+                            (u8*)(u32)pair->m_value;
+                    }
+                }
+            }
+        }
+    }
+
+    FUN_002411c0(p);
+
+    cell = ws->m_pCell0;
+    group0 = cell->m_groups[0];
+    for (s32 range = 0; range < 8; range++) {
+        WorldSectorNode* renderNode = group0->m_pNodeBounds[range];
+        WorldSectorNode* renderEnd = group0->m_pNodeBounds[range + 1];
+        while (renderNode != renderEnd) {
+            u32 slotIndex = renderNode->m_flags & 0x7FFF;
+            if (slotIndex >= 32) {
+                break;
+            }
+            WorldSectorSlot* slot = &ws->m_slots[slotIndex];
+            if (slot->m_bInitialized != 0) {
+                renderNode++;
+                continue;
+            }
+
+            f32* src = renderNode->m_pMatrix;
+            if (src == NULL) {
+                src = renderNode->m_matrix;
+            }
+            renderNode->m_pMatrix = NULL;
+            slot->m_bInitialized = 1;
+
+            CMatrix& mat = slot->m_matrix;
+            mat.right.x = src[0];
+            mat.right.y = src[1];
+            mat.right.z = src[2];
+            mat.up.x = src[4];
+            mat.up.y = src[5];
+            mat.up.z = src[6];
+            mat.at.x = src[8];
+            mat.at.y = src[9];
+            mat.at.z = src[10];
+            mat.pos.x = src[12] + sectorPos.x;
+            mat.pos.y = src[13] + sectorPos.y;
+            mat.pos.z = src[14];
+
+            f32 lenRight = CVectorSqrt(mat.right.x * mat.right.x +
+                                       mat.right.y * mat.right.y +
+                                       mat.right.z * mat.right.z);
+            f32 lenUp = CVectorSqrt(mat.up.x * mat.up.x +
+                                    mat.up.y * mat.up.y +
+                                    mat.up.z * mat.up.z);
+            f32 lenAt = CVectorSqrt(mat.at.x * mat.at.x +
+                                    mat.at.y * mat.at.y +
+                                    mat.at.z * mat.at.z);
+            slot->m_scaleX = lenRight;
+            slot->m_scaleY = lenUp;
+            slot->m_scaleZ = lenAt;
+            f32 invRight = 1.0f / lenRight;
+            f32 invUp = 1.0f / lenUp;
+            f32 invAt = 1.0f / lenAt;
+            mat.right.x *= invRight;
+            mat.right.y *= invRight;
+            mat.right.z *= invRight;
+            mat.up.x *= invUp;
+            mat.up.y *= invUp;
+            mat.up.z *= invUp;
+            mat.at.x *= invAt;
+            mat.at.y *= invAt;
+            mat.at.z *= invAt;
+
+            u8* worldBase = (u8*)ws->m_pWorld;
+            f32 vx = *(f32*)(worldBase + 0x130 + slotIndex * 0xC);
+            f32 vy = *(f32*)(worldBase + 0x134 + slotIndex * 0xC);
+            f32 vz = *(f32*)(worldBase + 0x138 + slotIndex * 0xC);
+            f32 dotRight =
+                mat.right.x * vx + mat.right.y * vy + mat.right.z * vz;
+            f32 dotUp = mat.up.x * vx + mat.up.y * vy + mat.up.z * vz;
+            f32 dotAt = mat.at.x * vx + mat.at.y * vy + mat.at.z * vz;
+            mat.pos.x -= dotRight;
+            mat.pos.y -= dotUp;
+            mat.pos.z -= dotAt;
+
+            CMatrix inv;
+            inv.right.x = mat.right.x;
+            inv.right.y = mat.up.x;
+            inv.right.z = mat.at.x;
+            inv.up.x = mat.right.y;
+            inv.up.y = mat.up.y;
+            inv.up.z = mat.at.y;
+            inv.at.x = mat.right.z;
+            inv.at.y = mat.up.z;
+            inv.at.z = mat.at.z;
+            inv.pos.x = -DotProduct(mat.right, mat.pos);
+            inv.pos.y = -DotProduct(mat.up, mat.pos);
+            inv.pos.z = -DotProduct(mat.at, mat.pos);
+            inv.pos.pad = 1.0f;
+
+            slot->m_vec50.x = FUN_00471e20(renderNode->m_param0);
+            slot->m_vec50.y = FUN_00471e20(renderNode->m_param1);
+            slot->m_vec50.z = FUN_00471e20(renderNode->m_param2);
+            slot->m_vec50.pad = FUN_00471e20(renderNode->m_param3) * 1.1f;
+
+            CVectorPad localPos = inv * slot->m_vec50;
+            slot->m_vec50.x = localPos.x;
+            slot->m_vec50.y = localPos.y;
+            slot->m_vec50.z = localPos.z;
+
+            if (slot->m_bSkipBackup == 0) {
+                slot->m_backupMatrix = mat;
+                if (slot->m_pBackupTarget != NULL) {
+                    f32* dst = (f32*)slot->m_pBackupTarget;
+                    dst[0] = slot->m_backupMatrix.right.x;
+                    dst[1] = slot->m_backupMatrix.right.y;
+                    dst[2] = slot->m_backupMatrix.right.z;
+                    dst[4] = slot->m_backupMatrix.up.x;
+                    dst[5] = slot->m_backupMatrix.up.y;
+                    dst[6] = slot->m_backupMatrix.up.z;
+                    dst[8] = slot->m_backupMatrix.at.x;
+                    dst[9] = slot->m_backupMatrix.at.y;
+                    dst[10] = slot->m_backupMatrix.at.z;
+                    dst[12] = slot->m_backupMatrix.pos.x;
+                    dst[13] = slot->m_backupMatrix.pos.y;
+                    dst[14] = slot->m_backupMatrix.pos.z;
+                }
+            }
+
+            // The original routine clears an unused local bit before this
+            // unreachable refresh call; keep the symbol for oracle parity.
+            volatile u32 unusedRefresh = 0;
+            if ((unusedRefresh & 1) != 0) {
+                FUN_002c04c8(NULL);
+            }
+            renderNode++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d740);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023E324);
 
