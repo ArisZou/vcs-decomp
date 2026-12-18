@@ -8,6 +8,9 @@
 #include "CParticle.h"
 #include "CTimer.h"
 #include "CWeather.h"
+#include "CBike.h"
+#include "CCamera.h"
+#include "CStats.h"
 
 extern "C" {
     void FUN_003e66f8(void* self, s32 unk);
@@ -51,7 +54,7 @@ extern "C" {
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
     s32 FUN_0026af98(void* veh);
     CVehicle* FUN_0024a2d0(void);
-    void* FUN_0024a430(void);
+    CEntity* FUN_0024a430(void);
     void FUN_002792c0(s32 type, s32 entityType, void* entity, void* criminal, s32 time);
     void FUN_002c04c8(void* unk);
     void FUN_002379e0(void* player, s32 unk);
@@ -92,6 +95,15 @@ extern "C" {
     void FUN_0024a150(CVectorPad* out);
     void FUN_0043b580(CAutomobile* self);
     s32 FUN_0043b858(CAutomobile* self, CVectorPad* targetPos, s32 unused);
+    void FUN_002bd7c8(f32 strength, void* fireMgr, CEntity* entityOnFire, CEntity* fleeFrom, s32 propagation, s32 unk);
+    void FUN_003e9568(CVehicle* self, CEntity* culprit, CVectorPad pos);
+    void FUN_003ea0e0(CVehicle* self, s32 on);
+    void FUN_002aa058(CAutomobile* veh);
+    void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, CCamera* cam);
+    s32 FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8);
+    void FUN_00303800(CVectorPad* out, CAutomobile* self, u32 component, s32 unk);
+    s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
+    void FUN_00283908(void* pad, s16 duration, u8 strength);
 }
 
 extern s32 D_0048A154;
@@ -123,6 +135,10 @@ extern u8 D_004CDA08[];
 extern void** D_00486518;
 extern s32 D_004CD10C;
 extern void* D_00486838;
+extern s32 D_00489F80;
+extern s32 D_0048A980;
+extern s32 D_0048A984;
+extern u8 D_0051D7D0[];
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 res;
@@ -132,6 +148,10 @@ static inline f32 sqrtf_ee(f32 x) {
 
 static inline f32 Abs(f32 x) {
     return x < 0.0f ? -x : x;
+}
+
+static inline f32 MinF(f32 a, f32 b) {
+    return a < b ? a : b;
 }
 
 extern void* D_0048F8C0[];
@@ -1359,7 +1379,120 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ca80);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_0014D008);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::BlowUpCar(CEntity* culprit) {
+    if (!m_bCanBeDamaged) {
+        return;
+    }
+    if (m_nEntityStatus == STATUS_WRECKED) {
+        return;
+    }
+
+    if (culprit == FUN_0024a430() || culprit == (CEntity*)FUN_0024a2d0()) {
+        CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+        player->m_nHavocLevel += 20;
+        player->m_fMediaAttention += 10.0f;
+        CStats::PropertyDamage += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
+    }
+
+    CVectorPad newSpeed;
+    newSpeed.x = m_vecFrictionMoveSpeed.x;
+    newSpeed.y = m_vecFrictionMoveSpeed.y;
+    newSpeed.z = m_vecFrictionMoveSpeed.z + 0.13f;
+    newSpeed.pad = m_vecFrictionMoveSpeed.pad;
+    FUN_003562c0(this, &newSpeed);
+
+    m_nEntityStatus = STATUS_WRECKED;
+    m_bFlag21 = 1;
+    m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
+    m_damageManager.FuckCarCompletely();
+
+    if (m_nModelIndex != -0x3AF && m_vehType != 9) {
+        FUN_00137e28(this, 0xC, 5, 0);
+        FUN_00137e28(this, 0xD, 6, 0);
+        FUN_00137ff8(this, 0x12, 0, 0);
+        FUN_00137ff8(this, 0x13, 1, 0);
+        if (!((tHandlingData*)m_pHandlingData)->m_bNoDoors) {
+            FUN_00137ff8(this, 10, 2, 0);
+            FUN_00137ff8(this, 8, 3, 0);
+            FUN_00137ff8(this, 0xB, 4, 0);
+            FUN_00137ff8(this, 9, 5, 0);
+        }
+        RemoveWheel(CAR_WHEEL_LF);
+        RemoveWheel(CAR_WHEEL_RF);
+        RemoveWheel(CAR_WHEEL_LB);
+        RemoveWheel(CAR_WHEEL_RB);
+    }
+
+    m_fHealth = 0.0f;
+    m_nBombTimer = 0;
+    m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
+    FUN_00376a28(0.7f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &TheCamera);
+    FUN_003e9568(this, culprit, m_matrix.pos);
+
+    u64 oldFlags260 = m_nFlags260;
+    m_nFlags268 &= ~(1ULL << 21);
+    m_nAutomobileFlags &= ~(1ULL << 43);
+    m_nFlags260 = oldFlags260 & ~((1ULL << 44) | (1ULL << 46));
+    if (oldFlags260 & (1ULL << 41)) {
+        m_nFlags260 &= ~(1ULL << 41);
+        D_0048A980--;
+    }
+    if (m_nFlags260 & (1ULL << 42)) {
+        m_nFlags260 &= ~(1ULL << 42);
+        D_0048A984--;
+    }
+
+    FUN_003ea0e0(this, 0);
+    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002aa058(this);
+
+    CVectorPad explosionPos;
+    explosionPos.x = 0.0f;
+    explosionPos.y = 0.0f;
+    explosionPos.z = 0.0f;
+
+    f32 offsetX = FUN_004080b8() * 0.2f + 0.2f;
+    bool negateOffset = false;
+    if (culprit != NULL) {
+        f32 px = m_matrix.pos.x;
+        f32 py = m_matrix.pos.y;
+        f32 pz = m_matrix.pos.z;
+        f32 selfDot = m_matrix.right.x * px + m_matrix.right.y * py + m_matrix.right.z * pz;
+        f32 culpritDot = culprit->m_matrix.right.x * px +
+                         culprit->m_matrix.right.y * py +
+                         culprit->m_matrix.right.z * pz;
+        if (culpritDot < selfDot) {
+            negateOffset = true;
+        } else if (FUN_004080b8() <= 0.5f) {
+            negateOffset = true;
+        }
+    } else if (FUN_004080b8() <= 0.5f) {
+        negateOffset = true;
+    }
+    if (negateOffset) {
+        offsetX = -offsetX;
+    }
+
+    CVectorPad localOffset;
+    localOffset.x = offsetX;
+    localOffset.y = -0.2f;
+    localOffset.z = -0.03f;
+    CVectorPad worldOffset = Multiply3x3(m_matrix, localOffset);
+    explosionPos.x = worldOffset.x + m_matrix.pos.x;
+    explosionPos.y = worldOffset.y + m_matrix.pos.y;
+    explosionPos.z = worldOffset.z + m_matrix.pos.z;
+
+    if (m_nModelIndex == -0x3AF) {
+        FUN_002e1140(this, culprit, 4, &explosionPos, 0, 1, 1, 0);
+    } else {
+        FUN_002e1140(this, culprit, 3, &explosionPos, 0, 1, 1, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d070);
+#endif
 
 extern "C" void func_0014D760(CAutomobile* self, u32 val) {
     for (s32 i = 0; i < 4; i++) {
@@ -1548,7 +1681,114 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e3e0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+bool CAutomobile::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    colPoint.m_vecPosition.x = 0.0f;
+    colPoint.m_vecPosition.y = 0.0f;
+    colPoint.m_vecPosition.z = 0.0f;
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+
+    CVectorPad seatPos;
+    switch (component) {
+    case CAR_DOOR_RF:
+        seatPos = mi->GetFrontSeatPosn();
+        break;
+    case CAR_DOOR_RR:
+        seatPos = mi->m_positions[5]; // CAR_POS_BACKSEAT
+        break;
+    case CAR_DOOR_LF:
+        seatPos = mi->GetFrontSeatPosn();
+        seatPos.x = -seatPos.x;
+        break;
+    case CAR_DOOR_LR:
+        seatPos = mi->m_positions[5]; // CAR_POS_BACKSEAT
+        seatPos.x = -seatPos.x;
+        break;
+    }
+
+    seatPos = m_matrix * seatPos;
+
+    CVectorPad doorPos;
+    FUN_00303800(&doorPos, this, component, 0);
+    if (doorOffset != NULL) {
+        CVectorPad offset = *doorOffset;
+        if ((u32)(component - 8) < 2) {
+            offset.x = -offset.x;
+        }
+        CVectorPad rotatedOffset = Multiply3x3(m_matrix, offset);
+        doorPos.x += rotatedOffset.x;
+        doorPos.y += rotatedOffset.y;
+        doorPos.z += rotatedOffset.z;
+    }
+
+    if (m_matrix.at.z < 0.0f) {
+        seatPos.z += 0.5f;
+        doorPos.z += 0.5f;
+    }
+
+    CVectorPad diff;
+    diff.x = doorPos.x - seatPos.x;
+    diff.y = doorPos.y - seatPos.y;
+    diff.z = doorPos.z - seatPos.z;
+
+    doorPos.z += 0.5f;
+    f32 length = sqrtf_ee(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    f32 scale = (length + 0.6f) / length;
+
+    CVectorPad pedPos;
+    pedPos.x = seatPos.x + diff.x * scale;
+    pedPos.y = seatPos.y + diff.y * scale;
+    pedPos.z = seatPos.z + diff.z * scale;
+
+    if (CWorld::GetIsLineOfSightClear(&seatPos, &pedPos, 1, 0, 0, 1, 0, 0, 0, 1) == 0) {
+        return false;
+    }
+    if (FUN_00197908(0.6f, &doorPos, this, 1, 1, 0, 1, 0, 0, 0, 1) != 0) {
+        return false;
+    }
+
+    s32 hitRoof = CWorld::ProcessVerticalLine(1000.0f, &doorPos, &colPoint, &hitEntity,
+                                              1, 0, 0, 1, 0, 0, NULL, 1);
+    f32 roofZ = colPoint.m_vecPosition.z;
+    if (hitRoof != 0 && doorPos.z < roofZ && roofZ < doorPos.z + 0.6f) {
+        return false;
+    }
+
+    CVehicleModelInfo* miFlags = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    u32 vehicleFlags = miFlags->m_nVehicleFlags;
+    f32 groundZ = 0.0f;
+    if ((vehicleFlags & 0x40) == 0) {
+        if (m_bIsInWater) {
+            FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
+        } else {
+            if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
+                                            1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
+                return false;
+            }
+            groundZ = colPoint.m_vecPosition.z;
+        }
+    } else {
+        if (FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0) == 0) {
+            if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
+                                            1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
+                return false;
+            }
+            groundZ = colPoint.m_vecPosition.z;
+        }
+    }
+
+    if (roofZ != 0.0f && groundZ > roofZ) {
+        return false;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014e508);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1746,7 +1986,139 @@ extern "C" void FUN_0014f420(CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f420);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CPed::MakeTyresMuddySectorList(CPtrListDoubleLink& list) {
+    CAutomobile* car = NULL;
+    CBike* bike = NULL;
+
+    for (CPtrNodeDoubleLink* node = list.m_pNode; node != NULL; node = node->pPrev) {
+        CVehicle* veh = (CVehicle*)node->pItem;
+        if ((u16)veh->m_n54 == D_00486468) {
+            continue;
+        }
+        veh->m_n54 = (s16)D_00486468;
+
+        if (Abs(GetPosition().x - veh->GetPosition().x) >= 10.0f ||
+            Abs(GetPosition().y - veh->GetPosition().y) >= 10.0f) {
+            continue;
+        }
+
+        if (veh->m_vehType == 0) {
+            bike = NULL;
+            car = (CAutomobile*)veh;
+        } else if (veh->m_vehType == 6 || veh->m_vehType == 8) {
+            car = NULL;
+            bike = (CBike*)veh;
+        }
+
+        if (veh->m_vecFrictionMoveSpeed.x * veh->m_vecFrictionMoveSpeed.x +
+            veh->m_vecFrictionMoveSpeed.y * veh->m_vecFrictionMoveSpeed.y <= 0.05f) {
+            continue;
+        }
+
+        if (car != NULL) {
+            for (s32 wheel = 0; wheel < 4; wheel++) {
+                if (car->m_aWheelSkidmarkBloody[wheel] != 0 || !(car->m_aWheelSuspHeights[wheel] < 1.0f)) {
+                    continue;
+                }
+
+                CColModel* colModel = CModelInfo::ms_modelInfoPtrs[car->m_nModelIndex]->GetColModel();
+                CVectorPad approxWheelOffset;
+                switch (wheel) {
+                case 0:
+                    approxWheelOffset = CVectorPad(-colModel->m_boundBox.m_vecMax.x,
+                                                   colModel->m_boundBox.m_vecMax.y, 0.0f);
+                    break;
+                case 1:
+                    approxWheelOffset = CVectorPad(-colModel->m_boundBox.m_vecMax.x,
+                                                   colModel->m_boundBox.m_vecMin.y, 0.0f);
+                    break;
+                case 2:
+                    approxWheelOffset = CVectorPad(colModel->m_boundBox.m_vecMax.x,
+                                                   colModel->m_boundBox.m_vecMax.y, 0.0f);
+                    break;
+                case 3:
+                    approxWheelOffset = CVectorPad(colModel->m_boundBox.m_vecMax.x,
+                                                   colModel->m_boundBox.m_vecMin.y, 0.0f);
+                    break;
+                }
+
+                CVectorPad wheelPos = car->m_matrix * approxWheelOffset;
+                if (Abs(wheelPos.z - GetPosition().z) >= 2.0f) {
+                    continue;
+                }
+                f32 dx = wheelPos.x - GetPosition().x;
+                f32 dy = wheelPos.y - GetPosition().y;
+                if (dx * dx + dy * dy >= 1.0f) {
+                    continue;
+                }
+
+                if (D_00489F80 != 0) {
+                    car->m_aWheelSkidmarkBloody[wheel] = 1;
+                    FUN_002fa458(D_00520D60, car->m_audioEntityId, 0xA6, 1.0f, 1.0f);
+                }
+                if (car->m_fMass > 100.0f) {
+                    f32 moveForce = MinF(1.0f, m_fMass * 0.001f) * 50.0f;
+                    FUN_00347d20(0.0f, 0.0f, moveForce, car);
+                    f32 turnForce = MinF(1.0f, m_fTurnMass * 0.0005f) * 50.0f;
+                    FUN_00347e78(0.0f, 0.0f, turnForce,
+                                 wheelPos.x - car->GetPosition().x,
+                                 wheelPos.y - car->GetPosition().y,
+                                 wheelPos.z - car->GetPosition().z,
+                                 car);
+                    if (car == (CAutomobile*)FUN_0024a2d0()) {
+                        FUN_00283908(FUN_002852a8(0), 300, 0x46);
+                    }
+                }
+            }
+        } else if (bike != NULL) {
+            for (s32 wheel = 0; wheel < 2; wheel++) {
+                if (bike->m_abWheelSkidmarkBloody[wheel] != 0 ||
+                    !(bike->m_afWheelSuspHeights[wheel * 2] < 1.0f)) {
+                    continue;
+                }
+
+                CColModel* colModel = CModelInfo::ms_modelInfoPtrs[bike->m_nModelIndex]->GetColModel();
+                CVectorPad approxWheelOffset;
+                if (wheel == 0) {
+                    approxWheelOffset = CVectorPad(0.0f, colModel->m_boundBox.m_vecMax.y * 0.8f, 0.0f);
+                } else if (wheel == 1) {
+                    approxWheelOffset = CVectorPad(0.0f, colModel->m_boundBox.m_vecMin.y * 0.8f, 0.0f);
+                }
+
+                CVectorPad wheelPos = bike->m_matrix * approxWheelOffset;
+                if (Abs(wheelPos.z - GetPosition().z) >= 2.0f) {
+                    continue;
+                }
+                f32 dx = wheelPos.x - GetPosition().x;
+                f32 dy = wheelPos.y - GetPosition().y;
+                if (dx * dx + dy * dy >= 1.0f) {
+                    continue;
+                }
+
+                if (D_00489F80 != 0) {
+                    bike->m_abWheelSkidmarkBloody[wheel] = 1;
+                    FUN_002fa458(D_00520D60, bike->m_audioEntityId, 0xA6, 1.0f, 1.0f);
+                }
+                if (bike->m_fMass > 100.0f) {
+                    FUN_00347d20(0.0f, 0.0f, 10.0f, bike);
+                    FUN_00347e78(0.0f, 0.0f, 10.0f,
+                                 wheelPos.x - bike->GetPosition().x,
+                                 wheelPos.y - bike->GetPosition().y,
+                                 wheelPos.z - bike->GetPosition().z,
+                                 bike);
+                    if (bike == (CBike*)FUN_0024a2d0()) {
+                        FUN_00283908(FUN_002852a8(0), 300, 0x46);
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014f610);
+#endif
 
 extern "C" void FUN_0014fda8(CAutomobile* self, u32 duration, u8 type) {
     if (duration < 1000) {

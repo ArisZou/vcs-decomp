@@ -221,7 +221,8 @@ public:
     f32 m_fEngineEnergy;            // 0x280
     f32 m_fChangeGearTime;          // 0x284
     u32 m_nSetPieceExtendedRangeTime; // 0x288
-    u8 m_pad28C[0x08];              // 0x28C..0x293
+    u8 m_pad28C[0x04];              // 0x28C..0x28F
+    u32 m_nTimeOfDeath;             // 0x290..0x293
     CEntity* m_pBlowUpEntity;       // 0x294
     f32 m_fMapObjectHeightAhead;    // 0x298..0x29B
     f32 m_fMapObjectHeightBehind;   // 0x29C..0x29F
@@ -289,7 +290,10 @@ public:
     f32 m_fUnk6A4;                  // 0x6A4
     f32 m_fUnk6A8;                  // 0x6A8
     f32 m_aWheelRot[4];             // 0x6AC..0x6BB
-    f32 m_aWheelSpeed[4];           // 0x6BC..0x6CB
+    union {
+        f32 m_aWheelSpeed[4];          // 0x6BC..0x6CB
+        s32 m_aWheelSkidmarkBloody[4]; // 0x6BC..0x6CB
+    };
     u8 m_pad6CC[0x10];              // 0x6CC..0x6DB
     f32 m_aWheelSkid[4];            // 0x6DC..0x6EB
     f32 m_aWheelPosition[4];        // 0x6EC..0x6FB
@@ -357,8 +361,13 @@ public:
     inline s32 IsDoorMissingV(s32 door) {
         return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x9C / 4])(this, door);
     }
+    inline void RemoveWheel(s32 component) {
+        ((void (*)(CAutomobile*, s32))((void**)m_vtable)[0xD8 / 4])(this, component);
+    }
     bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
     s32 AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) __asm__("FUN_001419d0");
+    void BlowUpCar(CEntity* culprit) __asm__("FUN_0014d070");
+    bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) __asm__("FUN_0014e508");
     bool SetUpWheelColModel(CColModel* colModel) __asm__("FUN_0014d788");
     s32 RcbanditCheckHitWheels(void);
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
