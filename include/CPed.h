@@ -182,12 +182,24 @@ public:
     u8 m_pad8EC[0x06];          // 0x8EC..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     s32 CharCreatedBy;          // 0x8F4..0x8F7
-    u8 m_pad8F8[0x20];          // 0x8F8..0x917
-    u8 m_nCurrentCops;          // 0x918
-    u8 m_pad919[3];             // 0x919..0x91B
+    u8 m_pad8F8[0x10];          // 0x8F8..0x907
+    s32 m_nUnk908;              // 0x908..0x90B
+    s32 m_nUnk90C;              // 0x90C..0x90F
+    u8 m_pad910[0x08];          // 0x910..0x917
+    union {
+        struct {
+            u8 m_nCurrentCops;  // 0x918
+            u8 m_nMaxCops;      // 0x919
+            u8 m_pad91A[2];     // 0x91A..0x91B
+        };
+        u32 m_nCopsState;       // 0x918..0x91B
+    };
     s32 m_nUnk91C;              // 0x91C..0x91F
     s32 m_nWantedLevel;         // 0x920..0x923
-    u8 m_pad924[0x340];         // 0x924..0xC63
+    u8 m_pad924[0x18];          // 0x924..0x93B
+    u32 m_nUnk93C;              // 0x93C..0x93F
+    u8 m_pad940[0x2F0];         // 0x940..0xC2F
+    CPed* m_apUnkC30[13];       // 0xC30..0xC63
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
     u8 m_padC6C[0x5C];          // 0xC6C..0xCC7

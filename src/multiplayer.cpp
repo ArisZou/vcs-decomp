@@ -1,4 +1,9 @@
 #include "common.h"
+#include "CCollision.h"
+#include "CEntity.h"
+#include "CModelInfo.h"
+#include "CPlayerInfo.h"
+#include "CPed.h"
 
 struct Vec4f {
     f32 x;
@@ -7,9 +12,47 @@ struct Vec4f {
     f32 w;
 } __attribute__((aligned(16)));
 
+struct ClipFlags {
+    u32 m_nFlags[3];
+};
+
+struct StreamBuffer {
+    s32 m_nStreamIndex;
+    s32 m_nHandle;
+    u32 m_nPos;
+    u32 m_nEnd;
+    s32 m_bRefill;
+    u8 m_Buffer[0x200];
+};
+
+struct Im3DVertex {
+    u8 m_pad00[0xC];
+    f32 m_fX;
+    f32 m_fY;
+    f32 m_fZ;
+};
+
+struct CColNodeInfo {
+    void* m_pName;       // 0x00
+    s32 m_nPedNode;      // 0x04
+    s32 m_nPieceType;    // 0x08
+    f32 m_fX;            // 0x0C
+    f32 m_fZ;            // 0x10
+    f32 m_fRadius;       // 0x14
+};
+
 extern "C" {
 
 // Globals
+extern CColNodeInfo D_00488670[10];
+extern f32 D_00488680[];
+extern u32 D_00488768;
+extern u8 D_004CB271[];
+extern const char D_004B7D40[];
+extern const char D_004B7D48[];
+extern const char D_004B7D50[];
+extern const char D_004B7D58[];
+extern const char D_004B7D60[];
 extern u32 D_004CD104;
 extern f32 D_004CD110;
 extern u8 D_004CD121;
@@ -186,10 +229,20 @@ void* FUN_001244a0(s32, s32);
 s32 FUN_001244f8(s32);
 void FUN_00125568(void*);
 s32 FUN_00125f78(void*);
+void FUN_00175338(void*, void*, s32, void*);
 void FUN_0017a818(f32, f32, f32, f32, void*);
 void FUN_0019a058(void*, const char*);
 void* FUN_0019a088(void*, s32, const char*);
-void FUN_0019b478(void*);
+void* FUN_0019b478(void*);
+s32 FUN_001fd9e0(void*);
+u8* FUN_0024e878(void*);
+s32 FUN_0024e880(void*, s32);
+void FUN_002c0988(void*, void*, s32);
+void FUN_002c0bd8(void*, void*);
+s32 FUN_003a8270(s32);
+void FUN_003bb3d8(void*, s32);
+void FUN_003bb670(void*, s32, ...);
+void FUN_003bc778(void*);
 void FUN_001a7660(u8*, u8*);
 void FUN_001a7728(u8*);
 void FUN_001aa8a0(s32, void*, void*);
@@ -251,9 +304,19 @@ u64 FUN_00406cc0(void*);
 void FUN_00406d20(void*, u32);
 void FUN_00406d88(void*, void*);
 void FUN_0045cfb8(void*, s32, s32);
+void FUN_0045ce10(void*, const void*, u32);
+void FUN_0045d14c(char*, const char*);
+const char* FUN_0045d27c(const char*, s32);
+char* FUN_0045d568(char*, const char*);
 void FUN_0045f378(u8*, const char*, ...);
+const char* FUN_00462178(const char*, const char*);
+void FUN_0046a530(s32);
+void FUN_0046bcf8(void);
+s32 FUN_0046bd30(const char*, s32);
 void FUN_0046bfc0(u32);
 s32 FUN_0046c138(s32, s32, s32);
+s32 FUN_0046c378(s32, void*, u32);
+void FUN_0046cea0(void);
 void* FUN_0046fc98(s32);
 void FUN_0046ff70(void);
 void FUN_00470e40(void*, s32, s32, s32, s32);
@@ -693,7 +756,62 @@ void FUN_00326e18(s32 param_1) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326e18);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_00326fd8(void* pedArg, s32 force) {
+    CPed* ped = (CPed*)pedArg;
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPed* playerPed = (CPed*)player->m_pPed;
+
+    if (ped->m_nUnk93C > D_004CD104) {
+        return;
+    }
+    if (ped->m_nUnk908 != 0) {
+        return;
+    }
+    if (FUN_001fd9e0(ped) == 0) {
+        return;
+    }
+    if (playerPed->m_nCurrentCops >= playerPed->m_nMaxCops && force == 0) {
+        return;
+    }
+
+    CPedHostInfo* info = ped->GetPedHostInfo();
+    s32 infoIdx = ((s32 (*)(CPedHostInfo*))info->m_vtable[2])(info);
+    if (((*(u64*)(*(s32*)(D_00481960 + 8) + infoIdx * 0x40 + 0x28) >> 0x22) & 1) != 0) {
+        return;
+    }
+
+    if (playerPed->m_nMaxCops != 0) {
+        if (playerPed->m_apUnkC30[0] == 0) {
+            ped->m_nUnk908 = 1;
+            playerPed->m_nCurrentCops++;
+            playerPed->m_apUnkC30[0] = ped;
+        } else {
+            for (s32 i = 1; i < (s32)playerPed->m_nMaxCops; i++) {
+                if (playerPed->m_apUnkC30[i] == 0) {
+                    ped->m_nUnk908 = 1;
+                    playerPed->m_nCurrentCops++;
+                    playerPed->m_apUnkC30[i] = ped;
+                    break;
+                }
+            }
+        }
+    }
+
+    if (ped->m_nUnk908 != 0) {
+        CPedHostInfo* info2 = ped->GetPedHostInfo();
+        info2->SetPartner(ped, 0, 1);
+        FUN_003bc778(ped);
+        ped->m_prevObjective = 0;
+        FUN_003bb670(ped, 8, player->m_pPed);
+        FUN_003bb3d8(ped, 0);
+        ped->m_nCopsState = 0;
+        ped->m_nPedFlags0 |= 0x80000004000ULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326fd8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003271e8);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327478);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327740);
@@ -939,7 +1057,17 @@ void FUN_003289d0(void) {}
 void FUN_003289d8(void) {}
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_003289E0);
 void FUN_003289f0(void) {}
+#ifdef NON_MATCHING
+void FUN_003289f8(Im3DVertex* v) {
+    CVector pos;
+    pos.x = v->m_fX;
+    pos.y = v->m_fY;
+    pos.z = v->m_fZ;
+    (void)pos;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003289f8);
+#endif
 void FUN_00328a20(void) {}
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328A28);
 
@@ -1049,8 +1177,75 @@ s32 FUN_00328e68(s32 param_1, void* param_2) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328e68);
 #endif
 
+#ifdef NON_MATCHING
+void* FUN_00328fe8(CPedModelInfo* mi, void* clump) {
+    if (mi->m_hitColModel == 0) {
+        FUN_00328e68((s32)mi, clump);
+        return mi->m_hitColModel;
+    }
+
+    RwObject* rwObj = (RwObject*)clump;
+    RpHAnimHierarchy* hier = (RpHAnimHierarchy*)FUN_0019b478(clump);
+    CMatrix invMat;
+    FUN_002c0bd8(&invMat, &((RwFrame*)rwObj->parent)->modelling);
+    CColSphere* spheres = mi->m_hitColModel->m_pSpheres;
+    CColNodeInfo* nodeInfo = D_00488670;
+
+    for (s32 i = 0; i < 10; i++) {
+        CMatrix mat = invMat;
+        s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
+        s32 idx = FUN_0024e880(hier, boneId);
+        u8* mats = FUN_0024e878(hier);
+        FUN_002c0988(&mat, mats + idx * 0x40, 1);
+
+        CVector pos;
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        FUN_00175338(&pos, &pos, 1, &mat);
+
+        CVector center;
+        center.x = pos.x + nodeInfo[i].m_fX;
+        center.y = pos.y;
+        center.z = pos.z + D_00488680[i * 6];
+        spheres[i].m_vecCenter = center;
+    }
+    return mi->m_hitColModel;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328fe8);
+#endif
+
+#ifdef NON_MATCHING
+void* FUN_003291b8(CPedModelInfo* mi, void* clump) {
+    if (mi->m_hitColModel == 0) {
+        FUN_00328e68((s32)mi, clump);
+    }
+
+    RpHAnimHierarchy* hier = (RpHAnimHierarchy*)FUN_0019b478(clump);
+    CColSphere* spheres = mi->m_hitColModel->m_pSpheres;
+
+    for (s32 i = 0; i < 10; i++) {
+        CVector pos;
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        s32 boneId = FUN_003a8270(D_00488670[i].m_nPedNode);
+        s32 idx = FUN_0024e880(hier, boneId);
+        u8* mats = FUN_0024e878(hier);
+        FUN_00175338(&pos, &pos, 1, mats + idx * 0x40);
+
+        CVector center;
+        center.x = pos.x + D_00488670[i].m_fX;
+        center.y = pos.y;
+        center.z = pos.z + D_00488670[i].m_fZ;
+        spheres[i].m_vecCenter = center;
+    }
+    return mi->m_hitColModel;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003291b8);
+#endif
 
 #ifdef NON_MATCHING
 u8 FUN_00329330(s32 param_1, u8* param_2) {
@@ -1273,7 +1468,42 @@ void FUN_0032a040(void* param_1, s32 param_2) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a040);
 #endif
 
+#ifdef NON_MATCHING
+static inline void UpdateClipPair(u32* flags, s32 first, s32 second, u32 negBitIndex, u32 posBitIndex) {
+    bool firstNeg = first < -27;
+    bool firstPos = first >= 28;
+    bool secondNeg = second < -27;
+    bool secondPos = second >= 28;
+
+    if (firstNeg) {
+        u32 bit = 1u << negBitIndex;
+        flags[2] |= bit;
+        if (!secondNeg) {
+            flags[1] |= bit;
+        }
+    } else if (firstPos) {
+        u32 bit = 1u << posBitIndex;
+        flags[2] |= bit;
+        if (!secondPos) {
+            flags[1] |= bit;
+        }
+    }
+    if (secondNeg && !firstNeg) {
+        flags[0] |= 1u << negBitIndex;
+    }
+    if (secondPos && !firstPos) {
+        flags[0] |= 1u << posBitIndex;
+    }
+}
+
+void FUN_0032a130(void* unused, u32* flags, s32 a, s32 b, s32 c, s32 d,
+                  u32 negBitA, u32 posBitA, u32 negBitB, u32 posBitB) {
+    UpdateClipPair(flags, a, c, negBitA, posBitA);
+    UpdateClipPair(flags, b, d, negBitB, posBitB);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a130);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a288);
 
 #ifdef NON_MATCHING
@@ -1697,7 +1927,61 @@ void FUN_0032c800(s32 param_1) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 FUN_0032c890(const char* pathIn, const char* mode) {
+    if (D_00488768 == 0) {
+        FUN_0046a530(0);
+        FUN_0046cea0();
+        FUN_0046bcf8();
+        D_00488768 = 1;
+    }
+    if (FUN_00462178(mode, D_004B7D48) != 0) {
+        __asm__("break 0");
+    }
+
+    u32 flags = 0;
+    if (FUN_0045d27c(mode, 'w') != 0) {
+        flags = 0x602;
+    }
+    if (FUN_0045d27c(mode, 'r') != 0) {
+        flags = 1;
+    }
+
+    char path[1024];
+    const char* openPath = pathIn;
+    if (FUN_00462178(pathIn, D_004B7D50) != 0) {
+        const char* runData = FUN_00462178(pathIn, D_004B7D58);
+        if (runData == 0) {
+            FUN_0045d568(path, pathIn);
+        } else {
+            FUN_0045f378((u8*)path, D_004B7D60, runData + 7);
+        }
+        FUN_0045d14c(path, D_004B7D40);
+        for (char* p = path + 7; *p != '\0'; p++) {
+            char c = *p;
+            if ((D_004CB271[(s32)c] & 2) != 0) {
+                c -= 0x20;
+            }
+            if (c == '/') {
+                c = '\\';
+            }
+            *p = c;
+        }
+        openPath = path;
+    }
+
+    s32 fd = FUN_0046bd30(openPath, flags);
+    if (fd < 0) {
+        return 0;
+    }
+    s32 streamId = fd + 1;
+    D_006EE460++;
+    FUN_0032c800(streamId);
+    return streamId;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032c890);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0032ca40(s32 param_1) {
@@ -1711,7 +1995,56 @@ s32 FUN_0032ca40(s32 param_1) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca40);
 #endif
 
+#ifdef NON_MATCHING
+u32 FUN_0032ca98(void* dstBase, s32 count, s32 elemSize, s32 streamId) {
+    StreamBuffer* stream = (StreamBuffer*)FUN_0032c7c8(streamId);
+    u32 startPos = stream->m_nPos;
+    u32 endPos = startPos + (u32)(count * elemSize);
+    if (endPos > stream->m_nEnd) {
+        endPos = stream->m_nEnd;
+    }
+    u32 remaining = endPos - startPos;
+    u8* dst = (u8*)dstBase;
+
+    if (stream->m_bRefill != 0) {
+        stream->m_bRefill = 0;
+        FUN_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
+    }
+
+    if ((startPos >> 9) != (endPos >> 9)) {
+        u32 offsetInBlock = startPos & 0x1FF;
+        u32 chunk = 0x200 - offsetInBlock;
+        if (remaining < chunk) {
+            chunk = remaining;
+        }
+        remaining -= chunk;
+        FUN_0045ce10(dst, stream->m_Buffer + offsetInBlock, chunk);
+        dst += chunk;
+        stream->m_nPos += chunk;
+
+        u32 fullBlocks = remaining >> 9;
+        if (fullBlocks != 0) {
+            u32 fullSize = fullBlocks * 0x200;
+            FUN_0046c378(stream->m_nHandle, dst, fullSize);
+            dst += fullSize;
+            remaining -= fullSize;
+            stream->m_nPos += fullSize;
+        }
+        if (remaining != 0) {
+            FUN_0046c378(stream->m_nHandle, stream->m_Buffer, 0x200);
+        }
+    }
+
+    FUN_0045ce10(dst, stream->m_Buffer + (stream->m_nPos & 0x1FF), remaining);
+    stream->m_nPos += remaining;
+    if ((stream->m_nPos & 0x1FF) == 0) {
+        stream->m_bRefill = 1;
+    }
+    return stream->m_nPos - startPos;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ca98);
+#endif
 
 #ifdef NON_MATCHING
 u32 FUN_0032cc08(s32 param_1, u32 param_2, s32 param_3) {
@@ -1929,7 +2262,24 @@ void FUN_0032e4ec(Vec4f* v) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4ec);
 #endif
 
+#ifdef NON_MATCHING
+u32 FUN_0032e508(const Vec4f* v) {
+    u32 flags;
+    __asm__ volatile(
+        "ctc2.ni $0, $vi18\n"
+        "lqc2 $vf1, 0(%1)\n"
+        ".word 0x4BC109FF\n"
+        ".word 0x4A0002FF\n"
+        ".word 0x4A0002FF\n"
+        ".word 0x4A0002FF\n"
+        ".word 0x4A0002FF\n"
+        "cfc2.ni %0, $vi18\n"
+        : "=r"(flags) : "r"(v));
+    return flags;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e508);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0032e530(f32 scale, Vec4f* out, const Vec4f* in) {

@@ -58,6 +58,11 @@ struct CVehicleModelInfo {
     }
 };
 
+struct CPedModelInfo : CBaseModelInfo {
+    u8 pad28[0x18];          // 0x28..0x3F
+    CColModel* m_hitColModel; // 0x40
+};
+
 struct CXtraCompsModelInfo {
     u8 pad00[0x24];
     void* m_vtable;      // 0x24
