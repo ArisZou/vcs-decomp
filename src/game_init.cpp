@@ -49,6 +49,8 @@ extern "C" {
     extern u8 D_004CD128;
     extern CPlayerInfo D_004E4910[];
     extern CVectorPad D_006F4D00;
+    extern f32 D_00487E04;
+    extern f32 D_004CD110;
     void FUN_00194858(f32, const CVectorPad*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
     s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
                     s32, s32, s32, s32, s32 = 0, s32 = 0, s32 = 0, s32 = 0, s32 = 0);
@@ -415,7 +417,73 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2e30);
 
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2ed0);
 
+#ifdef NON_MATCHING
+// CCam::Process_LightHouse
+extern "C" void FUN_002a39b0(CCam* cam, const CVectorPad* target, f32, f32, f32) {
+    cam->Source = *target;
+    cam->Source.x = 474.3f;
+    cam->Source.y = -1717.6f;
+
+    s32 mode;
+    if (target->z > 57.0f && (*target - cam->Source).Magnitude2D() > 3.2f) {
+        // Outside at top
+        if (D_00487E04 > 0.0f) {
+            D_00487E04 -= D_004CD110;
+            mode = 1;
+        } else {
+            D_00487E04 = -24.0f;
+            mode = 2;
+        }
+    } else if (target->z > 57.0f) {
+        // Inside at top
+        if (D_00487E04 < 0.0f) {
+            D_00487E04 += D_004CD110;
+            mode = 2;
+        } else {
+            D_00487E04 = 24.0f;
+            mode = 1;
+        }
+    } else {
+        D_00487E04 = 0.0f;
+        mode = 0;
+    }
+
+    if (mode == 2) {
+        cam->Source.z = 57.5f;
+        cam->Front = cam->Source - *target;
+        cam->Front.Normalise();
+        cam->Source.x = target->x - 5.0f * cam->Front.x;
+        cam->Source.y = target->y - 5.0f * cam->Front.y;
+    } else if (mode == 1) {
+        cam->Front = *target - cam->Source;
+        cam->Front.Normalise();
+        cam->Source.x = target->x - 2.0f * cam->Front.x;
+        cam->Source.y = target->y - 2.0f * cam->Front.y;
+    } else {
+        cam->Source.z += 4.0f;
+        cam->Front = *target - cam->Source;
+        cam->Front.Normalise();
+        cam->Source = cam->Source - cam->Front * 4.0f;
+        if (cam->Source.z > 55.0f) {
+            cam->Source.z = 55.0f;
+        }
+        cam->Front = *target - cam->Source;
+    }
+
+    cam->m_cvecTargetCoorsForFudgeInter = *target;
+    FUN_002924a0(cam);
+
+    cam->Up = CVectorPad(0.0f, 0.0f, 1.0f) + cam->m_cvecCamFixedModeUpOffSet;
+    cam->Up.Normalise();
+    CVectorPad right = CrossProduct(cam->Front, cam->Up);
+    right.Normalise();
+    cam->Up = CrossProduct(right, cam->Front);
+
+    cam->FOV = 70.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a39b0);
+#endif
 
 #ifdef NON_MATCHING
 // CCam::GetLookOverShoulderPos
