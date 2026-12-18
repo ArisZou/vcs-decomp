@@ -143,7 +143,8 @@ struct CCam {
     u8 m_pad01F0[0x30];                 // 0x1F0..0x21F
     CVectorPad m_vecSourcePoint0;       // 0x220..0x22F
     CVectorPad m_vecSourcePoint1;       // 0x230..0x23F
-    u8 m_pad0240[0x20];                 // 0x240..0x25F
+    CVectorPad m_vecSourcePoint2;       // 0x240..0x24F
+    u8 m_pad0250[0x10];                 // 0x250..0x25F
     u32 m_aSourcePointTime[4];          // 0x260..0x26F
 
     s32 Process_ObbeLampPost(s32 flag);
@@ -172,7 +173,8 @@ struct CCamera {
     CCam Cams[3];                       // 0x70..0x7BF
     f32 m_fCamShakeForce;               // 0x7C0
     u32 m_uiCamShakeStart;              // 0x7C4
-    u8 m_pad07C8[0x7D0 - 0x7C8];
+    f32 CarZoomIndicator;               // 0x7C8
+    u8 m_pad07CC[0x7D0 - 0x7CC];       // 0x7CC..0x7CF
     f32 GenerationDistMultiplier;       // 0x7D0
     u8 m_pad07D4[0x7DC - 0x7D4];
     f32 LODDistMultiplier;              // 0x7DC
@@ -221,7 +223,8 @@ struct CCamera {
     u32 m_uiTransitionDurationTargetCoors; // 0x8E0
     s32 m_iWorkOutSpeedThisNumFrames;   // 0x8E4
     s32 m_iNumFramesSoFar;              // 0x8E8
-    u8 m_pad08EC[0x8FC - 0x8EC];
+    u8 m_pad08EC[0x8F8 - 0x8EC];       // 0x8EC..0x8F7
+    f32 CarZoomValueSmooth;             // 0x8F8
     f32 DistanceToWater;                // 0x8FC
     f32 m_fAlphaDuringInterPol;         // 0x900
     f32 m_fBetaDuringInterPol;          // 0x904
