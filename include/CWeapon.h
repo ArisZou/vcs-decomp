@@ -2,6 +2,7 @@
 #define CWEAPON_H
 
 #include "common.h"
+#include "CVector.h"
 
 struct CWeapon {
     s32 unk0;
@@ -28,7 +29,9 @@ struct CWeaponInfo {
     u32 m_nReload;               // 0x10
     s32 m_nAmountofAmmunition;   // 0x14
     s32 m_nDamage;               // 0x18
-    u8 m_pad1C[0x44];            // 0x1C..0x5F
+    u8 m_pad1C[0x14];            // 0x1C..0x2F
+    CVectorPad m_vecFireOffset;  // 0x30..0x3F
+    u8 m_pad40[0x20];            // 0x40..0x5F
     s32 m_nModelId;              // 0x60
     s32 m_nModelId2;             // 0x64
     s32 m_nWeaponSlot;           // 0x68

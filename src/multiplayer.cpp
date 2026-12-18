@@ -219,7 +219,7 @@ extern s32 D_00488770;
 extern u32 D_00488774;
 extern s32 D_00488778;
 extern u32 D_0048877C;
-extern s32 D_0048A038;
+extern u32** D_0048A038;
 extern s32 D_0048A2A0;
 extern s32 D_0048F04C;
 extern s32 D_0048F3D0;
@@ -678,6 +678,22 @@ void FUN_00327478(CPed*, CPed*);
 void FUN_00327740(CPed*);
 void FUN_003279c8(CPed*);
 void FUN_00327d98(CPed*);
+s32 FUN_0040d420(void);
+CWeaponInfo* FUN_00407120(s32);
+s32 FUN_00203e30(CPed*);
+s32 FUN_00476098(CWeaponInfo*, s32);
+void FUN_00203ba0(CPed*, s32);
+void FUN_00203a98(CPed*, s32);
+CPed* FUN_00218a48(CPed*);
+void FUN_0030a468(CPed*, s32);
+s32 FUN_0018fc88(const CVectorPad*, const CVectorPad*, s32, s32, s32, s32, s32, s32);
+s32 FUN_003ea160(CVehicle*);
+s32 FUN_0020c320(CPed*);
+void FUN_002195d8(CPed*, CVehicle*);
+s32 FUN_00200148(CPed*, s32);
+CVectorPad* FUN_0024a238(void);
+void FUN_00326fd8(void*, s32);
+void FUN_00328200(void*);
 
 #ifdef NON_MATCHING
 void FUN_0031fce8(void* param_1) {
@@ -2897,7 +2913,456 @@ void FUN_00324fc8(CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324fc8);
 #endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00325CD4);
+#ifdef NON_MATCHING
+void FUN_00325cd8(CPed* ped) {
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPed* localPlayer = player->m_pPed;
+    s32 wantedLevel = localPlayer->m_nWantedLevel;
+    CPhysical* targetEntity = (FUN_0024a2d0() == 0) ? (CPhysical*)localPlayer
+                                                    : (CPhysical*)FUN_0024a2d0();
+
+    bool skip = false;
+    if ((localPlayer->m_nUnk91C & 0x30000) != 0) {
+        if (ped->m_nPedState == 0x36) {
+            return;
+        }
+        skip = true;
+    }
+
+    if (!skip) {
+        bool checkReset = false;
+        if (FUN_0040d420() == 0) {
+            checkReset = true;
+        } else if (ped->m_nUnk908 == 0) {
+            checkReset = true;
+        } else if (ped->m_nUnk90C != 0) {
+            checkReset = true;
+        } else if ((ped->m_nPedFlags0 & 0x8000ULL) != 0) {
+            ped->m_nWantedLevel = 1;
+            ped->m_nUnk90C = 1;
+            ped->m_nPedFlags0 = (ped->m_nPedFlags0 & 0xffffe7ffffffbfffULL) | 0x20000000000ULL;
+            FUN_00201ef0(ped);
+            FUN_003bc778(ped);
+            FUN_003271e8(ped);
+            ped->m_prevObjective = 0;
+            FUN_002190c0(ped, 0);
+            FUN_00203a98(ped, 0);
+            if (15.0f < ped->m_fUnk904) {
+                ped->m_nCopsState = 1;
+            }
+        }
+        if (checkReset && ped->m_nWantedLevel != 0 && FUN_0040d420() == 0) {
+            ped->m_nWantedLevel = 0;
+            ped->m_nUnk90C = 0;
+            ped->m_nCopsState = 0;
+            ped->m_nPedFlags0 &= 0xff7fedffffffffffULL;
+            FUN_003271e8(ped);
+        }
+
+        if (wantedLevel < 1) {
+            s32 pedState;
+            if (ped->m_nUnk90C == 0) {
+                pedState = ped->m_nPedState;
+            } else {
+                if (ped->m_nWantedLevel == 0) {
+                    if (ped->m_nUnk908 != 0 && ped->m_nPedState != 0x16) {
+                        FUN_003271e8(ped);
+                    }
+                    u64 flags = ped->m_nPedFlags0;
+                    ped->m_nUnk90C = 0;
+                    ped->m_nPedFlags0 = flags & 0xff7fe5ffffffffffULL;
+                    if ((flags & 0x200000000000ULL) != 0) {
+                        FUN_0030a468(ped, 0);
+                    }
+                    if (ped->m_pMyVehicle != NULL) {
+                        FUN_003bb670(ped, 0x12);
+                    }
+                    return;
+                }
+                pedState = ped->m_nPedState;
+            }
+
+            if (pedState == 0x16) {
+                return;
+            }
+            if (ped->m_nUnk908 != 0) {
+                FUN_003271e8(ped);
+            }
+            if (FUN_001fd9e0(ped) == 0) {
+                return;
+            }
+
+            s32 objective;
+            if (ped->m_pMyVehicle == NULL) {
+                objective = ped->m_objective;
+            } else {
+                if (FUN_00219d50(ped) == 0) {
+                    if (FUN_003ea160(ped->m_pMyVehicle) == 0) {
+                        FUN_003bc778(ped);
+                        FUN_002195d8(ped, NULL);
+                        u32 r = FUN_00408058();
+                        FUN_00206568(ped, (s8)(r & 7));
+                        return;
+                    }
+                    CPed* driver = (CPed*)ped->m_pMyVehicle->m_pDriver;
+                    if (driver != NULL) {
+                        if (driver->m_nPedType != 6) {
+                            if (FUN_0020c310(driver) != 0) {
+                                FUN_002379e0((s32)FUN_0024a430(), 1);
+                            }
+                            return;
+                        }
+                        if (ped->m_objective != 0x11) {
+                            FUN_003bb670(ped, 0x11);
+                        }
+                        return;
+                    }
+                    if (ped->m_objective != 0x12) {
+                        FUN_003bb670(ped, 0x12);
+                    }
+                    return;
+                }
+                objective = ped->m_objective;
+            }
+
+            if (objective == 8 || objective == 0xe) {
+                return;
+            }
+            if (ped->CharCreatedBy != 1) {
+                return;
+            }
+            if (ped->m_nNumNearPeds == 0) {
+                return;
+            }
+
+            for (s32 i = 0; i < (s32)ped->m_nNumNearPeds; i++) {
+                CPed* nearPed = ped->m_apNearPeds[i];
+                if (nearPed->CharCreatedBy != 1) {
+                    continue;
+                }
+
+                bool checkNearPed = (nearPed->m_nPedType == 0x12) || FUN_0020c320(nearPed) != 0;
+                if (checkNearPed && FUN_001fd9e0(nearPed) != 0) {
+                    if ((D_0048A038[6][2] & D_0048A038[nearPed->m_nPedType][0]) == 0) {
+                        bool friendly = false;
+                        if (nearPed->m_nPedState == 9 && FUN_00218a48(nearPed) != NULL) {
+                            CPed* nearTarget = FUN_00218a48(nearPed);
+                            if (nearTarget->IsPed() && FUN_00218a48(nearPed)->m_nPedType == 6) {
+                                friendly = true;
+                            }
+                        }
+                        if (!friendly) {
+                            FUN_003bb670(ped, 8, nearPed);
+                            FUN_003bb670(nearPed, 10, ped);
+                            nearPed->m_nPedFlags0 |= 0x40000000000ULL;
+                            return;
+                        }
+                        continue;
+                    }
+                }
+
+                if (nearPed->m_nPedType == 6) {
+                    continue;
+                }
+                if (FUN_0020c310(nearPed) != 0) {
+                    continue;
+                }
+                if (FUN_001fd9e0(nearPed) == 0) {
+                    continue;
+                }
+                if (ped->m_nUnk938 >= D_004CD104) {
+                    continue;
+                }
+                if (nearPed->m_objective != 0 || nearPed->m_nPedState != 5 ||
+                    nearPed->m_pSeekTarget != NULL || nearPed->m_lookTimer >= D_004CD104) {
+                    continue;
+                }
+
+                f32 dx = ped->m_matrix.pos.x - nearPed->m_matrix.pos.x;
+                f32 dy = ped->m_matrix.pos.y - nearPed->m_matrix.pos.y;
+                f32 dz = ped->m_matrix.pos.z - nearPed->m_matrix.pos.z;
+                if (dx * dx + dy * dy + dz * dz < 25.0f &&
+                    FUN_0018fc88(&ped->m_matrix.pos, &nearPed->m_matrix.pos, 1, 0, 0, 0, 0, 0) != 0) {
+                    FUN_00174a90(ped, 0x85);
+                    FUN_003bb670(ped, 0xe, nearPed);
+                    FUN_003bb670(nearPed, 2, ped);
+                    ped->m_nUnk938 = D_004CD104 + 100000;
+                    return;
+                }
+            }
+            return;
+        }
+
+        if (ped->m_nUnk90C != 0) {
+            FUN_00328200(ped);
+            CWeaponInfo* weaponInfo = FUN_00407120(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+            f32 weaponRange = weaponInfo->m_fRange;
+            FUN_001f0d68(ped, (CPed*)targetEntity, 1, 0, 0);
+            FUN_00203e30(ped);
+            if ((ped->m_nPedFlags0 & 0x200000000000ULL) != 0) {
+                if ((ped->m_nPedFlags0 & 0x100000000000ULL) == 0) {
+                    return;
+                }
+                if (FUN_00476098(weaponInfo, 0x20000) == 0) {
+                    return;
+                }
+            }
+
+            if (ped->m_attackTimer < D_004CD104) {
+                if (ped->m_fUnk904 < weaponRange) {
+                    CVectorPad fireOffset = weaponInfo->m_vecFireOffset;
+                    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)FUN_0019b478(ped->m_pRwObject);
+                    s32 boneIdx = FUN_0024e880(hierarchy, ped->m_pBoneNodeInfo->m_nBoneId);
+                    u8* matrices = FUN_0024e878(hierarchy);
+                    FUN_00175338(&fireOffset, &fireOffset, 1, matrices + boneIdx * 0x40);
+
+                    u8 colPoint[64];
+                    s32 hitEntity = 0;
+                    s32 hit = FUN_001908c0(&fireOffset, &targetEntity->m_matrix.pos, colPoint,
+                                           &hitEntity, 0, 1, 0, 0);
+                    if (hit == 0 || (hitEntity != 0 && hitEntity == (s32)targetEntity)) {
+                        ped->SetWeaponLockOnTarget(targetEntity);
+                        FUN_001d0970(ped, (CPed*)targetEntity);
+                        s64 r = FUN_00443bc8(FUN_00408058(), 500);
+                        FUN_00203ba0(ped, (s32)((r << 1) >> 32) + 500);
+                    }
+                    s64 r = FUN_00443bc8(FUN_00408058(), 100);
+                    FUN_00203a98(ped, (s32)((r << 1) >> 32) + 200);
+                }
+                FUN_001ef918(ped, 1);
+                return;
+            }
+
+            if (ped->m_nPedState == 0x10 || ped->m_nPedState == 0x11) {
+                return;
+            }
+            if (ped->m_nWantedLevel != 0) {
+                return;
+            }
+
+            CVectorPad toTarget = targetEntity->m_matrix.pos - ped->m_matrix.pos;
+            if (50.0f < ped->m_fUnk904) {
+                if ((ped->m_nPedFlags0 & 0x200000000000ULL) != 0) {
+                    FUN_0030a468(ped, 0);
+                }
+                if (targetEntity->m_vecFrictionMoveSpeed.x * toTarget.x +
+                    targetEntity->m_vecFrictionMoveSpeed.y * toTarget.y +
+                    targetEntity->m_vecFrictionMoveSpeed.z * toTarget.z <= 0.0f) {
+                    return;
+                }
+                ped->m_nUnk90C = 0;
+                ped->m_nPedFlags0 &= 0xff7ffdffffffffffULL;
+                FUN_00326fd8(ped, 0);
+                FUN_003bb670(ped, 9, FUN_0024a430());
+                return;
+            }
+
+            bool reposition = (5.0f <= ped->m_fUnk904);
+            if (!reposition) {
+                if (FUN_0024a2d0() != 0) {
+                    CVehicle* vehicle = (CVehicle*)FUN_0024a2d0();
+                    if (2.5e-05f <= vehicle->m_vecFrictionMoveSpeed.MagnitudeSqr()) {
+                        reposition = true;
+                    }
+                }
+            }
+            if (!reposition) {
+                ped->m_nUnk90C = 0;
+                ped->m_nPedFlags0 &= 0xff7fedffffffffffULL;
+                return;
+            }
+
+            CPhysical* anchor = (CPhysical*)ped->m_nUnk900;
+            f32 dot;
+            if (anchor == NULL) {
+                dot = -1.0f;
+            } else {
+                dot = (ped->m_matrix.pos.x - anchor->m_matrix.pos.x) *
+                          (targetEntity->m_matrix.pos.x - anchor->m_matrix.pos.x) +
+                      (ped->m_matrix.pos.y - anchor->m_matrix.pos.y) *
+                          (targetEntity->m_matrix.pos.y - anchor->m_matrix.pos.y);
+            }
+            if (0.0f <= dot) {
+                ped->m_nPedFlags0 |= 8ULL;
+                return;
+            }
+            if ((ped->m_nPedFlags0 & 0x200000000000ULL) != 0) {
+                FUN_0030a468(ped, 0);
+            }
+            ped->m_nUnk90C = 0;
+            ped->m_nPedFlags0 &= 0xff7fe5ffffffffffULL;
+            FUN_00326fd8(ped, 0);
+            return;
+        }
+
+        if (ped->m_nUnk908 == 0) {
+            if (FUN_002cea70(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) == 0) {
+                if (FUN_0024a2d0() != 0) {
+                    CWeaponInfo* weaponInfo =
+                        FUN_00407120(ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType);
+                    if (ped->m_fUnk904 < weaponInfo->m_fRange) {
+                        CVehicle* vehicle = (CVehicle*)FUN_0024a2d0();
+                        f32 vx = vehicle->m_vecFrictionMoveSpeed.x;
+                        f32 vy = vehicle->m_vecFrictionMoveSpeed.y;
+                        if (0.1f < CVectorSqrt(vx * vx + vy * vy)) {
+                            vehicle = (CVehicle*)FUN_0024a2d0();
+                            f32 dx = ped->m_matrix.pos.x - vehicle->m_matrix.pos.x;
+                            f32 dy = ped->m_matrix.pos.y - vehicle->m_matrix.pos.y;
+                            f32 lenSq = dx * dx + dy * dy;
+                            f32 dirX = 1.0f;
+                            f32 dirY = dy;
+                            if (0.0f < lenSq) {
+                                f32 inv = 1.0f / CVectorSqrt(lenSq);
+                                dirX = dx * inv;
+                                dirY = dy * inv;
+                            }
+
+                            f32 speedSq = vx * vx + vy * vy;
+                            if (0.0f < speedSq) {
+                                f32 inv = 1.0f / CVectorSqrt(speedSq);
+                                vx *= inv;
+                                vy *= inv;
+                            } else {
+                                vx = 1.0f;
+                            }
+
+                            if (0.8f < dirX * vx + dirY * vy) {
+                                FUN_001f0d68(ped, (CPed*)targetEntity, 1, 0, 0);
+                                FUN_001ef918(ped, 1);
+                                if (FUN_00203e30(ped) != 0) {
+                                    FUN_001d0970(ped, (CPed*)FUN_0024a2d0());
+                                    s64 r = FUN_00443bc8(FUN_00408058(), 500);
+                                    FUN_00203ba0(ped, (s32)((r << 1) >> 32) + 500);
+                                    r = FUN_00443bc8(FUN_00408058(), 100);
+                                    FUN_00203a98(ped, (s32)((r << 1) >> 32) + 200);
+                                }
+                            } else if (ped->m_nPedState == 0x10) {
+                                FUN_00392f10(ped);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        u32 currentCops = localPlayer->m_nCurrentCops;
+        u32 maxCops = localPlayer->m_nMaxCops;
+        bool isCop = ped->m_nUnk908 != 0;
+        bool searchBest = false;
+        if (isCop) {
+            if (maxCops >= currentCops) {
+                FUN_00326fd8(ped, 0);
+                if (ped->m_nUnk908 == 0) {
+                    return;
+                }
+            } else {
+                searchBest = true;
+            }
+        } else {
+            searchBest = true;
+        }
+
+        if (searchBest) {
+            CPed* bestPed = NULL;
+            u32 slotCount = (currentCops < maxCops) ? maxCops : currentCops;
+            f32 pedDist = ped->m_fUnk904;
+            f32 bestDist = pedDist;
+            if (slotCount != 0) {
+                for (u32 i = 0; i < slotCount; i++) {
+                    CPed* slotPed = localPlayer->m_apUnkC30[i];
+                    if (slotPed != NULL && bestDist < slotPed->m_fUnk904) {
+                        bestDist = slotPed->m_fUnk904;
+                        bestPed = slotPed;
+                    }
+                }
+            }
+
+            if (isCop) {
+                if (bestPed == NULL) {
+                    if (ped->m_nUnk908 == 0) {
+                        return;
+                    }
+                } else if (maxCops < currentCops) {
+                    if (bestPed != ped || pedDist <= 10.0f) {
+                        if (10.0f < bestDist) {
+                            FUN_003271e8(bestPed);
+                        }
+                    } else {
+                        FUN_003271e8(bestPed);
+                    }
+                    if (ped->m_nUnk908 == 0) {
+                        return;
+                    }
+                } else {
+                    if (ped->m_nUnk908 == 0) {
+                        return;
+                    }
+                }
+            } else {
+                bool addPed = (currentCops < maxCops);
+                if (!addPed) {
+                    if (pedDist <= 10.0f || (bestPed != NULL && pedDist < bestDist)) {
+                        if (bestPed != NULL && 10.0f < bestDist) {
+                            FUN_003271e8(bestPed);
+                        }
+                        addPed = true;
+                    }
+                }
+                if (addPed) {
+                    FUN_00326fd8(ped, 1);
+                }
+                if (ped->m_nUnk908 == 0) {
+                    return;
+                }
+            }
+        } else if (ped->m_nUnk908 == 0) {
+            return;
+        }
+
+        if (ped->m_nUnk908 == 0) {
+            return;
+        }
+
+        s32 weaponType = ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType;
+        if (wantedLevel < 2 || weaponType != 0) {
+            if (wantedLevel == 1 && weaponType == 0) {
+                CPed* local = (CPed*)FUN_0024a430();
+                if (local->m_pCurrentPhysSurface == NULL) {
+                    s32 slot = FUN_00200148(ped, 4);
+                    if (slot < 0) {
+                        FUN_00200238(ped, 0);
+                    } else {
+                        FUN_00200238(ped, 4);
+                    }
+                }
+            }
+        } else {
+            FUN_00200238(ped, 0x13);
+        }
+
+        if (ped->m_nUnk914 != 0 && weaponType == 4) {
+            FUN_00174a90(ped, 0x70);
+        }
+
+        if (FUN_0024a2d0() == 0) {
+            return;
+        }
+        if (ped->m_nUnk914 != 0) {
+            localPlayer->m_nUnk91B--;
+            ped->m_nUnk914 = 0;
+        }
+        CVectorPad* speed = FUN_0024a238();
+        if (ped->m_fUnk904 * CVectorSqrt(speed->x * speed->x +
+                                          speed->y * speed->y +
+                                          speed->z * speed->z) <= 4.0f) {
+            return;
+        }
+    }
+    FUN_003271e8(ped);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00326e18(s32 param_1) {

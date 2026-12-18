@@ -79,6 +79,11 @@ struct CPedNearObject {
     CPedNearObjectState* m_pState; // 0x78
 };
 
+struct CPedBoneNodeInfo {
+    u8 m_pad00[0x14];           // 0x00..0x13
+    s32 m_nBoneId;              // 0x14..0x17
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x68];          // 0x160..0x1C7
@@ -118,7 +123,9 @@ public:
     CPed* m_leader;             // 0x2A4
     s32 m_pedFormation;         // 0x2A8..0x2AB
     u32 m_fearFlags;            // 0x2AC..0x2AF
-    u8 m_pad2B0[0x58];          // 0x2B0..0x307
+    u8 m_pad2B0[0x24];          // 0x2B0..0x2D3
+    CPedBoneNodeInfo* m_pBoneNodeInfo; // 0x2D4..0x2D7
+    u8 m_pad2D8[0x30];          // 0x2D8..0x307
     s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
     u8 m_pad310[0x08];          // 0x310..0x317
@@ -223,7 +230,8 @@ public:
         struct {
             u8 m_nCurrentCops;  // 0x918
             u8 m_nMaxCops;      // 0x919
-            u8 m_pad91A[2];     // 0x91A..0x91B
+            u8 m_pad91A;        // 0x91A
+            s8 m_nUnk91B;       // 0x91B
         };
         u32 m_nCopsState;       // 0x918..0x91B
     };
