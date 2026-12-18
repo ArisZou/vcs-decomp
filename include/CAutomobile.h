@@ -100,6 +100,56 @@ struct tFlyingHandlingData {
     f32 m_fGearUpR;                 // 0x50
 };
 
+enum tComponent {
+    COMPONENT_DEFAULT = 0,
+    COMPONENT_WHEEL_FRONT_LEFT,
+    COMPONENT_WHEEL_FRONT_RIGHT,
+    COMPONENT_WHEEL_REAR_LEFT,
+    COMPONENT_WHEEL_REAR_RIGHT,
+    COMPONENT_DOOR_BONNET,
+    COMPONENT_DOOR_BOOT,
+    COMPONENT_DOOR_FRONT_LEFT,
+    COMPONENT_DOOR_FRONT_RIGHT,
+    COMPONENT_DOOR_REAR_LEFT,
+    COMPONENT_DOOR_REAR_RIGHT,
+    COMPONENT_PANEL_FRONT_LEFT,
+    COMPONENT_PANEL_FRONT_RIGHT,
+    COMPONENT_PANEL_REAR_LEFT,
+    COMPONENT_PANEL_REAR_RIGHT,
+    COMPONENT_PANEL_WINDSCREEN,
+    COMPONENT_BUMPER_FRONT,
+    COMPONENT_BUMPER_REAR,
+};
+
+enum ePanels {
+    VEHPANEL_FRONT_LEFT = 0,
+    VEHPANEL_FRONT_RIGHT,
+    VEHPANEL_REAR_LEFT,
+    VEHPANEL_REAR_RIGHT,
+    VEHPANEL_WINDSCREEN,
+    VEHBUMPER_FRONT,
+    VEHBUMPER_REAR,
+};
+
+enum ePanelStatus {
+    PANEL_STATUS_OK = 0,
+    PANEL_STATUS_SMASHED1,
+    PANEL_STATUS_SMASHED2,
+    PANEL_STATUS_MISSING,
+};
+
+enum eEngineStatus {
+    ENGINE_STATUS_STEAM1 = 100,
+    ENGINE_STATUS_STEAM2 = 150,
+    ENGINE_STATUS_SMOKE = 200,
+    ENGINE_STATUS_ON_FIRE = 225,
+};
+
+enum eLightStatus {
+    LIGHT_STATUS_OK = 0,
+    LIGHT_STATUS_BROKEN = 1,
+};
+
 struct CDamageManager {
     f32 m_fWheelDamageEffect; // 0x00 (0x3B0)
     u8 m_bSmashedDoorDoesntClose; // 0x04 (0x3B4)
@@ -211,7 +261,9 @@ public:
             u8 m_pad265[3];         // 0x265..0x267
         };
         struct {
-            u64 m_nFlags260Pad0_44 : 45;
+            u64 m_nFlags260Pad0_39 : 40;
+            u64 m_bIsLawEnforcer : 1; // 0x260 bit 40
+            u64 m_nFlags260Pad41_44 : 4;
             u64 m_bUnk45 : 1;        // 0x260 bit 45
             u64 m_nFlags260Pad46_47 : 2;
             u64 m_bIsVan : 1;        // 0x260 bit 48
@@ -219,7 +271,9 @@ public:
             u64 m_bIsBig : 1;        // 0x260 bit 50
             u64 m_bLowVehicle : 1;   // 0x260 bit 51
             u64 m_bComedyControls : 1; // 0x260 bit 52
-            u64 m_nFlags260Pad53_61 : 9;
+            u64 m_nFlags260Pad53_55 : 3;
+            u64 m_bTakeLessDamage : 1; // 0x260 bit 56
+            u64 m_nFlags260Pad57_61 : 5;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
             u64 m_bUsingSpecialColModel : 1; // 0x260 bit 63
         };
@@ -235,7 +289,9 @@ public:
         struct {
             u64 m_nFlags268Pad0_3 : 4;
             u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
-            u64 m_nFlags268Pad5_63 : 59;
+            u64 m_nFlags268Pad5_17 : 13;
+            u64 m_bMoreResistantToDamage : 1; // 0x268 bit 18
+            u64 m_nFlags268Pad19_63 : 45;
         };
     };
     u8 m_pad270[3];                 // 0x270..0x272
@@ -328,7 +384,14 @@ public:
     f32 m_aWheelSkid[4];            // 0x6DC..0x6EB
     f32 m_aWheelPosition[4];        // 0x6EC..0x6FB
     f32 m_aWheelSkidUnk[3];         // 0x6FC..0x707
-    u64 m_nAutomobileFlags;         // 0x708..0x70F
+    union {
+        u64 m_nAutomobileFlags;     // 0x708..0x70F
+        struct {
+            u64 m_nAutomobileFlagsPad0_45 : 46;
+            u64 m_bNotDamagedUpsideDown : 1; // 0x708 bit 46
+            u64 m_nAutomobileFlagsPad47_63 : 17;
+        };
+    };
     u32 m_nUnk710;                  // 0x710
     union {
         u16 m_nUnk714;              // 0x714
@@ -388,6 +451,9 @@ public:
     inline bool IsRealHeli() const {
         return (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x2000000) != 0;
     }
+    inline void GetComponentWorldPosition(s32 component, CVectorPad& pos) {
+        ((void (*)(CAutomobile*, s32, CVectorPad*))((void**)m_vtable)[0x80 / 4])(this, component, &pos);
+    }
     inline void OpenDoor(s32 component, s32 door, f32 openRatio) {
         ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x88 / 4])(this, component, door, openRatio);
     }
@@ -411,6 +477,7 @@ public:
     s32 RcbanditCheckHitWheels(void);
     s32 RcbanditCheck1CarWheels(CPtrListDoubleLink& list) __asm__("FUN_0014ee68");
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
+    void VehicleDamage(f32 impulse, u16 damagedPiece) __asm__("FUN_00136c10");
     void ProcessAutoBusDoors(void);
     void Render(void);
     void PlaceOnRoadProperly(void);
@@ -448,7 +515,12 @@ enum eCarNodes {
     CAR_DOOR_RR = 9,
     CAR_DOOR_LF = 10,
     CAR_DOOR_LR = 11,
+    CAR_BUMP_FRONT = 12,
     CAR_BUMP_REAR = 13,
+    CAR_WING_RF = 14,
+    CAR_WING_LF = 15,
+    CAR_WING_RR = 16,
+    CAR_WING_LR = 17,
     CAR_BONNET = 18,
     CAR_BOOT = 19,
     CAR_WINDSCREEN = 20,

@@ -74,6 +74,13 @@ public:
             u64 m_nPad24_63 : 40;
         };
         struct {
+            u64 m_nPad0_27 : 28;
+            u64 m_bCollisionProof : 1; // 0x48 bit 28
+            u64 m_nPad29 : 1;
+            u64 m_bOnlyDamagedByPlayer : 1; // 0x48 bit 30
+            u64 m_nPad31_63 : 33;
+        };
+        struct {
             u64 m_nPad0_18 : 19;
             u64 m_bIsVisible : 1;     // 0x48 bit 19 (alias of m_bUsesCollision)
             u64 m_nPad20_24 : 5;
