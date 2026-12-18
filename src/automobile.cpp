@@ -140,6 +140,7 @@ extern "C" {
     void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying);
     extern u8 func_00470C20[];
     void FUN_002fa458_Play(f32 vol, f32 unk, void* audioMgr, s32 audioEntity, s32 soundId) __asm__("FUN_002fa458");
+    CColModel* FUN_00288540(CColModel* self, const CColModel* other);
 }
 
 extern s32 D_0048A154;
@@ -413,7 +414,7 @@ extern "C" CAutomobile* FUN_001337f0(CAutomobile* self, s32 id, u8 createdBy, s3
     self->m_fGasPedal = 0.0f;
     self->m_fBrakePedal = 0.0f;
     self->m_nUnk800 = 0;
-    self->m_fGasPedalAudio = 0.0f;
+    self->m_fVelocityChangeForAudio = 0.0f;
     self->m_nUnk7D0 = 0;
     self->m_nUnk7F0 = 0;
     self->m_nHydraulicTimer = 0;
@@ -439,7 +440,7 @@ extern "C" CAutomobile* FUN_001337f0(CAutomobile* self, s32 id, u8 createdBy, s3
     }
 
     self->m_fHeightAboveRoad = 0.0f;
-    self->m_fVelocityChangeForAudio = 1.0f;
+    self->m_fTireTemperature = 1.0f;
     self->m_nUnk7FC = 0;
     self->m_nUnk7FD = 0;
     self->m_nUnk7FE = 0;
@@ -611,7 +612,347 @@ asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001345a0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void CAutomobile::HydraulicControl(void) {
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    CColModel* normalColModel = mi->base.GetColModel();
+    f32 wheelRadius = mi->m_wheelScale * 0.5f;
+    CPlayerInfo* playerInfo = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CColModel* specialColModel = &playerInfo->m_ColModel;
+
+    float wheelPositions[4];
+
+    if (m_nEntityStatus != STATUS_PLAYER) {
+        // Reset hydraulics for non-player cars.
+        if (!m_bUsingSpecialColModel) {
+            return;
+        }
+
+        CColLine* specialLines = specialColModel->GetLines();
+        for (s32 i = 0; i < 4; i++) {
+            wheelPositions[i] = specialLines[i].m_vecStart.z -
+                                m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+        }
+
+        tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+        CColLine* normalLines = normalColModel->GetLines();
+        for (s32 i = 0; i < 4; i++) {
+            m_aWheelSuspSpringLen[i] = handling->m_fSuspensionUpperLimit -
+                                       handling->m_fSuspensionLowerLimit;
+            m_aWheelSuspLineLen[i] = normalLines[i].m_vecStart.z - normalLines[i].m_vecEnd.z;
+            m_aWheelSuspHeights[i] = (normalLines[i].m_vecStart.z - wheelPositions[i]) /
+                                     m_aWheelSuspLineLen[i];
+            if (m_aWheelSuspHeights[i] > 1.0f) {
+                m_aWheelSuspHeights[i] = 1.0f;
+            }
+        }
+
+        if (m_nHydraulicTimer == 0) {
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+        } else if (m_nHydraulicTimer >= 100) {
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+        }
+
+        if (playerInfo->m_pVehicleEx == this) {
+            playerInfo->m_pVehicleEx = NULL;
+        }
+        m_nHydraulicTimer = 0;
+        m_bUsingSpecialColModel = false;
+        return;
+    }
+
+    // Player car.
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+    f32 normalLowerLimit = handling->m_fSuspensionLowerLimit;
+    f32 normalUpperLimit = handling->m_fSuspensionUpperLimit;
+    f32 extendedLowerLimit = normalLowerLimit - 0.2f;
+    f32 extendedUpperLimit = normalUpperLimit - 0.2f;
+    f32 normalSpringLength = normalUpperLimit - normalLowerLimit;
+    f32 extendedSpringLength = extendedUpperLimit - extendedLowerLimit;
+
+    if (!m_bUsingSpecialColModel) {
+        // Initialise the special collision model.
+        if (playerInfo->m_pVehicleEx != NULL && playerInfo->m_pVehicleEx != this) {
+            playerInfo->m_pVehicleEx->m_bUsingSpecialColModel = false;
+        }
+        playerInfo->m_pVehicleEx = this;
+        FUN_00288540(specialColModel, normalColModel);
+        m_bUsingSpecialColModel = true;
+
+        CColLine* specialLines = specialColModel->GetLines();
+        CColLine* normalLines = normalColModel->GetLines();
+
+        if (m_fVelocityChangeForAudio > 0.1f) {
+            m_nHydraulicTimer = 20;
+        } else {
+            m_nHydraulicTimer = 0;
+            normalUpperLimit += -0.16f;
+            normalLowerLimit += 0.16f;
+            normalSpringLength = normalUpperLimit - normalLowerLimit;
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+        }
+
+        f32 normalLineLength = normalSpringLength + wheelRadius;
+        for (s32 i = 0; i < 4; i++) {
+            wheelPositions[i] = normalLines[i].m_vecStart.z -
+                                m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+            CVectorPad pos;
+            mi->GetWheelPosn(i, pos, 0);
+            pos.z += normalUpperLimit;
+            specialLines[i].m_vecStart = pos;
+            pos.z -= normalLineLength;
+            specialLines[i].m_vecEnd = pos;
+            m_aWheelSuspSpringLen[i] = normalSpringLength;
+            m_aWheelSuspLineLen[i] = normalLineLength;
+
+            if (m_aWheelSuspHeights[i] < 1.0f) {
+                m_aWheelSuspHeights[i] = (specialLines[i].m_vecStart.z - wheelPositions[i]) /
+                                         normalLineLength;
+                if (m_aWheelSuspHeights[i] > 1.0f) {
+                    m_aWheelSuspHeights[i] = 1.0f;
+                }
+            }
+        }
+        FUN_002fa458(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+
+        // Adjust the special collision model bounds.
+        CVectorPad pos;
+        mi->GetWheelPosn(0, pos, 0);
+        f32 minz = pos.z + extendedLowerLimit - wheelRadius;
+        if (minz < specialColModel->m_boundBox.m_vecMin.z) {
+            specialColModel->m_boundBox.m_vecMin.z = minz;
+        }
+        f32 minMagSq = specialColModel->m_boundBox.m_vecMin.MagnitudeSqr();
+        f32 maxMagSq = specialColModel->m_boundBox.m_vecMax.MagnitudeSqr();
+        f32 radius = sqrtf_ee(maxMagSq > minMagSq ? maxMagSq : minMagSq);
+        if (specialColModel->m_boundSphere.m_fRadius < radius) {
+            specialColModel->m_boundSphere.m_fRadius = radius;
+        }
+        return;
+    }
+
+    if (playerInfo->m_WBState != WBSTATE_PLAYING) {
+        return;
+    }
+
+    bool setPrevRatio = false;
+    if (m_nHydraulicTimer < 20 && m_fVelocityChangeForAudio > 0.2f) {
+        if (m_nHydraulicTimer == 0) {
+            m_nHydraulicTimer = 20;
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+            setPrevRatio = true;
+        } else {
+            m_nHydraulicTimer++;
+        }
+    } else if (m_nHydraulicTimer != 0) {
+        if (m_nHydraulicTimer < 21 && m_fVelocityChangeForAudio < 0.1f) {
+            m_nHydraulicTimer--;
+            if (m_nHydraulicTimer == 0) {
+                FUN_002fa458(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+            }
+        }
+    }
+
+    CColLine* specialLines = specialColModel->GetLines();
+    bool playNormalSound = false;
+    if (CPad::GetPad(0)->HornJustDown()) {
+        // Switch between normal and extended suspension.
+        if (m_nHydraulicTimer < 100) {
+            m_nHydraulicTimer = 100;
+        } else if (m_fVelocityChangeForAudio > 0.1f) {
+            m_nHydraulicTimer = 20;
+        } else {
+            m_nHydraulicTimer = 0;
+        }
+
+        if (m_nHydraulicTimer < 100) {
+            if (m_nHydraulicTimer == 0) {
+                normalUpperLimit += -0.16f;
+                normalLowerLimit += 0.16f;
+                normalSpringLength = normalUpperLimit - normalLowerLimit;
+            }
+
+            f32 normalLineLength = normalSpringLength + wheelRadius;
+            for (s32 i = 0; i < 4; i++) {
+                wheelPositions[i] = specialLines[i].m_vecStart.z -
+                                    m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+                CVectorPad pos;
+                mi->GetWheelPosn(i, pos, 0);
+                pos.z += normalUpperLimit;
+                specialLines[i].m_vecStart = pos;
+                pos.z -= normalLineLength;
+                specialLines[i].m_vecEnd = pos;
+                m_aWheelSuspSpringLen[i] = normalSpringLength;
+                m_aWheelSuspLineLen[i] = normalLineLength;
+
+                if (m_aWheelSuspHeights[i] < 1.0f) {
+                    m_aWheelSuspHeights[i] = (specialLines[i].m_vecStart.z - wheelPositions[i]) /
+                                             normalLineLength;
+                    if (m_aWheelSuspHeights[i] > 1.0f) {
+                        m_aWheelSuspHeights[i] = 1.0f;
+                    }
+                }
+            }
+            playNormalSound = true;
+        } else {
+            f32 extendedLineLength = extendedSpringLength + wheelRadius;
+            for (s32 i = 0; i < 4; i++) {
+                wheelPositions[i] = specialLines[i].m_vecStart.z -
+                                    m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+                CVectorPad pos;
+                mi->GetWheelPosn(i, pos, 0);
+                pos.z += extendedUpperLimit;
+                specialLines[i].m_vecStart = pos;
+                pos.z -= extendedLineLength;
+                specialLines[i].m_vecEnd = pos;
+                m_aWheelSuspSpringLen[i] = extendedSpringLength;
+                m_aWheelSuspLineLen[i] = extendedLineLength;
+
+                if (m_aWheelSuspHeights[i] < 1.0f) {
+                    m_aWheelSuspHeights[i] = (specialLines[i].m_vecStart.z - wheelPositions[i]) /
+                                             extendedLineLength;
+                    if (m_aWheelSuspHeights[i] > 1.0f) {
+                        m_aWheelSuspHeights[i] = 1.0f;
+                    }
+                }
+                setPrevRatio = true;
+            }
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+        }
+    } else {
+        // Analog stick controls individual wheel suspension.
+        f32 suspChange[4];
+        f32 maxDelta = 0.0f;
+        f32 rightStick = (f32)CPad::GetPad(0)->GetCarGunLeftRight(0) * 0.0078125f;
+        f32 rearStick = (f32)CPad::GetPad(0)->GetCarGunUpDown() * 0.0078125f;
+        f32 frontStick = -rearStick;
+        f32 leftStick = -rightStick;
+        suspChange[0] = MaxF(frontStick + leftStick, 0.0f);
+        suspChange[1] = MaxF(rearStick + leftStick, 0.0f);
+        suspChange[2] = MaxF(frontStick + rightStick, 0.0f);
+        suspChange[3] = MaxF(rearStick + rightStick, 0.0f);
+
+        if (m_nHydraulicTimer < 100) {
+            if (m_nHydraulicTimer == 0) {
+                normalUpperLimit += -0.16f;
+                normalLowerLimit += 0.16f;
+                normalSpringLength = normalUpperLimit - normalLowerLimit;
+            }
+
+            for (s32 i = 0; i < 4; i++) {
+                if (suspChange[i] > 1.0f) {
+                    suspChange[i] = 1.0f;
+                }
+                f32 upperLimit = suspChange[i] * (extendedUpperLimit - normalUpperLimit) +
+                                 normalUpperLimit;
+                f32 springLength = suspChange[i] * (extendedSpringLength - normalSpringLength) +
+                                   normalSpringLength;
+                f32 lineLength = springLength + wheelRadius;
+
+                wheelPositions[i] = specialLines[i].m_vecStart.z -
+                                    m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+                CVectorPad pos;
+                mi->GetWheelPosn(i, pos, 0);
+                pos.z += upperLimit;
+                specialLines[i].m_vecStart = pos;
+                pos.z -= lineLength;
+                f32 delta = pos.z - specialLines[i].m_vecEnd.z;
+                if (Abs(delta) > Abs(maxDelta)) {
+                    maxDelta = delta;
+                }
+                specialLines[i].m_vecEnd = pos;
+                m_aWheelSuspSpringLen[i] = springLength;
+                m_aWheelSuspLineLen[i] = lineLength;
+
+                if (m_aWheelSuspHeights[i] < 1.0f) {
+                    m_aWheelSuspHeights[i] = (specialLines[i].m_vecStart.z - wheelPositions[i]) /
+                                             lineLength;
+                    if (m_aWheelSuspHeights[i] > 1.0f) {
+                        m_aWheelSuspHeights[i] = 1.0f;
+                    }
+                }
+            }
+        } else {
+            if (m_nHydraulicTimer < 104) {
+                m_nHydraulicTimer++;
+            }
+            if (m_fVelocityChangeForAudio < 0.1f) {
+                normalUpperLimit += -0.16f;
+                normalLowerLimit += 0.16f;
+                normalSpringLength = normalUpperLimit - normalLowerLimit;
+            }
+
+            for (s32 i = 0; i < 4; i++) {
+                if (suspChange[i] > 1.0f) {
+                    suspChange[i] = 1.0f;
+                }
+                f32 upperLimit = suspChange[i] * (normalUpperLimit - extendedUpperLimit) +
+                                 extendedUpperLimit;
+                f32 springLength = suspChange[i] * (normalSpringLength - extendedSpringLength) +
+                                   extendedSpringLength;
+                f32 lineLength = springLength + wheelRadius;
+
+                wheelPositions[i] = specialLines[i].m_vecStart.z -
+                                    m_aWheelSuspHeights[i] * m_aWheelSuspLineLen[i];
+                CVectorPad pos;
+                mi->GetWheelPosn(i, pos, 0);
+                pos.z += upperLimit;
+                specialLines[i].m_vecStart = pos;
+                pos.z -= lineLength;
+                f32 delta = pos.z - specialLines[i].m_vecEnd.z;
+                if (Abs(delta) > Abs(maxDelta)) {
+                    maxDelta = delta;
+                }
+                specialLines[i].m_vecEnd = pos;
+                m_aWheelSuspSpringLen[i] = springLength;
+                m_aWheelSuspLineLen[i] = lineLength;
+
+                if (m_aWheelSuspHeights[i] < 1.0f) {
+                    m_aWheelSuspHeights[i] = (specialLines[i].m_vecStart.z - wheelPositions[i]) /
+                                             lineLength;
+                    if (m_aWheelSuspHeights[i] > 1.0f) {
+                        m_aWheelSuspHeights[i] = 1.0f;
+                    }
+                }
+            }
+        }
+
+        f32 limitDiff = extendedLowerLimit - normalLowerLimit;
+        if (limitDiff != 0.0f && Abs(maxDelta / limitDiff) > 0.01f) {
+            f32 f = (limitDiff + maxDelta) * 0.5f / limitDiff;
+            if (f < 0.0f) {
+                f = 0.0f;
+            } else if (f > 1.0f) {
+                f = 1.0f;
+            }
+            FUN_002fa458(D_00520D60, m_audioEntityId, 0x16, f, 1.0f);
+            if (f < 0.4f || f > 0.6f) {
+                setPrevRatio = true;
+            }
+            if (f < 0.25f) {
+                playNormalSound = true;
+            } else if (f > 0.75f) {
+                FUN_002fa458(D_00520D60, m_audioEntityId, 0x14, 0.0f, 1.0f);
+            }
+        }
+    }
+
+    if (playNormalSound) {
+        FUN_002fa458(D_00520D60, m_audioEntityId, 0x15, 0.0f, 1.0f);
+    }
+
+    if (setPrevRatio) {
+        for (s32 i = 0; i < 4; i++) {
+            f32 wheelRadiusRel = 1.0f - m_aWheelSuspSpringLen[i] / m_aWheelSuspLineLen[i];
+            m_aWheelSuspHeightsPrev[i] = (m_aWheelSuspHeights[i] - wheelRadiusRel) /
+                                         (1.0f - wheelRadiusRel);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00134a28);
+#endif
 
 extern "C" void FUN_00135ae8(CAutomobile* self, s32 nodeId, CVectorPad* outPos) {
     if (self->m_aCarNodes[nodeId] != NULL) {

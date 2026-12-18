@@ -404,10 +404,10 @@ public:
     f32 m_aWheelSuspLineLen[4];     // 0x730..0x73F
     f32 m_fHeightAboveRoad;         // 0x740
     f32 m_fTraction;                // 0x744
-    f32 m_fVelocityChangeForAudio;  // 0x748
+    f32 m_fTireTemperature;         // 0x748
     f32 m_fOrientation;             // 0x74C
     u32 m_nUnk750;                  // 0x750
-    f32 m_fGasPedalAudio;           // 0x754
+    f32 m_fVelocityChangeForAudio;  // 0x754
     f32 m_aRandom[6];               // 0x758..0x76F
     union {
         u32 m_nUnk770;              // 0x770
@@ -493,6 +493,7 @@ public:
     CObject* SpawnFlyingComponent(s32 component, u32 type) __asm__("FUN_00138280");
     void TankControl(void) __asm__("FUN_00150c90");
     void ForkliftControl(void) __asm__("FUN_00150078");
+    void HydraulicControl(void);
 }; // 0x820 bytes
 
 enum eDoors {

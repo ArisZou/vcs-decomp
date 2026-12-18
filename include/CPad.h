@@ -37,6 +37,9 @@ struct CPad {
     static CPad* GetPad(s32 padNumber) __asm__("FUN_002852a8");
     void Clear(s32 bResetPlayerControls) __asm__("FUN_002837f0");
     s32 GetSteeringLeftRight(void) __asm__("FUN_002852c0");
+    s32 GetCarGunLeftRight(s32 unk = 0) __asm__("FUN_00285600");
+    s32 GetCarGunUpDown(void) __asm__("FUN_00285518");
+    bool HornJustDown(void) __asm__("FUN_00285e80");
     s32 GetHandBrake(void) __asm__("FUN_00285fa0");
     s16 GetBrake(void) __asm__("FUN_00286030");
     s32 GetExitVehicle(void) __asm__("FUN_002860b0");
