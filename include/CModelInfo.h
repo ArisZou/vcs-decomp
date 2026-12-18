@@ -7,6 +7,19 @@
 
 struct CColModel;
 
+enum ModelInfoType {
+    MITYPE_NA = 0,
+    MITYPE_SIMPLE,
+    MITYPE_MLO,
+    MITYPE_TIME,
+    MITYPE_WEAPON,
+    MITYPE_CLUMP,
+    MITYPE_VEHICLE,
+    MITYPE_PED,
+    MITYPE_XTRACOMPS,
+    MITYPE_HAND,
+};
+
 struct CBaseModelInfo {
     u8 pad00[0x08];
     u32 m_hashKey;   // 0x08
@@ -26,6 +39,17 @@ struct CBaseModelInfo {
     inline u8 GetNum2dEffects() const { return m_num2dEffects; }
     inline C2dEffect* Get2dEffect(s32 index) const;
     void RemoveRef() __asm__("FUN_001ceb28");
+};
+
+struct CSimpleModelInfo : CBaseModelInfo {
+    void* m_atomics;         // 0x28 (RpAtomic**)
+    f32 m_lodDistances[3];   // 0x2C..0x37
+    u8 m_numAtomics;         // 0x38
+    u8 m_alpha;              // 0x39
+    u16 m_flags;             // 0x3A (bit 10: m_noZwrite)
+    CSimpleModelInfo* m_relatedModel; // 0x3C
+
+    inline bool IsNoZwrite() const { return (m_flags & 0x400) != 0; }
 };
 
 struct CVehicleModelInfo {
