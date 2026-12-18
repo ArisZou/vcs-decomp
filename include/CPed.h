@@ -150,7 +150,10 @@ public:
     u8 m_pad782[0x789 - 0x782]; // 0x782..0x788
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_nPathDir;              // 0x78A
-    u8 m_pad78B[0x85];          // 0x78B..0x80F
+    u8 m_pad78B;                // 0x78B
+    s16 m_nWeaponSkill;         // 0x78C..0x78D
+    u8 m_nWeaponAccuracy;       // 0x78E
+    u8 m_pad78F[0x810 - 0x78F]; // 0x78F..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
     u8 m_pad814[0x08];          // 0x814..0x81B
     u32 m_nPedStateTimer;       // 0x81C..0x81F
@@ -182,10 +185,13 @@ public:
     u8 m_pad8EC[0x06];          // 0x8EC..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     s32 CharCreatedBy;          // 0x8F4..0x8F7
-    u8 m_pad8F8[0x10];          // 0x8F8..0x907
+    u8 m_pad8F8[8];             // 0x8F8..0x8FF
+    s32 m_nUnk900;              // 0x900..0x903
+    s32 m_nUnk904;              // 0x904..0x907
     s32 m_nUnk908;              // 0x908..0x90B
     s32 m_nUnk90C;              // 0x90C..0x90F
-    u8 m_pad910[0x08];          // 0x910..0x917
+    s32 m_nUnk910;              // 0x910..0x913
+    s32 m_nUnk914;              // 0x914..0x917
     union {
         struct {
             u8 m_nCurrentCops;  // 0x918
@@ -196,9 +202,17 @@ public:
     };
     s32 m_nUnk91C;              // 0x91C..0x91F
     s32 m_nWantedLevel;         // 0x920..0x923
-    u8 m_pad924[0x18];          // 0x924..0x93B
+    s32 m_nMinWantedLevel;      // 0x924..0x927
+    s32 m_nUnk928;              // 0x928..0x92B
+    s32 m_nUnk92C;              // 0x92C..0x92F
+    s32 m_nUnk930;              // 0x930..0x933
+    s32 m_nUnk934;              // 0x934..0x937
+    s32 m_nUnk938;              // 0x938..0x93B
     u32 m_nUnk93C;              // 0x93C..0x93F
-    u8 m_pad940[0x2F0];         // 0x940..0xC2F
+    s32 m_nUnk940;              // 0x940..0x943
+    s32 m_nUnk944;              // 0x944..0x947
+    u8 m_nUnk948;               // 0x948
+    u8 m_pad949[0x2E7];         // 0x949..0xC2F
     CPed* m_apUnkC30[13];       // 0xC30..0xC63
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68

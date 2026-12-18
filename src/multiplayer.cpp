@@ -4,6 +4,25 @@
 #include "CModelInfo.h"
 #include "CPlayerInfo.h"
 #include "CPed.h"
+#include "CHud.h"
+#include "CAutomobile.h"
+#include "CRunningScript.h"
+#include "CRect.h"
+#include "CRGBA.h"
+#include "GsRegPair.h"
+
+struct CUserDisplayCounterEntry {
+    s32 m_nCounterOffset;       // 0x00
+    s32 m_nTotal;               // 0x04
+    char m_aCounterText1[10];   // 0x08..0x11
+    char m_aCounterText2[10];   // 0x12..0x1B
+    u16 m_nTypeOfTotal;         // 0x1C..0x1D
+    u16 m_nType;                // 0x1E..0x1F
+    char m_aCounterBuffer[40];  // 0x20..0x47
+    u8 m_pad48[4];              // 0x48..0x4B
+    s32 m_bCounterProcessed;    // 0x4C..0x4F
+    u8 m_pad50[0x0C];           // 0x50..0x5B
+};
 
 struct Vec4f {
     f32 x;
@@ -56,7 +75,7 @@ extern const char D_004B7D60[];
 extern u32 D_004CD104;
 extern f32 D_004CD110;
 extern u8 D_004CD121;
-extern u8 D_004CD124;
+extern u32 D_004CD124;
 extern u8 D_004CD128;
 extern u32 D_004CD440;
 extern f32 D_004CD390;
@@ -81,7 +100,7 @@ extern s32 D_0048A038;
 extern s32 D_0048A2A0;
 extern s32 D_0048F04C;
 extern s32 D_0048F3D0;
-extern s32 D_0048F548;
+extern void* D_0048F548;
 extern s32 D_0048F820;
 extern u32 D_00490CA8;
 extern u32 D_00490CE0;
@@ -121,13 +140,20 @@ extern const char D_004B7C88[];
 
 extern u8 D_004FF1C8[];
 extern u8 D_004FF3C8[];
+extern CUserDisplayCounterEntry D_0050AA60[3];
+extern intro_text_line D_0050D010[20];
+extern intro_script_rectangle D_0050DD30[16];
+extern void* D_0050DEB0[16];
 extern s32 D_0050DEF8[];
 extern u64* D_00520FA8;
 extern u8 D_00520F90[];
 
+extern u8 D_006EDCA0[];
 extern s32 D_006EDE20;
 extern f32 D_006EDE30;
 extern f32 D_006EDE70;
+extern s32 D_006EDEA0[3];
+extern u16 D_006EDEB0[3];
 extern u16 D_006EDF2A;
 extern u32* D_006EDF3C;
 extern u32 D_006EDF40;
@@ -205,6 +231,7 @@ extern const char* D_0072A688;
 extern const char* D_0072A68C;
 extern const char* D_0072A690;
 extern const char* D_0072A694;
+extern GsRegPair D_00729510[];
 
 // External functions
 s32 FUN_00109970(void*, s32);
@@ -325,6 +352,49 @@ void* FUN_00471400(void);
 void* FUN_00471788(s32, u32);
 u32 FUN_00478628(void*);
 void FUN_0047ae48(void*);
+
+void FUN_00110eb0(void*);
+void FUN_00113418(void*);
+void FUN_00175198(s32, s32);
+void FUN_001ed840(CPed*, s32);
+void FUN_001eeca0(CPed*, s32);
+void FUN_001ef918(CPed*, s32);
+void FUN_001fa3d8(CPed*, s32);
+s32 FUN_001fdae0(void*);
+void FUN_001ffe68(CPed*, s32, s32);
+void FUN_001ffe90(CPed*, s32, s32, s32);
+void FUN_00204038(f32, CPed*, CVehicle*);
+void FUN_00205a68(CPed*, void*, s32);
+void* FUN_00215868(f32, CPed*, void*, s32, s32);
+u8* FUN_002159a8(CPed*, void*, s32);
+void FUN_00218750(CPed*);
+CPed* FUN_00218990(CPed*);
+void FUN_002190c0(CPed*, s32);
+void FUN_00219340(CPed*, s32);
+void FUN_00219418(CPed*, s32);
+s32 FUN_00219d50(CPed*);
+void FUN_00266738(u32, u32, s32, s32, s32, s32, u32, u32);
+s32 FUN_002af118(s32);
+void FUN_002bf1d8(CRect*, f32, f32, f32, f32);
+void FUN_002f6968(s32, u32, u32, u32, u32, s32, u32);
+void FUN_002f6e68(s32, u32);
+void FUN_002f6ee0(s32, u32);
+void FUN_002f71a0(s32, s32, u32, u32, u32, u32);
+void FUN_002fe7e0(CPed*, s32);
+void FUN_00317e20(void*, s32, s32);
+f32 FUN_0031f270(void);
+f32 FUN_0031f2c0(void);
+f32 FUN_0031f2d0(void);
+f32 FUN_0031f2e0(void);
+void FUN_0031f368(CHud*);
+s32 FUN_0039cf10(void*);
+void FUN_003dff20(void*, void*, void*);
+void FUN_003dffd0(void*, void*, void*, void*, void*, void*);
+void FUN_003e0b10(void*, void*, s32);
+void FUN_003f4050(void*);
+f32 FUN_003f4138(void);
+void FUN_003f4180(s32);
+void FUN_00471a48(void);
 
 // Forward declarations for local functions
 void FUN_00324840(s32, s32);
@@ -470,12 +540,286 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0031fff0);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320338);
+#ifdef NON_MATCHING
+void FUN_00320710(CHud* hud) {
+    if (hud->m_aHudItems[7] == 0) {
+        return;
+    }
+
+    u16* vehicleName = hud->m_pVehicleName;
+    if (vehicleName == NULL) {
+        hud->m_pLastVehicleName = NULL;
+        hud->m_VehicleState = 0;
+        hud->m_VehicleNameTimer = 0;
+        hud->m_VehicleFadeTimer = 0;
+        return;
+    }
+
+    if (vehicleName != hud->m_pLastVehicleName) {
+        s32 state = hud->m_VehicleState;
+        if (state == 0) {
+            hud->m_pVehicleNameToPrint = vehicleName;
+            hud->m_VehicleState = 2;
+            hud->m_VehicleNameTimer = 0;
+            hud->m_VehicleFadeTimer = 0;
+            if (hud->m_ZoneState == 1 || hud->m_ZoneState == 2) {
+                hud->m_ZoneState = 3;
+            }
+        } else {
+            if (state >= 0 && state < 5) {
+                hud->m_VehicleNameTimer = 0;
+                hud->m_VehicleState = 4;
+            }
+        }
+        hud->m_pLastVehicleName = hud->m_pVehicleName;
+    }
+
+    s32 state = hud->m_VehicleState;
+    if (state == 0) {
+        return;
+    }
+
+    switch (state) {
+        case 1:
+            if ((f32)hud->m_VehicleNameTimer > 10000.0f) {
+                hud->m_VehicleState = 3;
+                hud->m_VehicleFadeTimer = 1000;
+            }
+            break;
+        case 2: {
+            s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+            s32 timer = hud->m_VehicleFadeTimer + delta;
+            hud->m_VehicleFadeTimer = timer;
+            if ((f32)timer > 1000.0f) {
+                hud->m_VehicleFadeTimer = 1000;
+                hud->m_VehicleState = 1;
+            }
+            break;
+        }
+        case 3: {
+            s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+            s32 timer = hud->m_VehicleFadeTimer - delta;
+            hud->m_VehicleFadeTimer = timer;
+            if (timer < 0) {
+                hud->m_VehicleFadeTimer = 0;
+                hud->m_VehicleState = 0;
+            }
+            break;
+        }
+        case 4: {
+            s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+            s32 timer = hud->m_VehicleFadeTimer - delta;
+            hud->m_VehicleFadeTimer = timer;
+            if (timer < 0) {
+                hud->m_VehicleState = 2;
+                hud->m_pVehicleNameToPrint = hud->m_pLastVehicleName;
+                hud->m_VehicleFadeTimer = 0;
+                hud->m_VehicleNameTimer = 0;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+
+    if (hud->m_Message[0] == 0) {
+        s32 delta = (s32)FUN_0030c984(D_004CD110 * 20.0f);
+        hud->m_VehicleNameTimer += delta;
+
+        FUN_003f4000(0);
+        FUN_003f3c30();
+        FUN_003f41e0(0x14);
+        FUN_003f40b0(1.0f);
+
+        CRGBA color;
+        FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        f32 height = FUN_003f4138();
+
+        CRect rect;
+        FUN_0017a818(0.0f, 210.0f, 456.0f, height + 210.0f, &rect);
+        FUN_003f3d88(hud->m_pVehicleNameToPrint, 0, 0, &color, &rect, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320710);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_003209d0(CHud* hud) {
+    for (s32 i = 0; i < 3; i++) {
+        CUserDisplayCounterEntry* counter = &D_0050AA60[i];
+        if (counter->m_bCounterProcessed == 1) {
+            if (D_006EDEA0[i] == 0) {
+                D_006EDEB0[i] = 1;
+            }
+            s16 flashTimer = (s16)D_006EDEB0[i];
+            D_006EDEA0[i] = 1;
+            if (flashTimer != 0) {
+                s16 next = (s16)(flashTimer + 1);
+                D_006EDEB0[i] = (u16)next;
+                if (next > 50) {
+                    D_006EDEB0[i] = 0;
+                }
+            }
+
+            bool drawText = false;
+            if ((D_004CD124 & 4) == 0) {
+                if ((s16)D_006EDEB0[i] == 0) {
+                    drawText = counter->m_aCounterText2[0] != 0;
+                }
+            } else {
+                drawText = counter->m_aCounterText2[0] != 0;
+            }
+
+            if (drawText) {
+                if (D_0048A2A0 == 0) {
+                    D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                }
+                s32 text = FUN_003fb1a8(D_0048A2A0, &counter->m_aCounterText2[0]);
+
+                FUN_0031f368(hud);
+
+                CRGBA color;
+                FUN_00470e40(&color, 0xFF, 0xFF, 0xFF, hud->m_HudAlpha);
+                FUN_003f4020(&color);
+
+                f32 y = (f32)((u32)hud->m_nBigOnscreenLineCount * 31u
+                            + (u32)hud->m_nOnscreenLineCount * 20u + 100u);
+                if (D_0048F3D0 == 0) {
+                    FUN_00470fa8();
+                }
+                f32 x = (FUN_002af658(D_0048F3D0) != 0) ? 415.0f : 405.0f;
+                f32 height = FUN_003f4138();
+
+                CRect rect;
+                FUN_0017a818(x, y, 454.0f, y + height, &rect);
+                FUN_003f4050(&rect);
+                FUN_003f3d10((void*)text, 0, 0);
+            }
+
+            if (counter->m_aCounterText2[0] != 0) {
+                hud->m_nBigOnscreenLineCount++;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003209d0);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320c08);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320f28);
+#ifdef NON_MATCHING
+void FUN_00321500(CHud* hud) {
+    if (hud->m_aHudItems[8] != 0) {
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+
+        if (FUN_002af118(D_0048F3D0) != 2 &&
+            hud->m_nUnk2C20 != 2 &&
+            hud->m_nUnk2C24 != 2) {
+            if (hud->m_ItemToFlash != 8 || (D_004CD124 & 8) != 0) {
+                FUN_00175198(7, 2);
+
+                if (D_0048F548 == NULL) {
+                    FUN_00471a48();
+                }
+                FUN_00110eb0(D_0048F548);
+                if (D_0048F548 == NULL) {
+                    FUN_00471a48();
+                }
+
+                f32 x1 = FUN_0031f2d0() - 4.0f;
+                f32 y1 = FUN_0031f2e0() - 4.0f;
+                f32 x2 = FUN_0031f2d0() + FUN_0031f270() + 4.0f;
+                f32 y2 = FUN_0031f2e0() + FUN_0031f2c0() + 4.0f;
+
+                CRect rect;
+                FUN_002bf1d8(&rect, x1, y1, x2, y2);
+
+                CRGBA c0;
+                CRGBA c1;
+                CRGBA c2;
+                CRGBA c3;
+                FUN_003287d8(&c0, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c1, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c2, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003287d8(&c3, 0xFF, 0xFF, 0xFF, 0xFF);
+                FUN_003dffd0(&hud->m_Sprites[50], &rect, &c0, &c1, &c2, &c3);
+
+                if (D_0048F548 == NULL) {
+                    FUN_00471a48();
+                }
+                FUN_00113418(D_0048F548);
+            }
+
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            *(s32*)((u8*)D_0048F548 + 0x1AD4) = 0;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321500);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_00321758(CHud* hud) {
+    (void)hud;
+
+    for (s32 i = 0; i < 20; i++) {
+        intro_text_line* line = &D_0050D010[i];
+        if (line->m_Text[0] != 0 && line->m_bTextBeforeFade) {
+            FUN_003f4000(line->m_nFont);
+            FUN_003f3c30();
+            FUN_003f40b0(line->m_fScaleY);
+
+            CRGBA color;
+            FUN_00470e40(&color, line->m_sColor.r, line->m_sColor.g, line->m_sColor.b, line->m_sColor.a);
+            FUN_003f4020(&color);
+
+            if (line->m_bJustify) {
+                FUN_003f41e0(1);
+            }
+            if (line->m_bRightJustify) {
+                FUN_003f41e0(4);
+            }
+            if (line->m_bCentered) {
+                FUN_003f41e0(2);
+            }
+
+            s32 atX = (s32)line->m_fAtX;
+            s32 wrapX = (s32)line->m_fWrapX;
+            CRect rect;
+            FUN_0017a818((f32)atX, 0.0f, (f32)(atX + wrapX), 272.0f, &rect);
+            FUN_003f4050(&rect);
+
+            FUN_003f4180(line->m_bTextProportional);
+            FUN_003f3d10(line->m_Text, atX, (s32)line->m_fAtY);
+        }
+    }
+
+    for (s32 i = 0; i < 16; i++) {
+        intro_script_rectangle* drawRect = &D_0050DD30[i];
+        if (drawRect->m_bIsUsed != 0 && drawRect->m_bBeforeFade != 0) {
+            if (drawRect->m_nTextureId < 0) {
+                CRect rect;
+                FUN_002bf1d8(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
+                             drawRect->m_sRect.right, drawRect->m_sRect.bottom);
+                FUN_003e0b10(&rect, &drawRect->m_sColor, 1);
+            } else {
+                CRect rect;
+                FUN_002bf1d8(&rect, drawRect->m_sRect.left, drawRect->m_sRect.top,
+                             drawRect->m_sRect.right, drawRect->m_sRect.bottom);
+                FUN_003dff20(&D_0050DEB0[drawRect->m_nTextureId], &rect, &drawRect->m_sColor);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321758);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003219e0);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321cf8);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003221a0);
@@ -699,7 +1043,94 @@ void FUN_00324ce8(void) {
     FUN_00324c78(1, 0xFFFF);
 }
 
+#ifdef NON_MATCHING
+CPed* FUN_00324d08(CPed* ped, s32 modelOrCopType, s32 modifier) {
+    FUN_001ed840(ped, 6);
+    ped->m_nUnk928 = modelOrCopType;
+    ped->m_vtable = &D_00490CE0;
+
+    s32 secondaryWeapon;
+    s32 defaultWeapon;
+    switch (modelOrCopType) {
+        case 0:
+            defaultWeapon = 8;
+            goto init_default_ped;
+        case 1:
+            FUN_001eeca0(ped, 10);
+            FUN_001ffe68(ped, 0x1B, 1000);
+            secondaryWeapon = 0x1B;
+            goto init_secondary_weapon;
+        case 2:
+        case 3:
+            FUN_001eeca0(ped, 9);
+            FUN_001ffe68(ped, 0x19, 1000);
+            FUN_00200238(ped, 0x19);
+            ped->m_nWeaponSkill = 800;
+            ped->m_fArmour = 50.0f;
+            ped->m_nWeaponAccuracy = 0x55;
+            break;
+        case 4:
+            FUN_001eeca0(ped, 0x0B);
+            FUN_001ffe68(ped, 0x1B, 1000);
+            FUN_00200238(ped, 0x1B);
+            ped->m_nWeaponSkill = 800;
+            ped->m_fArmour = 100.0f;
+            ped->m_nWeaponAccuracy = 100;
+            break;
+        case 5:
+            if (modifier < 0 || modifier > 3) {
+                FUN_001eeca0(ped, 0x76);
+            } else {
+                FUN_001eeca0(ped, 0x75);
+            }
+            FUN_001ffe68(ped, 0x19, 1000);
+            secondaryWeapon = 0x19;
+        init_secondary_weapon:
+            FUN_00200238(ped, secondaryWeapon);
+            ped->m_nWeaponSkill = 0x4B0;
+            ped->m_fArmour = 100.0f;
+            ped->m_nWeaponAccuracy = 0x5F;
+            break;
+        case 6:
+            defaultWeapon = 0x77;
+        init_default_ped:
+            FUN_001eeca0(ped, defaultWeapon);
+            FUN_001ffe90(ped, 4, 1000, 1);
+            FUN_001ffe68(ped, 0x13, 1000);
+            ped->m_nWeaponSkill = 2000;
+            ped->m_nWeaponAccuracy = 0x4B;
+            ped->m_nActiveWeaponSlot = 0;
+            ped->m_fArmour = 0.0f;
+            break;
+        default:
+            break;
+    }
+
+    ped->m_nUnk908 = 0;
+    ped->m_nUnk90C = 0;
+    ped->m_attackTimer = 0;
+    ped->m_nUnk914 = 0;
+    ped->m_nCopsState = 0;
+    ped->m_nUnk91C = 0;
+    ped->m_nWantedLevel = 0;
+    ped->m_nUnk900 = 0;
+    ped->m_nUnk92C = 0;
+    ped->m_nUnk930 = 0;
+    ped->m_nMinWantedLevel = 0;
+    ped->m_nUnk938 = 0;
+    ped->m_nUnk93C = 0;
+    ped->m_nUnk944 = 0;
+    ped->m_nUnk910 = 1;
+    ped->m_nUnk948 = 0xFF;
+
+    void* mem = FUN_002bd148(0x240);
+    ped->m_nUnk940 = FUN_0039cf10(mem);
+    FUN_001fa3d8(ped, 0);
+    return ped;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324d08);
+#endif
 
 void FUN_00324f50(void* param_1, u32 param_2) {
     s32 iVar1 = (s32)param_1;
@@ -812,9 +1243,164 @@ void FUN_00326fd8(void* pedArg, s32 force) {
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326fd8);
 #endif
+#ifdef NON_MATCHING
+void FUN_003271e8(void* pedArg) {
+    CPed* ped = (CPed*)pedArg;
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    CPed* playerPed = player->m_pPed;
+    if (playerPed == NULL) {
+        return;
+    }
+
+    s32 count = playerPed->m_nMaxCops;
+    if (playerPed->m_nCurrentCops > count) {
+        count = playerPed->m_nCurrentCops;
+    }
+
+    if (ped->m_nUnk908 != 1) {
+        return;
+    }
+    ped->m_nUnk908 = 0;
+
+    bool found = false;
+    s32 removedIdx = 0;
+    s32 lastIdx = 0;
+    for (s32 i = 0; i < count; i++) {
+        CPed* cop = playerPed->m_apUnkC30[i];
+        if (found || cop != ped) {
+            if (cop != NULL) {
+                lastIdx = i;
+            }
+        } else {
+            playerPed->m_apUnkC30[i] = NULL;
+            removedIdx = i;
+            found = true;
+            playerPed->m_nCurrentCops--;
+            lastIdx = removedIdx;
+        }
+    }
+
+    if (found && removedIdx < lastIdx) {
+        CPed* temp = playerPed->m_apUnkC30[lastIdx];
+        playerPed->m_apUnkC30[removedIdx] = temp;
+        playerPed->m_apUnkC30[lastIdx] = NULL;
+    }
+
+    ped->m_objective = 0;
+    ped->m_prevObjective = 0;
+    FUN_002190c0(ped, 0);
+    ped->m_nCopsState = 0;
+    ped->m_nUnk91C = 0;
+    ped->m_nWantedLevel = 0;
+    ped->m_nPedFlags0 &= 0xFFFFF5FFFFFFBFFFULL;
+    FUN_003bc778(ped);
+
+    if (FUN_001fd9e0(ped) != 0) {
+        CVehicle* veh = ped->m_pMyVehicle;
+        if (veh != NULL) {
+            if (playerPed->m_nWantedLevel == 0) {
+                FUN_003bb670(ped, 0x12);
+                return;
+            }
+
+            f32 dx = veh->m_matrix.pos.x - ped->m_matrix.pos.x;
+            f32 dy = veh->m_matrix.pos.y - ped->m_matrix.pos.y;
+            f32 dz = veh->m_matrix.pos.z - ped->m_matrix.pos.z;
+            if (dx * dx + dy * dy + dz * dz < 25.0f) {
+                FUN_002190c0(ped, 1);
+                FUN_00204038(2.5f, ped, veh);
+                return;
+            }
+        }
+
+        FUN_002190c0(ped, 5);
+        CPed* leader = (CPed*)FUN_0024a430();
+        f32 pos[2];
+        pos[0] = leader->m_matrix.pos.x;
+        pos[1] = leader->m_matrix.pos.y;
+        FUN_00205a68(ped, pos, 10000);
+        ped->m_nPedFlags0 |= 0x40000000ULL;
+        FUN_00218750(ped);
+        FUN_001ef918(ped, 2);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003271e8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327478);
+
+#ifdef NON_MATCHING
+void FUN_00327740(CPed* ped) {
+    FUN_00219418(ped, 0);
+
+    CPed* target = FUN_00218990(ped);
+    if (target == NULL) {
+        FUN_003271e8(ped);
+        return;
+    }
+
+    if (FUN_001fdae0(target) != 0) {
+        FUN_00219340(target, 0x41);
+    }
+
+    if (FUN_00219d50(target) != 0 &&
+        ped->m_pMyVehicle != NULL &&
+        target->m_pMyVehicle == ped->m_pMyVehicle) {
+        FUN_002fe7e0(ped, 2);
+    }
+
+    s32 targetState = target->m_nPedState;
+    if (targetState != 0x41 &&
+        targetState != 0x39 &&
+        targetState != 0x3A &&
+        targetState != 0x3D &&
+        targetState != 0x3B) {
+        FUN_003271e8(ped);
+        return;
+    }
+
+    void* clump = ped->m_pRwObject;
+    u8* anim = FUN_002159a8(ped, clump, 0x97);
+    if (anim == NULL || *(f32*)(anim + 0x24) < 0.0f) {
+        FUN_00215868(4.0f, ped, clump, 0, 0x97);
+    }
+
+    CPed* objectivePed = FUN_00218990(ped);
+    CVectorPad bonePos;
+    objectivePed->m_pedIK.GetComponentPosition(bonePos, 1);
+
+    f32 angle = CVectorAtan2(ped->m_matrix.pos.x - bonePos.x,
+                             bonePos.y - ped->m_matrix.pos.y);
+    f32 oldX = ped->m_matrix.pos.x;
+    f32 oldY = ped->m_matrix.pos.y;
+    f32 oldZ = ped->m_matrix.pos.z;
+
+    ped->m_fRotationDest = angle;
+    ped->m_fRotationCur = angle;
+
+    f32 c0_1 = FUN_0044a0e0(0.0f);
+    f32 s0_1 = FUN_0044a2d0(0.0f);
+    f32 c0_2 = FUN_0044a0e0(0.0f);
+    f32 s0_2 = FUN_0044a2d0(0.0f);
+    f32 cA = FUN_0044a0e0(angle);
+    f32 sA = FUN_0044a2d0(angle);
+
+    ped->m_matrix.right.x = cA * c0_2 - sA * s0_1 * s0_2;
+    ped->m_matrix.right.y = sA * c0_2 + cA * s0_1 * s0_2;
+    ped->m_matrix.right.z = -c0_1 * s0_2;
+    ped->m_matrix.up.x = -sA * c0_1;
+    ped->m_matrix.up.y = cA * c0_1;
+    ped->m_matrix.up.z = s0_1;
+    ped->m_matrix.at.x = cA * s0_2 + sA * s0_1 * c0_2;
+    ped->m_matrix.at.y = sA * s0_2 - cA * s0_1 * c0_2;
+    ped->m_matrix.at.z = c0_1 * c0_2;
+    ped->m_matrix.pos.x = oldX;
+    ped->m_matrix.pos.y = oldY;
+    ped->m_matrix.pos.z = oldZ;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327740);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003279c8);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00327d98);
 
@@ -2091,7 +2677,47 @@ void FUN_0032cd20(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032cd60);
+#ifdef NON_MATCHING
+void FUN_0032d258(s32 param_1, s32 param_2, u32 width, s32 height,
+                  s32 tw, s32 th, u32 psm, s32 unused) {
+    (void)unused;
+
+    FUN_002f71a0(0, param_2, width, (u32)height, psm, 0);
+
+    u32 x = 0x800 - (width >> 1);
+    u32 y = 0x800 - ((u32)height >> 1);
+
+    s32 idx = D_00488308;
+    D_00729510[idx].val = ((u64)(u32)(y * 0x10) << 32) | (u32)(x * 0x10);
+    D_00729510[idx].reg = 0x18;
+    D_00729510[idx + 1].val = ((u64)(u32)height << 48) | ((u64)width << 16);
+    D_00729510[idx + 1].reg = 0x40;
+    D_00729510[idx + 2].val = 0xFFFFFF80000000A8ULL;
+    D_00729510[idx + 2].reg = 0x42;
+    D_00488308 = idx + 3;
+
+    FUN_002f7908();
+    FUN_00266738(width, (u32)height, 0x80, 0, 0, 0, x, y);
+    FUN_002f7908();
+
+    idx = D_00488308;
+    D_00729510[idx].val = 0x30003;
+    D_00729510[idx].reg = 0x47;
+    D_00729510[idx + 1].val = 0x5C;
+    D_00729510[idx + 1].reg = 0;
+    D_00729510[idx + 2].val = 0xFFFFFF8000000068ULL;
+    D_00729510[idx + 2].reg = 0x42;
+    D_00488308 = idx + 3;
+
+    FUN_002f6968(0, psm, width >> 6, (u32)tw, (u32)th, 0, (u32)param_1);
+    FUN_00317e20(D_006EDCA0, 1, 1);
+    FUN_002f6e68(0, 0);
+    FUN_002f6ee0(0, 0);
+    FUN_002f7908();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d258);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032d480);
 
 #ifdef NON_MATCHING

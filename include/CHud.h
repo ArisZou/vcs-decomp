@@ -37,16 +37,29 @@ public:
     u8 m_pad241E[2];                   // 0x241E
     s32 m_nUnk2420;                    // 0x2420
     s32 m_nUnk2424;                    // 0x2424
-    s32 m_nVehicleState;               // 0x2428
+    union {
+        s32 m_nVehicleState;           // 0x2428 (legacy name used by hud.cpp)
+        s32 m_ZoneState;               // 0x2428
+    };
     s32 m_bDrawRadar;                  // 0x242C
     s32 m_bHideRadar;                  // 0x2430
     s32 m_bWantsToDrawHud;             // 0x2434
     s16 m_ItemToFlash;                 // 0x2438
     u8 m_pad243A[2];                   // 0x243A
     s32 m_aHudItems[13];               // 0x243C
-    u8 m_pad2470[0x628];               // 0x2470
-    s32 m_nZoneState;                  // 0x2A98
-    s32 m_nUnk2A9C;                    // 0x2A9C
+    u8 m_pad2470[0x2A88 - 0x2470];     // 0x2470..0x2A87
+    u16* m_pVehicleName;               // 0x2A88
+    u16* m_pLastVehicleName;           // 0x2A8C
+    s32 m_VehicleNameTimer;            // 0x2A90
+    s32 m_VehicleFadeTimer;            // 0x2A94
+    union {
+        s32 m_nZoneState;              // 0x2A98 (legacy name used by hud.cpp)
+        s32 m_VehicleState;            // 0x2A98
+    };
+    union {
+        s32 m_nUnk2A9C;                // 0x2A9C
+        u16* m_pVehicleNameToPrint;    // 0x2A9C
+    };
     s32 m_nLastTimeEnergyLost;         // 0x2AA0
     s32 m_nEnergyLostTimer;            // 0x2AA4
     s32 m_nEnergyLostFadeTimer;        // 0x2AA8
@@ -75,8 +88,14 @@ public:
     u16 m_nClockTargetDuration;        // 0x2C10
     u8 m_bClockTargetActive;           // 0x2C12
     u8 m_pad2C13[9];                   // 0x2C13
-    u8 m_bUnk2C1C;                     // 0x2C1C
-    u8 m_bUnk2C1D;                     // 0x2C1D
+    union {
+        u8 m_bUnk2C1C;                 // 0x2C1C (legacy name used by hud.cpp)
+        u8 m_nOnscreenLineCount;       // 0x2C1C
+    };
+    union {
+        u8 m_bUnk2C1D;                 // 0x2C1D (legacy name used by hud.cpp)
+        u8 m_nBigOnscreenLineCount;    // 0x2C1D
+    };
     u8 m_pad2C1E[2];                   // 0x2C1E
     s32 m_nUnk2C20;                    // 0x2C20
     s32 m_nUnk2C24;                    // 0x2C24
