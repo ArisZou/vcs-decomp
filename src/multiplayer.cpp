@@ -189,6 +189,7 @@ extern s32 D_004CD58C;
 extern s32 D_004E4910[];
 extern f32 D_004E4A68[];
 
+extern s32 D_00489F7C;
 extern s32 D_00481960;
 extern f32 D_00481CE0;
 extern f32 D_00481CE4;
@@ -636,6 +637,38 @@ s32 FUN_003aeb18(const void*, const void*, s32);
 void FUN_0032c298(s32);
 s32* FUN_0032c7c8(s32);
 void FUN_0032cd60(u32);
+
+// Declarations for FUN_00324fc8 helpers
+void FUN_001f4bf0(CPed*);
+void FUN_001f0d68(CPed*, CPed*, s32, s32, s32);
+void FUN_00201ef0(CPed*);
+void FUN_00203a70(CPed*, s32);
+s32 FUN_00204c40(CPed*);
+void FUN_00218400(f32, CPed*);
+void FUN_002189e0(CVectorPad*, CPed*);
+u32 FUN_00408058(void);
+s64 FUN_00443bc8(u64, s32);
+s32 FUN_001908c0(void*, CVectorPad*, void*, void*, s32, s32, s32, s32);
+s32 FUN_00197908(f32, CVectorPad*, CPed*, s32, s32, s32, s32, s32, s32);
+void FUN_001d0970(CPed*, CPed*);
+void FUN_00200168(CPed*);
+void FUN_00206568(CPed*, s8);
+void FUN_00206ce8(CPed*);
+s32 FUN_00212dd0(CPed*);
+void FUN_00218af8(CPed*);
+void FUN_002ce018(CWeapon*, s32, s32);
+s32 FUN_002cea70(CWeapon*);
+void FUN_00300368(CPed*, CVehicle*);
+u8* FUN_00377460(void*);
+void FUN_00392f10(CPed*);
+void FUN_003bc8f8(CPed*);
+s32 FUN_003e99d0(CVehicle*);
+void FUN_00325cd8(CPed*);
+void FUN_00326e18(s32);
+void FUN_00327478(CPed*, CPed*);
+void FUN_00327740(CPed*);
+void FUN_003279c8(CPed*);
+void FUN_00327d98(CPed*);
 
 #ifdef NON_MATCHING
 void FUN_0031fce8(void* param_1) {
@@ -2229,7 +2262,291 @@ void FUN_00324f50(void* param_1, u32 param_2) {
     }
 }
 
+#ifdef NON_MATCHING
+void FUN_00324fc8(CPed* ped) {
+    if (ped->m_nUnk928 == 3) {
+        FUN_003279c8(ped);
+    }
+    FUN_001f4bf0(ped);
+
+    if (ped->m_nUnk92C != 0) {
+        if (D_00489F7C == 4) {
+            return;
+        }
+        FUN_00327d98(ped);
+        return;
+    }
+
+    s32* mem = (s32*)ped->m_nUnk940;
+    if (mem != NULL && *mem != 0 && *(u8*)((u8*)mem + 0x23C) == 2 && D_00489F7C != 4) {
+        FUN_0039d340(ped->m_nUnk940);
+    }
+
+    if (((ped->m_nFlags >> 17) & 1) != 0) {
+        return;
+    }
+
+    s32 pedState = ped->m_nPedState;
+    if (pedState == 0x3A) {
+        FUN_003271e8(ped);
+        ped->m_objective = 0;
+        return;
+    }
+    if (pedState == 0x39) {
+        return;
+    }
+    if (pedState == 0x36) {
+        FUN_00327740(ped);
+        return;
+    }
+
+    FUN_002ce018(&ped->m_Weapons[ped->m_nActiveWeaponSlot], ped->m_audioEntityId, 0);
+    if (CVectorSqrt(ped->m_fTargetMoveSpeedX * ped->m_fTargetMoveSpeedX +
+                    ped->m_fTargetMoveSpeedY * ped->m_fTargetMoveSpeedY) > 0.0f) {
+        FUN_00206ce8(ped);
+    }
+
+    CPlaceable* targetPlaceable;
+    if (FUN_0024a2d0() == 0) {
+        targetPlaceable = ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed;
+    } else {
+        targetPlaceable = (CPlaceable*)FUN_0024a2d0();
+    }
+    f32 dx = targetPlaceable->m_matrix.pos.x - ped->m_matrix.pos.x;
+    f32 dy = targetPlaceable->m_matrix.pos.y - ped->m_matrix.pos.y;
+    f32 dz = targetPlaceable->m_matrix.pos.z - ped->m_matrix.pos.z;
+    ped->m_fUnk904 = CVectorSqrt(dx * dx + dy * dy + dz * dz);
+
+    if (((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x41 ||
+        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x3A ||
+        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed->m_nPedState == 0x39) {
+        if (ped->m_fUnk904 < 5.0f) {
+            FUN_00327478(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed);
+            return;
+        }
+        if (FUN_001fd9e0(ped) != 0) {
+            CPedHostInfo* hostInfo = ped->GetPedHostInfo();
+            s32 hostIdx = ((s32 (*)(CPedHostInfo*))hostInfo->m_vtable[2])(hostInfo);
+            if (((*(u64*)(*(s32*)(D_00481960 + 8) + hostIdx * 0x40 + 0x28) >> 0x22) & 1) == 0) {
+                CPedHostInfo* hostInfo2 = ped->GetPedHostInfo();
+                hostInfo2->SetPartner(ped, 0, 1);
+                FUN_00201ef0(ped);
+            }
+        }
+    }
+
+    CPed* leader = (CPed*)FUN_0024a430();
+    if (ped->m_nUnk908 != 0) {
+        if (leader->m_nPedState != 0x41 &&
+            leader->m_nPedState != 0x3A &&
+            leader->m_nPedState != 0x39) {
+            if (leader->m_nCurrentCops == 1) {
+                FUN_00174a90(ped, 0x83);
+            } else {
+                s32 copCount = 0;
+                for (u32 i = 0; i < (u32)leader->m_nNumNearPeds; i++) {
+                    CPed* nearPed = leader->m_apNearPeds[i];
+                    if (nearPed->m_nPedType == 6 && nearPed->m_nPedState != 0x3A) {
+                        copCount++;
+                    }
+                }
+                if (copCount < 4) {
+                    FUN_00174a90(ped, 0x86);
+                    if (FUN_00219d50(leader) == 0) {
+                        f32 ldx = leader->m_matrix.pos.x - ped->m_matrix.pos.x;
+                        f32 ldy = leader->m_matrix.pos.y - ped->m_matrix.pos.y;
+                        f32 ldz = leader->m_matrix.pos.z - ped->m_matrix.pos.z;
+                        if (ldx * ldx + ldy * ldy + ldz * ldz < 400.0f) {
+                            FUN_00174a90(leader, 0x87);
+                            if (leader->m_nPedState != 0x10 &&
+                                leader->m_nPedState != 0x16) {
+                                FUN_001f0d68(leader, ped, 0, 0, 0);
+                                FUN_00203a70(leader, 1000);
+                            }
+                        }
+                    }
+                } else {
+                    if ((FUN_00408058() & 0xF) == 1) {
+                        FUN_00174a90(ped, 0x81);
+                    }
+                }
+            }
+        }
+    }
+
+    if (FUN_001fd9e0(ped) != 0) {
+        s32 unk928 = ped->m_nUnk928;
+        if (unk928 >= 0 && (unk928 < 3 || (unk928 >= 4 && unk928 < 7))) {
+            FUN_00325cd8(ped);
+        }
+    } else if (FUN_00219d50(ped) != 0 &&
+               ped->m_pMyVehicle != NULL &&
+               (CPed*)ped->m_pMyVehicle->m_pDriver == ped &&
+               ped->m_pMyVehicle->AutoPilot.m_nCarMission == 0 &&
+               FUN_00212dd0(ped) != 0 &&
+               ped->m_pMyVehicle->m_nVehicleCreatedBy != 2) {
+        FUN_0043b580(ped->m_pMyVehicle);
+        ped->m_pMyVehicle->AutoPilot.m_nCarMission = 1;
+        ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = 0;
+        ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0x11;
+    }
+
+    if (FUN_001fd9e0(ped) != 0 || ped->m_nPedState == 0x37) {
+        FUN_00326e18((s32)ped);
+    }
+
+    s32 state = ped->m_nPedState;
+    if (state == 7) {
+        if (FUN_00218990(ped) == NULL) {
+            FUN_00392f10(ped);
+        } else {
+            FUN_00218af8(ped);
+            FUN_00218400(1.0f, ped);
+            if (FUN_00204c40(ped) != 0) {
+                if (ped->m_objective == 8 &&
+                    ped->m_fUnk904 < 2.5f &&
+                    FUN_0024a430() != 0 &&
+                    (((CPed*)FUN_0024a430())->m_nPedState == 0x41 ||
+                     (ped->m_fUnk904 < 1.3f &&
+                      (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
+                       ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)))) {
+                    FUN_00327478(ped, (CPed*)FUN_0024a430());
+                } else {
+                    FUN_00392f10(ped);
+                }
+            }
+        }
+    } else if (state == 6) {
+        if (((CPed*)FUN_0024a430())->m_nPedState == 0x41) {
+            FUN_00201ef0(ped);
+            FUN_001f0d68(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed, 0, 0, 0);
+            FUN_00203a70(ped, 1000);
+            FUN_003bc8f8(ped);
+        } else {
+            if (((CPed*)FUN_0024a430())->m_pMyVehicle != NULL &&
+                ((CPed*)FUN_0024a430())->m_pMyVehicle->m_nUnk232 == 0) {
+                FUN_00218400(1.3f, ped);
+            }
+            if ((ped->m_nPedFlags0 & 0x80000000000000ULL) == 0 &&
+                FUN_00204c40(ped) != 0) {
+                if (FUN_0024a2d0() == 0 &&
+                    FUN_0024a430() != 0 &&
+                    (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
+                     ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)) {
+                    FUN_00327478(ped, ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed);
+                } else {
+                    CVectorPad pos1;
+                    CVectorPad pos2;
+                    FUN_002189e0(&pos1, ped);
+                    bool nearZ = false;
+                    if (pos1.z < ped->m_matrix.pos.z + 1.5f) {
+                        FUN_002189e0(&pos2, ped);
+                        if (ped->m_matrix.pos.z - 0.3f < pos2.z) {
+                            nearZ = true;
+                        }
+                    }
+                    if (nearZ) {
+                        if (FUN_0024a2d0() != 0) {
+                            if (FUN_003e99d0((CVehicle*)FUN_0024a2d0()) != 0) {
+                                if (((CVehicle*)FUN_0024a2d0())->m_nUnk232 == 0) {
+                                    if (((CVehicle*)FUN_0024a2d0())->m_nUnk354 != 3) {
+                                        FUN_00300368(ped, (CVehicle*)FUN_0024a2d0());
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        FUN_001ef918(ped, 1);
+                    }
+                }
+            }
+        }
+    } else if (state == 1 || state == 0x10) {
+        if (ped->m_objective == 8 &&
+            FUN_0024a430() != 0 &&
+            (((CPed*)FUN_0024a430())->m_nPedState == 0x3D ||
+             ((CPed*)FUN_0024a430())->m_nPedState == 0x3B)) {
+            if (ped->m_fUnk904 < 1.3f) {
+                FUN_00327478(ped, (CPed*)FUN_0024a430());
+            }
+        }
+    }
+
+    if (ped->m_pPointGunAt != NULL) {
+        FUN_00174a90(ped, 0x80);
+    }
+
+    if (ped->m_nCopsState != 0) {
+        bool hidePed = false;
+        if (!ped->GetIsOnScreen()) {
+            hidePed = true;
+            ((void (*)(CPed*))((void**)ped->m_vtable)[0x54 / 4])(ped);
+        } else if ((((u32)(ped->m_nFlags >> 54) + D_004CD124) & 0x1F) == 0x11) {
+            s32 hit = 0;
+            CVectorPad endPos;
+            endPos.x = ped->m_matrix.pos.x;
+            endPos.y = ped->m_matrix.pos.y;
+            endPos.z = ped->m_matrix.pos.z + 0.7f;
+            u8 colPoint[64];
+            u8* camPos = FUN_00377460(&D_006F44D0);
+            FUN_001908c0(camPos, &endPos, colPoint, &hit, 1, 0, 0, 0);
+            if (hit != 0) {
+                hidePed = true;
+                ((void (*)(CPed*))((void**)ped->m_vtable)[0x54 / 4])(ped);
+            }
+        }
+        if (!hidePed) {
+            ped->m_nPedFlags0 |= 0x20010000008ULL;
+            FUN_001d0970(ped, ped->m_pedInObjective);
+        }
+    }
+
+    s32 unk944 = ped->m_nUnk944;
+    if (unk944 < 2 || ped->m_objective != 8) {
+        if (D_004CD110 * 0.01f <= ped->m_fDistanceTravelled) {
+            ped->m_nUnk944 = 0;
+        }
+    } else {
+        CVectorPad testPos;
+        testPos.x = ped->m_matrix.pos.x;
+        testPos.y = ped->m_matrix.pos.y;
+        testPos.z = ped->m_matrix.pos.z + 0.65f;
+        if (FUN_00197908(0.35f, &testPos, ped, 1, 0, 0, 0, 0, 0) == 0) {
+            ped->m_nUnk944 = 0;
+            if (FUN_002cea70(&ped->m_Weapons[ped->m_nActiveWeaponSlot]) != 0) {
+                for (s32 i = 3; i < 7; i++) {
+                    if (ped->m_Weapons[i].m_eWeaponType != 0) {
+                        FUN_00200168(ped);
+                        break;
+                    }
+                }
+                FUN_001ef918(ped, 1);
+                ped->m_nPedFlags0 |= 0x10000000ULL;
+            }
+        } else {
+            ped->m_nUnk944 = 0;
+            ped->m_nCopsState = 1;
+            FUN_003271e8(ped);
+            FUN_003bb4e0(ped, 0);
+            if (FUN_00219d50(ped) == 0) {
+                s64 r = FUN_00443bc8(FUN_00408058(), 8);
+                FUN_00206568(ped, (s8)((r << 1) >> 32));
+            } else {
+                if ((CPed*)ped->m_pMyVehicle->m_pDriver == ped) {
+                    FUN_00219340(ped, 0x37);
+                }
+                FUN_0043b580(ped->m_pMyVehicle);
+                ped->m_pMyVehicle->AutoPilot.m_nCarMission = 1;
+                ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = 0;
+                ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0x11;
+            }
+            ped->m_nUnk93C = D_004CD104 + 30000;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00324fc8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00325CD4);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
 

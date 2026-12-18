@@ -177,7 +177,10 @@ public:
     u8 m_pad78B;                // 0x78B
     s16 m_nWeaponSkill;         // 0x78C..0x78D
     u8 m_nWeaponAccuracy;       // 0x78E
-    u8 m_pad78F[0x810 - 0x78F]; // 0x78F..0x80F
+    u8 m_pad78F[0x794 - 0x78F]; // 0x78F..0x793
+    f32 m_fTargetMoveSpeedX;    // 0x794..0x797
+    f32 m_fTargetMoveSpeedY;    // 0x798..0x79B
+    u8 m_pad79C[0x810 - 0x79C]; // 0x79C..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
     u8 m_pad814[0x08];          // 0x814..0x81B
     u32 m_nPedStateTimer;       // 0x81C..0x81F
@@ -211,7 +214,7 @@ public:
     s32 CharCreatedBy;          // 0x8F4..0x8F7
     u8 m_pad8F8[8];             // 0x8F8..0x8FF
     s32 m_nUnk900;              // 0x900..0x903
-    s32 m_nUnk904;              // 0x904..0x907
+    f32 m_fUnk904;              // 0x904..0x907
     s32 m_nUnk908;              // 0x908..0x90B
     s32 m_nUnk90C;              // 0x90C..0x90F
     s32 m_nUnk910;              // 0x910..0x913
