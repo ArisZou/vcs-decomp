@@ -6,6 +6,7 @@
 #include "CModelInfo.h"
 #include "CTimer.h"
 #include "CCamera.h"
+#include "CCollision.h"
 #include "CPool.h"
 
 struct WaterNode {
@@ -304,6 +305,15 @@ extern "C" {
     extern f32 D_007490D0[];
     extern f32 D_007490F0[];
     extern WaterNode D_007477B0[];
+    extern f32 D_00487488;
+    extern f32 D_00488EB8;
+    extern f32 D_00488EBC;
+    extern f32 D_00488EC0;
+    extern f32 D_00488EC4;
+    extern void* D_0048F3D0;
+    extern CEntity* D_004CD184;
+    extern void* D_0051E490;
+    extern CColPoint D_004E52B0;
 
     void* FUN_001b50b0(void*);
     void* FUN_0018f440(void*);
@@ -371,6 +381,16 @@ extern "C" {
     void func_0036DB70(void*, s32);
     void func_0036EDE0(void*, u8*);
     void* func_0036EF28(void*, s32);
+    f32 FUN_0018f448(void*);
+    void FUN_0018f3b0(f32, void*);
+    s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
+                     s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    s32 FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_002af658(void*);
+    void FUN_00470fa8(void);
+    f32 FUN_0044a3c0(f32);
+    f32 FUN_0044a648(f32, f32);
+    f32 FUN_0044aa28(f32, f32);
     void FUN_0046d4a8(void);
     void FUN_0046d4f8(void);
     void FUN_0047bf98(void*, s32);
@@ -2686,7 +2706,125 @@ extern "C" void FUN_00371a68(f32* param_1) {
 
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// CCamera::AvoidTheGeometry (logic-verified against SLUS_215.90)
+extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
+                             const CVectorPad* TargetPos, CVectorPad* NewSource) {
+    CVectorPad vDist = *TargetPos - *Source;
+    cam->m_vecClearGeometryVec = CVectorPad(0.0f, 0.0f, 0.0f);
+
+    f32 fDist = vDist.Magnitude();
+    f32 fDistOnGround = vDist.Magnitude2D();
+
+    f32 Beta;
+    if (vDist.x == 0.0f && vDist.y == 0.0f) {
+        Beta = FUN_0044a648(cam->m_matrix.up.y, cam->m_matrix.up.x);
+    } else {
+        Beta = FUN_0044a648(vDist.y, vDist.x);
+    }
+    if (Beta < 0.0f) {
+        Beta += 6.2831855f;
+    }
+
+    f32 Alpha = 0.0f;
+    if (fDistOnGround != 0.0f || vDist.z != 0.0f) {
+        Alpha = FUN_0044a648(vDist.z, fDistOnGround);
+        if (Alpha < 0.0f) {
+            Alpha += 6.2831855f;
+        }
+    }
+
+    f32 cosBeta = FUN_0044a0e0(Beta);
+    f32 cosAlpha = FUN_0044a0e0(Alpha);
+    f32 frontX = cosBeta * cosAlpha;
+    f32 sinBeta = FUN_0044a2d0(Beta);
+    f32 cosAlpha2 = FUN_0044a0e0(Alpha);
+    f32 frontY = sinBeta * cosAlpha2;
+    f32 frontZ = FUN_0044a2d0(Alpha);
+
+    CVectorPad Front(frontX, frontY, frontZ);
+    *NewSource = *TargetPos - Front * fDist;
+    Front.Normalise();
+
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    D_004CD184 = static_cast<CEntity*>(cam->m_pTargetEntity);
+    if (FUN_001908c0(TargetPos, NewSource, &colPoint, &hitEntity,
+                     1, 0, 0, 1, 0, 0, 1, 0, 0) != 0) {
+        *NewSource = colPoint.m_vecPosition;
+    }
+    D_004CD184 = NULL;
+
+    f32 targetDist = (*TargetPos - *NewSource).Magnitude();
+    if (FUN_0024a430() != NULL) {
+        f32 d = targetDist - 0.5f;
+        f32 nearClip = FUN_0018f448(D_0051E490);
+        if (d < nearClip) {
+            FUN_0018f3b0(d < 0.15f ? 0.15f : d, D_0051E490);
+        }
+    }
+
+    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+    if (D_0048F3D0 == NULL) {
+        FUN_00470fa8();
+    }
+    FUN_002af658(D_0048F3D0);
+    f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * D_00487488);
+    f32 near = FUN_0018f448(D_0051E490);
+    f32 radius = near * viewPlaneWidth;
+    CVectorPad center = *NewSource + Front * near;
+
+    if (FUN_00197908(radius, &center, NULL, 1, 0, 0, 1, 0, 1) != 0) {
+        CVectorPad camToCol = D_004E52B0.m_vecPosition - *NewSource;
+        CVectorPad centerToCol = D_004E52B0.m_vecPosition - center;
+        f32 frontDist = DotProduct(camToCol, Front);
+
+        if (frontDist > 0.15f && frontDist < 0.9f) {
+            f32 nearClip2 = FUN_0018f448(D_0051E490);
+            if (frontDist < nearClip2) {
+                FUN_0018f3b0(frontDist, D_0051E490);
+            }
+        } else if (frontDist < 0.15f) {
+            FUN_0018f3b0(0.15f, D_0051E490);
+        }
+
+        f32 colDepth = radius - centerToCol.Magnitude();
+        centerToCol.Normalise();
+
+        CVectorPad Normal = D_004E52B0.m_vecNormal;
+        Normal.Normalise();
+        if (DotProduct(Normal, centerToCol * -1.0f) < 0.0f) {
+            Normal *= -1.0f;
+        }
+        f32 distToMove = DotProduct(centerToCol * -colDepth, Normal);
+        cam->m_vecClearGeometryVec = Normal * distToMove;
+
+        CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
+        if (target != NULL && target->IsPed() && FUN_0018f448(D_0051E490) < 0.3f) {
+            f32 dir = DotProduct(Normal, target->m_matrix.up);
+            if (dir < 0.0f) {
+                if (cam->m_fAvoidTheGeometryProbsTimer < 0.0f) {
+                    cam->m_fAvoidTheGeometryProbsTimer = 0.0f;
+                }
+                cam->m_fAvoidTheGeometryProbsTimer += CTimer::ms_fTimeStep;
+            } else if (dir > 0.5f) {
+                if (cam->m_fAvoidTheGeometryProbsTimer > 0.0f) {
+                    cam->m_fAvoidTheGeometryProbsTimer = 0.0f;
+                }
+                cam->m_fAvoidTheGeometryProbsTimer -= CTimer::ms_fTimeStep;
+            }
+        }
+    }
+
+    f32 damp = FUN_0044aa28(D_00488EC0, CTimer::ms_fTimeStep);
+    cam->m_fAvoidTheGeometryProbsTimer *= damp;
+    FUN_00371938(1.0f, 0.2f, 0.05f, &D_00488EB8, &D_00488EBC, 0);
+    cam->m_vecClearGeometryVec = cam->m_vecClearGeometryVec * D_00488EB8;
+    cam->m_bMoveCamToAvoidGeom = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371a98);
+#endif
 
 extern "C" bool FUN_00372440(u32 param) {
     return param == 0xAD;
