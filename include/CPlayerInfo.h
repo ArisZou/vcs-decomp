@@ -54,7 +54,10 @@ public:
     s32 m_nTimeNotFullyOnGround;                // 0x108
     s32 m_nTimeSpentOnWheelie;                  // 0x10C
     f32 m_nDistanceTravelledOnWheelie;          // 0x110
-    s32 m_nTimeSpentOnStoppie;                  // 0x114
+    union {
+        s32 m_nTimeSpentOnStoppie;              // 0x114
+        s32 m_nTimeOnTwoWheels;                 // 0x114 (used by CAutomobile::ProcessControl balance tweak)
+    };
     f32 m_nDistanceTravelledOnStoppie;          // 0x118
     s32 m_nCancelWheelStuntTimer;               // 0x11C
     s32 m_nLastTimeCarSpentOnTwoWheels;         // 0x120

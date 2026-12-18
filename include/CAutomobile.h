@@ -263,17 +263,24 @@ public:
         struct {
             u64 m_nFlags260Pad0_39 : 40;
             u64 m_bIsLawEnforcer : 1; // 0x260 bit 40
-            u64 m_nFlags260Pad41_44 : 4;
+            u64 m_bIsAmbulanceOnDuty : 1; // 0x260 bit 41
+            u64 m_bIsFireTruckOnDuty : 1; // 0x260 bit 42
+            u64 m_bIsLocked : 1;     // 0x260 bit 43
+            u64 m_bEngineOn : 1;     // 0x260 bit 44
             u64 m_bUnk45 : 1;        // 0x260 bit 45 (handbrake)
-            u64 m_nFlags260Pad46_47 : 2;
+            u64 m_bLightsOn : 1;     // 0x260 bit 46
+            u64 m_bFreebies : 1;     // 0x260 bit 47
             u64 m_bIsVan : 1;        // 0x260 bit 48
             u64 m_bIsBus : 1;        // 0x260 bit 49
             u64 m_bIsBig : 1;        // 0x260 bit 50
             u64 m_bLowVehicle : 1;   // 0x260 bit 51
             u64 m_bComedyControls : 1; // 0x260 bit 52
-            u64 m_nFlags260Pad53_55 : 3;
+            u64 m_bWarnedPeds : 1;   // 0x260 bit 53
+            u64 m_nFlags260Pad54_55 : 2;
             u64 m_bTakeLessDamage : 1; // 0x260 bit 56
-            u64 m_nFlags260Pad57_61 : 5;
+            u64 m_nFlags260Pad57_59 : 3;
+            u64 m_bIsBeingCarJacked : 1; // 0x260 bit 60
+            u64 m_nFlags260Pad61 : 1;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
             u64 m_bUsingSpecialColModel : 1; // 0x260 bit 63
         };
@@ -289,14 +296,22 @@ public:
         struct {
             u64 m_nFlags268Pad0_3 : 4;
             u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
-            u64 m_nFlags268Pad5_17 : 13;
+            u64 m_nFlags268Pad5_8 : 4;
+            u64 m_bAudioChangingGear : 1; // 0x268 bit 9
+            u64 m_nFlags268Pad10_12 : 3;
+            u64 m_bRestingOnPhysical : 1; // 0x268 bit 13
+            u64 m_bParking : 1;      // 0x268 bit 14
+            u64 m_bCanPark : 1;      // 0x268 bit 15
+            u64 m_nFlags268Pad16_17 : 2;
             u64 m_bMoreResistantToDamage : 1; // 0x268 bit 18
-            u64 m_nFlags268Pad19_63 : 45;
+            u64 m_nFlags268Pad19_20 : 2;
+            u64 m_bSirenOrAlarm : 1;  // 0x268 bit 21
+            u64 m_nFlags268Pad22_63 : 42;
         };
     };
     u8 m_pad270[3];                 // 0x270..0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
-    u8 m_pad274[4];                 // 0x274..0x277
+    f32 m_fWheelSpin;               // 0x274..0x277
     f32 m_fMaxHealth;               // 0x278..0x27B
     union {
         f32 m_fUnk27C;              // 0x27C..0x27F
@@ -343,7 +358,10 @@ public:
         u32 m_nUnk35C;              // 0x35C..0x35F
         u32 m_bSuperBrake;          // 0x35C..0x35F
     };
-    u8 m_pad360[0x24];              // 0x360..0x383
+    u32 m_nUnk360;                  // 0x360..0x363
+    u8 m_pad364[0x0C];              // 0x364..0x36F
+    CVectorPad m_vecUnk370;         // 0x370..0x37F
+    u8 m_pad380[0x04];              // 0x380..0x383
     void* m_pDriver;                // 0x384
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
@@ -375,24 +393,43 @@ public:
     f32 m_fUnk6A0;                  // 0x6A0
     f32 m_fUnk6A4;                  // 0x6A4
     f32 m_fUnk6A8;                  // 0x6A8
-    f32 m_aWheelRot[4];             // 0x6AC..0x6BB
+    union {
+        f32 m_aWheelRot[4];            // 0x6AC..0x6BB
+        s32 m_aWheelSkidmarkType[4];   // 0x6AC..0x6BB
+    };
     union {
         f32 m_aWheelSpeed[4];          // 0x6BC..0x6CB
         s32 m_aWheelSkidmarkBloody[4]; // 0x6BC..0x6CB
     };
-    u8 m_pad6CC[0x10];              // 0x6CC..0x6DB
-    f32 m_aWheelSkid[4];            // 0x6DC..0x6EB
+    union {
+        u8 m_pad6CC[0x10];             // 0x6CC..0x6DB
+        s32 m_aWheelSkidmarkUnk[4];    // 0x6CC..0x6DB
+    };
+    union {
+        f32 m_aWheelSkid[4];           // 0x6DC..0x6EB
+        f32 m_aWheelRotation[4];       // 0x6DC..0x6EB
+    };
     f32 m_aWheelPosition[4];        // 0x6EC..0x6FB
     f32 m_aWheelSkidUnk[3];         // 0x6FC..0x707
     union {
         u64 m_nAutomobileFlags;     // 0x708..0x70F
         struct {
-            u64 m_nAutomobileFlagsPad0_45 : 46;
+            u64 m_nAutomobileFlagsPad0_39 : 40;
+            u64 m_nBombType : 3;    // 0x708 bits 40..42
+            u64 m_bTaxiLight : 1;   // 0x708 bit 43
+            u64 m_bDriverLastFrame : 1; // 0x708 bit 44
+            u64 m_nAutomobileFlagsPad45 : 1;
             u64 m_bNotDamagedUpsideDown : 1; // 0x708 bit 46
-            u64 m_nAutomobileFlagsPad47_63 : 17;
+            u64 m_nAutomobileFlagsPad47 : 1;
+            u64 m_bStuckInSand : 1; // 0x708 bit 48
+            u64 m_bHeliDestroyed : 1; // 0x708 bit 49
+            u64 m_nAutomobileFlagsPad50_63 : 14;
         };
     };
-    u32 m_nUnk710;                  // 0x710
+    union {
+        u32 m_nUnk710;              // 0x710
+        void* m_pBombRigger;        // 0x710
+    };
     union {
         u16 m_nUnk714;              // 0x714
         u16 m_doingBurnout;         // 0x714
@@ -440,9 +477,9 @@ public:
     u8 m_pad7F1[3];                 // 0x7F1..0x7F3
     u32 m_nUnk7F4;                  // 0x7F4
     u8 m_pad7F8[4];                 // 0x7F8..0x7FB
-    u8 m_nUnk7FC;                   // 0x7FC
-    u8 m_nUnk7FD;                   // 0x7FD
-    u8 m_nUnk7FE;                   // 0x7FE
+    union { u8 m_nUnk7FC; u8 m_nWheelsOnGround; };       // 0x7FC
+    union { u8 m_nUnk7FD; u8 m_nDriveWheelsOnGround; };  // 0x7FD
+    union { u8 m_nUnk7FE; u8 m_nDriveWheelsOnGroundPrev; }; // 0x7FE
     u8 m_pad7FF;                    // 0x7FF
     u32 m_nUnk800;                  // 0x800
     u32 m_aUnk804[4];               // 0x804..0x813
@@ -480,6 +517,7 @@ public:
     void VehicleDamage(f32 impulse, u16 damagedPiece) __asm__("FUN_00136c10");
     void ProcessAutoBusDoors(void);
     void ProcessBuoyancy(void) __asm__("FUN_00138b68");
+    void ProcessControl(void) __asm__("FUN_0013a0a0");
     void Render(void);
     void PlaceOnRoadProperly(void);
     void PopBoot(void);
