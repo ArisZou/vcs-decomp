@@ -86,6 +86,17 @@ extern "C" {
     extern s16 D_0048A4AC;
     extern s16 D_0048A4AE;
     extern char D_004C2D68[];
+    extern char D_004C2DB0[];
+    extern char D_004C2DB8[];
+    extern char D_004C2DC8[];
+    extern char D_004C2DD8[];
+    extern char D_004C2DE8[];
+    extern char D_004C2DF8[];
+    extern char D_004C2E08[];
+    extern char D_004C2E18[];
+    extern char D_004C2E20[];
+    extern char D_004C2E68[];
+    extern char D_004C2E98[];
     extern char D_004C2F50[];
     extern char D_004C2F58[];
     extern u32 D_0048F048;
@@ -107,6 +118,13 @@ extern "C" {
     extern f32 D_004C32E4;
 
     s32 FUN_001791a8(s32 fd, void* buf, s32 size);
+    void FUN_001790f0(const char* dir);
+    s32 FUN_00179188(const char* path, const char* mode);
+    void FUN_001791d8(s32 fd, s32 offset, s32 whence);
+    void FUN_00179208(s32 fd);
+    void FUN_002f4ca8(void);
+    void FUN_002f4cc0(void);
+    void* FUN_004769a0(void);
     void FUN_001a76f8(u16* dst, const u16* src);
     void FUN_001ce8e0(void* p, s32 n);
     s32 FUN_00224e48(u32 a, s32 b);
@@ -149,6 +167,7 @@ extern "C" {
     s32 FUN_0045d41c(const char* a, const char* b);
     char* FUN_0045d568(char* dst, const char* src);
     s32 FUN_0045d680(const char* s);
+    s32 FUN_0045d980(const char* a, const char* b, u32 n);
     void FUN_0045f378(char* dst, const char* fmt, ...);
     s32 FUN_00461b00(const char* s, const char* sub);
     void FUN_0046fcf0(void* p, u32 size);
@@ -398,7 +417,112 @@ void FUN_003fad88(CText* self, char* outName) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+void FUN_003fadb0(CText* self, const char* missionTableName) {
+    char msg[112];
+    char filename[32];
+    char tableCheck[8];
+    u8 dummy;
+    s32 offset;
+    u16 i;
+    bool found = false;
+    bool tkeyLoaded = false;
+    bool tdatLoaded = false;
+
+    FUN_003b1070();
+    FUN_003fa298(&self->mission_keyArray);
+    FUN_003fa558(&self->mission_data);
+    self->bIsMissionTextLoaded = 0;
+    for (i = 0; i < 8; i++) {
+        self->szMissionTableName[i] = 0;
+    }
+
+    u16 missionTableId = 0;
+    if (self->MissionTextOffsets.size != 0) {
+        do {
+            if (FUN_0045d41c(self->MissionTextOffsets.data[missionTableId].szMissionName,
+                             missionTableName) == 0) {
+                found = true;
+            } else {
+                missionTableId++;
+            }
+        } while (missionTableId < self->MissionTextOffsets.size && !found);
+    }
+
+    FUN_0045f378(msg, D_004C2E68, missionTableName);
+    if (!found) {
+        return;
+    }
+
+    FUN_001790f0(D_004C2DB0);
+    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    switch (language) {
+    case 0:
+        FUN_0045f378(filename, D_004C2DB8);
+        break;
+    case 1:
+        FUN_0045f378(filename, D_004C2DC8);
+        break;
+    case 2:
+        FUN_0045f378(filename, D_004C2DD8);
+        break;
+    case 3:
+        FUN_0045f378(filename, D_004C2DE8);
+        break;
+    case 4:
+        FUN_0045f378(filename, D_004C2DF8);
+        break;
+    default:
+        break;
+    }
+
+    FUN_002f4ca8();
+    u32 fileOffset = self->MissionTextOffsets.data[(s16)missionTableId].offset;
+    s32 file = FUN_00179188(filename, D_004C2E08);
+    FUN_001791d8(file, fileOffset, 0);
+    offset = 0;
+    for (i = 0; i < 8; i++) {
+        FUN_001791a8(file, &tableCheck[i], 1);
+        offset++;
+    }
+    if (FUN_0045d980(tableCheck, missionTableName, 8) != 0) {
+        FUN_0045f378(msg, D_004C2E98, missionTableName);
+    }
+
+    do {
+        ChunkHeader header;
+        FUN_003fa8e0(self, &header, file, &offset);
+        if (header.size != 0) {
+            if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
+                FUN_003fa1e8(&self->mission_keyArray, (u32)header.size, file, &offset);
+                tkeyLoaded = true;
+            } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
+                FUN_003fa4b8(&self->mission_data, (u32)header.size, file, &offset);
+                tdatLoaded = true;
+            } else {
+                u32 skip = (u32)header.size;
+                u32 j = 0;
+                if (skip != 0) {
+                    do {
+                        FUN_001791a8(file, &dummy, 1);
+                        j++;
+                        offset++;
+                    } while (j < skip);
+                }
+            }
+        }
+    } while (!tkeyLoaded || !tdatLoaded);
+
+    FUN_003fa2d8(&self->mission_keyArray, (u32)self->mission_data.chars);
+    FUN_00179208(file);
+    FUN_002f4cc0();
+    FUN_001790f0(D_004C2D68);
+    FUN_0045d568(self->szMissionTableName, missionTableName);
+    self->bIsMissionTextLoaded = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fadb0);
+#endif
 
 void FUN_003fb130(CText* self) {
     self->bIsLoaded = 0;
@@ -739,7 +863,79 @@ s32 FUN_003fd528(f32 scale, CVectorPad* pos) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd528);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_003fd650(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
+    if (D_004CD670 == 0) {
+        return 0;
+    }
+
+    CVectorPad screen;
+    f32 scaleX;
+    f32 scaleY;
+    if (FUN_003fb610(pos, &screen, &scaleX, &scaleY) == 0) {
+        return 0;
+    }
+
+    f32 radius = CVectorSqrt(dx * dx + dy * dy + dz * dz) * 0.25f;
+    f32 maxScale = scaleX < scaleY ? scaleY : scaleX;
+    f32 extent = maxScale * radius;
+    f32 margin = radius * 0.85f;
+
+    f32 halfX = dx * 0.5f;
+    f32 halfY = dy * 0.5f;
+    f32 halfZ = dz * 0.5f;
+    CVectorPad plus(pos->x + halfX, pos->y + halfY, pos->z + halfZ);
+    CVectorPad minus(pos->x - halfX, pos->y - halfY, pos->z - halfZ);
+
+    for (s32 i = 0; i < D_004CD670; i++) {
+        CLineListEntry* entry = &D_0074B8E8[i];
+        if (entry->distance < screen.z - margin) {
+            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, extent) != 0) {
+                return 1;
+            }
+            if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) != 0) {
+                bool occluded = false;
+                CVectorPad test = minus;
+                if (FUN_003fb778(&test, &screen) != 0) {
+                    if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                        occluded = true;
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(plus.x, plus.y, minus.z);
+                    if (FUN_003fb778(&test, &screen) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(plus.x, minus.y, plus.z);
+                    if (FUN_003fb778(&test, &screen) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    test = CVectorPad(minus.x, plus.y, plus.z);
+                    if (FUN_003fb610(&test, &screen, &scaleX, &scaleY) != 0) {
+                        if (FUN_003fcf80(&entry->lines, screen.x, screen.y, 0.0f) == 0) {
+                            occluded = true;
+                        }
+                    }
+                }
+                if (!occluded) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd650);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_003fd978(s32 a, s32 b) {
@@ -1486,11 +1682,205 @@ s32 FUN_003ff348(CPedAttractor* self, CPed* pPed) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ff348);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_003ff608(CPedAttractor* self, CPed* pPed) {
+    CPedAttractorQueue* waiting = &self->m_waitingQueue;
+    s32 count = (s32)(waiting->m_end - waiting->m_begin);
+    s32 found = -1;
+    if (count > 0) {
+        if (waiting->m_begin[0] == pPed) {
+            found = 0;
+        } else {
+            for (s32 i = 1; i < count; i++) {
+                if (waiting->m_begin[i] == pPed) {
+                    found = i;
+                    break;
+                }
+            }
+        }
+    }
+    if (found < 0) {
+        return 0;
+    }
+
+    for (s32 idx = found + 1; idx < count; idx++) {
+        s32 slot = idx - 1;
+        CPed* pending = waiting->m_begin[idx];
+        CVectorPad pos;
+        f32 heading;
+        f32 time;
+        ((void (*)(CPedAttractor*, s32, CVectorPad*))self->m_vtable[7])(self, slot, &pos);
+        ((void (*)(CPedAttractor*, s32, f32*))self->m_vtable[8])(self, slot, &heading);
+        FUN_003fee20((u32)self, slot, 1, &time);
+        FUN_00213658(pending, self, &pos, slot, heading, time);
+    }
+
+    pPed->m_attractor = NULL;
+    pPed->m_positionInQueue = -1;
+    pPed->bHasAlreadyUsedAttractor = true;
+
+    bool isUsing = false;
+    switch (self->m_pEffect->pedattr.type) {
+    case ATTRACTOR_ATM:
+        isUsing = (pPed->m_objective == 0x28);
+        break;
+    case ATTRACTOR_SEAT:
+        isUsing = (pPed->m_objective == 0x27);
+        break;
+    case ATTRACTOR_STOP:
+        isUsing = (pPed->m_objective == 0x2b || pPed->m_objective == 0x34 || pPed->m_objective == 1);
+        break;
+    case ATTRACTOR_PIZZA:
+        isUsing = (pPed->m_objective == 0x2c || pPed->m_objective == 1);
+        break;
+    case ATTRACTOR_SHELTER:
+        isUsing = (pPed->m_objective == 0x2d || pPed->m_objective == 0x30);
+        break;
+    case ATTRACTOR_ICECREAM:
+        isUsing = (pPed->m_objective == 0x35 || pPed->m_objective == 0x36);
+        break;
+    default:
+        break;
+    }
+
+    if (isUsing) {
+        FUN_003bb4e0(pPed, 0);
+        if (found == 0) {
+            s8 heading = (s8)FUN_00369258(self->m_vecQueueDir.x, self->m_vecQueueDir.y);
+            FUN_00206568(pPed, heading);
+        } else if (found == count - 1) {
+            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+            FUN_00206568(pPed, heading);
+        } else {
+            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x);
+            FUN_00206568(pPed, heading);
+        }
+        ((void (*)(CPedAttractor*, CPed*))self->m_vtable[5])(self, pPed);
+    } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
+        s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+        FUN_00206568(pPed, heading);
+    }
+
+    CPed** it = &waiting->m_begin[found];
+    CPed** next = it + 1;
+    if (next != waiting->m_end) {
+        FUN_0045cebc(it, next, (u8*)waiting->m_end - (u8*)next);
+    }
+    waiting->m_end--;
+
+    CPedAttractorQueue* approaching = &self->m_approachingQueue;
+    s32 numApproaching = (s32)(approaching->m_end - approaching->m_begin);
+    for (s32 i = 0; i < numApproaching; i++) {
+        CPed* pending = approaching->m_begin[i];
+        s32 slot = FUN_003fe700((u32)self);
+        CVectorPad pos;
+        f32 heading;
+        f32 time;
+        ((void (*)(CPedAttractor*, s32, CVectorPad*))self->m_vtable[7])(self, slot, &pos);
+        ((void (*)(CPedAttractor*, s32, f32*))self->m_vtable[8])(self, slot, &heading);
+        FUN_003fee20((u32)self, slot, 0, &time);
+        FUN_00213658(pending, self, &pos, slot, heading, time);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ff608);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FF9F8);
 
+#ifdef NON_MATCHING
+s32 FUN_003ffa00(CPedAttractor* self, CPed* pPed) {
+    CPedAttractorQueue* waiting = &self->m_waitingQueue;
+    s32 count = (s32)(waiting->m_end - waiting->m_begin);
+    s32 found = -1;
+    if (count > 0) {
+        if (waiting->m_begin[0] == pPed) {
+            found = 0;
+        } else {
+            for (s32 i = 1; i < count; i++) {
+                if (waiting->m_begin[i] == pPed) {
+                    found = i;
+                    break;
+                }
+            }
+        }
+    }
+    if (found < 0) {
+        return 0;
+    }
+
+    pPed->m_attractor = NULL;
+    pPed->m_positionInQueue = -1;
+    pPed->bHasAlreadyUsedAttractor = true;
+
+    bool isUsing = false;
+    switch (self->m_pEffect->pedattr.type) {
+    case ATTRACTOR_ATM:
+        isUsing = (pPed->m_objective == 0x28);
+        break;
+    case ATTRACTOR_SEAT:
+        isUsing = (pPed->m_objective == 0x27);
+        break;
+    case ATTRACTOR_STOP:
+        isUsing = (pPed->m_objective == 0x2b || pPed->m_objective == 0x34 || pPed->m_objective == 1);
+        break;
+    case ATTRACTOR_PIZZA:
+        isUsing = (pPed->m_objective == 0x2c || pPed->m_objective == 1);
+        break;
+    case ATTRACTOR_SHELTER:
+        isUsing = (pPed->m_objective == 0x2d || pPed->m_objective == 0x30);
+        break;
+    case ATTRACTOR_ICECREAM:
+        isUsing = (pPed->m_objective == 0x35 || pPed->m_objective == 0x36);
+        break;
+    default:
+        break;
+    }
+
+    if (isUsing) {
+        FUN_003bb4e0(pPed, 0);
+        if (found == 0) {
+            s8 heading = (s8)FUN_00369258(self->m_vecQueueDir.x, self->m_vecQueueDir.y);
+            FUN_00206568(pPed, heading);
+        } else if (found == count - 1) {
+            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+            FUN_00206568(pPed, heading);
+        } else {
+            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.y, -self->m_vecQueueDir.x);
+            FUN_00206568(pPed, heading);
+        }
+        ((void (*)(CPedAttractor*, CPed*))self->m_vtable[5])(self, pPed);
+    } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
+        s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+        FUN_00206568(pPed, heading);
+    }
+
+    CPed** it = &waiting->m_begin[found];
+    CPed** next = it + 1;
+    if (next != waiting->m_end) {
+        FUN_0045cebc(it, next, (u8*)waiting->m_end - (u8*)next);
+    }
+    waiting->m_end--;
+
+    CPedAttractorQueue* approaching = &self->m_approachingQueue;
+    s32 numApproaching = (s32)(approaching->m_end - approaching->m_begin);
+    for (s32 i = 0; i < numApproaching; i++) {
+        CPed* pending = approaching->m_begin[i];
+        s32 slot = FUN_003fe700((u32)self);
+        CVectorPad pos;
+        f32 heading;
+        f32 time;
+        ((void (*)(CPedAttractor*, s32, CVectorPad*))self->m_vtable[7])(self, slot, &pos);
+        ((void (*)(CPedAttractor*, s32, f32*))self->m_vtable[8])(self, slot, &heading);
+        FUN_003fee20((u32)self, slot, 0, &time);
+        FUN_00213658(pending, self, &pos, slot, heading, time);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ffa00);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FFD38);
 
