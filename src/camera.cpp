@@ -85,7 +85,7 @@ void FUN_001ccf20(void*);
 void FUN_0021c270(void);
 void FUN_0021dbf0(void*);
 void* FUN_0021df78(s32);
-void* FUN_0024a2d0(void);
+CVehicle* FUN_0024a2d0(void);
 void* FUN_0024a430(void);
 void FUN_002653e0(f32);
 f32 FUN_002717f8(f32, f32);
@@ -138,12 +138,12 @@ s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c
 void FUN_0024a150(CVectorPad* outPos);
 CVectorPad* FUN_0024a238(void);
 void FUN_0037c478(f32 val, CCamera* cam);
-s32 FUN_00383028(u8* subCam, s32 flag);
-s32 FUN_00383ca8(u8* subCam, s32 flag);
-s32 FUN_003846c8(u8* subCam, s32 flag);
-s32 FUN_00385b10(u8* subCam, s32 flag);
-s32 FUN_003861d8(u8* subCam, s32 flag);
-s32 FUN_003868c0(u8* subCam, s32 flag);
+s32 FUN_00383028(CCam* subCam, s32 flag);
+s32 FUN_00383ca8(CCam* subCam, s32 flag);
+s32 FUN_003846c8(CCam* subCam, s32 flag);
+s32 FUN_00385b10(CCam* subCam, s32 flag);
+s32 FUN_003861d8(CCam* subCam, s32 flag);
+s32 FUN_003868c0(CCam* subCam, s32 flag);
 s32 FUN_003c4318(CEntity* ent);
 
 #ifdef NON_MATCHING
@@ -584,8 +584,10 @@ INCLUDE_ASM("asm/nonmatchings/camera", FUN_003775d0);
 #endif
 
 #ifdef NON_MATCHING
+} // extern "C"
+
 static inline bool IsPlayerBoatWithoutSkimmer(const CCamera* cam) {
-    CVehicle* veh = static_cast<CVehicle*>(FUN_0024a2d0());
+    CVehicle* veh = FUN_0024a2d0();
     if (veh == NULL) {
         return false;
     }
@@ -598,294 +600,256 @@ static inline bool IsPlayerBoatWithoutSkimmer(const CCamera* cam) {
     return false;
 }
 
-static inline s32 CheckCamLosAndAway(CCamera* cam, f32 maxDistSq) {
-    CVectorPad p1;
-    FUN_0024a150(&p1);
-    if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-        return 1;
+static inline bool IsFixedModeLosClear(const CCamera* cam) {
+    CVectorPad playerPos;
+    FUN_0024a150(&playerPos);
+    return FUN_0018fc88(&playerPos, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0) != 0;
+}
+
+static inline bool IsTargetLosClear(const CCamera* cam) {
+    CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
+    return FUN_0018fc88(&target->m_matrix.pos, &cam->Cams[cam->ActiveCam].Source,
+                        1, 0, 0, 0, 0, 0) != 0;
+}
+
+static inline void GetPlayerOffsetFromFixedCam(const CCamera* cam, CVectorPad& diff) {
+    CVectorPad playerPos;
+    FUN_0024a150(&playerPos);
+    diff.x = playerPos.x - cam->m_vecFixedModeSource.x;
+    diff.y = playerPos.y - cam->m_vecFixedModeSource.y;
+    diff.z = playerPos.z - cam->m_vecFixedModeSource.z;
+}
+
+static inline bool IsPlayerMovingAwayFrom(const CVectorPad& diff) {
+    CVectorPad* spd = FUN_0024a238();
+    return (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z) > 0.0f;
+}
+
+static inline bool CheckCamLosAndAway(const CCamera* cam, f32 maxDistSq) {
+    if (!IsFixedModeLosClear(cam)) {
+        return true;
     }
-    CVectorPad p2;
-    FUN_0024a150(&p2);
-    CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                    p2.y - cam->m_vecFixedModeSource.y,
-                    p2.z - cam->m_vecFixedModeSource.z);
+    CVectorPad diff;
+    GetPlayerOffsetFromFixedCam(cam, diff);
     f32 distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-    if (distSq > maxDistSq) {
-        CVectorPad* spd = FUN_0024a238();
-        if (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z > 0.0f) {
-            return 1;
-        }
+    if (distSq > maxDistSq && IsPlayerMovingAwayFrom(diff)) {
+        return true;
     }
-    return 0;
+    return false;
 }
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only; covers FUN_00377938 + func_0037799C)
-s32 FUN_00377938(CCamera* cam, s32 camMode, u32 startTime) {
-    if (camMode < 0) {
-        return 1;
+bool CCamera::IsItTimeForNewcam(s32 obbeMode, u32 startTime) {
+    if (obbeMode < 0) {
+        return true;
     }
-    if ((u32)camMode >= 0x1E) {
-        return 0;
+    if ((u32)obbeMode >= 0x1E) { // OBBE_INVALID
+        return false;
     }
 
-    switch (camMode) {
-    case 0: {
-        CEntity* veh = (CEntity*)FUN_0024a2d0();
+    switch (obbeMode) {
+    case 0: { // OBBE_WHEEL
+        CVehicle* veh = FUN_0024a2d0();
         if (veh == NULL) {
             if (D_004CD104 > startTime + 8000) {
-                return 1;
+                return true;
             }
-            FUN_0037c478(0.6f, cam);
-            return 0;
+            FUN_0037c478(0.6f, this);
+            return false;
         }
-        s32 vt = *(s32*)((u8*)veh + 0x354);
-        if (vt == 1 || vt == 2) {
-            if (((CEntity*)cam->m_pTargetEntity)->m_nModelIndex != 0x116) {
-                return 1;
-            }
+        CEntity* target = static_cast<CEntity*>(m_pTargetEntity);
+        if ((veh->m_vehType == 1 || veh->m_vehType == 2) &&
+            target->m_nModelIndex != 0x116) { // MI_SKIMMER
+            return true;
         }
-        if (veh->m_nModelIndex == 0xF6) {
-            return 1;
+        if (veh->m_nModelIndex == 0xF6) { // MI_RHINO
+            return true;
         }
-        CVectorPad* camSrc = (CVectorPad*)((u8*)cam + cam->ActiveCam * 0x270 + 0x90);
-        if (!FUN_0018fc88(&((CEntity*)cam->m_pTargetEntity)->m_matrix.pos, camSrc, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsTargetLosClear(this)) {
+            return true;
         }
         if (D_004CD104 > startTime + 5000) {
-            return 1;
+            return true;
         }
-        FUN_0037c478(0.6f, cam);
-        return 0;
+        FUN_0037c478(0.6f, this);
+        return false;
     }
-    case 1: {
-        if (IsPlayerBoatWithoutSkimmer(cam)) {
-            return 1;
+    case 1: { // OBBE_1
+        if (IsPlayerBoatWithoutSkimmer(this)) {
+            return true;
         }
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
-        if (dist > 40.0f) {
-            CVectorPad* spd = FUN_0024a238();
-            if (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z > 0.0f) {
-                return 1;
-            }
+        if (dist > 40.0f && IsPlayerMovingAwayFrom(diff)) {
+            return true;
         }
-        f32 distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        return (CamSqrtf(distSq) < 2.5f) ? 1 : 0;
+        return dist < 2.5f;
     }
-    case 2: {
-        if (IsPlayerBoatWithoutSkimmer(cam)) {
-            return 1;
+    case 2: { // OBBE_2
+        if (IsPlayerBoatWithoutSkimmer(this)) {
+            return true;
         }
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
         if (dist < 2.0f) {
             f32 fov = dist * 0.5f;
             if (fov < 0.05f) {
                 fov = 0.05f;
             }
-            FUN_0037c478(fov, cam);
+            FUN_0037c478(fov, this);
         }
-        f32 distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        if (CamSqrtf(distSq) > 29.0f) {
-            CVectorPad* spd = FUN_0024a238();
-            if (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z > 0.0f) {
-                return 1;
-            }
+        if (dist > 29.0f && IsPlayerMovingAwayFrom(diff)) {
+            return true;
         }
-        f32 distSq2 = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        return (CamSqrtf(distSq2) < 2.0f) ? 1 : 0;
+        return dist < 2.0f;
     }
-    case 3:
-        return CheckCamLosAndAway(cam, 48.0f);
-    case 4:
-        return (D_004CD104 > startTime + 3000) ? 1 : 0;
-    case 5:
-        return CheckCamLosAndAway(cam, 38.0f);
-    case 6:
-        return (D_004CD104 > startTime + 3000) ? 1 : 0;
-    case 7:
+    case 3: // OBBE_3
+        return CheckCamLosAndAway(this, 48.0f);
+    case 4: // OBBE_1STPERSON
+        return D_004CD104 > startTime + 3000;
+    case 5: // OBBE_5
+        return CheckCamLosAndAway(this, 38.0f);
+    case 6: // OBBE_ONSTRING
+        return D_004CD104 > startTime + 3000;
+    case 7: // OBBE_COPCAR
         if (D_004CD104 <= startTime + 2000) {
-            return 0;
+            return false;
         }
-        return (FUN_003c4318((CEntity*)FUN_0024a2d0()) == 0) ? 1 : 0;
-    case 8: {
-        if (IsPlayerBoatWithoutSkimmer(cam)) {
-            return 1;
+        return !FUN_0024a2d0()->GetIsOnScreen();
+    case 8: { // OBBE_COPCAR_WHEEL
+        if (IsPlayerBoatWithoutSkimmer(this)) {
+            return true;
         }
-        CVectorPad* camSrc = (CVectorPad*)((u8*)cam + cam->ActiveCam * 0x270 + 0x90);
-        if (!FUN_0018fc88(&((CEntity*)cam->m_pTargetEntity)->m_matrix.pos, camSrc, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsTargetLosClear(this)) {
+            return true;
         }
         if (D_004CD104 > startTime + 1000) {
-            return 1;
+            return true;
         }
-        FUN_0037c478(0.6f, cam);
-        return 0;
+        FUN_0037c478(0.6f, this);
+        return false;
     }
-    case 9:
-        return CheckCamLosAndAway(cam, 20.0f);
-    case 10:
-        return CheckCamLosAndAway(cam, 8.0f);
-    case 11:
-        return CheckCamLosAndAway(cam, 25.0f);
-    case 12:
-        return CheckCamLosAndAway(cam, 8.0f);
-    case 13:
-        return (D_004CD104 > startTime + 5000) ? 1 : 0;
-    case 14: {
+    case 9: // OBBE_9
+        return CheckCamLosAndAway(this, 20.0f);
+    case 10: // OBBE_10
+        return CheckCamLosAndAway(this, 8.0f);
+    case 11: // OBBE_11
+        return CheckCamLosAndAway(this, 25.0f);
+    case 12: // OBBE_12
+        return CheckCamLosAndAway(this, 8.0f);
+    case 13: // OBBE_13
+        return D_004CD104 > startTime + 5000;
+    case 14: { // OBBE_14
         if (FUN_0024a2d0() != NULL) {
-            CVectorPad* camSrc = (CVectorPad*)((u8*)cam + cam->ActiveCam * 0x270 + 0x90);
-            if (!FUN_0018fc88(&((CEntity*)cam->m_pTargetEntity)->m_matrix.pos, camSrc, 1, 0, 0, 0, 0, 0)) {
-                return 1;
+            if (!IsTargetLosClear(this)) {
+                return true;
             }
         }
         if (D_004CD104 > startTime + 8000) {
-            return 1;
+            return true;
         }
-        FUN_0037c478(0.6f, cam);
-        return 0;
+        FUN_0037c478(0.6f, this);
+        return false;
     }
-    case 15: {
+    case 15: { // OBBE_15
         if (FUN_0024a2d0() == NULL) {
-            return 0;
+            return false;
         }
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
-        if (dist > 44.0f) {
-            CVectorPad* spd = FUN_0024a238();
-            if (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z > 0.0f) {
-                return 1;
-            }
+        if (dist > 44.0f && IsPlayerMovingAwayFrom(diff)) {
+            return true;
         }
-        f32 distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        return (CamSqrtf(distSq) < 3.0f) ? 1 : 0;
+        return dist < 3.0f;
     }
-    case 16: {
+    case 16: { // OBBE_16
         if (FUN_0024a2d0() == NULL) {
-            return 0;
+            return false;
         }
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
         if (dist > 50.0f) {
-            return 1;
+            return true;
         }
-        return (dist < 3.0f) ? 1 : 0;
+        return dist < 3.0f;
     }
-    case 17: {
+    case 17: { // OBBE_17
         if (FUN_0024a2d0() == NULL) {
-            return 0;
+            return false;
         }
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
-        if (dist > 50.0f) {
-            CVectorPad* spd = FUN_0024a238();
-            if (spd->x * diff.x + spd->y * diff.y + spd->z * diff.z > 0.0f) {
-                return 1;
-            }
+        if (dist > 50.0f && IsPlayerMovingAwayFrom(diff)) {
+            return true;
         }
-        f32 distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        return (CamSqrtf(distSq) < 2.0f) ? 1 : 0;
+        return dist < 2.0f;
     }
-    case 18: {
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+    case 18: { // OBBE_18
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
         if (dist > 57.0f) {
-            return 1;
+            return true;
         }
-        return (dist < 1.0f) ? 1 : 0;
+        return dist < 1.0f;
     }
-    case 19: {
-        CVectorPad p1;
-        FUN_0024a150(&p1);
-        if (!FUN_0018fc88(&p1, &cam->m_vecFixedModeSource, 1, 0, 0, 0, 0, 0)) {
-            return 1;
+    case 19: { // OBBE_19
+        if (!IsFixedModeLosClear(this)) {
+            return true;
         }
-        CVectorPad p2;
-        FUN_0024a150(&p2);
-        CVectorPad diff(p2.x - cam->m_vecFixedModeSource.x,
-                        p2.y - cam->m_vecFixedModeSource.y,
-                        p2.z - cam->m_vecFixedModeSource.z);
+        CVectorPad diff;
+        GetPlayerOffsetFromFixedCam(this, diff);
         f32 dist = CamSqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
         if (dist > 36.0f) {
-            return 1;
+            return true;
         }
-        return (dist < 2.0f) ? 1 : 0;
+        return dist < 2.0f;
     }
     case 20:
-        return (FUN_00383028((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
+        return FUN_00383028(&Cams[ActiveCam], 1) == 0;
     case 21:
-        return (FUN_00383ca8((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
+        return FUN_00383ca8(&Cams[ActiveCam], 1) == 0;
     case 22:
-        return (FUN_003846c8((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
+        return FUN_003846c8(&Cams[ActiveCam], 1) == 0;
     case 23:
     case 24:
     case 25:
-        return 0;
+        return false;
     case 26:
-        return (FUN_00385b10((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
+        return FUN_00385b10(&Cams[ActiveCam], 1) == 0;
     case 27:
-        return (FUN_003861d8((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
+        return FUN_003861d8(&Cams[ActiveCam], 1) == 0;
     case 28:
-        return (FUN_003868c0((u8*)cam + cam->ActiveCam * 0x270 + 0x70, 1) == 0) ? 1 : 0;
-    case 29:
-        return (D_004CD104 > startTime + 5000) ? 1 : 0;
+        return FUN_003868c0(&Cams[ActiveCam], 1) == 0;
+    case 29: // OBBE_ONSTRING_HELI
+        return D_004CD104 > startTime + 5000;
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377938);
 

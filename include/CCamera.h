@@ -334,6 +334,7 @@ struct CCamera {
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
     void Init(void) __asm__("FUN_003775d0");
     s32 GetArrPosForVehicleType(s32 appearance, s32* index) __asm__("FUN_00377560");
+    bool IsItTimeForNewcam(s32 obbeMode, u32 time) __asm__("FUN_00377938");
     void Process(void);
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
