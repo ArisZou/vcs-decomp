@@ -100,15 +100,21 @@ struct UnkTextObj {
     u8 pad00[4];
     u8 field_04;
     u8 pad05[5];
-    u8 key[4];      // 0x0A..0x0D
-    u8 pad0E[0x6A];
-    UnkTextData* m_pData; // 0x78
-    u8 pad7C[8];
-    void* m_vtable; // 0x84
+    u8 key[4];              // 0x0A..0x0D
+    u8 pad0E[0x0A];         // 0x0E..0x17
+    UnkDirtyFlags* m_pDirtyFlags; // 0x18
+    u8 pad1C[0x5C];         // 0x1C..0x77
+    UnkTextData* m_pData;   // 0x78
+    u8 pad7C[8];            // 0x7C..0x83
+    void* m_vtable;         // 0x84
 };
 
 struct PackedKey4 {
     u8 b[4];
+
+    inline u16 GetSequence() const {
+        return *reinterpret_cast<const u16*>(b + 2);
+    }
 } __attribute__((packed));
 
 extern "C" {
@@ -183,6 +189,12 @@ extern "C" {
     void PoolList_InsertAfter(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) __asm__("FUN_0024aef8");
     u16 PoolList_GetIndex(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024af80");
     UnkListNode* PoolList_GetNode(UnkListMgr* mgr, u16 index) __asm__("FUN_0024b080");
+    UnkTextData* TextData_InitBase(UnkTextData* self) __asm__("FUN_0024b130");
+    UnkTextData* TextData_Init(UnkTextData* self, u8 style, f32 x, f32 y) __asm__("FUN_0024b178");
+    bool TextData_Equals(const UnkTextData* lhs, const UnkTextData* rhs) __asm__("FUN_0024b240");
+    UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y) __asm__("FUN_0024b3a0");
+    s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) __asm__("FUN_0024b4f0");
+    void TextData_BuildDirtyFlags(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) __asm__("FUN_0024b638");
     void FUN_0024e3c0(s32, s32);
     void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
     void FUN_00404d70(const CQuaternion*, CMatrix*);
@@ -226,7 +238,6 @@ extern "C" {
     void FUN_00219688(void*, void*);
     f32 FUN_0044a648(f32, f32);
     void FUN_002dff28(void*, f32, f32, f32, f32);
-    void FUN_0024b638(void*, UnkTextData*, UnkTextData*, UnkDirtyFlags*);
     s32 FUN_0024b818(void*, void*, UnkTextData*, UnkTextData*);
     void FUN_0024b8c0(void*, void*, UnkTextData*, const UnkDirtyFlags&);
     void FUN_0038e350(void*);
@@ -565,9 +576,9 @@ bool FUN_0024b0f0(u32 unused, u8* base, u32 idx, s32 count) {
 }
 
 #ifdef NON_MATCHING
-UnkTextData* FUN_0024b130(UnkTextData* self) {
+UnkTextData* TextData_InitBase(UnkTextData* self) {
     FUN_002dfec8(self);
-    *(void**)((u8*)self + 4) = &D_00490428;
+    self->m_vtable = &D_00490428;
     self->field_24 = &D_004CD030;
     self->field_20 = 0;
     return self;
@@ -577,9 +588,9 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b130);
 #endif
 
 #ifdef NON_MATCHING
-UnkTextData* FUN_0024b178(UnkTextData* self, u8 arg1, f32 x, f32 y) {
+UnkTextData* TextData_Init(UnkTextData* self, u8 style, f32 x, f32 y) {
     FUN_002dff28(self, x, y, 0.0f, 0.0f);
-    self->field_38 = arg1;
+    self->field_38 = style;
     self->field_40 = 0.0f;
     self->field_44 = x;
     self->field_48 = y;
@@ -601,29 +612,30 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b178);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-bool FUN_0024b240(UnkTextData* a, UnkTextData* b) {
-    if (a->field_28 != b->field_28) {
+bool TextData_Equals(const UnkTextData* lhs, const UnkTextData* rhs) {
+    if (lhs->field_28 != rhs->field_28) {
         return false;
     }
-    if (a->field_2C != b->field_2C || a->field_30 != b->field_30) {
+    if (lhs->field_2C != rhs->field_2C || lhs->field_30 != rhs->field_30) {
         return false;
     }
-    if (a->field_34 != b->field_34) {
+    if (lhs->field_34 != rhs->field_34) {
         return false;
     }
-    if (a->field_38 != b->field_38) {
+    if (lhs->field_38 != rhs->field_38) {
         return false;
     }
-    if (a->field_3C != b->field_3C || a->field_40 != b->field_40) {
+    if (lhs->field_3C != rhs->field_3C || lhs->field_40 != rhs->field_40) {
         return false;
     }
-    if (a->field_44 != b->field_44 || a->field_48 != b->field_48) {
+    if (lhs->field_44 != rhs->field_44 || lhs->field_48 != rhs->field_48) {
         return false;
     }
-    if (a->field_20 != b->field_20 || FUN_0045cd7c(a->field_24, b->field_24, a->field_20) != 0) {
+    if (lhs->field_20 != rhs->field_20 ||
+        FUN_0045cd7c(lhs->field_24, rhs->field_24, lhs->field_20) != 0) {
         return false;
     }
-    return a->field_4C == b->field_4C;
+    return lhs->field_4C == rhs->field_4C;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b240);
@@ -631,15 +643,15 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b240);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-UnkTextObj* FUN_0024b3a0(UnkTextObj* self, void* arg1, u8 arg2, f32 x, f32 y) {
+UnkTextObj* TextObj_Create(UnkTextObj* self, void* owner, u8 style, f32 x, f32 y) {
     FUN_002e0010(self);
     self->m_vtable = &D_00490368;
     FUN_0038e350(self);
-    PackedKey4 key = *(PackedKey4*)self->key;
-    UnkTextData* data = (UnkTextData*)FUN_002bc730(D_007094E8, 0x54);
-    data = FUN_0024b178(data, arg2, x, y);
+    PackedKey4 key = *reinterpret_cast<PackedKey4*>(self->key);
+    UnkTextData* data = static_cast<UnkTextData*>(FUN_002bc730(D_007094E8, sizeof(UnkTextData)));
+    data = TextData_Init(data, style, x, y);
     FUN_0038f5c0(self, key, data);
-    FUN_001adc18(FUN_0021bf50(D_006EDEC0 + 0x88, arg1), self);
+    FUN_001adc18(FUN_0021bf50(D_006EDEC0 + 0x88, owner), self);
     return self;
 }
 #else
@@ -660,18 +672,17 @@ void FUN_0024b4a8(UnkTextObj* self, void* arg) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_0024b4f0(void* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) {
-    UnkDirtyFlags dirty = **(UnkDirtyFlags**)((u8*)self + 0x18);
-    if ((s16)(*(u16*)((u8*)keyB + 2) - dirty.baseFlags) < 0) {
+s32 TextObj_ProcessStateUpdate(UnkTextObj* self, void* outBuf, PackedKey4* keyA, PackedKey4* keyB) {
+    UnkDirtyFlags dirty = *self->m_pDirtyFlags;
+    if (static_cast<s16>(keyB->GetSequence() - dirty.baseFlags) < 0) {
         FUN_0045cfb8(&dirty, -1, sizeof(dirty));
-        UnkTextData* cur = (UnkTextData*)FUN_0038e9f8(self, *keyA, NULL);
+        UnkTextData* cur = static_cast<UnkTextData*>(FUN_0038e9f8(self, *keyA, NULL));
         FUN_0024b8c0(self, outBuf, cur, dirty);
         return 1;
-    } else {
-        UnkTextData* cur = (UnkTextData*)FUN_0038e9f8(self, *keyA, NULL);
-        UnkTextData* prev = (UnkTextData*)FUN_0038e928(self, *keyB);
-        return FUN_0024b818(self, outBuf, cur, prev);
     }
+    UnkTextData* cur = static_cast<UnkTextData*>(FUN_0038e9f8(self, *keyA, NULL));
+    UnkTextData* prev = static_cast<UnkTextData*>(FUN_0038e928(self, *keyB));
+    return FUN_0024b818(self, outBuf, cur, prev);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
@@ -679,39 +690,30 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b4f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-struct UnkTextStr {
-    s32 len;
-    void* ptr;
-};
-
-struct UnkVec2 {
-    f32 x;
-    f32 y;
-};
-
-static inline bool StrEq(const UnkTextStr* a, const UnkTextStr* b) {
-    return a->len == b->len && FUN_0045cd7c(a->ptr, b->ptr, a->len) == 0;
+static inline bool TextStrEq(const UnkTextData* lhs, const UnkTextData* rhs) {
+    return lhs->field_20 == rhs->field_20 &&
+           FUN_0045cd7c(lhs->field_24, rhs->field_24, lhs->field_20) == 0;
 }
 
-static inline bool Vec2Eq(const UnkVec2* a, const UnkVec2* b) {
-    return a->x == b->x && a->y == b->y;
+static inline bool TextVec2Eq(f32 lhsX, f32 lhsY, f32 rhsX, f32 rhsY) {
+    return lhsX == rhsX && lhsY == rhsY;
 }
 
-void FUN_0024b638(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) {
+void TextData_BuildDirtyFlags(void* self, UnkTextData* cur, UnkTextData* prev, UnkDirtyFlags* dirty) {
     FUN_002e0270(self, cur, prev, &dirty->baseFlags);
-    if (!StrEq((const UnkTextStr*)&prev->field_20, (const UnkTextStr*)&cur->field_20)) {
+    if (!TextStrEq(prev, cur)) {
         dirty->flags |= 0x2;
     }
-    if (!Vec2Eq((const UnkVec2*)&prev->field_2C, (const UnkVec2*)&cur->field_2C)) {
+    if (!TextVec2Eq(prev->field_2C, prev->field_30, cur->field_2C, cur->field_30)) {
         dirty->flags |= 0x8;
     }
     if (prev->field_34 != cur->field_34) {
         dirty->flags |= 0x10;
     }
-    if (!Vec2Eq((const UnkVec2*)&prev->field_3C, (const UnkVec2*)&cur->field_3C)) {
+    if (!TextVec2Eq(prev->field_3C, prev->field_40, cur->field_3C, cur->field_40)) {
         dirty->flags |= 0x20;
     }
-    if (!Vec2Eq((const UnkVec2*)&prev->field_44, (const UnkVec2*)&cur->field_44)) {
+    if (!TextVec2Eq(prev->field_44, prev->field_48, cur->field_44, cur->field_48)) {
         dirty->flags |= 0x40;
     }
     if (prev->field_38 != cur->field_38) {
@@ -732,7 +734,7 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b638);
 s32 FUN_0024b818(void* self, void* outBuf, UnkTextData* cur, UnkTextData* prev) {
     UnkDirtyFlags dirty;
     FUN_0045cfb8(&dirty, 0, sizeof(dirty));
-    FUN_0024b638(self, cur, prev, &dirty);
+    TextData_BuildDirtyFlags(self, cur, prev, &dirty);
     if (dirty.flags != 0 || dirty.baseFlags != 0) {
         FUN_0024b8c0(self, outBuf, cur, dirty);
         return 1;
