@@ -1,0 +1,50 @@
+#ifndef CBOAT_H
+#define CBOAT_H
+
+#include "CAutomobile.h"
+
+struct tBoatHandlingData;
+
+class CBoat : public CVehicle {
+public:
+    f32 m_fMovingRotation;          // 0x3B0
+    f32 m_fMovingSpeed;             // 0x3B4
+    s32 m_boat_unused1;             // 0x3B8
+    RwFrame* m_aBoatNodes[13];      // 0x3BC..0x3EF
+    CDoor m_boom;                   // 0x3F0..0x41F
+    tBoatHandlingData* pBoatHandling; // 0x420
+    union {
+        u8 m_nBoatFlags;            // 0x424
+        struct {
+            u8 bBoatInWater : 1;
+            u8 bPropellerInWater : 1;
+            u8 m_bBoatFlag2 : 1;
+            u8 m_nBoatFlagsPad : 5;
+        };
+    };
+    u8 m_bUnk425;                   // 0x425
+    u16 m_pad426;                   // 0x426..0x427
+    s32 m_nUnk428;                  // 0x428
+    f32 m_fOrientation;             // 0x42C
+    u32 m_nPoliceShoutTimer;        // 0x430
+    s32 m_nUnk434;                  // 0x434
+    f32 m_fUnk438;                  // 0x438
+    CEntity* m_pSetOnFireEntity;    // 0x43C
+    f32 m_fSkimmerThingTimer;       // 0x440
+    s32 m_nUnk444;                  // 0x444
+    u8 m_bUnk448;                   // 0x448
+    u8 m_pad449[3];                 // 0x449..0x44B
+    s32 m_nUnk44C;                  // 0x44C
+    CVectorPad m_vecUnk450;         // 0x450..0x45F
+    s32 m_nUnk460;                  // 0x460
+    u8 m_pad464[0x18];              // 0x464..0x47B
+    s32 m_nUnk47C;                  // 0x47C
+    s32 m_nUnk480;                  // 0x480
+    s32 m_nUnk484;                  // 0x484
+    u8 m_pad488[4];                 // 0x488..0x48B
+    f32 m_fVolumeUnderWater;        // 0x48C
+    f32 m_fPrevVolumeUnderWater;    // 0x490
+    u8 m_pad494[0x0C];              // 0x494..0x49F
+};
+
+#endif /* CBOAT_H */

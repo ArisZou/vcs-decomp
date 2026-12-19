@@ -59,7 +59,7 @@ struct CVehicleModelInfo {
     u8 pad3C[0x04];             // 0x3C..0x3F
     void* m_pFlyingHandlingData; // 0x40
     void* m_pHandling168;       // 0x44
-    u8 pad48[0x04];             // 0x48..0x4B
+    void* m_pBoatHandlingData;  // 0x48
     void* m_pBikeHandlingData;  // 0x4C
     u8 pad50[0x04];             // 0x50..0x53
     s32 m_vehicleType;          // 0x54

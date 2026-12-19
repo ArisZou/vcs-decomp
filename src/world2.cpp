@@ -4,6 +4,8 @@
 #include "CMatrix.h"
 #include "CEntity.h"
 #include "CTimeCycle.h"
+#include "CModelInfo.h"
+#include "CBoat.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -81,6 +83,7 @@ extern "C" {
     extern s32 D_004CD2E0;
 
     extern u32 D_004819E8;
+    extern u8 D_004CB271[];
     extern f32 D_00486478;
     extern f32 D_0048647C;
     extern f32 D_00486480;
@@ -131,6 +134,9 @@ extern "C" {
     extern const char D_004A6C00[];
     extern const char D_004A6C08[];
     extern const char D_004A6C10[];
+    extern const char D_004A6C28[];
+    extern const char D_004A6C30[];
+    extern const char D_004A6C38[];
     extern const char D_004A6C40[];
     extern const char D_004A6C48[];
     extern void* D_0048FCD8;
@@ -164,6 +170,18 @@ extern "C" {
     void* FUN_00130dc8(void*);
     void* FUN_00131380(s32);
     s32 FUN_0010a700(void*, void*, void*, const char*);
+    s32 FUN_0032c890(const char*, const char*, s32);
+    s32 FUN_0032ca40(s32);
+    u32 FUN_0032ca98(void*, s32, s32, s32);
+    u32 FUN_0032cc08(s32, u32, s32);
+    s32 FUN_0032cd08(s32);
+    void FUN_003e5ff8(void*, u8);
+    void FUN_003e5fa8(void*);
+    void FUN_003f3398(void*);
+    void FUN_003f3790(void*);
+    void* FUN_001778a8(void*);
+    void FUN_00175280(void*, void*, s32, void*);
+    u32 FUN_0024e668(void*);
     void FUN_00133258(void*, s16);
     void FUN_001337c8(void);
     void FUN_00174a90(void*, s32);
@@ -335,6 +353,8 @@ extern "C" {
     void FUN_0010a1e0(void*, s32);
     void FUN_0010a228(void*, s32, s32);
     void FUN_0010a288(void*);
+    void FUN_0010a400(void*, s32);
+    void FUN_0010a068(void*, void*, s32);
     void FUN_0010a448(void*, s32);
     void FUN_0010a4b0(void*, s32, s32);
     void FUN_0010a520(void*, s32);
@@ -381,6 +401,7 @@ extern "C" {
     u32 FUN_0019b500(void*);
     CGenericArray* FUN_0019c180(CGenericArray*, s32, void*);
     void FUN_0019c5e0(void*);
+    void FUN_0019c5b0(void*);
     u16* func_001A7778(u16*, u8*, s32*, s32*);
     u16* func_001A7930(u16*);
 
@@ -390,10 +411,12 @@ extern "C" {
     void FUN_0019af58(void*, s32);
     void FUN_0019b0f0(void);
     u32 FUN_0019b258(void*);
+    u32 FUN_0019b478(void*);
     s32 FUN_0019b018(void*, s32);
     void* FUN_0019b2e8(void*);
     void* FUN_0019b448(void*, u32*);
     void FUN_0019b550(void*, void*, s32);
+    void FUN_0019b5b0(void*, void*, s32);
     void* FUN_0019c1d0(void*, s32);
     bool FUN_0019a9a0(luaL_Buffer*);
     void FUN_0019aa08(luaL_Buffer*);
@@ -404,6 +427,7 @@ extern "C" {
     void FUN_003e6998(void*);
     void FUN_0019c5e0(void*);
     const char* func_0019AF00(void*, void*, u32*);
+    const char* func_0019ACC8(void*, void*, u32*) __asm__("func_0019ACC0 + 0x8");
     s32 func_0019B248(void*, u32*);
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
@@ -413,7 +437,7 @@ extern "C" {
     void FUN_0019f728(void* boat, u8 padNum);
     void FUN_0019fda0(void* boat);
     void FUN_001a3150(void* boat, s32 flag);
-    void FUN_001a3498(void* boat, f32* pos);
+    void FUN_001a3498(CBoat* boat, const CVectorPad* pos);
     void FUN_001a3650(void* boat);
     void FUN_001a3ac8(void* boat, void* attacker);
     void FUN_001a4548(void* boat, void* ped, s32 door);
@@ -697,7 +721,39 @@ s32 FUN_0019a468(void* L, s32 obj, const char* event) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a468);
 #endif
+#ifdef NON_MATCHING
+// luaL_openlib (Lua 5.0 lauxlib)
+void FUN_0019a4f8(void* L, const char* libname, const void* regData, s32 nup) {
+    struct LuaLReg {
+        const char* name;
+        void* func;
+    };
+    const LuaLReg* l = (const LuaLReg*)regData;
+    if (libname != NULL) {
+        FUN_00109f28(L, libname);
+        FUN_0010a190(L, LUA_GLOBALSINDEX);
+        if (FUN_00109970(L, -1) == LUA_TNIL) {
+            FUN_00109788(L, -2);
+            FUN_0010a288(L);
+            FUN_00109f28(L, libname);
+            FUN_00109928(L, -2);
+            FUN_0010a400(L, LUA_GLOBALSINDEX);
+        }
+        FUN_00109860(L, -(nup + 1));
+    }
+    for (; l->name != NULL; l++) {
+        FUN_00109f28(L, l->name);
+        for (s32 i = 0; i < nup; i++) {
+            FUN_00109928(L, -(nup + 1));
+        }
+        FUN_0010a068(L, l->func, nup);
+        FUN_0010a400(L, -(nup + 3));
+    }
+    FUN_00109788(L, -1 - nup);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a4f8);
+#endif
 #ifdef NON_MATCHING
 // checkint (Lua 5.0 lauxlib)
 s32 FUN_0019a658(void* L, s32 topop) {
@@ -897,7 +953,38 @@ s32 FUN_0019ad28(void* L, s32 fnameindex) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ad28);
 #endif
+#ifdef NON_MATCHING
+// luaL_loadfile (Lua 5.0 lauxlib)
+s32 FUN_0019ada8(void* L, const char* filename) {
+    s32 fnameindex = FUN_00109770(L) + 1;
+    FUN_00109fe8(L, D_004A6C28, filename);
+    s32 stream = FUN_0032c890(filename, D_004A6C30, 1);
+    if (stream != 0) {
+        s8 c;
+        FUN_0032ca98(&c, 1, 1, stream);
+        FUN_0032cc08(stream, (u32)-1, 1);
+        if ((D_004CB271[(s8)c] & 8) == 0 && (D_004CB271[(s8)c] & 0x97) == 0) {
+            FUN_0032ca40(stream);
+            stream = FUN_0032c890(filename, D_004A6C38, 1);
+            if (stream == 0) {
+                return FUN_0019ad28(L, fnameindex);
+            }
+        }
+        const char* chunkname = FUN_00109c38(L, -1);
+        s32 status = FUN_0010a700(L, (void*)func_0019ACC8, &stream, chunkname);
+        s32 readstatus = FUN_0032cd08(stream);
+        FUN_0032ca40(stream);
+        if (readstatus == 0) {
+            FUN_001097f0(L, fnameindex);
+            return status;
+        }
+        FUN_00109788(L, fnameindex);
+    }
+    return FUN_0019ad28(L, fnameindex);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ada8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019AF00);
 #ifdef NON_MATCHING
 // luaL_loadbuffer helper
@@ -1137,9 +1224,188 @@ void FUN_0019b5b0(void* out, void* param2, s32 param3) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b5b0);
 #endif
+#ifdef NON_MATCHING
+struct World2Skin {
+    u32 numBones;       // 0x00
+    u8 pad04[8];        // 0x04..0x0B
+    void* matrices;     // 0x0C
+};
+
+struct World2Atomic {
+    u8 pad00[0x14];
+    void* geometry;     // 0x14
+};
+
+// SkinGetBonePositionsToTable (RwHelper.cpp)
+void FUN_0019b5e8(void* clump, CVector* boneTable) {
+    if (boneTable == NULL) {
+        return;
+    }
+    World2Atomic* atomic = (World2Atomic*)FUN_0019b258(clump);
+    World2Skin* skin = (World2Skin*)FUN_0024e650(atomic->geometry);
+    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)FUN_0019b478(clump);
+
+    boneTable[0].x = 0.0f;
+    boneTable[0].y = 0.0f;
+    boneTable[0].z = 0.0f;
+
+    s32 numBones = (s32)FUN_0024e668(skin);
+    s32 parent = 0;
+    s32 sp = 0;
+    s32 stack[32];
+    for (s32 i = 1; i < numBones; i++) {
+        CMatrix invMat;
+        CMatrix parentMat;
+        FUN_0019b5b0(&invMat, skin, i);
+        FUN_0019b550(&parentMat, skin, parent);
+        FUN_00175280(&boneTable[i], &invMat.pos, 1, &parentMat);
+
+        u8 flags = hierarchy->pNodeInfo[i].flags;
+        if ((flags & 2) != 0) {
+            sp++;
+            stack[sp] = parent;
+        }
+        parent = i;
+        if ((flags & 1) != 0) {
+            parent = stack[sp];
+            sp--;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b5e8);
+#endif
+#ifdef NON_MATCHING
+CVectorPad* FUN_0019b718(CVectorPad* out, const CVectorPad* start, const CVectorPad* end,
+                         const f32* areaMin, const f32* areaMax) {
+    f32 endX = end->x;
+    f32 endY = end->y;
+    f32 endZ = end->z;
+    f32 endW = end->pad;
+    f32 dx = endX - start->x;
+    f32 dy = endY - start->y;
+    f32 dz = endZ - start->z;
+    f32 invLen = 1.0f / sqrtf_ps2(dx * dx + dy * dy + dz * dz);
+
+    if (areaMax[1] < endY || endY < areaMin[1]) {
+        f32 diff = (areaMax[1] < endY) ? (endY - areaMax[1]) : (endY - areaMin[1]);
+        f32 t = 1.0f - ((diff / (dy * invLen)) * invLen);
+        dx *= t;
+        dy *= t;
+        dz *= t;
+        endX = start->x + dx;
+        endY = start->y + dy;
+        endZ = start->z + dz;
+    }
+    if (areaMax[0] < endX || endX < areaMin[0]) {
+        f32 diff = (areaMax[0] < endX) ? (endX - areaMax[0]) : (endX - areaMin[0]);
+        f32 t = 1.0f - ((diff / (dx * invLen)) * invLen);
+        dx *= t;
+        dy *= t;
+        dz *= t;
+        endX = start->x + dx;
+        endY = start->y + dy;
+        endZ = start->z + dz;
+    }
+
+    out->x = endX;
+    out->y = endY;
+    out->z = endZ;
+    out->pad = endW;
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b718);
+#endif
+#ifdef NON_MATCHING
+s32 FUN_0019b920(f32 radius, f32 maxT, const CVectorPad* p3, const CVectorPad* p4,
+                 const CVectorPad* p5, const CVectorPad* p6, s32 twoD,
+                 f32* outT, CVectorPad* outPos) {
+    f32 dxVel = p6->x - p4->x;
+    f32 dyVel = p6->y - p4->y;
+    f32 dxPos = p3->x - p5->x;
+    f32 dyPos = p3->y - p5->y;
+    f32 radiusSq = radius * radius;
+
+    if (dxVel != 0.0f) {
+        f32 t = dxPos / dxVel;
+        if (t < 0.0f) {
+            return 0;
+        }
+        if (maxT < t) {
+            return 0;
+        }
+        f32 ax = p3->x + t * p4->x;
+        f32 ay = p3->y + t * p4->y;
+        f32 az = p3->z + t * p4->z;
+        f32 bx = p5->x + t * p6->x;
+        f32 by = p5->y + t * p6->y;
+        f32 bz = p5->z + t * p6->z;
+        f32 diffX = ax - bx;
+        f32 diffY = ay - by;
+        f32 diffZ = az - bz;
+        if (twoD == 0) {
+            outPos->x = bx;
+            outPos->y = by;
+            outPos->z = bz;
+            outPos->pad = 0.0f;
+            if (diffX * diffX + diffY * diffY + diffZ * diffZ < radiusSq) {
+                *outT = t;
+                return 1;
+            }
+        } else {
+            if (diffX * diffX + diffY * diffY < radiusSq) {
+                outPos->z = 0.0f;
+                outPos->x = bx;
+                outPos->y = by;
+                *outT = t;
+                return 1;
+            }
+        }
+    }
+
+    if (dyVel == 0.0f) {
+        return 0;
+    }
+    f32 t = dyPos / dyVel;
+    if (t < 0.0f) {
+        return 0;
+    }
+    if (maxT < t) {
+        return 0;
+    }
+    f32 ax = p3->x + t * p4->x;
+    f32 ay = p3->y + t * p4->y;
+    f32 az = p3->z + t * p4->z;
+    f32 bx = p5->x + t * p6->x;
+    f32 by = p5->y + t * p6->y;
+    f32 bz = p5->z + t * p6->z;
+    f32 diffX = ax - bx;
+    f32 diffY = ay - by;
+    f32 diffZ = az - bz;
+    if (twoD == 0) {
+        outPos->x = bx;
+        outPos->y = by;
+        outPos->z = bz;
+        outPos->pad = 0.0f;
+        if (diffX * diffX + diffY * diffY + diffZ * diffZ < radiusSq) {
+            *outT = t;
+            return 1;
+        }
+    } else {
+        if (diffX * diffX + diffY * diffY < radiusSq) {
+            outPos->z = 0.0f;
+            outPos->x = bx;
+            outPos->y = by;
+            *outT = t;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b920);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019bd10);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C178);
 #ifdef NON_MATCHING
@@ -1162,7 +1428,90 @@ void* FUN_0019c1d0(void* array, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c1d0);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C1E8);
+#ifdef NON_MATCHING
+CBoat* FUN_0019c200(CBoat* self, s32 modelIndex, u8 createdBy) {
+    FUN_003e5ff8(self, createdBy);
+    self->m_vtable = &D_0048FCD8;
+    FUN_0045cfb8(&self->m_boom, 0, 0x30);
+    FUN_003e5fa8(&self->m_nUnk460);
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(modelIndex);
+    self->m_vehType = (modelIndex == 0xE9) ? 2 : 1;
+    self->m_nUnk444 = 0;
+    self->m_nUnk358 = 1;
+    self->m_bUnk448 = 0;
+    self->m_nUnk47C = 0;
+    self->m_nUnk480 = 0;
+    self->m_nUnk484 = 0;
+    self->m_fMovingRotation = 0.0f;
+    self->m_fMovingSpeed = 0.0f;
+    self->m_fSkimmerThingTimer = 0.0f;
+    self->m_nPoliceShoutTimer = D_004CD104;
+    self->m_vecUnk450.x = 0.0f;
+    self->m_vecUnk450.y = 0.0f;
+    self->m_vecUnk450.z = 0.0f;
+    self->m_vecUnk450.pad = 0.0f;
+    self->m_nUnk460 = 3;
+
+    typedef void (*SetupModelNodesFn)(void*, s32);
+    ((SetupModelNodesFn)&FUN_0019c5b0)(self, modelIndex);
+
+    self->m_pHandlingData = mi->m_pHandlingData;
+    self->m_pFlyingHandlingData = mi->m_pFlyingHandlingData;
+    self->m_pHandling168 = mi->m_pHandling168;
+    self->pBoatHandling = (tBoatHandlingData*)mi->m_pBoatHandlingData;
+    FUN_003f3398(self);
+    FUN_003f3790(self);
+
+    tHandlingData* handling = (tHandlingData*)self->m_pHandlingData;
+    self->m_fMass = handling->m_fMass;
+    self->m_fTurnMass = handling->m_fTurnMass * 0.5f;
+    self->m_vecTurnSpeedAvg = handling->m_vecCentreOfMass;
+    f32 drag = handling->m_fDragMult;
+    if (0.01f < drag) {
+        self->m_fAirResistance = drag * 0.0005f;
+    } else {
+        self->m_fAirResistance = drag;
+    }
+    self->m_fElasticity = 0.1f;
+
+    self->m_nBoatFlags = 0x07;
+    self->m_bUnk425 = 0;
+    self->m_fSteerAngle = 0.0f;
+    self->m_fGasPedal = 0.0f;
+    self->m_fBrakePedal = 0.0f;
+    self->m_nUnk428 = 0;
+    self->m_nUnk434 = 0;
+    self->m_fUnk438 = 0.0f;
+    self->m_pSetOnFireEntity = NULL;
+    self->m_nPhysicalFlags |= 0x0400010000000000ULL;
+    self->m_fPercentSubmerged = handling->m_fBuoyancy;
+    self->m_fPrevVolumeUnderWater = 7.0f;
+    self->m_fOrientation = -9999.99f;
+    self->m_fVolumeUnderWater = 7.0f;
+
+    u16* wakeData = (u16*)FUN_002bd148(0x184);
+    wakeData[0] = 0;
+    self->m_pUnk2CC = wakeData;
+    self->m_nAmmoInClip = 0x14;
+
+    if (self->m_nModelIndex == 0xF8) {
+        self->m_boom.Init(-0.31415927f, 0.31415927f, 0, 2);
+    } else {
+        self->m_boom.Init(-0.62831855f, 0.62831855f, 0, 2);
+    }
+
+    self->m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
+    self->m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
+    self->m_nUnk44C = 0;
+    if (self->m_nModelIndex == 0xDB) {
+        self->m_nFlags268 |= 0x1000000ULL;
+    }
+    return self;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c200);
+#endif
 #ifdef NON_MATCHING
 void FUN_0019c548(void* object, s32 flags) {
     CEntity* entity = (CEntity*)object;
@@ -1264,7 +1613,40 @@ void FUN_001a3150(void* boat, s32 flag) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3150);
 #endif
 
+#ifdef NON_MATCHING
+void FUN_001a3498(CBoat* self, const CVectorPad* pos) {
+    FUN_0018fa50(self, 2);
+    FUN_00472688(pos->x, pos->y, pos->z, self);
+    CVectorPad savedPos = self->m_matrix.pos;
+    f32 cx = FUN_0044a0e0(0.0f);
+    f32 sx = FUN_0044a2d0(0.0f);
+    f32 cy = FUN_0044a0e0(0.0f);
+    f32 sy = FUN_0044a2d0(0.0f);
+    f32 cz = FUN_0044a0e0(0.0f);
+    f32 sz = FUN_0044a2d0(0.0f);
+    self->m_matrix.pos.x = 0.0f;
+    self->m_matrix.right.x = cz * cy - sz * sx * sy;
+    self->m_matrix.right.y = sz * cy + cz * sx * sy;
+    self->m_matrix.right.z = -cx * sy;
+    self->m_matrix.up.x = -sz * cx;
+    self->m_matrix.up.y = cz * cx;
+    self->m_matrix.up.z = sx;
+    self->m_matrix.at.x = cz * sy + sz * sx * cy;
+    self->m_matrix.at.y = sz * sy - cz * sx * cy;
+    self->m_matrix.at.z = cx * cy;
+    self->m_matrix.pos.x = savedPos.x;
+    self->m_matrix.pos.y = savedPos.y;
+    self->m_matrix.pos.z = savedPos.z;
+    FUN_00356288(0.0f, 0.0f, 0.0f, self);
+    self->m_vecMoveSpeed.x = 0.0f;
+    self->m_vecMoveSpeed.y = 0.0f;
+    self->m_vecMoveSpeed.z = 0.0f;
+    self->m_vecMoveSpeed.pad = savedPos.pad;
+    FUN_0018f8f8(self);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3498);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3650);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3ac8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4548);
@@ -1327,7 +1709,46 @@ void FUN_001a6258(f32* col) {
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
+#ifdef NON_MATCHING
+void FUN_001a6920(void) {
+    RwRGBAReal col;
+    D_004864D0 = FUN_0022c010(FUN_002bd148(0x28), 1);
+    D_004864D0[2] = 1;
+    col.red = 0.25f;
+    col.green = 0.25f;
+    col.blue = 0.2f;
+    *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
+
+    D_004864D4 = FUN_0022c010(FUN_002bd148(0x28), 0);
+    D_004864D4[2] = 1;
+    col.red = 1.0f;
+    col.green = 0.85f;
+    col.blue = 0.45f;
+    *(RwRGBAReal*)(D_004864D4 + 0x18) = col;
+    FUN_0022c068(2.0f, D_004864D4);
+    void* frame = FUN_001b46b0();
+    *(void**)(D_004864D4 + 4) = frame;
+    f32 dir[3];
+    dir[0] = 1.0f;
+    dir[1] = 1.0f;
+    dir[2] = 0.0f;
+    FUN_001b4918(160.0f, frame, dir, 1);
+
+    for (s32 i = 0; i < 3; i++) {
+        D_004864D8[i] = FUN_0022c010(FUN_002bd148(0x28), 0);
+        D_004864D8[i][2] = 0;
+        col.red = 1.0f;
+        col.green = 0.5f;
+        col.blue = 0.0f;
+        *(RwRGBAReal*)(D_004864D8[i] + 0x18) = col;
+        FUN_0022c068(2.0f, D_004864D8[i]);
+        frame = FUN_001b46b0();
+        *(void**)(D_004864D8[i] + 4) = frame;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6920);
+#endif
 
 void FUN_001a6b30(f32 val) {
     RwRGBAReal col;

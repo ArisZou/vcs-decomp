@@ -347,7 +347,8 @@ public:
         };
     };
     u8 m_nUnk270;                   // 0x270
-    u8 m_pad271[2];                 // 0x271..0x272
+    u8 m_nAmmoInClip;               // 0x271 (used by boat guns)
+    u8 m_pad272;                    // 0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
     f32 m_fWheelSpin;               // 0x274..0x277
     f32 m_fMaxHealth;               // 0x278..0x27B
