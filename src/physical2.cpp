@@ -44,7 +44,9 @@ struct SpecialCarCollisionEvent {
 };
 
 struct SpecialModels {
-    u8 m_pad00[0x2A];
+    u8 m_pad00[0x02];
+    u16 m_nLightEffectModels[8];    // 0x02..0x11
+    u8 m_pad12[0x18];               // 0x12..0x29
     u16 m_nParkingMeterModel1;      // 0x2A
     u16 m_nParkingMeterModel2;      // 0x2C
     u8 m_pad2E[0x1E];
@@ -135,6 +137,19 @@ static inline u64 PhysFlags64(CPhysical* p) {
 
 static inline SpecialModels* GetSpecialModels() {
     return (SpecialModels*)D_0048A040;
+}
+
+static inline bool IsLightWithoutShift(s16 modelIndex) {
+    SpecialModels* models = GetSpecialModels();
+    return modelIndex == models->m_nLightEffectModels[0] ||
+           modelIndex == models->m_nLightEffectModels[4] ||
+           modelIndex == models->m_nLightEffectModels[5] ||
+           modelIndex == models->m_nLightEffectModels[6] ||
+           modelIndex == models->m_nLightEffectModels[7];
+}
+
+static inline bool IsBodyPart(s16 modelIndex) {
+    return modelIndex == 0x13C || modelIndex == 0x13D;
 }
 
 static inline CBaseModelInfo* GetModelInfoByIndex(s16 modelIndex) {
@@ -2019,82 +2034,135 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034fd60);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003537e0(CPhysical* self, CPtrListDoubleLink* sectorLists) {
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CPhysical::ProcessShiftSectorList(CPtrListDoubleLink* sectorLists) {
     CVector totalOffset;
     totalOffset.x = totalOffset.y = totalOffset.z = 0.0f;
-    CPhysical* pushedVeh = NULL;
-    s32 hit = 0;
+    CPhysical* boat = NULL;
+    s32 doShift = 0;
 
-    u8* colModel = *(u8**)(*(u8**)(D_00486518[self->m_nModelIndex]) + 0x14);
-    f32 cx = *(f32*)(colModel + 0x0);
-    f32 cy = *(f32*)(colModel + 0x4);
-    f32 cz = *(f32*)(colModel + 0x8);
-    CVector center;
-    center.x = self->m_matrix.right.x * cx + self->m_matrix.up.x * cy + self->m_matrix.at.x * cz + self->m_matrix.pos.x;
-    center.y = self->m_matrix.right.y * cx + self->m_matrix.up.y * cy + self->m_matrix.at.y * cz + self->m_matrix.pos.y;
-    center.z = self->m_matrix.right.z * cx + self->m_matrix.up.z * cy + self->m_matrix.at.z * cz + self->m_matrix.pos.z;
-    f32 radius = *(f32*)(colModel + 0xC);
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    f32 cx = colModel->m_boundSphere.m_vecCenter.x;
+    f32 cy = colModel->m_boundSphere.m_vecCenter.y;
+    f32 cz = colModel->m_boundSphere.m_vecCenter.z;
+    CVectorPad center;
+    center.x = m_matrix.right.x * cx + m_matrix.up.x * cy + m_matrix.at.x * cz + m_matrix.pos.x;
+    center.y = m_matrix.right.y * cx + m_matrix.up.y * cy + m_matrix.at.y * cz + m_matrix.pos.y;
+    center.z = m_matrix.right.z * cx + m_matrix.up.z * cy + m_matrix.at.z * cz + m_matrix.pos.z;
+    f32 radius = colModel->m_boundSphere.m_fRadius;
 
-    if ((PhysEntFlags(self) & 0xE) == 0xE) {
+    if (IsSpecialEntity()) {
         return 0;
     }
 
+    CColPoint colPoints[32];
     s32 listIdx = 10;
     CPtrListDoubleLink* curList = sectorLists;
     while (--listIdx != -1) {
         CPtrNodeDoubleLink* node = curList->m_pNode;
         curList++;
         while (node != NULL) {
-            CPhysical* other = (CPhysical*)node->pItem;
+            CPhysical* other = static_cast<CPhysical*>(node->pItem);
             node = node->pPrev;
-            u64 otherType = PhysEntFlags(other) & 0xE;
-            bool allowInf = (otherType == 0xE || otherType == 2 ||
-                             (otherType == 8 && (PhysFlags64(other) & 0x400000000ULL) != 0) ||
-                             ((PhysEntFlags(self) & 0xE) == 6 && otherType == 8 && (PhysEntFlags(other) & 0x80000000800ULL) != 0 && ((*(u64*)((u8*)other + 0x1E0) >> 22) & 1) == 0));
-            if (other == self || other->m_n54 == (s16)D_00486468 ||
-                ((PhysEntFlags(other) >> 23) & 1) == 0 ||
-                (((PhysEntFlags(self) >> 33) & 1) != 0 && !allowInf) ||
-                FUN_003c4170(radius, other, &center) == 0) {
+
+            s32 otherType = other->GetEntityTypeMask();
+            bool canShift = other->IsSpecialEntity() || otherType == 2 ||
+                            (other->IsObject() && other->m_bInfiniteMass) ||
+                            (IsPed() && other->IsObject() && other->GetIsStatic() &&
+                             !static_cast<CObject*>(other)->m_bCollisionDamaged);
+            if (other == this ||
+                other->m_nScanCode == CWorld::GetCurrentScanCode() ||
+                !other->UsesCollision() ||
+                (m_bHasHitWall && !canShift) ||
+                !other->GetIsTouching(center, radius)) {
                 continue;
             }
 
+            s32 selfType = GetEntityTypeMask();
             bool skip = false;
             if (otherType != 2) {
-                u16 mid = (u16)self->m_nModelIndex;
-                if ((mid == *(u16*)(D_0048A040 + 2) || mid == *(u16*)(D_0048A040 + 10) ||
-                     mid == *(u16*)(D_0048A040 + 0xC) || mid == *(u16*)(D_0048A040 + 0xE) ||
-                     mid == *(u16*)(D_0048A040 + 0x10)) &&
-                    (otherType == 4 || otherType == 6) && self->m_matrix.at.z < 0.66f) {
+                if (IsLightWithoutShift(m_nModelIndex) &&
+                    (otherType == 4 || otherType == 6) &&
+                    m_matrix.at.z < 0.66f) {
                     skip = true;
-                } else {
-                    u16 omid = (u16)other->m_nModelIndex;
-                    if ((omid == *(u16*)(D_0048A040 + 2) || omid == *(u16*)(D_0048A040 + 10) ||
-                         omid == *(u16*)(D_0048A040 + 0xC) || omid == *(u16*)(D_0048A040 + 0xE) ||
-                         omid == *(u16*)(D_0048A040 + 0x10)) &&
-                        ((PhysEntFlags(self) & 0xE) == 4 || (PhysEntFlags(self) & 0xE) == 6) && other->m_matrix.at.z < 0.66f) {
-                        skip = true;
-                    } else if ((PhysEntFlags(self) & 0xE) == 8 && otherType == 4) {
-                        if (*((u8*)self + 0x1DC) == 3 || ((*(u64*)((u8*)self + 0x1E0) >> 22) & 1) != 0) {
-                            if (*(CPhysical**)((u8*)self + 0x1BC) == other) skip = true;
-                        } else if ((PhysEntFlags(self) & 0x80000000800ULL) != 0) {
-                            if (*(CPhysical**)((u8*)self + 0x1BC) == other) *(CPhysical**)((u8*)self + 0x1BC) = NULL;
-                            skip = true;
+                } else if ((selfType == 4 || selfType == 6) &&
+                           other->m_matrix.at.z < 0.66f &&
+                           IsLightWithoutShift(other->m_nModelIndex)) {
+                    skip = true;
+                } else if (selfType == 8 && otherType == 4) {
+                    CObject* selfObj = static_cast<CObject*>(this);
+                    if (selfObj->ObjectCreatedBy != TEMP_OBJECT &&
+                        !selfObj->m_bCollisionDamaged && GetIsStatic()) {
+                        if (selfObj->m_pCollidingEntity == other) {
+                            selfObj->m_pCollidingEntity = NULL;
                         }
-                    } else if ((PhysEntFlags(self) & 0xE) == 4 && otherType == 8) {
-                        if (*((u8*)other + 0x1DC) == 3 || ((*(u64*)((u8*)other + 0x1E0) >> 22) & 1) != 0) {
-                            if (*(CPhysical**)((u8*)other + 0x1BC) == self) skip = true;
-                        } else if ((otherType == 8) && (PhysEntFlags(other) & 0x80000000800ULL) != 0) {
-                            if (*(CPhysical**)((u8*)other + 0x1BC) == self) *(CPhysical**)((u8*)other + 0x1BC) = NULL;
+                    } else if (selfObj->m_pCollidingEntity == other) {
+                        skip = true;
+                    } else {
+                        CColModel* maxModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+                        CColModel* minModel = CModelInfo::GetModelInfo(m_nModelIndex)->GetColModel();
+                        CVectorPad size;
+                        size.x = maxModel->m_boundBox.m_vecMax.x - minModel->m_boundBox.m_vecMin.x;
+                        size.y = maxModel->m_boundBox.m_vecMax.y - minModel->m_boundBox.m_vecMin.y;
+                        size.z = maxModel->m_boundBox.m_vecMax.z - minModel->m_boundBox.m_vecMin.z;
+                        size.pad = 0.0f;
+                        CVectorPad transformed = m_matrix * size;
+                        if (transformed.z < other->m_matrix.pos.z) {
+                            selfObj->m_pCollidingEntity = other;
                             skip = true;
+                        } else {
+                            CMatrixOwned inv;
+                            InvertMatrixTo(inv, &other->m_matrix);
+                            CVectorPad local = inv * transformed;
+                            if (local.z < 0.0f) {
+                                selfObj->m_pCollidingEntity = other;
+                                skip = true;
+                            }
                         }
-                    } else if ((self->m_nModelIndex == 0x13C || self->m_nModelIndex == 0x13D) && otherType == 6) {
+                    }
+                } else if (selfType == 4 && otherType == 8) {
+                    CObject* otherObj = static_cast<CObject*>(other);
+                    if (otherObj->ObjectCreatedBy != TEMP_OBJECT &&
+                        !otherObj->m_bCollisionDamaged && other->GetIsStatic()) {
+                        if (otherObj->m_pCollidingEntity == this) {
+                            otherObj->m_pCollidingEntity = NULL;
+                        }
+                    } else if (otherObj->m_pCollidingEntity == this) {
                         skip = true;
-                    } else if ((PhysEntFlags(self) & 0xE) == 6 && (other->m_nModelIndex == 0x13C || other->m_nModelIndex == 0x13D || *(CPhysical**)((u8*)self + 0x854) == other)) {
+                    } else {
+                        CColModel* maxModel = CModelInfo::GetModelInfo(other->m_nModelIndex)->GetColModel();
+                        CColModel* minModel = CModelInfo::GetModelInfo(other->m_nModelIndex)->GetColModel();
+                        CVectorPad size;
+                        size.x = maxModel->m_boundBox.m_vecMax.x - minModel->m_boundBox.m_vecMin.x;
+                        size.y = maxModel->m_boundBox.m_vecMax.y - minModel->m_boundBox.m_vecMin.y;
+                        size.z = maxModel->m_boundBox.m_vecMax.z - minModel->m_boundBox.m_vecMin.z;
+                        size.pad = 0.0f;
+                        CVectorPad transformed = other->m_matrix * size;
+                        if (transformed.z < m_matrix.pos.z) {
+                            skip = true;
+                        } else {
+                            CMatrixOwned inv;
+                            InvertMatrixTo(inv, &m_matrix);
+                            CVectorPad local = inv * transformed;
+                            if (local.z < 0.0f) {
+                                skip = true;
+                            }
+                        }
+                    }
+                } else if (IsBodyPart(m_nModelIndex) && otherType == 6) {
+                    skip = true;
+                } else if (selfType == 6) {
+                    if (IsBodyPart(other->m_nModelIndex) ||
+                        static_cast<CPed*>(this)->m_pCollidingEntity == other) {
                         skip = true;
-                    } else if (otherType == 6 && *(CPhysical**)((u8*)other + 0x854) == self) {
+                    } else if (otherType == 6 &&
+                               static_cast<CPed*>(other)->m_pCollidingEntity == this) {
                         skip = true;
                     }
+                } else if (otherType == 6 &&
+                           static_cast<CPed*>(other)->m_pCollidingEntity == this) {
+                    skip = true;
                 }
             }
 
@@ -2102,106 +2170,100 @@ s32 FUN_003537e0(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                 continue;
             }
 
-            other->m_n54 = (s16)D_00486468;
-            u8 colBuf[0x810];
-            typedef s32 (*ColFn)(CPhysical*, CPhysical*, void*);
-            s32 numCols = ((ColFn)((void**)self->m_vtable)[0x6C / 4])(self, other, colBuf);
+            other->m_nScanCode = CWorld::GetCurrentScanCode();
+            s32 numCols = CallProcessEntityCollision(this, other, colPoints);
             if (numCols <= 0) {
                 continue;
             }
 
-            u16 bestIdx = 0;
-            for (u16 i = 1; i < (u16)numCols; i++) {
-                if (*(f32*)(colBuf + 0x10 + i * 0x40) > *(f32*)(colBuf + 0x10 + bestIdx * 0x40)) {
+            s32 bestIdx = 0;
+            for (s32 i = 1; i < numCols; i++) {
+                if (colPoints[i].m_fDepth > colPoints[bestIdx].m_fDepth) {
                     bestIdx = i;
                 }
             }
 
             f32 scale = (D_004CD2D5 == 0) ? 1.2f : 1.5f;
-            f32 invN = 1.0f / (f32)numCols;
-            for (u16 i = 0; i < (u16)numCols; i++) {
-                u8* cp = colBuf + i * 0x40;
-                f32 depth = *(f32*)(cp + 0x10);
-                totalOffset.x += invN * (depth * *(f32*)(cp + 0x20) * scale);
-                totalOffset.y += invN * (depth * *(f32*)(cp + 0x24) * scale);
-                totalOffset.z += invN * (depth * *(f32*)(cp + 0x28) * scale);
+            f32 invNumCols = 1.0f / (f32)numCols;
+            for (s32 i = 0; i < numCols; i++) {
+                f32 depth = colPoints[i].m_fDepth;
+                const CVectorPad& normal = colPoints[i].m_vecNormal;
+                totalOffset.x += invNumCols * (depth * normal.x * scale);
+                totalOffset.y += invNumCols * (depth * normal.y * scale);
+                totalOffset.z += invNumCols * (depth * normal.z * scale);
             }
 
-            u64 selfType = PhysEntFlags(self) & 0xE;
-            u8* bestCp = colBuf + bestIdx * 0x40;
-            f32 bestDepth = *(f32*)(bestCp + 0x10);
+            selfType = GetEntityTypeMask();
+            otherType = other->GetEntityTypeMask();
+            const CColPoint& bestCol = colPoints[bestIdx];
+            f32 bestDepth = bestCol.m_fDepth;
+            const CVectorPad& bestNormal = bestCol.m_vecNormal;
             if (selfType == 4 && otherType == 4) {
-                f32 dx = self->m_matrix.pos.x - other->m_matrix.pos.x;
-                f32 dy = self->m_matrix.pos.y - other->m_matrix.pos.y;
-                f32 dz = self->m_matrix.pos.z - other->m_matrix.pos.z;
-                f32 dSq = dx * dx + dy * dy + dz * dz;
-                if (dSq > 0.0f) {
-                    f32 invD = 1.0f / PhysSqrt(dSq);
-                    dx *= invD; dy *= invD; dz *= invD;
-                } else {
-                    dx = 1.0f;
+                CVectorPad dir;
+                dir.x = m_matrix.pos.x - other->m_matrix.pos.x;
+                dir.y = m_matrix.pos.y - other->m_matrix.pos.y;
+                dir.z = m_matrix.pos.z - other->m_matrix.pos.z;
+                dir.Normalise();
+                if (dir.z < 0.0f && dir.z < m_matrix.up.z && dir.z < m_matrix.right.z) {
+                    f32 minZ = (m_matrix.up.z < m_matrix.right.z) ? m_matrix.up.z : m_matrix.right.z;
+                    dir.z = (minZ < 0.0f) ? minZ : 0.0f;
                 }
-                totalOffset.x += bestDepth * dx * 0.5f;
-                totalOffset.y += bestDepth * dy * 0.5f;
-                totalOffset.z += bestDepth * dz * 0.5f;
-            } else if (selfType == 6 && otherType == 4 && (*(s32*)((u8*)other + 0x354) == 1 || *(s32*)((u8*)other + 0x354) == 2)) {
-                f32 nx = *(f32*)(bestCp + 0x20);
-                f32 ny = *(f32*)(bestCp + 0x24);
-                f32 nzAbs = PhysFabs(*(f32*)(bestCp + 0x28));
-                f32 nSq = nx * nx + ny * ny;
-                if (nSq > 0.0f) {
-                    f32 invN2 = 1.0f / PhysSqrt(nSq);
-                    nx *= invN2; ny *= invN2;
-                } else {
-                    nx = 1.0f;
-                }
+                totalOffset.x += bestDepth * dir.x * 0.5f;
+                totalOffset.y += bestDepth * dir.y * 0.5f;
+                totalOffset.z += bestDepth * dir.z * 0.5f;
+            } else if (selfType == 6 && otherType == 4 &&
+                       (static_cast<CVehicle*>(other)->m_vehType == 1 ||
+                        static_cast<CVehicle*>(other)->m_vehType == 2)) {
+                CVectorPad dir;
+                dir.x = bestNormal.x;
+                dir.y = bestNormal.y;
+                dir.z = 0.0f;
+                f32 nzAbs = PhysFabs(bestNormal.z);
                 if (nzAbs > 0.9f) nzAbs = 0.9f;
+                dir.Normalise();
                 f32 mult = 1.0f / (1.0f - nzAbs);
-                totalOffset.x += mult * (bestDepth * nx);
-                totalOffset.y += mult * (bestDepth * ny);
-                pushedVeh = other;
-            } else if (otherType == 6 && selfType == 4 && (*(s32*)((u8*)self + 0x354) == 1 || *(s32*)((u8*)self + 0x354) == 2)) {
-                f32 nx = -*(f32*)(bestCp + 0x20);
-                f32 ny = -*(f32*)(bestCp + 0x24);
-                f32 nzAbs = PhysFabs(*(f32*)(bestCp + 0x28));
-                f32 nSq = nx * nx + ny * ny;
-                if (nSq > 0.0f) {
-                    f32 invN2 = 1.0f / PhysSqrt(nSq);
-                    nx *= invN2; ny *= invN2;
-                } else {
-                    nx = 1.0f;
-                }
+                totalOffset.x += mult * (bestDepth * dir.x);
+                totalOffset.y += mult * (bestDepth * dir.y);
+                boat = other;
+            } else if (otherType == 6 && selfType == 4 &&
+                       (static_cast<CVehicle*>(this)->m_vehType == 1 ||
+                        static_cast<CVehicle*>(this)->m_vehType == 2)) {
+                CVectorPad dir;
+                dir.x = -bestNormal.x;
+                dir.y = -bestNormal.y;
+                dir.z = 0.0f;
+                f32 nzAbs = PhysFabs(bestNormal.z);
                 if (nzAbs > 0.9f) nzAbs = 0.9f;
+                dir.Normalise();
                 f32 mult = 1.0f / (1.0f - nzAbs);
-                FUN_00472688(other->m_matrix.pos.x + mult * (bestDepth * nx),
-                             other->m_matrix.pos.y + mult * (bestDepth * ny),
-                             other->m_matrix.pos.z, other);
-                if ((PhysEntFlags(other) & 0xE) == 4) {
-                    ((ColFn)((void**)other->m_vtable)[0x6C / 4])(other, self, colBuf);
+                other->SetPosn(other->m_matrix.pos.x + mult * (bestDepth * dir.x),
+                               other->m_matrix.pos.y + mult * (bestDepth * dir.y),
+                               other->m_matrix.pos.z);
+                if (other->IsVehicle()) {
+                    CallProcessEntityCollision(other, this, colPoints);
                 }
             } else {
                 f32 mult = (D_004CD2D5 == 0) ? 0.2f : 0.4f;
-                totalOffset.x += bestDepth * *(f32*)(bestCp + 0x20) * mult;
-                totalOffset.y += bestDepth * *(f32*)(bestCp + 0x24) * mult;
-                totalOffset.z += bestDepth * *(f32*)(bestCp + 0x28) * mult;
+                totalOffset.x += bestDepth * bestNormal.x * mult;
+                totalOffset.y += bestDepth * bestNormal.y * mult;
+                totalOffset.z += bestDepth * bestNormal.z * mult;
             }
-            hit = 1;
+            doShift = 1;
         }
     }
 
-    if (hit != 0) {
-        FUN_00472688(self->m_matrix.pos.x + totalOffset.x,
-                     self->m_matrix.pos.y + totalOffset.y,
-                     self->m_matrix.pos.z + totalOffset.z, self);
-        if (pushedVeh != NULL) {
-            u8 colBuf[0x810];
-            typedef s32 (*ColFn)(CPhysical*, CPhysical*, void*);
-            ((ColFn)((void**)self->m_vtable)[0x6C / 4])(self, pushedVeh, colBuf);
+    if (doShift != 0) {
+        SetPosn(m_matrix.pos.x + totalOffset.x,
+                m_matrix.pos.y + totalOffset.y,
+                m_matrix.pos.z + totalOffset.z);
+        if (boat != NULL) {
+            CallProcessEntityCollision(this, boat, colPoints);
         }
         return 1;
     }
     return 0;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_003537e0);
 #endif

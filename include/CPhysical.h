@@ -106,6 +106,7 @@ public:
     bool ApplySpringCollisionAlt(f32 springConst, f32 springRatio, f32 bias, CVectorPad& springDir, CVectorPad& point, CVectorPad& forceDir, f32& impulse) __asm__("FUN_0034e1d8");
     bool ApplySpringDampening(f32 damping, f32 dampingLimit, CVectorPad& springDir, CVectorPad& point, CVectorPad& speed) __asm__("FUN_0034e348");
     s32 ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) __asm__("FUN_0034fd60");
+    s32 ProcessShiftSectorList(CPtrListDoubleLink* sectorLists) __asm__("FUN_003537e0");
 };
 
 #endif /* CPHYSICAL_H */
