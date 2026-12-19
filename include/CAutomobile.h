@@ -189,6 +189,7 @@ struct CDamageManager {
     s32 GetDoorStatus(s32 door) __asm__("FUN_003f4818");
     s32 GetLightStatus(s32 light) __asm__("FUN_003f4730");
     s32 GetPanelStatus(s32 panel) __asm__("FUN_003f4778");
+    s32 GetWheelStatus(s32 wheel) __asm__("FUN_003f47a0");
     u8 GetEngineStatus(void) __asm__("FUN_003f4848");
     void SetEngineStatus(s32 status) __asm__("FUN_003f4828");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
