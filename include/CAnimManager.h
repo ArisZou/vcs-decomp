@@ -6,11 +6,17 @@
 struct CAnimBlock {
     /* 0x00 */ char m_name[20];
     /* 0x14 */ s32 m_bLoaded;
-    /* 0x18 */ u8 m_pad18[0x18];
+    /* 0x18 */ u8 m_pad18[4];
+    /* 0x1C */ s32 m_firstIndex;
+    /* 0x20 */ s32 m_numAnims;
+    /* 0x24 */ u8 m_pad24[0x0C];
 };
 
+struct CAnimBlendHierarchy;
+
 struct CAnimManagerData {
-    /* 0x00000 */ u8 m_pad[0x10140];
+    /* 0x00000 */ u8 m_pad[0x1013C];
+    /* 0x1013C */ CAnimBlendHierarchy* m_pAnimations;
     /* 0x10140 */ CAnimBlock* m_animBlocks;
 };
 

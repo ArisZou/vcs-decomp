@@ -279,11 +279,17 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_7 : 7;
+            u64 m_nPedFlags0Pad1_3 : 3;
+            u64 bIsLooking : 1;         // 0x1C8 bit 4 (0x10)
+            u64 m_nPedFlags0Pad5_6 : 2;
+            u64 bIsRestoringLook : 1;   // 0x1C8 bit 7 (0x80)
             u64 bIsAimingGun : 1;       // 0x1C8 bit 8 (0x100)
             u64 m_nPedFlags0Pad9_11 : 3;
             u64 bIsInTheAir : 1;        // 0x1C8 bit 12 (0x1000)
-            u64 m_nPedFlags0Pad13_28 : 16;
+            u64 bIsLanding : 1;         // 0x1C8 bit 13 (0x2000)
+            u64 m_nPedFlags0Pad14 : 1;
+            u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
+            u64 m_nPedFlags0Pad16_28 : 13;
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bDrawLast : 1;          // 0x1C8 bit 30
             u64 m_nPedFlags0Pad31_40 : 10;
@@ -309,7 +315,7 @@ public:
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
             u64 bKnockedUpIntoAir : 1;            // 0x1D0 bit 0
-            u64 m_nPedFlagsPad1 : 1;
+            u64 bHitSteepSlope : 1;               // 0x1D0 bit 1 (0x2)
             u64 bCullExtraFarAway : 1;            // 0x1D0 bit 2 (0x4)
             u64 m_nPedFlagsPad3 : 1;
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
@@ -795,6 +801,8 @@ public:
     CPed* FindFightTarget() __asm__("FUN_001f4a60");
     void AlertNearbyPeds() __asm__("FUN_001f4a70");
 };
+struct CPad;
+
 class CPlayerPed : public CPed {
 public:
     CPlayerPed* Construct(s32 modelIndex) __asm__("FUN_0022f708");
@@ -805,6 +813,12 @@ public:
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
     void ReApplyMoveAnims(void) __asm__("FUN_00231a80");
     void SetRealMoveAnim(void) __asm__("FUN_00231c20");
+    void UseSprintEnergy(void) __asm__("FUN_00232a40");
+    void RestoreSprintEnergy(f32 restoreSpeed) __asm__("FUN_00232b28");
+    f32 DoWeaponSmoothSpray(void) __asm__("FUN_00232b90");
+    void PlayerControlZelda(CPad* pad) __asm__("FUN_00232de8");
+    void ProcessJumpOrEvade(CPad* pad) __asm__("FUN_00233278");
+    void PlayIdleAnimations(CPad* pad) __asm__("FUN_002333c0");
 };
 
 #endif /* CPED_H */

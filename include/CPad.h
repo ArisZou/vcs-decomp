@@ -44,7 +44,9 @@ struct CPad {
     u8 ShakeFreq;                 // 0x99
     bool bHornHistory[8];         // 0x9A..0xA1
     u8 iCurrHornHistory;          // 0xA2
-    u8 padA3[0xCC - 0xA3];        // 0xA3..0xCB
+    u8 padA3[0xB4 - 0xA3];        // 0xA3..0xB3
+    u32 m_nLastInputTime;         // 0xB4..0xB7
+    u8 padB8[0xCC - 0xB8];        // 0xB8..0xCB
     f32 m_fSensitivityX;          // 0xCC (default 1.05f)
     f32 m_fSensitivityY;          // 0xD0 (default 0.5f)
 

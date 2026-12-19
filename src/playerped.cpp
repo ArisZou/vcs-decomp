@@ -10,6 +10,7 @@
 #include "CCamera.h"
 #include "CPad.h"
 #include "CTimer.h"
+#include "CAnimManager.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -20,7 +21,7 @@ static inline f32 rsqrtf_ee(f32 x) {
 extern "C" {
     extern u8 D_004902A8[];
     extern u8 D_004E4910[];
-    extern u8* D_0048F048;
+    extern CAnimManager* D_0048F048;
     extern s32 D_00486F70;
     extern u8 D_004AD778[];
     extern s32 D_004873F0;
@@ -98,7 +99,6 @@ extern "C" {
     void FUN_002fa458(f32 a, f32 b, void* audio, s32 c, s32 d);
     u8* FUN_00120d50(void* pedTypeInfo, void* ped);
     s32 FUN_00125520(void* a, void* b);
-    void FUN_00232b28(f32 speed, void* ped);
     void FUN_0023a320(void* ped, s64 unk);
     void FUN_0020a818(void* ped);
     s32 FUN_003f4818(void* ptr, s32 n);
@@ -116,7 +116,6 @@ extern "C" {
     void* FUN_00239888(void* out, void* ped);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     s32 FUN_002a2e30(void* ptr);
-    void FUN_00232de8(void* ped, void* pad);
     void FUN_002343e0(void* ped, void* pad);
     s32 FUN_0023ad18(void* ped);
     void FUN_00233728(void* ped, void* pad);
@@ -163,19 +162,16 @@ extern "C" {
     void FUN_0018e610(void* assoc, s32 flags);
     extern f32 D_006F4CB8;
     extern s32 D_006F4D14;
-    extern u8 D_004AD940[];
+    extern s32 D_004AD940[];
     extern s32 D_00486F84;
     extern s32 D_00486F88;
 
-    f32 FUN_00232b90(void* ped);
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
     s32 FUN_0023a538(void* ped);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     s32 FUN_00123578(void* pedTypeMgr, void* ped);
-    void FUN_00233278(void* ped, void* pad);
     void FUN_003562c0(void* phys, void* vec);
-    void FUN_002333c0(void* ped, void* pad);
     s32 FUN_00286050(void* pad);
     void FUN_001d1930(void* ped);
     void FUN_002159e8(void* ped, void* out);
@@ -183,7 +179,7 @@ extern "C" {
     void FUN_00209cd0(void* ped, s32 animId, s32 unk);
     s32 FUN_002838e8(void* pad);
     void FUN_003cbb98(s32 id, s32 unk);
-    void* FUN_001566e0(void* clump);
+    CAnimBlendAssociation* FUN_001566e0(void* clump);
     void FUN_003cbc88(s32 id);
     f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2);
     s32 FUN_00286580(void* pad);
@@ -195,7 +191,6 @@ extern "C" {
     void FUN_002c0f98(void* weap, void* ped, void* pos);
     s32 FUN_00125f78(void* intel);
     void FUN_0018ecd0(void* assoc, void* cb, void* ped);
-    void FUN_00232a40(void* ped);
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
@@ -762,9 +757,9 @@ void CPlayerPed::ProcessControl(void) {
     if (FUN_00219d50(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
         s32 moveState = m_nMoveState;
         if (moveState == 4) {
-            FUN_00232b28(0.3f, this);
+            RestoreSprintEnergy(0.3f);
         } else if (moveState != 5) {
-            FUN_00232b28(1.0f, this);
+            RestoreSprintEnergy(1.0f);
         }
     }
 
@@ -879,7 +874,7 @@ void CPlayerPed::ProcessControl(void) {
                 if (pad != NULL) {
                     CPedHostInfo* hostInfo = GetPedHostInfo();
                     if (FUN_0023ad18(this) == 0 && !((hostInfo->m_nFlags >> 10) & 1)) {
-                        FUN_00232de8(this, pad);
+                        PlayerControlZelda(pad);
                     } else {
                         FUN_00233728(this, pad);
                     }
@@ -893,7 +888,7 @@ void CPlayerPed::ProcessControl(void) {
                       (GetWeapon()->m_eWeaponState == 2 || GetWeapon()->m_eWeaponState == 0)))) {
                     if (pad != NULL) FUN_002343e0(this, pad);
                 } else {
-                    if (pad != NULL && st != 0x33) FUN_00232de8(this, pad);
+                    if (pad != NULL && st != 0x33) PlayerControlZelda(pad);
                 }
             }
         }
@@ -1001,7 +996,7 @@ void CPlayerPed::ProcessControl(void) {
         goto after_switch;
 
     case 0x2B:
-        if (pad != NULL) FUN_00232de8(this, pad);
+        if (pad != NULL) PlayerControlZelda(pad);
         if (bIsInTheAir) {
             CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
                 FUN_002159a8(this, m_pRwObject, 0x88));
@@ -1015,7 +1010,7 @@ void CPlayerPed::ProcessControl(void) {
 
     case 0x2C:
         if (pad != NULL) {
-            FUN_00232de8(this, pad);
+            PlayerControlZelda(pad);
             goto after_switch;
         }
         goto after_fire;
@@ -1430,7 +1425,7 @@ void CPlayerPed::SetRealMoveAnim(void) {
                         sprintAssoc->m_fBlendDelta = 2.0f;
                         runAssoc->m_fBlendDelta = -2.0f;
                     }
-                    FUN_00232a40(this);
+                    UseSprintEnergy();
                     goto after_anim_update;
                 }
                 f32 speed = m_fMoveSpeed;
@@ -1492,19 +1487,18 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00231c20);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00232a40(void* ped) {
-    u8* p = (u8*)ped;
-    if (*(f32*)(p + 0xCD0) > -100.0f) {
-        if (*(s32*)(D_004E4A78 + (u32)D_004CD128 * 0x190) == 0 &&
-            !(*(u64*)(p + 0xCC8) & 0x80000000000ULL)) {
-            *(f32*)(p + 0xCD0) -= D_004CD110 * 0.5f;
-            *(f32*)(p + 0xCD4) += D_004CD110 * 0.5f;
+void CPlayerPed::UseSprintEnergy(void) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    if (m_fBreath > -100.0f) {
+        if (players[D_004CD128].m_bInfiniteSprint == 0 && !m_bAdrenalineActive) {
+            m_fBreath -= CTimer::ms_fTimeStep * 0.5f;
+            m_fStaminaProgress += CTimer::ms_fTimeStep * 0.5f;
         }
     }
-    if (*(f32*)(p + 0xCD4) >= 500.0f) {
-        *(f32*)(p + 0xCD4) = 0.0f;
-        if (*(f32*)(p + 0xC68) < 2000.0f) {
-            *(f32*)(p + 0xC68) += 10.0f;
+    if (m_fStaminaProgress >= 500.0f) {
+        m_fStaminaProgress = 0.0f;
+        if (m_fMaxBreath < 2000.0f) {
+            m_fMaxBreath += 10.0f;
         }
     }
 }
@@ -1513,13 +1507,12 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232a40);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00232b28(f32 rate, void* ped) {
-    u8* p = (u8*)ped;
+void CPlayerPed::RestoreSprintEnergy(f32 restoreSpeed) {
     if (D_00481CD8 != 0) {
-        rate = rate / ((f32)D_00481CD8 * 5.0f);
+        restoreSpeed = restoreSpeed / ((f32)D_00481CD8 * 5.0f);
     }
-    if (*(f32*)(p + 0xCD0) < *(f32*)(p + 0xC68)) {
-        *(f32*)(p + 0xCD0) += rate * D_004CD110 * 0.5f;
+    if (m_fBreath < m_fMaxBreath) {
+        m_fBreath += restoreSpeed * CTimer::ms_fTimeStep * 0.5f;
     }
 }
 #else
@@ -1528,57 +1521,52 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232b28);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" f32 FUN_00232b90(void* ped) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x8C4) == 0x10) {
-        if (*(s32*)(p + 0x820) == 0) {
-            s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
-            u8* wInfo = FUN_00407120(wt);
-            switch (wt) {
-            case 3:
-            case 4:
-            case 6:
-                {
-                    s32 anim = FUN_00476098(wInfo, 0x2000) ? 0xD7 : (FUN_00476098(wInfo, 0x80000) ? 0xDA : 0);
-                    if (anim != 0 && FUN_002159a8(ped, *(void**)(p + 0x50), anim) != NULL) {
-                        return 0.01785f;
-                    }
-                }
-                return -1.0f;
-            case 0xB:
-                if (FUN_00476098(wInfo, 0x100000)) {
-                    if (FUN_002159a8(ped, *(void**)(p + 0x50), 0xD8) != NULL) {
-                        return 0.02454369f;
-                    }
-                }
-                {
-                    s32 anim = FUN_00476098(wInfo, 0x2000) ? 0xD7 : (FUN_00476098(wInfo, 0x80000) ? 0xDA : 0);
-                    if (anim != 0 && FUN_002159a8(ped, *(void**)(p + 0x50), anim) != NULL) {
-                        return 0.01785f;
-                    }
-                }
-                return 0.03926991f;
-            case 0x21:
-                return 0.03926991f;
-            case 0x14:
-            case 0x15:
-            case 0x16:
-            case 0x17:
-            case 0x19:
-            case 0x1B:
-            case 0x1C:
-            case 0x1D:
-                return 0.02805f;
-            case 0x22:
-            case 0x23:
-            case 0x25:
+f32 CPlayerPed::DoWeaponSmoothSpray(void) {
+    if (m_nPedState == 0x10 && m_pPointGunAt == NULL) {
+        s32 weaponType = GetWeapon()->m_eWeaponType;
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType));
+        switch (weaponType) {
+        case 3:
+        case 4:
+        case 6:
+            if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
+                FUN_002159a8(this, m_pRwObject,
+                    FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
                 return 0.01785f;
-            default:
-                return -1.0f;
             }
+            return -1.0f;
+        case 0xB:
+            if ((FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != 0 &&
+                FUN_002159a8(this, m_pRwObject,
+                    FUN_00476098(weaponInfo, 0x100000) ? 0xD8 : 0) != NULL) {
+                return 0.02454369f;
+            }
+            if ((FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != 0 &&
+                FUN_002159a8(this, m_pRwObject,
+                    FUN_00476098(weaponInfo, 0x2000) ? 0xD7 : (FUN_00476098(weaponInfo, 0x80000) ? 0xDA : 0)) != NULL) {
+                return 0.01785f;
+            }
+            return 0.03926991f;
+        case 0x21:
+            return 0.03926991f;
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0x17:
+        case 0x19:
+        case 0x1B:
+        case 0x1C:
+        case 0x1D:
+            return 0.02805f;
+        case 0x22:
+        case 0x23:
+        case 0x25:
+            return 0.01785f;
+        default:
+            return -1.0f;
         }
     }
-    if (*(u64*)(p + 0x1C8) & 0x200000000000ULL) {
+    if (bIsDucking) {
         return 0.02805f;
     }
     return -1.0f;
@@ -1589,80 +1577,79 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232b90);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00232de8(void* ped, void* pad) {
-    u8* p = (u8*)ped;
-    bool bStop = false;
-    f32 maxSpeed = FUN_00232b90(ped);
-    f32 camAngle = D_006F4CB8;
-    f32 stickX = (f32)FUN_00285690(pad);
-    f32 stickY = (f32)FUN_002857e8(pad);
-    if (FUN_0023a538(ped) != 0) {
-        stickX = 0.0f;
-        stickY = 0.0f;
+void CPlayerPed::PlayerControlZelda(CPad* pad) {
+    bool bSmoothSprayWithoutMove = false;
+    f32 smoothSprayRate = DoWeaponSmoothSpray();
+    f32 camOrientation = D_006F4CB8;
+    f32 leftRight = (f32)FUN_00285690(pad);
+    f32 upDown = (f32)FUN_002857e8(pad);
+
+    if (FUN_0023a538(this) != 0) {
+        leftRight = 0.0f;
+        upDown = 0.0f;
     }
-    f32 moveSpeed;
-    if (maxSpeed > 0.0f && stickY > 0.0f) {
-        moveSpeed = 0.0f;
-        bStop = true;
+
+    f32 padMove;
+    if (smoothSprayRate > 0.0f && upDown > 0.0f) {
+        padMove = 0.0f;
+        bSmoothSprayWithoutMove = true;
     } else {
-        moveSpeed = sqrtf(stickX * stickX + stickY * stickY) * 0.016666668f;
+        padMove = CVectorSqrt(leftRight * leftRight + upDown * upDown) * 0.016666668f;
     }
-    if (moveSpeed > 0.0f || bStop) {
-        if (*(u64*)(p + 0x1D0) & 0x4000000000000ULL) {
-            *(u64*)(p + 0x1D0) &= ~0x4000000000000ULL;
+
+    if (padMove > 0.0f || bSmoothSprayWithoutMove) {
+        if (m_nPedFlags & 0x4000000000000ULL) {
+            m_nPedFlags &= ~0x4000000000000ULL;
             return;
         }
-        f32 ang = FUN_0044a648(-stickX, -stickY);
-        f32 rot = FUN_00369178(ang - camAngle);
-        if (maxSpeed > 0.0f) {
-            *(f32*)(p + 0x8E4) = *(f32*)(p + 0x8E0) - stickX * maxSpeed * 0.0078125f * D_004CD110;
+        f32 padHeading = FUN_0044a648(-leftRight, -upDown);
+        f32 neededTurn = FUN_00369178(padHeading - camOrientation);
+        if (smoothSprayRate > 0.0f) {
+            m_fRotationDest = m_fRotationCur - leftRight * smoothSprayRate * 0.0078125f * CTimer::ms_fTimeStep;
         } else {
-            *(f32*)(p + 0x8E4) = rot;
+            m_fRotationDest = neededTurn;
         }
-        if (D_004CD110 * 0.07f < moveSpeed - *(f32*)(p + 0xC64)) {
-            *(f32*)(p + 0xC64) += D_004CD110 * 0.07f;
+        f32 maxAcc = CTimer::ms_fTimeStep * 0.07f;
+        if (maxAcc < padMove - m_fMoveSpeed) {
+            m_fMoveSpeed += maxAcc;
         } else {
-            *(f32*)(p + 0xC64) = moveSpeed;
+            m_fMoveSpeed = padMove;
         }
     } else {
-        *(f32*)(p + 0xC64) = 0.0f;
+        m_fMoveSpeed = 0.0f;
     }
 
-    s32 st = *(s32*)(p + 0x8C4);
-    if (st == 0x2B || st == 0x2C) {
-        u64 f1c8 = *(u64*)(p + 0x1C8);
-        if (!(f1c8 & 0x1000ULL)) {
-            if (f1c8 & 0x2000ULL) {
-                *(f32*)(p + 0xC64) = 0.0f;
+    if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
+        if (!bIsInTheAir) {
+            if (bIsLanding) {
+                m_fMoveSpeed = 0.0f;
             }
-        } else if (((*(u64*)(p + 0x48) >> 9) & 1) && !(*(u64*)(p + 0x1D0) & 2ULL) &&
-                   (!(f1c8 & 0x8000ULL) || *(f32*)(p + 0x128) > 0.6f) &&
-                   *(f32*)(p + 0x108) < D_004CD110 * 0.02f) {
-            f32 vx = *(f32*)(p + 0x140);
-            f32 vy = *(f32*)(p + 0x144);
-            f32 vz = *(f32*)(p + 0x148);
-            if (vx * vx + vy * vy + vz * vz < 0.010000001f) {
-                f32 s = FUN_0044a2d0(*(f32*)(p + 0x8E0) * 0.9999956f);
-                f32 c = FUN_0044a0e0(*(f32*)(p + 0x8E0) * 0.9999956f);
-                FUN_00347d20(-s * 3.0f, c * 3.0f, 0.05f, ped);
+        } else if (m_bFlag9 && !bHitSteepSlope &&
+                   (!bHitSomethingLastFrame || DamageNormal().z > 0.6f) &&
+                   m_fDistanceTravelled < CTimer::ms_fTimeStep * 0.02f) {
+            CVectorPad& speed = m_vecFrictionMoveSpeed;
+            if (speed.x * speed.x + speed.y * speed.y + speed.z * speed.z < 0.010000001f) {
+                f32 s = FUN_0044a2d0(m_fRotationCur * 0.9999956f);
+                f32 c = FUN_0044a0e0(m_fRotationCur * 0.9999956f);
+                ApplyMoveForce(-s * 3.0f, c * 3.0f, 0.05f);
             }
         }
     }
 
-    if (*(s32*)(p + 0x8C4) == 0x24) {
-        static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
+    if (m_nPedState == 0x24) {
+        SetRealMoveAnim();
     } else {
-        FUN_00233920(ped, pad);
-        if (FUN_0023ad18(ped) == 0 && FUN_00123578(D_00481960, ped) != 0) {
-            static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
+        FUN_00233920(this, pad);
+        if (FUN_0023ad18(this) == 0 && FUN_00123578(D_00481960, this) != 0) {
+            SetRealMoveAnim();
         }
-        FUN_00233278(ped, pad);
-        f32 minVx = (-2100.0f - *(f32*)(p + 0x30)) * 0.01f;
-        f32 maxVx = (1550.0f - *(f32*)(p + 0x30)) * 0.01f;
-        f32 minVy = (-1900.0f - *(f32*)(p + 0x34)) * 0.01f;
-        f32 maxVy = (1900.0f - *(f32*)(p + 0x34)) * 0.01f;
-        f32 vx = *(f32*)(p + 0x140);
-        f32 vy = *(f32*)(p + 0x144);
+        ProcessJumpOrEvade(pad);
+        f32 minVx = (-2100.0f - m_matrix.pos.x) * 0.01f;
+        f32 maxVx = (1550.0f - m_matrix.pos.x) * 0.01f;
+        f32 minVy = (-1900.0f - m_matrix.pos.y) * 0.01f;
+        f32 maxVy = (1900.0f - m_matrix.pos.y) * 0.01f;
+        f32 vx = m_vecFrictionMoveSpeed.x;
+        f32 vy = m_vecFrictionMoveSpeed.y;
         if (vx > maxVx) vx = maxVx;
         if (vx < minVx) vx = minVx;
         if (vy > maxVy) vy = maxVy;
@@ -1670,11 +1657,11 @@ extern "C" void FUN_00232de8(void* ped, void* pad) {
         CVectorPad clamped;
         clamped.x = vx;
         clamped.y = vy;
-        clamped.z = *(f32*)(p + 0x148);
-        clamped.pad = *(f32*)(p + 0x14C);
-        FUN_003562c0(ped, &clamped);
-        if (*(s32*)(p + 0x8C4) == 1) {
-            FUN_002333c0(ped, pad);
+        clamped.z = m_vecFrictionMoveSpeed.z;
+        clamped.pad = m_vecFrictionMoveSpeed.pad;
+        SetFrictionMoveSpeed(clamped);
+        if (m_nPedState == 1) {
+            PlayIdleAnimations(pad);
         }
     }
 }
@@ -1683,32 +1670,43 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00232de8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00233278(void* ped, void* pad) {
-    u8* p = (u8*)ped;
-    if (((*(u64*)(p + 0xCC8) >> 0x33) & 1) || *(s32*)(p + 0x8C4) == 0x11) return;
-    u64 fe8 = *(u64*)(p + 0xE8);
-    if (*(u64*)(p + 0x1C8) & 0x1000ULL) return;
-    u32* wInfo = (u32*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-    if ((*wInfo & 0x200) && !((fe8 >> 0x28) & 1)) return;
-    if (FUN_00286050(pad) == 0) return;
-    s32 st = *(s32*)(p + 0x8C4);
-    if (st == 0x2B || st == 0x2C) return;
+void CPlayerPed::ProcessJumpOrEvade(CPad* pad) {
+    if ((m_nPlayerFlagsCC8 & 0x8000000000000ULL) || m_nPedState == 0x11) {
+        return;
+    }
+    bool wasInWater = m_bIsInWater;
+    if (bIsInTheAir) {
+        return;
+    }
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+    if (weaponInfo->IsFlagSet(0x200) && !m_bIsInWater) {
+        return;
+    }
+    if (FUN_00286050(pad) == 0) {
+        return;
+    }
+    s32 state = m_nPedState;
+    if (state == 0x2B || state == 0x2C) {
+        return;
+    }
 
-    FUN_001d1930(ped);
-    FUN_0023a320(ped, 0);
-    if (p[0xCC9] != 0 && *(s32*)(p + 0xC74) != 0) {
-        FUN_00209cd0(ped, *(s32*)(p + 0xC74), 1);
-        *(s32*)(p + 0xC74) = 0;
-        p[0xCC9] = 0;
+    FUN_001d1930(this);
+    FUN_0023a320(this, 0);
+    if (m_bPadCC9 != 0 && m_nPlayerFlagsC74 != 0) {
+        FUN_00209cd0(this, m_nPlayerFlagsC74, 1);
+        m_nPlayerFlagsC74 = 0;
+        m_bPadCC9 = 0;
     } else {
         s32 out[8];
         bool ok = true;
-        if ((fe8 >> 0x28) & 1) {
-            FUN_002159e8(ped, out);
-            if (out[0] == 0) ok = false;
+        if (wasInWater) {
+            FUN_002159e8(this, out);
+            if (out[0] == 0) {
+                ok = false;
+            }
         }
         if (ok) {
-            FUN_00212290(ped);
+            FUN_00212290(this);
         }
     }
 }
@@ -1717,65 +1715,83 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233278);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002333c0(void* ped, void* pad) {
-    u8* p = (u8*)ped;
-    if (D_006F4D14 != 0 || (*(u64*)(p + 0x1C8) & 0x200000000000ULL)) {
-        *(u32*)((u8*)pad + 0xB4) = D_004CD104;
+void CPlayerPed::PlayIdleAnimations(CPad* pad) {
+    if (D_006F4D14 != 0 || bIsDucking) {
+        pad->m_nLastInputTime = CTimer::GetTimeInMilliseconds();
         return;
     }
+
     s32 anims[5][2];
     for (s32 i = 0; i < 5; i++) {
-        anims[i][0] = ((s32*)D_004AD940)[i * 2];
-        anims[i][1] = ((s32*)D_004AD940)[i * 2 + 1];
+        anims[i][0] = D_004AD940[i * 2];
+        anims[i][1] = D_004AD940[i * 2 + 1];
     }
-    if (D_0048F048 == NULL) FUN_0046fe00();
-    u8* animBlock = *(u8**)(*(u8**)(D_0048F048 + 0xC) + 0x10140) + D_00486F70 * 0x30;
+    if (D_0048F048 == NULL) {
+        FUN_0046fe00();
+    }
+    CAnimBlock* animBlock = D_0048F048->GetAnimBlock(D_00486F70);
     s32 idleTime = FUN_002838e8(pad);
-    u32 wt = *(u32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
-    bool bFound = false;
-    if (idleTime >= 0x7531 && (wt < 2 || wt == 0xC || wt == 0xD || wt == 0xE)) {
+    s32 weaponType = GetWeapon()->m_eWeaponType;
+    bool bHasIdleAnim = false;
+    if (idleTime >= 0x7531 &&
+        (weaponType < 2 || weaponType == 0xC || weaponType == 0xD || weaponType == 0xE)) {
         FUN_003cbb98(D_00486F70, 1);
-        if (*(s32*)(animBlock + 0x14) == 0) return;
-        u32* assoc = (u32*)FUN_001566e0(*(void**)(p + 0x50));
+        if (animBlock->m_bLoaded == 0) {
+            return;
+        }
+        CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
         while (assoc != NULL) {
-            if (D_0048F048 == NULL) FUN_0046fe00();
-            s32 id = (s32)(assoc[8] - *(u32*)(*(u8**)(D_0048F048 + 0xC) + 0x1013C)) / 0x28;
-            if (id >= *(s32*)(animBlock + 0x1C) && id < *(s32*)(animBlock + 0x1C) + *(s32*)(animBlock + 0x20)) {
-                bFound = true;
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            u32 hierarchyAddr = reinterpret_cast<u32>(assoc->m_pHierarchy);
+            u32 baseAddr = reinterpret_cast<u32>(D_0048F048->m_pData->m_pAnimations);
+            s32 id = (s32)(hierarchyAddr - baseAddr) / 0x28;
+            if (id >= animBlock->m_firstIndex && id < animBlock->m_firstIndex + animBlock->m_numAnims) {
+                bHasIdleAnim = true;
                 break;
             }
-            assoc = (u32*)assoc[0];
+            assoc = assoc->m_pNext;
         }
-        if (bFound) return;
-        if (*(u64*)(p + 0x1C8) & 0x90ULL) return;
-        if (idleTime - D_00486F84 < 0x61A9) return;
-        if (*(u64*)(p + 0xE8) & 0x10000000000ULL) {
+        if (bHasIdleAnim) {
+            return;
+        }
+        if (bIsLooking || bIsRestoringLook) {
+            return;
+        }
+        if (idleTime - D_00486F84 < 0x61A9) {
+            return;
+        }
+        if (m_bIsInWater) {
             D_00486F84 = idleTime;
             return;
         }
-        s32 idx;
+        s32 idx = 0;
         for (s32 tries = 0; tries <= 10; tries++) {
             idx = (s32)((FUN_00443bc8(FUN_00408058(), 5) << 1) >> 32);
-            if (D_00486F88 != idx) break;
+            if (D_00486F88 != idx) {
+                break;
+            }
         }
-        u8* newAssoc = (u8*)FUN_00215868(8.0f, ped, *(void**)(p + 0x50), anims[idx][1], anims[idx][0]);
-        *(u32*)(newAssoc + 8) |= 0x200;
+        CAnimBlendAssociation* newAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_00215868(8.0f, this, m_pRwObject, anims[idx][1], anims[idx][0]));
+        newAssoc->m_nFlags |= ASSOC_IDLE;
         D_00486F84 = idleTime;
         D_00486F88 = idx;
         return;
     }
-    if (*(s32*)(animBlock + 0x14) == 0) {
+    if (animBlock->m_bLoaded == 0) {
         D_00486F84 = 0;
     } else {
-        u32* assoc = (u32*)FUN_001566e0(*(void**)(p + 0x50));
+        CAnimBlendAssociation* assoc = FUN_001566e0(m_pRwObject);
         while (assoc != NULL) {
-            if (assoc[2] & 0x200) {
-                *(f32*)&assoc[9] = -8.0f;
-                bFound = true;
+            if (assoc->m_nFlags & ASSOC_IDLE) {
+                assoc->m_fBlendDelta = -8.0f;
+                bHasIdleAnim = true;
             }
-            assoc = (u32*)assoc[0];
+            assoc = assoc->m_pNext;
         }
-        if (!bFound) {
+        if (!bHasIdleAnim) {
             FUN_003cbc88(D_00486F70);
         }
     }
@@ -1883,7 +1899,7 @@ extern "C" void FUN_002339d0(void* ped, void* pad) {
     if (*(s32*)(p + 0x8C4) != 0x11 && FUN_00123578(D_00481960, ped) != 0) {
         static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
     }
-    FUN_00233278(ped, pad);
+    static_cast<CPlayerPed*>(ped)->ProcessJumpOrEvade(static_cast<CPad*>(pad));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002339d0);
