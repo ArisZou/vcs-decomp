@@ -599,15 +599,20 @@ public:
     s32 m_nUnk910;              // 0x910..0x913
     s32 m_nUnk914;              // 0x914..0x917
     union {
+        u64 m_nPedFlags3;       // 0x918..0x91F
         struct {
-            u8 m_nCurrentCops;  // 0x918
-            u8 m_nMaxCops;      // 0x919
-            u8 m_nMaxLawEnforcerVehicles; // 0x91A
-            s8 m_nUnk91B;       // 0x91B
+            union {
+                struct {
+                    u8 m_nCurrentCops;  // 0x918
+                    u8 m_nMaxCops;      // 0x919
+                    u8 m_nMaxLawEnforcerVehicles; // 0x91A
+                    s8 m_nUnk91B;       // 0x91B
+                };
+                u32 m_nCopsState;       // 0x918..0x91B
+            };
+            s32 m_nUnk91C;              // 0x91C..0x91F
         };
-        u32 m_nCopsState;       // 0x918..0x91B
     };
-    s32 m_nUnk91C;              // 0x91C..0x91F
     s32 m_nWantedLevel;         // 0x920..0x923
     union {
         s32 m_nMinWantedLevel;  // 0x924..0x927 (legacy name in multiplayer)
