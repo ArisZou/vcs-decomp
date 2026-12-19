@@ -45,6 +45,23 @@ struct CGenericArray {
     void* extra;    // 0x08
 };
 
+struct CWorld2TextState {
+    union {
+        u32 m_nColorBits; // 0x00
+        struct {
+            u8 m_nRed;    // 0x00
+            u8 m_nGreen;  // 0x01
+            u8 m_nBlue;   // 0x02
+            u8 m_nFlag03; // 0x03
+        };
+    };
+    u8 m_pad04[0x1B];     // 0x04..0x1E
+    u8 m_nToggle1F;       // 0x1F
+    u8 m_nToggle20;       // 0x20
+    u8 m_pad21[0x2F];     // 0x21..0x4F
+    u8 m_nActive;         // 0x50
+};
+
 extern "C" {
     /* External data */
     extern u32 D_004CD104;
@@ -92,6 +109,7 @@ extern "C" {
     extern s32 D_0048F048;
     extern s32 D_0048F3D0;
     extern RwRGBAReal D_004A6EE0;
+    extern const char D_004A6BD8[];
     extern u8 D_004E5B00[];
     extern u16 D_004E5B40[];
     extern RwIm3DVertex D_004E5B50[];
@@ -102,6 +120,7 @@ extern "C" {
     extern RwRGBAReal D_004E5BF8;
     extern s32 D_004E5C08;
     extern s32 D_004E5C10[];
+    extern CWorld2TextState D_004E5C20;
     extern u8 D_00520D60[];
     extern f32 D_006F3F20;
     extern u32 D_006F44D0;
@@ -252,6 +271,29 @@ extern "C" {
     void FUN_00470fa8(void);
     void FUN_00472688(f32, f32, f32, void*);
 
+    /* Lua auxlib helpers */
+    const char* FUN_001099a0(void*, s32);
+    s32 FUN_00109610(void*, s32);
+    void FUN_00199d68(void*, s32, const char*);
+    s32 FUN_00199ea8(void*, const char*, ...);
+    u32 FUN_0045d680(const char*);
+    void FUN_0019b070(void*, const char*, u32, const char*);
+    u32 FUN_0019b4a8(void*, u32*);
+    u32 FUN_0024eb98(void*);
+    void FUN_001b4618(void*, void*, void*);
+    void* FUN_002bd178(s32);
+    void FUN_001072b8(void*, void*);
+
+    /* Target functions in this batch */
+    void FUN_00199de8(void*, s32, s32);
+    void FUN_0019a128(void*, s32, const char*);
+    void FUN_0019b0a0(void*, const char*);
+    u32 FUN_0019b500(void*);
+    CGenericArray* FUN_0019c180(CGenericArray*, s32, void*);
+    void FUN_0019c5e0(void*);
+    u16* func_001A7778(u16*, u8*, s32*, s32*);
+    u16* func_001A7930(u16*);
+
     /* Forward declarations for functions in this unit */
     void FUN_0019aca8(void*, luaL_Buffer*);
     s32 FUN_0019af28(void*, const char*, u32, const char*);
@@ -316,7 +358,15 @@ extern "C" {
 /* Stock Lua 5.0 lauxlib (non-Rockstar library — kept as INCLUDE_ASM per AGENTS.md) */
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ca0);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199d68);
+#ifdef NON_MATCHING
+// tag_error (Lua 5.0 lauxlib)
+void FUN_00199de8(void* L, s32 narg, s32 tag) {
+    const char* tname = FUN_001099a0(L, tag);
+    FUN_00199d68(L, narg, tname);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199de8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199e30);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ea8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199f38);
@@ -330,7 +380,16 @@ void FUN_0019a058(void* L, const char* tname) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a058);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a088);
+#ifdef NON_MATCHING
+// luaL_checkstack error path
+void FUN_0019a128(void* L, s32 size, const char* msg) {
+    if (FUN_00109610(L, size) == 0) {
+        FUN_00199ea8(L, D_004A6BD8, msg);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a128);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a178);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a1c8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a218);
@@ -406,7 +465,15 @@ void FUN_0019b070(void* L, const char* buff, u32 size, const char* chunkname) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b070);
 #endif
+#ifdef NON_MATCHING
+// luaL_dostring
+void FUN_0019b0a0(void* L, const char* buff) {
+    u32 size = FUN_0045d680(buff);
+    FUN_0019b070(L, buff, size, buff);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0a0);
+#endif
 #ifdef NON_MATCHING
 void FUN_0019b0f0(void) {
     FUN_00403820(D_004E5B00, 2);
@@ -476,7 +543,19 @@ u32 FUN_0019b478(void* object) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b478);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b4a8);
+#ifdef NON_MATCHING
+u32 FUN_0019b500(void* object) {
+    u32 result = 0;
+    u32 node = *(u32*)((u8*)object + 4);
+    result = FUN_0024eb98((void*)node);
+    if (result == 0) {
+        FUN_001b4618((void*)node, (void*)FUN_0019b4a8, &result);
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b500);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b550);
 #ifdef NON_MATCHING
 void FUN_0019b5b0(void* out, void* param2, s32 param3) {
@@ -492,7 +571,17 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b718);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b920);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019bd10);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C178);
+#ifdef NON_MATCHING
+// CGenericArray constructor helper
+CGenericArray* FUN_0019c180(CGenericArray* array, s32 count, void* extra) {
+    array->count = count;
+    array->items = (void**)FUN_002bd178(count * 4);
+    array->extra = extra;
+    return array;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c180);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c1c8);
 #ifdef NON_MATCHING
 void* FUN_0019c1d0(void* array, s32 index) {
@@ -512,7 +601,18 @@ void FUN_0019c5b0(void* object) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5b0);
 #endif
+#ifdef NON_MATCHING
+void FUN_0019c5e0(void* object) {
+    s32* nodes = (s32*)((u8*)object + 0x3BC);
+    for (s32 i = 10; i >= 0; i--) {
+        nodes[i] = 0;
+    }
+    CEntity* entity = (CEntity*)object;
+    FUN_001072b8(entity->m_pRwObject, nodes);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c628);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C688);
 
@@ -911,6 +1011,192 @@ u16* FUN_001a7728(u16* dst, u16* src) {
 }
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+u16* func_001A7778(u16* text, u8* colour, s32* toggleA, s32* toggleB) {
+    u16* p = text + 1;
+    D_004E5C20.m_nActive = 0;
+    if ((D_004E5C20.m_nColorBits & 0xFFFFFF) != 0) {
+        switch (*p) {
+        case 0x42:
+            *toggleB ^= 1;
+            break;
+        case 0x59:
+            colour[0] = 0xFF;
+            colour[1] = 0xE3;
+            colour[2] = 0x4F;
+            break;
+        case 0x62:
+            colour[0] = 0x4D;
+            colour[1] = 0x9B;
+            colour[2] = 0xD2;
+            break;
+        case 0x66:
+            *toggleA ^= 1;
+            break;
+        case 0x67:
+            colour[0] = 0xFF;
+            colour[1] = 0x96;
+            colour[2] = 0xE1;
+            break;
+        case 0x68:
+            colour[0] = 0xFF;
+            colour[1] = 0xFF;
+            colour[2] = 0xFF;
+            break;
+        case 0x6C:
+            colour[0] = 0;
+            colour[1] = 0;
+            colour[2] = 0;
+            break;
+        case 0x6F:
+            colour[0] = 0xE5;
+            colour[1] = 0x7D;
+            colour[2] = 0x7E;
+            break;
+        case 0x70:
+            colour[0] = 0x97;
+            colour[1] = 0x52;
+            colour[2] = 0xC5;
+            break;
+        case 0x71:
+            colour[0] = 0xC7;
+            colour[1] = 0x90;
+            colour[2] = 0xCB;
+            break;
+        case 0x72:
+            colour[0] = 0xAE;
+            colour[1] = 0x00;
+            colour[2] = 0x00;
+            break;
+        case 0x74:
+            colour[0] = 0x56;
+            colour[1] = 0xD4;
+            colour[2] = 0x92;
+            break;
+        case 0x77:
+            colour[0] = 0xE1;
+            colour[1] = 0xE1;
+            colour[2] = 0xE1;
+            break;
+        case 0x78:
+            colour[0] = 0x84;
+            colour[1] = 0x92;
+            colour[2] = 0xC5;
+            break;
+        case 0x79:
+            colour[0] = 0xFF;
+            colour[1] = 0xFF;
+            colour[2] = 0x00;
+            break;
+        default:
+            break;
+        }
+    }
+    while (*p != 0x7E) {
+        p++;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7778);
+#endif
+#ifdef NON_MATCHING
+u16* func_001A7930(u16* text) {
+    u16* p = text + 1;
+    D_004E5C20.m_nActive = 0;
+    if ((D_004E5C20.m_nColorBits & 0xFFFFFF) != 0) {
+        switch (*p) {
+        case 0x42:
+            D_004E5C20.m_nToggle20 = (D_004E5C20.m_nToggle20 == 0);
+            break;
+        case 0x62:
+            D_004E5C20.m_nRed = 0x1B;
+            D_004E5C20.m_nGreen = 0x59;
+            D_004E5C20.m_nBlue = 0x82;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x66:
+            D_004E5C20.m_nToggle1F = (D_004E5C20.m_nToggle1F == 0);
+            if (!D_004E5C20.m_nToggle1F) {
+                D_004E5C20.m_nFlag03 = 0xFF;
+            }
+            break;
+        case 0x67:
+            D_004E5C20.m_nRed = 0xFF;
+            D_004E5C20.m_nGreen = 0x96;
+            D_004E5C20.m_nBlue = 0xE1;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x68:
+            D_004E5C20.m_nRed = 0xFF;
+            D_004E5C20.m_nGreen = 0xFF;
+            D_004E5C20.m_nBlue = 0xFF;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x6C:
+            D_004E5C20.m_nRed = 0;
+            D_004E5C20.m_nGreen = 0;
+            D_004E5C20.m_nBlue = 0;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x6F:
+            D_004E5C20.m_nRed = 0xE5;
+            D_004E5C20.m_nGreen = 0x7D;
+            D_004E5C20.m_nBlue = 0x7E;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x70:
+            D_004E5C20.m_nRed = 0xA8;
+            D_004E5C20.m_nGreen = 0x6E;
+            D_004E5C20.m_nBlue = 0xFC;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x71:
+            D_004E5C20.m_nRed = 0xC7;
+            D_004E5C20.m_nGreen = 0x90;
+            D_004E5C20.m_nBlue = 0xCB;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x72:
+            D_004E5C20.m_nRed = 0xFF;
+            D_004E5C20.m_nGreen = 0x48;
+            D_004E5C20.m_nBlue = 0x4D;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x74:
+            D_004E5C20.m_nRed = 0x56;
+            D_004E5C20.m_nGreen = 0xD4;
+            D_004E5C20.m_nBlue = 0x92;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x77:
+            D_004E5C20.m_nRed = 0xE1;
+            D_004E5C20.m_nGreen = 0xE1;
+            D_004E5C20.m_nBlue = 0xE1;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x78:
+            D_004E5C20.m_nRed = 0x84;
+            D_004E5C20.m_nGreen = 0x92;
+            D_004E5C20.m_nBlue = 0xC5;
+            D_004E5C20.m_nActive = 1;
+            break;
+        case 0x79:
+            D_004E5C20.m_nRed = 0xFF;
+            D_004E5C20.m_nGreen = 0xE3;
+            D_004E5C20.m_nBlue = 0x4F;
+            D_004E5C20.m_nActive = 1;
+            break;
+        default:
+            break;
+        }
+    }
+    while (*p != 0x7E) {
+        p++;
+    }
+    return p + 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7930);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7B28);
