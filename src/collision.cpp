@@ -1,9 +1,7 @@
 #include "common.h"
 #include "CCollision.h"
 
-struct CVectorPad16 {
-    f32 x, y, z, pad;
-} __attribute__((aligned(16)));
+struct VuTriangle;
 
 static inline CVectorPad operator+(CVectorPad a, CVectorPad b) {
     CVectorPad r;
@@ -64,9 +62,12 @@ extern "C" {
     void FUN_0012a798(const CColLine* line, const CColBox* box, CColPoint* point, f32* minDist);
     void FUN_0039dfe0(void* dst, const void* mat, const void* src);
     void FUN_0039e050(void* dst, s32 count, const void* mat, const void* src, s32 stride);
-    void FUN_002b6ae0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist);
-    s32 FUN_002b6fa0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line);
-    void FUN_002b7300(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri);
+    void CCollision_ProcessLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist) __asm__("FUN_002b6ae0");
+    s32 CCollision_TestLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line) __asm__("FUN_002b6fa0");
+    void CCollision_ProcessVerticalLineTriangles(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri) __asm__("FUN_002b7300");
+    void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sphere, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) __asm__("FUN_002b78d0");
+    s32 CCollision_ProcessLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7e88");
+    s32 CCollision_ProcessVerticalLine(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
 }
 
 static inline void InvertMatrixTo(CMatrixOwned& invMat, const CMatrix* mat) {
@@ -137,8 +138,22 @@ static inline bool SkipSurface(u8 surf, s32 ignoreSeeThrough, s32 ignoreShootThr
     return false;
 }
 
+static inline const s16* GetVertexPointer(const s16* verts, u16 byteOffset) {
+    return reinterpret_cast<const s16*>(reinterpret_cast<const u8*>(verts) + byteOffset);
+}
+
+static inline const CColBox* AsColBox(const CBox& box) {
+    return reinterpret_cast<const CColBox*>(&box);
+}
+
+static inline void ShortenLine(CColLine& line, f32 d) {
+    line.m_vecEnd.x = line.m_vecStart.x + d * (line.m_vecEnd.x - line.m_vecStart.x);
+    line.m_vecEnd.y = line.m_vecStart.y + d * (line.m_vecEnd.y - line.m_vecStart.y);
+    line.m_vecEnd.z = line.m_vecStart.z + d * (line.m_vecEnd.z - line.m_vecStart.z);
+}
+
 static inline void UnpackVertex(CVector& out, const s16* verts, u16 byteOffset) {
-    const s16* v = (const s16*)((const u8*)verts + byteOffset);
+    const s16* v = GetVertexPointer(verts, byteOffset);
     out.x = (f32)v[0] / 128.0f;
     out.y = (f32)v[1] / 128.0f;
     out.z = (f32)v[2] / 128.0f;
@@ -265,7 +280,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x20 equivalent)
-void FUN_002b6ae0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist) {
+void CCollision_ProcessLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist) {
     for (s32 i = startTri; i < endTri; i++) {
         CColTriangle* tri = &model->m_pTriangles[i];
         if (SkipSurface(tri->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
@@ -297,7 +312,7 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b6ae0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x20 equivalent)
-s32 FUN_002b6fa0(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line) {
+s32 CCollision_TestLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line) {
     for (s32 i = startTri; i < endTri; i++) {
         CColTriangle* tri = &model->m_pTriangles[i];
         if (SkipSurface(tri->m_nSurface, ignoreSeeThrough, ignoreShootThrough)) {
@@ -321,7 +336,7 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b6fa0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x20 equivalent)
-void FUN_002b7300(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri) {
+void CCollision_ProcessVerticalLineTriangles(CColModel* model, const CColLine* line, CColPoint* point, f32* minDist, CStoredCollPoly* poly, s32 startTri, s32 endTri) {
     for (s32 i = startTri; i < endTri; i++) {
         CColTriangle* tri = &model->m_pTriangles[i];
         CVector v0, v1, v2, normal, hitPt;
@@ -402,7 +417,7 @@ static inline void UnpackVuPlane(VuVector& q, const CColTrianglePlane* p) {
         : "=m"(q) : "r"(p) : "$8", "$9", "$10", "$11", "$3", "memory");
 }
 
-static inline void SphereToTriangleCompressed(const VuVector* sph, const VuTriangle* tri) {
+static inline void SphereToTriangleCompressed(const void* sphere, const VuTriangle* tri) {
     __asm__ __volatile__(
         ".set noreorder\n"
         "lqc2 $vf12, 0x0(%0)\n"
@@ -412,7 +427,7 @@ static inline void SphereToTriangleCompressed(const VuVector* sph, const VuTrian
         "lqc2 $vf17, 0x30(%1)\n"
         "vcallms 0x3A0\n"
         ".set reorder\n"
-        : : "r"(sph), "r"(tri) : "memory");
+        : : "r"(sphere), "r"(tri) : "memory");
 }
 
 static inline s32 GetVUresult() {
@@ -423,18 +438,18 @@ static inline s32 GetVUresult() {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0)
-void FUN_002b78d0(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sph, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) {
+void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sphere, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) {
     for (s32 i = startTri; i < endTri; i++) {
         CColTriangle* tri = &tris[i];
-        const s16* va = (const s16*)((const u8*)verts + tri->a);
-        const s16* vb = (const s16*)((const u8*)verts + tri->b);
-        const s16* vc = (const s16*)((const u8*)verts + tri->c);
-        const CColTrianglePlane* pl = &model->m_pTrianglePlanes[i];
+        const s16* va = GetVertexPointer(verts, tri->a);
+        const s16* vb = GetVertexPointer(verts, tri->b);
+        const s16* vc = GetVertexPointer(verts, tri->c);
+        const CColTrianglePlane* plane = &model->m_pTrianglePlanes[i];
         UnpackVuVec(vutri->v0, va);
         UnpackVuVec3(vutri->v1, vb);
         UnpackVuVec(vutri->v2, vc);
-        UnpackVuPlane(vutri->plane, pl);
-        SphereToTriangleCompressed((const VuVector*)sph, vutri);
+        UnpackVuPlane(vutri->plane, plane);
+        SphereToTriangleCompressed(sphere, vutri);
         if (GetVUresult()) {
             outIndices[*outCount] = i;
             (*outCount)++;
@@ -490,11 +505,11 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
                 CColSubBox* sub = &model->m_pSubBoxes[i];
                 CBox subBox = *(const CBox*)sub;
                 if (FUN_0012a278(&localLine, (const CColBox*)&subBox)) {
-                    return FUN_002b6fa0(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine);
+                    return CCollision_TestLineOfSightTriangles(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine);
                 }
             }
         } else {
-            return FUN_002b6fa0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine);
+            return CCollision_TestLineOfSightTriangles(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine);
         }
     }
     return 0;
@@ -502,7 +517,7 @@ s32 FUN_002b7a10(const CColLine* line, const CMatrix* mat, CColModel* model, s32
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
+s32 CCollision_ProcessLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough) {
     CMatrixOwned invMat;
     InvertMatrixTo(invMat, mat);
 
@@ -511,10 +526,10 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        *(CVectorPad16*)&localLine.m_vecEnd = *(const CVectorPad16*)&(localLine.m_vecStart + d * (localLine.m_vecEnd - localLine.m_vecStart));
+        ShortenLine(localLine, d);
     }
 
-    if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
+    if (!FUN_0012a278(&localLine, AsColBox(model->m_boundBox))) {
         return 0;
     }
 
@@ -546,13 +561,15 @@ s32 FUN_002b7e88(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
         if (numSubBoxes >= 2) {
             for (s32 i = 0; i < numSubBoxes; i++) {
                 CColSubBox* sub = &model->m_pSubBoxes[i];
-                CBox subBox = *(const CBox*)sub;
-                if (FUN_0012a278(&localLine, (const CColBox*)&subBox)) {
-                    FUN_002b6ae0(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
+                CBox subBox;
+                subBox.m_vecMin = sub->m_vecMin;
+                subBox.m_vecMax = sub->m_vecMax;
+                if (FUN_0012a278(&localLine, AsColBox(subBox))) {
+                    CCollision_ProcessLineOfSightTriangles(model, sub->m_nStartTri, sub->m_nEndTri + 1, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
                 }
             }
         } else {
-            FUN_002b6ae0(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
+            CCollision_ProcessLineOfSightTriangles(model, 0, model->m_nNumTriangles, ignoreSeeThrough, ignoreShootThrough, &localLine, point, &localDist);
         }
     }
 
@@ -569,7 +586,7 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b7e88);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) {
+s32 CCollision_ProcessVerticalLine(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) {
     CMatrixOwned invMat;
     InvertMatrixTo(invMat, mat);
 
@@ -579,10 +596,10 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
 
     f32 d = *minDist;
     if (d < 1.0f) {
-        *(CVectorPad16*)&localLine.m_vecEnd = *(const CVectorPad16*)&(localLine.m_vecStart + d * (localLine.m_vecEnd - localLine.m_vecStart));
+        ShortenLine(localLine, d);
     }
 
-    if (!FUN_0012a278(&localLine, (const CColBox*)((u8*)model + 0x10))) {
+    if (!FUN_0012a278(&localLine, AsColBox(model->m_boundBox))) {
         return 0;
     }
 
@@ -603,13 +620,15 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
         if (numSubBoxes >= 2) {
             for (s32 i = 0; i < numSubBoxes; i++) {
                 CColSubBox* sub = &model->m_pSubBoxes[i];
-                CBox subBox = *(const CBox*)sub;
-                if (FUN_0012a6e0(&localLine, (const CColBox*)&subBox)) {
-                    FUN_002b7300(model, &localLine, point, &localDist, &localPoly, sub->m_nStartTri, sub->m_nEndTri + 1);
+                CBox subBox;
+                subBox.m_vecMin = sub->m_vecMin;
+                subBox.m_vecMax = sub->m_vecMax;
+                if (FUN_0012a6e0(&localLine, AsColBox(subBox))) {
+                    CCollision_ProcessVerticalLineTriangles(model, &localLine, point, &localDist, &localPoly, sub->m_nStartTri, sub->m_nEndTri + 1);
                 }
             }
         } else {
-            FUN_002b7300(model, &localLine, point, &localDist, &localPoly, 0, model->m_nNumTriangles);
+            CCollision_ProcessVerticalLineTriangles(model, &localLine, point, &localDist, &localPoly, 0, model->m_nNumTriangles);
         }
     }
 
@@ -618,11 +637,15 @@ s32 FUN_002b8508(const CColLine* line, const CMatrix* mat, CColModel* model, CCo
         if (localPoly.valid && poly != NULL) {
             *poly = localPoly;
             for (s32 i = 0; i < 3; i++) {
-                CVector v;
-                TransformVecByMatrix(v, mat, *(const CVector*)&poly->verts[i]);
-                poly->verts[i].x = v.x;
-                poly->verts[i].y = v.y;
-                poly->verts[i].z = v.z;
+                CVector localVertex;
+                localVertex.x = poly->verts[i].x;
+                localVertex.y = poly->verts[i].y;
+                localVertex.z = poly->verts[i].z;
+                CVector worldVertex;
+                TransformVecByMatrix(worldVertex, mat, localVertex);
+                poly->verts[i].x = worldVertex.x;
+                poly->verts[i].y = worldVertex.y;
+                poly->verts[i].z = worldVertex.z;
             }
         }
         *minDist *= localDist;
