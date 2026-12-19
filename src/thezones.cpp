@@ -29,15 +29,18 @@ extern "C" {
     CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day);
     CZoneInfo* CTheZones_GetZoneInfoForName(CTheZones* self, const char* name, u8 day) __asm__("FUN_00367e00");
     void CTheZones_SetZoneCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copCarDensity, s16* gangCarDensities) __asm__("FUN_00367e68");
-    void FUN_00367f28(CTheZones* self, s16 zoneIdx, u8 day, s16* thresholds);
-    void FUN_00367fb8(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity, s16 p5, s16 p6, s16 p7, s16 p8, s16 p9, s16 p10, s16 p11, s16 p12, s16 p13, s16 p14);
+    void CTheZones_SetZoneCivilianCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16* carDensities) __asm__("FUN_00367f28");
+    void CTheZones_SetZonePedInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity,
+        s16 gang0Density, s16 gang1Density, s16 gang2Density, s16 gang3Density,
+        s16 gang4Density, s16 gang5Density, s16 gang6Density, s16 gang7Density,
+        s16 gang8Density, s16 copDensity) __asm__("FUN_00367fb8");
     void FUN_003680f8(CTheZones* self, s16 zoneIdx, u8 day, u16 carDensity);
     void FUN_00368158(CTheZones* self, s16 zoneIdx, u8 day, u16 pedDensity);
     void FUN_003681b8(CTheZones* self, s16 zoneIdx, u8 day, u16 pedGroup);
     CZone* FUN_00368218(CTheZones* self, u16 idx);
     CZone* FUN_00368230(CTheZones* self, u16 idx);
     CZone* FUN_00368248(CTheZones* self, u16 idx);
-    void FUN_00368260(CTheZones* self, const CVectorPad* pos, CZoneInfo* out);
+    void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, CZoneInfo* out) __asm__("FUN_00368260");
     s16 FUN_00368678(CTheZones* self, const CVectorPad* pos);
 }
 
@@ -320,37 +323,35 @@ void CTheZones_SetZoneCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensi
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00367f28(CTheZones* self, s16 zoneIdx, u8 day, s16* thresholds) {
-    CZone* z = FUN_00368218(self, (u16)zoneIdx);
-    CZoneInfo* info = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
-    info->carThreshold[0] = (u16)thresholds[0];
-    u16* p = &info->carThreshold[1];
-    s16* q = &thresholds[1];
-    for (s32 i = 11; i >= 0; i--) {
-        *p = (u16)(*q + *(p - 1));
-        p++;
-        q++;
+void CTheZones_SetZoneCivilianCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16* carDensities) {
+    CZone* zone = FUN_00368218(self, (u16)zoneIdx);
+    CZoneInfo* info = &self->ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
+    info->carThreshold[0] = (u16)carDensities[0];
+    for (s32 i = 1; i < 13; i++) {
+        info->carThreshold[i] = (u16)(carDensities[i] + info->carThreshold[i - 1]);
     }
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00367fb8(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity, s16 p5, s16 p6, s16 p7, s16 p8, s16 p9, s16 p10, s16 p11, s16 p12, s16 p13, s16 p14) {
-    CZone* z = FUN_00368218(self, (u16)zoneIdx);
-    u16 idx = day ? z->zoneinfoDay : z->zoneinfoNight;
-    CZoneInfo* info = &self->ZoneInfoArray[idx];
-    info->pedThreshold[1] = (u16)p6;
+void CTheZones_SetZonePedInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity,
+    s16 gang0Density, s16 gang1Density, s16 gang2Density, s16 gang3Density,
+    s16 gang4Density, s16 gang5Density, s16 gang6Density, s16 gang7Density,
+    s16 gang8Density, s16 copDensity) {
+    CZone* zone = FUN_00368218(self, (u16)zoneIdx);
+    CZoneInfo* info = &self->ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
     info->pedDensity = (u16)pedDensity;
-    info->pedThreshold[5] = (u16)p10;
-    info->pedThreshold[2] = (u16)p7;
-    info->pedThreshold[6] = (u16)p11;
-    info->pedThreshold[3] = (u16)p8;
-    info->pedThreshold[7] = (u16)p12;
-    info->pedThreshold[4] = (u16)p9;
-    info->pedThreshold[8] = (u16)p13;
-    info->pedThreshold[0] = (u16)(p5 + p14);
-    info->copPedDensity = (u16)p14;
-    for (s32 i = 0; i < 8; i++) {
-        info->pedThreshold[i + 1] = (u16)(info->pedThreshold[i + 1] + info->pedThreshold[i]);
+    info->copPedDensity = (u16)copDensity;
+    info->pedThreshold[0] = (u16)(gang0Density + copDensity);
+    info->pedThreshold[1] = (u16)gang1Density;
+    info->pedThreshold[2] = (u16)gang2Density;
+    info->pedThreshold[3] = (u16)gang3Density;
+    info->pedThreshold[4] = (u16)gang4Density;
+    info->pedThreshold[5] = (u16)gang5Density;
+    info->pedThreshold[6] = (u16)gang6Density;
+    info->pedThreshold[7] = (u16)gang7Density;
+    info->pedThreshold[8] = (u16)gang8Density;
+    for (s32 i = 1; i < 9; i++) {
+        info->pedThreshold[i] = (u16)(info->pedThreshold[i] + info->pedThreshold[i - 1]);
     }
 }
 #else
@@ -394,37 +395,37 @@ CZone* FUN_00368248(CTheZones* self, u16 idx) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
-void FUN_00368260(CTheZones* self, const CVectorPad* pos, CZoneInfo* out) {
-    CZoneInfo* dayInfo = FUN_00367da8(self, pos, 1);
-    CZoneInfo* nightInfo = FUN_00367da8(self, pos, 0);
+void CTheZones_GetZoneInfoForTimeOfDay(CTheZones* self, const CVectorPad* pos, CZoneInfo* out) {
+    CZoneInfo* day = FUN_00367da8(self, pos, 1);
+    CZoneInfo* night = FUN_00367da8(self, pos, 0);
 
     if (FUN_002287e8(8, 19)) {
-        out->carDensity = dayInfo->carDensity;
+        out->carDensity = day->carDensity;
         for (s32 i = 0; i < 13; i++) {
-            out->carThreshold[i] = dayInfo->carThreshold[i];
+            out->carThreshold[i] = day->carThreshold[i];
         }
         for (s32 i = 0; i < 9; i++) {
-            out->copThreshold[i] = dayInfo->copThreshold[i];
+            out->copThreshold[i] = day->copThreshold[i];
         }
-        out->gangPedDensity = dayInfo->gangPedDensity;
-        out->pedDensity = dayInfo->pedDensity;
-        out->copPedDensity = dayInfo->copPedDensity;
+        out->gangPedDensity = day->gangPedDensity;
+        out->pedDensity = day->pedDensity;
+        out->copPedDensity = day->copPedDensity;
         for (s32 i = 0; i < 9; i++) {
-            out->pedThreshold[i] = dayInfo->pedThreshold[i];
+            out->pedThreshold[i] = day->pedThreshold[i];
         }
     } else if (FUN_002287e8(22, 5)) {
-        out->carDensity = nightInfo->carDensity;
+        out->carDensity = night->carDensity;
         for (s32 i = 0; i < 13; i++) {
-            out->carThreshold[i] = nightInfo->carThreshold[i];
+            out->carThreshold[i] = night->carThreshold[i];
         }
         for (s32 i = 0; i < 9; i++) {
-            out->copThreshold[i] = nightInfo->copThreshold[i];
+            out->copThreshold[i] = night->copThreshold[i];
         }
-        out->gangPedDensity = nightInfo->gangPedDensity;
-        out->pedDensity = nightInfo->pedDensity;
-        out->copPedDensity = nightInfo->copPedDensity;
+        out->gangPedDensity = night->gangPedDensity;
+        out->pedDensity = night->pedDensity;
+        out->copPedDensity = night->copPedDensity;
         for (s32 i = 0; i < 9; i++) {
-            out->pedThreshold[i] = nightInfo->pedThreshold[i];
+            out->pedThreshold[i] = night->pedThreshold[i];
         }
     } else {
         f32 dayWeight;
@@ -436,25 +437,25 @@ void FUN_00368260(CTheZones* self, const CVectorPad* pos, CZoneInfo* out) {
             dayWeight = (f32)(u8)(D_004CD148 - 5) * 0.33333334f;
             nightWeight = 1.0f - dayWeight;
         }
-        out->carDensity = (u16)(s32)((f32)dayInfo->carDensity * nightWeight + (f32)nightInfo->carDensity * dayWeight);
+        out->carDensity = (u16)(s32)((f32)day->carDensity * nightWeight + (f32)night->carDensity * dayWeight);
         for (s32 i = 0; i < 13; i++) {
-            out->carThreshold[i] = (u16)(s32)((f32)nightInfo->carThreshold[i] * nightWeight + (f32)nightInfo->carThreshold[i] * dayWeight);
+            out->carThreshold[i] = (u16)(s32)((f32)night->carThreshold[i] * nightWeight + (f32)night->carThreshold[i] * dayWeight);
         }
         for (s32 i = 0; i < 9; i++) {
-            out->copThreshold[i] = (u16)(s32)((f32)nightInfo->copThreshold[i] * nightWeight + (f32)nightInfo->copThreshold[i] * dayWeight);
+            out->copThreshold[i] = (u16)(s32)((f32)night->copThreshold[i] * nightWeight + (f32)night->copThreshold[i] * dayWeight);
         }
-        out->gangPedDensity = (u16)(s32)((f32)nightInfo->gangPedDensity * nightWeight + (f32)nightInfo->gangPedDensity * dayWeight);
-        out->pedDensity = (u16)(s32)((f32)nightInfo->pedDensity * nightWeight + (f32)nightInfo->pedDensity * dayWeight);
-        out->copPedDensity = (u16)(s32)((f32)nightInfo->copPedDensity * nightWeight + (f32)nightInfo->copPedDensity * dayWeight);
+        out->gangPedDensity = (u16)(s32)((f32)night->gangPedDensity * nightWeight + (f32)night->gangPedDensity * dayWeight);
+        out->pedDensity = (u16)(s32)((f32)night->pedDensity * nightWeight + (f32)night->pedDensity * dayWeight);
+        out->copPedDensity = (u16)(s32)((f32)night->copPedDensity * nightWeight + (f32)night->copPedDensity * dayWeight);
         for (s32 i = 0; i < 9; i++) {
-            out->pedThreshold[i] = (u16)(s32)((f32)nightInfo->pedThreshold[i] * nightWeight + (f32)nightInfo->pedThreshold[i] * dayWeight);
+            out->pedThreshold[i] = (u16)(s32)((f32)night->pedThreshold[i] * nightWeight + (f32)night->pedThreshold[i] * dayWeight);
         }
     }
 
     if (FUN_002287e8(5, 19)) {
-        out->pedGroup = dayInfo->pedGroup;
+        out->pedGroup = day->pedGroup;
     } else {
-        out->pedGroup = nightInfo->pedGroup;
+        out->pedGroup = night->pedGroup;
     }
 }
 #else
