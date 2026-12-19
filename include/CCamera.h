@@ -136,7 +136,9 @@ struct CCam {
     f32 m_fFollowPedZoomOffset1;        // 0x150
     f32 m_fFollowPedZoomOffset2;        // 0x154
     f32 m_fFollowPedZoomOffset3;        // 0x158
-    u8 m_pad015C[0x170 - 0x15C];        // 0x15C..0x16F
+    f32 m_fMinRealGroundDist;           // 0x15C
+    f32 m_fTargetCloseInDist;           // 0x160
+    u8 m_pad0164[0x170 - 0x164];        // 0x164..0x16F
     CVectorPad m_cvecSourceSpeedOverOneFrame; // 0x170..0x17F
     CVectorPad m_cvecTargetSpeedOverOneFrame; // 0x180..0x18F
     CVectorPad m_cvecUpOverOneFrame;          // 0x190..0x19F
@@ -152,6 +154,7 @@ struct CCam {
     u8 m_pad0250[0x10];                 // 0x250..0x25F
     u32 m_aSourcePointTime[4];          // 0x260..0x26F
 
+    void Init(void) __asm__("FUN_00292b48");
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
     void Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation);
@@ -201,15 +204,16 @@ struct CCamera {
     u8 m_pad0828[0x840 - 0x828];
     s32 WhoIsInControlOfTheCamera;      // 0x840
     s32 m_WideScreenOn;                 // 0x844
-    u8 m_pad0848[0x84C - 0x848];
+    f32 m_fScreenReductionSpeed;        // 0x848
     s32 m_bTargetIsEntity;              // 0x84C
-    u8 m_pad0850[0x858 - 0x850];
+    s32 m_bAboveGroundTrainNodesLoaded; // 0x850
+    s32 m_bBelowGroundTrainNodesLoaded; // 0x854
     s32 m_bCamDirectlyBehind;           // 0x858
     s32 m_bCutsceneFinished;            // 0x85C
     s32 m_bCullZoneChecksOn;            // 0x860
     s32 m_bFirstPersonBeingUsed;        // 0x864
     s32 m_bIdleOn;                      // 0x868
-    u8 m_pad086C[0x870 - 0x86C];        // 0x86C..0x86F
+    s32 m_bInitialNoNodeStaticsSet;     // 0x86C
     s32 m_bIgnoreFadingStuffForMusic;   // 0x870
     s32 m_bPlayerIsInGarage;            // 0x874
     s32 m_bPlayerWasOnBike;             // 0x878
@@ -266,7 +270,8 @@ struct CCamera {
     f32 m_fPositionAlongSpline;         // 0x938
     u8 m_pad093C[0x944 - 0x93C];
     f32 m_fStartingFOVForInterPol;      // 0x944
-    u8 m_pad0948[0x950 - 0x948];        // 0x948..0x94F
+    f32 m_fMouseAccelHorzntl;           // 0x948
+    f32 m_fMouseAccelVertical;          // 0x94C
     f32 m_f3rdPersonCHairMultX;         // 0x950
     f32 m_f3rdPersonCHairMultY;         // 0x954
     s16 m_PlayerMode_Mode;              // 0x958
@@ -302,7 +307,8 @@ struct CCamera {
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
     s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
-    u8 m_pad0B05[0xB10 - 0xB05];                // 0xB05..0xB0F
+    u8 m_bMusicFadeFinished;                    // 0xB05
+    u8 m_pad0B06[0xB10 - 0xB06];                // 0xB06..0xB0F
     CPlaceable m_placeable;                     // 0xB10..0xB5F
     u8 m_pad0B60[0xBA0 - 0xB60];                // 0xB60..0xB9F
     f32 m_fFLOATingFadeMusic;                   // 0xBA0
@@ -316,7 +322,8 @@ struct CCamera {
     f32 m_fScriptPercentageInterToCatchUp;      // 0xBC0
     u32 m_fScriptTimeForInterPolation;          // 0xBC4
     s16 m_iFadingDirection;                     // 0xBC8
-    u8 m_pad0BCA[0xBD0 - 0xBCA];                // 0xBCA..0xBCF
+    u8 m_pad0BCA[0x02];                         // 0xBCA..0xBCB
+    s32 m_iModeObbeCamIsInForCar;               // 0xBCC
     s16 m_iModeToGoTo;                          // 0xBD0
     s16 m_iMusicFadingDirection;                // 0xBD2
     s16 m_iTypeOfSwitch;                        // 0xBD4
@@ -325,6 +332,8 @@ struct CCamera {
 
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
+    void Init(void) __asm__("FUN_003775d0");
+    s32 GetArrPosForVehicleType(s32 appearance, s32* index) __asm__("FUN_00377560");
     void Process(void);
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");

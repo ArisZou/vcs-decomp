@@ -1,6 +1,8 @@
 #include "common.h"
 #include "CCamera.h"
 #include "CEntity.h"
+#include "CAutomobile.h"
+#include "CPlayerInfo.h"
 #include "CTimeCycle.h"
 
 static inline f32 CamSqrtf(f32 x) {
@@ -66,7 +68,7 @@ extern f32 D_00488F90;
 extern s32 D_0048A654;
 extern u8* D_0048F374;
 extern u8* D_0048F820;
-extern u8 D_004E4910[];
+extern CPlayerInfo D_004E4910[];
 extern void* D_0051E490;
 extern u8 D_0051F420[];
 extern f32 D_0072D658[];
@@ -417,27 +419,29 @@ s32 FUN_00377520(u8* cam) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table order & alignment nop diff only)
-s32 FUN_00377560(void* cam, s32 inMode, s32* outMode) {
-    switch (inMode) {
-        case 1:
-            *outMode = 0;
+} // extern "C"
+s32 CCamera::GetArrPosForVehicleType(s32 appearance, s32* index) {
+    switch (appearance) {
+        case VEHICLE_APPEARANCE_CAR:
+            *index = 0;
             return 1;
-        case 2:
-            *outMode = 1;
+        case VEHICLE_APPEARANCE_BIKE:
+            *index = 1;
             return 1;
-        case 3:
-            *outMode = 2;
+        case VEHICLE_APPEARANCE_HELI:
+            *index = 2;
             return 1;
-        case 4:
-            *outMode = 4;
+        case VEHICLE_APPEARANCE_BOAT:
+            *index = 4;
             return 1;
-        case 5:
-            *outMode = 3;
+        case VEHICLE_APPEARANCE_PLANE:
+            *index = 3;
             return 1;
         default:
             return 0;
     }
 }
+extern "C" {
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377560);
@@ -449,154 +453,145 @@ f32 FUN_003775c8(u8* cam) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003775d0(u8* cam) {
-    FUN_0045cfb8(cam, 0, 0xC10);
-    u32* p = (u32*)cam;
-    p[0x2A4] = 0;
-    p[0x1FD] = 0;
-    p[0x21E] = 0;
-    p[0x24E] = 0;
-    p[0x18] = 0;
-    p[0x17] = 0;
-    FUN_00292b48(p + 0x1C);
-    FUN_00292b48(p + 0xB8);
-    FUN_00292b48(p + 0x154);
-    p[0x230] = 0;
-    p[0x231] = 0;
-    p[0x224] = 0;
-    *(u16*)(p + 0xB8) = 4;
-    *(f32*)(p + 0x74) = 0.23378f;
-    *(f32*)(p + 0x70) = 0.06f;
-    *(f32*)(p + 0x71) = -0.1f;
-    *(f32*)(p + 0x72) = -0.07f;
-    *(u16*)(p + 0x1C) = 4;
-    *(f32*)(p + 0x73) = 1.85f;
-    FUN_00376b98(cam);
-    *(f32*)(p + 0x2EB) = 0.25f;
-    *(f32*)(p + 0x2EC) = 0.75f;
-    p[0x2F3] = 0x1E;
-    *(f32*)(p + 0x24A) = 0.9f;
-    *(f32*)(p + 0x1FB) = 2.0f;
-    p[0x1F5] = 0;
-    p[0x38] = 0;
-    p[0xD4] = 0;
-    p[0x170] = 0;
-    p[0x56] = 0;
-    p[0x57] = 0;
-    p[0xF2] = 0;
-    p[0xF3] = 0;
-    p[0x44] = 0;
-    p[0xE0] = 0;
-    p[0x17C] = 0;
-    p[0x2C0] = 0;
-    p[0x1F1] = 0;
-    p[0x1F0] = 0;
-    p[0x21C] = 0;
-    p[0x22E] = 0;
-    p[0x1FF] = 0;
-    p[0x200] = 0;
-    p[0x21D] = 0;
-    p[0x21F] = 0;
-    p[0x225] = 0;
-    p[0x2BF] = 0;
-    p[0x214] = 0;
-    p[0x215] = 0;
-    *(u8*)((u8*)p + 0xB05) = 0;
-    p[0x211] = 0;
-    p[0x208] = 0;
-    *(f32*)(p + 0x1F2) = 2.0f;
-    p[0x23E] = 0;
-    p[0x24D] = 0;
-    p[0x1FE] = 0;
+} // extern "C"
+void CCamera::Init(void) {
+    FUN_0045cfb8(this, 0, sizeof(CCamera));
+    m_arrPathArray[0] = NULL;
+    m_pRwCamera = NULL;
+    m_bPlayerWasOnBike = false;
+    m_fPositionAlongSpline = 0.0f;
+    m_bCameraJustRestored = false;
+    m_bFreezePedZoomSwitch = false;
+    Cams[0].Init();
+    Cams[1].Init();
+    Cams[2].Init();
+    m_bEnable1rstPersonCamCntrlsScript = false;
+    m_bAllow1rstPersonWeaponsCamera = false;
+    m_bMoveCamToAvoidGeom = false;
+    Cams[1].Mode = CCam::MODE_FOLLOWPED;
+    Cams[0].m_fTargetCloseInDist = 0.23378f;
+    Cams[0].m_fFollowPedZoomOffset1 = 0.06f;
+    Cams[0].m_fFollowPedZoomOffset2 = -0.1f;
+    Cams[0].m_fFollowPedZoomOffset3 = -0.07f;
+    Cams[0].m_fMinRealGroundDist = 1.85f;
+    Cams[0].Mode = CCam::MODE_FOLLOWPED;
+    FUN_00376b98(reinterpret_cast<u8*>(this));
+    m_fFractionInterToStopMoving = 0.25f;
+    m_fFractionInterToStopCatchUp = 0.75f;
+    m_iModeObbeCamIsInForCar = 0x1E; // OBBE_INVALID
+    m_fNearClipScript = 0.9f;
+    PedZoomIndicator = 2.0f;
+    m_bInATunnelAndABigVehicle = false;
+    Cams[0].CamTargetEntity = NULL;
+    Cams[1].CamTargetEntity = NULL;
+    Cams[2].CamTargetEntity = NULL;
+    Cams[0].m_fCamBufferedHeight = 0.0f;
+    Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[1].m_fCamBufferedHeight = 0.0f;
+    Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+    Cams[0].m_bCamLookingAtVector = false;
+    Cams[1].m_bCamLookingAtVector = false;
+    Cams[2].m_bCamLookingAtVector = false;
+    m_bScriptParametersSetForInterPol = false;
+    m_uiCamShakeStart = 0;
+    m_fCamShakeForce = 0.0f;
+    m_bIgnoreFadingStuffForMusic = false;
+    m_bWaitForInterpolToFinish = false;
+    pToGarageWeAreIn = NULL;
+    pToGarageWeAreInForHackAvoidFirstPerson = NULL;
+    m_bPlayerIsInGarage = false;
+    m_bJustCameOutOfGarage = false;
+    m_bUseNearClipScript = false;
+    m_vecDoingSpecialInterPolation = false;
+    m_bAboveGroundTrainNodesLoaded = false;
+    m_bBelowGroundTrainNodesLoaded = false;
+    m_bMusicFadeFinished = false;
+    m_WideScreenOn = false;
+    m_bRestoreByJumpCut = false;
+    CarZoomIndicator = 2.0f;
+    CarZoomValueSmooth = 0.0f;
+    m_fPedZoomValueSmooth = 0.0f;
+    m_pTargetEntity = NULL;
     if (FUN_0024a2d0() == NULL) {
-        p[0x1FE] = *(u32*)(D_004E4910 + (u32)D_004CD128 * 0x190);
+        m_pTargetEntity = D_004E4910[D_004CD128].m_pPed;
     } else {
-        p[0x1FE] = (u32)FUN_0024a2d0();
+        m_pTargetEntity = FUN_0024a2d0();
     }
-    p[0x213] = 0;
-    p[0x209] = 0;
-    p[0x211] = 0;
-    p[0x22F] = 0;
-    p[0x212] = 0;
-    p[0x246] = 0;
+    m_bTargetIsEntity = false;
+    m_fWideScreenReductionAmount = 0.0f;
+    m_WideScreenOn = false;
+    m_bWantsToSwitchWidescreenOff = false;
+    m_fScreenReductionSpeed = 0.0f;
+    m_PedOrientForBehindOrInFront = 0.0f;
     if (D_0048A654 == 0) {
-        *(u8*)(p + 0x2BC) = 0;
-        *(u8*)((u8*)p + 0xAF1) = 0;
+        m_bFading = false;
+        m_bFadeActive = false;
         D_0048748F = 0;
-        *(f32*)(p + 0x252) = 0.0025f;
-        *(f32*)(p + 0x253) = 0.003f;
-        p[0x2BD] = 0;
-        *(u8*)(p + 0x2C1) = 0;
-        p[0x2EA] = 0;
-        p[0x2E8] = 0;
+        m_fMouseAccelHorzntl = 0.0025f;
+        m_fMouseAccelVertical = 0.003f;
+        m_fFLOATingFade = 0.0f;
+        m_bMusicFading = false;
+        m_fTimeToFadeMusic = 0.0f;
+        m_fFLOATingFadeMusic = 0.0f;
     }
     if (D_0048A654 == 1) {
-        p[0x2EA] = 0;
+        m_fTimeToFadeMusic = 0.0f;
     }
-    *(u16*)(p + 0x2F5) = 1;
-    *(u8*)(p + 0x227) = 0;
-    p[0x22C] = 0;
-    p[0x22D] = 0;
-    p[0x24C] = 0;
-    p[0x249] = 0;
-    p[0x22A] = 0;
-    *(u8*)(p + 0x221) = 0;
-    p[0x22B] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[4] = 0;
-    p[6] = 0;
-    p[8] = 0;
-    p[9] = 0;
-    p[0xC] = 0;
-    p[0xD] = 0;
-    p[0xE] = 0;
-    p[0x228] = 0;
-    p[0x21B] = 0;
-    p[0x235] = 0;
-    p[0x21A] = 0;
-    p[0x16] = 0;
-    p[0x216] = 0;
-    p[0x2BE] = 0;
-    *(u16*)(p + 0x2F4) = 4;
-    *(f32*)(p + 0x1F7) = 1.0f;
-    *(f32*)(p + 0) = 1.0f;
-    *(f32*)(p + 5) = 1.0f;
-    *(f32*)(p + 10) = 1.0f;
-    FUN_001abae0(p + 0x2F6);
-    p[0x247] = 0;
-    p[0x218] = 0;
-    p[0x232] = 0;
-    p[0x23C] = 0;
-    p[0x248] = 0;
-    p[0x258] = 0;
-    p[0x259] = 0;
-    p[0x25A] = 0;
-    p[0x222] = 1;
-    p[0x220] = 1;
-    *(f32*)(p + 0x2BD) = 255.0f;
-    p[0x239] = 4;
-    *(f32*)(p + 0x254) = 0.53f;
-    *(f32*)(p + 0x255) = 0.47f;
-    p[0x15] = 0;
-    p[0x23A] = 0;
-    *(u8*)(p + 0x234) = 0;
-    p[0x236] = 0;
+    m_iTypeOfSwitch = 1; // INTERPOLATION
+    m_bStartingSpline = false;
+    m_bUseScriptZoomValuePed = false;
+    m_bUseScriptZoomValueCar = false;
+    m_fPedZoomValueScript = 0.0f;
+    m_fCarZoomValueScript = 0.0f;
+    m_bUseSpecialFovTrain = false;
+    m_bJust_Switched = false;
+    m_bUseTransitionBeta = false;
+    m_matrix.SetUnity();
+    m_bTargetJustBeenOnTrain = false;
+    m_bInitialNoNodeStaticsSet = false;
+    m_uiTimeLastChange = 0;
+    m_bIdleOn = false;
+    m_bCamDirectlyInFront = false;
+    m_bCamDirectlyBehind = false;
+    m_bGarageFixedCamPositionSet = false;
+    m_iModeToGoTo = CCam::MODE_FOLLOWPED;
+    LODDistMultiplier = 1.0f;
+    FUN_001abae0(&m_Blur);
+    m_CameraAverageSpeed = 0.0f;
+    m_bCullZoneChecksOn = false;
+    m_bFailedCullZoneTestPreviously = false;
+    m_iZoneCullFrameNumWereAt = 0;
+    m_CameraSpeedSoFar = 0.0f;
+    m_PreviousCameraPosition.x = 0.0f;
+    m_PreviousCameraPosition.y = 0.0f;
+    m_PreviousCameraPosition.z = 0.0f;
+    m_PreviousCameraPosition.pad = 0.0f;
+    m_bLookingAtPlayer = true;
+    m_bJustInitalised = true;
+    m_fFLOATingFade = 255.0f;
+    m_iWorkOutSpeedThisNumFrames = 4;
+    m_f3rdPersonCHairMultX = 0.53f;
+    m_f3rdPersonCHairMultY = 0.47f;
+    m_fAvoidTheGeometryProbsTimer = 0.0f;
+    m_iNumFramesSoFar = 0;
+    m_uiTransitionState = 0;
+    m_uiTimeTransitionStart = 0;
     D_0048748F = 0xFF;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_003775d0);
 #endif
 
 #ifdef NON_MATCHING
-static inline bool IsPlayerBoatWithoutSkimmer(CCamera* cam) {
-    void* veh = FUN_0024a2d0();
+static inline bool IsPlayerBoatWithoutSkimmer(const CCamera* cam) {
+    CVehicle* veh = static_cast<CVehicle*>(FUN_0024a2d0());
     if (veh == NULL) {
         return false;
     }
-    s32 vt = *(s32*)((u8*)FUN_0024a2d0() + 0x354);
-    if (vt == 1 || *(s32*)((u8*)FUN_0024a2d0() + 0x354) == 2) {
-        if (((CEntity*)cam->m_pTargetEntity)->m_nModelIndex != 0x116) {
+    if (veh->m_vehType == 1 || veh->m_vehType == 2) {
+        CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
+        if (target->m_nModelIndex != 0x116) { // MI_SKIMMER
             return true;
         }
     }
