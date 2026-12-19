@@ -2345,7 +2345,156 @@ extern "C" s32 FUN_0030e2d0(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030e2d0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0030eaf0(CRunningScript* script) {
+    CObjectPlaceable placeable;
+    CObjectPlaceable placeableCollision;
+    placeable.m_pMatrix = NULL;
+    placeable.m_nFlags &= ~1ULL;
+    placeableCollision.m_pMatrix = NULL;
+    placeableCollision.m_nFlags &= ~1ULL;
+
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 8, D_0050DEF8);
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+
+    f32 targetX = *(f32*)&D_0050DEF8[1];
+    f32 targetY = *(f32*)&D_0050DEF8[2];
+    f32 targetZ = *(f32*)&D_0050DEF8[3];
+    f32 stepX = *(f32*)&D_0050DEF8[4];
+    f32 stepY = *(f32*)&D_0050DEF8[5];
+    f32 stepZ = *(f32*)&D_0050DEF8[6];
+    s32 checkCollision = D_0050DEF8[7];
+
+    placeable.m_matrix = obj->m_matrix;
+    CVectorPad worldStep = placeable.m_matrix * CVectorPad(stepX, stepY, stepZ);
+    f32 absStepX = __builtin_fabsf(worldStep.x);
+    f32 absStepY = __builtin_fabsf(worldStep.y);
+    f32 absStepZ = __builtin_fabsf(worldStep.z);
+
+    CVectorPad pos = obj->m_matrix.pos;
+    bool flag;
+
+    if (pos.x == targetX && pos.y == targetY && pos.z == targetZ) {
+        flag = true;
+    } else {
+        f32 dx = pos.x - targetX;
+        if (dx >= 0.0f) {
+            if (absStepX < dx) {
+                pos.x -= absStepX;
+            } else {
+                pos.x = targetX;
+            }
+        } else {
+            if (absStepX < -dx) {
+                pos.x += absStepX;
+            } else {
+                pos.x = targetX;
+            }
+        }
+
+        f32 dy = pos.y - targetY;
+        if (dy >= 0.0f) {
+            if (absStepY < dy) {
+                pos.y -= absStepY;
+            } else {
+                pos.y = targetY;
+            }
+        } else {
+            if (absStepY < -dy) {
+                pos.y += absStepY;
+            } else {
+                pos.y = targetY;
+            }
+        }
+
+        f32 dz = pos.z - targetZ;
+        if (dz >= 0.0f) {
+            if (absStepZ < dz) {
+                pos.z -= absStepZ;
+            } else {
+                pos.z = targetZ;
+            }
+        } else {
+            if (absStepZ < -dz) {
+                pos.z += absStepZ;
+            } else {
+                pos.z = targetZ;
+            }
+        }
+
+        bool blocked = false;
+        if (checkCollision != 0) {
+            placeableCollision.m_matrix = obj->m_matrix;
+            placeableCollision.m_matrix.pos.x = pos.x;
+            placeableCollision.m_matrix.pos.y = pos.y;
+            placeableCollision.m_matrix.pos.z = pos.z;
+
+            CColModel* colModel =
+                CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel();
+            CBox box = colModel->m_boundBox;
+
+            CVectorPad corners[4];
+            corners[0].x = box.m_vecMin.x;
+            corners[0].y = box.m_vecMin.y;
+            corners[0].z = box.m_vecMin.z;
+            corners[1].x = box.m_vecMax.x;
+            corners[1].y = box.m_vecMin.y;
+            corners[1].z = box.m_vecMax.z;
+            corners[2].x = box.m_vecMax.x;
+            corners[2].y = box.m_vecMax.y;
+            corners[2].z = box.m_vecMin.z;
+            corners[3].x = box.m_vecMin.x;
+            corners[3].y = box.m_vecMax.y;
+            corners[3].z = box.m_vecMax.z;
+
+            CVectorPad p0 = placeableCollision.m_matrix * corners[0];
+            CVectorPad p1 = placeableCollision.m_matrix * corners[1];
+            CVectorPad p2 = placeableCollision.m_matrix * corners[2];
+            CVectorPad p3 = placeableCollision.m_matrix * corners[3];
+
+            f32 minX = p0.x;
+            if (p1.x < minX) minX = p1.x;
+            if (p2.x < minX) minX = p2.x;
+            if (p3.x < minX) minX = p3.x;
+            f32 maxX = p0.x;
+            if (p1.x > maxX) maxX = p1.x;
+            if (p2.x > maxX) maxX = p2.x;
+            if (p3.x > maxX) maxX = p3.x;
+            f32 minY = p0.y;
+            if (p1.y < minY) minY = p1.y;
+            if (p2.y < minY) minY = p2.y;
+            if (p3.y < minY) minY = p3.y;
+            f32 maxY = p0.y;
+            if (p1.y > maxY) maxY = p1.y;
+            if (p2.y > maxY) maxY = p2.y;
+            if (p3.y > maxY) maxY = p3.y;
+
+            s16 count = 0;
+            FUN_00195d30(minX, minY, maxX, maxY, &colModel->m_boundBox,
+                         &placeableCollision.m_matrix, &pos, &count, 2, NULL, 0, 1, 1, 0, 0);
+            if (count >= 1) {
+                blocked = true;
+            }
+        }
+
+        if (blocked) {
+            flag = true;
+        } else {
+            obj->Teleport(pos);
+            flag = (pos.x == targetX && pos.y == targetY && pos.z == targetZ);
+        }
+    }
+
+    if (script->m_bNotFlag != 0) {
+        flag = !flag;
+    }
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030eaf0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
