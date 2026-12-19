@@ -95,6 +95,7 @@ public:
     inline bool IsObject() const { return (m_nFlags & 0xE) == 8; }
     inline bool IsDummy() const { return (m_nFlags & 0xE) == 10; }
     inline bool GetIsStatic() const { return m_bFlag11 || m_bFlag43; }
+    inline void SetIsStatic(bool state) { m_bFlag11 = state; }
 
     CEntity() __asm__("FUN_003c22e0");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_003c2730");

@@ -81,6 +81,13 @@ public:
             u64 m_bObjFlag27 : 1;            // bit 27
             u64 m_bObjFlag28 : 1;            // bit 28
         };
+        struct {
+            u64 m_nPad1E0_22 : 22;
+            u64 m_bCollisionDamaged : 1;     // bit 22 (VCS object damaged flag)
+            u64 m_nPad1E0_23_24 : 2;
+            u64 m_bCollisionStreetLight : 1; // bit 25 (VCS street-light flag)
+            u64 m_nPad1E0_26_63 : 38;
+        };
         u64 m_nObjectFlags;                  // 0x1E0..0x1E7
     };
     u8 m_nPad1E8[8];                         // 0x1E8..0x1EF

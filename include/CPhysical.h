@@ -31,7 +31,9 @@ public:
     union {
         u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags + movingListNode? check!)
         struct {
-            u64 m_nPhysicalFlagsPad0_33 : 34;
+            u64 m_nPhysicalFlagsPad0_31 : 32;
+            u64 m_bIsHeavy : 1;                 // 0xE8 bit 32
+            u64 m_bAffectedByGravity : 1;       // 0xE8 bit 33
             u64 m_bInfiniteMass : 1;            // 0xE8 bit 34
             u64 m_nPhysicalFlagsPad35_39 : 5;
             u64 m_bIsInWater : 1;               // 0xE8 bit 40
@@ -80,9 +82,19 @@ public:
         return CrossProduct(m_vecMoveSpeed + m_vecMoveFriction, point) + m_vecFrictionMoveSpeed + m_vecTurnSpeed;
     }
 
+    inline void ApplyMoveSpeed() {
+        typedef void (*ApplyFn)(CPhysical*);
+        ((ApplyFn)((void**)m_vtable)[0x64 / 4])(this);
+    }
+    inline void ApplyTurnSpeed() {
+        typedef void (*ApplyFn)(CPhysical*);
+        ((ApplyFn)((void**)m_vtable)[0x68 / 4])(this);
+    }
+
     CPhysical() __asm__("FUN_00346d08");
     s32 CheckCollision() __asm__("FUN_0034a220");
     bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
+    bool ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impulseA, f32& impulseB) __asm__("FUN_0034b128");
 };
 
 #endif /* CPHYSICAL_H */

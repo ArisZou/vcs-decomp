@@ -2,6 +2,24 @@
 #include "CCollision.h"
 #include "CWorld.h"
 #include "CRect.h"
+#include "CObject.h"
+#include "CPed.h"
+#include "CModelInfo.h"
+#include "CPlayerInfo.h"
+#include "CStats.h"
+
+struct SpecialModels {
+    u8 m_pad00[0x2A];
+    u16 m_nParkingMeterModel1;      // 0x2A
+    u16 m_nParkingMeterModel2;      // 0x2C
+    u8 m_pad2E[0x1E];
+    u16 m_nFireHydrantModel;        // 0x4C
+    u8 m_pad4E[0x3C];
+    u16 m_nExplosiveThingModel1;    // 0x8A
+    u8 m_pad8C[0x32];
+    u16 m_nExplosiveThingModel2;    // 0xBE
+    u16 m_nExplosiveThingModel3;    // 0xC0
+};
 
 extern "C" {
     extern f32 D_004CD110;
@@ -13,8 +31,6 @@ extern "C" {
     extern s32 D_004CD10C;
     extern u8 D_004CD2D1;
     extern u8 D_004CD128;
-    extern u32 D_004CD150;
-    extern u8 D_004E4A64[];
     extern u8 D_006EE290;
     extern u8 D_006EDEC0[];
     extern s32 D_006F3B90;
@@ -55,7 +71,10 @@ extern "C" {
     extern void FUN_0018f8f8(CPhysical* self);
     void FUN_003562c0(CPhysical* self, const CVectorPad* v);
     s32 FUN_0034ec18(f32 friction, CPhysical* self, CPhysical* other, f32* colPoint);
-    s32 FUN_0034b128(CPhysical* self, CPhysical* other, f32* colPoint, f32* outImp1, f32* outImp2);
+}
+
+extern "C" {
+    extern CPlayerInfo D_004E4910[];
 }
 
 static inline f32 PhysSqrt(f32 x) {
@@ -75,6 +94,26 @@ static inline u64 PhysEntFlags(CEntity* e) {
 
 static inline u64 PhysFlags64(CPhysical* p) {
     return *(u64*)((u8*)p + 0xE8);
+}
+
+static inline SpecialModels* GetSpecialModels() {
+    return (SpecialModels*)D_0048A040;
+}
+
+static inline CBaseModelInfo* GetModelInfoByIndex(s16 modelIndex) {
+    return ((s32)modelIndex < D_004CD10C) ? (CBaseModelInfo*)D_00486518[modelIndex] : NULL;
+}
+
+static inline bool IsGlassModel(s16 modelIndex) {
+    CBaseModelInfo* modelInfo = GetModelInfoByIndex(modelIndex);
+    return modelInfo != NULL &&
+           (modelInfo->m_type == MITYPE_SIMPLE || modelInfo->m_type == MITYPE_MLO) &&
+           ((CSimpleModelInfo*)modelInfo)->IsGlass();
+}
+
+static inline s32 CallObjectCollisionCheck(CPhysical* object) {
+    typedef s32 (*CheckFn)(CPhysical*);
+    return ((CheckFn)((void**)object->m_vtable)[0x14 / 4])(object);
 }
 
 extern "C" {
@@ -135,262 +174,253 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034ac70);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0034b128(CPhysical* self, CPhysical* other, f32* colPoint, f32* outImp1, f32* outImp2) {
-    CPhysical* ped2 = ((PhysEntFlags(other) & 0xE) == 6) ? other : NULL;
-    CPhysical* ped1 = ((PhysEntFlags(self) & 0xE) == 6) ? self : NULL;
-    u32 samePed = 0;
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CPhysical::ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impulseA, f32& impulseB) {
+    CPed* otherPed = other->IsPed() ? (CPed*)other : NULL;
+    CPed* selfPed = IsPed() ? (CPed*)this : NULL;
+    bool samePed = false;
 
-    if (self == D_004CD2D8 || other == D_004CD2D8) {
-        return 0;
+    if (this == D_004CD2D8 || other == D_004CD2D8) {
+        return false;
     }
 
     f32 scale1;
-    if (((PhysEntFlags(other) >> 19) & 1) == 0) {
-        scale1 = ((PhysFlags64(self) & 0x100000000ULL) != 0) ? 2.0f : 1.0f;
+    if (!other->m_bPedPhysics) {
+        scale1 = m_bIsHeavy ? 2.0f : 1.0f;
     } else {
         scale1 = 10.0f;
-        if (ped2 != NULL) {
-            samePed = (*(CPhysical**)((u8*)ped2 + 0x514) == ped1) ? 1 : 0;
+        if (otherPed != NULL) {
+            samePed = (otherPed->m_pCurrentPhysSurface == selfPed);
         }
     }
 
     f32 scale2;
     bool bSamePed2 = false;
-    if (((PhysEntFlags(self) >> 19) & 1) == 0) {
-        scale2 = ((PhysFlags64(other) & 0x100000000ULL) != 0) ? 2.0f : 1.0f;
+    if (!m_bPedPhysics) {
+        scale2 = other->m_bIsHeavy ? 2.0f : 1.0f;
     } else {
-        if (ped1 != NULL && FUN_0020c310(ped1) != 0 && (PhysEntFlags(other) & 0xE) == 4 &&
-            (((PhysEntFlags(other) >> 4) & 0x1F) == 4 || ((PhysEntFlags(other) >> 4) & 0x1F) == 5 || (PhysEntFlags(self) & 0x200000000ULL) != 0)) {
+        if (selfPed != NULL && selfPed->IsPlayer() != 0 && other->IsVehicle() &&
+            (other->m_nEntityStatus == STATUS_ABANDONED || other->m_nEntityStatus == STATUS_WRECKED || m_bHasHitWall)) {
             f32 diff = other->m_fMass - 2000.0f;
             if (diff < 0.0f) diff = 0.0f;
             scale2 = 1.0f / (diff * 0.0002f + 1.0f);
         } else {
             scale2 = 10.0f;
         }
-        if ((PhysEntFlags(self) & 0xE) == 6) {
-            bSamePed2 = (*(CPhysical**)((u8*)self + 0x514) == other);
+        if (IsPed()) {
+            bSamePed2 = (selfPed->m_pCurrentPhysSurface == other);
         }
     }
 
-    bool bFlag = ((PhysFlags64(other) & 0xC00000000ULL) == 0x400000000ULL);
+    bool bFlag = (other->m_bInfiniteMass && !other->m_bAffectedByGravity);
     if (bFlag) {
         bSamePed2 = false;
     }
 
-    f32 com1x = self->m_matrix.right.x * self->m_vecCentreOfMass.x + self->m_matrix.up.x * self->m_vecCentreOfMass.y + self->m_matrix.at.x * self->m_vecCentreOfMass.z;
-    f32 com1y = self->m_matrix.right.y * self->m_vecCentreOfMass.x + self->m_matrix.up.y * self->m_vecCentreOfMass.y + self->m_matrix.at.y * self->m_vecCentreOfMass.z;
-    f32 com1z = self->m_matrix.right.z * self->m_vecCentreOfMass.x + self->m_matrix.up.z * self->m_vecCentreOfMass.y + self->m_matrix.at.z * self->m_vecCentreOfMass.z;
-    f32 com2x = other->m_matrix.right.x * other->m_vecCentreOfMass.x + other->m_matrix.up.x * other->m_vecCentreOfMass.y + other->m_matrix.at.x * other->m_vecCentreOfMass.z;
-    f32 com2y = other->m_matrix.right.y * other->m_vecCentreOfMass.x + other->m_matrix.up.y * other->m_vecCentreOfMass.y + other->m_matrix.at.y * other->m_vecCentreOfMass.z;
-    f32 com2z = other->m_matrix.right.z * other->m_vecCentreOfMass.x + other->m_matrix.up.z * other->m_vecCentreOfMass.y + other->m_matrix.at.z * other->m_vecCentreOfMass.z;
+    CVectorPad com1 = Multiply3x3(m_matrix, m_vecCentreOfMass);
+    CVectorPad com2 = Multiply3x3(other->m_matrix, other->m_vecCentreOfMass);
 
-    if (((PhysEntFlags(self) & 0xE) == 4 && (PhysEntFlags(other) & 0xE) == 8 && ((*(u64*)((u8*)other + 0x1E0) >> 25) & 1) != 0) ||
-        ((PhysEntFlags(other) & 0xE) == 4 && (PhysEntFlags(self) & 0xE) == 8 && ((*(u64*)((u8*)self + 0x1E0) >> 25) & 1) != 0)) {
-        colPoint[10] = 0.0f;
+    if ((IsVehicle() && other->IsObject() && ((CObject*)other)->m_bCollisionStreetLight) ||
+        (other->IsVehicle() && IsObject() && ((CObject*)this)->m_bCollisionStreetLight)) {
+        colPoint.m_vecNormal.z = 0.0f;
     }
 
-    if ((PhysEntFlags(other) & 0x80000000800ULL) != 0 && !bFlag) {
-        if (((PhysEntFlags(self) >> 19) & 1) == 0) {
-            f32 r1x = colPoint[0] - self->m_matrix.pos.x;
-            f32 r1y = colPoint[1] - self->m_matrix.pos.y;
-            f32 r1z = colPoint[2] - self->m_matrix.pos.z;
-            f32 w1x = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-            f32 w1y = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-            f32 w1z = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-            f32 v1x = (w1y * r1z - w1z * r1y) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x;
-            f32 v1y = (-w1x * r1z + w1z * r1x) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y;
-            f32 v1z = (w1x * r1y - w1y * r1x) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z;
-            f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-            f32 relVel = v1x * nx + v1y * ny + v1z * nz;
+    if (other->GetIsStatic() && !bFlag) {
+        if (!m_bPedPhysics) {
+            CVectorPad r1 = colPoint.m_vecPosition - m_matrix.pos;
+            CVectorPad w1 = m_vecTurnSpeed + m_vecTurnFriction;
+            CVectorPad v1 = CrossProduct(w1, r1) + m_vecFrictionMoveSpeed + m_vecMoveFriction;
+            const CVectorPad& normal = colPoint.m_vecNormal;
+            f32 relVel = DotProduct(v1, normal);
             if (relVel < 0.0f) {
-                if ((PhysEntFlags(other) & 0xE) != 8) {
-                    if ((PhysFlags64(other) & 0x400000000ULL) == 0) {
-                        *(u64*)((u8*)other + 0x48) &= ~0x800ULL;
-                        *(s32*)(&D_004E4A64[(u32)D_004CD128 * 400]) += 2;
-                        D_004CD150 = D_004CD150 + 0x1E + (FUN_00408058() & 0xFFFF) % 0x1E;
-                        goto check_freeze;
+                if (!other->IsObject()) {
+                    if (!other->m_bInfiniteMass) {
+                        other->SetIsStatic(false);
+                        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nHavocLevel += 2;
+                        CStats::PropertyDamage += 0x1E + (FUN_00408058() & 0xFFFF) % 0x1E;
+                        goto CheckFreeze;
                     }
                 } else {
-                    f32 dx = r1x - com1x, dy = r1y - com1y, dz = r1z - com1z;
-                    f32 cx = dy * nz - dz * ny, cy = -dx * nz + dz * nx, cz = dx * ny - dy * nx;
-                    f32 m1 = 1.0f / (1.0f / self->m_fMass + (cx * cx + cy * cy + cz * cz) / self->m_fTurnMass);
-                    f32 imp = (((PhysEntFlags(self) >> 33) & 1) == 0) ? -(self->m_fElasticity + 1.0f) * relVel * m1 : relVel * -m1;
-                    *outImp1 = imp;
-                    *outImp2 = imp;
-                    if (*((u8*)other + 0x1D9) != 0 && imp > 20.0f) {
-                        FUN_001330d0(other, colPoint);
-                        if ((PhysEntFlags(other) & 0x200) == 0) {
-                            if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
-                                f32 jx = imp * (nx * 0.2f), jy = imp * (ny * 0.2f), jz = imp * (nz * 0.2f);
-                                FUN_00347d20(jx, jy, jz, self);
-                                FUN_00347e78(jx, jy, jz, r1x, r1y, r1z, self);
+                    CObject* otherObj = (CObject*)other;
+                    CVectorPad offset = r1 - com1;
+                    CVectorPad angular = CrossProduct(offset, normal);
+                    f32 m1 = 1.0f / (1.0f / m_fMass + angular.MagnitudeSqr() / m_fTurnMass);
+                    f32 imp = !m_bHasHitWall ? -(m_fElasticity + 1.0f) * relVel * m1 : relVel * -m1;
+                    impulseA = imp;
+                    impulseB = imp;
+                    if (otherObj->m_nCollisionDamageEffect != 0 && imp > 20.0f) {
+                        otherObj->ObjectDamage(imp);
+                        if (!other->m_bFlag9) {
+                            if (!m_bInfiniteMass) {
+                                f32 jx = imp * (normal.x * 0.2f);
+                                f32 jy = imp * (normal.y * 0.2f);
+                                f32 jz = imp * (normal.z * 0.2f);
+                                FUN_00347d20(jx, jy, jz, this);
+                                FUN_00347e78(jx, jy, jz, r1.x, r1.y, r1.z, this);
                             }
-                            return 0;
+                            return false;
                         }
                     }
-                    f32 dmgThresh = *(f32*)((u8*)other + 0x1C8);
+                    f32 dmgThresh = otherObj->m_fUprootLimit;
                     bool doSmash = false;
                     if (dmgThresh > 0.0f) {
-                        if (*outImp1 > dmgThresh) {
+                        if (impulseA > dmgThresh) {
                             doSmash = true;
                         }
-                    } else if (((PhysEntFlags(self) >> 34) & 1) != 0) {
+                    } else if (m_bIsStuck) {
                         doSmash = true;
                     }
-                    if (doSmash && (PhysFlags64(other) & 0x400000000ULL) == 0) {
-                        u8* mi = ((s32)other->m_nModelIndex < D_004CD10C) ? *(u8**)(D_00486518[other->m_nModelIndex]) : NULL;
-                        bool isSmashable = (mi != NULL && (mi[0x10] == 1 || mi[0x10] == 3) && ((*(u16*)(mi + 0x3A) & 0x6000) != 0));
-                        if (isSmashable) {
-                            FUN_0012ec90(*outImp1, other, &self->m_vecFrictionMoveSpeed, (CVectorPad*)colPoint, 0);
+                    if (doSmash && !other->m_bInfiniteMass) {
+                        if (IsGlassModel(other->m_nModelIndex)) {
+                            FUN_0012ec90(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
                         } else {
-                            *(u64*)((u8*)other + 0x48) &= ~0x800ULL;
+                            other->SetIsStatic(false);
                         }
-                        if ((s32)other->m_nModelIndex == (s32)*(u16*)(D_0048A040 + 0x4C) && ((*(u64*)((u8*)other + 0x1E0) >> 22) & 1) == 0) {
-                            CVectorPad pos = *(CVectorPad*)&other->m_matrix.pos;
+                        SpecialModels* specialModels = GetSpecialModels();
+                        if ((s32)other->m_nModelIndex == (s32)specialModels->m_nFireHydrantModel &&
+                            !otherObj->m_bCollisionDamaged) {
+                            CVectorPad pos = other->m_matrix.pos;
                             pos.z -= 0.5f;
                             FUN_00228e88(5, &pos, 1);
                             FUN_00228e88(6, &pos, 1);
-                            *(u64*)((u8*)other + 0x1E0) |= 0x400000ULL;
-                            goto check_freeze;
+                            otherObj->m_bCollisionDamaged = true;
+                            goto CheckFreeze;
                         }
-                        if (((s32)other->m_nModelIndex == (s32)*(u16*)(D_0048A040 + 0x2A) || (s32)other->m_nModelIndex == (s32)*(u16*)(D_0048A040 + 0x2C)) &&
-                            ((*(u64*)((u8*)other + 0x1E0) >> 22) & 1) == 0) {
-                            CVectorPad pos = *(CVectorPad*)&other->m_matrix.pos;
+                        if (((s32)other->m_nModelIndex == (s32)specialModels->m_nParkingMeterModel1 ||
+                             (s32)other->m_nModelIndex == (s32)specialModels->m_nParkingMeterModel2) &&
+                            !otherObj->m_bCollisionDamaged) {
+                            CVectorPad pos = other->m_matrix.pos;
                             FUN_001e17f0(&pos, (FUN_00408058() & 0xFFFF) % 100);
-                            *(u64*)((u8*)other + 0x1E0) |= 0x400000ULL;
-                            goto check_freeze;
+                            otherObj->m_bCollisionDamaged = true;
+                            goto CheckFreeze;
                         }
-                        if ((PhysEntFlags(other) & 0xE) == 8) {
-                            typedef s32 (*VFn)(CPhysical*);
-                            if (((VFn)((void**)other->m_vtable)[0x14 / 4])(other) == 0) {
+                        if (other->IsObject()) {
+                            if (CallObjectCollisionCheck(other) == 0) {
                                 u16 mid = (u16)other->m_nModelIndex;
-                                if (mid != *(u16*)(D_0048A040 + 0x8A) && mid != *(u16*)(D_0048A040 + 0xBE) && mid != *(u16*)(D_0048A040 + 0xC0)) {
-                                    *(u64*)((u8*)other + 0x1E0) |= 0x400000ULL;
-                                    goto check_freeze;
+                                if (mid != specialModels->m_nExplosiveThingModel1 &&
+                                    mid != specialModels->m_nExplosiveThingModel2 &&
+                                    mid != specialModels->m_nExplosiveThingModel3) {
+                                    otherObj->m_bCollisionDamaged = true;
+                                    goto CheckFreeze;
                                 }
                             }
                         }
-                        goto check_freeze;
+                        goto CheckFreeze;
                     }
-                    u8* mi = ((s32)other->m_nModelIndex < D_004CD10C) ? *(u8**)(D_00486518[other->m_nModelIndex]) : NULL;
-                    if (mi != NULL && (mi[0x10] == 1 || mi[0x10] == 3) && ((*(u16*)(mi + 0x3A) & 0x6000) != 0)) {
-                        FUN_0012f248(*outImp1, other);
+                    if (IsGlassModel(other->m_nModelIndex)) {
+                        FUN_0012f248(impulseA, other);
                     }
-                    f32 j = *outImp1;
-                    f32 jx = j * nx, jy = j * ny, jz = j * nz;
-                    if ((PhysEntFlags(self) & 0xE) == 4 && nz < 0.7f) {
+                    f32 j = impulseA;
+                    f32 jx = j * normal.x;
+                    f32 jy = j * normal.y;
+                    f32 jz = j * normal.z;
+                    if (IsVehicle() && normal.z < 0.7f) {
                         jz *= 0.3f;
                     }
-                    if ((PhysFlags64(self) & 0x400000000ULL) != 0) {
-                        return 1;
+                    if (m_bInfiniteMass) {
+                        return true;
                     }
-                    FUN_00347d20(jx, jy, jz, self);
-                    if ((PhysEntFlags(self) & 0xE) == 4 && D_004CD2D1 != 0) {
-                        return 1;
+                    FUN_00347d20(jx, jy, jz, this);
+                    if (IsVehicle() && CWorld::NoMoreCollisionTorque()) {
+                        return true;
                     }
-                    FUN_00347e78(jx, jy, jz, r1x, r1y, r1z, self);
-                    return 1;
+                    FUN_00347e78(jx, jy, jz, r1.x, r1.y, r1.z, this);
+                    return true;
                 }
             }
         } else {
-            f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-            f32 relVel = self->m_vecFrictionMoveSpeed.x * nx + self->m_vecFrictionMoveSpeed.y * ny + self->m_vecFrictionMoveSpeed.z * nz;
+            const CVectorPad& normal = colPoint.m_vecNormal;
+            f32 relVel = DotProduct(m_vecFrictionMoveSpeed, normal);
             if (relVel < 0.0f) {
-                if ((PhysEntFlags(other) & 0xE) == 8) {
-                    *outImp1 = -relVel * self->m_fMass;
-                    *outImp2 = *outImp1;
-                    f32 dmgThresh = *(f32*)((u8*)other + 0x1C8);
-                    if (dmgThresh <= 0.0f || *outImp1 <= dmgThresh) {
-                        u8* mi = ((s32)other->m_nModelIndex < D_004CD10C) ? *(u8**)(D_00486518[other->m_nModelIndex]) : NULL;
-                        if (mi != NULL && (mi[0x10] == 1 || mi[0x10] == 3) && ((*(u16*)(mi + 0x3A) & 0x6000) != 0)) {
-                            FUN_0012f248(*outImp1, other);
+                if (other->IsObject()) {
+                    CObject* otherObj = (CObject*)other;
+                    impulseA = -relVel * m_fMass;
+                    impulseB = impulseA;
+                    f32 dmgThresh = otherObj->m_fUprootLimit;
+                    if (dmgThresh <= 0.0f || impulseA <= dmgThresh) {
+                        if (IsGlassModel(other->m_nModelIndex)) {
+                            FUN_0012f248(impulseA, other);
                         }
-                        if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
-                            f32 invMass = 1.0f / self->m_fMass;
-                            f32 k = self->m_fElasticity + 1.0f;
+                        if (!m_bInfiniteMass) {
+                            f32 invMass = 1.0f / m_fMass;
+                            f32 k = m_fElasticity + 1.0f;
                             CVectorPad newVel;
-                            newVel.x = self->m_vecFrictionMoveSpeed.x + invMass * (*outImp1) * (k * nx);
-                            newVel.y = self->m_vecFrictionMoveSpeed.y + invMass * (*outImp1) * (k * ny);
-                            newVel.z = self->m_vecFrictionMoveSpeed.z + invMass * (*outImp1) * (k * nz);
-                            FUN_003562c0(self, &newVel);
+                            newVel.x = m_vecFrictionMoveSpeed.x + invMass * impulseA * (k * normal.x);
+                            newVel.y = m_vecFrictionMoveSpeed.y + invMass * impulseA * (k * normal.y);
+                            newVel.z = m_vecFrictionMoveSpeed.z + invMass * impulseA * (k * normal.z);
+                            FUN_003562c0(this, &newVel);
                         }
-                        return 1;
+                        return true;
                     }
-                    u8* mi = ((s32)other->m_nModelIndex < D_004CD10C) ? *(u8**)(D_00486518[other->m_nModelIndex]) : NULL;
-                    if (mi != NULL && (mi[0x10] == 1 || mi[0x10] == 3) && ((*(u16*)(mi + 0x3A) & 0x6000) != 0)) {
-                        FUN_0012ec90(*outImp1, other, &self->m_vecFrictionMoveSpeed, (CVectorPad*)colPoint, 0);
-                    } else if ((PhysFlags64(other) & 0x400000000ULL) == 0) {
-                        *(u64*)((u8*)other + 0x48) &= ~0x800ULL;
-                        *(s32*)(&D_004E4A64[(u32)D_004CD128 * 400]) += 2;
-                        D_004CD150 = D_004CD150 + 0x1E + (FUN_00408058() & 0xFFFF) % 0x1E;
+                    if (IsGlassModel(other->m_nModelIndex)) {
+                        FUN_0012ec90(impulseA, other, &m_vecFrictionMoveSpeed, &colPoint, 0);
+                    } else if (!other->m_bInfiniteMass) {
+                        other->SetIsStatic(false);
+                        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_nHavocLevel += 2;
+                        CStats::PropertyDamage += 0x1E + (FUN_00408058() & 0xFFFF) % 0x1E;
                     }
-                } else if ((PhysFlags64(other) & 0x400000000ULL) == 0) {
-                    *(u64*)((u8*)other + 0x48) &= ~0x800ULL;
+                } else if (!other->m_bInfiniteMass) {
+                    other->SetIsStatic(false);
                 }
-                if ((PhysFlags64(other) & 0x400000000ULL) != 0) {
-                    *outImp1 = -relVel * self->m_fMass;
-                    *outImp2 = 0.0f;
-                    if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
-                        f32 invMass = 1.0f / self->m_fMass;
-                        f32 k = self->m_fElasticity + 1.0f;
+                if (other->m_bInfiniteMass) {
+                    impulseA = -relVel * m_fMass;
+                    impulseB = 0.0f;
+                    if (!m_bInfiniteMass) {
+                        f32 invMass = 1.0f / m_fMass;
+                        f32 k = m_fElasticity + 1.0f;
                         CVectorPad newVel;
-                        newVel.x = self->m_vecFrictionMoveSpeed.x + invMass * (*outImp1) * (k * nx);
-                        newVel.y = self->m_vecFrictionMoveSpeed.y + invMass * (*outImp1) * (k * ny);
-                        newVel.z = self->m_vecFrictionMoveSpeed.z + invMass * (*outImp1) * (k * nz);
-                        FUN_003562c0(self, &newVel);
+                        newVel.x = m_vecFrictionMoveSpeed.x + invMass * impulseA * (k * normal.x);
+                        newVel.y = m_vecFrictionMoveSpeed.y + invMass * impulseA * (k * normal.y);
+                        newVel.z = m_vecFrictionMoveSpeed.z + invMass * impulseA * (k * normal.z);
+                        FUN_003562c0(this, &newVel);
                     }
-                    return 1;
+                    return true;
                 }
             }
         }
-    check_freeze:
-        if ((PhysEntFlags(other) & 0x80000000800ULL) != 0) {
-            return 0;
+    CheckFreeze:
+        if (other->GetIsStatic()) {
+            return false;
         }
-        if ((PhysFlags64(other) & 0x400000000ULL) == 0) {
+        if (!other->m_bInfiniteMass) {
             FUN_00347c28(other);
         }
     }
 
-    if (((PhysEntFlags(self) >> 19) & 1) == 0) {
-        if (((PhysEntFlags(other) >> 19) & 1) != 0) {
-            f32 r1x = colPoint[0] - self->m_matrix.pos.x;
-            f32 r1y = colPoint[1] - self->m_matrix.pos.y;
-            f32 r1z = colPoint[2] - self->m_matrix.pos.z;
-            f32 w1x = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-            f32 w1y = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-            f32 w1z = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-            f32 dx = r1x - com1x, dy = r1y - com1y, dz = r1z - com1z;
-            f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-            f32 cx = dy * nz - dz * ny, cy = -dx * nz + dz * nx, cz = dx * ny - dy * nx;
+    if (!m_bPedPhysics) {
+        if (other->m_bPedPhysics) {
+            CVectorPad r1 = colPoint.m_vecPosition - m_matrix.pos;
+            CVectorPad w1 = m_vecTurnSpeed + m_vecTurnFriction;
+            CVectorPad d1 = r1 - com1;
+            const CVectorPad& normal = colPoint.m_vecNormal;
+            CVectorPad angular = CrossProduct(d1, normal);
             f32 m2 = other->m_fMass * scale2;
-            f32 v1 = ((w1y * r1z - w1z * r1y) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x) * nx +
-                     ((-w1x * r1z + w1z * r1x) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y) * ny +
-                     ((w1x * r1y - w1y * r1x) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z) * nz;
-            f32 v2 = other->m_vecFrictionMoveSpeed.x * nx + other->m_vecFrictionMoveSpeed.y * ny + other->m_vecFrictionMoveSpeed.z * nz;
-            f32 m1 = 1.0f / (1.0f / (self->m_fMass * scale1) + (cx * cx + cy * cy + cz * cz) / (self->m_fTurnMass * scale1));
+            CVectorPad v1Pre = CrossProduct(w1, r1) + m_vecFrictionMoveSpeed + m_vecMoveFriction;
+            f32 v1 = DotProduct(v1Pre, normal);
+            f32 v2 = DotProduct(other->m_vecFrictionMoveSpeed, normal);
+            f32 m1 = 1.0f / (1.0f / (m_fMass * scale1) + angular.MagnitudeSqr() / (m_fTurnMass * scale1));
             f32 vAvg = (m1 * v1 + m2 * v2) / (m1 + m2);
             if (v1 - vAvg >= 0.0f) {
-                return 0;
+                return false;
             }
-            f32 elast = (self->m_fElasticity + other->m_fElasticity) * 0.5f;
-            f32 tv1 = (((PhysEntFlags(self) >> 33) & 1) == 0) ? -(v1 - vAvg) * elast + vAvg : vAvg;
-            f32 tv2 = (((PhysEntFlags(other) >> 33) & 1) == 0) ? (vAvg - v2) * elast + vAvg : vAvg;
+            f32 elast = (m_fElasticity + other->m_fElasticity) * 0.5f;
+            f32 tv1 = !m_bHasHitWall ? -(v1 - vAvg) * elast + vAvg : vAvg;
+            f32 tv2 = !other->m_bHasHitWall ? (vAvg - v2) * elast + vAvg : vAvg;
             f32 imp2 = (v2 - tv2) * m2;
-            *outImp1 = (tv1 - v1) * m1;
-            *outImp2 = imp2;
+            impulseA = (tv1 - v1) * m1;
+            impulseB = imp2;
             f32 s2 = -imp2 / scale2;
-            f32 s1 = *outImp1 / scale1;
-            f32 j1x = s1 * nx, j1y = s1 * ny, j1z = s1 * nz;
-            f32 j2x = s2 * nx, j2y = s2 * ny, j2z = s2 * nz;
-            if ((PhysFlags64(self) & 0x400000000ULL) == 0 && !samePed) {
+            f32 s1 = impulseA / scale1;
+            f32 j1x = s1 * normal.x, j1y = s1 * normal.y, j1z = s1 * normal.z;
+            f32 j2x = s2 * normal.x, j2y = s2 * normal.y, j2z = s2 * normal.z;
+            if (!m_bInfiniteMass && !samePed) {
                 if (j1z < 0.0f) j1z = 0.0f;
-                FUN_00347d20(j1x, j1y, j1z, self);
-                FUN_00347e78(j1x, j1y, j1z, r1x, r1y, r1z, self);
+                FUN_00347d20(j1x, j1y, j1z, this);
+                FUN_00347e78(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
             }
-            if ((PhysFlags64(other) & 0x400000000ULL) != 0) {
-                return 1;
+            if (other->m_bInfiniteMass) {
+                return true;
             }
             if (j2z < 0.0f) {
                 j2z = 0.0f;
@@ -404,77 +434,67 @@ s32 FUN_0034b128(CPhysical* self, CPhysical* other, f32* colPoint, f32* outImp1,
                 j2y += j2y;
             }
             FUN_00347d20(j2x, j2y, j2z, other);
-            return 1;
+            return true;
         }
 
-        f32 r2x = colPoint[0] - other->m_matrix.pos.x;
-        f32 r2y = colPoint[1] - other->m_matrix.pos.y;
-        f32 r2z = colPoint[2] - other->m_matrix.pos.z;
-        f32 r1x = colPoint[0] - self->m_matrix.pos.x;
-        f32 r1y = colPoint[1] - self->m_matrix.pos.y;
-        f32 r1z = colPoint[2] - self->m_matrix.pos.z;
-        f32 w2x = other->m_vecTurnSpeed.x + other->m_vecTurnFriction.x;
-        f32 w2y = other->m_vecTurnSpeed.y + other->m_vecTurnFriction.y;
-        f32 w2z = other->m_vecTurnSpeed.z + other->m_vecTurnFriction.z;
-        f32 d2x = r2x - com2x, d2y = r2y - com2y, d2z = r2z - com2z;
-        f32 d1x = r1x - com1x, d1y = r1y - com1y, d1z = r1z - com1z;
-        f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-        f32 c2x = d2y * nz - d2z * ny, c2y = -d2x * nz + d2z * nx, c2z = d2x * ny - d2y * nx;
-        f32 c1x = d1y * nz - d1z * ny, c1y = -d1x * nz + d1z * nx, c1z = d1x * ny - d1y * nx;
-        f32 m2 = 1.0f / (1.0f / (other->m_fMass * scale2) + (c2x * c2x + c2y * c2y + c2z * c2z) / (other->m_fTurnMass * scale2));
-        f32 m1 = 1.0f / (1.0f / (self->m_fMass * scale1) + (c1x * c1x + c1y * c1y + c1z * c1z) / (self->m_fTurnMass * scale1));
-        f32 w1x = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-        f32 w1y = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-        f32 w1z = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-        f32 v1 = ((w1y * r1z - w1z * r1y) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x) * nx +
-                 ((-w1x * r1z + w1z * r1x) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y) * ny +
-                 ((w1x * r1y - w1y * r1x) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z) * nz;
-        f32 v2 = ((w2y * r2z - w2z * r2y) + other->m_vecFrictionMoveSpeed.x + other->m_vecMoveFriction.x) * nx +
-                 ((-w2x * r2z + w2z * r2x) + other->m_vecFrictionMoveSpeed.y + other->m_vecMoveFriction.y) * ny +
-                 ((w2x * r2y - w2y * r2x) + other->m_vecFrictionMoveSpeed.z + other->m_vecMoveFriction.z) * nz;
+        CVectorPad r2 = colPoint.m_vecPosition - other->m_matrix.pos;
+        CVectorPad r1 = colPoint.m_vecPosition - m_matrix.pos;
+        CVectorPad w2 = other->m_vecTurnSpeed + other->m_vecTurnFriction;
+        CVectorPad d2 = r2 - com2;
+        CVectorPad d1 = r1 - com1;
+        const CVectorPad& normal = colPoint.m_vecNormal;
+        CVectorPad c2 = CrossProduct(d2, normal);
+        CVectorPad c1 = CrossProduct(d1, normal);
+        f32 m2 = 1.0f / (1.0f / (other->m_fMass * scale2) + c2.MagnitudeSqr() / (other->m_fTurnMass * scale2));
+        f32 m1 = 1.0f / (1.0f / (m_fMass * scale1) + c1.MagnitudeSqr() / (m_fTurnMass * scale1));
+        CVectorPad w1 = m_vecTurnSpeed + m_vecTurnFriction;
+        CVectorPad v1Pre = CrossProduct(w1, r1) + m_vecFrictionMoveSpeed + m_vecMoveFriction;
+        f32 v1 = DotProduct(v1Pre, normal);
+        CVectorPad v2Pre = CrossProduct(w2, r2) + other->m_vecFrictionMoveSpeed + other->m_vecMoveFriction;
+        f32 v2 = DotProduct(v2Pre, normal);
         f32 vAvg = (m1 * v1 + m2 * v2) / (m1 + m2);
         if (v1 - vAvg >= 0.0f) {
-            return 0;
+            return false;
         }
-        f32 elast = (self->m_fElasticity + other->m_fElasticity) * 0.5f;
-        f32 tv1 = (((PhysEntFlags(self) >> 33) & 1) == 0) ? -(v1 - vAvg) * elast + vAvg : vAvg;
-        f32 tv2 = (((PhysEntFlags(other) >> 33) & 1) == 0) ? (vAvg - v2) * elast + vAvg : vAvg;
+        f32 elast = (m_fElasticity + other->m_fElasticity) * 0.5f;
+        f32 tv1 = !m_bHasHitWall ? -(v1 - vAvg) * elast + vAvg : vAvg;
+        f32 tv2 = !other->m_bHasHitWall ? (vAvg - v2) * elast + vAvg : vAvg;
         f32 imp2 = (v2 - tv2) * m2;
-        *outImp1 = (tv1 - v1) * m1;
-        *outImp2 = imp2;
+        impulseA = (tv1 - v1) * m1;
+        impulseB = imp2;
         f32 s2 = -imp2 / scale2;
-        f32 s1 = *outImp1 / scale1;
-        f32 j1x = s1 * nx, j1y = s1 * ny, j1z = s1 * nz;
-        f32 j2x = s2 * nx, j2y = s2 * ny, j2z = s2 * nz;
+        f32 s1 = impulseA / scale1;
+        f32 j1x = s1 * normal.x, j1y = s1 * normal.y, j1z = s1 * normal.z;
+        f32 j2x = s2 * normal.x, j2y = s2 * normal.y, j2z = s2 * normal.z;
 
-        if ((PhysEntFlags(self) & 0xE) == 4 && ((PhysEntFlags(self) >> 33) & 1) == 0) {
-            if (nz < 0.7f) j1z *= 0.3f;
-            if ((PhysEntFlags(self) & 0x1F0) == 0) {
-                r1x *= 0.8f; r1y *= 0.8f; r1z *= 0.8f;
+        if (IsVehicle() && !m_bHasHitWall) {
+            if (normal.z < 0.7f) j1z *= 0.3f;
+            if (m_nEntityStatus == STATUS_PLAYER) {
+                r1.x *= 0.8f; r1.y *= 0.8f; r1.z *= 0.8f;
             }
-            if (D_004CD2D1 != 0) {
-                FUN_00348790(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, self);
-                FUN_00348808(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, r1x, r1y, r1z, self);
-            }
-        }
-        if ((PhysEntFlags(other) & 0xE) == 4 && ((PhysEntFlags(other) >> 33) & 1) == 0) {
-            if (-nz < 0.7f) j2z *= 0.3f;
-            if ((PhysEntFlags(other) & 0x1F0) == 0) {
-                r2x *= 0.8f; r2y *= 0.8f; r2z *= 0.8f;
-            }
-            if (D_004CD2D1 != 0) {
-                FUN_00348790(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, self);
-                FUN_00348808(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, r2x, r2y, r2z, self);
+            if (CWorld::NoMoreCollisionTorque()) {
+                FUN_00348790(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, this);
+                FUN_00348808(j1x * -0.3f, j1y * -0.3f, j1z * -0.3f, r1.x, r1.y, r1.z, this);
             }
         }
-        if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
-            FUN_00347d20(j1x, j1y, j1z, self);
-            FUN_00347e78(j1x, j1y, j1z, r1x, r1y, r1z, self);
+        if (other->IsVehicle() && !other->m_bHasHitWall) {
+            if (-normal.z < 0.7f) j2z *= 0.3f;
+            if (other->m_nEntityStatus == STATUS_PLAYER) {
+                r2.x *= 0.8f; r2.y *= 0.8f; r2.z *= 0.8f;
+            }
+            if (CWorld::NoMoreCollisionTorque()) {
+                FUN_00348790(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, this);
+                FUN_00348808(j2x * -0.3f, j2y * -0.3f, j2z * -0.3f, r2.x, r2.y, r2.z, this);
+            }
         }
-        if ((PhysFlags64(other) & 0x400000000ULL) != 0) {
-            return 1;
+        if (!m_bInfiniteMass) {
+            FUN_00347d20(j1x, j1y, j1z, this);
+            FUN_00347e78(j1x, j1y, j1z, r1.x, r1.y, r1.z, this);
         }
-        if (((PhysEntFlags(other) >> 15) & 1) != 0) {
+        if (other->m_bInfiniteMass) {
+            return true;
+        }
+        if (other->m_bIsInSafePosition) {
             CVectorPad negVel;
             negVel.x = -other->m_vecFrictionMoveSpeed.x;
             negVel.y = -other->m_vecFrictionMoveSpeed.y;
@@ -483,9 +503,8 @@ s32 FUN_0034b128(CPhysical* self, CPhysical* other, f32* colPoint, f32* outImp1,
             other->m_vecTurnSpeed.x = -other->m_vecTurnSpeed.x;
             other->m_vecTurnSpeed.y = -other->m_vecTurnSpeed.y;
             other->m_vecTurnSpeed.z = -other->m_vecTurnSpeed.z;
-            typedef void (*VFn)(CPhysical*);
-            ((VFn)((void**)other->m_vtable)[0x68 / 4])(other);
-            ((VFn)((void**)other->m_vtable)[0x64 / 4])(other);
+            other->ApplyTurnSpeed();
+            other->ApplyMoveSpeed();
             negVel.x = -other->m_vecFrictionMoveSpeed.x;
             negVel.y = -other->m_vecFrictionMoveSpeed.y;
             negVel.z = -other->m_vecFrictionMoveSpeed.z;
@@ -493,90 +512,87 @@ s32 FUN_0034b128(CPhysical* self, CPhysical* other, f32* colPoint, f32* outImp1,
             other->m_vecTurnSpeed.x = -other->m_vecTurnSpeed.x;
             other->m_vecTurnSpeed.y = -other->m_vecTurnSpeed.y;
             other->m_vecTurnSpeed.z = -other->m_vecTurnSpeed.z;
-            *(u64*)((u8*)other + 0x48) &= ~0x8000ULL;
+            other->m_bIsInSafePosition = false;
         }
         FUN_00347d20(j2x, j2y, j2z, other);
-        FUN_00347e78(j2x, j2y, j2z, r2x, r2y, r2z, other);
-        return 1;
-    } else if (((PhysEntFlags(other) >> 19) & 1) != 0) {
-        f32 m1 = self->m_fMass;
+        FUN_00347e78(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
+        return true;
+    } else if (other->m_bPedPhysics) {
+        f32 m1 = m_fMass;
         f32 m2 = other->m_fMass;
-        f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-        f32 v2 = other->m_vecFrictionMoveSpeed.x * nx + other->m_vecFrictionMoveSpeed.y * ny + other->m_vecFrictionMoveSpeed.z * nz;
-        f32 v1 = self->m_vecFrictionMoveSpeed.x * nx + self->m_vecFrictionMoveSpeed.y * ny + self->m_vecFrictionMoveSpeed.z * nz;
+        const CVectorPad& normal = colPoint.m_vecNormal;
+        f32 v2 = DotProduct(other->m_vecFrictionMoveSpeed, normal);
+        f32 v1 = DotProduct(m_vecFrictionMoveSpeed, normal);
         bool bothPeds = false;
         f32 vAvg;
-        if ((PhysEntFlags(self) & 0xE) == 6 && *(s32*)((u8*)self + 0x8C4) == 0xB) {
+        if (IsPed() && selfPed->m_nPedState == 0xB) { // PED_FOLLOW_PATH
             bothPeds = true;
             vAvg = ((m1 + m1) * v1 + m2 * v2) / (m1 + m1 + m2);
         } else {
             vAvg = (v2 < 0.0f) ? v2 : 0.0f;
         }
         if (v1 - vAvg >= 0.0f) {
-            return 0;
+            return false;
         }
-        f32 elast = (self->m_fElasticity + other->m_fElasticity) * 0.5f;
-        f32 tv1 = (((PhysEntFlags(self) >> 33) & 1) == 0) ? -(v1 - vAvg) * elast + vAvg : vAvg;
+        f32 elast = (m_fElasticity + other->m_fElasticity) * 0.5f;
+        f32 tv1 = !m_bHasHitWall ? -(v1 - vAvg) * elast + vAvg : vAvg;
         f32 imp1 = (tv1 - v1) * m1;
-        *outImp1 = imp1;
-        if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
-            FUN_00347d20(imp1 * nx, imp1 * ny, imp1 * nz, self);
+        impulseA = imp1;
+        if (!m_bInfiniteMass) {
+            FUN_00347d20(imp1 * normal.x, imp1 * normal.y, imp1 * normal.z, this);
         }
         if (!bothPeds || v2 - vAvg >= 0.0f) {
-            return 1;
+            return true;
         }
-        f32 tv2 = (((PhysEntFlags(other) >> 33) & 1) == 0) ? -(v2 - vAvg) * elast + vAvg : vAvg;
+        f32 tv2 = !other->m_bHasHitWall ? -(v2 - vAvg) * elast + vAvg : vAvg;
         f32 imp2 = (v2 - tv2) * m2;
-        *outImp2 = imp2;
-        if ((PhysFlags64(other) & 0x400000000ULL) == 0) {
-            FUN_00347d20(-imp2 * nx, -imp2 * ny, -imp2 * nz, other);
+        impulseB = imp2;
+        if (!other->m_bInfiniteMass) {
+            FUN_00347d20(-imp2 * normal.x, -imp2 * normal.y, -imp2 * normal.z, other);
         }
-        return 1;
+        return true;
     } else {
-        f32 r2x = colPoint[0] - other->m_matrix.pos.x;
-        f32 r2y = colPoint[1] - other->m_matrix.pos.y;
-        f32 r2z = colPoint[2] - other->m_matrix.pos.z;
-        f32 w2x = other->m_vecTurnSpeed.x + other->m_vecTurnFriction.x;
-        f32 w2y = other->m_vecTurnSpeed.y + other->m_vecTurnFriction.y;
-        f32 w2z = other->m_vecTurnSpeed.z + other->m_vecTurnFriction.z;
-        f32 d2x = r2x - com2x, d2y = r2y - com2y, d2z = r2z - com2z;
-        f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-        f32 c2x = d2y * nz - d2z * ny, c2y = -d2x * nz + d2z * nx, c2z = d2x * ny - d2y * nx;
-        f32 m1 = self->m_fMass * scale1;
-        f32 v1 = self->m_vecFrictionMoveSpeed.x * nx + self->m_vecFrictionMoveSpeed.y * ny + self->m_vecFrictionMoveSpeed.z * nz;
-        f32 m2 = 1.0f / (1.0f / (other->m_fMass * scale2) + (c2x * c2x + c2y * c2y + c2z * c2z) / (other->m_fTurnMass * scale2));
-        f32 v2 = ((w2y * r2z - w2z * r2y) + other->m_vecFrictionMoveSpeed.x + other->m_vecMoveFriction.x) * nx +
-                 ((-w2x * r2z + w2z * r2x) + other->m_vecFrictionMoveSpeed.y + other->m_vecMoveFriction.y) * ny +
-                 ((w2x * r2y - w2y * r2x) + other->m_vecFrictionMoveSpeed.z + other->m_vecMoveFriction.z) * nz;
+        CVectorPad r2 = colPoint.m_vecPosition - other->m_matrix.pos;
+        CVectorPad w2 = other->m_vecTurnSpeed + other->m_vecTurnFriction;
+        CVectorPad d2 = r2 - com2;
+        const CVectorPad& normal = colPoint.m_vecNormal;
+        CVectorPad c2 = CrossProduct(d2, normal);
+        f32 m1 = m_fMass * scale1;
+        f32 v1 = DotProduct(m_vecFrictionMoveSpeed, normal);
+        f32 m2 = 1.0f / (1.0f / (other->m_fMass * scale2) + c2.MagnitudeSqr() / (other->m_fTurnMass * scale2));
+        CVectorPad v2Pre = CrossProduct(w2, r2) + other->m_vecFrictionMoveSpeed + other->m_vecMoveFriction;
+        f32 v2 = DotProduct(v2Pre, normal);
         f32 vAvg = bFlag ? v2 : (m1 * v1 + m2 * v2) / (m1 + m2);
         if (v1 - vAvg >= 0.0f) {
-            return 0;
+            return false;
         }
-        f32 elast = (self->m_fElasticity + other->m_fElasticity) * 0.5f;
-        f32 tv1 = (((PhysEntFlags(self) >> 33) & 1) == 0) ? -(v1 - vAvg) * elast + vAvg : vAvg;
-        f32 tv2 = (((PhysEntFlags(other) >> 33) & 1) == 0) ? (vAvg - v2) * elast + vAvg : vAvg;
+        f32 elast = (m_fElasticity + other->m_fElasticity) * 0.5f;
+        f32 tv1 = !m_bHasHitWall ? -(v1 - vAvg) * elast + vAvg : vAvg;
+        f32 tv2 = !other->m_bHasHitWall ? (vAvg - v2) * elast + vAvg : vAvg;
         f32 imp2 = (v2 - tv2) * m2;
-        *outImp1 = (tv1 - v1) * m1;
-        *outImp2 = imp2;
-        f32 s1 = *outImp1 / scale1;
+        impulseA = (tv1 - v1) * m1;
+        impulseB = imp2;
+        f32 s1 = impulseA / scale1;
         f32 s2 = -(imp2 / scale2);
-        f32 j1x = s1 * nx, j1y = s1 * ny, j1z = s1 * nz;
-        f32 j2x = s2 * nx, j2y = s2 * ny, j2z = s2 * nz;
-        if ((PhysFlags64(self) & 0x400000000ULL) == 0) {
+        f32 j1x = s1 * normal.x, j1y = s1 * normal.y, j1z = s1 * normal.z;
+        f32 j2x = s2 * normal.x, j2y = s2 * normal.y, j2z = s2 * normal.z;
+        if (!m_bInfiniteMass) {
             if (j1z < 0.0f) j1z = 0.0f;
             if (bSamePed2) {
-                j1x += j1x; j1y += j1y;
+                j1x += j1x;
+                j1y += j1y;
             }
-            FUN_00347d20(j1x, j1y, j1z, self);
+            FUN_00347d20(j1x, j1y, j1z, this);
         }
-        if ((PhysFlags64(other) & 0x400000000ULL) != 0 || bSamePed2) {
-            return 1;
+        if (other->m_bInfiniteMass || bSamePed2) {
+            return true;
         }
         FUN_00347d20(j2x, j2y, j2z, other);
-        FUN_00347e78(j2x, j2y, j2z, r2x, r2y, r2z, other);
-        return 1;
+        FUN_00347e78(j2x, j2y, j2z, r2.x, r2.y, r2.z, other);
+        return true;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034b128);
 #endif
@@ -1278,7 +1294,7 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                     f32 imp1 = -1.0f, imp2 = -1.0f;
                     for (s32 i = 0; i < numCols; i++) {
                         u8* cp = colBase + i * 0x40;
-                        if (FUN_0034b128(self, other, (f32*)cp, &imp1, &imp2) != 0) {
+                        if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
                             RecordBestCollision(self, other, imp1, cp, cp[0x31]);
                             RecordBestCollision(other, self, imp2, cp, cp[0x33]);
                             f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
@@ -1306,7 +1322,7 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                     other->m_vecTurnFriction.x = other->m_vecTurnFriction.y = other->m_vecTurnFriction.z = 0.0f;
                     for (s32 i = 0; i < numCols; i++) {
                         u8* cp = colBase + i * 0x40;
-                        if (FUN_0034b128(self, other, (f32*)cp, &imp1, &imp2) != 0) {
+                        if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
                             RecordBestCollision(self, other, imp1, cp, cp[0x31]);
                             RecordBestCollision(other, self, imp2, cp, cp[0x33]);
                             f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
@@ -1335,7 +1351,7 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                 f32 imp1 = -1.0f, imp2 = -1.0f;
                 for (s32 i = 0; i < numCols; i++) {
                     u8* cp = colBase + i * 0x40;
-                    if (FUN_0034b128(self, other, (f32*)cp, &imp1, &imp2) != 0) {
+                    if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
                         RecordBestCollision(self, other, imp1, cp, cp[0x31]);
                         RecordBestCollision(other, self, imp2, cp, cp[0x33]);
                         f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
@@ -1552,7 +1568,7 @@ static inline void ProcessShiftPair(CPhysical* self, CPhysical* other, s32 numCo
     f32 imp2 = -1.0f;
     for (s32 i = 0; i < numCols; i++) {
         u8* cp = colBase + i * 0x40;
-        if (FUN_0034b128(self, other, (f32*)cp, &imp1, &imp2) != 0) {
+        if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
             CVectorPad colVec = *(CVectorPad*)(cp + 0x20);
             if (*(f32*)((u8*)self + 0x10C) < imp1) {
                 *(CEntity**)((u8*)self + 0x150) = other;
