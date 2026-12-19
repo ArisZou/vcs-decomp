@@ -304,13 +304,13 @@ bool ReadFromMemCard(s32 fd, void* buf, s32 size) __asm__("FUN_003ade98");
 bool FUN_003adee0(s32 slot);
 void FUN_003adf68(void);
 void FUN_003adfa0(char* str);
-void FUN_003adff8(s32 slot);
+void MakeValidSaveName(s32 slot) __asm__("FUN_003adff8");
 u16* FUN_003ae148(s32 slot);
-s32 FUN_003ae160(s32 slot);
-s32 FUN_003ae480(s32 slot, char* name);
-bool FUN_003ae720(void);
+s32 PopulateSlotSaveDate(s32 slot) __asm__("FUN_003ae160");
+s32 CheckDataNotCorrupt(s32 slot, char* name) __asm__("FUN_003ae480");
+bool RestoreForStartLoad(void) __asm__("FUN_003ae720");
 s32 FUN_003ae810(s32 size);
-s32 FUN_003ae820(void);
+s32 FindMostRecentSavedGame(void) __asm__("FUN_003ae820");
 void FUN_003ae8f8(Float4* a, u32 b, u32 c);
 void FUN_003ae938(s32 a, s32 b);
 void FUN_003ae970(void);
@@ -1007,7 +1007,7 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ade98);
 
 bool FUN_003adee0(s32 slot) {
     FUN_0045d568(D_0070F298, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
-    if (FUN_003ae480(slot, D_0070F298) != 0) {
+    if (CheckDataNotCorrupt(slot, D_0070F298) != 0) {
         FUN_003cc118();
         return true;
     }
@@ -1036,8 +1036,8 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003adff8(s32 slot) {
-    char buf[112];
+void MakeValidSaveName(s32 slot) {
+    char missionName[112];
 
     D_0070F058[0] = '\0';
     FUN_0045f378(D_0070F058, D_004BC460, slot + 1);
@@ -1045,15 +1045,15 @@ void FUN_003adff8(s32 slot) {
         if (D_0048A2A0 == 0) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
-        FUN_0045d568(buf, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004BC470)));
-        FUN_0045d7c8(D_0070F059, buf, 0x15);
+        FUN_0045d568(missionName, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004BC470)));
+        FUN_0045d7c8(D_0070F059, missionName, 0x15);
     } else {
         if (D_0048A2A0 == 0) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
-        FUN_0045d568(buf, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004CD1C0)));
-        FUN_0045d7c8(D_0070F059, buf, 0x15);
-        if (FUN_0045d680(buf) > 0x15) {
+        FUN_0045d568(missionName, FUN_003fa868(FUN_003fb1a8(D_0048A2A0, D_004CD1C0)));
+        FUN_0045d7c8(D_0070F059, missionName, 0x15);
+        if (FUN_0045d680(missionName) > 0x15) {
             FUN_0045d7c8(D_0070F059, D_004BC468, 3);
         }
     }
@@ -1069,27 +1069,26 @@ u16* FUN_003ae148(s32 slot) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003ae160(s32 slot) {
+s32 PopulateSlotSaveDate(s32 slot) {
     char path[112];
     char name[112];
-    u8 simpleVars[0x104];
-    u32 dateA[6];
-    u32 dateB[6];
+    CSaveSimpleVars simpleVars;
+    CDate defaultDate;
     s8 sec, min, hour, day, mon;
 
-    FUN_003ad460(dateA);
-    FUN_003ad460(dateB);
+    FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
+    FUN_003ad460(reinterpret_cast<u32*>(&defaultDate));
     sec = 0;
     min = 0;
     hour = 0;
     day = 1;
     mon = 1;
-    FUN_003ad7e0((s32*)dateB, &sec, &min, &hour, &day, &mon, 2000);
+    FUN_003ad7e0(reinterpret_cast<s32*>(&defaultDate), &sec, &min, &hour, &day, &mon, 2000);
     FUN_00274eb0(&D_00510480, D_00510514, 0, 0, 1, 1);
     s32 res = D_005104D4;
     if (D_005104D4 == 0x1B) {
         FUN_003ac960();
-        FUN_003ad480((u32*)(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
+        FUN_003ad480(reinterpret_cast<u32*>(D_00510940 + slot * 0x18 + D_00510514 * 0x4C0));
         FUN_0045d568(name, FUN_003fa868(D_0070F0B8 + slot * 0x1E));
         FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
         FUN_0045d7c8(path, D_004BC478, 99);
@@ -1102,17 +1101,14 @@ s32 FUN_003ae160(s32 slot) {
             FUN_002759e8(&D_00510480, fd, FUN_003ac700(), 0x10C);
             if (D_005104D4 == 0x1B) {
                 FUN_003ac800(D_004BC418);
-                if (ReadSaveDataBlockChecked(simpleVars, 0x104)) {
-                    if (FUN_003ad4a0((s32*)dateA) == 0 && FUN_003ad4f8(dateA) != 0) {
-                        s32 off = D_00510514 * 0x4C0 + slot * 0x18;
-                        for (s32 i = 0; i < 6; i++) {
-                            ((u32*)(D_00510940 + off))[i] = dateA[i];
-                        }
+                if (ReadSaveDataBlockChecked(&simpleVars, sizeof(simpleVars))) {
+                    CDate* slotDate = reinterpret_cast<CDate*>(
+                        D_00510940 + D_00510514 * 0x4C0 + slot * 0x18);
+                    if (FUN_003ad4a0(reinterpret_cast<s32*>(&simpleVars.m_Date)) == 0 &&
+                        FUN_003ad4f8(reinterpret_cast<u32*>(&simpleVars.m_Date)) != 0) {
+                        *slotDate = simpleVars.m_Date;
                     } else {
-                        s32 off = slot * 0x18 + D_00510514 * 0x4C0;
-                        for (s32 i = 0; i < 6; i++) {
-                            ((u32*)(D_00510940 + off))[i] = dateB[i];
-                        }
+                        *slotDate = defaultDate;
                     }
                     FUN_003ac960();
                     FUN_00275890(&D_00510480, fd);
@@ -1141,15 +1137,15 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae160);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003ae480(s32 slot, char* name) {
+s32 CheckDataNotCorrupt(s32 slot, char* name) {
     char path[128];
     u32 version = 0;
-    s32 fileChecksum = 0;
-    s32 bytesRead = 0;
+    u32 fileChecksum = 0;
+    u32 bytesRead = 0;
 
     D_0070F050 = 0;
     FUN_003cc030(0x18000);
-    u8* buf = (u8*)FUN_002bc730(D_0051F420, 0x18000);
+    u8* buf = static_cast<u8*>(FUN_002bc730(D_0051F420, 0x18000));
     FUN_0045db48(path, D_00510554 + D_00510514 * 0x4C0, 99);
     FUN_0045d7c8(path, D_004BC478, 99);
     FUN_0045d14c(path, name);
@@ -1165,12 +1161,12 @@ s32 FUN_003ae480(s32 slot, char* name) {
                     FUN_002bc9f8(D_0051F420, buf);
                     goto close_fail;
                 }
-                for (u8* p = buf; p - buf < (s32)FUN_003ae810(0x17FFC); p++) {
+                for (u8* p = buf; p - buf < static_cast<s32>(FUN_003ae810(0x17FFC)); p++) {
                     bytesRead++;
                     D_0070F050 += *p;
                 }
                 if (block == 0) {
-                    version = *(u32*)(buf + 0x34);
+                    __builtin_memcpy(&version, buf + 0x34, sizeof(version));
                 }
                 block++;
             } while (0x18000U - bytesRead > 4 && block < 8);
@@ -1180,7 +1176,7 @@ close_fail:
                 FUN_00275890(&D_00510480, fd);
             } else {
                 if (FUN_00275890(&D_00510480, fd) != 0) {
-                    if (D_0070F050 == (u32)fileChecksum) {
+                    if (D_0070F050 == fileChecksum) {
                         D_00489F20 = version;
                         return 1;
                     }
@@ -1203,20 +1199,19 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ae480);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3
-bool FUN_003ae720(void) {
+bool RestoreForStartLoad(void) {
     u8 buf[999];
     s32 fd = FUN_00275918(&D_00510480, D_00510514, D_0070F298, 1);
     s32 status = D_005104D4;
     if (status != 0x1B)
         return false;
     FUN_002759e8(&D_00510480, fd, buf, 999);
-    s32 status2 = D_005104D4;
-    if (status2 != status)
+    if (D_005104D4 != status)
         return false;
-    __builtin_memcpy(&D_006F4500[0], (u8*)((u32)buf) + 0x3C, 4);
-    __builtin_memcpy(&D_006F4500[1], (u8*)((u32)buf) + 0x40, 4);
-    __builtin_memcpy(&D_004CD118, (u8*)((u32)buf) + 0x38, 4);
-    __builtin_memcpy(&D_006F4500[2], (u8*)((u32)buf) + 0x44, 4);
+    __builtin_memcpy(&D_006F4500[0], buf + 0x3C, sizeof(f32));
+    __builtin_memcpy(&D_006F4500[1], buf + 0x40, sizeof(f32));
+    __builtin_memcpy(&D_004CD118, buf + 0x38, sizeof(u32));
+    __builtin_memcpy(&D_006F4500[2], buf + 0x44, sizeof(f32));
     FUN_00275890(&D_00510480, fd);
     return D_005104D4 == 0x1B;
 }
@@ -1230,11 +1225,11 @@ s32 FUN_003ae810(s32 size) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003ae820(void) {
+s32 FindMostRecentSavedGame(void) {
     if (FUN_00274cf0(&D_00510480, 0) == 0x1B &&
         FUN_002751d8(&D_00510480, 0, D_00510554) != 0 &&
         FUN_002762a8(&D_00510480, 0, D_0070F2B8) == 1 &&
-        FUN_003ae480(0, D_0070F2B8) == 1) {
+        CheckDataNotCorrupt(0, D_0070F2B8) == 1) {
         D_00489F24 = 1;
         FUN_0045d568(D_0070F298, D_0070F2B8);
         D_004CD118 = FUN_002767f0(&D_00510480);
