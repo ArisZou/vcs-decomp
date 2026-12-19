@@ -1,6 +1,16 @@
 #include "common.h"
 #include "CVector.h"
 #include "CMatrix.h"
+#include "CPed.h"
+#include "CPlayerInfo.h"
+#include "CFire.h"
+#include "CObject.h"
+
+static inline f32 rsqrtf_ee(f32 x) {
+    f32 res;
+    __asm__("rsqrt.s\t%0,%1,%2" : "=f"(res) : "f"(1.0f), "f"(x));
+    return res;
+}
 
 extern "C" {
     extern u8 D_004902A8[];
@@ -328,101 +338,101 @@ extern "C" {
 }
 
 #ifdef NON_MATCHING
-extern "C" void* FUN_0022f708(void* ped, s32 modelIndex) {
-    u8* p = (u8*)ped;
-    FUN_001ed840(ped, 0);
-    *(void**)(p + 0x5C) = D_004902A8;
-    for (s32 i = 0xE; i >= 0; i--) {}
-    *(s32*)(p + 0xC64) = 0;
-    *(s32*)(p + 0xCB0) = 0;
-    *(u64*)(p + 0xCC8) = (*(u64*)(p + 0xCC8) & 0xFF49FFFFFFFFFFFFULL) | 0x400000000000ULL;
-    *(s32*)(p + 0xCB4) = 0;
-    *(s32*)(p + 0xD00) = 0;
-    *(s32*)(p + 0xD08) = 0;
-    *(s32*)(p + 0xD04) = 0;
-    *(s32*)(p + 0xD14) = 0;
-    *(s32*)(p + 0xD1C) = 0;
-    *(s32*)(p + 0xD18) = 1;
+CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
+    CPed::Construct(0);
+    m_vtable = D_004902A8;
+    m_fMoveSpeed = 0.0f;
+    m_fMaxVerticalCamAngle = 0.0f;
+    m_nPlayerFlagsCC8 = (m_nPlayerFlagsCC8 & 0xFF49FFFFFFFFFFFFULL) | 0x400000000000ULL;
+    m_fMinVerticalCamAngle = 0.0f;
+    m_vecAimCarPos.x = 0.0f;
+    m_vecAimCarPos.y = 0.0f;
+    m_vecAimCarPos.z = 0.0f;
+    m_pSecondaryTarget = NULL;
+    m_nFieldD1C = 0;
+    m_nPlayerMarkerEnabled = 1;
 
-    u32* extra = (u32*)FUN_002bd148(0x18B0);
-    extra[0] = 0;
-    FUN_00329c68(extra + 1);
-    FUN_001865d8(extra + 0x27);
-    FUN_002ec618(extra + 0x2C);
-    extra[0x5DD] = 0;
-    u32* list = (u32*)FUN_0046fc98(0x24);
-    list[0] = (u32)list;
-    list[1] = (u32)list;
-    extra[0x5DD] = (u32)list;
-    for (s32 i = 4; i >= 0; i--) {}
-    *(u32**)(p + 0xCEC) = extra;
-    FUN_002ec690(extra + 0x2C, ped);
-    FUN_001eeca0(ped, modelIndex);
-    *(s32*)(p + 0xCF8) = 0;
-    *(u64*)(p + 0xCC8) &= 0xFFF7FFFFFFFFFFFFULL;
-    FUN_0022ff20(ped);
-    FUN_003aa608(p + 0x900);
-    p[0xCC8] = 0;
-    *(s32*)(p + 0xC60) = 0;
-    p[0x789] = 0;
-    *(s32*)(p + 0xCD8) = 0;
-    *(u64*)(p + 0xCC8) &= 0xFFFFFBFFFFFFFFFFULL;
-    FUN_0023ad28(ped, NULL);
-    FUN_00219340(ped, 1);
-    p[0xCC9] = 0;
-    *(s32*)(p + 0xCD4) = 0;
-    *(f32*)(p + 0xCD0) = 150.0f;
-    *(u64*)(p + 0xCC8) = (*(u64*)(p + 0xCC8) & 0xFFFEDDFFFFFFFFFFULL) | 0x100000000000ULL;
-    *(u64*)(p + 0x1D8) &= ~8ULL;
-    *(f32*)(p + 0xC68) = 150.0f;
-    *(s32*)(p + 0xC74) = 0;
-    *(s32*)(p + 0xC6C) = 0;
-    *(s32*)(p + 0xC70) = 0;
-    *(s32*)(p + 0xCA8) = 0;
-    *(s32*)(p + 0xCAC) = 0;
-    *(s32*)(p + 0xCB8) = 0;
-    *(s32*)(p + 0xCBC) = 0;
-    *(s32*)(p + 0xCC0) = 0;
-    *(s32*)(p + 0xCC4) = 0;
-    s32* arr = (s32*)(p + 0xC84);
-    for (s32 i = 3; i >= 0; i--) {
-        *arr = -1;
-        arr--;
+    CPlayerPedData* data = static_cast<CPlayerPedData*>(FUN_002bd148(0x18B0));
+    data->m_nField00 = 0;
+    FUN_00329c68(data->m_aSub04);
+    FUN_001865d8(data->m_aTask);
+    FUN_002ec618(data->m_aSubB0);
+    data->m_pListHead = NULL;
+    void** list = static_cast<void**>(FUN_0046fc98(0x24));
+    list[0] = list;
+    list[1] = list;
+    data->m_pListHead = list;
+    m_pPlayerData = data;
+    FUN_002ec690(data->m_aSubB0, this);
+    SetModelIndex(static_cast<u32>(modelIndex));
+    m_pAimDummy = NULL;
+    m_nPlayerFlagsCC8 &= 0xFFF7FFFFFFFFFFFFULL;
+    SetInitialState();
+    FUN_003aa608(GetWanted());
+    m_nChosenWeapon = 0;
+    m_pArrestingCop = NULL;
+    m_nActiveWeaponSlot = 0;
+    m_nSpeedTimer = 0;
+    m_nPlayerFlagsCC8 &= 0xFFFFFBFFFFFFFFFFULL;
+    FUN_0023ad28(this, NULL);
+    SetPedState(1);
+    m_bPadCC9 = 0;
+    m_fStaminaProgress = 0.0f;
+    m_fBreath = 150.0f;
+    m_nPlayerFlagsCC8 = (m_nPlayerFlagsCC8 & 0xFFFEDDFFFFFFFFFFULL) | 0x100000000000ULL;
+    m_nPedFlags2 &= ~8ULL;
+    m_fMaxBreath = 150.0f;
+    m_nPlayerFlagsC74 = 0;
+    m_nHitAnimDelayTimer = 0;
+    m_fAttackButtonCounter = 0.0f;
+    m_fWalkAngle = 0.0f;
+    m_fFPSMoveHeading = 0.0f;
+    m_pMinigunTopAtomic = NULL;
+    m_fGunSpinSpeed = 0.0f;
+    m_fGunSpinAngle = 0.0f;
+    m_nPadDownPressedInMilliseconds = 0;
+    for (s32 i = 0; i < 4; i++) {
+        m_anTargettableObjects[i] = -1;
     }
     for (s32 i = 0; i < 6; i++) {
-        u8* entry = *(u8**)(p + 0xCEC) + i * 0x20;
-        CVectorPad zeroVec;
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        *(CVectorPad*)(entry + 0x17D0) = zeroVec;
-        *(s32*)(entry + 0x17E0) = 0;
-        *(u64*)(entry + 0x17E0) &= 0xFFFFFFFEFFFFFFFFULL;
+        CPlayerPedDataSlot& slot = m_pPlayerData->m_aSlots[i];
+        slot.m_vecPos.x = 0.0f;
+        slot.m_vecPos.y = 0.0f;
+        slot.m_vecPos.z = 0.0f;
+        slot.m_vecPos.pad = 0.0f;
+        slot.m_pEntity = NULL;
+        slot.m_nFlags &= ~1U;
     }
     for (s32 i = 0; i < 6; i++) {
-        *(s32*)(*(u8**)(p + 0xCEC) + i * 4 + 0x1890) = 0;
+        m_pPlayerData->m_anField1890[i] = 0;
     }
-    *(s16*)(p + 0xD10) = 0;
-    *(s32*)(p + 0xCE0) = 0;
+    m_nAttackDirToCheck = 0;
+    m_nFieldCE0 = 0;
     if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
     D_00486F70 = FUN_00224e48(D_0048F048, D_004AD778);
-    CVectorPad zeroVec;
-    zeroVec.x = 0.0f;
-    zeroVec.y = 0.0f;
-    zeroVec.z = 0.0f;
-    *(CVectorPad*)(p + 0xC90) = zeroVec;
-    *(s32*)(p + 0xCF0) = 0;
-    p[0xD12] = 0;
-    *(s32*)(p + 0xCF4) = 0;
-    p[0xCCC] = 0;
-    void* task = FUN_0023a860(ped);
-    typedef void (*Fn)(void*, void*);
-    ((Fn)(*(void**)(*(u8**)task + 0x1C)))(task, ped);
-    FUN_0022fb98(ped);
-    FUN_002d66c8(ped);
-    return ped;
+    m_vecAimPos.x = 0.0f;
+    m_vecAimPos.y = 0.0f;
+    m_vecAimPos.z = 0.0f;
+    m_vecAimPos.pad = 0.0f;
+    m_nFieldCF0 = 0;
+    m_nPlayerFlagsD12 = 0;
+    m_nFieldCF4 = 0;
+    m_aPlayerFlagBytes[4] = 0;
+
+    struct CPedTaskVtable {
+        void* m_aPad00[7];
+        void (*m_pAddPed)(void*, CPlayerPed*);
+    };
+    struct CPedTask {
+        CPedTaskVtable* m_pVtable;
+    };
+    CPedTask* task = static_cast<CPedTask*>(FUN_0023a860(this));
+    task->m_pVtable->m_pAddPed(task, this);
+    FUN_0022fb98(this);
+    FUN_002d66c8(this);
+    return this;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022f708);
@@ -461,21 +471,21 @@ extern "C" void FUN_0022fbd8(void* ped, u32 flags) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0022fc98(s32 playerIndex, s32 modelIndex) {
-    void** pPed = (void**)(D_004E4910 + playerIndex * 0x190);
-    void* mem = FUN_001eec40(0xD20);
-    u8* ped = (u8*)FUN_0022f708(mem, modelIndex);
-    *pPed = ped;
-    CMatrix* mat = (CMatrix*)ped;
-    CVectorPad pos = mat->pos;
-    mat->SetRotateZOnly(0.0f);
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    mat->pos = pos;
-    FUN_0018f8f8(*pPed);
-    ((u8*)(*pPed))[0x78E] = 100;
-    FUN_0022fb98(*pPed);
+void CPlayerPed::SetupPlayerPed(s32 playerIndex, s32 modelIndex) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    CPlayerPed* mem = static_cast<CPlayerPed*>(FUN_001eec40(0xD20));
+    CPlayerPed* ped = mem->Construct(modelIndex);
+    players[playerIndex].m_pPed = ped;
+
+    CVectorPad savedPos = ped->m_matrix.pos;
+    ped->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    ped->m_matrix.pos.x = savedPos.x;
+    ped->m_matrix.pos.y = savedPos.y;
+    ped->m_matrix.pos.z = savedPos.z;
+
+    FUN_0018f8f8(players[playerIndex].m_pPed);
+    players[playerIndex].m_pPed->m_nWeaponAccuracy = 100;
+    FUN_0022fb98(players[playerIndex].m_pPed);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0022fc98);
@@ -500,72 +510,83 @@ extern "C" void FUN_0022fef0(u8* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0022ff20(void* ped) {
-    u8* p = (u8*)ped;
-    FUN_0022fb98(ped);
-    p[0xCCA] = 0;
-    *(u64*)(p + 0xCC8) &= 0xFFFFFEFFFFFFFFFFULL;
-    FUN_001ad600(D_006F50A8);
-    p[0xCCB] = 0;
-    *(s32*)(p + 0xC88) = 0;
-    *(u64*)(p + 0xCC8) &= 0xFFFFF7FFFFFFFFFFULL;
+void CPlayerPed::SetInitialState(void) {
+    FUN_0022fb98(this);
+    m_nDrunkenness = 0;
+    m_nPlayerFlagsCC8 &= 0xFFFFFEFFFFFFFFFFULL;
+    FUN_001ad600(D_006F44D0 + 0xBD8);
+    m_nFadeDrunkenness = 0;
+    m_nAdrenalineTime = 0;
+    m_bAdrenalineActive = false;
     D_004CD168 = 1.0f;
-    FUN_00218478(ped, NULL);
-    CVector zero1 = {0.0f, 0.0f, 0.0f};
-    FUN_00218500(ped, &zero1);
-    FUN_002185d0(ped, 0);
-    CVector zero2 = {0.0f, 0.0f, 0.0f};
-    FUN_00218640(ped, &zero2);
-    *(s32*)(p + 0x558) = 0;
-    *(s32*)(p + 0x8A4) = 0;
-    *(s32*)(p + 0x280) = 0;
-    *(u64*)(p + 0x130) |= 1ULL;
-    *(u64*)(p + 0x48) |= 0x200ULL;
-    FUN_001f13d0(ped);
-    FUN_001f0e48(ped);
-    *(u64*)(p + 0x1D0) &= ~0x1000ULL;
-    *(u64*)(p + 0x1C8) = (*(u64*)(p + 0x1C8) & ~8ULL) | 0x80000ULL;
-    if (*(void**)(p + 0x6B0) != NULL) {
-        FUN_002be8d0(*(void**)(p + 0x6B0));
+    FUN_00218478(this, NULL);
+    CVector zero1;
+    zero1.x = 0.0f;
+    zero1.y = 0.0f;
+    zero1.z = 0.0f;
+    FUN_00218500(this, &zero1);
+    FUN_002185d0(this, 0);
+    CVector zero2;
+    zero2.x = 0.0f;
+    zero2.y = 0.0f;
+    zero2.z = 0.0f;
+    FUN_00218640(this, &zero2);
+    m_fleeTimer = 0;
+    m_objective = 0;
+    m_prevObjective = 0;
+    m_nPhysicalFlags2 |= 1ULL;
+    m_nFlags |= 0x200ULL;
+    FUN_001f13d0(this);
+    ClearLookFlag();
+    m_nPedFlags &= ~0x1000ULL;
+    m_nPedFlags0 = (m_nPedFlags0 & ~8ULL) | 0x80000ULL;
+    if (m_pFire != NULL) {
+        m_pFire->Extinguish();
     }
-    FUN_00178750(*(void**)(p + 0x50));
-    FUN_00219340(ped, 1);
-    FUN_001ef918(ped, 1);
-    FUN_002190c0(ped, 0);
-    *(s32*)(p + 0xC64) = 0;
-    p[0xCC8] = 0;
-    p[0xCC9] = 0;
-    *(s32*)(p + 0xC74) = 0;
-    *(s32*)(p + 0x308) = 0x1E;
-    *(u64*)(p + 0x1C8) &= ~0x20000000ULL;
-    FUN_00231c20(ped);
-    *(u64*)(p + 0xCC8) |= 0x100000000000ULL;
-    (*(u8**)(p + 0x554))[0x17] = 0x32;
-    *(s32*)(p + 0xCA8) = 0;
-    if (*(s32*)(p + 0x858) != 0) {
-        *(u64*)(p + 0x48) |= 0x200ULL;
+    FUN_00178750(m_pRwObject);
+    SetPedState(1);
+    SetMoveState(1);
+    FUN_002190c0(this, 0);
+    m_fMoveSpeed = 0.0f;
+    m_nChosenWeapon = 0;
+    m_bPadCC9 = 0;
+    m_nPlayerFlagsC74 = 0;
+    m_animGroup = 0x1E;
+    bIsPedDieAnimPlaying = false;
+    FUN_00231c20(this);
+    m_bCanBeDamaged = true;
+    static_cast<CPedStats*>(m_pedStats)->m_temper = 0x32;
+    m_fWalkAngle = 0.0f;
+    if (m_attachedTo != NULL) {
+        m_nFlags |= 0x200ULL;
     }
-    *(s32*)(p + 0x858) = 0;
-    *(u64*)(p + 0xCC8) &= 0xFFF7FFFFFFFFFFFFULL;
-    *(s32*)(p + 0x764) = 0;
-    if (*(void**)(p + 0xCF8) == NULL) {
+    m_attachedTo = NULL;
+    m_nPlayerFlagsCC8 &= 0xFFF7FFFFFFFFFFFFULL;
+    m_nField764 = 0;
+    if (m_pAimDummy == NULL) {
         void* mem = FUN_00131380(0x1F0);
-        u8* ent = (u8*)FUN_00130f40(mem, *(s16*)(D_0048A040 + 0x86), 0);
-        *(u8**)(p + 0xCF8) = ent;
-        ent[0x1DC] = 5;
-        FUN_0018f8f8(*(void**)(p + 0xCF8));
+        CObject* dummy = static_cast<CObject*>(FUN_00130f40(mem, *(s16*)(D_0048A040 + 0x86), 0));
+        m_pAimDummy = dummy;
+        dummy->ObjectCreatedBy = 5;
+        FUN_0018f8f8(m_pAimDummy);
     }
     CVectorPad zeroPad;
     zeroPad.x = 0.0f;
     zeroPad.y = 0.0f;
     zeroPad.z = 0.0f;
-    *(CVectorPad*)(p + 0xD00) = zeroPad;
-    CMatrix* dst = *(CMatrix**)(p + 0xCF8);
-    *dst = *(CMatrix*)p;
-    *(u64*)(*(u8**)(p + 0xCF8) + 0x48) &= ~0x80000ULL;
-    *(u64*)(*(u8**)(p + 0xCF8) + 0x48) &= ~0x200ULL;
-    *(u64*)(*(u8**)(p + 0xCF8) + 0x48) &= ~0x400000000000ULL;
-    *(u64*)(p + 0x48) &= 0xFFF7FFFFFFFFFFFFULL;
+    zeroPad.pad = 0.0f;
+    m_vecAimCarPos = zeroPad;
+
+    CObjectPlaceable placeable;
+    placeable.m_matrix = m_matrix;
+    placeable.m_pMatrix = NULL;
+    placeable.m_bOwnsMatrix = false;
+    m_pAimDummy->m_matrix = placeable.m_matrix;
+    m_pAimDummy->UpdateRW();
+    m_pAimDummy->m_nFlags &= ~0x80000ULL;
+    m_pAimDummy->m_nFlags &= ~0x200ULL;
+    m_pAimDummy->m_nFlags &= ~0x400000000000ULL;
+    m_nFlags &= ~0x8000000000000ULL;
 }
 #else
 asm(".balign 8\n");
@@ -577,30 +598,29 @@ extern "C" void* FUN_00230328(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00230348(void* ped) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x820) != 0) return;
+void CPlayerPed::UpdatePartnerPed(void) {
+    if (m_pPointGunAt != NULL) return;
     if (D_00489F80 == 0) return;
-    if (*(s32*)(p + 0x8C4) == 0x37) return;
-    if (FUN_00219d50(ped) != 0) return;
-    s32 curWep = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
+    if (m_nPedState == 0x37) return;
+    if (IsInVehicle() != 0) return;
+    s32 curWep = GetWeapon()->m_eWeaponType;
     if ((u32)curWep < 32 && ((1U << curWep) & 0x73000U)) return;
 
     f32 bestDot = 0.0f;
-    u8* bestPed = NULL;
-    u16 count = *(u16*)(p + 0x77A);
+    CPed* bestPed = NULL;
+    u16 count = m_nNumNearPeds;
     for (s32 i = 0; i < (s32)count; i++) {
-        u8* nearPed = *(u8**)(p + 0x6F8 + i * 4);
-        f32 dx = *(f32*)(nearPed + 0x30) - *(f32*)(p + 0x30);
-        f32 dy = *(f32*)(nearPed + 0x34) - *(f32*)(p + 0x34);
-        f32 dz = *(f32*)(nearPed + 0x38) - *(f32*)(p + 0x38);
+        CPed* nearPed = m_apNearPeds[i];
+        f32 dx = nearPed->m_matrix.pos.x - m_matrix.pos.x;
+        f32 dy = nearPed->m_matrix.pos.y - m_matrix.pos.y;
+        f32 dz = nearPed->m_matrix.pos.z - m_matrix.pos.z;
         f32 d2 = dx * dx + dy * dy + dz * dz;
         if (d2 < 2.25f) {
-            if (*(s32*)(nearPed + 0x8C4) != 0x3A) {
+            if (nearPed->m_nPedState != 0x3A) {
                 return;
             }
-            f32 inv = 1.0f / sqrtf(d2);
-            f32 dot = dx * inv * *(f32*)(p + 0x10) + dy * inv * *(f32*)(p + 0x14) + dz * inv * *(f32*)(p + 0x18);
+            f32 inv = rsqrtf_ee(d2);
+            f32 dot = dx * inv * m_matrix.up.x + dy * inv * m_matrix.up.y + dz * inv * m_matrix.up.z;
             if (bestDot < dot) {
                 bestDot = dot;
                 bestPed = nearPed;
@@ -608,26 +628,22 @@ extern "C" void FUN_00230348(void* ped) {
         }
     }
 
-    typedef u8* (*GetIntelFn)(void*);
-    typedef void (*SetPartnerFn)(void*, void*, void*, s32);
-    u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-    if (*(u8**)(intel + 0xC) == NULL) {
+    CPedHostInfo* host = GetPedHostInfo();
+    if (host->m_pTarget == NULL) {
         if (bestPed != NULL) {
-            u8* i1 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-            ((SetPartnerFn)(*(void**)(*(u8**)(i1 + 0x28) + 0x18)))(i1, ped, bestPed, 0);
-            u8* i2 = ((GetIntelFn)(*(void**)(*(u8**)(bestPed + 0x5C) + 0x70)))(bestPed);
-            ((SetPartnerFn)(*(void**)(*(u8**)(i2 + 0x28) + 0x18)))(i2, bestPed, ped, 0);
+            GetPedHostInfo()->SetPartner(this, bestPed, 0);
+            bestPed->GetPedHostInfo()->SetPartner(bestPed, this, 0);
         }
     } else {
-        if ((*(u64*)(*(u8**)(intel + 0xC) + 0x48) & 0xE) == 6) {
-            u8* partner = *(u8**)(intel + 0xC);
-            if (*(s32*)(partner + 0x8C4) == 0x3A) {
-                u8* pi = ((GetIntelFn)(*(void**)(*(u8**)(partner + 0x5C) + 0x70)))(partner);
-                if (*(void**)(pi + 0xC) == ped) {
-                    u8* i1 = ((GetIntelFn)(*(void**)(*(u8**)(partner + 0x5C) + 0x70)))(partner);
-                    ((SetPartnerFn)(*(void**)(*(u8**)(i1 + 0x28) + 0x18)))(i1, partner, NULL, 0);
-                    u8* i2 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-                    ((SetPartnerFn)(*(void**)(*(u8**)(i2 + 0x28) + 0x18)))(i2, ped, NULL, 0);
+        CPedHostInfo* host2 = GetPedHostInfo();
+        if (host2->m_pTarget->IsPed()) {
+            CPedHostInfo* host3 = GetPedHostInfo();
+            CPed* partner = static_cast<CPed*>(host3->m_pTarget);
+            if (partner->m_nPedState == 0x3A) {
+                CPedHostInfo* partnerHost = partner->GetPedHostInfo();
+                if (partnerHost->m_pTarget == this) {
+                    partner->GetPedHostInfo()->SetPartner(partner, NULL, 0);
+                    GetPedHostInfo()->SetPartner(this, NULL, 0);
                 }
             }
         }

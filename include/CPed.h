@@ -8,6 +8,7 @@
 class CVehicle;
 class CFire;
 class CPed;
+class CObject;
 struct CPedAttractor;
 struct C2dEffect;
 
@@ -209,8 +210,15 @@ struct CPlayerPedDataSlot {
 
 // Extra data block allocated for each CPlayerPed (at CPed::m_nUnkCEC).
 struct CPlayerPedData {
-    u8 m_pad00[0x17D0];                 // 0x0000..0x17CF
+    s32 m_nField00;                     // 0x0000..0x0003
+    u8 m_aSub04[0x98];                  // 0x0004..0x009B
+    u8 m_aTask[0x14];                   // 0x009C..0x00AF
+    u8 m_aSubB0[0x16C4];                // 0x00B0..0x1773
+    void* m_pListHead;                  // 0x1774..0x1777
+    u8 m_pad1778[0x58];                 // 0x1778..0x17CF
     CPlayerPedDataSlot m_aSlots[6];     // 0x17D0..0x188F
+    s32 m_anField1890[6];               // 0x1890..0x18A7
+    u8 m_pad18A8[8];                    // 0x18A8..0x18AF
 };
 
 struct CPathNode;
@@ -639,13 +647,28 @@ public:
     f32 m_fMaxBreath;           // 0xC68
     u32 m_nHitAnimDelayTimer;   // 0xC6C..0xC6F (CPlayerPed)
     f32 m_fAttackButtonCounter; // 0xC70..0xC73 (CPlayerPed)
-    u8 m_padC74[0x14];          // 0xC74..0xC87
+    union {
+        u32 m_nPlayerFlagsC74;  // 0xC74..0xC77
+        struct {
+            u8 m_bHaveTargetSelected : 1;
+            u8 m_bHasLockOnTarget : 1;
+            u8 m_bNoPosForMeleeAttack : 1;
+            u8 m_nPlayerFlagsC74Pad : 5;
+            u8 m_padC75[3];
+        };
+    };
+    s32 m_anTargettableObjects[4]; // 0xC78..0xC87
     u32 m_nAdrenalineTime;      // 0xC88..0xC8B
-    u8 m_padC8C[0x20];          // 0xC8C..0xCAB
+    u8 m_padC8C[4];             // 0xC8C..0xC8F
+    CVectorPad m_vecAimPos;     // 0xC90..0xC9F
+    u8 m_padCA0[8];             // 0xCA0..0xCA7
+    f32 m_fWalkAngle;           // 0xCA8..0xCAB
     f32 m_fFPSMoveHeading;      // 0xCAC..0xCAF
     f32 m_fMaxVerticalCamAngle; // 0xCB0
     f32 m_fMinVerticalCamAngle; // 0xCB4
-    u8 m_padCB8[0x0C];          // 0xCB8..0xCC3
+    void* m_pMinigunTopAtomic;  // 0xCB8..0xCBB
+    f32 m_fGunSpinSpeed;        // 0xCBC..0xCBF
+    f32 m_fGunSpinAngle;        // 0xCC0..0xCC3
     u32 m_nPadDownPressedInMilliseconds; // 0xCC4..0xCC7 (CPlayerPed)
     union {
         u64 m_nPlayerFlagsCC8;  // 0xCC8..0xCCF
@@ -662,18 +685,29 @@ public:
             u64 m_bCanBeDamaged : 1; // 0xCC8 bit 44
             u64 m_nPadCC8_45_63 : 19;
         };
+        u8 m_aPlayerFlagBytes[8];
     };
     f32 m_fBreath;              // 0xCD0
-    u8 m_padCD4[0x18];          // 0xCD4..0xCEB
+    f32 m_fStaminaProgress;     // 0xCD4..0xCD7
+    u32 m_nSpeedTimer;          // 0xCD8..0xCDB
+    u8 m_padCDC[4];             // 0xCDC..0xCDF
+    s32 m_nFieldCE0;            // 0xCE0..0xCE3
+    u8 m_padCE4[8];             // 0xCE4..0xCEB
     union {
         s32 m_nUnkCEC;          // 0xCEC..0xCEF
         CPlayerPedData* m_pPlayerData; // 0xCEC..0xCEF (CPlayerPed)
     };
-    u8 m_padCF0[0x22];          // 0xCF0..0xD11
+    u32 m_nFieldCF0;            // 0xCF0..0xCF3
+    u32 m_nFieldCF4;            // 0xCF4..0xCF7
+    CObject* m_pAimDummy;       // 0xCF8..0xCFB
+    u8 m_padCFC[4];             // 0xCFC..0xCFF
+    CVectorPad m_vecAimCarPos;  // 0xD00..0xD0F
+    s16 m_nAttackDirToCheck;    // 0xD10..0xD11
     u8 m_nPlayerFlagsD12;       // 0xD12
-    u8 m_padD13[0x05];          // 0xD13..0xD17
+    u8 m_padD13;                // 0xD13
+    CEntity* m_pSecondaryTarget; // 0xD14..0xD17
     s32 m_nPlayerMarkerEnabled; // 0xD18..0xD1B
-    u8 m_padD1C[4];             // 0xD1C..0xD1F
+    u32 m_nFieldD1C;            // 0xD1C..0xD1F
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];
@@ -758,6 +792,10 @@ public:
 };
 class CPlayerPed : public CPed {
 public:
+    CPlayerPed* Construct(s32 modelIndex) __asm__("FUN_0022f708");
+    void SetInitialState(void) __asm__("FUN_0022ff20");
+    static void SetupPlayerPed(s32 playerIndex, s32 modelIndex) __asm__("FUN_0022fc98");
+    void UpdatePartnerPed(void) __asm__("FUN_00230348");
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
 };
 
