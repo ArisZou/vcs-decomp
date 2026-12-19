@@ -26,8 +26,12 @@ void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) __asm__("FU
 void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos, s32 startNodeId, CVectorPad* targetPos, CPathNode** outNodes, s16* pNumNodes, s16 maxNumNodes, void* vehicle, f32* pDist, s32 targetNodeId, s32 extra) __asm__("FUN_00266e80");
 void FindNextNodeWandering(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode** lastNode, CPathNode** nextNode, u8 curDir, u8* nextDir, s32 extra) __asm__("FUN_00267308");
 s32 GenerateCarCreationCoors(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f32 angleLimit, CPathFind* paths, s32 forward, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, s32 ignoreDisabled) __asm__("FUN_00267928");
-void FUN_0026a2b0(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info);
-void FUN_0026ab80(CPathFind* paths, s32 nodeIdx, u32 disable);
+s32 FindNodeClosestToCoorsFavourDirection(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, u8 type) __asm__("FUN_00269600");
+void FindNodePairClosestToCoors(f32 minDist, f32 maxDist, CPathFind* paths, CVectorPad* pos, u8 type, u32* outNode1, u32* outNode2, f32* outAngle, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 bWaterPath) __asm__("FUN_00269978");
+f32 FindNodeOrientationForCarPlacement(CPathFind* paths, s32 nodeIdx) __asm__("FUN_0026a0d8");
+void GetCarPathLinkNodes(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info) __asm__("FUN_0026a2b0");
+void SwitchOffNodeAndNeighbours(CPathFind* paths, s32 nodeIdx, u32 disable) __asm__("FUN_0026ab80");
+void SwitchRoadsInAngledArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPathFind* paths, u8 type, u8 mode) __asm__("FUN_0026a6e0");
 void FUN_0026ae20(CPathFind* paths, s32 nodeIdx);
 void FUN_002bf1a8(f32* rect);
 s32 FUN_002b3ba0(CVectorPad* pos);
@@ -50,7 +54,7 @@ void FUN_0011cbd8(void* a, void* b);
 u8 FUN_00266b70(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 buf[8];
-    FUN_0026a2b0(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(D_00487490, link, buf, &info);
     u8 w1 = info.node1->m_width;
     u8 w2 = info.node2->m_width;
     return (w2 < w1) ? w1 : w2;
@@ -60,7 +64,7 @@ u8 FUN_00266b70(CCarPathLink* link) {
 CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 buf[8];
-    FUN_0026a2b0(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(D_00487490, link, buf, &info);
     CVectorPad p1 = info.node1->GetPos();
     CVectorPad p2 = info.node2->GetPos();
     CVectorPad res;
@@ -78,7 +82,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266bc0);
 void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) {
     CPathLinkInfo info;
     u16 buf[8];
-    FUN_0026a2b0(D_00487490, link, buf, &info);
+    GetCarPathLinkNodes(D_00487490, link, buf, &info);
     CVectorPad p2 = info.node2->GetPos();
     CVectorPad p1 = info.node1->GetPos();
     f32 dx = p1.x - p2.x;
@@ -744,7 +748,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00269228);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00269600(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, u8 type) {
+s32 FindNodeClosestToCoorsFavourDirection(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, u8 type) {
     f32 rect[4];
     FUN_002bf1a8(rect);
     f32 bestScore = 10000.0f;
@@ -797,7 +801,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00269600);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00269978(f32 minDist, f32 maxDist, CPathFind* paths, CVectorPad* pos, u8 type, u32* outNode1, u32* outNode2, f32* outAngle, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 bWaterPath) {
+void FindNodePairClosestToCoors(f32 minDist, f32 maxDist, CPathFind* paths, CVectorPad* pos, u8 type, u32* outNode1, u32* outNode2, f32* outAngle, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 bWaterPath) {
     f32 rect[4];
     FUN_002bf1a8(rect);
     f32 bestDist = 1e8f;
@@ -874,7 +878,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00269978);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_0026a0d8(CPathFind* paths, s32 nodeIdx) {
+f32 FindNodeOrientationForCarPlacement(CPathFind* paths, s32 nodeIdx) {
     CPathNode* node = &paths->m_pathNodes[nodeIdx];
     if (node->NumLinks() == 0) {
         return 0.0f;
@@ -902,7 +906,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a0d8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026a2b0(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info) {
+void GetCarPathLinkNodes(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info) {
     info->link = link;
     info->linkIdx = (u16)(link - paths->m_carPathLinks);
     info->node1Idx = link->m_attachedToNode & 0x3FFF;
@@ -933,7 +937,7 @@ void FUN_0026a388(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
-                FUN_0026ab80(paths, i, disable);
+                SwitchOffNodeAndNeighbours(paths, i, disable);
             }
         }
     }
@@ -947,7 +951,7 @@ void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if (((paths->m_pathNodes[i].m_flags >> 5) & 1) != (disable & 0xFFFF)) {
-                FUN_0026ab80(paths, i, disable);
+                SwitchOffNodeAndNeighbours(paths, i, disable);
             }
         }
     }
@@ -956,7 +960,7 @@ void FUN_0026a530(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0026a6e0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPathFind* paths, u8 type, u8 mode) {
+void SwitchRoadsInAngledArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPathFind* paths, u8 type, u8 mode) {
     s32 start, end;
     if (type == 0) {
         start = paths->m_numCarPathNodes;
@@ -1005,7 +1009,7 @@ void FUN_0026a6e0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPa
                 f32 proj2 = px * wux + py * wuy;
                 if (0.0f <= proj2 && proj2 <= width) {
                     if (((node->m_flags >> 5) & 1) != (mode == 0)) {
-                        FUN_0026ab80(paths, i, mode != 0 ? 1 : 0);
+                        SwitchOffNodeAndNeighbours(paths, i, mode != 0 ? 1 : 0);
                     }
                 }
             }
@@ -1017,14 +1021,14 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026a6e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026ab80(CPathFind* paths, s32 nodeIdx, u32 disable) {
+void SwitchOffNodeAndNeighbours(CPathFind* paths, s32 nodeIdx, u32 disable) {
     paths->m_pathNodes[nodeIdx].m_flags = (paths->m_pathNodes[nodeIdx].m_flags & 0xFFDF) | (u16)((disable & 1) << 5);
     if (paths->m_pathNodes[nodeIdx].NumLinks() < 3) {
         for (s32 i = 0; i < (s32)paths->m_pathNodes[nodeIdx].NumLinks(); i++) {
             u32 nextIdx = paths->m_connections[paths->m_pathNodes[nodeIdx].m_firstLink + i] & 0x3FFF;
             u16 flags = paths->m_pathNodes[nextIdx].m_flags;
             if (((flags >> 5) & 1) != (disable & 0xFFFF) && (flags & 0xF) < 3) {
-                FUN_0026ab80(paths, nextIdx, disable);
+                SwitchOffNodeAndNeighbours(paths, nextIdx, disable);
             }
         }
     }
