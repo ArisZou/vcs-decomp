@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CCamera.h"
 #include "CEntity.h"
+#include "CTimeCycle.h"
 
 static inline f32 CamSqrtf(f32 x) {
     f32 res;
@@ -54,7 +55,7 @@ extern f32 D_004CD12C;
 extern f32 D_004CD130;
 extern f32 D_00481CDC;
 extern s32 D_00481CF8;
-extern u8* D_00486838;
+extern CTimeCycle* D_00486838;
 extern f32 D_00487484;
 extern f32 D_00487488;
 extern u8 D_0048748F;
@@ -127,9 +128,10 @@ void FUN_00470cf8(void);
 void FUN_00472cf8(void);
 
 extern u32 D_004CD118;
+extern u32 D_00486DE4;
 
 void FUN_00378dd8(u8* cam);
-u32 FUN_00377418(u8* cam);
+void CamShakeNoPos(CCamera* cam, f32 strength) __asm__("FUN_00376988");
 s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void FUN_0024a150(CVectorPad* outPos);
 CVectorPad* FUN_0024a238(void);
@@ -144,23 +146,26 @@ s32 FUN_003c4318(CEntity* ent);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)
-void FUN_00376988(f32 force, u8* cam) {
-    f32 cur = *(f32*)(cam + 0x7C0) - (f32)(D_004CD104 - *(u32*)(cam + 0x7C4)) * 0.001f;
-    cur = (2.0f < cur) ? 2.0f : cur;
-    cur = (0.0f > cur) ? 0.0f : cur;
-    if (cur < force) {
-        *(f32*)(cam + 0x7C0) = force;
-        *(u32*)(cam + 0x7C4) = D_004CD104;
+void CamShakeNoPos(CCamera* cam, f32 strength) {
+    f32 curForce = cam->m_fCamShakeForce -
+                   (f32)(D_004CD104 - cam->m_uiCamShakeStart) * 0.001f;
+    curForce = (2.0f < curForce) ? 2.0f : curForce;
+    curForce = (0.0f > curForce) ? 0.0f : curForce;
+    if (curForce < strength) {
+        cam->m_fCamShakeForce = strength;
+        cam->m_uiCamShakeStart = D_004CD104;
     }
 }
 
-void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, u8* cam) {
-    u8 activeCam = *(u8*)(cam + 0x50);
-    f32 dx = *(f32*)(activeCam * 0x270 + cam + 0x90) - x;
-    f32 dy = *(f32*)(activeCam * 0x270 + cam + 0x94) - y;
-    f32 dz = *(f32*)(activeCam * 0x270 + cam + 0x98) - z;
-    f32 dist2d = sqrtf(dx * dx + dy * dy);
-    f32 dist = sqrtf(dist2d * dist2d + dz * dz);
+} // extern "C"
+
+void CCamera::CamShake(f32 strength, f32 x, f32 y, f32 z) {
+    const CCam& cam = Cams[ActiveCam];
+    f32 dx = cam.Source.x - x;
+    f32 dy = cam.Source.y - y;
+    f32 dz = cam.Source.z - z;
+    f32 dist2d = CamSqrtf(dx * dx + dy * dy);
+    f32 dist = CamSqrtf(dist2d * dist2d + dz * dz);
     if (dist > 100.0f) {
         dist = 100.0f;
     }
@@ -168,15 +173,18 @@ void FUN_00376a28(f32 force, f32 x, f32 y, f32 z, u8* cam) {
         dist = 0.0f;
     }
     f32 scale = 1.0f - dist * 0.01f;
-    force *= scale;
-    f32 cur = (*(f32*)(cam + 0x7C0) - (f32)(D_004CD104 - *(u32*)(cam + 0x7C4)) * 0.001f) * scale;
-    cur = (2.0f < cur) ? 2.0f : cur;
-    cur = (0.0f > cur) ? 0.0f : cur;
-    if (cur < force) {
-        *(f32*)(cam + 0x7C0) = force;
-        *(u32*)(cam + 0x7C4) = D_004CD104;
+    strength *= scale;
+    f32 curForce = (m_fCamShakeForce -
+                    (f32)(D_004CD104 - m_uiCamShakeStart) * 0.001f) * scale;
+    curForce = (2.0f < curForce) ? 2.0f : curForce;
+    curForce = (0.0f > curForce) ? 0.0f : curForce;
+    if (curForce < strength) {
+        m_fCamShakeForce = strength;
+        m_uiCamShakeStart = D_004CD104;
     }
 }
+
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376988);
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376a28);
@@ -225,32 +233,34 @@ void FUN_00376ca0(u8* cam) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
-void FUN_00376d90(f32 duration, u8* cam, s16 inOut) {
-    if (FUN_00377418(cam) == 2 && inOut != 0) {
+} // extern "C"
+void CCamera::Fade(f32 timeout, s16 direction) {
+    if (GetScreenFadeStatus() == 2 && direction != 0) {
         FUN_002f4ca8();
-        FUN_00378dd8(cam);
-        FUN_003cbe90(cam + 0x30);
+        FUN_00378dd8(reinterpret_cast<u8*>(this));
+        FUN_003cbe90(&m_matrix.pos);
         FUN_0021dbf0(FUN_0021df78(D_004CD118));
         FUN_0021c270();
         FUN_002bcfc0(D_0051F420);
         FUN_002e5900();
-        *(f32*)(D_00486838 + 0x3378) = (*(s32*)(D_00486838 + 0x3374) == 0) ? 0.0f : 1.0f;
+        D_00486838->m_fExtraColourInter =
+            (D_00486838->m_bExtraColourOn == 0) ? 0.0f : 1.0f;
         FUN_001ccf20(D_00486838);
         FUN_002f4cc0();
-        extern u32 D_00486DE4;
         D_00486DE4 = 0;
     }
-    s32 oldFlags = *(s32*)(cam + 0x870);
-    *(u8*)(cam + 0xAF0) = 1;
-    *(u8*)(cam + 0xAF1) = 1;
-    *(s16*)(cam + 0xBC8) = inOut;
-    *(f32*)(cam + 0xBA4) = duration;
+    s32 oldFlags = m_bIgnoreFadingStuffForMusic;
+    m_bFading = 1;
+    m_bFadeActive = 1;
+    m_iFadingDirection = direction;
+    m_fTimeToFadeOut = timeout;
     if (oldFlags == 0) {
-        *(u8*)(cam + 0xB04) = 1;
-        *(s16*)(cam + 0xBD2) = inOut;
-        *(f32*)(cam + 0xBA8) = duration;
+        m_bMusicFading = 1;
+        m_iMusicFadingDirection = direction;
+        m_fTimeToFadeMusic = timeout;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376d90);
 #endif
@@ -263,81 +273,67 @@ void FUN_00376e98(u8* cam) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_00376ed8(f32 dist, u8* cam, f32* pos, f32* outStart, f32* outEnd) {
-    void* player = FUN_002852a8(0);
-    if (FUN_00285dd0(player) == 0) {
-        f32 aimX = *(f32*)(cam + 0x950);
-        f32 aimY = *(f32*)(cam + 0x954);
-        u8 active = *(u8*)(cam + 0x50);
-        u8* c = cam + active * 0x270;
+} // extern "C"
+s32 CCamera::Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos,
+                                         CVectorPad* source, CVectorPad* target) {
+    void* pad = FUN_002852a8(0);
+    if (FUN_00285dd0(pad) == 0) {
+        f32 aimX = m_f3rdPersonCHairMultX;
+        f32 aimY = m_f3rdPersonCHairMultY;
+        const CCam& cam = Cams[ActiveCam];
         f32 fovScale = D_00487488 * 1.8f;
-        f32 fov = *(f32*)(c + 0x1A4);
-        outStart[0] = *(f32*)(c + 0x90);
-        outStart[1] = *(f32*)(c + 0x94);
-        outStart[2] = *(f32*)(c + 0x98);
-        outStart[3] = *(f32*)(c + 0x9C);
-        outEnd[0] = *(f32*)(c + 0x80);
-        outEnd[1] = *(f32*)(c + 0x84);
-        outEnd[2] = *(f32*)(c + 0x88);
-        outEnd[3] = *(f32*)(c + 0x8C);
+        f32 fov = cam.FOV;
+        *source = cam.Source;
+        *target = cam.Front;
         f32 pitchOffset = FUN_0044a3c0((0.5f - aimY) * fov * 0.9f * 0.017453294f);
-        outEnd[0] += pitchOffset * *(f32*)(c + 0xD0);
-        outEnd[1] += pitchOffset * *(f32*)(c + 0xD4);
-        outEnd[2] += pitchOffset * *(f32*)(c + 0xD8);
+        target->x += pitchOffset * cam.Up.x;
+        target->y += pitchOffset * cam.Up.y;
+        target->z += pitchOffset * cam.Up.z;
         f32 yawOffset = FUN_0044a3c0((aimX - 0.5f) * fovScale * fov * 0.5f * 0.017453294f);
-        f32 ux = *(f32*)(c + 0xD0), uy = *(f32*)(c + 0xD4), uz = *(f32*)(c + 0xD8);
-        f32 fx = *(f32*)(c + 0x80), fy = *(f32*)(c + 0x84), fz = *(f32*)(c + 0x88);
-        f32 rx = outEnd[0] + yawOffset * (fy * uz - fz * uy);
-        f32 ry = outEnd[1] + yawOffset * (-fx * uz + fz * ux);
-        f32 rz = outEnd[2] + yawOffset * (fx * uy - fy * ux);
-        outEnd[0] = rx;
-        outEnd[1] = ry;
-        outEnd[2] = rz;
-        f32 len2 = rx * rx + ry * ry + rz * rz;
-        if (len2 <= 0.0f) {
-            outEnd[0] = 1.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);
-            outEnd[0] = rx * inv;
-            outEnd[1] = ry * inv;
-            outEnd[2] = rz * inv;
-        }
-        f32 proj = (pos[0] - outStart[0]) * outEnd[0] + (pos[1] - outStart[1]) * outEnd[1] + (pos[2] - outStart[2]) * outEnd[2];
-        outStart[0] += proj * outEnd[0];
-        outStart[1] += proj * outEnd[1];
-        outStart[2] += proj * outEnd[2];
-        outEnd[0] = outStart[0] + dist * outEnd[0];
-        outEnd[1] = outStart[1] + dist * outEnd[1];
-        outEnd[2] = outStart[2] + dist * outEnd[2];
+        CVectorPad cross = CrossProductVec(cam.Front, cam.Up);
+        target->x += yawOffset * cross.x;
+        target->y += yawOffset * cross.y;
+        target->z += yawOffset * cross.z;
+        NormaliseVec(*target);
+        f32 proj = (pos->x - source->x) * target->x +
+                   (pos->y - source->y) * target->y +
+                   (pos->z - source->z) * target->z;
+        source->x += proj * target->x;
+        source->y += proj * target->y;
+        source->z += proj * target->z;
+        target->x = source->x + dist * target->x;
+        target->y = source->y + dist * target->y;
+        target->z = source->z + dist * target->z;
         return 1;
     } else {
-        outStart[0] = pos[0];
-        outStart[1] = pos[1];
-        outStart[2] = pos[2];
-        outStart[3] = pos[3];
-        f32* front = *(f32**)(*(u8*)(cam + 0x50) * 0x270 + cam + 0xE0);
-        outEnd[0] = outStart[0] + dist * front[4];
-        outEnd[1] = outStart[1] + dist * front[5];
-        outEnd[2] = outStart[2] + dist * front[6];
+        *source = *pos;
+        const CCam& cam = Cams[ActiveCam];
+        const CVectorPad& forward = cam.CamTargetEntity->GetForward();
+        target->x = source->x + dist * forward.x;
+        target->y = source->y + dist * forward.y;
+        target->z = source->z + dist * forward.z;
         return 0;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00376ed8);
 #endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s diff only)
-f32 FUN_00377308(u8* cam) {
-    f32 aimY = *(f32*)(cam + 0x954);
-    u8* c = *(u8*)(cam + 0x50) * 0x270 + cam;
-    f32 fov = *(f32*)(c + 0x1A4);
-    f32 fz = *(f32*)(c + 0x88);
-    if (fz > 1.0f) fz = 1.0f;
-    if (fz < -1.0f) fz = -1.0f;
-    f32 pitch = FUN_0044a548(fz);
+} // extern "C"
+f32 CCamera::Find3rdPersonQuickAimPitch() {
+    const CCam& cam = Cams[ActiveCam];
+    f32 aimY = m_f3rdPersonCHairMultY;
+    f32 fov = cam.FOV;
+    f32 frontZ = cam.Front.z;
+    if (frontZ > 1.0f) frontZ = 1.0f;
+    if (frontZ < -1.0f) frontZ = -1.0f;
+    f32 pitch = FUN_0044a548(frontZ);
     return -((0.5f - aimY) * fov * 0.9f * 0.017453294f + pitch);
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377308);
 #endif
@@ -366,8 +362,9 @@ u8 FUN_00377410(u8* cam) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling nop diff only)
-u32 FUN_00377418(u8* cam) {
-    f32 alpha = *(f32*)(cam + 0xAF4);
+} // extern "C"
+u32 CCamera::GetScreenFadeStatus() {
+    f32 alpha = m_fFLOATingFade;
     if (alpha == 0.0f) {
         return 0;
     }
@@ -376,6 +373,7 @@ u32 FUN_00377418(u8* cam) {
     }
     return 1;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00377418);
 #endif

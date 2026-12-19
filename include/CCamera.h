@@ -209,7 +209,8 @@ struct CCamera {
     s32 m_bCullZoneChecksOn;            // 0x860
     s32 m_bFirstPersonBeingUsed;        // 0x864
     s32 m_bIdleOn;                      // 0x868
-    u8 m_pad086C[0x874 - 0x86C];
+    u8 m_pad086C[0x870 - 0x86C];        // 0x86C..0x86F
+    s32 m_bIgnoreFadingStuffForMusic;   // 0x870
     s32 m_bPlayerIsInGarage;            // 0x874
     s32 m_bPlayerWasOnBike;             // 0x878
     s32 m_bJustCameOutOfGarage;         // 0x87C
@@ -292,14 +293,21 @@ struct CCamera {
     CVectorPad UpDuringInter;                   // 0xA80..0xA8F
     f32* m_arrPathArray[4];                      // 0xA90..0xA9F
     CMatrix m_cameraMatrix;                     // 0xAA0..0xADF
-    u8 m_pad0AE0[0xAF8 - 0xAE0];                // 0xAE0..0xAF7
+    u8 m_pad0AE0[0xAF0 - 0xAE0];                // 0xAE0..0xAEF
+    u8 m_bFading;                               // 0xAF0
+    u8 m_bFadeActive;                           // 0xAF1
+    u8 m_pad0AF2[0xAF4 - 0xAF2];                // 0xAF2..0xAF3
+    f32 m_fFLOATingFade;                        // 0xAF4
     s32 m_bGarageFixedCamPositionSet;           // 0xAF8
     s32 m_vecDoingSpecialInterPolation;         // 0xAFC
     s32 m_bScriptParametersSetForInterPol;      // 0xB00
     u8 m_bMusicFading;                          // 0xB04
     u8 m_pad0B05[0xB10 - 0xB05];                // 0xB05..0xB0F
     CPlaceable m_placeable;                     // 0xB10..0xB5F
-    u8 m_pad0B60[0xBAC - 0xB60];                // 0xB60..0xBAB
+    u8 m_pad0B60[0xBA0 - 0xB60];                // 0xB60..0xB9F
+    f32 m_fFLOATingFadeMusic;                   // 0xBA0
+    f32 m_fTimeToFadeOut;                       // 0xBA4
+    f32 m_fTimeToFadeMusic;                     // 0xBA8
     f32 m_fFractionInterToStopMoving;           // 0xBAC
     f32 m_fFractionInterToStopCatchUp;          // 0xBB0
     f32 m_fFractionInterToStopMovingTarget;     // 0xBB4
@@ -307,9 +315,10 @@ struct CCamera {
     f32 m_fScriptPercentageInterToStopMoving;   // 0xBBC
     f32 m_fScriptPercentageInterToCatchUp;      // 0xBC0
     u32 m_fScriptTimeForInterPolation;          // 0xBC4
-    u8 m_pad0BC8[0xBD0 - 0xBC8];
+    s16 m_iFadingDirection;                     // 0xBC8
+    u8 m_pad0BCA[0xBD0 - 0xBCA];                // 0xBCA..0xBCF
     s16 m_iModeToGoTo;                          // 0xBD0
-    s16 m_nFadeDirection;                       // 0xBD2
+    s16 m_iMusicFadingDirection;                // 0xBD2
     s16 m_iTypeOfSwitch;                        // 0xBD4
     u8 m_pad0BD6[0xBD8 - 0xBD6];
     CMBlur m_Blur;                              // 0xBD8..0xC0F
@@ -318,6 +327,11 @@ struct CCamera {
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
     void Process(void);
     void StartTransition(s16 newMode);
+    void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
+    void CamShake(f32 strength, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
+    u32 GetScreenFadeStatus(void) __asm__("FUN_00377418");
+    s32 Find3rdPersonCamTargetVector(f32 dist, const CVectorPad* pos, CVectorPad* source, CVectorPad* target) __asm__("FUN_00376ed8");
+    f32 Find3rdPersonQuickAimPitch(void) __asm__("FUN_00377308");
     bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");
 };
 
