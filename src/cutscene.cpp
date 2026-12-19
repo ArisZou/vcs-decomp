@@ -4,6 +4,10 @@
 #include "CModelInfo.h"
 #include "CPtrList.h"
 #include "CVector.h"
+#include "CPlayerInfo.h"
+#include "CPed.h"
+#include "CPad.h"
+#include "CTimeCycle.h"
 
 extern "C" {
     s32 FUN_0045cc68(s32 c); // islower
@@ -11,7 +15,7 @@ extern "C" {
     void FUN_002f4cc0(void);
     void FUN_003cc080(void);
     void FUN_0045d568(char* dst, const char* src);
-    void FUN_00426220(CCutsceneMgr* mgr);
+    void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
     void* FUN_0039fb60(void* atomic);
     void FUN_00175280(void* dst, void* src, s32 count, void* mat);
     void FUN_002c01f8(void* clump, void* callback, void* data);
@@ -75,7 +79,7 @@ extern "C" {
     void FUN_003cb880(void);
     void* FUN_00407120(s32 weaponType);
     u64 FUN_003cbdc8(s32 modelId);
-    void FUN_003cb900(s32 modelId, s32 flags, s32 msg);
+    void FUN_003cb900(s32 modelId, s32 flags, const char* msg);
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 modelId);
     void FUN_001ffe90(u8* ped, s32 weapon, s32 ammo, s32 a);
@@ -109,7 +113,7 @@ CObject* FUN_00427f50(CCutsceneMgr* mgr, s32 modelId);
 void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj);
 void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId);
 
-s32 FUN_00426088(const char* name);
+s32 FindCutsceneAudioTrackId(const char* name) __asm__("FUN_00426088");
 char* FUN_00426188(char* src, char* dst);
 void FUN_00427170(CCutsceneMgr* mgr);
 void FUN_00427318(CCutsceneMgr* mgr);
@@ -176,6 +180,7 @@ extern const char D_004C8320[];
 extern const char D_004C8328[];
 extern const char D_004C8338[];
 extern const char D_004C8340[];
+extern const char D_004C8370[];
 extern const char D_004C8350[];
 extern const char D_004C8360[];
 extern const char D_004C8378[];
@@ -233,28 +238,11 @@ static inline bool cs_stricmp_ne(const char* a, const char* b) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00426088(const char* name) {
-    CCutsceneNameEntry* entry = D_0048A788;
-    while (entry->name != NULL) {
-        const char* p = name;
-        const char* q = entry->name;
-        bool diff;
-        while (*p != '\0') {
-            s32 c1 = FUN_0045cc68(*p) ? (s8)(*p - 0x20) : (s8)*p;
-            s32 c2 = FUN_0045cc68(*q) ? (s8)(*q - 0x20) : (s8)*q;
-            p++;
-            if (c1 != c2) {
-                diff = true;
-                goto done_cmp;
-            }
-            q++;
-        }
-        diff = (*q != '\0');
-    done_cmp:
-        if (!diff) {
+s32 FindCutsceneAudioTrackId(const char* name) {
+    for (CCutsceneNameEntry* entry = D_0048A788; entry->name != NULL; entry++) {
+        if (!cs_stricmp_ne(name, entry->name)) {
             return entry->id;
         }
-        entry++;
     }
     return -1;
 }
@@ -277,10 +265,10 @@ char* FUN_00426188(char* src, char* dst) {
 }
 
 #ifdef NON_MATCHING
-static s32 cs_strcmp_eq(const char* a, const char* b) {
+static bool cs_strcmp_eq(const char* a, const char* b) {
     while (*a != '\0') {
         if (*a != *b) {
-            return 0;
+            return false;
         }
         a++;
         b++;
@@ -288,32 +276,50 @@ static s32 cs_strcmp_eq(const char* a, const char* b) {
     return (*b == '\0');
 }
 
-void FUN_00426220(CCutsceneMgr* mgr) {
+enum eCutsceneSection {
+    CUTSECTION_NONE = 0,
+    CUTSECTION_INFO,
+    CUTSECTION_MODEL,
+    CUTSECTION_TEXT,
+    CUTSECTION_UNCOMPRESS,
+    CUTSECTION_ATTACH,
+    CUTSECTION_REMOVE,
+    CUTSECTION_PARTICLE_EFFECT,
+    CUTSECTION_EXTRA_COLOR,
+};
+
+enum eCutsceneModelType {
+    CUTMODEL_PLAYER = 1,
+    CUTMODEL_SIMPLE = 2,
+    CUTMODEL_REPEATED = 3,
+};
+
+void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
     s32 specialId = 0;
-    mgr->m_pData = (CCutsceneData*)FUN_002bd148(0x2360);
+    mgr->m_pData = static_cast<CCutsceneData*>(FUN_002bd148(sizeof(CCutsceneData)));
     FUN_002801f8(mgr);
 
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
         FUN_002fa908(D_00520D60, 2);
-        s32 trackId = FUN_00426088(mgr->m_szCutsceneName);
+        s32 trackId = FindCutsceneAudioTrackId(mgr->m_szCutsceneName);
         if (trackId != -1) {
-            FUN_002fa930(D_00520D60, (u8)trackId);
+            FUN_002fa930(D_00520D60, static_cast<u8>(trackId));
         }
     }
 
     for (s32 i = 0x17c; i < 0x186; i++) {
-        u8* mi = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
-        if (*(s16*)(mi + 0x1c) < 1) {
+        CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(i);
+        if (modelInfo->m_refCount < 1) {
             if (FUN_003cba78(i) != 0) {
                 FUN_003cba00(i);
             }
-            mi = (i < D_004CD10C) ? (u8*)D_00486518[i] : NULL;
-            FUN_001ceb60(mi, D_004C82A0);
+            modelInfo = CModelInfo::GetModelInfo(i);
+            FUN_001ceb60(modelInfo, D_004C82A0);
         }
     }
 
-    mgr->m_nOldHour = *(s32*)(D_00486838 + 0x3370);
-    mgr->m_bOldWeather = (*(s32*)(D_00486838 + 0x3374) != 0);
+    mgr->m_nOldHour = gTimeCycle->m_nExtraColour;
+    mgr->m_bOldWeather = (gTimeCycle->m_bExtraColourOn != 0);
     mgr->m_nOldExtraColour = D_00487FF8;
     mgr->m_nOldExtraColourOn = D_0048A968;
     mgr->m_vecOffset.x = 0.0f;
@@ -336,18 +342,18 @@ void FUN_00426220(CCutsceneMgr* mgr) {
     }
 
     FUN_0036c4e8(0);
-    u8* playerPed = FUN_0024a430();
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    FUN_003ab280(playerPed->GetWanted());
+    playerPed->m_fBreath = playerPed->m_fMaxBreath;
+    playerPed->m_bIsVisible = false;
+    CPad* pad = CPad::GetPad(0);
+    pad->DisablePlayerControls |= 0x80;
     u32 playerIdx = D_004CD128;
-    FUN_003ab280(playerPed + 0x900);
-    *(u32*)(playerPed + 0xcd0) = *(u32*)(playerPed + 0xc68);
-    *(u64*)(playerPed + 0x48) &= ~0x80000ULL;
-    u8* pad = FUN_002852a8(0);
-    *(u16*)(pad + 0x96) |= 0x80;
-    FUN_0024a940(D_004E4910 + playerIdx * 100, 1);
+    reinterpret_cast<CPlayerInfo*>(D_004E4910)[playerIdx].MakePlayerSafe(true);
 
     FUN_0045f378(D_004FF1C8, D_004C82A8, mgr->m_szCutsceneName);
     s32 offset, size;
-    if (FUN_001754c0((s32)mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
         offset <<= 11;
         size <<= 11;
         void* buf = FUN_002bd178(size);
@@ -361,36 +367,36 @@ void FUN_00426220(CCutsceneMgr* mgr) {
             u32 zero;
             void* stream;
         } streamCtx;
-        streamCtx.zero = 0;
         streamCtx.hdr = D_00637574;
+        streamCtx.zero = 0;
         streamCtx.stream = FUN_00324a50(&streamCtx, buf, 0);
-        char* curLine = (char*)streamCtx.stream;
+        char* curLine = static_cast<char*>(streamCtx.stream);
         FUN_002729a8(handle, 0);
 
-        s32 section = 0;
-        s32 bExtraColSet = 0;
+        s32 section = CUTSECTION_NONE;
+        bool bExtraColSet = false;
         char line[1024];
         while ((curLine = FUN_00426188(curLine, line)) != NULL) {
             if (cs_strcmp_eq(line, D_004C82C8)) {
-                section = 0;
+                section = CUTSECTION_NONE;
                 continue;
             }
             switch (section) {
-            case 0:
-                if (cs_strcmp_eq(line, D_004C82D0)) section = 1;
-                if (cs_strcmp_eq(line, D_004C82D8)) section = 2;
-                if (cs_strcmp_eq(line, D_004C82E0)) section = 3;
-                if (cs_strcmp_eq(line, D_004C82E8)) section = 4;
-                if (cs_strcmp_eq(line, D_004C82F8)) section = 5;
-                if (cs_strcmp_eq(line, D_004C8300)) section = 6;
-                if (cs_strcmp_eq(line, D_004C8308)) section = 7;
-                if (cs_strcmp_eq(line, D_004C8310)) section = 8;
+            case CUTSECTION_NONE:
+                if (cs_strcmp_eq(line, D_004C82D0)) section = CUTSECTION_INFO;
+                if (cs_strcmp_eq(line, D_004C82D8)) section = CUTSECTION_MODEL;
+                if (cs_strcmp_eq(line, D_004C82E0)) section = CUTSECTION_TEXT;
+                if (cs_strcmp_eq(line, D_004C82E8)) section = CUTSECTION_UNCOMPRESS;
+                if (cs_strcmp_eq(line, D_004C82F8)) section = CUTSECTION_ATTACH;
+                if (cs_strcmp_eq(line, D_004C8300)) section = CUTSECTION_REMOVE;
+                if (cs_strcmp_eq(line, D_004C8308)) section = CUTSECTION_PARTICLE_EFFECT;
+                if (cs_strcmp_eq(line, D_004C8310)) section = CUTSECTION_EXTRA_COLOR;
                 break;
-            case 1: {
-                s32 match = 1;
+            case CUTSECTION_INFO: {
+                bool match = true;
                 for (s32 k = 0; k < 6; k++) {
                     if (line[k] != D_004C8320[k]) {
-                        match = 0;
+                        match = false;
                         break;
                     }
                 }
@@ -404,7 +410,7 @@ void FUN_00426220(CCutsceneMgr* mgr) {
                 }
                 break;
             }
-            case 2: {
+            case CUTSECTION_MODEL: {
                 s32 num;
                 char objName[32];
                 char animName[32];
@@ -412,18 +418,21 @@ void FUN_00426220(CCutsceneMgr* mgr) {
                 FUN_0045d568(objName, FUN_004621f0(NULL, D_004C8338));
                 char* pAnim = FUN_004621f0(NULL, D_004C8338);
                 FUN_00461fb0(objName);
-                s32 first = 1;
+                bool first = true;
                 if (pAnim != NULL) {
                     do {
                         FUN_0045d568(animName, pAnim);
                         FUN_00461fb0(animName);
-                        FUN_0045d568((char*)mgr->m_pData + mgr->m_numCutsceneObjs * 0x20 + 200, objName);
-                        FUN_0045d568(mgr->m_pData->m_aAttachNames[mgr->m_numCutsceneObjs], animName);
+                        s32 idx = mgr->m_numCutsceneObjs;
+                        FUN_0045d568(mgr->m_pData->m_aAnimNames[idx], objName);
+                        FUN_0045d568(mgr->m_pData->m_aAttachNames[idx], animName);
                         if (first) {
-                            first = 0;
-                            mgr->m_pData->m_aModelIds[mgr->m_numCutsceneObjs] = 2;
+                            first = false;
+                            mgr->m_pData->m_aEntitySlots[idx] = 0;
+                            mgr->m_pData->m_aModelIds[idx] = CUTMODEL_SIMPLE;
                         } else {
-                            mgr->m_pData->m_aModelIds[mgr->m_numCutsceneObjs] = 3;
+                            mgr->m_pData->m_aEntitySlots[idx] = 1;
+                            mgr->m_pData->m_aModelIds[idx] = CUTMODEL_REPEATED;
                         }
                         mgr->m_numCutsceneObjs++;
                         pAnim = FUN_004621f0(NULL, D_004C8338);
@@ -431,85 +440,84 @@ void FUN_00426220(CCutsceneMgr* mgr) {
                 }
                 break;
             }
-            case 3: {
+            case CUTSECTION_TEXT: {
                 s32 startTime, endTime;
                 char textKey[8];
                 FUN_0045f400(line, D_004C8340, &startTime, &endTime, textKey);
                 for (u32 k = 0; k < FUN_0045d680(textKey); k++) {
-                    if ((u8)(textKey[k] - 'a') < 26) {
+                    if (static_cast<u8>(textKey[k] - 'a') < 26) {
                         textKey[k] -= 0x20;
                     }
                 }
-                FUN_0045d568(mgr->m_pData->m_aSubtitleKeys[mgr->m_numSubtitles], textKey);
-                mgr->m_pData->m_aSubtitleStartTimes[mgr->m_numSubtitles] = startTime;
-                mgr->m_pData->m_aSubtitleDurations[mgr->m_numSubtitles] = endTime - startTime;
+                s32 idx = mgr->m_numSubtitles;
+                FUN_0045d568(mgr->m_pData->m_aSubtitleKeys[idx], textKey);
+                mgr->m_pData->m_aSubtitleStartTimes[idx] = startTime;
+                mgr->m_pData->m_aSubtitleDurations[idx] = endTime - startTime;
                 mgr->m_numSubtitles++;
                 break;
             }
-            case 4:
+            case CUTSECTION_UNCOMPRESS:
                 FUN_00280160(mgr, FUN_004621f0(line, D_004C8338));
                 break;
-            case 5: {
-                s32 a, b, c;
-                FUN_0045f400(line, D_004C8350, &a, &b, &c);
-                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].childIdx = a;
-                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].parentIdx = b;
-                mgr->m_pData->m_aAttachments[mgr->m_numAttachments].boneId = c;
+            case CUTSECTION_ATTACH: {
+                CCutsceneAttachment* attachment = &mgr->m_pData->m_aAttachments[mgr->m_numAttachments];
+                FUN_0045f400(line, D_004C8350, &attachment->childIdx, &attachment->parentIdx, &attachment->boneId);
                 mgr->m_numAttachments++;
                 break;
             }
-            case 6: {
+            case CUTSECTION_REMOVE: {
                 f32 x, y, z;
                 char name[32];
                 FUN_0045f400(line, D_004C8360, &x, &y, &z, name);
-                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.x = x;
-                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.y = y;
-                mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].pos.z = z;
-                FUN_0045d568(mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities].name, name);
+                CCutsceneRemoveInfo* removeInfo = &mgr->m_pData->m_aRemoveInfo[mgr->m_numRemovedEntities];
+                removeInfo->pos.x = x;
+                removeInfo->pos.y = y;
+                removeInfo->pos.z = z;
+                FUN_0045d568(removeInfo->name, name);
                 mgr->m_numRemovedEntities++;
                 break;
             }
-            case 7: {
+            case CUTSECTION_PARTICLE_EFFECT: {
                 char name[32];
                 char name2[32];
                 FUN_0045cfb8(name, 0, 32);
                 FUN_0045cfb8(name2, 0, 32);
-                FUN_0045db48(name, FUN_004621f0(line, D_004C8338), 31);
-                s32 iTime = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
-                s32 unk1 = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
-                s32 unk2 = FUN_004605f0(FUN_004621f0(NULL, D_004C8338));
-                FUN_0045db48(name2, FUN_004621f0(NULL, D_004C8338), 31);
-                f32 x = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                f32 y = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                f32 z = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                f32 ux = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                f32 uy = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                f32 uz = (f32)FUN_004605d0(FUN_004621f0(NULL, D_004C8338), NULL);
-                u8* pe = (u8*)mgr->m_pData + mgr->unk_64 * 0x70;
-                *(s32*)(pe + 0x1b90) = 0;
-                *(s32*)(pe + 0x1b94) = iTime;
-                *(s32*)(pe + 0x1b98) = unk1;
-                *(s32*)(pe + 0x1b9c) = unk2;
-                FUN_0045d568((char*)(pe + 0x1ba0), name2);
-                *(f32*)(pe + 0x1bc0) = x;
-                *(f32*)(pe + 0x1bc4) = y;
-                *(f32*)(pe + 0x1bc8) = z;
-                *(f32*)(pe + 0x1bcc) = ux;
-                *(f32*)(pe + 0x1bd0) = uy;
-                *(f32*)(pe + 0x1bd4) = uz;
-                *(s32*)(pe + 0x1bd8) = 0;
-                *(s32*)(pe + 0x1bdc) = 0;
-                FUN_0045d568((char*)(pe + 0x1b70), name);
+                FUN_0045db48(name, FUN_004621f0(line, D_004C8370), 31);
+                s32 iTime = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
+                s32 unk1 = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
+                s32 unk2 = FUN_004605f0(FUN_004621f0(NULL, D_004C8370));
+                FUN_0045db48(name2, FUN_004621f0(NULL, D_004C8370), 31);
+                f32 x = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 y = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 z = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 ux = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 uy = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                f32 uz = static_cast<f32>(FUN_004605d0(FUN_004621f0(NULL, D_004C8370), NULL));
+                CCutsceneParticleEffect* effect = &mgr->m_pData->m_aParticleEffects[mgr->unk_64];
+                effect->bPlayed = 0;
+                effect->iTime = iTime;
+                effect->unk1 = unk1;
+                effect->unk2 = unk2;
+                FUN_0045d568(effect->name2, name2);
+                effect->x = x;
+                effect->y = y;
+                effect->z = z;
+                effect->unkX = ux;
+                effect->unkY = uy;
+                effect->unkZ = uz;
+                effect->unk10 = 0;
+                effect->unk11 = 0;
+                FUN_0045d568(effect->name, name);
                 mgr->unk_64++;
                 break;
             }
-            case 8:
+            case CUTSECTION_EXTRA_COLOR:
                 if (!bExtraColSet) {
                     s32 colorId;
                     FUN_0045f400(line, D_004C8058, &colorId);
                     if (colorId != 0) {
-                        FUN_001ce6a0(D_00486838, colorId - 1, 0);
-                        bExtraColSet = 1;
+                        FUN_001ce6a0(gTimeCycle, colorId - 1, 0);
+                        bExtraColSet = true;
                     }
                 }
                 break;
@@ -524,10 +532,10 @@ void FUN_00426220(CCutsceneMgr* mgr) {
 
         if (mgr->m_numCutsceneObjs != 0) {
             for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
-                const char* objName = (const char*)mgr->m_pData + i * 0x20 + 200;
+                const char* objName = mgr->m_pData->m_aAnimNames[i];
                 if (FUN_00461b00(objName, D_004C8378) == 0) {
-                    mgr->m_pData->m_aModelIds[i] = 1;
-                } else if (mgr->m_pData->m_aModelIds[i] == 2) {
+                    mgr->m_pData->m_aModelIds[i] = CUTMODEL_PLAYER;
+                } else if (mgr->m_pData->m_aModelIds[i] == CUTMODEL_SIMPLE) {
                     s32 modelId;
                     if (FUN_001a7c50(objName, &modelId) == 0) {
                         mgr->m_pData->m_aModelIds[i] = specialId + 0x17c;
@@ -538,9 +546,9 @@ void FUN_00426220(CCutsceneMgr* mgr) {
                         }
                     } else {
                         mgr->m_pData->m_aModelIds[i] = modelId;
-                        FUN_003cb900(modelId, 0xe, (s32)D_004C8380);
+                        FUN_003cb900(modelId, 0xe, D_004C8380);
                     }
-                } else if (mgr->m_pData->m_aModelIds[i] == 3) {
+                } else if (mgr->m_pData->m_aModelIds[i] == CUTMODEL_REPEATED) {
                     mgr->m_pData->m_aModelIds[i] = mgr->m_pData->m_aModelIds[i - 1];
                 }
             }
@@ -690,7 +698,7 @@ void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
         FUN_003cc080();
     }
     FUN_0045d568(mgr->m_szCutsceneName, name);
-    FUN_00426220(mgr);
+    LoadCutsceneData_preload(mgr);
     FUN_002f4cc0();
 }
 

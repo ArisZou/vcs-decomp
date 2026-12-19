@@ -17,6 +17,23 @@ struct CCutsceneAttachment {
     s32 boneId;
 }; // size 0xC
 
+struct CCutsceneParticleEffect {
+    char name[32];        // 0x00
+    s32 bPlayed;          // 0x20
+    s32 iTime;            // 0x24
+    s32 unk1;             // 0x28
+    s32 unk2;             // 0x2C
+    char name2[32];       // 0x30
+    f32 x;                // 0x50
+    f32 y;                // 0x54
+    f32 z;                // 0x58
+    f32 unkX;             // 0x5C
+    f32 unkY;             // 0x60
+    f32 unkZ;             // 0x64
+    s32 unk10;            // 0x68
+    s32 unk11;            // 0x6C
+}; // size 0x70
+
 struct CCutsceneData {
     s32 m_aEntitySlots[50];          // 0x0000
     char m_aAnimNames[50][32];       // 0x00C8
@@ -26,7 +43,8 @@ struct CCutsceneData {
     u32 m_aSubtitleStartTimes[64];   // 0x1010
     u32 m_aSubtitleDurations[64];    // 0x1110
     CCutsceneRemoveInfo m_aRemoveInfo[50]; // 0x1210
-    CEntity* m_aRemovedEntities[274]; // 0x1AA8
+    CEntity* m_aRemovedEntities[50]; // 0x1AA8
+    CCutsceneParticleEffect m_aParticleEffects[8]; // 0x1B70
     CObject* m_aEntities[50];        // 0x1EF0
     u8 m_aEffects[8][0x20];          // 0x1FB8
     CCutsceneAttachment m_aAttachments[50]; // 0x20B8
