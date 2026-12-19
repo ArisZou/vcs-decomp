@@ -11,6 +11,7 @@
 #include "CWorld.h"
 #include "CCollision.h"
 #include "CCamera.h"
+#include "CObject.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -229,6 +230,7 @@ extern "C" {
                      s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     RwObject* FUN_0019b298(void*);
     void FUN_0019c1e8(void);
+    void func_0019C1E8(void);
     void FUN_001b4688(void*);
     void* FUN_001b46b0(void);
     void FUN_001b47a0(void*, void*, void*);
@@ -304,7 +306,7 @@ extern "C" {
     s32 FUN_0036a090(f32, void*, void*, void*, void*, u32);
     void FUN_0036ebd8(s32, s32);
     f32 FUN_0036f130(void*);
-    void FUN_00376a28(f32, u32, u32, u32, void*);
+    void FUN_00376a28(f32, f32, f32, f32, void*);
     void FUN_0038a118(void*, s32);
     void FUN_00395190(u32, void*, void*);
     void FUN_0039cd88(f32, f32, f32, f32, f32*);
@@ -474,7 +476,7 @@ extern "C" {
     void FUN_001a3150(void* boat, s32 flag);
     void FUN_001a3498(CBoat* boat, const CVectorPad* pos);
     void FUN_001a3650(CBoat* boat);
-    void FUN_001a3ac8(void* boat, void* attacker);
+    void FUN_001a3ac8(CBoat* boat, CEntity* culprit);
     void FUN_001a4548(CBoat* boat, CPed* ped, s32 door);
     void FUN_001a4b20(void* boat);
     void FUN_001a4c50(CBoat* boat);
@@ -2359,7 +2361,205 @@ void FUN_001a3650(CBoat* boat) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3650);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::BlowUpCar)
+void FUN_001a3ac8(CBoat* boat, CEntity* culprit) {
+    if (!boat->m_bCanBeDamaged) {
+        return;
+    }
+    if (boat->m_nEntityStatus == STATUS_WRECKED) {
+        return;
+    }
+
+    CVectorPad launchSpeed;
+    launchSpeed.x = boat->m_vecFrictionMoveSpeed.x + FUN_004080b8() * 0.26f - 0.13f;
+    launchSpeed.y = boat->m_vecFrictionMoveSpeed.y + FUN_004080b8() * 0.26f - 0.13f;
+    launchSpeed.z = boat->m_vecFrictionMoveSpeed.z + 0.2f;
+    FUN_003562c0(boat, &launchSpeed);
+
+    CVectorPad moveSpeed;
+    moveSpeed.x = boat->m_vecMoveSpeed.x + FUN_004080b8() * 0.26f - 0.13f;
+    moveSpeed.y = boat->m_vecMoveSpeed.y + FUN_004080b8() * 0.26f - 0.13f;
+    moveSpeed.z = boat->m_vecMoveSpeed.z + FUN_004080b8() * 0.26f - 0.13f;
+    boat->m_vecMoveSpeed = moveSpeed;
+
+    boat->m_fHealth = 0.0f;
+    boat->m_nBombTimer = 0;
+    boat->m_nEntityStatus = STATUS_WRECKED;
+    boat->m_bFlag21 = 1;
+
+    FUN_00376a28(0.7f, boat->m_matrix.pos.x, boat->m_matrix.pos.y, boat->m_matrix.pos.z,
+                 &TheCamera);
+    FUN_003e9568(boat, culprit);
+
+    tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
+    boat->m_bEngineOn = 0;
+    boat->m_bLightsOn = 0;
+    boat->m_fPercentSubmerged = handling->m_fBuoyancy * 0.5f;
+    FUN_003ea0e0(boat, 0);
+    FUN_002e1140(boat, culprit, 5, &boat->m_matrix.pos, 0, 1, 1, 0);
+    FUN_002aa058(boat);
+
+    f32 red = gTimeCycle->m_fCurrentAmbientRed_Obj +
+              gTimeCycle->m_fCurrentDirectionalRed * 0.5f;
+    f32 green = gTimeCycle->m_fCurrentAmbientGreen_Obj +
+                gTimeCycle->m_fCurrentDirectionalGreen * 0.5f;
+    f32 blue = gTimeCycle->m_fCurrentAmbientBlue_Obj +
+               gTimeCycle->m_fCurrentDirectionalBlue * 0.5f;
+    s32 alpha = (s32)((FUN_00443bc8(FUN_00408058(), 0x20) << 1) >> 32) + 0x80;
+    u32 color = ((u32)(s32)(red * 114.75f) & 0xFF) |
+                (((u32)(s32)(green * 114.75f) & 0xFF) << 8) |
+                (((u32)(s32)(blue * 114.75f) & 0xFF) << 16) |
+                (((u32)alpha & 0xFF) << 24);
+
+    CVectorPad smokePos = boat->m_matrix.pos;
+    CVectorPad smokeVel;
+    smokeVel.x = 0.0f;
+    smokeVel.y = 0.0f;
+    smokeVel.z = FUN_004080b8() * 0.3f + 0.15f;
+    FUN_00228f38(0.0f, 7, &smokePos, &smokeVel, 0x4B, &color, 1);
+
+    u32 now = D_004CD104;
+    u32 fireTime = now + 0x3C;
+    u32 splashTime = now + 0x12C;
+
+    CVectorPad sideOffset;
+    sideOffset.x = boat->m_matrix.up.y;
+    sideOffset.y = -boat->m_matrix.up.x;
+    sideOffset.z = 0.0f;
+
+    CVectorPad smokePos2;
+    smokePos2.x = smokePos.x + sideOffset.x;
+    smokePos2.y = smokePos.y + sideOffset.y;
+    smokePos2.z = smokePos.z + sideOffset.z;
+    FUN_00228f38(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
+
+    smokePos2.x = smokePos.x - sideOffset.x;
+    smokePos2.y = smokePos.y - sideOffset.y;
+    smokePos2.z = smokePos.z - sideOffset.z;
+    FUN_00228f38(0.0f, 7, &smokePos2, &smokeVel, 0x4B, &color, 1);
+
+    FUN_002fa458(0.0f, 1.0f, D_00520D60, boat->m_audioEntityId, 0xA5);
+
+    u32 effectColor = 0;
+    if (fireTime != 0 && D_004CD104 >= fireTime) {
+        CVectorPad firePos = boat->m_matrix.pos;
+        f32 groundZ = 0.0f;
+        if (FUN_0026ee50(firePos.x, firePos.y, firePos.z, &groundZ, 0) != 0) {
+            firePos.z = groundZ;
+        }
+        if (firePos.z != 0.0f) {
+            firePos.z += 1.0f;
+            for (s32 i = 0; i < 3; i++) {
+                CVectorPad p = firePos;
+                p.x += -2.5f + 5.0f * FUN_004080b8();
+                p.y += -2.5f + 5.0f * FUN_004080b8();
+                CVectorPad vel;
+                vel.x = 0.0f;
+                vel.y = 0.0f;
+                vel.z = 0.1f;
+                FUN_001e9078(0.0f, 0x25, &p, &vel, 0, &effectColor, 0, 0, 0);
+            }
+        }
+    }
+
+    if (splashTime != 0 && D_004CD104 >= splashTime) {
+        CVectorPad splashPos = boat->m_matrix.pos;
+        f32 waterZ = 0.0f;
+        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+            splashPos.z = waterZ;
+        }
+        if (splashPos.z >= 0.0f) {
+            CVectorPad dir;
+            dir.x = 0.0f;
+            dir.y = 0.0f;
+            dir.z = 0.1f;
+            splashPos.z += 0.1f;
+            FUN_00228f38(6.5f, 9, &splashPos, &dir, 0x9C4, &effectColor, 1);
+        }
+    }
+
+    RwFrame* movingNode = (RwFrame*)boat->m_aBoatNodes[1];
+    if (movingNode == NULL) {
+        return;
+    }
+
+    RwObject* atomic = NULL;
+    FUN_001b47a0(movingNode, (void*)func_0019C1E8, &atomic);
+    if (atomic == NULL) {
+        return;
+    }
+
+    CObject* obj = new CObject();
+    if (obj == NULL) {
+        return;
+    }
+    ((void (*)(CEntity*, s32))((void**)obj->m_vtable)[0x20 / 4])(obj, 0x13B);
+    obj->RefModelInfo(boat->m_nModelIndex);
+
+    u32* srcMtx = (u32*)FUN_001b50b0(movingNode);
+    u8* rwMtx = (u8*)FUN_001b46b0();
+    atomic = (RwObject*)FUN_0039e3f8((s32)atomic, 0);
+    u32* dstMtx = (u32*)(rwMtx + 0x10);
+    for (s32 i = 0; i < 16; i++) {
+        dstMtx[i] = srcMtx[i];
+    }
+    FUN_0039fb38((s32)atomic, rwMtx);
+    FUN_0036ebd8((s32)atomic, 0);
+    FUN_002e56d8((s32)atomic, 0);
+    obj->AttachToRwObject(atomic);
+
+    obj->m_bFlag44 = 1;
+    obj->m_bFlag11 = 0;
+    obj->m_bIsPickup = 0;
+    obj->ObjectCreatedBy = TEMP_OBJECT;
+    obj->m_fMass = 10.0f;
+    obj->m_fTurnMass = 25.0f;
+    obj->m_fAirResistance = 0.99f;
+    obj->m_fElasticity = 0.1f;
+    obj->m_fPercentSubmerged = 10.0f * 0.008f / 0.75f;
+    CObject::nNoTempObjects++;
+    obj->m_nEndOfLifeTime = D_004CD104 + 20000;
+
+    CVectorPad objSpeed = boat->m_vecFrictionMoveSpeed;
+    if (boat->m_matrix.at.z > 0.0f) {
+        objSpeed.z = 0.3f;
+    } else {
+        objSpeed.z = 0.0f;
+    }
+    FUN_003562c0(obj, &objSpeed);
+
+    CVectorPad objMoveSpeed;
+    objMoveSpeed.x = boat->m_vecMoveSpeed.x * 2.0f;
+    objMoveSpeed.y = boat->m_vecMoveSpeed.y * 2.0f;
+    objMoveSpeed.z = boat->m_vecMoveSpeed.z * 2.0f;
+    obj->m_vecMoveSpeed = objMoveSpeed;
+    obj->m_vecMoveSpeed.x = 0.5f;
+
+    CVectorPad dist;
+    dist.x = obj->m_matrix.pos.x - boat->m_matrix.pos.x;
+    dist.y = obj->m_matrix.pos.y - boat->m_matrix.pos.y;
+    dist.z = obj->m_matrix.pos.z - boat->m_matrix.pos.z;
+    dist.Normalise();
+    if (boat->m_matrix.at.z > 0.0f) {
+        dist.x += boat->m_matrix.at.x;
+        dist.y += boat->m_matrix.at.y;
+        dist.z += boat->m_matrix.at.z;
+    }
+    obj->m_matrix.pos.x += dist.x;
+    obj->m_matrix.pos.y += dist.y;
+    obj->m_matrix.pos.z += dist.z;
+    FUN_0018f8f8(obj);
+
+    atomic = NULL;
+    FUN_001b47a0(movingNode, (void*)func_0019C1E8, &atomic);
+    if (atomic != NULL) {
+        atomic->flags = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3ac8);
+#endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
