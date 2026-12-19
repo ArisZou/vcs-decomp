@@ -14,6 +14,7 @@ struct EmpireHudSubEntry;
 class CEmpireHudList;
 struct CSprite2d;
 struct CEmpireHudNetState;
+struct CEmpireHudNetSource;
 
 extern "C" {
     extern void* D_0048A2A0;
@@ -326,7 +327,9 @@ struct CEmpireHudFrame {
 
 class CEmpireHudObject {
 public:
-    u8 m_pad00[0x5C];
+    u8 m_pad00[0x56];
+    s16 m_nModelIndex;          // 0x56
+    u8 m_pad58[0x5C - 0x58];
     void* m_pVtable;
     u8 m_pad60[0x88 - 0x60];
     CEmpireHudUnk88* m_pUnk88;
@@ -361,7 +364,7 @@ public:
     u8 m_pad1C[0x78 - 0x1C];
     CEmpireHudUnk78* m_pUnk78;  // 0x78
     u8 m_pad7C[4];
-    s32 m_nUnk80;               // 0x80
+    const CEmpireHudNetSource* m_pNetSource; // 0x80
     void** m_pVtable;           // 0x84
     CEmpireHudObject* m_pHudObject; // 0x88
     u8 m_pad8C[4];
