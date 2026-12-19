@@ -6,6 +6,7 @@
 #include "CFire.h"
 #include "CObject.h"
 #include "CAutomobile.h"
+#include "CBike.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
 #include "CPad.h"
@@ -91,7 +92,6 @@ extern "C" {
     void* FUN_00197908(f32 r, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     void FUN_001ad5e0(f32 alpha, void* ptr);
     void FUN_001f4bf0(void* ped);
-    void FUN_00239040(void* ped);
     void FUN_00230348(void* ped);
     void* FUN_00230328(void);
     void FUN_003aa760(void* wanted);
@@ -103,7 +103,6 @@ extern "C" {
     void FUN_002fa458(f32 a, f32 b, void* audio, s32 c, s32 d);
     u8* FUN_00120d50(void* pedTypeInfo, void* ped);
     s32 FUN_00125520(void* a, void* b);
-    void FUN_0023a320(void* ped, s64 unk);
     void FUN_0020a818(void* ped);
     s32 FUN_003f4818(void* ptr, s32 n);
     f32 FUN_002861d0(void* pad);
@@ -116,8 +115,6 @@ extern "C" {
     s32 FUN_00286180(void* pad);
     s32 FUN_0037c568(void* cam);
     void FUN_002fa808(void* audio, s32 a, s32 b);
-    void FUN_002394d8(void* ped);
-    void* FUN_00239888(void* out, void* ped);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     s32 FUN_002a2e30(void* ptr);
     s32 FUN_0023ad18(void* ped);
@@ -239,7 +236,7 @@ extern "C" {
     void FUN_00318f20(void);
     void FUN_001d0820(void* ped);
     s32 FUN_00286100(void* pad);
-    void FUN_001d0198(void* ped, s32 a, s32 b);
+    void FUN_001d0198(CPed* ped, CObject* aimDummy, s32 flags);
     void FUN_00392e68(void* ped);
     f32 FUN_0044aa28(f32 a, f32 b);
     void FUN_001d0970(void* ped, void* target);
@@ -678,7 +675,7 @@ void CPlayerPed::ProcessControl(void) {
     }
 
     FUN_001f4bf0(this);
-    FUN_00239040(this);
+    SetNearbyPedsToInteractWithPlayer();
     FUN_00230348(this);
     if ((m_nFlags >> 0x11) & 1) {
         return;
@@ -759,11 +756,11 @@ void CPlayerPed::ProcessControl(void) {
 
     s32 state = m_nPedState;
     if (state == 0x3A) {
-        FUN_0023a320(this, 0);
+        ClearWeaponTarget(0);
         return;
     }
     if (state == 0x39) {
-        FUN_0023a320(this, 0);
+        ClearWeaponTarget(0);
         if (m_nDeathTime + 4000U < CTimer::m_snTimeInMilliseconds) {
             FUN_0020a818(this);
         }
@@ -849,14 +846,14 @@ void CPlayerPed::ProcessControl(void) {
                  weaponType == 0x1A || weaponType == 0x1B) &&
                 (m_nPedFlags2 & 8)) {
                 FUN_00219340(this, 0x32);
-                FUN_002394d8(this);
+                StartFreeAim();
                 m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
             }
         }
         if ((m_nPlayerFlagsCC8 & 0x18000000000000ULL) == 0x18000000000000ULL) {
-            CVector pos;
-            FUN_00239888(&pos, this);
-            FUN_00472688(pos.x, pos.y, pos.z, m_pAimDummy);
+            CVectorPad pos;
+            CalculateFreeAimTarget(&pos);
+            m_pAimDummy->SetPosn(pos.x, pos.y, pos.z);
             m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
         }
         if (m_attachedTo == NULL || (m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
@@ -1018,7 +1015,7 @@ void CPlayerPed::ProcessControl(void) {
     case 0x3D:
     case 0x3E:
     case 0x3F:
-        FUN_0023a320(this, 0);
+        ClearWeaponTarget(0);
         goto after_switch;
 
     case 0x41:
@@ -1685,7 +1682,7 @@ void CPlayerPed::ProcessJumpOrEvade(CPad* pad) {
     }
 
     FUN_001d1930(this);
-    FUN_0023a320(this, 0);
+    ClearWeaponTarget(0);
     if (m_bPadCC9 != 0 && m_nPlayerFlagsC74 != 0) {
         FUN_00209cd0(this, m_nPlayerFlagsC74, 1);
         m_nPlayerFlagsC74 = 0;
@@ -2529,7 +2526,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
         lockOn->IsPed() &&
         static_cast<CPed*>(lockOn)->m_fHealth <= 0.0f &&
         !m_bForceFreeAim) {
-        FUN_0023a320(this, 0);
+        ClearWeaponTarget(0);
     }
 
     bAiming = (FUN_002864a8(pad) != 0 || m_nPedState == 0x32 ||
@@ -2546,7 +2543,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
             FUN_001fa830(this) == 0 && weaponInfo->m_eWeaponFire != 0 &&
             TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_FIXED &&
             !m_bIsInWater) {
-            FUN_002394d8(this);
+            StartFreeAim();
             goto after_lockon_logic;
         }
 
@@ -2587,7 +2584,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                        targetPed->m_pMyVehicle->m_vehType != 6)) ||
                      (D_00489F80 == 0 &&
                       (targetPed->m_nPedState == 0x39 || targetPed->m_nPedState == 0x3A)))) {
-                    FUN_0023a320(this, 1);
+                    ClearWeaponTarget(1);
                     return;
                 }
                 CVectorPad tPos = curTarget->m_matrix.pos;
@@ -2634,7 +2631,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
     } else {
         if (m_pPointGunAt != NULL || (D_00489F80 == 0 && m_pSecondaryTarget != NULL)) {
             if (!m_bFreeAimActive) {
-                FUN_0023a320(this, 0);
+                ClearWeaponTarget(0);
                 m_nLockOnTimer = 6;
             }
         }
@@ -2747,7 +2744,7 @@ after_lockon_logic:
                 }
             }
             if (bClearTarget) {
-                FUN_0023a320(this, 0);
+                ClearWeaponTarget(0);
             }
         }
         if (!(weaponInfo->m_nFlags & 0x80) ||
@@ -2772,7 +2769,7 @@ after_lockon_logic:
     return;
 
 clear_target_and_return:
-    FUN_0023a320(this, 0);
+    ClearWeaponTarget(0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00235d30);
@@ -3010,7 +3007,7 @@ void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
     activeWeapon->m_nAmmoInClip = ammo;
     activeInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
     if (!activeInfo->IsFlagSet(0x40)) {
-        FUN_0023a320(this, 0);
+        ClearWeaponTarget(0);
     }
     s32 animId = FUN_00476098(FUN_00407120(0x1E), 0x200000) ? 0x37 : 0xD6;
     CAnimBlendAssociation* assoc =
@@ -3461,46 +3458,41 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00238ff0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00239040(void* ped) {
-    u8* p = (u8*)ped;
-    if (D_00489F8C != 0) return;
-    u16 cnt = *(u16*)(p + 0x77A);
-    for (s32 i = 0; i < (s32)cnt; i++) {
-        u8* nearPed = *(u8**)(p + 0x6F8 + i * 4);
-        if (nearPed == NULL || *(u32*)(nearPed + 0x6DC) >= D_004CD104) continue;
-        if (FUN_00255da8() != 0) continue;
-        u16 mid = *(u16*)(nearPed + 0x56);
-        if (FUN_002b4590(mid) != 0) {
-            f32 dx = *(f32*)(nearPed + 0x30) - *(f32*)(p + 0x30);
-            f32 dy = *(f32*)(nearPed + 0x34) - *(f32*)(p + 0x34);
-            f32 dz = *(f32*)(nearPed + 0x38) - *(f32*)(p + 0x38);
-            f32 nx = -dx, ny = -dy, nz = -dz;
-            f32 l2 = nx * nx + ny * ny + nz * nz;
-            if (l2 > 0.0f) {
-                f32 inv = 1.0f / sqrtf(l2);
-                nx *= inv; ny *= inv; nz *= inv;
-            } else {
-                nx = 1.0f;
-            }
-            if (nx * *(f32*)(nearPed + 0x10) + ny * *(f32*)(nearPed + 0x14) + nz * *(f32*)(nearPed + 0x18) > 0.707f &&
-                *(f32*)(nearPed + 0x10) * *(f32*)(p + 0x10) + *(f32*)(nearPed + 0x14) * *(f32*)(p + 0x14) + *(f32*)(nearPed + 0x18) * *(f32*)(p + 0x18) < -0.707f &&
-                dx * dx + dy * dy + dz * dz < 9.0f &&
-                *(s32*)(nearPed + 0x8A4) == 0) {
-                FUN_003bb670(nearPed, 0x33, ped);
-                *(u32*)(nearPed + 0x6DC) = D_004CD104 + 10000;
+void CPlayerPed::SetNearbyPedsToInteractWithPlayer() {
+    if (D_00489F8C != 0) {
+        return;
+    }
+    for (s32 i = 0; i < static_cast<s32>(m_nNumNearPeds); i++) {
+        CPed* nearPed = m_apNearPeds[i];
+        if (nearPed == NULL || nearPed->m_objectiveTimer >= CTimer::m_snTimeInMilliseconds) {
+            continue;
+        }
+        if (FUN_00255da8() != 0) {
+            continue;
+        }
+        s16 modelIndex = nearPed->m_nModelIndex;
+        if (FUN_002b4590(modelIndex) != 0) {
+            CVectorPad dirToMe = m_matrix.pos - nearPed->m_matrix.pos;
+            dirToMe.Normalise();
+            CVectorPad distToMe = nearPed->m_matrix.pos - m_matrix.pos;
+            if (DotProduct(dirToMe, nearPed->m_matrix.up) > 0.707f &&
+                DotProduct(nearPed->m_matrix.up, m_matrix.up) < -0.707f &&
+                distToMe.MagnitudeSqr() < 9.0f &&
+                nearPed->m_objective == 0) {
+                FUN_003bb670(nearPed, 0x33, this);
+                nearPed->m_objectiveTimer = CTimer::m_snTimeInMilliseconds + 10000;
                 FUN_00174a90(nearPed, 0x93);
             }
-        } else if (FUN_002b4598(mid) != 0 && FUN_00219d50(ped) != 0 && *(void**)(p + 0x480) != NULL &&
-                   FUN_003ea040(*(void**)(p + 0x480)) != 0) {
-            u8* veh = *(u8**)(p + 0x480);
-            if (*(s32*)(veh + 0x354) == 0) {
-                f32 dx = *(f32*)(nearPed + 0x30) - *(f32*)(veh + 0x30);
-                f32 dy = *(f32*)(nearPed + 0x34) - *(f32*)(veh + 0x34);
-                f32 dz = *(f32*)(nearPed + 0x38) - *(f32*)(veh + 0x38);
-                typedef s32 (*HasSeatFn)(void*, s32, s32);
-                if (dx * dx + dy * dy + dz * dz < 25.0f &&
-                    ((HasSeatFn)(*(void**)(*(u8**)(veh + 0x5C) + 0xB4)))(veh, 10, 0) != 0 &&
-                    *(s32*)(nearPed + 0x8A4) == 0) {
+        } else if (FUN_002b4598(modelIndex) != 0 && IsInVehicle() != 0 &&
+                   m_pMyVehicle != NULL && FUN_003ea040(m_pMyVehicle) != 0) {
+            CVehicle* veh = m_pMyVehicle;
+            if (veh->m_vehType == 0) {
+                CVectorPad distToVeh = nearPed->m_matrix.pos - veh->m_matrix.pos;
+                typedef bool (*IsRoomForPedToLeaveCarFn)(CVehicle*, u32, CVectorPad*);
+                if (distToVeh.MagnitudeSqr() < 25.0f &&
+                    ((IsRoomForPedToLeaveCarFn)((void**)veh->m_vtable)[0xB4 / 4])(
+                        veh, CAR_DOOR_LF, NULL) &&
+                    nearPed->m_objective == 0) {
                     FUN_003bb670(nearPed, 0x1F, veh);
                 }
             }
@@ -3518,12 +3510,12 @@ extern "C" void* FUN_002393a0(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_002393a8(void* ped) {
-    if (FUN_00239420(ped) != 0) return 1;
-    if (FUN_00239430(ped) != 0) return 1;
-    if (FUN_00239440(ped) != 0) return 1;
+s32 CPlayerPed::IsPowerupActive() {
+    if (FUN_00239420(this) != 0) return 1;
+    if (FUN_00239430(this) != 0) return 1;
+    if (FUN_00239440(this) != 0) return 1;
     if (FUN_002a9e08() != 0) return 1;
-    if ((((u8*)ped)[0xD12] >> 4) & 1) return 1;
+    if ((m_nPlayerFlagsD12 & 0x10) != 0) return 1;
     return 0;
 }
 #else
@@ -3543,20 +3535,19 @@ extern "C" u8 FUN_00239440(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00239450(void* ped) {
-    u8* p = (u8*)ped;
-    if ((p[0xD12] >> 4) & 1) {
-        u8* veh = *(u8**)(p + 0x480);
+void CPlayerPed::ClearPowerupEffects() {
+    if ((m_nPlayerFlagsD12 & 0x10) != 0) {
+        CVehicle* veh = m_pMyVehicle;
         if (veh != NULL) {
-            if (*(s32*)(veh + 0x354) == 0) {
-                *(f32*)(veh + 0x744) = 1.0f;
+            if (veh->m_vehType == 0) {
+                static_cast<CAutomobile*>(veh)->m_fTraction = 1.0f;
             } else {
-                *(f32*)(veh + 0x5D4) = 1.0f;
+                static_cast<CBike*>(veh)->m_fTraction = 1.0f;
             }
         }
     }
-    *(s32*)(p + 0xCF0) = 0;
-    p[0xD12] = 0;
+    m_nFieldCF0 = 0;
+    m_nPlayerFlagsD12 = 0;
 }
 #else
 asm(".balign 8\n");
@@ -3580,59 +3571,63 @@ void FUN_002394c0(void) {
 INCLUDE_ASM("asm/nonmatchings/playerped", func_002394C8);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002394d8(void* ped) {
-    u8* p = (u8*)ped;
-    p[0x788] = 0xFF;
-    *(u64*)(p + 0xCC8) |= 0x8000000000000ULL;
+void CPlayerPed::StartFreeAim() {
+    m_nPrevWeaponSlot = -1;
+    m_bFreeAimActive = true;
     CVectorPad pos;
-    FUN_00239888(&pos, ped);
-    FUN_00472688(pos.x, pos.y, pos.z, *(void**)(p + 0xCF8));
-    u8* ent = *(u8**)(p + 0xCF8);
+    CalculateFreeAimTarget(&pos);
+    m_pAimDummy->SetPosn(pos.x, pos.y, pos.z);
     CVectorPad camPos;
-    FUN_002962d8(&camPos, D_006F4540 + (u32)D_006F4520 * 0x270, ped);
-    f32 dx = *(f32*)(ent + 0x30) - camPos.x;
-    f32 dy = *(f32*)(ent + 0x34) - camPos.y;
-    f32 dz = *(f32*)(ent + 0x38) - camPos.z;
-    f32 diff = FUN_003690e0(FUN_003690b0(dx, dy, 0.0f, 0.0f) - FUN_003690b0(*(f32*)(p + 0x10), *(f32*)(p + 0x14), 0.0f, 0.0f));
+    FUN_002962d8(&camPos, &TheCamera.Cams[TheCamera.ActiveCam], this);
+    const CVectorPad& aimPos = m_pAimDummy->m_matrix.pos;
+    f32 dx = aimPos.x - camPos.x;
+    f32 dy = aimPos.y - camPos.y;
+    f32 dz = aimPos.z - camPos.z;
+    f32 angle = FUN_003690b0(dx, dy, 0.0f, 0.0f) -
+                FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
+    f32 diff = FUN_003690e0(angle);
     if (diff <= -110.0f || diff >= 110.0f) {
-        f32 d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 > 0.0f) {
-            f32 inv = 1.0f / sqrtf(d2);
-            dx *= inv; dy *= inv; dz *= inv;
+        f32 distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq > 0.0f) {
+            f32 inv = rsqrtf_ee(distSq);
+            dx *= inv;
+            dy *= inv;
+            dz *= inv;
         } else {
             dx = 1.0f;
         }
-        f32 ang = FUN_0044a648(-dx, dy);
-        *(f32*)(p + 0x8E4) = ang;
-        *(f32*)(p + 0x8E0) = ang;
+        f32 dir = FUN_0044a648(-dx, dy);
+        m_fRotationDest = dir;
+        m_fRotationCur = dir;
     }
-    *(u64*)(p + 0x1C8) |= 0x400ULL;
-    CVectorPad drawPos = *(CVectorPad*)(ent + 0x30);
-    FUN_00318de8(0.8f, &drawPos, 0xFF, 0xFF, 0xFF, 0xFF, ent);
-    typedef void (*Fn)(void*, void*);
-    ((Fn)(*(void**)(*(u8**)(p + 0x5C) + 0x7C)))(ped, *(void**)(p + 0xCF8));
+    m_nPedFlags0 |= 0x400ULL;
+    CVectorPad drawPos = m_pAimDummy->m_matrix.pos;
+    FUN_00318de8(0.8f, &drawPos, 0xFF, 0xFF, 0xFF, 0xFF, m_pAimDummy);
+    SetWeaponLockOnTarget(m_pAimDummy);
     D_00486F78 = 1;
-    FUN_001d0198(ped, (s32)*(void**)(p + 0xCF8), 0);
-    if ((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) && *(void**)(p + 0x480) != NULL && FUN_00219d50(ped) != 0) {
-        u8* veh = *(u8**)(p + 0x480);
-        *(CVectorPad*)(p + 0xD00) = *(CVectorPad*)(veh + 0x30);
-        FUN_00219418(ped, 0);
-        FUN_00178770(*(void**)(p + 0x50), 0);
-        if (*(s32*)(veh + 0x354) != 6) {
-            void* assoc;
-            if (FUN_003f3968(veh, 1) == ped || FUN_003f3968(veh, 3) == ped) {
-                *(u64*)(p + 0x1D0) |= 0x8000000000000000ULL;
-                assoc = FUN_00215928(ped, *(void**)(p + 0x50), 0x3B, 0xF2);
+    FUN_001d0198(this, m_pAimDummy, 0);
+    if (m_bFreeAimActive && m_pMyVehicle != NULL && IsInVehicle() != 0) {
+        CVehicle* veh = m_pMyVehicle;
+        m_vecAimCarPos = veh->m_matrix.pos;
+        FUN_00219418(this, 0);
+        FUN_00178770(m_pRwObject, 0);
+        if (veh->m_vehType != 6) {
+            CAnimBlendAssociation* assoc;
+            if (veh->GetPassenger(1) == this || veh->GetPassenger(3) == this) {
+                bFadeOut = true;
+                assoc = static_cast<CAnimBlendAssociation*>(
+                    FUN_00215928(this, m_pRwObject, 0x3B, 0xF2));
             } else {
-                *(u64*)(p + 0x1D0) &= ~0x8000000000000000ULL;
-                assoc = FUN_00215928(ped, *(void**)(p + 0x50), 0x3B, 0xEB);
+                bFadeOut = false;
+                assoc = static_cast<CAnimBlendAssociation*>(
+                    FUN_00215928(this, m_pRwObject, 0x3B, 0xEB));
             }
-            FUN_0018ece8(assoc, (void*)FUN_002161f8, ped);
+            FUN_0018ece8(assoc, (void*)FUN_002161f8, this);
         }
-        CVectorPad p2;
-        FUN_00239888(&p2, ped);
-        FUN_00472688(p2.x, p2.y, p2.z, *(void**)(p + 0xCF8));
-        *(u64*)(p + 0x1D8) |= 1ULL;
+        CVectorPad targetPos;
+        CalculateFreeAimTarget(&targetPos);
+        m_pAimDummy->SetPosn(targetPos.x, targetPos.y, targetPos.z);
+        m_nPedFlags2 |= 1ULL;
     }
 }
 #else
@@ -3640,98 +3635,106 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002394d8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void* FUN_00239888(void* out, void* ped) {
-    u8* p = (u8*)ped;
-    CVectorPad* res = (CVectorPad*)out;
-    u8* wInfo = FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-    u8* veh = *(u8**)(p + 0x480);
-    if (!((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) && veh != NULL && FUN_00219d50(ped) != 0)) {
-        if (*(s32*)(p + 0x8C4) != 0x33) {
-            u8* target = *(u8**)(p + 0x820);
+CVectorPad* CPlayerPed::CalculateFreeAimTarget(CVectorPad* out) {
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(GetWeapon()->m_eWeaponType));
+    CVehicle* veh = m_pMyVehicle;
+    if (!(m_bFreeAimActive && veh != NULL && IsInVehicle() != 0)) {
+        if (m_nPedState != 0x33) {
+            CEntity* target = m_pPointGunAt;
             if (target == NULL) {
                 CVectorPad bonePos;
-                FUN_001d8e20(ped, &bonePos, 6);
-                f32 range = *(f32*)(wInfo + 8);
-                res->x = bonePos.x + range * *(f32*)(p + 0x10);
-                res->y = bonePos.y + range * *(f32*)(p + 0x14);
-                res->z = bonePos.z + range * *(f32*)(p + 0x18);
-                res->pad = bonePos.pad;
+                FUN_001d8e20(this, &bonePos, 6);
+                f32 range = weaponInfo->m_fRange;
+                out->x = bonePos.x + range * m_matrix.up.x;
+                out->y = bonePos.y + range * m_matrix.up.y;
+                out->z = bonePos.z + range * m_matrix.up.z;
+                out->pad = bonePos.pad;
                 return out;
             }
-            f32 fx = *(f32*)(p + 0x10);
-            f32 fy = *(f32*)(p + 0x14);
-            f32 fz = *(f32*)(p + 0x18);
-            f32 fl2 = fx * fx + fy * fy + fz * fz;
-            if (fl2 > 0.0f) {
-                f32 inv = 1.0f / sqrtf(fl2);
-                fx *= inv; fy *= inv; fz *= inv;
-            } else {
-                fx = 1.0f;
-            }
-            f32 tx = *(f32*)(target + 0x30) - *(f32*)(p + 0x30);
-            f32 ty = *(f32*)(target + 0x34) - *(f32*)(p + 0x34);
-            f32 tz = *(f32*)(target + 0x38) - *(f32*)(p + 0x38);
-            f32 tl2 = tx * tx + ty * ty + tz * tz;
-            if (tl2 > 0.0f) {
-                f32 inv = 1.0f / sqrtf(tl2);
-                tx *= inv; ty *= inv; tz *= inv;
-            } else {
-                tx = 1.0f;
-            }
-            f32 dot = fx * tx + fy * ty + fz * tz;
+
+            CVectorPad forward = m_matrix.up;
+            forward.Normalise();
+            CVectorPad toTarget = target->m_matrix.pos - m_matrix.pos;
+            toTarget.Normalise();
+            f32 dot = DotProduct(forward, toTarget);
             FUN_0044a448(dot);
-            CMatrix* pedMat = (CMatrix*)p;
+
             CMatrix invPedMat;
-            invPedMat.right.x = pedMat->right.x; invPedMat.right.y = pedMat->up.x; invPedMat.right.z = pedMat->at.x; invPedMat.right.pad = 0.0f;
-            invPedMat.up.x = pedMat->right.y; invPedMat.up.y = pedMat->up.y; invPedMat.up.z = pedMat->at.y; invPedMat.up.pad = 0.0f;
-            invPedMat.at.x = pedMat->right.z; invPedMat.at.y = pedMat->up.z; invPedMat.at.z = pedMat->at.z; invPedMat.at.pad = 0.0f;
-            invPedMat.pos.x = -(invPedMat.right.x * pedMat->pos.x + invPedMat.up.x * pedMat->pos.y + invPedMat.at.x * pedMat->pos.z);
-            invPedMat.pos.y = -(invPedMat.right.y * pedMat->pos.x + invPedMat.up.y * pedMat->pos.y + invPedMat.at.y * pedMat->pos.z);
-            invPedMat.pos.z = -(invPedMat.right.z * pedMat->pos.x + invPedMat.up.z * pedMat->pos.y + invPedMat.at.z * pedMat->pos.z);
+            invPedMat.right.x = m_matrix.right.x;
+            invPedMat.right.y = m_matrix.up.x;
+            invPedMat.right.z = m_matrix.at.x;
+            invPedMat.right.pad = 0.0f;
+            invPedMat.up.x = m_matrix.right.y;
+            invPedMat.up.y = m_matrix.up.y;
+            invPedMat.up.z = m_matrix.at.y;
+            invPedMat.up.pad = 0.0f;
+            invPedMat.at.x = m_matrix.right.z;
+            invPedMat.at.y = m_matrix.up.z;
+            invPedMat.at.z = m_matrix.at.z;
+            invPedMat.at.pad = 0.0f;
+            invPedMat.pos.x = -(invPedMat.right.x * m_matrix.pos.x +
+                                invPedMat.up.x * m_matrix.pos.y +
+                                invPedMat.at.x * m_matrix.pos.z);
+            invPedMat.pos.y = -(invPedMat.right.y * m_matrix.pos.x +
+                                invPedMat.up.y * m_matrix.pos.y +
+                                invPedMat.at.y * m_matrix.pos.z);
+            invPedMat.pos.z = -(invPedMat.right.z * m_matrix.pos.x +
+                                invPedMat.up.z * m_matrix.pos.y +
+                                invPedMat.at.z * m_matrix.pos.z);
             invPedMat.pos.pad = 1.0f;
 
+            f32 localX = invPedMat.right.x * target->m_matrix.pos.x +
+                         invPedMat.up.x * target->m_matrix.pos.y +
+                         invPedMat.at.x * target->m_matrix.pos.z +
+                         invPedMat.pos.x;
+            f32 localY = invPedMat.right.y * target->m_matrix.pos.x +
+                         invPedMat.up.y * target->m_matrix.pos.y +
+                         invPedMat.at.y * target->m_matrix.pos.z +
+                         invPedMat.pos.y;
+            f32 localZ = invPedMat.right.z * target->m_matrix.pos.x +
+                         invPedMat.up.z * target->m_matrix.pos.y +
+                         invPedMat.at.z * target->m_matrix.pos.z +
+                         invPedMat.pos.z;
+
             if (dot >= FUN_0044a0e0(1.9198622f)) {
-                f32 lx = invPedMat.right.x * *(f32*)(target + 0x30) + invPedMat.up.x * *(f32*)(target + 0x34) + invPedMat.at.x * *(f32*)(target + 0x38) + invPedMat.pos.x;
-                f32 ly = invPedMat.right.y * *(f32*)(target + 0x30) + invPedMat.up.y * *(f32*)(target + 0x34) + invPedMat.at.y * *(f32*)(target + 0x38) + invPedMat.pos.y;
-                f32 lz = invPedMat.right.z * *(f32*)(target + 0x30) + invPedMat.up.z * *(f32*)(target + 0x34) + invPedMat.at.z * *(f32*)(target + 0x38) + invPedMat.pos.z;
-                f32 ll2 = lx * lx + ly * ly + lz * lz;
-                if (ll2 > 0.0f) {
-                    f32 inv = 1.0f / sqrtf(ll2);
-                    lx *= inv; ly *= inv; lz *= inv;
-                } else {
-                    lx = 1.0f;
-                }
-                lx *= 15.0f; ly *= 15.0f; lz *= 15.0f;
-                res->x = pedMat->right.x * lx + pedMat->up.x * ly + pedMat->at.x * lz + pedMat->pos.x;
-                res->y = pedMat->right.y * lx + pedMat->up.y * ly + pedMat->at.y * lz + pedMat->pos.y;
-                res->z = pedMat->right.z * lx + pedMat->up.z * ly + pedMat->at.z * lz + pedMat->pos.z;
+                CVectorPad local(localX, localY, localZ);
+                local.Normalise();
+                local *= 15.0f;
+                out->x = m_matrix.right.x * local.x + m_matrix.up.x * local.y +
+                         m_matrix.at.x * local.z + m_matrix.pos.x;
+                out->y = m_matrix.right.y * local.x + m_matrix.up.y * local.y +
+                         m_matrix.at.y * local.z + m_matrix.pos.y;
+                out->z = m_matrix.right.z * local.x + m_matrix.up.z * local.y +
+                         m_matrix.at.z * local.z + m_matrix.pos.z;
             } else {
-                f32 lx = invPedMat.right.x * *(f32*)(target + 0x30) + invPedMat.up.x * *(f32*)(target + 0x34) + invPedMat.at.x * *(f32*)(target + 0x38) + invPedMat.pos.x;
-                f32 angDeg = (lx < 0.0f) ? 105.0f : -105.0f;
-                f32 c = FUN_0044a0e0(angDeg * 0.017453294f);
-                f32 s = FUN_0044a2d0(angDeg * 0.017453294f);
-                f32 ux = pedMat->up.x * 15.0f;
-                f32 uy = pedMat->up.y * 15.0f;
-                res->x = c * ux - s * uy + pedMat->pos.x;
-                res->y = s * ux + c * uy + pedMat->pos.y;
-                res->z = *(f32*)(target + 0x38);
+                f32 angleDeg = (localX < 0.0f) ? 105.0f : -105.0f;
+                f32 angleRad = angleDeg * 0.017453294f;
+                f32 c = FUN_0044a0e0(angleRad);
+                f32 s = FUN_0044a2d0(angleRad);
+                f32 ux = m_matrix.up.x * 15.0f;
+                f32 uy = m_matrix.up.y * 15.0f;
+                out->x = c * ux - s * uy + m_matrix.pos.x;
+                out->y = s * ux + c * uy + m_matrix.pos.y;
+                out->z = target->m_matrix.pos.z;
             }
             return out;
         }
     }
-    f32 range = *(f32*)(wInfo + 8);
-    if (*(u64*)(p + 0xCC8) & 0x10000000000000ULL) {
-        res->x = *(f32*)(veh + 0x30) + range * *(f32*)(veh + 0x10);
-        res->y = *(f32*)(veh + 0x34) + range * *(f32*)(veh + 0x14);
-        res->z = *(f32*)(veh + 0x38) + range * *(f32*)(veh + 0x18);
-    } else if (*(s64*)(p + 0x1D0) < 0) {
-        res->x = *(f32*)(veh + 0x30) - range * *(f32*)(veh + 0x0);
-        res->y = *(f32*)(veh + 0x34) - range * *(f32*)(veh + 0x4);
-        res->z = *(f32*)(veh + 0x38) - range * *(f32*)(veh + 0x8);
+
+    f32 range = weaponInfo->m_fRange;
+    if ((m_nPlayerFlagsCC8 & 0x10000000000000ULL) != 0) {
+        out->x = veh->m_matrix.pos.x + range * veh->m_matrix.up.x;
+        out->y = veh->m_matrix.pos.y + range * veh->m_matrix.up.y;
+        out->z = veh->m_matrix.pos.z + range * veh->m_matrix.up.z;
+    } else if (bFadeOut) {
+        out->x = veh->m_matrix.pos.x - range * veh->m_matrix.right.x;
+        out->y = veh->m_matrix.pos.y - range * veh->m_matrix.right.y;
+        out->z = veh->m_matrix.pos.z - range * veh->m_matrix.right.z;
     } else {
-        res->x = *(f32*)(veh + 0x30) + range * *(f32*)(veh + 0x0);
-        res->y = *(f32*)(veh + 0x34) + range * *(f32*)(veh + 0x4);
-        res->z = *(f32*)(veh + 0x38) + range * *(f32*)(veh + 0x8);
+        out->x = veh->m_matrix.pos.x + range * veh->m_matrix.right.x;
+        out->y = veh->m_matrix.pos.y + range * veh->m_matrix.right.y;
+        out->z = veh->m_matrix.pos.z + range * veh->m_matrix.right.z;
     }
     return out;
 }
@@ -3750,29 +3753,25 @@ extern "C" void FUN_0023a300(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023a320(void* ped, s64 keepTarget) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x550) == 0) {
-        typedef void (*ClearTargetFn)(void*, void*);
-        typedef u8* (*GetIntelFn)(void*);
-        typedef void (*SetPartnerFn)(void*, void*, void*, s32);
-        ((ClearTargetFn)(*(void**)(*(u8**)(p + 0x5C) + 0x7C)))(ped, NULL);
-        u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-        if (!((*(u32*)(intel + 8) >> 9) & 1)) {
-            u8* i2 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-            ((SetPartnerFn)(*(void**)(*(u8**)(i2 + 0x28) + 0x18)))(i2, ped, NULL, 0);
+void CPlayerPed::ClearWeaponTarget(s32 keepTarget) {
+    if (m_nPedType == 0) {
+        SetWeaponLockOnTarget(NULL);
+        CPedHostInfo* hostInfo = GetPedHostInfo();
+        if (!((hostInfo->m_nFlags >> 9) & 1)) {
+            CPedHostInfo* hostInfo2 = GetPedHostInfo();
+            hostInfo2->SetPartner(this, NULL, 0);
         }
-        FUN_00376b98(D_006F44D0);
+        FUN_00376b98(&TheCamera);
         FUN_00318f20();
     }
-    FUN_001d0820(ped);
-    *(u64*)(p + 0xCC8) &= ~0x8000000000000ULL;
+    FUN_001d0820(this);
+    m_bFreeAimActive = false;
     if (keepTarget == 0) {
-        *(s32*)(p + 0xD14) = 0;
+        m_pSecondaryTarget = NULL;
     }
-    if (*(u64*)(p + 0x1D8) & 1ULL) {
-        *(s32*)(p + 0x6B4) = 0;
-        *(u64*)(p + 0x1D8) &= ~1ULL;
+    if ((m_nPedFlags2 & 1ULL) != 0) {
+        m_pLookTarget = NULL;
+        m_nPedFlags2 &= ~1ULL;
     }
 }
 #else
@@ -4004,7 +4003,7 @@ extern "C" void FUN_0023ac10(void* ped) {
         }
     } else if (*(u64*)(p + 0x1D8) & 1ULL) {
         FUN_00217950(ped);
-        FUN_0023a320(ped, 0);
+        static_cast<CPlayerPed*>(ped)->ClearWeaponTarget(0);
         FUN_001f0e48(ped);
         FUN_00219340(ped, 0x33);
         FUN_002190c0(ped, 0x33);

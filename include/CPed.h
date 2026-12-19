@@ -866,6 +866,12 @@ public:
     void UpdateMeleeAttackers() __asm__("FUN_00238bb0");
     void GetMeleeAttackCoords(CVectorPad& coords, s8 dir, f32 dist) __asm__("FUN_00238eb8");
     void RemovePedFromMeleeList(CPed* ped) __asm__("FUN_00238ff0");
+    void SetNearbyPedsToInteractWithPlayer() __asm__("FUN_00239040");
+    s32 IsPowerupActive() __asm__("FUN_002393a8");
+    void ClearPowerupEffects() __asm__("FUN_00239450");
+    void StartFreeAim() __asm__("FUN_002394d8");
+    CVectorPad* CalculateFreeAimTarget(CVectorPad* out) __asm__("FUN_00239888");
+    void ClearWeaponTarget(s32 keepTarget) __asm__("FUN_0023a320");
 };
 
 #endif /* CPED_H */
