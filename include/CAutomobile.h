@@ -603,8 +603,11 @@ public:
     void dmgDrawCarCollidingParticles(f32 amount, const CVectorPad* pos);
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colpoints);
     void ProcessSwingingDoor(s32 component, s32 door);
-    void ProcessControlInputs(u8 pad);
+    void ProcessControlInputs(u8 pad) __asm__("FUN_0014ca80");
     void DoHoverSuspensionRatios(void);
+    void Teleport(const CVectorPad& pos) __asm__("FUN_001402d8");
+    CObject* RemoveBonnetInPedCollision(void) __asm__("FUN_00140a38");
+    void AddDamagedVehicleParticles(void) __asm__("FUN_00140b28");
     void SetupSuspensionLines(void);
     CObject* SpawnFlyingComponent(s32 component, u32 type) __asm__("FUN_00138280");
     void TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137c78");

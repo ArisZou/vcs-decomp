@@ -88,7 +88,7 @@ extern "C" {
     void FUN_003562c0(CPhysical* phys, const CVectorPad* speed);
     void FUN_002f40b0(CDoor* door, CVehicle* veh);
     s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
-    u8* FUN_00219438(void* ped);
+    CAnimBlendAssociation* FUN_00219438(void* ped);
     void FUN_003f3718(CVehicle* veh, s32 handbrake);
     void FUN_00237c30(void* ped);
     s32 FUN_00460530(void (*dtor)(void), void* obj);
@@ -189,6 +189,7 @@ extern s32 D_0048A154;
 extern u8 D_00481A00;
 extern f32 D_00481A04;
 extern f32 D_00481A28[];
+extern f32 D_00481A40;
 extern f32 D_004DE2B0[];
 extern f32 D_004DE2C0[];
 
@@ -3817,37 +3818,24 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0013a0a0);
 
 INCLUDE_ASM("asm/nonmatchings/automobile", func_001402D0);
 
+extern "C" void FUN_00140af0(CAutomobile* self);
+
 #ifdef NON_MATCHING
-extern "C" void FUN_001402d8(CAutomobile* self, CVector* pos) {
-    void FUN_00140af0(CAutomobile* self);
-    FUN_0018fa50(self, 2);
-    FUN_00472688(pos->x, pos->y, pos->z, self);
-    CVectorPad savedPos = self->m_matrix.pos;
-    f32 cx = FUN_0044a0e0(0.0f);
-    f32 sx = FUN_0044a2d0(0.0f);
-    f32 cy = FUN_0044a0e0(0.0f);
-    f32 sy = FUN_0044a2d0(0.0f);
-    f32 cz = FUN_0044a0e0(0.0f);
-    f32 sz = FUN_0044a2d0(0.0f);
-    self->m_matrix.pos.x = 0.0f;
-    self->m_matrix.right.x = cz * cy - sz * sx * sy;
-    self->m_matrix.right.y = sz * cy + cz * sx * sy;
-    self->m_matrix.right.z = -cx * sy;
-    self->m_matrix.up.x = -sz * cx;
-    self->m_matrix.up.y = cz * cx;
-    self->m_matrix.up.z = sx;
-    self->m_matrix.at.x = cz * sy + sz * sx * cy;
-    self->m_matrix.at.y = sz * sy - cz * sx * cy;
-    self->m_matrix.at.z = cx * cy;
-    self->m_matrix.pos.x = savedPos.x;
-    self->m_matrix.pos.y = savedPos.y;
-    self->m_matrix.pos.z = savedPos.z;
-    FUN_00356288(0.0f, 0.0f, 0.0f, self);
-    self->m_vecMoveSpeed.x = 0.0f;
-    self->m_vecMoveSpeed.y = 0.0f;
-    self->m_vecMoveSpeed.z = 0.0f;
-    FUN_00140af0(self);
-    FUN_0018f8f8(self);
+// Logic-verified against SLUS_215.90
+void CAutomobile::Teleport(const CVectorPad& pos) {
+    FUN_0018fa50(this, 2);
+    SetPosn(pos.x, pos.y, pos.z);
+    CVectorPad savedPos = m_matrix.pos;
+    m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    m_matrix.pos.x = savedPos.x;
+    m_matrix.pos.y = savedPos.y;
+    m_matrix.pos.z = savedPos.z;
+    SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+    m_vecMoveSpeed.x = 0.0f;
+    m_vecMoveSpeed.y = 0.0f;
+    m_vecMoveSpeed.z = 0.0f;
+    FUN_00140af0(this);
+    FUN_0018f8f8(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_001402d8);
@@ -3907,16 +3895,14 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00140498);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void* FUN_00140a38(CAutomobile* self) {
-    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
-    if (FUN_003f4818(&self->m_damageManager, 0) == 2) {
-        f32 angle = self->m_aDoors[0].m_fAngle;
-        if (angle > 0.4f * FUN_002f4608(&self->m_aDoors[0])) {
-            void* obj = (void*)FUN_00138280(self, 0x12, 2);
-            FUN_003f2340(self, self->m_aCarNodes[0x12], 0);
-            FUN_003f47b0(&self->m_damageManager, 0, 3);
-            return obj;
-        }
+// Logic-verified against SLUS_215.90
+CObject* CAutomobile::RemoveBonnetInPedCollision(void) {
+    if (m_damageManager.GetDoorStatus(DOOR_BONNET) == DOOR_STATUS_SWINGING &&
+        m_aDoors[DOOR_BONNET].m_fAngle > 0.4f * FUN_002f4608(&m_aDoors[DOOR_BONNET])) {
+        CObject* obj = SpawnFlyingComponent(CAR_BONNET, 2);
+        FUN_003f2340(this, m_aCarNodes[CAR_BONNET], 0);
+        m_damageManager.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
+        return obj;
     }
     return NULL;
 }
@@ -3934,28 +3920,27 @@ extern "C" void FUN_00140af0(CAutomobile* self) {
 }
 
 #ifdef NON_MATCHING
-// CAutomobile::AddDamagedVehicleParticles
-extern "C" void FUN_00140b28(CAutomobile* self) {
-    if (self == (CAutomobile*)FUN_0024a2d0() && FUN_00377520(&TheCamera) != 0) {
+// Logic-verified against SLUS_215.90
+void CAutomobile::AddDamagedVehicleParticles(void) {
+    if (this == FUN_0024a2d0() && FUN_00377520(&TheCamera) != 0) {
         return;
     }
-    if (self != (CAutomobile*)FUN_0024a2d0() &&
-        (((CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 1) != 0)) {
+    if (this != FUN_0024a2d0() &&
+        (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 1) != 0)) {
         return;
     }
-    if (self->m_fHealth >= 650.0f) {
+    if (m_fHealth >= 650.0f) {
         return;
     }
 
-    CVectorPad direction;
-    direction.x = D_00481A28[5] * self->m_vecFrictionMoveSpeed.x;
-    direction.y = D_00481A28[5] * self->m_vecFrictionMoveSpeed.y;
-    direction.z = D_00481A28[5] * self->m_vecFrictionMoveSpeed.z;
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    CVectorPad direction = m_vecFrictionMoveSpeed * D_00481A28[5];
 
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(self->m_nModelIndex);
+    CVehicleModelInfo* mi =
+        reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     CVectorPad damagePos = mi->m_positions[0];
 
-    u32 doorStatus = (u32)self->m_damageManager.GetDoorStatus(DOOR_BONNET);
+    u32 doorStatus = static_cast<u32>(m_damageManager.GetDoorStatus(DOOR_BONNET));
     if (doorStatus < 2) {
         damagePos.x += D_004DE2C0[0];
         damagePos.y += D_004DE2C0[1];
@@ -3966,7 +3951,7 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         damagePos.z += D_004DE2B0[2];
     }
 
-    s16 model = self->m_nModelIndex;
+    s16 model = m_nModelIndex;
     CColModel* colModel = mi->base.GetColModel();
     if (model == -0x3C7) {
         damagePos.x = 0.3f;
@@ -3976,10 +3961,10 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         damagePos.x = 0.6f;
         damagePos.y = -1.0f;
         damagePos.z = -0.25f;
-    } else if ((((tHandlingData*)self->m_pHandlingData)->m_nModelFlags & 0x2000000) == 0) {
-        damagePos.z += D_00481A28[6] *
+    } else if ((handling->m_nModelFlags & 0x2000000) == 0) {
+        damagePos.z += D_00481A40 *
             (colModel->m_boundBox.m_vecMax.z - damagePos.z) *
-            DotProduct(self->GetForward(), self->m_vecFrictionMoveSpeed);
+            DotProduct(GetForward(), m_vecFrictionMoveSpeed);
     } else {
         if (model != 0xAD) {
             damagePos.x = 0.4f * colModel->m_boundBox.m_vecMax.x;
@@ -3988,41 +3973,39 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         damagePos.z = 0.3f * colModel->m_boundBox.m_vecMax.z;
     }
 
-    damagePos = self->m_matrix * damagePos;
+    damagePos = m_matrix * damagePos;
     damagePos.z += 0.15f;
 
-    bool electric = ((tHandlingData*)self->m_pHandlingData)->m_nEngineType == 'E';
-    f32 health = self->m_fHealth;
-    f32 moveSpeedSq = self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x +
-                      self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y +
-                      self->m_vecFrictionMoveSpeed.z * self->m_vecFrictionMoveSpeed.z;
+    bool electric = handling->m_nEngineType == 'E';
+    f32 health = m_fHealth;
+    f32 moveSpeedSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
 
-    if (electric && health < 320.0f && health > 1.0f && self->m_nEntityStatus != 5) {
-        direction = self->m_vecFrictionMoveSpeed * 0.85f;
+    if (electric && health < 320.0f && health > 1.0f && m_nEntityStatus != STATUS_WRECKED) {
+        direction = m_vecFrictionMoveSpeed * 0.85f;
         f32 speed = sqrtf_ee(moveSpeedSq);
-        direction += self->GetRight() *
+        direction += GetRight() *
             (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
-        s32 n = (s32)(FUN_00408058() & 0xA) + 2;
+        s32 n = static_cast<s32>(FUN_00408058() & 0xA) + 2;
         for (s32 i = 0; i < n; i++) {
             FUN_001e9040(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
         }
-        if (((CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 0xA) == 0) {
-            CVectorPad vel = self->m_vecFrictionMoveSpeed * 0.8f;
+        if (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 0xA) == 0) {
+            CVectorPad vel = m_vecFrictionMoveSpeed * 0.8f;
             FUN_001e9040(0.1f, 0x38, &damagePos, &vel, 0, 0, 0, 0, 1000);
         }
-    } else if (electric && health < 460.0f && self->m_nEntityStatus != 5) {
-        direction = self->m_vecFrictionMoveSpeed * 0.85f;
+    } else if (electric && health < 460.0f && m_nEntityStatus != STATUS_WRECKED) {
+        direction = m_vecFrictionMoveSpeed * 0.85f;
         f32 speed = sqrtf_ee(moveSpeedSq);
-        direction += self->GetRight() *
+        direction += GetRight() *
             (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
         direction.z += 0.001f;
-        s32 n = (s32)(FUN_00408058() & 5) + 1;
+        s32 n = static_cast<s32>(FUN_00408058() & 5) + 1;
         for (s32 i = 0; i < n; i++) {
             FUN_001e9040(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
         }
-        if (((CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 0xA) == 0) {
-            CVectorPad vel = self->m_vecFrictionMoveSpeed * 0.8f;
+        if (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 0xA) == 0) {
+            CVectorPad vel = m_vecFrictionMoveSpeed * 0.8f;
             FUN_001e9040(0.1f, 0x37, &damagePos, &vel, 0, 0, 0, 0, 1000);
         }
     } else if (health < 250.0f) {
@@ -4039,7 +4022,7 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         FUN_001e9040(0.0f, 0x37, &damagePos, &vel, 0, 0, 0, 0, 0);
         FUN_001e9040(0.0f, 0x37, &damagePos, &vel, 0, 0, 0, 0, 0);
     } else if (health < 460.0f) {
-        u32 t = (CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 3;
+        u32 t = (CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 3;
         if (t == 0 || t == 2) {
             CVectorPad vel = direction * D_00481A28[3];
             FUN_001e9040(0.0f, 0x21, &damagePos, &vel, 0, 0, 0, 0, 0);
@@ -4049,7 +4032,7 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         FUN_001e9040(0.0f, 0x21, &damagePos, &vel, 0, 0, 0, 0, 0);
         FUN_001e9040(0.0f, 0x21, &damagePos, &vel, 0, 0, 0, 0, 0);
     } else {
-        u32 t = (CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 0xFF;
+        u32 t = (CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 0xFF;
         if (t < 10) {
             return;
         }
@@ -4074,24 +4057,24 @@ extern "C" void FUN_00140b28(CAutomobile* self) {
         direction.z += 0.05f * lift;
 
         if (electric) {
-            direction = self->m_vecFrictionMoveSpeed * 0.85f;
-            direction += self->GetRight() *
+            direction = m_vecFrictionMoveSpeed * 0.85f;
+            direction += GetRight() *
                 (GetRandomNumberInRange(0.0f, 0.04f) * (1.0f - 2.0f * speed));
             direction.z += 0.001f;
-            s32 n = (s32)(FUN_00408058() & 2) + 2;
+            s32 n = static_cast<s32>(FUN_00408058() & 2) + 2;
             for (s32 i = 0; i < n; i++) {
                 FUN_001e9040(0.0f, 1, &damagePos, &direction, 0, 0, 0, 0, 0);
             }
-            if (((CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 0xF) == 0) {
-                CVectorPad vel = self->m_vecFrictionMoveSpeed * 0.8f;
+            if (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 0xF) == 0) {
+                CVectorPad vel = m_vecFrictionMoveSpeed * 0.8f;
                 FUN_001e9040(0.1f, 0x37, &damagePos, &vel, 0, 0, 0, 0, 1000);
             }
         } else {
             if (FUN_003774a8(&TheCamera) != 3) {
                 FUN_001e9040(0.1f, 0x21, &damagePos, &direction, 0, 0, 0, 0, 1000);
                 FUN_001e9040(0.1f, 0x21, &damagePos, &direction, 0, 0, 0, 0, 1000);
-            } else if (((CTimer::m_FrameCounter + (u32)(self->m_nFlags >> 54)) & 1) == 0) {
-                CVectorPad vel = self->m_vecFrictionMoveSpeed * D_00481A28[4];
+            } else if (((CTimer::m_FrameCounter + static_cast<u32>(m_nRandomSeed)) & 1) == 0) {
+                CVectorPad vel = m_vecFrictionMoveSpeed * D_00481A28[4];
                 FUN_001e9040(0.1f, 0x21, &damagePos, &vel, 0, 0, 0, 0, 1000);
             }
         }
@@ -4492,7 +4475,7 @@ void CAutomobile::PreRender(void) {
         }
     }
 
-    FUN_00140b28(this);
+    AddDamagedVehicleParticles();
 
     if ((m_nFlags260 & (1ULL << 44)) != 0 &&
         (((tHandlingData*)m_pHandlingData)->m_nModelFlags & 0x1000) == 0 && fwdSpeed < 130.0f) {
@@ -5759,25 +5742,26 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014c6a8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::ProcessControlInputs(u8 pad) {
-    if (this == (CAutomobile*)FUN_0024a2d0() &&
-        ((CPlayerInfo*)D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL) {
+    if (this == FUN_0024a2d0() &&
+        reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128].m_pRemoteVehicle != NULL) {
         return;
     }
 
-    f32 speed = DotProduct(m_vecMoveSpeed, m_matrix.up);
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    f32 speed = DotProduct(m_vecFrictionMoveSpeed, m_matrix.up);
     CPad* pPad = CPad::GetPad(pad);
 
     if (!pPad->GetExitVehicle() ||
         (m_pDriver != NULL && FUN_00219438(m_pDriver) != NULL &&
-         (*(s16*)(FUN_00219438(m_pDriver) + 0x30) == 0x82 ||
-          *(s16*)(FUN_00219438(m_pDriver) + 0x30) == 0x83))) {
+         (FUN_00219438(m_pDriver)->m_nAnimId == 0x82 ||
+          FUN_00219438(m_pDriver)->m_nAnimId == 0x83))) {
         FUN_003f3718(this, CPad::GetPad(pad)->GetHandBrake() != 0);
     } else {
         FUN_003f3718(this, 1);
     }
 
-    m_fSteerInput += (-(f32)CPad::GetPad(pad)->GetSteeringLeftRight() * 0.0078125f - m_fSteerInput) *
-                     D_004CD110 * 0.2f;
+    m_fSteerInput += (-static_cast<f32>(CPad::GetPad(pad)->GetSteeringLeftRight()) * 0.0078125f -
+                      m_fSteerInput) * D_004CD110 * 0.2f;
     D_00481A4C = 0;
     if (m_fSteerInput < -1.0f) {
         m_fSteerInput = -1.0f;
@@ -5786,18 +5770,19 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
         m_fSteerInput = 1.0f;
     }
 
-    f32 acceleration = (f32)(CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake()) *
-                       0.003921569f;
+    f32 acceleration =
+        static_cast<f32>(CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake()) *
+        0.003921569f;
     if (m_nModelIndex == -0x3B6 && acceleration < 0.0f) {
         acceleration *= 0.3f;
     }
 
     if (Abs(speed) < 0.01f) {
-        if ((f32)CPad::GetPad(pad)->GetAccelerate() > 150.0f &&
-            (f32)CPad::GetPad(pad)->GetBrake() > 150.0f) {
-            m_fGasPedal = (f32)CPad::GetPad(pad)->GetAccelerate() * 0.003921569f;
+        if (static_cast<f32>(CPad::GetPad(pad)->GetAccelerate()) > 150.0f &&
+            static_cast<f32>(CPad::GetPad(pad)->GetBrake()) > 150.0f) {
+            m_fGasPedal = static_cast<f32>(CPad::GetPad(pad)->GetAccelerate()) * 0.003921569f;
             m_doingBurnout = 1;
-            m_fBrakePedal = (f32)CPad::GetPad(pad)->GetBrake() * 0.003921569f;
+            m_fBrakePedal = static_cast<f32>(CPad::GetPad(pad)->GetBrake()) * 0.003921569f;
         } else {
             m_fGasPedal = acceleration;
             m_fBrakePedal = 0.0f;
@@ -5825,7 +5810,7 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
     } else {
         D_004DE248 = -m_fSteerInput * m_fSteerInput;
     }
-    m_fSteerAngle = D_004DE248 * 0.017453294f * ((tHandlingData*)m_pHandlingData)->m_fSteeringLock;
+    m_fSteerAngle = D_004DE248 * 0.017453294f * handling->m_fSteeringLock;
 
     if (m_bComedyControls) {
         u32 rnd = (FUN_00408058() & 0xFFFF) % 10;
@@ -5862,16 +5847,12 @@ void CAutomobile::ProcessControlInputs(u8 pad) {
         m_fGasPedal = 0.0f;
         FUN_00237c30(FUN_0024a430());
 
-        f32 spd = m_vecMoveSpeed.Magnitude();
+        f32 spd = m_vecFrictionMoveSpeed.Magnitude();
         if (spd > 0.28f) {
-            CVectorPad newSpd = m_vecMoveSpeed * (0.28f / spd);
-            FUN_003562c0(this, &newSpd);
+            CVectorPad newSpd = m_vecFrictionMoveSpeed * (0.28f / spd);
+            SetFrictionMoveSpeed(newSpd);
         }
     }
-}
-
-extern "C" void FUN_0014ca80(CAutomobile* self, u8 pad) {
-    self->ProcessControlInputs(pad);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014ca80);
