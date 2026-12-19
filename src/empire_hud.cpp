@@ -539,7 +539,7 @@ void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry
     }
 
     if (textRect.right != 0.0f) {
-        FUN_001065d0(self, &textRect, 2, &sub->m_cUnk25);
+        EmpireHudList_DrawPaddedRect(self, &textRect, 2, &sub->m_cUnk25);
     }
 }
 #else
@@ -618,12 +618,21 @@ extern "C" void FUN_00105288(CEmpireHudList* self, u32 index, s32 v) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_001052d8(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s32 unk2C, s16 unk30, s16 unk32) {
+s32 EmpireHudList_AddSubEntrySprite(
+    CEmpireHudList* self,
+    u32 index,
+    const CEmpireHudString* str,
+    s32 x,
+    s32 y,
+    s32 spriteId,
+    s16 width,
+    s16 height)
+{
     EmpireHudEntry* entry = self->Vec()->At(index);
 
     EmpireHudSubEntry sub;
     sub.m_nUnk00 = 0;
-    sub.m_pStr04 = (void*)D_004CD030;
+    sub.m_pStr04 = static_cast<void*>(D_004CD030);
     sub.m_nId = 0;
     sub.m_nUnk0C = 0;
     sub.m_nUnk10 = 0;
@@ -638,64 +647,18 @@ extern "C" s32 FUN_001052d8(CEmpireHudList* self, u32 index, const CEmpireHudStr
     sub.m_nUnk30 = 0;
     sub.m_nUnk32 = 0;
 
-    sub.m_nId = self->m_nUnk1C++;
+    sub.m_nId = static_cast<s32>(self->m_nUnk1C++);
     FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
     sub.m_nUnk0C = x;
     sub.m_nUnk10 = y;
-    sub.m_nUnk2C = unk2C;
-    sub.m_nUnk30 = unk30;
-    sub.m_nUnk32 = unk32;
+    sub.m_nUnk2C = spriteId;
+    sub.m_nUnk30 = width;
+    sub.m_nUnk32 = height;
 
-    if (entry->m_pSubEnd == entry->m_pSubCap) {
-        u32 oldSize = (u32)(entry->m_pSubEnd - entry->m_pSubBegin);
-        u32 grow = oldSize != 0 ? oldSize : 1;
-        u32 newCap = oldSize + grow;
-        EmpireHudSubEntry* newBuf;
-        if (newCap == 0) {
-            newBuf = NULL;
-        } else {
-            u32 bytes = newCap * sizeof(EmpireHudSubEntry);
-            if (bytes < 0x101) {
-                newBuf = (EmpireHudSubEntry*)FUN_0046fc98(bytes);
-            } else {
-                newBuf = (EmpireHudSubEntry*)FUN_002bd148(bytes);
-            }
-        }
-        EmpireHudSubEntry* newEnd = newBuf;
-        for (EmpireHudSubEntry* p = entry->m_pSubBegin; p != entry->m_pSubEnd; p++, newEnd++) {
-            if (newEnd != NULL) {
-                newEnd->CopyFrom(*p);
-            }
-        }
-        if (newEnd != NULL) {
-            newEnd->CopyFrom(sub);
-        }
-        newEnd++;
-        for (EmpireHudSubEntry* p = entry->m_pSubBegin; p != entry->m_pSubEnd; p++) {
-            if (p->m_pStr04 != (void*)D_004CD030) {
-                FUN_002bc9f8(FUN_002bb658(), p->m_pStr04);
-            }
-        }
-        if (entry->m_pSubBegin != NULL) {
-            u32 oldBytes = (u32)(entry->m_pSubCap - entry->m_pSubBegin) * sizeof(EmpireHudSubEntry);
-            if (oldBytes < 0x101) {
-                FUN_0046fcf0(entry->m_pSubBegin, oldBytes);
-            } else {
-                FUN_002bd1a8(entry->m_pSubBegin);
-            }
-        }
-        entry->m_pSubBegin = newBuf;
-        entry->m_pSubEnd = newEnd;
-        entry->m_pSubCap = newBuf + newCap;
-    } else {
-        if (entry->m_pSubEnd != NULL) {
-            entry->m_pSubEnd->CopyFrom(sub);
-        }
-        entry->m_pSubEnd++;
-    }
+    entry->PushBackSub(sub);
 
     s32 id = sub.m_nId;
-    if (sub.m_pStr04 != (void*)D_004CD030) {
+    if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
         FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
     }
     return id;
@@ -706,12 +669,25 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001052d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_001059b0(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s8 count29, s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+s32 EmpireHudList_AddSubEntryText(
+    CEmpireHudList* self,
+    u32 index,
+    const CEmpireHudString* str,
+    s32 x,
+    s32 y,
+    s8 argCount,
+    s32 arg0,
+    s32 arg1,
+    s32 arg2,
+    s32 arg3,
+    s32 arg4,
+    s32 arg5)
+{
     EmpireHudEntry* entry = self->Vec()->At(index);
 
     EmpireHudSubEntry sub;
     sub.m_nUnk00 = 0;
-    sub.m_pStr04 = (void*)D_004CD030;
+    sub.m_pStr04 = static_cast<void*>(D_004CD030);
     sub.m_nId = 0;
     sub.m_nUnk0C = 0;
     sub.m_nUnk10 = 0;
@@ -726,14 +702,14 @@ extern "C" s32 FUN_001059b0(CEmpireHudList* self, u32 index, const CEmpireHudStr
     sub.m_nUnk30 = 0;
     sub.m_nUnk32 = 0;
 
-    sub.m_nId = self->m_nUnk1C++;
-    sub.m_nCount29 = count29;
-    sub.m_aUnk34[0] = a0;
-    sub.m_aUnk34[1] = a1;
-    sub.m_aUnk34[2] = a2;
-    sub.m_aUnk34[3] = a3;
-    sub.m_aUnk34[4] = a4;
-    sub.m_aUnk34[5] = a5;
+    sub.m_nId = static_cast<s32>(self->m_nUnk1C++);
+    sub.m_nCount29 = argCount;
+    sub.m_aUnk34[0] = arg0;
+    sub.m_aUnk34[1] = arg1;
+    sub.m_aUnk34[2] = arg2;
+    sub.m_aUnk34[3] = arg3;
+    sub.m_aUnk34[4] = arg4;
+    sub.m_aUnk34[5] = arg5;
     FUN_0046fe48(&sub, str->m_pData, str->m_nUnk00);
     sub.m_nUnk0C = x;
     sub.m_nUnk10 = y;
@@ -741,7 +717,7 @@ extern "C" s32 FUN_001059b0(CEmpireHudList* self, u32 index, const CEmpireHudStr
     entry->PushBackSub(sub);
 
     s32 id = sub.m_nId;
-    if (sub.m_pStr04 != (void*)D_004CD030) {
+    if (sub.m_pStr04 != static_cast<void*>(D_004CD030)) {
         FUN_002bc9f8(FUN_002bb658(), sub.m_pStr04);
     }
     return id;
@@ -752,13 +728,13 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001059b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_001060a0(CEmpireHudList* self, u32 index) {
+void EmpireHudList_ClearSubEntries(CEmpireHudList* self, u32 index) {
     EmpireHudEntry* entry = self->GetEntry(index);
     EmpireHudSubEntry* sub = entry->m_pSubBegin;
     EmpireHudSubEntry* end = entry->m_pSubEnd;
     if (sub != end) {
         do {
-            if (sub->m_pStr04 != (void*)D_004CD030) {
+            if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
                 FUN_002bc9f8(FUN_002bb658(), sub->m_pStr04);
             }
             sub++;
@@ -771,7 +747,8 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001060a0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" EmpireHudFindResult FUN_00106168(CEmpireHudList* self, s32 id) {
+// Logic-verified against SLUS_215.90
+EmpireHudFindResult EmpireHudList_FindSubEntry(CEmpireHudList* self, s32 id) {
     EmpireHudFindResult res;
     EmpireHudEntryVec* vec = self->Vec();
     if (vec->Size() != 0) {
@@ -794,27 +771,27 @@ extern "C" EmpireHudFindResult FUN_00106168(CEmpireHudList* self, s32 id) {
 }
 
 extern "C" void FUN_00106250(CEmpireHudList* self, s32 id, const CRGBA* color) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_cUnk20 = *color;
 }
 
 extern "C" void FUN_00106298(CEmpireHudList* self, s32 id, f32 val) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_fUnk1C = val;
 }
 
 extern "C" void FUN_001062d0(CEmpireHudList* self, s32 id, s32 val) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_nUnk18 = val;
 }
 
 extern "C" void FUN_00106310(CEmpireHudList* self, s32 id, s32 val) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_nUnk14 = val;
 }
 
 extern "C" void FUN_00106350(CEmpireHudList* self, s32 id, s32 a, s32 b) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_nUnk10 = b;
     res.m_pSub->m_nUnk0C = a;
 }
@@ -834,14 +811,14 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106350);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_001063a0(CEmpireHudList* self, s32 id) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) {
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     EmpireHudEntry* entry = self->GetEntry(res.m_nIndex);
     EmpireHudSubEntry* dst = res.m_pSub;
     EmpireHudSubEntry* src = dst + 1;
     EmpireHudSubEntry* end = entry->m_pSubEnd;
     if (src != end) {
-        s32 count = (s32)(end - src);
+        s32 count = static_cast<s32>(end - src);
         while (count > 0) {
             FUN_0046fe48(dst, src->m_pStr04, src->m_nUnk00);
             dst->m_nId = src->m_nId;
@@ -866,7 +843,7 @@ extern "C" void FUN_001063a0(CEmpireHudList* self, s32 id) {
         }
     }
     entry->m_pSubEnd--;
-    if (entry->m_pSubEnd->m_pStr04 != (void*)D_004CD030) {
+    if (entry->m_pSubEnd->m_pStr04 != static_cast<void*>(D_004CD030)) {
         FUN_002bc9f8(FUN_002bb658(), entry->m_pSubEnd->m_pStr04);
     }
 }
@@ -876,18 +853,19 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001063a0);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00106570(CEmpireHudList* self, s32 id, s8 a, const CRGBA* color) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_nUnk24 = a;
     res.m_pSub->m_cUnk25 = *color;
 }
 
-extern "C" void FUN_001065d0(void* self, const CRect* rect, s32 pad, const CRGBA* rgba) {
-    CRect r;
+void EmpireHudList_DrawPaddedRect(CEmpireHudList* self, const CRect* rect, s32 pad, const CRGBA* rgba) {
+    (void)self;
+    CRect paddedRect;
     CRGBA col;
-    f32 fpad = (f32)pad;
-    FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &r);
+    f32 fpad = static_cast<f32>(pad);
+    FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, rect->top - fpad, &paddedRect);
     FUN_003287d8(&col, rgba->r, rgba->g, rgba->b, rgba->a);
-    FUN_003e0b10(&r, &col, 1);
+    FUN_003e0b10(&paddedRect, &col, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106570);
@@ -927,7 +905,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106658);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_00106768(CEmpireHudList* self, s32 id, s16 a, s16 b) {
-    EmpireHudFindResult res = FUN_00106168(self, id);
+    EmpireHudFindResult res = EmpireHudList_FindSubEntry(self, id);
     res.m_pSub->m_nUnk32 = b;
     res.m_pSub->m_nUnk30 = a;
 }

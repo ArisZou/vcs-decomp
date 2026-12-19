@@ -109,7 +109,6 @@ extern "C" {
     CRect* FUN_0017a818(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
     void FUN_00175408(s32 x, s32 y, s32 w, s32 h);
     void FUN_001050a0(void* self, void* a1, s32 a2, EmpireHudSubEntry* sub);
-    void FUN_001065d0(void* self, const CRect* rect, s32 pad, const CRGBA* rgba);
     void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
     void FUN_003af9b8(void* a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
     void FUN_002bf1d8(f32 x1, f32 y1, f32 x2, f32 y2, CRect* out);
@@ -357,6 +356,15 @@ struct CEmpireHudString {
     s32 m_nUnk00;
     void* m_pData;
 };
+
+extern "C" {
+    s32 EmpireHudList_AddSubEntrySprite(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s32 spriteId, s16 width, s16 height) __asm__("FUN_001052d8");
+    s32 EmpireHudList_AddSubEntryText(CEmpireHudList* self, u32 index, const CEmpireHudString* str, s32 x, s32 y, s8 argCount, s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) __asm__("FUN_001059b0");
+    void EmpireHudList_ClearSubEntries(CEmpireHudList* self, u32 index) __asm__("FUN_001060a0");
+    EmpireHudFindResult EmpireHudList_FindSubEntry(CEmpireHudList* self, s32 id) __asm__("FUN_00106168");
+    void EmpireHudList_RemoveSubEntry(CEmpireHudList* self, s32 id) __asm__("FUN_001063a0");
+    void EmpireHudList_DrawPaddedRect(CEmpireHudList* self, const CRect* rect, s32 pad, const CRGBA* rgba) __asm__("FUN_001065d0");
+}
 
 class CEmpireHudNetObject {
 public:
