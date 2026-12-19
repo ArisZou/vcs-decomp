@@ -1584,6 +1584,63 @@ s32 FUN_0037e198(void) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCamera::TryToStartNewCamMode(s32 obbeMode); merges split tail fragment func_0037E2C0.
+enum {
+    OBBE_WHEEL = 0,
+    OBBE_1,
+    OBBE_2,
+    OBBE_3,
+    OBBE_1STPERSON,
+    OBBE_5,
+    OBBE_ONSTRING,
+    OBBE_COPCAR,
+    OBBE_COPCAR_WHEEL,
+    OBBE_9,
+    OBBE_10,
+    OBBE_11,
+    OBBE_12,
+    OBBE_13,
+    OBBE_14,
+    OBBE_15,
+    OBBE_16,
+    OBBE_17,
+    OBBE_18,
+    OBBE_19,
+    OBBE_20,
+    OBBE_21,
+    OBBE_22,
+    OBBE_23,
+    OBBE_24,
+    OBBE_25,
+    OBBE_26,
+    OBBE_27,
+    OBBE_28,
+    OBBE_ONSTRING_HELI,
+    OBBE_INVALID = 0x1E
+};
+
+enum {
+    CAM_SWITCH_INTERPOLATION = 1,
+    CAM_SWITCH_JUMP_CUT = 2
+};
+
+enum {
+    CAMCONTROL_GAME = 0,
+    CAMCONTROL_SCRIPT = 1,
+    CAMCONTROL_OBBE = 3
+};
+
+void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
+CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
+CEntity* FindPlayerEntity(void) __asm__("FUN_0024a350");
+s32 GetWaterLevelNoWaves(f32 x, f32 y, f32 z, f32* outWaterLevel) __asm__("FUN_0026f108");
+s32 IsCameraUnderwater(void) __asm__("FUN_0037e198");
+s32 CheckObbeCam20(CCam* cam) __asm__("FUN_00383028");
+s32 CheckObbeCam21(CCam* cam, s32 flag) __asm__("FUN_00383ca8");
+s32 CheckObbeCam22(CCam* cam, s32 flag) __asm__("FUN_003846c8");
+s32 CheckObbeCam26(CCam* cam) __asm__("FUN_00385b10");
+s32 CheckObbeCam27(CCam* cam) __asm__("FUN_003861d8");
+s32 CheckObbeCam28(CCam* cam) __asm__("FUN_003868c0");
+
 static inline void Normalise2D(CVectorPad& v) {
     v.z = 0.0f;
     f32 lenSq = v.x * v.x + v.y * v.y;
@@ -1609,11 +1666,11 @@ static inline bool IsPlayerBoatOrPlaneNotSkimmer(const CCamera* cam) {
 
 static inline void AdjustCamZGroundOrRoof(CVectorPad& camPos, f32 offset) {
     s32 foundGround;
-    f32 ground = FUN_001967f8(camPos.x, camPos.y, camPos.z + 5.0f, &foundGround);
+    f32 ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z + 5.0f, &foundGround);
     if (foundGround != 0) {
         camPos.z = ground + offset;
     } else {
-        ground = FUN_00196898(camPos.x, camPos.y, camPos.z - 5.0f, &foundGround);
+        ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z - 5.0f, &foundGround);
         if (foundGround != 0) {
             camPos.z = ground + offset;
         }
@@ -1623,13 +1680,13 @@ static inline void AdjustCamZGroundOrRoof(CVectorPad& camPos, f32 offset) {
 static inline void AdjustCamZRoofOrWater(CVectorPad& camPos, bool checkGround) {
     s32 found = 0;
     f32 ground = checkGround
-        ? FUN_001967f8(camPos.x, camPos.y, camPos.z, &found)
-        : FUN_00196898(camPos.x, camPos.y, camPos.z, &found);
+        ? CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z, &found)
+        : CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z, &found);
     if (found != 0) {
         if (!checkGround || camPos.z < ground) {
             camPos.z = ground + 0.5f;
         }
-    } else if (FUN_0026f108(camPos.x, camPos.y, camPos.z, &ground) != 0) {
+    } else if (GetWaterLevelNoWaves(camPos.x, camPos.y, camPos.z, &ground) != 0) {
         f32 waterOffset = 1.0f;
         CVehicle* veh = FindPlayerVehicle();
         if (veh != NULL) {
@@ -1645,7 +1702,7 @@ static inline void AdjustCamZRoofOrWater(CVectorPad& camPos, bool checkGround) {
 }
 
 static inline void RotateSpeed2D(CVectorPad& speed, f32 angleOffset) {
-    f32 angle = FUN_0044a648(speed.y, speed.x);
+    f32 angle = CVectorAtan2(speed.y, speed.x);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
@@ -1655,66 +1712,67 @@ static inline void RotateSpeed2D(CVectorPad& speed, f32 angleOffset) {
     Normalise2D(speed);
 }
 
-s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
-    u8* cam = (u8*)camPtr;
+} // extern "C"
+
+s32 CCamera::TryToStartNewCamMode(s32 obbeMode) {
     CVectorPad playerPos;
     CVectorPad camPos;
     CVectorPad playerSpeed;
     CVectorPad zeroVec;
-    CEntity* veh;
     s32 i;
 
     switch (obbeMode) {
-    case 0x00: {
-        veh = (CEntity*)FUN_0024a2d0();
-        if (veh == NULL) {
+    case OBBE_WHEEL: {
+        CVehicle* vehicle = FindPlayerVehicle();
+        if (vehicle == NULL) {
             return 0;
         }
-        s32 type = *(s32*)((u8*)veh + 0x354);
-        if ((type == 1 || type == 2) && (*(CEntity**)(cam + 0x7F8))->m_nModelIndex != 0x116) {
+        s32 type = vehicle->m_vehType;
+        if ((type == 1 || type == 2) &&
+            static_cast<CEntity*>(m_pTargetEntity)->m_nModelIndex != 0x116) { // MI_SKIMMER
             return 0;
         }
-        if (veh->m_nModelIndex == 0xF6) {
+        if (vehicle->m_nModelIndex == 0xF6) { // MI_RHINO
             return 0;
         }
         CVectorPad offset(-1.4f, -2.3f, 0.3f);
-        CEntity* playerVeh = (CEntity*)FUN_0024a2d0();
-        CVectorPad target = Multiply3x3(playerVeh->m_matrix, offset);
-        playerVeh = (CEntity*)FUN_0024a2d0();
-        target.x += playerVeh->m_matrix.pos.x;
-        target.y += playerVeh->m_matrix.pos.y;
-        target.z += playerVeh->m_matrix.pos.z;
-        if (FUN_0018fc88(&veh->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        CVectorPad target = Multiply3x3(playerVehicle->m_matrix, offset);
+        playerVehicle = FindPlayerVehicle();
+        target.x += playerVehicle->m_matrix.pos.x;
+        target.y += playerVehicle->m_matrix.pos.y;
+        target.z += playerVehicle->m_matrix.pos.z;
+        if (CWorld::GetIsLineOfSightClear(&vehicle->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, veh, 0xE, 2, 3);
+        TakeControl(vehicle, CCam::MODE_WHEELCAM, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x01: {
-        FUN_0024a150(&playerPos);
+    case OBBE_1: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 20.0f * playerSpeed.x;
         camPos.y += 20.0f * playerSpeed.y;
         camPos.z += 20.0f * playerSpeed.z;
         camPos.x += 3.0f * playerSpeed.y;
         camPos.y += -3.0f * playerSpeed.x;
-        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(this)) {
             return 0;
         }
         AdjustCamZGroundOrRoof(camPos, 1.5f);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
         if (dx * dx + dy * dy > 40.0f) {
-            CVectorPad* spd = FUN_0024a238();
+            CVectorPad* spd = FindPlayerSpeed();
             if (spd->x * dx + spd->y * dy + spd->z * 0.0f > 0.0f) {
                 return 0;
             }
@@ -1722,20 +1780,18 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dx * dx + dy * dy + dz * dz < 2.5f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x02: {
-        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
+    case OBBE_2: {
+        if (IsPlayerBoatOrPlaneNotSkimmer(this)) {
             return 0;
         }
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 16.0f * playerSpeed.x;
         camPos.y += 16.0f * playerSpeed.y;
@@ -1743,17 +1799,17 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 2.5f * playerSpeed.y;
         camPos.y += -2.5f * playerSpeed.x;
         AdjustCamZGroundOrRoof(camPos, 0.5f);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
         if (dx * dx + dy * dy > 29.0f) {
-            CVectorPad* spd = FUN_0024a238();
+            CVectorPad* spd = FindPlayerSpeed();
             if (spd->x * dx + spd->y * dy + spd->z * 0.0f > 0.0f) {
                 return 0;
             }
@@ -1761,17 +1817,15 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dx * dx + dy * dy + dz * dz < 2.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x03: {
-        FUN_0024a150(&playerPos);
+    case OBBE_3: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 30.0f * playerSpeed.x;
         camPos.y += 30.0f * playerSpeed.y;
@@ -1779,24 +1833,22 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 8.0f * playerSpeed.y;
         camPos.y += -8.0f * playerSpeed.x;
         camPos.z += 16.0f;
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x04:
-        FUN_0037dda0(cam, FUN_0024a350(), 0x10, 2, 3);
+    case OBBE_1STPERSON:
+        TakeControl(FindPlayerEntity(), CCam::MODE_1STPERSON, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
-    case 0x05: {
-        FUN_0024a150(&playerPos);
+    case OBBE_5: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 30.0f * playerSpeed.x;
         camPos.y += 30.0f * playerSpeed.y;
@@ -1804,64 +1856,60 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += -6.0f * playerSpeed.y;
         camPos.y += 6.0f * playerSpeed.x;
         AdjustCamZGroundOrRoof(camPos, 3.5f);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        u8* pVeh = (u8*)FUN_0024a2d0();
-        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle != NULL &&
+            (playerVehicle->m_vehType == 1 || playerVehicle->m_vehType == 2)) {
             camPos.z += 2.0f;
             if (camPos.z < 8.0f) {
                 camPos.z = 8.0f;
             }
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x06:
-        FUN_0037dda0(cam, FUN_0024a350(), 0x12, 2, 3);
+    case OBBE_ONSTRING:
+        TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
-    case 0x07: {
-        if (*(s32*)((u8*)FUN_0024a430() + 0x920) <= 0) {
+    case OBBE_COPCAR: {
+        if (FindPlayerPed()->m_nWantedLevel <= 0) {
             return 0;
         }
-        if (FUN_0024a2d0() == NULL) {
+        if (FindPlayerVehicle() == NULL) {
             return 0;
         }
-        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(this)) {
             return 0;
         }
-        CPool* pool = D_00487A98;
-        i = pool->m_nSize - 1;
+        CPool* pool = CPools::GetVehiclePool();
+        i = pool->GetSize() - 1;
         while (i != -1) {
-            CEntity* slot = NULL;
-            if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-                slot = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
-            }
-            if (slot != NULL && *(s32*)((u8*)slot + 0x354) == 0 &&
-                slot != (CEntity*)FUN_0024a2d0() &&
-                (*(u64*)((u8*)slot + 0x260) & (0x8000ULL << 25)) != 0 &&
-                slot->m_nEntityStatus == 3) {
-                FUN_0024a150(&playerPos);
-                f32 dx = slot->m_matrix.pos.x - playerPos.x;
-                FUN_0024a150(&playerPos);
-                f32 dy = slot->m_matrix.pos.y - playerPos.y;
+            CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
+            if (veh != NULL && veh->m_vehType == 0 &&
+                veh != FindPlayerVehicle() &&
+                veh->m_bIsLawEnforcer &&
+                veh->m_nEntityStatus == STATUS_PHYSICS) {
+                FindPlayerCoors(&playerPos);
+                f32 dx = veh->m_matrix.pos.x - playerPos.x;
+                FindPlayerCoors(&playerPos);
+                f32 dy = veh->m_matrix.pos.y - playerPos.y;
                 CVectorPad curPos;
-                FUN_0024a150(&curPos);
-                f32 ddx = curPos.x - slot->m_matrix.pos.x;
-                f32 ddy = curPos.y - slot->m_matrix.pos.y;
-                f32 ddz = curPos.z - slot->m_matrix.pos.z;
+                FindPlayerCoors(&curPos);
+                f32 ddx = curPos.x - veh->m_matrix.pos.x;
+                f32 ddy = curPos.y - veh->m_matrix.pos.y;
+                f32 ddz = curPos.z - veh->m_matrix.pos.z;
                 if (ddx * ddx + ddy * ddy + ddz * ddz < 30.0f) {
-                    CEntity* pVeh = (CEntity*)FUN_0024a2d0();
-                    if (dx * pVeh->m_matrix.up.x + dy * pVeh->m_matrix.up.y < 0.0f) {
-                        pVeh = (CEntity*)FUN_0024a2d0();
-                        if (slot->m_matrix.up.x * pVeh->m_matrix.up.x +
-                            slot->m_matrix.up.y * pVeh->m_matrix.up.y > 0.8f) {
-                            FUN_0037dda0(cam, slot, 0x12, 2, 3);
+                    CVehicle* playerVehicle = FindPlayerVehicle();
+                    if (dx * playerVehicle->m_matrix.up.x + dy * playerVehicle->m_matrix.up.y < 0.0f) {
+                        playerVehicle = FindPlayerVehicle();
+                        if (veh->m_matrix.up.x * playerVehicle->m_matrix.up.x +
+                            veh->m_matrix.up.y * playerVehicle->m_matrix.up.y > 0.8f) {
+                            TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
                             return 1;
                         }
                     }
@@ -1871,48 +1919,45 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         }
         return 0;
     }
-    case 0x08: {
-        if (*(s32*)((u8*)FUN_0024a430() + 0x920) <= 0) {
+    case OBBE_COPCAR_WHEEL: {
+        if (FindPlayerPed()->m_nWantedLevel <= 0) {
             return 0;
         }
-        if (FUN_0024a2d0() == NULL) {
+        if (FindPlayerVehicle() == NULL) {
             return 0;
         }
-        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(this)) {
             return 0;
         }
-        CPool* pool = D_00487A98;
-        i = pool->m_nSize - 1;
+        CPool* pool = CPools::GetVehiclePool();
+        i = pool->GetSize() - 1;
         CVectorPad offset(-1.4f, -2.3f, 0.3f);
         while (i != -1) {
-            CEntity* slot = NULL;
-            if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-                slot = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
-            }
-            if (slot != NULL && *(s32*)((u8*)slot + 0x354) == 0 &&
-                slot != (CEntity*)FUN_0024a2d0() &&
-                (*(u64*)((u8*)slot + 0x260) & (0x8000ULL << 25)) != 0) {
-                FUN_0024a150(&playerPos);
-                f32 dx = slot->m_matrix.pos.x - playerPos.x;
-                FUN_0024a150(&playerPos);
-                f32 dy = slot->m_matrix.pos.y - playerPos.y;
+            CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
+            if (veh != NULL && veh->m_vehType == 0 &&
+                veh != FindPlayerVehicle() &&
+                veh->m_bIsLawEnforcer) {
+                FindPlayerCoors(&playerPos);
+                f32 dx = veh->m_matrix.pos.x - playerPos.x;
+                FindPlayerCoors(&playerPos);
+                f32 dy = veh->m_matrix.pos.y - playerPos.y;
                 CVectorPad curPos;
-                FUN_0024a150(&curPos);
-                f32 ddx = curPos.x - slot->m_matrix.pos.x;
-                f32 ddy = curPos.y - slot->m_matrix.pos.y;
-                f32 ddz = curPos.z - slot->m_matrix.pos.z;
+                FindPlayerCoors(&curPos);
+                f32 ddx = curPos.x - veh->m_matrix.pos.x;
+                f32 ddy = curPos.y - veh->m_matrix.pos.y;
+                f32 ddz = curPos.z - veh->m_matrix.pos.z;
                 if (ddx * ddx + ddy * ddy + ddz * ddz < 30.0f) {
-                    CEntity* pVeh = (CEntity*)FUN_0024a2d0();
-                    if (dx * pVeh->m_matrix.up.x + dy * pVeh->m_matrix.up.y < 0.0f) {
-                        pVeh = (CEntity*)FUN_0024a2d0();
-                        if (slot->m_matrix.up.x * pVeh->m_matrix.up.x +
-                            slot->m_matrix.up.y * pVeh->m_matrix.up.y > 0.8f) {
-                            CVectorPad target = Multiply3x3(slot->m_matrix, offset);
-                            target.x += slot->m_matrix.pos.x;
-                            target.y += slot->m_matrix.pos.y;
-                            target.z += slot->m_matrix.pos.z;
-                            if (FUN_0018fc88(&slot->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) != 0) {
-                                FUN_0037dda0(cam, slot, 0xE, 2, 3);
+                    CVehicle* playerVehicle = FindPlayerVehicle();
+                    if (dx * playerVehicle->m_matrix.up.x + dy * playerVehicle->m_matrix.up.y < 0.0f) {
+                        playerVehicle = FindPlayerVehicle();
+                        if (veh->m_matrix.up.x * playerVehicle->m_matrix.up.x +
+                            veh->m_matrix.up.y * playerVehicle->m_matrix.up.y > 0.8f) {
+                            CVectorPad target = Multiply3x3(veh->m_matrix, offset);
+                            target.x += veh->m_matrix.pos.x;
+                            target.y += veh->m_matrix.pos.y;
+                            target.z += veh->m_matrix.pos.z;
+                            if (CWorld::GetIsLineOfSightClear(&veh->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) != 0) {
+                                TakeControl(veh, CCam::MODE_WHEELCAM, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
                                 return 1;
                             }
                         }
@@ -1923,10 +1968,10 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         }
         return 0;
     }
-    case 0x09: {
-        FUN_0024a150(&playerPos);
+    case OBBE_9: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 15.0f * playerSpeed.x;
         camPos.y += 15.0f * playerSpeed.y;
@@ -1934,17 +1979,15 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 2.0f;
         camPos.y += 1.0f;
         AdjustCamZGroundOrRoof(camPos, 0.5f);
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x0A: {
-        FUN_0024a150(&playerPos);
+    case OBBE_10: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 5.0f * playerSpeed.x;
         camPos.y += 5.0f * playerSpeed.y;
@@ -1952,21 +1995,19 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 2.0f;
         camPos.y += 1.0f;
         camPos.z += 0.5f;
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x0B: {
-        FUN_0024a150(&playerPos);
+    case OBBE_11: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 20.0f * playerSpeed.x;
         camPos.y += 20.0f * playerSpeed.y;
@@ -1974,21 +2015,19 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 2.0f;
         camPos.y += 1.0f;
         camPos.z += 20.0f;
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x0C: {
-        FUN_0024a150(&playerPos);
+    case OBBE_12: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 5.0f * playerSpeed.x;
         camPos.y += 5.0f * playerSpeed.y;
@@ -1996,71 +2035,69 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.x += 2.0f;
         camPos.y += 1.0f;
         camPos.z += 10.5f;
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x0D:
-        FUN_0037dda0(cam, FUN_0024a350(), 1, 2, 3);
+    case OBBE_13:
+        TakeControl(FindPlayerEntity(), CCam::MODE_TOPDOWN, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
-    case 0x0E: {
-        veh = (CEntity*)FUN_0024a2d0();
-        if (veh == NULL) {
+    case OBBE_14: {
+        CVehicle* vehicle = FindPlayerVehicle();
+        if (vehicle == NULL) {
             return 0;
         }
         CVectorPad offset(-1.4f, -2.3f, 0.3f);
-        CEntity* playerVeh = (CEntity*)FUN_0024a2d0();
-        CVectorPad target = Multiply3x3(playerVeh->m_matrix, offset);
-        playerVeh = (CEntity*)FUN_0024a2d0();
-        target.x += playerVeh->m_matrix.pos.x;
-        target.y += playerVeh->m_matrix.pos.y;
-        target.z += playerVeh->m_matrix.pos.z;
-        s32 type = *(s32*)((u8*)veh + 0x354);
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        CVectorPad target = Multiply3x3(playerVehicle->m_matrix, offset);
+        playerVehicle = FindPlayerVehicle();
+        target.x += playerVehicle->m_matrix.pos.x;
+        target.y += playerVehicle->m_matrix.pos.y;
+        target.z += playerVehicle->m_matrix.pos.z;
+        s32 type = vehicle->m_vehType;
         if (type != 1 && type != 2) {
-            if (FUN_0018fc88(&veh->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
+            if (CWorld::GetIsLineOfSightClear(&vehicle->m_matrix.pos, &target, 1, 0, 0, 0, 0, 0) == 0) {
                 return 0;
             }
         }
-        FUN_0037dda0(cam, veh, 0xE, 2, 3);
+        TakeControl(vehicle, CCam::MODE_WHEELCAM, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x0F: {
-        if (FUN_0024a2d0() == NULL) {
+    case OBBE_15: {
+        if (FindPlayerVehicle() == NULL) {
             return 0;
         }
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         camPos.x += 34.0f * playerSpeed.x;
         camPos.y += 34.0f * playerSpeed.y;
         camPos.z = playerSpeed.z * 34.0f + 0.5f;
-        u8* pVeh = (u8*)FUN_0024a2d0();
-        if (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle->m_vehType == 1 || playerVehicle->m_vehType == 2) {
             camPos.z += 1.0f;
         }
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos1, curPos2;
-        FUN_0024a150(&curPos1);
+        FindPlayerCoors(&curPos1);
         f32 dx = curPos1.x - camPos.x;
         f32 dy = curPos1.y - camPos.y;
         f32 dz = curPos1.z - camPos.z;
-        FUN_0024a150(&curPos2);
+        FindPlayerCoors(&curPos2);
         f32 dx2 = curPos2.x - camPos.x;
         f32 dy2 = curPos2.y - camPos.y;
         f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
         if (dist > 44.0f) {
-            CVectorPad* spd = FUN_0024a238();
+            CVectorPad* spd = FindPlayerSpeed();
             if (spd->x * dx2 + spd->y * dy2 > 0.0f) {
                 return 0;
             }
@@ -2068,32 +2105,30 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dist < 3.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x10: {
-        if (FUN_0024a2d0() == NULL) {
+    case OBBE_16: {
+        if (FindPlayerVehicle() == NULL) {
             return 0;
         }
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         RotateSpeed2D(playerSpeed, 1.0471976f);
         camPos.x += 30.0f * playerSpeed.x;
         camPos.y += 30.0f * playerSpeed.y;
         camPos.z = playerSpeed.z * 30.0f - 5.5f;
         AdjustCamZRoofOrWater(camPos, false);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
@@ -2101,38 +2136,36 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dist > 50.0f || dist < 3.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x11: {
-        if (FUN_0024a2d0() == NULL) {
+    case OBBE_17: {
+        if (FindPlayerVehicle() == NULL) {
             return 0;
         }
-        FUN_0024a150(&playerPos);
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         Normalise2D(playerSpeed);
         RotateSpeed2D(playerSpeed, 2.5307274f);
         camPos.x += 25.0f * playerSpeed.x;
         camPos.y += 25.0f * playerSpeed.y;
         camPos.z = playerSpeed.z * 25.0f - 1.0f;
         AdjustCamZRoofOrWater(camPos, false);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
         f32 dist = sqrtf_ps2(dx * dx + dy * dy + dz * dz);
         if (dist > 50.0f) {
-            CVectorPad* spd = FUN_0024a238();
+            CVectorPad* spd = FindPlayerSpeed();
             if (spd->x * dx + spd->y * dy > 0.0f) {
                 return 0;
             }
@@ -2140,34 +2173,33 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dist < 2.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x12: {
-        FUN_0024a150(&playerPos);
+    case OBBE_18: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        u8* pVeh = (u8*)FUN_0024a2d0();
-        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle != NULL &&
+            (playerVehicle->m_vehType == 1 || playerVehicle->m_vehType == 2)) {
             camPos.z += 23.0f;
         } else {
             camPos.z -= 23.0f;
         }
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         RotateSpeed2D(playerSpeed, 2.5307274f);
         camPos.x += 15.0f * playerSpeed.x;
         camPos.y += 15.0f * playerSpeed.y;
         camPos.z += 15.0f * playerSpeed.z;
         AdjustCamZRoofOrWater(camPos, true);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
@@ -2175,34 +2207,33 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dist > 57.0f || dist < 1.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x13: {
-        FUN_0024a150(&playerPos);
+    case OBBE_19: {
+        FindPlayerCoors(&playerPos);
         camPos = playerPos;
-        u8* pVeh = (u8*)FUN_0024a2d0();
-        if (pVeh != NULL && (*(s32*)(pVeh + 0x354) == 1 || *(s32*)(pVeh + 0x354) == 2)) {
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle != NULL &&
+            (playerVehicle->m_vehType == 1 || playerVehicle->m_vehType == 2)) {
             camPos.z += 4.0f;
         } else {
             camPos.z -= 1.0f;
         }
-        playerSpeed = *FUN_0024a238();
+        playerSpeed = *FindPlayerSpeed();
         RotateSpeed2D(playerSpeed, 0.4886922f);
         camPos.x += 12.5f * playerSpeed.x;
         camPos.y += 12.5f * playerSpeed.y;
         camPos.z += 12.5f * playerSpeed.z;
         AdjustCamZRoofOrWater(camPos, true);
-        FUN_0024a150(&playerPos);
-        if (FUN_0018fc88(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
+        FindPlayerCoors(&playerPos);
+        if (CWorld::GetIsLineOfSightClear(&playerPos, &camPos, 1, 0, 0, 0, 0, 0) == 0) {
             return 0;
         }
         CVectorPad curPos;
-        FUN_0024a150(&curPos);
+        FindPlayerCoors(&curPos);
         f32 dx = curPos.x - camPos.x;
         f32 dy = curPos.y - camPos.y;
         f32 dz = curPos.z - camPos.z;
@@ -2210,56 +2241,56 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (dist > 36.0f || dist < 2.0f) {
             return 0;
         }
-        zeroVec.x = 0.0f;
-        zeroVec.y = 0.0f;
-        zeroVec.z = 0.0f;
-        FUN_0037c3a8(cam, &camPos.x, &zeroVec.x);
-        FUN_0037dda0(cam, FUN_0024a350(), 0xF, 2, 3);
+        zeroVec = CVectorPad(0.0f, 0.0f, 0.0f);
+        SetCamPositionForFixedMode(camPos, zeroVec);
+        TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     }
-    case 0x14:
-        if (FUN_00383028(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+    case OBBE_20:
+        if (CheckObbeCam20(&Cams[ActiveCam]) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x30, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x15:
-        if (FUN_00383ca8(cam + (u32)cam[0x50] * 0x270 + 0x70, 1) == 0) {
+        TakeControl(FindPlayerEntity(), 0x30, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_21:
+        if (CheckObbeCam21(&Cams[ActiveCam], 1) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x31, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x16:
-        if (FUN_003846c8(cam + (u32)cam[0x50] * 0x270 + 0x70, 1) == 0) {
+        TakeControl(FindPlayerEntity(), 0x31, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_22:
+        if (CheckObbeCam22(&Cams[ActiveCam], 1) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x32, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x1A:
-        if (FUN_00385b10(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+        TakeControl(FindPlayerEntity(), 0x32, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_26:
+        if (CheckObbeCam26(&Cams[ActiveCam]) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x36, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x1B:
-        if (FUN_003861d8(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+        TakeControl(FindPlayerEntity(), 0x36, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_27:
+        if (CheckObbeCam27(&Cams[ActiveCam]) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x37, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x1C:
-        if (FUN_003868c0(cam + (u32)cam[0x50] * 0x270 + 0x70) == 0) {
+        TakeControl(FindPlayerEntity(), 0x37, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_28:
+        if (CheckObbeCam28(&Cams[ActiveCam]) == 0) {
             return 0;
         }
-        FUN_0037dda0(cam, FUN_0024a350(), 0x38, 2, 3);
-        return FUN_0037e198() == 0;
-    case 0x1D:
-        FUN_0037dda0(cam, FUN_0024a350(), 0x12, 2, 3);
+        TakeControl(FindPlayerEntity(), 0x38, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
+        return IsCameraUnderwater() == 0;
+    case OBBE_ONSTRING_HELI:
+        TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, CAM_SWITCH_JUMP_CUT, CAMCONTROL_OBBE);
         return 1;
     default:
         return 0;
     }
 }
+
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037e210);
 

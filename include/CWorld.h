@@ -43,6 +43,8 @@ public:
                                   s32 ignoreCameraObjects) __asm__("FUN_001908c0");
     static s32 FindObjectsKindaColliding(const CVectorPad* pos, f32 radius, s32 check2DOnly, s16* nCollidingEntities, s32 maxEntities, CEntity** entities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
     static s32 ProcessVerticalLine(f32 z, const CVectorPad* pos, CColPoint* outColPoint, CEntity** outEntity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) __asm__("FUN_001921a0");
+    static f32 FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_001967f8");
+    static f32 FindRoofZFor3DCoord(f32 x, f32 y, f32 z, s32* found) __asm__("FUN_00196898");
 };
 
 #endif /* CWORLD_H */

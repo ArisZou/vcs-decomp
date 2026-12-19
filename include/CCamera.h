@@ -376,6 +376,8 @@ struct CCamera {
     void SetZoomValueFollowPedScript(s16 dist) __asm__("FUN_0037c898");
     void SetZoomValueCamStringScript(s16 dist) __asm__("FUN_0037c8e8");
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
+    s32 TryToStartNewCamMode(s32 obbeMode) __asm__("FUN_0037e210");
+    void SetCamPositionForFixedMode(const CVectorPad& pos, const CVectorPad& up) __asm__("FUN_0037c3a8");
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
     void TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) __asm__("FUN_0037dda0");
