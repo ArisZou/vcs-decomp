@@ -65,6 +65,12 @@ extern "C" {
     void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290c98");
     void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290e88");
     void SpawnObjectDamageEffect1(CVectorPad* pos, s32 owner, f32 speed) __asm__("FUN_00291250");
+    void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_002912b8");
+    void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00291548");
+    void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00291a88");
+    void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_002917d8");
+    void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) __asm__("FUN_00291c78");
+    void SpawnObjectDamageEffect8(CVectorPad* pos) __asm__("FUN_00291ed0");
 
     void* FUN_00377460(void* cam);
     f32 FUN_0044a648(f32 y, f32 x);
@@ -1393,135 +1399,164 @@ void SpawnObjectDamageEffect1(CVectorPad* pos, s32 owner, f32 speed) {
     FUN_00154c38(0x54, pos, owner);
 }
 
-extern "C" void FUN_002912b8(f32 speed, void* pos, s32 unk) {
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect2(f32 speed, CVectorPad* pos, s32 owner) {
     CVector dir;
-    u32 col;
-    f32 s = speed * 0.0002f;
-    f32 minXY = -0.35f;
-    f32 minSize = 0.02f;
+    const f32 forwardSpeed = speed * 0.0002f;
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minSize = 0.02f;
+    const f32 maxSize = 0.2f;
 
     for (s32 i = 44; i >= 0; i--) {
-        f32 rangeXY = 0.35f - minXY;
+        const f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = s + FUN_004080b8() * 0.15f + 0.1f;
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+
+        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
-        u8 flags = D_00487ABC & 3;
-        f32 sz = minSize + (0.2f - minSize) * FUN_004080b8();
-        f32 shade = FUN_004080b8() * 0.5f + 0.5f;
-        u32 c = (u32)(s32)(shade * 128.0f) & 0xFF;
-        col = c | (c << 8) | (c << 16) | 0xFF000000;
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, &col, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        const u8 flags = D_00487ABC & 3;
+
+        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
+        const f32 shade = FUN_004080b8() * 0.5f + 0.5f;
+        const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
+        u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
     }
-    FUN_00154c38(0x51, pos, unk);
+    FUN_00154c38(0x51, pos, owner);
 }
 
-extern "C" void FUN_00291548(f32 speed, void* pos, s32 unk) {
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect3(f32 speed, CVectorPad* pos, s32 owner) {
     CVector dir;
-    u32 col;
-    f32 s = speed * 0.0002f;
-    f32 minXY = -0.35f;
-    f32 minSize = 0.01f;
+    const f32 forwardSpeed = speed * 0.0002f;
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minSize = 0.01f;
+    const f32 maxSize = 0.04f;
 
     for (s32 i = 19; i >= 0; i--) {
-        f32 rangeXY = 0.35f - minXY;
+        const f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
-        dir.z = s + FUN_004080b8() * 0.15f + 0.1f;
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+
+        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
-        u8 flags = D_00487ABC & 3;
-        f32 sz = minSize + (0.04f - minSize) * FUN_004080b8();
-        f32 shade = FUN_004080b8() * 0.5f + 0.5f;
-        u32 c = (u32)(s32)(shade * 128.0f) & 0xFF;
-        col = c | (c << 8) | (c << 16) | 0xFF000000;
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, &col, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        const u8 flags = D_00487ABC & 3;
+
+        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
+        const f32 shade = FUN_004080b8() * 0.5f + 0.5f;
+        const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
+        u32 color = channel | (channel << 8) | (channel << 16) | 0xFF000000;
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, &color, rotation, 0, flags);
     }
-    FUN_00154c38(0x51, pos, unk);
+    FUN_00154c38(0x51, pos, owner);
 }
 
-extern "C" void FUN_002917d8(f32 speed, void* pos, s32 unk) {
-    u32 col[2];
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect5(f32 speed, CVectorPad* pos, s32 owner) {
+    union EffectColorSet {
+        u64 packed[2];
+        u32 colors[4];
+    } secondaryColors;
+    u32 primaryColors[2];
     CVector dir;
-    u64 col2[2];
-    CVector dir2;
-    col[0] = D_004B17A0[0];
-    col[1] = D_004B17A0[1];
-    f32 s = speed * 0.0002f;
-    f32 minSize = 0.02f;
-    f32 half = 0.5f;
+    CVector secondaryDir;
+
+    primaryColors[0] = D_004B17A0[0];
+    primaryColors[1] = D_004B17A0[1];
+    const f32 forwardSpeed = speed * 0.0002f;
+    const f32 minSize = 0.02f;
+    const f32 maxSize = 0.2f;
+    const f32 half = 0.5f;
 
     for (s32 i = 0; i < 16; i++) {
         dir.x = FUN_004080b8() * 0.7f - 0.35f;
         dir.y = FUN_004080b8() * 0.7f - 0.35f;
-        dir.z = s + FUN_004080b8() * 0.15f + 0.1f;
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
-        s32 rot = (s32)(((u64)r << 1) >> 32) - 40;
+        dir.z = forwardSpeed + FUN_004080b8() * 0.15f + 0.1f;
+
+        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
-        u8 flags = D_00487ABC & 3;
-        f32 sz = minSize + (0.2f - minSize) * FUN_004080b8();
-        u32* c = &col[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, c, rot, 0, flags);
+        const u8 flags = D_00487ABC & 3;
+
+        const f32 size = minSize + (maxSize - minSize) * FUN_004080b8();
+        u32* color = &primaryColors[(D_00487ABC & 1) == 0 ? 1 : 0];
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
+
         if (i % 7 == 0) {
-            col2[0] = D_004B17A8[0];
-            col2[1] = D_004B17A8[1];
-            dir2.x = dir.x * half;
-            dir2.y = dir.y * half;
-            dir2.z = dir.z * half;
-            FUN_001e9078(0.1f, 9, pos, &dir2, 0, (u32*)col2 + (D_00487ABC & 3), rot, 0, 1);
+            secondaryColors.packed[0] = D_004B17A8[0];
+            secondaryColors.packed[1] = D_004B17A8[1];
+            secondaryDir.x = dir.x * half;
+            secondaryDir.y = dir.y * half;
+            secondaryDir.z = dir.z * half;
+            FUN_001e9078(0.1f, 9, pos, &secondaryDir, 0,
+                         &secondaryColors.colors[D_00487ABC & 3], rotation, 0, 1);
         }
     }
-    FUN_00154c38(0x53, pos, unk);
+    FUN_00154c38(0x53, pos, owner);
 }
 
-extern "C" void FUN_00291a88(f32 speed, void* pos, s32 unk) {
-    u32 col[2];
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect4(f32 speed, CVectorPad* pos, s32 owner) {
+    u32 colors[2];
     CVector dir;
-    f32 minXY = -0.35f;
-    f32 maxXY = 0.35f;
-    f32 minZ = 0.1f;
-    f32 maxSize = 0.2f;
-    col[0] = D_004B1798[0];
-    col[1] = D_004B1798[1];
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minZ = 0.1f;
+    const f32 minSize = 0.02f;
+    const f32 maxSize = 0.2f;
+
+    colors[0] = D_004B1798[0];
+    colors[1] = D_004B1798[1];
 
     for (s32 i = 31; i >= 0; i--) {
-        f32 rangeXY = maxXY - minXY;
+        const f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+
+        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
-        u8 flags = D_00487ABC & 3;
-        f32 sz = (maxSize - 0.02f) * FUN_004080b8() + 0.02f;
-        u32* c = &col[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, c, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        const u8 flags = D_00487ABC & 3;
+
+        const f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
-    FUN_00154c38(0x53, pos, unk);
+    FUN_00154c38(0x53, pos, owner);
 }
 
-extern "C" void FUN_00291c78(void* pos, s32 unk) {
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) {
     CVector dir;
-    u32 col;
-    f32 minXY = -0.005f;
-    f32 maxXY = 0.005f;
-    f32 minZ = -0.01f;
+    const f32 minXY = -0.005f;
+    const f32 maxXY = 0.005f;
+    const f32 minZ = -0.01f;
 
     for (s32 i = 4; i >= 0; i--) {
-        f32 rangeXY = maxXY - minXY;
+        const f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
         dir.z = minZ + -minZ * FUN_004080b8();
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+
+        const s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
+        const s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
         D_00487ABC++;
-        u8 flags = D_00487ABC & 3;
-        FUN_004080b8();
-        f32 shade = FUN_004080b8() * 0.25f + 0.5f;
-        u32 c = (u32)(s32)(shade * 128.0f) & 0xFF;
-        col = c | (c << 8) | (c << 16) | 0x80000000;
-        FUN_001e9078(0.1f, 0x16, pos, &dir, 0, &col, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        const u8 flags = D_00487ABC & 3;
+
+        FUN_004080b8(); // Consume one random value to keep the sequence aligned.
+        const f32 shade = FUN_004080b8() * 0.25f + 0.5f;
+        const u32 channel = (u32)(s32)(shade * 128.0f) & 0xFF;
+        u32 color = channel | (channel << 8) | (channel << 16) | 0x80000000;
+        FUN_001e9078(0.1f, 0x16, pos, &dir, 0, &color, rotation, 0, flags);
     }
-    FUN_00154c38(0x28, pos, unk);
+    FUN_00154c38(0x28, pos, owner);
 }
 #else
 __asm__(".balign 8\n");
@@ -1545,7 +1580,8 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291c78);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00291ed0(CVectorPad* pos) {
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect8(CVectorPad* pos) {
     CVectorPad dir;
     dir.x = D_006F44D0.m_matrix.pos.x - pos->x;
     dir.y = D_006F44D0.m_matrix.pos.y - pos->y;
