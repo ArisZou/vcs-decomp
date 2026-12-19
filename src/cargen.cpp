@@ -7,6 +7,11 @@
 #include "CBike.h"
 #include "CPlayerInfo.h"
 
+enum {
+    ANIM_STD_VAN_OPEN_DOOR_REAR_LHS = 0xAE,
+    ANIM_STD_VAN_OPEN_DOOR_REAR_RHS = 0xB2,
+};
+
 extern "C" {
     extern u32 D_004CD104;
     extern s32 D_004CD618;
@@ -618,8 +623,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5240);
 #endif
 
+#ifdef NON_MATCHING
+s64 FUN_003d5298(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (D_0050DEF8[1] == 0)
+        veh->m_nAutomobileFlags &= ~0x800000000000ULL;
+    else
+        veh->m_nAutomobileFlags |= 0x800000000000ULL;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5298);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5328);
@@ -940,8 +957,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7540);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7798);
 
+#ifdef NON_MATCHING
+s64 FUN_003d7830(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    veh->ProcessOpenDoor(CAR_DOOR_RR, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS, 1.0f);
+    veh->ProcessOpenDoor(CAR_DOOR_LR, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS, 1.0f);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7830);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d78c0);
@@ -1388,13 +1415,14 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", func_003DA470);
 
 struct CNavGrid {
-    u8 m_pad00[0x187];
-    u8 m_nGridSize; // 0x187
+    u32 m_aNodeLinkBits[0x61]; // 0x000..0x183
+    u8 m_pad184[3];            // 0x184..0x186
+    u8 m_nGridSize;            // 0x187
 };
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_003da480(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
+extern "C" s32 FUN_003da480(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
     s32 gridSize = grid->m_nGridSize;
     s32 row = (s32)node / gridSize + D_004BE560[direction][0];
     s32 col = (s32)node % gridSize + D_004BE560[direction][1];
@@ -1413,8 +1441,18 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da480);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da510);
 
+#ifdef NON_MATCHING
+s32 FUN_003da5e8(CNavGrid* grid, s16 node, s32 direction, s16* neighbor) {
+    if (FUN_003da480(grid, node, direction, neighbor) == 0)
+        return 0;
+    u32 bits = grid->m_aNodeLinkBits[node / 3];
+    bits = (bits >> ((node % 3) * 10)) & 0xFF;
+    return (bits >> direction) & 1;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da5e8);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003da678);
@@ -1504,11 +1542,33 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dba28);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbaa0);
 
+#ifdef NON_MATCHING
+s64 FUN_003dbb60(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] == 0)
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = false;
+    else
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bJustify = true;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbb60);
+#endif
 
+#ifdef NON_MATCHING
+s64 FUN_003dbbf0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] == 0)
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = false;
+    else
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bCentered = true;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbbf0);
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -1525,11 +1585,33 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbc80);
 #endif
 
+#ifdef NON_MATCHING
+s64 FUN_003dbd08(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] == 0)
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = false;
+    else
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bBackground = true;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd08);
+#endif
 
+#ifdef NON_MATCHING
+s64 FUN_003dbd98(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] == 0)
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = false;
+    else
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bTextProportional = true;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd98);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbe28);
@@ -1546,8 +1628,19 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc160);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc1f0);
 
+#ifdef NON_MATCHING
+s64 FUN_003dc280(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    if (D_0050DEF8[0] == 0)
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = false;
+    else
+        ((intro_text_line*)D_0050D010)[D_004CD3F8].m_bRightJustify = true;
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc280);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc310);

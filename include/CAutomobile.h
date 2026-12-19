@@ -543,6 +543,9 @@ public:
     inline void OpenDoor(s32 component, s32 door, f32 openRatio) {
         ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x88 / 4])(this, component, door, openRatio);
     }
+    inline void ProcessOpenDoor(s32 component, s32 anim, f32 time) {
+        ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x8C / 4])(this, component, anim, time);
+    }
     inline s32 IsDoorReady(s32 door) {
         return ((s32 (*)(CAutomobile*, s32))((void**)m_vtable)[0x90 / 4])(this, door);
     }
