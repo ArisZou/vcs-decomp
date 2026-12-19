@@ -253,11 +253,12 @@ extern "C" {
     void FUN_003562c0(CPhysical*, const CVectorPad*);
     s32 FUN_00130280(f32, f32, f32);
     s32 FUN_00346898(CVehicle*, s32);
+    s32 FUN_003efd00(CVehicle*);
     void FUN_00154468(CVehicle*, s32);
     u8* FUN_0030b280(u8*, s32, s32);
     CVectorPad FUN_00266bc0(CCarPathLink* link);
     void FUN_00266cf0(CCarPathLink* link, s8* outX, s8* outY);
-    CVectorPad FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg);
+    CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg);
     void FUN_003f1b80(CVehicle* bike, CVectorPad* out, CVectorPad* doorOffset, CVectorPad* doorPos);
     void FUN_0030c388(u8*, PowerUpCommand*);
     void FUN_0030be60(void*, void*, UnkPowerUpB418*, u8);
@@ -505,7 +506,120 @@ extern "C" CVectorPad FUN_003095d8(CVehicle* pVehicle, s32 component, f32 seatPo
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003095d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CVectorPad* FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg) {
+    CVehicleModelInfo* modelInfo = (veh->m_nModelIndex < CModelInfo::ms_numModelInfos)
+        ? (CVehicleModelInfo*)CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]
+        : NULL;
+
+    if (veh->m_vehType == 6) {
+        CVectorPad doorPos = modelInfo->GetFrontSeatPosn();
+        if (pPed != NULL) {
+            FUN_00214ad0(pPed, &doorPos);
+        }
+
+        CVectorPad localPos;
+        if (component == CAR_WINDSCREEN) {
+            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, 5, 0xC4);
+            localPos.x = doorPos.x + pAnimOffset[0];
+            localPos.y = doorPos.y + pAnimOffset[1];
+            localPos.z = doorPos.z + pAnimOffset[2];
+            localPos.pad = pAnimOffset[3];
+        } else {
+            s32 animType = ((s32 (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
+            s32 animId = FUN_00346898(veh, 1);
+            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, animType, animId);
+            CVectorPad doorOffset;
+            doorOffset.x = pAnimOffset[0];
+            doorOffset.y = pAnimOffset[1];
+            doorOffset.z = pAnimOffset[2];
+            doorOffset.pad = pAnimOffset[3];
+            doorOffset.x += seatPosMult * ((tHandlingData*)veh->m_pHandlingData)->m_fSeatOffsetDistance;
+            if (component == CAR_DOOR_LR || component == CAR_DOOR_RR) {
+                doorPos = modelInfo->m_positions[5];
+            }
+            if (component == CAR_DOOR_LF || component == CAR_DOOR_LR) {
+                doorOffset.x = -doorOffset.x;
+            }
+            localPos.x = doorPos.x + doorOffset.x;
+            localPos.y = doorPos.y + doorOffset.y;
+            localPos.z = doorPos.z + doorOffset.z;
+            localPos.pad = doorPos.pad;
+        }
+
+        if (arg != 0) {
+            *out = localPos;
+            return out;
+        }
+        CVectorPad result = veh->m_matrix * localPos;
+        result.pad = localPos.pad;
+        *out = result;
+        return out;
+    }
+
+    f32 seatOffset = seatPosMult;
+    s32 group = 0;
+    s32 animId = 0;
+    bool bVanRearDoor = false;
+    if (veh->m_bIsVan && (component == CAR_DOOR_LR || component == CAR_DOOR_RR)) {
+        group = 1;
+        animId = 0xAF;
+        seatOffset = 0.0f;
+        bVanRearDoor = true;
+    }
+    if (!bVanRearDoor) {
+        seatOffset = seatPosMult * ((tHandlingData*)veh->m_pHandlingData)->m_fSeatOffsetDistance;
+        group = 0;
+        if (veh->m_bLowVehicle) {
+            animId = 0x48;
+        } else if (FUN_003efd00(veh) != 0) {
+            animId = 0x4E;
+        } else {
+            animId = 0x47;
+        }
+    }
+
+    f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, group, animId);
+    CVectorPad doorOffset;
+    doorOffset.x = pAnimOffset[0];
+    doorOffset.y = pAnimOffset[1];
+    doorOffset.z = pAnimOffset[2];
+    doorOffset.pad = pAnimOffset[3];
+
+    CVectorPad doorPos;
+    if (component == CAR_DOOR_RR) {
+        doorPos = modelInfo->m_positions[5];
+        doorPos.x = doorPos.x + seatOffset;
+        doorOffset.x = -doorOffset.x;
+    } else if (component == CAR_DOOR_LF) {
+        doorPos = modelInfo->GetFrontSeatPosn();
+        doorPos.x = -(doorPos.x + seatOffset);
+    } else if (component == CAR_DOOR_RF) {
+        doorPos = modelInfo->GetFrontSeatPosn();
+        doorPos.x = doorPos.x + seatOffset;
+        doorOffset.x = -doorOffset.x;
+    } else if (component == CAR_DOOR_LR) {
+        doorPos = modelInfo->m_positions[5];
+        doorPos.x = -(doorPos.x + seatOffset);
+    } else {
+        doorPos = modelInfo->GetFrontSeatPosn();
+        doorOffset.x = 0.0f;
+        doorOffset.y = 0.0f;
+        doorOffset.z = 0.0f;
+    }
+
+    CVectorPad result;
+    result.x = doorPos.x - doorOffset.x;
+    result.y = doorPos.y - doorOffset.y;
+    result.z = doorPos.z - doorOffset.z;
+    result.pad = doorPos.pad;
+    *out = result;
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00309ae0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
