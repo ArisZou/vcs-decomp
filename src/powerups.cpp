@@ -222,6 +222,8 @@ extern "C" {
     void FUN_00180f70(s32, s32);
     void* FUN_00471818(void*, s32);
     void* FUN_00471788(void*, s32);
+    void FUN_00195d30(f32, f32, f32, f32, const CBox*, const CMatrix*, const CVectorPad*,
+                      s16*, s32, CEntity**, s32, s32, s32, s32, s32);
     CEntity* FUN_00132198(CObject*, CEntity*, CVector*, s32);
     void* FUN_002bd148(s32);
     UnkPowerUpB2D0* FUN_0030b2d0(void*, void*, f32, f32);
@@ -2088,7 +2090,118 @@ extern "C" s32 FUN_0030d8f8(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d8f8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030dad8(CRunningScript* script) {
+    CObjectPlaceable placeable;
+    placeable.m_pMatrix = NULL;
+    placeable.m_nFlags &= ~1ULL;
+
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 4, D_0050DEF8);
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+
+    f32 heading = obj->m_matrix.up.Heading() * 57.295776f;
+    if (heading < 0.0f) {
+        heading += 360.0f;
+    }
+
+    f32 targetHeading = D_0050DEFC;
+    f32 step = *(f32*)((u8*)&D_0050DEFC + 4);
+    s32 checkCollision = D_0050DEF8[3];
+    bool flag = true;
+
+    if (heading != targetHeading) {
+        f32 clockwise = targetHeading - heading;
+        f32 counterClockwise = heading - targetHeading;
+        if (clockwise < 0.0f) {
+            clockwise += 360.0f;
+        }
+        if (counterClockwise < 0.0f) {
+            counterClockwise += 360.0f;
+        }
+
+        f32 newHeading = targetHeading;
+        if (clockwise < counterClockwise) {
+            if (step <= clockwise) {
+                newHeading = heading + step;
+            }
+        } else if (step <= counterClockwise) {
+            newHeading = heading - step;
+        }
+
+        bool blocked = false;
+        if (checkCollision != 0) {
+            CVectorPad pos = obj->m_matrix.pos;
+            placeable.m_matrix.SetRotateZ(newHeading * 0.017453294f);
+            placeable.m_matrix.pos.x += pos.x;
+            placeable.m_matrix.pos.y += pos.y;
+            placeable.m_matrix.pos.z += pos.z;
+
+            CColModel* colModel =
+                CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel();
+            CBox box = colModel->m_boundBox;
+
+            CVectorPad corners[4];
+            corners[0].x = box.m_vecMin.x;
+            corners[0].y = box.m_vecMin.y;
+            corners[0].z = box.m_vecMin.z;
+            corners[1].x = box.m_vecMax.x;
+            corners[1].y = box.m_vecMin.y;
+            corners[1].z = box.m_vecMax.z;
+            corners[2].x = box.m_vecMax.x;
+            corners[2].y = box.m_vecMax.y;
+            corners[2].z = box.m_vecMin.z;
+            corners[3].x = box.m_vecMin.x;
+            corners[3].y = box.m_vecMax.y;
+            corners[3].z = box.m_vecMax.z;
+
+            CVectorPad p0 = placeable.m_matrix * corners[0];
+            CVectorPad p1 = placeable.m_matrix * corners[1];
+            CVectorPad p2 = placeable.m_matrix * corners[2];
+            CVectorPad p3 = placeable.m_matrix * corners[3];
+
+            f32 minX = p0.x;
+            if (p1.x < minX) minX = p1.x;
+            if (p2.x < minX) minX = p2.x;
+            if (p3.x < minX) minX = p3.x;
+            f32 maxX = p0.x;
+            if (p1.x > maxX) maxX = p1.x;
+            if (p2.x > maxX) maxX = p2.x;
+            if (p3.x > maxX) maxX = p3.x;
+            f32 minY = p0.y;
+            if (p1.y < minY) minY = p1.y;
+            if (p2.y < minY) minY = p2.y;
+            if (p3.y < minY) minY = p3.y;
+            f32 maxY = p0.y;
+            if (p1.y > maxY) maxY = p1.y;
+            if (p2.y > maxY) maxY = p2.y;
+            if (p3.y > maxY) maxY = p3.y;
+
+            s16 count = 0;
+            FUN_00195d30(minX, minY, maxX, maxY, &colModel->m_boundBox,
+                         &placeable.m_matrix, &pos, &count, 2, NULL, 0, 1, 1, 0, 0);
+            if (count >= 1) {
+                blocked = true;
+            }
+        }
+
+        if (!blocked) {
+            obj->SetHeading(newHeading * 0.017453294f);
+            obj->UpdateRW();
+            obj->UpdateRwFrame();
+            flag = (newHeading == targetHeading);
+        }
+    }
+
+    if (script->m_bNotFlag != 0) {
+        flag = !flag;
+    }
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030dad8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030e2d0);
 
