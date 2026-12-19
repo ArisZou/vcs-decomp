@@ -232,6 +232,13 @@ struct CAutoPilotPathNode {
     u8 m_pad05;                     // 0x05
 };
 
+enum eCarTempAction {
+    TEMPACT_NONE = 0,
+    TEMPACT_WAIT = 1,
+    TEMPACT_REVERSE = 2,
+    TEMPACT_GOFORWARD = 8,
+};
+
 struct CAutoPilot {
     u8 m_pad00[0x20];               // 0x00..0x1F (0x180..0x19F)
     CAutoPilotPathNode m_aPathNodeInfo[3]; // 0x20..0x31 (0x1A0..0x1B1)

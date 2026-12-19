@@ -217,7 +217,7 @@ struct CPlayerPedData {
     void* m_pListHead;                  // 0x1774..0x1777
     u8 m_pad1778[0x58];                 // 0x1778..0x17CF
     CPlayerPedDataSlot m_aSlots[6];     // 0x17D0..0x188F
-    s32 m_anField1890[6];               // 0x1890..0x18A7
+    CPed* m_apMeleeList[6];             // 0x1890..0x18A7
     u8 m_pad18A8[8];                    // 0x18A8..0x18AF
 };
 
@@ -706,13 +706,15 @@ public:
             u64 m_nPadCC8_42 : 1;
             u64 m_bAdrenalineActive : 1; // 0xCC8 bit 43
             u64 m_bCanBeDamaged : 1; // 0xCC8 bit 44
-            u64 m_nPadCC8_45_47 : 3;
+            u64 m_bNoAttackPointAvailable : 1; // 0xCC8 bit 45
+            u64 m_nPadCC8_46_47 : 2;
             u64 m_bHasWeaponLockOn : 1; // 0xCC8 bit 48
             u64 m_nPadCC8_49_50 : 2;
             u64 m_bFreeAimActive : 1; // 0xCC8 bit 51
             u64 m_nPadCC8_52 : 1;
             u64 m_bForceFreeAim : 1; // 0xCC8 bit 53
-            u64 m_nPadCC8_54_63 : 10;
+            u64 m_bAttackPointsUpdated : 1; // 0xCC8 bit 54
+            u64 m_nPadCC8_55_63 : 9;
         };
         u8 m_aPlayerFlagBytes[8];
     };
@@ -754,6 +756,10 @@ public:
         return ((CPedHostInfo* (*)(CPed*))((void**)m_vtable)[28])(this);
     }
 
+    inline void FlagToDestroyWhenNextProcessed() {
+        ((void (*)(CPed*))((void**)m_vtable)[0x54 / 4])(this);
+    }
+
     inline void SetWeaponLockOnTarget(CEntity* target) {
         ((void (*)(CPed*, CEntity*))((void**)m_vtable)[31])(this, target);
     }
@@ -787,6 +793,8 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
+    void RestorePreviousState() __asm__("FUN_00392f10");
+    void SetFindPathAndFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
     void ClearWeapons() __asm__("FUN_00200440");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
@@ -852,6 +860,12 @@ public:
     void MakeChangesForNewWeapon(s32 weaponType) __asm__("FUN_002376e0");
     void ProcessAnimGroups() __asm__("FUN_00237818");
     void DrawNearbyPedMarkers() __asm__("FUN_00237a00");
+    void RunningLand(CPad* pad) __asm__("FUN_00237ab8");
+    void KeepAreaAroundPlayerClear() __asm__("FUN_00237c30");
+    void FindNewAttackPoints() __asm__("FUN_00238078");
+    void UpdateMeleeAttackers() __asm__("FUN_00238bb0");
+    void GetMeleeAttackCoords(CVectorPad& coords, s8 dir, f32 dist) __asm__("FUN_00238eb8");
+    void RemovePedFromMeleeList(CPed* ped) __asm__("FUN_00238ff0");
 };
 
 #endif /* CPED_H */

@@ -12,6 +12,9 @@
 #include "CTimer.h"
 #include "CAnimManager.h"
 #include "CPool.h"
+#include "CPathFind.h"
+#include "CRect.h"
+#include "CWorld.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -85,7 +88,7 @@ extern "C" {
     void* FUN_002ed8e8(void* ptr);
     void FUN_00238078(void* ped);
     void FUN_00238bb0(void* ped);
-    void* FUN_00197908(f32 r, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    void* FUN_00197908(f32 r, const CVectorPad* pos, CEntity* ignore, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     void FUN_001ad5e0(f32 alpha, void* ptr);
     void FUN_001f4bf0(void* ped);
     void FUN_00239040(void* ped);
@@ -272,25 +275,24 @@ extern "C" {
     void FUN_003aac80(void* wanted);
     s32 FUN_001ef4c0(void* ped, void* nearPed, s32 unk);
     void FUN_0018ec48(void* dst, void* src);
-    void FUN_00212d20(void);
+    void FinishJumpCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("func_00212D20");
     void FUN_001eeeb8(void* ped);
     s32 FUN_003c4318(void* ped, void* target);
     void FUN_00205c20(void* ped, void* attacker, s32 time);
     void FUN_00218750(void* ped);
     void FUN_003021c0(void* ped);
     void FUN_003bc778(void* ped);
-    void FUN_00194858(f32 r, void* pos, s32 a, s16* outCount, s32 max, s32* outArr, s32 b, s32 c, s32 d);
+    void FUN_00194858(f32 r, const CVectorPad* pos, s32 a, s16* outCount, s32 max, CEntity** outArr, s32 b, s32 c, s32 d);
     void FUN_00433378(void* veh);
-    extern u8 D_00487490[];
     extern s32 D_00489F8C;
 
-    void FUN_002bf1a8(void* vec);
-    void FUN_00406ef8(void* pos, s32 unk);
-    s32 FUN_00406e18(f32 z, void* pos, s64 a, s32 b);
-    s32 FUN_00268e98(f32 r, void* pathFind, void* pos, s32 a, s32 max, void* outArr, s32 b, s32 c, s32 d);
+    void FUN_002bf1a8(CRect* rect);
+    void FUN_00406ef8(CVectorPad* pos, s32 unk);
+    s32 FUN_00406e18(f32 z, CVectorPad* pos, s64 a, s32 b);
+    s32 FUN_00268e98(f32 r, CPathFind* pathFind, const CVectorPad* pos, s32 a, s32 max, CPathNode** outArr, s32 b, s32 c, s32 d);
     f32 FUN_004080b8(void);
     void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx);
-    s32 FUN_0018fc88(void* p1, void* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+    s32 FUN_0018fc88(const CVectorPad* p1, const CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     s32 FUN_00255da8(void);
     s32 FUN_002b4590(u16 modelId);
     s32 FUN_002b4598(u16 modelId);
@@ -394,7 +396,7 @@ CPlayerPed* CPlayerPed::Construct(s32 modelIndex) {
         slot.m_nFlags &= ~1U;
     }
     for (s32 i = 0; i < 6; i++) {
-        m_pPlayerData->m_anField1890[i] = 0;
+        m_pPlayerData->m_apMeleeList[i] = NULL;
     }
     m_nAttackDirToCheck = 0;
     m_nFieldCE0 = 0;
@@ -3092,22 +3094,23 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237a00);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00237ab8(void* ped, void* pad) {
-    u8* p = (u8*)ped;
-    u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0x8D);
-    if (assoc != NULL && *(f32*)(assoc + 0x28) == 0.0f && *(f32*)(p + 0xC64) > 1.5f && pad != NULL) {
-        if ((f32)FUN_00285690(pad) != 0.0f || (f32)FUN_002857e8(pad) != 0.0f) {
-            u8* newAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), 0, 0x8A);
-            *(u32*)(newAssoc + 0x10) = *(u32*)(assoc + 0x10);
-            *(u32*)(newAssoc + 0x24) = *(u32*)(assoc + 0x24);
-            *(u32*)(newAssoc + 8) = *(u32*)(assoc + 8);
-            FUN_0018ec48(newAssoc, assoc);
-            FUN_0018ece8(newAssoc, (void*)FUN_00212d20, ped);
-            *(u32*)(assoc + 8) |= 4;
-            *(f32*)(assoc + 0x24) = -1000.0f;
-            if (*(s32*)(p + 0x8C4) == 0x2B || *(s32*)(p + 0x8C4) == 0x2C) {
-                FUN_00392f10(ped);
-            }
+void CPlayerPed::RunningLand(CPad* pad) {
+    CAnimBlendAssociation* landAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 0x8D));
+    if (landAssoc != NULL && landAssoc->m_fCurrentTime == 0.0f &&
+        m_fMoveSpeed > 1.5f && pad != NULL &&
+        (FUN_00285690(pad) != 0 || FUN_002857e8(pad) != 0)) {
+        CAnimBlendAssociation* jumpLandAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_00215928(this, m_pRwObject, 0, 0x8A));
+        jumpLandAssoc->m_fBlendAmount = landAssoc->m_fBlendAmount;
+        jumpLandAssoc->m_fBlendDelta = landAssoc->m_fBlendDelta;
+        jumpLandAssoc->m_nFlags = landAssoc->m_nFlags;
+        FUN_0018ec48(jumpLandAssoc, landAssoc);
+        FUN_0018ece8(jumpLandAssoc, (void*)FinishJumpCB, this);
+        landAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+        landAssoc->m_fBlendDelta = -1000.0f;
+        if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
+            RestorePreviousState();
         }
     }
 }
@@ -3116,66 +3119,60 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237ab8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00237c30(void* ped) {
-    u8* p = (u8*)ped;
-    FUN_001eeeb8(ped);
-    u16 cnt = *(u16*)(p + 0x77A);
-    for (s32 i = 0; i < (s32)cnt; i++) {
-        u8* nearPed = *(u8**)(p + 0x6F8 + i * 4);
-        if (*(s32*)(nearPed + 0x8F4) == 1) {
-            s32 st = *(s32*)(nearPed + 0x8C4);
-            if (st != 0x37 && st != 0x3A && st != 0x39) {
-                if (FUN_003c4318(nearPed, ped) == 0) {
-                    typedef void (*Fn)(void*);
-                    ((Fn)(*(void**)(*(u8**)(nearPed + 0x5C) + 0x54)))(nearPed);
-                } else if (*(s32*)(nearPed + 0x8A4) == 0) {
-                    FUN_00205c20(nearPed, ped, 5000);
-                    *(u64*)(nearPed + 0x1C8) |= 0x40000000ULL;
-                    FUN_00218750(nearPed);
-                    FUN_001ef918(nearPed, 2);
-                } else {
-                    if (st == 0x3B || st == 0x3D) {
-                        FUN_003021c0(nearPed);
-                    }
-                    FUN_003bc778(nearPed);
-                }
+void CPlayerPed::KeepAreaAroundPlayerClear() {
+    BuildPedLists();
+    for (s32 i = 0; i < static_cast<s32>(m_nNumNearPeds); i++) {
+        CPed* nearPed = m_apNearPeds[i];
+        if (nearPed->CharCreatedBy != 1) {
+            continue;
+        }
+        s32 nearState = nearPed->m_nPedState;
+        if (nearState == 0x37 || nearState == 0x3A || nearState == 0x39) {
+            continue;
+        }
+        if (!nearPed->GetIsOnScreen()) {
+            nearPed->FlagToDestroyWhenNextProcessed();
+        } else if (nearPed->m_objective == 0) {
+            nearPed->SetFindPathAndFlee(this, 5000);
+            nearPed->m_nPedFlags0 |= 0x40000000ULL;
+            FUN_00218750(nearPed);
+            nearPed->SetMoveState(2);
+        } else {
+            if (nearState == 0x3B || nearState == 0x3D) {
+                nearPed->QuitEnteringCar();
             }
+            nearPed->ClearObjective();
         }
     }
 
-    CVector refPos;
-    if (FUN_00219d50(ped) == 0 || *(void**)(p + 0x480) == NULL) {
-        refPos.x = *(f32*)(p + 0x30);
-        refPos.y = *(f32*)(p + 0x34);
-        refPos.z = *(f32*)(p + 0x38);
+    CVectorPad refPos;
+    if (IsInVehicle() != 0 && m_pMyVehicle != NULL) {
+        refPos = m_pMyVehicle->m_matrix.pos;
     } else {
-        u8* veh = *(u8**)(p + 0x480);
-        refPos.x = *(f32*)(veh + 0x30);
-        refPos.y = *(f32*)(veh + 0x34);
-        refPos.z = *(f32*)(veh + 0x38);
+        refPos = m_matrix.pos;
     }
 
-    CVectorPad pos = *(CVectorPad*)(p + 0x30);
+    CVectorPad pos = m_matrix.pos;
     s16 foundCount = 0;
-    s32 vehs[8];
-    FUN_00194858(15.0f, &pos, 1, &foundCount, 6, vehs, 0, 1, 0);
-    for (s32 i = 0; i < (s32)foundCount; i++) {
-        u8* veh = (u8*)vehs[i];
-        u32 modelFlag = (u32)((*(u64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F;
-        if (veh[0x264] != 2 && modelFlag != 0 && modelFlag != 0xD) {
-            f32 dx = *(f32*)(veh + 0x30) - refPos.x;
-            f32 dy = *(f32*)(veh + 0x34) - refPos.y;
-            f32 dz = *(f32*)(veh + 0x38) - refPos.z;
+    CEntity* entities[8];
+    FUN_00194858(15.0f, &pos, 1, &foundCount, 6, entities, 0, 1, 0);
+    for (s32 i = 0; i < static_cast<s32>(foundCount); i++) {
+        CVehicle* veh = static_cast<CVehicle*>(entities[i]);
+        if (veh->m_nVehicleCreatedBy != 2 &&
+            veh->m_nEntityStatus != 0 && veh->m_nEntityStatus != 0xD) {
+            f32 dx = veh->m_matrix.pos.x - refPos.x;
+            f32 dy = veh->m_matrix.pos.y - refPos.y;
+            f32 dz = veh->m_matrix.pos.z - refPos.z;
             if (dx * dx + dy * dy + dz * dz > 25.0f) {
-                veh[0x216] = 1;
-                *(u32*)(veh + 0x200) = D_004CD104 + 5000;
+                veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+                veh->AutoPilot.m_nTimeTempAction = CTimer::m_snTimeInMilliseconds + 5000;
             } else {
-                if (*(f32*)(veh + 0x10) * (-dx) + *(f32*)(veh + 0x14) * (-dy) > 0.0f) {
-                    veh[0x216] = 2;
+                if (veh->m_matrix.up.x * (-dx) + veh->m_matrix.up.y * (-dy) > 0.0f) {
+                    veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
                 } else {
-                    veh[0x216] = 8;
+                    veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
                 }
-                *(u32*)(veh + 0x200) = D_004CD104 + 2000;
+                veh->AutoPilot.m_nTimeTempAction = CTimer::m_snTimeInMilliseconds + 2000;
             }
             FUN_00433378(veh);
         }
@@ -3220,45 +3217,47 @@ extern "C" void FUN_00238038(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00238078(void* ped) {
-    u8* p = (u8*)ped;
-    if (((D_004CD124 + 2) & 0xF) == 0) {
-        *(u64*)(p + 0xCC8) &= ~0x40000000000000ULL;
+void CPlayerPed::FindNewAttackPoints() {
+    if (((CTimer::m_FrameCounter + 2) & 0xF) == 0) {
+        m_bAttackPointsUpdated = false;
         return;
     }
-    if (*(u64*)(p + 0xCC8) & 0x40000000000000ULL) {
+    if (m_bAttackPointsUpdated) {
         return;
     }
-    *(u64*)(p + 0xCC8) |= 0x40000000000000ULL;
-    CVector tmp;
-    FUN_002bf1a8(&tmp);
-    void* nodes[32];
+    m_bAttackPointsUpdated = true;
+    CRect unusedRect;
+    FUN_002bf1a8(&unusedRect);
+
+    CPlayerPedData* data = m_pPlayerData;
     s32 count = 0;
     for (s32 i = 0; i < 6; i++) {
-        u8* entry = *(u8**)(p + 0xCEC) + i * 0x20;
-        u8* cop = *(u8**)(entry + 0x17E0);
-        if (cop == NULL || *(s32*)(cop + 0x8C4) == 0x3A || *(void**)(cop + 0x8A0) != ped) {
-            *(s32*)(entry + 0x17D0) = 0;
-            *(s32*)(entry + 0x17D4) = 0;
-            *(s32*)(entry + 0x17D8) = 0;
-            *(s32*)(entry + 0x17E0) = 0;
-            *(u64*)(entry + 0x17E0) &= ~0x100000000ULL;
+        CPlayerPedDataSlot& slot = data->m_aSlots[i];
+        CPed* cop = static_cast<CPed*>(slot.m_pEntity);
+        if (cop == NULL || cop->m_nPedState == 0x3A || cop->m_pedInObjective != this) {
+            slot.m_vecPos.x = 0.0f;
+            slot.m_vecPos.y = 0.0f;
+            slot.m_vecPos.z = 0.0f;
+            slot.m_pEntity = NULL;
+            slot.m_nFlags &= ~1U;
         }
     }
 
-    CVectorPad pos = *(CVectorPad*)(p + 0x30);
-    s16 vehCount = 0;
-    s32 vehs[8];
-    FUN_00194858(18.0f, &pos, 1, &vehCount, 6, vehs, 1, 0, 0);
-    for (s32 i = 0; i < (s32)vehCount; i++) {
-        f32* veh = (f32*)vehs[i];
-        u16 mid = *(u16*)((u8*)veh + 0x56);
-        u16* models = (u16*)D_0048A040;
+    CVectorPad pos = m_matrix.pos;
+    s16 foundCount = 0;
+    CEntity* entities[8];
+    FUN_00194858(18.0f, &pos, 1, &foundCount, 6, entities, 1, 0, 0);
+    const u16* models = reinterpret_cast<const u16*>(D_0048A040);
+    for (s32 i = 0; i < static_cast<s32>(foundCount); i++) {
+        CEntity* ent = entities[i];
+        u16 mid = static_cast<u16>(ent->m_nModelIndex);
         bool bIsPoliceModel = (mid == models[0x16/2] || mid == models[0x18/2] || mid == models[0x1A/2] ||
                                mid == models[0x1C/2] || mid == models[0xD2/2] || mid == models[0xD4/2] ||
                                mid == models[0xD6/2] || mid == models[0xD8/2] || mid == models[0xDA/2] ||
                                mid == models[0xDC/2] || mid == models[0xDE/2] || mid == models[0xE0/2]);
-        if (((*(u64*)(veh + 0x12) & 0xE) == 8 && *((u8*)veh + 0x1DA) != 4) || bIsPoliceModel) {
+        bool bIsObject = ent->IsObject();
+        if ((bIsObject && static_cast<CObject*>(ent)->m_nSpecialCollisionResponseCases != 4) ||
+            bIsPoliceModel) {
             f32 sideOff = 0.0f, fwdOff = 0.0f;
             if (mid == models[2/2] || mid == models[0xEA/2]) {
                 sideOff = 2.957f; fwdOff = 0.147f;
@@ -3273,16 +3272,18 @@ extern "C" void FUN_00238078(void* ped) {
             } else {
                 continue;
             }
-            f32 wx = veh[0xC] + fwdOff * veh[4] + sideOff * veh[0];
-            f32 wy = veh[0xD] + fwdOff * veh[5] + sideOff * veh[1];
-            f32 wz = veh[0xE];
-            f32 dx = *(f32*)(p + 0x30) - wx;
-            f32 dy = *(f32*)(p + 0x34) - wy;
-            f32 dz = *(f32*)(p + 0x38) - wz;
+            f32 wx = ent->m_matrix.pos.x + fwdOff * ent->m_matrix.up.x + sideOff * ent->m_matrix.right.x;
+            f32 wy = ent->m_matrix.pos.y + fwdOff * ent->m_matrix.up.y + sideOff * ent->m_matrix.right.y;
+            f32 wz = ent->m_matrix.pos.z;
+            f32 dx = m_matrix.pos.x - wx;
+            f32 dy = m_matrix.pos.y - wy;
+            f32 dz = m_matrix.pos.z - wz;
             f32 d2 = dx * dx + dy * dy + dz * dz;
             if (d2 > 0.0f) {
-                f32 inv = 1.0f / sqrtf(d2);
-                dx *= inv; dy *= inv; dz *= inv;
+                f32 inv = rsqrtf_ee(d2);
+                dx *= inv;
+                dy *= inv;
+                dz *= inv;
             } else {
                 dx = 1.0f;
             }
@@ -3292,65 +3293,60 @@ extern "C" void FUN_00238078(void* ped) {
             pt.z = wz - (dz + dz);
             FUN_00406ef8(&pt, 0);
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
-                u8* entry = *(u8**)(p + 0xCEC) + count * 0x20;
-                *(u64*)(entry + 0x17E0) |= 0x100000000ULL;
-                *(CVectorPad*)(entry + 0x17D0) = pt;
+                CPlayerPedDataSlot& slot = data->m_aSlots[count];
+                slot.m_nFlags |= 1U;
+                slot.m_vecPos = pt;
                 count++;
             }
         }
     }
 
+    CPathNode* nodes[32];
     s32 tries = 0;
-    s32 n1 = FUN_00268e98(25.0f, D_00487490, p + 0x30, 1, 0x1E, nodes, 1, 0, 0) - 1;
+    s32 n1 = FUN_00268e98(25.0f, D_00487490, &m_matrix.pos, 1, 0x1E, nodes, 1, 0, 0) - 1;
     for (s32 idx = n1; count < 6 && idx >= 0; ) {
-        s16* node = (s16*)nodes[idx];
-        CVectorPad pt;
-        pt.x = (f32)node[0] * 0.125f;
-        pt.y = (f32)node[1] * 0.125f;
-        pt.z = (f32)(s8)node[2];
-        if ((s8)node[2] < 0) pt.z -= 100.0f;
+        CVectorPad pt = nodes[idx]->GetPos();
         pt.x += -1.0f + 2.0f * FUN_004080b8();
         pt.y += -1.0f + 2.0f * FUN_004080b8();
-        f32 dx = pt.x - *(f32*)(p + 0x30);
-        f32 dy = pt.y - *(f32*)(p + 0x34);
-        if (sqrtf(dx * dx + dy * dy) > 3.5f) {
+        f32 dx = pt.x - m_matrix.pos.x;
+        f32 dy = pt.y - m_matrix.pos.y;
+        if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
             FUN_00406ef8(&pt, 0);
             tries++;
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
-                u8* entry = *(u8**)(p + 0xCEC) + count * 0x20;
-                *(CVectorPad*)(entry + 0x17D0) = pt;
-                *(u64*)(entry + 0x17E0) &= ~0x100000000ULL;
+                CPlayerPedDataSlot& slot = data->m_aSlots[count];
+                slot.m_vecPos = pt;
+                slot.m_nFlags &= ~1U;
                 count++;
                 tries = 0;
             }
         }
-        if (tries > 2 || tries == 0) idx--;
+        if (tries > 2 || tries == 0) {
+            idx--;
+        }
     }
 
-    s32 n2 = FUN_00268e98(30.0f, D_00487490, p + 0x30, 0, 0x1E, nodes, 1, 0, 0) - 1;
+    s32 n2 = FUN_00268e98(30.0f, D_00487490, &m_matrix.pos, 0, 0x1E, nodes, 1, 0, 0) - 1;
     for (s32 idx = n2; count < 6 && idx >= 0; ) {
-        s16* node = (s16*)nodes[idx];
-        CVectorPad pt;
-        pt.x = (f32)node[0] * 0.125f;
-        pt.y = (f32)node[1] * 0.125f;
-        pt.z = (f32)(s8)node[2];
-        if ((s8)node[2] < 0) pt.z -= 100.0f;
+        CVectorPad pt = nodes[idx]->GetPos();
         tries++;
         pt.x += -2.0f + 4.0f * FUN_004080b8();
         pt.y += -2.0f + 4.0f * FUN_004080b8();
-        f32 dx = pt.x - *(f32*)(p + 0x30);
-        f32 dy = pt.y - *(f32*)(p + 0x34);
-        if (sqrtf(dx * dx + dy * dy) > 3.5f) {
+        f32 dx = pt.x - m_matrix.pos.x;
+        f32 dy = pt.y - m_matrix.pos.y;
+        if (CVectorSqrt(dx * dx + dy * dy) > 3.5f) {
             FUN_00406ef8(&pt, 0);
             if (FUN_00406e18(-1.0f, &pt, -1, 0) != 0) {
-                u8* entry = *(u8**)(p + 0xCEC) + count * 0x20;
-                *(CVectorPad*)(entry + 0x17D0) = pt;
-                *(u64*)(entry + 0x17E0) &= ~0x100000000ULL;
+                CPlayerPedDataSlot& slot = data->m_aSlots[count];
+                slot.m_vecPos = pt;
+                slot.m_nFlags &= ~1U;
                 count++;
                 tries = 0;
             }
         }
-        if (tries > 2 || tries == 0) idx--;
+        if (tries > 2 || tries == 0) {
+            idx--;
+        }
     }
 }
 #else
@@ -3359,60 +3355,59 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00238078);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00238bb0(void* ped) {
-    u8* p = (u8*)ped;
-    if (((D_004CD124 + ((u32)((*(u64*)(p + 0x48) >> 0x36) & 0xFF)) + 7) & 3) == 0) {
-        CVectorPad pt;
-        FUN_00238eb8(2.0f, ped, (f32*)&pt, p[0xD10]);
-        s16 idx = *(s16*)(p + 0xD10);
-        if (FUN_0018fc88(p + 0x30, &pt, 1, 1, 0, 1, 0, 0) == 0) {
-            *(void**)(*(u8**)(p + 0xCEC) + idx * 4 + 0x1890) = ped;
+void CPlayerPed::UpdateMeleeAttackers() {
+    if (((CTimer::m_FrameCounter + m_nRandomSeed + 7) & 3) == 0) {
+        CVectorPad attackCoord;
+        GetMeleeAttackCoords(attackCoord, static_cast<s8>(m_nAttackDirToCheck), 2.0f);
+        s16 dir = m_nAttackDirToCheck;
+        if (CWorld::GetIsLineOfSightClear(&m_matrix.pos, &attackCoord, 1, 1, 0, 1, 0, 0) == 0) {
+            m_pPlayerData->m_apMeleeList[dir] = this;
         } else {
-            CVectorPad pt2 = pt;
-            void* cur = *(void**)(*(u8**)(p + 0xCEC) + idx * 4 + 0x1890);
-            if (FUN_00197908(0.4f, &pt2, (s32)cur, 1, 1, 0, 1, 0, 0) != NULL) {
-                *(void**)(*(u8**)(p + 0xCEC) + idx * 4 + 0x1890) = ped;
-            } else {
-                void** slot = (void**)(*(u8**)(p + 0xCEC) + idx * 4 + 0x1890);
-                if (*slot == ped) *slot = NULL;
+            CPed* cur = m_pPlayerData->m_apMeleeList[dir];
+            if (FUN_00197908(0.4f, &attackCoord, cur, 1, 1, 0, 1, 0, 0) != NULL) {
+                m_pPlayerData->m_apMeleeList[dir] = this;
+            } else if (m_pPlayerData->m_apMeleeList[dir] == this) {
+                m_pPlayerData->m_apMeleeList[dir] = NULL;
             }
         }
-        s16 next = *(s16*)(p + 0xD10) + 1;
-        *(s16*)(p + 0xD10) = next;
-        if (next > 5) *(s16*)(p + 0xD10) = 0;
+        s16 nextDir = m_nAttackDirToCheck + 1;
+        if (nextDir > 5) {
+            nextDir = 0;
+        }
+        m_nAttackDirToCheck = nextDir;
     }
 
     for (s32 i = 0; i < 6; i++) {
-        void** slot = (void**)(*(u8**)(p + 0xCEC) + i * 4 + 0x1890);
-        u8* cop = (u8*)*slot;
-        if (cop != NULL && cop != ped) {
-            if (*(s32*)(cop + 0x8C4) == 0x3A || *(void**)(cop + 0x8A0) != ped) {
-                *slot = NULL;
+        CPed* victim = m_pPlayerData->m_apMeleeList[i];
+        if (victim != NULL && victim != this) {
+            if (victim->m_nPedState == 0x3A || victim->m_pedInObjective != this) {
+                m_pPlayerData->m_apMeleeList[i] = NULL;
             } else {
-                s32 task = *(s32*)(cop + 0x8A4);
-                if (task == 8 || task == 9 || task == 0x32) {
-                    CVectorPad pt;
-                    FUN_00238eb8(2.0f, ped, (f32*)&pt, (u8)i);
-                    f32 dx = pt.x - *(f32*)(p + 0x30);
-                    f32 dy = pt.y - *(f32*)(p + 0x34);
-                    f32 dz = pt.z - *(f32*)(p + 0x38);
+                s32 objective = victim->m_objective;
+                if (objective == 8 || objective == 9 || objective == 0x32) {
+                    CVectorPad attackCoord;
+                    GetMeleeAttackCoords(attackCoord, static_cast<s8>(i), 2.0f);
+                    f32 dx = attackCoord.x - m_matrix.pos.x;
+                    f32 dy = attackCoord.y - m_matrix.pos.y;
+                    f32 dz = attackCoord.z - m_matrix.pos.z;
                     if (dx * dx + dy * dy + dz * dz > 12.25f) {
-                        *slot = NULL;
+                        m_pPlayerData->m_apMeleeList[i] = NULL;
                     }
                 } else {
-                    *slot = NULL;
+                    m_pPlayerData->m_apMeleeList[i] = NULL;
                 }
             }
         }
     }
 
-    u8* extra = *(u8**)(p + 0xCEC);
-    if (*(void**)(extra + 0x1890) == ped && *(void**)(extra + 0x1894) == ped &&
-        *(void**)(extra + 0x1898) == ped && *(void**)(extra + 0x18A0) == ped &&
-        *(void**)(extra + 0x18A4) == ped) {
-        *(u64*)(p + 0xCC8) |= 0x200000000000ULL;
+    if (m_pPlayerData->m_apMeleeList[0] == this &&
+        m_pPlayerData->m_apMeleeList[1] == this &&
+        m_pPlayerData->m_apMeleeList[2] == this &&
+        m_pPlayerData->m_apMeleeList[4] == this &&
+        m_pPlayerData->m_apMeleeList[5] == this) {
+        m_bNoAttackPointAvailable = true;
     } else {
-        *(u64*)(p + 0xCC8) &= ~0x200000000000ULL;
+        m_bNoAttackPointAvailable = false;
     }
 }
 #else
@@ -3420,34 +3415,30 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00238bb0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00238eb8(f32 dist, void* ped, f32* outPos, u8 idx) {
-    u8* p = (u8*)ped;
-    outPos[0] = *(f32*)(p + 0x30);
-    outPos[1] = *(f32*)(p + 0x34);
-    outPos[2] = *(f32*)(p + 0x38);
-    outPos[3] = *(f32*)(p + 0x3C);
-    switch (idx) {
+void CPlayerPed::GetMeleeAttackCoords(CVectorPad& coords, s8 dir, f32 dist) {
+    coords = m_matrix.pos;
+    switch (dir) {
     case 0:
-        outPos[1] += dist;
+        coords.y += dist;
         break;
     case 1:
-        outPos[0] += dist * 0.8660254f;
-        outPos[1] += dist * 0.5f;
+        coords.x += dist * 0.8660254f;
+        coords.y += dist * 0.5f;
         break;
     case 2:
-        outPos[0] += dist * 0.8660254f;
-        outPos[1] -= dist * 0.5f;
+        coords.x += dist * 0.8660254f;
+        coords.y -= dist * 0.5f;
         break;
     case 3:
-        outPos[1] -= dist;
+        coords.y -= dist;
         break;
     case 4:
-        outPos[0] -= dist * 0.8660254f;
-        outPos[1] -= dist * 0.5f;
+        coords.x -= dist * 0.8660254f;
+        coords.y -= dist * 0.5f;
         break;
     case 5:
-        outPos[0] -= dist * 0.8660254f;
-        outPos[1] += dist * 0.5f;
+        coords.x -= dist * 0.8660254f;
+        coords.y += dist * 0.5f;
         break;
     }
 }
@@ -3456,13 +3447,11 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00238eb8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00238ff0(void* ped, void* cop) {
-    u8* p = (u8*)ped;
+void CPlayerPed::RemovePedFromMeleeList(CPed* ped) {
     for (s32 i = 0; i < 6; i++) {
-        void** slot = (void**)(*(u8**)(p + 0xCEC) + i * 4 + 0x1890);
-        if (*slot == cop) {
-            *slot = NULL;
-            *(s32*)((u8*)cop + 0x6D0) = 0;
+        if (m_pPlayerData->m_apMeleeList[i] == ped) {
+            m_pPlayerData->m_apMeleeList[i] = NULL;
+            ped->m_attackTimer = 0;
             return;
         }
     }
