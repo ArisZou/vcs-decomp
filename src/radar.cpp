@@ -250,12 +250,13 @@ u32 FUN_00110e30(u8* radar, u32 idx);
 s32 FUN_00110e78(u8* radar, s32 blipIndex);
 f32 FUN_001145e8(u8* radar, f32* point);
 u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
-void FUN_00114758(u8* radar, f32* out, f32* in);
+void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114758");
+void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) __asm__("FUN_00114978");
 void FUN_00114ab0(u8* radar);
-void FUN_00114c98(u8* radar, f32* out, f32* in, f32 scale);
-void FUN_00114d80(u8* radar, f32* out, f32* in, f32 scale);
-void FUN_00114e68(u8* radar, f32* out, f32* in, s32 x, s32 y);
-u32 FUN_00114f00(u8* radar, u32 type, f32* pos, u32 color, u64 display);
+void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114c98");
+void CRadar_TransformRadarPointToRealWorldSpace(CRadar* radar, f32* out, f32* in, f32 scale) __asm__("FUN_00114d80");
+void CRadar_TransformRealWorldToTexCoordSpace(CRadar* radar, f32* out, f32* in, s32 x, s32 y) __asm__("FUN_00114e68");
+u32 CRadar_SetCoordBlip(CRadar* radar, u32 type, f32* pos, u32 color, u64 display) __asm__("FUN_00114f00");
 void FUN_00115788(u8* radar, f32 x, f32 y, u8 display, u8 r, u8 g, u8 b, u8 a, u8 mode);
 void FUN_00116860(void);
 u32 FUN_00116928(u8* radar, u32 color, u32 bright);
@@ -531,14 +532,14 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     }
     f32 radarPt[2];
     f32 screenPt[2];
-    FUN_00114c98(radarBase, radarPt, &pos.x, 1.0f);
+    CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
     f32 dist = FUN_001145e8(radarBase, radarPt);
     f32 ang = FUN_003690b0(0.0f, 0.0f, pos.x - px, pos.y - py);
     u8 alpha = 0xFF;
     if (ang >= -170.0f && ang <= 170.0f && trace->m_nSprite != 0x10) {
         alpha = CRadar_CalculateBlipAlpha(radar, dist);
     }
-    FUN_00114758(radarBase, screenPt, radarPt);
+    CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
     if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
         u8 sprite = trace->m_nSprite;
         if (sprite == 0) {
@@ -703,10 +704,10 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
     if ((display - 2) < 2) {
         f32 radarPt[2];
         f32 screenPt[2];
-        FUN_00114c98(radarBase, radarPt, &pos.x, 1.0f);
+        CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &pos.x, 1.0f);
         f32 dist = FUN_001145e8(radarBase, radarPt);
         u8 alpha = CRadar_CalculateBlipAlpha(radar, dist);
-        FUN_00114758(radarBase, screenPt, radarPt);
+        CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
         if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
             u8 sprite = trace->m_nSprite;
             if (sprite == 0) {
@@ -958,7 +959,7 @@ void CRadar_DrawBlips(CRadar* radar) {
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     f32 screenPt[2];
-    FUN_00114758(radarBase, screenPt, zero);
+    CRadar_TransformRadarPointToScreenSpace(radar, screenPt, zero);
     f32 angle = FUN_0024a568();
     if (radar->m_bFrontendOpen == 0) {
         CRGBA col;
@@ -976,9 +977,9 @@ void CRadar_DrawBlips(CRadar* radar) {
         }
         f32 northWorld[2] = { D_004D3E68, D_004D3E6C + radar->m_fRadarRange * 1.4142135f };
         f32 northRadar[2];
-        FUN_00114c98(radarBase, northRadar, northWorld, 1.0f);
+        CRadar_TransformRealWorldPointToRadarSpace(radar, northRadar, northWorld, 1.0f);
         FUN_001145e8(radarBase, northRadar);
-        FUN_00114758(radarBase, screenPt, northRadar);
+        CRadar_TransformRadarPointToScreenSpace(radar, screenPt, northRadar);
         FUN_00116cd8(radarBase, screenPt[0], screenPt[1], 3, radar->m_nRadarAlpha, 0xFF, 0xFF, 0xFF);
     }
 
@@ -1104,24 +1105,24 @@ void CRadar_DrawBlips(CRadar* radar) {
             CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
             pt[0] = playerPos->x;
             pt[1] = playerPos->y;
-            FUN_00114c98(radarBase, radarPt, pt, 1.0f);
+            CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
         } else {
             pt[0] = -1302.53f;
             pt[1] = 1332.85f;
-            FUN_00114c98(radarBase, radarPt, pt, 1.0f);
+            CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
         }
     } else if (prevOrigin.x == 0.0f && prevOrigin.y == 0.0f && prevOrigin.z == 0.0f) {
         pt[0] = origin.x;
         pt[1] = origin.y;
-        FUN_00114c98(radarBase, radarPt, pt, 1.0f);
+        CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
     } else {
         CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
         pt[0] = origin.x + playerPos->x - prevOrigin.x;
         pt[1] = origin.y + playerPos->y - prevOrigin.y;
-        FUN_00114c98(radarBase, radarPt, pt, 1.0f);
+        CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, pt, 1.0f);
     }
     FUN_001145e8(radarBase, radarPt);
-    FUN_00114758(radarBase, screenPt, radarPt);
+    CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
 
     CPed* pPlayer = static_cast<CPed*>(FUN_0024a430());
     if (pPlayer == NULL || radar->m_bDrawPlayerMarker == 0) {
@@ -1294,28 +1295,9 @@ u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) {
                            (static_cast<f32>(radar->m_nRadarAlpha) * (1.0f / 255.0f)));
 }
 
-void FUN_00114758(u8* radar, f32* out, f32* in) {
-    if (radar[0x1AD9] == 0) {
-        if (D_0048F374 == NULL) {
-            FUN_00470cf8();
-        }
-        f32 x = FUN_0031f2d0(D_0048F374);
-        if (D_0048F374 == NULL) {
-            FUN_00470cf8();
-        }
-        f32 w = FUN_0031f270(D_0048F374);
-        out[0] = x + w * 0.5f + in[0] * w * 0.5f;
-        if (D_0048F374 == NULL) {
-            FUN_00470cf8();
-        }
-        f32 y = FUN_0031f2e0(D_0048F374);
-        if (D_0048F374 == NULL) {
-            FUN_00470cf8();
-        }
-        f32 h = FUN_0031f2c0(D_0048F374);
-        out[1] = (y + h * 0.5f) - in[1] * h * 0.5f;
-    } else {
-        f32 scale = *(f32*)(radar + 0x1AE4) * 0.56f;
+void CRadar_TransformRadarPointToScreenSpace(CRadar* radar, f32* out, f32* in) {
+    if (radar->m_bFrontendOpen != 0) {
+        f32 scale = radar->m_fMapZoom * 0.56f;
         f32 dx = in[0] - (-0.42561f);
         if (D_0048F3D0 == NULL) {
             FUN_00470fa8();
@@ -1323,21 +1305,49 @@ void FUN_00114758(u8* radar, f32* out, f32* in) {
         if (FUN_002af658(D_0048F3D0) == 0) {
             dx *= 1.3333334f;
         }
-        out[0] = (*(f32*)(radar + 0x1ADC) - 240.0f) + 240.0f + dx * scale;
-        out[1] = ((*(f32*)(radar + 0x1AE0) - 114.0f) + 114.0f) - (in[1] - (-0.11660001f)) * 0.56f * *(f32*)(radar + 0x1AE4);
+        out[0] = (radar->m_fMapCentreX - 240.0f) + 240.0f + dx * scale;
+        out[1] = (radar->m_fMapCentreY - 114.0f) + 114.0f -
+                 (in[1] - (-0.11660001f)) * 0.56f * radar->m_fMapZoom;
+    } else {
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 x = FUN_0031f2d0(D_0048F374);
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 width = FUN_0031f270(D_0048F374);
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 widthIn = FUN_0031f270(D_0048F374);
+        out[0] = x + width * 0.5f + in[0] * widthIn * 0.5f;
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 y = FUN_0031f2e0(D_0048F374);
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 height = FUN_0031f2c0(D_0048F374);
+        if (D_0048F374 == NULL) {
+            FUN_00470cf8();
+        }
+        f32 heightIn = FUN_0031f2c0(D_0048F374);
+        out[1] = (y + height * 0.5f) - in[1] * heightIn * 0.5f;
     }
 }
 
-void FUN_00114978(u8* radar, f32* out, f32* in) {
-    f32 scale = *(f32*)(radar + 0x1AE4) * 0.56f;
+void CRadar_TransformScreenPointToRadarSpace(CRadar* radar, f32* out, f32* in) {
+    f32 scale = radar->m_fMapZoom * 0.56f;
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af658(D_0048F3D0) == 0) {
         scale *= 1.3333334f;
     }
-    out[0] = (in[0] - ((*(f32*)(radar + 0x1ADC) - 240.0f) + 240.0f)) / scale + (-0.42561f);
-    out[1] = (((*(f32*)(radar + 0x1AE0) - 114.0f) + 114.0f) - in[1]) / (*(f32*)(radar + 0x1AE4) * 0.56f) + (-0.11660001f);
+    out[0] = (in[0] - ((radar->m_fMapCentreX - 240.0f) + 240.0f)) / scale + (-0.42561f);
+    out[1] = (((radar->m_fMapCentreY - 114.0f) + 114.0f) - in[1]) / (radar->m_fMapZoom * 0.56f) + (-0.11660001f);
 }
 
 void FUN_00114ab0(u8* radar) {
@@ -1382,21 +1392,21 @@ void FUN_00114ab0(u8* radar) {
     D_004D3E74 = FUN_0044a0e0(D_004D3E78);
 }
 
-void FUN_00114c98(u8* radar, f32* out, f32* in, f32 scale) {
+void CRadar_TransformRealWorldPointToRadarSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
     f32 cx = (scale == 1.0f) ? D_004D3E68 : (D_004D3E68 - 1.5f);
     f32 cy = (scale == 1.0f) ? D_004D3E6C : (D_004D3E6C - 5.0f);
-    f32 invRange = 1.0f / *(f32*)(radar + 0x1AC8);
+    f32 invRange = 1.0f / radar->m_fRadarRange;
     f32 rx = (in[0] * scale - cx) * invRange;
     f32 ry = (in[1] * scale - cy) * invRange;
     out[0] = D_004D3E74 * rx + D_004D3E70 * ry;
     out[1] = -D_004D3E70 * rx + D_004D3E74 * ry;
 }
 
-void FUN_00114d80(u8* radar, f32* out, f32* in, f32 scale) {
+void CRadar_TransformRadarPointToRealWorldSpace(CRadar* radar, f32* out, f32* in, f32 scale) {
     f32 x = D_004D3E74 * in[0] - D_004D3E70 * in[1];
     f32 y = D_004D3E70 * in[0] + D_004D3E74 * in[1];
-    x *= *(f32*)(radar + 0x1AC8);
-    y *= *(f32*)(radar + 0x1AC8);
+    x *= radar->m_fRadarRange;
+    y *= radar->m_fRadarRange;
     if (scale == 1.0f) {
         x += D_004D3E68;
         y += D_004D3E6C;
@@ -1408,21 +1418,21 @@ void FUN_00114d80(u8* radar, f32* out, f32* in, f32 scale) {
     out[1] = y / scale;
 }
 
-void FUN_00114e68(u8* radar, f32* out, f32* in, s32 x, s32 y) {
+void CRadar_TransformRealWorldToTexCoordSpace(CRadar* radar, f32* out, f32* in, s32 x, s32 y) {
     (void)radar;
     out[0] = in[0] - (f32)(x * 500 - 2000);
     out[0] = (out[0] * (1.0f / 500.0f) * 127.0f + 0.5f) * (1.0f / 128.0f);
-    out[1] = (((f32)((8 - y) * 500 - 2000) - in[1]) * (1.0f / 500.0f) * 127.0f + 0.5f) * (1.0f / 128.0f);
+    out[1] = (((f32)((8 - y) * 500 - 2000) - in[1]) * (1.0f / 500.0f) * 127.0f + 0.5f) *
+             (1.0f / 128.0f);
 }
 
-u32 FUN_00114f00(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
-    sRadarTrace* traces = (sRadarTrace*)(radar + 0x280);
+u32 CRadar_SetCoordBlip(CRadar* radar, u32 type, f32* pos, u32 color, u64 display) {
     u32 idx = 0;
-    while (idx < 75 && traces[idx].m_bInUse) {
+    while (idx < 75 && radar->m_RadarTrace[idx].m_bInUse) {
         idx++;
     }
     if (idx < 75) {
-        sRadarTrace* trace = &traces[idx];
+        sRadarTrace* trace = &radar->m_RadarTrace[idx];
         trace->m_eBlipType = type;
         trace->m_nColor = color;
         trace->m_bDim = true;
@@ -1431,12 +1441,15 @@ u32 FUN_00114f00(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
         trace->m_bShortRange = false;
         trace->m_bFriendly = false;
         trace->m_fRadius = 1.0f;
-        trace->m_vecPos = *(CVectorPad*)pos;
+        trace->m_vecPos.x = pos[0];
+        trace->m_vecPos.y = pos[1];
+        trace->m_vecPos.z = pos[2];
+        trace->m_vecPos.pad = pos[3];
         trace->m_nScale = 1;
         trace->m_nSprite = 0;
         trace->m_nEntityHandle = 0;
         trace->m_eBlipDisplay = display;
-        return FUN_00110e30(radar, idx);
+        return FUN_00110e30(reinterpret_cast<u8*>(radar), idx);
     }
     return 0xFFFFFFFF;
 }
@@ -1494,7 +1507,7 @@ s32 FUN_00115150(u8* radar, u32 type, f32* pos, u32 color, u64 display) {
     tmp[1] = pos[1];
     tmp[2] = pos[2];
     tmp[3] = pos[3];
-    s32 blip = (s32)FUN_00114f00(radar, type, tmp, color, display);
+    s32 blip = (s32)CRadar_SetCoordBlip(reinterpret_cast<CRadar*>(radar), type, tmp, color, display);
     if (blip != -1) {
         s32 idx = FUN_00110e78(radar, blip);
         *(u64*)(radar + idx * 0x30 + 0x2A0) |= 8ULL;
@@ -1887,13 +1900,13 @@ void FUN_001171a8(u8* radar, u32 x, s32 y) {
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        FUN_00114c98(radar, &radarPts[i * 2], &worldPts[i * 2], 0.9921875f);
+        CRadar_TransformRealWorldPointToRadarSpace(reinterpret_cast<CRadar*>(radar), &radarPts[i * 2], &worldPts[i * 2], 0.9921875f);
     }
     for (s32 i = 0; i < 4; i++) {
         f32 tmp[2];
-        FUN_00114d80(radar, tmp, &radarPts[i * 2], 0.9921875f);
-        FUN_00114e68(radar, &texPts[i * 2], tmp, (s32)x, y);
-        FUN_00114758(radar, &screenPts[i * 2], &radarPts[i * 2]);
+        CRadar_TransformRadarPointToRealWorldSpace(reinterpret_cast<CRadar*>(radar), tmp, &radarPts[i * 2], 0.9921875f);
+        CRadar_TransformRealWorldToTexCoordSpace(reinterpret_cast<CRadar*>(radar), &texPts[i * 2], tmp, (s32)x, y);
+        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), &screenPts[i * 2], &radarPts[i * 2]);
         screenPts[i * 2 + 0] = (f32)(s32)(screenPts[i * 2 + 0] * 1.3333334f * 16.0f) * 0.0625f;
         screenPts[i * 2 + 1] = (f32)(s32)(screenPts[i * 2 + 1] * 1.6470588f * 16.0f) * 0.0625f;
     }
@@ -1923,14 +1936,14 @@ void FUN_00117660(u8* radar) {
     FUN_00175198(10, 1);
     for (s32 i = 0; i < 4; i++) {
         f32 in[2] = { corners[i * 2], corners[i * 2 + 1] };
-        FUN_00114758(radar, &fan[0], in);
+        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), &fan[0], in);
         fan[0] *= 1.3333334f;
         fan[1] *= 1.6470588f;
         for (s32 j = 0; j < 7; j++) {
             f32 a = (f32)j * 0.2617994f;
             in[0] = FUN_0044a0e0(a) * corners[i * 2];
             in[1] = FUN_0044a2d0(a) * corners[i * 2 + 1];
-            FUN_00114758(radar, &fan[(j + 1) * 2], in);
+            CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), &fan[(j + 1) * 2], in);
             fan[(j + 1) * 2 + 0] *= 1.3333334f;
             fan[(j + 1) * 2 + 1] *= 1.6470588f;
         }
@@ -1956,7 +1969,7 @@ void FUN_001178f8(u8* radar) {
     f32 minX = D_0049A760, maxX = D_0049A764, minY = D_0049A760, maxY = D_0049A764;
     for (s32 i = 0; i < 4; i++) {
         f32 worldPt[2];
-        FUN_00114d80(radar, worldPt, &inPts[i * 2], 1.0f);
+        CRadar_TransformRadarPointToRealWorldSpace(reinterpret_cast<CRadar*>(radar), worldPt, &inPts[i * 2], 1.0f);
         f32 sx = worldPt[0] * 0.002f + 4.0f;
         f32 sy = 4.0f - worldPt[1] * 0.002f;
         if (sx > maxX) maxX = sx;
@@ -1987,8 +2000,8 @@ void FUN_001178f8(u8* radar) {
     f32 p0[2] = { -1.0f, -1.0f };
     f32 p1[2] = { 1.0f, 1.0f };
     f32 s0[2], s1[2];
-    FUN_00114758(radar, s0, p0);
-    FUN_00114758(radar, s1, p1);
+    CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s0, p0);
+    CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s1, p1);
     FUN_00175408((s32)s0[0], (s32)s1[1], (s32)(s1[0] - s0[0] - 1.0f), (s32)(s0[1] - s1[1] - 1.0f));
     s32 ix = (s32)fMinX;
     s32 iy = (s32)fMinY;
@@ -2054,8 +2067,8 @@ void FUN_00117f90(u8* radar, s32 idx, u16 sprite) {
         }
         f32 r[4];
         f32 s[2];
-        FUN_00114c98(radar, r, p, 1.0f);
-        FUN_00114758(radar, s, r);
+        CRadar_TransformRealWorldPointToRadarSpace(reinterpret_cast<CRadar*>(radar), r, p, 1.0f);
+        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s, r);
         FUN_00116cd8(radar, s[0], s[1], sprite, 0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
@@ -2146,8 +2159,8 @@ void FUN_00118360(u8* radar, f32 x, f32 y, f32 scale, s32 sx, s32 sy, s32 sw, s3
         if (D_0048F050 == NULL) { FUN_0046ffb8(); }
         u8* b = (u8*)FUN_002e4ac8(D_0048F050, i);
         f32 rpt[2], spt[2];
-        FUN_00114c98(radar, rpt, (f32*)(b + 0x30), 1.0f);
-        FUN_00114758(radar, spt, rpt);
+        CRadar_TransformRealWorldPointToRadarSpace(reinterpret_cast<CRadar*>(radar), rpt, (f32*)(b + 0x30), 1.0f);
+        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), spt, rpt);
         u32 bc = FUN_002e4cb8(b);
         u8 r = (u8)bc, g = (u8)(bc >> 8), bl = (u8)(bc >> 16), a = (u8)(bc >> 24);
         u16 spr = (*(s32*)(b + 0x10) == 5) ? 0x1F : ((*(s32*)(b + 0x1C) != 0) ? 0x1E : 0x1D);
