@@ -68,7 +68,7 @@ extern "C" {
     void* FUN_00130f40(void* mem, s16 modelId, s32 unk);
     void* FUN_002852a8(s32 padIdx);
 
-    extern u8 D_004AD898[];
+    extern s32 D_004AD898[];
     extern s32 D_00489F80;
     extern u32 D_004CD124;
     extern f32 D_004CD110;
@@ -282,7 +282,6 @@ extern "C" {
     s32 FUN_00285700(void* pad);
     s32 FUN_00285858(void* pad);
     s32 FUN_002cea98(void* weap);
-    void FUN_00231a80(void* ped);
     void FUN_003aab80(void* wanted);
     void FUN_003aac80(void* wanted);
     s32 FUN_001ef4c0(void* ped, void* nearPed, s32 unk);
@@ -1121,21 +1120,23 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00230640);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00231a80(void* ped) {
-    u8* p = (u8*)ped;
+// Logic-verified against SLUS_215.90
+void CPlayerPed::ReApplyMoveAnims(void) {
     s32 anims[6];
     for (s32 i = 0; i < 6; i++) {
-        anims[i] = ((s32*)D_004AD898)[i];
+        anims[i] = D_004AD898[i];
     }
     for (s32 i = 0; i < 6; i++) {
-        u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), anims[i]);
-        if (assoc != NULL && (*(s32*)(p + 0x308) != 0 || anims[i] != 0x2C)) {
+        CAnimBlendAssociation* curMoveAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_002159a8(this, m_pRwObject, anims[i]));
+        if (curMoveAssoc != NULL && (m_animGroup != 0 || anims[i] != 0x2C)) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            u8* def = (u8*)FUN_00224f98(D_0048F048, *(s32*)(p + 0x308), anims[i]);
-            char* s1 = (char*)(*(u8**)(assoc + 0x20) + 4);
-            char* s2 = (char*)(*(u8**)(def + 0x20) + 4);
+            CAnimBlendAssociation* defAssoc = static_cast<CAnimBlendAssociation*>(
+                FUN_00224f98(D_0048F048, m_animGroup, anims[i]));
+            const char* s1 = curMoveAssoc->m_pHierarchy->m_szName;
+            const char* s2 = defAssoc->m_pHierarchy->m_szName;
             bool diff = false;
             while (*s1 != '\0') {
                 if (*s1 != *s2) {
@@ -1147,11 +1148,12 @@ extern "C" void FUN_00231a80(void* ped) {
             }
             if (!diff && *s2 != '\0') diff = true;
             if (diff) {
-                u8* newAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), anims[i]);
-                *(u32*)(newAssoc + 0x24) = *(u32*)(assoc + 0x24);
-                *(u32*)(newAssoc + 0x10) = *(u32*)(assoc + 0x10);
-                *(f32*)(assoc + 0x24) = -1000.0f;
-                *(u32*)(assoc + 8) |= 4;
+                CAnimBlendAssociation* newMoveAssoc = static_cast<CAnimBlendAssociation*>(
+                    FUN_00215928(this, m_pRwObject, m_animGroup, anims[i]));
+                newMoveAssoc->m_fBlendDelta = curMoveAssoc->m_fBlendDelta;
+                newMoveAssoc->m_fBlendAmount = curMoveAssoc->m_fBlendAmount;
+                curMoveAssoc->m_fBlendDelta = -1000.0f;
+                curMoveAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
             }
         }
     }
@@ -2857,7 +2859,7 @@ extern "C" void FUN_00237818(void* ped) {
         if (*(s32*)(p + 0x308) == 0x21) return;
         *(s32*)(p + 0x308) = 0x21;
     }
-    FUN_00231a80(ped);
+    static_cast<CPlayerPed*>(ped)->ReApplyMoveAnims();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237818);

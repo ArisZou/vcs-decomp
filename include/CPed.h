@@ -105,7 +105,7 @@ struct CAnimBlendSequence;
 
 struct CAnimBlendHierarchy {
     CAnimBlendSequence* m_pSequences; // 0x00..0x03
-    u8 m_pad04[0x1C];           // 0x04..0x1F
+    char m_szName[0x1C];        // 0x04..0x1F
     f32 m_fTotalTime;           // 0x20..0x23
 };
 
@@ -798,6 +798,7 @@ public:
     static void SetupPlayerPed(s32 playerIndex, s32 modelIndex) __asm__("FUN_0022fc98");
     void UpdatePartnerPed(void) __asm__("FUN_00230348");
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
+    void ReApplyMoveAnims(void) __asm__("FUN_00231a80");
 };
 
 #endif /* CPED_H */
