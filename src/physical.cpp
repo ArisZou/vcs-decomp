@@ -2,6 +2,7 @@
 #include "CCollision.h"
 #include "CModelInfo.h"
 #include "CRect.h"
+#include "CWorld.h"
 
 extern "C" {
     extern void* D_00490FF8;
@@ -19,15 +20,9 @@ extern "C" {
     extern f32 D_004887C4;
 
     extern s32 D_006F2B50;
-    extern f32 D_006F2B40;
-    extern f32 D_006F2B44;
-    extern f32 D_006F2B48;
-    extern u32 D_006F2B4C;
+    extern CVectorPad D_006F2B40;
     extern s32 D_006F2B70;
-    extern f32 D_006F2B60;
-    extern f32 D_006F2B64;
-    extern f32 D_006F2B68;
-    extern u32 D_006F2B6C;
+    extern CVectorPad D_006F2B60;
 
     void FUN_00272ba8(void* list);
     void FUN_003c22e0(void* self);
@@ -526,67 +521,64 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347ca0);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyMoveForce
-void FUN_00347d20(f32 jx, f32 jy, f32 jz, CPhysical* self) {
-    f32 invMass = 1.0f / self->m_fMass;
-    f32* vel = (f32*)((u8*)self + 0x140);
+} // extern "C"
+void CPhysical::ApplyMoveForce(f32 jx, f32 jy, f32 jz) {
+    f32 invMass = 1.0f / m_fMass;
     CVectorPad v;
-    v.x = vel[0] + invMass * jx;
-    v.y = vel[1] + invMass * jy;
-    v.z = vel[2] + invMass * jz;
-    FUN_003562c0(self, &v);
+    v.x = m_vecFrictionMoveSpeed.x + invMass * jx;
+    v.y = m_vecFrictionMoveSpeed.y + invMass * jy;
+    v.z = m_vecFrictionMoveSpeed.z + invMass * jz;
+    SetFrictionMoveSpeed(v);
 
-    f32 vx = vel[0];
-    f32 vy = vel[1];
-    f32 vz = vel[2];
-    v.pad = vel[3];
+    f32 vx = m_vecFrictionMoveSpeed.x;
+    f32 vy = m_vecFrictionMoveSpeed.y;
+    f32 vz = m_vecFrictionMoveSpeed.z;
+    v.pad = m_vecFrictionMoveSpeed.pad;
     v.x = (vx < -4.0f) ? -4.0f : ((vx >= 4.0f) ? 4.0f : vx);
     v.y = (vy < -4.0f) ? -4.0f : ((vy >= 4.0f) ? 4.0f : vy);
     v.z = (vz < -4.0f) ? -4.0f : ((vz >= 4.0f) ? 4.0f : vz);
-    FUN_003562c0(self, &v);
+    SetFrictionMoveSpeed(v);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347d20);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyTurnForce
-void FUN_00347e78(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self) {
-    f32* m = (f32*)self;
-    f32 cx = self->m_vecCentreOfMass.x;
-    f32 cy = self->m_vecCentreOfMass.y;
-    f32 cz = self->m_vecCentreOfMass.z;
-    px -= m[0] * cx + m[4] * cy + m[8] * cz;
-    py -= m[1] * cx + m[5] * cy + m[9] * cz;
-    pz -= m[2] * cx + m[6] * cy + m[10] * cz;
+void CPhysical::ApplyTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz) {
+    const CVectorPad& com = CentreOfMass();
+    f32 comX = m_matrix.right.x * com.x + m_matrix.up.x * com.y + m_matrix.at.x * com.z;
+    f32 comY = m_matrix.right.y * com.x + m_matrix.up.y * com.y + m_matrix.at.y * com.z;
+    f32 comZ = m_matrix.right.z * com.x + m_matrix.up.z * com.y + m_matrix.at.z * com.z;
 
-    f32 invTurnMass = 1.0f / self->m_fTurnMass;
-    self->m_vecMoveSpeed.x += invTurnMass * (py * jz - pz * jy);
-    self->m_vecMoveSpeed.y += invTurnMass * (-px * jz + pz * jx);
-    self->m_vecMoveSpeed.z += invTurnMass * (px * jy - py * jx);
+    px -= comX;
+    py -= comY;
+    pz -= comZ;
 
-    f32 tx = self->m_vecMoveSpeed.x;
-    f32 ty = self->m_vecMoveSpeed.y;
-    f32 tz = self->m_vecMoveSpeed.z;
-    self->m_vecMoveSpeed.x = (tx < -4.0f) ? -4.0f : ((tx >= 4.0f) ? 4.0f : tx);
-    self->m_vecMoveSpeed.y = (ty < -4.0f) ? -4.0f : ((ty >= 4.0f) ? 4.0f : ty);
-    self->m_vecMoveSpeed.z = (tz < -4.0f) ? -4.0f : ((tz >= 4.0f) ? 4.0f : tz);
+    f32 invTurnMass = 1.0f / m_fTurnMass;
+    m_vecMoveSpeed.x += invTurnMass * (py * jz - pz * jy);
+    m_vecMoveSpeed.y += invTurnMass * (-px * jz + pz * jx);
+    m_vecMoveSpeed.z += invTurnMass * (px * jy - py * jx);
+
+    f32 tx = m_vecMoveSpeed.x;
+    f32 ty = m_vecMoveSpeed.y;
+    f32 tz = m_vecMoveSpeed.z;
+    m_vecMoveSpeed.x = (tx < -4.0f) ? -4.0f : ((tx >= 4.0f) ? 4.0f : tx);
+    m_vecMoveSpeed.y = (ty < -4.0f) ? -4.0f : ((ty >= 4.0f) ? 4.0f : ty);
+    m_vecMoveSpeed.z = (tz < -4.0f) ? -4.0f : ((tz >= 4.0f) ? 4.0f : tz);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347e78);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyMoveSpeed
-void FUN_00348098(CPhysical* self) {
-    if ((PhysFlags64(self) & 0xC000000000000000ULL) != 0) {
-        FUN_00356288(self, 0.0f, 0.0f, 0.0f);
+void CPhysical::ApplyMoveSpeedBase() {
+    if ((PhysFlags64(this) & 0xC000000000000000ULL) != 0) {
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     } else {
-        f32* vel = (f32*)((u8*)self + 0x140);
         f32 dt = D_004CD110;
-        self->m_matrix.pos.x += vel[0] * dt;
-        self->m_matrix.pos.y += vel[1] * dt;
-        self->m_matrix.pos.z += vel[2] * dt;
+        m_matrix.pos.x += m_vecFrictionMoveSpeed.x * dt;
+        m_matrix.pos.y += m_vecFrictionMoveSpeed.y * dt;
+        m_matrix.pos.z += m_vecFrictionMoveSpeed.z * dt;
     }
 }
 #else
@@ -594,140 +586,138 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348098);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyGravity
-void FUN_00348128(CPhysical* self) {
-    if ((PhysFlags64(self) & 0x200000000ULL) == 0) {
+void CPhysical::ApplyGravity() {
+    if (!m_bAffectedByGravity) {
         return;
     }
-    if (D_00487A6C == 0 || FUN_0024a2d0() != self) {
-        f32* vel = (f32*)((u8*)self + 0x140);
+
+    if (D_00487A6C == 0 || FUN_0024a2d0() != this) {
         CVectorPad v;
-        v.x = vel[0];
-        v.y = vel[1];
-        v.z = vel[2] - D_004CD110 * 0.008f;
-        FUN_003562c0(self, &v);
+        v.x = m_vecFrictionMoveSpeed.x;
+        v.y = m_vecFrictionMoveSpeed.y;
+        v.z = m_vecFrictionMoveSpeed.z - D_004CD110 * 0.008f;
+        SetFrictionMoveSpeed(v);
         return;
     }
 
     if (D_006F2B50 == 0) {
         D_006F2B50 = 1;
-        D_006F2B48 = 1.0f;
-        D_006F2B44 = 0.0f;
-        D_006F2B40 = 0.0f;
+        D_006F2B40.x = 0.0f;
+        D_006F2B40.y = 0.0f;
+        D_006F2B40.z = 1.0f;
     }
     if (D_006F2B70 == 0) {
         D_006F2B70 = 1;
-        D_006F2B68 = 1.0f;
-        D_006F2B64 = 0.0f;
-        D_006F2B60 = 0.0f;
+        D_006F2B60.x = 0.0f;
+        D_006F2B60.y = 0.0f;
+        D_006F2B60.z = 1.0f;
     }
 
     CVectorPad end;
-    end.x = self->m_matrix.pos.x - (self->m_matrix.at.x + self->m_matrix.at.x);
-    end.y = self->m_matrix.pos.y - (self->m_matrix.at.y + self->m_matrix.at.y);
-    end.z = self->m_matrix.pos.z - (self->m_matrix.at.z + self->m_matrix.at.z);
+    end.x = m_matrix.pos.x - (m_matrix.at.x + m_matrix.at.x);
+    end.y = m_matrix.pos.y - (m_matrix.at.y + m_matrix.at.y);
+    end.z = m_matrix.pos.z - (m_matrix.at.z + m_matrix.at.z);
 
-    struct {
-        u8 pad00[0x20];
-        CVectorPad normal;
-    } colPoint;
-    u8 colEnt[16];
-    if (FUN_001908c0(&self->m_matrix.pos, &end, &colPoint, colEnt, 1, 0, 0, 0) == 0) {
-        D_006F2B60 = 0.0f;
-        D_006F2B64 = 0.0f;
-        D_006F2B68 = 1.0f;
+    CColPoint colPoint;
+    CEntity* colEntity = NULL;
+    if (CWorld::ProcessLineOfSight(&m_matrix.pos, &end, &colPoint, &colEntity,
+                                   1, 0, 0, 0, 0, 0, 0, 0, 0) == 0) {
+        D_006F2B60.x = 0.0f;
+        D_006F2B60.y = 0.0f;
+        D_006F2B60.z = 1.0f;
     } else {
-        D_006F2B60 = colPoint.normal.x;
-        D_006F2B64 = colPoint.normal.y;
-        D_006F2B68 = colPoint.normal.z;
-        D_006F2B6C = *(u32*)&colPoint.normal.pad;
+        D_006F2B60.x = colPoint.m_vecNormal.x;
+        D_006F2B60.y = colPoint.m_vecNormal.y;
+        D_006F2B60.z = colPoint.m_vecNormal.z;
+        D_006F2B60.pad = colPoint.m_vecNormal.pad;
     }
 
     f32 t = D_004CD110 * 0.5f;
-    if (t < 0.05f) t = 0.05f;
-    else if (t >= 0.8f) t = 0.8f;
-
-    f32 invT = 1.0f - t;
-    D_006F2B44 = invT * D_006F2B44 + t * D_006F2B64;
-    D_006F2B48 = invT * D_006F2B48 + t * D_006F2B68;
-    f32 nx = invT * D_006F2B40 + t * D_006F2B60;
-    f32 lenSq = nx * nx + D_006F2B44 * D_006F2B44 + D_006F2B48 * D_006F2B48;
-    if (lenSq < 0.1f) {
-        D_006F2B40 = 0.0f;
-        D_006F2B44 = 0.0f;
-        D_006F2B48 = 1.0f;
-    } else if (lenSq <= 0.0f) {
-        D_006F2B40 = 1.0f;
-    } else {
-        f32 invLen = 1.0f / PhysSqrt(lenSq);
-        D_006F2B48 *= invLen;
-        D_006F2B40 = nx * invLen;
-        D_006F2B44 *= invLen;
+    if (t < 0.05f) {
+        t = 0.05f;
+    } else if (t >= 0.8f) {
+        t = 0.8f;
     }
 
-    f32* vel = (f32*)((u8*)self + 0x140);
+    f32 invT = 1.0f - t;
+    D_006F2B40.y = invT * D_006F2B40.y + t * D_006F2B60.y;
+    D_006F2B40.z = invT * D_006F2B40.z + t * D_006F2B60.z;
+    f32 nx = invT * D_006F2B40.x + t * D_006F2B60.x;
+    f32 lenSq = nx * nx + D_006F2B40.y * D_006F2B40.y + D_006F2B40.z * D_006F2B40.z;
+    if (lenSq < 0.1f) {
+        D_006F2B40.x = 0.0f;
+        D_006F2B40.y = 0.0f;
+        D_006F2B40.z = 1.0f;
+    } else if (lenSq <= 0.0f) {
+        D_006F2B40.x = 1.0f;
+    } else {
+        f32 invLen = 1.0f / PhysSqrt(lenSq);
+        D_006F2B40.z *= invLen;
+        D_006F2B40.x = nx * invLen;
+        D_006F2B40.y *= invLen;
+    }
+
     CVectorPad newVel;
-    newVel.x = vel[0] - D_004CD110 * (D_006F2B40 * 0.008f);
-    newVel.y = vel[1] - D_004CD110 * (D_006F2B44 * 0.008f);
-    newVel.z = vel[2] - D_004CD110 * (D_006F2B48 * 0.008f);
-    FUN_003562c0(self, &newVel);
+    newVel.x = m_vecFrictionMoveSpeed.x - D_004CD110 * (D_006F2B40.x * 0.008f);
+    newVel.y = m_vecFrictionMoveSpeed.y - D_004CD110 * (D_006F2B40.y * 0.008f);
+    newVel.z = m_vecFrictionMoveSpeed.z - D_004CD110 * (D_006F2B40.z * 0.008f);
+    SetFrictionMoveSpeed(newVel);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348128);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyFriction
-void FUN_00348538(CPhysical* self) {
-    f32* vel = (f32*)((u8*)self + 0x140);
+void CPhysical::ApplyFriction() {
     CVectorPad v;
-    v.x = vel[0] + self->m_vecTurnSpeed.x;
-    v.y = vel[1] + self->m_vecTurnSpeed.y;
-    v.z = vel[2] + self->m_vecTurnSpeed.z;
-    FUN_003562c0(self, &v);
-    self->m_vecMoveSpeed.x += self->m_vecMoveFriction.x;
-    self->m_vecMoveSpeed.y += self->m_vecMoveFriction.y;
-    self->m_vecMoveSpeed.z += self->m_vecMoveFriction.z;
-    self->m_vecTurnSpeed.x = 0.0f;
-    self->m_vecTurnSpeed.y = 0.0f;
-    self->m_vecTurnSpeed.z = 0.0f;
-    self->m_vecTurnSpeed.pad = v.pad;
-    self->m_vecMoveFriction.x = 0.0f;
-    self->m_vecMoveFriction.y = 0.0f;
-    self->m_vecMoveFriction.z = 0.0f;
-    self->m_vecMoveFriction.pad = v.pad;
+    v.x = m_vecFrictionMoveSpeed.x + m_vecTurnSpeed.x;
+    v.y = m_vecFrictionMoveSpeed.y + m_vecTurnSpeed.y;
+    v.z = m_vecFrictionMoveSpeed.z + m_vecTurnSpeed.z;
+    SetFrictionMoveSpeed(v);
+    m_vecMoveSpeed.x += m_vecMoveFriction.x;
+    m_vecMoveSpeed.y += m_vecMoveFriction.y;
+    m_vecMoveSpeed.z += m_vecMoveFriction.z;
+    m_vecTurnSpeed.x = 0.0f;
+    m_vecTurnSpeed.y = 0.0f;
+    m_vecTurnSpeed.z = 0.0f;
+    m_vecTurnSpeed.pad = v.pad;
+    m_vecMoveFriction.x = 0.0f;
+    m_vecMoveFriction.y = 0.0f;
+    m_vecMoveFriction.z = 0.0f;
+    m_vecMoveFriction.pad = v.pad;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348538);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyAirResistance
-void FUN_00348628(CPhysical* self) {
-    f32 airRes = self->m_fAirResistance;
-    f32* vel = (f32*)((u8*)self + 0x140);
+void CPhysical::ApplyAirResistance() {
+    f32 airRes = m_fAirResistance;
     CVectorPad v;
     if (airRes > 0.1f) {
         f32 f = FUN_0044aa28(airRes, D_004CD110);
-        v.x = f * vel[0];
-        v.y = f * vel[1];
-        v.z = f * vel[2];
-        FUN_003562c0(self, &v);
-        self->m_vecMoveSpeed.x *= f;
-        self->m_vecMoveSpeed.y *= f;
-        self->m_vecMoveSpeed.z *= f;
+        v.x = f * m_vecFrictionMoveSpeed.x;
+        v.y = f * m_vecFrictionMoveSpeed.y;
+        v.z = f * m_vecFrictionMoveSpeed.z;
+        SetFrictionMoveSpeed(v);
+        m_vecMoveSpeed.x *= f;
+        m_vecMoveSpeed.y *= f;
+        m_vecMoveSpeed.z *= f;
     } else {
-        f32 speed = PhysSqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
+        f32 speed = PhysSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                             m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                             m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
         f32 f = FUN_0044aa28(1.0f - airRes * speed, D_004CD110);
-        v.x = f * vel[0];
-        v.y = f * vel[1];
-        v.z = f * vel[2];
-        FUN_003562c0(self, &v);
-        self->m_vecMoveSpeed.x *= 0.99f;
-        self->m_vecMoveSpeed.y *= 0.99f;
-        self->m_vecMoveSpeed.z *= 0.99f;
+        v.x = f * m_vecFrictionMoveSpeed.x;
+        v.y = f * m_vecFrictionMoveSpeed.y;
+        v.z = f * m_vecFrictionMoveSpeed.z;
+        SetFrictionMoveSpeed(v);
+        m_vecMoveSpeed.x *= 0.99f;
+        m_vecMoveSpeed.y *= 0.99f;
+        m_vecMoveSpeed.z *= 0.99f;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348628);
 #endif
@@ -843,9 +833,9 @@ void FUN_00348988(CPhysical* self) {
         }
     }
 
-    FUN_00348128(self);
-    FUN_00348538(self);
-    FUN_00348628(self);
+    self->ApplyGravity();
+    self->ApplyFriction();
+    self->ApplyAirResistance();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348988);
