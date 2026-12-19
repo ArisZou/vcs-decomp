@@ -69,7 +69,6 @@ extern "C" {
     void FUN_00228f38(u16 type, const CVectorPad& pos, const CVectorPad& target, f32 size,
                       u32 lifeTime, const u32* color, u8 remove);
     void FUN_003f0a58(void* veh, s32 exitType, s32 dir, void* ped, s32 doCrime);
-    void FUN_00153f30(CAutomobile* self);
     void FUN_00139ed8(CAutomobile* self);
     void FUN_003f46a8(void* dmg);
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
@@ -112,7 +111,7 @@ extern "C" {
     void FUN_0036d480(CEntity* target, CEntity** ref);
     void FUN_0034a930(CEntity* self, CEntity* other);
     CVectorPad* FUN_0024a238(void);
-    void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
+    void FUN_002d16a8(f32 t, CAutoPilot* ap, CVectorPad* outPos, CVector* outSpeed);
     s32 FUN_0010d438(CAutomobile* self);
     void FUN_0024a150(CVectorPad* out);
     void FUN_0043b580(CAutomobile* self);
@@ -2070,7 +2069,6 @@ void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CP
 f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
 s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves)
     __asm__("FUN_0026ee50");
-void CAutomobile_ProcessBoatPropulsion(CAutomobile* self) __asm__("FUN_00153f30");
 void CAutomobile_DrownOccupants(CAutomobile* self) __asm__("FUN_00139ed8");
 void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s32 doCrime)
     __asm__("FUN_003f0a58");
@@ -2148,7 +2146,7 @@ void CAutomobile::ProcessBuoyancy(void) {
     if (handling->m_nHandlingFlags & HANDLING_SIT_IN_BOAT) {
         CPed* driver = static_cast<CPed*>(m_pDriver);
         if (driver != NULL && driver->IsPlayer() != 0) {
-            CAutomobile_ProcessBoatPropulsion(this);
+            ProcessBoatPropulsion();
         }
     }
     m_bTouchingWater = true;
@@ -7525,76 +7523,77 @@ extern "C" void func_00153F28(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00153f30(CAutomobile* self) {
+void CAutomobile::ProcessBoatPropulsion(void) {
     f32 dirSign = 1.0f;
-    f32* bikeHandling = (f32*)self->m_pBikeHandlingData;
+    f32* boatHandling = static_cast<f32*>(m_pBikeHandlingData);
 
-    if (self->m_fGasPedal > 0.0f) {
-        f32 thrust = bikeHandling[0];
+    if (m_fGasPedal > 0.0f) {
+        f32 thrust = boatHandling[0];
         CVectorPad force;
-        force.x = thrust * self->m_matrix.up.x * D_004CD110;
-        force.y = thrust * self->m_matrix.up.y * D_004CD110;
-        force.z = thrust * self->m_matrix.up.z * D_004CD110;
-        FUN_00347d20(force.x, force.y, force.z, self);
-    } else if (self->m_fGasPedal < 0.0f) {
-        f32 thrust = -bikeHandling[0];
+        force.x = thrust * m_matrix.up.x * D_004CD110;
+        force.y = thrust * m_matrix.up.y * D_004CD110;
+        force.z = thrust * m_matrix.up.z * D_004CD110;
+        CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
+    } else if (m_fGasPedal < 0.0f) {
+        f32 thrust = -boatHandling[0];
         dirSign = -1.0f;
         CVectorPad force;
-        force.x = thrust * self->m_matrix.up.x * 0.75f * D_004CD110;
-        force.y = thrust * self->m_matrix.up.y * 0.75f * D_004CD110;
-        force.z = thrust * self->m_matrix.up.z * 0.75f * D_004CD110;
-        FUN_00347d20(force.x, force.y, force.z, self);
+        force.x = thrust * m_matrix.up.x * 0.75f * D_004CD110;
+        force.y = thrust * m_matrix.up.y * 0.75f * D_004CD110;
+        force.z = thrust * m_matrix.up.z * 0.75f * D_004CD110;
+        CPhysical_ApplyMoveForce(force.x, force.y, force.z, this);
     }
 
-    f32 turnScale = 3000.0f / self->m_fTurnMass;
+    f32 turnScale = 3000.0f / m_fTurnMass;
     if (turnScale >= 1.0f) {
         turnScale = 1.0f;
     }
-    f32 turnFactor = bikeHandling[1] * (self->m_fTurnMass * 0.0001f) * turnScale;
+    f32 turnFactor = boatHandling[1] * (m_fTurnMass * 0.0001f) * turnScale;
     s32 steerInput = FUN_002852c0(FUN_002852a8(0));
     f32 steerForce = dirSign * 0.0078125f * (f32)steerInput * D_004CD110 * turnFactor;
 
     CVectorPad turnForce;
-    turnForce.x = steerForce * self->m_matrix.right.x;
-    turnForce.y = steerForce * self->m_matrix.right.y;
-    turnForce.z = steerForce * self->m_matrix.right.z;
+    turnForce.x = steerForce * m_matrix.right.x;
+    turnForce.y = steerForce * m_matrix.right.y;
+    turnForce.z = steerForce * m_matrix.right.z;
 
     CVectorPad turnPos;
-    turnPos.x = self->m_vecCentreOfMass.x + self->m_matrix.up.x;
-    turnPos.y = self->m_vecCentreOfMass.y + self->m_matrix.up.y;
-    turnPos.z = self->m_vecCentreOfMass.z + self->m_matrix.up.z;
+    turnPos.x = m_vecCentreOfMass.x + m_matrix.up.x;
+    turnPos.y = m_vecCentreOfMass.y + m_matrix.up.y;
+    turnPos.z = m_vecCentreOfMass.z + m_matrix.up.z;
 
-    FUN_00347e78(turnForce.x, turnForce.y, turnForce.z, turnPos.x, turnPos.y, turnPos.z, self);
+    CPhysical_ApplyTurnForce(turnForce.x, turnForce.y, turnForce.z,
+                             turnPos.x, turnPos.y, turnPos.z, this);
 
-    if (sqrtf_ee(self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x +
-                 self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y) > 0.05f) {
-        FUN_0035aeb8(self->m_pUnk2CC, self);
+    if (sqrtf_ee(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                 m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y) > 0.05f) {
+        FUN_0035aeb8(m_pUnk2CC, this);
 
-        CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex];
-        CColModel* colModel = mi->GetColModel();
-        f32* handling168 = (f32*)self->m_pHandling168;
+        CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[m_nModelIndex];
+        CColModel* colModel = modelInfo->GetColModel();
+        f32* dimAdjust = static_cast<f32*>(m_pHandling168);
 
         CVectorPad localOff = colModel->m_boundBox.m_vecMin;
         localOff.x = 0.0f;
-        localOff.y *= handling168[0];
-        localOff.z *= handling168[1];
+        localOff.y *= dimAdjust[0];
+        localOff.z *= dimAdjust[1];
 
         CVectorPad worldOff;
-        worldOff.x = self->m_matrix.up.x * localOff.y + self->m_matrix.at.x * localOff.z;
-        worldOff.y = self->m_matrix.up.y * localOff.y + self->m_matrix.at.y * localOff.z;
-        worldOff.z = self->m_matrix.up.z * localOff.y + self->m_matrix.at.z * localOff.z;
+        worldOff.x = m_matrix.up.x * localOff.y + m_matrix.at.x * localOff.z;
+        worldOff.y = m_matrix.up.y * localOff.y + m_matrix.at.y * localOff.z;
+        worldOff.z = m_matrix.up.z * localOff.y + m_matrix.at.z * localOff.z;
 
         CVectorPad pos;
-        pos.x = self->m_matrix.pos.x + worldOff.x;
-        pos.y = self->m_matrix.pos.y + worldOff.y;
-        pos.z = self->m_matrix.pos.z + worldOff.z;
+        pos.x = m_matrix.pos.x + worldOff.x;
+        pos.y = m_matrix.pos.y + worldOff.y;
+        pos.z = m_matrix.pos.z + worldOff.z;
 
         u32 col = FUN_001ce738(0.5f, 0.5f, D_00486838, 0xA0, 0xC4);
 
         CVectorPad vel;
-        vel.x = -self->m_matrix.up.x;
-        vel.y = -self->m_matrix.up.y;
-        vel.z = -self->m_matrix.up.z;
+        vel.x = -m_matrix.up.x;
+        vel.y = -m_matrix.up.y;
+        vel.z = -m_matrix.up.z;
 
         s32 rot1 = (s32)(FUN_004080b8() * 5.0f);
         s32 ang1 = (s32)(FUN_004080b8() * 90.0f);
@@ -7626,16 +7625,16 @@ extern "C" void FUN_00154468(CAutomobile* self, s32 door) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_001544e8(CAutomobile* self) {
-    if ((self->m_nPhysicalFlags & 0xC000000000000000ULL) != 0) {
+void CAutomobile::ProcessAutoPilotRoute(void) {
+    if ((m_nPhysicalFlags & 0xC000000000000000ULL) != 0) {
         return;
     }
-    if (self->m_nEntityStatus == STATUS_ABANDONED ||
-        self->m_nEntityStatus == STATUS_WRECKED) {
+    if (m_nEntityStatus == STATUS_ABANDONED ||
+        m_nEntityStatus == STATUS_WRECKED) {
         return;
     }
 
-    CAutoPilot* ap = &self->AutoPilot;
+    CAutoPilot* ap = &AutoPilot;
     if (ap->m_nCarMission == MISSION_NONE ||
         ap->m_nCarMission == MISSION_WAITFORDELETION ||
         ap->m_nCarMission == MISSION_STOP_FOREVER) {
@@ -7649,19 +7648,19 @@ extern "C" void FUN_001544e8(CAutomobile* self) {
 
     for (f32 t = 0.0f; t < 1.0f; t += 0.1f) {
         CVectorPad candidate;
-        FUN_002d16a8(t, (u8*)ap, &candidate, &routeSpeed);
-        candidate.z = self->m_matrix.pos.z;
+        FUN_002d16a8(t, ap, &candidate, &routeSpeed);
+        candidate.z = m_matrix.pos.z;
 
         s16 count;
         CEntity* entities[4];
-        f32 radius = CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius * 1.5f;
+        f32 radius = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius * 1.5f;
         CWorld::FindObjectsKindaColliding(&candidate, radius, 1, &count, 2, entities, 0, 1, 1, 0, 0);
 
-        if (count == 0 || (count == 1 && entities[0] == self)) {
-            CVectorPad savedPos = self->m_matrix.pos;
-            self->SetPosn(candidate.x, candidate.y, savedPos.z);
+        if (count == 0 || (count == 1 && entities[0] == this)) {
+            CVectorPad savedPos = m_matrix.pos;
+            SetPosn(candidate.x, candidate.y, savedPos.z);
 
-            if (FUN_0010d438(self) != 0) {
+            if (FUN_0010d438(this) != 0) {
                 CVectorPad groundStart;
                 groundStart.x = candidate.x;
                 groundStart.y = candidate.y;
@@ -7681,21 +7680,21 @@ extern "C" void FUN_001544e8(CAutomobile* self) {
                     if (normalZ == 0.0f) {
                         normalZ = 1.0f;
                     }
-                    f32 height = self->GetDistanceFromCentreOfMassToBaseOfModel();
-                    self->SetPosn(colPoint.m_vecPosition.x, colPoint.m_vecPosition.y,
-                                  colPoint.m_vecPosition.z + height / normalZ);
+                    f32 height = GetDistanceFromCentreOfMassToBaseOfModel();
+                    SetPosn(colPoint.m_vecPosition.x, colPoint.m_vecPosition.y,
+                            colPoint.m_vecPosition.z + height / normalZ);
 
-                    CAttachedMatrix mat(&self->m_matrix);
+                    CAttachedMatrix mat(&m_matrix);
                     CVectorPad newUp = CrossProduct(normal, mat.m_matrix.right);
                     mat.m_matrix.up = newUp;
                     mat.m_matrix.at = normal;
                     mat.UpdateRW();
-                    self->UpdateRW();
+                    UpdateRW();
                 }
 
                 switch (ap->m_nCarMission) {
                 case MISSION_CRUISE:
-                    FUN_0043b580(self);
+                    FUN_0043b580(this);
                     return;
                 case MISSION_RAMPLAYER_FARAWAY:
                 case MISSION_RAMPLAYER_CLOSE:
@@ -7704,7 +7703,7 @@ extern "C" void FUN_001544e8(CAutomobile* self) {
                 case MISSION_BLOCKPLAYER_HANDBRAKESTOP: {
                     CVectorPad playerPos;
                     FUN_0024a150(&playerPos);
-                    FUN_0043b858(self, &playerPos, 0);
+                    FUN_0043b858(this, &playerPos, 0);
                     return;
                 }
                 case MISSION_RAMCAR_FARAWAY:
@@ -7714,9 +7713,10 @@ extern "C" void FUN_001544e8(CAutomobile* self) {
                 case MISSION_BLOCKCAR_HANDBRAKESTOP:
                     if (ap->m_pTargetCar != NULL) {
                         CVectorPad targetPos = ap->m_pTargetCar->GetPosition();
-                        FUN_0043b858(self, &targetPos, 0);
+                        FUN_0043b858(this, &targetPos, 0);
                         return;
                     }
+                    // Fall through to coordinate missions when no target car.
                 case MISSION_GOTOCOORDS:
                 case MISSION_GOTOCOORDS_STRAIGHT:
                 case MISSION_GOTOCOORDS_ACCURATE:
@@ -7726,14 +7726,14 @@ extern "C" void FUN_001544e8(CAutomobile* self) {
                     dest.y = ap->m_vecDestinationCoors.y;
                     dest.z = ap->m_vecDestinationCoors.z;
                     dest.pad = 0.0f;
-                    FUN_0043b858(self, &dest, 0);
+                    FUN_0043b858(this, &dest, 0);
                     return;
                 }
                 }
                 break;
             }
 
-            self->SetPosn(savedPos.x, savedPos.y, savedPos.z);
+            SetPosn(savedPos.x, savedPos.y, savedPos.z);
         }
     }
 }

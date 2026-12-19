@@ -598,6 +598,8 @@ public:
     CPed* KnockPedOutCar(s32 weapon, u16 door, CPed* ped);
     void VehicleDamage(f32 impulse, u16 damagedPiece) __asm__("FUN_00136c10");
     void ProcessAutoBusDoors(void);
+    void ProcessAutoPilotRoute(void) __asm__("FUN_001544e8");
+    void ProcessBoatPropulsion(void) __asm__("FUN_00153f30");
     void ProcessBuoyancy(void) __asm__("FUN_00138b68");
     void ProcessControl(void) __asm__("FUN_0013a0a0");
     void Render(void);
