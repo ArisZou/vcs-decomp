@@ -1,8 +1,6 @@
 #include "common.h"
-
-struct StatsRating {
-    u8 data[16];
-};
+#include "CPlayerInfo.h"
+#include "FrontendXtra.h"
 
 extern "C" {
     extern s32 D_004CD468[];
@@ -145,7 +143,7 @@ extern "C" {
     extern s32 D_004CD25C;
     extern s32 D_004CD260;
 
-    extern u8 D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern char D_004B0DC0[];
     extern char D_004B0DC8[];
     extern char D_004B0DD0[];
@@ -228,9 +226,9 @@ extern "C" {
     extern u8 D_00520D60[];
 
     f32* FUN_002facb0(void* audio);
-    void FUN_00471070(void* out, const char* key, void* tmp);
+    void InitFXString(FXString* out, const char* str, void* tmp) __asm__("FUN_00471070");
 
-    void FUN_00289c20(void);
+    void CStats_Init(void) __asm__("FUN_00289c20");
     void FUN_0028a270(s32 idx, s32 val);
     void FUN_0028a298(s32 idx, s32 val);
     void FUN_0028a2c0(s32 idx, s32 val);
@@ -255,7 +253,7 @@ extern "C" {
     void FUN_0028a660(s32 val);
     void FUN_0028a678(s32 val);
     void FUN_0028a690(s32 val);
-    StatsRating* FUN_0028a6b0(StatsRating* out);
+    FXString* FindCriminalRatingString(FXString* out) __asm__("FUN_0028a6b0");
     char* FUN_0028ace0(f32 val);
     void FUN_0028afc0(void);
     void FUN_0028afd8(s32 val);
@@ -270,10 +268,10 @@ extern "C" {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff in 444..4c8 only)
+// Logic-verified against SLUS_215.90 (scheduling diff only)
 #define CLEAR_ARR(arr, count, val) for (i = 0; i < (count); i++) (arr)[i] = (val)
 
-void FUN_00289c20(void) {
+void CStats_Init(void) {
     s32 i;
 
     D_004CD450 = 0;
@@ -572,10 +570,11 @@ struct Unk4E4910 {
 };
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-#define RET_RATING(str) do { FUN_00471070(out, (str), tmp); return out; } while (0)
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// Returns the criminal rating string for the current player in `out`.
+#define RET_RATING(str) do { InitFXString(out, (str), tmp); return out; } while (0)
 
-StatsRating* FUN_0028a6b0(StatsRating* out) {
+FXString* FindCriminalRatingString(FXString* out) {
     s32 rating = FUN_0028b0d0();
     u8 tmp[16];
     if (rating < 0) {
@@ -691,11 +690,12 @@ StatsRating* FUN_0028a6b0(StatsRating* out) {
     } else if (rating < 1000000) {
         RET_RATING(D_004B0F78);
     } else {
-        if (((Unk4E4910*)D_004E4910)[(u32)D_004CD128].f_c0 > 10000000) {
-            RET_RATING(D_004B0F80);
+        if (D_004E4910[D_004CD128].m_nVisibleMoney > 10000000) {
+            InitFXString(out, D_004B0F80, tmp);
         } else {
-            RET_RATING(D_004B0F78);
+            InitFXString(out, D_004B0F78, tmp);
         }
+        return out;
     }
 }
 #undef RET_RATING
