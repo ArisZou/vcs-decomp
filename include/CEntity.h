@@ -94,6 +94,7 @@ public:
     CEntity() __asm__("FUN_003c22e0");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_003c2730");
     void SetModelIndexNoCreate(s32 modelIndex) __asm__("FUN_003c2888");
+    void CreateRwObject() __asm__("FUN_003c29e8");
     void AttachToRwObject(RwObject* rwObj) __asm__("FUN_003c2b88");
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");

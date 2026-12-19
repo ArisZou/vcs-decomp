@@ -55,10 +55,10 @@ extern "C" {
     void FUN_001ceb28(CBaseModelInfo* modelInfo);
     void FUN_002e5710(RwObject* obj, void* unk);
     void FUN_0039fae8(RwObject* obj);
-    void FUN_001b4a10(u8* frame);
+    void FUN_001b4a10(void* frame);
     void FUN_002e5768(RwObject* obj);
     s32 FUN_0019b320(RwObject* obj);
-    void FUN_002c01f8(RwObject* obj, void* cb, void* data);
+    void FUN_002c01f8(RwObject* obj, void* (*cb)(RpAtomic*, void*), void* data);
     void FUN_002c0178(RwObject* obj);
     s32 FUN_0024e650(void* geom);
     RpClumpAtomicExt* FUN_0024ebb0(RpAtomic* atomic);
@@ -155,32 +155,36 @@ static inline s32 IsSpecialModel(s16 id) {
             id == sm->m8 || id == sm->m9 || id == sm->m10 || id == sm->m11) ? 1 : 0;
 }
 
+} // extern "C"
+
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c2730(CEntity* self, s32 modelIndex) {
-    self->m_nModelIndex = modelIndex;
-    self->m_n58 = modelIndex;
-    self->m_bFlag47 = IsSpecialModel(self->m_nModelIndex);
-    if (self->m_bFlag47) {
-        self->m_bFlag36 = 1;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CEntity::SetModelIndex(u32 modelIndex) {
+    m_nModelIndex = modelIndex;
+    m_n58 = modelIndex;
+    m_bFlag47 = IsSpecialModel(m_nModelIndex);
+    if (m_bFlag47) {
+        m_bFlag36 = 1;
     }
-    self->m_bFlag46 = FUN_003c3290(self);
-    ((EntityVoidFn*)self->m_vtable)[0x24 / 4](self);
+    m_bFlag46 = FUN_003c3290(this);
+    reinterpret_cast<EntityVoidFn*>(m_vtable)[0x24 / 4](this);
 }
 
-void FUN_003c2888(CEntity* self, s32 modelIndex) {
-    self->m_nModelIndex = modelIndex;
-    self->m_n58 = modelIndex;
-    self->m_bFlag47 = IsSpecialModel(self->m_nModelIndex);
-    if (self->m_bFlag47) {
-        self->m_bFlag36 = 1;
+void CEntity::SetModelIndexNoCreate(s32 modelIndex) {
+    m_nModelIndex = modelIndex;
+    m_n58 = modelIndex;
+    m_bFlag47 = IsSpecialModel(m_nModelIndex);
+    if (m_bFlag47) {
+        m_bFlag36 = 1;
     }
-    self->m_bFlag46 = FUN_003c3290(self);
+    m_bFlag46 = FUN_003c3290(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c2730);
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c2888);
 #endif
+
+extern "C" {
 
 s16 FUN_003c29d0(CEntity* self) {
     return self->m_n58;
@@ -190,54 +194,56 @@ s16 FUN_003c29d0(CEntity* self) {
 s32 FUN_003c29d8(s32 a0, CBaseModelInfo* mi) {
     return (*(volatile s16*)&mi->unk1E & 0) + 1;
 }
+#endif
+} // extern "C"
 
-void FUN_003c29e8(CEntity* self) {
-    CBaseModelInfo* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
-    self->m_pRwObject = ((CreateRwObjectFn*)mi->vtable)[0x14 / 4](mi);
-    if (self->m_pRwObject == NULL) {
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CEntity::CreateRwObject() {
+    CBaseModelInfo* mi = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : NULL;
+    m_pRwObject = reinterpret_cast<CreateRwObjectFn*>(mi->vtable)[0x14 / 4](mi);
+    if (m_pRwObject == NULL) {
         return;
     }
-    if (self->IsBuilding()) {
+    if (IsBuilding()) {
         D_00489FF0++;
     }
-    u8 type = self->m_pRwObject->type;
-    if (type != 1) {
-        if (type != 2) {
-            goto done_mat;
-        }
-    }
-    {
-        CMatrix* mat = (CMatrix*)(self->m_pRwObject->parent + 0x10);
-        if (self->m_pMatrix != NULL) {
-            if (self->m_bOwnsMatrix) {
-                FUN_002c04c8(self->m_pMatrix);
+
+    u8 type = m_pRwObject->type;
+    if (type == 1 || type == 2) {
+        CMatrix* mat = &reinterpret_cast<RwFrame*>(m_pRwObject->parent)->modelling;
+        if (m_pMatrix != NULL) {
+            if (m_bOwnsMatrix) {
+                FUN_002c04c8(m_pMatrix);
             }
         }
-        self->m_pMatrix = mat;
-        self->m_bOwnsMatrix = 0;
+        m_pMatrix = mat;
+        m_bOwnsMatrix = 0;
         if (mat != NULL) {
-            self->m_pMatrix->right.x = self->m_matrix.right.x;
-            self->m_pMatrix->right.y = self->m_matrix.right.y;
-            self->m_pMatrix->right.z = self->m_matrix.right.z;
-            self->m_pMatrix->up.x = self->m_matrix.up.x;
-            self->m_pMatrix->up.y = self->m_matrix.up.y;
-            self->m_pMatrix->up.z = self->m_matrix.up.z;
-            self->m_pMatrix->at.x = self->m_matrix.at.x;
-            self->m_pMatrix->at.y = self->m_matrix.at.y;
-            self->m_pMatrix->at.z = self->m_matrix.at.z;
-            self->m_pMatrix->pos.x = self->m_matrix.pos.x;
-            self->m_pMatrix->pos.y = self->m_matrix.pos.y;
-            self->m_pMatrix->pos.z = self->m_matrix.pos.z;
+            m_pMatrix->right.x = m_matrix.right.x;
+            m_pMatrix->right.y = m_matrix.right.y;
+            m_pMatrix->right.z = m_matrix.right.z;
+            m_pMatrix->up.x = m_matrix.up.x;
+            m_pMatrix->up.y = m_matrix.up.y;
+            m_pMatrix->up.z = m_matrix.up.z;
+            m_pMatrix->at.x = m_matrix.at.x;
+            m_pMatrix->at.y = m_matrix.at.y;
+            m_pMatrix->at.z = m_matrix.at.z;
+            m_pMatrix->pos.x = m_matrix.pos.x;
+            m_pMatrix->pos.y = m_matrix.pos.y;
+            m_pMatrix->pos.z = m_matrix.pos.z;
         }
     }
-done_mat:
-    FUN_003c29d8(self->m_nModelIndex, mi);
+
+    FUN_003c29d8(m_nModelIndex, mi);
     FUN_001ceb00(mi);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c29d8);
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c29e8);
 #endif
+
+extern "C" {
 
 void FUN_003c2b88(CEntity* self, RwObject* rwObj) {
     self->m_pRwObject = rwObj;
@@ -303,40 +309,44 @@ void* FUN_003c2d30(RpAtomic* atomic, void* data) {
     return atomic;
 }
 
+} // extern "C"
+
 #ifdef NON_MATCHING
-void FUN_003c2d98(CEntity* self) {
-    if (self->m_pMatrix != NULL && self->m_bOwnsMatrix) {
-        FUN_002c04c8(self->m_pMatrix);
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CEntity::DeleteRwObject() {
+    if (m_pMatrix != NULL && m_bOwnsMatrix) {
+        FUN_002c04c8(m_pMatrix);
     }
-    self->m_pMatrix = NULL;
-    RwObject* obj = self->m_pRwObject;
+    m_pMatrix = NULL;
+
+    RwObject* obj = m_pRwObject;
     if (obj == NULL) {
         return;
     }
+
     if (obj->type == 1) {
-        u8* frame = obj->parent;
+        RwFrame* frame = reinterpret_cast<RwFrame*>(obj->parent);
         FUN_002e5710(obj, NULL);
         FUN_0039fae8(obj);
         FUN_001b4a10(frame);
-        self->m_pRwObject = NULL;
+        m_pRwObject = NULL;
     } else if (obj->type == 2) {
         FUN_002e5768(obj);
         if (FUN_0019b320(obj)) {
-            FUN_002c01f8(obj, (void*)FUN_003c2d30, NULL);
+            FUN_002c01f8(obj, FUN_003c2d30, NULL);
         }
         FUN_002c0178(obj);
-        self->m_pRwObject = NULL;
+        m_pRwObject = NULL;
     } else {
-        self->m_pRwObject = NULL;
+        m_pRwObject = NULL;
     }
-    CBaseModelInfo* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
+
+    CBaseModelInfo* mi = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : NULL;
     FUN_001ceb28(mi);
-    if (self->IsBuilding()) {
+    if (IsBuilding()) {
         D_00489FF0--;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity", FUN_003c2d98);
 #endif
-
-}
