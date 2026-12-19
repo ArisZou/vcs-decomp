@@ -285,7 +285,7 @@ public:
     };
     u8 m_pad236[0x1A];              // 0x236..0x24F
     CEntity* m_pCurGroundEntity;    // 0x250..0x253
-    u8 m_pad254[0x04];              // 0x254..0x257
+    void* m_pCarFire;               // 0x254..0x257
     f32 m_fSteerAngle;              // 0x258
     union {
         f32 m_fUnk25C;              // 0x25C
