@@ -1,6 +1,7 @@
 #include "common.h"
 #include "powerups.h"
 #include "CEntity.h"
+#include "CObject.h"
 
 extern "C" {
     void FUN_0030b3a0(s32, s32);
@@ -37,6 +38,13 @@ extern "C" {
     void FUN_00253de0(u8*, s32, s32, u8*, s32);
     void FUN_0023a6d0(u32, s32);
     u32 FUN_004717d0(void*, u32);
+    void FUN_002fa808(void*, s32, s32);
+    s32 FUN_003ce1f8(void*, u8*);
+    void FUN_0025b1f8(void*);
+    void FUN_00356288(f32, f32, f32, void*);
+    void FUN_0030c388(u8*, PowerUpCommand*);
+    void func_00473250(void);
+    extern u8 D_00520D60[];
     extern u32 D_004CD104;
     extern s32 D_0050DEF8[];
     extern void* D_00487AA4;
@@ -329,7 +337,18 @@ extern "C" void FUN_0030c4f0(u8* p, PowerUpCommand* cmd) {
     FUN_0030c2b8(*(u32*)(p + 0x14), *(u32*)(p + 0x30) << 2, cmd);
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030c538(u8* p, PowerUpCommand* cmd) {
+    s32 count = *(s32*)(p + 0x24);
+    FUN_0030c310(count, cmd);
+    for (s32 i = 0; i < count; i++) {
+        FUN_0030c388((*(u8***)(p + 0x1c))[i], cmd);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c538);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c5b8);
 
@@ -468,7 +487,20 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d308);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d3c0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030d4c8(u8* p) {
+    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    FUN_0025b1f8(obj);
+    if (*(u8*)(p + 0x20a) != 0) {
+        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, p, 0);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d4c8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -512,9 +544,34 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f520);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f848);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030f930(u8* p) {
+    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+    void* obj = FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    f32* params = (f32*)D_0050DEF8;
+    FUN_00356288(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f, obj);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f930);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030f9b0(u8* p) {
+    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
+    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    if (D_0050DEF8[1] != 0) {
+        obj->m_nFlags |= 0x200ULL;
+    } else {
+        obj->m_nFlags &= ~0x200ULL;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f9b0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fa30);
 
@@ -524,7 +581,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fba0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fc80);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030fdf8(u8* p) {
+    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
+    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    if (D_0050DEF8[1] != 0) {
+        obj->m_nFlags |= 0x1000000000ULL;
+    } else {
+        obj->m_nFlags &= ~0x1000000000ULL;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fdf8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fe80);
 
@@ -644,7 +715,18 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311208);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311350);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003113e0(u8* p) {
+    FUN_00254b90(p, p + 0x10, 2, D_0050DEF8);
+    CObject* obj = (CObject*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    obj->m_nHealth = (s8)D_0050DEF8[1];
+    obj->m_nFlags = (obj->m_nFlags & ~0x40000ULL) | 0x200ULL;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003113e0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -938,7 +1020,22 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003157e0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003159d8(u8* p) {
+    void* page = FUN_003b5ba8(FUN_00471400());
+    if (!FUN_003ce1f8(page, p + 4)) {
+        return 0;
+    }
+    u8* elem = *(u8**)((u8*)page + 0x3c);
+    void** vtbl = *(void***)(elem + 0x28);
+    ((void (*)(u8*, s32))vtbl[0xf])(elem, 6);
+    FUN_002fa808(D_00520D60, 0xc5, 0);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003159d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315a50);
 
@@ -960,7 +1057,23 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315bd0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_00315d78(u8* p) {
+    void* page = FUN_003b5ba8(FUN_00471400());
+    u8* elem = (u8*)FUN_003ce150(page, p + 4);
+    if (elem == NULL) {
+        return 0;
+    }
+    if (!((s32 (*)(u8*, void*))(*(void***)(elem + 0x28))[3])(elem, (void*)&func_00473250)) {
+        return 0;
+    }
+    ((void (*)(u8*))(*(void***)(elem + 0x28))[7])(elem);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315d78);
+#endif
 
 extern "C" u64 FUN_00315e00(void) {
     return 0;
