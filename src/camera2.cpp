@@ -2,11 +2,13 @@
 #include "CVector.h"
 #include "CEntity.h"
 #include "CPed.h"
+#include "CAutomobile.h"
 #include "CPlayerInfo.h"
 #include "CPool.h"
 #include "CCamera.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
+#include "General.h"
 
 static inline f32 sqrtf_ps2(f32 x) {
     f32 res;
@@ -160,9 +162,9 @@ extern f32 D_00489158;
 extern s32 D_0048915C;
 extern u32 D_0048A040;
 extern u8* D_0048F374;
-extern u32 D_004B9288[];
-extern u32 D_004B92A0[];
-extern u32 D_004B92B8[];
+extern f32 D_004B9288[];
+extern f32 D_004B92A0[];
+extern f32 D_004B92B8[];
 extern u32 D_004E4910[];
 extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
 extern u32 D_0050DEF8[];
@@ -871,17 +873,22 @@ void FUN_0037c5b0(f32 p1, f32 p2, u8* cam, u32 p4) {
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
-void FUN_0037c5e0(f32 scale, u8* cam) {
-    u8* sub = (u32)cam[0x50] * 0x270 + cam;
-    if (*(s16*)(sub + 0x70) == 0x11) {
-        *(f32*)(sub + 0x184) = scale * (f32)*(u32*)(sub + 0x124) * 0.01f;
+} // extern "C"
+
+void CCamera::SetPercentAlongCutScene(f32 percent) {
+    if (Cams[ActiveCam].Mode == CCam::MODE_FLYBY) {
+        Cams[ActiveCam].m_fTimeElapsedFloat =
+            percent * (f32)Cams[ActiveCam].m_uiFinishTime * 0.01f;
         return;
     }
-    sub = ((cam[0x50] + 1) & 1) * 0x270 + cam;
-    if (*(s16*)(sub + 0x70) == 0x11) {
-        *(f32*)(sub + 0x184) = scale * (f32)*(u32*)(sub + 0x124) * 0.01f;
+    CCam& otherCam = Cams[(ActiveCam + 1) & 1];
+    if (otherCam.Mode == CCam::MODE_FLYBY) {
+        otherCam.m_fTimeElapsedFloat =
+            percent * (f32)otherCam.m_uiFinishTime * 0.01f;
     }
 }
+
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c5e0);
 #endif
@@ -944,39 +951,64 @@ void FUN_0037c800(u8* cam) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0037c898(u8* cam, s16 mode) {
-    if (mode == 0) {
-        *(f32*)(cam + 0x930) = 0.0f;
-    } else if (mode == 1) {
-        *(f32*)(cam + 0x930) = 2.5f;
-    } else if (mode == 2) {
-        *(f32*)(cam + 0x930) = 3.5f;
+} // extern "C"
+
+void CCamera::SetZoomValueFollowPedScript(s16 dist) {
+    switch (dist) {
+    case 0:
+        m_fPedZoomValueScript = 0.0f;
+        break;
+    case 1:
+        m_fPedZoomValueScript = 2.5f;
+        break;
+    case 2:
+        m_fPedZoomValueScript = 3.5f;
+        break;
+    default:
+        break;
     }
-    *(u32*)(cam + 0x8B0) = 1;
+    m_bUseScriptZoomValuePed = 1;
 }
+
+extern "C" {
 #else
 void FUN_0037c898(u8*, s16);
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c898);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037c8e8(u8* cam, s16 mode) {
-    if (!(*(CEntity**)(cam + 0xE0))->IsVehicle()) {
-        FUN_0037c898(cam, mode);
+} // extern "C"
+
+void CCamera::SetZoomValueCamStringScript(s16 dist) {
+    CEntity* target = Cams[ActiveCam].CamTargetEntity;
+    if (!target->IsVehicle()) {
+        SetZoomValueFollowPedScript(dist);
         return;
     }
-    s32 tmp = FUN_003e6938();
-    s32 idx = 0;
-    FUN_00377560(cam, tmp, &idx);
-    if (mode == 0) {
-        *(f32*)(cam + 0x924) = ((f32*)D_004B9288)[idx];
-    } else if (mode == 1) {
-        *(f32*)(cam + 0x924) = ((f32*)D_004B92A0)[idx];
-    } else if (mode == 2) {
-        *(f32*)(cam + 0x924) = ((f32*)D_004B92B8)[idx];
+    s32 appearance = static_cast<CVehicle*>(target)->GetVehicleAppearance();
+    s32 vehArrPos = 0;
+    GetArrPosForVehicleType(appearance, &vehArrPos);
+    f32* zoomValues = NULL;
+    switch (dist) {
+    case 0:
+        zoomValues = D_004B9288;
+        break;
+    case 1:
+        zoomValues = D_004B92A0;
+        break;
+    case 2:
+        zoomValues = D_004B92B8;
+        break;
+    default:
+        break;
     }
-    *(u32*)(cam + 0x8B4) = 1;
+    if (zoomValues != NULL) {
+        m_fCarZoomValueScript = zoomValues[vehArrPos];
+    }
+    m_bUseScriptZoomValueCar = 1;
 }
+
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037c8e8);
 #endif
@@ -1002,25 +1034,26 @@ void CCamera::StartTransition(s16 newMode) {
         Cams[ActiveCam].Mode == CCam::MODE_CAMERA ||
         Cams[ActiveCam].Mode == 0x2F ||
         Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) {
-        CEntity* target = (CEntity*)m_pTargetEntity;
+        CEntity* target = static_cast<CEntity*>(m_pTargetEntity);
         if (target->IsPed()) {
-            f32 angle = FUN_0044a648(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
+            f32 angle = CVectorAtan2(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
             if (angle < 0.0f) {
                 angle += 6.2831855f;
             }
             f32 rot = angle - 1.5707964f;
-            *(f32*)((u8*)m_pTargetEntity + 0x8E0) = rot;
-            *(f32*)((u8*)m_pTargetEntity + 0x8E4) = rot;
+            CPed* ped = static_cast<CPed*>(target);
+            ped->m_fRotationCur = rot;
+            ped->m_fRotationDest = rot;
         }
     }
 
     CopyVec4(Cams[ActiveCam].m_cvecCamFixedModeVector, m_vecFixedModeVector);
     if (Cams[ActiveCam].CamTargetEntity != NULL) {
-        FUN_0036d4f8(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+        Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
     }
-    Cams[ActiveCam].CamTargetEntity = (CEntity*)m_pTargetEntity;
+    Cams[ActiveCam].CamTargetEntity = static_cast<CEntity*>(m_pTargetEntity);
     if (Cams[ActiveCam].CamTargetEntity != NULL) {
-        FUN_0036d480(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+        Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
     }
     CopyVec4(Cams[ActiveCam].m_cvecCamFixedModeSource, m_vecFixedModeSource);
     CopyVec4(Cams[ActiveCam].m_cvecCamFixedModeUpOffSet, m_vecFixedModeUpOffSet);
@@ -1035,7 +1068,7 @@ void CCamera::StartTransition(s16 newMode) {
     case CCam::MODE_FOLLOWPED: {
         f32 betaOffset = 0.9599311f;
         if (m_bJustCameOutOfGarage != 0) {
-            f32 angle = FUN_0044a648(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
+            f32 angle = CVectorAtan2(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
             if (angle < 0.0f) {
                 angle += 6.2831855f;
             }
@@ -1047,11 +1080,11 @@ void CCamera::StartTransition(s16 newMode) {
         }
         if (Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING) {
             m_bUseTransitionBeta = 1;
-            f32 camBeta = FUN_0044a648(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
+            f32 camBeta = CVectorAtan2(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
             if (camBeta < 0.0f) {
                 camBeta += 6.2831855f;
             }
-            f32 delta = FUN_00369178(0.0f);
+            f32 delta = CGeneral::LimitRadianAngle(0.0f);
             if (delta < 0.0f) {
                 delta = -delta;
             }
@@ -1076,19 +1109,19 @@ void CCamera::StartTransition(s16 newMode) {
     case CCam::MODE_CAMERA:
     case 0x2F: {
         f32 fx, fy;
-        if (FUN_0024a2d0() != NULL) {
-            CEntity* veh1 = (CEntity*)FUN_0024a2d0();
-            CEntity* veh2 = (CEntity*)FUN_0024a2d0();
-            fx = veh1->m_matrix.up.x;
-            fy = veh2->m_matrix.up.y;
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle != NULL) {
+            const CVectorPad& forward = playerVehicle->GetForward();
+            fx = forward.x;
+            fy = forward.y;
         } else {
-            CEntity* ped = (CEntity*)D_004E4910[(u32)D_004CD128 * 100];
-            fx = ped->m_matrix.up.x;
-            fy = ped->m_matrix.up.y;
+            CPed* playerPed = D_004E4910_PlayerInfo[D_004CD128].m_pPed;
+            fx = playerPed->m_matrix.up.x;
+            fy = playerPed->m_matrix.up.y;
         }
         f32 beta = 0.0f;
         if (fx != 0.0f || fy != 0.0f) {
-            beta = FUN_0044a648(fx, fy);
+            beta = CVectorAtan2(fx, fy);
         }
         Cams[ActiveCam].Beta = beta;
         Cams[ActiveCam].Alpha = 0.0f;
@@ -1098,8 +1131,7 @@ void CCamera::StartTransition(s16 newMode) {
     case CCam::MODE_CAM_ON_A_STRING:
         if (m_bLookingAtPlayer == 1 && m_bJustCameOutOfGarage == 0) {
             m_bUseTransitionBeta = 1;
-            (void)(Cams[ActiveCam].Mode == CCam::MODE_FIXED);
-            f32 angle = FUN_0044a648(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
+            f32 angle = CVectorAtan2(Cams[ActiveCam].Front.y, Cams[ActiveCam].Front.x);
             if (angle < 0.0f) {
                 angle += 6.2831855f;
             }
@@ -1118,7 +1150,7 @@ void CCamera::StartTransition(s16 newMode) {
         (curMode == CCam::MODE_CAM_ON_A_STRING && newMode == CCam::MODE_FOLLOWPED)) {
         Cams[ActiveCam].Mode = newMode;
     } else {
-        FUN_00292b48(&Cams[ActiveCam]);
+        Cams[ActiveCam].Init();
         Cams[ActiveCam].Mode = newMode;
         Cams[ActiveCam].Beta = savedBeta;
     }
@@ -1223,34 +1255,33 @@ INCLUDE_ASM("asm/nonmatchings/camera2", func_0037D2C0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037d598(u8* cam, f32* p2, u32* p3, u32* p4) {
-    *(f32*)(cam + 0xA60) = p2[0];
-    *(f32*)(cam + 0xA64) = p2[1];
-    *(f32*)(cam + 0xA68) = p2[2];
-    *(f32*)(cam + 0xA6C) = p2[3];
-    *(u32*)(cam + 0xA70) = p3[0];
-    *(u32*)(cam + 0xA74) = p3[1];
-    *(u32*)(cam + 0xA78) = p3[2];
-    *(u32*)(cam + 0xA7C) = p3[3];
-    *(u32*)(cam + 0xA80) = p4[0];
-    *(u32*)(cam + 0xA84) = p4[1];
-    *(u32*)(cam + 0xA88) = p4[2];
-    *(u32*)(cam + 0xA8C) = p4[3];
-    f32 dx = p2[0] - *(f32*)(cam + 0xA70);
-    f32 dy = p2[1] - *(f32*)(cam + 0xA74);
-    f32 dz = p2[2] - *(f32*)(cam + 0xA78);
-    f32 a1 = FUN_0044a648(dy, dx);
-    if (a1 < 0.0f) {
-        a1 += 6.2831855f;
+} // extern "C"
+
+void CCamera::StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
+                                        CVectorPad& up, f32& fov) {
+    (void)fov;
+    SourceDuringInter = source;
+    TargetDuringInter = target;
+    UpDuringInter = up;
+
+    f32 dx = source.x - TargetDuringInter.x;
+    f32 dy = source.y - TargetDuringInter.y;
+    f32 dz = source.z - TargetDuringInter.z;
+
+    f32 beta = CVectorAtan2(dy, dx);
+    if (beta < 0.0f) {
+        beta += 6.2831855f;
     }
-    *(f32*)(cam + 0x904) = a1;
-    f32 a2 = FUN_0044a648(dz, sqrtf_ps2(dx * dx + dy * dy));
-    if (a2 < 0.0f) {
-        *(f32*)(cam + 0x900) = a2 + 6.2831855f;
-    } else {
-        *(f32*)(cam + 0x900) = a2;
+    m_fBetaDuringInterPol = beta;
+
+    f32 alpha = CVectorAtan2(dz, sqrtf_ps2(dx * dx + dy * dy));
+    if (alpha < 0.0f) {
+        alpha += 6.2831855f;
     }
+    m_fAlphaDuringInterPol = alpha;
 }
+
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037d598);
 #endif

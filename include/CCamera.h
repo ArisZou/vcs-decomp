@@ -370,6 +370,9 @@ struct CCamera {
     void SetCameraDirectlyBehindForFollowPed_CamOnAString(void) __asm__("FUN_0037c338");
     void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
                                    CVectorPad& up, f32& fov) __asm__("FUN_0037d598");
+    void SetPercentAlongCutScene(f32 percent) __asm__("FUN_0037c5e0");
+    void SetZoomValueFollowPedScript(s16 dist) __asm__("FUN_0037c898");
+    void SetZoomValueCamStringScript(s16 dist) __asm__("FUN_0037c8e8");
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
