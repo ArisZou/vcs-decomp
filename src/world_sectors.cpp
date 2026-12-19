@@ -99,8 +99,22 @@ struct OverlayEntry {
 struct WorldSectorOverlayPacket {
     f32 m_distance;     // 0x00
     void* m_pSource;    // 0x04: sector node or OverlayEntry
-    u32 m_packed;       // 0x08: time (4 bits), range (4 bits), alpha (8 bits), mode (8 bits)
+    union {
+        u32 m_packed;   // 0x08: time (4 bits), range (4 bits), alpha (8 bits), mode (8 bits)
+        struct {
+            u8 m_rangeTime; // 0x08: low nibble time, high nibble range
+            u8 m_alpha;     // 0x09
+            u8 m_source;    // 0x0A
+            u8 m_kind;      // 0x0B: 0 = sector node, 1 = overlay entry
+        } m_fields;
+    };
 }; // 0x0C
+
+struct WsRenderManager {
+    u8* m_pBuffer;          // 0x00
+    u8 m_pad04[4];          // 0x04
+    void* m_pRenderState;   // 0x08
+};
 
 
 struct WorldSectorPendingEvent {
@@ -462,6 +476,7 @@ extern "C" {
     void* FUN_0024a430(void);
     void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
     void WorldSectors_UpdateCellOffset(WorldSectors* ws) __asm__("FUN_0023e328");
+    void WorldSectors_Draw(void* p, s32 pass) __asm__("FUN_0023e748");
     f32 FUN_00471e20(u16);
     s32 FUN_002409c8(void*, void*, s32);
     void FUN_002f7908(void);
@@ -2420,8 +2435,8 @@ static inline void WsProcessOverlayHeads(WorldSectors* ws, void* p, s32 range) {
     }
 }
 
-extern "C" void FUN_0023e748(void* p, s32 pass) {
-    WorldSectors* ws = (WorldSectors*)p;
+void WorldSectors_Draw(void* p, s32 pass) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
 
     while (FUN_00478528(D_0051C660) == 0) {
         FUN_002aac20(D_0051C660, 0);
@@ -2469,7 +2484,8 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
     }
 
     CVector4 cellPos;
-    FUN_00241f00((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
+    FUN_00241f00(static_cast<f32>(cell->m_field08),
+                 static_cast<f32>(cell->m_field0C), &cellPos);
     f32 negCellX = -cellPos.x;
     f32 negCellY = -cellPos.y;
     f32 negCellZ = -cellPos.z;
@@ -2484,10 +2500,11 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                 WorldSectorSlot* slot = &ws->m_slots[slotIdx];
                 if (slot->m_bSkipBackup != 0) {
                     CMatrix mat = slot->m_backupMatrix;
-                    u8* world = (u8*)ws->m_pWorld;
-                    f32 vx = *(f32*)(world + 0x130 + slotIdx * 0xc);
-                    f32 vy = *(f32*)(world + 0x134 + slotIdx * 0xc);
-                    f32 vz = *(f32*)(world + 0x138 + slotIdx * 0xc);
+                    WorldSectorWorld* world =
+                        static_cast<WorldSectorWorld*>(ws->m_pWorld);
+                    f32 vx = world->m_slotOffsets[slotIdx][0];
+                    f32 vy = world->m_slotOffsets[slotIdx][1];
+                    f32 vz = world->m_slotOffsets[slotIdx][2];
 
                     f32 posX = mat.right.x * vx + mat.up.x * vy + mat.at.x * vz + mat.pos.x;
                     f32 posY = mat.right.y * vx + mat.up.y * vy + mat.at.y * vz + mat.pos.y;
@@ -2515,7 +2532,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     mat.pos.y = posY;
                     mat.pos.z = posZ;
                     mat.pos.pad = 1.0f;
-                    *(CMatrix*)node->m_matrix = mat;
+                    *reinterpret_cast<CMatrix*>(node->m_matrix) = mat;
 
                     f32 localX = slot->m_backupMatrix.right.x * slot->m_vec50.x +
                                  slot->m_backupMatrix.up.x * slot->m_vec50.y +
@@ -2552,7 +2569,8 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
     FUN_001a6fb0();
 
     CVector4 cellPos2;
-    FUN_00241f00((f32)ws->m_pCell0->m_field08, (f32)ws->m_pCell0->m_field0C, &cellPos2);
+    FUN_00241f00(static_cast<f32>(ws->m_pCell0->m_field08),
+                 static_cast<f32>(ws->m_pCell0->m_field0C), &cellPos2);
     CVector4 negCellPos;
     negCellPos.x = -cellPos2.x;
     negCellPos.y = -cellPos2.y;
@@ -2560,44 +2578,47 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
     negCellPos.pad = 0.0f;
     FUN_001cebe0(&cellPos2);
 
-    s32 red = (s32)(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
+    s32 red = static_cast<s32>(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
     if (red < 0) {
         red = 0;
     } else if (red > 0xff) {
         red = 0xff;
     }
-    s32 green = (s32)(gTimeCycle->m_fCurrentAmbientGreen * 255.0f);
+    s32 green = static_cast<s32>(gTimeCycle->m_fCurrentAmbientGreen * 255.0f);
     if (green < 0) {
         green = 0;
     } else if (green > 0xff) {
         green = 0xff;
     }
-    s32 blue = (s32)(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
+    s32 blue = static_cast<s32>(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
     if (blue < 0) {
         blue = 0;
     } else if (blue > 0xff) {
         blue = 0xff;
     }
-    u32 ambientPacked = ((u32)red << 16) | ((u32)green << 8) | (u32)blue;
+    u32 ambientPacked = (static_cast<u32>(red) << 16) |
+                        (static_cast<u32>(green) << 8) |
+                        static_cast<u32>(blue);
     D_0050ABE0 = ambientPacked;
-    u8* render = (u8*)FUN_00265880();
-    FUN_001cece8(*(void**)(render + 8),
-                 (s32)((ambientPacked >> 16) & 0xff),
-                 (s32)((ambientPacked >> 8) & 0xff),
-                 (s32)(ambientPacked & 0xff), 1, 1);
+    WsRenderManager* render =
+        static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001cece8(render->m_pRenderState,
+                 static_cast<s32>((ambientPacked >> 16) & 0xff),
+                 static_cast<s32>((ambientPacked >> 8) & 0xff),
+                 static_cast<s32>(ambientPacked & 0xff), 1, 1);
 
-    u32 bgColor = (u32)D_004E5C08;
-    render = (u8*)FUN_00265880();
-    FUN_001ced88(*(void**)(render + 8),
-                 (s32)((bgColor >> 16) & 0xff),
-                 (s32)((bgColor >> 8) & 0xff),
-                 (s32)(bgColor & 0xff));
+    u32 bgColor = static_cast<u32>(D_004E5C08);
+    render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001ced88(render->m_pRenderState,
+                 static_cast<s32>((bgColor >> 16) & 0xff),
+                 static_cast<s32>((bgColor >> 8) & 0xff),
+                 static_cast<s32>(bgColor & 0xff));
 
-    FUN_0023e720((void*)1);
+    FUN_0023e720(reinterpret_cast<void*>(1));
     FUN_002f5d40(0xd);
     FUN_002f5ea0(0x80ffffffU);
-    render = (u8*)FUN_00265880();
-    FUN_002f5cd8(*(u8**)render);
+    render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_002f5cd8(render->m_pBuffer);
     FUN_002f5e30(0);
 
     if (pass == 0) {
@@ -2606,7 +2627,8 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
 
     WorldSectorCell* nextCell = ws->m_pCell1;
     CVector4 nextCellPos;
-    FUN_00241f00((f32)nextCell->m_field08, (f32)nextCell->m_field0C, &nextCellPos);
+    FUN_00241f00(static_cast<f32>(nextCell->m_field08),
+                 static_cast<f32>(nextCell->m_field0C), &nextCellPos);
     CVector4 negNextCellPos;
     negNextCellPos.x = -nextCellPos.x;
     negNextCellPos.y = -nextCellPos.y;
@@ -2654,12 +2676,12 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
             ws->m_pQuad1->m_field04 = 3;
         }
 
-        f32 fade = (f32)ws->m_264;
+        f32 fade = static_cast<f32>(ws->m_264);
         if (ws->m_264 >= 0xff) {
             s32 tmp = 0x200 - ws->m_264;
             fade = 0xff;
             if (tmp < 0x100) {
-                fade = (f32)tmp;
+                fade = static_cast<f32>(tmp);
             }
         }
 
@@ -2691,7 +2713,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         while (a != aEnd && (b == bEnd ||
                                (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, a, range, (u8)fade, 1);
+                                WorldSectors_QueueSectorNode(ws, a, range, static_cast<u8>(fade), 1);
                             }
                             a++;
                         }
@@ -2700,7 +2722,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((b->m_flags & 0x8000) == 0) {
                                 WsRenderNodeVisible(p, b);
                             } else if ((a->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, static_cast<u8>(fade), 0);
                             }
                             a++;
                             b++;
@@ -2716,7 +2738,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         while (a != aEnd && (b == bEnd ||
                                (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, a, range, (u8)fade, 1);
+                                WorldSectors_QueueSectorNode(ws, a, range, static_cast<u8>(fade), 1);
                             }
                             a++;
                         }
@@ -2725,7 +2747,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((b->m_flags & 0x8000) == 0) {
                                 WorldSectors_QueueSectorNode(ws, b, range, 0xff, 0);
                             } else if ((a->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, static_cast<u8>(fade), 0);
                             }
                             a++;
                             b++;
@@ -2741,7 +2763,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     while (b != bEnd && (a == aEnd ||
                            (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
                         if ((b->m_flags & 0x8000) == 0) {
-                            WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
+                            WorldSectors_QueueSectorNode(ws, b, range, static_cast<u8>(fade), 0);
                         }
                         b++;
                     }
@@ -2758,7 +2780,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((a->m_flags & 0x8000) == 0) {
                                 WsRenderNodeVisible(p, a);
                             } else if ((b->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, static_cast<u8>(fade), 0);
                             }
                             a++;
                             b++;
@@ -2776,7 +2798,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((a->m_flags & 0x8000) == 0) {
                                 WorldSectors_QueueSectorNode(ws, b, range, 0xff, 0);
                             } else if ((b->m_flags & 0x8000) == 0) {
-                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, static_cast<u8>(fade), 0);
                             }
                             a++;
                             b++;
@@ -2796,24 +2818,27 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
     }
 
     if (pass == 2) {
-        s32 entryCount = (s32)(((u8*)ws->m_pOverlayWrite - (u8*)ws->m_pOverlayBuffer) / 0xc);
+        WorldSectorOverlayPacket* overlayBegin =
+            static_cast<WorldSectorOverlayPacket*>(ws->m_pOverlayBuffer);
+        WorldSectorOverlayPacket* overlayEnd =
+            static_cast<WorldSectorOverlayPacket*>(ws->m_pOverlayWrite);
+        s32 entryCount = static_cast<s32>(overlayEnd - overlayBegin);
         if (D_00487028 <= entryCount) {
             D_00487028 = entryCount;
         }
         FUN_00478410(ws->m_pOverlayBuffer, ws->m_pOverlayWrite);
 
-        u8* entry = (u8*)ws->m_pOverlayBuffer;
-        u8* overlayEnd = (u8*)ws->m_pOverlayWrite;
+        WorldSectorOverlayPacket* entry = overlayBegin;
         if (entry != overlayEnd) {
             u8 prevSource = 0;
             u8 prevAlpha = 0xff;
             s32 prevRange = -1;
             s32 clampAlpha = 0xf0;
             do {
-                u8 source = entry[10];
+                u8 source = entry->m_fields.m_source;
                 u8 alpha;
                 if (source == prevSource) {
-                    alpha = entry[9];
+                    alpha = entry->m_fields.m_alpha;
                 } else {
                     if (source == 0) {
                         FUN_0018ed28(&negCellPos);
@@ -2822,14 +2847,14 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         FUN_0018ed28(&negNextCellPos);
                         D_006FE980 = negNextCellPos;
                     }
-                    alpha = entry[9];
+                    alpha = entry->m_fields.m_alpha;
                     prevSource = source;
                 }
                 if (alpha != prevAlpha) {
                     prevAlpha = alpha;
-                    render = (u8*)FUN_00265880();
-                    FUN_001cedf8(*(void**)(render + 8), (s32)prevAlpha);
-                    s32 tmp = (s32)prevAlpha - 0x10;
+                    render = static_cast<WsRenderManager*>(FUN_00265880());
+                    FUN_001cedf8(render->m_pRenderState, static_cast<s32>(prevAlpha));
+                    s32 tmp = static_cast<s32>(prevAlpha) - 0x10;
                     s32 clamped = 0;
                     if (tmp >= 0) {
                         clamped = tmp;
@@ -2840,7 +2865,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     clampAlpha = clamped;
                 }
 
-                s32 newRange = (s32)(entry[8] >> 4);
+                s32 newRange = static_cast<s32>(entry->m_fields.m_rangeTime >> 4);
                 if (newRange != prevRange) {
                     if (prevRange >= 0 && prevRange < 8) {
                         WsResetRangeMode(ws, prevRange);
@@ -2849,16 +2874,17 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     prevRange = newRange;
                     WsApplyRangeMode(ws, newRange);
                     if (newRange == 7) {
-                        WorldSectors_SetTestRegister(7, (u32)clampAlpha, 0xff, 1);
+                        WorldSectors_SetTestRegister(
+                            7, static_cast<u32>(clampAlpha), 0xff, 1);
                     }
                 }
 
-                if (entry[11] == 0) {
-                    FUN_00240ed8(p, *(void**)(entry + 4));
+                if (entry->m_fields.m_kind == 0) {
+                    FUN_00240ed8(p, entry->m_pSource);
                 } else {
-                    FUN_00241a88(p, *(u8**)(entry + 4));
+                    FUN_00241a88(p, static_cast<u8*>(entry->m_pSource));
                 }
-                entry += 0xc;
+                entry++;
             } while (entry != overlayEnd);
         }
     }
@@ -2870,16 +2896,16 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
     FUN_0018ed28(&negCellPos);
     D_006FE980 = negCellPos;
     if (D_00487024 == 0) {
-        render = (u8*)FUN_00265880();
-        FUN_001cece8(*(void**)(render + 8), 0xff, 0xff, 0xff, 0, 0);
+        render = static_cast<WsRenderManager*>(FUN_00265880());
+        FUN_001cece8(render->m_pRenderState, 0xff, 0xff, 0xff, 0, 0);
     } else {
-        render = (u8*)FUN_00265880();
-        FUN_001cece8(*(void**)(render + 8), 0x80, 0x80, 0x80, 0, 0);
+        render = static_cast<WsRenderManager*>(FUN_00265880());
+        FUN_001cece8(render->m_pRenderState, 0x80, 0x80, 0x80, 0, 0);
     }
-    render = (u8*)FUN_00265880();
-    FUN_001cedf8(*(void**)(render + 8), 0xff);
-    render = (u8*)FUN_00265880();
-    FUN_001ced88(*(void**)(render + 8), 0, 0, 0);
+    render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001cedf8(render->m_pRenderState, 0xff);
+    render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001ced88(render->m_pRenderState, 0, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e748);
