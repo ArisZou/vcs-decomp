@@ -39,7 +39,7 @@ public:
     f32 m_fOrientation;             // 0x42C
     u32 m_nPoliceShoutTimer;        // 0x430
     s32 m_nUnk434;                  // 0x434
-    f32 m_fUnk438;                  // 0x438
+    f32 m_fDamage;                  // 0x438
     CEntity* m_pSetOnFireEntity;    // 0x43C
     f32 m_fSkimmerThingTimer;       // 0x440
     s32 m_nUnk444;                  // 0x444

@@ -10,6 +10,7 @@
 #include "CPad.h"
 #include "CWorld.h"
 #include "CCollision.h"
+#include "CCamera.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -189,7 +190,6 @@ extern "C" {
     extern CWorld2TextState D_004E5C20;
     extern u8 D_00520D60[];
     extern f32 D_006F3F20;
-    extern u32 D_006F44D0;
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern u16 D_006F4520;
@@ -479,7 +479,7 @@ extern "C" {
     void FUN_001a4b20(void* boat);
     void FUN_001a4c50(CBoat* boat);
     s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset);
-    void FUN_001a5648(f32 damage, void* boat);
+    void FUN_001a5648(f32 damage, CBoat* boat);
     void FUN_001a6258(f32* col);
     void FUN_001a6310(void);
     void FUN_001a6920(void);
@@ -1686,7 +1686,7 @@ CBoat* FUN_0019c200(CBoat* self, s32 modelIndex, u8 createdBy) {
     self->m_fBrakePedal = 0.0f;
     self->m_nUnk428 = 0;
     self->m_nUnk434 = 0;
-    self->m_fUnk438 = 0.0f;
+    self->m_fDamage = 0.0f;
     self->m_pSetOnFireEntity = NULL;
     self->m_nPhysicalFlags |= 0x0400010000000000ULL;
     self->m_fPercentSubmerged = handling->m_fBuoyancy;
@@ -2452,7 +2452,170 @@ s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::VehicleDamage / fire & smoke processing)
+void FUN_001a5648(f32 damage, CBoat* boat) {
+    if (!boat->m_bCanBeDamaged) {
+        return;
+    }
+    if (boat->m_bCollisionProof) {
+        return;
+    }
+    if (boat->m_nEntityStatus != STATUS_PLAYER && boat->m_bOnlyDamagedByPlayer &&
+        boat->m_pDamageEntity != (CEntity*)FUN_0024a430() &&
+        boat->m_pDamageEntity != (CEntity*)FUN_0024a2d0()) {
+        return;
+    }
+
+    if (damage == 0.0f) {
+        tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
+        damage = boat->m_fDamageImpulse * handling->m_fCollisionDamageMultiplier;
+    }
+
+    if (boat->m_nEntityStatus == STATUS_PLAYER && damage > 50.0f) {
+        f32 freqValue = damage * 800.0f / boat->m_fMass + 100.0f;
+        if (freqValue > 250.0f) {
+            freqValue = 250.0f;
+        }
+        u32 freq = (u32)(s32)freqValue & 0xFF;
+        CPad* pad = CPad::GetPad(0);
+        FUN_00283908(pad, (s16)(40000 / freq), freq);
+    }
+
+    if (damage > 25.0f) {
+        if (boat->m_nEntityStatus != STATUS_WRECKED) {
+            f32 prevHealth = boat->m_fHealth;
+            if (prevHealth >= 250.0f) {
+                if (boat->m_nEntityStatus == STATUS_PLAYER && FUN_0028b270() >= 100.0f) {
+                    damage *= 0.5f;
+                }
+
+                if ((void*)boat == FUN_0024a2d0()) {
+                    f32 scale = boat->m_bTakeLessDamage ? 0.16666667f : 0.5f;
+                    boat->m_fHealth -= (damage - 25.0f) * scale;
+                } else {
+                    if (damage > 60.0f && boat->m_pDriver != NULL) {
+                        FUN_00174a90(boat->m_pDriver, 0x91);
+                    }
+                    f32 scale = boat->m_bTakeLessDamage ? 0.083333336f : 0.25f;
+                    boat->m_fHealth -= (damage - 25.0f) * scale;
+
+                    if (boat->m_bIsLawEnforcer &&
+                        FUN_0024a2d0() != NULL &&
+                        boat->m_pDamageEntity == (CEntity*)FUN_0024a2d0() &&
+                        boat->m_nEntityStatus != STATUS_ABANDONED &&
+                        boat->m_vecFrictionMoveSpeed.MagnitudeSqr() <=
+                            ((CVehicle*)FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
+                        ((CVehicle*)FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
+                        FUN_002379e0(FUN_0024a430(), 1);
+                    }
+                }
+
+                if (boat->m_fHealth <= 0.0f && prevHealth > 0.0f) {
+                    boat->m_fHealth = 1.0f;
+                    boat->m_pSetOnFireEntity = boat->m_pDamageEntity;
+                }
+            }
+        }
+    }
+
+    if (boat->m_vehType == 2) {
+        FUN_001a4c50(boat);
+    }
+
+    if (boat->m_fHealth <= 460.0f && boat->m_nEntityStatus != STATUS_WRECKED &&
+        fabsf_ps2(boat->m_matrix.pos.x - TheCamera.GetPosition().x) < 200.0f &&
+        fabsf_ps2(boat->m_matrix.pos.y - TheCamera.GetPosition().y) < 200.0f) {
+        f32 speedSq = boat->m_vecFrictionMoveSpeed.MagnitudeSqr();
+        CVectorPad smokeDir;
+        smokeDir.x = boat->m_vecFrictionMoveSpeed.x * 0.8f;
+        smokeDir.y = boat->m_vecFrictionMoveSpeed.y * 0.8f;
+        smokeDir.z = boat->m_vecFrictionMoveSpeed.z * 0.8f;
+        smokeDir.pad = 0.0f;
+
+        CVectorPad smokePos;
+        switch (boat->m_nModelIndex) {
+        case 0xD6:
+            smokePos = CVectorPad(-2.1f, -2.0f, 0.6f);
+            smokeDir.x -= boat->m_matrix.right.x * 0.07f;
+            smokeDir.y -= boat->m_matrix.right.y * 0.07f;
+            smokeDir.z -= boat->m_matrix.right.z * 0.07f;
+            break;
+        case 0xD7:
+        case 0x101:
+        case 0x102:
+            smokePos = CVectorPad(0.4f, -2.4f, 0.8f);
+            smokeDir.x += boat->m_matrix.right.x * 0.05f;
+            smokeDir.y += boat->m_matrix.right.y * 0.05f;
+            smokeDir.z += boat->m_matrix.right.z * 0.05f;
+            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            break;
+        case 0xE9:
+            smokePos = CVectorPad(0.0f, 1.1f, 0.5f);
+            smokeDir.x -= boat->m_matrix.right.x * 0.08f;
+            smokeDir.y -= boat->m_matrix.right.y * 0.08f;
+            smokeDir.z -= boat->m_matrix.right.z * 0.08f;
+            break;
+        case 0x108:
+            smokePos = CVectorPad(0.0f, -3.5f, 0.5f);
+            smokeDir.x += boat->m_matrix.right.x * 0.05f;
+            smokeDir.y += boat->m_matrix.right.y * 0.05f;
+            smokeDir.z += boat->m_matrix.right.z * 0.05f;
+            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            break;
+        case 0x115:
+            smokePos = CVectorPad(0.2f, -3.5f, 0.8f);
+            smokeDir.x += boat->m_matrix.right.x * 0.05f;
+            smokeDir.y += boat->m_matrix.right.y * 0.05f;
+            smokeDir.z += boat->m_matrix.right.z * 0.05f;
+            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            break;
+        default:
+            smokePos = CVectorPad(-1.5f, -0.5f, 1.2f);
+            smokeDir.x -= boat->m_matrix.right.x * 0.08f;
+            smokeDir.y -= boat->m_matrix.right.y * 0.08f;
+            smokeDir.z -= boat->m_matrix.right.z * 0.08f;
+            break;
+        }
+
+        smokePos = boat->m_matrix * smokePos;
+
+        if (boat->m_fHealth < 250.0f) {
+            CVectorPad flameVel;
+            flameVel.x = 0.0f;
+            flameVel.y = 0.0f;
+            flameVel.z = FUN_004080b8() * 0.07875f + 0.01125f;
+            flameVel.pad = 0.0f;
+            FUN_001e9040(0.9f, 0x1B, &smokePos, &flameVel, 0, 0, 0, 0, 0);
+
+            CVectorPad smokePos2 = smokePos;
+            smokePos2.x += FUN_004080b8() * 1.125f - 0.5625f;
+            smokePos2.y += FUN_004080b8() * 1.125f - 0.5625f;
+            smokePos2.z += FUN_004080b8() * 1.6875f + 0.5625f;
+            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
+            FUN_001e9040(0.0f, 0x38, &smokePos2, &zeroVel, 0, 0, 0, 0, 0);
+
+            boat->m_fDamage += (f32)FUN_0030c984(D_004CD110 * 20.0f);
+            if (boat->m_fDamage > 5000.0f) {
+                ((void (*)(CBoat*, CEntity*, s32))((void**)boat->m_vtable)[0xA8 / 4])(
+                    boat, boat->m_pSetOnFireEntity, 0);
+            }
+        }
+
+        if (speedSq < 0.25f && (((u64)boat->m_nRandomSeed + (u32)D_004CD124) & 1) != 0) {
+            FUN_001e9040(0.0f, 0x21, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
+        }
+        if (speedSq < 0.25f && boat->m_fHealth <= 390.0f) {
+            smokeDir.x *= 1.25f;
+            smokeDir.y *= 1.25f;
+            smokeDir.z *= 1.25f;
+            FUN_001e9040(0.0f, 0x37, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5648);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A5FDC);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6250);
 
