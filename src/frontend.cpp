@@ -298,17 +298,18 @@ void CMenuManager_DestroyPages(CMenuManager* self) __asm__("FUN_003b4eb0");
 void CMenuManager_Deactivate(CMenuManager* self) __asm__("FUN_003b4fd8");
 s32 FUN_003b5130(CMenuManager* self);
 void CMenuManager_Update(CMenuManager* self) __asm__("FUN_003b5138");
-void* FUN_003b5960(CMenuManager* self, const char* name);
-void* FUN_003b5a48(CMenuManager* self, const char* name, s32* outIdx);
+void* CMenuManager_GetMpPage(CMenuManager* self, u32 pageIndex) __asm__("FUN_003b58d8");
+void* CMenuManager_FindPage(CMenuManager* self, const char* name) __asm__("FUN_003b5960");
+void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outIdx) __asm__("FUN_003b5a48");
 void* FUN_003b5ba8(CMenuManager* self);
-void FUN_003b5bd8(CMenuManager* self, const char* name);
+void CMenuManager_SwitchPage(CMenuManager* self, const char* name) __asm__("FUN_003b5bd8");
 void FUN_003b6218(CMenuManager* self);
-void FUN_003b6250(CMenuManager* self);
+void CMenuManager_ActivatePage(CMenuManager* self) __asm__("FUN_003b6250");
 s32 FUN_003b62d8(CMenuManager* self);
 s32 FUN_003b62f0(CMenuManager* self, const char* name);
 s32 FUN_003b6488(CMenuManager* self, const char* a, const char* b);
 s32 FUN_003b6628(CMenuManager* self, const char* name);
-s32 FUN_003b67c0(CMenuManager* self);
+s32 CMenuManager_LoadTxd(CMenuManager* self) __asm__("FUN_003b67c0");
 void FUN_003b6890(CMenuManager* self);
 void FUN_003b6910(CMenuManager* self, s32 val);
 void FUN_003b6b28(CMenuManager* self, s32 val);
@@ -564,7 +565,7 @@ void CMenuManager_SetDrawState(CMenuManager* self, s32 state) {
             FUN_003b6890(self);
         }
     } else if (state == 3) {
-        FUN_003b67c0(self);
+        CMenuManager_LoadTxd(self);
         FUN_003b6b38(self);
         const char** pageName = static_cast<const char**>(FUN_003b5ba8(self));
         if (FUN_0045d41c(*pageName, D_004BC8A8) == 0 ||
@@ -605,7 +606,7 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
     FUN_002f4d58();
     FUN_003b6910(static_cast<CMenuManager*>(FUN_00471400()), 0);
     FUN_003b78b0(self);
-    FUN_003b67c0(self);
+    CMenuManager_LoadTxd(self);
     FUN_003b6b38(self);
     if (setupFlag != 0) {
         self->m_unk84 = 0;
@@ -647,15 +648,15 @@ void CMenuManager_StartUp(CMenuManager* self, s32 setupFlag) {
             FUN_003b6218(self);
         } else {
             if (D_00487A54 == 0) {
-                FUN_003b5bd8(self, D_004BC940);
+                CMenuManager_SwitchPage(self, D_004BC940);
             } else {
-                FUN_003b5bd8(self, D_004BC930);
+                CMenuManager_SwitchPage(self, D_004BC930);
             }
-            FUN_003b6250(self);
+            CMenuManager_ActivatePage(self);
         }
     } else {
-        FUN_003b5bd8(self, self->m_unk64);
-        FUN_003b6250(self);
+        CMenuManager_SwitchPage(self, self->m_unk64);
+        CMenuManager_ActivatePage(self);
         if (FUN_0045d41c(self->m_unk64, D_004BC8A8) == 0 ||
             FUN_0045d41c(self->m_unk64, D_004BC8B8) == 0) {
             FUN_003b7898(self, 1);
@@ -974,15 +975,15 @@ INCLUDE_ASM("asm/nonmatchings/frontend", func_003B58B0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_003b58d8(CMenuManager* self, u32 idx) {
-    if (D_0048F3D0 == 0) {
+void* CMenuManager_GetMpPage(CMenuManager* self, u32 pageIndex) {
+    if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af658(D_0048F3D0) != 0) {
-        idx += 6;
+        pageIndex += 6;
     }
-    if (idx < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin)) {
-        return self->m_mpPagesBegin[idx];
+    if (pageIndex < (u32)(self->m_mpPagesEnd - self->m_mpPagesBegin)) {
+        return self->m_mpPagesBegin[pageIndex];
     }
     return NULL;
 }
@@ -992,23 +993,23 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b58d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_003b5960(CMenuManager* self, const char* name) {
+void* CMenuManager_FindPage(CMenuManager* self, const char* name) {
     if (name == D_004BC968) {
         return self->m_masterPage;
     }
-    void* wide = FUN_003b5a48(self, name, NULL);
-    if (wide != NULL) {
-        return wide;
+    void* widePage = CMenuManager_FindWidePage(self, name, NULL);
+    if (widePage != NULL) {
+        return widePage;
     }
-    u32 i = 0;
+    u32 pageIndex = 0;
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
-            void* page = self->m_pagesBegin[i];
-            if (FUN_00461b00(*(const char**)page, name) == 0) {
+            void* page = self->m_pagesBegin[pageIndex];
+            if (FUN_00461b00(*static_cast<const char**>(page), name) == 0) {
                 return page;
             }
-            i++;
-        } while (i < (u32)(self->m_pagesEnd - self->m_pagesBegin));
+            pageIndex++;
+        } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
     }
     return NULL;
 }
@@ -1018,32 +1019,37 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b5960);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_003b5a48(CMenuManager* self, const char* name, s32* outIdx) {
-    char buf[256];
+void* CMenuManager_FindWidePage(CMenuManager* self, const char* name, s32* outIdx) {
+    char wideName[256];
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
     if (FUN_002af658(D_0048F3D0) != 0) {
-        u32 lenName = FUN_0045d680(name);
-        u32 lenWide = FUN_0045d680(D_004BC970);
-        if (lenWide < lenName && FUN_00461b00(name + (lenName - lenWide), D_004BC970) == 0) {
-            FUN_0045d568(buf, name);
+        u32 nameLen = FUN_0045d680(name);
+        u32 suffixLen = FUN_0045d680(D_004BC970);
+        if (suffixLen < nameLen) {
+            if (FUN_00461b00(name + (nameLen - suffixLen), D_004BC970) == 0) {
+                FUN_0045d568(wideName, name);
+            } else {
+                FUN_0045d568(wideName, name);
+                FUN_0045d14c(wideName, D_004BC970);
+            }
         } else {
-            FUN_0045d568(buf, name);
-            FUN_0045d14c(buf, D_004BC970);
+            FUN_0045d568(wideName, name);
+            FUN_0045d14c(wideName, D_004BC970);
         }
-        u32 i = 0;
+        u32 pageIndex = 0;
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
             do {
-                void* page = self->m_pagesBegin[i];
+                void* page = self->m_pagesBegin[pageIndex];
                 if (outIdx != NULL) {
-                    *outIdx = (s32)i;
+                    *outIdx = static_cast<s32>(pageIndex);
                 }
-                if (FUN_00461b00(*(const char**)page, buf) == 0) {
+                if (FUN_00461b00(*static_cast<const char**>(page), wideName) == 0) {
                     return page;
                 }
-                i++;
-            } while (i < (u32)(self->m_pagesEnd - self->m_pagesBegin));
+                pageIndex++;
+            } while (pageIndex < (u32)(self->m_pagesEnd - self->m_pagesBegin));
         }
     }
     return NULL;
@@ -1066,119 +1072,86 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b5ba8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b5bd8(CMenuManager* self, const char* name) {
-    s32 str1[4], str2[4];
-    u8 tmp1[16], tmp2[16];
-    s32 idx;
+void CMenuManager_SwitchPage(CMenuManager* self, const char* name) {
+    FXString str1;
+    FXString str2;
+    u8 tmp1[16];
+    u8 tmp2[16];
+    s32 pageIndex;
+    typedef s32 (*DynCastFn)(void*, void*);
+
     if (name == D_004BC7C0) {
         self->m_activePage = -1;
         return;
     }
     if (FUN_0045d41c(name, D_004BC978) == 0) {
         FUN_003b6c20(self, 5);
-        FUN_003b5bd8(self, D_004BC990);
-        FUN_00471070(str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], str1);
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) {
-                FUN_0046fcf0((void*)str1[0]);
-            } else {
-                FUN_002bd1a8((void*)str1[0]);
-            }
-        }
+        CMenuManager_SwitchPage(self, D_004BC990);
+        FUN_00471070(&str1, D_004BC9A0, tmp1);
+        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        MenuString_Free(&str1);
         if (elem == NULL) return;
-        typedef s32 (*DynCastFn)(void*, void*);
-        void* vtbl = *(void**)((u8*)elem + 0x28);
-        if (((DynCastFn*)(vtbl))[3](elem, &D_0047FA50) == 0) return;
-        void* casted = ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) ? elem : NULL;
-        FUN_004108c8(casted, 4);
-        FUN_00471070(str1, D_004BC7C0, tmp2);
-        FUN_00471070(str2, D_004BC7C0, tmp1);
-        FUN_003b6c28(self, 8, str1, str2);
-        if (str2[0] != 0) {
-            if ((u32)(str2[3] - str2[0]) < 0x101) FUN_0046fcf0((void*)str2[0]);
-            else FUN_002bd1a8((void*)str2[0]);
-        }
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
+        CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
+        DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
+        if (vtable[3](elem, &D_0047FA50) == 0) return;
+        FUN_004108c8(elem, 4);
+        FUN_00471070(&str1, D_004BC7C0, tmp2);
+        FUN_00471070(&str2, D_004BC7C0, tmp1);
+        FUN_003b6c28(self, 8, &str1, &str2);
+        MenuString_Free(&str2);
+        MenuString_Free(&str1);
         return;
     }
     if (FUN_0045d41c(name, D_004BC9B8) == 0) {
         FUN_003b6c20(self, 6);
-        FUN_003b5bd8(self, D_004BC990);
-        FUN_00471070(str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], str1);
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
+        CMenuManager_SwitchPage(self, D_004BC990);
+        FUN_00471070(&str1, D_004BC9A0, tmp1);
+        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        MenuString_Free(&str1);
         if (elem == NULL) return;
-        typedef s32 (*DynCastFn)(void*, void*);
-        if (((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) == 0) return;
-        void* casted = ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) ? elem : NULL;
-        FUN_004108c8(casted, 4);
-        FUN_00471070(str1, D_004BC7C0, tmp1);
-        FUN_00471070(str2, D_004BC7C0, tmp2);
-        FUN_003b6c28(self, 9, str1, str2);
-        if (str2[0] != 0) {
-            if ((u32)(str2[3] - str2[0]) < 0x101) FUN_0046fcf0((void*)str2[0]);
-            else FUN_002bd1a8((void*)str2[0]);
-        }
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
+        CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
+        DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
+        if (vtable[3](elem, &D_0047FA50) == 0) return;
+        FUN_004108c8(elem, 4);
+        FUN_00471070(&str1, D_004BC7C0, tmp1);
+        FUN_00471070(&str2, D_004BC7C0, tmp2);
+        FUN_003b6c28(self, 9, &str1, &str2);
+        MenuString_Free(&str2);
+        MenuString_Free(&str1);
         return;
     }
     if (FUN_0045d41c(name, D_004BC9D0) == 0) {
         FUN_003b6c20(self, 7);
-        FUN_003b5bd8(self, D_004BC990);
-        FUN_00471070(str1, D_004BC9A0, tmp1);
-        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], str1);
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
+        CMenuManager_SwitchPage(self, D_004BC990);
+        FUN_00471070(&str1, D_004BC9A0, tmp1);
+        void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], &str1);
+        MenuString_Free(&str1);
         if (elem == NULL) return;
-        typedef s32 (*DynCastFn)(void*, void*);
-        if (((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) == 0) return;
-        void* casted = ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047FA50) ? elem : NULL;
-        FUN_004108c8(casted, 4);
-        FUN_00471070(str1, D_004BC7C0, tmp1);
-        FUN_00471070(str2, D_004BC7C0, tmp2);
-        FUN_003b6c28(self, 0x19, str1, str2);
-        if (str2[0] != 0) {
-            if ((u32)(str2[3] - str2[0]) < 0x101) FUN_0046fcf0((void*)str2[0]);
-            else FUN_002bd1a8((void*)str2[0]);
-        }
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
-        FUN_00471070(str1, D_004BC9E8, tmp1);
-        FUN_00471070(str2, D_004BC7C0, tmp2);
-        FUN_003b6c28(self, 3, str1, str2);
-        if (str2[0] != 0) {
-            if ((u32)(str2[3] - str2[0]) < 0x101) FUN_0046fcf0((void*)str2[0]);
-            else FUN_002bd1a8((void*)str2[0]);
-        }
-        if (str1[0] != 0) {
-            if ((u32)(str1[3] - str1[0]) < 0x101) FUN_0046fcf0((void*)str1[0]);
-            else FUN_002bd1a8((void*)str1[0]);
-        }
+        CFrontendWidget* widget = static_cast<CFrontendWidget*>(elem);
+        DynCastFn* vtable = reinterpret_cast<DynCastFn*>(widget->m_vtable);
+        if (vtable[3](elem, &D_0047FA50) == 0) return;
+        FUN_004108c8(elem, 4);
+        FUN_00471070(&str1, D_004BC7C0, tmp1);
+        FUN_00471070(&str2, D_004BC7C0, tmp2);
+        FUN_003b6c28(self, 0x19, &str1, &str2);
+        MenuString_Free(&str2);
+        MenuString_Free(&str1);
+        FUN_00471070(&str1, D_004BC9E8, tmp1);
+        FUN_00471070(&str2, D_004BC7C0, tmp2);
+        FUN_003b6c28(self, 3, &str1, &str2);
+        MenuString_Free(&str2);
+        MenuString_Free(&str1);
         return;
     }
-    void* page = FUN_003b5a48(self, name, &idx);
+    void* page = CMenuManager_FindWidePage(self, name, &pageIndex);
     if (page == NULL) {
         u32 i = 0;
         if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
             do {
-                void* p = self->m_pagesBegin[i];
-                if (FUN_00461b00(*(const char**)p, name) == 0) {
-                    idx = (s32)i;
-                    page = p;
+                void* candidate = self->m_pagesBegin[i];
+                if (FUN_00461b00(*static_cast<const char**>(candidate), name) == 0) {
+                    pageIndex = static_cast<s32>(i);
+                    page = candidate;
                 }
                 i++;
             } while (i < (u32)(self->m_pagesEnd - self->m_pagesBegin));
@@ -1188,11 +1161,11 @@ void FUN_003b5bd8(CMenuManager* self, const char* name) {
             return;
         }
     }
-    self->m_activePage = (s8)idx;
+    self->m_activePage = static_cast<s8>(pageIndex);
     FUN_003ce330(page);
     FUN_003ce260(page);
     if (self->m_unk28 == 0) {
-        FUN_003b85a0((CMenuManager*)FUN_00471400());
+        FUN_003b85a0(static_cast<CMenuManager*>(FUN_00471400()));
     }
 }
 #else
@@ -1212,14 +1185,15 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6218);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b6250(CMenuManager* self) {
+void CMenuManager_ActivatePage(CMenuManager* self) {
     self->m_unk2C = 0;
     self->m_unk28 = 0;
     FUN_003b85a0(self);
-    if (FUN_0045d41c(*(const char**)self->m_pagesBegin[self->m_activePage], D_004BC910) == 0) {
-        FUN_003ce330(self->m_pagesBegin[self->m_activePage]);
+    void* page = self->m_pagesBegin[self->m_activePage];
+    if (FUN_0045d41c(*static_cast<const char**>(page), D_004BC910) == 0) {
+        FUN_003ce330(page);
     }
-    FUN_003b6910((CMenuManager*)FUN_00471400(), 3);
+    FUN_003b6910(static_cast<CMenuManager*>(FUN_00471400()), 3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6250);
@@ -1307,19 +1281,19 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6628);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003b67c0(CMenuManager* self) {
+s32 CMenuManager_LoadTxd(CMenuManager* self) {
     if (self->m_bTxdLoaded == 0) {
         FUN_003a5b40();
         s32 slot = FUN_003a5830(D_004BC9F8);
         if (slot == -1) {
             slot = FUN_003a57c8(D_004BC9F8);
         }
-        if (D_0048F4F8 == 0) {
+        if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
-        void* dict = FUN_00241a18(D_0048F4F8);
-        FUN_0021fa38(dict, self->m_txdSlot, 0x100000, 0);
-        FUN_003a5f60(dict, slot);
+        void* dictionary = FUN_00241a18(D_0048F4F8);
+        FUN_0021fa38(dictionary, self->m_txdSlot, 0x100000, 0);
+        FUN_003a5f60(dictionary, slot);
         self->m_bTxdLoaded = 1;
         FUN_003a5b98(slot);
         FUN_003a5b68();
@@ -1486,11 +1460,11 @@ void FUN_003b6e48(CMenuManager* self, s32 code, s32 flag) {
     s32 s1[4], s2[4], s3[4], s4[4];
     u8 t1[16], t2[16], t3[16], t4[16], t5[16], t6[16], t7[16], t8[16];
     FUN_003b6c20(self, code);
-    void* master = FUN_003b5960(self, D_004BC968);
+    void* master = CMenuManager_FindPage(self, D_004BC968);
     FUN_00471070(s1, D_004BC920, t1);
     FUN_003ce1f8(master, s1);
     FreeString(s1);
-    FUN_003b5bd8(self, D_004BC8B8);
+    CMenuManager_SwitchPage(self, D_004BC8B8);
     FUN_00471070(s1, D_004BC9A0, t1);
     void* elem = FUN_003ce150(self->m_pagesBegin[self->m_activePage], s1);
     FreeString(s1);
@@ -1540,7 +1514,7 @@ void FUN_003b6e48(CMenuManager* self, s32 code, s32 flag) {
             }
         }
     }
-    FUN_003b6250(self);
+    CMenuManager_ActivatePage(self);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b6e48);
@@ -1675,13 +1649,13 @@ void FUN_003b7938(CMenuManager* self) {
     CMenuManager_DestroyPages((CMenuManager*)FUN_00471400());
     FUN_003b74d0((CMenuManager*)FUN_00471400());
     FUN_003b78b0((CMenuManager*)FUN_00471400());
-    FUN_003b67c0((CMenuManager*)FUN_00471400());
+    CMenuManager_LoadTxd((CMenuManager*)FUN_00471400());
     FUN_003b6b38((CMenuManager*)FUN_00471400());
     if (FUN_003b62d8(self) != 0) {
         FUN_00471070(str1, D_004BC8C8, str2);
         FUN_003ce370(FUN_003b5ba8((CMenuManager*)FUN_00471400()), str1);
     }
-    FUN_003ce260(FUN_003b5960((CMenuManager*)FUN_00471400(), D_004BC910));
+    FUN_003ce260(CMenuManager_FindPage((CMenuManager*)FUN_00471400(), D_004BC910));
     for (s32 i = 9; i >= 0; i--) {
         FUN_00284390();
     }
@@ -1727,7 +1701,7 @@ void FUN_003b7ba8(CMenuManager* self, const char* name) {
     self->m_unk70 = 1;
     FUN_002f4d58();
     FUN_003b6910((CMenuManager*)FUN_00471400(), 0);
-    FUN_003b67c0(self);
+    CMenuManager_LoadTxd(self);
     if ((u32)(self->m_pagesEnd - self->m_pagesBegin) != 0) {
         do {
             FUN_003cf4e0(self->m_pagesBegin[i]);
@@ -1749,7 +1723,7 @@ void FUN_003b7c80(CMenuManager* self, s32 flag) {
     u8 tmp[16];
     const char* pageName = NULL;
     FUN_00471070(str, D_004BCBA0, tmp);
-    void* elem = FUN_003ce150(FUN_003b5960((CMenuManager*)FUN_00471400(), D_004BCBB0), str);
+    void* elem = FUN_003ce150(CMenuManager_FindPage((CMenuManager*)FUN_00471400(), D_004BCBB0), str);
     typedef s32 (*DynCastFn)(void*, void*);
     if (flag == 0) {
         FUN_003b7ba8(self, D_004BCBC0);
@@ -1859,7 +1833,7 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b7c80);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003b8248(CMenuManager* self, const char* name) {
-    void* page = FUN_003b5960(self, name);
+    void* page = CMenuManager_FindPage(self, name);
     u32 count = (u32)(self->m_pagesEnd - self->m_pagesBegin);
     if ((count & 0xFF) != 0) {
         s8 idx = self->m_activePage;
@@ -1936,15 +1910,15 @@ s32 FUN_003b84f0(CMenuManager* self, u8 arg) {
         D_00489F24 = 1;
     } else {
         CMenuManager* mgr = (CMenuManager*)FUN_00471400();
-        FUN_003b5bd8(mgr, D_004BCC60);
-        FUN_003b6250((CMenuManager*)FUN_00471400());
+        CMenuManager_SwitchPage(mgr, D_004BCC60);
+        CMenuManager_ActivatePage((CMenuManager*)FUN_00471400());
     }
     return 0;
 }
 
 s32 FUN_003b8568(CMenuManager* self) {
-    FUN_003b5bd8(self, D_004BCC78);
-    FUN_003b6250(self);
+    CMenuManager_SwitchPage(self, D_004BCC78);
+    CMenuManager_ActivatePage(self);
     return 0;
 }
 
@@ -2053,7 +2027,7 @@ static inline void* FindElementCast(const char* pageName, const char* elemName) 
     }
 done_assign:
     FreeString((s32*)s2);
-    void* elem = FUN_003ce150(FUN_003b5960((CMenuManager*)FUN_00471400(), pageName), s1);
+    void* elem = FUN_003ce150(CMenuManager_FindPage((CMenuManager*)FUN_00471400(), pageName), s1);
     typedef s32 (*DynCastFn)(void*, void*);
     void* casted = (elem != NULL && ((DynCastFn*)(*(void**)((u8*)elem + 0x28)))[3](elem, &D_0047A7D0) != 0) ? elem : NULL;
     FreeString((s32*)s1);
