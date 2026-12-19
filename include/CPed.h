@@ -217,7 +217,8 @@ public:
     u32 m_nShootTimer;          // 0x6D4..0x6D7
     u32 m_carJackTimer;         // 0x6D8..0x6DB
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
-    u8 m_pad6E0[0x08];          // 0x6E0..0x6E7
+    u32 m_duckTimer;            // 0x6E0..0x6E3
+    u32 m_duckAndCoverTimer;    // 0x6E4..0x6E7
     u32 m_nDeathTime;           // 0x6E8..0x6EB
     u8 m_pad6EC[0x6F8 - 0x6EC]; // 0x6EC..0x6F7
     CPed* m_apNearPeds[10];     // 0x6F8..0x71F
