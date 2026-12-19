@@ -244,6 +244,12 @@ extern "C" {
     void TextData_UpdateMotion(UnkTextData*, void*) __asm__("FUN_0024bca0");
     void TextObj_SetTargetPosition(UnkTextObj*, f32, f32, f32) __asm__("FUN_0024bda8");
     void* TextObj_GetTargetPosition(UnkTextObj*) __asm__("FUN_0024bec0");
+    void* TextObj_GetString(UnkTextObj*) __asm__("FUN_0024bf90");
+    void TextObj_SetScale(f32, f32, UnkTextObj*) __asm__("FUN_0024bff0");
+    void* TextObj_GetScale(UnkTextObj*) __asm__("FUN_0024c070");
+    void TextObj_SetOption(UnkTextObj*, u8) __asm__("FUN_0024c0d0");
+    void TextObj_SetStyle(UnkTextObj*, u8) __asm__("FUN_0024c198");
+    void TextObj_SetWidth(UnkTextObj*, s32) __asm__("FUN_0024c260");
     void FUN_0038e350(void*);
     void* FUN_002bc730(void*, s32);
     void FUN_0038f5c0(void*, PackedKey4, void*);
@@ -903,45 +909,49 @@ void FUN_0024bf20(UnkTextObj* self, s32* pair) {
     FUN_0046fe48((u8*)self->m_pData + 0x20, pair[1], pair[0]);
 }
 
-void* FUN_0024bf90(UnkTextObj* self) {
+void* TextObj_GetString(UnkTextObj* self) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
-    return (u8*)data + 0x20;
+    return &data->field_20;
 }
 
-void FUN_0024bff0(f32 a, f32 b, UnkTextObj* self) {
+void TextObj_SetScale(f32 scaleX, f32 scaleY, UnkTextObj* self) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
-    data->field_2C = a;
-    data->field_30 = b;
+    data->field_2C = scaleX;
+    data->field_30 = scaleY;
 }
 
-void* FUN_0024c070(UnkTextObj* self) {
+void* TextObj_GetScale(UnkTextObj* self) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
     return &data->field_2C;
 }
 
-void FUN_0024c0d0(UnkTextObj* self, u8 val) {
+void TextObj_SetOption(UnkTextObj* self, u8 val) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -957,11 +967,12 @@ u8 FUN_0024c138(UnkTextObj* self) {
     return self->m_pData->field_28;
 }
 
-void FUN_0024c198(UnkTextObj* self, u8 val) {
+void TextObj_SetStyle(UnkTextObj* self, u8 val) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -977,11 +988,12 @@ u8 FUN_0024c200(UnkTextObj* self) {
     return self->m_pData->field_38;
 }
 
-void FUN_0024c260(UnkTextObj* self, s32 val) {
+void TextObj_SetWidth(UnkTextObj* self, s32 val) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
