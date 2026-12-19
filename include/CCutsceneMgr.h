@@ -46,7 +46,7 @@ struct CCutsceneData {
     CEntity* m_aRemovedEntities[50]; // 0x1AA8
     CCutsceneParticleEffect m_aParticleEffects[8]; // 0x1B70
     CObject* m_aEntities[50];        // 0x1EF0
-    u8 m_aEffects[8][0x20];          // 0x1FB8
+    char m_aEffects[8][0x20];        // 0x1FB8
     CCutsceneAttachment m_aAttachments[50]; // 0x20B8
     s32 m_aRestoreModels[10];        // 0x2310
     s32 m_aRestoreTypes[10];         // 0x2338
@@ -94,6 +94,12 @@ struct CCutsceneMgr {
 
     inline bool IsRunning(void) const { return m_bRunning != 0; }
     inline bool UseLodMultiplier(void) const { return unk_24 != 0; }
+
+    CCutsceneMgr() __asm__("FUN_00280028");
+    void Destroy(u32 flags) __asm__("FUN_002800c0");
+    void Initialise(s32 archiveHandle) __asm__("FUN_00280138");
+    void LoadAnimationUncompressed(const char* name) __asm__("FUN_00280160");
+    CObject* GetCutsceneObject(s32 index) __asm__("FUN_002804b0");
 
     void StoreAndClearPlayerWeapons(void);
     void RestorePlayerWeapons(void);

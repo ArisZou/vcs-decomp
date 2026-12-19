@@ -101,6 +101,15 @@ struct cAMCrime {
     u8 pad22[0x0E];               // 0x22..0x2F
 }; // 0x30 bytes
 
+struct tPoliceRadioZone {
+    union {
+        char m_aName[8];          // 0x00
+        u64 m_nName64;            // 0x00
+    };
+    u32 m_nSampleIndex;           // 0x08
+    s32 field_12;                 // 0x0C
+}; // 0x10 bytes
+
 struct cPoliceRadioQueue {
     u32 m_aSamples[60];           // 0x00..0xEF
     u8 m_nSamplesInQueue;         // 0xF0
@@ -213,6 +222,8 @@ struct cAudioManager {
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
+    s32 SetupCrimeReport() __asm__("func_0027F3D0");
+    void AgeCrimes() __asm__("FUN_0027ff60");
     void ReportCrime(s32 type, const CVectorPad& pos);
     void PlaySuspectLastSeen(f32 x, f32 y, f32 z);
     void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");

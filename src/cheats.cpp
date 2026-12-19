@@ -71,7 +71,7 @@ extern "C" {
     void FUN_00428470(void);
     u8* FUN_002852a8(s32);
     void FUN_00281d90(s32);
-    void FUN_0045d568(u8*);
+    void FUN_0045d568(char*, const char*);
     void FUN_00470cf8(void);
     void* FUN_002bd148(s32);
     void* FUN_003fb340(void*);
@@ -133,7 +133,6 @@ extern "C" {
     void FUN_002e6218(void*);
     extern u32 D_0051F420[];
 
-    void FUN_002800c0(CCutsceneMgr*, u32);
     CInstanceNode* FUN_00281288(CInstanceNode*, CInstanceNode*);
     void* FUN_00281300(CInstanceNode*);
 
@@ -161,13 +160,10 @@ extern "C" {
     void FUN_0027ff60(u8*);
     void FUN_0027ffb8(s32, s32);
     void FUN_0027fff8(void);
-    void FUN_00280138(u8*, s32);
-    void FUN_00280160(u8*);
     void FUN_002801b8(void);
     void FUN_002801d8(void);
     void FUN_00280450(u8*);
     s32 FUN_00280478(void);
-    s32 FUN_002804b0(u8*, s32);
     void FUN_002805d0(u8*);
     void FUN_00282150(void);
     void FUN_00282170(void);
@@ -284,106 +280,99 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_0027f330);
 #endif
 
 #ifdef NON_MATCHING
-static void PushCheatQueue(u8* queue, s32 val) {
-    if (queue[0xf0] != 0x3c) {
-        ((s32*)queue)[queue[0xf1]] = val;
-        queue[0xf0]++;
-        queue[0xf1] = (queue[0xf1] + 1) % 0x3c;
-    }
-}
+extern CTheZones* TheZones __asm__("D_00488C60");
+extern tPoliceRadioZone ZoneSfx[] __asm__("D_00514510");
 
-extern "C" s32 func_0027F3D0(u8* param_1) {
+// Logic-verified against SLUS_215.90
+s32 cAudioManager::SetupCrimeReport() {
     if (D_004E4758 == 2) {
         return 1;
     }
-    u8* queue = param_1 + 0x6e0c;
-    if ((u8)(0x3c - queue[0xf0]) < 10) {
-        FUN_0027ff60(param_1);
+    if ((u8)(60 - m_sPoliceRadioQueue.m_nSamplesInQueue) < 10) {
+        AgeCrimes();
         return 1;
     }
 
-    u8 i = 0;
-    for (; i < 10; i++) {
-        if (*(s32*)(param_1 + (u32)i * 0x30 + 0x6f00) != 0) {
+    s32 crimeIdx = 0;
+    for (; crimeIdx < 10; crimeIdx++) {
+        if (m_aCrimes[crimeIdx].type != 0) {
             break;
         }
     }
-    if (i == 10) {
+    if (crimeIdx == 10) {
         return 0;
     }
 
-    u8* slot = param_1 + (u32)i * 0x30;
-    u16 idx = FUN_00368678(D_00488C60, slot + 0x6f10);
-    if (idx < 0x24) {
-        s16 entryIdx = *(s16*)(D_00488C60 + idx * 2 + 0x24);
-        u8* pEntry = *(u8**)(D_00488C60 + 0xc) + entryIdx * 0x38;
-        u64 key = *(u64*)pEntry;
-        u8 j = 0;
-        for (; j < 0x24; j++) {
-            if (key == D_00514510[(u32)j * 2]) {
+    cAMCrime& crime = m_aCrimes[crimeIdx];
+    u16 audioZone = TheZones->FindAudioZone(&crime.position);
+    if (audioZone < 0x24) {
+        s16 entryIdx = TheZones->AudioZoneArray[audioZone];
+        CZone* zone = &TheZones->NavigationZoneArray[entryIdx];
+        u32 zoneIndex = 0;
+        for (; zoneIndex < 0x24; zoneIndex++) {
+            if (zone->name64 == ZoneSfx[zoneIndex].m_nName64) {
                 break;
             }
         }
-        if (j < 0x24) {
-            s32 val9 = *(s32*)&D_00514510[(u32)j * 2 + 1];
-            PushCheatQueue(queue, 0x41);
-            PushCheatQueue(queue, (*(u32*)(param_1 + 0x78f0) % 3) + 0x41);
-            PushCheatQueue(queue, 0x41);
+        if (zoneIndex < 0x24) {
+            u32 sampleIndex = ZoneSfx[zoneIndex].m_nSampleIndex;
+            cPoliceRadioQueue& queue = m_sPoliceRadioQueue;
+            queue.Add(0x41);
+            queue.Add((m_anRandomTable[0] % 3) + 0x41);
+            queue.Add(0x41);
 
-            switch (*(s32*)(slot + 0x6f00)) {
+            switch (crime.type) {
             case 0xd:
             case 0x12:
-                *(s32*)(slot + 0x6f00) = 2;
+                crime.type = 2;
                 break;
             case 0xe:
             case 0x13:
-                *(s32*)(slot + 0x6f00) = 3;
+                crime.type = 3;
                 break;
             case 0xf:
             case 0x11:
-                *(s32*)(slot + 0x6f00) = 6;
+                crime.type = 6;
                 break;
             case 0x10:
-                *(s32*)(slot + 0x6f00) = 0xc;
+                crime.type = 0xc;
                 break;
             default:
                 break;
             }
 
-            PushCheatQueue(queue, *(s32*)(slot + 0x6f00) + 0x124);
-            PushCheatQueue(queue, 0x41);
+            queue.Add(crime.type + 0x124);
+            queue.Add(0x41);
 
-            f32 y1 = *(f32*)(pEntry + 0x0c);
-            f32 y2 = *(f32*)(pEntry + 0x18);
-            f32 dy = y2 - y1;
-            f32 cy = y1 + dy * 0.5f;
-            f32 hy = dy * 0.25f;
+            f32 minY = zone->miny;
+            f32 maxY = zone->maxy;
+            f32 rangeY = maxY - minY;
+            f32 halfY = minY + rangeY * 0.5f;
+            f32 quarterY = rangeY * 0.25f;
 
-            f32 x1 = *(f32*)(pEntry + 0x08);
-            f32 x2 = *(f32*)(pEntry + 0x14);
-            f32 dx = x2 - x1;
-            f32 cx = x1 + dx * 0.5f;
-            f32 hx = dx * 0.25f;
+            f32 minX = zone->minx;
+            f32 maxX = zone->maxx;
+            f32 rangeX = maxX - minX;
+            f32 halfX = minX + rangeX * 0.5f;
+            f32 quarterX = rangeX * 0.25f;
 
-            f32 py = *(f32*)(slot + 0x6f14);
-            f32 px = *(f32*)(slot + 0x6f10);
             s32 pushed = 0;
-            if (cy + hy < py || py < cy - hy) {
-                PushCheatQueue(queue, 0x41);
+            if (halfY + quarterY < crime.position.y || crime.position.y < halfY - quarterY) {
+                queue.Add(0x41);
                 pushed = 1;
             }
-            if (cx + hx < px || px < cx - hx || !pushed) {
-                PushCheatQueue(queue, 0x41);
+            if (halfX + quarterX < crime.position.x || crime.position.x < halfX - quarterX || !pushed) {
+                queue.Add(0x41);
             }
 
-            PushCheatQueue(queue, val9);
-            PushCheatQueue(queue, 0x41);
-            PushCheatQueue(queue, D_00481910 + 0x1752);
+            queue.Add(sampleIndex);
+            queue.Add(0x41);
+            queue.Add(D_00481910 + 0x1752);
         }
     }
 
-    *(s32*)(slot + 0x6f00) = 0;
-    FUN_0027ff60(param_1);
+    crime.type = 0;
+    AgeCrimes();
     return 1;
 }
 #else
@@ -530,33 +519,32 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00280018);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" CCutsceneMgr* FUN_00280028(CCutsceneMgr* mgr) {
-    mgr->unk_14 = 0;
-    mgr->m_bAnimLoaded = 0;
-    mgr->m_bRunning = 0;
-    mgr->m_bLoaded = 0;
-    mgr->unk_24 = 0;
-    mgr->m_bCutsceneFinished = 0;
-    mgr->m_nStartStep = 0;
-    mgr->m_nState = 0;
-    mgr->m_bForceCull = 1;
-    mgr->m_vtable = D_00490660;
-    FUN_001cefb0(mgr->m_animGroup);
-    mgr->m_numCutsceneObjs = 0;
-    mgr->m_numSubtitles = 0;
-    mgr->m_currSubtitle = 0;
-    mgr->m_numRemovedEntities = 0;
-    mgr->unk_64 = 0;
-    mgr->m_numEntities = 0;
-    mgr->unk_80 = 0;
-    mgr->m_nOldHour = 0;
-    mgr->m_bOldWeather = 0;
-    mgr->m_nSkipFadeTimer = 0;
-    mgr->m_bSkipping = 0;
-    mgr->m_bHasStoredWeapons = 0;
-    mgr->m_bHasCam = 0;
-    mgr->m_pData = NULL;
-    return mgr;
+CCutsceneMgr::CCutsceneMgr() {
+    unk_14 = 0;
+    m_bAnimLoaded = 0;
+    m_bRunning = 0;
+    m_bLoaded = 0;
+    unk_24 = 0;
+    m_bCutsceneFinished = 0;
+    m_nStartStep = 0;
+    m_nState = 0;
+    m_bForceCull = 1;
+    m_vtable = D_00490660;
+    FUN_001cefb0(m_animGroup);
+    m_numCutsceneObjs = 0;
+    m_numSubtitles = 0;
+    m_currSubtitle = 0;
+    m_numRemovedEntities = 0;
+    unk_64 = 0;
+    m_numEntities = 0;
+    unk_80 = 0;
+    m_nOldHour = 0;
+    m_bOldWeather = 0;
+    m_nSkipFadeTimer = 0;
+    m_bSkipping = 0;
+    m_bHasStoredWeapons = 0;
+    m_bHasCam = 0;
+    m_pData = NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280028);
@@ -564,14 +552,14 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280028);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002800c0(CCutsceneMgr* mgr, u32 flags) {
-    mgr->m_vtable = D_00490660;
-    FUN_001cefd0(mgr->m_animGroup, 2);
-    mgr->m_vtable = D_00490670;
+void CCutsceneMgr::Destroy(u32 flags) {
+    m_vtable = D_00490660;
+    FUN_001cefd0(m_animGroup, 2);
+    m_vtable = D_00490670;
     D_0048F820 = NULL;
-    mgr->m_vtable = D_0048F098;
+    m_vtable = D_0048F098;
     if ((flags & 1) != 0) {
-        FUN_002bd1a8(mgr);
+        FUN_002bd1a8(this);
     }
 }
 #else
@@ -579,24 +567,25 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002800c0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00280138(u8* p, s32 v) {
-    *(s32*)(p + 0x50) = v;
-    *(s32*)(p + 0x34) = 0;
-    *(s32*)(p + 0x1c) = 0;
-    *(s32*)(p + 0x18) = 0;
-    *(s32*)(p + 0x20) = 0;
-    *(s32*)(p + 0x24) = 0;
-    *(s32*)(p + 0x2c) = 0;
-    *(s32*)(p + 0x14) = 0;
-    *(s32*)(p + 0xac) = 0;
+// Logic-verified against SLUS_215.90
+void CCutsceneMgr::Initialise(s32 archiveHandle) {
+    m_nArchiveHandle = archiveHandle;
+    m_nState = 0;
+    m_bRunning = 0;
+    m_bAnimLoaded = 0;
+    m_bLoaded = 0;
+    unk_24 = 0;
+    m_bCutsceneFinished = 0;
+    unk_14 = 0;
+    m_bWeaponsCleared = 0;
 }
 
-void FUN_00280160(u8* p) {
-    s32 off = *(s32*)(p + 0x80) * 0x20 + 0x1fb8;
-    FUN_0045d568(*(u8**)(p + 0xbc) + off);
-    s32 i = *(s32*)(p + 0x80) + 1;
-    *(s32*)(p + 0x80) = i;
-    *(*(u8**)(p + 0xbc) + i * 0x20 + 0x1fb8) = 0;
+// Logic-verified against SLUS_215.90
+void CCutsceneMgr::LoadAnimationUncompressed(const char* name) {
+    FUN_0045d568(m_pData->m_aEffects[unk_80], name);
+    s32 index = unk_80 + 1;
+    unk_80 = index;
+    m_pData->m_aEffects[index][0] = '\0';
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00280138);
@@ -696,8 +685,8 @@ s32 FUN_00280478(void) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_002804b0(u8* p, s32 i) {
-    return ((s32*)(*(s32*)(p + 0xbc) + 0x1ef0))[i];
+CObject* CCutsceneMgr::GetCutsceneObject(s32 index) {
+    return m_pData->m_aEntities[index];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002804b0);

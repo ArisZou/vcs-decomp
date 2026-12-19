@@ -34,6 +34,8 @@ struct CZoneInfo {
     u16 pedGroup;           // 0x46
 }; // size 0x48
 
+struct CVectorPad;
+
 struct CTheZones {
     s32 m_CurrLevel;                // 0x00
     u16 FindIndex;                  // 0x04
@@ -49,6 +51,8 @@ struct CTheZones {
     u16 AudioZoneArray[36];         // 0x24..0x6B
     u16 TotalNumberOfMapZones;      // 0x6C
     u16 NumberOfAudioZones;         // 0x6E
+
+    s16 FindAudioZone(const CVectorPad* pos) __asm__("FUN_00368678");
 };
 
 #endif
