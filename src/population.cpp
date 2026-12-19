@@ -127,7 +127,7 @@ u32 FUN_00408058(void);
 f32 FUN_004080b8(void);
 s64 FUN_00443bc8(u64 val, s32 range);
 void FUN_00473dc8(const char* msg);
-u8* FUN_0024a2d0(void);
+CVehicle* FUN_0024a2d0(void);
 s32 FUN_00365aa0(s16 gangId);
 f32* FUN_0024a458(s32 playerIdx);
 s32 FUN_00131708(CObject* obj);
@@ -194,10 +194,10 @@ void FUN_00200168(CPed* ped, s32 weaponSlot);
 CPed* FUN_00408f90(void* mem, s32 pedType);
 void FUN_0020a3b8(f32, s32, CPed* ped, s32, s32);
 void FUN_0036d480(CEntity* entity, CEntity** reference);
-void FUN_0024a150(void*);
-s32 FUN_003e9498(s32 car, s32 model);
-s32 FUN_003e9540(s32 car, s32 model);
-void FUN_001ffc90(s32 ped, s32 weapon);
+void FUN_0024a150(CVector* out);
+s32 FUN_003e9498(CVehicle* car, s32 model);
+s32 FUN_003e9540(CVehicle* car, s32 model);
+void FUN_001ffc90(CPed* ped, s32 model);
 void FUN_003bb4e0(s32 ped, s32);
 s32 FUN_00365828(s32 pedType);
 void FUN_003bb670(s32 ped, s32, s32);
@@ -234,16 +234,16 @@ s32 FUN_002b3b90(s32 pedType);
 s32 CPopulation_IsSkateable(const CVector* pos) __asm__("FUN_002b3ba0");
 s32 FUN_002b3c60(u8 surfaceType);
 s32 FUN_002b3c80(s16 gangId);
-s32 FUN_002b3ca0(s32 car, s32 isDriver);
+CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) __asm__("FUN_002b3ca0");
 s32 FUN_002b4208(void);
-void FUN_002b4210(s32 pedType, u8 decrease);
-f32 FUN_002b44c8(void);
+void CPopulation_UpdatePedCount(s32 pedType, bool decrease) __asm__("FUN_002b4210");
+f32 CPopulation_PedCreationDistMultiplier(void) __asm__("FUN_002b44c8");
 s32 FUN_002b4588(s32 model);
 s32 FUN_002b4590(s32 model);
 s32 FUN_002b4598(s32 model);
-s32 FUN_002b45c8(void);
-void FUN_002b4600(s32 pedType, s32 pedAmount, const CVector& coors);
-void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors);
+s32 CPopulation_ComputeRandomisedGangSize(void) __asm__("FUN_002b45c8");
+void CPopulation_PlaceGangMembers(s32 pedType, s32 pedAmount, const CVector& coors) __asm__("FUN_002b4600");
+void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const CVector& coors) __asm__("FUN_002b4680");
 void FUN_002b4bc0(s32 pedType, s32 pedAmount, const CVector& coors);
 void FUN_002b52e8(const CVector* pos, s32 group);
 void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, const CVector* pos);
@@ -331,10 +331,10 @@ void CPopulation_Update(s32 addPeds) {
             FUN_00472cf8();
         }
         if (D_0048F820->m_bLoaded == 0 && addPeds != 0) {
-            f32 minD = FUN_002b44c8() * 35.0f * TheCamera.GenerationDistMultiplier;
-            f32 maxD = FUN_002b44c8() * 60.0f * TheCamera.GenerationDistMultiplier;
-            f32 minOff = FUN_002b44c8() * 20.0f - 10.0f;
-            f32 maxOff = FUN_002b44c8() * 20.0f;
+            f32 minD = CPopulation_PedCreationDistMultiplier() * 35.0f * TheCamera.GenerationDistMultiplier;
+            f32 maxD = CPopulation_PedCreationDistMultiplier() * 60.0f * TheCamera.GenerationDistMultiplier;
+            f32 minOff = CPopulation_PedCreationDistMultiplier() * 20.0f - 10.0f;
+            f32 maxOff = CPopulation_PedCreationDistMultiplier() * 20.0f;
             CPopulation_AddToPopulation(minD, maxD, minOff, maxOff);
         }
     }
@@ -351,8 +351,8 @@ void CPopulation_GeneratePedsAtStartOfGame(void) {
         D_004CD52C = D_004CD51C + D_004CD520 + D_004CD524 + D_004CD534 + D_004CD538 + D_004CD53C + D_004CD540 + D_004CD544 + D_004CD548;
         D_004CD550 = D_004CD528 + D_004CD52C + D_004CD514 + D_004CD518 + D_004CD54C - D_004CD31C;
         f32 minD = 10.0f;
-        f32 maxD = FUN_002b44c8() * 60.0f;
-        f32 maxOff = FUN_002b44c8() * 60.0f;
+        f32 maxD = CPopulation_PedCreationDistMultiplier() * 60.0f;
+        f32 maxOff = CPopulation_PedCreationDistMultiplier() * 60.0f;
         CPopulation_AddToPopulation(minD, maxD, minD, maxOff);
     }
 }
@@ -464,11 +464,11 @@ void CPopulation_ManagePopulation(void) {
                 } else if (ped->bDeadPedInFrontOfCar && ped->m_pCulprit != NULL) {
                     dist = 0.0f;
                 }
-                f32 m1 = FUN_002b44c8();
+                f32 m1 = CPopulation_PedCreationDistMultiplier();
                 if (dist > TheCamera.GenerationDistMultiplier * m1 * 65.0f ||
-                    (!ped->bCullExtraFarAway && dist > FUN_002b44c8() * TheCamera.GenerationDistMultiplier * 51.0f)) {
+                    (!ped->bCullExtraFarAway && dist > CPopulation_PedCreationDistMultiplier() * TheCamera.GenerationDistMultiplier * 51.0f)) {
                     remove = true;
-                } else if (dist <= FUN_002b44c8() * 20.0f) {
+                } else if (dist <= CPopulation_PedCreationDistMultiplier() * 20.0f) {
                     ped->m_nTimer4EC = (ped->m_nPedType == 6) ? (CTimer::GetTimeInMilliseconds() + 10000) : (CTimer::GetTimeInMilliseconds() + 4000);
                 } else if (ped->m_nTimer4EC < CTimer::GetTimeInMilliseconds() && !ped->GetIsOnScreen()) {
                     const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
@@ -779,8 +779,8 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                D_0048A9A8 <= D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984)) ||
              spawnSwat != 0)) {
             spawnCop = true;
-            minDist = FUN_002b44c8() * 35.0f;
-            maxDist = FUN_002b44c8() * 60.0f;
+            minDist = CPopulation_PedCreationDistMultiplier() * 35.0f;
+            maxDist = CPopulation_PedCreationDistMultiplier() * 60.0f;
         }
     }
 
@@ -868,7 +868,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         pedType = D_00487FFC;
     }
 
-    s32 groupSize = (pedType >= 7 && pedType <= 15 && isSecurity == 0) ? FUN_002b45c8() : 1;
+    s32 groupSize = (pedType >= 7 && pedType <= 15 && isSecurity == 0) ? CPopulation_ComputeRandomisedGangSize() : 1;
     if (pedType >= 7 && pedType <= 15 && isSecurity == 0) {
         minDist += FUN_004080b8() * 30.0f + 30.0f;
         maxDist += FUN_004080b8() * 30.0f + 30.0f;
@@ -957,7 +957,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                 }
             }
         }
-        FUN_002b4600(pedType, groupSize, spawnPos);
+        CPopulation_PlaceGangMembers(pedType, groupSize, spawnPos);
         return 0;
     }
 
@@ -1022,7 +1022,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                          reinterpret_cast<u8*>(&D_006F44D0) + 0xAA0)) {
             f32 dx = spawnPos.x - playerCentre.x;
             f32 dy = spawnPos.y - playerCentre.y;
-            if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+            if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
                 safe = 0;
             }
         }
@@ -1229,7 +1229,7 @@ CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit)
         CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
         f32 dx = pos->x - playerPed->GetPosition().x;
         f32 dy = pos->y - playerPed->GetPosition().y;
-        if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+        if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
             return 0;
         }
     }
@@ -1472,20 +1472,20 @@ s32 FUN_002b3c80(s16 gangId) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b3ca0(s32 car, s32 isDriver) {
+CPed* CPopulation_AddPedInCar(CVehicle* car, bool isDriver) {
     s32 modifier = 0;
     bool isGang = false;
-    CVector playerInfoBuf;
-    FUN_0024a150(&playerInfoBuf);
+    CVector playerCoors;
+    FUN_0024a150(&playerCoors);
     s32 fixed = 1;
-    CVector pos;
-    pos.x = *(f32*)(car + 0x30);
-    pos.y = *(f32*)(car + 0x34);
-    pos.z = *(f32*)(car + 0x38);
-    u8 zoneInfo[0x70];
-    FUN_00368260(D_00488C60, &playerInfoBuf, zoneInfo);
+    CVector coors;
+    coors.x = car->GetPosition().x;
+    coors.y = car->GetPosition().y;
+    coors.z = car->GetPosition().z;
+    CZoneInfo zoneInfo;
+    FUN_00368260(D_00488C60, &playerCoors, &zoneInfo);
 
-    u16 carModel = *(u16*)(car + 0x56);
+    u16 carModel = (u16)car->m_nModelIndex;
     s32 pedType = 0;
     s32 model = 0;
     if (carModel == 0xDB || carModel == 0xCF || carModel == 0x105) {
@@ -1500,7 +1500,7 @@ s32 FUN_002b3ca0(s32 car, s32 isDriver) {
     } else if (carModel == 0xC1) {
         pedType = 6;
         model = 1;
-    } else if (carModel == 0xCC && (*(u64*)(car + 0x260) & 0x10000000000ULL)) {
+    } else if (carModel == 0xCC && car->m_bIsLawEnforcer) {
         pedType = 6;
         model = 5;
         modifier = (isDriver == 0) ? (D_0048A9AC * 2 + 1) : (D_0048A9AC * 2);
@@ -1518,9 +1518,10 @@ s32 FUN_002b3ca0(s32 car, s32 isDriver) {
         model = 0x23;
     } else {
         fixed = 0;
+        CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
         s32 i;
         for (i = 0; i < 9; i++) {
-            if ((s32)*(s16*)(car + 0x56) == *(s32*)(D_006F3CA8 + i * 0x1C)) {
+            if ((s32)car->m_nModelIndex == gangInfo[i].m_nVehicleMI) {
                 pedType = i + 7;
                 model = FUN_002b3c80((s16)i);
                 isGang = true;
@@ -1528,52 +1529,54 @@ s32 FUN_002b3ca0(s32 car, s32 isDriver) {
             }
         }
         if (i == 9) {
-            u8* carMi = (*(s16*)(car + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(car + 0x56) * 4) : NULL;
+            CVehicleModelInfo* carModelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(car->m_nModelIndex));
             s32 tries = 15;
-            model = CPopulation_ChooseCivilianOccupation(*(u16*)(zoneInfo + 0x46));
+            model = CPopulation_ChooseCivilianOccupation(zoneInfo.pedGroup);
             while (tries >= 0) {
-                u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                if (((s32(*)(void))(*(void***)(*(s32*)(mi + 0x24)))[7])()) {
+                CPedModelInfo* pedModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+                if (pedModelInfo->GetRwObject() != NULL) {
                     bool skipFemale = false;
-                    if (*(s16*)(car + 0x56) == 0xE7 || *(s16*)(car + 0x56) == 0xE8) {
-                        u8* mmi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                        if (*(s32*)(mmi + 0x34) == 5) skipFemale = true;
+                    if (carModel == 0xE7 || carModel == 0xE8) {
+                        if (pedModelInfo->m_pedType == 5) {
+                            skipFemale = true;
+                        }
                     }
                     if (!skipFemale && !FUN_003e9498(car, model) && !FUN_003e9540(car, model)) {
-                        u8* mmi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                        if (*(u32*)(mmi + 0x3C) & (1 << (*(s8*)(carMi + 0x275) & 0x1F))) {
+                        if ((pedModelInfo->m_carsCanDrive & (1 << (carModelInfo->m_vehicleClass & 0x1F))) != 0) {
                             break;
                         }
                     }
                 }
                 tries--;
-                model = FUN_002b36c0(*(u16*)(zoneInfo + 0x46));
+                model = FUN_002b36c0(zoneInfo.pedGroup);
             }
-            if (tries == -1) model = 0xE;
-            u8* mmi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-            pedType = *(s32*)(mmi + 0x34);
+            if (tries == -1) {
+                model = 0xE;
+            }
+            CPedModelInfo* pedModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+            pedType = pedModelInfo->m_pedType;
         }
     }
 
     if (fixed == 0) {
-        u8* mmi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-        if (!((s32(*)(void))(*(void***)(*(s32*)(mmi + 0x24)))[7])()) {
+        CPedModelInfo* pedModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+        if (pedModelInfo->GetRwObject() == NULL) {
             model = 0xE;
-            u8* defMi = (D_004CD10C < 0xF) ? NULL : *(u8**)(D_00486518 + 0x38);
-            pedType = *(s32*)(defMi + 0x34);
+            CPedModelInfo* defaultModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+            pedType = defaultModelInfo->m_pedType;
         }
     }
 
-    s32 ped = CPopulation_AddPed(pedType, model, &pos, modifier, 1);
-    *(u64*)(ped + 0x48) &= ~0x200ULL;
-    if (*(s32*)(ped + 0x578 + *(s8*)(ped + 0x789) * 0x1C) != 0) {
-        s32 wi = FUN_00407120(0);
-        FUN_001ffc90(ped, *(s32*)(wi + 0x60));
+    CPed* newPed = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, model, &coors, modifier, 1));
+    newPed->m_bFlag9 = false;
+    if (newPed->m_Weapons[newPed->m_nActiveWeaponSlot].m_eWeaponType != 0) {
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0));
+        FUN_001ffc90(newPed, weaponInfo->m_nModelId);
     }
     if (isGang) {
-        *(u64*)(ped + 0x1C8) |= 0x4000000000000000ULL;
+        newPed->m_nPedFlags0 |= 0x4000000000000000ULL;
     }
-    return ped;
+    return newPed;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3ca0);
@@ -1587,7 +1590,7 @@ s32 FUN_002b4208(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump-table rodata labels in INCLUDE_ASM)
-void FUN_002b4210(s32 pedType, u8 decrease) {
+void CPopulation_UpdatePedCount(s32 pedType, bool decrease) {
     if (decrease == 0) {
         switch (pedType) {
             case 0:
@@ -1712,16 +1715,16 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4210);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s diff only)
-f32 FUN_002b44c8(void) {
+f32 CPopulation_PedCreationDistMultiplier(void) {
     if (FUN_0024a2d0() == NULL) {
         return 1.0f;
     }
-    u8* p1 = FUN_0024a2d0();
-    u8* p2 = FUN_0024a2d0();
-    u8* p3 = FUN_0024a2d0();
-    u8* p4 = FUN_0024a2d0();
-    f32 x = *(f32*)(p1 + 0x140) * *(f32*)(p2 + 0x140);
-    f32 y = *(f32*)(p3 + 0x144) * *(f32*)(p4 + 0x144);
+    CVehicle* v1 = FUN_0024a2d0();
+    CVehicle* v2 = FUN_0024a2d0();
+    CVehicle* v3 = FUN_0024a2d0();
+    CVehicle* v4 = FUN_0024a2d0();
+    f32 x = v1->m_vecFrictionMoveSpeed.x * v2->m_vecFrictionMoveSpeed.x;
+    f32 y = v3->m_vecFrictionMoveSpeed.y * v4->m_vecFrictionMoveSpeed.y;
     f32 mult = sqrtf(x + y) - 0.1f + 1.0f;
     f32 clampedMin = (mult > 1.0f) ? mult : 1.0f;
     return (clampedMin < 1.5f) ? clampedMin : 1.5f;
@@ -1748,8 +1751,8 @@ s32 FUN_002b4598(s32 model) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b45c8(void) {
-    return (s32)((FUN_00443bc8((u64)FUN_00408058(), 2) << 1) >> 32) + 2;
+s32 CPopulation_ComputeRandomisedGangSize(void) {
+    return (s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) + 2;
 }
 #else
 __asm__(".balign 8\n");
@@ -1758,9 +1761,9 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b45c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b4600(s32 pedType, s32 pedAmount, const CVector& coors) {
+void CPopulation_PlaceGangMembers(s32 pedType, s32 pedAmount, const CVector& coors) {
     if (FUN_004080b8() < 0.333f) {
-        FUN_002b4680(pedType, pedAmount, coors);
+        CPopulation_PlaceGangMembersInFormation(pedType, pedAmount, coors);
     } else {
         FUN_002b4bc0(pedType, pedAmount, coors);
     }
@@ -1771,12 +1774,12 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b4600);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors) {
-    if (FUN_003816f8(3.0f, &D_006F44D0, &coors, D_006F4F70)) {
-        s32 pp = FUN_0024a430();
-        f32 dx = coors.x - *(f32*)(pp + 0x30);
-        f32 dy = coors.y - *(f32*)(pp + 0x34);
-        if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+void CPopulation_PlaceGangMembersInFormation(s32 pedType, s32 pedAmount, const CVector& coors) {
+    if (FUN_003816f8(3.0f, &D_006F44D0, &coors, reinterpret_cast<u8*>(&D_006F44D0) + 0xAA0)) {
+        CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        f32 dx = coors.x - playerPed->GetPosition().x;
+        f32 dy = coors.y - playerPed->GetPosition().y;
+        if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
             return;
         }
     }
@@ -1790,79 +1793,80 @@ void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors) {
     }
     f32 spawnZ = (gz > coors.z) ? gz : coors.z;
     s32 gIdx = pedType - 7;
+    CGangInfo* gangInfo = reinterpret_cast<CGangInfo*>(D_006F3CA8);
     s32 model = FUN_002b3c80((s16)gIdx);
-    u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-    if (!((s32(*)(void))(*(void***)(*(s32*)(mi + 0x24)))[7])()) {
+    CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+    if (modelInfo->GetRwObject() == NULL) {
         return;
     }
     CVector pos;
     pos.x = coors.x;
     pos.y = coors.y;
     pos.z = spawnZ;
-    s32 leader = CPopulation_AddPed(pedType, model, &pos, 0, 1);
-    if (leader == 0) {
+    CPed* leader = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, model, &pos, 0, 1));
+    if (leader == NULL) {
         return;
     }
-    FUN_003bb4e0(leader, 0);
-    FUN_00206568(leader, (s8)((FUN_00443bc8(FUN_00408058(), 8) << 1) >> 32));
-    *(u64*)(leader + 0x1C8) |= 0x2000000000000ULL;
-    f32 acc = (f32)D_006F3CB5[gIdx * 0x1C] * 1.25f;
+    FUN_003bb4e0(reinterpret_cast<s32>(leader), 0);
+    FUN_00206568(reinterpret_cast<s32>(leader), (s8)((FUN_00443bc8(FUN_00408058(), 8) << 1) >> 32));
+    leader->bIsLeader = true;
+    f32 acc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
     if (acc >= 100.0f) acc = 100.0f;
-    *(s8*)(leader + 0x78E) = (s8)(s32)acc;
+    leader->m_nWeaponAccuracy = (u8)(s32)acc;
     if (FUN_00365828(pedType)) {
-        *(u64*)(leader + 0x1D0) |= 0x800000000000ULL;
+        leader->bCanAttackPlayerWithCops = true;
     }
 
-    s32 peds[6];
+    CPed* peds[6];
     peds[0] = leader;
     s32 count = 1;
     for (s32 i = 1; i < pedAmount; i++) {
         s32 m2 = FUN_002b3c80((s16)gIdx);
-        u8* mi2 = (m2 < D_004CD10C) ? *(u8**)(D_00486518 + m2 * 4) : NULL;
-        if (((s32(*)(void))(*(void***)(*(s32*)(mi2 + 0x24)))[7])()) {
+        CPedModelInfo* memberModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m2));
+        if (memberModelInfo->GetRwObject() != NULL) {
             CVector p2;
             p2.x = coors.x;
             p2.y = coors.y;
             p2.z = spawnZ;
-            s32 ped = CPopulation_AddPed(pedType, m2, &p2, 0, 1);
-            if (ped != 0) {
-                FUN_003bb670(ped, 0xF, leader);
-                FUN_0040f7c0(ped, i);
-                f32 pacc = (f32)D_006F3CB5[gIdx * 0x1C] * 1.25f;
+            CPed* ped = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, m2, &p2, 0, 1));
+            if (ped != NULL) {
+                FUN_003bb670(reinterpret_cast<s32>(ped), 0xF, reinterpret_cast<s32>(leader));
+                FUN_0040f7c0(reinterpret_cast<s32>(ped), i);
+                f32 pacc = (f32)gangInfo[gIdx].m_nUnknown0D * 1.25f;
                 if (pacc >= 100.0f) pacc = 100.0f;
-                *(s8*)(ped + 0x78E) = (s8)(s32)pacc;
-                FUN_0040f810(&p2, ped);
+                ped->m_nWeaponAccuracy = (u8)(s32)pacc;
+                FUN_0040f810(&p2, reinterpret_cast<s32>(ped));
                 s32 f2 = 0;
                 f32 gz2 = FUN_001967f8(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
                 if (gz2 > p2.z) p2.z = gz2;
-                f32 dz = p2.z - *(f32*)(leader + 0x38);
+                f32 dz = p2.z - leader->GetPosition().z;
                 if (dz < 0.0f) dz = -dz;
                 if (f2 != 0 && dz <= 1.0f) {
                     CVector testPos = p2;
-                    if (FUN_0018fc88(&testPos, (const CVector*)(leader + 0x30), 1, 0, 0, 0, 0, 0) == 1) {
+                    if (FUN_0018fc88(&testPos, reinterpret_cast<const CVector*>(&leader->GetPosition()), 1, 0, 0, 0, 0, 0) == 1) {
                         peds[count++] = ped;
-                        *(f32*)(ped + 0x30) = p2.x;
-                        *(f32*)(ped + 0x34) = p2.y;
-                        *(f32*)(ped + 0x38) = p2.z;
+                        ped->m_matrix.pos.x = p2.x;
+                        ped->m_matrix.pos.y = p2.y;
+                        ped->m_matrix.pos.z = p2.z;
                         if (FUN_00365828(pedType)) {
-                            *(u64*)(ped + 0x1D0) |= 0x800000000000ULL;
+                            ped->bCanAttackPlayerWithCops = true;
                         }
-                        FUN_0036ed60(*(u32*)(ped + 0x50), 0);
+                        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
                         continue;
                     }
                 }
-                CPopulation_RemovePed(ped);
+                CPopulation_RemovePed(reinterpret_cast<s32>(ped));
             }
         }
     }
 
     if (count < 2) {
         for (s32 i = 0; i < count; i++) {
-            CPopulation_RemovePed(peds[i]);
+            CPopulation_RemovePed(reinterpret_cast<s32>(peds[i]));
         }
     } else {
         for (s32 i = 1; i < count; i++) {
-            FUN_00211868(peds[i], leader);
+            FUN_00211868(reinterpret_cast<s32>(peds[i]), reinterpret_cast<s32>(leader));
         }
     }
 }
@@ -1880,7 +1884,7 @@ void FUN_002b4bc0(s32 pedType, s32 pedAmount, const CVector& coors) {
         s32 pp = FUN_0024a430();
         f32 dx = coors.x - *(f32*)(pp + 0x30);
         f32 dy = coors.y - *(f32*)(pp + 0x34);
-        if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+        if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
             return;
         }
     }
@@ -1995,7 +1999,7 @@ void FUN_002b52e8(const CVector* pos, s32 group) {
         s32 pp = FUN_0024a430();
         f32 dx = pos->x - *(f32*)(pp + 0x30);
         f32 dy = pos->y - *(f32*)(pp + 0x34);
-        if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+        if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
             return;
         }
     }
@@ -2096,7 +2100,7 @@ void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, cons
         s32 pp = FUN_0024a430();
         f32 dx = pos->x - *(f32*)(pp + 0x30);
         f32 dy = pos->y - *(f32*)(pp + 0x34);
-        if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
+        if (sqrtf(dx * dx + dy * dy) < CPopulation_PedCreationDistMultiplier() * 35.0f) {
             return;
         }
     }

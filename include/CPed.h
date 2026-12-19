@@ -268,7 +268,8 @@ public:
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 m_nPedFlags0Pad43_44 : 2;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
-            u64 m_nPedFlags0Pad46_49 : 4;
+            u64 m_nPedFlags0Pad46_48 : 3;
+            u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_59 : 9;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
@@ -298,7 +299,8 @@ public:
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
-            u64 m_nPedFlagsPad47_61 : 15;
+            u64 bCanAttackPlayerWithCops : 1;    // 0x1D0 bit 47 (0x800000000000)
+            u64 m_nPedFlagsPad48_61 : 14;
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
             u64 m_nPedFlagsPad63 : 1;
         };
