@@ -96,6 +96,12 @@ struct OverlayEntry {
     u32 m_time;         // 0x0C
 }; // 0x10
 
+
+struct WorldSectorPendingEvent {
+    s32 m_type;         // 0x00
+    u32 m_data;         // 0x04
+}; // 0x08
+
 struct WorldSectors {
     u8 m_pad00[0x08];               // 0x00
     u8* m_pStaticDesc;              // 0x08
@@ -130,7 +136,7 @@ struct WorldSectors {
     };
     s32 m_27c;                      // 0x27C
     u8 m_pad280[0x14];              // 0x280..0x293
-    u8 m_eventTable[0x180];         // 0x294..0x413
+    WorldSectorPendingEvent m_pendingEvents[48]; // 0x294..0x413
     s32 m_nPendingCount;            // 0x414
     u32 m_slotValues[100];          // 0x418..0x5A7
     s32 m_cachedBytes;              // 0x5A8
@@ -216,6 +222,22 @@ struct WorldSectorEventDef {
     u8 m_value;         // 0x03
     u8 m_pad04[2];      // 0x04
 }; // 0x06
+
+struct WorldSectorEventEntry {
+    u8 m_condition;     // 0x00
+    u8 m_arg;           // 0x01
+    u16 m_index;        // 0x02
+}; // 0x04
+
+struct WorldSectorCellEvents {
+    WorldSectorPair* m_pPairs;          // 0x00
+    u16 m_nPairs;                       // 0x04
+    u16 m_pad06;                        // 0x06
+    WorldSectorNode* m_pNodeBounds[9];  // 0x08..0x2B
+    u16 m_nEvents;                      // 0x2C
+    u16 m_pad2E;                        // 0x2E
+    WorldSectorEventEntry* m_pEvents;   // 0x30
+}; // 0x34
 
 struct WorldSectorBuilding {
     u8* m_pInstance;    // 0x00
@@ -349,7 +371,7 @@ extern "C" {
     void FUN_00396750(void*);
     void FUN_00126698(void*);
     void FUN_002418f0(void*, s32);
-    void FUN_0023d4d0(void*);
+    void WorldSectors_ResetBuildingStates(WorldSectors* ws) __asm__("FUN_0023d4d0");
     void* FUN_002bb658(void);
     void* FUN_002bc730(void*, s32);
     void FUN_002aac20(void*, s32);
@@ -379,7 +401,7 @@ extern "C" {
     void FUN_002414e8(void*, s32);
     s32 FUN_00476770(void*);
     void FUN_00240ed8(void*, void*);
-    bool FUN_0023d570(void*, s32, u32);
+    bool WorldSectors_SetSlotValue(WorldSectors* ws, s32 idx, u32 val) __asm__("FUN_0023d570");
     void FUN_0032e660(s32, s32);
     void FUN_0021d9e0(void);
     void FUN_00468318(s32);
@@ -833,7 +855,7 @@ extern "C" void FUN_0023b830(void* p, u32 value) {
 #ifdef NON_MATCHING
 void WorldSectors_Reset(WorldSectors* ws) {
     FUN_002418f0(ws, 1);
-    FUN_0023d4d0(ws);
+    WorldSectors_ResetBuildingStates(ws);
 
     ws_fill(ws->m_slotValues, ws->m_slotValues + 100, 0u);
     ws->m_pCell0->m_field18 = 0;
@@ -1682,7 +1704,7 @@ void WorldSectors_UpdateBuildingState(WorldSectors* ws, s32 buildingId, s32 valu
             if (buildingId == building->m_id) {
                 if (value == 0) {
                     matched = true;
-                    FUN_0023d570(ws, building->m_slot, 0);
+                    WorldSectors_SetSlotValue(ws, building->m_slot, 0);
                     world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
                     building = &world->m_pBuildings[i];
                     FUN_0032e660(
@@ -1690,7 +1712,7 @@ void WorldSectors_UpdateBuildingState(WorldSectors* ws, s32 buildingId, s32 valu
                         building->m_modelOff);
                 } else if (building->m_value == value) {
                     matched = true;
-                    FUN_0023d570(ws, building->m_slot, static_cast<u32>(value));
+                    WorldSectors_SetSlotValue(ws, building->m_slot, static_cast<u32>(value));
                     world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
                     building = &world->m_pBuildings[i];
                     FUN_0032e660(
@@ -1710,18 +1732,20 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d3a0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023d4d0(void* p) {
-    FUN_002411c0(p);
-    u8* base = (u8*)p;
-    u8* obj = *(u8**)(base + 0x1c);
-    for (s32 i = 0; i < *(s32*)(obj + 0x2b0); i++) {
-        s32* entry = (s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
-        if (entry[0] != 0) {
-            FUN_0023d570(p, entry[5], 0);
-            s32* entry2 = (s32*)(*(u8**)(*(u8**)(base + 0x1c) + 0x2b4) + i * 0x1c);
-            FUN_0032e660(entry2[0], entry2[3]);
+// Resets all world buildings to their inactive state.
+void WorldSectors_ResetBuildingStates(WorldSectors* ws) {
+    FUN_002411c0(ws);
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+    for (s32 i = 0; i < world->m_nBuildings; i++) {
+        WorldSectorBuilding* building = &world->m_pBuildings[i];
+        if (building->m_pInstance != NULL) {
+            WorldSectors_SetSlotValue(ws, building->m_slot, 0);
+            world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+            building = &world->m_pBuildings[i];
+            FUN_0032e660(static_cast<s32>(reinterpret_cast<u32>(building->m_pInstance)),
+                         building->m_modelOff);
         }
-        obj = *(u8**)(base + 0x1c);
+        world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
     }
 }
 #else
@@ -1729,17 +1753,16 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d4d0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" bool FUN_0023d570(void* p, s32 idx, u32 val) {
-    FUN_002411c0(p);
-    u8* base = (u8*)p;
-    u32* slot = (u32*)(base + 0x418 + idx * 4);
-    if (*slot != val) {
-        *slot = val;
-        *(u32*)(*(u8**)(base + 0x258) + 0x18) = 0;
-        *(u32*)(*(u8**)(base + 0x250) + 0x18) = 0;
-        *(u32*)(*(u8**)(base + 0x248) + 0x18) = 0;
-        WorldSectors_UpdateOverride(static_cast<WorldSectors*>(p), idx);
-        FUN_002411c0(p);
+// Updates one event slot value and invalidates cached cells.
+bool WorldSectors_SetSlotValue(WorldSectors* ws, s32 idx, u32 val) {
+    FUN_002411c0(ws);
+    if (ws->m_slotValues[idx] != val) {
+        ws->m_slotValues[idx] = val;
+        ws->m_pCell2->m_field18 = 0;
+        ws->m_pCell1->m_field18 = 0;
+        ws->m_pCell0->m_field18 = 0;
+        WorldSectors_UpdateOverride(ws, idx);
+        FUN_002411c0(ws);
         return true;
     }
     return false;
@@ -1749,34 +1772,33 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d570);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0023d600(void* p) {
-    FUN_002411c0(p);
-    u8* base = (u8*)p;
-    u8* queue = *(u8**)(base + 0x258);
-    u8* sub = *(u8**)(queue + 0x20);
-    s32 count = *(u16*)(sub + 0x2c);
-    u8* entries = *(u8**)(sub + 0x30);
+// Queues cell events whose conditions are currently satisfied.
+void WorldSectors_QueueCellEvents(WorldSectors* ws) {
+    FUN_002411c0(ws);
+    WorldSectorCellEvents* events = reinterpret_cast<WorldSectorCellEvents*>(
+        ws->m_pCell2->m_groups[0]);
+    s32 count = static_cast<s32>(events->m_nEvents);
     for (s32 i = count - 1; i >= 0; i--) {
-        u8* elem = entries + i * 4;
-        u8 kind = elem[0];
-        bool pass;
-        if (kind == 0xff) {
-            pass = true;
-        } else if ((kind & 0x80) == 0) {
-            pass = ((u32)elem[1] == *(u32*)(base + 0x418 + kind * 4));
+        WorldSectorEventEntry* event = &events->m_pEvents[i];
+        bool active;
+        if (event->m_condition == 0xff) {
+            active = true;
+        } else if ((event->m_condition & 0x80) == 0) {
+            active = (event->m_arg == ws->m_slotValues[event->m_condition]);
         } else {
-            pass = FUN_002287e8(elem[1], kind & 0x7f) != 0;
+            active = FUN_002287e8(event->m_arg, event->m_condition & 0x7f) != 0;
         }
-        if (pass) {
-            s32 idx = *(s32*)(base + 0x414);
-            *(s32*)(base + 0x294 + idx * 8) = 1;
-            *(u32*)(base + 0x298 + idx * 8) =
-                *(u32*)(*(u8**)(base + 0x1c) + 4) + (u32)*(u16*)(elem + 2) * 0x20;
-            *(s32*)(base + 0x414) = idx + 1;
+        if (active) {
+            s32 index = ws->m_nPendingCount;
+            ws->m_pendingEvents[index].m_type = 1;
+            WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+            ws->m_pendingEvents[index].m_data =
+                static_cast<u32>(world->GetRowRange(0)->m_base) +
+                static_cast<u32>(event->m_index) * 0x20;
+            ws->m_nPendingCount = index + 1;
         }
     }
-    FUN_002411c0(p);
+    FUN_002411c0(ws);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d600);
@@ -3333,7 +3355,7 @@ extern "C" void FUN_00241278(void* p, s32 handle) {
         }
         queue = *(u8**)(base + 0x258);
         if (*(s32*)(queue + 0x1c) == mode) {
-            FUN_0023d600(p);
+            WorldSectors_QueueCellEvents(static_cast<WorldSectors*>(p));
         }
     } else if (mode == 2) {
         u8* sector = *(u8**)(base + 0x25c);
