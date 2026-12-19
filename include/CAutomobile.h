@@ -317,7 +317,8 @@ public:
             u64 m_bWarnedPeds : 1;   // 0x260 bit 53
             u64 m_nFlags260Pad54_55 : 2;
             u64 m_bTakeLessDamage : 1; // 0x260 bit 56
-            u64 m_nFlags260Pad57_59 : 3;
+            u64 m_bIsDamaged : 1;       // 0x260 bit 57
+            u64 m_nFlags260Pad58_59 : 2;
             u64 m_bIsBeingCarJacked : 1; // 0x260 bit 60
             u64 m_nFlags260Pad61 : 1;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
