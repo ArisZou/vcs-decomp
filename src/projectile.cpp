@@ -2,6 +2,8 @@
 #include "CObject.h"
 #include "CVector.h"
 #include "CCamera.h"
+#include "CPed.h"
+#include "CAutomobile.h"
 
 struct CProjectileInfo {
     s32 m_eWeaponType;     // 0x00
@@ -16,7 +18,7 @@ struct CProjectileInfo {
 
 extern CProjectileInfo D_004E3460[32];
 extern CObject* D_0072D358[32];
-extern u8* D_0048A040;
+extern u16* D_0048A040;
 extern u32 D_004CD104;
 extern f32 D_004CD110;
 extern u8 D_004CD180;
@@ -53,10 +55,10 @@ extern "C" {
     CProjectileInfo* FUN_0017eff0(s32 id);
     u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 extraArg) __asm__("FUN_0017f008");
     u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 extraArg) __asm__("FUN_00180568");
-    u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 unk8, u32 unk9, s32 unk10, s32 unk11);
-    void FUN_00180ec0(s32 param_1);
+    u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 specialCollisionResponseCase, u32 explosionFlags, s32 projectileParam, s32 owner) __asm__("FUN_001809a0");
+    void RemoveDetonatorProjectiles(s32 owner) __asm__("FUN_00180ec0");
     void FUN_00180f70(s32 id, s32 bExplode);
-    void FUN_00180fc8(CProjectileInfo* info, CObject* projectile, s32 bExplode);
+    void RemoveProjectile(CProjectileInfo* info, CObject* projectile, s32 bExplode) __asm__("FUN_00180fc8");
     void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos);
     void FUN_00181208(void);
     void FUN_00181b78(void);
@@ -245,7 +247,7 @@ u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, 
         break;
     }
 
-    return FUN_001809a0(elasticity, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, specialCollisionResponse, extraArg, 0, -1);
+    return CreateProjectile(elasticity, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, specialCollisionResponse, extraArg, 0, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_0017f008);
@@ -299,7 +301,7 @@ u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVect
         FUN_00473dc8(D_004A5F38);
     }
 
-    return FUN_001809a0(0.75f, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, 0, extraArg, 0, -1);
+    return CreateProjectile(0.75f, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, 0, extraArg, 0, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180568);
@@ -307,7 +309,7 @@ INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180568);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 unk8, u32 unk9, s32 unk10, s32 unk11) {
+u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 specialCollisionResponseCase, u32 explosionFlags, s32 projectileParam, s32 owner) {
     s32 i = 0;
     while (D_004E3460[i].m_bInUse && i < 32) {
         i++;
@@ -323,15 +325,15 @@ u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat,
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         break;
     case 14:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), *(u16*)(D_0048A040 + 0x52), 0);
+        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), D_0048A040[0x52 / 2], 0);
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;
         D_0072D358[i]->m_bFlag18 = 0;
         D_0072D358[i]->m_bObjFlag26 = 1;
         break;
     case 15:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), *(u16*)(D_0048A040 + 0x82), 0);
-        *(f32*)((u8*)D_0072D358[i] + 0x158) = D_0072D358[i]->m_fMass * 0.016f;
+        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), D_0048A040[0x82 / 2], 0);
+        D_0072D358[i]->m_fPercentSubmerged = D_0072D358[i]->m_fMass * 0.016f;
         D_0072D358[i]->m_fTurnMass = 10000.0f;
         D_0072D358[i]->m_bFlag16 = 1;
         D_0072D358[i]->m_bFlag18 = 0;
@@ -344,7 +346,7 @@ u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat,
         D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x158, 0);
         break;
     case 18:
-        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x159, unk10);
+        D_0072D358[i] = FUN_00261498(FUN_00131380(0x200), 0x159, projectileParam);
         break;
     }
 
@@ -352,42 +354,32 @@ u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat,
         return 0xFF;
     }
 
-    CObject* proj = D_0072D358[i];
+    CObject* projectile = D_0072D358[i];
     D_004E3460[i].m_eWeaponType = weapon;
-    D_004E3460[i].m_pSource = entity;
-    if (entity != NULL) {
-        FUN_0036d480(entity, &D_004E3460[i].m_pSource);
+    D_004E3460[i].m_pSource = source;
+    if (source != NULL) {
+        FUN_0036d480(source, &D_004E3460[i].m_pSource);
     }
 
-    proj->m_matrix = *mat;
-    if (proj->m_pMatrix != NULL) {
-        proj->m_pMatrix->right.x = proj->m_matrix.right.x;
-        proj->m_pMatrix->right.y = proj->m_matrix.right.y;
-        proj->m_pMatrix->right.z = proj->m_matrix.right.z;
-        proj->m_pMatrix->up.x = proj->m_matrix.up.x;
-        proj->m_pMatrix->up.y = proj->m_matrix.up.y;
-        proj->m_pMatrix->up.z = proj->m_matrix.up.z;
-        proj->m_pMatrix->at.x = proj->m_matrix.at.x;
-        proj->m_pMatrix->at.y = proj->m_matrix.at.y;
-        proj->m_pMatrix->at.z = proj->m_matrix.at.z;
-        proj->m_pMatrix->pos.x = proj->m_matrix.pos.x;
-        proj->m_pMatrix->pos.y = proj->m_matrix.pos.y;
-        proj->m_pMatrix->pos.z = proj->m_matrix.pos.z;
-    }
+    projectile->m_matrix = *mat;
+    projectile->UpdateRW();
 
-    FUN_003562c0(proj, velocity);
-    proj->m_nPhysicalFlags = (proj->m_nPhysicalFlags & ~0x200000000ULL) | ((u64)(gravity & 1) << 33);
+    FUN_003562c0(projectile, velocity);
+    projectile->m_nPhysicalFlags = (projectile->m_nPhysicalFlags & ~0x200000000ULL) | ((u64)(gravity & 1) << 33);
     D_004E3460[i].m_nExplosionTime = explosionTime;
-    proj->m_fElasticity = elasticity;
-    proj->m_nSpecialCollisionResponseCases = unk8;
+    projectile->m_fElasticity = elasticity;
+    projectile->m_nSpecialCollisionResponseCases = specialCollisionResponseCase;
     D_004E3460[i].m_bInUse = 1;
-    D_004E3460[i].m_nUnk24 = unk11;
-    D_004E3460[i].m_nUnk20 = unk9;
-    proj->m_nObjectFlags &= ~0x400000ULL;
-    FUN_0018f8f8(proj);
-    D_004E3460[i].m_vecPos = proj->m_matrix.pos;
-    if (entity != NULL && entity->m_nFlags1_3 == 3 && *(CObject**)((u8*)entity + 0x854) == NULL) {
-        *(CObject**)((u8*)entity + 0x854) = proj;
+    D_004E3460[i].m_nUnk24 = owner;
+    D_004E3460[i].m_nUnk20 = explosionFlags;
+    projectile->m_nObjectFlags &= ~0x400000ULL;
+    FUN_0018f8f8(projectile);
+    D_004E3460[i].m_vecPos = projectile->m_matrix.pos;
+    if (source != NULL && source->IsPed()) {
+        CPed* ped = static_cast<CPed*>(source);
+        if (ped->m_pCollidingEntity == NULL) {
+            ped->m_pCollidingEntity = projectile;
+        }
     }
     return (u8)i;
 }
@@ -395,16 +387,14 @@ u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat,
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_001809a0);
 #endif
 
-void FUN_00180fc8(CProjectileInfo* info, CObject* projectile, s32 bExplode);
-
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-void FUN_00180ec0(s32 param_1) {
+void RemoveDetonatorProjectiles(s32 owner) {
     CProjectileInfo* info = D_004E3460;
     CObject** proj = D_0072D358;
     for (s32 i = 31; i >= 0; i--) {
-        if (info->m_bInUse && info->m_eWeaponType == 13 && (param_1 == -1 || info->m_nUnk24 == param_1)) {
-            FUN_00180fc8(info, *proj, 1);
+        if (info->m_bInUse && info->m_eWeaponType == 13 && (owner == -1 || info->m_nUnk24 == owner)) {
+            RemoveProjectile(info, *proj, 1);
         }
         proj++;
         info++;
@@ -417,13 +407,13 @@ INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180ec0);
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_00180f70(s32 id, s32 bExplode) {
-    FUN_00180fc8(&D_004E3460[id], D_0072D358[id], bExplode);
+    RemoveProjectile(&D_004E3460[id], D_0072D358[id], bExplode);
     D_0072D358[id] = NULL;
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
-void FUN_00180fc8(CProjectileInfo* info, CObject* projectile, s32 bExplode) {
+void RemoveProjectile(CProjectileInfo* info, CObject* projectile, s32 bExplode) {
     if (projectile == NULL || info == NULL || !info->m_bInUse) {
         return;
     }
@@ -445,12 +435,13 @@ void FUN_00180fc8(CProjectileInfo* info, CObject* projectile, s32 bExplode) {
                 FUN_002e1140(NULL, info->m_pSource, 1, &projectile->m_matrix.pos, 0, 1, 0, 0);
                 break;
             case 18:
-                if (info->m_pSource != NULL && info->m_pSource->m_nFlags1_3 == 2) {
-                    if (*(s32*)((u8*)projectile + 0x1F0) == 0) {
-                        FUN_002e1140(NULL, *(CEntity**)((u8*)info->m_pSource + 0x384), 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
+                if (info->m_pSource != NULL && info->m_pSource->IsVehicle()) {
+                    if (projectile->m_nProjectileParam == 0) {
+                        CEntity* driver = static_cast<CEntity*>(static_cast<CVehicle*>(info->m_pSource)->m_pDriver);
+                        FUN_002e1140(NULL, driver, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
                     }
                 } else {
-                    if (*(s32*)((u8*)projectile + 0x1F0) == 0) {
+                    if (projectile->m_nProjectileParam == 0) {
                         FUN_002e1140(NULL, info->m_pSource, 2, &projectile->m_matrix.pos, 0, 1, 1, 0);
                     }
                 }
@@ -461,8 +452,8 @@ void FUN_00180fc8(CProjectileInfo* info, CObject* projectile, s32 bExplode) {
 
     FUN_0018fa50(projectile, 1);
     if (projectile != NULL) {
-        typedef void (*DtorFn)(void*, s32);
-        ((DtorFn*)projectile->m_vtable)[4](projectile, 3);
+        typedef void (*DtorFn)(CObject*, s32);
+        ((DtorFn)static_cast<void**>(projectile->m_vtable)[4])(projectile, 3);
     }
 }
 #else
@@ -511,7 +502,7 @@ void FUN_00181208(void) {
         f32 nextX = proj->m_matrix.pos.x + D_004CD110 * proj->m_vecFrictionMoveSpeed.x;
         f32 nextY = proj->m_matrix.pos.y + D_004CD110 * proj->m_vecFrictionMoveSpeed.y;
         if (nextX <= -2390.0f || nextX >= 1590.0f || nextY <= -1990.0f || nextY >= 1990.0f) {
-            FUN_00180fc8(info, proj, 0);
+            RemoveProjectile(info, proj, 0);
             continue;
         }
 
@@ -536,7 +527,7 @@ void FUN_00181208(void) {
 
         if (info->m_nExplosionTime < D_004CD104 && info->m_nExplosionTime != 0) {
             if (info->m_eWeaponType != 13) {
-                FUN_00180fc8(info, proj, 1);
+                RemoveProjectile(info, proj, 1);
             } else if (info->m_pSource != NULL && (info->m_pSource->m_nFlags1_3 == 3) && FUN_0020c310(info->m_pSource)) {
                 CEntity* ped = info->m_pSource;
                 s32 slot = FUN_00200148(ped, 0x24);
@@ -556,7 +547,7 @@ void FUN_00181208(void) {
                     !FUN_0018fc88(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0) ||
                     FUN_002eb1b8(&pos, &proj->m_vecFrictionMoveSpeed) ||
                     FUN_0022f4b8(&pos)) {
-                    FUN_00180fc8(info, proj, 1);
+                    RemoveProjectile(info, proj, 1);
                 }
                 D_004CD184 = NULL;
                 D_004CD180 = oldIgnore;
@@ -582,13 +573,13 @@ void FUN_00181208(void) {
                 if (check) {
                     D_004CD184 = proj;
                     if (proj->m_bFlag20 || !FUN_0018fc88(&info->m_vecPos, &pos, 1, 1, 1, 1, 0, 0)) {
-                        FUN_00180fc8(info, proj, 1);
+                        RemoveProjectile(info, proj, 1);
                     }
                 }
                 D_004CD184 = NULL;
             } else if (w == 14 || w == 15) {
                 if ((s8)proj->m_nPad5B != -1) {
-                    FUN_00180fc8(info, proj, 1);
+                    RemoveProjectile(info, proj, 1);
                 } else if ((w == 14 &&
                            (proj->m_vecFrictionMoveSpeed.x * proj->m_vecFrictionMoveSpeed.x +
                             proj->m_vecFrictionMoveSpeed.y * proj->m_vecFrictionMoveSpeed.y +
@@ -605,7 +596,7 @@ void FUN_00181208(void) {
                             }
                             idx--;
                             if (ped != NULL && FUN_003c5ea0(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 1.0f, ped)) {
-                                FUN_00180fc8(info, proj, 1);
+                                RemoveProjectile(info, proj, 1);
                             }
                         }
                         u8* vehPool = D_00487A94;
@@ -617,14 +608,14 @@ void FUN_00181208(void) {
                             }
                             idx--;
                             if (veh != NULL && FUN_003c5ea0(proj->m_matrix.pos.x, proj->m_matrix.pos.y, proj->m_matrix.pos.z, 1.0f, veh)) {
-                                FUN_00180fc8(info, proj, 1);
+                                RemoveProjectile(info, proj, 1);
                             }
                         }
                     } else {
                         for (s32 c = 0; c < *(u8*)((u8*)proj + 0x136); c++) {
                             CEntity* colEnt = proj->m_aCollisionRecords[c];
                             if (colEnt != NULL && colEnt->m_nFlags1_3 != 1 && colEnt->m_nFlags1_3 != 4) {
-                                FUN_00180fc8(info, proj, 1);
+                                RemoveProjectile(info, proj, 1);
                             }
                         }
                     }
@@ -647,7 +638,7 @@ void FUN_00181b78(void) {
     CObject** proj = D_0072D358;
     for (s32 i = 31; i >= 0; i--) {
         if (info->m_bInUse) {
-            FUN_00180fc8(info, *proj, 0);
+            RemoveProjectile(info, *proj, 0);
         }
         info++;
         proj++;
@@ -663,7 +654,7 @@ s32 FUN_00181be0(CObject* object, s32 bExplode) {
     CObject** proj = D_0072D358;
     for (s32 i = 0; i < 32; i++) {
         if (*proj == object) {
-            FUN_00180fc8(info, *proj, bExplode);
+            RemoveProjectile(info, *proj, bExplode);
             *proj = NULL;
             return 1;
         }
