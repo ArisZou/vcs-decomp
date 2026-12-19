@@ -21,6 +21,13 @@ typedef struct {
     u8 pad[12];
 } Unaligned4Pad;
 
+struct CPickup {
+    CVectorPad m_vecPos;       // 0x00
+    u8 m_pad10[0x10];          // 0x10..0x1F
+    CEntity* m_pObject;        // 0x20
+    u8 m_pad24[0x1C];          // 0x24..0x3F
+};
+
 extern "C" {
 
 // External functions
@@ -73,7 +80,7 @@ void FUN_004717d0(void*, s32);
 void FUN_00471788(void*, s32);
 void FUN_00471818(void*, s32);
 s32 FUN_001e2ce0(s32);
-s32 FUN_00472e20(void*, s32);
+s32 FUN_00472e20(void*, void*);
 
 // External data
 extern u8 D_0047B310[];
@@ -106,7 +113,7 @@ extern s32 D_004CD11C;
 extern s32 D_004CD2AC;
 extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 D_004CDA08[];
-extern u8 D_004EA740[];
+extern CPickup D_004EA740[];
 extern s32 D_0050DEF8[];
 extern u8 D_00514A90[];
 extern u8 D_006EDEC0[];
@@ -215,6 +222,8 @@ s32 ScriptChangeBlipScale(CRunningScript* script) __asm__("FUN_0035b840");
 s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) __asm__("FUN_0035b8b0");
 s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) __asm__("FUN_0035ba30");
 s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) __asm__("FUN_0035bbb0");
+s32 ScriptAddBlipForPickup(CRunningScript* script) __asm__("FUN_0035bd30");
+s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) __asm__("FUN_0035be70");
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -2204,20 +2213,19 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bbb0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035bd30(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
-    s32 idx = FUN_001e2ce0(D_0050DEF8[0]);
-    u8* pickup = D_004EA740 + idx * 0x40;
-    s32 handle = *(s32*)(pickup + 0x20);
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+s32 ScriptAddBlipForPickup(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    s32 pickupIndex = FUN_001e2ce0(D_0050DEF8[0]);
+    CEntity* pickupObject = D_004EA740[pickupIndex].m_pObject;
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
-    s32 obj = FUN_00472e20(D_00487AA4, handle);
-    s32 blip = GetRadar()->SetEntityBlip(3, obj, 1, 3);
+    s32 objectIndex = FUN_00472e20(D_00487AA4, pickupObject);
+    s32 blip = GetRadar()->SetEntityBlip(3, objectIndex, 1, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2225,15 +2233,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035bd30);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035be70(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 ScriptAddShortRangeSpriteBlipForContactPoint(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x = GetScriptFloatParam(0);
+    f32 y = GetScriptFloatParam(1);
+    f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2244,7 +2252,7 @@ s32 FUN_0035be70(u8* param_1) {
     s32 blip = GetRadar()->SetShortRangeCoordBlip(5, &pos, 2, 3);
     GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
