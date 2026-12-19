@@ -46,6 +46,7 @@ struct CExplosion {
     static s32 AddExplosion(CEntity* victim, CEntity* creator, eExplosionType type,
                             const CVectorPad* pos, s32 time, u8 makeSound,
                             u32 unused7, s32 scaleFlag) __asm__("FUN_002e1140");
+    static void Update() __asm__("FUN_002e23a0");
 }; // size 0x50
 
 extern CExplosion D_0051E510[48];
