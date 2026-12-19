@@ -157,10 +157,10 @@ extern "C" {
     void FUN_003f2380(f32 angle, void* frame, s32 axis, s32 reset);
     void FUN_003eee30(void* self, RwObject* obj, s32 alpha);
     void FUN_0038a118(void* veh, s32 type);
-    s32 FUN_003f8c40(void);
-    bool FUN_003f8ce0(void);
+    s32 CountFlyingVehicles(void) __asm__("FUN_003f8c40");
+    bool IsCameraInPlaneNoSpawnZone(void) __asm__("FUN_003f8ce0");
     bool FUN_003f8eb8(void);
-    void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig);
+    void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) __asm__("FUN_003f88b8");
     s32 FUN_003cba78(s32 model);
     void FUN_003cb900(s32 model, s32 flags, const char* name);
     void FUN_003cbeb8(s32 model);
@@ -758,90 +758,94 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5300);
 #endif
 
 #ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
 void CPlane::ProcessFlyingCarStuff(void) {
-    if (D_004CD110 <= 0.0f)
+    if (CTimer::GetTimeStep() <= 0.0f)
         return;
 
-    u32 nStep = (u32)FUN_0030c984(D_004CD110 * 20.0f);
+    u32 soundStep = (u32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
     f32 minFactor = 1.0f - D_0048A254;
     f32 maxFactor = 1.0f + D_0048A254;
     f32 randFactor = minFactor + (maxFactor - minFactor) * FUN_004080b8();
-    m_nPropSoundCounter += FUN_0030c984((f32)nStep * randFactor);
+    m_nPropSoundCounter += FUN_0030c984((f32)soundStep * randFactor);
 
     f32 speedSq = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
                 + m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y
                 + m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z;
-    f32 propX = m_vecPropDamage.x;
-    f32 propY = m_vecPropDamage.y;
-    f32 propZ = m_vecPropDamage.z;
-    f32 dmgScale = 0.0f;
+    f32 propDamageX = m_vecPropDamage.x;
+    f32 propDamageY = m_vecPropDamage.y;
+    f32 propDamageZ = m_vecPropDamage.z;
+    f32 damageScale = 0.0f;
 
     if (m_fHealth < 250.0f) {
-        dmgScale = speedSq * 3.0f;
-        if (dmgScale > 1.0f)
-            dmgScale = 1.0f;
+        damageScale = speedSq * 3.0f;
+        if (damageScale > 1.0f)
+            damageScale = 1.0f;
 
         if (m_nEntityStatus == 0) {
             FUN_003f4bc0(&m_damageManager, 0xC, 2);
             FUN_003f4bc0(&m_damageManager, 0xD, 2);
-            propX += 0.5f;
-            f32 ang1 = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
-                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
-            if (ang1 < 0.0f)
-                ang1 = -ang1;
-            if (ang1 < 2.3561945f)
-                propZ += 0.75f;
+            propDamageX += 0.5f;
 
-            f32 ang2 = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
+            f32 firstAngle = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
                 ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
-            if (ang2 < 0.0f)
-                ang2 = -ang2;
-            if (ang2 > 1.5707964f)
-                propY += 0.5f;
+            if (firstAngle < 0.0f)
+                firstAngle = -firstAngle;
+            if (firstAngle < 2.3561945f)
+                propDamageZ += 0.75f;
+
+            f32 secondAngle = (-m_matrix.right.z == 0.0f && m_matrix.at.z == 0.0f)
+                ? 0.0f : FUN_0044a648(-m_matrix.right.z, m_matrix.at.z);
+            if (secondAngle < 0.0f)
+                secondAngle = -secondAngle;
+            if (secondAngle > 1.5707964f)
+                propDamageY += 0.5f;
         }
     }
 
-    if (m_nModelIndex != -984) {
-        for (s32 i = 0xC; i < 0x1B; i++) {
-            s32 status = FUN_003f4bf0(&m_damageManager, i);
-            if (m_aCarNodes[i] != NULL && status > 0) {
-                switch (i - 0xC) {
+    // Airframe component damage: loose parts buffet the control surfaces.
+    if (m_nModelIndex != -0x3D8) {
+        for (s32 nodeId = 0xC; nodeId < 0x1B; nodeId++) {
+            s32 damageStatus = FUN_003f4bf0(&m_damageManager, nodeId);
+            if (m_aCarNodes[nodeId] != NULL && damageStatus > 0) {
+                f32 statusValue = (f32)damageStatus;
+                switch (nodeId - 0xC) {
                 case 0:
                 case 1:
                 case 2:
                 case 3:
                     if (m_fPropSpeed > 0.0f) {
-                        f32 minF = 1.0f - D_0048A25C;
-                        f32 maxF = 1.0f + D_0048A25C;
-                        f32 rf = minF + (maxF - minF) * FUN_004080b8();
-                        f32 s = FUN_0044a2d0((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
-                        m_fPropSpeed += D_0048A258 * (f32)status * (f32)status * D_004CD110 * rf * (s - 1.0f);
+                        f32 minDamageFactor = 1.0f - D_0048A25C;
+                        f32 maxDamageFactor = 1.0f + D_0048A25C;
+                        f32 damageFactor = minDamageFactor + (maxDamageFactor - minDamageFactor) * FUN_004080b8();
+                        f32 phase = FUN_0044a2d0((f32)m_nPropSoundCounter * 6.2831855f / (f32)D_0048A260);
+                        m_fPropSpeed += D_0048A258 * statusValue * statusValue * CTimer::GetTimeStep() * damageFactor * (phase - 1.0f);
                     }
                     break;
                 case 4: {
-                    m_vecPropDamage.x *= (1.0f - (f32)status * 0.2f);
-                    f32 amp = D_0048A264;
-                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
-                    m_vecPropDamage.x += (f32)(status * status) * dmgScale * rf * D_004CD110;
-                    propX = m_vecPropDamage.x;
+                    m_vecPropDamage.x *= (1.0f - statusValue * 0.2f);
+                    f32 amplitude = D_0048A264;
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    m_vecPropDamage.x += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
+                    propDamageX = m_vecPropDamage.x;
                     break;
                 }
                 case 5:
                 case 6: {
-                    m_vecPropDamage.y *= (1.0f - (f32)status * 0.2f);
-                    f32 amp = D_0048A268;
-                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
-                    m_vecPropDamage.y += (f32)(status * status) * dmgScale * rf * D_004CD110;
-                    propY = m_vecPropDamage.y;
+                    m_vecPropDamage.y *= (1.0f - statusValue * 0.2f);
+                    f32 amplitude = D_0048A268;
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    m_vecPropDamage.y += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
+                    propDamageY = m_vecPropDamage.y;
                     break;
                 }
                 case 7:
                 case 8: {
-                    m_vecPropDamage.z *= (1.0f - (f32)status * 0.2f);
-                    f32 amp = D_0048A26C;
-                    f32 rf = -amp + (amp - (-amp)) * FUN_004080b8();
-                    m_vecPropDamage.z += (f32)(status * status) * dmgScale * rf * D_004CD110;
-                    propZ = m_vecPropDamage.z;
+                    m_vecPropDamage.z *= (1.0f - statusValue * 0.2f);
+                    f32 amplitude = D_0048A26C;
+                    f32 randomOffset = -amplitude + (amplitude - (-amplitude)) * FUN_004080b8();
+                    m_vecPropDamage.z += (f32)(damageStatus * damageStatus) * damageScale * randomOffset * CTimer::GetTimeStep();
+                    propDamageZ = m_vecPropDamage.z;
                     break;
                 }
                 default:
@@ -853,16 +857,16 @@ void CPlane::ProcessFlyingCarStuff(void) {
 
     u8 entityStatus = m_nEntityStatus;
     if (entityStatus == 0 || entityStatus == 0xC || entityStatus == 3) {
-        f32 baseSpeed = D_0048A240;
-        f32 targetSpeed;
+        f32 baseRotorSpeed = D_0048A240;
+        f32 targetRotorSpeed;
         if (m_fPropSpeed > 0.0f) {
-            targetSpeed = baseSpeed + m_fPropSpeed * (D_0048A244 - baseSpeed);
+            targetRotorSpeed = baseRotorSpeed + m_fPropSpeed * (D_0048A244 - baseRotorSpeed);
         } else if (m_fPropSpeed < 0.0f) {
-            targetSpeed = baseSpeed + m_fPropSpeed * (baseSpeed - D_0048A23C);
+            targetRotorSpeed = baseRotorSpeed + m_fPropSpeed * (baseRotorSpeed - D_0048A23C);
         } else {
-            targetSpeed = baseSpeed;
+            targetRotorSpeed = baseRotorSpeed;
         }
-        m_fRotorSpeed += (targetSpeed - m_fRotorSpeed) * D_0048A248 * D_004CD110;
+        m_fRotorSpeed += (targetRotorSpeed - m_fRotorSpeed) * D_0048A248 * CTimer::GetTimeStep();
 
         if (m_nFlags268 & 0x400) {
             m_nFlags260 &= ~(1ULL << 44);
@@ -870,9 +874,10 @@ void CPlane::ProcessFlyingCarStuff(void) {
             m_fPropSpeed = 0.0f;
         }
 
-        if (m_nModelIndex == -984) {
+        // Special-case model only runs the prop-wash effect.
+        if (m_nModelIndex == -0x3D8) {
             if ((m_nFlags268 & 0x400) == 0 && (m_nFlags260 & (1ULL << 44)) != 0) {
-                FUN_003ea6c8(propX, propY, propZ, m_fPropSpeed, this, 1);
+                FUN_003ea6c8(propDamageX, propDamageY, propDamageZ, m_fPropSpeed, this, 1);
             }
             return;
         }
@@ -881,24 +886,25 @@ void CPlane::ProcessFlyingCarStuff(void) {
             return;
 
         if (m_fRotorSpeed > D_0048A23C || speedSq > 0.05f) {
-            if (m_nModelIndex == -983 && m_nEntityStatus == 0 && (s32)m_nHydraulicTimer >= (s32)D_0048A23A) {
-                void* oldHandling = m_pFlyingHandlingData;
-                void* mi = (0x113 < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[0x113] : NULL;
-                m_pFlyingHandlingData = *(void**)((u8*)mi + 0x40);
-                if (m_fPropSpeed > 0.0f || (m_nUnk7FC < 4 && (m_nPhysicalFlags & (0x8000ULL << 43)) == 0)) {
-                    FUN_003ea6c8(propX, propY, -propZ, D_0048A270 * m_fPropSpeed, this, 6);
+            // VTOL model temporarily substitutes the alternate flying handling data.
+            if (m_nModelIndex == -0x3D7 && m_nEntityStatus == 0 && (s32)m_nHydraulicTimer >= (s32)D_0048A23A) {
+                void* oldFlyingHandlingData = m_pFlyingHandlingData;
+                CVehicleModelInfo* vtolModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(0x113);
+                m_pFlyingHandlingData = vtolModelInfo->m_pFlyingHandlingData;
+                if (m_fPropSpeed > 0.0f || (m_nUnk7FC < 4 && (m_nPhysicalFlags & (1ULL << 58)) == 0)) {
+                    FUN_003ea6c8(propDamageX, propDamageY, -propDamageZ, D_0048A270 * m_fPropSpeed, this, 6);
                 }
-                m_pFlyingHandlingData = oldHandling;
+                m_pFlyingHandlingData = oldFlyingHandlingData;
             } else {
-                FUN_003ea6c8(propX, propY, propZ, m_fPropSpeed, this, 3);
+                FUN_003ea6c8(propDamageX, propDamageY, propDamageZ, m_fPropSpeed, this, 3);
             }
         }
     } else {
-        if (m_fRotorSpeed > D_004CD110 * 0.001f) {
+        if (m_fRotorSpeed > CTimer::GetTimeStep() * 0.001f) {
             if (m_fRotorSpeed > D_0048A240) {
-                m_fRotorSpeed -= D_004CD110 * 0.003f;
+                m_fRotorSpeed -= CTimer::GetTimeStep() * 0.003f;
             } else {
-                m_fRotorSpeed -= D_004CD110 * 0.001f;
+                m_fRotorSpeed -= CTimer::GetTimeStep() * 0.001f;
             }
             m_nStaticFrames = 0;
         } else {
@@ -1420,35 +1426,43 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8880);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // Finds a spawn position (outPos) near the player and a target point (outTarget) ahead of the camera
-// that has a clear line of sight; outHeading receives the heading from outPos to outTarget.
-extern "C" void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) {
-    s32 iter = 0;
-    f32 radius, baseZ;
+// with a clear line of sight; outHeading receives the heading from outPos to outTarget.
+extern "C" void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) {
+    s32 searchOffset = 0;
+    f32 radius, baseHeight;
     if (bBig) {
         radius = 340.0f;
-        baseZ = 200.0f;
+        baseHeight = 200.0f;
     } else {
         radius = 140.0f;
-        baseZ = 25.0f;
+        baseHeight = 25.0f;
     }
-    bool bFound = false;
+
+    bool found = false;
     do {
-        CVectorPad tmp;
-        u8 colBuf[32];
+        CVectorPad playerPos;
+        CColSphere colSphere;
         f32 angle = (f32)((FUN_00408058() & 0xFFFF) % 360) * 0.017453294f;
-        FUN_0024a150(&tmp);
-        outPos->x = tmp.x; outPos->y = tmp.y; outPos->z = tmp.z; outPos->pad = tmp.pad;
-        *outZOffset = baseZ + (f32)(FUN_00408058() & 0xF) + (f32)iter;
+
+        FUN_0024a150(&playerPos);
+        outPos->x = playerPos.x;
+        outPos->y = playerPos.y;
+        outPos->z = playerPos.z;
+        outPos->pad = playerPos.pad;
+        *outZOffset = baseHeight + (f32)(FUN_00408058() & 0xF) + (f32)searchOffset;
         outPos->x += radius * FUN_0044a0e0(angle);
         outPos->y += radius * FUN_0044a2d0(angle);
         outPos->z += *outZOffset;
 
-        FUN_0024a150(&tmp);
-        outTarget->x = tmp.x; outTarget->y = tmp.y; outTarget->z = tmp.z; outTarget->pad = tmp.pad;
-        f32 dist = (f32)(FUN_00408058() & 0x1F) + 20.0f;
-        outTarget->x += dist * TheCamera.m_matrix.up.x;
-        outTarget->y += dist * TheCamera.m_matrix.up.y;
-        outTarget->z += dist * TheCamera.m_matrix.up.z;
+        FUN_0024a150(&playerPos);
+        outTarget->x = playerPos.x;
+        outTarget->y = playerPos.y;
+        outTarget->z = playerPos.z;
+        outTarget->pad = playerPos.pad;
+        f32 targetDistance = (f32)(FUN_00408058() & 0x1F) + 20.0f;
+        outTarget->x += targetDistance * TheCamera.m_matrix.up.x;
+        outTarget->y += targetDistance * TheCamera.m_matrix.up.y;
+        outTarget->z += targetDistance * TheCamera.m_matrix.up.z;
         outTarget->z += *outZOffset;
 
         f32 heading = FUN_0044a648(outTarget->y - outPos->y, outTarget->x - outPos->x);
@@ -1457,14 +1471,14 @@ extern "C" void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* out
         }
         *outHeading = heading;
 
-        CVectorPad delta;
-        delta.x = outTarget->x - outPos->x;
-        delta.y = outTarget->y - outPos->y;
-        delta.z = outTarget->z - outPos->z;
-        CVectorPad endPos;
-        endPos.x = outTarget->x + delta.x;
-        endPos.y = outTarget->y + delta.y;
-        endPos.z = outTarget->z + delta.z;
+        CVectorPad targetOffset;
+        targetOffset.x = outTarget->x - outPos->x;
+        targetOffset.y = outTarget->y - outPos->y;
+        targetOffset.z = outTarget->z - outPos->z;
+        CVectorPad rayEnd;
+        rayEnd.x = outTarget->x + targetOffset.x;
+        rayEnd.y = outTarget->y + targetOffset.y;
+        rayEnd.z = outTarget->z + targetOffset.z;
 
         if (D_00486468 < 0xFFFF) {
             D_00486468++;
@@ -1472,13 +1486,13 @@ extern "C" void FUN_003f88b8(CVectorPad* outPos, CVectorPad* outTarget, f32* out
             FUN_001943b8();
             D_00486468 = 1;
         }
-        FUN_0031a1e0(15.0f, colBuf, outPos, 0, 0);
-        if (FUN_0018fc88(outPos, &endPos, 1, 0, 0, 0, 0, 0) == 0) {
-            iter += 10;
+        colSphere.Set(15.0f, *outPos, 0, 0);
+        if (FUN_0018fc88(outPos, &rayEnd, 1, 0, 0, 0, 0, 0) == 0) {
+            searchOffset += 10;
         } else {
-            bFound = true;
+            found = true;
         }
-    } while (!bFound && iter < 500);
+    } while (!found && searchOffset < 500);
     *outZOffset += 20.0f;
     outTarget->z += 20.0f;
 }
@@ -1488,11 +1502,11 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f88b8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_003f8c40(void) {
-    CPool* pool = CPools::GetVehiclePool();
+extern "C" s32 CountFlyingVehicles(void) {
+    CPool* vehiclePool = CPools::GetVehiclePool();
     s32 count = 0;
-    for (s32 i = pool->GetSize() - 1; i != -1; i--) {
-        CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+    for (s32 i = vehiclePool->GetSize() - 1; i != -1; i--) {
+        CVehicle* veh = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh != NULL && (veh->m_vehType == 4 || veh->m_vehType == 5)) {
             count++;
         }
@@ -1506,15 +1520,18 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f8c40);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" bool FUN_003f8ce0(void) {
+// Suppresses ambient plane spawns when the camera is in a restricted area.
+extern "C" bool IsCameraInPlaneNoSpawnZone(void) {
     CVectorPad camPos = TheCamera.GetPosition();
     if ((camPos - CVectorPad(-1073.0f, -675.0f, 50.0f)).Magnitude() < 200.0f) {
         return true;
     }
-    if (camPos.x > -2743.0f && camPos.x < -2626.0f && camPos.y > 1300.0f && camPos.y < 2200.0f) {
+    if (camPos.x > -2743.0f && camPos.x < -2626.0f &&
+        camPos.y > 1300.0f && camPos.y < 2200.0f) {
         return true;
     }
-    if (camPos.x > -1668.0f && camPos.x < -1122.0f && camPos.y > 541.0f && camPos.y < 1118.0f) {
+    if (camPos.x > -1668.0f && camPos.x < -1122.0f &&
+        camPos.y > 541.0f && camPos.y < 1118.0f) {
         return true;
     }
     return false;
@@ -1551,9 +1568,9 @@ void CPlane::UpdatePlanes(void) {
         return;
     }
 
-    s32 numPlanes = FUN_003f8c40();
+    s32 numPlanes = CountFlyingVehicles();
     if (D_0048A228 == 0) {
-        if (D_00489F7C != 0 || numPlanes >= 5 || FUN_003f8ce0()) {
+        if (D_00489F7C != 0 || numPlanes >= 5 || IsCameraInPlaneNoSpawnZone()) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
             return;
         }
@@ -1645,7 +1662,7 @@ void CPlane::UpdatePlanes(void) {
         if (D_004CD664 == 0x105) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
-            FUN_003f88b8(&spawnPos, &targetPos, &heading, &zOffset, 0);
+            FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, 0);
             CVehicle* veh = FUN_002e62e8(FUN_003e68e0(0x8C0), D_004CD664, 1);
             FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
             FUN_003f2918(heading, (f32*)veh);
@@ -1673,7 +1690,7 @@ void CPlane::UpdatePlanes(void) {
             s32 bBig = (D_004CD664 == -0x3CF || D_004CD664 == -0x3D1) ? 1 : 0;
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
-            FUN_003f88b8(&spawnPos, &targetPos, &heading, &zOffset, bBig);
+            FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, bBig);
             CPlane* plane = ((CPlane*)FUN_003e68e0(0x8B0))->Construct(D_004CD664, 1);
             FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, plane);
             plane->m_fUnk83C = heading;
