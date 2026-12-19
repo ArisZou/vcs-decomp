@@ -172,8 +172,40 @@ struct FrontendCustomWidgetItem {
     u32 m_nId;            // 0x00
     f32 m_fValue;         // 0x04
     u32 m_nUnk08;         // 0x08
-    u32 m_nUnk0C;         // 0x0C
+    union {
+        u32 m_nUnk0C;     // 0x0C
+        f32 m_fUnk0C;     // 0x0C
+    };
     u32 m_nUnk10;         // 0x10
+};
+
+struct CPickup {
+    CVectorPad m_vecPos;       // 0x00..0x0F
+    u8 m_pad10[0x10];          // 0x10..0x1F
+    void* m_pObject;           // 0x20
+    void* m_pExtraObject;      // 0x24
+    void* m_pUnk28;            // 0x28
+    u32 m_nQuantity;           // 0x2C
+    u32 m_nTimer;              // 0x30
+    u16 m_eModelIndex;         // 0x34
+    u16 m_nIndex;              // 0x36
+    u8 m_eType;                // 0x38
+    u8 m_bRemoved;             // 0x39
+    u8 m_pad3A[2];             // 0x3A..0x3B
+    s8 m_nUnk3C;               // 0x3C
+    u8 m_pad3D[3];             // 0x3D..0x3F
+};
+
+struct SpecialModels {
+    u8 m_pad00[0x84];          // 0x00..0x83
+    u16 m_nPickupModel84;      // 0x84
+    u8 m_pad86[0x12];          // 0x86..0x97
+    u16 m_nPickupModel98;      // 0x98
+    u16 m_nPickupModel9A;      // 0x9A
+    u16 m_nPickupModel9C;      // 0x9C
+    u16 m_nPickupModel9E;      // 0x9E
+    u16 m_nPickupModelA0;      // 0xA0
+    u16 m_nPickupModelA2;      // 0xA2
 };
 
 struct FrontendSourceEntry {
@@ -420,11 +452,13 @@ void* FUN_00471400(void);
 s32   FUN_003b62d8(void*);
 s32   FUN_004109a0(void*);
 s32   FUN_00114f00(void*, s32, void*, s32, s32);
+void  FUN_001153b0(void*, s32);
 void  FUN_00115650(void*, s32, s32);
 void  FUN_00115590(void*, s32, s32);
 s32   FUN_00287490(CPad*);
 s32   FUN_002874e0(CPad*);
-void  FUN_004405d8(void*);
+CEntity* FUN_0024a430(void);
+void  FUN_004405d8(FrontendCustomWidget*);
 void  FUN_00440ab8(void*);
 void  FUN_00440ac0(void*);
 void  FUN_00440b60(u8*);
@@ -457,6 +491,10 @@ extern const char D_004C98F8[];
 extern u8 D_0048AFD0[];
 extern u8 D_0048AFE0[];
 extern void* D_0048F548;
+extern s32 D_0048A9C8;
+extern s32 D_00718910[0x150];
+extern CPickup D_004EA740[336];
+extern SpecialModels* D_0048A040;
 void  FUN_0043ec10(void*, u32);
 void  FUN_00446658(EhFrameFDEList*, EhFrameFDEList*);
 extern u8 D_006EDEC0[];
@@ -715,7 +753,121 @@ s32 FUN_0043f3f0(void* param_1) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 FUN_0043f428(void* script) {
+    if (D_0048A9C8 == 0) {
+        FUN_0045cfb8(D_00718910, 0, 0x540);
+        D_0048A9C8 = 1;
+    }
+
+    for (u32 i = 0; i < 0x150; i++) {
+        s32& blip = D_00718910[i];
+        if (blip != 0) {
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_001153b0(D_0048F548, blip);
+            blip = 0;
+        }
+
+        CEntity* player = FUN_0024a430();
+        CPickup& pickup = D_004EA740[i];
+        if (pickup.m_bRemoved != 0 || pickup.m_eType == 0) {
+            continue;
+        }
+
+        f32 pos[4] = {
+            pickup.m_vecPos.x,
+            pickup.m_vecPos.y,
+            pickup.m_vecPos.z,
+            pickup.m_vecPos.pad
+        };
+
+        if (pickup.m_eType == 0x0F &&
+            pickup.m_eModelIndex == D_0048A040->m_nPickupModel84) {
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            s32 handle = FUN_00114f00(D_0048F548, 4, pos, 4, 3);
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00115650(D_0048F548, handle, 0x34);
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00115590(D_0048F548, handle, 2);
+            blip = handle;
+        } else if ((u8)(pickup.m_eType - 0x0F) < 2) {
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            s32 handle = FUN_00114f00(D_0048F548, 4, pos, 4, 3);
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00115650(D_0048F548, handle, 0x0C);
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00115590(D_0048F548, handle, 2);
+            blip = handle;
+        } else {
+            f32 dx = player->GetPosition().x - pickup.m_vecPos.x;
+            f32 dy = player->GetPosition().y - pickup.m_vecPos.y;
+            f32 dz = player->GetPosition().z - pickup.m_vecPos.z;
+            f32 distanceSq = dx * dx + dy * dy + dz * dz;
+            f32 maxRange = FUN_0019a318(script, 1);
+            if (!(maxRange * maxRange > distanceSq)) {
+                continue;
+            }
+
+            u16 model = pickup.m_eModelIndex;
+            s32 display = 2;
+            u32 color = 1;
+
+            if (model == D_0048A040->m_nPickupModelA2) {
+                color = 0xFFDFDFFFu;
+            } else if (model == D_0048A040->m_nPickupModel9E) {
+                color = 0xBFFFBFFFu;
+            } else if ((u32)(model - 0x14B) < 0x0B) {
+                color = 0xCFCFFFFFu;
+            } else if ((u32)(model - 0x156) < 3) {
+                color = 0x9F9FFFFFu;
+            } else if ((u32)(model - 0x15A) < 2) {
+                color = 0xCFFF00FFu;
+            } else if ((u32)(model - 0x15D) < 3) {
+                color = 0x7FFF7FFFu;
+            } else if ((u32)(model - 0x161) < 4) {
+                color = 0xFFFF7FFFu;
+            } else if (model == 0x160 || model == 0x15C) {
+                color = 0xFFCF7FFFu;
+            } else if ((u32)(model - 0x167) < 4) {
+                color = 0xFF9FFFFFu;
+            } else if ((u32)(model - 0x165) < 2) {
+                color = 0xFF7FCFFFu;
+            } else if (model == D_0048A040->m_nPickupModel98 ||
+                       model == D_0048A040->m_nPickupModel9A) {
+                display = 3;
+                color = 0xB5FC00FFu;
+            }
+
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            s32 handle = FUN_00114f00(D_0048F548, 4, pos, color, 3);
+            if (D_0048F548 == NULL) {
+                FUN_00471a48();
+            }
+            FUN_00115590(D_0048F548, handle, display);
+            blip = handle;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f428);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0043f8b0(void* param_1) {
@@ -1102,8 +1254,102 @@ void FUN_004405b0(int param_1) {
     FUN_003f4090(0);
 }
 
+static inline FrontendCustomWidgetItem& CheckedWidgetItem(FrontendCustomWidget* self, s32 index) {
+    s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    if ((u32)index >= (u32)count) {
+        FUN_0045f180((const char*)D_004C8F58);
+        FUN_004604f0();
+    }
+    return self->m_pItemsBegin[index];
+}
+
+static inline void CheckedWidgetItemBounds(FrontendCustomWidget* self, s32 index) {
+    FrontendCustomWidgetItem* begin = *(FrontendCustomWidgetItem* volatile*)&self->m_pItemsBegin;
+    FrontendCustomWidgetItem* end = *(FrontendCustomWidgetItem* volatile*)&self->m_pItemsEnd;
+    if ((u32)index >= (u32)(s32)(end - begin)) {
+        FUN_0045f180((const char*)D_004C8F58);
+        FUN_004604f0();
+    }
+}
+
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+void FUN_004405d8(FrontendCustomWidget* self) {
+    s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    if ((u32)count < 2) {
+        return;
+    }
+
+    CPad* pad = CPad::GetPad(0);
+    s32 bMoveUp = 0;
+    if (pad->NewState.RightShoulder2 != 0) {
+        bMoveUp = (pad->OldState.RightShoulder2 == 0);
+    }
+
+    pad = CPad::GetPad(0);
+    s32 bMoveDown = 0;
+    if (pad->NewState.LeftShoulder2 != 0) {
+        bMoveDown = (pad->OldState.LeftShoulder2 == 0);
+    }
+
+    for (s32 i = 0; (u32)i < (u32)count; i++) {
+        if (i != self->m_nSelected) {
+            continue;
+        }
+
+        if (bMoveUp && i != count - 1) {
+            FrontendCustomWidgetItem& curId = CheckedWidgetItem(self, i);
+            u32 id = curId.m_nId;
+            CheckedWidgetItemBounds(self, i);
+            FrontendCustomWidgetItem& nextId = CheckedWidgetItem(self, i + 1);
+            curId.m_nId = nextId.m_nId;
+            CheckedWidgetItem(self, i + 1).m_nId = id;
+
+            FrontendCustomWidgetItem& curUnk10 = CheckedWidgetItem(self, i);
+            FrontendCustomWidgetItem& nextUnk10 = CheckedWidgetItem(self, i + 1);
+            u32 unk10 = curUnk10.m_nUnk10;
+            curUnk10.m_nUnk10 = nextUnk10.m_nUnk10;
+            CheckedWidgetItem(self, i + 1).m_nUnk10 = unk10;
+
+            FrontendCustomWidgetItem& curUnk0C = CheckedWidgetItem(self, i);
+            FrontendCustomWidgetItem& nextUnk0C = CheckedWidgetItem(self, i + 1);
+            f32 unk0C = curUnk0C.m_fUnk0C;
+            curUnk0C.m_fUnk0C = nextUnk0C.m_fUnk0C;
+            CheckedWidgetItem(self, i + 1).m_fUnk0C = unk0C;
+
+            self->m_nUnk11C = 1;
+            self->m_nSelected = self->m_nSelected + 1;
+            return;
+        }
+
+        if (bMoveDown && i != 0) {
+            FrontendCustomWidgetItem& curId = CheckedWidgetItem(self, i);
+            u32 id = curId.m_nId;
+            FrontendCustomWidgetItem& prevId = CheckedWidgetItem(self, i - 1);
+            curId.m_nId = prevId.m_nId;
+            CheckedWidgetItem(self, i - 1).m_nId = id;
+
+            FrontendCustomWidgetItem& curUnk10 = CheckedWidgetItem(self, i);
+            FrontendCustomWidgetItem& prevUnk10 = CheckedWidgetItem(self, i - 1);
+            u32 unk10 = curUnk10.m_nUnk10;
+            curUnk10.m_nUnk10 = prevUnk10.m_nUnk10;
+            CheckedWidgetItem(self, i - 1).m_nUnk10 = unk10;
+
+            FrontendCustomWidgetItem& curUnk0C = CheckedWidgetItem(self, i);
+            FrontendCustomWidgetItem& prevUnk0C = CheckedWidgetItem(self, i - 1);
+            f32 unk0C = curUnk0C.m_fUnk0C;
+            curUnk0C.m_fUnk0C = prevUnk0C.m_fUnk0C;
+            CheckedWidgetItem(self, i - 1).m_fUnk0C = unk0C;
+
+            self->m_nUnk11C = 1;
+            self->m_nSelected = self->m_nSelected - 1;
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004405d8);
+#endif
 
 extern "C" void FUN_00440ab8(void* param_1) {
     (void)param_1;
