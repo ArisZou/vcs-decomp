@@ -161,6 +161,7 @@ public:
     u32 m_nUnk6BC;                  // 0x6BC
 
     inline u64& BikeFlags64() { return *(u64*)((u8*)this + 0x588); }
+    inline u64& BikeFlags420() { return *(u64*)((u8*)this + 0x420); }
 
     void ProcessControl(void);
     void PreRender(void);

@@ -5,6 +5,7 @@
 #include "CAutomobile.h"
 #include "CCutsceneMgr.h"
 #include "CBike.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -51,6 +52,9 @@ extern "C" {
     void FUN_002f0128(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
     void FUN_0011bc48(void* p, s32 a, s32 b, s32 c, s32 d);
     void* FUN_004717d0(void* pool, s32 handle);
+    void* FUN_0024a430(void);
+    CPlayerInfo* FUN_00237fb0(void* ped);
+    s32 FUN_004701b8(void* pool, void* item);
     void* FUN_00471818(void* pool, s32 handle);
     void FUN_0042ad80(void* p);
     void FUN_0042afd8(CVehicle* veh, void* target);
@@ -172,7 +176,18 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2970);
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d2af8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    veh->m_nBombType = (u8)D_0050DEF8[1] & 7;
+    veh->m_pBombRigger = FUN_0024a430();
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d2af8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -225,7 +240,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3330);
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d3450(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    veh->AutoPilot.m_nCarMission = 0;
+    veh->m_bEngineOn = false;
+    veh->m_nEntityStatus = STATUS_PHYSICS;
+    veh->AutoPilot.m_nCruiseSpeed = 0;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3450);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d34d8(CRunningScript* script) {
@@ -252,7 +280,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3758);
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d3868(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (D_0050DEF8[1] == 0)
+        bike->BikeFlags420() &= ~0x400000000ULL;
+    else
+        bike->BikeFlags420() |= 0x400000000ULL;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3868);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d38f0);
@@ -482,7 +523,21 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d50a8);
 #endif
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d5100(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (veh->m_pDriver == NULL)
+        D_0050DEF8[0] = -1;
+    else
+        D_0050DEF8[0] = FUN_004701b8(D_00487A94, veh->m_pDriver);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5100);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -897,7 +952,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7d38);
 #endif
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d7db0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (D_0050DEF8[1] == 0)
+        veh->m_nFlags268 &= ~0x800000ULL;
+    else
+        veh->m_nFlags268 |= 0x800000ULL;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7db0);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7e30);
@@ -995,7 +1063,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8e88);
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003d8f10(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CBike* bike = (CBike*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (D_0050DEF8[1] == 0)
+        bike->BikeFlags64() &= ~0x200000000ULL;
+    else
+        bike->BikeFlags64() |= 0x200000000ULL;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f10);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d8f90(CRunningScript* script) {
@@ -1010,7 +1091,24 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8f90);
 #endif
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+bool FUN_003d8fe0(CVehicle* veh, s32 param) {
+    if (veh == NULL)
+        return false;
+    s32 type = veh->m_vehType;
+    if (type != 6 && type != 8)
+        return false;
+    if (((veh->m_nFlags >> 28) & 0x1F) == 5)
+        return false;
+    CPlayerInfo* info = FUN_00237fb0(FUN_0024a430());
+    u32 value = (param == 0) ? (u32)info->m_nLastTimeCarSpentOnTwoWheels
+                             : *(u32*)&info->m_nDistanceTravelledOnStoppie;
+    return value > 50;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8fe0);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9068);
@@ -1297,7 +1395,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbbf0);
 
 __asm__(".balign 8\n");
+#ifdef NON_MATCHING
+s64 FUN_003dbc80(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
+    line->m_fWrapX = *(f32*)&D_0050DEF8[0];
+    if (line->m_fWrapX > 480.0f)
+        line->m_fWrapX = 480.0f;
+    return 0;
+}
+#else
+__asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbc80);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dbd08);
