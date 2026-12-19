@@ -153,7 +153,6 @@ extern "C" {
     void FUN_002a5620(void* out, f32* data, u32 time, s32* marker);
     void FUN_002a5b40(f32* out, f32* data, u32 time, s32* marker);
 
-    void FUN_00296618(u8* cam, CVector4* targetPos, f32 targetOrient, f32 speedVar, f32 targetSpeedVar);
     void FUN_0029dab0(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_00297cb8(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_0029faf0(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
@@ -162,7 +161,6 @@ extern "C" {
     void FUN_0029c280(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_002a4b50(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_00299998(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
-    void FUN_00296dc8(u8* cam, CVector4* targetPos, f32 targetOrient, f32 speedVar, f32 targetSpeedVar);
     void FUN_00295290(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_002968e0(void* cam, const CVectorPad* target, f32 orient, f32 speedVar, f32 targetSpeedVar);
     void FUN_002a1de0(void* cam);
@@ -2413,7 +2411,7 @@ void CCam::Process(void) {
     case MODE_TOP_DOWN_PED:
         break;
     case MODE_BEHINDCAR:
-        FUN_00296618((u8*)this, (CVector4*)&CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+        Process_BehindCar(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_FOLLOWPED:
         FUN_0029dab0(this, &CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
@@ -2437,7 +2435,7 @@ void CCam::Process(void) {
         FUN_00299998(this, &CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_FIXED:
-        FUN_00296dc8((u8*)this, (CVector4*)&CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+        Process_Fixed(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
         break;
     case MODE_1STPERSON:
         Process_1stPerson(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
@@ -2887,46 +2885,48 @@ extern "C" CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* p
     return out;
 }
 
-extern "C" void FUN_00296618(u8* cam, CVector4* targetPos, f32 targetOrient, f32 speedVar, f32 targetSpeedVar) {
-    *(f32*)(cam + 0x134) = 70.0f;
-    CEntity* target = *(CEntity**)(cam + 0x70);
-    if (target->IsVehicle()) {
-        CVector4 pos = *targetPos;
-        pos.z -= 0.2f;
-        *(f32*)(cam + 0x148) = 9.95f;
-        *(f32*)(cam + 0x144) = 8.5f;
-
-        f32 dx = *(f32*)(cam + 0x20) - pos.x;
-        f32 dy = *(f32*)(cam + 0x24) - pos.y;
-        f32 dist = sqrtf_inline(dx * dx + dy * dy);
-        if (dist < 0.002f) {
-            dist = 0.002f;
-        }
-
-        f32 ang = FUN_0044a648(pos.y - *(f32*)(cam + 0x24), pos.x - *(f32*)(cam + 0x20));
-        if (ang < 0.0f) {
-            ang += 6.2831855f;
-        }
-        *(f32*)(cam + 0x7C) = ang;
-
-        f32 maxD = *(f32*)(cam + 0x148);
-        if (dist > maxD || dist < (maxD = *(f32*)(cam + 0x144))) {
-            *(f32*)(cam + 0x24) = pos.y + dy * (maxD / dist);
-            *(f32*)(cam + 0x20) = pos.x + dx * (maxD / dist);
-        }
-
-        pos.z += 0.8f;
-        *(f32*)(cam + 0x78) = 0.43633232f;
-        *(f32*)(cam + 0x28) = pos.z + *(f32*)(cam + 0x148) * FUN_0044a2d0(0.43633232f);
-        FUN_002a2868(targetOrient, cam, &pos);
-        *(CVector4*)(cam + 0x1A0) = pos;
-
-        CVector4 src = *(CVector4*)(cam + 0x20);
-        FUN_00371a98(*(f32*)(cam + 0x134), &D_006F44D0, &src, cam + 0x1A0, cam + 0x20);
-        *(CVector4*)(cam + 0x10) = CVector4(pos.x - *(f32*)(cam + 0x20), pos.y - *(f32*)(cam + 0x24), pos.z - *(f32*)(cam + 0x28));
-        *(s32*)(cam + 0xAC) = 0;
-        FUN_002924a0(cam);
+// Logic-verified against SLUS_215.90
+void CCam::Process_BehindCar(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
+    FOV = 70.0f;
+    if (!CamTargetEntity->IsVehicle()) {
+        return;
     }
+
+    CVectorPad pos = CameraTarget;
+    pos.z -= 0.2f;
+    CA_MAX_DISTANCE = 9.95f;
+    CA_MIN_DISTANCE = 8.5f;
+
+    f32 dx = Source.x - pos.x;
+    f32 dy = Source.y - pos.y;
+    f32 dist = sqrtf_inline(dx * dx + dy * dy);
+    if (dist < 0.002f) {
+        dist = 0.002f;
+    }
+
+    f32 ang = FUN_0044a648(pos.y - Source.y, pos.x - Source.x);
+    if (ang < 0.0f) {
+        ang += 6.2831855f;
+    }
+    Beta = ang;
+
+    f32 maxD = CA_MAX_DISTANCE;
+    if (dist > maxD || dist < (maxD = CA_MIN_DISTANCE)) {
+        Source.y = pos.y + dy * (maxD / dist);
+        Source.x = pos.x + dx * (maxD / dist);
+    }
+
+    pos.z += 0.8f;
+    Alpha = 0.43633232f;
+    Source.z = pos.z + CA_MAX_DISTANCE * FUN_0044a2d0(0.43633232f);
+    FUN_002a2868(TargetOrientation, this, &pos);
+    m_cvecTargetCoorsForFudgeInter = pos;
+
+    CVectorPad src = Source;
+    FUN_00371a98(FOV, &D_006F44D0, &src, &m_cvecTargetCoorsForFudgeInter, &Source);
+    Front = CVectorPad(pos.x - Source.x, pos.y - Source.y, pos.z - Source.z);
+    ResetStatics = 0;
+    FUN_002924a0(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_002962d8);
@@ -3024,44 +3024,45 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_002968e0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00296dc8(u8* cam, CVector4* targetPos, f32 targetOrient, f32 speedVar, f32 targetSpeedVar) {
-    if (*(s32*)(cam + 0x74) != 3) {
-        *(s32*)(cam + 0x74) = 3;
+// Logic-verified against SLUS_215.90
+void CCam::Process_Fixed(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) {
+    if (DirectionWasLooking != 3) {
+        DirectionWasLooking = 3;
     }
-    *(CVector4*)(cam + 0x20) = *(CVector4*)(cam + 0x1C0);
-    *(CVector4*)(cam + 0x10) = CVector4(targetPos->x - *(f32*)(cam + 0x20), targetPos->y - *(f32*)(cam + 0x24), targetPos->z - *(f32*)(cam + 0x28));
+    Source = m_cvecCamFixedModeSource;
+    Front = CVectorPad(CameraTarget.x - Source.x, CameraTarget.y - Source.y, CameraTarget.z - Source.z);
 
-    f32 lenSq = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x10) + *(f32*)(cam + 0x14) * *(f32*)(cam + 0x14) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x18);
+    f32 lenSq = Front.x * Front.x + Front.y * Front.y + Front.z * Front.z;
     if (lenSq <= 0.0f) {
-        *(f32*)(cam + 0x10) = 1.0f;
+        Front.x = 1.0f;
     } else {
         f32 inv = 1.0f / sqrtf_inline(lenSq);
-        *(f32*)(cam + 0x10) *= inv;
-        *(f32*)(cam + 0x14) *= inv;
-        *(f32*)(cam + 0x18) *= inv;
+        Front.x *= inv;
+        Front.y *= inv;
+        Front.z *= inv;
     }
 
-    *(CVector4*)(cam + 0x1A0) = *targetPos;
-    FUN_002924a0(cam);
+    m_cvecTargetCoorsForFudgeInter = CameraTarget;
+    FUN_002924a0(this);
 
-    *(CVector4*)(cam + 0x60) = CVector4(0.0f, 0.0f, 1.0f);
-    *(f32*)(cam + 0x60) += *(f32*)(cam + 0x1D0);
-    *(f32*)(cam + 0x64) += *(f32*)(cam + 0x1D4);
-    *(f32*)(cam + 0x68) += *(f32*)(cam + 0x1D8);
+    Up = CVectorPad(0.0f, 0.0f, 1.0f);
+    Up.x += m_cvecCamFixedModeUpOffSet.x;
+    Up.y += m_cvecCamFixedModeUpOffSet.y;
+    Up.z += m_cvecCamFixedModeUpOffSet.z;
 
-    f32 upLenSq = *(f32*)(cam + 0x60) * *(f32*)(cam + 0x60) + *(f32*)(cam + 0x64) * *(f32*)(cam + 0x64) + *(f32*)(cam + 0x68) * *(f32*)(cam + 0x68);
+    f32 upLenSq = Up.x * Up.x + Up.y * Up.y + Up.z * Up.z;
     if (upLenSq <= 0.0f) {
-        *(f32*)(cam + 0x60) = 1.0f;
+        Up.x = 1.0f;
     } else {
         f32 inv = 1.0f / sqrtf_inline(upLenSq);
-        *(f32*)(cam + 0x60) *= inv;
-        *(f32*)(cam + 0x64) *= inv;
-        *(f32*)(cam + 0x68) *= inv;
+        Up.x *= inv;
+        Up.y *= inv;
+        Up.z *= inv;
     }
 
-    f32 rx = *(f32*)(cam + 0x14) * *(f32*)(cam + 0x68) - *(f32*)(cam + 0x18) * *(f32*)(cam + 0x64);
-    f32 ry = -*(f32*)(cam + 0x10) * *(f32*)(cam + 0x68) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    f32 rz = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x64) - *(f32*)(cam + 0x14) * *(f32*)(cam + 0x60);
+    f32 rx = Front.y * Up.z - Front.z * Up.y;
+    f32 ry = -Front.x * Up.z + Front.z * Up.x;
+    f32 rz = Front.x * Up.y - Front.y * Up.x;
     f32 rLenSq = rx * rx + ry * ry + rz * rz;
     if (rLenSq <= 0.0f) {
         rx = 1.0f;
@@ -3072,12 +3073,12 @@ extern "C" void FUN_00296dc8(u8* cam, CVector4* targetPos, f32 targetOrient, f32
         rz *= inv;
     }
 
-    *(CVector4*)(cam + 0x60) = CVector4(
-        ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14),
-        -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10),
-        rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10)
+    Up = CVectorPad(
+        ry * Front.z - rz * Front.y,
+        -rx * Front.z + rz * Front.x,
+        rx * Front.y - ry * Front.x
     );
-    *(f32*)(cam + 0x134) = 70.0f;
+    FOV = 70.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00296dc8);
@@ -3221,16 +3222,17 @@ INCLUDE_ASM("asm/nonmatchings/empire", func_00297BC0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00297bc8(u8* cam, f32* outMax, f32* outMin) {
-    CEntity* target = *(CEntity**)(cam + 0x70);
-    if (target->IsPed() && FUN_0020c310((void*)target) != 0 &&
-        (*(f32*)((u8*)target + 0xCB4) != 0.0f || *(f32*)((u8*)target + 0xCB0) != 0.0f)) {
-        *outMax = *(f32*)((u8*)target + 0xCB0);
-        *outMin = *(f32*)((u8*)target + 0xCB4);
+// Logic-verified against SLUS_215.90
+void CCam::GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) {
+    CPed* target = static_cast<CPed*>(CamTargetEntity);
+    if (CamTargetEntity->IsPed() && target->IsPlayer() != 0 &&
+        (target->m_fMinVerticalCamAngle != 0.0f || target->m_fMaxVerticalCamAngle != 0.0f)) {
+        *outMax = target->m_fMaxVerticalCamAngle;
+        *outMin = target->m_fMinVerticalCamAngle;
     } else {
         *outMax = 1.0471976f;
         *outMin = 1.5620698f;
-        if (*(s16*)cam == 0x2D) {
+        if (Mode == MODE_HELICANNON_1STPERSON) {
             *outMin = 0.53232545f;
         }
     }
@@ -3346,7 +3348,7 @@ void CCam::Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOri
     if (CamTargetEntity->IsPed()) {
         f32 fMaxAlpha;
         f32 fMinAlpha;
-        FUN_00297bc8((u8*)this, &fMaxAlpha, &fMinAlpha);
+        GetFirstPersonAlphaLimits(&fMaxAlpha, &fMinAlpha);
 
         f32 BackOffset = 0.3f;
         CPed* ped = (CPed*)CamTargetEntity;

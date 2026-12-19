@@ -392,7 +392,10 @@ public:
     };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[0x5C];          // 0xC6C..0xCC7
+    u8 m_padC6C[0x44];          // 0xC6C..0xCAF
+    f32 m_fMaxVerticalCamAngle; // 0xCB0
+    f32 m_fMinVerticalCamAngle; // 0xCB4
+    u8 m_padCB8[0x10];          // 0xCB8..0xCC7
     union {
         u64 m_nPlayerFlagsCC8;  // 0xCC8..0xCCF
         struct {

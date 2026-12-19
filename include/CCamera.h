@@ -177,6 +177,9 @@ struct CCam {
     void Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
+    void Process_BehindCar(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_00296618");
+    void Process_Fixed(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_00296dc8");
+    void GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) __asm__("FUN_00297bc8");
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
 };
 
