@@ -103,9 +103,13 @@ struct CCam {
     u32 m_uiFinishTime;                 // 0xB4
     s32 m_iDoCollisionCheckEveryNumOfFrames; // 0xB8
     s32 m_iFrameNumWereAt;              // 0xBC
-    u8 m_pad00C0[0x14];                 // 0xC0..0xD3
+    u8 m_pad00C0[0x08];                 // 0xC0..0xC7
+    f32 f_max_role_angle;               // 0xC8
+    f32 f_Roll;                         // 0xCC
+    f32 f_rollSpeed;                    // 0xD0
     f32 m_fSyphonModeTargetZOffSet;     // 0xD4
-    u8 m_pad00D8[0x08];                 // 0xD8..0xDF
+    f32 m_fAlphaSpeedOverOneFrame;      // 0xD8
+    f32 m_fBetaSpeedOverOneFrame;       // 0xDC
     f32 m_fBufferedTargetOrientation;      // 0xE0
     f32 m_fBufferedTargetOrientationSpeed; // 0xE4
     f32 m_fCamBufferedHeight;              // 0xE8
@@ -117,10 +121,11 @@ struct CCam {
     f32 m_fDimensionOfHighestNearCar;      // 0x100
     f32 m_fFovSpeedOverOneFrame;           // 0x104
     f32 m_fPedBetweenCameraHeightOffset;   // 0x108
-    u8 m_pad010C[0x110 - 0x10C];
+    f32 m_fRealGroundDist;                 // 0x10C
     f32 m_fTargetBeta;                     // 0x110
     f32 m_fTimeElapsedFloat;               // 0x114
-    u8 m_pad0118[0x120 - 0x118];
+    f32 m_fTilt;                           // 0x118
+    f32 m_fTiltSpeed;                      // 0x11C
     f32 m_fTransitionBeta;              // 0x120
     f32 m_fTrueBeta;                    // 0x124
     f32 m_fTrueAlpha;                   // 0x128
@@ -151,10 +156,13 @@ struct CCam {
     CVectorPad m_vecSourcePoint0;       // 0x220..0x22F
     CVectorPad m_vecSourcePoint1;       // 0x230..0x23F
     CVectorPad m_vecSourcePoint2;       // 0x240..0x24F
-    u8 m_pad0250[0x10];                 // 0x250..0x25F
+    CVectorPad m_vecSourcePoint3;       // 0x250..0x25F
     u32 m_aSourcePointTime[4];          // 0x260..0x26F
 
     void Init(void) __asm__("FUN_00292b48");
+    void ClipIfPedInFrontOfPlayer(void) __asm__("FUN_002921d8");
+    s32 GetWeaponFirstPersonOn(void) __asm__("FUN_00292b00");
+    s32 IsTargetInWater(s32 fallback = 0) __asm__("FUN_00292cf0");
     s32 Process_ObbeLampPost(s32 flag);
     s32 Process_ObbeTwoLampPosts(s32 flag);
     void Process_Fight_Cam(const CVectorPad* CameraTarget, f32 TargetOrientation);

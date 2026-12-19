@@ -8,6 +8,7 @@
 #include "CStats.h"
 #include "CPed.h"
 #include "CBike.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -16,19 +17,19 @@ extern "C" {
     extern u32 D_004B17A0[2];
     extern u64 D_004B17A8[2];
 
-    extern u32 D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern u8 D_004CD128;
-    extern f32 D_0051E490;
+    extern void* D_0051E490;
 
     extern s32 D_004CD10C;
     extern s32 D_00486518;
 
     extern s32 D_00514970;
-    extern CVector4 D_00514960;
+    extern CVectorPad D_00514960;
     extern s32 D_00514990;
-    extern CVector4 D_00514980;
+    extern CVectorPad D_00514980;
     extern s32 D_005149B0;
-    extern CVector4 D_005149A0;
+    extern CVectorPad D_005149A0;
     extern s32 D_005149B8;
     extern f32 D_005149B4;
     extern s32 D_005149C0;
@@ -72,12 +73,12 @@ extern "C" {
     void SpawnObjectDamageEffect7(CVectorPad* pos, s32 owner) __asm__("FUN_00291c78");
     void SpawnObjectDamageEffect8(CVectorPad* pos) __asm__("FUN_00291ed0");
 
-    void* FUN_00377460(void* cam);
+    CVectorPad* FUN_00377460(CCamera* cam);
     f32 FUN_0044a648(f32 y, f32 x);
     f32 FUN_00369178(f32 angle);
-    void FUN_0018f3b0(f32 a, f32 b);
+    void FUN_0018f3b0(f32 nearClip, void* camera);
     f32 FUN_0044a2d0(f32 angle);
-    void FUN_00371a68(f32* angle);
+    void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
     s32 FUN_002cea70(void* weap);
     s32 FUN_0024a430(void);
@@ -1628,27 +1629,27 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00291ed0);
 INCLUDE_ASM("asm/nonmatchings/empire", func_002921D0);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002921d8(void) {
-    u8* cam = (u8*)&D_006F44D0;
-    s32 ped = *(s32*)(cam + 0x7F8);
-    CVector4* camPos = (CVector4*)FUN_00377460(cam);
-    CVector4 pedPos = *(CVector4*)(ped + 0x30);
-    CVector4 delta(pedPos.x - camPos->x, pedPos.y - camPos->y, pedPos.z - camPos->z);
+// Logic-verified against SLUS_215.90
+void CCam::ClipIfPedInFrontOfPlayer(void) {
+    CEntity* target = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
+    const CVectorPad* camPos = FUN_00377460(&TheCamera);
+    CVectorPad targetPos = target->m_matrix.pos;
+    CVectorPad delta(targetPos.x - camPos->x, targetPos.y - camPos->y, targetPos.z - camPos->z);
     FUN_0044a648(delta.y, delta.x);
-    f32 camAngle = FUN_0044a648(*(f32*)(cam + 0x14), *(f32*)(cam + 0x10));
+
+    f32 camAngle = FUN_0044a648(TheCamera.m_matrix.up.y, TheCamera.m_matrix.up.x);
     if (camAngle < 0.0f) {
         camAngle += 6.2831855f;
     }
 
-    u32 plr = D_004E4910[(u32)D_004CD128 * 100];
+    CPed* player = D_004E4910[D_004CD128].m_pPed;
     s32 idx = 0;
     bool found = false;
-    u16 numVisible = *(u16*)(plr + 0x77A);
-    if (numVisible != 0) {
-        s32* list = (s32*)(plr + 0x6F8);
-        while (idx < (s32)numVisible && !found) {
-            s32 ent = list[idx];
-            if (ent == 0 || *(s32*)(ent + 0x8C4) == 0x3A) {
+    u16 numNearPeds = player->m_nNumNearPeds;
+    if (numNearPeds != 0) {
+        while (idx < (s32)numNearPeds && !found) {
+            CPed* nearPed = player->m_apNearPeds[idx];
+            if (nearPed == NULL || nearPed->m_nPedState == 0x3A) {
                 idx++;
             } else {
                 found = true;
@@ -1657,26 +1658,26 @@ extern "C" void FUN_002921d8(void) {
     }
 
     if (found) {
-        s32 ent = *(s32*)(plr + idx * 4 + 0x6F8);
-        f32* cPos = (f32*)FUN_00377460(cam);
-        f32 dx = *(f32*)(ent + 0x30) - cPos[0];
-        f32 dy = *(f32*)(ent + 0x34) - cPos[1];
-        f32 entAngle = FUN_0044a648(dy, dx);
-        if (entAngle < 0.0f) {
-            entAngle += 6.2831855f;
+        CPed* nearPed = player->m_apNearPeds[idx];
+        const CVectorPad* gameCamPos = FUN_00377460(&TheCamera);
+        f32 dx = nearPed->m_matrix.pos.x - gameCamPos->x;
+        f32 dy = nearPed->m_matrix.pos.y - gameCamPos->y;
+        f32 pedAngle = FUN_0044a648(dy, dx);
+        if (pedAngle < 0.0f) {
+            pedAngle += 6.2831855f;
         }
-        f32 diff = FUN_00369178(camAngle - entAngle);
+        f32 diff = FUN_00369178(camAngle - pedAngle);
         if (diff < 0.0f) {
             diff = -diff;
         }
         if (diff < 1.5707964f) {
             f32 dist = sqrtf_inline(dx * dx + dy * dy);
             if (dist < 1.25f) {
-                f32 lod = 0.9f - (1.25f - dist);
-                if (lod < 0.05f) {
-                    lod = 0.05f;
+                f32 nearClip = 0.9f - (1.25f - dist);
+                if (nearClip < 0.05f) {
+                    nearClip = 0.05f;
                 }
-                FUN_0018f3b0(lod, D_0051E490);
+                FUN_0018f3b0(nearClip, D_0051E490);
             }
         }
     }
@@ -1807,85 +1808,88 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_002924a0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00292b00(s32 cam) {
-    CEntity* target = *(CEntity**)(cam + 0x70);
-    if (target == 0 || !target->IsPed()) {
+// Logic-verified against SLUS_215.90
+s32 CCam::GetWeaponFirstPersonOn(void) {
+    CEntity* target = CamTargetEntity;
+    if (target == NULL || !target->IsPed()) {
         return 0;
     }
-    return *(s32*)(*(s8*)((u8*)target + 0x789) * 0x1C + (u8*)target + 0x58C);
+    CPed* ped = static_cast<CPed*>(target);
+    return ped->m_Weapons[ped->m_nActiveWeaponSlot].m_bAddRotOffset;
 }
 
-extern "C" void FUN_00292b48(u8* cam) {
-    *(CVector4*)(cam + 0x90) = CVector4(0.0f, 0.0f, 0.0f);
-    *(u16*)cam = 4;
-    *(CVector4*)(cam + 0x10) = CVector4(0.0f, 0.0f, -1.0f);
-    *(CVector4*)(cam + 0x60) = CVector4(0.0f, 0.0f, 1.0f);
-    *(s32*)(cam + 0xB8) = 9;
-    *(s32*)(cam + 0x40) = 1;
-    *(s32*)(cam + 0xB0) = 0;
-    *(s32*)(cam + 0xBC) = 0;
-    *(s32*)(cam + 0xA4) = 1;
-    *(f32*)(cam + 0x10C) = 0.0f;
-    *(f32*)(cam + 0x140) = 0.0f;
-    *(f32*)(cam + 0x130) = 0.0f;
-    *(f32*)(cam + 0x7C) = 0.0f;
-    *(f32*)(cam + 0x118) = 0.0f;
-    *(f32*)(cam + 0x11C) = 0.0f;
-    *(f32*)(cam + 0x144) = 0.0f;
-    *(f32*)(cam + 0x148) = 0.0f;
-    *(f32*)(cam + 0xCC) = 0.0f;
-    *(f32*)(cam + 0xD0) = 0.0f;
-    *(f32*)(cam + 0xF0) = 0.0f;
-    *(f32*)(cam + 0xF4) = 0.0f;
-    *(f32*)(cam + 0xF8) = 0.0f;
-    *(f32*)(cam + 0xFC) = 0.0f;
-    *(f32*)(cam + 0x108) = 0.0f;
-    *(f32*)(cam + 0x110) = 0.0f;
-    *(f32*)(cam + 0xE0) = 0.0f;
-    *(f32*)(cam + 0xE4) = 0.0f;
-    *(f32*)(cam + 0x100) = 0.0f;
-    *(f32*)(cam + 0x80) = 0.0f;
-    *(f32*)(cam + 0xC8) = 0.03490659f;
-    *(f32*)(cam + 4) = 30.0f;
-    *(s32*)(cam + 0xAC) = 1;
-    *(f32*)(cam + 0xD4) = 0.5f;
-    *(s32*)(cam + 0x74) = 3;
-    *(f32*)(cam + 0x138) = 1.0f;
-    *(s32*)(cam + 0x70) = 0;
-    *(s32*)(cam + 0xA8) = 0;
-    *(s32*)(cam + 0x84) = 0;
-    *(s32*)(cam + 0x88) = 0;
-    *(s32*)(cam + 0x8C) = 0;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCam::Init(void) {
+    m_vecUnk90.x = 0.0f; m_vecUnk90.y = 0.0f; m_vecUnk90.z = 0.0f; m_vecUnk90.pad = 0.0f;
+    Mode = MODE_FOLLOWPED;
+    Front.x = 0.0f; Front.y = 0.0f; Front.z = -1.0f; Front.pad = 0.0f;
+    Up.x = 0.0f; Up.y = 0.0f; Up.z = 1.0f; Up.pad = 0.0f;
+    m_iDoCollisionCheckEveryNumOfFrames = 9;
+    m_bResetTarget = 1;
+    m_nUnkB0 = 0;
+    m_iFrameNumWereAt = 0;
+    m_bCollisionChecksOn = 1;
+    m_fRealGroundDist = 0.0f;
+    BetaSpeed = 0.0f;
+    AlphaSpeed = 0.0f;
+    Beta = 0.0f;
+    m_fTilt = 0.0f;
+    m_fTiltSpeed = 0.0f;
+    CA_MIN_DISTANCE = 0.0f;
+    CA_MAX_DISTANCE = 0.0f;
+    f_Roll = 0.0f;
+    f_rollSpeed = 0.0f;
+    m_fCloseInPedHeightOffset = 0.0f;
+    m_fCloseInPedHeightOffsetSpeed = 0.0f;
+    m_fCloseInCarHeightOffset = 0.0f;
+    m_fCloseInCarHeightOffsetSpeed = 0.0f;
+    m_fPedBetweenCameraHeightOffset = 0.0f;
+    m_fTargetBeta = 0.0f;
+    m_fBufferedTargetOrientation = 0.0f;
+    m_fBufferedTargetOrientationSpeed = 0.0f;
+    m_fDimensionOfHighestNearCar = 0.0f;
+    m_fUnk80 = 0.0f;
+    f_max_role_angle = 0.03490659f;
+    Distance = 30.0f;
+    ResetStatics = 1;
+    m_fSyphonModeTargetZOffSet = 0.5f;
+    DirectionWasLooking = 3;
+    m_fLODDistMultiplier = 1.0f;
+    CamTargetEntity = NULL;
+    m_bFixingBeta = 0;
+    LookingBehind = 0;
+    LookingLeft = 0;
+    LookingRight = 0;
 
-    CVector4* vecs = (CVector4*)(cam + 0x220);
-    s32* ints = (s32*)(cam + 0x260);
+    m_vecSourcePoint0.x = 0.0f; m_vecSourcePoint0.y = 0.0f; m_vecSourcePoint0.z = 0.0f; m_vecSourcePoint0.pad = 0.0f;
+    m_vecSourcePoint1.x = 0.0f; m_vecSourcePoint1.y = 0.0f; m_vecSourcePoint1.z = 0.0f; m_vecSourcePoint1.pad = 0.0f;
+    m_vecSourcePoint2.x = 0.0f; m_vecSourcePoint2.y = 0.0f; m_vecSourcePoint2.z = 0.0f; m_vecSourcePoint2.pad = 0.0f;
+    m_vecSourcePoint3.x = 0.0f; m_vecSourcePoint3.y = 0.0f; m_vecSourcePoint3.z = 0.0f; m_vecSourcePoint3.pad = 0.0f;
     for (s32 i = 3; i >= 0; i--) {
-        vecs[i] = CVector4(0.0f, 0.0f, 0.0f);
-        ints[i] = 0;
+        m_aSourcePointTime[i] = 0;
     }
 }
 
-extern "C" s32 FUN_00292cf0(s32 cam, s32 ret) {
-    CEntity* target = *(CEntity**)(cam + 0x70);
-    if (target == 0) {
+// Logic-verified against SLUS_215.90
+s32 CCam::IsTargetInWater(s32 fallback) {
+    CEntity* target = CamTargetEntity;
+    if (target == NULL) {
         return 0;
     }
     if (target->IsPed()) {
-        s32 state = *(s32*)((u8*)target + 0x8C4);
-        if ((*(u64*)((u8*)target + 0xE8) & 0x10000000000ULL) != 0) {
-            bool b = false;
+        CPed* ped = static_cast<CPed*>(target);
+        s32 state = ped->m_nPedState;
+        if (ped->m_bIsInWater) {
             if (state == 0x3A || state == 0x39) {
-                b = true;
-            }
-            if (b) {
                 return 1;
             }
         }
         return state == 0x44;
     } else if (target->IsVehicle()) {
-        return ((*(s64*)((u8*)target + 0x268) << 22) >> 32) & 1;
+        CVehicle* veh = static_cast<CVehicle*>(target);
+        return veh->m_bIsDrowning;
     }
-    return ret;
+    return fallback;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00292b00);
@@ -2226,53 +2230,71 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_002936b8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00294140(u8* cam, CVector4* pos, CVector4* target, CVector4* up, f32* beta, f32* alpha, f32* fov) {
+// Logic-verified against SLUS_215.90
+void CCam::KeepTrackOfTheSpeed(const CVectorPad& source, const CVectorPad& target,
+                               const CVectorPad& up, const f32& alpha,
+                               const f32& beta, const f32& fov) {
     if (D_00514970 == 0) {
-        D_00514960 = *pos;
+        D_00514960.x = source.x; D_00514960.y = source.y;
+        D_00514960.z = source.z; D_00514960.pad = source.pad;
         D_00514970 = 1;
     }
     if (D_00514990 == 0) {
-        D_00514980 = *target;
+        D_00514980.x = target.x; D_00514980.y = target.y;
+        D_00514980.z = target.z; D_00514980.pad = target.pad;
         D_00514990 = 1;
     }
     if (D_005149B0 == 0) {
-        D_005149A0 = *up;
+        D_005149A0.x = up.x; D_005149A0.y = up.y;
+        D_005149A0.z = up.z; D_005149A0.pad = up.pad;
         D_005149B0 = 1;
     }
     if (D_005149B8 == 0) {
-        D_005149B4 = *alpha;
+        D_005149B4 = beta;
         D_005149B8 = 1;
     }
     if (D_005149C0 == 0) {
-        D_005149BC = *beta;
+        D_005149BC = alpha;
         D_005149C0 = 1;
     }
     if (D_005149C8 == 0) {
-        D_005149C4 = *fov;
+        D_005149C4 = fov;
         D_005149C8 = 1;
     }
 
     if (D_006F4D54 != 0) {
-        D_00514960 = *pos;
-        D_00514980 = *target;
-        D_005149A0 = *up;
+        D_00514960.x = source.x; D_00514960.y = source.y;
+        D_00514960.z = source.z; D_00514960.pad = source.pad;
+        D_00514980.x = target.x; D_00514980.y = target.y;
+        D_00514980.z = target.z; D_00514980.pad = target.pad;
+        D_005149A0.x = up.x; D_005149A0.y = up.y;
+        D_005149A0.z = up.z; D_005149A0.pad = up.pad;
     }
 
-    *(CVector4*)(cam + 0x170) = CVector4(pos->x - D_00514960.x, pos->y - D_00514960.y, pos->z - D_00514960.z);
-    *(CVector4*)(cam + 0x180) = CVector4(target->x - D_00514980.x, target->y - D_00514980.y, target->z - D_00514980.z);
-    *(CVector4*)(cam + 0x190) = CVector4(up->x - D_005149A0.x, up->y - D_005149A0.y, up->z - D_005149A0.z);
-    *(f32*)(cam + 0x104) = *fov - D_005149C4;
-    *(f32*)(cam + 0xDC) = *alpha - D_005149B4;
-    FUN_00371a68((f32*)(cam + 0xDC));
-    *(f32*)(cam + 0xD8) = *beta - D_005149BC;
-    FUN_00371a68((f32*)(cam + 0xD8));
+    m_cvecSourceSpeedOverOneFrame.x = source.x - D_00514960.x;
+    m_cvecSourceSpeedOverOneFrame.y = source.y - D_00514960.y;
+    m_cvecSourceSpeedOverOneFrame.z = source.z - D_00514960.z;
+    m_cvecTargetSpeedOverOneFrame.x = target.x - D_00514980.x;
+    m_cvecTargetSpeedOverOneFrame.y = target.y - D_00514980.y;
+    m_cvecTargetSpeedOverOneFrame.z = target.z - D_00514980.z;
+    m_cvecUpOverOneFrame.x = up.x - D_005149A0.x;
+    m_cvecUpOverOneFrame.y = up.y - D_005149A0.y;
+    m_cvecUpOverOneFrame.z = up.z - D_005149A0.z;
+    m_fFovSpeedOverOneFrame = fov - D_005149C4;
+    m_fBetaSpeedOverOneFrame = beta - D_005149B4;
+    MakeAngleLessThan180(&m_fBetaSpeedOverOneFrame);
+    m_fAlphaSpeedOverOneFrame = alpha - D_005149BC;
+    MakeAngleLessThan180(&m_fAlphaSpeedOverOneFrame);
 
-    D_00514960 = *pos;
-    D_00514980 = *target;
-    D_005149A0 = *up;
-    D_005149B4 = *alpha;
-    D_005149BC = *beta;
-    D_005149C4 = *fov;
+    D_00514960.x = source.x; D_00514960.y = source.y;
+    D_00514960.z = source.z; D_00514960.pad = source.pad;
+    D_00514980.x = target.x; D_00514980.y = target.y;
+    D_00514980.z = target.z; D_00514980.pad = target.pad;
+    D_005149A0.x = up.x; D_005149A0.y = up.y;
+    D_005149A0.z = up.z; D_005149A0.pad = up.pad;
+    D_005149B4 = beta;
+    D_005149BC = alpha;
+    D_005149C4 = fov;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire", FUN_00294140);
@@ -2503,7 +2525,7 @@ void CCam::Process(void) {
     }
 
     if (D_006F44D0.m_uiTransitionState == 0) {
-        FUN_00294140((u8*)this, (CVector4*)&Source, (CVector4*)&m_cvecTargetCoorsForFudgeInter, (CVector4*)&Up, &m_fTrueAlpha, &m_fTrueBeta, &FOV);
+        KeepTrackOfTheSpeed(Source, m_cvecTargetCoorsForFudgeInter, Up, m_fTrueAlpha, m_fTrueBeta, FOV);
     }
 
     LookingBehind = 0;
@@ -2573,8 +2595,8 @@ void CCam::Process(void) {
 
     if (Mode == MODE_SNIPER || Mode == MODE_ROCKETLAUNCHER || Mode == MODE_M16_1STPERSON ||
         Mode == MODE_1STPERSON || Mode == MODE_HELICANNON_1STPERSON || Mode == MODE_CAMERA || Mode == 47 ||
-        FUN_00292b00((s32)this) != 0) {
-        FUN_002921d8();
+        GetWeaponFirstPersonOn() != 0) {
+        ClipIfPedInFrontOfPlayer();
     }
 
     m_fLODDistMultiplier = (1.0f / FUN_0044a3c0(FOV * 0.008726646f)) * 0.7002075f;
