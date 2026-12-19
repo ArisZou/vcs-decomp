@@ -461,7 +461,7 @@ public:
     u32 m_nTimer548;            // 0x548..0x54B
     u32 m_nTimer54C;            // 0x54C..0x54F
     s32 m_nPedType;             // 0x550..0x553
-    void* m_pedStats;           // 0x554..0x557
+    CPedStats* m_pedStats;      // 0x554..0x557
     u32 m_fleeTimer;            // 0x558..0x55B
     CEntity* m_pThreatEx;       // 0x55C..0x55F
     CEntity* m_pLookEntity;     // 0x560..0x563

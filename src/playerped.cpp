@@ -520,17 +520,11 @@ void CPlayerPed::SetInitialState(void) {
     m_bAdrenalineActive = false;
     D_004CD168 = 1.0f;
     FUN_00218478(this, NULL);
-    CVector zero1;
-    zero1.x = 0.0f;
-    zero1.y = 0.0f;
-    zero1.z = 0.0f;
-    FUN_00218500(this, &zero1);
+    CVector zeroSeekPos = { 0.0f, 0.0f, 0.0f };
+    FUN_00218500(this, &zeroSeekPos);
     FUN_002185d0(this, 0);
-    CVector zero2;
-    zero2.x = 0.0f;
-    zero2.y = 0.0f;
-    zero2.z = 0.0f;
-    FUN_00218640(this, &zero2);
+    CVector zeroFleePos = { 0.0f, 0.0f, 0.0f };
+    FUN_00218640(this, &zeroFleePos);
     m_fleeTimer = 0;
     m_objective = 0;
     m_prevObjective = 0;
@@ -555,7 +549,7 @@ void CPlayerPed::SetInitialState(void) {
     bIsPedDieAnimPlaying = false;
     FUN_00231c20(this);
     m_bCanBeDamaged = true;
-    static_cast<CPedStats*>(m_pedStats)->m_temper = 0x32;
+    m_pedStats->m_temper = 50;
     m_fWalkAngle = 0.0f;
     if (m_attachedTo != NULL) {
         m_nFlags |= 0x200ULL;
@@ -577,11 +571,7 @@ void CPlayerPed::SetInitialState(void) {
     zeroPad.pad = 0.0f;
     m_vecAimCarPos = zeroPad;
 
-    CObjectPlaceable placeable;
-    placeable.m_matrix = m_matrix;
-    placeable.m_pMatrix = NULL;
-    placeable.m_bOwnsMatrix = false;
-    m_pAimDummy->m_matrix = placeable.m_matrix;
+    m_pAimDummy->m_matrix = m_matrix;
     m_pAimDummy->UpdateRW();
     m_pAimDummy->m_nFlags &= ~0x80000ULL;
     m_pAimDummy->m_nFlags &= ~0x200ULL;
