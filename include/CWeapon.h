@@ -12,6 +12,8 @@ struct CWeapon {
     s32 m_nAmmoTotal;
     u32 m_nTimer;
     s32 m_bAddRotOffset;
+
+    bool IsTypeMelee() __asm__("FUN_002cea70");
 };
 
 struct CWeaponInfo;

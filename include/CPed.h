@@ -602,7 +602,9 @@ public:
     };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[0x40];          // 0xC6C..0xCAB
+    u8 m_padC6C[0x1C];          // 0xC6C..0xC87
+    u32 m_nAdrenalineTime;      // 0xC88..0xC8B
+    u8 m_padC8C[0x20];          // 0xC8C..0xCAB
     f32 m_fFPSMoveHeading;      // 0xCAC..0xCAF
     f32 m_fMaxVerticalCamAngle; // 0xCB0
     f32 m_fMinVerticalCamAngle; // 0xCB4
@@ -618,7 +620,8 @@ public:
             u32 m_nPlayerFlagsHigh; // 0xCCC..0xCCF
         };
         struct {
-            u64 m_nPadCC8_43 : 44;
+            u64 m_nPadCC8_0_42 : 43;
+            u64 m_bAdrenalineActive : 1; // 0xCC8 bit 43
             u64 m_bCanBeDamaged : 1; // 0xCC8 bit 44
             u64 m_nPadCC8_45_63 : 19;
         };
@@ -682,6 +685,7 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
+    void ClearWeapons() __asm__("FUN_00200440");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
     void SetMoveState(s32 state) __asm__("FUN_001ef918");
@@ -715,6 +719,7 @@ public:
 };
 class CPlayerPed : public CPed {
 public:
+    void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
 };
 
 #endif /* CPED_H */

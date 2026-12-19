@@ -171,7 +171,7 @@ extern "C" {
     u32 FUN_00408058(void);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
     s32 FUN_002cea70(void* weaponSlot);
-    void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ);
+    void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) __asm__("FUN_001e1af0");
     void FUN_00200440(void* ped);
 
     extern CVector D_006F4500;
@@ -231,7 +231,7 @@ extern "C" {
     s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
     void FUN_00283908(void* pad, s32 duration, s32 freq);
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
-    s32 FUN_001e1fa8(s16 model, s32 playerId);
+    s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) __asm__("FUN_001e1fa8");
     s32 FUN_00235760(void* ped, s32 weaponType, s32 arg3);
     void FUN_001ffe90(void* ped, s32 weaponType, s32 ammo, s32 arg4);
     u8 FUN_00200148(void* ped, s32 weaponType);
@@ -275,8 +275,8 @@ extern "C" {
     CPickup* FUN_001e15a0(CEntity* obj);
     void CPickups_RemoveUnnecessaryPickups(f32 radius, const CVectorPad* center) __asm__("FUN_001e15f0");
     void CPed_CreateDeadPedMoney(CPed* ped) __asm__("FUN_001e1700");
-    void FUN_001e1968(u8* ped);
-    s32 FUN_001e1f08(f32 radius, CVectorPad* center);
+    void CPed_CreateDeadPedWeaponPickups(CPed* ped) __asm__("FUN_001e1968");
+    s32 CPickups_TestForPickupsInBubble(f32 range, const CVectorPad* pos) __asm__("FUN_001e1f08");
     void FUN_001e2348(u32 time);
     void FUN_001e2d20(s32 weaponType);
     s32 FUN_001e2e08(u32 model);
@@ -816,7 +816,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
                 FUN_0025d090(D_004A9CF0, -1, 6000, -1);
                 return 0;
             }
-            if (FUN_001e1fa8(model, playerId) == 0) {
+            if (CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
                 if (FUN_00235760(ped, weaponType, 0) == 0) {
                     return 0;
                 }
@@ -834,7 +834,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 2:
         case 11: {
             if (playerId >= 0) {
-                if (FUN_001e1fa8(model, playerId) == 0) {
+                if (CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
                     if (FUN_00235760(ped, weaponType, 0) == 0) {
                         return 0;
                     }
@@ -876,7 +876,7 @@ s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32
         case 3:
         case 4:
         case 5: {
-            if (playerId >= 0 && FUN_001e1fa8(model, playerId) == 0) {
+            if (playerId >= 0 && CPickups_GivePlayerGoodiesWithPickUpMI(model, playerId) == 0) {
                 if (FUN_00235760(ped, weaponType, 0) == 0) {
                     CPickup_ExtractAmmoFromPickup(pickup, ped);
                     return 0;
@@ -1499,43 +1499,45 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e17f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001e1968(u8* ped) {
-    if (FUN_00219d50(ped) == 0) {
-        for (s32 i = 0; i < 10; i++) {
-            u8* slot = ped + 0x574 + i * 0x1C;
-            s32 weaponType = *(s32*)(slot + 4);
-            if (weaponType != 0 && weaponType != 0x24 &&
-                (*(s32*)(slot + 0x10) != 0 || FUN_002cea70(slot) != 0)) {
-                CVectorPad pos;
-                FUN_001e1af0(ped, &pos.x, &pos.y, &pos.z);
-                pos.z += 0.3f;
-                s32 ammo = D_004868E0[weaponType] >> 1;
-                if (*(s32*)(slot + 0x10) < ammo) {
-                    ammo = *(s32*)(slot + 0x10);
-                }
-                if (CPickups_TryToMerge_WeaponType(&pos, weaponType, 4, ammo) != 1) {
-                    FUN_001dde40(&pos, weaponType, 4, ammo, 0, 0);
-                }
-            }
-        }
-        FUN_00200440(ped);
+void CPed_CreateDeadPedWeaponPickups(CPed* ped) {
+    if (ped->IsInVehicle() != 0) {
+        return;
     }
+    CVectorPad pos;
+    for (s32 i = 0; i < 10; i++) {
+        CWeapon& weapon = ped->m_Weapons[i];
+        s32 weaponType = weapon.m_eWeaponType;
+        if (weaponType == 0 || weaponType == 0x24 ||
+            (weapon.m_nAmmoTotal == 0 && !weapon.IsTypeMelee())) {
+            continue;
+        }
+        CPed_CreateDeadPedPickupCoors(ped, &pos.x, &pos.y, &pos.z);
+        pos.z += 0.3f;
+        s32 ammo = D_004868E0[weaponType] >> 1;
+        if (weapon.m_nAmmoTotal < ammo) {
+            ammo = weapon.m_nAmmoTotal;
+        }
+        if (CPickups_TryToMerge_WeaponType(&pos, weaponType, 4, ammo) != 1) {
+            FUN_001dde40(&pos, weaponType, 4, ammo, 0, 0);
+        }
+    }
+    ped->ClearWeapons();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1968);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ) {
+void CPed_CreateDeadPedPickupCoors(CPed* ped, f32* outX, f32* outY, f32* outZ) {
     for (s32 i = 0; i < 32; i++) {
-        f32 angle1 = (f32)(u8)FUN_00408058() * 0.024543693f;
-        f32 x = *(f32*)(ped + 0x30) + FUN_0044a2d0(angle1) * 1.5f;
-        f32 angle2 = (f32)(u8)FUN_00408058() * 0.024543693f;
-        f32 y = *(f32*)(ped + 0x34) + FUN_0044a0e0(angle2) * 1.5f;
+        f32 angle1 = static_cast<f32>(static_cast<u8>(FUN_00408058())) * 0.024543693f;
+        f32 x = ped->m_matrix.pos.x + FUN_0044a2d0(angle1) * 1.5f;
+        f32 angle2 = static_cast<f32>(static_cast<u8>(FUN_00408058())) * 0.024543693f;
+        f32 y = ped->m_matrix.pos.y + FUN_0044a0e0(angle2) * 1.5f;
         s32 found = 0;
-        f32 z = FUN_001967f8(x, y, *(f32*)(ped + 0x38), &found) + 0.5f;
+        f32 z = FUN_001967f8(x, y, ped->m_matrix.pos.z, &found) + 0.5f;
         if (found != 0) {
-            CVectorPad startPos = *(CVectorPad*)(ped + 0x30);
+            CVectorPad startPos = ped->m_matrix.pos;
             startPos.z += 0.3f;
             f32 dx = x - startPos.x;
             f32 dy = y - startPos.y;
@@ -1562,13 +1564,13 @@ void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ) {
                 testPos.x = x;
                 testPos.y = y;
                 testPos.z = z;
-                testPos.pad = *(f32*)(ped + 0x3C);
-                if (fallback || FUN_001e1f08(1.3f, &testPos) != 1) {
+                testPos.pad = ped->m_matrix.pos.pad;
+                if (fallback || CPickups_TestForPickupsInBubble(1.3f, &testPos) != 1) {
                     if (FUN_0018fc88(&endPos, &startPos, 1, i < 16, 0, i < 16, 0, 0) != 0) {
                         testPos.x = x;
                         testPos.y = y;
                         testPos.z = z;
-                        testPos.pad = *(f32*)(ped + 0x3C);
+                        testPos.pad = ped->m_matrix.pos.pad;
                         if (fallback || FUN_00197908(1.2f, &testPos, 0, 0, 1, 0, 0, 0, 0) == 0) {
                             *outX = x;
                             *outY = y;
@@ -1580,23 +1582,22 @@ void FUN_001e1af0(u8* ped, f32* outX, f32* outY, f32* outZ) {
             }
         }
     }
-    *outX = *(f32*)(ped + 0x30);
-    *outY = *(f32*)(ped + 0x34);
-    *outZ = *(f32*)(ped + 0x38) + 0.4f;
+    *outX = ped->m_matrix.pos.x;
+    *outY = ped->m_matrix.pos.y;
+    *outZ = ped->m_matrix.pos.z + 0.4f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1af0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_001e1f08(f32 radius, CVectorPad* center) {
+s32 CPickups_TestForPickupsInBubble(f32 range, const CVectorPad* pos) {
     for (s32 i = 0; i < 336; i++) {
-        CVector diff;
-        diff.x = D_004EA740[i].m_vecPos.x - center->x;
-        diff.y = D_004EA740[i].m_vecPos.y - center->y;
-        diff.z = D_004EA740[i].m_vecPos.z - center->z;
-        s32 close = (VecMagV(diff) < radius);
-        if (close) {
+        const CVectorPad& pickupPos = D_004EA740[i].m_vecPos;
+        f32 dx = pickupPos.x - pos->x;
+        f32 dy = pickupPos.y - pos->y;
+        f32 dz = pickupPos.z - pos->z;
+        if (VecMag(dx, dy, dz) < range) {
             return 1;
         }
     }
@@ -1607,90 +1608,136 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001e1f08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_001e1fa8(s16 model, s32 playerId) {
-    u32 idx = (playerId < 1) ? D_004CD128 : (u32)playerId;
-    u8* ped = *(u8**)(&D_004E4910[idx * 400]);
+s32 CPickups_GivePlayerGoodiesWithPickUpMI(u16 model, s32 playerId) {
+    u32 playerIndex = (playerId < 1) ? D_004CD128 : (u32)playerId;
+    CPlayerPed* player = gPlayers[playerIndex].m_pPed;
 
-    if (model == *(s16*)(D_0048A040 + 0x9C)) {
-        *(u64*)(ped + 0xCC8) |= 0x80000000000ULL;
-        *(u32*)(ped + 0xCD0) = *(u32*)(ped + 0xC68);
-        *(u32*)(ped + 0xC88) = D_004CD104 + 20000;
+    if (model == gpModelIndices->m_nPickupAdrenaline) {
+        player->m_nPlayerFlagsCC8 |= 0x80000000000ULL;
+        player->m_fBreath = player->m_fMaxBreath;
+        player->m_nAdrenalineTime = D_004CD104 + 20000;
         FUN_002fa808(D_00520D60, 0x52, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0x9E)) {
-        *(f32*)(ped + 0x4E8) = (f32)D_004E4910[playerId * 400 + 0x175];
+    if (model == gpModelIndices->m_nPickupBodyArmour) {
+        player->m_fArmour = static_cast<f32>(gPlayers[playerId].m_nMaxArmour);
         FUN_002fa808(D_00520D60, 0x53, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0xA0)) {
+    if (model == gpModelIndices->m_nPickupInfo) {
         FUN_002fa808(D_00520D60, 0x54, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0xA2)) {
-        *(f32*)(ped + 0x4E4) = (f32)D_004E4910[playerId * 400 + 0x174];
+    if (model == gpModelIndices->m_nPickupHealth) {
+        player->m_fHealth = static_cast<f32>(gPlayers[playerId].m_nMaxHealth);
         FUN_002fa808(D_00520D60, 0x4F, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0xA4)) {
+    if (model == gpModelIndices->m_nPickupBonus) {
         FUN_002fa808(D_00520D60, 0x54, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0xA6)) {
-        u8* p = (u8*)FUN_0024a430();
-        s32 wanted = *(s32*)(p + 0x920) - 1;
-        if (wanted < 0) wanted = 0;
-        FUN_002379c0(ped, wanted);
+    if (model == gpModelIndices->m_nPickupBribe) {
+        s32 wantedLevel = FindPlayerPed()->m_nWantedLevel - 1;
+        if (wantedLevel < 0) {
+            wantedLevel = 0;
+        }
+        player->SetWantedLevel(wantedLevel);
         FUN_002fa808(D_00520D60, 0x54, 0);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0xA8) || model == *(s16*)(D_0048A040 + 0xAA)) {
+    if (model == gpModelIndices->m_nPickupKillFrenzy ||
+        model == gpModelIndices->m_nPickupKillFrenzy2) {
         FUN_002fa808(D_00520D60, 0x54, 0);
-        D_004CD314 = (model == *(s16*)(D_0048A040 + 0xA8)) ? 1 : 0;
+        D_004CD314 = (model == gpModelIndices->m_nPickupKillFrenzy) ? 1 : 0;
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0x98)) {
-        u8* p = (u8*)FUN_0024a430();
-        if (*(s32*)(p + 0x480) == 0) return 1;
-        if (FUN_00219d50(ped) == 0) return 1;
+    if (model == gpModelIndices->m_nPickupSpecial1) {
+        struct SpecialPickupValue {
+            u8 m_pad00[8];           // 0x00..0x07
+            u16 m_nModelIndex;       // 0x08..0x09
+        };
+        struct SpecialPickupMapNode {
+            u32 m_nColor;                    // 0x00
+            SpecialPickupMapNode* m_pParent; // 0x04
+            SpecialPickupMapNode* m_pLeft;   // 0x08
+            SpecialPickupMapNode* m_pRight;  // 0x0C
+            u32 m_nKey;                      // 0x10
+            SpecialPickupValue* m_pValue;    // 0x14
+        };
+        struct SpecialPickupMap {
+            u8* m_pEntity;                   // 0x00
+            u32 m_pad04;                     // 0x04
+            SpecialPickupMapNode* m_pHeader; // 0x08
+        };
+        struct SpecialPickupMessage {
+            u16 m_nType;             // 0x00
+            u8 m_nFlags;             // 0x02
+            u8 m_pad03;              // 0x03
+            u32 m_nEntityId;         // 0x04
+            u32 m_nModelIndex;       // 0x08
+            u8 m_pad0C[0x14];        // 0x0C..0x1F
+            u32 m_nVehicle;          // 0x20
+            u8 m_pad24[0x0C];        // 0x24..0x2F
+        };
+        struct SpecialPickupMessageExtra {
+            u8 m_pad00[2];           // 0x00..0x01
+            u16 m_nValue;            // 0x02..0x03
+            u8 m_pad04[0x0C];        // 0x04..0x0F
+        };
+
+        if (FindPlayerPed()->m_pMyVehicle == NULL) {
+            return 1;
+        }
+        if (player->IsInVehicle() == 0) {
+            return 1;
+        }
         if (D_0048A2A0 == NULL) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
         FUN_003af508(FUN_003fb1a8(D_0048A2A0, D_004A9DF8), 1000, 1);
-        u8 msg[0x30];
-        *(u16*)(msg + 0) = 0xC;
-        *(u8*)(msg + 2) = D_006EE250;
-        *(u32*)(msg + 4) = *(u16*)(D_006EDF34 + 0x3C);
-        u32 key = *(u32*)((u8*)FUN_0024a430() + 0x480);
-        *(u32*)(msg + 0x20) = key;
-        u8* root = (u8*)((void**)&D_006EDF34)[2];
-        u8* node = *(u8**)(root + 4);
-        u8* best = root;
+
+        SpecialPickupMessage message;
+        message.m_nType = 0xC;
+        message.m_nFlags = D_006EE250;
+        CPowerUpGlobal* powerUpGlobal = reinterpret_cast<CPowerUpGlobal*>(D_006EDF34);
+        message.m_nEntityId = powerUpGlobal->m_nEntityId;
+
+        u32 key = reinterpret_cast<u32>(FindPlayerPed()->m_pMyVehicle);
+        message.m_nVehicle = key;
+
+        SpecialPickupMap* map = reinterpret_cast<SpecialPickupMap*>(&D_006EDF34);
+        SpecialPickupMapNode* header = map->m_pHeader;
+        SpecialPickupMapNode* node = header->m_pParent;
+        SpecialPickupMapNode* best = header;
         while (node != NULL) {
-            if (*(u32*)(node + 0x10) < key) {
-                node = *(u8**)(node + 0xC);
+            if (node->m_nKey < key) {
+                node = node->m_pRight;
             } else {
                 best = node;
-                node = *(u8**)(node + 8);
+                node = node->m_pLeft;
             }
         }
-        if (best == root || key < *(u32*)(best + 0x10)) {
-            best = root;
+        if (best == header || key < best->m_nKey) {
+            best = header;
         }
-        u8* val = (best == root) ? NULL : *(u8**)(best + 0x14);
-        *(u32*)(msg + 8) = *(u16*)(val + 8);
-        u8 extra[0x10];
-        *(u16*)(extra + 2) = 0;
-        FUN_003289c8(msg, *(u32*)(msg + 4), extra, 1);
+        SpecialPickupValue* value = (best == header) ? NULL : best->m_pValue;
+        message.m_nModelIndex = value->m_nModelIndex;
+
+        SpecialPickupMessageExtra extra;
+        extra.m_nValue = 0;
+        FUN_003289c8(&message, message.m_nEntityId, &extra, 1);
         return 1;
     }
-    if (model == *(s16*)(D_0048A040 + 0x9A)) {
-        if (FUN_00219d50(ped) == 0) return 1;
+    if (model == gpModelIndices->m_nPickupSpecial2) {
+        if (player->IsInVehicle() == 0) {
+            return 1;
+        }
         if (D_0048A2A0 == NULL) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
         FUN_003af508(FUN_003fb1a8(D_0048A2A0, D_004A9E00), 1000, 1);
-        FUN_002394c0(FUN_0024a430(), 30000);
+        FUN_002394c0(FindPlayerPed(), 30000);
         return 1;
     }
     return 0;
