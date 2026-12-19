@@ -383,6 +383,13 @@ struct WsAllocManager {
     u32 m_bInitialized;             // 0x12C
 };
 
+struct WorldSectorDisplayState {
+    u32 m_field00;                  // 0x00
+    u32 m_field04;                  // 0x04
+    u32 m_field08;                  // 0x08
+    u32 m_field0C;                  // 0x0C
+};
+
 
 extern "C" {
     extern u8 D_004CD128;
@@ -505,6 +512,7 @@ extern "C" {
     void FUN_00403848(f32, f32, f32, f32, void*);
     void FUN_002f7090(void*);
     s32 FUN_00242078(void*, s32, s32);
+    s32 WorldSectors_IsCellCurrent(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242078");
     void FUN_0023cfe8(void*);
     bool FUN_002419f8(void*);
     void FUN_002208d0(s32);
@@ -547,6 +555,9 @@ extern "C" {
     void FUN_002f7d58(void*);
     s32 FUN_002f7420(void);
     s32 FUN_00242198(void*, s32, s32);
+    s32 WorldSectors_IsCellLoaded(WorldSectors* ws, s32 x, s32 y) __asm__("FUN_00242198");
+    void WorldSectors_UpdateBuildings(WorldSectors* ws) __asm__("FUN_002422a8");
+    void ResetWorldSectorDisplayState(s32 flag, s32 id) __asm__("FUN_00242368");
     u32 FUN_00377418(void*);
     u8 FUN_00377410(void*);
     void FUN_002c04c8(void*);
@@ -3919,17 +3930,19 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_00242030);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_00242078(void* p, s32 x, s32 y) {
-    u8* base = (u8*)p;
-    u8* obj = *(u8**)(base + 0x1c);
-    u8* entry = NULL;
+// Returns true when no sector cell descriptor exists for (x, y) or one of the
+// active sector quads already represents that cell.
+s32 WorldSectors_IsCellCurrent(WorldSectors* ws, s32 x, s32 y) {
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+    WorldSectorCellDesc* entry = NULL;
     if ((u32)x < 11 && y >= 0 && y < 13) {
-        s32 count = *(s32*)(obj + 0x2d0);
+        s32 count = world->m_nCells;
         if (count > 0) {
-            u8* list = *(u8**)(obj + 0x2d4);
+            WorldSectorCellDesc* list = world->m_pCells;
             for (s32 i = 0; i < count; i++) {
-                u8* candidate = list + i * 0x10;
-                if (*(u16*)candidate == x && *(u16*)(candidate + 2) == y) {
+                WorldSectorCellDesc* candidate = &list[i];
+                if (candidate->m_x == static_cast<u16>(x) &&
+                    candidate->m_y == static_cast<u16>(y)) {
                     entry = candidate;
                     break;
                 }
@@ -3939,19 +3952,20 @@ extern "C" s32 FUN_00242078(void* p, s32 x, s32 y) {
     if (entry == NULL) {
         return 1;
     }
-    u8* sector = *(u8**)(base + 0x24c);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+
+    WorldSectorQuad* quad = ws->m_pQuad0;
+    if (quad->m_field08 == x && quad->m_field0C == y) {
         return 1;
     }
-    sector = *(u8**)(base + 0x254);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+    quad = ws->m_pQuad1;
+    if (quad->m_field08 == x && quad->m_field0C == y) {
         return 1;
     }
-    if (!FUN_002419f8(p)) {
+    if (!FUN_002419f8(ws)) {
         return 0;
     }
-    sector = *(u8**)(base + 0x25c);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y) {
+    quad = ws->m_pQuad2;
+    if (quad->m_field08 == x && quad->m_field0C == y) {
         return 1;
     }
     return 0;
@@ -3961,27 +3975,28 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242078);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00242198(void* p, s32 x, s32 y) {
-    u8* base = (u8*)p;
-    u8* sector = *(u8**)(base + 0x248);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y &&
-        *(s32*)(sector + 0x18) != 0) {
+// Returns true when the sector cell at (x, y) is resident in any of the cell
+// buffers and has finished loading.
+s32 WorldSectors_IsCellLoaded(WorldSectors* ws, s32 x, s32 y) {
+    WorldSectorCell* cell = ws->m_pCell0;
+    if (cell->m_field08 == x && cell->m_field0C == y &&
+        cell->m_field18 != 0) {
         return 1;
     }
-    if (FUN_00242078(p, x / 3, y / 3) == 0) {
+    if (!WorldSectors_IsCellCurrent(ws, x / 3, y / 3)) {
         return 0;
     }
-    sector = *(u8**)(base + 0x250);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y &&
-        *(s32*)(sector + 0x18) != 0) {
+    cell = ws->m_pCell1;
+    if (cell->m_field08 == x && cell->m_field0C == y &&
+        cell->m_field18 != 0) {
         return 1;
     }
-    if (!FUN_002419f8(p)) {
+    if (!FUN_002419f8(ws)) {
         return 0;
     }
-    sector = *(u8**)(base + 0x258);
-    if (*(s32*)(sector + 8) == x && *(s32*)(sector + 0xc) == y &&
-        *(s32*)(sector + 0x18) != 0) {
+    cell = ws->m_pCell2;
+    if (cell->m_field08 == x && cell->m_field0C == y &&
+        cell->m_field18 != 0) {
         return 1;
     }
     return 0;
@@ -3991,17 +4006,19 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00242198);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002422a8(void* p) {
-    if (0xe6670U - FUN_00476770(D_00520F90) > 0x12bffU) {
-        u8* base = (u8*)p;
-        u8* obj = *(u8**)(base + 0x1c);
-        if (obj != NULL && *(s32*)(obj + 0x2b4) != 0) {
-            for (s32 i = 0; i < *(s32*)(obj + 0x2b0); i++) {
-                s32* entry = (s32*)(*(u8**)(obj + 0x2b4) + i * 0x1c);
-                if (entry[0] != 0) {
-                    FUN_0032e750(entry[0], entry[3]);
+// Re-applies the inactive model state to all buildings when enough command
+// buffer space is available.
+void WorldSectors_UpdateBuildings(WorldSectors* ws) {
+    if (0xe6670U - static_cast<u32>(FUN_00476770(D_00520F90)) > 0x12bffU) {
+        WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+        if (world != NULL && world->m_pBuildings != NULL) {
+            for (s32 i = 0; i < world->m_nBuildings; i++) {
+                WorldSectorBuilding* building = &world->m_pBuildings[i];
+                if (building->m_pInstance != NULL) {
+                    FUN_0032e750(reinterpret_cast<s32>(building->m_pInstance),
+                                 building->m_modelOff);
                 }
-                obj = *(u8**)(base + 0x1c);
+                world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             }
         }
     }
@@ -4011,14 +4028,19 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002422a8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00242368(s32 a, s32 b) {
-    if (b == 0xffff && a != 0) {
-        *(u32*)(D_0050ABC0 + 0x0) = 0;
-        *(u32*)(D_0050ABC0 + 0xc) = 0;
-        *(u32*)(D_0050ABD0 + 0x0) = 0;
-        *(u32*)(D_0050ABD0 + 0xc) = 0;
-        *(u32*)(D_0050ABC0 + 0x4) = 0;
-        *(u32*)(D_0050ABD0 + 0x4) = 0;
+// Resets the pair of world-sector display state blocks.
+void ResetWorldSectorDisplayState(s32 flag, s32 id) {
+    if (id == 0xffff && flag != 0) {
+        WorldSectorDisplayState* state0 =
+            reinterpret_cast<WorldSectorDisplayState*>(D_0050ABC0);
+        WorldSectorDisplayState* state1 =
+            reinterpret_cast<WorldSectorDisplayState*>(D_0050ABD0);
+        state0->m_field00 = 0;
+        state0->m_field0C = 0;
+        state1->m_field00 = 0;
+        state1->m_field0C = 0;
+        state0->m_field04 = 0;
+        state1->m_field04 = 0;
     }
 }
 #else
