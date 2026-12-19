@@ -73,7 +73,10 @@ enum eEntityStatus {
 class CEntity : public CPlaceable {
 public:
     RwObject* m_pRwObject;    // 0x50
-    s16 m_n54;                // 0x54
+    union {
+        s16 m_n54;            // 0x54
+        s16 m_nScanCode;      // 0x54
+    };
     s16 m_nModelIndex;        // 0x56
     s16 m_n58;                // 0x58..0x59
     u8 m_nType : 3;           // 0x5A bits 0..2

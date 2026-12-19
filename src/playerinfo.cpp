@@ -11,6 +11,8 @@
 #include "CPad.h"
 #include "CStats.h"
 
+extern CPlaceable TheCamera __asm__("D_006F44D0");
+
 extern "C" {
 
 extern u32 D_004CD104;
@@ -112,7 +114,7 @@ void* FUN_0024a2d0(void);
 void* FUN_0024a430(void);
 CVectorPad FUN_0024a0d8(u8** p);
 CVectorPad FUN_0024a150(void);
-void FUN_0024a8c0(u8** p, s32 veh);
+CVectorPad* FindPlayerCentreOfWorld(void) __asm__("FUN_0024a4d0");
 void FUN_00248d48(CPlayerInfo* p, u8* veh);
 
 static inline f32 SqrtF(f32 x) {
@@ -203,6 +205,48 @@ struct CSpecialCarEntity : public CEntity {
     u8 m_pad164[0x18];            // 0x164..0x17B
     s32 m_nSubType;               // 0x17C
 };
+
+struct CSpecialCarAttachment {
+    u8 m_pad00[0x04];             // 0x00..0x03
+    u8 m_nUnk04;                  // 0x04
+    u8 m_pad05[0x05];             // 0x05..0x09
+    u8 m_aKey0A[4];               // 0x0A..0x0D
+    u8 m_pad0E[0x6A];             // 0x0E..0x77
+    void* m_pData;                // 0x78
+    u8 m_pad7C[0x08];             // 0x7C..0x83
+    void** m_vtable;              // 0x84
+};
+
+struct CSpecialCarAttachmentData {
+    u8 m_pad00[0x38];             // 0x00..0x37
+    f32 m_fHeight;                // 0x38
+    u8 m_pad3C[0x24];             // 0x3C..0x5F
+    CVector m_vecSpeed;           // 0x60..0x6B
+    u8 m_pad6C[0x55];             // 0x6C..0xC0
+    u8 m_nFlagC1;                 // 0xC1
+    u8 m_padC2[0x06];             // 0xC2..0xC7
+    union {
+        u64 m_nFlagsC8;           // 0xC8..0xCF
+        struct {
+            u8 m_padC8[6];        // 0xC8..0xCD
+            s8 m_nModeCE;         // 0xCE
+            u8 m_padCF;           // 0xCF
+        };
+    };
+    u8 m_padD0[0x1C0];            // 0xD0..0x28F
+    s32 m_nState290;              // 0x290
+};
+
+static inline CSpecialCarAttachmentData* GetSpecialCarAttachmentData(CSpecialCarAttachment* attachment) {
+    if (attachment->m_pData == NULL) {
+        u32 key;
+        u8 result;
+        __builtin_memcpy(&key, attachment->m_aKey0A, 4);
+        attachment->m_pData = FUN_0038e9f8(attachment, &key, &result);
+        attachment->m_nUnk04 = result;
+    }
+    return (CSpecialCarAttachmentData*)attachment->m_pData;
+}
 
 void CPlayerInfo::Process(void) {
     CPed* ped = m_pPed;
@@ -702,60 +746,62 @@ s32 FUN_00248d28(u8* p) {
 }
 
 #ifdef NON_MATCHING
+} // extern "C"
 // Logic-verified against SLUS_215.90
-void FUN_00248d48(CPlayerInfo* p, u8* veh) {
-    u8* ent = *(u8**)(veh + 0x160);
-    u8* ptr = GetEntityPtr78(ent);
-    if ((*(u64*)(ptr + 0xC8) & 0x200000000ULL) == 0) {
-        ptr = GetEntityPtr78(ent);
-        if (*(s8*)(ptr + 0xCE) >= 0) {
+void CPlayerInfo::CheckSpecialCarEntry(CSpecialCarEntity* car) {
+    CSpecialCarAttachment* attachment = (CSpecialCarAttachment*)car->m_pAttachedEntity;
+    CSpecialCarAttachmentData* data = GetSpecialCarAttachmentData(attachment);
+    if ((data->m_nFlagsC8 & 0x200000000ULL) == 0) {
+        data = GetSpecialCarAttachmentData(attachment);
+        if (data->m_nModeCE >= 0) {
             return;
         }
     } else {
-        s16 model = *(s16*)(veh + 0x56);
+        s16 model = car->m_nModelIndex;
         if (model == 0xF6 || model == 0x113) {
             return;
         }
-        ptr = GetEntityPtr78(ent);
-        if (*(f32*)(ptr + 0x38) < 0.7f && *(s32*)(veh + 0x17C) != 6) {
+        data = GetSpecialCarAttachmentData(attachment);
+        if (data->m_fHeight < 0.7f && car->m_nSubType != 6) {
             return;
         }
         u32 dummy[4];
-        if (FUN_00303f38(p->m_pPed, veh, dummy) != 10) {
+        if (FUN_00303f38(m_pPed, car, dummy) != 10) {
             return;
         }
-        if (FUN_00304438(p->m_pPed, veh, dummy) == 0) {
+        if (FUN_00304438(m_pPed, car, dummy) == 0) {
             return;
         }
-        ptr = GetEntityPtr78(ent);
-        f32 vx = *(f32*)(ptr + 0x60);
-        f32 vy = *(f32*)(ptr + 0x64);
+        data = GetSpecialCarAttachmentData(attachment);
+        f32 vx = data->m_vecSpeed.x;
+        f32 vy = data->m_vecSpeed.y;
         if (SqrtF(vx * vx + vy * vy) > 0.0125f) {
             return;
         }
-        void* vt = *(void**)(ent + 0x84);
-        typedef s32 (*Fn)(void*);
-        if (((Fn)(*(void**)((u8*)vt + 0x24)))(ent) == 2) {
-            s32 type = FUN_00214ac0(FUN_0024a430());
-            if (type == 1) {
-                ptr = GetEntityPtr78(ent);
-                if (*(s32*)(ptr + 0x290) == 7) {
+        typedef s32 (*GetAttachmentTypeFn)(CSpecialCarAttachment*);
+        s32 attachmentType = ((GetAttachmentTypeFn)attachment->m_vtable[0x24 / 4])(attachment);
+        if (attachmentType == 2) {
+            s32 playerType = FUN_00214ac0(FUN_0024a430());
+            if (playerType == 1) {
+                data = GetSpecialCarAttachmentData(attachment);
+                if (data->m_nState290 == 7) {
                     return;
                 }
             }
-            if (type == 2) {
-                ptr = GetEntityPtr78(ent);
-                if (*(s32*)(ptr + 0x290) == 8) {
+            if (playerType == 2) {
+                data = GetSpecialCarAttachmentData(attachment);
+                if (data->m_nState290 == 8) {
                     return;
                 }
             }
         }
     }
-    ptr = GetEntityPtr78(ent);
-    if (*(u8*)(ptr + 0xC1) == 0 && p->m_nCarCheckCounter == 0) {
-        p->m_nCarCheckCounter = 0x14;
+    data = GetSpecialCarAttachmentData(attachment);
+    if (data->m_nFlagC1 == 0 && m_nCarCheckCounter == 0) {
+        m_nCarCheckCounter = 0x14;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_00248d48);
 #endif
@@ -831,79 +877,73 @@ void FUN_002493b0(void* p, u8* buf, u32 size) {
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002493b0);
 #endif
 
-void FUN_00249f38(f32 dist, void* p, u8* ped, u8* player, f32* bestScore, u8** bestPed);
-
-static inline CVectorPad GetEntityBoundCentre(u8* ent) {
-    f32* colBound = *(f32**)(D_00486518[*(s16*)(ent + 0x56)] + 0x14);
-    f32* m = (f32*)ent;
-    CVectorPad out;
-    out.x = m[0] * colBound[0] + m[4] * colBound[1] + m[8] * colBound[2] + m[12];
-    out.y = m[1] * colBound[0] + m[5] * colBound[1] + m[9] * colBound[2] + m[13];
-    out.z = m[2] * colBound[0] + m[6] * colBound[1] + m[10] * colBound[2] + m[14];
-    return out;
+static inline CVectorPad GetEntityBoundCentre(CEntity* ent) {
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+    return ent->m_matrix * colModel->m_boundSphere.m_vecCenter;
 }
 
 #ifdef NON_MATCHING
 } // extern "C"
 // Logic-verified against SLUS_215.90
-void CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 unk1, f32 unk2, f32 unk3, f32 unk4, f32* lastCloseness, CVehicle** closestCarOutput, s32 checkLOS) {
-    CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)&carList;
+void CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, f32 minX, f32 minY, f32 maxX, f32 maxY, f32* lastCloseness, CVehicle** closestCarOutput, s32 checkLOS) {
+    CPtrNodeDoubleLink* node = carList.m_pNode;
     if (node == NULL) {
         return;
     }
     f32 maxDist = 10.0f;
-    u8* pedPtr = (u8*)ped;
     do {
-        u8* ent = (u8*)node->pItem;
+        CEntity* ent = (CEntity*)node->pItem;
         node = node->pPrev;
         s32 cond = FUN_00247258(ent);
-        if (*(u16*)(ent + 0x54) != D_00486468) {
-            u64 flags = *(u64*)(ent + 0x48);
+        if (ent->m_nScanCode != D_00486468) {
+            u64 flags = ent->m_nFlags;
             u64 type = flags & 0xE;
-            if (((flags >> 9) & 1) != 0 && (type == 4 || cond != 0)) {
-                *(u16*)(ent + 0x54) = D_00486468;
+            if (ent->m_bFlag9 && (type == 4 || cond != 0)) {
+                ent->m_nScanCode = D_00486468;
                 u64 flags2;
                 if (type == 0xE) {
-                    u8* ptr = GetEntityPtr78(*(u8**)(ent + 0x160));
-                    flags2 = *(u64*)(ptr + 0xC8) >> 0x23;
+                    CSpecialCarEntity* special = (CSpecialCarEntity*)ent;
+                    CSpecialCarAttachment* attachment = (CSpecialCarAttachment*)special->m_pAttachedEntity;
+                    CSpecialCarAttachmentData* data = GetSpecialCarAttachmentData(attachment);
+                    flags2 = data->m_nFlagsC8 >> 0x23;
                 } else {
-                    flags2 = *(u64*)(ent + 0x268) >> 10;
+                    flags2 = ((CVehicle*)ent)->m_nFlags268 >> 10;
                 }
-                u64 flags3 = *(u64*)(ent + 0x48);
-                u32 status = (u32)(flags3 >> 4) & 0x1F;
+                u64 flags3 = ent->m_nFlags;
+                u32 status = ent->m_nEntityStatus;
                 if (status != 5 && status != 6 && (flags2 & 1) == 0) {
                     bool isSpecial = false;
                     if ((flags3 & 0xE) == 0xE) {
-                        if (((flags3 >> 0x30) & 1) != 0) {
-                            s32 t = *(s32*)(ent + 0x17C);
-                            isSpecial = (t == 8 || t == 6);
+                        if (ent->m_bFlag48) {
+                            s32 subtype = ((CSpecialCarEntity*)ent)->m_nSubType;
+                            isSpecial = (subtype == 8 || subtype == 6);
                         }
                     } else if ((flags3 & 0xE) == 4) {
-                        s32 t = *(s32*)(ent + 0x354);
-                        isSpecial = (t == 8 || t == 6);
+                        s32 vehType = ((CVehicle*)ent)->m_vehType;
+                        isSpecial = (vehType == 8 || vehType == 6);
                     }
-                    f32 upZ = *(f32*)(ent + 0x28);
+                    f32 upZ = ent->m_matrix.at.z;
                     if (upZ > 0.3f || isSpecial) {
                         f32 zTol = 2.0f;
-                        if (((*(u64*)(pedPtr + 0xE8) >> 0x28) & 1) != 0 && (flags3 & 0xE) == 4 && *(s32*)(ent + 0x354) == 1) {
+                        if (ped->m_bIsInWater && (flags3 & 0xE) == 4 && ((CVehicle*)ent)->m_vehType == 1) {
                             zTol = 2.6f;
                         }
                         CVectorPad centre = GetEntityBoundCentre(ent);
-                        if (fabsf(*(f32*)(pedPtr + 0x38) - centre.z) < zTol) {
+                        if (fabsf(ped->m_matrix.pos.z - centre.z) < zTol) {
                             CVectorPad c2 = GetEntityBoundCentre(ent);
-                            f32 dx = *(f32*)(pedPtr + 0x30) - c2.x;
-                            f32 dy = *(f32*)(pedPtr + 0x34) - c2.y;
+                            f32 dx = ped->m_matrix.pos.x - c2.x;
+                            f32 dy = ped->m_matrix.pos.y - c2.y;
                             f32 dist = SqrtF(dx * dx + dy * dy);
                             if (dist <= maxDist) {
                                 if (checkLOS != 0) {
                                     u8 colPoint[4];
                                     CVectorPad c3 = GetEntityBoundCentre(ent);
-                                    if (FUN_001908c0(pedPtr + 0x30, &c3, colPoint, &centre, 1, 0, 0, 0) == 1) {
+                                    if (FUN_001908c0(&ped->m_matrix.pos, &c3, colPoint, &centre, 1, 0, 0, 0) == 1) {
                                         continue;
                                     }
                                 }
                                 if (FUN_00261280(ent) == 0) {
-                                    FUN_00249f38(dist, this, ent, pedPtr, lastCloseness, (u8**)closestCarOutput);
+                                    EvaluateCarPosition(dist, ent, ped, lastCloseness, closestCarOutput);
                                 }
                             }
                         }
@@ -920,25 +960,27 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_002496b8);
 #endif
 
 #ifdef NON_MATCHING
+} // extern "C"
 // Logic-verified against ee-gcc2.95.3 (mtc1 hazard nop diff only)
-void FUN_00249f38(f32 dist, void* p, u8* ped, u8* player, f32* bestScore, u8** bestPed) {
-    f32 heading = FUN_0044a648(*(f32*)(player + 0x14), *(f32*)(player + 0x10));
+void CPlayerInfo::EvaluateCarPosition(f32 dist, CEntity* carToTest, CPed* ped, f32* lastCloseness, CVehicle** closestCarOutput) {
+    f32 heading = FUN_0044a648(ped->m_matrix.up.y, ped->m_matrix.up.x);
     if (heading < 0.0f) {
         heading += 6.2831855f;
     }
-    f32 dx = *(f32*)(ped + 0x30) - *(f32*)(player + 0x30);
-    f32 dy = *(f32*)(ped + 0x34) - *(f32*)(player + 0x34);
+    f32 dx = carToTest->m_matrix.pos.x - ped->m_matrix.pos.x;
+    f32 dy = carToTest->m_matrix.pos.y - ped->m_matrix.pos.y;
     f32 angle = FUN_0044a648(dy, dx);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
     f32 diff = FUN_00369178(heading - angle);
     f32 score = (10.0f - dist) * (1.0f - fabsf(diff) * 0.15915494f);
-    if (*bestScore < score) {
-        *bestScore = score;
-        *bestPed = ped;
+    if (*lastCloseness < score) {
+        *lastCloseness = score;
+        *closestCarOutput = (CVehicle*)carToTest;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_00249f38);
 #endif
@@ -1050,22 +1092,20 @@ void* FUN_0024a458(s32 idx) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (v0 vs v1 register diff only)
-void* FUN_0024a4d0(void) {
-    u8* ent;
+CVectorPad* FindPlayerCentreOfWorld(void) {
     if (D_0048A9A4 != 0) {
-        ent = D_006F44D0;
-    } else {
-        CPlayerInfoSlot* slots = (CPlayerInfoSlot*)D_004E4910;
-        if (slots[D_004CD128].remote != NULL) {
-            return slots[D_004CD128].remote + 0x30;
-        }
-        if (FUN_0024a2d0() == NULL) {
-            ent = slots[D_004CD128].ped;
-        } else {
-            ent = (u8*)FUN_0024a2d0();
-        }
+        return &TheCamera.m_matrix.pos;
     }
-    return ent + 0x30;
+    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+    if (player->m_pRemoteVehicle != NULL) {
+        return &player->m_pRemoteVehicle->m_matrix.pos;
+    }
+    if (FUN_0024a2d0() == NULL) {
+        return &player->m_pPed->m_matrix.pos;
+    } else {
+        CVehicle* vehicle = (CVehicle*)FUN_0024a2d0();
+        return &vehicle->m_matrix.pos;
+    }
 }
 #else
 __asm__(".balign 8\n");
@@ -1152,14 +1192,15 @@ void FUN_0024a880(u8* p) {
 }
 
 #ifdef NON_MATCHING
+} // extern "C"
 // Logic-verified against ee-gcc2.95.3 (sltiu vs beq/bne diff on 0x11/0x12)
-void FUN_0024a8c0(u8** p, s32 veh) {
-    if (veh == 0 || veh == *(s32*)(*p + 0x480)) {
-        if (*(s32*)(*p + 0x8C4) == 0x3B || *(s32*)(*p + 0x8C4) == 0x3D) {
+void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* car) {
+    if (car == NULL || car == m_pPed->m_pMyVehicle) {
+        if (m_pPed->m_nPedState == 0x3B || m_pPed->m_nPedState == 0x3D) {
             FUN_003021c0();
         }
     }
-    if (*(s32*)(*p + 0x8A4) == 0x11 || *(s32*)(*p + 0x8A4) == 0x12) {
+    if (m_pPed->m_objective == 0x11 || m_pPed->m_objective == 0x12) {
         FUN_003bc778();
     }
 }
@@ -1170,50 +1211,49 @@ INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a8c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff around FUN_002e3448 call only)
-void FUN_0024a940(u8** p, s32 on) {
-    if (on != 0) {
-        *(u64*)(*p + 0x918) |= 0x0002000000000000ULL;
+void CPlayerInfo::MakePlayerSafe(bool toggle) {
+    if (toggle) {
+        m_pPed->GetWanted()->m_bIgnoredByEveryone = true;
         FUN_00199a20();
-        u8* pad = FUN_002852a8(0);
-        *(u16*)(pad + 0x96) |= 0x20;
+        CPad::GetPad(0)->DisablePlayerControls |= 0x20;
         FUN_00285230();
-        *(u64*)(*p + 0x48) |= 0x40000000ULL;
-        *(u64*)(*p + 0x48) |= 0x04000000ULL;
-        *(u64*)(*p + 0x48) |= 0x08000000ULL;
-        *(u64*)(*p + 0x48) |= 0x00040000ULL;
-        *(u64*)(*p + 0x48) |= 0x10000000ULL;
-        *(u64*)(*p + 0x48) |= 0x20000000ULL;
-        *(u64*)(*p + 0xCC8) &= ~0x0000100000000000ULL;
-        FUN_00238038(*p);
-        FUN_0024a8c0(p, 0);
+        m_pPed->m_bBulletProof = true;
+        m_pPed->m_bFireProof = true;
+        m_pPed->m_bCollisionProof = true;
+        m_pPed->m_bMeleeProof = true;
+        m_pPed->m_bOnlyDamagedByPlayer = true;
+        m_pPed->m_bExplosionProof = true;
+        m_pPed->m_bCanBeDamaged = false;
+        FUN_00238038(m_pPed);
+        CancelPlayerEnteringCars(NULL);
         {
-            CVectorPad pos = FUN_0024a0d8(p);
+            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
             FUN_002be9f8(4000.0f, D_0051D7D0, &pos);
         }
         {
-            CVectorPad pos = FUN_0024a0d8(p);
+            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
             FUN_002e3448(4000.0f, &pos);
         }
         FUN_00181b78();
         FUN_00198c78(0);
         {
-            CVectorPad pos = FUN_0024a0d8(p);
+            CVectorPad pos = FUN_0024a0d8(reinterpret_cast<u8**>(this));
             FUN_00198d20(4000.0f, &pos);
         }
     } else {
-        *(u64*)(*p + 0x918) &= ~0x0002000000000000ULL;
-        u8* pad = FUN_002852a8(0);
-        *(u16*)(pad + 0x96) &= ~0x20;
-        *(u64*)(*p + 0x48) &= ~0x40000000ULL;
-        *(u64*)(*p + 0x48) &= ~0x04000000ULL;
-        *(u64*)(*p + 0x48) &= ~0x08000000ULL;
-        *(u64*)(*p + 0x48) &= ~0x00040000ULL;
-        *(u64*)(*p + 0x48) &= ~0x10000000ULL;
-        *(u64*)(*p + 0x48) &= ~0x20000000ULL;
-        *(u64*)(*p + 0xCC8) = (*(u64*)(*p + 0xCC8) & ~0x0000100000000000ULL) | 0x0000100000000000ULL;
+        m_pPed->GetWanted()->m_bIgnoredByEveryone = false;
+        CPad::GetPad(0)->DisablePlayerControls &= ~0x20;
+        m_pPed->m_bBulletProof = false;
+        m_pPed->m_bFireProof = false;
+        m_pPed->m_bCollisionProof = false;
+        m_pPed->m_bMeleeProof = false;
+        m_pPed->m_bOnlyDamagedByPlayer = false;
+        m_pPed->m_bExplosionProof = false;
+        m_pPed->m_bCanBeDamaged = true;
         FUN_00198c78(1);
     }
 }
+extern "C" {
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/playerinfo", FUN_0024a940);

@@ -368,6 +368,11 @@ public:
             u8 m_nFadeDrunkenness; // 0xCCB
             u32 m_nPlayerFlagsHigh; // 0xCCC..0xCCF
         };
+        struct {
+            u64 m_nPadCC8_43 : 44;
+            u64 m_bCanBeDamaged : 1; // 0xCC8 bit 44
+            u64 m_nPadCC8_45_63 : 19;
+        };
     };
     f32 m_fBreath;              // 0xCD0
     u8 m_padCD4[0x18];          // 0xCD4..0xCEB

@@ -74,9 +74,13 @@ public:
             u64 m_nPad24_63 : 40;
         };
         struct {
-            u64 m_nPad0_27 : 28;
+            u64 m_nPad0_17 : 18;
+            u64 m_bExplosionProof : 1; // 0x48 bit 18
+            u64 m_nPad19_25 : 7;
+            u64 m_bBulletProof : 1;    // 0x48 bit 26
+            u64 m_bFireProof : 1;      // 0x48 bit 27
             u64 m_bCollisionProof : 1; // 0x48 bit 28
-            u64 m_nPad29 : 1;
+            u64 m_bMeleeProof : 1;     // 0x48 bit 29
             u64 m_bOnlyDamagedByPlayer : 1; // 0x48 bit 30
             u64 m_nPad31_63 : 33;
         };

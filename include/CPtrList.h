@@ -9,6 +9,11 @@ struct CPtrNodeDoubleLink {
     CPtrNodeDoubleLink* pPrev;    // 0x08
 };
 
+class CPtrList {
+public:
+    CPtrNodeDoubleLink* m_pNode;  // 0x00
+};
+
 struct CPtrListDoubleLink {
     CPtrNodeDoubleLink* m_pNode;  // 0x00
 };
