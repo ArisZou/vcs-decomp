@@ -171,7 +171,9 @@ public:
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
-            u64 m_nPedFlagsPad0_15 : 16;
+            u64 m_nPedFlagsPad0_6 : 7;
+            u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
+            u64 m_nPedFlagsPad8_15 : 8;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
             u64 m_nPedFlagsPad17_45 : 29;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
@@ -366,7 +368,9 @@ public:
         s32 m_nUnkCEC;          // 0xCEC..0xCEF
         CPlayerPedData* m_pPlayerData; // 0xCEC..0xCEF (CPlayerPed)
     };
-    u8 m_padCF0[0x30];          // 0xCF0..0xD1F
+    u8 m_padCF0[0x22];          // 0xCF0..0xD11
+    u8 m_nPlayerFlagsD12;       // 0xD12
+    u8 m_padD13[0x0D];          // 0xD13..0xD1F
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];

@@ -1,4 +1,10 @@
 #include "common.h"
+#include "CAutomobile.h"
+#include "CModelInfo.h"
+#include "CPed.h"
+#include "CStats.h"
+#include "CTimer.h"
+#include "Darkel.h"
 
 extern "C" {
     extern u16 D_004CD4CA;
@@ -48,6 +54,13 @@ extern "C" {
     extern const char D_004B1C18[];
     extern s32 D_0048F374;
 
+    extern void* gTextObject __asm__("D_0048A2A0");
+    extern CBaseModelInfo** gModelInfo __asm__("D_00486518");
+    extern s32 gModelInfoCount __asm__("D_004CD10C");
+    extern s32 gHud __asm__("D_0048F374");
+    extern char gString[] __asm__("D_004FF1C8");
+    extern u16 gUString[] __asm__("D_004FF3C8");
+
     void FUN_002fa808(void* audio, s32 sound, s32 arg);
     void FUN_0028afc0(void);
     u8* FUN_0024a430(void);
@@ -90,18 +103,45 @@ extern "C" {
     void FUN_00201ef0(u8* ped);
     void FUN_0030ad28(u8* ped);
 
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
+    void CBaseModelInfo_AddRef(CBaseModelInfo* model) __asm__("FUN_001ceb00");
+    void CPed_RemoveWeaponAnims(f32 blend, CPed* ped, s32 weaponType) __asm__("FUN_001dd560");
+    s32 CPed_GiveWeapon(CPed* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
+    void CPed_SetCurrentWeapon(CPed* ped, s32 weaponType) __asm__("FUN_00200238");
+    void CPed_SetWeaponSlot(CPed* ped, s32 slot) __asm__("FUN_00200168");
+    void CPed_SetAmmo(CPed* ped, s32 weaponType, s32 ammo) __asm__("FUN_00200358");
+    void CPed_MakeChangesForNewWeapon(CPed* ped, s32 weaponType) __asm__("FUN_002376e0");
+    void CPed_ClearWeaponTarget(CPed* ped, s32 arg) __asm__("FUN_0023a320");
+    void PlayFrontEndSound(void* audio, s32 sound, s32 arg) __asm__("FUN_002fa808");
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
+    void* Text_Alloc(void* mem) __asm__("FUN_003fb340");
+    u16* Text_Get(void* text, const char* key) __asm__("FUN_003fb1a8");
+    void RGBA_Make(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_00470e40");
+    void RGBA_Set(u8* color, u8 r, u8 g, u8 b, u8 a) __asm__("FUN_003287d8");
+    void Font_SetStyle(s32 style) __asm__("FUN_003f4000");
+    void Font_SetJustify(s32 flags) __asm__("FUN_003f41e0");
+    void Font_SetColor(u8* color) __asm__("FUN_003f4020");
+    void Font_DrawRect(void* rect) __asm__("FUN_003f4050");
+    void Font_SetProportional(s32 on) __asm__("FUN_003f4180");
+    f32 Font_GetHeight(void) __asm__("FUN_003f4138");
+    s32 Font_GetStringWidth(u16* str, s32 a, s32 b, f32* rect, s32 c) __asm__("FUN_003f4280");
+    void Font_PrintString(void* str, s32 x, s32 y) __asm__("FUN_003f3d10");
+    void FormatString(char* buf, const char* fmt, ...) __asm__("FUN_0045f378");
+    void CHud_Alloc(void) __asm__("FUN_00470cf8");
+    void CHud_SetFont(s32 hud) __asm__("FUN_0031f368");
+    u8 CHud_GetAlpha(s32 hud) __asm__("FUN_0031f3e0");
+    void AsciiToUnicode(const char* src, u16* dst) __asm__("FUN_001a7660");
+    void Rect_Set(f32 x1, f32 y1, f32 x2, f32 y2, void* rect) __asm__("FUN_0017a818");
+    u8 CDarkel_CalcFade(u32 t, u32 start, u32 end) __asm__("FUN_002aa868");
+
     void FUN_002a9568(void);
     void FUN_002a9578(void);
-    void FUN_002a9708(void);
-    void FUN_002a9bb0(u32 time, u8* color);
     u16 FUN_002a9df8(void);
     bool FUN_002a9e08(void);
     void FUN_002a9e20(void);
-    void FUN_002a9e70(u8* ped, s32 weaponType, s32 headshot);
     void FUN_002aa040(void);
-    void FUN_002aa058(u8* veh);
-    void FUN_002aa180(s32 weaponType, s32 timeLimit);
-    void FUN_002aa4a0(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 model1, u16* text, s32 model2, s32 model3, s32 model4, s32 showMsg, s32 headshotOnly);
     void FUN_002aa820(void);
     s16 FUN_002aa850(s32 modelIndex);
     u8 FUN_002aa868(u32 t, u32 start, u32 end);
@@ -150,101 +190,101 @@ void FUN_002a9578(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002a9708(void) {
-    switch (D_004CD4CA) {
-    case 0:
+void CDarkel::DrawMessages(void) {
+    switch (CDarkel::Status) {
+    case KILLFRENZY_NONE:
         break;
-    case 1: {
-        FUN_003f41e0(18);
-        u32 elapsed = D_004CD104 - D_004CD4CC;
-        if (D_004CD4D4 != 0) {
+    case KILLFRENZY_ONGOING: {
+        Font_SetJustify(18);
+        u32 elapsed = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+        if (CDarkel::bStandardSoundAndMessages != 0) {
             if (elapsed >= 3000 && elapsed < 11000) {
-                FUN_003f4000(0);
+                Font_SetStyle(0);
                 u8 color[16];
-                FUN_00470e40(color, 0xFF, 0xFF, 0x80, FUN_002aa868(elapsed, 3000, 11000));
-                FUN_003f4020(color);
-                if (D_004CD4E4 != NULL) {
-                    FUN_003f3d10(D_004CD4E4, 0, 0);
+                RGBA_Make(color, 0xFF, 0xFF, 0x80, CDarkel_CalcFade(elapsed, 3000, 11000));
+                Font_SetColor(color);
+                if (CDarkel::pStartMessage != NULL) {
+                    Font_PrintString(CDarkel::pStartMessage, 0, 0);
                 }
             }
         } else {
             if (elapsed < 8000) {
-                FUN_003f4000(0);
+                Font_SetStyle(0);
                 u8 color[16];
-                FUN_00470e40(color, 0xFF, 0xFF, 0x80, FUN_002aa868(elapsed, 0, 8000));
-                FUN_003f4020(color);
-                if (D_004CD4E4 != NULL) {
-                    FUN_003f3d10(D_004CD4E4, 0, 0);
+                RGBA_Make(color, 0xFF, 0xFF, 0x80, CDarkel_CalcFade(elapsed, 0, 8000));
+                Font_SetColor(color);
+                if (CDarkel::pStartMessage != NULL) {
+                    Font_PrintString(CDarkel::pStartMessage, 0, 0);
                 }
             }
         }
 
-        if (D_004CD4D0 >= 0) {
-            u32 timeLeft = D_004CD4D0 - (D_004CD104 - D_004CD4CC);
-            if (timeLeft > 4000 || (D_004CD124 & 1) != 0) {
+        if (CDarkel::TimeLimit >= 0) {
+            u32 timeLeft = CDarkel::TimeLimit - (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
+            if (timeLeft > 4000 || (CTimer::GetFrameCounter() & 1) != 0) {
                 u8 color[16];
-                FUN_003287d8(color, 0xED, 0x82, 0xB4, 0xFF);
-                FUN_002a9bb0(timeLeft, color);
+                RGBA_Set(color, 0xED, 0x82, 0xB4, 0xFF);
+                CDarkel::DrawTimer(timeLeft, color);
             }
         }
 
-        if (D_004CD4D8 != -1) {
-            s32 done = D_004CD4E8 - D_004CD4D8;
-            s32 total = D_004CD4E8;
+        if (CDarkel::KillsNeeded != -1) {
+            s32 done = CDarkel::TotalKillsNeeded - CDarkel::KillsNeeded;
+            s32 total = CDarkel::TotalKillsNeeded;
             if (total < 0) {
                 total = 0;
             }
             if (done < 0) {
                 done = 0;
             }
-            FUN_0045f378(D_004FF1C8, D_004B1BD8, done, total);
-            if (D_0048F374 == 0) {
-                FUN_00470cf8();
+            FormatString(gString, D_004B1BD8, done, total);
+            if (gHud == 0) {
+                CHud_Alloc();
             }
-            FUN_0031f368(D_0048F374);
-            FUN_001a7660(D_004FF1C8, D_004FF3C8);
-            if (D_0048F374 == 0) {
-                FUN_00470cf8();
+            CHud_SetFont(gHud);
+            AsciiToUnicode(gString, gUString);
+            if (gHud == 0) {
+                CHud_Alloc();
             }
             u8 color[16];
-            FUN_00470e40(color, 200, 200, 200, FUN_0031f3e0(D_0048F374));
-            FUN_003f4020(color);
-            FUN_003f4180(0);
+            RGBA_Make(color, 200, 200, 200, CHud_GetAlpha(gHud));
+            Font_SetColor(color);
+            Font_SetProportional(0);
             f32 rect[4];
-            FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
-            s32 w = FUN_003f4280(D_004FF3C8, 0, 0, rect, 1);
+            Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
+            s32 w = Font_GetStringWidth(gUString, 0, 0, rect, 1);
             f32 y = 120.0f;
             f32 x = 456.0f;
-            f32 h1 = FUN_003f4138();
+            f32 h1 = Font_GetHeight();
             f32 x2 = x - (f32)(w + 4);
-            FUN_0017a818(0.0f, y, x, h1 + y, color);
-            FUN_003f4050(color);
-            FUN_003f3d10(D_004FF3C8, 0, 0);
-            FUN_003f4180(1);
-            f32 h2 = FUN_003f4138();
-            FUN_0017a818(0.0f, y, x2, h2 + y, color);
-            FUN_003f4050(color);
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            Rect_Set(0.0f, y, x, h1 + y, color);
+            Font_DrawRect(color);
+            Font_PrintString(gUString, 0, 0);
+            Font_SetProportional(1);
+            f32 h2 = Font_GetHeight();
+            Rect_Set(0.0f, y, x2, h2 + y, color);
+            Font_DrawRect(color);
+            if (gTextObject == NULL) {
+                gTextObject = Text_Alloc(AllocMemory(5000));
             }
-            u16* str = FUN_003fb1a8(D_0048A2A0, D_004B1BE0);
-            FUN_003f3d10(str, 0, 0);
+            u16* str = Text_Get(gTextObject, D_004B1BE0);
+            Font_PrintString(str, 0, 0);
         }
         break;
     }
-    case 2: {
-        u32 elapsed = D_004CD104 - D_004CD4CC;
-        if (D_004CD4D4 != 0 && elapsed < 5000) {
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    case KILLFRENZY_PASSED: {
+        u32 elapsed = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+        if (CDarkel::bStandardSoundAndMessages != 0 && elapsed < 5000) {
+            if (gTextObject == NULL) {
+                gTextObject = Text_Alloc(AllocMemory(5000));
             }
-            u16* str = FUN_003fb1a8(D_0048A2A0, D_004B1BE8);
-            FUN_003f4000(0);
-            FUN_003f41e0(2);
+            u16* str = Text_Get(gTextObject, D_004B1BE8);
+            Font_SetStyle(0);
+            Font_SetJustify(2);
             u8 color[16];
-            FUN_00470e40(color, 0x80, 0xFF, 0x80, FUN_002aa868(elapsed, 0, 5000));
-            FUN_003f4020(color);
-            FUN_003f3d10(str, 0, (s32)(161.0f - (f32)elapsed * 0.01f));
+            RGBA_Make(color, 0x80, 0xFF, 0x80, CDarkel_CalcFade(elapsed, 0, 5000));
+            Font_SetColor(color);
+            Font_PrintString(str, 0, (s32)(161.0f - (f32)elapsed * 0.01f));
         }
         break;
     }
@@ -256,45 +296,45 @@ INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9708);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002a9bb0(u32 time, u8* color) {
-    FUN_0045f378(D_004FF1C8, D_004B1BF0, time / 60000, (time % 60000) / 1000);
-    if (D_0048F374 == 0) {
-        FUN_00470cf8();
+void CDarkel::DrawTimer(u32 time, u8* color) {
+    FormatString(gString, D_004B1BF0, time / 60000, (time % 60000) / 1000);
+    if (gHud == 0) {
+        CHud_Alloc();
     }
-    FUN_0031f368(D_0048F374);
+    CHud_SetFont(gHud);
     u8 col[16];
-    FUN_00470e40(col, color[0], color[1], color[2], color[3]);
-    if (D_0048F374 == 0) {
-        FUN_00470cf8();
+    RGBA_Make(col, color[0], color[1], color[2], color[3]);
+    if (gHud == 0) {
+        CHud_Alloc();
     }
-    col[3] = FUN_0031f3e0(D_0048F374);
-    FUN_003f4020(col);
-    FUN_001a7660(D_004FF1C8, D_004FF3C8);
-    if (D_0048F374 == 0) {
-        FUN_00470cf8();
+    col[3] = CHud_GetAlpha(gHud);
+    Font_SetColor(col);
+    AsciiToUnicode(gString, gUString);
+    if (gHud == 0) {
+        CHud_Alloc();
     }
-    FUN_0031f368(D_0048F374);
-    FUN_003f4180(0);
+    CHud_SetFont(gHud);
+    Font_SetProportional(0);
     f32 rect[4];
-    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
-    s32 w = FUN_003f4280(D_004FF3C8, 0, 0, rect, 1);
-    FUN_003f4180(1);
-    f32 h1 = FUN_003f4138();
+    Rect_Set(0.0f, 0.0f, 478.0f, 270.0f, rect);
+    s32 w = Font_GetStringWidth(gUString, 0, 0, rect, 1);
+    Font_SetProportional(1);
+    f32 h1 = Font_GetHeight();
     f32 x = 456.0f;
     f32 y = 100.0f;
-    FUN_0017a818(0.0f, y, x - (f32)(w + 4), h1 + y, rect);
-    FUN_003f4050(rect);
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    Rect_Set(0.0f, y, x - (f32)(w + 4), h1 + y, rect);
+    Font_DrawRect(rect);
+    if (gTextObject == NULL) {
+        gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* str = FUN_003fb1a8(D_0048A2A0, D_004B1BF8);
-    FUN_003f3d10(str, 0, 0);
-    FUN_003f4020(col);
-    FUN_003f4180(0);
-    f32 h2 = FUN_003f4138();
-    FUN_0017a818(0.0f, y, x, h2 + y, rect);
-    FUN_003f4050(rect);
-    FUN_003f3d10(D_004FF3C8, 0, 0);
+    u16* str = Text_Get(gTextObject, D_004B1BF8);
+    Font_PrintString(str, 0, 0);
+    Font_SetColor(col);
+    Font_SetProportional(0);
+    f32 h2 = Font_GetHeight();
+    Rect_Set(0.0f, y, x, h2 + y, rect);
+    Font_DrawRect(rect);
+    Font_PrintString(gUString, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002a9bb0);
@@ -319,36 +359,37 @@ void FUN_002a9e20(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002a9e70(u8* ped, s32 weaponType, s32 headshot) {
-    if (D_004CD4CA == 1) {
-        if (weaponType == D_004CD324 ||
-            (weaponType == 0x2D && D_004CD324 == 0x19) ||
-            (weaponType == 0x2A && D_004CD324 == 0x2B) ||
-            (weaponType == 0x2B && D_004CD324 == 0x2A) ||
-            (weaponType == 0x12 && D_004CD324 == 0x20) ||
-            (weaponType == 0x21 && D_004CD324 == 0x11) ||
-            (weaponType == 0x0C && D_004CD324 == 0x0D)) {
-            s32 model = *(s16*)(ped + 0x56);
-            if (D_004CD4EC == -1 || model == D_004CD4EC || model == D_004CD4F4 ||
-                model == D_004CD4F8 || model == D_004CD4FC) {
-                if (D_004CD4F0 == 0 || headshot != 0) {
-                    D_004CD4D8--;
-                    FUN_002fa808(D_00520D60, 0x61, 0);
+void CDarkel::RegisterKillByPlayer(CPed* victim, s32 weaponType, s32 headshot) {
+    if (CDarkel::Status == KILLFRENZY_ONGOING) {
+        if (weaponType == CDarkel::WeaponType ||
+            (weaponType == 0x2D && CDarkel::WeaponType == 0x19) ||
+            (weaponType == 0x2A && CDarkel::WeaponType == 0x2B) ||
+            (weaponType == 0x2B && CDarkel::WeaponType == 0x2A) ||
+            (weaponType == 0x12 && CDarkel::WeaponType == 0x20) ||
+            (weaponType == 0x21 && CDarkel::WeaponType == 0x11) ||
+            (weaponType == 0x0C && CDarkel::WeaponType == 0x0D)) {
+            s32 model = victim->m_nModelIndex;
+            if (CDarkel::ModelToKill == -1 || model == CDarkel::ModelToKill ||
+                model == CDarkel::ModelToKill2 || model == CDarkel::ModelToKill3 ||
+                model == CDarkel::ModelToKill4) {
+                if (CDarkel::bNeedHeadShot == 0 || headshot != 0) {
+                    CDarkel::KillsNeeded--;
+                    PlayFrontEndSound(D_00520D60, 0x61, 0);
                 }
             }
         }
     }
-    D_004CD458++;
-    D_00741B98[*(s16*)(ped + 0x56)]++;
-    if ((*(u64*)(ped + 0x1D0) & 0x80) == 0) {
-        D_00741998[*(s32*)(ped + 0x550)]++;
+    CStats::PeopleKilledByPlayer++;
+    CDarkel::RegisteredKills[victim->m_nModelIndex]++;
+    if (!victim->bChrisCriminal) {
+        CStats::PedsKilledOfThisType[victim->m_nPedType]++;
     } else {
-        D_007419E0++;
+        CStats::PedsKilledOfThisType[18]++;
     }
     if (headshot != 0) {
-        D_004CD2FC++;
+        CStats::HeadsPopped++;
     }
-    D_004CD4C4++;
+    CStats::KillsSinceLastCheckpoint++;
 }
 #else
 __asm__(".balign 8\n");
@@ -361,27 +402,28 @@ void FUN_002aa040(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (uses jtbl_004B1C00)
-void FUN_002aa058(u8* veh) {
-    if (D_004CD4CA == 1) {
-        s32 model = *(s16*)(veh + 0x56);
-        if (D_004CD4EC == -2 || model == D_004CD4EC || model == D_004CD4F4 ||
-            model == D_004CD4F8 || model == D_004CD4FC) {
-            D_004CD4D8--;
-            FUN_002fa808(D_00520D60, 0x62, 0);
+void CDarkel::RegisterCarBlownUpByPlayer(CVehicle* vehicle) {
+    if (CDarkel::Status == KILLFRENZY_ONGOING) {
+        s32 model = vehicle->m_nModelIndex;
+        if (CDarkel::ModelToKill == -2 || model == CDarkel::ModelToKill ||
+            model == CDarkel::ModelToKill2 || model == CDarkel::ModelToKill3 ||
+            model == CDarkel::ModelToKill4) {
+            CDarkel::KillsNeeded--;
+            PlayFrontEndSound(D_00520D60, 0x62, 0);
         }
     }
-    D_00741B98[*(s16*)(veh + 0x56)]++;
-    switch (FUN_003e6938(veh)) {
-    case 1:
-    case 2:
-        D_004CD450++;
+    CDarkel::RegisteredKills[vehicle->m_nModelIndex]++;
+    switch (vehicle->GetVehicleAppearance()) {
+    case VEHICLE_APPEARANCE_CAR:
+    case VEHICLE_APPEARANCE_BIKE:
+        CStats::CarsExploded++;
         break;
-    case 3:
-    case 5:
-        D_004CD464++;
+    case VEHICLE_APPEARANCE_HELI:
+    case VEHICLE_APPEARANCE_PLANE:
+        CStats::HelisDestroyed++;
         break;
-    case 4:
-        D_004CD45C++;
+    case VEHICLE_APPEARANCE_BOAT:
+        CStats::BoatsExploded++;
         break;
     }
 }
@@ -393,146 +435,145 @@ INCLUDE_ASM("asm/nonmatchings/darkel", FUN_002aa058);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002aa180(s32 weaponType, s32 timeLimit) {
-    D_004CD4CA = 1;
-    D_004CD4D8 = -1;
-    D_004CD4EC = 0;
-    D_004CD4F4 = 0;
-    D_004CD4F8 = 0;
-    D_004CD4FC = 0;
-    D_004CD4E4 = NULL;
-    D_004CD324 = weaponType;
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+void CDarkel::StartFrenzyTimed(s32 weaponType, s32 timeLimit) {
+    CDarkel::Status = KILLFRENZY_ONGOING;
+    CDarkel::KillsNeeded = -1;
+    CDarkel::ModelToKill = 0;
+    CDarkel::ModelToKill2 = 0;
+    CDarkel::ModelToKill3 = 0;
+    CDarkel::ModelToKill4 = 0;
+    CDarkel::pStartMessage = NULL;
+    CDarkel::WeaponType = weaponType;
+    if (gTextObject == NULL) {
+        gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* cmp = FUN_003fb1a8(D_0048A2A0, D_004B1C18);
-    if (D_004CD4E4 == cmp) {
-        D_004CD4E0 = 1;
-        D_004CD4E4 = NULL;
+    u16* cmp = Text_Get(gTextObject, D_004B1C18);
+    if (CDarkel::pStartMessage == cmp) {
+        CDarkel::bProperKillFrenzy = 1;
+        CDarkel::pStartMessage = NULL;
     } else {
-        D_004CD4E0 = 0;
+        CDarkel::bProperKillFrenzy = 0;
     }
-    D_004CD4DC = timeLimit / 1000;
-    D_004CD4D4 = 1;
-    D_004CD4CC = D_004CD104;
-    D_004CD4F0 = 0;
+    CDarkel::PreviousTime = timeLimit / 1000;
+    CDarkel::bStandardSoundAndMessages = 1;
+    CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+    CDarkel::bNeedHeadShot = 0;
     D_004CD314 = 0;
-    D_004CD4D0 = timeLimit;
-    if (D_004CD324 < 40) {
-        u8* wInfo = FUN_00407120(D_004CD324);
-        u8 slot = wInfo[0x68];
-        D_004CD500 = *(s32*)(FUN_0024a430() + slot * 0x1C + 0x578);
-        D_004CD504 = *(s32*)(FUN_0024a430() + slot * 0x1C + 0x584);
-        u8* player = FUN_0024a430();
-        D_004CD508 = *(s32*)(player + *(s8*)(player + 0x789) * 0x1C + 0x578);
-        if (D_004CD500 != 0) {
-            u8* oldInfo = FUN_00407120(D_004CD500);
-            s32 mi = *(s32*)(oldInfo + 0x60);
-            u8* model = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-            FUN_001ceb00(model);
+    CDarkel::TimeLimit = timeLimit;
+    if (CDarkel::WeaponType < 40) {
+        CWeaponInfo* wInfo = GetWeaponInfoForType(CDarkel::WeaponType);
+        s32 slot = wInfo->m_nWeaponSlot;
+        CDarkel::InterruptedWeaponType = FindPlayerPed()->m_Weapons[slot].m_eWeaponType;
+        CDarkel::AmmoInterruptedWeapon = FindPlayerPed()->m_Weapons[slot].m_nAmmoTotal;
+        CPed* player = FindPlayerPed();
+        CDarkel::InterruptedWeaponSelected = player->m_Weapons[player->m_nActiveWeaponSlot].m_eWeaponType;
+        if (CDarkel::InterruptedWeaponType != 0) {
+            CWeaponInfo* oldInfo = GetWeaponInfoForType(CDarkel::InterruptedWeaponType);
+            s32 mi = oldInfo->m_nModelId;
+            CBaseModelInfo* model = (mi < gModelInfoCount) ? gModelInfo[mi] : NULL;
+            CBaseModelInfo_AddRef(model);
         }
-        FUN_0024a430()[0xD12] |= 8;
-        FUN_001dd560(-1000.0f, FUN_0024a430(), D_004CD500);
-        FUN_001ffe90(FUN_0024a430(), D_004CD324, 30000, 1);
-        FUN_00200238(FUN_0024a430(), D_004CD324);
-        FUN_002376e0(FUN_0024a430(), D_004CD324);
-        if (FUN_0024a2d0() != NULL) {
-            FUN_00200168(FUN_0024a430(), (s8)FUN_0024a430()[0xCC8]);
-            u8* p1 = FUN_0024a430();
-            u8* p2 = FUN_0024a430();
-            s32 curWep = *(s32*)(p2 + *(s8*)(p2 + 0x789) * 0x1C + 0x578);
-            u8* p3 = FUN_0024a430();
-            s32 ammo = *(s32*)(p3 + *(s8*)(p3 + 0x789) * 0x1C + 0x584);
-            u8* p4 = FUN_0024a430();
-            u8* curInfo = FUN_00407120(*(s32*)(p4 + *(s8*)(p4 + 0x789) * 0x1C + 0x578));
-            s32 clip = *(s32*)(curInfo + 0x14);
+        FindPlayerPed()->m_nPlayerFlagsD12 |= 8;
+        CPed_RemoveWeaponAnims(-1000.0f, FindPlayerPed(), CDarkel::InterruptedWeaponType);
+        CPed_GiveWeapon(FindPlayerPed(), CDarkel::WeaponType, 30000, 1);
+        CPed_SetCurrentWeapon(FindPlayerPed(), CDarkel::WeaponType);
+        CPed_MakeChangesForNewWeapon(FindPlayerPed(), CDarkel::WeaponType);
+        if (FindPlayerVehicle() != NULL) {
+            CPed_SetWeaponSlot(FindPlayerPed(), FindPlayerPed()->m_nChosenWeapon);
+            CPed* p1 = FindPlayerPed();
+            CPed* p2 = FindPlayerPed();
+            s32 curWep = p2->m_Weapons[p2->m_nActiveWeaponSlot].m_eWeaponType;
+            CPed* p3 = FindPlayerPed();
+            s32 ammo = p3->m_Weapons[p3->m_nActiveWeaponSlot].m_nAmmoTotal;
+            CPed* p4 = FindPlayerPed();
+            CWeaponInfo* curInfo = GetWeaponInfoForType(p4->m_Weapons[p4->m_nActiveWeaponSlot].m_eWeaponType);
+            s32 clip = curInfo->m_nAmountofAmmunition;
             if (ammo < clip) {
                 clip = ammo;
             }
-            FUN_00200358(p1, curWep, clip);
-            FUN_0023a320(FUN_0024a430(), 0);
+            CPed_SetAmmo(p1, curWep, clip);
+            CPed_ClearWeaponTarget(FindPlayerPed(), 0);
         }
     }
-    if (D_004CD4D4 != 0) {
-        FUN_002fa808(D_00520D60, 0x5E, 0);
+    if (CDarkel::bStandardSoundAndMessages != 0) {
+        PlayFrontEndSound(D_00520D60, 0x5E, 0);
     }
 }
 
-void FUN_002aa4a0(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 model1, u16* text, s32 model2, s32 model3, s32 model4, s32 showMsg, s32 headshotOnly) {
-    s32 wep = weaponType;
-    if (wep == 0x2D) {
-        wep = 0x19;
-    } else if (wep == 0x2A || wep == 0x2B) {
-        wep = 0;
+void CDarkel::StartFrenzy(s32 weaponType, s32 timeLimit, u16 killsNeeded, s32 model1, u16* text, s32 model2, s32 model3, s32 model4, s32 showMsg, s32 headshotOnly) {
+    s32 fixedWeapon = weaponType;
+    if (fixedWeapon == 0x2D) {
+        fixedWeapon = 0x19;
+    } else if (fixedWeapon == 0x2A || fixedWeapon == 0x2B) {
+        fixedWeapon = 0;
     }
-    D_004CD4CA = 1;
-    D_004CD4E8 = killsNeeded;
-    D_004CD4EC = model1;
-    D_004CD4F4 = model2;
-    D_004CD4F8 = model3;
-    D_004CD4FC = model4;
-    D_004CD324 = weaponType;
-    D_004CD4D8 = killsNeeded;
-    D_004CD4E4 = text;
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    CDarkel::Status = KILLFRENZY_ONGOING;
+    CDarkel::TotalKillsNeeded = killsNeeded;
+    CDarkel::ModelToKill = model1;
+    CDarkel::ModelToKill2 = model2;
+    CDarkel::ModelToKill3 = model3;
+    CDarkel::ModelToKill4 = model4;
+    CDarkel::WeaponType = weaponType;
+    CDarkel::KillsNeeded = killsNeeded;
+    CDarkel::pStartMessage = text;
+    if (gTextObject == NULL) {
+        gTextObject = Text_Alloc(AllocMemory(5000));
     }
-    u16* cmp = FUN_003fb1a8(D_0048A2A0, D_004B1C18);
-    if (D_004CD4E4 == cmp) {
-        D_004CD4E0 = 1;
-        D_004CD4E4 = NULL;
+    u16* cmp = Text_Get(gTextObject, D_004B1C18);
+    if (CDarkel::pStartMessage == cmp) {
+        CDarkel::bProperKillFrenzy = 1;
+        CDarkel::pStartMessage = NULL;
     } else {
-        D_004CD4E0 = 0;
+        CDarkel::bProperKillFrenzy = 0;
     }
-    D_004CD4DC = timeLimit / 1000;
-    D_004CD4F0 = headshotOnly;
-    D_004CD4D4 = showMsg;
-    D_004CD4CC = D_004CD104;
-    D_004CD4D0 = timeLimit;
-    if (wep < 40) {
-        s32 w2 = weaponType;
-        u8* wInfo;
-        if (w2 == 0x2D) {
-            wInfo = FUN_00407120(0x19);
-        } else if (w2 == 0x2A || w2 == 0x2B) {
-            wInfo = FUN_00407120(0);
+    CDarkel::PreviousTime = timeLimit / 1000;
+    CDarkel::bNeedHeadShot = headshotOnly;
+    CDarkel::bStandardSoundAndMessages = showMsg;
+    CDarkel::TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+    CDarkel::TimeLimit = timeLimit;
+    if (fixedWeapon < 40) {
+        CWeaponInfo* wInfo;
+        if (weaponType == 0x2D) {
+            wInfo = GetWeaponInfoForType(0x19);
+        } else if (weaponType == 0x2A || weaponType == 0x2B) {
+            wInfo = GetWeaponInfoForType(0);
         } else {
-            wInfo = FUN_00407120(w2);
+            wInfo = GetWeaponInfoForType(weaponType);
         }
-        u8 slot = wInfo[0x68];
-        D_004CD500 = *(s32*)(FUN_0024a430() + slot * 0x1C + 0x578);
-        D_004CD504 = *(s32*)(FUN_0024a430() + slot * 0x1C + 0x584);
-        u8* player = FUN_0024a430();
-        D_004CD508 = *(s32*)(player + *(s8*)(player + 0x789) * 0x1C + 0x578);
-        if (D_004CD500 != 0) {
-            u8* oldInfo = FUN_00407120(D_004CD500);
-            s32 mi = *(s32*)(oldInfo + 0x60);
-            u8* model = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-            FUN_001ceb00(model);
+        s32 slot = wInfo->m_nWeaponSlot;
+        CDarkel::InterruptedWeaponType = FindPlayerPed()->m_Weapons[slot].m_eWeaponType;
+        CDarkel::AmmoInterruptedWeapon = FindPlayerPed()->m_Weapons[slot].m_nAmmoTotal;
+        CPed* player = FindPlayerPed();
+        CDarkel::InterruptedWeaponSelected = player->m_Weapons[player->m_nActiveWeaponSlot].m_eWeaponType;
+        if (CDarkel::InterruptedWeaponType != 0) {
+            CWeaponInfo* oldInfo = GetWeaponInfoForType(CDarkel::InterruptedWeaponType);
+            s32 mi = oldInfo->m_nModelId;
+            CBaseModelInfo* model = (mi < gModelInfoCount) ? gModelInfo[mi] : NULL;
+            CBaseModelInfo_AddRef(model);
         }
-        FUN_001dd560(-1000.0f, FUN_0024a430(), D_004CD500);
-        FUN_001ffe90(FUN_0024a430(), wep, 30000, 1);
-        FUN_00200238(FUN_0024a430(), wep);
-        FUN_002376e0(FUN_0024a430(), wep);
-        if (FUN_0024a2d0() != NULL) {
-            FUN_00200168(FUN_0024a430(), (s8)FUN_0024a430()[0xCC8]);
-            u8* p1 = FUN_0024a430();
-            u8* p2 = FUN_0024a430();
-            s32 curWep = *(s32*)(p2 + *(s8*)(p2 + 0x789) * 0x1C + 0x578);
-            u8* p3 = FUN_0024a430();
-            s32 ammo = *(s32*)(p3 + *(s8*)(p3 + 0x789) * 0x1C + 0x584);
-            u8* p4 = FUN_0024a430();
-            u8* curInfo = FUN_00407120(*(s32*)(p4 + *(s8*)(p4 + 0x789) * 0x1C + 0x578));
-            s32 clip = *(s32*)(curInfo + 0x14);
+        CPed_RemoveWeaponAnims(-1000.0f, FindPlayerPed(), CDarkel::InterruptedWeaponType);
+        CPed_GiveWeapon(FindPlayerPed(), fixedWeapon, 30000, 1);
+        CPed_SetCurrentWeapon(FindPlayerPed(), fixedWeapon);
+        CPed_MakeChangesForNewWeapon(FindPlayerPed(), fixedWeapon);
+        if (FindPlayerVehicle() != NULL) {
+            CPed_SetWeaponSlot(FindPlayerPed(), FindPlayerPed()->m_nChosenWeapon);
+            CPed* p1 = FindPlayerPed();
+            CPed* p2 = FindPlayerPed();
+            s32 curWep = p2->m_Weapons[p2->m_nActiveWeaponSlot].m_eWeaponType;
+            CPed* p3 = FindPlayerPed();
+            s32 ammo = p3->m_Weapons[p3->m_nActiveWeaponSlot].m_nAmmoTotal;
+            CPed* p4 = FindPlayerPed();
+            CWeaponInfo* curInfo = GetWeaponInfoForType(p4->m_Weapons[p4->m_nActiveWeaponSlot].m_eWeaponType);
+            s32 clip = curInfo->m_nAmountofAmmunition;
             if (ammo < clip) {
                 clip = ammo;
             }
-            FUN_00200358(p1, curWep, clip);
-            FUN_0023a320(FUN_0024a430(), 0);
+            CPed_SetAmmo(p1, curWep, clip);
+            CPed_ClearWeaponTarget(FindPlayerPed(), 0);
         }
     }
-    if (D_004CD4D4 != 0) {
-        FUN_002fa808(D_00520D60, 0x5E, 0);
+    if (CDarkel::bStandardSoundAndMessages != 0) {
+        PlayFrontEndSound(D_00520D60, 0x5E, 0);
     }
 }
 #else
