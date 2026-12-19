@@ -4,6 +4,7 @@
 #include "CPed.h"
 #include "CObject.h"
 #include "CWorld.h"
+#include "CCutsceneMgr.h"
 #include "RwTexture.h"
 
 extern "C" {
@@ -14,7 +15,7 @@ extern "C" {
     extern u16 D_004CD444;
     extern void* D_0048F4F8;
     extern void* D_0048F4FC;
-    extern void* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
     extern s32 D_004CD5AC;
     extern s32 D_00489F7C;
     extern s32 D_0048A014;
@@ -80,13 +81,19 @@ extern "C" {
     void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) __asm__("FUN_003c7ed8");
     void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) __asm__("FUN_003c81b0");
     void FUN_003c8618(CStreaming* self, s32 model);
+    void CStreaming_RemoveModel(CStreaming* self, s32 model) __asm__("FUN_003c8618");
     void FUN_003c88e0(CStreaming* self);
+    void CStreaming_RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003c88e0");
     void FUN_003c89c0(CStreaming* self, void* pos);
     void FUN_003c8a00(CStreaming* self, void* pos);
+    void CStreaming_LoadScene(CStreaming* self, void* pos) __asm__("FUN_003c8a00");
     s32 FUN_003c8b48(CStreaming* self, s32 txd);
+    s32 CStreaming_IsTxdUsedByRequestedModels(CStreaming* self, s32 txd) __asm__("FUN_003c8b48");
     s32 FUN_003c8bc8(CStreaming* self, s32 animGroup);
+    s32 CStreaming_AreAnimsUsedByRequestedModels(CStreaming* self, s32 animGroup) __asm__("FUN_003c8bc8");
     void FUN_003c8ca8(CStreaming* self);
     s32 FUN_003c8cd8(CStreaming* self, s32 model);
+    s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) __asm__("FUN_003c8cd8");
     s32 FUN_003c8f28(CStreaming* self);
     s32 FUN_003c8f60(CStreaming* self);
     s32 FUN_003c9080(CStreaming* self, s32 idx);
@@ -151,7 +158,7 @@ extern "C" {
     void FUN_003b6b20(void* obj, s32 arg);
     s32 FUN_00432788(void* zone);
     s32 FUN_00432b38(s32 group);
-    void FUN_00432e90(s32 model, s32 a, u16 b);
+    void FUN_00432e90(s32 model, s32 a, s32 b);
     void FUN_00432f08(s32 model);
     void FUN_0046fe00(void);
     void* FUN_00471400(void);
@@ -543,14 +550,14 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c81b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3
-void FUN_003c8618(CStreaming* self, s32 model) {
+void CStreaming_RemoveModel(CStreaming* self, s32 model) {
     for (s32 i = 0; i < 20; i++) {
         if (self->m_vehiclesLoaded[i] == model) {
             self->m_lastVehicleIndex = i;
             self->m_numVehiclesLoaded--;
             self->m_vehiclesLoaded[i] = -1;
-            u8* mi = GetModelInfo(model);
-            if (*(s8*)(mi + 0x275) != -1) {
+            CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));
+            if (mi->m_vehicleClass != -1) {
                 FUN_00432f08(model);
             }
             break;
@@ -566,14 +573,14 @@ void FUN_003c8618(CStreaming* self, s32 model) {
         return;
     }
     if (model >= self->m_animOffset) {
-        if (FUN_003c8bc8(self, FUN_003c6720(self, model)) != 0) {
+        if (CStreaming_AreAnimsUsedByRequestedModels(self, FUN_003c6720(self, model)) != 0) {
             return;
         }
     }
     if (info->m_loadState == 1) {
         if (model < self->m_txdOffset) {
-            u8* mi = GetModelInfo(model);
-            (*(void (**)(u8*))(*(s32*)(mi + 0x24) + 0x10))(mi);
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+            mi->DeleteRwObject();
             FUN_00476968(D_004BDA00, model);
         } else if (model < self->m_colOffset) {
             FUN_003a5a30(FUN_003c6710(self, model));
@@ -594,7 +601,7 @@ void FUN_003c8618(CStreaming* self, s32 model) {
         CStreamingInfo* reloaded = FUN_003c66b0(self, model);
         FUN_003c7488(self, model, reloaded->m_size * -0x800);
     } else {
-        CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+        CStreamingRequest* sentinel = &self->m_requestList;
         for (CStreamingRequest* req = sentinel->m_next; req != sentinel; req = req->m_next) {
             if (req->m_modelIndex == model) {
                 if (req->m_requestHandle != 0) {
@@ -620,15 +627,15 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8618);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-void FUN_003c88e0(CStreaming* self) {
+void CStreaming_RemoveAllUnusedModels(CStreaming* self) {
     for (s32 i = 19; i >= 0; i--) {
         FUN_003cbd20();
     }
     for (s32 model = 400; model < self->m_txdOffset; model++) {
         if (FUN_003c6738(self, model) != 0) {
-            u8* mi = GetModelInfo(model);
-            if (*(s16*)(mi + 0x1C) == 0) {
-                FUN_003c8618(self, model);
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+            if (mi->GetNumRefs() == 0) {
+                CStreaming_RemoveModel(self, model);
                 FUN_003c66b0(self, model)->m_flags = 0;
             }
         }
@@ -645,7 +652,7 @@ void FUN_003c89c0(CStreaming* self, void* pos) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c8a00(CStreaming* self, void* pos) {
+void CStreaming_LoadScene(CStreaming* self, void* pos) {
     s32 island = FUN_00367880(D_00488C60);
     if (island == 0) {
         island = D_004CD118;
@@ -659,7 +666,7 @@ void FUN_003c8a00(CStreaming* self, void* pos) {
         FUN_004714a0();
     }
     FUN_00108e98(D_0048F4FC);
-    FUN_003c7c58(self);
+    CStreaming_FlushRequestList(self);
     D_004CD5AC = 0;
     FUN_003cb1d0(self);
     FUN_003606c8();
@@ -672,7 +679,7 @@ void FUN_003c8a00(CStreaming* self, void* pos) {
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x20) == 0) {
+    if (D_0048F820->m_bLoaded == 0) {
         FUN_0010d138(pos, 0);
     }
     FUN_003c7048(self, 1, 0);
@@ -685,14 +692,14 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8a00);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register diff only)
-s32 FUN_003c8b48(CStreaming* self, s32 txd) {
-    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+s32 CStreaming_IsTxdUsedByRequestedModels(CStreaming* self, s32 txd) {
+    CStreamingRequest* sentinel = &self->m_requestList;
     CStreamingRequest* req = sentinel->m_next;
     while (req != sentinel) {
         s32 model = req->m_modelIndex;
         if (model != -1 && model < self->m_txdOffset) {
-            u8* mi = GetModelInfo(model);
-            if (*(s16*)(mi + 0x1E) == txd) {
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+            if (mi->GetTxdSlot() == txd) {
                 return 1;
             }
         }
@@ -706,14 +713,14 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c8b48);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register diff only)
-s32 FUN_003c8bc8(CStreaming* self, s32 animGroup) {
-    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+s32 CStreaming_AreAnimsUsedByRequestedModels(CStreaming* self, s32 animGroup) {
+    CStreamingRequest* sentinel = &self->m_requestList;
     CStreamingRequest* req = sentinel->m_next;
     while (req != sentinel) {
         s32 model = req->m_modelIndex;
         if (model != -1 && model < self->m_txdOffset) {
-            u8* mi = GetModelInfo(model);
-            if ((*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi) == animGroup) {
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+            if (mi->GetAnimFileIndex() == animGroup) {
                 return 1;
             }
         }
@@ -733,7 +740,7 @@ void FUN_003c8ca8(CStreaming* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3
-s32 FUN_003c8cd8(CStreaming* self, s32 model) {
+s32 CStreaming_AddToLoadedVehiclesList(CStreaming* self, s32 model) {
     if (self->m_numVehiclesLoaded < self->m_desiredNumVehiclesLoaded) {
         s32 i = 0;
         while (self->m_vehiclesLoaded[self->m_lastVehicleIndex] != -1) {
@@ -752,8 +759,8 @@ s32 FUN_003c8cd8(CStreaming* self, s32 model) {
         while (true) {
             s32 v = self->m_vehiclesLoaded[self->m_lastVehicleIndex];
             if (v != -1 && (FUN_003c66b0(self, v)->m_flags & 0x83) == 0) {
-                u8* mi = GetModelInfo(v);
-                if (*(s16*)(mi + 0x1C) == 0) {
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(v);
+                if (mi->GetNumRefs() == 0) {
                     evict = v;
                     break;
                 }
@@ -775,7 +782,7 @@ s32 FUN_003c8cd8(CStreaming* self, s32 model) {
             }
             self->m_lastVehicleIndex = freeSlot;
         } else {
-            FUN_003c8618(self, evict);
+            CStreaming_RemoveModel(self, evict);
         }
     }
     self->m_numVehiclesLoaded++;
@@ -784,9 +791,9 @@ s32 FUN_003c8cd8(CStreaming* self, s32 model) {
     if (self->m_lastVehicleIndex == 20) {
         self->m_lastVehicleIndex = 0;
     }
-    u8* mi = GetModelInfo(model);
-    if (*(s8*)(mi + 0x275) != -1) {
-        FUN_00432e90(model, *(s8*)(mi + 0x275), *(u16*)(mi + 0x272));
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));
+    if (mi->m_vehicleClass != -1) {
+        FUN_00432e90(model, mi->m_vehicleClass, mi->m_frequency);
     }
     return 1;
 }

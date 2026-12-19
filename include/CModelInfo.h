@@ -40,6 +40,11 @@ struct CBaseModelInfo {
     inline u8 GetNum2dEffects() const { return m_num2dEffects; }
     inline C2dEffect* Get2dEffect(s32 index) const;
     inline s16 GetTxdSlot() const { return m_txdSlot; }
+    inline s16 GetNumRefs() const { return m_refCount; }
+    inline void DeleteRwObject() {
+        typedef void (*DeleteRwObjectFn)(CBaseModelInfo*);
+        ((DeleteRwObjectFn)vtable[0x10 / 4])(this);
+    }
     inline void* GetRwObject() {
         typedef void* (*GetRwObjectFn)(CBaseModelInfo*);
         return ((GetRwObjectFn)vtable[0x1C / 4])(this);
@@ -88,7 +93,10 @@ struct CVehicleModelInfo {
     u8 m_numScriptColours;      // 0x162
     u8 pad163[0x270 - 0x163];   // 0x163..0x26F
     s16 m_planeLodId;           // 0x270..0x271
-    u8 pad272[0x27C - 0x272];   // 0x272..0x27B
+    s16 m_frequency;            // 0x272..0x273
+    s8 m_level;                 // 0x274
+    s8 m_vehicleClass;          // 0x275
+    u8 pad276[0x27C - 0x276];   // 0x276..0x27B
     u32 m_nVehicleFlags;        // 0x27C
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
