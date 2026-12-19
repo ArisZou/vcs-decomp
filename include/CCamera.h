@@ -362,7 +362,12 @@ struct CCamera {
     void ProcessObbeCinemaCameraCar(void) __asm__("FUN_0037b938");
     void ProcessObbeCinemaCameraBoat(void) __asm__("FUN_0037bab8");
     void ProcessObbeCinemaCameraHeli(void) __asm__("FUN_0037bc38");
+    void ProcessObbeCinemaCameraPed(void) __asm__("FUN_0037bdc0");
     void ProcessWideScreenOn(void) __asm__("FUN_0037bef0");
+    void Restore(void) __asm__("FUN_0037bf30");
+    void RestoreWithJumpCut(void) __asm__("FUN_0037c0e8");
+    void SetCameraDirectlyInFrontForFollowPed_CamOnAString(void) __asm__("FUN_0037c2c8");
+    void SetCameraDirectlyBehindForFollowPed_CamOnAString(void) __asm__("FUN_0037c338");
     void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
                                    CVectorPad& up, f32& fov) __asm__("FUN_0037d598");
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
