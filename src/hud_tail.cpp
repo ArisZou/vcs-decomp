@@ -2,6 +2,7 @@
 #include "CPad.h"
 #include "CModelInfo.h"
 #include "CPhysical.h"
+#include "CAutomobile.h"
 #include "CHud.h"
 #include "FrontendXtra.h"
 
@@ -116,7 +117,14 @@ struct ScriptMessageExtra {
 };
 
 struct FrontendCustomWidgetItem {
-    u8 m_pad00[0x14];
+    u8 m_pad00[4];
+    f32 m_fValue;         // 0x04
+    u8 m_pad08[0x0C];     // 0x08..0x13
+};
+
+struct TextStringPair {
+    s32 m_nLen;           // 0x00
+    const char* m_pText;  // 0x04
 };
 
 struct FrontendCustomWidget : CFrontendWidget {
@@ -281,6 +289,21 @@ EhRegContext* FUN_004471f8(u32, EhRegContext*);
 u32   FUN_0024c3a0(void*);
 void  FUN_0024c338(void*, s32);
 void  FUN_003289d0(void*, u32, void*, s32);
+void  FUN_0045f180(const char*);
+void  FUN_003028b8(void*, void*, s32);
+void* FUN_003f3968(void*, s32);
+f32*  FUN_0024bec0(void*);
+void  FUN_0024bda8(void*, f32, f32, f32);
+void* FUN_0024bf90(void*);
+void  FUN_0024bf20(void*, void*);
+void  FUN_0024bff0(f32, f32, void*);
+void* FUN_0024c070(void*);
+void  FUN_0046f8c0(void*, const char*, s32);
+void* FUN_002bb658(void);
+void  FUN_002bc9f8(void*, void*);
+extern u8 D_004C8F58[];
+extern u8 D_004CD030[];
+extern u8 D_006EE238;
 extern u8 D_006EE258;
 extern u8 D_006EE2A0;
 extern u8 D_006EE248;
@@ -487,9 +510,43 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004400a0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440418);
 
+#ifdef NON_MATCHING
+void FUN_00440420(FrontendCustomWidget* self, s32 delta) {
+    s32 step = (delta >> 2) + 1;
+    s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    if (count == 0) {
+        return;
+    }
+    for (s32 i = 0; i < count; i++) {
+        if (i >= (s32)(self->m_pItemsEnd - self->m_pItemsBegin)) {
+            FUN_0045f180((const char*)D_004C8F58);
+            FUN_004604f0();
+        }
+        self->m_pItemsBegin[i].m_fValue -= (f32)step;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440420);
+#endif
 
+#ifdef NON_MATCHING
+void FUN_004404e8(FrontendCustomWidget* self, s32 delta) {
+    s32 step = (delta >> 2) + 1;
+    s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
+    if (count == 0) {
+        return;
+    }
+    for (s32 i = 0; i < count; i++) {
+        if (i >= (s32)(self->m_pItemsEnd - self->m_pItemsBegin)) {
+            FUN_0045f180((const char*)D_004C8F58);
+            FUN_004604f0();
+        }
+        self->m_pItemsBegin[i].m_fValue += (f32)step;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004404e8);
+#endif
 
 void FUN_004405b0(int param_1) {
     FUN_003f40b0(*(float*)(param_1 + 0x118));
@@ -839,7 +896,35 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004419f8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ac0);
 
+#ifdef NON_MATCHING
+s32 FUN_00441bc8(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (handle != NULL) {
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            CVehicle* veh = (CVehicle*)handle->m_pPhysical80;
+            if (veh->m_pDriver != NULL) {
+                FUN_003028b8(veh->m_pDriver, veh, 0);
+            }
+            for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
+                void* pass = FUN_003f3968(veh, i);
+                if (pass != NULL) {
+                    pass = FUN_003f3968(veh, i);
+                    FUN_003028b8(pass, veh, 0);
+                }
+            }
+        } else {
+            ScriptMessageInt msg;
+            msg.m_nSize = 0x0C;
+            msg.m_nType = D_006EE238;
+            msg.m_nIndex = handle->m_nIndex03;
+            msg.m_nId = handle->m_nId08;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441bc8);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00441ca8(void* param_1) {
@@ -1159,11 +1244,77 @@ s32 FUN_00442860(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442860);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_00442918(void* param_1) {
+    void* obj = (void*)FUN_004427d8(param_1);
+    if (obj == NULL) {
+        return 0;
+    }
+    if (FUN_00109770(param_1) < 2) {
+        f32* pos = FUN_0024bec0(obj);
+        FUN_00109e80(param_1, pos[0]);
+        pos = FUN_0024bec0(obj);
+        FUN_00109e80(param_1, pos[1]);
+        return 2;
+    }
+    f32 x = FUN_0019a318(param_1, 2);
+    f32 y = FUN_0019a318(param_1, 3);
+    f32 duration = FUN_00109b90(param_1, 4);
+    FUN_0024bda8(obj, x, y, duration);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442918);
+#endif
 
+#ifdef NON_MATCHING
+s32 FUN_004429e8(void* param_1) {
+    void* obj = (void*)FUN_004427d8(param_1);
+    if (obj == NULL) {
+        return 0;
+    }
+    if (FUN_00109770(param_1) < 2) {
+        TextStringPair* pair = (TextStringPair*)FUN_0024bf90(obj);
+        FUN_00109f28(param_1, pair->m_pText);
+        return 1;
+    }
+    const char* text = FUN_0019a218(param_1, 2, 0);
+    s32 len = FUN_0045d680(text);
+    FXString outStr;
+    FUN_0046f8c0(&outStr, text, len);
+    FUN_0024bf20(obj, &outStr);
+    if (outStr.m_pEnd != (char*)D_004CD030) {
+        void* heap = FUN_002bb658();
+        FUN_002bc9f8(heap, outStr.m_pEnd);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004429e8);
+#endif
 
+#ifdef NON_MATCHING
+s32 FUN_00442ab8(void* param_1) {
+    void* obj = (void*)FUN_004427d8(param_1);
+    if (obj == NULL) {
+        return 0;
+    }
+    if (FUN_00109770(param_1) < 2) {
+        f32* pos = (f32*)FUN_0024c070(obj);
+        FUN_00109e80(param_1, pos[0]);
+        pos = (f32*)FUN_0024c070(obj);
+        FUN_00109e80(param_1, pos[1]);
+        return 2;
+    }
+    f32 x = FUN_00109b90(param_1, 2);
+    f32 y = FUN_00109b90(param_1, 3);
+    f32 y2 = (y != 0.0f) ? y : x;
+    FUN_0024bff0(x, y2, obj);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442ab8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442b88);
 
@@ -1373,7 +1524,26 @@ u64 FUN_00443a50(s64 param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
 #endif
 
+#ifdef NON_MATCHING
+f32 FUN_00443ae8(s64 param_1) {
+    u64 bits = (u64)param_1;
+    if ((bits >= 0x0020000000000000ULL && bits <= 0xFFE0000000000000ULL) && ((bits & 0x7FF) != 0)) {
+        bits |= 0x800;
+    }
+    u64 hi = FUN_00445188((u64)(s64)(s32)(bits >> 32));
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    s32 lo = (s32)(u32)bits;
+    u64 loVal = FUN_00445188((u64)(s64)lo);
+    if (lo < 0) {
+        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+    }
+    u64 result = FUN_00444b50(hi, loVal);
+    return FUN_004453a8(result);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
+#endif
 
 #ifdef NON_MATCHING
 u64 FUN_00443bc8(u64 a, u64 b) {
@@ -1739,7 +1909,43 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00445AF8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00445B00);
 
+#ifdef NON_MATCHING
+struct RangeTableEntry {
+    u32 m_nStart;
+    u32 m_nEnd;
+    u32 m_nValue;
+};
+
+u32 FUN_00445b08(u32 key, RangeTableEntry* table) {
+    s32 best = -1;
+    if (table != NULL) {
+        s32 index = 0;
+        RangeTableEntry* entry = table;
+        if (entry->m_nStart != 0xFFFFFFFF) {
+            do {
+                if (key >= entry->m_nStart && key < entry->m_nEnd) {
+                    if (best == -1 ||
+                        (entry->m_nEnd <= table[best].m_nEnd && entry->m_nStart >= table[best].m_nStart)) {
+                        best = index;
+                    }
+                } else {
+                    if (best >= 0 && key < entry->m_nStart) {
+                        break;
+                    }
+                }
+                entry++;
+                index++;
+            } while (entry->m_nStart != 0xFFFFFFFF);
+        }
+        if (best != -1) {
+            return table[best].m_nValue;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445b08);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445be0);
 
