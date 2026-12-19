@@ -56,22 +56,6 @@ static inline f32 DotProduct2D(const CVector2D& v1, const CVector2D& v2) {
     return v1.x * v2.x + v1.y * v2.y;
 }
 
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
-    CVectorPad r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
-}
-
-static inline f32 VecMag(const CVectorPad& v) {
-    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static inline f32 DotProduct(const CVectorPad& v1, const CVectorPad& v2) {
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
-
 extern "C" {
     extern s32 D_0050DEF8[];
 
@@ -170,7 +154,10 @@ s64 FUN_001003f0(CRunningScript* script) {
 }
 
 #ifdef NON_MATCHING
-s64 FUN_00100470(CRunningScript* script) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GET_DISTANCE_BETWEEN_2D_POINTS
+s64 GetDistanceBetween2DPoints(CRunningScript* script) __asm__("FUN_00100470");
+s64 GetDistanceBetween2DPoints(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
     CVector2D v1;
     v1.x = GET_FLOAT_PARAM(0);
@@ -184,7 +171,10 @@ s64 FUN_00100470(CRunningScript* script) {
     return 0;
 }
 
-s64 FUN_00100530(CRunningScript* script) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// COMMAND_GET_DISTANCE_BETWEEN_3D_POINTS
+s64 GetDistanceBetween3DPoints(CRunningScript* script) __asm__("FUN_00100530");
+s64 GetDistanceBetween3DPoints(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
     CVectorPad v1;
     v1.x = GET_FLOAT_PARAM(0);
@@ -195,7 +185,7 @@ s64 FUN_00100530(CRunningScript* script) {
     v2.y = GET_FLOAT_PARAM(4);
     v2.z = GET_FLOAT_PARAM(5);
     CVectorPad diff = v1 - v2;
-    SetFloatParam(0, VecMag(diff));
+    SetFloatParam(0, diff.Magnitude());
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
