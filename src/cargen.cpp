@@ -165,6 +165,11 @@ extern "C" {
     void* FUN_003fb1a8(void* text, s32 key);
     void FUN_003b0130(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
     void FUN_003b03d0(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
+    void FUN_003b02b8(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9);
+    void FUN_003b05b0(void* text, s32 arg1, u16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
+    void* FUN_003f3968(CVehicle* veh, s32 seat);
+    void FUN_00137d68(f32 val, CAutomobile* self);
+    s32 FUN_0011b3a0(void* p, s32 a, void* b, s32* out1, s32* out2);
     f32 FUN_004080b8(void);
     void FUN_00347e78(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self);
     void FUN_002fa458(f32 x, f32 y, void* audio, s32 audioEntityId, s32 soundId);
@@ -733,8 +738,22 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4db8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003d4e50(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    bool flag = false;
+    if (D_0050DEF8[1] < (s32)veh->m_nMaxPassengers) {
+        flag = FUN_003f3968(veh, D_0050DEF8[1]) == NULL;
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4e50);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d4f48(CRunningScript* script) {
@@ -912,8 +931,25 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5758);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003d57d8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    f32 angle = (*(f32*)&D_0050DEF8[1] - 90.0f) * 0.017453294f;
+    while (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    while (angle > 6.2831855f) {
+        angle -= 6.2831855f;
+    }
+    FUN_00137d68(angle, (CAutomobile*)veh);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d57d8);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d58d0(CRunningScript* script) {
@@ -1464,8 +1500,22 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7db0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7e30);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003d7ff8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    bool flag = (veh->m_nFlags268 & 0x2000000ULL) != 0;
+    if (flag) {
+        veh->m_nFlags268 &= ~0x2000000ULL;
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7ff8);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d80f0);
@@ -2073,8 +2123,27 @@ s64 FUN_003dab38(void) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003dab58(CRunningScript* script) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_003b05b0(text, D_0050DEF8[1], (u16)(D_0050DEF8[2] - 1), D_0050DEF8[0],
+                 -1, -1, -1, -1, -1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dab58);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2098,8 +2167,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dac50);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003dad40(CRunningScript* script) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_003b02b8(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+                 -1, -1, -1, -1, -1, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dad40);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2604,11 +2692,49 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcda0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003dce80(CRunningScript* script) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    FUN_003b02b8(text, D_0050DEF8[1], (u16)D_0050DEF8[2], D_0050DEF8[0],
+                 -1, -1, -1, -1, -1, 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dce80);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003dcf78(CRunningScript* script) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    FUN_003b02b8(text, D_0050DEF8[2], (u16)D_0050DEF8[3], D_0050DEF8[0], D_0050DEF8[1],
+                 -1, -1, -1, -1, 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcf78);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3182,8 +3308,21 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s64 FUN_003debf0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    void* p = FUN_0011b680();
+    s32 out[2];
+    s32 result = FUN_0011b3a0(p, D_0050DEF8[0], ped, &out[0], &out[1]);
+    script->UpdateCompareFlag(result != 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
