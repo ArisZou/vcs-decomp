@@ -692,13 +692,27 @@ public:
             u8 m_bPadCC9;       // 0xCC9
             u8 m_nDrunkenness;  // 0xCCA
             u8 m_nFadeDrunkenness; // 0xCCB
-            u32 m_nPlayerFlagsHigh; // 0xCCC..0xCCF
+            union {
+                u32 m_nPlayerFlagsHigh; // 0xCCC..0xCCF
+                struct {
+                    u8 m_nLockOnTimer;  // 0xCCC
+                    u8 m_padCCD[3];     // 0xCCD..0xCCF
+                };
+            };
         };
         struct {
-            u64 m_nPadCC8_0_42 : 43;
+            u64 m_nPadCC8_0_40 : 41;
+            u64 m_bAttackButtonHeld : 1; // 0xCC8 bit 41
+            u64 m_nPadCC8_42 : 1;
             u64 m_bAdrenalineActive : 1; // 0xCC8 bit 43
             u64 m_bCanBeDamaged : 1; // 0xCC8 bit 44
-            u64 m_nPadCC8_45_63 : 19;
+            u64 m_nPadCC8_45_47 : 3;
+            u64 m_bHasWeaponLockOn : 1; // 0xCC8 bit 48
+            u64 m_nPadCC8_49_50 : 2;
+            u64 m_bFreeAimActive : 1; // 0xCC8 bit 51
+            u64 m_nPadCC8_52 : 1;
+            u64 m_bForceFreeAim : 1; // 0xCC8 bit 53
+            u64 m_nPadCC8_54_63 : 10;
         };
         u8 m_aPlayerFlagBytes[8];
     };
@@ -830,6 +844,7 @@ public:
     void UpdateFreeAimDummy(CPad* pad) __asm__("FUN_002343e0");
     bool DoesPlayerWantNewWeapon(s32 weaponType, bool onlyIfSlotIsEmpty) __asm__("FUN_00235760");
     void UpdatePlayerTaskState(CPad* pad) __asm__("FUN_002357f8");
+    void ProcessPlayerWeapon(CPad* pad) __asm__("FUN_00235d30");
     s32 SetWeaponCameraMode() __asm__("FUN_00235c70");
 };
 
