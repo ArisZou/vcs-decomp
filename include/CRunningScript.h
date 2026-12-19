@@ -56,7 +56,9 @@ public:
     u8 pad08[0x08];
     u32 m_nIp;
     u32 m_anStack[16];
-    s32 m_anLocalVariables[108];
+    s32 m_anLocalVariables[106];
+    s32 m_nLocalsPointer;
+    u32 m_nWakeTime;
     u16 m_nStackPointer;
     u16 m_nAndOrState;
     u8 m_bIsActive;

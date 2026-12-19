@@ -6,6 +6,7 @@
 #include "CObject.h"
 #include "CPad.h"
 #include "CPlayerInfo.h"
+#include "CRunningScript.h"
 
 struct tCleanupEntity {
     s32 m_nHandle; // 0x00
@@ -128,12 +129,16 @@ extern "C" {
     s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254480");
     void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) __asm__("FUN_00254580");
     void CStuckCarCheck_Init(CStuckCarCheck* self) __asm__("FUN_00254790");
+    void CStuckCarCheck_Process(CStuckCarCheck* self) __asm__("FUN_00254810");
+    void CStuckCarCheck_AddCarToCheck(f32 radius, CStuckCarCheck* self, s32 carHandle, u32 checkTime) __asm__("FUN_002549b0");
+    void CStuckCarCheck_RemoveCarFromCheck(CStuckCarCheck* self, s32 carHandle) __asm__("FUN_00254ab0");
     void FUN_00254f70(void* script, u32* pIp, s16 count);
-    void* FUN_00254ff8(u8* script, u32* pIp);
+    void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) __asm__("FUN_00254ff8");
     void* FUN_00255168(void* script, u32* pIp, s16 type);
     void FUN_002551d0(u32* script);
     void FUN_00255290(void);
-    s32 FUN_00254b90(void* script, u32* pIp, s16 count, s32* params);
+    s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
+    s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(CRunningScript* script, u32 ip) __asm__("FUN_00254dc8");
     void FUN_002558f0(void* script, void* list);
     void FUN_00255928(void* script, void* list);
     void* FUN_00255950(u32 ip);
@@ -599,65 +604,59 @@ void CStuckCarCheck_Init(CStuckCarCheck* self) {
     }
 }
 
-void FUN_00254810(CStuckCarCheck* self) {
+void CStuckCarCheck_Process(CStuckCarCheck* self) {
     u32 curTime = D_004CD104;
     for (u16 i = 0; i < 16; i++) {
         tStuckCar* car = &self->m_sCars[i];
-        if (car->m_nVehicleIndex >= 0 && curTime > car->m_nLastCheckTime + car->m_nCheckTime) {
-            u8* veh = (u8*)FUN_004717d0(D_00487A98, car->m_nVehicleIndex);
-            if (veh == NULL) {
-                car->m_nVehicleIndex = -1;
-                car->m_vecPos = CVectorPad(-5000.0f, -5000.0f, -5000.0f);
-                car->m_nLastCheckTime = -1;
-                car->m_fRadius = 0.0f;
-                car->m_nCheckTime = 0;
-                car->m_bStuck = 0;
-            } else {
-                CVectorPad* pos = (CVectorPad*)(veh + 0x30);
-                f32 dx = pos->x - car->m_vecPos.x;
-                f32 dy = pos->y - car->m_vecPos.y;
-                f32 dz = pos->z - car->m_vecPos.z;
-                if (Sqrt(dx * dx + dy * dy + dz * dz) < car->m_fRadius) {
-                    car->m_bStuck = 1;
-                } else {
-                    car->m_bStuck = 0;
-                }
-                car->m_vecPos = *pos;
-                car->m_nLastCheckTime = curTime;
-            }
+        if (car->m_nVehicleIndex < 0 || curTime <= car->m_nLastCheckTime + car->m_nCheckTime)
+            continue;
+        CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, car->m_nVehicleIndex));
+        if (veh == NULL) {
+            car->m_nVehicleIndex = -1;
+            car->m_vecPos = CVectorPad(-5000.0f, -5000.0f, -5000.0f);
+            car->m_nLastCheckTime = -1;
+            car->m_fRadius = 0.0f;
+            car->m_nCheckTime = 0;
+            car->m_bStuck = 0;
+        } else {
+            const CVectorPad& pos = veh->m_matrix.pos;
+            f32 dx = pos.x - car->m_vecPos.x;
+            f32 dy = pos.y - car->m_vecPos.y;
+            f32 dz = pos.z - car->m_vecPos.z;
+            car->m_bStuck = Sqrt(dx * dx + dy * dy + dz * dz) < car->m_fRadius;
+            car->m_vecPos = pos;
+            car->m_nLastCheckTime = curTime;
         }
     }
 }
 
-void FUN_002549b0(f32 radius, CStuckCarCheck* self, s32 carHandle, u32 checkTime) {
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, carHandle);
-    if (veh == NULL) return;
-    u16 i = 0;
-    while (i < 16) i++;
-    i = 0;
-    while (i < 16) {
-        if (self->m_sCars[i].m_nVehicleIndex < 0) break;
-        i++;
-    }
-    tStuckCar* car = &self->m_sCars[i];
+void CStuckCarCheck_AddCarToCheck(f32 radius, CStuckCarCheck* self, s32 carHandle, u32 checkTime) {
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, carHandle));
+    if (veh == NULL)
+        return;
+    s32 index = 0;
+    while (index < 16 && self->m_sCars[index].m_nVehicleIndex >= 0)
+        index++;
+    tStuckCar* car = &self->m_sCars[index];
     car->m_nVehicleIndex = carHandle;
-    car->m_vecPos = *(CVectorPad*)(veh + 0x30);
+    car->m_vecPos = veh->m_matrix.pos;
     car->m_nLastCheckTime = D_004CD104;
     car->m_fRadius = radius;
     car->m_nCheckTime = checkTime;
     car->m_bStuck = 0;
 }
 
-void FUN_00254ab0(CStuckCarCheck* self, s32 carHandle) {
+void CStuckCarCheck_RemoveCarFromCheck(CStuckCarCheck* self, s32 carHandle) {
     for (u16 i = 0; i < 16; i++) {
-        if (self->m_sCars[i].m_nVehicleIndex == carHandle) {
-            self->m_sCars[i].m_nVehicleIndex = -1;
-            self->m_sCars[i].m_vecPos = CVectorPad(-5000.0f, -5000.0f, -5000.0f);
-            self->m_sCars[i].m_bStuck = 0;
-            self->m_sCars[i].m_nLastCheckTime = -1;
-            self->m_sCars[i].m_fRadius = 0.0f;
-            self->m_sCars[i].m_nCheckTime = 0;
-        }
+        tStuckCar* car = &self->m_sCars[i];
+        if (car->m_nVehicleIndex != carHandle)
+            continue;
+        car->m_nVehicleIndex = -1;
+        car->m_vecPos = CVectorPad(-5000.0f, -5000.0f, -5000.0f);
+        car->m_bStuck = 0;
+        car->m_nLastCheckTime = -1;
+        car->m_fRadius = 0.0f;
+        car->m_nCheckTime = 0;
     }
 }
 
@@ -681,54 +680,55 @@ bool FUN_00254b40(CStuckCarCheck* self, s32 carHandle) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00254b90(void* script, u32* pIp, s16 count, s32* params) {
-    s32 i = count;
-    while (i != 0) {
-        i--;
+s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) {
+    s32 remaining = count;
+    while (remaining != 0) {
+        remaining--;
         u32 ip = *pIp;
-        u8 type = ((u8*)D_0048741C)[ip];
+        u8* scriptSpace = (u8*)D_0048741C;
+        u8 type = scriptSpace[ip];
         *pIp = ip + 1;
         switch (type) {
         case 0:
-            return i;
+            return remaining;
         case 1:
         case 2:
             *params = 0;
             break;
         case 3:
-            *params = (u32)((u8*)D_0048741C)[*pIp] << 24;
+            *params = (u32)scriptSpace[*pIp] << 24;
             *pIp += 1;
             break;
         case 4:
-            *params = (u32)(*(u16*)((u8*)D_0048741C + *pIp)) << 16;
+            *params = (u32)(*(u16*)(scriptSpace + *pIp)) << 16;
             *pIp += 2;
             break;
         case 5: {
             u32 cur = *pIp;
-            u8 b = ((u8*)D_0048741C)[cur];
+            u8 byte = scriptSpace[cur];
             *pIp = cur + 1;
-            u16 s = *(u16*)((u8*)D_0048741C + cur + 1);
+            u16 halfword = *(u16*)(scriptSpace + cur + 1);
             *pIp = cur + 3;
-            *params = ((u32)b << 8) | ((u32)s << 16);
+            *params = ((u32)byte << 8) | ((u32)halfword << 16);
             break;
         }
         case 6:
         case 9:
-            *params = *(s32*)((u8*)D_0048741C + *pIp);
+            *params = *(s32*)(scriptSpace + *pIp);
             *pIp += 4;
             break;
         case 7:
-            *params = *(s8*)((u8*)D_0048741C + *pIp);
+            *params = *(s8*)(scriptSpace + *pIp);
             *pIp += 1;
             break;
         case 8:
-            *params = *(s16*)((u8*)D_0048741C + *pIp);
+            *params = *(s16*)(scriptSpace + *pIp);
             *pIp += 2;
             break;
         case 10: {
             u32 cur = *pIp;
             *params = cur;
-            *pIp = cur + 1 + FUN_0045d680((const char*)((u8*)D_0048741C + cur));
+            *pIp = cur + 1 + FUN_0045d680((const char*)(scriptSpace + cur));
             break;
         }
         default:
@@ -741,7 +741,7 @@ s32 FUN_00254b90(void* script, u32* pIp, s16 count, s32* params) {
     return 0;
 }
 
-s64 FUN_00254dc8(void* script, u32 ip) {
+s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(CRunningScript* script, u32 ip) {
     u8* scriptSpace = (u8*)D_0048741C;
     u8 type = scriptSpace[ip];
     u32 next = ip + 1;
@@ -794,48 +794,44 @@ s32 FUN_00254fe8(void* script, s32 ptr) {
 }
 
 #ifdef NON_MATCHING
-void* FUN_00254ff8(u8* script, u32* pIp) {
+void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) {
+    u8* scriptSpace = (u8*)D_0048741C;
     u32 ip = *pIp;
-    s32 type = ((u8*)D_0048741C)[ip];
+    u8 type = scriptSpace[ip];
     *pIp = ip + 1;
     if (type < 0xCD) {
-        s32 varIdx;
+        s32 varIndex;
         if (type < 0x6D) {
             if (type < 0x0D) {
-                varIdx = type + 0x5D;
+                varIndex = type + 0x5D;
             } else {
-                varIdx = type + *(s32*)(script + 0x1FC) - 0x0D;
+                varIndex = type + script->m_nLocalsPointer - 0x0D;
             }
         } else {
-            u8 b2 = ((u8*)D_0048741C)[*pIp];
-            *pIp += 1;
-            u8 maxIdx = ((u8*)D_0048741C)[*pIp];
-            *pIp += 1;
-            s32 arrIdx = *(s32*)(script + ((u32)b2 + *(s32*)(script + 0x1FC)) * 4 + 0x54);
-            if (arrIdx < 0 || arrIdx >= (s32)maxIdx) {
+            u8 indexLocal = scriptSpace[(*pIp)++];
+            u8 arraySize = scriptSpace[(*pIp)++];
+            s32 index = script->m_anLocalVariables[indexLocal + script->m_nLocalsPointer];
+            if (index < 0 || index >= (s32)arraySize) {
                 return D_0050C140;
             }
-            varIdx = type + *(s32*)(script + 0x1FC) - 0x6D + arrIdx;
+            varIndex = type + script->m_nLocalsPointer - 0x6D + index;
         }
-        return script + varIdx * 4 + 0x54;
+        return &script->m_anLocalVariables[varIndex];
     } else {
-        u8 b2 = ((u8*)D_0048741C)[*pIp];
-        *pIp += 1;
-        s32 idx;
+        u8 blockIndex = scriptSpace[(*pIp)++];
+        s32 index;
         if (type < 0xE6) {
-            idx = (type - 0xCD) * 0x100;
+            index = (type - 0xCD) * 0x100;
         } else {
-            u8 b3 = ((u8*)D_0048741C)[*pIp];
-            *pIp += 1;
-            u8 maxIdx = ((u8*)D_0048741C)[*pIp];
-            *pIp += 1;
-            idx = *(s32*)(script + ((u32)b3 + *(s32*)(script + 0x1FC)) * 4 + 0x54);
-            if (idx < 0 || idx >= (s32)maxIdx) {
+            u8 indexLocal = scriptSpace[(*pIp)++];
+            u8 arraySize = scriptSpace[(*pIp)++];
+            index = script->m_anLocalVariables[indexLocal + script->m_nLocalsPointer];
+            if (index < 0 || index >= (s32)arraySize) {
                 return D_0050C140;
             }
-            idx = (type - 0xE6) * 0x100 + idx;
+            index = (type - 0xE6) * 0x100 + index;
         }
-        return (u8*)D_0048741C + ((u32)b2 + idx) * 4;
+        return scriptSpace + ((u32)blockIndex + index) * 4;
     }
 }
 #else
@@ -843,7 +839,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254ff8);
 #endif
 
 void* FUN_00255168(void* script, u32* pIp, s16 type) {
-    return FUN_00254ff8((u8*)script, pIp);
+    return GetPointerToScriptVariable((CRunningScript*)script, pIp);
 }
 
 s32 FUN_00255188(u64 val) {
@@ -1095,7 +1091,7 @@ void FUN_002559c8(void) {
 
     s32 ms = FUN_0030c984(D_004CD110 * 20.0f);
     CUpsideDownCarCheck_UpdateTimers((CUpsideDownCarCheck*)D_0072F8A0);
-    FUN_00254810((CStuckCarCheck*)D_0050CB10);
+    CStuckCarCheck_Process((CStuckCarCheck*)D_0050CB10);
     CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects((CMissionCleanup*)D_0050C970);
     FUN_00256338();
     if (D_004CD3F0 != 0) {
@@ -1540,7 +1536,7 @@ void FUN_00256b08(void) {
 
 #ifdef NON_MATCHING
 s32 FUN_00256b58(void* script, u32* pIp, s32 b3d) {
-    FUN_00254b90(script, pIp, 1, D_0050DEF8);
+    CRunningScript_CollectParameters((CRunningScript*)script, pIp, 1, D_0050DEF8);
     u32 ip = *pIp;
     s32 ret = (s32)script + ip;
     if (((u8*)D_0048741C)[ip] > 12) {
@@ -1548,15 +1544,15 @@ s32 FUN_00256b58(void* script, u32* pIp, s32 b3d) {
         ret = (s32)FUN_00255168(script, &tmpIp, 0);
     }
     if (b3d != 0) {
-        FUN_00254b90(script, pIp, 7, &D_0050DEF8[1]);
+        CRunningScript_CollectParameters((CRunningScript*)script, pIp, 7, &D_0050DEF8[1]);
     } else {
-        FUN_00254b90(script, pIp, 5, &D_0050DEF8[1]);
+        CRunningScript_CollectParameters((CRunningScript*)script, pIp, 5, &D_0050DEF8[1]);
     }
     return ret;
 }
 
 void FUN_00256c20(u8* script) {
-    FUN_00254b90(script, (u32*)(script + 0x10), 9, D_0050DEF8);
+    CRunningScript_CollectParameters((CRunningScript*)script, (u32*)(script + 0x10), 9, D_0050DEF8);
     u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
     if (ped != NULL) {
         tScriptMarkerPos pos = *(tScriptMarkerPos*)(ped + 0x30);
