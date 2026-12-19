@@ -1112,13 +1112,13 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031db20);
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CHud::DrawMeters() {
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerInfo* players = D_004E4910;
     CPlayerPed* playerPed = players[D_004CD128].m_pPed;
     if (playerPed == NULL) {
         return 0;
     }
 
-    if ((*(u64*)((u8*)playerPed + 0xE8) & 0x10000000000ULL) != 0) {
+    if (playerPed->m_bIsInWater) {
         if (m_BreathFade.m_nState != 1) {
             m_BreathFade.m_nState = 3;
         } else if (m_StaminaFade.m_nState != 0 && m_StaminaFade.m_nState != 4) {
@@ -1150,14 +1150,14 @@ s32 CHud::DrawMeters() {
     FUN_002af6e0(0.02f, &m_StaminaFade);
     if (m_StaminaFade.m_nState != 1 && m_aHudItems[10] != 0) {
         CRGBA col = { 0x1F, 0x1F, 0x7F, 0 };
-        FUN_002af7c8(*(f32*)((u8*)playerPed + 0x830), &m_StaminaFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
+        FUN_002af7c8(playerPed->m_fSprintStamina, &m_StaminaFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
         ret = 1;
     }
 
     FUN_002af6e0(0.02f, &m_BreathFade);
     if (m_BreathFade.m_nState != 1 && m_aHudItems[11] != 0) {
         CRGBA col = { 0x1F, 0x7F, 0x1F, 0 };
-        FUN_002af7c8(*(f32*)((u8*)playerPed + 0xCD0) / *(f32*)((u8*)playerPed + 0xC68), &m_BreathFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
+        FUN_002af7c8(playerPed->m_fBreath / playerPed->m_fMaxBreath, &m_BreathFade, &rect, &m_Sprites[60], &m_Sprites[57], &m_Sprites[62], col);
         ret = 1;
     }
 
@@ -1171,16 +1171,16 @@ INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031e168);
 }
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::DrawArmourBar() {
-    if (m_aHudItems[3] == 0) {
+    if (m_aHudItems[ITEM_ARMOUR] == 0) {
         return;
     }
-    if (m_ItemToFlash == 3 && (D_004CD124 & 8) == 0) {
+    if (m_ItemToFlash == ITEM_ARMOUR && (D_004CD124 & 8) == 0) {
         return;
     }
 
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
+    CPlayerInfo* players = D_004E4910;
     CPlayerPed* playerPed = players[D_004CD128].m_pPed;
-    if (*(f32*)((u8*)playerPed + 0x4E8) <= 1.0f) {
+    if (playerPed->m_fArmour <= 1.0f) {
         return;
     }
 
@@ -1198,14 +1198,14 @@ void CHud::DrawArmourBar() {
         }
     }
 
-    if (m_ItemToFlash == 3 && *(f32*)((u8*)playerPed + 0x4E8) > 10.0f) {
+    if (m_ItemToFlash == ITEM_ARMOUR && playerPed->m_fArmour > 10.0f) {
         if (--D_00488640 == -1) {
             D_00488640 = 50;
-            m_ItemToFlash = -1;
+            m_ItemToFlash = ITEM_NONE;
         }
     }
 
-    s32 armourVal = (s16)(s32)*(f32*)((u8*)playerPed + 0x4E8);
+    s32 armourVal = (s16)(s32)playerPed->m_fArmour;
     DrawStatusBar(this, (f32)armourVal, (f32)players[D_004CD128].m_nMaxArmour, armourVal == 0,
                   29.0f, 39.0f, 60, 57, 0x16, 0x1B);
 }
