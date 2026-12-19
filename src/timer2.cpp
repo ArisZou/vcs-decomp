@@ -117,11 +117,13 @@ extern "C" {
     void FUN_002f73c0(u32 mask);
     void FUN_002f73d8(void);
     s32 FUN_002f7420(void);
-    s32 FUN_002f7528(u64 param_1, s32 param_2);
+    s32 Timer2_TestSphereVisibility(const void* shape, s32 flag) __asm__("FUN_002f7430");
+    s32 Timer2_TestBoxVisibility(const void* box, s32 flag) __asm__("FUN_002f7528");
     void FUN_002f8028(void);
     void FUN_002f8048(void);
     void FUN_002f8070(s32 v);
     void FUN_002f80a0(void* packet);
+    void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) __asm__("FUN_002f7eb0");
     void FUN_002f95e0(s32 param_1, s32 param_2, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1);
     void FUN_002f97f0(Timer2ClipVertex* v0, Timer2ClipVertex* v1, Timer2Vec4* plane, u32 mask);
     void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1);
@@ -161,13 +163,13 @@ extern "C" {
     void FUN_0030c900(u32, void*);
     void FUN_0030c940(u32, void*);
     void FUN_0030c978(s32);
-    void FUN_0030c8a8(u32, u64, u32*, u32*);
-    void FUN_0030c8d4(u32, u64, u32*, u32*);
+    void FUN_0030c8a8(u32, const void*, s32*, s32*);
+    void FUN_0030c8d4(u32, const void*, s32*, s32*);
     void FUN_0032e440(void*);
     void FUN_00266608(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
     void FUN_003298d8(void* pkt, u32 psm, u32 w, u32 h, u32 size, u8* data, u32 tbp);
     void FUN_0047a850(s32, s32);
-    void FUN_002f7620(void);
+    void Timer2_UpdateMatrices(void) __asm__("FUN_002f7620");
     extern u8 func_002D21E0[];
     extern u8 D_002D21F0[];
     extern u8 D_002D22C8[];
@@ -227,7 +229,7 @@ extern "C" {
     void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
     s32 FUN_001cfae0(Timer2SlotLayout* out, s32 slotInfo, u32 mask, s32 flag);
     void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags) __asm__("FUN_002f62b8");
-    void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask);
+    void Timer2_SubmitIm3d(Timer2Im3dStreams* streams, u32 count, u32 mask) __asm__("FUN_002f8250");
 }
 
 #ifdef NON_MATCHING
@@ -1199,24 +1201,24 @@ __asm__("nop\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_002f7430(u64 param_1, s32 param_2) {
-    u32 s0;
-    u32 s1;
+s32 Timer2_TestSphereVisibility(const void* shape, s32 flag) {
+    s32 out0;
+    s32 out1;
     FUN_0030c978(0xDC);
     if (D_004882D4 != 0) {
-        FUN_002f7620();
+        Timer2_UpdateMatrices();
     }
-    u32 target = (param_2 == 0) ? (u32)func_002D21E0 : (u32)D_002D21F0;
+    u32 target = (flag == 0) ? (u32)func_002D21E0 : (u32)D_002D21F0;
     u32 offset = ((target - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-    FUN_0030c8a8(offset, param_1, &s0, &s1);
-    s1 &= 0xFFF;
-    s0 &= 0xFFF;
-    if ((s1 & 0x3F) != 0x3F) {
-        if ((s0 & 0x3F) != 0) {
+    FUN_0030c8a8(offset, shape, &out0, &out1);
+    out1 &= 0xFFF;
+    out0 &= 0xFFF;
+    if ((out1 & 0x3F) != 0x3F) {
+        if ((out0 & 0x3F) != 0) {
             D_004CD580 = 0;
             return 0;
         }
-        if ((s1 & 0xFC0) != 0xFC0) {
+        if ((out1 & 0xFC0) != 0xFC0) {
             D_004CD580 = 2;
             return 2;
         }
@@ -1230,24 +1232,24 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7430);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_002f7528(u64 param_1, s32 param_2) {
-    u32 s0;
-    u32 s1;
+s32 Timer2_TestBoxVisibility(const void* box, s32 flag) {
+    s32 out0;
+    s32 out1;
     FUN_0030c978(0xDC);
     if (D_004882D4 != 0) {
-        FUN_002f7620();
+        Timer2_UpdateMatrices();
     }
-    u32 target = (param_2 == 0) ? (u32)D_002D22C8 : (u32)D_002D22D8;
+    u32 target = (flag == 0) ? (u32)D_002D22C8 : (u32)D_002D22D8;
     u32 offset = ((target - D_004882D8->f0c) >> 3) + D_004882D8->f08;
-    FUN_0030c8d4(offset, param_1, &s0, &s1);
-    s1 &= 0xFFF;
-    s0 &= 0xFFF;
-    if ((s1 & 0x3F) != 0x3F) {
-        if ((s0 & 0x3F) != 0x3F) {
+    FUN_0030c8d4(offset, box, &out0, &out1);
+    out1 &= 0xFFF;
+    out0 &= 0xFFF;
+    if ((out1 & 0x3F) != 0x3F) {
+        if ((out0 & 0x3F) != 0x3F) {
             D_004CD580 = 0;
             return 0;
         }
-        if ((s1 & 0xFC0) != 0xFC0) {
+        if ((out1 & 0xFC0) != 0xFC0) {
             D_004CD580 = 2;
             return 2;
         }
@@ -1261,7 +1263,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7528);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f7620(void) {
+void Timer2_UpdateMatrices(void) {
     if (D_004882D4 & 1) {
         Timer2Vec4 vec;
         f32 viewX = D_00742AC0[0];
@@ -1455,13 +1457,14 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7d58);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f7eb0(void* packet, u32 qwc) {
+void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) {
     FlushGsRegs();
-    u64* p = (u64*)D_00520F90.unk18;
-    *p++ = ((u64)(u32)packet << 32) | 0x30000000ULL | (u64)(qwc & 0x0FFFFFFF);
-    D_00520F90.unk18 = (u32)p;
+    u64* p = D_00520F90.GetPacketCursor();
+    *p++ = (static_cast<u64>(reinterpret_cast<u32>(packet)) << 32) |
+           0x30000000ULL | static_cast<u64>(qwc & 0x0FFFFFFF);
+    D_00520F90.SetPacketCursor(p);
     *p++ = 0;
-    D_00520F90.unk18 = (u32)p;
+    D_00520F90.SetPacketCursor(p);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7eb0);
@@ -1501,20 +1504,21 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f80a0);
 #endif
 
 #ifdef NON_MATCHING
-static inline void EmitIm3dAttr(u64*& pkt, u32 ptr, u32 offset, u32 batchVerts, u32 slotOff, u32 vifOp) {
-    u32 addr = ptr + offset * 0x10;
-    pkt[0] = ((u64)addr << 32) | 0x30000000ULL | (u64)batchVerts;
-    ((u32*)pkt)[2] = 0;
-    ((u32*)pkt)[3] = (batchVerts << 16) | slotOff | vifOp;
+static inline void EmitIm3dAttr(u64*& pkt, u32 baseAddr, u32 vertexOffset, u32 batchVerts, u32 slotOffset, u32 vifOp) {
+    const u32 addr = baseAddr + vertexOffset * 0x10;
+    pkt[0] = (static_cast<u64>(addr) << 32) | 0x30000000ULL | static_cast<u64>(batchVerts);
+    u32* words = reinterpret_cast<u32*>(pkt);
+    words[2] = 0;
+    words[3] = (batchVerts << 16) | slotOffset | vifOp;
     pkt += 2;
 }
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask) {
+void Timer2_SubmitIm3d(Timer2Im3dStreams* streams, u32 count, u32 mask) {
     FUN_002f8710();
     FlushGsRegQueue();
 
-    Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+    Timer2RenderContext* ctx = reinterpret_cast<Timer2RenderContext*>(D_004882A4);
     Timer2SlotLayout slotLayout;
     FUN_001cfae0(&slotLayout, ctx->slotInfo, mask, 0);
 
@@ -1532,22 +1536,23 @@ void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask) {
     }
 
     u32 totalQwords = qwPerBatch * numBatches + 3;
-    u64* cur = (u64*)D_00520F90.unk18;
+    u64* cur = D_00520F90.GetPacketCursor();
     u64* pkt = NULL;
     if (FUN_00478628(&D_00520F90) >= totalQwords * 16) {
-        D_00520F90.unk18 += totalQwords * 16;
+        D_00520F90.AdvancePacketCursor(totalQwords * 16);
         pkt = cur;
     }
 
+    u32* words = reinterpret_cast<u32*>(pkt);
     pkt[0] = 0x30000000ULL;
-    ((u32*)pkt)[2] = 0x20000000;
-    ((u32*)pkt)[3] = 0x40404040;
+    words[2] = 0x20000000;
+    words[3] = 0x40404040;
     pkt[2] = 0x10000001ULL;
-    ((u32*)pkt)[6] = 0;
-    ((u32*)pkt)[7] = 0x30000000;
+    words[6] = 0;
+    words[7] = 0x30000000;
     Timer2Vec4 zeroVec;
     FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, &zeroVec);
-    *(Timer2Vec4*)(pkt + 4) = zeroVec;
+    *reinterpret_cast<Timer2Vec4*>(pkt + 4) = zeroVec;
     pkt += 6;
 
     offset = 0;
@@ -1559,13 +1564,14 @@ void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask) {
             nextOffset = count;
         }
 
+        words = reinterpret_cast<u32*>(pkt);
         pkt[0] = 0x10000001ULL;
-        ((u32*)pkt)[2] = 0;
-        ((u32*)pkt)[3] = (slotLayout.slotOffsets[0] - 1) | 0x6C018000;
-        ((u32*)pkt)[4] = 0;
-        ((u32*)pkt)[5] = 0;
-        ((u32*)pkt)[6] = batchVerts;
-        ((u32*)pkt)[7] = batchVerts | 0x8000;
+        words[2] = 0;
+        words[3] = (slotLayout.slotOffsets[0] - 1) | 0x6C018000;
+        words[4] = 0;
+        words[5] = 0;
+        words[6] = batchVerts;
+        words[7] = batchVerts | 0x8000;
         pkt += 4;
 
         if ((mask & 0x01) != 0) {
@@ -1587,9 +1593,10 @@ void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask) {
             EmitIm3dAttr(pkt, streams->stream[5], offset, batchVerts, slotLayout.slotOffsets[5], 0x6C008000);
         }
 
+        words = reinterpret_cast<u32*>(pkt);
         pkt[0] = 0x10000000ULL;
-        ((u32*)pkt)[2] = 0;
-        ((u32*)pkt)[3] = 0x14000006;
+        words[2] = 0;
+        words[3] = 0x14000006;
         pkt += 2;
         offset = nextOffset;
     }
