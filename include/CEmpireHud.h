@@ -73,10 +73,12 @@ extern "C" {
     void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) __asm__("FUN_00103c48");
     void* FUN_0038e928(void* self, CNetMarkerId* id);
     void* FUN_0038e9f8(void* self, CNetMarkerId* id, u8* outBuf);
-    void FUN_00104988(CEmpireHudList* self);
-    void FUN_00104bd0(CEmpireHudList* self, EmpireHudEntry* entry);
-    void FUN_00104d70(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
-    void FUN_00104f88(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub);
+    CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) __asm__("FUN_00104720");
+    void EmpireHudList_Clear(CEmpireHudList* self) __asm__("FUN_00104988");
+    void EmpireHudList_Render(CEmpireHudList* self) __asm__("FUN_00104af8");
+    void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) __asm__("FUN_00104bd0");
+    void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104d70");
+    void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) __asm__("FUN_00104f88");
     void FUN_001072b8(void* a, void* b);
     s32 FUN_003a5830(const char* name);
     void FUN_003a5a30(s32 txdIndex);

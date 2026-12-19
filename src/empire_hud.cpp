@@ -388,7 +388,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103c48);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" CEmpireHudList* FUN_00104720(CEmpireHudList* self) {
+CEmpireHudList* EmpireHudList_Init(CEmpireHudList* self) {
     self->m_pVtable = D_0048F378;
     self->m_pBegin = NULL;
     self->m_pEnd = NULL;
@@ -400,7 +400,7 @@ extern "C" CEmpireHudList* FUN_00104720(CEmpireHudList* self) {
     FUN_003a57c8(D_00499148);
 
     for (s32 i = 0; i < 10; i++) {
-        EmpireHudEntry* entry = (EmpireHudEntry*)FUN_002bd148(sizeof(EmpireHudEntry));
+        EmpireHudEntry* entry = static_cast<EmpireHudEntry*>(FUN_002bd148(sizeof(EmpireHudEntry)));
         entry->m_nUnk00 = 0;
         entry->m_nX = 0;
         entry->m_nY = 0;
@@ -416,7 +416,7 @@ extern "C" CEmpireHudList* FUN_00104720(CEmpireHudList* self) {
         self->Vec()->PushBack(entry);
     }
 
-    FUN_00104988(self);
+    EmpireHudList_Clear(self);
     return self;
 }
 #else
@@ -425,13 +425,13 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104720);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00104988(CEmpireHudList* self) {
+void EmpireHudList_Clear(CEmpireHudList* self) {
     for (u32 i = 0; i < self->Vec()->Size(); i++) {
         EmpireHudEntry* entry = self->Vec()->At(i);
         EmpireHudSubEntry* begin = entry->m_pSubBegin;
         EmpireHudSubEntry* end = entry->m_pSubEnd;
         for (EmpireHudSubEntry* sub = begin; sub != end; sub++) {
-            if (sub->m_pStr04 != (void*)D_004CD030) {
+            if (sub->m_pStr04 != static_cast<void*>(D_004CD030)) {
                 FUN_002bc9f8(FUN_002bb658(), sub->m_pStr04);
             }
         }
@@ -445,9 +445,9 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104988);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00104af8(CEmpireHudList* self) {
+void EmpireHudList_Render(CEmpireHudList* self) {
     for (u32 i = 0; i < self->Vec()->Size(); i++) {
-        FUN_00104bd0(self, self->Vec()->At(i));
+        EmpireHudList_RenderEntry(self, self->Vec()->At(i));
     }
 }
 #else
@@ -461,19 +461,25 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00104bd0(CEmpireHudList* self, EmpireHudEntry* entry) {
+void EmpireHudList_RenderEntry(CEmpireHudList* self, EmpireHudEntry* entry) {
     if (entry->m_nUnk00 == 0) {
         return;
     }
 
     CRect rect;
-    FUN_0017a818(&rect, (f32)entry->m_nX, (f32)entry->m_nY, (f32)(entry->m_nX + entry->m_nW), (f32)(entry->m_nY + entry->m_nH));
+    FUN_0017a818(
+        &rect,
+        static_cast<f32>(entry->m_nX),
+        static_cast<f32>(entry->m_nY),
+        static_cast<f32>(entry->m_nX + entry->m_nW),
+        static_cast<f32>(entry->m_nY + entry->m_nH)
+    );
     FUN_003f4000(1);
     FUN_003f3c30();
     FUN_003f43b8(1, &entry->m_cUnk1C);
     FUN_003f4450(1, &entry->m_cUnk18);
     FUN_003f4050(&rect);
-    FUN_003f3d10((void*)D_00499158, 0, 0);
+    FUN_003f3d10(const_cast<void*>(static_cast<const void*>(D_00499158)), 0, 0);
 
     for (EmpireHudSubEntry* sub = entry->m_pSubBegin; sub != entry->m_pSubEnd; sub++) {
         FUN_003f4000(sub->m_nUnk18);
@@ -481,13 +487,13 @@ extern "C" void FUN_00104bd0(CEmpireHudList* self, EmpireHudEntry* entry) {
         FUN_003f4020(&sub->m_cUnk20);
         FUN_003f41e0(sub->m_nUnk14);
         FUN_00175408(
-            (s32)((f32)entry->m_nX * self->m_fScaleX),
-            (s32)((f32)entry->m_nY * self->m_fScaleY),
-            (s32)((f32)entry->m_nW * self->m_fScaleX),
-            (s32)((f32)entry->m_nH * self->m_fScaleY)
+            static_cast<s32>(static_cast<f32>(entry->m_nX) * self->m_fScaleX),
+            static_cast<s32>(static_cast<f32>(entry->m_nY) * self->m_fScaleY),
+            static_cast<s32>(static_cast<f32>(entry->m_nW) * self->m_fScaleX),
+            static_cast<s32>(static_cast<f32>(entry->m_nH) * self->m_fScaleY)
         );
-        FUN_00104d70(self, entry, sub);
-        FUN_00104f88(self, entry, sub);
+        EmpireHudList_RenderSubEntryBackground(self, entry, sub);
+        EmpireHudList_RenderSubEntry(self, entry, sub);
     }
 }
 #else
@@ -496,15 +502,21 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104bd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00104d70(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
+void EmpireHudList_RenderSubEntryBackground(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     CRect rect;
-    FUN_0017a818(&rect, (f32)entry->m_nX, (f32)entry->m_nY, (f32)(entry->m_nX + entry->m_nW), (f32)(entry->m_nY + entry->m_nH));
+    FUN_0017a818(
+        &rect,
+        static_cast<f32>(entry->m_nX),
+        static_cast<f32>(entry->m_nY),
+        static_cast<f32>(entry->m_nX + entry->m_nW),
+        static_cast<f32>(entry->m_nY + entry->m_nH)
+    );
 
     CRect textRect;
     FUN_0017a7e8(&textRect);
     textRect.left = 0.0f;
     textRect.right = 0.0f;
-    textRect.top = (f32)(entry->m_nY + sub->m_nUnk10);
+    textRect.top = static_cast<f32>(entry->m_nY + sub->m_nUnk10);
     textRect.bottom = textRect.top + FUN_003f4138();
 
     if (D_0048A2A0 == NULL) {
@@ -513,17 +525,17 @@ extern "C" void FUN_00104d70(CEmpireHudList* self, EmpireHudEntry* entry, Empire
     void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
 
     if (sub->m_nUnk24 == 1) {
-        textRect.left = (f32)(sub->m_nUnk0C + entry->m_nX);
+        textRect.left = static_cast<f32>(sub->m_nUnk0C + entry->m_nX);
         if (sub->m_nCount29 == 0) {
-            textRect.right = textRect.left + (f32)FUN_003f4280(text, 0, 0, &rect, 1);
+            textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(text, 0, 0, &rect, 1));
         } else {
             u16 buf[256];
-            FUN_001050a0(self, text, (s32)buf, sub);
-            textRect.right = textRect.left + (f32)FUN_003f4280(buf, 0, 0, &rect, 1);
+            FUN_001050a0(self, text, reinterpret_cast<s32>(buf), sub);
+            textRect.right = textRect.left + static_cast<f32>(FUN_003f4280(buf, 0, 0, &rect, 1));
         }
     } else if (sub->m_nUnk24 == 2) {
-        textRect.left = (f32)entry->m_nX;
-        textRect.right = textRect.left + (f32)entry->m_nW;
+        textRect.left = static_cast<f32>(entry->m_nX);
+        textRect.right = textRect.left + static_cast<f32>(entry->m_nW);
     }
 
     if (textRect.right != 0.0f) {
@@ -536,7 +548,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104d70);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00104f88(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
+void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     if (sub->m_nUnk2C != 0) {
         FUN_00106658(self, entry, sub);
         return;
@@ -553,7 +565,7 @@ extern "C" void FUN_00104f88(CEmpireHudList* self, EmpireHudEntry* entry, Empire
         }
         void* text = FUN_003fb1a8(D_0048A2A0, sub->m_pStr04);
         u16 buf[256];
-        FUN_001050a0(self, text, (s32)buf, sub);
+        FUN_001050a0(self, text, reinterpret_cast<s32>(buf), sub);
         FUN_003f3d10(buf, sub->m_nUnk0C + entry->m_nX, sub->m_nUnk10 + entry->m_nY);
     }
 }
