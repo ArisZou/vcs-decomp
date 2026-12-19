@@ -177,8 +177,9 @@ static inline CRadar* GetRadar(void) {
 }
 
 // Forward declarations for internal functions
-s32 FUN_003589b0(void* param_1, s32* param_2);
-s32 FUN_00358d18(void* param_1, s32* param_2);
+sWaypointManager* InitWaypointManager(sWaypointManager* mgr) __asm__("FUN_003590a8");
+u32 AddWaypoint(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
+                const CVector* right, f32 f2A, u32 flags, f32 f32Val, u32 unk36, u32 unk3A) __asm__("FUN_00359128");
 s32 FUN_00358fe8(void* param_1, s32* param_2);
 void FUN_00359380(sWaypointManager* mgr, s32 key);
 void FUN_003596e0(u8* param_1, u32 param_2, u32 param_3);
@@ -256,15 +257,14 @@ void cAudioManager::ProcessVehicle(CVehicle* veh) {
         params.m_VehicleType = 9;
     }
 
-    s32* paramsStorage = reinterpret_cast<s32*>(&params);
     if (params.m_VehicleType == 0) {
         UpdateGasPedalAudio(veh, 0);
         if (ProcessVehicleRoadNoise(params) != 0) {
             ProcessReverseGear(params);
             ProcessVehicleSkidding(params);
             ProcessVehicleBurstTyre(params);
-            FUN_003589b0(this, paramsStorage);
-            FUN_00358d18(this, paramsStorage);
+            ProcessVehicleHorn(params);
+            ProcessVehicleSirenOrAlarm(params);
             ProcessVehicleEngine(params);
             ProcessEngineDamage(params);
             ProcessVehicleDoors(params);
@@ -276,8 +276,8 @@ void cAudioManager::ProcessVehicle(CVehicle* veh) {
         UpdateGasPedalAudio(veh, 6);
         if (ProcessVehicleRoadNoise(params) != 0) {
             ProcessVehicleSkidding(params);
-            FUN_003589b0(this, paramsStorage);
-            FUN_00358d18(this, paramsStorage);
+            ProcessVehicleHorn(params);
+            ProcessVehicleSirenOrAlarm(params);
             ProcessEngineDamage(params);
             ProcessVehicleEngine(params);
             ProcessVehicleBurstTyre(params);
@@ -1011,38 +1011,35 @@ s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
         return 1;
     }
 
-    u8* state = GetVehicleAudioState(veh);
-    if (state[0xC3] == 0) {
+    cVehicleAudioState* state = GetVehicleAudioStateData(veh);
+    if (state->m_nCarHornTimer == 0) {
         return 1;
     }
 
-    state = GetVehicleAudioState(params.m_pVehicle);
-    if (state[0xC2] != 0) {
-        state = GetVehicleAudioState(params.m_pVehicle);
-        if (state[0xC3] >= 0x2D) {
-            state = GetVehicleAudioState(params.m_pVehicle);
-            state[0xC3] = 0x2C;
+    state = GetVehicleAudioStateData(params.m_pVehicle);
+    if (state->m_nStatus != 0) {
+        state = GetVehicleAudioStateData(params.m_pVehicle);
+        if (state->m_nCarHornTimer >= 0x2D) {
+            state = GetVehicleAudioStateData(params.m_pVehicle);
+            state->m_nCarHornTimer = 0x2C;
         }
 
-        state = GetVehicleAudioState(params.m_pVehicle);
-        if (state[0xC3] == 0x2C) {
+        state = GetVehicleAudioStateData(params.m_pVehicle);
+        if (state->m_nCarHornTimer == 0x2C) {
             pattern = (m_sQueueSample.m_nEntityIndex + m_FrameCounter) & 7;
         }
 
-        state = GetVehicleAudioState(params.m_pVehicle);
-        if (D_004865C8[pattern * 0x2C + (0x2C - state[0xC3])] == 0) {
+        state = GetVehicleAudioStateData(params.m_pVehicle);
+        if (D_004865C8[pattern * 0x2C + (0x2C - state->m_nCarHornTimer)] == 0) {
             return 1;
         }
     }
 
     FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
-    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, 0x50);
+    m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, 0x50));
 
     s16 modelId = params.m_pVehicle->m_nModelIndex;
-    u8* modelInfo = NULL;
-    if ((s32)modelId < D_004CD10C) {
-        modelInfo = *(u8**)(D_00486518 + modelId * 4);
-    }
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelId));
 
     if (m_sQueueSample.m_nVolume == 0) {
         return 1;
@@ -1050,12 +1047,12 @@ s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
 
     m_sQueueSample.m_nCounter = 4;
     m_sQueueSample.m_nPriority = 2;
-    m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x28C);
+    m_sQueueSample.m_nSampleIndex = modelInfo->m_nHornSample;
     m_sQueueSample.m_nBankIndex = 0;
     m_sQueueSample.m_bIs2D = 0;
     m_sQueueSample.m_fSpeedMultiplier = 5.0f;
     m_sQueueSample.m_MaxDistance = 40.0f;
-    m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x290);
+    m_sQueueSample.m_nFrequency = modelInfo->m_nHornFrequency;
     m_sQueueSample.m_bReflections = 0;
     m_sQueueSample.m_nLoopCount = 0;
     m_sQueueSample.m_bStatic = 0;
@@ -1063,53 +1060,43 @@ s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
     FUN_002a7658(D_00514A90, 0);
     return 1;
 }
-
-extern "C" {
-s32 FUN_003589b0(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessVehicleHorn(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003589b0);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
     if (params.m_fDistance >= 12100.0f) {
         return 0;
     }
 
-    u8* state = GetVehicleAudioState(params.m_pVehicle);
-    if (state[0xB0] == 0) {
+    cVehicleAudioState* state = GetVehicleAudioStateData(params.m_pVehicle);
+    if (state->m_bSirenOrAlarm == 0) {
         return 1;
     }
 
     FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
-    state = GetVehicleAudioState(params.m_pVehicle);
-    u8 vol = ((*(u64*)(state + 0xC8) >> 35) & 1) ? 0x14 : 0x50;
-    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(110.0f, m_sQueueSample.m_fDistance, this, vol);
+    state = GetVehicleAudioStateData(params.m_pVehicle);
+    u8 vol = state->m_bIsDrowning ? 0x14 : 0x50;
+    m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(110.0f, m_sQueueSample.m_fDistance, this, vol));
 
     s16 modelId = params.m_pVehicle->m_nModelIndex;
-    u8* modelInfo = NULL;
-    if ((s32)modelId < D_004CD10C) {
-        modelInfo = *(u8**)(D_00486518 + modelId * 4);
-    }
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelId));
 
     if (m_sQueueSample.m_nVolume == 0) {
         return 1;
     }
 
     m_sQueueSample.m_nCounter = 5;
-    if (FUN_00358fe8(this, (s32*)&params) == 0) {
-        m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x28C);
-        m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x290);
+    if (FUN_00358fe8(this, reinterpret_cast<s32*>(&params)) == 0) {
+        m_sQueueSample.m_nSampleIndex = modelInfo->m_nHornSample;
+        m_sQueueSample.m_nFrequency = modelInfo->m_nHornFrequency;
     } else {
-        if (params.m_pVehicle->m_nEntityStatus == 4) {
+        if (params.m_pVehicle->m_nEntityStatus == STATUS_ABANDONED) {
             return 1;
         }
-        state = GetVehicleAudioState(params.m_pVehicle);
-        if (state[0xC3] != 0 && params.m_nIndex != 0x18 && params.m_nIndex != 0x4A) {
+        state = GetVehicleAudioStateData(params.m_pVehicle);
+        if (state->m_nCarHornTimer != 0 && params.m_nIndex != 0x18 && params.m_nIndex != 0x4A) {
             m_sQueueSample.m_nSampleIndex = 0x101;
             if (params.m_nIndex == 0x17) {
                 m_sQueueSample.m_nFrequency = 0x317C;
@@ -1121,8 +1108,8 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
             m_sQueueSample.m_nSampleIndex = 0xE5;
             m_sQueueSample.m_nFrequency = 0x2CB0;
         } else {
-            m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x294);
-            m_sQueueSample.m_nFrequency = *(u32*)(modelInfo + 0x298);
+            m_sQueueSample.m_nSampleIndex = modelInfo->m_nSirenOrAlarmSample;
+            m_sQueueSample.m_nFrequency = modelInfo->m_nSirenOrAlarmFrequency;
         }
     }
 
@@ -1138,11 +1125,7 @@ s32 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params) {
     FUN_002a7658(D_00514A90, 0);
     return 1;
 }
-
 extern "C" {
-s32 FUN_00358d18(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessVehicleSirenOrAlarm(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358d18);
 #endif
@@ -1170,31 +1153,52 @@ s32 FUN_00358fe8(void* param_1, s32* param_2) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void* FUN_003590a8(void* param_1) {
-    u16* p = (u16*)param_1;
-    p[0] = 0;
-    *(u32*)(p + 4) = 0;
-    u32* node = (u32*)FUN_0046fc98(0x1c);
-    *(u32*)(p + 6) = 0;
-    *(u32**)(p + 4) = node;
-    *(u8*)(p + 8) = 0;
-    node[0] = 0;
-    node[1] = 0;
-    node[2] = (u32)node;
-    node[3] = (u32)node;
-    *(u32*)(p + 0x12) = 1;
-    *(u32*)(p + 10) = 0;
-    *(u32*)(p + 0xc) = 0;
-    *(u32*)(p + 0x10) = 0;
-    return param_1;
+sWaypointManager* InitWaypointManager(sWaypointManager* mgr) {
+    mgr->m_nNextId = 0;
+    mgr->m_map.m_head = NULL;
+
+    sWaypointMapNode* head = reinterpret_cast<sWaypointMapNode*>(FUN_0046fc98(sizeof(sWaypointMapNode)));
+    mgr->m_map.m_size = 0;
+    mgr->m_map.m_head = head;
+    mgr->m_map.m_unk0C = 0;
+
+    head->m_color = 0;
+    head->m_parent = NULL;
+    head->m_left = head;
+    head->m_right = head;
+
+    mgr->m_unk24 = 1;
+    mgr->m_begin = NULL;
+    mgr->m_end = NULL;
+    mgr->m_capEnd = NULL;
+    return mgr;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003590a8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00359128(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
-                 const CVector* right, f32 f2A, u32 flags, f32 f32Val, u32 unk36, u32 unk3A) {
+struct sWaypointNetworkPlayer {
+    u8 m_pad00[0x3C];
+    u16 m_nId;                      // 0x3C
+};
+
+struct sWaypointNetworkData {
+    u8 m_pad00[0x74];
+    sWaypointNetworkPlayer* m_pPlayer; // 0x74
+};
+
+struct sWaypointMapInsertEntry {
+    s32 m_nKey;
+    s32 m_nPad04;
+    s32 m_nPad08;
+    s32 m_nPad0C;
+    s32 m_nValue;
+    s32 m_nPad14;
+};
+
+u32 AddWaypoint(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
+                const CVector* right, f32 f2A, u32 flags, f32 f32Val, u32 unk36, u32 unk3A) {
     u32 id = mgr->m_nNextId;
     mgr->m_nNextId = (mgr->m_nNextId + 1) & 0x7FFF;
 
@@ -1212,19 +1216,12 @@ u32 FUN_00359128(sWaypointManager* mgr, u32 type, const CVector* pos, const CVec
 
     bool shouldInsert = (y == map->m_head) || ((s32)id < y->m_key);
     if (shouldInsert) {
-        struct {
-            s32 key;
-            s32 pad04;
-            s32 pad08;
-            s32 pad0C;
-            s32 val;
-            s32 pad14;
-        } entry;
-        entry.key = (s32)id;
-        entry.pad04 = 0;
-        entry.pad08 = 0;
-        entry.val = 0;
-        entry.pad14 = 0;
+        sWaypointMapInsertEntry entry;
+        entry.m_nKey = (s32)id;
+        entry.m_nPad04 = 0;
+        entry.m_nPad08 = 0;
+        entry.m_nValue = 0;
+        entry.m_nPad14 = 0;
 
         sWaypointMapNode* outIter[4];
         sWaypointMapNode* hint = y;
@@ -1247,7 +1244,8 @@ u32 FUN_00359128(sWaypointManager* mgr, u32 type, const CVector* pos, const CVec
     data.m_nUnk36 = unk36;
     data.m_nUnk3A = unk3A;
 
-    if (type == *(u16*)(*(u8**)(D_006EDEC0 + 0x74) + 0x3C)) {
+    const sWaypointNetworkData* networkData = reinterpret_cast<const sWaypointNetworkData*>(D_006EDEC0);
+    if (type == networkData->m_pPlayer->m_nId) {
         FUN_003597d0(mgr, &data, (u16)type);
     }
 

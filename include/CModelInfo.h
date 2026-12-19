@@ -102,6 +102,11 @@ struct CVehicleModelInfo {
     u8 pad280[0x04];            // 0x280..0x283
     u32 m_nAccelerationSampleIndex; // 0x284..0x287
     u8 m_nBank;                 // 0x288
+    u8 m_pad289[3];             // 0x289..0x28B
+    u32 m_nHornSample;          // 0x28C..0x28F
+    u32 m_nHornFrequency;       // 0x290..0x293
+    u32 m_nSirenOrAlarmSample;  // 0x294..0x297
+    u32 m_nSirenOrAlarmFrequency; // 0x298..0x29B
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
     void GetWheelPosn(s32 wheel, CVectorPad& outPos, s32 flag = 0) __asm__("FUN_00394ba0");

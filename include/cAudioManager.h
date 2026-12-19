@@ -178,15 +178,26 @@ struct cVehicleAudioState {
     CVector m_vecVelocity;          // 0x60..0x6B
     u8 m_pad6C[0x04];               // 0x6C..0x6F
     CVector m_vecAcceleration;      // 0x70..0x7B
-    u8 m_pad7C[0x3C];               // 0x7C..0xB7
+    u8 m_pad7C[0x34];               // 0x7C..0xAF
+    u8 m_bSirenOrAlarm;             // 0xB0
+    u8 m_padB1[0x07];               // 0xB1..0xB7
     f32 m_fGasPedal;                // 0xB8
     u8 m_padBC[0x04];               // 0xBC..0xBF
     u8 m_bIsHandbrakeOn;            // 0xC0
     u8 m_padC1;                     // 0xC1
     u8 m_nStatus;                   // 0xC2
-    u8 m_padC3;                     // 0xC3
+    u8 m_nCarHornTimer;             // 0xC3
     u8 m_nCurrentGear;              // 0xC4
-    u8 m_padC5[0x0C];               // 0xC5..0xD0
+    u8 m_padC5[0x03];               // 0xC5..0xC7
+    union {
+        u64 m_nFlags;               // 0xC8..0xCF
+        struct {
+            u64 m_nFlagsPad0_34 : 35;
+            u64 m_bIsDrowning : 1;  // bit 35
+            u64 m_nFlagsPad36_63 : 28;
+        };
+    };
+    u8 m_padD0;                     // 0xD0
     u8 m_abWheelsOnGround[4];       // 0xD1..0xD4
     u8 m_padD5[0x03];               // 0xD5..0xD7
     union {
@@ -301,8 +312,8 @@ struct cAudioManager {
     s32 ProcessEngineDamage(cVehicleParams& params) __asm__("FUN_00358110");
     s32 ProcessVehicleDoors(cVehicleParams& params) __asm__("FUN_00358358");
     s32 ProcessVehicleBurstTyre(cVehicleParams& params) __asm__("FUN_00358628");
-    s32 ProcessVehicleHorn(cVehicleParams& params);
-    s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params);
+    s32 ProcessVehicleHorn(cVehicleParams& params) __asm__("FUN_003589b0");
+    s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params) __asm__("FUN_00358d18");
 };
 
 struct CSfxCtrl {
