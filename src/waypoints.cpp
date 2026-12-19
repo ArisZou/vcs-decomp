@@ -177,9 +177,6 @@ static inline CRadar* GetRadar(void) {
 }
 
 // Forward declarations for internal functions
-s32 FUN_00358110(void* param_1, s32* param_2);
-s32 FUN_00358358(void* param_1, s32* param_2);
-s32 FUN_00358628(void* param_1, s32* param_2);
 s32 FUN_003589b0(void* param_1, s32* param_2);
 s32 FUN_00358d18(void* param_1, s32* param_2);
 s32 FUN_00358fe8(void* param_1, s32* param_2);
@@ -265,12 +262,12 @@ void cAudioManager::ProcessVehicle(CVehicle* veh) {
         if (ProcessVehicleRoadNoise(params) != 0) {
             ProcessReverseGear(params);
             ProcessVehicleSkidding(params);
-            FUN_00358628(this, paramsStorage);
+            ProcessVehicleBurstTyre(params);
             FUN_003589b0(this, paramsStorage);
             FUN_00358d18(this, paramsStorage);
             ProcessVehicleEngine(params);
-            FUN_00358110(this, paramsStorage);
-            FUN_00358358(this, paramsStorage);
+            ProcessEngineDamage(params);
+            ProcessVehicleDoors(params);
         }
     } else {
         if (params.m_VehicleType != 6) {
@@ -281,9 +278,9 @@ void cAudioManager::ProcessVehicle(CVehicle* veh) {
             ProcessVehicleSkidding(params);
             FUN_003589b0(this, paramsStorage);
             FUN_00358d18(this, paramsStorage);
-            FUN_00358110(this, paramsStorage);
+            ProcessEngineDamage(params);
             ProcessVehicleEngine(params);
-            FUN_00358628(this, paramsStorage);
+            ProcessVehicleBurstTyre(params);
         }
     }
     veh->m_fAudioVelocityChange = params.m_fVelocityChange;
@@ -838,19 +835,19 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
         return 1;
     }
 
-    u8* state = GetVehicleAudioState(veh);
-    if (state[0xC2] == 5) {
+    cVehicleAudioState* audioState = GetVehicleAudioStateData(veh);
+    if (audioState->m_nStatus == STATUS_WRECKED) {
         return 1;
     }
 
-    state = GetVehicleAudioState(params.m_pVehicle);
-    if (*(f32*)(state + 0x248) >= 390.0f) {
+    audioState = GetVehicleAudioStateData(params.m_pVehicle);
+    if (audioState->m_fHealth >= 390.0f) {
         return 1;
     }
 
     u8 vol;
-    state = GetVehicleAudioState(params.m_pVehicle);
-    if (*(f32*)(state + 0x248) < 250.0f) {
+    audioState = GetVehicleAudioStateData(params.m_pVehicle);
+    if (audioState->m_fHealth < 250.0f) {
         m_sQueueSample.m_nSampleIndex = 0x44;
         m_sQueueSample.m_nPriority = 7;
         m_sQueueSample.m_nFrequency = FUN_0010df48(D_004CDA08, 0x44);
@@ -863,7 +860,7 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
     }
 
     FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
-    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol);
+    m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol));
     if (m_sQueueSample.m_nVolume != 0) {
         m_sQueueSample.m_MaxDistance = 30.0f;
         m_sQueueSample.m_bReflections = 0;
@@ -878,18 +875,11 @@ s32 cAudioManager::ProcessEngineDamage(cVehicleParams& params) {
     }
     return 1;
 }
-
-extern "C" {
-s32 FUN_00358110(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessEngineDamage(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358110);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
     if (params.m_fDistance >= 1600.0f) {
         return 0;
@@ -897,22 +887,23 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
 
     FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
     for (u8 i = 0; i < 6; i++) {
-        u8* state = GetVehicleAudioState(params.m_pVehicle);
-        if (state[0x378 + i] != 2) {
+        cVehicleAudioState* audioState = GetVehicleAudioStateData(params.m_pVehicle);
+        if (audioState->m_anDoorStatus[i] != DOOR_STATUS_SWINGING) {
             continue;
         }
 
-        state = GetVehicleAudioState(params.m_pVehicle);
-        f32 doorAngle = *(f32*)(state + 0x2B0 + (i << 5));
-        f32 closedAngle = *(f32*)((u8*)params.m_pVehicle->m_pHandlingData + 0x144 + (i << 4));
+        audioState = GetVehicleAudioStateData(params.m_pVehicle);
+        f32 doorAngle = audioState->m_aDoors[i].m_fAngle;
+        cVehicleAudioHandling* audioHandling = static_cast<cVehicleAudioHandling*>(params.m_pVehicle->m_pHandlingData);
+        f32 closedAngle = audioHandling->m_aDoorHandling[i].m_fClosedAngle;
         if (!(doorAngle > closedAngle)) {
-            if (!(doorAngle < *(f32*)(state + 4))) {
+            if (!(doorAngle < audioState->m_fDoorAngleLimit)) {
                 continue;
             }
         }
 
-        state = GetVehicleAudioState(params.m_pVehicle);
-        f32 vel = Fabs(*(f32*)(state + 0x2B8 + (i << 5)));
+        audioState = GetVehicleAudioStateData(params.m_pVehicle);
+        f32 vel = Fabs(audioState->m_aDoors[i].m_fVelAngle);
         if (vel <= 0.0035f) {
             continue;
         }
@@ -920,8 +911,8 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
             vel = 0.3f;
         }
 
-        u8 vol = (u8)(s32)(vel * (100.0f / 0.3f));
-        m_sQueueSample.m_nVolume = (u8)FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, vol);
+        u8 vol = static_cast<u8>(static_cast<s32>(vel * (100.0f / 0.3f)));
+        m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(40.0f, m_sQueueSample.m_fDistance, this, vol));
         if (m_sQueueSample.m_nVolume != 0) {
             m_sQueueSample.m_nCounter = i + 6;
             u32 sampleIdx = (m_anRandomTable[1] & 3) + 0x63;
@@ -940,42 +931,35 @@ s32 cAudioManager::ProcessVehicleDoors(cVehicleParams& params) {
     }
     return 1;
 }
-
-extern "C" {
-s32 FUN_00358358(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessVehicleDoors(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358358);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
     if (params.m_fDistance >= 900.0f) {
         return 0;
     }
 
-    s32 wheelBurst = 0;
+    bool wheelBurst = false;
     if (params.m_VehicleType == 0) {
         for (u8 i = 0; i < 4; i++) {
-            u8* state = GetVehicleAudioState(params.m_pVehicle);
-            if (*(s32*)(state + 0xD8 + i * 4) == 1) {
-                state = GetVehicleAudioState(params.m_pVehicle);
-                if ((f32)state[0xD1 + i] > 0.0f) {
-                    wheelBurst = 1;
+            cVehicleAudioState* audioState = GetVehicleAudioStateData(params.m_pVehicle);
+            if (audioState->m_aWheelState[i] == WHEEL_STATE_SPINNING) {
+                audioState = GetVehicleAudioStateData(params.m_pVehicle);
+                if (audioState->m_abWheelsOnGround[i] != 0) {
+                    wheelBurst = true;
                     break;
                 }
             }
         }
     } else if (params.m_VehicleType == 6) {
         for (u8 i = 0; i < 2; i++) {
-            u8* state = GetVehicleAudioState(params.m_pVehicle);
-            if (*(s32*)(state + 0xD8 + i * 4) == 1) {
-                state = GetVehicleAudioState(params.m_pVehicle);
-                if ((f32)state[0xD1 + i] > 0.0f) {
-                    wheelBurst = 1;
+            cVehicleAudioState* audioState = GetVehicleAudioStateData(params.m_pVehicle);
+            if (audioState->m_aWheelState[i] == WHEEL_STATE_SPINNING) {
+                audioState = GetVehicleAudioStateData(params.m_pVehicle);
+                if (audioState->m_abWheelsOnGround[i] != 0) {
+                    wheelBurst = true;
                     break;
                 }
             }
@@ -991,8 +975,8 @@ s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
     f32 modifier = MinF(Fabs(params.m_fVelocityChange) / (params.m_pTransmission->m_fMaxVelocity * 0.3f), 1.0f);
     if (modifier > 0.01f) {
         FUN_001b5740(this, &params.m_bDistanceCalculated, params.m_fDistance);
-        u8 vol = (u8)(s32)(modifier * 100.0f);
-        m_sQueueSample.m_nVolume = (u8)FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol);
+        u8 vol = static_cast<u8>(static_cast<s32>(modifier * 100.0f));
+        m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(30.0f, m_sQueueSample.m_fDistance, this, vol));
         if (m_sQueueSample.m_nVolume != 0) {
             m_sQueueSample.m_nCounter = 0x5F;
             m_sQueueSample.m_nSampleIndex = 0x11B;
@@ -1011,18 +995,11 @@ s32 cAudioManager::ProcessVehicleBurstTyre(cVehicleParams& params) {
     }
     return 1;
 }
-
-extern "C" {
-s32 FUN_00358628(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessVehicleBurstTyre(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00358628);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessVehicleHorn(cVehicleParams& params) {
     if (params.m_fDistance >= 1600.0f) {
         return 0;

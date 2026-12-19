@@ -159,8 +159,22 @@ struct tAudioEntity {
 
 typedef s32 (*VehicleTypeCheckFunc)(void*, const void*);
 
+struct cVehicleDoorAudioState {
+    f32 m_fAngle;                   // 0x00
+    f32 m_fPrevAngle;               // 0x04
+    f32 m_fVelAngle;                // 0x08
+    u8 m_pad0C[0x14];               // 0x0C..0x1F
+}; // 0x20 bytes
+
+struct cVehicleDoorHandling {
+    f32 m_fClosedAngle;             // 0x00
+    u8 m_pad04[0x0C];               // 0x04..0x0F
+}; // 0x10 bytes
+
 struct cVehicleAudioState {
-    u8 m_pad00[0x60];               // 0x00..0x5F
+    u8 m_pad00[0x04];               // 0x00..0x03
+    f32 m_fDoorAngleLimit;          // 0x04
+    u8 m_pad08[0x58];               // 0x08..0x5F
     CVector m_vecVelocity;          // 0x60..0x6B
     u8 m_pad6C[0x04];               // 0x6C..0x6F
     CVector m_vecAcceleration;      // 0x70..0x7B
@@ -186,6 +200,13 @@ struct cVehicleAudioState {
     };
     u8 m_padE8[0x160 - 0xE8];       // 0xE8..0x15F
     u8 m_nSurfaceTouched;           // 0x160
+    u8 m_pad161[0xE7];              // 0x161..0x247
+    f32 m_fHealth;                  // 0x248
+    u8 m_pad24C[0x64];              // 0x24C..0x2AF
+    cVehicleDoorAudioState m_aDoors[6]; // 0x2B0..0x36F
+    u8 m_pad370[0x08];              // 0x370..0x377
+    u8 m_anDoorStatus[6];           // 0x378..0x37D
+    u8 m_pad37E[0x02];              // 0x37E..0x37F
 };
 
 struct cVehicleAudioHandling {
@@ -195,6 +216,8 @@ struct cVehicleAudioHandling {
     cVehicleAudioState* m_pAudioState; // 0x78
     u8 m_pad7C[0x08];               // 0x7C..0x83
     VehicleTypeCheckFunc* m_pTypeCheckTable; // 0x84
+    u8 m_pad88[0xBC];               // 0x88..0x143
+    cVehicleDoorHandling m_aDoorHandling[6]; // 0x144..0x1A3
 };
 
 struct cAudioManager {
@@ -275,9 +298,9 @@ struct cAudioManager {
     s32 ProcessVehicleSkidding(cVehicleParams& params) __asm__("FUN_003578e0");
     f32 GetVehicleDriveWheelSkidValue(CVehicle* veh, s32 wheelState, f32 gasPedalAudio, cTransmission* transmission, f32 velocityChange) __asm__("FUN_00357658");
     f32 GetVehicleNonDriveWheelSkidValue(CVehicle* veh, s32 wheelState, cTransmission* transmission, f32 velocityChange) __asm__("FUN_00357818");
-    s32 ProcessEngineDamage(cVehicleParams& params);
-    s32 ProcessVehicleDoors(cVehicleParams& params);
-    s32 ProcessVehicleBurstTyre(cVehicleParams& params);
+    s32 ProcessEngineDamage(cVehicleParams& params) __asm__("FUN_00358110");
+    s32 ProcessVehicleDoors(cVehicleParams& params) __asm__("FUN_00358358");
+    s32 ProcessVehicleBurstTyre(cVehicleParams& params) __asm__("FUN_00358628");
     s32 ProcessVehicleHorn(cVehicleParams& params);
     s32 ProcessVehicleSirenOrAlarm(cVehicleParams& params);
 };
