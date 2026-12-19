@@ -84,7 +84,8 @@ extern "C" {
                                  Timer2Pair32* textureBase1, Timer2Pair32* clutBase1) __asm__("FUN_002f53d8");
     void Timer2_EmitFlusha(void) __asm__("FUN_002f5520");
     void Timer2_SetInstanceMatrix(const void* matrix) __asm__("FUN_002f5560");
-    void FUN_002f5a18(void* p, s32 c, f32 a, f32 b);
+    void Timer2_SetProjection(f32 viewWindowX, f32 viewWindowY, f32 nearZ, f32 farZ) __asm__("FUN_002f57a0");
+    void Timer2_SetRenderRect(const Timer2Vec4* rect, s32 c, f32 a, f32 b) __asm__("FUN_002f5a18");
     void FUN_002f5c38(f32 a, f32 b);
     void FUN_002f5c80(s32 v);
     void FUN_002f5cd8(u8* p);
@@ -93,11 +94,11 @@ extern "C" {
     void FUN_002f5d90(s32 v);
     void FUN_002f5e00(f32 v);
     void FUN_002f5e30(s32 v);
-    void FUN_002f5ea0(u32 v);
+    void Timer2_SetBackgroundColor(u32 v) __asm__("FUN_002f5ea0");
     void FUN_002f5f10(s32 a, s32 b);
-    void FUN_002f5fb8(u32 color);
-    void FUN_002f6008(f32 a, f32 b);
-    void FUN_002f6088(s32 idx, f32* rect);
+    void Timer2_SetFogColor(u32 color) __asm__("FUN_002f5fb8");
+    void Timer2_SetFogRange(f32 fogStart, f32 fogEnd) __asm__("FUN_002f6008");
+    void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) __asm__("FUN_002f6088");
     bool FUN_002f6190(void);
     void FUN_002f61c0(s32 idx, u32 val);
     void FUN_002f6268(s32 idx, u32 mask, s32 enable);
@@ -330,7 +331,7 @@ void Timer2_Initialise(void) {
     FUN_002f5e00(1.0f);
     FUN_002f5f10(0, 0);
     FUN_002f5f10(1, 0);
-    FUN_002f5ea0(0x80808080);
+    Timer2_SetBackgroundColor(0x80808080);
 
     D_00742AE0.f34 &= ~2;
     FUN_002f6268(0, 0x20, 0);
@@ -477,7 +478,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F5798);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f57a0(f32 viewWindowX, f32 viewWindowY, f32 nearZ, f32 farZ) {
+void Timer2_SetProjection(f32 viewWindowX, f32 viewWindowY, f32 nearZ, f32 farZ) {
     Timer2Vec4 n;
     Timer2Vec4 p;
 
@@ -520,12 +521,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f57a0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f5a18(void* p, s32 c, f32 a, f32 b) {
-    Timer2Vec4* rect = (Timer2Vec4*)p;
-    f32 subpixelScale = (f32)((1 << c) - 1);
+void Timer2_SetRenderRect(const Timer2Vec4* rect, s32 c, f32 a, f32 b) {
+    f32 subpixelScale = static_cast<f32>((1 << c) - 1);
     f32 offsetX = (-D_004882C0[D_004882D0] * subpixelScale + subpixelScale) * 0.0625f;
     f32 offsetY = (-D_004882C8[D_004882D0] * subpixelScale + subpixelScale) * 0.0625f;
-    *(Timer2Vec4*)D_00742AD0 = *rect;
+    Timer2Vec4* savedRect = reinterpret_cast<Timer2Vec4*>(D_00742AD0);
+    *savedRect = *rect;
     D_004CD578 = c;
     D_004CD570[0] = a;
     D_004CD570[1] = b;
@@ -538,8 +539,8 @@ void FUN_002f5a18(void* p, s32 c, f32 a, f32 b) {
     D_00520AC0.y = halfH / ((cy < 2048.0f) ? cy : (4096.0f - cy));
     D_00520AC0.z = 1.0f;
     D_00520AC0.w = 1.0f;
-    FUN_002f6088(0, (f32*)rect);
-    FUN_002f6088(1, (f32*)rect);
+    Timer2_EmitScissor(0, rect);
+    Timer2_EmitScissor(1, rect);
     D_004882A0 |= 0x1000;
     D_004882D4 |= 1;
 }
@@ -550,7 +551,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5a18);
 void FUN_002f5c38(f32 a, f32 b) {
     D_004882C4 = a;
     D_004882CC = b;
-    FUN_002f5a18(D_00742AD0, D_004CD578, D_004CD570[0], D_004CD570[1]);
+    Timer2_SetRenderRect(reinterpret_cast<Timer2Vec4*>(D_00742AD0), D_004CD578, D_004CD570[0], D_004CD570[1]);
 }
 
 void FUN_002f5c80(s32 v) {
@@ -559,7 +560,7 @@ void FUN_002f5c80(s32 v) {
     } else {
         D_004882D0 = 0;
     }
-    FUN_002f5a18(D_00742AD0, D_004CD578, D_004CD570[0], D_004CD570[1]);
+    Timer2_SetRenderRect(reinterpret_cast<Timer2Vec4*>(D_00742AD0), D_004CD578, D_004CD570[0], D_004CD570[1]);
 }
 __asm__("nop\n");
 
@@ -624,7 +625,7 @@ void FUN_002f5e30(s32 v) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-void FUN_002f5ea0(u32 v) {
+void Timer2_SetBackgroundColor(u32 v) {
     if (D_004882B4 != v) {
         D_00742AE0.f2c = v >> 24;
         D_004882B4 = v;
@@ -661,7 +662,7 @@ void FUN_002f5f10(s32 a, s32 b) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
-void FUN_002f5fb8(u32 color) {
+void Timer2_SetFogColor(u32 color) {
     u32 idx = D_00488308;
     u64 val = ((color & 0xFF) << 16) | (color & 0xFF00) | ((color >> 16) & 0xFF);
     D_00729510[idx].reg = 0x3D;
@@ -674,10 +675,10 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5fb8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-void FUN_002f6008(f32 a, f32 b) {
-    f32 diff = b - a;
+void Timer2_SetFogRange(f32 fogStart, f32 fogEnd) {
+    f32 diff = fogEnd - fogStart;
     f32 f4c = -255.0f / diff;
-    f32 f48 = (a / diff + 1.0f) * 255.0f;
+    f32 f48 = (fogStart / diff + 1.0f) * 255.0f;
     if (f4c != D_00742AE0.f4c || f48 != D_00742AE0.f48) {
         D_00742AE0.f48 = f48;
         D_004882A0 |= 8;
@@ -690,12 +691,13 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6008);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f6088(s32 idx, f32* rect) {
-    u32 x0 = (u32)FUN_0030c984(rect[0]);
-    u32 y0 = (u32)FUN_0030c984(rect[1]);
-    u32 x1 = (u32)FUN_0030c984((rect[0] + rect[2]) - 1.0f);
-    u32 y1 = (u32)FUN_0030c984((rect[1] + rect[3]) - 1.0f);
-    u64 val = ((u64)y1 << 48) | ((u64)y0 << 32) | ((u64)x1 << 16) | (u64)x0;
+void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) {
+    u32 x0 = static_cast<u32>(FUN_0030c984(rect->x));
+    u32 y0 = static_cast<u32>(FUN_0030c984(rect->y));
+    u32 x1 = static_cast<u32>(FUN_0030c984((rect->x + rect->z) - 1.0f));
+    u32 y1 = static_cast<u32>(FUN_0030c984((rect->y + rect->w) - 1.0f));
+    u64 val = (static_cast<u64>(y1) << 48) | (static_cast<u64>(y0) << 32) |
+              (static_cast<u64>(x1) << 16) | static_cast<u64>(x0);
     u32 i = D_00488308;
     D_00729510[i].reg = (idx == 0) ? 0x40 : 0x41;
     D_00729510[i].val = val;
@@ -1127,7 +1129,7 @@ void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) {
     D_00729510[i].reg = regs.reg[idx];
     D_00729510[i].val = ((u64)fbmsk << 32) | ((u64)psm << 24) | ((u64)(fbw >> 6) << 16) | (u64)(fbp >> 11);
     D_00488308 = i + 1;
-    FUN_002f6088(idx, rect);
+    Timer2_EmitScissor(idx, reinterpret_cast<const Timer2Vec4*>(rect));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
