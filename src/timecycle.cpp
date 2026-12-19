@@ -40,8 +40,8 @@ extern "C" {
     void FUN_001ccec0(CTimeCycle* self);
     void CTimeCycle_Update(CTimeCycle* self) __asm__("FUN_001ccf20");
     void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate);
-    void FUN_001ce6c8(CTimeCycle* self, s32 fade);
-    u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha);
+    void CTimeCycle_StopExtraColour(CTimeCycle* self, s32 fade) __asm__("FUN_001ce6c8");
+    u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) __asm__("FUN_001ce738");
     void FUN_001ce880(s32 bDelete, s32 count);
     void FUN_001ce8c0(void);
 }
@@ -366,7 +366,7 @@ void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate) {
 }
 
 #ifdef NON_MATCHING
-void FUN_001ce6c8(CTimeCycle* self, s32 fade) {
+void CTimeCycle_StopExtraColour(CTimeCycle* self, s32 fade) {
     self->m_bExtraColourOn = 0;
     if (fade == 0) {
         self->m_fExtraColourInter = 0.0f;
@@ -382,7 +382,7 @@ void FUN_001ce6c8(CTimeCycle* self, s32 fade) {
     D_00711730.pad = dir.pad;
 }
 
-u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) {
+u32 CTimeCycle_GetParticleColour(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha) {
     CTimeCycle* tc = D_00486838;
     s32 r = (s32)((tc->m_fCurrentAmbientRed_Obj + tc->m_fCurrentDirectionalRed * mult2) * 255.0f * mult1);
     s32 g = (s32)((tc->m_fCurrentAmbientGreen_Obj + tc->m_fCurrentDirectionalGreen * mult2) * 255.0f * mult1);
