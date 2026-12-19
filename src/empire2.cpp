@@ -11,6 +11,7 @@
 #include "CPool.h"
 #include "CSimpleAllocator.h"
 #include "RwTexture.h"
+#include "CStats.h"
 
 extern "C" {
     extern u8 D_004B45A8[];
@@ -290,6 +291,7 @@ extern "C" {
 
     void FUN_002ec8f8(void* self, s32 idx);
     s32 FUN_002e45a8(u8* self, u8* vec, f32 angle);
+    void FUN_002e4a60(u8* self, u8* vec, f32 a, f32 b, f32 c, f32 d);
     u8* FUN_002e4b88(u8* self);
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
@@ -297,9 +299,117 @@ extern "C" {
     void FUN_00410648(void* self);
     void FUN_00470e40(void* dst, u8 b0, u8 b1, u8 b2, u8 b3);
     void FUN_003f4020(void* buf);
+
+    extern const char* D_00488068[];
+    extern const char* D_00488120[];
+    extern const char D_00488110[];
+    extern s32 D_00488060;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CEmpireMgr* FUN_002e3568(CEmpireMgr* mgr) {
+    mgr->m_pVtable = D_00490948;
+    mgr->m_nTotalSites = 0;
+    mgr->m_pSitesBegin = NULL;
+    mgr->m_pSitesEnd = NULL;
+    mgr->m_pSitesCap = NULL;
+
+    for (s32 row = 0; row < 7; row++) {
+        for (s32 col = 0; col < 6; col++) {
+            mgr->m_aSiteModelIds[row][col] = -1;
+            if (row > 0) {
+                CBaseModelInfo* info = CModelInfo::GetModelInfo(
+                    D_00488068[row * 6 + col], &mgr->m_aSiteModelIds[row][col]);
+                if (info != NULL && (u32)(col - 3) < 3) {
+                    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(mgr->m_aSiteModelIds[row][col]);
+                    CBaseModelInfo* sourceInfo = CModelInfo::GetModelInfo(mgr->m_aSiteModelIds[row][col - 3]);
+                    *(u8*)((u8*)modelInfo + 0x12) = 0;
+                    modelInfo->m_pColModel = sourceInfo->m_pColModel;
+                }
+            }
+        }
+    }
+
+    for (s32 row = 0; row < 7; row++) {
+        for (s32 col = 0; col < 3; col++) {
+            mgr->m_aSiteModelIdsC[row][col] = -1;
+            if (row > 0) {
+                CBaseModelInfo* info = CModelInfo::GetModelInfo(
+                    D_00488120[row * 3 + col], &mgr->m_aSiteModelIdsC[row][col]);
+                if (info != NULL) {
+                    FUN_003cb900(mgr->m_aSiteModelIdsC[row][col], 5, D_004B45A8);
+                }
+            }
+        }
+    }
+
+    mgr->m_nConsModelId = -1;
+    CModelInfo::GetModelInfo(D_00488110, &mgr->m_nConsModelId);
+
+    CVectorPad pos;
+#define EMPIRE_ADD_SITE(vx, vy, vz, c, d) \
+    do { \
+        pos.x = (vx); \
+        pos.y = (vy); \
+        pos.z = (vz); \
+        FUN_002e4a60((u8*)mgr, (u8*)&pos, 0.0f, 0.0f, (c), (d)); \
+    } while (0)
+#define EMPIRE_ADD_SITE_ANGLE(vx, vy, vz, angle) \
+    do { \
+        pos.x = (vx); \
+        pos.y = (vy); \
+        pos.z = (vz); \
+        FUN_002e45a8((u8*)mgr, (u8*)&pos, (angle)); \
+    } while (0)
+
+    EMPIRE_ADD_SITE(-933.377991f, -1102.32996f, 13.8280001f, -1.0f, 7.54979013e-08f);
+    EMPIRE_ADD_SITE(-1208.71704f, -649.096008f, 10.7110004f, -0.748652756f, 0.662962377f);
+    EMPIRE_ADD_SITE(-928.958008f, -686.54303f, 10.2030001f, -0.999048233f, -0.0436193012f);
+    EMPIRE_ADD_SITE(-964.10907f, -539.991577f, 9.94972038f, 0.66473484f, -0.747079372f);
+    EMPIRE_ADD_SITE(-1151.62903f, -271.010986f, 10.3170004f, -0.0266727153f, 0.99964422f);
+    EMPIRE_ADD_SITE(-886.721985f, -221.042007f, 10.033f, -0.697268605f, 0.716809928f);
+    EMPIRE_ADD_SITE(-1201.89294f, -103.446999f, 10.4060001f, -0.707106769f, 0.707106769f);
+    EMPIRE_ADD_SITE_ANGLE(-962.182983f, 194.503998f, 8.70300007f, -0.103236236f);
+    EMPIRE_ADD_SITE(-704.539856f, 616.399841f, 10.0507116f, -0.666566193f, 0.745445848f);
+    EMPIRE_ADD_SITE(-420.463348f, 868.509216f, 10.0312462f, 0.832368612f, -0.554222465f);
+    EMPIRE_ADD_SITE(-973.635986f, 1036.16504f, 10.0450001f, 0.707106769f, 0.707106769f);
+    EMPIRE_ADD_SITE(-657.551025f, 1091.23706f, 10.0609999f, 0.707106769f, -0.707106769f);
+    EMPIRE_ADD_SITE(-648.04303f, 1491.70898f, 10.9209995f, 0.707106769f, -0.707106769f);
+    EMPIRE_ADD_SITE(-397.808014f, 1400.65295f, 10.031002f, -0.707106769f, 0.707106769f);
+    EMPIRE_ADD_SITE_ANGLE(481.36618f, 1308.92822f, 16.5569038f, -0.137514502f);
+    EMPIRE_ADD_SITE(256.23114f, 1079.427f, 13.6053705f, -0.841814578f, 0.539766729f);
+    EMPIRE_ADD_SITE(288.56015f, 899.850952f, 10.2992725f, -0.653607547f, 0.756833613f);
+    EMPIRE_ADD_SITE(499.566162f, 627.308594f, 10.022356f, 0.707106769f, 0.707106769f);
+    EMPIRE_ADD_SITE(410.417664f, 386.938202f, 10.6102695f, -0.591167271f, 0.806548953f);
+    EMPIRE_ADD_SITE(373.498688f, 209.882828f, 10.0232706f, -0.680648685f, 0.732609987f);
+    EMPIRE_ADD_SITE(283.807007f, -100.275421f, 10.3016148f, -0.533185899f, 0.845998108f);
+    EMPIRE_ADD_SITE(299.345947f, -294.581299f, 10.9366264f, -0.706938326f, 0.707275212f);
+    EMPIRE_ADD_SITE(463.861023f, 30.3729f, 10.0665846f, -0.706938326f, 0.707275212f);
+    EMPIRE_ADD_SITE(345.531616f, -431.574402f, 9.11637592f, -0.369678766f, 0.929159641f);
+    EMPIRE_ADD_SITE(273.639771f, -899.609436f, 9.1644249f, 0.848802567f, -0.528709948f);
+    EMPIRE_ADD_SITE_ANGLE(203.816071f, -685.912231f, 9.46562386f, -0.210099995f);
+    EMPIRE_ADD_SITE(-36.8120537f, -977.537415f, 10.2246399f, 0.0f, 1.0f);
+    EMPIRE_ADD_SITE(56.6274529f, -1108.92468f, 9.42330074f, -0.707106769f, 0.707106769f);
+    EMPIRE_ADD_SITE(-65.1749268f, -1380.80334f, 9.42116165f, -0.675590217f, 0.737277329f);
+    EMPIRE_ADD_SITE_ANGLE(201.710495f, -1210.16907f, 9.40193939f, 4.61199999f);
+
+#undef EMPIRE_ADD_SITE
+#undef EMPIRE_ADD_SITE_ANGLE
+
+    CRGBA color;
+    for (s32 i = 0; i < 9; i++) {
+        FUN_003287d8(&color, 0xFF, 0xFF, 0xFF, 0xFF);
+        mgr->m_aSiteColors[i] = color;
+        mgr->m_aSiteRank[i] = 0;
+    }
+
+    D_00488060 = 0;
+    return mgr;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e3568);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90

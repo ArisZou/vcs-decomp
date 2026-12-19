@@ -2,6 +2,7 @@
 #define CSTATS_H
 
 #include "common.h"
+#include "CRGBA.h"
 
 class CStats {
 public:
@@ -92,8 +93,18 @@ public:
 };
 
 struct CEmpireMgr {
-    u8 m_pad00[0xC];
-    s32 m_nTotalSites;
+    u8 m_pad00[0x08];                  // 0x00..0x07
+    void* m_pVtable;                   // 0x08
+    s32 m_nTotalSites;                 // 0x0C
+    u8* m_pSitesBegin;                 // 0x10
+    u8* m_pSitesEnd;                   // 0x14
+    u8 m_pad18[0x04];                  // 0x18..0x1B
+    u8* m_pSitesCap;                   // 0x1C
+    s32 m_aSiteModelIds[7][6];         // 0x20..0xC7
+    s32 m_aSiteModelIdsC[7][3];        // 0xC8..0x11B
+    s32 m_nConsModelId;                // 0x11C
+    CRGBA m_aSiteColors[9];            // 0x120..0x143
+    u8 m_aSiteRank[9];                 // 0x144..0x14C
 };
 
 struct CMenuPrefs {
