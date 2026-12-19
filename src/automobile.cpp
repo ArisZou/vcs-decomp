@@ -363,225 +363,224 @@ void* func_001337E0(void* obj, void** data) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" CAutomobile* FUN_001337f0(CAutomobile* self, s32 id, u8 createdBy, s32 bSetupSuspension) {
+CAutomobile* CAutomobile::Construct(s32 id, u8 createdBy, s32 bSetupSuspension) {
     const f32 HALF_PI = 1.5707964f;
     const f32 DOOR_ANGLE_40 = 1.2566371f;
     const f32 DOOR_ANGLE_30 = 0.9424779f;
 
-    FUN_003e5ff8(self, createdBy);
-    self->m_vtable = D_0048F8C0;
+    FUN_003e5ff8(this, createdBy);
+    m_vtable = D_0048F8C0;
 
-    FUN_003f46a8(&self->m_damageManager);
-    self->m_damageManager.m_fWheelDamageEffect = 0.65f;
-    self->m_damageManager.m_bDamaged = 1;
-    self->m_damageManager.m_bSmashedDoorDoesntClose = 0;
+    FUN_003f46a8(&m_damageManager);
+    m_damageManager.m_fWheelDamageEffect = 0.65f;
+    m_damageManager.m_bDamaged = 1;
+    m_damageManager.m_bSmashedDoorDoesntClose = 0;
 
     for (s32 i = 0; i < 6; i++) {
-        FUN_0045cfb8(&self->m_aDoors[i], 0, sizeof(CDoor));
+        FUN_0045cfb8(&m_aDoors[i], 0, sizeof(CDoor));
     }
 
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(id));
 
-    self->m_vehType = 0;
-    self->m_nUnk358 = 0;
-    self->m_nUnk770 = 0;
-    self->m_doingBurnout = 0;
+    m_vehType = 0;
+    m_nUnk358 = 0;
+    m_nUnk770 = 0;
+    m_doingBurnout = 0;
 
-    if (D_00481A00 != 0) {
-        self->m_nAutomobileFlags |= (1ULL << 43);
-    } else {
-        self->m_nAutomobileFlags &= ~(1ULL << 43);
-    }
-    self->m_nAutomobileFlags &= ~(1ULL << 45);
-    self->m_nFlags268 &= ~((1ULL << 0) | (1ULL << 17));
+    m_bTaxiLight = (D_00481A00 != 0);
+    m_bBigWheels = false;
+    m_nFlags268 &= ~((1ULL << 0) | (1ULL << 17));
 
-    FUN_00134528(self, (u32)id);
-    FUN_003f3790(self);
+    FUN_00134528(this, (u32)id);
+    FUN_003f3790(this);
 
-    self->m_pHandlingData = mi->m_pHandlingData;
-    self->m_pFlyingHandlingData = mi->m_pFlyingHandlingData;
-    tHandlingData* handling = (tHandlingData*)self->m_pHandlingData;
+    m_pHandlingData = modelInfo->m_pHandlingData;
+    m_pFlyingHandlingData = modelInfo->m_pFlyingHandlingData;
+    tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
 
     if (handling->m_nHandlingFlags & 0x800000) {
-        u16* flagData = (u16*)FUN_002bd148(0x184);
+        u16* flagData = reinterpret_cast<u16*>(FUN_002bd148(0x184));
         flagData[0] = 0;
-        self->m_pUnk2CC = flagData;
-        self->m_pHandling168 = mi->m_pHandling168;
-        self->m_pBikeHandlingData = mi->m_pBikeHandlingData;
-        self->m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
-        self->m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
+        m_pUnk2CC = flagData;
+        m_pHandling168 = modelInfo->m_pHandling168;
+        m_pBikeHandlingData = modelInfo->m_pBikeHandlingData;
+        m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
+        m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
     }
 
-    self->m_fUnk6A4 = 0.0f;
-    self->m_fUnk6A8 = 0.0f;
-    self->m_nAutomobileFlags &= ~0xFF00000000ULL;
-    self->m_fUnk6A0 = 20.0f;
+    m_fUnk6A4 = 0.0f;
+    m_fUnk6A8 = 0.0f;
+    m_nAutomobileFlags &= ~0xFF00000000ULL;
+    m_fUnk6A0 = 20.0f;
 
-    FUN_003f3398(self);
+    FUN_003f3398(this);
 
-    self->m_bIsVan = handling->m_bIsVan;
-    self->m_bIsBus = handling->m_bIsBus;
-    self->m_bLowVehicle = handling->m_bLowVehicle;
-    self->m_bIsBig = handling->m_bIsBig;
+    m_bIsVan = handling->m_bIsVan;
+    m_bIsBus = handling->m_bIsBus;
+    m_bLowVehicle = handling->m_bLowVehicle;
+    m_bIsBig = handling->m_bIsBig;
 
-    self->m_nFlags268 &= ~(1ULL << 29);
+    m_nFlags268 &= ~(1ULL << 29);
 
-    if (self->m_bIsBus) {
-        self->m_aDoors[DOOR_FRONT_LEFT].Init(-HALF_PI, 0.0f, 0, 2);
-        self->m_aDoors[DOOR_FRONT_RIGHT].Init(0.0f, HALF_PI, 1, 2);
+    if (m_bIsBus) {
+        m_aDoors[DOOR_FRONT_LEFT].Init(-HALF_PI, 0.0f, 0, 2);
+        m_aDoors[DOOR_FRONT_RIGHT].Init(0.0f, HALF_PI, 1, 2);
     } else {
-        self->m_aDoors[DOOR_FRONT_LEFT].Init(-DOOR_ANGLE_40, 0.0f, 0, 2);
-        self->m_aDoors[DOOR_FRONT_RIGHT].Init(0.0f, DOOR_ANGLE_40, 1, 2);
+        m_aDoors[DOOR_FRONT_LEFT].Init(-DOOR_ANGLE_40, 0.0f, 0, 2);
+        m_aDoors[DOOR_FRONT_RIGHT].Init(0.0f, DOOR_ANGLE_40, 1, 2);
     }
 
-    if (self->m_bIsVan) {
-        self->m_aDoors[DOOR_REAR_LEFT].Init(-HALF_PI, 0.0f, 1, 2);
-        self->m_aDoors[DOOR_REAR_RIGHT].Init(0.0f, HALF_PI, 0, 2);
+    if (m_bIsVan) {
+        m_aDoors[DOOR_REAR_LEFT].Init(-HALF_PI, 0.0f, 1, 2);
+        m_aDoors[DOOR_REAR_RIGHT].Init(0.0f, HALF_PI, 0, 2);
     } else {
-        self->m_aDoors[DOOR_REAR_LEFT].Init(-DOOR_ANGLE_40, 0.0f, 0, 2);
-        self->m_aDoors[DOOR_REAR_RIGHT].Init(0.0f, DOOR_ANGLE_40, 1, 2);
+        m_aDoors[DOOR_REAR_LEFT].Init(-DOOR_ANGLE_40, 0.0f, 0, 2);
+        m_aDoors[DOOR_REAR_RIGHT].Init(0.0f, DOOR_ANGLE_40, 1, 2);
     }
 
     if (handling->m_bRevBonnet) {
-        self->m_aDoors[DOOR_BONNET].Init(-DOOR_ANGLE_30, 0.0f, 1, 0);
+        m_aDoors[DOOR_BONNET].Init(-DOOR_ANGLE_30, 0.0f, 1, 0);
     } else {
-        self->m_aDoors[DOOR_BONNET].Init(0.0f, DOOR_ANGLE_30, 1, 0);
+        m_aDoors[DOOR_BONNET].Init(0.0f, DOOR_ANGLE_30, 1, 0);
     }
 
     if (handling->m_bHangingBoot) {
-        self->m_aDoors[DOOR_BOOT].Init(-DOOR_ANGLE_40, 0.0f, 0, 0);
+        m_aDoors[DOOR_BOOT].Init(-DOOR_ANGLE_40, 0.0f, 0, 0);
     } else if (handling->m_bTailgateBoot) {
-        self->m_aDoors[DOOR_BOOT].Init(0.0f, HALF_PI, 1, 0);
+        m_aDoors[DOOR_BOOT].Init(0.0f, HALF_PI, 1, 0);
     } else {
-        self->m_aDoors[DOOR_BOOT].Init(-DOOR_ANGLE_30, 0.0f, 1, 0);
+        m_aDoors[DOOR_BOOT].Init(-DOOR_ANGLE_30, 0.0f, 1, 0);
     }
 
     if (handling->m_bNoDoors) {
-        FUN_003f47b0(&self->m_damageManager, 2, 3);
-        FUN_003f47b0(&self->m_damageManager, 3, 3);
-        FUN_003f47b0(&self->m_damageManager, 4, 3);
-        FUN_003f47b0(&self->m_damageManager, 5, 3);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+        FUN_003f47b0(&m_damageManager, DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+        FUN_003f47b0(&m_damageManager, DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
     }
 
     for (s32 i = 0; i < 6; i++) {
-        self->m_aRandom[i] = GetRandomNumberInRange(-0.15f, 0.15f);
+        m_aRandom[i] = GetRandomNumberInRange(-0.15f, 0.15f);
     }
 
-    self->m_fMass = handling->m_fMass;
-    self->m_fTurnMass = handling->m_fTurnMass;
-    self->m_vecTurnSpeedAvg = handling->m_vecCentreOfMass;
+    m_fMass = handling->m_fMass;
+    m_fTurnMass = handling->m_fTurnMass;
+    m_vecTurnSpeedAvg = handling->m_vecCentreOfMass;
     if (handling->m_nHandlingFlags & 0x800000) {
-        self->CentreOfMass().y += ((f32*)self->m_pBikeHandlingData)[2];
+        CentreOfMass().y += reinterpret_cast<tBikeHandlingData*>(m_pBikeHandlingData)->fLeanBakCOM;
     }
 
     f32 dragMult = handling->m_fDragMult;
     if (0.01f < dragMult) {
-        self->m_fAirResistance = dragMult * 0.0005f;
+        m_fAirResistance = dragMult * 0.0005f;
     } else {
-        self->m_fAirResistance = dragMult;
+        m_fAirResistance = dragMult;
     }
-    self->m_fElasticity = 0.05f;
-    self->m_fPercentSubmerged = handling->m_fBuoyancy;
+    m_fElasticity = 0.05f;
+    m_fPercentSubmerged = handling->m_fBuoyancy;
 
-    self->m_nFlags268 &= ~(1ULL << 18);
-    self->m_nAutomobileFlags = (self->m_nAutomobileFlags & 0xfffcbfffffffffffULL) | 0x800000000000ULL;
+    m_nFlags268 &= ~(1ULL << 18);
+    m_nAutomobileFlags = (m_nAutomobileFlags & 0xfffcbfffffffffffULL) | 0x800000000000ULL;
 
-    self->m_nUnk750 = 0;
-    self->m_fOrientation = 0.0f;
-    self->m_nBusDoorTimerEnd = 0;
-    self->m_nBusDoorTimerStart = 0;
-    self->m_fSteerAngle = 0.0f;
-    self->m_fGasPedal = 0.0f;
-    self->m_fBrakePedal = 0.0f;
-    self->m_nUnk800 = 0;
-    self->m_fVelocityChangeForAudio = 0.0f;
-    self->m_nUnk7D0 = 0;
-    self->m_nUnk7F0 = 0;
-    self->m_nHydraulicTimer = 0;
+    m_nUnk750 = 0;
+    m_fOrientation = 0.0f;
+    m_nBusDoorTimerEnd = 0;
+    m_nBusDoorTimerStart = 0;
+    m_fSteerAngle = 0.0f;
+    m_fGasPedal = 0.0f;
+    m_fBrakePedal = 0.0f;
+    m_nUnk800 = 0;
+    m_fVelocityChangeForAudio = 0.0f;
+    m_nUnk7D0 = 0;
+    m_nUnk7F0 = 0;
+    m_nHydraulicTimer = 0;
 
     for (s32 i = 0; i < 4; i++) {
-        self->m_aGroundPhysical[i] = NULL;
-        self->m_aGroundOffset[i].x = 0.0f;
-        self->m_aGroundOffset[i].y = 0.0f;
-        self->m_aGroundOffset[i].z = 0.0f;
-        self->m_aGroundOffset[i].pad = 0.0f;
-        self->m_aWheelSuspHeights[i] = 1.0f;
-        self->m_aWheelSuspHeightsPrev[i] = 1.0f;
-        self->m_aWheelTimer[i] = 0.0f;
-        self->m_aWheelSkid[i] = 0.0f;
+        m_aGroundPhysical[i] = NULL;
+        m_aGroundOffset[i].x = 0.0f;
+        m_aGroundOffset[i].y = 0.0f;
+        m_aGroundOffset[i].z = 0.0f;
+        m_aGroundOffset[i].pad = 0.0f;
+        m_aWheelSuspHeights[i] = 1.0f;
+        m_aWheelSuspHeightsPrev[i] = 1.0f;
+        m_aWheelTimer[i] = 0.0f;
+        m_aWheelSkid[i] = 0.0f;
         if (i < 3) {
-            self->m_aWheelSkidUnk[i] = 0.0f;
+            m_aWheelSkidUnk[i] = 0.0f;
         } else {
-            self->m_nAutomobileFlags &= ~0xFFFFFFFFULL;
+            m_nAutomobileFlags &= ~0xFFFFFFFFULL;
         }
-        self->m_aUnk804[i] = 0;
-        self->m_aWheelRot[i] = 0.0f;
-        self->m_aWheelSpeed[i] = 0.0f;
+        m_aUnk804[i] = 0;
+        m_aWheelRot[i] = 0.0f;
+        m_aWheelSpeed[i] = 0.0f;
     }
 
-    self->m_fHeightAboveRoad = 0.0f;
-    self->m_fTireTemperature = 1.0f;
-    self->m_nUnk7FC = 0;
-    self->m_nUnk7FD = 0;
-    self->m_nUnk7FE = 0;
-    self->m_fTraction = 1.0f;
+    m_fHeightAboveRoad = 0.0f;
+    m_fTireTemperature = 1.0f;
+    m_nUnk7FC = 0;
+    m_nUnk7FD = 0;
+    m_nUnk7FE = 0;
+    m_fTraction = 1.0f;
 
     if (bSetupSuspension != 0) {
-        FUN_001345a0(self);
+        FUN_001345a0(this);
     }
 
-    self->m_nFlags = (self->m_nFlags & 0xfffffffffffefe0fULL) | 0x10020ULL;
-    self->m_nAutomobileFlags &= 0xffffe8ffffffffffULL;
-    self->m_nUnk710 = 0;
+    m_nFlags = (m_nFlags & 0xfffffffffffefe0fULL) | 0x10020ULL;
+    m_nAutomobileFlags &= 0xffffe8ffffffffffULL;
+    m_nUnk710 = 0;
 
-    if (self->m_nCreatedBy == 1) {
+    if (m_nCreatedBy == 1) {
         if (id == 0xcf || id == 0xea || id == 0xf6) {
-            self->m_nCreatedBy = 5;
+            m_nCreatedBy = 5;
         }
     }
 
-    self->m_fUnk7DC = 0.0f;
-    self->m_fUnk7E0 = 0.05f;
-    self->m_fHeliOrientation = -1.0f;
-    self->m_nUnk7E8 = -1;
-    self->m_nUnk7F4 = 0;
-    self->m_fUnk7EC = 0.0f;
-    self->m_fUnk7D8 = self->m_fUnk7DC;
-    self->m_fUnk7D4 = self->m_fUnk7DC;
+    m_fUnk7DC = 0.0f;
+    m_fUnk7E0 = 0.05f;
+    m_fHeliOrientation = -1.0f;
+    m_nUnk7E8 = -1;
+    m_nUnk7F4 = 0;
+    m_fUnk7EC = 0.0f;
+    m_fUnk7D8 = m_fUnk7DC;
+    m_fUnk7D4 = m_fUnk7DC;
 
-    if (self->m_nModelIndex == -0x3b6) {
-        ((RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_LF]))->flags = 0;
-        CAttachedMatrix matLF((CMatrix*)((u8*)self->m_aCarNodes[CAR_WHEEL_LF] + 0x10));
-        CAttachedMatrix matRF((CMatrix*)((u8*)self->m_aCarNodes[CAR_WHEEL_RF] + 0x10));
+    if (m_nModelIndex == -0x3b6) {
+        RwFrame* wheelLF = reinterpret_cast<RwFrame*>(m_aCarNodes[CAR_WHEEL_LF]);
+        RwFrame* wheelRF = reinterpret_cast<RwFrame*>(m_aCarNodes[CAR_WHEEL_RF]);
+        reinterpret_cast<RwObject*>(FUN_0019b298(wheelLF))->flags = 0;
+        CAttachedMatrix matLF(&wheelLF->modelling);
+        CAttachedMatrix matRF(&wheelRF->modelling);
         matRF.m_matrix.pos.x += matLF.m_matrix.pos.x + 0.1f;
         matRF.m_matrix.pos.z += matLF.m_matrix.pos.z;
         matRF.UpdateRW();
-    } else if (self->m_nModelIndex == 0x113) {
-        ((RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_LB]))->flags = 0;
-        ((RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_RB]))->flags = 0;
+    } else if (m_nModelIndex == 0x113) {
+        reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB]))->flags = 0;
+        reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB]))->flags = 0;
     } else if ((handling->m_nModelFlags & 0x2000000) == 0 &&
-               (mi->m_nVehicleFlags & 0x40) == 0) {
-        if (self->m_nModelIndex == 0xf6) {
-            self->m_nFlags |= 0x4040000ULL;
+               (modelInfo->m_nVehicleFlags & 0x40) == 0) {
+        if (m_nModelIndex == 0xf6) {
+            m_bExplosionProof = true;
+            m_bBulletProof = true;
         }
     } else {
         RwObject* obj;
-        obj = (RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_LF]);
+        obj = reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF]));
         if (obj != NULL) obj->flags = 0;
-        obj = (RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_RF]);
+        obj = reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_RF]));
         if (obj != NULL) obj->flags = 0;
-        obj = (RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_LB]);
+        obj = reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB]));
         if (obj != NULL) obj->flags = 0;
-        obj = (RwObject*)FUN_0019b298(self->m_aCarNodes[CAR_WHEEL_RB]);
+        obj = reinterpret_cast<RwObject*>(FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB]));
         if (obj != NULL) obj->flags = 0;
     }
 
-    self->m_nUnk2BE = 0xFF;
-    if (id == 0x103 && FUN_003ea5d0(self) != 0) {
-        self->m_damageManager.m_bSmashedDoorDoesntClose |= 2;
+    m_nUnk2BE = 0xFF;
+    if (id == 0x103 && FUN_003ea5d0(this) != 0) {
+        m_damageManager.m_bSmashedDoorDoesntClose |= 2;
     }
 
-    return self;
+    return this;
 }
 #else
 asm(".balign 8");
@@ -1059,16 +1058,17 @@ s32 func_00135B50(CAutomobile* self, s32 nodeId) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00135b68(CAutomobile* self, s32 component, u32 door, f32 openRatio) {
-    CAttachedMatrix mat((CMatrix*)((u8*)self->m_aCarNodes[component] + 0x10));
+void CAutomobile::OpenDoorInternal(s32 component, s32 door, f32 openRatio) {
+    RwFrame* componentFrame = reinterpret_cast<RwFrame*>(m_aCarNodes[component]);
+    CAttachedMatrix mat(&componentFrame->modelling);
     CVectorPad pos = mat.m_matrix.GetPosition();
     f32 axes[3];
     FUN_0045cfb8(axes, 0, sizeof(axes));
 
-    CDoor& doorRef = self->m_aDoors[door];
+    CDoor& doorRef = m_aDoors[door];
     s32 wasClosed = 0;
     if (FUN_002f4630(&doorRef) != 0) {
-        FUN_001b47a0(self->m_aCarNodes[component], (void*)FUN_00394b68, 0x800);
+        FUN_001b47a0(componentFrame, (void*)FUN_00394b68, 0x800);
         wasClosed = 1;
     }
 
@@ -1076,15 +1076,15 @@ extern "C" void FUN_00135b68(CAutomobile* self, s32 component, u32 door, f32 ope
 
     if (wasClosed) {
         if (doorRef.m_fAngle != FUN_002f45e0(&doorRef)) {
-            FUN_001b47a0(self->m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
-            FUN_002fa480(0.0f, &D_00520D60, self->m_audioEntityId, (u16)(door + 6), self);
+            FUN_001b47a0(componentFrame, (void*)FUN_00394b40, 0x800);
+            FUN_002fa480(0.0f, &D_00520D60, m_audioEntityId, (u16)(door + 6), this);
         }
     } else if (openRatio == 0.0f) {
-        if (self->m_damageManager.GetDoorStatus(door) == 2) {
-            FUN_003f47b0(&self->m_damageManager, door, 0);
+        if (m_damageManager.GetDoorStatus(door) == DOOR_STATUS_SWINGING) {
+            FUN_003f47b0(&m_damageManager, door, DOOR_STATUS_OK);
         }
-        if (component != CAR_DOOR_LR || self->IsDoorReady(DOOR_REAR_RIGHT)) {
-            FUN_002fa480(0.0f, &D_00520D60, self->m_audioEntityId, (u16)door, self);
+        if (component != CAR_DOOR_LR || IsDoorReady(DOOR_REAR_RIGHT)) {
+            FUN_002fa480(0.0f, &D_00520D60, m_audioEntityId, (u16)door, this);
         }
     }
 
