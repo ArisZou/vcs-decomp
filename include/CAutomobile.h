@@ -561,6 +561,7 @@ public:
     }
     CAutomobile* Construct(s32 id, u8 createdBy, s32 bSetupSuspension) __asm__("FUN_001337f0");
     void OpenDoorInternal(s32 component, s32 door, f32 openRatio) __asm__("FUN_00135b68");
+    void ProcessOpenDoorInternal(u32 component, u32 anim, f32 time) __asm__("FUN_00135f90");
     inline void ProcessOpenDoor(s32 component, s32 anim, f32 time) {
         ((void (*)(CAutomobile*, s32, s32, f32))((void**)m_vtable)[0x8C / 4])(this, component, anim, time);
     }

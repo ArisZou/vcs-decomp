@@ -1099,54 +1099,51 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00135b68);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00135f90(CAutomobile* self, f32 angle, u32 nodeId, s32 component) {
-    typedef s32 (*IsDoorReadyFn)(CAutomobile*, s32);
-    typedef void (*OpenDoorFn)(CAutomobile*, f32, u32, s32);
-    typedef s32 (*IsDoorMissingFn)(CAutomobile*, s32);
-
-    if (self->m_nFlags260 & 0x1000000000000ULL) {
-        if (nodeId == 9 && (component == 0xB2 || component == 0xB4) &&
-            ((IsDoorReadyFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x90)))(self, 4)) {
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x8C)))(self, angle, 0xB, component);
+// Logic-verified against SLUS_215.90
+void CAutomobile::ProcessOpenDoorInternal(u32 component, u32 anim, f32 time) {
+    if (m_bIsVan) {
+        if (component == CAR_DOOR_RR && (anim == 0xB2 || anim == 0xB4) &&
+            IsDoorReady(DOOR_REAR_LEFT)) {
+            ProcessOpenDoor(CAR_DOOR_LR, anim, time);
         }
-        if (nodeId == 0xB && (component == 0xAE || component == 0xB0) &&
-            ((IsDoorReadyFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x90)))(self, 5)) {
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x8C)))(self, angle, 9, component);
+        if (component == CAR_DOOR_LR && (anim == 0xAE || anim == 0xB0) &&
+            IsDoorReady(DOOR_REAR_RIGHT)) {
+            ProcessOpenDoor(CAR_DOOR_RR, anim, time);
         }
     }
 
     s32 door;
-    switch (nodeId) {
-    case 9:
-        door = 5;
+    switch (component) {
+    case CAR_DOOR_RR:
+        door = DOOR_REAR_RIGHT;
         break;
-    case 8:
-        door = 3;
+    case CAR_DOOR_RF:
+        door = DOOR_FRONT_RIGHT;
         break;
-    case 10:
-        door = 2;
+    case CAR_DOOR_LF:
+        door = DOOR_FRONT_LEFT;
         break;
-    case 0xB:
-        door = 4;
+    case CAR_DOOR_LR:
+        door = DOOR_REAR_LEFT;
         break;
     default:
         return;
     }
 
-    if (((IsDoorMissingFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x9C)))(self, door)) {
+    if (IsDoorMissingV(door)) {
         return;
     }
 
     f32 threshold;
-    switch (component) {
+    switch (anim) {
     case 0x3F:
     case 0x43:
     case 0x57:
         threshold = 0.89f;
-        if (angle > 0.41f && angle < 0.89f) {
-            f32 ratio = (angle - 0.41f) / 0.48f;
-            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.41f && time < 0.89f) {
+            f32 ratio = (time - 0.41f) / 0.48f;
+            if (ratio > FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
@@ -1155,128 +1152,128 @@ extern "C" void FUN_00135f90(CAutomobile* self, f32 angle, u32 nodeId, s32 compo
     case 0x4A:
     case 0x5D:
     case 0x5E:
-        if (angle > 0.2f && angle < 0.63f) {
-            f32 ratio = 1.0f - (angle - 0.2f) / 0.43f;
-            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.2f && time < 0.63f) {
+            f32 ratio = 1.0f - (time - 0.2f) / 0.43f;
+            if (ratio < FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
-        if (angle <= 0.63f) {
+        if (time <= 0.63f) {
             return;
         }
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        OpenDoor(component, door, 0.0f);
         return;
     case 0x4B:
     case 0x4C:
-        if (angle < 0.6f && angle > 0.1f) {
-            f32 ratio = (angle - 0.1f) / 0.3f;
-            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time < 0.6f && time > 0.1f) {
+            f32 ratio = (time - 0.1f) / 0.3f;
+            if (ratio > FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
-        if (angle > 0.6f && angle < 0.95f) {
-            f32 ratio = 1.0f - (angle - 0.6f) / 0.35f;
-            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.6f && time < 0.95f) {
+            f32 ratio = 1.0f - (time - 0.6f) / 0.35f;
+            if (ratio < FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
-        if (angle <= 0.95f) {
+        if (time <= 0.95f) {
             return;
         }
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        OpenDoor(component, door, 0.0f);
         return;
     case 0x52:
     case 0x53:
     case 0x7A:
     case 0x7B:
         threshold = 0.43f;
-        if (angle > 0.06f && angle < 0.43f) {
-            f32 ratio = (angle - 0.06f) / 0.37f;
-            if (ratio > FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.06f && time < 0.43f) {
+            f32 ratio = (time - 0.06f) / 0.37f;
+            if (ratio > FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
         break;
     case 0x54:
     case 0x7C:
-        if (angle > 0.35f && angle < 0.5f) {
-            f32 ratio = 1.0f - (angle - 0.35f) / 0.15f;
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.35f && time < 0.5f) {
+            f32 ratio = 1.0f - (time - 0.35f) / 0.15f;
+            OpenDoor(component, door, ratio);
             return;
         }
-        if (angle <= 0.5f) {
+        if (time <= 0.5f) {
             return;
         }
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        OpenDoor(component, door, 0.0f);
         return;
     case 0x59:
     case 0x5A:
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 1.0f, nodeId, door);
+        OpenDoor(component, door, 1.0f);
         return;
     case 0xAD:
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, angle, nodeId, door);
+        OpenDoor(component, door, time);
         return;
     case 0xAE:
     case 0xB2:
         threshold = 0.55f;
-        if (angle > 0.37f && angle < 0.55f) {
-            f32 ratio = (angle - 0.37f) / 0.18f;
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.37f && time < 0.55f) {
+            f32 ratio = (time - 0.37f) / 0.18f;
+            OpenDoor(component, door, ratio);
             return;
         }
         break;
     case 0xB0:
     case 0xB4:
-        if (angle > 0.5f && angle < 0.8f) {
-            f32 ratio = 1.0f - (angle - 0.5f) / 0.3f;
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.5f && time < 0.8f) {
+            f32 ratio = 1.0f - (time - 0.5f) / 0.3f;
+            OpenDoor(component, door, ratio);
             return;
         }
-        if (angle <= 0.8f) {
+        if (time <= 0.8f) {
             return;
         }
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        OpenDoor(component, door, 0.0f);
         return;
     case 0xB1:
     case 0xB5:
         threshold = 0.6f;
-        if (angle > 0.5f && angle < 0.6f) {
-            f32 ratio = (angle - 0.5f) / 0.1f;
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.5f && time < 0.6f) {
+            f32 ratio = (time - 0.5f) / 0.1f;
+            OpenDoor(component, door, ratio);
             return;
         }
         break;
     case 0xB6:
     case 0xB7:
         threshold = 0.8f;
-        if (angle > 0.66f && angle < 0.8f) {
-            f32 ratio = (angle - 0.66f) / 0.14f;
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 0.66f && time < 0.8f) {
+            f32 ratio = (time - 0.66f) / 0.14f;
+            OpenDoor(component, door, ratio);
             return;
         }
         break;
     case 0xB8:
     case 0xB9:
-        if (angle > 1.0f && angle < 1.13f) {
-            f32 ratio = 1.0f - (angle - 1.0f) / 0.13f;
-            if (ratio < FUN_002f4590(&self->m_aDoors[door])) {
-                ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, ratio, nodeId, door);
+        if (time > 1.0f && time < 1.13f) {
+            f32 ratio = 1.0f - (time - 1.0f) / 0.13f;
+            if (ratio < FUN_002f4590(&m_aDoors[door])) {
+                OpenDoor(component, door, ratio);
             }
             return;
         }
-        if (angle <= 1.13f) {
+        if (time <= 1.13f) {
             return;
         }
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 0.0f, nodeId, door);
+        OpenDoor(component, door, 0.0f);
         return;
     case 0xBA:
         threshold = 0.3f;
-        if (angle > 0.0f && angle < 0.3f) {
-            ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, angle / 0.3f, nodeId, door);
+        if (time > 0.0f && time < 0.3f) {
+            OpenDoor(component, door, time / 0.3f);
             return;
         }
         break;
@@ -1284,8 +1281,8 @@ extern "C" void FUN_00135f90(CAutomobile* self, f32 angle, u32 nodeId, s32 compo
         return;
     }
 
-    if (angle > threshold) {
-        ((OpenDoorFn)(*(void**)(*(u8**)((u8*)self + 0x5C) + 0x88)))(self, 1.0f, nodeId, door);
+    if (time > threshold) {
+        OpenDoor(component, door, 1.0f);
     }
 }
 #else
