@@ -7,6 +7,9 @@
 #include "CCollision.h"
 #include "CAutomobile.h"
 #include "CPlayerInfo.h"
+#include "CPool.h"
+#include "CSimpleAllocator.h"
+#include "RwTexture.h"
 
 extern "C" {
     extern u8 D_004B45A8[];
@@ -202,6 +205,25 @@ extern "C" {
     extern s32 D_0048A984;
     extern s32 D_004CD150;
     extern u8 D_0051D7D0[];
+    extern CPool* D_00489ECC;
+    extern s32 D_00488194;
+    extern MoveRecord D_00741EA0[];
+
+    s32 FUN_002bd038(void* self, u32* ptr);
+    u32 FUN_00479e60(void* iterator);
+    void* FUN_0045cebc(void* dst, const void* src, s32 size);
+    void* FUN_00346a10(void* dict, void* callback, void* data);
+    s32 FUN_003f3718(void* self, s32 value);
+    void FUN_003562c0(void* self, const CVectorPad* speed);
+    s32 FUN_002852c0(void* pad);
+    s32 FUN_00285460(void* pad);
+    u32 FUN_00285ab0(void* pad);
+    u32 FUN_00285940(void* pad);
+    s32 FUN_00285e08(void* pad);
+    s32 FUN_002861d0(void* pad);
+    s32 FUN_00286030(void* pad);
+    void FUN_00237c30(void* ped);
+    u8* FUN_0024a430(void);
 
     void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
     void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
@@ -885,7 +907,154 @@ extern "C" u8* FUN_002e58b8(u8* self) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e5900(void) {
+    u8* map = D_0051F558;
+    u32* movedKeysBegin = NULL;
+    u32* movedKeysEnd = NULL;
+    u32* movedKeysCap = NULL;
+
+    // Find the first live node in the hash table.
+    u8* firstNode = NULL;
+    u32 bucketCount = (*(u32*)(map + 8) - *(u32*)(map + 4)) >> 2;
+    for (u32 i = 0; i < bucketCount; i++) {
+        u8* node = *(u8**)(*(u32*)(map + 4) + i * 4);
+        if (node != NULL) {
+            firstNode = node;
+            break;
+        }
+    }
+
+    // Walk the hash table and relocate the keys that moved with the allocator.
+    u8* itNode = firstNode;
+    while (itNode != NULL) {
+        u8* curNode = itNode;
+        u32 oldKey = *(u32*)(curNode + 4);
+
+        u8* nextNode = *(u8**)curNode;
+        if (nextNode == NULL) {
+            u32 iterator[2] = { (u32)curNode, (u32)map };
+            nextNode = (u8*)FUN_00479e60(iterator);
+        }
+
+        u32 newKey = oldKey;
+        FUN_002bd038(D_0051F420, &newKey);
+        if (newKey != oldKey) {
+            u32 eraseIterator[2] = { (u32)curNode, (u32)map };
+            FUN_00479ec8(D_0051F558, eraseIterator);
+
+            if (movedKeysEnd == movedKeysCap) {
+                u32 oldSize = (u32)(movedKeysEnd - movedKeysBegin);
+                u32 grow = oldSize != 0 ? oldSize : 1;
+                u32 newCap = oldSize + grow;
+                u32* newBuf = NULL;
+                if (newCap != 0) {
+                    u32 bytes = newCap * 4;
+                    if (bytes < 0x101) {
+                        newBuf = (u32*)FUN_0046fc98(bytes);
+                    } else {
+                        newBuf = (u32*)FUN_002bd148((s32)bytes);
+                    }
+                }
+
+                u32* newEnd = newBuf;
+                if (movedKeysEnd != movedKeysBegin) {
+                    u32 oldBytes = oldSize * 4;
+                    newEnd = (u32*)((u8*)FUN_0045cebc(newBuf, movedKeysBegin, oldBytes) + oldBytes);
+                }
+                *newEnd++ = newKey;
+
+                if (movedKeysBegin != NULL) {
+                    u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * 4;
+                    if (capacityBytes < 0x101) {
+                        FUN_0046fcf0(movedKeysBegin, capacityBytes);
+                    } else {
+                        FUN_002bd1a8(movedKeysBegin);
+                    }
+                }
+                movedKeysBegin = newBuf;
+                movedKeysEnd = newEnd;
+                movedKeysCap = newBuf + newCap;
+            } else {
+                if (movedKeysEnd != NULL) {
+                    *movedKeysEnd = newKey;
+                }
+                movedKeysEnd++;
+            }
+        }
+
+        FUN_002bd038(D_0051F420, (u32*)newKey);
+        itNode = nextNode;
+    }
+
+    // Re-insert the relocated keys into the hash table.
+    s32 movedCount = (s32)(movedKeysEnd - movedKeysBegin);
+    FUN_0047a038(map, *(s32*)(map + 0x18) + movedCount);
+    for (u32* p = movedKeysBegin; p != movedKeysEnd; p++) {
+        u32 result[3];
+        u32 key = *p;
+        FUN_0047a268(result, map, &key);
+    }
+
+    // Fix up pointers inside every recognized allocator block.
+    s32 recordCount = D_004CD554;
+    for (s32 i = 0; i < recordCount; i++) {
+        MoveRecord* rec = &D_00741EA0[i];
+        u8* newAddr = (u8*)rec->m_newAddr;
+        u32 oldAddr = rec->m_oldAddr;
+        u32 tag = *(u32*)newAddr;
+        s32 txdSlotIndex = -1;
+        bool recognized = true;
+
+        if (tag == 0x00746578) {
+            for (s32 slotIdx = 0; slotIdx < 2000; slotIdx++) {
+                TxdDef* def = D_00489ECC->GetSlot<TxdDef>(slotIdx);
+                if (def != NULL && (u8*)def->texDict == newAddr + 0x20) {
+                    txdSlotIndex = slotIdx;
+                    break;
+                }
+            }
+        } else if (tag == 0x43414D || tag == 0x6D646C) {
+            recognized = true;
+        } else if (tag == 0x616E696D || tag == 0x636F6C32) {
+            recognized = true;
+        } else {
+            recognized = false;
+        }
+
+        if (!recognized) {
+            continue;
+        }
+
+        u32* pointerOffsets = (u32*)(newAddr + *(u32*)(newAddr + 0x10));
+        u32 count = *(u32*)(newAddr + 0x14);
+        for (u32 j = 0; j < count; j++) {
+            u32 offset = pointerOffsets[j];
+            if (offset != 0) {
+                u32* target = (u32*)(newAddr + offset);
+                *target = (u32)newAddr + (*target - oldAddr);
+            }
+        }
+
+        if (txdSlotIndex != -1) {
+            TxdDef* def = D_00489ECC->GetSlot<TxdDef>(txdSlotIndex);
+            FUN_00346a10(def->texDict, (void*)FUN_002e58b8, NULL);
+        }
+    }
+
+    if (movedKeysBegin != NULL) {
+        u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * 4;
+        if (capacityBytes < 0x101) {
+            FUN_0046fcf0(movedKeysBegin, capacityBytes);
+        } else {
+            FUN_002bd1a8(movedKeysBegin);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5900);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1064,7 +1233,110 @@ __asm__(".balign 8\n");
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e64b8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e7068(u8* self, u8 padNum) {
+    bool invalid = false;
+    u8* driver = *(u8**)(self + 0x384);
+    if (driver == NULL) {
+        invalid = true;
+    } else if (FUN_001fd9e0(driver) == 0) {
+        invalid = *(s32*)(driver + 0x8C4) != 0x37;
+    }
+
+    if (invalid) {
+        *(f32*)(self + 0x824) = 0.0f;
+        *(f32*)(self + 0x830) = 0.0f;
+        *(f32*)(self + 0x828) = 0.0f;
+        *(f32*)(self + 0x82C) = 0.0f;
+        return;
+    }
+
+    u8* pad = FUN_002852a8((s32)padNum);
+    s32 accel = FUN_002861d0(pad);
+    s32 brake = FUN_00286030(pad);
+    *(f32*)(self + 0x830) = (f32)(accel - brake) * 0.003921569f;
+
+    if (D_00488194 == 0) {
+        *(f32*)(self + 0x828) = (f32)FUN_00285460(pad) * 0.0078125f;
+        *(f32*)(self + 0x82C) = (f32)(-FUN_002852c0(pad)) * 0.0078125f;
+
+        u32 yaw = FUN_00285ab0(pad);
+        *(f32*)(self + 0x824) = (f32)yaw;
+        if (FUN_00285940(pad) != 0) {
+            *(f32*)(self + 0x824) = -1.0f;
+        }
+    } else {
+        *(f32*)(self + 0x828) = (f32)FUN_00285460(pad) * 0.0078125f;
+
+        u32 pitch = FUN_00285940(pad);
+        *(f32*)(self + 0x82C) = (f32)pitch;
+        if (FUN_00285ab0(pad) != 0) {
+            *(f32*)(self + 0x82C) = -1.0f;
+        }
+        *(f32*)(self + 0x824) = (f32)FUN_002852c0(pad) * 0.0078125f;
+    }
+
+    if (FUN_00285e08(pad) != 0 && *(f32*)(self + 0x28) > 0.0f) {
+        CVectorPad right(*(f32*)(self + 0x00), *(f32*)(self + 0x04), *(f32*)(self + 0x08));
+        CVectorPad up(*(f32*)(self + 0x10), *(f32*)(self + 0x14), *(f32*)(self + 0x18));
+        CVectorPad moveSpeed(*(f32*)(self + 0x140), *(f32*)(self + 0x144), *(f32*)(self + 0x148));
+        u8* flyingHandling = *(u8**)(self + 0x164);
+
+        CVectorPad lateral(-right.y, right.x, 0.0f);
+        lateral.Normalise();
+        f32 lateralDot = DotProduct(moveSpeed, lateral) * *(f32*)(flyingHandling + 0x20);
+        if (lateralDot > 2.0f) {
+            lateralDot = 2.0f;
+        }
+        if (lateralDot < -2.0f) {
+            lateralDot = -2.0f;
+        }
+        *(f32*)(self + 0x828) = lateralDot;
+
+        CVectorPad longitudinal(up.y, -up.x, 0.0f);
+        longitudinal.Normalise();
+        f32 longitudinalDot = DotProduct(moveSpeed, longitudinal) * *(f32*)(flyingHandling + 0x18);
+        if (longitudinalDot > 2.0f) {
+            longitudinalDot = 2.0f;
+        }
+        if (longitudinalDot < -2.0f) {
+            longitudinalDot = -2.0f;
+        }
+        *(f32*)(self + 0x82C) = longitudinalDot;
+    }
+
+    *(f32*)(self + 0x258) = 0.0f;
+    *(f32*)(self + 0x25C) = 0.0f;
+    *(f32*)(self + 0x260) = 1.0f;
+    FUN_003f3718(self, 0);
+
+    f32 health;
+    if (*(u16*)(pad + 0x96) != 0) {
+        FUN_00237c30((void*)FUN_0024a430());
+
+        f32 vx = *(f32*)(self + 0x140);
+        f32 vy = *(f32*)(self + 0x144);
+        f32 vz = *(f32*)(self + 0x148);
+        f32 speed = CVectorSqrt(vx * vx + vy * vy + vz * vz);
+        if (speed > 0.28f) {
+            f32 scale = 0.28f / speed;
+            CVectorPad clampedSpeed(vx * scale, vy * scale, vz * scale);
+            FUN_003562c0(self, &clampedSpeed);
+        }
+        health = *(f32*)(self + 0x27C);
+    } else {
+        health = *(f32*)(self + 0x27C);
+    }
+
+    if (health < 250.0f) {
+        *(f32*)(self + 0x830) = -0.1f;
+        *(f32*)(self + 0x824) += 0.5f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e7068);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e7600);
 
