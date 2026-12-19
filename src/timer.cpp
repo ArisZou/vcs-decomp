@@ -1,4 +1,5 @@
 #include "common.h"
+#include "CTimer.h"
 
 extern "C" {
     extern s32 D_00488288;
@@ -20,6 +21,7 @@ extern "C" {
     extern s32 D_004CD444;
     extern u32 D_004CD448;
     extern u32 D_004CD564;
+    extern u32 s_nFrameTicks __asm__("D_004CD564");
     extern u32 D_004CD568;
     extern s32 D_00520688;
     extern u8 D_00520D60[];
@@ -73,27 +75,27 @@ void func_002F4840(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002f4858(void) {
+void CTimer::Initialise(void) {
     if (D_0048828C == 0) {
         FUN_003703f0(func_002F4840, 0);
         D_0048828C = 1;
     }
-    D_004CD110 = 1.0f;
+    ms_fTimeStep = 1.0f;
     D_00520688 = 0;
-    D_004CD2AC = 0;
-    D_004CD11C = 0;
-    D_004CD104 = 1;
-    D_004CD448 = 0;
-    D_004CD168 = 1.0f;
-    D_004CD564 = 0;
+    m_UserPause = 0;
+    m_CodePause = 0;
+    m_snTimeInMilliseconds = 1;
+    m_snTimeInMillisecondsNonClipped = 0;
+    ms_fTimeScale = 1.0f;
+    s_nFrameTicks = 0;
     D_004CD568 = 0;
-    D_004CD16C = 0;
+    m_snPreviousTimeInMilliseconds = 0;
     FUN_002f47c0();
     if (D_00488288 >= 0) {
         FUN_00451aa8(D_00488288);
     }
-    D_004CD124 = 0;
-    D_004CD104 = D_004CD16C;
+    m_FrameCounter = 0;
+    m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds;
     FUN_002fa8e8(D_00520D60);
 }
 #else
@@ -107,38 +109,42 @@ void FUN_002f4938(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002f4960(void) {
-    D_004CD16C = D_004CD104;
-    s64 cur = FUN_00451c00(D_00488288);
-    D_004CD564 = (u32)(cur - D_00488298);
-    D_00488280 += D_004CD564 / 0x24000U;
-    if (D_004CD2AC != 0 || D_004CD11C != 0) {
-        D_004CD174 = (f32)D_004CD564 * D_004CD168 * (1.0f / 2949120.0f);
-        D_004CD564 = 0;
+void CTimer::Update(void) {
+    const u32 cyclesPerMillisecond = 0x24000U;
+    const f32 timeStepScale = 1.0f / 2949120.0f;
+    const f32 millisecondsScale = 1.0f / 147456.0f;
+
+    m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
+    s64 currentTicks = FUN_00451c00(D_00488288);
+    s_nFrameTicks = (u32)(currentTicks - D_00488298);
+    m_snTimeInMillisecondsPauseMode += s_nFrameTicks / cyclesPerMillisecond;
+    if (m_UserPause != 0 || m_CodePause != 0) {
+        ms_fTimeStepPauseMode = (f32)s_nFrameTicks * ms_fTimeScale * timeStepScale;
+        s_nFrameTicks = 0;
     }
-    D_00488298 = cur;
-    D_004CD104 += FUN_0030c984(D_004CD168 * (f32)D_004CD564 * (1.0f / 147456.0f));
-    D_004CD448 += FUN_0030c984(D_004CD168 * (f32)D_004CD564 * (1.0f / 147456.0f));
-    D_004CD110 = (f32)D_004CD564 * D_004CD168 * (1.0f / 2949120.0f);
+    D_00488298 = currentTicks;
+    m_snTimeInMilliseconds += FUN_0030c984(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
+    m_snTimeInMillisecondsNonClipped += FUN_0030c984(ms_fTimeScale * (f32)s_nFrameTicks * millisecondsScale);
+    ms_fTimeStep = (f32)s_nFrameTicks * ms_fTimeScale * timeStepScale;
     FUN_002f47c0();
-    if (D_004CD110 < 0.5f && D_004CD2AC == 0 && D_004CD11C == 0 && D_00481CF8 == 0) {
-        D_004CD110 = 0.5f;
+    if (ms_fTimeStep < 0.5f && m_UserPause == 0 && m_CodePause == 0 && D_00481CF8 == 0) {
+        ms_fTimeStep = 0.5f;
     }
-    D_004CD300 = D_004CD110;
+    ms_fTimeStepNonClipped = ms_fTimeStep;
     FUN_002f47c0();
     if (D_004CD444 != 2) {
-        if (D_004CD104 >= D_004CD16C + 60) {
-            D_004CD104 = D_004CD16C + 60;
+        if (m_snTimeInMilliseconds >= m_snPreviousTimeInMilliseconds + 60) {
+            m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 60;
         }
-        if (D_004CD110 > (10.0f / 3.0f)) {
-            D_004CD110 = (10.0f / 3.0f);
+        if (ms_fTimeStep > (10.0f / 3.0f)) {
+            ms_fTimeStep = (10.0f / 3.0f);
         }
     }
     if (D_004CD138 == 1) {
-        D_004CD104 = D_004CD16C + 16;
-        D_004CD110 = 1.0f;
+        m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 16;
+        ms_fTimeStep = 1.0f;
     }
-    D_004CD124++;
+    m_FrameCounter++;
 }
 #else
 __asm__(".balign 8\n");
@@ -186,7 +192,7 @@ s32 FUN_002f4d98(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-f32 FUN_002f4de8(void) {
+f32 CTimer::GetCurrentTimeInSeconds(void) {
     return (f32)(u32)FUN_00443c30(FUN_002f4d78(), FUN_002f4cf0()) * 0.001f;
 }
 #else

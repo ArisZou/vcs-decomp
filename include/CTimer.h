@@ -6,8 +6,20 @@
 class CTimer {
 public:
     static u32 m_snTimeInMilliseconds __asm__("D_004CD104");
-    static f32 ms_fTimeStep __asm__("D_004CD110");
+    static u32 m_snTimeInMillisecondsPauseMode __asm__("D_00488280");
+    static u32 m_snTimeInMillisecondsNonClipped __asm__("D_004CD448");
+    static u32 m_snPreviousTimeInMilliseconds __asm__("D_004CD16C");
     static u32 m_FrameCounter __asm__("D_004CD124");
+    static f32 ms_fTimeScale __asm__("D_004CD168");
+    static f32 ms_fTimeStep __asm__("D_004CD110");
+    static f32 ms_fTimeStepNonClipped __asm__("D_004CD300");
+    static f32 ms_fTimeStepPauseMode __asm__("D_004CD174");
+    static s32 m_UserPause __asm__("D_004CD2AC");
+    static s32 m_CodePause __asm__("D_004CD11C");
+
+    static void Initialise(void) __asm__("FUN_002f4858");
+    static void Update(void) __asm__("FUN_002f4960");
+    static f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 
     static inline u32 GetTimeInMilliseconds() { return m_snTimeInMilliseconds; }
     static inline f32 GetTimeStep() { return ms_fTimeStep; }
