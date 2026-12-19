@@ -161,7 +161,7 @@ extern f32 D_00489150;
 extern f32 D_00489154;
 extern f32 D_00489158;
 extern s32 D_0048915C;
-extern u32 D_0048A040;
+extern u16* D_0048A040;
 extern u8* D_0048F374;
 extern f32 D_004B9288[];
 extern f32 D_004B92A0[];
@@ -2381,6 +2381,8 @@ struct CObbeCamFixedData {
 
 extern CObbeCamNoise g_ObbeCamNoise[] __asm__("D_006F5120");
 extern CObbeCamFixedData g_ObbeCamFixedData __asm__("D_006F5540");
+extern CVectorPad g_ObbeCamFixedAnchorPos __asm__("D_006F4410");
+extern CVectorPad g_ObbeCamFlyByPos __asm__("D_006F4480");
 
 void UpdateRwCameraMatrices(CCamera* camera) __asm__("FUN_003814a0");
 f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) __asm__("FUN_00381818");
@@ -2972,63 +2974,71 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382f40);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00383028(u8* cam) {
+s32 Process_ObbeCamFixed(CCam* cam) __asm__("FUN_00383028");
+
+// CCam fixed mode 0x30 (OBBE slot 0x14): procedural fixed camera that picks
+// randomized candidate positions around the target vehicle and blends between them.
+s32 Process_ObbeCamFixed(CCam* cam) {
+    CObbeCamFixedData& data = g_ObbeCamFixedData;
+
     D_006F4D64 = 0;
     FUN_00408058();
-    u8* ent = *(u8**)(cam + 0x70);
-    if (ent == NULL || (*(u64*)(ent + 0x48) & 0xE) != 4) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL || !target->IsVehicle()) {
         return 0;
     }
-    void* ent1;
-    void* ent2;
-    f32 pos[4];
-    f32 prevPos[4];
-    f32 up[4];
-    f32 right[4];
-    f32 front[4];
-    f32 moveSpeed[4];
+
+    CEntity* ent1;
+    CEntity* ent2;
+    CVectorPad pos;
+    CVectorPad prevPos;
+    CVectorPad up;
+    CVectorPad right;
+    CVectorPad front;
+    CVectorPad moveSpeed;
     f32 moveMag;
-    f32 turnSpeed[4];
+    CVectorPad turnSpeed;
     f32 turnMag;
-    FUN_00381af0(cam, &ent1, &ent2, (u32*)pos, (u32*)prevPos, (u32*)up, (u32*)right, (u32*)front,
-                 moveSpeed, &moveMag, turnSpeed, &turnMag, 0);
+    GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &prevPos, &up, &right, &front,
+                         &moveSpeed, &moveMag, &turnSpeed, &turnMag, NULL);
+
     s32 curTime = D_004CD104;
     if (D_00489084 != 0x30 || D_00488FD8 < (u32)D_004CD124 - 1U) {
         D_00488FDC = D_004CD104;
         D_00488FE0 = D_004CD104 + D_00488FE8;
         D_00489084 = 0x30;
         D_00489060[0] = 0;
-        FUN_00382f40((u8*)0x006F5540);
+        InitObbeCamFixedData(&data);
+        ResetObbeCamFixedData(&data);
+        RandomizeObbeCamFixedParams(&data);
+        ResetObbeCamNoise(&g_ObbeCamNoise[0]);
+
         s32 found = 0;
-        FUN_00382f08((u8*)0x006F5540);
-        FUN_00382e30((u8*)0x006F5540);
-        FUN_00382018((f32*)0x006F5120);
-        for (s32 i = 0; i < D_006F55B0; i++) {
-            D_006F5540[0] = *(u32*)&pos[0];
-            f32 dx = D_006F5560 * front[0];
-            f32 dy = D_006F5560 * front[1];
-            f32 dz = D_006F5560 * front[2];
-            *(f32*)&D_006F5540[0] = pos[0] + dx;
-            D_006F5544 = pos[1] + dy;
-            D_006F5548 = pos[2] + dz + D_006F5568;
-            D_006F5550 = pos[0] - D_006F5564 * front[0];
-            D_006F5554 = pos[1] - D_006F5564 * front[1];
-            D_006F5558 = pos[2] - D_006F5564 * front[2] + D_006F5568;
+        for (s32 i = 0; i < data.m_nCandidateAttempts; i++) {
+            f32 dx = data.m_fForwardOffset * front.x;
+            f32 dy = data.m_fForwardOffset * front.y;
+            f32 dz = data.m_fForwardOffset * front.z;
+            data.m_vecCandidatePosA.x = pos.x + dx;
+            data.m_vecCandidatePosA.y = pos.y + dy;
+            data.m_vecCandidatePosA.z = pos.z + dz + data.m_fHeightOffset;
+            data.m_vecCandidatePosB.x = pos.x - data.m_fBackwardOffset * front.x;
+            data.m_vecCandidatePosB.y = pos.y - data.m_fBackwardOffset * front.y;
+            data.m_vecCandidatePosB.z =
+                pos.z - data.m_fBackwardOffset * front.z + data.m_fHeightOffset;
+
             f32 s1 = (FUN_00443bc8(FUN_00408058(), 2) == 0) ? -1.0f : 1.0f;
             f32 s2 = (FUN_00443bc8(FUN_00408058(), 2) == 0) ? -1.0f : 1.0f;
-            D_006F5554 += s1 * D_006F556C * right[1];
-            D_006F5550 += s1 * D_006F556C * right[0];
-            D_006F5544 += s2 * D_006F556C * right[1];
-            *(f32*)&D_006F5540[0] += s2 * D_006F556C * right[0];
-            f32 testPos[4];
-            testPos[0] = D_006F5550;
-            testPos[1] = D_006F5554;
-            testPos[2] = D_006F5558;
-            testPos[3] = *(f32*)&D_006F555C;
-            if (FUN_00197908(D_006F55D0, testPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
-                u8 col[64];
-                u32 entTmp[4];
-                s32 hit = FUN_001908c0(pos, &D_006F5550, col, entTmp, 1, 1, 0, 0);
+            data.m_vecCandidatePosB.y += s1 * data.m_fLateralOffset * right.y;
+            data.m_vecCandidatePosB.x += s1 * data.m_fLateralOffset * right.x;
+            data.m_vecCandidatePosA.y += s2 * data.m_fLateralOffset * right.y;
+            data.m_vecCandidatePosA.x += s2 * data.m_fLateralOffset * right.x;
+
+            CVectorPad testPos = data.m_vecCandidatePosB;
+            if (FUN_00197908(data.m_fCandidateRadius, &testPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+                CColPoint colPoint;
+                CEntity* hitEntity;
+                s32 hit = FUN_001908c0(&pos, &data.m_vecCandidatePosB, &colPoint, &hitEntity,
+                                       1, 1, 0, 0);
                 D_004CD184 = 0;
                 if (hit != 1) {
                     found = 1;
@@ -3037,129 +3047,149 @@ s32 FUN_00383028(u8* cam) {
             }
         }
         if (found == 0) {
-            FUN_00382f08((u8*)0x006F5540);
+            ResetObbeCamFixedData(&data);
             D_00489060[0] = 1;
             return 0;
         }
-        D_006F55DC = (FUN_00443bc8(FUN_00408058(), 2) == 0);
-        D_006F55E4 = (FUN_00443bc8(FUN_00408058(), 2) == 0);
+        data.m_bSkipIntroFovBlend = (FUN_00443bc8(FUN_00408058(), 2) == 0);
+        data.m_bFovBlendActive = (FUN_00443bc8(FUN_00408058(), 2) == 0);
     }
     if (D_00489060[0] != 0) {
         return 0;
     }
+
     f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
-    prevPos[0] = D_006F5550 + t * (*(f32*)&D_006F5540[0] - D_006F5550);
-    prevPos[1] = D_006F5554 + t * (D_006F5544 - D_006F5554);
-    prevPos[2] = D_006F5558 + t * (D_006F5548 - D_006F5558);
-    pos[0] += front[0] + D_006F557C * moveMag * front[0];
-    pos[1] += front[1] + D_006F557C * moveMag * front[1];
-    pos[2] += front[2] + D_006F557C * moveMag * front[2];
-    f32 dx = pos[0] - prevPos[0];
-    f32 dy = pos[1] - prevPos[1];
+    prevPos.x = data.m_vecCandidatePosB.x +
+                t * (data.m_vecCandidatePosA.x - data.m_vecCandidatePosB.x);
+    prevPos.y = data.m_vecCandidatePosB.y +
+                t * (data.m_vecCandidatePosA.y - data.m_vecCandidatePosB.y);
+    prevPos.z = data.m_vecCandidatePosB.z +
+                t * (data.m_vecCandidatePosA.z - data.m_vecCandidatePosB.z);
+
+    pos.x += front.x + data.m_fChaseSpeedScale * moveMag * front.x;
+    pos.y += front.y + data.m_fChaseSpeedScale * moveMag * front.y;
+    pos.z += front.z + data.m_fChaseSpeedScale * moveMag * front.z;
+
+    f32 dx = pos.x - prevPos.x;
+    f32 dy = pos.y - prevPos.y;
     f32 dist2d = sqrtf_ps2(dx * dx + dy * dy);
-    if (dist2d < D_006F55CC) {
+    if (dist2d < data.m_fMinCameraDistance) {
         f32 inv = 1.0f / dist2d;
-        prevPos[1] = pos[1] - (dy * inv) * D_006F55CC;
-        prevPos[0] = pos[0] - (dx * inv) * D_006F55CC;
+        prevPos.y = pos.y - (dy * inv) * data.m_fMinCameraDistance;
+        prevPos.x = pos.x - (dx * inv) * data.m_fMinCameraDistance;
     }
-    f32 fov = D_006F5578;
-    if (t < D_006F5570 && D_006F55DC == 0) {
-        f32 c = FUN_0044a2d0((270.0f - t * (1.0f / D_006F5570) * 180.0f) * 0.017453294f);
-        fov = D_006F5574 + (c + 1.0f) * (D_006F5578 - D_006F5574) * 0.5f;
+
+    f32 fov = data.m_fCruiseFov;
+    if (t < data.m_fIntroFovFraction && data.m_bSkipIntroFovBlend == 0) {
+        f32 c = FUN_0044a2d0((270.0f - t * (1.0f / data.m_fIntroFovFraction) * 180.0f) *
+                             0.017453294f);
+        fov = data.m_fInitialFov + (c + 1.0f) * (data.m_fCruiseFov - data.m_fInitialFov) * 0.5f;
     }
-    f32 ddx = prevPos[0] - pos[0];
-    f32 ddy = prevPos[1] - pos[1];
-    f32 ddz = prevPos[2] - pos[2];
+
+    f32 ddx = prevPos.x - pos.x;
+    f32 ddy = prevPos.y - pos.y;
+    f32 ddz = prevPos.z - pos.z;
     f32 d3 = sqrtf_ps2(ddx * ddx + ddy * ddy + ddz * ddz);
     f32 sub = 0.0f;
-    if (D_006F55C0 < d3) {
-        f32 u = (d3 - D_006F55C0) / (D_006F55C4 - D_006F55C0);
-        if (u < 0.0f) u = 0.0f;
-        else if (u >= 1.0f) u = 1.0f;
-        sub = (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) * D_006F55C8 * 0.5f;
+    if (data.m_fMinTargetDist < d3) {
+        f32 u = (d3 - data.m_fMinTargetDist) / (data.m_fMaxTargetDist - data.m_fMinTargetDist);
+        if (u < 0.0f) {
+            u = 0.0f;
+        } else if (u >= 1.0f) {
+            u = 1.0f;
+        }
+        sub = (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+              data.m_fFovDistancePenalty * 0.5f;
     }
     fov -= sub;
-    f32 roll = t * D_006F5580;
-    if (D_006F55B4 == 0 && FUN_00197908(D_00489088, prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+
+    f32 roll = t * data.m_fRollSpeed;
+    if (data.m_bRecoveryActive == 0 &&
+        FUN_00197908(D_00489088, &prevPos, 0, 1, 1, 0, 0, 0, 0) == 0) {
+        // No recovery needed.
     } else {
         if (D_006F4420 == 0) {
             D_006F4420 = 1;
         }
-        if (D_006F55B4 == 0) {
+        if (data.m_bRecoveryActive == 0) {
             D_00489090 = 100;
-            D_006F4410 = prevPos[0];
-            D_006F4414 = prevPos[1];
-            D_006F4418 = prevPos[2];
-            D_006F441C = *(u32*)&prevPos[3];
-            D_006F55B4 = 1;
+            g_ObbeCamFixedAnchorPos = prevPos;
+            data.m_bRecoveryActive = 1;
         }
         if (D_00489090 < 0) {
             D_00489060[0] = 1;
             D_00489090--;
             return 0;
         }
-        prevPos[0] = D_006F4410 + D_0048908C * (prevPos[0] - D_006F4410);
-        prevPos[1] = D_006F4414 + D_0048908C * (prevPos[1] - D_006F4414);
-        prevPos[2] = D_006F4418 + D_0048908C * (prevPos[2] - D_006F4418);
+        prevPos.x = g_ObbeCamFixedAnchorPos.x +
+                    D_0048908C * (prevPos.x - g_ObbeCamFixedAnchorPos.x);
+        prevPos.y = g_ObbeCamFixedAnchorPos.y +
+                    D_0048908C * (prevPos.y - g_ObbeCamFixedAnchorPos.y);
+        prevPos.z = g_ObbeCamFixedAnchorPos.z +
+                    D_0048908C * (prevPos.z - g_ObbeCamFixedAnchorPos.z);
         D_00489090--;
     }
-    if (D_006F5588 == 0) {
-        u8 col[64];
-        u32 entTmp[4];
-        s32 hit = FUN_001908c0(pos, prevPos, col, entTmp, 1, 1, 0, 0);
+
+    if (data.m_bStopped == 0) {
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        s32 hit = FUN_001908c0(&pos, &prevPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         D_004CD184 = 0;
         if (hit == 1) {
-            D_006F55D8 = 1;
-            if (D_006F55E4 == 0) {
-                s32 thr = D_006F55B8;
-                if (thr < 0) thr += 3;
-                if (D_006F55BC < (thr >> 2)) {
-                    D_006F55E4 = 1;
-                    D_006F55EC = curTime + D_006F55F4;
-                    D_006F55E8 = curTime;
-                    D_006F55E0 = fov;
+            data.m_bCollisionDetected = 1;
+            if (data.m_bFovBlendActive == 0) {
+                s32 thr = data.m_nCollisionCounterMax;
+                if (thr < 0) {
+                    thr += 3;
+                }
+                if (data.m_nCollisionCounter < (thr >> 2)) {
+                    data.m_bFovBlendActive = 1;
+                    data.m_nFovBlendEndTime = curTime + data.m_nFovBlendDurationMs;
+                    data.m_nFovBlendStartTime = curTime;
+                    data.m_fFovBlendStart = fov;
                 }
             }
-            D_006F55BC--;
-            if (D_006F55BC == -1) {
-                D_006F55A0 = pos[0];
-                D_006F55A4 = pos[1];
-                D_006F55A8 = pos[2];
-                D_006F55AC = *(u32*)&pos[3];
-                D_006F5588 = 1;
+            data.m_nCollisionCounter--;
+            if (data.m_nCollisionCounter == -1) {
+                data.m_vecStoppedPos = pos;
+                data.m_bStopped = 1;
             }
         } else {
-            D_006F55BC++;
-            if (D_006F55B8 < D_006F55BC) {
-                D_006F55BC = D_006F55B8;
+            data.m_nCollisionCounter++;
+            if (data.m_nCollisionCounter > data.m_nCollisionCounterMax) {
+                data.m_nCollisionCounter = data.m_nCollisionCounterMax;
             }
         }
     } else {
-        D_006F558C--;
-        pos[0] = D_006F55A0;
-        pos[1] = D_006F55A4;
-        pos[2] = D_006F55A8;
-        *(u32*)&pos[3] = D_006F55AC;
-        if (D_006F558C == -1) {
+        data.m_nStopFramesRemaining--;
+        pos = data.m_vecStoppedPos;
+        if (data.m_nStopFramesRemaining == -1) {
             D_00489060[0] = 1;
             return 0;
         }
     }
-    if (D_006F55E4 == 0 && D_006F55F0 <= t) {
-        D_006F55E4 = 1;
-        D_006F55EC = curTime + D_006F55F4;
-        D_006F55E8 = curTime;
-        D_006F55E0 = fov;
+
+    if (data.m_bFovBlendActive == 0 && data.m_fFovBlendStartFraction <= t) {
+        data.m_bFovBlendActive = 1;
+        data.m_nFovBlendEndTime = curTime + data.m_nFovBlendDurationMs;
+        data.m_nFovBlendStartTime = curTime;
+        data.m_fFovBlendStart = fov;
     }
-    if (D_006F55E4 != 0) {
-        f32 u = ((f32)curTime - (f32)D_006F55E8) / ((f32)D_006F55EC - (f32)D_006F55E8);
-        if (u < 0.0f) u = 0.0f;
-        else if (u >= 1.0f) u = 1.0f;
-        fov = D_006F55E0 + (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
-              (D_006F5574 - D_006F55E0) * 0.5f;
+    if (data.m_bFovBlendActive != 0) {
+        f32 u = ((f32)curTime - (f32)data.m_nFovBlendStartTime) /
+                ((f32)data.m_nFovBlendEndTime - (f32)data.m_nFovBlendStartTime);
+        if (u < 0.0f) {
+            u = 0.0f;
+        } else if (u >= 1.0f) {
+            u = 1.0f;
+        }
+        fov = data.m_fFovBlendStart +
+              (FUN_0044a2d0((270.0f - u * 180.0f) * 0.017453294f) + 1.0f) *
+                  (data.m_fInitialFov - data.m_fFovBlendStart) * 0.5f;
     }
-    if (FUN_00386d10(t, cam, 0x14, prevPos, pos, 0) == 0) {
-        FUN_003825a8(roll, fov, *(f32*)&D_006F5584, 1.0f, cam, prevPos, pos);
+
+    if (FUN_00386d10(t, (u8*)cam, 0x14, &prevPos, &pos, 0) == 0) {
+        SetObbeCamView(roll, fov, data.m_fNearClip, 1.0f, cam, &prevPos, &pos);
         return 1;
     }
     D_00489060[0] = 1;
@@ -3170,16 +3200,15 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383028);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00383c18(u32 modelId) {
-    u8* mi = (u8*)D_0048A040;
-    if (modelId == *(u16*)(mi + 10) || modelId == *(u16*)(mi + 12) ||
-        modelId == *(u16*)(mi + 14) || modelId == *(u16*)(mi + 0xB8) ||
-        modelId == *(u16*)(mi + 0xE2) || modelId == *(u16*)(mi + 0x12) ||
-        modelId == *(u16*)(mi + 0x14) || modelId == *(u16*)(mi + 0xE8) ||
-        modelId == *(u16*)(mi + 6) || modelId == *(u16*)(mi + 8)) {
-        return 1;
-    }
-    return 0;
+s32 IsLampPostModel(u32 modelId) __asm__("FUN_00383c18");
+
+s32 IsLampPostModel(u32 modelId) {
+    const u16* modelIndices = D_0048A040;
+    return modelId == modelIndices[0x0A / 2] || modelId == modelIndices[0x0C / 2] ||
+           modelId == modelIndices[0x0E / 2] || modelId == modelIndices[0xB8 / 2] ||
+           modelId == modelIndices[0xE2 / 2] || modelId == modelIndices[0x12 / 2] ||
+           modelId == modelIndices[0x14 / 2] || modelId == modelIndices[0xE8 / 2] ||
+           modelId == modelIndices[0x06 / 2] || modelId == modelIndices[0x08 / 2];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00383c18);
@@ -3243,7 +3272,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
         CEntity* bestEnt = NULL;
         for (s16 i = 0; i < count; i++) {
             CEntity* ent = entities[i];
-            if (ent->m_matrix.at.z > 0.9f && FUN_00383c18(ent->m_nModelIndex) != 0) {
+            if (ent->m_matrix.at.z > 0.9f && IsLampPostModel(ent->m_nModelIndex) != 0) {
                 f32 dx = ent->m_matrix.pos.x - pos.x;
                 f32 dy = ent->m_matrix.pos.y - pos.y;
                 f32 dist2d = sqrtf_ps2(dx * dx + dy * dy);
@@ -3446,7 +3475,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         s32 count1 = 0;
         CEntity* ents1[127];
         for (s32 i = 0; i < rawCount1; i++) {
-            if (rawEnts1[i]->m_matrix.at.z > 0.9f && FUN_00383c18(rawEnts1[i]->m_nModelIndex) != 0) {
+            if (rawEnts1[i]->m_matrix.at.z > 0.9f && IsLampPostModel(rawEnts1[i]->m_nModelIndex) != 0) {
                 ents1[count1++] = rawEnts1[i];
             }
         }
@@ -3454,7 +3483,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         s32 count2 = 0;
         CEntity* ents2[127];
         for (s32 i = 0; i < rawCount2; i++) {
-            if (rawEnts2[i]->m_matrix.at.z > 0.9f && FUN_00383c18(rawEnts2[i]->m_nModelIndex) != 0) {
+            if (rawEnts2[i]->m_matrix.at.z > 0.9f && IsLampPostModel(rawEnts2[i]->m_nModelIndex) != 0) {
                 ents2[count2++] = rawEnts2[i];
             }
         }
@@ -3462,7 +3491,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         bool found = false;
         for (s32 i = 0; i < count1 && !found; i++) {
             CEntity* e1 = ents1[i];
-            if (e1->m_matrix.at.z > 0.9f && FUN_00383c18(e1->m_nModelIndex) != 0) {
+            if (e1->m_matrix.at.z > 0.9f && IsLampPostModel(e1->m_nModelIndex) != 0) {
                 CBaseModelInfo* mi1 = ((CBaseModelInfo**)D_00486518)[e1->m_nModelIndex];
                 CColModel* col1 = (CColModel*)mi1->m_pColModel;
                 CVectorPad maxPt1;
@@ -3487,7 +3516,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
                 if (D_004890DC > 0.0f && i < count2) {
                     for (s32 j = i + 1; j < count2 && !found; j++) {
                         CEntity* e2 = ents2[j];
-                        if (e2->m_matrix.at.z > 0.9f && FUN_00383c18(e2->m_nModelIndex) != 0) {
+                        if (e2->m_matrix.at.z > 0.9f && IsLampPostModel(e2->m_nModelIndex) != 0) {
                             CBaseModelInfo* mi1b = ((CBaseModelInfo**)D_00486518)[e1->m_nModelIndex];
                             CColModel* col1c = (CColModel*)mi1b->m_pColModel;
                             CVectorPad maxPt2;
@@ -3596,28 +3625,31 @@ s32 FUN_003846c8(u8* cam, s32 flag) {
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003846c8);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 Process_ObbeFlyBy(CCam* cam) __asm__("FUN_003853f8");
+
 // CCam fixed "fly-by" mode 0x33 (OBBE slot 0x17): picks a random LOS-clear camera spot near the player.
-s32 FUN_003853f8(u8* cam) {
+s32 Process_ObbeFlyBy(CCam* cam) {
     D_006F4D64 = 0;
-    u8* target = *(u8**)(cam + 0x70);
-    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL || !target->IsVehicle()) {
         return 0;
     }
-    void* ent1;
-    void* ent2;
-    f32 pos[4];
-    f32 camPos[4];
-    f32 up[4];
-    f32 right[4];
-    f32 front[4];
-    f32 moveSpeed[4];
+
+    CEntity* ent1;
+    CEntity* ent2;
+    CVectorPad pos;
+    CVectorPad camPos;
+    CVectorPad up;
+    CVectorPad right;
+    CVectorPad front;
+    CVectorPad moveSpeed;
     f32 moveMag;
-    f32 turnSpeed[4];
+    CVectorPad turnSpeed;
     f32 turnMag;
-    u8 scratch[16];
-    FUN_00381af0(cam, &ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right, (u32*)front,
-                 moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    CSphere boundSphere;
+    GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
+                         &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
+
     s32 curTime = D_004CD104;
     if (D_006F4490 == 0) {
         D_006F4490 = 1;
@@ -3628,27 +3660,21 @@ s32 FUN_003853f8(u8* cam) {
         D_00489060[3] = 0;
         D_00488FDC = curTime;
         s32 blocked = 0;
-        s32 i;
-        for (i = 0; i < D_004890E4; i++) {
-            u8 col[64];
-            u8 entTmp[16];
-            f32 half;
-            camPos[0] = pos[0];
-            camPos[1] = pos[1];
-            camPos[2] = pos[2] - D_004890E8;
-            camPos[3] = pos[3];
+        for (s32 i = 0; i < D_004890E4; i++) {
+            CColPoint colPoint;
+            CEntity* hitEntity;
+            camPos = pos;
+            camPos.z = pos.z - D_004890E8;
+            f32 half = D_004890EC * 0.5f;
+            camPos.x += half + (D_004890EC - half) * FUN_004080b8();
             half = D_004890EC * 0.5f;
-            camPos[0] += half + (D_004890EC - half) * FUN_004080b8();
-            half = D_004890EC * 0.5f;
-            camPos[1] += half + (D_004890EC - half) * FUN_004080b8();
+            camPos.y += half + (D_004890EC - half) * FUN_004080b8();
             D_004CD184 = (u32)ent1;
-            blocked = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0) ^ 1;
+            blocked = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
             D_004CD184 = 0;
             if (blocked == 0) {
-                D_006F4480 = *(f32*)col;
-                D_006F4484 = *(f32*)(col + 4);
-                D_006F4488 = *(f32*)(col + 8) + 2.0f;
-                D_006F448C = *(u32*)(col + 12);
+                g_ObbeCamFlyByPos = colPoint.m_vecPosition;
+                g_ObbeCamFlyByPos.z += 2.0f;
                 break;
             }
         }
@@ -3658,25 +3684,25 @@ s32 FUN_003853f8(u8* cam) {
         }
         D_004890F0 = (FUN_00443bc8(FUN_00408058(), 2) == 0);
     }
-    camPos[0] = D_006F4480;
-    camPos[1] = D_006F4484;
-    camPos[2] = D_006F4488;
-    *(u32*)&camPos[3] = D_006F448C;
+
+    camPos = g_ObbeCamFlyByPos;
     f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
-    f32 dx = D_006F4480 - pos[0];
-    f32 dy = D_006F4484 - pos[1];
+    f32 dx = g_ObbeCamFlyByPos.x - pos.x;
+    f32 dy = g_ObbeCamFlyByPos.y - pos.y;
     f32 fov = 70.0f;
     if (sqrtf_ps2(dx * dx + dy * dy) < 5.0f) {
         D_00489060[3] = 1;
         return 0;
     }
     if (D_004890F0 != 0) {
-        f32 ex = pos[0] - D_006F4480;
-        f32 ey = pos[1] - D_006F4484;
-        f32 ez = pos[2] - D_006F4488;
+        f32 ex = pos.x - g_ObbeCamFlyByPos.x;
+        f32 ey = pos.y - g_ObbeCamFlyByPos.y;
+        f32 ez = pos.z - g_ObbeCamFlyByPos.z;
         f32 r = sqrtf_ps2(ex * ex + ey * ey + ez * ez) / D_004890F4;
         if (0.0f <= r) {
-            if (r >= 1.0f) r = 1.0f;
+            if (r >= 1.0f) {
+                r = 1.0f;
+            }
         } else {
             r = 0.0f;
         }
@@ -3689,7 +3715,9 @@ s32 FUN_003853f8(u8* cam) {
             }
             f32 u = t / D_00489100;
             if (0.0f <= u) {
-                if (u >= 1.0f) u = 1.0f;
+                if (u >= 1.0f) {
+                    u = 1.0f;
+                }
             } else {
                 u = 0.0f;
             }
@@ -3697,11 +3725,12 @@ s32 FUN_003853f8(u8* cam) {
                                    (fov - D_006F4494) * 0.5f;
         }
     }
+
     {
-        u8 col[64];
-        u8 entTmp[16];
+        CColPoint colPoint;
+        CEntity* hitEntity;
         D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
         D_004CD184 = 0;
         if (D_006F44A0 == 0) {
             D_006F44A0 = 1;
@@ -3721,8 +3750,9 @@ s32 FUN_003853f8(u8* cam) {
             }
         }
     }
-    if (FUN_00386d10(t, cam, 0x17, camPos, pos, 0) == 0) {
-        FUN_003825a8(0.0f, fov, fov * -0.13857143f + 10.0f, 1.0f, cam, camPos, pos);
+
+    if (FUN_00386d10(t, (u8*)cam, 0x17, &camPos, &pos, 0) == 0) {
+        SetObbeCamView(0.0f, fov, fov * -0.13857143f + 10.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
     D_00489060[3] = 1;
@@ -3743,8 +3773,12 @@ s32 FUN_00385ab0(void) {
 }
 
 #ifdef NON_MATCHING
-f32 FUN_00385ac0(f32 a, f32 b, f32 c, f32 d) {
-    return FUN_0044a2d0(((a - b) / (c - b)) * d * 360.0f * 0.017453294f);
+f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles)
+    __asm__("FUN_00385ac0");
+
+f32 ComputeObbeSinAngle(f32 currentTime, f32 startTime, f32 endTime, f32 cycles) {
+    return FUN_0044a2d0(((currentTime - startTime) / (endTime - startTime)) * cycles *
+                        360.0f * 0.017453294f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385ac0);
@@ -3839,7 +3873,7 @@ s32 FUN_00385b10(u8* cam) {
     base[0] = pos[0] + D_00489114 * n1[0] + D_00489118 * n2[0] + D_0048911C * up[0] + D_006F44A4 * qx;
     base[1] = pos[1] + D_00489114 * n1[1] + D_00489118 * n2[1] + D_0048911C * up[1] + D_006F44A4 * qy;
     base[2] = pos[2] + D_00489114 * n1[2] + D_00489118 * n2[2] + D_0048911C * up[2] + D_006F44A4 * qz;
-    f32 ang = FUN_00385ac0((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489124);
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489124);
     camPos[0] = base[0] + ang * (D_00489120 * up[0]);
     camPos[1] = base[1] + ang * (D_00489120 * up[1]);
     camPos[2] = base[2] + ang * (D_00489120 * up[2]);
@@ -3983,7 +4017,7 @@ s32 FUN_003861d8(u8* cam) {
     camPos[0] = pos[0] + offFront[0] + offRight[0] + offUp[0];
     camPos[1] = pos[1] + offFront[1] + offRight[1] + offUp[1];
     camPos[2] = pos[2] + offFront[2] + offRight[2] + offUp[2];
-    f32 ang = FUN_00385ac0((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489148);
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489148);
     f32 dUp[3];
     dUp[0] = D_00489144 * up[0];
     dUp[1] = D_00489144 * up[1];
