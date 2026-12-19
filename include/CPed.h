@@ -272,14 +272,17 @@ public:
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_59 : 9;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
-            u64 m_nPedFlags0Pad61_63 : 3;
+            u64 m_nPedFlags0Pad61_62 : 2;
+            u64 bFadeOut : 1;            // 0x1C8 bit 63 (0x8000000000000000)
         };
     };
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
             u64 bKnockedUpIntoAir : 1;            // 0x1D0 bit 0
-            u64 m_nPedFlagsPad1_3 : 3;
+            u64 m_nPedFlagsPad1 : 1;
+            u64 bCullExtraFarAway : 1;            // 0x1D0 bit 2 (0x4)
+            u64 m_nPedFlagsPad3 : 1;
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
             u64 m_nPedFlagsPad5_6 : 2;
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
@@ -289,7 +292,9 @@ public:
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
             u64 m_nPedFlagsPad17_23 : 7;
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
-            u64 m_nPedFlagsPad25_41 : 17;
+            u64 m_nPedFlagsPad25_29 : 5;
+            u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)
+            u64 m_nPedFlagsPad31_41 : 11;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
