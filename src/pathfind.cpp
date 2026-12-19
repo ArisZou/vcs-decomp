@@ -39,6 +39,9 @@ bool TestForPedTrafficLight(CPathFind* paths, CPathNode* node1, CPathNode* node2
 s32 HasCarStoppedBecauseOfLight(CVehicle* veh) __asm__("FUN_0026af98");
 bool TestCrossesRoad(CPathFind* paths, CPathNode* node1, CPathNode* node2) __asm__("FUN_0026b180");
 CVectorPad FindNodeCoorsForScript(CPathFind* paths, s32 nodeIdx) __asm__("FUN_0026b200");
+CVectorPad GetPathNodeCoorsForLane(CPathNode* node, u32 lane) __asm__("FUN_0026b428");
+void AddPathNodeLaneOffset(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) __asm__("FUN_0026b510");
+f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) __asm__("FUN_0026b5a8");
 void FUN_002bf1a8(f32* rect);
 s32 FUN_002b3ba0(CVectorPad* pos);
 f32 FUN_0044a0e0(f32 x);
@@ -1218,17 +1221,17 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b200);
 #endif
 
 #ifdef NON_MATCHING
-CVectorPad FUN_0026b428(CPathNode* node, u32 lane) {
+CVectorPad GetPathNodeCoorsForLane(CPathNode* node, u32 lane) {
     lane &= 0xFFFF;
     f32 x = node->GetX();
     f32 y = node->GetY();
     f32 z = node->GetZ();
-    u8 w = node->m_width;
+    u8 width = node->m_width;
     s32 laneY = ((lane >> 4) & 0xF) - 7;
     s32 laneX = (lane & 0xF) - 7;
     CVectorPad res;
-    res.x = x + (f32)(laneX * w) * 0.00775f;
-    res.y = y + (f32)(laneY * w) * 0.00775f;
+    res.x = x + (f32)(laneX * width) * 0.00775f;
+    res.y = y + (f32)(laneY * width) * 0.00775f;
     res.z = z;
     return res;
 }
@@ -1237,29 +1240,29 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b428);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026b510(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) {
+void AddPathNodeLaneOffset(CPathNode* node1, CPathNode* node2, u32 lane, f32* outX, f32* outY) {
     lane &= 0xFFFF;
-    u8 w = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
-    *outX += (f32)(((lane & 0xF) - 7) * w) * 0.00775f;
-    u8 w2 = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
-    *outY += (f32)(((lane >> 4 & 0xF) - 7) * w2) * 0.00775f;
+    u8 widthX = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
+    *outX += (f32)(((lane & 0xF) - 7) * widthX) * 0.00775f;
+    u8 widthY = (node1->m_width < node2->m_width) ? node1->m_width : node2->m_width;
+    *outY += (f32)(((lane >> 4 & 0xF) - 7) * widthY) * 0.00775f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b510);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_0026b5a8(CCarPathLink* link) {
+f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) {
     u16 flags = link->m_flags;
-    u16 val;
+    u16 laneCount;
     if ((flags & 7) == 0) {
-        val = flags >> 3;
+        laneCount = flags >> 3;
     } else if ((flags & 0x38) != 0) {
         return (f32)FUN_00266b70(link) * 0.0125f + 0.5f;
     } else {
-        val = *(u8*)&link->m_flags;
+        laneCount = link->m_lowFlags;
     }
-    return 0.5f - (f32)(s32)(val & 7) * 0.5f;
+    return 0.5f - (f32)(laneCount & 7) * 0.5f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b5a8);

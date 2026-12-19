@@ -35,7 +35,10 @@ struct CPathNode {
 
 struct CCarPathLink {
     u16 m_attachedToNode; /* 0x00 */
-    u16 m_flags;          /* 0x02 */
+    union {
+        u16 m_flags;      /* 0x02 */
+        u8 m_lowFlags;    /* 0x02 */
+    };
 };
 
 struct CPathLinkInfo {
