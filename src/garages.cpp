@@ -11,6 +11,7 @@
 #include "CStats.h"
 #include "CTimer.h"
 #include "CModelInfo.h"
+#include "CCollision.h"
 
 struct CStoredCar {
     s32 m_nModelIndex;       // 0x00
@@ -342,13 +343,13 @@ extern "C" {
     void FUN_00424790(CGarage* garage);
     void FUN_004247c0(CGarage* garage);
     f32 FUN_004247e8(f32 x, f32 y, CGarage* garage);
-    f32 FUN_00424858(f32 x, f32 y, CGarage* garage);
-    void FUN_00424958(CGarage* garage);
-    void FUN_00424c98(CGarage* garage, void** list, s32 isDummy);
-    void FUN_00424e18(CGarage* garage, CStoredCar* cars, s32 maxCars);
+    f32 CGarage_CalcSmallestDistToGarageDoorSquared(f32 x, f32 y, CGarage* garage) __asm__("FUN_00424858");
+    void CGarage_FindDoorsEntities(CGarage* garage) __asm__("FUN_00424958");
+    void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* list, s32 isDummy) __asm__("FUN_00424c98");
+    void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars, s32 maxCars) __asm__("FUN_00424e18");
     s32 FUN_00425058(CGarage* garage, CStoredCar* cars);
-    void FUN_004250f8(CGarage* garage);
-    void FUN_00425268(CGarage* garage);
+    void CGarage_TidyUpGarage(CGarage* garage) __asm__("FUN_004250f8");
+    void CGarage_TidyUpGarageClose(CGarage* garage) __asm__("FUN_00425268");
     void FUN_004254e0(CGarage* garage);
     void FUN_00425578(CGarage* garage, void* veh);
     s32 FUN_004256f8(CGarage* garage, const CVector& pos);
@@ -1107,7 +1108,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             garage->m_eGarageState = GS_OPENING;
         }
         if (FindPlayerVehicle() != NULL &&
-            FUN_00424858(FindPlayerVehicle()->GetPosition().x,
+            CGarage_CalcSmallestDistToGarageDoorSquared(FindPlayerVehicle()->GetPosition().x,
                          FindPlayerVehicle()->GetPosition().y, garage) < 64.0f &&
             FindPlayerVehicle()->GetPosition().z < garage->m_fSupZ &&
             FUN_00424648(garage, FindPlayerVehicle()->m_nModelIndex, 0, 0) &&
@@ -1555,7 +1556,7 @@ void CGarage_UpdateHideout(CGarage* garage) {
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
             garage->m_eGarageState = GS_FULLYCLOSED;
             s32 idx = FUN_0025df78(garage->m_eGarageType);
-            FUN_00424e18(garage, reinterpret_cast<CStoredCar*>(D_0050F980 + idx * 0xC0), 4);
+            CGarage_StoreAndRemoveCarsForThisHideout(garage, reinterpret_cast<CStoredCar*>(D_0050F980 + idx * 0xC0), 4);
         }
         CGarage_UpdateDoorsHeight(garage);
     } else if (state == GS_OPENING) {
@@ -2044,7 +2045,7 @@ void CGarage_RefreshDoorPointers(CGarage* garage, s32 bCreate) {
         }
     }
     if (needRefresh) {
-        FUN_00424958(garage);
+        CGarage_FindDoorsEntities(garage);
     }
 }
 
@@ -2142,7 +2143,7 @@ f32 FUN_004247e8(f32 x, f32 y, CGarage* garage) {
 }
 
 #ifdef NON_MATCHING
-f32 FUN_00424858(f32 x, f32 y, CGarage* garage) {
+f32 CGarage_CalcSmallestDistToGarageDoorSquared(f32 x, f32 y, CGarage* garage) {
     f32 dist1 = 1e7f;
     f32 dist2 = 1e7f;
     f32 distMid = 1e7f;
@@ -2167,7 +2168,7 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424858);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00424958(CGarage* garage) {
+void CGarage_FindDoorsEntities(CGarage* garage) {
     f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
     f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
     garage->m_pDoor1 = NULL;
@@ -2196,19 +2197,19 @@ void FUN_00424958(CGarage* garage) {
 
     for (s32 y = yMin; y <= yMax; y++) {
         for (s32 x = xMin; x <= xMax; x++) {
-            u8* sector = (u8*)FUN_00472698(x, y);
-            FUN_00424c98(garage, (void**)(sector + 0x0C), 0);
-            FUN_00424c98(garage, (void**)(sector + 0x10), 0);
-            FUN_00424c98(garage, (void**)(sector + 0x30), 1);
-            FUN_00424c98(garage, (void**)(sector + 0x34), 1);
+            CSector* sector = FUN_00472698(x, y);
+            CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_objects, false);
+            CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_objectsOverlap, false);
+            CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_dummies, true);
+            CGarage_FindDoorsEntitiesSectorList(garage, &sector->m_dummiesOverlap, true);
         }
     }
 
     if (garage->m_pDoor2 != NULL && garage->m_pDoor1 != NULL) {
-        f32 d2x = ((f32*)garage->m_pDoor2)[12] - cx;
-        f32 d2y = ((f32*)garage->m_pDoor2)[13] - cy;
-        f32 d1x = ((f32*)garage->m_pDoor1)[12] - cx;
-        f32 d1y = ((f32*)garage->m_pDoor1)[13] - cy;
+        f32 d2x = garage->m_pDoor2->GetPosition().x - cx;
+        f32 d2y = garage->m_pDoor2->GetPosition().y - cy;
+        f32 d1x = garage->m_pDoor1->GetPosition().x - cx;
+        f32 d1y = garage->m_pDoor1->GetPosition().y - cy;
         if (d1x * d2x + d1y * d2y > 0.0f) {
             if (d2x * d2x + d2y * d2y <= d1x * d1x + d1y * d1y) {
                 garage->m_pDoor1 = garage->m_pDoor2;
@@ -2220,42 +2221,35 @@ void FUN_00424958(CGarage* garage) {
     }
 
     if (garage->m_pDoor1 != NULL) {
-        *(u64*)((u8*)garage->m_pDoor1 + 0x48) |= 0x200ULL;
+        garage->m_pDoor1->m_bFlag9 = true;
     }
     if (garage->m_pDoor2 != NULL) {
-        *(u64*)((u8*)garage->m_pDoor2 + 0x48) |= 0x200ULL;
+        garage->m_pDoor2->m_bFlag9 = true;
     }
 }
 
-void FUN_00424c98(CGarage* garage, void** list, s32 isDummy) {
-    struct Node {
-        void* item;
-        Node* prev;
-        Node* next;
-    };
-    Node* node = (Node*)*list;
-    while (node != NULL) {
-        u8* ent = (u8*)node->item;
-        node = node->next;
-        if (*(u16*)(ent + 0x54) != D_00486468) {
-            *(u16*)(ent + 0x54) = D_00486468;
-            if (ent != NULL && FUN_0025e6a0(*(s16*)(ent + 0x56))) {
+void CGarage_FindDoorsEntitiesSectorList(CGarage* garage, CPtrListDoubleLink* list, s32 isDummy) {
+    for (CPtrNodeDoubleLink* node = list->m_pNode; node != NULL; node = node->pPrev) {
+        CEntity* pEntity = static_cast<CEntity*>(node->pItem);
+        if (pEntity->m_nScanCode != D_00486468) {
+            pEntity->m_nScanCode = D_00486468;
+            if (pEntity != NULL && FUN_0025e6a0(pEntity->m_nModelIndex)) {
                 f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
                 f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
-                f32 dx = *(f32*)(ent + 0x30) - cx;
-                f32 dy = *(f32*)(ent + 0x34) - cy;
+                f32 dx = pEntity->GetPosition().x - cx;
+                f32 dy = pEntity->GetPosition().y - cy;
                 if (dx < 0.0f) dx = -dx;
                 if (dy < 0.0f) dy = -dy;
                 if (dx < 20.0f && dy < 20.0f) {
                     if (garage->m_pDoor1 == NULL) {
-                        garage->m_pDoor1 = (CEntity*)ent;
+                        garage->m_pDoor1 = pEntity;
                         garage->field_54 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, ent) : FUN_0047fab0(D_00487AAC, ent);
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, pEntity) : FUN_0047fab0(D_00487AAC, pEntity);
                         garage->m_bDoor1IsDummy = idx & 0x7F;
                     } else {
-                        garage->m_pDoor2 = (CEntity*)ent;
+                        garage->m_pDoor2 = pEntity;
                         garage->field_58 = isDummy;
-                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, ent) : FUN_0047fab0(D_00487AAC, ent);
+                        u8 idx = (isDummy == 0) ? FUN_00472e20(D_00487AA4, pEntity) : FUN_0047fab0(D_00487AAC, pEntity);
                         garage->m_bDoor2IsDummy = idx & 0x7F;
                     }
                 }
@@ -2264,27 +2258,30 @@ void FUN_00424c98(CGarage* garage, void** list, s32 isDummy) {
     }
 }
 
-void FUN_00424e18(CGarage* garage, CStoredCar* cars, s32 maxCars) {
+void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars, s32 maxCars) {
     for (s32 i = 3; i >= 0; i--) {
         cars[i].m_nModelIndex = 0;
     }
     s32 count = 0;
     for (s32 i = D_00487A98->m_nSize - 1; i >= 0; i--) {
-        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
-        if (veh != NULL) {
-            CVector pos = *(CVector*)(veh + 0x30);
+        CVehicle* pVehicle = D_00487A98->GetSlot<CVehicle>(i, 0x8C0);
+        if (pVehicle != NULL) {
+            const CVectorPad& vehiclePos = pVehicle->GetPosition();
+            CVector pos;
+            pos.x = vehiclePos.x;
+            pos.y = vehiclePos.y;
+            pos.z = vehiclePos.z;
             if (FUN_004256f8(garage, pos)) {
-                if (*(s8*)(veh + 0x264) != 2 || (*(u64*)(veh + 0x268) & 0x10000ULL)) {
+                if (pVehicle->m_nVehicleCreatedBy != 2 || (pVehicle->m_nFlags268 & 0x10000ULL)) {
                     s32 limit = (maxCars < 4) ? maxCars : 4;
-                    if (count < limit && !CGarage_EntityHasASphereWayOutsideGarage(1.0f, garage, reinterpret_cast<CEntity*>(veh))) {
-                        if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) != 5) {
-                            FUN_004258c0(&cars[count++], veh);
+                    if (count < limit && !CGarage_EntityHasASphereWayOutsideGarage(1.0f, garage, pVehicle)) {
+                        if (pVehicle->m_nEntityStatus != STATUS_WRECKED) {
+                            FUN_004258c0(&cars[count++], pVehicle);
                         }
                     }
-                    FUN_0024a8c0(&D_004E4910[D_004CD128 * 400], veh);
-                    FUN_0018fa50(veh, 1);
-                    void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
-                    vtable[4](veh, 3);
+                    D_004E4910_Players[D_004CD128].CancelPlayerEnteringCars(pVehicle);
+                    FUN_0018fa50(pVehicle, 1);
+                    pVehicle->DestroyEntity(3);
                 }
             }
         }
@@ -2319,21 +2316,22 @@ s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_004250f8(CGarage* garage) {
+void CGarage_TidyUpGarage(CGarage* garage) {
     CPool* pool = D_00487A98;
     for (s32 i = pool->m_nSize - 1; i != 0; i--) {
-        u8* veh = GetPoolSlot(pool, i, 0x8C0);
-        if (veh != NULL) {
-            s32 vt = *(s32*)(veh + 0x354);
-            if (vt == 0 || vt == 6 || vt == 9 || vt == 8) {
-                CVectorPad pos = *(CVectorPad*)(veh + 0x30);
-                if (FUN_004256f8(garage, *(CVector*)&pos)) {
-                    if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5 || *(f32*)(veh + 0x28) < 0.5f) {
-                        FUN_0018fa50(veh, 1);
-                        if (veh != NULL) {
-                            void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
-                            vtable[4](veh, 3);
-                        }
+        CVehicle* pVehicle = pool->GetSlot<CVehicle>(i, 0x8C0);
+        if (pVehicle != NULL) {
+            s32 vehType = pVehicle->m_vehType;
+            if (vehType == 0 || vehType == 6 || vehType == 9 || vehType == 8) {
+                const CVectorPad& vehiclePos = pVehicle->GetPosition();
+                CVector pos;
+                pos.x = vehiclePos.x;
+                pos.y = vehiclePos.y;
+                pos.z = vehiclePos.z;
+                if (FUN_004256f8(garage, pos)) {
+                    if (pVehicle->m_nEntityStatus == STATUS_WRECKED || pVehicle->GetUp().z < 0.5f) {
+                        FUN_0018fa50(pVehicle, 1);
+                        pVehicle->DestroyEntity(3);
                     }
                 }
             }
@@ -2341,34 +2339,31 @@ void FUN_004250f8(CGarage* garage) {
     }
 }
 
-void FUN_00425268(CGarage* garage) {
+void CGarage_TidyUpGarageClose(CGarage* garage) {
     for (s32 i = D_00487A98->m_nSize - 1; i > 0; i--) {
-        u8* veh = GetPoolSlot(D_00487A98, i, 0x8C0);
-        if (veh != NULL) {
-            s32 vt = *(s32*)(veh + 0x354);
-            if ((vt == 0 || vt == 6 || vt == 9 || vt == 8) &&
-                (((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5 &&
-                CGarage_IsEntityTouching3D(garage, reinterpret_cast<CEntity*>(veh))) {
+        CVehicle* pVehicle = D_00487A98->GetSlot<CVehicle>(i, 0x8C0);
+        if (pVehicle != NULL) {
+            s32 vehType = pVehicle->m_vehType;
+            if ((vehType == 0 || vehType == 6 || vehType == 9 || vehType == 8) &&
+                pVehicle->m_nEntityStatus == STATUS_WRECKED &&
+                CGarage_IsEntityTouching3D(garage, pVehicle)) {
                 bool remove = false;
-                if (garage->m_eGarageState == 0) {
+                if (garage->m_eGarageState == GS_FULLYCLOSED) {
                     remove = true;
                 } else {
-                    s16 mi = *(s16*)(veh + 0x56);
-                    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
-                    s32 n = *(u8*)(col + 0x34);
-                    u8* spheres = *(u8**)(col + 0x38);
-                    for (s32 j = 0; j < n; j++) {
-                        f32* s = (f32*)(spheres + j * 0x20);
-                        CVector pos = TransformSphere((f32*)veh, s);
-                        if (FUN_004257c8(s[3], garage, pos) != 1) {
+                    CBaseModelInfo* pModelInfo = CModelInfo::ms_modelInfoPtrs[pVehicle->m_nModelIndex];
+                    CColModel* pColModel = pModelInfo->GetColModel();
+                    for (s32 j = 0; j < pColModel->m_nNumSpheres; j++) {
+                        CColSphere* pSphere = &pColModel->m_pSpheres[j];
+                        CVector pos = TransformSphere(pVehicle->GetMatrix(), pSphere->m_vecCenter);
+                        if (FUN_004257c8(pSphere->m_fRadius, garage, pos) != 1) {
                             remove = true;
                         }
                     }
                 }
                 if (remove) {
-                    FUN_0018fa50(veh, 1);
-                    void (**vtable)(void*, s32) = *(void (***)(void*, s32))(veh + 0x5C);
-                    vtable[4](veh, 3);
+                    FUN_0018fa50(pVehicle, 1);
+                    pVehicle->DestroyEntity(3);
                 }
             }
         }
