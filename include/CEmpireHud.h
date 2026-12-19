@@ -15,6 +15,7 @@ class CEmpireHudList;
 struct CSprite2d;
 struct CEmpireHudNetState;
 struct CEmpireHudNetSource;
+struct CEmpireHudNetPacket;
 
 extern "C" {
     extern void* D_0048A2A0;
@@ -64,10 +65,12 @@ extern "C" {
     void FUN_0038f5c0(void* self, CNetMarkerId id, void* state);
     void* FUN_00102f18(void* mem, s32 unk80);
     void FUN_00103290(CEmpireHudNetObject* self);
-    s32 FUN_00103650(void* self, void* a1, s32 a2, s32 a3, s32 a4);
-    void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf);
-    void FUN_00103818(void* self, void* a1, s32 a2, u32* buf);
-    CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL);
+    s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, CNetMarkerId* idA, CNetMarkerId* idB) __asm__("FUN_001034c8");
+    s32 EmpireHudNetObject_WriteStateDelta(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* stateA, const CEmpireHudNetState* stateB, s32 seqDelta) __asm__("FUN_00103650");
+    void EmpireHudCompareStates(CEmpireHudNetObject* self, const CEmpireHudNetState* stateA, const CEmpireHudNetState* stateB, s32 seqDelta, u32* diff) __asm__("FUN_001036e0");
+    void EmpireHudWriteStatePacket(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* state, const u32* diff) __asm__("FUN_00103818");
+    CEmpireHudObject* EmpireHudObject_Init(CEmpireHudObject* self, CEmpireHudNetObject* netObj = NULL) __asm__("FUN_00103bd8");
+    void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) __asm__("FUN_00103c48");
     void* FUN_0038e928(void* self, CNetMarkerId* id);
     void* FUN_0038e9f8(void* self, CNetMarkerId* id, u8* outBuf);
     void FUN_00104988(CEmpireHudList* self);

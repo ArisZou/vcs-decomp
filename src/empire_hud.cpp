@@ -69,7 +69,7 @@ CEmpireHudNetObject* EmpireHudNetObject_Init(CEmpireHudNetObject* self) {
         self->m_aUnkF8[i] = 0;
     }
     CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(FUN_002bd148(sizeof(CEmpireHudObject)));
-    self->m_pHudObject = FUN_00103bd8(hudObject, self);
+    self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     return self;
 }
 #else
@@ -86,7 +86,7 @@ CEmpireHudNetObject* EmpireHudNetObject_InitWithSource(CEmpireHudNetObject* self
         self->m_aUnkF8[i] = 0;
     }
     CEmpireHudObject* hudObject = static_cast<CEmpireHudObject*>(FUN_002bd148(sizeof(CEmpireHudObject)));
-    self->m_pHudObject = FUN_00103bd8(hudObject, self);
+    self->m_pHudObject = EmpireHudObject_Init(hudObject, self);
     FUN_00103290(self);
     CNetMarkerId markerId = self->m_markerId0A;
     void* mem = FUN_002bc730(D_007094E8, sizeof(CEmpireHudNetState));
@@ -175,23 +175,24 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103440);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_001034c8(CEmpireHudNetObject* self, void* buf, CNetMarkerId* idA, CNetMarkerId* idB) {
-    CNetMarkerId curId = *self->m_pCurMarkerId;
-    if ((s16)(idB->m_nSeq - curId.m_nSeq) < 0) {
-        CNetMarkerId id = *idA;
-        void* obj = FUN_0038e9f8(self, &id, NULL);
-        u32 mask[8];
-        FUN_0045cfb8(mask, -1, sizeof(mask));
-        FUN_00103818(self, buf, (s32)obj, mask);
+s32 EmpireHudNetObject_ProcessStateUpdate(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, CNetMarkerId* idA, CNetMarkerId* idB) {
+    CNetMarkerId currentId = *self->m_pCurMarkerId;
+    if ((s16)(idB->m_nSeq - currentId.m_nSeq) < 0) {
+        CNetMarkerId markerId = *idA;
+        CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(self, &markerId, NULL));
+        u32 diff[8];
+        FUN_0045cfb8(diff, -1, sizeof(diff));
+        EmpireHudWriteStatePacket(self, packet, state, diff);
         return 1;
     } else {
-        CNetMarkerId tmpA = *idA;
-        void* objA = FUN_0038e9f8(self, &tmpA, NULL);
-        CNetMarkerId tmpB = *idB;
-        void* objB = FUN_0038e928(self, &tmpB);
-        CNetMarkerId copyA = *idA;
-        CNetMarkerId copyB = *idB;
-        return FUN_00103650(self, buf, (s32)objA, (s32)objB, (s16)copyA.m_nSeq - (s16)copyB.m_nSeq);
+        CNetMarkerId markerA = *idA;
+        CEmpireHudNetState* stateA = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(self, &markerA, NULL));
+        CNetMarkerId markerB = *idB;
+        CEmpireHudNetState* stateB = static_cast<CEmpireHudNetState*>(FUN_0038e928(self, &markerB));
+        CNetMarkerId seqA = *idA;
+        CNetMarkerId seqB = *idB;
+        s32 seqDelta = (s16)seqA.m_nSeq - (s16)seqB.m_nSeq;
+        return EmpireHudNetObject_WriteStateDelta(self, packet, stateA, stateB, seqDelta);
     }
 }
 #else
@@ -200,11 +201,11 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001034c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00103650(void* self, void* a1, s32 a2, s32 a3, s32 a4) {
-    u32 buf[8];
-    FUN_0045cfb8(buf, 0, sizeof(buf));
-    FUN_001036e0(self, a2, a3, a4, buf);
-    FUN_00103818(self, a1, a2, buf);
+s32 EmpireHudNetObject_WriteStateDelta(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* stateA, const CEmpireHudNetState* stateB, s32 seqDelta) {
+    u32 diff[8];
+    FUN_0045cfb8(diff, 0, sizeof(diff));
+    EmpireHudCompareStates(self, stateA, stateB, seqDelta, diff);
+    EmpireHudWriteStatePacket(self, packet, stateA, diff);
     return 1;
 }
 #else
@@ -214,27 +215,25 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00103650);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 static inline s32 EmpireHudFloatNear(f32 a, f32 b) {
-    f32 diff = a - b;
-    return (diff > -1.0e-6f && diff <= 1.0e-6f);
+    f32 delta = a - b;
+    return (delta > -1.0e-6f && delta <= 1.0e-6f);
 }
 
-extern "C" void FUN_001036e0(void* self, s32 a1, s32 a2, s32 a3, u32* buf) {
+void EmpireHudCompareStates(CEmpireHudNetObject* self, const CEmpireHudNetState* stateA, const CEmpireHudNetState* stateB, s32 seqDelta, u32* diff) {
     (void)self;
-    (void)a3;
-    const CEmpireHudNetState* s1 = (const CEmpireHudNetState*)a1;
-    const CEmpireHudNetState* s2 = (const CEmpireHudNetState*)a2;
+    (void)seqDelta;
 
-    if (buf[1] != 0) {
-        buf[0] |= 0x1;
+    if (diff[1] != 0) {
+        diff[0] |= 0x1;
     }
-    if (!EmpireHudFloatNear(s2->m_aUnk2A0[0], s1->m_aUnk2A0[0])) {
-        buf[0] |= 0x2;
+    if (!EmpireHudFloatNear(stateB->m_aUnk2A0[0], stateA->m_aUnk2A0[0])) {
+        diff[0] |= 0x2;
     }
-    if (!EmpireHudFloatNear(s2->m_aUnk2A0[1], s1->m_aUnk2A0[1])) {
-        buf[0] |= 0x4;
+    if (!EmpireHudFloatNear(stateB->m_aUnk2A0[1], stateA->m_aUnk2A0[1])) {
+        diff[0] |= 0x4;
     }
-    if (!EmpireHudFloatNear(s2->m_aUnk2A0[2], s1->m_aUnk2A0[2])) {
-        buf[0] |= 0x8;
+    if (!EmpireHudFloatNear(stateB->m_aUnk2A0[2], stateA->m_aUnk2A0[2])) {
+        diff[0] |= 0x8;
     }
 }
 #else
@@ -243,20 +242,18 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001036e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00103818(void* self, void* a1, s32 a2, u32* buf) {
+void EmpireHudWriteStatePacket(CEmpireHudNetObject* self, CEmpireHudNetPacket* packet, const CEmpireHudNetState* state, const u32* diff) {
     (void)self;
-    CEmpireHudNetPacket* pkt = (CEmpireHudNetPacket*)a1;
-    const CEmpireHudNetState* state = (const CEmpireHudNetState*)a2;
-    u32 flags = buf[0];
-    pkt->WriteU32(flags);
+    u32 flags = diff[0];
+    packet->WriteU32(flags);
     if (flags & 0x2) {
-        pkt->WriteU32(*(const u32*)&state->m_aUnk2A0[0]);
+        packet->WriteU32(reinterpret_cast<const u32&>(state->m_aUnk2A0[0]));
     }
     if (flags & 0x4) {
-        pkt->WriteU32(*(const u32*)&state->m_aUnk2A0[1]);
+        packet->WriteU32(reinterpret_cast<const u32&>(state->m_aUnk2A0[1]));
     }
     if (flags & 0x8) {
-        pkt->WriteU32(*(const u32*)&state->m_aUnk2A0[2]);
+        packet->WriteU32(reinterpret_cast<const u32&>(state->m_aUnk2A0[2]));
     }
 }
 #else
@@ -273,11 +270,12 @@ extern "C" void FUN_00103b90(CEmpireHudObject* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" CEmpireHudObject* FUN_00103bd8(CEmpireHudObject* self, CEmpireHudNetObject* netObj) {
+// Logic-verified against SLUS_215.90
+CEmpireHudObject* EmpireHudObject_Init(CEmpireHudObject* self, CEmpireHudNetObject* netObj) {
     (void)netObj;
     FUN_00346d08(self);
     self->m_nType = 8;
-    self->m_pVtable = (void*)D_0048F110;
+    self->m_pVtable = D_0048F110;
     return self;
 }
 #else
@@ -311,13 +309,13 @@ static inline void RotateEmpireHudFrame(CObjectPlaceable& mat, CEmpireHudFrame* 
     }
 }
 
-extern "C" void FUN_00103c48(CEmpireHudObject* self) {
-    CPhysical* phys = (CPhysical*)self;
+void EmpireHudObject_ProcessUpdate(CEmpireHudObject* self) {
+    CPhysical* phys = reinterpret_cast<CPhysical*>(self);
     CEmpireHudNetObject* netObj = self->m_pNetObj;
 
     CNetMarkerId markerId = netObj->m_markerId0A;
     markerId.m_nSeq -= D_006EDF24;
-    CEmpireHudNetState* state = (CEmpireHudNetState*)FUN_0038e9f8(netObj, &markerId, NULL);
+    CEmpireHudNetState* state = static_cast<CEmpireHudNetState*>(FUN_0038e9f8(netObj, &markerId, NULL));
 
     netObj = self->m_pNetObj;
 
@@ -328,9 +326,9 @@ extern "C" void FUN_00103c48(CEmpireHudObject* self) {
     s32 modelIndex = phys->m_nModelIndex;
     CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[modelIndex];
     CColModel* colModel = mi->GetColModel();
-    CVehicleModelInfo* vehMi = (modelIndex < CModelInfo::ms_numModelInfos) ? (CVehicleModelInfo*)mi : NULL;
+    CVehicleModelInfo* vehMi = (modelIndex < CModelInfo::ms_numModelInfos) ? reinterpret_cast<CVehicleModelInfo*>(mi) : NULL;
 
-    CColLine* lines = (CColLine*)colModel->m_pLines;
+    CColLine* lines = colModel->GetLines();
 
     f32 suspMin0 = 1.0f - netObj->m_fUnkB8 / netObj->m_fUnkA8;
     f32 susp0 = (state->m_afUnk118[1] < state->m_afUnk118[0]) ? state->m_afUnk118[1] : state->m_afUnk118[0];
@@ -350,13 +348,13 @@ extern "C" void FUN_00103c48(CEmpireHudObject* self) {
     }
     state->m_afUnkF8[1] += (z1 - state->m_afUnkF8[1]) * 0.75f;
 
-    f32 s = -FUN_0044a2d0(state->m_fSteerAngle);
-    f32 c = FUN_0044a0e0(state->m_fSteerAngle);
+    f32 steerSin = -FUN_0044a2d0(state->m_fSteerAngle);
+    f32 steerCos = FUN_0044a0e0(state->m_fSteerAngle);
 
     CVectorPad wheelDir;
-    wheelDir.x = phys->m_matrix.right.x * s + phys->m_matrix.up.x * c;
-    wheelDir.y = phys->m_matrix.right.y * s + phys->m_matrix.up.y * c;
-    wheelDir.z = phys->m_matrix.right.z * s + phys->m_matrix.up.z * c;
+    wheelDir.x = phys->m_matrix.right.x * steerSin + phys->m_matrix.up.x * steerCos;
+    wheelDir.y = phys->m_matrix.right.y * steerSin + phys->m_matrix.up.y * steerCos;
+    wheelDir.z = phys->m_matrix.right.z * steerSin + phys->m_matrix.up.z * steerCos;
 
     if (state->m_aUnkD1[0] > 0 || state->m_aUnkD1[1] > 0) {
         CVector wheelOffset;
