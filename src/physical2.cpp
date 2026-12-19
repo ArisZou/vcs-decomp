@@ -64,7 +64,7 @@ extern "C" {
     extern void FUN_00348790(f32 jx, f32 jy, f32 jz, CPhysical* self);
     extern void FUN_00348808(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz, CPhysical* self);
     extern s32 FUN_0036c558(u8 surfaceType);
-    extern void FUN_001e9040(s32, s32, void*, void*, s32, s32, s32, s32, s32);
+    extern void FUN_001e9040(s32 type, CVectorPad* pos, CVectorPad* dir, CEntity* entity, f32 size, s32 rotSpeed, s32 rotation, s32 frame, s32 lifespan);
     extern s32 FUN_003c3f58(CPhysical* self, CEntity* other);
     extern s32 FUN_002b8ed0(CPhysical* self, void* col1, CEntity* other, void* col2, void* colPoint, s32, s32);
     extern void FUN_0034a930(CEntity* self, CEntity* other);
@@ -844,74 +844,65 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034e348);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0034e770(f32 friction, CPhysical* self, f32* colPoint) {
-    if (((PhysEntFlags(self) >> 19) & 1) == 0) {
-        f32 rx = colPoint[0] - self->m_matrix.pos.x;
-        f32 ry = colPoint[1] - self->m_matrix.pos.y;
-        f32 rz = colPoint[2] - self->m_matrix.pos.z;
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CPhysical::ApplyFriction(f32 adhesiveLimit, CColPoint& colPoint) {
+    const CVectorPad& normal = colPoint.m_vecNormal;
 
-        f32 wx = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-        f32 wy = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-        f32 wz = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-
-        f32 vx = (wy * rz - wz * ry) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x;
-        f32 vy = (-wx * rz + wz * rx) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y;
-        f32 vz = (wx * ry - wy * rx) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z;
-
-        f32 vn = vx * colPoint[8] + vy * colPoint[9] + vz * colPoint[10];
-        f32 tx = vx - vn * colPoint[8];
-        f32 ty = vy - vn * colPoint[9];
-        f32 tz = vz - vn * colPoint[10];
-        f32 speed = PhysSqrt(tx * tx + ty * ty + tz * tz);
+    if (m_bPedPhysics) {
+        f32 normalSpeed = DotProduct(m_vecFrictionMoveSpeed, normal);
+        CVectorPad tangentSpeed = m_vecFrictionMoveSpeed - normal * normalSpeed;
+        f32 speed = PhysSqrt(tangentSpeed.MagnitudeSqr());
         if (speed > 0.0f) {
-            f32 invSpeed = 1.0f / speed;
-            f32 imp = -speed * self->m_fMass;
-            f32 maxImp = -(friction * 1.5f * D_004CD110);
-            if (imp < maxImp) {
-                imp = maxImp;
+            f32 impulse = -speed;
+            f32 impulseLimit = -(adhesiveLimit * (D_004CD110 / m_fMass));
+            if (impulse < impulseLimit) {
+                impulse = impulseLimit;
             }
-            f32 jx = imp * invSpeed * tx;
-            f32 jy = imp * invSpeed * ty;
-            f32 jz = imp * invSpeed * tz;
-            FUN_00348790(jx, jy, jz, self);
-            FUN_00348808(jx, jy, jz, rx, ry, rz, self);
-            if (speed > 0.1f && *((u8*)colPoint + 0x32) != 2 && *((u8*)colPoint + 0x32) != 4) {
-                if (FUN_0036c558(*((u8*)colPoint + 0x30)) == 1) {
-                    CVector sparkVel;
-                    sparkVel.x = speed * (invSpeed * tx * 0.25f);
-                    sparkVel.y = speed * (invSpeed * ty * 0.25f);
-                    sparkVel.z = speed * (invSpeed * tz * 0.25f);
+            f32 invSpeed = 1.0f / speed;
+            m_vecTurnSpeed.x += impulse * (invSpeed * tangentSpeed.x);
+            m_vecTurnSpeed.y += impulse * (invSpeed * tangentSpeed.y);
+            m_vecTurnSpeed.z += 0.0f;
+            return true;
+        }
+    } else {
+        CVectorPad pointPos = colPoint.m_vecPosition - GetPosition();
+        CVectorPad speed = GetSpeed(pointPos);
+        f32 normalSpeed = DotProduct(speed, normal);
+        CVectorPad tangentSpeed = speed - normal * normalSpeed;
+        f32 tangentSpeedLen = PhysSqrt(tangentSpeed.MagnitudeSqr());
+        if (tangentSpeedLen > 0.0f) {
+            f32 invSpeed = 1.0f / tangentSpeedLen;
+            f32 impulse = -tangentSpeedLen * m_fMass;
+            f32 impulseLimit = -(adhesiveLimit * 1.5f * D_004CD110);
+            if (impulse < impulseLimit) {
+                impulse = impulseLimit;
+            }
+            CVectorPad frictionDir = tangentSpeed * invSpeed;
+            f32 jx = impulse * frictionDir.x;
+            f32 jy = impulse * frictionDir.y;
+            f32 jz = impulse * frictionDir.z;
+            FUN_00348790(jx, jy, jz, this);
+            FUN_00348808(jx, jy, jz, pointPos.x, pointPos.y, pointPos.z, this);
+            if (tangentSpeedLen > 0.1f &&
+                colPoint.m_nSurfaceTypeB != SURFACE_GRASS &&
+                colPoint.m_nSurfaceTypeB != SURFACE_MUD_DRY) {
+                if (FUN_0036c558(colPoint.m_nSurfaceTypeA) == 1) {
+                    CVectorPad sparkVel;
+                    sparkVel.x = tangentSpeedLen * (frictionDir.x * 0.25f);
+                    sparkVel.y = tangentSpeedLen * (frictionDir.y * 0.25f);
+                    sparkVel.z = tangentSpeedLen * (frictionDir.z * 0.25f);
                     for (s32 i = 0; i < 4; i++) {
-                        FUN_001e9040(0, 1, colPoint, &sparkVel, 0, 0, 0, 0, 0);
+                        FUN_001e9040(1, &colPoint.m_vecPosition, &sparkVel, NULL, 0.0f, 0, 0, 0, 0);
                     }
                 }
             }
-            return 1;
-        }
-    } else {
-        f32 vn = self->m_vecFrictionMoveSpeed.x * colPoint[8] +
-                 self->m_vecFrictionMoveSpeed.y * colPoint[9] +
-                 self->m_vecFrictionMoveSpeed.z * colPoint[10];
-        f32 tx = self->m_vecFrictionMoveSpeed.x - vn * colPoint[8];
-        f32 ty = self->m_vecFrictionMoveSpeed.y - vn * colPoint[9];
-        f32 tz = self->m_vecFrictionMoveSpeed.z - vn * colPoint[10];
-        f32 speed = PhysSqrt(tx * tx + ty * ty + tz * tz);
-        if (speed > 0.0f) {
-            f32 imp = -speed;
-            f32 maxImp = -(friction * (D_004CD110 / self->m_fMass));
-            if (imp < maxImp) {
-                imp = maxImp;
-            }
-            f32 invSpeed = 1.0f / speed;
-            self->m_vecMoveFriction.x += imp * invSpeed * tx;
-            self->m_vecMoveFriction.y += imp * invSpeed * ty;
-            self->m_vecMoveFriction.z += 0.0f;
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034e770);
 #endif
