@@ -1,6 +1,9 @@
 #include "common.h"
 #include "CPad.h"
 #include "CModelInfo.h"
+#include "CPhysical.h"
+#include "CHud.h"
+#include "FrontendXtra.h"
 
 struct DpParts {
     u32 cls;
@@ -58,10 +61,16 @@ struct ScriptHandleState {
     union {
         u64 m_nFlags;        // 0xC8..0xCF
         struct {
-            u8 m_padC8[5];   // 0xC8..0xCC
-            s8 m_nUnkCD;     // 0xCD
-            s8 m_nUnkCE;     // 0xCE
-            u8 m_padCF;      // 0xCF
+            u8 m_padC8[4];   // 0xC8..0xCB
+            union {
+                s32 m_nUnkCC; // 0xCC..0xCF
+                struct {
+                    u8 m_padCC;  // 0xCC
+                    s8 m_nUnkCD; // 0xCD
+                    s8 m_nUnkCE; // 0xCE
+                    u8 m_padCF;  // 0xCF
+                };
+            };
         };
     };
     u8 m_padD0[0x24C - 0xD0]; // 0xD0..0x24B
@@ -70,12 +79,52 @@ struct ScriptHandleState {
 };
 
 struct ScriptHandle {
-    u8 m_pad00[4];           // 0x00..0x03
+    u8 m_pad00[3];           // 0x00..0x02
+    s8 m_nIndex03;           // 0x03
     u8 m_nUnk04;             // 0x04
-    u8 m_pad05[5];           // 0x05..0x09
+    u8 m_pad05[3];           // 0x05..0x07
+    u16 m_nId08;             // 0x08..0x09
     u8 m_abId[4];            // 0x0A..0x0D
     u8 m_pad0E[0x78 - 0x0E]; // 0x0E..0x77
     ScriptHandleState* m_pState; // 0x78
+    u8 m_pad7C[4];           // 0x7C..0x7F
+    CPhysical* m_pPhysical80; // 0x80
+    u8 m_pad84[4];           // 0x84..0x87
+    CPhysical* m_pPhysical88; // 0x88 (bike/alternate entity)
+};
+
+struct ScriptMessageHeader {
+    u16 m_nSize;     // 0x00
+    u8 m_nType;      // 0x02
+    u8 m_pad03;      // 0x03
+    s32 m_nIndex;    // 0x04
+    u32 m_nId;       // 0x08
+};
+
+struct ScriptMessageInt : ScriptMessageHeader {
+    s32 m_nValue;    // 0x0C
+};
+
+struct ScriptMessageVec3 : ScriptMessageHeader {
+    f32 m_afVec[3];  // 0x0C..0x17
+};
+
+struct ScriptMessageExtra {
+    u8 m_pad00[2];   // 0x00..0x01
+    u16 m_nValue;    // 0x02..0x03
+    u8 m_pad04[0x0C]; // 0x04..0x0F
+};
+
+struct FrontendCustomWidgetItem {
+    u8 m_pad00[0x14];
+};
+
+struct FrontendCustomWidget : CFrontendWidget {
+    u8 m_pad2C[0xF0 - 0x2C];                // 0x2C..0xEF
+    FrontendCustomWidgetItem* m_pItemsBegin; // 0xF0
+    FrontendCustomWidgetItem* m_pItemsEnd;   // 0xF4
+    u8 m_padF8[4];                          // 0xF8..0xFB
+    FrontendCustomWidgetItem* m_pItemsCap;   // 0xFC
 };
 
 extern "C" {
@@ -110,6 +159,12 @@ void  FUN_00109e68(void*);
 void  FUN_0021a2b0(void*, void*);
 void  FUN_003289c0(void*, u32, void*, s32);
 void  FUN_003289c8(void*, u32, void*, s32);
+void  FUN_003289b8(void*, u32, void*, s32);
+void  FUN_003289d8(void*, u32, void*, s32);
+void  FUN_003289f8(void*, s32, void*, s32);
+void  FUN_0021a2d8(void*, void*, s32, s32);
+s32   FUN_00109970(void*, s32);
+s32   FUN_00109be8(void*, s32);
 f32   FUN_00109b90(void*, s32);
 void  FUN_003562c0(void*, void*);
 void  FUN_002bd310(void*);
@@ -119,7 +174,12 @@ void  FUN_00109e80(void*, f32);
 void  FUN_002e08c0(void*, f32);
 f32   FUN_002e0928(void*);
 extern u8* D_006EDF34;
+extern u8  D_006EE240;
 extern u8  D_006EE250;
+extern u8  D_006EE260;
+extern u8  D_006EE298;
+extern FrontendCustomWidget* D_0048A9CC;
+extern void* D_00491FB0[];
 s64   FUN_00443958(float);
 u64   FUN_00444740(void*);
 f32   FUN_00445400(void*);
@@ -156,6 +216,9 @@ void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
 void  FUN_00470cf8(void);
 void  FUN_00470fa8(void);
+void  FUN_00410448(void*, s32);
+void  FUN_0046fcf0(void*);
+void  FUN_002bd1a8(void*);
 s32   FUN_002af330(void*);
 void  FUN_0031ca18(void*, s32, s32);
 s32 FUN_0043f330(void*);
@@ -197,7 +260,7 @@ extern u8   D_00520D60[];
 extern u8   D_00718E50;
 extern u32  D_0072A65C;
 extern u32  D_0048FCB0;
-extern u8*  D_0048F374;
+extern CHud* D_0048F374;
 extern void* D_0048F3D0;
 void FUN_00440090(void*);
 void FUN_00440d20(u8*);
@@ -305,13 +368,56 @@ s32 FUN_0043f3f0(void* param_1) {
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f428);
 
+#ifdef NON_MATCHING
+s32 FUN_0043f8b0(void* param_1) {
+    if (FUN_00109970(param_1, 1) == 1) {
+        if (FUN_00109be8(param_1, 1) == 0) {
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8();
+            }
+            D_0048F374->m_nUnk2C20 = 2;
+        } else {
+            if (D_0048F374 == NULL) {
+                FUN_00470cf8();
+            }
+            D_0048F374->m_nUnk2C20 = 0;
+        }
+        return 0;
+    }
+    if (D_0048F374 == NULL) {
+        FUN_00470cf8();
+    }
+    FUN_0010a148(param_1, D_0048F374->m_nUnk2C20 != 2);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f8b0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0043F978);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f988);
 
+#ifdef NON_MATCHING
+void FUN_0043fb88(FrontendCustomWidget* self, s32 flags) {
+    self->m_vtable = D_00491FB0;
+    D_0048A9CC = NULL;
+    for (FrontendCustomWidgetItem* item = self->m_pItemsBegin; item != self->m_pItemsEnd; item++) {
+    }
+    FrontendCustomWidgetItem* begin = self->m_pItemsBegin;
+    if (begin != NULL) {
+        u32 oldBytes = (u32)(self->m_pItemsCap - begin) * sizeof(FrontendCustomWidgetItem);
+        if (oldBytes < 0x101) {
+            FUN_0046fcf0(begin);
+        } else {
+            FUN_002bd1a8(begin);
+        }
+    }
+    FUN_00410448(self, flags);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fb88);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0043fc50(void* param_1) {
@@ -629,7 +735,31 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004414d8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004415c0);
 
+#ifdef NON_MATCHING
+s32 FUN_004416b8(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    f32 vec[4];
+    FUN_0021a2d8(vec, param_1, 2, 1);
+    if (handle != NULL) {
+        ScriptMessageVec3 msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x18;
+        msg.m_nType = D_006EE298;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        msg.m_afVec[0] = vec[0];
+        msg.m_afVec[1] = vec[1];
+        msg.m_afVec[2] = vec[2];
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            extra.m_nValue = 0;
+            FUN_003289f8(&msg, handle->m_nIndex03, &extra, 1);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004416b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -683,13 +813,56 @@ s32 FUN_00441950(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441950);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_004419f8(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (handle == NULL) {
+        return 0;
+    }
+    if (handle->m_pState == NULL) {
+        u32 key;
+        __builtin_memcpy(&key, handle->m_abId, 4);
+        u8 out[0x10];
+        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_nUnk04 = out[0];
+    }
+    if ((handle->m_pState->m_nUnkCC & 1) == 0) {
+        FUN_00109e80(param_1, -1.0f);
+    } else {
+        FUN_00109e80(param_1, (f32)handle->m_nIndex03);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004419f8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ac0);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441bc8);
 
+#ifdef NON_MATCHING
+s32 FUN_00441ca8(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (FUN_00109970(param_1, 2) != 1 || handle == NULL) {
+        return 0;
+    }
+    ScriptMessageInt msg;
+    ScriptMessageExtra extra;
+    msg.m_nSize = 0x10;
+    msg.m_nType = D_006EE240;
+    msg.m_nIndex = handle->m_nIndex03;
+    msg.m_nId = handle->m_nId08;
+    msg.m_nValue = (FUN_00109be8(param_1, 2) != 0);
+    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        extra.m_nValue = 0;
+        FUN_003289b8(&msg, handle->m_nIndex03, &extra, 1);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ca8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -715,7 +888,28 @@ s32 FUN_00441d68(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441d68);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_00441e20(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (FUN_00109970(param_1, -1) != 1 || handle == NULL) {
+        return 0;
+    }
+    ScriptMessageInt msg;
+    ScriptMessageExtra extra;
+    msg.m_nSize = 0x10;
+    msg.m_nType = D_006EE260;
+    msg.m_nIndex = handle->m_nIndex03;
+    msg.m_nId = handle->m_nId08;
+    msg.m_nValue = (FUN_00109be8(param_1, -1) != 0);
+    if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        extra.m_nValue = 0;
+        FUN_003289d8(&msg, handle->m_nIndex03, &extra, 1);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441e20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441ee0);
 
@@ -820,9 +1014,56 @@ s32 FUN_004423e8(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004423e8);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_00442470(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    FUN_00109b90(param_1, 2);
+    if (handle != NULL) {
+        CPhysical* phys = handle->m_pPhysical80;
+        if (phys != NULL) {
+            f32 x = phys->m_vecFrictionMoveSpeed.x;
+            f32 y = phys->m_vecFrictionMoveSpeed.y;
+            f32 z = phys->m_vecFrictionMoveSpeed.z;
+            if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= 0.35f) {
+                f32 vec[3];
+                vec[0] = x * 0.925f;
+                vec[1] = y * 0.925f;
+                vec[2] = z * 0.925f;
+                FUN_003562c0(phys, vec);
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442470);
+#endif
 
+#ifdef NON_MATCHING
+s32 FUN_00442530(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    f32 threshold = FUN_00109b90(param_1, 2);
+    f32 scale = FUN_00109b90(param_1, 3);
+    if (handle != NULL) {
+        CPhysical* phys = handle->m_pPhysical80;
+        if (phys != NULL) {
+            f32 x = phys->m_vecFrictionMoveSpeed.x;
+            f32 y = phys->m_vecFrictionMoveSpeed.y;
+            f32 z = phys->m_vecFrictionMoveSpeed.z;
+            if (phys->m_vecFrictionMoveSpeed.MagnitudeSqr() <= threshold) {
+                f32 vec[3];
+                vec[0] = x * scale;
+                vec[1] = y * scale;
+                vec[2] = z * scale;
+                FUN_003562c0(phys, vec);
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442530);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_004425f0(void* param_1) {
