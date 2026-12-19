@@ -193,7 +193,9 @@ public:
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 m_nPedFlags0Pad43_44 : 2;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
-            u64 m_nPedFlags0Pad46_59 : 14;
+            u64 m_nPedFlags0Pad46_49 : 4;
+            u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
+            u64 m_nPedFlags0Pad51_59 : 9;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
             u64 m_nPedFlags0Pad61_63 : 3;
         };
