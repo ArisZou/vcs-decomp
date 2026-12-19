@@ -5,6 +5,8 @@
 #include "CPlaceable.h"
 #include "CVector.h"
 
+struct RwRGBA;
+
 #define MAX_PARTICLEOBJECTS 70
 #define MAX_AUDIOHYDRANTS 8
 
@@ -63,6 +65,10 @@ public:
     u8 m_nNumEffectCycles;         // 0x92
     u8 m_nSkipFrames;              // 0x93
     u8 m_pad94[0xC];               // 0x94..0x9F
+
+    static void AddObject(u16 type, const CVectorPad& pos, const CVectorPad& target,
+                          f32 size, u32 lifeTime, const RwRGBA& color, bool remove)
+        __asm__("FUN_00228f38");
 };
 
 class CAudioHydrant {

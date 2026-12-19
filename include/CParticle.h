@@ -9,7 +9,10 @@ class CEntity;
 enum eParticleType {
     PARTICLE_WHEEL_DIRT = 3,
     PARTICLE_SAND = 4,
+    PARTICLE_RAIN_SPLASH_BIGGROW = 0x25,
     PARTICLE_WATERSPRAY = 0x27,
+    PARTICLE_PED_SPLASH = 0x32,
+    PARTICLE_RUBBER_SMOKE = 0x42,
 };
 
 struct RwRGBA {
@@ -55,7 +58,8 @@ public:
                                   s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
     static CParticle* AddParticle(s32 type, const CVectorPad& vecPos, const CVectorPad& vecDir,
                                   CEntity* pEntity, f32 fSize, const RwRGBA& color,
-                                  s32 nRotationSpeed, s32 nRotation, s32 nCurFrame, s32 nLifeSpan);
+                                  s32 nRotationSpeed, s32 nRotation, s32 nCurFrame, s32 nLifeSpan)
+        __asm__("FUN_001e9078");
     static void Update();
     static void Render();
     static void RemovePSystem(s32 type);

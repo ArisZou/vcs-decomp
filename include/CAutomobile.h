@@ -339,7 +339,8 @@ public:
             u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
             u64 m_nFlags268Pad5_8 : 4;
             u64 m_bAudioChangingGear : 1; // 0x268 bit 9
-            u64 m_nFlags268Pad10_12 : 3;
+            u64 m_bIsDrowning : 1;   // 0x268 bit 10
+            u64 m_nFlags268Pad11_12 : 2;
             u64 m_bRestingOnPhysical : 1; // 0x268 bit 13
             u64 m_bParking : 1;      // 0x268 bit 14
             u64 m_bCanPark : 1;      // 0x268 bit 15
@@ -347,7 +348,9 @@ public:
             u64 m_bMoreResistantToDamage : 1; // 0x268 bit 18
             u64 m_nFlags268Pad19_20 : 2;
             u64 m_bSirenOrAlarm : 1;  // 0x268 bit 21
-            u64 m_nFlags268Pad22_63 : 42;
+            u64 m_nFlags268Pad22_28 : 7;
+            u64 m_bVehicleTouchingWater : 1; // 0x268 bit 29
+            u64 m_nFlags268Pad30_63 : 34;
         };
     };
     u8 m_nUnk270;                   // 0x270
@@ -415,6 +418,7 @@ public:
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+    CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");
     inline void BlowUpCar(CEntity* culprit) {
         ((void (*)(CVehicle*, CEntity*))((void**)m_vtable)[0xA8 / 4])(this, culprit);
     }
