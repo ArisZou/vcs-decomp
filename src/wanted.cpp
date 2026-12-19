@@ -1,5 +1,7 @@
 #include "CWanted.h"
 #include "CPool.h"
+#include "CPed.h"
+#include "CAutomobile.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -7,38 +9,36 @@ extern "C" {
     extern s32 D_00489EEC;
     extern s32 D_004CD470;
     extern s32 D_004CD478;
-    extern CPool* D_00487A94;
-    extern CPool* D_00487A98;
 
     void FUN_003ab280(CWanted* wanted);
     s32 FUN_003ab2a8(CWanted* wanted, s32 type, s32 id, const CVectorPad* pos, s32 reported, s32 policeDoesntCare);
     void FUN_003ab388(CWanted* wanted);
     void FUN_003ab458(CWanted* wanted, s32 type, const CVectorPad* pos, s32 policeDoesntCare);
-    void FUN_0024a150(CVectorPad* out);
-    u8* FUN_0024a2d0(void);
-    void FUN_002190c0(u8* ped, s32 arg);
-    u32 FUN_00408058(void);
-    s32 FUN_00443bc8(u32 a, s32 b);
-    void FUN_00206568(u8* ped, s8 arg);
+    void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    void CPedSetLastPedState(CPed* ped, s32 state) __asm__("FUN_002190c0");
+    u32 GetRandomNumber(void) __asm__("FUN_00408058");
+    s32 GetRandomNumberInRange(u32 a, s32 b) __asm__("FUN_00443bc8");
+    bool CPedSetWanderPath(CPed* ped, s8 pathStateDest) __asm__("FUN_00206568");
 
     void FUN_003aa608(CWanted* wanted);
     void FUN_003aa730(CWanted* wanted);
-    void FUN_003aa760(CWanted* wanted);
+    void CWanted_Update(CWanted* wanted) __asm__("FUN_003aa760");
     void FUN_003aa918(CWanted* wanted);
     void FUN_003aaad8(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
     void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 policeDoesntCare);
-    void FUN_003aab80(CWanted* wanted, s32 level);
+    void CWanted_SetWantedLevel(CWanted* wanted, s32 level) __asm__("FUN_003aab80");
     void FUN_003aac38(CWanted* wanted, s32 level);
     void FUN_003aac80(CWanted* wanted, s32 level);
-    void FUN_003aace0(s32 level);
+    void CWanted_SetMaximumWantedLevel(s32 level) __asm__("FUN_003aace0");
     s32 FUN_003aada0(CWanted* wanted);
     s32 FUN_003aadb0(CWanted* wanted);
     s32 FUN_003aade8(CWanted* wanted);
     s32 FUN_003aae20(CWanted* wanted);
     s32 FUN_003aae58(CWanted* wanted);
     void FUN_003aaeb0(CWanted* wanted);
-    void FUN_003aaed8(CWanted* wanted);
-    s32 FUN_003aafb0(f32 radius, const CVectorPad* pos);
+    void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
+    s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) __asm__("FUN_003aafb0");
 }
 
 static inline f32 VecMag(f32 dx, f32 dy, f32 dz) {
@@ -73,13 +73,13 @@ void FUN_003aa608(CWanted* wanted) {
 }
 
 void FUN_003aa730(CWanted* wanted) {
-    FUN_003aaed8(wanted);
+    CWanted_ResetPolicePursuit(wanted);
     FUN_003aa608(wanted);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003aa760(CWanted* wanted) {
+void CWanted_Update(CWanted* wanted) {
     if (D_004CD104 > wanted->m_nLastTimeSuspended + 20000) {
         wanted->m_nMinChaos = 0;
         wanted->m_nMinWantedLevel = 0;
@@ -88,8 +88,8 @@ void FUN_003aa760(CWanted* wanted) {
     if (D_004CD104 - (u32)wanted->m_nLastUpdateTime > 1000) {
         if (wanted->m_nWantedLevel < 2) {
             CVectorPad pos;
-            FUN_0024a150(&pos);
-            if (!FUN_003aafb0(18.0f, &pos)) {
+            FindPlayerCoors(&pos);
+            if (!CWanted_WorkOutPolicePresence(18.0f, &pos)) {
                 s32 chaos = wanted->m_nChaos - 1;
                 wanted->m_nLastUpdateTime = D_004CD104;
                 wanted->m_nChaos = (chaos < 0) ? 0 : chaos;
@@ -212,7 +212,7 @@ void FUN_003aab08(CWanted* wanted, s32 type, const CVectorPad* pos, s32 id, s32 
 }
 
 #ifdef NON_MATCHING
-void FUN_003aab80(CWanted* wanted, s32 level) {
+void CWanted_SetWantedLevel(CWanted* wanted, s32 level) {
     if (level > D_00489EE8) {
         level = D_00489EE8;
     }
@@ -249,22 +249,22 @@ INCLUDE_ASM("asm/nonmatchings/wanted", FUN_003aab80);
 #endif
 
 void FUN_003aac38(CWanted* wanted, s32 level) {
-    FUN_003aace0(level);
-    FUN_003aab80(wanted, level);
+    CWanted_SetMaximumWantedLevel(level);
+    CWanted_SetWantedLevel(wanted, level);
     FUN_003aa918(wanted);
 }
 
 void FUN_003aac80(CWanted* wanted, s32 level) {
     if (wanted->m_nWantedLevel < wanted->m_nMinWantedLevel) {
-        FUN_003aab80(wanted, wanted->m_nMinWantedLevel);
+        CWanted_SetWantedLevel(wanted, wanted->m_nMinWantedLevel);
     }
     if (wanted->m_nWantedLevel < level) {
-        FUN_003aab80(wanted, level);
+        CWanted_SetWantedLevel(wanted, level);
     }
 }
 
 #ifdef NON_MATCHING
-void FUN_003aace0(s32 level) {
+void CWanted_SetMaximumWantedLevel(s32 level) {
     switch (level) {
     case 0:
         D_00489EE8 = 0;
@@ -342,23 +342,23 @@ void FUN_003aaeb0(CWanted* wanted) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003aaed8(CWanted* wanted) {
+void CWanted_ResetPolicePursuit(CWanted* wanted) {
     for (s32 i = 0; i < 10; i++) {
-        u8* cop = (u8*)wanted->m_pCops[i];
+        CPed* cop = wanted->m_pCops[i];
         if (cop != NULL) {
-            *(s32*)(cop + 0x908) = 0;
-            *(s32*)(cop + 0x8A4) = 0;
-            *(s32*)(cop + 0x280) = 0;
-            FUN_002190c0(cop, 0);
-            s32 obj = *(s32*)(cop + 0x8C4);
-            if (obj == 0x3A) {
+            cop->m_bIsInPursuit = 0;
+            cop->m_objective = 0;
+            cop->m_prevObjective = 0;
+            CPedSetLastPedState(cop, 0);
+            s32 pedState = cop->m_nPedState;
+            if (pedState == 0x3A) {
                 wanted->m_pCops[i] = NULL;
-            } else if (obj == 0x39) {
+            } else if (pedState == 0x39) {
                 wanted->m_pCops[i] = NULL;
             } else {
-                u32 rnd = FUN_00408058();
-                s32 r = FUN_00443bc8(rnd, 8);
-                FUN_00206568(cop, (s8)r);
+                u32 rnd = GetRandomNumber();
+                s32 path = GetRandomNumberInRange(rnd, 8);
+                CPedSetWanderPath(cop, (s8)path);
                 wanted->m_pCops[i] = NULL;
             }
         }
@@ -366,21 +366,19 @@ void FUN_003aaed8(CWanted* wanted) {
     wanted->m_CurrentCops = 0;
 }
 
-s32 FUN_003aafb0(f32 radius, const CVectorPad* pos) {
+s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) {
     s32 count = 0;
-    CPool* vehPool = D_00487A94;
-    for (s32 i = vehPool->m_nSize - 1; i >= 0; i--) {
-        u8* veh = NULL;
-        if (i >= 0 && i < vehPool->m_nSize && (vehPool->m_byteMap[i] & 0x80) == 0) {
-            veh = (u8*)vehPool->m_pSlots + i * 0xD20;
-        }
-        if (veh != NULL) {
-            s16 model = *(s16*)(veh + 0x56);
+
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->m_nSize - 1; i >= 0; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i);
+        if (ped != NULL) {
+            s16 model = ped->m_nModelIndex;
             if (model == 8 || model == 9 || model == 10 || model == 11 ||
                 model == 0x75 || model == 0x76 || model == 0x77) {
-                f32 dx = pos->x - *(f32*)(veh + 0x30);
-                f32 dy = pos->y - *(f32*)(veh + 0x34);
-                f32 dz = pos->z - *(f32*)(veh + 0x38);
+                f32 dx = pos->x - ped->GetPosition().x;
+                f32 dy = pos->y - ped->GetPosition().y;
+                f32 dz = pos->z - ped->GetPosition().z;
                 if (VecMag(dx, dy, dz) < radius) {
                     count++;
                 }
@@ -388,24 +386,19 @@ s32 FUN_003aafb0(f32 radius, const CVectorPad* pos) {
         }
     }
 
-    CPool* pedPool = D_00487A98;
-    for (s32 i = pedPool->m_nSize - 1; i >= 0; i--) {
-        u8* ped = NULL;
-        if (i >= 0 && i < pedPool->m_nSize && (pedPool->m_byteMap[i] & 0x80) == 0) {
-            ped = (u8*)pedPool->m_pSlots + i * 0x8C0;
-        }
-        if (ped != NULL) {
-            if ((*(u64*)(ped + 0x260) & 0x10000000000ULL) != 0 ||
-                *(s16*)(ped + 0x56) == 0x105 ||
-                *(s16*)(ped + 0x56) == 0xDB ||
-                *(s16*)(ped + 0x56) == 0xCF ||
-                *(s16*)(ped + 0x56) == 0xEA) {
-                if (ped != FUN_0024a2d0()) {
-                    u32 state = (*(u64*)(ped + 0x48) >> 4) & 0x1F;
-                    if (state != 4 && state != 5) {
-                        f32 dx = pos->x - *(f32*)(ped + 0x30);
-                        f32 dy = pos->y - *(f32*)(ped + 0x34);
-                        f32 dz = pos->z - *(f32*)(ped + 0x38);
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->m_nSize - 1; i >= 0; i--) {
+        CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
+        if (vehicle != NULL) {
+            s16 model = vehicle->m_nModelIndex;
+            if (vehicle->m_bIsLawEnforcer ||
+                model == 0x105 || model == 0xDB || model == 0xCF || model == 0xEA) {
+                if (vehicle != FindPlayerVehicle()) {
+                    u32 status = vehicle->m_nEntityStatus;
+                    if (status != STATUS_ABANDONED && status != STATUS_WRECKED) {
+                        f32 dx = pos->x - vehicle->GetPosition().x;
+                        f32 dy = pos->y - vehicle->GetPosition().y;
+                        f32 dz = pos->z - vehicle->GetPosition().z;
                         if (VecMag(dx, dy, dz) < radius) {
                             count++;
                         }

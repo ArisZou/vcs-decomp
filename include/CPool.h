@@ -17,6 +17,12 @@ struct CPool {
         return (T*)((u8*)m_pSlots + i * sizeof(T));
     }
 
+    template <class T> T* GetSlot(s32 i, s32 stride) {
+        if (i < 0 || i >= m_nSize || (m_byteMap[i] & 0x80))
+            return NULL;
+        return (T*)((u8*)m_pSlots + i * stride);
+    }
+
     inline void* GetSlotRaw(s32 i, s32 stride) const {
         if (i < 0 || i >= m_nSize || (m_byteMap[i] & 0x80))
             return NULL;

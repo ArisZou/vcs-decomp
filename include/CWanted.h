@@ -4,6 +4,8 @@
 #include "common.h"
 #include "CVector.h"
 
+class CPed;
+
 enum eCrimeType {
     CRIME_NONE = 0,
     CRIME_POSSESSION_GUN = 1,
@@ -61,7 +63,7 @@ struct CWanted {
     u32 m_pad28;
     u32 m_pad2C;
     CCrimeBeingQd m_aCrimes[16];
-    void* m_pCops[10];
+    CPed* m_pCops[10];
 
     void ClearQdCrimes();
     bool AddCrimeToQ(eCrimeType type, s32 id, const CVectorPad& pos, bool reported, bool policeDoesntCare);

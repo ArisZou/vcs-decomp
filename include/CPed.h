@@ -305,7 +305,10 @@ public:
     u8 m_pad8F8[8];             // 0x8F8..0x8FF
     s32 m_nUnk900;              // 0x900..0x903
     f32 m_fUnk904;              // 0x904..0x907
-    s32 m_nUnk908;              // 0x908..0x90B
+    union {
+        s32 m_nUnk908;          // 0x908..0x90B
+        s32 m_bIsInPursuit;     // 0x908 (CCopPed pursuit flag)
+    };
     s32 m_nUnk90C;              // 0x90C..0x90F
     s32 m_nUnk910;              // 0x910..0x913
     s32 m_nUnk914;              // 0x914..0x917
