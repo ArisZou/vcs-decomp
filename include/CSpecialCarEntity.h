@@ -27,6 +27,11 @@ struct CSpecialCarAttachment {
     void** m_vtable;                 // 0x84
     u8 m_pad88[0x10];                // 0x88..0x97
     CEntity* m_pUnk98;               // 0x98
+
+    inline s32 IsType(void* typeInfo) {
+        typedef s32 (*IsTypeFn)(CSpecialCarAttachment*, void*);
+        return ((IsTypeFn)m_vtable[0x0C / 4])(this, typeInfo);
+    }
 };
 
 struct CSpecialCarAttachmentData {

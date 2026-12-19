@@ -17,6 +17,7 @@
 #include "CParticleObject.h"
 #include "CCoronas.h"
 #include "CPointLights.h"
+#include "CSpecialCarEntity.h"
 
 extern "C" {
     void FUN_003e5ff8(void* self, u8 createdBy);
@@ -1406,11 +1407,22 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136868);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
-    f32 damageMultiplier = 0.333f;
+    const f32 IMPACT_DAMAGE_MULTIPLIER = 0.333f;
+    const s16 MODEL_RC_RAIDER = -0x3cc;
+    const s16 MODEL_RC_GOBLIN = -0x3cb;
+    const s16 MODEL_DODO = -0x3b6;
+    const s16 MODEL_SECURICA = -0x3be;
+    const s16 MODEL_BFINJECT = -0x3c7;
+    const s16 MODEL_TRAIN = -0x3ab;
+    const s32 WEAPONTYPE_RAMMEDBYCAR = 0x2a;
+    const s32 SOUND_CAR_LIGHT_BREAK = 0x13;
+    const s32 SOUND_PED_CRASH = 0x8f;
+
+    f32 damageMultiplier = IMPACT_DAMAGE_MULTIPLIER;
 
     if (impulse == 0.0f) {
         impulse = m_fDamageImpulse;
-        damagedPiece = (u16)m_nDamagePieceType;
+        damagedPiece = static_cast<u16>(m_nDamagePieceType);
         damageMultiplier = 1.0f;
     }
 
@@ -1424,16 +1436,17 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         return;
     }
 
-    if (m_pDamageEntity != NULL && m_pDamageEntity->IsPed() &&
-        ((CPed*)m_pDamageEntity)->bIsStanding) {
-        CPed* ped = (CPed*)m_pDamageEntity;
-        f32 speed = ped->m_vecAnimMoveDelta.y * DotProduct(ped->GetForward(), DamageNormal());
-        if (speed < 0.0f) {
-            impulse = MaxF(impulse + speed * ped->m_fMass, 0.0f);
+    if (m_pDamageEntity != NULL && m_pDamageEntity->IsPed()) {
+        CPed* damagePed = static_cast<CPed*>(m_pDamageEntity);
+        if (damagePed->bIsStanding) {
+            f32 speed = damagePed->m_vecAnimMoveDelta.y * DotProduct(damagePed->GetForward(), DamageNormal());
+            if (speed < 0.0f) {
+                impulse = MaxF(impulse + speed * damagePed->m_fMass, 0.0f);
+            }
         }
     }
 
-    if (GetUp().z < 0.0f && this != (CAutomobile*)FUN_0024a2d0()) {
+    if (GetUp().z < 0.0f && this != FUN_0024a2d0()) {
         if (m_bNotDamagedUpsideDown || m_bIsInWater) {
             return;
         }
@@ -1442,11 +1455,12 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         }
     }
 
-    f32 minImpulse = ((u16)(m_nModelIndex + 0x3cc) < 2) ? 1.0f : 25.0f;
+    bool isRcVehicle = m_nModelIndex == MODEL_RC_RAIDER || m_nModelIndex == MODEL_RC_GOBLIN;
+    f32 minImpulse = isRcVehicle ? 1.0f : 25.0f;
     if (impulse > minImpulse && m_nEntityStatus != STATUS_WRECKED) {
         if (m_bIsLawEnforcer &&
             FUN_0024a2d0() != NULL &&
-            (CEntity*)FUN_0024a2d0() == m_pDamageEntity &&
+            FUN_0024a2d0() == m_pDamageEntity &&
             m_nEntityStatus != STATUS_ABANDONED &&
             FUN_0024a2d0()->m_vecFrictionMoveSpeed.Magnitude() >= m_vecFrictionMoveSpeed.Magnitude() &&
             FUN_0024a2d0()->m_vecFrictionMoveSpeed.Magnitude() > 0.1f) {
@@ -1454,28 +1468,27 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         }
 
         if (m_nEntityStatus == STATUS_PLAYER && impulse > 50.0f) {
-            u8 freq = (u8)(s32)MinF(0.4f * impulse * 2000.0f / m_fMass + 100.0f, 250.0f);
-            FUN_00283908(CPad::GetPad(0), (s16)(40000 / freq), freq);
+            u8 freq = static_cast<u8>(static_cast<s32>(
+                MinF(0.4f * impulse * 2000.0f / m_fMass + 100.0f, 250.0f)));
+            CPad::GetPad(0)->StartShake(static_cast<s16>(40000 / freq), freq);
         }
 
         if (m_nEntityStatus != STATUS_PLAYER && m_bOnlyDamagedByPlayer) {
             if (m_pDamageEntity != FUN_0024a430() &&
-                m_pDamageEntity != (CEntity*)FUN_0024a2d0()) {
+                m_pDamageEntity != FUN_0024a2d0()) {
                 return;
             }
         }
 
         if (m_pDamageEntity != NULL && m_pDamageEntity->IsVehicle()) {
-            m_nLastWeaponDamaged = 0x2a;
+            m_nLastWeaponDamaged = WEAPONTYPE_RAMMEDBYCAR;
             m_pLastDamageEntity = m_pDamageEntity;
-        } else if (m_pDamageEntity != NULL && (m_pDamageEntity->m_nFlags & 0xE) == 0xE) {
-            u32* objInfo = *(u32**)((u8*)m_pDamageEntity + 0x160);
-            if (objInfo != NULL) {
-                typedef s32 (*VFn)(u32*, void*);
-                if (((VFn)((void**)objInfo[0x84 / 4])[0x0C / 4])(objInfo, (void*)func_00470C20) != 0) {
-                    m_nLastWeaponDamaged = 0x2a;
-                    m_pLastDamageEntity = m_pDamageEntity;
-                }
+        } else if (m_pDamageEntity != NULL && m_pDamageEntity->IsSpecialEntity()) {
+            CSpecialCarEntity* specialEntity = static_cast<CSpecialCarEntity*>(m_pDamageEntity);
+            CSpecialCarAttachment* attachment = specialEntity->m_pAttachedEntity;
+            if (attachment != NULL && attachment->IsType(func_00470C20) != 0) {
+                m_nLastWeaponDamaged = WEAPONTYPE_RAMMEDBYCAR;
+                m_pLastDamageEntity = m_pDamageEntity;
             }
         }
 
@@ -1497,7 +1510,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
 
         if (GetUp().z > 0.0f || m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
             f32 impulseMult = m_bMoreResistantToDamage ? 0.1875f : 1.5f;
-            tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+            tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
             f32 collisionDamageMult = handling->m_fCollisionDamageMultiplier;
 
             switch (damagedPiece) {
@@ -1512,7 +1525,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
             case CAR_PIECE_BONNET:
                     GetComponentWorldPosition(CAR_BONNET, pos);
                     FUN_00136868(impulse * damageMultiplier, this, &pos);
-                    if (m_nModelIndex != -0x3b6 &&
+                    if (m_nModelIndex != MODEL_DODO &&
                         m_damageManager.ApplyDamage(COMPONENT_DOOR_BONNET, impulse * impulseMult, collisionDamageMult)) {
                         FUN_00137ff8(this, CAR_BONNET, DOOR_BONNET, false);
                     }
@@ -1608,48 +1621,48 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
 
             case CAR_PIECE_WINDSCREEN:
                 if (m_damageManager.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse * impulseMult, collisionDamageMult)) {
-                    u8 oldStatus = (u8)m_damageManager.GetPanelStatus(VEHPANEL_WINDSCREEN);
+                    u8 oldStatus = static_cast<u8>(m_damageManager.GetPanelStatus(VEHPANEL_WINDSCREEN));
                     FUN_00137ee0(this, CAR_WINDSCREEN, VEHPANEL_WINDSCREEN, false);
-                    if (oldStatus != (u8)m_damageManager.GetPanelStatus(VEHPANEL_WINDSCREEN)) {
+                    if (oldStatus != static_cast<u8>(m_damageManager.GetPanelStatus(VEHPANEL_WINDSCREEN))) {
                     }
                 }
                 break;
             }
         }
 
-        tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+        tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
         f32 damage = (impulse - minImpulse) * handling->m_fCollisionDamageMultiplier * 0.6f * damageMultiplier;
 
-        if (m_nModelIndex == -0x3be && m_pDamageEntity != NULL &&
+        if (m_nModelIndex == MODEL_SECURICA && m_pDamageEntity != NULL &&
             m_pDamageEntity->m_nEntityStatus == STATUS_PLAYER) {
             damage *= 7.0f;
         }
 
-        if ((u16)(m_nModelIndex + 0x3cc) < 2) {
+        if (isRcVehicle) {
             damage *= 30.0f;
         }
 
         if (damage > 0.0f) {
             if (damage > 5.0f &&
                 m_pDriver != NULL &&
-                m_pDamageEntity != NULL && m_pDamageEntity->IsVehicle() &&
-                (this != (CAutomobile*)FUN_0024a2d0() ||
-                 ((CVehicle*)m_pDamageEntity)->m_nVehicleCreatedBy != 2) &&
-                ((CVehicle*)m_pDamageEntity)->m_pDriver != NULL) {
-                if (GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR) {
-                    FUN_00174a90(m_pDriver, 0x8f);
-                } else {
-                    FUN_00174a90(m_pDriver, 0x8f);
+                m_pDamageEntity != NULL && m_pDamageEntity->IsVehicle()) {
+                CVehicle* damageVehicle = static_cast<CVehicle*>(m_pDamageEntity);
+                if ((this != FUN_0024a2d0() || damageVehicle->m_nVehicleCreatedBy != 2) &&
+                    damageVehicle->m_pDriver != NULL) {
+                    if (GetVehicleAppearance() == VEHICLE_APPEARANCE_CAR) {
+                        FUN_00174a90(m_pDriver, SOUND_PED_CRASH);
+                    } else {
+                        FUN_00174a90(m_pDriver, SOUND_PED_CRASH);
+                    }
                 }
             }
 
-            s16 oldHealth = (s16)m_fHealth;
-            if (this == (CAutomobile*)FUN_0024a2d0()) {
+            s16 oldHealth = static_cast<s16>(m_fHealth);
+            if (this == FUN_0024a2d0()) {
                 m_fHealth -= damage * (m_bTakeLessDamage ? 0.16666667f : 0.5f);
             } else if (m_bTakeLessDamage) {
                 m_fHealth -= damage * 0.083333336f;
-            } else if (m_pDamageEntity != NULL &&
-                       (CEntity*)FUN_0024a2d0() == m_pDamageEntity) {
+            } else if (m_pDamageEntity != NULL && FUN_0024a2d0() == m_pDamageEntity) {
                 m_fHealth -= damage * 0.6666667f;
             } else {
                 m_fHealth -= damage * 0.25f;
@@ -1662,7 +1675,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         for (s32 i = 0; i < 4; i++) {
             if (oldLightStatus[i] != LIGHT_STATUS_BROKEN &&
                 m_damageManager.GetLightStatus(i) == LIGHT_STATUS_BROKEN) {
-                FUN_002fa458(D_00520D60, m_audioEntityId, 0x13, (f32)i, 1.0f);
+                FUN_002fa458(D_00520D60, m_audioEntityId, SOUND_CAR_LIGHT_BREAK, static_cast<f32>(i), 1.0f);
                 break;
             }
         }
@@ -1677,7 +1690,7 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
                 FUN_0036d480(m_pSetOnFireEntity, &m_pSetOnFireEntity);
             }
         }
-    } else if (m_nModelIndex == -0x3c7) {
+    } else if (m_nModelIndex == MODEL_BFINJECT) {
         if (m_fHealth < 400.0f) {
             m_damageManager.SetEngineStatus(ENGINE_STATUS_SMOKE);
         } else if (m_fHealth < 600.0f) {
@@ -1685,22 +1698,22 @@ void CAutomobile::VehicleDamage(f32 impulse, u16 damagedPiece) {
         }
     }
 
-    if (m_pDriver != NULL &&
-        FUN_0020c310(m_pDriver) != 0 &&
-        ((CPed*)m_pDriver)->GetPosition().z < 0.0f) {
-        for (s32 i = 0; i < PHYSICAL_MAX_COLLISIONRECORDS; i++) {
-            CEntity* ent = m_aCollisionRecords[i];
-            if (ent != NULL && ent->IsVehicle() && ent->m_nModelIndex == -0x3ab) {
-                CVectorPad zero(0.0f, 0.0f, 0.0f);
-                if (((CPhysical*)ent)->GetSpeed(zero).MagnitudeSqr() > D_00481A04) {
-                    CPed* ped = FUN_00151df0(this, 0x2a, 10, (CPed*)m_pDriver);
-                    if (ped != NULL) {
-                        FUN_00215190(ped);
-                        FUN_0020a3b8(4.0f, 0.0f, ped, 0x10, 0);
+    if (m_pDriver != NULL) {
+        CPed* driver = static_cast<CPed*>(m_pDriver);
+        if (driver->IsPlayer() != 0 && driver->GetPosition().z < 0.0f) {
+            for (s32 i = 0; i < PHYSICAL_MAX_COLLISIONRECORDS; i++) {
+                CEntity* ent = m_aCollisionRecords[i];
+                if (ent != NULL && ent->IsVehicle() && ent->m_nModelIndex == MODEL_TRAIN) {
+                    CVectorPad zero(0.0f, 0.0f, 0.0f);
+                    if (static_cast<CPhysical*>(ent)->GetSpeed(zero).MagnitudeSqr() > D_00481A04) {
+                        CPed* ped = FUN_00151df0(this, WEAPONTYPE_RAMMEDBYCAR, CAR_DOOR_LF, driver);
+                        if (ped != NULL) {
+                            FUN_00215190(ped);
+                            FUN_0020a3b8(4.0f, 0.0f, ped, 0x10, 0);
+                        }
+                        static_cast<CVehicle*>(this)->BlowUpCar(ent);
+                        return;
                     }
-                    typedef void (*BlowUpFn)(CAutomobile*, CEntity*, s32);
-                    ((BlowUpFn)((void**)m_vtable)[0xA8 / 4])(this, ent, 0);
-                    return;
                 }
             }
         }
