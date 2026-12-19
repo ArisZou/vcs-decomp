@@ -606,7 +606,8 @@ public:
     f32 m_fFPSMoveHeading;      // 0xCAC..0xCAF
     f32 m_fMaxVerticalCamAngle; // 0xCB0
     f32 m_fMinVerticalCamAngle; // 0xCB4
-    u8 m_padCB8[0x10];          // 0xCB8..0xCC7
+    u8 m_padCB8[0x0C];          // 0xCB8..0xCC3
+    u32 m_nPadDownPressedInMilliseconds; // 0xCC4..0xCC7 (CPlayerPed)
     union {
         u64 m_nPlayerFlagsCC8;  // 0xCC8..0xCCF
         struct {
