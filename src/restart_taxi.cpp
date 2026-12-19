@@ -9,6 +9,8 @@
 #include "CPlayerInfo.h"
 #include "CHud.h"
 #include "CModelInfo.h"
+#include "CCutsceneMgr.h"
+#include "waypoints.h"
 
 static inline f32 sqrtf_ee(f32 x) {
     f32 r;
@@ -148,7 +150,7 @@ extern "C" {
 
     extern s32 D_0048A974;
     extern s32 D_0048A96C;
-    extern void* D_0048F548;
+    extern CRadar* D_0048F548;
     extern void* D_00487A98;
 
     void FUN_0045cfb8(void*, s32, s32);
@@ -250,6 +252,10 @@ extern "C" {
     void TextObj_SetOption(UnkTextObj*, u8) __asm__("FUN_0024c0d0");
     void TextObj_SetStyle(UnkTextObj*, u8) __asm__("FUN_0024c198");
     void TextObj_SetWidth(UnkTextObj*, s32) __asm__("FUN_0024c260");
+    void TextObj_NoOp(void) __asm__("FUN_0024c328");
+    void TextObj_SetIntValue(UnkTextObj*, s32) __asm__("FUN_0024c338");
+    void CGameLogic_Update(void) __asm__("FUN_0024c428");
+    void CGameLogic_RestorePlayerAfterRespawn(CPed*, CVectorPad, f32) __asm__("FUN_0024cf50");
     void FUN_0038e350(void*);
     void* FUN_002bc730(void*, s32);
     void FUN_0038f5c0(void*, PackedKey4, void*);
@@ -327,7 +333,7 @@ extern "C" {
     void FUN_00300818(void*, void*, u16, s32);
     s32 FUN_0020c320(void*);
     void FUN_00307550(void*, CPed*);
-    extern u8* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
     void FUN_00472cf8(void);
     void FUN_0024d7d8(void);
     extern s32 D_0048A650;
@@ -347,7 +353,6 @@ extern "C" {
     void FUN_0024d5b8(s32);
     extern f32 D_0048A968;
     void FUN_0036c4e8(s32);
-    void FUN_0024cf50(CPed*, CVectorPad, f32);
     void FUN_00378dd8(void*);
     extern void* D_0048F050;
     void FUN_0046ffb8(void);
@@ -1033,18 +1038,19 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c2c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0024c328(void) {
+void TextObj_NoOp(void) {
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024c328);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0024c338(UnkTextObj* self, s32 val) {
+void TextObj_SetIntValue(UnkTextObj* self, s32 val) {
     UnkTextData* data = self->m_pData;
     if (data == NULL) {
         u8 out;
-        self->m_pData = (UnkTextData*)FUN_0038e9f8(self, *(PackedKey4*)self->key, &out);
+        self->m_pData = static_cast<UnkTextData*>(
+            FUN_0038e9f8(self, *reinterpret_cast<PackedKey4*>(self->key), &out));
         self->field_04 = out;
         data = self->m_pData;
     }
@@ -1097,11 +1103,11 @@ static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_0024c428(void) {
+void CGameLogic_Update(void) {
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x20) != 0) {
+    if (D_0048F820->m_bLoaded != 0) {
         return;
     }
     FUN_0024d7d8();
@@ -1109,7 +1115,7 @@ void FUN_0024c428(void) {
         return;
     }
 
-    CPlayerInfo* pPlayerInfo = (CPlayerInfo*)&D_004E4910[D_004CD128];
+    CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(&D_004E4910[D_004CD128]);
     CVectorPad vecRestartPos;
     f32 fRestartFloat;
 
@@ -1155,12 +1161,12 @@ void FUN_0024c428(void) {
             if (D_0048F548 == NULL) {
                 FUN_00471a48();
             }
-            CVectorPad overridePos = *(CVectorPad*)((u8*)D_0048F548 + 0x1AF0);
+            CVectorPad overridePos = D_0048F548->m_vecRadarOrigin;
             if (overridePos.x != 0.0f || overridePos.y != 0.0f || overridePos.z != 0.0f) {
                 if (D_0048F548 == NULL) {
                     FUN_00471a48();
                 }
-                CVectorPad pos2 = *(CVectorPad*)((u8*)D_0048F548 + 0x1AF0);
+                CVectorPad pos2 = D_0048F548->m_vecRadarOrigin;
                 FUN_00370fb0(&pos2, &vecRestartPos, &fRestartFloat);
             } else {
                 FUN_00370fb0(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
@@ -1172,7 +1178,7 @@ void FUN_0024c428(void) {
             GetHud()->m_nUnk2C24 = 0;
             D_0048A968 = 1.0f;
             FUN_0036c4e8(1);
-            FUN_0024cf50(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
+            CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00378dd8(D_006F44D0);
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
@@ -1274,7 +1280,7 @@ void FUN_0024c428(void) {
             D_004CD3B8 = 0;
             D_004CD3B9 = 0;
             FUN_0024d5b8(720);
-            FUN_0024cf50(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
+            CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00200440(pPlayerInfo->m_pPed);
             FUN_0024e220();
             FUN_00378dd8(D_006F44D0);
@@ -1319,7 +1325,7 @@ void FUN_0024c428(void) {
             FUN_00371370(&pPlayerInfo->m_pPed->m_matrix.pos, &vecRestartPos, &fRestartFloat);
             D_004CD3B8 = 0;
             D_004CD3B9 = 0;
-            FUN_0024cf50(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
+            CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_0024e210();
             FUN_00378dd8(D_006F44D0);
             if (D_0048F050 == NULL) {
@@ -1358,7 +1364,7 @@ void FUN_0024cee8(void* pos) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_0024cf50(CPed* pPlayerPed, CVectorPad pos, f32 angle) {
+void CGameLogic_RestorePlayerAfterRespawn(CPed* pPlayerPed, CVectorPad pos, f32 angle) {
     FUN_0024d728();
     pPlayerPed->m_nDrunkenness = 0;
     pPlayerPed->m_nFlags |= 0x80000ULL;
@@ -1384,10 +1390,10 @@ void FUN_0024cf50(CPed* pPlayerPed, CVectorPad pos, f32 angle) {
     }
     FUN_002195d8(pPlayerPed, 0);
     FUN_00219418(pPlayerPed, 0);
-    FUN_003aa730((u8*)pPlayerPed + 0x900);
+    FUN_003aa730(pPlayerPed->GetWanted());
     FUN_001eff60(pPlayerPed);
-    CPlayerInfo* pPlayerInfo = (CPlayerInfo*)FUN_00237fb0(pPlayerPed);
-    FUN_0024a940(pPlayerInfo, 0);
+    CPlayerInfo* pPlayerInfo = reinterpret_cast<CPlayerInfo*>(FUN_00237fb0(pPlayerPed));
+    pPlayerInfo->MakePlayerSafe(false);
     pPlayerPed->m_fHealth = (f32)pPlayerInfo->m_nMaxHealth;
     pPlayerPed->m_nFlags &= ~0x100000000ULL;
     FUN_0023a320(pPlayerPed, 0);
