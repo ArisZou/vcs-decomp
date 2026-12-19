@@ -196,6 +196,7 @@ extern "C" {
     void FUN_001e9040(s32 a, s32 b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i);
     void FUN_0040e1d0(f32 a, f32 b, f32 c, s32 d, s32 e, void* f, void* g, s32 h, s32 i);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 unk);
+    s32 CWaterLevel_GetWaterLevel(f32 x, f32 y, f32 z, f32* outWaterLevel, s32 checkWaves) __asm__("FUN_0026ee50");
     void FUN_00154c38(s32 type, void* pos, s32 unk);
     u32 FUN_001fbbf0(void* ped, void* dir);
     s32 FUN_002190c8(void* ped);
@@ -232,7 +233,7 @@ extern "C" {
     void FUN_002c0ec0(CWeapon* weap);
     s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) __asm__("FUN_002c0f98");
     void FUN_002c1b18(void* ped);
-    s32 FUN_002c3ce8(CWeapon* weap, CVector* p1, CVector* p2, u8* colPoint, s32 checkBetter);
+    s32 CWeapon_CheckWaterHit(CWeapon* weap, const CVector* start, const CVector* end, CColPoint* colPoint, s32 checkBetter) __asm__("FUN_002c3ce8");
     void FUN_002c5320(s32 wt, CVector* p1, CVector* p2, u16 count, void* ent, void* vel2d, s32 a, s32 b);
     void FUN_002c5aa8(void);
     void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir);
@@ -1089,38 +1090,38 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c1d80);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002c3ce8(CWeapon* weap, CVector* p1, CVector* p2, u8* colPoint, s32 checkBetter) {
-    if (p2->z <= 6.2f) {
-        if (checkBetter != 0 && *(f32*)(colPoint + 8) > 6.2f) {
+s32 CWeapon_CheckWaterHit(CWeapon* weap, const CVector* start, const CVector* end, CColPoint* colPoint, s32 checkBetter) {
+    if (end->z <= 6.2f) {
+        if (checkBetter != 0 && colPoint->m_vecPosition.z > 6.2f) {
             return 0;
         }
-        if (p1->z > 6.2f) {
+        if (start->z > 6.2f) {
             CVectorPad diff;
-            diff.x = p2->x - p1->x;
-            diff.y = p2->y - p1->y;
-            diff.z = p2->z - p1->z;
-            f32 t = (6.2f - p1->z) / diff.z;
+            diff.x = end->x - start->x;
+            diff.y = end->y - start->y;
+            diff.z = end->z - start->z;
+            f32 t = (6.2f - start->z) / diff.z;
             CVectorPad step;
             step.x = t * diff.x;
             step.y = t * diff.y;
             step.z = t * diff.z;
             CVectorPad hit;
-            hit.x = p1->x + step.x;
-            hit.y = p1->y + step.y;
-            hit.z = p1->z + step.z;
-            if (FUN_0026ee50(hit.x, hit.y, hit.z, &step.z, 1) == 0) {
+            hit.x = start->x + step.x;
+            hit.y = start->y + step.y;
+            hit.z = start->z + step.z;
+            if (CWaterLevel_GetWaterLevel(hit.x, hit.y, hit.z, &step.z, 1) == 0) {
                 return 0;
             }
-            if (checkBetter != 0 && step.z <= *(f32*)(colPoint + 8)) {
+            if (checkBetter != 0 && step.z <= colPoint->m_vecPosition.z) {
                 return 0;
             }
             step.x = hit.x;
             step.y = hit.y;
-            *(CVectorPad*)colPoint = step;
-            colPoint[0x32] = 0x13;
-            colPoint[0x33] = 0;
-            colPoint[0x30] = 0;
-            colPoint[0x31] = 0;
+            colPoint->m_vecPosition = step;
+            colPoint->m_nSurfaceTypeB = SURFACE_WATER;
+            colPoint->m_nPieceTypeB = 0;
+            colPoint->m_nSurfaceTypeA = 0;
+            colPoint->m_nPieceTypeA = 0;
             return 1;
         }
     }
@@ -1249,7 +1250,7 @@ s32 FUN_002c3e48(CWeapon* weap, void* ent, CVectorPad* pos, void* veh, CVectorPa
             D_004CD2D2 = 1;
             s32 hit = FUN_002d0870(&start, &end, colPoint, &hitEnt, weap->m_eWeaponType, (s32)ent, 1, 1, 1, 1, 1, 0, 1, 1);
             if (hit != 0) FUN_002d0350((void**)&hitEnt, colPoint, (CVector*)&start, (CVector*)&end);
-            waterHit = FUN_002c3ce8(weap, (CVector*)&start, (CVector*)&end, colPoint, hit != 0);
+            waterHit = CWeapon_CheckWaterHit(weap, (CVector*)&start, (CVector*)&end, (CColPoint*)colPoint, hit != 0);
             D_004CD2D2 = 0;
             D_004CD180 = 0;
             D_004CD2D3 = 0;
@@ -2696,7 +2697,7 @@ s32 FUN_002cb1d0(CWeapon* weap, void* ent) {
     if (hit != 0) {
         FUN_002d0350(&hitEnt, colPoint, (CVector*)&p1, (CVector*)&p2);
     }
-    s32 waterHit = FUN_002c3ce8(weap, (CVector*)&p1, (CVector*)&p2, colPoint, hit != 0);
+    s32 waterHit = CWeapon_CheckWaterHit(weap, (CVector*)&p1, (CVector*)&p2, (CColPoint*)colPoint, hit != 0);
     D_004CD180 = 0;
     D_004CD2D3 = 0;
     D_004CD2D2 = 0;
