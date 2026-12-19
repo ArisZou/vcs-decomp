@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CPathFind.h"
 #include "CCamera.h"
+#include "CAutomobile.h"
 
 static inline f32 sqrtf(f32 x) {
     f32 res;
@@ -32,7 +33,12 @@ f32 FindNodeOrientationForCarPlacement(CPathFind* paths, s32 nodeIdx) __asm__("F
 void GetCarPathLinkNodes(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info) __asm__("FUN_0026a2b0");
 void SwitchOffNodeAndNeighbours(CPathFind* paths, s32 nodeIdx, u32 disable) __asm__("FUN_0026ab80");
 void SwitchRoadsInAngledArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2, f32 width, CPathFind* paths, u8 type, u8 mode) __asm__("FUN_0026a6e0");
-void FUN_0026ae20(CPathFind* paths, s32 nodeIdx);
+void MarkRoadsBetweenLevelsNodeAndNeighbours(CPathFind* paths, s32 nodeIdx) __asm__("FUN_0026ae20");
+void MarkRoadsBetweenLevelsInArea(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths) __asm__("FUN_0026ac98");
+bool TestForPedTrafficLight(CPathFind* paths, CPathNode* node1, CPathNode* node2) __asm__("FUN_0026af18");
+s32 HasCarStoppedBecauseOfLight(CVehicle* veh) __asm__("FUN_0026af98");
+bool TestCrossesRoad(CPathFind* paths, CPathNode* node1, CPathNode* node2) __asm__("FUN_0026b180");
+CVectorPad FindNodeCoorsForScript(CPathFind* paths, s32 nodeIdx) __asm__("FUN_0026b200");
 void FUN_002bf1a8(f32* rect);
 s32 FUN_002b3ba0(CVectorPad* pos);
 f32 FUN_0044a0e0(f32 x);
@@ -1038,7 +1044,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ab80);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026ac98(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths) {
+void MarkRoadsBetweenLevelsInArea(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* paths) {
     for (s32 i = 0; i < paths->m_numCarPathNodes; i++) {
         CVectorPad pos;
         pos.x = paths->m_pathNodes[i].GetX();
@@ -1046,7 +1052,7 @@ void FUN_0026ac98(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, CPathFind* pat
         pos.z = paths->m_pathNodes[i].GetZ();
         if (x1 <= pos.x && pos.x <= x2 && y1 <= pos.y && pos.y <= y2 && z1 <= pos.z && pos.z <= z2) {
             if ((paths->m_pathNodes[i].m_flags & 0x40) == 0) {
-                FUN_0026ae20(paths, i);
+                MarkRoadsBetweenLevelsNodeAndNeighbours(paths, i);
             }
         }
     }
@@ -1056,14 +1062,14 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ac98);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026ae20(CPathFind* paths, s32 nodeIdx) {
+void MarkRoadsBetweenLevelsNodeAndNeighbours(CPathFind* paths, s32 nodeIdx) {
     paths->m_pathNodes[nodeIdx].m_flags |= 0x40;
     if (paths->m_pathNodes[nodeIdx].NumLinks() < 3) {
         for (s32 i = 0; i < (s32)paths->m_pathNodes[nodeIdx].NumLinks(); i++) {
             u32 nextIdx = paths->m_connections[paths->m_pathNodes[nodeIdx].m_firstLink + i] & 0x3FFF;
             u16 flags = paths->m_pathNodes[nextIdx].m_flags;
             if ((flags & 0x40) == 0 && (flags & 0xF) < 3) {
-                FUN_0026ae20(paths, nextIdx);
+                MarkRoadsBetweenLevelsNodeAndNeighbours(paths, nextIdx);
             }
         }
     }
@@ -1073,7 +1079,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026ae20);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_0026af18(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
+bool TestForPedTrafficLight(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
     s32 numLinks = node1->NumLinks();
     if (numLinks == 0) {
         return false;
@@ -1093,16 +1099,16 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026af18);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0026af98(u8* veh) {
-    u32 type = ((u32)*(u64*)(veh + 0x48) >> 4) & 0x1F;
-    if (type != 2 && type != 3) {
+s32 HasCarStoppedBecauseOfLight(CVehicle* veh) {
+    u32 status = veh->m_nEntityStatus;
+    if (status != STATUS_SIMPLE && status != STATUS_PHYSICS) {
         return 0;
     }
-    s16 curNode = *(s16*)(veh + 0x1A6);
+    s16 curNode = veh->AutoPilot.m_aPathNodeInfo[1].m_nAttachedNode;
     if (curNode == 0) {
         return 0;
     }
-    s16 nextNode = *(s16*)(veh + 0x1AC);
+    s16 nextNode = veh->AutoPilot.m_aPathNodeInfo[2].m_nAttachedNode;
     if (nextNode != 0) {
         s16 i = 0;
         u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
@@ -1122,7 +1128,7 @@ s32 FUN_0026af98(u8* veh) {
             }
         }
     }
-    s16 prevNode = *(s16*)(veh + 0x1A0);
+    s16 prevNode = veh->AutoPilot.m_aPathNodeInfo[0].m_nAttachedNode;
     if (prevNode != 0) {
         s16 i = 0;
         u32 numLinks = D_00487490->m_pathNodes[curNode].NumLinks();
@@ -1149,7 +1155,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026af98);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_0026b180(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
+bool TestCrossesRoad(CPathFind* paths, CPathNode* node1, CPathNode* node2) {
     s32 numLinks = node1->NumLinks();
     if (numLinks == 0) {
         return false;
@@ -1169,7 +1175,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_0026b180);
 #endif
 
 #ifdef NON_MATCHING
-CVectorPad FUN_0026b200(CPathFind* paths, s32 nodeIdx) {
+CVectorPad FindNodeCoorsForScript(CPathFind* paths, s32 nodeIdx) {
     CVectorPad res;
     if (nodeIdx < 0 || nodeIdx > paths->m_numPathNodes) {
         res.x = 0.0f;
