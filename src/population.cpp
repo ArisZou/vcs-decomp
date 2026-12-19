@@ -8,6 +8,8 @@
 #include "CCamera.h"
 #include "CCutsceneMgr.h"
 #include "CTimer.h"
+#include "CModelInfo.h"
+#include "CCollision.h"
 
 static inline f32 sqrtf(f32 x) {
     f32 res;
@@ -79,7 +81,7 @@ extern u32 D_00489188;
 extern u32 D_0048918C;
 extern u8 D_0051CFB0;
 extern s16 D_00486468;
-extern u8 D_0051C7B0[];
+extern CColPoint D_0051C7B0[];
 extern u8 D_004E4910[];
 extern s32 D_00489F7C;
 extern s32 D_0048A970;
@@ -131,18 +133,25 @@ f32 FUN_0044a0e0(f32 x);
 f32 FUN_0044a2d0(f32 x);
 void FUN_003898e8(f32, f32, f32, f32, f32, f32, s32, u32, void*, s32, s32, s32, s32, s32);
 s32 FUN_004793e8(void* pool);
-s32 FUN_00131380(s32 size);
-s32 FUN_00130fe8(s32 mem, s32 dummy);
+void* FUN_00131380(u32 size);
+CObject* FUN_00130fe8(void* mem, CDummyObject* dummy);
 void FUN_0018f8f8(s32 ent);
+void CWorld_Remove(CEntity* ent, s32 type) __asm__("FUN_0018fa50");
+void CWorld_Add(CEntity* ent) __asm__("FUN_0018f8f8");
+s32 CWorld_FindObjectsKindaColliding(const CVectorPad* pos, f32 radius, s32 check2DOnly,
+                                     s16* nCollidingEntities, s32 maxEntities, CEntity** entities,
+                                     s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195380");
 void FUN_00356288(f32, f32, f32, s32);
 void FUN_00347c28(s32 ent);
-s32 FUN_003a63a0(s32 size);
-s32 FUN_00102ba8(s32 mem, s32 obj);
+void* FUN_003a63a0(u32 size);
+CDummyObject* FUN_00102ba8(void* mem, CObject* obj);
 void FUN_003c3208(s32 ent);
 void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
 CSector* FUN_00472698(s32 x, s32 y);
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
 s32 FUN_002b8ed0(s32, void*, s32, void*, void*, s32, s32);
+s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB,
+                                CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
 void FUN_00219340(s32 ped, s32 obj);
 void FUN_001248d8(s32, s32, s32, s32);
 void FUN_0017aca8(s32);
@@ -199,10 +208,10 @@ void CPopulation_GeneratePedsAtStartOfGame(void) __asm__("FUN_002b0070");
 void CPopulation_ManagePopulation(void) __asm__("FUN_002b0200");
 void CPopulation_RemovePedsIfThePoolGetsFull(void) __asm__("FUN_002b0c00");
 void CPopulation_ConvertAllObjectsToDummyObjects(void) __asm__("FUN_002b0da8");
-void FUN_002b0e78(s32 dummy);
-void FUN_002b1070(s32 obj);
-s32 FUN_002b12f8(s32 obj);
-s32 FUN_002b1388(s32 dummy);
+void CPopulation_ConvertToRealObject(CDummyObject* dummy) __asm__("FUN_002b0e78");
+void CPopulation_ConvertToDummyObject(CObject* obj) __asm__("FUN_002b1070");
+s32 CPopulation_TestRoomForDummyObject(CObject* obj) __asm__("FUN_002b12f8");
+s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) __asm__("FUN_002b1388");
 s32 FUN_002b17a8(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen);
 s32 FUN_002b2908(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32);
 s32 FUN_002b3020(const CVector* pos, s32 ped);
@@ -347,7 +356,14 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b0070);
 struct CPopulationModelIndices {
     u8 m_pad00[0x44];
     u16 m_nRoadworkBarrier1; // 0x44
-    u8 m_pad46[0xAE];
+    u8 m_pad46[0x7C];        // 0x46..0xC1
+    u16 m_nBuoyModel1;       // 0xC2
+    u16 m_nBuoyModel2;       // 0xC4
+    u16 m_nBuoyModel3;       // 0xC6
+    u16 m_nBuoyModel4;       // 0xC8
+    u16 m_nBuoyModel5;       // 0xCA
+    u16 m_nBuoyModel6;       // 0xCC
+    u8 m_padCE[0x26];        // 0xCE..0xF3
     u16 m_nBeachball;        // 0xF4
 };
 
@@ -397,8 +413,8 @@ void CPopulation_ManagePopulation(void) {
                         obj->DestroyEntity(3);
                     }
                 }
-            } else if (dist > 80.0f && dummyDist > 80.0f && obj->ObjectCreatedBy != CUTSCENE_OBJECT && FUN_002b12f8(reinterpret_cast<s32>(obj))) {
-                FUN_002b1070(reinterpret_cast<s32>(obj));
+            } else if (dist > 80.0f && dummyDist > 80.0f && obj->ObjectCreatedBy != CUTSCENE_OBJECT && CPopulation_TestRoomForDummyObject(obj)) {
+                CPopulation_ConvertToDummyObject(obj);
             }
         }
     }
@@ -413,7 +429,7 @@ void CPopulation_ManagePopulation(void) {
             f32 dy = dummy->GetPosition().y - cy;
             f32 dz = dummy->GetPosition().z - cz;
             if (sqrtf(dx * dx + dy * dy + dz * dz) < 80.0f) {
-                FUN_002b0e78(reinterpret_cast<s32>(dummy));
+                CPopulation_ConvertToRealObject(dummy);
             }
         }
     }
@@ -528,7 +544,7 @@ void CPopulation_ConvertAllObjectsToDummyObjects(void) {
     for (s32 i = objectPool->GetSize() - 1; i != -1; i--) {
         CObject* obj = objectPool->GetSlot<CObject>(i);
         if (obj != NULL && obj->CanBeDeleted()) {
-            FUN_002b1070(reinterpret_cast<s32>(obj));
+            CPopulation_ConvertToDummyObject(obj);
         }
     }
 }
@@ -538,43 +554,47 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b0da8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b0e78(s32 dummy) {
-    if (FUN_002b1388(dummy)) {
-        s32 mem = FUN_00131380(0x1F0);
-        s32 obj = FUN_00130fe8(mem, dummy);
-        if (obj != 0) {
-            FUN_0018fa50(dummy, 2);
-            if (dummy != 0) {
-                ((void(**)(s32, s32))*(s32*)(dummy + 0x5C))[4](dummy, 3);
+void CPopulation_ConvertToRealObject(CDummyObject* dummy) {
+    if (CPopulation_TestSafeForRealObject(dummy)) {
+        void* mem = FUN_00131380(0x1F0);
+        CObject* obj = FUN_00130fe8(mem, dummy);
+        if (obj != NULL) {
+            CWorld_Remove(dummy, 2);
+            if (dummy != NULL) {
+                dummy->DestroyEntity(3);
             }
-            FUN_0018f8f8(obj);
-            u8* modelInfo = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
+            CWorld_Add(obj);
+
+            CSimpleModelInfo* modelInfo = static_cast<CSimpleModelInfo*>(CModelInfo::GetModelInfo(obj->m_nModelIndex));
             bool isGlass = false;
-            if (*(u8*)(modelInfo + 0x10) == 1 || *(u8*)(modelInfo + 0x10) == 3) {
-                if ((*(u16*)(modelInfo + 0x3A) & 0x2000) != 0) {
+            if (modelInfo->m_type == 1 || modelInfo->m_type == 3) {
+                if ((modelInfo->m_flags & 0x2000) != 0) {
                     isGlass = true;
-                } else if ((*(u16*)(modelInfo + 0x3A) & 0x4000) != 0) {
+                } else if ((modelInfo->m_flags & 0x4000) != 0) {
                     isGlass = true;
                 }
             }
             if (isGlass) {
-                u8* mi2 = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
-                if (!(*(u16*)(mi2 + 0x3A) & 0x4000)) {
-                    *(u64*)(obj + 0x48) &= ~0x80000ULL;
+                CSimpleModelInfo* modelInfo2 = static_cast<CSimpleModelInfo*>(CModelInfo::GetModelInfo(obj->m_nModelIndex));
+                if ((modelInfo2->m_flags & 0x4000) == 0) {
+                    obj->m_bIsVisible = false;
                     return;
                 }
             }
-            bool isLamp = (*(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC2) ||
-                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC4) ||
-                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC6) ||
-                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xC8) ||
-                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xCA) ||
-                *(s16*)(obj + 0x56) == *(u16*)(D_0048A040 + 0xCC));
-            if (isLamp) {
-                *(u64*)(obj + 0x48) &= ~0x800ULL;
-                FUN_00356288(0.0f, 0.0f, -0.001f, obj);
-                *(u64*)(obj + 0xE8) |= 0x400000000000000ULL;
-                FUN_00347c28(obj);
+
+            const CPopulationModelIndices* modelIndices = reinterpret_cast<const CPopulationModelIndices*>(D_0048A040);
+            s16 modelIndex = obj->m_nModelIndex;
+            bool isBuoy = (modelIndex == modelIndices->m_nBuoyModel1 ||
+                           modelIndex == modelIndices->m_nBuoyModel2 ||
+                           modelIndex == modelIndices->m_nBuoyModel3 ||
+                           modelIndex == modelIndices->m_nBuoyModel4 ||
+                           modelIndex == modelIndices->m_nBuoyModel5 ||
+                           modelIndex == modelIndices->m_nBuoyModel6);
+            if (isBuoy) {
+                obj->SetIsStatic(false);
+                obj->SetFrictionMoveSpeed(0.0f, 0.0f, -0.001f);
+                obj->m_bTouchingWater = true;
+                obj->AddToMovingList();
             }
         }
     }
@@ -585,62 +605,35 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b0e78);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b1070(s32 obj) {
-    struct CMatrix16 { CMatrix m; } __attribute__((aligned(16)));
-    s32 mem = FUN_003a63a0(0x60);
-    s32 dummy = FUN_00102ba8(mem, obj);
-    CMatrix16* m = (CMatrix16*)(obj + 0x160);
-    *(CMatrix16*)dummy = *m;
-    if (*(f32**)(dummy + 0x40) != NULL) {
-        (*(f32**)(dummy + 0x40))[0] = *(f32*)(dummy + 0x00);
-        (*(f32**)(dummy + 0x40))[1] = *(f32*)(dummy + 0x04);
-        (*(f32**)(dummy + 0x40))[2] = *(f32*)(dummy + 0x08);
-        (*(f32**)(dummy + 0x40))[4] = *(f32*)(dummy + 0x10);
-        (*(f32**)(dummy + 0x40))[5] = *(f32*)(dummy + 0x14);
-        (*(f32**)(dummy + 0x40))[6] = *(f32*)(dummy + 0x18);
-        (*(f32**)(dummy + 0x40))[8] = *(f32*)(dummy + 0x20);
-        (*(f32**)(dummy + 0x40))[9] = *(f32*)(dummy + 0x24);
-        (*(f32**)(dummy + 0x40))[10] = *(f32*)(dummy + 0x28);
-        (*(f32**)(dummy + 0x40))[12] = *(f32*)(dummy + 0x30);
-        (*(f32**)(dummy + 0x40))[13] = *(f32*)(dummy + 0x34);
-        (*(f32**)(dummy + 0x40))[14] = *(f32*)(dummy + 0x38);
-    }
-    if (*(f32**)(dummy + 0x40) != NULL) {
-        (*(f32**)(dummy + 0x40))[0] = *(f32*)(dummy + 0x00);
-        (*(f32**)(dummy + 0x40))[1] = *(f32*)(dummy + 0x04);
-        (*(f32**)(dummy + 0x40))[2] = *(f32*)(dummy + 0x08);
-        (*(f32**)(dummy + 0x40))[4] = *(f32*)(dummy + 0x10);
-        (*(f32**)(dummy + 0x40))[5] = *(f32*)(dummy + 0x14);
-        (*(f32**)(dummy + 0x40))[6] = *(f32*)(dummy + 0x18);
-        (*(f32**)(dummy + 0x40))[8] = *(f32*)(dummy + 0x20);
-        (*(f32**)(dummy + 0x40))[9] = *(f32*)(dummy + 0x24);
-        (*(f32**)(dummy + 0x40))[10] = *(f32*)(dummy + 0x28);
-        (*(f32**)(dummy + 0x40))[12] = *(f32*)(dummy + 0x30);
-        (*(f32**)(dummy + 0x40))[13] = *(f32*)(dummy + 0x34);
-        (*(f32**)(dummy + 0x40))[14] = *(f32*)(dummy + 0x38);
-    }
-    FUN_003c3208(dummy);
-    s16 mi = *(s16*)(obj + 0x56);
-    u8* modelInfo = (mi < D_004CD10C) ? *(u8**)(D_00486518 + mi * 4) : NULL;
+void CPopulation_ConvertToDummyObject(CObject* obj) {
+    void* mem = FUN_003a63a0(0x60);
+    CDummyObject* dummy = FUN_00102ba8(mem, obj);
+    dummy->m_matrix = obj->m_objectPlaceable.m_matrix;
+    dummy->UpdateRW();
+    dummy->UpdateRW();
+    dummy->UpdateRwFrame();
+
+    CSimpleModelInfo* modelInfo = static_cast<CSimpleModelInfo*>(CModelInfo::GetModelInfo(obj->m_nModelIndex));
     bool isGlass = false;
-    if (*(u8*)(modelInfo + 0x10) == 1 || *(u8*)(modelInfo + 0x10) == 3) {
-        if ((*(u16*)(modelInfo + 0x3A) & 0x2000) != 0) {
+    if (modelInfo->m_type == 1 || modelInfo->m_type == 3) {
+        if ((modelInfo->m_flags & 0x2000) != 0) {
             isGlass = true;
-        } else if ((*(u16*)(modelInfo + 0x3A) & 0x4000) != 0) {
+        } else if ((modelInfo->m_flags & 0x4000) != 0) {
             isGlass = true;
         }
     }
     if (isGlass) {
-        u8* mi2 = (*(s16*)(obj + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) : NULL;
-        if (!(*(u16*)(mi2 + 0x3A) & 0x4000)) {
-            *(u64*)(dummy + 0x48) &= ~0x80000ULL;
+        CSimpleModelInfo* modelInfo2 = static_cast<CSimpleModelInfo*>(CModelInfo::GetModelInfo(obj->m_nModelIndex));
+        if ((modelInfo2->m_flags & 0x4000) == 0) {
+            dummy->m_bIsVisible = false;
         }
     }
-    FUN_0018fa50(obj, 2);
-    if (obj != 0) {
-        ((void(**)(s32, s32))*(s32*)(obj + 0x5C))[4](obj, 3);
+
+    CWorld_Remove(obj, 2);
+    if (obj != NULL) {
+        obj->DestroyEntity(3);
     }
-    FUN_0018f8f8(dummy);
+    CWorld_Add(dummy);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b1070);
@@ -648,10 +641,11 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b1070);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b12f8(s32 obj) {
-    CVectorPad pos = *(CVectorPad*)(obj + 0x190);
+s32 CPopulation_TestRoomForDummyObject(CObject* obj) {
+    CVectorPad pos = obj->m_objectPlaceable.m_matrix.pos;
     s16 count;
-    FUN_00195380(*(f32*)(*(s32*)(*(u8**)(D_00486518 + *(s16*)(obj + 0x56) * 4) + 0x14) + 0xC), (CVector*)&pos, 0, &count, 2, 0, 0, 1, 1, 0, 0);
+    f32 radius = CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
+    CWorld_FindObjectsKindaColliding(&pos, radius, 0, &count, 2, NULL, 0, 1, 1, 0, 0);
     return count == 0;
 }
 #else
@@ -660,20 +654,22 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b12f8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b1388(s32 dummy) {
-    f32* d = (f32*)dummy;
-    s16 mi = *(s16*)(dummy + 0x56);
-    f32* col = *(f32**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
-    f32 radius = col[3];
-    CVector center;
-    center.x = d[0] * col[0] + d[4] * col[1] + d[8] * col[2] + d[12];
-    center.y = d[1] * col[0] + d[5] * col[1] + d[9] * col[2] + d[13];
-    center.z = d[2] * col[0] + d[6] * col[1] + d[10] * col[2] + d[14];
+s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) {
+    CColModel* col = CModelInfo::ms_modelInfoPtrs[dummy->m_nModelIndex]->GetColModel();
+    f32 radius = col->m_boundSphere.m_fRadius;
 
-    s32 x1 = (s32)((d[12] - radius) * 0.0125f + 30.0f);
-    s32 x2 = (s32)((d[12] + radius) * 0.0125f + 30.0f);
-    s32 y1 = (s32)((d[13] - radius) * 0.0125f + 25.0f);
-    s32 y2 = (s32)((d[13] + radius) * 0.0125f + 25.0f);
+    const CMatrix& mat = dummy->m_matrix;
+    const CSphere& sphere = col->m_boundSphere;
+    CVectorPad center;
+    center.x = mat.right.x * sphere.m_vecCenter.x + mat.up.x * sphere.m_vecCenter.y + mat.at.x * sphere.m_vecCenter.z + mat.pos.x;
+    center.y = mat.right.y * sphere.m_vecCenter.x + mat.up.y * sphere.m_vecCenter.y + mat.at.y * sphere.m_vecCenter.z + mat.pos.y;
+    center.z = mat.right.z * sphere.m_vecCenter.x + mat.up.z * sphere.m_vecCenter.y + mat.at.z * sphere.m_vecCenter.z + mat.pos.z;
+
+    const CVectorPad& pos = dummy->GetPosition();
+    s32 x1 = (s32)((pos.x - radius) * 0.0125f + 30.0f);
+    s32 x2 = (s32)((pos.x + radius) * 0.0125f + 30.0f);
+    s32 y1 = (s32)((pos.y - radius) * 0.0125f + 25.0f);
+    s32 y2 = (s32)((pos.y + radius) * 0.0125f + 25.0f);
     if (x1 > 49) x1 = 49;
     if (x2 > 49) x2 = 49;
     if (y1 > 49) y1 = 49;
@@ -692,27 +688,23 @@ s32 FUN_002b1388(s32 dummy) {
 
     for (s32 y = y1; y <= y2; y++) {
         for (s32 x = x1; x <= x2; x++) {
-            s32 sector = reinterpret_cast<s32>(FUN_00472698(x, y));
-            s32* node = *(s32**)(sector + 0x1C);
-            while (node != NULL) {
-                s32 ent = *node;
-                node = (s32*)node[2];
-                if (*(s16*)(ent + 0x54) != D_00486468 && FUN_003c4170(radius, ent, &center)) {
-                    *(s16*)(ent + 0x54) = D_00486468;
-                    void* entCol = *(void**)(*(u8**)(D_00486518 + *(s16*)(ent + 0x56) * 4) + 0x14);
-                    if (FUN_002b8ed0(dummy, col, ent, entCol, D_0051C7B0, 0, 0) > 0) {
+            CSector* sector = FUN_00472698(x, y);
+            for (CPtrNodeDoubleLink* node = sector->m_vehicles.m_pNode; node != NULL; node = node->pPrev) {
+                CEntity* ent = static_cast<CEntity*>(node->pItem);
+                if (ent->m_nScanCode != D_00486468 && ent->GetIsTouching(center, radius)) {
+                    ent->m_nScanCode = D_00486468;
+                    CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+                    if (CCollision_ProcessColModels(&dummy->m_matrix, col, &ent->m_matrix, entCol, D_0051C7B0, NULL, NULL) > 0) {
                         return 0;
                     }
                 }
             }
-            node = *(s32**)(sector + 0x20);
-            while (node != NULL) {
-                s32 ent = *node;
-                node = (s32*)node[2];
-                if (*(s16*)(ent + 0x54) != D_00486468 && FUN_003c4170(radius, ent, &center)) {
-                    *(s16*)(ent + 0x54) = D_00486468;
-                    void* entCol = *(void**)(*(u8**)(D_00486518 + *(s16*)(ent + 0x56) * 4) + 0x14);
-                    if (FUN_002b8ed0(dummy, col, ent, entCol, D_0051C7B0, 0, 0) > 0) {
+            for (CPtrNodeDoubleLink* node = sector->m_vehiclesOverlap.m_pNode; node != NULL; node = node->pPrev) {
+                CEntity* ent = static_cast<CEntity*>(node->pItem);
+                if (ent->m_nScanCode != D_00486468 && ent->GetIsTouching(center, radius)) {
+                    ent->m_nScanCode = D_00486468;
+                    CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+                    if (CCollision_ProcessColModels(&dummy->m_matrix, col, &ent->m_matrix, entCol, D_0051C7B0, NULL, NULL) > 0) {
                         return 0;
                     }
                 }
