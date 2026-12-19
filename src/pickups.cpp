@@ -32,6 +32,12 @@ struct CPickupModelIndices {
     u16 m_nPickupBribe;        // 0xA6
     u16 m_nPickupKillFrenzy;   // 0xA8
     u16 m_nPickupKillFrenzy2;  // 0xAA
+    u16 m_nPickupCamera;       // 0xAC
+    u16 m_nPickupRevenue;      // 0xAE
+    u16 m_nPickupSaveGame;     // 0xB0
+    u16 m_nPickupProperty;     // 0xB2
+    u16 m_nPickupPropertyForSale; // 0xB4
+    u16 m_nPickupClothes;      // 0xB6
 };
 
 struct CPowerUpGlobal {
@@ -205,7 +211,7 @@ extern "C" {
     void* FUN_003fb1a8(void* text, void* key);
     void FUN_0031c180(void* hud, void* msg, s32 arg3, s32 arg4, s32 arg5);
     s32 FUN_00255da8(void);
-    s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, s16 modelOverride);
+    s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) __asm__("FUN_001ded90");
     void FUN_00283908(void* pad, s32 duration, s32 freq);
     void FUN_0025d090(void* key, s32 arg2, s32 time, s32 arg4);
     s32 FUN_001e1fa8(s16 model, s32 playerId);
@@ -244,7 +250,7 @@ extern "C" {
     void CPickups_RemovePickUp(s32 pickupIndex) __asm__("FUN_001de0b8");
     s32 CPickups_ClearPowerUpPickups(void) __asm__("FUN_001de198");
     s32 CPickups_IsPlayerNearPickup(f32 rangeSq, const CVectorPad* pos) __asm__("FUN_001decd0");
-    void FUN_001df420(CPickup* pickup, void* ped);
+    void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) __asm__("FUN_001df420");
     void FUN_001df618(CEntity* ent);
     void FUN_001e0b38(CEntity* ent);
     void FUN_001e0e08(CEntity* ent);
@@ -669,7 +675,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                         } else {
                             D_00486888 = 6;
                             if ((u32)(slot - 4) < 3 && (u8)(pickup->m_eType - 2) < 3) {
-                                FUN_001df420(pickup, ped);
+                                CPickup_ExtractAmmoFromPickup(pickup, ped);
                                 CPed* player = FindPlayerPed();
                                 FUN_002cdfb0(&player->m_Weapons[slot]);
                             }
@@ -731,7 +737,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                 }
             }
             pickup->m_nUnk3C = playerId;
-            ret = FUN_001ded90(pickup, ped, veh, playerId, 100, -1);
+            ret = CPickup_Collect(pickup, ped, veh, playerId, 100, -1);
             if (pickup->m_bWasControlMessageShown && ret != 0) {
                 if (D_0048F374 == NULL) {
                     FUN_00470cf8(0);
@@ -774,13 +780,14 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001decd0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, s16 modelOverride) {
+s32 CPickup_Collect(CPickup* pickup, CPed* ped, CVehicle* veh, s32 playerId, s32 unused, s16 modelOverride) {
     if (pickup->m_pObject == NULL && modelOverride == -1) {
         return 0;
     }
     s32 ret = 0;
-    u16 model = (modelOverride == -1) ? pickup->m_pObject->m_nModelIndex : (u16)modelOverride;
-    if (model != *(u16*)(D_0048A040 + 0xB2) && model != *(u16*)(D_0048A040 + 0xB4)) {
+    s16 model = (modelOverride == -1) ? pickup->m_pObject->m_nModelIndex : modelOverride;
+    if (model != gpModelIndices->m_nPickupProperty &&
+        model != gpModelIndices->m_nPickupPropertyForSale) {
         FUN_00283908(FUN_002852a8(0), 0x78, 100);
     }
     s32 weaponType = FUN_001ddfe8(model);
@@ -788,7 +795,7 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
     switch (pickup->m_eType) {
         case 1: {
             s16 cost = D_00486930[weaponType];
-            if (*(s32*)(&D_004E4910[playerId * 400 + 0xBC]) < cost) {
+            if (gPlayers[playerId].m_nMoney < cost) {
                 FUN_0025d090(D_004A9CF0, -1, 6000, -1);
                 return 0;
             }
@@ -797,11 +804,11 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
                     return 0;
                 }
                 FUN_001ffe90(ped, weaponType, D_00486890[weaponType], 1);
-                *((u8*)ped + 0xCC8) = FUN_00200148(ped, weaponType);
+                ped->m_nChosenWeapon = FUN_00200148(ped, weaponType);
                 FUN_002fa808(D_00520D60, 0x4D, model - 0x156);
             }
             ret = 1;
-            *(s32*)(&D_004E4910[playerId * 400 + 0xBC]) -= cost;
+            gPlayers[playerId].m_nMoney -= cost;
             FUN_001df590(pickup);
             pickup->m_bRemoved = 1;
             pickup->m_nTimer = D_004CD104 + 5000;
@@ -815,25 +822,24 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
                         return 0;
                     }
                     if (weaponType == 0) {
-                        if (model == *(u16*)(D_0048A040 + 0xAC)) {
+                        if (model == gpModelIndices->m_nPickupCamera) {
                             if (veh != NULL) {
                                 FUN_002fa808(D_00520D60, 0x54, 0);
                                 D_004CD30C = 1;
-                                D_004CD308 = FUN_0024a2d0();
-                                D_004EFB40 = *(CVectorPad*)&pickup->m_pObject->m_matrix.pos;
+                                D_004CD308 = FindPlayerVehicle();
+                                D_004EFB40 = pickup->m_pObject->m_matrix.pos;
                                 D_004CD310 = D_004CD104;
                             }
                         }
                     } else {
-                        u32 ammo = pickup->m_nQuantity;
-                        if (ammo == 0) {
-                            if (!pickup->m_bWasAmmoCollected) {
-                                ammo = D_004868E0[weaponType];
-                            }
+                        if (pickup->m_nQuantity != 0 || !pickup->m_bWasAmmoCollected) {
+                            u32 ammo = (pickup->m_nQuantity != 0) ? pickup->m_nQuantity : D_004868E0[weaponType];
+                            FUN_001ffe90(ped, weaponType, ammo, 1);
+                        } else {
+                            FUN_001ffe90(ped, weaponType, 0, 1);
                         }
-                        FUN_001ffe90(ped, weaponType, ammo, 1);
-                        if (*((u8*)ped + 0xCC8) == FUN_00200148(ped, 0)) {
-                            *((u8*)ped + 0xCC8) = FUN_00200148(ped, weaponType);
+                        if (ped->m_nChosenWeapon == FUN_00200148(ped, 0)) {
+                            ped->m_nChosenWeapon = FUN_00200148(ped, weaponType);
                         }
                         FUN_002fa808(D_00520D60, 0x4E, model - 0x156);
                     }
@@ -842,7 +848,7 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
             if (pickup->m_eType == 2) {
                 pickup->m_nTimer = D_004CD104 + 30000;
             } else if (pickup->m_eType == 11) {
-                s32 delay = (model == *(u16*)(D_0048A040 + 0xA6)) ? 300000 : 360000;
+                s32 delay = (model == gpModelIndices->m_nPickupBribe) ? 300000 : 360000;
                 pickup->m_nTimer = D_004CD104 + delay;
             }
             ret = 1;
@@ -855,19 +861,18 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
         case 5: {
             if (playerId >= 0 && FUN_001e1fa8(model, playerId) == 0) {
                 if (FUN_00235760(ped, weaponType, 0) == 0) {
-                    FUN_001df420(pickup, ped);
+                    CPickup_ExtractAmmoFromPickup(pickup, ped);
                     return 0;
                 }
                 if (weaponType != 0) {
                     u32 ammo = pickup->m_nQuantity;
-                    if (ammo == 0) {
-                        if (!pickup->m_bWasAmmoCollected) {
-                            ammo = D_00486890[weaponType];
-                        }
+                    if (ammo == 0 && !pickup->m_bWasAmmoCollected) {
+                        FUN_001ffe90(ped, weaponType, D_00486890[weaponType], 1);
+                    } else {
+                        FUN_001ffe90(ped, weaponType, ammo, 1);
                     }
-                    FUN_001ffe90(ped, weaponType, ammo, 1);
                 }
-                if (model != *(u16*)(D_0048A040 + 0xB0)) {
+                if (model != gpModelIndices->m_nPickupSaveGame) {
                     FUN_002fa808(D_00520D60, 0x4E, model - 0x156);
                 }
             }
@@ -878,7 +883,7 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
             break;
         }
         case 8: {
-            *(s32*)(&D_004E4910[playerId * 400 + 0xBC]) += pickup->m_nQuantity;
+            gPlayers[playerId].m_nMoney += pickup->m_nQuantity;
             FUN_0045f378(D_004FF1C8, D_004A9CF8, pickup->m_nQuantity);
             FUN_001df590(pickup);
             pickup->m_eType = 0;
@@ -901,7 +906,7 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
                 FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004A9D00), 1, 0, 1);
                 return 0;
             }
-            if (*(u32*)(&D_004E4910[D_004CD128 * 400 + 0xBC]) < pickup->m_nQuantity) {
+            if ((u32)gPlayers[D_004CD128].m_nMoney < pickup->m_nQuantity) {
                 if (D_0048F374 == NULL) {
                     FUN_00470cf8(0);
                 }
@@ -911,7 +916,7 @@ s32 FUN_001ded90(CPickup* pickup, void* ped, void* veh, s32 playerId, s32 arg5, 
                 FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, D_004A9D08), 1, 0, 1);
                 return 0;
             }
-            *(u32*)(&D_004E4910[D_004CD128 * 400 + 0xBC]) -= pickup->m_nQuantity;
+            gPlayers[D_004CD128].m_nMoney -= pickup->m_nQuantity;
             if (D_0048F374 == NULL) {
                 FUN_00470cf8(0);
             }
@@ -930,17 +935,16 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ded90);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001df420(CPickup* pickup, void* ped) {
-    u32 weaponType = (u32)FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
-    u8* info = FUN_00407120((s32)weaponType);
-    s32 fireType = *(s32*)(info + 0x68);
-    if (pickup->m_eType != 1 && (u32)(fireType - 4) < 3) {
+void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) {
+    u32 weaponType = FUN_001ddfe8(pickup->m_pObject->m_nModelIndex);
+    s32 weaponSlot = GetWeaponInfoForType(weaponType)->m_nWeaponSlot;
+    if (pickup->m_eType != 1 && (u32)(weaponSlot - 4) < 3) {
         if (pickup->m_nQuantity != 0) {
             FUN_00200268(ped, (s32)weaponType, pickup->m_nQuantity);
-            FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, *(s32*)((u8*)ped + 0x60), 0x38);
+            FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, ped->m_audioEntityId, 0x38);
         } else if (!pickup->m_bWasAmmoCollected) {
             FUN_00200268(ped, (s32)weaponType, D_004868E0[weaponType]);
-            FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, *(s32*)((u8*)ped + 0x60), 0x38);
+            FUN_002fa458((f32)weaponType, 1.0f, D_00520D60, ped->m_audioEntityId, 0x38);
         }
         pickup->m_nQuantity = 0;
         pickup->m_bWasAmmoCollected = 1;
