@@ -96,6 +96,12 @@ struct OverlayEntry {
     u32 m_time;         // 0x0C
 }; // 0x10
 
+struct WorldSectorOverlayPacket {
+    f32 m_distance;     // 0x00
+    void* m_pSource;    // 0x04: sector node or OverlayEntry
+    u32 m_packed;       // 0x08: time (4 bits), range (4 bits), alpha (8 bits), mode (8 bits)
+}; // 0x0C
+
 
 struct WorldSectorPendingEvent {
     s32 m_type;         // 0x00
@@ -2142,7 +2148,8 @@ void WorldSectors_UpdateCellOffset(WorldSectors* ws) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e328);
 #endif
 
-extern "C" void FUN_0023e3c0(u32, u32, u32, s32);
+extern "C" void WorldSectors_SetTestRegister(u32 mode, u32 control, u32 alpha, s32 enableDate)
+    __asm__("FUN_0023e3c0");
 extern "C" void FUN_00175198(s32, s32);
 
 extern "C" void FUN_0023e3a0(s32 value) {
@@ -2150,51 +2157,52 @@ extern "C" void FUN_0023e3a0(s32 value) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023e3c0(u32 a, u32 b, u32 c, s32 d) {
-    u32 flags = 1;
-    switch (a) {
+// Queues a GS TEST (0x47) register write for the sector draw state.
+void WorldSectors_SetTestRegister(u32 mode, u32 control, u32 alpha, s32 enableDate) {
+    u32 test = 1;
+    switch (mode) {
     case 1:
-        flags = 2;
+        test = 2;
         break;
     case 2:
-        flags = 8;
+        test = 8;
         break;
     case 3:
-        flags = 14;
+        test = 14;
         break;
     case 4:
-        flags = 4;
+        test = 4;
         break;
     case 5:
-        flags = 6;
+        test = 6;
         break;
     case 6:
-        flags = 12;
+        test = 12;
         break;
     case 7:
-        flags = 10;
+        test = 10;
         break;
     default:
         goto done;
     }
-    flags |= 1;
+    test |= 1;
 done:
-    flags |= (b << 3) & 0xff0;
-    if (d != 0) {
-        flags |= 0x1000;
+    test |= (control << 3) & 0xff0;
+    if (enableDate != 0) {
+        test |= 0x1000;
     }
-    FUN_00317c90(D_00520F90, 0x47, flags | 0x50000);
+    FUN_00317c90(D_00520F90, 0x47, test | 0x50000);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e3c0);
 #endif
 
 extern "C" void FUN_0023e470(void) {
-    FUN_0023e3c0(7, 0xf0, 0xff, 1);
+    WorldSectors_SetTestRegister(7, 0xf0, 0xff, 1);
 }
 
 extern "C" void FUN_0023e498(void) {
-    FUN_0023e3c0(7, 0x10, 0xff, 0);
+    WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 }
 
 extern "C" void FUN_0023e4c0(void) {
@@ -2211,41 +2219,42 @@ extern "C" void FUN_0023e4c8(f32 val) {
 }
 
 __asm__(".balign 8\n");
+extern "C" void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 range,
+                                              u8 alpha, u8 mode) __asm__("FUN_0023e548");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void FUN_0023e548(void* p, u8* sector, u32 flags, u8 alpha, u8 mode) {
+// Appends a visible sector node to the per-frame overlay draw buffer.
+void WorldSectors_QueueSectorNode(WorldSectors* ws, WorldSectorNode* node, u32 range,
+                                  u8 alpha, u8 mode) {
     s32 space = FUN_00476770(D_00520F90);
     if (0xe6670U - (u32)space <= 0x12bffU) {
         return;
     }
 
     CVectorPad pos;
-    pos.x = FUN_00471e20(*(u16*)(sector + 4));
-    pos.y = FUN_00471e20(*(u16*)(sector + 6));
-    pos.z = FUN_00471e20(*(u16*)(sector + 8));
-    f32 radius = FUN_00471e20(*(u16*)(sector + 0xa)) * D_00487020;
+    pos.x = FUN_00471e20(node->m_param0);
+    pos.y = FUN_00471e20(node->m_param1);
+    pos.z = FUN_00471e20(node->m_param2);
+    f32 radius = FUN_00471e20(node->m_param3) * D_00487020;
     if (!D_006F44D0.IsSphereVisible(radius, &pos, &D_006F44D0.m_cameraMatrix)) {
         return;
     }
 
-    u8* base = (u8*)p;
-    u8* overlay = *(u8**)(base + 0x32b8);
-    *(u32*)(overlay + 4) = (u32)sector;
-    *(u8*)(overlay + 9) = alpha;
-    *(u8*)(overlay + 10) = mode;
-    *(u8*)(overlay + 11) = 0;
+    WorldSectorOverlayPacket* entry =
+        static_cast<WorldSectorOverlayPacket*>(ws->m_pOverlayWrite);
+    entry->m_pSource = node;
 
     f32 dx = pos.x - D_006F44D0.m_matrix.pos.x;
     f32 dy = pos.y - D_006F44D0.m_matrix.pos.y;
     f32 dz = pos.z - D_006F44D0.m_matrix.pos.z;
-    *(f32*)(overlay + 0) = dx * dx + dy * dy + dz * dz;
+    entry->m_distance = dx * dx + dy * dy + dz * dz;
 
-    u32 packed = ((u32)flags & 0xf) << 4;
-    packed |= ((u32)FUN_002f7420()) & 0xf;
-    packed |= ((u32)alpha) << 8;
-    packed |= ((u32)mode) << 16;
-    *(u32*)(overlay + 8) = packed;
-    *(u8**)(base + 0x32b8) = overlay + 0xc;
+    u32 packed = (range & 0xf) << 4;
+    packed |= (u32)FUN_002f7420() & 0xf;
+    packed |= (u32)alpha << 8;
+    packed |= (u32)mode << 16;
+    entry->m_packed = packed;
+    ws->m_pOverlayWrite = entry + 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e548);
@@ -2308,7 +2317,7 @@ static inline void WsApplyRangeMode(WorldSectors* ws, s32 mode) {
     case 6:
         ws->m_drawState = 1;
         FUN_0023e4c0();
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 2);
         ws->m_drawLevel = 2.0f;
@@ -2333,7 +2342,7 @@ static inline void WsResetRangeMode(WorldSectors* ws, s32 mode) {
     case 2:
         ws->m_drawLevel = 0.0f;
         FUN_0023e4c8(ws->m_drawLevel);
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         break;
     case 5:
         FUN_0023e3a0(0);
@@ -2343,7 +2352,7 @@ static inline void WsResetRangeMode(WorldSectors* ws, s32 mode) {
         FUN_0023e4c0();
         break;
     case 6:
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 6);
         ws->m_drawState = 0;
@@ -2353,7 +2362,7 @@ static inline void WsResetRangeMode(WorldSectors* ws, s32 mode) {
         FUN_0023e3a0(0);
         break;
     case 7:
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         break;
     default:
         break;
@@ -2368,7 +2377,7 @@ static inline void WsFinishRanges(WorldSectors* ws) {
     FUN_0023e4c8(ws->m_drawLevel);
     FUN_00317ce8(&D_006EDCA0);
     FUN_00317e20(&D_006EDCA0, 0, 0);
-    FUN_0023e3c0(7, 0x10, 0xff, 0);
+    WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 }
 
 static inline void WsRenderNodeVisible(void* p, WorldSectorNode* node) {
@@ -2614,7 +2623,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
             bool less6 = (range < 6);
             bool less8 = (range < 8);
             if (less6) {
-                FUN_0023e3c0(7, 0x10, 0xff, 0);
+                WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
                 if (less8) {
                     WsApplyRangeMode(ws, range);
                 }
@@ -2629,7 +2638,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
             } else {
                 for (; node != rangeEndNode; node++) {
                     if ((node->m_flags & 0x8000) == 0) {
-                        FUN_0023e548(p, (u8*)node, (u32)range, 0xff, 0);
+                        WorldSectors_QueueSectorNode(ws, node, range, 0xff, 0);
                     }
                 }
             }
@@ -2658,7 +2667,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
             bool less6 = (range < 6);
             bool less8 = (range < 8);
             if (less6) {
-                FUN_0023e3c0(7, 0x10, 0xff, 0);
+                WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
                 if (less8) {
                     WsApplyRangeMode(ws, range);
                 }
@@ -2682,7 +2691,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         while (a != aEnd && (b == bEnd ||
                                (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)a, (u32)range, (u8)fade, 1);
+                                WorldSectors_QueueSectorNode(ws, a, range, (u8)fade, 1);
                             }
                             a++;
                         }
@@ -2691,7 +2700,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((b->m_flags & 0x8000) == 0) {
                                 WsRenderNodeVisible(p, b);
                             } else if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
                             }
                             a++;
                             b++;
@@ -2700,23 +2709,23 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         while (b != bEnd && (a == aEnd ||
                                (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
                             if ((b->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, 0xff, 0);
                             }
                             b++;
                         }
                         while (a != aEnd && (b == bEnd ||
                                (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)a, (u32)range, (u8)fade, 1);
+                                WorldSectors_QueueSectorNode(ws, a, range, (u8)fade, 1);
                             }
                             a++;
                         }
                         while (a != aEnd && b != bEnd &&
                                (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
                             if ((b->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, 0xff, 0);
                             } else if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
                             }
                             a++;
                             b++;
@@ -2732,7 +2741,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     while (b != bEnd && (a == aEnd ||
                            (b->m_flags & 0x7fff) < (a->m_flags & 0x7fff))) {
                         if ((b->m_flags & 0x8000) == 0) {
-                            FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                            WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
                         }
                         b++;
                     }
@@ -2749,7 +2758,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                             if ((a->m_flags & 0x8000) == 0) {
                                 WsRenderNodeVisible(p, a);
                             } else if ((b->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
                             }
                             a++;
                             b++;
@@ -2758,16 +2767,16 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                         while (a != aEnd && (b == bEnd ||
                                (a->m_flags & 0x7fff) < (b->m_flags & 0x7fff))) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)a, (u32)range, 0xff, 1);
+                                WorldSectors_QueueSectorNode(ws, a, range, 0xff, 1);
                             }
                             a++;
                         }
                         while (a != aEnd && b != bEnd &&
                                (a->m_flags & 0x7fff) == (b->m_flags & 0x7fff)) {
                             if ((a->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, 0xff, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, 0xff, 0);
                             } else if ((b->m_flags & 0x8000) == 0) {
-                                FUN_0023e548(p, (u8*)b, (u32)range, (u8)fade, 0);
+                                WorldSectors_QueueSectorNode(ws, b, range, (u8)fade, 0);
                             }
                             a++;
                             b++;
@@ -2836,11 +2845,11 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
                     if (prevRange >= 0 && prevRange < 8) {
                         WsResetRangeMode(ws, prevRange);
                     }
-                    FUN_0023e3c0(7, 0x10, 0xff, 0);
+                    WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
                     prevRange = newRange;
                     WsApplyRangeMode(ws, newRange);
                     if (newRange == 7) {
-                        FUN_0023e3c0(7, (u32)clampAlpha, 0xff, 1);
+                        WorldSectors_SetTestRegister(7, (u32)clampAlpha, 0xff, 1);
                     }
                 }
 
@@ -2854,7 +2863,7 @@ extern "C" void FUN_0023e748(void* p, s32 pass) {
         }
     }
 
-    FUN_0023e3c0(6, 0x10, 0xff, 0);
+    WorldSectors_SetTestRegister(6, 0x10, 0xff, 0);
     FUN_0023e3a0(0);
     ws->m_drawLevel = 0.0f;
     FUN_0023e4c8(ws->m_drawLevel);
@@ -2884,7 +2893,7 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
     u8* base = (u8*)p;
 
     if (prevMode == 6) {
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 6);
         *(u32*)(base + 0x5cc) = 0;
@@ -2893,11 +2902,11 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
         FUN_0023e4c8(*(f32*)(base + 0x5c8));
         FUN_0023e3a0(0);
     } else if (prevMode == 7) {
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
     }
 
     u8 mode = entry[8] >> 4;
-    FUN_0023e3c0(7, 0x10, 0xff, 0);
+    WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 
     bool commonDraw = true;
     f32 drawLevel = 0.0f;
@@ -2924,7 +2933,7 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
     case 6:
         *(u32*)(base + 0x5cc) = 1;
         FUN_0023e4c0();
-        FUN_0023e3c0(7, 0x10, 0xff, 0);
+        WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 2);
         *(f32*)(base + 0x5c8) = 2.0f;
@@ -2942,7 +2951,7 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
         FUN_0023e4c8(drawLevel);
     }
     if (mode == 7) {
-        FUN_0023e3c0(7, alpha, 0xff, 1);
+        WorldSectors_SetTestRegister(7, alpha, 0xff, 1);
     }
 
     if (entry[0xb] == 0) {
@@ -2956,7 +2965,7 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
         return;
     }
 
-    FUN_0023e3c0(6, 0x10, 0xff, 0);
+    WorldSectors_SetTestRegister(6, 0x10, 0xff, 0);
     FUN_0023e3a0(0);
     *(u32*)(base + 0x5c8) = 0;
     FUN_0023e4c8(0.0f);
