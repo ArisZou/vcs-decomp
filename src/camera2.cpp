@@ -1631,9 +1631,9 @@ static inline void AdjustCamZRoofOrWater(CVectorPad& camPos, bool checkGround) {
         }
     } else if (FUN_0026f108(camPos.x, camPos.y, camPos.z, &ground) != 0) {
         f32 waterOffset = 1.0f;
-        u8* veh = (u8*)FUN_0024a2d0();
+        CVehicle* veh = FindPlayerVehicle();
         if (veh != NULL) {
-            s32 type = *(s32*)(veh + 0x354);
+            s32 type = veh->m_vehType;
             if (type == 1 || type == 2) {
                 waterOffset = -2.0f;
             }
