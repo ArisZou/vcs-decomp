@@ -52,15 +52,16 @@ struct CMatrixOwned {
 };
 
 extern "C" {
+    extern f32 D_0051CFE0;
     void FUN_00128db0(CColModel* model);
     s32 FUN_00128f60(const CColSphere* s1, const CColSphere* s2, CColPoint* point, f32* minDistSq);
     s32 FUN_00129150(const CColSphere* sph, const CColBox* box, CColPoint* point, f32* minDistSq);
     s32 FUN_00129d70(const CColLine* line, const CColSphere* sphere);
-    void FUN_0012a038(const CColLine* line, const CColSphere* sphere, CColPoint* point, f32* minDist);
+    s32 FUN_0012a038(const void* line, const CColSphere* sphere, CColPoint* point, f32* minDist);
     s32 FUN_0012a278(const CColLine* line, const CColBox* box);
     s32 FUN_0012a6e0(const CColLine* line, const CColBox* box);
-    void FUN_0012a798(const CColLine* line, const CColBox* box, CColPoint* point, f32* minDist);
-    void FUN_0039dfe0(void* dst, const void* mat, const void* src);
+    s32 FUN_0012a798(const void* line, const CColBox* box, CColPoint* point, f32* minDist);
+    void FUN_0039dfe0(void* dst, s32 count, const void* mat, const void* src, s32 stride);
     void FUN_0039e050(void* dst, s32 count, const void* mat, const void* src, s32 stride);
     void CCollision_ProcessLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line, CColPoint* point, f32* minDist) __asm__("FUN_002b6ae0");
     s32 CCollision_TestLineOfSightTriangles(CColModel* model, s32 startTri, s32 endTri, s32 ignoreSeeThrough, s32 ignoreShootThrough, const CColLine* line) __asm__("FUN_002b6fa0");
@@ -68,6 +69,9 @@ extern "C" {
     void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sphere, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) __asm__("FUN_002b78d0");
     s32 CCollision_ProcessLineOfSight(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough) __asm__("FUN_002b7e88");
     s32 CCollision_ProcessVerticalLine(const CColLine* line, const CMatrix* mat, CColModel* model, CColPoint* point, f32* minDist, s32 ignoreSeeThrough, s32 ignoreShootThrough, CStoredCollPoly* poly) __asm__("FUN_002b8508");
+    s32 CCollision_IsStoredPolyStillValidVerticalLine(f32 z, const CVectorPad* pos, CColPoint* point, CStoredCollPoly* poly) __asm__("FUN_002b8d00");
+    s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
+    s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) __asm__("FUN_002bab80");
 }
 
 static inline void InvertMatrixTo(CMatrixOwned& invMat, const CMatrix* mat) {
@@ -436,6 +440,141 @@ static inline s32 GetVUresult() {
     return r;
 }
 
+static inline s32 GetVUresultFull(VuVector& point, VuVector& normal, f32& dist) {
+    s32 ret;
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "cfc2.i %0, $vi1\n"
+        "sqc2 $vf1, 0x0(%1)\n"
+        "sqc2 $vf2, 0x0(%2)\n"
+        "qmfc2.ni $12, $vf3\n"
+        "sw $12, 0x0(%3)\n"
+        ".set reorder\n"
+        : "=&r"(ret)
+        : "r"(&point), "r"(&normal), "r"(&dist)
+        : "$12", "memory");
+    return ret;
+}
+
+static inline void LineToTriangleCompressedVu(const VuVector& p0, const VuVector& p1, const VuTriangle& tri) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lqc2 $vf12, 0x0(%0)\n"
+        "lqc2 $vf13, 0x0(%1)\n"
+        "lqc2 $vf14, 0x0(%2)\n"
+        "lqc2 $vf15, 0x10(%2)\n"
+        "lqc2 $vf16, 0x20(%2)\n"
+        "lqc2 $vf17, 0x30(%2)\n"
+        "vcallms 0x20\n"
+        ".set reorder\n"
+        : : "r"(&p0), "r"(&p1), "r"(&tri) : "memory");
+}
+
+static inline void LineToTriangleCompressedLine(const CColLine& line, const VuTriangle& tri) {
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lqc2 $vf12, 0x0(%0)\n"
+        "lqc2 $vf13, 0x10(%0)\n"
+        "lqc2 $vf14, 0x0(%1)\n"
+        "lqc2 $vf15, 0x10(%1)\n"
+        "lqc2 $vf16, 0x20(%1)\n"
+        "lqc2 $vf17, 0x30(%1)\n"
+        "vcallms 0x20\n"
+        ".set reorder\n"
+        : : "r"(&line), "r"(&tri) : "memory");
+}
+
+static inline s32 LineToTriangleCollisionVu(const VuVector& p0, const VuVector& p1, const VuVector& v0, const VuVector& v1, const VuVector& v2, const VuVector& plane, VuVector& outPoint) {
+    s32 ret;
+    __asm__ __volatile__(
+        ".set noreorder\n"
+        "lqc2 $vf12, 0x0(%1)\n"
+        "lqc2 $vf13, 0x0(%2)\n"
+        "lqc2 $vf14, 0x0(%3)\n"
+        "lqc2 $vf15, 0x0(%4)\n"
+        "lqc2 $vf16, 0x0(%5)\n"
+        "lqc2 $vf17, 0x0(%6)\n"
+        "vcallms 0x68\n"
+        "cfc2.i %0, $vi1\n"
+        "sqc2 $vf1, 0x0(%7)\n"
+        ".set reorder\n"
+        : "=&r"(ret)
+        : "r"(&p0), "r"(&p1), "r"(&v0), "r"(&v1), "r"(&v2), "r"(&plane), "r"(&outPoint)
+        : "memory");
+    return ret;
+}
+
+static inline void UnpackTriangleVu(VuTriangle& out, const s16* verts, const CColTriangle& tri, const CColTrianglePlane& plane) {
+    UnpackVuVec(out.v0, GetVertexPointer(verts, tri.a));
+    UnpackVuVec3(out.v1, GetVertexPointer(verts, tri.b));
+    UnpackVuVec(out.v2, GetVertexPointer(verts, tri.c));
+    UnpackVuPlane(out.plane, &plane);
+}
+
+static inline bool TestSphereBoxVuBox(const VuVector& sph, const CBox& box) {
+    if (sph.x + sph.w < box.m_vecMin.x) return false;
+    if (sph.x - sph.w > box.m_vecMax.x) return false;
+    if (sph.y + sph.w < box.m_vecMin.y) return false;
+    if (sph.y - sph.w > box.m_vecMax.y) return false;
+    if (sph.z + sph.w < box.m_vecMin.z) return false;
+    if (sph.z - sph.w > box.m_vecMax.z) return false;
+    return true;
+}
+
+static inline bool TestSphereBoxVuColBox(const VuVector& sph, const CColBox& box) {
+    if (sph.x + sph.w < box.m_vecMin.x) return false;
+    if (sph.x - sph.w > box.m_vecMax.x) return false;
+    if (sph.y + sph.w < box.m_vecMin.y) return false;
+    if (sph.y - sph.w > box.m_vecMax.y) return false;
+    if (sph.z + sph.w < box.m_vecMin.z) return false;
+    if (sph.z - sph.w > box.m_vecMax.z) return false;
+    return true;
+}
+
+static inline bool TestSphereBoxVuSubBox(const VuVector& sph, const CColSubBox& box) {
+    if (sph.x + sph.w < box.m_vecMin.x) return false;
+    if (sph.x - sph.w > box.m_vecMax.x) return false;
+    if (sph.y + sph.w < box.m_vecMin.y) return false;
+    if (sph.y - sph.w > box.m_vecMax.y) return false;
+    if (sph.z + sph.w < box.m_vecMin.z) return false;
+    if (sph.z - sph.w > box.m_vecMax.z) return false;
+    return true;
+}
+
+static inline void MultiplyMatrixOwned(CMatrix& dst, const CMatrixOwned& lhs, const CMatrix& rhs) {
+    dst.right.x = lhs.right.x * rhs.right.x + lhs.up.x * rhs.right.y + lhs.at.x * rhs.right.z;
+    dst.right.y = lhs.right.y * rhs.right.x + lhs.up.y * rhs.right.y + lhs.at.y * rhs.right.z;
+    dst.right.z = lhs.right.z * rhs.right.x + lhs.up.z * rhs.right.y + lhs.at.z * rhs.right.z;
+    dst.right.pad = 0.0f;
+
+    dst.up.x = lhs.right.x * rhs.up.x + lhs.up.x * rhs.up.y + lhs.at.x * rhs.up.z;
+    dst.up.y = lhs.right.y * rhs.up.x + lhs.up.y * rhs.up.y + lhs.at.y * rhs.up.z;
+    dst.up.z = lhs.right.z * rhs.up.x + lhs.up.z * rhs.up.y + lhs.at.z * rhs.up.z;
+    dst.up.pad = 0.0f;
+
+    dst.at.x = lhs.right.x * rhs.at.x + lhs.up.x * rhs.at.y + lhs.at.x * rhs.at.z;
+    dst.at.y = lhs.right.y * rhs.at.x + lhs.up.y * rhs.at.y + lhs.at.y * rhs.at.z;
+    dst.at.z = lhs.right.z * rhs.at.x + lhs.up.z * rhs.at.y + lhs.at.z * rhs.at.z;
+    dst.at.pad = 0.0f;
+
+    dst.pos.x = lhs.right.x * rhs.pos.x + lhs.up.x * rhs.pos.y + lhs.at.x * rhs.pos.z + lhs.pos.x;
+    dst.pos.y = lhs.right.y * rhs.pos.x + lhs.up.y * rhs.pos.y + lhs.at.y * rhs.pos.z + lhs.pos.y;
+    dst.pos.z = lhs.right.z * rhs.pos.x + lhs.up.z * rhs.pos.y + lhs.at.z * rhs.pos.z + lhs.pos.z;
+    dst.pos.pad = 1.0f;
+}
+
+static inline void TransformPadByMatrix(CVectorPad& out, const CMatrix& mat, const CVectorPad& in) {
+    out.x = mat.right.x * in.x + mat.up.x * in.y + mat.at.x * in.z + mat.pos.x;
+    out.y = mat.right.y * in.x + mat.up.y * in.y + mat.at.y * in.z + mat.pos.y;
+    out.z = mat.right.z * in.x + mat.up.z * in.y + mat.at.z * in.z + mat.pos.z;
+}
+
+static inline void TransformNormalByMatrix(CVectorPad& out, const CMatrix& mat, const CVectorPad& in) {
+    out.x = mat.right.x * in.x + mat.up.x * in.y + mat.at.x * in.z;
+    out.y = mat.right.y * in.x + mat.up.y * in.y + mat.at.y * in.z;
+    out.z = mat.right.z * in.x + mat.up.z * in.y + mat.at.z * in.z;
+}
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x3A0)
 void CCollision_CollectSphereTriangles(CColTriangle* tris, s16* verts, CColModel* model, const CColSphere* sphere, s32 startTri, s32 endTri, s32* outIndices, s32* outCount, VuTriangle* vutri) {
@@ -658,48 +797,43 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b8508);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x68 equivalent)
-s32 FUN_002b8d00(f32 z, const CVectorPad* pos, CColPoint* point, CStoredCollPoly* poly) {
+// Logic-verified against ee-gcc2.95.3 (VU0 microprogram 0x68)
+s32 CCollision_IsStoredPolyStillValidVerticalLine(f32 z, const CVectorPad* pos, CColPoint* point, CStoredCollPoly* poly) {
     if (!poly->valid) {
         return 0;
     }
-    CVector e1, e2, normal, hitPt;
-    e1.x = poly->verts[1].x - poly->verts[0].x;
-    e1.y = poly->verts[1].y - poly->verts[0].y;
-    e1.z = poly->verts[1].z - poly->verts[0].z;
-    e2.x = poly->verts[2].x - poly->verts[0].x;
-    e2.y = poly->verts[2].y - poly->verts[0].y;
-    e2.z = poly->verts[2].z - poly->verts[0].z;
 
-    normal.x = e2.y * e1.z - e2.z * e1.y;
-    normal.y = e2.z * e1.x - e2.x * e1.z;
-    normal.z = e2.x * e1.y - e2.y * e1.x;
-    f32 len = sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
-    if (len == 0.0f) {
-        return 0;
-    }
-    f32 invLen = 1.0f / len;
-    normal.x *= invLen;
-    normal.y *= invLen;
-    normal.z *= invLen;
-    f32 planeDist = normal.x * poly->verts[0].x + normal.y * poly->verts[0].y + normal.z * poly->verts[0].z;
+    VuVector v0, v1, v2;
+    v0.x = poly->verts[0].x; v0.y = poly->verts[0].y; v0.z = poly->verts[0].z;
+    v1.x = poly->verts[1].x; v1.y = poly->verts[1].y; v1.z = poly->verts[1].z;
+    v2.x = poly->verts[2].x; v2.y = poly->verts[2].y; v2.z = poly->verts[2].z;
 
-    CColLine line;
-    line.m_vecStart = *pos;
-    line.m_vecEnd = *pos;
-    line.m_vecEnd.z = z;
+    VuVector edge1, edge2, plane;
+    edge1.x = v1.x - v0.x; edge1.y = v1.y - v0.y; edge1.z = v1.z - v0.z;
+    edge2.x = v2.x - v0.x; edge2.y = v2.y - v0.y; edge2.z = v2.z - v0.z;
 
-    f32 t;
-    CVector v0 = { poly->verts[0].x, poly->verts[0].y, poly->verts[0].z };
-    CVector v1 = { poly->verts[1].x, poly->verts[1].y, poly->verts[1].z };
-    CVector v2 = { poly->verts[2].x, poly->verts[2].y, poly->verts[2].z };
-    if (IntersectLineTriangle(line, v0, v1, v2, normal, planeDist, t, hitPt)) {
-        point->m_vecPosition.x = hitPt.x;
-        point->m_vecPosition.y = hitPt.y;
-        point->m_vecPosition.z = hitPt.z;
-        point->m_vecNormal.x = normal.x;
-        point->m_vecNormal.y = normal.y;
-        point->m_vecNormal.z = normal.z;
+    plane.x = edge2.y * edge1.z - edge2.z * edge1.y;
+    plane.y = edge2.z * edge1.x - edge2.x * edge1.z;
+    plane.z = edge2.x * edge1.y - edge2.y * edge1.x;
+
+    f32 lenSq = plane.x * plane.x + plane.y * plane.y + plane.z * plane.z;
+    f32 invLen;
+    __asm__("rsqrt.s\t%0,%1,%2" : "=f"(invLen) : "f"(1.0f), "f"(lenSq));
+    plane.x *= invLen;
+    plane.y *= invLen;
+    plane.z *= invLen;
+    plane.w = plane.x * v0.x + plane.y * v0.y + plane.z * v0.z;
+
+    VuVector p0, p1, hit;
+    p0.x = pos->x; p0.y = pos->y; p0.z = pos->z; p0.w = pos->pad;
+    p1 = p0;
+    p1.z = z;
+
+    if (LineToTriangleCollisionVu(p0, p1, v0, v1, v2, plane, hit)) {
+        point->m_vecPosition.x = hit.x;
+        point->m_vecPosition.y = hit.y;
+        point->m_vecPosition.z = hit.z;
+        point->m_vecPosition.pad = hit.w;
         return 1;
     }
     return 0;
@@ -710,72 +844,350 @@ INCLUDE_ASM("asm/nonmatchings/collision", FUN_002b8d00);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (VU0-accelerated ProcessColModels)
-s32 FUN_002b8ed0(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, f32* maxTouchDistancesA, f32* maxTouchDistancesB) {
-    CMatrixOwned invB;
-    InvertMatrixTo(invB, matB);
+s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB, CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) {
+    VuVector* aSpheresA = reinterpret_cast<VuVector*>(0x70000000);
+    VuVector* aSpheresB = reinterpret_cast<VuVector*>(0x70000800);
+    VuVector* aLinesA = reinterpret_cast<VuVector*>(0x70001000);
+    s32* aSphereIndicesA = reinterpret_cast<s32*>(0x70001200);
+    s32* aSphereIndicesB = reinterpret_cast<s32*>(0x70001400);
+    s32* aBoxIndicesB = reinterpret_cast<s32*>(0x70001600);
+    s32* aTriangleIndicesB = reinterpret_cast<s32*>(0x70001680);
+    s32* aCollided = reinterpret_cast<s32*>(0x70001FE0);
+    CMatrix* matAB = reinterpret_cast<CMatrix*>(0x70002020);
+    CMatrix* matBA = reinterpret_cast<CMatrix*>(0x70002070);
 
-    // AtoB = invB * matA
-    CMatrix AtoB;
-    for (s32 c = 0; c < 4; c++) {
-        const f32* src = &((const f32*)matA)[c * 4];
-        f32* dst = &((f32*)&AtoB)[c * 4];
-        dst[0] = invB.right.x * src[0] + invB.up.x * src[1] + invB.at.x * src[2] + (c == 3 ? invB.pos.x : 0.0f);
-        dst[1] = invB.right.y * src[0] + invB.up.y * src[1] + invB.at.y * src[2] + (c == 3 ? invB.pos.y : 0.0f);
-        dst[2] = invB.right.z * src[0] + invB.up.z * src[1] + invB.at.z * src[2] + (c == 3 ? invB.pos.z : 0.0f);
-        dst[3] = c == 3 ? 1.0f : 0.0f;
+    {
+        CMatrixOwned invB;
+        InvertMatrixTo(invB, matB);
+        MultiplyMatrixOwned(*matAB, invB, *matA);
+    }
+
+    VuVector bsphereAB;
+    bsphereAB.x = matAB->right.x * modelA->m_boundSphere.m_vecCenter.x +
+                  matAB->up.x * modelA->m_boundSphere.m_vecCenter.y +
+                  matAB->at.x * modelA->m_boundSphere.m_vecCenter.z + matAB->pos.x;
+    bsphereAB.y = matAB->right.y * modelA->m_boundSphere.m_vecCenter.x +
+                  matAB->up.y * modelA->m_boundSphere.m_vecCenter.y +
+                  matAB->at.y * modelA->m_boundSphere.m_vecCenter.z + matAB->pos.y;
+    bsphereAB.z = matAB->right.z * modelA->m_boundSphere.m_vecCenter.x +
+                  matAB->up.z * modelA->m_boundSphere.m_vecCenter.y +
+                  matAB->at.z * modelA->m_boundSphere.m_vecCenter.z + matAB->pos.z;
+    bsphereAB.w = modelA->m_boundSphere.m_fRadius;
+
+    if (!TestSphereBoxVuBox(bsphereAB, modelB->m_boundBox)) {
+        return 0;
+    }
+
+    if (modelA->m_nNumSpheres != 0) {
+        FUN_0039dfe0(aSpheresA, modelA->m_nNumSpheres, matAB, modelA->m_pSpheres, 0x20);
+        for (s32 i = 0; i < (s32)modelA->m_nNumSpheres; i++) {
+            aSpheresA[i].w = modelA->m_pSpheres[i].m_fRadius;
+        }
+    }
+
+    s32 numSpheresA = 0;
+    for (s32 i = 0; i < (s32)modelA->m_nNumSpheres; i++) {
+        if (TestSphereBoxVuBox(aSpheresA[i], modelB->m_boundBox)) {
+            aSphereIndicesA[numSpheresA++] = i;
+        }
+    }
+
+    if (numSpheresA == 0 && modelA->m_nNumLines == 0) {
+        return 0;
+    }
+
+    {
+        CMatrixOwned invA;
+        InvertMatrixTo(invA, matA);
+        MultiplyMatrixOwned(*matBA, invA, *matB);
+    }
+
+    s32 numSpheresB = 0;
+    if (modelB->m_nNumSpheres != 0) {
+        FUN_0039dfe0(aSpheresB, modelB->m_nNumSpheres, matBA, modelB->m_pSpheres, 0x20);
+        for (s32 i = 0; i < (s32)modelB->m_nNumSpheres; i++) {
+            aSpheresB[i].w = modelB->m_pSpheres[i].m_fRadius;
+        }
+        for (s32 i = 0; i < (s32)modelB->m_nNumSpheres; i++) {
+            if (TestSphereBoxVuBox(aSpheresB[i], modelA->m_boundBox)) {
+                aSphereIndicesB[numSpheresB++] = i;
+            }
+        }
+    }
+
+    s32 numBoxesB = 0;
+    for (s32 i = 0; i < (s32)modelB->m_nNumBoxes; i++) {
+        if (TestSphereBoxVuColBox(bsphereAB, modelB->m_pBoxes[i])) {
+            aBoxIndicesB[numBoxesB++] = i;
+        }
+    }
+
+    FUN_00128db0(modelB);
+
+    s32 numTrianglesB = 0;
+    VuTriangle collectTri;
+    CColSphere bsphereCol;
+    bsphereCol.m_vecCenter.x = bsphereAB.x;
+    bsphereCol.m_vecCenter.y = bsphereAB.y;
+    bsphereCol.m_vecCenter.z = bsphereAB.z;
+    bsphereCol.m_fRadius = bsphereAB.w;
+    if (modelB->m_nNumTriangles != 0) {
+        if (modelB->m_nNumSubBoxes < 2) {
+            CCollision_CollectSphereTriangles(modelB->m_pTriangles, modelB->m_pVertices, modelB,
+                &bsphereCol, 0, modelB->m_nNumTriangles, aTriangleIndicesB, &numTrianglesB, &collectTri);
+        } else {
+            for (s32 i = 0; i < (s32)modelB->m_nNumSubBoxes; i++) {
+                CColSubBox* sub = &modelB->m_pSubBoxes[i];
+                if (TestSphereBoxVuSubBox(bsphereAB, *sub)) {
+                    CCollision_CollectSphereTriangles(modelB->m_pTriangles, modelB->m_pVertices, modelB,
+                        &bsphereCol, sub->m_nStartTri, sub->m_nEndTri + 1, aTriangleIndicesB, &numTrianglesB, &collectTri);
+                }
+            }
+        }
+    }
+
+    if (numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0) {
+        return 0;
     }
 
     s32 numCollisions = 0;
-    for (s32 i = 0; i < (s32)modelA->m_nNumSpheres; i++) {
-        CColSphere sph = modelA->m_pSpheres[i];
-        CVector worldCenter;
-        TransformVecByMatrix(worldCenter, &AtoB, sph.m_vecCenter);
-        sph.m_vecCenter = worldCenter;
+    colPoints[0].m_fDepth = -1.0f;
 
-        f32 minDistSq = sph.m_fRadius * sph.m_fRadius;
-        CColPoint bestPt;
-        s32 hit = 0;
+    for (s32 i = 0; i < numSpheresA; i++) {
+        s32 indexA = aSphereIndicesA[i];
+        CColSphere* sphA = &modelA->m_pSpheres[indexA];
+        VuVector* vusphA = &aSpheresA[indexA];
+        CColPoint* curPoint = &colPoints[numCollisions];
 
-        for (s32 j = 0; j < (s32)modelB->m_nNumSpheres; j++) {
-            if (FUN_00128f60(&sph, &modelB->m_pSpheres[j], &bestPt, &minDistSq)) {
-                hit = 1;
+        f32 coldist = 1.0e24f;
+        s32 hasCollided = 0;
+
+        CColSphere sphereVu;
+        sphereVu.m_vecCenter.x = vusphA->x;
+        sphereVu.m_vecCenter.y = vusphA->y;
+        sphereVu.m_vecCenter.z = vusphA->z;
+        sphereVu.m_fRadius = vusphA->w;
+
+        for (s32 j = 0; j < numSpheresB; j++) {
+            s32 indexB = aSphereIndicesB[j];
+            if (FUN_00128f60(&sphereVu, &modelB->m_pSpheres[indexB], curPoint, &coldist)) {
+                curPoint->m_nSurfaceTypeA = sphA->m_nSurface;
+                curPoint->m_nPieceTypeA = sphA->m_nPiece;
+                hasCollided = 1;
             }
         }
-        for (s32 j = 0; j < (s32)modelB->m_nNumBoxes; j++) {
-            if (FUN_00129150(&sph, &modelB->m_pBoxes[j], &bestPt, &minDistSq)) {
-                hit = 1;
+        for (s32 j = 0; j < numBoxesB; j++) {
+            s32 indexB = aBoxIndicesB[j];
+            if (FUN_00129150(&sphereVu, &modelB->m_pBoxes[indexB], curPoint, &coldist)) {
+                curPoint->m_nSurfaceTypeA = sphA->m_nSurface;
+                curPoint->m_nPieceTypeA = sphA->m_nPiece;
+                hasCollided = 1;
             }
         }
-        FUN_00128db0(modelB);
-        for (s32 j = 0; j < (s32)modelB->m_nNumTriangles; j++) {
-            CColTriangle* tri = &modelB->m_pTriangles[j];
-            CVector v0, v1, v2, normal, pt, nrm;
-            f32 planeDist;
-            UnpackVertex(v0, modelB->m_pVertices, tri->a);
-            UnpackVertex(v1, modelB->m_pVertices, tri->b);
-            UnpackVertex(v2, modelB->m_pVertices, tri->c);
-            UnpackTriPlane(normal, planeDist, modelB->m_pTrianglePlanes[j]);
-            if (ProcessSphereTriangleCPP(sph, v0, v1, v2, normal, planeDist, pt, nrm, minDistSq)) {
-                bestPt.m_vecPosition.x = pt.x;
-                bestPt.m_vecPosition.y = pt.y;
-                bestPt.m_vecPosition.z = pt.z;
-                bestPt.m_vecNormal.x = nrm.x;
-                bestPt.m_vecNormal.y = nrm.y;
-                bestPt.m_vecNormal.z = nrm.z;
-                bestPt.m_nSurfaceTypeB = tri->m_nSurface;
-                bestPt.m_nPieceTypeB = 0;
-                hit = 1;
+
+        if (numTrianglesB != 0) {
+            VuTriangle vutri;
+            s32 k = aTriangleIndicesB[0];
+            CColTriangle* tri = &modelB->m_pTriangles[k];
+            UnpackTriangleVu(vutri, modelB->m_pVertices, *tri, modelB->m_pTrianglePlanes[k]);
+            SphereToTriangleCompressed(vusphA, &vutri);
+            CColTriangle* lastTri = tri;
+
+            for (s32 j = 1; j < numTrianglesB; j++) {
+                k = aTriangleIndicesB[j];
+                tri = &modelB->m_pTriangles[k];
+                UnpackTriangleVu(vutri, modelB->m_pVertices, *tri, modelB->m_pTrianglePlanes[k]);
+
+                VuVector point, normal;
+                f32 depth;
+                s32 registered = 0;
+                if (GetVUresultFull(point, normal, depth)) {
+                    depth = sphA->m_fRadius - depth;
+                    if (depth > curPoint->m_fDepth) {
+                        curPoint->m_vecPosition.x = point.x;
+                        curPoint->m_vecPosition.y = point.y;
+                        curPoint->m_vecPosition.z = point.z;
+                        curPoint->m_vecPosition.pad = point.w;
+                        curPoint->m_vecNormal.x = normal.x;
+                        curPoint->m_vecNormal.y = normal.y;
+                        curPoint->m_vecNormal.z = normal.z;
+                        curPoint->m_vecNormal.pad = normal.w;
+                        curPoint->m_fDepth = depth;
+                        curPoint->m_nSurfaceTypeA = sphA->m_nSurface;
+                        curPoint->m_nPieceTypeA = sphA->m_nPiece;
+                        curPoint->m_nSurfaceTypeB = lastTri->m_nSurface;
+                        curPoint->m_nPieceTypeB = 0;
+                        registered = 1;
+                    }
+                }
+                if (registered) {
+                    hasCollided = 1;
+                }
+
+                SphereToTriangleCompressed(vusphA, &vutri);
+                lastTri = tri;
+            }
+
+            VuVector point, normal;
+            f32 depth;
+            if (GetVUresultFull(point, normal, depth)) {
+                depth = sphA->m_fRadius - depth;
+                if (depth > curPoint->m_fDepth) {
+                    curPoint->m_vecPosition.x = point.x;
+                    curPoint->m_vecPosition.y = point.y;
+                    curPoint->m_vecPosition.z = point.z;
+                    curPoint->m_vecPosition.pad = point.w;
+                    curPoint->m_vecNormal.x = normal.x;
+                    curPoint->m_vecNormal.y = normal.y;
+                    curPoint->m_vecNormal.z = normal.z;
+                    curPoint->m_vecNormal.pad = normal.w;
+                    curPoint->m_fDepth = depth;
+                    curPoint->m_nSurfaceTypeA = sphA->m_nSurface;
+                    curPoint->m_nPieceTypeA = sphA->m_nPiece;
+                    curPoint->m_nSurfaceTypeB = lastTri->m_nSurface;
+                    curPoint->m_nPieceTypeB = 0;
+                    hasCollided = 1;
+                }
             }
         }
-        if (hit && numCollisions < 32) {
-            TransformColPointBack(&bestPt, matB);
-            bestPt.m_nSurfaceTypeA = sph.m_nSurface;
-            bestPt.m_nPieceTypeA = sph.m_nPiece;
-            colPoints[numCollisions++] = bestPt;
+
+        if (hasCollided) {
+            numCollisions++;
+            if (numCollisions == 32) {
+                break;
+            }
+            colPoints[numCollisions].m_fDepth = -1.0f;
         }
     }
-    (void)maxTouchDistancesA;
-    (void)maxTouchDistancesB;
+
+    for (s32 i = 0; i < numCollisions; i++) {
+        CVectorPad pos;
+        pos.x = colPoints[i].m_vecPosition.x;
+        pos.y = colPoints[i].m_vecPosition.y;
+        pos.z = colPoints[i].m_vecPosition.z;
+        CVectorPad worldPos;
+        TransformPadByMatrix(worldPos, *matB, pos);
+        colPoints[i].m_vecPosition.x = worldPos.x;
+        colPoints[i].m_vecPosition.y = worldPos.y;
+        colPoints[i].m_vecPosition.z = worldPos.z;
+
+        CVectorPad normal;
+        normal.x = colPoints[i].m_vecNormal.x;
+        normal.y = colPoints[i].m_vecNormal.y;
+        normal.z = colPoints[i].m_vecNormal.z;
+        CVectorPad worldNormal;
+        TransformNormalByMatrix(worldNormal, *matB, normal);
+        colPoints[i].m_vecNormal.x = worldNormal.x;
+        colPoints[i].m_vecNormal.y = worldNormal.y;
+        colPoints[i].m_vecNormal.z = worldNormal.z;
+    }
+
+    if (modelA->m_nNumLines != 0) {
+        FUN_0039e050(aLinesA, modelA->m_nNumLines * 2, matAB, modelA->m_pLines, 0x10);
+    }
+
+    for (s32 i = 0; i < (s32)modelA->m_nNumLines; i++) {
+        aCollided[i] = 0;
+        VuVector* lineA = &aLinesA[i * 2];
+
+        for (s32 j = 0; j < numSpheresB; j++) {
+            s32 indexB = aSphereIndicesB[j];
+            if (FUN_0012a038(lineA, &modelB->m_pSpheres[indexB], &linePoints[i], &lineDists[i])) {
+                aCollided[i] = 1;
+            }
+        }
+        for (s32 j = 0; j < numBoxesB; j++) {
+            s32 indexB = aBoxIndicesB[j];
+            if (FUN_0012a798(lineA, &modelB->m_pBoxes[indexB], &linePoints[i], &lineDists[i])) {
+                aCollided[i] = 1;
+            }
+        }
+
+        if (numTrianglesB != 0) {
+            VuTriangle vutri;
+            s32 k = aTriangleIndicesB[0];
+            CColTriangle* tri = &modelB->m_pTriangles[k];
+            UnpackTriangleVu(vutri, modelB->m_pVertices, *tri, modelB->m_pTrianglePlanes[k]);
+            LineToTriangleCompressedVu(lineA[0], lineA[1], vutri);
+            CColTriangle* lastTri = tri;
+
+            for (s32 j = 1; j < numTrianglesB; j++) {
+                k = aTriangleIndicesB[j];
+                tri = &modelB->m_pTriangles[k];
+                UnpackTriangleVu(vutri, modelB->m_pVertices, *tri, modelB->m_pTrianglePlanes[k]);
+
+                VuVector point, normal;
+                s32 registered = 0;
+                if (GetVUresultFull(point, normal, D_0051CFE0)) {
+                    if (D_0051CFE0 < lineDists[i]) {
+                        linePoints[i].m_vecPosition.x = point.x;
+                        linePoints[i].m_vecPosition.y = point.y;
+                        linePoints[i].m_vecPosition.z = point.z;
+                        linePoints[i].m_vecPosition.pad = point.w;
+                        linePoints[i].m_vecNormal.x = normal.x;
+                        linePoints[i].m_vecNormal.y = normal.y;
+                        linePoints[i].m_vecNormal.z = normal.z;
+                        linePoints[i].m_vecNormal.pad = normal.w;
+                        lineDists[i] = D_0051CFE0;
+                        linePoints[i].m_nSurfaceTypeA = 0;
+                        linePoints[i].m_nPieceTypeA = 0;
+                        linePoints[i].m_nSurfaceTypeB = lastTri->m_nSurface;
+                        linePoints[i].m_nPieceTypeB = 0;
+                        registered = 1;
+                    }
+                }
+                if (registered) {
+                    aCollided[i] = 1;
+                }
+
+                LineToTriangleCompressedVu(lineA[0], lineA[1], vutri);
+                lastTri = tri;
+            }
+
+            VuVector point, normal;
+            if (GetVUresultFull(point, normal, D_0051CFE0)) {
+                if (D_0051CFE0 < lineDists[i]) {
+                    linePoints[i].m_vecPosition.x = point.x;
+                    linePoints[i].m_vecPosition.y = point.y;
+                    linePoints[i].m_vecPosition.z = point.z;
+                    linePoints[i].m_vecPosition.pad = point.w;
+                    linePoints[i].m_vecNormal.x = normal.x;
+                    linePoints[i].m_vecNormal.y = normal.y;
+                    linePoints[i].m_vecNormal.z = normal.z;
+                    linePoints[i].m_vecNormal.pad = normal.w;
+                    lineDists[i] = D_0051CFE0;
+                    linePoints[i].m_nSurfaceTypeA = 0;
+                    linePoints[i].m_nPieceTypeA = 0;
+                    linePoints[i].m_nSurfaceTypeB = lastTri->m_nSurface;
+                    linePoints[i].m_nPieceTypeB = 0;
+                    aCollided[i] = 1;
+                }
+            }
+        }
+
+        if (aCollided[i]) {
+            CVectorPad pos;
+            pos.x = linePoints[i].m_vecPosition.x;
+            pos.y = linePoints[i].m_vecPosition.y;
+            pos.z = linePoints[i].m_vecPosition.z;
+            CVectorPad worldPos;
+            TransformPadByMatrix(worldPos, *matB, pos);
+            linePoints[i].m_vecPosition.x = worldPos.x;
+            linePoints[i].m_vecPosition.y = worldPos.y;
+            linePoints[i].m_vecPosition.z = worldPos.z;
+
+            CVectorPad normal;
+            normal.x = linePoints[i].m_vecNormal.x;
+            normal.y = linePoints[i].m_vecNormal.y;
+            normal.z = linePoints[i].m_vecNormal.z;
+            CVectorPad worldNormal;
+            TransformNormalByMatrix(worldNormal, *matB, normal);
+            linePoints[i].m_vecNormal.x = worldNormal.x;
+            linePoints[i].m_vecNormal.y = worldNormal.y;
+            linePoints[i].m_vecNormal.z = worldNormal.z;
+        }
+    }
+
     return numCollisions;
 }
 #else
@@ -808,32 +1220,38 @@ s32 FUN_002baac0(const CColSphere* sph, const s16* verts, const CColTriangle* tr
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (VU0-accelerated TestSphereAgainstColModel)
-s32 FUN_002bab80(const CColSphere* sph, const CMatrix* mat, CColModel* model, u8 surfaceFilter) {
-    (void)surfaceFilter;
+// Logic-verified against ee-gcc2.95.3 (VU0 line/triangle test with surface filter)
+s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) {
     CMatrixOwned invMat;
     InvertMatrixTo(invMat, mat);
 
-    CColSphere localSph = *sph;
-    TransformVecByMatrix(localSph.m_vecCenter, (const CMatrix*)&invMat, sph->m_vecCenter);
+    CColLine localLine;
+    FUN_0039e050(&localLine, 2, &invMat, line, 0x10);
+
+    if (!FUN_0012a278(&localLine, AsColBox(model->m_boundBox))) {
+        return 0;
+    }
 
     FUN_00128db0(model);
-    if (model->m_nNumTriangles != 0) {
-        if (model->m_nNumSubBoxes < 2) {
-            for (s32 i = 0; i < (s32)model->m_nNumTriangles; i++) {
-                if (FUN_002baac0(&localSph, model->m_pVertices, &model->m_pTriangles[i], &model->m_pTrianglePlanes[i])) {
-                    return 1;
-                }
+
+    s32 numTriangles = model->m_nNumTriangles;
+    if (numTriangles != 0) {
+        VuTriangle vutri;
+        s32 lastTri = -1;
+        for (s32 i = 0; i < numTriangles; i++) {
+            CColTriangle* tri = &model->m_pTriangles[i];
+            if (tri->m_nSurface != surfaceFilter) {
+                continue;
             }
-        } else {
-            for (s32 i = 0; i < (s32)model->m_nNumSubBoxes; i++) {
-                CColSubBox* sub = &model->m_pSubBoxes[i];
-                for (s32 t = sub->m_nStartTri; t <= sub->m_nEndTri; t++) {
-                    if (FUN_002baac0(&localSph, model->m_pVertices, &model->m_pTriangles[t], &model->m_pTrianglePlanes[t])) {
-                        return 1;
-                    }
-                }
+            if (lastTri >= 0 && GetVUresult()) {
+                return 1;
             }
+            UnpackTriangleVu(vutri, model->m_pVertices, *tri, model->m_pTrianglePlanes[i]);
+            LineToTriangleCompressedLine(localLine, vutri);
+            lastTri = i;
+        }
+        if (lastTri >= 0 && GetVUresult()) {
+            return 1;
         }
     }
     return 0;
