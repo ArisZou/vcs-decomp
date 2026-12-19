@@ -29,6 +29,7 @@ extern "C" {
     extern u8 D_004CD128;
     extern s32 D_0048A96C;
     extern s32 D_0048A974;
+    extern s32 D_0048A978;
     extern s32 D_0048A038;
     extern s32 D_004CD320;
     extern s32 D_0050DEF8[];
@@ -63,6 +64,8 @@ extern "C" {
     extern void* D_0048A2A0;
     extern void* D_0048F3D0;
     extern u8* D_0048A040;
+    extern void* D_00488C60;
+    extern u8 D_004BE350[];
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
     CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
@@ -293,6 +296,29 @@ extern "C" {
     void FUN_003af9b8(void* text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, u16* dst);
     void FUN_00137e28(CAutomobile* self, s32 nodeId, s32 panel, bool noFlying);
     void FUN_0046ff70(void);
+    u32 FUN_00408058(void);
+    s64 FUN_00443bc8(u32 a, s32 b);
+    s32 FUN_003cc0e8(s32 idx);
+    s32 FUN_00367880(void* zones, const CVectorPad* pos);
+    void FUN_00368260(void* zones, CVectorPad* pos, void* outZone);
+    s32 FUN_00432788(void* zone);
+    s32 FUN_00432a38(s32 rating);
+    s32 FUN_003cba78(s32 model);
+    void FUN_003cb900(s32 model, s32 flags, void* name);
+    s32 FUN_001921a0(f32 z, const CVectorPad& pos, void* outColPoint, void* outEntity,
+                     s32 a, s32 b, s32 c, s32 d, s32 e);
+    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* found);
+    void* FUN_003e68e0(s32 size);
+    void* FUN_00335298(void* mem, s32 model, s32 createdBy);
+    void* FUN_001337f0(void* mem, s32 model, s32 createdBy, s32 flag);
+    void* FUN_002e62e8(void* mem, s32 model, s32 createdBy);
+    void* FUN_003f4c68(void* mem, s32 model, s32 createdBy);
+    void* FUN_0024ebc8(void* mem, s32 model, s32 createdBy);
+    void* FUN_00401b58(void* mem, s32 model, s32 createdBy);
+    void* FUN_0019c200(void* mem, s32 model, s32 createdBy);
+    void FUN_0025a428(const CVectorPad* pos, CEntity* entity, CRunningScript* script);
+    void FUN_0043b580(CVehicle* veh);
+    s32 FUN_003d9e08(CCarGenerator* gen, s32 modelIndex);
 }
 
 #ifdef NON_MATCHING
@@ -869,8 +895,125 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d40d8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    if (D_0048A96C >= 0x1E) {
+        return 0;
+    }
+
+    u16 attempts = 0;
+    s32 cursor = (s32)((FUN_00443bc8(FUN_00408058(), 0x14) << 1) >> 32);
+    bool bCheckPlane = true;
+    s32 model = -1;
+    do {
+        model = FUN_003cc0e8(cursor);
+        if (bCheckPlane && model != -1) {
+            if (CModelInfo::IsPlaneModel(model)) {
+                bCheckPlane = false;
+                model = -1;
+            }
+        }
+        if (model != -1) {
+            if ((!CModelInfo::IsCarModel(model) && !CModelInfo::IsPlaneModel(model)) ||
+                model == 0xD1) {
+                model = -1;
+            } else {
+                switch (model) {
+                case -0x3C0:
+                case 0xAC:
+                case 0xAF:
+                case 0xB0:
+                case 0xB4:
+                case 0xC0:
+                case 0xC3:
+                case 0xC4:
+                case 0xC7:
+                case 0xC9:
+                case 0xCB:
+                case 0xCE:
+                case 0xD2:
+                case 0xD3:
+                case 0xD4:
+                case 0xDF:
+                case 0xE0:
+                case 0xE2:
+                case 0xE5:
+                case 0xFD:
+                case 0xFE:
+                case 0x10E:
+                case 0x10F:
+                case 0x110:
+                case 0x114:
+                    break;
+                default:
+                    model = -1;
+                    break;
+                }
+            }
+        }
+
+        attempts++;
+        cursor++;
+        if (cursor >= 0x14) {
+            cursor = 0;
+        }
+        if (attempts < 0x14 && model == -1) {
+            continue;
+        }
+        break;
+    } while (true);
+
+    if (model == -1) {
+        return 0;
+    }
+
+    CVehicle* veh;
+    if (CModelInfo::IsPlaneModel(model)) {
+        veh = (CVehicle*)FUN_00335298(FUN_003e68e0(0x6C0), model, 1);
+        ((CBike*)veh)->BikeFlags64() |= 0x200000000ULL;
+    } else {
+        veh = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+    }
+
+    f32* params = (f32*)D_0050DEF8;
+    f32 x = params[0];
+    f32 y = params[1];
+    f32 z = params[2] + veh->GetHeightAboveRoad();
+    f32 angle = params[3];
+    CVectorPad pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    veh->SetPosn(x, y, z);
+    veh->SetHeading(angle * 0.017453294f);
+    FUN_0025a428(&pos, veh, script);
+
+    veh->m_nFlags260 &= ~0x0000080000000000ULL;
+    veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
+    veh->m_nFlags268 |= 0x20ULL;
+    FUN_0043b580(veh);
+
+    veh->AutoPilot.m_aPathNodeInfo[0].m_pad05 = 0;
+    veh->AutoPilot.m_nCruiseSpeed = 9;
+    veh->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+    veh->AutoPilot.m_nCarMission = 0;
+    veh->AutoPilot.m_nTempAction = 0;
+    veh->AutoPilot.m_nDrivingStyle = 0;
+    veh->AutoPilot.m_pad32[5] = 0;
+    veh->AutoPilot.m_aPathNodeInfo[2].m_pad05 = 0;
+    veh->AutoPilot.m_aPathNodeInfo[1].m_pad05 = 0;
+    veh->m_nFlags260 &= ~0x0000100000000000ULL;
+
+    veh->m_nZoneLevel = (s8)FUN_00367880(D_00488C60, &pos);
+    FUN_0018f8f8(veh);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d40d8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2701,8 +2844,188 @@ u32 FUN_003d9470(void) {
     return D_004CD104 + 4;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CCarGenerator::DoInternalProcessing)
+void FUN_003d9480(CCarGenerator* gen) {
+    if (D_0048A978 > 9) {
+        return;
+    }
+
+    s32 model = gen->m_nModelIndex;
+    if (model < 0) {
+        if (model == -1 || FUN_003cba78(-model) == 0) {
+            CVectorPad playerPos = FUN_0024a150();
+            u8 zone[0x50];
+            FUN_00368260(D_00488C60, &playerPos, zone);
+            s32 rating = FUN_00432788(zone);
+            s32 chosen = FUN_00432a38(rating);
+            if (chosen < 0) {
+                return;
+            }
+            gen->m_nModelIndex = -chosen;
+            model = chosen;
+        } else {
+            model = -gen->m_nModelIndex;
+        }
+        if (FUN_003d9e08(gen, model) != 0) {
+            gen->m_nTimer += 4;
+            return;
+        }
+    } else {
+        if (FUN_003d9e08(gen, model) != 0) {
+            gen->m_nTimer += 4;
+            return;
+        }
+        FUN_003cb900(gen->m_nModelIndex, 0xC, D_004BE350);
+        model = gen->m_nModelIndex;
+    }
+
+    if (FUN_003cba78(model) == 0) {
+        return;
+    }
+
+    CVehicle* veh;
+    u64 flags260;
+    f32 z = gen->m_vecPosZ;
+    if (CModelInfo::IsBoatModel(model)) {
+        veh = (CVehicle*)FUN_0019c200(FUN_003e68e0(0x4A0), model, 3);
+        if (z == -100.0f || z <= -250.0f) {
+            z = FUN_00196778(gen->m_vecPosX, gen->m_vecPosY);
+        }
+        flags260 = veh->m_nFlags260 | 0x0080000000000000ULL;
+    } else {
+        CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model);
+        bool groundFound = true;
+        if ((modelInfo->m_nVehicleFlags & 0x40) == 0) {
+            if (z == -100.0f || z <= -250.0f) {
+                CVectorPad pos;
+                pos.x = gen->m_vecPosX;
+                pos.y = gen->m_vecPosY;
+                pos.z = 1000.0f;
+                CColPoint colPoint;
+                CEntity* hitEntity = NULL;
+                groundFound = FUN_001921a0(-1000.0f, pos, &colPoint, &hitEntity,
+                                            1, 0, 0, 0, 0) != 0;
+                if (!groundFound) {
+                    return;
+                }
+                z = colPoint.m_vecPosition.z;
+            } else {
+                s32 found = 0;
+                z = FUN_001967f8(gen->m_vecPosX, gen->m_vecPosY, z, &found);
+                groundFound = found != 0;
+            }
+        }
+        if (!groundFound) {
+            return;
+        }
+
+        modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model);
+        switch (modelInfo->m_vehicleType) {
+        case 4:
+            veh = (CVehicle*)FUN_002e62e8(FUN_003e68e0(0x8C0), model, 3);
+            break;
+        case 5:
+            veh = (CVehicle*)FUN_003f4c68(FUN_003e68e0(0x8B0), model, 3);
+            break;
+        case 6:
+            veh = (CVehicle*)FUN_00335298(FUN_003e68e0(0x6C0), model, 3);
+            ((CBike*)veh)->BikeFlags64() |= 0x200000000ULL;
+            break;
+        case 8:
+            veh = (CVehicle*)FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 3);
+            ((CBike*)veh)->BikeFlags64() |= 0x200000000ULL;
+            break;
+        case 9:
+            veh = (CVehicle*)FUN_00401b58(FUN_003e68e0(0x860), model, 3);
+            break;
+        default:
+            veh = (CVehicle*)FUN_001337f0(FUN_003e68e0(0x820), model, 3, 1);
+            break;
+        }
+        veh->GetDistanceFromCentreOfMassToBaseOfModel();
+        flags260 = veh->m_nFlags260 & ~0x0000400000000000ULL;
+    }
+
+    veh->m_nFlags260 = flags260;
+    veh->m_nFlags &= ~0x800ULL;
+    veh->m_nFlags260 &= ~0x0000100000000000ULL;
+    f32 height = veh->GetDistanceFromCentreOfMassToBaseOfModel();
+    f32 x = gen->m_vecPosX;
+    f32 y = gen->m_vecPosY;
+    veh->m_matrix.pos.x = x;
+    veh->m_matrix.pos.y = y;
+    veh->m_matrix.pos.z = z + height;
+
+    CVectorPad savedPos = veh->m_matrix.pos;
+    veh->m_matrix.SetRotate(0.0f, 0.0f, gen->m_fAngle * 0.017453294f);
+    veh->m_matrix.pos = savedPos;
+    veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x40ULL;
+    veh->m_nDoorLock = 1;
+    FUN_0018f8f8(veh);
+
+    s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
+    if (rnd < gen->m_nAlarm) {
+        veh->m_nAlarmState = 0xFFFF;
+    }
+    rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
+    if (rnd < gen->m_nDoorlock) {
+        veh->m_nDoorLock = 2;
+    }
+
+    if (gen->m_nColor1 >= 0) {
+        CVehicleModelInfo* modelInfo =
+            (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
+        CRGBA32 col1;
+        col1.color32 = FUN_00395e08(modelInfo, (u8)gen->m_nColor1);
+        veh->m_aColIndices1[0] = col1.r;
+        veh->m_aColIndices1[1] = col1.g;
+        veh->m_aColIndices1[2] = col1.b;
+        veh->m_aColIndices1[3] = col1.a;
+
+        modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
+        CRGBA32 col2;
+        col2.color32 = FUN_00395ed0(modelInfo, (u8)gen->m_nColor1);
+        veh->m_aColIndices2[0] = col2.r;
+        veh->m_aColIndices2[1] = col2.g;
+        veh->m_aColIndices2[2] = col2.b;
+        veh->m_aColIndices2[3] = col2.a;
+
+        veh->m_currentColour1 = (s8)gen->m_nColor1;
+        veh->m_currentColour2 = -1;
+    } else if (gen->m_nColor2 >= 0) {
+        CVehicleModelInfo* modelInfo =
+            (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
+        CRGBA32 col1;
+        col1.color32 = FUN_00395f98(modelInfo, (u8)gen->m_nColor2);
+        veh->m_aColIndices1[0] = col1.r;
+        veh->m_aColIndices1[1] = col1.g;
+        veh->m_aColIndices1[2] = col1.b;
+        veh->m_aColIndices1[3] = col1.a;
+
+        modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->m_nModelIndex);
+        CRGBA32 col2;
+        col2.color32 = FUN_00396060(modelInfo, (u8)gen->m_nColor2);
+        veh->m_aColIndices2[0] = col2.r;
+        veh->m_aColIndices2[1] = col2.g;
+        veh->m_aColIndices2[2] = col2.b;
+        veh->m_aColIndices2[3] = col2.a;
+
+        veh->m_currentColour1 = -1;
+        veh->m_currentColour2 = (s8)gen->m_nColor2;
+    }
+
+    FUN_0036ed60((s32)veh->m_pRwObject, 0);
+    gen->m_nVehicleHandle = FUN_00478928(D_00487A98, veh);
+    gen->m_nTimer = FUN_003d9470();
+    if (gen->m_nUsesRemaining == 0) {
+        D_004CD618--;
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9480);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_003d9c90(CCarGenerator* gen) {

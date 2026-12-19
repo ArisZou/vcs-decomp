@@ -280,10 +280,7 @@ public:
     u8 m_nUnk232;                   // 0x232
     u8 m_nGettingInDoorFlags;       // 0x233
     u8 m_nDoorOpenFlags;            // 0x234
-    union {
-        u8 m_nDoorLock;             // 0x235
-        u8 m_nMaxPassengers;        // 0x235
-    };
+    u8 m_nMaxPassengers;            // 0x235
     u8 m_pad236[0x1A];              // 0x236..0x24F
     CEntity* m_pCurGroundEntity;    // 0x250..0x253
     void* m_pCarFire;               // 0x254..0x257
@@ -368,7 +365,10 @@ public:
     CEntity* m_pBlowUpEntity;       // 0x294
     f32 m_fMapObjectHeightAhead;    // 0x298..0x29B
     f32 m_fMapObjectHeightBehind;   // 0x29C..0x29F
-    s32 m_nCreatedBy;               // 0x2A0
+    union {
+        s32 m_nDoorLock;            // 0x2A0
+        s32 m_nCreatedBy;           // legacy alias (same field)
+    };
     u8 m_pad2A4[0x04];              // 0x2A4..0x2A7
     CEntity* m_pLastDamageEntity;   // 0x2A8..0x2AB
     u8 m_pad2AC[0x04];              // 0x2AC..0x2AF
