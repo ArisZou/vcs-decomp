@@ -461,7 +461,7 @@ public:
             u64 m_nBombType : 3;    // 0x708 bits 40..42
             u64 m_bTaxiLight : 1;   // 0x708 bit 43
             u64 m_bDriverLastFrame : 1; // 0x708 bit 44
-            u64 m_nAutomobileFlagsPad45 : 1;
+            u64 m_bBigWheels : 1;   // 0x708 bit 45
             u64 m_bNotDamagedUpsideDown : 1; // 0x708 bit 46
             u64 m_nAutomobileFlagsPad47 : 1;
             u64 m_bStuckInSand : 1; // 0x708 bit 48
