@@ -1,5 +1,6 @@
 #include "common.h"
 #include "CEntity.h"
+#include "CBuilding.h"
 #include "CPool.h"
 #include "CAutomobile.h"
 #include "CPed.h"
@@ -51,9 +52,18 @@ struct CSavedWeapons {
 };
 
 struct tBuildingSwap {
-    u32 building;
-    s32 newModel;
-    s32 oldModel;
+    union {
+        CBuilding* m_pBuilding;
+        u32 building;
+    };
+    union {
+        s32 m_nNewModel;
+        s32 newModel;
+    };
+    union {
+        s32 m_nOldModel;
+        s32 oldModel;
+    };
 };
 
 struct tScriptMarkerPos {
@@ -61,14 +71,17 @@ struct tScriptMarkerPos {
 };
 
 struct tScriptMarker {
-    tScriptMarkerPos pos; // 0x00
-    s32 id;               // 0x10
-    u32 unk14;            // 0x14
-    u16 gen;              // 0x18
-    u8 active;            // 0x1A
-    u8 pad1B;             // 0x1B
-    u8 type;              // 0x1C
-    u8 pad1D[3];          // 0x1D
+    CVectorPad pos; // 0x00
+    s32 id;         // 0x10
+    union {
+        f32 m_fSize; // 0x14
+        u32 unk14;
+    };
+    u16 gen;        // 0x18
+    u8 active;      // 0x1A
+    u8 pad1B;       // 0x1B
+    u8 type;        // 0x1C
+    u8 pad1D[3];    // 0x1D
 };
 
 struct tScriptSphere {
@@ -196,19 +209,22 @@ extern "C" {
     void FUN_002558f0(void* script, void* list);
     void FUN_00255928(void* script, void* list);
     void* FUN_00255950(u32 ip);
-    void FUN_00255fa8(void* script);
+    void CRunningScript_Process(CRunningScript* script) __asm__("FUN_00255fa8");
     s8 FUN_002560d8(void* script);
+    void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) __asm__("FUN_00256180");
     s32 FUN_002562a8(u32 idx);
     s32 FUN_002562f8(s32 handle);
-    void FUN_00256338(void);
-    void FUN_00256868(void* building, s32 oldModel, s32 newModel);
+    void CTheScripts_RenderScriptMarkers(void) __asm__("FUN_00256338");
+    void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) __asm__("FUN_00256588");
+    void CTheScripts_AddToBuildingSwapArray(CBuilding* pBuilding, s32 oldModel, s32 newModel) __asm__("FUN_00256868");
+    void CTheScripts_UndoBuildingSwaps(void) __asm__("FUN_00256a48");
     s32 FUN_00256b58(void* script, u32* pIp, s32 b3d);
-    void FUN_0016eb38(s32 a, s32 b, s32 c, void* d, u8 r, u8 g, u8 bl, u8 al, s32 e);
-    void FUN_0016c4b0(s32 a, f32 b, s32 c, s32 d, u8 e, void* f, u8 r, u8 g, u8 bl, u8 al, s32 h);
+    void* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod);
+    void* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
     f32 FUN_00196778(f32 x, f32 y);
-    void FUN_00194ec8(f32 radius, s32 model, f32* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts, s32 b, s32 c);
-    void FUN_00195288(f32 radius, s32 model, void* sectorList, f32* pos, s32 a, s16* outCount, s32 maxCount, void** outEnts);
-    void FUN_0032e660(void* building, s32 model);
+    void FUN_00194ec8(f32 radius, s32 model, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts, s32 b, s32 c);
+    void FUN_00195288(f32 radius, s32 model, void* sectorList, CVectorPad* pos, s32 a, s16* outCount, s32 maxCount, CEntity** outEnts);
+    void FUN_0032e660(CBuilding* building, s32 model);
     void FUN_0018c3d0(void* a);
     void FUN_001790f0(const char* a);
     s32 FUN_00179188(const char* a, const char* b);
@@ -621,22 +637,16 @@ extern s32 D_0048742C;
 extern u8 D_00487428;
 extern CScriptSphereList D_0050DEF0;
 extern CSavedWeapons D_00740BB8;
-extern u8* D_004CD400;
+extern CRunningScript* D_004CD400;
 extern u8 D_005147D2;
 extern u8 D_00514802;
 extern u32 D_00740C10[];
-extern s32 D_00741210;
+extern s32 D_00741210[];
 extern s32 D_0074121C;
 extern u64 D_004BEAF0[];
-extern u8 D_004AE4C0;
-extern u8 D_004AE4C1;
-extern u8 D_004AE4C2;
-extern u8 D_004AE4C8;
-extern u8 D_004AE4C9;
-extern u8 D_004AE4CA;
-extern u8 D_004AE4D0;
-extern u8 D_004AE4D1;
-extern u8 D_004AE4D2;
+extern u8 D_004AE4C0[];
+extern u8 D_004AE4C8[];
+extern u8 D_004AE4D0[];
 extern u8* D_0048646C;
 extern u32 D_00740AE8[];
 
@@ -1144,7 +1154,7 @@ void CTheScripts_Process(void) {
     CUpsideDownCarCheck_UpdateTimers(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
     CStuckCarCheck_Process(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
     CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(&D_0050C970);
-    FUN_00256338();
+    CTheScripts_RenderScriptMarkers();
     if (D_004CD3F0 != 0) {
         D_004CD3F0--;
     }
@@ -1189,7 +1199,7 @@ void CTheScripts_Process(void) {
         CRunningScript* next = script->m_pNext;
         script->m_anLocalVariables[104] += ms;
         script->m_anLocalVariables[105] += ms;
-        FUN_00255fa8(script);
+        CRunningScript_Process(script);
         script = (next != NULL && next->m_bIsActive != 0) ? next : NULL;
     }
 
@@ -1261,32 +1271,31 @@ void CTheScripts_RestorePlayerWeapons(void) {
     D_00740BB8.m_nCount = 0;
 }
 
-void FUN_00255fa8(void* script) {
-    u8* s = (u8*)script;
-    D_004CD400 = s;
-    if (s[0x20A] != 0) {
+void CRunningScript_Process(CRunningScript* script) {
+    D_004CD400 = script;
+    if (script->m_bIsMissionScript != 0) {
         FUN_00258c18(script);
     }
-    if (s[0x217] != 0 && D_004CD3F0 == 1 && *(u16*)(s + 0x204) == 1) {
-        u16 sp = --(*(u16*)(s + 0x204));
-        *(u32*)(s + 0x10) = *(u32*)(s + sp * 4 + 0x14);
+    if (script->m_bMissionFlag != 0 && D_004CD3F0 == 1 && script->m_nStackPointer == 1) {
+        u16 sp = --script->m_nStackPointer;
+        script->m_nIp = script->m_anStack[sp];
     }
-    if (D_004CD104 >= *(u32*)(s + 0x200)) {
+    if (D_004CD104 >= script->m_nWakeTime) {
         while (FUN_002560d8(script) == 0) {
         }
-    } else {
-        if (s[0x20B] != 0 && D_005147D2 != 0 && D_00514802 == 0) {
-            *(u32*)(s + 0x200) = 0;
-            u32* p = D_00740C10;
-            for (s32 i = 0; i < 8; i++) {
-                if (p[0] != 0) {
-                    p[3] = 0;
-                }
-                p += 0x30;
+    } else if (script->m_bSkipWakeTime != 0 &&
+               CPad::Pads[0].NewState.Cross != 0 &&
+               CPad::Pads[0].OldState.Cross == 0) {
+        script->m_nWakeTime = 0;
+        u32* p = D_00740C10;
+        for (s32 i = 0; i < 8; i++) {
+            if (p[0] != 0) {
+                p[3] = 0;
             }
-            if (D_00741210 != 0) {
-                D_0074121C = 0;
-            }
+            p += 0x30;
+        }
+        if (D_00741210[0] != 0) {
+            D_00741210[3] = 0;
         }
     }
 }
@@ -1327,22 +1336,22 @@ s8 FUN_002560d8(void* script) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00256180(void* script) {
-    u8* s = (u8*)script;
-    u16 sp = --(*(u16*)(s + 0x204));
-    u32 retIp = *(u32*)(s + sp * 4 + 0x14);
-    *(u32*)(s + 0x10) = retIp;
+void CRunningScript_ReturnFromGosubOrFunction(CRunningScript* script) {
+    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    u16 sp = --script->m_nStackPointer;
+    u32 retIp = script->m_anStack[sp];
+    script->m_nIp = retIp;
     if ((retIp & 0x800000) != 0) {
         if ((retIp & 0x400000) != 0) {
-            s[0x209] = (s[0x209] == 0);
+            script->m_bCondResult = (script->m_bCondResult == 0);
         }
-        u32 nSkip = *(u32*)(s + 0x10) >> 24;
-        *(u32*)(s + 0x10) &= 0x3FFFFF;
-        u8 argBase = ((u8*)D_0048741C)[(*(u32*)(s + 0x10))++];
-        u32* src = (u32*)(s + ((*(s32*)(s + 0x1FC) + argBase) * 4 + 0x54));
-        u32 count = ((u8*)D_0048741C)[(*(u32*)(s + 0x10))++];
-        u8 popCount = ((u8*)D_0048741C)[(*(u32*)(s + 0x10))++];
-        u32* dst = (u32*)D_0050DEF8;
+        u32 nSkip = script->m_nIp >> 24;
+        script->m_nIp &= 0x3FFFFF;
+        u8 argBase = scriptSpace[script->m_nIp++];
+        s32* src = &script->m_anLocalVariables[script->m_nLocalsPointer + argBase];
+        u32 count = scriptSpace[script->m_nIp++];
+        u8 popCount = scriptSpace[script->m_nIp++];
+        s32* dst = D_0050DEF8;
         if (count != 0) {
             u32 i = count;
             do {
@@ -1350,9 +1359,9 @@ void FUN_00256180(void* script) {
                 i--;
             } while (i != 0);
         }
-        *(u32*)(s + 0x10) += nSkip;
-        *(s32*)(s + 0x1FC) -= popCount;
-        FUN_00254f70(script, (u32*)(s + 0x10), (s16)count);
+        script->m_nIp += nSkip;
+        script->m_nLocalsPointer -= popCount;
+        FUN_00254f70(script, &script->m_nIp, (s16)count);
     }
 }
 #else
@@ -1380,17 +1389,22 @@ s32 FUN_002562f8(s32 handle) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_00256338(void) {
-    u32* marker = (u32*)D_0050CE10;
-    for (u32 i = 0; i < 16; i++, marker += 8) {
-        if (*((u8*)marker + 0x1A) != 0) {
-            u8 type = *((u8*)marker + 0x1C);
+void CTheScripts_RenderScriptMarkers(void) {
+    for (u32 i = 0; i < 16; i++) {
+        tScriptMarker* marker = &D_0050CE10[i];
+        if (marker->active != 0) {
+            u8 type = marker->type;
             if (type == 6) {
-                FUN_0016eb38(marker[5], marker[4], 6, marker, D_004AE4C0, D_004AE4C1, D_004AE4C2, 0xE4, 0x800);
+                FUN_0016eb38(marker->m_fSize, 0.1f, marker->id, 6, &marker->pos,
+                             D_004AE4C0[0], D_004AE4C0[1], D_004AE4C0[2], 0xE4, 0x800);
             } else if (type == 7) {
-                FUN_0016c4b0(marker[5], 0.1f, 0, marker[4], type, marker, D_004AE4C8, D_004AE4C9, D_004AE4CA, 0xE4, 0x400);
+                FUN_0016c4b0(marker->m_fSize, 0.1f, 0.0f, marker->id, type, &marker->pos,
+                             D_004AE4C8[0], D_004AE4C8[1], D_004AE4C8[2], 0xE4, 0x400,
+                             0, NULL, 0, 0);
             } else {
-                FUN_0016c4b0(marker[5], 0.1f, 0, marker[4], type, marker, D_004AE4D0, D_004AE4D1, D_004AE4D2, 0xE4, 0x800);
+                FUN_0016c4b0(marker->m_fSize, 0.1f, 0.0f, marker->id, type, &marker->pos,
+                             D_004AE4D0[0], D_004AE4D0[1], D_004AE4D0[2], 0xE4, 0x800,
+                             0, NULL, 0, 0);
             }
         }
     }
@@ -1426,35 +1440,35 @@ void FUN_00256548(s32 handle) {
 
 #ifdef NON_MATCHING
 
-void FUN_00256588(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) {
+void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) {
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
     f32 minDist = radius + radius;
-    void* best = NULL;
+    CBuilding* best = NULL;
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(D_0072A990);
     if (oldModel < 0) {
-        oldModel = *(s32*)(D_0072A990 + (-oldModel) * 0x1C + 0x18);
+        oldModel = usedObjects[-oldModel].index;
     }
     if (newModel < 0) {
-        newModel = *(s32*)(D_0072A990 + (-newModel) * 0x1C + 0x18);
+        newModel = usedObjects[-newModel].index;
     }
-    f32 pos[4];
-    pos[0] = x; pos[1] = y; pos[2] = z;
+    CVectorPad pos(x, y, z);
     s16 count = 0;
-    void* ents[16];
-    FUN_00194ec8(radius, oldModel, pos, 1, &count, 16, ents, 1, 0);
+    CEntity* ents[16];
+    FUN_00194ec8(radius, oldModel, &pos, 1, &count, 16, ents, 1, 0);
     if (count == 0) {
-        FUN_00195288(radius, oldModel, D_0048646C, pos, 1, &count, 16, ents);
+        FUN_00195288(radius, oldModel, D_0048646C, &pos, 1, &count, 16, ents);
         if (count == 0) {
-            s32 level = FUN_00367880(D_00488C60, (CVectorPad*)pos);
-            FUN_00195288(radius, oldModel, D_0048646C + level * 4, pos, 1, &count, 16, ents);
+            s32 level = FUN_00367880(D_00488C60, &pos);
+            FUN_00195288(radius, oldModel, D_0048646C + level * 4, &pos, 1, &count, 16, ents);
         }
     }
     for (s32 i = 0; i < count; i++) {
-        u8* ent = (u8*)ents[i];
-        f32 dx = *(f32*)(ent + 0x30) - x;
-        f32 dy = *(f32*)(ent + 0x34) - y;
-        f32 dz = *(f32*)(ent + 0x38) - z;
+        CBuilding* ent = static_cast<CBuilding*>(ents[i]);
+        f32 dx = ent->m_matrix.pos.x - x;
+        f32 dy = ent->m_matrix.pos.y - y;
+        f32 dz = ent->m_matrix.pos.z - z;
         f32 dist = Sqrt(dx * dx + dy * dy + dz * dz);
         if (dist < minDist) {
             best = ent;
@@ -1463,7 +1477,7 @@ void FUN_00256588(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) {
     }
     if (best != NULL) {
         FUN_0032e660(best, newModel);
-        FUN_00256868(best, oldModel, newModel);
+        CTheScripts_AddToBuildingSwapArray(best, oldModel, newModel);
     }
 }
 #else
@@ -1472,40 +1486,40 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256588);
 
 #ifdef NON_MATCHING
 
-void FUN_00256868(void* building, s32 oldModel, s32 newModel) {
-    tBuildingSwap* swaps = (tBuildingSwap*)D_00740728;
+void CTheScripts_AddToBuildingSwapArray(CBuilding* pBuilding, s32 oldModel, s32 newModel) {
+    tBuildingSwap* swaps = reinterpret_cast<tBuildingSwap*>(D_00740728);
     u16 i = 0;
     bool found = false;
     while (i < 80 && !found) {
-        if (swaps[i].building == (u32)building) {
+        if (swaps[i].m_pBuilding == pBuilding) {
             found = true;
         } else {
             i++;
         }
     }
     if (found) {
-        if (newModel == swaps[i].oldModel) {
-            swaps[i].building = 0;
-            swaps[i].newModel = -1;
-            swaps[i].oldModel = -1;
+        if (newModel == swaps[i].m_nOldModel) {
+            swaps[i].m_pBuilding = NULL;
+            swaps[i].m_nNewModel = -1;
+            swaps[i].m_nOldModel = -1;
         } else {
-            swaps[i].newModel = newModel;
+            swaps[i].m_nNewModel = newModel;
         }
         return;
     }
     i = 0;
     found = false;
     while (i < 80 && !found) {
-        if (swaps[i].building == 0) {
+        if (swaps[i].m_pBuilding == NULL) {
             found = true;
         } else {
             i++;
         }
     }
     if (found) {
-        swaps[i].building = (u32)building;
-        swaps[i].newModel = newModel;
-        swaps[i].oldModel = oldModel;
+        swaps[i].m_pBuilding = pBuilding;
+        swaps[i].m_nNewModel = newModel;
+        swaps[i].m_nOldModel = oldModel;
     }
 }
 
@@ -1543,15 +1557,15 @@ void FUN_00256978(void* entity, s32 bVisible) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00256a48(void) {
-    tBuildingSwap* swaps = (tBuildingSwap*)D_00740728;
+void CTheScripts_UndoBuildingSwaps(void) {
+    tBuildingSwap* swaps = reinterpret_cast<tBuildingSwap*>(D_00740728);
     for (u16 i = 0; i < 80; i++) {
-        u32 building = swaps[i].building;
-        if (building != 0) {
-            FUN_0032e660((void*)building, swaps[i].oldModel);
-            swaps[i].building = 0;
-            swaps[i].newModel = -1;
-            swaps[i].oldModel = -1;
+        CBuilding* pBuilding = swaps[i].m_pBuilding;
+        if (pBuilding != NULL) {
+            FUN_0032e660(pBuilding, swaps[i].m_nOldModel);
+            swaps[i].m_pBuilding = NULL;
+            swaps[i].m_nNewModel = -1;
+            swaps[i].m_nOldModel = -1;
         }
     }
 }
