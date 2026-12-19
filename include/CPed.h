@@ -96,6 +96,8 @@ struct CAnimBlendAssociation {
     f32 m_fBlendDelta;          // 0x24..0x27
     f32 m_fCurrentTime;         // 0x28..0x2B
     f32 m_fSpeed;               // 0x2C..0x2F
+    s16 m_nAnimId;              // 0x30..0x31
+    s16 m_nAnimFlags;           // 0x32..0x33
 
     inline f32 GetProgress() const {
         return m_fCurrentTime / m_pHierarchy->m_fTotalTime;
@@ -170,7 +172,16 @@ public:
             u64 m_nPedFlags2Pad6_63 : 58;
         };
     };
-    u8 m_pad1E0[0xA0];          // 0x1E0..0x27F
+    u8 m_pad1E0[0x10];          // 0x1E0..0x1EF
+    s32 m_nAnimSeatModelIndex;  // 0x1F0..0x1F3
+    u8 m_pad1F4[0x0C];          // 0x1F4..0x1FF
+    CMatrix m_animMatrix;       // 0x200..0x23F
+    u8 m_pad240[0x20];          // 0x240..0x25F
+    CVectorPad m_vecAnimPos;    // 0x260..0x26F
+    s32 m_nAnimPosMode;         // 0x270..0x273
+    u8 m_pad274[4];             // 0x274..0x277
+    f32 m_fAnimPosSpeed;        // 0x278..0x27B
+    u8 m_pad27C[4];             // 0x27C..0x27F
     s32 m_prevObjective;        // 0x280..0x283
     u8 m_pad284[0x0C];          // 0x284..0x28F
     CVectorPad m_nextRoutePointPos; // 0x290..0x29F

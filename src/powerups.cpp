@@ -215,6 +215,9 @@ extern "C" {
     void FUN_003b8568(void*, u8);
     void FUN_002589a8(u8*, s32, u32*);
     void FUN_00254b90(u8*, u8*, s32, s32*);
+    void FUN_00253d80(u8*, s32, s32, u8*);
+    void* FUN_00131380(u32);
+    void* FUN_00130f40(void*, s32, s32);
     void FUN_00180f70(s32, s32);
     void* FUN_00471818(void*, s32);
     void* FUN_00471788(void*, s32);
@@ -265,6 +268,12 @@ extern "C" {
     void FUN_0018fa50(CEntity*, s32);
     void FUN_00196940(CEntity*);
     void FUN_001b1e58(PowerUpBitReader*, void*);
+    CAnimBlendAssociation* FUN_00219438(CPed*);
+    void FUN_00214ad0(CPed*, CVectorPad*);
+    void FUN_00406ef8(CVectorPad*, s32);
+    f32 FUN_003127e0(void*, s32, f32);
+    s32 FUN_002a7560(void*, u32);
+    void FUN_00312b40(u8*, s32, CEntity**);
     s32 FUN_0034aa58(void*, void*);
     s32 FUN_002af668(void*);
     void FUN_003b6218(CMenuManager*);
@@ -295,6 +304,7 @@ extern "C" {
     extern u8 D_00520D60[];
     extern u32 D_004CD104;
     extern s32 D_0050DEF8[];
+    extern f32 D_0050DEFC;
     extern s32 D_0050DF08;
     extern s32 D_0050DF10;
     extern s32 D_0050DF14;
@@ -332,6 +342,10 @@ extern "C" {
     extern u8 D_004E4910[];
     extern CProjectileInfo D_004E3460[32];
     extern u32 D_004883A8;
+    extern f32 D_004883B0;
+    extern f32 D_004883B4;
+    extern u16 D_004883BC;
+    extern u32 D_004B57C0[];
     extern CVectorPad D_00520F00[5];
     f32 FUN_00312b00(f32, f32, f32, f32);
     f32 func_00312820(void*, s32, f32);
@@ -786,7 +800,77 @@ extern "C" s32 FUN_0030ae70(u8* a, u8* b) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae70);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0030ae98(CPed* ped) {
+    CObjectPlaceable placeable;
+    placeable.m_matrix = ped->m_animMatrix;
+    placeable.m_pMatrix = NULL;
+    placeable.m_nFlags &= ~1ULL;
+
+    CVectorPad pos;
+    if (ped->m_nAnimPosMode == 6) {
+        s32 model = ped->m_nAnimSeatModelIndex;
+        CBaseModelInfo* modelInfo = (model < CModelInfo::ms_numModelInfos)
+            ? CModelInfo::ms_modelInfoPtrs[model]
+            : NULL;
+        pos = ((CVehicleModelInfo*)modelInfo)->GetFrontSeatPosn();
+        FUN_00214ad0(ped, &pos);
+    } else {
+        pos = ped->m_vecAnimPos;
+    }
+
+    CAnimBlendAssociation* assoc = FUN_00219438(ped);
+    f32 progress = assoc->m_fCurrentTime;
+    assoc = FUN_00219438(ped);
+    progress = progress / assoc->m_pHierarchy->m_fTotalTime;
+    if (progress < 0.0f) {
+        progress = 0.0f;
+    }
+    pos.x += progress * ped->m_fAnimPosSpeed;
+
+    f32 blend = 1.0f;
+    if (ped->m_nAnimPosMode != 6) {
+        assoc = FUN_00219438(ped);
+        if (assoc->m_nAnimId == 0x3E) {
+            assoc = FUN_00219438(ped);
+            f32 current = assoc->m_fCurrentTime;
+            assoc = FUN_00219438(ped);
+            f32 total = assoc->m_pHierarchy->m_fTotalTime;
+            f32 fadeStart = D_004883B4;
+            f32 t = current / total - fadeStart;
+            if (t < 0.0f) {
+                t = 0.0f;
+            }
+            blend = t / (1.0f - fadeStart);
+        } else {
+            assoc = FUN_00219438(ped);
+            f32 current = assoc->m_fCurrentTime;
+            assoc = FUN_00219438(ped);
+            f32 total = assoc->m_pHierarchy->m_fTotalTime;
+            f32 fadeStart = D_004883B0;
+            f32 t = current / total - fadeStart;
+            if (t < 0.0f) {
+                t = 0.0f;
+            }
+            blend = t / (1.0f - fadeStart);
+        }
+    }
+
+    CVectorPad worldPos = placeable.m_matrix * pos;
+    worldPos.pad = placeable.m_matrix.pos.pad;
+    f32 originalZ = worldPos.z;
+    CVectorPad groundPos = worldPos;
+    FUN_00406ef8(&groundPos, 0);
+    worldPos.z = originalZ + blend * (groundPos.z - originalZ);
+
+    ped->m_matrix = placeable.m_matrix;
+    ped->m_matrix.pos = worldPos;
+    ped->UpdateRW();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ae98);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -1497,7 +1581,45 @@ extern "C" s32 FUN_0030c984(f32 x) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c984);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0030c990(u8* p) {
+    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+    s32 model = D_0050DEF8[0];
+    if (model < 0) {
+        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+    }
+    CObject* obj = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), model, 0);
+    obj->ObjectCreatedBy = 2;
+
+    f32 x = D_0050DEFC;
+    f32 y = *(f32*)((u8*)&D_0050DEFC + 4);
+    f32 z = *(f32*)((u8*)&D_0050DEFC + 8);
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    z += obj->GetDistanceFromCentreOfMassToBaseOfModel();
+
+    obj->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    obj->m_matrix.pos.x = x;
+    obj->m_matrix.pos.y = y;
+    obj->m_matrix.pos.z = z;
+    obj->UpdateRW();
+    obj->UpdateRwFrame();
+
+    CVectorPad pos = obj->m_matrix.pos;
+    FUN_0025a428(&pos, obj, p);
+    FUN_0018f8f8(obj);
+    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, obj);
+    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
+    if (*(u8*)(p + 0x20a) != 0) {
+        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, p);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c990);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -1691,7 +1813,44 @@ extern "C" s32 FUN_0030d548(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d548);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0030d5b8(u8* p) {
+    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+    s32 model = D_0050DEF8[0];
+    if (model < 0) {
+        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+    }
+    CObject* obj = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), model, 0);
+    obj->ObjectCreatedBy = 2;
+
+    f32 x = D_0050DEFC;
+    f32 y = *(f32*)((u8*)&D_0050DEFC + 4);
+    f32 z = *(f32*)((u8*)&D_0050DEFC + 8);
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+
+    obj->m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    obj->m_matrix.pos.x = x;
+    obj->m_matrix.pos.y = y;
+    obj->m_matrix.pos.z = z;
+    obj->UpdateRW();
+    obj->UpdateRwFrame();
+
+    CVectorPad pos = obj->m_matrix.pos;
+    FUN_0025a428(&pos, obj, p);
+    FUN_0018f8f8(obj);
+    D_0050DEF8[0] = FUN_00472e20(D_00487AA4, obj);
+    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
+    if (*(u8*)(p + 0x20a) != 0) {
+        FUN_00253d80(D_0050C970, D_0050DEF8[0], 3, p);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d5b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2820,7 +2979,149 @@ extern "C" void FUN_00311db8(cAudioManager* audio) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311db8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_00312070(cAudioManager* audio, PowerUpAudioEvent* event) {
+    u32 i = 0;
+    do {
+        u8 surface;
+        u8 other;
+        if (i == 0) {
+            surface = event->m_nEventA;
+            other = event->m_nEventB;
+        } else {
+            surface = event->m_nEventB;
+            other = event->m_nEventA;
+        }
+
+        f32 level = FUN_003127e0(audio, surface, event->m_fUnk0C);
+        if (surface == 6) {
+            if (other == 0x11) {
+                level *= 0.25f;
+            }
+            if (level < 0.6f) {
+                level = level + level;
+                surface = 10;
+                if (level > 1.0f) {
+                    level = 1.0f;
+                }
+            }
+        }
+        if (surface == 0xD && level < 0.8f) {
+            level = 0.8f;
+        }
+        if ((surface == 0xE || surface == 0x10 || surface == 0xD) && other == 0x11) {
+            level = 0.2f;
+        }
+
+        u32 volume = 0x7f;
+        if (surface != 0x11) {
+            volume = ((s32)(level * 40.0f)) & 0xff;
+        }
+        if (volume != 0) {
+            f32 distance = CVectorSqrt(event->m_fDistanceSqr);
+            audio->m_sQueueSample.m_fDistance = distance;
+            u8 adjustedVolume = (u8)FUN_002a7120(50.0f, distance, audio, volume);
+            audio->m_sQueueSample.m_nVolume = adjustedVolume;
+            if (adjustedVolume != 0) {
+                u32 sample = D_004B57C0[surface];
+                audio->m_sQueueSample.m_nSampleIndex = sample;
+                switch (sample) {
+                case 0x5D:
+                case 0x6E:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[3] + i) & 1;
+                    break;
+                case 0x5F:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[1] + i) & 3;
+                    break;
+                case 0x63:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[0] + i) & 3;
+                    break;
+                case 0x71:
+                case 0x7F:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[4] + i) & 1;
+                    break;
+                case 0x75:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[3] + i) % 3;
+                    break;
+                case 0x79:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[2] + i) % 3;
+                    break;
+                case 0x7C:
+                    audio->m_sQueueSample.m_nSampleIndex +=
+                        (audio->m_anRandomTable[1] + i) % 3;
+                    break;
+                default:
+                    break;
+                }
+
+                u32 frequency;
+                switch (surface) {
+                case 7:
+                    frequency = 0x34BC;
+                    break;
+                case 0xF:
+                    frequency = 0x2273;
+                    break;
+                case 0x13:
+                    frequency = FUN_0010df48(D_004CDA08,
+                        audio->m_sQueueSample.m_nSampleIndex) * 2;
+                    break;
+                case 0x17:
+                    frequency = 6000;
+                    break;
+                case 0x18:
+                    frequency = 8000;
+                    break;
+                default:
+                    frequency = FUN_0010df48(D_004CDA08,
+                        audio->m_sQueueSample.m_nSampleIndex);
+                    break;
+                }
+                audio->m_sQueueSample.m_nFrequency = frequency;
+
+                FUN_00312b40((u8*)audio, (s32)i, (CEntity**)event);
+                audio->m_sQueueSample.m_nFrequency +=
+                    FUN_002a7560(audio, audio->m_sQueueSample.m_nFrequency >> 4);
+
+                u16 counter = D_004883BC;
+                D_004883BC = (u16)(counter + 1);
+                audio->m_sQueueSample.m_nCounter = counter;
+                if (D_004883BC >= 0xff) {
+                    D_004883BC = 0x2C;
+                }
+
+                audio->m_sQueueSample.m_vecPos = event->m_vecPos;
+                audio->m_sQueueSample.m_nBankIndex = 0;
+                audio->m_sQueueSample.m_bIs2D = 0;
+                audio->m_sQueueSample.m_bReflections = 0;
+                audio->m_sQueueSample.m_nPriority = 3;
+                audio->m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+                audio->m_sQueueSample.m_MaxDistance = 50.0f;
+                audio->m_sQueueSample.m_bStatic = 1;
+                audio->m_sQueueSample.m_nLoopCount = 1;
+
+                if (event->m_nOwnerA == (u32)FUN_0024a430() ||
+                    event->m_nOwnerB == (u32)FUN_0024a430()) {
+                    FUN_002a7658(audio, 0);
+                } else if (surface != 0x11 && other != 0x11) {
+                    FUN_002a7658(audio, 0);
+                }
+            }
+        }
+
+        i = (i + 1) & 0xff;
+    } while (i < 2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312070);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
