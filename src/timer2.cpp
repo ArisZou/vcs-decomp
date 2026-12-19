@@ -33,7 +33,7 @@ extern "C" {
     extern Timer2FlagPair D_004B4CC8;
     extern Timer2GsRegTable D_004B4CD0;
     extern Timer2GsRegTable D_004B4CE0;
-    extern f32 D_004CD570[2];
+    extern f32 D_004CD570[4];
     extern s32 D_004CD578;
     extern s32 D_00488320;
     extern s32 D_00488324;
@@ -43,7 +43,7 @@ extern "C" {
     extern s32 D_004CD264;
     extern s32 D_004CD268;
     extern s32 D_004CD26C;
-    extern void* D_004CD56C;
+    extern u8* D_004CD56C;
     extern s32 D_004CD57C;
     extern s32 D_004CD580;
     extern void* D_00742AB0[4];
@@ -51,7 +51,7 @@ extern "C" {
     extern Timer2MatBlock D_00520A40;
     extern GsBuffer00520F90 D_00520F90;
     extern Timer2GsRegPair D_00729510[];
-    extern u8 D_00742AD0[];
+    extern f32 D_00742AD0[4];
     extern f32 D_00742AC0[4];
     extern u64 D_00742B50[2];
     extern u8 D_004947B0[];
@@ -79,10 +79,11 @@ extern "C" {
     void* FUN_001aa998(void* dst, const void* src);
     void FUN_001aa9c0(void* out, const void* a, const void* b);
     void FUN_002f4ef8(u32 *node, u32 *link);
-    void FUN_002f4fa0(void);
-    void FUN_002f53d8(Timer2Pair32* p1, Timer2Pair32* p2, Timer2Pair32* p3, Timer2Pair32* p4);
-    void FUN_002f5520(void);
-    void FUN_002f5560(s32 v);
+    void Timer2_Initialise(void) __asm__("FUN_002f4fa0");
+    void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0,
+                                 Timer2Pair32* textureBase1, Timer2Pair32* clutBase1) __asm__("FUN_002f53d8");
+    void Timer2_EmitFlusha(void) __asm__("FUN_002f5520");
+    void Timer2_SetInstanceMatrix(const void* matrix) __asm__("FUN_002f5560");
     void FUN_002f5a18(void* p, s32 c, f32 a, f32 b);
     void FUN_002f5c38(f32 a, f32 b);
     void FUN_002f5c80(s32 v);
@@ -138,12 +139,13 @@ extern "C" {
     extern s32 D_00520840;
     extern u8 D_00520690[];
     extern u8 D_00520D10[];
-    extern f32 D_00520D50[4];
+    extern u32 D_00520D50[4];
     void* FUN_002f4e70(void* p);
     f32 FUN_002f7008(f32 x);
     void FUN_002f72c8(s32 idx, u32 zbp, u32 psm, s32 zmsk);
     f32 FUN_0032e3d0(void* a, void* b);
-    void FUN_002f55b0(void* p);
+    void Timer2_SetInstanceMatrixRef(const void* matrix) __asm__("FUN_002f55b0");
+    void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* cameraPos) __asm__("FUN_002f5628");
     void FUN_002fa138(s32 a, s32 b);
     u8* FUN_002f4ea8(void);
     void FUN_002f5608(void);
@@ -266,11 +268,11 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F4F50);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f4fa0(void) {
+void Timer2_Initialise(void) {
     D_004882DC = FUN_0017a080(FUN_002bd148(0x140));
     FUN_0017a488(D_004882DC, 0);
 
-    D_004CD56C = FUN_00102d38(FUN_002bd148(0x60), D_004882DC);
+    D_004CD56C = static_cast<u8*>(FUN_00102d38(FUN_002bd148(0x60), D_004882DC));
     FUN_00102d70(D_004CD56C);
     FUN_00102d80(D_004CD56C, D_002AC800);
     FUN_00102d80(D_004CD56C, D_002AD6E0);
@@ -284,26 +286,25 @@ void FUN_002f4fa0(void) {
 
     FUN_003f9e50(D_00520860);
 
-    CVectorPad vec;
-    FUN_0039cd88(1.0f, 0.0f, 0.0f, 0.0f, &vec);
-    D_00520960.right = vec;
-    FUN_0039cd88(0.0f, 1.0f, 0.0f, 0.0f, &vec);
-    D_00520960.up = vec;
-    FUN_0039cd88(0.0f, 0.0f, 1.0f, 0.0f, &vec);
-    D_00520960.at = vec;
-    FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, &vec);
-    D_00520960.pos = vec;
+    CVectorPad axis;
+    FUN_0039cd88(1.0f, 0.0f, 0.0f, 0.0f, &axis);
+    D_00520960.right = axis;
+    FUN_0039cd88(0.0f, 1.0f, 0.0f, 0.0f, &axis);
+    D_00520960.up = axis;
+    FUN_0039cd88(0.0f, 0.0f, 1.0f, 0.0f, &axis);
+    D_00520960.at = axis;
+    FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, &axis);
+    D_00520960.pos = axis;
 
     D_00742AC0[0] = 1.0f;
     D_00742AC0[1] = 1.0f;
     D_00742AC0[2] = 10.0f;
     D_00742AC0[3] = 1000.0f;
 
-    f32* rect = (f32*)D_00742AD0;
-    rect[0] = 0.0f;
-    rect[1] = 0.0f;
-    rect[2] = 640.0f;
-    rect[3] = 480.0f;
+    D_00742AD0[0] = 0.0f;
+    D_00742AD0[1] = 0.0f;
+    D_00742AD0[2] = 640.0f;
+    D_00742AD0[3] = 480.0f;
 
     D_004882C0[0] = 0.01f;
     D_004882C0[1] = 0.01f;
@@ -311,13 +312,15 @@ void FUN_002f4fa0(void) {
     D_004882C8[1] = 0.99f;
 
     D_004CD578 = 0x18;
-    ((f32*)D_004CD570)[2] = 2048.0f;
-    ((f32*)D_004CD570)[3] = 2048.0f;
+    D_004CD570[2] = 2048.0f;
+    D_004CD570[3] = 2048.0f;
 
     D_00742AE0.regs[0].f00 = 0x3000400000008000ULL;
     D_00742AE0.regs[1].f00 = 0x3000400000008000ULL;
-    *(u64*)&D_00742AE0.regs[0].f08 = 0x412ULL;
-    *(u64*)&D_00742AE0.regs[1].f08 = 0x412ULL;
+    D_00742AE0.regs[0].f08 = 0x412;
+    D_00742AE0.regs[0].f0c = 0;
+    D_00742AE0.regs[1].f08 = 0x412;
+    D_00742AE0.regs[1].f0c = 0;
     D_00742AE0.f34 = 0;
 
     FUN_002f61c0(0, 0xC);
@@ -332,19 +335,18 @@ void FUN_002f4fa0(void) {
     D_00742AE0.f34 &= ~2;
     FUN_002f6268(0, 0x20, 0);
     FUN_002f6268(1, 0x20, 0);
-    FUN_002f5cd8((u8*)D_004CD56C);
+    FUN_002f5cd8(D_004CD56C);
     FUN_002f5d40(1);
     FUN_002f5d68(0);
 
-    u32* d50 = (u32*)D_00520D50;
-    d50[0] = 0x3E1DB380;
-    d50[1] = 0xBF847A00;
-    d50[2] = 0x4041BA98;
-    d50[3] = 0xC00958B4;
+    D_00520D50[0] = 0x3E1DB380;
+    D_00520D50[1] = 0xBF847A00;
+    D_00520D50[2] = 0x4041BA98;
+    D_00520D50[3] = 0xC00958B4;
 
     D_00488310 = &D_00742AE0;
-    *(f32*)&D_00742AE0.f40 = 0.0f;
-    *(f32*)&D_00742AE0.f44 = 0.0f;
+    D_00742AE0.f40 = 0.0f;
+    D_00742AE0.f44 = 0.0f;
 
     FUN_003f9e50(D_00520D10);
     FUN_00329840(0x100);
@@ -356,34 +358,35 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f4fa0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f53d8(Timer2Pair32* p1, Timer2Pair32* p2, Timer2Pair32* p3, Timer2Pair32* p4) {
-    u64* p = (u64*)D_00520F90.unk18;
+void Timer2_EmitCameraPacket(Timer2Pair32* textureBase0, Timer2Pair32* clutBase0,
+                             Timer2Pair32* textureBase1, Timer2Pair32* clutBase1) {
+    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
     *p++ = 0x10000000ULL;
-    D_00520F90.unk18 = (u32)p;
+    D_00520F90.unk18 = reinterpret_cast<u32>(p);
     p[0] = 0x1300000001000101ULL;
-    D_00520F90.unk18 = (u32)(p + 1);
-    p[1] = ((u64)(D_004882DC + 0x10) << 32) | 0x50000000ULL;
-    D_00520F90.unk18 = (u32)(p + 2);
+    D_00520F90.unk18 = reinterpret_cast<u32>(p + 1);
+    p[1] = (static_cast<u64>(D_004882DC + 0x10) << 32) | 0x50000000ULL;
+    D_00520F90.unk18 = reinterpret_cast<u32>(p + 2);
     p[2] = 0x1000000000000000ULL;
-    D_00520F90.unk18 = (u32)(p + 3);
+    D_00520F90.unk18 = reinterpret_cast<u32>(p + 3);
     D_004882A0 = 0x3E1F;
     FUN_002f7348();
     FUN_002f7370();
-    if (p1 != NULL) {
-        D_00742B30[0].f00 = p1->f00;
-        D_00742B30[0].f04 = p1->f04;
+    if (textureBase0 != NULL) {
+        D_00742B30[0].f00 = textureBase0->f00;
+        D_00742B30[0].f04 = textureBase0->f04;
     }
-    if (p2 != NULL) {
-        D_00742B40[0].f00 = p2->f00;
-        D_00742B40[0].f04 = p2->f04;
+    if (clutBase0 != NULL) {
+        D_00742B40[0].f00 = clutBase0->f00;
+        D_00742B40[0].f04 = clutBase0->f04;
     }
-    if (p3 != NULL) {
-        D_00742B30[1].f00 = p3->f00;
-        D_00742B30[1].f04 = p3->f04;
+    if (textureBase1 != NULL) {
+        D_00742B30[1].f00 = textureBase1->f00;
+        D_00742B30[1].f04 = textureBase1->f04;
     }
-    if (p4 != NULL) {
-        D_00742B40[1].f00 = p4->f00;
-        D_00742B40[1].f04 = p4->f04;
+    if (clutBase1 != NULL) {
+        D_00742B40[1].f00 = clutBase1->f00;
+        D_00742B40[1].f04 = clutBase1->f04;
     }
     D_004882B8 = 0;
 }
@@ -393,13 +396,13 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f53d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (64-bit constant synthesis diff only)
-void FUN_002f5520(void) {
-    u64 *p = (u64*)D_00520F90.unk18;
+void Timer2_EmitFlusha(void) {
+    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
     *p = 0x10000000ULL;
     p++;
-    D_00520F90.unk18 = (u32)p;
+    D_00520F90.unk18 = reinterpret_cast<u32>(p);
     *p = 0x1300000001000101ULL;
-    D_00520F90.unk18 = (u32)(p + 1);
+    D_00520F90.unk18 = reinterpret_cast<u32>(p + 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5520);
@@ -407,8 +410,8 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5520);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (unused parameter move diff only)
-void FUN_002f5560(s32 v) {
-    FUN_001aa998(D_00520860, (const void*)v);
+void Timer2_SetInstanceMatrix(const void* matrix) {
+    FUN_001aa998(D_00520860, matrix);
     D_004882B8 = 0;
     D_004882A0 |= 0x200;
     D_004882D4 |= 4;
@@ -419,10 +422,10 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f5560);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
-void FUN_002f55b0(void* p) {
-    if ((s32)p != D_004882B8) {
-        D_004882B8 = (s32)p;
-        FUN_001aa998(D_00520860, p);
+void Timer2_SetInstanceMatrixRef(const void* matrix) {
+    if (matrix != reinterpret_cast<const void*>(D_004882B8)) {
+        D_004882B8 = reinterpret_cast<s32>(matrix);
+        FUN_001aa998(D_00520860, matrix);
         D_004882A0 |= 0x200;
         D_004882D4 |= 4;
     }
@@ -432,37 +435,37 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f55b0);
 #endif
 
 void FUN_002f5608(void) {
-    FUN_002f55b0(D_00520D10);
+    Timer2_SetInstanceMatrixRef(D_00520D10);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f5628(const CMatrix* mat, const CVectorPad* pos) {
-    CMatrix m1;
-    CMatrix m2;
-    CMatrix m3;
-    CVectorPad negPos;
-    CMatrix m4;
+void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* cameraPos) {
+    CMatrix orientation;
+    CMatrix translation;
+    CMatrix view;
+    CVectorPad negPosition;
+    CMatrix viewProduct;
 
-    FUN_003f9e48(&m1);
-    FUN_003f9e48(&m2);
-    FUN_003f9e48(&m3);
+    FUN_003f9e48(&orientation);
+    FUN_003f9e48(&translation);
+    FUN_003f9e48(&view);
 
-    D_00520960.right = mat->right;
-    D_00520960.up = mat->up;
-    D_00520960.at = mat->at;
-    D_00520960.pos = *pos;
+    D_00520960.right = cameraMatrix->right;
+    D_00520960.up = cameraMatrix->up;
+    D_00520960.at = cameraMatrix->at;
+    D_00520960.pos = *cameraPos;
 
-    FUN_003f9e50(&m1);
-    FUN_003f9e50(&m2);
-    FUN_0032e530(-1.0f, &negPos, pos);
-    FUN_003f9f48(&m2, &negPos);
-    FUN_003f9ea0(mat->right.x, mat->right.y, mat->right.z, 0.0f, &m1, 1);
-    FUN_003f9ea0(mat->up.x, mat->up.y, mat->up.z, 0.0f, &m1, 2);
-    FUN_003f9ea0(mat->at.x, mat->at.y, mat->at.z, 0.0f, &m1, 3);
-    FUN_001aa9c0(&m4, &m1, &m2);
-    FUN_001aa998(&m3, &m4);
-    FUN_001aa998(D_005208A0, &m3);
+    FUN_003f9e50(&orientation);
+    FUN_003f9e50(&translation);
+    FUN_0032e530(-1.0f, &negPosition, cameraPos);
+    FUN_003f9f48(&translation, &negPosition);
+    FUN_003f9ea0(cameraMatrix->right.x, cameraMatrix->right.y, cameraMatrix->right.z, 0.0f, &orientation, 1);
+    FUN_003f9ea0(cameraMatrix->up.x, cameraMatrix->up.y, cameraMatrix->up.z, 0.0f, &orientation, 2);
+    FUN_003f9ea0(cameraMatrix->at.x, cameraMatrix->at.y, cameraMatrix->at.z, 0.0f, &orientation, 3);
+    FUN_001aa9c0(&viewProduct, &orientation, &translation);
+    FUN_001aa998(&view, &viewProduct);
+    FUN_001aa998(D_005208A0, &view);
     D_004882A0 |= 0x400;
     D_004882D4 |= 2;
 }

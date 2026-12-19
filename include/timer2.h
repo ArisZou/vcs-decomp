@@ -19,8 +19,8 @@ struct Timer2CtrlBlock {
     u32 f34;
     u32 f38;
     f32 f3c;
-    u32 f40;
-    u32 f44;
+    f32 f40;
+    f32 f44;
     f32 f48;
     f32 f4c;
 };
