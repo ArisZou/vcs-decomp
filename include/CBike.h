@@ -42,7 +42,10 @@ public:
     f32 m_afWheelSuspHeights[4];    // 0x540..0x54F
     f32 m_afWheelSuspHeightsPrev[4];// 0x550..0x55F
     f32 m_afWheelTimer[4];          // 0x560..0x56F
-    f32 m_fUnk570;                  // 0x570
+    union {
+        f32 m_fUnk570;              // 0x570
+        f32 m_bike_unused1;         // 0x570
+    };
     union {
         f32 m_afUnk574[2];          // 0x574..0x57B
         s32 m_anWheelSkidmarkType[2]; // 0x574..0x57B
@@ -93,7 +96,8 @@ public:
         struct {
             u8 m_nUnk5E8;               // 0x5E8
             u8 m_nUnk5E9;               // 0x5E9
-            u8 m_pad5EA[6];             // 0x5EA..0x5EF
+            u8 m_nUnk5EA;               // 0x5EA
+            u8 m_pad5EB[5];             // 0x5EB..0x5EF
         };
     };
     union {
@@ -145,7 +149,10 @@ public:
         u8 m_nDriveWheelsOnGroundPrev; // 0x66A
     };
     u8 m_nUnk66B;                   // 0x66B
-    f32 m_fUnk66C;                  // 0x66C
+    union {
+        f32 m_fUnk66C;              // 0x66C
+        f32 m_fGasPedalAudio;       // 0x66C
+    };
     union {
         f32 m_afUnk670[2];          // 0x670..0x677
         s32 m_anWheelState[2];      // 0x670..0x677
@@ -163,6 +170,8 @@ public:
     inline u64& BikeFlags64() { return *(u64*)((u8*)this + 0x588); }
     inline u64& BikeFlags420() { return *(u64*)((u8*)this + 0x420); }
 
+    CBike* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_00335298");
+    void SetupSuspensionLines(void) __asm__("FUN_00335b28");
     void ProcessControl(void);
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);

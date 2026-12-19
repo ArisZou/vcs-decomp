@@ -76,7 +76,7 @@ struct CVehicleModelInfo {
     CBaseModelInfo base;        // 0x00..0x27
     u8 pad28[0x10];             // 0x28..0x37
     void* m_pHandlingData;      // 0x38
-    u8 pad3C[0x04];             // 0x3C..0x3F
+    void* m_pBikeHandling;      // 0x3C
     void* m_pFlyingHandlingData; // 0x40
     void* m_pHandling168;       // 0x44
     void* m_pBoatHandlingData;  // 0x48
