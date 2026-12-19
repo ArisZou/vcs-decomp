@@ -111,7 +111,9 @@ extern "C" {
     void FUN_004109d8(void* self, u8 idx);
     void FUN_00411d88(void* self);
     void FUN_0045cfb8(void* dst, s32 val, s32 size);
+    void* FUN_0046fc98(u32 size);
     void FUN_0046fcf0(void* ptr, u32 size);
+    void* FUN_002bd148(s32 size);
     void FUN_00471070(void* out, const char* key, void* tmp);
     s32 FUN_00410a40(void* self, void* arg);
     void FUN_002f0d10(CFrontendXtraWidget* self, u32 idx, FXString* src);
@@ -243,7 +245,8 @@ extern "C" {
     void FUN_002ef390(u8* self, u8* ped);
 
     void FUN_002ec8f8(void* self, s32 idx);
-    void FUN_002e45a8(u8* self, u8* vec, f32 angle);
+    s32 FUN_002e45a8(u8* self, u8* vec, f32 angle);
+    u8* FUN_002e4b88(u8* self);
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
     f32 FUN_0044a448(f32 x);
@@ -350,7 +353,125 @@ extern "C" void FUN_002e4428(u8* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4428);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002e45a8(u8* self, u8* vecPtr, f32 angle) {
+    struct EmpireEntry {
+        s32 m_nField00;       // 0x00
+        s32 m_nField04;       // 0x04
+        s32 m_nField08;       // 0x08
+        s32 m_nField0C;       // 0x0C
+        s32 m_nField10;       // 0x10
+        s32 m_nModelId;       // 0x14
+        s32 m_nField18;       // 0x18
+        s32 m_nField1C;       // 0x1C
+        f32 m_fHeading;       // 0x20
+        u8 m_pad24[0x0C];     // 0x24..0x2F
+        CVectorPad m_vecPos;  // 0x30..0x3F
+        s32 m_nField40;       // 0x40
+        u8* m_pField44;       // 0x44
+        u8* m_pField48;       // 0x48
+        u8 m_pad4C[0x04];     // 0x4C..0x4F
+
+        void CopyValuesFrom(const EmpireEntry& src) {
+            m_nField00 = src.m_nField00;
+            m_nField04 = src.m_nField04;
+            m_nField08 = src.m_nField08;
+            m_nField0C = src.m_nField0C;
+            m_nField10 = src.m_nField10;
+            m_nModelId = src.m_nModelId;
+            m_nField18 = src.m_nField18;
+            m_nField1C = src.m_nField1C;
+            m_fHeading = src.m_fHeading;
+            m_vecPos.x = src.m_vecPos.x;
+            m_vecPos.y = src.m_vecPos.y;
+            m_vecPos.z = src.m_vecPos.z;
+            m_vecPos.pad = src.m_vecPos.pad;
+            m_nField40 = src.m_nField40;
+            m_pField44 = src.m_pField44;
+            m_pField48 = src.m_pField48;
+        }
+    };
+
+    struct EmpireEntryList {
+        u8 m_pad00[0x0C];       // 0x00..0x0B
+        s32 m_nCount;           // 0x0C
+        EmpireEntry* m_pBegin;  // 0x10
+        EmpireEntry* m_pEnd;    // 0x14
+        u8 m_pad18[0x04];       // 0x18..0x1B
+        EmpireEntry* m_pCap;    // 0x1C
+    };
+
+    EmpireEntry entry;
+    FUN_002e4b88((u8*)&entry);
+
+    CVectorPad position = *(CVectorPad*)vecPtr;
+    entry.m_fHeading = angle;
+    entry.m_vecPos.x = position.x;
+    entry.m_vecPos.y = position.y;
+    entry.m_vecPos.z = position.z;
+    entry.m_vecPos.pad = position.pad;
+    if (position.x == 0.0f && position.y == 0.0f) {
+        entry.m_nField04 = -1;
+    }
+
+    EmpireEntryList* list = (EmpireEntryList*)self;
+    if (list->m_pEnd == list->m_pCap) {
+        s32 oldSize = (s32)(list->m_pEnd - list->m_pBegin);
+        s32 grow = oldSize != 0 ? oldSize : 1;
+        s32 newCap = oldSize + grow;
+
+        EmpireEntry* newBuf = NULL;
+        if (newCap != 0) {
+            u32 bytes = (u32)(newCap * sizeof(EmpireEntry));
+            if (bytes < 0x101) {
+                newBuf = (EmpireEntry*)FUN_0046fc98(bytes);
+            } else {
+                newBuf = (EmpireEntry*)FUN_002bd148((s32)bytes);
+            }
+        }
+
+        EmpireEntry* newEnd = newBuf;
+        for (EmpireEntry* p = list->m_pBegin; p != list->m_pEnd; p++, newEnd++) {
+            if (newEnd != NULL) {
+                newEnd->CopyValuesFrom(*p);
+            }
+        }
+        if (newEnd != NULL) {
+            newEnd->CopyValuesFrom(entry);
+        }
+        newEnd++;
+
+        for (EmpireEntry* p = list->m_pBegin; p != list->m_pEnd; p++) {
+            FUN_002e4bd0((u8*)p, 2);
+        }
+        if (list->m_pBegin != NULL) {
+            u32 oldBytes = (u32)(list->m_pCap - list->m_pBegin) * sizeof(EmpireEntry);
+            if (oldBytes < 0x101) {
+                FUN_0046fcf0(list->m_pBegin, oldBytes);
+            } else {
+                FUN_002bd1a8(list->m_pBegin);
+            }
+        }
+
+        list->m_pBegin = newBuf;
+        list->m_pEnd = newEnd;
+        list->m_pCap = newBuf + newCap;
+    } else {
+        if (list->m_pEnd != NULL) {
+            list->m_pEnd->CopyValuesFrom(entry);
+        }
+        list->m_pEnd++;
+    }
+
+    s32 index = list->m_nCount;
+    list->m_nCount = index + 1;
+    FUN_002e4bd0((u8*)&entry, 2);
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e45a8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
@@ -1630,7 +1751,113 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eb058);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", func_002EB1B0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel) {
+    struct LocalGuard {
+        void* ptr;
+        u32 pad;
+        u64 flags;
+    };
+    LocalGuard guard;
+    guard.ptr = NULL;
+    guard.flags &= ~1ULL;
+
+    s32 result = 0;
+    for (s32 i = 0; i < 4; i++) {
+        CEntity* entity = (CEntity*)D_00742AA0[i];
+        if (entity == NULL) {
+            continue;
+        }
+        if ((entity->m_nFlags & (1ULL << 18)) != 0) {
+            continue;
+        }
+
+        f32 dx = pos->x - entity->m_matrix.pos.x;
+        f32 dy = pos->y - entity->m_matrix.pos.y;
+        f32 dz = pos->z - entity->m_matrix.pos.z;
+        if (dx * dx + dy * dy + dz * dz >= 64.0f) {
+            continue;
+        }
+
+        CBaseModelInfo* modelInfo =
+            CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
+        CColModel* colModel = modelInfo->GetColModel();
+
+        CMatrix invMatrix;
+        const CMatrix& objectMatrix = entity->m_matrix;
+        invMatrix.right.x = objectMatrix.right.x;
+        invMatrix.right.y = objectMatrix.up.x;
+        invMatrix.right.z = objectMatrix.at.x;
+        invMatrix.up.x = objectMatrix.right.y;
+        invMatrix.up.y = objectMatrix.up.y;
+        invMatrix.up.z = objectMatrix.at.y;
+        invMatrix.at.x = objectMatrix.right.z;
+        invMatrix.at.y = objectMatrix.up.z;
+        invMatrix.at.z = objectMatrix.at.z;
+
+        const CVectorPad& objectPos = objectMatrix.pos;
+        invMatrix.pos.x = -(objectMatrix.right.x * objectPos.x +
+                            objectMatrix.right.y * objectPos.y +
+                            objectMatrix.right.z * objectPos.z);
+        invMatrix.pos.y = -(objectMatrix.up.x * objectPos.x +
+                            objectMatrix.up.y * objectPos.y +
+                            objectMatrix.up.z * objectPos.z);
+        invMatrix.pos.z = -(objectMatrix.at.x * objectPos.x +
+                            objectMatrix.at.y * objectPos.y +
+                            objectMatrix.at.z * objectPos.z);
+        invMatrix.pos.pad = 1.0f;
+
+        CVectorPad localPos = invMatrix * *pos;
+        CVectorPad target(pos->x + vel->x, pos->y + vel->y, pos->z + vel->z);
+        CVectorPad localTarget = invMatrix * target;
+
+        bool hit = false;
+        s32 numSpheres = colModel->m_nNumSpheres;
+        for (s32 j = 0; j < numSpheres; j++) {
+            const CColSphere& sphere = colModel->m_pSpheres[j];
+            f32 radiusSq = sphere.m_fRadius * sphere.m_fRadius;
+
+            f32 d0x = sphere.m_vecCenter.x - localPos.x;
+            f32 d0y = sphere.m_vecCenter.y - localPos.y;
+            f32 d0z = sphere.m_vecCenter.z - localPos.z;
+            if (d0x * d0x + d0y * d0y + d0z * d0z < radiusSq) {
+                hit = true;
+                break;
+            }
+
+            f32 d1x = sphere.m_vecCenter.x - localTarget.x;
+            f32 d1y = sphere.m_vecCenter.y - localTarget.y;
+            f32 d1z = sphere.m_vecCenter.z - localTarget.z;
+            if (d1x * d1x + d1y * d1y + d1z * d1z < radiusSq) {
+                hit = true;
+                break;
+            }
+        }
+
+        if (hit) {
+            result = 1;
+            u8* obj = (u8*)entity;
+            *(u8*)(obj + 0x851) = 0;
+            u32 seed = FUN_00408058();
+            s64 rnd = FUN_00443bc8(seed, 2);
+            f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
+            *(f32*)(obj + 0x750) = sign * 0.1f - 0.05f;
+            *(u8*)(obj + 0x820) = 3;
+            *(s32*)(obj + 0x8AC) = D_004CD104 + 10000;
+        }
+    }
+
+    if (guard.flags & 1ULL) {
+        if (guard.ptr != NULL) {
+            FUN_002c04c8(guard.ptr);
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eb1b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
