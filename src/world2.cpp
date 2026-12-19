@@ -3,6 +3,7 @@
 #include "CVector.h"
 #include "CMatrix.h"
 #include "CEntity.h"
+#include "CTimeCycle.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -116,6 +117,11 @@ extern "C" {
     extern s32 D_0048F048;
     extern s32 D_0048F3D0;
     extern RwRGBAReal D_004A6EE0;
+    extern const char D_004A6B50[];
+    extern const char D_004A6B58[];
+    extern const char D_004A6B60[];
+    extern const char D_004A6B80[];
+    extern const char D_004A6B88[];
     extern const char D_004A6BA8[];
     extern const char D_004A6BC0[];
     extern const char D_004A6BC8[];
@@ -125,8 +131,13 @@ extern "C" {
     extern const char D_004A6C00[];
     extern const char D_004A6C08[];
     extern const char D_004A6C10[];
+    extern const char D_004A6C40[];
+    extern const char D_004A6C48[];
     extern void* D_0048FCD8;
+    extern void** D_0048D36C;
     extern u8 D_004E5B00[];
+    extern s32 D_004E5B30;
+    extern u8 D_006EDCA0[];
     extern u16 D_004E5B40[];
     extern RwIm3DVertex D_004E5B50[];
     extern RwRGBAReal D_004E5BB8;
@@ -282,6 +293,12 @@ extern "C" {
     f32 FUN_0044a8e8(f32, f32);
     f32 FUN_0044aa28(f32, f32);
     void FUN_0045cfb8(void*, s32, s32);
+    void FUN_0045ce10(void*, const void*, u32);
+    void FUN_0045e398(void*, const char*, ...);
+    void FUN_004037e8(void*);
+    void FUN_00460530(void (*)(void));
+    void FUN_002f7090(void*);
+    void FUN_00317ce8(void*);
     void FUN_0046fe00(void);
     void FUN_0046ffa8(void);
     void FUN_00470fa8(void);
@@ -300,10 +317,12 @@ extern "C" {
     s32 FUN_0019ad28(void*, s32);
     s32 FUN_00199ea8(void*, const char*, ...);
     const char* FUN_00109fe8(void*, const char*, ...);
+    void FUN_00109e80(void*, f32);
     void FUN_00109ea0(void*, const char*, s32);
     f32 FUN_00109b90(void*, s32);
     s32 FUN_00109a20(void*, s32);
     void FUN_00109788(void*, s32);
+    void FUN_00109860(void*, s32);
     void FUN_001097f0(void*, s32);
     s32 FUN_00109770(void*);
     void FUN_00109928(void*, s32);
@@ -312,6 +331,7 @@ extern "C" {
     void FUN_00109f28(void*, const char*);
     const char* FUN_00109c38(void*, s32);
     s32 FUN_0010a300(void*, s32);
+    void FUN_0010a190(void*, s32);
     void FUN_0010a1e0(void*, s32);
     void FUN_0010a228(void*, s32, s32);
     void FUN_0010a288(void*);
@@ -380,6 +400,7 @@ extern "C" {
     void FUN_0010a8c0(void*, s32);
     void FUN_002c0bd8(void*, void*);
     u32 FUN_0024e650(void*);
+    void* FUN_0024e7b8(s32, s32, s32, f32);
     void FUN_003e6998(void*);
     void FUN_0019c5e0(void*);
     const char* func_0019AF00(void*, void*, u32*);
@@ -425,7 +446,27 @@ extern "C" {
 }
 
 /* Stock Lua 5.0 lauxlib (non-Rockstar library — kept as INCLUDE_ASM per AGENTS.md) */
+#ifdef NON_MATCHING
+// luaL_argerror (Lua 5.0 lauxlib)
+void FUN_00199ca0(void* L, s32 narg, const char* extramsg) {
+    lua_Debug ar;
+    FUN_002dc048(L, 0, &ar);
+    FUN_002dc5d0(L, D_004A6B50, &ar);
+    if (FUN_0045d41c(ar.namewhat, D_004A6B58) == 0) {
+        narg--;
+        if (narg == 0) {
+            FUN_00199ea8(L, D_004A6B60, ar.name, extramsg);
+            return;
+        }
+    }
+    if (ar.name == NULL) {
+        ar.name = D_004A6B80;
+    }
+    FUN_00199ea8(L, D_004A6B88, narg, ar.name, extramsg);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ca0);
+#endif
 #ifdef NON_MATCHING
 // luaL_typerror (Lua 5.0 lauxlib)
 void FUN_00199d68(void* L, s32 narg, const char* tname) {
@@ -689,8 +730,58 @@ void FUN_0019a6c8(void* L) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a6c8);
 #endif
+#ifdef NON_MATCHING
+// luaL_setn (Lua 5.0 lauxlib)
+void FUN_0019a788(void* L, s32 t, s32 n) {
+    t = (t > 0 || t <= LUA_REGISTRYINDEX) ? t : FUN_00109770(L) + t + 1;
+    FUN_00109ea0(L, D_004A6B50, 1);
+    FUN_0010a1e0(L, t);
+    if (FUN_0019a658(L, 1) >= 0) {
+        FUN_00109ea0(L, D_004A6B50, 1);
+        FUN_00109e80(L, (f32)n);
+        FUN_0010a448(L, t);
+    } else {
+        FUN_0019a6c8(L);
+        FUN_00109928(L, t);
+        FUN_00109e80(L, (f32)n);
+        FUN_0010a448(L, -3);
+        FUN_00109788(L, -2);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a788);
+#endif
+#ifdef NON_MATCHING
+// luaL_getn (Lua 5.0 lauxlib)
+s32 FUN_0019a890(void* L, s32 t) {
+    s32 n;
+    t = (t > 0 || t <= LUA_REGISTRYINDEX) ? t : FUN_00109770(L) + t + 1;
+    FUN_00109ea0(L, D_004A6B50, 1);
+    FUN_0010a1e0(L, t);
+    n = FUN_0019a658(L, 1);
+    if (n >= 0) {
+        return n;
+    }
+    FUN_0019a6c8(L);
+    FUN_00109928(L, t);
+    FUN_0010a1e0(L, -2);
+    n = FUN_0019a658(L, 2);
+    if (n >= 0) {
+        return n;
+    }
+    for (n = 1; ; n++) {
+        FUN_0010a228(L, t, n);
+        if (FUN_00109970(L, -1) == LUA_TNIL) {
+            break;
+        }
+        FUN_00109788(L, -2);
+    }
+    FUN_00109788(L, -2);
+    return n - 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a890);
+#endif
 #ifdef NON_MATCHING
 // luaL_Buffer emptybuffer
 bool FUN_0019a9a0(luaL_Buffer* B) {
@@ -706,7 +797,30 @@ bool FUN_0019a9a0(luaL_Buffer* B) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a9a0);
 #endif
+#ifdef NON_MATCHING
+// luaL_Buffer adjuststack (Lua 5.0 lauxlib)
+void FUN_0019aa08(luaL_Buffer* B) {
+    if (B->lvl > 1) {
+        void* L = B->L;
+        s32 toget = 1;
+        u32 toplen = FUN_00109cd0(L, -1);
+        s32 next;
+        do {
+            next = toget + 1;
+            u32 len = FUN_00109cd0(L, -next);
+            if (B->lvl - toget + 1 < 10 && toplen <= len) {
+                break;
+            }
+            toplen += len;
+            toget = next;
+        } while (next < B->lvl);
+        FUN_0010a8c0(L, toget);
+        B->lvl = B->lvl - toget + 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aa08);
+#endif
 #ifdef NON_MATCHING
 char* FUN_0019aad0(luaL_Buffer* B) {
     if (FUN_0019a9a0(B)) {
@@ -740,7 +854,27 @@ void FUN_0019aba0(luaL_Buffer* B) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aba0);
 #endif
+#ifdef NON_MATCHING
+// luaL_addvalue (Lua 5.0 lauxlib)
+void FUN_0019abd8(luaL_Buffer* B) {
+    void* L = B->L;
+    u32 vl = FUN_00109cd0(L, -1);
+    u32 buffree = (u32)(LUAL_BUFFERSIZE - (B->p - B->buffer));
+    if (vl <= buffree) {
+        FUN_0045ce10(B->p, FUN_00109c38(L, -1), vl);
+        B->p += vl;
+        FUN_00109788(L, -2);
+    } else {
+        if (FUN_0019a9a0(B)) {
+            FUN_00109860(L, -2);
+        }
+        B->lvl++;
+        FUN_0019aa08(B);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019abd8);
+#endif
 #ifdef NON_MATCHING
 // luaL_buffinit
 void FUN_0019aca8(void* L, luaL_Buffer* B) {
@@ -779,7 +913,24 @@ s32 FUN_0019af28(void* L, const char* buff, u32 size, const char* chunkname) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af28);
 #endif
+#ifdef NON_MATCHING
+// callalert (Lua 5.0 lauxlib compatibility helper)
+void FUN_0019af58(void* L, s32 status) {
+    if (status != 0) {
+        FUN_00109f28(L, D_004A6C40);
+        FUN_0010a190(L, LUA_GLOBALSINDEX);
+        if (FUN_00109970(L, -1) == LUA_TFUNCTION) {
+            FUN_00109860(L, -2);
+            FUN_0010a620(L, 1, 0);
+        } else {
+            FUN_0045e398(D_0048D36C[3], D_004A6C48, FUN_00109c38(L, -2));
+            FUN_00109788(L, -3);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af58);
+#endif
 #ifdef NON_MATCHING
 s32 FUN_0019b018(void* L, s32 status) {
     if (status == 0) {
@@ -815,7 +966,38 @@ void FUN_0019b0f0(void) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0f0);
 #endif
+#ifdef NON_MATCHING
+void FUN_0019b118(void) {
+    FUN_00175198(2, 0);
+    FUN_00175198(3, 1);
+    FUN_00175198(4, 1);
+    FUN_00175198(6, 1);
+    FUN_00175198(5, 2);
+    FUN_00175198(7, 2);
+    FUN_00175198(10, 0);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+    FUN_00175198(0xE, 0);
+    FUN_00175198(0xB, 0);
+    if (gTimeCycle != NULL) {
+        u32 colour = (gTimeCycle->m_nCurrentBelowHorizonGreyBlue << 16) |
+                     0xFF000000U |
+                     (gTimeCycle->m_nCurrentBelowHorizonGreyGreen << 8) |
+                     gTimeCycle->m_nCurrentBelowHorizonGreyRed;
+        FUN_00175198(0xC, colour);
+    }
+    FUN_00175198(0xD, 1);
+    if (D_004E5B30 == 0) {
+        FUN_004037e8(D_004E5B00);
+        D_004E5B30 = 1;
+        FUN_00460530(FUN_0019b0f0);
+    }
+    FUN_002f7090(D_004E5B00);
+    FUN_00317ce8(D_006EDCA0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b118);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B248);
 #ifdef NON_MATCHING
 u32 FUN_0019b258(void* frame) {
@@ -858,7 +1040,35 @@ s32 FUN_0019b320(void* object) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b320);
 #endif
+#ifdef NON_MATCHING
+RpHAnimAnimation* FUN_0019b358(RpHAnimAnimation* source) {
+    if (source == NULL) {
+        return NULL;
+    }
+    s32 numFrames = source->numFrames;
+    RpHAnimAnimation* animation = (RpHAnimAnimation*)FUN_0024e7b8(1, numFrames, 0, 0.0f);
+    if (animation == NULL) {
+        return NULL;
+    }
+    CVector zero;
+    FUN_0045cfb8(&zero, 0, sizeof(CVector));
+    CQuaternion identity;
+    identity.x = 0.0f;
+    identity.y = 0.0f;
+    identity.z = 0.0f;
+    identity.w = 1.0f;
+    RpHAnimStdKeyFrame* frame = animation->pFrames;
+    for (s32 i = 0; i < numFrames; i++, frame++) {
+        frame->prevFrame = NULL;
+        frame->time = 0.0f;
+        frame->q = identity;
+        frame->t = zero;
+    }
+    return animation;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b358);
+#endif
 #ifdef NON_MATCHING
 void* FUN_0019b448(void* object, u32* out) {
     *out = FUN_0024ebb0(object);

@@ -27,10 +27,19 @@ struct RpHAnimNodeInfo {
 };
 
 struct RpHAnimStdKeyFrame {
-    u8 pad00[8];        // 0x00..0x07
-    CQuaternion q;      // 0x08..0x17
-    CVector t;          // 0x18..0x23
+    RpHAnimStdKeyFrame* prevFrame; // 0x00
+    f32 time;                      // 0x04
+    CQuaternion q;                 // 0x08..0x17
+    CVector t;                     // 0x18..0x23
 };
+
+struct RpHAnimAnimation {
+    u32 type;                      // 0x00
+    s32 numFrames;                 // 0x04
+    s32 flags;                     // 0x08
+    f32 duration;                  // 0x0C
+    RpHAnimStdKeyFrame* pFrames;   // 0x10
+}; // size = 0x14
 
 struct RpHAnimHierarchy {
     s32 flags;                  // 0x00
