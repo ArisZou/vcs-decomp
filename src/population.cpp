@@ -65,6 +65,10 @@ extern f32 D_006F4CA0;
 extern f32 D_004CD144;
 extern s32 D_0051CFC0;
 extern s32 D_00488014;
+struct PedGroup {
+    s32 m_nModels[16];
+};
+extern PedGroup D_00488014Groups[] __asm__("D_00488014");
 extern s32 D_004CD10C;
 extern u8* D_00486518;
 extern u8* D_00487AA4;
@@ -154,13 +158,12 @@ void FUN_003c3208(s32 ent);
 void FUN_00195380(f32, const CVector*, s32, s16*, s16, void*, s32, s32, s32, s32, s32);
 CSector* FUN_00472698(s32 x, s32 y);
 s32 FUN_003c4170(f32 radius, s32 ent, void* pos);
-s32 FUN_002b8ed0(s32, void*, s32, void*, void*, s32, s32);
 s32 CCollision_ProcessColModels(const CMatrix* matA, CColModel* modelA, const CMatrix* matB, CColModel* modelB,
                                 CColPoint* colPoints, CColPoint* linePoints, f32* lineDists) __asm__("FUN_002b8ed0");
 void FUN_00219340(s32 ped, s32 obj);
-void FUN_001248d8(s32, s32, s32, s32);
-void FUN_0017aca8(s32);
-void FUN_001921a0(f32 z, void* pos, void* colPoint, void* entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL);
+void FUN_001248d8(CPedHostInfo* hostInfo, s32, CPed* ped, s32);
+void FUN_0017aca8(CPedPathFindData* pathFind);
+void FUN_001921a0(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32, s32, s32, s32, s32, s32 = 0, void* = NULL);
 s32 FUN_002bb658(void);
 u32 FUN_002bc1a8(s32);
 void FUN_00368260(void* zones, const CVector* pos, void* zoneInfo);
@@ -182,15 +185,15 @@ void FUN_00206568(s32, s8);
 s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32);
 void FUN_00211868(s32, s32);
 void FUN_0036ed60(u32, s32);
-s32 FUN_001eec40(s32 size);
-s32 FUN_002d85c8(s32 mem, s32 pedType, s32 model);
-void FUN_00472688(f32, f32, f32, s32);
-void FUN_001ffe68(s32, s32, s32);
-s32 FUN_00324d08(s32 mem, s32 model, s32 copType);
-void FUN_00200168(s32, s32);
-s32 FUN_00408f90(s32 mem, s32 pedType);
-void FUN_0020a3b8(f32, s32, s32, s32, s32);
-void FUN_0036d480(s32, s32);
+void* FUN_001eec40(s32 size);
+CPed* FUN_002d85c8(void* mem, s32 pedType, s32 model);
+void FUN_00472688(f32, f32, f32, CEntity* entity);
+void FUN_001ffe68(CPed* ped, s32 weapon, s32 delay);
+CPed* FUN_00324d08(void* mem, s32 model, s32 copType);
+void FUN_00200168(CPed* ped, s32 weaponSlot);
+CPed* FUN_00408f90(void* mem, s32 pedType);
+void FUN_0020a3b8(f32, s32, CPed* ped, s32, s32);
+void FUN_0036d480(CEntity* entity, CEntity** reference);
 void FUN_0024a150(void*);
 s32 FUN_003e9498(s32 car, s32 model);
 s32 FUN_003e9540(s32 car, s32 model);
@@ -218,17 +221,17 @@ void CPopulation_ConvertToDummyObject(CObject* obj) __asm__("FUN_002b1070");
 s32 CPopulation_TestRoomForDummyObject(CObject* obj) __asm__("FUN_002b12f8");
 s32 CPopulation_TestSafeForRealObject(CDummyObject* dummy) __asm__("FUN_002b1388");
 s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen) __asm__("FUN_002b17a8");
-s32 FUN_002b2908(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32);
-s32 FUN_002b3020(const CVector* pos, s32 ped);
-void FUN_002b33a0(s32 ped);
+s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32) __asm__("FUN_002b2908");
+CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit) __asm__("FUN_002b3020");
+void CPopulation_RemovePed(s32 ped) __asm__("FUN_002b33a0");
 s32 FUN_002b3590(void);
-s32 FUN_002b35b0(s32 group);
+s32 CPopulation_ChooseCivilianOccupation(s32 group) __asm__("FUN_002b35b0");
 s32 FUN_002b36c0(s32 group);
-void FUN_002b37c8(s32 group, s32* man, s32* woman);
+void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman) __asm__("FUN_002b37c8");
 s32 FUN_002b3a08(s32 model);
 s32 FUN_002b3ad8(s32 model);
 s32 FUN_002b3b90(s32 pedType);
-s32 FUN_002b3ba0(const CVector* pos);
+s32 CPopulation_IsSkateable(const CVector* pos) __asm__("FUN_002b3ba0");
 s32 FUN_002b3c60(u8 surfaceType);
 s32 FUN_002b3c80(s16 gangId);
 s32 FUN_002b3ca0(s32 car, s32 isDriver);
@@ -496,13 +499,13 @@ void CPopulation_ManagePopulation(void) {
                         }
                     }
                     if (ped->m_nModelIndex == -1 || !ped->GetIsOnScreen()) {
-                        FUN_002b33a0(reinterpret_cast<s32>(ped));
+                        CPopulation_RemovePed(reinterpret_cast<s32>(ped));
                     } else {
                         ped->bFadeOut = true;
                     }
                 }
             } else {
-                FUN_002b33a0(reinterpret_cast<s32>(ped));
+                CPopulation_RemovePed(reinterpret_cast<s32>(ped));
             }
         }
     }
@@ -845,10 +848,10 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         if (gangIdx == 9 || isSecurity != 0) {
             if (isSecurity == 0) {
                 if (FUN_004080b8() <= 0.95f) {
-                    model = FUN_002b35b0(zoneInfo.pedGroup);
+                    model = CPopulation_ChooseCivilianOccupation(zoneInfo.pedGroup);
                     if (model == -1) return 0;
                 } else {
-                    FUN_002b37c8(zoneInfo.pedGroup, &coupleMan, &coupleWoman);
+                    CPopulation_ChooseCivilianCoupleOccupations(zoneInfo.pedGroup, &coupleMan, &coupleWoman);
                     if (coupleMan == -1 || coupleWoman == -1) return 0;
                     model = coupleMan;
                 }
@@ -901,10 +904,10 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
             if (gangIdx == 9 || isSecurity != 0) {
                 if (isSecurity == 0) {
                     if (FUN_004080b8() <= 0.95f) {
-                        model = FUN_002b35b0(zoneInfo.pedGroup);
+                        model = CPopulation_ChooseCivilianOccupation(zoneInfo.pedGroup);
                         if (model == -1) return 0;
                     } else {
-                        FUN_002b37c8(zoneInfo.pedGroup, &coupleMan, &coupleWoman);
+                        CPopulation_ChooseCivilianCoupleOccupations(zoneInfo.pedGroup, &coupleMan, &coupleWoman);
                         if (coupleMan == -1 || coupleWoman == -1) return 0;
                         model = coupleMan;
                     }
@@ -1025,11 +1028,11 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
         }
         CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
         if (modelInfo->m_pedStatType == 0x27) {
-            safe = FUN_002b3ba0(&spawnPos);
+            safe = CPopulation_IsSkateable(&spawnPos);
         }
         if (safe == 0) return 0;
 
-        CPed* newPed = reinterpret_cast<CPed*>(FUN_002b2908(pedType, model, &spawnPos, 0, 1));
+        CPed* newPed = reinterpret_cast<CPed*>(CPopulation_AddPed(pedType, model, &spawnPos, 0, 1));
         if (spawnSwat != 0 && newPed->m_nPedType == 6) {
             newPed->m_nUnk92C = 1;
         }
@@ -1080,7 +1083,7 @@ s32 CPopulation_AddToPopulation(f32 minDist, f32 maxDist, f32 minDistOffScreen, 
                 nodePos.x = node->GetX();
                 nodePos.y = node->GetY();
                 nodePos.z = node->GetZ();
-                if (!FUN_002b3ba0(&nodePos)) {
+                if (!CPopulation_IsSkateable(&nodePos)) {
                     CWorld_Remove(newPed, 1);
                     if (newPed != NULL) {
                         newPed->DestroyEntity(3);
@@ -1110,56 +1113,54 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b17a8);
 
 INCLUDE_ASM("asm/nonmatchings/population", func_002B2900);
 
-static inline void SetRotateZero(f32* m) {
-    f32 x = m[12], y = m[13], z = m[14];
+static inline void SetRotateZero(CMatrix* m) {
+    f32 x = m->pos.x, y = m->pos.y, z = m->pos.z;
     f32 cx = FUN_0044a0e0(0.0f), sx = FUN_0044a2d0(0.0f);
     f32 cy = FUN_0044a0e0(0.0f), sy = FUN_0044a2d0(0.0f);
     f32 cz = FUN_0044a0e0(0.0f), sz = FUN_0044a2d0(0.0f);
-    m[12] = 0.0f; m[13] = 0.0f; m[14] = 0.0f;
-    m[6] = sx;
-    m[1] = sz * cy + cz * sx * sy;
-    m[0] = cz * cy - sz * sx * sy;
-    m[4] = -sz * cx;
-    m[8] = cz * sy + sz * sx * cy;
-    m[9] = sz * sy - cz * sx * cy;
-    m[2] = -cx * sy;
-    m[10] = cx * cy;
-    m[5] = cz * cx;
-    m[12] = x; m[13] = y; m[14] = z;
+    m->pos.x = 0.0f; m->pos.y = 0.0f; m->pos.z = 0.0f;
+    m->up.z = sx;
+    m->right.y = sz * cy + cz * sx * sy;
+    m->right.x = cz * cy - sz * sx * sy;
+    m->up.x = -sz * cx;
+    m->at.x = cz * sy + sz * sx * cy;
+    m->at.y = sz * sy - cz * sx * cy;
+    m->right.z = -cx * sy;
+    m->at.z = cx * cy;
+    m->up.y = cz * cx;
+    m->pos.x = x; m->pos.y = y; m->pos.z = z;
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b2908(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32) {
-    s32 ped = 0;
+s32 CPopulation_AddPed(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifier, s32) {
+    CPed* ped = NULL;
     s32 weapon = 0;
     switch (pedType) {
         case 4:
         case 5: {
-            s32 mem = FUN_001eec40(0x960);
-            ped = FUN_002d85c8(mem, pedType, modelOrCopType);
+            ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
             FUN_00472688(pos->x, pos->y, pos->z, ped);
-            SetRotateZero((f32*)ped);
-            FUN_0018f8f8(ped);
-            if (D_00488000 == 0) return ped;
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
+            if (D_00488000 == 0) return reinterpret_cast<s32>(ped);
             u32 r = FUN_00408058() & 3;
             if (r == 0) weapon = 0x13;
             else if (r == 1) weapon = 4;
             else if (r == 2) weapon = 3;
             else if (r == 3) weapon = 0x18;
-            if (weapon == 0) return ped;
+            if (weapon == 0) return reinterpret_cast<s32>(ped);
             FUN_001ffe68(ped, weapon, 0x61A9);
-            s32 wi = FUN_00407120(weapon);
-            FUN_00200168(ped, *(s32*)(wi + 0x68));
-            return ped;
+            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
+            return reinterpret_cast<s32>(ped);
         }
         case 6: {
-            s32 mem = FUN_001eec40(0x950);
-            ped = FUN_00324d08(mem, modelOrCopType, modifier);
+            ped = FUN_00324d08(FUN_001eec40(0x950), modelOrCopType, modifier);
             FUN_00472688(pos->x, pos->y, pos->z, ped);
-            SetRotateZero((f32*)ped);
-            FUN_0018f8f8(ped);
-            return ped;
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
+            return reinterpret_cast<s32>(ped);
         }
         case 7:
         case 8:
@@ -1170,41 +1171,47 @@ s32 FUN_002b2908(s32 pedType, s32 modelOrCopType, const CVector* pos, s32 modifi
         case 13:
         case 14:
         case 15: {
-            s32 mem = FUN_001eec40(0x960);
-            ped = FUN_002d85c8(mem, pedType, modelOrCopType);
+            ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
             FUN_00472688(pos->x, pos->y, pos->z, ped);
-            SetRotateZero((f32*)ped);
-            FUN_0018f8f8(ped);
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
             s32 r = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
-            s32 gOff = (pedType - 7) * 0x1C;
-            weapon = (r < 50) ? *(s32*)(D_006F3CB8 + gOff) : *(s32*)(D_006F3CBC + gOff);
+            if (r < 50) {
+                weapon = (reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7))->m_Weapon1;
+            } else {
+                weapon = (reinterpret_cast<CGangInfo*>(D_006F3CA8) + (pedType - 7))->m_Weapon2;
+            }
             FUN_001ffe68(ped, weapon, 0x61A9);
-            s32 wi = FUN_00407120(weapon);
-            FUN_00200168(ped, *(s32*)(wi + 0x68));
-            return ped;
+            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
+            return reinterpret_cast<s32>(ped);
         }
-        case 16:
-        case 17: {
-            s32 mem = FUN_001eec40(0x920);
-            ped = FUN_00408f90(mem, pedType);
+        case 16: {
+            ped = FUN_00408f90(FUN_001eec40(0x920), 16);
             FUN_00472688(pos->x, pos->y, pos->z, ped);
-            SetRotateZero((f32*)ped);
-            FUN_0018f8f8(ped);
-            return ped;
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
+            return reinterpret_cast<s32>(ped);
+        }
+        case 17: {
+            ped = FUN_00408f90(FUN_001eec40(0x920), 17);
+            FUN_00472688(pos->x, pos->y, pos->z, ped);
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
+            return reinterpret_cast<s32>(ped);
         }
         case 18:
         case 20: {
-            s32 mem = FUN_001eec40(0x960);
-            ped = FUN_002d85c8(mem, pedType, modelOrCopType);
+            ped = FUN_002d85c8(FUN_001eec40(0x960), pedType, modelOrCopType);
             FUN_00472688(pos->x, pos->y, pos->z, ped);
-            SetRotateZero((f32*)ped);
-            FUN_0018f8f8(ped);
+            SetRotateZero(&ped->m_matrix);
+            CWorld_Add(ped);
             if (D_00488000 != 0 && pedType == 20) {
                 FUN_001ffe68(ped, 0x13, 0x61A9);
-                s32 wi = FUN_00407120(0x13);
-                FUN_00200168(ped, *(s32*)(wi + 0x68));
+                CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x13));
+                FUN_00200168(ped, weaponInfo->m_nWeaponSlot);
             }
-            return ped;
+            return reinterpret_cast<s32>(ped);
         }
         default:
             FUN_00473dc8(D_004B2238);
@@ -1217,11 +1224,11 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b2908);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b3020(const CVector* pos, s32 culprit) {
-    if (FUN_003816f8(2.0f, &D_006F44D0, pos, D_006F4F70)) {
-        s32 pp = FUN_0024a430();
-        f32 dx = pos->x - *(f32*)(pp + 0x30);
-        f32 dy = pos->y - *(f32*)(pp + 0x34);
+CPed* CPopulation_AddDeadPedInFrontOfCar(const CVector* pos, CVehicle* pCulprit) {
+    if (FUN_003816f8(2.0f, &D_006F44D0, pos, reinterpret_cast<u8*>(&D_006F44D0) + 0xAA0)) {
+        CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        f32 dx = pos->x - playerPed->GetPosition().x;
+        f32 dy = pos->y - playerPed->GetPosition().y;
         if (sqrtf(dx * dx + dy * dy) < FUN_002b44c8() * 35.0f) {
             return 0;
         }
@@ -1234,8 +1241,8 @@ s32 FUN_002b3020(const CVector* pos, s32 culprit) {
     s32 model = (s32)((FUN_00443bc8(FUN_00408058(), 0x39) << 1) >> 32) + 0xF;
     while (true) {
         if (model == 0x48) return 0;
-        u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-        if (mi != NULL && ((s32(*)(void))(*(void***)(*(s32*)(mi + 0x24)))[7])()) {
+        CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+        if (modelInfo != NULL && modelInfo->GetRwObject()) {
             break;
         }
         model++;
@@ -1244,33 +1251,34 @@ s32 FUN_002b3020(const CVector* pos, s32 culprit) {
     spawnPos.x = pos->x;
     spawnPos.y = pos->y;
     spawnPos.z = (gz > pos->z) ? gz : pos->z;
-    s32 ped = FUN_002b2908(4, model, &spawnPos, 0, 1);
+    CPed* ped = reinterpret_cast<CPed*>(CPopulation_AddPed(4, model, &spawnPos, 0, 1));
     FUN_0020a3b8(4.0f, 0, ped, 0x10, 0);
-    *(s16*)(ped + 0x77E) = 0;
-    *(s32*)(ped + 0x538) = culprit;
-    *(u64*)(ped + 0x1D0) |= 0x40000000ULL;
-    if (culprit != 0) {
-        FUN_0036d480(culprit, ped + 0x538);
+    ped->m_nPedMoney = 0;
+    ped->m_pCulprit = pCulprit;
+    ped->bDeadPedInFrontOfCar = true;
+    if (pCulprit != NULL) {
+        FUN_0036d480(pCulprit, &ped->m_pCulprit);
     }
-    s32 nearby[3] = {0, 0, 0};
+    CEntity* nearby[3];
+    FUN_0045cfb8(nearby, 0, sizeof(nearby));
     if (!FUN_00406e18(2.0f, pos, 3, nearby)) {
         for (s32 i = 0; i < 3; i++) {
-            if (nearby[i] != 0 && nearby[i] != culprit && nearby[i] != ped) {
-                FUN_002b33a0(ped);
+            if (nearby[i] != NULL && nearby[i] != pCulprit && nearby[i] != ped) {
+                CPopulation_RemovePed(reinterpret_cast<s32>(ped));
                 return 0;
             }
         }
     }
     for (s32 i = 30; i >= 0; i--) {}
-    void* col1 = *(void**)(*(u8**)(D_00486518 + *(s16*)(culprit + 0x56) * 4) + 0x14);
-    void* col2 = *(void**)(*(u8**)(D_00486518 + *(s16*)(ped + 0x56) * 4) + 0x14);
-    u8 colBuf[0x800];
-    if (FUN_002b8ed0(culprit, col1, ped, col2, colBuf, 0, 0) == 0) {
-        FUN_0036ed60(*(u32*)(ped + 0x50), 0);
+    CColModel* col1 = CModelInfo::GetModelInfo(pCulprit->m_nModelIndex)->GetColModel();
+    CColModel* col2 = CModelInfo::GetModelInfo(ped->m_nModelIndex)->GetColModel();
+    CColPoint colPoints[32];
+    if (CCollision_ProcessColModels(&pCulprit->m_matrix, col1, &ped->m_matrix, col2, colPoints, NULL, NULL) == 0) {
+        FUN_0036ed60(reinterpret_cast<u32>(ped->m_pRwObject), 0);
         return ped;
     }
-    FUN_002b33a0(ped);
-    return 0;
+    CPopulation_RemovePed(reinterpret_cast<s32>(ped));
+    return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3020);
@@ -1278,33 +1286,29 @@ INCLUDE_ASM("asm/nonmatchings/population", FUN_002b3020);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b33a0(s32 ped) {
-    if (*(s32*)(ped + 0x8C4) == 0x11) {
-        for (s32 i = *(s32*)(D_00487A94 + 8) - 1; i != -1; i--) {
-            u8* other = (i >= 0 && i < *(s32*)(D_00487A94 + 8))
-                ? ((((*(u8**)(D_00487A94 + 4))[i] & 0x80) == 0) ? (*(u8**)D_00487A94 + i * 0xD20) : NULL)
-                : NULL;
-            if (other != NULL && *(s32*)(other + 0x8C4) == 0x11 && (s32)other != ped) {
-                s32 intel = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
-                if (*(s32*)(intel + 0xC) == ped) {
-                    FUN_00219340((s32)other, 1);
-                    s32 intel2 = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
-                    ((void(**)(s32, s32, s32, s32))*(s32*)(intel2 + 0x28))[0x18 / 4](intel2, (s32)other, 0, 1);
-                    s32 intel3 = ((s32(**)(s32))*(s32*)(other + 0x5C))[0x70 / 4]((s32)other);
-                    FUN_001248d8(intel3, 0, (s32)other, 0);
+void CPopulation_RemovePed(s32 ped) {
+    CPed* pPed = reinterpret_cast<CPed*>(ped);
+    if (pPed->m_nPedState == 0x11) {
+        CPool* pedPool = CPools::GetPedPool();
+        for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+            CPed* other = pedPool->GetSlot<CPed>(i, 0xD20);
+            if (other != NULL && other->m_nPedState == 0x11 && other != pPed) {
+                CPedHostInfo* hostInfo = other->GetPedHostInfo();
+                if (hostInfo->m_pTarget == pPed) {
+                    other->SetPedState(1);
+                    other->GetPedHostInfo()->SetPartner(other, NULL, 1);
+                    FUN_001248d8(other->GetPedHostInfo(), 0, other, 0);
                 }
             }
         }
-        FUN_00219340(ped, 1);
-        s32 intel = ((s32(**)(s32))*(s32*)(ped + 0x5C))[0x70 / 4](ped);
-        ((void(**)(s32, s32, s32, s32))*(s32*)(intel + 0x28))[0x18 / 4](intel, ped, 0, 1);
-        s32 intel2 = ((s32(**)(s32))*(s32*)(ped + 0x5C))[0x70 / 4](ped);
-        FUN_001248d8(intel2, 0, ped, 0);
+        pPed->SetPedState(1);
+        pPed->GetPedHostInfo()->SetPartner(pPed, NULL, 1);
+        FUN_001248d8(pPed->GetPedHostInfo(), 0, pPed, 0);
     }
-    FUN_0017aca8(ped + 0x360);
-    FUN_0018fa50(ped, 1);
-    if (ped != 0) {
-        ((void(**)(s32, s32))*(s32*)(ped + 0x5C))[4](ped, 3);
+    FUN_0017aca8(&pPed->m_pathFind);
+    CWorld_Remove(pPed, 1);
+    if (pPed != NULL) {
+        pPed->DestroyEntity(3);
     }
 }
 #else
@@ -1318,14 +1322,14 @@ s32 FUN_002b3590(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b35b0(s32 group) {
+s32 CPopulation_ChooseCivilianOccupation(s32 group) {
     s32 model;
     if (D_004CD144 > 0.1f) {
         s32 tries = 0;
         do {
             tries++;
             D_0051CFC0 = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-            model = ((s32(*)[16])D_00488014)[group][D_0051CFC0];
+            model = D_00488014Groups[group].m_nModels[D_0051CFC0];
             if (!FUN_002b4588(model)) {
                 return model;
             }
@@ -1333,7 +1337,7 @@ s32 FUN_002b35b0(s32 group) {
         return model;
     } else {
         D_0051CFC0 = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-        return ((s32(*)[16])D_00488014)[group][D_0051CFC0];
+        return D_00488014Groups[group].m_nModels[D_0051CFC0];
     }
 }
 #else
@@ -1367,16 +1371,16 @@ s32 FUN_002b36c0(s32 group) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002b37c8(s32 group, s32* man, s32* woman) {
+void CPopulation_ChooseCivilianCoupleOccupations(s32 group, s32* man, s32* woman) {
     *man = -1;
     *woman = -1;
     s32 tries = 0;
     while (*man < 0 && tries < 8) {
-        s32 model = ((s32(*)[16])D_00488014)[group][(s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32)];
+        s32 model = D_00488014Groups[group].m_nModels[(s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32)];
         if (*man == -1) {
             if (FUN_002b3a08(model)) {
-                u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                if (*(s32*)(mi + 0x34) == 4) {
+                CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+                if (modelInfo->m_pedType == 4) {
                     *man = model;
                 }
             }
@@ -1385,15 +1389,15 @@ void FUN_002b37c8(s32 group, s32* man, s32* woman) {
     }
     if (*man != -1) {
         for (s32 i = 0; i < 16; i++) {
-            s32 model = ((s32(*)[16])D_00488014)[group][i];
+            s32 model = D_00488014Groups[group].m_nModels[i];
             if (FUN_002b3ad8(model)) {
-                u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                if (*(s32*)(mi + 0x34) == 5) {
-                    u8* manMi = (*man < D_004CD10C) ? *(u8**)(D_00486518 + (*man) * 4) : NULL;
-                    u8* womanMi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
-                    if (manMi != NULL && womanMi != NULL) {
-                        if ((*(s32*)(manMi + 0x38) != 0x27 && *(s32*)(womanMi + 0x38) != 0x27) ||
-                            (*(s32*)(manMi + 0x38) == 0x27 && *(s32*)(womanMi + 0x38) == 0x27)) {
+                CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+                if (modelInfo->m_pedType == 5) {
+                    CPedModelInfo* manModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(*man));
+                    CPedModelInfo* womanModelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(model));
+                    if (manModelInfo != NULL && womanModelInfo != NULL) {
+                        if ((manModelInfo->m_pedStatType != 0x27 && womanModelInfo->m_pedStatType != 0x27) ||
+                            (manModelInfo->m_pedStatType == 0x27 && womanModelInfo->m_pedStatType == 0x27)) {
                             *woman = model;
                             return;
                         }
@@ -1438,19 +1442,15 @@ s32 FUN_002b3b90(s32 pedType) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002b3ba0(const CVector* pos) {
-    CVector offset;
-    offset.x = 0.0f;
-    offset.y = 0.0f;
-    offset.z = 2.0f;
+s32 CPopulation_IsSkateable(const CVector* pos) {
     CVector testPos;
-    testPos.x = pos->x + offset.x;
-    testPos.y = pos->y + offset.y;
-    testPos.z = pos->z + offset.z;
-    u8 colPoint[0x40];
-    s32 entity = 0;
-    FUN_001921a0(pos->z - 2.0f, &testPos, colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL);
-    if (entity != 0 && FUN_002b3c60(colPoint[0x32])) {
+    testPos.x = pos->x;
+    testPos.y = pos->y;
+    testPos.z = pos->z + 2.0f;
+    CColPoint colPoint;
+    CEntity* entity = NULL;
+    FUN_001921a0(pos->z - 2.0f, &testPos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL);
+    if (entity != NULL && FUN_002b3c60(colPoint.m_nSurfaceTypeB)) {
         return 1;
     }
     return 0;
@@ -1530,7 +1530,7 @@ s32 FUN_002b3ca0(s32 car, s32 isDriver) {
         if (i == 9) {
             u8* carMi = (*(s16*)(car + 0x56) < D_004CD10C) ? *(u8**)(D_00486518 + *(s16*)(car + 0x56) * 4) : NULL;
             s32 tries = 15;
-            model = FUN_002b35b0(*(u16*)(zoneInfo + 0x46));
+            model = CPopulation_ChooseCivilianOccupation(*(u16*)(zoneInfo + 0x46));
             while (tries >= 0) {
                 u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
                 if (((s32(*)(void))(*(void***)(*(s32*)(mi + 0x24)))[7])()) {
@@ -1564,7 +1564,7 @@ s32 FUN_002b3ca0(s32 car, s32 isDriver) {
         }
     }
 
-    s32 ped = FUN_002b2908(pedType, model, &pos, modifier, 1);
+    s32 ped = CPopulation_AddPed(pedType, model, &pos, modifier, 1);
     *(u64*)(ped + 0x48) &= ~0x200ULL;
     if (*(s32*)(ped + 0x578 + *(s8*)(ped + 0x789) * 0x1C) != 0) {
         s32 wi = FUN_00407120(0);
@@ -1799,7 +1799,7 @@ void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors) {
     pos.x = coors.x;
     pos.y = coors.y;
     pos.z = spawnZ;
-    s32 leader = FUN_002b2908(pedType, model, &pos, 0, 1);
+    s32 leader = CPopulation_AddPed(pedType, model, &pos, 0, 1);
     if (leader == 0) {
         return;
     }
@@ -1824,7 +1824,7 @@ void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors) {
             p2.x = coors.x;
             p2.y = coors.y;
             p2.z = spawnZ;
-            s32 ped = FUN_002b2908(pedType, m2, &p2, 0, 1);
+            s32 ped = CPopulation_AddPed(pedType, m2, &p2, 0, 1);
             if (ped != 0) {
                 FUN_003bb670(ped, 0xF, leader);
                 FUN_0040f7c0(ped, i);
@@ -1851,14 +1851,14 @@ void FUN_002b4680(s32 pedType, s32 pedAmount, const CVector& coors) {
                         continue;
                     }
                 }
-                FUN_002b33a0(ped);
+                CPopulation_RemovePed(ped);
             }
         }
     }
 
     if (count < 2) {
         for (s32 i = 0; i < count; i++) {
-            FUN_002b33a0(peds[i]);
+            CPopulation_RemovePed(peds[i]);
         }
     } else {
         for (s32 i = 1; i < count; i++) {
@@ -1934,9 +1934,9 @@ void FUN_002b4bc0(s32 pedType, s32 pedAmount, const CVector& coors) {
                 f32 dz = pos.z - firstPos.z;
                 if (dz < 0.0f) dz = -dz;
                 if (!blocked && los != 0 && (i == 0 || dz < 1.0f)) {
-                    s32 ped = FUN_002b2908(pedType, model, &pos, 0, 1);
+                    s32 ped = CPopulation_AddPed(pedType, model, &pos, 0, 1);
                     if (ped == 0) {
-                        FUN_002b33a0(0);
+                        CPopulation_RemovePed(0);
                     } else {
                         peds[count++] = ped;
                         f32 heading = FUN_0044a648(pos.x - coors.x, coors.y - pos.y);
@@ -1957,7 +1957,7 @@ void FUN_002b4bc0(s32 pedType, s32 pedAmount, const CVector& coors) {
 
     if ((s32)count < 2) {
         for (s32 i = 0; i < (s32)count; i++) {
-            FUN_002b33a0(peds[i]);
+            CPopulation_RemovePed(peds[i]);
         }
     } else {
         for (s32 i = 0; i < (s32)count / 2; i++) {
@@ -2019,7 +2019,7 @@ void FUN_002b52e8(const CVector* pos, s32 group) {
             p.y = pos->y + oy;
             p.z = (gz > pos->z) ? gz : pos->z;
             if (i == 0) firstPos = p;
-            s32 model = FUN_002b35b0(group);
+            s32 model = CPopulation_ChooseCivilianOccupation(group);
             u8* mi = (model < D_004CD10C) ? *(u8**)(D_00486518 + model * 4) : NULL;
             s32 pedType = *(s32*)(mi + 0x34);
             if (((s32(*)(void))(*(void***)(*(s32*)(mi + 0x24)))[7])()) {
@@ -2045,9 +2045,9 @@ void FUN_002b52e8(const CVector* pos, s32 group) {
                 f32 dz = p.z - firstPos.z;
                 if (dz < 0.0f) dz = -dz;
                 if (!blocked && los != 0 && (i == 0 || dz < 1.0f)) {
-                    s32 ped = FUN_002b2908(pedType, model, &p, 0, 1);
+                    s32 ped = CPopulation_AddPed(pedType, model, &p, 0, 1);
                     if (ped == 0) {
-                        FUN_002b33a0(0);
+                        CPopulation_RemovePed(0);
                     } else {
                         peds[count++] = ped;
                         f32 heading = FUN_0044a648(p.x - pos->x, pos->y - p.y);
@@ -2063,7 +2063,7 @@ void FUN_002b52e8(const CVector* pos, s32 group) {
 
     if ((s32)count < 7) {
         for (s32 i = 0; i < (s32)count; i++) {
-            FUN_002b33a0(peds[i]);
+            CPopulation_RemovePed(peds[i]);
         }
     } else {
         for (s32 i = 0; i < (s32)count / 2; i++) {
@@ -2114,7 +2114,7 @@ void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, cons
     p1.x = pos->x;
     p1.y = pos->y;
     p1.z = spawnZ;
-    s32 man = FUN_002b2908(4, manModel, &p1, 0, 1);
+    s32 man = CPopulation_AddPed(4, manModel, &p1, 0, 1);
     if (man == 0) return;
     FUN_003bb4e0(man, 0);
     FUN_00206568(man, (s8)((FUN_00443bc8(FUN_00408058(), 8) << 1) >> 32));
@@ -2128,7 +2128,7 @@ void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, cons
     p2.x = pos->x;
     p2.y = pos->y;
     p2.z = spawnZ;
-    s32 woman = FUN_002b2908(5, womanModel, &p2, 0, 1);
+    s32 woman = CPopulation_AddPed(5, womanModel, &p2, 0, 1);
     if (woman == 0) return;
     FUN_003bb670(woman, 0xF, man);
     FUN_0040f7c0(woman, 7);
@@ -2136,8 +2136,8 @@ void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, cons
     s32 f2 = 0;
     f32 gz2 = FUN_001967f8(p2.x, p2.y, p2.z + 1.0f, &f2) + 1.0f;
     if (f2 == 0) {
-        FUN_002b33a0(man);
-        FUN_002b33a0(woman);
+        CPopulation_RemovePed(man);
+        CPopulation_RemovePed(woman);
         return;
     }
     *(f32*)(woman + 0x30) = p2.x;
@@ -2147,8 +2147,8 @@ void FUN_002b5990(s32 manType, s32 manModel, s32 womanType, s32 womanModel, cons
     FUN_00406e18(*(f32*)(*(s32*)(*(u8**)(D_00486518 + womanModel * 4) + 0x14) + 0xC), &p2, 3, nearby);
     for (s32 i = 0; i < 3; i++) {
         if (nearby[i] != 0 && nearby[i] != man && nearby[i] != woman) {
-            FUN_002b33a0(man);
-            FUN_002b33a0(woman);
+            CPopulation_RemovePed(man);
+            CPopulation_RemovePed(woman);
             return;
         }
     }
