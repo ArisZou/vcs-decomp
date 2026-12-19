@@ -2,14 +2,7 @@
 #include "CVector.h"
 #include "CPool.h"
 #include "CEntity.h"
-
-struct CCameraStub {
-    u8 pad[0x30];
-    f32 x;
-    f32 y;
-    u8 pad2[0x820 - 0x38];
-    s32 unk820;
-};
+#include "CCamera.h"
 
 extern "C" {
     extern s32 D_004CD678;
@@ -19,20 +12,16 @@ extern "C" {
     extern s32 D_004CD688;
     extern s32 D_004CD68C;
     extern u32 D_004CD124;
-    extern CCameraStub D_006F44D0;
     extern s32 D_0048A5C8;
-    extern CPool* D_00487A98;
-    extern CPool* D_00487A9C;
-    extern CPool* D_00487AA0;
 
     void FUN_0024a150(CVectorPad* out);
-    CVectorPad* FUN_00377460(u8* cam);
+    CVectorPad* GetGameCamPosition(CCamera* camera) __asm__("FUN_00377460");
 
-    void FUN_0040cdf8(s32 numZones, CCullZone* zones);
-    void FUN_0040ce30(void);
+    void CCullZones_Init(s32 numZones, CCullZone* zones) __asm__("FUN_0040cdf8");
+    void CCullZones_Update(void) __asm__("FUN_0040ce30");
     s32 FUN_0040cff0(CVectorPad pos, s32* wantedLevelDrop);
     CCullZone* FUN_0040d130(void);
-    void FUN_0040d250(s32 active);
+    void CCullZones_MarkSubwayAsInvisible(s32 active) __asm__("FUN_0040d250");
     s32 FUN_0040d3e0(void);
     s32 FUN_0040d3f0(void);
     s32 FUN_0040d408(void);
@@ -48,7 +37,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_0040cdf8(s32 numZones, CCullZone* zones) {
+void CCullZones_Init(s32 numZones, CCullZone* zones) {
     D_004CD678 = numZones;
     D_004CD67C = zones;
     D_004CD680 = 0;
@@ -57,20 +46,20 @@ void FUN_0040cdf8(s32 numZones, CCullZone* zones) {
     D_004CD68C = 0;
 }
 
-void FUN_0040ce30(void) {
+void CCullZones_Update(void) {
     switch (D_004CD124 & 7) {
     case 2: {
-        CVectorPad* camPos = FUN_00377460((u8*)&D_006F44D0);
-        CVectorPad pos(*camPos);
+        const CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
+        CVectorPad pos(*gameCamPos);
         D_004CD680 = FUN_0040cff0(pos, NULL);
-        s32 bOutside = (D_004CD680 & 0x80) == 0;
-        if (bOutside != D_004CD68C) {
+        bool bOutside = (D_004CD680 & 0x80) == 0;
+        if (static_cast<s32>(bOutside) != D_004CD68C) {
             if (pos.z < 5.0f) {
-                FUN_0040d250(1);
+                CCullZones_MarkSubwayAsInvisible(1);
             } else {
-                FUN_0040d250(!bOutside);
+                CCullZones_MarkSubwayAsInvisible(!bOutside);
             }
-            D_004CD68C = bOutside;
+            D_004CD68C = bOutside ? 1 : 0;
         }
         break;
     }
@@ -85,7 +74,7 @@ void FUN_0040ce30(void) {
     }
     }
 
-    if (D_006F44D0.unk820 != 0) {
+    if (TheCamera.m_bRestoreByJumpCut != 0) {
         CVectorPad pos;
         FUN_0024a150(&pos);
         D_004CD684 = FUN_0040cff0(pos, &D_004CD688);
@@ -132,30 +121,25 @@ CCullZone* FUN_0040d130(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_0040d250(s32 active) {
-    CPool* bldPool = D_00487A9C;
-    CPool* objPool = D_00487AA0;
-    CPool* pedPool = D_00487A98;
-
-    for (s32 i = bldPool->m_nSize - 1; i != -1; i--) {
-        CEntity* ent = (i >= 0 && i < bldPool->m_nSize && (bldPool->m_byteMap[i] & 0x80) == 0)
-            ? (CEntity*)((u8*)bldPool->m_pSlots + i * 0x60)
-            : NULL;
-        if (ent != NULL && ent->m_bFlag35) {
-            ent->m_bUsesCollision = active;
+void CCullZones_MarkSubwayAsInvisible(s32 active) {
+    CPool* buildingPool = CPools::GetBuildingPool();
+    for (s32 i = buildingPool->GetSize() - 1; i >= 0; i--) {
+        CEntity* entity = buildingPool->GetSlot<CEntity>(i);
+        if (entity != NULL && entity->m_bIsSubway) {
+            entity->m_bIsVisible = active;
         }
     }
 
-    for (s32 i = objPool->m_nSize - 1; i != -1; i--) {
-        CEntity* ent = (i >= 0 && i < objPool->m_nSize && (objPool->m_byteMap[i] & 0x80) == 0)
-            ? (CEntity*)((u8*)objPool->m_pSlots + i * 0x60)
-            : NULL;
-        if (ent != NULL && ent->m_bFlag35) {
-            ent->m_bUsesCollision = active;
+    CPool* treadablePool = CPools::GetTreadablePool();
+    for (s32 i = treadablePool->GetSize() - 1; i >= 0; i--) {
+        CEntity* entity = treadablePool->GetSlot<CEntity>(i);
+        if (entity != NULL && entity->m_bIsSubway) {
+            entity->m_bIsVisible = active;
         }
     }
 
-    for (s32 i = pedPool->m_nSize - 1; i != -1; i--) {
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i >= 0; i--) {
     }
 }
 #else
@@ -240,7 +224,7 @@ s32 FUN_0040d4b8(f32 x, f32 y, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f
 
 void FUN_0040d588(void) {
     D_0048A5C8 = FUN_0040d4b8(
-        D_006F44D0.x, D_006F44D0.y,
+        TheCamera.GetPosition().x, TheCamera.GetPosition().y,
         400.0f, -1644.4f,
         751.9f, 1267.8f,
         971.9f, 1216.2f,
