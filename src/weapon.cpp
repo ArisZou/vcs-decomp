@@ -2,6 +2,9 @@
 #include "CVector.h"
 #include "CWeapon.h"
 #include "CEntity.h"
+#include "CPed.h"
+#include "CAutomobile.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     extern u32 D_004CD104;
@@ -21,6 +24,7 @@ extern "C" {
     extern f32 D_0048804C;
     extern u16 D_0048A560[];
     extern u8 D_004E4A78[];
+    extern CPlayerInfo D_004E4910[];
     extern void* D_0048F048;
     extern s32 D_00489F80;
     extern u32* D_00487A94;
@@ -177,6 +181,7 @@ extern "C" {
     s32 FUN_00285f20(void* pad);
     void FUN_002c9660(f32 dist, CWeapon* weap, void* entity, CVector* pos);
     s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b);
+    s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002c1bb0");
     void FUN_002cf078(void* veh, void* ped, void* pos);
     void FUN_002cf908(void* veh);
     void FUN_002fa458(f32 arg0, f32 arg1, void* arg2, s32 arg3, s32 arg4);
@@ -223,7 +228,7 @@ extern "C" {
     void FUN_002c0d88(void);
     void FUN_002c0dc0(CWeapon* weap, u32 type, s32 ammo);
     void FUN_002c0ec0(CWeapon* weap);
-    s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos);
+    s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) __asm__("FUN_002c0f98");
     void FUN_002c1b18(void* ped);
     s32 FUN_002c3ce8(CWeapon* weap, CVector* p1, CVector* p2, u8* colPoint, s32 checkBetter);
     void FUN_002c5320(s32 wt, CVector* p1, CVector* p2, u16 count, void* ent, void* vel2d, s32 a, s32 b);
@@ -336,57 +341,55 @@ void FUN_002c0ec0(CWeapon* weap) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
-    u8* e = (u8*)ent;
-    f32* fe = (f32*)ent;
-    if (ent != NULL && (*(u64*)(e + 0x48) & 0xE) == 6) {
+s32 CWeapon_Fire(CWeapon* weap, CEntity* shooter, CVectorPad* fireSource) {
+    CPed* shooterPed = (shooter != NULL && shooter->IsPed()) ? static_cast<CPed*>(shooter) : NULL;
+    if (shooterPed != NULL) {
         if (weap->m_eWeaponType < 0x20 && ((1U << (u32)weap->m_eWeaponType) & 0x7F000U) != 0) {
-            *(u64*)(e + 0x1D8) &= ~0x40000000ULL;
+            shooterPed->m_nPedFlags2 &= ~0x40000000ULL;
         }
     }
     if (weap->m_eWeaponType == 0x27) {
         return 0;
     }
-    CVectorPad localPos;
-    CVectorPad* pPos = pos;
-    if (pos == NULL) {
-        localPos.x = fe[0] * 0.0f + fe[4] * 0.0f + fe[8] * 0.6f + fe[12];
-        localPos.y = fe[1] * 0.0f + fe[5] * 0.0f + fe[9] * 0.6f + fe[13];
-        localPos.z = fe[2] * 0.0f + fe[6] * 0.0f + fe[10] * 0.6f + fe[14];
-        pPos = &localPos;
+    CVectorPad localSource;
+    CVectorPad* source = fireSource;
+    if (fireSource == NULL) {
+        localSource.x = shooter->m_matrix.right.x * 0.0f + shooter->m_matrix.up.x * 0.0f + shooter->m_matrix.at.x * 0.6f + shooter->m_matrix.pos.x;
+        localSource.y = shooter->m_matrix.right.y * 0.0f + shooter->m_matrix.up.y * 0.0f + shooter->m_matrix.at.y * 0.6f + shooter->m_matrix.pos.y;
+        localSource.z = shooter->m_matrix.right.z * 0.0f + shooter->m_matrix.up.z * 0.0f + shooter->m_matrix.at.z * 0.6f + shooter->m_matrix.pos.z;
+        source = &localSource;
     }
-    if ((*(u64*)(e + 0x48) & 0xE) == 6 && *(u8**)(e + 0x480) != NULL) {
-        f32* veh = *(f32**)(e + 0x480);
-        pPos->x += D_004CD110 * veh[0x50];
-        pPos->y += D_004CD110 * veh[0x51];
-        pPos->z += D_004CD110 * veh[0x52];
+    if (shooterPed != NULL && shooterPed->m_pMyVehicle != NULL) {
+        CVehicle* shooterVehicle = shooterPed->m_pMyVehicle;
+        source->x += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.x;
+        source->y += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.y;
+        source->z += D_004CD110 * shooterVehicle->m_vecFrictionMoveSpeed.z;
     }
     if (weap->m_bAddRotOffset != 0) {
         f32 angle = 0.0f;
-        if (-fe[4] != 0.0f || fe[5] != 0.0f) {
-            angle = FUN_0044a648(-fe[4], fe[5]);
+        if (-shooter->GetForward().x != 0.0f || shooter->GetForward().y != 0.0f) {
+            angle = FUN_0044a648(-shooter->GetForward().x, shooter->GetForward().y);
         }
         f32 rad = angle * 57.295776f * 0.017453216f;
-        pPos->x += -FUN_0044a2d0(rad) * 0.15f;
-        pPos->y += FUN_0044a0e0(rad) * 0.15f;
+        source->x += -FUN_0044a2d0(rad) * 0.15f;
+        source->y += FUN_0044a0e0(rad) * 0.15f;
     }
     if (weap->m_eWeaponState != 0 && weap->m_eWeaponState != 1) {
         return 0;
     }
-    if (ent != NULL && (*(u64*)(e + 0x48) & 0xE) == 6 && *(u8**)(e + 0x820) != NULL &&
-        (*(u64*)(*(u8**)(e + 0x820) + 0x48) & 0xE) == 6) {
-        FUN_002200c0(*(void**)(e + 0x820), ent);
+    if (shooterPed != NULL && shooterPed->m_pPointGunAt != NULL && shooterPed->m_pPointGunAt->IsPed()) {
+        FUN_002200c0(shooterPed->m_pPointGunAt, shooter);
     }
-    u8* wInfo = FUN_00407120(weap->m_eWeaponType);
-    if (*(s32*)(wInfo + 4) == 0) {
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType));
+    if (weaponInfo->m_eWeaponFire == 0) {
         if (weap->m_eWeaponState != 1) {
             weap->m_eWeaponState = 1;
-            weap->m_nTimer = D_004CD104 + *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x10);
-            if ((*(u64*)(e + 0x48) & 0xE) == 6 && weap->m_eWeaponType != 0xB) {
-                FUN_002fa458((f32)(weap->m_eWeaponType << 8), 1.0f, &D_00520D60, *(s32*)(e + 0x60), 0xBD);
+            weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
+            if (shooterPed != NULL && weap->m_eWeaponType != 0xB) {
+                FUN_002fa458((f32)(weap->m_eWeaponType << 8), 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0xBD);
             }
         }
-        FUN_002c1d80(weap, ent, pPos);
+        FUN_002c1d80(weap, shooter, source);
         if (weap->m_eWeaponType == 0 || weap->m_eWeaponType == 6) return 1;
         return 0;
     }
@@ -396,7 +399,7 @@ s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
         }
         FUN_002cdfb0(weap);
     }
-    s32 addDelay = 1;
+    s32 addFireRateAsDelay = 1;
     s32 fired = 0;
     switch (weap->m_eWeaponType) {
     case 0xC:
@@ -404,31 +407,31 @@ s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
     case 0x10:
     case 0x11: {
         f32 dist;
-        if (ent == FUN_0024a430()) {
-            dist = *(f32*)(e + 0xC70) * 0.0375f;
-        } else if (((*(u64*)(e + 0x48) >> 1) & 7) == 3 && FUN_00218990(ent) != NULL) {
-            u8* tgt = (u8*)FUN_00218990(ent);
-            f32 dx = fe[12] - *(f32*)(tgt + 0x30);
-            f32 dy = fe[13] - *(f32*)(tgt + 0x34);
-            f32 dz = fe[14] - *(f32*)(tgt + 0x38);
-            dist = (sqrtf(dx * dx + dy * dy + dz * dz) - 10.0f) * 0.02f;
+        if (shooter == FUN_0024a430()) {
+            dist = shooterPed->m_fAttackButtonCounter * 0.0375f;
+        } else if (shooter->IsPed() && FUN_00218990(shooter) != NULL) {
+            CEntity* target = static_cast<CEntity*>(FUN_00218990(shooter));
+            f32 dx = shooter->m_matrix.pos.x - target->m_matrix.pos.x;
+            f32 dy = shooter->m_matrix.pos.y - target->m_matrix.pos.y;
+            f32 dz = shooter->m_matrix.pos.z - target->m_matrix.pos.z;
+            dist = (CVectorSqrt(dx * dx + dy * dy + dz * dz) - 10.0f) * 0.02f;
             if (dist < 0.2f) dist = 0.2f;
             if (dist > 1.0f) dist = 1.0f;
         } else {
             dist = 0.3f;
         }
-        FUN_002c9660(dist, weap, ent, (CVector*)pPos);
+        FUN_002c9660(dist, weap, shooter, reinterpret_cast<CVector*>(source));
         fired = 1;
         if (weap->m_eWeaponType == 0xD) {
-            FUN_001ffe90(ent, 0x24, 1, 1);
-            s32 slot = FUN_00200148(ent, 0x24);
-            *(f32*)(e + slot * 0x1C + 0x57C) = 0.0f;
-            FUN_00200238(ent, 0x24);
+            FUN_001ffe90(shooter, 0x24, 1, 1);
+            s32 slot = FUN_00200148(shooter, 0x24);
+            static_cast<CPed*>(shooter)->m_Weapons[slot].m_eWeaponState = 0;
+            FUN_00200238(shooter, 0x24);
         }
         break;
     }
     case 0xE:
-        FUN_002c9660(0.1f, weap, ent, (CVector*)pPos);
+        FUN_002c9660(0.1f, weap, shooter, reinterpret_cast<CVector*>(source));
         fired = 1;
         break;
     case 0x13:
@@ -442,85 +445,86 @@ s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
     case 0x22:
     case 0x23:
     case 0x25:
-        if ((D_006F4CC0 == 0x22 || D_006F4CC0 == 0x2D) && ent == FUN_0024a430()) {
-            fired = FUN_002cb1d0(weap, ent);
-            addDelay = 1;
+        if ((D_006F4CC0 == 0x22 || D_006F4CC0 == 0x2D) && shooter == FUN_0024a430()) {
+            fired = FUN_002cb1d0(weap, shooter);
+            addFireRateAsDelay = 1;
             break;
         }
-        if ((*(u64*)(e + 0x48) & 0xE) == 6) {
-            u64 saved = 0;
-            u8* veh = *(u8**)(e + 0x480);
-            if ((*(u64*)(e + 0x1D8) & 1) != 0 && veh != NULL) {
-                saved = *(u64*)(veh + 0x48);
-                *(u64*)(veh + 0x48) = saved & ~0x200ULL;
-                saved = (saved >> 9) & 1;
+        if (shooterPed != NULL) {
+            u64 savedFlags = 0;
+            CVehicle* shooterVehicle = shooterPed->m_pMyVehicle;
+            if ((shooterPed->m_nPedFlags2 & 1) != 0 && shooterVehicle != NULL) {
+                savedFlags = shooterVehicle->m_nFlags;
+                shooterVehicle->m_nFlags = savedFlags & ~0x200ULL;
+                savedFlags = (savedFlags >> 9) & 1;
             }
-            fired = FUN_002c3e48(weap, ent, pPos, 0, 0, 0);
-            if ((*(u64*)(e + 0x1D8) & 1) != 0 && veh != NULL) {
-                *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x200ULL) | (saved << 9);
+            fired = FUN_002c3e48(weap, shooter, source, 0, 0, 0);
+            if ((shooterPed->m_nPedFlags2 & 1) != 0 && shooterVehicle != NULL) {
+                shooterVehicle->m_nFlags = (shooterVehicle->m_nFlags & ~0x200ULL) | (savedFlags << 9);
             }
         } else {
-            fired = FUN_002c3e48(weap, ent, pPos, 0, 0, 0);
+            fired = FUN_002c3e48(weap, shooter, source, 0, 0, 0);
         }
-        addDelay = 0;
+        addFireRateAsDelay = 0;
         break;
     case 0x15:
     case 0x16:
     case 0x17:
-        addDelay = 1;
-        fired = FUN_002c9190(weap, ent, pPos);
+        addFireRateAsDelay = 1;
+        fired = FUN_002c9190(weap, shooter, source);
         break;
     case 0x1E:
     case 0x1F:
-        if (ent == FUN_0024a430()) {
-            fired = FUN_002ca880(weap, ent);
+        if (shooter == FUN_0024a430()) {
+            fired = FUN_002ca880(weap, shooter);
         } else {
-            fired = FUN_002c3e48(weap, ent, pPos, 0, 0, 0);
+            fired = FUN_002c3e48(weap, shooter, source, 0, 0, 0);
         }
         break;
     case 0x20: {
         f32 dist = 0.0f;
-        if (((*(u64*)(e + 0x48) >> 1) & 7) == 3 && FUN_00218990(ent) != NULL) {
-            u8* tgt = (u8*)FUN_00218990(ent);
-            f32 dx = fe[12] - *(f32*)(tgt + 0x30);
-            f32 dy = fe[13] - *(f32*)(tgt + 0x34);
-            f32 dz = fe[14] - *(f32*)(tgt + 0x38);
-            if (sqrtf(dx * dx + dy * dy + dz * dz) <= 8.0f && FUN_0020c310(ent) == 0) {
+        if (shooter->IsPed() && FUN_00218990(shooter) != NULL) {
+            CEntity* target = static_cast<CEntity*>(FUN_00218990(shooter));
+            f32 dx = shooter->m_matrix.pos.x - target->m_matrix.pos.x;
+            f32 dy = shooter->m_matrix.pos.y - target->m_matrix.pos.y;
+            f32 dz = shooter->m_matrix.pos.z - target->m_matrix.pos.z;
+            if (CVectorSqrt(dx * dx + dy * dy + dz * dz) <= 8.0f && FUN_0020c310(shooter) == 0) {
                 fired = 0;
                 break;
             }
         }
-        FUN_002c9660(dist, weap, ent, (CVector*)pPos);
+        FUN_002c9660(dist, weap, shooter, reinterpret_cast<CVector*>(source));
         fired = 1;
         break;
     }
     case 0x21:
-        fired = FUN_002ca078(weap, ent, pPos);
+        fired = FUN_002ca078(weap, shooter, source);
         break;
     case 0x24:
         fired = 1;
-        FUN_001977c0(ent);
+        FUN_001977c0(shooter);
         weap->m_nAmmoTotal = 1;
         weap->m_nAmmoInClip = 1;
         break;
     case 0x26:
-        fired = FUN_002cac30(weap, ent);
-        FUN_001d1930(ent);
+        fired = FUN_002cac30(weap, shooter);
+        FUN_001d1930(shooter);
         break;
     }
     if (fired == 0) {
         if (weap->m_eWeaponType == 0 || weap->m_eWeaponType == 6) return 1;
         return 0;
     }
-    s32 isPedAI = 0;
-    if ((*(u64*)(e + 0x48) & 0xE) == 6) {
+    s32 isPlayer = 0;
+    if (shooterPed != NULL) {
         if (weap->m_eWeaponType != 0x26) {
-            *(u64*)(e + 0x1C8) |= 0x800000ULL;
-            isPedAI = FUN_0020c310(ent) != 0;
+            shooterPed->m_nPedFlags0 |= 0x800000ULL;
+            isPlayer = FUN_0020c310(shooter) != 0;
         }
-        FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(e + 0x60), 0x37);
-        if (isPedAI && FUN_00218990(ent) != NULL && (*(u64*)((u8*)FUN_00218990(ent) + 0x48) & 0xE) == 6) {
-            FUN_00174a90(ent, 0x73);
+        FUN_002fa458(0.0f, 1.0f, &D_00520D60, shooterPed->m_audioEntityId, 0x37);
+        if (isPlayer && FUN_00218990(shooter) != NULL &&
+            static_cast<CEntity*>(FUN_00218990(shooter))->IsPed()) {
+            FUN_00174a90(shooter, 0x73);
         }
     }
     switch (weap->m_eWeaponType) {
@@ -538,17 +542,17 @@ s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
     case 0x13: case 0x14: case 0x15: case 0x16: case 0x17:
     case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C:
     case 0x1D: case 0x1E: case 0x1F: case 0x22: case 0x23:
-        if (ent == FUN_0024a430()) D_004CD460++;
+        if (shooter == FUN_0024a430()) D_004CD460++;
         break;
     }
     if (weap->m_nAmmoInClip > 0) weap->m_nAmmoInClip--;
-    if (weap->m_nAmmoTotal > 0 && (weap->m_nAmmoTotal < 25000 || isPedAI)) {
-        if (!isPedAI || FUN_0028b270() < 100.0f || weap->m_eWeaponType == 0x24) {
+    if (weap->m_nAmmoTotal > 0 && (weap->m_nAmmoTotal < 25000 || isPlayer)) {
+        if (!isPlayer || FUN_0028b270() < 100.0f || weap->m_eWeaponType == 0x24) {
             weap->m_nAmmoTotal--;
         }
     }
     if (weap->m_eWeaponState == 0 && weap->m_eWeaponType == 0x21) {
-        FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(e + 0x60), 0x3A);
+        FUN_002fa458(0.0f, 1.0f, &D_00520D60, static_cast<CPhysical*>(shooter)->m_audioEntityId, 0x3A);
     }
     weap->m_eWeaponState = 1;
     if (weap->m_nAmmoInClip == 0) {
@@ -559,17 +563,18 @@ s32 FUN_002c0f98(CWeapon* weap, void* ent, CVectorPad* pos) {
             return 1;
         }
         weap->m_eWeaponState = 2;
-        weap->m_nTimer = D_004CD104 + *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x10);
-        if (ent == FUN_0024a430() && *(s32*)(D_004E4A78 + (u32)D_004CD128 * 0x190 + 4) != 0) {
-            s32 reloadTime = *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x10);
+        weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
+        if (shooter == FUN_0024a430() && D_004E4910[D_004CD128].m_bFastReload != 0) {
+            s32 reloadTime = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
             weap->m_nTimer = D_004CD104 + (reloadTime >> 2);
         }
         return 1;
     }
-    if (addDelay) {
-        weap->m_nTimer = D_004CD104 + *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0xC);
+    u32 currentTime = D_004CD104;
+    if (addFireRateAsDelay) {
+        weap->m_nTimer = currentTime + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nFiringRate;
     } else {
-        weap->m_nTimer = D_004CD104;
+        weap->m_nTimer = currentTime;
     }
     return 1;
 }
@@ -592,24 +597,24 @@ void FUN_002c1b18(void* ped) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b) {
+s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) {
     if (weap->m_eWeaponState != 0 && weap->m_eWeaponState != 1) {
         return 0;
     }
     if (weap->m_nAmmoInClip < 1) {
         return 0;
     }
-    if (FUN_002cb7c0(weap, entity, a, b) == 0) {
+    if (FUN_002cb7c0(weap, vehicle, left, right) == 0) {
         return 1;
     }
-    u8* e = (u8*)entity;
-    if (entity != NULL) {
-        if (*(void**)(e + 0x384) == NULL) {
-            FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(e + 0x60), 0x37);
+    if (vehicle != NULL) {
+        CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
+        if (driver == NULL) {
+            FUN_002fa458(0.0f, 1.0f, &D_00520D60, vehicle->m_audioEntityId, 0x37);
         } else {
-            FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(*(u8**)(e + 0x384) + 0x60), 0x37);
+            FUN_002fa458(0.0f, 1.0f, &D_00520D60, driver->m_audioEntityId, 0x37);
         }
-        if (*(void**)(e + 0x384) != NULL && *(void**)(e + 0x384) == FUN_0024a430()) {
+        if (driver != NULL && static_cast<void*>(driver) == FUN_0024a430()) {
             D_004CD460++;
         }
     }
@@ -617,7 +622,7 @@ s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b) {
         weap->m_nAmmoInClip--;
     }
     if (weap->m_nAmmoTotal < 25000 && weap->m_nAmmoTotal > 0) {
-        if (entity == NULL || ((*(u64*)(e + 0x48) >> 4) & 0x1F) != 0) {
+        if (vehicle == NULL || vehicle->m_nEntityStatus != 0) {
             weap->m_nAmmoTotal--;
         } else if (FUN_0028b270() < 100.0f) {
             weap->m_nAmmoTotal--;
@@ -627,11 +632,11 @@ s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b) {
     if (weap->m_nAmmoInClip == 0) {
         if (weap->m_nAmmoTotal != 0) {
             weap->m_eWeaponState = 2;
-            weap->m_nTimer = D_004CD104 + *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x10);
+            weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nReload;
             return 1;
         }
     } else {
-        weap->m_nTimer = D_004CD104 + *(s32*)(FUN_00407120(weap->m_eWeaponType) + 0xC);
+        weap->m_nTimer = D_004CD104 + reinterpret_cast<CWeaponInfo*>(FUN_00407120(weap->m_eWeaponType))->m_nFiringRate;
     }
     return 1;
 }

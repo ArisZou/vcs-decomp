@@ -610,7 +610,9 @@ public:
     };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[0x1C];          // 0xC6C..0xC87
+    u8 m_padC6C[4];             // 0xC6C..0xC6F
+    f32 m_fAttackButtonCounter; // 0xC70..0xC73 (CPlayerPed)
+    u8 m_padC74[0x14];          // 0xC74..0xC87
     u32 m_nAdrenalineTime;      // 0xC88..0xC8B
     u8 m_padC8C[0x20];          // 0xC8C..0xCAB
     f32 m_fFPSMoveHeading;      // 0xCAC..0xCAF
