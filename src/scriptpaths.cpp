@@ -44,35 +44,36 @@ void FUN_003ab6d8(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (loop unrolling/register allocation diff only)
+// Logic-verified against SLUS_215.90 (loop unrolling/register allocation diff only)
 void FUN_003ab740(s16 id) {
-    u16 i;
-    for (i = 0; i < 200; i++) {
-        if (D_0070D530[i].id == id) {
+    u16 first;
+    for (first = 0; first < 200; first++) {
+        if (D_0070D530[first].id == id) {
             break;
         }
     }
-    if (i == 200) {
+    if (first == 200) {
         return;
     }
 
-    u16 j = i;
-    while (j < 200 && D_0070D530[j].id == id) {
-        j++;
+    // Retail reloads the matched slot's id on each iteration of this loop.
+    u16 end = first;
+    while (end < 200 && D_0070D530[first].id == id) {
+        end++;
     }
 
-    u16 count = j - i;
-    u16 dst = i;
-    u16 src = j;
-    while (dst < j) {
+    u16 removedCount = end - first;
+    u16 dst = first;
+    u16 src = end;
+    while (dst < end) {
         D_0070D530[dst].id = D_0070D530[src].id;
         D_0070D530[dst].pos = D_0070D530[src].pos;
         dst++;
         src++;
     }
 
-    for (u16 k = 200 - count; k < 200; k++) {
-        D_0070D530[k].id = -1;
+    for (u16 slot = 200 - removedCount; slot < 200; slot++) {
+        D_0070D530[slot].id = -1;
     }
 }
 #else
