@@ -165,15 +165,21 @@ public:
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 m_nPedFlags0Pad43_44 : 2;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
-            u64 m_nPedFlags0Pad46_63 : 18;
+            u64 m_nPedFlags0Pad46_59 : 14;
+            u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
+            u64 m_nPedFlags0Pad61_63 : 3;
         };
     };
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
-            u64 m_nPedFlagsPad0_6 : 7;
+            u64 m_nPedFlagsPad0_3 : 4;
+            u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
+            u64 m_nPedFlagsPad5_6 : 2;
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
-            u64 m_nPedFlagsPad8_15 : 8;
+            u64 m_nPedFlagsPad8_9 : 2;
+            u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
+            u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
             u64 m_nPedFlagsPad17_45 : 29;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46

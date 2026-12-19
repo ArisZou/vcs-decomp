@@ -2,6 +2,14 @@
 #include "CVector.h"
 #include "CPtrList.h"
 #include "CPlayerInfo.h"
+#include "CPed.h"
+#include "CAutomobile.h"
+#include "CBike.h"
+#include "CModelInfo.h"
+#include "CTimer.h"
+#include "CWorld.h"
+#include "CPad.h"
+#include "CStats.h"
 
 extern "C" {
 
@@ -10,7 +18,7 @@ extern f32 D_004CD110;
 extern u8 D_004CD124;
 extern u8 D_004CD128;
 extern u32 D_004CD16C;
-extern u32 D_004CD358;
+extern CVehicle* D_004CD358;
 extern s32 D_004CD360;
 extern f32 D_004CD364;
 extern s32 D_004CD368;
@@ -38,10 +46,7 @@ extern u8* D_0048F374;
 extern u8 D_004ADE18[];
 extern u8 D_004ADE20[];
 extern u8 D_004E4910[];
-extern f32 D_0050BFD0;
-extern f32 D_0050BFD4;
-extern f32 D_0050BFD8;
-extern u32 D_0050BFDC;
+extern CVectorPad D_0050BFD0;
 extern s32 D_0050BFE0;
 extern u8 D_0051D7D0[];
 extern u8 D_006F44D0[];
@@ -53,7 +58,7 @@ void FUN_00198c78(s32);
 void FUN_00198d20(f32, void*);
 void FUN_00199a20(void);
 u16 FUN_00214ac0(void*);
-void FUN_00219cb8(void*, s32);
+void FUN_00219cb8(CPed*, s32);
 s32 FUN_00219d50(void*);
 void FUN_00238038(void*);
 s32 FUN_00247258(void*);
@@ -70,12 +75,12 @@ void FUN_002be9f8(f32, void*, void*);
 void FUN_002e3448(f32, void*);
 void FUN_002f4960(void);
 void FUN_002f4d30(void);
-void FUN_003017e0(void*, void*, s16, s32);
+void FUN_003017e0(CPed*, CVehicle*, s16, s32);
 void FUN_003021c0(void);
-void FUN_00302430(void*);
+void FUN_00302430(CPed*);
 s32 FUN_00303f38(void*, void*, void*);
 s32 FUN_00304438(void*, void*, void*);
-void FUN_0030a700(void*);
+void FUN_0030a700(CPed*);
 s32 FUN_0030c984(f32);
 void FUN_00318f20(void);
 s16* FUN_0031da80(void*, s32);
@@ -87,13 +92,13 @@ void FUN_0037c0e8(void*);
 void FUN_0037c3f8(void*, s32, s32, s32);
 void* FUN_0038e9f8(void*, void*, void*);
 void FUN_003af508(void*, s32, s32);
-void FUN_003bb670(void*, s32, ...);
+void FUN_003bb670(CPed*, s32, ...);
 void FUN_003cba50(s32);
 void FUN_003bc778(void);
-s32 FUN_003e6938(void*);
-s32 FUN_003e9930(void*, ...);
-s32 FUN_003f3968(void*, s32);
-s32 FUN_003f39f0(void);
+s32 FUN_003e6938(CVehicle*);
+s32 FUN_003e9930(CVehicle*, ...);
+CPed* FUN_003f3968(CVehicle*, s32);
+s32 FUN_003f39f0(CVehicle*);
 void FUN_003f4828(void*, s32);
 void* FUN_003fb1a8(void*, void*);
 void* FUN_003fb340(void*);
@@ -101,7 +106,7 @@ s32 FUN_0040d420(void);
 s32 FUN_0040d438(void);
 f32 FUN_0044a648(f32, f32);
 void FUN_00470cf8(void);
-u8* FUN_0047eee8(void*);
+CVehicleModelInfo* FUN_0047eee8(CVehicle*);
 
 void* FUN_0024a2d0(void);
 void* FUN_0024a430(void);
@@ -192,15 +197,22 @@ void FUN_002472b0(u32* p) {
 #ifdef NON_MATCHING
 } // extern "C"
 // Logic-verified against SLUS_215.90
+struct CSpecialCarEntity : public CEntity {
+    u8 m_pad060[0x100];           // 0x060..0x15F
+    CEntity* m_pAttachedEntity;   // 0x160
+    u8 m_pad164[0x18];            // 0x164..0x17B
+    s32 m_nSubType;               // 0x17C
+};
+
 void CPlayerInfo::Process(void) {
-    u8* ped = (u8*)m_pPed;
+    CPed* ped = m_pPed;
     bool startTaxiTimer = true;
     if (m_bUnusedTaxiThing != 0 && FUN_00219d50(ped) != 0) {
-        u8* veh = *(u8**)(ped + 0x480);
-        s16 model = *(s16*)(veh + 0x56);
+        CVehicle* veh = ped->m_pMyVehicle;
+        s16 model = veh->m_nModelIndex;
         if ((model == 0xE2 || model == 0xB7 || model == -0x3BF) &&
-            *(u8**)(veh + 0x384) == ped && FUN_003f39f0() > 0) {
-            u32 timePassed = D_004CD104 - m_nUnusedTaxiTimer;
+            veh->m_pDriver == ped && FUN_003f39f0(veh) > 0) {
+            u32 timePassed = CTimer::GetTimeInMilliseconds() - m_nUnusedTaxiTimer;
             while (timePassed >= 1000) {
                 timePassed -= 1000;
                 m_nUnusedTaxiTimer += 1000;
@@ -210,59 +222,61 @@ void CPlayerInfo::Process(void) {
         }
     }
     if (startTaxiTimer) {
-        m_nUnusedTaxiTimer = D_004CD104;
+        m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
     }
 
-    if (FUN_00219d50(ped) == 0 || *(u8**)(ped + 0x480) == NULL) {
+    if (FUN_00219d50(ped) == 0 || ped->m_pMyVehicle == NULL) {
         m_nTimeCarSpentOnTwoWheels = 0;
         m_nTimeNotFullyOnGround = 0;
         m_nTimeSpentOnWheelie = 0;
         m_nTimeSpentOnStoppie = 0;
         m_nCancelWheelStuntTimer = 0;
     } else {
-        u8* veh = *(u8**)(ped + 0x480);
-        s32 vehType = *(s32*)(veh + 0x354);
+        CVehicle* veh = ped->m_pMyVehicle;
+        s32 vehType = veh->m_vehType;
         if (vehType == 0) {
-            if (*(u8*)(veh + 0x7FC) < 3) {
-                m_nTimeNotFullyOnGround += FUN_0030c984(D_004CD110 * 20.0f);
+            CAutomobile* car = (CAutomobile*)veh;
+            if (car->m_nWheelsOnGround < 3) {
+                m_nTimeNotFullyOnGround += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
             } else {
                 m_nTimeNotFullyOnGround = 0;
             }
-            if (*(f32*)(veh + 0x688) == 1.0f && *(f32*)(veh + 0x68C) == 1.0f) {
-                if (*(f32*)(veh + 0x680) < 1.0f && *(f32*)(veh + 0x684) < 1.0f && *(f32*)(veh + 0x10C) == 0.0f) {
-                    m_nTimeCarSpentOnTwoWheels += FUN_0030c984(D_004CD110 * 20.0f);
-                    m_nDistanceCarTravelledOnTwoWheels += *(f32*)(veh + 0x108);
-                    f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(D_004CD110 * 20.0f) * 0.5f;
+            if (car->m_aWheelSuspHeightsPrev[2] == 1.0f && car->m_aWheelSuspHeightsPrev[3] == 1.0f) {
+                if (car->m_aWheelSuspHeightsPrev[0] < 1.0f && car->m_aWheelSuspHeightsPrev[1] < 1.0f &&
+                    car->m_fDamageImpulse == 0.0f) {
+                    m_nTimeCarSpentOnTwoWheels += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
+                    m_nDistanceCarTravelledOnTwoWheels += car->m_fDistanceTravelled;
+                    f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f) * 0.5f;
                     m_nCancelWheelStuntTimer = FUN_0030c984(t > 0.0f ? t : 0.0f);
                 } else if (m_nTimeCarSpentOnTwoWheels != 0 && m_nCancelWheelStuntTimer < 500) {
-                    m_nCancelWheelStuntTimer += FUN_0030c984(D_004CD110 * 20.0f);
+                    m_nCancelWheelStuntTimer += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
                 } else {
                     if (m_nTimeCarSpentOnTwoWheels >= 2000) {
                         m_nLastTimeCarSpentOnTwoWheels = m_nTimeCarSpentOnTwoWheels;
                         m_nLastDistanceCarTravelledOnTwoWheels = m_nDistanceCarTravelledOnTwoWheels;
-                        if (D_004CD360 < m_nTimeCarSpentOnTwoWheels / 1000) {
-                            D_004CD360 = m_nTimeCarSpentOnTwoWheels / 1000;
+                        if (CStats::Longest2Wheel < m_nTimeCarSpentOnTwoWheels / 1000) {
+                            CStats::Longest2Wheel = m_nTimeCarSpentOnTwoWheels / 1000;
                         }
-                        if (D_004CD364 < m_nDistanceCarTravelledOnTwoWheels) {
-                            D_004CD364 = m_nDistanceCarTravelledOnTwoWheels;
+                        if (CStats::Longest2WheelDist < m_nDistanceCarTravelledOnTwoWheels) {
+                            CStats::Longest2WheelDist = m_nDistanceCarTravelledOnTwoWheels;
                         }
                     }
                     m_nTimeCarSpentOnTwoWheels = 0;
                     m_nDistanceCarTravelledOnTwoWheels = 0.0f;
                     m_nCancelWheelStuntTimer = 0;
                 }
-            } else if (*(f32*)(veh + 0x680) == 1.0f && *(f32*)(veh + 0x684) == 1.0f) {
+            } else if (car->m_aWheelSuspHeightsPrev[0] == 1.0f && car->m_aWheelSuspHeightsPrev[1] == 1.0f) {
                 if (m_nTimeCarSpentOnTwoWheels != 0 && m_nCancelWheelStuntTimer < 500) {
-                    m_nCancelWheelStuntTimer += FUN_0030c984(D_004CD110 * 20.0f);
+                    m_nCancelWheelStuntTimer += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
                 } else {
                     if (m_nTimeCarSpentOnTwoWheels >= 2000) {
                         m_nLastTimeCarSpentOnTwoWheels = m_nTimeCarSpentOnTwoWheels;
                         m_nLastDistanceCarTravelledOnTwoWheels = m_nDistanceCarTravelledOnTwoWheels;
-                        if (D_004CD360 < m_nTimeCarSpentOnTwoWheels / 1000) {
-                            D_004CD360 = m_nTimeCarSpentOnTwoWheels / 1000;
+                        if (CStats::Longest2Wheel < m_nTimeCarSpentOnTwoWheels / 1000) {
+                            CStats::Longest2Wheel = m_nTimeCarSpentOnTwoWheels / 1000;
                         }
-                        if (D_004CD364 < m_nDistanceCarTravelledOnTwoWheels) {
-                            D_004CD364 = m_nDistanceCarTravelledOnTwoWheels;
+                        if (CStats::Longest2WheelDist < m_nDistanceCarTravelledOnTwoWheels) {
+                            CStats::Longest2WheelDist = m_nDistanceCarTravelledOnTwoWheels;
                         }
                     }
                     m_nTimeCarSpentOnTwoWheels = 0;
@@ -273,11 +287,11 @@ void CPlayerInfo::Process(void) {
                 if (m_nTimeCarSpentOnTwoWheels >= 2000) {
                     m_nLastTimeCarSpentOnTwoWheels = m_nTimeCarSpentOnTwoWheels;
                     m_nLastDistanceCarTravelledOnTwoWheels = m_nDistanceCarTravelledOnTwoWheels;
-                    if (D_004CD360 < m_nTimeCarSpentOnTwoWheels / 1000) {
-                        D_004CD360 = m_nTimeCarSpentOnTwoWheels / 1000;
+                    if (CStats::Longest2Wheel < m_nTimeCarSpentOnTwoWheels / 1000) {
+                        CStats::Longest2Wheel = m_nTimeCarSpentOnTwoWheels / 1000;
                     }
-                    if (D_004CD364 < m_nDistanceCarTravelledOnTwoWheels) {
-                        D_004CD364 = m_nDistanceCarTravelledOnTwoWheels;
+                    if (CStats::Longest2WheelDist < m_nDistanceCarTravelledOnTwoWheels) {
+                        CStats::Longest2WheelDist = m_nDistanceCarTravelledOnTwoWheels;
                     }
                 }
                 m_nTimeCarSpentOnTwoWheels = 0;
@@ -287,23 +301,25 @@ void CPlayerInfo::Process(void) {
             m_nTimeSpentOnWheelie = 0;
             m_nTimeSpentOnStoppie = 0;
         } else if (vehType == 6 || vehType == 8) {
-            if (*(f32*)(veh + 0x550) == 1.0f && *(f32*)(veh + 0x554) == 1.0f) {
-                if (*(f32*)(veh + 0x558) < 1.0f || (*(f32*)(veh + 0x55C) < 1.0f && *(f32*)(veh + 0x10C) == 0.0f)) {
-                    m_nTimeSpentOnWheelie += FUN_0030c984(D_004CD110 * 20.0f);
-                    m_nDistanceTravelledOnWheelie += *(f32*)(veh + 0x108);
-                    f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(D_004CD110 * 20.0f) * 0.2f;
+            CBike* bike = (CBike*)veh;
+            if (bike->m_afWheelSuspHeightsPrev[0] == 1.0f && bike->m_afWheelSuspHeightsPrev[1] == 1.0f) {
+                if (bike->m_afWheelSuspHeightsPrev[2] < 1.0f ||
+                    (bike->m_afWheelSuspHeightsPrev[3] < 1.0f && bike->m_fDamageImpulse == 0.0f)) {
+                    m_nTimeSpentOnWheelie += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
+                    m_nDistanceTravelledOnWheelie += bike->m_fDistanceTravelled;
+                    f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f) * 0.2f;
                     m_nCancelWheelStuntTimer = FUN_0030c984(t > 0.0f ? t : 0.0f);
                 } else if (m_nTimeSpentOnWheelie != 0 && m_nCancelWheelStuntTimer < 500) {
-                    m_nCancelWheelStuntTimer += FUN_0030c984(D_004CD110 * 20.0f);
+                    m_nCancelWheelStuntTimer += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
                 } else {
                     if ((f32)m_nTimeSpentOnWheelie >= 3000.0f) {
                         m_nLastTimeSpentOnWheelie = m_nTimeSpentOnWheelie;
                         m_nLastDistanceTravelledOnWheelie = m_nDistanceTravelledOnWheelie;
-                        if (D_004CD368 < m_nTimeSpentOnWheelie / 1000) {
-                            D_004CD368 = m_nTimeSpentOnWheelie / 1000;
+                        if (CStats::LongestWheelie < m_nTimeSpentOnWheelie / 1000) {
+                            CStats::LongestWheelie = m_nTimeSpentOnWheelie / 1000;
                         }
-                        if (D_004CD36C < m_nDistanceTravelledOnWheelie) {
-                            D_004CD36C = m_nDistanceTravelledOnWheelie;
+                        if (CStats::LongestWheelieDist < m_nDistanceTravelledOnWheelie) {
+                            CStats::LongestWheelieDist = m_nDistanceTravelledOnWheelie;
                         }
                     }
                     m_nTimeSpentOnWheelie = 0;
@@ -314,32 +330,33 @@ void CPlayerInfo::Process(void) {
                 if ((f32)m_nTimeSpentOnWheelie >= 3000.0f) {
                     m_nLastTimeSpentOnWheelie = m_nTimeSpentOnWheelie;
                     m_nLastDistanceTravelledOnWheelie = m_nDistanceTravelledOnWheelie;
-                    if (D_004CD368 < m_nTimeSpentOnWheelie / 1000) {
-                        D_004CD368 = m_nTimeSpentOnWheelie / 1000;
+                    if (CStats::LongestWheelie < m_nTimeSpentOnWheelie / 1000) {
+                        CStats::LongestWheelie = m_nTimeSpentOnWheelie / 1000;
                     }
-                    if (D_004CD36C < m_nDistanceTravelledOnWheelie) {
-                        D_004CD36C = m_nDistanceTravelledOnWheelie;
+                    if (CStats::LongestWheelieDist < m_nDistanceTravelledOnWheelie) {
+                        CStats::LongestWheelieDist = m_nDistanceTravelledOnWheelie;
                     }
                 }
                 m_nTimeSpentOnWheelie = 0;
                 m_nDistanceTravelledOnWheelie = 0.0f;
                 m_nCancelWheelStuntTimer = 0;
-            } else if (*(f32*)(veh + 0x558) == 1.0f && *(f32*)(veh + 0x55C) == 1.0f && *(f32*)(veh + 0x10C) == 0.0f) {
-                m_nTimeSpentOnStoppie += FUN_0030c984(D_004CD110 * 20.0f);
-                m_nDistanceTravelledOnStoppie += *(f32*)(veh + 0x108);
-                f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(D_004CD110 * 20.0f) * 0.2f;
+            } else if (bike->m_afWheelSuspHeightsPrev[2] == 1.0f && bike->m_afWheelSuspHeightsPrev[3] == 1.0f &&
+                       bike->m_fDamageImpulse == 0.0f) {
+                m_nTimeSpentOnStoppie += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
+                m_nDistanceTravelledOnStoppie += bike->m_fDistanceTravelled;
+                f32 t = (f32)m_nCancelWheelStuntTimer - (f32)FUN_0030c984(CTimer::GetTimeStep() * 20.0f) * 0.2f;
                 m_nCancelWheelStuntTimer = FUN_0030c984(t > 0.0f ? t : 0.0f);
             } else if (m_nTimeSpentOnStoppie != 0 && m_nCancelWheelStuntTimer < 500) {
-                m_nCancelWheelStuntTimer += FUN_0030c984(D_004CD110 * 20.0f);
+                m_nCancelWheelStuntTimer += FUN_0030c984(CTimer::GetTimeStep() * 20.0f);
             } else {
                 if (m_nTimeSpentOnStoppie >= 2000) {
                     m_nLastTimeSpentOnStoppie = m_nTimeSpentOnStoppie;
                     m_nLastDistanceTravelledOnStoppie = m_nDistanceTravelledOnStoppie;
-                    if (D_004CD370 < m_nTimeSpentOnStoppie / 1000) {
-                        D_004CD370 = m_nTimeSpentOnStoppie / 1000;
+                    if (CStats::LongestStoppie < m_nTimeSpentOnStoppie / 1000) {
+                        CStats::LongestStoppie = m_nTimeSpentOnStoppie / 1000;
                     }
-                    if (D_004CD374 < m_nDistanceTravelledOnStoppie) {
-                        D_004CD374 = m_nDistanceTravelledOnStoppie;
+                    if (CStats::LongestStoppieDist < m_nDistanceTravelledOnStoppie) {
+                        CStats::LongestStoppieDist = m_nDistanceTravelledOnStoppie;
                     }
                 }
                 m_nTimeSpentOnStoppie = 0;
@@ -379,74 +396,76 @@ void CPlayerInfo::Process(void) {
         }
     }
 
-    f32 rd = (m_fRoadDensity - 1.0f) * 0.6f + 1.0f;
-    if (rd < 0.5f) rd = 0.5f;
-    if (rd > 1.45f) rd = 1.45f;
-    m_fRoadDensity = rd;
+    f32 roadDensity = (m_fRoadDensity - 1.0f) * 0.6f + 1.0f;
+    if (roadDensity < 0.5f) roadDensity = 0.5f;
+    if (roadDensity > 1.45f) roadDensity = 1.45f;
+    m_fRoadDensity = roadDensity;
 
     s32 enterOrExitVeh;
-    if ((*(u64*)(ped + 0x1D0) & 0x400) != 0 && FUN_00219d50(ped) != 0) {
-        enterOrExitVeh = FUN_00286100(FUN_002852a8(0));
+    if (ped->bVehExitWillBeInstant && FUN_00219d50(ped) != 0) {
+        enterOrExitVeh = CPad::GetPad(0)->ExitVehicleJustDown();
     } else {
-        enterOrExitVeh = FUN_002860b0(FUN_002852a8(0));
+        enterOrExitVeh = CPad::GetPad(0)->GetExitVehicle();
     }
     if (m_nCarCheckCounter != 0) {
         enterOrExitVeh = 1;
         m_nCarCheckCounter--;
     }
 
-    s32 pedState = *(s32*)(ped + 0x8C4);
+    s32 pedState = ped->m_nPedState;
     if (enterOrExitVeh != 0 && pedState != 0x24 && pedState != 0x0C && pedState != 0x3C && pedState != 0x0D &&
         pedState != 0x3A && pedState != 0x39) {
-        if (FUN_00219d50(ped) != 0 && (*(u64*)(*(u8**)(ped + 0x480) + 0x260) & 0x1000000000000000ULL) == 0) {
+        if (FUN_00219d50(ped) != 0 && !ped->m_pMyVehicle->m_bIsBeingCarJacked) {
             if (m_pRemoteVehicle == NULL) {
-                u8* veh = *(u8**)(ped + 0x480);
-                if (*(s32*)(veh + 0x354) == 1 && *(s32*)(veh + 0x2A0) != 4) {
+                CVehicle* veh = ped->m_pMyVehicle;
+                if (veh->m_vehType == 1 && veh->m_nDoorLock != 4) {
                     FUN_00302430(ped);
-                    *(u64*)(ped + 0x1D0) |= 0x10ULL;
+                    ped->bTryingToReachDryLand = true;
                 } else {
-                    u32 status = (u32)(*(u64*)(veh + 0x48) >> 4) & 0x1F;
-                    if (status != 5 && status != 6 && *(s32*)(veh + 0x2A0) != 4) {
-                        void* vt = *(void**)(veh + 0x5C);
-                        typedef s32 (*CanJumpFn)(void*);
-                        s32 canJump = ((CanJumpFn)(*(void**)((u8*)vt + 0xD0)))(veh);
-                        u8* mi = FUN_0047eee8(veh);
-                        f32* vel = (f32*)(veh + 0x140);
-                        f32 speed = SqrtF(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
-                        if ((*(u32*)(mi + 0x27C) & 0x40) != 0 && (canJump != 0 || speed < 0.4f)) {
+                    u32 status = veh->m_nEntityStatus;
+                    if (status != 5 && status != 6 && veh->m_nDoorLock != 4) {
+                        s32 canJump = veh->CanPedJumpOutCar();
+                        CVehicleModelInfo* mi = FUN_0047eee8(veh);
+                        f32 speed = SqrtF(veh->m_vecFrictionMoveSpeed.x * veh->m_vecFrictionMoveSpeed.x +
+                                          veh->m_vecFrictionMoveSpeed.y * veh->m_vecFrictionMoveSpeed.y +
+                                          veh->m_vecFrictionMoveSpeed.z * veh->m_vecFrictionMoveSpeed.z);
+                        if ((mi->m_nVehicleFlags & 0x40) != 0 && (canJump != 0 || speed < 0.4f)) {
                             FUN_003bb670(ped, 0x10, veh);
-                        } else if ((*(s32*)(veh + 0x354) == 4 || *(s32*)(veh + 0x354) == 5) ? (canJump != 0) : (canJump != 0 || speed < 0.1f)) {
+                        } else if ((veh->m_vehType == 4 || veh->m_vehType == 5) ? (canJump != 0) : (canJump != 0 || speed < 0.1f)) {
                             FUN_003bb670(ped, 0x10);
                         } else {
-                            if (status != 0 && veh != (u8*)D_004CD358) {
-                                *(u8*)(veh + 0x216) = 1;
-                                *(u32*)(veh + 0x200) = D_004CD104 + 1000;
+                            if (status != 0 && veh != D_004CD358) {
+                                veh->AutoPilot.m_nTempAction = 1;
+                                veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
                             }
                         }
                     }
                 }
             }
         } else {
-            if (FUN_00286100(FUN_002852a8(0)) != 0 || m_nCarCheckCounter != 0) {
-                s32 ps = *(s32*)(ped + 0x8C4);
+            if (CPad::GetPad(0)->ExitVehicleJustDown() != 0 || m_nCarCheckCounter != 0) {
+                s32 ps = ped->m_nPedState;
                 if (ps != 0x11 && ps != 0x10 && ps != 0x16) {
-                    u8* carBelow = NULL;
+                    CEntity* carBelow = NULL;
                     s32 weAreOnBoat = 0;
                     f32 lastCloseness = 0.0f;
-                    u8* surfaceBelow = *(u8**)(ped + 0x514);
-                    if (surfaceBelow != NULL && (*(u64*)(surfaceBelow + 0x48) & 0xE) == 4 && (*(u64*)(surfaceBelow + 0x268) & 0x400) == 0) {
+                    CEntity* surfaceBelow = ped->m_pCurrentPhysSurface;
+                    if (surfaceBelow != NULL && surfaceBelow->IsVehicle() &&
+                        (((CVehicle*)surfaceBelow)->m_nFlags268 & 0x400) == 0) {
                         carBelow = surfaceBelow;
-                        if ((*(s32*)(surfaceBelow + 0x354) == 1 || *(s32*)(surfaceBelow + 0x354) == 2) && *(s16*)(surfaceBelow + 0x56) != 0x116) {
+                        CVehicle* surfaceVehicle = (CVehicle*)surfaceBelow;
+                        if ((surfaceVehicle->m_vehType == 1 || surfaceVehicle->m_vehType == 2) &&
+                            surfaceVehicle->m_nModelIndex != 0x116) {
                             weAreOnBoat = 1;
-                            *(u64*)(ped + 0x1C8) |= 0x1000000000000000ULL;
-                            if (((*(u64*)(surfaceBelow + 0x48) >> 4) & 0x1F) != 5 && *(f32*)(surfaceBelow + 0x28) > 0.3f) {
+                            ped->bOnBoat = true;
+                            if (surfaceVehicle->m_nEntityStatus != 5 && surfaceVehicle->m_matrix.at.z > 0.3f) {
                                 FUN_0030a700(ped);
                             }
                         }
                     }
                     if (weAreOnBoat == 0) {
-                        f32 px = *(f32*)(ped + 0x30);
-                        f32 py = *(f32*)(ped + 0x34);
+                        f32 px = ped->m_matrix.pos.x;
+                        f32 py = ped->m_matrix.pos.y;
                         f32 minX = px - 10.0f;
                         f32 maxX = px + 10.0f;
                         f32 minY = py - 10.0f;
@@ -463,60 +482,57 @@ void CPlayerInfo::Process(void) {
                         if (maxXS > 0x31) maxXS = 0x31;
                         if (maxYS < 0) maxYS = 0;
                         if (maxYS > 0x31) maxYS = 0x31;
-                        if (D_00486468 < 0xFFFF) {
-                            D_00486468++;
-                        } else {
-                            FUN_001943b8();
-                            D_00486468 = 1;
-                        }
+                        CWorld::AdvanceCurrentScanCode();
                         for (s32 curY = minYS; curY <= maxYS; curY++) {
                             for (s32 curX = minXS; curX <= maxXS; curX++) {
-                                u8* sector = (u8*)FUN_00472698(curX, curY);
-                                FindClosestCarSectorList(*(CPtrList*)(sector + 0x1C), (CPed*)ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
-                                FindClosestCarSectorList(*(CPtrList*)(sector + 0x20), (CPed*)ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
-                                FindClosestCarSectorList(*(CPtrList*)(sector + 0x08), (CPed*)ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
+                                CSector* sector = CWorld::GetSector(curX, curY);
+                                FindClosestCarSectorList(*(CPtrList*)&sector->m_vehicles, ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
+                                FindClosestCarSectorList(*(CPtrList*)&sector->m_vehiclesOverlap, ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
+                                FindClosestCarSectorList(*(CPtrList*)&sector->m_unk08, ped, minX, minY, maxX, maxY, &lastCloseness, (CVehicle**)&carBelow, 1);
                             }
                         }
                     }
                     if (carBelow != NULL && weAreOnBoat == 0) {
-                        if ((*(u64*)(carBelow + 0x48) & 0xE) == 0xE) {
-                            u8* ent = *(u8**)(carBelow + 0x160);
-                            s32 ps2 = *(s32*)(ped + 0x8C4);
-                            bool ok = (ps2 != 0x2D && ps2 != 0x10 && ps2 != 0x16 && *(s32*)(ped + 0x820) == 0);
-                            u8* ptr = GetEntityPtr78(ent);
+                        if ((carBelow->m_nFlags & 0xE) == 0xE) {
+                            CSpecialCarEntity* special = (CSpecialCarEntity*)carBelow;
+                            CEntity* ent = special->m_pAttachedEntity;
+                            s32 ps2 = ped->m_nPedState;
+                            bool ok = (ps2 != 0x2D && ps2 != 0x10 && ps2 != 0x16 && ped->m_pPointGunAt == NULL);
+                            u8* ptr = GetEntityPtr78((u8*)ent);
                             if ((*(u64*)(ptr + 0xC8) & 0x200000000ULL) != 0 &&
-                                (*(s32*)(carBelow + 0x17C) == 1 || *(s32*)(carBelow + 0x17C) == 0xE9)) {
+                                (special->m_nSubType == 1 || special->m_nSubType == 0xE9)) {
                                 ok = false;
                             }
                             if (ok) {
-                                FUN_00248d48(this, carBelow);
+                                FUN_00248d48(this, (u8*)carBelow);
                             }
-                        } else if (((*(u64*)(carBelow + 0x48) >> 4) & 0x1F) == 7) {
-                            FUN_003bb670(ped, 0x11, carBelow);
-                        } else if (*(s32*)(ped + 0x820) == 0) {
-                            s32 ps2 = *(s32*)(ped + 0x8C4);
+                        } else if (carBelow->m_nEntityStatus == 7) {
+                            FUN_003bb670(ped, 0x11, (CVehicle*)carBelow);
+                        } else if (ped->m_pPointGunAt == NULL) {
+                            s32 ps2 = ped->m_nPedState;
                             if (ps2 != 0x16 && ps2 != 0x10 && ps2 != 0x2D) {
+                                CVehicle* car = (CVehicle*)carBelow;
                                 bool handled = false;
-                                if (*(s32*)(carBelow + 0x354) == 2 && (*(u64*)(ped + 0xE8) & 0x10000000000ULL) == 0 && *(s32*)(carBelow + 0x384) == 0) {
+                                if (car->m_vehType == 2 && !ped->m_bIsInWater && car->m_pDriver == NULL) {
                                     handled = true;
-                                    if (FUN_003e9930(carBelow) != 0) {
-                                        FUN_003bb670(ped, 0x12, carBelow);
-                                        *(s16*)(ped + 0x8F2) = 10;
+                                    if (FUN_003e9930(car) != 0) {
+                                        FUN_003bb670(ped, 0x12, car);
+                                        ped->m_vehDoor = 10;
                                         FUN_00219cb8(ped, 1);
-                                        FUN_003017e0(ped, carBelow, *(s16*)(ped + 0x8F2), 1);
+                                        FUN_003017e0(ped, car, ped->m_vehDoor, 1);
                                     }
                                 }
                                 if (!handled) {
-                                    if (*(s32*)(carBelow + 0x354) == 1) {
-                                        if (*(s32*)(carBelow + 0x384) == 0 && FUN_003e9930(carBelow, ped) != 0) {
-                                            *(s16*)(ped + 0x8F2) = 0;
+                                    if (car->m_vehType == 1) {
+                                        if (car->m_pDriver == NULL && FUN_003e9930(car, ped) != 0) {
+                                            ped->m_vehDoor = 0;
                                             FUN_00219cb8(ped, 1);
-                                            FUN_003017e0(ped, carBelow, *(s16*)(ped + 0x8F2), 1);
+                                            FUN_003017e0(ped, car, ped->m_vehDoor, 1);
                                         }
                                     } else {
-                                        *(u64*)(carBelow + 0x268) |= 2ULL;
+                                        car->m_nFlags268 |= 2ULL;
                                         m_nCarCheckCounter = 0;
-                                        FUN_003bb670(ped, 0x12, carBelow);
+                                        FUN_003bb670(ped, 0x12, car);
                                     }
                                 }
                             }
@@ -528,8 +544,9 @@ void CPlayerInfo::Process(void) {
     }
 
     if (m_bInRemoteMode != 0) {
-        u32 timeWithoutRemoteCar = D_004CD104 - m_nTimeLostRemoteCar;
-        if (D_004CD16C - m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING && m_nTimeLastHealthLoss != 0) {
+        u32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
+        if (CTimer::m_snPreviousTimeInMilliseconds - m_nTimeLostRemoteCar < 1000 &&
+            timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING && m_nTimeLastHealthLoss != 0) {
             FUN_0037c3f8(D_006F44D0, 0, 0, 0);
             FUN_00376d90(1.0f, D_006F44D0, 0);
         }
@@ -542,30 +559,31 @@ void CPlayerInfo::Process(void) {
                 FUN_002f4d30();
                 FUN_003606c8();
                 FUN_003cba50(0);
-                FUN_002f4960();
+                CTimer::Update();
             }
             m_bInRemoteMode = 0;
             CPlayerInfo* curPlayer = &((CPlayerInfo*)D_004E4910)[D_004CD128];
             if (curPlayer->m_pRemoteVehicle != NULL) {
-                u8* rv = (u8*)curPlayer->m_pRemoteVehicle;
-                *(u64*)(rv + 0x48) |= 0x100000000ULL;
+                curPlayer->m_pRemoteVehicle->m_nFlags |= 0x100000000ULL;
                 curPlayer->m_pRemoteVehicle = NULL;
             }
-            u8* fv = (u8*)FUN_0024a2d0();
+            CVehicle* fv = (CVehicle*)FUN_0024a2d0();
             if (fv != NULL) {
-                *(u64*)(fv + 0x48) &= ~0x1F0ULL;
+                fv->m_nFlags &= ~0x1F0ULL;
             }
         }
     }
 
-    if ((D_004CD124 & 0x1F) == 0) {
-        u8* fv = (u8*)FUN_0024a2d0();
-        if (fv != NULL && FUN_00219d50(ped) != 0 && *(f32*)(fv + 0x28) < 0.0f) {
-            f32* vel = (f32*)(fv + 0x140);
-            if (SqrtF(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]) < 0.050000004f &&
-                (*(s32*)(fv + 0x354) == 0 || *(s32*)(fv + 0x354) == 1 || *(s32*)(fv + 0x354) == 2) &&
-                (*(u64*)(fv + 0xE8) & 0x10000000000ULL) == 0) {
-                if (*(f32*)(fv + 0x28) < -0.5f) {
+    if ((CTimer::GetFrameCounter() & 0x1F) == 0) {
+        CVehicle* fv = (CVehicle*)FUN_0024a2d0();
+        if (fv != NULL && FUN_00219d50(ped) != 0 && fv->m_matrix.at.z < 0.0f) {
+            f32 speed = SqrtF(fv->m_vecFrictionMoveSpeed.x * fv->m_vecFrictionMoveSpeed.x +
+                              fv->m_vecFrictionMoveSpeed.y * fv->m_vecFrictionMoveSpeed.y +
+                              fv->m_vecFrictionMoveSpeed.z * fv->m_vecFrictionMoveSpeed.z);
+            if (speed < 0.050000004f &&
+                (fv->m_vehType == 0 || fv->m_vehType == 1 || fv->m_vehType == 2) &&
+                !fv->m_bIsInWater) {
+                if (fv->m_matrix.at.z < -0.5f) {
                     m_nUpsideDownCounter += 2;
                 } else {
                     m_nUpsideDownCounter++;
@@ -577,53 +595,54 @@ void CPlayerInfo::Process(void) {
             m_nUpsideDownCounter = 0;
         }
         if (m_nUpsideDownCounter > 6) {
-            u8* fv2 = (u8*)FUN_0024a2d0();
-            if ((*(u64*)(fv2 + 0x260) & 0x4000000000000000ULL) != 0) {
-                f32 h = *(f32*)(fv2 + 0x27C);
-                *(f32*)(fv2 + 0x27C) = h < 249.0f ? h : 249.0f;
-                if (*(s32*)(fv2 + 0x354) == 0) {
-                    FUN_003f4828(fv2 + 0x3B0, 0xE1);
-                    *(u32*)(fv2 + 0x7D0) = 0;
+            CVehicle* fv2 = (CVehicle*)FUN_0024a2d0();
+            if (fv2->m_bCanBeDamaged) {
+                f32 health = fv2->m_fHealth;
+                fv2->m_fHealth = health < 249.0f ? health : 249.0f;
+                if (fv2->m_vehType == 0) {
+                    CAutomobile* car = (CAutomobile*)fv2;
+                    car->m_damageManager.SetEngineStatus(0xE1);
+                    car->m_pSetOnFireEntity = NULL;
                 }
             }
         }
     }
 
-    u8* fv = (u8*)FUN_0024a2d0();
+    CVehicle* fv = (CVehicle*)FUN_0024a2d0();
     if (fv == NULL) {
-        u8* fp = (u8*)FUN_0024a430();
-        if ((*(u64*)(fp + 0xE8) & 0x10000000000ULL) == 0) {
-            D_004CD38C += *(f32*)(fp + 0x108);
+        CPed* fp = (CPed*)FUN_0024a430();
+        if (!fp->m_bIsInWater) {
+            CStats::DistanceTravelledOnFoot += fp->m_fDistanceTravelled;
         } else {
-            D_004CD388 += *(f32*)(fp + 0x108);
+            CStats::DistanceTravelledBySwimming += fp->m_fDistanceTravelled;
         }
     } else {
-        *(u8*)(fv + 0x138) = 0xFF;
-        for (s32 i = 0; i < (s32)*(u8*)(fv + 0x235); i++) {
-            s32 p = FUN_003f3968(fv, i);
-            if (p != 0) {
-                *(u8*)(p + 0x138) = 0;
+        fv->m_nZoneLevel = -1;
+        for (s32 i = 0; i < (s32)fv->m_nMaxPassengers; i++) {
+            CPed* pass = FUN_003f3968(fv, i);
+            if (pass != NULL) {
+                pass->m_nZoneLevel = 0;
             }
         }
-        if (*(s16*)(fv + 0x56) != -1000) {
-            s32 app = FUN_003e6938(fv);
+        if (fv->m_nModelIndex != -1000) {
+            s32 app = fv->GetVehicleAppearance();
             if (app == 5 || app == 3) {
-                D_004CD378 += *(f32*)(fv + 0x108);
+                CStats::DistanceTravelledByHelicopter += fv->m_fDistanceTravelled;
             }
             if (app == 1) {
-                D_004CD37C += *(f32*)(fv + 0x108);
+                CStats::DistanceTravelledByCar += fv->m_fDistanceTravelled;
             }
             if (app == 2) {
-                D_004CD380 += *(f32*)(fv + 0x108);
+                CStats::DistanceTravelledByBike += fv->m_fDistanceTravelled;
             }
             if (app == 4) {
-                D_004CD384 += *(f32*)(fv + 0x108);
+                CStats::DistanceTravelledByBoat += fv->m_fDistanceTravelled;
             }
         }
     }
 
-    u8* ped2 = (u8*)m_pPed;
-    s32 wantedLevel = *(s32*)(ped2 + 0x920);
+    CPed* ped2 = m_pPed;
+    s32 wantedLevel = ped2->m_nWantedLevel;
     if (wantedLevel == 0) {
         m_fMediaAttention = 0.0f;
     } else {
@@ -631,17 +650,14 @@ void CPlayerInfo::Process(void) {
         if (D_0050BFE0 == 0) {
             D_0050BFE0 = 1;
         }
-        if (D_004CD104 / 20000 != D_004CD16C / 20000) {
+        if (CTimer::GetTimeInMilliseconds() / 20000 != CTimer::m_snPreviousTimeInMilliseconds / 20000) {
             CVectorPad pos = FUN_0024a150();
-            f32 dx = D_0050BFD0 - pos.x;
-            f32 dy = D_0050BFD4 - pos.y;
-            f32 dz = D_0050BFD8 - pos.z;
+            f32 dx = D_0050BFD0.x - pos.x;
+            f32 dy = D_0050BFD0.y - pos.y;
+            f32 dz = D_0050BFD0.z - pos.z;
             D_004873F8 = (SqrtF(dx * dx + dy * dy + dz * dz) >= 10.0f) ? 1 : 0;
             CVectorPad pos2 = FUN_0024a150();
-            D_0050BFD0 = pos2.x;
-            D_0050BFD4 = pos2.y;
-            D_0050BFD8 = pos2.z;
-            D_0050BFDC = *(u32*)&pos2.pad;
+            D_0050BFD0 = pos2;
             CVectorPad pos3 = FUN_0024a150();
             D_004873FC = (FUN_00268880(60.0f, D_00487490, &pos3, 0, 1, 0, 0, 0, 0) != 0) ? 1 : 0;
         }
@@ -654,13 +670,13 @@ void CPlayerInfo::Process(void) {
             case 6: maxDelta = 1000.0f; break;
             default: break;
         }
-        f32 inc = (maxDelta - m_fMediaAttention) * 0.0001f * D_004CD110;
+        f32 inc = (maxDelta - m_fMediaAttention) * 0.0001f * CTimer::GetTimeStep();
         if (inc < 0.0f || (D_004873F8 != 0 && D_004873FC != 0 && FUN_0040d420() == 0 && FUN_0040d438() == 0 && D_00489F7C == 0)) {
             m_fMediaAttention += inc;
         }
     }
-    if (m_fMediaAttention >= D_004CD390) {
-        D_004CD390 = m_fMediaAttention;
+    if (m_fMediaAttention >= CStats::HighestChaseValue) {
+        CStats::HighestChaseValue = m_fMediaAttention;
     }
     if (m_nMoney > 99999999) {
         m_nMoney = 99999999;
@@ -669,6 +685,7 @@ void CPlayerInfo::Process(void) {
         m_nVisibleMoney = 99999999;
     }
 }
+
 
 extern "C" {
 void FUN_002473c0(void) {

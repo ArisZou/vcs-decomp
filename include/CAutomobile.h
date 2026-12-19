@@ -412,6 +412,9 @@ public:
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+    s32 CanPedJumpOutCar() {
+        return ((s32 (*)(CVehicle*))((void**)m_vtable)[0xD0 / 4])(this);
+    }
 
     inline void ProcessControlInputs(u8 pad) {
         ((void (*)(CVehicle*, u8))((void**)m_vtable)[0x7C / 4])(this, pad);

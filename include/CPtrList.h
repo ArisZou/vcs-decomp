@@ -24,7 +24,8 @@ struct CEntryInfoNode {
 };
 
 struct CSector {
-    u8 m_pad0[0x0C];                      // 0x00..0x0B
+    u8 m_pad0[0x08];                      // 0x00..0x07
+    CPtrListDoubleLink m_unk08;           // 0x08
     CPtrListDoubleLink m_objects;         // 0x0C
     u8 m_pad10[0x0C];                     // 0x10..0x1B
     CPtrListDoubleLink m_vehicles;        // 0x1C

@@ -64,6 +64,7 @@ struct CPad {
     s32 GetHandBrake(void) __asm__("FUN_00285fa0");
     s16 GetBrake(void) __asm__("FUN_00286030");
     s32 GetExitVehicle(void) __asm__("FUN_002860b0");
+    s32 ExitVehicleJustDown(void) __asm__("FUN_00286100");
     s16 GetAccelerate(void) __asm__("FUN_002861d0");
 };
 
