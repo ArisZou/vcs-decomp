@@ -399,7 +399,9 @@ public:
     u32 m_nUnk360;                  // 0x360..0x363
     u8 m_pad364[0x0C];              // 0x364..0x36F
     CVectorPad m_vecUnk370;         // 0x370..0x37F
-    u8 m_pad380[0x04];              // 0x380..0x383
+    s8 m_currentColour1;            // 0x380
+    s8 m_currentColour2;            // 0x381
+    u8 m_pad382[0x02];              // 0x382..0x383
     void* m_pDriver;                // 0x384
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
