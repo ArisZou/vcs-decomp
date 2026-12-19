@@ -6,7 +6,10 @@
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CAutomobile.h"
+#include "CPed.h"
 #include "CPlayerInfo.h"
+#include "CWorld.h"
+#include "CRect.h"
 #include "CWeapon.h"
 #include "CPool.h"
 #include "CSimpleAllocator.h"
@@ -3734,7 +3737,357 @@ extern "C" void FUN_002ec8b0(f32 x1, f32 y1, f32 x2, f32 y2, u8* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8b0);
 #endif
 
+#ifdef NON_MATCHING
+struct CEntityGridEntry {
+    CVectorPad m_vecVelocity;   // 0x00..0x0F
+    CEntity* m_pEntity;         // 0x10
+    f32 m_fDistance;            // 0x14
+    f32 m_fZOffset;             // 0x18
+    f32 m_fMagnitudeSq;         // 0x1C
+    f32 m_fMinX;                // 0x20
+    f32 m_fMinY;                // 0x24
+    f32 m_fMaxX;                // 0x28
+    f32 m_fMaxY;                // 0x2C
+    f32 m_fRadius;              // 0x30
+    u32 m_nFlags;               // 0x34
+    u32 m_nPad38;               // 0x38
+    u32 m_nPad3C;               // 0x3C
+}; // 0x40 bytes
+
+struct CEntityGrid {
+    CEntityGridEntry m_aEntries[30]; // 0x000..0x77F
+    s32 m_nCount;                    // 0x780
+    u8 m_pad784[0x0C];               // 0x784..0x78F
+}; // 0x790 bytes
+
+struct CNearbyEntityGrids {
+    CEntityGrid m_aGrids[3]; // 0x000..0x16AF
+    CEntity* m_pTarget;      // 0x16B0
+};
+
+extern "C" {
+    void FUN_002bf1a8(CRect* r);
+    s32 FUN_00219d50(void* ped);
+    void FUN_002ed948(f32* entry);
+}
+
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
+    CNearbyEntityGrids* self = (CNearbyEntityGrids*)selfPtr;
+    CEntityGrid* grid = &self->m_aGrids[idx];
+
+    f32 radius = 0.0f;
+    if (idx == 0) {
+        radius = 40.0f;
+    } else if (idx == 1) {
+        radius = 80.0f;
+    } else if (idx == 2) {
+        radius = 20.0f;
+    }
+
+    CEntity* target = self->m_pTarget;
+    CRect bounds;
+    FUN_002bf1a8(&bounds);
+    bounds.left = target->m_matrix.pos.x - radius;
+    bounds.right = target->m_matrix.pos.x + radius;
+    bounds.bottom = target->m_matrix.pos.y - radius;
+    bounds.top = target->m_matrix.pos.y + radius;
+
+    s32 x1 = CWorld::GetSectorIndexX(bounds.left);
+    if (x1 > 49) x1 = 49;
+    if (x1 < 0) x1 = 0;
+    s32 y1 = CWorld::GetSectorIndexY(bounds.bottom);
+    if (y1 > 49) y1 = 49;
+    if (y1 < 0) y1 = 0;
+    s32 x2 = CWorld::GetSectorIndexX(bounds.right);
+    if (x2 > 49) x2 = 49;
+    if (x2 < 0) x2 = 0;
+    s32 y2 = CWorld::GetSectorIndexY(bounds.top);
+    if (y2 > 49) y2 = 49;
+    if (y2 < 0) y2 = 0;
+
+    f32 radiusSq = radius * radius;
+    grid->m_nCount = 0;
+
+    for (s32 sectorY = y1; sectorY <= y2; sectorY++) {
+        for (s32 sectorX = x1; sectorX <= x2; sectorX++) {
+            CPtrListDoubleLink* list = NULL;
+            if (idx == 1) {
+                CSector* sector = FUN_00472698(sectorX, sectorY);
+                list = &sector->m_vehicles;
+            } else if (idx < 2) {
+                if (idx == 0) {
+                    CSector* sector = FUN_00472698(sectorX, sectorY);
+                    list = &sector->m_peds;
+                } else {
+                    list = NULL;
+                }
+            } else if (idx == 2) {
+                CSector* sector = FUN_00472698(sectorX, sectorY);
+                list = &sector->m_objects;
+            } else {
+                list = NULL;
+            }
+
+            if (list == NULL || list->m_pNode == NULL) {
+                continue;
+            }
+
+            CPtrNodeDoubleLink* node = list->m_pNode;
+            do {
+                CEntity* candidate = (CEntity*)node->pItem;
+                f32 dx = candidate->m_matrix.pos.x - target->m_matrix.pos.x;
+                f32 dy = candidate->m_matrix.pos.y - target->m_matrix.pos.y;
+                f32 distSq = dx * dx + dy * dy;
+
+                if (distSq <= radiusSq) {
+                    CBaseModelInfo* info = CModelInfo::ms_modelInfoPtrs[candidate->m_nModelIndex];
+                    CColModel* col = (CColModel*)info->m_pColModel;
+                    if (col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMin.z >= 0.2f) {
+                        f32 dist = CVectorSqrt(distSq);
+
+                        s32 count = grid->m_nCount;
+                        s32 insertIndex = 0;
+                        s32 high = count;
+                        while (insertIndex != high) {
+                            s32 mid = (insertIndex + high) / 2;
+                            if (grid->m_aEntries[mid].m_fDistance < dist) {
+                                if (insertIndex == high - 1) {
+                                    high = insertIndex;
+                                } else {
+                                    insertIndex = mid;
+                                }
+                            } else {
+                                high = mid;
+                            }
+                        }
+
+                        s32 highIndex = (count == 30) ? 28 : count - 1;
+                        if (insertIndex <= highIndex) {
+                            for (s32 i = highIndex; i >= insertIndex; i--) {
+                                CEntityGridEntry* src = &grid->m_aEntries[i];
+                                CEntityGridEntry* dst = &grid->m_aEntries[i + 1];
+
+                                if (src->m_pEntity != NULL) {
+                                    FUN_0036d4f8(src->m_pEntity, &src->m_pEntity);
+                                }
+
+                                dst->m_vecVelocity = src->m_vecVelocity;
+                                dst->m_pEntity = src->m_pEntity;
+                                dst->m_fDistance = src->m_fDistance;
+                                dst->m_fZOffset = src->m_fZOffset;
+                                dst->m_fMagnitudeSq = src->m_fMagnitudeSq;
+                                dst->m_fMinX = src->m_fMinX;
+                                dst->m_fMinY = src->m_fMinY;
+                                dst->m_fMaxX = src->m_fMaxX;
+                                dst->m_fMaxY = src->m_fMaxY;
+                                dst->m_fRadius = src->m_fRadius;
+                                dst->m_nFlags = (dst->m_nFlags & ~7u) | (src->m_nFlags & 7u);
+
+                                if (dst->m_pEntity != NULL) {
+                                    FUN_0036d480(dst->m_pEntity, &dst->m_pEntity);
+                                }
+                            }
+                        }
+
+                        CEntityGridEntry* dst = &grid->m_aEntries[insertIndex];
+                        if (dst->m_pEntity != NULL) {
+                            FUN_0036d4f8(dst->m_pEntity, &dst->m_pEntity);
+                        }
+                        dst->m_pEntity = candidate;
+                        if (candidate != NULL) {
+                            FUN_0036d480(candidate, &dst->m_pEntity);
+                        }
+                        dst->m_fDistance = dist;
+                        dst->m_fMinX = col->m_boundBox.m_vecMin.x;
+                        dst->m_fMaxX = col->m_boundBox.m_vecMax.x;
+                        dst->m_fMinY = col->m_boundBox.m_vecMin.y;
+                        dst->m_fMaxY = col->m_boundBox.m_vecMax.y;
+                        dst->m_fMagnitudeSq = 0.0f;
+                        dst->m_fRadius = CModelInfo::ms_modelInfoPtrs[candidate->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
+                        dst->m_vecVelocity.x = 0.0f;
+                        dst->m_vecVelocity.y = 0.0f;
+                        dst->m_vecVelocity.z = 0.0f;
+                        dst->m_nFlags = (dst->m_nFlags | 1u) & ~2u;
+                        if (grid->m_nCount < 30) {
+                            grid->m_nCount++;
+                        }
+                    }
+                }
+
+                node = node->pPrev;
+            } while (node != NULL);
+        }
+    }
+
+    if (idx == 1) {
+        s32 count = self->m_aGrids[1].m_nCount;
+        for (s32 i = 0; i < count; i++) {
+            CEntityGridEntry* entry = &self->m_aGrids[1].m_aEntries[i];
+            CEntity* entity = entry->m_pEntity;
+            FUN_002ed948((f32*)entry);
+            CColModel* col = (CColModel*)CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->m_pColModel;
+            entry->m_nFlags &= ~1u;
+            entry->m_fZOffset = -col->m_boundBox.m_vecMin.z;
+        }
+    } else if (idx < 2) {
+        if (idx == 0) {
+            s32 count = self->m_aGrids[0].m_nCount;
+            for (s32 i = 0; i < count; i++) {
+                CEntityGridEntry* entry = &self->m_aGrids[0].m_aEntries[i];
+                if (FUN_00219d50(entry->m_pEntity) != 0) {
+                    entry->m_nFlags |= 2u;
+                }
+                FUN_002ed948((f32*)entry);
+                entry->m_fRadius = 0.4f;
+                entry->m_fZOffset = -1.04f;
+                entry->m_nFlags |= 1u;
+            }
+
+            s32 groupIDs[0x800];
+            s32 groupIDCount = 0;
+            s32 groupCount = 0;
+            s32 gridCount = self->m_aGrids[0].m_nCount;
+            if (gridCount > 0) {
+                for (s32 i = 0; i < gridCount && groupIDCount < 0x800; i++) {
+                    CEntityGridEntry* entry = &self->m_aGrids[0].m_aEntries[i];
+                    CPed* ped = (CPed*)entry->m_pEntity;
+                    groupIDs[groupIDCount] = i;
+                    bool hasPartner = false;
+                    if (ped->m_nMoveState < 2) {
+                        for (s32 j = 0; j < gridCount && groupIDCount < 0x800; j++) {
+                            if (i == j) {
+                                continue;
+                            }
+                            CPed* other = (CPed*)self->m_aGrids[0].m_aEntries[j].m_pEntity;
+                            if (other->m_nMoveState >= 2) {
+                                continue;
+                            }
+                            f32 dx = ped->m_matrix.pos.x - other->m_matrix.pos.x;
+                            f32 dy = ped->m_matrix.pos.y - other->m_matrix.pos.y;
+                            f32 dz = ped->m_matrix.pos.z - other->m_matrix.pos.z;
+                            if (dx * dx + dy * dy + dz * dz < 2.5600002f) {
+                                if (!hasPartner) {
+                                    groupIDCount++;
+                                }
+                                hasPartner = true;
+                                groupIDs[groupIDCount] = j;
+                                groupIDCount++;
+                            }
+                        }
+                        if (hasPartner) {
+                            groupCount++;
+                            groupIDs[groupIDCount] = -1;
+                            groupIDCount++;
+                        }
+                    }
+                }
+            }
+
+            if (groupCount != 0 && groupIDCount > 0) {
+                s32 pos = 0;
+                while (pos < groupIDCount) {
+                    f32 minX = 0.0f;
+                    f32 minY = 0.0f;
+                    f32 maxX = 0.0f;
+                    f32 maxY = 0.0f;
+                    s32 firstId = groupIDs[pos];
+                    if (firstId != -1) {
+                        CPed* firstPed = (CPed*)self->m_aGrids[0].m_aEntries[firstId].m_pEntity;
+                        s32 k = pos;
+                        while (groupIDs[k] != -1) {
+                            s32 memberId = groupIDs[k];
+                            if (memberId != firstId) {
+                                CPed* other = (CPed*)self->m_aGrids[0].m_aEntries[memberId].m_pEntity;
+                                f32 dx = other->m_matrix.pos.x - firstPed->m_matrix.pos.x;
+                                f32 dy = other->m_matrix.pos.y - firstPed->m_matrix.pos.y;
+                                f32 dz = other->m_matrix.pos.z - firstPed->m_matrix.pos.z;
+                                const CVectorPad& right = firstPed->m_matrix.right;
+                                const CVectorPad& up = firstPed->m_matrix.up;
+                                f32 dotX = right.x * dx + right.y * dy + right.z * dz;
+                                f32 dotY = up.x * dx + up.y * dy + up.z * dz;
+                                if (dotX < minX) minX = dotX;
+                                if (maxX < dotX) maxX = dotX;
+                                if (dotY < minY) minY = dotY;
+                                if (maxY < dotY) maxY = dotY;
+                            }
+                            k++;
+                        }
+                        FUN_002ec8b0(minX - 0.56400001f, minY - 0.56400001f,
+                                     maxX + 0.56400001f, maxY + 0.56400001f,
+                                     (u8*)&self->m_aGrids[0].m_aEntries[firstId]);
+                        pos = k + 1;
+                    } else {
+                        pos++;
+                    }
+                }
+            }
+        }
+    } else if (idx == 2) {
+        s32 count = self->m_aGrids[2].m_nCount;
+        for (s32 i = 0; i < count; i++) {
+            CEntityGridEntry* entry = &self->m_aGrids[2].m_aEntries[i];
+            CEntity* entity = entry->m_pEntity;
+            s16 modelIndex = entity->m_nModelIndex;
+            CColModel* col = (CColModel*)CModelInfo::ms_modelInfoPtrs[modelIndex]->m_pColModel;
+            bool found = false;
+
+            if (i > 0) {
+                CEntityGridEntry* prev = &self->m_aGrids[2].m_aEntries[0];
+                entry->m_fMaxX = prev->m_fMaxX;
+                entry->m_fMaxY = prev->m_fMaxY;
+                entry->m_fMinX = prev->m_fMinX;
+                entry->m_fMinY = prev->m_fMinY;
+                entry->m_fRadius = prev->m_fRadius;
+                found = true;
+            }
+
+            if (!found) {
+                f32 zMin = col->m_boundBox.m_vecMin.z;
+                f32 minX = 999999.0f;
+                f32 minY = 999999.0f;
+                f32 maxX = -999999.0f;
+                f32 maxY = -999999.0f;
+                bool hasSphere = false;
+                u8 numSpheres = col->m_nNumSpheres;
+                if (numSpheres != 0) {
+                    f32 cutoff = zMin + 2.08f;
+                    for (s32 s = 0; s < (s32)numSpheres; s++) {
+                        CColSphere* sphere = &col->m_pSpheres[s];
+                        if (sphere->m_vecCenter.z <= cutoff) {
+                            f32 r = sphere->m_fRadius;
+                            f32 cx = sphere->m_vecCenter.x;
+                            f32 cy = sphere->m_vecCenter.y;
+                            if (maxX < cx + r) maxX = cx + r;
+                            if (maxY < cy + r) maxY = cy + r;
+                            if (cx - r < minX) minX = cx - r;
+                            if (cy - r < minY) minY = cy - r;
+                            hasSphere = true;
+                        }
+                    }
+                }
+                if (!hasSphere) {
+                    FUN_002ec8b0(0.0f, 0.0f, 0.0f, 0.0f, (u8*)entry);
+                    entry->m_nFlags |= 1u;
+                } else {
+                    FUN_002ec8b0(minX, minY, maxX, maxY, (u8*)entry);
+                    f32 ratio = (maxX - minX) / (maxY - minY) - 1.0f;
+                    if (ratio < -0.1f || ratio > 0.1f) {
+                        entry->m_nFlags &= ~1u;
+                    } else {
+                        entry->m_nFlags |= 1u;
+                    }
+                }
+            }
+
+            CColModel* endCol = (CColModel*)CModelInfo::ms_modelInfoPtrs[modelIndex]->m_pColModel;
+            entry->m_fZOffset = -endCol->m_boundBox.m_vecMin.z;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8f8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
