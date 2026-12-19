@@ -3,6 +3,10 @@
 #include "CPtrList.h"
 #include "CCollision.h"
 #include "CObject.h"
+#include "CAutomobile.h"
+#include "CPed.h"
+#include "CCutsceneMgr.h"
+#include "CPlayerInfo.h"
 
 extern "C" {
     extern u8 D_004CD2D0;
@@ -122,8 +126,8 @@ extern "C" {
     void FUN_003271e8(CEntity*);
     void FUN_00201ef0(CEntity*);
     void FUN_003bb4e0(CEntity*, s32);
-    s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat);
-    s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat, s32 ignoreCameraObjects = 0);
+    s32 FUN_0018fc88(const CVector*, const CVector*, s32, s32, s32, s32, s32, s32, s32 ignoreSomeObjects = 0, s32 ignoreCameraObjects = 0);
     f32 FUN_0044a1e8(f32);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
 
@@ -264,6 +268,21 @@ extern "C" {
     void FUN_0018f5d0(void);
     void FUN_0018f8f8(CEntity* entity);
     void FUN_0018fa50(CEntity* entity, s32 flag);
+    void CWorld_ShutDown(void) __asm__("FUN_0018f5d0");
+    void CWorld_Add(CEntity* entity) __asm__("FUN_0018f8f8");
+    void CWorld_Remove(CEntity* entity, s32 flag) __asm__("FUN_0018fa50");
+    s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
+                                     s32 buildings, s32 vehicles, s32 peds,
+                                     s32 objects, s32 dummies, s32 doSeeThroughCheck,
+                                     s32 ignoreSomeObjects, s32 ignoreCameraObjects)
+        __asm__("FUN_0018fc88");
+    s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
+                                  CColPoint* colPoint, CEntity** entity,
+                                  s32 checkBuildings, s32 checkVehicles, s32 checkPeds,
+                                  s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough,
+                                  s32 ignoreSomeObjects, s32 ignoreShootThrough,
+                                  s32 ignoreCameraObjects)
+        __asm__("FUN_001908c0");
 }
 
 void FUN_0018f570(void) {
@@ -282,15 +301,14 @@ void FUN_0018f570(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_0018f5d0(void) {
-    typedef void (*DtorFn)(void*, s32);
+void CWorld_ShutDown(void) {
     D_006EDEC0[5] = 1;
     D_004891B0 = 1;
     FUN_00175600();
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x34) == 2) {
+    if (reinterpret_cast<CCutsceneMgr*>(D_0048F820)->m_nState == 2) {
         if (D_0048F820 == NULL) {
             FUN_00472cf8();
         }
@@ -305,52 +323,54 @@ void FUN_0018f5d0(void) {
     FUN_00133480();
     FUN_002b0da8();
 
-    u8* player = D_004E4910;
+    CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(D_004E4910);
     s32 i = 0;
     do {
-        CEntity* ped = *(CEntity**)player;
+        CEntity* ped = player->m_pPed;
         if (ped != NULL) {
-            FUN_0018fa50(ped, 1);
-            ped = *(CEntity**)player;
+            CWorld_Remove(ped, 1);
+            ped = player->m_pPed;
             if (ped != NULL) {
-                (*(DtorFn*)(*(u32*)ped->m_vtable + 0x10))(ped, 3);
+                ped->DestroyEntity(3);
             }
-            *(CEntity**)player = NULL;
+            player->m_pPed = NULL;
         }
         i--;
         FUN_002472b0(player);
-        player += 0x190;
+        player++;
     } while (i >= 0);
 
+    CSector* sectors = reinterpret_cast<CSector*>(D_00486464);
     for (s32 s = 0; s < 0x9C4; s++) {
-        u8* sector = D_00486464 + s * 0x38;
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + 0x24);
+        CSector* sector = &sectors[s];
+        CPtrNodeDoubleLink* node = sector->m_peds.m_pNode;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            FUN_0018fa50(ent, 1);
+            CWorld_Remove(ent, 1);
             if (ent != NULL) {
-                (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+                ent->DestroyEntity(3);
             }
         }
         node = **D_0048646C;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            if (ent->m_nFlags1_3 == 2 && *(s32*)((u8*)ent + 0x354) == 5) {
-                FUN_0018fa50(ent, 1);
+            if (ent->m_nFlags1_3 == 2 &&
+                static_cast<CVehicle*>(ent)->m_vehType == 5) {
+                CWorld_Remove(ent, 1);
                 if (ent != NULL) {
-                    (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+                    ent->DestroyEntity(3);
                 }
             }
         }
-        node = *(CPtrNodeDoubleLink**)(sector + 0x1C);
+        node = sector->m_vehicles.m_pNode;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            FUN_0018fa50(ent, 1);
+            CWorld_Remove(ent, 1);
             if (ent != NULL) {
-                (*(DtorFn*)(*(u32*)ent->m_vtable + 0x10))(ent, 3);
+                ent->DestroyEntity(3);
             }
         }
     }
@@ -361,10 +381,10 @@ void FUN_0018f5d0(void) {
     } while (k >= 0);
 
     for (u32 idx = 0; idx < (u32)D_00487A94->m_nSize; idx++) {
-        CEntity* ped = (CEntity*)FUN_00471788(D_00487A94, idx);
+        CEntity* ped = static_cast<CEntity*>(FUN_00471788(D_00487A94, idx));
         if (ped != NULL) {
-            FUN_0018fa50(ped, 1);
-            (*(DtorFn*)(*(u32*)ped->m_vtable + 0x10))(ped, 3);
+            CWorld_Remove(ped, 1);
+            ped->DestroyEntity(3);
         }
     }
     FUN_004740b0(D_00487A94);
@@ -379,20 +399,20 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f5d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (bitfield shift/scheduling diff only)
-void FUN_0018f8f8(CEntity* entity) {
-    typedef void (*AddFn)(CEntity*);
+void CWorld_Add(CEntity* entity) {
+    typedef void (*AddEntityFn)(CEntity*);
     if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
-        FUN_002fa430(D_00520D60, *(u32*)((u8*)entity + 0x60), 1);
+        FUN_002fa430(D_00520D60, static_cast<CPhysical*>(entity)->m_audioEntityId, 1);
     }
     if (entity->m_nFlags1_3 == 2) {
-        *(u64*)((u8*)entity + 0x268) |= 0x8000000ULL;
+        static_cast<CVehicle*>(entity)->m_nFlags268 |= 0x8000000ULL;
     }
     if (!entity->m_bFlag23) {
-        (*(AddFn*)(*(u32*)entity->m_vtable + 8))(entity);
+        reinterpret_cast<AddEntityFn*>(entity->m_vtable)[2](entity);
     } else {
         CPtrNodeDoubleLink* node = FUN_0010b548(0xC);
         node->pItem = entity;
-        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nStatus & 7];
+        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nType];
         node->pNext = NULL;
         node->pPrev = *head;
         if (*head != NULL) {
@@ -400,8 +420,9 @@ void FUN_0018f8f8(CEntity* entity) {
         }
         *head = node;
     }
-    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 && !entity->m_bFlag11 && !entity->m_bFlag43) {
-        FUN_00347c28(entity);
+    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 &&
+        !entity->m_bFlag11 && !entity->m_bFlag43) {
+        static_cast<CPhysical*>(entity)->AddToMovingList();
     }
 }
 #else
@@ -410,28 +431,29 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_0018f8f8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (bitfield shift/scheduling diff only)
-void FUN_0018fa50(CEntity* entity, s32 flag) {
-    typedef void (*RemoveFn)(CEntity*);
+void CWorld_Remove(CEntity* entity, s32 flag) {
+    typedef void (*RemoveEntityFn)(CEntity*);
     if (entity->m_nFlags1_3 == 2) {
         if (flag != 2) {
             entity->m_nEntityStatus = 4;
             FUN_003e6660(entity);
         }
-        *(u64*)((u8*)entity + 0x268) &= ~0x8000000ULL;
+        static_cast<CVehicle*>(entity)->m_nFlags268 &= ~0x8000000ULL;
     } else if (entity->m_nFlags1_3 == 3 && flag != 2) {
-        if (*(s32*)((u8*)entity + 0x480) != 0) {
+        CPed* ped = static_cast<CPed*>(entity);
+        if (ped->m_pMyVehicle != NULL) {
             FUN_00219f08(entity, 1);
-        } else if (*(s32*)((u8*)entity + 0x8C4) == 0x3D) {
+        } else if (ped->m_nPedState == 0x3D) {
             FUN_003021c0(entity);
         }
     }
     if (entity->m_nFlags1_3 == 2 || entity->m_nFlags1_3 == 3) {
-        FUN_002fa430(D_00520D60, *(u32*)((u8*)entity + 0x60), 0);
+        FUN_002fa430(D_00520D60, static_cast<CPhysical*>(entity)->m_audioEntityId, 0);
     }
     if (!entity->m_bFlag23) {
-        (*(RemoveFn*)(*(u32*)entity->m_vtable + 0xC))(entity);
+        reinterpret_cast<RemoveEntityFn*>(entity->m_vtable)[3](entity);
     } else {
-        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nStatus & 7];
+        CPtrNodeDoubleLink** head = &(*D_0048646C)[entity->m_nType];
         CPtrNodeDoubleLink* node = *head;
         while (node != NULL) {
             CPtrNodeDoubleLink* next = node->pPrev;
@@ -450,8 +472,9 @@ void FUN_0018fa50(CEntity* entity, s32 flag) {
             node = next;
         }
     }
-    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 && !entity->m_bFlag11 && !entity->m_bFlag43) {
-        FUN_00347ca0(entity);
+    if (entity->m_nFlags1_3 != 1 && entity->m_nFlags1_3 != 6 &&
+        !entity->m_bFlag11 && !entity->m_bFlag43) {
+        static_cast<CPhysical*>(entity)->RemoveFromMovingList();
     }
 }
 #else
@@ -459,13 +482,17 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_0018fa50);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0018fc88(const CVector* p1, const CVector* p2, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 a7) {
+s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
+                                 s32 buildings, s32 vehicles, s32 peds,
+                                 s32 objects, s32 dummies, s32 doSeeThroughCheck,
+                                 s32 ignoreSomeObjects, s32 ignoreCameraObjects) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
         FUN_001943b8();
         D_00486468 = 1;
     }
+
     f32 x1f = p1->x;
     f32 y1f = p1->y;
     f32 x2f = p2->x;
@@ -483,83 +510,159 @@ s32 FUN_0018fc88(const CVector* p1, const CVector* p2, s32 buildings, s32 vehicl
     if (x2 < 0) x2 = 0;
     if (y2 < 0) y2 = 0;
 
-    u8 colLine[0x20];
+    CColLine colLine;
+
+#define CHECK_LOS_SECTOR(sx, sy)                                                              \
+    do {                                                                                      \
+        CSector* sector = FUN_00472698((sx), (sy));                                           \
+        FUN_003931d0(&colLine, p1, p2);                                                       \
+        if (FUN_001944b8(sector, &colLine, buildings, vehicles, peds, objects, dummies,       \
+                         reinterpret_cast<void*>(doSeeThroughCheck), ignoreSomeObjects,       \
+                         ignoreCameraObjects) != 1) {                                         \
+            return 0;                                                                         \
+        }                                                                                     \
+    } while (0)
+
     if (x1 == x2) {
         if (y1 == y2) {
-            CSector* s = FUN_00472698(x2, y1);
-            FUN_003931d0(colLine, p1, p2);
-            return FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0);
+            CSector* sector = FUN_00472698(x2, y1);
+            FUN_003931d0(&colLine, p1, p2);
+            return FUN_001944b8(sector, &colLine, buildings, vehicles, peds, objects, dummies,
+                                reinterpret_cast<void*>(doSeeThroughCheck), ignoreSomeObjects,
+                                ignoreCameraObjects);
         }
-        s32 dy = (y1 < y2) ? 1 : -1;
-        while ((dy > 0) ? (y1 <= y2) : (y1 >= y2)) {
-            CSector* s = FUN_00472698(x1, y1);
-            FUN_003931d0(colLine, p1, p2);
-            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
-                return 0;
+        if (y1 < y2) {
+            while (y1 <= y2) {
+                CHECK_LOS_SECTOR(x1, y1);
+                y1++;
             }
-            y1 += dy;
+        } else {
+            do {
+                CHECK_LOS_SECTOR(x1, y1);
+                y1--;
+            } while (y1 >= y2);
         }
         return 1;
     }
+
     if (y1 == y2) {
-        s32 dx = (x1 < x2) ? 1 : -1;
-        while ((dx > 0) ? (x1 <= x2) : (x1 >= x2)) {
-            CSector* s = FUN_00472698(x1, y1);
-            FUN_003931d0(colLine, p1, p2);
-            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
-                return 0;
+        if (x1 < x2) {
+            while (x1 <= x2) {
+                CHECK_LOS_SECTOR(x1, y1);
+                x1++;
             }
-            x1 += dx;
+        } else {
+            do {
+                CHECK_LOS_SECTOR(x1, y1);
+                x1--;
+            } while (x1 >= x2);
         }
         return 1;
     }
 
     f32 slope = (y2f - y1f) / (x2f - x1f);
-    s32 dx = (x1f < x2f) ? 1 : -1;
-    f32 edgeOffset = (x1f < x2f) ? -29.0f : -30.0f;
-    s32 nextY = (s32)((y1f + ((f32)x1 + edgeOffset) * 80.0f * slope - x1f * slope) * 0.0125f + 25.0f);
+    if (x1f < x2f) {
+        s32 nextY = (s32)((y1f + (((f32)x1 - 29.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+        if (nextY >= 50) nextY = 49;
+        if (nextY < 0) nextY = 0;
+
+        if (y1 < nextY) {
+            while (y1 <= nextY) {
+                CHECK_LOS_SECTOR(x1, y1);
+                y1++;
+            }
+        } else {
+            do {
+                CHECK_LOS_SECTOR(x1, y1);
+                y1--;
+            } while (y1 >= nextY);
+        }
+
+        s32 curY = nextY;
+        s32 curX = x1 + 1;
+        while (curX < x2) {
+            s32 endY = (s32)((y1f + (((f32)curX - 29.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+            if (endY >= 50) endY = 49;
+            if (endY < 0) endY = 0;
+            if (curY < endY) {
+                while (curY <= endY) {
+                    CHECK_LOS_SECTOR(curX, curY);
+                    curY++;
+                }
+            } else {
+                do {
+                    CHECK_LOS_SECTOR(curX, curY);
+                    curY--;
+                } while (curY >= endY);
+            }
+            curY = endY;
+            curX++;
+        }
+
+        if (curY < y2) {
+            while (curY <= y2) {
+                CHECK_LOS_SECTOR(x2, curY);
+                curY++;
+            }
+        } else {
+            do {
+                CHECK_LOS_SECTOR(x2, curY);
+                curY--;
+            } while (curY >= y2);
+        }
+        return 1;
+    }
+
+    s32 nextY = (s32)((y1f + (((f32)x1 - 30.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
     if (nextY >= 50) nextY = 49;
     if (nextY < 0) nextY = 0;
 
-    s32 dy1 = (y1 < nextY) ? 1 : -1;
-    while ((dy1 > 0) ? (y1 <= nextY) : (y1 >= nextY)) {
-        CSector* s = FUN_00472698(x1, y1);
-        FUN_003931d0(colLine, p1, p2);
-        if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
-            return 0;
+    if (y1 < nextY) {
+        while (y1 <= nextY) {
+            CHECK_LOS_SECTOR(x1, y1);
+            y1++;
         }
-        y1 += dy1;
+    } else {
+        do {
+            CHECK_LOS_SECTOR(x1, y1);
+            y1--;
+        } while (y1 >= nextY);
     }
 
     s32 curY = nextY;
-    s32 curX = x1 + dx;
-    while ((dx > 0) ? (curX < x2) : (curX > x2)) {
-        f32 edge = ((f32)curX + edgeOffset) * 80.0f;
-        s32 endY = (s32)((p1->y + (edge - p1->x) * slope) * 0.0125f + 25.0f);
+    s32 curX = x1 - 1;
+    while (curX > x2) {
+        s32 endY = (s32)((y1f + (((f32)curX - 30.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
         if (endY >= 50) endY = 49;
         if (endY < 0) endY = 0;
-        s32 stepY = (curY < endY) ? 1 : -1;
-        while ((stepY > 0) ? (curY <= endY) : (curY >= endY)) {
-            CSector* s = FUN_00472698(curX, curY);
-            FUN_003931d0(colLine, p1, p2);
-            if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
-                return 0;
+        if (curY < endY) {
+            while (curY <= endY) {
+                CHECK_LOS_SECTOR(curX, curY);
+                curY++;
             }
-            curY += stepY;
+        } else {
+            do {
+                CHECK_LOS_SECTOR(curX, curY);
+                curY--;
+            } while (curY >= endY);
         }
         curY = endY;
-        curX += dx;
+        curX--;
     }
 
-    s32 stepY = (curY < y2) ? 1 : -1;
-    while ((stepY > 0) ? (curY <= y2) : (curY >= y2)) {
-        CSector* s = FUN_00472698(x2, curY);
-        FUN_003931d0(colLine, p1, p2);
-        if (FUN_001944b8(s, colLine, buildings, vehicles, peds, objects, dummies, (void*)a7, 0, 0) != 1) {
-            return 0;
+    if (curY < y2) {
+        while (curY <= y2) {
+            CHECK_LOS_SECTOR(x2, curY);
+            curY++;
         }
-        curY += stepY;
+    } else {
+        do {
+            CHECK_LOS_SECTOR(x2, curY);
+            curY--;
+        } while (curY >= y2);
     }
+
+#undef CHECK_LOS_SECTOR
     return 1;
 }
 #else
@@ -567,7 +670,12 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_0018fc88);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 repeat) {
+s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
+                              CColPoint* colPoint, CEntity** entity,
+                              s32 checkBuildings, s32 checkVehicles, s32 checkPeds,
+                              s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough,
+                              s32 ignoreSomeObjects, s32 ignoreShootThrough,
+                              s32 ignoreCameraObjects) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
@@ -575,16 +683,19 @@ s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity**
         D_00486468 = 1;
     }
     *entity = NULL;
-    if (p1->x <= -2400.0f || p1->x >= 1600.0f || p1->y <= -2000.0f || p1->y >= 2000.0f) {
+    if (point1->x <= -2400.0f || point1->x >= 1600.0f ||
+        point1->y <= -2000.0f || point1->y >= 2000.0f) {
         return 0;
     }
-    if (p2->x <= -2400.0f || p2->x >= 1600.0f || p2->y <= -2000.0f || p2->y >= 2000.0f) {
+    if (point2->x <= -2400.0f || point2->x >= 1600.0f ||
+        point2->y <= -2000.0f || point2->y >= 2000.0f) {
         return 0;
     }
-    f32 x1f = p1->x;
-    f32 y1f = p1->y;
-    f32 x2f = p2->x;
-    f32 y2f = p2->y;
+
+    f32 x1f = point1->x;
+    f32 y1f = point1->y;
+    f32 x2f = point2->x;
+    f32 y2f = point2->y;
     s32 x1 = (s32)(x1f * 0.0125f + 30.0f);
     s32 y1 = (s32)(y1f * 0.0125f + 25.0f);
     s32 x2 = (s32)(x2f * 0.0125f + 30.0f);
@@ -599,73 +710,157 @@ s32 FUN_001908c0(const CVector* p1, const CVector* p2, void* colPoint, CEntity**
     if (y2 < 0) y2 = 0;
 
     f32 minDist = 1.0f;
-    u8 colLine[0x20];
+    CColLine colLine;
+
+#define PROCESS_LOS_SECTOR(sx, sy)                                                           \
+    do {                                                                                     \
+        CSector* sector = FUN_00472698((sx), (sy));                                          \
+        FUN_003931d0(&colLine, point1, point2);                                              \
+        FUN_001918e8(sector, &colLine, colPoint, &minDist, entity, checkBuildings,            \
+                     checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, \
+                     ignoreSomeObjects, ignoreShootThrough, ignoreCameraObjects);             \
+    } while (0)
+
     if (x1 == x2) {
         if (y1 == y2) {
-            CSector* s = FUN_00472698(x2, y1);
-            FUN_003931d0(colLine, p1, p2);
-            return FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
+            CSector* sector = FUN_00472698(x2, y1);
+            FUN_003931d0(&colLine, point1, point2);
+            return FUN_001918e8(sector, &colLine, colPoint, &minDist, entity, checkBuildings,
+                                checkVehicles, checkPeds, checkObjects, checkDummies,
+                                ignoreSeeThrough, ignoreSomeObjects, ignoreShootThrough,
+                                ignoreCameraObjects);
         }
-        s32 dy = (y1 < y2) ? 1 : -1;
-        while ((dy > 0) ? (y1 <= y2) : (y1 >= y2)) {
-            CSector* s = FUN_00472698(x1, y1);
-            FUN_003931d0(colLine, p1, p2);
-            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
-            y1 += dy;
+        if (y1 < y2) {
+            while (y1 <= y2) {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1--;
+            } while (y1 >= y2);
         }
         return minDist < 1.0f;
     }
+
     if (y1 == y2) {
-        s32 dx = (x1 < x2) ? 1 : -1;
-        while ((dx > 0) ? (x1 <= x2) : (x1 >= x2)) {
-            CSector* s = FUN_00472698(x1, y1);
-            FUN_003931d0(colLine, p1, p2);
-            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
-            x1 += dx;
+        if (x1 < x2) {
+            while (x1 <= x2) {
+                PROCESS_LOS_SECTOR(x1, y1);
+                x1++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x1, y1);
+                x1--;
+            } while (x1 >= x2);
         }
         return minDist < 1.0f;
     }
 
     f32 slope = (y2f - y1f) / (x2f - x1f);
-    s32 dx = (x1f < x2f) ? 1 : -1;
-    f32 edgeOffset = (x1f < x2f) ? -29.0f : -30.0f;
-    s32 nextY = (s32)((y1f + ((f32)x1 + edgeOffset) * 80.0f * slope - x1f * slope) * 0.0125f + 25.0f);
-    if (nextY >= 50) nextY = 49;
-    if (nextY < 0) nextY = 0;
+    if (x1f < x2f) {
+        s32 nextY = (s32)((y1f + (((f32)x1 - 29.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+        if (nextY >= 50) nextY = 49;
+        if (nextY < 0) nextY = 0;
 
-    s32 dy1 = (y1 < nextY) ? 1 : -1;
-    while ((dy1 > 0) ? (y1 <= nextY) : (y1 >= nextY)) {
-        CSector* s = FUN_00472698(x1, y1);
-        FUN_003931d0(colLine, p1, p2);
-        FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
-        y1 += dy1;
-    }
-
-    s32 curY = nextY;
-    s32 curX = x1 + dx;
-    while ((dx > 0) ? (curX < x2) : (curX > x2)) {
-        f32 edge = ((f32)curX + edgeOffset) * 80.0f;
-        s32 endY = (s32)((p1->y + (edge - p1->x) * slope) * 0.0125f + 25.0f);
-        if (endY >= 50) endY = 49;
-        if (endY < 0) endY = 0;
-        s32 stepY = (curY < endY) ? 1 : -1;
-        while ((stepY > 0) ? (curY <= endY) : (curY >= endY)) {
-            CSector* s = FUN_00472698(curX, curY);
-            FUN_003931d0(colLine, p1, p2);
-            FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
-            curY += stepY;
+        if (y1 < nextY) {
+            while (y1 <= nextY) {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1--;
+            } while (y1 >= nextY);
         }
-        curY = endY;
-        curX += dx;
+
+        s32 curY = nextY;
+        s32 curX = x1 + 1;
+        while (curX < x2) {
+            s32 endY = (s32)((y1f + (((f32)curX - 29.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+            if (endY >= 50) endY = 49;
+            if (endY < 0) endY = 0;
+            if (curY < endY) {
+                while (curY <= endY) {
+                    PROCESS_LOS_SECTOR(curX, curY);
+                    curY++;
+                }
+            } else {
+                do {
+                    PROCESS_LOS_SECTOR(curX, curY);
+                    curY--;
+                } while (curY >= endY);
+            }
+            curY = endY;
+            curX++;
+        }
+
+        if (curY < y2) {
+            while (curY <= y2) {
+                PROCESS_LOS_SECTOR(x2, curY);
+                curY++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x2, curY);
+                curY--;
+            } while (curY >= y2);
+        }
+    } else {
+        s32 nextY = (s32)((y1f + (((f32)x1 - 30.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+        if (nextY >= 50) nextY = 49;
+        if (nextY < 0) nextY = 0;
+
+        if (y1 < nextY) {
+            while (y1 <= nextY) {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x1, y1);
+                y1--;
+            } while (y1 >= nextY);
+        }
+
+        s32 curY = nextY;
+        s32 curX = x1 - 1;
+        while (curX > x2) {
+            s32 endY = (s32)((y1f + (((f32)curX - 30.0f) * 80.0f - x1f) * slope) * 0.0125f + 25.0f);
+            if (endY >= 50) endY = 49;
+            if (endY < 0) endY = 0;
+            if (curY < endY) {
+                while (curY <= endY) {
+                    PROCESS_LOS_SECTOR(curX, curY);
+                    curY++;
+                }
+            } else {
+                do {
+                    PROCESS_LOS_SECTOR(curX, curY);
+                    curY--;
+                } while (curY >= endY);
+            }
+            curY = endY;
+            curX--;
+        }
+
+        if (curY < y2) {
+            while (curY <= y2) {
+                PROCESS_LOS_SECTOR(x2, curY);
+                curY++;
+            }
+        } else {
+            do {
+                PROCESS_LOS_SECTOR(x2, curY);
+                curY--;
+            } while (curY >= y2);
+        }
     }
 
-    s32 stepY = (curY < y2) ? 1 : -1;
-    while ((stepY > 0) ? (curY <= y2) : (curY >= y2)) {
-        CSector* s = FUN_00472698(x2, curY);
-        FUN_003931d0(colLine, p1, p2);
-        FUN_001918e8(s, colLine, colPoint, &minDist, entity, buildings, vehicles, peds, objects, dummies, seeThrough, ignore, 0, repeat);
-        curY += stepY;
-    }
+#undef PROCESS_LOS_SECTOR
     return minDist < 1.0f;
 }
 #else
