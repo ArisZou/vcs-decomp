@@ -379,7 +379,8 @@ public:
     CPedPathNode m_pathNodeObjPool[8]; // 0x3B0..0x3FF
     CPathNode* m_pCurPathNode;  // 0x400..0x403
     CPathNode* m_pLastPathNode; // 0x404..0x407
-    u8 m_pad408[0x08];          // 0x408..0x40F
+    CPathNode* m_pNextPathNode; // 0x408..0x40B
+    u8 m_pad40C[0x04];          // 0x40C..0x40F
     CVectorPad m_followPathDestPos; // 0x410..0x41F
     u8 m_pad420[0x30];          // 0x420..0x44F
     f32 m_followPathAbortDist;  // 0x450..0x453
@@ -577,7 +578,7 @@ public:
         struct {
             u8 m_nCurrentCops;  // 0x918
             u8 m_nMaxCops;      // 0x919
-            u8 m_pad91A;        // 0x91A
+            u8 m_nMaxLawEnforcerVehicles; // 0x91A
             s8 m_nUnk91B;       // 0x91B
         };
         u32 m_nCopsState;       // 0x918..0x91B
