@@ -124,9 +124,11 @@ extern "C" {
     void FUN_002f8070(s32 v);
     void FUN_002f80a0(void* packet);
     void Timer2_SubmitWorldGeometry(void* packet, u32 qwc) __asm__("FUN_002f7eb0");
-    void FUN_002f95e0(s32 param_1, s32 param_2, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1);
-    void FUN_002f97f0(Timer2ClipVertex* v0, Timer2ClipVertex* v1, Timer2Vec4* plane, u32 mask);
-    void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1);
+    void Timer2_ClipAndDrawLine(s32 context, s32 primType, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1) __asm__("FUN_002f95e0");
+    void Timer2_ClipLineAgainstPlane(Timer2ClipVertex* v0, Timer2ClipVertex* v1, const Timer2Vec4* plane, u32 mask) __asm__("FUN_002f97f0");
+    void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* v0, Timer2ClipVertex* v1) __asm__("FUN_002f9aa0");
+    void Timer2_UpdateIm3dClipMatrix(void) __asm__("FUN_002f9388");
+    void Timer2_UpdateViewportMatrices(void) __asm__("FUN_002f9d20");
     void FUN_002f9ce8(void);
     void FUN_0032e4b4(void* color);
     void FUN_0032e4d0(void* color);
@@ -156,6 +158,7 @@ extern "C" {
     void FUN_002fa2a0(void);
 
     void FUN_002f8710(void);
+    void Timer2_FlushRenderState(void) __asm__("FUN_002f8710");
     void FUN_0022f6b8(void* a);
     void FUN_0022f6e8(void* a);
     void FUN_001aaa38(void* out, void* mat, void* vec);
@@ -1630,144 +1633,149 @@ static inline void QueueGsReg(u64 val, u64 reg) {
 }
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f8710(void) {
+void Timer2_FlushRenderState(void) {
     if ((D_004882A0 & 0x1) != 0) {
-        EmitDmaCallFlushe((u32)D_004882A4 + 0x10);
-        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
-        Timer2PluginNode* end = &ctx->pluginList;
-        Timer2PluginNode* node = end->next;
-        while (node != end) {
+        Timer2RenderContext* context = reinterpret_cast<Timer2RenderContext*>(D_004882A4);
+        EmitDmaCallFlushe(reinterpret_cast<u32>(context->packet));
+        Timer2PluginNode* listEnd = &context->pluginList;
+        for (Timer2PluginNode* node = listEnd->next; node != listEnd; node = node->next) {
             if (node->onContextChange != NULL) {
-                node->onContextChange(ctx, node->arg1, node->arg2);
+                node->onContextChange(context, node->arg1, node->arg2);
             }
-            node = node->next;
         }
     }
 
     if ((D_004882A0 & 0x2) != 0) {
-        EmitDmaCallFlushe((u32)D_004882A8);
+        EmitDmaCallFlushe(static_cast<u32>(D_004882A8));
     }
 
     if ((D_004882A0 & 0x4) != 0) {
-        struct SlotHdr {
+        struct SlotHeader {
             u64 q[6];
-        } __attribute__((packed));
+        };
 
-        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
+        Timer2RenderContext* context = reinterpret_cast<Timer2RenderContext*>(D_004882A4);
         Timer2SlotLayout slotLayout;
-        FUN_001cfae0(&slotLayout, ctx->slotInfo, D_004882AC, D_004882B0);
+        FUN_001cfae0(&slotLayout, context->slotInfo, D_004882AC, D_004882B0);
 
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         *p++ = 0x10000003ULL;
-        D_00520F90.unk18 = (u32)p;
+        D_00520F90.SetPacketCursor(p);
         *p++ = 0x1000000000000000ULL;
-        D_00520F90.unk18 = (u32)p;
+        D_00520F90.SetPacketCursor(p);
 
-        SlotHdr* dst = NULL;
+        SlotHeader* dst = NULL;
         if (FUN_00478628(&D_00520F90) >= 0x30) {
-            D_00520F90.unk18 += 0x30;
-            dst = (SlotHdr*)p;
+            D_00520F90.AdvancePacketCursor(0x30);
+            dst = reinterpret_cast<SlotHeader*>(p);
         }
-        *dst = *(SlotHdr*)&slotLayout;
+        dst->q[0] = static_cast<u64>(slotLayout.tag0) |
+                    (static_cast<u64>(slotLayout.tag1) << 32);
+        dst->q[1] = static_cast<u64>(slotLayout.tag2) |
+                    (static_cast<u64>(slotLayout.tag3) << 32);
+        dst->q[2] = static_cast<u64>(slotLayout.slotOffsets[0]) |
+                    (static_cast<u64>(slotLayout.slotOffsets[1]) << 32);
+        dst->q[3] = static_cast<u64>(slotLayout.slotOffsets[2]) |
+                    (static_cast<u64>(slotLayout.slotOffsets[3]) << 32);
+        dst->q[4] = static_cast<u64>(slotLayout.slotOffsets[4]) |
+                    (static_cast<u64>(slotLayout.slotOffsets[5]) << 32);
+        dst->q[5] = static_cast<u64>(slotLayout.unk28) |
+                    (static_cast<u64>(slotLayout.unk2C) << 32);
     }
 
     if ((D_004882A0 & 0x1) != 0) {
-        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
-        Timer2PluginNode* end = &ctx->pluginList;
-        Timer2PluginNode* node = end->next;
-        while (node != end) {
+        Timer2RenderContext* context = reinterpret_cast<Timer2RenderContext*>(D_004882A4);
+        Timer2PluginNode* listEnd = &context->pluginList;
+        for (Timer2PluginNode* node = listEnd->next; node != listEnd; node = node->next) {
             if (node->onPluginInit != NULL) {
                 node->onPluginInit(node->vuAddr, node->arg1, node->arg2);
             }
-            node = node->next;
         }
     } else if ((D_004882A0 & 0x10) != 0) {
-        Timer2RenderContext* ctx = (Timer2RenderContext*)D_004882A4;
-        Timer2PluginNode* end = &ctx->pluginList;
-        Timer2PluginNode* node = end->next;
-        while (node != end) {
+        Timer2RenderContext* context = reinterpret_cast<Timer2RenderContext*>(D_004882A4);
+        Timer2PluginNode* listEnd = &context->pluginList;
+        for (Timer2PluginNode* node = listEnd->next; node != listEnd; node = node->next) {
             if (node->onPluginUpdate != NULL) {
                 node->onPluginUpdate(node->vuAddr, node->arg1, node->arg2);
             }
-            node = node->next;
         }
     }
 
     if ((D_004882A0 & 0x11) != 0 && (D_004882A0 & 0x600) != 0x600) {
-        u32 w0 = 0;
-        u32 w1 = 0;
+        u32 viewCode = 0;
+        u32 instanceCode = 0;
         if ((D_004882A0 & 0x400) == 0) {
-            w0 = 0x14000000U | VuCodeOffset(D_002AC4D8);
+            viewCode = 0x14000000U | VuCodeOffset(D_002AC4D8);
         }
         if ((D_004882A0 & 0x200) == 0) {
-            w1 = 0x14000000U | VuCodeOffset(D_002AC380);
+            instanceCode = 0x14000000U | VuCodeOffset(D_002AC380);
         }
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         *p++ = 0x10000000ULL;
-        D_00520F90.unk18 = (u32)p;
-        *p++ = ((u64)w1 << 32) | (u64)w0;
-        D_00520F90.unk18 = (u32)p;
+        D_00520F90.SetPacketCursor(p);
+        *p++ = (static_cast<u64>(instanceCode) << 32) | static_cast<u64>(viewCode);
+        D_00520F90.SetPacketCursor(p);
     }
 
     if ((D_004882A0 & 0x2000) != 0) {
-        u32** entry = (u32**)D_00742AB0[D_004CD57C];
-        u64* p = (u64*)D_00520F90.unk18;
-        p[0] = ((u64)(*entry[0]) << 32) | 0x50000000ULL;
+        u32* const* entry = reinterpret_cast<u32* const*>(D_00742AB0[D_004CD57C]);
+        u64* p = D_00520F90.GetPacketCursor();
+        p[0] = (static_cast<u64>(*entry[0]) << 32) | 0x50000000ULL;
         p[1] = 0x10000000ULL;
-        p[2] = ((u64)(*entry[1]) << 32) | 0x50000000ULL;
+        p[2] = (static_cast<u64>(*entry[1]) << 32) | 0x50000000ULL;
         p[3] = 0;
-        p[4] = ((u64)(*entry[2]) << 32) | 0x50000000ULL;
+        p[4] = (static_cast<u64>(*entry[2]) << 32) | 0x50000000ULL;
         p[5] = 0;
-        D_00520F90.unk18 = (u32)(p + 6);
+        D_00520F90.SetPacketCursor(p + 6);
     }
 
     if ((D_004882A0 & 0x8) != 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         *p++ = 0x10000005ULL;
-        D_00520F90.unk18 = (u32)p;
-        *p++ = ((u64)(0x6C050000U | VuDataOffset(D_00494AC0)) << 32) | 0x10000000ULL;
-        D_00520F90.unk18 = (u32)p;
+        D_00520F90.SetPacketCursor(p);
+        *p++ = (static_cast<u64>(0x6C050000U | VuDataOffset(D_00494AC0)) << 32) | 0x10000000ULL;
+        D_00520F90.SetPacketCursor(p);
 
         Timer2CtrlBlock* dst = NULL;
         if (FUN_00478628(&D_00520F90) >= 0x50) {
-            D_00520F90.unk18 += 0x50;
-            dst = (Timer2CtrlBlock*)p;
+            D_00520F90.AdvancePacketCursor(0x50);
+            dst = reinterpret_cast<Timer2CtrlBlock*>(p);
         }
         *dst = D_00742AE0;
     }
 
     if ((D_004882A0 & 0x1000) != 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         p[0] = 0x10000000ULL;
         p[1] = 0x10000000ULL;
         p[2] = 0x10000005ULL;
-        p[3] = ((u64)(0x6C040000U | VuDataOffset(D_00494870)) << 32) | 0x01000101ULL;
-        *(CMatrix*)(p + 4) = D_00520920;
-        p[12] = (u64)(0x14000000U | VuCodeOffset(D_002AC5A8));
+        p[3] = (static_cast<u64>(0x6C040000U | VuDataOffset(D_00494870)) << 32) | 0x01000101ULL;
+        *reinterpret_cast<CMatrix*>(p + 4) = D_00520920;
+        p[12] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC5A8));
         p[13] = 0;
         p[14] = 0x10000001ULL;
-        p[15] = ((u64)(0x6C010000U | VuDataOffset(D_00494BC0)) << 32) | 0x10000000ULL;
-        *(Timer2Vec4*)(p + 16) = D_00520AC0;
-        D_00520F90.unk18 = (u32)(p + 18);
+        p[15] = (static_cast<u64>(0x6C010000U | VuDataOffset(D_00494BC0)) << 32) | 0x10000000ULL;
+        *reinterpret_cast<Timer2Vec4*>(p + 16) = D_00520AC0;
+        D_00520F90.SetPacketCursor(p + 18);
     }
 
     if ((D_004882A0 & 0x800) != 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         p[0] = 0x10000000ULL;
         p[1] = 0x10000000ULL;
         p[2] = 0x10000005ULL;
-        p[3] = ((u64)(0x6C040000U | VuDataOffset(D_00494830)) << 32) | 0x01000101ULL;
-        *(CMatrix*)(p + 4) = D_005208E0;
-        p[12] = (u64)(0x14000000U | VuCodeOffset(D_002AC5A8));
+        p[3] = (static_cast<u64>(0x6C040000U | VuDataOffset(D_00494830)) << 32) | 0x01000101ULL;
+        *reinterpret_cast<CMatrix*>(p + 4) = D_005208E0;
+        p[12] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC5A8));
         p[13] = 0;
         p[14] = 0x10000006ULL;
-        p[15] = ((u64)(0x6C060000U | VuDataOffset(D_00494B60)) << 32);
-        D_00520F90.unk18 = (u32)(p + 16);
+        p[15] = static_cast<u64>(0x6C060000U | VuDataOffset(D_00494B60)) << 32;
+        D_00520F90.SetPacketCursor(p + 16);
 
         Timer2Vec4* dst = NULL;
         if (FUN_00478628(&D_00520F90) >= 0x60) {
-            D_00520F90.unk18 += 0x60;
-            dst = (Timer2Vec4*)(p + 16);
+            D_00520F90.AdvancePacketCursor(0x60);
+            dst = reinterpret_cast<Timer2Vec4*>(p + 16);
         }
         for (u32 i = 0; i < 6; i++) {
             dst[i] = D_005209A0[i];
@@ -1775,35 +1783,35 @@ void FUN_002f8710(void) {
     }
 
     if ((D_004882A0 & 0x400) != 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         p[0] = 0x10000001ULL;
-        p[1] = ((u64)(0x6C010000U | VuDataOffset(D_004949B0)) << 32) | 0x10000000ULL;
-        *(Timer2Vec4*)(p + 2) = D_00520990;
+        p[1] = (static_cast<u64>(0x6C010000U | VuDataOffset(D_004949B0)) << 32) | 0x10000000ULL;
+        *reinterpret_cast<Timer2Vec4*>(p + 2) = D_00520990;
         p[4] = 0x10000000ULL;
         p[5] = 0x10000000ULL;
         p[6] = 0x10000005ULL;
-        p[7] = ((u64)(0x6C040000U | VuDataOffset(D_004947F0)) << 32) | 0x01000101ULL;
-        *(CMatrix*)(p + 8) = *(CMatrix*)D_005208A0;
-        p[16] = (u64)(0x14000000U | VuCodeOffset(D_002AC548));
+        p[7] = (static_cast<u64>(0x6C040000U | VuDataOffset(D_004947F0)) << 32) | 0x01000101ULL;
+        *reinterpret_cast<CMatrix*>(p + 8) = *reinterpret_cast<const CMatrix*>(D_005208A0);
+        p[16] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC548));
         p[17] = 0;
-        D_00520F90.unk18 = (u32)(p + 18);
+        D_00520F90.SetPacketCursor(p + 18);
     }
 
     if ((D_004882A0 & 0x200) != 0 && D_004882B0 == 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         if (D_004882B8 == 0) {
             p[0] = 0x10000005ULL;
             p[1] = 0x6C04800001000101ULL;
-            *(CMatrix*)(p + 2) = *(CMatrix*)D_00520860;
-            p[10] = (u64)(0x14000000U | VuCodeOffset(D_002AC310));
+            *reinterpret_cast<CMatrix*>(p + 2) = *reinterpret_cast<const CMatrix*>(D_00520860);
+            p[10] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC310));
             p[11] = 0;
-            D_00520F90.unk18 = (u32)(p + 12);
+            D_00520F90.SetPacketCursor(p + 12);
         } else {
-            p[0] = ((u64)(u32)D_004882B8 << 32) | 0x30000004ULL;
+            p[0] = (static_cast<u64>(static_cast<u32>(D_004882B8)) << 32) | 0x30000004ULL;
             p[1] = 0x6C04800000000000ULL;
             p[2] = 0x10000000ULL;
-            p[3] = (u64)(0x14000000U | VuCodeOffset(D_002AC310));
-            D_00520F90.unk18 = (u32)(p + 4);
+            p[3] = static_cast<u64>(0x14000000U | VuCodeOffset(D_002AC310));
+            D_00520F90.SetPacketCursor(p + 4);
         }
     }
 
@@ -1829,42 +1837,26 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F9380);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f9388(void) {
-    CMatrix m1;
-    CMatrix m2;
+void Timer2_UpdateIm3dClipMatrix(void) {
+    CMatrix viewProjection;
+    CMatrix clipMatrix;
 
     FUN_002f9ce8();
-    FUN_001aa9c0(&m1, &D_005208E0, D_005208A0);
-    FUN_001aa9c0(&m2, &m1, D_00520860);
-    FUN_001aa998(&D_00520A80, &m2);
+    FUN_001aa9c0(&viewProjection, &D_005208E0, reinterpret_cast<const CMatrix*>(D_005208A0));
+    FUN_001aa9c0(&clipMatrix, &viewProjection, reinterpret_cast<const CMatrix*>(D_00520860));
+    FUN_001aa998(&D_00520A80, &clipMatrix);
 
     if ((D_004882A0 & 0x80) != 0) {
-        u64 val = D_004882E0[0];
-        u32 idx = D_00488308;
-        D_00729510[idx].reg = 6;
-        D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        QueueGsReg(D_004882E0[0], 6);
     }
     if ((D_004882A0 & 0x100) != 0) {
-        u64 val = D_004882E0[1];
-        u32 idx = D_00488308;
-        D_00729510[idx].reg = 7;
-        D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        QueueGsReg(D_004882E8, 7);
     }
     if ((D_004882A0 & 0x20) != 0) {
-        u64 val = D_004882F0[0];
-        u32 idx = D_00488308;
-        D_00729510[idx].reg = 0x14;
-        D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        QueueGsReg(D_004882F0[0], 0x14);
     }
     if ((D_004882A0 & 0x40) != 0) {
-        u64 val = D_004882F0[1];
-        u32 idx = D_00488308;
-        D_00729510[idx].reg = 0x15;
-        D_00729510[idx].val = val;
-        D_00488308 = idx + 1;
+        QueueGsReg(D_004882F8, 0x15);
     }
     FlushGsRegQueue();
 }
@@ -1874,47 +1866,47 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9388);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f95e0(s32 param_1, s32 param_2, Timer2Im3dVertex* v0, Timer2Im3dVertex* v1) {
-    Timer2Im3dVertex* src[2];
-    src[0] = v0;
-    src[1] = v1;
+void Timer2_ClipAndDrawLine(s32 context, s32 primType, Timer2Im3dVertex* vertex0, Timer2Im3dVertex* vertex1) {
+    Timer2Im3dVertex* source[2];
+    source[0] = vertex0;
+    source[1] = vertex1;
     Timer2ClipVertex clip[2];
     for (u32 i = 0; i < 2; i++) {
-        Timer2Im3dVertex* s = src[i];
-        clip[i].pos.x = s->x;
-        clip[i].pos.y = s->y;
-        clip[i].pos.z = s->z;
+        Timer2Im3dVertex* vertex = source[i];
+        clip[i].pos.x = vertex->x;
+        clip[i].pos.y = vertex->y;
+        clip[i].pos.z = vertex->z;
         clip[i].pos.w = 1.0f;
-        u32* col = (u32*)&clip[i].color;
-        col[0] = s->r;
-        col[1] = s->g;
-        col[2] = s->b;
-        col[3] = s->a;
-        FUN_0032e4d0(col);
-        clip[i].uv.x = s->u;
-        clip[i].uv.y = s->v;
+        u32* colorWords = reinterpret_cast<u32*>(&clip[i].color);
+        colorWords[0] = vertex->r;
+        colorWords[1] = vertex->g;
+        colorWords[2] = vertex->b;
+        colorWords[3] = vertex->a;
+        FUN_0032e4d0(&clip[i].color);
+        clip[i].uv.x = vertex->u;
+        clip[i].uv.y = vertex->v;
         clip[i].uv.z = 1.0f;
-        Timer2Vec4 tmp;
-        FUN_001aaa38(&tmp, &D_00520A80, &clip[i].pos);
-        clip[i].pos = tmp;
+        Timer2Vec4 clipPos;
+        FUN_001aaa38(&clipPos, &D_00520A80, &clip[i].pos);
+        clip[i].pos = clipPos;
         clip[i].outcode = FUN_0032e508(&clip[i]);
     }
 
     u32 mask = 0x3F;
     Timer2Vec4* plane = D_005209A0;
     for (u32 i = 0; i < 7; i++) {
-        u32 c0 = clip[0].outcode;
-        u32 c1 = clip[1].outcode;
-        if ((c0 & c1 & mask) != 0) {
+        u32 outcode0 = clip[0].outcode;
+        u32 outcode1 = clip[1].outcode;
+        if ((outcode0 & outcode1 & mask) != 0) {
             return;
         }
-        u32 either = (c0 | c1) & mask;
-        if (either == 0) {
-            FUN_002f9aa0(param_1, param_2, &clip[0], &clip[1]);
+        u32 outside = (outcode0 | outcode1) & mask;
+        if (outside == 0) {
+            Timer2_EmitIm3dLine(context, primType, &clip[0], &clip[1]);
             return;
         }
-        if (either & (1 << i)) {
-            FUN_002f97f0(&clip[0], &clip[1], plane, 1 << i);
+        if ((outside & (1U << i)) != 0) {
+            Timer2_ClipLineAgainstPlane(&clip[0], &clip[1], plane, 1U << i);
         }
         mask = (mask << 1) & 0x3F;
         plane++;
@@ -1933,37 +1925,40 @@ void FUN_002f97e8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f97f0(Timer2ClipVertex* v0, Timer2ClipVertex* v1, Timer2Vec4* plane, u32 mask) {
-    f32 d0 = v0->pos.x * plane->x + v0->pos.y * plane->y + v0->pos.w * plane->z + plane->w;
-    f32 d1 = v1->pos.x * plane->x + v1->pos.y * plane->y + v1->pos.w * plane->z + plane->w;
+void Timer2_ClipLineAgainstPlane(Timer2ClipVertex* vertex0, Timer2ClipVertex* vertex1,
+                                 const Timer2Vec4* plane, u32 mask) {
+    f32 distance0 = vertex0->pos.x * plane->x + vertex0->pos.y * plane->y +
+                    vertex0->pos.w * plane->z + plane->w;
+    f32 distance1 = vertex1->pos.x * plane->x + vertex1->pos.y * plane->y +
+                    vertex1->pos.w * plane->z + plane->w;
 
-    bool v0Out = (v0->outcode & mask) != 0;
-    Timer2ClipVertex* dst = v0Out ? v0 : v1;
-    Timer2ClipVertex* inside = v0Out ? v1 : v0;
-    f32 dOut = v0Out ? d0 : d1;
-    f32 dIn = v0Out ? d1 : d0;
+    bool vertex0Outside = (vertex0->outcode & mask) != 0;
+    Timer2ClipVertex* outside = vertex0Outside ? vertex0 : vertex1;
+    Timer2ClipVertex* inside = vertex0Outside ? vertex1 : vertex0;
+    f32 outsideDistance = vertex0Outside ? distance0 : distance1;
+    f32 insideDistance = vertex0Outside ? distance1 : distance0;
 
-    f32 t = -dIn / (dOut - dIn);
-    f32 oneMinusT = 1.0f - t;
+    f32 blend = -insideDistance / (outsideDistance - insideDistance);
+    f32 oneMinusBlend = 1.0f - blend;
 
-    Timer2ClipVertex tmp;
-    Timer2Vec4 s0;
-    Timer2Vec4 s1;
+    Timer2ClipVertex clipped;
+    Timer2Vec4 scaledInside;
+    Timer2Vec4 scaledOutside;
 
-    FUN_0032e530(oneMinusT, &s0, &inside->pos);
-    FUN_0032e530(t, &s1, &dst->pos);
-    FUN_0032e388(&tmp.pos, &s0, &s1);
+    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->pos);
+    FUN_0032e530(blend, &scaledOutside, &outside->pos);
+    FUN_0032e388(&clipped.pos, &scaledInside, &scaledOutside);
 
-    FUN_0032e530(oneMinusT, &s0, &inside->color);
-    FUN_0032e530(t, &s1, &dst->color);
-    FUN_0032e388(&tmp.color, &s0, &s1);
+    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->color);
+    FUN_0032e530(blend, &scaledOutside, &outside->color);
+    FUN_0032e388(&clipped.color, &scaledInside, &scaledOutside);
 
-    FUN_0032e530(oneMinusT, &s0, &inside->uv);
-    FUN_0032e530(t, &s1, &dst->uv);
-    FUN_0032e388(&tmp.uv, &s0, &s1);
+    FUN_0032e530(oneMinusBlend, &scaledInside, &inside->uv);
+    FUN_0032e530(blend, &scaledOutside, &outside->uv);
+    FUN_0032e388(&clipped.uv, &scaledInside, &scaledOutside);
 
-    *dst = tmp;
-    dst->outcode = FUN_0032e508(dst);
+    *outside = clipped;
+    outside->outcode = FUN_0032e508(outside);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f97f0);
@@ -1971,62 +1966,66 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f97f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f9aa0(s32 param_1, s32 param_2, void* v0, void* v1) {
-    Timer2ClipVertex* verts[2];
-    verts[0] = (Timer2ClipVertex*)v0;
-    verts[1] = (Timer2ClipVertex*)v1;
+void Timer2_EmitIm3dLine(s32 context, s32 primType, Timer2ClipVertex* vertex0, Timer2ClipVertex* vertex1) {
+    Timer2ClipVertex* vertices[2];
+    vertices[0] = vertex0;
+    vertices[1] = vertex1;
 
-    u64* cur = (u64*)D_00520F90.unk18;
-    u64* pkt = NULL;
+    u64* cursor = D_00520F90.GetPacketCursor();
+    u64* packet = NULL;
     if (FUN_00478628(&D_00520F90) >= 0x90) {
-        D_00520F90.unk18 += 0x90;
-        pkt = cur;
+        D_00520F90.AdvancePacketCursor(0x90);
+        packet = cursor;
     }
 
-    pkt[0] = 0x10000008ULL;
-    ((u32*)pkt)[2] = 0x10000000;
-    ((u32*)pkt)[3] = 0x51000008;
-    pkt[2] = 0x1000000000008007ULL;
-    pkt[3] = 0xE;
+    packet[0] = 0x10000008ULL;
+    packet[1] = 0x5100000810000000ULL;
+    packet[2] = 0x1000000000008007ULL;
+    packet[3] = 0xE;
 
-    u32 prim = (u32)param_2;
-    if (param_1 != 0) {
+    u32 prim = static_cast<u32>(primType);
+    if (context != 0) {
         prim |= 0x200;
     } else {
-        prim &= ~0x200;
+        prim &= ~0x200U;
     }
     prim |= 1;
-    pkt[4] = (u64)prim;
-    pkt[5] = 0;
+    packet[4] = static_cast<u64>(prim);
+    packet[5] = 0;
 
-    u64* q = pkt + 6;
+    u64* out = packet + 6;
     for (u32 i = 0; i < 2; i++) {
-        Timer2ClipVertex* v = verts[i];
-        Timer2Vec4 color = v->color;
+        Timer2ClipVertex* vertex = vertices[i];
+        Timer2Vec4 color = vertex->color;
         Timer2Vec4 screenPos;
-        FUN_001aaa38(&screenPos, &D_00520920, &v->pos);
+        FUN_001aaa38(&screenPos, &D_00520920, &vertex->pos);
         f32 invW = 1.0f / screenPos.w;
-        Timer2Vec4 tmp;
-        FUN_0032e530(invW, &tmp, &screenPos);
-        screenPos = tmp;
-        FUN_0032e530(invW, &tmp, &v->uv);
-        Timer2Vec4 stq = tmp;
+        Timer2Vec4 scaled;
+        FUN_0032e530(invW, &scaled, &screenPos);
+        screenPos = scaled;
+        FUN_0032e530(invW, &scaled, &vertex->uv);
+        Timer2Vec4 stq = scaled;
         FUN_0032e4ec(&screenPos);
         FUN_0032e4b4(&color);
 
-        u32* stqU32 = (u32*)&stq;
-        u8* colU8 = (u8*)&color;
-        u32* posU32 = (u32*)&screenPos;
+        const u32* stqWords = reinterpret_cast<const u32*>(&stq);
+        const u8* colorBytes = reinterpret_cast<const u8*>(&color);
+        const u32* posWords = reinterpret_cast<const u32*>(&screenPos);
 
-        q[0] = ((u64)stqU32[1] << 32) | (u64)stqU32[0];
-        q[1] = 2;
-        q[2] = ((u64)stqU32[2] << 32) | ((u64)colU8[12] << 24) | ((u64)colU8[8] << 16) |
-               ((u64)colU8[4] << 8) | (u64)colU8[0];
-        q[3] = 1;
-        q[4] = ((u64)(posU32[2] >> 4) << 32) | 0xFF00000000000000ULL |
-               ((u64)posU32[1] << 16) | (u64)posU32[0];
-        q[5] = 4;
-        q += 6;
+        out[0] = (static_cast<u64>(stqWords[1]) << 32) | static_cast<u64>(stqWords[0]);
+        out[1] = 2;
+        out[2] = (static_cast<u64>(stqWords[2]) << 32) |
+                 (static_cast<u64>(colorBytes[12]) << 24) |
+                 (static_cast<u64>(colorBytes[8]) << 16) |
+                 (static_cast<u64>(colorBytes[4]) << 8) |
+                 static_cast<u64>(colorBytes[0]);
+        out[3] = 1;
+        out[4] = (static_cast<u64>(posWords[2] >> 4) << 32) |
+                 0xFF00000000000000ULL |
+                 (static_cast<u64>(posWords[1]) << 16) |
+                 static_cast<u64>(posWords[0]);
+        out[5] = 4;
+        out += 6;
     }
 }
 #else
@@ -2047,28 +2046,28 @@ __asm__("nop\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f9d20(void) {
-    CMatrix mat1;
-    CMatrix mat2;
-    CMatrix mat3;
-    CMatrix mat4;
+void Timer2_UpdateViewportMatrices(void) {
+    CMatrix projection;
+    CMatrix viewport;
+    CMatrix combined;
+    CMatrix viewProjection;
 
-    FUN_003f9e48(&mat1);
-    FUN_003f9e48(&mat2);
-    FUN_003fa060(D_00742AC0[2], D_00742AC0[3], D_00742AC0[0], D_00742AC0[1], &mat1);
-    f32 scale = (f32)((1 << (D_004CD578 & 0x1F)) - 1);
+    FUN_003f9e48(&projection);
+    FUN_003f9e48(&viewport);
+    FUN_003fa060(D_00742AC0[2], D_00742AC0[3], D_00742AC0[0], D_00742AC0[1], &projection);
+    f32 subpixelScale = static_cast<f32>((1 << (D_004CD578 & 0x1F)) - 1);
     FUN_003f9fa0(
-        -D_004882C0[D_004882D0] * scale + scale,
-        -D_004882C8[D_004882D0] * scale + scale,
+        -D_004882C0[D_004882D0] * subpixelScale + subpixelScale,
+        -D_004882C8[D_004882D0] * subpixelScale + subpixelScale,
         0.0f,
         0.0f,
-        &mat2,
+        &viewport,
         D_00742AD0);
-    FUN_001aa9c0(&mat4, &mat2, &mat1);
-    FUN_001aa9c0(&mat3, &mat4, D_005208A0);
-    FUN_001aa998(D_00520A00, &mat3);
-    FUN_001aa9c0(&mat3, &mat2, &mat1);
-    FUN_001aa998(&D_00520A40, &mat3);
+    FUN_001aa9c0(&viewProjection, &viewport, &projection);
+    FUN_001aa9c0(&combined, &viewProjection, reinterpret_cast<const CMatrix*>(D_005208A0));
+    FUN_001aa998(reinterpret_cast<CMatrix*>(D_00520A00), &combined);
+    FUN_001aa9c0(&combined, &viewport, &projection);
+    FUN_001aa998(&D_00520A40, &combined);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9d20);
