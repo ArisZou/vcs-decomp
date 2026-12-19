@@ -85,9 +85,9 @@ extern u32 D_00488FBC;
 extern f32 D_00488FC0;
 extern f32 D_00488FC4;
 extern u32 D_00488FC8;
-extern f32 D_00488FCC;
-extern f32 D_00488FD0;
-extern f32 D_00488FD4;
+extern f32 g_ObbeCamVerticalHitZ __asm__("D_00488FCC");
+extern f32 g_ObbeCamGroundZ __asm__("D_00488FD0");
+extern f32 g_ObbeCamEntityTopZ __asm__("D_00488FD4");
 extern u32 D_00488FD8;
 extern s32 D_00488FDC;
 extern s32 D_00488FE0;
@@ -171,8 +171,8 @@ extern CPlayerInfo D_004E4910_PlayerInfo[] __asm__("D_004E4910");
 extern u32 D_0050DEF8[];
 extern u8 D_0051E490[];
 extern u8 D_00520D60[];
-extern f32 D_006F43F0[];
-extern s32 D_006F4400;
+extern CVectorPad g_ObbeCamGroundQueryPos __asm__("D_006F43F0");
+extern s32 g_ObbeCamGroundQueryPosValid __asm__("D_006F4400");
 extern f32 D_006F4410;
 extern f32 D_006F4414;
 extern f32 D_006F4418;
@@ -259,8 +259,12 @@ extern s32 D_006F55E8;
 extern s32 D_006F55EC;
 extern f32 D_006F55F0;
 extern s32 D_006F55F4;
-extern u32 D_006F5600;
-extern f32 D_006F5604;
+extern f32 g_ObbeCamStoredFOV __asm__("D_006F5600");
+extern f32 g_ObbeCamSceneValue __asm__("D_006F5604");
+extern CVectorPad g_ObbeCamSource __asm__("D_006F50E0");
+extern CVectorPad g_ObbeCamUp __asm__("D_006F50F0");
+extern CVectorPad g_ObbeCamRight __asm__("D_006F5100");
+extern CVectorPad g_ObbeCamFront __asm__("D_006F5110");
 
 void FUN_0018f3b0(f32, void*);
 void* FUN_0018f3f0(void*);
@@ -293,7 +297,7 @@ void FUN_00292b48(void*);
 void FUN_002c04c8(void*);
 void FUN_002fa628(void*, u32);
 void FUN_002fa668(void*, u32);
-void FUN_0031a1e0(f32, s32, void*, s32, s32);
+void FUN_0031a1e0(f32, void*, void*, s32, s32);
 void FUN_0031f3b0(void*, s32);
 s32 FUN_0031f3b8(void*);
 void FUN_0031f3c0(void*, s32);
@@ -328,6 +332,10 @@ u32* FUN_00472818(void*, void*);
 
 void FUN_00381db8(u8* param_1);
 f32 FUN_00381818(u8* cam, s32 mode);
+void FUN_00381af0(u8* cam, void** outEnt1, void** outEnt2, u32* outPos, u32* outPrevPos,
+                  u32* outUp, u32* outRight, u32* outFront, f32* outMoveSpeed, f32* outMoveMag,
+                  f32* outTurnSpeed, f32* outTurnMag, s32 p13);
+void FUN_00381f08(u8* p);
 void FUN_00382018(f32* param_1);
 void FUN_003820c0(f32 param_1, f32* param_2);
 void FUN_00382f08(u8* param_1);
@@ -2306,43 +2314,84 @@ void FUN_00381478(u8* cam, f32* vec) {
 }
 
 #ifdef NON_MATCHING
-void FUN_003814a0(u8* cam) {
-    void* frame = FUN_0018f440(*(void**)(cam + 0x7F4));
-    f32* mat = (f32*)FUN_001b50b0(frame);
-    u8* rwCam = *(u8**)(cam + 0x7F4);
-    f32 h = *(f32*)(rwCam + 0x68) * -0.5f;
-    f32 rx = mat[0] * h + mat[8] * 0.5f;
-    f32 ry = mat[1] * h + mat[9] * 0.5f;
-    f32 rz = mat[2] * h + mat[10] * 0.5f;
-    *(f32*)(rwCam + 0x20) = rx;
-    *(f32*)(rwCam + 0x30) = ry;
-    *(f32*)(rwCam + 0x40) = rz;
-    *(f32*)(rwCam + 0x50) = -(mat[12] * rx + mat[13] * ry + mat[14] * rz);
-    f32 v = *(f32*)(*(u8**)(cam + 0x7F4) + 0x6C) * -0.5f;
-    rx = mat[4] * v + mat[8] * 0.5f;
-    ry = mat[5] * v + mat[9] * 0.5f;
-    rz = mat[6] * v + mat[10] * 0.5f;
-    *(f32*)(rwCam + 0x24) = rx;
-    *(f32*)(rwCam + 0x34) = ry;
-    *(f32*)(rwCam + 0x44) = rz;
-    *(f32*)(rwCam + 0x54) = -(mat[12] * rx + mat[13] * ry + mat[14] * rz);
-    *(f32*)(rwCam + 0x28) = mat[8];
-    *(f32*)(rwCam + 0x38) = mat[9];
-    *(f32*)(rwCam + 0x48) = mat[10];
-    *(f32*)(rwCam + 0x58) = -(mat[12] * mat[8] + mat[13] * mat[9] + mat[14] * mat[10]);
-    u32* cmat = *(u32**)(cam + 0xB50);
-    *(u32*)(cam + 0xB10) = cmat[0];
-    *(u32*)(cam + 0xB14) = cmat[1];
-    *(u32*)(cam + 0xB18) = cmat[2];
-    *(u32*)(cam + 0xB20) = cmat[4];
-    *(u32*)(cam + 0xB24) = cmat[5];
-    *(u32*)(cam + 0xB28) = cmat[6];
-    *(u32*)(cam + 0xB30) = cmat[8];
-    *(u32*)(cam + 0xB34) = cmat[9];
-    *(u32*)(cam + 0xB38) = cmat[10];
-    *(u32*)(cam + 0xB40) = cmat[12];
-    *(u32*)(cam + 0xB44) = cmat[13];
-    *(u32*)(cam + 0xB48) = cmat[14];
+struct RwCameraViewData {
+    u8 m_pad00[0x20];
+    CMatrix m_viewMatrix;        // 0x20..0x5F
+    u8 m_pad60[0x08];            // 0x60..0x67
+    f32 m_fRecipViewWindowX;     // 0x68
+    f32 m_fRecipViewWindowY;     // 0x6C
+};
+
+struct CObbeCamNoise {
+    CVectorPad m_vecAngle;           // 0x00..0x0F
+    CVectorPad m_vecMaxAngle;        // 0x10..0x1F
+    CVectorPad m_vecNoiseSpeed;      // 0x20..0x2F
+    CVectorPad m_vecAngularVelocity; // 0x30..0x3F
+    CVectorPad m_vecVelocityScale;   // 0x40..0x4F
+    CMatrix m_matrix;                // 0x50..0x8F
+    u32 m_nState90;                  // 0x90
+    u32 m_nPad94;                    // 0x94
+    u64 m_nFlags98;                  // 0x98..0x9F
+    f32 m_fMinScale;                 // 0xA0
+    f32 m_fMaxScale;                 // 0xA4
+    s32 m_nJitterDivisor;            // 0xA8
+    f32 m_fJitterMagnitude;          // 0xAC
+};
+
+void UpdateRwCameraMatrices(CCamera* camera) __asm__("FUN_003814a0");
+f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) __asm__("FUN_00381818");
+void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
+                          CVectorPad* outTargetPos, CVectorPad* outPrevCamPos,
+                          CVectorPad* outUp, CVectorPad* outRight, CVectorPad* outFront,
+                          CVectorPad* outMoveSpeed, f32* outMoveSpeedMag,
+                          CVectorPad* outTurnSpeed, f32* outTurnSpeedMag,
+                          void* outBoundSphere) __asm__("FUN_00381af0");
+void StoreObbeCamState(CCam* cam) __asm__("FUN_00381db8");
+void InitObbeCamNoise(CObbeCamNoise* noise) __asm__("FUN_00381f08");
+void ResetObbeCamNoise(CObbeCamNoise* noise) __asm__("FUN_00382018");
+
+void UpdateRwCameraMatrices(CCamera* camera) {
+    void* frame = FUN_0018f440(camera->m_pRwCamera);
+    CMatrix* frameMatrix = static_cast<CMatrix*>(FUN_001b50b0(frame));
+    RwCameraViewData* rwCamera = static_cast<RwCameraViewData*>(camera->m_pRwCamera);
+    f32 h = rwCamera->m_fRecipViewWindowX * -0.5f;
+    f32 rx = frameMatrix->right.x * h + frameMatrix->at.x * 0.5f;
+    f32 ry = frameMatrix->right.y * h + frameMatrix->at.y * 0.5f;
+    f32 rz = frameMatrix->right.z * h + frameMatrix->at.z * 0.5f;
+    rwCamera->m_viewMatrix.right.x = rx;
+    rwCamera->m_viewMatrix.up.x = ry;
+    rwCamera->m_viewMatrix.at.x = rz;
+    rwCamera->m_viewMatrix.pos.x =
+        -(frameMatrix->pos.x * rx + frameMatrix->pos.y * ry + frameMatrix->pos.z * rz);
+    f32 v = static_cast<RwCameraViewData*>(camera->m_pRwCamera)->m_fRecipViewWindowY * -0.5f;
+    rx = frameMatrix->up.x * v + frameMatrix->at.x * 0.5f;
+    ry = frameMatrix->up.y * v + frameMatrix->at.y * 0.5f;
+    rz = frameMatrix->up.z * v + frameMatrix->at.z * 0.5f;
+    rwCamera->m_viewMatrix.right.y = rx;
+    rwCamera->m_viewMatrix.up.y = ry;
+    rwCamera->m_viewMatrix.at.y = rz;
+    rwCamera->m_viewMatrix.pos.y =
+        -(frameMatrix->pos.x * rx + frameMatrix->pos.y * ry + frameMatrix->pos.z * rz);
+    rwCamera->m_viewMatrix.right.z = frameMatrix->at.x;
+    rwCamera->m_viewMatrix.up.z = frameMatrix->at.y;
+    rwCamera->m_viewMatrix.at.z = frameMatrix->at.z;
+    rwCamera->m_viewMatrix.pos.z =
+        -(frameMatrix->pos.x * frameMatrix->at.x +
+          frameMatrix->pos.y * frameMatrix->at.y +
+          frameMatrix->pos.z * frameMatrix->at.z);
+    CMatrix* cmat = camera->m_placeable.m_pMatrix;
+    camera->m_placeable.m_matrix.right.x = cmat->right.x;
+    camera->m_placeable.m_matrix.right.y = cmat->right.y;
+    camera->m_placeable.m_matrix.right.z = cmat->right.z;
+    camera->m_placeable.m_matrix.up.x = cmat->up.x;
+    camera->m_placeable.m_matrix.up.y = cmat->up.y;
+    camera->m_placeable.m_matrix.up.z = cmat->up.z;
+    camera->m_placeable.m_matrix.at.x = cmat->at.x;
+    camera->m_placeable.m_matrix.at.y = cmat->at.y;
+    camera->m_placeable.m_matrix.at.z = cmat->at.z;
+    camera->m_placeable.m_matrix.pos.x = cmat->pos.x;
+    camera->m_placeable.m_matrix.pos.y = cmat->pos.y;
+    camera->m_placeable.m_matrix.pos.z = cmat->pos.z;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003814a0);
@@ -2464,52 +2513,47 @@ __asm__(
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00381818(u8* cam, s32 mode) {
-    if (D_006F4400 == 0) {
-        D_006F43F0[2] = 0.0f;
-        D_006F4400 = 1;
-        D_006F43F0[0] = 0.0f;
-        D_006F43F0[1] = 0.0f;
+f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) {
+    if (g_ObbeCamGroundQueryPosValid == 0) {
+        g_ObbeCamGroundQueryPos.z = 0.0f;
+        g_ObbeCamGroundQueryPosValid = 1;
+        g_ObbeCamGroundQueryPos.x = 0.0f;
+        g_ObbeCamGroundQueryPos.y = 0.0f;
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(cam + 0x30);
-    pos[1] = *(f32*)(cam + 0x34);
-    *(u32*)&pos[3] = *(u32*)(cam + 0x3C);
-    f32 dx = D_006F43F0[0] - pos[0];
-    f32 dy = D_006F43F0[1] - pos[1];
-    f32 dz = D_006F43F0[2] - *(f32*)(cam + 0x38);
+    CVectorPad pos = camera->m_matrix.pos;
+    f32 dx = g_ObbeCamGroundQueryPos.x - pos.x;
+    f32 dy = g_ObbeCamGroundQueryPos.y - pos.y;
+    f32 dz = g_ObbeCamGroundQueryPos.z - pos.z;
     if ((dx < 0.0f ? -dx : dx) > 20.0f ||
         (dy < 0.0f ? -dy : dy) > 20.0f ||
         (dz < 0.0f ? -dz : dz) > 20.0f) {
-        pos[2] = 1000.0f;
-        f32 colPoint[12];
-        u8* ent[4];
-        if (FUN_001921a0(-1000.0f, pos, colPoint, ent, 1, 0, 0, 0, 1) != 0) {
-            D_00488FCC = colPoint[2];
-            s32 colModel = *(s32*)(*(s32*)(*(s16*)(ent[0] + 0x56) * 4 + D_00486518) + 0x14);
-            D_00488FD4 = *(f32*)(ent[0] + 0x38) + *(f32*)(colModel + 0x28);
-            if (*(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10) > 120.0f ||
-                *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14) > 120.0f) {
-                D_00488FD0 = D_00488FCC;
+        pos.z = 1000.0f;
+        CColPoint colPoint;
+        CEntity* entity;
+        if (FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1) != 0) {
+            g_ObbeCamVerticalHitZ = colPoint.m_vecPosition.z;
+            CColModel* colModel =
+                CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
+            g_ObbeCamEntityTopZ = entity->m_matrix.pos.z + colModel->m_boundBox.m_vecMax.z;
+            if (colModel->m_boundBox.m_vecMax.x - colModel->m_boundBox.m_vecMin.x > 120.0f ||
+                colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y > 120.0f) {
+                g_ObbeCamGroundZ = g_ObbeCamVerticalHitZ;
             } else {
-                D_00488FD0 = *(f32*)(ent[0] + 0x38) + *(f32*)(colModel + 0x18);
+                g_ObbeCamGroundZ = entity->m_matrix.pos.z + colModel->m_boundBox.m_vecMin.z;
             }
-            if (D_00488FD0 < 0.0f) {
-                D_00488FD0 = 0.0f;
+            if (g_ObbeCamGroundZ < 0.0f) {
+                g_ObbeCamGroundZ = 0.0f;
             }
         }
-        D_006F43F0[0] = *(f32*)(cam + 0x30);
-        D_006F43F0[1] = *(f32*)(cam + 0x34);
-        D_006F43F0[2] = *(f32*)(cam + 0x38);
-        (*(u32*)&D_006F43F0[3]) = *(u32*)(cam + 0x3C);
+        g_ObbeCamGroundQueryPos = camera->m_matrix.pos;
     }
     if (mode == 2) {
-        return D_00488FD4;
+        return g_ObbeCamEntityTopZ;
     }
     if (mode == 1) {
-        return D_00488FCC;
+        return g_ObbeCamVerticalHitZ;
     }
-    return D_00488FD0;
+    return g_ObbeCamGroundZ;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381818);
@@ -2522,120 +2566,94 @@ f32 FUN_00381ab0(u8* cam) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00381af0(u8* cam, void** outEnt1, void** outEnt2, u32* outPos, u32* outPrevPos,
-                  u32* outUp, u32* outRight, u32* outFront, f32* outMoveSpeed, f32* outMoveMag,
-                  f32* outTurnSpeed, f32* outTurnMag, s32 p13) {
-    u8* ent = *(u8**)(cam + 0x70);
-    *outEnt1 = ent;
-    *outEnt2 = ent;
-    outPos[0] = *(u32*)(ent + 0x30);
-    outPos[1] = *(u32*)(ent + 0x34);
-    outPos[2] = *(u32*)(ent + 0x38);
-    outPos[3] = *(u32*)(ent + 0x3C);
-    outPrevPos[0] = *(u32*)((u8*)&D_006F44D0 + 0xC10);
-    outPrevPos[1] = *(u32*)((u8*)&D_006F44D0 + 0xC14);
-    outPrevPos[2] = *(u32*)((u8*)&D_006F44D0 + 0xC18);
-    outPrevPos[3] = *(u32*)((u8*)&D_006F44D0 + 0xC1C);
-    u8* e = (u8*)*outEnt2;
-    outUp[0] = *(u32*)(e + 0x20);
-    outUp[1] = *(u32*)(e + 0x24);
-    outUp[2] = *(u32*)(e + 0x28);
-    outUp[3] = *(u32*)(e + 0x2C);
-    outRight[0] = *(u32*)(e + 0x00);
-    outRight[1] = *(u32*)(e + 0x04);
-    outRight[2] = *(u32*)(e + 0x08);
-    outRight[3] = *(u32*)(e + 0x0C);
-    outFront[0] = *(u32*)(e + 0x10);
-    outFront[1] = *(u32*)(e + 0x14);
-    outFront[2] = *(u32*)(e + 0x18);
-    outFront[3] = *(u32*)(e + 0x1C);
-    f32 mx = *(f32*)(e + 0x140);
-    f32 my = *(f32*)(e + 0x144);
-    f32 mz = *(f32*)(e + 0x148);
-    outMoveSpeed[0] = mx;
-    outMoveSpeed[1] = my;
-    outMoveSpeed[2] = mz;
-    *(u32*)&outMoveSpeed[3] = *(u32*)(e + 0x14C);
-    *outMoveMag = sqrtf_ps2(mx * mx + my * my + mz * mz);
-    f32 tx = *(f32*)(e + 0x70);
-    f32 ty = *(f32*)(e + 0x74);
-    f32 tz = *(f32*)(e + 0x78);
-    outTurnSpeed[0] = tx;
-    outTurnSpeed[1] = ty;
-    outTurnSpeed[2] = tz;
-    *(u32*)&outTurnSpeed[3] = *(u32*)(e + 0x7C);
-    *outTurnMag = sqrtf_ps2(tx * tx + ty * ty + tz * tz);
-    f32* pf = (f32*)*outEnt2;
-    f32* colModel = *(f32**)(*(s32*)(*(s16*)((u8*)pf + 0x56) * 4 + D_00486518) + 0x14);
-    f32 bx = colModel[0];
-    f32 by = colModel[1];
-    f32 bz = colModel[2];
-    f32 v[4];
-    v[0] = pf[0] * bx + pf[4] * by + pf[8] * bz + pf[12];
-    v[1] = pf[1] * bx + pf[5] * by + pf[9] * bz + pf[13];
-    v[2] = pf[2] * bx + pf[6] * by + pf[10] * bz + pf[14];
-    FUN_0031a1e0(colModel[3], p13, v, 0, 0);
+void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
+                          CVectorPad* outTargetPos, CVectorPad* outPrevCamPos,
+                          CVectorPad* outUp, CVectorPad* outRight, CVectorPad* outFront,
+                          CVectorPad* outMoveSpeed, f32* outMoveSpeedMag,
+                          CVectorPad* outTurnSpeed, f32* outTurnSpeedMag,
+                          void* outBoundSphere) {
+    CEntity* entity = cam->CamTargetEntity;
+    *outEntity1 = entity;
+    *outEntity2 = entity;
+    *outTargetPos = entity->m_matrix.pos;
+    *outPrevCamPos = g_ObbeCamSource;
+
+    CEntity* target = *outEntity2;
+    *outUp = target->m_matrix.at;
+    *outRight = target->m_matrix.right;
+    *outFront = target->m_matrix.up;
+
+    CPhysical* physical = static_cast<CPhysical*>(target);
+    CVectorPad moveSpeed = physical->m_vecFrictionMoveSpeed;
+    *outMoveSpeed = moveSpeed;
+    *outMoveSpeedMag = sqrtf_ps2(moveSpeed.x * moveSpeed.x +
+                                 moveSpeed.y * moveSpeed.y +
+                                 moveSpeed.z * moveSpeed.z);
+
+    CVectorPad turnSpeed = physical->m_vecMoveSpeed;
+    *outTurnSpeed = turnSpeed;
+    *outTurnSpeedMag = sqrtf_ps2(turnSpeed.x * turnSpeed.x +
+                                 turnSpeed.y * turnSpeed.y +
+                                 turnSpeed.z * turnSpeed.z);
+
+    CEntity* sphereEntity = *outEntity2;
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[sphereEntity->m_nModelIndex];
+    CColModel* colModel = modelInfo->GetColModel();
+    const CMatrix& matrix = sphereEntity->m_matrix;
+    const CVector& boundCenter = colModel->m_boundSphere.m_vecCenter;
+    CVectorPad worldCenter;
+    worldCenter.x = matrix.right.x * boundCenter.x +
+                    matrix.up.x * boundCenter.y +
+                    matrix.at.x * boundCenter.z +
+                    matrix.pos.x;
+    worldCenter.y = matrix.right.y * boundCenter.x +
+                    matrix.up.y * boundCenter.y +
+                    matrix.at.y * boundCenter.z +
+                    matrix.pos.y;
+    worldCenter.z = matrix.right.z * boundCenter.x +
+                    matrix.up.z * boundCenter.y +
+                    matrix.at.z * boundCenter.z +
+                    matrix.pos.z;
+    FUN_0031a1e0(colModel->m_boundSphere.m_fRadius, outBoundSphere, &worldCenter, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381af0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00381db8(u8* cam) {
-    *(u32*)((u8*)&D_006F44D0 + 0xC20) = *(u32*)(cam + 0x60);
-    *(u32*)((u8*)&D_006F44D0 + 0xC24) = *(u32*)(cam + 0x64);
-    *(u32*)((u8*)&D_006F44D0 + 0xC28) = *(u32*)(cam + 0x68);
-    *(u32*)((u8*)&D_006F44D0 + 0xC2C) = *(u32*)(cam + 0x6C);
-    *(f32*)((u8*)&D_006F44D0 + 0xC30) = *(f32*)(cam + 0x14) * *(f32*)(cam + 0x68) - *(f32*)(cam + 0x18) * *(f32*)(cam + 0x64);
-    *(f32*)((u8*)&D_006F44D0 + 0xC34) = -*(f32*)(cam + 0x10) * *(f32*)(cam + 0x68) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    *(f32*)((u8*)&D_006F44D0 + 0xC38) = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x64) - *(f32*)(cam + 0x14) * *(f32*)(cam + 0x60);
-    *(u32*)((u8*)&D_006F44D0 + 0xC40) = *(u32*)(cam + 0x10);
-    *(u32*)((u8*)&D_006F44D0 + 0xC44) = *(u32*)(cam + 0x14);
-    *(u32*)((u8*)&D_006F44D0 + 0xC48) = *(u32*)(cam + 0x18);
-    *(u32*)((u8*)&D_006F44D0 + 0xC4C) = *(u32*)(cam + 0x1C);
-    D_006F5600 = *(u32*)(cam + 0x134);
-    D_006F5604 = FUN_0018f448(D_0051E490);
-    *(u32*)((u8*)&D_006F44D0 + 0xC10) = *(u32*)(cam + 0x20);
-    *(u32*)((u8*)&D_006F44D0 + 0xC14) = *(u32*)(cam + 0x24);
-    *(u32*)((u8*)&D_006F44D0 + 0xC18) = *(u32*)(cam + 0x28);
-    *(u32*)((u8*)&D_006F44D0 + 0xC1C) = *(u32*)(cam + 0x2C);
+void StoreObbeCamState(CCam* cam) {
+    g_ObbeCamUp = cam->Up;
+    g_ObbeCamRight = CrossProduct(cam->Front, cam->Up);
+    g_ObbeCamFront = cam->Front;
+    g_ObbeCamStoredFOV = cam->FOV;
+    g_ObbeCamSceneValue = FUN_0018f448(D_0051E490);
+    g_ObbeCamSource = cam->Source;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381db8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00381f08(u8* p) {
-    *(f32*)(p + 0x10) = 0.02f;
-    *(f32*)(p + 0x14) = 0.02f;
-    *(f32*)(p + 0x18) = 0.01f;
-    *(f32*)(p + 0x20) = 0.0002f;
-    *(f32*)(p + 0x24) = 0.0002f;
-    *(f32*)(p + 0x28) = 0.0001f;
-    *(f32*)(p + 0x40) = 1.3f;
-    *(f32*)(p + 0x44) = 1.3f;
-    *(f32*)(p + 0x48) = 1.4f;
-    *(f32*)(p + 0xA0) = 0.3f;
-    *(f32*)(p + 0xA4) = 1.0f;
-    *(s32*)(p + 0xA8) = 20;
-    *(f32*)(p + 0xAC) = 0.001f;
-    FUN_00382018((f32*)p);
+void InitObbeCamNoise(CObbeCamNoise* noise) {
+    noise->m_vecMaxAngle = CVectorPad(0.02f, 0.02f, 0.01f);
+    noise->m_vecNoiseSpeed = CVectorPad(0.0002f, 0.0002f, 0.0001f);
+    noise->m_vecVelocityScale = CVectorPad(1.3f, 1.3f, 1.4f);
+    noise->m_fMinScale = 0.3f;
+    noise->m_fMaxScale = 1.0f;
+    noise->m_nJitterDivisor = 20;
+    noise->m_fJitterMagnitude = 0.001f;
+    ResetObbeCamNoise(noise);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00381f08);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00382018(f32* p) {
-    p[2] = 0.0f;
-    p[0] = 0.0f;
-    p[1] = 0.0f;
-    f32 r0 = FUN_004080b8();
-    f32 r1 = FUN_004080b8();
-    f32 r2 = FUN_004080b8();
-    p[12] = p[8] * r0;
-    p[13] = p[9] * r1;
-    p[14] = p[10] * r2;
+void ResetObbeCamNoise(CObbeCamNoise* noise) {
+    noise->m_vecAngle = CVectorPad(0.0f, 0.0f, 0.0f);
+    noise->m_vecAngularVelocity.x = noise->m_vecNoiseSpeed.x * FUN_004080b8();
+    noise->m_vecAngularVelocity.y = noise->m_vecNoiseSpeed.y * FUN_004080b8();
+    noise->m_vecAngularVelocity.z = noise->m_vecNoiseSpeed.z * FUN_004080b8();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382018);
