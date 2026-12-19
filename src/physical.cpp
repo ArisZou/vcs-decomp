@@ -1,6 +1,10 @@
 #include "CPhysical.h"
+#include "CAutomobile.h"
+#include "CBike.h"
 #include "CCollision.h"
 #include "CModelInfo.h"
+#include "CObject.h"
+#include "CPed.h"
 #include "CRect.h"
 #include "CWorld.h"
 
@@ -11,7 +15,7 @@ extern "C" {
     extern f32 D_004CD110;
     extern f32 D_004CD104;
     extern u16 D_00486468;
-    extern u8** D_00486518;
+    extern CBaseModelInfo** D_00486518;
     extern s32 D_004CD10C;
     extern s32 D_00487A6C;
     extern u8 D_004CD2D5;
@@ -43,7 +47,6 @@ extern "C" {
     s32 FUN_0034a220(CPhysical* self);
     s32 FUN_0034a2b8(CPhysical* self);
     void FUN_0043b558(CPhysical* self);
-    void FUN_002c04c8(CMatrix* mat);
 }
 
 static inline u64 PhysEntFlags(CEntity* e) {
@@ -837,143 +840,135 @@ INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348988);
 #endif
 
 #ifdef NON_MATCHING
+} // extern "C"
 // CPhysical::ProcessShift
-void FUN_00348d40(CPhysical* self) {
-    typedef s32 (*VBoolFn)(CPhysical*);
-    typedef void (*VVoidFn)(CPhysical*);
+void CPhysical::ProcessShift() {
+    m_fDistanceTravelled = 0.0f;
+    m_nPhysicalFlags &= ~((1ULL << 44) | (1ULL << 46));
 
-    self->m_fDistanceTravelled = 0.0f;
-    *(u64*)((u8*)self + 0xE8) &= 0xFFFFAFFFFFFFFFFFULL;
-
-    if (((((s64)(PhysEntFlags(self) << 23)) >> 32) & 1) == 0) {
-        if (((VBoolFn)((void**)self->m_vtable)[0x60 / 4])(self) != 0) {
-            *(f32*)((u8*)self + 0x148) = 0.0f;
-            ((VVoidFn)((void**)self->m_vtable)[0x64 / 4])(self);
+    if (!m_bFlag9) {
+        typedef s32 (*VBoolFn)(CPhysical*);
+        if (((VBoolFn)((void**)m_vtable)[0x60 / 4])(this) != 0) {
+            m_vecFrictionMoveSpeed.z = 0.0f;
+            ApplyMoveSpeed();
         }
-        if (((((s64)(PhysEntFlags(self) << 23)) >> 32) & 1) == 0) {
-            *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
-            self->RemoveAndAdd();
+        if (!m_bFlag9) {
+            m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
+            RemoveAndAdd();
             return;
         }
     }
 
-    f32 savedDt = D_004CD110;
-    u64 f = PhysEntFlags(self);
-    if ((f & 0xE) == 0xE) {
-        *(u64*)((u8*)self + 0x48) = (f & ~0xC000ULL) | 0x8000ULL;
-        self->RemoveAndAdd();
+    const f32 savedDt = D_004CD110;
+    if (IsSpecialEntity()) {
+        m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
+        RemoveAndAdd();
         return;
     }
 
-    if (((((s64)(f << 28)) >> 32) & 0x1F) == 2) {
-        if (FUN_0034a2b8(self) != 0) {
-            u64 f2 = PhysEntFlags(self);
-            if (((((s64)(f2 << 28)) >> 32) & 0x1F) == 2) {
-                *(u64*)((u8*)self + 0x48) = (f2 & ~0x1F0ULL) | 0x30ULL;
-                if ((f2 & 0xE) == 4) {
-                    FUN_0043b558(self);
+    if (m_nEntityStatus == STATUS_SIMPLE) {
+        if (FUN_0034a2b8(this) != 0) {
+            if (m_nEntityStatus == STATUS_SIMPLE) {
+                m_nEntityStatus = STATUS_PHYSICS;
+                if (IsVehicle()) {
+                    FUN_0043b558(this);
                 }
             }
         }
-        *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
-        self->RemoveAndAdd();
+        m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
+        RemoveAndAdd();
         return;
     }
 
-    CMatrix savedMat = self->m_matrix;
-    f32* vel = (f32*)((u8*)self + 0x140);
-    CVectorPad savedVel;
-    savedVel.x = vel[0];
-    savedVel.y = vel[1];
-    savedVel.z = vel[2];
-    savedVel.pad = vel[3];
+    CMatrix savedMat = m_matrix;
+    CVectorPad& vel = m_vecFrictionMoveSpeed;
+    CVectorPad savedVel = m_vecFrictionMoveSpeed;
 
     bool doSubStep = false;
     u32 steps = 1;
-    f32 savedElasticity = self->m_fElasticity;
+    f32 savedElasticity = m_fElasticity;
     f32 stepDt = 0.0f;
 
-    if ((f & 0xE) == 6) {
-        f32 distSq = (savedVel.x * savedVel.x + savedVel.y * savedVel.y + savedVel.z * savedVel.z) * savedDt * savedDt;
-        s32 pedFlag = FUN_0020c310(self);
-        if (distSq >= 0.09f || pedFlag != 0) {
+    if (IsPed()) {
+        f32 distSq = savedVel.MagnitudeSqr() * savedDt * savedDt;
+        if (distSq >= 0.09f || FUN_0020c310(this) != 0) {
+            s32 pedFlag = FUN_0020c310(this);
             f32 dist = PhysSqrt(distSq);
-            if (pedFlag != 0 && *(u32*)((u8*)self + 0x514) != 0) {
+            if (pedFlag != 0 && static_cast<CPed*>(this)->m_pCurrentPhysSurface != NULL) {
                 f32 s = FUN_0044a008((dist + dist) * 3.3333333f);
                 steps = (u32)(s32)((s > 4.0f) ? s : 4.0f) & 0xFF;
             } else {
                 f32 s = FUN_0044a008(dist * 3.3333333f);
                 steps = (u32)(s32)((s > 2.0f) ? s : 2.0f) & 0xFF;
             }
-            if (pedFlag != 0 && ((PhysEntFlags(self) >> 33) & 1) != 0) {
+            if (pedFlag != 0 && m_bHasHitWall) {
                 steps = (steps & 0x7F) << 1;
             }
             stepDt = savedDt / (f32)steps;
             if (pedFlag == 0) {
-                self->m_fElasticity *= D_004887BC;
+                m_fElasticity *= D_004887BC;
             }
         }
-    } else if ((f & 0xE) == 4) {
-        f32 denom = ((f & 0x1F0) == 0) ? 0.3f : 0.4f;
-        f32 speed = PhysSqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
-        steps = (u32)(s32)FUN_0044a008((speed * savedDt) / denom) & 0xFF;
+    } else if (IsVehicle()) {
+        f32 denom = (m_nEntityStatus == STATUS_PLAYER) ? 0.3f : 0.4f;
+        f32 speed = PhysSqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+        steps = (u32)(s32)FUN_0044a008((speed * D_004CD110) / denom) & 0xFF;
         if (steps == 0) steps = 1;
         stepDt = savedDt / (f32)steps;
         if (steps > 2) {
-            u8* colModel = *(u8**)(D_00486518[self->m_nModelIndex] + 0x14);
-            f32* bmin = (f32*)(colModel + 0x10);
-            f32* bmax = (f32*)(colModel + 0x20);
-            f32 dy = (PhysFabs(vel[0] * self->m_matrix.up.x + vel[1] * self->m_matrix.up.y + vel[2] * self->m_matrix.up.z) * savedDt) / (bmax[1] - bmin[1]);
-            f32 dx = (PhysFabs(vel[0] * self->m_matrix.right.x + vel[1] * self->m_matrix.right.y + vel[2] * self->m_matrix.right.z) * savedDt) / (bmax[0] - bmin[0]);
-            f32 dz = (PhysFabs(vel[0] * self->m_matrix.at.x + vel[1] * self->m_matrix.at.y + vel[2] * self->m_matrix.at.z) * savedDt) / (bmax[2] - bmin[2]);
+            CColModel* colModel = D_00486518[m_nModelIndex]->GetColModel();
+            f32 dy = (PhysFabs(vel.x * m_matrix.up.x + vel.y * m_matrix.up.y + vel.z * m_matrix.up.z) * D_004CD110) /
+                     (colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y);
+            f32 dx = (PhysFabs(vel.x * m_matrix.right.x + vel.y * m_matrix.right.y + vel.z * m_matrix.right.z) * D_004CD110) /
+                     (colModel->m_boundBox.m_vecMax.x - colModel->m_boundBox.m_vecMin.x);
+            f32 dz = (PhysFabs(vel.x * m_matrix.at.x + vel.y * m_matrix.at.y + vel.z * m_matrix.at.z) * D_004CD110) /
+                     (colModel->m_boundBox.m_vecMax.z - colModel->m_boundBox.m_vecMin.z);
             f32 m = (dy < dx) ? dx : dy;
             if (m < dz) m = dz;
-            if (FUN_003e6938(self) == 2) {
+            if (static_cast<CVehicle*>(this)->GetVehicleAppearance() == 2) {
                 m *= 1.5f;
             }
             if (m < 1.0f) {
                 doSubStep = true;
             }
         }
-    } else if ((f & 0xE) == 8 && *((s8*)self + 0x1DC) != 3) {
-        s8 type8 = *((s8*)self + 0x1DA);
+    } else if (IsObject() && static_cast<CObject*>(this)->ObjectCreatedBy != 3) {
+        u8 type8 = static_cast<CObject*>(this)->m_nSpecialCollisionResponseCases;
         f32 speedSq = 0.0f;
         f32 scale = 3.3333333f;
         f32 minDistSq = 0.09f;
-        bool useScale = true;
         if (type8 == 1) {
-            u8* colModel = *(u8**)(D_00486518[self->m_nModelIndex] + 0x14);
-            f32 zMax = *(f32*)(colModel + 0x28);
-            f32 zMin = *(f32*)(colModel + 0x18);
-            f32 tx = self->m_vecMoveSpeed.x + self->m_vecMoveSpeedAvg.x;
-            f32 ty = self->m_vecMoveSpeed.y + self->m_vecMoveSpeedAvg.y;
-            f32 tz = self->m_vecMoveSpeed.z + self->m_vecMoveSpeedAvg.z;
+            CColModel* colModel = D_00486518[m_nModelIndex]->GetColModel();
+            f32 zMax = colModel->m_boundBox.m_vecMax.z;
+            f32 zMin = colModel->m_boundBox.m_vecMin.z;
+            f32 tx = m_vecMoveSpeed.x + m_vecMoveSpeedAvg.x;
+            f32 ty = m_vecMoveSpeed.y + m_vecMoveSpeedAvg.y;
+            f32 tz = m_vecMoveSpeed.z + m_vecMoveSpeedAvg.z;
 
-            f32 azx = self->m_matrix.at.x * zMax, azy = self->m_matrix.at.y * zMax, azz = self->m_matrix.at.z * zMax;
-            f32 v1x = (ty * azz - tz * azy) + vel[0] + self->m_vecTurnSpeed.x;
-            f32 v1y = (-tx * azz + tz * azx) + vel[1] + self->m_vecTurnSpeed.y;
-            f32 v1z = (tx * azy - ty * azx) + vel[2] + self->m_vecTurnSpeed.z;
+            f32 azx = m_matrix.at.x * zMax, azy = m_matrix.at.y * zMax, azz = m_matrix.at.z * zMax;
+            f32 v1x = (ty * azz - tz * azy) + vel.x + m_vecTurnSpeed.x;
+            f32 v1y = (-tx * azz + tz * azx) + vel.y + m_vecTurnSpeed.y;
+            f32 v1z = (tx * azy - ty * azx) + vel.z + m_vecTurnSpeed.z;
             f32 d1 = v1x * v1x + v1y * v1y + v1z * v1z;
 
-            f32 bzx = self->m_matrix.at.x * zMin, bzy = self->m_matrix.at.y * zMin, bzz = self->m_matrix.at.z * zMin;
-            f32 v2x = (ty * bzz - tz * bzy) + vel[0] + self->m_vecTurnSpeed.x;
-            f32 v2y = (-tx * bzz + tz * bzx) + vel[1] + self->m_vecTurnSpeed.y;
-            f32 v2z = (tx * bzy - ty * bzx) + vel[2] + self->m_vecTurnSpeed.z;
+            f32 bzx = m_matrix.at.x * zMin, bzy = m_matrix.at.y * zMin, bzz = m_matrix.at.z * zMin;
+            f32 v2x = (ty * bzz - tz * bzy) + vel.x + m_vecTurnSpeed.x;
+            f32 v2y = (-tx * bzz + tz * bzx) + vel.y + m_vecTurnSpeed.y;
+            f32 v2z = (tx * bzy - ty * bzx) + vel.z + m_vecTurnSpeed.z;
             f32 d2 = v2x * v2x + v2y * v2y + v2z * v2z;
             speedSq = (d1 < d2) ? d2 : d1;
         } else if (type8 == 5) {
-            speedSq = vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2];
+            speedSq = vel.MagnitudeSqr();
             minDistSq = 0.009000001f;
             scale = 11.111111f;
         } else if (type8 == 2 || type8 == 4) {
-            speedSq = vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2];
+            speedSq = vel.MagnitudeSqr();
             minDistSq = 0.0225f;
             scale = 6.6666665f;
         } else {
-            speedSq = vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2];
+            speedSq = vel.MagnitudeSqr();
         }
-        (void)useScale;
-        f32 distSq = speedSq * savedDt * savedDt;
+        f32 distSq = speedSq * D_004CD110 * D_004CD110;
         if (distSq >= minDistSq) {
             steps = (u32)(s32)FUN_0044a008(PhysSqrt(distSq) * scale) & 0xFF;
             stepDt = savedDt / (f32)steps;
@@ -981,29 +976,29 @@ void FUN_00348d40(CPhysical* self) {
     }
 
     if (doSubStep) {
-        ((VVoidFn)((void**)self->m_vtable)[0x64 / 4])(self);
-        ((VVoidFn)((void**)self->m_vtable)[0x68 / 4])(self);
-        u64 cf = PhysEntFlags(self);
-        *(u64*)((u8*)self + 0x48) = cf & ~0x200ULL;
-        *(u64*)((u8*)self + 0xE8) = (*(u64*)((u8*)self + 0xE8) & 0xFFFFAFFFFFFFFFFFULL) | 0x800000000000ULL;
+        ApplyMoveSpeed();
+        ApplyTurnSpeed();
+        u64 cf = m_nFlags;
+        m_nFlags = cf & ~0x200ULL;
+        m_nPhysicalFlags = (m_nPhysicalFlags & ~((1ULL << 44) | (1ULL << 46))) | (1ULL << 47);
         u64 savedFlag9 = (cf >> 9) & 1;
-        OrthonormalizeMatrix(&self->m_matrix);
-        if (FUN_0034a220(self) != 0) {
-            *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x200ULL) | (savedFlag9 << 9);
-            *(u64*)((u8*)self + 0xE8) &= ~0x800000000000ULL;
-            self->m_matrix = savedMat;
-            SyncRwMatrix(self);
-            FUN_003562c0(self, &savedVel);
-            if ((PhysEntFlags(self) & 0xE) == 4 && (*(u64*)((u8*)self + 0x260) & 0x10000000000ULL) != 0) {
-                self->m_fElasticity *= D_004887C0;
+        OrthonormalizeMatrix(&m_matrix);
+        if (FUN_0034a220(this) != 0) {
+            m_nFlags = (m_nFlags & ~0x200ULL) | (savedFlag9 << 9);
+            m_nPhysicalFlags &= ~(1ULL << 47);
+            m_matrix = savedMat;
+            SyncRwMatrix(this);
+            SetFrictionMoveSpeed(savedVel);
+            if (IsVehicle() && (static_cast<CVehicle*>(this)->m_nFlags260 & (1ULL << 40)) != 0) {
+                m_fElasticity *= D_004887C0;
             }
             goto L_substep_loop;
         }
-        u64 cf2 = PhysEntFlags(self);
-        *(u64*)((u8*)self + 0xE8) &= ~0x800000000000ULL;
-        *(u64*)((u8*)self + 0x48) = (cf2 & ~0x200ULL) | (savedFlag9 << 9);
-        if ((cf2 & 0xE) == 4) {
-            *(u64*)((u8*)self + 0x268) |= 0x10ULL;
+        u64 cf2 = m_nFlags;
+        m_nPhysicalFlags &= ~(1ULL << 47);
+        m_nFlags = (cf2 & ~0x200ULL) | (savedFlag9 << 9);
+        if (IsVehicle()) {
+            static_cast<CVehicle*>(this)->m_bVehicleColProcessed = true;
         }
         goto L_done_success;
     }
@@ -1012,83 +1007,88 @@ L_substep_loop:
     if (steps >= 2) {
         for (u32 step = 1; step < steps; step++) {
             D_004CD110 = (f32)step * stepDt;
-            ((VVoidFn)((void**)self->m_vtable)[0x64 / 4])(self);
-            ((VVoidFn)((void**)self->m_vtable)[0x68 / 4])(self);
-            s32 hit = FUN_0034a220(self);
+            ApplyMoveSpeed();
+            ApplyTurnSpeed();
+            s32 hit = FUN_0034a220(this);
             D_004CD110 = savedDt;
             if (hit != 0) {
-                if ((PhysEntFlags(self) & 0xE) == 6 && vel[2] == 0.0f &&
-                    (((*(s64*)((u8*)self + 0x1C8) << 31) >> 32) & 1) == 0 &&
-                    (*(u32*)((u8*)self + 0x1C8) & 1) != 0) {
-                    savedMat.pos.z = self->m_matrix.pos.z;
+                if (IsPed() && vel.z == 0.0f &&
+                    (static_cast<CPed*>(this)->m_nPedFlags0 & 2ULL) == 0 &&
+                    (static_cast<CPed*>(this)->m_nPedFlags0 & 1ULL) != 0) {
+                    savedMat.pos.z = m_matrix.pos.z;
                 }
-                self->m_matrix = savedMat;
-                SyncRwMatrix(self);
-                self->m_fElasticity = savedElasticity;
+                m_matrix = savedMat;
+                SyncRwMatrix(this);
+                m_fElasticity = savedElasticity;
                 return;
             }
-            if ((PhysEntFlags(self) & 0xE) == 6 && vel[2] == 0.0f &&
-                (((*(s64*)((u8*)self + 0x1C8) << 31) >> 32) & 1) == 0 &&
-                (*(u32*)((u8*)self + 0x1C8) & 1) != 0) {
-                savedMat.pos.z = self->m_matrix.pos.z;
+            if (IsPed() && vel.z == 0.0f &&
+                (static_cast<CPed*>(this)->m_nPedFlags0 & 2ULL) == 0 &&
+                (static_cast<CPed*>(this)->m_nPedFlags0 & 1ULL) != 0) {
+                savedMat.pos.z = m_matrix.pos.z;
             }
-            self->m_matrix = savedMat;
-            SyncRwMatrix(self);
-            if ((PhysEntFlags(self) & 0xE) == 4) {
-                f32* p = (f32*)self;
-                f32 v354 = p[0xD5];
-                if (v354 == 0.0f || *(u32*)&p[0xD5] == 9) {
-                    for (u32 i = 0; i < 4; i++) p[0x19C + i] = 1.0f;
-                } else if (*(u32*)&p[0xD5] == 6 || *(u32*)&p[0xD5] == 8) {
-                    for (u32 i = 0; i < 4; i++) p[0x150 + i] = 1.0f;
+            m_matrix = savedMat;
+            SyncRwMatrix(this);
+            if (IsVehicle()) {
+                s32 vehType = static_cast<CVehicle*>(this)->m_vehType;
+                if (vehType == 0 || vehType == 9) {
+                    CAutomobile* automobile = static_cast<CAutomobile*>(this);
+                    for (u32 i = 0; i < 4; i++) {
+                        automobile->m_aWheelSuspHeights[i] = 1.0f;
+                    }
+                } else if (vehType == 6 || vehType == 8) {
+                    CBike* bike = static_cast<CBike*>(this);
+                    for (u32 i = 0; i < 4; i++) {
+                        bike->m_afWheelSuspHeights[i] = 1.0f;
+                    }
                 }
             }
         }
     }
 
-    ((VVoidFn)((void**)self->m_vtable)[0x64 / 4])(self);
-    ((VVoidFn)((void**)self->m_vtable)[0x68 / 4])(self);
-    *(u64*)((u8*)self + 0xE8) &= 0xFFFFAFFFFFFFFFFFULL;
-    OrthonormalizeMatrix(&self->m_matrix);
+    ApplyMoveSpeed();
+    ApplyTurnSpeed();
+    m_nPhysicalFlags &= ~((1ULL << 44) | (1ULL << 46));
+    OrthonormalizeMatrix(&m_matrix);
 
     {
         bool checkCol = true;
-        if (vel[0] == 0.0f && vel[1] == 0.0f && vel[2] == 0.0f &&
-            self->m_vecMoveSpeed.x == 0.0f && self->m_vecMoveSpeed.y == 0.0f && self->m_vecMoveSpeed.z == 0.0f) {
-            u64 curF = PhysEntFlags(self);
-            if (((((s64)(curF << 28)) >> 32) & 0x1F) != 0) {
-                if ((curF & 0xE) == 4 && (*(u64*)((u8*)self + 0x268) & 0x2000ULL) != 0) {
+        if (vel.x == 0.0f && vel.y == 0.0f && vel.z == 0.0f &&
+            m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f) {
+            if (m_nEntityStatus != STATUS_PLAYER) {
+                if (IsVehicle() && static_cast<CVehicle*>(this)->m_bRestingOnPhysical) {
                     checkCol = true;
-                } else if ((curF & 0xE) != 6 || FUN_0020c310(self) == 0) {
+                } else if (!IsPed() || FUN_0020c310(this) == 0) {
                     checkCol = false;
                 }
             }
         }
         if (checkCol) {
-            if ((PhysEntFlags(self) & 0xE) == 4) {
-                *(u64*)((u8*)self + 0x268) |= 0x10ULL;
+            if (IsVehicle()) {
+                static_cast<CVehicle*>(this)->m_bVehicleColProcessed = true;
             }
-            if (FUN_0034a220(self) != 0) {
-                self->m_matrix = savedMat;
-                SyncRwMatrix(self);
-                self->m_fElasticity = savedElasticity;
+            if (FUN_0034a220(this) != 0) {
+                m_matrix = savedMat;
+                SyncRwMatrix(this);
+                m_fElasticity = savedElasticity;
                 return;
             }
         }
     }
 
 L_done_success:
-    *(u64*)((u8*)self + 0xE8) &= 0xFFFFE7FFFFFFFFFFULL;
-    *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
-    self->m_fElasticity = savedElasticity;
+    m_nPhysicalFlags &= ~((1ULL << 43) | (1ULL << 44));
+    m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
+    m_fElasticity = savedElasticity;
     {
-        f32 dx = self->m_matrix.pos.x - savedMat.pos.x;
-        f32 dy = self->m_matrix.pos.y - savedMat.pos.y;
-        f32 dz = self->m_matrix.pos.z - savedMat.pos.z;
-        self->m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
+        f32 dx = m_matrix.pos.x - savedMat.pos.x;
+        f32 dy = m_matrix.pos.y - savedMat.pos.y;
+        f32 dz = m_matrix.pos.z - savedMat.pos.z;
+        m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
     }
-    self->RemoveAndAdd();
+    RemoveAndAdd();
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
 #endif

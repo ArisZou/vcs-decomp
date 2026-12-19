@@ -117,6 +117,7 @@ public:
     void ApplyFrictionMoveForce(f32 jx, f32 jy, f32 jz) __asm__("FUN_00348790");
     void ApplyFrictionTurnForce(f32 jx, f32 jy, f32 jz, f32 px, f32 py, f32 pz) __asm__("FUN_00348808");
     void ProcessControl() __asm__("FUN_00348988");
+    void ProcessShift() __asm__("FUN_00348d40");
     s32 ProcessBuoyancy() __asm__("FUN_003563d0");
     void AddCollisionRecord(CEntity* ent) __asm__("FUN_0034a930");
     bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
