@@ -31,10 +31,9 @@ struct CPad {
     union {
         u8 pad00[0x92];           // 0x00..0x91
         struct {
-            s16 m_nUnk00;            // 0x00..0x01
-            CControllerState NewState; // 0x02..0x31
-            CControllerState OldState; // 0x32..0x61
-            u8 pad62[0x92 - 0x62];     // 0x62..0x91
+            CControllerState NewState; // 0x00..0x2F
+            CControllerState OldState; // 0x30..0x5F
+            u8 pad60[0x92 - 0x60];     // 0x60..0x91
         };
     };
     s16 Mode;                     // 0x92

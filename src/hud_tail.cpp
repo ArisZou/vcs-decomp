@@ -1,9 +1,35 @@
 #include "common.h"
+#include "CPad.h"
+
+struct DpParts {
+    u32 cls;
+    s32 sign;
+    s32 exp;
+    u32 pad;
+    u64 mantissa;
+};
+
+struct EhContext {
+    u32 m_nUnk00;
+    u32 m_pUnk04;
+    u32 m_nUnk08;
+    u32 m_nUnk0C;
+    u32 m_nUnk10;
+    u32 m_nUnk14;
+};
+
+struct EhContextStatic {
+    u32 m_nUnk00;
+    u32 m_pUnk04;
+    u32 m_nUnk08;
+    u32 m_nUnk0C;
+};
 
 extern "C" {
 void* FUN_0010a980(void*, s32);
 void  FUN_004604f0(void) __attribute__((noreturn));
 void  FUN_00444870(void*, void*);
+void* FUN_00444910(void*, void*, void*);
 s32   FUN_00445020(void*, void*);
 void  FUN_0019a058(void*, const char*);
 void  FUN_0010a520(void*, s32);
@@ -11,8 +37,8 @@ void  FUN_0019a318(void*, s32);
 s32   FUN_00410ab0(void*);
 u8*   FUN_0042baa8(void*, s32);
 s64   FUN_00443958(float);
-void  FUN_00444740(void*);
-void  FUN_00445400(void*);
+u64   FUN_00444740(void*);
+f32   FUN_00445400(void*);
 void  FUN_00445510(float*, void*);
 s32   FUN_0045d41c(void*, void*);
 void* FUN_002bd208(s32);
@@ -20,6 +46,7 @@ void  FUN_0045cfb8(void*, s32, s32);
 s32   FUN_0043f308(void*);
 s32   FUN_0043f3f0(void*);
 void  FUN_0043fcb8(u8*);
+void  FUN_0043fc50(void*);
 s32   FUN_0043fe58(u8*);
 s32   FUN_004423b0(void*);
 s32   FUN_004427d8(void*);
@@ -28,23 +55,31 @@ void  FUN_004431d8(void);
 s64   FUN_00443918(float);
 u64   FUN_00443bc8(u64, u64);
 void  FUN_00445378(u32, u32, u32, u64);
-void  FUN_004455d0(u32, u32, u32, u32);
+f32   FUN_004453a8(u64);
+f32   FUN_004455d0(u32, u32, u32, u32);
 void  FUN_00445600(float);
+u64   FUN_00444b50(u64, u64);
+u64   FUN_00444ba8(u64, u64);
+void* FUN_004456c0(void);
 u8*   FUN_00446608(u8*, u32*);
 extern void (**D_0048A9D0)(void);
 extern s32  D_00718E98;
-extern u8   D_00718E88[];
+extern u8 D_00718E88[];
 extern u32  D_00718EA0;
+void FUN_00411d88(void*);
 void* FUN_0019a088(void*, s32, const char*);
 void  FUN_002fa8c8(void*);
 void  FUN_00473e30(void);
 void  FUN_00470cf8(void);
+void  FUN_00470fa8(void);
+s32   FUN_002af330(void*);
 void  FUN_0031ca18(void*, s32, s32);
 s32 FUN_0043f330(void*);
 s32 FUN_0043f358(void*);
 s32 FUN_0043f380(void*);
 s32 FUN_0043f3a8(void*);
 void FUN_00440ac8(s32, s32);
+void FUN_00440af8(void*, s32);
 void FUN_00440dd0(u8*);
 s32 FUN_00442ec8(void*);
 s32 FUN_00442f10(void);
@@ -79,6 +114,8 @@ extern u8   D_00718E50;
 extern u32  D_0072A65C;
 extern u32  D_0048FCB0;
 extern u8*  D_0048F374;
+extern void* D_0048F3D0;
+void FUN_00440090(void*);
 }
 
 #ifdef NON_MATCHING
@@ -149,7 +186,20 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043f988);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fb88);
 
+#ifdef NON_MATCHING
+void FUN_0043fc50(void* param_1) {
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af330(D_0048F3D0) == 1) {
+        FUN_00411d88(param_1);
+        FUN_004405b0((s32)(u32)param_1);
+        FUN_00440090(param_1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fc50);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_0043fcb8(u8* param_1) {
@@ -183,7 +233,8 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043feb8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ff50);
 
-extern "C" void FUN_00440090(void) {
+extern "C" void FUN_00440090(void* param_1) {
+    (void)param_1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440098);
@@ -216,7 +267,21 @@ void FUN_00440ac8(s32 param_1, s32 param_2) {
     }
 }
 
+#ifdef NON_MATCHING
+void FUN_00440af8(void* param_1, s32 param_2) {
+    (void)param_1;
+    CPad* pad = CPad::GetPad(0);
+    s32 bCircleJustPressed = 0;
+    if (pad->NewState.Circle != 0) {
+        bCircleJustPressed = (pad->OldState.Circle == 0);
+    }
+    if ((bCircleJustPressed != 0 || param_2 != 0) && D_0048FCB0 == 0) {
+        FUN_00473e30();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440af8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440b60);
 
@@ -424,7 +489,19 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
 
+#ifdef NON_MATCHING
+u64 FUN_00443bc8(u64 a, u64 b) {
+    u32 aLo = (u32)a;
+    u32 aHi = (u32)(a >> 32);
+    u32 bLo = (u32)b;
+    u32 bHi = (u32)(b >> 32);
+    u64 lo = (u64)aLo * (u64)bLo;
+    s64 hi = (s32)(lo >> 32) + (s64)(s32)aLo * (s32)bHi + (s64)(s32)aHi * (s32)bLo;
+    return ((u64)hi << 32) | (u32)lo;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443bc8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443C28);
 
@@ -444,9 +521,34 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444908);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444910);
 
+#ifdef NON_MATCHING
+u64 FUN_00444b50(u64 a, u64 b) {
+    DpParts pa;
+    DpParts pb;
+    DpParts pr;
+    FUN_00444870(&a, &pa);
+    FUN_00444870(&b, &pb);
+    void* r = FUN_00444910(&pa, &pb, &pr);
+    return FUN_00444740(r);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444b50);
+#endif
 
+#ifdef NON_MATCHING
+u64 FUN_00444ba8(u64 a, u64 b) {
+    DpParts pa;
+    DpParts pb;
+    DpParts pr;
+    FUN_00444870(&a, &pa);
+    FUN_00444870(&b, &pb);
+    pb.sign ^= 1;
+    void* r = FUN_00444910(&pa, &pb, &pr);
+    return FUN_00444740(r);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444ba8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444c10);
 
@@ -455,14 +557,6 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444eb8);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_0044501C);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445020);
-
-struct DpParts {
-    u32 cls;
-    s32 sign;
-    s32 exp;
-    u32 pad;
-    u64 mantissa;
-};
 
 #ifdef NON_MATCHING
 s32 FUN_00445138(u64 a, u64 b) {
@@ -496,7 +590,19 @@ void FUN_00445378(u32 a, u32 b, u32 c, u64 d) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+f32 FUN_004453a8(u64 a) {
+    DpParts pa;
+    FUN_00444870(&a, &pa);
+    u32 mant = (u32)(pa.mantissa >> 30);
+    if ((pa.mantissa & 0x3FFFFFFF) != 0) {
+        mant |= 1;
+    }
+    return FUN_004455d0(pa.cls, pa.sign, pa.exp, mant);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004453a8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445400);
 
@@ -507,13 +613,13 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004455A0);
 struct UnkPackF {
     u32 a, b, c, d;
 };
-void FUN_004455d0(u32 a, u32 b, u32 c, u32 d) {
+f32 FUN_004455d0(u32 a, u32 b, u32 c, u32 d) {
     UnkPackF s;
     s.a = a;
     s.b = b;
     s.c = c;
     s.d = d;
-    FUN_00445400(&s);
+    return FUN_00445400(&s);
 }
 __asm__(".balign 8\n");
 
@@ -559,7 +665,19 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445688);
 extern "C" void func_004456B8(void) {
 }
 
+#ifdef NON_MATCHING
+void* FUN_004456c0(void) {
+    EhContext* ctx = (EhContext*)FUN_002bd208(sizeof(EhContext));
+    if (ctx == 0) {
+        FUN_00445660();
+    }
+    FUN_0045cfb8(ctx, 0, sizeof(EhContext));
+    ctx->m_pUnk04 = (u32)&ctx->m_nUnk10;
+    return ctx;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004456c0);
+#endif
 
 void FUN_00445718(void) {
     D_0048A9D8();
@@ -576,7 +694,19 @@ void FUN_00445768(void) {
     p();
 }
 
+#ifdef NON_MATCHING
+void* FUN_00445790(void) {
+    if (D_00718E98 == 0) {
+        D_00718E98 = 1;
+        FUN_0045cfb8(D_00718E88, 0, sizeof(EhContextStatic));
+        EhContextStatic* ctx = (EhContextStatic*)D_00718E88;
+        ctx->m_pUnk04 = (u32)&D_00718EA0;
+    }
+    return D_00718E88;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445790);
+#endif
 
 s32 FUN_004457f8(void) {
     return (s32)D_0048A9D8() + 4;
