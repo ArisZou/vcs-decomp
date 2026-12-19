@@ -350,13 +350,13 @@ extern "C" {
     s32 FUN_00425058(CGarage* garage, CStoredCar* cars);
     void CGarage_TidyUpGarage(CGarage* garage) __asm__("FUN_004250f8");
     void CGarage_TidyUpGarageClose(CGarage* garage) __asm__("FUN_00425268");
-    void FUN_004254e0(CGarage* garage);
-    void FUN_00425578(CGarage* garage, void* veh);
+    void CGarage_PlayerArrestedOrDied(CGarage* garage) __asm__("FUN_004254e0");
+    void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) __asm__("FUN_00425578");
     s32 FUN_004256f8(CGarage* garage, const CVector& pos);
     s32 FUN_004257c8(f32 margin, CGarage* garage, const CVector& pos);
     s32 FUN_004258a8(CGarage* garage);
-    void FUN_004258c0(CStoredCar* out, void* veh);
-    void* FUN_00425b68(CStoredCar* car);
+    void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) __asm__("FUN_004258c0");
+    CVehicle* CStoredCar_RestoreCar(CStoredCar* car) __asm__("FUN_00425b68");
 }
 
 
@@ -706,7 +706,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
                     }
                 }
 
-                FUN_00425578(garage, FindPlayerVehicle());
+                CGarage_CenterCarInGarage(garage, FindPlayerVehicle());
             }
 
             if (!bTakeMoney) {
@@ -2276,7 +2276,7 @@ void CGarage_StoreAndRemoveCarsForThisHideout(CGarage* garage, CStoredCar* cars,
                     s32 limit = (maxCars < 4) ? maxCars : 4;
                     if (count < limit && !CGarage_EntityHasASphereWayOutsideGarage(1.0f, garage, pVehicle)) {
                         if (pVehicle->m_nEntityStatus != STATUS_WRECKED) {
-                            FUN_004258c0(&cars[count++], pVehicle);
+                            CStoredCar_StoreCar(&cars[count++], pVehicle);
                         }
                     }
                     D_004E4910_Players[D_004CD128].CancelPlayerEnteringCars(pVehicle);
@@ -2299,7 +2299,7 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00424e18);
 s32 FUN_00425058(CGarage* garage, CStoredCar* cars) {
     for (s32 i = 0; i < 4; i++) {
         if (cars[i].m_nModelIndex != 0) {
-            void* veh = FUN_00425b68(&cars[i]);
+            CVehicle* veh = CStoredCar_RestoreCar(&cars[i]);
             if (veh != NULL) {
                 FUN_0018f8f8(veh);
                 cars[i].m_nModelIndex = 0;
@@ -2376,55 +2376,55 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00425268);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004254e0(CGarage* garage) {
+void CGarage_PlayerArrestedOrDied(CGarage* garage) {
     switch (garage->m_eGarageType) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 11:
+    case GARAGE_BOMBSHOP1:
+    case GARAGE_BOMBSHOP2:
+    case GARAGE_BOMBSHOP3:
+    case GARAGE_RESPRAY:
+    case GARAGE_FORCARTOCOMEOUTOF:
         switch (garage->m_eGarageState) {
-        case 0:
-        case 2:
-        case 3:
-            garage->m_eGarageState = 3;
+        case GS_FULLYCLOSED:
+        case GS_CLOSING:
+        case GS_OPENING:
+            garage->m_eGarageState = GS_OPENING;
             break;
-        case 1:
+        case GS_OPENED:
             break;
         }
         break;
-    case 1:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
+    case GARAGE_MISSION:
+    case GARAGE_COLLECTORSITEMS:
+    case GARAGE_COLLECTSPECIFICCARS:
+    case GARAGE_COLLECTCARS_1:
+    case GARAGE_COLLECTCARS_2:
+    case GARAGE_COLLECTCARS_3:
+    case GARAGE_CRATE_GARAGE:
+    case GARAGE_CRUSHER:
+    case GARAGE_MISSION_KEEPCAR:
+    case GARAGE_FOR_SCRIPT_TO_OPEN:
+    case GARAGE_HIDEOUT_ONE:
+    case GARAGE_HIDEOUT_TWO:
+    case GARAGE_HIDEOUT_THREE:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
+    case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
+    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
+    case GARAGE_COLLECTCARS_4:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_FOR_CAR:
+    case GARAGE_HIDEOUT_FOUR:
+    case GARAGE_HIDEOUT_FIVE:
+    case GARAGE_HIDEOUT_SIX:
+    case GARAGE_HIDEOUT_SEVEN:
+    case GARAGE_HIDEOUT_EIGHT:
+    case GARAGE_HIDEOUT_NINE:
+    case GARAGE_HIDEOUT_TEN:
         switch (garage->m_eGarageState) {
-        case 0:
+        case GS_FULLYCLOSED:
             break;
-        case 1:
-        case 2:
-        case 3:
-            garage->m_eGarageState = 2;
+        case GS_OPENED:
+        case GS_CLOSING:
+        case GS_OPENING:
+            garage->m_eGarageState = GS_CLOSING;
             break;
         }
         break;
@@ -2435,32 +2435,31 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_004254e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00425578(CGarage* garage, void* veh) {
+void CGarage_CenterCarInGarage(CGarage* garage, CVehicle* pVehicle) {
     if (CGarage_IsAnyOtherCarTouchingGarage(garage, FindPlayerVehicle())) {
         return;
     }
     if (CGarage_IsAnyOtherPedTouchingGarage(garage, FindPlayerPed())) {
         return;
     }
-    u8* v = (u8*)veh;
-    f32 x = *(f32*)(v + 0x30);
-    f32 y = *(f32*)(v + 0x34);
-    f32 cx = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
-    f32 cy = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
-    f32 z = *(f32*)(v + 0x38);
-    f32 dx = cx - x;
-    f32 dy = cy - y;
+    f32 posX = pVehicle->m_matrix.pos.x;
+    f32 posY = pVehicle->m_matrix.pos.y;
+    f32 posZ = pVehicle->m_matrix.pos.z;
+    f32 centerX = (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+    f32 centerY = (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+    f32 dx = centerX - posX;
+    f32 dy = centerY - posY;
     f32 dist = SqrtF(dx * dx + dy * dy);
     if (dist < 0.4f) {
-        *(f32*)(v + 0x30) = cx;
-        *(f32*)(v + 0x34) = cy;
+        pVehicle->m_matrix.pos.x = centerX;
+        pVehicle->m_matrix.pos.y = centerY;
     } else {
         f32 scale = 0.4f / dist;
-        *(f32*)(v + 0x34) += dy * scale;
-        *(f32*)(v + 0x30) = x + dx * scale;
+        pVehicle->m_matrix.pos.y += dy * scale;
+        pVehicle->m_matrix.pos.x = posX + dx * scale;
     }
-    if (!CGarage_IsEntityEntirelyInside3D(0.3f, garage, static_cast<CEntity*>(veh))) {
-        FUN_00472688(x, y, z, veh);
+    if (!CGarage_IsEntityEntirelyInside3D(0.3f, garage, pVehicle)) {
+        FUN_00472688(posX, posY, posZ, pVehicle);
     }
 }
 
@@ -2522,53 +2521,53 @@ s32 FUN_004258a8(CGarage* garage) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_004258c0(CStoredCar* out, void* veh) {
-    u8* v = (u8*)veh;
-    out->m_nModelIndex = *(s16*)(v + 0x56);
-    out->m_fPosX = *(f32*)(v + 0x30);
-    out->m_fPosY = *(f32*)(v + 0x34);
-    out->m_fPosZ = *(f32*)(v + 0x38);
-    out->m_fForwardX = *(f32*)(v + 0x10);
-    out->m_fForwardY = *(f32*)(v + 0x14);
-    out->m_fForwardZ = *(f32*)(v + 0x18);
-    out->m_nPrimaryColor = *(u8*)(v + 0x224);
-    out->m_nSecondaryColor = *(u8*)(v + 0x225);
-    out->m_nTertiaryColor = *(u8*)(v + 0x226);
-    out->m_nQuaternaryColor = *(u8*)(v + 0x227);
-    out->m_nExtraColors[0] = *(u8*)(v + 0x228);
-    out->m_nExtraColors[1] = *(u8*)(v + 0x229);
-    out->m_nExtraColors[2] = *(u8*)(v + 0x22A);
-    out->m_nExtraColors[3] = *(u8*)(v + 0x22B);
-    out->m_nRadioStation = *(u8*)(v + 0x2BA);
-    out->m_nVariationA = *(u8*)(v + 0x22C);
-    out->m_nVariationB = *(u8*)(v + 0x22D);
+void CStoredCar_StoreCar(CStoredCar* out, CVehicle* pVehicle) {
+    out->m_nModelIndex = pVehicle->m_nModelIndex;
+    out->m_fPosX = pVehicle->m_matrix.pos.x;
+    out->m_fPosY = pVehicle->m_matrix.pos.y;
+    out->m_fPosZ = pVehicle->m_matrix.pos.z;
+    out->m_fForwardX = pVehicle->m_matrix.up.x;
+    out->m_fForwardY = pVehicle->m_matrix.up.y;
+    out->m_fForwardZ = pVehicle->m_matrix.up.z;
+    out->m_nPrimaryColor = pVehicle->m_aColIndices1[0];
+    out->m_nSecondaryColor = pVehicle->m_aColIndices1[1];
+    out->m_nTertiaryColor = pVehicle->m_aColIndices1[2];
+    out->m_nQuaternaryColor = pVehicle->m_aColIndices1[3];
+    out->m_nExtraColors[0] = pVehicle->m_aColIndices2[0];
+    out->m_nExtraColors[1] = pVehicle->m_aColIndices2[1];
+    out->m_nExtraColors[2] = pVehicle->m_aColIndices2[2];
+    out->m_nExtraColors[3] = pVehicle->m_aColIndices2[3];
+    out->m_nRadioStation = pVehicle->m_nRadioStation;
+    out->m_nVariationA = pVehicle->m_nVariationA;
+    out->m_nVariationB = pVehicle->m_nVariationB;
     out->m_fTractionMultiplier = 1.0f;
     out->m_nFlags = 0;
 
-    if (*(u64*)(v + 0x268) & 0x10000ULL) out->m_nFlags |= 0x8000;
-    if (*(u64*)(v + 0x48) & 0x4000000ULL) out->m_nFlags |= 1;
-    if (*(u64*)(v + 0x48) & 0x8000000ULL) out->m_nFlags |= 2;
-    if (*(u64*)(v + 0x48) & 0x40000ULL) out->m_nFlags |= 4;
-    if (*(u64*)(v + 0x48) & 0x10000000ULL) out->m_nFlags |= 8;
-    if (*(u64*)(v + 0x48) & 0x20000000ULL) out->m_nFlags |= 0x10;
-    if (*(u64*)(v + 0x268) & 0x800ULL) out->m_nFlags |= 0x20;
-    if (*(u64*)(v + 0x260) & 0x100000000000000ULL) out->m_nFlags |= 0x40;
-    if (*(u64*)(v + 0xE8) & 0x100000000ULL) out->m_nFlags |= 0x80;
+    if (pVehicle->m_nFlags268 & 0x10000ULL) out->m_nFlags |= 0x8000;
+    if (pVehicle->m_bBulletProof) out->m_nFlags |= 1;
+    if (pVehicle->m_bFireProof) out->m_nFlags |= 2;
+    if (pVehicle->m_bExplosionProof) out->m_nFlags |= 4;
+    if (pVehicle->m_bCollisionProof) out->m_nFlags |= 8;
+    if (pVehicle->m_bMeleeProof) out->m_nFlags |= 0x10;
+    if (pVehicle->m_bTyresDontBurst) out->m_nFlags |= 0x20;
+    if (pVehicle->m_bTakeLessDamage) out->m_nFlags |= 0x40;
+    if (pVehicle->m_bIsHeavy) out->m_nFlags |= 0x80;
 
-    s32 vt = *(s32*)(v + 0x354);
-    if (vt == 0 || vt == 9) {
-        if (*(u64*)(v + 0x268) & 1ULL) out->m_nFlags |= 0x100;
-        if (*(u64*)(v + 0x708) & 0x400000000000ULL) out->m_nFlags |= 0x200;
-        u64 bombBits = (*(u64*)(v + 0x708) >> 0x28) & 7ULL;
-        if (bombBits != 0) out->m_nFlags |= (s32)bombBits << 10;
-        out->m_fTractionMultiplier = *(f32*)(v + 0x744);
-    } else if (vt == 6 || vt == 8) {
-        if (*(u64*)(v + 0x268) & 1ULL) out->m_nFlags |= 0x100;
-        out->m_fTractionMultiplier = *(f32*)(v + 0x5D4);
+    s32 vehType = pVehicle->m_vehType;
+    if (vehType == 0 || vehType == 9) {
+        CAutomobile* pAutomobile = static_cast<CAutomobile*>(pVehicle);
+        if (pVehicle->m_bFixedColour) out->m_nFlags |= 0x100;
+        if (pAutomobile->m_bNotDamagedUpsideDown) out->m_nFlags |= 0x200;
+        if (pAutomobile->m_nBombType != 0) out->m_nFlags |= (s32)pAutomobile->m_nBombType << 10;
+        out->m_fTractionMultiplier = pAutomobile->m_fTraction;
+    } else if (vehType == 6 || vehType == 8) {
+        CBike* pBike = static_cast<CBike*>(pVehicle);
+        if (pVehicle->m_bFixedColour) out->m_nFlags |= 0x100;
+        out->m_fTractionMultiplier = pBike->m_fTraction;
     }
 }
 
-void* FUN_00425b68(CStoredCar* car) {
+CVehicle* CStoredCar_RestoreCar(CStoredCar* car) {
     FUN_003cb900(car->m_nModelIndex, 4, D_004C8008);
     s32 createdBy = (car->m_nFlags & 0x8000) ? 2 : 1;
     if (!FUN_003cba78(car->m_nModelIndex)) {
@@ -2576,88 +2575,89 @@ void* FUN_00425b68(CStoredCar* car) {
     }
     D_00489250[6] = car->m_nVariationA;
     D_00489250[7] = car->m_nVariationB;
-    void* veh;
+    CVehicle* pVehicle;
     if (FUN_001a8100(car->m_nModelIndex)) {
-        veh = FUN_00335298(FUN_003e68e0(0x6C0), car->m_nModelIndex, createdBy);
-        *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+        pVehicle = static_cast<CVehicle*>(FUN_00335298(FUN_003e68e0(0x6C0), car->m_nModelIndex, createdBy));
+        static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a7d68(car->m_nModelIndex)) {
-        veh = FUN_0019c200(FUN_003e68e0(0x4A0), car->m_nModelIndex, createdBy);
+        pVehicle = static_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7e08(car->m_nModelIndex)) {
-        veh = FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1);
+        pVehicle = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1));
     } else if (FUN_001a7fd0(car->m_nModelIndex)) {
-        veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), car->m_nModelIndex, createdBy);
-        *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+        pVehicle = static_cast<CVehicle*>(FUN_0024ebc8(FUN_003e68e0(0x6F0), car->m_nModelIndex, createdBy));
+        static_cast<CBike*>(pVehicle)->BikeFlags64() |= 0x200000000ULL;
     } else if (FUN_001a8068(car->m_nModelIndex)) {
-        veh = FUN_00401b58(FUN_003e68e0(0x860), car->m_nModelIndex, createdBy);
+        pVehicle = static_cast<CVehicle*>(FUN_00401b58(FUN_003e68e0(0x860), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7ea0(car->m_nModelIndex)) {
-        veh = FUN_002e62e8(FUN_003e68e0(0x8C0), car->m_nModelIndex, createdBy);
+        pVehicle = static_cast<CVehicle*>(FUN_002e62e8(FUN_003e68e0(0x8C0), car->m_nModelIndex, createdBy));
     } else if (FUN_001a7f38(car->m_nModelIndex)) {
-        veh = FUN_003f4c68(FUN_003e68e0(0x8B0), car->m_nModelIndex, createdBy);
+        pVehicle = static_cast<CVehicle*>(FUN_003f4c68(FUN_003e68e0(0x8B0), car->m_nModelIndex, createdBy));
     } else {
-        veh = FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1);
+        pVehicle = static_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), car->m_nModelIndex, createdBy, 1));
     }
 
-    u8* v = (u8*)veh;
-    *(u64*)(v + 0x48) = (*(u64*)(v + 0x48) & ~0x1F0ULL) | 0x40ULL;
-    *(f32*)(v + 0x30) = car->m_fPosX;
-    *(f32*)(v + 0x34) = car->m_fPosY;
-    *(f32*)(v + 0x38) = car->m_fPosZ;
-    *(f32*)(v + 0x10) = car->m_fForwardX;
-    *(f32*)(v + 0x14) = car->m_fForwardY;
-    *(f32*)(v + 0x18) = car->m_fForwardZ;
-    *(f32*)(v + 0x00) = car->m_fForwardY;
-    *(f32*)(v + 0x04) = -car->m_fForwardX;
-    *(f32*)(v + 0x08) = 0.0f;
-    *(f32*)(v + 0x20) = 0.0f;
-    *(f32*)(v + 0x24) = 0.0f;
-    *(f32*)(v + 0x28) = 1.0f;
-    FUN_003f3918(veh, 0);
+    pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x40ULL;
+    pVehicle->m_matrix.pos.x = car->m_fPosX;
+    pVehicle->m_matrix.pos.y = car->m_fPosY;
+    pVehicle->m_matrix.pos.z = car->m_fPosZ;
+    pVehicle->m_matrix.up.x = car->m_fForwardX;
+    pVehicle->m_matrix.up.y = car->m_fForwardY;
+    pVehicle->m_matrix.up.z = car->m_fForwardZ;
+    pVehicle->m_matrix.right.x = car->m_fForwardY;
+    pVehicle->m_matrix.right.y = -car->m_fForwardX;
+    pVehicle->m_matrix.right.z = 0.0f;
+    pVehicle->m_matrix.at.x = 0.0f;
+    pVehicle->m_matrix.at.y = 0.0f;
+    pVehicle->m_matrix.at.z = 1.0f;
+    pVehicle->SetDriver(NULL);
 
-    *(u8*)(v + 0x224) = car->m_nPrimaryColor;
-    *(u8*)(v + 0x225) = car->m_nSecondaryColor;
-    *(u8*)(v + 0x226) = car->m_nTertiaryColor;
-    *(u8*)(v + 0x227) = car->m_nQuaternaryColor;
-    *(u8*)(v + 0x228) = car->m_nExtraColors[0];
-    *(u8*)(v + 0x229) = car->m_nExtraColors[1];
-    *(u8*)(v + 0x22A) = car->m_nExtraColors[2];
-    *(u8*)(v + 0x22B) = car->m_nExtraColors[3];
-    *(u8*)(v + 0x2BA) = car->m_nRadioStation;
-    *(u32*)(v + 0x2A0) = 1;
-    *(u64*)(v + 0x260) = (*(u64*)(v + 0x260) & ~0x800000000000ULL) | 0x400000000000000ULL;
+    pVehicle->m_aColIndices1[0] = car->m_nPrimaryColor;
+    pVehicle->m_aColIndices1[1] = car->m_nSecondaryColor;
+    pVehicle->m_aColIndices1[2] = car->m_nTertiaryColor;
+    pVehicle->m_aColIndices1[3] = car->m_nQuaternaryColor;
+    pVehicle->m_aColIndices2[0] = car->m_nExtraColors[0];
+    pVehicle->m_aColIndices2[1] = car->m_nExtraColors[1];
+    pVehicle->m_aColIndices2[2] = car->m_nExtraColors[2];
+    pVehicle->m_aColIndices2[3] = car->m_nExtraColors[3];
+    pVehicle->m_nRadioStation = car->m_nRadioStation;
+    pVehicle->m_nDoorLock = 1;
+    pVehicle->m_nFlags260 = (pVehicle->m_nFlags260 & ~0x800000000000ULL) | 0x400000000000000ULL;
 
-    if (car->m_nFlags & 0x8000) *(u64*)(v + 0x268) |= 0x10000ULL;
-    if (car->m_nFlags & 1) *(u64*)(v + 0x48) |= 0x4000000ULL;
-    if (car->m_nFlags & 2) *(u64*)(v + 0x48) |= 0x8000000ULL;
-    if (car->m_nFlags & 4) *(u64*)(v + 0x48) |= 0x40000ULL;
-    if (car->m_nFlags & 8) *(u64*)(v + 0x48) |= 0x10000000ULL;
-    if (car->m_nFlags & 0x10) *(u64*)(v + 0x48) |= 0x20000000ULL;
-    if (car->m_nFlags & 0x20) *(u64*)(v + 0x268) |= 0x800ULL;
-    if (car->m_nFlags & 0x40) *(u64*)(v + 0x260) |= 0x100000000000000ULL;
+    if (car->m_nFlags & 0x8000) pVehicle->m_nFlags268 |= 0x10000ULL;
+    if (car->m_nFlags & 1) pVehicle->m_bBulletProof = true;
+    if (car->m_nFlags & 2) pVehicle->m_bFireProof = true;
+    if (car->m_nFlags & 4) pVehicle->m_bExplosionProof = true;
+    if (car->m_nFlags & 8) pVehicle->m_bCollisionProof = true;
+    if (car->m_nFlags & 0x10) pVehicle->m_bMeleeProof = true;
+    if (car->m_nFlags & 0x20) pVehicle->m_bTyresDontBurst = true;
+    if (car->m_nFlags & 0x40) pVehicle->m_bTakeLessDamage = true;
 
-    u8* handling = *(u8**)(v + 0x160);
+    tHandlingData* pHandling = static_cast<tHandlingData*>(pVehicle->m_pHandlingData);
     if (car->m_nFlags & 0x80) {
-        *(u64*)(v + 0xE8) |= 0x100000000ULL;
-        *(f32*)(v + 0xD0) = *(f32*)(handling + 0xBC) * 3.0f;
-        *(f32*)(v + 0xD4) = *(f32*)(handling + 0xC0) * 5.0f;
+        pVehicle->m_bIsHeavy = true;
+        pVehicle->m_fMass = pHandling->m_fMass * 3.0f;
+        pVehicle->m_fTurnMass = pHandling->m_fTurnMass * 5.0f;
     } else {
-        *(u64*)(v + 0xE8) &= ~0x100000000ULL;
-        *(f32*)(v + 0xD0) = *(f32*)(handling + 0xBC);
-        *(f32*)(v + 0xD4) = *(f32*)(handling + 0xC0);
+        pVehicle->m_bIsHeavy = false;
+        pVehicle->m_fMass = pHandling->m_fMass;
+        pVehicle->m_fTurnMass = pHandling->m_fTurnMass;
     }
 
-    s32 vt = *(s32*)(v + 0x354);
-    if (vt == 0 || vt == 9) {
-        if (car->m_nFlags & 0x100) *(u64*)(v + 0x268) |= 1ULL;
-        if (car->m_nFlags & 0x200) *(u64*)(v + 0x708) |= 0x400000000000ULL;
+    s32 vehType = pVehicle->m_vehType;
+    if (vehType == 0 || vehType == 9) {
+        CAutomobile* pAutomobile = static_cast<CAutomobile*>(pVehicle);
+        if (car->m_nFlags & 0x100) pVehicle->m_bFixedColour = true;
+        if (car->m_nFlags & 0x200) pAutomobile->m_bNotDamagedUpsideDown = true;
         if (car->m_nFlags & 0x1C00) {
-            *(u64*)(v + 0x708) = (*(u64*)(v + 0x708) & ~0x70000000000ULL) | ((u64)(car->m_nFlags & 0x1C00) << 0x1E);
+            pAutomobile->m_nBombType = (car->m_nFlags & 0x1C00) >> 10;
         }
-        *(f32*)(v + 0x744) = car->m_fTractionMultiplier;
-    } else if (vt == 6 || vt == 8) {
-        if (car->m_nFlags & 0x100) *(u64*)(v + 0x268) |= 1ULL;
-        *(f32*)(v + 0x5D4) = car->m_fTractionMultiplier;
+        pAutomobile->m_fTraction = car->m_fTractionMultiplier;
+    } else if (vehType == 6 || vehType == 8) {
+        CBike* pBike = static_cast<CBike*>(pVehicle);
+        if (car->m_nFlags & 0x100) pVehicle->m_bFixedColour = true;
+        pBike->m_fTraction = car->m_fTractionMultiplier;
     }
-    return veh;
+    return pVehicle;
 }
 
 #else

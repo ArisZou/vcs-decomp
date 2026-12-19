@@ -283,7 +283,8 @@ public:
         u32 m_nColIndices1_32;      // 0x224..0x227
     };
     u8 m_aColIndices2[4];           // 0x228..0x22B
-    u8 m_pad22C[0x02];              // 0x22C..0x22D
+    u8 m_nVariationA;               // 0x22C
+    u8 m_nVariationB;               // 0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
     u8 m_pad230[0x02];              // 0x230..0x231
     u8 m_nUnk232;                   // 0x232
@@ -392,7 +393,8 @@ public:
     s32 m_nCarHornTimer;            // 0x2B4..0x2B7
     u8 m_nCarHornPattern;           // 0x2B8
     u8 m_nCurrentGear;              // 0x2B9
-    u8 m_pad2BA[0x04];              // 0x2BA..0x2BD
+    u8 m_nRadioStation;             // 0x2BA
+    u8 m_pad2BB[0x03];              // 0x2BB..0x2BD
     u8 m_nUnk2BE;                   // 0x2BE
     u8 m_nUnk2BF;                   // 0x2BF
     union {
