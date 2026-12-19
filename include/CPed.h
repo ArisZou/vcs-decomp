@@ -409,6 +409,7 @@ public:
     }
 
     s32 IsPlayer() __asm__("FUN_0020c310");
+    bool CheckIfInTheAir() __asm__("FUN_00202ad0");
     void PositionAttachedPed() __asm__("FUN_00213fb8");
     static s32 IsExitPosClear(CPhysical* phys, CVehicle* veh, const CVectorPad* vehPos, const CVectorPad* testPos);
     bool PositionPedOutOfCollision();

@@ -3,6 +3,8 @@
 #include "CCamera.h"
 #include "CCutsceneMgr.h"
 #include "CEntity.h"
+#include "CPad.h"
+#include "CPed.h"
 #include "CTimeCycle.h"
 
 struct RwIm3DVertexStub {
@@ -86,12 +88,9 @@ extern "C" {
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa430(void*, s32, s32);
     void FUN_002fa458(f32, f32, void*, s32, s32);
-    u8* FUN_002852a8(s32);
-    void FUN_00283908(u8*, s16, u8);
     s32 FUN_0024a2d0(void);
     f32* FUN_0024a238(void);
-    u8* FUN_0024a430(void);
-    s32 FUN_00202ad0(u8*);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_00472cf8(void);
     u32 FUN_00408058(void);
     f32 FUN_004080b8(void);
@@ -119,7 +118,7 @@ extern "C" {
     void CWeather_AddStreamAfterRain(void) __asm__("FUN_003e4270");
     void CWeather_AddSplashesDuringHurricane(void) __asm__("FUN_003e4528");
     void CWeather_AddRain(void) __asm__("FUN_003e47b8");
-    void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* dir, s32 intensity, s32 scale);
+    void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, bool scale) __asm__("FUN_003e4bd0");
     void FUN_003e52c8(void);
     void FUN_003e5a80(void);
     void FUN_003e5ad0(void);
@@ -168,7 +167,7 @@ void CWeather_Init(void) {
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void CWeather_Update(void) {
-    f32 fNewInterpolation = (D_004CD149 + (u8)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
+    f32 fNewInterpolation = (D_004CD149 + static_cast<u8>(D_004CD2C4) * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
         D_004CD29E = D_004CD2A0;
         if (D_004CD608 < 0) {
@@ -183,10 +182,10 @@ void CWeather_Update(void) {
     }
     D_004CD2F0 = fNewInterpolation;
 
-    u8* pad1 = FUN_002852a8(1);
-    if (*(s16*)(pad1 + 0x30) != 0 && *(s16*)(pad1 + 0x60) == 0) {
-        pad1 = FUN_002852a8(1);
-        if (*(s16*)(pad1 + 0x2A) != 0 && *(s16*)(pad1 + 0x5A) == 0) {
+    CPad* pad1 = CPad::GetPad(1);
+    if (pad1->NewState.RightShock != 0 && pad1->OldState.RightShock == 0) {
+        pad1 = CPad::GetPad(1);
+        if (pad1->NewState.Cross != 0 && pad1->OldState.Cross == 0) {
             D_004CD2A0 = (D_004CD2A0 + 1) % 5;
             D_004CD29E = D_004CD2A0;
         }
@@ -196,7 +195,7 @@ void CWeather_Update(void) {
         D_004CD2E0 = 0;
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
-        if ((u8)FUN_00408058() >= 32) {
+        if (static_cast<u8>(FUN_00408058()) >= 32) {
             if (D_004CD104 - D_004CD644 > 50) {
                 u32 oldFlash = D_004CD2E0;
                 D_004CD2E0 = FUN_00408058() & 1;
@@ -213,7 +212,7 @@ void CWeather_Update(void) {
             D_004CD634 = D_004CD104 + 150 * (20 - dur);
         }
     } else {
-        if ((u16)FUN_00408058() < 200) {
+        if (static_cast<u16>(FUN_00408058()) < 200) {
             D_004CD638 = 1;
             D_004CD63C = D_004CD124;
             D_004CD644 = D_004CD104;
@@ -224,9 +223,9 @@ void CWeather_Update(void) {
     }
 
     if (D_004CD634 != 0 && D_004CD104 > D_004CD634) {
-        FUN_002fa458((f32)D_004CD640, 1.0f, D_00520D60, D_0048A11C, 0xB8);
-        u8* pad0 = FUN_002852a8(0);
-        FUN_00283908(pad0, (s16)(40 * D_004CD640 + 100), (u8)(2 * D_004CD640 + 80));
+        FUN_002fa458(static_cast<f32>(D_004CD640), 1.0f, D_00520D60, D_0048A11C, 0xB8);
+        CPad* pad0 = CPad::GetPad(0);
+        pad0->StartShake(static_cast<s16>(40 * D_004CD640 + 100), static_cast<u8>(2 * D_004CD640 + 80));
         D_004CD634 = 0;
     }
 
@@ -246,12 +245,12 @@ void CWeather_Update(void) {
 
     f32 fNewRain;
     if (D_004CD2A0 == 2 || D_004CD2A0 == 5) {
-        fNewRain = (((u16)D_004CD104 >> 14) & 1) * 0.33f;
+        fNewRain = ((static_cast<u16>(D_004CD104) >> 14) & 1) * 0.33f;
         if (D_004CD29E != 2 && D_004CD29E != 5) {
             if (D_004CD2F0 < 0.4f) {
                 fNewRain = 0.5f;
             } else {
-                fNewRain = 0.25f + (((u16)D_004CD104 >> 14) & 1) * 0.25f;
+                fNewRain = 0.25f + ((static_cast<u16>(D_004CD104) >> 14) & 1) * 0.25f;
             }
         }
         if (fNewRain < 0.5f) {
@@ -344,8 +343,9 @@ void CWeather_Update(void) {
             FUN_00472cf8();
         }
         if (D_0048F820->m_bRunning == 0 && (D_004CD124 & 7) == 0) {
-            u8* ped = FUN_0024a430();
-            if (!FUN_00202ad0(ped) || (FUN_00202ad0(FUN_0024a430()) && *(f32*)(FUN_0024a430() + 0x38) < 7.5f)) {
+            CPed* ped = FindPlayerPed();
+            if (!ped->CheckIfInTheAir() ||
+                (FindPlayerPed()->CheckIfInTheAir() && FindPlayerPed()->GetPosition().z < 7.5f)) {
                 if (D_004CD148 > 6 && D_004CD148 < 18) {
                     FUN_003e5b18();
                 }
@@ -524,11 +524,11 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e47b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, s32 scale) {
+void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, bool scale) {
     const CVectorPad* camPos = &TheCamera.m_matrix.pos;
     f32 dx = pos->x - camPos->x;
     f32 dy = pos->y - camPos->y;
-    s32 scaledInt = (s32)(intensity * 3.5f);
+    s32 scaledInt = static_cast<s32>(intensity * 3.5f);
     if (scaledInt > 255) scaledInt = 255;
 
     f32 len2 = dx * dx + dy * dy;
@@ -591,10 +591,10 @@ void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensi
     D_00709650[vtx + 1].y = pos->y - rightY * 9.0f;
     D_00709650[vtx + 1].z = pos->z;
 
-    u8 rg = (u8)((170 * scaledInt) >> 8);
+    u8 rg = static_cast<u8>((170 * scaledInt) >> 8);
     D_00709650[vtx + 2].r = rg;
     D_00709650[vtx + 2].g = rg;
-    D_00709650[vtx + 2].b = (u8)scaledInt;
+    D_00709650[vtx + 2].b = static_cast<u8>(scaledInt);
     D_00709650[vtx + 2].a = 255;
     D_00709650[vtx + 2].x = pos->x;
     D_00709650[vtx + 2].y = pos->y;
@@ -712,7 +712,7 @@ void FUN_003e52c8(void) {
                 f32 dx = pos.x - camPos->x;
                 f32 dy = pos.y - camPos->y;
                 f32 dz = pos.z - camPos->z;
-                FUN_003e4bd0(sqrtf(dx * dx + dy * dy + dz * dz), &pos, &dir, intensity, 0);
+                CWeather_RenderOneRainStreak(sqrtf(dx * dx + dy * dy + dz * dz), &pos, &dir, intensity, false);
             }
         } else if ((FUN_00408058() & 0xF00) == 0) {
             D_00711740[i].dir.x = 0.0f;

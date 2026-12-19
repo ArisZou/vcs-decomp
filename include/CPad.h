@@ -31,9 +31,10 @@ struct CPad {
     union {
         u8 pad00[0x92];           // 0x00..0x91
         struct {
-            CControllerState NewState; // 0x00..0x2F
-            CControllerState OldState; // 0x30..0x5F
-            u8 pad60[0x92 - 0x60];     // 0x60..0x91
+            u8 m_pad00[2];             // 0x00..0x01
+            CControllerState NewState; // 0x02..0x31
+            CControllerState OldState; // 0x32..0x61
+            u8 pad62[0x92 - 0x62];     // 0x62..0x91
         };
     };
     s16 Mode;                     // 0x92
@@ -54,6 +55,7 @@ struct CPad {
     static void Initialise(void);
     static CPad* GetPad(s32 padNumber) __asm__("FUN_002852a8");
     void Clear(s32 bResetPlayerControls) __asm__("FUN_002837f0");
+    void StartShake(s16 nDur, u8 nFreq) __asm__("FUN_00283908");
     s32 GetSteeringLeftRight(void) __asm__("FUN_002852c0");
     s32 GetSteeringUpDown(void) __asm__("FUN_00285460");
     s32 GetCarGunFired(void) __asm__("FUN_00285f20");
