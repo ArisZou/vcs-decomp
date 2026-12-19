@@ -139,6 +139,20 @@ struct CPedStats {
     s8 m_temper;                // 0x17
 };
 
+// Per-player squad/slot entry stored in a CPlayerPed's data block.
+struct CPlayerPedDataSlot {
+    CVectorPad m_vecPos;        // 0x00..0x0F (data 0x17D0 + i * 0x20)
+    CEntity* m_pEntity;         // 0x10..0x13
+    u32 m_nFlags;               // 0x14..0x17 (data 0x17E4)
+    u8 m_pad18[8];              // 0x18..0x1F
+};
+
+// Extra data block allocated for each CPlayerPed (at CPed::m_nUnkCEC).
+struct CPlayerPedData {
+    u8 m_pad00[0x17D0];                 // 0x0000..0x17CF
+    CPlayerPedDataSlot m_aSlots[6];     // 0x17D0..0x188F
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x68];          // 0x160..0x1C7
@@ -342,7 +356,10 @@ public:
     };
     f32 m_fBreath;              // 0xCD0
     u8 m_padCD4[0x18];          // 0xCD4..0xCEB
-    s32 m_nUnkCEC;              // 0xCEC..0xCEF
+    union {
+        s32 m_nUnkCEC;          // 0xCEC..0xCEF
+        CPlayerPedData* m_pPlayerData; // 0xCEC..0xCEF (CPlayerPed)
+    };
     u8 m_padCF0[0x30];          // 0xCF0..0xD1F
 
     inline CWeapon* GetWeapon() {

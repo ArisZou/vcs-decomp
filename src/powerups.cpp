@@ -172,6 +172,18 @@ extern "C" {
     s32 FUN_003e9930(CVehicle*, CPed*);
     s32 FUN_00204c40(CPed*);
     void FUN_00218500(CPed*, CVectorPad*);
+    CEntity* FUN_00218990(CPed*);
+    void FUN_002189e0(CVectorPad*, CPed*);
+    void FUN_00203e90(f32, CPed*, CVectorPad*);
+    void FUN_00218478(CPed*, CEntity*);
+    void FUN_00201ef0(CPed*);
+    void FUN_001f1358(CPed*, CEntity*);
+    void FUN_001d0820(CPed*);
+    void FUN_0036d480(CEntity*, CEntity**);
+    void FUN_00194858(f32, CVectorPad*, s32, s16*, s32, CEntity**, s32, s32, s32);
+    s32 FUN_00197908(f32, CVectorPad*, CEntity*, s32, s32, s32, s32, s32, s32);
+    u32 FUN_00408058(void);
+    s64 FUN_00443bc8(u32, s32);
     void FUN_003017e0(CPed*, CVehicle*, s32, s32);
     s32 FUN_003159d8(u8*);
     s32 FUN_00315a50(u8*);
@@ -266,6 +278,7 @@ extern "C" {
     void FUN_0030be60(void*, void*, UnkPowerUpB418*, u8);
     bool FUN_0030bd98(void*, void*, UnkPowerUpB418*, UnkPowerUpB418*);
     void FUN_0030a468(CPed*, s32);
+    void FUN_0030a150(CPed*, s32, s32);
     void FUN_0018f8f8(CEntity*);
     void FUN_001b1b20(PowerUpBitWriter*, void*);
     void* FUN_0038e9f8(void*, PowerUpKey, void*);
@@ -430,7 +443,255 @@ static inline void UpdatePowerUpCompareFlag(CRunningScript* script, bool flag) {
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_003087b8(CPed* ped) {
+    CPed* target = ped->m_pedInObjective;
+    if (target == NULL) {
+        return 0;
+    }
+    if (D_004CD104 <= ped->m_duckAndCoverTimer) {
+        return 0;
+    }
+
+    u64 flags = ped->m_nPedFlags0;
+    if ((flags & 0x20000000000ULL) != 0) {
+        if (ped->m_leaveCarTimer < D_004CD104) {
+            if ((flags & 0x200000000000ULL) != 0) {
+                FUN_0030a468(ped, 1);
+                flags = ped->m_nPedFlags0;
+            }
+            ped->m_headingRate = 10.0f;
+            ped->m_nPedFlags0 = flags & 0xff7fefffffffffffULL;
+            u32 now = D_004CD104;
+            s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 4000) << 1) >> 32);
+            ped->m_duckAndCoverTimer = now + (u32)delay + 9000;
+
+            CEntity* targetEntity = FUN_00218990(ped);
+            if (targetEntity == NULL) {
+                return 0;
+            }
+            CEntity* targetEntity2 = FUN_00218990(ped);
+            if (targetEntity2->IsVehicle()) {
+                CEntity* targetEntity3 = FUN_00218990(ped);
+                ((CVehicle*)targetEntity3)->m_nUnk270--;
+            }
+            return 0;
+        }
+
+        if (ped->m_pSeekTarget == NULL || ped->m_pSeekTarget != (CEntity*)target) {
+            ped->m_pSeekTarget = (CEntity*)target;
+            FUN_0036d480(target, &ped->m_pSeekTarget);
+            flags = ped->m_nPedFlags0;
+        }
+        if ((flags & 0x100ULL) == 0) {
+            FUN_001f1358(ped, target);
+            return 0;
+        }
+        return 0;
+    }
+
+    s16 entityCount = 0;
+    CEntity* entities[8];
+    bool bFoundVehicle = false;
+    f32 bestDistSq = 225.0f;
+    CVehicle* bestVehicle = NULL;
+
+    if ((flags & 0x200000000000ULL) != 0) {
+        FUN_0030a468(ped, 1);
+    }
+    ped->m_nPedFlags0 &= 0xffffefffffffffffULL;
+
+    bool bSlotHandled = false;
+    if (ped->m_leaveCarTimer < D_004CD104) {
+        CPlayerPedData* targetData = target->m_pPlayerData;
+
+        for (s32 i = 0; i < 6; i++) {
+            CPlayerPedDataSlot* slot = &targetData->m_aSlots[i];
+            if (slot->m_pEntity == (CEntity*)ped) {
+                CVectorPad myPos;
+                FUN_002189e0(&myPos, ped);
+                bSlotHandled = true;
+                if (!(myPos == slot->m_vecPos)) {
+                    CVectorPad slotPos = slot->m_vecPos;
+                    FUN_00203e90(1.0f, ped, &slotPos);
+                    if ((slot->m_nFlags & 1) == 0) {
+                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                    } else {
+                        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
+                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                        if (rnd < 15) {
+                            ped->m_nPedFlags0 |= 0x100000000000ULL;
+                        }
+                    }
+                    ped->m_attackTimer = D_004CD104 + 1000;
+                    ped->m_nPedFlags0 |= 0x80000000000000ULL;
+                }
+                break;
+            }
+        }
+
+        if (!bSlotHandled) {
+            for (s32 i = 0; i < 6; i++) {
+                CPlayerPedDataSlot* slot = &targetData->m_aSlots[i];
+                if (slot->m_pEntity == NULL && slot->m_vecPos.x != 0.0f) {
+                    slot->m_pEntity = (CEntity*)ped;
+                    if ((slot->m_nFlags & 1) == 0) {
+                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                    } else {
+                        s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 100) << 1) >> 32);
+                        ped->m_nPedFlags0 &= ~0x100000000000ULL;
+                        if (rnd < 25) {
+                            ped->m_nPedFlags0 |= 0x100000000000ULL;
+                        }
+                    }
+                    bFoundVehicle = true;
+                    bSlotHandled = true;
+                    CVectorPad slotPos = slot->m_vecPos;
+                    FUN_00203e90(1.0f, ped, &slotPos);
+                    ped->m_headingRate = 15.0f;
+                    FUN_001d0820(ped);
+                    ped->m_nPedFlags0 |= 0x80000000004000ULL;
+                    ped->m_leaveCarTimer = D_004CD104 + 500;
+                    break;
+                }
+            }
+
+            if (!bSlotHandled) {
+                CVectorPad searchPos = ped->m_matrix.pos;
+                FUN_00194858(15.0f, &searchPos, 1, &entityCount, 6, entities, 0, 1, 0);
+            }
+        }
+
+        if (entityCount > 0) {
+            CVectorPad myPos = ped->m_matrix.pos;
+            for (s32 i = 0; i < (s32)entityCount; i++) {
+                CVehicle* veh = (CVehicle*)entities[i];
+                if (veh->m_vehType == 0 &&
+                    veh->m_vecFrictionMoveSpeed.Magnitude() <= 0.02f &&
+                    !veh->m_bIsVan && !veh->m_bIsBus && !veh->m_bIsBig &&
+                    veh->m_nUnk270 < 3) {
+                    f32 distSq = (myPos - veh->m_matrix.pos).MagnitudeSqr();
+                    if (distSq < bestDistSq) {
+                        bestDistSq = distSq;
+                        bestVehicle = veh;
+                    }
+                }
+            }
+        }
+    }
+
+    if (bestVehicle == NULL) {
+        if (!bSlotHandled) {
+            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+        }
+    } else {
+        CAutomobile* vehicle = (CAutomobile*)bestVehicle;
+        CVectorPad doorPos1;
+        CVectorPad doorPos2;
+        vehicle->GetComponentWorldPosition(2, doorPos1);
+        vehicle->GetComponentWorldPosition(5, doorPos2);
+
+        CVectorPad midPos;
+        midPos.x = (doorPos1.x + doorPos2.x) * 0.5f;
+        midPos.y = (doorPos1.y + doorPos2.y) * 0.5f;
+        midPos.z = (doorPos1.z + doorPos2.z) * 0.5f;
+        midPos.pad = vehicle->m_matrix.pos.pad;
+
+        f32 sideY;
+        if (vehicle->m_nUnk270 == 1) {
+            sideY = 0.5f;
+        } else if (vehicle->m_nUnk270 == 2) {
+            sideY = -0.5f;
+        } else {
+            sideY = 0.0f;
+        }
+
+        CVectorPad offsetA(1.5f, sideY, 0.0f);
+        CVectorPad offsetB(-1.5f, sideY, 0.0f);
+        offsetA.pad = midPos.pad;
+        offsetB.pad = midPos.pad;
+
+        CObjectPlaceable placeable;
+        placeable.m_matrix = vehicle->m_matrix;
+        placeable.m_pMatrix = NULL;
+        placeable.m_nFlags &= ~1ULL;
+
+        CVectorPad posA = placeable.m_matrix * offsetA;
+        CVectorPad posB = placeable.m_matrix * offsetB;
+        CVectorPad targetPos = target->m_matrix.pos;
+        f32 distASq = (targetPos - posA).MagnitudeSqr();
+        f32 distBSq = (targetPos - posB).MagnitudeSqr();
+        CVectorPad chosenPos = (distBSq < distASq) ? posA : posB;
+
+        if (FUN_00197908(0.5f, &chosenPos, NULL, 1, 1, 1, 0, 0, 0) == 0) {
+            u32 now = D_004CD104;
+            s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 5000) << 1) >> 32);
+            ped->m_duckAndCoverTimer = now + (u32)delay + 10000;
+            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+        } else {
+            bFoundVehicle = true;
+            CVectorPad movePos = chosenPos;
+            FUN_00203e90(1.0f, ped, &movePos);
+            ped->m_headingRate = 15.0f;
+            ped->m_nPedFlags0 |= 0x80000000004000ULL;
+            ped->m_leaveCarTimer = D_004CD104 + 500;
+            if (vehicle->m_bIsLawEnforcer) {
+                FUN_00219688(ped, vehicle);
+            }
+            FUN_00218478(ped, vehicle);
+            FUN_001d0820(ped);
+        }
+    }
+
+    if (!bFoundVehicle && (ped->m_nPedFlags0 & 0x80000000000000ULL) == 0) {
+        return 0;
+    }
+
+    if (FUN_00204c40(ped) == 0) {
+        if (ped->m_nMoveState == 1) {
+            ped->m_nPedFlags0 &= 0xff7fffffffffffffULL;
+            return 0;
+        }
+        return 1;
+    }
+
+    CVectorPad zeroPos(0.0f, 0.0f, 0.0f);
+    zeroPos.pad = 0.0f;
+    ped->m_nPedFlags0 = (ped->m_nPedFlags0 & ~0x80000000000000ULL) | 0x20000000000ULL;
+    FUN_00218500(ped, &zeroPos);
+
+    CEntity* targetEntity = FUN_00218990(ped);
+    if (targetEntity != NULL) {
+        CEntity* targetEntity2 = FUN_00218990(ped);
+        if (targetEntity2->IsVehicle()) {
+            CEntity* targetEntity3 = FUN_00218990(ped);
+            ((CVehicle*)targetEntity3)->m_nUnk270++;
+        }
+    }
+
+    FUN_00201ef0(ped);
+    ped->SetMoveState(1);
+    ((void (*)(CPed*, s32))((void**)ped->m_vtable)[0x80 / 4])(ped, 0);
+
+    if (ped->m_pSeekTarget != (CEntity*)target) {
+        ped->m_pSeekTarget = (CEntity*)target;
+        if (target != NULL) {
+            FUN_0036d480(target, &ped->m_pSeekTarget);
+        }
+    }
+
+    u32 now = D_004CD104;
+    s32 delay = (s32)((FUN_00443bc8(FUN_00408058(), 3000) << 1) >> 32);
+    ped->m_nPedFlags0 |= 0x100000000000ULL;
+    ped->m_leaveCarTimer = now + (u32)delay + 3000;
+    delay = (s32)((FUN_00443bc8(FUN_00408058(), 3000) << 1) >> 32);
+    FUN_0030a150(ped, delay + 2000, 1);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003087b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
