@@ -879,6 +879,10 @@ public:
     bool DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weaponUsed) __asm__("FUN_0023a768");
     s32 UpdateSprintBreath(f32 amount, s32 restore) __asm__("FUN_0023a870");
     f32 ProcessSprintEnergy(s32 type) __asm__("FUN_0023a948");
+    f32 GetSprintSpeedMultiplier(s32 type) __asm__("FUN_0023ab80");
+    void ProcessAimTarget(void) __asm__("FUN_0023ac10");
+    s32 IsFighterMode(void) __asm__("FUN_0023ad18");
+    CObject* GetAimDummy(void) __asm__("FUN_0023ac08");
 };
 
 #endif /* CPED_H */

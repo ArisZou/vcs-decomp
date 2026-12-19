@@ -3999,15 +3999,17 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a948);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" f32 FUN_0023ab80(void* ped, s32 type) {
-    f32 energy = *(f32*)((u8*)ped + 0x4F8);
+f32 CPlayerPed::GetSprintSpeedMultiplier(s32 type) {
+    f32 energy = m_fSprintEnergy;
     if (energy <= 5.0f) {
         return (energy > 0.0f) ? 1.0f : 0.0f;
     }
     f32 extra = energy * 0.2f - 1.0f;
-    if (extra < 0.0f) extra = 0.0f;
-    f32* tbl = (f32*)(D_00486F90 + type * 0x20);
-    return tbl[7] * extra + 1.0f;
+    if (extra < 0.0f) {
+        extra = 0.0f;
+    }
+    CSprintEnergyInfo* info = reinterpret_cast<CSprintEnergyInfo*>(D_00486F90) + type;
+    return info->m_fSpeedBonus * extra + 1.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ab80);
@@ -4018,22 +4020,22 @@ extern "C" void* FUN_0023ac08(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023ac10(void* ped) {
-    u8* p = (u8*)ped;
-    s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
-    if (wt == 0x18 || wt == 0x19 || wt == 0x1A || wt == 0x1B) {
-        u8* tgt = (u8*)FUN_0023ac08(ped);
-        if (*(s32*)(*(u8**)(p + 0x480) + 0x354) == 6) {
-            FUN_00217188(ped, tgt + 0x30);
+void CPlayerPed::ProcessAimTarget(void) {
+    s32 weaponType = GetWeapon()->m_eWeaponType;
+    if (weaponType == 0x18 || weaponType == 0x19 || weaponType == 0x1A || weaponType == 0x1B) {
+        if (m_pMyVehicle->m_vehType == 6) {
+            CObject* aimDummy = GetAimDummy();
+            FUN_00217188(this, &aimDummy->m_matrix.pos);
         } else {
-            FUN_00216b60(ped, tgt + 0x30);
+            CObject* aimDummy = GetAimDummy();
+            FUN_00216b60(this, &aimDummy->m_matrix.pos);
         }
-    } else if (*(u64*)(p + 0x1D8) & 1ULL) {
-        FUN_00217950(ped);
-        static_cast<CPlayerPed*>(ped)->ClearWeaponTarget(0);
-        FUN_001f0e48(ped);
-        FUN_00219340(ped, 0x33);
-        FUN_002190c0(ped, 0x33);
+    } else if (m_nPedFlags2 & 1ULL) {
+        FUN_00217950(this);
+        ClearWeaponTarget(0);
+        FUN_001f0e48(this);
+        FUN_00219340(this, 0x33);
+        FUN_002190c0(this, 0x33);
         FUN_0037bf30(D_006F44D0);
     }
 }
@@ -4043,7 +4045,7 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023ac10);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_0023ad18(void* ped) {
+s32 CPlayerPed::IsFighterMode(void) {
     return 0;
 }
 #else
