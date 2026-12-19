@@ -70,7 +70,7 @@ extern "C" {
     void CFire_Extinguish(CFire* self) __asm__("FUN_002be8d0");
     void CFireManager_ExtinguishPoint(CFireManager* self, const CVector& point, f32 range) __asm__("FUN_002be9f8");
     s32 CFireManager_ExtinguishPointWithWater(CFireManager* self, const CVector& point, f32 range) __asm__("FUN_002beab8");
-    s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation);
+    s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) __asm__("FUN_002bee00");
     bool FUN_002bf020(CFireManager* self, s16 index);
     void FUN_002bf038(CFireManager* self, s16 index);
     void FUN_002bf080(CFireManager* self);
@@ -753,19 +753,21 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002beab8);
 
 // 0x002bee00: CFireManager::StartScriptFire()
 #ifdef NON_MATCHING
-extern "C" s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) {
-    u8* ent = (u8*)target;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CFireManager_StartScriptFire(CFireManager* self, const CVectorPad& pos, CEntity* target, f32 strength, u8 propagation) {
     if (target != NULL) {
         if (GetEntityType(target) == 6) {
-            if (*(CFire**)(ent + 0x6B0) != NULL) {
-                CFire_Extinguish(*(CFire**)(ent + 0x6B0));
+            CPed* ped = (CPed*)target;
+            if (ped->m_pFire != NULL) {
+                CFire_Extinguish(ped->m_pFire);
             }
         } else if (GetEntityType(target) == 4) {
-            if (*(CFire**)(ent + 0x254) != NULL) {
-                CFire_Extinguish(*(CFire**)(ent + 0x254));
+            CVehicle* vehicle = (CVehicle*)target;
+            if (vehicle->m_pCarFire != NULL) {
+                CFire_Extinguish(vehicle->m_pCarFire);
             }
-            if (*(s32*)(ent + 0x354) == 0 && FUN_003f4848(ent + 0x3B0) > 0xE0) {
-                FUN_003f4828(ent + 0x3B0, 0xD7);
+            if (vehicle->m_vehType == 0 && ((CAutomobile*)vehicle)->m_damageManager.GetEngineStatus() > 0xE0) {
+                ((CAutomobile*)vehicle)->m_damageManager.SetEngineStatus(0xD7);
             }
         }
     }
@@ -789,21 +791,20 @@ extern "C" s32 FUN_002bee00(CFireManager* self, const CVectorPad& pos, CEntity* 
     fire->m_nNextTimeToAddFlames = 0;
 
     if (target != NULL) {
-        u64 type = GetEntityType(target);
-        if (type == 6) {
-            *(CFire**)(ent + 0x6B0) = fire;
+        if (GetEntityType(target) == 6) {
+            CPed* ped = (CPed*)target;
+            ped->m_pFire = fire;
             if (target != FUN_0024a430()) {
                 f32 pos2d[2];
-                pos2d[0] = *(f32*)(ent + 0x30);
-                pos2d[1] = *(f32*)(ent + 0x34);
+                pos2d[0] = ped->m_matrix.pos.x;
+                pos2d[1] = ped->m_matrix.pos.y;
                 FUN_00205a68(target, pos2d, 10000);
-                typedef void (*SetPedStateFn)(CEntity*, s32);
-                (*(SetPedStateFn*)(*(u8**)(ent + 0x5C) + 0x80))(target, 0);
-                FUN_00219340(target, 0x20);
+                ped->SetMoveAnim(0);
+                ped->SetPedState(0x20);
                 fire->m_bUnk04 = 1;
             }
-        } else if (type == 4) {
-            *(CFire**)(ent + 0x254) = fire;
+        } else if (GetEntityType(target) == 4) {
+            ((CVehicle*)target)->m_pCarFire = fire;
         }
     }
     return idx;
