@@ -41,10 +41,11 @@ extern "C" void FUN_003a63c8(void* ptr) {
 }
 
 #ifdef NON_MATCHING
-// CDummy::Add (logic-verified against FUN_003a63f0; register/scheduling diff only in sector clamping)
-extern "C" void FUN_003a63f0(CDummy* self) {
+// Adds the dummy to the sector lists covered by its bounding rectangle.
+// Logic-verified against SLUS_215.90 (register/scheduling diff only in sector clamping).
+void CDummy::Add(void) {
     CRect bounds;
-    ((GetBoundRectFn*)self->m_vtable)[0x2C / 4](&bounds, self);
+    reinterpret_cast<GetBoundRectFn*>(m_vtable)[0x2C / 4](&bounds, this);
 
     s32 ys = (s32)(bounds.bottom * 0.0125f + 25.0f);
     s32 ye = (s32)(bounds.top * 0.0125f + 25.0f);
@@ -72,7 +73,7 @@ extern "C" void FUN_003a63f0(CDummy* self) {
             CSector* sector = FUN_00472698(x, y);
             CPtrListDoubleLink* list = (x == xm && y == ym) ? &sector->m_dummies : &sector->m_dummiesOverlap;
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
-            node->pItem = self;
+            node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
             if (list->m_pNode != NULL) {
@@ -85,11 +86,11 @@ extern "C" void FUN_003a63f0(CDummy* self) {
             entry->m_pNode = node;
             entry->m_pSector = sector;
             entry->m_pPrevious = NULL;
-            entry->m_pNext = (CEntryInfoNode*)self->m_pEntry;
-            if (self->m_pEntry != NULL) {
-                ((CEntryInfoNode*)self->m_pEntry)->m_pPrevious = entry;
+            entry->m_pNext = static_cast<CEntryInfoNode*>(m_pEntry);
+            if (m_pEntry != NULL) {
+                static_cast<CEntryInfoNode*>(m_pEntry)->m_pPrevious = entry;
             }
-            self->m_pEntry = entry;
+            m_pEntry = entry;
         }
     }
 }

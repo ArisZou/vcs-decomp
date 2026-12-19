@@ -117,6 +117,7 @@ extern "C" {
 class CDummy : public CEntity {
 public:
     CDummy() __asm__("FUN_003a62f8");
+    void Add() __asm__("FUN_003a63f0");
 };
 
 #endif /* CENTITY_H */
