@@ -25,6 +25,12 @@ public:
     /* 0x14 */ s32 m_requestHandle;
 };
 
+struct CDirectory {
+    /* 0x00 */ void* m_entries;
+    /* 0x04 */ s32 m_maxEntries;
+    /* 0x08 */ s32 m_numEntries;
+};
+
 class CStreaming {
 public:
     /* 0x00 */ s32 m_disableStreaming;
@@ -40,8 +46,23 @@ public:
     /* 0x74 */ u8 m_pad74[0x50];
     /* 0xC4 */ s32 m_imageId;
     /* 0xC8 */ CStreamingInfo* m_aInfoForModel;
-    /* 0xCC */ CStreamingInfo m_loadedListEnd;
-    /* 0xE4 */ CStreamingRequest m_requestList;
+    /* 0xCC */
+    union {
+        CStreamingInfo m_loadedListEnd;
+        struct {
+            u8 m_loadedListEndPad[0x0C];
+            union {
+                CStreamingRequest m_requestList;
+                struct {
+                    u8 m_requestListPad[0x0C];
+                    CDirectory m_extraObjectsDir;
+                };
+            };
+        };
+    };
+    /* 0xF0 */ u8 m_padF0[0x04];
+    /* 0xF4 */ s32 m_bLoadingRequestedModels;
+    /* 0xF8 */ u8 m_padF8[0x04];
     /* 0xFC */
 };
 

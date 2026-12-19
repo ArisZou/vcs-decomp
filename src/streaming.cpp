@@ -1,4 +1,8 @@
 #include "CStreaming.h"
+#include "CModelInfo.h"
+#include "CPool.h"
+#include "RwTexture.h"
+#include "CAnimManager.h"
 
 extern "C" {
     extern char D_004FF1C8[];
@@ -23,12 +27,12 @@ extern "C" {
     extern s32 D_004CD5AC;
     extern s32 D_00489F7C;
     extern u8 D_0051F420[];
-    extern s32* D_00489ECC;
-    extern u8* D_0048F048;
+    extern CPool* D_00489ECC;
+    extern CAnimManager* D_0048F048;
 
     void FUN_0045f378(char* dst, const char* fmt, const char* arg);
     s32 FUN_002206f0(const char* path);
-    void FUN_003c7c58(void);
+    void FUN_003c7c58(CStreaming* self);
     void FUN_003cb1d0(CStreaming* self);
     void FUN_003c88e0(CStreaming* self);
     void FUN_003c8618(CStreaming* self, s32 model);
@@ -75,16 +79,17 @@ extern "C" {
     void FUN_00225910(void* animMgr, s32 animGroup);
     s32 FUN_003c7678(CStreaming* self, void* buf, s32 model);
 
+    void CStreaming_ReInit(CStreaming* self) __asm__("FUN_003c65f0");
     void FUN_003c6780(CStreaming* self, s32 model);
     void FUN_003c68f0(CStreaming* self, s32 model);
     void FUN_003c6ae0(CStreaming* self, s32 model);
     void FUN_003c6d08(CStreaming* self);
     void FUN_003c6eb8(CStreaming* self);
     void FUN_003c6fb0(CStreaming* self);
-    s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority);
+    s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) __asm__("FUN_003c7048");
     s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf);
     void FUN_003c7488(CStreaming* self, s32 id, s32 size);
-    s32 FUN_003c7498(CStreaming* self, s32 model, void* buf, s32 arg);
+    s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 arg) __asm__("FUN_003c7498");
 }
 
 static inline u8* GetModelInfo(s32 id) {
@@ -100,12 +105,8 @@ static inline void LinkLoaded(CStreaming* self, CStreamingInfo* info) {
     end->m_prev = info;
 }
 
-static inline s32* GetTxdSlot(s16 txd) {
-    s32* pool = D_00489ECC;
-    if (txd >= 0 && txd < pool[2] && (*(u8*)(pool[1] + txd) & 0x80) == 0) {
-        return (s32*)(pool[0] + txd * 0x1C);
-    }
-    return NULL;
+static inline TxdDef* GetTxdSlot(s16 txd) {
+    return D_00489ECC->GetSlot<TxdDef>(txd);
 }
 
 extern "C" {
@@ -116,11 +117,10 @@ void FUN_003c6598(CStreaming* self) {
     *(s32*)((u8*)self + 0xF4) = 0;
 }
 
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c65f0(CStreaming* self) {
-    FUN_003c7c58();
+void CStreaming_ReInit(CStreaming* self) {
+    FUN_003c7c58(self);
     FUN_003cb1d0(self);
     for (s32 i = 0; i < D_004CD10C; i++) {
         if (GetModelInfo(i) != NULL) {
@@ -278,7 +278,7 @@ check_txd:
 }
 
 void* FUN_003c6c70(CStreaming* self) {
-    return &self->m_requestList;
+    return &self->m_extraObjectsDir;
 }
 
 void FUN_003c6c78(CStreaming* self) {
@@ -290,7 +290,7 @@ void FUN_003c6c78(CStreaming* self) {
         FUN_003c6d08(self);
         FUN_003c6eb8(self);
         FUN_003c6fb0(self);
-        FUN_003c7048(self, 0, 0);
+        CStreaming_LoadRequestedModels(self, 0, 0);
     }
 }
 
@@ -376,18 +376,18 @@ void FUN_003c6fb0(CStreaming* self) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CStreaming_LoadRequestedModels(CStreaming* self, s32 bBlocking, s32 bPriority) {
     s32 modelIds[64];
     u32 modelFlags[64];
     s32 size;
     s32 ret = 0;
 
-    *(s32*)((u8*)self + 0xF4) = 1;
+    self->m_bLoadingRequestedModels = 1;
     do {
         s32 done = 1;
         s32 numReqs = 0;
-        CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+        CStreamingRequest* sentinel = &self->m_requestList;
         CStreamingRequest* req = sentinel->m_next;
         while (req != sentinel) {
             CStreamingRequest* next = req->m_next;
@@ -452,7 +452,7 @@ next_req:
             FUN_003c7ed8(self, modelIds[i], modelFlags[i], 0);
         }
         if (bBlocking == 0 || done != 0) {
-            *(s32*)((u8*)self + 0xF4) = 0;
+            self->m_bLoadingRequestedModels = 0;
             return ret;
         }
     } while (true);
@@ -468,7 +468,7 @@ s32 FUN_003c72a8(CStreaming* self, s32 model, void* buf) {
     s32 ok;
 
     if (model < self->m_txdOffset) {
-        ok = FUN_003c7498(self, model, buf, 0);
+        ok = CStreaming_LoadModelFromBuffer(self, model, buf, 0);
     } else if (model < self->m_colOffset) {
         ok = FUN_003c7918(self, model, buf, 0);
     } else if (model < self->m_animOffset) {
@@ -516,13 +516,15 @@ void FUN_003c7488(CStreaming* self, s32 id, s32 size) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003c7498(CStreaming* self, s32 model, void* buf, s32 arg) {
-    u8* mi = GetModelInfo(model);
-    s32 animGroup = (*(s32 (**)(u8*))(*(u32*)(mi + 0x24) + 0x28))(mi);
-    s32* txdSlot = GetTxdSlot(*(s16*)(mi + 0x1E));
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CStreaming_LoadModelFromBuffer(CStreaming* self, s32 model, void* buf, s32 arg) {
+    (void)arg;
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+    s32 animGroup = mi->GetAnimFileIndex();
+    s16 txd = mi->GetTxdSlot();
+    TxdDef* txdDef = GetTxdSlot(txd);
 
-    if (*txdSlot == 0) {
+    if (txdDef->texDict == NULL) {
         return 0;
     }
 
@@ -530,22 +532,22 @@ s32 FUN_003c7498(CStreaming* self, s32 model, void* buf, s32 arg) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        u8* blk = *(u8**)(*(s32*)(D_0048F048 + 0x0C) + 0x10140) + animGroup * 0x30;
-        if (*(s32*)(blk + 0x14) == 0) {
+        CAnimBlock* block = D_0048F048->GetAnimBlock(animGroup);
+        if (block->m_bLoaded == 0) {
             return 0;
         }
     }
 
-    FUN_003a5b98(*(s16*)(mi + 0x1E));
+    FUN_003a5b98(txd);
     if (animGroup != -1) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
         FUN_00225888(D_0048F048, animGroup);
     }
-    FUN_003a5ad8(*(s16*)(mi + 0x1E));
+    FUN_003a5ad8(txd);
     s32 ret = FUN_003c7678(self, buf, model);
-    FUN_003a5da8(*(s16*)(mi + 0x1E));
+    FUN_003a5da8(txd);
     if (animGroup != -1) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();

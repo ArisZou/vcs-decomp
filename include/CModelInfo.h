@@ -38,6 +38,11 @@ struct CBaseModelInfo {
     inline CColModel* GetColModel() { return (CColModel*)m_pColModel; }
     inline u8 GetNum2dEffects() const { return m_num2dEffects; }
     inline C2dEffect* Get2dEffect(s32 index) const;
+    inline s16 GetTxdSlot() const { return m_txdSlot; }
+    inline s32 GetAnimFileIndex() {
+        typedef s32 (*GetAnimFileIndexFn)(CBaseModelInfo*);
+        return ((GetAnimFileIndexFn)vtable[0x28 / 4])(this);
+    }
     void RemoveRef() __asm__("FUN_001ceb28");
 };
 
