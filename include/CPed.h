@@ -440,6 +440,7 @@ public:
     bool PositionAnyPedOutOfCollision();
     bool WarpPedToNearLeaderOffScreen();
     bool WarpPedToNearEntityOffScreen(CEntity* warpTo);
+    void SetStoredObjective() __asm__("FUN_003bb408");
     void SetObjective(s32 newObj);
     void SetObjective(s32 newObj, void* entity);
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);

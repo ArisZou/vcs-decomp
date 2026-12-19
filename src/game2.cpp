@@ -71,6 +71,11 @@ extern "C" {
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, ScriptParam* params);
     void* FUN_00471788(void* pool, s32 handle);
+    void ResetGameForRestart(void) __asm__("FUN_003bad28");
+    s32 ScriptSetPedStayInArea(CRunningScript* script) __asm__("FUN_003baf50");
+    s32 ScriptHasPedHitMoveArea(CRunningScript* script) __asm__("FUN_003bb0b8");
+    s32 ScriptIsPedInStayArea(CRunningScript* script) __asm__("FUN_003bb198");
+    s32 ScriptIsPedOutsideStayArea(CRunningScript* script) __asm__("FUN_003bb280");
     CWeaponInfo* FUN_00407120(s32 weaponType);
 
     void FUN_003bb3d8(void* ped, s32 time);
@@ -96,7 +101,6 @@ extern "C" {
     void FUN_00219078(void* ped, s32 arg);
     void FUN_002190c0(void* ped, s32 arg);
     void FUN_00219688(void* ped, s32 arg);
-    void FUN_003bb408(void* ped);
     void FUN_003bb450(void* ped, s32 arg);
     void FUN_003bb670(void* ped, s32 arg, void* entity = NULL);
     void FUN_00392c18(void* ped, s16 a, s16 b);
@@ -242,7 +246,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_003bad28(void) {
+void ResetGameForRestart(void) {
     D_004CD3BB = 0;
     FUN_002fa518(D_00520D60);
     D_00488EB4 = 0;
@@ -301,9 +305,9 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bad28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003baf50(CRunningScript* script) {
+s32 ScriptSetPedStayInArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
-    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
     f32 xMin = D_0050DEF8[1].f;
     f32 yMin = D_0050DEF8[2].f;
     f32 xMax = D_0050DEF8[3].f;
@@ -318,15 +322,11 @@ extern "C" s32 FUN_003baf50(CRunningScript* script) {
         yMin = yMax;
         yMax = tmp;
     }
-    if (D_0050DEF8[5].i != 0) {
-        ped->m_nPedFlags2 |= 0x10ULL;
-    } else {
-        ped->m_nPedFlags2 &= ~0x10ULL;
-    }
+    ped->bMoveAreaFlag = (D_0050DEF8[5].i != 0);
     if (xMin == 0.0f && yMin == 0.0f && xMax == 0.0f && yMax == 0.0f) {
-        ped->m_nPedFlags &= ~0x4000000000000000ULL;
+        ped->bStayInArea = false;
     } else {
-        ped->m_nPedFlags |= 0x4000000000000000ULL;
+        ped->bStayInArea = true;
         ped->m_fAreaMinX = xMin;
         ped->m_fAreaMinY = yMin;
         ped->m_fAreaMaxX = xMax;
@@ -340,10 +340,10 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003baf50);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (movn vs beqz/xori diff in UpdateCompareFlag only)
-extern "C" s32 FUN_003bb0b8(CRunningScript* script) {
+s32 ScriptHasPedHitMoveArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    script->UpdateCompareFlag(ped != NULL && ((*(u64*)(ped + 0x1D8) >> 5) & 1));
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    script->UpdateCompareFlag(ped != NULL && ped->bHitMoveArea != 0);
     return 0;
 }
 #else
@@ -352,14 +352,10 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb0b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (beql/movn vs beqz/xori diff in UpdateCompareFlag only)
-extern "C" s32 FUN_003bb198(CRunningScript* script) {
+s32 ScriptIsPedInStayArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    bool flag = false;
-    if (ped != NULL && (*(u64*)(ped + 0x1D0) & 0x4000000000000000ULL) != 0) {
-        flag = true;
-    }
-    script->UpdateCompareFlag(flag);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    script->UpdateCompareFlag(ped != NULL && ped->bStayInArea != 0);
     return 0;
 }
 #else
@@ -368,19 +364,19 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb198);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_003bb280(CRunningScript* script) {
+s32 ScriptIsPedOutsideStayArea(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    bool flag = false;
-    if (ped != NULL && (ped->m_nPedFlags & 0x4000000000000000ULL) != 0) {
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    bool outsideArea = false;
+    if (ped != NULL && ped->bStayInArea != 0) {
         if (ped->m_fAreaMaxX < ped->m_matrix.pos.x ||
             ped->m_matrix.pos.x < ped->m_fAreaMinX ||
             ped->m_fAreaMaxY < ped->m_matrix.pos.y ||
             ped->m_matrix.pos.y < ped->m_fAreaMinY) {
-            flag = true;
+            outsideArea = true;
         }
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(outsideArea);
     return 0;
 }
 #else
@@ -400,10 +396,9 @@ void FUN_003bb3d8(void* ped, s32 time) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
-void FUN_003bb408(void* ped) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x280) != *(s32*)(p + 0x8A4)) {
-        switch (*(s32*)(p + 0x8A4)) {
+void CPed::SetStoredObjective() {
+    if (m_prevObjective != m_objective) {
+        switch (m_objective) {
         case 3:
         case 8:
         case 9:
@@ -427,7 +422,7 @@ void FUN_003bb408(void* ped) {
         case 53:
             break;
         default:
-            *(s32*)(p + 0x280) = *(s32*)(p + 0x8A4);
+            m_prevObjective = m_objective;
             break;
         }
     }
@@ -509,7 +504,7 @@ void CPed::SetObjective(s32 newObj) {
             m_prevObjective = newObj;
         } else {
             if (m_objective != newObj) {
-                FUN_003bb408(this);
+                this->SetStoredObjective();
             }
             m_objective = newObj;
         }
@@ -637,7 +632,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             if (FUN_003bb4a0(this, newObj) != 0) {
                 FUN_003bb450(this, newObj);
             } else {
-                FUN_003bb408(this);
+                this->SetStoredObjective();
             }
         }
         m_objective = newObj;
@@ -812,7 +807,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist) {
         m_prevObjective = newObj;
     } else {
         if (m_objective != newObj) {
-            FUN_003bb408(this);
+            this->SetStoredObjective();
         }
         m_objective = newObj;
     }
@@ -862,7 +857,7 @@ void FUN_003bc028(void* ped, s32 state, s16 a, s16 b) {
                 if (*(s32*)(p + 0x8A4) == state) {
                     *(s32*)(p + 0x8A4) = state;
                 } else {
-                    FUN_003bb408(ped);
+                    static_cast<CPed*>(ped)->SetStoredObjective();
                     *(s32*)(p + 0x8A4) = state;
                 }
             }
@@ -989,7 +984,7 @@ void CPed::SetObjective(s32 newObj, const CVectorPad& dest) {
         m_prevObjective = newObj;
     } else {
         if (m_objective != newObj) {
-            FUN_003bb408(this);
+            this->SetStoredObjective();
         }
         m_objective = newObj;
     }
@@ -1085,18 +1080,6 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc8f8);
 
 static inline f32 AbsF(f32 x) {
     return x < 0.0f ? -x : x;
-}
-
-static inline CVectorPad operator+(const CVectorPad& a, const CVectorPad& b) {
-    return CVectorPad(a.x + b.x, a.y + b.y, a.z + b.z);
-}
-
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
-    return CVectorPad(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
-static inline CVectorPad operator*(const CVectorPad& a, f32 s) {
-    return CVectorPad(a.x * s, a.y * s, a.z * s);
 }
 
 #ifdef NON_MATCHING
