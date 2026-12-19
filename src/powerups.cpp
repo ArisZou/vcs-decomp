@@ -46,6 +46,10 @@ extern "C" {
     extern s32 D_00486DDC;
     extern f32 D_004CD2A4;
     extern s32 D_004883C0;
+    f32 FUN_00312b00(f32, f32, f32, f32);
+    f32 func_00312820(void*, s32, f32);
+    s32 FUN_003132b0(void);
+    s32 FUN_00313318(void);
 }
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
@@ -276,13 +280,89 @@ extern "C" void FUN_0030c860(u32 a, u32 b, u32 c, u32 d) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030c8a8(u32 prog, const void* box, s32* out0, s32* out1) {
+    s32 res0, res1;
+    __asm__ __volatile__(
+        ".set noreorder\n\t"
+        "ctc2.i %2, $vi27\n\t"
+        "lqc2 $vf1, 0x0(%3)\n\t"
+        ".word 0x4A0002FF\n\t"
+        ".word 0x4A00D839\n\t"
+        "cfc2.i %0, $vi1\n\t"
+        "cfc2.ni %1, $vi2\n\t"
+        ".set reorder\n\t"
+        : "=r"(res0), "=r"(res1)
+        : "r"(prog), "r"(box)
+        : "memory");
+    *out0 = res0 >> 4;
+    *out1 = res1 >> 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c8a8);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030c8d4(u32 prog, const void* box, s32* out0, s32* out1) {
+    s32 res0, res1;
+    __asm__ __volatile__(
+        ".set noreorder\n\t"
+        "ctc2.i %2, $vi27\n\t"
+        "lqc2 $vf1, 0x0(%3)\n\t"
+        "lqc2 $vf2, 0x10(%3)\n\t"
+        ".word 0x4A00D839\n\t"
+        "cfc2.i %0, $vi1\n\t"
+        "cfc2.ni %1, $vi2\n\t"
+        ".set reorder\n\t"
+        : "=r"(res0), "=r"(res1)
+        : "r"(prog), "r"(box)
+        : "memory");
+    *out0 = res0 >> 4;
+    *out1 = res1 >> 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c8d4);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c900);
+extern "C" void FUN_0030c900(u32 prog, const void* matrices) {
+    __asm__ __volatile__(
+        ".set noreorder\n\t"
+        "ctc2.i %0, $vi27\n\t"
+        "lqc2 $vf1, 0x0(%1)\n\t"
+        "lqc2 $vf2, 0x10(%1)\n\t"
+        "lqc2 $vf3, 0x20(%1)\n\t"
+        "lqc2 $vf4, 0x30(%1)\n\t"
+        "lqc2 $vf5, 0x40(%1)\n\t"
+        "lqc2 $vf6, 0x50(%1)\n\t"
+        "lqc2 $vf7, 0x60(%1)\n\t"
+        "lqc2 $vf8, 0x70(%1)\n\t"
+        "lqc2 $vf9, 0x80(%1)\n\t"
+        "lqc2 $vf10, 0x90(%1)\n\t"
+        "lqc2 $vf11, 0xA0(%1)\n\t"
+        "lqc2 $vf12, 0xB0(%1)\n\t"
+        ".word 0x4A00D839\n\t"
+        ".set reorder\n\t"
+        :
+        : "r"(prog), "r"(matrices)
+        : "memory");
+}
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c940);
+extern "C" void FUN_0030c940(u32 prog, const void* matrices) {
+    __asm__ __volatile__(
+        ".set noreorder\n\t"
+        "ctc2.i %0, $vi27\n\t"
+        "lqc2 $vf1, 0x0(%1)\n\t"
+        "lqc2 $vf2, 0x10(%1)\n\t"
+        "lqc2 $vf3, 0x20(%1)\n\t"
+        "lqc2 $vf4, 0x30(%1)\n\t"
+        ".word 0x4A00D839\n\t"
+        ".set reorder\n\t"
+        :
+        : "r"(prog), "r"(matrices)
+        : "memory");
+}
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_0030C960);
 
@@ -521,9 +601,108 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312450);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312560);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (split jump-table tail func_00312820)
+extern "C" f32 func_00312820(void* ctx, s32 type, f32 value) {
+    (void)ctx;
+    f32 result;
+    f32 hi = 0.0f;
+    s32 simple = 0;
+
+    switch (type) {
+    case 0: case 1: case 5: case 26: case 31: case 34:
+        result = FUN_00312b00(value, 10.0f, 60.0f, 50.0f);
+        break;
+    case 2: case 3: case 4: case 30:
+        hi = 2.0f;
+        simple = 1;
+        break;
+    case 6:
+        result = FUN_00312b00(value, 6.0f, 50.0f, 44.0f);
+        break;
+    case 7: case 16:
+        result = FUN_00312b00(value, 0.1f, 10.0f, 9.9f);
+        break;
+    case 8: case 11:
+        result = FUN_00312b00(value, 30.0f, 130.0f, 100.0f);
+        break;
+    case 9:
+        result = FUN_00312b00(value, 20.0f, 100.0f, 80.0f);
+        break;
+    case 10:
+        hi = 4.0f;
+        simple = 1;
+        break;
+    case 12: case 13: case 32:
+        result = FUN_00312b00(value, 1.0f, 10.0f, 9.0f);
+        break;
+    case 14:
+        result = FUN_00312b00(value, 1.0f, 15.0f, 14.0f);
+        break;
+    case 15:
+        result = FUN_00312b00(value, 8.0f, 50.0f, 42.0f);
+        break;
+    case 17:
+        hi = 20.0f;
+        simple = 1;
+        break;
+    case 18: case 19: case 23: case 29: case 33:
+        hi = 10.0f;
+        simple = 1;
+        break;
+    case 20:
+        result = FUN_00312b00(value, 1.0f, 4.0f, 3.0f);
+        break;
+    case 21:
+        result = FUN_00312b00(value, 0.1f, 5.0f, 4.9f);
+        break;
+    case 22:
+        result = FUN_00312b00(value, 0.1f, 40.0f, 39.9f);
+        break;
+    case 24:
+        result = FUN_00312b00(value, 0.1f, 4.0f, 3.9f);
+        break;
+    case 25:
+        hi = 0.5f;
+        simple = 1;
+        break;
+    case 27:
+        result = FUN_00312b00(value, 4.0f, 40.0f, 36.0f);
+        break;
+    case 28:
+        hi = 5.0f;
+        simple = 1;
+        break;
+    default:
+        return 0.0f;
+    }
+    if (simple) {
+        return FUN_00312b00(value, 0.0f, hi, hi);
+    }
+    return result;
+}
+
+extern "C" f32 FUN_003127e0(void* ctx, s32 type, f32 value) {
+    if ((u32)type < 0x23u) {
+        // Retail dispatches through jtbl_004B5730 into the split tail at
+        // 0x00312820; keep the transfer local so this split wrapper does not
+        // gain an extra call relocation.
+        register void* a0 __asm__("$4") = ctx;
+        register s32 a1 __asm__("$5") = type;
+        __asm__ __volatile__(
+            ".set noreorder\n\t"
+            "j 0x00312820\n\t"
+            "nop\n\t"
+            ".set reorder\n\t"
+            : : "r"(a0), "r"(a1), "f"(value) : "memory");
+    }
+    return 0.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003127e0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00312820);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00312AF8);
 
@@ -584,9 +763,25 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003132b0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313318);
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313390);
+extern "C" s32 FUN_00313390(void) {
+    if (D_004CD2A4 > 1.1f) {
+        if ((D_004CD104 & 0x400) != 0) {
+            return 3;
+        }
+        return 1;
+    }
+    return FUN_003132b0();
+}
 
-INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003133f0);
+extern "C" s32 FUN_003133f0(void) {
+    if (D_004CD2A4 > 1.1f) {
+        if ((D_004CD104 & 0x400) != 0) {
+            return 3;
+        }
+        return 1;
+    }
+    return FUN_00313318();
+}
 
 extern "C" s32 FUN_00313450(void) {
     u32 v = (D_004CD104 & 0x7fff) >> 1;
