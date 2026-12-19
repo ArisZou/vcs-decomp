@@ -10,6 +10,7 @@
 #include "CPlayerInfo.h"
 #include "CPad.h"
 #include "CStats.h"
+#include "CParticle.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
 
@@ -40,11 +41,9 @@ extern "C" {
     extern u32 D_004CD460;
     extern u32 D_004CD4AC;
     extern u32 D_0051E280;
-    extern f32 D_0051E270;
-    extern f32 D_0051E274;
-    extern f32 D_0051E278;
+    extern CVectorPad D_0051E270;
     extern u32 D_0051E27C;
-    extern u8* D_0070F318;
+    extern tParticleSystemData* D_0070F318;
     extern u32 D_004878B4;
     extern f32 D_00488030;
     extern f32 D_00488034;
@@ -135,7 +134,7 @@ extern "C" {
 
     f32 FUN_0028b270(void);
     s32 FUN_002cb7c0(CWeapon* weap, void* entity, s32 a, s32 b);
-    s32 FUN_001e9078(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i);
+    CParticle* FUN_001e9078(f32 a, s32 b, void* c, void* d, s32 e, void* f, s32 g, s32 h, s32 i);
     s32 FUN_00443bc8(u32 a, s32 b);
     f32 FUN_0044a648(f32 y, f32 x);
     f32 FUN_0044a0e0(f32 x);
@@ -238,6 +237,12 @@ extern "C" {
     void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir);
     void FUN_002c5c78(void* ent, CVector* pos);
     void FUN_002c6060(u8* colPoint, CVector* origin);
+
+    void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16 firingRate,
+                               CEntity* shooter, CVector2D* velocity, s32 hasTurn, s32 hasVel) __asm__("FUN_002c5320");
+    void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVectorPad* direction) __asm__("FUN_002c5ab0");
+    void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) __asm__("FUN_002c5c78");
+    void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) __asm__("FUN_002c6060");
     s32 FUN_002c9190(CWeapon* weap, void* ent, CVectorPad* pos);
     void FUN_002c9d70(CVectorPad* pos, CVectorPad* dir);
     s32 FUN_002ca078(CWeapon* weap, void* ent, CVectorPad* pos);
@@ -1391,122 +1396,154 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002C5314);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c5320(s32 wt, CVector* p1, CVector* p2, u16 count, void* ent, void* vel2d, s32 a, s32 b) {
-    CVector diff;
-    diff.x = p1->x - p2->x;
-    diff.y = p1->y - p2->y;
-    diff.z = p1->z - p2->z;
-    f32 len2 = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-    if (len2 <= 0.0f) {
-        diff.x = 1.0f;
+void CWeapon_AddGunEffects(s32 weaponType, CVector* source, CVector* target, u16 firingRate,
+                           CEntity* shooter, CVector2D* velocity, s32 hasTurn, s32 hasVel) {
+    CVector direction;
+    direction.x = source->x - target->x;
+    direction.y = source->y - target->y;
+    direction.z = source->z - target->z;
+    f32 lengthSqr = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    if (lengthSqr <= 0.0f) {
+        direction.x = 1.0f;
     } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        diff.x *= inv; diff.y *= inv; diff.z *= inv;
+        f32 invLength = 1.0f / CVectorSqrt(lengthSqr);
+        direction.x *= invLength;
+        direction.y *= invLength;
+        direction.z *= invLength;
     }
-    f32 lenXY = diff.x * diff.x + diff.y * diff.y;
-    f32 nx = 1.0f, ny = diff.y;
-    if (lenXY > 0.0f) {
-        f32 inv = 1.0f / sqrtf(lenXY);
-        nx = diff.x * inv;
-        ny = diff.y * inv;
+    f32 lengthXYSqr = direction.x * direction.x + direction.y * direction.y;
+    f32 aheadX = 1.0f;
+    f32 aheadY = direction.y;
+    if (lengthXYSqr > 0.0f) {
+        f32 invLength = 1.0f / CVectorSqrt(lengthXYSqr);
+        aheadX = direction.x * invLength;
+        aheadY = direction.y * invLength;
     }
-    CVectorPad pos, dir, shellPos, shellVel;
-    f32 scale;
-    switch (wt) {
+    CVectorPad flashPos, flashDir, shellPos, shellVel;
+    f32 shellSize;
+    switch (weaponType) {
     case 0x13:
     case 0x14:
     case 0x1E:
     case 0x1F:
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir.x = 0.0f; dir.y = 0.0f; dir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &pos, &dir, 0, 0);
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir = *(CVectorPad*)&diff;
-        FUN_00169098(&pos, &dir, 1);
-        if (wt == 0x14) return;
-        shellVel.x = ny * 5.0f;
-        shellVel.y = -nx * 5.0f;
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = 0.0f;
+        flashDir.y = 0.0f;
+        flashDir.z = 0.0f;
+        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = direction.x;
+        flashDir.y = direction.y;
+        flashDir.z = direction.z;
+        FUN_00169098(&flashPos, &flashDir, 1);
+        if (weaponType == 0x14) return;
+        shellVel.x = aheadY * 5.0f;
+        shellVel.y = -aheadX * 5.0f;
         shellVel.z = 0.0f;
         {
-            f32 slen2 = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
-            if (slen2 <= 0.0f) {
+            f32 speedSqr = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
+            if (speedSqr <= 0.0f) {
                 shellVel.x = 1.0f;
             } else {
-                f32 inv = 1.0f / sqrtf(slen2);
-                shellVel.x *= inv;
-                shellVel.y *= inv;
+                f32 invSpeed = 1.0f / CVectorSqrt(speedSqr);
+                shellVel.x *= invSpeed;
+                shellVel.y *= invSpeed;
             }
         }
-        shellPos.x = p1->x + nx * 0.2f;
-        shellPos.y = p1->y + ny * 0.2f;
-        shellPos.z = p1->z;
-        FUN_002c5ab0(0.015f, ent, &shellPos, (CVector*)&shellVel);
+        shellPos.x = source->x + aheadX * 0.2f;
+        shellPos.y = source->y + aheadY * 0.2f;
+        shellPos.z = source->z;
+        CWeapon_AddGunshell(0.015f, shooter, &shellPos, &shellVel);
         return;
     case 0x18:
     case 0x19:
     case 0x1A:
     case 0x1B:
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir.x = 0.0f; dir.y = 0.0f; dir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &pos, &dir, 0, 0);
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir = *(CVectorPad*)&diff;
-        FUN_00169098(&pos, &dir, 1);
-        shellVel.x = ny * 5.0f;
-        shellVel.y = -nx * 5.0f;
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = 0.0f;
+        flashDir.y = 0.0f;
+        flashDir.z = 0.0f;
+        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = direction.x;
+        flashDir.y = direction.y;
+        flashDir.z = direction.z;
+        FUN_00169098(&flashPos, &flashDir, 1);
+        shellVel.x = aheadY * 5.0f;
+        shellVel.y = -aheadX * 5.0f;
         shellVel.z = 0.0f;
         {
-            f32 slen2 = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
-            if (slen2 <= 0.0f) {
+            f32 speedSqr = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
+            if (speedSqr <= 0.0f) {
                 shellVel.x = 1.0f;
             } else {
-                f32 inv = 1.0f / sqrtf(slen2);
-                shellVel.x *= inv;
-                shellVel.y *= inv;
+                f32 invSpeed = 1.0f / CVectorSqrt(speedSqr);
+                shellVel.x *= invSpeed;
+                shellVel.y *= invSpeed;
             }
         }
-        shellPos.x = p1->x + nx * 0.2f;
-        shellPos.y = p1->y + ny * 0.2f;
-        shellPos.z = p1->z;
-        scale = 0.015f;
+        shellPos.x = source->x + aheadX * 0.2f;
+        shellPos.y = source->y + aheadY * 0.2f;
+        shellPos.z = source->z;
+        shellSize = 0.015f;
         break;
     case 0x1C:
     case 0x1D:
     case 0x22:
     case 0x23:
     case 0x25:
-        if (count < 0x32) {
+        if (firingRate < 0x32) {
             D_0048802C++;
             if ((D_0048802C & 1) != 0) return;
         }
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir.x = 0.0f; dir.y = 0.0f; dir.z = 0.0f;
-        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &pos, &dir, 0, 0);
-        pos.x = p1->x; pos.y = p1->y; pos.z = p1->z;
-        dir = *(CVectorPad*)&diff;
-        FUN_00169098(&pos, &dir, wt == 0x23 ? 3 : 0);
-        shellVel.x = ny * 5.0f;
-        shellVel.y = -nx * 5.0f;
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = 0.0f;
+        flashDir.y = 0.0f;
+        flashDir.z = 0.0f;
+        FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &flashPos, &flashDir, 0, 0);
+        flashPos.x = source->x;
+        flashPos.y = source->y;
+        flashPos.z = source->z;
+        flashDir.x = direction.x;
+        flashDir.y = direction.y;
+        flashDir.z = direction.z;
+        if (weaponType == 0x23) {
+            FUN_00169098(&flashPos, &flashDir, 3);
+        } else {
+            FUN_00169098(&flashPos, &flashDir, 0);
+        }
+        shellVel.x = aheadY * 5.0f;
+        shellVel.y = -aheadX * 5.0f;
         shellVel.z = 0.0f;
         {
-            f32 slen2 = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
-            if (slen2 <= 0.0f) {
+            f32 speedSqr = shellVel.x * shellVel.x + shellVel.y * shellVel.y;
+            if (speedSqr <= 0.0f) {
                 shellVel.x = 1.0f;
             } else {
-                f32 inv = 1.0f / sqrtf(slen2);
-                shellVel.x *= inv;
-                shellVel.y *= inv;
+                f32 invSpeed = 1.0f / CVectorSqrt(speedSqr);
+                shellVel.x *= invSpeed;
+                shellVel.y *= invSpeed;
             }
         }
-        shellPos.x = p1->x + nx * 0.65f;
-        shellPos.y = p1->y + ny * 0.65f;
-        shellPos.z = p1->z;
-        scale = 0.02f;
+        shellPos.x = source->x + aheadX * 0.65f;
+        shellPos.y = source->y + aheadY * 0.65f;
+        shellPos.z = source->z;
+        shellSize = 0.02f;
         break;
     default:
         return;
     }
-    FUN_002c5ab0(scale, ent, &shellPos, (CVector*)&shellVel);
+    CWeapon_AddGunshell(shellSize, shooter, &shellPos, &shellVel);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c5320);
@@ -1517,31 +1554,33 @@ void FUN_002c5aa8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir) {
-    if (ent == NULL) return;
-    CVectorPad vel;
-    vel.x = -dir->x * 0.05f;
-    vel.y = -dir->y * 0.05f;
-    vel.z = FUN_004080b8() * 0.06f + 0.02f;
-    s32 rot = FUN_00443bc8(FUN_00408058(), 0x28) - 0x14;
-    u32 col[4];
-    col[0] = 0;
+void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVectorPad* direction) {
+    if (shooter == NULL) return;
+    CVectorPad velocity;
+    velocity.x = -direction->x * 0.05f;
+    velocity.y = -direction->y * 0.05f;
+    velocity.z = FUN_004080b8() * 0.06f + 0.02f;
+    s32 rotation = FUN_00443bc8(FUN_00408058(), 0x28) - 0x14;
+    RwRGBA color;
+    color.red = 0;
+    color.green = 0;
+    color.blue = 0;
+    color.alpha = 0;
     if (D_0051E280 == 0) {
-        D_0051E278 = 0.0f;
+        D_0051E270.z = 0.0f;
         D_0051E280 = 1;
-        D_0051E270 = 0.0f;
-        D_0051E274 = 0.0f;
+        D_0051E270.x = 0.0f;
+        D_0051E270.y = 0.0f;
     }
-    u8* e = (u8*)ent;
-    CVectorPad entPos = *(CVectorPad*)(e + 0x30);
-    f32 dx = entPos.x - D_0051E270;
-    f32 dy = entPos.y - D_0051E274;
-    f32 dz = entPos.z - D_0051E278;
+    CVectorPad shooterPos = shooter->m_matrix.pos;
+    f32 dx = shooterPos.x - D_0051E270.x;
+    f32 dy = shooterPos.y - D_0051E270.y;
+    f32 dz = shooterPos.z - D_0051E270.z;
     if (__builtin_fabsf(dx) + __builtin_fabsf(dy) + __builtin_fabsf(dz) > 1.5f) {
-        *(CVectorPad*)&D_0051E270 = entPos;
-        FUN_001e9078(scale, 0x45, pos, &vel, 0, col, rot, 0, 0);
+        D_0051E270 = shooterPos;
+        FUN_001e9078(size, 0x45, source, &velocity, 0, &color, rotation, 0, 0);
     } else {
-        FUN_001e9078(scale, 0x46, pos, &vel, 0, col, rot, 0, 0);
+        FUN_001e9078(size, 0x46, source, &velocity, 0, &color, rotation, 0, 0);
     }
 }
 #else
@@ -1550,74 +1589,76 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c5ab0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c5c78(void* ent, CVector* pos) {
-    u8* e = (u8*)ent;
+void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) {
     f32 angle = 0.0f;
-    if (-*(f32*)(e + 0x10) != 0.0f || *(f32*)(e + 0x14) != 0.0f) {
-        angle = FUN_0044a648(-*(f32*)(e + 0x10), *(f32*)(e + 0x14));
+    if (-shooter->m_matrix.up.x != 0.0f || shooter->m_matrix.up.y != 0.0f) {
+        angle = FUN_0044a648(-shooter->m_matrix.up.x, shooter->m_matrix.up.y);
     }
     f32 cosThresh = FUN_0044a0e0(0.02617994f);
-    u8* sys = D_0070F318 + 0x2A48;
-    f32* pt = *(f32**)(D_0070F318 + 0x2AC8);
-    f32* prev = NULL;
-    while (pt != NULL) {
+    tParticleSystemData* particleSystem = &D_0070F318[82];
+    CParticle* particle = particleSystem->m_pParticles;
+    CParticle* prev = NULL;
+    while (particle != NULL) {
         s32 remove = 0;
-        f32 dx = pt[0] - pos->x;
-        f32 dy = pt[1] - pos->y;
-        f32 len2 = dx * dx + dy * dy;
-        f32 nx = 1.0f, ny = dy;
-        if (len2 > 0.0f) {
-            f32 inv = 1.0f / sqrtf(len2);
-            nx = dx * inv;
-            ny = dy * inv;
+        f32 dx = particle->m_vecPosition.x - source->x;
+        f32 dy = particle->m_vecPosition.y - source->y;
+        f32 lengthSqr = dx * dx + dy * dy;
+        f32 nx = 1.0f;
+        f32 ny = dy;
+        if (lengthSqr > 0.0f) {
+            f32 invLength = 1.0f / CVectorSqrt(lengthSqr);
+            nx = dx * invLength;
+            ny = dy * invLength;
         }
         f32 rad = angle * 57.295776f * 0.017453216f;
         f32 fx = -FUN_0044a2d0(rad);
         f32 fy = FUN_0044a0e0(rad);
-        f32 flen2 = fx * fx + fy * fy;
-        f32 fnx = 1.0f, fny = fy;
-        if (flen2 > 0.0f) {
-            f32 inv = 1.0f / sqrtf(flen2);
-            fnx = fx * inv;
-            fny = fy * inv;
+        f32 fireLengthSqr = fx * fx + fy * fy;
+        f32 fnx = 1.0f;
+        f32 fny = fy;
+        if (fireLengthSqr > 0.0f) {
+            f32 invLength = 1.0f / CVectorSqrt(fireLengthSqr);
+            fnx = fx * invLength;
+            fny = fy * invLength;
         }
         f32 dot = fnx * nx + fny * ny;
         if (dot > 0.0f && dot > cosThresh) {
-            f32 ddx = pos->x - pt[0];
-            f32 ddy = pos->y - pt[1];
-            f32 ddz = pos->z - pt[2];
+            f32 ddx = source->x - particle->m_vecPosition.x;
+            f32 ddy = source->y - particle->m_vecPosition.y;
+            f32 ddz = source->z - particle->m_vecPosition.z;
             if (ddx * ddx + ddy * ddy + ddz * ddz < 40000.0f) {
                 remove = 1;
                 D_004CD4AC++;
-                u32 col = *(u32*)(pt + 0x11);
-                u8 alpha = *((u8*)pt + 0x2D);
+                RwRGBA color = particle->m_Color;
+                u8 alpha = particle->m_nAlpha;
                 for (s32 i = 7; i >= 0; i--) {
-                    u32 r = FUN_00408058();
+                    u32 random = FUN_00408058();
                     s32 size = FUN_00443bc8(FUN_00408058(), 0x14) + 0x14;
-                    CVectorPad vel;
-                    vel.x = -3.0f + 6.0f * FUN_004080b8();
-                    vel.y = -3.0f + 6.0f * FUN_004080b8();
-                    vel.z = -3.0f + 6.0f * FUN_004080b8();
-                    s32 p = FUN_001e9078(0.3f, 0x3F, pt, &vel, 0, &col, size, 0, r & 3);
-                    if (p != 0) {
-                        *(u8*)(p + 0x2D) = alpha;
+                    CVectorPad velocity;
+                    velocity.x = -3.0f + 6.0f * FUN_004080b8();
+                    velocity.y = -3.0f + 6.0f * FUN_004080b8();
+                    velocity.z = -3.0f + 6.0f * FUN_004080b8();
+                    CParticle* spawned =
+                        FUN_001e9078(0.3f, 0x3F, &particle->m_vecPosition, &velocity, 0, &color, size, 0, random & 3);
+                    if (spawned != NULL) {
+                        spawned->m_nAlpha = alpha;
                     }
                 }
             }
         }
-        f32* next;
+        CParticle* next;
         if (remove == 0) {
-            next = (f32*)*(u32*)(pt + 0x12);
-            prev = pt;
+            next = particle->m_pNext;
+            prev = particle;
         } else {
-            FUN_001ebcf0(pt, prev, sys);
+            FUN_001ebcf0(particle, prev, particleSystem);
             if (prev == NULL) {
-                next = *(f32**)(sys + 0x80);
+                next = particleSystem->m_pParticles;
             } else {
-                next = (f32*)*(u32*)(prev + 0x12);
+                next = prev->m_pNext;
             }
         }
-        pt = next;
+        particle = next;
     }
 }
 #else
@@ -1626,53 +1667,68 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c5c78);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c6060(u8* colPoint, CVector* origin) {
-    f32* cp = (f32*)colPoint;
-    f32 dx = cp[0] - origin->x;
-    f32 dy = cp[1] - origin->y;
-    f32 dz = cp[2] - origin->z;
-    f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
-    f32 scale = dist * 0.1f;
+void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) {
+    f32 dx = colPoint->m_vecPosition.x - origin->x;
+    f32 dy = colPoint->m_vecPosition.y - origin->y;
+    f32 dz = colPoint->m_vecPosition.z - origin->z;
+    f32 distance = CVectorSqrt(dx * dx + dy * dy + dz * dz);
+    f32 scale = distance * 0.1f;
     if (scale <= 0.2f) scale = 0.2f;
-    f32 inv = 1.0f / dist;
-    CVectorPad pos, vel;
-    pos.x = cp[0] - inv * (scale * dx);
-    pos.y = cp[1] - inv * (scale * dy);
-    pos.z = cp[2] - inv * (scale * dz);
-    u8 rgba[4];
-    switch (colPoint[0x32]) {
+    f32 invDistance = 1.0f / distance;
+    CVectorPad pos, velocity;
+    pos.x = colPoint->m_vecPosition.x - invDistance * (scale * dx);
+    pos.y = colPoint->m_vecPosition.y - invDistance * (scale * dy);
+    pos.z = colPoint->m_vecPosition.z - invDistance * (scale * dz);
+    RwRGBA color;
+    switch (colPoint->m_nSurfaceTypeB) {
     case 2:
     case 4:
     case 0x12:
     case 0x21:
-        vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f;
-        rgba[0] = 0x60; rgba[1] = 0x39; rgba[2] = 0x13; rgba[3] = 0xFF;
-        FUN_001e9078(0.0f, 0x59, colPoint, &vel, 0, rgba, 0, 0, 0);
+        velocity.x = 0.0f;
+        velocity.y = 0.0f;
+        velocity.z = 0.0f;
+        color.red = 0x60;
+        color.green = 0x39;
+        color.blue = 0x13;
+        color.alpha = 0xFF;
+        FUN_001e9078(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
         pos.x += FUN_004080b8() * 0.4f - 0.2f;
         pos.y += FUN_004080b8() * 0.4f - 0.2f;
         pos.z += FUN_004080b8() * 0.4f - 0.2f;
-        vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f;
-        FUN_001e9040(0, 0x44, &pos, &vel, 0, 0, 0, 0, 0);
+        velocity.x = 0.0f;
+        velocity.y = 0.0f;
+        velocity.z = 0.0f;
+        FUN_001e9040(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
         break;
     case 0x13:
-        vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f;
-        rgba[0] = 0x44; rgba[1] = 0x8C; rgba[2] = 0xCB; rgba[3] = 0xFF;
-        FUN_001e9078(0.0f, 0x59, colPoint, &vel, 0, rgba, 0, 0, 0);
-        vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f;
-        FUN_001e9040(0, 0x24, colPoint, &vel, 0, 0, 0, 0, 0);
+        velocity.x = 0.0f;
+        velocity.y = 0.0f;
+        velocity.z = 0.0f;
+        color.red = 0x44;
+        color.green = 0x8C;
+        color.blue = 0xCB;
+        color.alpha = 0xFF;
+        FUN_001e9078(0.0f, 0x59, colPoint, &velocity, 0, &color, 0, 0, 0);
+        velocity.x = 0.0f;
+        velocity.y = 0.0f;
+        velocity.z = 0.0f;
+        FUN_001e9040(0, 0x24, colPoint, &velocity, 0, 0, 0, 0, 0);
         break;
     default:
         for (u32 i = 0; i < 10; i++) {
-            vel.x = cp[8] * 0.05f;
-            vel.y = cp[9] * 0.05f;
-            vel.z = cp[10] * 0.05f;
-            FUN_001e9040(0, 0, colPoint, &vel, 0, 0, 0, 0, 0);
+            velocity.x = colPoint->m_vecNormal.x * 0.05f;
+            velocity.y = colPoint->m_vecNormal.y * 0.05f;
+            velocity.z = colPoint->m_vecNormal.z * 0.05f;
+            FUN_001e9040(0, 0, colPoint, &velocity, 0, 0, 0, 0, 0);
         }
         pos.x += FUN_004080b8() * 0.4f - 0.2f;
         pos.y += FUN_004080b8() * 0.4f - 0.2f;
         pos.z += FUN_004080b8() * 0.4f - 0.2f;
-        vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f;
-        FUN_001e9040(0, 0x44, &pos, &vel, 0, 0, 0, 0, 0);
+        velocity.x = 0.0f;
+        velocity.y = 0.0f;
+        velocity.z = 0.0f;
+        FUN_001e9040(0, 0x44, &pos, &velocity, 0, 0, 0, 0, 0);
         break;
     }
 }
