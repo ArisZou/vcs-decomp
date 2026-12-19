@@ -4,6 +4,27 @@
 #include "CPool.h"
 #include "CObject.h"
 
+struct CFerrisWheelModels {
+    u8 m_pad00[0x132];
+    u16 m_nHubModel;   // 0x132
+    u16 m_nCabinModel; // 0x134
+};
+
+struct CWorldMovingObject {
+    CMatrix m_matrix;     // 0x00..0x3F
+    CMatrix* m_pMatrix;   // 0x40
+    u8 m_pad44[0x0C];     // 0x44..0x4F
+    s32 m_bEnabled;       // 0x50
+    s32 m_bDirty;         // 0x54
+};
+
+struct CWorldLevel {
+    u8 m_pad000[0x650];
+    CWorldMovingObject m_movingObject0; // 0x650
+    u8 m_pad6A8[0x720 - 0x6A8];
+    CWorldMovingObject m_movingObject1; // 0x720
+};
+
 extern "C" {
     extern CEntity* D_00486020;
     extern f32 D_00486024;
@@ -23,13 +44,13 @@ extern "C" {
     extern f32 D_0072D228[12];
     extern CObject* D_0072D258[12];
 
-    extern CPool* D_00487A9C;
     extern u8* D_0048A040;
+    extern CFerrisWheelModels* gSpecialModels __asm__("D_0048A040");
     extern s32 D_004873F0;
     extern const char D_004A5128[];
     extern f32 D_004CD110;
-    extern u8 D_006F44D0[];
-    extern u8* D_0048F4F8;
+    extern CMatrix D_006F44D0;
+    extern CWorldLevel* D_0048F4F8;
 
     void FUN_003cb900(s32 mi, s32 flags, const char* name);
     s32 FUN_003cba78(s32 mi);
@@ -47,9 +68,9 @@ extern "C" {
 
     void FUN_001755e0(void);
     void FUN_00175600(void);
-    void FUN_00175620(void);
-    void FUN_00176310(void);
-    void FUN_001763e0(void);
+    void FerrisWheel_Update(void) __asm__("FUN_00175620");
+    void FerrisWheel_Init(void) __asm__("FUN_00176310");
+    void FerrisWheel_CreateCabins(void) __asm__("FUN_001763e0");
     void FUN_00176680(void);
     void FUN_00176770(void);
     void FUN_00176798(void);
@@ -79,44 +100,45 @@ static inline void SetMatrixRotate(CMatrix* mat, f32 rx, f32 ry, f32 rz) {
 }
 
 void FUN_001755e0(void) {
-    FUN_00176310();
+    FerrisWheel_Init();
 }
 
 void FUN_00175600(void) {
     FUN_00176680();
 }
 
-static inline void CopyMatrixToRW(CMatrix* mat, u8* rwMat) {
+static inline void CopyMatrixToRW(const CMatrix& mat, CMatrix* rwMat) {
     if (rwMat != NULL) {
-        *(f32*)(rwMat + 0x00) = mat->right.x;
-        *(f32*)(rwMat + 0x04) = mat->right.y;
-        *(f32*)(rwMat + 0x08) = mat->right.z;
-        *(f32*)(rwMat + 0x10) = mat->up.x;
-        *(f32*)(rwMat + 0x14) = mat->up.y;
-        *(f32*)(rwMat + 0x18) = mat->up.z;
-        *(f32*)(rwMat + 0x20) = mat->at.x;
-        *(f32*)(rwMat + 0x24) = mat->at.y;
-        *(f32*)(rwMat + 0x28) = mat->at.z;
-        *(f32*)(rwMat + 0x30) = mat->pos.x;
-        *(f32*)(rwMat + 0x34) = mat->pos.y;
-        *(f32*)(rwMat + 0x38) = mat->pos.z;
+        rwMat->right.x = mat.right.x;
+        rwMat->right.y = mat.right.y;
+        rwMat->right.z = mat.right.z;
+        rwMat->up.x = mat.up.x;
+        rwMat->up.y = mat.up.y;
+        rwMat->up.z = mat.up.z;
+        rwMat->at.x = mat.at.x;
+        rwMat->at.y = mat.at.y;
+        rwMat->at.z = mat.at.z;
+        rwMat->pos.x = mat.pos.x;
+        rwMat->pos.y = mat.pos.y;
+        rwMat->pos.z = mat.pos.z;
     }
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00175620(void) {
+void FerrisWheel_Update(void) {
     if (D_00486020 == NULL) {
         return;
     }
-    f32 dx = *(f32*)(D_006F44D0 + 0x30) - D_00486020->m_matrix.pos.x;
-    f32 dy = *(f32*)(D_006F44D0 + 0x34) - D_00486020->m_matrix.pos.y;
-    f32 dz = *(f32*)(D_006F44D0 + 0x38) - D_00486020->m_matrix.pos.z;
+
+    f32 dx = D_006F44D0.pos.x - D_00486020->m_matrix.pos.x;
+    f32 dy = D_006F44D0.pos.y - D_00486020->m_matrix.pos.y;
+    f32 dz = D_006F44D0.pos.z - D_00486020->m_matrix.pos.z;
     f32 distSq = dx * dx + dy * dy + dz * dz;
     if (distSq > 90000.0f) {
         FUN_00176680();
     } else if (distSq < 75625.0f) {
-        FUN_001763e0();
+        FerrisWheel_CreateCabins();
     }
 
     f32 swingImpulse = 0.0f;
@@ -175,46 +197,74 @@ void FUN_00175620(void) {
 
     f32 c = FUN_0044a0e0(dAngle);
     f32 s = FUN_0044a2d0(dAngle);
-    CMatrix* wheelMat = &D_00486020->m_matrix;
-    CMatrix rotMat;
-    rotMat.right.x = wheelMat->right.x;
-    rotMat.right.y = wheelMat->right.y;
-    rotMat.right.z = wheelMat->right.z;
-    rotMat.up.x = wheelMat->up.x * c + wheelMat->at.x * s;
-    rotMat.up.y = wheelMat->up.y * c + wheelMat->at.y * s;
-    rotMat.up.z = wheelMat->up.z * c + wheelMat->at.z * s;
-    rotMat.at.x = wheelMat->up.x * -s + wheelMat->at.x * c;
-    rotMat.at.y = wheelMat->up.y * -s + wheelMat->at.y * c;
-    rotMat.at.z = wheelMat->up.z * -s + wheelMat->at.z * c;
-    rotMat.pos.x = wheelMat->right.x * 0.0f + wheelMat->up.x * 0.0f + wheelMat->at.x * 0.0f + wheelMat->pos.x;
-    rotMat.pos.y = wheelMat->right.y * 0.0f + wheelMat->up.y * 0.0f + wheelMat->at.y * 0.0f + wheelMat->pos.y;
-    rotMat.pos.z = wheelMat->right.z * 0.0f + wheelMat->up.z * 0.0f + wheelMat->at.z * 0.0f + wheelMat->pos.z;
-    *wheelMat = rotMat;
-    CopyMatrixToRW(wheelMat, *(u8**)((u8*)wheelMat + 0x40));
+
+    CObjectPlaceable rotation;
+    rotation.m_pMatrix = NULL;
+    rotation.m_bOwnsMatrix = 0;
+    rotation.m_matrix.right.x = 1.0f;
+    rotation.m_matrix.right.y = 0.0f;
+    rotation.m_matrix.right.z = 0.0f;
+    rotation.m_matrix.up.x = 0.0f;
+    rotation.m_matrix.up.y = c;
+    rotation.m_matrix.up.z = s;
+    rotation.m_matrix.at.x = 0.0f;
+    rotation.m_matrix.at.y = -s;
+    rotation.m_matrix.at.z = c;
+    rotation.m_matrix.pos.x = 0.0f;
+    rotation.m_matrix.pos.y = 0.0f;
+    rotation.m_matrix.pos.z = 0.0f;
+
+    {
+        CObjectPlaceable transformed;
+        transformed.m_pMatrix = NULL;
+        transformed.m_bOwnsMatrix = 0;
+        CMatrix& wheelMat = D_00486020->m_matrix;
+        CMatrix& newMat = transformed.m_matrix;
+        newMat.right.x = wheelMat.right.x;
+        newMat.right.y = wheelMat.right.y;
+        newMat.right.z = wheelMat.right.z;
+        newMat.up.x = wheelMat.up.x * rotation.m_matrix.up.y + wheelMat.at.x * rotation.m_matrix.up.z;
+        newMat.up.y = wheelMat.up.y * rotation.m_matrix.up.y + wheelMat.at.y * rotation.m_matrix.up.z;
+        newMat.up.z = wheelMat.up.z * rotation.m_matrix.up.y + wheelMat.at.z * rotation.m_matrix.up.z;
+        newMat.at.x = wheelMat.up.x * rotation.m_matrix.at.y + wheelMat.at.x * rotation.m_matrix.at.z;
+        newMat.at.y = wheelMat.up.y * rotation.m_matrix.at.y + wheelMat.at.y * rotation.m_matrix.at.z;
+        newMat.at.z = wheelMat.up.z * rotation.m_matrix.at.y + wheelMat.at.z * rotation.m_matrix.at.z;
+        newMat.pos.x = wheelMat.right.x * rotation.m_matrix.pos.x +
+                       wheelMat.up.x * rotation.m_matrix.pos.y +
+                       wheelMat.at.x * rotation.m_matrix.pos.z + wheelMat.pos.x;
+        newMat.pos.y = wheelMat.right.y * rotation.m_matrix.pos.x +
+                       wheelMat.up.y * rotation.m_matrix.pos.y +
+                       wheelMat.at.y * rotation.m_matrix.pos.z + wheelMat.pos.y;
+        newMat.pos.z = wheelMat.right.z * rotation.m_matrix.pos.x +
+                       wheelMat.up.z * rotation.m_matrix.pos.y +
+                       wheelMat.at.z * rotation.m_matrix.pos.z + wheelMat.pos.z;
+        wheelMat = newMat;
+        D_00486020->UpdateRW();
+    }
 
     if (D_0048F4F8 == NULL) {
         FUN_00471458();
     }
-    if (*(s32*)(D_0048F4F8 + 0x6A0) != 0) {
+    if (D_0048F4F8->m_movingObject0.m_bEnabled != 0) {
         if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
-        u8* ws = D_0048F4F8;
-        *(s32*)(ws + 0x6A4) = 1;
-        *(CMatrix*)(ws + 0x650) = D_00486020->m_matrix;
-        CopyMatrixToRW((CMatrix*)(ws + 0x650), *(u8**)(ws + 0x690));
+        CWorldMovingObject& obj = D_0048F4F8->m_movingObject0;
+        obj.m_bDirty = 1;
+        obj.m_matrix = D_00486020->m_matrix;
+        CopyMatrixToRW(obj.m_matrix, obj.m_pMatrix);
     }
     if (D_0048F4F8 == NULL) {
         FUN_00471458();
     }
-    if (*(s32*)(D_0048F4F8 + 0x770) != 0) {
+    if (D_0048F4F8->m_movingObject1.m_bEnabled != 0) {
         if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
-        u8* ws = D_0048F4F8;
-        *(s32*)(ws + 0x774) = 1;
-        *(CMatrix*)(ws + 0x720) = D_00486020->m_matrix;
-        CopyMatrixToRW((CMatrix*)(ws + 0x720), *(u8**)(ws + 0x760));
+        CWorldMovingObject& obj = D_0048F4F8->m_movingObject1;
+        obj.m_bDirty = 1;
+        obj.m_matrix = D_00486020->m_matrix;
+        CopyMatrixToRW(obj.m_matrix, obj.m_pMatrix);
     }
 
     f32 radius = D_0048603C;
@@ -244,15 +294,15 @@ void FUN_00175620(void) {
                 moveSpeed.y = (ty - cabin->m_matrix.pos.y) * invDt;
                 moveSpeed.z = (tz - cabin->m_matrix.pos.z) * invDt;
                 FUN_003562c0(cabin, &moveSpeed);
-                FUN_00472688(tx, ty, tz, cabin);
+                cabin->SetPosn(tx, ty, tz);
 
                 CVectorPad savedPos = cabin->m_matrix.pos;
                 SetMatrixRotate(&cabin->m_matrix, D_0072D228[i], 0.0f, 3.1415927f);
                 cabin->m_matrix.pos.x = savedPos.x;
                 cabin->m_matrix.pos.y = savedPos.y;
                 cabin->m_matrix.pos.z = savedPos.z;
-                CopyMatrixToRW(&cabin->m_matrix, *(u8**)((u8*)cabin + 0x40));
-                FUN_003c3208(cabin);
+                cabin->UpdateRW();
+                cabin->UpdateRwFrame();
                 FUN_00347740(cabin);
             }
         }
@@ -265,18 +315,15 @@ INCLUDE_ASM("asm/nonmatchings/bridges", FUN_00175620);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00176310(void) {
-    CPool* pool = D_00487A9C;
+void FerrisWheel_Init(void) {
+    CPool* pool = CPools::GetBuildingPool();
     for (s32 i = 11; i >= 0; i--) {
         D_0072D258[i] = NULL;
     }
     D_00486020 = NULL;
     for (s32 i = pool->m_nSize - 1; i >= 0; i--) {
-        CEntity* ent = NULL;
-        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
-            ent = (CEntity*)((u8*)pool->m_pSlots + i * 0x60);
-        }
-        if (ent != NULL && (s32)ent->m_nModelIndex == (s32)*(u16*)(D_0048A040 + 0x132)) {
+        CEntity* ent = pool->GetSlot<CEntity>(i);
+        if (ent != NULL && (s32)ent->m_nModelIndex == (s32)gSpecialModels->m_nHubModel) {
             D_00486020 = ent;
         }
     }
@@ -288,31 +335,33 @@ INCLUDE_ASM("asm/nonmatchings/bridges", FUN_00176310);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001763e0(void) {
+void FerrisWheel_CreateCabins(void) {
     if (D_00486032 == 0) {
+        s32 cabinModel = gSpecialModels->m_nCabinModel;
         if (D_00486033 == 0) {
-            FUN_003cb900(*(u16*)(D_0048A040 + 0x134), 1, D_004A5128);
+            FUN_003cb900(cabinModel, 1, D_004A5128);
             D_00486033 = 1;
         }
-        if (FUN_003cba78(*(u16*)(D_0048A040 + 0x134)) != 0) {
+        if (FUN_003cba78(cabinModel) != 0) {
             for (s32 i = 0; i < 12; i++) {
                 D_0072D1F8[i] = 0.0f;
                 D_0072D228[i] = 0.0f;
-                CObject* cabin = FUN_00130f40(FUN_00131380(0x1F0), (s32)*(u16*)(D_0048A040 + 0x134), 1);
+                CObject* cabin = FUN_00130f40(FUN_00131380(0x1F0), cabinModel, 1);
                 D_0072D258[i] = cabin;
                 if (cabin != NULL) {
-                    FUN_00472688(D_00486020->m_matrix.pos.x, D_00486020->m_matrix.pos.y, D_00486020->m_matrix.pos.z, cabin);
-                    CObject* c = D_0072D258[i];
-                    CVectorPad pos = c->m_matrix.pos;
-                    SetMatrixRotate(&c->m_matrix, 0.0f, 0.0f, 3.1415927f);
-                    c->m_matrix.pos.x = pos.x;
-                    c->m_matrix.pos.y = pos.y;
-                    c->m_matrix.pos.z = pos.z;
-                    FUN_0018f8f8(D_0072D258[i]);
-                    *((u8*)D_0072D258[i] + 0x1DC) = 5;
+                    cabin->SetPosn(D_00486020->m_matrix.pos.x,
+                                   D_00486020->m_matrix.pos.y,
+                                   D_00486020->m_matrix.pos.z);
+                    CVectorPad pos = cabin->m_matrix.pos;
+                    SetMatrixRotate(&cabin->m_matrix, 0.0f, 0.0f, 3.1415927f);
+                    cabin->m_matrix.pos.x = pos.x;
+                    cabin->m_matrix.pos.y = pos.y;
+                    cabin->m_matrix.pos.z = pos.z;
+                    FUN_0018f8f8(cabin);
+                    cabin->ObjectCreatedBy = 5;
                 }
             }
-            FUN_003cbeb8(*(u16*)(D_0048A040 + 0x134));
+            FUN_003cbeb8(cabinModel);
             D_00486033 = 0;
             D_00486032 = 1;
         }
