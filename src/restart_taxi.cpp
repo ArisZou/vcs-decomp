@@ -25,14 +25,14 @@ struct UnkListNode {
     u16 next;
     u16 prev;
     u32 flags;
-    void** vtable;
+    void (**vtable)();
 };
 
 struct UnkListMgr {
-    void* pool0;
-    void* pool1;
-    void* pool2;
-    void* pool3;
+    UnkListNode* pool0;
+    UnkListNode* pool1;
+    UnkListNode* pool2;
+    UnkListNode* pool3;
     s16 free0;
     s16 free1;
     s16 free2;
@@ -146,8 +146,8 @@ extern "C" {
     extern void* D_00487A98;
 
     void FUN_0045cfb8(void*, s32, s32);
-    void* FUN_0040d618(void*);
-    void* FUN_0040d648(void*);
+    UnkListNode* FUN_0040d618(void*);
+    UnkListNode* FUN_0040d648(void*);
     void FUN_002dfec8(void*);
     void FUN_002e0010(void*);
     void FUN_0038e778(void*);
@@ -177,9 +177,12 @@ extern "C" {
     void FUN_003e6910(void*);
     void FUN_00337208(void*);
     extern void* D_00490438;
-    UnkListMgr* FUN_0024ac48(UnkListMgr*);
-    u16 FUN_0024af80(UnkListMgr*, void*);
-    void* FUN_0024b080(UnkListMgr*, u16);
+    UnkListMgr* PoolList_Init(UnkListMgr* self) __asm__("FUN_0024ac48");
+    void PoolList_DestroyNodes(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024ace8");
+    void PoolList_ReleaseNode(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024ad58");
+    void PoolList_InsertAfter(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) __asm__("FUN_0024aef8");
+    u16 PoolList_GetIndex(UnkListMgr* mgr, UnkListNode* node) __asm__("FUN_0024af80");
+    UnkListNode* PoolList_GetNode(UnkListMgr* mgr, u16 index) __asm__("FUN_0024b080");
     void FUN_0024e3c0(s32, s32);
     void FUN_00473238(f32, f32, f32, f32, CQuaternion*);
     void FUN_00404d70(const CQuaternion*, CMatrix*);
@@ -392,11 +395,11 @@ extern "C" {
 extern "C" {
 
 #ifdef NON_MATCHING
-UnkListMgr* FUN_0024ac48(UnkListMgr* self) {
-    *(u16*)self->pool0 = 0xFFFF;
-    *(u16*)self->pool1 = 0xFFFF;
-    *(u16*)self->pool2 = 0xFFFF;
-    *(u16*)self->pool3 = 0xFFFF;
+UnkListMgr* PoolList_Init(UnkListMgr* self) {
+    self->pool0->next = 0xFFFF;
+    self->pool1->next = 0xFFFF;
+    self->pool2->next = 0xFFFF;
+    self->pool3->next = 0xFFFF;
     FUN_0045cfb8(&self->free0, 0, 8);
     return self;
 }
@@ -406,25 +409,21 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ac48);
 
 UnkListMgr* FUN_0024aca0(void) {
     if (D_0050C008 == 0) {
-        FUN_0024ac48(&D_0050BFF0);
+        PoolList_Init(&D_0050BFF0);
         D_0050C008 = 1;
     }
     return &D_0050BFF0;
 }
 
 #ifdef NON_MATCHING
-void FUN_0024ad58(UnkListMgr* mgr, void* node);
 void FUN_0024ae88(UnkListMgr* mgr, UnkListNode* node);
 
-void FUN_0024ace8(UnkListMgr* mgr, UnkListNode* node) {
-    UnkListNode* next;
-    if (node != NULL) {
-        do {
-            next = (UnkListNode*)FUN_0040d618(node);
-            FUN_0024ae88(mgr, node);
-            FUN_0024ad58(mgr, node);
-            node = next;
-        } while (next != NULL);
+void PoolList_DestroyNodes(UnkListMgr* mgr, UnkListNode* node) {
+    while (node != NULL) {
+        UnkListNode* next = FUN_0040d618(node);
+        FUN_0024ae88(mgr, node);
+        PoolList_ReleaseNode(mgr, node);
+        node = next;
     }
 }
 #else
@@ -432,25 +431,28 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024ace8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0024ad58(UnkListMgr* mgr, void* node) {
-    UnkListNode* n = (UnkListNode*)node;
-    typedef void (*VtblFn)(void*);
-    ((VtblFn)n->vtable[0x38 / 4])(n);
-    n->flags &= ~1;
+void PoolList_ReleaseNode(UnkListMgr* mgr, UnkListNode* node) {
+    typedef void (*DestroyNodeFn)(UnkListNode*);
+    reinterpret_cast<DestroyNodeFn>(node->vtable[0x38 / 4])(node);
+    node->flags &= ~1u;
 
-    u8* p = (u8*)n;
-    if (p >= (u8*)mgr->pool1 && p < (u8*)mgr->pool1 + 0x14) {
-        n->next = (u16)mgr->free1;
-        mgr->free1 = (s16)((p - (u8*)mgr->pool1) / 0x14);
-    } else if (p >= (u8*)mgr->pool0 && p < (u8*)mgr->pool0 + 0x20) {
-        n->next = (u16)mgr->free0;
-        mgr->free0 = (s16)((p - (u8*)mgr->pool0) / 0x20);
-    } else if (p >= (u8*)mgr->pool3 && p < (u8*)mgr->pool3 + 0x80) {
-        n->next = (u16)mgr->free3;
-        mgr->free3 = (s16)((p - (u8*)mgr->pool3) / 0x80);
+    u8* nodeAddr = reinterpret_cast<u8*>(node);
+    u8* pool1 = reinterpret_cast<u8*>(mgr->pool1);
+    u8* pool0 = reinterpret_cast<u8*>(mgr->pool0);
+    u8* pool3 = reinterpret_cast<u8*>(mgr->pool3);
+    u8* pool2 = reinterpret_cast<u8*>(mgr->pool2);
+    if (nodeAddr >= pool1 && nodeAddr < pool1 + 0x14) {
+        node->next = static_cast<u16>(mgr->free1);
+        mgr->free1 = static_cast<s16>((nodeAddr - pool1) / 0x14);
+    } else if (nodeAddr >= pool0 && nodeAddr < pool0 + 0x20) {
+        node->next = static_cast<u16>(mgr->free0);
+        mgr->free0 = static_cast<s16>((nodeAddr - pool0) / 0x20);
+    } else if (nodeAddr >= pool3 && nodeAddr < pool3 + 0x80) {
+        node->next = static_cast<u16>(mgr->free3);
+        mgr->free3 = static_cast<s16>((nodeAddr - pool3) / 0x80);
     } else {
-        n->next = (u16)mgr->free2;
-        mgr->free2 = (s16)((p - (u8*)mgr->pool2) / 0x60);
+        node->next = static_cast<u16>(mgr->free2);
+        mgr->free2 = static_cast<s16>((nodeAddr - pool2) / 0x60);
     }
 }
 #else
@@ -474,15 +476,15 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024AEF0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_0024aef8(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) {
-    u16 nodeIdx = FUN_0024af80(mgr, node);
-    UnkListNode* prevNode = (UnkListNode*)FUN_0024b080(mgr, after->prev);
-    node->next = FUN_0024af80(mgr, after);
+void PoolList_InsertAfter(UnkListMgr* mgr, UnkListNode* node, UnkListNode* after) {
+    u16 nodeIndex = PoolList_GetIndex(mgr, node);
+    UnkListNode* prevNode = PoolList_GetNode(mgr, after->prev);
+    node->next = PoolList_GetIndex(mgr, after);
     node->prev = after->prev;
     if (prevNode != NULL) {
-        prevNode->next = nodeIdx;
+        prevNode->next = nodeIndex;
     }
-    after->prev = nodeIdx;
+    after->prev = nodeIndex;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024aef8);
@@ -490,24 +492,32 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024aef8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u16 FUN_0024af80(UnkListMgr* mgr, void* node) {
+u16 PoolList_GetIndex(UnkListMgr* mgr, UnkListNode* node) {
     if (node == NULL) {
         return 0xFFFF;
     }
-    u8* p = (u8*)node;
-    if (p >= (u8*)mgr->pool1 && p < (u8*)mgr->pool1 + 0x14) {
-        return (u16)((p - (u8*)mgr->pool1) / 0x14);
+
+    u8* p = reinterpret_cast<u8*>(node);
+    u8* pool1 = reinterpret_cast<u8*>(mgr->pool1);
+    if (p >= pool1 && p < pool1 + 0x14) {
+        return static_cast<u16>((p - pool1) / 0x14);
     }
-    if (p >= (u8*)mgr->pool0 && p < (u8*)mgr->pool0 + 0x20) {
-        return (u16)(1 + (p - (u8*)mgr->pool0) / 0x20);
+
+    u8* pool0 = reinterpret_cast<u8*>(mgr->pool0);
+    if (p >= pool0 && p < pool0 + 0x20) {
+        return static_cast<u16>(1 + (p - pool0) / 0x20);
     }
-    if (p >= (u8*)mgr->pool2 && p < (u8*)mgr->pool2 + 0x60) {
-        return (u16)(2 + (p - (u8*)mgr->pool2) / 0x60);
+
+    u8* pool2 = reinterpret_cast<u8*>(mgr->pool2);
+    if (p >= pool2 && p < pool2 + 0x60) {
+        return static_cast<u16>(2 + (p - pool2) / 0x60);
     }
-    if (p >= (u8*)mgr->pool3 && p < (u8*)mgr->pool3 + 0x80) {
-        return (u16)(3 + (p - (u8*)mgr->pool3) / 0x80);
-    }
-    return 0xFFFF;
+
+    u8* pool3 = reinterpret_cast<u8*>(mgr->pool3);
+    u8* inPool3 = (p >= pool3 && p < pool3 + 0x80) ? p : NULL;
+    s32 delta = static_cast<s32>(
+        reinterpret_cast<u32>(inPool3) - reinterpret_cast<u32>(pool3));
+    return static_cast<u16>(3 + (delta >> 7));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024af80);
@@ -517,20 +527,23 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", func_0024B070);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void* FUN_0024b080(UnkListMgr* mgr, u16 idx) {
-    if (idx == 0xFFFF) {
+UnkListNode* PoolList_GetNode(UnkListMgr* mgr, u16 index) {
+    if (index == 0xFFFF) {
         return NULL;
     }
-    if (idx < 3) {
-        if (idx < 2) {
-            if (idx == 0) {
+    if (index < 3) {
+        if (index < 2) {
+            if (index == 0) {
                 return mgr->pool1;
             }
-            return (u8*)mgr->pool0 + (idx - 1) * 0x20;
+            return reinterpret_cast<UnkListNode*>(
+                reinterpret_cast<u8*>(mgr->pool0) + (index - 1) * 0x20);
         }
-        return (u8*)mgr->pool2 + (idx - 2) * 0x60;
+        return reinterpret_cast<UnkListNode*>(
+            reinterpret_cast<u8*>(mgr->pool2) + (index - 2) * 0x60);
     }
-    return (u8*)mgr->pool3 + (idx - 3) * 0x80;
+    return reinterpret_cast<UnkListNode*>(
+        reinterpret_cast<u8*>(mgr->pool3) + (index - 3) * 0x80);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_0024b080);
@@ -2179,10 +2192,6 @@ void FUN_0024edd0(u8* self) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-static inline f32 DotProduct(const CVectorPad& a, const CVectorPad& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
