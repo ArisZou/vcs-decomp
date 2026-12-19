@@ -566,7 +566,8 @@ public:
     };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[0x44];          // 0xC6C..0xCAF
+    u8 m_padC6C[0x40];          // 0xC6C..0xCAB
+    f32 m_fFPSMoveHeading;      // 0xCAC..0xCAF
     f32 m_fMaxVerticalCamAngle; // 0xCB0
     f32 m_fMinVerticalCamAngle; // 0xCB4
     u8 m_padCB8[0x10];          // 0xCB8..0xCC7
@@ -655,6 +656,10 @@ public:
     void SortPeds(CPed** list, s32 min, s32 max) __asm__("FUN_001ef6c0");
     CAnimBlendAssociation* BlendMoveIdleAnim(f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) __asm__("FUN_001ef930");
     void ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001efa58");
+    u32 ScanForThreats() __asm__("FUN_001effb0");
+    void ClearLookFlag() __asm__("FUN_001f0e48");
+    void MoveHeadToLook() __asm__("FUN_001f0f08");
+    void AimGun() __asm__("FUN_001f1438");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
