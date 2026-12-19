@@ -38,6 +38,11 @@ struct Timer2GsRegTable {
     u64 reg[2];
 };
 
+// Texture matrix uploaded to VU1 at 0x2C (3 CNT qwords / 6 source qwords).
+struct Timer2TexMatrix {
+    u64 q[6];
+} __attribute__((packed));
+
 struct Timer2NodePool {
     u32 count;
     u8 pad04[0x19C];

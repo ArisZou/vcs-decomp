@@ -107,9 +107,10 @@ extern "C" {
     u64 FUN_002f6dc8(s32 i);
     void Timer2_SetTextureFunction(s32 idx, u32 val) __asm__("FUN_002f6de0");
     void Timer2_SetTextureMinFilter(s32 idx, u32 val) __asm__("FUN_002f6e68");
-    void FUN_002f6ee0(s32 idx, u32 val);
-    void FUN_002f7090(void* mat);
-    void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk);
+    void Timer2_SetTextureMagFilter(s32 idx, u32 val) __asm__("FUN_002f6ee0");
+    void Timer2_SetTextureLod(s32 idx, u32 lodClamp, u32 lodBias, u32 lcm) __asm__("FUN_002f6f58");
+    void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) __asm__("FUN_002f7090");
+    void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) __asm__("FUN_002f71a0");
     void FUN_002f7348(void);
     void FUN_002f7370(void);
     void FUN_002f7388(u32 v);
@@ -142,8 +143,8 @@ extern "C" {
     extern u8 D_00520D10[];
     extern u32 D_00520D50[4];
     void* FUN_002f4e70(void* p);
-    f32 FUN_002f7008(f32 x);
-    void FUN_002f72c8(s32 idx, u32 zbp, u32 psm, s32 zmsk);
+    f32 Timer2_Log2(f32 x) __asm__("FUN_002f7008");
+    void Timer2_SetZBuffer(s32 idx, u32 zbp, u32 psm, s32 zmsk) __asm__("FUN_002f72c8");
     f32 FUN_0032e3d0(void* a, void* b);
     void Timer2_SetInstanceMatrixRef(const void* matrix) __asm__("FUN_002f55b0");
     void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* cameraPos) __asm__("FUN_002f5628");
@@ -1032,12 +1033,12 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6e68);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-void FUN_002f6ee0(s32 idx, u32 val) {
-    u64 old = D_004882F0[idx];
-    u32 shifted = val << 5;
+void Timer2_SetTextureMagFilter(s32 idx, u32 val) {
+    const u64 oldValue = D_004882F0[idx];
+    const u32 magFilter = val << 5;
     Timer2FlagPair flags = D_004B4CC8;
-    if ((u32)(old & 0x20) != shifted) {
-        D_004882F0[idx] = (old & ~0x20ULL) | shifted;
+    if (static_cast<u32>(oldValue & 0x20) != magFilter) {
+        D_004882F0[idx] = (oldValue & ~0x20ULL) | magFilter;
         D_004882A0 |= flags.f[idx];
     }
 }
@@ -1047,13 +1048,16 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6ee0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f6f58(s32 idx, s32 a, s32 b, s32 c) {
-    u64 old = D_004882F0[idx];
-    u64 combined = ((u64)(u32)b << 32) | ((u64)(u32)a << 19) | (u64)(u32)c;
+void Timer2_SetTextureLod(s32 idx, u32 lodClamp, u32 lodBias, u32 lcm) {
+    const u64 oldValue = D_004882F0[idx];
+    const u64 newFields = (static_cast<u64>(lodBias) << 32) |
+                          (static_cast<u64>(lodClamp) << 19) |
+                          static_cast<u64>(lcm);
+    const u64 fieldMask = 0x00000FFF00180001ULL;
     Timer2FlagPair flags = D_004B4CC8;
-    if ((old & 0x00000FFF00180001ULL) != combined) {
+    if ((oldValue & fieldMask) != newFields) {
         D_004882A0 |= flags.f[idx];
-        D_004882F0[idx] = (old & ~0x00000FFF00180001ULL) | combined;
+        D_004882F0[idx] = (oldValue & ~fieldMask) | newFields;
     }
 }
 #else
@@ -1064,7 +1068,7 @@ INCLUDE_ASM("asm/nonmatchings/timer2", func_002F7000);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-f32 FUN_002f7008(f32 x) {
+f32 Timer2_Log2(f32 x) {
     union {
         f32 f;
         s32 i;
@@ -1075,10 +1079,10 @@ f32 FUN_002f7008(f32 x) {
     union {
         f32 f;
         u32 u;
-    } mant;
-    mant.u = (bits.u & 0xC07FFFFF) | 0x3F800000;
-    f32 m = mant.f;
-    s32 exp = ((bits.i >> 23) & 0x7F) - 0x7F;
+    } mantissa;
+    mantissa.u = (bits.u & 0xC07FFFFF) | 0x3F800000;
+    const f32 m = mantissa.f;
+    const s32 exponent = ((bits.i >> 23) & 0x7F) - 0x7F;
 
     f32 poly[4];
     poly[0] = m * m * m;
@@ -1086,7 +1090,7 @@ f32 FUN_002f7008(f32 x) {
     poly[2] = m;
     poly[3] = 1.0f;
 
-    return (f32)exp + FUN_0032e3d0(poly, D_00520D50);
+    return static_cast<f32>(exponent) + FUN_0032e3d0(poly, D_00520D50);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7008);
@@ -1094,28 +1098,22 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7008);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f7090(void* mat) {
-    struct TexMatUnaligned {
-        u64 q[6];
-    } __attribute__((packed));
+void Timer2_SetTextureMatrix(const Timer2TexMatrix* matrix) {
+    u64* p = reinterpret_cast<u64*>(D_00520F90.unk18);
+    *p++ = 0x10000003ULL;
+    D_00520F90.unk18 = reinterpret_cast<u32>(p);
 
-    u64* p = (u64*)D_00520F90.unk18;
-    *p = 0x10000003ULL;
-    p++;
-    D_00520F90.unk18 = (u32)p;
+    const u32 vuAddr = (reinterpret_cast<u32>(D_00494A70) - reinterpret_cast<u32>(D_004947B0)) >> 4;
+    *p++ = (static_cast<u64>(0x6C030000U | vuAddr) << 32) | 0x10000000ULL;
+    D_00520F90.unk18 = reinterpret_cast<u32>(p);
 
-    u32 vuAddr = ((u32)D_00494A70 - (u32)D_004947B0) >> 4;
-    *p = ((u64)(0x6C030000U | vuAddr) << 32) | 0x10000000ULL;
-    p++;
-    D_00520F90.unk18 = (u32)p;
-
-    TexMatUnaligned* dst = NULL;
+    Timer2TexMatrix* dst = NULL;
     if (FUN_00478628(&D_00520F90) >= 0x30) {
-        D_00520F90.unk18 += 0x30;
-        dst = (TexMatUnaligned*)p;
+        D_00520F90.AdvancePacketCursor(0x30);
+        dst = reinterpret_cast<Timer2TexMatrix*>(p);
     }
 
-    *dst = *(TexMatUnaligned*)mat;
+    *dst = *matrix;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7090);
@@ -1123,18 +1121,21 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f7090);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) {
+void Timer2_SetFrameBuffer(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk) {
     Timer2GsRegTable regs = D_004B4CD0;
-    f32 rect[4];
-    rect[0] = 0.0f;
-    rect[1] = 0.0f;
-    rect[2] = (f32)fbw;
-    rect[3] = (f32)fbh;
+    Timer2Vec4 rect;
+    rect.x = 0.0f;
+    rect.y = 0.0f;
+    rect.z = static_cast<f32>(fbw);
+    rect.w = static_cast<f32>(fbh);
     u32 i = D_00488308;
     D_00729510[i].reg = regs.reg[idx];
-    D_00729510[i].val = ((u64)fbmsk << 32) | ((u64)psm << 24) | ((u64)(fbw >> 6) << 16) | (u64)(fbp >> 11);
+    D_00729510[i].val = (static_cast<u64>(fbmsk) << 32) |
+                        (static_cast<u64>(psm) << 24) |
+                        (static_cast<u64>(fbw >> 6) << 16) |
+                        static_cast<u64>(fbp >> 11);
     D_00488308 = i + 1;
-    Timer2_EmitScissor(idx, reinterpret_cast<const Timer2Vec4*>(rect));
+    Timer2_EmitScissor(idx, &rect);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
@@ -1142,11 +1143,13 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f71a0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f72c8(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
+void Timer2_SetZBuffer(s32 idx, u32 zbp, u32 psm, s32 zmsk) {
     Timer2GsRegTable regs = D_004B4CE0;
     u32 i = D_00488308;
     D_00729510[i].reg = regs.reg[idx];
-    D_00729510[i].val = ((u64)zmsk << 32) | ((u64)(psm & 0xF) << 24) | (zbp >> 11);
+    D_00729510[i].val = (static_cast<u64>(static_cast<u32>(zmsk)) << 32) |
+                        (static_cast<u64>(psm & 0xF) << 24) |
+                        static_cast<u64>(zbp >> 11);
     D_00488308 = i + 1;
 }
 #else
