@@ -2301,244 +2301,352 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033dca0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0033e238(void* ped, CBike* bike, u32* animInfo, void* handling) {
+// Logic-verified against SLUS_215.90
+s32 CBike_GetWalkBackAnimId(CBike* self) __asm__("FUN_003468d8");
+CAnimBlendAssociation* CAnimManager_AddAnimation(void* mgr, RwObject* clump, s32 animGroup, s32 animId)
+    __asm__("FUN_00224fd0");
+CAnimBlendAssociation* CAnimManager_BlendAnimation(f32 blendDelta, void* mgr, RwObject* clump,
+                                                   s32 animGroup, s32 animId)
+    __asm__("FUN_00225148");
+void CAnimBlendAssociation_SetCurrentTime(f32 time, CAnimBlendAssociation* assoc)
+    __asm__("FUN_0018eb70");
+
+void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* animState,
+                             tBikeHandlingData* handling, s32 unused)
+    __asm__("FUN_0033e238");
+
+void CBike_ProcessRiderAnims(CPed* driver, CBike* bike, CBikeRiderAnimState* animState,
+                             tBikeHandlingData* handling, s32 unused)
+{
+    const s32 VEHICLE_TYPE_CAR = 0;
+    const s32 VEHICLE_TYPE_BIKE = 6;
+    const s32 VEHICLE_TYPE_BMX = 8;
+    const s32 VEHICLE_TYPE_CAR_ALT = 9;
+    const s32 ANIM_BIKE_LEFT = 0xBD;
+    const s32 ANIM_BIKE_RIGHT = 0xBE;
+    const s32 ANIM_BIKE_LEANB = 0xBF;
+    const s32 ANIM_BIKE_LEANF = 0xC0;
+    const s32 ANIM_BIKE_DRIVEBY_LHS = 0xC9;
+    const s32 ANIM_BIKE_DRIVEBY_RHS = 0xCA;
+    const s32 ANIM_BIKE_DRIVEBY_FORWARD = 0xCB;
+    const s32 WEAPONTYPE_FALL = 0x2F;
+    const u64 BIKE_FLAG_WHEELIE_CAM = 0x0000001000000000ULL;
+    (void)unused;
+
     CBike* bikeRide = NULL;
-    CBike* carRide = NULL;
-    u8 wheelie = 0;
-    s32 isPlayer = FUN_0020c310(ped);
-    s32 vehType = bike->m_nUnk354;
-    if (vehType == 6 || vehType == 8) {
-        wheelie = bike->m_nUnk668;
+    CAutomobile* carRide = NULL;
+    u8 wheelsOnGround = 0;
+    s32 isPlayer = driver->IsPlayer();
+    s32 vehType = bike->m_vehType;
+    if (vehType == VEHICLE_TYPE_BIKE || vehType == VEHICLE_TYPE_BMX) {
+        wheelsOnGround = bike->m_nWheelsOnGround;
         bikeRide = bike;
-    } else if (vehType == 0 || vehType == 9) {
-        wheelie = *(u8*)((u8*)bike + 0x7FC);
-        carRide = bike;
+    } else if (vehType == VEHICLE_TYPE_CAR || vehType == VEHICLE_TYPE_CAR_ALT) {
+        carRide = reinterpret_cast<CAutomobile*>(bike);
+        wheelsOnGround = carRide->m_nWheelsOnGround;
     }
-    void* clump = *(void**)((u8*)ped + 0x50);
-    u8* leanL = (u8*)FUN_001787e8(clump, 0xBD);
-    u8* leanR = (u8*)FUN_001787e8(clump, 0xBE);
-    u8* still = (u8*)FUN_001787e8(clump, FUN_003468f0(bike));
-    u8* leanF = NULL;
-    u8* leanB = NULL;
+
+    RwObject* clump = driver->m_pRwObject;
+    CAnimBlendAssociation* leftAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_LEFT);
+    CAnimBlendAssociation* rightAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_RIGHT);
+    CAnimBlendAssociation* stillAssoc = GetAnimBlendAssociation(clump, CBike_GetIdleAnimId(bike));
+    CAnimBlendAssociation* fwdAssoc = NULL;
+    CAnimBlendAssociation* backAssoc = NULL;
     if (isPlayer != 0) {
-        leanF = (u8*)FUN_001787e8(clump, 0xC0);
-        leanB = (u8*)FUN_001787e8(clump, 0xBF);
+        fwdAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_LEANF);
+        backAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_LEANB);
     }
-    u8* driveBack = (u8*)FUN_001787e8(clump, FUN_003468d8(bike));
-    u8* look = (u8*)FUN_001787e8(clump, 0xC9);
-    if (look == NULL) {
-        look = (u8*)FUN_001787e8(clump, 0xCA);
-        if (look == NULL) {
-            look = (u8*)FUN_001787e8(clump, 0xCB);
+    CAnimBlendAssociation* walkbackAssoc =
+        GetAnimBlendAssociation(clump, CBike_GetWalkBackAnimId(bike));
+    CAnimBlendAssociation* drivebyAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_DRIVEBY_LHS);
+    if (drivebyAssoc == NULL) {
+        drivebyAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_DRIVEBY_RHS);
+        if (drivebyAssoc == NULL) {
+            drivebyAssoc = GetAnimBlendAssociation(clump, ANIM_BIKE_DRIVEBY_FORWARD);
         }
     }
+
     f32 fwdSpeed = bike->m_vecFrictionMoveSpeed.x * bike->m_matrix.up.x
                  + bike->m_vecFrictionMoveSpeed.y * bike->m_matrix.up.y
                  + bike->m_vecFrictionMoveSpeed.z * bike->m_matrix.up.z;
-    if (bike->m_nUnk354 == 8 && (driveBack != NULL || look != NULL)) {
-        *(u8*)((u8*)bike + 0x5E9) = 0;
+    if (bike->m_vehType == VEHICLE_TYPE_BMX &&
+        (walkbackAssoc != NULL || drivebyAssoc != NULL)) {
+        bike->m_nUnk5E9 = 0;
     }
-    f32 spdSq = bike->m_vecMoveSpeed.x * bike->m_vecMoveSpeed.x
-              + bike->m_vecMoveSpeed.y * bike->m_vecMoveSpeed.y
-              + bike->m_vecMoveSpeed.z * bike->m_vecMoveSpeed.z;
-    if (spdSq > 0.3f * 0.3f) {
-        FUN_003f0a58(bike, 0x2F, 0, *(f32*)&ped, 0);
-        void* p0 = FUN_003f3968(bike, 0);
-        if (p0 != NULL && p0 != ped) {
-            FUN_003f0a58(bike, 0x2F, 0, *(f32*)&p0, 0);
+
+    f32 speedSq = bike->m_vecMoveSpeed.x * bike->m_vecMoveSpeed.x
+                + bike->m_vecMoveSpeed.y * bike->m_vecMoveSpeed.y
+                + bike->m_vecMoveSpeed.z * bike->m_vecMoveSpeed.z;
+    if (speedSq > 0.3f * 0.3f) {
+        CVehicle_RemoveOccupant(bike, WEAPONTYPE_FALL, 0, driver, 0);
+        if (bike->GetPassenger(0) != NULL && bike->GetPassenger(0) != driver) {
+            CVehicle_RemoveOccupant(bike, WEAPONTYPE_FALL, 0, bike->GetPassenger(0), 0);
         }
     }
-    f32 blendRem = 1.0f;
-    f32 f21 = 0.0f;
-    f32 absFwd = (fwdSpeed < 0.0f) ? -fwdSpeed : fwdSpeed;
-    if (look != NULL || absFwd >= 0.02f || bike->m_nUnk354 == 9) {
+
+    f32 blendRemainder = 1.0f;
+    f32 targetUDLean = 0.0f;
+    f32 absFwdSpeed = (fwdSpeed < 0.0f) ? -fwdSpeed : fwdSpeed;
+    if (drivebyAssoc != NULL || absFwdSpeed >= 0.02f || bike->m_vehType == VEHICLE_TYPE_CAR_ALT) {
         if (fwdSpeed < 0.0f) {
-            f32 thresh = (bike->m_nUnk354 == 9) ? 7.0f : 3.5f;
-            u8* bh = (u8*)bike->m_pHandlingData;
-            if (fwdSpeed >= thresh * *(f32*)(bh + 0x58) ||
-                (wheelie == 0 && (bike->m_matrix.at.z >= -0.5f || (u32)(D_004CD104 - *(s32*)((u8*)bike + 0x68)) > 99))) {
-                if (*(f32*)((u8*)bike + 0x25C) < 0.0f && fwdSpeed > *(f32*)(bh + 0x58) * 1.5f) {
-                    if (driveBack == NULL || (*(f32*)(driveBack + 0x10) < 1.0f && *(f32*)(driveBack + 0x24) <= 0.0f)) {
-                        if (D_0048F048 == NULL) FUN_0046fe00();
-                        driveBack = (u8*)FUN_00225148(4.0f, D_0048F048, clump, animInfo[0], FUN_003468d8(bike));
+            f32 reverseSpeedThreshold =
+                (bike->m_vehType == VEHICLE_TYPE_CAR_ALT) ? 7.0f : 3.5f;
+            tHandlingData* handlingData = static_cast<tHandlingData*>(bike->m_pHandlingData);
+            if (fwdSpeed >= reverseSpeedThreshold * handlingData->m_fMaxReverseVelocity ||
+                (wheelsOnGround == 0 &&
+                 (bike->m_matrix.at.z >= -0.5f ||
+                  static_cast<u32>(CTimer::GetTimeInMilliseconds() - bike->m_nLastTimeCollided) > 99))) {
+                if (bike->m_fGasPedal < 0.0f &&
+                    fwdSpeed > handlingData->m_fMaxReverseVelocity * 1.5f) {
+                    if (walkbackAssoc == NULL ||
+                        (walkbackAssoc->m_fBlendAmount < 1.0f &&
+                         walkbackAssoc->m_fBlendDelta <= 0.0f)) {
+                        if (D_0048F048 == NULL) {
+                            FUN_0046fe00();
+                        }
+                        walkbackAssoc = CAnimManager_BlendAnimation(
+                            4.0f, D_0048F048, clump, animState->m_nBikeAnimType,
+                            CBike_GetWalkBackAnimId(bike));
                     }
                 } else {
-                    if (isPlayer != 0 && fwdSpeed < *(f32*)(bh + 0x58) * 1.5f) {
-                        f21 = -1.0f;
+                    if (isPlayer != 0 &&
+                        fwdSpeed < handlingData->m_fMaxReverseVelocity * 1.5f) {
+                        targetUDLean = -1.0f;
                     }
-                    if (still != NULL && *(f32*)(still + 0x24) >= 0.0f) {
-                        *(f32*)(still + 0x24) = -4.0f;
+                    if (stillAssoc != NULL && stillAssoc->m_fBlendDelta >= 0.0f) {
+                        stillAssoc->m_fBlendDelta = -4.0f;
                     }
-                    if (driveBack != NULL && *(f32*)(driveBack + 0x24) >= 0.0f) {
-                        *(f32*)(driveBack + 0x24) = -4.0f;
+                    if (walkbackAssoc != NULL && walkbackAssoc->m_fBlendDelta >= 0.0f) {
+                        walkbackAssoc->m_fBlendDelta = -4.0f;
                     }
                 }
             } else {
-                FUN_003f0a58(bike, 0x2F, 0, *(f32*)&ped, 0);
-                void* p0 = FUN_003f3968(bike, 0);
-                if (p0 != NULL && p0 != ped) {
-                    FUN_003f0a58(bike, 0x2F, 0, *(f32*)&p0, 0);
+                CVehicle_RemoveOccupant(bike, WEAPONTYPE_FALL, 0, driver, 0);
+                if (bike->GetPassenger(0) != NULL && bike->GetPassenger(0) != driver) {
+                    CVehicle_RemoveOccupant(bike, WEAPONTYPE_FALL, 0, bike->GetPassenger(0), 0);
                 }
             }
         } else {
-            if (still != NULL && *(f32*)(still + 0x24) >= 0.0f) {
-                *(f32*)(still + 0x24) = -4.0f;
+            if (stillAssoc != NULL && stillAssoc->m_fBlendDelta >= 0.0f) {
+                stillAssoc->m_fBlendDelta = -4.0f;
             }
-            if (driveBack != NULL && *(f32*)(driveBack + 0x24) >= 0.0f) {
-                *(f32*)(driveBack + 0x24) = -4.0f;
+            if (walkbackAssoc != NULL && walkbackAssoc->m_fBlendDelta >= 0.0f) {
+                walkbackAssoc->m_fBlendDelta = -4.0f;
             }
         }
-    } else if (still == NULL || (*(f32*)(still + 0x10) < 1.0f && *(f32*)(still + 0x24) <= 0.0f)) {
-        if (D_0048F048 == NULL) FUN_0046fe00();
-        still = (u8*)FUN_00225148(2.0f, D_0048F048, clump, animInfo[0], FUN_003468f0(bike));
+    } else if (stillAssoc == NULL ||
+               (stillAssoc->m_fBlendAmount < 1.0f && stillAssoc->m_fBlendDelta <= 0.0f)) {
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        stillAssoc = CAnimManager_BlendAnimation(
+            2.0f, D_0048F048, clump, animState->m_nBikeAnimType, CBike_GetIdleAnimId(bike));
     }
 
-    if (still != NULL) {
-        f32 b = *(f32*)(still + 0x10) + *(f32*)(still + 0x24) * D_004CD300 * 0.02f;
-        if (b >= 1.0f) b = 1.0f;
-        blendRem = 1.0f - b;
+    if (stillAssoc != NULL) {
+        f32 blendAmount = stillAssoc->m_fBlendAmount +
+                          stillAssoc->m_fBlendDelta * CTimer::ms_fTimeStepNonClipped * 0.02f;
+        if (blendAmount >= 1.0f) {
+            blendAmount = 1.0f;
+        }
+        blendRemainder = 1.0f - blendAmount;
     }
-    if (look != NULL) {
-        f32 b = *(f32*)(look + 0x10) + *(f32*)(look + 0x24) * D_004CD300 * 0.02f;
-        if (b >= blendRem) b = blendRem;
-        blendRem -= b;
+    if (drivebyAssoc != NULL) {
+        f32 blendAmount = drivebyAssoc->m_fBlendAmount +
+                          drivebyAssoc->m_fBlendDelta * CTimer::ms_fTimeStepNonClipped * 0.02f;
+        if (blendAmount >= blendRemainder) {
+            blendAmount = blendRemainder;
+        }
+        blendRemainder -= blendAmount;
     }
-    if (driveBack != NULL) {
-        f32 b = *(f32*)(driveBack + 0x10) + *(f32*)(driveBack + 0x24) * D_004CD300 * 0.02f;
-        if (b >= blendRem) b = blendRem;
-        blendRem -= b;
+    if (walkbackAssoc != NULL) {
+        f32 blendAmount = walkbackAssoc->m_fBlendAmount +
+                          walkbackAssoc->m_fBlendDelta * CTimer::ms_fTimeStepNonClipped * 0.02f;
+        if (blendAmount >= blendRemainder) {
+            blendAmount = blendRemainder;
+        }
+        blendRemainder -= blendAmount;
     }
 
-    f32 steerNorm = *(f32*)&animInfo[2] / *(f32*)((u8*)handling + 0x14);
-    if (f21 == -1.0f) steerNorm = 0.0f;
-    if (steerNorm > 1.0f) steerNorm = 1.0f;
-    else if (steerNorm < -1.0f) steerNorm = -1.0f;
-    f32 damp = FUN_0044aa28(0.86f, D_004CD110);
-    *(f32*)&animInfo[5] = steerNorm * (1.0f - damp) + *(f32*)&animInfo[5] * damp;
+    f32 targetLRLean = animState->m_fLeanLRAngle / handling->fFullAnimLean;
+    if (targetUDLean == -1.0f) {
+        targetLRLean = 0.0f;
+    }
+    if (targetLRLean > 1.0f) {
+        targetLRLean = 1.0f;
+    } else if (targetLRLean < -1.0f) {
+        targetLRLean = -1.0f;
+    }
+    f32 timeBlend = Pow(0.86f, CTimer::GetTimeStep());
+    animState->m_fPedLeanAmountLR =
+        targetLRLean * (1.0f - timeBlend) + animState->m_fPedLeanAmountLR * timeBlend;
 
-    if (isPlayer == 0 || FUN_003f3968(bike, 0) != NULL) {
-        f21 = 0.0f;
+    if (isPlayer == 0 || bike->GetPassenger(0) != NULL) {
+        targetUDLean = 0.0f;
         if (bikeRide != NULL) {
-            *(u64*)((u8*)bikeRide + 0x588) &= ~0x1000000000ULL;
+            bikeRide->BikeFlags64() &= ~BIKE_FLAG_WHEELIE_CAM;
         }
     } else {
-        f32 f16 = 1.0f;
-        if (f21 > -1.0f) {
-            f21 = *(f32*)&animInfo[4];
+        f32 neededAngForWheelie = 1.0f;
+        if (targetUDLean > -1.0f) {
+            targetUDLean = animState->m_fLeanInput;
             if (bikeRide == NULL) {
-                if (carRide != NULL && *(f32*)((u8*)carRide + 0x690) <= 0.0f && *(f32*)((u8*)carRide + 0x694) <= 0.0f &&
-                    carRide->m_matrix.at.z > 0.0f && (*(f32*)((u8*)carRide + 0x698) > 0.0f || *(f32*)((u8*)carRide + 0x69C) > 0.0f)) {
-                    f16 = *(f32*)((u8*)handling + 0x28) - carRide->m_matrix.at.z;
+                if (carRide != NULL &&
+                    carRide->m_aWheelTimer[0] <= 0.0f &&
+                    carRide->m_aWheelTimer[1] <= 0.0f &&
+                    carRide->m_matrix.at.z > 0.0f &&
+                    (carRide->m_aWheelTimer[2] > 0.0f || carRide->m_aWheelTimer[3] > 0.0f)) {
+                    neededAngForWheelie = handling->fWheelieAng - carRide->m_matrix.at.z;
                 }
             } else {
-                *(u64*)((u8*)bikeRide + 0x588) &= ~0x1000000000ULL;
+                bikeRide->BikeFlags64() &= ~BIKE_FLAG_WHEELIE_CAM;
                 if (bikeRide->m_afWheelTimer[0] <= 0.0f) {
-                    if (bikeRide->m_afWheelTimer[1] <= 0.0f && bikeRide->m_matrix.at.z > 0.0f &&
-                        (bikeRide->m_afWheelTimer[2] > 0.0f || bikeRide->m_afWheelTimer[3] > 0.0f)) {
-                        f16 = *(f32*)((u8*)handling + 0x28) - bikeRide->m_matrix.at.z;
-                        if (f16 < *(f32*)((u8*)handling + 0x28) * 0.5f) {
-                            *(u64*)((u8*)bikeRide + 0x588) |= 0x1000000000ULL;
+                    if (bikeRide->m_afWheelTimer[1] <= 0.0f &&
+                        bikeRide->m_matrix.at.z > 0.0f &&
+                        (bikeRide->m_afWheelTimer[2] > 0.0f ||
+                         bikeRide->m_afWheelTimer[3] > 0.0f)) {
+                        neededAngForWheelie =
+                            handling->fWheelieAng - bikeRide->m_matrix.at.z;
+                        if (neededAngForWheelie < handling->fWheelieAng * 0.5f) {
+                            bikeRide->BikeFlags64() |= BIKE_FLAG_WHEELIE_CAM;
                         }
-                    } else if ((bikeRide->m_afWheelTimer[2] > 0.0f || bikeRide->m_afWheelTimer[3] > 0.0f || bikeRide->m_matrix.at.z <= 0.0f) &&
-                               (bikeRide->m_afWheelTimer[0] > 0.0f || bikeRide->m_afWheelTimer[1] > 0.0f) &&
-                               (*(f32*)((u8*)handling + 0x2C) - bikeRide->m_matrix.at.z > *(f32*)((u8*)handling + 0x2C) * 0.6f)) {
-                        *(u64*)((u8*)bikeRide + 0x588) |= 0x1000000000ULL;
+                    } else if ((bikeRide->m_afWheelTimer[2] > 0.0f ||
+                                bikeRide->m_afWheelTimer[3] > 0.0f ||
+                                bikeRide->m_matrix.at.z <= 0.0f) &&
+                               (bikeRide->m_afWheelTimer[0] > 0.0f ||
+                                bikeRide->m_afWheelTimer[1] > 0.0f) &&
+                               (handling->fStoppieAng - bikeRide->m_matrix.at.z >
+                                handling->fStoppieAng * 0.6f)) {
+                        bikeRide->BikeFlags64() |= BIKE_FLAG_WHEELIE_CAM;
                     }
                 } else {
-                    if ((bikeRide->m_afWheelTimer[2] > 0.0f || bikeRide->m_afWheelTimer[3] > 0.0f || bikeRide->m_matrix.at.z <= 0.0f) &&
-                        (bikeRide->m_afWheelTimer[0] > 0.0f || bikeRide->m_afWheelTimer[1] > 0.0f) &&
-                        (*(f32*)((u8*)handling + 0x2C) - bikeRide->m_matrix.at.z > *(f32*)((u8*)handling + 0x2C) * 0.6f)) {
-                        *(u64*)((u8*)bikeRide + 0x588) |= 0x1000000000ULL;
+                    if ((bikeRide->m_afWheelTimer[2] > 0.0f ||
+                         bikeRide->m_afWheelTimer[3] > 0.0f ||
+                         bikeRide->m_matrix.at.z <= 0.0f) &&
+                        (bikeRide->m_afWheelTimer[0] > 0.0f ||
+                         bikeRide->m_afWheelTimer[1] > 0.0f) &&
+                        (handling->fStoppieAng - bikeRide->m_matrix.at.z >
+                         handling->fStoppieAng * 0.6f)) {
+                        bikeRide->BikeFlags64() |= BIKE_FLAG_WHEELIE_CAM;
                     }
                 }
             }
-            if (f16 < 0.15f) {
-                if (f21 < 0.25f) f21 = 0.25f;
-            } else if (*(f32*)((u8*)bike + 0x260) > 0.5f && fwdSpeed > 0.01f) {
-                if (f21 < 0.1f) f21 = 0.1f;
-            } else if (*(f32*)((u8*)bike + 0x25C) > 0.5f && f21 <= 0.0f &&
-                       fwdSpeed < *(f32*)((u8*)bike->m_pHandlingData + 0x54) * 0.3f) {
-                if (f21 < 0.1f) f21 = 0.1f;
+            if (neededAngForWheelie < 0.15f) {
+                if (targetUDLean < 0.25f) {
+                    targetUDLean = 0.25f;
+                }
+            } else if (bike->m_fBrakePedal > 0.5f && fwdSpeed > 0.01f) {
+                if (targetUDLean < 0.1f) {
+                    targetUDLean = 0.1f;
+                }
+            } else if (bike->m_fGasPedal > 0.5f && targetUDLean <= 0.0f &&
+                       fwdSpeed < static_cast<tHandlingData*>(bike->m_pHandlingData)
+                                      ->m_fMaxCruiseVelocity * 0.3f) {
+                if (targetUDLean < 0.1f) {
+                    targetUDLean = 0.1f;
+                }
             }
-            f32 absS = (steerNorm < 0.0f) ? -steerNorm : steerNorm;
-            if (absS > 0.3f) {
-                f32 sc = 1.0f - (absS - 0.3f) * 3.846154f;
-                f21 *= (sc > 0.0f) ? sc : 0.0f;
+            f32 absTargetLRLean = (targetLRLean < 0.0f) ? -targetLRLean : targetLRLean;
+            if (absTargetLRLean > 0.3f) {
+                f32 scale = 1.0f - (absTargetLRLean - 0.3f) * 3.846154f;
+                targetUDLean *= (scale > 0.0f) ? scale : 0.0f;
             }
         }
     }
 
     if (isPlayer == 0) {
-        *(f32*)&animInfo[6] = 0.0f;
+        animState->m_fPedLeanAmountUD = 0.0f;
     } else {
-        f32 d2 = FUN_0044aa28(0.89f, D_004CD110);
-        *(f32*)&animInfo[6] = f21 * (1.0f - d2) + *(f32*)&animInfo[6] * d2;
+        f32 udTimeBlend = Pow(0.89f, CTimer::GetTimeStep());
+        animState->m_fPedLeanAmountUD =
+            targetUDLean * (1.0f - udTimeBlend) + animState->m_fPedLeanAmountUD * udTimeBlend;
     }
 
-    f32 s5 = *(f32*)&animInfo[5];
-    f32 abs5 = (s5 < 0.0f) ? -s5 : s5;
-    f32 wLR, wFB = 0.0f;
-    if (abs5 > 0.56f || isPlayer == 0) {
-        wLR = 1.0f * blendRem;
+    f32 pedLeanLR = animState->m_fPedLeanAmountLR;
+    f32 absPedLeanLR = (pedLeanLR < 0.0f) ? -pedLeanLR : pedLeanLR;
+    f32 fwdBackWeight = 0.0f;
+    f32 leftRightWeight = 0.0f;
+    if (absPedLeanLR > 0.56f || isPlayer == 0) {
+        leftRightWeight = 1.0f * blendRemainder;
     } else {
-        f32 s6 = *(f32*)&animInfo[6];
-        f32 abs6 = (s6 < 0.0f) ? -s6 : s6;
-        if (abs6 > 0.56f) {
-            wFB = 1.0f;
-            wLR = 0.0f;
+        f32 pedLeanUD = animState->m_fPedLeanAmountUD;
+        f32 absPedLeanUD = (pedLeanUD < 0.0f) ? -pedLeanUD : pedLeanUD;
+        if (absPedLeanUD > 0.56f) {
+            fwdBackWeight = 1.0f;
+            leftRightWeight = 0.0f;
         } else {
-            f32 mag = __builtin_sqrtf(s6 * s6 + s5 * s5);
-            if (mag > 0.01f) {
-                abs5 = (s5 / mag < 0.0f) ? -(s5 / mag) : (s5 / mag);
-                wFB = (s6 / mag < 0.0f) ? -(s6 / mag) : (s6 / mag);
+            f32 leanMagnitude = BikeSqrtF(pedLeanUD * pedLeanUD + pedLeanLR * pedLeanLR);
+            if (leanMagnitude > 0.01f) {
+                absPedLeanLR = (pedLeanLR / leanMagnitude < 0.0f)
+                                   ? -(pedLeanLR / leanMagnitude)
+                                   : (pedLeanLR / leanMagnitude);
+                fwdBackWeight = (pedLeanUD / leanMagnitude < 0.0f)
+                                    ? -(pedLeanUD / leanMagnitude)
+                                    : (pedLeanUD / leanMagnitude);
             } else {
-                wFB = abs6;
+                fwdBackWeight = absPedLeanUD;
             }
-            wLR = abs5 * blendRem;
+            leftRightWeight = absPedLeanLR * blendRemainder;
         }
     }
 
     if (isPlayer != 0) {
-        if (leanF == NULL) {
-            if (D_0048F048 == NULL) FUN_0046fe00();
-            leanF = (u8*)FUN_00224fd0(D_0048F048, clump, animInfo[0], 0xC0);
+        if (fwdAssoc == NULL) {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            fwdAssoc = CAnimManager_AddAnimation(
+                D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANF);
         }
-        if (leanB == NULL) {
-            if (D_0048F048 == NULL) FUN_0046fe00();
-            leanB = (u8*)FUN_00224fd0(D_0048F048, clump, animInfo[0], 0xBF);
+        if (backAssoc == NULL) {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            backAssoc = CAnimManager_AddAnimation(
+                D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEANB);
         }
-        f32 a6 = *(f32*)&animInfo[6];
-        if (a6 >= 0.0f) {
-            *(f32*)(leanF + 0x10) = wFB * blendRem;
-            FUN_0018eb70(*(f32*)(*(u8**)(leanF + 0x20) + 0x20) * a6, leanF);
-            *(u32*)(leanF + 8) &= ~1U;
-            *(f32*)(leanB + 0x10) = 0.0f;
+        f32 leanUD = animState->m_fPedLeanAmountUD;
+        if (leanUD >= 0.0f) {
+            fwdAssoc->m_fBlendAmount = fwdBackWeight * blendRemainder;
+            CAnimBlendAssociation_SetCurrentTime(
+                fwdAssoc->m_pHierarchy->m_fTotalTime * leanUD, fwdAssoc);
+            fwdAssoc->m_nFlags &= ~ASSOC_RUNNING;
+            backAssoc->m_fBlendAmount = 0.0f;
         } else {
-            *(f32*)(leanB + 0x10) = wFB * blendRem;
-            FUN_0018eb70(*(f32*)(*(u8**)(leanB + 0x20) + 0x20) * (-a6), leanB);
-            *(u32*)(leanB + 8) &= ~1U;
-            *(f32*)(leanF + 0x10) = 0.0f;
+            backAssoc->m_fBlendAmount = fwdBackWeight * blendRemainder;
+            CAnimBlendAssociation_SetCurrentTime(
+                backAssoc->m_pHierarchy->m_fTotalTime * (-leanUD), backAssoc);
+            backAssoc->m_nFlags &= ~ASSOC_RUNNING;
+            fwdAssoc->m_fBlendAmount = 0.0f;
         }
     }
-    if (leanL == NULL) {
-        if (D_0048F048 == NULL) FUN_0046fe00();
-        leanL = (u8*)FUN_00224fd0(D_0048F048, clump, animInfo[0], 0xBD);
+    if (leftAssoc == NULL) {
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        leftAssoc = CAnimManager_AddAnimation(
+            D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_LEFT);
     }
-    if (leanR == NULL) {
-        if (D_0048F048 == NULL) FUN_0046fe00();
-        leanR = (u8*)FUN_00224fd0(D_0048F048, clump, animInfo[0], 0xBE);
+    if (rightAssoc == NULL) {
+        if (D_0048F048 == NULL) {
+            FUN_0046fe00();
+        }
+        rightAssoc = CAnimManager_AddAnimation(
+            D_0048F048, clump, animState->m_nBikeAnimType, ANIM_BIKE_RIGHT);
     }
-    f32 a5 = *(f32*)&animInfo[5];
-    if (a5 >= 0.0f) {
-        *(f32*)(leanR + 0x10) = wLR;
-        FUN_0018eb70(*(f32*)(*(u8**)(leanR + 0x20) + 0x20) * a5, leanR);
-        *(u32*)(leanR + 8) &= ~1U;
-        *(f32*)(leanL + 0x10) = 0.0f;
+    f32 leanLR = animState->m_fPedLeanAmountLR;
+    if (leanLR >= 0.0f) {
+        rightAssoc->m_fBlendAmount = leftRightWeight;
+        CAnimBlendAssociation_SetCurrentTime(
+            rightAssoc->m_pHierarchy->m_fTotalTime * leanLR, rightAssoc);
+        rightAssoc->m_nFlags &= ~ASSOC_RUNNING;
+        leftAssoc->m_fBlendAmount = 0.0f;
     } else {
-        *(f32*)(leanL + 0x10) = wLR;
-        FUN_0018eb70(*(f32*)(*(u8**)(leanL + 0x20) + 0x20) * (-a5), leanL);
-        *(u32*)(leanL + 8) &= ~1U;
-        *(f32*)(leanR + 0x10) = 0.0f;
+        leftAssoc->m_fBlendAmount = leftRightWeight;
+        CAnimBlendAssociation_SetCurrentTime(
+            leftAssoc->m_pHierarchy->m_fTotalTime * (-leanLR), leftAssoc);
+        leftAssoc->m_nFlags &= ~ASSOC_RUNNING;
+        rightAssoc->m_fBlendAmount = 0.0f;
     }
 }
 #else

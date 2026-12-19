@@ -54,7 +54,7 @@ struct tHandlingData {
     f32 m_fEngineAcceleration;      // 0x48 (Transmission.fEngineAcceleration)
     u8 m_pad4C[0x08];               // 0x4C..0x53
     f32 m_fMaxCruiseVelocity;       // 0x54
-    u8 m_pad58[0x04];               // 0x58..0x5B
+    f32 m_fMaxReverseVelocity;      // 0x58
     s8 m_nEngineType;               // 0x5C
     u8 m_pad5D[0x03];               // 0x5D..0x5F
     f32 m_fBrakeDeceleration;       // 0x60

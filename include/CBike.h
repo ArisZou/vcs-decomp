@@ -24,6 +24,16 @@ struct tBikeHandlingData {
     f32 fStoppieStabMult;           // 0x38
 };
 
+struct CBikeRiderAnimState {
+    s32 m_nBikeAnimType;            // 0x00
+    f32 m_fWheelAngle;              // 0x04
+    f32 m_fLeanLRAngle;             // 0x08
+    f32 m_fLeanLRAngle2;            // 0x0C
+    f32 m_fLeanInput;               // 0x10
+    f32 m_fPedLeanAmountLR;         // 0x14
+    f32 m_fPedLeanAmountUD;         // 0x18
+};
+
 class CBike : public CVehicle {
 public:
     s32 m_bLeanMatrixClean;         // 0x3B0
@@ -166,13 +176,18 @@ public:
         f32 m_afUnk670[2];          // 0x670..0x677
         s32 m_anWheelState[2];      // 0x670..0x677
     };
-    s32 m_nBikeAnimType;            // 0x678
-    f32 m_fWheelAngle;              // 0x67C
-    f32 m_fLeanLRAngle;             // 0x680
-    f32 m_fLeanLRAngle2;            // 0x684
-    f32 m_fLeanInput;               // 0x688
-    f32 m_fPedLeanAmountLR;         // 0x68C
-    f32 m_fPedLeanAmountUD;         // 0x690
+    union {
+        CBikeRiderAnimState m_riderAnimState; // 0x678..0x693
+        struct {
+            s32 m_nBikeAnimType;    // 0x678
+            f32 m_fWheelAngle;      // 0x67C
+            f32 m_fLeanLRAngle;     // 0x680
+            f32 m_fLeanLRAngle2;    // 0x684
+            f32 m_fLeanInput;       // 0x688
+            f32 m_fPedLeanAmountLR; // 0x68C
+            f32 m_fPedLeanAmountUD; // 0x690
+        };
+    };
     void* m_aBikeNodes[10];         // 0x694..0x6BB
     u32 m_nUnk6BC;                  // 0x6BC
 
