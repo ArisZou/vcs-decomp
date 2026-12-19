@@ -183,6 +183,10 @@ public:
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
     void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
     void ProcessControl(void) __asm__("FUN_00337208");
+    void Teleport(const CVectorPad& pos) __asm__("FUN_0033d388");
+    void ResetSuspension(void) __asm__("FUN_0033d548");
+    void AddDamagedVehicleParticles(void) __asm__("FUN_0033d5a0");
+    s32 AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) __asm__("FUN_0033dca0");
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);
     void CalculateLeanMatrix(void) __asm__("FUN_00345200");

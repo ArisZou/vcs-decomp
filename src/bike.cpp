@@ -2098,41 +2098,22 @@ INCLUDE_ASM("asm/nonmatchings/bike", func_0033D380);
 extern "C" void FUN_0033d548(CBike* self);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0033d388(CBike* self, CVector* pos) {
-    FUN_0018fa50(self, 2);
-    FUN_00472688(pos->x, pos->y, pos->z, self);
-    CMatrix* m = (CMatrix*)self;
-    f32 px = m->pos.x;
-    f32 py = m->pos.y;
-    f32 pz = m->pos.z;
-    f32 padw = m->pos.pad;
-    f32 sx = FUN_0044a0e0(0.0f);
-    f32 cx = FUN_0044a2d0(0.0f);
-    f32 sy = FUN_0044a0e0(0.0f);
-    f32 cy = FUN_0044a2d0(0.0f);
-    f32 sz = FUN_0044a0e0(0.0f);
-    f32 cz = FUN_0044a2d0(0.0f);
-    m->pos.x = 0.0f;
-    m->pos.y = py;
-    m->pos.z = pz;
-    f32 zero = m->pos.x;
-    m->up.z = cx;
-    m->pos.x = px;
-    m->right.x = cz * cy - sz * cx * sy;
-    m->right.y = sz * cy + cz * cx * sy;
-    m->right.z = -sx * sy;
-    m->at.x = cz * sy + sz * cx * cy;
-    m->at.y = sz * sy - cz * cx * cy;
-    m->up.x = -sz * sx;
-    m->at.z = sx * cy;
-    m->up.y = cz * sx;
-    FUN_00356288(zero, zero, zero, self);
-    self->m_vecMoveSpeed.x = zero;
-    self->m_vecMoveSpeed.y = zero;
-    self->m_vecMoveSpeed.z = zero;
-    self->m_vecMoveSpeed.pad = padw;
-    FUN_0033d548(self);
-    FUN_0018f8f8(self);
+// Logic-verified against SLUS_215.90
+void CBike::Teleport(const CVectorPad& pos) {
+    FUN_0018fa50(this, 2);
+    SetPosn(pos.x, pos.y, pos.z);
+    CVectorPad savedPos = m_matrix.pos;
+    m_matrix.SetRotate(0.0f, 0.0f, 0.0f);
+    m_matrix.pos.x = savedPos.x;
+    m_matrix.pos.y = savedPos.y;
+    m_matrix.pos.z = savedPos.z;
+    SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+    m_vecMoveSpeed.x = 0.0f;
+    m_vecMoveSpeed.y = 0.0f;
+    m_vecMoveSpeed.z = 0.0f;
+    m_vecMoveSpeed.pad = savedPos.pad;
+    ResetSuspension();
+    FUN_0018f8f8(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_0033d388);
@@ -2156,149 +2137,116 @@ extern "C" s32 FUN_003468d8(CBike* self);
 extern "C" s32 FUN_003468f0(CBike* self);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0033d5a0(CBike* self) {
-    if (self == FUN_0024a2d0() && FUN_00377520(&D_006F44D0) != 0) {
+void CBike::AddDamagedVehicleParticles(void) {
+    if (this == FindPlayerVehicle() && CCamera_IsLookingForwardFirstPerson(&TheCamera) != 0) {
         return;
     }
-    if ((self != FUN_0024a2d0()) && ((((*(u64*)((u8*)self + 0x48) >> 54) + D_004CD124) & 1) != 0)) {
+    if ((this != FindPlayerVehicle()) &&
+        (((static_cast<u32>(m_nRandomSeed) + CTimer::m_FrameCounter) & 1) != 0)) {
         return;
     }
-    if (*(f32*)((u8*)self + 0x27C) >= 650.0f) {
+    if (m_fHealth >= 650.0f) {
         return;
     }
-    CVectorPad vel, pos, pos2, pos3;
-    vel.x = self->m_vecFrictionMoveSpeed.x * 0.5f;
-    vel.y = self->m_vecFrictionMoveSpeed.y * 0.5f;
-    vel.z = self->m_vecFrictionMoveSpeed.z * 0.5f;
-    u8* mi = (self->m_nModelIndex < D_004CD10C) ? (u8*)D_00486518[self->m_nModelIndex] : NULL;
-    f32* off = (*(s32*)(mi + 0x54) == 1 || *(s32*)(mi + 0x54) == 2) ? (f32*)(mi + 0x60) : (f32*)(mi + 0xA0);
-    f32 ox = off[0];
-    f32 oy = off[1];
-    f32 oz = off[2] - 0.4f;
-    CMatrix* m = (CMatrix*)self;
-    pos.x = m->right.x * ox + m->up.x * oy + m->at.x * oz + m->pos.x;
-    pos.y = m->right.y * ox + m->up.y * oy + m->at.y * oz + m->pos.y;
-    pos.z = m->right.z * ox + m->up.z * oy + m->at.z * oz + m->pos.z;
-    pos2 = pos;
-    pos3 = pos;
-    FUN_00345200(self);
-    f32 health = *(f32*)((u8*)self + 0x27C);
+
+    CVectorPad direction = m_vecFrictionMoveSpeed * 0.5f;
+    CVehicleModelInfo* mi =
+        reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    CVectorPad damagePos = mi->GetFrontSeatPosn();
+    damagePos.z -= 0.4f;
+    damagePos = TransformVec(m_matrix, damagePos);
+    CalculateLeanMatrix();
+
+    f32 health = m_fHealth;
     if (health < 250.0f) {
         return;
     }
+
+    const CVectorPad& leanRight = m_sLeanMatrix.m_matrix.right;
     if (health < 320.0f) {
-        vel.x *= 0.2f;
-        vel.y *= 0.2f;
-        vel.z *= 0.2f;
-        pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.02f;
-        pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.02f;
-        pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.02f;
-        pos2.x = vel.x + pos3.x;
-        pos2.y = vel.y + pos3.y;
-        pos2.z = vel.z + pos3.z;
-        FUN_001e9040(0.0f, 0x38, &pos, &pos2, 0, 0, 0, 0, 0);
+        direction *= 0.2f;
+        direction += leanRight * 0.02f;
+        CParticle_AddParticle(0.0f, 0x38, &damagePos, &direction, 0, 0, 0, 0, 0);
         return;
     }
+
     if (health < 390.0f) {
-        u32 t = ((u32)((*(u64*)((u8*)self + 0x48) >> 54) + D_004CD124)) & 3;
+        u32 t = (static_cast<u32>(m_nRandomSeed) + CTimer::m_FrameCounter) & 3;
         if (t == 0 || t == 2) {
-            pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.05f;
-            pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.05f;
-            pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.05f;
-            pos2.x = vel.x + pos3.x;
-            pos2.y = vel.y + pos3.y;
-            pos2.z = vel.z + pos3.z;
-            FUN_001e9040(0.0f, 0x21, &pos, &pos2, 0, 0, 0, 0, 0);
+            CVectorPad particleDir = direction + leanRight * 0.05f;
+            CParticle_AddParticle(0.0f, 0x21, &damagePos, &particleDir, 0, 0, 0, 0, 0);
         }
-        vel.x *= 0.3f;
-        vel.y *= 0.3f;
-        vel.z *= 0.3f;
-        pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.04f;
-        pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.04f;
-        pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.04f;
-        pos2.x = vel.x + pos3.x;
-        pos2.y = vel.y + pos3.y;
-        pos2.z = vel.z + pos3.z;
-        FUN_001e9040(0.0f, 0x37, &pos, &pos2, 0, 0, 0, 0, 0);
+        direction *= 0.3f;
+        direction += leanRight * 0.04f;
+        CParticle_AddParticle(0.0f, 0x37, &damagePos, &direction, 0, 0, 0, 0, 0);
         return;
     }
+
     if (health < 460.0f) {
-        u32 t = ((u32)((*(u64*)((u8*)self + 0x48) >> 54) + D_004CD124)) & 3;
+        u32 t = (static_cast<u32>(m_nRandomSeed) + CTimer::m_FrameCounter) & 3;
         if (t == 0 || t == 2) {
-            pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.06f;
-            pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.06f;
-            pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.06f;
-            pos2.x = pos.x + pos3.x;
-            pos2.y = pos.y + pos3.y;
-            pos2.z = pos.z + pos3.z;
-            FUN_001e9040(0.0f, 0x21, &pos2, &vel, 0, 0, 0, 0, 0);
+            CVectorPad particlePos = damagePos + leanRight * 0.06f;
+            CParticle_AddParticle(0.0f, 0x21, &particlePos, &direction, 0, 0, 0, 0, 0);
         }
         return;
     }
-    u32 t = ((u32)((*(u64*)((u8*)self + 0x48) >> 54) + D_004CD124)) & 0xFF;
+
+    u32 t = (static_cast<u32>(m_nRandomSeed) + CTimer::m_FrameCounter) & 0xFF;
     if (t < 10 || (t - 0x1A) < 0x2C || (t - 0x65) < 0x3B || (t - 0xB0) < 0x18 || t > 0xEB) {
         return;
     }
-    vel.z += 0.05f;
-    if (FUN_003774a8(&D_006F44D0) != 3) {
-        pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.08f;
-        pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.08f;
-        pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.08f;
-        pos2.x = vel.x + pos3.x;
-        pos2.y = vel.y + pos3.y;
-        pos2.z = vel.z + pos3.z;
-        FUN_001e9040(0.1f, 0x21, &pos, &pos2, 0, 0, 0, 0, 1000);
-    } else if ((((*(u64*)((u8*)self + 0x48) >> 54) + D_004CD124) & 1) == 0) {
-        vel.x = self->m_vecFrictionMoveSpeed.x * 0.8f;
-        vel.y = self->m_vecFrictionMoveSpeed.y * 0.8f;
-        vel.z = self->m_vecFrictionMoveSpeed.z * 0.8f;
-        pos3.x = self->m_sLeanMatrix.m_matrix.right.x * 0.07f;
-        pos3.y = self->m_sLeanMatrix.m_matrix.right.y * 0.07f;
-        pos3.z = self->m_sLeanMatrix.m_matrix.right.z * 0.07f;
-        pos2.x = vel.x + pos3.x;
-        pos2.y = vel.y + pos3.y;
-        pos2.z = vel.z + pos3.z;
-        FUN_001e9040(0.1f, 0x21, &pos, &pos2, 0, 0, 0, 0, 1000);
+
+    direction.z += 0.05f;
+    if (FUN_003774a8(&TheCamera) != 3) {
+        direction += leanRight * 0.08f;
+        CParticle_AddParticle(0.1f, 0x21, &damagePos, &direction, 0, 0, 0, 0, 1000);
+    } else if (((static_cast<u32>(m_nRandomSeed) + CTimer::m_FrameCounter) & 1) == 0) {
+        direction = m_vecFrictionMoveSpeed * 0.8f;
+        direction += leanRight * 0.07f;
+        CParticle_AddParticle(0.1f, 0x21, &damagePos, &direction, 0, 0, 0, 0, 1000);
     }
 }
 
-extern "C" s32 FUN_0033dca0(CBike* self, f32* colPt, s32 bForce) {
-    u8 surf = *((u8*)colPt + 0x32);
-    if (bForce == 0 && surf != 0x12 && surf != 0x21) {
+s32 CBike::AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) {
+    u8 surf = colpoint->m_nSurfaceTypeB;
+    if (!belowEffectSpeed && surf != SURFACE_SAND && surf != SURFACE_SAND_BEACH) {
         return 0;
     }
+
     CVectorPad pos, vel;
     switch (surf) {
-    case 2: {
-        pos.x = colPt[0]; pos.y = colPt[1]; pos.z = colPt[2]; pos.pad = colPt[3];
-        vel.x = self->m_vecFrictionMoveSpeed.x * -0.05f;
-        vel.y = self->m_vecFrictionMoveSpeed.y * -0.05f;
+    case SURFACE_GRASS: {
+        pos = colpoint->m_vecPosition;
+        vel.x = m_vecFrictionMoveSpeed.x * -0.05f;
+        vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF081808;
         for (s32 i = 3; i >= 0; i--) {
             f32 r1 = FUN_004080b8();
             f32 r2 = FUN_004080b8();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
-            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1, 3, &pos, &vel, 0, &col, 0, 0, 0);
+            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1,
+                         3, &pos, &vel, 0, &col, 0, 0, 0);
         }
         return 0;
     }
-    case 3: {
-        pos.x = colPt[0]; pos.y = colPt[1]; pos.z = colPt[2]; pos.pad = colPt[3];
-        vel.x = self->m_vecFrictionMoveSpeed.x * -0.05f;
-        vel.y = self->m_vecFrictionMoveSpeed.y * -0.05f;
+    case SURFACE_GRAVEL: {
+        pos = colpoint->m_vecPosition;
+        vel.x = m_vecFrictionMoveSpeed.x * -0.05f;
+        vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF404040;
         for (s32 i = 3; i >= 0; i--) {
             f32 r1 = FUN_004080b8();
             f32 r2 = FUN_004080b8();
             vel.z = (0.04f - 0.03f) * r2 + 0.03f;
-            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1, 3, &pos, &vel, 0, &col, 0, 0, 0);
+            FUN_001e9078(D_0048879C + (D_004887A0 - D_0048879C) * r1,
+                         3, &pos, &vel, 0, &col, 0, 0, 0);
         }
         return 1;
     }
-    case 4: {
-        pos.x = colPt[0]; pos.y = colPt[1]; pos.z = colPt[2]; pos.pad = colPt[3];
-        vel.x = self->m_vecFrictionMoveSpeed.x * -0.05f;
-        vel.y = self->m_vecFrictionMoveSpeed.y * -0.05f;
+    case SURFACE_MUD_DRY: {
+        pos = colpoint->m_vecPosition;
+        vel.x = m_vecFrictionMoveSpeed.x * -0.05f;
+        vel.y = m_vecFrictionMoveSpeed.y * -0.05f;
         u32 col = 0xFF102040;
         for (s32 i = 3; i >= 0; i--) {
             FUN_004080b8();
@@ -2308,18 +2256,18 @@ extern "C" s32 FUN_0033dca0(CBike* self, f32* colPt, s32 bForce) {
         }
         return 0;
     }
-    case 0x12:
-    case 0x21: {
-        if ((D_004CD124 & 2) == 0) {
-            pos.x = colPt[0]; pos.y = colPt[1]; pos.z = colPt[2]; pos.pad = colPt[3];
-            vel.x = self->m_vecFrictionMoveSpeed.x * 0.75f;
-            vel.y = self->m_vecFrictionMoveSpeed.y * 0.75f;
+    case SURFACE_SAND:
+    case SURFACE_SAND_BEACH: {
+        if ((CTimer::m_FrameCounter & 2) == 0) {
+            pos = colpoint->m_vecPosition;
+            vel.x = m_vecFrictionMoveSpeed.x * 0.75f;
+            vel.y = m_vecFrictionMoveSpeed.y * 0.75f;
             u32 col = 0xFF8CA5AA;
             for (s32 i = 0; i >= 0; i--) {
-                f32 vx = self->m_vecFrictionMoveSpeed.x;
-                f32 vy = self->m_vecFrictionMoveSpeed.y;
-                f32 vz = self->m_vecFrictionMoveSpeed.z;
-                f32 sz = __builtin_sqrtf(vx * vx + vy * vy + vz * vz) * 0.8f;
+                f32 vx = m_vecFrictionMoveSpeed.x;
+                f32 vy = m_vecFrictionMoveSpeed.y;
+                f32 vz = m_vecFrictionMoveSpeed.z;
+                f32 sz = BikeSqrtF(vx * vx + vy * vy + vz * vz) * 0.8f;
                 f32 r = FUN_004080b8();
                 vel.z = 0.02f + (0.055f - 0.02f) * r;
                 FUN_001e9078(sz, 4, &pos, &vel, 0, &col, 0, 0, 0);
@@ -2329,13 +2277,19 @@ extern "C" s32 FUN_0033dca0(CBike* self, f32* colPt, s32 bForce) {
     }
     default:
         if (D_004CD13C > 0.01f) {
-            pos.x = colPt[0]; pos.y = colPt[1]; pos.z = colPt[2] + 0.25f; pos.pad = colPt[3];
+            pos = colpoint->m_vecPosition;
+            pos.z += 0.25f;
             u32 col = 0x00403030;
-            vel.x = pos.x; vel.y = pos.y; vel.z = pos.z + 0.25f; vel.pad = pos.pad;
+            vel.x = pos.x;
+            vel.y = pos.y;
+            vel.z = pos.z + 0.25f;
+            vel.pad = pos.pad;
             CVectorPad zeroVel;
-            zeroVel.x = 0.0f; zeroVel.y = 0.0f;
+            zeroVel.x = 0.0f;
+            zeroVel.y = 0.0f;
             zeroVel.z = FUN_004080b8() * 0.035f + 0.005f;
-            FUN_001e9078(FUN_004080b8() * 0.4f + 0.1f, 0x27, &vel, &zeroVel, 0, &col, 0, 0, 0);
+            FUN_001e9078(FUN_004080b8() * 0.4f + 0.1f, 0x27,
+                         &vel, &zeroVel, 0, &col, 0, 0, 0);
             return 0;
         }
         return 1;
@@ -2909,11 +2863,11 @@ void CBike::PreRender(void) {
             }
         } else if (m_afWheelSuspHeightsPrev[suspIdx] < 1.0f &&
                    (fwdSpeed > 0.2f || m_anWheelState[i] == 1) && bDirtSurf) {
-            FUN_0033dca0(this, (f32*)&m_aWheelColPoints[suspIdx], bForceDirt);
+            AddWheelDirtAndWater(&m_aWheelColPoints[suspIdx], bForceDirt);
         }
     }
 
-    FUN_0033d5a0(this);
+    AddDamagedVehicleParticles();
     FUN_0038a118(this, 1);
 
     // Wheel rotation updates
