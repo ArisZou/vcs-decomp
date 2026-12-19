@@ -1162,36 +1162,111 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034fbb8);
 #endif
 
-static inline void RecordBestCollision(CPhysical* self, CPhysical* other, f32 imp, u8* cp, u8 partByte) {
-    if (*(f32*)((u8*)self + 0x10C) < imp) {
-        *(CEntity**)((u8*)self + 0x150) = other;
-        *(u16*)((u8*)self + 0x132) = (u16)partByte;
-        *(f32*)((u8*)self + 0x10C) = imp;
-        FUN_0036d480(other, (u8*)self + 0x150);
-        *(CVectorPad*)((u8*)self + 0x120) = *(CVectorPad*)(cp + 0x20);
+#ifdef NON_MATCHING
+}
+
+extern "C" {
+    extern void FUN_00214bc0(f32, CPhysical*, CPhysical*);
+    extern void FUN_001da320(f32, CPhysical*, CPhysical*);
+    extern u8 D_00520D60[];
+}
+
+struct CMatrixOwned : public CMatrix {
+    void* m_pMatrix;            // 0x40
+    void* m_pEntry;             // 0x44
+    union {
+        u64 m_nFlags;           // 0x48
+        struct {
+            u64 m_bOwnsMatrix : 1;
+            u64 m_nFlagsRest : 63;
+        };
+    };
+
+    inline ~CMatrixOwned() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+};
+
+static inline void InvertMatrixTo(CMatrixOwned& invMat, const CMatrix* mat) {
+    invMat.m_pMatrix = NULL;
+    invMat.m_bOwnsMatrix = 0;
+
+    invMat.right.x = mat->right.x;
+    invMat.right.y = mat->up.x;
+    invMat.right.z = mat->at.x;
+    invMat.right.pad = 0.0f;
+
+    invMat.up.x = mat->right.y;
+    invMat.up.y = mat->up.y;
+    invMat.up.z = mat->at.y;
+    invMat.up.pad = 0.0f;
+
+    invMat.at.x = mat->right.z;
+    invMat.at.y = mat->up.z;
+    invMat.at.z = mat->at.z;
+    invMat.at.pad = 0.0f;
+
+    f32 px = mat->pos.x;
+    f32 py = mat->pos.y;
+    f32 pz = mat->pos.z;
+    invMat.pos.x = -(invMat.right.x * px + invMat.up.x * py + invMat.at.x * pz);
+    invMat.pos.y = -(invMat.right.y * px + invMat.up.y * py + invMat.at.y * pz);
+    invMat.pos.z = -(invMat.right.z * px + invMat.up.z * py + invMat.at.z * pz);
+    invMat.pos.pad = 1.0f;
+}
+
+typedef s32 (*SpecialCarAttachmentTypeFn)(CSpecialCarAttachment*);
+typedef s32 (*SpecialCarAttachmentCheckFn)(CSpecialCarAttachment*, void*);
+
+static inline CSpecialCarAttachment* GetSpecialCarAttachment(CPhysical* entity) {
+    CSpecialCarEntity* specialCar = static_cast<CSpecialCarEntity*>(static_cast<CEntity*>(entity));
+    return specialCar->m_pAttachedEntity;
+}
+
+static inline void RecordBestCollision(CPhysical* self, CPhysical* other, f32 impulse,
+                                       CColPoint* colPoint, u8 piece) {
+    if (self->m_fDamageImpulse < impulse) {
+        self->m_pDamageEntity = other;
+        self->m_nDamagePieceType = (s16)piece;
+        self->m_fDamageImpulse = impulse;
+        FUN_0036d480(other, &self->m_pDamageEntity);
+        self->DamageNormal() = colPoint->m_vecNormal;
     }
 }
 
-#ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
+static inline void RecordBestCollision(CPhysical* self, CPhysical* other, f32 impulse,
+                                       CColPoint& colPoint, u8 piece) {
+    RecordBestCollision(self, other, impulse, &colPoint, piece);
+}
+
+static inline s32 CallProcessEntityCollision(CPhysical* self, CPhysical* other, CColPoint* colPoints) {
+    typedef s32 (*ColFn)(CPhysical*, CPhysical*, CColPoint*);
+    return ((ColFn)((void**)self->m_vtable)[0x6C / 4])(self, other, colPoints);
+}
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CPhysical::ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) {
     if (D_006F3380 == 0) {
         D_006F3380 = 1;
     }
+
     s32 listIdx = 11;
     s32 ret = 0;
-    u8* colModel = *(u8**)(*(u8**)(D_00486518[self->m_nModelIndex]) + 0x14);
-    f32 cx = *(f32*)(colModel + 0x0);
-    f32 cy = *(f32*)(colModel + 0x4);
-    f32 cz = *(f32*)(colModel + 0x8);
+    CColPoint* colPoints = reinterpret_cast<CColPoint*>(D_006F2B80);
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    f32 cx = colModel->m_boundSphere.m_vecCenter.x;
+    f32 cy = colModel->m_boundSphere.m_vecCenter.y;
+    f32 cz = colModel->m_boundSphere.m_vecCenter.z;
     CVector center;
-    center.x = self->m_matrix.right.x * cx + self->m_matrix.up.x * cy + self->m_matrix.at.x * cz + self->m_matrix.pos.x;
-    center.y = self->m_matrix.right.y * cx + self->m_matrix.up.y * cy + self->m_matrix.at.y * cz + self->m_matrix.pos.y;
-    center.z = self->m_matrix.right.z * cx + self->m_matrix.up.z * cy + self->m_matrix.at.z * cz + self->m_matrix.pos.z;
-    f32 radius = *(f32*)(colModel + 0xC) + 1.0f;
+    center.x = m_matrix.right.x * cx + m_matrix.up.x * cy + m_matrix.at.x * cz + m_matrix.pos.x;
+    center.y = m_matrix.right.y * cx + m_matrix.up.y * cy + m_matrix.at.y * cz + m_matrix.pos.y;
+    center.z = m_matrix.right.z * cx + m_matrix.up.z * cy + m_matrix.at.z * cz + m_matrix.pos.z;
+    f32 radius = colModel->m_boundSphere.m_fRadius + 1.0f;
 
     CPtrListDoubleLink* curList = sectorLists;
-    if ((PhysEntFlags(self) & 0xE) == 0xE) {
+    if (IsSpecialEntity()) {
         listIdx = 10;
         curList = sectorLists + 1;
     }
@@ -1200,177 +1275,745 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
         CPtrNodeDoubleLink* node = curList->m_pNode;
         curList++;
         while (node != NULL) {
-            CPhysical* other = (CPhysical*)node->pItem;
+            CPhysical* other = static_cast<CPhysical*>(node->pItem);
             node = node->pPrev;
-            if (self == D_004CD2D8 || other == D_004CD2D8 ||
-                ((PhysEntFlags(other) >> 23) & 1) == 0 ||
-                other->m_n54 == (s16)D_00486468 || other == self) {
+
+            if (this == D_004CD2D8 || other == D_004CD2D8 ||
+                !other->UsesCollision() ||
+                other->m_n54 == (s16)D_00486468 || other == this) {
                 continue;
             }
 
             if (FUN_003c4170(radius, other, &center) == 0) {
-                if ((PhysEntFlags(self) & 0xE) == 8 && *(CPhysical**)((u8*)self + 0x1BC) == other) {
-                    *(CPhysical**)((u8*)self + 0x1BC) = NULL;
-                } else if ((PhysEntFlags(other) & 0xE) == 8 && *(CPhysical**)((u8*)other + 0x1BC) == self && *(CPhysical**)((u8*)other + 0x1C0) != self) {
-                    *(CPhysical**)((u8*)other + 0x1BC) = NULL;
-                } else if ((PhysEntFlags(self) & 0xE) == 6 && *(CPhysical**)((u8*)self + 0x854) == other) {
-                    *(CPhysical**)((u8*)self + 0x854) = NULL;
-                } else if ((PhysEntFlags(other) & 0xE) == 6 && *(CPhysical**)((u8*)other + 0x854) == self) {
-                    *(CPhysical**)((u8*)other + 0x854) = NULL;
+                CObject* selfObj = IsObject() ? static_cast<CObject*>(this) : NULL;
+                CObject* otherObj = other->IsObject() ? static_cast<CObject*>(other) : NULL;
+                CPed* selfPed = IsPed() ? static_cast<CPed*>(this) : NULL;
+                CPed* otherPed = other->IsPed() ? static_cast<CPed*>(other) : NULL;
+                bool cleared = false;
+                if (selfObj != NULL && selfObj->m_pCollidingEntity == other) {
+                    selfObj->m_pCollidingEntity = NULL;
+                    cleared = true;
+                } else if (otherObj != NULL && otherObj->m_pCollidingEntity == this &&
+                           otherObj->m_pAttachedTo != this) {
+                    otherObj->m_pCollidingEntity = NULL;
+                    cleared = true;
+                }
+                if (!cleared) {
+                    if (selfPed != NULL && selfPed->m_pCollidingEntity == other) {
+                        selfPed->m_pCollidingEntity = NULL;
+                    } else if (otherPed != NULL && otherPed->m_pCollidingEntity == this) {
+                        otherPed->m_pCollidingEntity = NULL;
+                    }
                 }
                 continue;
             }
 
-            *(u64*)((u8*)self + 0xE8) &= ~0x100000000000ULL;
-            bool skip = false;
-            u64 otherType = PhysEntFlags(other) & 0xE;
-            u64 selfType = PhysEntFlags(self) & 0xE;
+            bSkipLineCol = false;
+            bool skipCollision = false;
+            bool altCollision = false;
+
+            s32 otherType = other->GetEntityTypeMask();
+            s32 selfType = GetEntityTypeMask();
 
             if (otherType != 2) {
-                if (selfType == 8 && ((*(u64*)((u8*)self + 0x1E0) >> 25) & 1) != 0 && (otherType == 4 || otherType == 6) && self->m_matrix.at.z < 0.66f) {
-                    skip = true;
-                    *(CPhysical**)((u8*)self + 0x1BC) = other;
-                    *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
-                } else if (otherType == 8 && ((*(u64*)((u8*)other + 0x1E0) >> 25) & 1) != 0 && (selfType == 4 || selfType == 6) && other->m_matrix.at.z < 0.66f) {
-                    skip = true;
-                    *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
-                    *(CPhysical**)((u8*)other + 0x1BC) = self;
-                } else if (selfType == 8 && *((u8*)self + 0x1DA) == 4 && otherType == 8 && *((u8*)other + 0x1DA) == 4) {
-                    skip = true;
-                    *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
-                } else if (selfType == 8 && otherType == 4) {
-                    if (self->m_nModelIndex == 0x137) {
-                        skip = true;
-                    } else if (*((u8*)self + 0x1DC) == 3 || ((*(u64*)((u8*)self + 0x1E0) >> 22) & 1) != 0 || (PhysEntFlags(self) & 0x80000000800ULL) == 0) {
-                        if (*(CPhysical**)((u8*)self + 0x1BC) == other) {
-                            skip = true;
-                        } else if (*((u8*)self + 0x1D9) < 3) {
-                            skip = true;
-                            *(CPhysical**)((u8*)self + 0x1BC) = other;
-                        }
+                CObject* selfObj = IsObject() ? static_cast<CObject*>(this) : NULL;
+                CObject* otherObj = other->IsObject() ? static_cast<CObject*>(other) : NULL;
+
+                if (selfType == 8 && selfObj->m_bCollisionStreetLight &&
+                    (otherType == 4 || otherType == 6) && m_matrix.at.z < 0.66f) {
+                    skipCollision = true;
+                    selfObj->m_pCollidingEntity = other;
+                    bSkipLineCol = true;
+                    goto skip_common;
+                }
+                if (otherType == 8 && otherObj->m_bCollisionStreetLight &&
+                    (selfType == 4 || selfType == 6) && other->m_matrix.at.z < 0.66f) {
+                    skipCollision = true;
+                    bSkipLineCol = true;
+                    otherObj->m_pCollidingEntity = this;
+                    goto skip_common;
+                }
+
+                if (selfType == 8) {
+                    if (selfObj->m_nSpecialCollisionResponseCases == 4 && otherType == 8 &&
+                        otherObj->m_nSpecialCollisionResponseCases == 4) {
+                        skipCollision = true;
+                        bSkipLineCol = true;
+                        goto skip_common;
                     }
-                } else if (selfType == 4 && otherType == 8) {
+                    if (otherType == 4) {
+                        if (m_nModelIndex == 0x137) {
+                            skipCollision = true;
+                            goto skip_common;
+                        }
+                        if (selfObj->ObjectCreatedBy != 3 &&
+                            !selfObj->m_bCollisionDamaged && GetIsStatic()) {
+                            goto skip_common;
+                        }
+                        if (selfObj->m_pCollidingEntity == other) {
+                            skipCollision = true;
+                            goto skip_common;
+                        }
+                        if (selfObj->m_nCollisionDamageEffect < 3) {
+                            CBaseModelInfo* miA = CModelInfo::GetModelInfo(m_nModelIndex);
+                            CColModel* colA = miA != NULL ? miA->GetColModel() : NULL;
+                            CBaseModelInfo* miB = CModelInfo::GetModelInfo(m_nModelIndex);
+                            CColModel* colB = miB != NULL ? miB->GetColModel() : NULL;
+                            CVectorPad size;
+                            size.x = colA->m_boundBox.m_vecMax.x - colB->m_boundBox.m_vecMin.x;
+                            size.y = colA->m_boundBox.m_vecMax.y - colB->m_boundBox.m_vecMin.y;
+                            size.z = colA->m_boundBox.m_vecMax.z - colB->m_boundBox.m_vecMin.z;
+                            size.pad = 0.0f;
+                            CVectorPad transformed = m_matrix * size;
+                            if (transformed.z < other->m_matrix.pos.z) {
+                                skipCollision = true;
+                                selfObj->m_pCollidingEntity = other;
+                            } else {
+                                CMatrixOwned inv;
+                                InvertMatrixTo(inv, &other->m_matrix);
+                                CVectorPad local = inv * size;
+                                if (local.z < 0.0f) {
+                                    skipCollision = true;
+                                    selfObj->m_pCollidingEntity = other;
+                                }
+                            }
+                        }
+                        goto skip_common;
+                    }
+                }
+
+                if (selfType == 4 && otherType == 8) {
                     if (other->m_nModelIndex == 0x137) {
-                        skip = true;
-                    } else if (*((u8*)other + 0x1DC) == 3 || ((*(u64*)((u8*)other + 0x1E0) >> 22) & 1) != 0 || (PhysEntFlags(other) & 0x80000000800ULL) == 0) {
-                        if (*(CPhysical**)((u8*)other + 0x1BC) == self || *((u8*)other + 0x1D9) < 3) {
-                            skip = true;
+                        skipCollision = true;
+                        goto skip_common;
+                    }
+                    if (otherObj->ObjectCreatedBy != 3 &&
+                        !otherObj->m_bCollisionDamaged && other->GetIsStatic()) {
+                        goto skip_common;
+                    }
+                    if (otherObj->m_pCollidingEntity == this) {
+                        skipCollision = true;
+                        goto skip_common;
+                    }
+                    if (otherObj->m_nCollisionDamageEffect < 3) {
+                        CBaseModelInfo* miA = CModelInfo::GetModelInfo(other->m_nModelIndex);
+                        CColModel* colA = miA != NULL ? miA->GetColModel() : NULL;
+                        CBaseModelInfo* miB = CModelInfo::GetModelInfo(other->m_nModelIndex);
+                        CColModel* colB = miB != NULL ? miB->GetColModel() : NULL;
+                        CVectorPad size;
+                        size.x = colA->m_boundBox.m_vecMax.x - colB->m_boundBox.m_vecMin.x;
+                        size.y = colA->m_boundBox.m_vecMax.y - colB->m_boundBox.m_vecMin.y;
+                        size.z = colA->m_boundBox.m_vecMax.z - colB->m_boundBox.m_vecMin.z;
+                        size.pad = 0.0f;
+                        CVectorPad transformed = other->m_matrix * size;
+                        if (transformed.z < m_matrix.pos.z) {
+                            skipCollision = true;
+                        } else {
+                            CMatrixOwned inv;
+                            InvertMatrixTo(inv, &m_matrix);
+                            CVectorPad local = inv * size;
+                            if (local.z < 0.0f) {
+                                skipCollision = true;
+                            }
                         }
                     }
-                } else if ((self->m_nModelIndex == 0x156 && otherType == 6 && other->m_matrix.pos.z > self->m_matrix.pos.z) ||
-                           (other->m_nModelIndex == 0x156 && selfType == 6 && other->m_matrix.pos.z < self->m_matrix.pos.z)) {
-                    skip = true;
-                } else if ((self->m_nModelIndex == 0x159 && otherType == 6 && *(s32*)((u8*)other + 0x8C4) == 0x3A) ||
-                           (other->m_nModelIndex == 0x159 && selfType == 6 && *(s32*)((u8*)self + 0x8C4) == 0x3A)) {
-                    skip = true;
-                    *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
-                } else if (selfType == 6) {
-                    if (*(CPhysical**)((u8*)self + 0x854) == other || (*(u64*)((u8*)self + 0x130) & 1) == 0) {
-                        skip = true;
-                        *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
+                    goto skip_common;
+                }
+
+                if (m_nModelIndex == 0x156 && otherType == 6 &&
+                    m_matrix.pos.z < other->m_matrix.pos.z) {
+                    skipCollision = true;
+                    goto skip_common;
+                }
+                if (other->m_nModelIndex == 0x156 && selfType == 6 &&
+                    other->m_matrix.pos.z < m_matrix.pos.z) {
+                    skipCollision = true;
+                    goto skip_common;
+                }
+                if (m_nModelIndex == 0x159 && otherType == 6 &&
+                    static_cast<CPed*>(other)->m_nPedState == 0x3A) {
+                    skipCollision = true;
+                    goto skip_common;
+                }
+                if (other->m_nModelIndex == 0x159 && selfType == 6 &&
+                    static_cast<CPed*>(this)->m_nPedState == 0x3A) {
+                    skipCollision = true;
+                    bSkipLineCol = true;
+                    goto skip_common;
+                }
+
+                if (selfType == 6) {
+                    CPed* ped = static_cast<CPed*>(this);
+                    if (ped->m_pCollidingEntity == other || (m_nPhysicalFlags2 & 1ULL) == 0) {
+                        skipCollision = true;
+                        if (!(ped->bKnockedUpIntoAir && !ped->bKnockedOffBike)) {
+                            bSkipLineCol = true;
+                        }
+                        goto skip_common;
                     }
-                } else if (otherType == 6) {
-                    if (*(CPhysical**)((u8*)other + 0x854) == self || (*(u64*)((u8*)other + 0x130) & 1) == 0) {
-                        skip = true;
-                        *(u64*)((u8*)self + 0xE8) |= 0x100000000000ULL;
+                }
+                if (selfType == 4 && otherType == 0xE) {
+                    CSpecialCarAttachment* attachment = GetSpecialCarAttachment(other);
+                    if (attachment != NULL) {
+                        SpecialCarAttachmentTypeFn typeFn =
+                            (SpecialCarAttachmentTypeFn)attachment->m_vtable[0x24 / 4];
+                        if (typeFn(attachment) == 1) {
+                            if (attachment->m_pData == NULL) {
+                                union {
+                                    u8 bytes[4];
+                                    f32 value;
+                                } key;
+                                key.bytes[0] = attachment->m_aKey0A[0];
+                                key.bytes[1] = attachment->m_aKey0A[1];
+                                key.bytes[2] = attachment->m_aKey0A[2];
+                                key.bytes[3] = attachment->m_aKey0A[3];
+                                u8 outByte = 0;
+                                attachment->m_pData = FUN_0038e9f8(attachment, &key.value, &outByte);
+                                attachment->m_nUnk04 = outByte;
+                            }
+                            CSpecialCarAttachmentData* data =
+                                static_cast<CSpecialCarAttachmentData*>(attachment->m_pData);
+                            bool specialSkip = false;
+                            if (data->m_nUnk154 == 0) {
+                                specialSkip = true;
+                            } else if (static_cast<CVehicle*>(this)->m_nUnk2BE ==
+                                       attachment->m_aFlagBytes[3]) {
+                                specialSkip = true;
+                            } else {
+                                CVectorPad dir1;
+                                dir1.x = other->m_matrix.pos.x - m_matrix.pos.x;
+                                dir1.y = other->m_matrix.pos.y - m_matrix.pos.y;
+                                dir1.z = other->m_matrix.pos.z - m_matrix.pos.z;
+                                dir1.pad = 0.0f;
+                                f32 lenSq = dir1.MagnitudeSqr();
+                                if (lenSq <= 0.0f) {
+                                    dir1.x = 1.0f;
+                                    dir1.y = 0.0f;
+                                    dir1.z = 0.0f;
+                                } else {
+                                    dir1 = dir1 * (1.0f / PhysSqrt(lenSq));
+                                }
+
+                                CVectorPad dir2 = m_vecFrictionMoveSpeed;
+                                lenSq = dir2.MagnitudeSqr();
+                                if (lenSq <= 0.0f) {
+                                    dir2.x = 1.0f;
+                                    dir2.y = 0.0f;
+                                    dir2.z = 0.0f;
+                                } else {
+                                    dir2 = dir2 * (1.0f / PhysSqrt(lenSq));
+                                }
+
+                                CVectorPad dir3 = m_matrix.up;
+                                lenSq = dir3.MagnitudeSqr();
+                                if (lenSq <= 0.0f) {
+                                    dir3.x = 1.0f;
+                                    dir3.y = 0.0f;
+                                    dir3.z = 0.0f;
+                                } else {
+                                    dir3 = dir3 * (1.0f / PhysSqrt(lenSq));
+                                }
+
+                                f32 dot = dir1.x * dir3.x + dir1.y * dir3.y + dir1.z * dir3.z;
+                                f32 ySq = m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y;
+                                f32 energy = static_cast<CVehicle*>(this)->m_fEngineEnergy;
+                                if (dot > 0.5f || dot < -0.8f) {
+                                    if (0.3f < ySq || 0.04f < energy) {
+                                        specialSkip = true;
+                                    }
+                                } else if (0.5f < ySq) {
+                                    specialSkip = true;
+                                }
+                                if (specialSkip) {
+                                    static_cast<CVehicle*>(this)->m_nUnk2BF = 0x14;
+                                    static_cast<CVehicle*>(this)->m_nUnk2BE =
+                                        attachment->m_aFlagBytes[3];
+                                }
+                            }
+                            if (specialSkip) {
+                                skipCollision = true;
+                                bSkipLineCol = true;
+                            }
+                        }
+                    }
+                    goto skip_common;
+                }
+                if (selfType == 0xE) {
+                    CSpecialCarAttachment* attachment = GetSpecialCarAttachment(this);
+                    if (attachment != NULL) {
+                        SpecialCarAttachmentTypeFn typeFn =
+                            (SpecialCarAttachmentTypeFn)attachment->m_vtable[0x24 / 4];
+                        if (typeFn(attachment) == 1) {
+                            if (attachment->m_pData == NULL) {
+                                union {
+                                    u8 bytes[4];
+                                    f32 value;
+                                } key;
+                                key.bytes[0] = attachment->m_aKey0A[0];
+                                key.bytes[1] = attachment->m_aKey0A[1];
+                                key.bytes[2] = attachment->m_aKey0A[2];
+                                key.bytes[3] = attachment->m_aKey0A[3];
+                                u8 outByte = 0;
+                                attachment->m_pData = FUN_0038e9f8(attachment, &key.value, &outByte);
+                                attachment->m_nUnk04 = outByte;
+                            }
+                            CSpecialCarAttachmentData* data =
+                                static_cast<CSpecialCarAttachmentData*>(attachment->m_pData);
+                            skipCollision = (data->m_nUnk154 == 0);
+                        }
+                    }
+                    goto skip_common;
+                }
+                if (otherType == 6) {
+                    CPed* otherPed = static_cast<CPed*>(other);
+                    if (otherPed->m_pCollidingEntity == this ||
+                        (other->m_nPhysicalFlags2 & 1ULL) == 0) {
+                        skipCollision = true;
+                        bSkipLineCol = true;
+                    }
+                } else if (selfType == 6 && otherType == 8) {
+                    if (static_cast<CObject*>(other)->m_fUprootLimit > 0.0f) {
+                        altCollision = true;
                     }
                 }
             }
 
-            if (skip) {
+skip_common:
+            if (selfType == 8 && otherType != 2) {
+                if ((m_nPhysicalFlags2 & 1ULL) == 0) {
+                    static_cast<CObject*>(this)->m_pCollidingEntity = this;
+                    bSkipLineCol = true;
+                    skipCollision = true;
+                }
+            } else if (otherType == 8) {
+                if (selfType != 2 && (other->m_nPhysicalFlags2 & 1ULL) == 0) {
+                    bSkipLineCol = true;
+                    static_cast<CObject*>(other)->m_pCollidingEntity = this;
+                    skipCollision = true;
+                }
+            }
+
+            if (!UsesCollision() || skipCollision) {
+                other->m_n54 = (s16)D_00486468;
+                s32 numCols = CallProcessEntityCollision(this, other, colPoints);
+                if (m_bJustCheckCollision && numCols > 0) {
+                    return 1;
+                }
+                if (this == FUN_0024a430()) {
+                    if (numCols == 0) {
+                        if (static_cast<CPed*>(this)->m_pCollidingEntity == other) {
+                            static_cast<CPed*>(this)->m_pCollidingEntity = NULL;
+                        }
+                    } else if (!m_bIsInWater) {
+                        continue;
+                    } else if (static_cast<CPed*>(this)->m_pCollidingEntity == other) {
+                        static_cast<CPed*>(this)->m_pCollidingEntity = NULL;
+                    }
+                }
                 continue;
             }
 
-            other->m_n54 = (s16)D_00486468;
-            typedef s32 (*ColFn)(CPhysical*, CPhysical*, void*);
-            s32 numCols = ((ColFn)((void**)self->m_vtable)[0x6C / 4])(self, other, D_006F2B80);
-            if (numCols <= 0) {
-                continue;
-            }
+            if (otherType == 2 || other->m_bIsStuck || other->m_phy_flagA08 || altCollision) {
+                other->m_n54 = (s16)D_00486468;
+                s32 numCols = CallProcessEntityCollision(this, other, colPoints);
+                if (numCols <= 0) {
+                    continue;
+                }
 
-            ret = 1;
-            u8* colBase = D_006F2B80;
-            if (((PhysEntFlags(self) >> 20) & 1) == 0) {
-                if (((PhysEntFlags(other) >> 20) & 1) == 0) {
-                    f32 imp1 = -1.0f, imp2 = -1.0f;
+                if (IsPed() && otherType == 0xE) {
+                    CSpecialCarAttachment* attachment = GetSpecialCarAttachment(other);
+                    bool validAttachment = false;
+                    if (attachment != NULL) {
+                        SpecialCarAttachmentCheckFn checkFn =
+                            (SpecialCarAttachmentCheckFn)attachment->m_vtable[0x0C / 4];
+                        validAttachment = checkFn(attachment, func_00470C20) != 0;
+                    }
+                    if (validAttachment && attachment->m_pUnk98 == this) {
+                        FUN_00214bc0(0.0f, this, other);
+                        return 1;
+                    }
+                }
+
+                CVectorPad moveSpeed(0.0f, 0.0f, 0.0f);
+                CVectorPad turnSpeed(0.0f, 0.0f, 0.0f);
+                f32 maxImpulseA = 0.0f;
+                u8 numResponses = 0;
+
+                if (!m_bHasContacted) {
                     for (s32 i = 0; i < numCols; i++) {
-                        u8* cp = colBase + i * 0x40;
-                        if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
-                            RecordBestCollision(self, other, imp1, cp, cp[0x31]);
-                            RecordBestCollision(other, self, imp2, cp, cp[0x33]);
-                            f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
-                            f32 dvy = other->m_vecFrictionMoveSpeed.y - self->m_vecFrictionMoveSpeed.y;
-                            f32 dvz = other->m_vecFrictionMoveSpeed.z - self->m_vecFrictionMoveSpeed.z;
-                            f32 dwx = other->m_vecTurnSpeed.x - self->m_vecTurnSpeed.x;
-                            f32 dwy = other->m_vecTurnSpeed.y - self->m_vecTurnSpeed.y;
-                            f32 dwz = other->m_vecTurnSpeed.z - self->m_vecTurnSpeed.z;
-                            f32 dvSq = dvx * dvx + dvy * dvy + dvz * dvz;
-                            f32 dwSq = dwx * dwx + dwy * dwy + dwz * dwz;
-                            FUN_002fa7e0(imp1, (dvSq < dwSq) ? dwSq : dvSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
-                            f32 fric = FUN_0036c4f8(cp);
-                            if (self->ApplyFriction(other, fric / (f32)numCols, *reinterpret_cast<CColPoint*>(cp))) {
-                                *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x1000ULL) | 0x1000ULL;
-                                *(u64*)((u8*)other + 0x48) = (PhysEntFlags(other) & ~0x1000ULL) | 0x1000ULL;
+                        CColPoint* cp = &colPoints[i];
+                        f32 impulseA = -1.0f;
+                        if (!ApplyCollisionAlt(other, *cp, impulseA, moveSpeed, turnSpeed)) {
+                            continue;
+                        }
+                        numResponses = (u8)(numResponses + 1);
+                        if (maxImpulseA < impulseA) {
+                            maxImpulseA = impulseA;
+                        }
+                        f32 adhesion = FUN_0036c4f8(cp) / (f32)numCols;
+                        if (IsVehicle()) {
+                            if (otherType == 0xE) {
+                                ProcessSpecialCarCollision(impulseA, other, cp);
+                            }
+                            RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                            if (FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                                cp->m_nSurfaceTypeA = 0x12;
+                            }
+                            f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                            f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                            if (m_matrix.at.z < -0.6f &&
+                                PhysFabs(m_vecFrictionMoveSpeed.x) < 0.05f &&
+                                PhysFabs(m_vecFrictionMoveSpeed.y) < 0.05f) {
+                                FUN_002fa7e0(impulseA * 0.1f, (moveSq < turnSq) ? turnSq : moveSq,
+                                             D_00520D60, this, other,
+                                             cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                            } else {
+                                FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                             D_00520D60, this, other,
+                                             cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                            }
+
+                            CVehicle* veh = static_cast<CVehicle*>(this);
+                            if (m_nModelIndex == -0x3AF) {
+                                adhesion *= 0.2f;
+                            } else if (veh->m_vehType == 1 || veh->m_vehType == 2) {
+                                m_bPedPhysics = true;
+                                if (cp->m_vecNormal.z > 0.6f && cp->m_nSurfaceTypeB != 0x16) {
+                                    if (FUN_0036c558(cp->m_nSurfaceTypeB) == 3 ||
+                                        FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                                        adhesion *= 3.0f;
+                                    }
+                                } else {
+                                    adhesion = 0.0f;
+                                }
+                            } else if (m_nEntityStatus == STATUS_WRECKED) {
+                                adhesion *= 3.0f;
+                            } else if (m_matrix.at.z > 0.3f) {
+                                adhesion = 0.0f;
+                            } else {
+                                f32 scale = impulseA * 0.03f + 1.0f;
+                                if (scale > 5.0f) {
+                                    scale = 5.0f;
+                                }
+                                adhesion *= scale;
+                            }
+                            if (ApplyFriction(adhesion, *cp)) {
+                                m_bHasContacted = true;
+                            }
+                            if (veh->m_vehType == 1 || veh->m_vehType == 2) {
+                                m_bPedPhysics = false;
+                            }
+                        } else {
+                            RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                            f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                            f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                            FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                         D_00520D60, this, other,
+                                         cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                            if (ApplyFriction(adhesion, *cp)) {
+                                m_bHasContacted = true;
                             }
                         }
                     }
                 } else {
-                    f32 imp1 = -1.0f, imp2 = -1.0f;
-                    CVectorPad savedMove = other->m_vecMoveFriction;
-                    CVectorPad savedTurn = other->m_vecTurnFriction;
-                    *(u64*)((u8*)other + 0x48) &= ~0x1000ULL;
-                    other->m_vecMoveFriction.x = other->m_vecMoveFriction.y = other->m_vecMoveFriction.z = 0.0f;
-                    other->m_vecTurnFriction.x = other->m_vecTurnFriction.y = other->m_vecTurnFriction.z = 0.0f;
                     for (s32 i = 0; i < numCols; i++) {
-                        u8* cp = colBase + i * 0x40;
-                        if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
-                            RecordBestCollision(self, other, imp1, cp, cp[0x31]);
-                            RecordBestCollision(other, self, imp2, cp, cp[0x33]);
-                            f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
-                            f32 dvy = other->m_vecFrictionMoveSpeed.y - self->m_vecFrictionMoveSpeed.y;
-                            f32 dvz = other->m_vecFrictionMoveSpeed.z - self->m_vecFrictionMoveSpeed.z;
-                            f32 dwx = other->m_vecTurnSpeed.x - self->m_vecTurnSpeed.x;
-                            f32 dwy = other->m_vecTurnSpeed.y - self->m_vecTurnSpeed.y;
-                            f32 dwz = other->m_vecTurnSpeed.z - self->m_vecTurnSpeed.z;
-                            f32 dvSq = dvx * dvx + dvy * dvy + dvz * dvz;
-                            f32 dwSq = dwx * dwx + dwy * dwy + dwz * dwz;
-                            FUN_002fa7e0(imp1, (dvSq < dwSq) ? dwSq : dvSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
-                            f32 fric = FUN_0036c4f8(cp);
-                            if (self->ApplyFriction(other, fric / (f32)numCols, *reinterpret_cast<CColPoint*>(cp))) {
-                                *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x1000ULL) | 0x1000ULL;
-                                *(u64*)((u8*)other + 0x48) = (PhysEntFlags(other) & ~0x1000ULL) | 0x1000ULL;
+                        CColPoint* cp = &colPoints[i];
+                        f32 impulseA = -1.0f;
+                        if (!ApplyCollisionAlt(other, *cp, impulseA, moveSpeed, turnSpeed)) {
+                            continue;
+                        }
+                        numResponses = (u8)(numResponses + 1);
+                        if (maxImpulseA < impulseA) {
+                            maxImpulseA = impulseA;
+                        }
+                        if (IsVehicle()) {
+                            if (otherType == 0xE) {
+                                ProcessSpecialCarCollision(impulseA, other, cp);
                             }
+                            CVehicle* veh = static_cast<CVehicle*>(this);
+                            if (veh->m_vehType != 1 || cp->m_nSurfaceTypeB != 0x16) {
+                                RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                            }
+                            if (veh->m_vehType == 2 && cp->m_nSurfaceTypeB != 0x16) {
+                                RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                            }
+                            if (FUN_0036c558(cp->m_nSurfaceTypeB) == 4) {
+                                cp->m_nSurfaceTypeA = 0x12;
+                            }
+                            f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                            f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                            if (m_matrix.at.z < -0.6f &&
+                                PhysFabs(m_vecFrictionMoveSpeed.x) < 0.05f &&
+                                PhysFabs(m_vecFrictionMoveSpeed.y) < 0.05f) {
+                                volatile f32 weakImpulse = impulseA * 0.1f;
+                                FUN_002fa7e0(weakImpulse, (moveSq < turnSq) ? turnSq : moveSq,
+                                             D_00520D60, this, other,
+                                             cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                                volatile s32 weakReportDone = 1;
+                                (void)weakReportDone;
+                            } else {
+                                FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                             D_00520D60, this, other,
+                                             cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                            }
+                        } else {
+                            RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                            f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                            f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                            FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                         D_00520D60, this, other,
+                                         cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                         }
                     }
-                    if (((PhysEntFlags(other) >> 20) & 1) == 0) {
-                        *(u64*)((u8*)other + 0x48) |= 0x1000ULL;
+                }
+
+                if (numResponses != 0) {
+                    f32 invResponses = 1.0f / (f32)numResponses;
+                    CVectorPad newMoveSpeed;
+                    newMoveSpeed.x = m_vecFrictionMoveSpeed.x + moveSpeed.x * invResponses;
+                    newMoveSpeed.y = m_vecFrictionMoveSpeed.y + moveSpeed.y * invResponses;
+                    newMoveSpeed.z = m_vecFrictionMoveSpeed.z + moveSpeed.z * invResponses;
+                    FUN_003562c0(this, &newMoveSpeed);
+                    m_vecMoveSpeed.x += turnSpeed.x * invResponses;
+                    m_vecMoveSpeed.y += turnSpeed.y * invResponses;
+                    m_vecMoveSpeed.z += turnSpeed.z * invResponses;
+
+                    if (!CWorld::NoMoreCollisionTorque() &&
+                        m_nEntityStatus == STATUS_PLAYER && IsVehicle() &&
+                        PhysFabs(m_vecFrictionMoveSpeed.x) > 0.2f &&
+                        PhysFabs(m_vecFrictionMoveSpeed.y) > 0.2f && !m_bIsInWater) {
+                        f32 invCollisions = 1.0f / (f32)numCols;
+                        m_vecTurnSpeed.x += moveSpeed.x * -0.3f * invCollisions;
+                        m_vecTurnSpeed.y += moveSpeed.y * -0.3f * invCollisions;
+                        m_vecMoveFriction.x += turnSpeed.x * -0.3f * invCollisions;
+                        m_vecMoveFriction.y += turnSpeed.y * -0.3f * invCollisions;
+                        m_vecMoveFriction.z += turnSpeed.z * -0.3f * invCollisions;
+                    }
+
+                    if (other->IsObject() &&
+                        static_cast<CObject*>(other)->m_nCollisionDamageEffect != 0 &&
+                        maxImpulseA > 20.0f) {
+                        static_cast<CObject*>(other)->ObjectDamage(maxImpulseA);
+                    }
+                    if (D_004CD2D5 == 0) {
+                        return 1;
+                    }
+                    ret = 1;
+                }
+                continue;
+            }
+
+            other->m_n54 = (s16)D_00486468;
+            s32 numCols = CallProcessEntityCollision(this, other, colPoints);
+            if (numCols <= 0) {
+                continue;
+            }
+
+            f32 maxImpulseA = 0.0f;
+            f32 maxImpulseB = 0.0f;
+            if (!m_bHasContacted) {
+                if (!other->m_bHasContacted) {
+                    for (s32 i = 0; i < numCols; i++) {
+                        CColPoint* cp = reinterpret_cast<CColPoint*>(D_006F2B80) + i;
+                        f32 impulseA = -1.0f;
+                        f32 impulseB = -1.0f;
+                        if (!ApplyCollision(other, *cp, impulseA, impulseB)) {
+                            continue;
+                        }
+                        if (maxImpulseA < impulseA) maxImpulseA = impulseA;
+                        if (maxImpulseB < impulseB) maxImpulseB = impulseB;
+                        RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                        RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
+                        f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                        f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                     D_00520D60, this, other,
+                                     cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                        f32 fric = FUN_0036c4f8(cp);
+                        if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
+                            m_bHasContacted = true;
+                            other->m_bHasContacted = true;
+                        }
+                    }
+                } else {
+                    CVectorPad savedMove = other->m_vecMoveFriction;
+                    CVectorPad savedTurn = other->m_vecTurnSpeed;
+                    other->m_bHasContacted = false;
+                    other->m_vecTurnSpeed.x = other->m_vecTurnSpeed.y = other->m_vecTurnSpeed.z = 0.0f;
+                    other->m_vecMoveFriction.x = other->m_vecMoveFriction.y = other->m_vecMoveFriction.z = 0.0f;
+                    for (s32 i = 0; i < numCols; i++) {
+                        CColPoint* cp = reinterpret_cast<CColPoint*>(D_006F2B80) + i;
+                        f32 impulseA = -1.0f;
+                        f32 impulseB = -1.0f;
+                        if (!ApplyCollision(other, *cp, impulseA, impulseB)) {
+                            continue;
+                        }
+                        if (maxImpulseA < impulseA) maxImpulseA = impulseA;
+                        if (maxImpulseB < impulseB) maxImpulseB = impulseB;
+                        RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                        RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
+                        f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                        f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                     D_00520D60, this, other,
+                                     cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                        f32 fric = FUN_0036c4f8(cp);
+                        if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
+                            m_bHasContacted = true;
+                            other->m_bHasContacted = true;
+                        }
+                    }
+                    if (!other->m_bHasContacted) {
+                        other->m_bHasContacted = true;
                         other->m_vecMoveFriction = savedMove;
-                        other->m_vecTurnFriction = savedTurn;
+                        other->m_vecTurnSpeed = savedTurn;
                     }
                 }
             } else {
-                f32 imp1 = -1.0f, imp2 = -1.0f;
-                for (s32 i = 0; i < numCols; i++) {
-                    u8* cp = colBase + i * 0x40;
-                    if (self->ApplyCollision(other, *(CColPoint*)cp, imp1, imp2)) {
-                        RecordBestCollision(self, other, imp1, cp, cp[0x31]);
-                        RecordBestCollision(other, self, imp2, cp, cp[0x33]);
-                        f32 dvx = other->m_vecFrictionMoveSpeed.x - self->m_vecFrictionMoveSpeed.x;
-                        f32 dvy = other->m_vecFrictionMoveSpeed.y - self->m_vecFrictionMoveSpeed.y;
-                        f32 dvz = other->m_vecFrictionMoveSpeed.z - self->m_vecFrictionMoveSpeed.z;
-                        f32 dwx = other->m_vecTurnSpeed.x - self->m_vecTurnSpeed.x;
-                        f32 dwy = other->m_vecTurnSpeed.y - self->m_vecTurnSpeed.y;
-                        f32 dwz = other->m_vecTurnSpeed.z - self->m_vecTurnSpeed.z;
-                        f32 dvSq = dvx * dvx + dvy * dvy + dvz * dvz;
-                        f32 dwSq = dwx * dwx + dwy * dwy + dwz * dwz;
-                        FUN_002fa7e0(imp1, (dvSq < dwSq) ? dwSq : dvSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
+                if (!other->m_bHasContacted) {
+                    CVectorPad savedMove = m_vecMoveFriction;
+                    CVectorPad savedTurn = m_vecTurnSpeed;
+                    m_bHasContacted = false;
+                    m_vecTurnSpeed.x = m_vecTurnSpeed.y = m_vecTurnSpeed.z = 0.0f;
+                    m_vecMoveFriction.x = m_vecMoveFriction.y = m_vecMoveFriction.z = 0.0f;
+                    for (s32 i = 0; i < numCols; i++) {
+                        CColPoint* cp = reinterpret_cast<CColPoint*>(D_006F2B80) + i;
+                        f32 impulseA = -1.0f;
+                        f32 impulseB = -1.0f;
+                        if (!ApplyCollision(other, *cp, impulseA, impulseB)) {
+                            continue;
+                        }
+                        if (maxImpulseA < impulseA) maxImpulseA = impulseA;
+                        if (maxImpulseB < impulseB) maxImpulseB = impulseB;
+                        RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                        RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
+                        f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                        f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                     D_00520D60, this, other,
+                                     cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
+                        f32 fric = FUN_0036c4f8(cp);
+                        if (ApplyFriction(other, fric / (f32)numCols, *cp)) {
+                            m_bHasContacted = true;
+                            other->m_bHasContacted = true;
+                        }
+                    }
+                    if (!m_bHasContacted) {
+                        m_bHasContacted = true;
+                        m_vecMoveFriction = savedMove;
+                        m_vecTurnSpeed = savedTurn;
+                    }
+                } else {
+                    for (s32 i = 0; i < numCols; i++) {
+                        CColPoint* cp = reinterpret_cast<CColPoint*>(D_006F2B80) + i;
+                        f32 impulseA = -1.0f;
+                        f32 impulseB = -1.0f;
+                        if (!ApplyCollision(other, *cp, impulseA, impulseB)) {
+                            continue;
+                        }
+                        if (maxImpulseA < impulseA) maxImpulseA = impulseA;
+                        if (maxImpulseB < impulseB) maxImpulseB = impulseB;
+                        RecordBestCollision(this, other, impulseA, cp, cp->m_nPieceTypeA);
+                        RecordBestCollision(other, this, impulseB, cp, cp->m_nPieceTypeB);
+                        f32 moveSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
+                        f32 turnSq = m_vecMoveSpeed.MagnitudeSqr();
+                        FUN_002fa7e0(impulseA, (moveSq < turnSq) ? turnSq : moveSq,
+                                     D_00520D60, this, other,
+                                     cp->m_nSurfaceTypeA, cp->m_nSurfaceTypeB);
                     }
                 }
             }
+
+            bool pedKilledByCar = false;
+            if (other->IsPed() && IsVehicle()) {
+                CPed* otherPed = static_cast<CPed*>(other);
+                if (!otherPed->IsPlayer() ||
+                    (other->m_bHasHitWall && m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.0025000002f)) {
+                    FUN_001da320(maxImpulseB, other, this);
+                    pedKilledByCar = true;
+                }
+            }
+            if (!pedKilledByCar) {
+                if (other->m_nModelIndex == -0x3AB && IsPed() &&
+                    (!static_cast<CPed*>(this)->IsPlayer() || m_bHasHitWall)) {
+                    FUN_001da320(maxImpulseA + maxImpulseA, this, other);
+                } else {
+                    CObject* damageObj = NULL;
+                    if (other->IsObject() && other->UsesCollision() && IsVehicle()) {
+                        CObject* otherObj = static_cast<CObject*>(other);
+                        if (otherObj->m_nCollisionDamageEffect != 0 && maxImpulseB > 20.0f) {
+                            damageObj = otherObj;
+                        } else if (otherObj->m_nCollisionDamageEffect >= 3) {
+                            CBaseModelInfo* miA = CModelInfo::GetModelInfo(other->m_nModelIndex);
+                            CColModel* colA = miA != NULL ? miA->GetColModel() : NULL;
+                            CBaseModelInfo* miB = CModelInfo::GetModelInfo(other->m_nModelIndex);
+                            CColModel* colB = miB != NULL ? miB->GetColModel() : NULL;
+                            CVectorPad size;
+                            size.x = colA->m_boundBox.m_vecMax.x - colB->m_boundBox.m_vecMin.x;
+                            size.y = colA->m_boundBox.m_vecMax.y - colB->m_boundBox.m_vecMin.y;
+                            size.z = colA->m_boundBox.m_vecMax.z - colB->m_boundBox.m_vecMin.z;
+                            size.pad = 0.0f;
+                            CVectorPad transformed = other->m_matrix * size;
+                            if (transformed.z < m_matrix.pos.z) {
+                                otherObj->ObjectDamage(50.0f);
+                            } else {
+                                CMatrixOwned inv;
+                                InvertMatrixTo(inv, &m_matrix);
+                                CVectorPad local = inv * size;
+                                if (local.z < 0.0f) {
+                                    otherObj->ObjectDamage(50.0f);
+                                }
+                            }
+                        }
+                    } else if (IsObject() && UsesCollision() && other->IsVehicle()) {
+                        CObject* selfObj = static_cast<CObject*>(this);
+                        if (selfObj->m_nCollisionDamageEffect != 0 && maxImpulseB > 20.0f) {
+                            damageObj = selfObj;
+                        } else if (static_cast<CObject*>(other)->m_nCollisionDamageEffect >= 3) {
+                            CBaseModelInfo* miA = CModelInfo::GetModelInfo(m_nModelIndex);
+                            CColModel* colA = miA != NULL ? miA->GetColModel() : NULL;
+                            CBaseModelInfo* miB = CModelInfo::GetModelInfo(m_nModelIndex);
+                            CColModel* colB = miB != NULL ? miB->GetColModel() : NULL;
+                            CVectorPad size;
+                            size.x = colA->m_boundBox.m_vecMax.x - colB->m_boundBox.m_vecMin.x;
+                            size.y = colA->m_boundBox.m_vecMax.y - colB->m_boundBox.m_vecMin.y;
+                            size.z = colA->m_boundBox.m_vecMax.z - colB->m_boundBox.m_vecMin.z;
+                            size.pad = 0.0f;
+                            CVectorPad transformed = m_matrix * size;
+                            if (transformed.z < other->m_matrix.pos.z) {
+                                selfObj->ObjectDamage(50.0f);
+                            } else {
+                                CMatrixOwned inv;
+                                InvertMatrixTo(inv, &other->m_matrix);
+                                CVectorPad local = inv * size;
+                                if (local.z < 0.0f) {
+                                    selfObj->ObjectDamage(50.0f);
+                                }
+                            }
+                        }
+                    }
+                    if (damageObj != NULL) {
+                        damageObj->ObjectDamage(maxImpulseB);
+                    }
+                }
+            }
+
+            if (other->m_nEntityStatus == STATUS_SIMPLE) {
+                other->m_nEntityStatus = STATUS_PHYSICS;
+                if (other->IsVehicle()) {
+                    FUN_0043b558(other);
+                }
+            }
+
+            if (D_004CD2D5 == 0) {
+                return 1;
+            }
+            ret = 1;
         }
     }
     return ret;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034fd60);
 #endif

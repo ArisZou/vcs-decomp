@@ -201,7 +201,8 @@ public:
     union {
         u64 m_nPedFlags;        // 0x1D0..0x1D7
         struct {
-            u64 m_nPedFlagsPad0_3 : 4;
+            u64 bKnockedUpIntoAir : 1;            // 0x1D0 bit 0
+            u64 m_nPedFlagsPad1_3 : 3;
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
             u64 m_nPedFlagsPad5_6 : 2;
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
@@ -209,7 +210,9 @@ public:
             u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
             u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
-            u64 m_nPedFlagsPad17_45 : 29;
+            u64 m_nPedFlagsPad17_41 : 25;
+            u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
+            u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
             u64 m_nPedFlagsPad47_61 : 15;
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)

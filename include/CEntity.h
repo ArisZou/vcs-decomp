@@ -94,6 +94,8 @@ public:
     inline bool IsPed() const { return (m_nFlags & 0xE) == 6; }
     inline bool IsObject() const { return (m_nFlags & 0xE) == 8; }
     inline bool IsDummy() const { return (m_nFlags & 0xE) == 10; }
+    inline bool IsSpecialEntity() const { return (m_nFlags & 0xE) == 0xE; }
+    inline s32 GetEntityTypeMask() const { return (s32)(m_nFlags & 0xE); }
     inline bool GetIsStatic() const { return m_bFlag11 || m_bFlag43; }
     inline void SetIsStatic(bool state) { m_bFlag11 = state; }
 

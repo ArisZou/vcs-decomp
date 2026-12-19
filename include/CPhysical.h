@@ -35,9 +35,12 @@ public:
             u64 m_bIsHeavy : 1;                 // 0xE8 bit 32
             u64 m_bAffectedByGravity : 1;       // 0xE8 bit 33
             u64 m_bInfiniteMass : 1;            // 0xE8 bit 34
-            u64 m_nPhysicalFlagsPad35_39 : 5;
+            u64 m_phy_flagA08 : 1;              // 0xE8 bit 35
+            u64 m_nPhysicalFlagsPad36_39 : 4;
             u64 m_bIsInWater : 1;               // 0xE8 bit 40
-            u64 m_nPhysicalFlagsPad41_46 : 6;
+            u64 m_nPhysicalFlagsPad41_43 : 3;
+            u64 bSkipLineCol : 1;               // 0xE8 bit 44
+            u64 m_nPhysicalFlagsPad45_46 : 2;
             u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47
             u64 m_nPhysicalFlagsPad48_57 : 10;
             u64 m_bTouchingWater : 1;           // 0xE8 bit 58 (used by cBuoyancy::ProcessBuoyancy)
@@ -102,6 +105,7 @@ public:
     bool ApplySpringCollision(f32 springConst, f32 springRatio, f32 bias, CVectorPad& springDir, CVectorPad& point, f32& impulse) __asm__("FUN_0034e0e8");
     bool ApplySpringCollisionAlt(f32 springConst, f32 springRatio, f32 bias, CVectorPad& springDir, CVectorPad& point, CVectorPad& forceDir, f32& impulse) __asm__("FUN_0034e1d8");
     bool ApplySpringDampening(f32 damping, f32 dampingLimit, CVectorPad& springDir, CVectorPad& point, CVectorPad& speed) __asm__("FUN_0034e348");
+    s32 ProcessCollisionSectorList(CPtrListDoubleLink* sectorLists) __asm__("FUN_0034fd60");
 };
 
 #endif /* CPHYSICAL_H */

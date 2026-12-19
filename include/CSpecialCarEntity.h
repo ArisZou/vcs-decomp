@@ -13,7 +13,10 @@ struct CSpecialCarEntity : public CEntity {
 };
 
 struct CSpecialCarAttachment {
-    u32 m_nFlags;                    // 0x00..0x03
+    union {
+        u32 m_nFlags;                // 0x00..0x03
+        u8 m_aFlagBytes[4];
+    };
     u8 m_nUnk04;                     // 0x04
     u8 m_pad05[0x03];                // 0x05..0x07
     u16 m_nUnk08;                    // 0x08..0x09
@@ -22,6 +25,8 @@ struct CSpecialCarAttachment {
     void* m_pData;                   // 0x78
     u8 m_pad7C[0x08];                // 0x7C..0x83
     void** m_vtable;                 // 0x84
+    u8 m_pad88[0x10];                // 0x88..0x97
+    CEntity* m_pUnk98;               // 0x98
 };
 
 struct CSpecialCarAttachmentData {
@@ -40,7 +45,9 @@ struct CSpecialCarAttachmentData {
             u8 m_padCF;              // 0xCF
         };
     };
-    u8 m_padD0[0x1C0];               // 0xD0..0x28F
+    u8 m_padD0[0x84];                // 0xD0..0x153
+    u8 m_nUnk154;                    // 0x154
+    u8 m_pad155[0x13B];              // 0x155..0x28F
     s32 m_nState290;                 // 0x290
 };
 

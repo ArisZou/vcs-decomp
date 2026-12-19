@@ -118,6 +118,7 @@ public:
     };
 
     CPlaceable() __asm__("FUN_003a6070");
+    inline bool UsesCollision() const { return m_bFlag9 != 0; }
     inline const CMatrix& GetMatrix() const { return m_matrix; }
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
     inline const CVectorPad& GetForward() const { return m_matrix.up; }
