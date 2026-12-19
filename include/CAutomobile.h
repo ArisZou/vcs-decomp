@@ -273,7 +273,10 @@ public:
     void* m_pHandling168;           // 0x168
     void* m_pBikeHandlingData;      // 0x16C
     void* m_pUnk170;                // 0x170
-    void* m_pUnk174;                // 0x174
+    union {
+        void* m_pUnk174;                // 0x174
+        f32 m_fAudioVelocityChange;     // 0x174
+    };
     f32 m_fGasPedalAudio;           // 0x178
     u8 m_pad17C[0x04];              // 0x17C..0x17F
     CAutoPilot AutoPilot;           // 0x180..0x21F

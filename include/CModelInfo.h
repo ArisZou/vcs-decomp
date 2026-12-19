@@ -99,6 +99,9 @@ struct CVehicleModelInfo {
     u8 m_nLevelFlags;           // 0x276 (bitmask of levels where this vehicle can spawn)
     u8 pad277[0x27C - 0x277];   // 0x277..0x27B
     u32 m_nVehicleFlags;        // 0x27C
+    u8 pad280[0x04];            // 0x280..0x283
+    u32 m_nAccelerationSampleIndex; // 0x284..0x287
+    u8 m_nBank;                 // 0x288
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
     void GetWheelPosn(s32 wheel, CVectorPad& outPos, s32 flag = 0) __asm__("FUN_00394ba0");

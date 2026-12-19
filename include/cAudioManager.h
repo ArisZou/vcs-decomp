@@ -157,6 +157,42 @@ struct tAudioEntity {
     u8 m_pad35[3];                // 0x35..0x37
 }; // 0x38 bytes
 
+typedef s32 (*VehicleTypeCheckFunc)(void*, const void*);
+
+struct cVehicleAudioState {
+    u8 m_pad00[0x60];               // 0x00..0x5F
+    CVector m_vecVelocity;          // 0x60..0x6B
+    u8 m_pad6C[0x04];               // 0x6C..0x6F
+    CVector m_vecAcceleration;      // 0x70..0x7B
+    u8 m_pad7C[0x3C];               // 0x7C..0xB7
+    f32 m_fGasPedal;                // 0xB8
+    u8 m_padBC[0x04];               // 0xBC..0xBF
+    u8 m_bIsHandbrakeOn;            // 0xC0
+    u8 m_padC1;                     // 0xC1
+    u8 m_nStatus;                   // 0xC2
+    u8 m_padC3;                     // 0xC3
+    u8 m_nCurrentGear;              // 0xC4
+    u8 m_padC5[0x13];               // 0xC5..0xD7
+    union {
+        s32 m_aWheelState[4];       // 0xD8..0xE7
+        struct {
+            s32 m_nFrontLeftWheelState;   // 0xD8
+            s32 m_nRearLeftWheelState;    // 0xDC
+            s32 m_nFrontRightWheelState;  // 0xE0
+            s32 m_nRearRightWheelState;   // 0xE4
+        };
+    };
+};
+
+struct cVehicleAudioHandling {
+    u8 m_pad00[0x03];               // 0x00..0x02
+    s8 m_nUnk03;                    // 0x03
+    u8 m_pad04[0x74];               // 0x04..0x77
+    cVehicleAudioState* m_pAudioState; // 0x78
+    u8 m_pad7C[0x08];               // 0x7C..0x83
+    VehicleTypeCheckFunc* m_pTypeCheckTable; // 0x84
+};
+
 struct cAudioManager {
     u8 m_bIsInitialised;          // 0x00
     u8 m_bIsSurround;             // 0x01
@@ -227,7 +263,9 @@ struct cAudioManager {
     void ReportCrime(s32 type, const CVectorPad& pos);
     void PlaySuspectLastSeen(f32 x, f32 y, f32 z);
     void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
-    s32 ProcessVehicleEngine(cVehicleParams& params);
+    void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
+    void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");
+    s32 ProcessVehicleEngine(cVehicleParams& params) __asm__("FUN_003568c8");
     s32 ProcessReverseGear(cVehicleParams& params);
     s32 ProcessVehicleFlatTyre(cVehicleParams& params);
     s32 ProcessEngineDamage(cVehicleParams& params);

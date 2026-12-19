@@ -3,6 +3,7 @@
 #include "CEntity.h"
 #include "CAutomobile.h"
 #include "cAudioManager.h"
+#include "CModelInfo.h"
 #include "waypoints.h"
 
 typedef struct {
@@ -18,7 +19,7 @@ extern "C" {
 
 // External functions
 void* FUN_0038e9f8(void*, void*, void*);
-s32 FUN_001b56c0(void*, void*);
+f32 FUN_001b56c0(void*, void*);
 void FUN_001b5740(void*, void*, f32);
 s32 FUN_0030c984(f32);
 s8 FUN_002a7120(f32, f32, void*, u32);
@@ -70,6 +71,12 @@ s32 FUN_00472e20(void*, s32);
 
 // External data
 extern u8 D_0047B310[];
+extern u8 func_0047B320[];
+extern u8 func_00473B58[];
+extern u8 func_0047B330[];
+extern u8 func_00472510[];
+extern u8 func_00470CA0[];
+extern u8 func_00479810[];
 extern u8* D_00486518;
 extern u8 D_004865C8[];
 extern u8* D_00486838;
@@ -135,6 +142,10 @@ static inline u8* GetVehicleAudioState(CVehicle* veh) {
     return p78;
 }
 
+static inline cVehicleAudioState* GetVehicleAudioStateData(CVehicle* veh) {
+    return reinterpret_cast<cVehicleAudioState*>(GetVehicleAudioState(veh));
+}
+
 static inline f32 Fabs(f32 x) {
     f32 res;
     __asm__("abs.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -166,8 +177,6 @@ static inline CRadar* GetRadar(void) {
 }
 
 // Forward declarations for internal functions
-void FUN_00356808(void* param_1, u8* param_2, s32 param_3);
-s32 FUN_003568c8(void* param_1, s32* param_2);
 s32 FUN_003573e8(void* param_1, s32* param_2);
 f32 FUN_00357658(f32 param_1, f32 param_2, void* param_3, u8* param_4, s32 param_5, u8* param_6);
 f32 FUN_00357818(f32 param_1, void* param_2, u8* param_3, s32 param_4, u8* param_5);
@@ -191,19 +200,22 @@ void FUN_0035abd8(void);
 void FUN_0035ae48(u16* param_1);
 
 #ifdef NON_MATCHING
-void FUN_00356448(void* param_1, u8* param_2) {
-    u8* p160 = *(u8**)(param_2 + 0x160);
-    if (*(s8*)(p160 + 3) == (s32)*(u16*)(D_006EDF34 + 0x3c)) {
+} // extern "C"
+
+void cAudioManager::ProcessVehicle(CVehicle* veh) {
+    cVehicleAudioHandling* audioHandling = static_cast<cVehicleAudioHandling*>(veh->m_pHandlingData);
+    if (audioHandling->m_nUnk03 == static_cast<s32>(*reinterpret_cast<u16*>(D_006EDF34 + 0x3c))) {
         return;
     }
 
-    s32 state[7];
-    state[0] = -1;
-    state[2] = 0;
-    state[3] = 0;
-    state[4] = 0;
-    state[5] = 0;
-    *(f32*)&state[6] = 0.0f;
+    cVehicleParams params;
+    params.m_VehicleType = -1;
+    params.m_bDistanceCalculated = 0;
+    params.m_fDistance = 0.0f;
+    params.m_pVehicle = NULL;
+    params.m_pTransmission = NULL;
+    params.m_nIndex = 0;
+    params.m_fVelocityChange = 0.0f;
 
     switch (D_00489F7C) {
     case 0:
@@ -218,119 +230,91 @@ void FUN_00356448(void* param_1, u8* param_2) {
         return;
     }
 
-    s16 modelId = *(s16*)(param_2 + 0x56);
-    u8* modelInfo = NULL;
-    if ((s32)modelId < D_004CD10C) {
-        modelInfo = *(u8**)(D_00486518 + modelId * 4);
-    }
-    u8* handling = *(u8**)(modelInfo + 0x38);
-    u8* pAudio = (u8*)param_1;
-    *(u32*)(pAudio + 0x60) = *(u32*)(param_2 + 0x30);
-    *(u32*)(pAudio + 0x64) = *(u32*)(param_2 + 0x34);
-    *(u32*)(pAudio + 0x68) = *(u32*)(param_2 + 0x38);
-    *(u32*)(pAudio + 0x6c) = *(u32*)(param_2 + 0x3c);
+    s16 modelId = veh->m_nModelIndex;
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelId));
+    cTransmission* transmission = static_cast<cTransmission*>(modelInfo->m_pHandlingData);
 
-    *((u8*)&state[1]) = 0;
-    state[2] = FUN_001b56c0(param_1, pAudio + 0x60);
-    state[4] = 0;
-    if (handling != NULL) {
-        state[4] = (s32)handling;
-    }
-    state[5] = modelId - 0xaa;
-    u8* p78 = *(u8**)(p160 + 0x78);
-    state[3] = (s32)param_2;
-    if (p78 == NULL) {
-        u32 tmp1[4];
-        u8 tmp2[16];
-        tmp1[0] = *(u32*)(p160 + 10);
-        p78 = (u8*)FUN_0038e9f8(p160, tmp1, tmp2);
-        *(u8**)(p160 + 0x78) = p78;
-        p160[4] = tmp2[0];
-    }
-    f32 vx = *(f32*)(p78 + 0x60);
-    f32 vy = *(f32*)(p78 + 0x64);
-    f32 vz = *(f32*)(p78 + 0x68);
-    *(f32*)&state[6] = Sqrt(vx * vx + vy * vy + vz * vz);
+    m_sQueueSample.m_vecPos = veh->m_matrix.pos;
+    params.m_bDistanceCalculated = 0;
+    params.m_fDistance = FUN_001b56c0(this, &m_sQueueSample.m_vecPos);
+    params.m_pTransmission = transmission;
+    params.m_nIndex = modelId - 0xaa;
+    params.m_pVehicle = veh;
 
-    typedef s32 (*VFunc)(void*, const void*);
-    u8* obj = *(u8**)(state[3] + 0x160);
-    VFunc fn = *(VFunc*)(*(u8**)(obj + 0x84) + 0xc);
-    if (fn(obj, D_0047B310)) {
-        state[0] = 0;
-    } else if (fn(obj, (const void*)0x0047b320)) {
-        state[0] = 6;
-    } else if (fn(obj, (const void*)0x00473b58)) {
-        state[0] = 1;
-    } else if (fn(obj, (const void*)0x0047b330)) {
-        state[0] = 4;
-    } else if (fn(obj, (const void*)0x00472510)) {
-        state[0] = 5;
-    } else if (fn(obj, (const void*)0x00470ca0)) {
-        state[0] = 8;
-    } else if (fn(obj, (const void*)0x00479810)) {
-        state[0] = 9;
+    cVehicleAudioState* audioState = GetVehicleAudioStateData(veh);
+    params.m_fVelocityChange = Sqrt(
+        audioState->m_vecVelocity.x * audioState->m_vecVelocity.x +
+        audioState->m_vecVelocity.y * audioState->m_vecVelocity.y +
+        audioState->m_vecVelocity.z * audioState->m_vecVelocity.z);
+
+    VehicleTypeCheckFunc checkType = audioHandling->m_pTypeCheckTable[3];
+    if (checkType(audioHandling, D_0047B310)) {
+        params.m_VehicleType = 0;
+    } else if (checkType(audioHandling, func_0047B320)) {
+        params.m_VehicleType = 6;
+    } else if (checkType(audioHandling, func_00473B58)) {
+        params.m_VehicleType = 1;
+    } else if (checkType(audioHandling, func_0047B330)) {
+        params.m_VehicleType = 4;
+    } else if (checkType(audioHandling, func_00472510)) {
+        params.m_VehicleType = 5;
+    } else if (checkType(audioHandling, func_00470CA0)) {
+        params.m_VehicleType = 8;
+    } else if (checkType(audioHandling, func_00479810)) {
+        params.m_VehicleType = 9;
     }
 
-    if (state[0] == 0) {
-        FUN_00356808(param_1, (u8*)state[3], 0);
-        if (FUN_00357d90(param_1, state) != 0) {
-            FUN_003573e8(param_1, state);
-            FUN_003578e0(param_1, state);
-            FUN_00358628(param_1, state);
-            FUN_003589b0(param_1, state);
-            FUN_00358d18(param_1, state);
-            FUN_003568c8(param_1, state);
-            FUN_00358110(param_1, state);
-            FUN_00358358(param_1, state);
+    s32* paramsStorage = reinterpret_cast<s32*>(&params);
+    if (params.m_VehicleType == 0) {
+        UpdateGasPedalAudio(veh, 0);
+        if (FUN_00357d90(this, paramsStorage) != 0) {
+            FUN_003573e8(this, paramsStorage);
+            FUN_003578e0(this, paramsStorage);
+            FUN_00358628(this, paramsStorage);
+            FUN_003589b0(this, paramsStorage);
+            FUN_00358d18(this, paramsStorage);
+            ProcessVehicleEngine(params);
+            FUN_00358110(this, paramsStorage);
+            FUN_00358358(this, paramsStorage);
         }
     } else {
-        if (state[0] != 6) {
+        if (params.m_VehicleType != 6) {
             return;
         }
-        FUN_00356808(param_1, (u8*)state[3], 6);
-        if (FUN_00357d90(param_1, state) != 0) {
-            FUN_003578e0(param_1, state);
-            FUN_003589b0(param_1, state);
-            FUN_00358d18(param_1, state);
-            FUN_00358110(param_1, state);
-            FUN_003568c8(param_1, state);
-            FUN_00358628(param_1, state);
+        UpdateGasPedalAudio(veh, 6);
+        if (FUN_00357d90(this, paramsStorage) != 0) {
+            FUN_003578e0(this, paramsStorage);
+            FUN_003589b0(this, paramsStorage);
+            FUN_00358d18(this, paramsStorage);
+            FUN_00358110(this, paramsStorage);
+            ProcessVehicleEngine(params);
+            FUN_00358628(this, paramsStorage);
         }
     }
-    *(f32*)(param_2 + 0x174) = *(f32*)&state[6];
+    veh->m_fAudioVelocityChange = params.m_fVelocityChange;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00356448);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00356808(void* param_1, u8* param_2, s32 param_3) {
-    u8* p160 = *(u8**)(param_2 + 0x160);
-    u8* p78 = *(u8**)(p160 + 0x78);
-    if (p78 == NULL) {
-        Unaligned4Pad tmp1;
-        u8 tmp2[16];
-        tmp1.v = *(Unaligned4*)(p160 + 10);
-        *(u8**)(p160 + 0x78) = (u8*)FUN_0038e9f8(p160, &tmp1, tmp2);
-        p160[4] = tmp2[0];
-        p78 = *(u8**)(p160 + 0x78);
-    }
-    f32 cur = *(f32*)(param_2 + 0x178);
-    f32 target = Fabs(*(f32*)(p78 + 0xb8));
-    if (cur < target) {
-        cur = MinF(target, cur + 0.09f);
+void cAudioManager::UpdateGasPedalAudio(CVehicle* veh, s32 vehType) {
+    (void)vehType;
+    cVehicleAudioState* audioState = GetVehicleAudioStateData(veh);
+    f32 current = veh->m_fGasPedalAudio;
+    f32 target = Fabs(audioState->m_fGasPedal);
+    if (current < target) {
+        current = MinF(target, current + 0.09f);
     } else {
-        cur = MaxF(target, cur - 0.07f);
+        current = MaxF(target, current - 0.07f);
     }
-    *(f32*)(param_2 + 0x178) = cur;
+    veh->m_fGasPedalAudio = current;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00356808);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
     bool isMoped = false;
     bool isGolfCart = false;
@@ -364,7 +348,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
             currentGear = transmission->m_nNumberOfGears;
             break;
         default:
-            currentGear = GetVehicleAudioState(veh)[0xC4];
+            currentGear = GetVehicleAudioStateData(veh)->m_nCurrentGear;
             break;
         }
 
@@ -385,25 +369,24 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
 
         f32* gasPedalAudioPtr = &params.m_pVehicle->m_fGasPedalAudio;
         if (wheelsOnGround > 0) {
-            u8* state = GetVehicleAudioState(params.m_pVehicle);
-            if (state[0xC0] != 0 && (!isMoped || !isGolfCart)) {
+            if (GetVehicleAudioStateData(params.m_pVehicle)->m_bIsHandbrakeOn != 0 && (!isMoped || !isGolfCart)) {
                 if (params.m_fVelocityChange == 0.0f) {
                     traction = 0.9f;
                 }
-            } else if (GetVehicleAudioState(params.m_pVehicle)[0xC2] == 2 || isMoped || isGolfCart) {
+            } else if (GetVehicleAudioStateData(params.m_pVehicle)->m_nStatus == STATUS_SIMPLE || isMoped || isGolfCart) {
                 traction = 0.0f;
             } else {
                 switch (params.m_pTransmission->m_nDriveType) {
                 case '4':
                     if (params.m_VehicleType == 6) {
                         for (u8 i = 0; i < 2; i++) {
-                            if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8 + i * 4) == 1) {
+                            if (GetVehicleAudioStateData(params.m_pVehicle)->m_aWheelState[i] == WHEEL_STATE_SPINNING) {
                                 traction += 0.1f;
                             }
                         }
                     } else {
                         for (u8 i = 0; i < 4; i++) {
-                            if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8 + i * 4) == 1) {
+                            if (GetVehicleAudioStateData(params.m_pVehicle)->m_aWheelState[i] == WHEEL_STATE_SPINNING) {
                                 traction += 0.05f;
                             }
                         }
@@ -411,28 +394,28 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
                     break;
                 case 'F':
                     if (params.m_VehicleType == 6) {
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nFrontLeftWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.2f;
                         }
                     } else {
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xD8) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nFrontLeftWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.1f;
                         }
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xE0) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nFrontRightWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.1f;
                         }
                     }
                     break;
                 case 'R':
                     if (params.m_VehicleType == 6) {
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xDC) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nRearLeftWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.2f;
                         }
                     } else {
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xDC) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nRearLeftWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.1f;
                         }
-                        if (*(s32*)(GetVehicleAudioState(params.m_pVehicle) + 0xE4) == 1) {
+                        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nRearRightWheelState == WHEEL_STATE_SPINNING) {
                             traction += 0.1f;
                         }
                     }
@@ -451,7 +434,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
                         (params.m_fVelocityChange - trans->m_aGears[currentGear].m_fShiftDownVelocity) / trans->m_fMaxVelocity * 2.5f,
                         1.0f);
                     if (traction == 0.0f &&
-                        GetVehicleAudioState(params.m_pVehicle)[0xC2] != 2 &&
+                        GetVehicleAudioStateData(params.m_pVehicle)->m_nStatus != STATUS_SIMPLE &&
                         params.m_fVelocityChange < params.m_pTransmission->m_aGears[1].m_fShiftUpVelocity) {
                         traction = 0.7f;
                     }
@@ -482,7 +465,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
         }
 
         if (modificator < 0.75f) {
-            vol = (u8)(s32)(modificator * 20.0f + 90.0f);
+            vol = static_cast<u8>(static_cast<s32>(modificator * 20.0f + 90.0f));
         } else {
             vol = 0x69;
         }
@@ -492,12 +475,12 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
     }
 
     if (isGolfCart) {
-        vol = (u8)(s32)(modificator * 100.0f);
+        vol = static_cast<u8>(static_cast<s32>(modificator * 100.0f));
         freq = FUN_0030c984(modificator * 2130.0f) + 0x10AE;
         m_sQueueSample.m_nCounter = 2;
     }
 
-    m_sQueueSample.m_nVolume = (u8)FUN_002a7120(37.0f, m_sQueueSample.m_fDistance, this, vol);
+    m_sQueueSample.m_nVolume = static_cast<u8>(FUN_002a7120(37.0f, m_sQueueSample.m_fDistance, this, vol));
     if (m_sQueueSample.m_nVolume == 0) {
         return 1;
     }
@@ -508,18 +491,15 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
         m_sQueueSample.m_nFrequency = freq + (m_sQueueSample.m_nEntityIndex * 20) % 100;
     } else {
         s16 modelId = params.m_pVehicle->m_nModelIndex;
-        u8* modelInfo = NULL;
-        if ((s32)modelId < D_004CD10C) {
-            modelInfo = *(u8**)(D_00486518 + modelId * 4);
-        }
-        u8 bank = *(u8*)(modelInfo + 0x288);
+        CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelId));
+        u8 bank = modelInfo->m_nBank;
         bool useIdle = false;
-        if (GetVehicleAudioState(params.m_pVehicle)[0xC2] == 2) {
+        if (GetVehicleAudioStateData(params.m_pVehicle)->m_nStatus == STATUS_SIMPLE) {
             if (modificator < 0.02f) {
                 useIdle = true;
             }
         } else {
-            if (*(f32*)(GetVehicleAudioState(params.m_pVehicle) + 0xB8) < 0.02f) {
+            if (GetVehicleAudioStateData(params.m_pVehicle)->m_fGasPedal < 0.02f) {
                 useIdle = true;
             }
         }
@@ -528,7 +508,7 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
             freq = FUN_0030c984(modificator * 10000.0f) + 22050;
             m_sQueueSample.m_nCounter = 52;
         } else {
-            m_sQueueSample.m_nSampleIndex = *(u32*)(modelInfo + 0x284);
+            m_sQueueSample.m_nSampleIndex = modelInfo->m_nAccelerationSampleIndex;
             m_sQueueSample.m_nCounter = 2;
         }
         m_sQueueSample.m_nBankIndex = 0;
@@ -549,18 +529,11 @@ s32 cAudioManager::ProcessVehicleEngine(cVehicleParams& params) {
     FUN_002a7658(D_00514A90, 0);
     return 1;
 }
-
-extern "C" {
-s32 FUN_003568c8(void* param_1, s32* param_2) {
-    return ((cAudioManager*)param_1)->ProcessVehicleEngine(*(cVehicleParams*)param_2);
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_003568c8);
 #endif
 
 #ifdef NON_MATCHING
-} // extern "C"
-
 s32 cAudioManager::ProcessReverseGear(cVehicleParams& params) {
     if (params.m_fDistance >= 900.0f) {
         return 0;
