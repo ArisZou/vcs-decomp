@@ -35,7 +35,9 @@ public:
             u64 m_bIsInWater : 1;               // 0xE8 bit 40
             u64 m_nPhysicalFlagsPad41_46 : 6;
             u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47
-            u64 m_nPhysicalFlagsPad48_63 : 16;
+            u64 m_nPhysicalFlagsPad48_57 : 10;
+            u64 m_bTouchingWater : 1;           // 0xE8 bit 58 (used by cBuoyancy::ProcessBuoyancy)
+            u64 m_nPhysicalFlagsPad59_63 : 5;
         };
     };
     CEntity* m_aCollisionRecords[PHYSICAL_MAX_COLLISIONRECORDS]; // 0xF0..0x107

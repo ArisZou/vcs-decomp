@@ -55,7 +55,10 @@ public:
     s32 m_nUnk444;                  // 0x444
     u8 m_bUnk448;                   // 0x448
     u8 m_pad449[3];                 // 0x449..0x44B
-    s32 m_nUnk44C;                  // 0x44C
+    union {
+        s32 m_nUnk44C;              // 0x44C
+        f32 m_fSinkOffset;          // 0x44C (temporary buoyancy sink offset)
+    };
     CVectorPad m_vecUnk450;         // 0x450..0x45F
     s32 m_nUnk460;                  // 0x460
     u8 m_pad464[0x18];              // 0x464..0x47B
