@@ -441,6 +441,8 @@ public:
     bool WarpPedToNearLeaderOffScreen();
     bool WarpPedToNearEntityOffScreen(CEntity* warpTo);
     void SetStoredObjective() __asm__("FUN_003bb408");
+    void ForceStoredObjective(s32 objective) __asm__("FUN_003bb450");
+    void RestorePreviousObjective() __asm__("FUN_003bc8f8");
     void SetObjective(s32 newObj);
     void SetObjective(s32 newObj, void* entity);
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);

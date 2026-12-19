@@ -433,10 +433,9 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb408);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table in rodata.rodata.s)
-extern "C" void FUN_003bb450(void* ped, s32 arg) {
-    u8* p = (u8*)ped;
-    if ((u32)(arg - 0x11) < 2) {
-        switch (*(s32*)(p + 0x8A4)) {
+void CPed::ForceStoredObjective(s32 objective) {
+    if (objective == 0x11 || objective == 0x12) {
+        switch (m_objective) {
         case 3:
         case 8:
         case 10:
@@ -458,7 +457,7 @@ extern "C" void FUN_003bb450(void* ped, s32 arg) {
             return;
         }
     }
-    *(s32*)(p + 0x280) = *(s32*)(p + 0x8A4);
+    m_prevObjective = m_objective;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb450);
@@ -538,6 +537,10 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     if (entity == NULL) {
         return;
     }
+    CEntity* pEntity = static_cast<CEntity*>(entity);
+    CPed* pPed = static_cast<CPed*>(entity);
+    CVehicle* pVehicle = static_cast<CVehicle*>(entity);
+
     if (m_nPedState == 0x39 || m_nPedState == 0x3A || m_nPedState == 0x20) {
         return;
     }
@@ -547,7 +550,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     if (m_prevObjective == newObj && newObj != 0) {
         return;
     }
-    if (entity == this) {
+    if (pPed == this) {
         return;
     }
     if (m_attachedTo != NULL && newObj != 8 && newObj != 9 && newObj != 0x15 && newObj != 0x16) {
@@ -559,7 +562,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         case 8:
         case 9:
         case 0x32:
-            if (m_pedInObjective == entity) {
+            if (m_pedInObjective == pEntity) {
                 return;
             }
             if (D_004CD104 < m_nShootTimer && m_pedInObjective != NULL &&
@@ -574,7 +577,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         case 0x17:
         case 0x1C:
         case 0x33:
-            if (m_pedInObjective == entity) {
+            if (m_pedInObjective == pEntity) {
                 return;
             }
             if ((m_nPedFlags0 & 0x2000000000ULL) != 0) {
@@ -590,7 +593,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         case 0x16:
         case 0x1F:
         case 0x22:
-            if (m_carInObjective == entity) {
+            if (m_carInObjective == pVehicle) {
                 return;
             }
             if (newObj == 0x22 && (m_nPedFlags & 0x200000000000ULL) != 0) {
@@ -598,17 +601,17 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             }
             break;
         case 0x15:
-            if (m_pPointGunAt == entity) {
+            if (m_pPointGunAt == pEntity) {
                 return;
             }
             break;
         case 0x1D:
-            if (m_leader == entity) {
+            if (m_leader == pPed) {
                 return;
             }
             break;
         case 0x2E:
-            if (m_pedInObjective == entity) {
+            if (m_pedInObjective == pEntity) {
                 return;
             }
             break;
@@ -630,9 +633,9 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     } else {
         if (m_objective != newObj) {
             if (FUN_003bb4a0(this, newObj) != 0) {
-                FUN_003bb450(this, newObj);
+                ForceStoredObjective(newObj);
             } else {
-                this->SetStoredObjective();
+                SetStoredObjective();
             }
         }
         m_objective = newObj;
@@ -640,7 +643,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
 
     switch (newObj) {
     case 2:
-        FUN_00219078(this, (s32)entity);
+        FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
             FUN_0036d480(m_pedInObjective, &m_pedInObjective);
         }
@@ -648,7 +651,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         FUN_00203a08(this, m_pedInObjective);
         break;
     case 7:
-        FUN_003bb3d8(this, (s32)entity);
+        FUN_003bb3d8(this, reinterpret_cast<s32>(entity));
         break;
     case 8:
     case 9:
@@ -662,21 +665,21 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if (m_pSeekTarget != NULL) {
             FUN_0036d4f8(m_pSeekTarget, &m_pSeekTarget);
         }
-        m_pSeekTarget = (CEntity*)entity;
-        FUN_00219078(this, (s32)entity);
+        m_pSeekTarget = pEntity;
+        FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
         if (m_pedInObjective != NULL) {
             FUN_0036d480(m_pedInObjective, &m_pedInObjective);
         }
-        m_pSeekTarget = (CEntity*)entity;
+        m_pSeekTarget = pEntity;
         if (entity != NULL) {
-            FUN_0036d480(entity, &m_pSeekTarget);
+            FUN_0036d480(pEntity, &m_pSeekTarget);
         }
         if (FUN_0020c310(this) == 0 && GetPedHostInfo()->m_pTarget != NULL &&
             GetPedHostInfo()->m_pTarget->IsPed()) {
-            s32 targetState = ((CPed*)GetPedHostInfo()->m_pTarget)->m_nPedState;
-            if (targetState == 0x3A || targetState == 0x39) {
+            CPed* pTargetPed = static_cast<CPed*>(GetPedHostInfo()->m_pTarget);
+            if (pTargetPed->m_nPedState == 0x3A || pTargetPed->m_nPedState == 0x39) {
                 GetPedHostInfo()->SetPartner(this, NULL, 0);
             }
         }
@@ -694,7 +697,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if (m_pedInObjective != NULL) {
             FUN_0036d4f8(m_pedInObjective, &m_pedInObjective);
         }
-        FUN_00219078(this, (s32)entity);
+        FUN_00219078(this, reinterpret_cast<s32>(entity));
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
         if (m_pedInObjective != NULL) {
@@ -703,7 +706,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         break;
     }
     case 0x0F:
-        FUN_00219078(this, (s32)entity);
+        FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
             FUN_0036d480(m_pedInObjective, &m_pedInObjective);
         }
@@ -712,7 +715,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
     case 0x10:
     case 0x26:
     case 0x29:
-        FUN_00219688(this, (s32)entity);
+        FUN_00219688(this, reinterpret_cast<s32>(entity));
         if ((m_carInObjective->m_nFlags260 & 0x2000000000000ULL) != 0 && m_leaveCarTimer == 0) {
             for (s32 i = 0; i < m_carInObjective->m_nMaxPassengers; i++) {
                 if (FUN_003f3968(m_carInObjective, i) == this) {
@@ -727,16 +730,16 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         if (m_nMoveState == 1) {
             FUN_001ef918(this, 4);
         }
-        if ((((CVehicle*)entity)->m_vehType == 1 || ((CVehicle*)entity)->m_vehType == 2) &&
-            m_pCurrentPhysSurface != (CEntity*)entity && FUN_0020c310(this) == 0) {
-            FUN_003bc8f8(this);
+        if ((pVehicle->m_vehType == 1 || pVehicle->m_vehType == 2) &&
+            m_pCurrentPhysSurface != pVehicle && FUN_0020c310(this) == 0) {
+            RestorePreviousObjective();
             break;
         }
         // fall through
     case 0x16:
     case 0x1F:
     case 0x22: {
-        FUN_00219688(this, (s32)entity);
+        FUN_00219688(this, reinterpret_cast<s32>(entity));
         FUN_00218478(this, m_carInObjective);
         CVectorPad zero(0.0f, 0.0f, 0.0f);
         FUN_00218500(this, &zero);
@@ -744,7 +747,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
             m_objectiveTimer = D_004CD104 + 10000;
         } else if (m_objective == 0x11 && CharCreatedBy == 2 &&
                    (m_carInObjective->m_nEntityStatus == 13 ||
-                    *(u16*)(FUN_002852a8(D_004CD128) + 0x96) != 0)) {
+                    *reinterpret_cast<u16*>(FUN_002852a8(D_004CD128) + 0x96) != 0)) {
             FUN_003bb3d8(this, 14000);
         } else {
             m_objectiveTimer = 0;
@@ -752,15 +755,15 @@ void CPed::SetObjective(s32 newObj, void* entity) {
         break;
     }
     case 0x15:
-        SetWeaponLockOnTarget((CEntity*)entity);
+        SetWeaponLockOnTarget(pEntity);
         break;
     case 0x1D:
         FUN_00211868(this, entity);
-        FUN_003bc8f8(this);
+        RestorePreviousObjective();
         break;
     case 0x2E:
     case 0x33:
-        FUN_00219078(this, (s32)entity);
+        FUN_00219078(this, reinterpret_cast<s32>(entity));
         if (m_pedInObjective != NULL) {
             FUN_0036d480(m_pedInObjective, &m_pedInObjective);
         }
@@ -771,7 +774,7 @@ void CPed::SetObjective(s32 newObj, void* entity) {
 }
 
 extern "C" void FUN_003bb670(void* ped, s32 newObj, void* entity) {
-    ((CPed*)ped)->SetObjective(newObj, entity);
+    static_cast<CPed*>(ped)->SetObjective(newObj, entity);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bb670);
@@ -1054,25 +1057,24 @@ INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc778);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (v0 vs a2 register diff at 0x480 load only)
-void FUN_003bc8f8(void* ped) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x8A4) == 0) {
+void CPed::RestorePreviousObjective() {
+    if (m_objective == 0) {
         return;
     }
-    if (*(s32*)(p + 0x8A4) != 0x10 && *(s32*)(p + 0x8A4) != 0x12 &&
-        *(s32*)(p + 0x8A4) != 0x11 && *(s32*)(p + 0x8C4) != 0x3B) {
-        FUN_00219078(ped, 0);
+    if (m_objective != 0x10 && m_objective != 0x12 &&
+        m_objective != 0x11 && m_nPedState != 0x3B) {
+        FUN_00219078(this, 0);
     }
-    if (*(s32*)(p + 0x8A4) == 7) {
-        *(s32*)(p + 0x8A4) = 0;
-        if (*(s32*)(p + 0x480) != 0) {
-            FUN_003bb670(ped, 0x10);
+    if (m_objective == 7) {
+        m_objective = 0;
+        if (m_pMyVehicle != NULL) {
+            FUN_003bb670(this, 0x10);
         }
     } else {
-        *(s32*)(p + 0x8A4) = *(s32*)(p + 0x280);
-        *(s32*)(p + 0x280) = 0;
+        m_objective = m_prevObjective;
+        m_prevObjective = 0;
     }
-    *(u64*)(p + 0x1C8) &= 0xFFFFFF7FFFFFFFFFULL;
+    m_nPedFlags0 &= ~0x8000000000ULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc8f8);
