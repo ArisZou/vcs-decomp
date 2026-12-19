@@ -2724,11 +2724,201 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443bc8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443C28);
 
+#ifdef NON_MATCHING
+extern const u8 D_004C96F0[];
+extern const u8 D_004C97F0[];
+
+union LibgccDiUnion {
+    struct {
+        u32 high;
+        u32 low;
+    } s;
+    u64 ll;
+};
+
+#define LIBGCC_LL_B 0x10000UL
+#define LIBGCC_LL_LOWPART(t)  ((u32)(t) % LIBGCC_LL_B)
+#define LIBGCC_LL_HIGHPART(t) ((u32)(t) / LIBGCC_LL_B)
+
+#define LIBGCC_UDIV_QRND(q, r, n1, n0, d) \
+    do { \
+        u32 __d1 = LIBGCC_LL_HIGHPART(d); \
+        u32 __d0 = LIBGCC_LL_LOWPART(d); \
+        u32 __q1 = (n1) / __d1; \
+        u32 __r1 = (n1) % __d1; \
+        u32 __m = __q1 * __d0; \
+        __r1 = __r1 * LIBGCC_LL_B | LIBGCC_LL_HIGHPART(n0); \
+        if (__r1 < __m) { \
+            __q1--; \
+            __r1 += (d); \
+            if (__r1 >= (d)) { \
+                if (__r1 < __m) { \
+                    __q1--; \
+                    __r1 += (d); \
+                } \
+            } \
+        } \
+        __r1 -= __m; \
+        u32 __q0 = __r1 / __d1; \
+        u32 __r0 = __r1 % __d1; \
+        __m = __q0 * __d0; \
+        __r0 = __r0 * LIBGCC_LL_B | LIBGCC_LL_LOWPART(n0); \
+        if (__r0 < __m) { \
+            __q0--; \
+            __r0 += (d); \
+            if (__r0 >= (d)) { \
+                if (__r0 < __m) { \
+                    __q0--; \
+                    __r0 += (d); \
+                } \
+            } \
+        } \
+        __r0 -= __m; \
+        (q) = __q1 * LIBGCC_LL_B | __q0; \
+        (r) = __r0; \
+    } while (0)
+
+#define LIBGCC_SUB_DDMMSS(sh, sl, ah, al, bh, bl) \
+    do { \
+        u32 __x = (al) - (bl); \
+        (sh) = (ah) - (bh) - (__x > (al)); \
+        (sl) = __x; \
+    } while (0)
+
+#define LIBGCC_CLZ(count, x, table) \
+    do { \
+        u32 __xr = (x); \
+        u32 __a; \
+        __a = __xr < (1U << 8) ? (__xr < (1U << 4) ? 0 : 4) \
+            : (__xr < (1U << 12) ? 8 : 12); \
+        (count) = 32 - ((table)[__xr >> __a] + __a); \
+    } while (0)
+
+template <const u8* ClzTable>
+static inline u64 LibgccUdivmoddi4(u64 n, u64 d, u64* rp) {
+    LibgccDiUnion ww;
+    LibgccDiUnion nn;
+    LibgccDiUnion dd;
+    LibgccDiUnion rr;
+    u32 d0, d1, n0, n1, n2;
+    u32 q0, q1;
+    u32 b, bm;
+
+    nn.ll = n;
+    dd.ll = d;
+
+    d0 = dd.s.low;
+    d1 = dd.s.high;
+    n0 = nn.s.low;
+    n1 = nn.s.high;
+
+    if (d1 == 0) {
+        if (d0 > n1) {
+            LIBGCC_CLZ(bm, d0, ClzTable);
+            if (bm != 0) {
+                d0 = d0 << bm;
+                n1 = (n1 << bm) | (n0 >> (32 - bm));
+                n0 = n0 << bm;
+            }
+            LIBGCC_UDIV_QRND(q0, n0, n1, n0, d0);
+            q1 = 0;
+        } else {
+            if (d0 == 0) {
+                d0 = 1 / d0;
+            }
+            LIBGCC_CLZ(bm, d0, ClzTable);
+            if (bm == 0) {
+                n1 -= d0;
+                q1 = 1;
+            } else {
+                b = 32 - bm;
+                d0 = d0 << bm;
+                n2 = n1 >> b;
+                n1 = (n1 << bm) | (n0 >> b);
+                n0 = n0 << bm;
+                LIBGCC_UDIV_QRND(q1, n1, n2, n1, d0);
+            }
+            LIBGCC_UDIV_QRND(q0, n0, n1, n0, d0);
+        }
+        if (rp != 0) {
+            rr.s.low = n0 >> bm;
+            rr.s.high = 0;
+            *rp = rr.ll;
+        }
+    } else {
+        if (d1 > n1) {
+            q0 = 0;
+            q1 = 0;
+            if (rp != 0) {
+                rr.s.low = n0;
+                rr.s.high = n1;
+                *rp = rr.ll;
+            }
+        } else {
+            LIBGCC_CLZ(bm, d1, ClzTable);
+            if (bm == 0) {
+                if (n1 > d1 || n0 >= d0) {
+                    q0 = 1;
+                    LIBGCC_SUB_DDMMSS(n1, n0, n1, n0, d1, d0);
+                } else {
+                    q0 = 0;
+                }
+                q1 = 0;
+                if (rp != 0) {
+                    rr.s.low = n0;
+                    rr.s.high = n1;
+                    *rp = rr.ll;
+                }
+            } else {
+                u32 m1, m0;
+                b = 32 - bm;
+                d1 = (d1 << bm) | (d0 >> b);
+                d0 = d0 << bm;
+                n2 = n1 >> b;
+                n1 = (n1 << bm) | (n0 >> b);
+                n0 = n0 << bm;
+                LIBGCC_UDIV_QRND(q0, n1, n2, n1, d1);
+                u64 prod = (u64)q0 * d0;
+                m1 = (u32)(prod >> 32);
+                m0 = (u32)prod;
+                if (m1 > n1 || (m1 == n1 && m0 > n0)) {
+                    q0--;
+                    LIBGCC_SUB_DDMMSS(m1, m0, m1, m0, d1, d0);
+                }
+                q1 = 0;
+                if (rp != 0) {
+                    LIBGCC_SUB_DDMMSS(n1, n0, n1, n0, m1, m0);
+                    rr.s.low = (n1 << b) | (n0 >> bm);
+                    rr.s.high = n1 >> bm;
+                    *rp = rr.ll;
+                }
+            }
+        }
+    }
+
+    ww.s.low = q0;
+    ww.s.high = q1;
+    return ww.ll;
+}
+
+extern "C" u64 FUN_00443c30(u64 n, u64 d) {
+    return LibgccUdivmoddi4<D_004C96F0>(n, d, (u64*)0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443c30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_004441FC);
 
+#ifdef NON_MATCHING
+extern "C" u64 FUN_00444200(u64 u, u64 v) {
+    u64 w;
+    (void)LibgccUdivmoddi4<D_004C97F0>(u, v, &w);
+    return w;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444200);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444734);
 
