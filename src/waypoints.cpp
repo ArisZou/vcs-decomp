@@ -9,6 +9,7 @@
 #include "CCamera.h"
 #include "CTimeCycle.h"
 #include "RwTexture.h"
+#include "CRunningScript.h"
 #include "waypoints.h"
 
 typedef struct {
@@ -193,6 +194,12 @@ void RenderBoatWakes(void) __asm__("FUN_00359d08");
 void RenderWakeSegment(f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*) __asm__("FUN_0035a358");
 void FillBoatList(void) __asm__("FUN_0035abd8");
 void FUN_0035ae48(u16* param_1);
+void UpdateWakeTrail(CWaypointTrail* trail, CVehicle* vehicle) __asm__("FUN_0035aeb8");
+s32 ScriptChangeBlipColour(CRunningScript* script) __asm__("FUN_0035b0d8");
+s32 ScriptChangeBlipBrightness(CRunningScript* script) __asm__("FUN_0035b148");
+s32 ScriptChangeBlipDisplay(CRunningScript* script) __asm__("FUN_0035b310");
+s32 ScriptAddBlipForCar(CRunningScript* script) __asm__("FUN_0035b380");
+s32 ScriptAddBlipForChar(CRunningScript* script) __asm__("FUN_0035b498");
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -1901,38 +1908,36 @@ void FUN_0035ae48(u16* param_1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0035aeb8(u16* param_1, u8* param_2) {
-    CWaypointTrail* trail = (CWaypointTrail*)param_1;
-    CEntity* ent = (CEntity*)param_2;
+void UpdateWakeTrail(CWaypointTrail* trail, CVehicle* vehicle) {
     f32 distSq = D_004887E8 * D_004887E8;
-    if (ent->m_nModelIndex == 0xaa) {
+    if (vehicle->m_nModelIndex == 0xaa) {
         distSq *= 0.125f;
     }
     if (trail->timer[0] <= 0.0f) {
-        trail->pos[0][0] = ent->m_matrix.pos.x;
-        trail->pos[0][1] = ent->m_matrix.pos.y;
+        trail->pos[0][0] = vehicle->m_matrix.pos.x;
+        trail->pos[0][1] = vehicle->m_matrix.pos.y;
         trail->count = 1;
         trail->timer[0] = D_004887EC;
         return;
     }
-    f32 dx = ent->m_matrix.pos.x - trail->pos[0][0];
-    f32 dy = ent->m_matrix.pos.y - trail->pos[0][1];
+    f32 dx = vehicle->m_matrix.pos.x - trail->pos[0][0];
+    f32 dy = vehicle->m_matrix.pos.y - trail->pos[0][1];
     if (dx * dx + dy * dy > distSq) {
-        s32 maxPts;
-        if (ent->m_nEntityStatus == 0) {
-            maxPts = (trail->count < 0x1f) ? (s32)trail->count : 0x1f;
-        } else if (*(u8*)(param_2 + 0x264) == 2) {
-            maxPts = (trail->count < 0x14) ? (s32)trail->count : 0x14;
+        s32 maxPoints;
+        if (vehicle->m_nEntityStatus == STATUS_PLAYER) {
+            maxPoints = (trail->count < 0x1f) ? (s32)trail->count : 0x1f;
+        } else if (vehicle->m_nVehicleCreatedBy == 2) {
+            maxPoints = (trail->count < 0x14) ? (s32)trail->count : 0x14;
         } else {
-            maxPts = (trail->count < 0xf) ? (s32)trail->count : 0xf;
+            maxPoints = (trail->count < 0xf) ? (s32)trail->count : 0xf;
         }
-        for (u16 i = maxPts; i != 0; i--) {
+        for (u16 i = maxPoints; i != 0; i--) {
             trail->pos[i][0] = trail->pos[i - 1][0];
             trail->pos[i][1] = trail->pos[i - 1][1];
             trail->timer[i] = trail->timer[i - 1];
         }
-        trail->pos[0][0] = ent->m_matrix.pos.x;
-        trail->pos[0][1] = ent->m_matrix.pos.y;
+        trail->pos[0][0] = vehicle->m_matrix.pos.x;
+        trail->pos[0][1] = vehicle->m_matrix.pos.y;
         trail->timer[0] = D_004887EC;
         if (trail->count < 0x20) {
             trail->count++;
@@ -1961,8 +1966,8 @@ s32 FUN_0035b098(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0035b0d8(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
+s32 ScriptChangeBlipColour(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     GetRadar()->ChangeBlipColour(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
@@ -1971,8 +1976,8 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b0d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b148(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
+s32 ScriptChangeBlipBrightness(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     GetRadar()->ChangeBlipBrightness(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
@@ -2002,8 +2007,8 @@ s32 FUN_0035b1b8(u8* param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0035b310(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
+s32 ScriptChangeBlipDisplay(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     GetRadar()->ChangeBlipDisplay(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
@@ -2012,17 +2017,17 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b310);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b380(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
-    FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+s32 ScriptAddBlipForCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_004717d0(CPools::ms_pVehiclePool, D_0050DEF8[0]);
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
     s32 blip = GetRadar()->SetEntityBlip(1, D_0050DEF8[0], 0, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2030,17 +2035,17 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b380);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b498(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
-    FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+s32 ScriptAddBlipForChar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00471788(CPools::ms_pPedPool, D_0050DEF8[0]);
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
     s32 blip = GetRadar()->SetEntityBlip(2, D_0050DEF8[0], 0, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
