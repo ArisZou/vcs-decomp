@@ -21,7 +21,7 @@ extern "C" {
     extern u8 D_004CD2D5;
     extern u32 D_004CD184;
     extern u8 func_00474108[];
-    extern u32 D_004CD2D8;
+    extern CPhysical* D_004CD2D8;
     extern u8 D_004CD2DC;
 
     extern u32 D_006EDEC0[];
@@ -80,6 +80,7 @@ extern "C" {
     CEntity* FUN_00194180(s32 idx);
     void FUN_001941b0(void);
     void FUN_001943b8(void);
+    void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
     s32 FUN_001944b8(CSector* sector, void* colLine, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, void* poly, s32 ignore, s32 a9);
     s32 FUN_001946b8(CPtrListDoubleLink* list, void* colLine, void* poly, s32 ignore, s32 a4);
 
@@ -192,6 +193,7 @@ extern "C" {
 
     s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignoreSomeObjects, s32 ignoreShootThrough, s32 ignoreCameraObjects) __asm__("FUN_001918e8");
     void FUN_00193248(CEntity* entity);
+    void CWorld_SetPedIgnoreEntity(CEntity* entity) __asm__("FUN_00193248");
 
     extern u8 D_004CD2D2;
     extern u8 D_004CD2D3;
@@ -266,6 +268,7 @@ extern "C" {
     CEntity* FUN_002804b0(void*, s32);
 
     void FUN_001933c0(void);
+    void CWorld_Process(void) __asm__("FUN_001933c0");
 
     void FUN_0018f570(void);
     void FUN_0018f5d0(void);
@@ -1326,26 +1329,30 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001929a8);
 INCLUDE_ASM("asm/nonmatchings/world", func_00193240);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00193248(CEntity* entity) {
-    typedef void* (*GetInfoFn)(CEntity*);
-    typedef s32 (*GetIdFn)(void*);
-    if (entity->m_nFlags1_3 == 3) {
-        void* info = (*(GetInfoFn*)(*(u32*)entity->m_vtable + 0x70))(entity);
-        CEntity* parent = *(CEntity**)((u8*)info + 0x0C);
-        if (parent != NULL && parent->m_nFlags1_3 == 3) {
-            void* pInfo = (*(GetInfoFn*)(*(u32*)parent->m_vtable + 0x70))(parent);
-            void* eInfo = (*(GetInfoFn*)(*(u32*)entity->m_vtable + 0x70))(entity);
-            s32 eId = (*(GetIdFn*)(*(u32*)((u8*)eInfo + 0x28) + 8))(eInfo);
-            u8* base1 = *(u8**)(D_00481960 + 8);
-            s32 pId = (*(GetIdFn*)(*(u32*)((u8*)pInfo + 0x28) + 8))(pInfo);
-            u8* base2 = *(u8**)(D_00481960 + 8);
-            u32 pFlags = *(u32*)((u8*)pInfo + 8);
-            if (((pFlags >> 10) & 1) || ((pFlags >> 9) & 1) || FUN_00125f78(pInfo) != 0 || ((pFlags >> 12) & 1) ||
-                ((*(u64*)(base1 + eId * 0x40 + 0x28) >> 42) & 1) ||
-                ((*(u64*)(base2 + pId * 0x40 + 0x28) >> 42) & 1)) {
-                D_004CD2D8 = (u32)parent;
-            }
-        }
+void CWorld_SetPedIgnoreEntity(CEntity* entity) {
+    if (!entity->IsPed()) {
+        return;
+    }
+    CPed* ped = static_cast<CPed*>(entity);
+    CPedHostInfo* hostInfo = ped->GetPedHostInfo();
+    CEntity* parentEntity = hostInfo->m_pTarget;
+    if (parentEntity == NULL || !parentEntity->IsPed()) {
+        return;
+    }
+
+    CPed* parentPed = static_cast<CPed*>(parentEntity);
+    CPedHostInfo* parentHostInfo = parentPed->GetPedHostInfo();
+    CPedHostInfo* pedHostInfo = ped->GetPedHostInfo();
+    s32 pedGroupId = pedHostInfo->GetAnimGroupId();
+    u8* pedGroupTable = *(u8**)(D_00481960 + 8);
+    s32 parentGroupId = parentHostInfo->GetAnimGroupId();
+    u8* parentGroupTable = *(u8**)(D_00481960 + 8);
+    u32 parentFlags = parentHostInfo->m_nFlags;
+    if (((parentFlags >> 10) & 1) || ((parentFlags >> 9) & 1) ||
+        FUN_00125f78(parentHostInfo) != 0 || ((parentFlags >> 12) & 1) ||
+        ((reinterpret_cast<CPedAnimGroupInfo*>(pedGroupTable)[pedGroupId].m_nFlags >> 42) & 1) ||
+        ((reinterpret_cast<CPedAnimGroupInfo*>(parentGroupTable)[parentGroupId].m_nFlags >> 42) & 1)) {
+        D_004CD2D8 = parentPed;
     }
 }
 #else
@@ -1369,67 +1376,107 @@ static inline void SyncEntityMatrix(CEntity* ent) {
     FUN_003c3208(ent);
 }
 
+static inline void EntityUpdateAnim(CEntity* ent) {
+    typedef void (*Fn)(CEntity*);
+    reinterpret_cast<Fn*>(ent->m_vtable)[0x48 / 4](ent);
+}
+
+static inline bool EntityUpdatesInCutscene(CEntity* ent) {
+    typedef s32 (*Fn)(CEntity*);
+    return reinterpret_cast<Fn*>(ent->m_vtable)[0x18 / 4](ent) != 0;
+}
+
+static inline void EntityProcessControl(CEntity* ent) {
+    typedef void (*Fn)(CEntity*);
+    reinterpret_cast<Fn*>(ent->m_vtable)[0x30 / 4](ent);
+}
+
+static inline void EntityProcessCollision(CEntity* ent) {
+    typedef void (*Fn)(CEntity*);
+    reinterpret_cast<Fn*>(ent->m_vtable)[0x34 / 4](ent);
+}
+
+static inline void EntityProcessShift(CEntity* ent) {
+    typedef void (*Fn)(CEntity*);
+    reinterpret_cast<Fn*>(ent->m_vtable)[0x38 / 4](ent);
+}
+
+static inline void* EntityGetRwFrame(CEntity* ent) {
+    typedef void* (*Fn)(CEntity*);
+    return reinterpret_cast<Fn*>(ent->m_vtable)[0x58 / 4](ent);
+}
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001933c0(void) {
-    typedef void (*VoidFn)(CEntity*);
-    typedef s32 (*BoolFn)(CEntity*);
-    typedef void* (*PtrFn)(CEntity*);
+void CWorld_Process(void) {
     if ((D_004CD124 & 0x3F) == 0) {
         FUN_0036d698();
     }
+
     if (D_004CD2D4 == 0) {
         CPtrNodeDoubleLink* node = D_004E4AA0;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
             if (!ent->m_bFlag32) {
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x48))(ent);
+                EntityUpdateAnim(ent);
             }
         }
+
         FUN_001941b0();
         FUN_0011c958(FUN_0011b680());
+
         node = D_004E4AA0;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
             if (!ent->m_bFlag32) {
                 if (D_0048F820 == NULL) {
                     FUN_00472cf8();
                 }
-                bool doCtrl = true;
-                if (*(s32*)(D_0048F820 + 0x20) != 0 && (*(BoolFn*)(*(u32*)ent->m_vtable + 0x18))(ent) == 0) {
-                    doCtrl = false;
-                    if (ent->m_nFlags1_3 == 2) {
-                        *(u64*)((u8*)ent + 0x268) |= 0x4000000ULL;
+                CCutsceneMgr* cutsceneMgr = reinterpret_cast<CCutsceneMgr*>(D_0048F820);
+                bool doControl = true;
+                if (cutsceneMgr->m_bCutsceneProcessing != 0 && !EntityUpdatesInCutscene(ent)) {
+                    doControl = false;
+                    if (ent->IsVehicle()) {
+                        reinterpret_cast<CVehicle*>(ent)->m_nFlags268 |= 0x4000000ULL;
                     }
                 }
-                if (doCtrl) {
-                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                    if (lk != NULL) FUN_002ac0d8(lk);
-                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
-                    if (lk != NULL) FUN_002ac080(lk);
+                if (doControl) {
+                    void* frame = EntityGetRwFrame(ent);
+                    if (frame != NULL) {
+                        FUN_002ac0d8(frame);
+                    }
+                    EntityProcessControl(ent);
+                    if (frame != NULL) {
+                        FUN_002ac080(frame);
+                    }
                 }
-                if (ent->m_bFlag11 || ent->m_bFlag43) {
-                    FUN_00347ca0(ent);
+                if (ent->GetIsStatic()) {
+                    static_cast<CPhysical*>(ent)->RemoveFromMovingList();
                 }
             } else {
                 FUN_00198408(ent);
             }
         }
+
         D_004CD140 = 1;
         node = D_004E4AA0;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
             if (ent->m_bFlag49) {
                 if (!ent->m_bFlag32) {
-                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                    if (lk != NULL) FUN_002ac0d8(lk);
-                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
-                    if (lk != NULL) FUN_002ac080(lk);
-                    if (ent->m_bFlag11 || ent->m_bFlag43) {
-                        FUN_00347ca0(ent);
+                    void* frame = EntityGetRwFrame(ent);
+                    if (frame != NULL) {
+                        FUN_002ac0d8(frame);
+                    }
+                    EntityProcessControl(ent);
+                    if (frame != NULL) {
+                        FUN_002ac080(frame);
+                    }
+                    if (ent->GetIsStatic()) {
+                        static_cast<CPhysical*>(ent)->RemoveFromMovingList();
                     }
                 } else {
                     FUN_00198408(ent);
@@ -1437,142 +1484,177 @@ void FUN_001933c0(void) {
             }
         }
         D_004CD140 = 0;
+
         D_004CD2D1 = 0;
         node = D_004E4AA0;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
             if (!ent->m_bFlag47) {
-                void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                if (lk != NULL) FUN_002ac0d8(lk);
-                FUN_00193248(ent);
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
-                D_004CD2D8 = 0;
-                if (lk != NULL) FUN_002ac080(lk);
+                void* frame = EntityGetRwFrame(ent);
+                if (frame != NULL) {
+                    FUN_002ac0d8(frame);
+                }
+                CWorld_SetPedIgnoreEntity(ent);
+                EntityProcessCollision(ent);
+                D_004CD2D8 = NULL;
+                if (frame != NULL) {
+                    FUN_002ac080(frame);
+                }
                 SyncEntityMatrix(ent);
             }
         }
         D_004CD2D1 = 1;
+
         for (s32 pass = 0; pass < 4; pass++) {
             node = D_004E4AA0;
             while (node != NULL) {
-                CEntity* ent = (CEntity*)node->pItem;
+                CEntity* ent = static_cast<CEntity*>(node->pItem);
                 node = node->pPrev;
                 if (!ent->m_bFlag47) {
-                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                    if (lk != NULL) FUN_002ac0d8(lk);
-                    FUN_00193248(ent);
-                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
-                    D_004CD2D8 = 0;
-                    if (lk != NULL) FUN_002ac080(lk);
+                    void* frame = EntityGetRwFrame(ent);
+                    if (frame != NULL) {
+                        FUN_002ac0d8(frame);
+                    }
+                    CWorld_SetPedIgnoreEntity(ent);
+                    EntityProcessCollision(ent);
+                    D_004CD2D8 = NULL;
+                    if (frame != NULL) {
+                        FUN_002ac080(frame);
+                    }
                     SyncEntityMatrix(ent);
                 }
             }
         }
+
+        D_004CD2D5 = 0;
         if (D_004E4AA0 != NULL) {
             node = D_004E4AA0;
             while (node != NULL) {
-                CEntity* ent = (CEntity*)node->pItem;
+                CEntity* ent = static_cast<CEntity*>(node->pItem);
                 node = node->pPrev;
                 if (!ent->m_bFlag47) {
                     ent->m_bFlag14 = 1;
-                    void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                    if (lk != NULL) FUN_002ac0d8(lk);
-                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
-                    if (lk != NULL) FUN_002ac080(lk);
+                    void* frame = EntityGetRwFrame(ent);
+                    if (frame != NULL) {
+                        FUN_002ac0d8(frame);
+                    }
+                    EntityProcessCollision(ent);
+                    if (frame != NULL) {
+                        FUN_002ac080(frame);
+                    }
                     SyncEntityMatrix(ent);
                     if (!ent->m_bFlag47) {
                         ent->m_bFlag14 = 1;
                     }
                 }
             }
+
             D_004CD2D5 = 0;
-            node = D_004E4AA0;
-            while (node != NULL) {
-                CEntity* ent = (CEntity*)node->pItem;
-                node = node->pPrev;
-                if (!ent->m_bFlag47) {
-                    (*(VoidFn*)(*(u32*)ent->m_vtable + 0x38))(ent);
-                    SyncEntityMatrix(ent);
+            if (D_004E4AA0 != NULL) {
+                node = D_004E4AA0;
+                while (node != NULL) {
+                    CEntity* ent = static_cast<CEntity*>(node->pItem);
+                    node = node->pPrev;
                     if (!ent->m_bFlag47) {
-                        ent->m_bFlag14 = 1;
+                        EntityProcessShift(ent);
+                        SyncEntityMatrix(ent);
+                        if (!ent->m_bFlag47) {
+                            ent->m_bFlag14 = 1;
+                        }
                     }
                 }
             }
         }
         D_004CD2D5 = 1;
-        node = D_004E4AA0;
-        while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
-            node = node->pPrev;
-            if (!ent->m_bFlag47) {
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x38))(ent);
-                SyncEntityMatrix(ent);
+
+        if (D_004E4AA0 != NULL) {
+            node = D_004E4AA0;
+            while (node != NULL) {
+                CEntity* ent = static_cast<CEntity*>(node->pItem);
+                node = node->pPrev;
                 if (!ent->m_bFlag47) {
-                    ent->m_bFlag14 = 1;
-                    if (ent->m_nEntityStatus == 0) {
-                        f32 dec = FUN_0044aa28(D_00486474, D_004CD110);
-                        CVectorPad speed;
-                        speed.x = dec * *(f32*)((u8*)ent + 0x140);
-                        speed.y = dec * *(f32*)((u8*)ent + 0x144);
-                        speed.z = dec * *(f32*)((u8*)ent + 0x148);
-                        FUN_003562c0(ent, &speed);
-                        (*(VoidFn*)(*(u32*)ent->m_vtable + 100))(ent);
-                        (*(VoidFn*)(*(u32*)ent->m_vtable + 0x68))(ent);
+                    EntityProcessShift(ent);
+                    SyncEntityMatrix(ent);
+                    if (!ent->m_bFlag47) {
+                        ent->m_bFlag14 = 1;
+                        if (ent->m_nEntityStatus == 0) {
+                            f32 damping = FUN_0044aa28(D_00486474, D_004CD110);
+                            CPhysical* phys = static_cast<CPhysical*>(ent);
+                            CVectorPad speed;
+                            speed.x = damping * phys->m_vecFrictionMoveSpeed.x;
+                            speed.y = damping * phys->m_vecFrictionMoveSpeed.y;
+                            speed.z = damping * phys->m_vecFrictionMoveSpeed.z;
+                            phys->SetFrictionMoveSpeed(speed);
+                            phys->ApplyMoveSpeed();
+                            phys->ApplyTurnSpeed();
+                        }
                     }
                 }
             }
         }
+
         node = D_004E4AA0;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            if (ent->m_nFlags1_3 == 3) {
-                s32 pedState = *(s32*)((u8*)ent + 0x8C4);
-                if (FUN_00219d50(ent) != 0 && pedState != 0x35) {
-                    if (*(s32*)((u8*)ent + 0x480) == 0) {
+            if (ent->IsPed()) {
+                CPed* ped = static_cast<CPed*>(ent);
+                s32 pedState = ped->m_nPedState;
+                bool deadOrIncapacitated = FUN_00219d50(ent) != 0;
+                bool syncPed = false;
+                if ((deadOrIncapacitated && pedState != 0x35) || pedState == 0x3D || pedState == 0x3B) {
+                    if (ped->m_pMyVehicle == NULL) {
                         FUN_00219cb8(ent, 0);
                         FUN_003021c0(ent);
                         continue;
                     }
                     switch (pedState) {
-                    case 0x39: case 0x3A: break;
-                    case 0x3B: case 0x3D: FUN_00301dd8(ent); break;
-                    case 0x3C: FUN_00301500(ent); break;
-                    case 0x3F: FUN_003033d0(ent); break;
+                    case 0x39:
+                    case 0x3A:
+                        break;
+                    case 0x3B:
+                    case 0x3D:
+                        FUN_00301dd8(ent);
+                        break;
+                    case 0x3C:
+                        FUN_00301500(ent);
+                        break;
+                    case 0x3F:
+                        FUN_003033d0(ent);
+                        break;
                     case 0x41:
-                        if (*(s32*)((u8*)ent + 0x8C8) == 0x3C) {
+                        if (ped->m_nLastPedState == 0x3C) {
                             FUN_00301500(ent);
                         } else {
                             FUN_0020c468(ent);
                         }
                         break;
-                    default: FUN_0020c468(ent); break;
+                    default:
+                        FUN_0020c468(ent);
+                        break;
                     }
-                    SyncEntityMatrix(ent);
-                } else if (pedState == 0x3D || pedState == 0x3B) {
-                    if (*(s32*)((u8*)ent + 0x480) == 0) {
-                        FUN_00219cb8(ent, 0);
-                        FUN_003021c0(ent);
-                        continue;
-                    }
-                    FUN_00301dd8(ent);
-                    SyncEntityMatrix(ent);
-                } else if (*(s32*)((u8*)ent + 0x858) != 0) {
+                    syncPed = true;
+                } else if (ped->m_attachedTo != NULL) {
                     FUN_00213fb8(ent);
+                    syncPed = true;
+                }
+                if (syncPed) {
                     SyncEntityMatrix(ent);
                 }
-            } else if (ent->m_nFlags1_3 == 4 && *(s32*)((u8*)ent + 0x1C0) != 0) {
+            } else if (ent->IsObject() && static_cast<CObject*>(ent)->m_pAttachedTo != NULL) {
                 FUN_00132328(ent);
                 SyncEntityMatrix(ent);
             }
         }
+
         FUN_003aebf8();
         if (D_0048F370 == 0) {
             FUN_00470cb0();
         }
         FUN_00104bb0(D_0048F370);
-        if (*(u32*)(D_004E4910 + (u32)D_004CD128 * 0x190) != 0) {
+        CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+        if (players[D_004CD128].m_pPed != NULL) {
             FUN_002473c0();
         }
         FUN_002fcc58();
@@ -1586,14 +1668,18 @@ void FUN_001933c0(void) {
             if (D_0048F820 == NULL) {
                 FUN_00472cf8();
             }
-            CEntity* ent = FUN_002804b0(D_0048F820, i);
-            if (ent != NULL && *(u32*)((u8*)ent + 0xE4) != 0) {
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x48))(ent);
-                void* lk = (*(PtrFn*)(*(u32*)ent->m_vtable + 0x58))(ent);
-                if (lk != NULL) FUN_002ac0d8(lk);
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x30))(ent);
-                (*(VoidFn*)(*(u32*)ent->m_vtable + 0x34))(ent);
-                if (lk != NULL) FUN_002ac080(lk);
+            CEntity* ent = reinterpret_cast<CCutsceneMgr*>(D_0048F820)->GetCutsceneObject(i);
+            if (ent != NULL && static_cast<CPhysical*>(ent)->m_pEntryInfoList != NULL) {
+                EntityUpdateAnim(ent);
+                void* frame = EntityGetRwFrame(ent);
+                if (frame != NULL) {
+                    FUN_002ac0d8(frame);
+                }
+                EntityProcessControl(ent);
+                EntityProcessCollision(ent);
+                if (frame != NULL) {
+                    FUN_002ac080(frame);
+                }
                 SyncEntityMatrix(ent);
             }
         }
@@ -1668,32 +1754,33 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001941b0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001943b8(void) {
+void CWorld_ClearScanCodes(void) {
+    CSector* sectors = reinterpret_cast<CSector*>(D_00486464);
     for (s32 i = 0; i < 0x9C4; i++) {
-        u8* sector = D_00486464 + i * 0x38;
-        CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)(sector + 0x00);
+        CSector* sector = &sectors[i];
+        CPtrNodeDoubleLink* node = sector->m_buildings.m_pNode;
         while (node != NULL) {
-            ((CEntity*)node->pItem)->m_n54 = 0;
+            static_cast<CEntity*>(node->pItem)->m_nScanCode = 0;
             node = node->pPrev;
         }
-        node = *(CPtrNodeDoubleLink**)(sector + 0x1C);
+        node = sector->m_vehicles.m_pNode;
         while (node != NULL) {
-            ((CEntity*)node->pItem)->m_n54 = 0;
+            static_cast<CEntity*>(node->pItem)->m_nScanCode = 0;
             node = node->pPrev;
         }
-        node = *(CPtrNodeDoubleLink**)(sector + 0x24);
+        node = sector->m_peds.m_pNode;
         while (node != NULL) {
-            ((CEntity*)node->pItem)->m_n54 = 0;
+            static_cast<CEntity*>(node->pItem)->m_nScanCode = 0;
             node = node->pPrev;
         }
-        node = *(CPtrNodeDoubleLink**)(sector + 0x0C);
+        node = sector->m_objects.m_pNode;
         while (node != NULL) {
-            ((CEntity*)node->pItem)->m_n54 = 0;
+            static_cast<CEntity*>(node->pItem)->m_nScanCode = 0;
             node = node->pPrev;
         }
-        node = *(CPtrNodeDoubleLink**)(sector + 0x30);
+        node = sector->m_dummies.m_pNode;
         while (node != NULL) {
-            ((CEntity*)node->pItem)->m_n54 = 0;
+            static_cast<CEntity*>(node->pItem)->m_nScanCode = 0;
             node = node->pPrev;
         }
     }

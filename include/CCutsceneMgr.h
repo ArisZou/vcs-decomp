@@ -59,7 +59,10 @@ struct CCutsceneMgr {
     s32 unk_14;                      // 0x14
     s32 m_bAnimLoaded;               // 0x18
     s32 m_bRunning;                  // 0x1C
-    s32 m_bLoaded;                   // 0x20
+    union {
+        s32 m_bLoaded;                   // 0x20
+        s32 m_bCutsceneProcessing;       // 0x20 (CWorld::Process cutscene gate)
+    };
     s32 unk_24;                      // 0x24
     s32 m_bForceCull;                // 0x28
     s32 m_bCutsceneFinished;         // 0x2C
