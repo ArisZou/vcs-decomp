@@ -5,8 +5,12 @@
 #include "CModelInfo.h"
 #include "CRGBA.h"
 #include "CTimer.h"
+#include "CPool.h"
+#include "CPlayerInfo.h"
+#include "CPed.h"
 
 static const s16 MODEL_AIRTRAIN = 0x118;
+static const s16 MODEL_DEADDODO = -0x3C2;
 
 struct CPlanePathNode {
     CVector m_vecPos;        // 0x00..0x0B
@@ -31,6 +35,7 @@ public:
     void DeleteRwObject() __asm__("FUN_0022c8c8");
     void ProcessControl() __asm__("FUN_0022d418");
     void PreRender() __asm__("FUN_0022c968");
+    s32 TestRocketCollision(CVector* rocketPos) __asm__("FUN_0022f4b8");
 };
 
 struct CPlaneInterpolationLine {
@@ -73,11 +78,9 @@ extern "C" {
     extern u8* D_0048F820;
     extern CPlaneManager* D_00486F64;
     extern u8 D_004AD6A0[];
-    extern u32 D_004CD124;
     extern u8 D_0050AA00;
     extern u8 D_0050AA01;
-    extern u32* D_00487A98;
-    extern u8* D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern u8 D_004CD128;
     extern u8 D_00520D60[];
 
@@ -111,7 +114,7 @@ extern "C" {
     void FUN_003c3208(void* ent);
     s32 FUN_003cba78(s32 modelIndex);
     void FUN_003cb900(s32 modelIndex, s32 flags, void* ptr);
-    void FUN_003aab08(void* wanted, s32 crimeType, CVector* pos, s32 a, s32 b);
+    void CWanted_RegisterCrimeImmediately(CWanted* wanted, s32 crimeType, const CVectorPad* pos, s32 crimeId, s32 copsDontCare) __asm__("FUN_003aab08");
     void FUN_001ec3a8(void* ptr, void* a, void* b, void* c, s32 d);
     void FUN_001a98f0(void* ptr);
     void FUN_001a9930(void* ptr, s32 size);
@@ -843,28 +846,37 @@ INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022d418);
 INCLUDE_ASM("asm/nonmatchings/boat", func_0022F4A4);
 
 #ifdef NON_MATCHING
-s32 FUN_0022f4b8(CVector* pos) {
-    for (s32 i = (s32)D_00487A98[2] - 1; i >= 0; i--) {
-        u8* veh = NULL;
-        if (i >= 0 && i < (s32)D_00487A98[2] && (((u8*)D_00487A98[1])[i] & 0x80) == 0) {
-            veh = (u8*)D_00487A98[0] + i * 0x8C0;
-        }
-        if (veh != NULL && *(s16*)(veh + 0x56) != 0x118 && *(s16*)(veh + 0x56) == -0x3C2 && veh[0x3C0] == 0) {
-            CVector* vp = (CVector*)(veh + 0x30);
-            f32 dx = pos->x - vp->x;
-            f32 dy = pos->y - vp->y;
-            f32 dz = pos->z - vp->z;
+} // extern "C"
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CPlaneEntity::TestRocketCollision(CVector* rocketPos) {
+    CPool* pool = CPools::GetVehiclePool();
+    for (s32 i = pool->GetSize() - 1; i >= 0; i--) {
+        CPlaneEntity* plane = pool->GetSlot<CPlaneEntity>(i, 0x8C0);
+        if (plane != NULL &&
+            plane->m_nModelIndex != MODEL_AIRTRAIN &&
+            plane->m_nModelIndex == MODEL_DEADDODO &&
+            !plane->m_bHasBeenHit) {
+            const CVectorPad& planePos = plane->m_matrix.pos;
+            f32 dx = rocketPos->x - planePos.x;
+            f32 dy = rocketPos->y - planePos.y;
+            f32 dz = rocketPos->z - planePos.z;
             if (dx * dx + dy * dy + dz * dz < 25.0f) {
-                veh[0x3C0] = 1;
-                *(u32*)(veh + 0x3BC) = D_004CD124;
-                CVector vehPos = { vp->x, vp->y, vp->z };
-                FUN_003aab08(D_004E4910[D_004CD128 * 100] + 0x900, 0x10, &vehPos, i + 0x7BF, 0);
+                plane->m_bHasBeenHit = 1;
+                plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
+                CVectorPad planePosCopy = planePos;
+                CWanted_RegisterCrimeImmediately(
+                    D_004E4910[D_004CD128].m_pPed->GetWanted(),
+                    CRIME_DESTROYED_CESSNA,
+                    &planePosCopy,
+                    i + 0x7BF,
+                    0);
                 return 1;
             }
         }
     }
     return 0;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022f4b8);
 #endif
