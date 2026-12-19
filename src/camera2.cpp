@@ -330,102 +330,94 @@ s32 FUN_003861d8(u8* cam);
 s32 FUN_003868c0(u8* cam);
 s32 FUN_00386d10(f32 param_1, u8* param_2, s32 param_3, void* param_4, void* param_5, s32 param_6);
 
+} // extern "C"
+
 #ifdef NON_MATCHING
-void FUN_0037b2c8(u8* cam) {
-    u8 buf[0x50];
-    *(u64*)(buf + 0x48) &= ~1ULL;
-    *(s32*)(buf + 0x40) = 0;
-    u32* puVar1 = FUN_00472818(cam, buf);
-    u32 uVar2 = puVar1[0];
-    u32 uVar4 = puVar1[1];
-    u32 uVar6 = puVar1[2];
-    u32 uVar8 = puVar1[3];
-    u32 uVar10 = puVar1[4];
-    u32 uVar12 = puVar1[5];
-    u32 uVar14 = puVar1[6];
-    u32 uVar16 = puVar1[7];
-    u32 uVar3 = puVar1[8];
-    u32 uVar5 = puVar1[9];
-    u32 uVar7 = puVar1[10];
-    u32 uVar9 = puVar1[11];
-    u32 uVar11 = puVar1[12];
-    u32 uVar13 = puVar1[13];
-    u32 uVar15 = puVar1[14];
-    u32 uVar17 = puVar1[15];
-    if ((*(u64*)(buf + 0x48) & 1) && *(s32*)(buf + 0x40) != 0) {
-        FUN_002c04c8(*(void**)(buf + 0x40));
+struct CameraMatrixTemp {
+    CMatrix matrix;         // 0x00..0x3F
+    void* pAttachedMatrix;  // 0x40
+    u32 m_unused44;         // 0x44
+    u64 m_nFlags;           // 0x48..0x4F
+};
+
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::CalculateDerivedValues(void) {
+    CameraMatrixTemp inverse;
+    inverse.pAttachedMatrix = NULL;
+    inverse.m_unused44 = 0;
+    inverse.m_nFlags = 0;
+    FUN_00472818(&m_matrix, &inverse);
+
+    CameraMatrixTemp result;
+    result.matrix = inverse.matrix;
+    result.pAttachedMatrix = inverse.pAttachedMatrix;
+    result.m_unused44 = inverse.m_unused44;
+    result.m_nFlags = inverse.m_nFlags;
+    if ((inverse.m_nFlags & 1) && inverse.pAttachedMatrix != NULL) {
+        FUN_002c04c8(inverse.pAttachedMatrix);
+        result.pAttachedMatrix = NULL;
     }
-    *(u32*)(cam + 0xAA0) = uVar2;
-    *(u32*)(cam + 0xAA4) = uVar4;
-    *(u32*)(cam + 0xAA8) = uVar6;
-    *(u32*)(cam + 0xAAC) = uVar8;
-    *(u32*)(cam + 0xAB0) = uVar10;
-    *(u32*)(cam + 0xAB4) = uVar12;
-    *(u32*)(cam + 0xAB8) = uVar14;
-    *(u32*)(cam + 0xABC) = uVar16;
-    *(u32*)(cam + 0xAC0) = uVar3;
-    *(u32*)(cam + 0xAC4) = uVar5;
-    *(u32*)(cam + 0xAC8) = uVar7;
-    *(u32*)(cam + 0xACC) = uVar9;
-    *(u32*)(cam + 0xAD0) = uVar11;
-    *(u32*)(cam + 0xAD4) = uVar13;
-    *(u32*)(cam + 0xAD8) = uVar15;
-    *(u32*)(cam + 0xADC) = uVar17;
-    u32* attach = *(u32**)(cam + 0xAE0);
-    if (attach != NULL) {
-        attach[0] = *(u32*)(cam + 0xAA0);
-        attach[1] = *(u32*)(cam + 0xAA4);
-        attach[2] = *(u32*)(cam + 0xAA8);
-        attach[4] = *(u32*)(cam + 0xAB0);
-        attach[5] = *(u32*)(cam + 0xAB4);
-        attach[6] = *(u32*)(cam + 0xAB8);
-        attach[8] = *(u32*)(cam + 0xAC0);
-        attach[9] = *(u32*)(cam + 0xAC4);
-        attach[10] = *(u32*)(cam + 0xAC8);
-        attach[12] = *(u32*)(cam + 0xAD0);
-        attach[13] = *(u32*)(cam + 0xAD4);
-        attach[14] = *(u32*)(cam + 0xAD8);
+    m_cameraMatrix = result.matrix;
+
+    if (m_pCameraMatrixRw != NULL) {
+        CMatrix* attached = m_pCameraMatrixRw;
+        attached->right.x = m_cameraMatrix.right.x;
+        attached->right.y = m_cameraMatrix.right.y;
+        attached->right.z = m_cameraMatrix.right.z;
+        attached->up.x = m_cameraMatrix.up.x;
+        attached->up.y = m_cameraMatrix.up.y;
+        attached->up.z = m_cameraMatrix.up.z;
+        attached->at.x = m_cameraMatrix.at.x;
+        attached->at.y = m_cameraMatrix.at.y;
+        attached->at.z = m_cameraMatrix.at.z;
+        attached->pos.x = m_cameraMatrix.pos.x;
+        attached->pos.y = m_cameraMatrix.pos.y;
+        attached->pos.z = m_cameraMatrix.pos.z;
     }
-    f32 fVar21 = D_00487484 * 0.008726389f;
-    f32 fVar19 = FUN_0044a0e0(fVar21);
-    f32 fVar20 = FUN_0044a2d0(fVar21);
-    *(f32*)(cam + 0xB60) = fVar19;
-    *(f32*)(cam + 0xB64) = -fVar20;
-    *(u32*)(cam + 0xB68) = 0;
-    *(u32*)(cam + 0xB6C) = uVar8;
-    *(f32*)(cam + 0xB70) = -fVar19;
-    *(f32*)(cam + 0xB74) = -fVar20;
-    *(u32*)(cam + 0xB78) = 0;
-    *(u32*)(cam + 0xB7C) = uVar8;
-    fVar19 = FUN_0044a0e0(fVar21 * 0.7f);
-    fVar20 = FUN_0044a2d0(fVar21 * 0.7f);
-    *(u32*)(cam + 0xB80) = 0;
-    *(f32*)(cam + 0xB84) = -fVar20;
-    *(f32*)(cam + 0xB88) = -fVar19;
-    *(u32*)(cam + 0xB8C) = uVar8;
-    *(u32*)(cam + 0xB90) = 0;
-    *(f32*)(cam + 0xB94) = -fVar20;
-    *(f32*)(cam + 0xB98) = fVar19;
-    *(u32*)(cam + 0xB9C) = uVar8;
-    if (*(f32*)(cam + 0x10) == 0.0f && *(f32*)(cam + 0x14) == 0.0f) {
-        *(f32*)(cam + 0x10) = 0.0001f;
+    if ((result.m_nFlags & 1) && result.pAttachedMatrix != NULL) {
+        FUN_002c04c8(result.pAttachedMatrix);
+    }
+
+    const f32 matrixPad = m_cameraMatrix.right.pad;
+    f32 halfFov = D_00487484 * 0.008726389f;
+    f32 c = FUN_0044a0e0(halfFov);
+    f32 s = FUN_0044a2d0(halfFov);
+    m_vecFrustumNormals[0].x = c;
+    m_vecFrustumNormals[0].y = -s;
+    m_vecFrustumNormals[0].z = 0.0f;
+    m_vecFrustumNormals[0].pad = matrixPad;
+    m_vecFrustumNormals[1].x = -c;
+    m_vecFrustumNormals[1].y = -s;
+    m_vecFrustumNormals[1].z = 0.0f;
+    m_vecFrustumNormals[1].pad = matrixPad;
+
+    c = FUN_0044a0e0(halfFov * 0.7f);
+    s = FUN_0044a2d0(halfFov * 0.7f);
+    m_vecFrustumNormals[2].x = 0.0f;
+    m_vecFrustumNormals[2].y = -s;
+    m_vecFrustumNormals[2].z = -c;
+    m_vecFrustumNormals[2].pad = matrixPad;
+    m_vecFrustumNormals[3].x = 0.0f;
+    m_vecFrustumNormals[3].y = -s;
+    m_vecFrustumNormals[3].z = c;
+    m_vecFrustumNormals[3].pad = matrixPad;
+
+    if (m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f) {
+        m_matrix.up.x = 0.0001f;
+    } else if (m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f) {
+        Orientation = 0.0f;
     } else {
-        if (*(f32*)(cam + 0x10) == 0.0f && *(f32*)(cam + 0x14) == 0.0f) {
-            *(f32*)(cam + 0x7E8) = 0.0f;
-        } else {
-            *(f32*)(cam + 0x7E8) = FUN_0044a648(*(f32*)(cam + 0x14), *(f32*)(cam + 0x10));
-        }
+        Orientation = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
     }
-    fVar21 = *(f32*)(cam + 0x10);
-    fVar20 = *(f32*)(cam + 0x14);
-    *(f32*)(cam + 0x64) = fVar21;
-    fVar19 = sqrtf_ps2(fVar21 * fVar21 + fVar20 * fVar20);
-    *(f32*)(cam + 0x68) = fVar20;
-    if (fVar19 == 0.0f) {
-        *(f32*)(cam + 0x64) = 1.0f;
+
+    CamFrontXNorm = m_matrix.up.x;
+    CamFrontYNorm = m_matrix.up.y;
+    f32 len = sqrtf_ps2(CamFrontXNorm * CamFrontXNorm + CamFrontYNorm * CamFrontYNorm);
+    if (len == 0.0f) {
+        CamFrontXNorm = 1.0f;
     } else {
-        *(f32*)(cam + 0x68) = fVar20 / fVar19;
-        *(f32*)(cam + 0x64) = fVar21 / fVar19;
+        CamFrontXNorm = m_matrix.up.x / len;
+        CamFrontYNorm = m_matrix.up.y / len;
     }
 }
 #else
@@ -433,111 +425,114 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b2c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037b620(u8* cam) {
-    if (*(s8*)(cam + 0xAF0) == 0) {
-        *(u8*)(cam + 0xAF1) = 0;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::ProcessFade(void) {
+    if (m_bFading == 0) {
+        m_bFadeActive = 0;
         return;
     }
-    f32 target;
-    bool done;
-    if (*(s16*)(cam + 0xBC8) == 1) {
-        if (*(f32*)(cam + 0xBA4) == 0.0f) {
-            *(f32*)(cam + 0xAF4) = 0.0f;
+    f32 targetFade;
+    bool reachedTarget;
+    if (m_iFadingDirection == 1) { // FADE_IN
+        if (m_fTimeToFadeOut == 0.0f) {
+            m_fFLOATingFade = 0.0f;
         } else {
-            *(f32*)(cam + 0xAF4) -= (D_004CD110 * 0.02f * 255.0f) / *(f32*)(cam + 0xBA4);
+            m_fFLOATingFade -= (D_004CD110 * 0.02f * 255.0f) / m_fTimeToFadeOut;
             FUN_003cba50(1);
         }
-        target = 0.0f;
-        done = (*(f32*)(cam + 0xAF4) <= 0.0f);
+        targetFade = 0.0f;
+        reachedTarget = (m_fFLOATingFade <= 0.0f);
     } else {
-        if (*(s16*)(cam + 0xBC8) != 0) {
-            D_0048748F = (u8)(s32)*(f32*)(cam + 0xAF4);
+        if (m_iFadingDirection != 0) {
+            D_0048748F = (u8)(s32)m_fFLOATingFade;
             return;
         }
-        if (*(f32*)(cam + 0xBA4) == 0.0f) {
-            *(f32*)(cam + 0xAF4) = 255.0f;
+        if (m_fTimeToFadeOut == 0.0f) {
+            m_fFLOATingFade = 255.0f;
         } else {
-            *(f32*)(cam + 0xAF4) += (D_004CD110 * 0.02f * 255.0f) / *(f32*)(cam + 0xBA4);
+            m_fFLOATingFade += (D_004CD110 * 0.02f * 255.0f) / m_fTimeToFadeOut;
         }
-        target = 255.0f;
-        done = (255.0f <= *(f32*)(cam + 0xAF4));
+        targetFade = 255.0f;
+        reachedTarget = (255.0f <= m_fFLOATingFade);
     }
-    if (done) {
-        *(f32*)(cam + 0xAF4) = target;
-        *(u8*)(cam + 0xAF0) = 0;
+    if (reachedTarget) {
+        m_fFLOATingFade = targetFade;
+        m_bFading = 0;
     }
-    D_0048748F = (u8)(s32)*(f32*)(cam + 0xAF4);
+    D_0048748F = (u8)(s32)m_fFLOATingFade;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b620);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037b778(u8* cam) {
-    if (*(s8*)(cam + 0xB04) == 0) {
-        if (*(s8*)(cam + 0xB05) == 0) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::ProcessMusicFade(void) {
+    if (m_bMusicFading == 0) {
+        if (m_bMusicFadeFinished == 0) {
             return;
         }
-        *(u32*)(cam + 0x870) = 1;
-        *(u8*)(cam + 0xB05) = 0;
+        m_bIgnoreFadingStuffForMusic = 1;
+        m_bMusicFadeFinished = 0;
         FUN_002fa628(D_00520D60, 0x7F);
         FUN_002fa668(D_00520D60, 0x7F);
         return;
     }
-    f32 target;
-    bool done;
-    f32 val;
-    if (*(s16*)(cam + 0xBD2) == 1) {
-        if (*(f32*)(cam + 0xBA8) == 0.0f) {
-            *(f32*)(cam + 0xBA0) = 0.0f;
+    f32 targetFade;
+    bool reachedTarget;
+    f32 fadeValue;
+    if (m_iMusicFadingDirection == 1) { // FADE_IN
+        if (m_fTimeToFadeMusic == 0.0f) {
+            m_fFLOATingFadeMusic = 0.0f;
         } else {
-            *(f32*)(cam + 0xBA0) -= (D_004CD110 * 0.02f * 255.0f) / *(f32*)(cam + 0xBA8);
+            m_fFLOATingFadeMusic -= (D_004CD110 * 0.02f * 255.0f) / m_fTimeToFadeMusic;
         }
-        target = 0.0f;
-        done = (*(f32*)(cam + 0xBA0) <= 0.0f);
+        targetFade = 0.0f;
+        reachedTarget = (m_fFLOATingFadeMusic <= 0.0f);
     } else {
-        if (*(s16*)(cam + 0xBC8) != 0) {
-            val = *(f32*)(cam + 0xBA0);
-            goto apply_vol;
+        if (m_iFadingDirection != 0) {
+            fadeValue = m_fFLOATingFadeMusic;
+            goto apply_volume;
         }
-        if (*(f32*)(cam + 0xBA8) == 0.0f) {
-            *(f32*)(cam + 0xBA0) = 255.0f;
+        if (m_fTimeToFadeMusic == 0.0f) {
+            m_fFLOATingFadeMusic = 255.0f;
         } else {
-            *(f32*)(cam + 0xBA0) += (D_004CD110 * 0.02f * 255.0f) / *(f32*)(cam + 0xBA8);
+            m_fFLOATingFadeMusic += (D_004CD110 * 0.02f * 255.0f) / m_fTimeToFadeMusic;
         }
-        target = 255.0f;
-        done = (255.0f <= *(f32*)(cam + 0xBA0));
+        targetFade = 255.0f;
+        reachedTarget = (255.0f <= m_fFLOATingFadeMusic);
     }
-    if (done) {
-        *(f32*)(cam + 0xBA0) = target;
-        *(u8*)(cam + 0xB04) = 0;
+    if (reachedTarget) {
+        m_fFLOATingFadeMusic = targetFade;
+        m_bMusicFading = 0;
     }
-    val = *(f32*)(cam + 0xBA0);
-apply_vol:
-    u32 vol = (u32)(s32)(127.0f - val * 0.49803925f) & 0xFF;
-    FUN_002fa628(D_00520D60, vol);
-    FUN_002fa668(D_00520D60, vol);
+    fadeValue = m_fFLOATingFadeMusic;
+apply_volume:
+    u32 volume = (u32)(s32)(127.0f - fadeValue * 0.49803925f) & 0xFF;
+    FUN_002fa628(D_00520D60, volume);
+    FUN_002fa668(D_00520D60, volume);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b778);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037b938(u8* cam) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::ProcessObbeCinemaCameraCar(void) {
     s32 tries = 0;
     if (D_00488F78 == 0) {
         D_00488F70 = 1;
         D_00488F94 = -1;
     } else {
-        if (FUN_00377938(cam, D_00488EC8[D_00488F94], D_00488F98) == 0) {
-            *(s32*)(cam + 0xBCC) = D_00488F94;
+        if (FUN_00377938(this, D_00488EC8[D_00488F94], D_00488F98) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488F94;
             D_00488F78 = 1;
             return;
         }
     }
     while (true) {
         D_00488F94 = (D_00488F94 + 1) % 14;
-        if (FUN_0037e210(cam, D_00488EC8[D_00488F94]) != 0 || tries > 14) {
+        if (FUN_0037e210(this, D_00488EC8[D_00488F94]) != 0 || tries > 14) {
             break;
         }
         tries++;
@@ -545,9 +540,9 @@ void FUN_0037b938(u8* cam) {
     D_00488F98 = D_004CD104;
     if (tries > 13) {
         D_00488F94 = 14;
-        FUN_0037e210(cam, D_00488EC8[14]);
+        FUN_0037e210(this, D_00488EC8[14]);
     }
-    *(s32*)(cam + 0xBCC) = D_00488F94;
+    m_iModeObbeCamIsInForCar = D_00488F94;
     D_00488F78 = 1;
 }
 #else
@@ -555,21 +550,22 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037b938);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037bab8(u8* cam) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::ProcessObbeCinemaCameraBoat(void) {
     s32 tries = 0;
     if (D_00488F78 == 0) {
         D_00488F70 = 1;
         D_00488F9C = -1;
     } else {
-        if (FUN_00377938(cam, D_00488F08[D_00488F9C], D_00488FA0) == 0) {
-            *(s32*)(cam + 0xBCC) = D_00488F9C;
+        if (FUN_00377938(this, D_00488F08[D_00488F9C], D_00488FA0) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488F9C;
             D_00488F78 = 1;
             return;
         }
     }
     while (true) {
         D_00488F9C = (D_00488F9C + 1) % 10;
-        if (FUN_0037e210(cam, D_00488F08[D_00488F9C]) != 0 || tries > 10) {
+        if (FUN_0037e210(this, D_00488F08[D_00488F9C]) != 0 || tries > 10) {
             break;
         }
         tries++;
@@ -577,9 +573,9 @@ void FUN_0037bab8(u8* cam) {
     D_00488FA0 = D_004CD104;
     if (tries > 9) {
         D_00488F9C = 10;
-        FUN_0037e210(cam, D_00488F08[10]);
+        FUN_0037e210(this, D_00488F08[10]);
     }
-    *(s32*)(cam + 0xBCC) = D_00488F9C;
+    m_iModeObbeCamIsInForCar = D_00488F9C;
     D_00488F78 = 1;
 }
 #else
@@ -587,14 +583,15 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bab8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037bc38(u8* cam) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCamera::ProcessObbeCinemaCameraHeli(void) {
     s32 tries = 0;
     if (D_00488F78 == 0) {
         D_00488F70 = 1;
         D_00488FA4 = -1;
     } else {
-        if (FUN_00377938(cam, D_00488F38[D_00488FA4], D_00488FA8) == 0) {
-            *(s32*)(cam + 0xBCC) = D_00488FA4;
+        if (FUN_00377938(this, D_00488F38[D_00488FA4], D_00488FA8) == 0) {
+            m_iModeObbeCamIsInForCar = D_00488FA4;
             D_00488F78 = 1;
             return;
         }
@@ -604,7 +601,7 @@ void FUN_0037bc38(u8* cam) {
         D_00488FA4 = 0;
     }
     while (true) {
-        if (FUN_0037e210(cam, D_00488F38[D_00488FA4]) != 0 || tries > 7) {
+        if (FUN_0037e210(this, D_00488F38[D_00488FA4]) != 0 || tries > 7) {
             break;
         }
         D_00488FA4++;
@@ -617,17 +614,19 @@ void FUN_0037bc38(u8* cam) {
         D_00488FA8 = D_004CD104;
     } else {
         D_00488FA4 = 7;
-        if (*(s16*)((u32)cam[0x50] * 0x270 + cam + 0x70) != 0x12) {
-            FUN_0037e210(cam, 0x1D);
+        if (Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING) {
+            FUN_0037e210(this, 0x1D);
             D_00488FA8 = D_004CD104;
         }
     }
-    *(s32*)(cam + 0xBCC) = D_00488FA4;
+    m_iModeObbeCamIsInForCar = D_00488FA4;
     D_00488F78 = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037bc38);
 #endif
+
+extern "C" {
 
 #ifdef NON_MATCHING
 void FUN_0037bdc0(u8* cam) {
@@ -1534,15 +1533,6 @@ static inline void Normalise2D(CVectorPad& v) {
     } else {
         v.x = 1.0f;
     }
-}
-
-static inline CVectorPad Multiply3x3(const CMatrix& m, const CVectorPad& v) {
-    CVectorPad r;
-    r.x = m.right.x * v.x + m.up.x * v.y + m.at.x * v.z;
-    r.y = m.right.y * v.x + m.up.y * v.y + m.at.y * v.z;
-    r.z = m.right.z * v.x + m.up.z * v.y + m.at.z * v.z;
-    r.pad = v.pad;
-    return r;
 }
 
 static inline bool IsPlayerBoatOrPlaneNotSkimmer(u8* cam) {

@@ -192,7 +192,9 @@ struct CCamera {
     s32 m_bCamDirectlyInFront;          // 0x58
     s32 m_bFreezePedZoomSwitch;         // 0x5C
     s32 m_bCameraJustRestored;          // 0x60
-    u8 m_pad0064[0x70 - 0x64];
+    f32 CamFrontXNorm;                  // 0x64
+    f32 CamFrontYNorm;                  // 0x68
+    u8 m_pad006C[0x70 - 0x6C];          // 0x6C..0x6F
     CCam Cams[3];                       // 0x70..0x7BF
     f32 m_fCamShakeForce;               // 0x7C0
     u32 m_uiCamShakeStart;              // 0x7C4
@@ -313,7 +315,9 @@ struct CCamera {
     CVectorPad UpDuringInter;                   // 0xA80..0xA8F
     f32* m_arrPathArray[4];                      // 0xA90..0xA9F
     CMatrix m_cameraMatrix;                     // 0xAA0..0xADF
-    u8 m_pad0AE0[0xAF0 - 0xAE0];                // 0xAE0..0xAEF
+    CMatrix* m_pCameraMatrixRw;                 // 0xAE0
+    u8 m_pad0AE4[0xAE8 - 0xAE4];                // 0xAE4..0xAE7
+    u64 m_nCameraMatrixFlags;                   // 0xAE8..0xAEF
     u8 m_bFading;                               // 0xAF0
     u8 m_bFadeActive;                           // 0xAF1
     u8 m_pad0AF2[0xAF4 - 0xAF2];                // 0xAF2..0xAF3
@@ -325,7 +329,7 @@ struct CCamera {
     u8 m_bMusicFadeFinished;                    // 0xB05
     u8 m_pad0B06[0xB10 - 0xB06];                // 0xB06..0xB0F
     CPlaceable m_placeable;                     // 0xB10..0xB5F
-    u8 m_pad0B60[0xBA0 - 0xB60];                // 0xB60..0xB9F
+    CVectorPad m_vecFrustumNormals[4];          // 0xB60..0xB9F
     f32 m_fFLOATingFadeMusic;                   // 0xBA0
     f32 m_fTimeToFadeOut;                       // 0xBA4
     f32 m_fTimeToFadeMusic;                     // 0xBA8
@@ -355,6 +359,9 @@ struct CCamera {
     void CamControl(void) __asm__("FUN_00372450");
     void ProcessFade(void) __asm__("FUN_0037b620");
     void ProcessMusicFade(void) __asm__("FUN_0037b778");
+    void ProcessObbeCinemaCameraCar(void) __asm__("FUN_0037b938");
+    void ProcessObbeCinemaCameraBoat(void) __asm__("FUN_0037bab8");
+    void ProcessObbeCinemaCameraHeli(void) __asm__("FUN_0037bc38");
     void ProcessWideScreenOn(void) __asm__("FUN_0037bef0");
     void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
                                    CVectorPad& up, f32& fov) __asm__("FUN_0037d598");
