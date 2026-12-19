@@ -3,6 +3,9 @@
 #include "CEntity.h"
 #include "CObject.h"
 #include "CPed.h"
+#include "CAutomobile.h"
+#include "CPad.h"
+#include "FrontendMenu.h"
 #include "FrontendXtra.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
@@ -11,6 +14,25 @@ struct PowerUpDualString {
     FXString m_str0;    // 0x04..0x13
     FXString m_str1;    // 0x14..0x23
     void** m_vtable;    // 0x24
+};
+
+// Pickup-pool record layout (matches CPickup in pickups.cpp).
+struct PowerUpPickup {
+    CVectorPad m_vecPos;       // 0x00..0x0F
+    u8 m_pad10[0x10];          // 0x10..0x1F
+    CEntity* m_pObject;        // 0x20
+    CEntity* m_pExtraObject;   // 0x24
+    void* m_pUnk28;            // 0x28
+    u32 m_nQuantity;           // 0x2C
+    u32 m_nTimer;              // 0x30
+    u16 m_eModelIndex;         // 0x34
+    u16 m_nIndex;              // 0x36
+    u8 m_eType;                // 0x38
+    u8 m_bRemoved;             // 0x39
+    u8 m_nFlags3A;             // 0x3A
+    u8 m_bUnk3B;               // 0x3B
+    s8 m_nUnk3C;               // 0x3C
+    u8 m_pad3D[3];             // 0x3D..0x3F
 };
 
 extern "C" {
@@ -65,7 +87,22 @@ extern "C" {
     s32 FUN_003ce1f8(void*, u8*);
     void FUN_0025b1f8(void*);
     void FUN_00356288(f32, f32, f32, void*);
+    void FUN_003562c0(CPhysical*, const CVectorPad*);
     void FUN_0030c388(u8*, PowerUpCommand*);
+    void FUN_0030be60(void*, void*, UnkPowerUpB418*, u8);
+    void FUN_0018fa50(CEntity*, s32);
+    void FUN_00196940(CEntity*);
+    s32 FUN_001fd9e0(CPed*);
+    void FUN_00218400(f32, CPed*);
+    void FUN_00219340(CPed*, s32);
+    void FUN_00219688(CPed*, CVehicle*);
+    void FUN_00392e68(CPed*);
+    void FUN_003b6250(CMenuManager*);
+    s32 FUN_002dbef0(void);
+    s32 FUN_001e2ce0(s32);
+    void* FUN_002bc730(void*, s32);
+    void FUN_0038e350(void*);
+    void FUN_0038f5c0(void*, void*, void*);
     void func_00473250(void);
     extern u8 D_00520D60[];
     extern u32 D_004CD104;
@@ -92,7 +129,10 @@ extern "C" {
     extern u8 D_004B5520[];
     extern u8 D_004B5530[];
     extern u8 D_004B5540[];
+    extern u8 D_004B5570[];
     extern u8 D_0072A590[];
+    extern u8 D_007094E8[];
+    extern PowerUpPickup D_004EA740[];
     extern u8 D_0050C970[];
     extern u8 D_004CD128;
     extern u8 D_004E4910[];
@@ -141,7 +181,30 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a520);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a628);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030a700(CPed* ped, CVehicle* vehicle) {
+    if (FUN_001fd9e0(ped) != 0 &&
+        ped->m_nPedState != 0x19 &&
+        vehicle->m_pDriver == NULL) {
+        FUN_00392e68(ped);
+        FUN_00219688(ped, vehicle);
+        if (vehicle == NULL || vehicle->m_nModelIndex != 0xfa) {
+            FUN_00218400(0.5f, ped);
+        } else {
+            CEntity* surface = ped->m_pCurrentPhysSurface;
+            f32 dist = 3.0f;
+            if (surface != NULL && surface->m_nModelIndex == 0xfa) {
+                dist = 7.0f;
+            }
+            FUN_00218400(dist, ped);
+        }
+        FUN_00219340(ped, 0x19);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a700);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a7d0);
 
@@ -283,7 +346,31 @@ extern "C" bool FUN_0030b4a0(UnkPowerUpB418* a, UnkPowerUpB418* b) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b4a0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void* FUN_0030b518(u8* p, u32 arg) {
+    FUN_0038e1f8(p);
+    *(u32*)(p + 0x88) = arg;
+    *(u32*)(p + 0x90) = 0;
+    *(u16*)(p + 0x96) = 0;
+    *(u16*)(p + 0x9a) = 0;
+    *(void**)(p + 0x84) = &D_00490AA0;
+    FUN_0038e350(p);
+    s32 index = FUN_001e2ce0(*(u32*)(p + 0x88));
+    PowerUpPickup* pickup = &D_004EA740[index];
+    pickup->m_pUnk28 = p;
+    *(u8*)(p + 0x8c) = pickup->m_eType;
+    *(u16*)(p + 0x8e) = pickup->m_eModelIndex;
+    *(u8*)(p + 0x8d) = (u8)pickup->m_nQuantity;
+    u32 id = *(u32*)(p + 0xa);
+    void* state = FUN_002bc730(D_007094E8, 0x30);
+    state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)pickup);
+    FUN_0038f5c0(p, &id, state);
+    return p;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b518);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -322,7 +409,30 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b9d8);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030bc70);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" bool FUN_0030bd98(void* a, void* b, UnkPowerUpB418* cur, UnkPowerUpB418* prev) {
+    u32 diff = 0;
+    if (cur->m_vecPos.x != prev->m_vecPos.x ||
+        cur->m_vecPos.y != prev->m_vecPos.y ||
+        cur->m_vecPos.z != prev->m_vecPos.z) {
+        diff = 2;
+    }
+    if (cur->m_nUnk20 != prev->m_nUnk20) {
+        diff |= 4;
+    }
+    if (cur->m_nUnk21 != prev->m_nUnk21) {
+        diff |= 8;
+    }
+    if (diff != 0) {
+        FUN_0030be60(a, b, cur, (u8)diff);
+        return true;
+    }
+    return false;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030bd98);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030be60);
 
@@ -458,7 +568,26 @@ extern "C" void FUN_0030c6e0(u32 pRaw, u32 excluded, u32* cmdRaw) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c6e0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030c798(u32* p) {
+    PowerUpCommand* cmd = (PowerUpCommand*)p;
+    FUN_0030c2b8((u32)&D_004B5570[0], 4, cmd);
+    FUN_0030c2e8(0x50, cmd);
+    FUN_0030c2e8((u8)FUN_002dbef0(), cmd);
+    FUN_0030c2e8(4, cmd);
+    FUN_0030c2e8(4, cmd);
+    FUN_0030c2e8(8, cmd);
+    FUN_0030c2e8(6, cmd);
+    FUN_0030c2e8(8, cmd);
+    FUN_0030c2e8(9, cmd);
+    FUN_0030c2e8(9, cmd);
+    FUN_0030c2e8(4, cmd);
+    FUN_0030c360((u32)cmd, 31415926.0f);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c798);
+#endif
 
 extern "C" void FUN_0030c860(u32 a, u32 b, u32 c, u32 d) {
     u32 s[3];
@@ -581,7 +710,28 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ce50);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030cf40);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030d018(u8* p) {
+    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+    if (D_0050DEF8[0] > 0x1dd00) {
+        return 0;
+    }
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    if (*(u8*)(p + 0x20a) != 0) {
+        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, p, 0);
+    }
+    if (obj != NULL) {
+        FUN_0018fa50(obj, 1);
+        FUN_00196940(obj);
+        void** vtbl = *(void***)((u8*)obj + 0x5c);
+        ((void (*)(CEntity*, s32))vtbl[4])(obj, 3);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d018);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d0e0);
 
@@ -706,7 +856,22 @@ extern "C" s32 FUN_0030f9b0(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f9b0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030fa30(u8* p) {
+    FUN_00254b90(p, p + 0x10, 4, D_0050DEF8);
+    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    f32* params = (f32*)D_0050DEF8;
+    CVectorPad speed = obj->m_vecFrictionMoveSpeed;
+    speed.x += params[1] * 0.02f;
+    speed.y += params[2] * 0.02f;
+    speed.z += params[3] * 0.02f;
+    FUN_003562c0(obj, &speed);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fa30);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -767,7 +932,42 @@ extern "C" s32 FUN_003100d8(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003100d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_00310168(u8* p) {
+    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+    CPhysical* obj = (CPhysical*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    bool desired = obj->m_nCollisionRecords != 0;
+    if (*(u8*)(p + 0x20c) != 0) {
+        desired = !desired;
+    }
+    u16 timer = *(u16*)(p + 0x206);
+    if (timer == 0) {
+        *(u8*)(p + 0x209) = (u8)desired;
+    } else {
+        *(u16*)(p + 0x206) = timer - 1;
+        if (timer < 9) {
+            bool b = false;
+            if (*(u8*)(p + 0x209) != 0) {
+                b = desired;
+            }
+            *(u8*)(p + 0x209) = (u8)b;
+        } else {
+            bool b = true;
+            if (*(u8*)(p + 0x209) == 0) {
+                b = desired;
+            }
+            *(u8*)(p + 0x209) = (u8)b;
+            if (*(u16*)(p + 0x206) < 0x15) {
+                *(u16*)(p + 0x206) = 0;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310168);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310238);
 
@@ -1355,7 +1555,19 @@ extern "C" s32 FUN_00315ba8(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_00315bd0(void) {
+    FUN_002fa808(D_00520D60, 0xc4, 0);
+    FUN_003b6250((CMenuManager*)FUN_00471400());
+    CPad* padDst = CPad::GetPad(0);
+    CPad* padSrc = CPad::GetPad(0);
+    padDst->OldState = padSrc->NewState;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315bd0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00315c88);
 
