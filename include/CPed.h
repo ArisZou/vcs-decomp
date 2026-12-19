@@ -266,7 +266,8 @@ public:
     u16 m_nNumNearPeds;         // 0x77A..0x77B
     u8 m_pad77C[0x780 - 0x77C]; // 0x77C..0x77F
     u16 m_attachType;           // 0x780..0x781
-    u8 m_pad782[0x789 - 0x782]; // 0x782..0x788
+    u8 m_pad782[0x788 - 0x782]; // 0x782..0x787
+    s8 m_nPrevWeaponSlot;       // 0x788
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_nPathDir;              // 0x78A
     u8 m_pad78B;                // 0x78B

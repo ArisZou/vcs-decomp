@@ -1,5 +1,6 @@
 #include "common.h"
 #include "CAutomobile.h"
+#include "CCamera.h"
 #include "CModelInfo.h"
 #include "CPed.h"
 #include "CStats.h"
@@ -40,7 +41,6 @@ extern "C" {
     extern void* D_0048A2A0;
     extern u8** D_00486518;
     extern u8 D_00520D60[];
-    extern u8 D_006F44D0[];
     extern s32 D_00741998[];
     extern s32 D_007419E0;
     extern s16 D_00741B98[];
@@ -107,6 +107,12 @@ extern "C" {
     CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     void CBaseModelInfo_AddRef(CBaseModelInfo* model) __asm__("FUN_001ceb00");
+    void CPed_RemoveWeaponModel(CPed* ped, s32 modelId) __asm__("FUN_001ffc90");
+    void CPed_ResetWeaponAnimState(CPed* ped) __asm__("FUN_001d0820");
+    void CPed_ResetPedState(CPed* ped) __asm__("FUN_00201ef0");
+    void CPed_RemoveDrivebyAnims(CPed* ped) __asm__("FUN_0030ad28");
+    void CCamera_ResetMode(CCamera* camera) __asm__("FUN_00376b98");
+    void ClearWeaponChangeState(void) __asm__("FUN_00318f20");
     void CPed_RemoveWeaponAnims(f32 blend, CPed* ped, s32 weaponType) __asm__("FUN_001dd560");
     s32 CPed_GiveWeapon(CPed* ped, s32 weaponType, s32 ammo, s32 flag) __asm__("FUN_001ffe90");
     void CPed_SetCurrentWeapon(CPed* ped, s32 weaponType) __asm__("FUN_00200238");
@@ -145,7 +151,6 @@ extern "C" {
     void FUN_002aa820(void);
     s16 FUN_002aa850(s32 modelIndex);
     u8 FUN_002aa868(u32 t, u32 start, u32 end);
-    void FUN_002aa8f0(void);
 }
 
 void FUN_002a9568(void) {
@@ -162,7 +167,7 @@ void FUN_002a9578(void) {
             if (D_004CD4D4 != 0) {
                 FUN_002fa808(D_00520D60, 0x60, 0);
             }
-            FUN_002aa8f0();
+            CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
         } else {
             s32 secs = timeLeft / 1000;
             if (secs != D_004CD4DC) {
@@ -180,7 +185,7 @@ void FUN_002a9578(void) {
             }
             D_004CD4CC = D_004CD104;
             FUN_002379c0(FUN_0024a430(), 0);
-            FUN_002aa8f0();
+            CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
             if (D_004CD4D4 != 0) {
                 FUN_002fa808(D_00520D60, 0x5F, 0);
             }
@@ -353,7 +358,7 @@ void FUN_002a9e20(void) {
         D_004CD4CA = 3;
         D_00487FFC = -1;
         D_004CD4CC = D_004CD104;
-        FUN_002aa8f0();
+        CDarkel::DealWithWeaponChangeAtEndOfFrenzy();
     }
 }
 
@@ -605,62 +610,72 @@ u8 FUN_002aa868(u32 t, u32 start, u32 end) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002aa8f0(void) {
-    s32 wep = D_004CD324;
-    if (wep == 0x2D) {
-        wep = 0x19;
-    } else if (wep == 0x2A || wep == 0x2B) {
-        wep = 0;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CDarkel::DealWithWeaponChangeAtEndOfFrenzy() {
+    s32 fixedWeapon = CDarkel::WeaponType;
+    if (fixedWeapon == 0x2D) {
+        fixedWeapon = 0x19;
+    } else if (fixedWeapon == 0x2A || fixedWeapon == 0x2B) {
+        fixedWeapon = 0;
     }
-    if (wep < 40 && D_004CD500 != 0) {
-        u8* oldInfo = FUN_00407120(D_004CD500);
-        s32 mi = *(s32*)(oldInfo + 0x60);
-        u8* model = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-        FUN_001ceb28(model);
+
+    if (fixedWeapon < 40) {
+        if (CDarkel::InterruptedWeaponType != 0) {
+            CWeaponInfo* interruptedInfo =
+                GetWeaponInfoForType(CDarkel::InterruptedWeaponType);
+            CBaseModelInfo* model = CModelInfo::GetModelInfo(interruptedInfo->m_nModelId);
+            model->RemoveRef();
+        }
+
+        CWeaponInfo* frenzyInfo = GetWeaponInfoForType(fixedWeapon);
+        s32 slot = frenzyInfo->m_nWeaponSlot;
+        CPed* player = FindPlayerPed();
+        CPed* playerWeapon = FindPlayerPed();
+        CPed_RemoveWeaponModel(player,
+            GetWeaponInfoForType(playerWeapon->m_Weapons[slot].m_eWeaponType)->m_nModelId);
+        FindPlayerPed()->m_Weapons[slot].m_eWeaponType = 0;
+        FindPlayerPed()->m_Weapons[slot].m_nAmmoTotal = 0;
+        FindPlayerPed()->m_Weapons[slot].m_nAmmoInClip = 0;
+        FindPlayerPed()->m_Weapons[slot].m_eWeaponState = 0;
+        CPed_RemoveWeaponAnims(-1000.0f, FindPlayerPed(), fixedWeapon);
+        FindPlayerPed()->m_nChosenWeapon =
+            (s8)GetWeaponInfoForType(CDarkel::InterruptedWeaponType)->m_nWeaponSlot;
+        CPed_GiveWeapon(FindPlayerPed(), CDarkel::InterruptedWeaponType,
+            CDarkel::AmmoInterruptedWeapon, 1);
+        CPed_SetCurrentWeapon(FindPlayerPed(), CDarkel::InterruptedWeaponSelected);
     }
-    if (wep < 40) {
-        u8 slot = FUN_00407120(wep)[0x68];
-        u8* p1 = FUN_0024a430();
-        u8* p2 = FUN_0024a430();
-        FUN_001ffc90(p1, *(s32*)(FUN_00407120(*(s32*)(p2 + slot * 0x1C + 0x578)) + 0x60));
-        *(s32*)(FUN_0024a430() + slot * 0x1C + 0x578) = 0;
-        *(s32*)(FUN_0024a430() + slot * 0x1C + 0x584) = 0;
-        *(s32*)(FUN_0024a430() + slot * 0x1C + 0x580) = 0;
-        *(s32*)(FUN_0024a430() + slot * 0x1C + 0x57C) = 0;
-        FUN_001dd560(-1000.0f, FUN_0024a430(), wep);
-        u8* p3 = FUN_0024a430();
-        p3[0xCC8] = (u8)*(s32*)(FUN_00407120(D_004CD500) + 0x68);
-        FUN_001ffe90(FUN_0024a430(), D_004CD500, D_004CD504, 1);
-        FUN_00200238(FUN_0024a430(), D_004CD508);
-    }
-    if (FUN_0024a2d0() == NULL) {
-        FUN_00376b98(D_006F44D0);
-        FUN_00318f20();
-        FUN_001d0820(FUN_0024a430());
-        *(s32*)(FUN_0024a430() + 0x820) = 0;
-        FUN_0024a430()[0x788] = 0xFF;
-        if (*(s32*)(FUN_0024a430() + 0x8C4) == 0xC) {
-            FUN_00201ef0(FUN_0024a430());
+
+    if (FindPlayerVehicle() == NULL) {
+        CCamera_ResetMode(&TheCamera);
+        ClearWeaponChangeState();
+        CPed* player = FindPlayerPed();
+        CPed_ResetWeaponAnimState(player);
+        player = FindPlayerPed();
+        player->m_pPointGunAt = NULL;
+        player->m_nPrevWeaponSlot = -1;
+        CPed* statePlayer = FindPlayerPed();
+        if (statePlayer->m_nPedState == 0x0C) {
+            CPed_ResetPedState(FindPlayerPed());
         }
     } else {
-        u8* p1 = FUN_0024a430();
-        u8* p2 = FUN_0024a430();
-        s32 curWep = *(s32*)(p2 + *(s8*)(p2 + 0x789) * 0x1C + 0x578);
-        FUN_001ffc90(p1, *(s32*)(FUN_00407120(curWep) + 0x60));
-        if (*(s32*)(FUN_0024a430() + 0x604) == 0) {
-            FUN_0024a430()[0xCC8] = 0;
-            u8* p3 = FUN_0024a430();
-            FUN_00200168(p3, (s8)FUN_0024a430()[0xCC8]);
+        CPed* player = FindPlayerPed();
+        CPed* playerWeapon = FindPlayerPed();
+        s32 curWeapon = playerWeapon->m_Weapons[playerWeapon->m_nActiveWeaponSlot].m_eWeaponType;
+        CPed_RemoveWeaponModel(player, GetWeaponInfoForType(curWeapon)->m_nModelId);
+        if (FindPlayerPed()->m_Weapons[5].m_eWeaponType == 0) {
+            FindPlayerPed()->m_nChosenWeapon = 0;
+            CPed* slotPlayer = FindPlayerPed();
+            CPed_SetWeaponSlot(slotPlayer, FindPlayerPed()->m_nChosenWeapon);
         } else {
-            FUN_0024a430()[0xCC8] = 5;
-            u8* p3 = FUN_0024a430();
-            FUN_00200168(p3, (s8)FUN_0024a430()[0xCC8]);
+            FindPlayerPed()->m_nChosenWeapon = 5;
+            CPed* slotPlayer = FindPlayerPed();
+            CPed_SetWeaponSlot(slotPlayer, FindPlayerPed()->m_nChosenWeapon);
         }
-        u8* p4 = FUN_0024a430();
-        u8* p5 = FUN_0024a430();
-        FUN_002376e0(p4, *(s32*)(p5 + *(s8*)(p5 + 0x789) * 0x1C + 0x578));
-        FUN_0030ad28(FUN_0024a430());
+        CPed* playerForChanges = FindPlayerPed();
+        CPed* activePlayer = FindPlayerPed();
+        CPed_MakeChangesForNewWeapon(playerForChanges,
+            activePlayer->m_Weapons[activePlayer->m_nActiveWeaponSlot].m_eWeaponType);
+        CPed_RemoveDrivebyAnims(FindPlayerPed());
     }
 }
 #else
