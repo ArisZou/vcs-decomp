@@ -231,6 +231,7 @@ extern "C" {
     RwObject* FUN_0019b298(void*);
     void FUN_0019c1e8(void);
     void func_0019C1E8(void);
+    void func_001337C8(void);
     void FUN_001b4688(void*);
     void* FUN_001b46b0(void);
     void FUN_001b47a0(void*, void*, void*);
@@ -260,6 +261,7 @@ extern "C" {
     void* FUN_0024a4d0(void);
     u32 FUN_0024ebb0(void*);
     void FUN_002c01f8(void*, void*, void*);
+    void FUN_002c04c8(void*);
     void* FUN_00265880(void);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
     void FUN_00283908(void*, s16, u32);
@@ -311,7 +313,7 @@ extern "C" {
     void FUN_00395190(u32, void*, void*);
     void FUN_0039cd88(f32, f32, f32, f32, f32*);
     s32 FUN_0039e3f8(s32, s32);
-    void FUN_0039ec18(void);
+    void FUN_0039ec18(void*);
     void FUN_0039fb38(s32, void*);
     void FUN_003a60c8(f32, void*);
     void FUN_003c2b88(void*, s32);
@@ -323,11 +325,11 @@ extern "C" {
     void FUN_003e9e38(void*);
     void FUN_003ea0e0(void*, s32);
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
-    void FUN_003eee30(void*, s32, s32);
+    void FUN_003eee30(void*, void*, s32);
     void FUN_003eee68(void*);
-    void FUN_003ef900(void);
+    void FUN_003ef900(void*);
     void FUN_003f0a58(void*, s32, u8, void*, s32);
-    void FUN_003f2380(f32, s32, s32, s32);
+    void FUN_003f2380(f32, void*, s32, s32);
     void FUN_003f29d8(f32, void*, void*, void*);
     void FUN_003f3718(void*, s32);
     void* FUN_003f3968(void*, s32);
@@ -344,7 +346,7 @@ extern "C" {
     s64 FUN_00443bc8(u32, s32);
     f32 FUN_0044a0e0(f32);
     f32 FUN_0044a2d0(f32);
-    f32 FUN_0044a648(void);
+    f32 FUN_0044a648(f32, f32);
     f32 FUN_0044a8e8(f32, f32);
     f32 FUN_0044aa28(f32, f32);
     void FUN_0045cfb8(void*, s32, s32);
@@ -468,7 +470,7 @@ extern "C" {
     s32 func_0019B248(void*, u32*);
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
-    void FUN_0019c690(void* boat);
+    void FUN_0019c690(CBoat* boat);
     void FUN_0019ecc8(void* boat);
     void FUN_0019ed50(CBoat* boat);
     void FUN_0019f728(void* boat, u8 padNum);
@@ -1773,7 +1775,299 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c628);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C688);
 
 /* CBoat & Lights & Unicode */
+#ifdef NON_MATCHING
+struct CBoatMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;         // 0x40
+    void* m_pEntry;             // 0x44
+    u64 m_bOwnsMatrix : 1;      // 0x48 bit 0
+    u64 m_nFlagsRest : 63;
+
+    inline CBoatMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline ~CBoatMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right.x = rhs.right.x; right.y = rhs.right.y; right.z = rhs.right.z;
+        up.x = rhs.up.x;       up.y = rhs.up.y;       up.z = rhs.up.z;
+        at.x = rhs.at.x;       at.y = rhs.at.y;       at.z = rhs.at.z;
+        pos.x = rhs.pos.x;     pos.y = rhs.pos.y;     pos.z = rhs.pos.z;
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            FUN_002c04c8(m_pMatrix);
+        }
+        m_pMatrix = mat;
+        m_bOwnsMatrix = owner;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = right.x; m_pMatrix->right.y = right.y; m_pMatrix->right.z = right.z;
+            m_pMatrix->up.x = up.x;       m_pMatrix->up.y = up.y;       m_pMatrix->up.z = up.z;
+            m_pMatrix->at.x = at.x;       m_pMatrix->at.y = at.y;       m_pMatrix->at.z = at.z;
+            m_pMatrix->pos.x = pos.x;     m_pMatrix->pos.y = pos.y;     m_pMatrix->pos.z = pos.z;
+        }
+    }
+
+    inline const CVectorPad& GetForward() const { return up; }
+};
+
+// Logic-verified against SLUS_215.90 (CBoat::PreRender)
+void FUN_0019c690(CBoat* boat) {
+    FUN_003ef900(boat);
+    CBoatMatrixAttached matrix;
+    s16 modelIndex = boat->m_nModelIndex;
+
+    if (modelIndex == 0x116) { // MI_SKIMMER
+        boat->m_fMovingRotation += boat->m_fMovingSpeed * D_004CD110;
+        boat->m_fMovingRotation = FUN_0044a8e8(boat->m_fMovingRotation, 6.2831855f);
+
+        f32 alphaScale = (boat->m_fMovingSpeed + boat->m_fMovingSpeed) * 2.546479f;
+        if (alphaScale > 1.0f) {
+            alphaScale = 1.0f;
+        }
+        s32 alpha = (s32)((1.0f - alphaScale) * 255.0f);
+
+        if (boat->m_nEntityStatus == 0 || boat->m_nEntityStatus == 0xC) {
+            if (boat->m_aBoatNodes[3] != NULL) {
+                f32 rudderSine = FUN_0044a2d0(boat->m_fSteerAngle) * 0.38397247f;
+                matrix.Attach(&boat->m_aBoatNodes[3]->modelling);
+                CVectorPad pos = matrix.GetPosition();
+                matrix.SetRotate(0.0f, 0.0f, -boat->m_fSteerAngle);
+                matrix.Rotate(0.0f, rudderSine, 0.0f);
+                matrix.Translate(pos);
+                matrix.UpdateRW();
+            }
+            if (boat->m_aBoatNodes[4] != NULL) {
+                matrix.Attach(&boat->m_aBoatNodes[4]->modelling);
+                CVectorPad pos = matrix.GetPosition();
+                matrix.SetRotateX(-boat->m_fSteerAngle);
+                matrix.Translate(pos);
+                matrix.UpdateRW();
+            }
+            if (boat->m_aBoatNodes[5] != NULL) {
+                matrix.Attach(&boat->m_aBoatNodes[5]->modelling);
+                CVectorPad pos = matrix.GetPosition();
+                matrix.SetRotateX(boat->m_fSteerAngle);
+                matrix.Translate(pos);
+                matrix.UpdateRW();
+            }
+            if (boat->m_aBoatNodes[6] != NULL) {
+                matrix.Attach(&boat->m_aBoatNodes[6]->modelling);
+                CVectorPad pos = matrix.GetPosition();
+                void* pad = FUN_002852a8(0);
+                s32 steeringUpDown = FUN_00285460(pad);
+                matrix.SetRotateX((f32)(-steeringUpDown) * 0.0078125f);
+                matrix.Translate(pos);
+                matrix.UpdateRW();
+            }
+            if (boat->m_aBoatNodes[7] != NULL) {
+                matrix.Attach(&boat->m_aBoatNodes[7]->modelling);
+                CVectorPad pos = matrix.GetPosition();
+                void* pad = FUN_002852a8(0);
+                s32 steeringUpDown = FUN_00285460(pad);
+                matrix.SetRotateX((f32)(-steeringUpDown) * 0.0078125f);
+                matrix.Translate(pos);
+                matrix.UpdateRW();
+            }
+        }
+
+        f32 dir = 1.0f;
+        s32 solidIdx = 9;
+        s32 blurIdx = 10;
+        do {
+            if (boat->m_aBoatNodes[solidIdx] != NULL) {
+                FUN_003f2380((dir + dir) * boat->m_fMovingRotation,
+                             boat->m_aBoatNodes[solidIdx], 1, 1);
+                void* atomic = NULL;
+                FUN_001b47a0(boat->m_aBoatNodes[solidIdx], (void*)func_001337C8, &atomic);
+                if (atomic != NULL) {
+                    FUN_003eee30(boat, atomic, alpha);
+                }
+            }
+            if (boat->m_aBoatNodes[blurIdx] != NULL) {
+                FUN_003f2380(-dir * boat->m_fMovingRotation,
+                             boat->m_aBoatNodes[blurIdx], 1, 1);
+                void* atomic = NULL;
+                FUN_001b47a0(boat->m_aBoatNodes[blurIdx], (void*)func_001337C8, &atomic);
+                if (atomic != NULL) {
+                    s32 blurAlpha = 0x96 - alpha;
+                    if (blurAlpha < 0) {
+                        blurAlpha = 0;
+                    }
+                    FUN_003eee30(boat, atomic, blurAlpha);
+                }
+            }
+            if (solidIdx == 12) {
+                solidIdx = 14;
+                dir = -1.0f;
+                blurIdx = 15;
+            } else {
+                solidIdx = 0;
+            }
+        } while (solidIdx != 0);
+
+        if (boat->m_aBoatNodes[1] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateY(boat->m_fMovingRotation);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+
+            void* atomic = NULL;
+            FUN_001b47a0(boat->m_aBoatNodes[1], (void*)func_0019C1E8, &atomic);
+            if (atomic != NULL) {
+                FUN_003eee30(boat, atomic, alpha);
+            }
+        }
+        if (boat->m_aBoatNodes[2] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[2]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateY(-boat->m_fMovingRotation);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+
+            void* atomic = NULL;
+            FUN_001b47a0(boat->m_aBoatNodes[2], (void*)func_0019C1E8, &atomic);
+            if (atomic != NULL) {
+                s32 blurAlpha = 0x96 - alpha;
+                if (blurAlpha < 0) {
+                    blurAlpha = 0;
+                }
+                FUN_003eee30(boat, atomic, blurAlpha);
+            }
+        }
+        FUN_0038a118(boat, 3);
+    } else if (modelIndex == (s16)-0x3E5 || modelIndex == 0x115 || modelIndex == 0xF9 ||
+               modelIndex == 0x101 || modelIndex == 0xE1 || modelIndex == 0xF8) {
+        if (boat->m_aBoatNodes[3] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[3]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+        }
+        if (boat->m_aBoatNodes[6] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[6]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+        }
+        if (boat->m_aBoatNodes[7] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[7]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+        }
+    }
+
+    if (modelIndex == 0xF9 || modelIndex == 0xF8) { // MI_RIO / MI_MARQUIS
+        if (boat->m_aBoatNodes[4] != NULL) {
+            f32 axes[3];
+            FUN_0045cfb8(axes, 0, 0xC);
+            FUN_002f40b0(&boat->m_boom, boat);
+            axes[boat->m_boom.m_nAxis] = boat->m_boom.m_fAngle;
+
+            matrix.Attach(&boat->m_aBoatNodes[4]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotate(axes[0], axes[1], axes[2]);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+        }
+    }
+
+    if (modelIndex == 0xF9) { // MI_RIO
+        if (boat->m_aBoatNodes[5] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[5]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            f32 flapHeading = matrix.GetForward().Heading();
+            f32 boatHeading = boat->GetForward().Heading();
+            f32 rot = -0.7853982f - (flapHeading + boatHeading);
+            FUN_00369178(rot);
+            if (rot > 1.5707964f) {
+                rot = 3.1415927f - rot;
+            } else if (rot < -1.5707964f) {
+                rot = -3.1415927f - rot;
+            }
+            if (rot > 1.0995574f) {
+                rot = 1.0995574f;
+            } else if (rot < -1.0995574f) {
+                rot = -1.0995574f;
+            }
+
+            boat->m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
+            f32 speed = boat->m_fMovingSpeed;
+            f32 speedDecay = FUN_0044aa28(0.9985f, D_004CD110);
+            f32 speedDenom = speed * 500.0f;
+            speedDenom = speed * speedDenom + 1.0f;
+            boat->m_fMovingSpeed = speed * (speedDecay * (1.0f / speedDenom));
+
+            f32 angle = flapHeading + boat->m_fMovingSpeed * D_004CD110;
+            matrix.SetRotateZ(angle);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+        }
+        if (boat->m_aBoatNodes[1] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateY(boat->m_fMovingRotation);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+
+            CVectorPad wind(0.707f, 0.707f, 0.0f);
+            wind *= (D_004CD2A4 + 0.15f) * 0.4f;
+            CVectorPad move = boat->m_vecFrictionMoveSpeed + wind;
+            boat->m_fMovingRotation += move.Magnitude() * D_004CD110;
+        }
+    } else if (modelIndex == 0xDB || modelIndex == 0xD6) {
+        if (boat->m_aBoatNodes[1] != NULL) {
+            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+            CVectorPad pos = matrix.GetPosition();
+            matrix.SetRotateZ(boat->m_fMovingRotation);
+            matrix.Translate(pos);
+            matrix.UpdateRW();
+
+            if (D_0048A154 != 0) {
+                u8* atomic = (u8*)FUN_0019b298(boat->m_aBoatNodes[1]);
+                void (*renderFn)(void*) = *(void (**)(void*))(atomic + 0x24);
+                if (renderFn == NULL || renderFn == (void (*)(void*))0xAAAAAAAA) {
+                    FUN_0039ec18(atomic);
+                } else {
+                    renderFn(atomic);
+                }
+            }
+        }
+        boat->m_fMovingRotation += D_004CD110 * 0.02f;
+    }
+
+    if (boat->m_vehType == 2 && boat->m_aBoatNodes[1] != NULL) {
+        matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+        CVectorPad pos = matrix.GetPosition();
+        f32 angle = boat->m_vecMoveSpeed.z * D_00486498;
+        if (angle < -D_0048649C) {
+            angle = -D_0048649C;
+        } else if (angle > D_0048649C) {
+            angle = D_0048649C;
+        }
+        matrix.SetRotateY(angle);
+        matrix.Translate(pos);
+        matrix.UpdateRW();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c690);
+#endif
 
 void FUN_0019ecc8(void* boat) {
     u8* p = (u8*)boat;
