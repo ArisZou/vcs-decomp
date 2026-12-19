@@ -41,7 +41,10 @@ struct CPad {
     u8 pad94[0x02];               // 0x94..0x95
     u16 DisablePlayerControls;    // 0x96..0x97
     u8 bApplyBrakes;              // 0x98
-    u8 pad99[0xCC - 0x99];        // 0x99..0xCB
+    u8 ShakeFreq;                 // 0x99
+    bool bHornHistory[8];         // 0x9A..0xA1
+    u8 iCurrHornHistory;          // 0xA2
+    u8 padA3[0xCC - 0xA3];        // 0xA3..0xCB
     f32 m_fSensitivityX;          // 0xCC (default 1.05f)
     f32 m_fSensitivityY;          // 0xD0 (default 0.5f)
 
@@ -62,6 +65,7 @@ struct CPad {
     s32 CarGunJustDown(void) __asm__("FUN_00285f40");
     s32 GetCarGunLeftRight(s32 unk = 0) __asm__("FUN_00285600");
     s32 GetCarGunUpDown(void) __asm__("FUN_00285518");
+    bool GetHorn(void) __asm__("FUN_00285e08");
     bool HornJustDown(void) __asm__("FUN_00285e80");
     s32 GetHandBrake(void) __asm__("FUN_00285fa0");
     s16 GetBrake(void) __asm__("FUN_00286030");

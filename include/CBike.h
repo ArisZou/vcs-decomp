@@ -99,6 +99,12 @@ public:
             u8 m_nUnk5EA;               // 0x5EA
             u8 m_pad5EB[5];             // 0x5EB..0x5EF
         };
+        struct {
+            u64 m_nFlags5E8Pad0_50 : 51; // 0x5E8..0x5EE
+            u64 m_bDriverLastFrame : 1;  // 0x5EE bit 3
+            u64 m_nBombType : 4;         // 0x5EE bits 4..7
+            u64 m_nFlags5E8Pad56_63 : 8; // 0x5EF
+        };
     };
     union {
         f32 m_fUnk5F0;              // 0x5F0
@@ -176,7 +182,7 @@ public:
     CBike* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_00335298");
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
     void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
-    void ProcessControl(void);
+    void ProcessControl(void) __asm__("FUN_00337208");
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);
     void CalculateLeanMatrix(void) __asm__("FUN_00345200");
