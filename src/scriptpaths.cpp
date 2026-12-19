@@ -23,7 +23,7 @@ extern CScriptPathEntry D_0070D530[200];
 
 extern "C" {
 void FUN_003ab6d8(void);
-void FUN_003ab740(s16 id);
+void RemoveScriptPath(s16 id);
 void FUN_003ab898(s16 id, const CScriptPathVec* pos);
 s16 FUN_003ab928(s16 id);
 CScriptPathVec FUN_003ab978(s16 idx);
@@ -45,7 +45,9 @@ void FUN_003ab6d8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (loop unrolling/register allocation diff only)
-void FUN_003ab740(s16 id) {
+// Removes every script path entry matching id, compacting the table and
+// invalidating the vacated tail slots.
+void RemoveScriptPath(s16 id) {
     u16 first;
     for (first = 0; first < 200; first++) {
         if (D_0070D530[first].id == id) {
@@ -75,6 +77,11 @@ void FUN_003ab740(s16 id) {
     for (u16 slot = 200 - removedCount; slot < 200; slot++) {
         D_0070D530[slot].id = -1;
     }
+}
+
+// Compatibility wrapper for existing callers in garages2.cpp.
+void FUN_003ab740(s16 id) {
+    RemoveScriptPath(id);
 }
 #else
 __asm__(".balign 8\n");
