@@ -7,6 +7,7 @@
 #include "CCollision.h"
 #include "CAutomobile.h"
 #include "CPlayerInfo.h"
+#include "CWeapon.h"
 #include "CPool.h"
 #include "CSimpleAllocator.h"
 #include "RwTexture.h"
@@ -130,6 +131,16 @@ extern "C" {
     void FUN_0024e420(const void* quat, void* matrix);
     void* FUN_002c04a8(void);
     s32 FUN_002c04c8(void* ptr);
+    s32 FUN_00285f20(void* pad);
+    s32 FUN_00285f40(void* pad);
+    s32 FUN_00285fa0(void* pad);
+    CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
+    s32 FUN_002c3e48(CWeapon* weap, void* ent, CVectorPad* pos, void* veh, CVectorPad* p1, CVectorPad* p2);
+    void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir);
+    void FUN_002c9660(f32 dist, CWeapon* weap, void* ent, CVector* pos);
+    void FUN_002fa458(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId);
+    extern f32 D_004CD110;
+    extern u8 D_00520D60[];
     void FUN_003c3e58(void* self);
     void FUN_00395190(void* modelInfo, void* col1, void* col2);
     void FUN_001b47a0(void* frame, void* cb, void* data);
@@ -1340,7 +1351,89 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e7068);
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e7600);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_002e8368(CAutomobile* self) {
+    CVectorPad pos;
+    CVector shellDir;
+
+    if (self->m_nModelIndex == 0x113) {
+        if (self->m_nEntityStatus != 0) {
+            return 0;
+        }
+
+        u8* pad = FUN_002852a8(0);
+        if (FUN_00285f40(pad) != 0 && (u32)(self->m_nGunFiringTime + 350) < (u32)D_004CD104) {
+            CWeapon weapon;
+            FUN_002c0ce8(&weapon, 0x20, 100);
+
+            f32 alongUp = DotProduct(self->m_vecFrictionMoveSpeed, self->m_matrix.up);
+            if (alongUp < 0.0f) {
+                alongUp = 0.0f;
+            }
+            CVectorPad boost = self->m_matrix.up * (alongUp * D_004CD110);
+
+            pos = self->m_matrix * CVectorPad(2.75f, 2.5f, -0.5f) + boost;
+            FUN_002c9660(0.0f, &weapon, self, (CVector*)&pos);
+
+            pos = self->m_matrix * CVectorPad(-2.75f, 2.5f, -0.5f) + boost;
+            FUN_002c9660(0.0f, &weapon, self, (CVector*)&pos);
+
+            FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
+            goto done;
+        }
+
+        pad = FUN_002852a8(0);
+        if (FUN_00285fa0(pad) == 0) {
+            return 0;
+        }
+        if ((u32)(self->m_nGunFiringTime + 60) >= (u32)D_004CD104) {
+            return 0;
+        }
+
+        CWeapon weapon;
+        FUN_002c0ce8(&weapon, 0x23, 5000);
+
+        pos = self->m_matrix * *(CVectorPad*)D_0051F700 +
+              self->m_vecFrictionMoveSpeed * D_004CD110;
+        shellDir.x = 0.0f;
+        shellDir.y = 0.1f;
+        FUN_002c3e48(&weapon, self, &pos, NULL, NULL, NULL);
+    } else {
+        if (self->m_nModelIndex != 0x107) {
+            return 0;
+        }
+        if (self->m_nEntityStatus != 0) {
+            return 0;
+        }
+
+        u8* pad = FUN_002852a8(0);
+        if (FUN_00285f20(pad) == 0) {
+            return 0;
+        }
+        if ((u32)(self->m_nGunFiringTime + 40) >= (u32)D_004CD104) {
+            return 0;
+        }
+
+        CWeapon weapon;
+        FUN_002c0ce8(&weapon, 0x1C, 5000);
+
+        pos = self->m_matrix * CVectorPad(-0.5f, 2.4f, -0.785f) +
+              self->m_vecFrictionMoveSpeed * D_004CD110;
+        FUN_002c3e48(&weapon, self, &pos, NULL, NULL, NULL);
+        shellDir.x = 0.0f;
+        shellDir.y = 0.1f;
+    }
+    FUN_002c5ab0(0.025f, self, &pos, &shellDir);
+    FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
+
+done:
+    self->m_nGunFiringTime = (u32)D_004CD104;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8368);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8aa0);
 

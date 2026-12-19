@@ -344,7 +344,7 @@ public:
     f32 m_fEngineEnergy;            // 0x280
     f32 m_fChangeGearTime;          // 0x284
     u32 m_nSetPieceExtendedRangeTime; // 0x288
-    u8 m_pad28C[0x04];              // 0x28C..0x28F
+    u32 m_nGunFiringTime;           // 0x28C..0x28F (last time when gun on vehicle was fired)
     u32 m_nTimeOfDeath;             // 0x290..0x293
     CEntity* m_pBlowUpEntity;       // 0x294
     f32 m_fMapObjectHeightAhead;    // 0x298..0x29B
