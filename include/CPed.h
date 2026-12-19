@@ -129,7 +129,7 @@ struct CAnimBlendAssociation {
     CAnimBlendAssociation* m_pNext; // 0x00..0x03
     CAnimBlendAssociation* m_pPrev; // 0x04..0x07
     u32 m_nFlags;               // 0x08..0x0B
-    u8 m_pad0C[0x04];           // 0x0C..0x0F
+    f32 m_fTimeStep;            // 0x0C..0x0F
     f32 m_fBlendAmount;         // 0x10..0x13
     u8 m_pad14[0x0C];           // 0x14..0x1F
     CAnimBlendHierarchy* m_pHierarchy; // 0x20..0x23
