@@ -166,15 +166,20 @@ struct CPedNearObjectState {
     f32 m_fPosZ;                 // 0x48
     u8 m_pad4C[0xB4 - 0x4C];     // 0x4C..0xB3
     u8 m_nType;                  // 0xB4
+    u8 m_padB5[3];               // 0xB5..0xB7
+    void* m_pUnkB8;              // 0xB8..0xBB
 };
 
 struct CPedNearObject {
     u8 m_pad00[4];               // 0x00..0x03
     u8 m_nUnk04;                 // 0x04
-    u8 m_pad05[0x0A - 0x05];     // 0x05..0x09
+    u8 m_pad05[3];               // 0x05..0x07
+    u16 m_nUnk08;                // 0x08..0x09
     u8 m_nId[4];                 // 0x0A..0x0D (unaligned)
     u8 m_pad0E[0x78 - 0x0E];     // 0x0E..0x77
-    CPedNearObjectState* m_pState; // 0x78
+    CPedNearObjectState* m_pState; // 0x78..0x7B
+    u8 m_pad7C[0x0C];            // 0x7C..0x87
+    CEntity* m_pEntity;          // 0x88..0x8B
 };
 
 struct CPedBoneNodeInfo {
@@ -262,7 +267,8 @@ public:
             u64 bIsStanding : 1;        // 0x1C8 bit 0
             u64 m_nPedFlags0Pad1_11 : 11;
             u64 bIsInTheAir : 1;        // 0x1C8 bit 12 (0x1000)
-            u64 m_nPedFlags0Pad13_29 : 17;
+            u64 m_nPedFlags0Pad13_28 : 16;
+            u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bDrawLast : 1;          // 0x1C8 bit 30
             u64 m_nPedFlags0Pad31_41 : 11;
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
