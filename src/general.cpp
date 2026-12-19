@@ -1,4 +1,5 @@
 #include "common.h"
+#include "General.h"
 
 static inline f32 SqrtF(f32 x) {
     f32 res;
@@ -26,7 +27,6 @@ extern "C" {
     f32 FUN_003690e0(f32 angle);
     f32 FUN_00369178(f32 angle);
     u16 FUN_00369258(f32 x, f32 y);
-    s32 FUN_003692f0(f32 a, f32 b, f32 c, f32* r1, f32* r2);
 }
 
 f32 FUN_003690b0(f32 x1, f32 y1, f32 x2, f32 y2) {
@@ -84,15 +84,15 @@ u16 FUN_00369258(f32 x, f32 y) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (div.s hazard nop/scheduling diff only)
-s32 FUN_003692f0(f32 a, f32 b, f32 c, f32* r1, f32* r2) {
-    f32 disc = b * b - a * (c * 4.0f);
-    if (disc < 0.0f) {
-        return 0;
+bool CGeneral::SolveQuadratic(f32 a, f32 b, f32 c, f32& root1, f32& root2) {
+    f32 discriminant = b * b - a * (c * 4.0f);
+    if (discriminant < 0.0f) {
+        return false;
     }
-    f32 s = SqrtF(disc);
-    *r2 = ((-b + s) * 0.5f) / a;
-    *r1 = ((-b - s) * 0.5f) / a;
-    return 1;
+    f32 discriminantSqrt = SqrtF(discriminant);
+    root2 = ((-b + discriminantSqrt) * 0.5f) / a;
+    root1 = ((-b - discriminantSqrt) * 0.5f) / a;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/general", FUN_003692f0);
