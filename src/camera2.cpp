@@ -8,6 +8,7 @@
 #include "CCamera.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
+#include "CWorld.h"
 #include "General.h"
 
 static inline f32 sqrtf_ps2(f32 x) {
@@ -48,7 +49,7 @@ extern "C" {
 
 extern u32 D_004CD104;
 extern f32 D_004CD110;
-extern u8 D_004CD124;
+extern u32 D_004CD124;
 extern u8 D_004CD128;
 extern f32 D_004CD12C;
 extern f32 D_004CD130;
@@ -309,11 +310,12 @@ s32 FUN_00377560(void*, s32, void*);
 void FUN_003775d0(void*);
 s32 FUN_00377938(void*, s32, u32);
 void FUN_0037c9c8(void*, s16);
+void FUN_0037dda0(void*, void*, s16, s16, s32);
 s32 FUN_0037e210(void*, s32);
 void FUN_003a6070(void*);
 void FUN_003cba50(s32);
 s32 FUN_003e6938(void);
-s32 FUN_003e9930(u32, void*);
+s32 FUN_003e9930(CVehicle*, CPed*);
 u32 FUN_00408058(void);
 f32 FUN_004080b8(void);
 s32 FUN_00443bc8(u32, s32);
@@ -1287,150 +1289,160 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037d598);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037d6f0(u8* cam) {
-    s16 mode = *(s16*)((u32)cam[0x50] * 0x270 + cam + 0x70);
-    f32 x = *(f32*)(cam + 0x10);
-    f32 y = *(f32*)(cam + 0x14);
-    f32 z = *(f32*)(cam + 0x18);
+} // extern "C"
+
+void CCamera::UpdateWaterHeight(void) {
+    s16 mode = Cams[ActiveCam].Mode;
     f32 scale;
-    if ((mode == 0x10 || mode == 7 || mode == 0x27 || mode == 0x28 || mode == 0x2A ||
-         mode == 0x2B || mode == 0x29 || mode == 0x2D || mode == 0x2E || mode == 0x2F ||
-         mode == 0x22 || mode == 8) &&
-        (*(u64*)(*(u8**)(cam + 0x7F8) + 0x48) & 0xE) == 6) {
+    if ((mode == CCam::MODE_1STPERSON || mode == CCam::MODE_SNIPER ||
+         mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+         mode == CCam::MODE_1STPERSON_RUNABOUT || mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+         mode == CCam::MODE_FIGHT_CAM_RUNABOUT || mode == CCam::MODE_HELICANNON_1STPERSON ||
+         mode == CCam::MODE_CAMERA || mode == 0x2F ||
+         mode == CCam::MODE_M16_1STPERSON || mode == CCam::MODE_ROCKETLAUNCHER) &&
+        static_cast<CEntity*>(m_pTargetEntity)->IsPed()) {
         scale = 0.5f;
     } else {
         scale = 5.0f;
     }
-    f32 pos[3];
-    pos[0] = *(f32*)(cam + 0x30) + x * scale;
-    pos[1] = *(f32*)(cam + 0x34) + y * scale;
-    pos[2] = *(f32*)(cam + 0x38) + z * scale;
-    s32 rem = D_004CD124 % 12;
+
+    CVectorPad pos = GetPosition() + GetForward() * scale;
+    s32 rem = (s32)(D_004CD124 % 12);
     if (rem == 0) {
-        *(u32*)(cam + 0x940) = *(u32*)(cam + 0x93C);
-        f32 colPoint[12];
-        u8 ent[16];
-        if (FUN_001921a0(pos[2] + 20.0f, pos, colPoint, ent, 1, 0, 0, 0, 1) == 0) {
-            *(f32*)(cam + 0x93C) = 20.0f;
+        SoundDistUpAsReadOld = SoundDistUpAsRead;
+        CColPoint colPoint;
+        CEntity* entity = NULL;
+        if (CWorld::ProcessVerticalLine(pos.z + 20.0f, &pos, &colPoint, &entity,
+                                        1, 0, 0, 0, 1, 0, NULL, 0) == 0) {
+            SoundDistUpAsRead = 20.0f;
         } else {
-            *(f32*)(cam + 0x93C) = colPoint[2] - pos[2];
+            SoundDistUpAsRead = colPoint.m_vecPosition.z - pos.z;
         }
     }
     f32 t = (f32)(rem + 1) * 0.16666667f;
-    *(f32*)(cam + 0x828) = *(f32*)(cam + 0x93C) * t + *(f32*)(cam + 0x940) * (1.0f - t);
+    SoundDistUp = SoundDistUpAsRead * t + SoundDistUpAsReadOld * (1.0f - t);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037d6f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037d928(u8* cam) {
-    bool flag = false;
-    *(u32*)(cam + 0x878) = 0;
-    u8* target = *(u8**)(cam + 0x7F8);
-    bool bVar3 = false;
-    if (target != NULL && (*(u64*)(target + 0x48) & 0xE) == 4) {
-        if (*(s32*)(target + 0x354) == 6) {
-            *(u32*)(cam + 0x878) = 1;
+void CCamera::UpdateTargetEntity(void) {
+    bool obbeCam = false;
+    bool enteringCar = false;
+    bool cantOpen = true;
+    m_bPlayerWasOnBike = 0;
+
+    CEntity* target = static_cast<CEntity*>(m_pTargetEntity);
+    if (target != NULL && target->IsVehicle()) {
+        if (static_cast<CVehicle*>(target)->m_vehType == 6) {
+            m_bPlayerWasOnBike = 1;
         }
     }
-    if (*(s32*)(cam + 0x840) == 3) {
-        flag = true;
-        if ((u32)(*(s32*)(cam + 0xBCC) - 7) < 2) {
-            u8* ped = (u8*)FUN_0024a430();
-            flag = (*(s32*)(ped + 0x8C4) == 0x41);
-            if (FUN_0024a2d0() == NULL) {
-                *(void**)(cam + 0x7F8) = FUN_0024a430();
+
+    if (WhoIsInControlOfTheCamera == 3) { // CAMCONTROL_OBBE
+        obbeCam = true;
+        if ((u32)(m_iModeObbeCamIsInForCar - 7) < 2) { // OBBE_COPCAR / OBBE_COPCAR_WHEEL
+            CPed* ped = FindPlayerPed();
+            obbeCam = (ped->m_nPedState == 0x41); // PED_ARRESTED
+            if (FindPlayerVehicle() == NULL) {
+                m_pTargetEntity = FindPlayerPed();
             }
         }
     }
-    if (*(s32*)(cam + 0x888) == 0) {
-        if (flag && *(s8*)(cam + 0x8D0) == 0) {
+
+    if (m_bLookingAtPlayer == 0) {
+        if (obbeCam && m_uiTransitionState == 0) {
             goto update_target;
         }
-        if (*(s32*)(cam + 0x7F8) != 0 && *(s32*)(cam + 0x8A0) == 0) {
+        if (m_pTargetEntity != NULL && m_bTargetJustBeenOnTrain == 0) {
             goto check_41;
         }
     } else {
-        if (*(s8*)(cam + 0x8D0) != 0) {
-            if (*(s32*)(cam + 0x7F8) != 0 && *(s32*)(cam + 0x8A0) == 0) {
+        if (m_uiTransitionState != 0) {
+            if (m_pTargetEntity != NULL && m_bTargetJustBeenOnTrain == 0) {
                 goto check_41;
             }
         }
     }
+
 update_target:
-    if (FUN_0024a2d0() == NULL) {
-        void* ped = FUN_0024a430();
-        *(void**)(cam + 0x7F8) = ped;
+    if (FindPlayerVehicle() == NULL) {
+        CPed* ped = FindPlayerPed();
+        m_pTargetEntity = ped;
         if (ped != NULL) {
-            s32 state = *(s32*)((u8*)FUN_0024a430() + 0x8C4);
-            if (state == 0x3D || *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x3B ||
-                *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x38) {
-                bVar3 = true;
+            s32 state = FindPlayerPed()->m_nPedState;
+            if (state == 0x3D || // PED_ENTER_CAR
+                FindPlayerPed()->m_nPedState == 0x3B || // PED_CARJACK
+                FindPlayerPed()->m_nPedState == 0x38) { // PED_OPEN_DOOR
+                enteringCar = true;
             }
-            if (!bVar3) {
-                u8* sub = (u32)cam[0x50] * 0x270 + cam;
-                if (*(u32*)(cam + 0x7F8) != *(u32*)(sub + 0xE0)) {
-                    *(u32*)(sub + 0xE0) = *(u32*)(cam + 0x7F8);
+            if (!enteringCar) {
+                CCam& cam = Cams[ActiveCam];
+                if (static_cast<CEntity*>(m_pTargetEntity) != cam.CamTargetEntity) {
+                    cam.CamTargetEntity = static_cast<CEntity*>(m_pTargetEntity);
                 }
             }
         }
     } else {
-        *(void**)(cam + 0x7F8) = FUN_0024a2d0();
+        m_pTargetEntity = FindPlayerVehicle();
     }
-    flag = true;
-    if (D_004E4910[(u32)D_004CD128 * 100] != 0) {
-        if (*(u32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x480) != 0) {
-            u32 ent = *(u32*)((u8*)FUN_0024a430() + 0x480);
-            if (FUN_003e9930(ent, FUN_0024a430()) != 0) {
-                flag = false;
+
+    cantOpen = true;
+    if (D_004E4910_PlayerInfo[D_004CD128].m_pPed != NULL) {
+        if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_pMyVehicle != NULL) {
+            CVehicle* ent = FindPlayerPed()->m_pMyVehicle;
+            if (FUN_003e9930(ent, FindPlayerPed()) != 0) {
+                cantOpen = false;
             }
         } else {
-            u8* ped = (u8*)FUN_0024a430();
-            if (*(s32*)(ped + 0x484) != 0) {
-                s32 s1 = *(s32*)((u8*)FUN_0024a430() + 0x8C4);
-                if (s1 == 0x3D || *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x3B ||
-                    *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x38) {
-                    u32 ent = *(u32*)((u8*)FUN_0024a430() + 0x484);
-                    if (FUN_003e9930(ent, FUN_0024a430()) != 0) {
-                        flag = false;
+            CPed* ped = FindPlayerPed();
+            if (ped->m_carInObjective != NULL) {
+                s32 state = FindPlayerPed()->m_nPedState;
+                if (state == 0x3D || FindPlayerPed()->m_nPedState == 0x3B ||
+                    FindPlayerPed()->m_nPedState == 0x38) {
+                    CVehicle* ent = FindPlayerPed()->m_carInObjective;
+                    if (FUN_003e9930(ent, FindPlayerPed()) != 0) {
+                        cantOpen = false;
                     }
                 }
             }
         }
     }
-    {
-        u32 ped = D_004E4910[(u32)D_004CD128 * 100];
-        if (ped != 0) {
-            if (*(s32*)(ped + 0x8C4) == 0x3D && !flag && !bVar3 && *(f32*)(cam + 0x7C8) != 0.0f) {
-                *(u32*)(cam + 0x7F8) = *(u32*)(ped + 0x480);
-                if (*(s32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x480) == 0) {
-                    *(void**)(cam + 0x7F8) = FUN_0024a430();
-                }
-            }
-            s32 st = *(s32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x8C4);
-            if ((st == 0x3B || st == 0x38) && !flag) {
-                if (!bVar3 && *(f32*)(cam + 0x7C8) != 0.0f) {
-                    *(u32*)(cam + 0x7F8) = *(u32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x480);
-                }
-                if (*(s32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x480) == 0) {
-                    *(void**)(cam + 0x7F8) = FUN_0024a430();
-                }
-            }
-            if (*(s32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x8C4) == 0x3F) {
-                *(void**)(cam + 0x7F8) = FUN_0024a430();
-            }
-            if (*(s32*)(D_004E4910[(u32)D_004CD128 * 100] + 0x8C4) == 0x3C) {
-                *(void**)(cam + 0x7F8) = FUN_0024a430();
+
+    if (D_004E4910_PlayerInfo[D_004CD128].m_pPed != NULL) {
+        if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_nPedState == 0x3D &&
+            !cantOpen && !enteringCar && CarZoomIndicator != 0.0f) {
+            m_pTargetEntity = D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_pMyVehicle;
+            if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_pMyVehicle == NULL) {
+                m_pTargetEntity = FindPlayerPed();
             }
         }
+
+        s32 state = D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_nPedState;
+        if ((state == 0x3B || state == 0x38) && !cantOpen) {
+            if (!enteringCar && CarZoomIndicator != 0.0f) {
+                m_pTargetEntity = D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_pMyVehicle;
+            }
+            if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_pMyVehicle == NULL) {
+                m_pTargetEntity = FindPlayerPed();
+            }
+        }
+
+        if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_nPedState == 0x3F) { // PED_EXIT_CAR
+            m_pTargetEntity = FindPlayerPed();
+        }
+        if (D_004E4910_PlayerInfo[D_004CD128].m_pPed->m_nPedState == 0x3C) { // PED_DRAG_FROM_CAR
+            m_pTargetEntity = FindPlayerPed();
+        }
     }
+
 check_41:
-    if (FUN_0024a430() != NULL &&
-        (*(u64*)(*(u8**)(cam + 0x7F8) + 0x48) & 0xE) == 4 &&
-        *(f32*)(cam + 0x7C8) == 0.0f &&
-        *(s32*)((u8*)FUN_0024a430() + 0x8C4) == 0x41) {
-        *(void**)(cam + 0x7F8) = FUN_0024a430();
+    if (FindPlayerPed() != NULL &&
+        static_cast<CEntity*>(m_pTargetEntity)->IsVehicle() &&
+        CarZoomIndicator == 0.0f &&
+        FindPlayerPed()->m_nPedState == 0x41) { // PED_ARRESTED
+        m_pTargetEntity = FindPlayerPed();
     }
 }
 #else
@@ -1438,40 +1450,44 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037d928);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037dda0(u8* cam, void* target, s16 mode, u16 switchType, s32 p5) {
-    bool ok = true;
-    if ((u32)(p5 - 2) < 2 && *(s32*)(cam + 0x840) == 1) {
-        ok = false;
+void CCamera::TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) {
+    bool doSwitch = true;
+    if ((u32)(controller - 2) < 2 && WhoIsInControlOfTheCamera == 1) { // CAMCONTROL_SCRIPT
+        doSwitch = false;
     }
-    if (ok) {
-        *(s32*)(cam + 0x840) = p5;
+    if (doSwitch) {
+        WhoIsInControlOfTheCamera = controller;
         if (target == NULL) {
-            if (FUN_0024a2d0() == NULL) {
-                target = (void*)D_004E4910[(u32)D_004CD128 * 100];
+            if (FindPlayerVehicle() == NULL) {
+                target = D_004E4910_PlayerInfo[D_004CD128].m_pPed;
             } else {
-                target = FUN_0024a2d0();
+                target = FindPlayerVehicle();
             }
-        } else if (mode == 0) {
-            u64 type = *(u64*)(*(u8**)(cam + 0x7F8) + 0x48) & 0xE;
-            mode = 4;
-            if (type != 6) {
-                mode = 0;
-                if (type == 4) {
-                    mode = 0x12;
-                }
+        } else if (mode == CCam::MODE_NONE) {
+            CEntity* oldTarget = static_cast<CEntity*>(m_pTargetEntity);
+            if (oldTarget->IsPed()) {
+                mode = CCam::MODE_FOLLOWPED;
+            } else if (oldTarget->IsVehicle()) {
+                mode = CCam::MODE_CAM_ON_A_STRING;
+            } else {
+                mode = CCam::MODE_NONE;
             }
         }
-        *(s16*)(cam + 0xBD0) = mode;
-        *(u16*)(cam + 0xBD4) = switchType;
-        *(u32*)(cam + 0x88C) = 0;
-        *(u32*)(cam + 0x888) = 0;
-        *(u32*)(cam + 0x898) = 1;
-        *(void**)(cam + 0x7F8) = target;
-        FUN_0024a430();
+        m_iModeToGoTo = mode;
+        m_iTypeOfSwitch = typeOfSwitch;
+        m_bLookingAtVector = 0;
+        m_bLookingAtPlayer = 0;
+        m_bStartInterScript = 1;
+        m_pTargetEntity = target;
+        FindPlayerPed();
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037dda0);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" {
 #endif
 
 void FUN_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
@@ -1495,54 +1511,59 @@ void FUN_0037dea8(u8* cam, f32* vec, s16 switchType, s32 p4) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0037df20(u8* cam, u16 switchType) {
-    *(u16*)(cam + 0xBD0) = 0x11;
-    *(u32*)(cam + 0x898) = 1;
-    *(u16*)(cam + 0xBD4) = switchType;
-    *(u32*)(cam + 0x888) = 0;
-    *(u32*)(cam + 0x88C) = 0;
-    *(u32*)(cam + 0x85C) = 0;
+} // extern "C"
+
+void CCamera::TakeControlWithSpline(s16 typeOfSwitch) {
+    m_iModeToGoTo = CCam::MODE_FLYBY;
+    m_bStartInterScript = 1;
+    m_iTypeOfSwitch = typeOfSwitch;
+    m_bLookingAtPlayer = 0;
+    m_bLookingAtVector = 0;
+    m_bCutsceneFinished = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037df20);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0037df48(u8* cam) {
-    if (*(s32*)(cam + 0x840) != 3 &&
-        *(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270) != 0x10 &&
-        FUN_0024a2d0() != NULL) {
-        u8* veh = (u8*)FUN_0024a2d0();
-        f32 spd = sqrtf_ps2(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                        *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
-                        *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148));
+void CCamera::ProcessHighSpeedEffects(void) {
+    if (WhoIsInControlOfTheCamera != 3 &&
+        D_006F44D0.Cams[D_006F44D0.ActiveCam].Mode != CCam::MODE_1STPERSON &&
+        FindPlayerVehicle() != NULL) {
+        CVehicle* veh = FindPlayerVehicle();
+        CVectorPad& speed = veh->m_vecFrictionMoveSpeed;
+        f32 spd = sqrtf_ps2(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
         if (D_00488EA8 < spd &&
-            *(s32*)((u8*)FUN_0024a2d0() + 0x354) != 1 &&
-            *(s32*)((u8*)FUN_0024a2d0() + 0x354) != 3 &&
-            *(s32*)((u8*)FUN_0024a2d0() + 0x354) != 4 &&
-            *(s32*)((u8*)FUN_0024a2d0() + 0x354) != 5 &&
-            *(s32*)((u8*)FUN_0024a2d0() + 0x354) != 7) {
+            FindPlayerVehicle()->m_vehType != 1 &&
+            FindPlayerVehicle()->m_vehType != 3 &&
+            FindPlayerVehicle()->m_vehType != 4 &&
+            FindPlayerVehicle()->m_vehType != 5 &&
+            FindPlayerVehicle()->m_vehType != 7) {
             f32 clamped = (spd >= 1.0f) ? 1.0f : spd;
             s32 val = (s32)(((clamped - D_00488EA8) / (1.0f - D_00488EA8)) * (f32)D_00488EAC);
             if (val < 0) {
                 val = 0;
             }
-            *(s32*)(cam + 0xC00) = val;
-            if (*(s32*)((u8*)FUN_0024a2d0() + 0x354) == 6) {
+            m_Blur.m_imotionBlurAddAlpha = val;
+            if (FindPlayerVehicle()->m_vehType == 6) {
                 return;
             }
             f32 scale = ((spd - D_00488EA8) / (1.0f - D_00488EA8)) / (f32)D_00488EB0;
-            u32 rnd = FUN_00408058();
-            *(f32*)(cam + 0x30) += (f32)(s32)((rnd & 0xF) - 7) * scale;
-            *(f32*)(cam + 0x34) += (f32)(s32)(((rnd & 0xF0) >> 4) - 7) * scale;
-            *(f32*)(cam + 0x38) += (f32)(s32)(((rnd & 0xF00) >> 8) - 7) * scale;
+            u32 rnd = CGeneral::GetRandomNumber();
+            m_matrix.pos.x += (f32)(s32)((rnd & 0xF) - 7) * scale;
+            m_matrix.pos.y += (f32)(s32)(((rnd & 0xF0) >> 4) - 7) * scale;
+            m_matrix.pos.z += (f32)(s32)(((rnd & 0xF00) >> 8) - 7) * scale;
             return;
         }
     }
-    *(u32*)(cam + 0xC00) = 0;
+    m_Blur.m_imotionBlurAddAlpha = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_0037df48);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" {
 #endif
 
 s32 FUN_0037e198(void) {
@@ -1575,11 +1596,11 @@ static inline void Normalise2D(CVectorPad& v) {
     }
 }
 
-static inline bool IsPlayerBoatOrPlaneNotSkimmer(u8* cam) {
-    u8* veh = (u8*)FUN_0024a2d0();
+static inline bool IsPlayerBoatOrPlaneNotSkimmer(const CCamera* cam) {
+    CVehicle* veh = FindPlayerVehicle();
     if (veh != NULL) {
-        s32 type = *(s32*)(veh + 0x354);
-        if ((type == 1 || type == 2) && (*(CEntity**)(cam + 0x7F8))->m_nModelIndex != 0x116) {
+        if ((veh->m_vehType == 1 || veh->m_vehType == 2) &&
+            static_cast<CEntity*>(cam->m_pTargetEntity)->m_nModelIndex != 0x116) { // MI_SKIMMER
             return true;
         }
     }
@@ -1679,7 +1700,7 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         camPos.z += 20.0f * playerSpeed.z;
         camPos.x += 3.0f * playerSpeed.y;
         camPos.y += -3.0f * playerSpeed.x;
-        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
             return 0;
         }
         AdjustCamZGroundOrRoof(camPos, 1.5f);
@@ -1709,7 +1730,7 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         return 1;
     }
     case 0x02: {
-        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
             return 0;
         }
         FUN_0024a150(&playerPos);
@@ -1811,7 +1832,7 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (FUN_0024a2d0() == NULL) {
             return 0;
         }
-        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
             return 0;
         }
         CPool* pool = D_00487A98;
@@ -1857,7 +1878,7 @@ s32 FUN_0037e210(void* camPtr, s32 obbeMode) {
         if (FUN_0024a2d0() == NULL) {
             return 0;
         }
-        if (IsPlayerBoatOrPlaneNotSkimmer(cam)) {
+        if (IsPlayerBoatOrPlaneNotSkimmer(static_cast<CCamera*>(camPtr))) {
             return 0;
         }
         CPool* pool = D_00487A98;

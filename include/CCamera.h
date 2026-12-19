@@ -218,7 +218,8 @@ struct CCamera {
     CVectorPad m_RealPreviousCameraPosition; // 0x810..0x81F
     s32 m_bRestoreByJumpCut;            // 0x820
     f32 m_fWideScreenReductionAmount;   // 0x824
-    u8 m_pad0828[0x840 - 0x828];
+    f32 SoundDistUp;                    // 0x828
+    u8 m_pad082C[0x840 - 0x82C];
     s32 WhoIsInControlOfTheCamera;      // 0x840
     s32 m_WideScreenOn;                 // 0x844
     f32 m_fScreenReductionSpeed;        // 0x848
@@ -285,7 +286,8 @@ struct CCamera {
     f32 m_fPedZoomValueScript;          // 0x930
     f32 m_fPedZoomValueSmooth;          // 0x934
     f32 m_fPositionAlongSpline;         // 0x938
-    u8 m_pad093C[0x944 - 0x93C];
+    f32 SoundDistUpAsRead;              // 0x93C
+    f32 SoundDistUpAsReadOld;           // 0x940
     f32 m_fStartingFOVForInterPol;      // 0x944
     f32 m_fMouseAccelHorzntl;           // 0x948
     f32 m_fMouseAccelVertical;          // 0x94C
@@ -376,6 +378,8 @@ struct CCamera {
     void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
     void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
     void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
+    void TakeControl(CEntity* target, s16 mode, s16 typeOfSwitch, s32 controller) __asm__("FUN_0037dda0");
+    void TakeControlWithSpline(s16 typeOfSwitch) __asm__("FUN_0037df20");
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
     void CamShake(f32 strength, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");
