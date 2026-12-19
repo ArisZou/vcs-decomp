@@ -64,7 +64,9 @@ struct tHandlingData {
     f32 m_fSuspensionUpperLimit;    // 0x7C
     f32 m_fSuspensionLowerLimit;    // 0x80
     f32 m_fSuspensionBias;          // 0x84
-    u8 m_pad88[0x0C];               // 0x88..0x93
+    u8 m_pad88[0x04];               // 0x88..0x8B
+    f32 m_fSeatOffsetDistance;      // 0x8C
+    u8 m_pad90[0x04];               // 0x90..0x93
     u8 m_nFrontLights;              // 0x94
     u8 m_nRearLights;               // 0x95
     u8 m_pad96[0x02];               // 0x96..0x97
@@ -211,8 +213,17 @@ struct CDoor {
     }
 }; // 0x30 bytes (verified: loop stride 0x30 * 6 = 0x120)
 
+struct CAutoPilotPathNode {
+    s16 m_nAttachedNode;            // 0x00
+    s16 m_nLinkIndex;               // 0x02
+    s8 m_nDirection;                // 0x04
+    u8 m_pad05;                     // 0x05
+};
+
 struct CAutoPilot {
-    u8 m_pad00[0x38];               // 0x00..0x37 (0x180..0x1B7)
+    u8 m_pad00[0x20];               // 0x00..0x1F (0x180..0x19F)
+    CAutoPilotPathNode m_aPathNodeInfo[3]; // 0x20..0x31 (0x1A0..0x1B1)
+    u8 m_pad32[0x06];               // 0x32..0x37 (0x1B2..0x1B7)
     CVehicle* m_pTargetCar;         // 0x38 (0x1B8)
     u8 m_pad3C[0x04];               // 0x3C..0x3F (0x1BC..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)

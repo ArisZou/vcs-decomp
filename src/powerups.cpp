@@ -11,6 +11,7 @@
 #include "cAudioManager.h"
 #include "CPool.h"
 #include "CModelInfo.h"
+#include "CPathFind.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
 struct PowerUpDualString {
@@ -254,6 +255,10 @@ extern "C" {
     s32 FUN_00346898(CVehicle*, s32);
     void FUN_00154468(CVehicle*, s32);
     u8* FUN_0030b280(u8*, s32, s32);
+    CVectorPad FUN_00266bc0(CCarPathLink* link);
+    void FUN_00266cf0(CCarPathLink* link, s8* outX, s8* outY);
+    CVectorPad FUN_00309ae0(f32 seatPosMult, CVectorPad* out, CVehicle* veh, s32 component, CPed* pPed, s32 arg);
+    void FUN_003f1b80(CVehicle* bike, CVectorPad* out, CVectorPad* doorOffset, CVectorPad* doorPos);
     void FUN_0030c388(u8*, PowerUpCommand*);
     void FUN_0030be60(void*, void*, UnkPowerUpB418*, u8);
     bool FUN_0030bd98(void*, void*, UnkPowerUpB418*, UnkPowerUpB418*);
@@ -424,7 +429,81 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003087b8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" CVectorPad FUN_003095d8(CVehicle* pVehicle, s32 component, f32 seatPosMult, CPed* pPed) {
+    CObjectPlaceable placeable;
+    placeable.m_matrix = pVehicle->m_matrix;
+    placeable.m_pMatrix = NULL;
+    placeable.m_nFlags &= ~1ULL;
+
+    bool bBike = false;
+    if (FUN_0047eed8(pVehicle) == 6) {
+        bBike = true;
+    } else if (FUN_0047eed8(pVehicle) == 8) {
+        bBike = true;
+    } else if (FUN_0047eed8(pVehicle) == 9) {
+        bBike = true;
+    } else if (FUN_0047eed8(pVehicle) == 2) {
+        bBike = true;
+    }
+
+    CVectorPad result;
+    if (bBike) {
+        CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->m_nModelIndex);
+        CVectorPad doorPos = modelInfo->GetFrontSeatPosn();
+        if (pPed != NULL) {
+            FUN_00214ad0(pPed, &doorPos);
+        }
+        if (component == CAR_WINDSCREEN) {
+            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, 5, 0xC4);
+            CVectorPad localPos;
+            localPos.x = doorPos.x + pAnimOffset[0];
+            localPos.y = doorPos.y + pAnimOffset[1];
+            localPos.z = doorPos.z + pAnimOffset[2];
+            localPos.pad = pAnimOffset[3];
+            result = pVehicle->m_matrix * localPos;
+            result.pad = localPos.pad;
+        } else {
+            s32 animType = ((s32 (*)(CVehicle*))((void**)pVehicle->m_vtable)[0xC0 / 4])(pVehicle);
+            s32 animId;
+            if (animType == 5 && pPed != NULL && FUN_00219438(pPed) != NULL) {
+                CAnimBlendAssociation* pAssoc = FUN_00219438(pPed);
+                if (pAssoc->m_nAnimId == 0xC6) {
+                    animId = 0xC7;
+                } else {
+                    animId = FUN_00346898(pVehicle, 1);
+                }
+            } else {
+                animId = FUN_00346898(pVehicle, 1);
+            }
+
+            f32* pAnimOffset = (f32*)FUN_0030b280((u8*)D_004883A8, animType, animId);
+            CVectorPad doorOffset;
+            doorOffset.x = pAnimOffset[0];
+            doorOffset.y = pAnimOffset[1];
+            doorOffset.z = pAnimOffset[2];
+            doorOffset.pad = pAnimOffset[3];
+            doorOffset.x += seatPosMult * ((tHandlingData*)pVehicle->m_pHandlingData)->m_fSeatOffsetDistance;
+            if (component == CAR_DOOR_LR || component == CAR_DOOR_RR) {
+                doorPos = modelInfo->m_positions[5];
+            }
+            if (component == CAR_DOOR_LF || component == CAR_DOOR_LR) {
+                doorOffset.x = -doorOffset.x;
+            }
+            FUN_003f1b80(pVehicle, &result, &doorOffset, &doorPos);
+        }
+    } else {
+        CVectorPad localPos;
+        FUN_00309ae0(seatPosMult, &localPos, pVehicle, component, pPed, 0);
+        result = placeable.m_matrix * localPos;
+        result.pad = localPos.pad;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003095d8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00309ae0);
 
@@ -3355,7 +3434,138 @@ __asm__(".section .text\n\tnop\n\tnop\n");
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00312CD8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_00312ce0(CVehicle* pVehicle, s32 bSkipDirectionCheck) {
+    CPathFind* pPaths = D_00487490;
+    CAutoPilot& autoPilot = pVehicle->AutoPilot;
+    CAutoPilotPathNode& r2 = autoPilot.m_aPathNodeInfo[2];
+    CAutoPilotPathNode& r1 = autoPilot.m_aPathNodeInfo[1];
+    CAutoPilotPathNode& r0 = autoPilot.m_aPathNodeInfo[0];
+
+    // Record 2 (vehicle + 0x1AC): check the current path link.
+    {
+        CCarPathLink* pLink = &pPaths->m_carPathLinks[r2.m_nLinkIndex];
+        bool bConnected = false;
+        if ((pLink->m_attachedToNode & 0xC000) != 0) {
+            if ((pLink->m_flags & 0x40) == 0) {
+                if ((pLink->m_attachedToNode & 0x3FFF) == r2.m_nAttachedNode) {
+                    bConnected = true;
+                }
+            } else {
+                if ((pLink->m_attachedToNode & 0x3FFF) != r2.m_nAttachedNode) {
+                    bConnected = true;
+                }
+            }
+        }
+        if (bConnected) {
+            bool bAllowed = (bSkipDirectionCheck != 0) ||
+                ((pLink->m_attachedToNode & 0xC000) == 0x4000 && FUN_003132b0() != 0) ||
+                ((pLink->m_attachedToNode & 0xC000) == 0x8000 && FUN_00313318() != 0);
+            if (bAllowed) {
+                CVectorPad linkPos = FUN_00266bc0(pLink);
+                s8 nDirX;
+                s8 nDirY;
+                FUN_00266cf0(pLink, &nDirX, &nDirY);
+                f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
+                           (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
+                if (r2.m_nDirection == -1) {
+                    if (fDot > 0.0f && fDot < 8.0f) {
+                        return 1;
+                    }
+                } else {
+                    if (fDot < 0.0f && fDot > -8.0f) {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // Record 1 (vehicle + 0x1A6): check the next path link.
+    {
+        CCarPathLink* pLink = &pPaths->m_carPathLinks[r1.m_nLinkIndex];
+        bool bConnected = false;
+        if ((pLink->m_attachedToNode & 0xC000) != 0) {
+            if ((pLink->m_flags & 0x40) == 0) {
+                if ((pLink->m_attachedToNode & 0x3FFF) == r1.m_nAttachedNode) {
+                    bConnected = true;
+                }
+            } else {
+                if ((pLink->m_attachedToNode & 0x3FFF) != r1.m_nAttachedNode) {
+                    bConnected = true;
+                }
+            }
+        }
+        if (bConnected) {
+            bool bAllowed = (bSkipDirectionCheck != 0) ||
+                ((pLink->m_attachedToNode & 0xC000) == 0x4000 && FUN_003132b0() != 0) ||
+                ((pLink->m_attachedToNode & 0xC000) == 0x8000 && FUN_00313318() != 0);
+            if (bAllowed) {
+                s8 nDirX;
+                s8 nDirY;
+                FUN_00266cf0(pLink, &nDirX, &nDirY);
+                CVectorPad linkPos = FUN_00266bc0(pLink);
+                f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
+                           (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
+                if (r1.m_nDirection == -1) {
+                    if (fDot > 0.0f && fDot < 8.0f) {
+                        return 1;
+                    }
+                } else {
+                    if (fDot < 0.0f && fDot > -8.0f) {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+
+    if (pVehicle->m_nEntityStatus != STATUS_PHYSICS) {
+        return 0;
+    }
+
+    // Record 0 (vehicle + 0x1A0): check the previous path link.
+    {
+        CCarPathLink* pLink = &pPaths->m_carPathLinks[r0.m_nLinkIndex];
+        if ((pLink->m_attachedToNode & 0xC000) == 0) {
+            return 0;
+        }
+        if ((pLink->m_flags & 0x40) == 0) {
+            if ((pLink->m_attachedToNode & 0x3FFF) != r0.m_nAttachedNode) {
+                return 0;
+            }
+        } else {
+            if ((pLink->m_attachedToNode & 0x3FFF) == r0.m_nAttachedNode) {
+                return 0;
+            }
+        }
+        bool bAllowed = (bSkipDirectionCheck != 0) ||
+            ((pLink->m_attachedToNode & 0xC000) == 0x4000 && FUN_003132b0() != 0) ||
+            ((pLink->m_attachedToNode & 0xC000) == 0x8000 && FUN_00313318() != 0);
+        if (bAllowed) {
+            s8 nDirX;
+            s8 nDirY;
+            FUN_00266cf0(pLink, &nDirX, &nDirY);
+            CVectorPad linkPos = FUN_00266bc0(pLink);
+            f32 fDot = (pVehicle->m_matrix.pos.x - linkPos.x) * 0.01f * (f32)nDirX +
+                       (pVehicle->m_matrix.pos.y - linkPos.y) * 0.01f * (f32)nDirY;
+            if (r0.m_nDirection == -1) {
+                if (fDot > 0.0f && fDot < 6.0f) {
+                    return 1;
+                }
+            } else {
+                if (fDot < 0.0f && fDot > -6.0f) {
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312ce0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
