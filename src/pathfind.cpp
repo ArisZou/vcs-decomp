@@ -11,14 +11,19 @@ extern "C" {
 extern s32 D_00489F7C;
 extern u32 D_004CD124;
 extern u8 D_00487498[];
-extern u8 D_00478B30;
+extern u8 D_00478B30 __asm__("FUN_00478b30");
 extern u8 D_006F44D0;
 extern u8 D_006F4F70;
 u8 FUN_00266b70(CCarPathLink* link);
 void FUN_00268750(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* outRect);
 s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
 s32 FUN_00269228(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath);
-s32 FUN_00267e98(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2);
+s32 FindSegmentCircleIntersection(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2) __asm__("FUN_00267e98");
+CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) __asm__("FUN_00266bc0");
+void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) __asm__("FUN_00266cf0");
+void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos, s32 startNodeId, CVectorPad* targetPos, CPathNode** outNodes, s16* pNumNodes, s16 maxNumNodes, void* vehicle, f32* pDist, s32 targetNodeId, s32 extra) __asm__("FUN_00266e80");
+void FindNextNodeWandering(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode** lastNode, CPathNode** nextNode, u8 curDir, u8* nextDir, s32 extra) __asm__("FUN_00267308");
+s32 GenerateCarCreationCoors(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f32 angleLimit, CPathFind* paths, s32 forward, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, s32 ignoreDisabled) __asm__("FUN_00267928");
 void FUN_0026a2b0(CPathFind* paths, CCarPathLink* link, u16* outIdx, CPathLinkInfo* info);
 void FUN_0026ab80(CPathFind* paths, s32 nodeIdx, u32 disable);
 void FUN_0026ae20(CPathFind* paths, s32 nodeIdx);
@@ -50,7 +55,7 @@ u8 FUN_00266b70(CCarPathLink* link) {
 }
 
 #ifdef NON_MATCHING
-CVectorPad FUN_00266bc0(CCarPathLink* link) {
+CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) {
     CPathLinkInfo info;
     u16 buf[8];
     FUN_0026a2b0(D_00487490, link, buf, &info);
@@ -68,7 +73,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266bc0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00266cf0(CCarPathLink* link, s8* outX, s8* outY) {
+void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) {
     CPathLinkInfo info;
     u16 buf[8];
     FUN_0026a2b0(D_00487490, link, buf, &info);
@@ -88,7 +93,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00266cf0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00266e80(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos, s32 startNodeId, CVectorPad* targetPos, CPathNode** outNodes, s16* pNumNodes, s16 maxNumNodes, void* vehicle, f32* pDist, s32 targetNodeId, s32 extra) {
+void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos, s32 startNodeId, CVectorPad* targetPos, CPathNode** outNodes, s16* pNumNodes, s16 maxNumNodes, void* vehicle, f32* pDist, s32 targetNodeId, s32 extra) {
     u8 buf[0x10000];
     struct {
         s32 pad0;
@@ -135,7 +140,13 @@ void FUN_00266e80(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos
     FUN_002615b0(&searchState, targetNodeId & 0xFFFF, startNodeId & 0xFFFF, pathIds, 300);
     FUN_00403798(ctx2, buf, 0x1000);
     FUN_0042db40(&tmpPos);
-    *(u32*)((u8*)&tmpPos + 4) = (*(u32*)((u8*)&tmpPos + 4) & 0xFFFFFFFE) | (extra & 1);
+    union {
+        f32 f;
+        u32 u;
+    } packedY;
+    packedY.f = tmpPos.y;
+    packedY.u = (packedY.u & 0xFFFFFFFEu) | (u32)(extra & 1);
+    tmpPos.y = packedY.f;
     FUN_0011c9e0(ctx1, ctx2, &tmpPos);
     FUN_0011ca80(ctx1, &searchState);
     while (FUN_0011cc78(ctx1, &searchState) == 0) {}
@@ -181,7 +192,7 @@ void FUN_00267208(CPathFind* paths, CVectorPad* pos, CPathNode** nodes, s16* pNu
 }
 
 #ifdef NON_MATCHING
-void FUN_00267308(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode** lastNode, CPathNode** nextNode, u8 curDir, u8* nextDir, s32 extra) {
+void FindNextNodeWandering(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode** lastNode, CPathNode** nextNode, u8 curDir, u8* nextDir, s32 extra) {
     CPathNode* cur = NULL;
     if (lastNode != NULL && *lastNode != NULL) {
         cur = *lastNode;
@@ -288,7 +299,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00267308);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00267928(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f32 angleLimit, CPathFind* paths, s32 forward, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, s32 ignoreDisabled) {
+s32 GenerateCarCreationCoors(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f32 angleLimit, CPathFind* paths, s32 forward, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, s32 ignoreDisabled) {
     if (paths->m_numCarPathNodes == 0) {
         return 0;
     }
@@ -383,7 +394,7 @@ static inline CVectorPad VecSub(const f32* a, const f32* b) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00267e98(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2) {
+s32 FindSegmentCircleIntersection(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2) {
     CVectorPad diff = VecSub(p2, p1);
     f32 len = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     if (len == 0.0f) {
@@ -473,7 +484,7 @@ s32 FUN_00268048(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffS
             p2.y = node2->GetY();
             p2.z = node2->GetZ();
             f32 t1, t2;
-            if (FUN_00267e98(maxDist, (f32*)&p1, (f32*)&p2, (f32*)pos, &t1, &t2)) {
+            if (FindSegmentCircleIntersection(maxDist, (f32*)&p1, (f32*)&p2, (f32*)pos, &t1, &t2)) {
                 u32 sr1 = D_00487498[(D_00487490->m_pathNodes[node1Idx].m_flags >> 12) & 3];
                 u32 sr2 = D_00487498[(D_00487490->m_pathNodes[node2Idx].m_flags >> 12) & 3];
                 u32 spawnRate = sr1 < sr2 ? sr2 : sr1;
