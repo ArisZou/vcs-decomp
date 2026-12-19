@@ -7,6 +7,8 @@
 #include "CModelInfo.h"
 #include "CBoat.h"
 #include "CPed.h"
+#include "CWorld.h"
+#include "CCollision.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -222,9 +224,8 @@ extern "C" {
     void FUN_002fd668(void);
     void FUN_0018f8f8(void*);
     void FUN_0018fa50(void*, s32);
-    s32 FUN_0018fc88(void*, void*, s32, s32, s32, s32, s32, s32);
-    s32 FUN_001921a0(f32, void*, void*, void*, s32, s32, s32, s32, s32);
-    s32 FUN_00197908(f32, void*, void*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
+                     s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     RwObject* FUN_0019b298(void*);
     void FUN_0019c1e8(void);
     void FUN_001b4688(void*);
@@ -287,7 +288,7 @@ extern "C" {
     void FUN_002fc2e8(s32, void*, s32);
     void FUN_00300818(void*, void*, s16, s32);
     void FUN_003021c0(void*);
-    void FUN_00303800(void*, void*, s32, s32);
+    void FUN_00303800(CVectorPad* out, CBoat* boat, s32 component, s32 unk);
     void FUN_00307550(void*, void*);
     s32 FUN_0030c984(f32);
     u32 FUN_00346898(void*, s32);
@@ -476,7 +477,7 @@ extern "C" {
     void FUN_001a4548(CBoat* boat, CPed* ped, s32 door);
     void FUN_001a4b20(void* boat);
     void FUN_001a4c50(CBoat* boat);
-    s32 FUN_001a5068(void* boat, s32 door, f32* offset);
+    s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset);
     void FUN_001a5648(f32 damage, void* boat);
     void FUN_001a6258(f32* col);
     void FUN_001a6310(void);
@@ -2233,7 +2234,90 @@ void FUN_001a4c50(CBoat* boat) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4c50);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::IsRoomForPedToLeaveCar)
+s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset) {
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    colPoint.m_vecPosition.x = 0.0f;
+    colPoint.m_vecPosition.y = 0.0f;
+    colPoint.m_vecPosition.z = 0.0f;
+
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(boat->m_nModelIndex);
+    CVectorPad seatPos;
+    if (door == 9 || door == 11) {
+        seatPos = mi->m_positions[5];
+    } else {
+        seatPos = mi->GetFrontSeatPosn();
+    }
+    if ((u32)(door - 10) < 2) {
+        seatPos.x = -seatPos.x;
+    }
+    seatPos = boat->m_matrix * seatPos;
+
+    CVectorPad doorPos;
+    FUN_00303800(&doorPos, boat, door, 0);
+    if (offset != NULL) {
+        CVectorPad off = *offset;
+        if ((u32)(door - 8) < 2) {
+            off.x = -off.x;
+        }
+        CVectorPad rotated = Multiply3x3(boat->m_matrix, off);
+        doorPos.x += rotated.x;
+        doorPos.y += rotated.y;
+        doorPos.z += rotated.z;
+    }
+    if (boat->m_matrix.at.z < 0.0f) {
+        seatPos.z += 0.5f;
+        doorPos.z += 0.5f;
+    }
+
+    CVectorPad diff;
+    diff.x = doorPos.x - seatPos.x;
+    diff.y = doorPos.y - seatPos.y;
+    diff.z = doorPos.z - seatPos.z;
+
+    doorPos.z += 0.5f;
+    f32 length = sqrtf_ps2(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
+    f32 scale = (length + 0.6f) / length;
+    CVectorPad pedPos;
+    pedPos.x = seatPos.x + diff.x * scale;
+    pedPos.y = seatPos.y + diff.y * scale;
+    pedPos.z = seatPos.z + diff.z * scale;
+
+    if (CWorld::GetIsLineOfSightClear(&seatPos, &pedPos, 1, 0, 0, 1, 0, 0, 0, 1) == 0) {
+        return 0;
+    }
+    if (FUN_00197908(0.6f, &doorPos, boat, 1, 1, 0, 1, 0, 0, 0, 1) != 0) {
+        return 0;
+    }
+
+    s32 hitRoof = CWorld::ProcessVerticalLine(1000.0f, &doorPos, &colPoint, &hitEntity,
+                                              1, 0, 0, 1, 0, 0, NULL, 1);
+    f32 roofZ = colPoint.m_vecPosition.z;
+    if (hitRoof != 0 && doorPos.z < roofZ && roofZ < doorPos.z + 0.6f) {
+        return 0;
+    }
+
+    f32 groundZ = 0.0f;
+    if (!boat->m_bIsInWater) {
+        if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
+                                        1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
+            return 0;
+        }
+        groundZ = colPoint.m_vecPosition.z;
+    } else {
+        FUN_0026ee50(doorPos.x, doorPos.y, doorPos.z, &groundZ, 0);
+    }
+
+    if (roofZ != 0.0f && roofZ < groundZ) {
+        return 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5648);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A5FDC);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6250);
@@ -2246,7 +2330,119 @@ void FUN_001a6258(f32* col) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (SetLightsWithTimeOfDayColour)
+void FUN_001a6310(void) {
+    if (D_004864D0 != NULL) {
+        if (D_0048653C == 0) {
+            D_004E5BB8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed * D_004878A0;
+            D_004E5BB8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen * D_004878A0;
+            D_004E5BB8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue * D_004878A0;
+        } else {
+            D_004E5BB8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Bl * D_004878A0;
+            D_004E5BB8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Bl * D_004878A0;
+            D_004E5BB8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Bl * D_004878A0;
+        }
+        if (D_0048653C == 0) {
+            D_004E5BC8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Obj * D_004878A0;
+            D_004E5BC8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Obj * D_004878A0;
+            D_004E5BC8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Obj * D_004878A0;
+        } else {
+            D_004E5BC8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Obj_Bl * D_004878A0;
+            D_004E5BC8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Obj_Bl * D_004878A0;
+            D_004E5BC8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Obj_Bl * D_004878A0;
+        }
+        if (D_004CD2E0 != 0 && FUN_0040d478() == 0) {
+            D_004E5BC8.red = 1.0f;
+            D_004E5BC8.green = 1.0f;
+            D_004E5BC8.blue = 1.0f;
+            D_004E5BB8.red = 1.0f;
+            D_004E5BB8.green = 1.0f;
+            D_004E5BB8.blue = 1.0f;
+        }
+        FUN_001a6258(&D_004E5BB8.red);
+        *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
+    }
+    if (D_004864D4 != NULL) {
+        D_004E5BD8.red = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalRed * D_004878A0;
+        D_004E5BD8.green = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalGreen * D_004878A0;
+        D_004E5BD8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalBlue * D_004878A0;
+        *(RwRGBAReal*)(D_004864D4 + 0x18) = D_004E5BD8;
+
+        CVectorPad zAxis(0.0f, 0.0f, 1.0f);
+        CVectorPad tangent = CrossProduct(
+            zAxis,
+            ((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue]);
+        tangent.Normalise();
+        CVectorPad right = CrossProduct(
+            tangent,
+            ((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue]);
+        CMatrix mat;
+        mat.at.x = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].x;
+        mat.at.y = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].y;
+        mat.at.z = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].z;
+        mat.right.x = right.x;
+        mat.right.y = right.y;
+        mat.right.z = right.z;
+        mat.up.x = tangent.x;
+        mat.up.y = tangent.y;
+        mat.up.z = tangent.z;
+        FUN_001b48d8(*(void**)(D_004864D4 + 4), &mat, 0);
+    }
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    u32 brightness = FUN_002af108(D_0048F3D0);
+    if (brightness > 0x100) {
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        u32 b1 = FUN_002af108(D_0048F3D0);
+        f32 factor2 = (f32)b1 * 0.00390625f - 1.0f;
+        factor2 = (factor2 + factor2) * 0.6f + 1.0f;
+
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        u32 b2 = FUN_002af108(D_0048F3D0);
+        f32 factor3 = (f32)b2 * 0.00390625f - 1.0f;
+        factor3 = factor3 * 1.8f + 1.0f;
+
+        f32 v;
+        v = D_004E5BC8.red * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BC8.red = v;
+        v = D_004E5BC8.green * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BC8.green = v;
+        v = D_004E5BC8.blue * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BC8.blue = v;
+
+        v = D_004E5BB8.red * factor3;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BB8.red = v;
+        v = D_004E5BB8.green * factor3;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BB8.green = v;
+        v = D_004E5BB8.blue * factor3;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BB8.blue = v;
+
+        v = D_004E5BB8.red * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BD8.red = v;
+        v = D_004E5BB8.green * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BD8.green = v;
+        v = D_004E5BB8.blue * factor2;
+        if (v > 1.0f) v = 1.0f;
+        D_004E5BD8.blue = v;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
+#endif
 #ifdef NON_MATCHING
 void FUN_001a6920(void) {
     RwRGBAReal col;
