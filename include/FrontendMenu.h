@@ -23,6 +23,12 @@ public:
     };
 };
 
+struct CFrontendPage {
+    const char* m_szName;    // 0x00
+    u8 m_pad04[0x40];        // 0x04..0x43
+    s32 m_nLayout;           // 0x44
+};
+
 struct CMenuManager {
     void* m_masterPage;      // 0x00
     void** m_pagesBegin;     // 0x04
