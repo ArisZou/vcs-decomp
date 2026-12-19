@@ -231,6 +231,20 @@ struct WorldModelEntry {
     u32 m_unk08;                    // 0x08
 }; // 0x0C
 
+struct WorldSectorModelData {
+    u8 m_pad00[4];                  // 0x00
+    u32 m_flags;                    // 0x04
+    u8 m_pad08[4];                  // 0x08
+    u32 m_flags2;                   // 0x0C
+};
+
+struct GsTagPacket {
+    u32 m_tag;                      // 0x00
+    u32 m_data0;                    // 0x04
+    u32 m_data1;                    // 0x08
+    u32 m_data2;                    // 0x0C
+}; // 0x10
+
 struct WorldHeader {
     WorldModelEntry* m_pEntries;    // 0x00
 };
@@ -477,8 +491,15 @@ extern "C" {
     void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
     void WorldSectors_UpdateCellOffset(WorldSectors* ws) __asm__("FUN_0023e328");
     void WorldSectors_Draw(void* p, s32 pass) __asm__("FUN_0023e748");
+    void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
+                                        u32 alpha, CVector4* pos, s32 prevMode)
+        __asm__("func_002404C8");
+    void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
+                                            f32 drawHeight, WorldSectorModelData* model,
+                                            s32* curState, s32* outFlag, s32* outClose)
+        __asm__("FUN_002407b8");
+    s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) __asm__("FUN_002409c8");
     f32 FUN_00471e20(u16);
-    s32 FUN_002409c8(void*, void*, s32);
     void FUN_002f7908(void);
     void FUN_002f55b0(void*);
     s32 FUN_002f7528(void*, s32);
@@ -2915,23 +2936,26 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e748);
 // Logic-verified against SLUS_215.90 (tail fragment of FUN_0023e748).
 // Processes one overlay entry and performs the final draw-state cleanup
 // when the entry cursor reaches the end of the list.
-extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 prevMode) {
-    u8* base = (u8*)p;
+// Processes one overlay entry and performs the final draw-state cleanup
+// when the entry cursor reaches the end of the list.
+void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
+                                    u32 alpha, CVector4* pos, s32 prevMode) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
 
     if (prevMode == 6) {
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 6);
-        *(u32*)(base + 0x5cc) = 0;
+        ws->m_drawState = 0;
         FUN_0023e4c0();
-        *(u32*)(base + 0x5c8) = 0;
-        FUN_0023e4c8(*(f32*)(base + 0x5c8));
+        ws->m_drawLevel = 0.0f;
+        FUN_0023e4c8(ws->m_drawLevel);
         FUN_0023e3a0(0);
     } else if (prevMode == 7) {
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
     }
 
-    u8 mode = entry[8] >> 4;
+    u8 mode = entry->m_fields.m_rangeTime >> 4;
     WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
 
     bool commonDraw = true;
@@ -2939,7 +2963,7 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
     switch (mode) {
     case 0:
         FUN_0023e4c0();
-        *(u32*)(base + 0x5cc) = 1;
+        ws->m_drawState = 1;
         drawLevel = -4.0f;
         break;
     case 1:
@@ -2950,19 +2974,19 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
         break;
     case 5:
         FUN_0023e3a0(1);
-        *(f32*)(base + 0x5c8) = 2.0f;
+        ws->m_drawLevel = 2.0f;
         FUN_0023e4c8(2.0f);
-        *(u32*)(base + 0x5cc) = 1;
+        ws->m_drawState = 1;
         FUN_0023e4c0();
         commonDraw = false;
         break;
     case 6:
-        *(u32*)(base + 0x5cc) = 1;
+        ws->m_drawState = 1;
         FUN_0023e4c0();
         WorldSectors_SetTestRegister(7, 0x10, 0xff, 0);
         FUN_00175198(8, 5);
         FUN_00175198(9, 2);
-        *(f32*)(base + 0x5c8) = 2.0f;
+        ws->m_drawLevel = 2.0f;
         FUN_0023e4c8(2.0f);
         FUN_0023e3a0(1);
         commonDraw = false;
@@ -2973,27 +2997,27 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
     }
 
     if (commonDraw) {
-        *(f32*)(base + 0x5c8) = drawLevel;
+        ws->m_drawLevel = drawLevel;
         FUN_0023e4c8(drawLevel);
     }
     if (mode == 7) {
         WorldSectors_SetTestRegister(7, alpha, 0xff, 1);
     }
 
-    if (entry[0xb] == 0) {
-        FUN_00240ed8(p, *(void**)(entry + 4));
+    if (entry->m_fields.m_kind == 0) {
+        FUN_00240ed8(p, entry->m_pSource);
     } else {
-        FUN_00241a88(p, (u8*)*(void**)(entry + 4));
+        FUN_00241a88(p, static_cast<u8*>(entry->m_pSource));
     }
 
-    u8* next = entry + 0xc;
-    if (next != *(u8**)(base + 0x32b8)) {
+    WorldSectorOverlayPacket* next = entry + 1;
+    if (next != static_cast<WorldSectorOverlayPacket*>(ws->m_pOverlayWrite)) {
         return;
     }
 
     WorldSectors_SetTestRegister(6, 0x10, 0xff, 0);
     FUN_0023e3a0(0);
-    *(u32*)(base + 0x5c8) = 0;
+    ws->m_drawLevel = 0.0f;
     FUN_0023e4c8(0.0f);
     FUN_0018ed28(pos);
     D_006FE980.x = pos->x;
@@ -3001,16 +3025,16 @@ extern "C" void func_002404C8(void* p, u8* entry, u32 alpha, CVector4* pos, s32 
     D_006FE980.z = pos->z;
     D_006FE980.pad = pos->pad;
     if (D_00487024 == 0) {
-        u8* r = (u8*)FUN_00265880();
-        FUN_001cece8(*(void**)(r + 8), 0xff, 0xff, 0xff, 0, 0);
+        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        FUN_001cece8(render->m_pRenderState, 0xff, 0xff, 0xff, 0, 0);
     } else {
-        u8* r = (u8*)FUN_00265880();
-        FUN_001cece8(*(void**)(r + 8), 0x80, 0x80, 0x80, 0, 0);
+        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        FUN_001cece8(render->m_pRenderState, 0x80, 0x80, 0x80, 0, 0);
     }
-    u8* r = (u8*)FUN_00265880();
-    FUN_001cedf8(*(void**)(r + 8), 0xff);
-    r = (u8*)FUN_00265880();
-    FUN_001ced88(*(void**)(r + 8), 0, 0, 0);
+    WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001cedf8(render->m_pRenderState, 0xff);
+    render = static_cast<WsRenderManager*>(FUN_00265880());
+    FUN_001ced88(render->m_pRenderState, 0, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_002404C8);
@@ -3018,9 +3042,11 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_002404C8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void FUN_002407b8(f32 width, f32 height, f32 drawWidth, f32 drawHeight,
-                             void* model, s32* curState, s32* outFlag, s32* outClose) {
-    u32 flags = *(u32*)((u8*)model + 4);
+// Updates the sector-quad state for a model whose flags select an offset quad.
+void WorldSectors_UpdateSectorQuadState(f32 width, f32 height, f32 drawWidth,
+                                        f32 drawHeight, WorldSectorModelData* model,
+                                        s32* curState, s32* outFlag, s32* outClose) {
+    u32 flags = model->m_flags;
     s32 newState = ((flags & 0x0c000000u) != 0 || ((flags >> 22) & 0xc) != 0) ? 1 : 0;
     s32 oldState = *curState;
     if (newState == oldState) {
@@ -3037,13 +3063,13 @@ extern "C" void FUN_002407b8(f32 width, f32 height, f32 drawWidth, f32 drawHeigh
         if (horizontal == 1) {
             offsetX = width;
         } else if (horizontal == 2) {
-            offsetX = (f32)(s32)(width + width) * 0.25f;
+            offsetX = static_cast<f32>(static_cast<s32>(width + width)) * 0.25f;
         }
         f32 offsetY = 0.0f;
         if (vertical == 1) {
             offsetY = height;
         } else if (vertical == 2) {
-            offsetY = (f32)(s32)(height + height) * 0.25f;
+            offsetY = static_cast<f32>(static_cast<s32>(height + height)) * 0.25f;
         }
 
         if (horizontal == 3 || vertical == 3) {
@@ -3057,17 +3083,19 @@ extern "C" void FUN_002407b8(f32 width, f32 height, f32 drawWidth, f32 drawHeigh
             FUN_00403820(matrix, 2);
         }
 
-        s32 level = (s32)(gTimeCycle->m_fCurrentSpriteBrightness * 255.0f);
+        s32 level = static_cast<s32>(gTimeCycle->m_fCurrentSpriteBrightness * 255.0f);
         u32 color = 0;
         if (level >= 0) {
-            color = (u32)level;
+            color = static_cast<u32>(level);
             if (level > 0xff) {
                 color = 0xff;
             }
         }
-        u8* render = (u8*)FUN_00265880();
+        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
         color &= 0xff;
-        FUN_001cece8(*(void**)(render + 8), (s32)color, (s32)color, (s32)color, 1, 1);
+        FUN_001cece8(render->m_pRenderState,
+                     static_cast<s32>(color), static_cast<s32>(color), static_cast<s32>(color),
+                     1, 1);
         *outClose = 1;
         *curState = newState;
     }
@@ -3078,17 +3106,19 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002407b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
-    GsBuffer00520F90* gs = (GsBuffer00520F90*)D_00520F90;
+// Draws one sector, caching per-model material setup blocks and restoring
+// the ambient colour when a quad state was opened.
+s32 WorldSectors_DrawSector(void* p, void* sectorPtr, s32 pass) {
+    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
     s32 space = FUN_00476770(gs);
-    if ((u32)(0xe6670 - (u32)space) <= 0x12bffU) {
+    if (static_cast<u32>(0xe6670 - static_cast<u32>(space)) <= 0x12bffU) {
         return 1;
     }
 
-    WorldSectors* ws = (WorldSectors*)p;
-    SectorHeader* sector = (SectorHeader*)sectorPtr;
-    SectorDrawEntry* entry = (SectorDrawEntry*)((u8*)sectorPtr + 4);
-    u8* extraData = (u8*)entry + sector->m_extraOffset;
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
+    SectorHeader* sector = static_cast<SectorHeader*>(sectorPtr);
+    SectorDrawEntry* entry = reinterpret_cast<SectorDrawEntry*>(sector + 1);
+    u8* extraData = reinterpret_cast<u8*>(entry) + sector->m_extraOffset;
     SectorDrawEntry* end = entry + sector->m_nEntries;
 
     s32 state = -1;
@@ -3099,12 +3129,12 @@ extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
         if (pass != 0) {
             CVector4 box[2];
             const f32 kScale = 0.000030517578125f; // 1/32768
-            box[0].x = (f32)entry->m_minX;
-            box[0].y = (f32)entry->m_minY;
-            box[0].z = (f32)entry->m_minZ;
-            box[1].x = (f32)entry->m_maxX;
-            box[1].y = (f32)entry->m_maxY;
-            box[1].z = (f32)entry->m_maxZ;
+            box[0].x = static_cast<f32>(entry->m_minX);
+            box[0].y = static_cast<f32>(entry->m_minY);
+            box[0].z = static_cast<f32>(entry->m_minZ);
+            box[1].x = static_cast<f32>(entry->m_maxX);
+            box[1].y = static_cast<f32>(entry->m_maxY);
+            box[1].z = static_cast<f32>(entry->m_maxZ);
             FUN_0039cda0(kScale, &box[0]);
             FUN_0039cda0(kScale, &box[1]);
             box[0].pad = 1.0f;
@@ -3121,9 +3151,10 @@ extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
         if (entry->m_modelIndex == 0xffff) {
             FUN_00408f30(1.0f, NULL);
         } else {
-            WorldHeader* world = (WorldHeader*)ws->m_pWorld;
+            WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             WorldModelEntry* modelEntry = &world->m_pEntries[entry->m_modelIndex];
-            u8* model = modelEntry->m_pModel;
+            WorldSectorModelData* model =
+                reinterpret_cast<WorldSectorModelData*>(modelEntry->m_pModel);
             if (model == NULL) {
                 FUN_00408f30(1.0f, NULL);
             } else {
@@ -3132,54 +3163,59 @@ extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
                     FUN_002f7388(0x80);
                     FUN_002f7348();
                     FUN_00317ce8(&D_006EDCA0);
-                    u32 modelFlags = *(u32*)(model + 0xc);
+                    u32 modelFlags = model->m_flags2;
                     FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
                     f32 w = FUN_00471e20(entry->m_width);
                     f32 h = FUN_00471e20(entry->m_height);
-                    if ((*(u32*)(model + 4) & 0x0f000000) == 0) {
+                    if ((model->m_flags & 0x0f000000) == 0) {
                         WorldSectors_DrawSectorQuad(w + w, h + h);
                     } else {
-                        FUN_002407b8(ws->m_width, ws->m_height, w + w, h + h,
-                                     model, &state, &flag, &close);
+                        WorldSectors_UpdateSectorQuadState(ws->m_width, ws->m_height,
+                                                           w + w, h + h, model,
+                                                           &state, &flag, &close);
                     }
                     u32 before = gs->unk18;
                     FUN_00408f30(1.0f, model);
                     FUN_002f7b30();
                     u32 after = gs->unk18;
                     u32 allocSize = (after - before) + 0x10;
-                    if ((u32)D_00487010 < allocSize &&
+                    if (static_cast<u32>(D_00487010) < allocSize &&
                         allocSize < FUN_002bbb00(D_006F3DB8)) {
-                        *(u32*)(after + 0) = 0x60000000;
-                        *(u32*)(after + 4) = 0;
-                        *(u32*)(after + 8) = 0;
-                        *(u32*)(after + 0xc) = 0;
-                        void* block = FUN_002bc730(D_006F3DB8, (s32)allocSize);
+                        GsTagPacket* endTag = reinterpret_cast<GsTagPacket*>(after);
+                        endTag->m_tag = 0x60000000;
+                        endTag->m_data0 = 0;
+                        endTag->m_data1 = 0;
+                        endTag->m_data2 = 0;
+                        void* block = FUN_002bc730(D_006F3DB8, static_cast<s32>(allocSize));
                         modelEntry->m_pCachedBlock = block;
                         void* heap = FUN_002bb658();
                         s32 used = FUN_002bb8f0(heap, block);
                         ws->m_cachedBytes += used;
-                        FUN_0045ce10(block, (void*)before, (s32)allocSize);
+                        FUN_0045ce10(block, reinterpret_cast<void*>(before),
+                                     static_cast<s32>(allocSize));
                     }
                 } else {
                     FUN_00317ce8(&D_006EDCA0);
-                    u32 modelFlags = *(u32*)(model + 0xc);
+                    u32 modelFlags = model->m_flags2;
                     FUN_00317e20(&D_006EDCA0, (modelFlags >> 18) & 1, (modelFlags >> 19) & 1);
                     f32 w = FUN_00471e20(entry->m_width);
                     f32 h = FUN_00471e20(entry->m_height);
-                    if ((*(u32*)(model + 4) & 0x0f000000) == 0) {
+                    if ((model->m_flags & 0x0f000000) == 0) {
                         WorldSectors_DrawSectorQuad(w + w, h + h);
                     } else {
-                        FUN_002407b8(ws->m_width, ws->m_height, w + w, h + h,
-                                     model, &state, &flag, &close);
+                        WorldSectors_UpdateSectorQuadState(ws->m_width, ws->m_height,
+                                                           w + w, h + h, model,
+                                                           &state, &flag, &close);
                     }
                     u32 pkt = gs->unk18;
-                    *(u32*)(pkt + 0) = 0x50000000;
-                    *(u32*)(pkt + 4) = (u32)modelEntry->m_pCachedBlock;
-                    *(u32*)(pkt + 8) = 0;
-                    *(u32*)(pkt + 0xc) = 0;
+                    GsTagPacket* refTag = reinterpret_cast<GsTagPacket*>(pkt);
+                    refTag->m_tag = 0x50000000;
+                    refTag->m_data0 = reinterpret_cast<u32>(modelEntry->m_pCachedBlock);
+                    refTag->m_data1 = 0;
+                    refTag->m_data2 = 0;
                     gs->unk18 = pkt + 0x10;
                     FUN_002f73c0(0x80);
-                    FUN_0047a850(0, (*(u32*)(model + 0xc) >> 20) & 0xf);
+                    FUN_0047a850(0, (model->m_flags2 >> 20) & 0xf);
                 }
             }
         }
@@ -3208,8 +3244,9 @@ extern "C" s32 FUN_002409c8(void* p, void* sectorPtr, s32 pass) {
         u32 r = color & 0xff;
         u32 g = (color >> 8) & 0xff;
         u32 b = (color >> 16) & 0xff;
-        u8* render = (u8*)FUN_00265880();
-        FUN_001cece8(*(void**)(render + 8), (s32)b, (s32)g, (s32)r, 1, 1);
+        WsRenderManager* render = static_cast<WsRenderManager*>(FUN_00265880());
+        FUN_001cece8(render->m_pRenderState,
+                     static_cast<s32>(b), static_cast<s32>(g), static_cast<s32>(r), 1, 1);
     }
     return (flag != 0 || close != 0) ? 1 : 0;
 }
@@ -3260,11 +3297,11 @@ extern "C" void FUN_00240ed8(void* p, void* sectorPtr) {
         return;
     }
     if (visible == 2) {
-        FUN_002409c8(p, (void*)modelPtr, 1);
+        WorldSectors_DrawSector(p, (void*)modelPtr, 1);
         return;
     }
     if (D_00487484 < 60.0f) {
-        FUN_002409c8(p, (void*)modelPtr, 0);
+        WorldSectors_DrawSector(p, (void*)modelPtr, 0);
         return;
     }
 
@@ -3276,7 +3313,7 @@ extern "C" void FUN_00240ed8(void* p, void* sectorPtr) {
         FUN_002f7348();
 
         u32 before = gs->unk18;
-        s32 drawn = FUN_002409c8(p, (void*)modelPtr, 0);
+        s32 drawn = WorldSectors_DrawSector(p, (void*)modelPtr, 0);
         u32 after = gs->unk18;
         cached = (u32)drawn ^ 1;
         if (cached != 0) {
@@ -3310,7 +3347,7 @@ extern "C" void FUN_00240ed8(void* p, void* sectorPtr) {
     if (cached != 0) {
         FUN_002f7d58(*(void**)(entry + 4));
     } else {
-        FUN_002409c8(p, (void*)modelPtr, 0);
+        WorldSectors_DrawSector(p, (void*)modelPtr, 0);
     }
 
     FUN_00317ce8(&D_006EDCA0);
