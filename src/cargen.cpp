@@ -11,6 +11,8 @@
 #include "CPed.h"
 #include "CPool.h"
 #include "CHud.h"
+#include "CWeapon.h"
+#include "CWorld.h"
 
 enum {
     ANIM_STD_VAN_OPEN_DOOR_REAR_LHS = 0xAE,
@@ -19,6 +21,7 @@ enum {
 
 extern "C" {
     extern u32 D_004CD104;
+    extern f32 D_004CD110;
     extern s32 D_004CD618;
     extern u8 D_004CD61C;
     extern u8 D_004CD61D;
@@ -30,6 +33,7 @@ extern "C" {
     extern s32 D_004CD320;
     extern s32 D_0050DEF8[];
     extern f32 D_0050DEFC;
+    extern CVectorPad D_0051F700;
     extern u8 D_0050CB10[];
     extern void* D_00487A98;
     extern s16 D_004883AC;
@@ -61,6 +65,14 @@ extern "C" {
     extern u8* D_0048A040;
 
     void FUN_00254b90(CRunningScript* script, u32* pIp, s16 count, s32* params);
+    CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
+    void FUN_002c3e48(CWeapon* weap, CVehicle* ent, CVectorPad* pos, void* veh, void* p1, void* p2);
+    void FUN_002c5ab0(f32 scale, CVehicle* ent, CVectorPad* pos, CVector* dir);
+    CRect* FUN_002bf1a8(CRect* r);
+    CRect* FUN_002bf1d8(CRect* r, f32 left, f32 bottom, f32 right, f32 top);
+    void FUN_0025b6c8(CRunningScript* script, const CVectorPad* pt, s32* out0, s32* out1, s32* out2, s32* out3);
+    f32 FUN_0044a548(f32 x);
+    f32 FUN_0044a648(f32 y, f32 x);
     void FUN_00347c28(CEntity* entity);
     void FUN_0018fa50(CEntity* entity, s32 flag);
     void FUN_0018f8f8(CEntity* entity);
@@ -1561,8 +1573,30 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d61e0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d6260(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if ((veh->m_nGunFiringTime + 0x96) < D_004CD104) {
+        CWeapon weapon;
+        FUN_002c0ce8(&weapon, 0x25, 5000);
+        CVectorPad pos = veh->m_matrix * D_0051F700 +
+                         veh->m_vecFrictionMoveSpeed * D_004CD110;
+        FUN_002c3e48(&weapon, veh, &pos, 0, 0, 0);
+        CVector dir;
+        dir.x = 0.0f;
+        dir.y = 0.1f;
+        FUN_002c5ab0(0.025f, veh, &pos, &dir);
+        FUN_002fa458(0.0f, 1.0f, D_00520D60, veh->m_audioEntityId, 0x37);
+        veh->m_nGunFiringTime = D_004CD104;
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6260);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d6478(CRunningScript* script) {
@@ -1913,8 +1947,58 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d74c0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d7540(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+
+    f32 pitchInput = veh->m_matrix.up.z;
+    if (pitchInput < -1.0f) {
+        pitchInput = -1.0f;
+    } else if (pitchInput > 1.0f) {
+        pitchInput = 1.0f;
+    }
+    f32 pitch = FUN_0044a548(pitchInput) * 57.295776f;
+
+    f32 yaw = 0.0f;
+    if (-veh->m_matrix.up.x != 0.0f || veh->m_matrix.up.y != 0.0f) {
+        yaw = FUN_0044a648(-veh->m_matrix.up.x, veh->m_matrix.up.y);
+    }
+    yaw *= 57.295776f;
+
+    f32 roll = 0.0f;
+    if (-veh->m_matrix.right.z != 0.0f || veh->m_matrix.at.z != 0.0f) {
+        roll = FUN_0044a648(-veh->m_matrix.right.z, veh->m_matrix.at.z);
+    }
+    roll *= 57.295776f;
+
+    if (roll < 0.0f) {
+        roll += 360.0f;
+    } else if (roll > 360.0f) {
+        roll -= 360.0f;
+    }
+    if (pitch < 0.0f) {
+        pitch += 360.0f;
+    } else if (pitch > 360.0f) {
+        pitch -= 360.0f;
+    }
+    if (yaw < 0.0f) {
+        yaw += 360.0f;
+    } else if (yaw > 360.0f) {
+        yaw -= 360.0f;
+    }
+
+    *(f32*)&D_0050DEF8[0] = roll;
+    *(f32*)&D_0050DEF8[1] = pitch;
+    *(f32*)&D_0050DEF8[2] = yaw;
+    FUN_00254f70(script, &script->m_nIp, 3);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7540);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2155,8 +2239,44 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7ff8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d80f0(CRunningScript* script) {
+    CRect rect;
+    FUN_002bf1a8(&rect);
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
+    CVectorPad localCenter(colModel->m_boundSphere.m_vecCenter.x,
+                           colModel->m_boundSphere.m_vecCenter.y,
+                           colModel->m_boundSphere.m_vecCenter.z);
+    CVectorPad worldCenter = veh->m_matrix * localCenter;
+    f32 radius = colModel->m_boundSphere.m_fRadius;
+    FUN_002bf1d8(&rect, worldCenter.x - radius, worldCenter.z + radius,
+                 worldCenter.x + radius, worldCenter.z - radius);
+
+    CVectorPad pt;
+    s32 x1, x2, y1, y2, dummy;
+    pt = CVectorPad(rect.left, worldCenter.y, worldCenter.z);
+    FUN_0025b6c8(script, &pt, &x1, &dummy, &dummy, &dummy);
+    pt = CVectorPad(rect.right, worldCenter.y, worldCenter.z);
+    FUN_0025b6c8(script, &pt, &dummy, &x2, &dummy, &dummy);
+    pt = CVectorPad(worldCenter.x, worldCenter.y, rect.top);
+    FUN_0025b6c8(script, &pt, &dummy, &dummy, &y1, &dummy);
+    pt = CVectorPad(worldCenter.x, worldCenter.y, rect.bottom);
+    FUN_0025b6c8(script, &pt, &dummy, &dummy, &dummy, &y2);
+
+    D_0050DEF8[0] = x1;
+    D_0050DEF8[1] = x2;
+    D_0050DEF8[2] = y1;
+    D_0050DEF8[3] = y2;
+    FUN_00254f70(script, &script->m_nIp, 4);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d80f0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2643,8 +2763,51 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9db0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s32 FUN_003d9e08(CCarGenerator* gen, s32 modelIndex) {
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[modelIndex]->GetColModel();
+    CVectorPad pos;
+    pos.x = gen->m_vecPosX;
+    pos.y = gen->m_vecPosY;
+    pos.z = gen->m_vecPosZ;
+    s16 count;
+    CEntity* entities[8];
+    CWorld::FindObjectsKindaColliding(&pos, colModel->m_boundSphere.m_fRadius, 1,
+                                      &count, 8, entities, 0, 1, 1, 0, 0);
+    for (s32 i = 0; i < count; i++) {
+        CEntity* ent = entities[i];
+        f32 entZ = ent->m_matrix.pos.z;
+        CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+        if (gen->m_vecPosZ + colModel->m_boundBox.m_vecMin.z <
+                entZ + entCol->m_boundBox.m_vecMax.z + 1.0f &&
+            (entZ + entCol->m_boundBox.m_vecMin.z) - 1.0f <
+                gen->m_vecPosZ + colModel->m_boundBox.m_vecMax.z) {
+            gen->m_bIsBlocking = 1;
+            return 1;
+        }
+    }
+    pos.z = 100.0f - colModel->m_boundBox.m_vecMin.z;
+    CWorld::FindObjectsKindaColliding(&pos, colModel->m_boundSphere.m_fRadius, 1,
+                                      &count, 8, entities, 0, 1, 1, 0, 0);
+    for (s32 i = 0; i < count; i++) {
+        CEntity* ent = entities[i];
+        f32 entZ = ent->m_matrix.pos.z;
+        CColModel* entCol = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+        if (pos.z + colModel->m_boundBox.m_vecMin.z <
+                entZ + entCol->m_boundBox.m_vecMax.z + 1.0f &&
+            (entZ + entCol->m_boundBox.m_vecMin.z) - 1.0f <
+                pos.z + colModel->m_boundBox.m_vecMax.z) {
+            gen->m_bIsBlocking = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9e08);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3297,8 +3460,51 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db720);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003db810(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    u16* text = (u16*)FUN_003fb1a8(D_0048A2A0, key);
+    if (D_004CD3F8 < 0x14) {
+        intro_text_line* line = &((intro_text_line*)D_0050D010)[D_004CD3F8];
+        line->m_fAtX = *(f32*)&D_0050DEF8[0];
+        line->m_fAtY = *(f32*)&D_0050DEF8[1];
+        line->m_bTextBeforeFade = false;
+        s32 len = 0;
+        if (*text != 0) {
+            u16* p = text;
+            do {
+                p++;
+                len++;
+            } while (*p != 0);
+        }
+        if (len >= 0x40) {
+            text[0x3F] = 0;
+            len = 0x3F;
+        }
+        u16* dst = line->m_Text;
+        for (s32 i = 0; i < len; i++) {
+            dst[i] = text[i];
+        }
+        for (s32 i = len; i < 0x40; i++) {
+            dst[i] = 0;
+        }
+        D_004CD3F8++;
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003db810);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
