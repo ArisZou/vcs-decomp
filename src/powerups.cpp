@@ -12,6 +12,7 @@
 #include "CPool.h"
 #include "CModelInfo.h"
 #include "CPathFind.h"
+#include "CTimeCycle.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
 struct PowerUpDualString {
@@ -4596,7 +4597,354 @@ extern "C" s32 FUN_00313450(void) {
 }
 __asm__(".section .text\n\tnop\n");
 
+#ifdef NON_MATCHING
+extern "C" {
+    extern s32 D_004B589C;
+    extern f32 D_004CD584;
+    extern void* D_0048917C;
+
+    void FUN_0016af98(CVectorPad* pos, CVectorPad* right, CVectorPad* up, CVectorPad* at,
+                      u8 type, u8 r, u8 g, u8 b);
+    void FUN_0027dd10(u32 id, u8 red, u8 green, u8 blue, u8 alpha,
+                      const CVectorPad& coors, f32 size, f32 drawDist, u8 type,
+                      u8 flareType, u8 reflection, u8 LOScheck, u8 drawStreak,
+                      f32 someAngle, s32 useNearDist, f32 nearDist, void* pAttachedTo);
+    void FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist,
+                      f32 scale, f32 drawDist, f32 unk8, CEntity* id, s32 type,
+                      void* texture, CVectorPad* pos, s32 intensity,
+                      u8 red, u8 green, u8 blue, s32 temp, f32 upDist, f32 unk19);
+    void FUN_0040e1d0(f32 radius, f32 r, f32 g, f32 b, u8 fogType,
+                      CVectorPad* pos, CVectorPad* dir, u8 a, u32 b2);
+    s32 FUN_003155c0(CEntity* entity);
+}
+
+// Logic-verified against SLUS_215.90
+// Renders the light, shadow, and flare effects for the glowing power-up models.
+extern "C" void FUN_00313480(CEntity* entity) {
+    if (entity->m_matrix.at.z < 0.96f) {
+        return;
+    }
+    if ((entity->m_nFlags & (1ULL << 25)) != 0) {
+        return;
+    }
+
+    s32 direction = FUN_003155c0(entity);
+    s32 choice = (direction == 1) ? FUN_00313390() : FUN_003133f0();
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(entity->m_nModelIndex);
+    u16 model = (u16)entity->m_nModelIndex;
+    u16* modelIds = (u16*)D_0048A040;
+
+    s32 colorA = 0;
+    s32 colorB = 0;
+    s32 choiceOffset = 0;
+    CVectorPad pointPrimary;
+    CVectorPad pointSecondary;
+    CVectorPad pointMid;
+    CVectorPad* coronaPoint = NULL;
+    bool addCorona = false;
+
+    if (model == modelIds[1]) {
+        C2dEffect* effect0 = modelInfo->Get2dEffect(0);
+        f32 effectX = effect0->pos.x;
+        f32 initY = modelInfo->Get2dEffect(0)->pos.y;
+        f32 initZ = modelInfo->Get2dEffect(0)->pos.z;
+        f32 minY = initY;
+        f32 maxY = initY;
+        f32 minZ = initZ;
+        f32 maxZ = initZ;
+        for (s32 i = 1; i < 6; i++) {
+            f32 yMin = modelInfo->Get2dEffect(i)->pos.y;
+            if (yMin < minY) minY = yMin;
+            f32 yMax = modelInfo->Get2dEffect(i)->pos.y;
+            if (yMax > maxY) maxY = yMax;
+            f32 zMin = modelInfo->Get2dEffect(i)->pos.z;
+            if (zMin < minZ) minZ = zMin;
+            f32 zMax = modelInfo->Get2dEffect(i)->pos.z;
+            if (zMax > maxZ) maxZ = zMax;
+        }
+
+        if (choice == 1) {
+            colorA = 0xff;
+            colorB = 0x80;
+            choiceOffset = 1;
+        } else if (choice == 0) {
+            colorA = 0;
+            colorB = 0xff;
+            choiceOffset = 0;
+        } else if (choice == 2) {
+            colorA = 0xff;
+            colorB = 0;
+            choiceOffset = 2;
+        } else {
+            return;
+        }
+
+        f32 zPos = minZ;
+        if (choice == 1) {
+            zPos = (minZ + maxZ) * 0.5f;
+        } else if (choice == 2) {
+            zPos = maxZ;
+        }
+
+        CVectorPad localPrimary(effectX, maxY, zPos);
+        localPrimary.pad = 0.0f;
+        pointPrimary = entity->m_matrix * localPrimary;
+        pointPrimary.pad = 0.0f;
+        CVectorPad localSecondary(effectX, minY, zPos);
+        localSecondary.pad = 0.0f;
+        pointSecondary = entity->m_matrix * localSecondary;
+        pointSecondary.pad = 0.0f;
+
+        f32 colorC = (f32)D_004B589C;
+        if (D_004CD584 > 0.5f) {
+            CVectorPad lightPos = pointPrimary;
+            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
+            lightDir.pad = 0.0f;
+            FUN_0040e1d0(8.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
+                         colorC * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
+        }
+        if (D_004CD584 > 0.05f) {
+            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
+            FUN_003899b0(8.0f, 0.0f, 0.0f, -8.0f, 12.0f, 1.0f, 40.0f, 0.0f,
+                         entity, 2, D_0048917C, &pointPrimary, 0x80,
+                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)(colorC * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         0, 0.0f, 0.0f);
+        }
+
+        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
+        f32 dot = camUp.x * entity->m_matrix.up.x +
+                  camUp.y * entity->m_matrix.up.y +
+                  camUp.z * entity->m_matrix.up.z;
+        if (dot < 0.0f) {
+            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
+            FUN_0027dd10((u32)entity + (u32)choiceOffset,
+                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)(colorC * 0.7f * spriteBrightness) & 0xff),
+                         0xff, pointPrimary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+        } else {
+            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
+            FUN_0027dd10((u32)entity + (u32)choiceOffset + 3,
+                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)(colorC * 0.7f * spriteBrightness) & 0xff),
+                         0xff, pointSecondary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+        }
+
+        CVectorPad zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.pad = 0.0f;
+        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
+                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        CVectorPad negRight = entity->m_matrix.right;
+        negRight.x = -negRight.x;
+        negRight.y = -negRight.y;
+        negRight.z = -negRight.z;
+        FUN_0016af98(&pointSecondary, &entity->m_matrix.at, &negRight,
+                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        return;
+    }
+
+    if (model == modelIds[2]) {
+        if (choice == 1) {
+            colorA = 0xff;
+            colorB = 0x80;
+            choiceOffset = 1;
+            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+            pointPrimary.pad = 0.0f;
+        } else if (choice == 0) {
+            colorA = 0;
+            colorB = 0xff;
+            choiceOffset = 0;
+            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+            pointPrimary.pad = 0.0f;
+        } else if (choice == 2) {
+            colorA = 0xff;
+            colorB = 0;
+            choiceOffset = 2;
+            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+            pointPrimary.pad = 0.0f;
+        } else {
+            pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+            pointPrimary.pad = 0.0f;
+            return;
+        }
+
+        CVectorPad zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.pad = 0.0f;
+        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
+                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+
+        if (D_004CD584 > 0.5f) {
+            CVectorPad lightPos = pointPrimary;
+            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
+            lightDir.pad = 0.0f;
+            FUN_0040e1d0(8.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
+                         (f32)D_004B589C * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
+        }
+        if (D_004CD584 > 0.05f) {
+            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
+            FUN_003899b0(8.0f, 0.0f, 0.0f, -8.0f, 12.0f, 1.0f, 40.0f, 0.0f,
+                         entity, 2, D_0048917C, &pointPrimary, 0x80,
+                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)((f32)D_004B589C * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         0, 0.0f, 0.0f);
+        }
+
+        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
+        f32 dot = camUp.x * entity->m_matrix.up.x +
+                  camUp.y * entity->m_matrix.up.y +
+                  camUp.z * entity->m_matrix.up.z;
+        if (dot >= 0.0f) {
+            return;
+        }
+        coronaPoint = &pointPrimary;
+        addCorona = true;
+    } else if (model == modelIds[3] || model == modelIds[4]) {
+        if (model == modelIds[3]) {
+            if (choice == 1) {
+                colorA = 0xff;
+                colorB = 0x80;
+                choiceOffset = 1;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+                pointPrimary.pad = 0.0f;
+                goto shared_second_index3;
+            } else if (choice == 0) {
+                colorA = 0;
+                colorB = 0xff;
+                choiceOffset = 0;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
+                pointSecondary.pad = 0.0f;
+                goto pair_ready;
+            } else if (choice == 2) {
+                colorA = 0xff;
+                colorB = 0;
+                choiceOffset = 2;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+                pointSecondary.pad = 0.0f;
+                goto pair_ready;
+            } else {
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
+                pointSecondary.pad = 0.0f;
+                return;
+            }
+        } else {
+            if (choice == 1) {
+                colorA = 0xff;
+                colorB = 0x80;
+                choiceOffset = 1;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
+                pointSecondary.pad = 0.0f;
+                goto pair_ready;
+            } else if (choice == 0) {
+                colorA = 0;
+                colorB = 0xff;
+                choiceOffset = 0;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(2)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(5)->pos;
+                pointSecondary.pad = 0.0f;
+                goto pair_ready;
+            } else if (choice == 2) {
+                colorA = 0xff;
+                colorB = 0;
+                choiceOffset = 2;
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(0)->pos;
+                pointPrimary.pad = 0.0f;
+                goto shared_second_index3;
+            } else {
+                pointPrimary = entity->m_matrix * modelInfo->Get2dEffect(1)->pos;
+                pointPrimary.pad = 0.0f;
+                pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(4)->pos;
+                pointSecondary.pad = 0.0f;
+                return;
+            }
+        }
+
+    shared_second_index3:
+        pointSecondary = entity->m_matrix * modelInfo->Get2dEffect(3)->pos;
+        pointSecondary.pad = 0.0f;
+
+    pair_ready:
+        pointMid.x = (pointPrimary.x + pointSecondary.x) * 0.5f;
+        pointMid.y = (pointPrimary.y + pointSecondary.y) * 0.5f;
+        pointMid.z = (pointPrimary.z + pointSecondary.z) * 0.5f;
+        pointMid.pad = 0.0f;
+
+        CVectorPad zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.pad = 0.0f;
+        FUN_0016af98(&pointPrimary, &entity->m_matrix.at, &entity->m_matrix.right,
+                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+        FUN_0016af98(&pointSecondary, &entity->m_matrix.at, &entity->m_matrix.right,
+                     &zero, (u8)(choiceOffset + 1), 0, 0, 0);
+
+        if (D_004CD584 > 0.5f) {
+            CVectorPad lightPos = pointMid;
+            CVectorPad lightDir(0.0f, 0.0f, 0.0f);
+            lightDir.pad = 0.0f;
+            FUN_0040e1d0(10.0f, (f32)colorA * 0.00390625f, (f32)colorB * 0.00390625f,
+                         (f32)D_004B589C * 0.00390625f, 0, &lightPos, &lightDir, 1, 1);
+        }
+        if (D_004CD584 > 0.05f) {
+            f32 groundBrightness = gTimeCycle->m_fCurrentLightsOnGroundBrightness;
+            FUN_003899b0(10.0f, 0.0f, 0.0f, -10.0f, 12.0f, 1.0f, 40.0f, 0.0f,
+                         entity, 2, D_0048917C, &pointMid, 0x80,
+                         (u8)((s32)((f32)colorA * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)((f32)colorB * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         (u8)((s32)((f32)D_004B589C * D_004CD584 * groundBrightness * 0.125f) & 0xff),
+                         0, 0.0f, 0.0f);
+        }
+
+        const CVectorPad& camUp = reinterpret_cast<const CMatrix*>(D_006F44D0)->up;
+        f32 dot = camUp.x * entity->m_matrix.up.x +
+                  camUp.y * entity->m_matrix.up.y +
+                  camUp.z * entity->m_matrix.up.z;
+        if (dot <= 0.0f) {
+            f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
+            FUN_0027dd10((u32)entity + (u32)choiceOffset,
+                         (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
+                         (u8)((s32)((f32)D_004B589C * 0.7f * spriteBrightness) & 0xff),
+                         0xff, pointSecondary, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+            return;
+        }
+        coronaPoint = &pointPrimary;
+        addCorona = true;
+    } else {
+        return;
+    }
+
+    if (addCorona) {
+        f32 spriteBrightness = gTimeCycle->m_fCurrentSpriteBrightness;
+        FUN_0027dd10((u32)entity + (u32)choiceOffset,
+                     (u8)((s32)((f32)colorA * 0.7f * spriteBrightness) & 0xff),
+                     (u8)((s32)((f32)colorB * 0.7f * spriteBrightness) & 0xff),
+                     (u8)((s32)((f32)D_004B589C * 0.7f * spriteBrightness) & 0xff),
+                     0xff, *coronaPoint, 1.75f, 50.0f, 0, 0, 1, 0, 0, 0.0f, 0, 1.5f, NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00313480);
+#endif
 
 extern "C" u64 FUN_003155b8(void) {
     return 0;
