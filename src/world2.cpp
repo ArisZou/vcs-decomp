@@ -6,6 +6,7 @@
 #include "CTimeCycle.h"
 #include "CModelInfo.h"
 #include "CBoat.h"
+#include "CPed.h"
 
 typedef char* va_list;
 #define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
@@ -53,6 +54,35 @@ struct CGenericArray {
     s32 count;      // 0x00
     void** items;   // 0x04
     void* extra;    // 0x08
+};
+
+struct CWorld2SlotLayout {
+    u8 m_pad00[0x10];   // 0x00..0x0F
+    u32 m_nFormat10;    // 0x10
+    u32 m_nFormat14;    // 0x14
+    u32 m_nFormat18;    // 0x18
+    u32 m_nFormat1C;    // 0x1C
+    u32 m_nFormat20;    // 0x20
+    u32 m_nFormat24;    // 0x24
+    u8 m_pad28[0x08];   // 0x28..0x2F
+    u32 m_nStride;      // 0x30
+    u8 m_pad34[0x0C];   // 0x34..0x3F
+};
+
+struct CWorld2MeshDrawDesc {
+    u8* m_pPosition;    // 0x00
+    u8* m_pAltCoord;    // 0x04
+    u8* m_pUnk08;       // 0x08
+    u8* m_pTexCoord;    // 0x0C
+    u8* m_pUnk10;       // 0x10
+    u8* m_pUnk14;       // 0x14
+};
+
+struct CWorld2DrawChunk {
+    u32 m_nWord0;       // 0x00
+    u32 m_nWord1;       // 0x04
+    u32 m_nWord2;       // 0x08
+    u32 m_nWord3;       // 0x0C
 };
 
 struct CWorld2TextState {
@@ -273,6 +303,7 @@ extern "C" {
     void FUN_00376a28(f32, u32, u32, u32, void*);
     void FUN_0038a118(void*, s32);
     void FUN_00395190(u32, void*, void*);
+    void FUN_0039cd88(f32, f32, f32, f32, f32*);
     s32 FUN_0039e3f8(s32, s32);
     void FUN_0039ec18(void);
     void FUN_0039fb38(s32, void*);
@@ -442,7 +473,7 @@ extern "C" {
     void FUN_001a3ac8(void* boat, void* attacker);
     void FUN_001a4548(void* boat, void* ped, s32 door);
     void FUN_001a4b20(void* boat);
-    void FUN_001a4c50(void* boat);
+    void FUN_001a4c50(CBoat* boat);
     s32 FUN_001a5068(void* boat, s32 door, f32* offset);
     void FUN_001a5648(f32 damage, void* boat);
     void FUN_001a6258(f32* col);
@@ -1406,7 +1437,176 @@ s32 FUN_0019b920(f32 radius, f32 maxT, const CVectorPad* p3, const CVectorPad* p
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b920);
 #endif
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWorld2SlotLayout* layout) {
+    s32 packetCount = 0;
+    if (count != 0) {
+        u32 start = 0;
+        do {
+            u32 next = start + layout->m_nStride;
+            u32 newStart = count;
+            if (next < count) {
+                newStart = next - 2;
+            }
+            start = newStart;
+            packetCount++;
+        } while (start != count);
+    }
+
+    u32 hasColor = mask & 1;
+    u32 hasTexCoord = mask & 4;
+    s32 chunksPerPacket = 3;
+    for (u32 bits = mask; bits != 0; bits >>= 1) {
+        chunksPerPacket += (s32)(bits & 1);
+    }
+    if (hasColor != 0) {
+        chunksPerPacket += 3;
+    }
+    if (hasTexCoord != 0) {
+        chunksPerPacket += 3;
+    }
+
+    void* packetBuffer = FUN_002bd178(chunksPerPacket * packetCount * 0x10);
+    void* arrayMemory = FUN_002bd148(0x0C);
+    CGenericArray* array = FUN_0019c180((CGenericArray*)arrayMemory, packetCount, packetBuffer);
+
+    if (count != 0) {
+        CWorld2DrawChunk* packetCursor = (CWorld2DrawChunk*)packetBuffer;
+        u32 start = 0;
+        s32 packetIndex = 0;
+        do {
+            u32 stride = layout->m_nStride;
+            u32 len;
+            u32 next;
+            if (start + stride < count) {
+                len = stride;
+                next = start + stride - 2;
+            } else {
+                len = count - start;
+                next = count;
+            }
+
+            CWorld2DrawChunk* packet = packetCursor;
+            array->items[packetIndex++] = packet;
+
+            // Header: vertex stream setup.
+            packet->m_nWord0 = 0x10000001;
+            packet->m_nWord1 = 0;
+            packet->m_nWord2 = 0x10000000;
+            packet->m_nWord3 = (layout->m_nFormat10 - 1) | 0x6C010000;
+            packet++;
+
+            packet->m_nWord0 = 0;
+            packet->m_nWord1 = 0;
+            packet->m_nWord2 = len;
+            packet->m_nWord3 = len | 0x8000;
+            packet++;
+
+            if (hasColor != 0) {
+                packet->m_nWord0 = 0x30000000;
+                packet->m_nWord1 = 0;
+                packet->m_nWord2 = 0x20000000;
+                packet->m_nWord3 = 0x40404040;
+                packet++;
+
+                packet->m_nWord0 = 0x10000001;
+                packet->m_nWord1 = 0;
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = 0x30000000;
+                packet++;
+
+                f32 transform[4];
+                FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, transform);
+                packet->m_nWord0 = ((u32*)transform)[0];
+                packet->m_nWord1 = ((u32*)transform)[1];
+                packet->m_nWord2 = ((u32*)transform)[2];
+                packet->m_nWord3 = ((u32*)transform)[3];
+                packet++;
+
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pPosition + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat10 | 0x7C000000;
+                packet++;
+            }
+
+            if ((mask & 2) != 0) {
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pAltCoord + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat14 | 0x6C000000;
+                packet++;
+            }
+
+            if (hasTexCoord != 0) {
+                packet->m_nWord0 = 0x30000000;
+                packet->m_nWord1 = 0;
+                packet->m_nWord2 = 0x20000000;
+                packet->m_nWord3 = 0x50505050;
+                packet++;
+
+                packet->m_nWord0 = 0x10000001;
+                packet->m_nWord1 = 0;
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = 0x30000000;
+                packet++;
+
+                f32 transform[4];
+                FUN_0039cd88(0.0f, 0.0f, 1.0f, 0.0f, transform);
+                packet->m_nWord0 = ((u32*)transform)[0];
+                packet->m_nWord1 = ((u32*)transform)[1];
+                packet->m_nWord2 = ((u32*)transform)[2];
+                packet->m_nWord3 = ((u32*)transform)[3];
+                packet++;
+
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pTexCoord + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat18 | 0x7C000000;
+                packet++;
+            }
+
+            if ((mask & 8) != 0) {
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pUnk08 + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat1C | 0x6C000000;
+                packet++;
+            }
+
+            if ((mask & 0x10) != 0) {
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pUnk10 + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat20 | 0x6C000000;
+                packet++;
+            }
+
+            if ((mask & 0x20) != 0) {
+                packet->m_nWord0 = len | 0x30000000;
+                packet->m_nWord1 = (u32)(desc->m_pUnk14 + start * 0x10);
+                packet->m_nWord2 = 0;
+                packet->m_nWord3 = (len << 16) | layout->m_nFormat24 | 0x6C000000;
+                packet++;
+            }
+
+            packet->m_nWord0 = 0x60000000;
+            packet->m_nWord1 = 0;
+            packet->m_nWord2 = 0;
+            packet->m_nWord3 = 0;
+            packet++;
+
+            packetCursor = packet;
+            start = next;
+        } while (start != count);
+    }
+
+    return (s32)array;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019bd10);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C178);
 #ifdef NON_MATCHING
 // CGenericArray constructor helper
@@ -1694,7 +1894,87 @@ void FUN_001a4b20(void* boat) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_001a4c50(CBoat* boat) {
+    f32 damage = (boat->m_fDamageImpulse * 800.0f) / boat->m_fMass;
+    if (boat->m_nEntityStatus == 0) {
+        damage *= 0.65f;
+    } else if (boat->m_nVehicleCreatedBy == 2) {
+        damage *= 0.4f;
+    }
+
+    if (!boat->m_bCanBeDamaged) {
+        return;
+    }
+
+    if (boat->m_nEntityStatus == 0) {
+        FUN_0028b270();
+    }
+
+    CVectorPad damageNormal = boat->DamageNormal();
+    f32 dir[2];
+    dir[0] = -damageNormal.x;
+    dir[1] = -damageNormal.y;
+
+    CPed* driver = (CPed*)boat->m_pDriver;
+    if (driver == NULL || driver->m_nPedState != 0x37 || !(D_004864A4 < damage)) {
+        return;
+    }
+
+    f32 coeff;
+    if (0.85f < fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.up))) {
+        f32 z = maxf_ps2(damageNormal.z, 0.0f);
+        if (z < 0.85f) {
+            z = 0.0f;
+        }
+        coeff = D_004864B0 + D_004864AC * z * z;
+    } else {
+        coeff = D_004864B0;
+    }
+
+    f32 atDot = DotProduct(damageNormal, boat->m_matrix.at);
+    f32 posDot = maxf_ps2(atDot, 0.0f);
+    f32 negDot = atDot < 0.0f ? atDot : 0.0f;
+    damage = damage * ((coeff * fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.up)) +
+                        D_004864B4 * fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.right)) +
+                        D_004864B8 * posDot) -
+                       D_004864BC * negDot);
+
+    if (!(D_004864A8 < damage)) {
+        return;
+    }
+
+    s32 side = -10;
+    driver = (CPed*)boat->m_pDriver;
+    if (driver != NULL) {
+        side = FUN_001fbbf0(driver, dir);
+        if (0.0f < driver->m_fHealth) {
+            FUN_001d7940(D_004864C0 * damage, driver, boat->m_pDamageEntity, 0x2A, 0, (u8)side, 0);
+        }
+        if (driver != NULL && driver->m_nPedState == 0x37) {
+            FUN_003f0a58(boat, 0x2A, (u8)side, driver, 0);
+        }
+    }
+
+    if (FUN_003f3968(boat, 0) == NULL) {
+        return;
+    }
+    if (side == -10) {
+        CPed* passenger = (CPed*)FUN_003f3968(boat, 0);
+        side = FUN_001fbbf0(passenger, dir);
+    }
+    CPed* passenger = (CPed*)FUN_003f3968(boat, 0);
+    if (0.0f < passenger->m_fHealth) {
+        FUN_001d7940(D_004864C0 * damage, FUN_003f3968(boat, 0), boat->m_pDamageEntity, 0x2A, 0, (u8)side, 0);
+    }
+    if (FUN_003f3968(boat, 0) != NULL && ((CPed*)FUN_003f3968(boat, 0))->m_nPedState == 0x37) {
+        FUN_003f0a58(boat, 0x2A, (u8)side, FUN_003f3968(boat, 0), 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4c50);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5648);
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A5FDC);
