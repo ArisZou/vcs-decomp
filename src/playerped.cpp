@@ -163,7 +163,6 @@ extern "C" {
 
     s32 FUN_00285690(void* pad);
     s32 FUN_002857e8(void* pad);
-    s32 FUN_0023a538(void* ped);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     s32 FUN_00123578(void* pedTypeMgr, void* ped);
     void FUN_003562c0(void* phys, void* vec);
@@ -245,8 +244,6 @@ extern "C" {
     s32 FUN_002d68c8(void* ped);
     void FUN_00236f80(void* ped);
     void FUN_00318de8(f32 a, void* pos, s32 r, s32 g, s32 b, s32 alpha, void* ent);
-    s32 FUN_0023a768(void* ped, void* pos, void* weap);
-    void FUN_0023a420(void* ped);
     s32 FUN_00286808(void* pad);
     s32 FUN_00286850(void* pad);
     void FUN_002d6dc0(void* ped, s32 dir);
@@ -310,7 +307,6 @@ extern "C" {
     void FUN_00201300(void* ped);
     void FUN_003aac38(void* wanted);
     s32 FUN_00471818(void* pool, s32 handle);
-    s32 FUN_0023a870(f32 amount, void* ped, s64 drain);
     s32 FUN_002861f0(void* pad);
     void* FUN_0023ac08(void* ped);
     void FUN_00217188(void* ped, void* pos);
@@ -1575,7 +1571,7 @@ void CPlayerPed::PlayerControlZelda(CPad* pad) {
     f32 leftRight = (f32)FUN_00285690(pad);
     f32 upDown = (f32)FUN_002857e8(pad);
 
-    if (FUN_0023a538(this) != 0) {
+    if (MovementDisabledBecauseOfTargeting()) {
         leftRight = 0.0f;
         upDown = 0.0f;
     }
@@ -2587,8 +2583,11 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                     ClearWeaponTarget(1);
                     return;
                 }
-                CVectorPad tPos = curTarget->m_matrix.pos;
-                if (FUN_0023a768(this, &tPos, GetWeapon()) != 0) {
+                CVector tPos;
+                tPos.x = curTarget->m_matrix.pos.x;
+                tPos.y = curTarget->m_matrix.pos.y;
+                tPos.z = curTarget->m_matrix.pos.z;
+                if (DoesTargetHaveToBeBroken(tPos, GetWeapon())) {
                     goto clear_target_and_return;
                 }
             }
@@ -2597,7 +2596,7 @@ void CPlayerPed::ProcessPlayerWeapon(CPad* pad) {
                 reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8)) + pedType;
             if (!((animGroupInfo->m_nFlags >> 0xD) & 1)) {
                 if (m_pPointGunAt != NULL) {
-                    FUN_0023a420(this);
+                    RotatePlayerToTrackTarget();
                 }
                 if ((m_pPointGunAt != NULL || (D_00489F80 == 0 && m_pSecondaryTarget != NULL)) &&
                     !m_bFreeAimActive) {
@@ -3780,67 +3779,76 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a320);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023a420(void* ped) {
-    u8* p = (u8*)ped;
-    s8* wInfo = (s8*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-    if (*wInfo >= 0 && *(s32*)(p + 0x8C4) != 0x11) {
-        typedef u8* (*GetIntelFn)(void*);
-        typedef s64 (*GetStateFn)(void*, void*);
-        u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-        if (((GetStateFn)(*(void**)(*(u8**)(intel + 0x28) + 0x10)))(intel, ped) == 5) {
-            u8* tgt = *(u8**)(p + 0x820);
-            f32 ang = FUN_0044a648(*(f32*)(p + 0x30) - *(f32*)(tgt + 0x30), *(f32*)(tgt + 0x34) - *(f32*)(p + 0x34));
-            f32 diff = FUN_00369178(*(f32*)(p + 0x8E0) - ang);
-            if (diff < -0.43633235f) {
-                diff += 0.43633235f;
-            } else if (diff > 0.43633235f) {
-                diff -= 0.43633235f;
-            } else {
-                return;
-            }
-            *(f32*)(p + 0x8E0) -= diff;
-            *(f32*)(p + 0x8E4) -= diff;
-        }
+void CPlayerPed::RotatePlayerToTrackTarget(void) {
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(GetWeapon()->m_eWeaponType));
+    if (weaponInfo->IsFlagSet(0x80000000U) || m_nPedState == 0x11) {
+        return;
     }
+    if (GetPedHostInfo()->GetAnimId(this) != 5) {
+        return;
+    }
+
+    CEntity* target = m_pPointGunAt;
+    f32 angleToFace = FUN_0044a648(m_matrix.pos.x - target->m_matrix.pos.x,
+                                   target->m_matrix.pos.y - m_matrix.pos.y);
+    f32 angleDiff = FUN_00369178(m_fRotationCur - angleToFace);
+    const f32 kMaxAngle = 0.43633235f; // 25 degrees
+    if (angleDiff < -kMaxAngle) {
+        angleDiff += kMaxAngle;
+    } else if (angleDiff > kMaxAngle) {
+        angleDiff -= kMaxAngle;
+    } else {
+        return;
+    }
+    m_fRotationCur -= angleDiff;
+    m_fRotationDest -= angleDiff;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a420);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_0023a538(void* ped) {
-    u8* p = (u8*)ped;
-    s8* wInfo = (s8*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-    if (*wInfo >= 0 && *(void**)(p + 0x820) != NULL) {
+bool CPlayerPed::MovementDisabledBecauseOfTargeting(void) {
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(GetWeapon()->m_eWeaponType));
+    if (!weaponInfo->IsFlagSet(0x80000000U) && m_pPointGunAt != NULL) {
         return true;
     }
-    return (*(u64*)(p + 0xCC8) & 0x8000000000000ULL) != 0;
+    return m_bFreeAimActive;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a538);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_0023a5a8(void* ped, f32* pos, u8* weap, s64 bCheckAngle) {
-    u8* p = (u8*)ped;
-    if (bCheckAngle != 0) {
-        f32 ang = FUN_0044a648(*(f32*)(p + 0x30) - pos[0], pos[1] - *(f32*)(p + 0x34));
-        f32 diff = FUN_00369178(ang - *(f32*)(p + 0x8E0));
-        if (diff < 0.0f) diff = -diff;
-        s8* wInfo = (s8*)FUN_00407120(*(s32*)(weap + 4));
-        if (*wInfo >= 0 && diff > 1.5707964f) {
-            return 0;
+bool CPlayerPed::CanIKReachThisTarget(const CVector& target, CWeapon* weapon, bool zRotImportant) {
+    if (zRotImportant) {
+        f32 angleToFace = FUN_0044a648(m_matrix.pos.x - target.x, target.y - m_matrix.pos.y);
+        f32 angleDiff = FUN_00369178(angleToFace - m_fRotationCur);
+        if (angleDiff < 0.0f) {
+            angleDiff = -angleDiff;
+        }
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+            FUN_00407120(weapon->m_eWeaponType));
+        if (!weaponInfo->IsFlagSet(0x80000000U) && angleDiff > 1.5707964f) {
+            return false;
         }
     }
-    s8* wInfo = (s8*)FUN_00407120(*(s32*)(weap + 4));
-    if (*wInfo < 0) {
-        return 1;
+
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(weapon->m_eWeaponType));
+    if (weaponInfo->IsFlagSet(0x80000000U)) {
+        return true;
     }
-    f32 dx = pos[0] - *(f32*)(p + 0x30);
-    f32 dy = pos[1] - *(f32*)(p + 0x34);
-    f32 dz = pos[2] - *(f32*)(p + 0x38);
-    if (dz < 0.0f) dz = -dz;
-    return (dz <= sqrtf(dx * dx + dy * dy)) ? 1 : 0;
+
+    f32 dx = target.x - m_matrix.pos.x;
+    f32 dy = target.y - m_matrix.pos.y;
+    f32 dz = target.z - m_matrix.pos.z;
+    if (dz < 0.0f) {
+        dz = -dz;
+    }
+    return dz <= CVectorSqrt(dx * dx + dy * dy);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a5a8);
@@ -3861,18 +3869,16 @@ extern "C" void FUN_0023a6d0(void* ped, s32 pedHandle) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-extern "C" s32 FUN_0023a768(void* ped, void* posPtr, void* weapPtr) {
-    u8* p = (u8*)ped;
-    f32* pos = (f32*)posPtr;
-    u8* weap = (u8*)weapPtr;
-    if (*(u64*)(p + 0xCC8) & 0x8000000000000ULL) {
-        return 0;
+bool CPlayerPed::DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weaponUsed) {
+    if (m_bFreeAimActive) {
+        return false;
     }
-    f32 dx = pos[0] - *(f32*)(p + 0x30);
-    f32 dy = pos[1] - *(f32*)(p + 0x34);
-    f32 dz = pos[2] - *(f32*)(p + 0x38);
-    u8* wInfo = FUN_00407120(*(s32*)(weap + 4));
-    return (sqrtf(dx * dx + dy * dy + dz * dz) <= *(f32*)(wInfo + 8)) ? 0 : 1;
+    f32 dx = target.x - m_matrix.pos.x;
+    f32 dy = target.y - m_matrix.pos.y;
+    f32 dz = target.z - m_matrix.pos.z;
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(weaponUsed->m_eWeaponType));
+    return CVectorSqrt(dx * dx + dy * dy + dz * dz) > weaponInfo->m_fRange;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a768);
@@ -3897,22 +3903,26 @@ extern "C" void* FUN_0023a860(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_0023a870(f32 amount, void* ped, s64 drain) {
-    u8* p = (u8*)ped;
-    if (drain == 0) {
-        f32 s = *(f32*)(p + 0xCD0) + D_004CD110 * amount * 0.5f;
-        if (s > *(f32*)(p + 0xC68)) s = *(f32*)(p + 0xC68);
-        *(f32*)(p + 0xCD0) = s;
+s32 CPlayerPed::UpdateSprintBreath(f32 amount, s32 restore) {
+    f32 delta = CTimer::ms_fTimeStep * amount;
+    if (restore == 0) {
+        f32 breath = m_fBreath + delta * 0.5f;
+        if (breath > m_fMaxBreath) {
+            breath = m_fMaxBreath;
+        }
+        m_fBreath = breath;
         return 0;
     }
-    if (*(s32*)(D_004E4A78 + (u32)D_004CD128 * 0x190) != 0 ||
-        (*(u64*)(p + 0xCC8) & 0x80000000000ULL) || amount == 0.0f) {
+    CPlayerInfo* players = reinterpret_cast<CPlayerInfo*>(D_004E4910);
+    if (players[D_004CD128].m_bInfiniteSprint != 0 || m_bAdrenalineActive || amount == 0.0f) {
         return 1;
     }
-    if (*(f32*)(p + 0xCD0) > -100.0f) {
-        f32 s = *(f32*)(p + 0xCD0) - D_004CD110 * amount;
-        if (s < -100.0f) s = -100.0f;
-        *(f32*)(p + 0xCD0) = s;
+    if (m_fBreath > -100.0f) {
+        f32 breath = m_fBreath - delta;
+        if (breath < -100.0f) {
+            breath = -100.0f;
+        }
+        m_fBreath = breath;
         return 1;
     }
     return 0;
@@ -3923,47 +3933,64 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_0023a870);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" f32 FUN_0023a948(void* ped, s32 type) {
-    u8* p = (u8*)ped;
+struct CSprintEnergyInfo {
+    f32 m_fRestoreRate;    // 0x00
+    f32 m_fAccelDrainRate; // 0x04
+    f32 m_fIdleDrainRate;  // 0x08
+    f32 m_fHighThreshold;  // 0x0C
+    f32 m_fMaxEnergy;      // 0x10
+    f32 m_fLowDrainRate;   // 0x14
+    f32 m_fHighDrainRate;  // 0x18
+    f32 m_fSpeedBonus;     // 0x1C
+};
+
+f32 CPlayerPed::ProcessSprintEnergy(s32 type) {
     void* pad = FUN_00230328();
     bool bCanSprint = false;
-    if (!(*(u64*)(p + 0xCC8) & 0x2000000000000ULL)) {
-        if (*(f32*)(p + 0x4F8) > 0.0f || *(f32*)(p + 0xCD0) > 0.0f) {
-            bCanSprint = true;
-        }
-    }
-    f32* tbl = (f32*)(D_00486F90 + type * 0x20);
-    if (FUN_002861f0(pad) != 0 && bCanSprint) {
-        f32 s = *(f32*)(p + 0x4F8) + tbl[0];
-        if (s > tbl[4]) s = tbl[4];
-        *(f32*)(p + 0x4F8) = s;
-    } else if (FUN_00286580(pad) != 0 && bCanSprint) {
-        f32 s = *(f32*)(p + 0x4F8) - tbl[1] * D_004CD110;
-        if (s < 1.0f) s = 1.0f;
-        *(f32*)(p + 0x4F8) = s;
-    } else if (*(f32*)(p + 0x4F8) > 0.0f) {
-        f32 s = *(f32*)(p + 0x4F8) - tbl[2] * D_004CD110;
-        if (s < 0.0f) s = 0.0f;
-        *(f32*)(p + 0x4F8) = s;
+    if (!m_bDisableSprintEnergy && (m_fSprintEnergy > 0.0f || m_fBreath > 0.0f)) {
+        bCanSprint = true;
     }
 
-    f32 energy = *(f32*)(p + 0x4F8);
+    CSprintEnergyInfo* info = reinterpret_cast<CSprintEnergyInfo*>(D_00486F90) + type;
+    if (FUN_002861f0(pad) != 0 && bCanSprint) {
+        f32 energy = m_fSprintEnergy + info->m_fRestoreRate;
+        if (energy > info->m_fMaxEnergy) {
+            energy = info->m_fMaxEnergy;
+        }
+        m_fSprintEnergy = energy;
+    } else if (FUN_00286580(pad) != 0 && bCanSprint) {
+        f32 energy = m_fSprintEnergy - info->m_fAccelDrainRate * CTimer::ms_fTimeStep;
+        if (energy < 1.0f) {
+            energy = 1.0f;
+        }
+        m_fSprintEnergy = energy;
+    } else if (m_fSprintEnergy > 0.0f) {
+        f32 energy = m_fSprintEnergy - info->m_fIdleDrainRate * CTimer::ms_fTimeStep;
+        if (energy < 0.0f) {
+            energy = 0.0f;
+        }
+        m_fSprintEnergy = energy;
+    }
+
+    f32 energy = m_fSprintEnergy;
     f32 mult = 0.0f;
     f32 drainRate = 1.0f;
-    if (energy > tbl[3]) {
-        mult = energy / tbl[3];
-        drainRate = tbl[6];
+    if (energy > info->m_fHighThreshold) {
+        mult = energy / info->m_fHighThreshold;
+        drainRate = info->m_fHighDrainRate;
     } else if (energy > 0.0f && bCanSprint) {
         mult = 1.0f;
-        drainRate = tbl[5];
+        drainRate = info->m_fLowDrainRate;
     }
     if (mult > 0.0f) {
-        if (FUN_0023a870(drainRate, ped, 1) != 0) {
+        if (UpdateSprintBreath(drainRate, 1) != 0) {
             f32 extra = mult - 1.0f;
-            if (extra < 0.0f) extra = 0.0f;
-            return tbl[7] * extra + 1.0f;
+            if (extra < 0.0f) {
+                extra = 0.0f;
+            }
+            return info->m_fSpeedBonus * extra + 1.0f;
         }
-        *(f32*)(p + 0x4F8) = 0.0f;
+        m_fSprintEnergy = 0.0f;
     }
     return 0.0f;
 }

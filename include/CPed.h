@@ -709,7 +709,8 @@ public:
             u64 m_bNoAttackPointAvailable : 1; // 0xCC8 bit 45
             u64 m_nPadCC8_46_47 : 2;
             u64 m_bHasWeaponLockOn : 1; // 0xCC8 bit 48
-            u64 m_nPadCC8_49_50 : 2;
+            u64 m_bDisableSprintEnergy : 1; // 0xCC8 bit 49
+            u64 m_nPadCC8_50 : 1;
             u64 m_bFreeAimActive : 1; // 0xCC8 bit 51
             u64 m_nPadCC8_52 : 1;
             u64 m_bForceFreeAim : 1; // 0xCC8 bit 53
@@ -872,6 +873,12 @@ public:
     void StartFreeAim() __asm__("FUN_002394d8");
     CVectorPad* CalculateFreeAimTarget(CVectorPad* out) __asm__("FUN_00239888");
     void ClearWeaponTarget(s32 keepTarget) __asm__("FUN_0023a320");
+    void RotatePlayerToTrackTarget(void) __asm__("FUN_0023a420");
+    bool MovementDisabledBecauseOfTargeting(void) __asm__("FUN_0023a538");
+    bool CanIKReachThisTarget(const CVector& target, CWeapon* weapon, bool zRotImportant) __asm__("FUN_0023a5a8");
+    bool DoesTargetHaveToBeBroken(const CVector& target, CWeapon* weaponUsed) __asm__("FUN_0023a768");
+    s32 UpdateSprintBreath(f32 amount, s32 restore) __asm__("FUN_0023a870");
+    f32 ProcessSprintEnergy(s32 type) __asm__("FUN_0023a948");
 };
 
 #endif /* CPED_H */
