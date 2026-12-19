@@ -32,6 +32,7 @@ public:
     CVectorPad m_vecDamagePos;      // 0x890
     f32 m_fUnk8A0;                  // 0x8A0
 
+    CPlane* Construct(s32 id, u8 createdBy) __asm__("FUN_003f4c68");
     void VehicleDamage(f32 impulse, u16 damagedPiece, CEntity* damager, CVector* coors, void* dir, s32 weapon) __asm__("FUN_003f81b8");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_003f97b8");
     void ProcessControl(void) __asm__("FUN_003f50e8");

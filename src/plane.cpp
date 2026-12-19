@@ -126,7 +126,6 @@ extern "C" {
     void FUN_0031a1e0(f32 r, void* out, void* pos, s32 a, s32 b);
     s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     void FUN_0013a0a0(void* self);
-    u8* FUN_002852a8(s32 pad);
     void FUN_0035aeb8(u16* p, void* veh);
     void FUN_001344d0(void* self, s32 inChrg);
     void* FUN_002bd148(s32 size);
@@ -168,7 +167,6 @@ extern "C" {
     void FUN_003cbee0(s32 model);
     void* FUN_003e68e0(s32 size);
     CVehicle* FUN_002e62e8(void* mem, s32 id, u8 createdBy);
-    CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void FUN_003f2918(f32 ang, f32* m);
     void FUN_0043b580(void* veh);
@@ -193,7 +191,6 @@ s32 FUN_003f4818(void* self, s32 door);
 void FUN_003f4828(void* self, u32 status);
 u8 FUN_003f4848(void* self);
 s32 FUN_003f4850(void* self, u8 door);
-bool FUN_003f48b0(void* self, f32 unused);
 s32 FUN_003f48c0(void* self, u8 panel);
 s32 FUN_003f4920(void* self, u8 wheel);
 void FUN_003f4bc0(void* self, s32 idx, u32 status);
@@ -328,7 +325,7 @@ s32 FUN_003f4850(void* self, u8 door) {
 }
 
 #ifdef NON_MATCHING
-extern "C" bool FUN_003f48b0(void* self, f32 unused) {
+bool CDamageManager::ProgressEngineDamage(f32 unused) {
     return false;
 }
 #else
@@ -374,7 +371,7 @@ bool CDamageManager::ApplyDamage(s32 component, f32 damage, f32 unused) {
             return true;
         case 3:
             if (damage > 220.0f) {
-                FUN_003f48b0(this, unused);
+                ProgressEngineDamage(unused);
             }
         case 2:
         case 4:
@@ -384,7 +381,7 @@ bool CDamageManager::ApplyDamage(s32 component, f32 damage, f32 unused) {
             FUN_003f4700(this, subComp, 1);
         case 0:
             if (damage > 220.0f && ((u32)(component - 0xB) < 2 || component == 0xF)) {
-                FUN_003f48b0(this, unused);
+                ProgressEngineDamage(unused);
             }
             FUN_003f48c0(this, subComp);
         default:
@@ -443,98 +440,96 @@ s32 FUN_003f4c08(void* self, u8 idx) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-// CPlane::CPlane(s32 id, u8 createdBy)
-extern "C" CPlane* FUN_003f4c68(CPlane* self, s32 id, u8 createdBy) {
-    FUN_001337f0(self, id, createdBy, 1);
-    self->m_vtable = D_00491848;
-    void* mi = (id < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[id] : NULL;
-    self->m_vehType = 5;
-    self->m_fUnk830 = 1.0f;
-    self->m_fUnk840 = 15.0f;
-    self->m_fUnk844 = 25.0f;
-    self->m_fUnk848 = 20.0f;
-    self->m_fUnk8A0 = -1.0f;
-    self->m_vecPropDamage.x = 0.0f;
-    self->m_vecPropDamage.y = 0.0f;
-    self->m_vecPropDamage.z = 0.0f;
-    self->m_fPropSpeed = 0.0f;
-    self->m_fRotorSpeed = 0.0f;
-    self->m_fRotorRotation = 0.0f;
-    self->m_fLandingGearStatus = 0.0f;
-    self->m_nUnk838 = 0;
-    self->m_fUnk83C = 0.0f;
-    self->m_fUnk84C = 0.0f;
-    self->m_fUnk850 = 0.0f;
-    self->m_nUnk854 = 0;
-    self->m_nUnk858 = 0;
-    self->m_nUnk834 = 0;
+CPlane* CPlane::Construct(s32 id, u8 createdBy) {
+    FUN_001337f0(this, id, createdBy, 1);
+    m_vtable = D_00491848;
+    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
+    m_vehType = 5;
+    m_fUnk830 = 1.0f;
+    m_fUnk840 = 15.0f;
+    m_fUnk844 = 25.0f;
+    m_fUnk848 = 20.0f;
+    m_fUnk8A0 = -1.0f;
+    m_vecPropDamage.x = 0.0f;
+    m_vecPropDamage.y = 0.0f;
+    m_vecPropDamage.z = 0.0f;
+    m_fPropSpeed = 0.0f;
+    m_fRotorSpeed = 0.0f;
+    m_fRotorRotation = 0.0f;
+    m_fLandingGearStatus = 0.0f;
+    m_nUnk838 = 0;
+    m_fUnk83C = 0.0f;
+    m_fUnk84C = 0.0f;
+    m_fUnk850 = 0.0f;
+    m_nUnk854 = 0;
+    m_nUnk858 = 0;
+    m_nUnk834 = 0;
 
-    void* mi2 = (self->m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
-    f32* wheelPos = self->m_aWheelPosition;
-    if ((*(u32*)((u8*)mi2 + 0x27C) & 0x40) != 0) {
-        u16* p = (u16*)FUN_002bd148(0x184);
-        *p = 0;
+    CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((modelInfo->m_nVehicleFlags & 0x40) != 0) {
+        u16* pCounter = (u16*)FUN_002bd148(0x184);
+        pCounter[0] = 0;
         // (retail clears the remaining 31 entries with an empty loop)
-        self->m_pUnk2CC = p;
+        m_pUnk2CC = pCounter;
     }
-    void* mi3 = (self->m_nModelIndex < D_004CD10C) ? CModelInfo::ms_modelInfoPtrs[self->m_nModelIndex] : NULL;
-    bool isHeli = (*(u32*)((u8*)mi3 + 0x27C) & 0x40) != 0;
+    modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    bool isHeli = (modelInfo->m_nVehicleFlags & 0x40) != 0;
     if (!isHeli) {
-        self->m_nPhysicalFlags |= 0x80000000000000ULL;
+        m_nPhysicalFlags |= 0x80000000000000ULL;
     }
-    self->m_nFlags260 |= 0x4000000000000ULL;
+    m_bIsBig = true;
 
-    CDoor* door = &self->m_aDoors[2];
+    CDoor* door = &m_aDoors[DOOR_FRONT_LEFT];
     if (id == -0x3D7 || id == -0x3D4 || id == -0x3D5) {
-        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = 1.8849558f;
         door->m_nDirn = 0;
     } else if (id == -0x3D3) {
-        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = -2.3561945f;
         door->m_nDirn = 0;
-        FUN_0019b298(self->m_aCarNodes[5])->flags = 0;
+        FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF])->flags = 0;
     } else if (id == -0x3D0) {
-        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 2;
         door->m_fOpenAngle = -1.2566371f;
         door->m_nDirn = 0;
     } else if (!isHeli && id == -0x3D6) {
-        FUN_003f47b0(&self->m_damageManager, 2, 0);
+        FUN_003f47b0(&m_damageManager, DOOR_FRONT_LEFT, DOOR_STATUS_OK);
         door->m_fClosedAngle = 0.0f;
         door->m_nAxis = 1;
         door->m_fOpenAngle = 1.8849558f;
         door->m_nDirn = 0;
-        FUN_0019b298(self->m_aCarNodes[7])->flags = 0;
-        FUN_0019b298(self->m_aCarNodes[4])->flags = 0;
+        FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB])->flags = 0;
+        FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB])->flags = 0;
     }
 
     for (s32 i = 0; i < 4; i++) {
         CVectorPad a, b;
-        FUN_00394ba0(mi, i, &a, 0);
-        FUN_00394ba0(mi, i, &b, 1);
-        wheelPos[i] = (wheelPos[i] - a.z) + b.z;
+        mi->GetWheelPosn(i, a, 0);
+        mi->GetWheelPosn(i, b, 1);
+        m_aWheelPosition[i] = (m_aWheelPosition[i] - a.z) + b.z;
     }
 
-    self->m_nUnk86C = 0x10;
-    self->m_nPropSoundCounter = 0;
-    self->m_nUnk870 = 0;
-    self->m_nUnk874 = 0;
-    if (self->m_nModelIndex == -0x3D7) {
-        self->m_nHydraulicTimer = D_0048A238;
+    m_nUnk86C = 0x10;
+    m_nPropSoundCounter = 0;
+    m_nUnk870 = 0;
+    m_nUnk874 = 0;
+    if (m_nModelIndex == -0x3D7) {
+        m_nHydraulicTimer = D_0048A238;
     }
-    RwObject* o;
-    if ((o = FUN_0019b298(self->m_aCarNodes[5])) != NULL) o->flags = 0;
-    if ((o = FUN_0019b298(self->m_aCarNodes[2])) != NULL) o->flags = 0;
-    if ((o = FUN_0019b298(self->m_aCarNodes[7])) != NULL) o->flags = 0;
-    if ((o = FUN_0019b298(self->m_aCarNodes[4])) != NULL) o->flags = 0;
-    FUN_003f3718(self, 1);
-    return self;
+    RwObject* rwObject;
+    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_LF])) != NULL) rwObject->flags = 0;
+    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RF])) != NULL) rwObject->flags = 0;
+    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_LB])) != NULL) rwObject->flags = 0;
+    if ((rwObject = FUN_0019b298(m_aCarNodes[CAR_WHEEL_RB])) != NULL) rwObject->flags = 0;
+    FUN_003f3718(this, 1);
+    return this;
 }
 #else
 __asm__(".balign 8\n");
@@ -559,14 +554,15 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f5090);
 void CPlane::ProcessControl(void) {
     if (m_nEntityStatus == 0) {
         if (m_nModelIndex == -0x3D5 || m_nModelIndex == -0x3D6) {
-            bool b = false;
+            bool bPlayerPad = false;
             if (m_pDriver != NULL) {
-                b = *(s32*)((u8*)m_pDriver + 0x550) == 1;
+                CPed* driver = (CPed*)m_pDriver;
+                bPlayerPad = driver->m_nPedType == 1;
             }
-            u8* pad = FUN_002852a8(b);
+            CPad* pad = CPad::GetPad(bPlayerPad);
             bool pressed = false;
-            if (*(s16*)(pad + 0x30) != 0) {
-                pressed = *(s16*)(pad + 0x60) == 0;
+            if (pad->NewState.RightShock != 0) {
+                pressed = pad->OldState.RightShock == 0;
             }
             if (pressed) {
                 m_bFlag880 = (m_bFlag880 == 0);
@@ -575,7 +571,7 @@ void CPlane::ProcessControl(void) {
     }
 
     if (m_bFlag880 != 0) {
-        if ((m_nFlags260 & 0x100000000000ULL) == 0) {
+        if (!m_bEngineOn) {
             m_bFlag880 = 0;
         } else if ((m_nFlags268 & 0x400) != 0) {
             m_bFlag880 = 0;
@@ -590,7 +586,7 @@ void CPlane::ProcessControl(void) {
         }
     }
 
-    FUN_0013a0a0(this);
+    CAutomobile::ProcessControl();
 
     if (m_pUnk2CC != NULL && m_bIsInWater) {
         f32 spd = m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x
@@ -604,8 +600,8 @@ void CPlane::ProcessControl(void) {
         m_nUnk838 = 0;
     }
 
-    void* mi = (m_nModelIndex < CModelInfo::ms_numModelInfos) ? CModelInfo::ms_modelInfoPtrs[m_nModelIndex] : NULL;
-    if ((*(u32*)((u8*)mi + 0x27C) & 0x40) != 0) {
+    CVehicleModelInfo* modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
+    if ((modelInfo->m_nVehicleFlags & 0x40) != 0) {
         for (s32 i = 3; i >= 0; i--) {
             m_aUnk804[i] = 0;
         }
@@ -630,10 +626,10 @@ void CPlane::ProcessControlInputs(u8 padNum) {
                  + m_vecFrictionMoveSpeed.z * m_matrix.up.z;
 
     m_vecPropDamage.z = ClampPlaneControl(
-        m_vecPropDamage.z + ((f32)FUN_002852c0(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.z) * CTimer::GetTimeStep() * 0.2f,
+        m_vecPropDamage.z + ((f32)CPad::GetPad(padNum)->GetSteeringLeftRight() * 0.0078125f - m_vecPropDamage.z) * CTimer::GetTimeStep() * 0.2f,
         -1.0f, 1.0f);
     m_vecPropDamage.y = ClampPlaneControl(
-        m_vecPropDamage.y + ((f32)FUN_00285460(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.y) * CTimer::GetTimeStep() * 0.2f,
+        m_vecPropDamage.y + ((f32)CPad::GetPad(padNum)->GetSteeringUpDown() * 0.0078125f - m_vecPropDamage.y) * CTimer::GetTimeStep() * 0.2f,
         -1.0f, 1.0f);
 
     CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -647,7 +643,7 @@ void CPlane::ProcessControlInputs(u8 padNum) {
             -1.0f, 1.0f);
     } else {
         m_vecPropDamage.x = ClampPlaneControl(
-            m_vecPropDamage.x + ((f32)FUN_002852c0(CPad::GetPad(padNum)) * 0.0078125f - m_vecPropDamage.x) * CTimer::GetTimeStep() * 0.2f,
+            m_vecPropDamage.x + ((f32)CPad::GetPad(padNum)->GetSteeringLeftRight() * 0.0078125f - m_vecPropDamage.x) * CTimer::GetTimeStep() * 0.2f,
             -1.0f, 1.0f);
     }
 
@@ -655,38 +651,40 @@ void CPlane::ProcessControlInputs(u8 padNum) {
     if (speedScale < 0.1f) {
         speedScale = 0.1f;
     }
-    m_fSteerAngle = -m_vecPropDamage.x * 0.017453294f * ((tHandlingData*)m_pHandlingData)->m_fSteeringLock * speedScale;
+    tHandlingData* handling = (tHandlingData*)m_pHandlingData;
+    m_fSteerAngle = -m_vecPropDamage.x * 0.017453294f * handling->m_fSteeringLock * speedScale;
 
     CVehicleModelInfo* mi2 = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     if ((mi2->m_nVehicleFlags & 0x40) != 0) {
-        if (FUN_00285fa0(CPad::GetPad(padNum)) != 0) {
+        if (CPad::GetPad(padNum)->GetHandBrake() != 0) {
             m_fSteerAngle *= 1.5f;
             m_vecPropDamage.x *= 1.5f;
         }
     }
 
-    s32 accel = FUN_002861d0(CPad::GetPad(padNum));
-    s32 brake = FUN_00286030(CPad::GetPad(padNum));
+    s32 accel = CPad::GetPad(padNum)->GetAccelerate();
+    s32 brake = CPad::GetPad(padNum)->GetBrake();
     m_fPropSpeed = (f32)(accel - brake) * 0.003921569f;
 
     CPad* pad = CPad::GetPad(padNum);
     bool bGearJustPressed = false;
-    if (*(s16*)((u8*)pad + 0x30) != 0) {
-        bGearJustPressed = (*(s16*)((u8*)pad + 0x60) == 0);
+    if (pad->NewState.RightShock != 0) {
+        bGearJustPressed = (pad->OldState.RightShock == 0);
     }
 
+    tFlyingHandlingData* flyingHandling = (tFlyingHandlingData*)m_pFlyingHandlingData;
     if (bGearJustPressed &&
         m_aWheelSuspHeights[0] == 1.0f &&
         m_aWheelSuspHeights[1] == 1.0f &&
         m_aWheelSuspHeights[2] == 1.0f &&
         m_aWheelSuspHeights[3] == 1.0f &&
-        ((tFlyingHandlingData*)m_pFlyingHandlingData)->m_fGearUpR < 1.0f &&
+        flyingHandling->m_fGearUpR < 1.0f &&
         m_nModelIndex != -0x3D8) {
         if (m_fLandingGearStatus == 0.0f) {
-            m_damageManager.m_anWheelStatus[3] = 2;
-            m_damageManager.m_anWheelStatus[0] = 2;
-            m_damageManager.m_anWheelStatus[1] = 2;
-            m_damageManager.m_anWheelStatus[2] = 2;
+            m_damageManager.m_anWheelStatus[3] = WHEEL_STATUS_MISSING;
+            m_damageManager.m_anWheelStatus[0] = WHEEL_STATUS_MISSING;
+            m_damageManager.m_anWheelStatus[1] = WHEEL_STATUS_MISSING;
+            m_damageManager.m_anWheelStatus[2] = WHEEL_STATUS_MISSING;
             m_fLandingGearStatus += D_0048A24C * CTimer::GetTimeStep();
         } else if (m_fLandingGearStatus == 1.0f) {
             m_fLandingGearStatus = D_0048A24C * CTimer::GetTimeStep() - 1.0f;
@@ -708,9 +706,9 @@ void CPlane::ProcessControlInputs(u8 padNum) {
     }
 
     if (m_nModelIndex == -0x3D7) {
-        f32 gunUD = (f32)FUN_00285518(CPad::GetPad(padNum));
+        f32 gunUD = (f32)CPad::GetPad(padNum)->GetCarGunUpDown();
         if ((gunUD < 0.0f ? -gunUD : gunUD) > 10.0f) {
-            s32 newVal = (s32)m_nHydraulicTimer + (s16)(s32)((f32)FUN_00285518(CPad::GetPad(padNum)) * D_0048A250 * CTimer::GetTimeStep() * 0.0078125f);
+            s32 newVal = (s32)m_nHydraulicTimer + (s16)(s32)((f32)CPad::GetPad(padNum)->GetCarGunUpDown() * D_0048A250 * CTimer::GetTimeStep() * 0.0078125f);
             if (newVal < 0) {
                 newVal = 0;
             }
@@ -723,23 +721,23 @@ void CPlane::ProcessControlInputs(u8 padNum) {
 
     FUN_003f3718(this, 0);
     m_fGasPedal = 0.0f;
-    if (fwdSpeed > m_fGasPedal && FUN_00286030(CPad::GetPad(padNum)) != 0) {
+    if (fwdSpeed > m_fGasPedal && CPad::GetPad(padNum)->GetBrake() != 0) {
         if (fwdSpeed > 0.35f) {
-            m_fBrakePedal = (f32)FUN_00286030(CPad::GetPad(padNum)) * 0.0019607844f;
+            m_fBrakePedal = (f32)CPad::GetPad(padNum)->GetBrake() * 0.0019607844f;
         } else {
-            m_fBrakePedal = (f32)FUN_00286030(CPad::GetPad(padNum)) * 0.003921569f;
+            m_fBrakePedal = (f32)CPad::GetPad(padNum)->GetBrake() * 0.003921569f;
         }
     } else {
         if (m_vecFrictionMoveSpeed.Magnitude() < 0.1f &&
-            FUN_00286030(CPad::GetPad(padNum)) < 10 &&
-            FUN_002861d0(CPad::GetPad(padNum)) < 10) {
+            CPad::GetPad(padNum)->GetBrake() < 10 &&
+            CPad::GetPad(padNum)->GetAccelerate() < 10) {
             m_fBrakePedal = 0.5f;
         } else {
             m_fBrakePedal = 0.01f;
         }
     }
 
-    if (*(u16*)((u8*)CPad::GetPad(padNum) + 0x96) != 0) {
+    if (CPad::GetPad(padNum)->DisablePlayerControls != 0) {
         m_fBrakePedal = 1.0f;
         FUN_003f3718(this, 1);
         m_fGasPedal = 0.0f;
@@ -1676,7 +1674,7 @@ void CPlane::UpdatePlanes(void) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FUN_003f88b8(&spawnPos, &targetPos, &heading, &zOffset, bBig);
-            CPlane* plane = FUN_003f4c68((CPlane*)FUN_003e68e0(0x8B0), D_004CD664, 1);
+            CPlane* plane = ((CPlane*)FUN_003e68e0(0x8B0))->Construct(D_004CD664, 1);
             FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, plane);
             plane->m_fUnk83C = heading;
             FUN_003f2918(heading, (f32*)plane);
