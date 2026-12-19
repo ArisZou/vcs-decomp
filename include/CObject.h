@@ -88,6 +88,13 @@ public:
             u64 m_bCollisionStreetLight : 1; // bit 25 (VCS street-light flag)
             u64 m_nPad1E0_26_63 : 38;
         };
+        struct {
+            u64 m_nPickupPad16 : 16;
+            u64 m_bAmmoCollected : 1;        // bit 17
+            u64 m_bPickupObjWithMessage : 1; // bit 18
+            u64 m_bOutOfStock : 1;           // bit 19
+            u64 m_nPickupPad20_63 : 44;
+        };
         u64 m_nObjectFlags;                  // 0x1E0..0x1E7
     };
     u8 m_nPad1E8[8];                         // 0x1E8..0x1EF

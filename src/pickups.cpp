@@ -4,6 +4,10 @@
 #include "CPool.h"
 #include "CPed.h"
 #include "CPlayerInfo.h"
+#include "CModelInfo.h"
+#include "CObject.h"
+#include "CCamera.h"
+#include "CCutsceneMgr.h"
 
 struct CPowerUpObject {
     u8 m_pad00[3];             // 0x00
@@ -23,7 +27,12 @@ struct CPickupModelIndices {
     u16 m_nPickupMoney;        // 0x50
     u8 m_pad52[0x32];          // 0x52..0x83
     u16 m_nPowerUpPickup;      // 0x84
-    u8 m_pad86[0x16];          // 0x86..0x9B
+    u8 m_pad86[0x0C];          // 0x86..0x91
+    u16 m_nPickupPowerUp1;     // 0x92
+    u16 m_nPickupPowerUp2;     // 0x94
+    u16 m_nPickupPowerUp3;     // 0x96
+    u16 m_nPickupSpecial1;     // 0x98
+    u16 m_nPickupSpecial2;     // 0x9A
     u16 m_nPickupAdrenaline;   // 0x9C
     u16 m_nPickupBodyArmour;   // 0x9E
     u16 m_nPickupInfo;         // 0xA0
@@ -79,6 +88,14 @@ struct tPickupMessage {
     u16 money;
 };
 
+struct CPickupColor {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 pad;
+    f32 unk;
+};
+
 static inline f32 Fabsf(f32 x) {
     f32 res;
     __asm__("abs.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -110,7 +127,7 @@ extern "C" {
     extern u8* D_0048A040;
     extern CPickupModelIndices* gpModelIndices __asm__("D_0048A040");
     extern s32 D_004CD10C;
-    extern void** D_00486518;
+    extern CBaseModelInfo** D_00486518;
     extern u8* D_006EDF34;
     extern CPool* D_00487AA4;
     extern u16 D_004868E0[];
@@ -160,7 +177,7 @@ extern "C" {
     extern CVector D_006F4500;
     extern void* D_0048917C;
     extern f32 D_004CD110;
-    extern void* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
     extern void* D_0048F374;
     extern void* D_0048A2A0;
     extern u32 D_004CD30C;
@@ -191,7 +208,7 @@ extern "C" {
     extern u8 D_004FF1C8[];
     extern u8 D_004FF3C8[];
     extern tPickupMessage D_0072D448[16];
-    extern u8 D_00486990[];
+    extern CPickupColor D_00486990[];
     extern u32 D_004CD314;
     extern u8 D_006EE250;
 
@@ -251,7 +268,7 @@ extern "C" {
     s32 CPickups_ClearPowerUpPickups(void) __asm__("FUN_001de198");
     s32 CPickups_IsPlayerNearPickup(f32 rangeSq, const CVectorPad* pos) __asm__("FUN_001decd0");
     void CPickup_ExtractAmmoFromPickup(CPickup* pickup, CPed* ped) __asm__("FUN_001df420");
-    void FUN_001df618(CEntity* ent);
+    void CPickups_DoPickUpEffects(CEntity* ent) __asm__("FUN_001df618");
     void FUN_001e0b38(CEntity* ent);
     void FUN_001e0e08(CEntity* ent);
     void FUN_001e10e8(void);
@@ -974,7 +991,23 @@ void FUN_001df590(CPickup* pickup) {
 }
 
 #ifdef NON_MATCHING
-void FUN_001df618(CEntity* ent) {
+struct CPickupMatrixTemp : public CMatrix {
+    CMatrix* volatile m_pMatrix;
+    volatile bool m_bOwnsMatrix;
+
+    CPickupMatrixTemp() : m_pMatrix(NULL), m_bOwnsMatrix(false) {}
+    ~CPickupMatrixTemp() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+};
+
+static inline CEntity* PickupCoronaEntity(CEntity* ent, s32 offset) {
+    return (CEntity*)((u8*)ent + offset);
+}
+
+void CPickups_DoPickUpEffects(CEntity* ent) {
     bool doEffects = true;
     s32 colorIdx = 0;
 
@@ -985,51 +1018,55 @@ void FUN_001df618(CEntity* ent) {
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+    if (D_0048F820->m_bRunning != 0) {
         return;
     }
 
+    CObject* object = static_cast<CObject*>(ent);
     s16 model = ent->m_nModelIndex;
-    if (model == *(u16*)(D_0048A040 + 0xA8) || model == *(u16*)(D_0048A040 + 0xAA)) {
+    if (model == gpModelIndices->m_nPickupKillFrenzy ||
+        model == gpModelIndices->m_nPickupKillFrenzy2) {
         if (FUN_00255da8() == 0 && FUN_002a9e08() == 0) {
-            *(u64*)((u8*)ent + 0x48) &= ~0x4000000000ULL;
+            ent->m_bDoNotRender = 0;
         } else {
-            *(u64*)((u8*)ent + 0x48) |= 0x4000000000ULL;
+            ent->m_bDoNotRender = 1;
         }
     }
 
-    if ((*(u64*)((u8*)ent + 0x48) & 0x4000000000ULL) != 0) {
+    if (ent->m_bDoNotRender) {
         return;
     }
 
     u16 umodel = (u16)model;
-    if (umodel == *(u16*)(D_0048A040 + 0x9C) || umodel == *(u16*)(D_0048A040 + 0xAC)) {
+    if (umodel == gpModelIndices->m_nPickupAdrenaline ||
+        umodel == gpModelIndices->m_nPickupCamera) {
         doEffects = false;
         colorIdx = 0x28;
-    } else if (umodel == *(u16*)(D_0048A040 + 0x9E)) {
+    } else if (umodel == gpModelIndices->m_nPickupBodyArmour) {
         colorIdx = 0x29;
-    } else if (umodel == *(u16*)(D_0048A040 + 0xA6) ||
-               umodel == *(u16*)(D_0048A040 + 0xA0) ||
-               umodel == *(u16*)(D_0048A040 + 0xA8) ||
-               umodel == *(u16*)(D_0048A040 + 0xAA)) {
+    } else if (umodel == gpModelIndices->m_nPickupBribe ||
+               umodel == gpModelIndices->m_nPickupInfo ||
+               umodel == gpModelIndices->m_nPickupKillFrenzy ||
+               umodel == gpModelIndices->m_nPickupKillFrenzy2) {
         doEffects = false;
-    } else if (umodel == *(u16*)(D_0048A040 + 0xA2) || umodel == *(u16*)(D_0048A040 + 0xA4)) {
-        doEffects = false;
-        colorIdx = 0x28;
-    } else if (umodel == *(u16*)(D_0048A040 + 0xB2) ||
-               umodel == *(u16*)(D_0048A040 + 0xB4) ||
-               umodel == *(u16*)(D_0048A040 + 0xAE) ||
-               umodel == *(u16*)(D_0048A040 + 0xB0)) {
-        doEffects = false;
-    } else if (umodel == *(u16*)(D_0048A040 + 0xB6) ||
-               umodel == *(u16*)(D_0048A040 + 0x92) ||
-               umodel == *(u16*)(D_0048A040 + 0x94) ||
-               umodel == *(u16*)(D_0048A040 + 0x96)) {
+    } else if (umodel == gpModelIndices->m_nPickupHealth ||
+               umodel == gpModelIndices->m_nPickupBonus) {
         doEffects = false;
         colorIdx = 0x28;
-    } else if (umodel == *(u16*)(D_0048A040 + 0x84) ||
-               umodel == *(u16*)(D_0048A040 + 0x98) ||
-               umodel == *(u16*)(D_0048A040 + 0x9A)) {
+    } else if (umodel == gpModelIndices->m_nPickupProperty ||
+               umodel == gpModelIndices->m_nPickupPropertyForSale ||
+               umodel == gpModelIndices->m_nPickupRevenue ||
+               umodel == gpModelIndices->m_nPickupSaveGame) {
+        doEffects = false;
+    } else if (umodel == gpModelIndices->m_nPickupClothes ||
+               umodel == gpModelIndices->m_nPickupPowerUp1 ||
+               umodel == gpModelIndices->m_nPickupPowerUp2 ||
+               umodel == gpModelIndices->m_nPickupPowerUp3) {
+        doEffects = false;
+        colorIdx = 0x28;
+    } else if (umodel == gpModelIndices->m_nPowerUpPickup ||
+               umodel == gpModelIndices->m_nPickupSpecial1 ||
+               umodel == gpModelIndices->m_nPickupSpecial2) {
         doEffects = false;
     } else {
         colorIdx = FUN_001ddfe8(umodel);
@@ -1037,115 +1074,121 @@ void FUN_001df618(CEntity* ent) {
 
     CVectorPad pos = pickup->m_vecPos;
     if (doEffects) {
-        u32 t = (D_004CD104 >> 9) & 7;
-        bool b1 = false;
-        if (t > 2) {
-            b1 = true;
-            if (t == 3) {
-                b1 = (FUN_00408058() & 3) != 0;
+        u32 timerVal = (D_004CD104 >> 9) & 7;
+        bool corona1 = false;
+        if (timerVal > 2) {
+            corona1 = true;
+            if (timerVal == 3) {
+                corona1 = (FUN_00408058() & 3) != 0;
             }
         }
-        u32 t2 = (t - 1) & 7;
-        bool b2 = false;
-        if (t2 > 2) {
-            b2 = true;
-            if (t2 == 3) {
-                b2 = (FUN_00408058() & 3) != 0;
+
+        u32 timerVal2 = (timerVal - 1) & 7;
+        bool corona2 = false;
+        if (timerVal2 > 2) {
+            corona2 = true;
+            if (timerVal2 == 3) {
+                corona2 = (FUN_00408058() & 3) != 0;
             }
         }
-        if ((*(u64*)((u8*)ent + 0x1E0) & 0x20000) != 0) {
-            b2 = false;
-            b1 = false;
+
+        if (object->m_bAmmoCollected) {
+            corona2 = false;
+            corona1 = false;
         }
-        u8* col = &D_00486990[colorIdx * 8];
-        if (b1) {
+
+        const CPickupColor& col = D_00486990[colorIdx];
+        if (corona1) {
             FUN_0027dd10(-0.76f, 65.0f, 0, -0.4f, ent,
-                         (u8)(s32)((f32)col[0] * 0.45f),
-                         (u8)(s32)((f32)col[1] * 0.45f),
-                         (u8)(s32)((f32)col[2] * 0.45f), 0xFF, &pos, 7, 0);
+                         (u8)(s32)((f32)col.r * 0.45f),
+                         (u8)(s32)((f32)col.g * 0.45f),
+                         (u8)(s32)((f32)col.b * 0.45f), 0xFF, &pos, 7, 0);
             FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
                          D_0048917C, &pos, 0,
-                         (u8)(s32)((f32)col[0] * 0.3f),
-                         (u8)(s32)((f32)col[1] * 0.3f),
-                         (u8)(s32)((f32)col[2] * 0.3f));
-            CVectorPad pPos = pos;
-            CVectorPad pVel;
-            pVel.x = 0.0f;
-            pVel.y = 0.0f;
-            pVel.z = 0.0f;
-            u8 r = (u8)FUN_00408058();
-            FUN_0040e1d0((f32)(r & 0xF) * 0.1f + 3.0f,
-                         (f32)col[0] * 0.00390625f,
-                         (f32)col[1] * 0.00390625f,
-                         (f32)col[2] * 0.00390625f,
-                         0, &pPos, &pVel, 0, 1);
+                         (u8)(s32)((f32)col.r * 0.3f),
+                         (u8)(s32)((f32)col.g * 0.3f),
+                         (u8)(s32)((f32)col.b * 0.3f));
+            CVectorPad lightPos = pos;
+            CVectorPad lightDir;
+            lightDir.x = 0.0f;
+            lightDir.y = 0.0f;
+            lightDir.z = 0.0f;
+            u8 random = (u8)FUN_00408058();
+            FUN_0040e1d0((f32)(random & 0xF) * 0.1f + 3.0f,
+                         (f32)col.r * 0.00390625f,
+                         (f32)col.g * 0.00390625f,
+                         (f32)col.b * 0.00390625f,
+                         0, &lightPos, &lightDir, 0, 1);
         } else {
             FUN_0027dd10(-0.57f, 65.0f, 0, 1.5f, ent, 0, 0, 0, 0xFF, &pos, 7, 0);
         }
-        if (b2) {
-            FUN_0027dd10(-0.6f, 65.0f, 0, -0.4f, (CEntity*)((u8*)ent + 1),
-                         (u8)(s32)((f32)col[0] * 0.55f),
-                         (u8)(s32)((f32)col[1] * 0.55f),
-                         (u8)(s32)((f32)col[2] * 0.55f), 0xFF, &pos, 7, 0);
-            if (!b1) {
+
+        if (corona2) {
+            FUN_0027dd10(-0.6f, 65.0f, 0, -0.4f, PickupCoronaEntity(ent, 1),
+                         (u8)(s32)((f32)col.r * 0.55f),
+                         (u8)(s32)((f32)col.g * 0.55f),
+                         (u8)(s32)((f32)col.b * 0.55f), 0xFF, &pos, 7, 0);
+            if (!corona1) {
                 FUN_003899b0(2.0f, 0.0f, 0.0f, -2.0f, 4.0f, 1.0f, 40.0f, 0, ent, 2,
                              D_0048917C, &pos, 0,
-                             (u8)(s32)((f32)col[0] * 0.25f),
-                             (u8)(s32)((f32)col[1] * 0.25f),
-                             (u8)(s32)((f32)col[2] * 0.25f));
+                             (u8)(s32)((f32)col.r * 0.25f),
+                             (u8)(s32)((f32)col.g * 0.25f),
+                             (u8)(s32)((f32)col.b * 0.25f));
             }
         } else {
-            FUN_0027dd10(-0.45f, 65.0f, 0, 1.5f, (CEntity*)((u8*)ent + 1), 0, 0, 0, 0xFF, &pos, 7, 0);
+            FUN_0027dd10(-0.45f, 65.0f, 0, 1.5f, PickupCoronaEntity(ent, 1), 0, 0, 0, 0xFF, &pos, 7, 0);
         }
     }
 
-    u64 objFlags = *(u64*)((u8*)ent + 0x1E0);
-    if ((objFlags & 0x40000) != 0 || (objFlags & 0x80000) != 0 ||
-        *((u8*)ent + 0x1D8) != 0 || *(s16*)((u8*)ent + 0x1D4) != 0) {
-        f32 dx = D_006F4500.x - ent->m_matrix.pos.x;
-        f32 dy = D_006F4500.y - ent->m_matrix.pos.y;
+    if (object->m_bPickupObjWithMessage || object->m_bOutOfStock ||
+        object->m_nBonusValue != 0 || object->m_nCostValue != 0) {
+        const CVectorPad& camPos = TheCamera.GetPosition();
+        f32 dx = camPos.x - ent->m_matrix.pos.x;
+        f32 dy = camPos.y - ent->m_matrix.pos.y;
         f32 dist = VecMag(dx, dy, 0.0f);
         if (dist < 14.0f && D_004CD304 < 16) {
-            CVectorPad worldPos;
-            worldPos.x = ent->m_matrix.pos.x;
-            worldPos.y = ent->m_matrix.pos.y;
-            worldPos.z = ent->m_matrix.pos.z + 0.7f;
+            CVectorPad worldPos(ent->m_matrix.pos.x, ent->m_matrix.pos.y, ent->m_matrix.pos.z + 0.7f);
             CVectorPad screenPos;
-            f32 w, h;
-            if (FUN_0039fc48(&worldPos, &screenPos, &w, &h, 1) != 0) {
+            f32 distX;
+            f32 distY;
+            if (FUN_0039fc48(&worldPos, &screenPos, &distX, &distY, 1) != 0) {
                 tPickupMessage* msg = &D_0072D448[D_004CD304];
                 msg->x = screenPos.x;
                 msg->y = screenPos.y;
-                msg->distX = w;
-                msg->distY = h;
+                msg->distX = distX;
+                msg->distY = distY;
                 msg->weaponType = FUN_001ddfe8(ent->m_nModelIndex);
-                u8* col = &D_00486990[colorIdx * 8];
-                msg->r = col[0];
-                msg->g = col[1];
-                msg->b = col[2];
+                const CPickupColor& col = D_00486990[colorIdx];
+                msg->r = col.r;
+                msg->g = col.g;
+                msg->b = col.b;
                 msg->a = (u8)(s32)((1.0f - dist * 0.071428575f) * 255.0f);
-                if ((*(u64*)((u8*)ent + 0x1E0) & 0x80000) != 0) {
+                if (object->m_bOutOfStock) {
                     msg->bOutOfStock |= 1;
                 } else {
                     msg->bOutOfStock &= ~1;
                 }
-                msg->quantity = *((u8*)ent + 0x1D8);
-                msg->money = *(u16*)((u8*)ent + 0x1D4);
+                msg->quantity = (u8)object->m_nBonusValue;
+                msg->money = object->m_nCostValue;
                 D_004CD304++;
             }
         }
     }
 
     s16 curModel = ent->m_nModelIndex;
-    u8* colModel = *(u8**)((u8*)D_00486518[curModel] + 0x14);
-    f32 dimY = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
-    f32 dimZ = *(f32*)(colModel + 0x28) - *(f32*)(colModel + 0x18);
+    CBaseModelInfo* modelInfo = D_00486518[curModel];
+    CColModel* colModel = modelInfo->GetColModel();
+    const CVectorPad& boundMin = colModel->m_boundBox.m_vecMin;
+    const CVectorPad& boundMax = colModel->m_boundBox.m_vecMax;
+    f32 dimX = boundMax.x - boundMin.x;
+    f32 dimY = boundMax.y - boundMin.y;
+    f32 dimZ = boundMax.z - boundMin.z;
     f32 maxDim = (dimY < dimZ) ? dimZ : dimY;
-    f32 dimX = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
     f32 maxDim2 = (dimX < maxDim) ? maxDim : dimX;
     if (maxDim2 <= 0.0f) {
         return;
     }
+
     f32 scale = 1.2f / maxDim2;
     scale = (((scale > 1.0f) ? scale : 1.0f) - 1.0f) * 0.6f + 1.0f;
     if (curModel == 0x16A || curModel == 0x16E) {
@@ -1153,13 +1196,13 @@ void FUN_001df618(CEntity* ent) {
     }
 
     f32 angle = (f32)(D_004CD104 & 0x7FF) * 0.0030566407f;
-    f32 s = FUN_0044a0e0(angle) * scale;
-    f32 c = FUN_0044a2d0(angle);
-    ent->m_matrix.right.x = s;
-    ent->m_matrix.right.y = c * scale;
+    f32 cosAngle = FUN_0044a0e0(angle) * scale;
+    f32 sinAngle = FUN_0044a2d0(angle);
+    ent->m_matrix.right.x = cosAngle;
+    ent->m_matrix.right.y = sinAngle * scale;
     ent->m_matrix.right.z = 0.0f;
-    ent->m_matrix.up.x = -(c * scale);
-    ent->m_matrix.up.y = s;
+    ent->m_matrix.up.x = -(sinAngle * scale);
+    ent->m_matrix.up.y = cosAngle;
     ent->m_matrix.up.z = 0.0f;
     ent->m_matrix.at.x = 0.0f;
     ent->m_matrix.at.y = 0.0f;
@@ -1169,36 +1212,45 @@ void FUN_001df618(CEntity* ent) {
         ent->m_matrix.pos.x = pickup->m_vecPos.x;
         ent->m_matrix.pos.y = pickup->m_vecPos.y;
         ent->m_matrix.pos.z = pickup->m_vecPos.z;
-        CMatrix m1;
-        f32 sa = FUN_0044a0e0(ent->m_matrix.right.z);
-        f32 ca = FUN_0044a2d0(0.0f);
-        m1.right.x = 1.0f; m1.right.y = 0.0f; m1.right.z = 0.0f;
-        m1.up.x = 0.0f; m1.up.y = sa; m1.up.z = ca;
-        m1.at.x = 0.0f; m1.at.y = -ca; m1.at.z = sa;
-        m1.pos.x = 0.0f; m1.pos.y = 0.0f; m1.pos.z = 0.0f;
 
-        f32 sx = FUN_0044a0e0(0.0781384f);
-        f32 cx = FUN_0044a2d0(0.0781384f);
-        f32 sy = FUN_0044a0e0(-0.51890385f);
-        f32 cy = FUN_0044a2d0(-0.51890385f);
-        f32 sz = FUN_0044a0e0(-0.018570304f);
-        f32 cz = FUN_0044a2d0(-0.018570304f);
+        CPickupMatrixTemp m1;
+        f32 cosX = FUN_0044a0e0(ent->m_matrix.right.z);
+        f32 sinX = FUN_0044a2d0(0.0f);
+        m1.right.x = 1.0f;
+        m1.right.y = 0.0f;
+        m1.right.z = 0.0f;
+        m1.up.x = 0.0f;
+        m1.up.y = cosX;
+        m1.up.z = sinX;
+        m1.at.x = 0.0f;
+        m1.at.y = -sinX;
+        m1.at.z = cosX;
+        m1.pos.x = 0.0f;
+        m1.pos.y = 0.0f;
+        m1.pos.z = 0.0f;
 
-        CMatrix rot;
-        rot.right.x = cz * cy - sz * cx * sy;
-        rot.right.y = sz * cy + cz * cx * sy;
-        rot.right.z = -sx * sy;
-        rot.up.x = -sz * sx;
-        rot.up.y = cz * sx;
-        rot.up.z = cx;
-        rot.at.x = cz * sy + sz * cx * cy;
-        rot.at.y = sz * sy - cz * cx * cy;
-        rot.at.z = sx * cy;
+        f32 cosRotX = FUN_0044a0e0(0.0781384f);
+        f32 sinRotX = FUN_0044a2d0(0.0781384f);
+        f32 cosRotY = FUN_0044a0e0(-0.51890385f);
+        f32 sinRotY = FUN_0044a2d0(-0.51890385f);
+        f32 cosRotZ = FUN_0044a0e0(-0.018570304f);
+        f32 sinRotZ = FUN_0044a2d0(-0.018570304f);
+
+        CPickupMatrixTemp rot;
+        rot.right.x = sinRotZ * sinRotY - cosRotZ * sinRotX * cosRotY;
+        rot.right.y = cosRotZ * sinRotY + sinRotZ * sinRotX * cosRotY;
+        rot.right.z = -cosRotX * cosRotY;
+        rot.up.x = -cosRotZ * cosRotX;
+        rot.up.y = sinRotZ * cosRotX;
+        rot.up.z = sinRotX;
+        rot.at.x = sinRotZ * cosRotY + cosRotZ * sinRotX * sinRotY;
+        rot.at.y = cosRotZ * cosRotY - sinRotZ * sinRotX * sinRotY;
+        rot.at.z = cosRotX * sinRotY;
         rot.pos.x = 0.829f;
         rot.pos.y = -0.001f;
         rot.pos.z = 0.226f;
 
-        CMatrix m2;
+        CPickupMatrixTemp m2;
         m2.right.x = rot.right.x * m1.right.x + rot.up.x * m1.right.y + rot.at.x * m1.right.z;
         m2.right.y = rot.right.y * m1.right.x + rot.up.y * m1.right.y + rot.at.y * m1.right.z;
         m2.right.z = rot.right.z * m1.right.x + rot.up.z * m1.right.y + rot.at.z * m1.right.z;
@@ -1234,19 +1286,20 @@ void FUN_001df618(CEntity* ent) {
     if (doEffects) {
         CVectorPad axis;
         if (dimX == maxDim2) {
-            axis.x = *(f32*)(colModel + 0x20) - *(f32*)(colModel + 0x10);
+            axis.x = dimX;
             axis.y = 0.0f;
             axis.z = 0.0f;
         } else if (dimY == maxDim2) {
             axis.x = 0.0f;
-            axis.y = *(f32*)(colModel + 0x24) - *(f32*)(colModel + 0x14);
+            axis.y = dimY;
             axis.z = 0.0f;
         } else {
             axis.x = 0.0f;
             axis.y = 0.0f;
-            axis.z = *(f32*)(colModel + 0x28) - *(f32*)(colModel + 0x18);
+            axis.z = dimZ;
         }
-        u8* col = &D_00486990[colorIdx * 8];
+
+        const CPickupColor& col = D_00486990[colorIdx];
         for (s32 i = 0; i < 4; i++) {
             f32 frac = (f32)i * 0.33333334f;
             f32 ax = frac * axis.x;
@@ -1256,10 +1309,10 @@ void FUN_001df618(CEntity* ent) {
             pt.x = ent->m_matrix.right.x * ax + ent->m_matrix.up.x * ay + ent->m_matrix.at.x * az + ent->m_matrix.pos.x;
             pt.y = ent->m_matrix.right.y * ax + ent->m_matrix.up.y * ay + ent->m_matrix.at.y * az + ent->m_matrix.pos.y;
             pt.z = ent->m_matrix.right.z * ax + ent->m_matrix.up.z * ay + ent->m_matrix.at.z * az + ent->m_matrix.pos.z;
-            FUN_0027dd10(-1.0f, 65.0f, 0, -0.5f, (CEntity*)((u8*)ent + 2 + i),
-                         (u8)(s32)((f32)col[0] * 0.15f),
-                         (u8)(s32)((f32)col[1] * 0.15f),
-                         (u8)(s32)((f32)col[2] * 0.15f), 0xFF, &pt, 0, 0);
+            FUN_0027dd10(-1.0f, 65.0f, 0, -0.5f, PickupCoronaEntity(ent, 2 + i),
+                         (u8)(s32)((f32)col.r * 0.15f),
+                         (u8)(s32)((f32)col.g * 0.15f),
+                         (u8)(s32)((f32)col.b * 0.15f), 0xFF, &pt, 0, 0);
         }
     }
 }
