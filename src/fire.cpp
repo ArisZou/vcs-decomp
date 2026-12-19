@@ -2,6 +2,9 @@
 #include "CFire.h"
 #include "CRect.h"
 #include "CEntity.h"
+#include "CPed.h"
+#include "CAutomobile.h"
+#include "CObject.h"
 
 extern "C" {
     extern volatile u32 D_004CD104;
@@ -55,12 +58,12 @@ extern "C" {
     CFire* FUN_002bd340(CFire* self);
     CFireManager* FUN_002bd3d0(CFireManager* self);
     s32 FUN_002bd438(CFireManager* self);
-    void FUN_002bd478(CFireManager* self);
+    void CFireManager_Update(CFireManager* self) __asm__("FUN_002bd478");
     s32 FUN_002bd4d8(CFireManager* self);
-    CFire* FUN_002bd520(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithFlames);
-    CFire* FUN_002bd608(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange);
-    void FUN_002bd6f0(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation);
-    CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation);
+    CFire* CFireManager_FindNearestFire(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithEntity) __asm__("FUN_002bd520");
+    CFire* CFireManager_FindFurthestFire_NeverMindFireMen(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange) __asm__("FUN_002bd608");
+    void CFireManager_StartFire(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation) __asm__("FUN_002bd6f0");
+    CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation) __asm__("FUN_002bd7c8");
     void FUN_002bdd68(CFire* self);
     void FUN_002bddc8(CFire* self);
     void FUN_002be8d0(CFire* self);
@@ -91,11 +94,49 @@ static inline void CopyVecPad(CVectorPad& dst, const CVectorPad& src) {
 }
 
 static inline u32 GetEntityType(CEntity* ent) {
-    return (*(u64*)((u8*)ent + 0x48)) & 0xE;
+    return ent->m_nFlags & 0xE;
 }
 
 static inline u32 GetEntityTypeShifted(CEntity* ent) {
-    return ((s64)(*(u64*)((u8*)ent + 0x48) << 31) >> 32) & 7;
+    return ((s64)(ent->m_nFlags << 31) >> 32) & 7;
+}
+
+// Attachment carried by the VCS special entity type (0xE).
+struct CFireAttachment {
+    u8 m_pad00[0x04];               // 0x00..0x03
+    u8 m_nUnk04;                    // 0x04
+    u8 m_pad05[0x05];               // 0x05..0x09
+    u8 m_aKey0A[4];                 // 0x0A..0x0D
+    u8 m_pad0E[0x6A];               // 0x0E..0x77
+    struct CFireAttachmentData* m_pData; // 0x78
+    u8 m_pad7C[0x08];               // 0x7C..0x83
+    void** m_vtable;                // 0x84
+};
+
+struct CFireAttachmentData {
+    u8 m_pad00[0xC2];               // 0x00..0xC1
+    s8 m_nTypeC2;                   // 0xC2
+    u8 m_padC3[0x185];              // 0xC3..0x247
+    f32 m_fUnk248;                  // 0x248
+};
+
+struct CSpecialEntity : public CEntity {
+    u8 m_pad060[0x100];             // 0x060..0x15F
+    CFireAttachment* m_pAttached;   // 0x160
+    u8 m_pad164[0x0C];              // 0x164..0x16F
+    CFire* m_pFire170;              // 0x170
+    u8 m_pad174[0x04];              // 0x174..0x177
+    CFire* m_pFire178;              // 0x178
+};
+
+static inline CFireAttachmentData* LoadAttachmentData(CFireAttachment* attachment, u8* result) {
+    if (attachment->m_pData == NULL) {
+        u32 key;
+        __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
+        attachment->m_pData = (CFireAttachmentData*)FUN_0038e9f8(attachment, &key, result);
+        attachment->m_nUnk04 = result[0];
+    }
+    return attachment->m_pData;
 }
 
 // 0x002bd340: CFire::CFire()
@@ -146,7 +187,7 @@ extern "C" s32 FUN_002bd438(CFireManager* self) {
 
 // 0x002bd478: CFireManager::Update()
 #ifdef NON_MATCHING
-extern "C" void FUN_002bd478(CFireManager* self) {
+void CFireManager_Update(CFireManager* self) {
     for (s32 i = 0; i < 40; i++) {
         if (self->m_aFires[i].m_bIsOngoing) {
             FUN_002bddc8(&self->m_aFires[i]);
@@ -170,7 +211,7 @@ extern "C" s32 FUN_002bd4d8(CFireManager* self) {
 
 // 0x002bd520: CFireManager::FindNearestFire()
 #ifdef NON_MATCHING
-extern "C" CFire* FUN_002bd520(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithEntity) {
+CFire* CFireManager_FindNearestFire(CFireManager* self, const CVector& vecPos, f32* pDistance, s32 bOnlyWithEntity) {
     f32 minDist = 999999.0f;
     s32 minIdx = -1;
     for (s32 i = 0; i < 40; i++) {
@@ -198,7 +239,7 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd520);
 
 // 0x002bd608: CFireManager::FindFurthestFire_NeverMindFireMen()
 #ifdef NON_MATCHING
-extern "C" CFire* FUN_002bd608(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange) {
+CFire* CFireManager_FindFurthestFire_NeverMindFireMen(CFireManager* self, const CVector& coords, f32 minRange, f32 maxRange) {
     f32 maxDist = 0.0f;
     s32 maxIdx = -1;
     for (s32 i = 0; i < 40; i++) {
@@ -223,7 +264,7 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd608);
 
 // 0x002bd6f0: CFireManager::StartFire(CVectorPad, f32, u8)
 #ifdef NON_MATCHING
-extern "C" void FUN_002bd6f0(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation) {
+void CFireManager_StartFire(CFireManager* self, const CVectorPad& pos, f32 size, u8 propagation) {
     s32 idx = FUN_002bd438(self);
     if (idx != -1) {
         CFire* fire = &self->m_aFires[idx];
@@ -248,38 +289,41 @@ INCLUDE_ASM("asm/nonmatchings/fire", FUN_002bd6f0);
 
 // 0x002bd7c8: CFireManager::StartFire(CEntity*, CEntity*, f32, u8)
 #ifdef NON_MATCHING
-extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation) {
-    u8* ent = (u8*)entityOnFire;
+CFire* CFireManager_StartFireOnEntity(CFireManager* self, CEntity* entityOnFire, CEntity* fleeFrom, f32 strength, u8 propagation) {
     u32 type = GetEntityType(entityOnFire);
     if (type == 6) {
-        if (*(s32*)(ent + 0x6B0) != 0) {
+        CPed* ped = (CPed*)entityOnFire;
+        if (ped->m_pFire != NULL) {
             return NULL;
         }
         if (!FUN_001fd9e0(entityOnFire)) {
             return NULL;
         }
     } else if (type == 8) {
-        if (*(s8*)(ent + 0x1DE) < 1) {
+        CObject* object = (CObject*)entityOnFire;
+        if (object->m_nHealth < 1) {
             return NULL;
         }
-        if (*(s32*)(ent + 0x1C4) != 0) {
+        if (object->m_pFire != NULL) {
             return NULL;
         }
     } else if (type == 4) {
-        if (*(s32*)(ent + 0x254) != 0) {
+        CVehicle* vehicle = (CVehicle*)entityOnFire;
+        if (vehicle->m_pCarFire != NULL) {
             return NULL;
         }
-        if (*(s32*)(ent + 0x354) == 0 && FUN_003f4848(ent + 0x3B0) > 0xE0) {
+        if (vehicle->m_vehType == 0 && ((CAutomobile*)entityOnFire)->m_damageManager.GetEngineStatus() > 0xE0) {
             return NULL;
         }
     } else if (type == 0xE) {
-        u8* p = *(u8**)(ent + 0x160);
-        typedef s32 (*GetSubTypeFn)(void*);
-        s32 subType = (*(GetSubTypeFn*)(*(u8**)(p + 0x84) + 0x24))(p);
+        CSpecialEntity* special = (CSpecialEntity*)entityOnFire;
+        CFireAttachment* attachment = special->m_pAttached;
+        typedef s32 (*GetAttachmentTypeFn)(CFireAttachment*);
+        s32 subType = (*(GetAttachmentTypeFn*)((void**)attachment->m_vtable)[0x24 / 4])(attachment);
         switch (subType) {
         case 0:
         case 1:
-            if (*(s32*)(ent + 0x178) != 0) {
+            if (special->m_pFire178 != NULL) {
                 return NULL;
             }
             break;
@@ -290,29 +334,15 @@ extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntit
         case 9:
         case 10:
         case 11: {
-            if (*(s32*)(ent + 0x170) != 0) {
+            if (special->m_pFire170 != NULL) {
                 return NULL;
             }
-            u8* mi = *(u8**)(ent + 0x160);
-            u8* h = *(u8**)(mi + 0x78);
-            if (h == NULL) {
-                u32 id = *(u32*)(mi + 10);
-                u8 tmp[4];
-                h = (u8*)FUN_0038e9f8(mi, &id, tmp);
-                *(u8**)(mi + 0x78) = h;
-                *(u8*)(mi + 4) = tmp[0];
-            }
-            if (*(f32*)(h + 0x248) < 250.0f) {
-                u8* mi2 = *(u8**)(ent + 0x160);
-                u8* h2 = *(u8**)(mi2 + 0x78);
-                if (h2 == NULL) {
-                    u32 id = *(u32*)(mi2 + 10);
-                    u8 tmp[12];
-                    h2 = (u8*)FUN_0038e9f8(mi2, &id, tmp);
-                    *(u8**)(mi2 + 0x78) = h2;
-                    *(u8*)(mi2 + 4) = tmp[0];
-                }
-                if (*(s8*)(h2 + 0xC2) != 5) {
+            u8 tmp[4];
+            CFireAttachmentData* data = LoadAttachmentData(special->m_pAttached, tmp);
+            if (data->m_fUnk248 < 250.0f) {
+                u8 tmp2[12];
+                CFireAttachmentData* data2 = LoadAttachmentData(special->m_pAttached, tmp2);
+                if (data2->m_nTypeC2 != 5) {
                     return NULL;
                 }
             }
@@ -329,12 +359,13 @@ extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntit
     CFire* fire = &self->m_aFires[idx];
     type = GetEntityType(entityOnFire);
     if (type == 6) {
-        *(CFire**)(ent + 0x6B0) = fire;
+        CPed* ped = (CPed*)entityOnFire;
+        ped->m_pFire = fire;
         if (entityOnFire != FUN_0024a430()) {
             if (fleeFrom == NULL) {
                 f32 pos2d[2];
-                pos2d[0] = *(f32*)(ent + 0x30);
-                pos2d[1] = *(f32*)(ent + 0x34);
+                pos2d[0] = ped->m_matrix.pos.x;
+                pos2d[1] = ped->m_matrix.pos.y;
                 FUN_00205a68(entityOnFire, pos2d, 10000);
                 FUN_002185d0(entityOnFire, 0);
             } else {
@@ -342,22 +373,22 @@ extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntit
             }
             FUN_003bb4e0(entityOnFire, 0);
             FUN_00218478(entityOnFire, 0);
-            *(u32*)(ent + 0x558) = D_004CD104 + 10000;
-            *(u64*)(ent + 0x1C8) &= ~0x40000000ULL;
-            FUN_001ef918(entityOnFire, 5);
-            typedef void (*SetPedStateFn)(CEntity*, s32);
-            (*(SetPedStateFn*)(*(u8**)(ent + 0x5C) + 0x80))(entityOnFire, 0);
-            FUN_00219340(entityOnFire, 0x20);
+            ped->m_fleeTimer = D_004CD104 + 10000;
+            ped->m_nPedFlags0 &= ~(1ULL << 30);
+            ped->SetMoveState(5);
+            ped->SetMoveAnim(0);
+            ped->SetPedState(0x20);
         }
         if (fleeFrom != NULL) {
-            s32 evType = (*(s32*)(ent + 0x550) == 6) ? 15 : 14;
+            s32 evType = (ped->m_nPedType == 6) ? 15 : 14;
             FUN_002792c0(evType, 1, entityOnFire, fleeFrom, 10000);
         }
     } else if (type == 8) {
-        *(CFire**)(ent + 0x1C4) = fire;
+        ((CObject*)entityOnFire)->m_pFire = fire;
     } else if (type == 4) {
-        *(CFire**)(ent + 0x254) = fire;
-        s16 modelIdx = *(s16*)(ent + 0x56);
+        CVehicle* vehicle = (CVehicle*)entityOnFire;
+        vehicle->m_pCarFire = fire;
+        s16 modelIdx = entityOnFire->m_nModelIndex;
         if (FUN_001a8100(modelIdx) || FUN_001a7e08(modelIdx)) {
             FUN_0042aea8(entityOnFire);
         }
@@ -365,14 +396,15 @@ extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntit
             FUN_002792c0(16, 2, entityOnFire, fleeFrom, 10000);
         }
     } else if (type == 0xE) {
-        u8* p = *(u8**)(ent + 0x160);
-        typedef s32 (*GetSubTypeFn)(void*);
-        s32 subType = (*(GetSubTypeFn*)(*(u8**)(p + 0x84) + 0x24))(p);
+        CSpecialEntity* special = (CSpecialEntity*)entityOnFire;
+        CFireAttachment* attachment = special->m_pAttached;
+        typedef s32 (*GetAttachmentTypeFn)(CFireAttachment*);
+        s32 subType = (*(GetAttachmentTypeFn*)((void**)attachment->m_vtable)[0x24 / 4])(attachment);
         if (subType >= 0) {
             if (subType < 2) {
-                *(CFire**)(ent + 0x178) = fire;
+                special->m_pFire178 = fire;
             } else if (subType < 4) {
-                *(CFire**)(ent + 0x170) = fire;
+                special->m_pFire170 = fire;
             }
         }
     }
@@ -380,9 +412,9 @@ extern "C" CFire* FUN_002bd7c8(CFireManager* self, CEntity* entityOnFire, CEntit
     fire->m_bIsOngoing = 1;
     fire->m_bExtinguishedWithWater = 0;
     fire->m_bIsScriptFire = 0;
-    fire->m_vecPos = *(CVectorPad*)(ent + 0x30);
+    fire->m_vecPos = entityOnFire->GetPosition();
 
-    if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && FUN_0020c310(entityOnFire)) {
+    if (entityOnFire != NULL && GetEntityType(entityOnFire) == 6 && ((CPed*)entityOnFire)->IsPlayer()) {
         fire->m_nExtinguishTime = D_004CD104 + 0xD05;
     } else if (GetEntityTypeShifted(entityOnFire) == 2) {
         u32 r = (u32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
@@ -502,7 +534,7 @@ extern "C" void FUN_002bddc8(CFire* self) {
             diff.z = *(f32*)(p + 0x38) - self->m_vecPos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 2.0f) {
                 FUN_00237fc8(FUN_0024a430());
-                FUN_002bd7c8(&D_0051D7D0, FUN_0024a430(), self->m_pSource, 0.8f, 1);
+                CFireManager_StartFireOnEntity(&D_0051D7D0, FUN_0024a430(), self->m_pSource, 0.8f, 1);
             }
         }
     }

@@ -161,7 +161,9 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_41 : 41;
+            u64 m_nPedFlags0Pad1_29 : 29;
+            u64 bDrawLast : 1;          // 0x1C8 bit 30
+            u64 m_nPedFlags0Pad31_41 : 11;
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 m_nPedFlags0Pad43_44 : 2;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
@@ -245,7 +247,8 @@ public:
     u8 m_pad544[0x0C];          // 0x544..0x54F
     s32 m_nPedType;             // 0x550..0x553
     void* m_pedStats;           // 0x554..0x557
-    u8 m_pad558[0x1C];          // 0x558..0x573
+    u32 m_fleeTimer;            // 0x558..0x55B
+    u8 m_pad55C[0x18];          // 0x55C..0x573
     CWeapon m_Weapons[10];      // 0x574..0x68B
     u8 m_pad68C[0x24];          // 0x68C..0x6AF
     CFire* m_pFire;             // 0x6B0..0x6B3
