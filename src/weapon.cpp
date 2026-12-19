@@ -4,6 +4,8 @@
 #include "CEntity.h"
 #include "CPed.h"
 #include "CAutomobile.h"
+#include "CBoat.h"
+#include "CExplosion.h"
 #include "CModelInfo.h"
 #include "CObject.h"
 #include "CSpecialCarEntity.h"
@@ -13,8 +15,31 @@
 #include "CParticle.h"
 #include "CPool.h"
 #include "CWorld.h"
+#include "General.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
+
+struct CWeaponSpecialModels {
+    u8 m_pad00[0x8A];                // 0x00..0x89
+    u16 m_nExplosiveThingModel1;     // 0x8A
+    u8 m_pad8C[0x32];                // 0x8C..0xBD
+    u16 m_nExplosiveThingModel2;     // 0xBE
+    u16 m_nExplosiveThingModel3;     // 0xC0
+};
+
+struct CWeaponEntityFlags1E0 {
+    u8 m_pad00[0x1E0];               // 0x00..0x1DF
+    union {
+        u64 m_nFlags;                // 0x1E0..0x1E7
+        struct {
+            u64 m_nPad0_21 : 22;
+            u64 m_bCollisionDamaged : 1; // bit 22
+            u64 m_nPad23_25 : 3;
+            u64 m_bFlag26 : 1;           // bit 26
+            u64 m_nPad27_63 : 37;
+        };
+    };
+};
 
 extern "C" {
     extern u32 D_004CD104;
@@ -38,7 +63,7 @@ extern "C" {
     extern void* D_0048F048;
     extern s32 D_00489F80;
     extern u32* D_00487A94;
-    extern u8* D_0048A040;
+    extern CWeaponSpecialModels* D_0048A040;
     extern f32 D_00520D60;
     extern u32 D_004CD460;
     extern u32 D_004CD4AC;
@@ -227,15 +252,15 @@ extern "C" {
     void FUN_002e1140(void* ent, void* owner, s32 type, void* pos, s32 a, s32 b, s32 c, s32 d);
     void FUN_003562c0(void* phys, void* vec);
     void FUN_00347c28(void* phys);
-    void FUN_00108d58(void* dst, void* src);
-    void FUN_003931d0(void* mat, void* p1, void* p2);
+    void FUN_00108d58(CColPoint* dst, const CColPoint* src);
+    void FUN_003931d0(CColLine* colLine, const CVectorPad* p1, const CVectorPad* p2);
     void* FUN_0019b478(void* clump);
     s32 FUN_0024e880(void* anim, s32 bone);
     u8* FUN_0024e878(void* anim);
     void FUN_00175338(void* out, void* in, s32 count, void* mat);
     void FUN_0031a1e0(f32 r, void* sphere, void* pos, s32 a, s32 b);
-    s32 FUN_0012a038(void* line, void* sphere, void* ent, f32* dist);
-    s32 FUN_002bab80(void* line, void* veh, void* col, s32 a);
+    s32 FUN_0012a038(const CColLine* line, const CColSphere* sphere, CColPoint* point, f32* dist);
+    s32 CCollision_TestLineOfSightSurface(const CColLine* line, const CMatrix* mat, CColModel* model, u8 surfaceFilter) __asm__("FUN_002bab80");
     s32 FUN_003f48c0(void* dmg, s32 panel);
     s32 FUN_003f4778(void* dmg, s32 panel);
     void FUN_00137ee0(void* veh, s32 a, s32 b, s32 c);
@@ -271,13 +296,14 @@ extern "C" {
     void* FUN_002ceb30(void* veh);
     void CWeapon_DoDriverDriveBy(CAutomobile* vehicle) __asm__("FUN_002cebe0");
     void CWeapon_DoPassengerDriveBy(CVehicle* vehicle, CPed* ped, void* animGroup) __asm__("FUN_002cf078");
-    void FUN_002cf4a8(void* veh);
+    void CBoat_DoDriveByShootings(CBoat* boat) __asm__("FUN_002cf4a8");
     void FUN_002cf818(void* veh);
     void FUN_002cf840(void* veh);
     void FUN_002cf868(void* veh);
-    void FUN_002cf908(void* veh);
+    void CBoat_FireGun(CBoat* boat) __asm__("FUN_002cf908");
     void FUN_002cfdf8(void* veh);
     void FUN_002cfea8(void* ent, CVector* p1, CVector* p2);
+    void CWeapon_BlowUpExplosiveThings(CEntity* thing) __asm__("FUN_002d00b8");
     void FUN_002d00b8(void* ent);
     s32 FUN_002d0320(CWeapon* weap);
     void FUN_002d0350(void** ent, void* mat, CVector* p1, CVector* p2);
@@ -4250,64 +4276,63 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cf078);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002cf4a8(void* veh) {
-    u8* v = (u8*)veh;
-    if (*(s32*)(v + 0x354) == 2) {
-        CWeapon_DoPassengerDriveBy(static_cast<CVehicle*>(veh),
-                                   static_cast<CPed*>(*(void**)(v + 0x384)),
-                                   *(void**)(v + 0x460));
+void CBoat_DoDriveByShootings(CBoat* boat) {
+    CPed* driver = static_cast<CPed*>(boat->m_pDriver);
+    if (boat->m_vehType == 2) {
+        CWeapon_DoPassengerDriveBy(boat, driver,
+                                   reinterpret_cast<void*>(static_cast<s32>(boat->m_nUnk460)));
         return;
     }
-    u8* driver = *(u8**)(v + 0x384);
-    if (FUN_0020c310(driver) != 0) {
-        u8* seat = (u8*)FUN_00237fb0(driver);
-        if (*(s32*)(seat + 0x180) == 0) return;
+    if (driver->IsPlayer() != 0) {
+        CPlayerInfo* playerInfo = FUN_00237fb0(driver);
+        if (playerInfo->m_bDriveByAllowed == 0) return;
     }
-    CWeapon* weap = (CWeapon*)(driver + *(s8*)(driver + 0x789) * 0x1C + 0x574);
-    if (*(s32*)(FUN_00407120(weap->m_eWeaponType) + 0x68) != 5) return;
-    CWeapon_Update(weap, *(s32*)(driver + 0x60), NULL);
-    u8* pInfo = D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270;
+    CWeapon* weap = driver->GetWeapon();
+    if (GetWeaponInfoForType(weap->m_eWeaponType)->m_nWeaponSlot != 5) return;
+    CWeapon_Update(weap, driver->m_audioEntityId, NULL);
+    CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
     s32 lookLeft = 1;
     s32 lookRight;
-    if (*(s16*)(pInfo + 0x70) == 1 || D_006F4CB0 != 0) {
-        lookLeft = FUN_00285940(FUN_002852a8(0)) != 0;
-        lookRight = FUN_00285ab0(FUN_002852a8(0)) != 0;
+    if (cam.Mode == CCam::MODE_TOPDOWN || TheCamera.m_bObbeCinematicCarCamOn != 0) {
+        lookLeft = CPad::GetPad(0)->GetLookLeft() != 0;
+        lookRight = CPad::GetPad(0)->GetLookRight() != 0;
     } else {
-        lookRight = *(s32*)(pInfo + 0xFC) != 0;
-        if (*(s32*)(pInfo + 0xF8) == 0) lookLeft = 0;
+        lookRight = cam.LookingRight != 0;
+        if (cam.LookingLeft == 0) lookLeft = 0;
     }
-    u8* assoc = NULL;
+    CAnimBlendAssociation* assoc = NULL;
     if (lookLeft == 0) {
         if (!lookRight) {
-            FUN_002cdfb0(weap);
-            u8* a1 = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x69);
-            if (a1 != NULL) *(f32*)(a1 + 0x24) = -1000.0f;
-            u8* a2 = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x6A);
-            if (a2 != NULL) *(f32*)(a2 + 0x24) = -1000.0f;
+            CWeapon_Reload(weap);
+            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, 0x69);
+            if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
+            CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, 0x6A);
+            if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
             return;
         }
-        if (FUN_003f3968(*(void**)(driver + 0x480), 0) == NULL || *(s16*)(pInfo + 0x70) != 0x10) {
-            u8* a1 = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x69);
-            if (a1 != NULL) *(f32*)(a1 + 0x24) = -1000.0f;
-            assoc = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x6A);
-            if (assoc == NULL || *(f32*)(assoc + 0x24) < 0.0f) {
+        if (static_cast<CVehicle*>(driver->m_pMyVehicle)->GetPassenger(0) == NULL ||
+            cam.Mode != CCam::MODE_1STPERSON) {
+            CAnimBlendAssociation* a1 = FUN_001787e8(driver->m_pRwObject, 0x69);
+            if (a1 != NULL) a1->m_fBlendDelta = -1000.0f;
+            assoc = FUN_001787e8(driver->m_pRwObject, 0x6A);
+            if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
                 if (D_0048F048 == NULL) FUN_0046fe00(0);
-                assoc = (u8*)FUN_00224fd0(D_0048F048, *(void**)(driver + 0x50), 0, 0x6A);
+                assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, 0x6A);
             }
         }
     } else {
-        u8* a2 = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x6A);
-        if (a2 != NULL) *(f32*)(a2 + 0x24) = -1000.0f;
-        assoc = (u8*)FUN_001787e8(*(void**)(driver + 0x50), 0x69);
-        if (assoc == NULL || *(f32*)(assoc + 0x24) < 0.0f) {
+        CAnimBlendAssociation* a2 = FUN_001787e8(driver->m_pRwObject, 0x6A);
+        if (a2 != NULL) a2->m_fBlendDelta = -1000.0f;
+        assoc = FUN_001787e8(driver->m_pRwObject, 0x69);
+        if (assoc == NULL || assoc->m_fBlendDelta < 0.0f) {
             if (D_0048F048 == NULL) FUN_0046fe00(0);
-            assoc = (u8*)FUN_00224fd0(D_0048F048, *(void**)(driver + 0x50), 0, 0x69);
+            assoc = FUN_00224fd0(D_0048F048, driver->m_pRwObject, 0, 0x69);
         }
     }
-    if (assoc == NULL || (*(u32*)(assoc + 8) & 1) == 0) {
-        if (FUN_00285f20(FUN_002852a8(0)) != 0 && weap->m_nTimer < D_004CD104) {
-            FUN_002c1bb0(weap, veh, lookLeft, 1);
-            weap->m_nTimer = D_004CD104 + 0x46;
+    if (assoc == NULL || (assoc->m_nFlags & ASSOC_RUNNING) == 0) {
+        if (CPad::GetPad(0)->GetCarGunFired() != 0 && weap->m_nTimer < D_004CD104) {
+            CWeapon_FireFromCar(weap, boat, lookLeft, 1);
+            weap->m_nTimer = D_004CD104 + 70;
         }
     }
 }
@@ -4350,64 +4375,63 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002cf908(void* veh) {
-    u8* v = (u8*)veh;
-    f32* fv = (f32*)veh;
+void CBoat_FireGun(CBoat* boat) {
     s32 delay = 150;
-    if (*(s32*)(v + 0x354) == 1 && (*(u64*)(v + 0x260) & 0x10000000000ULL) != 0) {
+    if (boat->m_vehType == 1 && boat->m_bIsLawEnforcer != 0) {
         delay = 400;
     }
-    if ((u32)(*(s32*)(v + 0x28C) + delay) < D_004CD104) {
-        f32 ux = fv[4];
-        f32 uy = fv[5];
-        f32 len = sqrtf(ux * ux + uy * uy);
+    if ((u32)(boat->m_nGunFiringTime + delay) < D_004CD104) {
+        const CMatrix& mat = boat->m_matrix;
+        f32 ux = mat.up.x;
+        f32 uy = mat.up.y;
+        f32 len = CVectorSqrt(ux * ux + uy * uy);
         if (len <= 0.1f) len = 0.1f;
-        *(u32*)(v + 0x28C) = D_004CD104;
+        boat->m_nGunFiringTime = D_004CD104;
         f32 dx = (ux / len) * 60.0f;
         f32 dy = (uy / len) * 60.0f;
-        CVectorPad start, end, dir, tmp;
-        start.x = fv[0] * 0.95f + fv[4] * 9.3f + fv[8] * 0.85f + fv[12];
-        start.y = fv[1] * 0.95f + fv[5] * 9.3f + fv[9] * 0.85f + fv[13];
-        start.z = fv[2] * 0.95f + fv[6] * 9.3f + fv[10] * 0.85f + fv[14];
+        CVectorPad start, end;
+        start.x = mat.right.x * 0.95f + mat.up.x * 9.3f + mat.at.x * 0.85f + mat.pos.x;
+        start.y = mat.right.y * 0.95f + mat.up.y * 9.3f + mat.at.y * 0.85f + mat.pos.y;
+        start.z = mat.right.z * 0.95f + mat.up.z * 9.3f + mat.at.z * 0.85f + mat.pos.z;
         end.x = start.x + dx;
         end.y = start.y + dy;
         end.z = start.z;
-        u32 r1 = FUN_00408058();
+        u32 r1 = CGeneral::GetRandomNumber();
         f32 rx = (f32)(s32)((r1 & 0xFF) - 0x80) * 0.015f;
-        u32 r2 = FUN_00408058();
+        u32 r2 = CGeneral::GetRandomNumber();
         f32 ry = (f32)(s32)((r2 & 0xFF) - 0x80) * 0.015f;
-        u32 r3 = FUN_00408058();
+        u32 r3 = CGeneral::GetRandomNumber();
         f32 rz = (f32)(s32)((r3 & 0xFF) - 0x80) * 0.02f;
         end.x += rx;
         end.y += ry;
         end.z += rz;
-        CWeapon_DoTankDoomAiming(static_cast<CVehicle*>(veh), static_cast<CEntity*>(*(void**)(v + 0x384)), &start, &end);
+        CWeapon_DoTankDoomAiming(boat, static_cast<CEntity*>(boat->m_pDriver), &start, &end);
         FireOneInstantHitRound(&start, &end, 0xF);
 
-        start.x = fv[0] * -0.95f + fv[4] * 9.3f + fv[8] * 0.85f + fv[12];
-        start.y = fv[1] * -0.95f + fv[5] * 9.3f + fv[9] * 0.85f + fv[13];
-        start.z = fv[2] * -0.95f + fv[6] * 9.3f + fv[10] * 0.85f + fv[14];
+        start.x = mat.right.x * -0.95f + mat.up.x * 9.3f + mat.at.x * 0.85f + mat.pos.x;
+        start.y = mat.right.y * -0.95f + mat.up.y * 9.3f + mat.at.y * 0.85f + mat.pos.y;
+        start.z = mat.right.z * -0.95f + mat.up.z * 9.3f + mat.at.z * 0.85f + mat.pos.z;
         end.x = start.x + dx;
         end.y = start.y + dy;
         end.z = start.z;
-        r1 = FUN_00408058();
+        r1 = CGeneral::GetRandomNumber();
         rx = (f32)(s32)((r1 & 0xFF) - 0x80) * 0.015f;
-        r2 = FUN_00408058();
+        r2 = CGeneral::GetRandomNumber();
         ry = (f32)(s32)((r2 & 0xFF) - 0x80) * 0.015f;
-        r3 = FUN_00408058();
+        r3 = CGeneral::GetRandomNumber();
         rz = (f32)(s32)((r3 & 0xFF) - 0x80) * 0.02f;
         end.x += rx;
         end.y += ry;
         end.z += rz;
-        CWeapon_DoTankDoomAiming(static_cast<CVehicle*>(veh), static_cast<CEntity*>(*(void**)(v + 0x384)), &start, &end);
+        CWeapon_DoTankDoomAiming(boat, static_cast<CEntity*>(boat->m_pDriver), &start, &end);
         FireOneInstantHitRound(&start, &end, 0xF);
 
-        FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(v + 0x60), 0x37);
-        s8 cnt = *(s8*)(v + 0x271) - 1;
-        *(s8*)(v + 0x271) = cnt;
-        if (cnt == 0) {
-            *(u8*)(v + 0x271) = 0x14;
-            *(u32*)(v + 0x28C) = D_004CD104 + 1400;
+        PlayOneShot(0.0f, 1.0f, &D_00520D60, boat->m_audioEntityId, 0x37);
+        s32 count = (s8)boat->m_nAmmoInClip - 1;
+        boat->m_nAmmoInClip = (u8)count;
+        if (count == 0) {
+            boat->m_nAmmoInClip = 0x14;
+            boat->m_nGunFiringTime = D_004CD104 + 1400;
         }
     }
 }
@@ -4449,31 +4473,25 @@ static inline f32 max_f(f32 a, f32 b) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min.s/max.s & scheduling diff only)
-void FUN_002cfea8(void* ent, CVector* p1, CVector* p2) {
-    u32* pool = D_00487A94;
-    f32 x1 = p1->x, y1 = p1->y, z1 = p1->z;
-    f32 x2 = p2->x, y2 = p2->y, z2 = p2->z;
-    f32 minX = min_f(x2, x1) - 2.0f;
-    f32 maxX = max_f(x2, x1) + 2.0f;
-    f32 minY = min_f(y2, y1) - 2.0f;
-    f32 maxY = max_f(y2, y1) + 2.0f;
-    f32 minZ = min_f(z2, z1) - 2.0f;
-    f32 maxZ = max_f(z2, z1) + 2.0f;
-    s32 i = (s32)pool[2] - 1;
-    for (; i >= 0; i--) {
-        u8* ped = NULL;
-        if (i < (s32)pool[2] && (*(u8*)(pool[1] + i) & 0x80) == 0) {
-            ped = (u8*)pool[0] + i * 0xD20;
-        }
-        if (ped != NULL && (*(u64*)(ped + 0x1C8) & 0x20000000000ULL) == 0) {
-            f32 px = *(f32*)(ped + 0x30);
-            f32 py = *(f32*)(ped + 0x34);
-            f32 pz = *(f32*)(ped + 0x38);
-            if (minX < px && px < maxX && minY < py && py < maxY && minZ < pz && pz < maxZ) {
-                if (ped != FUN_0024a430()) {
-                    u32 r = FUN_00408058();
-                    if ((((*(u64*)(ped + 0x48) >> 0x36) ^ r) & 0x1F) == 0) {
-                        FUN_00209cd0(ped, ent, 1);
+void CWeapon_MakePedsJumpAtShot(CEntity* shooter, CVectorPad* source, CVectorPad* target) {
+    CPool* pedPool = CPools::GetPedPool();
+    f32 minX = min_f(target->x, source->x) - 2.0f;
+    f32 maxX = max_f(target->x, source->x) + 2.0f;
+    f32 minY = min_f(target->y, source->y) - 2.0f;
+    f32 maxY = max_f(target->y, source->y) + 2.0f;
+    f32 minZ = min_f(target->z, source->z) - 2.0f;
+    f32 maxZ = max_f(target->z, source->z) + 2.0f;
+    for (s32 i = pedPool->GetSize() - 1; i >= 0; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i);
+        if (ped != NULL && !ped->bKindaStayInSamePlace) {
+            const CVectorPad& pos = ped->m_matrix.pos;
+            if (minX < pos.x && pos.x < maxX &&
+                minY < pos.y && pos.y < maxY &&
+                minZ < pos.z && pos.z < maxZ) {
+                if (ped != FindPlayerPed()) {
+                    u32 random = CGeneral::GetRandomNumber();
+                    if ((((u32)ped->m_nRandomSeed ^ random) & 0x1F) == 0) {
+                        FUN_00209cd0(ped, shooter, 1);
                     }
                 }
             }
@@ -4486,42 +4504,40 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cfea8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002d00b8(void* ent) {
-    if (ent == NULL) return;
-    u8* e = (u8*)ent;
-    s32 mi = *(s16*)(e + 0x56);
-    s32 isHeliOrPlane = 0;
-    if (mi == *(u16*)(D_0048A040 + 0x8A) || mi == *(u16*)(D_0048A040 + 0xBE) || mi == *(u16*)(D_0048A040 + 0xC0)) {
-        isHeliOrPlane = 1;
-    }
-    if (isHeliOrPlane) {
-        if (((*(u64*)(e + 0x1E0) >> 0x16) & 1) == 0) {
-            if (((CEntity*)ent)->m_nFlags1_3 != 4) return;
-            *(u64*)(e + 0x1E0) |= 0x400000ULL;
-            CVectorPad pos = *(CVectorPad*)(e + 0x30);
-            pos.z += 0.5f;
-            FUN_002e1140(ent, FUN_0024a430(), 9, &pos, 100, 1, 1, 0);
-            CVectorPad vel = *(CVectorPad*)(e + 0x140);
-            if (*(s16*)(e + 0x56) == *(u16*)(D_0048A040 + 0x8A)) {
-                vel.z += 0.55f;
-            } else {
-                vel.z += 0.45f;
-            }
-            vel.x += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.0002f;
-            vel.y += (f32)(s32)((FUN_00408058() & 0xFF) - 0x80) * 0.0002f;
-            FUN_003562c0(ent, &vel);
-            if ((*(u64*)(e + 0x48) & 0x80000000800ULL) != 0) {
-                *(u64*)(e + 0x48) &= ~0x800ULL;
-                FUN_00347c28(ent);
-            }
-            return;
+void CWeapon_BlowUpExplosiveThings(CEntity* thing) {
+    if (thing == NULL) return;
+    s32 modelIndex = thing->m_nModelIndex;
+    bool isExplosiveThing = (modelIndex == D_0048A040->m_nExplosiveThingModel1 ||
+                             modelIndex == D_0048A040->m_nExplosiveThingModel2 ||
+                             modelIndex == D_0048A040->m_nExplosiveThingModel3);
+    CWeaponEntityFlags1E0* flags = reinterpret_cast<CWeaponEntityFlags1E0*>(thing);
+    if (isExplosiveThing && !flags->m_bCollisionDamaged) {
+        if (!thing->IsObject()) return;
+        CObject* object = static_cast<CObject*>(thing);
+        object->m_bCollisionDamaged = true;
+        CVectorPad pos = object->m_matrix.pos;
+        pos.z += 0.5f;
+        CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, &pos, 100, 1, 1, 0);
+        CVectorPad vel = object->m_vecFrictionMoveSpeed;
+        if (object->m_nModelIndex == D_0048A040->m_nExplosiveThingModel1) {
+            vel.z += 0.55f;
+        } else {
+            vel.z += 0.45f;
         }
+        vel.x += (f32)(s32)((CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.0002f;
+        vel.y += (f32)(s32)((CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.0002f;
+        object->SetFrictionMoveSpeed(vel);
+        if (object->GetIsStatic()) {
+            object->SetIsStatic(false);
+            object->AddToMovingList();
+        }
+        return;
     }
-    typedef s32 (*VFn)(void*);
-    if ((*(VFn*)(*(u8**)(e + 0x5C) + 0x14))(ent) != 0 &&
-        ((*(u64*)(e + 0x1E0) >> 0x1A) & 1) != 0 &&
-        ((*(u64*)(e + 0x1E0) >> 0x16) & 1) == 0) {
-        *(u8*)(e + 0x5B) = 0x2C;
+    typedef s32 (*EntityVirtualFn)(CEntity*);
+    void** vtable = reinterpret_cast<void**>(thing->m_vtable);
+    s32 virtualResult = ((EntityVirtualFn)vtable[0x14 / 4])(thing);
+    if (virtualResult != 0 && flags->m_bFlag26 && !flags->m_bCollisionDamaged) {
+        thing->m_nLastWeaponDamaged = 0x2C;
     }
 }
 #else
@@ -4543,79 +4559,78 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002D0348);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002d0350(void** ent, void* mat, CVector* p1, CVector* p2) {
-    u8* v = (u8*)*ent;
-    if (v == NULL || (*(u64*)(v + 0x48) & 0xE) != 4) return;
-    u8 savedMat[0x40];
-    FUN_00108d58(savedMat, mat);
+void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
+                                             CVectorPad* p1, CVectorPad* p2) {
+    CVehicle* vehicle = static_cast<CVehicle*>(*ent);
+    if (vehicle == NULL || !vehicle->IsVehicle()) return;
+    CColPoint savedPoint;
+    FUN_00108d58(&savedPoint, colPoint);
     s32 hitDriver = 0;
     f32 minDist = 1.0f;
-    CVectorPad line[2];
-    FUN_003931d0(line, p1, p2);
-    CVectorPad lineCopy[2];
-    lineCopy[0] = line[0];
-    lineCopy[1] = line[1];
-    u8 sphere[0x20];
-    if (*(u8**)(v + 0x384) != NULL && (*(u64*)(*(u8**)(v + 0x384) + 0x1D0) & 0x400000000ULL) != 0) {
-        u8* drv = *(u8**)(v + 0x384);
-        CVectorPad headPos;
-        headPos.x = 0.0f; headPos.y = 0.0f; headPos.z = 0.0f;
-        void* anim = FUN_0019b478(*(void**)(drv + 0x50));
-        s32 idx = FUN_0024e880(anim, *(s32*)(*(u8**)(drv + 0x2C4) + 0x14));
+    CColLine line;
+    FUN_003931d0(&line, p1, p2);
+    CColLine lineCopy = line;
+    CColSphere sphere;
+    if (vehicle->m_pDriver != NULL && static_cast<CPed*>(vehicle->m_pDriver)->bCanBeShotInVehicle) {
+        CVectorPad headPos(0.0f, 0.0f, 0.0f);
+        CPed* driver = static_cast<CPed*>(vehicle->m_pDriver);
+        void* anim = FUN_0019b478(driver->m_pRwObject);
+        s32 idx = FUN_0024e880(anim, static_cast<CPed*>(vehicle->m_pDriver)->m_pFrames[2]->m_nBoneId);
         u8* mats = FUN_0024e878(anim);
         FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);
         CVectorPad tmp = headPos;
         tmp.z += 0.1f;
-        FUN_0031a1e0(0.2f, sphere, &tmp, 0, 6);
-        if (FUN_0012a038(lineCopy, sphere, mat, &minDist) != 0) {
+        sphere.Set(0.2f, tmp, 0, 6);
+        if (FUN_0012a038(&lineCopy, &sphere, colPoint, &minDist) != 0) {
             hitDriver = 1;
-            *ent = drv;
+            *ent = static_cast<CPed*>(vehicle->m_pDriver);
         }
     }
-    for (u16 i = 0; i < *(u8*)(v + 0x235); i++) {
-        u8* pass = (u8*)FUN_003f3968(v, i);
-        if (pass != NULL && (*(u64*)(pass + 0x1D0) & 0x400000000ULL) != 0) {
-            CVectorPad headPos;
-            headPos.x = 0.0f; headPos.y = 0.0f; headPos.z = 0.0f;
-            void* anim = FUN_0019b478(*(void**)(pass + 0x50));
-            s32 idx = FUN_0024e880(anim, *(s32*)(*(u8**)(pass + 0x2C4) + 0x14));
+    for (u16 i = 0; i < vehicle->m_nMaxPassengers; i++) {
+        if (vehicle->GetPassenger(i) != NULL && vehicle->GetPassenger(i)->bCanBeShotInVehicle) {
+            CVectorPad headPos(0.0f, 0.0f, 0.0f);
+            CPed* passenger = vehicle->GetPassenger(i);
+            void* anim = FUN_0019b478(passenger->m_pRwObject);
+            s32 idx = FUN_0024e880(anim, vehicle->GetPassenger(i)->m_pFrames[2]->m_nBoneId);
             u8* mats = FUN_0024e878(anim);
             FUN_00175338(&headPos, &headPos, 1, mats + idx * 0x40);
             CVectorPad tmp = headPos;
             tmp.z += 0.1f;
-            FUN_0031a1e0(0.2f, sphere, &tmp, 0, 6);
-            if (FUN_0012a038(lineCopy, sphere, mat, &minDist) != 0) {
+            sphere.Set(0.2f, tmp, 0, 6);
+            if (FUN_0012a038(&lineCopy, &sphere, colPoint, &minDist) != 0) {
                 hitDriver = 1;
-                *ent = pass;
+                *ent = vehicle->GetPassenger(i);
             }
         }
     }
     s32 hitFront = 0;
-    if (*(s32*)(v + 0x354) == 0) {
-        CVector diff;
+    if (vehicle->m_vehType == 0) {
+        CVectorPad diff;
         diff.x = p2->x - p1->x;
         diff.y = p2->y - p1->y;
         diff.z = p2->z - p1->z;
-        if (diff.x * *(f32*)(v + 0x10) + diff.y * *(f32*)(v + 0x14) + diff.z * *(f32*)(v + 0x18) < 0.0f &&
-            diff.x * *(f32*)(v + 0x20) + diff.y * *(f32*)(v + 0x24) + diff.z * *(f32*)(v + 0x28) <= 0.0f) {
+        if (DotProduct(diff, vehicle->m_matrix.up) < 0.0f &&
+            DotProduct(diff, vehicle->m_matrix.at) <= 0.0f) {
             hitFront = 1;
         }
     }
     if (hitFront) {
-        u8* col = *(u8**)(D_00486518[*(s16*)(v + 0x56)] + 0x14);
-        if (*(s16*)(col + 0x32) != 0) {
-            if (FUN_002bab80(lineCopy, v, col, 7) != 0 && FUN_003f48c0(v + 0x3B0, 4) != 0) {
-                if (FUN_003f4778(v + 0x3B0, 4) == 2) {
-                    FUN_003f48c0(v + 0x3B0, 4);
+        CColModel* colModel = CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]->GetColModel();
+        if (colModel->m_nNumTriangles != 0) {
+            CAutomobile* car = static_cast<CAutomobile*>(vehicle);
+            if (CCollision_TestLineOfSightSurface(&lineCopy, &vehicle->m_matrix, colModel, 7) != 0 &&
+                car->m_damageManager.ProgressPanelDamage(VEHPANEL_WINDSCREEN)) {
+                if (car->m_damageManager.GetPanelStatus(VEHPANEL_WINDSCREEN) == PANEL_STATUS_SMASHED2) {
+                    car->m_damageManager.ProgressPanelDamage(VEHPANEL_WINDSCREEN);
                 }
-                FUN_00137ee0(v, 0x14, 4, 1);
-                FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(v + 0x60), 0xC);
+                car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN, true);
+                PlayOneShot(0.0f, 1.0f, &D_00520D60, vehicle->m_audioEntityId, 0xC);
             }
         }
     }
     if (hitDriver == 0) {
-        *ent = v;
-        FUN_00108d58(mat, savedMat);
+        *ent = vehicle;
+        FUN_00108d58(colPoint, &savedPoint);
     }
 }
 #else

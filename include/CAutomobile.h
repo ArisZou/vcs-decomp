@@ -200,6 +200,7 @@ struct CDamageManager {
     u8 GetEngineStatus(void) __asm__("FUN_003f4848");
     void SetEngineStatus(s32 status) __asm__("FUN_003f4828");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
+    bool ProgressPanelDamage(s32 panel) __asm__("FUN_003f48c0");
     bool ProgressEngineDamage(f32 unused) __asm__("FUN_003f48b0");
     void FuckCarCompletely(void) __asm__("FUN_003f4af8");
 }; // 0x20 bytes
@@ -629,6 +630,7 @@ public:
     void TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137c78");
     void TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137d80");
     void SetDoorDamage(s32 component, s32 door, bool noFlyingComponents) __asm__("FUN_00137ff8");
+    void SetPanelDamage(s32 component, s32 panel, bool noFlyingComponents) __asm__("FUN_00137ee0");
     void TankControl(void) __asm__("FUN_00150c90");
     void ForkliftControl(void) __asm__("FUN_00150078");
     void HydraulicControl(void);

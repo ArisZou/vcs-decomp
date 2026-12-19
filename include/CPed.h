@@ -254,6 +254,7 @@ struct CPedSubobject8EC {
 struct CPedAnimFrameData {
     u8 m_pad00[0x10];                  // 0x00..0x0F
     RpHAnimStdKeyFrame* m_pHanimFrame; // 0x10..0x13
+    s32 m_nBoneId;                     // 0x14..0x17
 };
 
 class CPed : public CPhysical {
