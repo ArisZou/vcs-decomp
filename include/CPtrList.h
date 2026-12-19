@@ -34,11 +34,13 @@ struct CSector {
     CPtrListDoubleLink m_unk08;           // 0x08
     CPtrListDoubleLink m_objects;         // 0x0C
     CPtrListDoubleLink m_objectsOverlap;  // 0x10
-    u8 m_pad14[0x08];                     // 0x14..0x1B
+    CPtrListDoubleLink m_unk14;           // 0x14
+    CPtrListDoubleLink m_unk18;           // 0x18
     CPtrListDoubleLink m_vehicles;        // 0x1C
     CPtrListDoubleLink m_vehiclesOverlap; // 0x20
     CPtrListDoubleLink m_peds;            // 0x24
-    u8 m_pad28[0x08];                     // 0x28..0x2F
+    CPtrListDoubleLink m_pedsOverlap;     // 0x28
+    CPtrListDoubleLink m_unk2C;           // 0x2C
     CPtrListDoubleLink m_dummies;         // 0x30
     CPtrListDoubleLink m_dummiesOverlap;  // 0x34
 };

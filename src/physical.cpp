@@ -1,9 +1,11 @@
 #include "CPhysical.h"
+#include "CCollision.h"
+#include "CModelInfo.h"
 #include "CRect.h"
 
 extern "C" {
     extern void* D_00490FF8;
-    extern u8* D_006EDF3C;
+    extern u8 D_006EDEC0[];
     extern CPtrNodeDoubleLink* D_004E4AA0;
     extern f32 D_004CD110;
     extern f32 D_004CD104;
@@ -58,6 +60,25 @@ static inline u64 PhysFlags64(CPhysical* p) {
 }
 
 #ifdef NON_MATCHING
+struct CollisionAudioTreeNode {
+    u8 m_pad00[0x08];
+    CollisionAudioTreeNode* m_pLeft;   // 0x08
+    CollisionAudioTreeNode* m_pRight;  // 0x0C
+    u32 m_nKey;                        // 0x10
+    void* m_pValue;                    // 0x14
+};
+
+struct CollisionAudioTree {
+    u8 m_pad00[0x04];
+    CollisionAudioTreeNode* m_pRoot;   // 0x04
+};
+
+struct PhysicalAudioEntity {
+    u8 m_pad00[0x80];
+    u32 m_nStatus;                     // 0x80
+    void** m_vtable;                   // 0x84
+};
+
 static inline f32 PhysSqrt(f32 x) {
     f32 res;
     __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -102,23 +123,24 @@ static inline void PhysGetSectorBounds(CPhysical* self, s32* xstart, s32* xend, 
     *ymid = ym;
 }
 
-static inline CPtrListDoubleLink* PhysGetSectorList(u8* s, u32 type, bool isMid) {
+static inline CPtrListDoubleLink* PhysGetSectorList(CSector* sector, u32 type, bool isMid,
+                                                    bool separateOverlapDummyList) {
     if (isMid) {
         switch (type) {
-        case 2: return (CPtrListDoubleLink*)(s + 0x1C);
-        case 3: return (CPtrListDoubleLink*)(s + 0x24);
-        case 4: return (CPtrListDoubleLink*)(s + 0x0C);
-        case 5: return (CPtrListDoubleLink*)(s + 0x14);
-        case 7: return (CPtrListDoubleLink*)(s + 0x08);
+        case 2: return &sector->m_vehicles;
+        case 3: return &sector->m_peds;
+        case 4: return &sector->m_objects;
+        case 5: return &sector->m_unk14;
+        case 7: return &sector->m_unk08;
         default: return NULL;
         }
     } else {
         switch (type) {
-        case 2: return (CPtrListDoubleLink*)(s + 0x20);
-        case 3: return (CPtrListDoubleLink*)(s + 0x28);
-        case 4: return (CPtrListDoubleLink*)(s + 0x10);
-        case 5: return (CPtrListDoubleLink*)(s + 0x18);
-        case 7: return (CPtrListDoubleLink*)(s + 0x08);
+        case 2: return &sector->m_vehiclesOverlap;
+        case 3: return &sector->m_pedsOverlap;
+        case 4: return &sector->m_objectsOverlap;
+        case 5: return separateOverlapDummyList ? &sector->m_unk18 : &sector->m_unk14;
+        case 7: return &sector->m_unk08;
         default: return NULL;
         }
     }
@@ -169,142 +191,150 @@ static inline void SyncRwMatrix(CPhysical* self) {
 extern "C" {
 
 #ifdef NON_MATCHING
-// CPhysical::CPhysical
-CPhysical* FUN_00346d08(CPhysical* self) {
-    FUN_003c22e0(self);
-    self->m_pEntryInfoList = NULL;
-    self->m_vtable = &D_00490FF8;
-    self->m_fTurnMass = 0.1f;
-    self->m_fForceMultiplier = 1.0f;
-    self->m_fMass = 0.1f;
-    self->m_fBuoyancy = -1.0f;
-    FUN_00356288(self, 0.0f, 0.0f, 0.0f);
+} // extern "C"
+CPhysical::CPhysical() {
+    m_pEntryInfoList = NULL;
+    m_vtable = &D_00490FF8;
+    m_fTurnMass = 0.1f;
+    m_fForceMultiplier = 1.0f;
+    m_fMass = 0.1f;
+    m_fBuoyancy = -1.0f;
+    SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
 
-    self->m_vecMoveSpeed.x = 0.0f;
-    self->m_vecMoveSpeed.y = 0.0f;
-    self->m_vecMoveSpeed.z = 0.0f;
-    self->m_vecTurnSpeed.x = 0.0f;
-    self->m_vecTurnSpeed.y = 0.0f;
-    self->m_vecTurnSpeed.z = 0.0f;
-    self->m_vecMoveFriction.x = 0.0f;
-    self->m_vecMoveFriction.y = 0.0f;
-    self->m_vecMoveFriction.z = 0.0f;
-    self->m_vecTurnFriction.x = 0.0f;
-    self->m_vecTurnFriction.y = 0.0f;
-    self->m_vecTurnFriction.z = 0.0f;
-    self->m_vecMoveSpeedAvg.x = 0.0f;
-    self->m_vecMoveSpeedAvg.y = 0.0f;
-    self->m_vecMoveSpeedAvg.z = 0.0f;
+    m_vecMoveSpeed.x = 0.0f;
+    m_vecMoveSpeed.y = 0.0f;
+    m_vecMoveSpeed.z = 0.0f;
+    m_vecTurnSpeed.x = 0.0f;
+    m_vecTurnSpeed.y = 0.0f;
+    m_vecTurnSpeed.z = 0.0f;
+    m_vecMoveFriction.x = 0.0f;
+    m_vecMoveFriction.y = 0.0f;
+    m_vecMoveFriction.z = 0.0f;
+    m_vecTurnFriction.x = 0.0f;
+    m_vecTurnFriction.y = 0.0f;
+    m_vecTurnFriction.z = 0.0f;
+    m_vecMoveSpeedAvg.x = 0.0f;
+    m_vecMoveSpeedAvg.y = 0.0f;
+    m_vecMoveSpeedAvg.z = 0.0f;
 
-    *(u32*)((u8*)self + 0xE8) = 0;
-    *((u8*)self + 0x135) = 0;
-    *((u8*)self + 0x136) = 0;
+    m_pMovingListNode = NULL;
+    m_nStaticFrames = 0;
+    m_nCollisionRecords = 0;
     for (u32 i = 0; i < PHYSICAL_MAX_COLLISIONRECORDS; i++) {
-        self->m_aCollisionRecords[i] = NULL;
+        m_aCollisionRecords[i] = NULL;
     }
 
-    self->m_fDamageImpulse = 0.0f;
-    *(u64*)((u8*)self + 0xE8) &= 0xFF7F3FFFFFFFFFFFULL;
-    *(u16*)((u8*)self + 0x132) = 0;
-    self->m_vecCentreOfMass.x = 0.0f;
-    *(u32*)((u8*)self + 0x150) = 0;
-    self->m_vecCentreOfMass.y = 0.0f;
-    self->m_vecCentreOfMass.z = 0.0f;
-    self->m_audioEntityId = -5;
-    self->m_phys_unused1 = 100.0f;
-    *(u64*)((u8*)self + 0x130) |= 1ULL;
-    *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x200ULL) | 0x200ULL;
+    m_fDamageImpulse = 0.0f;
+    m_nPhysicalFlags &= 0xFF7F3FFFFFFFFFFFULL;
+    m_nDamagePieceType = 0;
+    m_vecCentreOfMass.x = 0.0f;
+    m_pDamageEntity = NULL;
+    m_vecCentreOfMass.y = 0.0f;
+    m_vecCentreOfMass.z = 0.0f;
+    m_audioEntityId = -5;
+    m_phys_unused1 = 100.0f;
+    m_nPhysicalFlags2 |= 1ULL;
+    m_bFlag9 = true;
 
-    self->m_vecTurnSpeedAvg.x = 0.0f;
-    self->m_vecTurnSpeedAvg.y = 0.0f;
-    self->m_vecTurnSpeedAvg.z = 0.0f;
-    self->m_fDistanceTravelled = 0.0f;
-    *((u8*)self + 0x134) = 0;
-    *((u8*)self + 0x138) = 0;
-    *((u8*)self + 0x154) = 0;
-    *(u64*)((u8*)self + 0x130) &= ~2ULL;
-    *(u64*)((u8*)self + 0xE8) = (*(u64*)((u8*)self + 0xE8) & 0x3BF7C2F2FFFFFFFFULL) | 0x200000000ULL;
-    return self;
+    m_vecTurnSpeedAvg.x = 0.0f;
+    m_vecTurnSpeedAvg.y = 0.0f;
+    m_vecTurnSpeedAvg.z = 0.0f;
+    m_fDistanceTravelled = 0.0f;
+    m_phys_unused2 = 0;
+    m_nZoneLevel = 0;
+    m_nUnk154 = 0;
+    m_nPhysicalFlags2 &= ~2ULL;
+    m_nPhysicalFlags = (m_nPhysicalFlags & 0x3BF7C2F2FFFFFFFFULL) | 0x200000000ULL;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00346d08);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::~CPhysical
-void FUN_003470f0(CPhysical* self, s32 inChrg) {
-    self->m_vtable = &D_00490FF8;
-    u8* root = D_006EDF3C;
-    u8* node = *(u8**)(root + 4);
-    u8* best = root;
-    u32 key = (u32)self;
+} // extern "C"
+void CPhysical::Destroy(s32 inChrg) {
+    m_vtable = &D_00490FF8;
+
+    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+    CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
+    CollisionAudioTreeNode* node = tree->m_pRoot;
+    CollisionAudioTreeNode* best = treeSentinel;
+    u32 key = reinterpret_cast<u32>(this);
     if (node != NULL) {
-        u32 nodeKey = *(u32*)(node + 0x10);
+        u32 nodeKey = node->m_nKey;
         while (true) {
-            u8* next;
+            CollisionAudioTreeNode* next;
             if (nodeKey < key) {
-                next = *(u8**)(node + 0x0C);
+                next = node->m_pRight;
             } else {
-                next = *(u8**)(node + 0x08);
+                next = node->m_pLeft;
                 best = node;
             }
             if (next == NULL) {
                 break;
             }
-            nodeKey = *(u32*)(next + 0x10);
+            nodeKey = next->m_nKey;
             node = next;
         }
     }
-    u8* found = root;
-    if (best != root && *(u32*)(best + 0x10) <= key) {
+    CollisionAudioTreeNode* found = treeSentinel;
+    if (best != treeSentinel && best->m_nKey <= key) {
         found = best;
     }
-    u8* obj = (found == root) ? NULL : *(u8**)(found + 0x14);
-    if (obj != NULL) {
-        *(u32*)(obj + 0x80) = 0;
-        typedef void (*AudioFn)(void*, s32);
-        ((AudioFn)((void**)*(void**)(obj + 0x84))[0x10 / 4])(obj, 3);
+    PhysicalAudioEntity* audio = (found == treeSentinel)
+                                     ? NULL
+                                     : static_cast<PhysicalAudioEntity*>(found->m_pValue);
+    if (audio != NULL) {
+        audio->m_nStatus = 0;
+        typedef void (*AudioFn)(PhysicalAudioEntity*, s32);
+        ((AudioFn)audio->m_vtable[0x10 / 4])(audio, 3);
     }
-    FUN_00272ba8(&self->m_pEntryInfoList);
-    FUN_003c26a0(self, inChrg);
+    FUN_00272ba8(&m_pEntryInfoList);
+    FUN_003c26a0(this, inChrg);
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_003470f0);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::GetBoundRect
-CRect* FUN_003471d8(CRect* out, CPhysical* self) {
-    f32* c = *(f32**)(D_00486518[self->m_nModelIndex] + 0x14);
-    f32 cx = c[0], cy = c[1], cz = c[2];
-    f32* m = (f32*)self;
-    f32 x = m[0] * cx + m[4] * cy + m[8] * cz + m[12];
-    f32 y = m[1] * cx + m[5] * cy + m[9] * cz + m[13];
-    f32 r = c[3];
-    CRect dummy;
-    FUN_002bf1a8(&dummy);
-    out->left = x - r;
-    out->top = y + r;
-    out->right = x + r;
-    out->bottom = y - r;
-    return out;
+} // extern "C"
+CRect CPhysical::GetBoundRect() {
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    const CVector& center = colModel->m_boundSphere.m_vecCenter;
+    f32 x = m_matrix.right.x * center.x + m_matrix.up.x * center.y +
+            m_matrix.at.x * center.z + m_matrix.pos.x;
+    f32 y = m_matrix.right.y * center.x + m_matrix.up.y * center.y +
+            m_matrix.at.y * center.z + m_matrix.pos.y;
+    f32 radius = colModel->m_boundSphere.m_fRadius;
+
+    CRect result;
+    FUN_002bf1a8(&result);
+    result.left = x - radius;
+    result.top = y + radius;
+    result.right = x + radius;
+    result.bottom = y - radius;
+    return result;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_003471d8);
 #endif
 
 #ifdef NON_MATCHING
-// CPhysical::Add
-void FUN_00347348(CPhysical* self) {
+} // extern "C"
+void CPhysical::Add() {
     s32 xstart, xend, xmid, ystart, yend, ymid;
-    PhysGetSectorBounds(self, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
+    PhysGetSectorBounds(this, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
-            CPtrListDoubleLink* list = PhysGetSectorList(s, self->m_nFlags1_3, (x == xmid && y == ymid));
+            CSector* sector = FUN_00472698(x, y);
+            CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
+                                                         x == xmid && y == ymid, false);
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
-            node->pItem = self;
+            node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
             if (list->m_pNode != NULL) {
@@ -315,16 +345,17 @@ void FUN_00347348(CPhysical* self) {
             CEntryInfoNode* entry = FUN_00272b58(sizeof(CEntryInfoNode));
             entry->m_pList = list;
             entry->m_pNode = node;
-            entry->m_pSector = (CSector*)s;
+            entry->m_pSector = sector;
             entry->m_pPrevious = NULL;
-            entry->m_pNext = self->m_pEntryInfoList;
-            if (self->m_pEntryInfoList != NULL) {
-                self->m_pEntryInfoList->m_pPrevious = entry;
+            entry->m_pNext = m_pEntryInfoList;
+            if (m_pEntryInfoList != NULL) {
+                m_pEntryInfoList->m_pPrevious = entry;
             }
-            self->m_pEntryInfoList = entry;
+            m_pEntryInfoList = entry;
         }
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347348);
 #endif
@@ -365,19 +396,20 @@ void FUN_00347660(CPhysical* self) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-// CPhysical::RemoveAndAdd
-void FUN_00347740(CPhysical* self) {
-    CEntryInfoNode* entry = self->m_pEntryInfoList;
+} // extern "C"
+void CPhysical::RemoveAndAdd() {
+    CEntryInfoNode* entry = m_pEntryInfoList;
     s32 xstart, xend, xmid, ystart, yend, ymid;
-    PhysGetSectorBounds(self, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
+    PhysGetSectorBounds(this, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
-            CPtrListDoubleLink* list = PhysGetSectorList(s, self->m_nFlags1_3, (x == xmid && y == ymid));
+            CSector* sector = FUN_00472698(x, y);
+            CPtrListDoubleLink* list = PhysGetSectorList(sector, m_nFlags1_3,
+                                                         x == xmid && y == ymid, true);
             if (entry == NULL) {
                 CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
-                node->pItem = self;
+                node->pItem = this;
                 node->pNext = NULL;
                 node->pPrev = list->m_pNode;
                 if (list->m_pNode != NULL) {
@@ -388,13 +420,13 @@ void FUN_00347740(CPhysical* self) {
                 CEntryInfoNode* newEntry = FUN_00272b58(sizeof(CEntryInfoNode));
                 newEntry->m_pList = list;
                 newEntry->m_pNode = node;
-                newEntry->m_pSector = (CSector*)s;
+                newEntry->m_pSector = sector;
                 newEntry->m_pPrevious = NULL;
-                newEntry->m_pNext = self->m_pEntryInfoList;
-                if (self->m_pEntryInfoList != NULL) {
-                    self->m_pEntryInfoList->m_pPrevious = newEntry;
+                newEntry->m_pNext = m_pEntryInfoList;
+                if (m_pEntryInfoList != NULL) {
+                    m_pEntryInfoList->m_pPrevious = newEntry;
                 }
-                self->m_pEntryInfoList = newEntry;
+                m_pEntryInfoList = newEntry;
             } else {
                 CPtrNodeDoubleLink* node = entry->m_pNode;
                 if (entry->m_pList->m_pNode == node) {
@@ -412,7 +444,7 @@ void FUN_00347740(CPhysical* self) {
                     list->m_pNode->pNext = node;
                 }
                 list->m_pNode = node;
-                entry->m_pSector = (CSector*)s;
+                entry->m_pSector = sector;
                 entry->m_pList = list;
                 entry = entry->m_pNext;
             }
@@ -436,8 +468,8 @@ void FUN_00347740(CPhysical* self) {
         }
         CEntryInfoNode* cur = entry;
         entry = entry->m_pNext;
-        if (self->m_pEntryInfoList == cur) {
-            self->m_pEntryInfoList = cur->m_pNext;
+        if (m_pEntryInfoList == cur) {
+            m_pEntryInfoList = cur->m_pNext;
         }
         if (cur->m_pPrevious != NULL) {
             cur->m_pPrevious->m_pNext = cur->m_pNext;
@@ -448,6 +480,7 @@ void FUN_00347740(CPhysical* self) {
         FUN_00272b80(cur);
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347740);
 #endif
@@ -470,9 +503,9 @@ void FUN_00347c28(CPhysical* self) {
 }
 
 #ifdef NON_MATCHING
-// CPhysical::RemoveFromMovingList
-void FUN_00347ca0(CPhysical* self) {
-    CPtrNodeDoubleLink* node = *(CPtrNodeDoubleLink**)((u8*)self + 0xE8);
+} // extern "C"
+void CPhysical::RemoveFromMovingList() {
+    CPtrNodeDoubleLink* node = m_pMovingListNode;
     if (node != NULL) {
         if (D_004E4AA0 == node) {
             D_004E4AA0 = node->pPrev;
@@ -483,10 +516,11 @@ void FUN_00347ca0(CPhysical* self) {
         if (node->pPrev != NULL) {
             node->pPrev->pNext = node->pNext;
         }
-        FUN_0010b570(*(CPtrNodeDoubleLink**)((u8*)self + 0xE8));
-        *(CPtrNodeDoubleLink**)((u8*)self + 0xE8) = NULL;
+        FUN_0010b570(m_pMovingListNode);
+        m_pMovingListNode = NULL;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00347ca0);
 #endif
@@ -833,7 +867,7 @@ void FUN_00348d40(CPhysical* self) {
         }
         if (((((s64)(PhysEntFlags(self) << 23)) >> 32) & 1) == 0) {
             *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
-            FUN_00347740(self);
+            self->RemoveAndAdd();
             return;
         }
     }
@@ -842,7 +876,7 @@ void FUN_00348d40(CPhysical* self) {
     u64 f = PhysEntFlags(self);
     if ((f & 0xE) == 0xE) {
         *(u64*)((u8*)self + 0x48) = (f & ~0xC000ULL) | 0x8000ULL;
-        FUN_00347740(self);
+        self->RemoveAndAdd();
         return;
     }
 
@@ -857,7 +891,7 @@ void FUN_00348d40(CPhysical* self) {
             }
         }
         *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
-        FUN_00347740(self);
+        self->RemoveAndAdd();
         return;
     }
 
@@ -1068,7 +1102,7 @@ L_done_success:
         f32 dz = self->m_matrix.pos.z - savedMat.pos.z;
         self->m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
     }
-    FUN_00347740(self);
+    self->RemoveAndAdd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_00348d40);
@@ -1121,7 +1155,7 @@ void FUN_0034a350(CPhysical* self) {
     u64 f = PhysEntFlags(self);
     if (((((s64)(f << 28)) >> 32) & 0x1F) == 2) {
         *(u64*)((u8*)self + 0x48) = (f & ~0xC000ULL) | 0x8000ULL;
-        FUN_00347740(self);
+        self->RemoveAndAdd();
         return;
     }
 
@@ -1194,7 +1228,7 @@ void FUN_0034a350(CPhysical* self) {
         f32 dz = self->m_matrix.pos.z - savedMat.pos.z;
         self->m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
     }
-    FUN_00347740(self);
+    self->RemoveAndAdd();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a350);

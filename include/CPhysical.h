@@ -29,7 +29,8 @@ public:
     f32 m_fElasticity;                          // 0xE0
     CEntryInfoNode* m_pEntryInfoList;           // 0xE4
     union {
-        u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags + movingListNode? check!)
+        CPtrNodeDoubleLink* m_pMovingListNode;  // 0xE8 (low 32 bits)
+        u64 m_nPhysicalFlags;                   // 0xE8 (64-bit flags, low 32 bits hold moving list node)
         struct {
             u64 m_nPhysicalFlagsPad0_31 : 32;
             u64 m_bIsHeavy : 1;                 // 0xE8 bit 32
@@ -96,6 +97,11 @@ public:
     }
 
     CPhysical() __asm__("FUN_00346d08");
+    void Destroy(s32 inChrg) __asm__("FUN_003470f0");
+    CRect GetBoundRect() __asm__("FUN_003471d8");
+    void Add() __asm__("FUN_00347348");
+    void RemoveAndAdd() __asm__("FUN_00347740");
+    void RemoveFromMovingList() __asm__("FUN_00347ca0");
     s32 CheckCollision() __asm__("FUN_0034a220");
     s32 ProcessCollisionSectorList_SimpleCar(CSector* sector) __asm__("FUN_00354dd8");
     s32 ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) __asm__("FUN_00355d28");
