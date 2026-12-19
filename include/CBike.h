@@ -135,7 +135,10 @@ public:
         f32 m_fUnk660;              // 0x660
         CEntity* m_pSetOnFireEntity;// 0x660
     };
-    f32 m_fUnk664;                  // 0x664
+    union {
+        f32 m_fUnk664;              // 0x664
+        s32 m_nWaterSplashSoundPlayed; // 0x664
+    };
     union {
         u8 m_nUnk668;               // 0x668
         u8 m_nWheelsOnGround;       // 0x668
@@ -172,6 +175,7 @@ public:
 
     CBike* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_00335298");
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
+    void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
     void ProcessControl(void);
     void PreRender(void);
     void SetComponentRotation(s32 component, CVector rotation);

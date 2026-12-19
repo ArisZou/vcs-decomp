@@ -3,6 +3,7 @@
 #include "CCollision.h"
 #include "CModelInfo.h"
 #include "CCamera.h"
+#include "CPed.h"
 
 extern "C" {
     extern void* D_00490F10;
@@ -702,74 +703,112 @@ extern "C" void FUN_00336ca0(CBike* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00336cb8(CBike* self) {
-    CVector buoy, imp;
-    if (FUN_00369450(*(f32*)((u8*)self + 0x158), D_006F3F20, self, &buoy, &imp) != 0) {
-        *(u64*)((u8*)self + 0xE8) |= 0x0400000000000000ULL;
-        FUN_00347d20(imp.x, imp.y, imp.z, self);
-        FUN_00347e78(imp.x, imp.y, imp.z, buoy.x, buoy.y, buoy.z, self);
-        f32 dt = (D_004CD110 > 0.5f) ? D_004CD110 : 0.5f;
-        f32 f11 = imp.z / (self->m_fMass * dt * 0.008f);
-        f32 damp = FUN_0044aa28(1.0f - f11 * 0.05f, D_004CD110);
-        CVectorPad newVel;
-        newVel.x = self->m_vecFrictionMoveSpeed.x * damp;
-        newVel.y = self->m_vecFrictionMoveSpeed.y * damp;
-        newVel.z = self->m_vecFrictionMoveSpeed.z * damp;
-        newVel.pad = self->m_vecFrictionMoveSpeed.pad;
-        FUN_003562c0(self, &newVel);
-        self->m_vecMoveSpeed.x *= damp;
-        self->m_vecMoveSpeed.y *= damp;
-        self->m_vecMoveSpeed.z *= damp;
+// Logic-verified against SLUS_215.90
+struct cBuoyancy;
+extern cBuoyancy mod_Buoyancy __asm__("D_006F3F20");
+extern u8 gAudioManager[] __asm__("D_00520D60");
 
-        if (f11 <= 0.8f && (f11 <= 0.4f || (self->m_afWheelSuspHeights[0] != 1.0f && self->m_afWheelSuspHeights[1] != 1.0f &&
-                                self->m_afWheelSuspHeights[2] != 1.0f && self->m_afWheelSuspHeights[3] != 1.0f))) {
-            *(u64*)((u8*)self + 0xE8) &= ~0x0000010000000000ULL;
-            self->m_nFlags268 &= ~0x400ULL;
-            return;
-        }
-        *(u64*)((u8*)self + 0xE8) |= 0x0000010000000000ULL;
-        self->m_nFlags268 |= 0x400ULL;
-        if (self->m_vecFrictionMoveSpeed.z < -0.1f) {
-            newVel = self->m_vecFrictionMoveSpeed;
-            newVel.z = -0.1f;
-            FUN_003562c0(self, &newVel);
-        }
-        void* driver = *(void**)((u8*)self + 0x384);
-        if (driver == NULL) {
-            if (self->m_fUnk664 == 0.0f) {
-                *(s32*)&self->m_fUnk664 = 1;
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0xA5);
-            }
-        } else {
-            *(u64*)((u8*)driver + 0xE8) |= 0x0400000000000000ULL;
-            if (FUN_0020c310(driver) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
-                if (self->m_afWheelSuspHeights[0] >= 1.0f && self->m_afWheelSuspHeights[1] >= 1.0f &&
-                    self->m_afWheelSuspHeights[2] >= 1.0f && self->m_afWheelSuspHeights[3] >= 1.0f) {
-                    FUN_003f0a58(self, 0x2E, 0, *(f32*)&driver, 0);
-                } else {
-                    FUN_001d7940(D_004CD110, driver, 0, 0x2E, 0, 0, 0);
-                }
-            }
-        }
-        u8 numPass = *(u8*)((u8*)self + 0x235);
-        for (s32 i = 0; i < (s32)numPass; i++) {
-            void* pass = FUN_003f3968(self, i);
-            if (pass != NULL) {
-                *(u64*)((u8*)pass + 0xE8) |= 0x0400000000000000ULL;
-                if (FUN_0020c310(pass) != 0 || !(self->m_nFlags268 & 0x20000ULL)) {
-                    if (self->m_afWheelSuspHeights[0] >= 1.0f && self->m_afWheelSuspHeights[1] >= 1.0f &&
-                        self->m_afWheelSuspHeights[2] >= 1.0f && self->m_afWheelSuspHeights[3] >= 1.0f) {
-                        FUN_003f0a58(self, 0x2E, 0, *(f32*)&pass, 0);
-                    } else {
-                        FUN_001d7940(D_004CD110, pass, 0, 0x2E, 0, 0, 0);
-                    }
-                }
-            }
+s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity,
+                              CVectorPad* outPoint, CVectorPad* outImpulse)
+    __asm__("FUN_00369450");
+void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self)
+    __asm__("FUN_00347d20");
+void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self)
+    __asm__("FUN_00347e78");
+f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
+void CVehicle_RemoveOccupant(CVehicle* veh, s32 exitType, s32 dir, CPed* ped, s32 doCrime)
+    __asm__("FUN_003f0a58");
+void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId)
+    __asm__("FUN_002fa458");
+
+void CBike::ProcessBuoyancy(void) {
+    const s32 WEAPONTYPE_DROWNING = 0x2E;
+    const u16 SOUND_WATER_FALL = 0xA5;
+
+    CVectorPad point;
+    CVectorPad impulse;
+
+    if (!cBuoyancy_ProcessBuoyancy(m_fPercentSubmerged, &mod_Buoyancy, this, &point, &impulse)) {
+        m_bIsDrowning = false;
+        m_bIsInWater = false;
+        m_bTouchingWater = false;
+        m_nWaterSplashSoundPlayed = 0;
+        return;
+    }
+
+    m_bTouchingWater = true;
+    CPhysical_ApplyMoveForce(impulse.x, impulse.y, impulse.z, this);
+    CPhysical_ApplyTurnForce(impulse.x, impulse.y, impulse.z,
+                             point.x, point.y, point.z, this);
+
+    f32 timeStep = D_004CD110 > 0.5f ? D_004CD110 : 0.5f;
+    f32 impulseRatio = impulse.z / (m_fMass * timeStep * 0.008f);
+    f32 waterResistance = Pow(1.0f - impulseRatio * 0.05f, D_004CD110);
+
+    CVectorPad newVelocity;
+    newVelocity.x = m_vecFrictionMoveSpeed.x * waterResistance;
+    newVelocity.y = m_vecFrictionMoveSpeed.y * waterResistance;
+    newVelocity.z = m_vecFrictionMoveSpeed.z * waterResistance;
+    newVelocity.pad = m_vecFrictionMoveSpeed.pad;
+    SetFrictionMoveSpeed(newVelocity);
+    m_vecMoveSpeed.x *= waterResistance;
+    m_vecMoveSpeed.y *= waterResistance;
+    m_vecMoveSpeed.z *= waterResistance;
+
+    if (impulseRatio <= 0.8f &&
+        (impulseRatio <= 0.4f ||
+         (m_afWheelSuspHeights[0] != 1.0f &&
+          m_afWheelSuspHeights[1] != 1.0f &&
+          m_afWheelSuspHeights[2] != 1.0f &&
+          m_afWheelSuspHeights[3] != 1.0f))) {
+        m_bIsInWater = false;
+        m_bIsDrowning = false;
+        return;
+    }
+
+    m_bIsInWater = true;
+    m_bIsDrowning = true;
+
+    if (m_vecFrictionMoveSpeed.z < -0.1f) {
+        newVelocity = m_vecFrictionMoveSpeed;
+        newVelocity.z = -0.1f;
+        SetFrictionMoveSpeed(newVelocity);
+    }
+
+    CPed* driver = static_cast<CPed*>(m_pDriver);
+    if (driver == NULL) {
+        if (!m_nWaterSplashSoundPlayed) {
+            m_nWaterSplashSoundPlayed = 1;
+            DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, m_audioEntityId, SOUND_WATER_FALL);
         }
     } else {
-        self->m_nFlags268 &= ~0x400ULL;
-        *(u64*)((u8*)self + 0xE8) &= ~0x0400010000000000ULL;
-        self->m_fUnk664 = 0.0f;
+        driver->m_bTouchingWater = true;
+        if (driver->IsPlayer() != 0 || !m_bWaterTight) {
+            if (m_afWheelSuspHeights[0] >= 1.0f &&
+                m_afWheelSuspHeights[1] >= 1.0f &&
+                m_afWheelSuspHeights[2] >= 1.0f &&
+                m_afWheelSuspHeights[3] >= 1.0f) {
+                CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, driver, 0);
+            } else {
+                driver->InflictDamage(NULL, WEAPONTYPE_DROWNING, D_004CD110, 0, 0, 0);
+            }
+        }
+    }
+
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        if (GetPassenger(i) != NULL) {
+            GetPassenger(i)->m_bTouchingWater = true;
+            if (GetPassenger(i)->IsPlayer() != 0 || !m_bWaterTight) {
+                if (m_afWheelSuspHeights[0] >= 1.0f &&
+                    m_afWheelSuspHeights[1] >= 1.0f &&
+                    m_afWheelSuspHeights[2] >= 1.0f &&
+                    m_afWheelSuspHeights[3] >= 1.0f) {
+                    CVehicle_RemoveOccupant(this, WEAPONTYPE_DROWNING, 0, GetPassenger(i), 0);
+                } else {
+                    GetPassenger(i)->InflictDamage(NULL, WEAPONTYPE_DROWNING, D_004CD110, 0, 0, 0);
+                }
+            }
+        }
     }
 }
 #else
@@ -1335,7 +1374,7 @@ after_switch:
 
         FUN_00348988(this);
         m_fAirResistance = savedAirResistance;
-        FUN_00336cb8(this);
+        ProcessBuoyancy();
 
         for (i = 0; i < 4; i++) {
             f32 wheelRadius = 1.0f - m_afSuspensionSpringLength[i] / m_afSuspensionLineLength[i];

@@ -347,7 +347,8 @@ public:
             u64 m_bRestingOnPhysical : 1; // 0x268 bit 13
             u64 m_bParking : 1;      // 0x268 bit 14
             u64 m_bCanPark : 1;      // 0x268 bit 15
-            u64 m_nFlags268Pad16_17 : 2;
+            u64 m_nFlags268Pad16 : 1;
+            u64 m_bWaterTight : 1;   // 0x268 bit 17
             u64 m_bMoreResistantToDamage : 1; // 0x268 bit 18
             u64 m_nFlags268Pad19_20 : 2;
             u64 m_bSirenOrAlarm : 1;  // 0x268 bit 21
