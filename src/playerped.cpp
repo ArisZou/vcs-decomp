@@ -116,7 +116,6 @@ extern "C" {
     void* FUN_00239888(void* out, void* ped);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     s32 FUN_002a2e30(void* ptr);
-    void FUN_002343e0(void* ped, void* pad);
     s32 FUN_0023ad18(void* ped);
     s32 FUN_001fd9e0(void* ped);
     void* FUN_00218990(void* ped);
@@ -882,7 +881,7 @@ void CPlayerPed::ProcessControl(void) {
                      (st == 1 && (m_nPlayerFlagsCC8 & 0x20000000000000ULL) &&
                       m_attachedTo != NULL &&
                       (GetWeapon()->m_eWeaponState == 2 || GetWeapon()->m_eWeaponState == 0)))) {
-                    if (pad != NULL) FUN_002343e0(this, pad);
+                    if (pad != NULL) UpdateFreeAimDummy(pad);
                 } else {
                     if (pad != NULL && st != 0x33) PlayerControlZelda(pad);
                 }
@@ -2025,59 +2024,63 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00233ff0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002343e0(void* ped, void* pad) {
-    u8* p = (u8*)ped;
+void CPlayerPed::UpdateFreeAimDummy(CPad* pad) {
+    const u64 kPlayerFlagFreeAim = 0x8000000000000ULL;
+    const u64 kPlayerFlagForcedFreeAim = 0x20000000000000ULL;
+
     f32 lookX = (f32)FUN_00286928(pad);
     f32 lookY = (f32)FUN_00286a20(pad);
     f32 minPitch = 50.0f;
     f32 maxPitch = 110.0f;
-    u8* lockTarget = *(u8**)(p + 0x480);
-    bool bLockedVeh = ((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) != 0 && lockTarget != NULL && FUN_00219d50(ped) != 0);
+
+    CVehicle* lockTarget = m_pMyVehicle;
+    bool bLockedVeh = (m_nPlayerFlagsCC8 & kPlayerFlagFreeAim) != 0 &&
+                      lockTarget != NULL && IsInVehicle() != 0;
     if (bLockedVeh) {
         lookX *= 1.5f;
-        CVectorPad tPos = *(CVectorPad*)(lockTarget + 0x30);
-        f32 dx = tPos.x - *(f32*)(p + 0xD00);
-        f32 dy = tPos.y - *(f32*)(p + 0xD04);
-        f32 dz = tPos.z - *(f32*)(p + 0xD08);
+        const CVectorPad& targetPos = lockTarget->m_matrix.pos;
+        f32 dx = targetPos.x - m_vecAimCarPos.x;
+        f32 dy = targetPos.y - m_vecAimCarPos.y;
+        f32 dz = targetPos.z - m_vecAimCarPos.z;
         f32 ax = dx < 0.0f ? -dx : dx;
         f32 ay = dy < 0.0f ? -dy : dy;
         f32 az = dz < 0.0f ? -dz : dz;
         if (ax >= 0.1f || ay >= 0.1f || az >= 0.1f) {
-            u8* ent = *(u8**)(p + 0xCF8);
-            FUN_00472688(*(f32*)(ent + 0x30) + dx, *(f32*)(ent + 0x34) + dy, *(f32*)(ent + 0x38) + dz, ent);
+            m_pAimDummy->SetPosn(m_pAimDummy->m_matrix.pos.x + dx,
+                                 m_pAimDummy->m_matrix.pos.y + dy,
+                                 m_pAimDummy->m_matrix.pos.z + dz);
         }
         minPitch = 70.0f;
         maxPitch = 95.0f;
     } else {
-        *(f32*)(p + 0xC64) = 0.0f;
-        FUN_001ef918(ped, 1);
-        static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
+        m_fMoveSpeed = 0.0f;
+        SetMoveState(1);
+        SetRealMoveAnim();
     }
 
-    u8* aimEnt = *(u8**)(p + 0x858);
-    if (aimEnt != NULL && (*(u64*)(p + 0xCC8) & 0x20000000000000ULL)) {
+    if (m_attachedTo != NULL && (m_nPlayerFlagsCC8 & kPlayerFlagForcedFreeAim) != 0) {
         minPitch = 50.0f;
         maxPitch = 110.0f;
-        CVectorPad tPos = *(CVectorPad*)(aimEnt + 0x30);
-        f32 dx = tPos.x - *(f32*)(p + 0xD00);
-        f32 dy = tPos.y - *(f32*)(p + 0xD04);
-        f32 dz = tPos.z - *(f32*)(p + 0xD08);
-        u8* ent = *(u8**)(p + 0xCF8);
-        FUN_00472688(*(f32*)(ent + 0x30) + dx, *(f32*)(ent + 0x34) + dy, *(f32*)(ent + 0x38) + dz, ent);
+        const CVectorPad& targetPos = m_attachedTo->m_matrix.pos;
+        f32 dx = targetPos.x - m_vecAimCarPos.x;
+        f32 dy = targetPos.y - m_vecAimCarPos.y;
+        f32 dz = targetPos.z - m_vecAimCarPos.z;
+        m_pAimDummy->SetPosn(m_pAimDummy->m_matrix.pos.x + dx,
+                             m_pAimDummy->m_matrix.pos.y + dy,
+                             m_pAimDummy->m_matrix.pos.z + dz);
     }
 
     CVectorPad camAimPos;
-    FUN_002962d8(&camAimPos, D_006F4540 + (u32)D_006F4520 * 0x270, ped);
-    u8* cam = D_006F4540 + (u32)D_006F4520 * 0x270;
-    f32 ox = camAimPos.x - *(f32*)(cam + 0x20);
-    f32 oy = camAimPos.y - *(f32*)(cam + 0x24);
-    f32 oz = camAimPos.z - *(f32*)(cam + 0x28);
+    CCam* cam = &TheCamera.Cams[TheCamera.ActiveCam];
+    FUN_002962d8(&camAimPos, cam, this);
+    f32 ox = camAimPos.x - cam->Source.x;
+    f32 oy = camAimPos.y - cam->Source.y;
+    f32 oz = camAimPos.z - cam->Source.z;
 
-    CMatrix camMat;
-    camMat.right.x = *(f32*)D_006F44D0; camMat.right.y = D_006F44D4; camMat.right.z = D_006F44D8; camMat.right.pad = D_006F44DC;
-    camMat.up.x = D_006F44E0; camMat.up.y = D_006F44E4; camMat.up.z = D_006F44E8; camMat.up.pad = D_006F44EC;
-    camMat.at.x = D_006F44F0; camMat.at.y = D_006F44F4; camMat.at.z = D_006F44F8; camMat.at.pad = D_006F44FC;
-    camMat.pos.x = D_006F4500 + ox; camMat.pos.y = D_006F4504 + oy; camMat.pos.z = D_006F4508 + oz; camMat.pos.pad = D_006F450C;
+    CMatrix camMat = TheCamera.m_matrix;
+    camMat.pos.x += ox;
+    camMat.pos.y += oy;
+    camMat.pos.z += oz;
 
     CMatrix invCamMat;
     invCamMat.right.x = camMat.right.x; invCamMat.right.y = camMat.up.x; invCamMat.right.z = camMat.at.x; invCamMat.right.pad = 0.0f;
@@ -2088,17 +2091,16 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
     invCamMat.pos.z = -(camMat.at.x * camMat.pos.x + camMat.at.y * camMat.pos.y + camMat.at.z * camMat.pos.z);
     invCamMat.pos.pad = 1.0f;
 
-    u8* ent = *(u8**)(p + 0xCF8);
-    CVectorPad targetPos = *(CVectorPad*)(ent + 0x30);
+    CObject* aimDummy = m_pAimDummy;
+    CVectorPad targetPos = aimDummy->m_matrix.pos;
 
-    CMatrix* pedMat = (CMatrix*)p;
     CMatrix invPedMat;
-    invPedMat.right.x = pedMat->right.x; invPedMat.right.y = pedMat->up.x; invPedMat.right.z = pedMat->at.x; invPedMat.right.pad = 0.0f;
-    invPedMat.up.x = pedMat->right.y; invPedMat.up.y = pedMat->up.y; invPedMat.up.z = pedMat->at.y; invPedMat.up.pad = 0.0f;
-    invPedMat.at.x = pedMat->right.z; invPedMat.at.y = pedMat->up.z; invPedMat.at.z = pedMat->at.z; invPedMat.at.pad = 0.0f;
-    invPedMat.pos.x = -(invPedMat.right.x * pedMat->pos.x + invPedMat.up.x * pedMat->pos.y + invPedMat.at.x * pedMat->pos.z);
-    invPedMat.pos.y = -(invPedMat.right.y * pedMat->pos.x + invPedMat.up.y * pedMat->pos.y + invPedMat.at.y * pedMat->pos.z);
-    invPedMat.pos.z = -(invPedMat.right.z * pedMat->pos.x + invPedMat.up.z * pedMat->pos.y + invPedMat.at.z * pedMat->pos.z);
+    invPedMat.right.x = m_matrix.right.x; invPedMat.right.y = m_matrix.up.x; invPedMat.right.z = m_matrix.at.x; invPedMat.right.pad = 0.0f;
+    invPedMat.up.x = m_matrix.right.y; invPedMat.up.y = m_matrix.up.y; invPedMat.up.z = m_matrix.at.y; invPedMat.up.pad = 0.0f;
+    invPedMat.at.x = m_matrix.right.z; invPedMat.at.y = m_matrix.up.z; invPedMat.at.z = m_matrix.at.z; invPedMat.at.pad = 0.0f;
+    invPedMat.pos.x = -(invPedMat.right.x * m_matrix.pos.x + invPedMat.up.x * m_matrix.pos.y + invPedMat.at.x * m_matrix.pos.z);
+    invPedMat.pos.y = -(invPedMat.right.y * m_matrix.pos.x + invPedMat.up.y * m_matrix.pos.y + invPedMat.at.y * m_matrix.pos.z);
+    invPedMat.pos.z = -(invPedMat.right.z * m_matrix.pos.x + invPedMat.up.z * m_matrix.pos.y + invPedMat.at.z * m_matrix.pos.z);
     invPedMat.pos.pad = 1.0f;
 
     f32 lx = invPedMat.right.x * targetPos.x + invPedMat.up.x * targetPos.y + invPedMat.at.x * targetPos.z + invPedMat.pos.x;
@@ -2114,9 +2116,10 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
     f32 curPitch = FUN_0044a448(lz) * 57.295776f;
 
     if (lookY != 0.0f) {
-        f32 d = sqrtf((targetPos.x - camAimPos.x) * (targetPos.x - camAimPos.x) +
-                      (targetPos.y - camAimPos.y) * (targetPos.y - camAimPos.y) +
-                      (targetPos.z - camAimPos.z) * (targetPos.z - camAimPos.z));
+        f32 dx = targetPos.x - camAimPos.x;
+        f32 dy = targetPos.y - camAimPos.y;
+        f32 dz = targetPos.z - camAimPos.z;
+        f32 d = sqrtf(dx * dx + dy * dy + dz * dz);
         CVectorPad newPos = targetPos;
         newPos.z += lookY * d * 0.00033333333f;
         f32 nlx = invPedMat.right.x * newPos.x + invPedMat.up.x * newPos.y + invPedMat.at.x * newPos.z + invPedMat.pos.x;
@@ -2132,7 +2135,7 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
         f32 newPitch = FUN_0044a448(nlz) * 57.295776f;
         if ((newPitch >= minPitch || newPitch > curPitch) && (newPitch <= maxPitch || newPitch < curPitch)) {
             targetPos = newPos;
-            FUN_00472688(targetPos.x, targetPos.y, targetPos.z, *(void**)(p + 0xCF8));
+            aimDummy->SetPosn(targetPos.x, targetPos.y, targetPos.z);
         }
     }
 
@@ -2147,8 +2150,9 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
         } else {
             cx = 1.0f;
         }
-        u8* wInfo = FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-        f32 range = *(f32*)(wInfo + 8);
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+            FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+        f32 range = weaponInfo->m_fRange;
         f32 rz = range * cz;
         CMatrix rotMat;
         rotMat.SetRotateZ(lookX * 0.0003f);
@@ -2167,22 +2171,24 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
         } else {
             dx = 1.0f;
         }
-        f32 yawDiff = FUN_003690e0(FUN_003690b0(dx, dy, 0.0f, 0.0f) - FUN_003690b0(pedMat->up.x, pedMat->up.y, 0.0f, 0.0f));
+        f32 yawDiff = FUN_003690e0(
+            FUN_003690b0(dx, dy, 0.0f, 0.0f) -
+            FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f));
         if (bLockedVeh || (yawDiff <= 110.0f && yawDiff >= -110.0f) ||
-            (yawDiff > 110.0f && yawDiff < D_00486F8C) || (yawDiff < -110.0f && yawDiff > D_00486F8C)) {
-            FUN_00472688(wx, wy, wz, *(void**)(p + 0xCF8));
+            (yawDiff > 110.0f && yawDiff < D_00486F8C) ||
+            (yawDiff < -110.0f && yawDiff > D_00486F8C)) {
+            aimDummy->SetPosn(wx, wy, wz);
             D_00486F8C = yawDiff;
         }
     }
 
-    u8 colPoint[0x40];
-    void* hitEnt = NULL;
-    if (FUN_001908c0(&camAimPos, *(u8**)(p + 0xCF8) + 0x30, colPoint, &hitEnt, 1, 1, 1, 1) != 0) {
-        if (hitEnt != ped && hitEnt != *(void**)(p + 0x480)) {
-            u8* e = *(u8**)(p + 0xCF8);
-            f32 tx = *(f32*)(e + 0x30);
-            f32 ty = *(f32*)(e + 0x34);
-            f32 tz = *(f32*)(e + 0x38);
+    CColPoint colPoint;
+    CEntity* hitEnt = NULL;
+    if (FUN_001908c0(&camAimPos, &aimDummy->m_matrix.pos, &colPoint, &hitEnt, 1, 1, 1, 1) != 0) {
+        if (hitEnt != this && hitEnt != m_pMyVehicle) {
+            f32 tx = aimDummy->m_matrix.pos.x;
+            f32 ty = aimDummy->m_matrix.pos.y;
+            f32 tz = aimDummy->m_matrix.pos.z;
             f32 lx2 = invPedMat.right.x * tx + invPedMat.up.x * ty + invPedMat.at.x * tz + invPedMat.pos.x;
             f32 ly2 = invPedMat.right.y * tx + invPedMat.up.y * ty + invPedMat.at.y * tz + invPedMat.pos.y;
             f32 lz2 = invPedMat.right.z * tx + invPedMat.up.z * ty + invPedMat.at.z * tz + invPedMat.pos.z;
@@ -2195,19 +2201,19 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
             }
             f32 deg = FUN_0044a448(lz2) * 57.295776f;
             if (deg >= 45.0f && deg <= 124.0f) {
-                FUN_00472688(*(f32*)colPoint, *(f32*)(colPoint + 4), *(f32*)(colPoint + 8), *(void**)(p + 0xCF8));
+                aimDummy->SetPosn(colPoint.m_vecPosition.x,
+                                  colPoint.m_vecPosition.y,
+                                  colPoint.m_vecPosition.z);
             }
         }
     }
 
     if (bLockedVeh) {
-        u8* veh = *(u8**)(p + 0x480);
-        *(CVectorPad*)(p + 0xD00) = *(CVectorPad*)(veh + 0x30);
-        typedef void (*Fn)(void*);
-        ((Fn)(*(void**)(*(u8**)(p + 0x5C) + 0x84)))(ped);
-    } else if ((*(u64*)(p + 0xCC8) & 0x20000000000000ULL) && *(u8**)(p + 0x858) != NULL) {
-        u8* target = *(u8**)(p + 0x858);
-        *(CVectorPad*)(p + 0xD00) = *(CVectorPad*)(target + 0x30);
+        m_vecAimCarPos = m_pMyVehicle->m_matrix.pos;
+        typedef void (*PedVirtualFn)(CPed*);
+        ((PedVirtualFn)((void**)m_vtable)[0x84 / 4])(this);
+    } else if ((m_nPlayerFlagsCC8 & kPlayerFlagForcedFreeAim) != 0 && m_attachedTo != NULL) {
+        m_vecAimCarPos = m_attachedTo->m_matrix.pos;
     }
 }
 #else
@@ -2215,17 +2221,21 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002343e0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00235760(void* ped, s32 weaponType, s64 bIgnoreCur) {
-    u8* p = (u8*)ped;
+bool CPlayerPed::DoesPlayerWantNewWeapon(s32 weaponType, bool onlyIfSlotIsEmpty) {
     FUN_00230328();
-    u8* wInfo = FUN_00407120(weaponType);
-    s32 slot = *(s32*)(wInfo + 0x68);
-    s32 slotWep = *(s32*)(p + slot * 0x1C + 0x578);
-    if (slotWep == weaponType) return 1;
-    if (slotWep != 0 && bIgnoreCur == 0 && (*(s32*)(p + 0x8C4) == 0x10 || *(s32*)(p + 0x8C4) == 0x16)) {
-        if ((s64)slot != (s64)*(s8*)(p + 0x789)) return 1;
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType));
+    s32 slot = weaponInfo->m_nWeaponSlot;
+    s32 slotWeapon = m_Weapons[slot].m_eWeaponType;
+    if (slotWeapon == weaponType) {
+        return true;
     }
-    return slotWep == 0 ? 1 : 0;
+    if (slotWeapon != 0 && !onlyIfSlotIsEmpty &&
+        (m_nPedState == 0x10 || m_nPedState == 0x16)) {
+        if (slot != static_cast<s32>(m_nActiveWeaponSlot)) {
+            return true;
+        }
+    }
+    return slotWeapon == 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00235760);

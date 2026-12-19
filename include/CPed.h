@@ -825,6 +825,8 @@ public:
     void PlayerControl1stPersonRunAround(CPad* pad) __asm__("FUN_002339d0");
     void PlayerControlSniper(CPad* pad) __asm__("FUN_00233c80");
     void PlayerControlM16(CPad* pad) __asm__("FUN_00233ff0");
+    void UpdateFreeAimDummy(CPad* pad) __asm__("FUN_002343e0");
+    bool DoesPlayerWantNewWeapon(s32 weaponType, bool onlyIfSlotIsEmpty) __asm__("FUN_00235760");
 };
 
 #endif /* CPED_H */
