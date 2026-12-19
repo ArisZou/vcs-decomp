@@ -172,7 +172,9 @@ struct cVehicleAudioState {
     u8 m_nStatus;                   // 0xC2
     u8 m_padC3;                     // 0xC3
     u8 m_nCurrentGear;              // 0xC4
-    u8 m_padC5[0x13];               // 0xC5..0xD7
+    u8 m_padC5[0x0C];               // 0xC5..0xD0
+    u8 m_abWheelsOnGround[4];       // 0xD1..0xD4
+    u8 m_padD5[0x03];               // 0xD5..0xD7
     union {
         s32 m_aWheelState[4];       // 0xD8..0xE7
         struct {
@@ -182,6 +184,8 @@ struct cVehicleAudioState {
             s32 m_nRearRightWheelState;   // 0xE4
         };
     };
+    u8 m_padE8[0x160 - 0xE8];       // 0xE8..0x15F
+    u8 m_nSurfaceTouched;           // 0x160
 };
 
 struct cVehicleAudioHandling {
@@ -266,8 +270,11 @@ struct cAudioManager {
     void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
     void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");
     s32 ProcessVehicleEngine(cVehicleParams& params) __asm__("FUN_003568c8");
-    s32 ProcessReverseGear(cVehicleParams& params);
-    s32 ProcessVehicleFlatTyre(cVehicleParams& params);
+    s32 ProcessReverseGear(cVehicleParams& params) __asm__("FUN_003573e8");
+    s32 ProcessVehicleRoadNoise(cVehicleParams& params) __asm__("FUN_00357d90");
+    s32 ProcessVehicleSkidding(cVehicleParams& params) __asm__("FUN_003578e0");
+    f32 GetVehicleDriveWheelSkidValue(CVehicle* veh, s32 wheelState, f32 gasPedalAudio, cTransmission* transmission, f32 velocityChange) __asm__("FUN_00357658");
+    f32 GetVehicleNonDriveWheelSkidValue(CVehicle* veh, s32 wheelState, cTransmission* transmission, f32 velocityChange) __asm__("FUN_00357818");
     s32 ProcessEngineDamage(cVehicleParams& params);
     s32 ProcessVehicleDoors(cVehicleParams& params);
     s32 ProcessVehicleBurstTyre(cVehicleParams& params);
