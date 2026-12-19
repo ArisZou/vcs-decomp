@@ -1,8 +1,52 @@
 #include "common.h"
 #include "CAutomobile.h"
+#include "CCamera.h"
+#include "CCoronas.h"
+#include "CModelInfo.h"
+#include "CTimer.h"
+
+class CPlaneEntity : public CVehicle {
+public:
+    s16 m_nPlaneId;          // 0x3B0
+    s16 m_isFarAway;         // 0x3B2
+    s16 m_nCurPathNode;      // 0x3B4
+    u16 m_pad3B6;            // 0x3B6
+    f32 m_fSpeed;            // 0x3B8
+    u32 m_nFrameWhenHit;     // 0x3BC
+    u8 m_bHasBeenHit;        // 0x3C0
+    u8 m_bRenderFlag;        // 0x3C1
+    u8 m_pad3C2[0x02];       // 0x3C2..0x3C3
+    u8 m_pad3C4[0x0C];       // 0x3C4..0x3CF
+
+    CPlaneEntity* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0022c718");
+    void DeleteRwObject() __asm__("FUN_0022c8c8");
+    void PreRender() __asm__("FUN_0022c968");
+};
+
+struct CPlaneInterpolationLine {
+    u8 m_nType;              // 0x00
+    u8 m_pad01[0x03];        // 0x01..0x03
+    f32 m_fTime;             // 0x04
+    f32 m_fPosition;         // 0x08
+    f32 m_fSpeed;            // 0x0C
+    f32 m_fAcceleration;     // 0x10
+};
 
 struct CPlaneManager {
-    u8* m_apPlanes[3]; // 0x00
+    CPlaneEntity* m_apPlanes[3];       // 0x00..0x0B
+    f32 m_fTotalLengthOfFlightPath;    // 0x0C
+    f32 m_fTakeOffPoint;               // 0x10
+    f32 m_fLandingPoint;               // 0x14
+    f32 m_fTotalDurationOfFlightPath;  // 0x18
+    f32 m_aPlanePathPosition[3];       // 0x1C..0x27
+    f32 m_aOldPlanePathPosition[3];    // 0x28..0x33
+    f32 m_aPlanePathSpeed[3];          // 0x34..0x3F
+    s32 m_nNumPathNodes;               // 0x40
+    void* m_pPathNodes;                // 0x44
+    CPlaneInterpolationLine m_aPlaneLineBits[6]; // 0x48..0xBF
+
+    static void InitPlanes() __asm__("FUN_0022d098");
+    static void UpdatePlanes() __asm__("FUN_0022d1f8");
 };
 
 static inline f32 sqrtf_ee(f32 x) {
@@ -12,19 +56,17 @@ static inline f32 sqrtf_ee(f32 x) {
 }
 
 extern "C" {
-    extern void* D_004901C8;
+    extern u8 D_004901C8;
     extern s32 D_004CD10C;
     extern void** D_00486518;
     extern s32 D_0048A678;
     extern CVector D_006F4500;
-    extern u32 D_004CD104;
     extern u8* D_0048F820;
     extern CPlaneManager* D_00486F64;
     extern u8 D_004AD6A0[];
     extern u32 D_004CD124;
     extern u8 D_0050AA00;
     extern u8 D_0050AA01;
-    extern u8 D_006F44D0[];
     extern u32* D_00487A98;
     extern u8* D_004E4910[];
     extern u8 D_004CD128;
@@ -36,9 +78,7 @@ extern "C" {
     void FUN_002c04c8(void* ptr);
     void FUN_0039fae8(void* ptr);
     void FUN_001b4a10(void* ptr);
-    void FUN_003c2d98(void* ptr);
     void FUN_003ef900(void* ptr);
-    void FUN_0027dd10(f32 size, f32 farClip, f32 nearClip, f32 flare, u32 id, u8 r, u8 g, u8 b, u8 a, CVector* pos, u8 flareType, u8 reflection);
     void FUN_00472cf8(void);
     void FUN_003c3e58(void* ptr);
     void FUN_003cba50(s32 a);
@@ -70,39 +110,39 @@ extern "C" {
 
 extern "C" {
 void FUN_0022c8a8(void* self, s32 modelIndex);
-void FUN_0022c8c8(void* self);
 void FUN_0022d088(CPlaneManager* ptr);
 
 #ifdef NON_MATCHING
-void* FUN_0022c718(void* self, s32 modelIndex, u8 createdBy) {
-    FUN_003e5ff8(self, createdBy);
-    u8* p = (u8*)self;
-    *(void**)(p + 0x5C) = &D_004901C8;
-    u8* mi = (modelIndex < D_004CD10C) ? (u8*)D_00486518[modelIndex] : NULL;
-    *(s32*)(p + 0x354) = 5;
-    *(void**)(p + 0x160) = *(void**)(mi + 0x38);
-    FUN_0022c8a8(self, modelIndex);
-    CPlaceable* pl = (CPlaceable*)self;
-    pl->m_bFlag9 = 1;
-    *(u64*)(p + 0xE8) |= 0x0080000000000000ULL;
-    *(u64*)(p + 0xE8) |= 0x0000000400000000ULL;
-    pl->m_nEntityStatus = 0xB;
-    *(u64*)(p + 0x58) &= ~0x70000ULL;
-    *(u64*)(p + 0xE8) |= 0x0000000800000000ULL;
-    *(f32*)(p + 0xD4) = 100000000.0f;
-    *(f32*)(p + 0xDC) = 0.9994f;
-    *(f32*)(p + 0xE0) = 0.05f;
-    *(f32*)(p + 0xD0) = 100000000.0f;
-    *(u8*)(p + 0x3C0) = 0;
-    return self;
+} // extern "C"
+CPlaneEntity* CPlaneEntity::Construct(s32 modelIndex, u8 createdBy) {
+    FUN_003e5ff8(this, createdBy);
+    m_vtable = &D_004901C8;
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelIndex));
+    m_vehType = 5;
+    m_pHandlingData = mi->m_pHandlingData;
+    FUN_0022c8a8(this, modelIndex);
+
+    m_bFlag9 = 1;
+    m_nEntityStatus = 0xB;
+    m_nType = 0;
+    m_nPhysicalFlags |= 0x0080000000000000ULL;
+    m_nPhysicalFlags |= 0x0000000400000000ULL;
+    m_nPhysicalFlags |= 0x0000000800000000ULL;
+    m_fMass = 100000000.0f;
+    m_fTurnMass = 100000000.0f;
+    m_fAirResistance = 0.9994f;
+    m_fElasticity = 0.05f;
+    m_bHasBeenHit = 0;
+    return this;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c718);
 #endif
 
 void FUN_0022c848(void* self, s32 inChrg) {
     *(void**)((u8*)self + 0x5C) = &D_004901C8;
-    FUN_0022c8c8(self);
+    reinterpret_cast<CPlaneEntity*>(self)->DeleteRwObject();
     FUN_003e66f8(self, 0);
     if (inChrg & 1) {
         FUN_003e6910(self);
@@ -114,94 +154,113 @@ void FUN_0022c8a8(void* self, s32 modelIndex) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0022c8c8(void* self) {
-    u8* p = (u8*)self;
-    if (*(u8**)(p + 0x50) != NULL && **(u8**)(p + 0x50) == 1) {
-        if (*(void**)(p + 0x40) == NULL) {
-            *(void**)(p + 0x40) = NULL;
-        } else if ((*(u64*)(p + 0x48) & 1) == 0) {
-            *(void**)(p + 0x40) = NULL;
+} // extern "C"
+void CPlaneEntity::DeleteRwObject() {
+    if (m_pRwObject != NULL && m_pRwObject->type == 1) {
+        if (m_pMatrix == NULL) {
+            m_pMatrix = NULL;
+        } else if (!m_bOwnsMatrix) {
+            m_pMatrix = NULL;
         } else {
-            FUN_002c04c8(*(void**)(p + 0x40));
-            *(void**)(p + 0x40) = NULL;
+            FUN_002c04c8(m_pMatrix);
+            m_pMatrix = NULL;
         }
-        RwObject* rwObj = ((CEntity*)self)->m_pRwObject;
-        if (1 == rwObj->type) {
-            void* frame = rwObj->parent;
+        RwObject* rwObj = m_pRwObject;
+        if (rwObj->type == 1) {
+            RwFrame* frame = reinterpret_cast<RwFrame*>(rwObj->parent);
             FUN_0039fae8(rwObj);
             FUN_001b4a10(frame);
-            ((CEntity*)self)->m_pRwObject = NULL;
+            m_pRwObject = NULL;
         } else {
-            ((CEntity*)self)->m_pRwObject = NULL;
+            m_pRwObject = NULL;
         }
     }
-    FUN_003c2d98(self);
+    CEntity::DeleteRwObject();
 }
+extern "C" {
 #else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c8c8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0022c968(void* self) {
-    f32* pf = (f32*)self;
-    u8* p = (u8*)self;
+} // extern "C"
+void CPlaneEntity::PreRender() {
     if (D_0048A678 != 0) {
         return;
     }
-    FUN_003ef900(self);
-    CVector* camPos = (CVector*)((u8*)D_006F44D0 + 0x30);
-    CVector diff;
-    diff.x = pf[0xC] - camPos->x;
-    diff.y = pf[0xD] - camPos->y;
-    diff.z = pf[0xE] - camPos->z;
-    f32 dist = sqrtf_ee(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
-    if (dist == 0.0f) {
-        diff.x = 1.0f;
-        diff.y = 0.0f;
-        diff.z = 0.0f;
+    FUN_003ef900(this);
+
+    const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
+    CVector lookVector;
+    lookVector.x = m_matrix.pos.x - camPos.x;
+    lookVector.y = m_matrix.pos.y - camPos.y;
+    lookVector.z = m_matrix.pos.z - camPos.z;
+    f32 camDist = sqrtf_ee(lookVector.x * lookVector.x +
+                           lookVector.y * lookVector.y +
+                           lookVector.z * lookVector.z);
+    if (camDist == 0.0f) {
+        lookVector.x = 1.0f;
+        lookVector.y = 0.0f;
+        lookVector.z = 0.0f;
     } else {
-        f32 inv = 1.0f / dist;
-        diff.x *= inv;
-        diff.y *= inv;
-        diff.z *= inv;
+        f32 inv = 1.0f / camDist;
+        lookVector.x *= inv;
+        lookVector.y *= inv;
+        lookVector.z *= inv;
     }
-    f32 dot = diff.x * pf[4] + diff.y * pf[5] + diff.z * pf[6];
-    if (dot < 0.0f) {
-        s16 modelIdx = *(s16*)(p + 0x56);
-        u8* mi = (modelIdx < D_004CD10C) ? (u8*)D_00486518[modelIdx] : NULL;
-        f32 lx = *(f32*)(mi + 0x70);
-        f32 ly = *(f32*)(mi + 0x74);
-        f32 lz = *(f32*)(mi + 0x78);
-        f32 twoX = lx + lx;
-        CVector rightPos;
-        rightPos.x = pf[0] * lx + pf[4] * ly + pf[8] * lz + pf[0xC];
-        rightPos.y = pf[1] * lx + pf[5] * ly + pf[9] * lz + pf[0xD];
-        rightPos.z = pf[2] * lx + pf[6] * ly + pf[10] * lz + pf[0xE];
-        CVector leftPos;
-        leftPos.x = rightPos.x - twoX * pf[0];
-        leftPos.y = rightPos.y - twoX * pf[1];
-        leftPos.z = rightPos.z - twoX * pf[2];
-        f32 intensity = -dot * 0.6f + 0.4f;
-        f32 size = -dot + 1.0f;
+
+    f32 behindness = lookVector.x * m_matrix.up.x +
+                     lookVector.y * m_matrix.up.y +
+                     lookVector.z * m_matrix.up.z;
+    if (behindness < 0.0f) {
+        CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(
+            CModelInfo::GetModelInfo(m_nModelIndex));
+        CVectorPad lightPos = mi->m_positions[1];
+        CVectorPad lightR = m_matrix * lightPos;
+        CVectorPad lightL;
+        lightL.x = lightR.x - (2.0f * lightPos.x) * m_matrix.right.x;
+        lightL.y = lightR.y - (2.0f * lightPos.x) * m_matrix.right.y;
+        lightL.z = lightR.z - (2.0f * lightPos.x) * m_matrix.right.z;
+
+        f32 intensity = -behindness * 0.6f + 0.4f;
+        f32 size = -behindness + 1.0f;
         u8 c = (u8)((s32)(intensity * 255.0f) & 0xFF);
-        u8 refl = (dot < -0.9f && dist < 50.0f) ? 2 : 0;
-        FUN_0027dd10(size, 240.0f, 0.0f, 1.5f, (u32)p + 10, c, c, c, 0xFF, &leftPos, 1, refl);
-        FUN_0027dd10(size, 240.0f, 0.0f, 1.5f, (u32)p + 11, c, c, c, 0xFF, &rightPos, 1, refl);
+        u32 leftId = reinterpret_cast<u32>(this) + 10;
+        u32 rightId = reinterpret_cast<u32>(this) + 11;
+        if (behindness < -0.9f && camDist < 50.0f) {
+            CCoronas::RegisterCorona(leftId, c, c, c, 0xFF, lightL, size, 240.0f,
+                CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS,
+                CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                CCoronas::STREAK_ON, 0.0f, 0, 1.5f, NULL);
+            CCoronas::RegisterCorona(rightId, c, c, c, 0xFF, lightR, size, 240.0f,
+                CCoronas::TYPE_NORMAL, CCoronas::FLARE_HEADLIGHTS,
+                CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                CCoronas::STREAK_ON, 0.0f, 0, 1.5f, NULL);
+        } else {
+            CCoronas::RegisterCorona(leftId, c, c, c, 0xFF, lightL, size, 240.0f,
+                CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE,
+                CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                CCoronas::STREAK_ON, 0.0f, 0, 1.5f, NULL);
+            CCoronas::RegisterCorona(rightId, c, c, c, 0xFF, lightR, size, 240.0f,
+                CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE,
+                CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+                CCoronas::STREAK_ON, 0.0f, 0, 1.5f, NULL);
+        }
     }
-    if (D_004CD104 & 0x200) {
-        s16 modelIdx = *(s16*)(p + 0x56);
-        u8* mi = (modelIdx < D_004CD10C) ? (u8*)D_00486518[modelIdx] : NULL;
-        f32 lx = *(f32*)(mi + 0x80);
-        f32 ly = *(f32*)(mi + 0x84);
-        f32 lz = *(f32*)(mi + 0x88);
-        CVector pos;
-        pos.x = pf[0] * lx + pf[4] * ly + pf[8] * lz + pf[0xC];
-        pos.y = pf[1] * lx + pf[5] * ly + pf[9] * lz + pf[0xD];
-        pos.z = pf[2] * lx + pf[6] * ly + pf[10] * lz + pf[0xE];
-        FUN_0027dd10(1.0f, 120.0f, 0.0f, 1.5f, (u32)(pf + 3), 0xFF, 0, 0, 0xFF, &pos, 1, 0);
+
+    if ((CTimer::GetTimeInMilliseconds() & 0x200) != 0) {
+        CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(
+            CModelInfo::GetModelInfo(m_nModelIndex));
+        CVectorPad pos = m_matrix * mi->m_positions[2];
+        CCoronas::RegisterCorona(reinterpret_cast<u32>(this) + 12,
+            0xFF, 0, 0, 0xFF, pos, 1.0f, 120.0f,
+            CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE,
+            CCoronas::REFLECTION_ON, CCoronas::LOSCHECK_OFF,
+            CCoronas::STREAK_ON, 0.0f, 0, 1.5f, NULL);
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022c968);
 #endif
@@ -222,13 +281,13 @@ void FUN_0022cff0(void) {
     if (D_00486F64 != NULL) {
         s32 i = 0;
         do {
-            u8* plane = D_00486F64->m_apPlanes[i];
+            u8* plane = reinterpret_cast<u8*>(D_00486F64->m_apPlanes[i]);
             if (plane != NULL) {
                 if (plane[0x3C1] == 0) {
                     typedef void (*RenderFn)(void*);
                     (*(RenderFn*)(*(u8**)(plane + 0x5C) + 0x44))(plane);
                 }
-                D_00486F64->m_apPlanes[i][0x3C1] = 0;
+                D_00486F64->m_apPlanes[i]->m_bRenderFlag = 0;
             }
             i++;
         } while (i < 3);
@@ -240,71 +299,76 @@ void FUN_0022d088(CPlaneManager* ptr) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0022d098(void) {
+} // extern "C"
+void CPlaneManager::InitPlanes() {
     if (D_00486F64 == NULL) {
         FUN_0022d088(NULL);
     }
     for (s32 i = 0; i < 3; i++) {
-        *(u8**)((u32)D_00486F64 + i * 4) = NULL;
+        D_00486F64->m_apPlanes[i] = NULL;
     }
     FUN_003cba50(0);
     FUN_003cb938(0x118, D_004AD6A0);
     FUN_003cba50(0);
+
     for (s32 i = 0; i < 3; i++) {
-        void* mem = FUN_003e68e0(0x3D0);
-        u8* p = (u8*)FUN_0022c718(mem, 0x118, 4);
-        f32* pf = (f32*)p;
-        *(s16*)(p + 0x3B0) = (s16)i;
-        pf[0] = 1.0f; pf[1] = 0.0f; pf[2] = 0.0f;
-        pf[4] = 0.0f; pf[5] = 1.0f; pf[6] = 0.0f;
-        pf[8] = 0.0f; pf[9] = 0.0f; pf[10] = 1.0f;
-        pf[12] = 0.0f; pf[13] = 0.0f; pf[14] = 0.0f;
-        *(s16*)(p + 0x3B4) = 0;
-        ((CPlaceable*)p)->m_nEntityStatus = 4;
-        *(u64*)(p + 0x260) |= 0x80000000000ULL;
-        FUN_0018f8f8(p);
-        D_00486F64->m_apPlanes[i] = p;
+        CPlaneEntity* plane = reinterpret_cast<CPlaneEntity*>(FUN_003e68e0(0x3D0));
+        plane = plane->Construct(0x118, 4);
+        plane->m_nPlaneId = (s16)i;
+        plane->m_matrix.SetUnity();
+        plane->m_nCurPathNode = 0;
+        plane->m_nEntityStatus = STATUS_ABANDONED;
+        plane->m_bIsLocked = true;
+        FUN_0018f8f8(plane);
+        D_00486F64->m_apPlanes[i] = plane;
     }
 }
+extern "C" {
 #else
 asm(".balign 8");
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022d098);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0022d1f8(void) {
+} // extern "C"
+void CPlaneManager::UpdatePlanes() {
     if (D_0048A678 != 0) {
         return;
     }
+    CPlaneManager* mgr = D_00486F64;
     for (s32 i = 0; i < 3; i++) {
-        f32 t = (f32)((D_004CD104 + i * 0x2AAAA) & 0x7FFFF) * 1.9073486e-06f * *(f32*)((u8*)D_00486F64 + 0x18);
+        u32 time = CTimer::GetTimeInMilliseconds() + i * 0x2AAAA;
+        f32 t = (f32)(time & 0x7FFFF) * 1.9073486e-06f *
+                 mgr->m_fTotalDurationOfFlightPath;
         s32 seg = 0;
-        if (*(f32*)((u8*)D_00486F64 + 0x60) < t) {
-            f32* p = (f32*)((u8*)D_00486F64 + 0x60);
+        if (mgr->m_aPlaneLineBits[1].m_fTime < t) {
             do {
-                p += 5;
                 seg++;
-            } while (*p < t);
+            } while (mgr->m_aPlaneLineBits[seg + 1].m_fTime < t);
         }
-        s32 off = seg * 0x14;
-        *(u32*)((u8*)D_00486F64 + i * 4 + 0x28) = *(u32*)((u8*)D_00486F64 + i * 4 + 0x1C);
-        u8 mode = *(u8*)((u8*)D_00486F64 + off + 0x48);
-        if (mode == 1) {
-            u8* base = (u8*)D_00486F64 + off;
-            *(f32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * (t - *(f32*)(base + 0x4C));
-            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = *(f32*)((u8*)D_00486F64 + off + 0x54) * 0.0019073486f * *(f32*)((u8*)D_00486F64 + 0x18);
-        } else if (mode == 0) {
-            *(u32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(u32*)((u8*)D_00486F64 + off + 0x50);
-            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = 0.0f;
-        } else if (mode == 2) {
-            u8* base = (u8*)D_00486F64 + off;
-            f32 dt = t - *(f32*)(base + 0x4C);
-            *(f32*)((u8*)D_00486F64 + i * 4 + 0x1C) = *(f32*)(base + 0x50) + *(f32*)(base + 0x54) * dt + *(f32*)(base + 0x58) * dt * dt;
-            f32 c = *(f32*)((u8*)D_00486F64 + off + 0x58);
-            *(f32*)((u8*)D_00486F64 + i * 4 + 0x34) = (*(f32*)((u8*)D_00486F64 + off + 0x54) + (c + c) * dt) * 0.0019073486f * *(f32*)((u8*)D_00486F64 + 0x18);
+        mgr->m_aOldPlanePathPosition[i] = mgr->m_aPlanePathPosition[i];
+        CPlaneInterpolationLine* line = &mgr->m_aPlaneLineBits[seg];
+        if (line->m_nType == 1) {
+            f32 dt = t - line->m_fTime;
+            mgr->m_aPlanePathPosition[i] = line->m_fPosition + line->m_fSpeed * dt;
+            mgr->m_aPlanePathSpeed[i] = line->m_fSpeed * 0.0019073486f *
+                                        mgr->m_fTotalDurationOfFlightPath;
+        } else if (line->m_nType == 0) {
+            mgr->m_aPlanePathPosition[i] = line->m_fPosition;
+            mgr->m_aPlanePathSpeed[i] = 0.0f;
+        } else if (line->m_nType == 2) {
+            f32 dt = t - line->m_fTime;
+            f32 acceleration = line->m_fAcceleration;
+            mgr->m_aPlanePathPosition[i] = line->m_fPosition + line->m_fSpeed * dt +
+                                           acceleration * dt * dt;
+            mgr->m_aPlanePathSpeed[i] = (line->m_fSpeed +
+                                         (acceleration + acceleration) * dt) *
+                                        0.0019073486f *
+                                        mgr->m_fTotalDurationOfFlightPath;
         }
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/boat", FUN_0022d1f8);
 #endif
@@ -375,10 +439,10 @@ void FUN_0022d418(void* self) {
                 *(u64*)(p + 0x48) |= 0x200000ULL;
             }
             if (elapsed == 0x52) {
-                FUN_0037c3f8(D_006F44D0, 0xFF, 0xFF, 0xFF);
-                FUN_00376d90(0.0f, D_006F44D0, 0);
-                FUN_0037b620(D_006F44D0);
-                FUN_00376d90(1.0f, D_006F44D0, 1);
+                FUN_0037c3f8(&D_006F44D0, 0xFF, 0xFF, 0xFF);
+                FUN_00376d90(0.0f, &D_006F44D0, 0);
+                FUN_0037b620(&D_006F44D0);
+                FUN_00376d90(1.0f, &D_006F44D0, 1);
                 typedef void (*DestroyFn)(void*);
                 (*(DestroyFn*)(*(u8**)(p + 0x5C) + 0x54))(self);
             }
@@ -424,10 +488,10 @@ void FUN_0022d418(void* self) {
                 *(u64*)(p + 0x48) |= 0x200000ULL;
             }
             if (elapsed == 0x3E) {
-                FUN_0037c3f8(D_006F44D0, 200, 200, 200);
-                FUN_00376d90(0.0f, D_006F44D0, 0);
-                FUN_0037b620(D_006F44D0);
-                FUN_00376d90(1.0f, D_006F44D0, 1);
+                FUN_0037c3f8(&D_006F44D0, 200, 200, 200);
+                FUN_00376d90(0.0f, &D_006F44D0, 0);
+                FUN_0037b620(&D_006F44D0);
+                FUN_00376d90(1.0f, &D_006F44D0, 1);
                 typedef void (*DestroyFn)(void*);
                 (*(DestroyFn*)(*(u8**)(p + 0x5C) + 0x54))(self);
             }
