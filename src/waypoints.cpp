@@ -176,6 +176,15 @@ static inline CRadar* GetRadar(void) {
     return (CRadar*)D_0048F548;
 }
 
+static inline f32 GetScriptFloatParam(s32 index) {
+    union {
+        s32 integer;
+        f32 real;
+    } value;
+    value.integer = D_0050DEF8[index];
+    return value.real;
+}
+
 // Forward declarations for internal functions
 sWaypointManager* InitWaypointManager(sWaypointManager* mgr) __asm__("FUN_003590a8");
 u32 AddWaypoint(sWaypointManager* mgr, u32 type, const CVector* pos, const CVector* dir,
@@ -200,6 +209,12 @@ s32 ScriptChangeBlipBrightness(CRunningScript* script) __asm__("FUN_0035b148");
 s32 ScriptChangeBlipDisplay(CRunningScript* script) __asm__("FUN_0035b310");
 s32 ScriptAddBlipForCar(CRunningScript* script) __asm__("FUN_0035b380");
 s32 ScriptAddBlipForChar(CRunningScript* script) __asm__("FUN_0035b498");
+s32 ScriptAddBlipForObject(CRunningScript* script) __asm__("FUN_0035b5b0");
+s32 ScriptAddBlipForCoord(CRunningScript* script) __asm__("FUN_0035b6c8");
+s32 ScriptChangeBlipScale(CRunningScript* script) __asm__("FUN_0035b840");
+s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) __asm__("FUN_0035b8b0");
+s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) __asm__("FUN_0035ba30");
+s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) __asm__("FUN_0035bbb0");
 
 #ifdef NON_MATCHING
 } // extern "C"
@@ -2053,17 +2068,17 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b498);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b5b0(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 1, D_0050DEF8);
-    FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+s32 ScriptAddBlipForObject(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    FUN_00471818(CPools::ms_pObjectPool, D_0050DEF8[0]);
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
     s32 blip = GetRadar()->SetEntityBlip(3, D_0050DEF8[0], 1, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2071,15 +2086,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b5b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b6c8(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 3, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 ScriptAddBlipForCoord(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    f32 x = GetScriptFloatParam(0);
+    f32 y = GetScriptFloatParam(1);
+    f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2090,7 +2105,7 @@ s32 FUN_0035b6c8(u8* param_1) {
     s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
     GetRadar()->ChangeBlipDisplay(blip, 3);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2098,8 +2113,8 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b6c8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b840(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 2, D_0050DEF8);
+s32 ScriptChangeBlipScale(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     GetRadar()->ChangeBlipScale(D_0050DEF8[0], D_0050DEF8[1]);
     return 0;
 }
@@ -2108,15 +2123,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b840);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035b8b0(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 ScriptAddSpriteBlipForContactPoint(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x = GetScriptFloatParam(0);
+    f32 y = GetScriptFloatParam(1);
+    f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2127,7 +2142,7 @@ s32 FUN_0035b8b0(u8* param_1) {
     s32 blip = GetRadar()->SetCoordBlip(5, &pos, 2, 3);
     GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2135,15 +2150,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035b8b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035ba30(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 ScriptAddSpriteBlipForCoord(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x = GetScriptFloatParam(0);
+    f32 y = GetScriptFloatParam(1);
+    f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2154,7 +2169,7 @@ s32 FUN_0035ba30(u8* param_1) {
     s32 blip = GetRadar()->SetCoordBlip(4, &pos, 5, 3);
     GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
@@ -2162,15 +2177,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035ba30);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0035bbb0(u8* param_1) {
-    FUN_00254b90(param_1, param_1 + 0x10, 4, D_0050DEF8);
-    f32 x = *(f32*)&D_0050DEF8[0];
-    f32 y = *(f32*)&D_0050DEF8[1];
-    f32 z = *(f32*)&D_0050DEF8[2];
+s32 ScriptAddShortRangeSpriteBlipForCoord(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x = GetScriptFloatParam(0);
+    f32 y = GetScriptFloatParam(1);
+    f32 z = GetScriptFloatParam(2);
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    s32 thread = FUN_00254dc8(param_1, *(u32*)(param_1 + 0x10));
+    s32 thread = FUN_00254dc8(script, script->m_nIp);
     if (GetRadar()->GetBlipIndex(thread) != -1) {
         GetRadar();
     }
@@ -2181,7 +2196,7 @@ s32 FUN_0035bbb0(u8* param_1) {
     s32 blip = GetRadar()->SetShortRangeCoordBlip(4, &pos, 5, 3);
     GetRadar()->SetBlipSprite(blip, D_0050DEF8[3]);
     D_0050DEF8[0] = blip;
-    FUN_00254f70(param_1, param_1 + 0x10, 1);
+    FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
 #else
