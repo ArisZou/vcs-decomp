@@ -104,6 +104,8 @@ public:
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");
     CRect GetBoundRect() __asm__("FUN_003c2ed0");
+    void Add() __asm__("FUN_003c44e8");
+    void Remove() __asm__("FUN_003c47d8");
     void UpdateRwFrame() __asm__("FUN_003c3208");
     void UpdateRpHAnim() __asm__("FUN_003c3250");
     bool HasPreRenderEffects() __asm__("FUN_003c3290");

@@ -534,29 +534,32 @@ static inline void GetSectorBounds(CEntity* self, s32* xstart, s32* xend, s32* x
     *ymid = ym;
 }
 
-static inline CPtrListDoubleLink* GetSectorList(u8* s, u32 type, bool isMid) {
+static inline CPtrListDoubleLink* GetSectorList(CSector* sector, u32 type, bool isMid) {
     static const u8 kMidOffsets[7] = { 0x00, 0x00, 0x1C, 0x24, 0x0C, 0x14, 0x30 };
     static const u8 kOverlapOffsets[7] = { 0x00, 0x04, 0x20, 0x28, 0x10, 0x18, 0x34 };
     if (type < 1 || type > 6) {
         return NULL;
     }
-    return (CPtrListDoubleLink*)(s + (isMid ? kMidOffsets[type] : kOverlapOffsets[type]));
+    return reinterpret_cast<CPtrListDoubleLink*>(
+        reinterpret_cast<u8*>(sector) + (isMid ? kMidOffsets[type] : kOverlapOffsets[type]));
 }
 #endif
 
+} // extern "C"
+
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-// CEntity::Add (logic-verified against func_003C44E8)
-void FUN_003c44e8(CEntity* self) {
+// CEntity::Add
+void CEntity::Add() {
     s32 xstart, xend, xmid, ystart, yend, ymid;
-    GetSectorBounds(self, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
+    GetSectorBounds(this, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
-            CPtrListDoubleLink* list = GetSectorList(s, self->m_nFlags1_3, (x == xmid && y == ymid));
+            CSector* sector = FUN_00472698(x, y);
+            CPtrListDoubleLink* list = GetSectorList(sector, m_nFlags1_3, (x == xmid && y == ymid));
             CPtrNodeDoubleLink* node = FUN_0010b548(sizeof(CPtrNodeDoubleLink));
-            node->pItem = self;
+            node->pItem = this;
             node->pNext = NULL;
             node->pPrev = list->m_pNode;
             if (list->m_pNode != NULL) {
@@ -571,18 +574,18 @@ INCLUDE_ASM("asm/nonmatchings/entity2", func_003C44E8);
 #endif
 
 #ifdef NON_MATCHING
-// CEntity::Remove (logic-verified against FUN_003c47d8)
-void FUN_003c47d8(CEntity* self) {
+// CEntity::Remove
+void CEntity::Remove() {
     s32 xstart, xend, xmid, ystart, yend, ymid;
-    GetSectorBounds(self, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
+    GetSectorBounds(this, &xstart, &xend, &xmid, &ystart, &yend, &ymid);
 
     for (s32 y = ystart; y <= yend; y++) {
         for (s32 x = xstart; x <= xend; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
-            CPtrListDoubleLink* list = GetSectorList(s, self->m_nFlags1_3, (x == xmid && y == ymid));
+            CSector* sector = FUN_00472698(x, y);
+            CPtrListDoubleLink* list = GetSectorList(sector, m_nFlags1_3, (x == xmid && y == ymid));
             CPtrNodeDoubleLink* node = list->m_pNode;
             while (node != NULL) {
-                if (node->pItem == self) {
+                if (node->pItem == this) {
                     CPtrNodeDoubleLink* prev = node->pPrev;
                     if (list->m_pNode == node) {
                         list->m_pNode = prev;
@@ -607,6 +610,8 @@ void FUN_003c47d8(CEntity* self) {
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c47d8);
 #endif
+
+extern "C" {
 INCLUDE_ASM("asm/nonmatchings/entity2", func_003C4B00);
 
 // CEntity::GetDistanceFromCentreOfMassToBaseOfModel
