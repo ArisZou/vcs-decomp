@@ -10,6 +10,7 @@
 #include "CCollision.h"
 #include "CWorld.h"
 #include "General.h"
+#include "CRunningScript.h"
 
 static inline f32 sqrtf_ps2(f32 x) {
     f32 res;
@@ -277,7 +278,7 @@ f32 FUN_001967f8(f32, f32, f32, s32*);
 f32 FUN_00196898(f32, f32, f32, s32*);
 void FUN_00194858(f32, const CVector*, s32, s16*, s16, CEntity**, s32, s32, s32, s32, s32, s32);
 s32 FUN_00197908(f32, void*, s32, s32, s32, s32, s32, s32, s32);
-void FUN_001abaa8(void*);
+void InitCMBlur(CMBlur* blur) __asm__("FUN_001abaa8");
 void FUN_001ace40(void*, void*);
 void FUN_001ad5c8(void*, void*);
 void* FUN_001b50b0(void*);
@@ -291,6 +292,7 @@ void* FUN_0024a2d0(void);
 void* FUN_0024a350(void);
 void* FUN_0024a430(void);
 void FUN_00254b90(void*, void*, s32, void*);
+void CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s32 count, u32* params) __asm__("FUN_00254b90");
 s32 FUN_0026ee50(f32, f32, f32, void*, s32);
 s32 FUN_0026f108(f32, f32, f32, f32*);
 void FUN_00292b48(void*);
@@ -316,7 +318,7 @@ s32 FUN_00377938(void*, s32, u32);
 void FUN_0037c9c8(void*, s16);
 void FUN_0037dda0(void*, void*, s16, s16, s32);
 s32 FUN_0037e210(void*, s32);
-void FUN_003a6070(void*);
+void InitPlaceableBase(CCamera* camera) __asm__("FUN_003a6070");
 void FUN_003cba50(s32);
 s32 FUN_003e6938(void);
 s32 FUN_003e9930(CVehicle*, CPed*);
@@ -4171,42 +4173,35 @@ s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00386d10);
 #endif
 
+void InitCameraSystem(s32 enabled, s32 command) __asm__("FUN_00386ea0");
+
 #ifdef NON_MATCHING
-void FUN_00386ea0(s32 p1, s32 p2) {
-    if (p2 == 0xFFFF && p1 != 0) {
-        FUN_003a6070(&D_006F44D0);
-        u8* sub = D_006F4540;
+void InitCameraSystem(s32 enabled, s32 command) {
+    if (command == 0xFFFF && enabled != 0) {
+        InitPlaceableBase(&TheCamera);
         for (s32 i = 2; i >= 0; i--) {
-            FUN_00292b48(sub);
-            sub += 0x270;
+            TheCamera.Cams[i].Init();
         }
-        *(u64*)((u8*)&D_006F44D0 + 0xAE8) &= ~1ULL;
-        *(u32*)((u8*)&D_006F44D0 + 0xAE0) = 0;
-        *(u64*)((u8*)&D_006F44D0 + 0xB58) &= ~1ULL;
-        *(u32*)((u8*)&D_006F44D0 + 0xB50) = 0;
-        FUN_001abaa8(&D_006F44D0.m_Blur);
-        FUN_003775d0(&D_006F44D0);
-        u8* p = D_006F5120;
+        TheCamera.m_nCameraMatrixFlags &= ~1ULL;
+        TheCamera.m_pCameraMatrixRw = NULL;
+        TheCamera.m_placeable.m_nFlags &= ~1ULL;
+        TheCamera.m_placeable.m_pMatrix = NULL;
+        InitCMBlur(&TheCamera.m_Blur);
+        TheCamera.Init();
         for (s32 i = 5; i >= 0; i--) {
-            *(u32*)(p + 0x90) = 0;
-            *(u64*)(p + 0x98) &= ~1ULL;
-            FUN_00381f08(p);
-            p += 0xB0;
+            g_ObbeCamNoise[i].m_nState90 = 0;
+            g_ObbeCamNoise[i].m_nFlags98 &= ~1ULL;
+            InitObbeCamNoise(&g_ObbeCamNoise[i]);
         }
-        u32* q = D_006F5540;
-        for (s32 i = 0; i >= 0; i--) {
-            FUN_00382f40((u8*)q);
-            q += 0x30;
-        }
+        InitObbeCamFixedData(&g_ObbeCamFixedData);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00386ea0);
 #endif
 
-void FUN_00386ea0(s32 p1, s32 p2);
 void FUN_00387020(void) {
-    FUN_00386ea0(1, 0xFFFF);
+    InitCameraSystem(1, 0xFFFF);
 }
 
 s32 FUN_00387040(u8* L) {
@@ -4234,9 +4229,12 @@ s32 FUN_00387130(u8* L) {
 }
 __asm__(".balign 8\n");
 
+s32 ScriptSetNavigationArrow(CRunningScript* script) __asm__("FUN_00387180");
+
 #ifdef NON_MATCHING
-s32 FUN_00387180(u8* L) {
-    FUN_00254b90(L, L + 0x10, 3, D_0050DEF8);
+s32 ScriptSetNavigationArrow(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 3, D_0050DEF8);
+    // The three float target coordinates are collected but unused by the original stub.
     return 0;
 }
 #else
