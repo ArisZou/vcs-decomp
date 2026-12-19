@@ -83,7 +83,7 @@ extern "C" {
     extern s32 D_004CD2AC;
     extern s32 D_004CD11C;
     extern tRainStreak D_00711740[];
-    extern void** D_004FE7B8;
+    extern s32* D_004FE7B8;
 
     s32 FUN_002fa3f0(void*, s32, s32);
     void FUN_002fa430(void*, s32, s32);
@@ -108,7 +108,6 @@ extern "C" {
     s32 FUN_002fbfa8(void*, s32, void*, s32);
     void FUN_002fc2e8(s32, void*, s32);
     void FUN_002fc1f0(void);
-    f32 sqrtf(f32);
 
     void CWeather_Init(void) __asm__("FUN_003e3638");
     void CWeather_Update(void) __asm__("FUN_003e3720");
@@ -119,11 +118,11 @@ extern "C" {
     void CWeather_AddSplashesDuringHurricane(void) __asm__("FUN_003e4528");
     void CWeather_AddRain(void) __asm__("FUN_003e47b8");
     void CWeather_RenderOneRainStreak(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, bool scale) __asm__("FUN_003e4bd0");
-    void FUN_003e52c8(void);
+    void CWeather_RenderRainStreaks(void) __asm__("FUN_003e52c8");
     void FUN_003e5a80(void);
     void FUN_003e5ad0(void);
     void FUN_003e5b18(void);
-    void FUN_003e5b20(void);
+    void CWeather_AddBeastie(void) __asm__("FUN_003e5b20");
     void FUN_003e5c88(s32, s32);
     void FUN_003e5c90(void);
 }
@@ -358,7 +357,7 @@ void CWeather_Update(void) {
             FUN_00472cf8();
         }
         if (D_0048F820->m_bRunning == 0) {
-            FUN_003e5b20();
+            CWeather_AddBeastie();
         }
     }
 }
@@ -659,82 +658,99 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e52c8(void) {
+void CWeather_RenderRainStreaks(void) {
     if (FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
-    s32 base_intensity = (s32)(255.0f * D_004CD144);
+    s32 baseIntensity = static_cast<s32>(255.0f * D_004CD144);
     if (D_004CD11C != 0) {
         return;
     }
-    base_intensity = (s32)(base_intensity * (1.0f / 64.0f) * (64.0f - gTimeCycle->m_nFogReduction));
-    if (base_intensity == 0) {
+    baseIntensity = static_cast<s32>(
+        baseIntensity * (1.0f / 64.0f) * (64.0f - gTimeCycle->m_nFogReduction));
+    if (baseIntensity == 0) {
         return;
     }
-    CCamera* pCam = &TheCamera;
-    if (pCam->m_CameraAverageSpeed > 1.75f) {
+    CCamera* camera = &TheCamera;
+    if (camera->m_CameraAverageSpeed > 1.75f) {
         return;
     }
     D_0070CE50 = 0;
     D_0070CE54 = 0;
-    const CVectorPad* camPos = &TheCamera.m_matrix.pos;
+    const CVectorPad* cameraPos = &TheCamera.m_matrix.pos;
     for (s32 i = 0; i < 35; i++) {
-        if (D_00711740[i].timer) {
-            f32 secondsElapsed = (D_004CD104 - D_00711740[i].timer) / 1024.0f;
+        tRainStreak& streak = D_00711740[i];
+        if (streak.timer) {
+            f32 secondsElapsed = (D_004CD104 - streak.timer) / 1024.0f;
             if (secondsElapsed > 4.0f) {
-                D_00711740[i].timer = 0;
+                streak.timer = 0;
             } else {
                 s32 intensity;
                 if (secondsElapsed < 0.3f) {
-                    intensity = (s32)(base_intensity * 0.25f * secondsElapsed / 0.3f);
+                    intensity = static_cast<s32>(
+                        baseIntensity * 0.25f * secondsElapsed / 0.3f);
                 } else if (secondsElapsed > 3.7f) {
-                    intensity = (s32)((4.0f - secondsElapsed) * 0.25f * base_intensity / 0.3f);
+                    intensity = static_cast<s32>(
+                        (4.0f - secondsElapsed) * 0.25f * baseIntensity / 0.3f);
                 } else {
-                    intensity = (s32)(base_intensity * 0.25f);
+                    intensity = static_cast<s32>(baseIntensity * 0.25f);
                 }
-                CVectorPad dir;
-                dir.x = D_00711740[i].dir.x;
-                dir.y = D_00711740[i].dir.y;
-                dir.z = D_00711740[i].dir.z;
-                f32 len2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-                if (len2 > 0.0f) {
-                    f32 inv = RsqrtF(len2);
-                    dir.x *= inv;
-                    dir.y *= inv;
-                    dir.z *= inv;
+                CVectorPad direction;
+                direction.x = streak.dir.x;
+                direction.y = streak.dir.y;
+                direction.z = streak.dir.z;
+                f32 directionLenSq =
+                    direction.x * direction.x +
+                    direction.y * direction.y +
+                    direction.z * direction.z;
+                if (directionLenSq > 0.0f) {
+                    f32 invLen = RsqrtF(directionLenSq);
+                    direction.x *= invLen;
+                    direction.y *= invLen;
+                    direction.z *= invLen;
                 } else {
-                    dir.x = 1.0f;
+                    direction.x = 1.0f;
                 }
-                CVectorPad pos;
-                pos.x = D_00711740[i].pos.x + secondsElapsed * D_00711740[i].dir.x;
-                pos.y = D_00711740[i].pos.y + secondsElapsed * D_00711740[i].dir.y;
-                pos.z = D_00711740[i].pos.z + secondsElapsed * D_00711740[i].dir.z;
-                f32 dx = pos.x - camPos->x;
-                f32 dy = pos.y - camPos->y;
-                f32 dz = pos.z - camPos->z;
-                CWeather_RenderOneRainStreak(sqrtf(dx * dx + dy * dy + dz * dz), &pos, &dir, intensity, false);
+                CVectorPad position;
+                position.x = streak.pos.x + secondsElapsed * streak.dir.x;
+                position.y = streak.pos.y + secondsElapsed * streak.dir.y;
+                position.z = streak.pos.z + secondsElapsed * streak.dir.z;
+                f32 dx = position.x - cameraPos->x;
+                f32 dy = position.y - cameraPos->y;
+                f32 dz = position.z - cameraPos->z;
+                CWeather_RenderOneRainStreak(
+                    CVectorSqrt(dx * dx + dy * dy + dz * dz),
+                    &position,
+                    &direction,
+                    intensity,
+                    false);
+                if (secondsElapsed > 1.0f && secondsElapsed < 3.0f) {
+                    position.z += 5.0f;
+                    position.x += static_cast<f32>(FUN_00408058() & 0x1F) * 0.02f;
+                    position.y += static_cast<f32>(FUN_00408058() & 0x1F) * 0.02f;
+                }
             }
         } else if ((FUN_00408058() & 0xF00) == 0) {
-            D_00711740[i].dir.x = 0.0f;
-            D_00711740[i].dir.y = 0.0f;
-            D_00711740[i].dir.z = -12.0f;
-            D_00711740[i].pos.x = camPos->x + TheCamera.m_matrix.up.x * 6.0f;
-            D_00711740[i].pos.y = camPos->y + TheCamera.m_matrix.up.y * 6.0f;
-            D_00711740[i].pos.z = camPos->z + TheCamera.m_matrix.up.z * 6.0f + 8.0f;
+            streak.dir.x = 0.0f;
+            streak.dir.y = 0.0f;
+            streak.dir.z = -12.0f;
+            streak.pos.x = cameraPos->x + TheCamera.m_matrix.up.x * 6.0f;
+            streak.pos.y = cameraPos->y + TheCamera.m_matrix.up.y * 6.0f;
+            streak.pos.z = cameraPos->z + TheCamera.m_matrix.up.z * 6.0f + 8.0f;
             if (!D_0048F820) {
                 FUN_00472cf8();
             }
             if (D_0048F820->m_bRunning == 0) {
-                D_00711740[i].pos.x += FUN_0024a238()[0] * 54.0f;
-                D_00711740[i].pos.y += FUN_0024a238()[1] * 54.0f;
+                streak.pos.x += FUN_0024a238()[0] * 54.0f;
+                streak.pos.y += FUN_0024a238()[1] * 54.0f;
             } else {
-                D_00711740[i].pos.x += (camPos->x - pCam->m_RealPreviousCameraPosition.x) * 20.0f;
-                D_00711740[i].pos.y += (camPos->y - pCam->m_RealPreviousCameraPosition.y) * 20.0f;
-                D_00711740[i].pos.z += (camPos->z - pCam->m_RealPreviousCameraPosition.z) * 20.0f;
+                streak.pos.x += (cameraPos->x - camera->m_RealPreviousCameraPosition.x) * 20.0f;
+                streak.pos.y += (cameraPos->y - camera->m_RealPreviousCameraPosition.y) * 20.0f;
+                streak.pos.z += (cameraPos->z - camera->m_RealPreviousCameraPosition.z) * 20.0f;
             }
-            D_00711740[i].pos.x += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
-            D_00711740[i].pos.y += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
-            D_00711740[i].timer = D_004CD104;
+            streak.pos.x += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
+            streak.pos.y += (static_cast<s32>(FUN_00408058() & 0xFF) - 128) * 0.04f;
+            streak.timer = D_004CD104;
         }
     }
     if (D_0070CE50) {
@@ -745,7 +761,7 @@ void FUN_003e52c8(void) {
         FUN_00175198(8, 2);
         FUN_00175198(9, 2);
         FUN_00175198(10, 1);
-        FUN_00175198(1, (s32)*D_004FE7B8);
+        FUN_00175198(1, *D_004FE7B8);
         if (FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
             FUN_002fc2e8(3, D_0070C650, D_0070CE50);
             FUN_002fc1f0();
@@ -784,20 +800,23 @@ void FUN_003e5b18(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e5b20(void) {
+void CWeather_AddBeastie(void) {
     if (FUN_0024a2d0() != 0 || (D_004CD124 % 10) != 0 || (FUN_00408058() & 5) == 0) {
         return;
     }
-    CVectorPad pos = TheCamera.GetPosition();
-    f32 dist = 90.0f + 60.0f * FUN_004080b8();
+    CVectorPad position = TheCamera.GetPosition();
+    f32 distance = 90.0f + 60.0f * FUN_004080b8();
     u32 angle = FUN_00408058() & 0x3FF;
-    f32 c = D_0072E658[angle];
-    f32 s = D_0072D658[angle];
-    pos.x += dist * (c - s);
-    pos.y += dist * (s + c);
-    pos.z += 7.5f + 22.5f * FUN_004080b8();
-    CVector dir = { 0.0f, 0.0f, 0.0f };
-    FUN_001e9040(0.0f, 0x54, &pos, &dir, NULL, NULL, 0, 0, 0);
+    f32 cosAngle = D_0072E658[angle];
+    f32 sinAngle = D_0072D658[angle];
+    position.x += distance * (cosAngle - sinAngle);
+    position.y += distance * (sinAngle + cosAngle);
+    position.z += 7.5f + 22.5f * FUN_004080b8();
+    CVector direction;
+    direction.x = 0.0f;
+    direction.y = 0.0f;
+    direction.z = 0.0f;
+    FUN_001e9040(0.0f, 0x54, &position, &direction, NULL, NULL, 0, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e5b20);
