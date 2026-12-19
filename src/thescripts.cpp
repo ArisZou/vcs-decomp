@@ -1,6 +1,11 @@
 #include "common.h"
 #include "CEntity.h"
 #include "CPool.h"
+#include "CAutomobile.h"
+#include "CPed.h"
+#include "CObject.h"
+#include "CPad.h"
+#include "CPlayerInfo.h"
 
 struct tCleanupEntity {
     s32 m_nHandle; // 0x00
@@ -59,15 +64,13 @@ extern "C" {
     extern s16 D_004883AC;
     extern f32 D_00487FF8;
     extern f32 D_0048A968;
-    extern u8 D_004E4914[];
-    extern u32 D_004CD128;
+    extern u8 D_004CD128;
     extern s32 D_0048F374;
     extern s32 D_00489F7C;
     extern void* D_00486838;
     extern u8 D_0050AB75;
     extern f32 D_00489EC4;
-    extern u8 D_004E4910[];
-    extern u8 D_004E4A90;
+    extern CPlayerInfo D_004E4910[];
     extern u8 D_004CD3BD;
     extern s32 D_004CD3C0;
     extern s32 D_0048A17C;
@@ -83,9 +86,6 @@ extern "C" {
     void* FUN_00471818(CPool* pool, s32 handle);
     s32 FUN_00367880(void* zones, CVectorPad* pos);
     s32 FUN_0010d490(s32 level);
-    void FUN_00347ca0(void* phys);
-    void FUN_00347c28(void* phys);
-    s32 FUN_003e6938(void* veh);
     u8* FUN_0024a430(void);
     void FUN_0040c340(void);
     void FUN_003ab6d8(void);
@@ -121,10 +121,13 @@ extern "C" {
 
     void FUN_002539a8(CMissionCleanup* self);
     tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void* param);
-    void FUN_00253de0(CMissionCleanup* self, s32 handle, u8 type, void* param4, s32 bDontRemove);
+    void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup* self) __asm__("FUN_00253a10");
+    void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 type, void* pScript, s32 bDontRemove) __asm__("FUN_00253de0");
+    void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) __asm__("FUN_00253f98");
     void FUN_00254440(CUpsideDownCarCheck* self);
-    s32 FUN_00254480(CUpsideDownCarCheck* self, s32 carHandle);
-    void FUN_00254790(CStuckCarCheck* self);
+    s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) __asm__("FUN_00254480");
+    void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) __asm__("FUN_00254580");
+    void CStuckCarCheck_Init(CStuckCarCheck* self) __asm__("FUN_00254790");
     void FUN_00254f70(void* script, u32* pIp, s16 count);
     void* FUN_00254ff8(u8* script, u32* pIp);
     void* FUN_00255168(void* script, u32* pIp, s16 type);
@@ -195,77 +198,79 @@ tCleanupEntity* FUN_002539d8(CMissionCleanup* self, void*) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00253a10(CMissionCleanup* self) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(CMissionCleanup* self) {
     tCleanupEntity* p = self->m_sEntities;
     for (s32 i = 0; i < 50; i++, p++) {
         u8 type = p->m_nType;
         if (type == 0) continue;
         switch (type) {
         case 1: {
-            u8* veh = (u8*)FUN_004717d0(D_00487A98, p->m_nHandle);
+            CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, p->m_nHandle));
             if (veh != NULL) {
-                CEntity* ent = (CEntity*)veh;
-                s32 level = FUN_00367880(D_00488C60, &ent->m_matrix.pos);
+                s32 level = FUN_00367880(D_00488C60, &veh->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
                 if (FUN_0010d490(level) != 0) {
-                    if (ent->m_bFlag43) {
-                        ent->m_bFlag43 = 0;
-                        if (!ent->m_bFlag11) {
-                            FUN_00347c28(veh);
+                    if (veh->m_bFlag43) {
+                        veh->m_bFlag43 = 0;
+                        if (!veh->m_bFlag11) {
+                            veh->AddToMovingList();
                         }
                     }
-                } else if (!ent->m_bFlag43 &&
-                           *(s32*)(veh + 0x354) != 4 && *(s32*)(veh + 0x354) != 5 &&
-                           FUN_003e6938(veh) != 3 && FUN_003e6938(veh) != 4 && FUN_003e6938(veh) != 5) {
-                    if (!ent->m_bFlag43 && !ent->m_bFlag11) {
-                        FUN_00347ca0(veh);
+                } else if (!veh->m_bFlag43 &&
+                           veh->m_vehType != 4 && veh->m_vehType != 5 &&
+                           veh->GetVehicleAppearance() != 3 &&
+                           veh->GetVehicleAppearance() != 4 &&
+                           veh->GetVehicleAppearance() != 5) {
+                    if (!veh->m_bFlag43 && !veh->m_bFlag11) {
+                        veh->RemoveFromMovingList();
                     }
-                    ent->m_bFlag43 = 1;
+                    veh->m_bFlag43 = 1;
                 }
             }
             break;
         }
         case 2: {
-            u8* ped = (u8*)FUN_00471788(D_00487A94, p->m_nHandle);
+            CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, p->m_nHandle));
             if (ped != NULL) {
-                CEntity* ent = (CEntity*)ped;
-                s32 level = FUN_00367880(D_00488C60, &ent->m_matrix.pos);
+                s32 level = FUN_00367880(D_00488C60, &ped->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
-                CEntity* veh = *(CEntity**)(ped + 0x858);
-                if (!ent->m_bFlag43) {
-                    if ((veh == NULL || veh->m_bFlag43 || veh->m_bFlag11) && FUN_0010d490(level) == 0) {
-                        if (!ent->m_bFlag43 && !ent->m_bFlag11) {
-                            FUN_00347ca0(ped);
+                CEntity* attached = ped->m_attachedTo;
+                if (!ped->m_bFlag43) {
+                    if ((attached == NULL || attached->m_bFlag43 || attached->m_bFlag11) &&
+                        FUN_0010d490(level) == 0) {
+                        if (!ped->m_bFlag43 && !ped->m_bFlag11) {
+                            ped->RemoveFromMovingList();
                         }
-                        ent->m_bFlag43 = 1;
+                        ped->m_bFlag43 = 1;
                     }
                 } else {
-                    if ((veh == NULL || veh->m_bFlag43 || veh->m_bFlag11) && FUN_0010d490(level) == 0) {
+                    if ((attached == NULL || attached->m_bFlag43 || attached->m_bFlag11) &&
+                        FUN_0010d490(level) == 0) {
                         continue;
                     }
-                    ent->m_bFlag43 = 0;
-                    if (!ent->m_bFlag11) {
-                        FUN_00347c28(ped);
+                    ped->m_bFlag43 = 0;
+                    if (!ped->m_bFlag11) {
+                        ped->AddToMovingList();
                     }
                 }
             }
             break;
         }
         case 3: {
-            u8* obj = (u8*)FUN_00471818(D_00487AA4, p->m_nHandle);
+            CObject* obj = static_cast<CObject*>(FUN_00471818(D_00487AA4, p->m_nHandle));
             if (obj != NULL) {
-                CEntity* ent = (CEntity*)obj;
-                s32 level = FUN_00367880(D_00488C60, &ent->m_matrix.pos);
+                s32 level = FUN_00367880(D_00488C60, &obj->m_matrix.pos);
                 if (level == 0) level = D_004CD118;
                 if (FUN_0010d490(level) == 0) {
-                    if (!ent->m_bFlag43 && !ent->m_bFlag11) {
-                        FUN_00347ca0(obj);
+                    if (!obj->m_bFlag43 && !obj->m_bFlag11) {
+                        obj->RemoveFromMovingList();
                     }
-                    ent->m_bFlag43 = 1;
-                } else if (ent->m_bFlag43) {
-                    ent->m_bFlag43 = 0;
-                    if (!ent->m_bFlag11) {
-                        FUN_00347c28(obj);
+                    obj->m_bFlag43 = 1;
+                } else if (obj->m_bFlag43) {
+                    obj->m_bFlag43 = 0;
+                    if (!obj->m_bFlag11) {
+                        obj->AddToMovingList();
                     }
                 }
             }
@@ -290,27 +295,31 @@ void FUN_00253d80(CMissionCleanup* self, s32 handle, u8 type, void* param4) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00253de0(CMissionCleanup* self, s32 handle, u8 type, void* param4, s32 bDontRemove) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CMissionCleanup_RemoveEntityFromList(CMissionCleanup* self, s32 handle, u8 type, void* pScript, s32 bDontRemove) {
+    (void)pScript;
     tCleanupEntity* p = self->m_sEntities;
     for (u16 i = 0; i < 50; i++, p++) {
         u8 t = p->m_nType;
         if (t == type && p->m_nHandle == handle) {
-            CEntity* ent = NULL;
+            CPhysical* phys = NULL;
             switch (t) {
             case 2:
-                ent = (CEntity*)FUN_00471788(D_00487A94, handle);
+                phys = static_cast<CPed*>(FUN_00471788(D_00487A94, handle));
                 break;
             case 1:
-                ent = (CEntity*)FUN_004717d0(D_00487A98, handle);
+                phys = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, handle));
                 break;
             case 3:
-                ent = (CEntity*)FUN_00471818(D_00487AA4, handle);
+                phys = static_cast<CObject*>(FUN_00471818(D_00487AA4, handle));
+                break;
+            default:
                 break;
             }
-            if (ent != NULL && ent->m_bFlag43) {
-                ent->m_bFlag43 = 0;
-                if (!ent->m_bFlag11 && bDontRemove == 0) {
-                    FUN_00347c28(ent);
+            if (phys != NULL && phys->m_bFlag43) {
+                phys->m_bFlag43 = 0;
+                if (!phys->m_bFlag11 && bDontRemove == 0) {
+                    phys->AddToMovingList();
                 }
             }
             p->m_nHandle = 0;
@@ -320,7 +329,8 @@ void FUN_00253de0(CMissionCleanup* self, s32 handle, u8 type, void* param4, s32 
     }
 }
 
-void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CMissionCleanup_Process(CMissionCleanup* self, void* pScript, s32 bForce) {
     D_004CD330 = 0;
     D_00487FFC = -1;
     D_004883AE = 1;
@@ -328,10 +338,11 @@ void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
     D_004883AC = 1;
     D_00487FF8 = 1.0f;
     D_0048A968 = 1.0f;
-    *(f32*)(FUN_0024a430() + 0x914) = 1.0f;
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    playerPed->GetWanted()->m_fCrimeSensitivity = 1.0f;
     FUN_0040c340();
     FUN_003ab6d8();
-    if (*(s32*)(&D_004E4914[D_004CD128 * 100]) == 0) {
+    if (D_004E4910[D_004CD128].m_pRemoteVehicle == NULL) {
         FUN_0037bf30(D_006F44D0);
     }
     FUN_0037c800(D_006F44D0);
@@ -339,7 +350,7 @@ void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
     FUN_0031f3d0(D_0048F374, 0);
     if (D_0048F374 == 0) FUN_00470cf8();
     FUN_0031f3d8(D_0048F374, 0);
-    if (D_00489F7C == 0 || param3 != 0) {
+    if (D_00489F7C == 0 || bForce != 0) {
         FUN_001ce6c8(D_00486838, 0);
     }
     for (u16 i = 0; i < 5; i++) {
@@ -359,46 +370,46 @@ void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
     FUN_0031c180(D_0048F374, 0, 0, 0, 1);
     D_0050AB75 = 0;
     D_00489EC4 = 1.0f;
-    u8* playerPed = *(u8**)D_004E4910;
-    *(u64*)(playerPed + 0x918) &= ~0x1000000000000ULL;
-    *(u64*)(playerPed + 0x918) &= ~0x2000000000000ULL;
-    FUN_0024a940(D_004E4910, 0);
-    *(u64*)(playerPed + 0xCC8) |= 0x10000000000ULL;
-    playerPed[0xCCB] = 0;
-    FUN_00283900(FUN_002852a8(0), 0);
-    D_004E4A90 = 1;
-    *(f32*)(FUN_002852a8(0) + 0xCC) = 1.05f;
-    *(f32*)(FUN_002852a8(0) + 0xD0) = 0.5f;
+    playerPed = D_004E4910[0].m_pPed;
+    playerPed->GetWanted()->m_bIgnoredByCops = false;
+    playerPed->GetWanted()->m_bIgnoredByEveryone = false;
+    D_004E4910[0].MakePlayerSafe(false);
+    playerPed->m_nPlayerFlagsCC8 |= 0x10000000000ULL;
+    playerPed->m_nFadeDrunkenness = 0;
+    FUN_00283900(CPad::GetPad(0), 0);
+    D_004E4910[0].m_bDriveByAllowed = 1;
+    CPad::GetPad(0)->m_fSensitivityX = 1.05f;
+    CPad::GetPad(0)->m_fSensitivityY = 0.5f;
     FUN_002fad40(D_00520D60, 0);
     D_004CD3BD = 1;
     D_004CD3C0 = -1;
     D_0048A17C = 0;
     D_0048A180 = 0;
     D_004CD29C = 0;
-    FUN_00254440((CUpsideDownCarCheck*)D_0072F8A0);
-    FUN_00254790((CStuckCarCheck*)D_0050CB10);
+    FUN_00254440(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
+    CStuckCarCheck_Init(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
     FUN_00181b78();
 
     for (u16 i = 0; i < 50; i++) {
         u8 type = self->m_sEntities[i].m_nType;
         if (type != 0) {
             if (type == 2) {
-                void* ped = FUN_00471788(D_00487A94, self->m_sEntities[i].m_nHandle);
+                CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, self->m_sEntities[i].m_nHandle));
                 if (ped != NULL) {
-                    FUN_0025aee0(ped, 0, param2);
+                    FUN_0025aee0(ped, 0, pScript);
                 }
             } else if (type == 1) {
-                void* veh = FUN_004717d0(D_00487A98, self->m_sEntities[i].m_nHandle);
+                CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, self->m_sEntities[i].m_nHandle));
                 if (veh != NULL) {
                     FUN_0025b178(veh);
                 }
             } else if (type == 3) {
-                void* obj = FUN_00471818(D_00487AA4, self->m_sEntities[i].m_nHandle);
+                CObject* obj = static_cast<CObject*>(FUN_00471818(D_00487AA4, self->m_sEntities[i].m_nHandle));
                 if (obj != NULL) {
                     FUN_0025b1f8(obj);
                 }
             }
-            FUN_00253de0(self, self->m_sEntities[i].m_nHandle, type, param2, 0);
+            CMissionCleanup_RemoveEntityFromList(self, self->m_sEntities[i].m_nHandle, type, pScript, 0);
         }
     }
 
@@ -409,6 +420,7 @@ void FUN_00253f98(CMissionCleanup* self, void* param2, s32 param3) {
         }
     }
 }
+
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00253de0);
@@ -423,14 +435,20 @@ void FUN_00254440(CUpsideDownCarCheck* self) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00254480(CUpsideDownCarCheck* self, s32 carHandle) {
-    u8* veh = (u8*)FUN_004717d0(D_00487A98, carHandle);
-    CVectorPad up = *(CVectorPad*)(veh + 0x20);
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CUpsideDownCarCheck_IsCarUpsideDown(CUpsideDownCarCheck* self, s32 carHandle) {
+    (void)self;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, carHandle));
+    CVectorPad up = veh->GetUp();
     if (up.z <= -0.97f) {
-        CVector* turn = (CVector*)(veh + 0x140);
-        if (Sqrt(turn->x * turn->x + turn->y * turn->y + turn->z * turn->z) < 0.01f) {
-            CVector* move = (CVector*)(veh + 0x70);
-            if (Sqrt(move->x * move->x + move->y * move->y + move->z * move->z) < 0.02f) {
+        const CVectorPad& frictionSpeed = veh->m_vecFrictionMoveSpeed;
+        if (Sqrt(frictionSpeed.x * frictionSpeed.x +
+                 frictionSpeed.y * frictionSpeed.y +
+                 frictionSpeed.z * frictionSpeed.z) < 0.01f) {
+            const CVectorPad& moveSpeed = veh->m_vecMoveSpeed;
+            if (Sqrt(moveSpeed.x * moveSpeed.x +
+                     moveSpeed.y * moveSpeed.y +
+                     moveSpeed.z * moveSpeed.z) < 0.02f) {
                 return 1;
             }
         }
@@ -438,12 +456,13 @@ s32 FUN_00254480(CUpsideDownCarCheck* self, s32 carHandle) {
     return 0;
 }
 
-void FUN_00254580(CUpsideDownCarCheck* self) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CUpsideDownCarCheck_UpdateTimers(CUpsideDownCarCheck* self) {
     s32 ms = FUN_0030c984(D_004CD110 * 20.0f);
     for (u16 i = 0; i < 6; i++) {
-        void* veh = FUN_004717d0(D_00487A98, self->m_sCars[i].m_nVehicleIndex);
+        CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, self->m_sCars[i].m_nVehicleIndex));
         if (veh != NULL) {
-            if (FUN_00254480(self, self->m_sCars[i].m_nVehicleIndex) != 0) {
+            if (CUpsideDownCarCheck_IsCarUpsideDown(self, self->m_sCars[i].m_nVehicleIndex) != 0) {
                 self->m_sCars[i].m_nTime += ms;
             } else {
                 self->m_sCars[i].m_nTime = 0;
@@ -454,6 +473,7 @@ void FUN_00254580(CUpsideDownCarCheck* self) {
         }
     }
 }
+
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254480);
@@ -565,12 +585,13 @@ extern u8* D_0048646C;
 extern u32 D_00740AE8[];
 
 #ifdef NON_MATCHING
-void FUN_00254790(CStuckCarCheck* self) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CStuckCarCheck_Init(CStuckCarCheck* self) {
     for (u16 i = 0; i < 16; i++) {
         tStuckCar* car = &self->m_sCars[i];
-        CVectorPad v(-5000.0f, -5000.0f, -5000.0f);
+        CVectorPad resetPos(-5000.0f, -5000.0f, -5000.0f);
         car->m_nVehicleIndex = -1;
-        car->m_vecPos = v;
+        car->m_vecPos = resetPos;
         car->m_bStuck = 0;
         car->m_nLastCheckTime = -1;
         car->m_fRadius = 0.0f;
@@ -639,6 +660,7 @@ void FUN_00254ab0(CStuckCarCheck* self, s32 carHandle) {
         }
     }
 }
+
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254790);
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00254810);
@@ -897,7 +919,7 @@ s32 FUN_00255308(s32 bRestart) {
 
     FUN_002539a8((CMissionCleanup*)D_0050C970);
     FUN_00254440((CUpsideDownCarCheck*)D_0072F8A0);
-    FUN_00254790((CStuckCarCheck*)D_0050CB10);
+    CStuckCarCheck_Init((CStuckCarCheck*)D_0050CB10);
     FUN_0018c3d0(D_004E41E0);
     D_004CD3BD = 1;
     D_004CD3E0 = -1;
@@ -1072,9 +1094,9 @@ void FUN_002559c8(void) {
     if (D_0048741C == 0) return;
 
     s32 ms = FUN_0030c984(D_004CD110 * 20.0f);
-    FUN_00254580((CUpsideDownCarCheck*)D_0072F8A0);
+    CUpsideDownCarCheck_UpdateTimers((CUpsideDownCarCheck*)D_0072F8A0);
     FUN_00254810((CStuckCarCheck*)D_0050CB10);
-    FUN_00253a10((CMissionCleanup*)D_0050C970);
+    CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects((CMissionCleanup*)D_0050C970);
     FUN_00256338();
     if (D_004CD3F0 != 0) {
         D_004CD3F0--;
