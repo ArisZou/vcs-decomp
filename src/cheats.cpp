@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CPool.h"
 #include "CPed.h"
+#include "CPlayerInfo.h"
 #include "CCutsceneMgr.h"
 #include "CInstanceList.h"
 #include "cAudioManager.h"
@@ -45,7 +46,7 @@ extern "C" {
     extern u32 D_00488000;
     extern f32 D_004CD168;
     extern u8 D_004CD128;
-    extern u8 D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern u8 D_004E4A84;
     extern u8 D_004E4A85;
     extern u32 D_0048A618;
@@ -170,9 +171,9 @@ extern "C" {
     void FUN_002824b0(void);
     void FUN_00282560(void);
     void FUN_00282628(void);
-    void FUN_002826f8(void);
-    void FUN_002827c8(void);
-    void FUN_00282888(void);
+    void MoneyCheat(void) __asm__("FUN_002826f8");
+    void ArmourCheat(void) __asm__("FUN_002827c8");
+    void WantedLevelUpCheat(void) __asm__("FUN_00282888");
     void FUN_00282958(void);
     void FUN_00282a10(void);
     void FUN_00282ab8(void);
@@ -188,7 +189,7 @@ extern "C" {
     void FUN_00283178(void);
     void FUN_00283248(void);
     void FUN_002832f0(void);
-    void FUN_00283398(void);
+    void BlackCarsCheat(void) __asm__("FUN_00283398");
     void FUN_00283608(void);
 }
 
@@ -1495,28 +1496,30 @@ void FUN_00282628(void) {
     D_004CD43C += 1000;
 }
 
-void FUN_002826f8(void) {
+void MoneyCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A68);
     D_00487A54 = 1;
     D_004CD43C += 1000;
-    *(s32*)(D_004E4910 + D_004CD128 * 0x190 + 0xbc) += 250000;
+    D_004E4910[D_004CD128].m_nMoney += 250000;
 }
 
-void FUN_002827c8(void) {
+void ArmourCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A70);
-    *(f32*)(FUN_0024a430() + 0x4e8) = (f32)D_004E4A85;
+    CPed* playerPed = (CPed*)FUN_0024a430();
+    playerPed->m_fArmour = (f32)D_004E4A85;
     D_00487A54 = 1;
     D_004CD43C += 1000;
 }
 
-void FUN_00282888(void) {
+void WantedLevelUpCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A78);
-    u8* ped = FUN_0024a430();
-    s32 level = *(s32*)(FUN_0024a430() + 0x920) + 2;
+    u8* playerPed = FUN_0024a430();
+    CPed* wantedPed = (CPed*)FUN_0024a430();
+    s32 level = wantedPed->m_nWantedLevel + 2;
     if (level > 5) {
         level = 6;
     }
-    FUN_0023a300(ped, level);
+    FUN_0023a300(playerPed, level);
     D_00487A54 = 1;
     D_004CD43C += 1000;
 }
@@ -1626,7 +1629,7 @@ void FUN_002832f0(void) {
     D_004CD43C += 1000;
 }
 
-void FUN_00283398(void) {
+void BlackCarsCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     D_00487A54 = 1;
     D_004CD43C += 1000;
