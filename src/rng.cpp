@@ -8,14 +8,14 @@ extern "C" {
 
     void FUN_00408028(u32 seed);
     u32 FUN_00408058(void);
-    f32 FUN_004080b8(void);
+    f32 RandFloat01(void) __asm__("FUN_004080b8");
     void FUN_00408118(u32 seed);
-    u32 FUN_004081a8(void);
+    u32 MT19937Next(void) __asm__("FUN_004081a8");
 }
 
 void FUN_00408028(u32 seed) {
     FUN_00408118(seed);
-    D_0048A5B8 = FUN_004081a8();
+    D_0048A5B8 = MT19937Next();
 }
 
 u32 FUN_00408058(void) {
@@ -30,8 +30,9 @@ u32 FUN_00408058(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-f32 FUN_004080b8(void) {
+// Logic-verified against SLUS_215.90 (scheduling diff only)
+// Returns a Park-Miller random value in [0.0f, 1.0f).
+f32 RandFloat01(void) {
     return (f32)FUN_00408058() * (1.0f / 2147483648.0f);
 }
 #else
@@ -47,8 +48,9 @@ void FUN_00408118(u32 seed) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u32 FUN_004081a8(void) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// Advances the MT19937 state and returns the next tempered 32-bit value.
+u32 MT19937Next(void) {
     u32 y;
     if (D_0048A5BC >= 624) {
         s32 kk;
