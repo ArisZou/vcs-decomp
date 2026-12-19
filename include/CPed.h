@@ -218,7 +218,15 @@ struct CPedPathNode {
 };
 
 struct CPedPathFindData {
-    u8 m_data[0x28];
+    u8 m_data[0x24];
+    u32 m_nFlags;               // 0x24..0x27
+};
+
+// Per-anim-group metadata table pointed to by D_00481960 + 8.
+struct CPedAnimGroupInfo {
+    u8 m_pad00[0x28];
+    u64 m_nFlags;               // 0x28..0x2F
+    u8 m_pad30[0x10];
 };
 
 struct CPedSubobject7E0 {
@@ -678,6 +686,9 @@ public:
     void AimGun() __asm__("FUN_001f1438");
     void ScanForInterestingStuff() __asm__("FUN_001f16d0");
     void CalculateNewVelocity() __asm__("FUN_001f1d38");
+    void CalculateNewOrientation() __asm__("FUN_001f2df0");
+    void UpdatePosition() __asm__("FUN_001f25f0");
+    void ClearAll() __asm__("FUN_001f2f40");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");

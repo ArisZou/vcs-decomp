@@ -1686,8 +1686,9 @@ void CPed::CalculateNewVelocity() {
         if (animId == 5 || (host->m_nFlags & 0x400) != 0) {
             CPedHostInfo* animHost = GetPedHostInfo();
             s32 idx = animHost->GetAnimGroupId();
-            if ((*(u64*)(*(u8**)(D_00481960 + 8) + idx * 0x40 + 0x28) &
-                 (1ULL << 34)) == 0) {
+            CPedAnimGroupInfo* animGroups =
+                *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+            if ((animGroups[idx].m_nFlags & (1ULL << 34)) == 0) {
                 f32 aimRot = m_fRotationDest;
                 f32 step = m_headingRate * D_004CD110 * 0.017453294f;
                 CPedHostInfo* stepHost = GetPedHostInfo();
@@ -1707,7 +1708,7 @@ void CPed::CalculateNewVelocity() {
                 m_fRotationCur += diff;
                 CPedHostInfo* hitHost = GetPedHostInfo();
                 if ((hitHost->m_nFlags & 0x400) != 0) {
-                    FUN_001f2df0(reinterpret_cast<f32*>(this));
+                    CalculateNewOrientation();
                     s32 hit = 0;
                     FUN_003c6000(this, &hit);
                     if (hit != 0) {
@@ -1738,26 +1739,28 @@ void CPed::CalculateNewVelocity() {
                             m_matrix.pos.x < m_fAreaMinX ||
                             m_fAreaMaxY < m_matrix.pos.y ||
                             m_matrix.pos.y < m_fAreaMinY);
-        m_nPedFlags2 &= ~0x20ULL;
+        m_nPedFlags2 &= ~(1ULL << 5);
         if (!outOfBounds) {
-            u64 clamped = 0;
+            bool clamped = false;
             f32 nx = m_matrix.pos.x + m_fTargetMoveSpeedX;
             f32 ny = m_matrix.pos.y + m_fTargetMoveSpeedY;
             if (m_fAreaMaxX <= nx) {
-                clamped = 1;
+                clamped = true;
                 m_fTargetMoveSpeedX = m_fAreaMaxX - m_matrix.pos.x;
             } else if (nx <= m_fAreaMinX) {
-                clamped = 1;
+                clamped = true;
                 m_fTargetMoveSpeedX = m_fAreaMinX - m_matrix.pos.x;
             }
             if (m_fAreaMaxY <= ny) {
-                clamped = 1;
+                clamped = true;
                 m_fTargetMoveSpeedY = m_fAreaMaxY - m_matrix.pos.y;
             } else if (ny <= m_fAreaMinY) {
-                clamped = 1;
+                clamped = true;
                 m_fTargetMoveSpeedY = m_fAreaMinY - m_matrix.pos.y;
             }
-            m_nPedFlags2 = (m_nPedFlags2 & ~0x20ULL) | (clamped << 5);
+            if (clamped) {
+                m_nPedFlags2 |= 1ULL << 5;
+            }
         }
     }
     f32 invDt = (D_004CD110 < 0.5f) ? 0.5f : (1.0f / D_004CD110);
@@ -1829,118 +1832,151 @@ f32 FUN_001f24f0(f32 heading, u8* ped) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f25f0(u8* ped) {
-    if ((*(u32*)(ped + 0x1C8) & 1) == 0 && (((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0)) {
+extern "C++" {
+void CPed::UpdatePosition() {
+    if (!bIsStanding && !m_bIsInWater) {
         return;
     }
-    if (*(s32*)(ped + 0x858) != 0) return;
-    u8* assoc = ((u8*(*)(void*))(*(void***)(*(s32*)(ped + 0x5C)))[0x1C])(ped);
-    if (((*(u32*)(assoc + 8) >> 10) & 1) != 0) {
-        FUN_00356288(0.0f, 0.0f, 0.0f, ped);
+    if (m_attachedTo != NULL) {
         return;
     }
-    f32* pf = (f32*)ped;
-    f32 rot = pf[0x238];
-    f32 px = pf[0xC], py = pf[0xD], pz = pf[0xE];
-    pf[0xC] = 0.0f; pf[0xD] = 0.0f; pf[0xE] = 0.0f;
-    f32 cz = FUN_0044a0e0(rot);
-    f32 sz = FUN_0044a2d0(rot);
-    pf[4] = -sz; pf[5] = cz;
-    pf[0xC] += px; pf[0xD] += py; pf[0xE] += pz;
-    pf[0] = cz; pf[1] = sz; pf[2] = 0.0f;
-    pf[6] = 0.0f; pf[8] = 0.0f; pf[9] = 0.0f;
-    pf[10] = 1.0f;
+    CPedHostInfo* host = GetPedHostInfo();
+    if ((host->m_nFlags & 0x400) != 0) {
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+        return;
+    }
 
-    f32 dx = 0.0f, dy = 0.0f;
-    u8* ground = *(u8**)(ped + 0x514);
-    if (ground == NULL) {
-        if (*(s8*)(ped + 0x137) == 0x1A) {
-            f32 nx = pf[0x48], ny = pf[0x49];
-            if (nx != pf[2] || ny != pf[2]) {
-                f32 len2 = nx * nx + ny * ny;
-                if (len2 <= pf[2]) {
-                    nx = 1.0f;
-                } else {
-                    f32 inv = 1.0f / sqrtf(len2);
-                    nx *= inv; ny *= inv;
-                }
-                FUN_00356288(0.0f, 0.0f, -0.001f, ped);
-                dy = ny * 0.02f + pf[0x1E6];
-                dx = nx * 0.02f + pf[0x1E5];
-                f32 dot = nx * dx + ny * dy;
+    f32 heading = m_fRotationCur;
+    f32 oldPosX = m_matrix.pos.x;
+    f32 oldPosY = m_matrix.pos.y;
+    f32 oldPosZ = m_matrix.pos.z;
+    m_matrix.pos.x = 0.0f;
+    m_matrix.pos.y = 0.0f;
+    m_matrix.pos.z = 0.0f;
+    f32 cosH = FUN_0044a0e0(heading);
+    f32 sinH = FUN_0044a2d0(heading);
+    m_matrix.up.x = -sinH;
+    m_matrix.up.y = cosH;
+    m_matrix.pos.x += oldPosX;
+    m_matrix.pos.y += oldPosY;
+    m_matrix.pos.z += oldPosZ;
+    m_matrix.right.x = cosH;
+    m_matrix.right.y = sinH;
+    m_matrix.right.z = 0.0f;
+    m_matrix.up.z = 0.0f;
+    m_matrix.at.x = 0.0f;
+    m_matrix.at.y = 0.0f;
+    m_matrix.at.z = 1.0f;
+
+    f32 dx = 0.0f;
+    f32 dy = 0.0f;
+    CPhysical* surface = static_cast<CPhysical*>(m_pCurrentPhysSurface);
+    if (surface == NULL) {
+        if (m_nSurfaceTouched == SURFACE_STEEP_CLIFF) {
+            CVectorPad reactionForce;
+            reactionForce.x = DamageNormal().x;
+            reactionForce.y = DamageNormal().y;
+            reactionForce.z = 0.0f;
+            if (reactionForce.x != 0.0f || reactionForce.y != 0.0f) {
+                reactionForce.Normalise();
+                SetFrictionMoveSpeed(0.0f, 0.0f, -0.001f);
+                dy = reactionForce.y * 0.02f + m_fTargetMoveSpeedY;
+                dx = reactionForce.x * 0.02f + m_fTargetMoveSpeedX;
+                f32 dot = reactionForce.x * dx + reactionForce.y * dy;
                 if (dot < 0.0f) {
-                    dy -= dot * ny;
-                    dx -= dot * nx;
+                    dy -= dot * reactionForce.y;
+                    dx -= dot * reactionForce.x;
                 }
                 goto apply_move;
             }
         }
-        dx = pf[0x1E5] - pf[0x50];
-        dy = pf[0x1E6] - pf[0x51];
+        dx = m_fTargetMoveSpeedX - m_vecFrictionMoveSpeed.x;
+        dy = m_fTargetMoveSpeedY - m_vecFrictionMoveSpeed.y;
     } else {
-        f32 vx = 0.0f, vy = 0.0f;
-        if (FUN_0020c310(ped) == 0 && (*(u64*)(ground + 0x48) & 0xEULL) == 4 && *(s32*)(ground + 0x354) == 1) {
-            f32 rx = pf[0xC] - *(f32*)(ground + 0x30);
-            f32 ry = pf[0xD] - *(f32*)(ground + 0x34);
-            f32 rz = (pf[0xE] - 1.04f) - *(f32*)(ground + 0x38);
-            f32 tx = *(f32*)(ground + 0x70), ty = *(f32*)(ground + 0x74), tz = *(f32*)(ground + 0x78);
+        f32 vx = 0.0f;
+        f32 vy = 0.0f;
+        CVehicle* vehicle = surface->IsVehicle()
+            ? static_cast<CVehicle*>(surface) : NULL;
+        if (!IsPlayer() && vehicle != NULL && vehicle->m_vehType == 1) {
+            f32 rx = m_matrix.pos.x - surface->m_matrix.pos.x;
+            f32 ry = m_matrix.pos.y - surface->m_matrix.pos.y;
+            f32 rz = (m_matrix.pos.z - 1.04f) - surface->m_matrix.pos.z;
+            f32 tx = surface->m_vecMoveSpeed.x;
+            f32 ty = surface->m_vecMoveSpeed.y;
+            f32 tz = surface->m_vecMoveSpeed.z;
             f32 t2 = -(tx * tx + ty * ty + tz * tz);
-            CVectorPad v;
-            v.x = pf[0x50]; v.y = pf[0x51];
-            v.z = (tx * ry - ty * rx) + *(f32*)(ground + 0x148) + D_004CD110 * (t2 * rz);
-            v.pad = *(u32*)(ped + 0x14C);
-            FUN_003562c0(ped, &v);
-            vx = (ty * rz - tz * ry) + *(f32*)(ground + 0x140) + D_004CD110 * (t2 * rx);
-            vy = (-tx * rz + tz * rx) + *(f32*)(ground + 0x144) + D_004CD110 * (t2 * ry);
+            CVectorPad speed;
+            speed.x = m_vecFrictionMoveSpeed.x;
+            speed.y = m_vecFrictionMoveSpeed.y;
+            speed.z = (tx * ry - ty * rx) + surface->m_vecFrictionMoveSpeed.z
+                    + D_004CD110 * (t2 * rz);
+            speed.pad = m_vecFrictionMoveSpeed.pad;
+            SetFrictionMoveSpeed(speed);
+            vx = (ty * rz - tz * ry) + surface->m_vecFrictionMoveSpeed.x
+               + D_004CD110 * (t2 * rx);
+            vy = (-tx * rz + tz * rx) + surface->m_vecFrictionMoveSpeed.y
+               + D_004CD110 * (t2 * ry);
         } else {
-            f32 tx = *(f32*)(ground + 0x70) + *(f32*)(ground + 0x90);
-            f32 ty = *(f32*)(ground + 0x74) + *(f32*)(ground + 0x94);
-            f32 tz = *(f32*)(ground + 0x78) + *(f32*)(ground + 0x98);
-            f32 ox = pf[0x148], oy = pf[0x149], oz = pf[0x14A];
-            vx = (ty * oz - tz * oy) + *(f32*)(ground + 0x140) + *(f32*)(ground + 0x80);
-            vy = (-tx * oz + tz * ox) + *(f32*)(ground + 0x144) + *(f32*)(ground + 0x84);
-            if ((*(u64*)(ground + 0x48) & 0xEULL) == 4 && *(s32*)(ground + 0x354) == 2) {
+            f32 tx = surface->m_vecMoveSpeed.x + surface->m_vecMoveFriction.x;
+            f32 ty = surface->m_vecMoveSpeed.y + surface->m_vecMoveFriction.y;
+            f32 tz = surface->m_vecMoveSpeed.z + surface->m_vecMoveFriction.z;
+            f32 ox = m_vecOffsetFromPhysSurface.x;
+            f32 oy = m_vecOffsetFromPhysSurface.y;
+            f32 oz = m_vecOffsetFromPhysSurface.z;
+            vx = (ty * oz - tz * oy) + surface->m_vecFrictionMoveSpeed.x
+               + surface->m_vecTurnSpeed.x;
+            vy = (-tx * oz + tz * ox) + surface->m_vecFrictionMoveSpeed.y
+               + surface->m_vecTurnSpeed.y;
+            if (vehicle != NULL && vehicle->m_vehType == 2) {
                 vx *= 0.3f;
                 vy *= 0.3f;
             }
         }
-        dx = (pf[0x1E5] + vx) - pf[0x50];
-        dy = (pf[0x1E6] + vy) - pf[0x51];
-        pf[0x238] += *(f32*)(ground + 0x78) * D_004CD110;
-        pf[0x239] += *(f32*)(ground + 0x78) * D_004CD110;
+        dx = (m_fTargetMoveSpeedX + vx) - m_vecFrictionMoveSpeed.x;
+        dy = (m_fTargetMoveSpeedY + vy) - m_vecFrictionMoveSpeed.y;
+        m_fRotationCur += surface->m_vecMoveSpeed.z * D_004CD110;
+        m_fRotationDest += surface->m_vecMoveSpeed.z * D_004CD110;
     }
 apply_move:
-    if (ground != NULL && (*(u64*)(ground + 0xE8) & 0xC00000000ULL) != 0x400000000ULL) {
-        f32 d = sqrtf(dx * dx + dy * dy);
-        f32 maxD = ((*(s32*)(ped + 0x8C4) == 0x39 && (*(u64*)(ground + 0x48) & 0xEULL) == 4) ? 0.002f : 0.01f) * D_004CD110;
-        if ((*(u64*)(ground + 0x48) & 0xEULL) == 4 && (*(s32*)(ground + 0x354) == 1 || *(s32*)(ground + 0x354) == 2)) {
-            maxD = d;
+    if (surface != NULL &&
+        (!surface->m_bInfiniteMass || surface->m_phy_flagA08)) {
+        f32 d = CVectorSqrt(dx * dx + dy * dy);
+        f32 maxD = ((m_nPedState == 0x39 && surface->IsVehicle())
+                    ? 0.002f : 0.01f) * D_004CD110;
+        if (surface->IsVehicle()) {
+            CVehicle* vehicle = static_cast<CVehicle*>(surface);
+            if (vehicle->m_vehType == 1 || vehicle->m_vehType == 2) {
+                maxD = d;
+            }
         }
         if (maxD < d) {
             dx *= maxD / d;
             dy *= maxD / d;
         }
     }
-    CVectorPad newSpd;
-    newSpd.x = pf[0x50] + dx;
-    newSpd.y = pf[0x51] + dy;
-    newSpd.z = pf[0x52];
-    newSpd.pad = *(u32*)(ped + 0x14C);
-    FUN_003562c0(ped, &newSpd);
+    CVectorPad newSpeed;
+    newSpeed.x = m_vecFrictionMoveSpeed.x + dx;
+    newSpeed.y = m_vecFrictionMoveSpeed.y + dy;
+    newSpeed.z = m_vecFrictionMoveSpeed.z;
+    newSpeed.pad = m_vecFrictionMoveSpeed.pad;
+    SetFrictionMoveSpeed(newSpeed);
     if (D_0048A638 != 0) {
-        u8* a = (u8*)FUN_001efe90(ped);
-        if (a != NULL) {
-            f32 v = *(f32*)(a + 0x2C);
-            if ((*(u32*)(ped + 0x384) & 0x1E) == 0 || FUN_0017b800(ped) != 0) {
-                v += 0.1f;
-                if (v > 1.0f) v = 1.0f;
+        CAnimBlendAssociation* anim = static_cast<CAnimBlendAssociation*>(
+            FUN_001efe90(reinterpret_cast<u8*>(this)));
+        if (anim != NULL) {
+            f32 speed = anim->m_fSpeed;
+            if ((m_pathFind.m_nFlags & 0x1E) == 0 ||
+                FUN_0017b800(&m_pathFind) != 0) {
+                speed += 0.1f;
+                if (speed > 1.0f) speed = 1.0f;
             } else {
-                v -= 0.1f;
-                if (v < 0.0f) v = 0.0f;
+                speed -= 0.1f;
+                if (speed < 0.0f) speed = 0.0f;
             }
-            *(f32*)(a + 0x2C) = v;
+            anim->m_fSpeed = speed;
         }
     }
+}
 }
 #else
 asm(".balign 8\n");
@@ -1949,29 +1985,16 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f25f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f2df0(f32* ped) {
-    if (FUN_001fd9e0(ped) != 0) {
-        CVectorPad pos = *(CVectorPad*)(ped + 0xC);
-        f32 rot = ped[0x238];
-        f32 cx = FUN_0044a0e0(0.0f);
-        f32 sx = FUN_0044a2d0(0.0f);
-        f32 cy = FUN_0044a0e0(0.0f);
-        f32 sy = FUN_0044a2d0(0.0f);
-        f32 cz = FUN_0044a0e0(rot);
-        f32 sz = FUN_0044a2d0(rot);
-        ped[0xC] = pos.x;
-        ped[0xD] = pos.y;
-        ped[0xE] = pos.z;
-        ped[6] = sx;
-        ped[0] = cz * cy - sz * sx * sy;
-        ped[1] = sz * cy + cz * sx * sy;
-        ped[8] = cz * sy + sz * sx * cy;
-        ped[9] = sz * sy - cz * sx * cy;
-        ped[10] = cx * cy;
-        ped[2] = -cx * sy;
-        ped[4] = -sz * cx;
-        ped[5] = cz * cx;
+extern "C++" {
+void CPed::CalculateNewOrientation() {
+    if (FUN_001fd9e0(this) != 0) {
+        CVectorPad savedPos = m_matrix.pos;
+        m_matrix.SetRotate(0.0f, 0.0f, m_fRotationCur);
+        m_matrix.pos.x = savedPos.x;
+        m_matrix.pos.y = savedPos.y;
+        m_matrix.pos.z = savedPos.z;
     }
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f2df0);
@@ -1979,28 +2002,31 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f2df0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f2f40(u8* ped) {
-    if (FUN_001fd9e0(ped) != 0 || *(s32*)(ped + 0x8C4) == 0x3A) {
-        FUN_00219340(ped, 0);
-        FUN_001ef918(ped, 0);
-        FUN_00218478(ped, NULL);
+extern "C++" {
+void CPed::ClearAll() {
+    if (FUN_001fd9e0(this) != 0 || m_nPedState == 0x3A) {
+        SetPedState(0);
+        SetMoveState(0);
+        FUN_00218478(this, NULL);
         CVector zero;
-        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-        FUN_00218500(ped, &zero);
-        FUN_002185d0(ped, 0);
-        CVector zero2;
-        zero2.x = 0.0f; zero2.y = 0.0f; zero2.z = 0.0f;
-        FUN_00218640(ped, &zero2);
-        FUN_002185d0(ped, 0);
-        *(u32*)(ped + 0x558) = 0;
-        *(u32*)(ped + 0x55C) = 0;
-        *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x200ULL) | 0x200ULL;
-        FUN_001d0820(ped);
-        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~8ULL) | 0x80000ULL;
-        *(u64*)(ped + 0x1D0) &= ~0x40000000000ULL;
-        *(u64*)(ped + 0x1D0) &= ~1ULL;
-        *(u32*)(ped + 0x854) = 0;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        FUN_00218500(this, &zero);
+        FUN_002185d0(this, 0);
+        FUN_00218640(this, &zero);
+        FUN_002185d0(this, 0);
+        m_fleeTimer = 0;
+        m_pThreatEx = NULL;
+        m_bFlag9 = 1;
+        FUN_001d0820(this);
+        m_nPedFlags0 &= ~8ULL;
+        m_nPedFlags0 |= 0x80000ULL;
+        bKnockedOffBike = false;
+        bKnockedUpIntoAir = false;
+        m_pCollidingEntity = NULL;
     }
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f2f40);
