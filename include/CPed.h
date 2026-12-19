@@ -131,6 +131,12 @@ struct CPedBoneNodeInfo {
     s32 m_nBoneId;              // 0x14..0x17
 };
 
+struct CPedStats {
+    u8 m_pad00[0x16];           // 0x00..0x15
+    s8 m_fear;                  // 0x16
+    s8 m_temper;                // 0x17
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x68];          // 0x160..0x1C7
