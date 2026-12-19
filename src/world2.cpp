@@ -110,6 +110,7 @@ extern "C" {
     extern s32 D_0048F3D0;
     extern RwRGBAReal D_004A6EE0;
     extern const char D_004A6BD8[];
+    extern const char D_004A6BF0[];
     extern u8 D_004E5B00[];
     extern u16 D_004E5B40[];
     extern RwIm3DVertex D_004E5B50[];
@@ -273,19 +274,30 @@ extern "C" {
 
     /* Lua auxlib helpers */
     const char* FUN_001099a0(void*, s32);
+    s32 FUN_00109970(void*, s32);
     s32 FUN_00109610(void*, s32);
     void FUN_00199d68(void*, s32, const char*);
+    void FUN_00199ca0(void*, s32, const char*);
     s32 FUN_00199ea8(void*, const char*, ...);
+    void FUN_00109ea0(void*, char*, s32);
+    s32 FUN_0010a668(void*, s32, s32, s32);
     u32 FUN_0045d680(const char*);
     void FUN_0019b070(void*, const char*, u32, const char*);
     u32 FUN_0019b4a8(void*, u32*);
     u32 FUN_0024eb98(void*);
+    void* FUN_0024eb90(void*);
     void FUN_001b4618(void*, void*, void*);
     void* FUN_002bd178(s32);
     void FUN_001072b8(void*, void*);
 
     /* Target functions in this batch */
     void FUN_00199de8(void*, s32, s32);
+    void FUN_0019a178(void*, s32, s32);
+    void FUN_0019a1c8(void*, s32);
+    f32 FUN_0019a318(void*, s32);
+    f32 FUN_0019a390(void*, s32, f32);
+    bool FUN_0019a9a0(luaL_Buffer*);
+    void FUN_0019c628(void*, s32, CVector4*);
     void FUN_0019a128(void*, s32, const char*);
     void FUN_0019b0a0(void*, const char*);
     u32 FUN_0019b500(void*);
@@ -297,9 +309,10 @@ extern "C" {
     /* Forward declarations for functions in this unit */
     void FUN_0019aca8(void*, luaL_Buffer*);
     s32 FUN_0019af28(void*, const char*, u32, const char*);
+    void FUN_0019af58(void*, s32);
     void FUN_0019b0f0(void);
     u32 FUN_0019b258(void*);
-    void FUN_0019b018(void*, s32);
+    s32 FUN_0019b018(void*, s32);
     void* FUN_0019b2e8(void*);
     void* FUN_0019b448(void*, u32*);
     void FUN_0019b550(void*, void*, s32);
@@ -390,12 +403,40 @@ void FUN_0019a128(void* L, s32 size, const char* msg) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a128);
 #endif
+#ifdef NON_MATCHING
+// luaL_checktype
+void FUN_0019a178(void* L, s32 narg, s32 tag) {
+    if (FUN_00109970(L, narg) != tag) {
+        FUN_00199de8(L, narg, tag);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a178);
+#endif
+#ifdef NON_MATCHING
+// luaL_checkany
+void FUN_0019a1c8(void* L, s32 narg) {
+    if (FUN_00109970(L, narg) == -1) {
+        FUN_00199ca0(L, narg, D_004A6BF0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a1c8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a218);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a290);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a318);
+#ifdef NON_MATCHING
+// luaL_optnumber
+f32 FUN_0019a390(void* L, s32 narg, f32 def) {
+    if (FUN_00109970(L, narg) > 0) {
+        return FUN_0019a318(L, narg);
+    }
+    return def;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a390);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a3e8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a468);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a4f8);
@@ -403,7 +444,21 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a658);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a6c8);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a788);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a890);
+#ifdef NON_MATCHING
+// luaL_Buffer emptybuffer
+bool FUN_0019a9a0(luaL_Buffer* B) {
+    s32 len = (s32)(B->p - B->buffer);
+    if (len == 0) {
+        return false;
+    }
+    FUN_00109ea0(B->L, B->buffer, len);
+    B->p = B->buffer;
+    B->lvl++;
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a9a0);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aa08);
 #ifdef NON_MATCHING
 char* FUN_0019aad0(luaL_Buffer* B) {
@@ -456,7 +511,17 @@ s32 FUN_0019af28(void* L, const char* buff, u32 size, const char* chunkname) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af28);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af58);
+#ifdef NON_MATCHING
+s32 FUN_0019b018(void* L, s32 status) {
+    if (status == 0) {
+        status = FUN_0010a668(L, 0, -1, 0);
+    }
+    FUN_0019af58(L, status);
+    return status;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b018);
+#endif
 #ifdef NON_MATCHING
 void FUN_0019b070(void* L, const char* buff, u32 size, const char* chunkname) {
     s32 status = FUN_0019af28(L, buff, size, chunkname);
@@ -542,7 +607,19 @@ u32 FUN_0019b478(void* object) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b478);
 #endif
+#ifdef NON_MATCHING
+u32 FUN_0019b4a8(void* object, u32* out) {
+    u32 handle = FUN_0024eb98(object);
+    if (handle == 0) {
+        FUN_001b4618(object, (void*)FUN_0019b4a8, out);
+        return (u32)object;
+    }
+    *out = handle;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b4a8);
+#endif
 #ifdef NON_MATCHING
 u32 FUN_0019b500(void* object) {
     u32 result = 0;
@@ -556,7 +633,22 @@ u32 FUN_0019b500(void* object) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b500);
 #endif
+#ifdef NON_MATCHING
+struct __attribute__((aligned(16))) World2PackedVec4 {
+    f32 x, y, z, w;
+};
+
+void FUN_0019b550(void* out, void* object, s32 index) {
+    World2PackedVec4* dst = (World2PackedVec4*)out;
+    World2PackedVec4* src = (World2PackedVec4*)FUN_0024eb90(object) + index * 4;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b550);
+#endif
 #ifdef NON_MATCHING
 void FUN_0019b5b0(void* out, void* param2, s32 param3) {
     u8 buffer[64];
@@ -613,7 +705,25 @@ void FUN_0019c5e0(void* object) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);
 #endif
+#ifdef NON_MATCHING
+struct World2NodePos {
+    u8 pad[0x30];
+    CVector4 pos;
+};
+
+void FUN_0019c628(void* object, s32 index, CVector4* out) {
+    s32* nodes = (s32*)((u8*)object + 0x3BC);
+    World2NodePos* node = (World2NodePos*)FUN_001b50b0((void*)nodes[index]);
+    CVector4* pos = &node->pos;
+    CVector4 position;
+    position.x = pos->x;
+    position.y = pos->y;
+    position.z = pos->z;
+    *out = position;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c628);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C688);
 
 /* CBoat & Lights & Unicode */
