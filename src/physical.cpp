@@ -13,7 +13,7 @@ extern "C" {
     extern u8 D_006EDEC0[];
     extern CPtrNodeDoubleLink* D_004E4AA0;
     extern f32 D_004CD110;
-    extern f32 D_004CD104;
+    extern u32 D_004CD104;
     extern u16 D_00486468;
     extern CBaseModelInfo** D_00486518;
     extern s32 D_004CD10C;
@@ -1133,37 +1133,38 @@ s32 FUN_0034a2b8(CPhysical* self) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-// CPhysical::ProcessCollision
-void FUN_0034a350(CPhysical* self) {
-    typedef void (*VVoidFn)(CPhysical*);
-    self->m_fDistanceTravelled = 0.0f;
-    u64 f = PhysEntFlags(self);
-    if (((((s64)(f << 28)) >> 32) & 0x1F) == 2) {
-        *(u64*)((u8*)self + 0x48) = (f & ~0xC000ULL) | 0x8000ULL;
-        self->RemoveAndAdd();
+} // extern "C"
+void CPhysical::ProcessCollision() {
+    m_fDistanceTravelled = 0.0f;
+    u64 flags = m_nFlags;
+    if (m_nEntityStatus == STATUS_SIMPLE) {
+        m_nFlags = (flags & ~0xC000ULL) | 0x8000ULL;
+        RemoveAndAdd();
         return;
     }
 
-    f32* vel = (f32*)((u8*)self + 0x140);
-    if (((f >> 33) & 1) != 0 &&
-        (((f & 0xE) == 6 && (*(u32*)((u8*)self + 0x514) == 0 || (*(u64*)(*(u32*)((u8*)self + 0x514) + 0xE8) & 0xC00000000ULL) != 0x400000000ULL)) ||
+    if (m_bHasHitWall &&
+        ((IsPed() &&
+          (static_cast<CPed*>(this)->m_pCurrentPhysSurface == NULL ||
+           (static_cast<CPhysical*>(static_cast<CPed*>(this)->m_pCurrentPhysSurface)->m_nPhysicalFlags &
+            0xC00000000ULL) != 0x400000000ULL)) ||
          D_004CD2D5 != 0)) {
         f32 damp = FUN_0044aa28(D_004887C4, D_004CD110);
-        CVectorPad v;
-        v.x = damp * vel[0];
-        v.y = damp * vel[1];
-        v.z = damp * vel[2];
-        FUN_003562c0(self, &v);
+        CVectorPad dampedSpeed;
+        dampedSpeed.x = damp * m_vecFrictionMoveSpeed.x;
+        dampedSpeed.y = damp * m_vecFrictionMoveSpeed.y;
+        dampedSpeed.z = damp * m_vecFrictionMoveSpeed.z;
+        SetFrictionMoveSpeed(dampedSpeed);
         f32 damp2 = FUN_0044aa28(D_004887C4, D_004CD110);
-        self->m_vecMoveSpeed.x *= damp2;
-        self->m_vecMoveSpeed.y *= damp2;
-        self->m_vecMoveSpeed.z *= damp2;
+        m_vecMoveSpeed.x *= damp2;
+        m_vecMoveSpeed.y *= damp2;
+        m_vecMoveSpeed.z *= damp2;
     }
 
-    CMatrix savedMat = self->m_matrix;
-    ((VVoidFn)((void**)self->m_vtable)[0x64 / 4])(self);
-    ((VVoidFn)((void**)self->m_vtable)[0x68 / 4])(self);
-    OrthonormalizeMatrix(&self->m_matrix);
+    CMatrix savedMat = m_matrix;
+    ApplyMoveSpeed();
+    ApplyTurnSpeed();
+    OrthonormalizeMatrix(&m_matrix);
 
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
@@ -1173,15 +1174,15 @@ void FUN_0034a350(CPhysical* self) {
     }
 
     bool anyHit = false;
-    if ((PhysEntFlags(self) & 0xE) == 4) {
-        *(u64*)((u8*)self + 0xE8) |= 0x400000000000ULL;
+    if (IsVehicle()) {
+        m_bIsVehicleBeingShifted = true;
     }
-    for (CEntryInfoNode* entry = self->m_pEntryInfoList; entry != NULL; entry = entry->m_pNext) {
-        if (FUN_003537e0(self, (CEntity*)entry->m_pSector) != 0) {
+    for (CEntryInfoNode* entry = m_pEntryInfoList; entry != NULL; entry = entry->m_pNext) {
+        if (ProcessShiftSectorList(&entry->m_pSector->m_buildings) != 0) {
             anyHit = true;
         }
     }
-    *(u64*)((u8*)self + 0xE8) &= ~0x400000000000ULL;
+    m_bIsVehicleBeingShifted = false;
 
     if (anyHit) {
         u16 next = D_00486468 + 1;
@@ -1191,8 +1192,8 @@ void FUN_0034a350(CPhysical* self) {
         }
         D_00486468 = next;
         bool colHit = false;
-        for (CEntryInfoNode* entry = self->m_pEntryInfoList; entry != NULL; entry = entry->m_pNext) {
-            if (FUN_0034fd60(self, (CEntity*)entry->m_pSector) != 0) {
+        for (CEntryInfoNode* entry = m_pEntryInfoList; entry != NULL; entry = entry->m_pNext) {
+            if (ProcessCollisionSectorList(&entry->m_pSector->m_buildings) != 0) {
                 colHit = true;
                 if (D_004CD2D5 == 0) {
                     break;
@@ -1200,21 +1201,22 @@ void FUN_0034a350(CPhysical* self) {
             }
         }
         if (colHit) {
-            self->m_matrix = savedMat;
-            SyncRwMatrix(self);
+            m_matrix = savedMat;
+            SyncRwMatrix(this);
             return;
         }
     }
 
-    *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0xC000ULL) | 0x8000ULL;
+    m_nFlags = (m_nFlags & ~0xC000ULL) | 0x8000ULL;
     {
-        f32 dx = self->m_matrix.pos.x - savedMat.pos.x;
-        f32 dy = self->m_matrix.pos.y - savedMat.pos.y;
-        f32 dz = self->m_matrix.pos.z - savedMat.pos.z;
-        self->m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
+        f32 dx = m_matrix.pos.x - savedMat.pos.x;
+        f32 dy = m_matrix.pos.y - savedMat.pos.y;
+        f32 dz = m_matrix.pos.z - savedMat.pos.z;
+        m_fDistanceTravelled = PhysSqrt(dx * dx + dy * dy + dz * dz);
     }
-    self->RemoveAndAdd();
+    RemoveAndAdd();
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a350);
 #endif
@@ -1228,35 +1230,37 @@ void FUN_0034a8e8(CPhysical* self, CEntity* ent) {
 }
 
 #ifdef NON_MATCHING
-// CPhysical::AddCollisionRecord
-void FUN_0034a930(CPhysical* self, CEntity* ent) {
-    FUN_0034a8e8(self, ent);
-    *(u64*)((u8*)self + 0x48) |= 0x100000ULL;
-    *(u64*)((u8*)ent + 0x48) |= 0x100000ULL;
-    *(f32*)((u8*)self + 0x68) = D_004CD104;
+} // extern "C"
+void CPhysical::AddCollisionRecord(CEntity* ent) {
+    FUN_0034a8e8(this, ent);
+    m_bFlag20 = true;
+    ent->m_bFlag20 = true;
+    m_nLastTimeCollided = D_004CD104;
 
-    if ((PhysEntFlags(self) & 0xE) == 4 && (PhysEntFlags(ent) & 0xE) == 4) {
-        if (*(s16*)((u8*)self + 0x22E) == -1) {
-            *(s16*)((u8*)self + 0x22E) = 15000;
+    if (IsVehicle() && ent->IsVehicle()) {
+        CVehicle* selfVehicle = static_cast<CVehicle*>(this);
+        CVehicle* otherVehicle = static_cast<CVehicle*>(ent);
+        if (selfVehicle->m_nAlarmState == 0xFFFF) {
+            selfVehicle->m_nAlarmState = 15000;
         }
-        if (*(s16*)((u8*)ent + 0x22E) == -1) {
-            *(s16*)((u8*)ent + 0x22E) = 15000;
+        if (otherVehicle->m_nAlarmState == 0xFFFF) {
+            otherVehicle->m_nAlarmState = 15000;
         }
     }
 
-    if (self->m_bFlag16) {
-        u8 count = *((u8*)self + 0x136);
-        for (s32 i = 0; i < (s32)count; i++) {
-            if (self->m_aCollisionRecords[i] == ent) {
+    if (m_bFlag16) {
+        for (s32 i = 0; i < (s32)m_nCollisionRecords; i++) {
+            if (m_aCollisionRecords[i] == ent) {
                 return;
             }
         }
-        if (count < PHYSICAL_MAX_COLLISIONRECORDS) {
-            self->m_aCollisionRecords[count] = ent;
-            *((u8*)self + 0x136) = count + 1;
+        if (m_nCollisionRecords < PHYSICAL_MAX_COLLISIONRECORDS) {
+            m_aCollisionRecords[m_nCollisionRecords] = ent;
+            m_nCollisionRecords++;
         }
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", FUN_0034a930);
 #endif
@@ -1276,46 +1280,26 @@ s32 FUN_0034aa58(CPhysical* self, CEntity* ent) {
 }
 
 #ifdef NON_MATCHING
-// CPhysical::ApplyTurnSpeed
-void func_0034AAB0(CPhysical* self) {
-    if ((PhysFlags64(self) & 0xC000000000000000ULL) != 0) {
-        self->m_vecMoveSpeed.x = 0.0f;
-        self->m_vecMoveSpeed.y = 0.0f;
-        self->m_vecMoveSpeed.z = 0.0f;
+} // extern "C"
+void CPhysical::ApplyTurnSpeedBase() {
+    if ((m_nPhysicalFlags & 0xC000000000000000ULL) != 0) {
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
         return;
     }
-    if (self->m_vecMoveSpeed.x == 0.0f &&
-        self->m_vecMoveSpeed.y == 0.0f &&
-        self->m_vecMoveSpeed.z == 0.0f) {
+    if (m_vecMoveSpeed.x == 0.0f &&
+        m_vecMoveSpeed.y == 0.0f &&
+        m_vecMoveSpeed.z == 0.0f) {
         return;
     }
-    f32 dt = D_004CD110;
-    CVectorPad d;
-    d.x = dt * self->m_vecMoveSpeed.x;
-    d.y = dt * self->m_vecMoveSpeed.y;
-    d.z = dt * self->m_vecMoveSpeed.z;
 
-    f32 rx = self->m_matrix.right.x;
-    f32 ry = self->m_matrix.right.y;
-    f32 rz = self->m_matrix.right.z;
-    self->m_matrix.right.x = rx + (d.y * rz - d.z * ry);
-    self->m_matrix.right.y = ry + (-d.x * rz + d.z * rx);
-    self->m_matrix.right.z = rz + (d.x * ry - d.y * rx);
-
-    f32 ux = self->m_matrix.up.x;
-    f32 uy = self->m_matrix.up.y;
-    f32 uz = self->m_matrix.up.z;
-    self->m_matrix.up.x = ux + (d.y * uz - d.z * uy);
-    self->m_matrix.up.y = uy + (-d.x * uz + d.z * ux);
-    self->m_matrix.up.z = uz + (d.x * uy - d.y * ux);
-
-    f32 ax = self->m_matrix.at.x;
-    f32 ay = self->m_matrix.at.y;
-    f32 az = self->m_matrix.at.z;
-    self->m_matrix.at.x = ax + (d.y * az - d.z * ay);
-    self->m_matrix.at.y = ay + (-d.x * az + d.z * ax);
-    self->m_matrix.at.z = az + (d.x * ay - d.y * ax);
+    CVectorPad turnVec = m_vecMoveSpeed * D_004CD110;
+    m_matrix.right += CrossProduct(turnVec, m_matrix.right);
+    m_matrix.up += CrossProduct(turnVec, m_matrix.up);
+    m_matrix.at += CrossProduct(turnVec, m_matrix.at);
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical", func_0034AAB0);
 #endif
