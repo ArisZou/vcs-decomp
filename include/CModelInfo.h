@@ -83,7 +83,11 @@ struct CVehicleModelInfo {
 };
 
 struct CPedModelInfo : CBaseModelInfo {
-    u8 pad28[0x18];          // 0x28..0x3F
+    u8 pad28[0x08];          // 0x28..0x2F (CClumpModelInfo fields)
+    s32 m_animGroup;         // 0x30
+    s32 m_pedType;           // 0x34
+    s32 m_pedStatType;       // 0x38
+    s32 m_carsCanDrive;      // 0x3C
     CColModel* m_hitColModel; // 0x40
 };
 
