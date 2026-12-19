@@ -89,8 +89,8 @@ extern "C" {
     s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003cb010");
     void FUN_003cb168(CStreaming* self, void** list);
     void FUN_003cb1d0(CStreaming* self);
-    void FUN_003cb2c8(CStreaming* self, f32* pos);
-    void FUN_003cb4d0(CStreaming* self);
+    void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) __asm__("FUN_003cb2c8");
+    void RemoveAllUnusedModels(CStreaming* self) __asm__("FUN_003cb4d0");
     s32 FUN_003cb640(CStreaming* self, u32 size);
     void FUN_003cb760(CStreaming* self, u32 size);
     void FUN_003cb7d8(CStreaming* self);
@@ -787,27 +787,32 @@ void FUN_003cb1d0(CStreaming* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cb2c8(CStreaming* self, f32* pos) {
+void DeleteRwObjectsAfterDeath(CStreaming* self, const CVector* pos) {
     CVectorPad camPos(TheCamera.GetPosition());
     (void)camPos;
-    s32 sx = (s32)(pos[0] * 0.0125f + 30.0f);
-    s32 sy = (s32)(pos[1] * 0.0125f + 25.0f);
+    s32 sx = CWorld::GetSectorIndexX(pos->x);
+    s32 sy = CWorld::GetSectorIndexY(pos->y);
     if (sx > 49) sx = 49;
     if (sy > 49) sy = 49;
     if (sx < 0) sx = 0;
     if (sy < 0) sy = 0;
 
-    s32 x, y;
-    for (x = 0; x < 50; x++) {
-        for (y = 0; y < 50; y++) {
+    for (s32 x = 0; x < 50; x++) {
+        for (s32 y = 0; y < 50; y++) {
             if (absf((f32)(sx - x)) <= 3.0f) continue;
             if (absf((f32)(sy - y)) <= 3.0f) continue;
-            FUN_003cb168(self, (void**)FUN_00472698(x, y));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x04));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x0C));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x10));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x30));
-            FUN_003cb168(self, (void**)((u8*)FUN_00472698(x, y) + 0x34));
+            CSector* sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_buildings);
+            sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_buildingsOverlap);
+            sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_objects);
+            sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_objectsOverlap);
+            sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_dummies);
+            sector = CWorld::GetSector(x, y);
+            FUN_003cb168(self, (void**)&sector->m_dummiesOverlap);
         }
     }
 }
@@ -819,9 +824,8 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CB4C8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cb4d0(CStreaming* self) {
-    s32 i;
-    for (i = 19; i >= 0; i--) {
+void RemoveAllUnusedModels(CStreaming* self) {
+    for (s32 i = 19; i >= 0; i--) {
         FUN_003cbd20();
     }
     CStreamingInfo* info = self->m_loadedListEnd.m_next;
@@ -829,8 +833,8 @@ void FUN_003cb4d0(CStreaming* self) {
         s32 model = (s32)(info - self->m_aInfoForModel);
         info = info->m_next;
         if (model < self->m_txdOffset) {
-            u8* mi = GetModelInfo(model);
-            if (*(s16*)(mi + 0x1C) == 0) {
+            CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+            if (mi->m_refCount == 0) {
                 FUN_003c8618(self, model);
                 info = self->m_loadedListEnd.m_next;
             }
@@ -1005,7 +1009,7 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/streaming3", func_003CBD48);
 
 void FUN_003cbd50(void) {
-    FUN_003cb4d0(D_00489FF8);
+    RemoveAllUnusedModels(D_00489FF8);
 }
 
 void FUN_003cbd78(void) {
@@ -1086,7 +1090,7 @@ void FUN_003cc030(u32 size) {
 }
 
 void FUN_003cc058(f32* pos) {
-    FUN_003cb2c8(D_00489FF8, pos);
+    DeleteRwObjectsAfterDeath(D_00489FF8, reinterpret_cast<const CVector*>(pos));
 }
 
 void FUN_003cc080(void) {

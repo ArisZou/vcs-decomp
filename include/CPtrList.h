@@ -33,7 +33,8 @@ struct CSector {
     CPtrListDoubleLink m_buildingsOverlap;// 0x04
     CPtrListDoubleLink m_unk08;           // 0x08
     CPtrListDoubleLink m_objects;         // 0x0C
-    u8 m_pad10[0x0C];                     // 0x10..0x1B
+    CPtrListDoubleLink m_objectsOverlap;  // 0x10
+    u8 m_pad14[0x08];                     // 0x14..0x1B
     CPtrListDoubleLink m_vehicles;        // 0x1C
     CPtrListDoubleLink m_vehiclesOverlap; // 0x20
     CPtrListDoubleLink m_peds;            // 0x24
