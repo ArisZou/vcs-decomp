@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "CVector.h"
+#include "CRGBA.h"
 
 struct CWaypointTrail {
     u16 count;
@@ -17,12 +18,17 @@ struct sRadarTrace {
     s32 m_nEntityHandle;    // 0x08
     s32 m_unk0C;            // 0x0C
     CVectorPad m_vecPos;    // 0x10
-    u64 m_bUnused0 : 1;     // 0x20 bit 0
-    u64 m_bDim : 1;         // 0x20 bit 1
-    u64 m_bInUse : 1;       // 0x20 bit 2
-    u64 m_bShortRange : 1;  // 0x20 bit 3
-    u64 m_bFriendly : 1;    // 0x20 bit 4
-    u64 m_eBlipDisplay : 3; // 0x20 bits 5..7
+    union {
+        struct {
+            u32 m_bUnused0 : 1;     // 0x20 bit 0
+            u32 m_bDim : 1;         // 0x20 bit 1
+            u32 m_bInUse : 1;       // 0x20 bit 2
+            u32 m_bShortRange : 1;  // 0x20 bit 3
+            u32 m_bFriendly : 1;    // 0x20 bit 4
+            u32 m_eBlipDisplay : 3; // 0x20 bits 5..7
+        };
+        u32 m_nFlags;               // 0x20
+    };
     f32 m_fRadius;          // 0x24
     u8 m_nScale;            // 0x28
     u8 m_nSprite;           // 0x29
@@ -31,13 +37,53 @@ struct sRadarTrace {
     u8 m_pad2D[3];          // 0x2D..0x2F
 };
 
+struct sRadarLegendEntry {
+    s16 m_nSprite;  // 0x00
+    u16 m_pad02;    // 0x02
+    CRGBA m_Color;  // 0x04
+};
+
+struct sRadarMapEntry {
+    sRadarMapEntry* m_pNext;    // 0x00
+    sRadarMapEntry* m_pPrev;    // 0x04
+    void* m_pObject;            // 0x08
+};
+
+struct CRadarSprite {
+    void* m_pTexture; // 0x00
+};
+
 struct CRadar {
-    u8 m_pad00[0x1AD4];                 // 0x0000..0x1AD3
+    u8 m_pad000[8];                     // 0x0000..0x0007
+    void* m_pVTable;                    // 0x0008
+    sRadarLegendEntry m_MapLegend[75];  // 0x000C..0x0263
+    u8 m_pad264[4];                     // 0x0264..0x0267
+    u16 m_nMapLegendCounter;            // 0x0268
+    u16 m_pad26A;                       // 0x026A
+    CRGBA m_ArrowBlipColour1;           // 0x026C
+    CRGBA m_ArrowBlipColour2;           // 0x0270
+    u8 m_pad274[0x0C];                  // 0x0274..0x027F
+    sRadarTrace m_RadarTrace[75];       // 0x0280..0x108F
+    u8 m_pad1090[0x960];                // 0x1090..0x19EF
+    CRadarSprite m_RadarSprites[54];    // 0x19F0..0x1AC7
+    f32 m_fRadarRange;                  // 0x1AC8
+    f32 m_fCustomRadarRange;            // 0x1ACC
+    u8 m_nRadarAlpha;                   // 0x1AD0
+    u8 m_pad1AD1[3];                    // 0x1AD1..0x1AD3
     s32 m_bHudMessageActive;            // 0x1AD4
-    u8 m_pad1AD8;                       // 0x1AD8
+    u8 m_bDrawPlayerMarker;             // 0x1AD8
     u8 m_bFrontendOpen;                 // 0x1AD9 (set while the frontend menu is up)
-    u8 m_pad1ADA[0x16];                 // 0x1ADA..0x1AEF
+    u8 m_pad1ADA[2];                    // 0x1ADA..0x1ADB
+    f32 m_fMapCentreX;                  // 0x1ADC
+    f32 m_fMapCentreY;                  // 0x1AE0
+    f32 m_fMapZoom;                     // 0x1AE4
+    u8 m_pad1AE8[8];                    // 0x1AE8..0x1AEF
     CVectorPad m_vecRadarOrigin;        // 0x1AF0..0x1AFF
+    CVectorPad m_vecRadarOriginPrev;    // 0x1B00..0x1B0F
+    u32 m_nUnk1B10;                     // 0x1B10
+    sRadarMapEntry* m_pMapEntityList;   // 0x1B14
+    void** m_apMapSectionTex;           // 0x1B18
+    u8 m_aMapSectionCache[4];           // 0x1B1C..0x1B1F
 
     s32 GetBlipIndex(s32 thread) __asm__("FUN_00110e78");
     void SetRadarRange(f32 range) __asm__("FUN_00111128");
