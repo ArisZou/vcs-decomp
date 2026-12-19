@@ -5,12 +5,18 @@
 #include "CVector.h"
 
 class CEntity;
+class CVehicle;
+
+struct CSSVehicle {
+    u8 m_pad00[0x80];                // 0x00..0x7F
+    CVehicle* m_pVehicle;            // 0x80
+};
 
 struct CGarage {
     CEntity* m_pDoor1;               // 0x00
     CEntity* m_pDoor2;               // 0x04
-    void* field_08;                  // 0x08
-    void* field_0C;                  // 0x0C
+    CVehicle* m_pSSTargetCar;        // 0x08
+    CSSVehicle* m_pSSVehicle;        // 0x0C
     f32 m_fInfX;                     // 0x10
     f32 m_fSupX;                     // 0x14
     f32 m_fInfY;                     // 0x18
@@ -59,11 +65,11 @@ struct CGarage {
     void* m_pTarget;                 // 0xB4
     u8 field_B8;                     // 0xB8
     u8 padB9[0x03];                  // 0xB9
-    s32 field_BC;                    // 0xBC
+    s32 m_bSSGarageAcceptedVehicle;  // 0xBC
     s32 m_bLocked;                   // 0xC0
-    u8 field_C4;                     // 0xC4
+    u8 m_nSSGarageState;             // 0xC4
     u8 padC5[0x03];                  // 0xC5
-    s32 field_C8;                    // 0xC8
+    s32 m_bSSGarageStateChanging;    // 0xC8
     u8 padCC[0x04];                  // 0xCC
 };
 

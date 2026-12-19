@@ -2536,7 +2536,7 @@ INCLUDE_ASM("asm/nonmatchings/thescripts2", FUN_0025d2a8);
 #endif
 
 s32 FUN_0025d310(s16 index) {
-    return ((CGarage*)D_0050DF80)[index].field_BC;
+    return ((CGarage*)D_0050DF80)[index].m_bSSGarageAcceptedVehicle;
 }
 __asm__(".balign 8\n");
 
