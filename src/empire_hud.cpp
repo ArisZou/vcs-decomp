@@ -550,7 +550,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00104d70);
 // Logic-verified against SLUS_215.90
 void EmpireHudList_RenderSubEntry(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     if (sub->m_nUnk2C != 0) {
-        FUN_00106658(self, entry, sub);
+        EmpireHudList_RenderSubEntrySprite(self, entry, sub);
         return;
     }
     if (sub->m_nCount29 == 0) {
@@ -875,7 +875,7 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_001065d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
+void EmpireHudList_RenderSubEntrySprite(CEmpireHudList* self, EmpireHudEntry* entry, EmpireHudSubEntry* sub) {
     (void)self;
     FUN_003a5b40();
     s32 slot = FUN_003a5830(D_00499148);
@@ -889,9 +889,9 @@ extern "C" void FUN_00106658(CEmpireHudList* self, EmpireHudEntry* entry, Empire
     s32 y = sub->m_nUnk10 + entry->m_nY;
     s16 w = sub->m_nUnk30;
     s16 h = sub->m_nUnk32;
-    FUN_002bf1d8((f32)x, (f32)y, (f32)(x + w), (f32)(y + h), &rect);
+    FUN_002bf1d8(static_cast<f32>(x), static_cast<f32>(y), static_cast<f32>(x + w), static_cast<f32>(y + h), &rect);
 
-    FUN_003dfbc8(&sprite, (const char*)sub->m_pStr04);
+    FUN_003dfbc8(&sprite, static_cast<char*>(sub->m_pStr04));
 
     CRGBA col;
     FUN_003287d8(&col, sub->m_cUnk20.r, sub->m_cUnk20.g, sub->m_cUnk20.b, sub->m_cUnk20.a);
@@ -915,21 +915,21 @@ INCLUDE_ASM("asm/nonmatchings/empire_hud", FUN_00106768);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_001067b8(CEmpireHudList* self) {
+void EmpireHudList_LoadTxd(CEmpireHudList* self) {
     if (self->m_nUnk28 == 0) {
         s32 txdSlot = FUN_003a5830(D_00499148);
         CEmpireHudString str;
         str.m_nUnk00 = 0;
-        str.m_pData = (void*)D_004CD030;
+        str.m_pData = static_cast<void*>(D_004CD030);
         FUN_00470d40(&str, D_00499160);
-        s32 file = FUN_002206f0((const char*)str.m_pData);
+        s32 file = FUN_002206f0(static_cast<char*>(str.m_pData));
         s32 size = FUN_00220750(file);
         FUN_003cc030(size);
         void* buf = FUN_002bc730(D_0051F420, size);
         FUN_00220778(file, buf, size);
         FUN_00220710(file);
         FUN_003a5f60(buf, txdSlot);
-        if (str.m_pData != (void*)D_004CD030) {
+        if (str.m_pData != static_cast<void*>(D_004CD030)) {
             FUN_002bc9f8(FUN_002bb658(), str.m_pData);
         }
     } else {
