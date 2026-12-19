@@ -1,10 +1,12 @@
 #include "common.h"
 #include "CVector.h"
 #include "CTheZones.h"
+#include "CPlayerInfo.h"
+#include "CAutomobile.h"
 
 extern "C" {
     extern u8 D_004CD128;
-    extern u8 D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern s32 D_004CD118;
     extern u8 D_004CD148;
     extern const char D_004B8CB8[];
@@ -15,18 +17,18 @@ extern "C" {
     void FUN_0045f378(char* buf, const char* fmt, ...);
     s32 FUN_002287e8(s32 h1, s32 h2);
 
-    void FUN_00367450(CTheZones* self);
+    void CTheZones_Update(CTheZones* self) __asm__("FUN_00367450");
     s32 FUN_00367528(CTheZones* self, const CVectorPad* pos, CZone* zone);
     s16 FUN_003675c0(CTheZones* self, const char* name, s32 type);
     s16 FUN_00367710(CTheZones* self, const char* name, s32 type);
-    s32 FUN_00367880(CTheZones* self, const CVectorPad* pos);
-    s32 FUN_003679d8(CTheZones* self, const CVectorPad* pos);
+    s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) __asm__("FUN_00367880");
+    s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) __asm__("FUN_003679d8");
     CZone* FUN_00367ac8(CTheZones* self, const CVectorPad* pos);
     CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos);
-    CZone* FUN_00367c98(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1);
+    CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day);
-    CZoneInfo* FUN_00367e00(CTheZones* self, const char* name, u8 day);
-    void FUN_00367e68(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copDensity, s16* thresholds);
+    CZoneInfo* CTheZones_GetZoneInfoForName(CTheZones* self, const char* name, u8 day) __asm__("FUN_00367e00");
+    void CTheZones_SetZoneCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copCarDensity, s16* gangCarDensities) __asm__("FUN_00367e68");
     void FUN_00367f28(CTheZones* self, s16 zoneIdx, u8 day, s16* thresholds);
     void FUN_00367fb8(CTheZones* self, s16 zoneIdx, u8 day, s16 pedDensity, s16 p5, s16 p6, s16 p7, s16 p8, s16 p9, s16 p10, s16 p11, s16 p12, s16 p13, s16 p14);
     void FUN_003680f8(CTheZones* self, s16 zoneIdx, u8 day, u16 carDensity);
@@ -41,25 +43,17 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00367450(CTheZones* self) {
-    u8* playerInfo = D_004E4910 + (u32)D_004CD128 * 400;
-    if (*(u32*)playerInfo != 0) {
-        u8* remoteVeh = *(u8**)(playerInfo + 4);
+void CTheZones_Update(CTheZones* self) {
+    CPlayerInfo& player = D_004E4910[D_004CD128];
+    if (player.m_pPed != NULL) {
         CVectorPad pos;
-        if (remoteVeh != NULL && (*(u64*)(remoteVeh + 0x260) & (0x8000ULL << 28)) != 0) {
-            pos.x = *(f32*)(remoteVeh + 0x30);
-            pos.y = *(f32*)(remoteVeh + 0x34);
-            pos.z = *(f32*)(remoteVeh + 0x38);
-            pos.pad = *(f32*)(remoteVeh + 0x3C);
+        CVehicle* remoteVehicle = player.m_pRemoteVehicle;
+        if (remoteVehicle != NULL && remoteVehicle->m_bIsLocked) {
+            pos = remoteVehicle->GetPosition();
         } else {
-            CVectorPad tmp;
-            FUN_0024a150(&tmp);
-            pos.x = tmp.x;
-            pos.y = tmp.y;
-            pos.z = tmp.z;
-            pos.pad = tmp.pad;
+            FUN_0024a150(&pos);
         }
-        self->m_CurrLevel = FUN_00367880(self, &pos);
+        self->m_CurrLevel = CTheZones_GetLevelFromPosition(self, &pos);
     }
 }
 #else
@@ -171,7 +165,7 @@ s16 FUN_00367710(CTheZones* self, const char* name, s32 type) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_00367880(CTheZones* self, const CVectorPad* pos) {
+s32 CTheZones_GetLevelFromPosition(CTheZones* self, const CVectorPad* pos) {
     char buf[112];
     if (!FUN_00367528(self, pos, self->MapZoneArray)) {
         FUN_0045f378(buf, D_004B8CB8, FUN_00445600(pos->x), FUN_00445600(pos->y), FUN_00445600(pos->z));
@@ -201,7 +195,7 @@ INCLUDE_ASM("asm/nonmatchings/thezones", FUN_00367880);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003679d8(CTheZones* self, const CVectorPad* pos) {
+s32 CTheZones_GetLevelFromPosition2D(CTheZones* self, const CVectorPad* pos) {
     s32 level = D_004CD118;
     if (pos->z <= -100.0f) {
         return 3;
@@ -263,7 +257,7 @@ CZone* FUN_00367bb0(CTheZones* self, const CVectorPad* pos) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-CZone* FUN_00367c98(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) {
+CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) {
     FUN_00367528(self, pos, self->NavigationZoneArray);
     CZone* z = self->NavigationZoneArray;
     CZone* best = NULL;
@@ -299,7 +293,7 @@ CZoneInfo* FUN_00367da8(CTheZones* self, const CVectorPad* pos, u8 day) {
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-CZoneInfo* FUN_00367e00(CTheZones* self, const char* name, u8 day) {
+CZoneInfo* CTheZones_GetZoneInfoForName(CTheZones* self, const char* name, u8 day) {
     u16 zidx = FUN_003675c0(self, name, 2);
     CZone* z = FUN_00368218(self, zidx);
     CZoneInfo* out = &self->ZoneInfoArray[0];
@@ -310,14 +304,14 @@ CZoneInfo* FUN_00367e00(CTheZones* self, const char* name, u8 day) {
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00367e68(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copDensity, s16* thresholds) {
+void CTheZones_SetZoneCarInfo(CTheZones* self, s16 zoneIdx, u8 day, s16 carDensity, s16 copCarDensity, s16* gangCarDensities) {
     CZone* z = FUN_00368218(self, (u16)zoneIdx);
     CZoneInfo* info = &self->ZoneInfoArray[day ? z->zoneinfoDay : z->zoneinfoNight];
     info->carDensity = (u16)carDensity;
-    info->gangPedDensity = (u16)copDensity;
-    info->copThreshold[0] = (u16)(copDensity + thresholds[0]);
+    info->gangPedDensity = (u16)copCarDensity;
+    info->copThreshold[0] = (u16)(copCarDensity + gangCarDensities[0]);
     u16* p = &info->copThreshold[1];
-    s16* q = &thresholds[1];
+    s16* q = &gangCarDensities[1];
     for (s32 i = 7; i >= 0; i--) {
         *p = (u16)(*q + *(p - 1));
         p++;
