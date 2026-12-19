@@ -162,6 +162,10 @@ struct CCam {
     void LookBehind(void);
     void LookLeftRight(s32 dir);
     void Process(void);
+    void ProcessSpecialHeightRoutines(void) __asm__("FUN_002a2ed0");
+    void KeepTrackOfTheSpeed(const CVectorPad& source, const CVectorPad& target,
+                             const CVectorPad& up, const f32& alpha,
+                             const f32& beta, const f32& fov) __asm__("FUN_00294140");
     void Process_1stPerson(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_1stPersonWeapon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
     void Process_FlyBy(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar);
@@ -335,7 +339,17 @@ struct CCamera {
     void Init(void) __asm__("FUN_003775d0");
     s32 GetArrPosForVehicleType(s32 appearance, s32* index) __asm__("FUN_00377560");
     bool IsItTimeForNewcam(s32 obbeMode, u32 time) __asm__("FUN_00377938");
-    void Process(void);
+    void Process(void) __asm__("FUN_00378dd8");
+    void UpdateTargetEntity(void) __asm__("FUN_0037d928");
+    void CamControl(void) __asm__("FUN_00372450");
+    void ProcessFade(void) __asm__("FUN_0037b620");
+    void ProcessMusicFade(void) __asm__("FUN_0037b778");
+    void ProcessWideScreenOn(void) __asm__("FUN_0037bef0");
+    void StoreValuesDuringInterPol(CVectorPad& source, CVectorPad& target,
+                                   CVectorPad& up, f32& fov) __asm__("FUN_0037d598");
+    void ProcessHighSpeedEffects(void) __asm__("FUN_0037df48");
+    void CalculateDerivedValues(void) __asm__("FUN_0037b2c8");
+    void UpdateWaterHeight(void) __asm__("FUN_0037d6f0");
     void StartTransition(s16 newMode);
     void Fade(f32 timeout, s16 direction) __asm__("FUN_00376d90");
     void CamShake(f32 strength, f32 x, f32 y, f32 z) __asm__("FUN_00376a28");

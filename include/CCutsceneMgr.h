@@ -92,6 +92,9 @@ struct CCutsceneMgr {
     s32 m_bFading;                   // 0xB8
     CCutsceneData* m_pData;          // 0xBC
 
+    inline bool IsRunning(void) const { return m_bRunning != 0; }
+    inline bool UseLodMultiplier(void) const { return unk_24 != 0; }
+
     void StoreAndClearPlayerWeapons(void);
     void RestorePlayerWeapons(void);
     void DrawBorders(void);

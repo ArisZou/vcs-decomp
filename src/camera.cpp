@@ -2,7 +2,11 @@
 #include "CCamera.h"
 #include "CEntity.h"
 #include "CAutomobile.h"
+#include "CPed.h"
 #include "CPlayerInfo.h"
+#include "CCutsceneMgr.h"
+#include "CWorld.h"
+#include "General.h"
 #include "CTimeCycle.h"
 
 static inline f32 CamSqrtf(f32 x) {
@@ -67,34 +71,32 @@ extern u32 D_00488F78;
 extern f32 D_00488F90;
 extern s32 D_0048A654;
 extern u8* D_0048F374;
-extern u8* D_0048F820;
+extern CCutsceneMgr* D_0048F820;
 extern CPlayerInfo D_004E4910[];
 extern void* D_0051E490;
 extern u8 D_0051F420[];
 extern f32 D_0072D658[];
 extern f32 D_0072E658[];
 
-void FUN_0018f3b0(f32, void*);
-f32 FUN_0018f3f8(void*);
-void* FUN_0018f440(void*);
-f32 FUN_0018f448(void*);
-s32 FUN_001908c0(const CVectorPad*, const CVectorPad*, void*, CEntity**, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void RwCameraSetNearClipPlane(f32 nearClip, void* camera) __asm__("FUN_0018f3b0");
+f32 RwCameraGetFarClipPlane(void* camera) __asm__("FUN_0018f3f8");
+void* RwCameraGetFrame(void* camera) __asm__("FUN_0018f440");
+f32 RwCameraGetNearClipPlane(void* camera) __asm__("FUN_0018f448");
 void FUN_001abae0(void*);
-void FUN_001b4688(void*);
+void RwFrameUpdateObjects(RwFrame* frame) __asm__("FUN_001b4688");
 void FUN_001ccf20(void*);
 void FUN_0021c270(void);
 void FUN_0021dbf0(void*);
 void* FUN_0021df78(s32);
 CVehicle* FUN_0024a2d0(void);
-void* FUN_0024a430(void);
-void FUN_002653e0(f32);
-f32 FUN_002717f8(f32, f32);
+CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+void SetFOV(f32 fov) __asm__("FUN_002653e0");
+f32 CalcDistanceToWater(f32 x, f32 y) __asm__("FUN_002717f8");
 void* FUN_002852a8(s32);
 s32 FUN_00285dd0(void*);
 void FUN_00292b48(void*);
-void FUN_00294140(void*, void*, void*, void*, void*, void*, void*);
-void FUN_00294540(void*);
-void FUN_002a2ed0(void*);
+void ProcessCam(CCam* cam) __asm__("FUN_00294540");
 void FUN_002bc9f8(void*, void*);
 void FUN_002bcfc0(void*);
 void FUN_002bf1d8(f32, f32, f32, f32, void*);
@@ -104,30 +106,19 @@ void FUN_002e5f50(void*, s32);
 void FUN_002f4ca8(void);
 void FUN_002f4cc0(void);
 void FUN_003287d8(void*, u8, u8, u8, u8);
-f32 FUN_00369178(f32);
-void FUN_00371a68(f32* angle);
-void FUN_00372450(void*);
-void FUN_0037b2c8(void*);
-void FUN_0037b620(void*);
-void FUN_0037b778(void*);
-void FUN_0037bef0(void*);
+void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 void FUN_0037c5e0(f32);
-void FUN_0037d598(void*, void*, void*, void*, void*);
-void FUN_0037d6f0(void*);
-void FUN_0037d928(void*);
-void FUN_0037df48(void*);
 void FUN_003cbe90(void*);
 void FUN_003e0b10(void*, void*, s32);
-u32 FUN_00408058(void);
-s32 FUN_0040d3f0(void);
-f32 FUN_0044a0e0(f32);
-f32 FUN_0044a2d0(f32);
+s32 CamStairsForPlayer(void) __asm__("FUN_0040d3f0");
+f32 CamCos(f32 angle) __asm__("FUN_0044a0e0");
+f32 CamSin(f32 angle) __asm__("FUN_0044a2d0");
 f32 FUN_0044a3c0(f32);
 f32 FUN_0044a548(f32);
-f32 FUN_0044a648(f32, f32);
+f32 CamATan2(f32 y, f32 x) __asm__("FUN_0044a648");
 void FUN_0045cfb8(void*, s32, s32);
 void FUN_00470cf8(void);
-void FUN_00472cf8(void);
+void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
 
 extern u32 D_004CD118;
 extern u32 D_00486DE4;
@@ -865,7 +856,7 @@ void FUN_00378d90(u8* cam, void* data) {
 
 #ifdef NON_MATCHING
 static inline f32 GetATanOfXY(f32 x, f32 y) {
-    f32 angle = FUN_0044a648(y, x);
+    f32 angle = CamATan2(y, x);
     if (angle < 0.0f) {
         angle += 6.2831855f;
     }
@@ -873,7 +864,7 @@ static inline f32 GetATanOfXY(f32 x, f32 y) {
 }
 
 static inline f32 SmoothInter(f32 t) {
-    return 0.5f - FUN_0044a0e0(t * 3.1415927f) * 0.5f;
+    return 0.5f - CamCos(t * 3.1415927f) * 0.5f;
 }
 
 static inline void ClampPlayerMinDist(CVectorPad& src, const CVectorPad& target) {
@@ -881,8 +872,8 @@ static inline void ClampPlayerMinDist(CVectorPad& src, const CVectorPad& target)
     f32 dy = src.y - target.y;
     if (CamSqrtf(dx * dx + dy * dy) < D_00488F90) {
         f32 beta = GetATanOfXY(dx, dy);
-        src.x = target.x + D_00488F90 * FUN_0044a0e0(beta);
-        src.y = target.y + D_00488F90 * FUN_0044a2d0(beta);
+        src.x = target.x + D_00488F90 * CamCos(beta);
+        src.y = target.y + D_00488F90 * CamSin(beta);
     }
 }
 
@@ -902,9 +893,9 @@ static inline void OrthonormaliseBasis(s16 camMode, CVectorPad& camFront, CVecto
     }
 }
 
-static inline u8* GetCutsceneMgr(void) {
+static inline CCutsceneMgr* GetCutsceneMgr(void) {
     if (D_0048F820 == NULL) {
-        FUN_00472cf8();
+        InitialiseCutsceneMgr();
     }
     return D_0048F820;
 }
@@ -925,29 +916,29 @@ void CCamera::Process(void) {
     CopyVec4(m_RealPreviousCameraPosition, m_matrix.pos);
 
     if (m_bLookingAtPlayer == 1 || m_bTargetJustBeenOnTrain == 1 || WhoIsInControlOfTheCamera == 3) {
-        FUN_0037d928(this);
+        UpdateTargetEntity();
     }
     if (m_pTargetEntity == NULL) {
-        m_pTargetEntity = FUN_0024a430();
+        m_pTargetEntity = FindPlayerPed();
     }
     if (Cams[ActiveCam].CamTargetEntity == NULL) {
-        Cams[ActiveCam].CamTargetEntity = (CEntity*)m_pTargetEntity;
+        Cams[ActiveCam].CamTargetEntity = static_cast<CEntity*>(m_pTargetEntity);
     }
     s32 otherCamInit = (ActiveCam + 1) & 1;
     if (Cams[otherCamInit].CamTargetEntity == NULL) {
-        Cams[otherCamInit].CamTargetEntity = (CEntity*)m_pTargetEntity;
+        Cams[otherCamInit].CamTargetEntity = static_cast<CEntity*>(m_pTargetEntity);
     }
 
-    FUN_00372450(this);
-    FUN_0037b620(this);
+    CamControl();
+    ProcessFade();
     if (m_bMusicFading != 0) {
-        FUN_0037b778(this);
+        ProcessMusicFade();
     }
     if (m_WideScreenOn != 0) {
-        FUN_0037bef0(this);
+        ProcessWideScreenOn();
     }
 
-    FUN_0018f3b0(0.1125f, D_0051E490);
+    RwCameraSetNearClipPlane(0.1125f, D_0051E490);
 
     f32 oldBeta;
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f) {
@@ -956,8 +947,8 @@ void CCamera::Process(void) {
         oldBeta = GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
     }
 
-    FUN_00294540(&Cams[ActiveCam]);
-    FUN_002a2ed0(&Cams[ActiveCam]);
+    ProcessCam(&Cams[ActiveCam]);
+    Cams[ActiveCam].ProcessSpecialHeightRoutines();
 
     f32 newBeta;
     if (Cams[ActiveCam].Front.x == 0.0f && Cams[ActiveCam].Front.y == 0.0f) {
@@ -975,15 +966,16 @@ void CCamera::Process(void) {
     }
 
     if (m_bUseNearClipScript != 0) {
-        FUN_0018f3b0(m_fNearClipScript, D_0051E490);
+        RwCameraSetNearClipPlane(m_fNearClipScript, D_0051E490);
     }
 
-    deltaBeta = FUN_00369178(newBeta - oldBeta);
+    deltaBeta = CGeneral::LimitRadianAngle(newBeta - oldBeta);
     if (CamFabsf(deltaBeta) > 0.3f) {
         m_bJust_Switched = 1;
     }
 
-    if (Cams[ActiveCam].DirectionWasLooking != 3 && ((CEntity*)m_pTargetEntity)->IsVehicle()) {
+    if (Cams[ActiveCam].DirectionWasLooking != 3 &&
+        static_cast<CEntity*>(m_pTargetEntity)->IsVehicle()) {
         lookLRBVehicle = true;
     }
 
@@ -1044,7 +1036,8 @@ void CCamera::Process(void) {
             CamFront.x = Target.x - CamSource.x;
             CamFront.y = Target.y - CamSource.y;
             CamFront.z = Target.z - CamSource.z;
-            FUN_0037d598(this, &CamSource, &m_vecTargetWhenInterPol, &m_vecUpWhenInterPol, &m_fFOVWhenInterPol);
+            StoreValuesDuringInterPol(CamSource, m_vecTargetWhenInterPol,
+                                      m_vecUpWhenInterPol, m_fFOVWhenInterPol);
             NormaliseVec(CamFront);
             if (m_bLookingAtPlayer == 1) {
                 CamUp = CVectorPad(0.0f, 0.0f, 1.0f);
@@ -1088,12 +1081,12 @@ void CCamera::Process(void) {
             }
 
             deltaBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
-            FUN_00371a68(&deltaBeta);
+            MakeAngleLessThan180(&deltaBeta);
 
             CamFront.x = Target.x - CamSource.x;
             CamFront.y = Target.y - CamSource.y;
             CamFront.z = Target.z - CamSource.z;
-            FUN_0037d598(this, &CamSource, &Target, &CamUp, &FOV);
+            StoreValuesDuringInterPol(CamSource, Target, CamUp, FOV);
             NormaliseVec(CamFront);
             if (m_bLookingAtPlayer == 1) {
                 CamUp = CVectorPad(0.0f, 0.0f, 1.0f);
@@ -1113,7 +1106,7 @@ void CCamera::Process(void) {
         f32 distOnGround = CamSqrtf(distX * distX + distY * distY);
         f32 alpha = GetATanOfXY(distOnGround, distZ);
         f32 beta = GetATanOfXY(distX, distY);
-        FUN_00294140(&Cams[ActiveCam], &CamSource, &Target, &CamUp, &alpha, &beta, &FOV);
+        Cams[ActiveCam].KeepTrackOfTheSpeed(CamSource, Target, CamUp, alpha, beta, FOV);
     } else {
         CopyVec4(CamSource, Cams[ActiveCam].Source);
         CopyVec4(CamUp, Cams[ActiveCam].Up);
@@ -1138,12 +1131,14 @@ void CCamera::Process(void) {
 
     if (m_uiTransitionState != 0 &&
         m_bLookingAtPlayer == 1 && !m_bLookingAtVector &&
-        FUN_0040d3f0() == 0 && m_bPlayerIsInGarage == 0) {
+        CamStairsForPlayer() == 0 && m_bPlayerIsInGarage == 0) {
         CEntity* entity = NULL;
-        CVectorPad colPoint;
-        if (FUN_001908c0(&((CEntity*)m_pTargetEntity)->m_matrix.pos, &CamSource, &colPoint, &entity, 1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
-            CopyVec4(CamSource, colPoint);
-            FUN_0018f3b0(0.05f, D_0051E490);
+        CColPoint colPoint;
+        if (CWorld::ProcessLineOfSight(&static_cast<CEntity*>(m_pTargetEntity)->m_matrix.pos,
+                                       &CamSource, &colPoint, &entity,
+                                       1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            CopyVec4(CamSource, colPoint.m_vecPosition);
+            RwCameraSetNearClipPlane(0.05f, D_0051E490);
         }
     }
 
@@ -1186,7 +1181,7 @@ void CCamera::Process(void) {
     if (shakeStrength < 0.0f) {
         shakeStrength = 0.0f;
     }
-    u16 shakeRand = (u16)FUN_00408058();
+    u16 shakeRand = (u16)CGeneral::GetRandomNumber();
     f32 shakeOffset = shakeStrength * 0.1f;
     m_matrix.pos.x += (f32)((s32)(shakeRand & 0xF) - 7) * shakeOffset;
     m_matrix.pos.y += (f32)((s32)((shakeRand & 0xF0) >> 4) - 7) * shakeOffset;
@@ -1204,46 +1199,48 @@ void CCamera::Process(void) {
         m_Blur.m_imotionBlurAddAlpha = -1;
     }
 
-    FUN_0037df48(this);
-    FUN_0037b2c8(this);
-    FUN_002653e0(FOV + D_00481CDC);
+    ProcessHighSpeedEffects();
+    CalculateDerivedValues();
+    SetFOV(FOV + D_00481CDC);
 
-    u8* frame = (u8*)FUN_0018f440(m_pRwCamera);
-    u8* rwMat = frame + 0x10;
+    RwFrame* frame = static_cast<RwFrame*>(RwCameraGetFrame(m_pRwCamera));
+    CMatrix& frameMatrix = frame->modelling;
     m_vecGameCamPos.x = m_matrix.pos.x;
     m_vecGameCamPos.y = m_matrix.pos.y;
     m_vecGameCamPos.z = m_matrix.pos.z;
-    *(f32*)(rwMat + 0x30) = m_matrix.pos.x;
-    *(f32*)(rwMat + 0x34) = m_matrix.pos.y;
-    *(f32*)(rwMat + 0x38) = m_matrix.pos.z;
-    *(f32*)(rwMat + 0x20) = m_matrix.up.x;
-    *(f32*)(rwMat + 0x24) = m_matrix.up.y;
-    *(f32*)(rwMat + 0x28) = m_matrix.up.z;
-    *(f32*)(rwMat + 0x10) = m_matrix.at.x;
-    *(f32*)(rwMat + 0x14) = m_matrix.at.y;
-    *(f32*)(rwMat + 0x18) = m_matrix.at.z;
-    *(f32*)(rwMat + 0x00) = m_matrix.right.x;
-    *(f32*)(rwMat + 0x04) = m_matrix.right.y;
-    *(f32*)(rwMat + 0x08) = m_matrix.right.z;
-    FUN_001b4688(frame);
-    FUN_0037d6f0(this);
+    frameMatrix.pos.x = m_matrix.pos.x;
+    frameMatrix.pos.y = m_matrix.pos.y;
+    frameMatrix.pos.z = m_matrix.pos.z;
+    frameMatrix.at.x = m_matrix.up.x;
+    frameMatrix.at.y = m_matrix.up.y;
+    frameMatrix.at.z = m_matrix.up.z;
+    frameMatrix.up.x = m_matrix.at.x;
+    frameMatrix.up.y = m_matrix.at.y;
+    frameMatrix.up.z = m_matrix.at.z;
+    frameMatrix.right.x = m_matrix.right.x;
+    frameMatrix.right.y = m_matrix.right.y;
+    frameMatrix.right.z = m_matrix.right.z;
+    RwFrameUpdateObjects(frame);
+    UpdateWaterHeight();
 
     if ((D_004CD124 & 0xF) == 3) {
-        DistanceToWater = FUN_002717f8(m_matrix.pos.x, m_matrix.pos.y);
+        DistanceToWater = CalcDistanceToWater(m_matrix.pos.x, m_matrix.pos.y);
     }
 
-    if (*(s32*)(GetCutsceneMgr() + 0x1C) == 0 || *(s32*)(GetCutsceneMgr() + 0x24) != 0) {
+    if (!GetCutsceneMgr()->IsRunning() || GetCutsceneMgr()->UseLodMultiplier()) {
         LODDistMultiplier = 70.0f / D_00487484;
 
         bool isHeliOrPlane = false;
-        if (FUN_0024a2d0() != NULL) {
-            u32 flags = *(u32*)(*(u8**)((u8*)FUN_0024a2d0() + 0x160) + 0xD0);
-            bool isHeli = (flags & 0x2000000) != 0;
-            bool isPlane = (*(u32*)(*(u8**)((u8*)FUN_0024a2d0() + 0x160) + 0xD0) & 0x4000000) != 0;
+        if (FindPlayerVehicle() != NULL) {
+            tHandlingData* handling = static_cast<tHandlingData*>(FindPlayerVehicle()->m_pHandlingData);
+            bool isHeli = (handling->m_nModelFlags & 0x2000000) != 0;
+            tHandlingData* handlingForPlane =
+                static_cast<tHandlingData*>(FindPlayerVehicle()->m_pHandlingData);
+            bool isPlane = (handlingForPlane->m_nModelFlags & 0x4000000) != 0;
             isHeliOrPlane = isHeli || isPlane;
         }
-        if ((m_matrix.pos.z > 55.0f && FUN_0024a2d0() != NULL && isHeliOrPlane) ||
-            *(s32*)((u8*)FUN_0024a430() + 0x858) != 0) {
+        if ((m_matrix.pos.z > 55.0f && FindPlayerVehicle() != NULL && isHeliOrPlane) ||
+            FindPlayerPed()->m_attachedTo != NULL) {
             f32 heightScale = (m_matrix.pos.z - 55.0f) * 0.016666668f;
             if (heightScale < 0.0f) {
                 heightScale = 0.0f;
@@ -1255,8 +1252,8 @@ void CCamera::Process(void) {
                 heightScale2 = 1.0f;
             }
             f32 newNear = (heightScale2 + 1.0f) * 0.1125f;
-            if (FUN_0018f448(D_0051E490) >= 0.1125f) {
-                FUN_0018f3b0(newNear, D_0051E490);
+            if (RwCameraGetNearClipPlane(D_0051E490) >= 0.1125f) {
+                RwCameraSetNearClipPlane(newNear, D_0051E490);
             }
         }
         if (LODDistMultiplier > 2.0f) {
@@ -1266,8 +1263,8 @@ void CCamera::Process(void) {
         LODDistMultiplier = 1.0f;
     }
 
-    D_004CD130 = FUN_0018f448(m_pRwCamera);
-    D_004CD12C = FUN_0018f3f8(m_pRwCamera);
+    D_004CD130 = RwCameraGetNearClipPlane(m_pRwCamera);
+    D_004CD12C = RwCameraGetFarClipPlane(m_pRwCamera);
     GenerationDistMultiplier = LODDistMultiplier;
     LODDistMultiplier *= D_004887F8;
 
@@ -1300,7 +1297,7 @@ void CCamera::Process(void) {
         s32 otherCam = (ActiveCam + 1) & 1;
         if (Cams[otherCam].CamTargetEntity != NULL &&
             m_pTargetEntity != NULL &&
-            ((CEntity*)m_pTargetEntity)->IsPed() &&
+            static_cast<CEntity*>(m_pTargetEntity)->IsPed() &&
             !Cams[otherCam].CamTargetEntity->IsVehicle() &&
             Cams[ActiveCam].Mode != 0x25 &&
             Cams[otherCam].DirectionWasLooking != 3) {
@@ -1314,9 +1311,6 @@ void CCamera::Process(void) {
 }
 
 extern "C" {
-void FUN_00378dd8(u8* cam) {
-    ((CCamera*)cam)->Process();
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/camera", FUN_00378dd8);
 #endif
