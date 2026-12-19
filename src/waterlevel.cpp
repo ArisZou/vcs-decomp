@@ -4,6 +4,9 @@
 #include "CEntity.h"
 #include "CPhysical.h"
 #include "CModelInfo.h"
+#include "CCollision.h"
+#include "CBoat.h"
+#include "CTimer.h"
 
 struct cBuoyancy {
     f32 m_fVolumeUnderWater; // 0x00
@@ -142,73 +145,86 @@ extern "C" void FUN_00369430(void) {
     FUN_00369400(1, 0xFFFF);
 }
 
-extern "C" void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity);
-extern "C" void FUN_00369db0(cBuoyancy* self);
-extern "C" s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse);
-extern "C" void FUN_00369bd8(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal);
-extern "C" f32 FUN_00369ee8(cBuoyancy* self, CVectorPad* pt);
-extern "C" void FUN_0036c0c0(u8* node, u8* head);
-extern "C" void FUN_0036c0e0(u8* node);
-extern "C" void FUN_0036a9d8(s32 init, s32 prio);
+extern "C" {
+    s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) __asm__("FUN_00369450");
+    void cBuoyancy_PreCalcSetup(f32 buoyancy, cBuoyancy* self, CPhysical* entity) __asm__("FUN_00369630");
+    void cBuoyancy_SimpleCalcBuoyancy(cBuoyancy* self) __asm__("FUN_00369db0");
+    s32 cBuoyancy_CalcBuoyancyForce(cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) __asm__("FUN_00369950");
+    void cBuoyancy_FindWaterLevel(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos) __asm__("FUN_00369a80");
+    void cBuoyancy_FindWaterLevelNorm(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal) __asm__("FUN_00369bd8");
+
+    // Legacy declarations used by the remaining wrappers in this unit.
+    void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity);
+    void FUN_00369db0(cBuoyancy* self);
+    s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse);
+    void FUN_00369bd8(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal);
+    f32 FUN_00369ee8(cBuoyancy* self, CVectorPad* pt);
+    void FUN_0036c0c0(u8* node, u8* head);
+    void FUN_0036c0e0(u8* node);
+    void FUN_0036a9d8(s32 init, s32 prio);
+}
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00369450(f32 buoyancy, cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse) {
-    CVectorPad* pos = (CVectorPad*)(entity + 0x30);
-    if (!FUN_0026ee50(pos->x, pos->y, pos->z, &self->m_waterlevel, (s32)((*(u64*)(entity + 0xE8) >> 0x3A) & 1))) {
+extern "C" s32 cBuoyancy_ProcessBuoyancy(f32 buoyancy, cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) {
+    const CVectorPad& pos = entity->GetPosition();
+    if (!FUN_0026ee50(pos.x, pos.y, pos.z, &self->m_waterlevel, entity->m_bIsInWater ? 1 : 0)) {
         return 0;
     }
-    self->m_matrix = *(CMatrix*)entity;
+    self->m_matrix = entity->GetMatrix();
     if (self->m_pAttachMatrix != NULL) {
-        f32* dst = (f32*)self->m_pAttachMatrix;
-        dst[0] = self->m_matrix.right.x;
-        dst[1] = self->m_matrix.right.y;
-        dst[2] = self->m_matrix.right.z;
-        dst[4] = self->m_matrix.up.x;
-        dst[5] = self->m_matrix.up.y;
-        dst[6] = self->m_matrix.up.z;
-        dst[8] = self->m_matrix.at.x;
-        dst[9] = self->m_matrix.at.y;
-        dst[10] = self->m_matrix.at.z;
-        dst[12] = self->m_matrix.pos.x;
-        dst[13] = self->m_matrix.pos.y;
-        dst[14] = self->m_matrix.pos.z;
+        CMatrix* attach = static_cast<CMatrix*>(self->m_pAttachMatrix);
+        attach->right.x = self->m_matrix.right.x;
+        attach->right.y = self->m_matrix.right.y;
+        attach->right.z = self->m_matrix.right.z;
+        attach->up.x = self->m_matrix.up.x;
+        attach->up.y = self->m_matrix.up.y;
+        attach->up.z = self->m_matrix.up.z;
+        attach->at.x = self->m_matrix.at.x;
+        attach->at.y = self->m_matrix.at.y;
+        attach->at.z = self->m_matrix.at.z;
+        attach->pos.x = self->m_matrix.pos.x;
+        attach->pos.y = self->m_matrix.pos.y;
+        attach->pos.z = self->m_matrix.pos.z;
     }
-    FUN_00369630(buoyancy, self, entity);
-    FUN_00369db0(self);
-    f32 res = (f32)FUN_00369950(self, entity, outPoint, outImpulse);
+    cBuoyancy_PreCalcSetup(buoyancy, self, entity);
+    cBuoyancy_SimpleCalcBuoyancy(self);
+    f32 res = (f32)cBuoyancy_CalcBuoyancyForce(self, entity, outPoint, outImpulse);
     if (self->m_isBoat == 0 && res == 0.0f) {
         return 0;
     }
     return 1;
 }
 
-extern "C" void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity) {
-    u8* pedModelInfo = NULL;
-    if ((*(u64*)(entity + 0x48) & 0xE) == 4) {
-        s16 modelIdx = *(s16*)(entity + 0x56);
-        if (modelIdx < D_004CD10C) {
-            pedModelInfo = (u8*)D_00486518[modelIdx];
+extern "C" void cBuoyancy_PreCalcSetup(f32 buoyancy, cBuoyancy* self, CPhysical* entity) {
+    CVehicleModelInfo* vehicleModelInfo = NULL;
+    if (entity->IsVehicle()) {
+        s16 modelIndex = entity->m_nModelIndex;
+        if (modelIndex < CModelInfo::ms_numModelInfos) {
+            vehicleModelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[modelIndex]);
         }
     }
-    s16 modelIdx = *(s16*)(entity + 0x56);
-    u8* colModel = *(u8**)((u8*)D_00486518[modelIdx] + 0x14);
-    if (modelIdx == 0x106 || modelIdx == 0x107 || modelIdx == 0x117) {
-        colModel = *(u8**)((u8*)D_00486518[0x105] + 0x14);
+
+    s16 modelIndex = entity->m_nModelIndex;
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[modelIndex];
+    CColModel* colModel = modelInfo->GetColModel();
+    if (modelIndex == 0x106 || modelIndex == 0x107 || modelIndex == 0x117) {
+        colModel = CModelInfo::ms_modelInfoPtrs[0x105]->GetColModel();
     }
-    self->m_dimMin = *(CVectorPad*)(colModel + 0x10);
-    self->m_dimMax = *(CVectorPad*)(colModel + 0x20);
-    if (pedModelInfo != NULL) {
-        u8* animGroup = *(u8**)(pedModelInfo + 0x38);
-        if ((*(u32*)(animGroup + 0xD0) & 0x8000000) != 0) {
-            u8* stats = *(u8**)(pedModelInfo + 0x44);
-            self->m_dimMin.x *= *(f32*)(stats + 0x80);
-            self->m_dimMax.x *= *(f32*)(stats + 0x70);
-            self->m_dimMin.y *= *(f32*)(stats + 0x84);
-            self->m_dimMax.y *= *(f32*)(stats + 0x74);
-            self->m_dimMin.z += *(f32*)(stats + 0x88);
-            self->m_dimMax.z += *(f32*)(stats + 0x78);
+    self->m_dimMin = colModel->m_boundBox.m_vecMin;
+    self->m_dimMax = colModel->m_boundBox.m_vecMax;
+    if (vehicleModelInfo != NULL) {
+        tHandlingData* handlingData = static_cast<tHandlingData*>(vehicleModelInfo->m_pHandlingData);
+        if ((handlingData->m_nModelFlags & 0x8000000) != 0) {
+            tBoatHandlingData* boatHandling = static_cast<tBoatHandlingData*>(vehicleModelInfo->m_pHandling168);
+            self->m_dimMin.x *= boatHandling->m_vecMinDimAdjust.x;
+            self->m_dimMax.x *= boatHandling->m_vecMaxDimAdjust.x;
+            self->m_dimMin.y *= boatHandling->m_vecMinDimAdjust.y;
+            self->m_dimMax.y *= boatHandling->m_vecMaxDimAdjust.y;
+            self->m_dimMin.z += boatHandling->m_vecMinDimAdjust.z;
+            self->m_dimMax.z += boatHandling->m_vecMaxDimAdjust.z;
         }
     }
+
     f32 stepX = (self->m_dimMax.x - self->m_dimMin.x) * 0.5f;
     f32 stepY = (self->m_dimMax.y - self->m_dimMin.y) * 0.5f;
     f32 stepZ = (self->m_dimMax.z - self->m_dimMin.z) * 0.5f;
@@ -228,32 +244,34 @@ extern "C" void FUN_00369630(f32 buoyancy, cBuoyancy* self, u8* entity) {
         self->m_stepRatio.y = self->m_step.y / self->m_step.x;
         self->m_stepRatio.z = self->m_step.z / self->m_step.x;
     }
+
     self->m_fVolumeUnderWater = 0.0f;
     self->m_numSteps = 1.0f;
     self->m_haveVolume = 0;
     self->m_impulsePoint.x = 0.0f;
     self->m_impulsePoint.y = 0.0f;
     self->m_impulsePoint.z = 0.0f;
-    self->m_position = *(CVectorPad*)(entity + 0x30);
+    self->m_position = entity->GetPosition();
     self->m_buoyancy = buoyancy;
     self->m_positionZ.x = 0.0f;
     self->m_positionZ.z = self->m_position.z;
     self->m_positionZ.y = 0.0f;
 }
 
-extern "C" s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, CVector* outImpulse) {
+extern "C" s32 cBuoyancy_CalcBuoyancyForce(cBuoyancy* self, CPhysical* entity, CVectorPad* outPoint, CVector* outImpulse) {
     if (self->m_haveVolume == 0) {
         return 0;
     }
+
     CVectorPad pt = self->m_impulsePoint;
     outPoint->x = self->m_matrix.right.x * pt.x + self->m_matrix.up.x * pt.y + self->m_matrix.at.x * pt.z;
     outPoint->y = self->m_matrix.right.y * pt.x + self->m_matrix.up.y * pt.y + self->m_matrix.at.y * pt.z;
     outPoint->z = self->m_matrix.right.z * pt.x + self->m_matrix.up.z * pt.y + self->m_matrix.at.z * pt.z;
     outImpulse->x = 0.0f;
     outImpulse->y = 0.0f;
-    f32 zForce = self->m_fVolumeUnderWater * self->m_buoyancy * D_004CD110;
+    f32 zForce = self->m_fVolumeUnderWater * self->m_buoyancy * CTimer::ms_fTimeStep;
     outImpulse->z = zForce;
-    f32 weight = *(f32*)(entity + 0x148) * *(f32*)(entity + 0xD0);
+    f32 weight = entity->m_vecFrictionMoveSpeed.z * entity->m_fMass;
     if (zForce * 4.0f < weight) {
         f32 diff = zForce - weight;
         outImpulse->z = (diff > outImpulse->x) ? diff : outImpulse->x;
@@ -261,102 +279,63 @@ extern "C" s32 FUN_00369950(cBuoyancy* self, u8* entity, CVectorPad* outPoint, C
     return 1;
 }
 
-extern "C" void FUN_00369a80(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos) {
+extern "C" void cBuoyancy_FindWaterLevel(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos) {
     *waterPos = 1;
-    f32 lx = waterLevel->x;
-    f32 ly = waterLevel->y;
-    f32 lz = waterLevel->z;
-    f32 wx = self->m_matrix.right.x * lx + self->m_matrix.up.x * ly + self->m_matrix.at.x * lz + self->m_position.x;
-    f32 wy = self->m_matrix.right.y * lx + self->m_matrix.up.y * ly + self->m_matrix.at.y * lz + self->m_position.y;
-    f32 wz = self->m_position.z;
-    FUN_0026ee50(wx, wy, wz, &waterLevel->z, 1);
-    f32 relZ = waterLevel->z - (self->m_matrix.right.z * lx + self->m_matrix.up.z * ly + self->m_matrix.at.z * lz + posZ->z);
-    waterLevel->z = relZ;
-    if (relZ > self->m_dimMax.z) {
+    CVectorPad xWaterLevel = Multiply3x3(self->m_matrix, *waterLevel);
+    f32 worldX = xWaterLevel.x + self->m_position.x;
+    f32 worldY = xWaterLevel.y + self->m_position.y;
+    FUN_0026ee50(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
+    f32 localZ = waterLevel->z - (xWaterLevel.z + posZ->z);
+    waterLevel->z = localZ;
+    if (localZ > self->m_dimMax.z) {
         waterLevel->z = self->m_dimMax.z;
         *waterPos = 2;
-    } else if (relZ < self->m_dimMin.z) {
+    } else if (localZ < self->m_dimMin.z) {
         waterLevel->z = self->m_dimMin.z;
         *waterPos = 0;
     }
 }
 
-extern "C" void FUN_00369bd8(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal) {
+extern "C" void cBuoyancy_FindWaterLevelNorm(cBuoyancy* self, CVectorPad* posZ, CVectorPad* waterLevel, s32* waterPos, CVectorPad* outNormal) {
     *waterPos = 1;
-    f32 lx = waterLevel->x;
-    f32 ly = waterLevel->y;
-    f32 lz = waterLevel->z;
-    CVectorPad norm;
-    norm.x = self->m_matrix.right.x * lx + self->m_matrix.up.x * ly + self->m_matrix.at.x * lz;
-    norm.y = self->m_matrix.right.y * lx + self->m_matrix.up.y * ly + self->m_matrix.at.y * lz;
-    norm.z = self->m_matrix.right.z * lx + self->m_matrix.up.z * ly + self->m_matrix.at.z * lz;
-    f32 wx = norm.x + self->m_position.x;
-    f32 wy = norm.y + self->m_position.y;
-    FUN_0026ee50(wx, wy, self->m_position.z, &waterLevel->z, 1);
-    waterLevel->z -= (norm.z + posZ->z);
+    CVectorPad xWaterLevel = Multiply3x3(self->m_matrix, *waterLevel);
+    CVectorPad normal = xWaterLevel;
+    f32 worldX = normal.x + self->m_position.x;
+    f32 worldY = normal.y + self->m_position.y;
+    FUN_0026ee50(worldX, worldY, self->m_position.z, &waterLevel->z, 1);
+    waterLevel->z -= normal.z + posZ->z;
     if (waterLevel->z >= self->m_dimMin.z) {
-        FUN_0026f1a8(wx, wy, &norm);
-        *outNormal = norm;
+        FUN_0026f1a8(worldX, worldY, &normal);
+        *outNormal = normal;
     }
     if (waterLevel->z > self->m_dimMax.z) {
         waterLevel->z = self->m_dimMax.z;
         *waterPos = 2;
     } else if (waterLevel->z < self->m_dimMin.z) {
         waterLevel->z = self->m_dimMin.z;
-        FUN_0026f1a8(wx, wy, &norm);
-        *outNormal = norm;
+        FUN_0026f1a8(worldX, worldY, &normal);
+        *outNormal = normal;
         *waterPos = 0;
     }
 }
 
-extern "C" void FUN_00369db0(cBuoyancy* self) {
+extern "C" void cBuoyancy_SimpleCalcBuoyancy(cBuoyancy* self) {
     for (f32 x = self->m_dimMin.x; x <= self->m_dimMax.x; x += self->m_step.x) {
         for (f32 y = self->m_dimMin.y; y <= self->m_dimMax.y; y += self->m_step.y) {
-            CVectorPad pt;
+            CVectorPad waterLevel;
             s32 waterPos;
-            pt.x = x;
-            pt.y = y;
-            pt.z = 0.0f;
-            FUN_00369a80(self, &self->m_positionZ, &pt, &waterPos);
+            waterLevel.x = x;
+            waterLevel.y = y;
+            waterLevel.z = 0.0f;
+            cBuoyancy_FindWaterLevel(self, &self->m_positionZ, &waterLevel, &waterPos);
             D_00488C64 = 1.0f;
             if (waterPos != 0) {
-                CVectorPad pt2 = pt;
-                FUN_00369ee8(self, &pt2);
+                CVectorPad waterLevelCopy = waterLevel;
+                FUN_00369ee8(self, &waterLevelCopy);
             }
         }
     }
     self->m_fVolumeUnderWater /= ((self->m_dimMax.z - self->m_dimMin.z) * 9.0f);
-}
-
-extern "C" f32 FUN_00369ee8(cBuoyancy* self, CVectorPad* pt) {
-    if (D_006F3F10 == 0) {
-        D_006F3F10 = 1;
-    }
-    f32 diff = pt->z - self->m_dimMin.z;
-    if (diff < 0.0f) {
-        diff = -diff;
-    }
-    D_006F3EF8 = diff - (1.0f - D_00488C64);
-    if (D_006F3EF8 < 0.0f) {
-        return 0.0f;
-    }
-    if (self->m_isBoat != 0) {
-        D_006F3EF8 = D_006F3EF8 * D_00488C64 * D_006F3EF8 * D_00488C64;
-    }
-    self->m_fVolumeUnderWater += D_006F3EF8;
-    D_006F3F08 = (pt->z + self->m_dimMin.z) * self->m_stepRatio.z * 0.5f;
-    D_006F3F00 = pt->x * self->m_stepRatio.x;
-    D_006F3F04 = pt->y * self->m_stepRatio.y;
-    D_006F3EF0 = 1.0f / self->m_numSteps;
-    D_006F3EF4 = 1.0f - D_006F3EF0;
-    CVectorPad newPt;
-    newPt.x = D_006F3EF4 * self->m_impulsePoint.x + D_006F3EF8 * D_006F3EF0 * D_006F3F00;
-    newPt.y = D_006F3EF4 * self->m_impulsePoint.y + D_006F3EF8 * D_006F3EF0 * D_006F3F04;
-    newPt.z = D_006F3EF4 * self->m_impulsePoint.z + D_006F3EF8 * D_006F3EF0 * D_006F3F08;
-    self->m_impulsePoint = newPt;
-    self->m_haveVolume = 1;
-    self->m_numSteps += 1.0f;
-    return D_006F3EF8;
 }
 #else
 __asm__(".balign 8\n");

@@ -14,6 +14,10 @@ struct tBoatHandlingData {
     f32 m_fLookLRBehindCamHeight;    // 0x1C
     CVectorPad m_vecMoveRes;         // 0x20..0x2F
     CVectorPad m_vecTurnRes;         // 0x30..0x3F
+    f32 m_aVolumeDistribution[9];    // 0x40..0x63
+    u8 m_pad64[0x0C];                // 0x64..0x6F
+    CVectorPad m_vecMaxDimAdjust;    // 0x70..0x7F (x/y scale, z offset)
+    CVectorPad m_vecMinDimAdjust;    // 0x80..0x8F (x/y scale, z offset)
 };
 
 class CBoat : public CVehicle {
