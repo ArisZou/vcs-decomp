@@ -61,7 +61,10 @@ extern "C" {
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 ent, void* col, s32 rot, s32 a7, u8 a8, s32 lifeSpan = 0);
     void FUN_00154c38(s32 soundId, void* pos, s32 unk);
-    void FUN_00291078(f32 speed, void* pos);
+    void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) __asm__("FUN_00291078");
+    void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290c98");
+    void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) __asm__("FUN_00290e88");
+    void SpawnObjectDamageEffect1(CVectorPad* pos, s32 owner, f32 speed) __asm__("FUN_00291250");
 
     void* FUN_00377460(void* cam);
     f32 FUN_0044a648(f32 y, f32 x);
@@ -203,8 +206,6 @@ extern "C" {
     extern s32 D_00487AB8;
 
     void FUN_0046ffb8(void);
-    void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent);
-    void FUN_0028e7e8(const char* key1, const char* key2, s32 indent);
     s32 FUN_00290c28(s32 val);
     s32 FUN_00290c58(s32 val);
     s32 FUN_0028a578(void);
@@ -746,92 +747,77 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028b2c0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent) {
+// Logic-verified against SLUS_215.90
+void CStats::BuildStatLine(const char* key, void* val1, s32 mode, void* val2, s32 flag, s32 indent) {
     if (key == NULL) {
         return;
     }
 
     D_004FF2C8[0] = 0;
     if (flag == 1) {
+        s32 value = *(s32*)val1;
         if (*(s32*)val2 < 10) {
-            FUN_0045f378(D_004FF2C8, D_004B1628, *(s32*)val1);
+            FUN_0045f378(D_004FF2C8, D_004B1628, value);
         } else {
-            FUN_0045f378(D_004FF2C8, D_004B1630, *(s32*)val1);
+            FUN_0045f378(D_004FF2C8, D_004B1630, value);
         }
-    } else if (val2 == NULL) {
-        if (val1 != NULL) {
-            switch (mode) {
-            case 0:
-                FUN_0045f378(D_004FF2C8, D_004B16C8, *(s32*)val1);
-                break;
-            case 1:
-                FUN_0045f378(D_004FF2C8, D_004B16D0, FUN_00445600(*(f32*)val1));
-                break;
-            case 2:
-                FUN_0045f378(D_004FF2C8, D_004B16D8, *(s32*)val1);
-                break;
-            case 3:
-                if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
-                    FUN_0045f378(D_004FF2C8, D_004B16F0, FUN_00445600(*(f32*)val1));
-                } else {
-                    FUN_0045f378(D_004FF2C8, D_004B16F8, FUN_00445600(*(f32*)val1));
-                }
-                break;
-            case 4:
-                FUN_0045f378(D_004FF2C8, D_004B16E8, *(s32*)val1);
-                break;
-            case 5:
-                FUN_0045f378(D_004FF2C8, D_004B16E0, FUN_00445600(*(f32*)val1));
-                break;
-            }
-        }
-    } else {
-        const char* fmt;
-        switch (mode) {
-        case 0:
-            fmt = D_004B1638;
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
-            break;
-        case 1:
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            FUN_0045f378(D_004FF2C8, D_004B1650, FUN_00445600(*(f32*)val1), FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
-            break;
-        case 2:
-            fmt = D_004B1660;
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
-            break;
-        case 3:
-            if (*(s32*)((u8*)FUN_004769a0() + 4) == 4) {
-                fmt = D_004B1698;
+    } else if (val2 != NULL) {
+        const char* fmt = NULL;
+        f64 converted1 = 0.0;
+        char* separator = NULL;
+
+        if (mode == 0 || mode == 2 || mode == 4) {
+            if (mode == 0) {
+                fmt = D_004B1638;
+            } else if (mode == 2) {
+                fmt = D_004B1660;
             } else {
-                fmt = D_004B16B0;
+                fmt = D_004B1688;
             }
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            s32 value1 = *(s32*)val1;
+            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+            FUN_0045f378(D_004FF2C8, fmt, value1, separator, *(s32*)val2);
+        } else if (mode == 1) {
+            fmt = D_004B1650;
+            converted1 = FUN_00445600(*(f32*)val1);
+            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+        } else if (mode == 3) {
+            CMenuPrefs* prefs = (CMenuPrefs*)FUN_004769a0();
+            fmt = prefs->m_nLanguage == 4 ? D_004B1698 : D_004B16B0;
+            converted1 = FUN_00445600(*(f32*)val1);
+            separator = FUN_003fa798(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+        } else if (mode == 5) {
+            fmt = D_004B1670;
+            separator = FUN_003fa808(FUN_003fb1a8(StatsGetTextTable(), D_004B1648));
+            converted1 = FUN_00445600(*(f32*)val1);
+        }
+
+        if (mode == 1 || mode == 3 || mode == 5) {
+            f64 converted2 = FUN_00445600(*(f32*)val2);
+            FUN_0045f378(D_004FF2C8, fmt, converted1, separator, converted2);
+        }
+    } else if (val1 != NULL) {
+        if (mode == 0) {
+            FUN_0045f378(D_004FF2C8, D_004B16C8, *(s32*)val1);
+        } else if (mode == 2) {
+            FUN_0045f378(D_004FF2C8, D_004B16D8, *(s32*)val1);
+        } else if (mode == 4) {
+            FUN_0045f378(D_004FF2C8, D_004B16E8, *(s32*)val1);
+        } else if (mode == 1 || mode == 5 ||
+                   (mode == 3 && ((CMenuPrefs*)FUN_004769a0())->m_nLanguage == 4)) {
+            const char* fmt;
+            if (mode == 1) {
+                fmt = D_004B16D0;
+            } else if (mode == 5) {
+                fmt = D_004B16E0;
+            } else {
+                fmt = D_004B16F0;
             }
-            FUN_0045f378(D_004FF2C8, fmt, FUN_00445600(*(f32*)val1), FUN_003fa798(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
-            break;
-        case 4:
-            fmt = D_004B1688;
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            FUN_0045f378(D_004FF2C8, fmt, *(s32*)val1, FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), *(s32*)val2);
-            break;
-        case 5:
-            if (D_0048A2A0 == NULL) {
-                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-            }
-            FUN_0045f378(D_004FF2C8, D_004B1670, FUN_00445600(*(f32*)val1), FUN_003fa808(FUN_003fb1a8(D_0048A2A0, D_004B1648)), FUN_00445600(*(f32*)val2));
-            break;
+            f64 converted = FUN_00445600(*(f32*)val1);
+            FUN_0045f378(D_004FF2C8, fmt, converted);
+        } else if (mode == 3) {
+            f64 converted = FUN_00445600(*(f32*)val1);
+            FUN_0045f378(D_004FF2C8, D_004B16F8, converted);
         }
     }
 
@@ -846,17 +832,11 @@ extern "C" void FUN_0028e2b8(const char* key, void* val1, s32 mode, void* val2, 
             }
         }
         FUN_001a76f8(D_004FF3C8, buf);
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-        }
-        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key));
+        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key));
         FUN_003fb290(D_004FF3C8);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     } else {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-        }
-        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key));
+        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key));
         FUN_003fb290(D_004FF3C8);
         FUN_001a7660(D_004FF2C8, D_004FF5C8);
     }
@@ -866,16 +846,14 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_0028e2b8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0028e7e8(const char* key1, const char* key2, s32 indent) {
+// Logic-verified against SLUS_215.90
+void CStats::BuildStatLineStr(const char* key1, const char* key2, s32 indent) {
     if (key1 == NULL || key2 == NULL) {
         return;
     }
 
     D_004FF5C8[0] = 0;
-    if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-    }
-    FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(D_0048A2A0, key2));
+    FUN_001a76f8(D_004FF5C8, FUN_003fb1a8(StatsGetTextTable(), key2));
 
     if ((u32)(indent - 1) < 0xFF) {
         u16 buf[256];
@@ -888,16 +866,10 @@ extern "C" void FUN_0028e7e8(const char* key1, const char* key2, s32 indent) {
             }
         }
         FUN_001a76f8(D_004FF3C8, buf);
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-        }
-        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key1));
+        FUN_001a7690(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key1));
         FUN_003fb290(D_004FF3C8);
     } else {
-        if (D_0048A2A0 == NULL) {
-            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
-        }
-        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(D_0048A2A0, key1));
+        FUN_001a76f8(D_004FF3C8, FUN_003fb1a8(StatsGetTextTable(), key1));
         FUN_003fb290(D_004FF3C8);
     }
 }
@@ -1328,84 +1300,97 @@ extern "C" s32 FUN_00290c58(s32 val) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00290c98(f32 speed, void* pos, s32 unk) {
-    u32 col[2];
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect9(f32 speed, CVectorPad* pos, s32 owner) {
+    u32 colors[2];
     CVector dir;
-    f32 minXY = -0.35f;
-    f32 maxXY = 0.35f;
-    f32 minZ = 0.1f;
-    f32 maxSize = 0.05f;
-    col[0] = D_004B1790[0];
-    col[1] = D_004B1790[1];
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minZ = 0.1f;
+    const f32 maxSize = 0.05f;
+    const f32 minSize = 0.01f;
+
+    colors[0] = D_004B1790[0];
+    colors[1] = D_004B1790[1];
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 sz = (maxSize - 0.01f) * FUN_004080b8() + 0.01f;
-        u32* c = &col[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, c, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
+        s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
-    FUN_00154c38(0x50, pos, unk);
+    FUN_00154c38(0x50, pos, owner);
 }
 
-extern "C" void FUN_00290e88(f32 speed, void* pos, s32 unk) {
-    u32 col[2];
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect10(f32 speed, CVectorPad* pos, s32 owner) {
+    u32 colors[2];
     CVector dir;
-    f32 minXY = -0.35f;
-    f32 maxXY = 0.35f;
-    f32 minZ = 0.1f;
-    f32 maxSize = 0.05f;
-    col[0] = D_004B1790[0];
-    col[1] = D_004B1790[1];
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minZ = 0.1f;
+    const f32 maxSize = 0.05f;
+    const f32 minSize = 0.01f;
+
+    colors[0] = D_004B1790[0];
+    colors[1] = D_004B1790[1];
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 sz = (maxSize - 0.01f) * FUN_004080b8() + 0.01f;
-        u32* c = &col[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, c, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
+        s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
-    FUN_00154c38(0x50, pos, unk);
+    FUN_00154c38(0x50, pos, owner);
 }
 
-extern "C" void FUN_00291078(f32 speed, void* pos) {
-    u32 col[2];
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffectParticles(f32 speed, CVectorPad* pos) {
+    u32 colors[2];
     CVector dir;
-    f32 minXY = -0.35f;
-    f32 maxXY = 0.35f;
-    f32 minZ = 0.1f;
-    f32 maxSize = 0.2f;
-    col[0] = D_004B1798[0];
-    col[1] = D_004B1798[1];
+    const f32 minXY = -0.35f;
+    const f32 maxXY = 0.35f;
+    const f32 minZ = 0.1f;
+    const f32 maxSize = 0.2f;
+    const f32 minSize = 0.02f;
+
+    colors[0] = D_004B1798[0];
+    colors[1] = D_004B1798[1];
 
     for (s32 i = 9; i >= 0; i--) {
         f32 rangeXY = maxXY - minXY;
         dir.x = minXY + rangeXY * FUN_004080b8();
         dir.y = minXY + rangeXY * FUN_004080b8();
         dir.z = speed * 0.0002f + minZ + (0.25f - minZ) * FUN_004080b8();
-        s64 r = FUN_00443bc8(FUN_00408058(), 80);
+        s64 randomRange = FUN_00443bc8(FUN_00408058(), 80);
         D_00487ABC++;
         u8 flags = D_00487ABC & 3;
-        f32 sz = (maxSize - 0.02f) * FUN_004080b8() + 0.02f;
-        u32* c = &col[(D_00487ABC & 1) == 0 ? 1 : 0];
-        FUN_001e9078(sz, 0x3E, pos, &dir, 0, c, (s32)(((u64)r << 1) >> 32) - 40, 0, flags);
+        f32 size = (maxSize - minSize) * FUN_004080b8() + minSize;
+        u32* color = &colors[(D_00487ABC & 1) == 0 ? 1 : 0];
+        s32 rotation = (s32)(((u64)randomRange << 1) >> 32) - 40;
+        FUN_001e9078(size, 0x3E, pos, &dir, 0, color, rotation, 0, flags);
     }
 }
 
-extern "C" void FUN_00291250(void* pos, s32 unk) {
-    CVectorPad p = *(CVectorPad*)pos;
-    FUN_00291078(*(f32*)&p, &p);
-    FUN_00154c38(0x54, pos, unk);
+// Logic-verified against SLUS_215.90
+void SpawnObjectDamageEffect1(CVectorPad* pos, s32 owner, f32 speed) {
+    CVectorPad localPos = *pos;
+    SpawnObjectDamageEffectParticles(speed, &localPos);
+    FUN_00154c38(0x54, pos, owner);
 }
 
 extern "C" void FUN_002912b8(f32 speed, void* pos, s32 unk) {
