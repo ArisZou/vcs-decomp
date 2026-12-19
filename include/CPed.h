@@ -568,7 +568,9 @@ public:
     u8* m_pArrayEnd;            // 0x7FC..0x7FF
     u8* m_pArrayUnk8;           // 0x800..0x803
     u8* m_pArrayCap;            // 0x804..0x807
-    u8 m_pad808[0x08];          // 0x808..0x80F
+    u8 m_pad808[0x04];          // 0x808..0x80B
+    u8 m_nWidgetAnimIndex;      // 0x80C (FrontendWidgetAnimState::m_nAnimIndex)
+    u8 m_pad80D[0x03];          // 0x80D..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
     f32 m_fField814;            // 0x814..0x817
     f32 m_fField818;            // 0x818..0x81B
@@ -827,6 +829,8 @@ public:
     void PlayerControlM16(CPad* pad) __asm__("FUN_00233ff0");
     void UpdateFreeAimDummy(CPad* pad) __asm__("FUN_002343e0");
     bool DoesPlayerWantNewWeapon(s32 weaponType, bool onlyIfSlotIsEmpty) __asm__("FUN_00235760");
+    void UpdatePlayerTaskState(CPad* pad) __asm__("FUN_002357f8");
+    s32 SetWeaponCameraMode() __asm__("FUN_00235c70");
 };
 
 #endif /* CPED_H */

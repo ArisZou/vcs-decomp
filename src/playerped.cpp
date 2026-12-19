@@ -237,8 +237,6 @@ extern "C" {
     void FUN_00318f20(void);
     void FUN_001d0820(void* ped);
     s32 FUN_00286100(void* pad);
-    void FUN_002357f8(void* ped, void* pad);
-    s32 FUN_00235c70(void* ped);
     void FUN_001d0198(void* ped, s32 a, s32 b);
     void FUN_00392e68(void* ped);
     f32 FUN_0044aa28(f32 a, f32 b);
@@ -2242,92 +2240,93 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00235760);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002357f8(void* ped, void* pad) {
-    u8* p = (u8*)ped;
+void CPlayerPed::UpdatePlayerTaskState(CPad* pad) {
     bool bAddTask = true;
-    typedef u8* (*GetIntelFn)(void*);
-    typedef u64 (*GetTypeFn)(void*);
-    typedef void (*SetPartnerFn)(void*, void*, void*, s32);
-    u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-    u64 origType = ((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-    if (*(void**)(p + 0x820) == NULL) {
-        if (!((*(u32*)(intel + 8) >> 9) & 1)) {
-            s32 pt = (s32)((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-            if (!((*(u64*)(*(u8**)(D_00481960 + 8) + pt * 0x40 + 0x28) >> 0x22) & 1)) {
-                if (*(void**)(intel + 0xC) != NULL) {
-                    u64 curType = ((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-                    if (curType != D_00481960[0x1C]) {
-                        u64 curType2 = ((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-                        if (curType2 == D_00481960[0x1D]) {
-                            ((SetPartnerFn)(*(void**)(*(u8**)(intel + 0x28) + 0x18)))(intel, ped, NULL, 1);
+    CPedHostInfo* hostInfo = GetPedHostInfo();
+    CPedAnimGroupInfo* animGroups = reinterpret_cast<CPedAnimGroupInfo*>(*(u8**)(D_00481960 + 8));
+    u32 origType = (u32)hostInfo->GetAnimGroupId();
+
+    if (m_pPointGunAt == NULL) {
+        if ((hostInfo->m_nFlags >> 9) & 1) {
+            bAddTask = false;
+        } else {
+            s32 animGroup = hostInfo->GetAnimGroupId();
+            if ((animGroups[animGroup].m_nFlags >> 0x22) & 1) {
+                bAddTask = false;
+            } else {
+                if (hostInfo->m_pTarget != NULL) {
+                    s32 targetAnimGroup = hostInfo->GetAnimGroupId();
+                    if (targetAnimGroup != D_00481960[0x1C]) {
+                        if (targetAnimGroup == D_00481960[0x1D]) {
+                            hostInfo->SetPartner(this, NULL, 1);
                         } else {
-                            ((SetPartnerFn)(*(void**)(*(u8**)(intel + 0x28) + 0x18)))(intel, ped, NULL, 0);
+                            hostInfo->SetPartner(this, NULL, 0);
                         }
                         goto after_target;
                     }
                 }
-                if (*(s32*)(p + 0x8C4) == 0x11) {
-                    ((SetPartnerFn)(*(void**)(*(u8**)(intel + 0x28) + 0x18)))(intel, ped, NULL, 1);
-                    FUN_00201ef0(ped);
+                if (m_nPedState == 0x11) {
+                    hostInfo->SetPartner(this, NULL, 1);
+                    FUN_00201ef0(this);
                 } else {
-                    u8* partner = *(u8**)(intel + 0xC);
-                    if (partner != NULL && (*(u64*)(partner + 0x48) & 0xE) == 6) {
-                        bAddTask = (*(s32*)(partner + 0x8C4) != 0x3A);
+                    CPed* partner = reinterpret_cast<CPed*>(hostInfo->m_pTarget);
+                    if (partner != NULL && partner->IsPed()) {
+                        bAddTask = (partner->m_nPedState != 0x3A);
                     }
                 }
-            } else {
-                bAddTask = false;
             }
-        } else {
-            bAddTask = false;
         }
     } else {
-        if (*(s32*)(p + 0x8C4) == 0x11 &&
-            FUN_002ceb08(p + *(s8*)(p + 0x789) * 0x1C + 0x574) != 0 &&
-            *(void**)(intel + 0xC) == *(void**)(p + 0x820) &&
-            (*(u64*)(*(u8**)(intel + 0xC) + 0x48) & 0xE) == 6) {
-            s32 pt = (s32)((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-            if (!((*(u64*)(*(u8**)(D_00481960 + 8) + pt * 0x40 + 0x28) >> 0x22) & 1) &&
-                FUN_001d25c0(ped, *(void**)(p + 0x820)) == 0) {
+        if (m_nPedState == 0x11 &&
+            FUN_002ceb08(GetWeapon()) != 0 &&
+            hostInfo->m_pTarget == m_pPointGunAt &&
+            hostInfo->m_pTarget->IsPed()) {
+            s32 animGroup = hostInfo->GetAnimGroupId();
+            if (!((animGroups[animGroup].m_nFlags >> 0x22) & 1) &&
+                FUN_001d25c0(this, m_pPointGunAt) == 0) {
                 bAddTask = false;
-                ((SetPartnerFn)(*(void**)(*(u8**)(intel + 0x28) + 0x18)))(intel, ped, NULL, 1);
-                FUN_00219340(ped, 0x16);
+                hostInfo->SetPartner(this, NULL, 1);
+                SetPedState(0x16);
             }
         }
         if (bAddTask) {
-            ((SetPartnerFn)(*(void**)(*(u8**)(intel + 0x28) + 0x18)))(intel, ped, *(void**)(p + 0x820), 0);
-            if (*(void**)(intel + 0xC) != NULL &&
-                FUN_001243d0(D_00481960, p + *(s8*)(p + 0x789) * 0x1C + 0x574) != 0) {
-                FUN_00219340(ped, 0x11);
+            hostInfo->SetPartner(this, reinterpret_cast<CPed*>(m_pPointGunAt), 0);
+            if (hostInfo->m_pTarget != NULL &&
+                FUN_001243d0(D_00481960, GetWeapon()) != 0) {
+                SetPedState(0x11);
             }
         }
     }
+
 after_target:
     u32 taskOut[5];
-    for (s32 i = 0; i < 5; i++) taskOut[i] = 0;
-    if (D_0048A630 == 0) {
-        u8* mgr = *(u8**)(p + 0xCEC) + 4;
-        if (bAddTask) {
-            FUN_00121df0(mgr, ped, *(void**)(p + 0x820), 0);
-        }
-        FUN_0032a288(mgr, ped, pad, taskOut);
-        FUN_00124c20(mgr, ped, taskOut);
-        FUN_0032bc90(mgr, taskOut, ped, 0);
-        FUN_00123b78(mgr, ped, taskOut);
-    } else {
-        u8* mgr = p + 0x7E0;
-        FUN_003cd5c0(mgr, ped, taskOut);
-        if (FUN_00124c20(mgr, ped, taskOut) != 0) {
-            p[0x80C] = 0xFF;
-        }
-        FUN_003cd208(mgr, taskOut, ped);
-        FUN_00123b78(mgr, ped, taskOut);
+    for (s32 i = 0; i < 5; i++) {
+        taskOut[i] = 0;
     }
-    u64 newType = FUN_00329cb0(*(u8**)(p + 0xCEC) + 4);
+    if (D_0048A630 == 0) {
+        void* mgr = m_pPlayerData->m_aSub04;
+        if (bAddTask) {
+            FUN_00121df0(mgr, this, m_pPointGunAt, 0);
+        }
+        FUN_0032a288(mgr, this, pad, taskOut);
+        FUN_00124c20(mgr, this, taskOut);
+        FUN_0032bc90(mgr, taskOut, this, 0);
+        FUN_00123b78(mgr, this, taskOut);
+    } else {
+        void* mgr = m_sub7E0.m_data;
+        FUN_003cd5c0(mgr, this, taskOut);
+        if (FUN_00124c20(mgr, this, taskOut) != 0) {
+            m_nWidgetAnimIndex = 0xFF;
+        }
+        FUN_003cd208(mgr, taskOut, this);
+        FUN_00123b78(mgr, this, taskOut);
+    }
+
+    u32 newType = FUN_00329cb0(m_pPlayerData->m_aSub04);
     if (newType == D_00481960[0x1C] && origType != D_00481960[0x1C] &&
-        FUN_0023ad18(ped) != 0 && FUN_00219d50(ped) == 0 &&
-        *(s32*)(p + 0x8C4) != 0x37 && *(void**)(p + 0x480) == NULL) {
-        FUN_00201dc0(ped);
+        FUN_0023ad18(this) != 0 && FUN_00219d50(this) == 0 &&
+        m_nPedState != 0x37 && m_pMyVehicle == NULL) {
+        FUN_00201dc0(this);
     }
 }
 #else
@@ -2335,17 +2334,16 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002357f8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00235c70(void* ped) {
-    u8* p = (u8*)ped;
-    s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
+s32 CPlayerPed::SetWeaponCameraMode() {
+    s32 weaponType = GetWeapon()->m_eWeaponType;
     s32 mode;
-    if (wt == 0x20) {
+    if (weaponType == 0x20) {
         mode = 8;
-    } else if (wt == 0x1E || wt == 0x1F) {
+    } else if (weaponType == 0x1E || weaponType == 0x1F) {
         mode = 7;
-    } else if (wt == 0x26) {
+    } else if (weaponType == 0x26) {
         mode = 0x2E;
-    } else if (wt == 0x27) {
+    } else if (weaponType == 0x27) {
         mode = 0x2F;
     } else {
         FUN_0037c488(D_006F44D0, 0x22, 0, 0);
@@ -2391,7 +2389,7 @@ extern "C" void FUN_00235d30(void* ped, void* pad) {
         }
     }
 
-    FUN_002357f8(ped, pad);
+    static_cast<CPlayerPed*>(ped)->UpdatePlayerTaskState(static_cast<CPad*>(pad));
     if (bFirstPerson != 0) {
         *(u64*)(p + 0xCC8) &= ~0x8000000000000ULL;
         *(u64*)(p + 0x1D8) = (*(u64*)(p + 0x1D8) & ~2ULL) | 4ULL;
@@ -2428,7 +2426,7 @@ extern "C" void FUN_00235d30(void* ped, void* pad) {
         s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
         if (wt == 0x20 || wt == 0x1E || wt == 0x1F || wt == 0x26 || wt == 0x27) {
             if ((FUN_00286500(pad) != 0 && *(s16*)((u8*)pad + 0xA) == 0) || D_006F4CA8 != 0) {
-                FUN_00235c70(ped);
+                static_cast<CPlayerPed*>(ped)->SetWeaponCameraMode();
                 *(f32*)(p + 0xC64) = 0.0f;
                 FUN_00215868(1000.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 6);
                 FUN_00219340(ped, 0xC);
