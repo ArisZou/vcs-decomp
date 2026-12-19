@@ -303,7 +303,8 @@ public:
             u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
             u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
-            u64 m_nPedFlagsPad17_23 : 7;
+            u64 m_nPedFlagsPad17_22 : 6;
+            u64 bHasBeenPhotographed : 1;         // 0x1D0 bit 23 (0x800000)
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
             u64 m_nPedFlagsPad25_29 : 5;
             u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)

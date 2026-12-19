@@ -11,6 +11,8 @@
 #include "CPad.h"
 #include "CStats.h"
 #include "CParticle.h"
+#include "CPool.h"
+#include "CWorld.h"
 #define CCAMERA_NO_RAW_CAMERA_GLOBAL
 #include "CCamera.h"
 
@@ -79,8 +81,6 @@ extern "C" {
     extern u32 D_004CD474;
 
     void FUN_002200c0(void* ent1, void* ent2);
-    s32 FUN_002cac30(CWeapon* weap, void* ent);
-    s32 FUN_002cb1d0(CWeapon* weap, void* ent);
     void FUN_001977c0(void* ent);
     void FUN_001d1930(void* ped);
     void FUN_002837f0(void* pad, s32 a);
@@ -251,7 +251,6 @@ extern "C" {
     void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) __asm__("FUN_002c6060");
     void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) __asm__("FUN_002c9d70");
     s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize) __asm__("FUN_002ca5a8");
-    s32 FUN_002ca880(CWeapon* weap, void* ent);
     void FUN_002cd288(void* ent, CVector* start, CVector* end);
     void FUN_002cd5f8(void* ent1, void* ent2, CVector* start, CVector* end);
     void FUN_002cda88(void* ent1, void* ent2, CVector* start, CVector* end);
@@ -276,6 +275,13 @@ extern "C" {
     void FUN_002d0350(void** ent, void* mat, CVector* p1, CVector* p2);
     s32 FUN_002d07f0(void* ped);
     s32 FUN_002d0870(void* p1, void* p2, void* colPoint, void* entity, s32 unk1, s32 unk2, s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk3, s32 ig, s32 rp);
+    s32 CWeapon_ProcessLineOfSight(CVectorPad* p1, CVectorPad* p2, CColPoint* colPoint,
+                                   CEntity** entity, s32 weaponType, CEntity* shooter,
+                                   s32 b, s32 v, s32 p, s32 o, s32 d, s32 unk, s32 ig, s32 rp)
+        __asm__("FUN_002d0870");
+    void CWeapon_CheckForShootingVehicleOccupant(CEntity** ent, CColPoint* colPoint,
+                                                 CVectorPad* p1, CVectorPad* p2)
+        __asm__("FUN_002d0350");
 
     f32 Sin(f32 angle) __asm__("FUN_0044a2d0");
     f32 Cos(f32 angle) __asm__("FUN_0044a0e0");
@@ -2918,54 +2924,42 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ca5a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002ca880(CWeapon* weap, void* ent) {
-    void* pl = FUN_0024a430();
-    s32 b = 0;
-    if (ent == pl && FUN_00239420(pl) != 0) {
-        b = 1;
+s32 CWeapon_FireSniper(CWeapon* weap, CEntity* shooter) {
+    s32 quadDmg = 0;
+    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+        quadDmg = 1;
     }
-    u8* cam = D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270;
-    s16 mode = *(s16*)(cam + 0x70);
-    if (pl != ent || mode == 0x22 || mode == 7 || mode == 0x2E || mode == 8 || mode == 0x2A || mode == 0x27 || mode == 0x28) {
-        CVectorPad pos, dir, start, vel;
-        pos.x = *(f32*)(cam + 0x20);
-        pos.y = *(f32*)(cam + 0x24);
-        pos.z = *(f32*)(cam + 0x28);
-        pos.pad = *(f32*)(cam + 0x2C);
-        dir.x = *(f32*)(cam + 0x10);
-        dir.y = *(f32*)(cam + 0x14);
-        dir.z = *(f32*)(cam + 0x18);
-        dir.pad = *(f32*)(cam + 0x1C);
+
+    CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+    s16 mode = cam.Mode;
+    if (shooter != FindPlayerPed() ||
+        mode == CCam::MODE_M16_1STPERSON || mode == CCam::MODE_SNIPER ||
+        mode == CCam::MODE_CAMERA || mode == CCam::MODE_ROCKETLAUNCHER ||
+        mode == CCam::MODE_M16_1STPERSON_RUNABOUT || mode == CCam::MODE_SNIPER_RUNABOUT ||
+        mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) {
+        CVectorPad source = cam.Source;
+        CVectorPad dir = cam.Front;
         if (dir.x * 0.0f + dir.y * -0.9894f + dir.z * 0.145f > 0.997f) {
             D_004878B4 = (D_004878B4 + 1) & 7;
         }
-        f32 len2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-        if (len2 <= 0.0f) {
-            dir.x = 1.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);
-            dir.x *= inv;
-            dir.y *= inv;
-            dir.z *= inv;
+        dir.Normalise();
+        CVectorPad vel = dir * 16.0f;
+        CVectorPad start = source;
+
+        FUN_003c11e8(shooter, weap->m_eWeaponType, &start, &vel, quadDmg);
+
+        if (shooter == FindPlayerPed()) {
+            CPad* pad = CPad::GetPad(0);
+            FUN_002839d0(FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y,
+                         FindPlayerPed()->GetPosition().z, pad, 0xF0, 0x80);
+            CWeapon_RemoveBulletTrace(shooter, reinterpret_cast<CVector*>(&source));
+            FUN_00376988(0.2f, &TheCamera);
         }
-        vel.x = dir.x * 16.0f;
-        vel.y = dir.y * 16.0f;
-        vel.z = dir.z * 16.0f;
-        start = pos;
-        FUN_003c11e8(ent, weap->m_eWeaponType, &start, &vel, b);
-        u8* e = (u8*)ent;
-        if (ent == FUN_0024a430()) {
-            void* pad = FUN_002852a8(0);
-            u8* p = (u8*)FUN_0024a430();
-            FUN_002839d0(*(f32*)(p + 0x30), *(f32*)(p + 0x34), *(f32*)(p + 0x38), pad, 0xF0, 0x80);
-            FUN_002c5c78(ent, (CVector*)&pos);
-            FUN_00376988(0.2f, D_006F44D0);
-        }
-        u64 flags = *(u64*)(e + 0x48);
-        if ((flags & 0xE) == 6) {
-            FUN_002792c0(4, 1, ent, ent, 1000);
-        } else if ((flags & 0xE) == 4 && *(void**)(e + 0x384) != NULL) {
-            FUN_002792c0(4, 2, ent, *(void**)(e + 0x384), 1000);
+
+        if (shooter->IsPed()) {
+            FUN_002792c0(4, 1, shooter, shooter, 1000);
+        } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
+            FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
         }
         return 1;
     }
@@ -2977,80 +2971,64 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002ca880);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002cac30(CWeapon* weap, void* ent) {
-    if (*(s16*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0x70) != 0x2E) {
+s32 CWeapon_TakePhotograph(CWeapon* weap, CEntity* shooter) {
+    if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA) {
         return 0;
     }
     D_00481CF8 = 1;
     D_00481CF4 = 0;
     FUN_002a9030(D_00514A90, 0x24, 0, 0, 1, 0x5622, 0x7F, 0x14);
-    D_004CD49C++;
+    CStats::PhotosTaken++;
     D_004CD558 = 1;
-    u32* pedPool = D_00487A94;
-    for (s32 i = (s32)pedPool[2] - 1; i >= 0; i--) {
-        u8* ped = NULL;
-        if (i < (s32)pedPool[2] && (*(u8*)(pedPool[1] + i) & 0x80) == 0) {
-            ped = (u8*)pedPool[0] + i * 0xD20;
-        }
+
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i >= 0; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
         if (ped != NULL) {
-            CVector diff;
-            diff.x = *(f32*)(ped + 0x30) - *(f32*)(D_006F44D0 + 0x30);
-            diff.y = *(f32*)(ped + 0x34) - *(f32*)(D_006F44D0 + 0x34);
-            diff.z = *(f32*)(ped + 0x38) - *(f32*)(D_006F44D0 + 0x38);
-            if (sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) < 125.0f) {
-                CVectorPad pos;
-                pos.x = *(f32*)(ped + 0x30);
-                pos.y = *(f32*)(ped + 0x34);
-                pos.z = *(f32*)(ped + 0x38) + 0.8f;
-                pos.pad = *(f32*)(ped + 0x3C);
+            CVectorPad diff = ped->GetPosition() - TheCamera.GetPosition();
+            if (diff.Magnitude() < 125.0f) {
+                CVectorPad pos = ped->GetPosition();
+                pos.z += 0.8f;
                 f32 screenPos[2];
                 f32 dummy1;
                 u8 dummy2[4];
                 if (FUN_0039fc48(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
-                    screenPos[0] > 64.0f && screenPos[0] < 576.0f && screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
-                    CVector start;
-                    start.x = *(f32*)(D_006F44D0 + 0x30) + *(f32*)(D_006F44D0 + 0x10) * 2.0f;
-                    start.y = *(f32*)(D_006F44D0 + 0x34) + *(f32*)(D_006F44D0 + 0x14) * 2.0f;
-                    start.z = *(f32*)(D_006F44D0 + 0x38) + *(f32*)(D_006F44D0 + 0x18) * 2.0f;
-                    u8 colPoint[0x40];
-                    void* hitEnt = NULL;
-                    if (FUN_001908c0(&start, &pos, colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0 || hitEnt == ped) {
-                        *(u64*)(ped + 0x1D0) |= 0x800000ULL;
+                    screenPos[0] > 64.0f && screenPos[0] < 576.0f &&
+                    screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
+                    CVectorPad start = TheCamera.GetForward() * 2.0f + TheCamera.GetPosition();
+                    CColPoint colPoint;
+                    CEntity* hitEnt = NULL;
+                    if (CWorld::ProcessLineOfSight(&start, &pos, &colPoint, &hitEnt,
+                                                   1, 1, 1, 1, 0, 0, 0, 0, 0) == 0 ||
+                        hitEnt == ped) {
+                        ped->bHasBeenPhotographed = true;
                     }
                 }
             }
         }
     }
-    u32* vehPool = D_00487A98;
-    for (s32 i = (s32)vehPool[2] - 1; i >= 0; i--) {
-        u8* veh = NULL;
-        if (i < (s32)vehPool[2] && (*(u8*)(vehPool[1] + i) & 0x80) == 0) {
-            veh = (u8*)vehPool[0] + i * 0x8C0;
-        }
+
+    CPool* vehPool = CPools::GetVehiclePool();
+    for (s32 i = vehPool->GetSize() - 1; i >= 0; i--) {
+        CVehicle* veh = vehPool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh != NULL) {
-            CVector diff;
-            diff.x = *(f32*)(veh + 0x30) - *(f32*)(D_006F44D0 + 0x30);
-            diff.y = *(f32*)(veh + 0x34) - *(f32*)(D_006F44D0 + 0x34);
-            diff.z = *(f32*)(veh + 0x38) - *(f32*)(D_006F44D0 + 0x38);
-            if (sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) < 125.0f) {
-                CVectorPad pos;
-                pos.x = *(f32*)(veh + 0x30);
-                pos.y = *(f32*)(veh + 0x34);
-                pos.z = *(f32*)(veh + 0x38) + 0.8f;
-                pos.pad = *(f32*)(veh + 0x3C);
+            CVectorPad diff = veh->GetPosition() - TheCamera.GetPosition();
+            if (diff.Magnitude() < 125.0f) {
+                CVectorPad pos = veh->GetPosition();
+                pos.z += 0.8f;
                 f32 screenPos[2];
                 f32 dummy1;
                 u8 dummy2[4];
                 if (FUN_0039fc48(&pos, screenPos, &dummy1, dummy2, 0) != 0 &&
-                    screenPos[0] > 64.0f && screenPos[0] < 576.0f && screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
-                    CVector start;
-                    start.x = *(f32*)(D_006F44D0 + 0x30) + *(f32*)(D_006F44D0 + 0x10) * 2.0f;
-                    start.y = *(f32*)(D_006F44D0 + 0x34) + *(f32*)(D_006F44D0 + 0x14) * 2.0f;
-                    start.z = *(f32*)(D_006F44D0 + 0x38) + *(f32*)(D_006F44D0 + 0x18) * 2.0f;
-                    u8 colPoint[0x40];
-                    void* hitEnt = NULL;
-                    if (FUN_001908c0(&start, &pos, colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0 || hitEnt == veh) {
-                        *(u64*)(veh + 0x268) |= 0x2000000ULL;
+                    screenPos[0] > 64.0f && screenPos[0] < 576.0f &&
+                    screenPos[1] > 44.8f && screenPos[1] < 403.2f) {
+                    CVectorPad start = TheCamera.GetForward() * 2.0f + TheCamera.GetPosition();
+                    CColPoint colPoint;
+                    CEntity* hitEnt = NULL;
+                    if (CWorld::ProcessLineOfSight(&start, &pos, &colPoint, &hitEnt,
+                                                   1, 1, 1, 1, 0, 0, 0, 0, 0) == 0 ||
+                        hitEnt == veh) {
+                        veh->m_nFlags268 |= 0x2000000ULL;
                     }
                 }
             }
@@ -3064,83 +3042,85 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002cac30);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-
-s32 FUN_002cb1d0(CWeapon* weap, void* ent) {
-    u8* cam = D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270;
-    s16 mode = *(s16*)(cam + 0x70);
-    if (mode != 0x22 && mode != 7 && mode != 0x2E && mode != 8 && mode != 0x2A && mode != 0x27 && mode != 0x28 && mode != 0x2D) {
+s32 CWeapon_FireM16_1stPerson(CWeapon* weap, CEntity* shooter) {
+    CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+    s16 mode = cam.Mode;
+    if (mode != CCam::MODE_M16_1STPERSON && mode != CCam::MODE_SNIPER &&
+        mode != CCam::MODE_CAMERA && mode != CCam::MODE_ROCKETLAUNCHER &&
+        mode != CCam::MODE_M16_1STPERSON_RUNABOUT && mode != CCam::MODE_SNIPER_RUNABOUT &&
+        mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT && mode != CCam::MODE_HELICANNON_1STPERSON) {
         return 0;
     }
-    u8* wInfo = FUN_00407120(weap->m_eWeaponType);
-    CVectorPad p1, p2;
-    p1.x = *(f32*)(cam + 0x20);
-    p1.y = *(f32*)(cam + 0x24);
-    p1.z = *(f32*)(cam + 0x28);
-    p1.pad = *(f32*)(cam + 0x2C);
-    f32 range = *(f32*)(wInfo + 8);
-    p2.x = p1.x + range * *(f32*)(cam + 0x10);
-    p2.y = p1.y + range * *(f32*)(cam + 0x14);
-    p2.z = p1.z + range * *(f32*)(cam + 0x18);
+    CWeaponInfo* info = GetWeaponInfoForType(weap->m_eWeaponType);
+    CVectorPad source = cam.Source;
+    CVectorPad target = source + cam.Front * info->m_fRange;
     D_004CD2D3 = 1;
     D_004CD180 = 1;
     D_004CD2D2 = 1;
-    D_004CD184 = ent;
-    u8 colPoint[0x40];
-    void* hitEnt = NULL;
-    s32 hit = FUN_002d0870(&p1, &p2, colPoint, &hitEnt, weap->m_eWeaponType, (s32)ent, 1, 1, 1, 1, 1, 0, 1, 1);
+    D_004CD184 = shooter;
+    CColPoint colPoint;
+    CEntity* hitEnt = NULL;
+    s32 hit = CWeapon_ProcessLineOfSight(&source, &target, &colPoint, &hitEnt,
+                                         weap->m_eWeaponType, shooter, 1, 1, 1, 1, 1, 0, 1, 1);
     if (hit != 0) {
-        FUN_002d0350(&hitEnt, colPoint, (CVector*)&p1, (CVector*)&p2);
+        CWeapon_CheckForShootingVehicleOccupant(&hitEnt, &colPoint, &source, &target);
     }
-    s32 waterHit = CWeapon_CheckWaterHit(weap, (CVector*)&p1, (CVector*)&p2, (CColPoint*)colPoint, hit != 0);
+    s32 waterHit = CWeapon_CheckWaterHit(weap, reinterpret_cast<CVector*>(&source),
+                                         reinterpret_cast<CVector*>(&target), &colPoint, hit != 0);
     D_004CD180 = 0;
     D_004CD2D3 = 0;
     D_004CD2D2 = 0;
     D_004CD184 = NULL;
-    f32 dx = *(f32*)(cam + 0x10);
-    f32 dy = *(f32*)(cam + 0x14);
+
+    CVector2D dir2d;
+    f32 dx = cam.Front.x;
+    f32 dy = cam.Front.y;
     f32 len2 = dx * dx + dy * dy;
-    struct { f32 x, y; } dir2d;
     if (len2 <= 0.0f) {
         dir2d.x = 1.0f;
         dir2d.y = dy;
     } else {
-        f32 inv = 1.0f / sqrtf(len2);
+        f32 inv = 1.0f / CVectorSqrt(len2);
         dir2d.x = dx * inv;
         dir2d.y = dy * inv;
     }
-    CWeapon_DoBulletImpact(weap, static_cast<CEntity*>(ent), static_cast<CEntity*>(hitEnt),
-                           &p1, &p2, reinterpret_cast<CColPoint*>(colPoint),
-                           reinterpret_cast<CVector2D*>(&dir2d), waterHit);
-    if (hitEnt != NULL && (*(u64*)((u8*)hitEnt + 0x48) & 0xE) == 8) {
-        *((u8*)hitEnt + 0x5B) = (u8)weap->m_eWeaponType;
+
+    CWeapon_DoBulletImpact(weap, shooter, hitEnt, &source, &target, &colPoint, &dir2d, waterHit);
+
+    if (hitEnt != NULL && hitEnt->IsObject()) {
+        hitEnt->m_nLastWeaponDamaged = (s8)weap->m_eWeaponType;
     }
+
     s32 waterType = (weap->m_eWeaponType == 0x22 || weap->m_eWeaponType == 0x25) ? 0x14 : 4;
     CVectorPad waterPos;
-    if (FUN_002eb720(&p1, &p2, &waterPos, waterType, 0) != 0) {
-        CVectorPad zero;
-        zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
+    if (FUN_002eb720(&source, &target, &waterPos, waterType, 0) != 0) {
+        CVectorPad zero(0.0f, 0.0f, 0.0f);
         for (u32 i = 0; i < 16; i++) {
             FUN_001e9040(0, 0, &waterPos, &zero, 0, 0, 0, 0, 0);
         }
     }
-    if (ent != FUN_0024a430()) return 1;
+
+    if (shooter != FindPlayerPed()) {
+        return 1;
+    }
+
     f32 shake = 0.0002f;
     if (weap->m_eWeaponType == 0x1D) {
         shake = 0.00015f;
-    } else if (weap->m_eWeaponType == 0x1C || weap->m_eWeaponType == 0x22 || weap->m_eWeaponType == 0x25) {
+    } else if (weap->m_eWeaponType == 0x1C ||
+               weap->m_eWeaponType == 0x22 || weap->m_eWeaponType == 0x25) {
         shake = 0.0003f;
     }
-    u8* pl = (u8*)FUN_0024a430();
-    if ((*(u64*)(pl + 0x1C8) & 0x200000000000ULL) != 0 || *(void**)(pl + 0x858) != NULL) {
+    if (FindPlayerPed()->bIsDucking || FindPlayerPed()->m_attachedTo != NULL) {
         shake *= 0.3f;
     }
-    *(f32*)(cam + 0xEC) += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
-    *(f32*)(cam + 0xE8) += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
-    f32 rate = (20.0f - (f32)*(s32*)(wInfo + 0xC)) * 0.0125f;
+    cam.Beta += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
+    cam.Alpha += (f32)(s32)((FUN_00408058() & 0x7F) - 0x40) * shake;
+    f32 rate = (20.0f - (f32)info->m_nFiringRate) * 0.0125f;
     if (rate < 0.0f) rate = 0.0f;
     if (rate > 1.0f) rate = 1.0f;
     u32 freq = (u32)(s32)(rate * 80.0f + 130.0f) & 0xFF;
-    FUN_00283908(FUN_002852a8(0), (s16)(s32)((D_004CD110 * 20000.0f) / (f32)freq), freq);
+    CPad::GetPad(0)->StartShake((s16)(s32)((D_004CD110 * 20000.0f) / (f32)freq), freq);
     return 1;
 }
 #else
