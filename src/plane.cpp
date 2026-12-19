@@ -7,6 +7,7 @@
 #include "CPad.h"
 #include "CPed.h"
 #include "CCutsceneMgr.h"
+#include "General.h"
 
 extern f32 D_004CD110;
 extern s32 D_004CD10C;
@@ -72,6 +73,8 @@ extern "C" {
     void FUN_003f3718(void* veh, s32 on);
     void* FUN_0024a430(void);
     void* FUN_0024a2d0(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
     s32 FUN_00136c10(f32, void*, u16, void*, void*, void*, s32);
     s32 FUN_003e7fc0(void* self, void* damager, s32 weapon, void* buf);
     void FUN_00136868(f32, void*, void*);
@@ -129,6 +132,7 @@ extern "C" {
     void FUN_0035aeb8(u16* p, void* veh);
     void FUN_001344d0(void* self, s32 inChrg);
     void* FUN_002bd148(s32 size);
+    void* AllocMemory(s32 size) __asm__("FUN_002bd148");
     s32 FUN_0030c984(f32);
     void FUN_003e6910(void* self);
     f32 FUN_004080b8(void);
@@ -136,7 +140,7 @@ extern "C" {
     f32 FUN_0044a648(f32, f32);
     void FUN_003ea6c8(f32, f32, f32, f32, void*, s32);
     f32 FUN_003f3410(void* self);
-    void FUN_003f9d50(s32, s32);
+    void SetPlaneDefaultVector(s32 enabled, s32 key) __asm__("FUN_003f9d50");
     s32 FUN_002852c0(void* pad);
     s32 FUN_00285460(void* pad);
     u32 FUN_00285ab0(void* pad);
@@ -159,20 +163,22 @@ extern "C" {
     void FUN_0038a118(void* veh, s32 type);
     s32 CountFlyingVehicles(void) __asm__("FUN_003f8c40");
     bool IsCameraInPlaneNoSpawnZone(void) __asm__("FUN_003f8ce0");
-    bool FUN_003f8eb8(void);
+    bool IsCameraInAirfieldZone(void) __asm__("FUN_003f8eb8");
     void FindPlaneSpawnPosition(CVectorPad* outPos, CVectorPad* outTarget, f32* outHeading, f32* outZOffset, s32 bBig) __asm__("FUN_003f88b8");
-    s32 FUN_003cba78(s32 model);
-    void FUN_003cb900(s32 model, s32 flags, const char* name);
-    void FUN_003cbeb8(s32 model);
-    void FUN_003cbee0(s32 model);
-    void* FUN_003e68e0(s32 size);
-    CVehicle* FUN_002e62e8(void* mem, s32 id, u8 createdBy);
+    s32 IsModelLoaded(s32 model) __asm__("FUN_003cba78");
+    void RequestModel(s32 model, s32 flags, const char* name) __asm__("FUN_003cb900");
+    void SetModelIsDeletable(s32 model) __asm__("FUN_003cbeb8");
+    void SetModelTxdIsDeletable(s32 model) __asm__("FUN_003cbee0");
+    void* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
+    CVehicle* ConstructEmpireAircraft(void* mem, s32 id, u8 createdBy) __asm__("FUN_002e62e8");
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
-    void FUN_003f2918(f32 ang, f32* m);
-    void FUN_0043b580(void* veh);
-    void FUN_0018f8f8(void* ent);
-    void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
-    void FUN_00472cf8(void);
+    void SetVehicleMatrixHeading(f32 angle, CMatrix* mat) __asm__("FUN_003f2918");
+    f32 GameCos(f32 angle) __asm__("FUN_0044a0e0");
+    f32 GameSin(f32 angle) __asm__("FUN_0044a2d0");
+    void InitialiseAutoPilotPath(CVehicle* veh) __asm__("FUN_0043b580");
+    void AddEntityToWorld(CEntity* ent) __asm__("FUN_0018f8f8");
+    void SetFrictionMoveSpeed(CPhysical* phys, f32 x, f32 y, f32 z) __asm__("FUN_00356288");
+    void InitialiseCutsceneMgr(void) __asm__("FUN_00472cf8");
     s32 FUN_003e6938(void* veh);
 }
 
@@ -1575,29 +1581,29 @@ void CPlane::UpdatePlanes(void) {
             return;
         }
         if (D_0048F820 == NULL) {
-            FUN_00472cf8();
+            InitialiseCutsceneMgr();
         }
         if (D_0048F820->m_bLoaded != 0) {
             D_0048A22C = CTimer::GetTimeInMilliseconds();
             return;
         }
 
-        CPed* playerPed = (CPed*)FUN_0024a430();
+        CPed* playerPed = FindPlayerPed();
         if (playerPed->m_nWantedLevel > 3 &&
-            FUN_0024a2d0() != NULL &&
-            (((CVehicle*)FUN_0024a2d0())->m_vehType == 5 || ((CVehicle*)FUN_0024a2d0())->m_vehType == 4) &&
-            ((CVehicle*)FUN_0024a2d0())->m_nModelIndex != -0x3CF &&
-            ((CVehicle*)FUN_0024a2d0())->m_nModelIndex != -0x3D1 &&
+            FindPlayerVehicle() != NULL &&
+            (FindPlayerVehicle()->m_vehType == 5 || FindPlayerVehicle()->m_vehType == 4) &&
+            FindPlayerVehicle()->m_nModelIndex != -0x3CF &&
+            FindPlayerVehicle()->m_nModelIndex != -0x3D1 &&
             D_0048A22C + 60000 < CTimer::GetTimeInMilliseconds()) {
             s32 policeChopperCount = 0;
             CPool* pool = CPools::GetVehiclePool();
             for (s32 i = pool->GetSize() - 1; i != -1; i--) {
-                CVehicle* veh = (CVehicle*)pool->GetSlotRaw(i, 0x8C0);
+                CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
                 if (veh != NULL && veh->AutoPilot.m_nCarMission == 0x21) {
                     policeChopperCount++;
                 }
             }
-            if (policeChopperCount < 1 || (policeChopperCount < 2 && ((CPed*)FUN_0024a430())->m_nWantedLevel > 4)) {
+            if (policeChopperCount < 1 || (policeChopperCount < 2 && FindPlayerPed()->m_nWantedLevel > 4)) {
                 D_004CD664 = -0x3D7;
                 D_0048A228 = 1;
             }
@@ -1607,10 +1613,10 @@ void CPlane::UpdatePlanes(void) {
             return;
         }
 
-        if (FUN_0024a2d0() == NULL ||
-            (FUN_003e6938(FUN_0024a2d0()) != 3 && FUN_003e6938(FUN_0024a2d0()) != 5)) {
+        if (FindPlayerVehicle() == NULL ||
+            (FindPlayerVehicle()->GetVehicleAppearance() != 3 && FindPlayerVehicle()->GetVehicleAppearance() != 5)) {
             if (D_0048A22C + 120000 < CTimer::GetTimeInMilliseconds()) {
-                switch (FUN_00408058() & 7) {
+                switch (CGeneral::GetRandomNumber() & 7) {
                 case 0:
                 case 1:
                 case 2:
@@ -1638,16 +1644,16 @@ void CPlane::UpdatePlanes(void) {
         if (D_0048A228 != 0 || CTimer::GetTimeInMilliseconds() <= D_0048A22C + 200000) {
             return;
         }
-        if (FUN_003f8eb8()) {
+        if (IsCameraInAirfieldZone()) {
             return;
         }
-        if (FUN_0024a2d0() != NULL) {
-            if (FUN_003e6938(FUN_0024a2d0()) == 3 || FUN_003e6938(FUN_0024a2d0()) == 5) {
+        if (FindPlayerVehicle() != NULL) {
+            if (FindPlayerVehicle()->GetVehicleAppearance() == 3 || FindPlayerVehicle()->GetVehicleAppearance() == 5) {
                 return;
             }
         }
 
-        u32 r = FUN_00408058() & 1;
+        u32 r = CGeneral::GetRandomNumber() & 1;
         if (r == 0) {
             D_004CD664 = -0x3CF;
         } else if (r == 1) {
@@ -1655,28 +1661,29 @@ void CPlane::UpdatePlanes(void) {
         }
         D_0048A228 = 1;
     } else if (D_0048A228 == 1) {
-        if (FUN_003cba78(D_004CD664) == 0) {
-            FUN_003cb900(D_004CD664, 4, D_004C2B78);
+        if (IsModelLoaded(D_004CD664) == 0) {
+            RequestModel(D_004CD664, 4, D_004C2B78);
             return;
         }
         if (D_004CD664 == 0x105) {
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, 0);
-            CVehicle* veh = FUN_002e62e8(FUN_003e68e0(0x8C0), D_004CD664, 1);
-            FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
-            FUN_003f2918(heading, (f32*)veh);
-            FUN_0043b580(veh);
-            *(f32*)((u8*)veh + 0x700) = 0.22f;
+            CVehicle* veh = ConstructEmpireAircraft(AllocateVehicleSlot(0x8C0), D_004CD664, 1);
+            veh->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
+            SetVehicleMatrixHeading(heading, &veh->m_matrix);
+            InitialiseAutoPilotPath(veh);
+            static_cast<CAutomobile*>(veh)->m_aWheelSkidUnk[1] = 0.22f;
             veh->m_nEntityStatus = 3;
-            FUN_0018f8f8(veh);
+            AddEntityToWorld(veh);
             veh->AutoPilot.m_nCarMission = 0x20;
-            ((CPlane*)veh)->m_fUnk84C = heading;
-            ((CPlane*)veh)->m_fUnk840 = zOffset;
-            ((CPlane*)veh)->m_fUnk848 = zOffset;
-            f32 sx = FUN_0044a0e0(heading) * 0.6666667f;
-            f32 sy = FUN_0044a2d0(heading) * 0.6666667f;
-            FUN_00356288(sx, sy, 0.0f, veh);
+            CPlane* plane = static_cast<CPlane*>(veh);
+            plane->m_fUnk84C = heading;
+            plane->m_fUnk840 = zOffset;
+            plane->m_fUnk848 = zOffset;
+            f32 sx = GameCos(heading) * 0.6666667f;
+            f32 sy = GameSin(heading) * 0.6666667f;
+            SetFrictionMoveSpeed(veh, sx, sy, 0.0f);
             veh->m_nFlags268 |= 0x100000;
             veh->m_nUnk26E = 0xF0;
             veh->AutoPilot.m_nCruiseSpeed = 0x32;
@@ -1685,27 +1692,27 @@ void CPlane::UpdatePlanes(void) {
             } else {
                 veh->m_nFlags260 &= ~(1ULL << 44);
             }
-            FUN_00408058();
+            CGeneral::GetRandomNumber();
         } else {
             s32 bBig = (D_004CD664 == -0x3CF || D_004CD664 == -0x3D1) ? 1 : 0;
             CVectorPad spawnPos, targetPos;
             f32 heading, zOffset;
             FindPlaneSpawnPosition(&spawnPos, &targetPos, &heading, &zOffset, bBig);
-            CPlane* plane = ((CPlane*)FUN_003e68e0(0x8B0))->Construct(D_004CD664, 1);
-            FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, plane);
+            CPlane* plane = static_cast<CPlane*>(AllocateVehicleSlot(0x8B0))->Construct(D_004CD664, 1);
+            plane->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
             plane->m_fUnk83C = heading;
-            FUN_003f2918(heading, (f32*)plane);
-            FUN_0043b580(plane);
+            SetVehicleMatrixHeading(heading, &plane->m_matrix);
+            InitialiseAutoPilotPath(plane);
             plane->m_nEntityStatus = 3;
-            FUN_0018f8f8(plane);
+            AddEntityToWorld(plane);
             plane->AutoPilot.m_nCarMission = 0x23;
             plane->m_fUnk84C = heading;
             plane->m_fUnk850 = heading;
             plane->m_fUnk840 = zOffset;
             plane->m_fUnk848 = zOffset;
-            f32 sx = FUN_0044a0e0(heading) * 0.6666667f;
-            f32 sy = FUN_0044a2d0(heading) * 0.6666667f;
-            FUN_00356288(sx, sy, 0.0f, plane);
+            f32 sx = GameCos(heading) * 0.6666667f;
+            f32 sy = GameSin(heading) * 0.6666667f;
+            SetFrictionMoveSpeed(plane, sx, sy, 0.0f);
             plane->m_nFlags268 |= 0x100000;
             if (bBig == 0 && D_004CD664 != -0x3D7) {
                 plane->m_nUnk26E = 0x96;
@@ -1725,8 +1732,8 @@ void CPlane::UpdatePlanes(void) {
             } else {
                 plane->m_nFlags260 &= ~(1ULL << 44);
             }
-            FUN_003cbeb8(D_004CD664);
-            FUN_003cbee0(D_004CD664);
+            SetModelIsDeletable(D_004CD664);
+            SetModelTxdIsDeletable(D_004CD664);
         }
         D_0048A228 = 0;
         D_0048A22C = CTimer::GetTimeInMilliseconds();
@@ -1849,8 +1856,8 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9c68);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_003f9d50(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+extern "C" void SetPlaneDefaultVector(s32 enabled, s32 key) {
+    if (key == 0xFFFF && enabled != 0) {
         D_00711F60.z = 0.0f;
         D_00711F60.x = 0.0f;
         D_00711F60.y = 0.45f;
@@ -1862,8 +1869,9 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d50);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_003f9d90(void) {
-    FUN_003f9d50(1, 0xFFFF);
+extern "C" void InitPlaneDefaultVector(void) __asm__("FUN_003f9d90");
+extern "C" void InitPlaneDefaultVector(void) {
+    SetPlaneDefaultVector(1, 0xFFFF);
 }
 #else
 __asm__(".balign 8\n");
@@ -1871,9 +1879,10 @@ INCLUDE_ASM("asm/nonmatchings/plane", FUN_003f9d90);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" CPlaneLinkListOwner* FUN_003f9db0(void) {
+extern "C" CPlaneLinkListOwner* GetPlaneLinkList(void) __asm__("FUN_003f9db0");
+extern "C" CPlaneLinkListOwner* GetPlaneLinkList(void) {
     if (D_0048A298 == NULL) {
-        CPlaneLinkListOwner* owner = (CPlaneLinkListOwner*)FUN_002bd148(sizeof(CPlaneLinkListOwner));
+        CPlaneLinkListOwner* owner = static_cast<CPlaneLinkListOwner*>(AllocMemory(sizeof(CPlaneLinkListOwner)));
         D_0048A298 = owner;
         owner->m_list.m_pTail = NULL;
         owner->m_list.m_pHead = NULL;
