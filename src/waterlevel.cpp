@@ -6,7 +6,12 @@
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CBoat.h"
+#include "CCamera.h"
 #include "CTimer.h"
+#include "CTimeCycle.h"
+#include "CRubbish.h"
+#include "RwTexture.h"
+#include "General.h"
 
 struct cBuoyancy {
     f32 m_fVolumeUnderWater; // 0x00
@@ -31,25 +36,24 @@ struct cBuoyancy {
     s32 m_isBoat;            // 0xE0
 };
 
-struct COneSheet {
-    CVector m_basePos;       // 0x00..0x0B
-    CVector m_animatedPos;   // 0x0C..0x17
-    f32 m_targetZ;           // 0x18
-    u8 m_state;              // 0x1C
-    u8 m_animationType;      // 0x1D
-    u8 pad1E[2];             // 0x1E..0x1F
-    u32 m_moveStart;         // 0x20
-    u32 m_moveDuration;      // 0x24
-    f32 m_animHeight;        // 0x28
-    f32 m_xDist;             // 0x2C
-    f32 m_yDist;             // 0x30
-    f32 m_angle;             // 0x34
-    u8 m_isVisible;          // 0x38
-    u8 m_targetIsVisible;    // 0x39
-    u8 pad3A[6];             // 0x3A..0x3F
-    COneSheet* m_next;       // 0x40
-    COneSheet* m_prev;       // 0x44
-};
+extern "C" {
+    extern COneSheet aRubbishSheets[] __asm__("D_00746D00");
+    extern COneSheet EndEmptyList __asm__("D_00747600");
+    extern COneSheet StartEmptyList __asm__("D_00747648");
+    extern COneSheet StartStaticsList __asm__("D_00747690");
+    extern COneSheet EndStaticsList __asm__("D_007476D8");
+    extern COneSheet StartMoversList __asm__("D_00747720");
+    extern COneSheet EndMoversList __asm__("D_00747768");
+    extern f32 aRubbishAnimations[3][34] __asm__("D_00488C70");
+    extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
+    extern s16 TempBufferRenderIndexList[] __asm__("D_0070C650");
+    extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+    extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
+    extern RwTexture* gpRubbishTexture[] __asm__("D_006F4010");
+    extern s16 RubbishIndexList[] __asm__("D_006F4020");
+    extern s32 bRubbishInvisible __asm__("D_004CD5B0");
+    extern s32 RubbishVisibility __asm__("D_004CD5B4");
+}
 
 extern "C" {
     extern u8 D_006F3DB8[];
@@ -678,79 +682,96 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel", FUN_0036ae10);
 INCLUDE_ASM("asm/nonmatchings/waterlevel", func_0036AFC8);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0036afd0(void) {
-    u8* freeNode = D_00747688;
-    if (D_004CD5B0 == 0) {
-        s32 a = D_004CD5B4 + 5;
-        D_004CD5B4 = (a < 0x100) ? a : 0xFF;
+void CRubbish::Update(void) {
+    COneSheet* sheet = StartEmptyList.m_next;
+
+    if (!bRubbishInvisible) {
+        s32 nextVisibility = RubbishVisibility + 5;
+        RubbishVisibility = (nextVisibility > 255) ? 255 : nextVisibility;
     } else {
-        D_004CD5B4 -= 5;
-        if (D_004CD5B4 < 0) D_004CD5B4 = 0;
+        RubbishVisibility -= 5;
+        if (RubbishVisibility < 0) {
+            RubbishVisibility = 0;
+        }
     }
-    if (D_004CD5B4 == 0) {
+    if (RubbishVisibility == 0) {
         return;
     }
-    if (freeNode != D_00747600) {
-        f32 dist = (f32)(u8)FUN_00408058() * 0.003921569f + 23.0f;
-        s16 r = (s16)FUN_00408058();
-        f32 ang;
-        if ((r & 1) == 0) {
-            ang = D_006F4CB8 + (f32)(s32)((r & 0xFF) - 0x80) * 0.00625f;
+
+    if (sheet != &EndEmptyList) {
+        f32 spawnDist =
+            (f32)(u8)CGeneral::GetRandomNumber() * 0.003921569f + 23.0f;
+        s16 randomAngle = (s16)CGeneral::GetRandomNumber();
+        f32 spawnAngle;
+        if ((randomAngle & 1) == 0) {
+            spawnAngle = TheCamera.Orientation +
+                         (f32)(s32)((randomAngle & 0xFF) - 0x80) * 0.00625f;
         } else {
-            ang = (f32)(u8)FUN_00408058() * 0.02453125f;
+            spawnAngle =
+                (f32)(u8)CGeneral::GetRandomNumber() * 0.02453125f;
         }
-        f32* pf = (f32*)freeNode;
-        pf[0] = D_006F4500 + dist * FUN_0044a2d0(ang);
-        pf[1] = D_006F4504 + dist * FUN_0044a0e0(ang);
-        s32 found = 0;
-        pf[2] = FUN_001967f8(pf[0], pf[1], D_006F4508, &found) + 0.1f;
-        if (found != 0) {
+
+        const CVectorPad& camPos = TheCamera.GetPosition();
+        sheet->m_basePos.x = camPos.x + spawnDist * FUN_0044a2d0(spawnAngle);
+        sheet->m_basePos.y = camPos.y + spawnDist * FUN_0044a0e0(spawnAngle);
+        s32 foundGround = 0;
+        sheet->m_basePos.z =
+            FUN_001967f8(sheet->m_basePos.x, sheet->m_basePos.y, camPos.z,
+                         &foundGround) +
+            0.1f;
+        if (foundGround != 0) {
             CVectorPad pos;
-            pos.x = pf[0];
-            pos.y = pf[1];
-            pos.z = pf[2];
-            *(u8*)(freeNode + 0x1C) = 1;
-            pf[13] = (f32)(u8)FUN_00408058() * 0.02453125f;
-            if ((FUN_0040cff0(&pos, NULL) & 8) == 0) {
-                *(s32*)(freeNode + 0x38) = 1;
-            } else {
-                *(s32*)(freeNode + 0x38) = 0;
-            }
-            FUN_0036c0e0(freeNode);
-            FUN_0036c0c0(freeNode, D_00747690);
+            pos.x = sheet->m_basePos.x;
+            pos.y = sheet->m_basePos.y;
+            pos.z = sheet->m_basePos.z;
+            sheet->m_state = 1;
+            sheet->m_angle =
+                (f32)(u8)CGeneral::GetRandomNumber() * 0.02453125f;
+            sheet->m_isVisible =
+                (FUN_0040cff0(&pos, NULL) & 8) == 0 ? 1 : 0;
+            sheet->RemoveFromList();
+            sheet->AddToList(&StartStaticsList);
         }
     }
-    u8* node = D_00747760;
-    while (node != D_00747768) {
-        u8* next = *(u8**)(node + 0x40);
-        f32* pf = (f32*)node;
-        u32 duration = *(u32*)(node + 0x24);
-        u32 elapsed = D_004CD104 - *(s32*)(node + 0x20);
+
+    COneSheet* node = StartMoversList.m_next;
+    while (node != &EndMoversList) {
+        COneSheet* next = node->m_next;
+        u32 elapsed = CTimer::m_snTimeInMilliseconds - node->m_moveStart;
+        u32 duration = node->m_moveDuration;
         if (elapsed < duration) {
-            s16 idx = (s16)((s32)(elapsed * 16) / (s32)duration);
-            f32 frac = (f32)(s32)(elapsed - idx * (duration >> 4)) / (f32)(s32)(duration >> 4);
-            u8 type = *(u8*)(node + 0x1D);
-            f32 xyCurve = D_00488C70[idx + type * 0x22] * (1.0f - frac) + D_00488C70[idx + 1 + type * 0x22] * frac;
-            pf[4] = pf[1] + pf[12] * xyCurve;
-            pf[3] = pf[0] + pf[11] * xyCurve;
+            s16 step = (s16)((elapsed * 16) / duration);
+            u32 stepTime = duration >> 4;
+            f32 frac = (f32)(s32)(elapsed - step * stepTime) / (f32)(s32)stepTime;
+            u8 type = node->m_animationType;
+            f32 xyCurve =
+                aRubbishAnimations[type][step] * (1.0f - frac) +
+                aRubbishAnimations[type][step + 1] * frac;
+            node->m_animatedPos.x = node->m_basePos.x + node->m_xDist * xyCurve;
+            node->m_animatedPos.y = node->m_basePos.y + node->m_yDist * xyCurve;
             f32 t = (f32)elapsed / (f32)duration;
-            f32 zCurve = D_00488CB4[idx + type * 0x22] * (1.0f - frac) + D_00488CB4[idx + 1 + type * 0x22] * frac;
-            pf[5] = (1.0f - t) * pf[2] + t * pf[6] + zCurve * pf[10];
-            pf[13] += D_004CD110 * 0.04f;
-            if (pf[13] > 6.28f) {
-                pf[13] -= 6.28f;
+            f32 zCurve =
+                aRubbishAnimations[type][step + 17] * (1.0f - frac) +
+                aRubbishAnimations[type][step + 18] * frac;
+            node->m_animatedPos.z = (1.0f - t) * node->m_basePos.z +
+                                    t * node->m_targetZ +
+                                    zCurve * node->m_animHeight;
+            node->m_angle += CTimer::ms_fTimeStep * 0.04f;
+            if (node->m_angle > 6.28f) {
+                node->m_angle -= 6.28f;
             }
         } else {
-            pf[2] = pf[6];
-            pf[0] += pf[11];
-            pf[1] += pf[12];
-            *(u8*)(node + 0x1C) = 1;
-            *(u32*)(node + 0x38) = *(u32*)(node + 0x3C);
-            FUN_0036c0e0(node);
-            FUN_0036c0c0(node, D_00747690);
+            node->m_basePos.x += node->m_xDist;
+            node->m_basePos.y += node->m_yDist;
+            node->m_basePos.z = node->m_targetZ;
+            node->m_state = 1;
+            node->m_isVisible = node->m_targetIsVisible;
+            node->RemoveFromList();
+            node->AddToList(&StartStaticsList);
         }
         node = next;
     }
+
     u32 mask = 0x1F;
     if (D_004CD2A4 >= 0.1f) {
         mask = 7;
@@ -758,140 +779,219 @@ extern "C" void FUN_0036afd0(void) {
             mask = (D_004CD2A4 < 0.7f) ? 1 : 0;
         }
     }
-    if ((D_004CD124 & mask) == 0) {
-        u32 slot = FUN_00408058() & 0x1F;
-        u8* c = D_00746D00 + slot * 0x48;
-        if (*(u8*)(c + 0x1C) == 1) {
-            *(s32*)(c + 0x20) = D_004CD104;
-            *(s32*)(c + 0x24) = FUN_0030c984(D_004CD2A4 * 1500.0f + 1000.0f);
-            *(f32*)(c + 0x28) = 0.2f;
+    if ((CTimer::m_FrameCounter & mask) == 0) {
+        u32 slot = CGeneral::GetRandomNumber() & 0x1F;
+        COneSheet* target = &aRubbishSheets[slot];
+        if (target->m_state == 1) {
+            target->m_moveStart = CTimer::m_snTimeInMilliseconds;
+            target->m_moveDuration =
+                (u32)FUN_0030c984(D_004CD2A4 * 1500.0f + 1000.0f);
+            target->m_animHeight = 0.2f;
             f32 dist = D_004CD2A4 * 3.0f;
-            *(f32*)(c + 0x2C) = dist;
-            *(f32*)(c + 0x30) = dist;
-            s32 found = 0;
-            f32 destZ = FUN_001967f8(*(f32*)c + dist, *(f32*)(c + 4) + dist, *(f32*)(c + 8) + 3.0f, &found) + 0.1f;
-            *(f32*)(c + 0x18) = destZ;
+            target->m_xDist = dist;
+            target->m_yDist = dist;
+            s32 foundGround = 0;
+            target->m_targetZ =
+                FUN_001967f8(target->m_basePos.x + dist,
+                             target->m_basePos.y + dist,
+                             target->m_basePos.z + 3.0f, &foundGround) +
+                0.1f;
             CVectorPad pos;
-            pos.x = *(f32*)c + *(f32*)(c + 0x2C);
-            pos.y = *(f32*)(c + 4) + *(f32*)(c + 0x30);
-            pos.z = destZ;
-            *(s32*)(c + 0x3C) = ((FUN_0040cff0(&pos, NULL) & 8) == 0) ? 1 : 0;
-            if (found != 0) {
-                *(u8*)(c + 0x1D) = 1;
-                *(u8*)(c + 0x1C) = 2;
-                FUN_0036c0e0(c);
-                FUN_0036c0c0(c, D_00747720);
+            pos.x = target->m_basePos.x + target->m_xDist;
+            pos.y = target->m_basePos.y + target->m_yDist;
+            pos.z = target->m_targetZ;
+            target->m_targetIsVisible =
+                (FUN_0040cff0(&pos, NULL) & 8) == 0 ? 1 : 0;
+            if (foundGround != 0) {
+                target->m_animationType = 1;
+                target->m_state = 2;
+                target->RemoveFromList();
+                target->AddToList(&StartMoversList);
             }
         }
     }
-    u32 start = (D_004CD124 & 0xF) * 2;
-    for (s16 i = (s16)start; i < (s16)(start + 2); i++) {
-        u8* c = D_00746D00 + i * 0x48;
-        if (*(u8*)(c + 0x1C) == 1) {
-            f32 dx = *(f32*)c - D_006F4500;
-            f32 dy = *(f32*)(c + 4) - D_006F4504;
+
+    u32 start = (CTimer::m_FrameCounter & 0xF) * 2;
+    for (s32 i = start; i < (s32)(start + 2); i++) {
+        COneSheet* farSheet = &aRubbishSheets[i];
+        if (farSheet->m_state == 1) {
+            const CVectorPad& camPos = TheCamera.GetPosition();
+            f32 dx = farSheet->m_basePos.x - camPos.x;
+            f32 dy = farSheet->m_basePos.y - camPos.y;
             if (dx * dx + dy * dy > 576.0f) {
-                *(u8*)(c + 0x1C) = 0;
-                FUN_0036c0e0(c);
-                FUN_0036c0c0(c, D_00747648);
+                farSheet->m_state = 0;
+                farSheet->RemoveFromList();
+                farSheet->AddToList(&StartEmptyList);
             }
         }
     }
 }
 
-extern "C" void FUN_0036b7e0(void) {
-    f32 r = (f32)(s32)(*(f32*)(D_00486838 + 0x3280) * 255.0f);
-    f32 g = (f32)(s32)(*(f32*)(D_00486838 + 0x3284) * 255.0f);
-    f32 b = (f32)(s32)(*(f32*)(D_00486838 + 0x3288) * 255.0f);
-    if (r > 255.0f) r = 255.0f;
-    if (g > 255.0f) g = 255.0f;
-    if (b > 255.0f) b = 255.0f;
-    if (D_004CD5B4 != 0 && *(f32*)(D_00486838 + 0x3378) <= 0.0f) {
+void CRubbish::Render(void) {
+    f32 r = (f32)(s32)(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
+    f32 g = (f32)(s32)(gTimeCycle->m_fCurrentAmbientGreen * 255.0f);
+    f32 b = (f32)(s32)(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
+    if (r > 255.0f) {
+        r = 255.0f;
+    }
+    if (g > 255.0f) {
+        g = 255.0f;
+    }
+    if (b > 255.0f) {
+        b = 255.0f;
+    }
+
+    if (RubbishVisibility != 0 && gTimeCycle->m_fExtraColourInter <= 0.0f) {
         FUN_00175198(6, 0);
         FUN_00175198(10, 1);
         FUN_00175198(11, 1);
+
         u8 cr = (r >= 0.0f) ? (u8)(s32)r : 0;
         u8 cg = (g >= 0.0f) ? (u8)(s32)g : 0;
         u8 cb = (b >= 0.0f) ? (u8)(s32)b : 0;
+
         for (s16 pass = 0; pass < 4; pass++) {
             if (pass < 3) {
-                FUN_00175198(1, *(s32*)D_006F4010[pass]);
+                FUN_00175198(1, (s32)(u32)gpRubbishTexture[pass]->raster);
             }
-            D_0070CE50 = 0;
-            D_0070CE54 = 0;
+            TempBufferIndicesStored = 0;
+            TempBufferVerticesStored = 0;
+
             for (s16 i = pass * 8; i < (pass + 1) * 8; i++) {
-                u8* c = D_00746D00 + i * 0x48;
-                u8 state = *(u8*)(c + 0x1C);
-                if (state == 0) continue;
+                COneSheet* sheet = &aRubbishSheets[i];
+                u8 state = sheet->m_state;
+                if (state == 0) {
+                    continue;
+                }
+
                 u32 alpha = 100;
-                f32 x, y, z;
+                f32 x;
+                f32 y;
+                f32 z;
                 if (state == 1) {
-                    x = *(f32*)c;
-                    y = *(f32*)(c + 4);
-                    z = *(f32*)(c + 8);
-                    if (*(s32*)(c + 0x38) == 0) alpha = 0;
+                    x = sheet->m_basePos.x;
+                    y = sheet->m_basePos.y;
+                    z = sheet->m_basePos.z;
+                    if (sheet->m_isVisible == 0) {
+                        alpha = 0;
+                    }
                 } else {
-                    x = *(f32*)(c + 0xC);
-                    y = *(f32*)(c + 0x10);
-                    z = *(f32*)(c + 0x14);
-                    if (*(s32*)(c + 0x38) == 0 || *(s32*)(c + 0x3C) == 0) {
-                        f32 t = (f32)(u32)(D_004CD104 - *(s32*)(c + 0x20)) / (f32)*(u32*)(c + 0x24);
-                        f32 a = 0.0f;
-                        if (*(s32*)(c + 0x38) != 0) a = 1.0f - t;
-                        if (*(s32*)(c + 0x3C) != 0) a += t;
-                        alpha = FUN_0030c984(a * 100.0f);
+                    x = sheet->m_animatedPos.x;
+                    y = sheet->m_animatedPos.y;
+                    z = sheet->m_animatedPos.z;
+                    if (sheet->m_isVisible == 0 ||
+                        sheet->m_targetIsVisible == 0) {
+                        f32 t =
+                            (f32)(CTimer::m_snTimeInMilliseconds -
+                                  sheet->m_moveStart) /
+                            (f32)sheet->m_moveDuration;
+                        f32 visibility = 0.0f;
+                        if (sheet->m_isVisible != 0) {
+                            visibility = 1.0f - t;
+                        }
+                        if (sheet->m_targetIsVisible != 0) {
+                            visibility += t;
+                        }
+                        alpha = FUN_0030c984(visibility * 100.0f);
                     }
                 }
-                f32 dist = __builtin_sqrtf((x - D_006F4500) * (x - D_006F4500) + (y - D_006F4504) * (y - D_006F4504));
+
+                const CVectorPad& camPos = TheCamera.GetPosition();
+                f32 dx = x - camPos.x;
+                f32 dy = y - camPos.y;
+                f32 dist = CVectorSqrt(dx * dx + dy * dy);
                 if (dist < 2.0f) {
                     z -= (2.0f - dist) * 0.0495f;
                 }
                 if (dist < 23.0f) {
                     if (dist >= 20.0f) {
                         f32 fa = (f32)alpha;
-                        alpha = FUN_0030c984(fa - fa * (dist - 20.0f) * 0.33333334f);
+                        alpha = FUN_0030c984(
+                            fa - fa * (dist - 20.0f) * 0.33333334f);
                     }
-                    u8 ca = (u8)((s32)(alpha * D_004CD5B4) >> 8);
-                    f32 sz = (pass == 0) ? 0.4f : (pass == 1 ? 0.8f : 0.3f);
-                    f32 rot = *(f32*)(c + 0x34);
-                    f32 ux = FUN_0044a2d0(rot) * sz;
-                    f32 uy = FUN_0044a0e0(rot) * sz;
-                    f32 vx = FUN_0044a0e0(rot) * sz;
-                    f32 vy = FUN_0044a2d0(rot) * -sz;
+                    u8 ca = (u8)(((u32)alpha * (u32)RubbishVisibility) >> 8);
 
-                    struct Vtx { f32 x, y, z; u8 r, g, b, a; f32 u, v; };
-                    Vtx* v = (Vtx*)D_00709650 + D_0070CE54;
-                    v[0].x = x + ux + vx; v[0].y = y + uy + vy; v[0].z = z;
-                    v[1].x = x + ux - vx; v[1].y = y + uy - vy; v[1].z = z;
-                    v[2].x = x - ux + vx; v[2].y = y - uy + vy; v[2].z = z;
-                    v[3].x = x - ux - vx; v[3].y = y - uy - vy; v[3].z = z;
-                    for (int k = 0; k < 4; k++) {
-                        v[k].r = cr; v[k].g = cg; v[k].b = cb; v[k].a = ca;
+                    f32 rot = sheet->m_angle;
+                    f32 ux;
+                    f32 uy;
+                    f32 vx;
+                    f32 vy;
+                    if (pass == 0) {
+                        ux = FUN_0044a2d0(rot) * 0.4f;
+                        uy = FUN_0044a0e0(rot) * 0.4f;
+                        vx = FUN_0044a0e0(rot) * 0.4f;
+                        vy = FUN_0044a2d0(rot) * -0.4f;
+                    } else if (pass == 1) {
+                        ux = FUN_0044a2d0(rot) * 0.8f;
+                        uy = FUN_0044a0e0(rot) * 0.8f;
+                        vx = FUN_0044a0e0(rot) * 0.8f;
+                        vy = FUN_0044a2d0(rot) * -0.8f;
+                    } else {
+                        ux = FUN_0044a2d0(rot) * 0.3f;
+                        uy = FUN_0044a0e0(rot) * 0.3f;
+                        vx = FUN_0044a0e0(rot) * 0.3f;
+                        vy = FUN_0044a2d0(rot) * -0.3f;
+                    }
+
+                    RwIm3DVertexStub* v =
+                        &TempBufferRenderVertices[TempBufferVerticesStored];
+                    v[0].x = x + ux + vx;
+                    v[0].y = y + uy + vy;
+                    v[0].z = z;
+                    v[1].x = x + ux - vx;
+                    v[1].y = y + uy - vy;
+                    v[1].z = z;
+                    v[2].x = x - ux + vx;
+                    v[2].y = y - uy + vy;
+                    v[2].z = z;
+                    v[3].x = x - ux - vx;
+                    v[3].y = y - uy - vy;
+                    v[3].z = z;
+                    for (s32 k = 0; k < 4; k++) {
+                        v[k].r = cr;
+                        v[k].g = cg;
+                        v[k].b = cb;
+                        v[k].a = ca;
                     }
                     if (pass < 2) {
-                        v[0].u = 0.0f; v[0].v = 0.0f;
-                        v[1].u = 1.0f; v[1].v = 0.0f;
-                        v[2].u = 0.0f; v[2].v = 1.0f;
-                        v[3].u = 1.0f; v[3].v = 1.0f;
+                        v[0].u = 0.0f;
+                        v[0].v = 0.0f;
+                        v[1].u = 1.0f;
+                        v[1].v = 0.0f;
+                        v[2].u = 0.0f;
+                        v[2].v = 1.0f;
+                        v[3].u = 1.0f;
+                        v[3].v = 1.0f;
                     } else {
-                        v[0].u = 1.0f; v[0].v = 0.0f;
-                        v[1].u = 0.0f; v[1].v = 0.0f;
-                        v[2].u = 1.0f; v[2].v = 1.0f;
-                        v[3].u = 0.0f; v[3].v = 1.0f;
+                        v[0].u = 1.0f;
+                        v[0].v = 0.0f;
+                        v[1].u = 0.0f;
+                        v[1].v = 0.0f;
+                        v[2].u = 1.0f;
+                        v[2].v = 1.0f;
+                        v[3].u = 0.0f;
+                        v[3].v = 1.0f;
                     }
-                    s16 baseVtx = (s16)D_0070CE54;
+
+                    s16 baseVertex = (s16)TempBufferVerticesStored;
                     for (s16 k = 0; k < 6; k++) {
-                        D_0070C650[D_0070CE50 + k] = D_006F4020[k] + baseVtx;
+                        TempBufferRenderIndexList[TempBufferIndicesStored + k] =
+                            RubbishIndexList[k] + baseVertex;
                     }
-                    D_0070CE54 += 4;
-                    D_0070CE50 += 6;
+                    TempBufferVerticesStored += 4;
+                    TempBufferIndicesStored += 6;
                 }
             }
-            if (D_0070CE50 != 0 && FUN_002fbfa8(D_00709650, D_0070CE54, NULL, 1)) {
-                FUN_002fc2e8(3, D_0070C650, D_0070CE50);
+
+            if (TempBufferIndicesStored != 0 &&
+                FUN_002fbfa8(TempBufferRenderVertices,
+                             TempBufferVerticesStored, NULL, 1)) {
+                FUN_002fc2e8(3, TempBufferRenderIndexList,
+                             TempBufferIndicesStored);
                 FUN_002fc1f0();
             }
         }
+
         FUN_00175198(11, 0);
         FUN_00175198(6, 0);
         FUN_00175198(10, 1);
@@ -917,63 +1017,82 @@ extern "C" void FUN_0036c0e0(u8* node) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0036c100(u8* veh) {
-    if ((((*(u64*)(veh + 0x48) >> 0x36) ^ (s32)D_004CD124) & 3) != 0) {
+void CRubbish::StirUp(CVehicle* veh) {
+    if (((veh->m_nRandomSeed ^ CTimer::m_FrameCounter) & 3) != 0) {
         return;
     }
-    f32 vx_pos = *(f32*)(veh + 0x30);
-    f32 vy_pos = *(f32*)(veh + 0x34);
-    if (abs_f(vx_pos - D_006F4500) >= 20.0f || abs_f(vy_pos - D_006F4504) >= 20.0f) {
+
+    const CVectorPad& pos = veh->GetPosition();
+    const CVectorPad& camPos = TheCamera.GetPosition();
+    if (abs_f(pos.x - camPos.x) >= 20.0f ||
+        abs_f(pos.y - camPos.y) >= 20.0f) {
         return;
     }
-    f32 sx = *(f32*)(veh + 0x140);
-    f32 sy = *(f32*)(veh + 0x144);
+
+    f32 sx = veh->m_vecFrictionMoveSpeed.x;
+    f32 sy = veh->m_vecFrictionMoveSpeed.y;
     if (abs_f(sx) <= 0.05f && abs_f(sy) <= 0.05f) {
         return;
     }
-    f32 speed = __builtin_sqrtf(sx * sx + sy * sy);
+
+    f32 speed = CVectorSqrt(sx * sx + sy * sy);
     if (speed <= 0.05f) {
         return;
     }
-    f32 upX = *(f32*)(veh + 0x10);
-    f32 upY = *(f32*)(veh + 0x14);
-    s16 modelIdx = *(s16*)(veh + 0x56);
-    u8* colModel = *(u8**)((u8*)D_00486518[modelIdx] + 0x14);
-    f32 maxX = *(f32*)(colModel + 0x20);
-    f32 maxY = *(f32*)(colModel + 0x24);
-    for (u8* c = D_007476D0; c != D_007476D8; c = *(u8**)(c + 0x40)) {
-        f32 cx = *(f32*)c;
-        f32 cy = *(f32*)(c + 4);
-        f32 projFwd = (cx - vx_pos) * upX + (cy - vy_pos) * upY;
+
+    f32 upX = veh->m_matrix.up.x;
+    f32 upY = veh->m_matrix.up.y;
+    CColModel* colModel =
+        CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
+    f32 maxX = colModel->m_boundBox.m_vecMax.x;
+    f32 maxY = colModel->m_boundBox.m_vecMax.y;
+    bool movingForward = (sx * upX + sy * upY) > 0.0f;
+
+    for (COneSheet* sheet = StartStaticsList.m_next;
+         sheet != &EndStaticsList; sheet = sheet->m_next) {
+        f32 cx = sheet->m_basePos.x;
+        f32 cy = sheet->m_basePos.y;
+        f32 projFwd = (cx - pos.x) * upX + (cy - pos.y) * upY;
         bool inRange;
-        if (sx * upX + sy * upY <= 0.0f) {
-            inRange = (projFwd > maxY * 0.5f && projFwd < maxY * 1.5f);
-        } else {
+        if (movingForward) {
             inRange = (projFwd < maxY * -0.5f && projFwd > maxY * -1.5f);
+        } else {
+            inRange = (projFwd > maxY * 0.5f && projFwd < maxY * 1.5f);
         }
-        if (inRange) {
-            f32 projSide = abs_f((cx - vx_pos) * *(f32*)(veh + 0x0) + (cy - vy_pos) * *(f32*)(veh + 0x4));
-            if (projSide < maxX * 1.5f) {
-                f32 jumpSpeed = (projSide >= maxX) ? (speed * 0.5f) : speed;
-                if (jumpSpeed > 0.05f) {
-                    *(u8*)(c + 0x1C) = 2;
-                    *(u8*)(c + 0x1D) = (jumpSpeed <= 0.15f) ? 1 : 2;
-                    *(s32*)(c + 0x24) = 2000;
-                    *(f32*)(c + 0x28) = speed * 3.0f;
-                    f32 vx = *(f32*)(veh + 0x140);
-                    f32 vy = *(f32*)(veh + 0x144);
-                    f32 scale = (speed * 25.0f) / __builtin_sqrtf(vx * vx + vy * vy);
-                    f32 dx = vx * scale;
-                    f32 dy = vy * scale;
-                    *(f32*)(c + 0x2C) = dx;
-                    *(f32*)(c + 0x30) = dy;
-                    *(s32*)(c + 0x20) = D_004CD104;
-                    *(f32*)(c + 0x18) = FUN_001967f8(cx + dx, cy + dy, *(f32*)(c + 8) + 3.0f, NULL) + 0.1f;
-                    FUN_0036c0e0(c);
-                    FUN_0036c0c0(c, D_00747720);
-                }
-            }
+        if (!inRange) {
+            continue;
         }
+
+        f32 projSide =
+            abs_f((cx - pos.x) * veh->m_matrix.right.x +
+                  (cy - pos.y) * veh->m_matrix.right.y);
+        if (projSide >= maxX * 1.5f) {
+            continue;
+        }
+
+        f32 jumpSpeed = (projSide >= maxX) ? (speed * 0.5f) : speed;
+        if (jumpSpeed <= 0.05f) {
+            continue;
+        }
+
+        sheet->m_state = 2;
+        sheet->m_animationType = (jumpSpeed <= 0.15f) ? 1 : 2;
+        sheet->m_moveDuration = 2000;
+        sheet->m_animHeight = speed * 3.0f;
+
+        f32 vx = veh->m_vecFrictionMoveSpeed.x;
+        f32 vy = veh->m_vecFrictionMoveSpeed.y;
+        f32 scale = (speed * 25.0f) / CVectorSqrt(vx * vx + vy * vy);
+        f32 dx = vx * scale;
+        f32 dy = vy * scale;
+        sheet->m_xDist = dx;
+        sheet->m_yDist = dy;
+        sheet->m_moveStart = CTimer::m_snTimeInMilliseconds;
+        sheet->m_targetZ =
+            FUN_001967f8(cx + dx, cy + dy, sheet->m_basePos.z + 3.0f, NULL) +
+            0.1f;
+        sheet->RemoveFromList();
+        sheet->AddToList(&StartMoversList);
     }
 }
 #else
