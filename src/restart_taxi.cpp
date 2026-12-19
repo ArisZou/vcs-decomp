@@ -89,6 +89,8 @@ struct UnkDirtyFlags {
 
 typedef CBmx CBmxStub;
 
+struct UnkSkelData;
+
 struct UnkStream {
     u32 pad00;
     u8* ptr;
@@ -231,6 +233,12 @@ extern "C" {
     void FUN_003bb670(void*, s32, void*);
     void CGameLogic_AbandonShortCutIfTaxiHasBeenMessedWith(void) __asm__("FUN_0024df60");
     void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) __asm__("FUN_0024e090");
+    void CGameLogic_AddShortCutPointAfterDeath(CVector4 pos, f32 angle) __asm__("FUN_0024e168");
+    void CGameLogic_AddShortCutDropOffPointForMission(CVector4 pos, f32 angle) __asm__("FUN_0024e1d0");
+    void CGameLogic_AfterDeathArrestSetUpShortCutTaxi(void) __asm__("FUN_0024e220");
+    UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) __asm__("FUN_0024e670");
+    s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) __asm__("FUN_0024e880");
+    CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
     u8* FUN_003f3968(void*, s32);
     void FUN_0037c3f8(void*, s32, s32, s32);
     void FUN_00376d90(void*, f32, s32);
@@ -369,7 +377,6 @@ extern "C" {
     void FUN_0046ffb8(void);
     void FUN_002e4428(void*);
     void FUN_0024cee8(void*);
-    void FUN_0024e220(void);
     void FUN_0024e210(void);
     extern f32 D_006F4C90;
     void FUN_001abae0(void*);
@@ -1200,7 +1207,7 @@ void CGameLogic_Update(void) {
             }
             FUN_002e4428(D_0048F050);
             FUN_0024cee8(&pPlayerInfo->m_pPed->m_matrix.pos);
-            FUN_0024e220();
+            CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             D_006F4C90 = 0.0f;
             FUN_001abae0(D_006F44D0 + 0xBD8);
             FUN_0036d640();
@@ -1297,7 +1304,7 @@ void CGameLogic_Update(void) {
             CGameLogic_PassTime(720);
             CGameLogic_RestorePlayerAfterRespawn(pPlayerInfo->m_pPed, vecRestartPos, fRestartFloat);
             FUN_00200440(pPlayerInfo->m_pPed);
-            FUN_0024e220();
+            CGameLogic_AfterDeathArrestSetUpShortCutTaxi();
             FUN_00378dd8(D_006F44D0);
             if (D_0048F050 == NULL) {
                 FUN_0046ffb8();
@@ -1792,7 +1799,7 @@ void CGameLogic_AbandonShortCutIfPlayerMilesAway(void) {
     }
 }
 
-void FUN_0024e168(CVector4 pos, f32 angle) {
+void CGameLogic_AddShortCutPointAfterDeath(CVector4 pos, f32 angle) {
     if (D_004CD3A0 < 16) {
         D_0050C030[D_004CD3A0] = pos;
         D_0072F860[D_004CD3A0] = angle;
@@ -1800,7 +1807,7 @@ void FUN_0024e168(CVector4 pos, f32 angle) {
     }
 }
 
-void FUN_0024e1d0(CVector4 pos, f32 angle) {
+void CGameLogic_AddShortCutDropOffPointForMission(CVector4 pos, f32 angle) {
     D_0050C130 = pos;
     D_004CD3B0 = angle;
     D_004CD3B4 = 1;
@@ -1822,7 +1829,7 @@ void FUN_0024e210(void) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0024e220(void) {
+void CGameLogic_AfterDeathArrestSetUpShortCutTaxi(void) {
     if (D_004CD3B4 == 0) {
         return;
     }
@@ -1933,11 +1940,11 @@ u32 FUN_0024e668(u32* self) {
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 struct UnkSkelNodeInfo {
-    u8 unk00;
-    u8 unk01;
-    u8 unk02;
-    u8 unk03;
-    u32 unk04;
+    u8 nodeId;      // 0x00
+    u8 nodeIndex;   // 0x01
+    u8 nodeFlags;   // 0x02
+    u8 unk03;       // 0x03
+    u32 unk04;      // 0x04
 };
 
 struct UnkSkelTransform {
@@ -1964,8 +1971,8 @@ struct UnkSkelData {
     UnkSkelTransform transforms[1]; // 0x40
 };
 
-UnkSkelData* FUN_0024e670(s32 count, u32* arr2, u32* arr1, u32 flags) {
-    UnkSkelData* skel = (UnkSkelData*)FUN_002bd178(count * 0x24 + 0x38);
+UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) {
+    UnkSkelData* skel = static_cast<UnkSkelData*>(FUN_002bd178(count * 0x24 + 0x38));
     FUN_0045cfb8(skel, 0, 0x38);
     skel->flags = flags;
     skel->count = count;
@@ -1975,17 +1982,17 @@ UnkSkelData* FUN_0024e670(s32 count, u32* arr2, u32* arr1, u32 flags) {
     } else {
         skel->matrices = NULL;
     }
-    skel->nodeInfo = (UnkSkelNodeInfo*)FUN_002bd178(count << 3);
+    skel->nodeInfo = static_cast<UnkSkelNodeInfo*>(FUN_002bd178(count << 3));
 
     UnkSkelTransform* xform = skel->transforms;
     for (s32 i = 0; i < count; i++) {
         skel->nodeInfo[i].unk04 = 0;
         if (arr1 != NULL) {
-            skel->nodeInfo[i].unk00 = (u8)arr1[i];
+            skel->nodeInfo[i].nodeId = (u8)arr1[i];
         }
-        skel->nodeInfo[i].unk01 = (u8)i;
+        skel->nodeInfo[i].nodeIndex = (u8)i;
         if (arr2 != NULL) {
-            skel->nodeInfo[i].unk02 = (u8)arr2[i];
+            skel->nodeInfo[i].nodeFlags = (u8)arr2[i];
         }
         xform->unk00 = 0;
         xform->unk04 = 0;
@@ -2029,18 +2036,16 @@ u32 FUN_0024e878(u8* self) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0024e880(u8* self, u32 id) {
-    u8* p = *(u8**)(self + 0x30);
-    s32 size = *(s32*)(self + 4) * 8;
-    u8* start = p;
-    if (p != p + size) {
+s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) {
+    UnkSkelNodeInfo* node = hierarchy->nodeInfo;
+    UnkSkelNodeInfo* end = node + hierarchy->count;
+    if (node != end) {
         do {
-            if (*p == id) {
-                return (p - *(u8**)(self + 0x30)) >> 3;
+            if (node->nodeId == id) {
+                return node - hierarchy->nodeInfo;
             }
-            start = *(u8**)(self + 0x30);
-            p += 8;
-        } while (p != start + size);
+            node++;
+        } while (node != end);
     }
     return 0;
 }
@@ -2161,8 +2166,8 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-CBmx* FUN_0024ebc8(CBmx* self, s32 modelIndex, u8 createdBy) {
-    FUN_00335298(self, modelIndex, createdBy);
+CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) {
+    self->Construct(modelIndex, createdBy);
     self->m_vehType = 8;
     self->m_vtable = &D_00490438;
     self->m_nBikeAnimType = 0x3E;
@@ -2172,28 +2177,28 @@ CBmx* FUN_0024ebc8(CBmx* self, s32 modelIndex, u8 createdBy) {
     self->m_fUnk6CC = 0.0f;
     self->m_fUnk6D0 = 0.0f;
     self->m_fUnk6D4 = 0.0f;
-    *(u8*)((u8*)self + 0x5E8) = 0;
-    *(u8*)((u8*)self + 0x5E9) = 0;
+    self->m_nUnk5E8 = 0;
+    self->m_nUnk5E9 = 0;
     self->m_fUnk6E0 = 0.0f;
 
-    u8* frontWheel = (u8*)self->m_aBikeNodes[4];
-    CMatrix mat = *(CMatrix*)(frontWheel + 0x10);
-    for (u8* p = *(u8**)(frontWheel + 4); p != NULL; ) {
-        FUN_002c0988(&mat, p + 0x10, 2);
-        p = *(u8**)(p + 4);
-        if (p == frontWheel) {
-            p = NULL;
+    RwFrame* frontWheel = static_cast<RwFrame*>(self->m_aBikeNodes[4]);
+    CMatrix mat = frontWheel->modelling;
+    for (RwFrame* frame = reinterpret_cast<RwFrame*>(frontWheel->object.parent); frame != NULL; ) {
+        FUN_002c0988(&mat, &frame->modelling, 2);
+        frame = reinterpret_cast<RwFrame*>(frame->object.parent);
+        if (frame == frontWheel) {
+            frame = NULL;
         }
     }
     CVectorPad frontPos = mat.pos;
 
-    u8* rearWheel = (u8*)self->m_aBikeNodes[5];
-    mat = *(CMatrix*)(rearWheel + 0x10);
-    for (u8* p = *(u8**)(rearWheel + 4); p != NULL; ) {
-        FUN_002c0988(&mat, p + 0x10, 2);
-        p = *(u8**)(p + 4);
-        if (p == rearWheel) {
-            p = NULL;
+    RwFrame* rearWheel = static_cast<RwFrame*>(self->m_aBikeNodes[5]);
+    mat = rearWheel->modelling;
+    for (RwFrame* frame = reinterpret_cast<RwFrame*>(rearWheel->object.parent); frame != NULL; ) {
+        FUN_002c0988(&mat, &frame->modelling, 2);
+        frame = reinterpret_cast<RwFrame*>(frame->object.parent);
+        if (frame == rearWheel) {
+            frame = NULL;
         }
     }
     CVectorPad rearPos = mat.pos;
