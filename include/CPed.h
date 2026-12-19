@@ -279,7 +279,9 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_11 : 11;
+            u64 m_nPedFlags0Pad1_7 : 7;
+            u64 bIsAimingGun : 1;       // 0x1C8 bit 8 (0x100)
+            u64 m_nPedFlags0Pad9_11 : 3;
             u64 bIsInTheAir : 1;        // 0x1C8 bit 12 (0x1000)
             u64 m_nPedFlags0Pad13_28 : 16;
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
@@ -295,7 +297,9 @@ public:
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_53 : 3;
             u64 bObstacleShowedUpDuringKillObjective : 1; // 0x1C8 bit 54 (0x40000000000000)
-            u64 m_nPedFlags0Pad55_59 : 5;
+            u64 m_nPedFlags0Pad55_57 : 3;
+            u64 bResetWalkAnims : 1;    // 0x1C8 bit 58 (0x400000000000000)
+            u64 m_nPedFlags0Pad59 : 1;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
             u64 m_nPedFlags0Pad61_62 : 2;
             u64 bFadeOut : 1;            // 0x1C8 bit 63 (0x8000000000000000)
@@ -327,7 +331,8 @@ public:
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
             u64 bCanAttackPlayerWithCops : 1;    // 0x1D0 bit 47 (0x800000000000)
-            u64 m_nPedFlagsPad48_61 : 14;
+            u64 m_nPedFlagsPad48_58 : 11;
+            u64 m_nMoveSpeedZeroTimer : 3;       // 0x1D0 bits 59..61 (countdown)
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
             u64 m_nPedFlagsPad63 : 1;
         };
@@ -799,6 +804,7 @@ public:
     void UpdatePartnerPed(void) __asm__("FUN_00230348");
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");
     void ReApplyMoveAnims(void) __asm__("FUN_00231a80");
+    void SetRealMoveAnim(void) __asm__("FUN_00231c20");
 };
 
 #endif /* CPED_H */

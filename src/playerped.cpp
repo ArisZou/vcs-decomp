@@ -63,7 +63,6 @@ extern "C" {
     void FUN_00178750(void* clump);
     void FUN_001ef918(void* ped, s32 state);
     void FUN_002190c0(void* ped, s32 unk);
-    void FUN_00231c20(void* ped);
     void* FUN_00131380(s32 size);
     void* FUN_00130f40(void* mem, s16 modelId, s32 unk);
     void* FUN_002852a8(s32 padIdx);
@@ -335,7 +334,7 @@ extern "C" {
     void FUN_001fa3d8(void* ped, void* target);
     void FUN_0036d4f8(void* ent, void* refPtr);
     void FUN_0036d480(void* ent, void* refPtr);
-    void FUN_00210770(void);
+    void RestoreHeadingRateCB(void* assoc, void* ped) __asm__("func_00210770");
 
     void FUN_0022fb98(void* ped);
     void FUN_0022ff20(void* ped);
@@ -551,7 +550,7 @@ void CPlayerPed::SetInitialState(void) {
     m_nPlayerFlagsC74 = 0;
     m_animGroup = 0x1E;
     bIsPedDieAnimPlaying = false;
-    FUN_00231c20(this);
+    SetRealMoveAnim();
     m_bCanBeDamaged = true;
     m_pedStats->m_temper = 50;
     m_fWalkAngle = 0.0f;
@@ -927,7 +926,7 @@ void CPlayerPed::ProcessControl(void) {
         } else {
             m_fMoveSpeed = 0.0f;
         }
-        FUN_00231c20(this);
+        SetRealMoveAnim();
         if (FUN_00204c40(this) != 0) {
             FUN_00392f10(this);
             FUN_001ef918(this, 1);
@@ -997,7 +996,7 @@ void CPlayerPed::ProcessControl(void) {
             }
         }
         FUN_00233920(this, pad);
-        FUN_00231c20(this);
+        SetRealMoveAnim();
     }
         goto after_switch;
 
@@ -1163,101 +1162,116 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00231a80);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00231c20(void* ped) {
-    u8* p = (u8*)ped;
-    if (FUN_0023ae08(ped) != 0) {
+void CPlayerPed::SetRealMoveAnim(void) {
+    if (FUN_0023ae08(this) != 0) {
         return;
     }
-    u64 f1d0 = *(u64*)(p + 0x1D0);
-    if ((f1d0 & 0x3800000000000000ULL) != 0) {
-        *(f32*)(p + 0xC64) = 0.0f;
-        s32 cnt = (s32)((u32)(f1d0 >> 0x3B) & 7) - 1;
-        *(u64*)(p + 0x1D0) = (f1d0 & 0xC7FFFFFFFFFFFFFFULL) | ((u64)(cnt & 7) << 0x3B);
+    if (m_nPedFlags & 0x3800000000000000ULL) {
+        m_fMoveSpeed = 0.0f;
+        m_nMoveSpeedZeroTimer--;
     }
 
     u32 bSprintNotFinished = 0;
-    u8* walkAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 2);
-    u8* runAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 4);
-    u8* sprintAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 5);
-    u8* runStopAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 7);
-    u8* idleAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 6);
+    CAnimBlendAssociation* walkAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 2));
+    CAnimBlendAssociation* runAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 4));
+    CAnimBlendAssociation* sprintAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 5));
+    CAnimBlendAssociation* runStopAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 7));
+    CAnimBlendAssociation* idleAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 6));
     if (runStopAssoc != NULL) {
-        bSprintNotFinished = (*(u32*)(runStopAssoc + 8) & 1) ^ 1;
+        bSprintNotFinished = (runStopAssoc->m_nFlags & ASSOC_RUNNING) ^ 1;
     }
     if (idleAssoc == NULL) {
-        idleAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0x2C);
+        idleAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_002159a8(this, m_pRwObject, 0x2C));
     }
-    u8* startWalkL = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 8);
-    u8* startWalkR = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 9);
+    CAnimBlendAssociation* startWalkL = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 8));
+    CAnimBlendAssociation* startWalkR = static_cast<CAnimBlendAssociation*>(
+        FUN_002159a8(this, m_pRwObject, 9));
 
-    if (*(u64*)(p + 0x1C8) & 0x400000000000000ULL) {
+    if (bResetWalkAnims) {
         if (walkAssoc != NULL) FUN_0018eb70(0.0f, walkAssoc);
         if (runAssoc != NULL) FUN_0018eb70(0.0f, runAssoc);
         if (sprintAssoc != NULL) FUN_0018eb70(0.0f, sprintAssoc);
-        *(u64*)(p + 0x1C8) &= ~0x400000000000000ULL;
+        bResetWalkAnims = false;
     }
 
     if (idleAssoc == NULL) {
-        idleAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0xC);
+        idleAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_002159a8(this, m_pRwObject, 0xC));
         if (idleAssoc == NULL) {
-            idleAssoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0xD9);
+            idleAssoc = static_cast<CAnimBlendAssociation*>(
+                FUN_002159a8(this, m_pRwObject, 0xD9));
         }
     }
 
     s32 bMove = 0;
-    if ((startWalkL == NULL || !(*(u32*)(startWalkL + 8) & 1)) &&
-        (startWalkR == NULL || !(*(u32*)(startWalkR + 8) & 1))) {
-        if ((startWalkL == NULL || *(f32*)(startWalkL + 0x24) < 0.0f) &&
-            (startWalkR == NULL || *(f32*)(startWalkR + 0x24) < 0.0f)) {
-            if (*(f32*)(p + 0xC64) == 0.0f) {
+    if ((startWalkL == NULL || !(startWalkL->m_nFlags & ASSOC_RUNNING)) &&
+        (startWalkR == NULL || !(startWalkR->m_nFlags & ASSOC_RUNNING))) {
+        if ((startWalkL == NULL || startWalkL->m_fBlendDelta < 0.0f) &&
+            (startWalkR == NULL || startWalkR->m_fBlendDelta < 0.0f)) {
+            if (m_fMoveSpeed == 0.0f) {
                 if (sprintAssoc == NULL) {
-                    f32 stamina = *(f32*)(p + 0xCD0);
+                    f32 stamina = m_fBreath;
                     if (idleAssoc == NULL) {
                         bool bTired = false;
-                        if (stamina < 0.0f && !(*(u64*)(p + 0x1C8) & 0x100ULL)) {
-                            CVectorPad pos = *(CVectorPad*)(p + 0x30);
+                        if (stamina < 0.0f && !bIsAimingGun) {
+                            CVectorPad pos = m_matrix.pos;
                             if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
-                                !(*(u64*)(p + 0xE8) & 0x10000000000ULL)) {
-                                bTired = (*(s32*)(p + 0x8C4) != 0x11);
+                                !m_bIsInWater) {
+                                bTired = (m_nPedState != 0x11);
                             }
                         }
                         if (bTired) {
-                            idleAssoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(p + 0x50), 0, 0xC);
+                            idleAssoc = static_cast<CAnimBlendAssociation*>(
+                                FUN_00215868(4.0f, this, m_pRwObject, 0, 0xC));
                         } else {
-                            idleAssoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 6);
+                            idleAssoc = static_cast<CAnimBlendAssociation*>(
+                                FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
                         }
-                        *(u32*)(p + 0x8D0) = D_004CD104 + (s32)((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
-                        stamina = *(f32*)(p + 0xCD0);
+                        m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
+                            static_cast<s32>((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
+                        stamina = m_fBreath;
                     }
-                    if (stamina > 0.0f || (*(u64*)(p + 0x1C8) & 0x100ULL)) {
-                        if (*(s16*)(idleAssoc + 0x30) == 0xC) {
-                            idleAssoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 6);
+                    if (stamina > 0.0f || bIsAimingGun) {
+                        if (idleAssoc->m_nAnimId == 0xC) {
+                            idleAssoc = static_cast<CAnimBlendAssociation*>(
+                                FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
                             goto after_idle;
                         }
                     }
-                    if (*(s32*)(p + 0x8C4) != 0x11) {
+                    if (m_nPedState != 0x11) {
                         bool bTired = false;
-                        if (stamina < 0.0f && !(*(u64*)(p + 0x1C8) & 0x100ULL) && *(s16*)(idleAssoc + 0x30) != 0xC) {
-                            CVectorPad pos = *(CVectorPad*)(p + 0x30);
+                        if (stamina < 0.0f && !bIsAimingGun && idleAssoc->m_nAnimId != 0xC) {
+                            CVectorPad pos = m_matrix.pos;
                             if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
-                                !(*(u64*)(p + 0xE8) & 0x10000000000ULL)) {
+                                !m_bIsInWater) {
                                 bTired = true;
                             }
                         }
                         if (bTired) {
-                            idleAssoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(p + 0x50), 0, 0xC);
+                            idleAssoc = static_cast<CAnimBlendAssociation*>(
+                                FUN_00215868(4.0f, this, m_pRwObject, 0, 0xC));
                         } else {
-                            s16 expectedId = ((*(u64*)(p + 0xE8) >> 0x28) & 1) ? 0xFA : 6;
-                            if (*(s16*)(idleAssoc + 0x30) != expectedId ||
-                                (*(s32*)(p + 0x8C4) == 0x11 && *(s16*)(idleAssoc + 0x30) != 0x2C)) {
-                                idleAssoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 6);
+                            s16 expectedId = m_bIsInWater ? 0xFA : 6;
+                            if (idleAssoc->m_nAnimId != expectedId ||
+                                (m_nPedState == 0x11 && idleAssoc->m_nAnimId != 0x2C)) {
+                                idleAssoc = static_cast<CAnimBlendAssociation*>(
+                                    FUN_00215868(4.0f, this, m_pRwObject, m_animGroup, 6));
                             }
                         }
                     }
                 after_idle:
-                    FUN_001ef918(ped, 1);
-                    if (runStopAssoc != NULL && *(f32*)(runStopAssoc + 0x24) == 0.0f && *(f32*)(runStopAssoc + 0x10) == 1.0f &&
-                        idleAssoc != NULL && *(f32*)(idleAssoc + 0x10) == 0.0f && *(f32*)(idleAssoc + 0x24) == 0.0f) {
+                    FUN_001ef918(this, 1);
+                    if (runStopAssoc != NULL && runStopAssoc->m_fBlendDelta == 0.0f &&
+                        runStopAssoc->m_fBlendAmount == 1.0f &&
+                        idleAssoc != NULL && idleAssoc->m_fBlendAmount == 0.0f &&
+                        idleAssoc->m_fBlendDelta == 0.0f) {
                         bMove = 1;
                     }
                 } else {
@@ -1268,193 +1282,209 @@ extern "C" void FUN_00231c20(void* ped) {
             }
         } else {
             if (startWalkL != NULL) {
-                *(u32*)(startWalkL + 8) |= 4;
-                *(f32*)(startWalkL + 0x10) = 1.0f;
-                *(f32*)(startWalkL + 0x24) = -8.0f;
+                startWalkL->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                startWalkL->m_fBlendAmount = 1.0f;
+                startWalkL->m_fBlendDelta = -8.0f;
             } else if (startWalkR != NULL) {
-                *(u32*)(startWalkR + 8) |= 4;
-                *(f32*)(startWalkR + 0x10) = 1.0f;
-                *(f32*)(startWalkR + 0x24) = -8.0f;
+                startWalkR->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                startWalkR->m_fBlendAmount = 1.0f;
+                startWalkR->m_fBlendDelta = -8.0f;
             }
-            FUN_00210720(ped);
+            FUN_00210720(this);
             if (idleAssoc == NULL) {
                 bool bTired = false;
-                if (*(f32*)(p + 0xCD0) < 0.0f && !(*(u64*)(p + 0x1C8) & 0x100ULL)) {
-                    CVectorPad pos = *(CVectorPad*)(p + 0x30);
+                if (m_fBreath < 0.0f && !bIsAimingGun) {
+                    CVectorPad pos = m_matrix.pos;
                     if (FUN_00197908(0.5f, &pos, 0, 1, 0, 0, 0, 0, 0) == NULL &&
-                        !(*(u64*)(p + 0xE8) & 0x10000000000ULL)) {
+                        !m_bIsInWater) {
                         bTired = true;
                     }
                 }
                 if (bTired) {
-                    idleAssoc = (u8*)FUN_00215868(8.0f, ped, *(void**)(p + 0x50), 0, 0xC);
+                    idleAssoc = static_cast<CAnimBlendAssociation*>(
+                        FUN_00215868(8.0f, this, m_pRwObject, 0, 0xC));
                 } else {
-                    idleAssoc = (u8*)FUN_00215868(8.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 6);
+                    idleAssoc = static_cast<CAnimBlendAssociation*>(
+                        FUN_00215868(8.0f, this, m_pRwObject, m_animGroup, 6));
                 }
-                *(u32*)(p + 0x8D0) = D_004CD104 + (s32)((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
+                m_nWaitTimer = CTimer::m_snTimeInMilliseconds +
+                    static_cast<s32>((FUN_00443bc8(FUN_00408058(), 0x5DC) << 1) >> 32) + 0x9C4;
             }
-            *(f32*)(idleAssoc + 0x10) = 0.0f;
-            *(f32*)(idleAssoc + 0x24) = 8.0f;
+            idleAssoc->m_fBlendAmount = 0.0f;
+            idleAssoc->m_fBlendDelta = 8.0f;
         }
     }
 
     if (bMove != 0) {
         if (idleAssoc != NULL) {
             if (runStopAssoc == NULL) {
-                runStopAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 7);
+                runStopAssoc = static_cast<CAnimBlendAssociation*>(
+                    FUN_00215928(this, m_pRwObject, m_animGroup, 7));
             } else {
-                *(f32*)(runStopAssoc + 0x24) = 0.0f;
-                *(f32*)(runStopAssoc + 0x10) = 1.0f;
+                runStopAssoc->m_fBlendDelta = 0.0f;
+                runStopAssoc->m_fBlendAmount = 1.0f;
             }
             if (walkAssoc != NULL) FUN_0018eb70(0.0f, walkAssoc);
             if (runAssoc != NULL) FUN_0018eb70(0.0f, runAssoc);
             FUN_0018ed00(idleAssoc);
-            u8* tired = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0xC);
-            if (tired != NULL || (tired = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0xD9)) != NULL) {
+            CAnimBlendAssociation* tired = static_cast<CAnimBlendAssociation*>(
+                FUN_002159a8(this, m_pRwObject, 0xC));
+            if (tired != NULL ||
+                (tired = static_cast<CAnimBlendAssociation*>(
+                    FUN_002159a8(this, m_pRwObject, 0xD9))) != NULL) {
                 FUN_0018ed00(tired);
             }
             if (sprintAssoc != NULL) {
                 FUN_0018e610(sprintAssoc, 3);
                 sprintAssoc = NULL;
             }
-            FUN_001ef918(ped, 2);
+            FUN_001ef918(this, 2);
         }
         if (startWalkL != NULL) {
             FUN_0018e610(startWalkL, 3);
-            FUN_00210720(ped);
+            FUN_00210720(this);
         }
         if (startWalkR != NULL) {
             FUN_0018e610(startWalkR, 3);
-            FUN_00210720(ped);
+            FUN_00210720(this);
         }
         if (walkAssoc == NULL) {
-            walkAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 2);
-            *(f32*)(walkAssoc + 0x10) = 0.0f;
+            walkAssoc = static_cast<CAnimBlendAssociation*>(
+                FUN_00215928(this, m_pRwObject, m_animGroup, 2));
+            walkAssoc->m_fBlendAmount = 0.0f;
         }
         if (runAssoc == NULL) {
-            runAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 4);
-            *(f32*)(runAssoc + 0x10) = 0.0f;
+            runAssoc = static_cast<CAnimBlendAssociation*>(
+                FUN_00215928(this, m_pRwObject, m_animGroup, 4));
+            runAssoc->m_fBlendAmount = 0.0f;
         }
         if (bSprintNotFinished == 0) {
             if (runStopAssoc != NULL) {
                 FUN_0018e610(runStopAssoc, 3);
             }
             runStopAssoc = NULL;
-            *(u32*)(walkAssoc + 8) |= 1;
-            *(u32*)(runAssoc + 8) |= 1;
+            walkAssoc->m_nFlags |= ASSOC_RUNNING;
+            runAssoc->m_nFlags |= ASSOC_RUNNING;
         }
-        if (*(s32*)(p + 0x8D4) == 5) {
-            if (*(f32*)(p + 0xCD0) < 0.0f &&
-                (*(f32*)(p + 0xCD0) <= -100.0f || sprintAssoc == NULL || *(f32*)(sprintAssoc + 0x24) < 0.0f)) {
-                FUN_001ef918(ped, 1);
+        if (m_nMoveState == 5) {
+            if (m_fBreath < 0.0f &&
+                (m_fBreath <= -100.0f || sprintAssoc == NULL || sprintAssoc->m_fBlendDelta < 0.0f)) {
+                FUN_001ef918(this, 1);
             }
             if (runStopAssoc != NULL) {
-                FUN_001ef918(ped, 1);
+                FUN_001ef918(this, 1);
             }
         }
         if (sprintAssoc != NULL) {
-            if (*(s32*)(p + 0x8D4) == 5 && *(f32*)(p + 0xC64) >= 0.4f) {
+            if (m_nMoveState == 5 && m_fMoveSpeed >= 0.4f) {
                 goto handle_run_stop;
             }
-            f32 blend = *(f32*)(sprintAssoc + 0x10);
+            f32 blend = sprintAssoc->m_fBlendAmount;
             if (blend == 0.0f) {
-                *(f32*)(sprintAssoc + 0x24) = -1000.0f;
-                *(u32*)(sprintAssoc + 8) |= 4;
+                sprintAssoc->m_fBlendDelta = -1000.0f;
+                sprintAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
             } else {
-                if (*(f32*)(sprintAssoc + 0x24) < 0.0f && blend < 0.8f) {
-                    if (*(f32*)(p + 0xC64) < 1.0f) {
-                        *(f32*)(sprintAssoc + 0x24) = -8.0f;
-                        *(f32*)(runAssoc + 0x24) = 8.0f;
+                if (sprintAssoc->m_fBlendDelta < 0.0f && blend < 0.8f) {
+                    if (m_fMoveSpeed < 1.0f) {
+                        sprintAssoc->m_fBlendDelta = -8.0f;
+                        runAssoc->m_fBlendDelta = 8.0f;
                     }
                     goto after_anim_update;
                 }
-                if (*(f32*)(p + 0xC64) < 0.4f) {
-                    s32 stopId = (*(f32*)(sprintAssoc + 0x28) / *(f32*)(*(u8**)(sprintAssoc + 0x20) + 0x20) < 0.5f) ? 8 : 9;
-                    u8* stopAssoc = (u8*)FUN_00215928(ped, *(void**)(p + 0x50), 0, stopId);
-                    *(f32*)(stopAssoc + 0x10) = 1.0f;
-                    FUN_0018ecd0(stopAssoc, (void*)FUN_00210770, ped);
-                    *(s32*)(p + 0x8E8) = 0;
-                    *(f32*)(sprintAssoc + 0x24) = -1000.0f;
-                    *(u32*)(sprintAssoc + 8) |= 4;
-                    *(u32*)(walkAssoc + 8) &= ~1;
-                    *(u32*)(runAssoc + 8) &= ~1;
-                    *(f32*)(walkAssoc + 0x10) = 0.0f;
-                    *(f32*)(runAssoc + 0x10) = 0.0f;
-                    *(f32*)(walkAssoc + 0x24) = 0.0f;
-                    *(f32*)(runAssoc + 0x24) = 0.0f;
-                } else if (*(f32*)(sprintAssoc + 0x24) >= 0.0f) {
-                    *(u32*)(sprintAssoc + 8) |= 4;
-                    *(f32*)(sprintAssoc + 0x24) = -1.0f;
-                    *(f32*)(runAssoc + 0x24) = 1.0f;
+                if (m_fMoveSpeed < 0.4f) {
+                    s32 stopId;
+                    if (sprintAssoc->GetProgress() < 0.5f) {
+                        stopId = 8;
+                    } else {
+                        stopId = 9;
+                    }
+                    CAnimBlendAssociation* stopAssoc = static_cast<CAnimBlendAssociation*>(
+                        FUN_00215928(this, m_pRwObject, 0, stopId));
+                    stopAssoc->m_fBlendAmount = 1.0f;
+                    FUN_0018ecd0(stopAssoc, (void*)RestoreHeadingRateCB, this);
+                    m_headingRate = 0.0f;
+                    sprintAssoc->m_fBlendDelta = -1000.0f;
+                    sprintAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    walkAssoc->m_nFlags &= ~ASSOC_RUNNING;
+                    runAssoc->m_nFlags &= ~ASSOC_RUNNING;
+                    walkAssoc->m_fBlendAmount = 0.0f;
+                    runAssoc->m_fBlendAmount = 0.0f;
+                    walkAssoc->m_fBlendDelta = 0.0f;
+                    runAssoc->m_fBlendDelta = 0.0f;
+                } else if (sprintAssoc->m_fBlendDelta >= 0.0f) {
+                    sprintAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    sprintAssoc->m_fBlendDelta = -1.0f;
+                    runAssoc->m_fBlendDelta = 1.0f;
                 }
             }
         } else {
         handle_run_stop:
             if (runStopAssoc == NULL) {
-                if (*(s32*)(p + 0x8D4) == 5) {
+                if (m_nMoveState == 5) {
                     if (sprintAssoc == NULL) {
-                        *(f32*)(walkAssoc + 0x10) = 0.0f;
-                        *(f32*)(runAssoc + 0x10) = 1.0f;
-                        sprintAssoc = (u8*)FUN_00215868(2.0f, ped, *(void**)(p + 0x50), *(s32*)(p + 0x308), 5);
-                    } else if (*(f32*)(sprintAssoc + 0x24) < 0.0f) {
-                        *(f32*)(sprintAssoc + 0x24) = 2.0f;
-                        *(f32*)(runAssoc + 0x24) = -2.0f;
+                        walkAssoc->m_fBlendAmount = 0.0f;
+                        runAssoc->m_fBlendAmount = 1.0f;
+                        sprintAssoc = static_cast<CAnimBlendAssociation*>(
+                            FUN_00215868(2.0f, this, m_pRwObject, m_animGroup, 5));
+                    } else if (sprintAssoc->m_fBlendDelta < 0.0f) {
+                        sprintAssoc->m_fBlendDelta = 2.0f;
+                        runAssoc->m_fBlendDelta = -2.0f;
                     }
-                    FUN_00232a40(ped);
+                    FUN_00232a40(this);
                     goto after_anim_update;
                 }
-                f32 speed = *(f32*)(p + 0xC64);
+                f32 speed = m_fMoveSpeed;
                 s32 moveState;
                 if (speed < 1.0f) {
-                    *(f32*)(walkAssoc + 0x10) = 1.0f;
-                    *(f32*)(runAssoc + 0x10) = 0.0f;
+                    walkAssoc->m_fBlendAmount = 1.0f;
+                    runAssoc->m_fBlendAmount = 0.0f;
                     moveState = 2;
                 } else if (speed >= 2.0f) {
-                    *(f32*)(walkAssoc + 0x10) = 0.0f;
-                    *(f32*)(runAssoc + 0x10) = 1.0f;
-                    *(f32*)(walkAssoc + 0x24) = 0.0f;
-                    *(f32*)(runAssoc + 0x24) = 0.0f;
-                    FUN_001ef918(ped, 4);
+                    walkAssoc->m_fBlendAmount = 0.0f;
+                    runAssoc->m_fBlendAmount = 1.0f;
+                    walkAssoc->m_fBlendDelta = 0.0f;
+                    runAssoc->m_fBlendDelta = 0.0f;
+                    FUN_001ef918(this, 4);
                     goto after_anim_update;
                 } else {
-                    *(f32*)(walkAssoc + 0x10) = 2.0f - speed;
-                    *(f32*)(runAssoc + 0x10) = speed - 1.0f;
+                    walkAssoc->m_fBlendAmount = 2.0f - speed;
+                    runAssoc->m_fBlendAmount = speed - 1.0f;
                     moveState = 4;
                 }
-                *(f32*)(walkAssoc + 0x24) = 0.0f;
-                *(f32*)(runAssoc + 0x24) = 0.0f;
-                FUN_001ef918(ped, moveState);
+                walkAssoc->m_fBlendDelta = 0.0f;
+                runAssoc->m_fBlendDelta = 0.0f;
+                FUN_001ef918(this, moveState);
             } else {
-                *(u32*)(walkAssoc + 8) &= ~1;
-                *(u32*)(runAssoc + 8) &= ~1;
-                *(f32*)(walkAssoc + 0x10) = 0.0f;
-                *(f32*)(runAssoc + 0x10) = 0.0f;
+                walkAssoc->m_nFlags &= ~ASSOC_RUNNING;
+                runAssoc->m_nFlags &= ~ASSOC_RUNNING;
+                walkAssoc->m_fBlendAmount = 0.0f;
+                runAssoc->m_fBlendAmount = 0.0f;
             }
         }
     }
 
 after_anim_update:
-    if (!(*(u64*)(p + 0xCC8) & 0x80000000000ULL)) {
+    if (!m_bAdrenalineActive) {
         if (sprintAssoc != NULL) {
-            if (*(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270) == 0xF) {
-                *(f32*)(sprintAssoc + 0x2C) = 0.7f;
+            if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FIXED) {
+                sprintAssoc->m_fSpeed = 0.7f;
             } else {
-                *(f32*)(sprintAssoc + 0x2C) = 1.0f;
+                sprintAssoc->m_fSpeed = 1.0f;
             }
         }
-    } else if (*(u32*)(p + 0xC88) < D_004CD104) {
-        *(u64*)(p + 0xCC8) &= ~0x80000000000ULL;
-        D_004CD168 = 1.0f;
-        if (runStopAssoc != NULL) *(f32*)(runStopAssoc + 0x2C) = 1.0f;
-        if (walkAssoc != NULL) *(f32*)(walkAssoc + 0x2C) = 1.0f;
-        if (runAssoc != NULL) *(f32*)(runAssoc + 0x2C) = 1.0f;
-        if (sprintAssoc != NULL) *(f32*)(sprintAssoc + 0x2C) = 1.0f;
+    } else if (m_nAdrenalineTime < CTimer::m_snTimeInMilliseconds) {
+        m_bAdrenalineActive = false;
+        CTimer::ms_fTimeScale = 1.0f;
+        if (runStopAssoc != NULL) runStopAssoc->m_fSpeed = 1.0f;
+        if (walkAssoc != NULL) walkAssoc->m_fSpeed = 1.0f;
+        if (runAssoc != NULL) runAssoc->m_fSpeed = 1.0f;
+        if (sprintAssoc != NULL) sprintAssoc->m_fSpeed = 1.0f;
     } else {
-        D_004CD168 = 0.33333334f;
-        if (runStopAssoc != NULL) *(f32*)(runStopAssoc + 0x2C) = 2.0f;
-        if (walkAssoc != NULL) *(f32*)(walkAssoc + 0x2C) = 2.0f;
-        if (runAssoc != NULL) *(f32*)(runAssoc + 0x2C) = 2.0f;
-        if (sprintAssoc != NULL) *(f32*)(sprintAssoc + 0x2C) = 2.0f;
+        CTimer::ms_fTimeScale = 0.33333334f;
+        if (runStopAssoc != NULL) runStopAssoc->m_fSpeed = 2.0f;
+        if (walkAssoc != NULL) walkAssoc->m_fSpeed = 2.0f;
+        if (runAssoc != NULL) runAssoc->m_fSpeed = 2.0f;
+        if (sprintAssoc != NULL) sprintAssoc->m_fSpeed = 2.0f;
     }
 }
 #else
@@ -1620,11 +1650,11 @@ extern "C" void FUN_00232de8(void* ped, void* pad) {
     }
 
     if (*(s32*)(p + 0x8C4) == 0x24) {
-        FUN_00231c20(ped);
+        static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
     } else {
         FUN_00233920(ped, pad);
         if (FUN_0023ad18(ped) == 0 && FUN_00123578(D_00481960, ped) != 0) {
-            FUN_00231c20(ped);
+            static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
         }
         FUN_00233278(ped, pad);
         f32 minVx = (-2100.0f - *(f32*)(p + 0x30)) * 0.01f;
@@ -1851,7 +1881,7 @@ extern "C" void FUN_002339d0(void* ped, void* pad) {
     }
     FUN_00233920(ped, pad);
     if (*(s32*)(p + 0x8C4) != 0x11 && FUN_00123578(D_00481960, ped) != 0) {
-        FUN_00231c20(ped);
+        static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
     }
     FUN_00233278(ped, pad);
 }
@@ -1999,7 +2029,7 @@ extern "C" void FUN_002343e0(void* ped, void* pad) {
     } else {
         *(f32*)(p + 0xC64) = 0.0f;
         FUN_001ef918(ped, 1);
-        FUN_00231c20(ped);
+        static_cast<CPlayerPed*>(ped)->SetRealMoveAnim();
     }
 
     u8* aimEnt = *(u8**)(p + 0x858);
