@@ -1,26 +1,26 @@
 #include "common.h"
 #include "CTimeCycle.h"
+#include "CCamera.h"
+#include "CCutsceneMgr.h"
+#include "CClock.h"
+#include "CTimer.h"
+#include "CWeather.h"
 
 extern "C" {
     extern s16 D_004CD29E;
     extern s16 D_004CD2A0;
-    extern f32 D_004CD2F0;
     extern f32 D_004EA580;
     extern f32 D_004EA584;
     extern f32 D_004EA588;
     extern f32 D_004EA58C;
     extern u32 D_004CD124;
-    extern u8 D_004CD148;
     extern u8 D_004CD149;
     extern u8 D_004CD2C4;
-    extern f32 D_004CD110;
-    extern s32 D_004CD2F4;
     extern void* D_0048F3D0;
-    extern void* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
     extern CTimeCycle* D_00486838;
     extern f32 D_0048683C;
     extern f32 D_00486840;
-    extern u8 D_006F44D0[];
     extern CVectorPad D_00711730;
 
     void FUN_00470fa8(void);
@@ -38,7 +38,7 @@ extern "C" {
     f32 FUN_001ccda0(void* self, s16* a, s16* b);
     f32 FUN_001cce48(void* self, f32* a, f32* b);
     void FUN_001ccec0(CTimeCycle* self);
-    void FUN_001ccf20(CTimeCycle* self);
+    void CTimeCycle_Update(CTimeCycle* self) __asm__("FUN_001ccf20");
     void FUN_001ce6a0(CTimeCycle* self, s32 colour, s32 immediate);
     void FUN_001ce6c8(CTimeCycle* self, s32 fade);
     u32 FUN_001ce738(f32 mult1, f32 mult2, void* unused, s32 minAlpha, s32 maxAlpha);
@@ -83,15 +83,16 @@ f32 FUN_001cce48(void* self, f32* a, f32* b) {
 void FUN_001ccec0(CTimeCycle* self) {
     if ((self->m_fExtraColourInter != 0.0f && self->m_fExtraColourInter != 1.0f) ||
         (D_004CD124 & 0xF) == 0) {
-        FUN_001ccf20(self);
+        CTimeCycle_Update(self);
     }
 }
 
-void FUN_001ccf20(CTimeCycle* self) {
-    u32 hour1 = D_004CD148;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CTimeCycle_Update(CTimeCycle* self) {
+    u32 hour1 = CClock::GetHours();
     u32 hour2 = (hour1 + 1) % 24;
     f32 timeInterp = ((f32)D_004CD149 + (f32)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
-    f32 weatherInterp = D_004CD2F0;
+    f32 weatherInterp = CWeather::InterpolationValue;
 
     D_004EA58C = timeInterp * weatherInterp;
     D_004EA588 = timeInterp * (1.0f - weatherInterp);
@@ -182,7 +183,7 @@ void FUN_001ccf20(CTimeCycle* self) {
 
     self->m_nCurrentStoredValue = (self->m_nCurrentStoredValue + 1) & 0xF;
 
-    f32 minutes = (f32)(D_004CD149 + D_004CD148 * 60) + (f32)D_004CD2C4 * (1.0f / 60.0f);
+    f32 minutes = (f32)(D_004CD149 + CClock::GetHours() * 60) + (f32)D_004CD2C4 * (1.0f / 60.0f);
     if (minutes >= 360.0f && minutes < 720.0f) {
         minutes = (1.0f - FUN_0044a0e0((minutes - 360.0f) * 0.25f * 0.017453294f)) * 360.0f + 360.0f;
     } else if (minutes >= 720.0f && minutes < 1080.0f) {
@@ -207,11 +208,11 @@ void FUN_001ccf20(CTimeCycle* self) {
     }
 
     if (self->m_bExtraColourOn != 0) {
-        f32 v = self->m_fExtraColourInter + D_004CD110 * (1.0f / 120.0f);
+        f32 v = self->m_fExtraColourInter + CTimer::GetTimeStep() * (1.0f / 120.0f);
         if (v > 1.0f) v = 1.0f;
         self->m_fExtraColourInter = v;
     } else {
-        f32 v = self->m_fExtraColourInter - D_004CD110 * (1.0f / 120.0f);
+        f32 v = self->m_fExtraColourInter - CTimer::GetTimeStep() * (1.0f / 120.0f);
         if (v < 0.0f) v = 0.0f;
         self->m_fExtraColourInter = v;
     }
@@ -279,11 +280,11 @@ void FUN_001ccf20(CTimeCycle* self) {
         self->m_fCurrentBlurBlue = self->m_fCurrentBlurBlue * invInter + (f32)self->m_fBlurBlue[extra][6] * inter;
     }
 
-    u8* camBlur = D_006F44D0 + 0xBD8;
-    if (*(s32*)(camBlur + 0x2C) == 0 || *(s32*)(camBlur + 0x2C) == 2) {
-        *(s32*)(camBlur + 0x1C) = 255 - (s32)self->m_fCurrentBlurRed;
-        *(s32*)(camBlur + 0x20) = 255 - (s32)self->m_fCurrentBlurGreen;
-        *(s32*)(camBlur + 0x24) = 255 - (s32)self->m_fCurrentBlurBlue;
+    CMBlur& blur = TheCamera.m_Blur;
+    if (blur.m_BlurType == 0 || blur.m_BlurType == 2) {
+        blur.m_BlurRed = 255 - (s32)self->m_fCurrentBlurRed;
+        blur.m_BlurGreen = 255 - (s32)self->m_fCurrentBlurGreen;
+        blur.m_BlurBlue = 255 - (s32)self->m_fCurrentBlurBlue;
     }
 
     self->m_fCurrentAmbientRed *= (1.0f / 255.0f);
@@ -316,12 +317,12 @@ void FUN_001ccf20(CTimeCycle* self) {
                  &self->m_fSunDistance[curIdx],
                  &self->m_fSunBlocked[curIdx]);
 
-    if (*(f32*)(D_006F44D0 + 0x18) < -0.9f) {
+    if (TheCamera.m_matrix.up.z < -0.9f) {
         self->m_nFogReduction++;
         if (self->m_nFogReduction > 64) {
             self->m_nFogReduction = 64;
         }
-    } else if (D_004CD2F4 != 0) {
+    } else if (CWeather::bScriptsForceRain != 0) {
         self->m_nFogReduction--;
         if (self->m_nFogReduction < 0) {
             self->m_nFogReduction = 0;
@@ -335,7 +336,7 @@ void FUN_001ccf20(CTimeCycle* self) {
         if (D_0048F820 == NULL) {
             FUN_00472cf8();
         }
-        if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+        if (D_0048F820->m_bRunning != 0) {
             self->m_nFogReduction++;
             if (self->m_nFogReduction > 64) {
                 self->m_nFogReduction = 64;
