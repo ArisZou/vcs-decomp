@@ -6,6 +6,10 @@
 #include "CModelInfo.h"
 #include "CWorld.h"
 #include "CCollision.h"
+#include "CParticle.h"
+#include "CParticleObject.h"
+#include "CTimeCycle.h"
+#include "CPlayerInfo.h"
 
 struct CPedInitTarget {
     void** m_vtable;
@@ -18,6 +22,12 @@ struct CPedInitTarget {
 struct CRpClumpAnimPlugin {
     u8 m_pad00[0x18];                    // 0x00..0x17
     CAnimBlendClumpData* m_pAnimData;    // 0x18..0x1B
+};
+
+// Buoyancy manager state used by CPed::ProcessBuoyancy and related physics.
+struct cBuoyancy {
+    u8 m_pad00[0x90];                    // 0x00..0x8F
+    f32 m_waterlevel;                    // 0x90
 };
 
 extern "C" {
@@ -37,7 +47,7 @@ extern "C" {
     s32 FUN_00217a88(void* ped);
     s32 FUN_001908c0(void* p1, void* p2, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5, s32 b6, s32 b7, s32 b8);
     void* FUN_001787e8(void* clump, s32 animId);
-    void* FUN_00215868(f32 blendDelta, void* ped, void* clump, s32 groupId, s32 animId);
+    CAnimBlendAssociation* FUN_00215868(f32 blendDelta, CPed* ped, void* clump, s32 groupId, s32 animId);
     void FUN_002186e8(void* ped, void* target);
     s32 FUN_00218b38(void* ped);
     s32 FUN_003c4fe8(s32 ent);
@@ -58,11 +68,11 @@ extern "C" {
     void FUN_002185d0(void* ped, s32 unk);
     void FUN_00218640(void* ped, void* vec);
     void FUN_001d0820(void* ped);
-    u8* FUN_00237fb0(void* ped);
-    void FUN_00202208(void* ped);
+    CPlayerInfo* FUN_00237fb0(CPed* ped);
+    void FUN_00202208(CPed* ped);
     void FUN_0046fe00(void);
     u8* FUN_00224f98(void* animMgr, s32 groupId, s32 animId);
-    s32 FUN_00120d50(void* pedTypeInfo, void* ped);
+    CPedStats* FUN_00120d50(CPedAnimGroupInfo* pedTypeInfo, CPed* ped);
     s32 FUN_002fce00(f32 angle, void* ent1, void* ent2);
     s32 FUN_001d5878(void* ent, void* ped, void* unk);
     void FUN_002201a0(void* target, void* ped);
@@ -78,7 +88,7 @@ extern "C" {
     void FUN_00178648(void* clump);
     void FUN_00178358(void* clump, void* cbData);
     void FUN_00210720(void* ped);
-    void* FUN_00215928(void* ped, void* clump, s32 groupId, s32 animId);
+    CAnimBlendAssociation* FUN_00215928(CPed* ped, void* clump, s32 groupId, s32 animId);
     void FUN_00328e68(void* modelInfo, void* clump);
     u8 FUN_00329330(void* modelInfo, void* pedNodes);
     void FUN_003c3250(void* ent);
@@ -87,9 +97,9 @@ extern "C" {
     void FUN_002edcd8(void* path, void* outPos, s32 unk);
     void FUN_00174a90(void* ped, s32 soundId);
     u64 FUN_002ee5c8(void* path, void* pos);
-    void FUN_002155f0(void* ped, void* clump, s32* outGroup, s32* outAnim);
-    void FUN_00215560(void* ped, void* clump, s32* outGroup, s32* outAnim);
-    void FUN_0018eb70(f32 time, void* assoc);
+    void FUN_002155f0(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
+    void FUN_00215560(CPed* ped, void* clump, s32* outGroup, s32* outAnim);
+    void FUN_0018eb70(f32 time, CAnimBlendAssociation* assoc);
     void FUN_001eedf0(u8* ped, s32 animGroup);
     s32 FUN_001f0c48(u8* ped);
     void FUN_001f0d68(u8* ped, void* target, u64 run, s32 force, s32 forceDead);
@@ -180,21 +190,19 @@ extern "C" {
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_003562c0(void* phys, void* vec);
     s32 FUN_0017b800(void* ped);
-    s32 FUN_00369450(f32 density, void* tbl, void* ped, void* outVec, void* outBuoy);
+    s32 FUN_00369450(f32 density, cBuoyancy* water, CPed* ped, CVectorPad* outPoint, CVectorPad* outImpulse);
     s32 FUN_001921a0(f32 z, void* pos, void* colPoint, void* hitEnt, s32 b1, s32 b2, s32 b3, s32 b4, s32 b5);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* outZ, s32 flag);
     f32 FUN_00449d60(f32 x);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
-    void FUN_003287d8(void* rgba, u8 r, u8 g, u8 b, u8 a);
+    void FUN_003287d8(RwRGBA* rgba, u8 r, u8 g, u8 b, u8 a);
     void FUN_001d8e20(void* ped, void* outPos, s32 boneId);
-    f32 FUN_0011b088(f32 x, f32 y, void* water);
-    void FUN_001e9078(f32 size, s32 type, void* pos, void* dir, s32 a, void* rgba, s32 b, s32 c, s32 d);
+    f32 FUN_0011b088(f32 x, f32 y, u32 water);
     void FUN_002fa458(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId);
     s32 FUN_001d8ef8(void* ped);
     void FUN_001d7940(f32 dmg, void* ped, s32 a, s32 type, s32 b, s32 c, s32 d);
     void FUN_001786b8(f32 z, void* clump, s32 flags);
-    void FUN_00228f38(f32 unk, s32 type, void* pos, void* dir, s32 time, void* unk2, s32 flag);
-    f32 FUN_0044aa28(f32 x);
+    f32 FUN_0044aa28(f32 base, f32 exponent);
     extern void* D_00487A94;
 extern void* D_004860E0;
 extern s32* D_004CD320;
@@ -219,12 +227,10 @@ extern u32** D_0048A038;
 extern s32 D_00487FFC;
 extern s16 D_004883AE;
 extern u32 D_004CD124;
-extern u8* D_00486838;
 extern u8 D_0048A638;
-extern u8 D_006F3F20;
-extern f32 D_006F3FB0;
+extern cBuoyancy D_006F3F20;
 extern u32 D_00487504;
-extern u32 D_004AB848;
+extern u8 D_004AB848[4];
 extern u32 D_00486DBC;
     extern u32 D_00486DB8;
 
@@ -2033,36 +2039,38 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f2f40);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f3060(u8* ped) {
-    if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0) {
-        f32 v = *(f32*)(ped + 0x830) + D_004CD110 * 0.002f;
-        if (v >= 1.0f) v = 1.0f;
-        *(f32*)(ped + 0x830) = v;
-    } else {
-        if (FUN_0020c310(ped) != 0) {
-            u8* playerInfo = FUN_00237fb0(ped);
-            if (*(s32*)(playerInfo + 0x164) != 0) {
-                return;
-            }
-        }
-        f32 vx = *(f32*)(ped + 0x140);
-        f32 vy = *(f32*)(ped + 0x144);
-        f32 drain = sqrtf(vx * vx + vy * vy) * 0.005f + 5e-5f;
-        if (*(s32*)(ped + 0x550) == 6) {
-            drain *= 3.0f;
-        }
-        f32 v = *(f32*)(ped + 0x830) - drain * D_004CD110;
-        if (v <= 0.0f) v = 0.0f;
-        *(f32*)(ped + 0x830) = v;
-        if (v <= 0.0f) {
-            if ((*(u64*)(ped + 0x1D0) & 0x1000000ULL) == 0) {
-                *(f32*)(ped + 0x830) = 0.001f;
-            } else {
-                FUN_00202208(ped);
-            }
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::UpdateStamina() {
+    if (!m_bIsInWater) {
+        f32 stamina = m_fSprintStamina + D_004CD110 * 0.002f;
+        if (stamina >= 1.0f) stamina = 1.0f;
+        m_fSprintStamina = stamina;
+        return;
+    }
+    if (IsPlayer()) {
+        CPlayerInfo* playerInfo = FUN_00237fb0(this);
+        if (playerInfo->m_unk164 != 0) {
+            return;
         }
     }
+    f32 speed = CVectorSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                            m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
+    f32 drain = speed * 0.005f + 5e-5f;
+    if (m_nPedType == 6) {
+        drain *= 3.0f;
+    }
+    f32 stamina = m_fSprintStamina - drain * D_004CD110;
+    if (stamina <= 0.0f) stamina = 0.0f;
+    m_fSprintStamina = stamina;
+    if (stamina <= 0.0f) {
+        if (!bDrownsInWater) {
+            m_fSprintStamina = 0.001f;
+        } else {
+            FUN_00202208(this);
+        }
+    }
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3060);
@@ -2070,221 +2078,407 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3060);
 
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f31a0(u8* ped) {
-    void* clump = *(void**)(ped + 0x50);
-    u32* assoc = (u32*)FUN_001566e0(clump);
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::UpdateSwimmingAnims() {
+    void* clump = m_pRwObject;
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_001566e0(clump));
     while (assoc != NULL) {
-        s32 animId = *(s16*)(assoc + 0xC);
-        s32 groupId = *(s16*)((u8*)assoc + 0x32);
-        if (((u32)(*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) {
-            FUN_00215560(ped, clump, &groupId, &animId);
+        s32 animId = assoc->m_nAnimId;
+        s32 groupId = assoc->m_nGroupId;
+        if (m_bIsInWater) {
+            FUN_00215560(this, clump, &groupId, &animId);
         } else {
-            FUN_002155f0(ped, clump, &groupId, &animId);
+            FUN_002155f0(this, clump, &groupId, &animId);
         }
-        if (animId != *(s16*)(assoc + 0xC)) {
-            u32 flags = assoc[2];
-            f32 blendDelta = ((f32*)assoc)[4];
-            f32 speed = ((f32*)assoc)[9];
-            u8* newAssoc = (u8*)FUN_00215928(ped, clump, groupId, animId);
-            *(u32*)(newAssoc + 8) = flags;
-            *(f32*)(newAssoc + 0x10) = blendDelta;
-            *(f32*)(newAssoc + 0x24) = speed;
-            FUN_0018eb70((((f32*)assoc)[10] / *(f32*)(assoc[8] + 0x20)) * *(f32*)(*(s32*)(newAssoc + 0x20) + 0x20), newAssoc);
-            *(u32*)(newAssoc + 0x2C) = assoc[0xB];
-            ((f32*)assoc)[9] = -8.0f;
-            assoc[2] |= 0xC;
+        if (animId != assoc->m_nAnimId) {
+            u32 flags = assoc->m_nFlags;
+            f32 blendAmount = assoc->m_fBlendAmount;
+            f32 blendDelta = assoc->m_fBlendDelta;
+            CAnimBlendAssociation* newAssoc = FUN_00215928(this, clump, groupId, animId);
+            newAssoc->m_nFlags = flags;
+            newAssoc->m_fBlendAmount = blendAmount;
+            newAssoc->m_fBlendDelta = blendDelta;
+            f32 newTime = (assoc->m_fCurrentTime / assoc->m_pHierarchy->m_fTotalTime) *
+                          newAssoc->m_pHierarchy->m_fTotalTime;
+            FUN_0018eb70(newTime, newAssoc);
+            newAssoc->m_fSpeed = assoc->m_fSpeed;
+            assoc->m_fBlendDelta = -8.0f;
+            assoc->m_nFlags |= ASSOC_DELETEFADEDOUT | ASSOC_FADEOUTWHENDONE;
         }
-        assoc = (u32*)*assoc;
+        assoc = assoc->m_pNext;
     }
-    s32 state = *(s32*)(ped + 0x8C4);
-    if ((state == 0x3A || state == 0x39) && (((*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0)) {
-        u8* newAssoc = (u8*)FUN_00215868(1000.0f, ped, clump, 0, 0x98);
-        FUN_0018eb70(*(f32*)(*(s32*)(newAssoc + 0x20) + 0x20) * 0.95f, newAssoc);
-        *(f32*)(newAssoc + 0x10) = 0.99f;
-        *(f32*)(newAssoc + 0x24) = 0.0001f;
-        *(u32*)(newAssoc + 0x2C) = 0;
+    if ((m_nPedState == 0x3A || m_nPedState == 0x39) && m_bIsInWater) {
+        CAnimBlendAssociation* newAssoc = FUN_00215868(1000.0f, this, clump, 0, 0x98);
+        FUN_0018eb70(newAssoc->m_pHierarchy->m_fTotalTime * 0.95f, newAssoc);
+        newAssoc->m_fBlendAmount = 0.99f;
+        newAssoc->m_fBlendDelta = 0.0001f;
+        newAssoc->m_fSpeed = 0.0f;
     }
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f31a0);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f3390(u8* ped) {
-    if (FUN_00219d50(ped) != 0) {
-        u64 flags = *(u64*)(ped + 0xE8);
-        *(u64*)(ped + 0xE8) = flags & ~0x10000000000ULL;
-        *(u64*)(ped + 0x1D8) &= ~0x80000000ULL;
-        if (((flags >> 0x28) & 1) != 0) {
-            FUN_001f31a0(ped);
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::ProcessBuoyancy() {
+    if (IsInVehicle()) {
+        bool wasInWater = m_bIsInWater;
+        m_bIsInWater = false;
+        bInWaterVolume = false;
+        if (wasInWater) {
+            UpdateSwimmingAnims();
         }
-        *(u64*)(ped + 0x1D8) &= ~0x80ULL;
+        bWaterContact = false;
         return;
     }
-    f32* pf = (f32*)ped;
+
     f32 height = 2.0f;
-    s32 state = *(s32*)(ped + 0x8C4);
+    s32 state = m_nPedState;
     if (state == 0x3A || state == 0x39) {
         height = 1.4f;
-    } else if (state == 0x44 && pf[0x20C] <= 0.0f) {
+    } else if (state == 0x44 && m_fSprintStamina <= 0.0f) {
         height = 1.0f;
     }
+
     CVectorPad buoyPos;
     CVectorPad buoyForce;
-    if (FUN_00369450(pf[0x34] * height * 0.008f, &D_006F3F20, ped, &buoyPos, &buoyForce) == 0) {
-        u64 flags = *(u64*)(ped + 0xE8) & ~0x400000000000000ULL;
-        *(u64*)(ped + 0xE8) = flags;
-        if (((flags >> 0x28) & 1) != 0) {
-            *(u64*)(ped + 0xE8) = flags & ~0x10000000000ULL;
-            *(u64*)(ped + 0x1D8) &= ~0x80000000ULL;
-            FUN_001f31a0(ped);
+    if (FUN_00369450(m_fMass * height * 0.008f, &D_006F3F20, this,
+                     &buoyPos, &buoyForce) == 0) {
+        bool wasInWater = m_bIsInWater;
+        m_bTouchingWater = false;
+        if (wasInWater) {
+            m_bIsInWater = false;
+            bInWaterVolume = false;
+            UpdateSwimmingAnims();
         }
-        *(u64*)(ped + 0xE8) &= ~0x10000000000ULL;
-        *(u64*)(ped + 0x1D8) &= ~0x80000080ULL;
-        FUN_001f3060(ped);
-        return;
-    }
-    *(u64*)(ped + 0xE8) |= 0x400000000000000ULL;
-    CVectorPad pos;
-    pos.x = pf[0xC]; pos.y = pf[0xD]; pos.z = pf[0xE]; pos.pad = *(u32*)(ped + 0x3C);
-    u8 colPoint[0x40];
-    u8* hitEnt = NULL;
+        m_bIsInWater = false;
+        bInWaterVolume = false;
+        bWaterContact = false;
+    } else {
+    m_bTouchingWater = true;
+
+    f32 colorR = (gTimeCycle->m_fCurrentAmbientRed +
+                  gTimeCycle->m_fCurrentDirectionalRed * 0.5f) * 127.5f;
+    f32 colorG = (gTimeCycle->m_fCurrentAmbientGreen +
+                  gTimeCycle->m_fCurrentDirectionalGreen * 0.5f) * 127.5f;
+    f32 colorB = (gTimeCycle->m_fCurrentAmbientBlue +
+                  gTimeCycle->m_fCurrentDirectionalBlue * 0.5f) * 127.5f;
+    s64 colorRand = FUN_00443bc8(FUN_00408058(), 0x30);
+    s32 colorAlpha = (s32)((u64)(colorRand << 1) >> 0x20) + 0x30;
+    RwRGBA particleColor;
+    particleColor.red = static_cast<u8>(static_cast<s32>(colorR));
+    particleColor.green = static_cast<u8>(static_cast<s32>(colorG));
+    particleColor.blue = static_cast<u8>(static_cast<s32>(colorB));
+    particleColor.alpha = static_cast<u8>(colorAlpha);
+
+    CVectorPad pos = m_matrix.pos;
+    CColPoint colPoint;
+    CEntity* hitEnt = NULL;
     bool hit = false;
-    if (FUN_001921a0(pos.z - 3.0f, &pos, colPoint, &hitEnt, 1, 1, 0, 0, 0) != 0) {
-        if ((*(u64*)(hitEnt + 0x48) & 0xEULL) == 4 &&
-            (*(s32*)(hitEnt + 0x354) == 1 || *(s32*)(hitEnt + 0x354) == 2) &&
-            (*(u64*)(hitEnt + 0x48) & 0x200000ULL) == 0) {
-            *(u64*)(ped + 0xE8) &= ~0x10000000000ULL;
-            *(u64*)(ped + 0x1D8) &= ~0x80000000ULL;
+
+    f32 radius =
+        CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
+
+    if (CWorld::ProcessVerticalLine(pos.z - 3.0f, &pos, &colPoint, &hitEnt,
+                                    1, 1, 0, 0, 0, 0, NULL, 0) != 0) {
+        if (hitEnt->IsVehicle() &&
+            (static_cast<CVehicle*>(hitEnt)->m_vehType == 1 ||
+             static_cast<CVehicle*>(hitEnt)->m_vehType == 2) &&
+            !hitEnt->m_bFlag21) {
+            m_bIsInWater = false;
+            bInWaterVolume = false;
             return;
         }
-        if (pos.z < *(f32*)(colPoint + 0x28) + *(f32*)(*(u8**)(D_00486518[*(s16*)(ped + 0x56)] + 0x14) + 0xC)) {
+        if (pos.z < colPoint.m_vecPosition.z +
+                        CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius) {
             hit = true;
         }
     }
     if (!hit) {
         CVectorPad fwdPos;
-        fwdPos.x = pos.x + pf[4] * 0.3f;
-        fwdPos.y = pos.y + pf[5] * 0.3f;
-        fwdPos.z = pos.z + pf[6] * 0.3f;
-        if (FUN_001921a0(pos.z - 3.0f, &fwdPos, colPoint, &hitEnt, 1, 1, 0, 0, 0) != 0 &&
-            pos.z < *(f32*)(colPoint + 0x28) + *(f32*)(*(u8**)(D_00486518[*(s16*)(ped + 0x56)] + 0x14) + 0xC)) {
+        fwdPos.x = pos.x + m_matrix.up.x * 0.3f;
+        fwdPos.y = pos.y + m_matrix.up.y * 0.3f;
+        fwdPos.z = pos.z + m_matrix.up.z * 0.3f;
+        fwdPos.pad = 0.0f;
+        if (CWorld::ProcessVerticalLine(pos.z - 3.0f, &fwdPos, &colPoint, &hitEnt,
+                                        1, 1, 0, 0, 0, 0, NULL, 0) != 0 &&
+            pos.z < colPoint.m_vecPosition.z +
+                        CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius) {
             hit = true;
         }
     }
-    f32 wz = 0.0f;
-    f32 h = *(f32*)(*(u8**)(D_00486518[*(s16*)(ped + 0x56)] + 0x14) + 0xC);
-    f32 wx = pos.x + h * pf[8] + pf[4] * 0.2f;
-    f32 wy = pos.y + h * pf[9] + pf[5] * 0.2f;
-    f32 wzIn = pos.z + h * pf[10] + pf[6] * 0.2f;
-    FUN_0026ee50(wx, wy, wzIn, &wz, (s32)((*(u64*)(ped + 0xE8) >> 0x3A) & 1));
-    if (*(s32*)(ped + 0x8C4) == 0x44 && wz < wzIn) {
-        FUN_00219340(ped, 1);
+
+    f32 probeRadius =
+        CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
+    f32 probeX = pos.x + m_matrix.at.x * probeRadius + m_matrix.up.x * 0.2f;
+    f32 probeY = pos.y + m_matrix.at.y * probeRadius + m_matrix.up.y * 0.2f;
+    f32 probeZ = pos.z + m_matrix.at.z * probeRadius + m_matrix.up.z * 0.2f;
+    f32 waterZ = 0.0f;
+    FUN_0026ee50(probeX, probeY, probeZ, &waterZ, m_bTouchingWater ? 1 : 0);
+    if (m_nPedState == 0x44 && waterZ < probeZ) {
+        SetPedState(1);
     }
-    f32 depth = pos.z - wz;
-    if (height * 0.55f < depth) {
-        *(u64*)(ped + 0x1D8) &= ~0x80ULL;
-    } else if (depth < height * 0.5f) {
-        *(u64*)(ped + 0x1D8) |= 0x80ULL;
+
+    f32 depth = pos.z - waterZ;
+    if (radius * 0.55f < depth) {
+        bWaterContact = false;
+    } else if (depth < radius * 0.5f) {
+        bWaterContact = true;
     }
-    if (height * 0.95f < depth) {
-        *(u64*)(ped + 0x1D8) &= ~0x80000000ULL;
+    if (radius * 0.95f < depth) {
+        bInWaterVolume = false;
     } else {
-        *(u64*)(ped + 0x1D8) |= 0x80000000ULL;
+        bInWaterVolume = true;
     }
-    if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0) {
-        if (depth < height * 0.01f) {
-            *(u64*)(ped + 0xE8) |= 0x10000000000ULL;
-            FUN_001f31a0(ped);
+
+    if (!m_bIsInWater) {
+        if (depth < radius * 0.01f) {
+            m_bIsInWater = true;
+            UpdateSwimmingAnims();
         }
     } else {
-        if (height * 0.08f < depth && hit) {
-            *(u64*)(ped + 0xE8) &= ~0x10000000000ULL;
-            FUN_001f31a0(ped);
+        if (radius * 0.08f < depth && hit) {
+            m_bIsInWater = false;
+            UpdateSwimmingAnims();
         }
-        *(u64*)(ped + 0x1D8) &= ~0x80ULL;
+        bWaterContact = false;
     }
-    if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) {
-        *(u8*)(ped + 0x137) = 0x23;
+
+    if (m_bIsInWater) {
+        m_nSurfaceTouched = 0x23;
     }
-    FUN_00347d20(buoyForce.x, buoyForce.y, buoyForce.z, ped);
-    u8 col[4];
-    FUN_003287d8(col, 0xFF, 0xFF, 0xFF, 100);
-    if (*(s32*)(ped + 0x8D4) == 1 || *(s32*)(ped + 0x8C4) == 0x3A) {
+
+    f32 probeDx = probeX - pos.x;
+    f32 probeDy = probeY - pos.y;
+    f32 probeDist = CVectorSqrt(probeDx * probeDx + probeDy * probeDy);
+    if (probeDist != 0.0f) {
+        f32 angle = FUN_00449d60((waterZ - D_006F3F20.m_waterlevel) / probeDist);
+        f32 cosAngle = FUN_0044a0e0(angle);
+        f32 sinAngle = FUN_0044a2d0(angle);
+        f32 oldUpX = m_matrix.up.x;
+        f32 oldUpY = m_matrix.up.y;
+        f32 oldUpZ = m_matrix.up.z;
+        f32 oldAtX = m_matrix.at.x;
+        f32 oldAtY = m_matrix.at.y;
+        f32 oldAtZ = m_matrix.at.z;
+        m_matrix.up.x = oldUpX * cosAngle + oldAtX * sinAngle;
+        m_matrix.up.y = oldUpY * cosAngle + oldAtY * sinAngle;
+        m_matrix.up.z = oldUpZ * cosAngle + oldAtZ * sinAngle;
+        m_matrix.at.x = -oldUpX * sinAngle + oldAtX * cosAngle;
+        m_matrix.at.y = -oldUpY * sinAngle + oldAtY * cosAngle;
+        m_matrix.at.z = -oldUpZ * sinAngle + oldAtZ * cosAngle;
+        UpdateRW();
+    }
+
+    ApplyMoveForce(buoyForce.x, buoyForce.y, buoyForce.z);
+
+    RwRGBA waterColor;
+    FUN_003287d8(&waterColor, particleColor.red, particleColor.green,
+                 particleColor.blue, 100);
+
+    if (m_nMoveState == 1 || m_nPedState == 0x3A) {
         u32 t = (D_004CD104 >> 6) & 0xF;
-        if (t == 0 || t == 7 || (t == 3 && *(s32*)(ped + 0x8C4) != 0x3A)) {
-            CVectorPad bpos;
-            FUN_001d8e20(ped, &bpos, 1);
-            bpos.z = FUN_0011b088(bpos.x, bpos.y, &D_00487504) + 5.97f;
-            CVectorPad zdir;
-            zdir.x = 0.0f; zdir.y = 0.0f; zdir.z = 0.0f;
-            FUN_001e9078((t == 3) ? 0.5f : 0.0f, 0x25, &bpos, &zdir, 0, col, 0, 0, 0);
+        if (t == 0 || t == 7) {
+            CVectorPad splashPos;
+            FUN_001d8e20(this, &splashPos, 1);
+            splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
+            CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
+            CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, splashPos,
+                                   splashDir, NULL, 0.0f, waterColor, 0, 0, 0, 0x258);
+        } else if (t == 3 && m_nPedState != 0x3A) {
+            CVectorPad splashPos;
+            FUN_001d8e20(this, &splashPos, 1);
+            splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
+            CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
+            CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, splashPos,
+                                   splashDir, NULL, 2.0f, waterColor, 0, 0, 0, 0x4B0);
         }
     } else {
-        CVectorPad bpos;
-        FUN_001d8e20(ped, &bpos, 1);
-        bpos.x -= pf[4]; bpos.y -= pf[5]; bpos.z -= pf[6];
-        bpos.z = FUN_0011b088(bpos.x, bpos.y, &D_00487504) + 5.97f;
-        CVectorPad dir;
-        dir.x = 0.0f; dir.y = 0.0f; dir.z = 0.0f;
+        CVectorPad splashPos;
+        FUN_001d8e20(this, &splashPos, 1);
+        splashPos.x -= m_matrix.up.x;
+        splashPos.y -= m_matrix.up.y;
+        splashPos.z -= m_matrix.up.z;
+        splashPos.z = FUN_0011b088(splashPos.x, splashPos.y, D_00487504) + 5.97f;
+        CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
         s64 r = FUN_00443bc8(FUN_00408058(), 3);
         s32 side = (s32)((u64)(r << 1) >> 0x20) - 1;
         if (side != 0) {
-            dir.x += (f32)side * pf[0] * 0.001f;
-            dir.y += (f32)side * pf[1] * 0.001f;
-            dir.z = -0.001f;
+            splashDir.x += static_cast<f32>(side) * m_matrix.right.x * 0.001f;
+            splashDir.y += static_cast<f32>(side) * m_matrix.right.y * 0.001f;
+            splashDir.z = -0.001f;
         }
-        FUN_001e9078(0.0f, ((D_004CD104 & 1) == 0) ? 0x4D : 0x4C, &bpos, &dir, 0, col, 0, 0, 0);
+        s32 particleType = ((D_004CD104 & 1) == 0) ? 0x4D : 0x4C;
+        CParticle::AddParticle(particleType, splashPos, splashDir, NULL,
+                               0.0f, waterColor, 0, 0, 0, 0x2BC);
     }
-    if (((*(u64*)(ped + 0x1D0) & 0x10ULL) != 0) &&
-        *(s32*)(ped + 0x8C4) != 0x39 && *(s32*)(ped + 0x8C4) != 0x3A &&
-        D_004CD110 * 0.0032f < buoyForce.z / pf[0x34]) {
-        *(u64*)(ped + 0x1D0) &= ~0x10ULL;
-        if (FUN_001d8ef8(ped) != 0) {
-            if (20.0f < pf[0x139]) {
-                FUN_001d7940(15.0f, ped, 0, 0x2E, 0, 0, 0);
+
+    if (m_nMoveState == 5) {
+        CVectorPad splashDir = m_matrix.up;
+        splashDir.Normalise();
+        splashDir.x *= 0.1f;
+        splashDir.y *= 0.1f;
+        splashDir.z = 0.02f;
+
+        u8 boneIds[4];
+        for (s32 j = 0; j < 4; j++) {
+            boneIds[j] = D_004AB848[j];
+        }
+
+        for (s32 i = 0; i < 4; i++) {
+            CVectorPad bonePos;
+            FUN_001d8e20(this, &bonePos, boneIds[i]);
+            f32 waterSurface = FUN_0011b088(bonePos.x, bonePos.y, D_00487504) + 5.97f;
+            waterSurface -= 0.1f;
+
+            u32 splashMask = static_cast<u32>((m_nPedFlags2 >> 24) & 0xF);
+            u32 bit = 1u << i;
+            if ((splashMask & bit) != 0) {
+                if (waterSurface < bonePos.z) {
+                    splashMask &= ~bit;
+                    m_nWaterSplashMask = splashMask;
+                    bonePos.z = waterSurface;
+                    RwRGBA whiteColor;
+                    FUN_003287d8(&whiteColor, 0xFF, 0xFF, 0xFF, 0xFF);
+                    CParticle::AddParticle(0x2C, bonePos, splashDir, NULL,
+                                           0.006f, whiteColor, 0, 0, 0, 0);
+                }
+            } else {
+                if (bonePos.z < waterSurface) {
+                    splashMask |= bit;
+                    m_nWaterSplashMask = splashMask;
+                    bonePos.z = waterSurface;
+                    CVectorPad zeroDir = CVectorPad(0.0f, 0.0f, 0.0f);
+                    CParticle::AddParticle(0x4B, bonePos, zeroDir, NULL,
+                                           0.3f, waterColor, 0, 0, 0, 0x190);
+                    if (i < 2) {
+                        s64 r = FUN_00443bc8(FUN_00408058(), 0x1F4);
+                        s32 soundVal = (s32)((u64)(r << 1) >> 0x20) + 0x1F4;
+                        FUN_002fa458(static_cast<f32>(soundVal), 1.0f,
+                                     &D_00520D60, m_audioEntityId, 0xB3);
+                    }
+                }
             }
-            if ((*(u64*)(ped + 0x1C8) & 0x1000ULL) != 0) {
-                FUN_001786b8(-1000.0f, *(void**)(ped + 0x50), 0x10);
-                *(u64*)(ped + 0x1C8) &= ~0x1000ULL;
+        }
+    }
+
+    if (bTryingToReachDryLand &&
+        m_nPedState != 0x39 && m_nPedState != 0x3A &&
+        D_004CD110 * 0.0032f < buoyForce.z / m_fMass) {
+        bTryingToReachDryLand = false;
+        if (FUN_001d8ef8(this) != 0) {
+            if (20.0f < m_fHealth) {
+                InflictDamage(NULL, 0x2E, 15.0f, 0, 0, 0);
             }
-            CVectorPad spos;
-            spos.x = pf[0xC]; spos.y = pf[0xD]; spos.z = pf[0xE] - 0.8f; spos.pad = *(u32*)(ped + 0x3C);
-            CVectorPad sdir;
-            sdir.x = 0.0f; sdir.y = 0.0f; sdir.z = 0.0f;
-            FUN_00228f38(0.0f, 8, &spos, &sdir, 0x32, col, 1);
-            FUN_00356288(0.0f, 0.0f, 0.0f, ped);
-            if (*(s32*)(ped + 0x8C4) != 0x2D) {
-                FUN_00219340(ped, 1);
+            if (bIsInTheAir) {
+                FUN_001786b8(-1000.0f, m_pRwObject, 0x10);
+                bIsInTheAir = false;
+            }
+            CVectorPad splashPos = m_matrix.pos;
+            splashPos.z -= 0.8f;
+            CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.0f);
+            CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, splashPos,
+                                       splashDir, 0.0f, 0x32, particleColor, true);
+            SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+            if (m_nPedState != 0x2D) {
+                SetPedState(1);
             }
             return;
         }
     }
-    f32 damp = 0.0f;
-    if (D_004CD110 * 0.008f < buoyForce.z / pf[0x34] || pf[0xE] + 0.6f < D_006F3FB0) {
-        damp = FUN_0044aa28(0.9f);
-        CVectorPad nspd;
-        nspd.x = damp * pf[0x50]; nspd.y = damp * pf[0x51]; nspd.z = damp * pf[0x52];
-        FUN_003562c0(ped, &nspd);
-        *(u64*)(ped + 0x1C8) &= ~1ULL;
+
+    f32 speedFactor = 0.0f;
+    f32 buoyancyRatio = buoyForce.z / m_fMass;
+    if (D_004CD110 * 0.008f < buoyancyRatio ||
+        m_matrix.pos.z + 0.6f < D_006F3F20.m_waterlevel) {
+        speedFactor = FUN_0044aa28(0.9f, D_004CD110);
+        CVectorPad newSpeed;
+        newSpeed.x = speedFactor * m_vecFrictionMoveSpeed.x;
+        newSpeed.y = speedFactor * m_vecFrictionMoveSpeed.y;
+        newSpeed.z = speedFactor * m_vecFrictionMoveSpeed.z;
+        newSpeed.pad = m_vecFrictionMoveSpeed.pad;
+        SetFrictionMoveSpeed(newSpeed);
+        bIsStanding = false;
     }
-    if (D_004CD110 * 0.002f < buoyForce.z / pf[0x34]) {
-        if (damp == 0.0f) damp = FUN_0044aa28(0.9f);
-        CVectorPad nspd;
-        nspd.x = pf[0x50] * damp; nspd.y = pf[0x51] * damp; nspd.z = pf[0x52]; nspd.pad = *(u32*)(ped + 0x14C);
-        if (nspd.z < -0.1f) {
-            nspd.z = -0.01f;
-            FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0xA4);
+
+    if (D_004CD110 * 0.002f < buoyancyRatio) {
+        if (speedFactor == 0.0f) {
+            speedFactor = FUN_0044aa28(0.9f, D_004CD110);
+        }
+        CVectorPad newSpeed;
+        newSpeed.x = m_vecFrictionMoveSpeed.x * speedFactor;
+        newSpeed.y = m_vecFrictionMoveSpeed.y * speedFactor;
+        newSpeed.z = m_vecFrictionMoveSpeed.z;
+        newSpeed.pad = m_vecFrictionMoveSpeed.pad;
+        if (newSpeed.z < -0.1f) {
+            newSpeed.z = -0.01f;
+            FUN_002fa458(0.0f, 1.0f, &D_00520D60, m_audioEntityId, 0xA4);
+            CVectorPad splashPos;
+            splashPos.x = m_matrix.pos.x + newSpeed.x * 2.2f;
+            splashPos.y = m_matrix.pos.y + newSpeed.y * 2.2f;
+            splashPos.z = m_matrix.pos.z + newSpeed.z * 2.2f;
+            f32 waterZ = 0.0f;
+            if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+                splashPos.z = waterZ;
+            }
+            CVectorPad splashDir = CVectorPad(0.0f, 0.0f, 0.1f);
+            CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, splashPos,
+                                       splashDir, 0.0f, 0xC8, particleColor, true);
             D_00486DBC = D_004CD104 + 100;
             D_00486DB8 = D_004CD104 + 0x50;
-        } else if (nspd.z < -0.04f) {
-            nspd.z = -0.02f;
+        } else if (newSpeed.z < -0.04f) {
+            newSpeed.z = -0.02f;
         }
-        FUN_003562c0(ped, &nspd);
+        SetFrictionMoveSpeed(newSpeed);
     }
-    FUN_001f3060(ped);
+
+    if (D_00486DBC != 0 && D_00486DBC <= D_004CD104) {
+        CVectorPad splashPos = m_matrix.pos;
+        f32 waterZ = 0.0f;
+        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+            splashPos.z = waterZ;
+        }
+        if (splashPos.z != 0.0f) {
+            D_00486DBC = 0;
+            for (s32 i = 0; i < 4; i++) {
+                CVectorPad particlePos = splashPos;
+                particlePos.x += -0.75f + 1.5f * FUN_004080b8();
+                particlePos.y += -0.75f + 1.5f * FUN_004080b8();
+                CVectorPad particleDir = CVectorPad(0.0f, 0.0f, 0.0f);
+                CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, particlePos,
+                                       particleDir, NULL, 0.0f, particleColor, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    if (D_00486DB8 != 0 && D_00486DB8 <= D_004CD104) {
+        CVectorPad splashPos = m_matrix.pos;
+        f32 waterZ = 0.0f;
+        if (FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 0) != 0) {
+            splashPos.z = waterZ;
+        }
+        if (splashPos.z >= 0.0f) {
+            D_00486DB8 = 0;
+            splashPos.z += 0.25f;
+            CVectorPad target = CVectorPad(0.0f, 0.0f, 0.0f);
+            RwRGBA black;
+            black.red = 0;
+            black.green = 0;
+            black.blue = 0;
+            black.alpha = 0;
+            CParticleObject::AddObject(POBJECT_SPLASHES_AROUND, splashPos, target,
+                                       4.5f, 0x5DC, black, true);
+        }
+    }
+
+    }
+    UpdateStamina();
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f3390);
@@ -2308,9 +2502,11 @@ bool FUN_001f4998(u8* ped, u32* excludeAssoc) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_001f4a60(void) {
-    return 0;
+// Logic-verified against SLUS_215.90
+extern "C++" {
+CPed* CPed::FindFightTarget() {
+    return NULL;
+}
 }
 #else
 asm(".balign 8\n");
@@ -2318,33 +2514,32 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f4a60);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001f4a70(u8* ped) {
-    if (*(s32*)(ped + 0x8C4) == 0x11) {
+// Logic-verified against SLUS_215.90
+extern "C++" {
+void CPed::AlertNearbyPeds() {
+    if (m_nPedState == 0x11) {
         return;
     }
-    void* pedType = ((void*(*)(void*))(*(void***)(*(s32*)(ped + 0x5C)))[0x1C])(ped);
-    s32 idx = ((s32(*)(void*))(*(void***)(*(s32*)((u8*)pedType + 0x28)))[2])(pedType);
-    u8* info = (u8*)FUN_00120d50(*(u8**)(D_00481960 + 8) + idx * 0x40, ped);
-    if ((f32)*(u8*)(info + 0x14) <= 0.0f) {
+    CPedHostInfo* host = GetPedHostInfo();
+    s32 idx = host->GetAnimGroupId();
+    CPedAnimGroupInfo* animGroups =
+        *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    CPedStats* stats = FUN_00120d50(&animGroups[idx], this);
+    if (static_cast<u8>(stats->m_nPedStatsFlags) == 0) {
         return;
     }
-    if (*(u16*)(ped + 0x77A) != 0) {
-        for (s32 i = 0; i < (s32)*(u16*)(ped + 0x77A); i++) {
-            u8* other = *(u8**)(ped + 0x6F8 + i * 4);
-            CVector d;
-            d.x = *(f32*)(other + 0x30) - *(f32*)(ped + 0x30);
-            d.y = *(f32*)(other + 0x34) - *(f32*)(ped + 0x34);
-            d.z = *(f32*)(other + 0x38) - *(f32*)(ped + 0x38);
-            if (d.x * d.x + d.y * d.y + d.z * d.z < 16.0f &&
-                FUN_002fce00(2.0943952f, other, ped) != 0) {
-                s32 unk = 0;
-                if (FUN_001d5878(other, ped, &unk) != 0) {
-                    FUN_002201a0(other, ped);
-                }
+    for (s32 i = 0; i < static_cast<s32>(m_nNumNearPeds); i++) {
+        CPed* other = m_apNearPeds[i];
+        CVectorPad delta = other->m_matrix.pos - m_matrix.pos;
+        if (delta.MagnitudeSqr() < 16.0f &&
+            FUN_002fce00(2.0943952f, other, this) != 0) {
+            s32 unk = 0;
+            if (FUN_001d5878(other, this, &unk) != 0) {
+                FUN_002201a0(other, this);
             }
         }
     }
+}
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001f4a70);

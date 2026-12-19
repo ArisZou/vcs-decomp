@@ -126,7 +126,8 @@ enum eAnimBlendAssociationFlags {
 };
 
 struct CAnimBlendAssociation {
-    u8 m_pad00[0x08];           // 0x00..0x07
+    CAnimBlendAssociation* m_pNext; // 0x00..0x03
+    CAnimBlendAssociation* m_pPrev; // 0x04..0x07
     u32 m_nFlags;               // 0x08..0x0B
     u8 m_pad0C[0x04];           // 0x0C..0x0F
     f32 m_fBlendAmount;         // 0x10..0x13
@@ -136,7 +137,7 @@ struct CAnimBlendAssociation {
     f32 m_fCurrentTime;         // 0x28..0x2B
     f32 m_fSpeed;               // 0x2C..0x2F
     s16 m_nAnimId;              // 0x30..0x31
-    s16 m_nAnimFlags;           // 0x32..0x33
+    s16 m_nGroupId;             // 0x32..0x33
 
     inline f32 GetProgress() const {
         return m_fCurrentTime / m_pHierarchy->m_fTotalTime;
@@ -182,7 +183,8 @@ struct CPedBoneNodeInfo {
 };
 
 struct CPedStats {
-    u8 m_pad00[0x16];           // 0x00..0x15
+    u8 m_pad00[0x14];           // 0x00..0x13
+    u16 m_nPedStatsFlags;       // 0x14..0x15
     s8 m_fear;                  // 0x16
     s8 m_temper;                // 0x17
 };
@@ -258,7 +260,9 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_29 : 29;
+            u64 m_nPedFlags0Pad1_11 : 11;
+            u64 bIsInTheAir : 1;        // 0x1C8 bit 12 (0x1000)
+            u64 m_nPedFlags0Pad13_29 : 17;
             u64 bDrawLast : 1;          // 0x1C8 bit 30
             u64 m_nPedFlags0Pad31_41 : 11;
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
@@ -283,7 +287,9 @@ public:
             u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
             u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
-            u64 m_nPedFlagsPad17_41 : 25;
+            u64 m_nPedFlagsPad17_23 : 7;
+            u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
+            u64 m_nPedFlagsPad25_41 : 17;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
@@ -298,7 +304,13 @@ public:
             u64 m_nPedFlags2Pad0_3 : 4;
             u64 bMoveAreaFlag : 1;               // 0x1D8 bit 4 (0x10)
             u64 bHitMoveArea : 1;                // 0x1D8 bit 5 (0x20)
-            u64 m_nPedFlags2Pad6_63 : 58;
+            u64 m_nPedFlags2Pad6 : 1;
+            u64 bWaterContact : 1;               // 0x1D8 bit 7 (0x80)
+            u64 m_nPedFlags2Pad8_23 : 16;
+            u64 m_nWaterSplashMask : 4;          // 0x1D8 bits 24..27
+            u64 m_nPedFlags2Pad28_30 : 3;
+            u64 bInWaterVolume : 1;              // 0x1D8 bit 31 (0x80000000)
+            u64 m_nPedFlags2Pad32_63 : 32;
         };
         struct {
             u8 m_pad1D8_1D9[2];          // 0x1D8..0x1D9
@@ -694,6 +706,11 @@ public:
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
     void DeadPedMakesTyresBloody(void);
     void MakeTyresMuddySectorList(CPtrListDoubleLink& list) __asm__("FUN_0014f610");
+    void UpdateStamina() __asm__("FUN_001f3060");
+    void UpdateSwimmingAnims() __asm__("FUN_001f31a0");
+    void ProcessBuoyancy() __asm__("FUN_001f3390");
+    CPed* FindFightTarget() __asm__("FUN_001f4a60");
+    void AlertNearbyPeds() __asm__("FUN_001f4a70");
 };
 class CPlayerPed : public CPed {
 public:
