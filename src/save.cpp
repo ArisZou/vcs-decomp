@@ -13,7 +13,7 @@ extern u32 D_00489F14;
 extern u32 D_00489F20;
 extern u32 D_00489F24;
 extern u32 D_00489F7C;
-extern u32 D_00489EE4;
+extern f32 D_00489EE4;
 extern u32 D_00488284;
 extern u32 D_0048653C;
 extern u8* D_00486838;
@@ -26,29 +26,29 @@ extern u32 D_0048F548;
 extern u32 D_0048FCB0;
 
 extern u32 D_004CD104;
-extern u32 D_004CD110;
+extern f32 D_004CD110;
 extern u32 D_004CD118;
 extern u32 D_004CD124;
 extern u8 D_004CD128;
 extern u8 D_004CD148;
 extern u8 D_004CD149;
-extern u32 D_004CD168;
+extern f32 D_004CD168;
 extern char D_004CD1C0[];
 extern u16 D_004CD29E;
 extern u16 D_004CD2A0;
 extern u8 D_004CD2C4;
-extern u32 D_004CD2F0;
-extern u32 D_004CD300;
+extern f32 D_004CD2F0;
+extern f32 D_004CD300;
 extern u32 D_004CD344;
 extern u32 D_004CD348;
 extern u16 D_004CD608;
 extern u32 D_004CD60C;
 
-extern u32 D_006F4500[];
-extern u32 D_006F4504;
-extern u32 D_006F4508;
-extern u32 D_006F4C98;
-extern u32 D_006F4CBC;
+extern f32 D_006F4500[];
+extern f32 D_006F4504;
+extern f32 D_006F4508;
+extern f32 D_006F4C98;
+extern f32 D_006F4CBC;
 
 extern u8 D_004E4910[];
 struct CMemoryCard {
@@ -66,6 +66,94 @@ extern CMemoryCard D_00510480;
 extern u8 D_00510940[];
 extern u8 D_00520D60[];
 struct Float4 { f32 a, b, c, d; };
+
+struct CSaveDataBlockHeader {
+    char tag[4];
+    u32 size;
+};
+
+struct CDate {
+    s32 m_nSecond;
+    s32 m_nMinute;
+    s32 m_nHour;
+    s32 m_nDay;
+    s32 m_nMonth;
+    s32 m_nYear;
+};
+
+union CSaveVector {
+    Float4 m_Float4;
+    struct {
+        u32 m_nValue[3];
+        u8 m_bFlag;
+        u8 m_nPad[3];
+    } m_Parts;
+};
+
+struct CSaveSimpleVars {
+    u32 m_nUnk00;
+    u32 m_nVersion;
+    u32 m_nGameLevel;
+    u32 m_nGameArea;
+    u32 m_nUnk10;
+    u32 m_nUnk14;
+    u32 m_nUnk18;
+    u8 m_nClockHour;
+    u8 m_nClockMinute;
+    u16 m_nUnk1E;
+    u32 m_nGameTimer;
+    f32 m_fTimeScale;
+    f32 m_fTimeStep;
+    f32 m_fTimeStepNonClipped;
+    f32 m_fUnk30;
+    u32 m_nFrameCounter;
+    u16 m_nOldWeather;
+    u16 m_nNewWeather;
+    u16 m_nUnk3C;
+    u16 m_nPad3E;
+    u32 m_nUnk40;
+    f32 m_fWeatherInterpolation;
+    f32 m_fCameraX;
+    f32 m_fCameraY;
+    f32 m_fCameraZ;
+    f32 m_fUnk54;
+    f32 m_fUnk58;
+    u32 m_nUnk5C;
+    u32 m_nUnk60;
+    f32 m_fUnk64;
+    u32 m_nUnk68;
+    u8 m_bUnk6C;
+    u8 m_bSubtitles;
+    u16 m_nPad6E;
+    u32 m_nUnk70;
+    u32 m_nUnk74;
+    u32 m_nUnk78;
+    u32 m_nUnk7C;
+    u32 m_nWidescreen;
+    u32 m_nMusicVolume;
+    u32 m_nSfxVolume;
+    u8 m_nUnk8C;
+    u8 m_bUnk8D;
+    u8 m_nPad8E[2];
+    u32 m_nUnk90;
+    u8 m_nPad94[0x24];
+    u16 m_nUnk_B8;
+    u16 m_nPadBA;
+    u32 m_nUnkBC;
+    u8 m_bUnkC0;
+    u8 m_nPadC1[3];
+    u32 m_nUnkC4;
+    u32 m_nUnkC8;
+    u8 m_bUnkCC;
+    u8 m_nPadCD[3];
+    u32 m_nUnkD0;
+    u32 m_nUnkD4;
+    u8 m_bUnkD8;
+    u8 m_bUnkD9;
+    u8 m_nPadDA[2];
+    CSaveVector m_VectorAndFlag;
+    CDate m_Date;
+};
 extern Float4 D_0070EE40;
 extern u8 D_0070EE50[];
 extern u32 D_0070F050;
@@ -194,26 +282,26 @@ void* FUN_003ac678(s32 size);
 void FUN_003ac6b0(void* ptr);
 void FUN_003ac6d8(void* buf, u32 size);
 void* FUN_003ac700(void);
-void FUN_003ac710(const char* tag, const void* data, s32 size);
+void WriteSaveDataBlock(const char* tag, const void* data, s32 size) __asm__("FUN_003ac710");
 bool FUN_003ac800(const char* tag);
 u32 FUN_003ac838(void);
 void* FUN_003ac848(void);
-bool FUN_003ac858(void* dst, u32 maxSize);
+bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) __asm__("FUN_003ac858");
 void FUN_003ac8c0(void* dst, u32 maxSize);
 void FUN_003ac930(void);
 void FUN_003ac960(void);
-void FUN_003ac9c8(u8* simpleVars);
-void FUN_003acef0(u8* simpleVars);
+void SaveSimpleVars(CSaveSimpleVars* vars) __asm__("FUN_003ac9c8");
+void LoadSimpleVars(CSaveSimpleVars* vars) __asm__("FUN_003acef0");
 void* FUN_003ad460(u32* dt);
 void FUN_003ad480(u32* dt);
 s32 FUN_003ad4a0(s32* dt);
 s32 FUN_003ad4f8(u32* dt);
-bool FUN_003ad560(s32* dt);
+bool GetLocalDate(CDate* date) __asm__("FUN_003ad560");
 s32 FUN_003ad668(u32* a, u32* b);
 s32 FUN_003ad720(u32* a, u32* b);
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y);
 void FUN_003ad818(void);
-s32 FUN_003ad850(s32 slot);
+s32 SaveGameToSlot(s32 slot) __asm__("FUN_003ad850");
 s32 FUN_003adae0(void);
 s32 FUN_003addf8(s32* outFd, s32* outSize);
 bool FUN_003ade98(s32 fd, void* buf, s32 size);
@@ -257,19 +345,23 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ac710(const char* tag, const void* data, s32 size) {
-    if (data != NULL && size != 0) {
-        u32 aligned = (u32)(size + 3) & ~3U;
-        *D_00489EF4++ = (u8)tag[0];
-        *D_00489EF4++ = (u8)tag[1];
-        *D_00489EF4++ = (u8)tag[2];
-        *D_00489EF4++ = (u8)tag[3];
-        *(s32*)D_00489EF4 = size;
-        D_00489EF4 += 4;
-        FUN_0045cfb8(D_00489EF4, 0, aligned);
-        FUN_0045ce10(D_00489EF4, data, size);
-        D_00489EF4 += aligned;
+void WriteSaveDataBlock(const char* tag, const void* data, s32 size) {
+    if (data == NULL || size == 0) {
+        return;
     }
+
+    u32 alignedSize = (u32)(size + 3) & ~3U;
+    CSaveDataBlockHeader* header = (CSaveDataBlockHeader*)D_00489EF4;
+    header->tag[0] = tag[0];
+    header->tag[1] = tag[1];
+    header->tag[2] = tag[2];
+    header->tag[3] = tag[3];
+    header->size = (u32)size;
+
+    u8* payload = D_00489EF4 + sizeof(CSaveDataBlockHeader);
+    FUN_0045cfb8(payload, 0, alignedSize);
+    FUN_0045ce10(payload, data, size);
+    D_00489EF4 = payload + alignedSize;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac710);
@@ -292,14 +384,16 @@ void* FUN_003ac848(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-bool FUN_003ac858(void* dst, u32 maxSize) {
-    u8* p = D_00489EF8;
-    bool ok = *(u32*)(p + 4) <= maxSize;
-    if (ok) {
-        FUN_0045ce10(dst, p + 8, *(u32*)(p + 4));
-        D_00489EF8 += *(s32*)(p + 4) + 8;
+bool ReadSaveDataBlockChecked(void* dst, u32 maxSize) {
+    CSaveDataBlockHeader* header = (CSaveDataBlockHeader*)D_00489EF8;
+    u32 size = header->size;
+    if (size > maxSize) {
+        return false;
     }
-    return ok;
+
+    FUN_0045ce10(dst, D_00489EF8 + sizeof(CSaveDataBlockHeader), size);
+    D_00489EF8 += size + sizeof(CSaveDataBlockHeader);
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac858);
@@ -340,129 +434,129 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ac9c8(u8* simpleVars) {
-    *(u32*)(simpleVars + 0x04) = 3;
-    *(u32*)(simpleVars + 0x08) = D_004CD118;
-    *(u32*)(simpleVars + 0x0C) = D_00489F7C;
-    *(u32*)(simpleVars + 0x10) = *(u32*)(FUN_004769a0() + 4);
-    *(u32*)(simpleVars + 0x14) = D_004CD344;
-    *(u32*)(simpleVars + 0x18) = D_004CD348;
-    *(u8*)(simpleVars + 0x1C) = D_004CD148;
-    *(u8*)(simpleVars + 0x1D) = D_004CD149;
-    *(u16*)(simpleVars + 0x1E) = D_004CD2C4;
-    *(u32*)(simpleVars + 0x20) = D_00488284 + D_004CD104;
-    *(u32*)(simpleVars + 0x24) = D_004CD168;
-    *(u32*)(simpleVars + 0x28) = D_004CD110;
-    *(u32*)(simpleVars + 0x2C) = D_004CD300;
-    *(u32*)(simpleVars + 0x30) = D_00489EE4;
-    *(u32*)(simpleVars + 0x34) = D_004CD124;
-    *(u16*)(simpleVars + 0x38) = D_004CD29E;
-    *(u16*)(simpleVars + 0x3A) = D_004CD2A0;
-    *(u16*)(simpleVars + 0x3C) = D_004CD608;
-    *(u32*)(simpleVars + 0x40) = D_004CD60C;
-    *(u32*)(simpleVars + 0x44) = D_004CD2F0;
-    *(u32*)(simpleVars + 0x48) = D_006F4500[0];
-    *(u32*)(simpleVars + 0x4C) = D_006F4504;
-    *(u32*)(simpleVars + 0x50) = D_006F4508;
-    *(u32*)(simpleVars + 0x54) = D_006F4C98;
-    *(u32*)(simpleVars + 0x58) = D_006F4CBC;
-    *(u32*)(simpleVars + 0x5C) = *(u32*)(D_00486838 + 0x3370);
-    *(u32*)(simpleVars + 0x60) = *(u32*)(D_00486838 + 0x3374);
-    *(u32*)(simpleVars + 0x64) = *(u32*)(D_00486838 + 0x3378);
+void SaveSimpleVars(CSaveSimpleVars* vars) {
+    vars->m_nVersion = 3;
+    vars->m_nGameLevel = D_004CD118;
+    vars->m_nGameArea = D_00489F7C;
+    vars->m_nUnk10 = *(u32*)(FUN_004769a0() + 4);
+    vars->m_nUnk14 = D_004CD344;
+    vars->m_nUnk18 = D_004CD348;
+    vars->m_nClockHour = D_004CD148;
+    vars->m_nClockMinute = D_004CD149;
+    vars->m_nUnk1E = D_004CD2C4;
+    vars->m_nGameTimer = D_00488284 + D_004CD104;
+    vars->m_fTimeScale = D_004CD168;
+    vars->m_fTimeStep = D_004CD110;
+    vars->m_fTimeStepNonClipped = D_004CD300;
+    vars->m_fUnk30 = D_00489EE4;
+    vars->m_nFrameCounter = D_004CD124;
+    vars->m_nOldWeather = D_004CD29E;
+    vars->m_nNewWeather = D_004CD2A0;
+    vars->m_nUnk3C = D_004CD608;
+    vars->m_nUnk40 = D_004CD60C;
+    vars->m_fWeatherInterpolation = D_004CD2F0;
+    vars->m_fCameraX = D_006F4500[0];
+    vars->m_fCameraY = D_006F4504;
+    vars->m_fCameraZ = D_006F4508;
+    vars->m_fUnk54 = D_006F4C98;
+    vars->m_fUnk58 = D_006F4CBC;
+    vars->m_nUnk5C = *(u32*)(D_00486838 + 0x3370);
+    vars->m_nUnk60 = *(u32*)(D_00486838 + 0x3374);
+    vars->m_fUnk64 = *(f32*)(D_00486838 + 0x3378);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x68) = FUN_002af108(D_0048F3D0);
+    vars->m_nUnk68 = FUN_002af108(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0x6C) = FUN_002af138(D_0048F3D0);
+    vars->m_bUnk6C = FUN_002af138(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0x6D) = FUN_002af0f8(D_0048F3D0);
+    vars->m_bSubtitles = FUN_002af0f8(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x70) = FUN_002af118(D_0048F3D0);
-    *(u32*)(simpleVars + 0x74) = D_0048653C;
+    vars->m_nUnk70 = FUN_002af118(D_0048F3D0);
+    vars->m_nUnk74 = D_0048653C;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x78) = FUN_002af420(D_0048F3D0);
+    vars->m_nUnk78 = FUN_002af420(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x7C) = FUN_002af430(D_0048F3D0);
+    vars->m_nUnk7C = FUN_002af430(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x80) = FUN_002af658(D_0048F3D0);
+    vars->m_nWidescreen = FUN_002af658(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x84) = FUN_002af310(D_0048F3D0);
+    vars->m_nMusicVolume = FUN_002af310(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x88) = FUN_002af320(D_0048F3D0);
+    vars->m_nSfxVolume = FUN_002af320(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0x8C) = FUN_002af270(D_0048F3D0);
+    vars->m_nUnk8C = FUN_002af270(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0x8D) = FUN_002af450(D_0048F3D0);
-    *(u16*)(simpleVars + 0xB8) = *(u16*)(FUN_002852a8(0) + 0x92);
-    *(u32*)(simpleVars + 0xBC) = D_00487A58;
+    vars->m_bUnk8D = FUN_002af450(D_0048F3D0);
+    vars->m_nUnk_B8 = *(u16*)(FUN_002852a8(0) + 0x92);
+    vars->m_nUnkBC = D_00487A58;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0xC0) = FUN_002af440(D_0048F3D0);
+    vars->m_bUnkC0 = FUN_002af440(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0xE8) = FUN_002af678(D_0048F3D0);
-    *(u32*)(simpleVars + 0xC8) = D_0048A168;
+    vars->m_VectorAndFlag.m_Parts.m_bFlag = FUN_002af678(D_0048F3D0);
+    vars->m_nUnkC8 = D_0048A168;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0xCC) = FUN_002af168(D_0048F3D0);
+    vars->m_bUnkCC = FUN_002af168(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0xD0) = *FUN_002af3a8(D_0048F3D0);
+    vars->m_nUnkD0 = FUN_002af3a8(D_0048F3D0)[0];
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0xD4) = FUN_002af3a8(D_0048F3D0)[1];
+    vars->m_nUnkD4 = FUN_002af3a8(D_0048F3D0)[1];
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u32*)(simpleVars + 0x90) = (FUN_002af330(D_0048F3D0) != 0);
-    *(u32*)(simpleVars + 0xC4) = D_00487A54;
+    vars->m_nUnk90 = (FUN_002af330(D_0048F3D0) != 0);
+    vars->m_nUnkC4 = D_00487A54;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0xD8) = FUN_002af3e8(D_0048F3D0);
+    vars->m_bUnkD8 = FUN_002af3e8(D_0048F3D0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    *(u8*)(simpleVars + 0xD9) = FUN_002af3d0(D_0048F3D0);
+    vars->m_bUnkD9 = FUN_002af3d0(D_0048F3D0);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(u32*)(simpleVars + 0xDC) = *(u32*)(D_0048F548 + 0x1AF0);
+    vars->m_VectorAndFlag.m_Parts.m_nValue[0] = *(u32*)(D_0048F548 + 0x1AF0);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(u32*)(simpleVars + 0xE0) = *(u32*)(D_0048F548 + 0x1AF4);
+    vars->m_VectorAndFlag.m_Parts.m_nValue[1] = *(u32*)(D_0048F548 + 0x1AF4);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(u32*)(simpleVars + 0xE4) = *(u32*)(D_0048F548 + 0x1AF8);
-    FUN_003ad560((s32*)(simpleVars + 0xEC));
+    vars->m_VectorAndFlag.m_Parts.m_nValue[2] = *(u32*)(D_0048F548 + 0x1AF8);
+    GetLocalDate(&vars->m_Date);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac9c8);
@@ -470,61 +564,61 @@ INCLUDE_ASM("asm/nonmatchings/save", FUN_003ac9c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003acef0(u8* simpleVars) {
-    u32 uStack_50[2];
-    u32 uStack_40[3];
+void LoadSimpleVars(CSaveSimpleVars* vars) {
+    u32 ipodData[2];
+    u32 blipData[3];
 
     FUN_004769a0();
-    D_004CD118 = *(u32*)(simpleVars + 0x08);
-    D_00489F7C = *(u32*)(simpleVars + 0x0C);
-    D_00488284 = *(u32*)(simpleVars + 0x20);
-    D_004CD168 = *(u32*)(simpleVars + 0x24);
-    D_004CD110 = *(u32*)(simpleVars + 0x28);
-    D_004CD300 = *(u32*)(simpleVars + 0x2C);
-    D_00489EE4 = *(u32*)(simpleVars + 0x30);
-    D_004CD124 = *(u32*)(simpleVars + 0x34);
-    D_004CD29E = *(u16*)(simpleVars + 0x38);
-    D_004CD2A0 = *(u16*)(simpleVars + 0x3A);
-    D_004CD608 = *(u16*)(simpleVars + 0x3C);
-    D_004CD60C = *(u32*)(simpleVars + 0x40);
-    D_004CD2F0 = *(u32*)(simpleVars + 0x44);
-    D_006F4500[0] = *(u32*)(simpleVars + 0x48);
-    D_006F4504 = *(u32*)(simpleVars + 0x4C);
-    D_006F4508 = *(u32*)(simpleVars + 0x50);
-    D_006F4C98 = *(u32*)(simpleVars + 0x54);
-    D_006F4CBC = *(u32*)(simpleVars + 0x58);
-    *(u32*)(D_00486838 + 0x3370) = *(u32*)(simpleVars + 0x5C);
-    *(u32*)(D_00486838 + 0x3374) = *(u32*)(simpleVars + 0x60);
-    *(u32*)(D_00486838 + 0x3378) = *(u32*)(simpleVars + 0x64);
+    D_004CD118 = vars->m_nGameLevel;
+    D_00489F7C = vars->m_nGameArea;
+    D_00488284 = vars->m_nGameTimer;
+    D_004CD168 = vars->m_fTimeScale;
+    D_004CD110 = vars->m_fTimeStep;
+    D_004CD300 = vars->m_fTimeStepNonClipped;
+    D_00489EE4 = vars->m_fUnk30;
+    D_004CD124 = vars->m_nFrameCounter;
+    D_004CD29E = vars->m_nOldWeather;
+    D_004CD2A0 = vars->m_nNewWeather;
+    D_004CD608 = vars->m_nUnk3C;
+    D_004CD60C = vars->m_nUnk40;
+    D_004CD2F0 = vars->m_fWeatherInterpolation;
+    D_006F4500[0] = vars->m_fCameraX;
+    D_006F4504 = vars->m_fCameraY;
+    D_006F4508 = vars->m_fCameraZ;
+    D_006F4C98 = vars->m_fUnk54;
+    D_006F4CBC = vars->m_fUnk58;
+    *(u32*)(D_00486838 + 0x3370) = vars->m_nUnk5C;
+    *(u32*)(D_00486838 + 0x3374) = vars->m_nUnk60;
+    *(f32*)(D_00486838 + 0x3378) = vars->m_fUnk64;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af110(D_0048F3D0, *(u32*)(simpleVars + 0x68));
+    FUN_002af110(D_0048F3D0, vars->m_nUnk68);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af140(D_0048F3D0, *(s8*)(simpleVars + 0x6C) != 0);
+    FUN_002af140(D_0048F3D0, vars->m_bUnk6C != 0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af100(D_0048F3D0, *(s8*)(simpleVars + 0x6D) != 0);
+    FUN_002af100(D_0048F3D0, vars->m_bSubtitles != 0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af120(D_0048F3D0, *(u8*)(simpleVars + 0x70));
-    D_0048653C = *(u32*)(simpleVars + 0x74);
+    FUN_002af120(D_0048F3D0, (u8)vars->m_nUnk70);
+    D_0048653C = vars->m_nUnk74;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af428(D_0048F3D0, *(u32*)(simpleVars + 0x78));
+    FUN_002af428(D_0048F3D0, vars->m_nUnk78);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af438(D_0048F3D0, *(u32*)(simpleVars + 0x7C));
+    FUN_002af438(D_0048F3D0, vars->m_nUnk7C);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af660(D_0048F3D0, *(u32*)(simpleVars + 0x80));
+    FUN_002af660(D_0048F3D0, vars->m_nWidescreen);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
@@ -537,32 +631,32 @@ void FUN_003acef0(u8* simpleVars) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af318(D_0048F3D0, *(u32*)(simpleVars + 0x84));
+    FUN_002af318(D_0048F3D0, vars->m_nMusicVolume);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af328(D_0048F3D0, *(u32*)(simpleVars + 0x88));
+    FUN_002af328(D_0048F3D0, vars->m_nSfxVolume);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af278(D_0048F3D0, *(u8*)(simpleVars + 0x8C));
+    FUN_002af278(D_0048F3D0, vars->m_nUnk8C);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af458(D_0048F3D0, *(s8*)(simpleVars + 0x8D) != 0);
-    *(u16*)(FUN_002852a8(0) + 0x92) = *(u16*)(simpleVars + 0xB8);
-    D_00487A58 = *(u32*)(simpleVars + 0xBC);
+    FUN_002af458(D_0048F3D0, vars->m_bUnk8D != 0);
+    *(u16*)(FUN_002852a8(0) + 0x92) = vars->m_nUnk_B8;
+    D_00487A58 = vars->m_nUnkBC;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af680(D_0048F3D0, *(s8*)(simpleVars + 0xE8) != 0);
+    FUN_002af680(D_0048F3D0, vars->m_VectorAndFlag.m_Parts.m_bFlag != 0);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af448(D_0048F3D0, *(s8*)(simpleVars + 0xC0) != 0);
-    D_0048A168 = *(u32*)(simpleVars + 0xC8);
-    D_00487A54 = *(u32*)(simpleVars + 0xC4);
-    if (*(s8*)(simpleVars + 0xCC) == 0) {
+    FUN_002af448(D_0048F3D0, vars->m_bUnkC0 != 0);
+    D_0048A168 = vars->m_nUnkC8;
+    D_00487A54 = vars->m_nUnkC4;
+    if (vars->m_bUnkCC == 0) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
@@ -571,20 +665,20 @@ void FUN_003acef0(u8* simpleVars) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        uStack_50[0] = *(u32*)(simpleVars + 0xD0);
-        uStack_50[1] = *(u32*)(simpleVars + 0xD4);
-        FUN_002af3b0(D_0048F3D0, uStack_50);
+        ipodData[0] = vars->m_nUnkD0;
+        ipodData[1] = vars->m_nUnkD4;
+        FUN_002af3b0(D_0048F3D0, ipodData);
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        uStack_40[0] = *(u32*)(simpleVars + 0xD0);
-        u32 p = D_0048F3D0;
-        uStack_40[1] = *(u32*)(simpleVars + 0xD4);
-        uStack_40[2] = 0;
+        blipData[0] = vars->m_nUnkD0;
+        u32 prefs = D_0048F3D0;
+        blipData[1] = vars->m_nUnkD4;
+        blipData[2] = 0;
         if (D_0048F548 == 0) {
             FUN_00471a48();
         }
-        FUN_002af130(p, FUN_00115030(D_0048F548, uStack_40));
+        FUN_002af130(prefs, FUN_00115030(D_0048F548, blipData));
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
@@ -595,7 +689,7 @@ void FUN_003acef0(u8* simpleVars) {
             FUN_002af170(D_0048F3D0, 1);
         }
     }
-    if (*(s32*)(simpleVars + 0x90) != 0 && D_0048FCB0 == 0) {
+    if (vars->m_nUnk90 != 0 && D_0048FCB0 == 0) {
         FUN_00473e30();
     }
     if (D_0048F3D0 == 0) {
@@ -605,20 +699,20 @@ void FUN_003acef0(u8* simpleVars) {
     if (D_0048FCB0 == 0) {
         FUN_00473e30();
     }
-    FUN_00228700(*(u32*)(simpleVars + 0x14));
-    FUN_00228750(*(u8*)(simpleVars + 0x1C), *(u8*)(simpleVars + 0x1D));
+    FUN_00228700(vars->m_nUnk14);
+    FUN_00228750(vars->m_nClockHour, vars->m_nClockMinute);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af3f0(D_0048F3D0, *(u8*)(simpleVars + 0xD8));
+    FUN_002af3f0(D_0048F3D0, vars->m_bUnkD8);
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af3e0(D_0048F3D0, *(u8*)(simpleVars + 0xD9));
+    FUN_002af3e0(D_0048F3D0, vars->m_bUnkD9);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(Float4*)(D_0048F548 + 0x1AF0) = *(Float4*)(simpleVars + 0xDC);
+    *(Float4*)(D_0048F548 + 0x1AF0) = vars->m_VectorAndFlag.m_Float4;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003acef0);
@@ -660,13 +754,14 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-bool FUN_003ad560(s32* dt) {
+bool GetLocalDate(CDate* date) {
     s8 sec, min, hour, day, mon;
     s16 year;
     u8 clk[8];
 
-    if (FUN_0044f1f8(clk) == 0)
-        return 0;
+    if (FUN_0044f1f8(clk) == 0) {
+        return false;
+    }
     FUN_00452208(clk);
     sec = (clk[1] >> 4) * 10 + (clk[1] & 0xF);
     min = (clk[2] >> 4) * 10 + (clk[2] & 0xF);
@@ -674,8 +769,8 @@ bool FUN_003ad560(s32* dt) {
     day = (clk[5] >> 4) * 10 + (clk[5] & 0xF);
     mon = (clk[6] >> 4) * 10 + (clk[6] & 0xF);
     year = (clk[7] & 0xF) + (clk[7] >> 4) * 10 + 2000;
-    FUN_003ad7e0(dt, &sec, &min, &hour, &day, &mon, year);
-    return 1;
+    FUN_003ad7e0((s32*)date, &sec, &min, &hour, &day, &mon, year);
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003ad560);
@@ -735,35 +830,40 @@ void FUN_003ad818(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003ad850(s32 slot) {
+s32 SaveGameToSlot(s32 slot) {
     u32 scriptSize = 0;
     u32 garageSize = 0;
     u32 statsSize = 0;
     u32 pedTypeSize = 0;
-    u32 dummy = 0;
-    u8 simpleVars[0x104];
+    CSaveSimpleVars simpleVars;
     u32 checksum = 0;
 
     void* tmpBuf = FUN_003ac678(0x18000);
     FUN_003ac960();
     void* workBuf = FUN_003ac678(0x18000);
     FUN_003ac6d8(workBuf, 0x18000);
-    FUN_003ad460((u32*)(simpleVars + 0xEC));
-    FUN_003ac9c8(simpleVars);
-    FUN_003ac710(D_004BC418, simpleVars, 0x104);
+    FUN_003ad460((u32*)&simpleVars.m_Date);
+    SaveSimpleVars(&simpleVars);
+    WriteSaveDataBlock(D_004BC418, &simpleVars, 0x104);
+
     FUN_00259f70(tmpBuf, &scriptSize);
-    FUN_003ac710(D_004BC420, tmpBuf, scriptSize);
+    WriteSaveDataBlock(D_004BC420, tmpBuf, scriptSize);
+
     FUN_0025e008(tmpBuf, &garageSize);
-    FUN_003ac710(D_004BC428, tmpBuf, garageSize);
+    WriteSaveDataBlock(D_004BC428, tmpBuf, garageSize);
+
     FUN_00249080(D_004E4910 + (u32)D_004CD128 * 100, tmpBuf, &statsSize);
-    FUN_003ac710(D_004BC430, tmpBuf, statsSize);
+    WriteSaveDataBlock(D_004BC430, tmpBuf, statsSize);
+
     FUN_0028e980(tmpBuf, &pedTypeSize);
-    FUN_003ac710(D_004BC438, tmpBuf, pedTypeSize);
+    WriteSaveDataBlock(D_004BC438, tmpBuf, pedTypeSize);
+
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
     FUN_001181a8(D_0048F548, tmpBuf, &pedTypeSize);
-    FUN_003ac710(D_004BC440, tmpBuf, pedTypeSize);
+    WriteSaveDataBlock(D_004BC440, tmpBuf, pedTypeSize);
+
     checksum = 0;
     FUN_00275b70(&D_00510480, slot, FUN_003ac700(), FUN_003ae810(0x17FFC));
     if (D_005104D4 == 0x1B) {
@@ -773,6 +873,7 @@ s32 FUN_003ad850(s32 slot) {
         while (p - base < size) {
             checksum += *p++;
         }
+
         FUN_00275b70(&D_00510480, slot, &checksum, 4);
         if (D_005104D4 == 0x1B) {
             FUN_00285070();
@@ -783,6 +884,7 @@ s32 FUN_003ad850(s32 slot) {
             return 1;
         }
     }
+
     if (tmpBuf != NULL) {
         FUN_003ac6b0(tmpBuf);
     }
@@ -819,7 +921,7 @@ s32 FUN_003adae0(void) {
                     u32 sz = FUN_003ac838();
                     if (FUN_0025a348(p, sz) != 0) {
                         FUN_003ac930();
-                        FUN_003acef0(simpleVars);
+                        LoadSimpleVars((CSaveSimpleVars*)simpleVars);
                         if (FUN_003ac800(D_004BC428)) {
                             p = FUN_003ac848();
                             sz = FUN_003ac838();
@@ -1001,7 +1103,7 @@ s32 FUN_003ae160(s32 slot) {
             FUN_002759e8(&D_00510480, fd, FUN_003ac700(), 0x10C);
             if (D_005104D4 == 0x1B) {
                 FUN_003ac800(D_004BC418);
-                if (FUN_003ac858(simpleVars, 0x104)) {
+                if (ReadSaveDataBlockChecked(simpleVars, 0x104)) {
                     if (FUN_003ad4a0((s32*)dateA) == 0 && FUN_003ad4f8(dateA) != 0) {
                         s32 off = D_00510514 * 0x4C0 + slot * 0x18;
                         for (s32 i = 0; i < 6; i++) {
