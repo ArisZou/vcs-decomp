@@ -9,6 +9,7 @@
 #include "CPlayerInfo.h"
 #include "CHud.h"
 #include "CTheZones.h"
+#include "CCutsceneMgr.h"
 
 template <class ForwardIter, class T>
 inline void ws_fill(ForwardIter first, ForwardIter last, const T& val) {
@@ -95,6 +96,20 @@ struct OverlayEntry {
     u32 m_pMatrix;      // 0x08
     u32 m_time;         // 0x0C
 }; // 0x10
+
+struct OverlayModelInfo {
+    f32 m_scaleX;       // 0x00
+    f32 m_scaleY;       // 0x04
+    f32 m_scaleZ;       // 0x08
+    u16 m_pad0C;        // 0x0C
+    u16 m_model;        // 0x0E
+    f32 m_translateX;   // 0x10
+    f32 m_translateY;   // 0x14
+    f32 m_translateZ;   // 0x18
+    u8 m_pad1C;         // 0x1C
+    u8 m_nodeIndex;     // 0x1D
+    u16 m_childModel;   // 0x1E
+}; // 0x20
 
 struct WorldSectorOverlayPacket {
     f32 m_distance;     // 0x00
@@ -418,7 +433,15 @@ extern "C" {
     void WorldSectors_Reset(WorldSectors* ws) __asm__("FUN_0023b860");
     void FUN_00396750(void*);
     void FUN_00126698(void*);
-    void FUN_002418f0(void*, s32);
+    void WorldSectors_CancelLoad(WorldSectors* ws, s32 unload) __asm__("FUN_002418f0");
+    void* WorldSectors_GetDictionaryBuffer(WorldSectors* ws) __asm__("FUN_00241a18");
+    void WorldSectors_DrawOverlayEntry(WorldSectors* ws, OverlayEntry* entry) __asm__("FUN_00241a88");
+    void WorldSectors_ComposeOverlayMatrix(CMatrix* out, const CMatrix* matrix,
+                                           const CVectorPad* scale,
+                                           const CVectorPad* translation) __asm__("FUN_00241b58");
+    void WorldSectors_AddOverlayEntry(WorldSectors* ws, OverlayModelInfo* modelInfo,
+                                      CEntity* entity) __asm__("FUN_00241d28");
+    void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) __asm__("FUN_00241f00");
     void WorldSectors_ResetBuildingStates(WorldSectors* ws) __asm__("FUN_0023d4d0");
     void* FUN_002bb658(void);
     void* FUN_002bc730(void*, s32);
@@ -438,7 +461,6 @@ extern "C" {
                                           s32 value) __asm__("FUN_0023d3a0");
     void FUN_002411c0(void*);
     s32 FUN_002415b0(void*, s32, s32);
-    void FUN_00241f00(f32, f32, CVector4*);
     void FUN_0018ed28(CVector4*);
     void FUN_00317c90(void*, s32, u32);
     void FUN_002f5c80(s32);
@@ -468,7 +490,6 @@ extern "C" {
     void FUN_001cece8(void*, s32, s32, s32, s32, s32);
     void FUN_001cedf8(void*, s32);
     void FUN_001ced88(void*, s32, s32, s32);
-    void FUN_00241a88(void*, u8*);
     void FUN_00470cf8(void);
     s32 FUN_0031c178(CHud* hud);
     void FUN_0031c168(CHud* hud, s32 val);
@@ -563,7 +584,7 @@ extern "C" {
     extern f32 D_006F4508;
     extern s32 D_004CD118;
     extern CTheZones* D_00488C60;
-    extern void* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
 
     CVectorPad FUN_0024a0d8(u8**);
     CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
@@ -912,7 +933,7 @@ extern "C" void FUN_0023b830(void* p, u32 value) {
 
 #ifdef NON_MATCHING
 void WorldSectors_Reset(WorldSectors* ws) {
-    FUN_002418f0(ws, 1);
+    WorldSectors_CancelLoad(ws, 1);
     WorldSectors_ResetBuildingStates(ws);
 
     ws_fill(ws->m_slotValues, ws->m_slotValues + 100, 0u);
@@ -952,7 +973,7 @@ void WorldSectors_InitWorld(void* p, s32 mode) {
         ws->m_queueTail = 0;
         ws->m_queueTail2 = 0;
     } else {
-        FUN_002418f0(p, 1);
+        WorldSectors_CancelLoad(ws, 1);
         WorldSectors_UnloadCell(ws);
         ws->m_pCell2->m_field00 = 0;
         ws->m_pCell2->m_field08 = -1;
@@ -999,7 +1020,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ba70);
 // Logic-verified against SLUS_215.90.
 void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     WorldSectors* ws = static_cast<WorldSectors*>(p);
-    FUN_002418f0(p, 1);
+    WorldSectors_CancelLoad(ws, 1);
     if (ws->m_nLevel == newLevel) {
         return;
     }
@@ -1098,7 +1119,7 @@ void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
     WorldSectors_UpdateOverride(ws, -1);
     if (wantsFixup) {
         CVector4 pos;
-        FUN_00241f00((f32)cellX, (f32)cellY, &pos);
+        WorldSectors_GridToWorld((f32)cellX, (f32)cellY, &pos);
         WorldSectors_UpdateFocus(p, &pos);
     }
 }
@@ -1284,12 +1305,12 @@ void WorldSectors_UpdateFocus(void* p, CVector4* pos) {
                 WorldSectorCell* swapSlot = ws->m_pCell2;
                 bool sameSlot = (u32)swapSlot->m_field08 == col && (u32)swapSlot->m_field0C == row;
                 if (!sameSlot || swapSlot->m_field18 == 0) {
-                    FUN_002418f0(p, 0);
+                    WorldSectors_CancelLoad(ws, 0);
                 }
             } else {
                 bool sameSlot = slot->m_field08 == cellX && slot->m_field0C == cellY;
                 if (!sameSlot) {
-                    FUN_002418f0(p, 0);
+                    WorldSectors_CancelLoad(ws, 0);
                 }
             }
             while (!FUN_002419f8(p)) {
@@ -1491,7 +1512,7 @@ void WorldSectors_Process(void* p) {
     }
 
     CVector4 cellPos;
-    FUN_00241f00((f32)ws->m_pCell0->m_field08, (f32)ws->m_pCell0->m_field0C, &cellPos);
+    WorldSectors_GridToWorld((f32)ws->m_pCell0->m_field08, (f32)ws->m_pCell0->m_field0C, &cellPos);
 
     f32 dx = cellPos.x - camPos.x;
     f32 dy = cellPos.y - camPos.y;
@@ -1503,7 +1524,7 @@ void WorldSectors_Process(void* p) {
     WorldSectorCell* nextCell = ws->m_pCell1;
     if (nextCell->m_field08 > 0 && nextCell->m_field18 != 0) {
         if (FUN_00242078(p, nextCell->m_field08 / 3, nextCell->m_field0C / 3) != 0) {
-            FUN_00241f00((f32)nextCell->m_field08, (f32)nextCell->m_field0C, &cellPos);
+            WorldSectors_GridToWorld((f32)nextCell->m_field08, (f32)nextCell->m_field0C, &cellPos);
             dx = cellPos.x - camPos.x;
             dy = cellPos.y - camPos.y;
             dz = cellPos.z - camPos.z;
@@ -1515,7 +1536,7 @@ void WorldSectors_Process(void* p) {
     f32 thirdDist = D_004ADB9C;
     if (thirdCell->m_field08 > 0 && thirdCell->m_field18 != 0 && FUN_002419f8(p)) {
         if (FUN_00242078(p, thirdCell->m_field08 / 3, thirdCell->m_field0C / 3) != 0) {
-            FUN_00241f00((f32)thirdCell->m_field08, (f32)thirdCell->m_field0C, &cellPos);
+            WorldSectors_GridToWorld((f32)thirdCell->m_field08, (f32)thirdCell->m_field0C, &cellPos);
             dx = cellPos.x - camPos.x;
             dy = cellPos.y - camPos.y;
             dz = cellPos.z - camPos.z;
@@ -1656,7 +1677,7 @@ extern "C" bool FUN_0023d050(void* p) {
     if (*(s32*)(base + 0x264) != 0) {
         return false;
     }
-    FUN_002418f0(p, 1);
+    WorldSectors_CancelLoad(static_cast<WorldSectors*>(p), 1);
     *(s32*)(base + 0x268) = 1;
     s32* sub = *(s32**)(base + 0x248);
     FUN_002415b0(p, sub[2], sub[3]);
@@ -1870,7 +1891,7 @@ void WorldSectors_SwapCells(WorldSectors* ws) {
     FUN_002411c0(ws);
 
     CVector4 sectorPos;
-    FUN_00241f00((f32)ws->m_pCell1->m_field08,
+    WorldSectors_GridToWorld((f32)ws->m_pCell1->m_field08,
                  (f32)ws->m_pCell1->m_field0C, &sectorPos);
 
     WorldSectorCell* oldCell0 = ws->m_pCell0;
@@ -2190,7 +2211,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023E324);
 void WorldSectors_UpdateCellOffset(WorldSectors* ws) {
     CVector4 cellPos;
     WorldSectorCell* cell = ws->m_pCell0;
-    FUN_00241f00((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
+    WorldSectors_GridToWorld((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
     CVector4 negPos(-cellPos.x, -cellPos.y, -cellPos.z);
     D_006FE980 = negPos;
     FUN_0018ed28(&negPos);
@@ -2450,7 +2471,7 @@ static inline void WsProcessOverlayHeads(WorldSectors* ws, void* p, s32 range) {
     if (range < 6) {
         while (idx >= 0) {
             OverlayEntry* entry = &ws->m_overlayEntries[idx];
-            FUN_00241a88(p, (u8*)entry);
+            WorldSectors_DrawOverlayEntry(ws, entry);
             idx = entry->m_next;
         }
     } else {
@@ -2520,7 +2541,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
     }
 
     CVector4 cellPos;
-    FUN_00241f00(static_cast<f32>(cell->m_field08),
+    WorldSectors_GridToWorld(static_cast<f32>(cell->m_field08),
                  static_cast<f32>(cell->m_field0C), &cellPos);
     f32 negCellX = -cellPos.x;
     f32 negCellY = -cellPos.y;
@@ -2605,7 +2626,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
     FUN_001a6fb0();
 
     CVector4 cellPos2;
-    FUN_00241f00(static_cast<f32>(ws->m_pCell0->m_field08),
+    WorldSectors_GridToWorld(static_cast<f32>(ws->m_pCell0->m_field08),
                  static_cast<f32>(ws->m_pCell0->m_field0C), &cellPos2);
     CVector4 negCellPos;
     negCellPos.x = -cellPos2.x;
@@ -2663,7 +2684,7 @@ void WorldSectors_Draw(void* p, s32 pass) {
 
     WorldSectorCell* nextCell = ws->m_pCell1;
     CVector4 nextCellPos;
-    FUN_00241f00(static_cast<f32>(nextCell->m_field08),
+    WorldSectors_GridToWorld(static_cast<f32>(nextCell->m_field08),
                  static_cast<f32>(nextCell->m_field0C), &nextCellPos);
     CVector4 negNextCellPos;
     negNextCellPos.x = -nextCellPos.x;
@@ -2919,7 +2940,8 @@ void WorldSectors_Draw(void* p, s32 pass) {
                     WorldSectors_DrawSectorNode(static_cast<WorldSectors*>(p),
                                                 static_cast<WorldSectorNode*>(entry->m_pSource));
                 } else {
-                    FUN_00241a88(p, static_cast<u8*>(entry->m_pSource));
+                    WorldSectors_DrawOverlayEntry(
+                        ws, static_cast<OverlayEntry*>(entry->m_pSource));
                 }
                 entry++;
             } while (entry != overlayEnd);
@@ -3024,7 +3046,8 @@ void WorldSectors_DrawOverlayPacket(void* p, WorldSectorOverlayPacket* entry,
         WorldSectors_DrawSectorNode(static_cast<WorldSectors*>(p),
                                                 static_cast<WorldSectorNode*>(entry->m_pSource));
     } else {
-        FUN_00241a88(p, static_cast<u8*>(entry->m_pSource));
+        WorldSectors_DrawOverlayEntry(
+            ws, static_cast<OverlayEntry*>(entry->m_pSource));
     }
 
     WorldSectorOverlayPacket* next = entry + 1;
@@ -3673,39 +3696,36 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002417d0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002418f0(void* p, s32 flag) {
-    u8* base = (u8*)p;
-    if (flag != 0) {
-        if (*(s32*)(*(u8**)(base + 0x250) + 4) != 0 ||
-            *(s32*)(*(u8**)(base + 0x248) + 4) != 0) {
-            FUN_0023c6b0(p);
+// Logic-verified against SLUS_215.90.
+void WorldSectors_CancelLoad(WorldSectors* ws, s32 unload) {
+    if (unload != 0) {
+        if (ws->m_pCell1->m_field04 != 0 || ws->m_pCell0->m_field04 != 0) {
+            FUN_0023c6b0(ws);
         }
-        if (*(s32*)(base + 0x264) != 0) {
-            WorldSectors_UnloadCell(static_cast<WorldSectors*>(p));
+        if (ws->m_264 != 0) {
+            WorldSectors_UnloadCell(ws);
         }
     }
-    if (!FUN_002419f8(p)) {
+    if (!FUN_002419f8(ws)) {
         FUN_002419c8();
-        *(s32*)(base + 0x26c) = 1;
-        FUN_002208d0(*(s32*)(base + 0x27c));
+        ws->m_26c = 1;
+        FUN_002208d0(ws->m_27c);
         FUN_002419d0();
-        WorldSectors_UpdateRequest(static_cast<WorldSectors*>(p), 1);
-        u8* q = *(u8**)(base + 0x25c);
-        *(s32*)(base + 0x284) = 0;
-        *(s32*)(base + 0x26c) = 0;
-        *(s32*)(q + 0) = 0;
-        *(s32*)(q + 8) = -1;
-        q = *(u8**)(base + 0x258);
-        *(s32*)(q + 8) = -1;
-        *(s32*)(q + 0) = 0;
-        *(s32*)(base + 0x27c) = 0;
+        WorldSectors_UpdateRequest(ws, 1);
+        ws->m_pQuad2->m_field00 = 0;
+        ws->m_pQuad2->m_field08 = -1;
+        ws->m_requestMode = 0;
+        ws->m_26c = 0;
+        ws->m_pCell2->m_field08 = -1;
+        ws->m_pCell2->m_field00 = 0;
+        ws->m_27c = 0;
     } else {
-        *(s32*)(base + 0x27c) = 0;
+        ws->m_27c = 0;
     }
-    *(s32*)(base + 0x284) = 0;
-    *(s32*)(base + 0x288) = 0;
-    *(s32*)(base + 0x414) = 0;
-    *(s32*)(base + 0x270) = 0;
+    ws->m_requestMode = 0;
+    ws->m_pRequestDesc = NULL;
+    ws->m_nPendingCount = 0;
+    ws->m_270 = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_002418f0);
@@ -3735,21 +3755,18 @@ extern "C" bool FUN_002419f8(void* p) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00241a18(void* p) {
-    FUN_002418f0(p, 1);
-    u8* base = (u8*)p;
-    s32* ptr;
-    ptr = *(s32**)(base + 0x258);
-    ptr[0] = 0;
-    ptr[2] = -1;
-    ptr = *(s32**)(base + 0x25c);
-    ptr[2] = -1;
-    ptr[0] = 0;
-    s32 res = *(s32*)(*(u8**)(base + 0x258) + 0x10);
-    if (res == 0) {
-        res = *(s32*)(*(u8**)(base + 0x25c) + 0x10);
+// Logic-verified against SLUS_215.90.
+void* WorldSectors_GetDictionaryBuffer(WorldSectors* ws) {
+    WorldSectors_CancelLoad(ws, 1);
+    ws->m_pCell2->m_field00 = 0;
+    ws->m_pCell2->m_field08 = -1;
+    ws->m_pQuad2->m_field08 = -1;
+    ws->m_pQuad2->m_field00 = 0;
+    void* data = ws->m_pCell2->m_pData;
+    if (data == NULL) {
+        data = ws->m_pQuad2->m_pData;
     }
-    return res;
+    return data;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241a18);
@@ -3762,15 +3779,14 @@ extern "C" s32 FUN_00241a80(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00241a88(void* p, u8* msg) {
-    if (0xe6670U - FUN_00476770(D_00520F90) > 0x12bffU && D_0048702C != 0) {
-        u8 buf[0x50];
-        u16 a = *(u16*)(msg + 6);
-        u32 b = *(u32*)(msg + 8);
-        *(u16*)(buf + 2) = a;
-        *(u32*)(buf + 0xc) = b;
-        WorldSectors_DrawSectorNode(static_cast<WorldSectors*>(p),
-                                    reinterpret_cast<WorldSectorNode*>(buf));
+// Logic-verified against SLUS_215.90.
+void WorldSectors_DrawOverlayEntry(WorldSectors* ws, OverlayEntry* entry) {
+    if (0xe6670U - static_cast<u32>(FUN_00476770(D_00520F90)) > 0x12bffU &&
+        D_0048702C != 0) {
+        WorldSectorNode node;
+        node.m_worldIndex = entry->m_model;
+        node.m_pMatrix = reinterpret_cast<f32*>(static_cast<u32>(entry->m_pMatrix));
+        WorldSectors_DrawSectorNode(ws, &node);
     }
 }
 #else
@@ -3786,29 +3802,33 @@ extern "C" void FUN_00241b08(void* p) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void FUN_00241b58(float* out, const float* matrix, const float* scale,
-                             const float* translation) {
-    f32 tx = translation[0];
-    f32 ty = translation[1];
-    f32 tz = translation[2];
+void WorldSectors_ComposeOverlayMatrix(CMatrix* out, const CMatrix* matrix,
+                                       const CVectorPad* scale,
+                                       const CVectorPad* translation) {
+    f32 tx = translation->x;
+    f32 ty = translation->y;
+    f32 tz = translation->z;
 
-    out[0] = matrix[0] * scale[0];
-    out[1] = matrix[1] * scale[0];
-    out[2] = matrix[2] * scale[0];
-    out[3] = 0.0f;
-    out[4] = matrix[4] * scale[1];
-    out[5] = matrix[5] * scale[1];
-    out[6] = matrix[6] * scale[1];
-    out[7] = 0.0f;
-    out[8] = matrix[8] * scale[2];
-    out[9] = matrix[9] * scale[2];
-    out[10] = matrix[10] * scale[2];
-    out[11] = 0.0f;
+    out->right.x = matrix->right.x * scale->x;
+    out->right.y = matrix->right.y * scale->x;
+    out->right.z = matrix->right.z * scale->x;
+    out->right.pad = 0.0f;
+    out->up.x = matrix->up.x * scale->y;
+    out->up.y = matrix->up.y * scale->y;
+    out->up.z = matrix->up.z * scale->y;
+    out->up.pad = 0.0f;
+    out->at.x = matrix->at.x * scale->z;
+    out->at.y = matrix->at.y * scale->z;
+    out->at.z = matrix->at.z * scale->z;
+    out->at.pad = 0.0f;
 
-    out[12] = matrix[12] + matrix[0] * tx + matrix[4] * ty + matrix[8] * tz + D_006FE980.x;
-    out[13] = matrix[13] + matrix[1] * tx + matrix[5] * ty + matrix[9] * tz + D_006FE980.y;
-    out[14] = matrix[14] + matrix[2] * tx + matrix[6] * ty + matrix[10] * tz + D_006FE980.z;
-    out[15] = 1.0f;
+    out->pos.x = matrix->pos.x + matrix->right.x * tx + matrix->up.x * ty +
+                 matrix->at.x * tz + D_006FE980.x;
+    out->pos.y = matrix->pos.y + matrix->right.y * tx + matrix->up.y * ty +
+                 matrix->at.y * tz + D_006FE980.y;
+    out->pos.z = matrix->pos.z + matrix->right.z * tx + matrix->up.z * ty +
+                 matrix->at.z * tz + D_006FE980.z;
+    out->pos.pad = 1.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241b58);
@@ -3816,56 +3836,57 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241b58);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void FUN_00241d28(void* p, void* modelInfoPtr, void* transformPtr) {
-    u8* base = (u8*)p;
-    s32 count = *(s32*)(base + 0x1fe0);
+void WorldSectors_AddOverlayEntry(WorldSectors* ws, OverlayModelInfo* modelInfo,
+                                  CEntity* entity) {
+    s32 count = ws->m_nOverlayCount;
     if (count >= 300) {
         return;
     }
 
-    u8* modelInfo = (u8*)modelInfoPtr;
-    u8* transform = (u8*)transformPtr;
-    f32 dx = *(f32*)(transform + 0x30) - D_006F44D0.m_matrix.pos.x;
-    f32 dy = *(f32*)(transform + 0x34) - D_006F44D0.m_matrix.pos.y;
-    f32 dz = *(f32*)(transform + 0x38) - D_006F44D0.m_matrix.pos.z;
+    f32 dx = entity->m_matrix.pos.x - TheCamera.m_matrix.pos.x;
+    f32 dy = entity->m_matrix.pos.y - TheCamera.m_matrix.pos.y;
+    f32 dz = entity->m_matrix.pos.z - TheCamera.m_matrix.pos.z;
     f32 distSq = dx * dx + dy * dy + dz * dz;
     if (distSq > 10000.0f) {
         return;
     }
 
-    u8* entry = base + count * 0x10 + 0x1fe4;
-    *(u16*)(entry + 6) = *(u16*)(modelInfo + 0xe);
-    *(u32*)(entry + 0xc) = (u32)FUN_002f7420();
+    OverlayEntry* entry = &ws->m_overlayEntries[count];
+    entry->m_model = modelInfo->m_model;
+    entry->m_time = static_cast<u32>(FUN_002f7420());
 
-    GsBuffer00520F90* gs = (GsBuffer00520F90*)D_00520F90;
+    GsBuffer00520F90* gs = reinterpret_cast<GsBuffer00520F90*>(D_00520F90);
     gs->unk1C -= 0x400;
     u32 freeSpace = FUN_00478628(D_00520F90);
     u32 matrixPtr = 0;
     if (freeSpace > 0x3ff) {
         matrixPtr = gs->unk1C;
     }
-    *(u32*)(entry + 8) = matrixPtr;
+    entry->m_pMatrix = matrixPtr;
 
-    FUN_00241b58((float*)matrixPtr, (const float*)transform, (const float*)modelInfo,
-                 (const float*)(modelInfo + 0x10));
+    WorldSectors_ComposeOverlayMatrix(
+        reinterpret_cast<CMatrix*>(matrixPtr),
+        &entity->m_matrix,
+        reinterpret_cast<const CVectorPad*>(&modelInfo->m_scaleX),
+        reinterpret_cast<const CVectorPad*>(&modelInfo->m_translateX));
 
-    u8 node = modelInfo[0x1d];
-    *(u16*)(entry + 4) = *(u16*)(base + 0x32a4 + (u32)node * 2);
-    *(u16*)(base + 0x32a4 + (u32)node * 2) = (u16)count;
+    u8 node = modelInfo->m_nodeIndex;
+    entry->m_next = ws->m_overlayHeads[node];
+    ws->m_overlayHeads[node] = static_cast<s16>(count);
     s32 newCount = count + 1;
-    *(s32*)(base + 0x1fe0) = newCount;
+    ws->m_nOverlayCount = newCount;
 
     if (node == 7) {
-        *(f32*)(entry + 0) = CVectorSqrt(distSq);
-    } else if (*(u16*)(modelInfo + 0x1e) != 0 && newCount < 300) {
-        u8* child = base + newCount * 0x10 + 0x1fe4;
-        *(u16*)(child + 6) = *(u16*)(modelInfo + 0x1e);
-        *(u32*)(child + 0xc) = *(u32*)(entry + 0xc);
-        *(u32*)(child + 8) = *(u32*)(entry + 8);
-        *(u16*)(child + 4) = *(u16*)(base + 0x32b2);
-        *(f32*)(entry + 0) = CVectorSqrt(distSq);
-        *(u16*)(base + 0x32b2) = (u16)newCount;
-        *(s32*)(base + 0x1fe0) = newCount + 1;
+        entry->m_distance = CVectorSqrt(distSq);
+    } else if (modelInfo->m_childModel != 0 && newCount < 300) {
+        OverlayEntry* child = &ws->m_overlayEntries[newCount];
+        child->m_model = modelInfo->m_childModel;
+        child->m_time = entry->m_time;
+        child->m_pMatrix = entry->m_pMatrix;
+        child->m_next = ws->m_overlayHeads[7];
+        entry->m_distance = CVectorSqrt(distSq);
+        ws->m_overlayHeads[7] = static_cast<s16>(newCount);
+        ws->m_nOverlayCount = newCount + 1;
     }
 }
 #else
@@ -3874,21 +3895,21 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241d28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_00241f00(f32 x, f32 y, CVector4* out) {
-    f32 z = (f32)((s32)(D_006F4508 + 16.0f) & ~0x1f);
+void WorldSectors_GridToWorld(f32 gridX, f32 gridY, CVector4* out) {
+    f32 z = static_cast<f32>(static_cast<s32>(D_006F4508 + 16.0f) & ~0x1f);
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)((u8*)D_0048F820 + 0x34) != 2) {
+    if (D_0048F820->m_nState != 2) {
         z = 0.0f;
     }
     if (D_004CD118 == 3) {
         z = -230.0f;
     }
-    f32 parity = (f32)((s32)y & 1);
+    f32 parity = static_cast<f32>(static_cast<s32>(gridY) & 1);
     out->z = z;
-    out->y = (y + 0.5f) * 108.25f - 2000.0f;
-    out->x = (x + 0.5f - parity * 0.5f) * 125.0f - 2400.0f;
+    out->y = (gridY + 0.5f) * 108.25f - 2000.0f;
+    out->x = (gridX + 0.5f - parity * 0.5f) * 125.0f - 2400.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_00241f00);
