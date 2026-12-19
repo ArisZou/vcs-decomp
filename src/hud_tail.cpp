@@ -2619,114 +2619,10 @@ void FUN_004431d8(void) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431d8);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431f8);
-
-#ifdef NON_MATCHING
-void FUN_004438e8(u32 param_1) {
-    FUN_004430d0();
-    FUN_0045e370();
-    return FUN_0046d928(param_1);
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004438e8);
-#endif
-
-s64 FUN_00443918(float param_1) {
-    s64 res;
-    if (param_1 < 0.0f) {
-        res = -FUN_00443958(-param_1);
-    } else {
-        res = FUN_00443958(param_1);
-    }
-    return res;
-}
-__asm__(".balign 8\n");
-
-#ifdef NON_MATCHING
-s64 FUN_00443958(float param_1) {
-    u64 value = FUN_00445600(param_1);
-    if (FUN_00445138(value, 0) < 0) {
-        return 0;
-    }
-    u64 scaled = FUN_00444c10(value, 0x3DF0000000000000ULL);
-    u64 shifted = (u64)(u32)FUN_004452d8(scaled) << 32;
-    u64 adjusted;
-    if ((s64)shifted < 0) {
-        u64 half = (shifted >> 1) | (shifted & 1);
-        u64 conv = FUN_00443a50((s64)half);
-        adjusted = FUN_00444b50(conv, conv);
-    } else {
-        adjusted = FUN_00443a50((s64)shifted);
-    }
-    u64 result = FUN_00444ba8(value, adjusted);
-    if (FUN_00445138(result, 0) >= 0) {
-        shifted += (u32)FUN_004452d8(result);
-    } else {
-        u64 neg = FUN_00444ba8(0, result);
-        shifted -= (u32)FUN_004452d8(neg);
-    }
-    return (s64)shifted;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443958);
-#endif
-
-#ifdef NON_MATCHING
-u64 FUN_00443a50(s64 param_1) {
-    u64 hi = FUN_00445188((u64)(param_1 >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    s32 lo = (s32)param_1;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
-    if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
-    }
-    return FUN_00444b50(hi, loVal);
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
-#endif
-
-#ifdef NON_MATCHING
-f32 FUN_00443ae8(s64 param_1) {
-    u64 bits = (u64)param_1;
-    if ((bits >= 0x0020000000000000ULL && bits <= 0xFFE0000000000000ULL) && ((bits & 0x7FF) != 0)) {
-        bits |= 0x800;
-    }
-    u64 hi = FUN_00445188((u64)(s64)(s32)(bits >> 32));
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
-    s32 lo = (s32)(u32)bits;
-    u64 loVal = FUN_00445188((u64)(s64)lo);
-    if (lo < 0) {
-        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
-    }
-    u64 result = FUN_00444b50(hi, loVal);
-    return FUN_004453a8(result);
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
-#endif
-
-#ifdef NON_MATCHING
-u64 FUN_00443bc8(u64 a, u64 b) {
-    u32 aLo = (u32)a;
-    u32 aHi = (u32)(a >> 32);
-    u32 bLo = (u32)b;
-    u32 bHi = (u32)(b >> 32);
-    u64 lo = (u64)aLo * (u64)bLo;
-    s64 hi = (s32)(lo >> 32) + (s64)(s32)aLo * (s32)bHi + (s64)(s32)aHi * (s32)bLo;
-    return ((u64)hi << 32) | (u32)lo;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443bc8);
-#endif
-
-INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443C28);
-
 #ifdef NON_MATCHING
 extern const u8 D_004C96F0[];
 extern const u8 D_004C97F0[];
+extern const u8 D_004C95F0[];
 
 union LibgccDiUnion {
     struct {
@@ -2900,6 +2796,142 @@ static inline u64 LibgccUdivmoddi4(u64 n, u64 d, u64* rp) {
     ww.s.high = q1;
     return ww.ll;
 }
+#endif
+
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s64 FUN_004431f8(s64 a, s64 b) {
+    u64 u = (u64)a;
+    u64 v = (u64)b;
+    bool neg = false;
+    if (a < 0) {
+        u = 0 - u;
+        neg = true;
+    }
+    if (b < 0) {
+        v = 0 - v;
+        neg = !neg;
+    }
+    u64 q = LibgccUdivmoddi4<D_004C95F0>(u, v, (u64*)0);
+    if (neg) {
+        q = 0 - q;
+    }
+    return (s64)q;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004431f8);
+#endif
+
+#ifdef NON_MATCHING
+void FUN_004438e8(u32 param_1) {
+    FUN_004430d0();
+    FUN_0045e370();
+    return FUN_0046d928(param_1);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004438e8);
+#endif
+
+s64 FUN_00443918(float param_1) {
+    s64 res;
+    if (param_1 < 0.0f) {
+        res = -FUN_00443958(-param_1);
+    } else {
+        res = FUN_00443958(param_1);
+    }
+    return res;
+}
+__asm__(".balign 8\n");
+
+#ifdef NON_MATCHING
+s64 FUN_00443958(float param_1) {
+    u64 value = FUN_00445600(param_1);
+    if (FUN_00445138(value, 0) < 0) {
+        return 0;
+    }
+    u64 scaled = FUN_00444c10(value, 0x3DF0000000000000ULL);
+    u64 shifted = (u64)(u32)FUN_004452d8(scaled) << 32;
+    u64 adjusted;
+    if ((s64)shifted < 0) {
+        u64 half = (shifted >> 1) | (shifted & 1);
+        u64 conv = FUN_00443a50((s64)half);
+        adjusted = FUN_00444b50(conv, conv);
+    } else {
+        adjusted = FUN_00443a50((s64)shifted);
+    }
+    u64 result = FUN_00444ba8(value, adjusted);
+    if (FUN_00445138(result, 0) >= 0) {
+        shifted += (u32)FUN_004452d8(result);
+    } else {
+        u64 neg = FUN_00444ba8(0, result);
+        shifted -= (u32)FUN_004452d8(neg);
+    }
+    return (s64)shifted;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443958);
+#endif
+
+#ifdef NON_MATCHING
+u64 FUN_00443a50(s64 param_1) {
+    u64 hi = FUN_00445188((u64)(param_1 >> 32));
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    s32 lo = (s32)param_1;
+    u64 loVal = FUN_00445188((u64)(s64)lo);
+    if (lo < 0) {
+        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+    }
+    return FUN_00444b50(hi, loVal);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443a50);
+#endif
+
+#ifdef NON_MATCHING
+f32 FUN_00443ae8(s64 param_1) {
+    u64 bits = (u64)param_1;
+    if ((bits >= 0x0020000000000000ULL && bits <= 0xFFE0000000000000ULL) && ((bits & 0x7FF) != 0)) {
+        bits |= 0x800;
+    }
+    u64 hi = FUN_00445188((u64)(s64)(s32)(bits >> 32));
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    hi = FUN_00444c10(hi, 0x40F0000000000000ULL);
+    s32 lo = (s32)(u32)bits;
+    u64 loVal = FUN_00445188((u64)(s64)lo);
+    if (lo < 0) {
+        loVal = FUN_00444b50(loVal, 0x41F0000000000000ULL);
+    }
+    u64 result = FUN_00444b50(hi, loVal);
+    return FUN_004453a8(result);
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443ae8);
+#endif
+
+#ifdef NON_MATCHING
+u64 FUN_00443bc8(u64 a, u64 b) {
+    u32 aLo = (u32)a;
+    u32 aHi = (u32)(a >> 32);
+    u32 bLo = (u32)b;
+    u32 bHi = (u32)(b >> 32);
+    u64 lo = (u64)aLo * (u64)bLo;
+    s64 hi = (s32)(lo >> 32) + (s64)(s32)aLo * (s32)bHi + (s64)(s32)aHi * (s32)bLo;
+    return ((u64)hi << 32) | (u32)lo;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00443bc8);
+#endif
+
+INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00443C28);
+
+#ifdef NON_MATCHING
+extern const u8 D_004C96F0[];
+extern const u8 D_004C97F0[];
+
+extern const u8 D_004C96F0[];
+extern const u8 D_004C97F0[];
+
 
 extern "C" u64 FUN_00443c30(u64 n, u64 d) {
     return LibgccUdivmoddi4<D_004C96F0>(n, d, (u64*)0);
