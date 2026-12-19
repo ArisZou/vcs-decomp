@@ -67,6 +67,10 @@ extern "C" {
     void* FUN_00471818(void* pool, s32 handle);
     s32 FUN_00472e20(void* pool, void* item);
     void* FUN_003f3370(CVehicle* veh);
+    void* FUN_003f3348(void* veh);
+    s32 FUN_00478928(void* pool, void* item);
+    void FUN_002d13d0(void* autoPilot, s32 nodeIndex, f32* out);
+    void FUN_001988a8(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
     void FUN_00473e30(void);
     s32 FUN_002fae30(void* self, s32 value);
     void FUN_002fac60(void* self, u8 value, s32 param3);
@@ -425,8 +429,23 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3cc8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d3d48(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (veh->m_vehType == 0 || veh->m_vehType == 6) {
+        if (D_0050DEF8[1] != 0)
+            veh->m_nFlags268 |= 0x20000ULL;
+        else
+            veh->m_nFlags268 &= ~0x20000ULL;
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3d48);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3df8);
@@ -455,8 +474,39 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3f98);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d4030(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
+    f32* params = (f32*)D_0050DEF8;
+    f32 x1 = params[0];
+    f32 y1 = params[1];
+    f32 z1 = params[2];
+    f32 x2 = params[3];
+    f32 y2 = params[4];
+    f32 z2 = params[5];
+    if (x2 < x1) {
+        f32 tmp = x1;
+        x1 = x2;
+        x2 = tmp;
+    }
+    if (y2 < y1) {
+        f32 tmp = y1;
+        y1 = y2;
+        y2 = tmp;
+    }
+    if (z2 < z1) {
+        f32 tmp = z1;
+        z1 = z2;
+        z2 = tmp;
+    }
+    FUN_001988a8(x1, y1, z1, x2, y2, z2);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d4030);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d40d8);
@@ -815,8 +865,24 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5a68);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d5ab8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (veh->m_vehType == 6) {
+        if (D_0050DEF8[1] == 2)
+            D_0050DEF8[1] = 0;
+        else if (D_0050DEF8[1] == 3)
+            D_0050DEF8[1] = 1;
+    }
+    veh->BurstTyre((u8)D_0050DEF8[1], 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ab8);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d5b78(CRunningScript* script) {
@@ -1001,14 +1067,43 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6f90);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7088);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d71d0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    if (veh != NULL) {
+        if (veh->m_pLastDamageEntity == NULL) {
+            D_0050DEF8[0] = -1;
+        } else {
+            D_0050DEF8[0] = FUN_00478928(D_00487A98, veh->m_pLastDamageEntity);
+            veh->m_pLastDamageEntity = NULL;
+        }
+    }
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d71d0);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7270);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d7418(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    f32* params = (f32*)D_0050DEF8;
+    veh->m_vecMoveSpeed = CVectorPad(params[1] * 0.02f, params[2] * 0.02f, params[3] * 0.02f);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7418);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1254,11 +1349,41 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b38);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d8b80(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CEntity* entity = (CEntity*)FUN_003f3348(veh);
+    if (entity == NULL || !entity->IsObject())
+        D_0050DEF8[0] = -1;
+    else
+        D_0050DEF8[0] = FUN_00472e20(D_00487AA4, entity);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8b80);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d8c38(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CEntity* entity = (CEntity*)FUN_003f3348(veh);
+    if (entity == NULL || !entity->IsVehicle())
+        D_0050DEF8[0] = -1;
+    else
+        D_0050DEF8[0] = FUN_00478928(D_00487A98, entity);
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d8c38);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1393,8 +1518,24 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9320);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d9378(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    f32 pos[3];
+    FUN_002d13d0(&veh->AutoPilot, D_0050DEF8[1], pos);
+    f32* params = (f32*)D_0050DEF8;
+    params[0] = pos[0];
+    params[1] = pos[1];
+    params[2] = pos[2];
+    FUN_00254f70(script, &script->m_nIp, 3);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d9378);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_003d9418(CCarGenerator* gen) {
