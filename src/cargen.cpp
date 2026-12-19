@@ -93,6 +93,7 @@ extern "C" {
     void FUN_0036ed60(s32 a, s32 b);
     void* FUN_0011b680(void);
     void FUN_0011b980(void* p, s32 a, s32 b, void* c);
+    s32 FUN_0011b3f0(void* p, s32 a, void* b);
     void FUN_0011be20(void* p, s32 v);
     void FUN_0011bef0(void* p, s32 a, void* b, s32 c);
     void FUN_0011b6c8(void* p, s32 v, s32 t);
@@ -106,6 +107,7 @@ extern "C" {
     void FUN_0031ca18(void* mgr, s32 a, s32 b);
     void FUN_0031c968(s32 v);
     void FUN_0031f450(u8* hud, s32 val);
+    void FUN_0031f458(u8* hud, s32 val);
     void FUN_0031c180(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5);
     u32 FUN_002fac20(void* self);
     void FUN_00258ed0(void* self, s32 a, void* b);
@@ -329,8 +331,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d34d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d3538(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    f32 speedX = veh->m_vecFrictionMoveSpeed.x;
+    f32 speedY = veh->m_vecFrictionMoveSpeed.y;
+    f32 speedZ = veh->m_vecFrictionMoveSpeed.z;
+    f32 value = CVectorSqrt(speedX * speedX + speedY * speedY + speedZ * speedZ) * 50.0f;
+    if (speedX * veh->m_matrix.up.x + speedY * veh->m_matrix.up.y +
+            speedZ * veh->m_matrix.up.z < 0.0f) {
+        value = -value;
+    }
+    *(f32*)&D_0050DEF8[0] = value;
+    FUN_00254f70(script, &script->m_nIp, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3538);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d3628(CRunningScript* script) {
@@ -1142,8 +1163,20 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d69f0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d6a78(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    u16 model = (u16)veh->m_nModelIndex;
+    bool flag = model > 0xA9 && model < 0xFC4D;
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6a78);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -2335,11 +2368,59 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc900);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dc960(CRunningScript* script) {
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031f458((u8*)D_0048F374, 1);
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c180((u8*)D_0048F374, (s32)text, 0, 0, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc960);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dca48(CRunningScript* script) {
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031f458((u8*)D_0048F374, 1);
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c180((u8*)D_0048F374, (s32)text, 0, 1, 1);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dca48);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dcb30);
@@ -2420,11 +2501,59 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd130);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dd1f0(CRunningScript* script) {
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031f458((u8*)D_0048F374, 1);
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c180((u8*)D_0048F374, (s32)text, 0, 0, 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd1f0);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dd2d8(CRunningScript* script) {
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031f458((u8*)D_0048F374, 1);
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    void* text = FUN_003fb1a8(D_0048A2A0, key);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c180((u8*)D_0048F374, (s32)text, 0, 1, 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd2d8);
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd3c0);
@@ -2901,8 +3030,20 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003deb70);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003debf0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dece8(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    void* ped = FUN_00471788(D_00487A94, D_0050DEF8[1]);
+    void* p = FUN_0011b680();
+    s32 result = FUN_0011b3f0(p, D_0050DEF8[0], ped);
+    script->UpdateCompareFlag(result != 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dece8);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003dedd8(CRunningScript* script) {
@@ -3126,5 +3267,21 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df960);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dfa68(CRunningScript* script) {
+    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    u16 param = (u16)D_0050DEF8[0];
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    FUN_003968e8(D_0050AA18, idx, param, key, (u16)(D_0050DEF8[1] - 1), -1, 0, 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dfa68);
+#endif
