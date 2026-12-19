@@ -169,7 +169,10 @@ struct CPedNearObjectState {
     u8 m_nPadB5;                 // 0xB5
     u8 m_nPedType;               // 0xB6
     u8 m_nPadB7;                 // 0xB7
-    void* m_pUnkB8;              // 0xB8..0xBB
+    union {
+        void* m_pUnkB8;          // 0xB8..0xBB
+        f32 m_fHeadingB8;        // 0xB8..0xBB (rotation heading for GetLocalDirection)
+    };
 };
 
 struct CPedNearObject {
