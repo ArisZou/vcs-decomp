@@ -30,6 +30,8 @@ struct CInstanceNode {
     CInstanceList* m_pParent;        // 0x18
     void*          m_pObjectNight;   // 0x1C
 
+    void Init() __asm__("FUN_002805d0");
+    CInstanceNode* CopyFrom(const CInstanceNode* src) __asm__("FUN_00281288");
     s32 NextKeyFrameCompressed(void);
     void CalcDeltasCompressed(void);
     s32 FindKeyFrameCompressed(f32 t);

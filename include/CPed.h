@@ -70,6 +70,12 @@ struct CPedAttractor {
     }
 };
 
+struct CPedType {
+    u32 m_nFlag;    // 0x00
+    u32 m_nThreats; // 0x04
+    u32 m_nAvoid;   // 0x08
+};
+
 struct CPedHostInfo {
     u8 m_pad00[0x08];           // 0x00..0x07
     u32 m_nFlags;               // 0x08..0x0B

@@ -40,9 +40,8 @@ extern "C" {
     extern const char D_004B0A80[];
     extern s32 D_00487A54;
     extern s32 D_004CD43C;
-    extern CPool* D_00487A98;
     extern u8 D_00487A70;
-    extern s32* D_0048A038;
+    extern CPedType** D_0048A038;
     extern u32 D_00488000;
     extern f32 D_004CD168;
     extern u8 D_004CD128;
@@ -93,7 +92,7 @@ extern "C" {
     void* FUN_003f3968(void*, s32);
     void FUN_003bb670(void*, s32, void*);
     void* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
-    void FUN_00281358(void);
+    void UpdatePedFearFlags(void) __asm__("FUN_00281358");
     extern void* D_0048F3D0;
     extern void* D_0048F548;
     void FUN_00470fa8(void);
@@ -133,7 +132,6 @@ extern "C" {
     void FUN_002e6218(void*);
     extern u32 D_0051F420[];
 
-    CInstanceNode* FUN_00281288(CInstanceNode*, CInstanceNode*);
     void* FUN_00281300(CInstanceNode*);
 
     void FUN_0027f1b0(void);
@@ -164,12 +162,11 @@ extern "C" {
     void FUN_002801d8(void);
     void FUN_00280450(u8*);
     s32 FUN_00280478(void);
-    void FUN_002805d0(u8*);
     void FUN_00282150(void);
     void FUN_00282170(void);
-    void FUN_00282190(void);
-    void FUN_002822b8(void);
-    void FUN_002823d0(void);
+    void BlowUpCarsCheat(void) __asm__("FUN_00282190");
+    void MayhemCheat(void) __asm__("FUN_002822b8");
+    void EverybodyAttacksPlayerCheat(void) __asm__("FUN_002823d0");
     void FUN_002824b0(void);
     void FUN_00282560(void);
     void FUN_00282628(void);
@@ -723,13 +720,14 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002804c8);
 INCLUDE_ASM("asm/nonmatchings/cheats", func_002805C8);
 
 #ifdef NON_MATCHING
-void FUN_002805d0(u8* p) {
-    *(s32*)(p + 0x18) = 0;
-    *(s32*)(p + 0x8) = -1;
-    *(s32*)(p + 0x14) = 0;
-    *(s32*)(p + 0x1c) = 0;
-    *(s32*)(p + 0x10) = 0;
-    *(s32*)(p + 0xc) = -1;
+// Logic-verified against SLUS_215.90
+void CInstanceNode::Init() {
+    m_pParent = NULL;
+    m_nFrameA = -1;
+    m_pObjectDay = NULL;
+    m_pObjectNight = NULL;
+    m_fRemainingTime = 0.0f;
+    m_nFrameB = -1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cheats", FUN_002805d0);
@@ -1083,16 +1081,17 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00281208);
 #endif
 
 #ifdef NON_MATCHING
-CInstanceNode* FUN_00281288(CInstanceNode* dst, CInstanceNode* src) {
-    dst->m_fTheta = src->m_fTheta;
-    dst->m_fInvSin = src->m_fInvSin;
-    dst->m_nFrameA = src->m_nFrameA;
-    dst->m_nFrameB = src->m_nFrameB;
-    dst->m_fRemainingTime = src->m_fRemainingTime;
-    dst->m_pParent = src->m_pParent;
-    FUN_00281100(dst, src->m_pObjectDay);
-    FUN_00281180(dst, src->m_pObjectNight);
-    return dst;
+// Logic-verified against SLUS_215.90
+CInstanceNode* CInstanceNode::CopyFrom(const CInstanceNode* src) {
+    m_fTheta = src->m_fTheta;
+    m_fInvSin = src->m_fInvSin;
+    m_nFrameA = src->m_nFrameA;
+    m_nFrameB = src->m_nFrameB;
+    m_fRemainingTime = src->m_fRemainingTime;
+    m_pParent = src->m_pParent;
+    FUN_00281100(this, src->m_pObjectDay);
+    FUN_00281180(this, src->m_pObjectNight);
+    return this;
 }
 
 void* FUN_00281300(CInstanceNode* node) {
@@ -1113,12 +1112,12 @@ INCLUDE_ASM("asm/nonmatchings/cheats", func_00281350);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00281358(void) {
+void UpdatePedFearFlags(void) {
     CPool* pedPool = CPools::GetPedPool();
     for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
         CPed* ped = pedPool->GetSlot<CPed>(i);
         if (ped != NULL) {
-            ped->m_fearFlags = *(u32*)(D_0048A038[ped->m_nPedType] + 4);
+            ped->m_fearFlags = D_0048A038[ped->m_nPedType]->m_nThreats;
         }
     }
 }
@@ -1426,17 +1425,14 @@ __asm__(".balign 8\n");
         FUN_0031c180(D_0048F374, FUN_003fb1a8(D_0048A2A0, key), 1, 0, 1); \
     } while (0)
 
-void FUN_00282190(void) {
+// Logic-verified against SLUS_215.90
+void BlowUpCarsCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
-    CPool* pool = D_00487A98;
-    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
-        u8* veh = NULL;
-        if (i >= 0 && i < pool->m_nSize && !(pool->m_byteMap[i] & 0x80)) {
-            veh = (u8*)pool->m_pSlots + i * 0x8c0;
-        }
-        if (veh != NULL) {
-            typedef void (*BlowUpFn)(u8*, s32, s32);
-            (*(BlowUpFn*)(*(s32*)(veh + 0x5c) + 0xa8))(veh, 0, 0);
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i != -1; i--) {
+        CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
+        if (vehicle != NULL) {
+            vehicle->BlowUpCar(NULL);
         }
     }
 }
@@ -1447,27 +1443,29 @@ INCLUDE_ASM("asm/nonmatchings/cheats", FUN_00282190);
 INCLUDE_ASM("asm/nonmatchings/cheats", func_002822B0);
 
 #ifdef NON_MATCHING
-void FUN_002822b8(void) {
+// Logic-verified against SLUS_215.90
+void MayhemCheat(void) {
     D_00487A70 ^= 1;
     SHOW_CHEAT_MSG(D_004B0A50);
     for (s32 i = 4; i < 0x15; i++) {
         if (D_00487A70 == 0) {
-            *(s32*)(D_0048A038[i] + 4) = 0;
+            D_0048A038[i]->m_nThreats = 0;
         } else {
-            *(s32*)(D_0048A038[i] + 4) = 0xfffff;
+            D_0048A038[i]->m_nThreats = 0xFFFFF;
         }
     }
-    FUN_00281358();
+    UpdatePedFearFlags();
     D_004CD43C += 1000;
     D_00487A54 = 1;
 }
 
-void FUN_002823d0(void) {
+// Logic-verified against SLUS_215.90
+void EverybodyAttacksPlayerCheat(void) {
     SHOW_CHEAT_MSG(D_004B0A50);
     for (s32 i = 4; i < 0x15; i++) {
-        *(u32*)(D_0048A038[i] + 4) |= 1;
+        D_0048A038[i]->m_nThreats |= 1;
     }
-    FUN_00281358();
+    UpdatePedFearFlags();
     D_004CD43C += 1000;
     D_00487A54 = 1;
 }

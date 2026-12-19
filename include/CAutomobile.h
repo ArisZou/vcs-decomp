@@ -414,6 +414,9 @@ public:
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+    inline void BlowUpCar(CEntity* culprit) {
+        ((void (*)(CVehicle*, CEntity*))((void**)m_vtable)[0xA8 / 4])(this, culprit);
+    }
     s32 CanPedJumpOutCar() {
         return ((s32 (*)(CVehicle*))((void**)m_vtable)[0xD0 / 4])(this);
     }
