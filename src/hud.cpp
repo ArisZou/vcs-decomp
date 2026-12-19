@@ -9,6 +9,8 @@
 #include "CRect.h"
 #include "CRGBA.h"
 #include "CCamera.h"
+#include "waypoints.h"
+#include "CCutsceneMgr.h"
 
 extern "C" {
 
@@ -40,7 +42,7 @@ extern u8 D_00481CD8;
 extern CBaseModelInfo** D_00486518;
 extern CPool* D_00489ECC;
 extern u32 D_0048A63C;
-extern s32 D_0048863C;
+extern s32 HealthFlashTimer __asm__("D_0048863C");
 extern s32 D_00488640;
 extern u8 D_004CD128;
 extern u32 D_004CD104;
@@ -51,11 +53,11 @@ extern u8 D_004CD148;
 extern u8 D_004CD149;
 extern u8 D_004CD2C4;
 extern s32 D_004CD2AC;
-extern u8 D_004E4910[];
+extern CPlayerInfo D_004E4910[];
 extern u8 D_00520D60[];
 extern void* D_0048F3D0;
-extern void* D_0048F548;
-extern void* D_0048F820;
+extern CRadar* D_0048F548;
+extern CCutsceneMgr* D_0048F820;
 extern intro_text_line D_0050D010[20];
 extern intro_script_rectangle D_0050DD30[16];
 extern void* D_0050DEB0[16];
@@ -66,12 +68,12 @@ extern s32 D_006F4D14;
 extern f32 D_006EDE28[];
 extern f32 D_006EDE48[];
 extern f32 D_006EDE68[];
-extern u32 D_006EDE88;
-extern u32 D_006EDE8C;
-extern u32 D_006EDE90;
+extern u16 D_006EDE88;
+extern f32 D_006EDE8C;
+extern u16 D_006EDE90;
 extern u16 D_006EDE92;
-extern u32 D_006EDE94;
-extern u32 D_006EDE98;
+extern f32 D_006EDE94;
+extern f32 D_006EDE98;
 extern u32 D_006EDEA0[];
 extern u16 D_006EDEB0[];
 extern u32 D_006EDEB8;
@@ -102,7 +104,7 @@ void FUN_003a5b40(void);
 void FUN_003a5b68(void);
 void FUN_003aea70(void*, const void*, s32);
 s32 FUN_003aeb18(const void*, const void*, s32);
-void FUN_003af768(s32, s32, s32, s32, s32, s32, s32, s32);
+void FUN_003af768(const void*, s32, s32, s32, s32, s32, s32, s32);
 void FUN_003aff20(void*);
 void FUN_003dfc10(void*, const char*, const char*);
 void FUN_003dff20(void* sprite, CRect* rect, CRGBA* col);
@@ -131,8 +133,9 @@ void FUN_00471a48(void);
 void FUN_00472cf8(void);
 void* FUN_004769a0(void);
 
-void FUN_0031bf18(u8* hud);
+void CHud_ReInitialise(CHud* hud) __asm__("FUN_0031bf18");
 void FUN_0031c0d8(u8* hud);
+void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever, s32 addToBrief) __asm__("FUN_0031c180");
 void FUN_0031c168(u8* hud, s32 val);
 f32 FUN_0031c328(CHud* hud, s32 idx, s32 val);
 void FUN_0031c968(u8* hud);
@@ -192,71 +195,68 @@ void FUN_0031bd98(u8* hud) {
         D_004883EC = FUN_00346c80(D_004B7338, D_004B7348);
     }
     FUN_003a5b68();
-    FUN_0031bf18(hud);
+    CHud_ReInitialise((CHud*)hud);
 }
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_0031bf18(u8* hud) {
-    u32* p = (u32*)D_006EDE28;
+void CHud_ReInitialise(CHud* hud) {
     for (s32 i = 7; i >= 0; i--) {
-        p[i] = 0;
+        D_006EDE28[i] = 0.0f;
     }
-    FUN_0031c0d8(hud);
-    *(s32*)(hud + 0x242C) = 1;
-    *(s32*)(hud + 0x2434) = 1;
-    *(s32*)(hud + 0x2C20) = 0;
-    *(s32*)(hud + 0x2C24) = 0;
-    *(s32*)(hud + 0x2430) = 0;
-    hud[0x21C] = 0;
+    FUN_0031c0d8((u8*)hud);
+    hud->m_bDrawRadar = 1;
+    hud->m_bWantsToDrawHud = 1;
+    hud->m_nUnk2C20 = 0;
+    hud->m_nUnk2C24 = 0;
+    hud->m_bHideRadar = 0;
+    hud->m_bMessageFlag = 0;
 
-    u32* p2 = D_006EDEA0;
-    u16* p4 = D_006EDEB0;
     for (s32 i = 2; i >= 0; i--) {
-        *p2++ = 0;
-        *p4++ = 0;
+        D_006EDEA0[i] = 0;
+        D_006EDEB0[i] = 0;
     }
 
     D_006EDEB8 = 0;
-    *(s16*)(hud + 0x2438) = -1;
-    *(u16*)(hud + 0x2C0A) = 0;
-    s32* arr = (s32*)(hud + 0x243C);
+    hud->m_ItemToFlash = ITEM_NONE;
+    hud->m_nSpriteBrightness = 0;
     for (u8 i = 0; i < 13; i++) {
-        arr[i] = 1;
+        hud->m_aHudItems[i] = 1;
     }
 
     D_004883E0 = 0;
-    *(f32*)&D_006EDE8C = 150.0f;
-    *(u16*)&D_006EDE88 = 0;
-    *(u16*)&D_006EDE90 = 0;
-    *(u16*)(hud + 0x221E) = 0;
+    D_006EDE8C = 150.0f;
+    D_006EDE88 = 0;
+    D_006EDE90 = 0;
+    hud->m_PagerMessage[0] = 0;
     D_004883E2 = 0;
     D_006EDE92 = 0;
-    D_006EDE98 = 0;
-    D_006EDE94 = 0;
+    D_006EDE98 = 0.0f;
+    D_006EDE94 = 0.0f;
 
-    *(u32*)(hud + 0x2AA0) = *(u32*)(D_004E4910 + 0xF8 + (u32)D_004CD128 * 400);
-    *(s32*)(hud + 0x2AAC) = 5;
-    *(s32*)(hud + 0x2AA4) = 0;
-    *(s32*)(hud + 0x2AA8) = 0;
-    *(u32*)(hud + 0x2AB0) = *(u32*)(D_004E4910 + 0xC0 + (u32)D_004CD128 * 400);
-    *(s32*)(hud + 0x2ADC) = 5;
-    *(s32*)(hud + 0x2AE0) = 1;
-    *(s32*)(hud + 0x2ABC) = 5;
-    *(s32*)(hud + 0x2ACC) = 5;
-    *(s32*)(hud + 0x2AB4) = 0;
-    *(s32*)(hud + 0x2AB8) = 0;
-    *(s32*)(hud + 0x2AC0) = 0;
-    *(s32*)(hud + 0x2AC4) = 0;
-    *(s32*)(hud + 0x2AC8) = 0;
-    *(s32*)(hud + 0x2AD0) = 0;
-    *(s32*)(hud + 0x2AD4) = 0;
-    *(s32*)(hud + 0x2AD8) = 0;
-    *(s32*)(hud + 0x2C28) = 0;
-    *(s32*)(hud + 0x2C2C) = 0;
-    *(s32*)(hud + 0x2C30) = 0;
-    *(s32*)(hud + 0x18) = 0;
-    *(s32*)(hud + 0x2C34) = 0;
+    CPlayerInfo* players = D_004E4910;
+    hud->m_nLastTimeEnergyLost = players[D_004CD128].m_nTimeTankShotGun;
+    hud->m_nEnergyLostState = FADE_DISABLED;
+    hud->m_nEnergyLostTimer = 0;
+    hud->m_nEnergyLostFadeTimer = 0;
+    hud->m_nLastDisplayScore = players[D_004CD128].m_nVisibleMoney;
+    hud->m_nWeaponState = FADE_DISABLED;
+    hud->m_nClockState = 1;
+    hud->m_nDisplayScoreState = FADE_DISABLED;
+    hud->m_nWantedState = FADE_DISABLED;
+    hud->m_nDisplayScoreTimer = 0;
+    hud->m_nDisplayScoreFadeTimer = 0;
+    hud->m_nLastWanted = 0;
+    hud->m_nWantedTimer = 0;
+    hud->m_nWantedFadeTimer = 0;
+    hud->m_nLastWeapon = 0;
+    hud->m_nWeaponTimer = 0;
+    hud->m_nWeaponFadeTimer = 0;
+    hud->m_nUnk2C28 = 0;
+    hud->m_nUnk2C2C = 0;
+    hud->m_bShowTopMoney = 0;
+    hud->m_nUnk18 = 0;
+    hud->m_nClockBeepState = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud", FUN_0031bf18);
@@ -288,44 +288,44 @@ s32 FUN_0031c178(u8* hud) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0031c180(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5) {
-    if (msg == 0) {
-        *(s32*)(hud + 0x2430) = 0;
-    } else if (param_5 != 0) {
-        FUN_003af768(msg, -1, -1, -1, -1, -1, -1, 0);
+void CHud_SetHelpMessage(CHud* hud, u16* message, s32 quick, s32 displayForever, s32 addToBrief) {
+    if (message == NULL) {
+        hud->m_bHideRadar = 0;
+    } else if (addToBrief != 0) {
+        FUN_003af768(message, -1, -1, -1, -1, -1, -1, 0);
     }
 
-    u16* b1 = (u16*)(hud + 0x2470);
-    u16* b2 = (u16*)(hud + 0x2670);
-    u16* b3 = (u16*)(hud + 0x2870);
+    u16* helpMessage = hud->m_aHelpText1;
+    u16* lastHelpMessage = hud->m_aHelpText2;
+    u16* helpMessageToPrint = hud->m_aHelpText3;
     for (u16 i = 0; i < 0x100; i++) {
-        b1[i] = 0;
-        b2[i] = 0;
-        b3[i] = 0;
+        helpMessage[i] = 0;
+        lastHelpMessage[i] = 0;
+        helpMessageToPrint[i] = 0;
     }
 
-    FUN_003aea70(b1, (const void*)msg, 0x100);
-    FUN_003aff20(b1);
+    FUN_003aea70(helpMessage, message, 0x100);
+    FUN_003aff20(helpMessage);
 
-    if (*(s32*)(hud + 0x2A78) == 0 || FUN_003aeb18(b1, b3, 0x100) == 0) {
+    if (hud->m_nHelpState == 0 || FUN_003aeb18(helpMessage, helpMessageToPrint, 0x100) == 0) {
         for (u16 i = 0; i < 0x100; i++) {
-            b2[i] = 0;
+            lastHelpMessage[i] = 0;
         }
-        if (msg == 0) {
-            *(u16*)(hud + 0x2470) = 0;
-            *(u16*)(hud + 0x2870) = 0;
-            *(s32*)(hud + 0x2A78) = 0;
+        if (message == NULL) {
+            helpMessage[0] = 0;
+            helpMessageToPrint[0] = 0;
+            hud->m_nHelpState = 0;
         }
-        if (param_4 == 0) {
-            *(s32*)(hud + 0x2A78) = 0;
-            *(s32*)(hud + 0x2A80) = 0;
+        if (displayForever == 0) {
+            hud->m_nHelpState = 0;
+            hud->m_nHelpMode = 0;
         } else {
-            *(s32*)(hud + 0x2A78) = 1;
-            FUN_003aea70(b3, b1, 0x100);
-            FUN_003aea70(b2, b1, 0x100);
-            *(s32*)(hud + 0x2A80) = param_4;
+            hud->m_nHelpState = 1;
+            FUN_003aea70(helpMessageToPrint, helpMessage, 0x100);
+            FUN_003aea70(lastHelpMessage, helpMessage, 0x100);
+            hud->m_nHelpMode = displayForever;
         }
-        *(s32*)(hud + 0x2A7C) = param_3;
+        hud->m_nHelpTime = quick;
     }
 }
 #else
@@ -626,7 +626,7 @@ void CHud::DrawAfterFade() {
     }
 
     if (m_Message[0] != 0 && m_BigMessage[2][0] == 0 && m_bMessageFlag == 1) {
-        u8 flag = m_bMessageFlag;
+        u8 messageFlag = m_bMessageFlag;
         if (m_nZoneState != 0) {
             m_nZoneState = 3;
         }
@@ -669,9 +669,9 @@ void CHud::DrawAfterFade() {
             if (D_0048F548 == NULL) {
                 FUN_00471a48();
             }
-            *(s32*)((u8*)D_0048F548 + 0x1AD4) = 1;
+            D_0048F548->m_bHudMessageActive = 1;
         } else {
-            D_00488638 = flag;
+            D_00488638 = messageFlag;
             if (D_0048F3D0 == NULL) {
                 FUN_00470fa8();
             }
@@ -679,7 +679,7 @@ void CHud::DrawAfterFade() {
                 if (D_0048F820 == NULL) {
                     FUN_00472cf8();
                 }
-                if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+                if (D_0048F820->m_bRunning != 0) {
                     CRect rect;
                     FUN_0017a818(&rect, 24.0f, 0.0f, 456.0f, 272.0f);
                     FUN_003f4050(&rect);
@@ -790,23 +790,23 @@ void CHud::DrawAfterFade() {
         FUN_003f3d10(m_BigMessage[4], 0, 0xC4);
     }
 
-    if (*(f32*)&D_006EDE98 > 0.0f) {
-        *(f32*)&D_006EDE98 -= (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
+    if (D_006EDE98 > 0.0f) {
+        D_006EDE98 -= (f32)(u32)FUN_0030c984(D_004CD110 * 20.0f);
     }
 
-    if (m_BigMessage[5][0] != 0 && *(f32*)&D_006EDE98 <= 0.0f) {
+    if (m_BigMessage[5][0] != 0 && D_006EDE98 <= 0.0f) {
         switch (D_004883E2) {
             case 0:
                 D_004883E2 = 1;
-                *(f32*)&D_006EDE94 = 380.0f;
+                D_006EDE94 = 380.0f;
                 break;
             case 1:
-                if (*(f32*)&D_006EDE94 > 2.0f) {
-                    f32 d = *(f32*)&D_006EDE94 * 0.16666667f;
+                if (D_006EDE94 > 2.0f) {
+                    f32 d = D_006EDE94 * 0.16666667f;
                     if (d > 40.0f) {
                         d = 40.0f;
                     }
-                    *(f32*)&D_006EDE94 -= d;
+                    D_006EDE94 -= d;
                 } else {
                     D_004883E2 = 2;
                     D_006EDE92 = 0;
@@ -820,14 +820,14 @@ void CHud::DrawAfterFade() {
                 break;
             case 3:
                 {
-                    f32 d = *(f32*)&D_006EDE94 * 0.2f;
+                    f32 d = D_006EDE94 * 0.2f;
                     if (d < 30.0f) {
                         d = 30.0f;
                     }
-                    *(f32*)&D_006EDE94 -= d;
-                    if (*(f32*)&D_006EDE94 < -380.0f) {
+                    D_006EDE94 -= d;
+                    if (D_006EDE94 < -380.0f) {
                         D_004883E2 = 0;
-                        *(f32*)&D_006EDE98 = 5000.0f;
+                        D_006EDE98 = 5000.0f;
                     }
                 }
                 break;
@@ -1085,15 +1085,16 @@ static inline void DrawStatusBar(CHud* hud, f32 val, f32 maxVal, s32 isZero, f32
 
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 void CHud::DrawHealthBar(s16 value) {
-    if (m_aHudItems[4] == 0) {
+    if (m_aHudItems[ITEM_HEALTH] == 0) {
         return;
     }
 
-    CPlayerInfo* players = (CPlayerInfo*)D_004E4910;
-    if (m_ItemToFlash == 4 && *(f32*)((u8*)players[D_004CD128].m_pPed + 0x4E4) > 10.0f) {
-        if (--D_0048863C == -1) {
-            D_0048863C = 50;
-            m_ItemToFlash = -1;
+    CPlayerInfo* players = D_004E4910;
+    CPlayerPed* playerPed = players[D_004CD128].m_pPed;
+    if (m_ItemToFlash == ITEM_HEALTH && playerPed->m_fHealth > 10.0f) {
+        if (--HealthFlashTimer == -1) {
+            HealthFlashTimer = 50;
+            m_ItemToFlash = ITEM_NONE;
         }
     }
 

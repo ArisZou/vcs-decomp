@@ -18,6 +18,13 @@ enum eFadeOperation {
     FADE_DISABLED = 5,
 };
 
+enum eItems {
+    ITEM_NONE = -1,
+    ITEM_ARMOUR = 3,
+    ITEM_HEALTH = 4,
+    ITEM_RADAR = 8,
+};
+
 struct CHudFadeBar {
     u8 m_nAlpha;
     u8 m_nState;

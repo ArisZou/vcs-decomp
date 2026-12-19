@@ -32,6 +32,9 @@ struct sRadarTrace {
 };
 
 struct CRadar {
+    u8 m_pad00[0x1AD4];                 // 0x0000..0x1AD3
+    s32 m_bHudMessageActive;            // 0x1AD4
+
     s32 GetBlipIndex(s32 thread) __asm__("FUN_00110e78");
     void SetRadarRange(f32 range) __asm__("FUN_00111128");
     s32 SetCoordBlip(s32 type, CVector* pos, s32 colour, s32 display) __asm__("FUN_00114f00");
