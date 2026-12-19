@@ -13,6 +13,49 @@ struct CEntityTracker {
     s32 m_nFlag1F0; // 0x1F0
 };
 
+// Frontend 2D rectangle layout used by the font renderer: (left, bottom, right, top).
+struct FontRect {
+    f32 left;   // 0x00
+    f32 bottom; // 0x04
+    f32 right;  // 0x08
+    f32 top;    // 0x0C
+};
+
+// Font glyph table entry (14 bytes).
+struct FontGlyph {
+    s16 m_nLeft;   // 0x00
+    s16 m_nWidth;  // 0x02
+    s16 m_nRight;  // 0x04
+    u16 m_nHeight; // 0x06
+    u16 m_nChar;   // 0x08
+    u16 m_nU;      // 0x0A
+    u16 m_nV;      // 0x0C
+};
+
+// Texture raster format view used when binding a font texture.
+struct FontTextureRaster {
+    u8 m_pad00[0x0C];
+    u32 m_nFormat; // 0x0C
+};
+
+struct FontTexture {
+    FontTextureRaster* m_pRaster; // 0x00
+};
+
+// Streaming/reload callback registered for the font texture.
+struct FontReloadCallback;
+struct FontReloadCallbackVTable {
+    void* m_pUnk00; // 0x00
+    void* m_pUnk04; // 0x04
+    void (*m_pInvoke)(FontReloadCallback* callback, s32 mode); // 0x08
+};
+
+struct FontReloadCallback {
+    s32 m_nRefCount;                     // 0x00
+    FontReloadCallbackVTable* m_pVTable; // 0x04
+    void (*m_pNotify)(s32 mode);         // 0x08
+};
+
 extern "C" {
 
 // External data symbols
@@ -31,7 +74,7 @@ extern s32 D_00489F0C;
 extern u8 D_00520D60;
 extern u8 D_004CDA08;
 extern void* D_0048A2A0;
-extern void*** D_00489F70;
+extern FontTexture** D_00489F70;
 extern s32 D_00488308;
 extern u32 D_00729510[];
 extern s32 D_006F4D14;
@@ -58,7 +101,7 @@ extern s32 D_00489F6C;
 extern s32 D_0048A674;
 extern s32 D_004CD338;
 extern s32 D_004CD33C;
-extern s32 D_0048FDB8;
+extern FontReloadCallbackVTable D_0048FDB8;
 
 extern const char D_004BC788[];
 extern const char D_004BC7C0[];
@@ -337,6 +380,11 @@ void CMenuManager_UpdatePage(CMenuManager* self, const char* name) __asm__("FUN_
 void FUN_003b85a0(CMenuManager* self);
 void FUN_003b85d8(CMenuManager* self);
 s32 CMenuManager_SetPageLayout(CMenuManager* self, void* page) __asm__("FUN_003b85f8");
+void Font_BindTexture(void* tex) __asm__("FUN_003b8ce8");
+void Font_DrawBackgroundRect(s32 unused, FontRect* rect) __asm__("FUN_003b8dc8");
+void Font_DrawGlyph(f32 scale, void* tex, FontGlyph* glyph, FontRect* rect, CRGBA* color) __asm__("FUN_003b8ea0");
+void Font_DrawBorder(s32 unused, FontRect* rect, s32 pad, CRGBA* color) __asm__("FUN_003b9418");
+void Font_RegisterTextureCallback(void) __asm__("FUN_003b95b0");
 void* FUN_003b9938(void* p);
 void FUN_003b9968(s32 a, s32 b);
 
@@ -2064,14 +2112,16 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b89c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b8ce8(void* tex) {
+void Font_BindTexture(void* tex) {
     FUN_003a5ad8(FUN_002615d8());
     if (D_00489F70 == NULL) {
-        D_00489F70 = (void***)FUN_003dfb58(FUN_002bd148(4));
+        D_00489F70 = static_cast<FontTexture**>(FUN_003dfb58(FUN_002bd148(4)));
     }
     FUN_003dfc10(D_00489F70, FUN_00262c70(tex), D_004BCCB0);
-    FUN_002615e0(tex, (s16)(1 << ((*(u32*)((u8*)(**D_00489F70) + 0xC)) & 0x3F)));
-    FUN_002615f0(tex, (s16)(1 << ((*(u32*)((u8*)(**D_00489F70) + 0xC)) >> 6)));
+    u32 format = (*D_00489F70)->m_pRaster->m_nFormat;
+    FUN_002615e0(tex, static_cast<s16>(1 << (format & 0x3F)));
+    format = (*D_00489F70)->m_pRaster->m_nFormat;
+    FUN_002615f0(tex, static_cast<s16>(1 << (format >> 6)));
     FUN_003e0ad0(D_00489F70);
 }
 #else
@@ -2081,15 +2131,14 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ce8);
 void FUN_003b8dc0(void) {
 }
 
-struct CRectCopy { f32 x0, y0, x1, y1; };
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b8dc8(s32 unused, CRectCopy* rect) {
-    CRectCopy r = *rect;
-    s32 x = (s32)r.x0;
-    s32 y = (s32)r.y1;
-    s32 w = (s32)(-FUN_0044a1e8(r.x0 - r.x1));
-    s32 h = (s32)(-FUN_0044a1e8(r.y1 - r.y0));
+void Font_DrawBackgroundRect(s32 unused, FontRect* rect) {
+    FontRect r = *rect;
+    s32 x = static_cast<s32>(r.left);
+    s32 y = static_cast<s32>(r.top);
+    s32 w = static_cast<s32>(-FUN_0044a1e8(r.left - r.right));
+    s32 h = static_cast<s32>(-FUN_0044a1e8(r.top - r.bottom));
     FUN_00175408(x, y, w, h);
 }
 #else
@@ -2102,24 +2151,24 @@ void FUN_003b8e78(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b8ea0(f32 scale, void* tex, u16* uv, f32* rect, u8* rgba) {
+void Font_DrawGlyph(f32 scale, void* tex, FontGlyph* glyph, FontRect* rect, CRGBA* color) {
     u8 col[16];
-    f32 rectBuf[4];
+    FontRect rectBuf;
     f32 half = 0.5f;
-    FUN_003287d8(col, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_002bf1d8(rect[0], rect[3], rect[2], rect[1], rectBuf);
+    FUN_003287d8(col, color->r, color->g, color->b, color->a);
+    FUN_002bf1d8(rect->left, rect->top, rect->right, rect->bottom, &rectBuf);
     if (FUN_003f4010() == 2) {
-        rectBuf[2] -= 1.0f;
+        rectBuf.right -= 1.0f;
     }
-    f32 u0 = ((f32)(u32)uv[5] + half) / (f32)FUN_002615e8(tex);
-    f32 v0 = (f32)(u32)uv[6] / (f32)FUN_002615f8(tex);
-    f32 u1 = (((f32)(u32)uv[5] - half) + (f32)((s16)uv[0] + (s16)uv[1] + (s16)uv[2]) / scale) / (f32)FUN_002615e8(tex);
-    f32 v1 = (f32)(u32)uv[6] / (f32)FUN_002615f8(tex);
-    f32 u2 = ((f32)(u32)uv[5] + half) / (f32)FUN_002615e8(tex);
-    f32 v2 = ((f32)(u32)uv[6] + ((f32)(u32)uv[3] - half)) / (f32)FUN_002615f8(tex);
-    f32 u3 = (((f32)(u32)uv[5] - half) + (f32)((s16)uv[0] + (s16)uv[1] + (s16)uv[2]) / scale) / (f32)FUN_002615e8(tex);
-    f32 v3 = ((f32)(u32)uv[6] + ((f32)(u32)uv[3] - half)) / (f32)FUN_002615f8(tex);
-    FUN_003dfce8(u0, v0, u1, v1, u2, v2, u3, v3, rectBuf, col);
+    f32 u0 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(FUN_002615e8(tex));
+    f32 v0 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(FUN_002615f8(tex));
+    f32 u1 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(FUN_002615e8(tex));
+    f32 v1 = static_cast<f32>(glyph->m_nV) / static_cast<f32>(FUN_002615f8(tex));
+    f32 u2 = (static_cast<f32>(glyph->m_nU) + half) / static_cast<f32>(FUN_002615e8(tex));
+    f32 v2 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(FUN_002615f8(tex));
+    f32 u3 = ((static_cast<f32>(glyph->m_nU) - half) + static_cast<f32>(glyph->m_nLeft + glyph->m_nWidth + glyph->m_nRight) / scale) / static_cast<f32>(FUN_002615e8(tex));
+    f32 v3 = (static_cast<f32>(glyph->m_nV) + (static_cast<f32>(glyph->m_nHeight) - half)) / static_cast<f32>(FUN_002615f8(tex));
+    FUN_003dfce8(u0, v0, u1, v1, u2, v2, u3, v3, &rectBuf, col);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b8ea0);
@@ -2143,23 +2192,23 @@ void FUN_003b9390(s32 unused, f32* rect, s32 pad, u8* rgba) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b9418(s32 unused, f32* rect, s32 pad, u8* rgba) {
-    u8 rectBuf[16];
-    u8 col1[4], col2[4], col3[4], col4[4];
-    f32 fpad = (f32)pad;
+void Font_DrawBorder(s32 unused, FontRect* rect, s32 pad, CRGBA* color) {
+    FontRect rectBuf;
+    CRGBA col;
+    f32 fpad = static_cast<f32>(pad);
     f32 one = 1.0f;
-    FUN_002bf1d8(rect[0] - fpad, rect[3] - fpad, rect[2] + fpad, (rect[3] - fpad) + 1.0f, rectBuf);
-    FUN_003287d8(col1, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_003e0b10(rectBuf, col1, 1);
-    FUN_002bf1d8(rect[0] - fpad, rect[1] + fpad, rect[2] + fpad, (rect[1] + fpad) - one, rectBuf);
-    FUN_003287d8(col2, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_003e0b10(rectBuf, col2, 1);
-    FUN_002bf1d8(rect[0] - fpad, rect[3] - fpad, (rect[0] - fpad) + one, rect[1] + fpad, rectBuf);
-    FUN_003287d8(col3, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_003e0b10(rectBuf, col3, 1);
-    FUN_002bf1d8(rect[2] + fpad, rect[3] - fpad, (rect[2] + fpad) - one, rect[1] + fpad, rectBuf);
-    FUN_003287d8(col4, rgba[0], rgba[1], rgba[2], rgba[3]);
-    FUN_003e0b10(rectBuf, col4, 1);
+    FUN_002bf1d8(rect->left - fpad, rect->top - fpad, rect->right + fpad, (rect->top - fpad) + 1.0f, &rectBuf);
+    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    FUN_003e0b10(&rectBuf, &col, 1);
+    FUN_002bf1d8(rect->left - fpad, rect->bottom + fpad, rect->right + fpad, (rect->bottom + fpad) - one, &rectBuf);
+    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    FUN_003e0b10(&rectBuf, &col, 1);
+    FUN_002bf1d8(rect->left - fpad, rect->top - fpad, (rect->left - fpad) + one, rect->bottom + fpad, &rectBuf);
+    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    FUN_003e0b10(&rectBuf, &col, 1);
+    FUN_002bf1d8(rect->right + fpad, rect->top - fpad, (rect->right + fpad) - one, rect->bottom + fpad, &rectBuf);
+    FUN_003287d8(&col, color->r, color->g, color->b, color->a);
+    FUN_003e0b10(&rectBuf, &col, 1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9418);
@@ -2167,27 +2216,26 @@ INCLUDE_ASM("asm/nonmatchings/frontend", FUN_003b9418);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003b95b0(void) {
+void Font_RegisterTextureCallback(void) {
     FUN_003f3c30();
     if (FUN_003f4270() == 0) {
         return;
     }
-    s32* cb = (s32*)FUN_002bd148(0xC);
-    cb[2] = (s32)FUN_003b9890;
-    cb[0] = 0;
-    cb[1] = (s32)&D_0048FDB8;
+    FontReloadCallback* cb = static_cast<FontReloadCallback*>(FUN_002bd148(0xC));
+    cb->m_pNotify = FUN_003b9890;
+    cb->m_nRefCount = 0;
+    cb->m_pVTable = &D_0048FDB8;
     if (cb != NULL) {
-        cb[0] = 1;
+        cb->m_nRefCount = 1;
     }
     s32** cur = D_0051C79C;
     if (cur == D_0051C7A4) {
         s32 one = 1;
-        s32 sz = (s32)(cur - D_0051C798);
-        s32* pAdd = &one;
-        if (sz != 0) pAdd = &sz;
-        u32 bytes = (u32)(sz + *pAdd) * 4;
+        s32 sz = static_cast<s32>(cur - D_0051C798);
+        s32 add = (sz != 0) ? sz : one;
+        u32 bytes = static_cast<u32>(sz + add) * 4;
         s32** newBuf;
-        if (sz + *pAdd == 0) {
+        if (sz + add == 0) {
             bytes = 0;
             newBuf = NULL;
         } else if (bytes < 0x101) {
@@ -2196,59 +2244,60 @@ void FUN_003b95b0(void) {
             newBuf = static_cast<s32**>(FUN_002bd148(bytes));
         }
         s32** dst = newBuf;
-        for (s32** src = D_0051C798; src != cur; src++, dst++) {
+        for (s32** src = D_0051C798; src != cur; ++src, ++dst) {
             if (dst != NULL) {
                 s32* elem = *src;
                 *dst = elem;
-                if (elem != NULL) *elem += 1;
-            }
-        }
-        if (one == 1) {
-            if (dst == NULL) {
-                dst = (s32**)4;
-            } else {
-                *dst = cb;
-                if (cb != NULL) *cb += 1;
-                dst++;
-            }
-        } else {
-            for (s32 k = one; k != 0; k--, dst++) {
-                if (dst != NULL) {
-                    *dst = cb;
-                    if (cb != NULL) *cb += 1;
+                if (elem != NULL) {
+                    *elem += 1;
                 }
             }
         }
+        if (dst != NULL) {
+            *dst = reinterpret_cast<s32*>(cb);
+            if (cb != NULL) {
+                cb->m_nRefCount += 1;
+            }
+        }
+        dst++;
         s32** end = D_0051C79C;
-        for (s32** p = D_0051C798; p != end; p++) {
+        for (s32** p = D_0051C798; p != end; ++p) {
             s32* elem = *p;
             if (elem != NULL) {
                 *elem -= 1;
-                if (*elem == 0) FUN_002bd1a8(elem);
+                if (*elem == 0) {
+                    FUN_002bd1a8(elem);
+                }
             }
         }
         if (D_0051C798 != NULL) {
-            if ((u32)((s32)D_0051C7A4 - (s32)D_0051C798) < 0x101) FUN_0046fcf0(D_0051C798);
-            else FUN_002bd1a8(D_0051C798);
+            u32 oldBytes = static_cast<u32>(D_0051C7A4 - D_0051C798) * 4;
+            if (oldBytes < 0x101) {
+                FUN_0046fcf0(D_0051C798);
+            } else {
+                FUN_002bd1a8(D_0051C798);
+            }
         }
-        D_0051C7A4 = reinterpret_cast<s32**>(reinterpret_cast<u8*>(newBuf) + bytes);
+        D_0051C7A4 = newBuf + (bytes / sizeof(s32*));
         D_0051C798 = newBuf;
         D_0051C79C = dst;
     } else {
         if (cur != NULL) {
-            *cur = cb;
-            if (cb != NULL) *cb += 1;
+            *cur = reinterpret_cast<s32*>(cb);
+            if (cb != NULL) {
+                cb->m_nRefCount += 1;
+            }
         }
         D_0051C79C = cur + 1;
     }
     if (D_0051C790 != 0) {
-        typedef void (*CallbackInvoke)(s32*, s32);
-        CallbackInvoke invoke = reinterpret_cast<CallbackInvoke>(cb[1] + 8);
-        invoke(cb, 0);
+        cb->m_pVTable->m_pInvoke(cb, 0);
     }
     if (cb != NULL) {
-        *cb -= 1;
-        if (*cb == 0) FUN_002bd1a8(cb);
+        cb->m_nRefCount -= 1;
+        if (cb->m_nRefCount == 0) {
+            FUN_002bd1a8(cb);
+        }
     }
 }
 #else
