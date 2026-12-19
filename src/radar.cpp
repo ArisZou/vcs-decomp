@@ -1,6 +1,10 @@
 #include "common.h"
 #include "CVector.h"
 #include "waypoints.h"
+#include "CAutomobile.h"
+#include "CPed.h"
+#include "CObject.h"
+#include "CRect.h"
 
 extern "C" {
 
@@ -269,6 +273,9 @@ void CRadar_Initialise(CRadar* radar) __asm__("FUN_00110928");
 void CRadar_LoadTextures(CRadar* radar) __asm__("FUN_00110a90");
 void CRadar_InitFrontEndMap(CRadar* radar) __asm__("FUN_00111130");
 void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) __asm__("FUN_001112c0");
+void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) __asm__("FUN_00111c30");
+s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) __asm__("FUN_00112498");
+void CRadar_ShowRadarMarker(CRadar* radar, CVectorPad* pos, u32 color, f32 radius) __asm__("FUN_00116860");
 
 struct sRadarBuildingInfo {
     u8 m_pad00[0x10];
@@ -609,136 +616,143 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     }
 }
 
-void FUN_00111c30(u8* radar, s32 idx) {
-    u8* trace = radar + idx * 0x30;
-    s32 type = *(s32*)(trace + 0x284);
-    u8* ent = NULL;
-    bool isHeli = false;
-    if (type == 2) {
-        u8* ped = (u8*)FUN_00471788(D_00487A94, *(s32*)(trace + 0x288));
+void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
+    u8* radarBase = reinterpret_cast<u8*>(radar);
+    sRadarTrace* trace = &radar->m_RadarTrace[idx];
+    CEntity* entity = NULL;
+    bool isMissionEntity = false;
+
+    switch (trace->m_eBlipType) {
+    case 2: {
+        CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, trace->m_nEntityHandle));
         if (ped != NULL) {
-            ent = (FUN_00219d50(ped) != 0) ? *(u8**)(ped + 0x480) : ped;
-            isHeli = (*(u32*)(ped + 0x8F4) == 2);
+            entity = ped->IsInVehicle() ? static_cast<CEntity*>(ped->m_pMyVehicle) : static_cast<CEntity*>(ped);
+            isMissionEntity = (ped->CharCreatedBy == 2);
         }
-    } else if (type == 1) {
-        ent = (u8*)FUN_004717d0(D_00487A98, *(s32*)(trace + 0x288));
-        if (ent == NULL) {
-            return;
-        }
-        isHeli = (ent[0x264] == 2);
-    } else if (type == 3) {
-        ent = (u8*)FUN_00471818(D_00487AA4, *(s32*)(trace + 0x288));
-        if (ent == NULL) {
-            return;
-        }
-        isHeli = (ent[0x1DC] == 2);
+        break;
     }
-    if (ent == NULL) {
+    case 1: {
+        CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, trace->m_nEntityHandle));
+        if (vehicle == NULL) {
+            return;
+        }
+        entity = vehicle;
+        isMissionEntity = (vehicle->m_nVehicleCreatedBy == 2);
+        break;
+    }
+    case 3: {
+        CObject* object = static_cast<CObject*>(FUN_00471818(D_00487AA4, trace->m_nEntityHandle));
+        if (object == NULL) {
+            return;
+        }
+        entity = object;
+        isMissionEntity = (object->ObjectCreatedBy == 2);
+        break;
+    }
+    default:
+        break;
+    }
+    if (entity == NULL) {
         return;
     }
-    f32 pos[4];
-    pos[0] = *(f32*)(ent + 0x30);
-    pos[1] = *(f32*)(ent + 0x34);
-    pos[2] = *(f32*)(ent + 0x38);
-    pos[3] = *(f32*)(ent + 0x3C);
-    f32 ox = *(f32*)(radar + 0x1AF0);
-    f32 oy = *(f32*)(radar + 0x1AF4);
-    f32 oz = *(f32*)(radar + 0x1AF8);
-    u64 flags = *(u64*)(trace + 0x2A0);
-    if ((ox != 0.0f || oy != 0.0f || oz != 0.0f) && FUN_0024a430() != NULL) {
-        if (!isHeli || radar[0x1AD9] == 0) {
-            if ((flags >> 4) & 1) {
-                f32* playerPos = (f32*)FUN_0024a4d0();
-                pos[0] -= (ox - playerPos[0]);
-                pos[1] -= (oy - playerPos[1]);
-                pos[2] -= (oz - playerPos[2]);
+
+    CVectorPad pos = entity->GetPosition();
+    const CVectorPad& origin = radar->m_vecRadarOrigin;
+    if ((origin.x != 0.0f || origin.y != 0.0f || origin.z != 0.0f) && FUN_0024a430() != NULL) {
+        if (!isMissionEntity || radar->m_bFrontendOpen == 0) {
+            if (trace->m_bFriendly) {
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                pos.x -= origin.x - playerPos->x;
+                pos.y -= origin.y - playerPos->y;
+                pos.z -= origin.z - playerPos->z;
             }
         } else {
             f32 dx, dy, dz;
-            if (*(f32*)(radar + 0x1B00) == 0.0f && *(f32*)(radar + 0x1B04) == 0.0f && *(f32*)(radar + 0x1B08) == 0.0f) {
-                f32* playerPos = (f32*)FUN_0024a4d0();
-                dx = ox - playerPos[0];
-                dy = oy - playerPos[1];
-                dz = oz - playerPos[2];
+            const CVectorPad& prevOrigin = radar->m_vecRadarOriginPrev;
+            if (prevOrigin.x == 0.0f && prevOrigin.y == 0.0f && prevOrigin.z == 0.0f) {
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                dx = origin.x - playerPos->x;
+                dy = origin.y - playerPos->y;
+                dz = origin.z - playerPos->z;
             } else {
-                dx = ox - *(f32*)(radar + 0x1B00);
-                dy = oy - *(f32*)(radar + 0x1B04);
-                dz = oz - *(f32*)(radar + 0x1B08);
+                dx = origin.x - prevOrigin.x;
+                dy = origin.y - prevOrigin.y;
+                dz = origin.z - prevOrigin.z;
             }
-            pos[0] += dx;
-            pos[1] += dy;
-            pos[2] -= dz;
+            pos.x += dx;
+            pos.y += dy;
+            pos.z -= dz;
         }
     }
+
     u32 col = 0;
-    if (type != 6) {
-        col = FUN_00116928(radar, *(u32*)(trace + 0x280), (u32)((flags >> 1) & 1));
+    if (trace->m_eBlipType != 6) {
+        col = FUN_00116928(radarBase, trace->m_nColor, trace->m_bDim);
     }
-    u32 display = (u32)((flags >> 5) & 7);
+    u32 display = trace->m_eBlipDisplay;
     if ((display == 3 || display == 1) && D_004CD120 != 0) {
-        FUN_00116860();
-        *(f32*)(trace + 0x2A4) -= 0.1f;
-        if (*(f32*)(trace + 0x2A4) < 1.0f) {
-            *(f32*)(trace + 0x2A4) = 5.0f;
+        CRadar_ShowRadarMarker(radar, &pos, col, trace->m_fRadius);
+        trace->m_fRadius -= 0.1f;
+        if (trace->m_fRadius < 1.0f) {
+            trace->m_fRadius = 5.0f;
         }
     }
     if ((display - 2) < 2) {
         f32 radarPt[2];
         f32 screenPt[2];
-        FUN_00114c98(radar, radarPt, pos, 1.0f);
-        f32 dist = FUN_001145e8(radar, radarPt);
-        u8 alpha = FUN_00114678(radar, dist);
-        FUN_00114758(radar, screenPt, radarPt);
-        if (!((flags >> 3) & 1) || dist <= 1.0f || radar[0x1AD9] != 0) {
-            u8 sprite = trace[0x2A9];
+        FUN_00114c98(radarBase, radarPt, &pos.x, 1.0f);
+        f32 dist = FUN_001145e8(radarBase, radarPt);
+        u8 alpha = FUN_00114678(radarBase, dist);
+        FUN_00114758(radarBase, screenPt, radarPt);
+        if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
+            u8 sprite = trace->m_nSprite;
             if (sprite == 0) {
-                f32* playerPos = (f32*)FUN_0024a4d0();
-                f32 pz = playerPos[2];
-                if ((*(u64*)(ent + 0x48) >> 52) & 1) {
-                    pos[2] = pz;
+                CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+                f32 pz = playerPos->z;
+                if (entity->m_bFlag52) {
+                    pos.z = pz;
                 }
                 u8 mode = 2;
-                if (pz < pos[2] - 2.0f) {
+                if (pz < pos.z - 2.0f) {
                     mode = 0;
-                } else if (pz > pos[2] + 4.0f) {
+                } else if (pz > pos.z + 4.0f) {
                     mode = 1;
                 }
-                FUN_00115788(radar, screenPt[0], screenPt[1], trace[0x2A8],
-                             (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8), 0xFF, mode);
-                if (radar[0x1AD9] != 0) {
+                FUN_00115788(radarBase, screenPt[0], screenPt[1], trace->m_nScale,
+                             static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
+                             static_cast<u8>(col >> 8), 0xFF, mode);
+                if (radar->m_bFrontendOpen != 0) {
                     bool found = false;
                     u32 rgb = col >> 8;
                     for (u32 i = 0; i < 75; i++) {
-                        u8* lp = radar + i * 8;
-                        if (*(s16*)(lp + 0xC) == -2) {
-                            u32 lrgb = ((u32)lp[0x10] << 16) | ((u32)lp[0x11] << 8) | (u32)lp[0x12];
-                            if (rgb == lrgb || (FUN_00116928(radar, *(u32*)(trace + 0x280), ((flags >> 1) & 1) ^ 1) >> 8) == lrgb) {
+                        sRadarLegendEntry* entry = &radar->m_MapLegend[i];
+                        if (entry->m_nSprite == -2) {
+                            u32 lrgb = (static_cast<u32>(entry->m_Color.r) << 16) |
+                                       (static_cast<u32>(entry->m_Color.g) << 8) |
+                                       static_cast<u32>(entry->m_Color.b);
+                            if (rgb == lrgb ||
+                                (FUN_00116928(radarBase, trace->m_nColor, !trace->m_bDim) >> 8) == lrgb) {
                                 found = true;
                             }
                         }
                     }
                     if (!found) {
-                        u8 lcol[4];
-                        FUN_003287d8(lcol, (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8), radar[0x1AD0]);
-                        radar[0x270] = lcol[0];
-                        radar[0x271] = lcol[1];
-                        radar[0x272] = lcol[2];
-                        radar[0x273] = lcol[3];
-                        u16 cnt = *(u16*)(radar + 0x268);
-                        *(s16*)(radar + cnt * 8 + 0xC) = -2;
-                        u8* lp = radar + cnt * 8;
-                        lp[0x10] = radar[0x270];
-                        lp[0x11] = radar[0x271];
-                        lp[0x12] = radar[0x272];
-                        lp[0x13] = radar[0x273];
-                        *(u16*)(radar + 0x268) = cnt + 1;
+                        CRGBA lcol;
+                        FUN_003287d8(&lcol, static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
+                                     static_cast<u8>(col >> 8), radar->m_nRadarAlpha);
+                        radar->m_ArrowBlipColour2 = lcol;
+                        u16 cnt = radar->m_nMapLegendCounter;
+                        radar->m_MapLegend[cnt].m_nSprite = -2;
+                        radar->m_MapLegend[cnt].m_Color = radar->m_ArrowBlipColour2;
+                        radar->m_nMapLegendCounter = cnt + 1;
                     }
                 }
             } else if (sprite == 0x10) {
-                FUN_00116cd8(radar, screenPt[0], screenPt[1], sprite, alpha,
-                             (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8));
+                FUN_00116cd8(radarBase, screenPt[0], screenPt[1], sprite, alpha,
+                             static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
+                             static_cast<u8>(col >> 8));
             } else {
-                FUN_00116cd8(radar, screenPt[0], screenPt[1], sprite, alpha, 0xFF, 0xFF, 0xFF);
+                FUN_00116cd8(radarBase, screenPt[0], screenPt[1], sprite, alpha, 0xFF, 0xFF, 0xFF);
             }
         }
     }
@@ -757,54 +771,50 @@ static void* GetRadarText(const char* key) {
     return FUN_003fb1a8(D_0048A2A0, key);
 }
 
-s32 FUN_00112498(u8* radar, s32 x, s32 y, u64 spriteAndColor) {
-    s16 sprite = (s16)(spriteAndColor & 0xFFFF);
-    u8 drawCol[4];
+s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) {
+    s16 sprite = static_cast<s16>(spriteAndColor & 0xFFFF);
+    CRGBA drawCol;
     u32 rgba = 0;
 
     if (sprite >= 0) {
-        u8 tmpCol[4];
         if (sprite == 0x10) {
-            FUN_003287d8(tmpCol, 0xFF, 0, 0, radar[0x1AD0]);
+            FUN_003287d8(&drawCol, 0xFF, 0, 0, radar->m_nRadarAlpha);
         } else {
-            FUN_003287d8(tmpCol, 0xFF, 0xFF, 0xFF, radar[0x1AD0]);
+            FUN_003287d8(&drawCol, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
         }
-        drawCol[0] = tmpCol[0];
-        drawCol[1] = tmpCol[1];
-        drawCol[2] = tmpCol[2];
-        drawCol[3] = tmpCol[3];
-        f32 rect[4];
-        FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), rect);
-        FUN_003dff20(D_004D3D88[sprite], rect, drawCol);
+        CRect rect;
+        FUN_002bf1d8((f32)x, (f32)y, (f32)(x + 12), (f32)(y + 12), &rect);
+        FUN_003dff20(D_004D3D88[sprite], &rect, &drawCol);
     } else {
-        u8 r = (u8)(spriteAndColor >> 32);
-        u8 g = (u8)(spriteAndColor >> 40);
-        u8 b = (u8)(spriteAndColor >> 48);
-        u8 a = (u8)(spriteAndColor >> 56);
-        drawCol[0] = r;
-        drawCol[1] = g;
-        drawCol[2] = b;
-        drawCol[3] = a;
-        rgba = ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | 0xFF;
+        u8 r = static_cast<u8>(spriteAndColor >> 32);
+        u8 g = static_cast<u8>(spriteAndColor >> 40);
+        u8 b = static_cast<u8>(spriteAndColor >> 48);
+        u8 a = static_cast<u8>(spriteAndColor >> 56);
+        drawCol.r = r;
+        drawCol.g = g;
+        drawCol.b = b;
+        drawCol.a = a;
+        rgba = (static_cast<u32>(r) << 24) | (static_cast<u32>(g) << 16) |
+               (static_cast<u32>(b) << 8) | 0xFF;
 
-        if (sprite == -1 && radar[0x266] != 0) {
+        if (sprite == -1 && radar->m_bLegendBlueBlipShown != 0) {
             if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
                 return 0;
             }
         }
         if (sprite == -2) {
-            if (radar[0x264] != 0 && (rgba == 0xFF484DFF || rgba == 0x7F0000FF)) {
+            if (radar->m_bLegendRedBlipShown != 0 && (rgba == 0xFF484DFF || rgba == 0x7F0000FF)) {
                 return 0;
             }
-            if (radar[0x265] != 0 && (rgba == 0x5FA06AFF || rgba == 0x7F00FF)) {
+            if (radar->m_bLegendGreenBlipShown != 0 && (rgba == 0x5FA06AFF || rgba == 0x7F00FF)) {
                 return 0;
             }
-            if (radar[0x266] != 0 && (rgba == 0x484DFFFF || rgba == 0x7FFF)) {
+            if (radar->m_bLegendBlueBlipShown != 0 && (rgba == 0x484DFFFF || rgba == 0x7FFF)) {
                 return 0;
             }
         }
 
-        if (600 < (u32)(D_00488280 - D_00481924)) {
+        if (600 < static_cast<u32>(D_00488280 - D_00481924)) {
             D_00481924 = D_00488280;
             if (D_00481928 == 2) {
                 D_00481928 = 0;
@@ -814,29 +824,29 @@ s32 FUN_00112498(u8* radar, s32 x, s32 y, u64 spriteAndColor) {
         }
 
         if (D_00481928 == 1) {
-            u8 blkCol[4];
-            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
+            CRGBA blkCol;
+            FUN_003287d8(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
             FUN_003e00a8((f32)(x + 8), (f32)(y + 13), (f32)(x + 8), (f32)(y + 13),
-                         (f32)(x + 14), (f32)(y + 2), (f32)(x + 2), (f32)(y + 2), blkCol);
+                         (f32)(x + 14), (f32)(y + 2), (f32)(x + 2), (f32)(y + 2), &blkCol);
             FUN_003e00a8((f32)(x + 8), (f32)(y + 11), (f32)(x + 8), (f32)(y + 11),
-                         (f32)(x + 12), (f32)(y + 3), (f32)(x + 4), (f32)(y + 3), drawCol);
+                         (f32)(x + 12), (f32)(y + 3), (f32)(x + 4), (f32)(y + 3), &drawCol);
             y++;
         } else if (D_00481928 == 0) {
-            u8 blkCol[4];
-            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
+            CRGBA blkCol;
+            FUN_003287d8(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
             FUN_003e00a8((f32)(x + 14), (f32)(y + 12), (f32)(x + 2), (f32)(y + 12),
-                         (f32)(x + 8), (f32)(y + 1), (f32)(x + 8), (f32)(y + 1), blkCol);
+                         (f32)(x + 8), (f32)(y + 1), (f32)(x + 8), (f32)(y + 1), &blkCol);
             FUN_003e00a8((f32)(x + 12), (f32)(y + 11), (f32)(x + 4), (f32)(y + 11),
-                         (f32)(x + 8), (f32)(y + 3), (f32)(x + 8), (f32)(y + 3), drawCol);
+                         (f32)(x + 8), (f32)(y + 3), (f32)(x + 8), (f32)(y + 3), &drawCol);
             y++;
         } else if (D_00481928 == 2) {
-            f32 rect[4];
-            u8 blkCol[4];
-            FUN_002bf1d8((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), rect);
-            FUN_003287d8(blkCol, 0, 0, 0, radar[0x1AD0]);
-            FUN_003e0b10(rect, blkCol, 1);
-            FUN_002bf1d8((f32)(x + 5), (f32)(y + 4), (f32)(x + 11), (f32)(y + 10), rect);
-            FUN_003e0b10(rect, drawCol, 1);
+            CRect rect;
+            CRGBA blkCol;
+            FUN_002bf1d8((f32)(x + 4), (f32)(y + 3), (f32)(x + 12), (f32)(y + 11), &rect);
+            FUN_003287d8(&blkCol, 0, 0, 0, radar->m_nRadarAlpha);
+            FUN_003e0b10(&rect, &blkCol, 1);
+            FUN_002bf1d8((f32)(x + 5), (f32)(y + 4), (f32)(x + 11), (f32)(y + 10), &rect);
+            FUN_003e0b10(&rect, &drawCol, 1);
             y++;
         }
     }
@@ -846,20 +856,20 @@ s32 FUN_00112498(u8* radar, s32 x, s32 y, u64 spriteAndColor) {
     case -2:
         if (rgba == 0xFF484DFF || rgba == 0x7F0000FF) {
             text = GetRadarText(D_0049A578);
-            radar[0x264] = 1;
+            radar->m_bLegendRedBlipShown = 1;
         } else if (rgba == 0x5FA06AFF || rgba == 0x7F00FF) {
             text = GetRadarText(D_0049A580);
-            radar[0x265] = 1;
+            radar->m_bLegendGreenBlipShown = 1;
         } else if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
             text = GetRadarText(D_0049A570);
-            radar[0x266] = 1;
+            radar->m_bLegendBlueBlipShown = 1;
         }
         break;
     case -1:
         text = GetRadarText(D_0049A568);
         if (rgba == 0x484DFFFF || rgba == 0x7FFF) {
             text = GetRadarText(D_0049A570);
-            radar[0x266] = 1;
+            radar->m_bLegendBlueBlipShown = 1;
         }
         break;
     case 2:
@@ -971,7 +981,7 @@ void FUN_00113418(u8* radar) {
             u8 sprite = trace[0x2A9];
             if ((type >= 1 && type <= 3) || type == 6) {
                 if (sprite == 7 && (D_004CD121 == 0 || radar[0x1AD9] == 0)) {
-                    FUN_00111c30(radar, i);
+                    CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
                 }
             } else if (type == 4 || type == 5) {
                 if ((sprite == 9 || sprite == 0x1D) && (sprite != 0x1D || radar[0x1AD9] == 0) &&
@@ -990,7 +1000,7 @@ void FUN_00113418(u8* radar) {
                 s32 type = *(s32*)(trace + 0x284);
                 if (D_004CD121 == 0 || radar[0x1AD9] == 0) {
                     if ((type >= 1 && type <= 3) || type == 6) {
-                        FUN_00111c30(radar, i);
+                        CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
                     } else if (type == 4 || type == 5) {
                         CRadar_DrawCoordBlip(reinterpret_cast<CRadar*>(radar), i);
                     }
@@ -1022,7 +1032,7 @@ void FUN_00113418(u8* radar) {
                 u8 sprite = trace[0x2A9];
                 if (sprite != 5 && sprite != 6 && sprite != 8 && sprite != 7 && sprite != 4) {
                     if (D_004CD121 == 0 || radar[0x1AD9] == 0) {
-                        FUN_00111c30(radar, i);
+                        CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
                     }
                 }
             }

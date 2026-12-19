@@ -57,7 +57,10 @@ struct CRadar {
     u8 m_pad000[8];                     // 0x0000..0x0007
     void* m_pVTable;                    // 0x0008
     sRadarLegendEntry m_MapLegend[75];  // 0x000C..0x0263
-    u8 m_pad264[4];                     // 0x0264..0x0267
+    u8 m_bLegendRedBlipShown;           // 0x0264 (red arrow legend already shown)
+    u8 m_bLegendGreenBlipShown;         // 0x0265 (green arrow legend already shown)
+    u8 m_bLegendBlueBlipShown;          // 0x0266 (light-blue blip legend already shown)
+    u8 m_pad267;                        // 0x0267
     u16 m_nMapLegendCounter;            // 0x0268
     u16 m_pad26A;                       // 0x026A
     CRGBA m_ArrowBlipColour1;           // 0x026C
