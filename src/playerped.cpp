@@ -11,6 +11,7 @@
 #include "CPad.h"
 #include "CTimer.h"
 #include "CAnimManager.h"
+#include "CPool.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -2776,15 +2777,18 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00235d30);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00236f80(void* ped) {
-    u8* p = (u8*)ped;
-    u8* tgt = *(u8**)(p + 0x820);
-    if (tgt != NULL) {
-        f32 ang = FUN_0044a648(*(f32*)(p + 0x34) - *(f32*)(tgt + 0x34), *(f32*)(p + 0x30) - *(f32*)(tgt + 0x30));
-        if (ang < 0.0f) ang += 6.2831855f;
-        ang += 1.5707964f;
-        if (ang > 6.2831855f) ang -= 6.2831855f;
-        *(f32*)(p + 0x8E4) = ang;
+void CPlayerPed::SetRotationToPointGunAt() {
+    if (m_pPointGunAt != NULL) {
+        f32 angle = CVectorAtan2(m_matrix.pos.y - m_pPointGunAt->m_matrix.pos.y,
+                                 m_matrix.pos.x - m_pPointGunAt->m_matrix.pos.x);
+        if (angle < 0.0f) {
+            angle += 6.2831855f;
+        }
+        angle += 1.5707964f;
+        if (angle > 6.2831855f) {
+            angle -= 6.2831855f;
+        }
+        m_fRotationDest = angle;
     }
 }
 #else
@@ -2792,122 +2796,150 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00236f80);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00237048(void* ped, void* pad) {
-    u8* p = (u8*)ped;
-    if (FUN_002a9e08() != 0 && D_004CD324 != 0xD) {
-        goto do_switch;
+void CPlayerPed::ProcessWeaponSwitch(CPad* pad) {
+    if (FUN_002a9e08() != 0) {
+        if (FUN_002a9e08() == 0 || D_004CD324 != 0xD) {
+            goto switch_done;
+        }
     }
-    if (*(void**)(p + 0x858) != NULL) return;
-    if (*(void**)(p + 0x820) == NULL && D_00486F78 == 0 &&
-        *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) != 0x24 &&
-        *(s32*)(p + 0x8C4) != 0x37) {
+    if (m_attachedTo != NULL) {
+        return;
+    }
+    if (m_pPointGunAt == NULL && D_00486F78 == 0 &&
+        GetWeapon()->m_eWeaponType != 0x24 && m_nPedState != 0x37) {
         if (FUN_00286458(pad) != 0 && FUN_002a9e08() == 0) {
-            if (D_006F4CC0 != 0x22 && D_006F4CC0 != 0x2A && D_006F4CC0 != 7 &&
-                D_006F4CC0 != 0x27 && D_006F4CC0 != 8 && D_006F4CC0 != 0x28 && D_006F4CC0 != 0x2F) {
-                if (D_006F4CC0 == 0x2E) goto check_ammo;
-                s8 s = p[0x789];
+            if (TheCamera.m_PlayerWeaponMode_Mode != 0x22 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x2A &&
+                TheCamera.m_PlayerWeaponMode_Mode != 7 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x27 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 8 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x28 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x2F) {
+                if (TheCamera.m_PlayerWeaponMode_Mode == 0x2E) {
+                    goto spent_ammo_check;
+                }
+                s8 slot = m_nActiveWeaponSlot;
                 while (true) {
-                    s++;
-                    p[0xCC8] = s;
-                    if (s >= 10) break;
-                    if (*(s32*)(p + s * 0x1C + 0x578) != 0 && FUN_002d0320(p + s * 0x1C + 0x574) != 0) {
-                        goto check_ammo;
+                    slot++;
+                    m_nChosenWeapon = slot;
+                    if (slot >= 10) {
+                        break;
+                    }
+                    if (m_Weapons[slot].m_eWeaponType != 0 &&
+                        FUN_002d0320(&m_Weapons[slot]) != 0) {
+                        goto spent_ammo_check;
                     }
                 }
-                p[0xCC8] = 0;
+                m_nChosenWeapon = 0;
             }
         } else if (FUN_00286408(pad) != 0 && FUN_002a9e08() == 0) {
-            if (D_006F4CC0 != 0x22 && D_006F4CC0 != 7 && D_006F4CC0 != 8 &&
-                D_006F4CC0 != 0x2F && D_006F4CC0 != 0x2E) {
-                s8 s = (s8)p[0x789] - 1;
-                p[0xCC8] = s;
-                s8 cur;
+            if (TheCamera.m_PlayerWeaponMode_Mode != 0x22 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 7 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 8 &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x2F &&
+                TheCamera.m_PlayerWeaponMode_Mode != 0x2E) {
+                s8 slot = m_nActiveWeaponSlot - 1;
+                m_nChosenWeapon = slot;
                 do {
-                    if ((s8)p[0xCC8] < 0) p[0xCC8] = 9;
-                    cur = (s8)p[0xCC8];
-                    if (cur == 0) break;
-                    if (*(s32*)(p + cur * 0x1C + 0x578) != 0 && FUN_002d0320(p + cur * 0x1C + 0x574) != 0) {
-                        goto check_ammo;
+                    if (m_nChosenWeapon < 0) {
+                        m_nChosenWeapon = 9;
                     }
-                    cur--;
-                    p[0xCC8] = cur;
-                } while (cur != 0);
+                    s8 cur = m_nChosenWeapon;
+                    if (cur == 0) {
+                        break;
+                    }
+                    if (m_Weapons[cur].m_eWeaponType != 0 &&
+                        FUN_002d0320(&m_Weapons[cur]) != 0) {
+                        goto spent_ammo_check;
+                    }
+                    m_nChosenWeapon = cur - 1;
+                } while (m_nChosenWeapon != 0);
             }
         }
     }
 
-check_ammo:
+spent_ammo_check:
     {
-        u8* wInfo = FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-        if (*(s32*)(wInfo + 4) == 0) {
-            u8* weap = p + *(s8*)(p + 0x789) * 0x1C + 0x574;
-            if (*(s32*)(weap + 4) != 0x24 || *(s32*)(weap + 0x10) < 1) {
-                goto do_switch;
+        CWeaponInfo* activeInfo =
+            reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+        if (activeInfo->m_eWeaponFire == 0) {
+            CWeapon* activeWeapon = GetWeapon();
+            if (activeWeapon->m_eWeaponType != 0x24 || activeWeapon->m_nAmmoTotal < 1) {
+                goto switch_done;
             }
         } else {
-            if ((FUN_00286148(pad) != 0 && *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) == 0x23) ||
-                *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x584) > 0) {
-                goto do_switch;
+            if ((FUN_00286148(pad) != 0 && GetWeapon()->m_eWeaponType == 0x23) ||
+                GetWeapon()->m_nAmmoTotal > 0) {
+                goto switch_done;
             }
         }
-        if (D_006F4CC0 == 0x22 || D_006F4CC0 == 7 || D_006F4CC0 == 8) return;
-        s8 prevSlot = (s8)p[0x789] - 1;
-        if (*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) == 0x24) {
-            u32* pool = D_00487A98;
-            void* player = FUN_0024a430();
-            bool bFoundProj = false;
-            for (s32 idx = (s32)pool[2] - 1; idx != -1; idx--) {
-                if (idx >= 0 && idx < (s32)pool[2] && !(((u8*)pool[1])[idx] & 0x80)) {
-                    u8* obj = (u8*)pool[0] + idx * 0x8C0;
-                    if (*(s32*)(obj + 0x354) == 0 && *(void**)(obj + 0x710) == player) {
-                        bFoundProj = true;
-                        u8* weap = p + *(s8*)(p + 0x789) * 0x1C + 0x574;
-                        s32 ammo = *(s32*)(weap + 0x10) + 1;
-                        if (ammo > 0) ammo = 1;
-                        *(s32*)(weap + 0x10) = ammo;
-                        if (*(void**)(obj + 0x294) == player && *(s16*)(obj + 0x2B0) == 0 &&
-                            (*(u64*)(obj + 0x260) & 0x4000000000000000ULL) &&
-                            (((*(u64*)(obj + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5) {
-                            *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x584) = 0;
-                            p[0xCC8] = 2;
-                            *(void**)(obj + 0x710) = NULL;
-                            *(void**)(obj + 0x294) = NULL;
-                            *(u64*)(obj + 0x708) &= 0xFFFFF8FFFFFFFFFFULL;
-                        }
+        if (TheCamera.m_PlayerWeaponMode_Mode == 0x22 ||
+            TheCamera.m_PlayerWeaponMode_Mode == 7 ||
+            TheCamera.m_PlayerWeaponMode_Mode == 8) {
+            return;
+        }
+        s8 prevSlot = m_nActiveWeaponSlot - 1;
+        if (GetWeapon()->m_eWeaponType == 0x24) {
+            CPool* vehiclePool = CPools::ms_pVehiclePool;
+            CPed* player = static_cast<CPed*>(FUN_0024a430());
+            bool foundBomb = false;
+            for (s32 idx = vehiclePool->m_nSize - 1; idx != -1; idx--) {
+                CAutomobile* vehicle = vehiclePool->GetSlot<CAutomobile>(idx, 0x8C0);
+                if (vehicle != NULL && vehicle->m_vehType == 0 &&
+                    vehicle->m_pBombRigger == player) {
+                    foundBomb = true;
+                    CWeapon* activeWeapon = GetWeapon();
+                    s32 ammo = activeWeapon->m_nAmmoTotal + 1;
+                    if (ammo > 0) {
+                        ammo = 1;
+                    }
+                    activeWeapon->m_nAmmoTotal = ammo;
+                    if (vehicle->m_pBlowUpEntity == player &&
+                        vehicle->m_nBombTimer == 0 &&
+                        (vehicle->m_nFlags260 & 0x4000000000000000ULL) &&
+                        vehicle->m_nEntityStatus == 5) {
+                        GetWeapon()->m_nAmmoTotal = 0;
+                        m_nChosenWeapon = 2;
+                        vehicle->m_pBombRigger = NULL;
+                        vehicle->m_pBlowUpEntity = NULL;
+                        vehicle->m_nBombType = 0;
                     }
                 }
             }
-            if (!bFoundProj && *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x584) < 1) {
-                p[0xCC8] = 2;
+            if (!foundBomb && GetWeapon()->m_nAmmoTotal < 1) {
+                m_nChosenWeapon = 2;
             }
         } else {
-            p[0xCC8] = prevSlot;
+            m_nChosenWeapon = prevSlot;
         }
-        if ((s8)p[0xCC8] < 0) {
-            p[0xCC8] = 0;
-        } else if (p[0xCC8] != 6 || *(s32*)(p + 0x620) != 6) {
+        if (m_nChosenWeapon < 0) {
+            m_nChosenWeapon = 0;
+        } else if (m_nChosenWeapon != 6 || m_Weapons[6].m_eWeaponType != 6) {
             while (true) {
-                s32 slot = (s8)p[0xCC8];
-                if (*(s32*)(p + slot * 0x1C + 0x584) > 0 && slot != 0x11 && slot != 0x10 && slot != 0xC) {
+                s32 slot = m_nChosenWeapon;
+                if (m_Weapons[slot].m_nAmmoTotal > 0 &&
+                    slot != 0x11 && slot != 0x10 && slot != 0xC) {
                     break;
                 }
-                s8 next = (s8)p[0xCC8] - 1;
-                p[0xCC8] = next;
+                s8 next = m_nChosenWeapon - 1;
+                m_nChosenWeapon = next;
                 if (next < 0) {
-                    p[0xCC8] = 0;
+                    m_nChosenWeapon = 0;
                     break;
                 }
-                if (next == 6 && *(s32*)(p + 0x620) == 6) break;
+                if (next == 6 && m_Weapons[6].m_eWeaponType == 6) {
+                    break;
+                }
             }
         }
     }
 
-do_switch:
-    if (*(void**)(p + 0x858) == NULL && p[0xCC8] != p[0x789] &&
-        *(s32*)(p + 0x8C4) != 0x10 && *(s32*)(p + 0x8C4) != 0x16 &&
-        *(s32*)(p + 0x8C4) != 0x11 && D_00481CF8 == 0) {
-        FUN_001dd560(-1000.0f, ped);
-        FUN_002376a8(ped, p[0xCC8]);
+switch_done:
+    if (m_attachedTo == NULL && m_nChosenWeapon != m_nActiveWeaponSlot &&
+        m_nPedState != 0x10 && m_nPedState != 0x16 &&
+        m_nPedState != 0x11 && D_00481CF8 == 0) {
+        FUN_001dd560(-1000.0f, this);
+        FUN_002376a8(this, m_nChosenWeapon);
     }
 }
 #else
@@ -2917,25 +2949,35 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237048);
 INCLUDE_ASM("asm/nonmatchings/playerped", func_002375CC);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002375d0(void* ped) {
-    u8* p = (u8*)ped;
-    s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
+void CPlayerPed::SetNewPlayerWeaponMode() {
     s32 mode;
-    switch (wt) {
-    case 0x1C: mode = 0x22; break;
+    switch (GetWeapon()->m_eWeaponType) {
+    case 0x1C:
+        mode = CCam::MODE_M16_1STPERSON;
+        break;
     case 0x1E:
-    case 0x1F: mode = 7; break;
-    case 0x20: mode = 8; break;
-    case 0x25: mode = 0x2D; break;
-    case 0x26: mode = 0x2E; break;
-    case 0x27: mode = 0x2F; break;
+    case 0x1F:
+        mode = CCam::MODE_SNIPER;
+        break;
+    case 0x20:
+        mode = CCam::MODE_ROCKETLAUNCHER;
+        break;
+    case 0x25:
+        mode = CCam::MODE_HELICANNON_1STPERSON;
+        break;
+    case 0x26:
+        mode = CCam::MODE_CAMERA;
+        break;
+    case 0x27:
+        mode = 0x2F;
+        break;
     default:
-        if (!(*(u64*)(p + 0xCC8) & 0x20000000000000ULL)) {
-            FUN_00376b98(D_006F44D0);
+        if (!m_bForceFreeAim) {
+            FUN_00376b98(&TheCamera);
         }
         return;
     }
-    FUN_0037c488(D_006F44D0, mode, 0, 0);
+    FUN_0037c488(&TheCamera, mode, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002375d0);
@@ -2949,29 +2991,32 @@ extern "C" void FUN_002376a8(void* ped, s32 slot) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_002376e0(void* ped, s32 weaponType) {
-    u8* p = (u8*)ped;
-    if (*(s32*)(p + 0x8C4) == 0xC || *(s32*)(p + 0x8C4) == 0xD) {
-        FUN_00392f10(ped);
-        FUN_00376b98(D_006F44D0);
+void CPlayerPed::MakeChangesForNewWeapon(s32 weaponType) {
+    if (m_nPedState == 0xC || m_nPedState == 0xD) {
+        FUN_00392f10(this);
+        FUN_00376b98(&TheCamera);
     }
-    FUN_00200238(ped, weaponType);
-    p[0xCC8] = p[0x789];
-    u8* weap = p + *(s8*)(p + 0x789) * 0x1C + 0x574;
-    s32 ammo = *(s32*)(weap + 0x10);
-    s32 clip = *(s32*)(FUN_00407120(*(s32*)(weap + 4)) + 0x14);
-    if (ammo >= clip) ammo = clip;
-    *(s32*)(weap + 0xC) = ammo;
-    u32* wInfo = (u32*)FUN_00407120(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578));
-    if (!(*wInfo & 0x40)) {
-        FUN_0023a320(ped, 0);
+    FUN_00200238(this, weaponType);
+    m_nChosenWeapon = m_nActiveWeaponSlot;
+    CWeapon* activeWeapon = GetWeapon();
+    s32 ammo = activeWeapon->m_nAmmoTotal;
+    CWeaponInfo* activeInfo =
+        reinterpret_cast<CWeaponInfo*>(FUN_00407120(activeWeapon->m_eWeaponType));
+    if (ammo >= activeInfo->m_nAmountofAmmunition) {
+        ammo = activeInfo->m_nAmountofAmmunition;
+    }
+    activeWeapon->m_nAmmoInClip = ammo;
+    activeInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(GetWeapon()->m_eWeaponType));
+    if (!activeInfo->IsFlagSet(0x40)) {
+        FUN_0023a320(this, 0);
     }
     s32 animId = FUN_00476098(FUN_00407120(0x1E), 0x200000) ? 0x37 : 0xD6;
-    u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), animId);
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_002159a8(this, m_pRwObject, animId));
     if (assoc != NULL) {
-        *(u32*)(assoc + 8) |= 9;
+        assoc->m_nFlags |= 9;
     }
-    FUN_00376b98(D_006F44D0);
+    FUN_00376b98(&TheCamera);
 }
 #else
 asm(".balign 8\n");
@@ -2979,33 +3024,45 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_002376e0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00237818(void* ped) {
-    u8* p = (u8*)ped;
-    FUN_0044a648(-D_006F44E0, D_006F44E4);
-    void* pad = FUN_002852a8(0);
+void CPlayerPed::ProcessAnimGroups() {
+    CVectorAtan2(-TheCamera.m_matrix.up.x, TheCamera.m_matrix.up.y);
+    CPad* pad = static_cast<CPad*>(FUN_002852a8(0));
     s32 x = FUN_00285700(pad);
-    s32 y = FUN_00285858(FUN_002852a8(0));
+    s32 y = FUN_00285858(static_cast<CPad*>(FUN_002852a8(0)));
     FUN_0044a648((f32)(-x), -(f32)y);
-    u8* weap = p + *(s8*)(p + 0x789) * 0x1C + 0x574;
-    s32 wt = *(s32*)(weap + 4);
-    if (wt == 0x20) {
-        if (*(s32*)(p + 0x308) == 0x1F) return;
-        *(s32*)(p + 0x308) = 0x1F;
-    } else if (wt == 0x13 || wt == 0x14 || wt == 0x18 || wt == 0x19 || wt == 0x1A ||
-               wt == 0x1B || wt == 3 || wt == 10 || wt == 6 || wt == 9) {
-        if (*(s32*)(p + 0x308) == 0x20) return;
-        *(s32*)(p + 0x308) = 0x20;
-    } else if (wt == 0xB || wt == 0x21 || wt == 0x23) {
-        if (*(s32*)(p + 0x308) == 0x24) return;
-        *(s32*)(p + 0x308) = 0x24;
-    } else if (FUN_002cea98(weap) == 0) {
-        if (*(s32*)(p + 0x308) == 0x1E) return;
-        *(s32*)(p + 0x308) = 0x1E;
+    CWeapon* activeWeapon = GetWeapon();
+    s32 weaponType = activeWeapon->m_eWeaponType;
+    if (weaponType == 0x20) {
+        if (m_animGroup == 0x1F) {
+            return;
+        }
+        m_animGroup = 0x1F;
+    } else if (weaponType == 0x13 || weaponType == 0x14 || weaponType == 0x18 ||
+               weaponType == 0x19 || weaponType == 0x1A || weaponType == 0x1B ||
+               weaponType == 3 || weaponType == 10 || weaponType == 6 || weaponType == 9) {
+        if (m_animGroup == 0x20) {
+            return;
+        }
+        m_animGroup = 0x20;
+    } else if (weaponType == 0xB || weaponType == 0x21 || weaponType == 0x23) {
+        if (m_animGroup == 0x24) {
+            return;
+        }
+        m_animGroup = 0x24;
+    } else if (FUN_002cea98(activeWeapon) == 0) {
+        if (m_animGroup == 0x1E) {
+            return;
+        }
+        m_animGroup = 0x1E;
+        ReApplyMoveAnims();
+        return;
     } else {
-        if (*(s32*)(p + 0x308) == 0x21) return;
-        *(s32*)(p + 0x308) = 0x21;
+        if (m_animGroup == 0x21) {
+            return;
+        }
+        m_animGroup = 0x21;
     }
-    static_cast<CPlayerPed*>(ped)->ReApplyMoveAnims();
+    ReApplyMoveAnims();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00237818);
@@ -3020,13 +3077,11 @@ extern "C" void FUN_002379e0(void* ped) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00237a00(void* ped) {
-    u8* p = (u8*)ped;
-    u16 cnt = *(u16*)(p + 0x77A);
-    for (s32 i = 0; i < (s32)cnt; i++) {
-        u8* nearPed = *(u8**)(p + 0x6F8 + i * 4);
-        if (FUN_001ef4c0(ped, nearPed, 0) != 0) {
-            CVectorPad pos = *(CVectorPad*)(nearPed + 0x30);
+void CPlayerPed::DrawNearbyPedMarkers() {
+    for (s32 i = 0; i < (s32)m_nNumNearPeds; i++) {
+        CPed* nearPed = m_apNearPeds[i];
+        if (FUN_001ef4c0(this, nearPed, 0) != 0) {
+            CVectorPad pos = nearPed->m_matrix.pos;
             FUN_00318de8(1.0f, &pos, 0x38, 0, 0x10, 0xFF, NULL);
         }
     }

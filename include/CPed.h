@@ -846,6 +846,12 @@ public:
     void UpdatePlayerTaskState(CPad* pad) __asm__("FUN_002357f8");
     void ProcessPlayerWeapon(CPad* pad) __asm__("FUN_00235d30");
     s32 SetWeaponCameraMode() __asm__("FUN_00235c70");
+    void SetRotationToPointGunAt() __asm__("FUN_00236f80");
+    void ProcessWeaponSwitch(CPad* pad) __asm__("FUN_00237048");
+    void SetNewPlayerWeaponMode() __asm__("FUN_002375d0");
+    void MakeChangesForNewWeapon(s32 weaponType) __asm__("FUN_002376e0");
+    void ProcessAnimGroups() __asm__("FUN_00237818");
+    void DrawNearbyPedMarkers() __asm__("FUN_00237a00");
 };
 
 #endif /* CPED_H */
