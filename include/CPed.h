@@ -279,7 +279,9 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_3 : 3;
+            u64 m_nPedFlags0Pad1 : 1;
+            u64 bIsAttacking : 1;       // 0x1C8 bit 2
+            u64 m_nPedFlags0Pad3 : 1;
             u64 bIsLooking : 1;         // 0x1C8 bit 4 (0x10)
             u64 m_nPedFlags0Pad5_6 : 2;
             u64 bIsRestoringLook : 1;   // 0x1C8 bit 7 (0x80)
@@ -296,7 +298,7 @@ public:
             u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
-            u64 m_nPedFlags0Pad44 : 1;
+            u64 bCrouchWhenShooting : 1; // 0x1C8 bit 44
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
             u64 m_nPedFlags0Pad46_48 : 3;
             u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
@@ -819,6 +821,10 @@ public:
     void PlayerControlZelda(CPad* pad) __asm__("FUN_00232de8");
     void ProcessJumpOrEvade(CPad* pad) __asm__("FUN_00233278");
     void PlayIdleAnimations(CPad* pad) __asm__("FUN_002333c0");
+    void PlayerControlFighter(CPad* pad) __asm__("FUN_00233728");
+    void PlayerControl1stPersonRunAround(CPad* pad) __asm__("FUN_002339d0");
+    void PlayerControlSniper(CPad* pad) __asm__("FUN_00233c80");
+    void PlayerControlM16(CPad* pad) __asm__("FUN_00233ff0");
 };
 
 #endif /* CPED_H */
