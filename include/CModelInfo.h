@@ -70,7 +70,8 @@ struct CVehicleModelInfo {
     f32 m_bikeSteerAngle;       // 0x154
     u8 pad158[0x09];            // 0x158..0x160
     u8 m_numColours;            // 0x161
-    u8 pad162[0x124 - 0x0A];    // 0x162..0x27B
+    u8 m_numScriptColours;      // 0x162
+    u8 pad163[0x124 - 0x0B];    // 0x163..0x27B
     u32 m_nVehicleFlags;        // 0x27C
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
