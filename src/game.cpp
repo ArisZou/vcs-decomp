@@ -1,4 +1,5 @@
 #include "common.h"
+#include "Game.h"
 
 extern "C" {
     extern void* D_0051E490;
@@ -280,7 +281,6 @@ extern "C" {
     s32 FUN_003b9b60(const char* datFile);
     s32 FUN_003ba0c8(s32 bRestart);
     void FUN_003ba350(void);
-    void FUN_003ba478(void);
     void FUN_003ba8d8(void);
     s32 FUN_003bacc0(void);
     s32 FUN_003bacf8(void);
@@ -553,12 +553,12 @@ void FUN_003ba350(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (s6/s7/s8 GCSE register allocation diff only)
-void FUN_003ba478(void) {
+// Logic-verified against SLUS_215.90 (s6/s7/s8 GCSE register allocation diff only)
+void CGame::InitialiseWhenRestarting(void) {
     u8 rect[16];
-    u8 col[16];
+    u8 color[16];
     FUN_002bf1d8(0.0f, 0.0f, 640.0f, 448.0f, rect);
-    FUN_003287d8(col, 0xFF, 0xFF, 0xFF, 0xFF);
+    FUN_003287d8(color, 0xFF, 0xFF, 0xFF, 0xFF);
     D_0048748C = 0;
     D_0048748D = 0;
     D_0048748E = 0;
