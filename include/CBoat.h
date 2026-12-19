@@ -49,9 +49,18 @@ public:
     CVectorPad m_vecUnk450;         // 0x450..0x45F
     s32 m_nUnk460;                  // 0x460
     u8 m_pad464[0x18];              // 0x464..0x47B
-    s32 m_nUnk47C;                  // 0x47C
-    s32 m_nUnk480;                  // 0x480
-    s32 m_nUnk484;                  // 0x484
+    union {
+        s32 m_nUnk47C;              // 0x47C
+        f32 m_fAccelerate;
+    };
+    union {
+        s32 m_nUnk480;              // 0x480
+        f32 m_fBrake;
+    };
+    union {
+        s32 m_nUnk484;              // 0x484
+        f32 m_fSteeringLeftRight;
+    };
     u8 m_pad488[4];                 // 0x488..0x48B
     f32 m_fVolumeUnderWater;        // 0x48C
     f32 m_fPrevVolumeUnderWater;    // 0x490

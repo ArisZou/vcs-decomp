@@ -7,6 +7,7 @@
 #include "CModelInfo.h"
 #include "CBoat.h"
 #include "CPed.h"
+#include "CPad.h"
 #include "CWorld.h"
 #include "CCollision.h"
 
@@ -273,9 +274,9 @@ extern "C" {
     void FUN_002aa058(void*);
     u32 FUN_002af108(s32);
     void* FUN_002bd148(s32);
-    void FUN_002c0ce8(void*, s32, s32);
-    void FUN_002c3e48(void*, void*, void*, s32, s32, s32);
-    void FUN_002c5ab0(f32, void*, void*, void*);
+    void FUN_002c0ce8(CWeapon*, s32, s32);
+    void FUN_002c3e48(CWeapon*, void*, CVectorPad*, void*, void*, void*);
+    void FUN_002c5ab0(f32, void*, CVectorPad*, CVectorPad*);
     void FUN_002cf4a8(void*);
     void FUN_002cf868(void*);
     void FUN_002cfdf8(void*);
@@ -1785,7 +1786,140 @@ void FUN_0019ecc8(void* boat) {
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ed50);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (CBoat::ProcessControlInputs)
+void FUN_0019f728(CBoat* boat, u8 padNum) {
+    CPad* pad = CPad::GetPad((s32)padNum);
+    bool pedalsReset = false;
+
+    if (pad->GetBrake() != 0) {
+        pad = CPad::GetPad((s32)padNum);
+        if (pad->GetAccelerate() != 0) {
+            pad = CPad::GetPad((s32)padNum);
+            if (pad->GetHandBrake() == 0) {
+                boat->m_fAccelerate = 0.0f;
+                boat->m_fBrake = 0.0f;
+                pedalsReset = true;
+            }
+        }
+    }
+
+    if (!pedalsReset) {
+        pad = CPad::GetPad((s32)padNum);
+        if (pad->GetHandBrake() == 0) {
+            f32 brake = (f32)CPad::GetPad((s32)padNum)->GetBrake() * 0.003921569f;
+            f32 value = boat->m_fBrake + (brake - boat->m_fBrake) * 0.1f;
+            if (value < 0.0f) {
+                value = 0.0f;
+            }
+            if (value > 1.0f) {
+                value = 1.0f;
+            }
+            boat->m_fBrake = value;
+        } else {
+            boat->m_fBrake = 0.0f;
+        }
+
+        if (boat->m_fBrake < 0.05f) {
+            boat->m_fBrake = 0.0f;
+            f32 accelerate = (f32)CPad::GetPad((s32)padNum)->GetAccelerate() * 0.003921569f;
+            boat->m_fAccelerate = accelerate;
+        } else {
+            boat->m_fAccelerate = -boat->m_fBrake * 0.3f;
+        }
+    }
+
+    f32 steering = (f32)CPad::GetPad((s32)padNum)->GetSteeringLeftRight();
+    f32 newSteering = boat->m_fSteeringLeftRight +
+                      (-steering * 0.0078125f - boat->m_fSteeringLeftRight) * 0.2f;
+    if (newSteering < -1.0f) {
+        newSteering = -1.0f;
+    }
+    if (newSteering > 1.0f) {
+        newSteering = 1.0f;
+    }
+    boat->m_fSteeringLeftRight = newSteering;
+
+    if (boat->m_vehType == 2) {
+        f32 upDown = (f32)CPad::GetPad((s32)padNum)->GetSteeringUpDown();
+        f32 value = boat->m_vecUnk450.x +
+                    (-upDown * 0.0078125f - boat->m_vecUnk450.x) * D_004CD110 * 0.2f;
+        if (value < -1.0f) {
+            value = -1.0f;
+        }
+        if (value > 1.0f) {
+            value = 1.0f;
+        }
+        boat->m_vecUnk450.x = value;
+
+        f32 leftRight = (f32)CPad::GetPad((s32)padNum)->GetSteeringLeftRight();
+        value = boat->m_vecUnk450.y +
+                (-leftRight * 0.0078125f - boat->m_vecUnk450.y) * D_004CD110 * 0.2f;
+        if (value < -1.0f) {
+            value = -1.0f;
+        }
+        if (value > 1.0f) {
+            value = 1.0f;
+        }
+        boat->m_vecUnk450.y = value;
+    }
+
+    f32 steer = boat->m_fSteeringLeftRight;
+    f32 steeringSq = (steer < 0.0f) ? -(steer * steer) : (steer * steer);
+    tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
+    boat->m_fGasPedal = boat->m_fAccelerate;
+    boat->m_fSteerAngle = steeringSq * 0.017453294f * handling->m_fSteeringLock;
+
+    pad = CPad::GetPad(0);
+    if (pad->DisablePlayerControls != 0 ||
+        CPad::GetPad(0)->bApplyBrakes != 0 ||
+        boat->m_bSuperBrake != 0) {
+        boat->m_fBrakePedal = 1.0f;
+        FUN_003f3718(boat, 1);
+        boat->m_fGasPedal = 0.0f;
+        FUN_00237c30(FUN_0024a430());
+
+        CVectorPad speed = boat->m_vecFrictionMoveSpeed;
+        f32 magnitude = CVectorSqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
+        if (magnitude > 0.1f) {
+            f32 scale = 0.1f / magnitude;
+            CVectorPad clampedSpeed(speed.x * scale, speed.y * scale, speed.z * scale);
+            FUN_003562c0(boat, &clampedSpeed);
+        }
+    }
+
+    if (boat->m_nModelIndex == 0xDB && boat->m_nEntityStatus == STATUS_PLAYER) {
+        CVectorPad gunSources[2];
+        gunSources[0].x = -1.0f;
+        gunSources[0].y = 4.98f;
+        gunSources[0].z = 1.46f;
+        gunSources[1].x = 1.0f;
+        gunSources[1].y = 4.98f;
+        gunSources[1].z = 1.46f;
+
+        pad = CPad::GetPad(0);
+        if (pad->GetCarGunFired() != 0 &&
+            (u32)(boat->m_nGunFiringTime + 0x5A) < D_004CD104) {
+            CWeapon weapon;
+            FUN_002c0ce8(&weapon, 0x1C, 5000);
+
+            for (s32 i = 0; i < 2; i++) {
+                CVectorPad pos = boat->m_matrix * gunSources[i] +
+                                 boat->m_vecFrictionMoveSpeed * D_004CD110;
+                CVectorPad dir = pos;
+                FUN_002c3e48(&weapon, boat, &pos, 0, 0, 0);
+                dir.x = 0.0f;
+                dir.y = 0.1f;
+                FUN_002c5ab0(0.025f, boat, &pos, &dir);
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, boat->m_audioEntityId, 0x37);
+                boat->m_nGunFiringTime = D_004CD104;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019f728);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019fda0);
 
 #ifdef NON_MATCHING
