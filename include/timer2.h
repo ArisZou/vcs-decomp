@@ -83,6 +83,16 @@ struct Timer2Vec4 {
     f32 w;
 };
 
+// Range normalization transform uploaded by Timer2_UploadRangeTransform.
+struct Timer2RangeTransform {
+    Timer2Vec4 scale;    // 0x00
+    Timer2Vec4 offset;   // 0x10
+    u32 pad20;           // 0x20
+    u32 pad24;           // 0x24
+    u32 pad28;           // 0x28
+    u32 vifCode;         // 0x2C
+};
+
 struct Timer2Pair32 {
     u32 f00;
     u32 f04;

@@ -2,6 +2,7 @@
 #include "timer2.h"
 #include "misc_00408380.h"
 #include "CMatrix.h"
+#include "CStats.h"
 
 extern "C" {
     extern u32 D_004882A0;
@@ -40,9 +41,6 @@ extern "C" {
     extern s32 D_00488328;
     extern s32 D_0048832C;
     extern s32 D_0048A624;
-    extern s32 D_004CD264;
-    extern s32 D_004CD268;
-    extern s32 D_004CD26C;
     extern u8* D_004CD56C;
     extern s32 D_004CD57C;
     extern s32 D_004CD580;
@@ -134,11 +132,12 @@ extern "C" {
     void FUN_0032e4d0(void* color);
     void FUN_0032e4ec(void* pos);
     u32 FUN_0032e508(void* clipVert);
-    void FUN_002f9f58(f32 x);
+    void Timer2_ProjectPointToScreen(f32 x, f32 y, f32 z, f32* outX, f32* outY, f32* outW, f32* outZ) __asm__("FUN_002f9e70");
+    void Timer2_ProjectDepthToInt(f32 depth) __asm__("FUN_002f9f58");
+    void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) __asm__("FUN_002f9fa0");
     void FUN_002fa118(s32 v);
     s32 FUN_002fa128(void);
-    f32 FUN_0028b270(void);
-    s32 FUN_002fa2c0(void);
+    s32 Timer2_GetProgressTier(void) __asm__("FUN_002fa2c0");
     s32 FUN_0030c984(f32 v);
     u32 FUN_00478628(void* p);
 
@@ -152,7 +151,7 @@ extern "C" {
     f32 FUN_0032e3d0(void* a, void* b);
     void Timer2_SetInstanceMatrixRef(const void* matrix) __asm__("FUN_002f55b0");
     void Timer2_SetCameraMatrix(const CMatrix* cameraMatrix, const CVectorPad* cameraPos) __asm__("FUN_002f5628");
-    void FUN_002fa138(s32 a, s32 b);
+    void Timer2_ResetMatrices(s32 reset, s32 tag) __asm__("FUN_002fa138");
     u8* FUN_002f4ea8(void);
     void FUN_002f5608(void);
     void FUN_002fa2a0(void);
@@ -2080,26 +2079,27 @@ void FUN_002f9e68(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f9e70(f32 x, f32 y, f32 z, f32* outX, f32* outY, f32* outW, f32* outZ) {
-    Timer2Vec4 v;
-    Timer2Vec4 res;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = 1.0f;
-    FUN_001aaa38(&res, D_00520A00, &v);
-    v = res;
-    *outW = v.w;
-    if (v.w <= 0.0f) {
+void Timer2_ProjectPointToScreen(f32 x, f32 y, f32 z,
+                                 f32* outX, f32* outY, f32* outW, f32* outZ) {
+    Timer2Vec4 point;
+    Timer2Vec4 projected;
+    point.x = x;
+    point.y = y;
+    point.z = z;
+    point.w = 1.0f;
+    FUN_001aaa38(&projected, D_00520A00, &point);
+    point = projected;
+    *outW = point.w;
+    if (point.w <= 0.0f) {
         *outZ = 0.0f;
         *outW = 0.0f;
         *outY = 0.0f;
         *outX = 0.0f;
     } else {
-        FUN_0039cda0(1.0f / v.w, &v);
-        *outX = v.x;
-        *outY = v.y;
-        *outZ = v.z;
+        FUN_0039cda0(1.0f / point.w, &point);
+        *outX = point.x;
+        *outY = point.y;
+        *outZ = point.z;
     }
 }
 #else
@@ -2108,10 +2108,10 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9e70);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-void FUN_002f9f58(f32 x) {
-    f32 a = D_00520A40.f28 * x + D_00520A40.f38;
-    f32 b = D_00520A40.f2c * x;
-    FUN_0030c984(a / b);
+void Timer2_ProjectDepthToInt(f32 depth) {
+    f32 numerator = D_00520A40.f28 * depth + D_00520A40.f38;
+    f32 denominator = D_00520A40.f2c * depth;
+    FUN_0030c984(numerator / denominator);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9f58);
@@ -2119,33 +2119,36 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9f58);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f9fa0(f32 x, f32 y, f32 z) {
-    FUN_002f8710();
-    u64* p = (u64*)D_00520F90.unk18;
-    *p++ = 0x10000003ULL;
-    D_00520F90.unk18 = (u32)p;
-    *p++ = 0x6C02800000000000ULL;
-    D_00520F90.unk18 = (u32)p;
-    f32* out = NULL;
+void Timer2_UploadRangeTransform(f32 x, f32 y, f32 z) {
+    Timer2_FlushRenderState();
+
+    u64* cursor = D_00520F90.GetPacketCursor();
+    *cursor++ = 0x10000003ULL;
+    D_00520F90.SetPacketCursor(cursor);
+    *cursor++ = 0x6C02800000000000ULL;
+    D_00520F90.SetPacketCursor(cursor);
+
+    Timer2RangeTransform* transform = NULL;
     if (FUN_00478628(&D_00520F90) >= 0x30) {
-        D_00520F90.unk18 += 0x30;
-        out = (f32*)p;
+        D_00520F90.AdvancePacketCursor(0x30);
+        transform = reinterpret_cast<Timer2RangeTransform*>(cursor);
     }
-    out[7] = 1.0f;
-    out[3] = 1.0f;
-    f32 sx = (x - -x) / 65535.0f;
-    f32 sy = (y - -y) / 65535.0f;
-    f32 sz = (z - -z) / 65535.0f;
-    out[0] = sx;
-    out[1] = sy;
-    out[2] = sz;
-    out[4] = -x - sx * -32768.0f;
-    out[5] = -y - sy * -32768.0f;
-    out[6] = -z - sz * -32768.0f;
-    ((u32*)out)[8] = 0;
-    ((u32*)out)[9] = 0;
-    ((u32*)out)[10] = 0;
-    ((u32*)out)[11] = 0x14000000;
+
+    transform->offset.w = 1.0f;
+    transform->scale.w = 1.0f;
+    f32 scaleX = (x - -x) / 65535.0f;
+    f32 scaleY = (y - -y) / 65535.0f;
+    f32 scaleZ = (z - -z) / 65535.0f;
+    transform->scale.x = scaleX;
+    transform->scale.y = scaleY;
+    transform->scale.z = scaleZ;
+    transform->offset.x = -x - scaleX * -32768.0f;
+    transform->offset.y = -y - scaleY * -32768.0f;
+    transform->offset.z = -z - scaleZ * -32768.0f;
+    transform->pad20 = 0;
+    transform->pad24 = 0;
+    transform->pad28 = 0;
+    transform->vifCode = 0x14000000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f9fa0);
@@ -2165,14 +2168,12 @@ __asm__("nop\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002fa138(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void Timer2_ResetMatrices(s32 reset, s32 tag) {
+    if (tag == 0xFFFF && reset != 0) {
         FUN_003f9e48(D_00520860);
         FUN_003f9e48(D_005208A0);
         FUN_003f9e48(&D_005208E0);
         FUN_003f9e48(&D_00520920);
-        for (s32 i = 2; i >= 0; i--) {
-        }
         for (s32 i = 0; i < 6; i++) {
             FUN_002736e0(&D_005209A0[i]);
         }
@@ -2196,26 +2197,26 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa138);
 #endif
 
 void FUN_002fa2a0(void) {
-    FUN_002fa138(1, 0xFFFF);
+    Timer2_ResetMatrices(1, 0xFFFF);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (1 hazard nop diff only)
-s32 FUN_002fa2c0(void) {
-    s32 res = 0;
-    if (D_004CD264 != 0 || D_00488320 != 0) {
-        res = 1;
+s32 Timer2_GetProgressTier(void) {
+    s32 tier = 0;
+    if (CStats::IndustrialPassed != 0 || D_00488320 != 0) {
+        tier = 1;
     }
-    if (D_004CD268 != 0 || D_00488324 != 0) {
-        res = 2;
+    if (CStats::CommercialPassed != 0 || D_00488324 != 0) {
+        tier = 2;
     }
-    if (D_004CD26C != 0 || D_00488328 != 0) {
-        res = 3;
+    if (CStats::SuburbanPassed != 0 || D_00488328 != 0) {
+        tier = 3;
     }
-    if (FUN_0028b270() >= 100.0f || D_0048832C != 0 || D_0048A624 != 0) {
-        res = 4;
+    if (CStats::GetPercentageProgress() >= 100.0f || D_0048832C != 0 || D_0048A624 != 0) {
+        tier = 4;
     }
-    return res;
+    return tier;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002fa2c0);
