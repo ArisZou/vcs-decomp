@@ -147,7 +147,7 @@ extern "C" {
     s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) __asm__("FUN_001de258");
     void FUN_001e2c30(u32 slot);
     u32 FUN_001e2c90(u32 slot);
-    s32 FUN_001e2ce0(s32 index);
+    s32 CPickups_GetActualPickupIndex(s32 index) __asm__("FUN_001e2ce0");
     u8* FUN_00407120(s32 weaponType);
     CWeaponInfo* GetWeaponInfoForType(s32 weaponType) __asm__("FUN_00407120");
     s32 FUN_003fb4a0(void* modelInfo);
@@ -158,7 +158,7 @@ extern "C" {
     void FUN_001df590(CPickup* pickup);
     void FUN_001e2e78(s32 a, s32 b);
     s32 FUN_004760e8(CPool* pool);
-    void FUN_001e2398(CPickup* pickup, CEntity** obj, CEntity** extraObj, s32 handle, s32 extraHandle);
+    void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** obj, CEntity** extraObj, s32 handle, s32 extraHandle) __asm__("FUN_001e2398");
     void FUN_0018f8f8(CEntity* ent);
     void FUN_00200268(void* ped, s32 weaponType, s32 ammo);
     void FUN_002fa458(f32 x, f32 y, void* audio, s32 arg4, s32 arg5);
@@ -279,7 +279,7 @@ extern "C" {
     s32 CPickups_TestForPickupsInBubble(f32 range, const CVectorPad* pos) __asm__("FUN_001e1f08");
     void FUN_001e2348(u32 time);
     void FUN_001e2d20(s32 weaponType);
-    s32 FUN_001e2e08(u32 model);
+    s32 CPickups_CanBeCollectedInVehicle(u32 model) __asm__("FUN_001e2e08");
     void FUN_001e2eb8(void);
 }
 
@@ -415,7 +415,7 @@ s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s
     pickup.m_eModelIndex = model;
     pickup.m_vecPos = *pos;
 
-    FUN_001e2398(&pickup, &pickup.m_pObject, &pickup.m_pExtraObject, -1, -1);
+    CPickup_GiveUsAPickUpObject(&pickup, &pickup.m_pObject, &pickup.m_pExtraObject, -1, -1);
     if (pickup.m_pObject != NULL) {
         FUN_0018f8f8(pickup.m_pObject);
     }
@@ -489,7 +489,7 @@ s32 FUN_001de078(s32 pickupId) {
 
 #ifdef NON_MATCHING
 void CPickups_RemovePickUp(s32 pickupIndex) {
-    s32 slot = FUN_001e2ce0(pickupIndex);
+    s32 slot = CPickups_GetActualPickupIndex(pickupIndex);
     if (slot != -1) {
         CPickup& pickup = D_004EA740[slot];
         if (pickup.m_pObject != NULL) {
@@ -573,7 +573,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
                 return ret;
             }
         }
-        FUN_001e2398(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
+        CPickup_GiveUsAPickUpObject(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
         if (pickup->m_pObject != NULL) {
             FUN_0018f8f8(pickup->m_pObject);
             pickup->m_bRemoved = 0;
@@ -585,7 +585,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
     }
 
     if (pickup->m_pObject == NULL) {
-        FUN_001e2398(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
+        CPickup_GiveUsAPickUpObject(pickup, &pickup->m_pObject, &pickup->m_pExtraObject, -1, -1);
         if (pickup->m_pObject != NULL) {
             FUN_0018f8f8(pickup->m_pObject);
         }
@@ -645,7 +645,7 @@ s32 CPickup_Update(CPickup* pickup, CPed* ped, CVehicle* veh, u8 playerId) {
         }
     } else {
         bool canPickUp = false;
-        if (FUN_001e2e08(pickup->m_pObject->m_nModelIndex) == 0 || veh == NULL) {
+        if (CPickups_CanBeCollectedInVehicle(pickup->m_pObject->m_nModelIndex) == 0 || veh == NULL) {
             if (CPickups_IsPlayerNearPickup(1.8f, &pickup->m_vecPos) != 0) {
                 canPickUp = true;
             }
@@ -1762,25 +1762,25 @@ void FUN_001e2348(u32 time) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 handle, s32 extraHandle) {
+void CPickup_GiveUsAPickUpObject(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 handle, s32 extraHandle) {
     s32 extraModel = -1;
     *outExtraObj = NULL;
     *outObj = NULL;
 
-    u8* mi = (pickup->m_eModelIndex < D_004CD10C) ? (u8*)D_00486518[pickup->m_eModelIndex] : NULL;
-    if (*(u8*)(mi + 0x10) == 4) {
-        s32 w = FUN_003fb4a0(mi);
-        u8* wInfo = FUN_00407120(w);
-        extraModel = *(s16*)(wInfo + 0x60);
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(pickup->m_eModelIndex);
+    if (modelInfo->m_type == MITYPE_WEAPON) {
+        s32 weaponType = FUN_003fb4a0(modelInfo);
+        CWeaponInfo* weaponInfo = GetWeaponInfoForType(weaponType);
+        extraModel = weaponInfo->m_nModelId;
         if (extraModel == pickup->m_eModelIndex) {
-            extraModel = *(s16*)(wInfo + 0x64);
+            extraModel = weaponInfo->m_nModelId2;
         }
     }
 
     if (handle < 0) {
-        *outObj = FUN_00130f40(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0);
+        *outObj = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), pickup->m_eModelIndex, 0));
         if (extraModel != -1) {
-            *outExtraObj = FUN_00130f40(FUN_00131380(0x1F0), (u16)extraModel, 0);
+            *outExtraObj = static_cast<CObject*>(FUN_00130f40(FUN_00131380(0x1F0), (u16)extraModel, 0));
         }
     } else {
         FUN_00288320(handle);
@@ -1788,10 +1788,10 @@ void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 
             FUN_00288320(extraHandle);
         }
         if (*outObj == NULL) {
-            *outObj = FUN_00130f40(FUN_001313a8(0x1F0, handle << 8), pickup->m_eModelIndex, 0);
+            *outObj = static_cast<CObject*>(FUN_00130f40(FUN_001313a8(0x1F0, handle << 8), pickup->m_eModelIndex, 0));
         }
         if (extraHandle >= 0 && extraModel != -1 && *outExtraObj == NULL) {
-            *outExtraObj = FUN_00130f40(FUN_001313a8(0x1F0, extraHandle << 8), (u16)extraModel, 0);
+            *outExtraObj = static_cast<CObject*>(FUN_00130f40(FUN_001313a8(0x1F0, extraHandle << 8), (u16)extraModel, 0));
         }
     }
 
@@ -1799,98 +1799,94 @@ void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 
         return;
     }
 
-    *((u8*)*outObj + 0x1DC) = 2;
-    FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, *outObj);
-    CEntity* obj = *outObj;
-    f32 px = obj->m_matrix.pos.x;
-    f32 py = obj->m_matrix.pos.y;
-    f32 pz = obj->m_matrix.pos.z;
+    CObject* object = static_cast<CObject*>(*outObj);
+    object->ObjectCreatedBy = MISSION_OBJECT;
+    object->SetPosn(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z);
+    f32 px = object->m_matrix.pos.x;
+    f32 py = object->m_matrix.pos.y;
+    f32 pz = object->m_matrix.pos.z;
     f32 sx = FUN_0044a0e0(0.0f);
     f32 cx = FUN_0044a2d0(0.0f);
     f32 sy = FUN_0044a0e0(0.0f);
     f32 cy = FUN_0044a2d0(0.0f);
     f32 sz = FUN_0044a0e0(-1.5707964f);
     f32 cz = FUN_0044a2d0(-1.5707964f);
-    obj->m_matrix.right.x = cz * sy - sz * cx * cy;
-    obj->m_matrix.right.y = sz * sy + cz * cx * cy;
-    obj->m_matrix.right.z = -sx * cy;
-    obj->m_matrix.up.x = -sz * sx;
-    obj->m_matrix.up.y = cz * sx;
-    obj->m_matrix.up.z = cx;
-    obj->m_matrix.at.x = cz * cy + sz * cx * sy;
-    obj->m_matrix.at.y = sz * cy - cz * cx * sy;
-    obj->m_matrix.at.z = sx * sy;
-    obj->m_matrix.pos.x = px;
-    obj->m_matrix.pos.y = py;
-    obj->m_matrix.pos.z = pz;
-    if (obj->m_pMatrix != NULL) {
-        *obj->m_pMatrix = obj->m_matrix;
-    }
-    FUN_003c3208(obj);
-    *(u64*)((u8*)obj + 0xE8) &= ~0x200000000ULL;
-    *(u64*)((u8*)obj + 0x48) = (*(u64*)((u8*)obj + 0x48) & ~0x40000ULL) | 0x40000ULL;
-    *(u64*)((u8*)obj + 0x48) &= ~0x200ULL;
-    *(u64*)((u8*)obj + 0x1E0) = (*(u64*)((u8*)obj + 0x1E0) & ~0x10000ULL) | 0x10000ULL;
-    *(u64*)((u8*)obj + 0x1E0) = (*(u64*)((u8*)obj + 0x1E0) & ~0x20000ULL) | ((u64)pickup->m_bWasAmmoCollected << 17);
-    *(u64*)((u8*)obj + 0x48) |= 0x400000000000ULL;
+    object->m_matrix.right.x = cz * sy - sz * cx * cy;
+    object->m_matrix.right.y = sz * sy + cz * cx * cy;
+    object->m_matrix.right.z = -sx * cy;
+    object->m_matrix.up.x = -sz * sx;
+    object->m_matrix.up.y = cz * sx;
+    object->m_matrix.up.z = cx;
+    object->m_matrix.at.x = cz * cy + sz * cx * sy;
+    object->m_matrix.at.y = sz * cy - cz * cx * sy;
+    object->m_matrix.at.z = sx * sy;
+    object->m_matrix.pos.x = px;
+    object->m_matrix.pos.y = py;
+    object->m_matrix.pos.z = pz;
+    object->UpdateRW();
+    object->UpdateRwFrame();
+    object->m_bAffectedByGravity = false;
+    object->m_bExplosionProof = true;
+    object->m_bFlag9 = false;
+    object->m_bIsPickup = true;
+    object->m_bAmmoCollected = pickup->m_bWasAmmoCollected;
+    object->m_bFlag46 = true;
 
     if (*outExtraObj != NULL) {
-        CEntity* extra = *outExtraObj;
-        *((u8*)extra + 0x1DC) = 2;
-        FUN_00472688(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z, extra);
-        f32 epx = extra->m_matrix.pos.x;
-        f32 epy = extra->m_matrix.pos.y;
-        f32 epz = extra->m_matrix.pos.z;
+        CObject* extraObject = static_cast<CObject*>(*outExtraObj);
+        extraObject->ObjectCreatedBy = MISSION_OBJECT;
+        extraObject->SetPosn(pickup->m_vecPos.x, pickup->m_vecPos.y, pickup->m_vecPos.z);
+        f32 epx = extraObject->m_matrix.pos.x;
+        f32 epy = extraObject->m_matrix.pos.y;
+        f32 epz = extraObject->m_matrix.pos.z;
         f32 esx = FUN_0044a0e0(0.0f);
         f32 ecx = FUN_0044a2d0(0.0f);
         f32 esy = FUN_0044a0e0(0.0f);
         f32 ecy = FUN_0044a2d0(0.0f);
         f32 esz = FUN_0044a0e0(-1.5707964f);
         f32 ecz = FUN_0044a2d0(-1.5707964f);
-        extra->m_matrix.right.x = ecz * esy - esz * ecx * ecy;
-        extra->m_matrix.right.y = esz * esy + ecz * ecx * ecy;
-        extra->m_matrix.right.z = -esx * ecy;
-        extra->m_matrix.up.x = -esz * esx;
-        extra->m_matrix.up.y = ecz * esx;
-        extra->m_matrix.up.z = ecx;
-        extra->m_matrix.at.x = ecz * ecy + esz * ecx * esy;
-        extra->m_matrix.at.y = esz * ecy - ecz * ecx * esy;
-        extra->m_matrix.at.z = esx * esy;
-        extra->m_matrix.pos.x = epx;
-        extra->m_matrix.pos.y = epy;
-        extra->m_matrix.pos.z = epz;
-        if (extra->m_pMatrix != NULL) {
-            *extra->m_pMatrix = extra->m_matrix;
-        }
-        FUN_003c3208(extra);
-        *(u64*)((u8*)extra + 0xE8) &= ~0x200000000ULL;
-        *(u64*)((u8*)extra + 0x48) = (*(u64*)((u8*)extra + 0x48) & ~0x40000ULL) | 0x40000ULL;
-        *(u64*)((u8*)extra + 0x48) &= ~0x200ULL;
-        *(u64*)((u8*)extra + 0x1E0) = (*(u64*)((u8*)extra + 0x1E0) & ~0x10000ULL) | 0x10000ULL;
-        *(u64*)((u8*)extra + 0x1E0) = (*(u64*)((u8*)extra + 0x1E0) & ~0x20000ULL) | 0x20000ULL;
-        *(u64*)((u8*)extra + 0x48) |= 0x400000000000ULL;
-        *((u8*)extra + 0x1D8) = 0;
-        *(u64*)((u8*)extra + 0x1E0) &= ~0x40000ULL;
-        *(u64*)((u8*)extra + 0x1E0) &= ~0x80000ULL;
+        extraObject->m_matrix.right.x = ecz * esy - esz * ecx * ecy;
+        extraObject->m_matrix.right.y = esz * esy + ecz * ecx * ecy;
+        extraObject->m_matrix.right.z = -esx * ecy;
+        extraObject->m_matrix.up.x = -esz * esx;
+        extraObject->m_matrix.up.y = ecz * esx;
+        extraObject->m_matrix.up.z = ecx;
+        extraObject->m_matrix.at.x = ecz * ecy + esz * ecx * esy;
+        extraObject->m_matrix.at.y = esz * ecy - ecz * ecx * esy;
+        extraObject->m_matrix.at.z = esx * esy;
+        extraObject->m_matrix.pos.x = epx;
+        extraObject->m_matrix.pos.y = epy;
+        extraObject->m_matrix.pos.z = epz;
+        extraObject->UpdateRW();
+        extraObject->UpdateRwFrame();
+        extraObject->m_bAffectedByGravity = false;
+        extraObject->m_bExplosionProof = true;
+        extraObject->m_bFlag9 = false;
+        extraObject->m_bIsPickup = true;
+        extraObject->m_bAmmoCollected = true;
+        extraObject->m_bFlag46 = true;
+        extraObject->m_nBonusValue = 0;
+        extraObject->m_bPickupObjWithMessage = false;
+        extraObject->m_bOutOfStock = false;
     }
 
-    if (pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xA4) ||
-        pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xB6)) {
-        *((u8*)*outObj + 0x1D8) = (u8)pickup->m_nQuantity;
+    if (pickup->m_eModelIndex == gpModelIndices->m_nPickupBonus ||
+        pickup->m_eModelIndex == gpModelIndices->m_nPickupClothes) {
+        object->m_nBonusValue = pickup->m_nQuantity;
     } else {
-        *((u8*)*outObj + 0x1D8) = 0;
+        object->m_nBonusValue = 0;
     }
 
     switch (pickup->m_eType) {
         case 1:
-            *(u64*)((u8*)*outObj + 0x1E0) |= 0x40000ULL;
-            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x80000ULL;
-            if (pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0xA2) ||
-                pickup->m_eModelIndex == *(u16*)(D_0048A040 + 0x9C)) {
-                *(s16*)((u8*)*outObj + 0x1D4) = 0;
+            object->m_bPickupObjWithMessage = true;
+            object->m_bOutOfStock = false;
+            if (pickup->m_eModelIndex == gpModelIndices->m_nPickupHealth ||
+                pickup->m_eModelIndex == gpModelIndices->m_nPickupAdrenaline) {
+                object->m_nCostValue = 0;
             } else {
-                s32 w = FUN_001ddfe8(pickup->m_eModelIndex);
-                *(s16*)((u8*)*outObj + 0x1D4) = D_00486930[w];
+                s32 weaponType = FUN_001ddfe8(pickup->m_eModelIndex);
+                object->m_nCostValue = D_00486930[weaponType];
             }
             break;
         case 2:
@@ -1906,13 +1902,13 @@ void FUN_001e2398(CPickup* pickup, CEntity** outObj, CEntity** outExtraObj, s32 
         case 14:
         case 15:
         case 16:
-            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x40000ULL;
-            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x80000ULL;
+            object->m_bPickupObjWithMessage = false;
+            object->m_bOutOfStock = false;
             break;
         case 7:
-            *(u64*)((u8*)*outObj + 0x1E0) &= ~0x40000ULL;
-            *(u64*)((u8*)*outObj + 0x1E0) |= 0x80000ULL;
-            *(u64*)((u8*)*outObj + 0x48) |= 0x200000ULL;
+            object->m_bPickupObjWithMessage = false;
+            object->m_bOutOfStock = true;
+            object->m_bFlag21 = true;
             break;
     }
 }
@@ -1938,7 +1934,7 @@ u32 FUN_001e2c90(u32 slot) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_001e2ce0(s32 index) {
+s32 CPickups_GetActualPickupIndex(s32 index) {
     if (index != -1) {
         s32 slot = index & 0xFFFF;
         return (((u32)index >> 16) == D_004EA740[slot].m_nIndex) ? slot : -1;
@@ -1974,18 +1970,18 @@ void FUN_001e2d20(s32 weaponType) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-s32 FUN_001e2e08(u32 model) {
-    if (model == *(u16*)(D_0048A040 + 0xA6)) {
+s32 CPickups_CanBeCollectedInVehicle(u32 model) {
+    if (model == gpModelIndices->m_nPickupBribe) {
         return 1;
     }
-    if (model == *(u16*)(D_0048A040 + 0xAC)) {
+    if (model == gpModelIndices->m_nPickupCamera) {
         return 1;
     }
-    if (model == *(u16*)(D_0048A040 + 0x98) ||
-        model == *(u16*)(D_0048A040 + 0x9A) ||
-        model == *(u16*)(D_0048A040 + 0x92) ||
-        model == *(u16*)(D_0048A040 + 0x94) ||
-        model == *(u16*)(D_0048A040 + 0x96)) {
+    if (model == gpModelIndices->m_nPickupSpecial1 ||
+        model == gpModelIndices->m_nPickupSpecial2 ||
+        model == gpModelIndices->m_nPickupPowerUp1 ||
+        model == gpModelIndices->m_nPickupPowerUp2 ||
+        model == gpModelIndices->m_nPickupPowerUp3) {
         return 1;
     }
     return 0;
