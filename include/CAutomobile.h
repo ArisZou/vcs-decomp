@@ -416,6 +416,12 @@ public:
     inline void ProcessControlInputs(u8 pad) {
         ((void (*)(CVehicle*, u8))((void**)m_vtable)[0x7C / 4])(this, pad);
     }
+    inline void GetComponentWorldPosition(s32 component, CVectorPad& pos) {
+        ((void (*)(CVehicle*, s32, CVectorPad*))((void**)m_vtable)[0x80 / 4])(this, component, &pos);
+    }
+    inline bool IsComponentPresent(s32 component) {
+        return ((s32 (*)(CVehicle*, s32))((void**)m_vtable)[0x84 / 4])(this, component) != 0;
+    }
     inline void BurstTyre(u8 wheel, s32 bBurst) {
         ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
     }

@@ -3,6 +3,9 @@
 #include "CEntity.h"
 #include "CPlayerInfo.h"
 #include "CCamera.h"
+#include "CAutomobile.h"
+#include "CEventList.h"
+#include "CTimer.h"
 
 static inline f32 Sqrtf(f32 x) {
     f32 res;
@@ -69,7 +72,6 @@ f32 FUN_0044a0e0(f32 x);
 f32 FUN_0044a2d0(f32 x);
 void FUN_00473dc8(const char* msg);
 
-s32 FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8);
 void FUN_002e23a0(void);
 s32 FUN_002e3398(f32 x1, f32 x2, f32 y1, f32 y2, f32 z1, f32 z2, s32 type);
 void FUN_002e3448(f32 radius, const CVectorPad* pos);
@@ -79,12 +81,14 @@ void FUN_002e3528(void);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* pos, s32 time, u8 makeSound, u32 unk7, s32 unk8) {
+s32 CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType type,
+                             const CVectorPad* pos, s32 time, u8 makeSound,
+                             u32 unused7, s32 scaleFlag) {
     u32 color = 0xFFA0A0A0;
     u32 colorGrenade = 0xFF606060;
     u32 colorMedium = 0;
     s32 bDontExplode = 0;
-    (void)unk7;
+    (void)unused7;
 
     if (creator == FUN_0024a430()) {
         D_004E4910[D_004CD128].m_nHavocLevel += 5;
@@ -95,261 +99,286 @@ s32 FUN_002e1140(CEntity* victim, CEntity* creator, s32 type, const CVectorPad* 
     shadowPos.z += 5.0f;
     FUN_003898e8(8.0f, 0.0f, 0.0f, -8.0f, 10.0f, 1, D_00489170, &shadowPos, 200, 0, 0, 0, 0, 1.0f);
 
-    s32 n = 0;
-    while (D_0051E510[n].m_nActiveCounter != 0) {
-        n++;
-        if (n >= 48) {
+    s32 slot = 0;
+    while (D_0051E510[slot].m_nActiveCounter != 0) {
+        slot++;
+        if (slot >= 48) {
             break;
         }
     }
-    if (n == 48) {
+    if (slot == 48) {
         return 0;
     }
 
-    CExplosion& e = D_0051E510[n];
-    e.m_nType = type;
-    e.m_vecPosition = *pos;
-    e.m_fRadius = 1.0f;
-    e.m_fZshift = 0.0f;
-    e.m_pCreator = creator;
+    CExplosion& explosion = D_0051E510[slot];
+    explosion.m_nType = type;
+    explosion.m_vecPosition = *pos;
+    explosion.m_fRadius = 1.0f;
+    explosion.m_fZshift = 0.0f;
+    explosion.m_pCreator = creator;
     if (creator != NULL) {
-        FUN_0036d480(creator, &e.m_pCreator);
+        FUN_0036d480(creator, &explosion.m_pCreator);
     }
-    e.m_pVictim = victim;
+    explosion.m_pVictim = victim;
     if (victim != NULL) {
-        FUN_0036d480(victim, &e.m_pVictim);
+        FUN_0036d480(victim, &explosion.m_pVictim);
     }
-    e.m_bCreatorOnly = makeSound;
-    e.m_bIsExpanding = 1;
-    e.m_nActiveCounter = 1;
-    e.m_bIsBoat = 0;
-    e.m_nActivationTime = (time != 0) ? (s32)(D_004CD104 + time) : 0;
+    explosion.m_bCreatorOnly = makeSound;
+    explosion.m_bIsExpanding = 1;
+    explosion.m_nActiveCounter = 1;
+    explosion.m_bIsBoat = 0;
+    explosion.m_nActivationTime =
+        (time != 0) ? (s32)(CTimer::GetTimeInMilliseconds() + time) : 0;
 
     CVectorPad posGround;
     switch (type) {
-    case 0: {
-        e.m_fRadius = 9.0f;
-        e.m_fPower = 300.0f;
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_GRENADE: {
+        explosion.m_fRadius = 9.0f;
+        explosion.m_fPower = 300.0f;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
         posGround.z = FUN_001967f8(posGround.x, posGround.y, posGround.z + 3.0f, NULL);
-        FUN_002794d8(0xD, &posGround, 250);
-        CVectorPad* camPos = (CVectorPad*)&D_006F44D0.m_matrix.pos;
-        f32 dx = camPos->x - e.m_vecPosition.x;
-        f32 dy = camPos->y - e.m_vecPosition.y;
-        f32 dz = camPos->z - e.m_vecPosition.z;
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        const CVectorPad& cameraPos = TheCamera.GetPosition();
+        f32 dx = cameraPos.x - explosion.m_vecPosition.x;
+        f32 dy = cameraPos.y - explosion.m_vecPosition.y;
+        f32 dz = cameraPos.z - explosion.m_vecPosition.z;
         if (dx * dx + dy * dy + dz * dz < 40.0f * 40.0f) {
-            s32 tmp = (s32)((FUN_00443bc8(FUN_00408058(), 0x40) << 1) >> 32) - 0x40;
-            u32 g = ((u32)(tmp + 0x60) & 0xFF) << 8;
-            u32 r = ((u32)(tmp + 0xFF60) & 0xFF) << 16;
-            colorGrenade = 0xFF000060 | g | r;
-            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-            FUN_001e9078(4.5f, 0x2B, &e.m_vecPosition, &zeroVel, 0, &colorGrenade, 0, 0, 0);
+            s32 colorDelta =
+                (s32)((FUN_00443bc8(FUN_00408058(), 0x40) << 1) >> 32) - 0x40;
+            u32 green = ((u32)(colorDelta + 0x60) & 0xFF) << 8;
+            u32 blue = ((u32)(colorDelta + 0xFF60) & 0xFF) << 16;
+            colorGrenade = 0xFF000060 | green | blue;
+            CVectorPad zeroVelocity(0.0f, 0.0f, 0.0f);
+            FUN_001e9078(4.5f, 0x2B, &explosion.m_vecPosition, &zeroVelocity, 0,
+                         &colorGrenade, 0, 0, 0);
         }
         break;
     }
-    case 1: {
-        e.m_fRadius = 6.0f;
-        e.m_fPower = 0.0f;
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 3000);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_MOLOTOV: {
+        explosion.m_fRadius = 6.0f;
+        explosion.m_fPower = 0.0f;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 3000);
+        explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
-        s32 found = 0;
-        f32 gz = FUN_001967f8(posGround.x, posGround.y, posGround.z + 2.0f, &found);
-        if (found != 0) {
-            posGround.z = gz;
+        s32 foundGround = 0;
+        f32 groundZ = FUN_001967f8(posGround.x, posGround.y, posGround.z + 2.0f,
+                                   &foundGround);
+        if (foundGround != 0) {
+            posGround.z = groundZ;
         }
         f32 waterLevel = 0.0f;
         if (FUN_0026f108(posGround.x, posGround.y, posGround.z, &waterLevel) != 0 &&
             posGround.z < waterLevel && waterLevel - 6.0f < posGround.z) {
             bDontExplode = 1;
-        } else if (found != 0) {
+        } else if (foundGround != 0) {
             FUN_002bd6f0(D_0051D7D0, posGround, 0.7f, 1);
         }
         break;
     }
-    case 2: {
-        e.m_fRadius = 10.0f;
-        e.m_fPower = 300.0f;
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_ROCKET: {
+        explosion.m_fRadius = 10.0f;
+        explosion.m_fPower = 300.0f;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
         posGround = *pos;
-        FUN_002794d8(0xD, &posGround, 250);
-        CVectorPad* camPos = (CVectorPad*)&D_006F44D0.m_matrix.pos;
-        f32 dx = camPos->x - e.m_vecPosition.x;
-        f32 dy = camPos->y - e.m_vecPosition.y;
-        f32 dz = camPos->z - e.m_vecPosition.z;
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
+        const CVectorPad& cameraPos = TheCamera.GetPosition();
+        f32 dx = cameraPos.x - explosion.m_vecPosition.x;
+        f32 dy = cameraPos.y - explosion.m_vecPosition.y;
+        f32 dz = cameraPos.z - explosion.m_vecPosition.z;
         if (dx * dx + dy * dy + dz * dz < 200.0f * 200.0f) {
-            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-            FUN_001e9078(5.5f, 0x2B, &e.m_vecPosition, &zeroVel, 0, &color, 0, 0, 0);
+            CVectorPad zeroVelocity(0.0f, 0.0f, 0.0f);
+            FUN_001e9078(5.5f, 0x2B, &explosion.m_vecPosition, &zeroVelocity, 0,
+                         &color, 0, 0, 0);
         }
         break;
     }
-    case 3:
-    case 4:
-    case 5: {
-        e.m_fRadius = 9.0f;
-        e.m_fPower = 300.0f;
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 4250);
-        e.m_fPropagationRate = 0.5f;
-        e.m_fCreatedTime = (f32)D_004CD104;
-        if (e.m_pVictim == NULL) {
-            CVectorPad evPos = *pos;
-            FUN_002794d8(0xD, &evPos, 1000);
+    case EXPLOSION_CAR:
+    case EXPLOSION_CAR_QUICK:
+    case EXPLOSION_BOAT: {
+        explosion.m_fRadius = 9.0f;
+        explosion.m_fPower = 300.0f;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 4250);
+        explosion.m_fPropagationRate = 0.5f;
+        explosion.m_fCreatedTime = (f32)CTimer::GetTimeInMilliseconds();
+        if (explosion.m_pVictim == NULL) {
+            CVectorPad eventPos = *pos;
+            FUN_002794d8(EVENT_EXPLOSION, &eventPos, 1000);
         } else {
-            if (e.m_pVictim->IsVehicle()) {
-                s32 vehType = *(s32*)((u8*)e.m_pVictim + 0x354);
-                if (vehType == 1 || vehType == 2) {
-                    e.m_bIsBoat = 1;
-                }
+            CVehicle* victimVehicle = static_cast<CVehicle*>(explosion.m_pVictim);
+            if (explosion.m_pVictim->IsVehicle() &&
+                (victimVehicle->m_vehType == 1 || victimVehicle->m_vehType == 2)) {
+                explosion.m_bIsBoat = 1;
             }
-            CEntity* crim = (creator != NULL && creator->IsPed()) ? creator : NULL;
-            FUN_002792c0(0xD, 2, e.m_pVictim, crim, 1000);
+            CEntity* criminal = (creator != NULL && creator->IsPed()) ? creator : NULL;
+            FUN_002792c0(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictim,
+                         criminal, 1000);
         }
-        if (e.m_pVictim != NULL && e.m_bIsBoat == 0) {
+        if (explosion.m_pVictim != NULL && explosion.m_bIsBoat == 0) {
             for (s32 i = (FUN_00408058() & 1); i >= 0; i--) {
             }
-            CVectorPad compPos(0.0f, 0.0f, 0.0f);
-            CVectorPad tmpPos(0.0f, 0.0f, 0.0f);
-            CEntity* v = e.m_pVictim;
-            s32 vehType = *(s32*)((u8*)v + 0x354);
-            void** vtbl = (void**)v->m_vtable;
-            typedef void (*GetCompPosFn)(CEntity*, s32, CVectorPad*);
-            typedef s32 (*IsCompPresFn)(CEntity*, s32);
-            GetCompPosFn getCompPos = (GetCompPosFn)vtbl[0x80 / 4];
-            IsCompPresFn isCompPres = (IsCompPresFn)vtbl[0x84 / 4];
-            if (vehType != 8) {
-                if (vehType == 6) {
-                    getCompPos(v, 3, &compPos);
-                } else if (isCompPres(v, 0xD) && isCompPres(v, 7)) {
-                    getCompPos(v, 0xD, &compPos);
-                    getCompPos(v, 7, &tmpPos);
-                    compPos.x = (compPos.x + tmpPos.x) * 0.5f;
-                    compPos.y = (compPos.y + tmpPos.y) * 0.5f;
-                    compPos.z = (compPos.z + tmpPos.z) * 0.5f;
-                } else if (isCompPres(v, 0x13)) {
-                    getCompPos(v, 0x13, &compPos);
+            CVectorPad componentPos(0.0f, 0.0f, 0.0f);
+            CVectorPad tempPos(0.0f, 0.0f, 0.0f);
+            CVehicle* vehicle = static_cast<CVehicle*>(explosion.m_pVictim);
+            s32 vehicleType = vehicle->m_vehType;
+            if (vehicleType != 8) {
+                if (vehicleType == 6) {
+                    vehicle->GetComponentWorldPosition(3, componentPos);
+                } else if (vehicle->IsComponentPresent(CAR_BUMP_REAR) &&
+                           vehicle->IsComponentPresent(CAR_WHEEL_LB)) {
+                    vehicle->GetComponentWorldPosition(CAR_BUMP_REAR, componentPos);
+                    vehicle->GetComponentWorldPosition(CAR_WHEEL_LB, tempPos);
+                    componentPos.x = (componentPos.x + tempPos.x) * 0.5f;
+                    componentPos.y = (componentPos.y + tempPos.y) * 0.5f;
+                    componentPos.z = (componentPos.z + tempPos.z) * 0.5f;
+                } else if (vehicle->IsComponentPresent(CAR_BOOT)) {
+                    vehicle->GetComponentWorldPosition(CAR_BOOT, componentPos);
                 }
             }
-            if (compPos.x != 0.0f) {
-                s32 rn = (FUN_00408058() & 2) + 2;
-                for (s32 i = 0; i < rn; i++) {
-                    f32 sz = (f32)(FUN_00408058() & 7) * 0.5f + 3.5f;
-                    FUN_001ebd28(sz, 0.3f, compPos);
+            if (componentPos.x != 0.0f) {
+                s32 numJets = (FUN_00408058() & 2) + 2;
+                for (s32 i = 0; i < numJets; i++) {
+                    f32 jetSize = (f32)(FUN_00408058() & 7) * 0.5f + 3.5f;
+                    FUN_001ebd28(jetSize, 0.3f, componentPos);
                 }
             }
         }
         break;
     }
-    case 6:
-    case 7: {
-        if (type == 7) {
-            e.m_fRadius = 12.0f;
-            e.m_fPower = 500.0f;
+    case EXPLOSION_HELI:
+    case EXPLOSION_HELI2: {
+        if (type == EXPLOSION_HELI2) {
+            explosion.m_fRadius = 12.0f;
+            explosion.m_fPower = 500.0f;
         } else {
-            e.m_fRadius = 6.0f;
-            e.m_fPower = 300.0f;
+            explosion.m_fRadius = 6.0f;
+            explosion.m_fPower = 300.0f;
         }
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
-        e.m_fCreatedTime = (f32)D_004CD104;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
+        explosion.m_fCreatedTime = (f32)CTimer::GetTimeInMilliseconds();
         for (s32 i = 0; i < 10; i++) {
-            CVectorPad randpos;
-            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-            randpos.x = pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            randpos.y = pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            randpos.z = pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            FUN_001e9078(2.5f, 0x2A, &randpos, &zeroVel, 0, &color, 0, 0, 0);
+            CVectorPad randomPos;
+            CVectorPad zeroVelocity(0.0f, 0.0f, 0.0f);
+            randomPos.x =
+                pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            randomPos.y =
+                pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            randomPos.z =
+                pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            FUN_001e9078(2.5f, 0x2A, &randomPos, &zeroVelocity, 0, &color, 0, 0, 0);
 
-            randpos.x = pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            randpos.y = pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            randpos.z = pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            FUN_001e9078(5.0f, 0x2B, &randpos, &zeroVel, 0, &color, 0, 0, 0);
+            randomPos.x =
+                pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            randomPos.y =
+                pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            randomPos.z =
+                pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            FUN_001e9078(5.0f, 0x2B, &randomPos, &zeroVelocity, 0, &color, 0, 0, 0);
 
-            CVectorPad jetVel;
-            jetVel.x = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            jetVel.y = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            jetVel.z = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
-            randpos.x = pos->x + jetVel.x;
-            randpos.y = pos->y + jetVel.y;
-            randpos.z = pos->z + jetVel.z;
-            FUN_001ebd28(1.4f, 3.0f, randpos);
+            CVectorPad jetVelocity;
+            jetVelocity.x = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            jetVelocity.y = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            jetVelocity.z = (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.05f;
+            randomPos.x = pos->x + jetVelocity.x;
+            randomPos.y = pos->y + jetVelocity.y;
+            randomPos.z = pos->z + jetVelocity.z;
+            FUN_001ebd28(1.4f, 3.0f, randomPos);
         }
         posGround = *pos;
-        FUN_002794d8(0xD, &posGround, 1000);
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 1000);
         break;
     }
-    case 8:
-    case 10:
-        e.m_fRadius = 10.0f;
-        e.m_fPower = 150.0f;
-        e.m_fExpireTime = (f32)(s32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_MINE:
+    case EXPLOSION_TANK_GRENADE:
+        explosion.m_fRadius = 10.0f;
+        explosion.m_fPower = 150.0f;
+        explosion.m_fExpireTime =
+            (f32)(s32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
         FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(0xD, &posGround, 250);
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
-    case 9:
-        e.m_fRadius = 7.0f;
-        e.m_fPower = 150.0f;
-        e.m_fExpireTime = (f32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_BARREL:
+        explosion.m_fRadius = 7.0f;
+        explosion.m_fPower = 150.0f;
+        explosion.m_fExpireTime =
+            (f32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
         for (s32 i = 0; i < 6; i++) {
-            CVectorPad randpos;
-            CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
-            randpos.x = pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
-            randpos.y = pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
-            randpos.z = pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.04f;
-            FUN_001e9078(0.0f, 0x28, &randpos, &zeroVel, 0, &colorMedium, 0, 0, 0);
+            CVectorPad randomPos;
+            CVectorPad zeroVelocity(0.0f, 0.0f, 0.0f);
+            randomPos.x =
+                pos->x + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
+            randomPos.y =
+                pos->y + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
+            randomPos.z =
+                pos->z + (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.04f;
+            FUN_001e9078(0.0f, 0x28, &randomPos, &zeroVelocity, 0, &colorMedium, 0,
+                         0, 0);
         }
         FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(0xD, &posGround, 250);
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
-    case 11:
-        e.m_fRadius = 8.0f;
-        e.m_fPower = 50.0f;
-        e.m_fExpireTime = (f32)(s32)(D_004CD104 + time + 750);
-        e.m_fPropagationRate = 0.5f;
+    case EXPLOSION_HELI_BOMB:
+        explosion.m_fRadius = 8.0f;
+        explosion.m_fPower = 50.0f;
+        explosion.m_fExpireTime =
+            (f32)(s32)(CTimer::GetTimeInMilliseconds() + time + 750);
+        explosion.m_fPropagationRate = 0.5f;
         FUN_001967f8(pos->x, pos->y, pos->z + 4.0f, NULL);
         posGround = *pos;
-        FUN_002794d8(0xD, &posGround, 250);
+        FUN_002794d8(EVENT_EXPLOSION, &posGround, 250);
         break;
     default:
         FUN_00473dc8(D_004B4148);
         break;
     }
 
-    if (unk8 != 0) {
-        e.m_fRadius += e.m_fRadius;
-        e.m_fPower += e.m_fPower;
+    if (scaleFlag != 0) {
+        explosion.m_fRadius += explosion.m_fRadius;
+        explosion.m_fPower += explosion.m_fPower;
     }
 
     if (bDontExplode != 0) {
-        e.m_nActiveCounter = 0;
+        explosion.m_nActiveCounter = 0;
         return 0;
     }
 
-    if (e.m_fPower != 0.0f && e.m_nActivationTime == 0) {
+    if (explosion.m_fPower != 0.0f && explosion.m_nActivationTime == 0) {
         s32 soundType = 0x2C;
-        if (type == 1) {
+        if (type == EXPLOSION_MOLOTOV) {
             soundType = 0x11;
-        } else if (type == 0) {
+        } else if (type == EXPLOSION_GRENADE) {
             soundType = 0xC;
-        } else if (type == 2) {
+        } else if (type == EXPLOSION_ROCKET) {
             soundType = 0x20;
-        } else if (type == 8) {
+        } else if (type == EXPLOSION_MINE) {
             soundType = 0xF;
         }
-        s32 bProcessRemote = (type == 2 || type == 4 || type == 8 || type == 9 || type == 10 || type == 11) ? 1 : 0;
-        FUN_00192760(e.m_fRadius, e.m_fPower, pos, creator, bProcessRemote, unk8, soundType);
+        s32 bProcessRemote =
+            (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK ||
+             type == EXPLOSION_MINE || type == EXPLOSION_BARREL ||
+             type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB)
+                ? 1
+                : 0;
+        FUN_00192760(explosion.m_fRadius, explosion.m_fPower, pos, creator,
+                     bProcessRemote, scaleFlag, soundType);
     }
 
-    if (type == 1) {
-        FUN_00376a28(0.2f, pos->x, pos->y, pos->z, &D_006F44D0);
+    if (type == EXPLOSION_MOLOTOV) {
+        FUN_00376a28(0.2f, pos->x, pos->y, pos->z, &TheCamera);
     } else {
-        FUN_00376a28(0.6f, pos->x, pos->y, pos->z, &D_006F44D0);
+        FUN_00376a28(0.6f, pos->x, pos->y, pos->z, &TheCamera);
         u8* pad = FUN_002852a8(0);
         FUN_002839d0(pos->x, pos->y, pos->z, pad, 300, 0x80);
     }
