@@ -57,13 +57,15 @@ struct ScriptHandleState {
     union {
         u64 m_nFlags;        // 0xC8..0xCF
         struct {
-            u8 m_padC8[6];   // 0xC8..0xCD
+            u8 m_padC8[5];   // 0xC8..0xCC
+            s8 m_nUnkCD;     // 0xCD
             s8 m_nUnkCE;     // 0xCE
             u8 m_padCF;      // 0xCF
         };
     };
     u8 m_padD0[0x24C - 0xD0]; // 0xD0..0x24B
     f32 m_fUnk24C;            // 0x24C
+    s8 m_nUnk250;             // 0x250
 };
 
 struct ScriptHandle {
@@ -86,7 +88,7 @@ u32   FUN_00445d28(s32, EhRegContext*);
 void  FUN_00445db0(s32, EhRegContext*, EhRegContext*);
 EhFrameListNode* FUN_00447180(u32);
 void  FUN_004604f0(void) __attribute__((noreturn));
-void  FUN_00444870(void*, void*);
+void  FUN_00444870(u64*, DpParts*);
 void* FUN_00444910(void*, void*, void*);
 s32   FUN_00445020(void*, void*);
 void  FUN_0019a058(void*, const char*);
@@ -211,6 +213,18 @@ s32   FUN_004425f0(void*);
 s32   FUN_00442fe0(void*);
 u64   FUN_00443a50(s64);
 s32   FUN_00445240(u64);
+s32   FUN_004452d8(u64);
+void  FUN_00411e70(void*, s32);
+void* FUN_00471400(void);
+u8*   FUN_003b5ba8(void*);
+void  FUN_00331590(void*, s32, void*, s32);
+void  FUN_003315f8(void*, s32, void*, s32);
+void  FUN_00109f28(void*, const char*);
+extern u8 D_006F2760;
+extern u8 D_006F2768;
+extern const char D_004C9028[];
+extern u8 D_0048AFD0[];
+extern u8 D_0048AFE0[];
 }
 
 #ifdef NON_MATCHING
@@ -391,7 +405,25 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440af8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440b60);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_00440c80(void* param_1, s32 param_2) {
+    if (*(s32*)((u8*)param_1 + 0x128) == 0) {
+        FUN_00411e70(param_1, param_2);
+    }
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af330(D_0048F3D0) != 1) {
+        u8* page = FUN_003b5ba8(FUN_00471400());
+        if (param_2 == 6) {
+            FUN_00411e70(param_1, *(s32*)(page + 0x40));
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440c80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440d20);
 
@@ -442,9 +474,55 @@ s32 FUN_00441158(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441158);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_004411f0(void* param_1) {
+    u8* p = FUN_0042baa8(param_1, 1);
+    s32 result = 0;
+    if (p != NULL && *(u32*)(p + 0x80) != 0) {
+        u8 msg[0x10];
+        u8 extra[0x10];
+        *(u16*)(msg + 0) = 0x0C;
+        msg[2] = D_006F2760;
+        *(s32*)(msg + 4) = *(s8*)(p + 3);
+        *(u32*)(msg + 8) = *(u16*)(p + 8);
+        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
+            *(u16*)(extra + 2) = 0;
+            FUN_00331590(msg, *(s8*)(p + 3), extra, 1);
+        }
+        result = 1;
+    }
+    FUN_0010a148(param_1, result);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004411f0);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_00441298(void* param_1) {
+    u8* p = FUN_0042baa8(param_1, 1);
+    s32 result = 0;
+    if (p != NULL && *(u32*)(p + 0x80) != 0) {
+        u8 msg[0x10];
+        u8 extra[0x10];
+        *(u16*)(msg + 0) = 0x0C;
+        msg[2] = D_006F2768;
+        *(s32*)(msg + 4) = *(s8*)(p + 3);
+        *(u32*)(msg + 8) = *(u16*)(p + 8);
+        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
+            *(u16*)(extra + 2) = 0;
+            FUN_003315f8(msg, *(s8*)(p + 3), extra, 1);
+        }
+        result = 1;
+    }
+    FUN_0010a148(param_1, result);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441298);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00441340(void* param_1) {
@@ -516,7 +594,30 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441778);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441828);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_00441950(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (handle == NULL) {
+        return 0;
+    }
+    if (handle->m_pState == NULL) {
+        u32 key;
+        __builtin_memcpy(&key, handle->m_abId, 4);
+        u8 out[0x10];
+        handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+        handle->m_nUnk04 = out[0];
+    }
+    if (handle->m_pState->m_nUnkCD == -1) {
+        FUN_00109f28(param_1, D_004C9028);
+    } else {
+        FUN_00109f28(param_1, 0);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441950);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004419f8);
 
@@ -580,7 +681,27 @@ s32 FUN_00442270(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442270);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_00442308(void* param_1) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+    if (handle == NULL) {
+        FUN_00109e80(param_1, -1.0f);
+    } else {
+        if (handle->m_pState == NULL) {
+            u32 key;
+            __builtin_memcpy(&key, handle->m_abId, 4);
+            u8 out[0x10];
+            handle->m_pState = (ScriptHandleState*)FUN_0038e9f8(handle, &key, out);
+            handle->m_nUnk04 = out[0];
+        }
+        FUN_00109e80(param_1, (f32)handle->m_pState->m_nUnk250);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00442308);
+#endif
 
 s32 FUN_004423b0(void* param_1) {
     u8* p = FUN_0042baa8(param_1, 1);
@@ -888,7 +1009,37 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444734);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444740);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_00444870(u64* src, DpParts* dst) {
+    u64 bits = *src;
+    u64 mantissa = bits & 0x000FFFFFFFFFFFFFULL;
+    dst->sign = (s32)(bits >> 63);
+    u32 exp = (u32)((bits >> 52) & 0x7FF);
+    if (exp == 0) {
+        dst->cls = 2;
+        return;
+    }
+    if (exp != 0x7FF) {
+        dst->mantissa = (mantissa << 8) | 0x1000000000000000ULL;
+        dst->exp = (s32)exp - 0x3FF;
+        dst->cls = 3;
+        return;
+    }
+    if (mantissa == 0) {
+        dst->cls = 4;
+        return;
+    }
+    if ((bits & 0x0008000000000000ULL) != 0) {
+        dst->cls = 1;
+    } else {
+        dst->cls = 0;
+    }
+    dst->mantissa = mantissa;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444870);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00444908);
 
@@ -970,7 +1121,33 @@ s32 FUN_00445240(u64 a) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445240);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 FUN_004452d8(u64 value) {
+    DpParts p;
+    FUN_00444870(&value, &p);
+    if (p.cls == 2 || p.cls < 2) {
+        return 0;
+    }
+    if (p.sign != 0) {
+        return 0;
+    }
+    if (p.cls != 4) {
+        if (p.exp < 0) {
+            return 0;
+        }
+        if (p.exp < 0x20) {
+            if (p.exp < 0x3D) {
+                return (s32)(p.mantissa >> (0x3C - p.exp));
+            }
+            return (s32)(p.mantissa << (p.exp - 0x3C));
+        }
+    }
+    return 0xFFFFFFFF;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004452d8);
+#endif
 
 struct UnkPackD {
     u32 a, b, c;
@@ -1354,7 +1531,43 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004471f8);
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004473d0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void FUN_00447548(void) {
+    volatile u32* vif1Fbrst = (volatile u32*)0x10003C10;
+    volatile u32* vif1Err = (volatile u32*)0x10003C20;
+    volatile u32* gifCtrl = (volatile u32*)0x10003000;
+    volatile u32* vif1Fifo = (volatile u32*)0x10005000;
+
+    *vif1Fbrst = 1;
+    *vif1Err = 2;
+    __asm__ __volatile__("sync");
+    u32 vif1Stat;
+    __asm__ __volatile__("cfc2.ni %0, $vi28" : "=r"(vif1Stat));
+    vif1Stat |= 0x200;
+    __asm__ __volatile__("ctc2.ni %0, $vi28" : : "r"(vif1Stat));
+    __asm__ __volatile__("sync.p");
+    do {
+        __asm__ __volatile__("cfc2.ni %0, $vi29" : "=r"(vif1Stat));
+    } while ((vif1Stat & 0x100) != 0);
+    u32 vif1Reset = 0x404;
+    __asm__ __volatile__("ctc2.ni %0, $vi28" : : "r"(vif1Reset));
+
+    volatile u32* src = (volatile u32*)D_0048AFD0;
+    vif1Fifo[0] = src[0];
+    vif1Fifo[1] = src[1];
+    vif1Fifo[2] = src[2];
+    vif1Fifo[3] = src[3];
+    src = (volatile u32*)D_0048AFE0;
+    vif1Fifo[0] = src[0];
+    vif1Fifo[1] = src[1];
+    vif1Fifo[2] = src[2];
+    vif1Fifo[3] = src[3];
+    *gifCtrl = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00447548);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_004475e8(void) {
