@@ -135,8 +135,17 @@ struct CAnimBlendAssociation {
     }
 };
 
+struct CVector2D;
+
+struct CAnimBlendClumpData {
+    u8 m_pad00[0x0C];            // 0x00..0x0B
+    CVector2D* m_pVelocity2d;    // 0x0C..0x0F (velocity2d / velocity3d)
+};
+
 struct CPedIK {
-    u8 m_pad00[0x14];            // 0x00..0x13
+    u8 m_pad00[0x2C];            // 0x00..0x2B
+    u32 m_nFlags;                // 0x2C..0x2F
+    // LOOKAROUND_HEAD_ONLY = 2
 
     void GetComponentPosition(CVectorPad& outPos, s32 bone) __asm__("FUN_002edcd8");
 };
@@ -209,7 +218,9 @@ struct CPedSubobject7E0 {
 };
 
 struct CPedSubobject8EC {
-    u8 m_data[0x06];
+    u8 m_data[0x04];             // 0x00..0x03
+    s8 m_nVariation1;            // 0x04 (CPed + 0x8F0)
+    s8 m_nVariation2;            // 0x05 (CPed + 0x8F1)
 };
 
 class CPed : public CPhysical {
@@ -306,9 +317,14 @@ public:
     CEntity* m_pEventEntity;    // 0x2B0..0x2B3
     CEntity* m_pThreatEntity;   // 0x2B4..0x2B7
     u32 m_nEventType;           // 0x2B8..0x2BB
-    u8 m_pad2BC[0x18];          // 0x2BC..0x2D3
-    CPedBoneNodeInfo* m_pBoneNodeInfo; // 0x2D4..0x2D7
-    u8 m_pad2D8[0x2C];          // 0x2D8..0x303
+    union {
+        void* m_pFrames[18];    // 0x2BC..0x303 (anim frame array)
+        struct {
+            void* m_pFrameSlots0_5[6]; // 0x2BC..0x2D3
+            CPedBoneNodeInfo* m_pBoneNodeInfo; // 0x2D4..0x2D7
+            u8 m_pad2D8[0x2C];  // 0x2D8..0x303
+        };
+    };
     u32 m_nField304;            // 0x304..0x307
     s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
@@ -316,8 +332,7 @@ public:
     CVector2D m_vecAnimMoveDelta; // 0x318..0x31F
     CVector m_vecOffsetSeek;    // 0x320..0x32B
     u8 m_pad32C[0x04];          // 0x32C..0x32F
-    CPedIK m_pedIK;             // 0x330..0x343
-    u8 m_pad344[0x1C];          // 0x344..0x35F
+    CPedIK m_pedIK;             // 0x330..0x35F
     CPedPathFindData m_pathFind; // 0x360..0x387
     s16 m_nNumPathNodes;        // 0x388..0x389
     s16 m_nCurPathNodeId;       // 0x38A..0x38B
@@ -364,7 +379,7 @@ public:
     u32 m_nTimerMin4F0;         // 0x4F0..0x4F3
     u32 m_nTimerMax4F4;         // 0x4F4..0x4F7
     f32 m_fSprintEnergy;        // 0x4F8..0x4FB
-    u8 m_pad4FC[0x18];          // 0x4FC..0x513
+    u32 m_aPedColors[6];        // 0x4FC..0x513
     CEntity* m_pCurrentPhysSurface; // 0x514..0x517
     u8 m_pad518[0x08];          // 0x518..0x51F
     CVector m_vecOffsetFromPhysSurface; // 0x520..0x52B
@@ -498,7 +513,8 @@ public:
     s32 m_nWaitState;           // 0x8CC..0x8CF
     u32 m_nWaitTimer;           // 0x8D0..0x8D3
     s32 m_nMoveState;           // 0x8D4..0x8D7
-    u8 m_pad8D8[0x08];          // 0x8D8..0x8DF
+    s32 m_nStoredMoveState;     // 0x8D8..0x8DB
+    s32 m_nPrevMoveState;       // 0x8DC..0x8DF
     f32 m_fRotationCur;         // 0x8E0..0x8E3
     f32 m_fRotationDest;        // 0x8E4..0x8E7
     f32 m_headingRate;          // 0x8E8..0x8EB
@@ -631,8 +647,14 @@ public:
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
     void SetMoveState(s32 state) __asm__("FUN_001ef918");
-    void SetStoredMoveState(s32 state) __asm__("FUN_001ef920");
-    void SetPrevMoveState(s32 state) __asm__("FUN_001ef928");
+    void SetStoredMoveState(s32 state) __asm__("FUN_001ef928");
+    void SetPrevMoveState(s32 state) __asm__("FUN_001ef920");
+    void SetModelIndex(u32 modelIndex) __asm__("FUN_001eeca0");
+    void BuildPedLists() __asm__("FUN_001eeeb8");
+    bool IsLineOfSightClearTo(CEntity* target, s32 checkBuildingsOnly) __asm__("FUN_001ef590");
+    void SortPeds(CPed** list, s32 min, s32 max) __asm__("FUN_001ef6c0");
+    CAnimBlendAssociation* BlendMoveIdleAnim(f32 blendDelta, CAnimBlendAssociation* animAssoc, s32 groupId) __asm__("FUN_001ef930");
+    void ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001efa58");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
