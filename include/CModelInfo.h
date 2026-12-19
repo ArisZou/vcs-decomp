@@ -96,7 +96,8 @@ struct CVehicleModelInfo {
     s16 m_frequency;            // 0x272..0x273
     s8 m_level;                 // 0x274
     s8 m_vehicleClass;          // 0x275
-    u8 pad276[0x27C - 0x276];   // 0x276..0x27B
+    u8 m_nLevelFlags;           // 0x276 (bitmask of levels where this vehicle can spawn)
+    u8 pad277[0x27C - 0x277];   // 0x277..0x27B
     u32 m_nVehicleFlags;        // 0x27C
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");

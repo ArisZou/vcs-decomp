@@ -6,6 +6,7 @@
 #include "CWorld.h"
 #include "CCutsceneMgr.h"
 #include "RwTexture.h"
+#include "CTheZones.h"
 
 extern "C" {
     extern s32 D_004CD10C;
@@ -98,7 +99,7 @@ extern "C" {
     s32 FUN_003c8f60(CStreaming* self);
     s32 FUN_003c9080(CStreaming* self, s32 idx);
     void FUN_003c9090(CStreaming* self, void* pos);
-    void FUN_003c90e8(CStreaming* self);
+    void CStreaming_StreamVehiclesAndPeds(CStreaming* self) __asm__("FUN_003c90e8");
     void FUN_003c95d0(CStreaming* self, void* pos);
     s32 FUN_003c9de8(CStreaming* self, u32 flags);
     void FUN_003cb1d0(CStreaming* self);
@@ -134,7 +135,7 @@ extern "C" {
     void FUN_0023c188(void* obj, void* pos);
     s32 FUN_00241a80(void* obj, s32 model, s32 arg);
     void FUN_0024a150(void* outPos);
-    u8* FUN_0024a430(void);
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0025add8(void* veh);
     void FUN_002bca70(void* heap, void* ptr, s32 size, s32 flag);
     void FUN_002bcf88(void* heap, void* ptr, s32 flag);
@@ -849,95 +850,110 @@ void FUN_003c9090(CStreaming* self, void* pos) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3
-void FUN_003c90e8(CStreaming* self) {
-    if ((u16)(D_004CD444 - 1) < 2) {
+// Logic-verified against SLUS_215.90
+void CStreaming_StreamVehiclesAndPeds(CStreaming* self) {
+    enum {
+        MI_POLICEBIKE = 0xBF,
+        MI_BIKECOP = 0x77,
+        MI_ENFORCER = 0xEA,
+        MI_SWAT = 9,
+        MI_FBICAR = 0xC1,
+        MI_FBI = 10,
+        MI_RHINO = 0xF6,
+        MI_BARRACKS = 0xDA,
+        MI_ARMY = 0x0B,
+        MI_POLICEHELI = 0x105,
+        MI_VICECHEE = 0xCC,
+        MI_VICE1 = 0x75,
+        MI_VICE2 = 0x76,
+    };
+    enum {
+        FLAG_DONT_REMOVE = 0x01,
+        FLAG_DEPENDENCY = 0x04,
+    };
+
+    // No ambient vehicle/ped streaming while recording or replaying.
+    if (D_004CD444 == 1 || D_004CD444 == 2) {
         return;
     }
-    FUN_003c7ed8(self, 0xBF, 1, D_004BDA28);
-    FUN_003c7ed8(self, 0x77, 1, D_004BDA38);
 
-    u8* player = FUN_0024a430();
-    if (player != NULL && FUN_003aadb0(player + 0x900) != 0) {
-        FUN_003c7ed8(self, 0xEA, 1, D_004BDA40);
-        FUN_003c7ed8(self, 9, 1, D_004BDA50);
+    CStreaming_RequestModel(self, MI_POLICEBIKE, FLAG_DONT_REMOVE, D_004BDA28);
+    CStreaming_RequestModel(self, MI_BIKECOP, FLAG_DONT_REMOVE, D_004BDA38);
+
+    if (FindPlayerPed() != NULL && FUN_003aadb0(FindPlayerPed()->GetWanted()) != 0) {
+        CStreaming_RequestModel(self, MI_ENFORCER, FLAG_DONT_REMOVE, D_004BDA40);
+        CStreaming_RequestModel(self, MI_SWAT, FLAG_DONT_REMOVE, D_004BDA50);
     } else {
-        FUN_003c6780(self, 0xEA);
-        if (FUN_003c6738(self, 0xEA) == 0) {
-            FUN_003c6780(self, 9);
+        FUN_003c6780(self, MI_ENFORCER);
+        if (FUN_003c6738(self, MI_ENFORCER) == 0) {
+            FUN_003c6780(self, MI_SWAT);
         }
     }
 
-    player = FUN_0024a430();
-    if (player != NULL && FUN_003aade8(player + 0x900) != 0) {
-        FUN_003c7ed8(self, 0xC1, 1, D_004BDA58);
-        FUN_003c7ed8(self, 10, 1, D_004BDA60);
+    if (FindPlayerPed() != NULL && FUN_003aade8(FindPlayerPed()->GetWanted()) != 0) {
+        CStreaming_RequestModel(self, MI_FBICAR, FLAG_DONT_REMOVE, D_004BDA58);
+        CStreaming_RequestModel(self, MI_FBI, FLAG_DONT_REMOVE, D_004BDA60);
     } else {
-        FUN_003c6780(self, 0xC1);
-        if (FUN_003c6738(self, 0xC1) == 0) {
-            FUN_003c6780(self, 10);
+        FUN_003c6780(self, MI_FBICAR);
+        if (FUN_003c6738(self, MI_FBICAR) == 0) {
+            FUN_003c6780(self, MI_FBI);
         }
     }
 
-    player = FUN_0024a430();
-    if (player != NULL && FUN_003aae20(player + 0x900) != 0) {
-        FUN_003c7ed8(self, 0xF6, 1, D_004BDA68);
-        FUN_003c7ed8(self, 0xDA, 1, D_004BDA70);
-        FUN_003c7ed8(self, 0x0B, 1, D_004BDA80);
+    if (FindPlayerPed() != NULL && FUN_003aae20(FindPlayerPed()->GetWanted()) != 0) {
+        CStreaming_RequestModel(self, MI_RHINO, FLAG_DONT_REMOVE, D_004BDA68);
+        CStreaming_RequestModel(self, MI_BARRACKS, FLAG_DONT_REMOVE, D_004BDA70);
+        CStreaming_RequestModel(self, MI_ARMY, FLAG_DONT_REMOVE, D_004BDA80);
     } else {
-        FUN_003c6780(self, 0xDA);
-        FUN_003c6780(self, 0xF6);
-        if (FUN_003c6738(self, 0xDA) == 0 && FUN_003c6738(self, 0xF6) == 0) {
-            FUN_003c6780(self, 0x0B);
+        FUN_003c6780(self, MI_BARRACKS);
+        FUN_003c6780(self, MI_RHINO);
+        if (FUN_003c6738(self, MI_BARRACKS) == 0 && FUN_003c6738(self, MI_RHINO) == 0) {
+            FUN_003c6780(self, MI_ARMY);
         }
     }
 
-    player = FUN_0024a430();
-    if (player != NULL && FUN_003aae58(player + 0x900) > 0) {
-        FUN_003c7ed8(self, 0x105, 1, D_004BDA88);
+    if (FindPlayerPed() != NULL && FUN_003aae58(FindPlayerPed()->GetWanted()) > 0) {
+        CStreaming_RequestModel(self, MI_POLICEHELI, FLAG_DONT_REMOVE, D_004BDA88);
     } else {
-        FUN_003c6780(self, 0x105);
+        FUN_003c6780(self, MI_POLICEHELI);
     }
 
-    player = FUN_0024a430();
-    if (player != NULL && FUN_003aada0(player + 0x900) != 0) {
-        FUN_003c6780(self, 0x75);
-        FUN_003c6780(self, 0x76);
-        FUN_003c7ed8(self, 0xCC, 1, NULL);
+    if (FindPlayerPed() != NULL && FUN_003aada0(FindPlayerPed()->GetWanted()) != 0) {
+        FUN_003c6780(self, MI_VICE1);
+        FUN_003c6780(self, MI_VICE2);
+        CStreaming_RequestModel(self, MI_VICECHEE, FLAG_DONT_REMOVE, NULL);
         if (D_0048800C == 0 && D_0048A9AC < 4 && D_0048A9AC >= 0) {
-            FUN_003c7ed8(self, 0x75, 1, D_004BDA98);
-            FUN_003c7ed8(self, 0x76, 1, D_004BDA98);
+            CStreaming_RequestModel(self, MI_VICE1, FLAG_DONT_REMOVE, D_004BDA98);
+            CStreaming_RequestModel(self, MI_VICE2, FLAG_DONT_REMOVE, D_004BDA98);
         }
     } else {
-        FUN_003c6780(self, 0xCC);
-        FUN_003c6780(self, 0x75);
-        FUN_003c6780(self, 0x76);
+        FUN_003c6780(self, MI_VICECHEE);
+        FUN_003c6780(self, MI_VICE1);
+        FUN_003c6780(self, MI_VICE2);
     }
 
     if (D_0048A014 < 0) {
         if (self->m_numVehiclesLoaded <= self->m_desiredNumVehiclesLoaded) {
-            u8 pos[16];
-            s16 zone[40];
-            FUN_0024a150(pos);
-            FUN_00368260(D_00488C60, pos, zone);
+            CVectorPad playerPos;
+            CZoneInfo zone;
+            FUN_0024a150(&playerPos);
+            FUN_00368260(D_00488C60, &playerPos, &zone);
+
             s32 bestGroup = -1;
             s32 bestScore = -1;
             for (s32 i = 1; i < 13; i++) {
-                if (D_0048A9A0[i] != 0 && bestScore < D_00749130[i]) {
-                    if (i == 0 && zone[1] != 0) {
-                        bestScore = D_00749130[i];
-                        bestGroup = i;
-                    } else if (i >= 1 && zone[i + 1] != zone[i]) {
-                        bestScore = D_00749130[i];
-                        bestGroup = i;
-                    }
+                if (D_0048A9A0[i] != 0 && bestScore < D_00749130[i] &&
+                    zone.carThreshold[i] != zone.carThreshold[i - 1]) {
+                    bestScore = D_00749130[i];
+                    bestGroup = i;
                 }
             }
+
             s32 model = FUN_00432b38(bestGroup);
             if (FUN_003c6738(self, model) == 0) {
-                u8* mi = GetModelInfo(model);
-                if ((*(s8*)(mi + 0x276) & (1 << ((D_004CD118 - 1) & 0x1F))) != 0) {
-                    FUN_003c7ed8(self, model, 4, D_004BDAA0);
+                CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));
+                if ((mi->m_nLevelFlags & (1 << ((D_004CD118 - 1) & 0x1F))) != 0) {
+                    CStreaming_RequestModel(self, model, FLAG_DEPENDENCY, D_004BDAA0);
                     D_0048A014 = 0x15E;
                 }
             }
