@@ -90,6 +90,14 @@ struct CPedHostInfo {
     inline void SetPed(CPed* self) {
         ((void (*)(CPedHostInfo*, CPed*))m_vtable[7])(this, self);
     }
+
+    inline s32 GetAnimGroupId() {
+        return ((s32 (*)(CPedHostInfo*))m_vtable[2])(this);
+    }
+
+    inline s32 GetAnimId(CPed* self) {
+        return ((s32 (*)(CPedHostInfo*, CPed*))m_vtable[4])(this, self);
+    }
 };
 
 struct CAnimBlendSequence;
@@ -223,6 +231,11 @@ struct CPedSubobject8EC {
     s8 m_nVariation2;            // 0x05 (CPed + 0x8F1)
 };
 
+struct CPedAnimFrameData {
+    u8 m_pad00[0x10];                  // 0x00..0x0F
+    RpHAnimStdKeyFrame* m_pHanimFrame; // 0x10..0x13
+};
+
 class CPed : public CPhysical {
 public:
     u8 m_pad160[0x30];          // 0x160..0x18F
@@ -318,7 +331,7 @@ public:
     CEntity* m_pThreatEntity;   // 0x2B4..0x2B7
     u32 m_nEventType;           // 0x2B8..0x2BB
     union {
-        void* m_pFrames[18];    // 0x2BC..0x303 (anim frame array)
+        CPedAnimFrameData* m_pFrames[18]; // 0x2BC..0x303 (anim frame array)
         struct {
             void* m_pFrameSlots0_5[6]; // 0x2BC..0x2D3
             CPedBoneNodeInfo* m_pBoneNodeInfo; // 0x2D4..0x2D7
@@ -416,7 +429,10 @@ public:
     u32 m_leaveCarTimer;        // 0x6C0..0x6C3
     u32 m_nField6C4;            // 0x6C4..0x6C7
     u32 m_lookTimer;            // 0x6C8..0x6CB
-    u32 m_nField6CC;            // 0x6CC..0x6CF
+    union {
+        u32 m_nField6CC;        // 0x6CC..0x6CF
+        u32 m_chatTimer;        // 0x6CC..0x6CF
+    };
     u32 m_attackTimer;          // 0x6D0..0x6D3
     u32 m_nShootTimer;          // 0x6D4..0x6D7
     u32 m_carJackTimer;         // 0x6D8..0x6DB
@@ -660,6 +676,8 @@ public:
     void ClearLookFlag() __asm__("FUN_001f0e48");
     void MoveHeadToLook() __asm__("FUN_001f0f08");
     void AimGun() __asm__("FUN_001f1438");
+    void ScanForInterestingStuff() __asm__("FUN_001f16d0");
+    void CalculateNewVelocity() __asm__("FUN_001f1d38");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");

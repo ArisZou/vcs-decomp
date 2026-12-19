@@ -69,7 +69,10 @@ struct tHandlingData {
     f32 m_fSuspensionBias;          // 0x84
     u8 m_pad88[0x04];               // 0x88..0x8B
     f32 m_fSeatOffsetDistance;      // 0x8C
-    u8 m_pad90[0x04];               // 0x90..0x93
+    union {
+        u8 m_pad90[0x04];           // 0x90..0x93
+        u32 m_nMonetaryValue;       // 0x90..0x93
+    };
     u8 m_nFrontLights;              // 0x94
     u8 m_nRearLights;               // 0x95
     u8 m_pad96[0x02];               // 0x96..0x97
