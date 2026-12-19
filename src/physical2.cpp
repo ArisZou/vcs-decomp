@@ -8,6 +8,40 @@
 #include "CModelInfo.h"
 #include "CPlayerInfo.h"
 #include "CStats.h"
+#include "CSpecialCarEntity.h"
+
+struct CollisionAudioTreeNode {
+    u8 m_pad00[0x08];
+    CollisionAudioTreeNode* m_pLeft;   // 0x08
+    CollisionAudioTreeNode* m_pRight;  // 0x0C
+    u32 m_nKey;                        // 0x10
+    void* m_pValue;                    // 0x14
+};
+
+struct CollisionAudioTree {
+    u8 m_pad00[0x04];
+    CollisionAudioTreeNode* m_pRoot;   // 0x04
+};
+
+struct CollisionAudioEntity {
+    u8 m_pad00[0x08];
+    u16 m_nId;                         // 0x08
+};
+
+struct SpecialCarCollisionEvent {
+    u16 m_nType;                       // 0x00
+    u8 m_nSurface;                     // 0x02
+    u8 m_pad03;
+    u16 m_nAttachmentId;               // 0x04
+    u16 m_pad06;
+    u16 m_nEntityId;                   // 0x08
+    u16 m_pad0A;
+    CVector m_vecPosition;             // 0x0C
+    CVector m_vecNormal;               // 0x18
+    u8 m_nPiece;                       // 0x24
+    u8 m_pad25[0x0B];                  // 0x25..0x2F
+    CVector m_vecNormal2;              // 0x30
+};
 
 struct SpecialModels {
     u8 m_pad00[0x2A];
@@ -72,8 +106,8 @@ extern "C" {
     extern void FUN_00472688(f32 x, f32 y, f32 z, CPhysical* self);
     extern void FUN_003c3208(CPhysical* self);
     extern void FUN_0018f8f8(CPhysical* self);
+    extern u8 func_00470C20[];
     void FUN_003562c0(CPhysical* self, const CVectorPad* v);
-    s32 FUN_0034ec18(f32 friction, CPhysical* self, CPhysical* other, f32* colPoint);
 }
 
 extern "C" {
@@ -908,204 +942,222 @@ INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034e770);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0034ec18(f32 friction, CPhysical* self, CPhysical* other, f32* colPoint) {
-    if (((PhysEntFlags(self) >> 19) & 1) == 0) {
-        if (((PhysEntFlags(other) >> 19) & 1) == 0) {
-            f32 r1x = colPoint[0] - self->m_matrix.pos.x;
-            f32 r1y = colPoint[1] - self->m_matrix.pos.y;
-            f32 r1z = colPoint[2] - self->m_matrix.pos.z;
-            f32 r2x = colPoint[0] - other->m_matrix.pos.x;
-            f32 r2y = colPoint[1] - other->m_matrix.pos.y;
-            f32 r2z = colPoint[2] - other->m_matrix.pos.z;
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CPhysical::ApplyFriction(CPhysical* other, f32 adhesiveLimit, CColPoint& colPoint) {
+    const CVectorPad& normal = colPoint.m_vecNormal;
 
-            f32 w1x = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-            f32 w1y = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-            f32 w1z = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-            f32 v1x = (w1y * r1z - w1z * r1y) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x;
-            f32 v1y = (-w1x * r1z + w1z * r1x) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y;
-            f32 v1z = (w1x * r1y - w1y * r1x) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z;
+    if (!m_bPedPhysics) {
+        if (!other->m_bPedPhysics) {
+            CVectorPad pointSelf = colPoint.m_vecPosition - m_matrix.pos;
+            CVectorPad pointOther = colPoint.m_vecPosition - other->m_matrix.pos;
 
-            f32 w2x = other->m_vecTurnSpeed.x + other->m_vecTurnFriction.x;
-            f32 w2y = other->m_vecTurnSpeed.y + other->m_vecTurnFriction.y;
-            f32 w2z = other->m_vecTurnSpeed.z + other->m_vecTurnFriction.z;
-            f32 v2x = (w2y * r2z - w2z * r2y) + other->m_vecFrictionMoveSpeed.x + other->m_vecMoveFriction.x;
-            f32 v2y = (-w2x * r2z + w2z * r2x) + other->m_vecFrictionMoveSpeed.y + other->m_vecMoveFriction.y;
-            f32 v2z = (w2x * r2y - w2y * r2x) + other->m_vecFrictionMoveSpeed.z + other->m_vecMoveFriction.z;
-
-            f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-            f32 vn1 = v1x * nx + v1y * ny + v1z * nz;
-            f32 t1x = v1x - vn1 * nx, t1y = v1y - vn1 * ny, t1z = v1z - vn1 * nz;
-            f32 vn2 = v2x * nx + v2y * ny + v2z * nz;
-            f32 t2x = v2x - vn2 * nx, t2y = v2y - vn2 * ny, t2z = v2z - vn2 * nz;
-
-            f32 s1 = PhysSqrt(t1x * t1x + t1y * t1y + t1z * t1z);
-            f32 s2 = PhysSqrt(t2x * t2x + t2y * t2y + t2z * t2z);
-            if (s1 != 0.0f) {
-                f32 inv = 1.0f / s1;
-                t1x *= inv; t1y *= inv; t1z *= inv;
+            CVectorPad speedSelf = GetSpeed(pointSelf);
+            CVectorPad speedOther = other->GetSpeed(pointOther);
+            CVectorPad tangentSelf = speedSelf - normal * DotProduct(speedSelf, normal);
+            CVectorPad tangentOther = speedOther - normal * DotProduct(speedOther, normal);
+            f32 tangentSelfLen = PhysSqrt(tangentSelf.MagnitudeSqr());
+            f32 tangentOtherLen = PhysSqrt(tangentOther.MagnitudeSqr());
+            if (tangentSelfLen != 0.0f) {
+                tangentSelf = tangentSelf * (1.0f / tangentSelfLen);
             }
-            f32 c2x = r2y * t1z - r2z * t1y, c2y = -r2x * t1z + r2z * t1x, c2z = r2x * t1y - r2y * t1x;
-            f32 c1x = r1y * t1z - r1z * t1y, c1y = -r1x * t1z + r1z * t1x, c1z = r1x * t1y - r1y * t1x;
-            f32 m2 = 1.0f / (1.0f / other->m_fMass + (c2x * c2x + c2y * c2y + c2z * c2z) / other->m_fTurnMass);
-            f32 m1 = 1.0f / (1.0f / self->m_fMass + (c1x * c1x + c1y * c1y + c1z * c1z) / self->m_fTurnMass);
-            f32 avg = (m1 * s1 + m2 * s2) / (m1 + m2);
-            if (s1 - avg > 0.0f) {
-                f32 maxJ = friction * D_004CD110;
-                f32 j2 = (avg - s2) * m2;
-                f32 j1 = (avg - s1) * m1;
-                if (j1 < -maxJ) j1 = -maxJ;
-                if (j2 > maxJ) j2 = maxJ;
-                FUN_00348790(j1 * t1x, j1 * t1y, j1 * t1z, self);
-                FUN_00348808(j1 * t1x, j1 * t1y, j1 * t1z, r1x, r1y, r1z, self);
-                FUN_00348790(j2 * t1x, j2 * t1y, j2 * t1z, other);
-                FUN_00348808(j2 * t1x, j2 * t1y, j2 * t1z, r2x, r2y, r2z, other);
-                return 1;
+
+            CVectorPad torqueOther = CrossProduct(pointOther, tangentSelf);
+            CVectorPad torqueSelf = CrossProduct(pointSelf, tangentSelf);
+            f32 massOther = 1.0f / (1.0f / other->m_fMass + torqueOther.MagnitudeSqr() / other->m_fTurnMass);
+            f32 massSelf = 1.0f / (1.0f / m_fMass + torqueSelf.MagnitudeSqr() / m_fTurnMass);
+            f32 speedSum = (massSelf * tangentSelfLen + massOther * tangentOtherLen) / (massSelf + massOther);
+            if (tangentSelfLen - speedSum > 0.0f) {
+                f32 maxImpulse = adhesiveLimit * D_004CD110;
+                f32 impulseOther = (speedSum - tangentOtherLen) * massOther;
+                f32 impulseSelf = (speedSum - tangentSelfLen) * massSelf;
+                if (impulseSelf < -maxImpulse) impulseSelf = -maxImpulse;
+                if (impulseOther > maxImpulse) impulseOther = maxImpulse;
+
+                CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
+                FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+                FUN_00348808(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, pointSelf.x, pointSelf.y, pointSelf.z, this);
+                CVectorPad impulseVecOther = tangentSelf * impulseOther;
+                FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+                FUN_00348808(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, pointOther.x, pointOther.y, pointOther.z, other);
+                return true;
             }
         } else {
-            if ((PhysEntFlags(self) & 0xE) == 4) {
-                return 0;
+            if (IsVehicle()) {
+                return false;
             }
-            f32 r1x = colPoint[0] - self->m_matrix.pos.x;
-            f32 r1y = colPoint[1] - self->m_matrix.pos.y;
-            f32 r1z = colPoint[2] - self->m_matrix.pos.z;
-            f32 w1x = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-            f32 w1y = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-            f32 w1z = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-            f32 v1x = (w1y * r1z - w1z * r1y) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x;
-            f32 v1y = (-w1x * r1z + w1z * r1x) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y;
-            f32 v1z = (w1x * r1y - w1y * r1x) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z;
-            f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-            f32 vn1 = v1x * nx + v1y * ny + v1z * nz;
-            f32 t1x = v1x - vn1 * nx, t1y = v1y - vn1 * ny, t1z = v1z - vn1 * nz;
-            f32 vn2 = other->m_vecFrictionMoveSpeed.x * nx + other->m_vecFrictionMoveSpeed.y * ny + other->m_vecFrictionMoveSpeed.z * nz;
-            f32 t2x = other->m_vecFrictionMoveSpeed.x - vn2 * nx;
-            f32 t2y = other->m_vecFrictionMoveSpeed.y - vn2 * ny;
-            f32 t2z = other->m_vecFrictionMoveSpeed.z - vn2 * nz;
-            f32 s1 = PhysSqrt(t1x * t1x + t1y * t1y + t1z * t1z);
-            f32 s2 = PhysSqrt(t2x * t2x + t2y * t2y + t2z * t2z);
-            if (s1 != 0.0f) {
-                f32 inv = 1.0f / s1;
-                t1x *= inv; t1y *= inv; t1z *= inv;
+
+            CVectorPad pointSelf = colPoint.m_vecPosition - m_matrix.pos;
+            CVectorPad speedSelf = GetSpeed(pointSelf);
+            CVectorPad tangentSelf = speedSelf - normal * DotProduct(speedSelf, normal);
+            CVectorPad tangentOther = other->m_vecFrictionMoveSpeed -
+                                      normal * DotProduct(other->m_vecFrictionMoveSpeed, normal);
+            f32 tangentSelfLen = PhysSqrt(tangentSelf.MagnitudeSqr());
+            f32 tangentOtherLen = PhysSqrt(tangentOther.MagnitudeSqr());
+            if (tangentSelfLen != 0.0f) {
+                tangentSelf = tangentSelf * (1.0f / tangentSelfLen);
             }
-            f32 c1x = r1y * t1z - r1z * t1y, c1y = -r1x * t1z + r1z * t1x, c1z = r1x * t1y - r1y * t1x;
-            f32 m1 = 1.0f / (1.0f / self->m_fMass + (c1x * c1x + c1y * c1y + c1z * c1z) / self->m_fTurnMass);
-            f32 m2 = other->m_fMass;
-            f32 avg = (m1 * s1 + m2 * s2) / (m1 + m2);
-            if (s1 - avg > 0.0f) {
-                f32 maxJ = friction * D_004CD110;
-                f32 j2 = (avg - s2) * m2;
-                f32 j1 = (avg - s1) * m1;
-                if (j1 < -maxJ) j1 = -maxJ;
-                if (j2 > maxJ) j2 = maxJ;
-                FUN_00348790(j1 * t1x, j1 * t1y, j1 * t1z, self);
-                FUN_00348808(j1 * t1x, j1 * t1y, j1 * t1z, r1x, r1y, r1z, self);
-                FUN_00348790(j2 * t1x, j2 * t1y, j2 * t1z, other);
-                return 1;
+
+            CVectorPad torqueSelf = CrossProduct(pointSelf, tangentSelf);
+            f32 massSelf = 1.0f / (1.0f / m_fMass + torqueSelf.MagnitudeSqr() / m_fTurnMass);
+            f32 massOther = other->m_fMass;
+            f32 speedSum = (massSelf * tangentSelfLen + massOther * tangentOtherLen) / (massSelf + massOther);
+            if (tangentSelfLen - speedSum > 0.0f) {
+                f32 maxImpulse = adhesiveLimit * D_004CD110;
+                f32 impulseOther = (speedSum - tangentOtherLen) * massOther;
+                f32 impulseSelf = (speedSum - tangentSelfLen) * massSelf;
+                if (impulseSelf < -maxImpulse) impulseSelf = -maxImpulse;
+                if (impulseOther > maxImpulse) impulseOther = maxImpulse;
+
+                CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
+                FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+                FUN_00348808(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, pointSelf.x, pointSelf.y, pointSelf.z, this);
+                CVectorPad impulseVecOther = tangentSelf * impulseOther;
+                FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+                return true;
             }
         }
-    } else if (((PhysEntFlags(other) >> 19) & 1) == 0) {
-        u64 type = PhysEntFlags(other) & 0xE;
-        if (type == 4) {
-            return 0;
+    } else if (!other->m_bPedPhysics) {
+        u64 otherType = other->m_nFlags & 0xE;
+        if (otherType == 4) {
+            return false;
         }
-        if (type == 0xE) {
-            u32* objInfo = *(u32**)((u8*)other + 0x160);
-            typedef s32 (*VFn)(u32*, void*);
-            if (((VFn)((void**)objInfo[0x84 / 4])[0x0C / 4])(objInfo, (void*)0x00470C20) != 0) {
-                return 0;
+        if (otherType == 0xE) {
+            CSpecialCarEntity* specialCar = static_cast<CSpecialCarEntity*>(static_cast<CEntity*>(other));
+            CSpecialCarAttachment* attachment = specialCar->m_pAttachedEntity;
+            typedef s32 (*AttachmentFn)(CSpecialCarAttachment*, void*);
+            if (((AttachmentFn)attachment->m_vtable[0x0C / 4])(attachment, func_00470C20) != 0) {
+                return false;
             }
         }
-        f32 r2x = colPoint[0] - other->m_matrix.pos.x;
-        f32 r2y = colPoint[1] - other->m_matrix.pos.y;
-        f32 r2z = colPoint[2] - other->m_matrix.pos.z;
-        f32 w2x = other->m_vecTurnSpeed.x + other->m_vecTurnFriction.x;
-        f32 w2y = other->m_vecTurnSpeed.y + other->m_vecTurnFriction.y;
-        f32 w2z = other->m_vecTurnSpeed.z + other->m_vecTurnFriction.z;
-        f32 v2x = (w2y * r2z - w2z * r2y) + other->m_vecFrictionMoveSpeed.x + other->m_vecMoveFriction.x;
-        f32 v2y = (-w2x * r2z + w2z * r2x) + other->m_vecFrictionMoveSpeed.y + other->m_vecMoveFriction.y;
-        f32 v2z = (w2x * r2y - w2y * r2x) + other->m_vecFrictionMoveSpeed.z + other->m_vecMoveFriction.z;
-        f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-        f32 vn1 = self->m_vecFrictionMoveSpeed.x * nx + self->m_vecFrictionMoveSpeed.y * ny + self->m_vecFrictionMoveSpeed.z * nz;
-        f32 t1x = self->m_vecFrictionMoveSpeed.x - vn1 * nx;
-        f32 t1y = self->m_vecFrictionMoveSpeed.y - vn1 * ny;
-        f32 t1z = self->m_vecFrictionMoveSpeed.z - vn1 * nz;
-        f32 vn2 = v2x * nx + v2y * ny + v2z * nz;
-        f32 t2x = v2x - vn2 * nx, t2y = v2y - vn2 * ny, t2z = v2z - vn2 * nz;
-        f32 s1 = PhysSqrt(t1x * t1x + t1y * t1y + t1z * t1z);
-        f32 s2 = PhysSqrt(t2x * t2x + t2y * t2y + t2z * t2z);
-        if (s1 != 0.0f) {
-            f32 inv = 1.0f / s1;
-            t1x *= inv; t1y *= inv; t1z *= inv;
+
+        CVectorPad pointOther = colPoint.m_vecPosition - other->m_matrix.pos;
+        CVectorPad speedSelf = m_vecFrictionMoveSpeed;
+        CVectorPad speedOther = other->GetSpeed(pointOther);
+        CVectorPad tangentSelf = speedSelf - normal * DotProduct(speedSelf, normal);
+        CVectorPad tangentOther = speedOther - normal * DotProduct(speedOther, normal);
+        f32 tangentSelfLen = PhysSqrt(tangentSelf.MagnitudeSqr());
+        f32 tangentOtherLen = PhysSqrt(tangentOther.MagnitudeSqr());
+        if (tangentSelfLen != 0.0f) {
+            tangentSelf = tangentSelf * (1.0f / tangentSelfLen);
         }
-        f32 c2x = r2y * t1z - r2z * t1y, c2y = -r2x * t1z + r2z * t1x, c2z = r2x * t1y - r2y * t1x;
-        f32 m1 = self->m_fMass;
-        f32 m2 = 1.0f / (1.0f / other->m_fMass + (c2x * c2x + c2y * c2y + c2z * c2z) / other->m_fTurnMass);
-        f32 avg = (m1 * s1 + m2 * s2) / (m1 + m2);
-        if (s1 - avg > 0.0f) {
-            f32 maxJ = friction * D_004CD110;
-            f32 j2 = (avg - s2) * m2;
-            f32 j1 = (avg - s1) * m1;
-            if (j1 < -maxJ) j1 = -maxJ;
-            if (j2 > maxJ) j2 = maxJ;
-            FUN_00348790(j1 * t1x, j1 * t1y, j1 * t1z, self);
-            FUN_00348790(j2 * t1x, j2 * t1y, j2 * t1z, other);
-            FUN_00348808(j2 * t1x, j2 * t1y, j2 * t1z, r2x, r2y, r2z, other);
-            return 1;
+
+        CVectorPad torqueOther = CrossProduct(pointOther, tangentSelf);
+        f32 massSelf = m_fMass;
+        f32 massOther = 1.0f / (1.0f / other->m_fMass + torqueOther.MagnitudeSqr() / other->m_fTurnMass);
+        f32 speedSum = (massSelf * tangentSelfLen + massOther * tangentOtherLen) / (massSelf + massOther);
+        if (tangentSelfLen - speedSum > 0.0f) {
+            f32 maxImpulse = adhesiveLimit * D_004CD110;
+            f32 impulseOther = (speedSum - tangentOtherLen) * massOther;
+            f32 impulseSelf = (speedSum - tangentSelfLen) * massSelf;
+            if (impulseSelf < -maxImpulse) impulseSelf = -maxImpulse;
+            if (impulseOther > maxImpulse) impulseOther = maxImpulse;
+
+            CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
+            FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+            CVectorPad impulseVecOther = tangentSelf * impulseOther;
+            FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+            FUN_00348808(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, pointOther.x, pointOther.y, pointOther.z, other);
+            return true;
         }
     } else {
-        f32 nx = colPoint[8], ny = colPoint[9], nz = colPoint[10];
-        f32 vn1 = self->m_vecFrictionMoveSpeed.x * nx + self->m_vecFrictionMoveSpeed.y * ny + self->m_vecFrictionMoveSpeed.z * nz;
-        f32 t1x = self->m_vecFrictionMoveSpeed.x - vn1 * nx;
-        f32 t1y = self->m_vecFrictionMoveSpeed.y - vn1 * ny;
-        f32 t1z = self->m_vecFrictionMoveSpeed.z - vn1 * nz;
-        f32 vn2 = other->m_vecFrictionMoveSpeed.x * nx + other->m_vecFrictionMoveSpeed.y * ny + other->m_vecFrictionMoveSpeed.z * nz;
-        f32 t2x = other->m_vecFrictionMoveSpeed.x - vn2 * nx;
-        f32 t2y = other->m_vecFrictionMoveSpeed.y - vn2 * ny;
-        f32 t2z = other->m_vecFrictionMoveSpeed.z - vn2 * nz;
-        f32 s1 = PhysSqrt(t1x * t1x + t1y * t1y + t1z * t1z);
-        f32 s2 = PhysSqrt(t2x * t2x + t2y * t2y + t2z * t2z);
-        if (s1 != 0.0f) {
-            f32 inv = 1.0f / s1;
-            t1x *= inv; t1y *= inv; t1z *= inv;
+        CVectorPad speedSelf = m_vecFrictionMoveSpeed;
+        CVectorPad speedOther = other->m_vecFrictionMoveSpeed;
+        CVectorPad tangentSelf = speedSelf - normal * DotProduct(speedSelf, normal);
+        CVectorPad tangentOther = speedOther - normal * DotProduct(speedOther, normal);
+        f32 tangentSelfLen = PhysSqrt(tangentSelf.MagnitudeSqr());
+        f32 tangentOtherLen = PhysSqrt(tangentOther.MagnitudeSqr());
+        if (tangentSelfLen != 0.0f) {
+            tangentSelf = tangentSelf * (1.0f / tangentSelfLen);
         }
-        f32 m1 = self->m_fMass;
-        f32 m2 = other->m_fMass;
-        f32 avg = (m1 * s1 + m2 * s2) / (m1 + m2);
-        if (s1 - avg > 0.0f) {
-            f32 maxJ = friction * D_004CD110;
-            f32 j1 = (avg - s1) * m1;
-            f32 j2 = (avg - s2) * m2;
-            if (j1 < -maxJ) j1 = -maxJ;
-            if (j2 > maxJ) j2 = maxJ;
-            FUN_00348790(j1 * t1x, j1 * t1y, j1 * t1z, self);
-            FUN_00348790(j2 * t1x, j2 * t1y, j2 * t1z, other);
-            return 1;
+
+        f32 massSelf = m_fMass;
+        f32 massOther = other->m_fMass;
+        f32 speedSum = (massSelf * tangentSelfLen + massOther * tangentOtherLen) / (massSelf + massOther);
+        if (tangentSelfLen - speedSum > 0.0f) {
+            f32 maxImpulse = adhesiveLimit * D_004CD110;
+            f32 impulseSelf = (speedSum - tangentSelfLen) * massSelf;
+            f32 impulseOther = (speedSum - tangentOtherLen) * massOther;
+            if (impulseSelf < -maxImpulse) impulseSelf = -maxImpulse;
+            if (impulseOther > maxImpulse) impulseOther = maxImpulse;
+
+            CVectorPad impulseVecSelf = tangentSelf * impulseSelf;
+            FUN_00348790(impulseVecSelf.x, impulseVecSelf.y, impulseVecSelf.z, this);
+            CVectorPad impulseVecOther = tangentSelf * impulseOther;
+            FUN_00348790(impulseVecOther.x, impulseVecOther.y, impulseVecOther.z, other);
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034ec18);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_0034fbb8(f32 mult, CPhysical* self, f32* colPoint) {
-    if ((PhysEntFlags(self) & 0xE) == 0xE) {
-        u32* objInfo = *(u32**)((u8*)self + 0x160);
-        if ((*objInfo & 1) == 0) {
-            *objInfo |= 1;
-            typedef s32 (*VFn)(u32*);
-            s32 t = ((VFn)((void**)objInfo[0x21])[0x24 / 4])(objInfo);
-            if (t == 2 || ((VFn)((void**)objInfo[0x21])[0x24 / 4])(objInfo) == 3) {
-                // Sound/particle tree lookup (call stripped in retail)
-                (void)mult;
-                (void)colPoint;
-            }
+}
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPhysical::ProcessSpecialCarCollision(f32 mult, CPhysical* other, CColPoint* colPoint) {
+    if ((other->m_nFlags & 0xE) != 0xE) {
+        return;
+    }
+
+    CSpecialCarEntity* specialCar = static_cast<CSpecialCarEntity*>(static_cast<CEntity*>(other));
+    CSpecialCarAttachment* attachment = specialCar->m_pAttachedEntity;
+    if (attachment->m_nFlags & 1) {
+        return;
+    }
+    attachment->m_nFlags |= 1;
+
+    typedef s32 (*AttachmentTypeFn)(CSpecialCarAttachment*);
+    s32 attachmentType = ((AttachmentTypeFn)attachment->m_vtable[0x24 / 4])(attachment);
+    if (attachmentType != 2 && ((AttachmentTypeFn)attachment->m_vtable[0x24 / 4])(attachment) != 3) {
+        return;
+    }
+
+    SpecialCarCollisionEvent event;
+    event.m_nType = 0x26;
+    event.m_nSurface = D_006EE290;
+    event.m_nAttachmentId = attachment->m_nUnk08;
+
+    CollisionAudioTree* tree = *reinterpret_cast<CollisionAudioTree**>(D_006EDEC0 + 0x7C);
+    CollisionAudioTreeNode* treeSentinel = reinterpret_cast<CollisionAudioTreeNode*>(tree);
+    CollisionAudioTreeNode* node = tree->m_pRoot;
+    CollisionAudioTreeNode* best = treeSentinel;
+    u32 key = (u32)this;
+    while (node != NULL) {
+        u32 nodeKey = node->m_nKey;
+        if (nodeKey < key) {
+            node = node->m_pRight;
+        } else {
+            best = node;
+            node = node->m_pLeft;
         }
     }
+    CollisionAudioTreeNode* found = treeSentinel;
+    if (best != treeSentinel && best->m_nKey <= key) {
+        found = best;
+    }
+    CollisionAudioEntity* audio = (found == treeSentinel)
+                                      ? NULL
+                                      : static_cast<CollisionAudioEntity*>(found->m_pValue);
+    if (audio == NULL) {
+        return;
+    }
+
+    event.m_nEntityId = audio->m_nId;
+    event.m_vecPosition.x = colPoint->m_vecPosition.x;
+    event.m_vecPosition.y = colPoint->m_vecPosition.y;
+    event.m_vecPosition.z = colPoint->m_vecPosition.z;
+    event.m_vecNormal.x = colPoint->m_vecNormal.x * mult;
+    event.m_vecNormal.y = colPoint->m_vecNormal.y * mult;
+    event.m_vecNormal.z = colPoint->m_vecNormal.z * mult;
+    event.m_nPiece = colPoint->m_nPieceTypeB;
+    event.m_vecNormal2 = event.m_vecNormal;
+    (void)event;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034fbb8);
 #endif
@@ -1256,7 +1308,7 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                             f32 dwSq = dwx * dwx + dwy * dwy + dwz * dwz;
                             FUN_002fa7e0(imp1, (dvSq < dwSq) ? dwSq : dvSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
                             f32 fric = FUN_0036c4f8(cp);
-                            if (FUN_0034ec18(fric / (f32)numCols, self, other, (f32*)cp) != 0) {
+                            if (self->ApplyFriction(other, fric / (f32)numCols, *reinterpret_cast<CColPoint*>(cp))) {
                                 *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x1000ULL) | 0x1000ULL;
                                 *(u64*)((u8*)other + 0x48) = (PhysEntFlags(other) & ~0x1000ULL) | 0x1000ULL;
                             }
@@ -1284,7 +1336,7 @@ s32 FUN_0034fd60(CPhysical* self, CPtrListDoubleLink* sectorLists) {
                             f32 dwSq = dwx * dwx + dwy * dwy + dwz * dwz;
                             FUN_002fa7e0(imp1, (dvSq < dwSq) ? dwSq : dvSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
                             f32 fric = FUN_0036c4f8(cp);
-                            if (FUN_0034ec18(fric / (f32)numCols, self, other, (f32*)cp) != 0) {
+                            if (self->ApplyFriction(other, fric / (f32)numCols, *reinterpret_cast<CColPoint*>(cp))) {
                                 *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x1000ULL) | 0x1000ULL;
                                 *(u64*)((u8*)other + 0x48) = (PhysEntFlags(other) & ~0x1000ULL) | 0x1000ULL;
                             }
@@ -1545,7 +1597,7 @@ static inline void ProcessShiftPair(CPhysical* self, CPhysical* other, s32 numCo
             FUN_002fa7e0(imp1, maxSq, (void*)0x00520D60, self, other, cp[0x30], cp[0x32]);
             if (applyFriction) {
                 f32 fric = FUN_0036c4f8(cp);
-                if (FUN_0034ec18(fric / (f32)numCols, self, other, (f32*)cp) != 0) {
+                if (self->ApplyFriction(other, fric / (f32)numCols, *reinterpret_cast<CColPoint*>(cp))) {
                     *(u64*)((u8*)self + 0x48) = (PhysEntFlags(self) & ~0x1000ULL) | 0x1000ULL;
                     *(u64*)((u8*)other + 0x48) = (PhysEntFlags(other) & ~0x1000ULL) | 0x1000ULL;
                 }
