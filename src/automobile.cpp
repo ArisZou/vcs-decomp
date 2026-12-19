@@ -73,6 +73,7 @@ extern "C" {
     void FUN_00139ed8(CAutomobile* self);
     void FUN_003f46a8(void* dmg);
     void FUN_002c01f8(void* rwObj, u32 cb, s32 data);
+    void FUN_00394210(void);
     s32 FUN_0026af98(void* veh);
     CVehicle* FUN_0024a2d0(void);
     CEntity* FUN_0024a430(void);
@@ -198,7 +199,7 @@ extern void* D_0048F048;
 extern u32 D_004cda10;
 extern f32 D_004CD110;
 extern u32 D_004CD154;
-extern f32 D_00481a5c;
+extern f32 D_00481A5C;
 extern u8 D_004CD128;
 extern void* D_004E4910[];
 extern u8 D_004E4920[];
@@ -6036,18 +6037,12 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014d788);
 #endif
 
 #ifdef NON_MATCHING
-static inline CVector VecScale(const CVectorPad& v, f32 s) {
-    CVector r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    return r;
-}
-
-extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
-    if (self->m_nModelIndex == 0xF6 || (*(u64*)((u8*)self + 0x268) & 0x800ULL)) {
+// Logic-verified against SLUS_215.90
+void CAutomobile::BurstTyre(u8 wheel, s32 applyForces) {
+    if (m_nModelIndex == 0xF6 || m_bTyresDontBurst) {
         return;
     }
+
     switch (wheel) {
     case 0xD:
         wheel = 0;
@@ -6062,19 +6057,26 @@ extern "C" void FUN_0014dd60(CAutomobile* self, u8 wheel, s32 bImpulse) {
         wheel = 3;
         break;
     }
-    if (FUN_003f47a0(&self->m_damageManager, wheel) == 0) {
-        FUN_003f4790(&self->m_damageManager, wheel, 1);
-        D_004CD154++;
-        FUN_002fa458(D_00520D60, self->m_audioEntityId, 0xF, 0.0f, 1.0f);
-        if (self->m_nEntityStatus == 2) {
-            self->m_nEntityStatus = 3;
-            FUN_0043b558(self);
+
+    if (m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_OK) {
+        m_damageManager.SetWheelStatus(wheel, WHEEL_STATUS_BURST);
+        CStats::TyresPopped++;
+        FUN_002fa458(D_00520D60, m_audioEntityId, 0xF, 0.0f, 1.0f);
+
+        if (m_nEntityStatus == STATUS_SIMPLE) {
+            m_nEntityStatus = STATUS_PHYSICS;
+            FUN_0043b558(this);
         }
-        if (bImpulse != 0) {
-            CVector force = VecScale(self->m_matrix.right, GetRandomNumberInRange(-D_00481a5c, D_00481a5c) * self->m_fMass);
-            FUN_00347d20(force.x, force.y, force.z, self);
-            CVector force2 = VecScale(self->m_matrix.right, GetRandomNumberInRange(-D_00481a5c, D_00481a5c) * self->m_fTurnMass);
-            FUN_00347e78(force2.x, force2.y, force2.z, self->m_matrix.up.x, self->m_matrix.up.y, self->m_matrix.up.z, self);
+
+        if (applyForces != 0) {
+            CVectorPad force = m_matrix.right *
+                (GetRandomNumberInRange(-D_00481A5C, D_00481A5C) * m_fMass);
+            FUN_00347d20(force.x, force.y, force.z, this);
+
+            CVectorPad torque = m_matrix.right *
+                (GetRandomNumberInRange(-D_00481A5C, D_00481A5C) * m_fTurnMass);
+            FUN_00347e78(torque.x, torque.y, torque.z,
+                         m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
     }
 }
@@ -6083,36 +6085,36 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014dd60);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0014df68(CAutomobile* self) {
-    FUN_003f46a8(&self->m_damageManager);
-    if (*((u8*)self->m_pHandlingData + 0xD1) & 1) {
-        FUN_003f47b0(&self->m_damageManager, 2, 3);
-        FUN_003f47b0(&self->m_damageManager, 3, 3);
-        FUN_003f47b0(&self->m_damageManager, 4, 3);
-        FUN_003f47b0(&self->m_damageManager, 5, 3);
+// Logic-verified against SLUS_215.90
+void CAutomobile::Fix(void) {
+    m_damageManager.ResetDamageStatus();
+
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    if (handling->m_bNoDoors) {
+        m_damageManager.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+        m_damageManager.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+        m_damageManager.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+        m_damageManager.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
     }
-    self->m_nFlags260 &= ~0x200000000000000ULL;
-    FUN_002c01f8(self->m_pRwObject, 0x394210, 2);
-    if (self->m_nUnk354 != 9) {
+
+    m_bIsDamaged = false;
+    FUN_002c01f8(m_pRwObject, (u32)FUN_00394210, 2);
+
+    if (m_vehType != 9) {
         for (s32 i = 0; i < 0x11; i++) {
-            u8* frame = (u8*)self->m_aCarNodes[0xC + i];
+            RwFrame* frame = reinterpret_cast<RwFrame*>(m_aCarNodes[CAR_BUMP_FRONT + i]);
             if (frame != NULL) {
-                *(f32*)(frame + 0x10) = 1.0f;
-                *(f32*)(frame + 0x14) = 0.0f;
-                *(f32*)(frame + 0x18) = 0.0f;
-                *(f32*)(frame + 0x20) = 0.0f;
-                *(f32*)(frame + 0x24) = 1.0f;
-                *(f32*)(frame + 0x28) = 0.0f;
-                *(f32*)(frame + 0x30) = 0.0f;
-                *(f32*)(frame + 0x34) = 0.0f;
-                *(f32*)(frame + 0x38) = 1.0f;
+                CAttachedMatrix mat(&frame->modelling);
+                mat.m_matrix.SetTranslate(mat.m_matrix.pos);
+                mat.UpdateRW();
             }
         }
     }
-    FUN_003f4790(&self->m_damageManager, 0, 0);
-    FUN_003f4790(&self->m_damageManager, 1, 0);
-    FUN_003f4790(&self->m_damageManager, 2, 0);
-    FUN_003f4790(&self->m_damageManager, 3, 0);
+
+    m_damageManager.SetWheelStatus(0, WHEEL_STATUS_OK);
+    m_damageManager.SetWheelStatus(1, WHEEL_STATUS_OK);
+    m_damageManager.SetWheelStatus(2, WHEEL_STATUS_OK);
+    m_damageManager.SetWheelStatus(3, WHEEL_STATUS_OK);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014df68);
@@ -6141,18 +6143,16 @@ extern "C" void FUN_0014e370(CAutomobile* self) {
 }
 
 #ifdef NON_MATCHING
-static inline f32 VecMagnitudeSqr(CVectorPad v) {
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-extern "C" void FUN_0014e3e0(CAutomobile* self) {
-    if (FUN_0024a2d0() != NULL && FUN_0024a2d0()->m_nUnk354 == 0) {
-        CVehicle* pv = FUN_0024a2d0();
-        u16 alarm = *(u16*)((u8*)pv + 0x22E);
-        bool alarmOn = (alarm != 0 && alarm != 0xFFFF && pv->m_nEntityStatus != 5);
+// Logic-verified against SLUS_215.90
+void CAutomobile::ScanForCrimes(void) {
+    if (FUN_0024a2d0() != NULL && FUN_0024a2d0()->m_vehType == 0) {
+        CVehicle* playerVehicle = FUN_0024a2d0();
+        bool alarmOn = playerVehicle->m_nAlarmState != 0 &&
+                       playerVehicle->m_nAlarmState != 0xFFFF &&
+                       playerVehicle->m_nEntityStatus != STATUS_WRECKED;
         if (alarmOn) {
-            if (VecMagnitudeSqr(FUN_0024a2d0()->GetPosition() - self->GetPosition()) < 400.0f) {
-                FUN_002379e0(D_004E4910[(u32)D_004CD128 * 100], 1);
+            if ((FUN_0024a2d0()->GetPosition() - GetPosition()).MagnitudeSqr() < 400.0f) {
+                FUN_002379e0(((CPlayerInfo*)D_004E4910)[D_004CD128].m_pPed, 1);
             }
         }
     }
@@ -6655,35 +6655,32 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_0014fdf0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
 void CAutomobile::ForkliftControl(void) {
-    if (this != (CAutomobile*)FUN_0024a2d0()) {
+    const s32 FORKLIFT_NODE = 0x16;
+
+    if (this != FUN_0024a2d0()) {
         return;
     }
 
-    CPool* objectPool = (CPool*)D_00487AA4;
+    CPool* objectPool = CPools::GetObjectPool();
     CBaseModelInfo* mi = CModelInfo::GetModelInfo(m_nModelIndex);
 
-    CVectorPad forkOffset;
-    forkOffset.x = m_matrix.pos.x;
-    forkOffset.y = m_matrix.pos.y;
-    forkOffset.z = m_matrix.pos.z;
+    CVectorPad forkOffset = m_matrix.pos;
     forkOffset.pad = 0.0f;
 
     f32 bestDist = 9999.0f;
     s32 bestIndex = -1;
 
-    void* modelRwObj = ((void* (*)(CBaseModelInfo*))((void**)mi->vtable)[0x1C / 4])(mi);
-    RwFrame* modelFrame = (RwFrame*)FUN_00107280(modelRwObj, 0x16);
+    void* modelRwObj = mi->GetRwObject();
+    RwFrame* modelFrame = reinterpret_cast<RwFrame*>(FUN_00107280(modelRwObj, FORKLIFT_NODE));
     if (modelFrame != NULL) {
         forkOffset.x = modelFrame->modelling.pos.x;
         forkOffset.y = modelFrame->modelling.pos.y;
         forkOffset.z = modelFrame->modelling.pos.z +
                        ((f32)m_nHydraulicTimer * 0.0006f - 0.2f);
 
-        RwFrame* forkNode = (RwFrame*)m_aCarNodes[0x16];
-        CAttachedMatrix mat((CMatrix*)((u8*)forkNode + 0x10));
-        mat.m_matrix.pos.x = forkOffset.x;
-        mat.m_matrix.pos.y = forkOffset.y;
-        mat.m_matrix.pos.z = forkOffset.z;
+        RwFrame* forkNode = reinterpret_cast<RwFrame*>(m_aCarNodes[FORKLIFT_NODE]);
+        CAttachedMatrix mat(&forkNode->modelling);
+        mat.m_matrix.pos = forkOffset;
         mat.UpdateRW();
     }
 
@@ -6694,14 +6691,16 @@ void CAutomobile::ForkliftControl(void) {
     f32 worldZ = m_matrix.right.z * forkOffset.x + m_matrix.up.z * forkOffset.y +
                  m_matrix.at.z * forkOffset.z + m_matrix.pos.z;
 
+    const u16 forkliftCargoModel = *reinterpret_cast<const u16*>(D_0048A040 + 0x124);
+
     if (m_nUnk7E8 < 0) {
-        if (objectPool->m_nSize > 0) {
-            for (s32 i = 0; i < objectPool->m_nSize; i++) {
+        if (objectPool->GetSize() > 0) {
+            for (s32 i = 0; i < objectPool->GetSize(); i++) {
                 CObject* obj = objectPool->GetSlot<CObject>(i);
                 if (obj == NULL) {
                     continue;
                 }
-                if ((u16)obj->m_nModelIndex != *(u16*)(D_0048A040 + 0x124)) {
+                if ((u16)obj->m_nModelIndex != forkliftCargoModel) {
                     continue;
                 }
                 f32 dx = worldX - obj->m_matrix.pos.x;
@@ -6721,7 +6720,7 @@ void CAutomobile::ForkliftControl(void) {
             f32 dy = obj->m_matrix.pos.y - m_matrix.pos.y;
             f32 dz = obj->m_matrix.pos.z - m_matrix.pos.z;
 
-            CAttachedMatrix selfMat((CMatrix*)&m_matrix);
+            CAttachedMatrix selfMat(&m_matrix);
             CMatrix localMatrix;
             localMatrix.right.x = selfMat.m_matrix.right.x;
             localMatrix.right.y = selfMat.m_matrix.up.x;
@@ -6757,7 +6756,7 @@ void CAutomobile::ForkliftControl(void) {
             }
             obj->SetHeading(objHeading - selfHeading);
 
-            obj->AttachToEntity(this, (CVector*)&attachOffset, 0xFF);
+            obj->AttachToEntity(this, reinterpret_cast<CVector*>(&attachOffset), 0xFF);
             obj->m_pCollidingEntity = this;
 
             m_nUnk7E8 = bestIndex;
@@ -6808,7 +6807,7 @@ void CAutomobile::ForkliftControl(void) {
     }
     m_nUnk7F0 = 0;
 
-    void* pad = FUN_002852a8(0);
+    CPad* pad = CPad::GetPad(0);
     if (pad == NULL) {
         return;
     }

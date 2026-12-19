@@ -192,6 +192,8 @@ struct CDamageManager {
     s32 GetLightStatus(s32 light) __asm__("FUN_003f4730");
     s32 GetPanelStatus(s32 panel) __asm__("FUN_003f4778");
     s32 GetWheelStatus(s32 wheel) __asm__("FUN_003f47a0");
+    void SetWheelStatus(s32 wheel, s32 status) __asm__("FUN_003f4790");
+    void ResetDamageStatus(void) __asm__("FUN_003f46a8");
     u8 GetEngineStatus(void) __asm__("FUN_003f4848");
     void SetEngineStatus(s32 status) __asm__("FUN_003f4828");
     bool ApplyDamage(s32 component, f32 damage, f32 unused) __asm__("FUN_003f4980");
@@ -340,7 +342,8 @@ public:
             u64 m_nFlags268Pad5_8 : 4;
             u64 m_bAudioChangingGear : 1; // 0x268 bit 9
             u64 m_bIsDrowning : 1;   // 0x268 bit 10
-            u64 m_nFlags268Pad11_12 : 2;
+            u64 m_bTyresDontBurst : 1; // 0x268 bit 11
+            u64 m_nFlags268Pad12 : 1;
             u64 m_bRestingOnPhysical : 1; // 0x268 bit 13
             u64 m_bParking : 1;      // 0x268 bit 14
             u64 m_bCanPark : 1;      // 0x268 bit 15
@@ -584,6 +587,9 @@ public:
     }
     bool IsDoorMissing(s32 door) __asm__("FUN_003f9c40");
     s32 AddWheelDirtAndWater(CColPoint* colpoint, u32 belowEffectSpeed) __asm__("FUN_001419d0");
+    void BurstTyre(u8 wheel, s32 applyForces) __asm__("FUN_0014dd60");
+    void Fix(void) __asm__("FUN_0014df68");
+    void ScanForCrimes(void) __asm__("FUN_0014e3e0");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_0014d070");
     bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) __asm__("FUN_0014e508");
     bool SetUpWheelColModel(CColModel* colModel) __asm__("FUN_0014d788");
