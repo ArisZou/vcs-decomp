@@ -2106,7 +2106,197 @@ done:
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8368);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+    extern f32 D_004881A0;
+    s32 FUN_002287e8(u8 hourA, u8 hourB);
+    void FUN_003ef900(CAutomobile* self);
+    void FUN_003ef3b8(f32 radius, f32 zOff, CAutomobile* self, u32 count);
+    void FUN_00394ba0(CBaseModelInfo* modelInfo, s32 wheel, CVectorPad* outPos, s32 flag);
+    void FUN_0038a118(CAutomobile* self, s32 type);
+    void FUN_00140b28(CAutomobile* self);
+    void FUN_002e9fb0(f32 a, f32 b, CVectorPad* vec1, CVectorPad* vec2,
+                       u32 value, u8 flag0, u8 flag1);
+}
+
+struct CEmpireAircraft : public CAutomobile {
+    u8 m_pad820[0x04];          // 0x820..0x823
+    f32 m_fGunYaw;              // 0x824
+    f32 m_fGunPitch;            // 0x828
+    f32 m_fGunRoll;             // 0x82C
+    f32 m_fPropSpeed;           // 0x830
+    u32 m_nUnk834;              // 0x834
+    f32 m_fRotorAngle;          // 0x838
+    f32 m_fTailRotorAngle;      // 0x83C
+    f32 m_fUnk840;              // 0x840
+    f32 m_fUnk844;              // 0x844
+    f32 m_fUnk848;              // 0x848
+    f32 m_fUnk84C;              // 0x84C
+    f32 m_fUnk850;              // 0x850
+    u8 m_pad854[0x38];          // 0x854..0x88B
+    f32 m_fTrackPosX;           // 0x88C
+    f32 m_fTrackPosY;           // 0x890
+    f32 m_fTrackPosZ;           // 0x894
+    f32 m_fTrackCloseness;      // 0x898
+    u8 m_pad89C[0x09];          // 0x89C..0x8A4
+    u8 m_bTrackTarget;          // 0x8A5
+    u8 m_pad8A6[0x1A];          // 0x8A6..0x8BF
+};
+
+struct CEmpireMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right.x = rhs.right.x; right.y = rhs.right.y; right.z = rhs.right.z;
+        up.x = rhs.up.x;       up.y = rhs.up.y;       up.z = rhs.up.z;
+        at.x = rhs.at.x;       at.y = rhs.at.y;       at.z = rhs.at.z;
+        pos.x = rhs.pos.x;     pos.y = rhs.pos.y;     pos.z = rhs.pos.z;
+    }
+
+    inline CEmpireMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline ~CEmpireMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            FUN_002c04c8(m_pMatrix);
+        }
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right.x = right.x; m_pMatrix->right.y = right.y; m_pMatrix->right.z = right.z;
+            m_pMatrix->up.x = up.x;       m_pMatrix->up.y = up.y;       m_pMatrix->up.z = up.z;
+            m_pMatrix->at.x = at.x;       m_pMatrix->at.y = at.y;       m_pMatrix->at.z = at.z;
+            m_pMatrix->pos.x = pos.x;     m_pMatrix->pos.y = pos.y;     m_pMatrix->pos.z = pos.z;
+        }
+    }
+};
+
+static inline void RotateAircraftNode(CEmpireMatrixAttached& mat, void* node, bool xAxis, f32 angle) {
+    if (node == NULL) {
+        return;
+    }
+    mat.Attach(&((RwFrame*)node)->modelling);
+    CVectorPad savedPos = mat.GetPosition();
+    if (xAxis) {
+        mat.SetRotateX(angle);
+    } else {
+        mat.SetRotateZ(angle);
+    }
+    mat.Translate(savedPos);
+    mat.UpdateRW();
+}
+
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e8aa0(CAutomobile* rawSelf) {
+    CEmpireAircraft* self = (CEmpireAircraft*)rawSelf;
+
+    FUN_003ef900(self);
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(self->m_nModelIndex);
+    CEmpireMatrixAttached mat;
+
+    if (self->m_bTrackTarget != 0 && self->m_fTrackCloseness > 0.0f &&
+        FUN_002287e8(0x13, 6) != 0) {
+        CVectorPad lookOffset(0.0f, 3.5f, -0.3f);
+        CVectorPad startPos = self->m_matrix * lookOffset;
+        CVectorPad endPos;
+        endPos.x = self->m_fTrackPosX;
+        endPos.y = self->m_fTrackPosY;
+        endPos.z = self->m_fTrackPosZ;
+        endPos.pad = 0.0f;
+        FUN_002e9fb0(20.0f, self->m_fTrackCloseness, &startPos, &endPos,
+                     (u32)((u8*)self + 0x0B), 1, 1);
+    }
+
+    if ((self->m_nFlags268 & 0x10ULL) != 0) {
+        tHandlingData* handling = (tHandlingData*)self->m_pHandlingData;
+        for (s32 i = 0; i < 4; i++) {
+            f32 ratio = 1.0f - self->m_aWheelSuspSpringLen[i] / self->m_aWheelSuspLineLen[i];
+            f32 susp = (self->m_aWheelSuspHeights[i] - ratio) / (1.0f - ratio);
+            CVectorPad wheelPos;
+            FUN_00394ba0(modelInfo, i, &wheelPos, 1);
+            f32 z = wheelPos.z + handling->m_fSuspensionUpperLimit;
+            if (susp > 0.0f) {
+                z -= susp * self->m_aWheelSuspSpringLen[i];
+            }
+            f32 oldPos = self->m_aWheelPosition[i];
+            if (z <= oldPos) {
+                if ((self->m_nPhysicalFlags & (1ULL << 57)) != 0 &&
+                    (self->m_nUnk220 & 0x20000) != 0) {
+                    self->m_aWheelPosition[i] = z;
+                } else {
+                    self->m_aWheelPosition[i] = oldPos + (z - oldPos) * 0.75f;
+                }
+            } else {
+                self->m_aWheelPosition[i] = z;
+            }
+        }
+    }
+
+    if (self->m_nModelIndex != (s16)-0x3CC && self->m_nModelIndex != (s16)-0x3CB &&
+        self->m_aWheelSkidUnk[1] > 0.05f) {
+        CVector playerPos;
+        FUN_0024a150(&playerPos);
+        f32 dz = self->m_matrix.pos.z - playerPos.z;
+        FUN_0024a150(&playerPos);
+        f32 dustRate = 16.0f - D_004CD110 * 4.0f;
+        if (dustRate < 2.0f) {
+            dustRate = 2.0f;
+        }
+        f32 dustRadius = ((dz - 1.0f) - 10.0f) * 0.3f + 10.0f;
+        FUN_003ef3b8(dustRadius, playerPos.z, self, (u32)(s32)dustRate);
+    }
+
+    if (self->m_nModelIndex == (s16)-0x3E3 || self->m_nModelIndex == 0x107 ||
+        self->m_nModelIndex == (s16)-0x3C4 || self->m_nModelIndex == 0x104 ||
+        self->m_nModelIndex == 0x105) {
+        self->m_fRotorAngle -= self->m_aWheelSkidUnk[1] * D_004881A0 * D_004CD110;
+    } else {
+        self->m_fRotorAngle -= self->m_aWheelSkidUnk[1] * D_004CD110;
+    }
+    if (self->m_fRotorAngle < -6.2831855f) {
+        do {
+            self->m_fRotorAngle += 6.2831855f;
+        } while (self->m_fRotorAngle < -6.2831855f);
+    }
+
+    if (self->m_nModelIndex == (s16)-0x3D2) {
+        self->m_fTailRotorAngle -= (self->m_aWheelSkidUnk[1] + self->m_aWheelSkidUnk[1]) * D_004CD110;
+    } else {
+        self->m_fTailRotorAngle -= self->m_aWheelSkidUnk[1] * D_004CD110 * 2.3f;
+    }
+    if (self->m_fTailRotorAngle > 6.2831855f) {
+        do {
+            self->m_fTailRotorAngle -= 6.2831855f;
+        } while (self->m_fTailRotorAngle > 6.2831855f);
+    }
+
+    RotateAircraftNode(mat, self->m_aCarNodes[12], false, self->m_fRotorAngle);
+    RotateAircraftNode(mat, self->m_aCarNodes[13], false, self->m_fRotorAngle);
+    RotateAircraftNode(mat, self->m_aCarNodes[14], true, self->m_fTailRotorAngle);
+    RotateAircraftNode(mat, self->m_aCarNodes[15], true, self->m_fTailRotorAngle);
+    RotateAircraftNode(mat, self->m_aCarNodes[16], false, self->m_fGunYaw * 0.34906587f);
+
+    FUN_0038a118(self, 2);
+    FUN_00140b28(self);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e8aa0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
