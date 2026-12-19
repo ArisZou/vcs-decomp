@@ -39,7 +39,9 @@ struct CSpecialCarAttachmentData {
     f32 m_fHeight;                   // 0x38
     u8 m_pad3C[0x24];                // 0x3C..0x5F
     CVector m_vecSpeed;              // 0x60..0x6B
-    u8 m_pad6C[0x55];                // 0x6C..0xC0
+    u8 m_pad6C[0x48];                // 0x6C..0xB3
+    u8 m_nState;                     // 0xB4
+    u8 m_padB5[0x0C];                // 0xB5..0xC0
     u8 m_nFlagC1;                    // 0xC1
     u8 m_padC2[0x06];                // 0xC2..0xC7
     union {

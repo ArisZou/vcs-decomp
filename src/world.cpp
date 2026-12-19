@@ -7,6 +7,8 @@
 #include "CPed.h"
 #include "CCutsceneMgr.h"
 #include "CPlayerInfo.h"
+#include "CModelInfo.h"
+#include "CSpecialCarEntity.h"
 
 extern "C" {
     extern u8 D_004CD2D0;
@@ -18,6 +20,7 @@ extern "C" {
     extern u8 D_004CD2D4;
     extern u8 D_004CD2D5;
     extern u32 D_004CD184;
+    extern u8 func_00474108[];
     extern u32 D_004CD2D8;
     extern u8 D_004CD2DC;
 
@@ -56,14 +59,14 @@ extern "C" {
 
     void FUN_001943b8(void);
     CSector* FUN_00472698(s32 x, s32 y);
-    void FUN_003931d0(void* colLine, const CVector* pos1, const CVector* pos2);
-    s32 FUN_00192360(CSector* sector, void* colLine, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
-    s32 FUN_001925c8(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, void* poly, s32 ignore);
-    s32 FUN_002b8508(void* colLine, CEntity* entity, void* colModel, void* colPoint, f32* minDist, s32 a5, s32 seeThrough, void* poly);
-    void FUN_001929a8(f32 radius, s32 a1, CPtrListDoubleLink* list, const CVector* pos, void* a4, void* a5, void* a6, void* a7);
+    void FUN_003931d0(CColLine* colLine, const CVector* pos1, const CVector* pos2);
+    s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_00192360");
+    s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001925c8");
+    s32 FUN_002b8508(CColLine* colLine, CEntity* entity, CColModel* colModel, CColPoint* colPoint, f32* minDist, s32 a5, s32 seeThrough, CStoredCollPoly* poly);
+    void FUN_001929a8(f32 radius, f32 force, CPtrListDoubleLink* list, const CVector* pos, CEntity* reason, s32 bArg5, s32 bArg6, u32 crimeType);
 
-    s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore);
-    void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, void* a5, void* a6);
+    s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, CStoredCollPoly* poly, s32 ignore) __asm__("FUN_001921a0");
+    void CWorld_TriggerExplosion(f32 radius, f32 power, const CVector* pos, CEntity* creator, s32 bProcessRemote, s32 unk, s32 soundType) __asm__("FUN_00192760");
 
     extern s32 D_00486470;
     extern CEntity* D_004E5AB0[];
@@ -185,9 +188,9 @@ extern "C" {
     extern u8* D_00481960;
 
     s32 FUN_00125f78(void*);
-    s32 FUN_00191c00(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignore, s32 a7);
+    s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignoreSomeObjects, s32 ignoreShootThrough) __asm__("FUN_00191c00");
 
-    s32 FUN_001918e8(CSector* sector, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 a12, s32 repeat);
+    s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignoreSomeObjects, s32 ignoreShootThrough, s32 ignoreCameraObjects) __asm__("FUN_001918e8");
     void FUN_00193248(CEntity* entity);
 
     extern u8 D_004CD2D2;
@@ -211,11 +214,11 @@ extern "C" {
     extern u8 D_004E48D0;
     extern u8 D_004E52B0[];
 
-    void* FUN_00328fe8(u32, void*);
+    CColModel* FUN_00328fe8(CBaseModelInfo*, void*);
     s32 FUN_003f3300(void);
-    void* FUN_0038e9f8(void*, void*, void*);
-    s32 FUN_002b7e88(void*, CEntity*, void*, void*, f32*, s32, s32);
-    void FUN_00108d58(void*, void*);
+    CSpecialCarAttachmentData* FUN_0038e9f8(CSpecialCarAttachment*, void*, void*);
+    s32 FUN_002b7e88(CColLine*, CEntity*, CColModel*, CColPoint*, f32*, s32, s32);
+    void FUN_00108d58(CColPoint*, const CColPoint*);
     void FUN_002d00b8(CEntity*);
     void FUN_0012f420(CEntity*, void*);
     void FUN_00228e88(s32, void*, s32);
@@ -716,7 +719,7 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
     do {                                                                                     \
         CSector* sector = FUN_00472698((sx), (sy));                                          \
         FUN_003931d0(&colLine, point1, point2);                                              \
-        FUN_001918e8(sector, &colLine, colPoint, &minDist, entity, checkBuildings,            \
+        CWorld_ProcessLineOfSightSector(sector, &colLine, colPoint, &minDist, entity, checkBuildings,            \
                      checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, \
                      ignoreSomeObjects, ignoreShootThrough, ignoreCameraObjects);             \
     } while (0)
@@ -725,7 +728,7 @@ s32 CWorld_ProcessLineOfSight(const CVector* point1, const CVector* point2,
         if (y1 == y2) {
             CSector* sector = FUN_00472698(x2, y1);
             FUN_003931d0(&colLine, point1, point2);
-            return FUN_001918e8(sector, &colLine, colPoint, &minDist, entity, checkBuildings,
+            return CWorld_ProcessLineOfSightSector(sector, &colLine, colPoint, &minDist, entity, checkBuildings,
                                 checkVehicles, checkPeds, checkObjects, checkDummies,
                                 ignoreSeeThrough, ignoreSomeObjects, ignoreShootThrough,
                                 ignoreCameraObjects);
@@ -868,157 +871,170 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001908c0);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_001918e8(CSector* sector, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, s32 ignore, s32 a12, s32 repeat) {
+s32 CWorld_ProcessLineOfSightSector(CSector* sector, CColLine* colLine, CColPoint* colPoint, f32* minDist,
+                                    CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects,
+                                    s32 dummies, s32 seeThrough, s32 ignoreSomeObjects,
+                                    s32 ignoreShootThrough, s32 ignoreCameraObjects) {
     f32 dist = *minDist;
-    u8 b1 = D_004CD180 != 0;
-    u8 b2 = D_004CD2D3 != 0;
+    u8 savedIncludeDeadPeds = D_004CD180 != 0;
+    u8 savedIncludeBikers = D_004CD2D3 != 0;
     D_004CD180 = 0;
     D_004CD2D3 = 0;
-    u8* s = (u8*)sector;
     if (buildings) {
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x00), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x04), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x14), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x18), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_buildings, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_buildingsOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_unk14, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_unk18, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
     }
     if (vehicles) {
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x1C), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x20), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_vehicles, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_vehiclesOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
     }
     if (peds) {
-        if (b1) D_004CD180 = 1;
-        if (b2) D_004CD2D3 = 1;
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x24), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x28), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        if (savedIncludeDeadPeds) D_004CD180 = 1;
+        if (savedIncludeBikers) D_004CD2D3 = 1;
+        CWorld_ProcessLineOfSightSectorList(&sector->m_peds, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_pedsOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
         D_004CD180 = 0;
         D_004CD2D3 = 0;
     }
     if (objects) {
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x0C), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x10), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_objects, colLine, colPoint, &dist, entity, seeThrough, ignoreSomeObjects, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_objectsOverlap, colLine, colPoint, &dist, entity, seeThrough, ignoreSomeObjects, ignoreShootThrough);
     }
-    if (repeat) {
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x08), colLine, colPoint, &dist, entity, seeThrough, ignore, a12);
+    if (ignoreCameraObjects) {
+        CWorld_ProcessLineOfSightSectorList(&sector->m_unk08, colLine, colPoint, &dist, entity, seeThrough, ignoreSomeObjects, ignoreShootThrough);
     }
     if (dummies) {
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x30), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
-        FUN_00191c00((CPtrListDoubleLink*)(s + 0x34), colLine, colPoint, &dist, entity, seeThrough, 0, a12);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_dummies, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
+        CWorld_ProcessLineOfSightSectorList(&sector->m_dummiesOverlap, colLine, colPoint, &dist, entity, seeThrough, 0, ignoreShootThrough);
     }
-    D_004CD180 = b1;
-    D_004CD2D3 = b2;
-    f32 orig = *minDist;
-    if (dist < orig) {
+    D_004CD180 = savedIncludeDeadPeds;
+    D_004CD2D3 = savedIncludeBikers;
+    f32 originalDist = *minDist;
+    if (dist < originalDist) {
         *minDist = dist;
     }
-    return dist < orig;
+    return dist < originalDist;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world", FUN_001918e8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_00191c00(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, s32 ignore, s32 a7) {
-    typedef s32 (*ColCheckFn)(void*, void*);
-    typedef s32 (*TestFn)(CEntity*, void*);
+s32 CWorld_ProcessLineOfSightSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint,
+                                        f32* minDist, CEntity** entity, s32 ignoreSeeThrough,
+                                        s32 ignoreSomeObjects, s32 ignoreShootThrough) {
+    typedef s32 (*TestColModelFn)(CEntity*, CColModel*);
     f32 dist = *minDist;
     CPtrNodeDoubleLink* node = list->m_pNode;
-    u8 tempColModel[0x100];
-    FUN_00288440(tempColModel);
+    CColModel tyreColModel;
+    CColSphere tyreSpheres[6];
+    FUN_00288440(&tyreColModel);
     bool bPedCheck = false;
-    u32 bDeadCheck = 0;
-    s32 bExtraCheck = 0;
+    bool bDeadCheck = false;
+    bool bExtraCheck = false;
     if (D_004CD2D2 != 0) {
         if (node == NULL) {
-            FUN_002884f0(tempColModel, 2);
+            FUN_002884f0(&tyreColModel, 2);
             return dist < *minDist;
         }
-        if (((CEntity*)node->pItem)->m_nFlags1_3 == 2) {
-            tempColModel[0x34] = 6;
-            bExtraCheck = 1;
-            tempColModel[0x35] = 0;
-            *(u16*)(tempColModel + 0x30) = 0;
-            *(u16*)(tempColModel + 0x32) = 0;
-            *(u8**)(tempColModel + 0x38) = tempColModel + 0x60;
+        if (static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 2) {
+            tyreColModel.m_nNumSpheres = 6;
+            bExtraCheck = true;
+            tyreColModel.m_nLevel = 0;
+            tyreColModel.m_nNumBoxes = 0;
+            tyreColModel.m_nNumTriangles = 0;
+            tyreColModel.m_pSpheres = tyreSpheres;
         }
     }
     if (node != NULL) {
-        if (D_004CD180 != 0 && ((CEntity*)node->pItem)->m_nFlags1_3 == 3) {
+        if (D_004CD180 != 0 && static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 3) {
             bPedCheck = true;
         }
         if (D_004CD2D3 != 0) {
-            bDeadCheck = (((CEntity*)node->pItem)->m_nFlags1_3 == 3);
+            bDeadCheck = (static_cast<CEntity*>(node->pItem)->m_nFlags1_3 == 3);
         }
-        f32* line = (f32*)colLine;
         while (node != NULL) {
-            CEntity* ent = (CEntity*)node->pItem;
+            CEntity* ent = static_cast<CEntity*>(node->pItem);
             node = node->pPrev;
-            if ((u16)ent->m_n54 != D_00486468 && ent != (CEntity*)D_004CD184 &&
-                (ent->m_bUsesCollision || bPedCheck || bDeadCheck != 0) &&
-                (!ignore || FUN_00199b00(ent) == 0)) {
-                ent->m_n54 = D_00486468;
+            if ((u16)ent->m_nScanCode != D_00486468 &&
+                ent != reinterpret_cast<CEntity*>(D_004CD184) &&
+                (ent->m_bUsesCollision || bPedCheck || bDeadCheck) &&
+                (!ignoreSomeObjects || FUN_00199b00(ent) == 0)) {
+                ent->m_nScanCode = D_00486468;
                 f32 tmpDist = dist;
-                void* colModel = NULL;
+                CColModel* colModel = NULL;
                 if (ent->m_nFlags1_3 == 3) {
-                    if (ent->m_bUsesCollision || (bPedCheck && *(s32*)((u8*)ent + 0x8C4) == 0x3A)) {
-                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
-                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
-                    } else if (bDeadCheck != 0 && FUN_00219d50(ent) != 0 && *(f32*)((u8*)ent + 0x480) != 0.0f && FUN_003f3300() != 0) {
-                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
-                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                    CPed* ped = static_cast<CPed*>(ent);
+                    if (ent->m_bUsesCollision || (bPedCheck && ped->m_nPedState == 0x3A)) {
+                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
+                    } else if (bDeadCheck != 0 && FUN_00219d50(ent) != 0 &&
+                               ped->m_pMyVehicle != NULL && FUN_003f3300() != 0) {
+                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                     }
                 } else {
                     if (ent->m_nFlags1_3 == 7) {
-                        void* sub = *(void**)((u8*)ent + 0x160);
-                        if (sub == NULL || !(*(ColCheckFn*)(*(u32*)((u8*)sub + 0x84) + 0x0C))(sub, (void*)0x474108)) {
-                            sub = NULL;
+                        CSpecialCarEntity* special = static_cast<CSpecialCarEntity*>(ent);
+                        CSpecialCarAttachment* attachment = special->m_pAttachedEntity;
+                        if (attachment == NULL || !attachment->IsType(func_00474108)) {
+                            attachment = NULL;
                         }
-                        if (sub != NULL) {
+                        if (attachment != NULL) {
                             if (!ent->m_bUsesCollision) {
                                 if (bPedCheck) {
-                                    u32 anim = *(u32*)((u8*)sub + 0x78);
-                                    if (anim == 0) {
-                                        f32 tmp = *(f32*)((u8*)sub + 10);
-                                        u8 buf[4];
-                                        *(void**)((u8*)sub + 0x78) = FUN_0038e9f8(sub, &tmp, buf);
-                                        *(u8*)((u8*)sub + 4) = buf[0];
-                                        anim = *(u32*)((u8*)sub + 0x78);
+                                    CSpecialCarAttachmentData* data =
+                                        static_cast<CSpecialCarAttachmentData*>(attachment->m_pData);
+                                    if (data == NULL) {
+                                        u32 key;
+                                        __builtin_memcpy(&key, attachment->m_aKey0A, sizeof(key));
+                                        u8 result;
+                                        data = FUN_0038e9f8(attachment, &key, &result);
+                                        attachment->m_pData = data;
+                                        attachment->m_nUnk04 = result;
                                     }
-                                    if (*(u8*)(anim + 0xB4) == ':') {
-                                        u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
-                                        colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                                    if (data->m_nState == 0x3A) {
+                                        colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                                     }
                                 }
                             } else {
-                                u32 mi = (ent->m_nModelIndex < D_004CD10C) ? D_00486518[ent->m_nModelIndex] : 0;
-                                colModel = FUN_00328fe8(mi, *(void**)((u8*)ent + 0x50));
+                                colModel = FUN_00328fe8(CModelInfo::GetModelInfo(ent->m_nModelIndex), ent->m_pRwObject);
                             }
                             goto check_col;
                         }
                     }
                     if (ent->m_bUsesCollision) {
-                        colModel = *(void**)(D_00486518[ent->m_nModelIndex] + 0x14);
+                        colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
                     }
                 }
 check_col:
-                if (colModel != NULL && FUN_002b7e88(colLine, ent, colModel, colPoint, &dist, seeThrough, a7)) {
+                if (colModel != NULL &&
+                    FUN_002b7e88(colLine, ent, colModel, colPoint, &dist, ignoreSeeThrough, ignoreShootThrough)) {
                     *entity = ent;
                 }
-                if (bExtraCheck && (*(TestFn*)(*(u32*)ent->m_vtable + 0xAC))(ent, tempColModel)) {
-                    u8 tmpPt[0x40];
-                    if (FUN_002b7e88(colLine, ent, tempColModel, tmpPt, &tmpDist, 0, a7)) {
+                if (bExtraCheck &&
+                    (*(TestColModelFn*)(*(u32*)ent->m_vtable + 0xAC))(ent, &tyreColModel)) {
+                    CColPoint tmpPoint;
+                    if (FUN_002b7e88(colLine, ent, &tyreColModel, &tmpPoint, &tmpDist, 0, ignoreShootThrough)) {
                         if (dist <= tmpDist) {
-                            f32* cp = (f32*)colPoint;
-                            f32 dx = cp[0] - ent->m_matrix.pos.x;
-                            f32 dy = cp[1] - ent->m_matrix.pos.y;
-                            f32 dz = cp[2] - ent->m_matrix.pos.z;
-                            f32 dotLine = (line[4] - line[0]) * ent->m_matrix.right.x + (line[5] - line[1]) * ent->m_matrix.right.y + (line[6] - line[2]) * ent->m_matrix.right.z;
-                            f32 dotPt = dx * ent->m_matrix.right.x + dy * ent->m_matrix.right.y + dz * ent->m_matrix.right.z;
-                            if ((dotLine >= -0.85f || dotPt <= 0.0f) && (dotLine <= 0.85f || dotPt >= 0.0f)) {
+                            f32 dx = colPoint->m_vecPosition.x - ent->m_matrix.pos.x;
+                            f32 dy = colPoint->m_vecPosition.y - ent->m_matrix.pos.y;
+                            f32 dz = colPoint->m_vecPosition.z - ent->m_matrix.pos.z;
+                            f32 dotLine =
+                                (colLine->m_vecEnd.x - colLine->m_vecStart.x) * ent->m_matrix.right.x +
+                                (colLine->m_vecEnd.y - colLine->m_vecStart.y) * ent->m_matrix.right.y +
+                                (colLine->m_vecEnd.z - colLine->m_vecStart.z) * ent->m_matrix.right.z;
+                            f32 dotPoint =
+                                dx * ent->m_matrix.right.x +
+                                dy * ent->m_matrix.right.y +
+                                dz * ent->m_matrix.right.z;
+                            if ((dotLine >= -0.85f || dotPoint <= 0.0f) &&
+                                (dotLine <= 0.85f || dotPoint >= 0.0f)) {
                                 continue;
                             }
                         }
                         dist = tmpDist;
-                        FUN_00108d58(colPoint, tmpPt);
+                        FUN_00108d58(colPoint, &tmpPoint);
                         *entity = ent;
                     }
                 }
@@ -1029,7 +1045,7 @@ check_col:
     if (hit) {
         *minDist = dist;
     }
-    FUN_002884f0(tempColModel, 2);
+    FUN_002884f0(&tyreColModel, 2);
     return hit;
 }
 #else
@@ -1037,7 +1053,9 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00191c00);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
-s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly) {
+s32 CWorld_ProcessVerticalLine(f32 z, const CVector* pos, CColPoint* colPoint, CEntity** entity,
+                               s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies,
+                               s32 seeThrough, CStoredCollPoly* poly, s32 ignore) {
     if (D_00486468 < 0xFFFF) {
         D_00486468++;
     } else {
@@ -1059,9 +1077,10 @@ s32 FUN_001921a0(f32 z, const CVector* pos, void* colPoint, CEntity** entity, s3
     pos2.x = pos->x;
     pos2.y = pos->y;
     pos2.z = z;
-    u8 colLine[0x20];
-    FUN_003931d0(colLine, pos, &pos2);
-    return FUN_001921a0(z, pos, colPoint, entity, buildings, vehicles, peds, objects, dummies, seeThrough, poly, 0);
+    CColLine colLine;
+    FUN_003931d0(&colLine, pos, &pos2);
+    return CWorld_ProcessVerticalLineSector(sector, &colLine, colPoint, entity, buildings, vehicles,
+                                            peds, objects, dummies, seeThrough, poly, ignore);
 }
 #endif
 #ifdef NON_MATCHING
@@ -1073,30 +1092,32 @@ INCLUDE_ASM("asm/nonmatchings/world", func_00192358);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-s32 FUN_00192360(CSector* sector, void* colLine, void* colPoint, CEntity** entity, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 seeThrough, void* poly, s32 ignore) {
+s32 CWorld_ProcessVerticalLineSector(CSector* sector, CColLine* colLine, CColPoint* colPoint,
+                                     CEntity** entity, s32 buildings, s32 vehicles, s32 peds,
+                                     s32 objects, s32 dummies, s32 seeThrough,
+                                     CStoredCollPoly* poly, s32 ignore) {
     f32 minDist = 1.0f;
-    u8* s = (u8*)sector;
     if (buildings) {
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x00), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x04), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x14), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x18), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_buildings, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_buildingsOverlap, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_unk14, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_unk18, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
     }
     if (vehicles) {
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x1C), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x20), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_vehicles, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_vehiclesOverlap, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
     }
     if (peds) {
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x24), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x28), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_peds, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_pedsOverlap, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
     }
     if (objects) {
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x0C), colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x10), colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_objects, colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_objectsOverlap, colLine, colPoint, &minDist, entity, seeThrough, poly, ignore);
     }
     if (dummies) {
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x30), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
-        FUN_001925c8((CPtrListDoubleLink*)(s + 0x34), colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_dummies, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
+        CWorld_ProcessVerticalLineSectorList(&sector->m_dummiesOverlap, colLine, colPoint, &minDist, entity, seeThrough, poly, 0);
     }
     return minDist < 1.0f;
 }
@@ -1106,17 +1127,23 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00192360);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-s32 FUN_001925c8(CPtrListDoubleLink* list, void* colLine, void* colPoint, f32* minDist, CEntity** entity, s32 seeThrough, void* poly, s32 ignore) {
+s32 CWorld_ProcessVerticalLineSectorList(CPtrListDoubleLink* list, CColLine* colLine, CColPoint* colPoint,
+                                         f32* minDist, CEntity** entity, s32 seeThrough,
+                                         CStoredCollPoly* poly, s32 ignore) {
     f32 dist = *minDist;
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
         if (ent != NULL) {
-            if (ent->m_nFlags1_3 != 4 || !(*(u64*)((u8*)ent + 0x1E0) & 0x2000000ULL) || !ignore || ent->m_matrix.at.z >= 0.66f) {
-                if ((u16)ent->m_n54 != D_00486468 && ent->m_bUsesCollision) {
-                    ent->m_n54 = D_00486468;
-                    if (FUN_002b8508(colLine, ent, *(void**)(D_00486518[ent->m_nModelIndex] + 0x14), colPoint, &dist, 0, seeThrough, poly)) {
+            if (ent->m_nFlags1_3 != 4 ||
+                !static_cast<CObject*>(ent)->m_bCollisionStreetLight ||
+                !ignore ||
+                ent->m_matrix.at.z >= 0.66f) {
+                if ((u16)ent->m_nScanCode != D_00486468 && ent->m_bUsesCollision) {
+                    ent->m_nScanCode = D_00486468;
+                    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+                    if (FUN_002b8508(colLine, ent, colModel, colPoint, &dist, 0, seeThrough, poly)) {
                         *entity = ent;
                     }
                 }
@@ -1135,7 +1162,8 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001925c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
-void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, void* a5, void* a6) {
+void CWorld_TriggerExplosion(f32 radius, f32 power, const CVector* pos, CEntity* creator,
+                             s32 bProcessRemote, s32 unk, s32 soundType) {
     s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
     s32 maxY = (s32)((pos->y + radius) * 0.0125f + 25.0f);
     s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
@@ -1154,10 +1182,10 @@ void FUN_00192760(f32 radius, s32 a1, const CVector* pos, void* a3, void* a4, vo
     if (maxX > 49) maxX = 49;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            u8* sector = (u8*)FUN_00472698(x, y);
-            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x1C), pos, a3, a4, a5, a6);
-            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x24), pos, a3, a4, a5, a6);
-            FUN_001929a8(radius, a1, (CPtrListDoubleLink*)(sector + 0x0C), pos, a3, a4, a5, a6);
+            CSector* sector = FUN_00472698(x, y);
+            FUN_001929a8(radius, power, &sector->m_vehicles, pos, creator, bProcessRemote, unk, soundType);
+            FUN_001929a8(radius, power, &sector->m_peds, pos, creator, bProcessRemote, unk, soundType);
+            FUN_001929a8(radius, power, &sector->m_objects, pos, creator, bProcessRemote, unk, soundType);
         }
     }
 }
@@ -2293,7 +2321,7 @@ f32 FUN_00196778(f32 x, f32 y) {
     pos.z = 1000.0f;
     CColPoint colPoint;
     CEntity* entity;
-    if (FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
+    if (CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
         return colPoint.m_vecPosition.z;
     }
     return 20.0f;
@@ -2306,7 +2334,7 @@ f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound) {
     pos.z = z;
     CColPoint colPoint;
     CEntity* entity;
-    if (!FUN_001921a0(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+    if (!CWorld_ProcessVerticalLine(-1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 0, 0, NULL, 0)) {
         if (outFound != NULL) {
             *outFound = 0;
         }
@@ -2325,7 +2353,7 @@ f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound) {
     pos.z = z;
     CColPoint colPoint;
     CEntity* entity;
-    if (!FUN_001921a0(1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
+    if (!CWorld_ProcessVerticalLine(1000.0f, &pos, &colPoint, &entity, 1, 0, 0, 0, 1, 0, NULL, 0)) {
         if (outFound != NULL) {
             *outFound = 0;
         }
@@ -3077,14 +3105,14 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
                 checkPos.z = level;
                 u8 colPoint[0x40];
                 CEntity* ent = NULL;
-                if (!FUN_001921a0((p1->z < p2->z) ? p2->z : p1->z, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+                if (!CWorld_ProcessVerticalLine((p1->z < p2->z) ? p2->z : p1->z, &checkPos, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                     return 0;
                 }
             }
         }
         CEntity* ent = NULL;
         u8 colPoint[0x40];
-        if (!FUN_001921a0(p1->z - 5.0f, p1, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+        if (!CWorld_ProcessVerticalLine(p1->z - 5.0f, p1, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
             return 0;
         }
         f32 height = *(f32*)(colPoint + 0x08) + 0.5f;
@@ -3094,7 +3122,7 @@ s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxStep
             checkPos.x = p1->x + diff.x * s;
             checkPos.y = p1->y + diff.y * s;
             checkPos.z = height;
-            if (!FUN_001921a0(height - 2.0f, &checkPos, colPoint, &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
+            if (!CWorld_ProcessVerticalLine(height - 2.0f, &checkPos, reinterpret_cast<CColPoint*>(colPoint), &ent, 1, 0, 0, 0, 0, 0, NULL, 0)) {
                 return 0;
             }
             if (AbsF(*(f32*)(colPoint + 0x08) - height) > 1.0f) {
