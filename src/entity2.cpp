@@ -1,9 +1,36 @@
 #include "CEntity.h"
+#include "CObject.h"
+#include "CModelInfo.h"
+#include "CCollision.h"
+#include "CCamera.h"
+#include "CTimeCycle.h"
+#include "CCoronas.h"
+#include "CPointLights.h"
 #include "CPtrList.h"
 #include "CRect.h"
 
+struct CEntityModelIndices {
+    u8 pad00[0x02];                 // 0x00..0x01
+    u16 m_nLightEffectModels[8];    // 0x02..0x11
+    u8 pad12[0x04];                 // 0x12..0x15
+    u16 m_nSpecialModels[4];        // 0x16..0x1D
+    u8 pad1E[0x30];                 // 0x1E..0x4D
+    u16 m_nCollectable1;            // 0x4E
+    u16 m_nMoney;                   // 0x50
+    u16 m_nMineModel0;              // 0x52
+    u8 pad54[0x2E];                 // 0x54..0x81
+    u16 m_nMineModel1;              // 0x82
+    u16 m_nMineModel2;              // 0x84
+    u8 pad86[0x4C];                 // 0x86..0xD1
+    u16 m_nSpecialModels2[8];       // 0xD2..0xE1
+    u8 padE2[0x12];                 // 0xE2..0xF3
+    u16 m_nBeachball;               // 0xF4
+    u8 padF6[0x3A];                 // 0xF6..0x12F
+    u16 m_nGrenadeLikeModel;        // 0x130
+};
+
 extern "C" {
-    extern u8* D_0048A040;
+    extern CEntityModelIndices* D_0048A040;
     extern u8** D_00486518;
     void FUN_001b4688(u8* frame);
     int FUN_0019b320(RwObject* obj);
@@ -12,18 +39,13 @@ extern "C" {
     int FUN_003c4318_ret(CEntity* e) __asm__("FUN_003c4318");
     int FUN_003c34d0(CEntity* e);
     extern u8* D_0048F820;
-    extern s32 D_004CD10C;
-    extern u8 D_006F44D0[];
+    extern void* D_0048917C;
+    extern void* D_0048916C;
+    extern void* D_00487758[];
     void FUN_003c3208(CEntity* e);
     void FUN_002bf1a8(CRect* r);
-    void FUN_00175280(CVectorPad* out, CVectorPad* in, int count, CEntity* e);
-    void FUN_003816f8(float r, void* a, void* pos, void* b);
+    void FUN_00175280(CVectorPad* out, const CVectorPad* in, s32 count, const CMatrix* mat);
     void FUN_00472cf8(void);
-    extern float D_004819EC;
-    extern s32 D_0048917C;
-    extern s32 D_0048916C;
-    extern s32 D_00487758;
-    extern u8* D_00486838;
     void FUN_0027e430(CEntity* e);
     void FUN_003c4b30(CEntity* e);
     void FUN_001e0b38(CEntity* e);
@@ -32,10 +54,10 @@ extern "C" {
     void FUN_003c4f58(CEntity* e);
     void FUN_00313480(CEntity* e);
     u32 FUN_00408058(void);
-    void FUN_0038a000(float, float, float, float, float, float, float, int, int, void*, int, int, int, int, int, int, int);
-    void FUN_0040e1d0(float, float, float, float, int, void*, void*, int, int);
-    void FUN_0027dd80(float, float, float, float, int, int, int, int, int, void*, int, int, int, int, int, int, int);
-    void FUN_00169e48(CEntity* e, int, int, int, int, void*, void*);
+    void FUN_0038a000(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist,
+                      u8 type, void* texture, CVectorPad* pos, s16 intensity, u8 red, u8 green, u8 blue,
+                      u64 drawOnWater, s32 drawOnBuildings, u8 pad37);
+    void FUN_00169e48(u32 id, u8 r, u8 g, u8 b, u8 a, CVectorPad* p1, CVectorPad* p2);
     void FUN_0039ec18(void);
     void FUN_002c0270(void);
 }
@@ -47,67 +69,81 @@ static inline float Sqrt2(float x) {
 }
 
 static inline u64 EntFlags(CEntity* e) {
-    return *(u64*)((u8*)e + 0x48);
+    return e->m_nFlags;
+}
+
+static inline CColModel* GetEntityColModel(CEntity* e) {
+    CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[e->m_nModelIndex];
+    return mi != NULL ? mi->GetColModel() : NULL;
+}
+
+static inline f32 GetEntityBoundRadius(CEntity* e) {
+    return GetEntityColModel(e)->m_boundSphere.m_fRadius;
 }
 
 // CEntity::GetBoundCentre (inline helper; returns centre in world space)
 static inline CVectorPad BoundCentreV(CEntity* e) {
-    float* c = *(float**)(D_00486518[e->m_nModelIndex] + 0x14);
-    CVectorPad ctr;
-    ctr.x = c[0]; ctr.y = c[1]; ctr.z = c[2]; ctr.pad = c[3];
-    float* m = (float*)e;
+    CColModel* col = GetEntityColModel(e);
+    const CVector& center = col->m_boundSphere.m_vecCenter;
+    const CMatrix& m = e->m_matrix;
     CVectorPad v;
-    v.x = m[0] * ctr.x + m[4] * ctr.y + m[8] * ctr.z + m[12];
-    v.y = m[1] * ctr.x + m[5] * ctr.y + m[9] * ctr.z + m[13];
-    v.z = m[2] * ctr.x + m[6] * ctr.y + m[10] * ctr.z + m[14];
-    v.pad = ctr.pad;
+    v.x = m.right.x * center.x + m.up.x * center.y + m.at.x * center.z + m.pos.x;
+    v.y = m.right.y * center.x + m.up.y * center.y + m.at.y * center.z + m.pos.y;
+    v.z = m.right.z * center.x + m.up.z * center.y + m.at.z * center.z + m.pos.z;
+    v.pad = col->m_boundSphere.m_fRadius;
     return v;
 }
 
-extern "C" {
+static inline bool IsGlassModel(const CBaseModelInfo* mi) {
+    if (mi == NULL) {
+        return false;
+    }
+    if (mi->m_type != MITYPE_SIMPLE && mi->m_type != MITYPE_MLO) {
+        return false;
+    }
+    return static_cast<const CSimpleModelInfo*>(mi)->IsGlass();
+}
+
+static inline void RectContainPoint(CRect& r, const CVectorPad& v) {
+    if (v.x < r.left) r.left = v.x;
+    if (r.right < v.x) r.right = v.x;
+    if (v.y < r.bottom) r.bottom = v.y;
+    if (r.top < v.y) r.top = v.y;
+}
 
 #ifdef NON_MATCHING
 // CEntity::GetBoundRect
-CRect* FUN_003c2ed0(CRect* out, CEntity* e) {
-    CRect r;
-    FUN_002bf1a8(&r);
-    s32 idx = e->m_nModelIndex;
-    u8* mi = (idx < D_004CD10C) ? D_00486518[idx] : NULL;
-    if (*(u8**)(mi + 0x14) != NULL) {
-        u8** pp = &D_00486518[e->m_nModelIndex];
-        CVectorPad bmin = *(CVectorPad*)(*(u8**)(*pp + 0x14) + 0x10);
-        CVectorPad bmax = *(CVectorPad*)(*(u8**)(*pp + 0x14) + 0x20);
-        CVectorPad v = bmin;
-        FUN_00175280(&v, &v, 1, e);
-        if (v.x < r.left) r.left = v.x;
-        if (r.right < v.x) r.right = v.x;
-        if (v.y < r.bottom) r.bottom = v.y;
-        if (r.top < v.y) r.top = v.y;
-        v.x = bmax.x; v.y = bmax.y; v.z = bmax.z; v.pad = bmax.pad;
-        FUN_00175280(&v, &v, 1, e);
-        if (v.x < r.left) r.left = v.x;
-        if (r.right < v.x) r.right = v.x;
-        if (v.y < r.bottom) r.bottom = v.y;
-        if (r.top < v.y) r.top = v.y;
-        v.x = bmax.x; v.y = bmin.y; v.z = bmin.z; v.pad = bmin.pad;
-        FUN_00175280(&v, &v, 1, e);
-        if (v.x < r.left) r.left = v.x;
-        if (r.right < v.x) r.right = v.x;
-        if (v.y < r.bottom) r.bottom = v.y;
-        if (r.top < v.y) r.top = v.y;
-        v.x = bmin.x; v.y = bmax.y; v.z = bmax.z; v.pad = bmax.pad;
-        FUN_00175280(&v, &v, 1, e);
-        if (v.x < r.left) r.left = v.x;
-        if (r.right < v.x) r.right = v.x;
-        if (v.y < r.bottom) r.bottom = v.y;
-        if (r.top < v.y) r.top = v.y;
+CRect CEntity::GetBoundRect() {
+    CRect rect;
+    FUN_002bf1a8(&rect);
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
+    CColModel* col = modelInfo != NULL ? modelInfo->GetColModel() : NULL;
+    if (col != NULL) {
+        CVectorPad v = col->m_boundBox.m_vecMin;
+        FUN_00175280(&v, &v, 1, &m_matrix);
+        RectContainPoint(rect, v);
+
+        v = col->m_boundBox.m_vecMax;
+        FUN_00175280(&v, &v, 1, &m_matrix);
+        RectContainPoint(rect, v);
+
+        v = col->m_boundBox.m_vecMin;
+        v.x = col->m_boundBox.m_vecMax.x;
+        FUN_00175280(&v, &v, 1, &m_matrix);
+        RectContainPoint(rect, v);
+
+        v = col->m_boundBox.m_vecMax;
+        v.x = col->m_boundBox.m_vecMin.x;
+        FUN_00175280(&v, &v, 1, &m_matrix);
+        RectContainPoint(rect, v);
     }
-    *out = r;
-    return out;
+    return rect;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c2ed0);
 #endif
+
+extern "C" {
 
 // Logic-verified helper: CEntity::UpdateRwFrame
 void FUN_003c3208(CEntity* self) {
@@ -128,45 +164,60 @@ void FUN_003c3250(CEntity* self) {
     }
 }
 
+} // extern "C"
+
 static inline bool EntIsPedType(CEntity* e) {
     return (EntFlags(e) & 0xE) == 8;
 }
 
-static inline bool EntInSpecialTable(u16* t, u32 id) {
-    return id == t[0x16 / 2] || id == t[0x18 / 2] || id == t[0x1A / 2] || id == t[0x1C / 2] ||
-           id == t[0xD2 / 2] || id == t[0xD4 / 2] || id == t[0xD6 / 2] || id == t[0xD8 / 2] ||
-           id == t[0xDA / 2] || id == t[0xDC / 2] || id == t[0xDE / 2] || id == t[0xE0 / 2];
+static inline bool EntInSpecialTable(const CEntityModelIndices* ids, u32 id) {
+    for (s32 i = 0; i < 4; i++) {
+        if (id == ids->m_nSpecialModels[i]) {
+            return true;
+        }
+    }
+    for (s32 i = 0; i < 8; i++) {
+        if (id == ids->m_nSpecialModels2[i]) {
+            return true;
+        }
+    }
+    return false;
 }
 
 #ifdef NON_MATCHING
-int FUN_003c3290(CEntity* self) {
-    u16* t = (u16*)D_0048A040;
-    bool special = EntInSpecialTable(t, self->m_nModelIndex);
-    if (!special) {
-        s64 id = self->m_nModelIndex;
-        if (id != t[0x4E / 2] && id != t[0x50 / 2] && id != t[0x52 / 2] && id != t[0x82 / 2] &&
-            id != t[0x84 / 2] && id != 0x159 && id != 0x156 && id != 0x158 && id != t[0x130 / 2] &&
-            id != t[0xF4 / 2]) {
-            u8* mi = (id < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
-            bool b = false;
-            if ((mi[0x10] == 1 || mi[0x10] == 3) &&
-                ((*(u16*)(mi + 0x3A) & 0x2000) != 0 || (*(u16*)(mi + 0x3A) & 0x4000) != 0)) {
-                b = true;
-            }
-            if (!b && (!EntIsPedType(self) || ((((s64)(*(s64*)((u8*)self + 0x1E0) << 16)) >> 32) & 1) == 0)) {
-                u32 id2 = self->m_nModelIndex;
-                if (id2 != t[2 / 2] && id2 != t[4 / 2] && id2 != t[6 / 2] && id2 != t[8 / 2] &&
-                    id2 != t[10 / 2] && id2 != t[0xC / 2] && id2 != t[0xE / 2] && id2 != t[0x10 / 2]) {
-                    return 0;
-                }
+// CEntity::HasPreRenderEffects
+bool CEntity::HasPreRenderEffects() {
+    CEntityModelIndices* ids = D_0048A040;
+    u32 model = (u32)(s32)m_nModelIndex;
+    if (EntInSpecialTable(ids, model)) {
+        return true;
+    }
+    if (model == ids->m_nCollectable1 || model == ids->m_nMoney ||
+        model == ids->m_nMineModel0 || model == ids->m_nMineModel1 ||
+        model == ids->m_nMineModel2 || model == 0x159 || model == 0x156 ||
+        model == 0x158 || model == ids->m_nGrenadeLikeModel ||
+        model == ids->m_nBeachball) {
+        return true;
+    }
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (IsGlassModel(modelInfo)) {
+        return true;
+    }
+    if (!IsObject() || !static_cast<CObject*>(this)->m_bIsPickup) {
+        for (s32 i = 0; i < 8; i++) {
+            if (model == ids->m_nLightEffectModels[i]) {
+                return true;
             }
         }
+        return false;
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c3290);
 #endif
+
+extern "C" {
 
 // CEntity::IsSpecialModel-style check (building/entity model-id table lookup)
 int FUN_003c34d0(CEntity* self) {
@@ -183,151 +234,165 @@ int FUN_003c34d0(CEntity* self) {
     return 0;
 }
 
+} // extern "C"
+
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-// CEntity::PreRender (logic-verified from asm: effects/particles per entity type)
-void FUN_003c35a8(CEntity* e) {
-    u16* t = (u16*)D_0048A040;
-    u64 f;
-    u32 type;
-    s64 id;
-    u8* mi;
+// CEntity::PreRender
+void CEntity::PreRender() {
+    if (m_bFlag52) {
+        return;
+    }
+
+    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
+    if (modelInfo != NULL && modelInfo->GetNum2dEffects() != 0) {
+        FUN_0027e430(this);
+    }
+
+    if (!m_bFlag46) {
+        return;
+    }
+
+    u32 type = m_nFlags1_3;
     CVectorPad v1, v2, pos;
-    float* dd = (float*)D_006F44D0;
-    if (((EntFlags(e) >> 52) & 1) != 0) {
-        return;
-    }
-    {
-        s32 idx = e->m_nModelIndex;
-        mi = (idx < D_004CD10C) ? D_00486518[idx] : NULL;
-    }
-    if (mi[0x11] != 0) {
-        FUN_0027e430(e);
-    }
-    f = EntFlags(e);
-    if ((f & 0x400000000000ULL) == 0) {
-        return;
-    }
-    type = (u32)((((s64)(f << 31)) >> 32) & 7);
+
     if (type != 4) {
         if (type < 5) {
             if (type != 1) {
                 return;
             }
-            if ((f & 0x800000000000ULL) == 0) {
+            if (!m_bFlag47) {
                 return;
             }
-            {
-                float dx = dd[12] - e->m_matrix.pos.x;
-                float dy = dd[13] - e->m_matrix.pos.y;
-                float dist = Sqrt2(dx * dx + dy * dy);
-                D_004819EC = (dist < D_004819EC) ? dist : D_004819EC;
+            f32 dx = TheCamera.GetPosition().x - m_matrix.pos.x;
+            f32 dy = TheCamera.GetPosition().y - m_matrix.pos.y;
+            f32 dist = Sqrt2(dx * dx + dy * dy);
+            if (dist < CObject::fDistToNearestTree) {
+                CObject::fDistToNearestTree = dist;
             }
-            FUN_003c4b30(e);
+            FUN_003c4b30(this);
             return;
         }
         if (type != 6) {
             return;
         }
-        goto L_tail;
+        goto traffic_lights;
     }
-    id = e->m_nModelIndex;
-    if (id == t[0x4E / 2]) {
-        FUN_001e0b38(e);
-        goto L_matrix;
-    }
-    if (id == t[0x50 / 2]) {
-        FUN_001e0e08(e);
-        goto L_matrix;
-    }
-    if (id == t[0x52 / 2] || id == t[0x82 / 2] || id == t[0x84 / 2]) {
-        if (((((s64)(*(s64*)((u8*)e + 0x1E0) << 16)) >> 32) & 1) == 0) {
-            goto L_tail;
-        }
-        goto L_matrix;
-    }
-    if (id == 0x159) {
-        pos = e->m_matrix.pos;
-        {
-            u32 r = FUN_00408058();
-            float k = (float)(s32)(r & 0xF) * 0.0625f;
-            FUN_0038a000(8.0f, 0.0f, 0.0f, -8.0f, 20.0f, 1.0f, 0.0f, 2, D_0048917C, &pos, 0xFF,
-                         (int)(k * 200.0f) & 0xFF, (int)(k * 160.0f) & 0xFF, (int)(k * 120.0f) & 0xFF, 0, 0, 0);
-            v1 = pos;
-            v2.x = 0.0f; v2.y = 0.0f; v2.z = 0.0f;
-            FUN_0040e1d0(8.0f, k, k * 0.8f, k * 0.6f, 0, &v1, &v2, 0, 1);
-            FUN_0027dd80(k * 6.0f, 80.0f, 0.0f, 1.5f, (int)e, (int)(k * 255.0f) & 0xFF,
-                         (int)(k * 220.0f) & 0xFF, (int)(k * 190.0f) & 0xFF, 0xFF, &pos, D_00487758, 0, 1, 0,
-                         0, 0, 0);
-        }
-        goto L_tail;
-    }
+
     {
-        u8* mi2 = (id < D_004CD10C) ? D_00486518[e->m_nModelIndex] : NULL;
-        bool b = false;
-        if ((mi2[0x10] == 1 || mi2[0x10] == 3) &&
-            ((*(u16*)(mi2 + 0x3A) & 0x2000) != 0 || (*(u16*)(mi2 + 0x3A) & 0x4000) != 0)) {
-            b = true;
+        CEntityModelIndices* ids = D_0048A040;
+        s32 model = m_nModelIndex;
+        if (model == ids->m_nCollectable1) {
+            FUN_001e0b38(this);
+            goto update_matrix;
         }
-        if (b) {
-            FUN_003c4f58(e);
-            goto L_tail;
+        if (model == ids->m_nMoney) {
+            FUN_001e0e08(this);
+            goto update_matrix;
+        }
+        if (model == ids->m_nMineModel0 || model == ids->m_nMineModel1 ||
+            model == ids->m_nMineModel2) {
+            if (!static_cast<CObject*>(this)->m_bIsPickup) {
+                goto traffic_lights;
+            }
+            goto update_matrix;
+        }
+        if (model == 0x159) {
+            pos = m_matrix.pos;
+            u32 rnd = FUN_00408058();
+            f32 flicker = (f32)(s32)(rnd & 0xF) * 0.0625f;
+            FUN_0038a000(8.0f, 0.0f, 0.0f, -8.0f, 20.0f, 1.0f, 0.0f, 2,
+                         D_0048917C, &pos, 0xFF,
+                         (u8)((s32)(flicker * 200.0f) & 0xFF),
+                         (u8)((s32)(flicker * 160.0f) & 0xFF),
+                         (u8)((s32)(flicker * 120.0f) & 0xFF),
+                         0, 0, 0);
+            v1 = pos;
+            v2 = CVectorPad(0.0f, 0.0f, 0.0f);
+            CPointLights::AddLight(CPointLights::LIGHT_POINT, v1, v2, 8.0f,
+                                   flicker, flicker * 0.8f, flicker * 0.6f,
+                                   CPointLights::FOG_NONE, true);
+            CCoronas::RegisterCorona(reinterpret_cast<u32>(this),
+                (u8)((s32)(flicker * 255.0f) & 0xFF),
+                (u8)((s32)(flicker * 220.0f) & 0xFF),
+                (u8)((s32)(flicker * 190.0f) & 0xFF),
+                0xFF, pos, flicker * 6.0f, 80.0f, D_00487758[0],
+                CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+                CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF,
+                0.0f, 0, 1.5f, NULL);
+            goto traffic_lights;
         }
     }
-    if (((((s64)(*(s64*)((u8*)e + 0x1E0) << 16)) >> 32) & 1) == 0) {
-        s32 ca, cb;
-        id = e->m_nModelIndex;
-        if (id == 0x156 || id == t[0x130 / 2]) {
-            ca = 100; cb = 100;
-        } else if (id == 0x158) {
-            ca = 0; cb = 0;
+
+    {
+        CBaseModelInfo* mi = CModelInfo::GetModelInfo(m_nModelIndex);
+        if (IsGlassModel(mi)) {
+            FUN_003c4f58(this);
+            goto traffic_lights;
+        }
+    }
+
+    if (!static_cast<CObject*>(this)->m_bIsPickup) {
+        s32 model = m_nModelIndex;
+        CEntityModelIndices* ids = D_0048A040;
+        s32 ca;
+        s32 cb;
+        if (model == 0x156 || model == ids->m_nGrenadeLikeModel) {
+            ca = 100;
+            cb = 100;
+        } else if (model == 0x158) {
+            ca = 0;
+            cb = 0;
         } else {
-            if (id == t[0xF4 / 2]) {
-                float dx = dd[12] - e->m_matrix.pos.x;
-                float dy = dd[13] - e->m_matrix.pos.y;
-                float dz = dd[14] - e->m_matrix.pos.z;
+            if (model == ids->m_nBeachball) {
+                f32 dx = TheCamera.GetPosition().x - m_matrix.pos.x;
+                f32 dy = TheCamera.GetPosition().y - m_matrix.pos.y;
+                f32 dz = TheCamera.GetPosition().z - m_matrix.pos.z;
                 if (Sqrt2(dx * dx + dy * dy + dz * dz) < 50.0f) {
-                    pos = e->m_matrix.pos;
-                    u8 c = D_00486838[0x3304];
-                    FUN_0038a000(0.4f, 0.0f, 0.0f, 0.4f, 20.0f, 1.0f, 0.0f, 1, D_0048916C, &pos,
-                                 *(s16*)(D_00486838 + 0x3304), c, c, c, 0, 0, 0);
+                    pos = m_matrix.pos;
+                    s16 strength = gTimeCycle->m_nCurrentShadowStrength;
+                    u8 c = (u8)strength;
+                    FUN_0038a000(0.4f, 0.0f, 0.0f, 0.4f, 20.0f, 1.0f, 0.0f,
+                                 1, D_0048916C, &pos, strength, c, c, c, 0, 0, 0);
                 }
             }
-            goto L_tail;
+            goto traffic_lights;
         }
-        v1.x = e->m_matrix.pos.x - dd[0] * 0.07f;
-        v1.y = e->m_matrix.pos.y - dd[1] * 0.07f;
-        v1.z = e->m_matrix.pos.z - dd[2] * 0.07f;
-        v2.x = e->m_matrix.pos.x + dd[0] * 0.07f;
-        v2.y = e->m_matrix.pos.y + dd[1] * 0.07f;
-        v2.z = e->m_matrix.pos.z + dd[2] * 0.07f;
-        FUN_00169e48(e, ca, 100, cb, 0xFF, &v1, &v2);
-        goto L_tail;
+        const CVectorPad& camRight = TheCamera.m_matrix.right;
+        v1.x = m_matrix.pos.x - camRight.x * 0.07f;
+        v1.y = m_matrix.pos.y - camRight.y * 0.07f;
+        v1.z = m_matrix.pos.z - camRight.z * 0.07f;
+        v2.x = m_matrix.pos.x + camRight.x * 0.07f;
+        v2.y = m_matrix.pos.y + camRight.y * 0.07f;
+        v2.z = m_matrix.pos.z + camRight.z * 0.07f;
+        FUN_00169e48(reinterpret_cast<u32>(this), (u8)ca, 100, (u8)cb, 0xFF, &v1, &v2);
+        goto traffic_lights;
     }
-    FUN_001df618(e);
-L_matrix:
-    if (e->m_pMatrix != NULL) {
-        float* src = (float*)e;
-        float* dst = (float*)e->m_pMatrix;
-        dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
-        dst[4] = src[4]; dst[5] = src[5]; dst[6] = src[6];
-        dst[8] = src[8]; dst[9] = src[9]; dst[10] = src[10];
-        dst[12] = src[12]; dst[13] = src[13]; dst[14] = src[14];
-    }
-    FUN_003c3208(e);
-L_tail:
+    FUN_001df618(this);
+
+update_matrix:
+    UpdateRW();
+    FUN_003c3208(this);
+
+traffic_lights:
     {
-        u32 mid = e->m_nModelIndex;
-        if (mid == t[2 / 2] || mid == t[4 / 2] || mid == t[6 / 2]) {
-            FUN_00313480(e);
-        } else if (mid == t[8 / 2]) {
-            FUN_00313480(e);
+        CEntityModelIndices* ids = D_0048A040;
+        s32 model = m_nModelIndex;
+        if (model == ids->m_nLightEffectModels[0] ||
+            model == ids->m_nLightEffectModels[1] ||
+            model == ids->m_nLightEffectModels[2]) {
+            FUN_00313480(this);
+        } else if (model == ids->m_nLightEffectModels[3]) {
+            FUN_00313480(this);
         }
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c35a8);
 #endif
+
+extern "C" {
+
 void FUN_003c3e58(CEntity* self) {
     if (self->m_pRwObject != NULL) {
         u64 f;
@@ -357,33 +422,39 @@ void FUN_003c3e58(CEntity* self) {
         }
     }
 }
+
+} // extern "C"
+
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-bool FUN_003c3f58(CEntity* a, CEntity* b) {
-    CVectorPad pa = BoundCentreV(a);
-    CVectorPad pb = BoundCentreV(b);
-    float dx = pa.x - pb.x;
-    float dy = pa.y - pb.y;
-    float dz = pa.z - pb.z;
-    float r = *(float*)(*(u8**)(D_00486518[a->m_nModelIndex] + 0x14) + 0xC) +
-              *(float*)(*(u8**)(D_00486518[b->m_nModelIndex] + 0x14) + 0xC);
+// CEntity::GetIsTouching(CEntity*)
+bool CEntity::GetIsTouching(CEntity* other) {
+    CVectorPad center = BoundCentreV(this);
+    CVectorPad otherCenter = BoundCentreV(other);
+    f32 dx = center.x - otherCenter.x;
+    f32 dy = center.y - otherCenter.y;
+    f32 dz = center.z - otherCenter.z;
+    f32 r = GetEntityBoundRadius(this) + GetEntityBoundRadius(other);
     return dx * dx + dy * dy + dz * dz < r * r;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c3f58);
 #endif
 #ifdef NON_MATCHING
-bool FUN_003c4170(float radius, CEntity* e, float* p) {
-    CVectorPad c = BoundCentreV(e);
-    float dy = c.y - p[1];
-    float dx = c.x - p[0];
-    float dz = c.z - p[2];
-    radius = radius + *(float*)(*(u8**)(D_00486518[e->m_nModelIndex] + 0x14) + 0xC);
+// CEntity::GetIsTouching(const CVectorPad&, f32)
+bool CEntity::GetIsTouching(const CVectorPad& center, f32 radius) {
+    CVectorPad boundCenter = BoundCentreV(this);
+    f32 dx = boundCenter.x - center.x;
+    f32 dy = boundCenter.y - center.y;
+    f32 dz = boundCenter.z - center.z;
+    radius += GetEntityBoundRadius(this);
     return dx * dx + dy * dy + dz * dz < radius * radius;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c4170);
 #endif
+
+extern "C" {
 
 // CEntity::? (logic-verified against FUN_003c42c0)
 int FUN_003c42c0(CEntity* self) {
@@ -399,20 +470,26 @@ int FUN_003c42c0(CEntity* self) {
     return FUN_003c4318_ret(self);
 }
 
+} // extern "C"
+
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_003c4318(CEntity* e) {
-    CVectorPad pos = BoundCentreV(e);
-    if (FUN_003c34d0(e) != 0 && pos.z < -150.0f) {
+// CEntity::GetIsOnScreen
+bool CEntity::GetIsOnScreen() {
+    CVectorPad pos = BoundCentreV(this);
+    if (FUN_003c34d0(this) != 0 && pos.z < -150.0f) {
         if (pos.x > 0.0f) {
             pos.z = -190.0f;
         }
     }
-    FUN_003816f8(*(float*)(*(u8**)(D_00486518[e->m_nModelIndex] + 0x14) + 0xC), D_006F44D0, &pos, D_006F44D0 + 0xAA0);
+    return TheCamera.IsSphereVisible(GetEntityBoundRadius(this), &pos, &TheCamera.m_cameraMatrix);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/entity2", FUN_003c4318);
 #endif
+
+extern "C" {
+
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/entity2", func_003C44A0);
 

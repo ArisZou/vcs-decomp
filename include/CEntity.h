@@ -4,6 +4,8 @@
 #include "CPlaceable.h"
 #include "CQuaternion.h"
 
+struct CRect;
+
 struct RwObject {
     u8 type;       // 0x00
     u8 subType;    // 0x01
@@ -101,8 +103,13 @@ public:
     void AttachToRwObject(RwObject* rwObj) __asm__("FUN_003c2b88");
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");
+    CRect GetBoundRect() __asm__("FUN_003c2ed0");
     void UpdateRwFrame() __asm__("FUN_003c3208");
     void UpdateRpHAnim() __asm__("FUN_003c3250");
+    bool HasPreRenderEffects() __asm__("FUN_003c3290");
+    void PreRender() __asm__("FUN_003c35a8");
+    bool GetIsTouching(CEntity* other) __asm__("FUN_003c3f58");
+    bool GetIsTouching(const CVectorPad& center, f32 radius) __asm__("FUN_003c4170");
     bool GetIsOnScreen() __asm__("FUN_003c4318");
     f32 GetDistanceFromCentreOfMassToBaseOfModel() __asm__("FUN_003c4b08");
     void Render() __asm__("FUN_003c3e58");

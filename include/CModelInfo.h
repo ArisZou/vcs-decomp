@@ -55,6 +55,7 @@ struct CSimpleModelInfo : CBaseModelInfo {
     CSimpleModelInfo* m_relatedModel; // 0x3C
 
     inline bool IsNoZwrite() const { return (m_flags & 0x400) != 0; }
+    inline bool IsGlass() const { return (m_flags & 0x6000) != 0; }
 };
 
 struct CVehicleModelInfo {
