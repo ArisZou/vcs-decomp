@@ -263,6 +263,7 @@ struct WorldSectorModelPlacement {
 };
 
 struct WorldSectorRowRange;
+struct WorldSectorCellDesc;
 
 struct WorldSectorWorld {
     WorldModelEntry* m_pEntries;    // 0x00
@@ -272,12 +273,12 @@ struct WorldSectorWorld {
     s32 m_nBuildings;               // 0x2B0
     WorldSectorBuilding* m_pBuildings; // 0x2B4
     s32 m_nEvents;                  // 0x2B8
-    u8* m_pEvents;                  // 0x2BC
+    WorldSectorEventEntry* m_pEvents; // 0x2BC
     s32 m_nEventDefs;               // 0x2C0
     WorldSectorEventDef* m_pEventDefs; // 0x2C4
     u8 m_pad2C8[0x2D0 - 0x2C8];     // 0x2C8..0x2CF
     s32 m_nCells;                   // 0x2D0
-    u8* m_pCells;                   // 0x2D4
+    WorldSectorCellDesc* m_pCells;  // 0x2D4
 
     inline WorldSectorRowRange* GetRowRange(s32 row) {
         return reinterpret_cast<WorldSectorRowRange*>(
@@ -453,7 +454,8 @@ extern "C" {
     u32 FUN_002bc1a8(void*);
     CVectorPad FUN_0024a060(u8**);
     void* FUN_0024a430(void);
-    void FUN_0023d740(void*);
+    void WorldSectors_SwapCells(WorldSectors* ws) __asm__("FUN_0023d740");
+    void WorldSectors_UpdateCellOffset(WorldSectors* ws) __asm__("FUN_0023e328");
     f32 FUN_00471e20(u16);
     s32 FUN_002409c8(void*, void*, s32);
     void FUN_002f7908(void);
@@ -1080,7 +1082,7 @@ s32 WorldSectors_BeginCellLoad(void* p, s32 x, s32 y) {
     if ((u32)x < 11 && y >= 0 && y < 13) {
         s32 count = world->m_nCells;
         if (count > 0) {
-            WorldSectorCellDesc* list = reinterpret_cast<WorldSectorCellDesc*>(world->m_pCells);
+            WorldSectorCellDesc* list = world->m_pCells;
             for (s32 i = 0; i < count; i++) {
                 WorldSectorCellDesc* candidate = &list[i];
                 if (candidate->m_x == static_cast<u16>(x) &&
@@ -1211,7 +1213,7 @@ void WorldSectors_UpdateFocus(void* p, CVector4* pos) {
     WorldSectorCell* nextCell = ws->m_pCell1;
     bool sameNext = (u32)nextCell->m_field08 == col && (u32)nextCell->m_field0C == row;
     if (sameNext && nextCell->m_field18 != 0 && FUN_00242078(p, cellX, cellY) != 0) {
-        FUN_0023d740(p);
+        WorldSectors_SwapCells(ws);
     }
 
     WorldSectors_UnloadCell(ws);
@@ -1265,7 +1267,7 @@ void WorldSectors_UpdateFocus(void* p, CVector4* pos) {
             ws->m_pCell1 = swapCell;
             ws->m_pCell2 = other;
         }
-        FUN_0023d740(p);
+        WorldSectors_SwapCells(ws);
     }
 }
 #else
@@ -1471,7 +1473,7 @@ void WorldSectors_Process(void* p) {
     }
 
     if (bestDist < cell0Dist || (ws->m_pCell0->m_field18 == 0 && bestDist < D_004ADB9C)) {
-        FUN_0023d740(p);
+        WorldSectors_SwapCells(ws);
     }
 
     if (thirdDist < bestDist) {
@@ -1806,9 +1808,9 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d600);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only).
-extern "C" void FUN_0023d740(void* p) {
-    WorldSectors* ws = (WorldSectors*)p;
-    FUN_002411c0(p);
+// Promotes the queued sector cell to active, retiring the previous cell.
+void WorldSectors_SwapCells(WorldSectors* ws) {
+    FUN_002411c0(ws);
 
     CVector4 sectorPos;
     FUN_00241f00((f32)ws->m_pCell1->m_field08,
@@ -1820,20 +1822,19 @@ extern "C" void FUN_0023d740(void* p) {
     ws->m_pCell0 = oldCell1;
     FUN_0023c528();
 
-    WorldSectorCell* cell = ws->m_pCell0;
-    s32 cellX = cell->m_field08 / 3;
-    s32 cellY = cell->m_field0C / 3;
+    s32 cellX = ws->m_pCell0->m_field08 / 3;
+    s32 cellY = ws->m_pCell0->m_field0C / 3;
 
-    u8* cellDesc = NULL;
-    u8* world = (u8*)ws->m_pWorld;
+    WorldSectorCellDesc* cellDesc = NULL;
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
     if ((u32)cellX < 0xB && cellY >= 0 && cellY < 0xD) {
-        s32 count = *(s32*)(world + 0x2D0);
+        s32 count = world->m_nCells;
         if (count > 0) {
-            u8* list = *(u8**)(world + 0x2D4);
+            WorldSectorCellDesc* list = world->m_pCells;
             for (s32 i = 0; i < count; i++) {
-                u8* candidate = list + i * 0x10;
-                if (*(u16*)candidate == (u16)cellX &&
-                    *(u16*)(candidate + 2) == (u16)cellY) {
+                WorldSectorCellDesc* candidate = &list[i];
+                if (candidate->m_x == (u16)cellX &&
+                    candidate->m_y == (u16)cellY) {
                     cellDesc = candidate;
                     break;
                 }
@@ -1854,7 +1855,7 @@ extern "C" void FUN_0023d740(void* p) {
         if (q0->m_field08 == cellX && q0->m_field0C == cellY) {
             refreshQuad = (q0->m_field00 == 0);
         } else {
-            if (FUN_002419f8(p)) {
+            if (FUN_002419f8(ws)) {
                 WorldSectorQuad* q2 = ws->m_pQuad2;
                 if (q2->m_field08 == cellX && q2->m_field0C == cellY) {
                     WorldSectorQuad* oldQuad1 = ws->m_pQuad1;
@@ -1871,8 +1872,8 @@ extern "C" void FUN_0023d740(void* p) {
 
     if (ws->m_pCell1->m_field08 <= 0 || ws->m_pCell1->m_field00 == 0 ||
         ws->m_268 != 0 ||
-        FUN_00377418((void*)&D_006F44D0) == 2 ||
-        FUN_00377410((void*)&D_006F44D0) != 0) {
+        FUN_00377418(&D_006F44D0) == 2 ||
+        FUN_00377410(&D_006F44D0) != 0) {
         WorldSectors_UnloadCell(ws);
     } else if (ws->m_264 <= 0) {
         ws->m_264 = 0x1DF;
@@ -1882,7 +1883,9 @@ extern "C" void FUN_0023d740(void* p) {
 
     if (ws->m_264 > 0) {
         WorldSectorCell* cell1 = ws->m_pCell1;
-        WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+        WorldSectorWorld* currentWorld =
+            static_cast<WorldSectorWorld*>(ws->m_pWorld);
+        WorldModelEntry* worldEntries = currentWorld->m_pEntries;
         for (s32 i = 0; i < cell1->m_field1C; i++) {
             WorldSectorGroup* group = cell1->m_groups[i];
             if (group != NULL) {
@@ -1895,21 +1898,23 @@ extern "C" void FUN_0023d740(void* p) {
         }
     }
 
-    cell = ws->m_pCell0;
+    WorldSectorCell* cell = ws->m_pCell0;
     for (s32 i = 0; i < cell->m_field1C; i++) {
         WorldSectorGroup* group = cell->m_groups[i];
         if (group != NULL) {
             WorldSectorPair* pair = group->m_pPairs;
             WorldSectorPair* end = pair + group->m_nPairs;
             for (; pair != end; pair++) {
-                WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
-                WorldModelEntry* entry = &worldEntries[pair->m_index];
-                entry->m_pModel = (u8*)(u32)pair->m_value;
+                WorldSectorWorld* currentWorld =
+                    static_cast<WorldSectorWorld*>(ws->m_pWorld);
+                WorldModelEntry* entry =
+                    &currentWorld->m_pEntries[pair->m_index];
+                entry->m_pModel = reinterpret_cast<u8*>(pair->m_value);
                 WorldSectorCell* curCell = ws->m_pCell0;
                 entry->m_unk08 = (u32)curCell->m_field08 | 0x40000000u |
                                  ((u32)curCell->m_field0C << 16);
                 if (entry->m_pCachedBlock != NULL) {
-                    FUN_0023b830(p, (u32)entry->m_pCachedBlock);
+                    FUN_0023b830(ws, reinterpret_cast<u32>(entry->m_pCachedBlock));
                     entry->m_pCachedBlock = NULL;
                 }
             }
@@ -1919,8 +1924,9 @@ extern "C" void FUN_0023d740(void* p) {
     ws->m_pCell0->m_field00 = 1;
 
     if (refreshQuad) {
-        s32 quadInfoOffset = ws->m_pQuad0->m_field10 + 0x20;
-        WorldSectors_ApplyCellDescriptor(p, (void*)(u32)quadInfoOffset,
+        u8* quadDescriptor =
+            static_cast<u8*>(ws->m_pQuad0->m_pData) + 0x20;
+        WorldSectors_ApplyCellDescriptor(ws, quadDescriptor,
                                          ((u32)cellY << 16) | (u32)cellX);
         ws->m_pQuad0->m_field00 = 1;
     }
@@ -1929,33 +1935,36 @@ extern "C" void FUN_0023d740(void* p) {
     WorldSectorNode* node = group0->m_pNodeBounds[0];
     WorldSectorNode* nodeEnd = group0->m_pNodeBounds[8];
     while (node != nodeEnd) {
-        WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
-        if (worldEntries[node->m_worldIndex].m_pModel == NULL) {
+        WorldSectorWorld* currentWorld =
+            static_cast<WorldSectorWorld*>(ws->m_pWorld);
+        if (currentWorld->m_pEntries[node->m_worldIndex].m_pModel == NULL) {
             node->m_flags |= 0x8000;
         } else {
             node->m_flags &= 0x7FFF;
-            u8* worldBase = (u8*)ws->m_pWorld;
-            s32 eventCount = *(s32*)(worldBase + 0x2B8);
-            u8* event = *(u8**)(worldBase + 0x2BC);
-            u8* eventEnd = event + eventCount * 4;
+            WorldSectorEventEntry* event = currentWorld->m_pEvents;
+            WorldSectorEventEntry* eventEnd =
+                event + currentWorld->m_nEvents;
             while (event != eventEnd) {
-                if (*(u16*)(event + 2) == (node->m_flags & 0x7FFF)) {
-                    u8 kind = event[0];
+                if (event->m_index == (node->m_flags & 0x7FFF)) {
+                    u8 kind = event->m_condition;
                     if (kind == 0xFF) {
                         node->m_flags |= 0x8000;
                     } else if ((kind & 0x80) == 0) {
                         u32 inactive =
-                            (ws->m_slotValues[kind] != (u32)event[1]) ? 1u : 0u;
+                            (ws->m_slotValues[kind] != (u32)event->m_arg)
+                                ? 1u
+                                : 0u;
                         node->m_flags =
                             (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
                     } else {
-                        s32 result = FUN_002287e8(event[1], (u32)(kind & 0x7F));
+                        s32 result =
+                            FUN_002287e8(event->m_arg, (u32)(kind & 0x7F));
                         u32 inactive = (u32)((result ^ 1) & 1);
                         node->m_flags =
                             (u16)((node->m_flags & 0x7FFF) | (inactive << 15));
                     }
                 }
-                event += 4;
+                event++;
             }
         }
         node++;
@@ -1966,20 +1975,22 @@ extern "C" void FUN_0023d740(void* p) {
         for (s32 i = 0; i < cell1->m_field1C; i++) {
             WorldSectorGroup* group = cell1->m_groups[i];
             if (group != NULL) {
-                WorldModelEntry* worldEntries = *(WorldModelEntry**)ws->m_pWorld;
+                WorldSectorWorld* currentWorld =
+                    static_cast<WorldSectorWorld*>(ws->m_pWorld);
+                WorldModelEntry* worldEntries = currentWorld->m_pEntries;
                 WorldSectorPair* pair = group->m_pPairs;
                 WorldSectorPair* end = pair + group->m_nPairs;
                 for (; pair != end; pair++) {
                     if (worldEntries[pair->m_index].m_pModel == NULL) {
                         worldEntries[pair->m_index].m_pModel =
-                            (u8*)(u32)pair->m_value;
+                            reinterpret_cast<u8*>(pair->m_value);
                     }
                 }
             }
         }
     }
 
-    FUN_002411c0(p);
+    FUN_002411c0(ws);
 
     cell = ws->m_pCell0;
     group0 = cell->m_groups[0];
@@ -1997,7 +2008,7 @@ extern "C" void FUN_0023d740(void* p) {
                 continue;
             }
 
-            f32* src = renderNode->m_pMatrix;
+            const f32* src = renderNode->m_pMatrix;
             if (src == NULL) {
                 src = renderNode->m_matrix;
             }
@@ -2043,10 +2054,11 @@ extern "C" void FUN_0023d740(void* p) {
             mat.at.y *= invAt;
             mat.at.z *= invAt;
 
-            u8* worldBase = (u8*)ws->m_pWorld;
-            f32 vx = *(f32*)(worldBase + 0x130 + slotIndex * 0xC);
-            f32 vy = *(f32*)(worldBase + 0x134 + slotIndex * 0xC);
-            f32 vz = *(f32*)(worldBase + 0x138 + slotIndex * 0xC);
+            WorldSectorWorld* currentWorld =
+                static_cast<WorldSectorWorld*>(ws->m_pWorld);
+            f32 vx = currentWorld->m_slotOffsets[slotIndex][0];
+            f32 vy = currentWorld->m_slotOffsets[slotIndex][1];
+            f32 vz = currentWorld->m_slotOffsets[slotIndex][2];
             f32 dotRight =
                 mat.right.x * vx + mat.right.y * vy + mat.right.z * vz;
             f32 dotUp = mat.up.x * vx + mat.up.y * vy + mat.up.z * vz;
@@ -2083,19 +2095,20 @@ extern "C" void FUN_0023d740(void* p) {
             if (slot->m_bSkipBackup == 0) {
                 slot->m_backupMatrix = mat;
                 if (slot->m_pBackupTarget != NULL) {
-                    f32* dst = (f32*)slot->m_pBackupTarget;
-                    dst[0] = slot->m_backupMatrix.right.x;
-                    dst[1] = slot->m_backupMatrix.right.y;
-                    dst[2] = slot->m_backupMatrix.right.z;
-                    dst[4] = slot->m_backupMatrix.up.x;
-                    dst[5] = slot->m_backupMatrix.up.y;
-                    dst[6] = slot->m_backupMatrix.up.z;
-                    dst[8] = slot->m_backupMatrix.at.x;
-                    dst[9] = slot->m_backupMatrix.at.y;
-                    dst[10] = slot->m_backupMatrix.at.z;
-                    dst[12] = slot->m_backupMatrix.pos.x;
-                    dst[13] = slot->m_backupMatrix.pos.y;
-                    dst[14] = slot->m_backupMatrix.pos.z;
+                    CVectorPad* dst =
+                        static_cast<CVectorPad*>(slot->m_pBackupTarget);
+                    dst[0].x = slot->m_backupMatrix.right.x;
+                    dst[0].y = slot->m_backupMatrix.right.y;
+                    dst[0].z = slot->m_backupMatrix.right.z;
+                    dst[1].x = slot->m_backupMatrix.up.x;
+                    dst[1].y = slot->m_backupMatrix.up.y;
+                    dst[1].z = slot->m_backupMatrix.up.z;
+                    dst[2].x = slot->m_backupMatrix.at.x;
+                    dst[2].y = slot->m_backupMatrix.at.y;
+                    dst[2].z = slot->m_backupMatrix.at.z;
+                    dst[3].x = slot->m_backupMatrix.pos.x;
+                    dst[3].y = slot->m_backupMatrix.pos.y;
+                    dst[3].z = slot->m_backupMatrix.pos.z;
                 }
             }
 
@@ -2116,13 +2129,14 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023d740);
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023E324);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023e328(void* p) {
-    CVector4 v;
-    s32* sub = *(s32**)((u8*)p + 0x248);
-    FUN_00241f00((f32)sub[2], (f32)sub[3], &v);
-    CVector4 neg(-v.x, -v.y, -v.z);
-    D_006FE980 = neg;
-    FUN_0018ed28(&neg);
+// Shifts the world origin to the negated centre of the active sector cell.
+void WorldSectors_UpdateCellOffset(WorldSectors* ws) {
+    CVector4 cellPos;
+    WorldSectorCell* cell = ws->m_pCell0;
+    FUN_00241f00((f32)cell->m_field08, (f32)cell->m_field0C, &cellPos);
+    CVector4 negPos(-cellPos.x, -cellPos.y, -cellPos.z);
+    D_006FE980 = negPos;
+    FUN_0018ed28(&negPos);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023e328);
