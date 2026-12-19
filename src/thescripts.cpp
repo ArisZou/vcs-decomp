@@ -218,7 +218,8 @@ extern "C" {
     void CTheScripts_SwapNearestBuildingModel(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) __asm__("FUN_00256588");
     void CTheScripts_AddToBuildingSwapArray(CBuilding* pBuilding, s32 oldModel, s32 newModel) __asm__("FUN_00256868");
     void CTheScripts_UndoBuildingSwaps(void) __asm__("FUN_00256a48");
-    s32 FUN_00256b58(void* script, u32* pIp, s32 b3d);
+    s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32 b3d) __asm__("FUN_00256b58");
+    void CRunningScript_CharInAngledArea2DCheck(CRunningScript* script) __asm__("FUN_00256c20");
     void* FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod);
     void* FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type, CVectorPad* pos, u8 r, u8 g, u8 bl, u8 al, u16 pulsePeriod, s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
     f32 FUN_00196778(f32 x, f32 y);
@@ -593,6 +594,7 @@ bool FUN_00254738(CUpsideDownCarCheck* self, s32 carHandle) {
 extern s32 D_0048741C;
 extern u8 D_0050C140[];
 extern s32 D_0050DEF8[];
+extern s32 D_0050DEFC[];
 extern s32 D_004CD3CC;
 extern u16* D_00487420;
 extern s32 D_00487418;
@@ -1585,63 +1587,52 @@ void FUN_00256b08(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00256b58(void* script, u32* pIp, s32 b3d) {
-    CRunningScript_CollectParameters((CRunningScript*)script, pIp, 1, D_0050DEF8);
+s32 CRunningScript_CollectLocateParameters(CRunningScript* script, u32* pIp, s32 b3d) {
+    CRunningScript_CollectParameters(script, pIp, 1, D_0050DEF8);
     u32 ip = *pIp;
-    s32 ret = (s32)script + ip;
-    if (((u8*)D_0048741C)[ip] > 12) {
+    u8* scriptSpace = reinterpret_cast<u8*>(D_0048741C);
+    s32 parameterPtr = reinterpret_cast<s32>(script) + ip;
+    if (scriptSpace[ip] > 12) {
         u32 tmpIp = ip;
-        ret = (s32)FUN_00255168(script, &tmpIp, 0);
+        parameterPtr = reinterpret_cast<s32>(FUN_00255168(script, &tmpIp, 0));
     }
     if (b3d != 0) {
-        CRunningScript_CollectParameters((CRunningScript*)script, pIp, 7, &D_0050DEF8[1]);
+        CRunningScript_CollectParameters(script, pIp, 7, D_0050DEFC);
     } else {
-        CRunningScript_CollectParameters((CRunningScript*)script, pIp, 5, &D_0050DEF8[1]);
+        CRunningScript_CollectParameters(script, pIp, 5, D_0050DEFC);
     }
-    return ret;
+    return parameterPtr;
 }
 
-void FUN_00256c20(u8* script) {
-    CRunningScript_CollectParameters((CRunningScript*)script, (u32*)(script + 0x10), 9, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    if (ped != NULL) {
-        tScriptMarkerPos pos = *(tScriptMarkerPos*)(ped + 0x30);
-        f32* p = (f32*)D_0050DEF8;
-        f32 dx1 = p[4] - p[1];
-        f32 dy1 = p[5] - p[2];
-        f32 dx2 = p[6] - p[1];
-        f32 dy2 = p[7] - p[2];
-        f32 len1 = Sqrt(dx1 * dx1 + dy1 * dy1);
-        f32 len2 = Sqrt(dx2 * dx2 + dy2 * dy2);
+void CRunningScript_CharInAngledArea2DCheck(CRunningScript* script) {
+    CRunningScript_CollectParameters(script, &script->m_nIp, 9, D_0050DEF8);
+    CPed* pPed = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0]));
+    if (pPed != NULL) {
+        const CVectorPad& pedPos = pPed->m_matrix.pos;
+        f32* params = reinterpret_cast<f32*>(D_0050DEF8);
+        f32 baseX = params[1];
+        f32 baseY = params[2];
+        f32 baseZ = params[3];
+        f32 side1X = params[4] - baseX;
+        f32 side1Y = params[5] - baseY;
+        f32 side2X = params[6] - baseX;
+        f32 side2Y = params[7] - baseY;
+        f32 side1Length = Sqrt(side1X * side1X + side1Y * side1Y);
+        f32 side2Length = Sqrt(side2X * side2X + side2Y * side2Y);
+        f32 height = params[8];
         bool inArea = false;
-        if (pos.z >= p[3] - 0.2f && pos.z <= p[3] + p[8] + 0.2f) {
-            f32 px = pos.x - p[1];
-            f32 py = pos.y - p[2];
-            f32 dot1 = px * (dx1 / len1) + py * (dy1 / len1);
-            if (dot1 >= -0.2f && dot1 <= len1 + 0.2f) {
-                f32 dot2 = px * (dx2 / len2) + py * (dy2 / len2);
-                if (dot2 >= -0.2f && dot2 <= len2 + 0.2f) {
+        if (pedPos.z >= baseZ - 0.2f && pedPos.z <= baseZ + height + 0.2f) {
+            f32 offsetX = pedPos.x - baseX;
+            f32 offsetY = pedPos.y - baseY;
+            f32 posAlongSide1 = offsetX * (side1X / side1Length) + offsetY * (side1Y / side1Length);
+            if (posAlongSide1 >= -0.2f && posAlongSide1 <= side1Length + 0.2f) {
+                f32 posAlongSide2 = offsetX * (side2X / side2Length) + offsetY * (side2Y / side2Length);
+                if (posAlongSide2 >= -0.2f && posAlongSide2 <= side2Length + 0.2f) {
                     inArea = true;
                 }
             }
         }
-        if (script[0x20C] != 0) {
-            inArea = !inArea;
-        }
-        u16 state = *(u16*)(script + 0x206);
-        if (state == 0) {
-            script[0x209] = inArea;
-        } else {
-            *(u16*)(script + 0x206) = state - 1;
-            if (state < 9) {
-                script[0x209] = script[0x209] && inArea;
-            } else {
-                script[0x209] = script[0x209] ? 1 : (u8)inArea;
-                if (*(u16*)(script + 0x206) < 21) {
-                    *(u16*)(script + 0x206) = 0;
-                }
-            }
-        }
+        script->UpdateCompareFlag(inArea);
     }
 }
 #else
