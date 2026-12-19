@@ -82,9 +82,29 @@ struct CPedHostInfo {
     }
 };
 
+struct CAnimBlendSequence;
+
 struct CAnimBlendHierarchy {
-    u8 m_pad00[0x20];           // 0x00..0x1F
+    CAnimBlendSequence* m_pSequences; // 0x00..0x03
+    u8 m_pad04[0x1C];           // 0x04..0x1F
     f32 m_fTotalTime;           // 0x20..0x23
+};
+
+enum eAnimBlendAssociationFlags {
+    ASSOC_RUNNING = 1,
+    ASSOC_REPEAT = 2,
+    ASSOC_DELETEFADEDOUT = 4,
+    ASSOC_FADEOUTWHENDONE = 8,
+    ASSOC_PARTIAL = 0x10,
+    ASSOC_MOVEMENT = 0x20,
+    ASSOC_HAS_TRANSLATION = 0x40,
+    ASSOC_HAS_X_TRANSLATION = 0x80,
+    ASSOC_WALK = 0x100,
+    ASSOC_IDLE = 0x200,
+    ASSOC_NOWALK = 0x400,
+    ASSOC_BLOCK = 0x800,
+    ASSOC_FRONTAL = 0x1000,
+    ASSOC_DRIVING = 0x2000,
 };
 
 struct CAnimBlendAssociation {

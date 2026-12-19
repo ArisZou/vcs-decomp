@@ -8,6 +8,9 @@
 #include "CPed.h"
 #include "CPad.h"
 #include "CTimeCycle.h"
+#define CCAMERA_NO_RAW_CAMERA_GLOBAL
+#include "CCamera.h"
+#include "CInstanceList.h"
 
 extern "C" {
     s32 FUN_0045cc68(s32 c); // islower
@@ -88,7 +91,7 @@ extern "C" {
     void FUN_002bd1a8(void* ptr);
     void FUN_0024a150(void* pos);
     void FUN_003cc0a8(void* pos);
-    void* FUN_001566e0(void* rwObj);
+    CAnimBlendAssociation* FUN_001566e0(void* rwObj);
     void FUN_00472688(f32 x, f32 y, f32 z, CObject* ent);
     f32 FUN_00478ef8(void* vec);
     void FUN_0018f8f8(CObject* obj);
@@ -123,8 +126,8 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) __asm__("FUN_00427820");
 void* FUN_00427d50(void* atomic, f32* maxRadius);
 void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) __asm__("FUN_00427e38");
 void FUN_00428170(CCutsceneMgr* mgr);
-void FUN_00428200(CCutsceneMgr* mgr);
-void FUN_00428470(CCutsceneMgr* mgr);
+void SetupCutsceneToStart(CCutsceneMgr* mgr) __asm__("FUN_00428200");
+void UpdateCutscene(CCutsceneMgr* mgr) __asm__("FUN_00428470");
 }
 
 struct CCutsceneNameEntry {
@@ -974,45 +977,41 @@ void FUN_00428170(CCutsceneMgr* mgr) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00428200(CCutsceneMgr* mgr) {
+void SetupCutsceneToStart(CCutsceneMgr* mgr) {
     s32 idx = mgr->m_numEntities - 1;
     mgr->m_vecOffset.z += 1.0f;
     while (idx != -1) {
         CObject* obj = mgr->m_pData->m_aEntities[idx];
-        u8* animData = (u8*)FUN_001566e0(obj->m_pRwObject);
-        if (animData == NULL) {
-            FUN_00472688(mgr->m_vecOffset.x, mgr->m_vecOffset.y, mgr->m_vecOffset.z, obj);
-            CObject* e = mgr->m_pData->m_aEntities[idx];
-            *(CVectorPad*)((u8*)e + 0x200) = mgr->m_vecOffset;
+        CAnimBlendAssociation* assoc = FUN_001566e0(obj->m_pRwObject);
+        if (assoc == NULL) {
+            obj->SetPosn(mgr->m_vecOffset.x, mgr->m_vecOffset.y, mgr->m_vecOffset.z);
+            mgr->m_pData->m_aEntities[idx]->m_vecCutscenePos = mgr->m_vecOffset;
         } else {
-            if (*(s32*)((u8*)obj + 0x1F0) == 0) {
-                u8* kf = *(u8**)(**(s32**)(animData + 0x20) + 4);
-                s16 tmp;
-                tmp = *(s16*)(kf + 10);
-                f32 fx = FUN_00478ef8(&tmp);
-                tmp = *(s16*)(kf + 12);
-                f32 fy = FUN_00478ef8(&tmp);
-                tmp = *(s16*)(kf + 14);
-                f32 fz = FUN_00478ef8(&tmp);
+            if (obj->m_pAttachTo == NULL) {
+                CAnimBlendSequence* sequence = assoc->m_pHierarchy->m_pSequences;
+                CAnimBlendKeyFrameTransCompressed* keyFrame =
+                    reinterpret_cast<CAnimBlendKeyFrameTransCompressed*>(sequence->m_pKeyFrames);
+                f32 transX = FUN_00478ef8(&keyFrame->m_aTranslation[0]);
+                f32 transY = FUN_00478ef8(&keyFrame->m_aTranslation[1]);
+                f32 transZ = FUN_00478ef8(&keyFrame->m_aTranslation[2]);
                 CVectorPad pos;
-                pos.x = mgr->m_vecOffset.x + fx;
-                pos.y = mgr->m_vecOffset.y + fy;
-                pos.z = mgr->m_vecOffset.z + fz;
-                FUN_00472688(pos.x, pos.y, pos.z, obj);
-                pos.x = mgr->m_vecOffset.x + fx;
-                pos.y = mgr->m_vecOffset.y + fy;
-                pos.z = mgr->m_vecOffset.z + fz;
-                CObject* e = mgr->m_pData->m_aEntities[idx];
-                *(CVectorPad*)((u8*)e + 0x200) = pos;
+                pos.x = mgr->m_vecOffset.x + transX;
+                pos.y = mgr->m_vecOffset.y + transY;
+                pos.z = mgr->m_vecOffset.z + transZ;
+                obj->SetPosn(pos.x, pos.y, pos.z);
+                pos.x = mgr->m_vecOffset.x + transX;
+                pos.y = mgr->m_vecOffset.y + transY;
+                pos.z = mgr->m_vecOffset.z + transZ;
+                mgr->m_pData->m_aEntities[idx]->m_vecCutscenePos = pos;
             } else {
-                *(u32*)(animData + 8) &= ~0x40U;
+                assoc->m_nFlags &= ~ASSOC_HAS_TRANSLATION;
             }
-            *(u32*)(animData + 8) |= 1U;
+            assoc->m_nFlags |= ASSOC_RUNNING;
         }
         FUN_0018f8f8(mgr->m_pData->m_aEntities[idx]);
-        CObject* e = mgr->m_pData->m_aEntities[idx];
-        if (*(s8*)e->m_pRwObject == 2) {
-            FUN_003c3250(e);
+        CObject* entity = mgr->m_pData->m_aEntities[idx];
+        if (entity->m_pRwObject->type == 2) {
+            entity->UpdateRpHAnim();
         }
         idx--;
     }
@@ -1024,7 +1023,7 @@ void FUN_00428200(CCutsceneMgr* mgr) {
     mgr->m_nSkipFadeTimer = 0;
 }
 
-void FUN_00428470(CCutsceneMgr* mgr) {
+void UpdateCutscene(CCutsceneMgr* mgr) {
     if (mgr->m_nState == 1) {
         FUN_002f4ca8();
         LoadCutsceneData_loading(mgr);
@@ -1036,7 +1035,7 @@ void FUN_00428470(CCutsceneMgr* mgr) {
     }
     switch (mgr->m_nStartStep) {
     case 1:
-        FUN_00428200(mgr);
+        SetupCutsceneToStart(mgr);
         HideRequestedObjects(mgr);
         mgr->m_nStartStep++;
         break;
@@ -1058,7 +1057,8 @@ check_running:
     }
     mgr->m_fTime += D_004CD300 * 0.02f;
     u32 ms = FUN_00428a98(mgr);
-    if (mgr->m_currSubtitle < mgr->m_numSubtitles && mgr->m_pData->m_aSubtitleStartTimes[mgr->m_currSubtitle] < ms) {
+    if (mgr->m_currSubtitle < mgr->m_numSubtitles &&
+        mgr->m_pData->m_aSubtitleStartTimes[mgr->m_currSubtitle] < ms) {
         if (D_0048A2A0 == NULL) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
@@ -1068,15 +1068,15 @@ check_running:
     }
     for (s32 i = 0; i < mgr->m_numEntities; i++) {
         CObject* obj = mgr->m_pData->m_aEntities[i];
-        if ((u32)(obj->m_nModelIndex - 0x17C) < 10) {
+        if (static_cast<u32>(obj->m_nModelIndex - 0x17C) < 10) {
             UpdateCutsceneObjectBoundingBox(obj->m_pRwObject, obj->m_nModelIndex);
         }
     }
     if (mgr->m_bHasCam != 0 && cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
-        u8 camIdx = *(u8*)(D_006F44D0 + 0x50);
-        if (*(s16*)(D_006F44D0 + 0x70 + (u32)camIdx * 0x270) == 0x11 && mgr->m_nState == 2) {
+        CCamera* camera = &TheCamera;
+        if (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FLYBY && mgr->m_nState == 2) {
             s32 fadeOffset = 1000;
-            u32 camTime = FUN_003773b0(D_006F44D0);
+            u32 camTime = FUN_003773b0(camera);
             if (!cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8220)) {
                 fadeOffset = 1400;
             }
@@ -1086,14 +1086,14 @@ check_running:
             if (camTime < ms + fadeOffset) {
                 if (mgr->m_bFading == 0) {
                     mgr->m_bFading = 1;
-                    FUN_00376d90(1.0f, D_006F44D0, 0);
+                    FUN_00376d90(1.0f, camera, 0);
                 }
             }
             if (mgr->m_bSkipping == 0) {
                 if (FUN_00280478(mgr) != 0) {
                     mgr->m_nSkipFadeTimer = 1000;
                     mgr->m_bSkipping = 1;
-                    FUN_00376d90(1.0f, D_006F44D0, 0);
+                    FUN_00376d90(1.0f, camera, 0);
                 }
             } else {
                 mgr->m_nSkipFadeTimer -= FUN_0030c984(D_004CD110 * 20.0f);

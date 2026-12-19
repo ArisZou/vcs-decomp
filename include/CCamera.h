@@ -322,7 +322,9 @@ struct CCamera {
 };
 
 extern "C" {
+#ifndef CCAMERA_NO_RAW_CAMERA_GLOBAL
     extern CCamera D_006F44D0;
+#endif
     extern CCamera TheCamera __asm__("D_006F44D0");
 }
 

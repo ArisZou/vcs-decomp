@@ -14,6 +14,12 @@ struct CAnimBlendSequence {
     s16 m_nBoneTag;    // 0x08
 };
 
+struct CAnimBlendKeyFrameTransCompressed {
+    s16 m_aRotation[4];     // 0x00..0x07 (fixed point 4096)
+    s16 m_nDeltaTime;       // 0x08..0x09
+    s16 m_aTranslation[3];  // 0x0A..0x0F (fixed point 1024)
+};
+
 struct CInstanceNode {
     f32            m_fTheta;         // 0x00
     f32            m_fInvSin;        // 0x04

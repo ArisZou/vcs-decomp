@@ -84,8 +84,14 @@ public:
         u64 m_nObjectFlags;                  // 0x1E0..0x1E7
     };
     u8 m_nPad1E8[8];                         // 0x1E8..0x1EF
-    s32 m_nProjectileParam;                  // 0x1F0..0x1F3
-    u8 m_nPad1F4[0x2C];                      // 0x1F4..0x21F (sizeof = 0x220)
+    union {
+        s32 m_nProjectileParam;              // 0x1F0..0x1F3
+        void* m_pAttachTo;                   // 0x1F0..0x1F3 (CCutsceneObject)
+    };
+    CObject* m_pAttachmentObject;            // 0x1F4..0x1F7 (CCutsceneObject)
+    u8 m_nPad1F8[8];                         // 0x1F8..0x1FF
+    CVectorPad m_vecCutscenePos;             // 0x200..0x20F (CCutsceneObject)
+    CVectorPad m_vecCutsceneAnimMove;        // 0x210..0x21F (CCutsceneObject, sizeof = 0x220)
 
     static u16 nNoTempObjects __asm__("D_004819E8");
     static f32 fDistToNearestTree __asm__("D_004819EC");
