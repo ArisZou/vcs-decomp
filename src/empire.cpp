@@ -9,6 +9,18 @@
 #include "CPed.h"
 #include "CBike.h"
 #include "CPlayerInfo.h"
+#include "CWorld.h"
+#include "CHud.h"
+
+struct CLockOnCameraParams {
+    f32 m_fBaseDistance;        // 0x00
+    f32 m_fDistanceScale;       // 0x04
+    f32 m_fAlphaScale;          // 0x08
+    f32 m_fInitialAlpha;        // 0x0C
+    f32 m_fHeightOffset;        // 0x10
+    f32 m_fMaxAlpha;            // 0x14
+    f32 m_fMinAlpha;            // 0x18
+};
 
 extern "C" {
     extern u8 D_00487ABC;
@@ -80,9 +92,10 @@ extern "C" {
     f32 FUN_0044a2d0(f32 angle);
     void MakeAngleLessThan180(f32* angle) __asm__("FUN_00371a68");
 
-    s32 FUN_002cea70(void* weap);
-    s32 FUN_0024a430(void);
-    s32 FUN_00219d50(void);
+    s32 FUN_002cea70(CWeapon* weap);
+    CPed* FUN_0024a430(void);
+    s32 FUN_00219d50(CPed* ped);
+    CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) __asm__("FUN_002962d8");
     s32 FUN_001908c0(void* a, void* b, void* c, void* d, s32 e, s32 f, s32 g, s32 h, s32 i = 0, s32 j = 0, s32 k = 0, s32 l = 0, s32 m = 0);
     void FUN_002a2868(f32 a, void* b, void* c);
     void FUN_00371a98(f32 a, void* b, void* c, void* d, void* e);
@@ -166,8 +179,9 @@ extern "C" {
     void FUN_003861d8(void* cam, s32 flag);
     void FUN_003868c0(void* cam, s32 flag);
 
-    extern u8* D_0048F374;
+    extern CHud* D_0048F374;
     extern void* D_0048F820;
+    extern CLockOnCameraParams D_00487AD8[3];
     extern s32 D_00489084;
     extern f32 D_005149D0;
     extern f32 D_005149D4;
@@ -2320,7 +2334,7 @@ void CCam::Process(void) {
     }
 
     if (CamTargetEntity == NULL) {
-        CamTargetEntity = (CEntity*)D_006F44D0.m_pTargetEntity;
+        CamTargetEntity = static_cast<CEntity*>(D_006F44D0.m_pTargetEntity);
     }
 
     m_iFrameNumWereAt++;
@@ -2357,7 +2371,7 @@ void CCam::Process(void) {
             ny /= mag2d;
             nx /= mag2d;
         }
-        CVehicle* veh = (CVehicle*)CamTargetEntity;
+        CVehicle* veh = static_cast<CVehicle*>(CamTargetEntity);
         f32 fwdSpeedX = nx * veh->m_vecFrictionMoveSpeed.x;
         f32 fwdSpeedY = ny * veh->m_vecFrictionMoveSpeed.y;
         if (fwdSpeedX + fwdSpeedY > 0.0f) {
@@ -2493,8 +2507,8 @@ void CCam::Process(void) {
     if (D_0048F374 == NULL) {
         FUN_00470cf8();
     }
-    f32 hudFov = *(f32*)(D_0048F374 + 0x2C2C);
-    if (*(s32*)(D_0048F374 + 0x2C28) != 0 && hudFov != 0.0f) {
+    f32 hudFov = D_0048F374->m_fBinocularsFOV;
+    if (D_0048F374->m_nBinocularsMode != 0 && hudFov != 0.0f) {
         if (hudFov < FOV) {
             FOV = FOV / ((D_004CD110 * 255.0f + 10000.0f) * 0.0001f);
         } else if (FOV < hudFov) {
@@ -2578,7 +2592,7 @@ void CCam::Process(void) {
         }
         if (Mode == MODE_FOLLOWPED && CamTargetEntity->IsPed()) {
             if (FUN_00285dd0(FUN_002852a8(0)) != 0) {
-                if (*(s32*)((u8*)CamTargetEntity + 0x8C4) == 0x11) {
+                if (static_cast<CPed*>(CamTargetEntity)->m_nPedState == 0x11) {
                     DirectionWasLooking = 3;
                 } else {
                     LookBehind();
@@ -2813,25 +2827,32 @@ INCLUDE_ASM("asm/nonmatchings/empire", FUN_00295290);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" CVectorPad* FUN_002962d8(CVectorPad* out, u8* cam, f32* ped) {
-    s32 idx = 0;
-    if (FUN_002cea70(ped + *(s8*)((u8*)ped + 0x789) * 7 + 0x15D) != 0) {
-        idx = 2;
+extern "C" CVectorPad* GetLockOnCameraTarget(CVectorPad* out, CCam* cam, CPed* ped) {
+    s32 targetMode = 0;
+    CWeapon* activeWeapon = &ped->m_Weapons[ped->m_nActiveWeaponSlot];
+    if (FUN_002cea70(activeWeapon) != 0) {
+        targetMode = 2;
     }
-    s32 plr = FUN_0024a430();
-    if ((s32)ped == plr) {
-        s32 p = FUN_0024a430();
-        bool b = false;
-        if ((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) != 0 && *(s32*)(p + 0x480) != 0) {
-            b = FUN_00219d50() != 0;
+
+    CPed* player = FUN_0024a430();
+    if (ped == player) {
+        CPed* p = FUN_0024a430();
+        bool inVehicleAim = false;
+        if ((p->m_nPlayerFlagsCC8 & 0x0008000000000000ULL) != 0 &&
+            p->m_pMyVehicle != NULL) {
+            inVehicleAim = FUN_00219d50(p) != 0;
         }
-        if (b) {
-            idx = 1;
+        if (inVehicleAim) {
+            targetMode = 1;
         }
     }
 
-    CVectorPad start(ped[0xC], ped[0xD], ped[0xE] + 0.6f + *(f32*)(idx * 0x1C + 0x487AE8));
-    f32 fov = *(f32*)(cam + 0x134);
+    CVectorPad start(
+        ped->m_matrix.pos.x,
+        ped->m_matrix.pos.y,
+        ped->m_matrix.pos.z + 0.6f + D_00487AD8[targetMode].m_fHeightOffset
+    );
+    f32 fov = cam->FOV;
     if (fov < 70.0f) {
         f32 t = (70.0f - fov) * 0.05f;
         if (t >= 1.0f) {
@@ -2849,14 +2870,18 @@ extern "C" CVectorPad* FUN_002962d8(CVectorPad* out, u8* cam, f32* ped) {
         dist += t * 0.1f;
     }
 
-    CVectorPad end(start.x + ped[0] * dist, start.y + ped[1] * dist, start.z + ped[2] * dist);
-    u8 colPoint[0x40];
-    s32 hitEnt = 0;
-    if (FUN_001908c0(&start, &end, colPoint, &hitEnt, 1, 0, 0, 0) != 0) {
-        f32* cp = (f32*)colPoint;
-        end.x = cp[0] + cp[8] * 0.1f;
-        end.y = cp[1] + cp[9] * 0.1f;
-        end.z = cp[2] + cp[10] * 0.1f;
+    CVectorPad end(
+        start.x + ped->m_matrix.right.x * dist,
+        start.y + ped->m_matrix.right.y * dist,
+        start.z + ped->m_matrix.right.z * dist
+    );
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    if (CWorld::ProcessLineOfSight(&start, &end, &colPoint, &hitEntity,
+                                   1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
+        end.x = colPoint.m_vecPosition.x + colPoint.m_vecNormal.x * 0.1f;
+        end.y = colPoint.m_vecPosition.y + colPoint.m_vecNormal.y * 0.1f;
+        end.z = colPoint.m_vecPosition.z + colPoint.m_vecNormal.z * 0.1f;
     }
     *out = end;
     return out;

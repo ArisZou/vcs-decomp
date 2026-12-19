@@ -118,8 +118,14 @@ public:
     u8 m_pad2C1E[2];                   // 0x2C1E
     s32 m_nUnk2C20;                    // 0x2C20
     s32 m_nUnk2C24;                    // 0x2C24
-    s32 m_nUnk2C28;                    // 0x2C28
-    s32 m_nUnk2C2C;                    // 0x2C2C
+    union {
+        s32 m_nUnk2C28;                // 0x2C28 (legacy name used by hud.cpp)
+        s32 m_nBinocularsMode;         // 0x2C28 (SET_BINOCULARS_MODE)
+    };
+    union {
+        s32 m_nUnk2C2C;                // 0x2C2C (legacy name used by hud.cpp)
+        f32 m_fBinocularsFOV;          // 0x2C2C
+    };
     s32 m_bShowTopMoney;               // 0x2C30
     s32 m_nClockBeepState;             // 0x2C34
 
