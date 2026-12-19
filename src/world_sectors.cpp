@@ -4,6 +4,11 @@
 #include "misc_00408380.h"
 #include "CCamera.h"
 #include "CTimeCycle.h"
+#include "CAutomobile.h"
+#include "CModelInfo.h"
+#include "CPlayerInfo.h"
+#include "CHud.h"
+#include "CTheZones.h"
 
 template <class ForwardIter, class T>
 inline void ws_fill(ForwardIter first, ForwardIter last, const T& val) {
@@ -137,14 +142,29 @@ struct WorldSectors {
     u8 m_pad32BC[4];                // 0x32BC..0x32BF
 }; // 0x32C0
 
+struct CPlaceName {
+    CZone* m_pZone;                 // 0x00
+    CZone* m_pZone2;                // 0x04
+    s16 m_nAdditionalTimer;         // 0x08
+};
+
+struct CCurrentVehicle {
+    CVehicle* m_pCurrentVehicle;    // 0x00
+};
+
+struct WsRefCounted {
+    s32 m_nRefCount;                // 0x00
+    u8* m_pData;                    // 0x04
+};
+
 struct WsHeapTail {
     u8 m_pad0000[0x130];
     s32 m_bRegisteredHook;          // 0x130
     s32 m_pad0134;                  // 0x134
-    s32** m_vecBegin;               // 0x138
-    s32** m_vecEnd;                 // 0x13C
-    s32* m_pad0140;                 // 0x140
-    s32** m_vecCap;                 // 0x144
+    WsRefCounted** m_vecBegin;      // 0x138
+    WsRefCounted** m_vecEnd;        // 0x13C
+    void* m_pad0140;                // 0x140
+    WsRefCounted** m_vecCap;        // 0x144
 };
 
 struct SectorDrawEntry {
@@ -200,8 +220,8 @@ extern "C" {
     extern u8 D_006F3DB8[];
     extern u8 D_004ADC80[];
     extern s32 D_00487024;
-    extern u8* D_0048F374;
-    extern u8* D_004CD358;
+    extern CHud* D_0048F374;
+    extern CVehicle* D_004CD358;
     extern u8** D_00486518;
     extern s32 D_004CD10C;
     extern void* D_0048A2A0;
@@ -210,10 +230,14 @@ extern "C" {
     extern u8 D_004ADC90[];
 
     s32 FUN_00219d50(void*);
-    void FUN_0023b128(void*);
+    void CCurrentVehicle_Display(void* p) __asm__("FUN_0023b128");
     void FUN_00396450(void*);
     void FUN_00126668(void*);
-    void FUN_0023ae88(void*);
+    void CPlaceName_Process(void* p) __asm__("FUN_0023ae88");
+    void CPlaceName_Display(CPlaceName* placeName) __asm__("FUN_0023afb0");
+    void ResetUserDisplayState(s32 flag, s32 id) __asm__("FUN_0023b2a8");
+    WorldSectors* WorldSectors_Construct(WorldSectors* ws) __asm__("FUN_0023b3a8");
+    void WorldSectors_Reset(WorldSectors* ws) __asm__("FUN_0023b860");
     void FUN_00396750(void*);
     void FUN_00126698(void*);
     void FUN_002418f0(void*, s32);
@@ -259,10 +283,10 @@ extern "C" {
     void FUN_001ced88(void*, s32, s32, s32);
     void FUN_00241a88(void*, u8*);
     void FUN_00470cf8(void);
-    s32 FUN_0031c178(u8*);
-    void FUN_0031c168(u8*, s32);
-    s32 FUN_003673f8(s32);
-    void FUN_0031c320(u8*, s32);
+    s32 FUN_0031c178(CHud* hud);
+    void FUN_0031c168(CHud* hud, s32 val);
+    s32 FUN_003673f8(CZone* zone);
+    void FUN_0031c320(CHud* hud, void* text);
     void* FUN_002bd148(s32);
     void* FUN_003fb340(void*);
     void* FUN_003fb1a8(void*, void*);
@@ -342,12 +366,11 @@ extern "C" {
 
     extern f32 D_006F4508;
     extern s32 D_004CD118;
-    extern void* D_00488C60;
+    extern CTheZones* D_00488C60;
     extern void* D_0048F820;
 
-    void FUN_0023afb0(void*);
     CVectorPad FUN_0024a0d8(u8**);
-    s32 FUN_00367c98(void*, CVectorPad*, s32, s32);
+    CZone* CTheZones_FindSmallestNavigationZoneForPosition(CTheZones* self, const CVectorPad* pos, s32 checkType0, s32 checkType1) __asm__("FUN_00367c98");
     s32 FUN_002287e8(u8, u32);
     void FUN_003693a0(void*);
     void FUN_0045cfb8(void*, s32, s32);
@@ -377,38 +400,40 @@ extern "C" void FUN_0023ae78(void* p) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0023ae88(void* p) {
-    CVectorPad pos = FUN_0024a0d8(&D_004E4910[(u32)D_004CD128 * 100]);
-    s32 first = FUN_00367c98(D_00488C60, &pos, 0, 1);
-    s32 second = FUN_00367c98(D_00488C60, &pos, 1, 0);
-    s32* fields = (s32*)p;
-    if (first == 0) {
-        fields[0] = 0;
+void CPlaceName_Process(void* p) {
+    CPlaceName* placeName = static_cast<CPlaceName*>(p);
+    u8** player = &D_004E4910[(u32)D_004CD128 * 100];
+    CVectorPad pos = FUN_0024a0d8(player);
+    CZone* navigZone = CTheZones_FindSmallestNavigationZoneForPosition(D_00488C60, &pos, 0, 1);
+    CZone* defaultZone = CTheZones_FindSmallestNavigationZoneForPosition(D_00488C60, &pos, 1, 0);
+
+    if (navigZone == NULL) {
+        placeName->m_pZone = NULL;
     }
-    if (second == 0) {
-        fields[1] = 0;
+    if (defaultZone == NULL) {
+        placeName->m_pZone2 = NULL;
     }
-    u16* timer = (u16*)((u8*)p + 8);
-    if (first != fields[0]) {
-        fields[0] = first;
-        *timer = 250;
-    } else if (second != fields[1]) {
-        if (first == 0) {
-            fields[1] = second;
-            *timer = 250;
-        } else if (*timer != 0) {
-            *timer = *timer - 1;
+
+    if (navigZone == placeName->m_pZone) {
+        if (defaultZone == placeName->m_pZone2 || placeName->m_pZone != NULL) {
+            if (navigZone != NULL || defaultZone != NULL) {
+                if (placeName->m_nAdditionalTimer != 0) {
+                    placeName->m_nAdditionalTimer--;
+                }
+            } else {
+                placeName->m_nAdditionalTimer = 0;
+                placeName->m_pZone = NULL;
+                placeName->m_pZone2 = NULL;
+            }
+        } else {
+            placeName->m_pZone2 = defaultZone;
+            placeName->m_nAdditionalTimer = 250;
         }
     } else {
-        if (first == 0 && second == 0) {
-            *timer = 0;
-            fields[0] = 0;
-            fields[1] = 0;
-        } else if (*timer != 0) {
-            *timer = *timer - 1;
-        }
+        placeName->m_pZone = navigZone;
+        placeName->m_nAdditionalTimer = 250;
     }
-    FUN_0023afb0(p);
+    CPlaceName_Display(placeName);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae88);
@@ -417,8 +442,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ae88);
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023AFA8);
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023afb0(void* p) {
-    s32* fields = (s32*)p;
+void CPlaceName_Display(CPlaceName* placeName) {
     if (D_0048F374 == NULL) {
         FUN_00470cf8();
     }
@@ -426,18 +450,19 @@ extern "C" void FUN_0023afb0(void* p) {
         if (D_0048F374 == NULL) {
             FUN_00470cf8();
         }
-        u8* hud = D_0048F374;
+        CHud* hud = D_0048F374;
         if (D_0048F374 == NULL) {
             FUN_00470cf8();
         }
         FUN_0031c168(hud, FUN_0031c178(D_0048F374));
         return;
     }
+
     s32 value = 0;
-    if (fields[0] != 0) {
-        value = FUN_003673f8(fields[0]);
-    } else if (fields[1] != 0) {
-        value = FUN_003673f8(fields[1]);
+    if (placeName->m_pZone != NULL) {
+        value = FUN_003673f8(placeName->m_pZone);
+    } else if (placeName->m_pZone2 != NULL) {
+        value = FUN_003673f8(placeName->m_pZone2);
     }
     if (D_0048F374 == NULL) {
         FUN_00470cf8();
@@ -466,32 +491,34 @@ extern "C" void FUN_0023b0c0(void** p) {
     } else {
         *p = NULL;
     }
-    FUN_0023b128(p);
+    CCurrentVehicle_Display(p);
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023b128(void* p) {
-    u8* vehicle = *(u8**)p;
+void CCurrentVehicle_Display(void* p) {
+    CCurrentVehicle* currentVehicle = static_cast<CCurrentVehicle*>(p);
+    CVehicle* vehicle = currentVehicle->m_pCurrentVehicle;
     if (vehicle == NULL || vehicle == D_004CD358) {
         if (D_0048F374 == NULL) {
             FUN_00470cf8();
         }
-        FUN_0031c320(D_0048F374, 0);
+        FUN_0031c320(D_0048F374, NULL);
         return;
     }
-    s32 modelIndex = *(s16*)(vehicle + 0x56);
-    u8* modelInfo = NULL;
+
+    s32 modelIndex = vehicle->m_nModelIndex;
+    CVehicleModelInfo* modelInfo = NULL;
     if (modelIndex < D_004CD10C) {
-        modelInfo = D_00486518[modelIndex];
+        modelInfo = reinterpret_cast<CVehicleModelInfo*>(D_00486518[modelIndex]);
     }
     if (D_0048A2A0 == NULL) {
         D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
     }
-    void* text = FUN_003fb1a8(D_0048A2A0, (void*)((u32)modelInfo + 0x158));
+    void* text = FUN_003fb1a8(D_0048A2A0, modelInfo->m_gameName);
     if (D_0048F374 == NULL) {
         FUN_00470cf8();
     }
-    FUN_0031c320(D_0048F374, (s32)text);
+    FUN_0031c320(D_0048F374, text);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b128);
@@ -505,7 +532,7 @@ extern "C" void FUN_0023b218(void) {
 }
 
 extern "C" void FUN_0023b260(void) {
-    FUN_0023ae88(D_0050AA08);
+    CPlaceName_Process(D_0050AA08);
     FUN_00396750(D_0050AA18);
     FUN_00126698(D_0072F658);
     FUN_0023b0c0((void**)D_0050AB78);
@@ -514,7 +541,7 @@ extern "C" void FUN_0023b260(void) {
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (delay-loop / scheduling diff only)
-extern "C" void FUN_0023b2a8(s32 flag, s32 id) {
+void ResetUserDisplayState(s32 flag, s32 id) {
     if (id == 0xffff && flag != 0) {
         FUN_0023ae50(D_0050AA08);
         FUN_0023b090(D_0050AB78);
@@ -524,19 +551,15 @@ extern "C" void FUN_0023b2a8(s32 flag, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b2a8);
 #endif
 
-extern "C" void FUN_0023b2a8(s32, s32);
-
 extern "C" void FUN_0023b330(void) {
-    FUN_0023b2a8(1, 0xffff);
+    ResetUserDisplayState(1, 0xffff);
 }
 
 INCLUDE_ASM("asm/nonmatchings/world_sectors", func_0023B350);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void* FUN_0023b3a8(void* p) {
-    WorldSectors* ws = (WorldSectors*)p;
-
+WorldSectors* WorldSectors_Construct(WorldSectors* ws) {
     ws->m_pStaticDesc = D_00490348;
     ws->m_10 = 0;
     ws->m_14 = 0;
@@ -588,99 +611,84 @@ extern "C" void* FUN_0023b3a8(void* p) {
     ws->m_pQuad2 = &ws->m_quads[2];
     ws->m_cachedBytes = 0;
 
-    WsHeapTail* heap = (WsHeapTail*)D_0051C660;
+    WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(D_0051C660);
     void* callbackMem = FUN_002bd148(0x14);
-    s32* cb = (s32*)FUN_004777f0(callbackMem, D_004ADAD8, ws);
+    WsRefCounted* cb = static_cast<WsRefCounted*>(FUN_004777f0(callbackMem, D_004ADAD8, ws));
     if (cb != NULL) {
-        (*cb) += 1;
+        cb->m_nRefCount++;
     }
 
-    s32** cur = heap->m_vecEnd;
+    WsRefCounted** cur = heap->m_vecEnd;
     if (cur == heap->m_vecCap) {
-        s32 one = 1;
-        s32 sz = (s32)(cur - heap->m_vecBegin);
-        s32* pAdd = &one;
-        if (sz != 0) {
-            pAdd = &sz;
-        }
-        u32 bytes = (u32)(sz + *pAdd) * 4;
-        s32** newBuf;
-        if (sz + *pAdd == 0) {
-            bytes = 0;
-            newBuf = NULL;
-        } else if (bytes < 0x101) {
-            newBuf = (s32**)FUN_0046fc98(bytes);
+        s32 sz = static_cast<s32>(cur - heap->m_vecBegin);
+        s32 capacity = (sz != 0) ? sz * 2 : 1;
+        u32 bytes = static_cast<u32>(capacity) * 4;
+        WsRefCounted** newBuf;
+        if (bytes < 0x101) {
+            newBuf = static_cast<WsRefCounted**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = (s32**)FUN_002bd148(bytes);
+            newBuf = static_cast<WsRefCounted**>(FUN_002bd148(bytes));
         }
-        s32** dst = newBuf;
-        for (s32** src = heap->m_vecBegin; src != cur; src++, dst++) {
+
+        WsRefCounted** dst = newBuf;
+        for (WsRefCounted** src = heap->m_vecBegin; src != cur; ++src, ++dst) {
             if (dst != NULL) {
-                s32* elem = *src;
+                WsRefCounted* elem = *src;
                 *dst = elem;
                 if (elem != NULL) {
-                    (*elem) += 1;
+                    elem->m_nRefCount++;
                 }
             }
         }
-        if (one == 1) {
-            if (dst == NULL) {
-                dst = (s32**)4;
-            } else {
-                *dst = cb;
-                if (cb != NULL) {
-                    (*cb) += 1;
-                }
-                dst++;
+        if (dst != NULL) {
+            *dst = cb;
+            if (cb != NULL) {
+                cb->m_nRefCount++;
             }
-        } else {
-            for (s32 k = one; k != 0; k--, dst++) {
-                if (dst != NULL) {
-                    *dst = cb;
-                    if (cb != NULL) {
-                        (*cb) += 1;
-                    }
-                }
-            }
+            ++dst;
         }
-        s32** oldEnd = heap->m_vecEnd;
-        for (s32** src = heap->m_vecBegin; src != oldEnd; src++) {
-            s32* elem = *src;
+
+        WsRefCounted** oldEnd = heap->m_vecEnd;
+        for (WsRefCounted** src = heap->m_vecBegin; src != oldEnd; ++src) {
+            WsRefCounted* elem = *src;
             if (elem != NULL) {
-                (*elem) -= 1;
-                if (*elem == 0) {
+                elem->m_nRefCount--;
+                if (elem->m_nRefCount == 0) {
                     FUN_002bd1a8(elem);
                 }
             }
         }
+
         if (heap->m_vecBegin != NULL) {
-            u32 oldBytes = (u32)((s32)heap->m_vecCap - (s32)heap->m_vecBegin);
+            u32 oldBytes = static_cast<u32>(reinterpret_cast<u8*>(heap->m_vecCap) -
+                                            reinterpret_cast<u8*>(heap->m_vecBegin));
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(heap->m_vecBegin, oldBytes);
             } else {
                 FUN_002bd1a8(heap->m_vecBegin);
             }
         }
-        heap->m_vecCap = (s32**)((u8*)newBuf + bytes);
+        heap->m_vecCap = reinterpret_cast<WsRefCounted**>(reinterpret_cast<u8*>(newBuf) + bytes);
         heap->m_vecBegin = newBuf;
         heap->m_vecEnd = dst;
     } else {
         if (cur != NULL) {
             *cur = cb;
             if (cb != NULL) {
-                (*cb) += 1;
+                cb->m_nRefCount++;
             }
         }
         heap->m_vecEnd = cur + 1;
     }
 
     if (heap->m_bRegisteredHook != 0) {
-        typedef void (*WsCallbackFn)(s32*, s32);
-        (*(WsCallbackFn*)(cb[1] + 8))(cb, 0);
+        typedef void (*WsCallbackFn)(WsRefCounted*, s32);
+        WsCallbackFn callback = *reinterpret_cast<WsCallbackFn*>(cb->m_pData + 8);
+        callback(cb, 0);
     }
     if (cb != NULL) {
-        (*cb) -= 1;
-        if (*cb == 0) {
+        cb->m_nRefCount--;
+        if (cb->m_nRefCount == 0) {
             FUN_002bd1a8(cb);
         }
     }
@@ -706,17 +714,17 @@ extern "C" void FUN_0023b830(void* p, u32 value) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023b860(void* p) {
-    FUN_002418f0(p, 1);
-    FUN_0023d4d0(p);
-    u8* base = (u8*)p;
-    ws_fill((u32*)(base + 0x418), (u32*)(base + 0x5a8), 0);
-    *(u32*)(*(u8**)(base + 0x248) + 0x18) = 0;
-    *(u32*)(*(u8**)(base + 0x250) + 0x18) = 0;
-    *(u32*)(*(u8**)(base + 0x258) + 0x18) = 0;
-    *(u32*)(base + 0x5d4) = 0;
-    *(u32*)(base + 0x260) = 0;
-    *(u32*)(base + 0x5d0) = 0;
+void WorldSectors_Reset(WorldSectors* ws) {
+    FUN_002418f0(ws, 1);
+    FUN_0023d4d0(ws);
+
+    ws_fill(ws->m_slotValues, ws->m_slotValues + 100, 0u);
+    ws->m_pCell0->m_field18 = 0;
+    ws->m_pCell1->m_field18 = 0;
+    ws->m_pCell2->m_field18 = 0;
+    ws->m_height = 0.0f;
+    ws->m_pOverride = NULL;
+    ws->m_width = 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b860);
