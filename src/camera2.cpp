@@ -348,9 +348,14 @@ s32 FUN_003846c8(u8* cam, s32 flag);
 s32 FUN_00385b10(u8* cam);
 s32 FUN_003861d8(u8* cam);
 s32 FUN_003868c0(u8* cam);
-s32 FUN_00386d10(f32 param_1, u8* param_2, s32 param_3, void* param_4, void* param_5, s32 param_6);
+s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad* targetPos,
+                      s32 checkLos) __asm__("FUN_00386d10");
 
 } // extern "C"
+
+static inline void SetIgnoredCollisionEntity(CEntity* entity) {
+    D_004CD184 = reinterpret_cast<u32>(entity);
+}
 
 #ifdef NON_MATCHING
 struct CameraMatrixTemp {
@@ -3188,7 +3193,7 @@ s32 Process_ObbeCamFixed(CCam* cam) {
                   (data.m_fInitialFov - data.m_fFovBlendStart) * 0.5f;
     }
 
-    if (FUN_00386d10(t, (u8*)cam, 0x14, &prevPos, &pos, 0) == 0) {
+    if (CheckObbeCamFrame(t, cam, 0x14, &prevPos, &pos, 0) == 0) {
         SetObbeCamView(roll, fov, data.m_fNearClip, 1.0f, cam, &prevPos, &pos);
         return 1;
     }
@@ -3352,7 +3357,7 @@ s32 CCam::Process_ObbeLampPost(s32 flag) {
                                (fov - D_004890B8) * 0.5f;
     }
 
-    if (FUN_00386d10(t, (u8*)this, 0x15, &prevPos, &pos, 0) != 0) {
+    if (CheckObbeCamFrame(t, this, 0x15, &prevPos, &pos, 0) != 0) {
         D_00489060[1] = 1;
         return 0;
     }
@@ -3587,7 +3592,7 @@ s32 CCam::Process_ObbeTwoLampPosts(s32 flag) {
         sweepPos[2] = prevPos.z;
     }
 
-    if (FUN_00386d10(t, (u8*)this, 0x16, &prevPos, &pos, 0) != 0) {
+    if (CheckObbeCamFrame(t, this, 0x16, &prevPos, &pos, 0) != 0) {
         D_00489060[2] = 1;
         return 0;
     }
@@ -3751,7 +3756,7 @@ s32 Process_ObbeFlyBy(CCam* cam) {
         }
     }
 
-    if (FUN_00386d10(t, (u8*)cam, 0x17, &camPos, &pos, 0) == 0) {
+    if (CheckObbeCamFrame(t, cam, 0x17, &camPos, &pos, 0) == 0) {
         SetObbeCamView(0.0f, fov, fov * -0.13857143f + 10.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
@@ -3787,45 +3792,50 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385ac0);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x36 (OBBE slot 0x1A): orbiting side camera around the player.
-s32 FUN_00385b10(u8* cam) {
+s32 CheckObbeCam26(CCam* cam) {
     D_006F44D0.m_bUseNearClipScript = 0;
-    u8* target = *(u8**)(cam + 0x70);
-    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL || !target->IsVehicle()) {
         return 0;
     }
-    u8* ent1;
-    void* ent2;
-    f32 pos[4];
-    f32 camPos[4];
-    f32 up[4];
-    f32 right[4];
-    f32 front[4];
-    f32 moveSpeed[4];
+
+    CEntity* ent1;
+    CEntity* ent2;
+    CVectorPad pos;
+    CVectorPad camPos;
+    CVectorPad up;
+    CVectorPad right;
+    CVectorPad front;
+    CVectorPad moveSpeed;
     f32 moveMag;
-    f32 turnSpeed[4];
+    CVectorPad turnSpeed;
     f32 turnMag;
-    u8 scratch[16];
-    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
-                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    CSphere boundSphere;
+    GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
+                         &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
+
     s32 curTime = D_004CD104;
-    if (pos[2] < D_0048910C) {
+    if (pos.z < D_0048910C) {
         D_00489078 = 1;
         return 0;
     }
+
     if (D_00489084 != 0x36 || D_00488FD8 < (u32)D_004CD124 - 1U) {
-        u8 col[64];
-        u8 entTmp[16];
         D_00488FE0 = curTime + D_00489000;
         D_00489084 = 0x36;
-        D_004CD184 = (u32)ent1;
+        SetIgnoredCollisionEntity(ent1);
         D_00488FDC = curTime;
         D_00489060[6] = 0;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[6] = 1;
             return 0;
         }
+
         D_006F44A4 = 1.0f;
         if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
             D_006F44A4 = -D_006F44A4;
@@ -3833,56 +3843,44 @@ s32 FUN_00385b10(u8* cam) {
         if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
             D_00489108 = -1.0f;
         }
-    } else if (FUN_00381ab0(cam) < D_00489110) {
+    } else if (FUN_00381ab0((u8*)cam) < D_00489110) {
         D_00489078 = 1;
         return 0;
     }
+
     f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
-    f32 n1[3];
-    f32 n2[3];
-    f32 lenSq = front[0] * front[0] + front[1] * front[1] + front[2] * front[2];
-    n1[1] = front[1];
-    n1[2] = front[2];
-    if (lenSq <= 0.0f) {
-        n1[0] = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_ps2(lenSq);
-        n1[2] = front[2] * inv;
-        n1[0] = front[0] * inv;
-        n1[1] = front[1] * inv;
-    }
-    lenSq = right[0] * right[0] + right[1] * right[1] + right[2] * right[2];
-    n2[1] = right[1];
-    n2[2] = right[2];
-    if (lenSq <= 0.0f) {
-        n2[0] = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_ps2(lenSq);
-        n2[2] = right[2] * inv;
-        n2[0] = right[0] * inv;
-        n2[1] = right[1] * inv;
-    }
-    n2[0] *= D_00489108;
-    n2[1] *= D_00489108;
-    n2[2] *= D_00489108;
+
+    CVectorPad frontN = front;
+    NormaliseVec(frontN);
+    CVectorPad rightN = right;
+    NormaliseVec(rightN);
+    rightN *= D_00489108;
+
     f32 s = t - 0.5f;
-    f32 qx = s * (D_00489128 * up[0]);
-    f32 qy = s * (D_00489128 * up[1]);
-    f32 qz = s * (D_00489128 * up[2]);
-    f32 base[3];
-    base[0] = pos[0] + D_00489114 * n1[0] + D_00489118 * n2[0] + D_0048911C * up[0] + D_006F44A4 * qx;
-    base[1] = pos[1] + D_00489114 * n1[1] + D_00489118 * n2[1] + D_0048911C * up[1] + D_006F44A4 * qy;
-    base[2] = pos[2] + D_00489114 * n1[2] + D_00489118 * n2[2] + D_0048911C * up[2] + D_006F44A4 * qz;
-    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489124);
-    camPos[0] = base[0] + ang * (D_00489120 * up[0]);
-    camPos[1] = base[1] + ang * (D_00489120 * up[1]);
-    camPos[2] = base[2] + ang * (D_00489120 * up[2]);
+    f32 qx = s * (D_00489128 * up.x);
+    f32 qy = s * (D_00489128 * up.y);
+    f32 qz = s * (D_00489128 * up.z);
+
+    CVectorPad base;
+    base.x = pos.x + D_00489114 * frontN.x + D_00489118 * rightN.x +
+             D_0048911C * up.x + D_006F44A4 * qx;
+    base.y = pos.y + D_00489114 * frontN.y + D_00489118 * rightN.y +
+             D_0048911C * up.y + D_006F44A4 * qy;
+    base.z = pos.z + D_00489114 * frontN.z + D_00489118 * rightN.z +
+             D_0048911C * up.z + D_006F44A4 * qz;
+
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0,
+                                  (f32)D_00489124);
+    camPos.x = base.x + ang * (D_00489120 * up.x);
+    camPos.y = base.y + ang * (D_00489120 * up.y);
+    camPos.z = base.z + ang * (D_00489120 * up.z);
+
     {
-        u8 col[64];
-        u8 entTmp[16];
-        D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        SetIgnoredCollisionEntity(ent1);
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        SetIgnoredCollisionEntity(NULL);
         if (D_006F44AC == 0) {
             D_006F44AC = 1;
             D_006F44A8 = D_0048912C;
@@ -3901,8 +3899,9 @@ s32 FUN_00385b10(u8* cam) {
             }
         }
     }
-    if (FUN_00386d10(t, cam, 0x1A, camPos, pos, 0) == 0) {
-        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+
+    if (CheckObbeCamFrame(t, cam, 0x1A, &camPos, &pos, 0) == 0) {
+        SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
     D_00489060[6] = 1;
@@ -3914,45 +3913,50 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00385b10);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x37 (OBBE slot 0x1B): sweeping chase camera with randomized side/direction.
-s32 FUN_003861d8(u8* cam) {
+s32 CheckObbeCam27(CCam* cam) {
     D_006F4D64 = 0;
-    u8* target = *(u8**)(cam + 0x70);
-    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL || !target->IsVehicle()) {
         return 0;
     }
-    u8* ent1;
-    void* ent2;
-    f32 pos[4];
-    f32 camPos[4];
-    f32 up[4];
-    f32 right[4];
-    f32 front[4];
-    f32 moveSpeed[4];
+
+    CEntity* ent1;
+    CEntity* ent2;
+    CVectorPad pos;
+    CVectorPad camPos;
+    CVectorPad up;
+    CVectorPad right;
+    CVectorPad front;
+    CVectorPad moveSpeed;
     f32 moveMag;
-    f32 turnSpeed[4];
+    CVectorPad turnSpeed;
     f32 turnMag;
-    u8 scratch[16];
-    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
-                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    CSphere boundSphere;
+    GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
+                         &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
+
     s32 curTime = D_004CD104;
-    if (pos[2] < D_00489134) {
+    if (pos.z < D_00489134) {
         D_0048907C = 1;
         return 0;
     }
+
     if (D_00489084 != 0x37 || D_00488FD8 < (u32)D_004CD124 - 1U) {
-        u8 col[64];
-        u8 entTmp[16];
         D_00489084 = 0x37;
         D_00488FE0 = curTime + D_00489004;
-        D_004CD184 = (u32)ent1;
+        SetIgnoredCollisionEntity(ent1);
         D_00489060[7] = 0;
         D_00488FDC = curTime;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[7] = 1;
             return 0;
         }
+
         D_006F44B0 = 1.0f;
         if (FUN_00443bc8(FUN_00408058(), 2) == 0) {
             D_006F44B0 = -D_006F44B0;
@@ -3965,72 +3969,39 @@ s32 FUN_003861d8(u8* cam) {
             D_00489130 = -1.0f;
         }
     }
+
     f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
-    f32 frontN[4];
-    frontN[0] = front[0];
-    frontN[1] = front[1];
-    frontN[2] = front[2];
-    frontN[3] = front[3];
-    f32 magSq = front[0] * front[0] + front[1] * front[1] + front[2] * front[2];
-    if (magSq <= 0.0f) {
-        frontN[0] = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_ps2(magSq);
-        frontN[0] = front[0] * inv;
-        frontN[1] = front[1] * inv;
-        frontN[2] = front[2] * inv;
-    }
-    f32 rightN[4];
-    rightN[0] = right[0];
-    rightN[1] = right[1];
-    rightN[2] = right[2];
-    rightN[3] = right[3];
-    magSq = right[0] * right[0] + right[1] * right[1] + right[2] * right[2];
-    if (magSq <= 0.0f) {
-        rightN[0] = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf_ps2(magSq);
-        rightN[0] = right[0] * inv;
-        rightN[1] = right[1] * inv;
-        rightN[2] = right[2] * inv;
-    }
+
+    CVectorPad frontN = front;
+    NormaliseVec(frontN);
+    CVectorPad rightN = right;
+    NormaliseVec(rightN);
+
     f32 sFront = (t * -2.0f + 1.0f) * D_006F44B4;
-    frontN[0] *= sFront;
-    frontN[1] *= sFront;
-    frontN[2] *= sFront;
+    frontN *= sFront;
     f32 sRight = (1.0f - t) * D_00489130;
-    rightN[0] *= sRight;
-    rightN[1] *= sRight;
-    rightN[2] *= sRight;
-    f32 offFront[4];
-    offFront[0] = D_00489138 * frontN[0];
-    offFront[1] = D_00489138 * frontN[1];
-    offFront[2] = D_00489138 * frontN[2];
-    f32 offRight[3];
-    offRight[0] = D_0048913C * rightN[0];
-    offRight[1] = D_0048913C * rightN[1];
-    offRight[2] = D_0048913C * rightN[2];
-    f32 offUp[4];
-    offUp[0] = D_00489140 * up[0];
-    offUp[1] = D_00489140 * up[1];
-    offUp[2] = D_00489140 * up[2];
-    camPos[0] = pos[0] + offFront[0] + offRight[0] + offUp[0];
-    camPos[1] = pos[1] + offFront[1] + offRight[1] + offUp[1];
-    camPos[2] = pos[2] + offFront[2] + offRight[2] + offUp[2];
-    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0, (f32)D_00489148);
-    f32 dUp[3];
-    dUp[0] = D_00489144 * up[0];
-    dUp[1] = D_00489144 * up[1];
-    dUp[2] = D_00489144 * up[2];
-    camPos[0] += ang * dUp[0];
-    camPos[1] += ang * dUp[1];
-    camPos[2] += ang * dUp[2];
+    rightN *= sRight;
+
+    CVectorPad offFront = D_00489138 * frontN;
+    CVectorPad offRight = D_0048913C * rightN;
+    CVectorPad offUp = D_00489140 * up;
+    camPos.x = pos.x + offFront.x + offRight.x + offUp.x;
+    camPos.y = pos.y + offFront.y + offRight.y + offUp.y;
+    camPos.z = pos.z + offFront.z + offRight.z + offUp.z;
+
+    f32 ang = ComputeObbeSinAngle((f32)curTime, (f32)D_00488FDC, (f32)D_00488FE0,
+                                  (f32)D_00489148);
+    CVectorPad dUp = D_00489144 * up;
+    camPos.x += ang * dUp.x;
+    camPos.y += ang * dUp.y;
+    camPos.z += ang * dUp.z;
+
     {
-        u8 col[64];
-        u8 entTmp[16];
-        D_004CD184 = (u32)ent1;
-        u32 los = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0) ^ 1;
-        D_004CD184 = 0;
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        SetIgnoredCollisionEntity(ent1);
+        u32 los = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
+        SetIgnoredCollisionEntity(NULL);
         if (D_006F44BC == 0) {
             D_006F44BC = 1;
             D_006F44B8 = D_0048914C;
@@ -4049,8 +4020,9 @@ s32 FUN_003861d8(u8* cam) {
             }
         }
     }
-    if (FUN_00386d10(t, cam, 0x1B, camPos, pos, 0) == 0) {
-        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+
+    if (CheckObbeCamFrame(t, cam, 0x1B, &camPos, &pos, 0) == 0) {
+        SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
     D_00489060[7] = 1;
@@ -4062,71 +4034,69 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003861d8);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 // CCam fixed mode 0x38 (OBBE slot 0x1C): chase camera placed relative to the target's collision box.
-s32 FUN_003868c0(u8* cam) {
+s32 CheckObbeCam28(CCam* cam) {
     D_006F4D64 = 0;
-    u8* target = *(u8**)(cam + 0x70);
-    if (target == NULL || (*(u64*)(target + 0x48) & 0xE) != 4) {
+    CEntity* target = cam->CamTargetEntity;
+    if (target == NULL || !target->IsVehicle()) {
         return 0;
     }
-    u8* ent1;
-    void* ent2;
-    f32 pos[4];
-    f32 camPos[4];
-    f32 up[4];
-    f32 right[4];
-    f32 front[4];
-    f32 moveSpeed[4];
+
+    CEntity* ent1;
+    CEntity* ent2;
+    CVectorPad pos;
+    CVectorPad camPos;
+    CVectorPad up;
+    CVectorPad right;
+    CVectorPad front;
+    CVectorPad moveSpeed;
     f32 moveMag;
-    f32 turnSpeed[4];
+    CVectorPad turnSpeed;
     f32 turnMag;
-    u8 scratch[16];
-    FUN_00381af0(cam, (void**)&ent1, &ent2, (u32*)pos, (u32*)camPos, (u32*)up, (u32*)right,
-                 (u32*)front, moveSpeed, &moveMag, turnSpeed, &turnMag, (s32)scratch);
+    CSphere boundSphere;
+    GetObbeCamTargetData(cam, &ent1, &ent2, &pos, &camPos, &up, &right, &front,
+                         &moveSpeed, &moveMag, &turnSpeed, &turnMag, &boundSphere);
+
     s32 curTime = D_004CD104;
-    if (pos[2] < D_00489150) {
+    if (pos.z < D_00489150) {
         D_00489080 = 1;
         return 0;
     }
+
     if (D_00489084 != 0x38 || D_00488FD8 < (u32)D_004CD124 - 1U) {
-        u8 col[64];
-        u8 entTmp[16];
         D_00488FE0 = curTime + D_00489008;
         D_00489084 = 0x38;
-        D_004CD184 = (u32)ent1;
+        SetIgnoredCollisionEntity(ent1);
         D_00489060[8] = 0;
         D_00488FDC = curTime;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        SetIgnoredCollisionEntity(NULL);
         if (hit != 0) {
             D_00489060[8] = 1;
             return 0;
         }
     }
-    f32* colModel = *(f32**)(*(s32*)(*(s16*)(ent1 + 0x56) * 4 + D_00486518) + 0x14);
-    f32 sizeY = (colModel[9] - colModel[5]) * 0.5f;
-    f32 sizeZ = (colModel[10] - colModel[6]) * 0.5f;
-    f32 sizeX = (colModel[8] - colModel[4]) * 0.5f;
-    D_00489154 = sizeY + sizeY;
-    f32 off[3];
-    f32 off2[3];
-    off[0] = D_00489154 * front[0];
-    off[1] = D_00489154 * front[1];
-    off[2] = D_00489154 * front[2];
-    off2[0] = D_00489158 * up[0];
-    off2[1] = D_00489158 * up[1];
-    off2[2] = D_00489158 * up[2];
+
+    CColModel* colModel =
+        CModelInfo::ms_modelInfoPtrs[ent1->m_nModelIndex]->GetColModel();
+    f32 height = colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y;
+    D_00489154 = height;
+    CVectorPad off = D_00489154 * front;
+    CVectorPad off2 = D_00489158 * up;
     f32 t = (f32)(curTime - D_00488FDC) / (f32)(D_00488FE0 - D_00488FDC);
-    (void)sizeX;
-    (void)sizeZ;
-    camPos[0] = pos[0] + off[0] + off2[0];
-    camPos[1] = pos[1] + off[1] + off2[1];
-    camPos[2] = pos[2] + off[2] + off2[2];
+
+    camPos.x = pos.x + off.x + off2.x;
+    camPos.y = pos.y + off.y + off2.y;
+    camPos.z = pos.z + off.z + off2.z;
+
     {
-        u8 col[64];
-        u8 entTmp[16];
-        D_004CD184 = (u32)ent1;
-        s32 hit = FUN_001908c0(pos, camPos, col, entTmp, 1, 1, 0, 0);
-        D_004CD184 = 0;
+        CColPoint colPoint;
+        CEntity* hitEntity;
+        SetIgnoredCollisionEntity(ent1);
+        s32 hit = FUN_001908c0(&pos, &camPos, &colPoint, &hitEntity, 1, 1, 0, 0);
+        SetIgnoredCollisionEntity(NULL);
         if (D_006F44C4 == 0) {
             D_006F44C4 = 1;
             D_006F44C0 = D_0048915C;
@@ -4145,8 +4115,9 @@ s32 FUN_003868c0(u8* cam) {
             }
         }
     }
-    if (FUN_00386d10(t, cam, 0x1C, camPos, pos, 0) == 0) {
-        FUN_003825a8(0.0f, 70.0f, 5.0f, 1.0f, cam, camPos, pos);
+
+    if (CheckObbeCamFrame(t, cam, 0x1C, &camPos, &pos, 0) == 0) {
+        SetObbeCamView(0.0f, 70.0f, 5.0f, 1.0f, cam, &camPos, &pos);
         return 1;
     }
     D_00489060[8] = 1;
@@ -4157,25 +4128,26 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003868c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00386d10(f32 t, u8* cam, s32 mode, void* p4, void* p5, s32 checkLos) {
+s32 CheckObbeCamFrame(f32 t, CCam* cam, s32 mode, CVectorPad* camPos, CVectorPad* targetPos,
+                      s32 checkLos) {
+    (void)t;
     s32 idx = mode - 0x14;
     if (D_00489060[idx] == 0) {
-        f32* a = (f32*)p4;
-        f32* b = (f32*)p5;
         bool inRange = false;
-        f32 dist = sqrtf_ps2((b[0] - a[0]) * (b[0] - a[0]) +
-                         (b[1] - a[1]) * (b[1] - a[1]) +
-                         (b[2] - a[2]) * (b[2] - a[2]));
+        f32 dist = sqrtf_ps2((targetPos->x - camPos->x) * (targetPos->x - camPos->x) +
+                             (targetPos->y - camPos->y) * (targetPos->y - camPos->y) +
+                             (targetPos->z - camPos->z) * (targetPos->z - camPos->z));
         if (D_00489010[idx] <= dist && dist <= D_00489038[idx]) {
             inRange = true;
         }
+
         u32 los = 1;
         if (checkLos != 0) {
-            D_004CD184 = *(u32*)(cam + 0x70);
-            u8 col[64];
-            u8 ent[16];
-            los = FUN_001908c0(p5, p4, col, ent, 1, 1, 0, 0) ^ 1;
-            D_004CD184 = 0;
+            SetIgnoredCollisionEntity(cam->CamTargetEntity);
+            CColPoint colPoint;
+            CEntity* hitEntity;
+            los = FUN_001908c0(targetPos, camPos, &colPoint, &hitEntity, 1, 1, 0, 0) ^ 1;
+            SetIgnoredCollisionEntity(NULL);
         }
         if (mode > 0x1C) {
             return 0;
