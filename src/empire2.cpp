@@ -165,6 +165,17 @@ extern "C" {
     extern s32 D_00489F7C;
     extern s32 D_004CD560;
 
+    extern f32 D_00488198;
+    void FUN_0013a0a0(void* self);
+    s32 FUN_0018fc88(CVectorPad* p1, CVectorPad* p2, s32 a, s32 b,
+                     s32 c, s32 d, s32 e, s32 f);
+    void FUN_00225e70(s32 key, u32* vec);
+    u8* FUN_0024a350(void);
+    s32 FUN_00285e80(void* pad);
+    void FUN_002ce4a0(CVectorPad* p1, CVectorPad* p2, s32 dmg);
+    s32 FUN_002ea700(u8* self);
+    s32 FUN_0040d420(void);
+
     u8* FUN_002e56d8(u8* self);
     u8* FUN_002e5710(u8* self);
     u8* FUN_002e6050(u8* self);
@@ -1242,7 +1253,308 @@ extern "C" void FUN_002e6460(u8* self, s32 flags) {
 }
 __asm__(".balign 8\n");
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_002e64b8(u8* self) {
+    FUN_0013a0a0(self);
+
+    bool usePad1 = false;
+    u8* driver = *(u8**)(self + 0x384);
+    if (driver != NULL) {
+        usePad1 = *(s32*)(driver + 0x550) == 1;
+    }
+
+    u8* pad = FUN_002852a8(usePad1 ? 1 : 0);
+    if (FUN_00285e80(pad) != 0) {
+        *(u8*)(self + 0x8A5) = (*(u8*)(self + 0x8A5) == 0) ? 1 : 0;
+    }
+
+    bool bTracking = false;
+    bool bCanDeliver = false;
+    u8* target = NULL;
+    bool runMain = true;
+
+    if ((*(u64*)(self + 0x48) & 0x200000ULL) != 0) {
+        *(s32*)(self + 0x898) = 0;
+        runMain = false;
+    } else if (FUN_0040d490() != 0) {
+        *(s32*)(self + 0x898) = 0;
+        runMain = false;
+    } else {
+        s32 state = *(s8*)(self + 0x215);
+        bool resolved = false;
+
+        if (state == 0x1B) {
+            bool inVehicle = false;
+            if (FUN_0024a2d0() != NULL) {
+                if (*(s32*)(FUN_0024a2d0() + 0x354) == 4) {
+                    inVehicle = true;
+                } else if (*(s32*)(FUN_0024a2d0() + 0x354) == 5) {
+                    inVehicle = true;
+                }
+            }
+            if (!inVehicle) {
+                target = FUN_0024a350();
+                bTracking = true;
+                bCanDeliver = true;
+                resolved = true;
+            }
+        }
+
+        if (!resolved) {
+            if (state == 0x1D) {
+                target = *(u8**)(self + 0x1B8);
+                if (target != NULL && (*(u64*)(self + 0x820) & 0x200ULL) != 0) {
+                    bTracking = true;
+                    bCanDeliver = false;
+                    resolved = true;
+                }
+            }
+        }
+
+        if (!resolved) {
+            if (((*(u64*)(self + 0x48) >> 4) & 0x1F) == 0 &&
+                *(s16*)(self + 0x56) == 0x105 &&
+                *(u8*)(self + 0x8A5) != 0) {
+                bTracking = true;
+                bCanDeliver = false;
+                target = NULL;
+            }
+        }
+
+        if ((*(u64*)(self + 0xE8) & 0x10000000000ULL) != 0) {
+            bTracking = false;
+            bCanDeliver = false;
+        }
+        *(u8*)(self + 0x8A5) = bTracking ? 1 : 0;
+
+        if (bTracking) {
+            CVectorPad targetPos;
+            CVectorPad targetVel;
+            if (target != NULL) {
+                targetPos = *(CVectorPad*)(target + 0x30);
+                targetVel = *(CVectorPad*)(target + 0x140);
+            } else {
+                targetPos.x = *(f32*)(self + 0x30) + *(f32*)(self + 0x10) * 10.0f +
+                              *(f32*)(self + 0x20) * (-30.0f);
+                targetPos.y = *(f32*)(self + 0x34) + *(f32*)(self + 0x14) * 10.0f +
+                              *(f32*)(self + 0x24) * (-30.0f);
+                targetPos.z = *(f32*)(self + 0x38) + *(f32*)(self + 0x18) * 10.0f +
+                              *(f32*)(self + 0x28) * (-30.0f);
+                targetPos.pad = 0.0f;
+                targetVel = *(CVectorPad*)(self + 0x140);
+            }
+
+            s32 delta = D_004CD104 - *(s32*)(self + 0x888);
+            while (delta > 1000) {
+                delta -= 1000;
+                f32* histX = (f32*)(self + 0x858);
+                f32* histY = (f32*)(self + 0x870);
+                for (s32 k = 5; k > 0; k--) {
+                    histX[k] = histX[k - 1];
+                    histY[k] = histY[k - 1];
+                }
+                *(s32*)(self + 0x888) += 1000;
+                *(f32*)(self + 0x858) =
+                    targetPos.x + targetVel.x * 50.0f + targetVel.x * 50.0f;
+                *(f32*)(self + 0x870) =
+                    targetPos.y + targetVel.y * 50.0f + targetVel.y * 50.0f;
+            }
+
+            f32 frac = (f32)delta * 0.001f;
+            *(f32*)(self + 0x894) = targetPos.z;
+            f32 interpX = *(f32*)(self + 0x85C) * frac +
+                          *(f32*)(self + 0x860) * (1.0f - frac);
+            f32 interpY = *(f32*)(self + 0x874) * frac +
+                          *(f32*)(self + 0x878) * (1.0f - frac);
+            *(f32*)(self + 0x88C) = interpX;
+            *(f32*)(self + 0x890) = interpY;
+
+            f32 dx = interpX - *(f32*)(self + 0x30);
+            f32 dy = interpY - *(f32*)(self + 0x34);
+            f32 dist = CVectorSqrt(dx * dx + dy * dy);
+            f32 closeness;
+            if (dist > 60.0f) {
+                closeness = 0.0f;
+            } else if (dist < 40.0f) {
+                closeness = 1.0f;
+            } else {
+                closeness = 1.0f - (dist - 40.0f) * 0.05f;
+            }
+            *(f32*)(self + 0x898) = closeness;
+
+            f32 tdx = targetPos.x - interpX;
+            f32 tdy = targetPos.y - interpY;
+            if (closeness < 0.9f || tdx * tdx + tdy * tdy > 49.0f) {
+                *(s32*)(self + 0x2A4) = D_004CD104;
+                *(s32*)(self + 0x89C) = D_004CD104;
+            } else if ((u32)*(s32*)(self + 0x8A0) < (u32)D_004CD104) {
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(self + 0x60), 0x71);
+                *(s32*)(self + 0x8A0) =
+                    D_004CD104 + (s32)(FUN_00408058() & 0xFFF) + 0x1194;
+            }
+
+            if (bCanDeliver && driver != NULL && *(f32*)(driver + 0x4E4) > 0.0f) {
+                s32 threshold = 0;
+                u8* playerPed = FUN_0024a430();
+                switch (*(u32*)(playerPed + 0x920)) {
+                    case 0:
+                    case 1:
+                    case 2:
+                        threshold = 999999;
+                        break;
+                    case 3:
+                        threshold = 10000;
+                        break;
+                    case 4:
+                        threshold = 5000;
+                        break;
+                    case 5:
+                        threshold = 3500;
+                        break;
+                    case 6:
+                        threshold = 2000;
+                        break;
+                }
+                if (FUN_0040d420() != 0) {
+                    threshold /= 2;
+                }
+                if (target != FUN_0024a430()) {
+                    threshold = 5000;
+                }
+
+                playerPed = FUN_0024a430();
+                if ((*(u64*)(playerPed + 0x918) & 0x1000000000000ULL) != 0) {
+                    *(s32*)(self + 0x2A4) = D_004CD104;
+                    *(s32*)(self + 0x89C) = D_004CD104;
+                } else {
+                    CVectorPad point;
+                    point.x = *(f32*)(self + 0x00) * 0.0f +
+                              *(f32*)(self + 0x10) * 3.5f +
+                              *(f32*)(self + 0x20) * (-1.0f) +
+                              *(f32*)(self + 0x30);
+                    point.y = *(f32*)(self + 0x04) * 0.0f +
+                              *(f32*)(self + 0x14) * 3.5f +
+                              *(f32*)(self + 0x24) * (-1.0f) +
+                              *(f32*)(self + 0x34);
+                    point.z = *(f32*)(self + 0x08) * 0.0f +
+                              *(f32*)(self + 0x18) * 3.5f +
+                              *(f32*)(self + 0x28) * (-1.0f) +
+                              *(f32*)(self + 0x38);
+                    point.pad = 0.0f;
+
+                    s32 lastTime = *(s32*)(self + 0x89C);
+                    if ((u32)(lastTime + threshold) < (u32)D_004CD104) {
+                        if ((u32)(lastTime + threshold) >= (u32)D_004CD16C) {
+                            if (FUN_0018fc88(&point, &targetPos, 1, 0, 0, 0, 0, 0) == 0) {
+                                *(s32*)(self + 0x2A4) = D_004CD104;
+                                *(s32*)(self + 0x89C) = D_004CD104;
+                            }
+                            lastTime = *(s32*)(self + 0x89C);
+                        }
+
+                        if ((u32)(lastTime + threshold) < (u32)D_004CD104 &&
+                            (u32)*(s32*)(self + 0x2A4) < (u32)D_004CD104) {
+                            CVectorPad spawnPos = targetPos;
+                            spawnPos.x += (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
+                            spawnPos.y += (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
+
+                            f32 diffX = targetPos.x - point.x;
+                            f32 diffY = targetPos.y - point.y;
+                            f32 diffZ = targetPos.z - point.z;
+                            f32 lenSq = diffX * diffX + diffY * diffY + diffZ * diffZ;
+                            f32 dirX = diffX;
+                            f32 dirY = diffY;
+                            f32 dirZ = diffZ;
+                            if (lenSq <= 0.0f) {
+                                dirX = 1.0f;
+                            } else {
+                                f32 inv = 1.0f / CVectorSqrt(lenSq);
+                                dirX *= inv;
+                                dirY *= inv;
+                                dirZ *= inv;
+                            }
+
+                            CVectorPad p1;
+                            p1.x = point.x + dirX * 3.0f;
+                            p1.y = point.y + dirY * 3.0f;
+                            p1.z = point.z + dirZ * 3.0f;
+                            p1.pad = 0.0f;
+
+                            CVectorPad p2;
+                            p2.x = spawnPos.x + dirX * 3.0f;
+                            p2.y = spawnPos.y + dirY * 3.0f;
+                            p2.z = spawnPos.z + dirZ * 3.0f;
+                            p2.pad = 0.0f;
+
+                            FUN_002ce4a0(&p1, &p2, 0x14);
+                            FUN_002fa458(0.0f, 1.0f, D_00520D60,
+                                         *(s32*)(self + 0x60), 0x37);
+                            if (FUN_004080b8() < D_00488198) {
+                                *(s32*)(self + 0x2A4) = D_004CD104 + 400;
+                            } else {
+                                *(s32*)(self + 0x2A4) = D_004CD104 + 0x96;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (*(s8*)(self + 0x215) == 0x1B && *(u8*)(self + 0x851) != 0) {
+        FUN_002ea700(self);
+    }
+
+    for (s32 i = 0; i < 4; i++) {
+        u8* counter = (u8*)(self + 0x852 + i);
+        if (*counter == 0) {
+            continue;
+        }
+        (*counter)--;
+
+        CVector corner;
+        FUN_002eaaf8(&corner, self, i);
+
+        CVectorPad world;
+        world.x = *(f32*)(self + 0x00) * corner.x +
+                  *(f32*)(self + 0x10) * corner.y +
+                  *(f32*)(self + 0x20) * corner.z +
+                  *(f32*)(self + 0x30);
+        world.y = *(f32*)(self + 0x04) * corner.x +
+                  *(f32*)(self + 0x14) * corner.y +
+                  *(f32*)(self + 0x24) * corner.z +
+                  *(f32*)(self + 0x34);
+        world.z = *(f32*)(self + 0x08) * corner.x +
+                  *(f32*)(self + 0x18) * corner.y +
+                  *(f32*)(self + 0x28) * corner.z +
+                  *(f32*)(self + 0x38);
+        world.pad = 0.0f;
+        FUN_00225c20((s32)(self + i), 1, &world, 0, 0);
+
+        if (*counter == 0) {
+            CVector scaledCorner;
+            FUN_002eaaf8(&scaledCorner, self, i);
+            f32 cx = scaledCorner.x * 0.05f;
+            f32 cy = scaledCorner.y * 0.05f;
+            f32 cz = scaledCorner.z * 0.05f;
+
+            CVectorPad update;
+            update.x = *(f32*)(self + 0x00) * cx +
+                       *(f32*)(self + 0x10) * cy +
+                       *(f32*)(self + 0x20) * cz;
+            update.y = *(f32*)(self + 0x04) * cx +
+                       *(f32*)(self + 0x14) * cy +
+                       *(f32*)(self + 0x24) * cz;
+            update.z = 0.0f;
+            update.pad = 0.0f;
+            FUN_00225e70((s32)(self + i), (u32*)&update);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e64b8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
