@@ -1,5 +1,15 @@
 #include "common.h"
 #include "CPhysical.h"
+#include "CPed.h"
+#include "CAutomobile.h"
+#include "CFire.h"
+
+struct CPedInitTarget {
+    void** m_vtable;
+    inline void Init(CPed* ped) {
+        ((void (*)(CPedInitTarget*, CPed*))m_vtable[7])(this, ped);
+    }
+};
 
 extern "C" {
     void* FUN_004767b0(void* pool);
@@ -209,251 +219,252 @@ extern u32 D_004AB848;
 extern u32 D_00486DBC;
     extern u32 D_00486DB8;
 
+} // extern "C"
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8* FUN_001ed840(u8* ped, s32 pedType) {
-    FUN_00346d08(ped);
-    *(u32*)(ped + 0x1C0) = 0;
-    *(void**)(ped + 0x5C) = &D_004900C8;
-    *(u32*)(ped + 0x240) = 0;
-    *(u64*)(ped + 0x248) &= ~1ULL;
-    *(u32*)(ped + 0x318) = 0;
-    *(u32*)(ped + 0x31C) = 0;
-    FUN_002edca8(ped + 0x330, ped);
-    FUN_0017aa30(ped + 0x360);
+void CPed::Construct(s32 pedType) {
+    FUN_00346d08(this);
+    m_pTrackedEntity = NULL;
+    m_vtable = &D_004900C8;
+    m_pAnimMatrix = NULL;
+    m_nAnimMatrixFlags &= ~1ULL;
+    m_vecAnimMoveDelta.x = 0.0f;
+    m_vecAnimMoveDelta.y = 0.0f;
+    FUN_002edca8(&m_pedIK, this);
+    FUN_0017aa30(&m_pathFind);
     for (s32 i = 0; i < 8; i++) {
-        *(u16*)(ped + 0x3B0 + i * 10 + 8) &= 0x800F;
+        m_pathNodeObjPool[i].m_flags &= 0x800F;
     }
-    *(u32*)(ped + 0x4D0) = 0;
-    *(u64*)(ped + 0x4D8) &= ~1ULL;
-    *(f32*)(ped + 0x4E4) = 100.0f;
-    *(u32*)(ped + 0x4E8) = 0;
-    *(u32*)(ped + 0x4F8) = 0;
-    *(s32*)(ped + 0x550) = pedType;
+    m_pMatrix4D0 = NULL;
+    m_nMatrixFlags4D8 &= ~1ULL;
+    m_fHealth = 100.0f;
+    m_fArmour = 0.0f;
+    m_fSprintEnergy = 0.0f;
+    m_nPedType = pedType;
     for (s32 i = 0; i < 10; i++) {
-        FUN_004768a8(ped + 0x574 + i * 0x1C, 0);
+        FUN_004768a8(&m_Weapons[i], 0);
     }
-    *(u8*)(ped + 0x78B) = 0;
-    *(u8*)(ped + 0x793) = 5;
-    *(u64*)(ped + 0x6F0) &= ~0x200000000ULL;
-    *(u32*)(ped + 0x7A8) = 0;
-    *(u32*)(ped + 0x7AC) = 0;
-    *(u16*)(ped + 0x7B2) = 0xEF;
-    *(u16*)(ped + 0x7B0) = 0xEF;
-    *(u8*)(ped + 0x7B4) = 1;
-    FUN_003cc198(ped + 0x7E0);
-    *(u32*)(ped + 0x824) = 0;
-    *(u32*)(ped + 0x8A4) = 0;
-    *(u32*)(ped + 0x8B0) = 0;
-    *(u32*)(ped + 0x8C4) = 1;
-    *(u32*)(ped + 0x8CC) = 0;
-    *(f32*)(ped + 0x828) = 100.0f;
-    FUN_00186970(ped + 0x8EC);
-    *(u32*)(ped + 0x8F4) = 1;
-    *(s32*)(ped + 0x8F8) = -1;
-    *(u32*)(ped + 0x870) = 0;
-    *(u32*)(ped + 0x280) = 0;
-    *(u32*)(ped + 0x2A4) = 0;
-    *(f32*)(ped + 0x8FC) = 10.0f;
-    *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x1200EULL) | 0x12006ULL;
-    FUN_00219078(ped, 0);
-    *(u32*)(ped + 0x2A0) = 0;
-    *(u32*)(ped + 0x484) = 0;
-    *(u32*)(ped + 0x480) = 0;
-    *(u32*)(ped + 0x30C) = 0;
-    *(f32*)(ped + 0x320) = 0.0f;
-    *(f32*)(ped + 0x324) = 0.0f;
-    *(f32*)(ped + 0x328) = 0.0f;
-    *(s32*)(ped + 0x540) = -1;
-    *(u32*)(ped + 0x53C) = 0;
-    *(u32*)(ped + 0x2A8) = 0;
-    *(u32*)(ped + 0x564) = 0;
-    *(u32*)(ped + 0x81C) = 0;
-    *(f32*)(ped + 0x814) = 0.0f;
-    *(f32*)(ped + 0x818) = 0.0f;
-    *(u32*)(ped + 0x548) = 0;
-    *(u32*)(ped + 0x568) = 0;
-    *(u32*)(ped + 0x6C0) = 0;
-    *(u32*)(ped + 0x6C4) = 0;
-    *(u32*)(ped + 0x6D0) = 0;
-    *(u32*)(ped + 0x56C) = 0;
-    *(u32*)(ped + 0x6C8) = 0;
-    *(u32*)(ped + 0x6CC) = 0;
-    *(u32*)(ped + 0x6D4) = 0;
-    *(u32*)(ped + 0x6D8) = 0;
-    *(u32*)(ped + 0x6DC) = 0;
-    *(u32*)(ped + 0x6E0) = 0;
-    *(u32*)(ped + 0x6E4) = 0;
-    *(u32*)(ped + 0x6E8) = 0;
-    *(f32*)(ped + 0x794) = 0.0f;
-    *(f32*)(ped + 0x798) = 0.0f;
-    *(f32*)(ped + 0x8E0) = 0.0f;
-    *(f32*)(ped + 0x8E8) = 15.0f;
-    *(u16*)(ped + 0x8F2) = 10;
-    *(f32*)(ped + 0x8E4) = 0.0f;
-    *(u32*)(ped + 0x514) = 0;
-    *(f32*)(ped + 0x520) = 0.0f;
-    *(f32*)(ped + 0x524) = 0.0f;
-    *(f32*)(ped + 0x528) = 0.0f;
+    m_nField78B = 0;
+    m_nField793 = 5;
+    m_nFlags6F0 &= ~0x200000000ULL;
+    m_lastSoundStart = 0;
+    m_soundStart = 0;
+    m_lastQueuedSound = 0xEF;
+    m_queuedSound = 0xEF;
+    m_canTalk = 1;
+    FUN_003cc198(&m_sub7E0);
+    m_pAttackEntity = NULL;
+    m_objective = 0;
+    m_nField8B0 = 0;
+    m_nPedState = 1;
+    m_nWaitState = 0;
+    m_fField828 = 100.0f;
+    FUN_00186970(&m_sub8EC);
+    CharCreatedBy = 1;
+    m_nField8F8 = -1;
+    m_pEntity870 = NULL;
+    m_prevObjective = 0;
+    m_leader = NULL;
+    m_fField8FC = 10.0f;
+    m_nFlags = (m_nFlags & ~0x1200EULL) | 0x12006ULL;
+    FUN_00219078(this, 0);
+    m_attractorHeading = 0.0f;
+    m_carInObjective = NULL;
+    m_pMyVehicle = NULL;
+    m_pVehicleAnim = NULL;
+    m_vecOffsetSeek.x = 0.0f;
+    m_vecOffsetSeek.y = 0.0f;
+    m_vecOffsetSeek.z = 0.0f;
+    m_positionInQueue = -1;
+    m_attractor = NULL;
+    m_pedFormation = 0;
+    m_nLookTimer = 0;
+    m_nPedStateTimer = 0;
+    m_fField814 = 0.0f;
+    m_fField818 = 0.0f;
+    m_nTimer548 = 0;
+    m_nField568 = 0;
+    m_leaveCarTimer = 0;
+    m_nField6C4 = 0;
+    m_attackTimer = 0;
+    m_nField56C = 0;
+    m_lookTimer = 0;
+    m_nField6CC = 0;
+    m_nShootTimer = 0;
+    m_carJackTimer = 0;
+    m_objectiveTimer = 0;
+    m_duckTimer = 0;
+    m_duckAndCoverTimer = 0;
+    m_nDeathTime = 0;
+    m_fTargetMoveSpeedX = 0.0f;
+    m_fTargetMoveSpeedY = 0.0f;
+    m_fRotationCur = 0.0f;
+    m_headingRate = 15.0f;
+    m_vehDoor = 10;
+    m_fRotationDest = 0.0f;
+    m_pCurrentPhysSurface = NULL;
+    m_vecOffsetFromPhysSurface.x = 0.0f;
+    m_vecOffsetFromPhysSurface.y = 0.0f;
+    m_vecOffsetFromPhysSurface.z = 0.0f;
     CVector zero;
     zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-    FUN_00218500(ped, &zero);
-    *(f32*)(ped + 0x534) = 0.1f;
-    *(f32*)(ped + 0x810) = 1.0f;
-    *(u16*)(ped + 0x78C) = 0;
-    *(u16*)(ped + 0x47E) = 0;
-    *(u32*)(ped + 0x450) = 0;
-    *(u32*)(ped + 0x45C) = 0;
-    *(f32*)(ped + 0x410) = 0.0f;
-    *(f32*)(ped + 0x414) = 0.0f;
-    *(f32*)(ped + 0x418) = 0.0f;
+    FUN_00218500(this, &zero);
+    m_acceptableHeadingOffset = 0.1f;
+    m_distanceToCountSeekDone = 1.0f;
+    m_nWeaponSkill = 0;
+    m_walkAroundType = 0;
+    m_followPathAbortDist = 0.0f;
+    m_followPathMoveState = 0;
+    m_followPathDestPos.x = 0.0f;
+    m_followPathDestPos.y = 0.0f;
+    m_followPathDestPos.z = 0.0f;
     for (s32 i = 0; i < 8; i++) {
-        *(u32*)(ped + 0x38C + i * 4) = 0;
+        m_pPathNodesToGo[i] = NULL;
     }
-    *(u32*)(ped + 0x404) = 0;
-    *(u16*)(ped + 0x474) = 0xFFFF;
-    *(u32*)(ped + 0x3AC) = 0;
-    *(u32*)(ped + 0x470) = 0;
-    *(u32*)(ped + 0x400) = 0;
-    *(u32*)(ped + 0x468) = 0;
-    *(u16*)(ped + 0x388) = 0;
-    *(u16*)(ped + 0x38A) = 0;
-    *(u16*)(ped + 0x476) = 0;
-    *(u16*)(ped + 0x478) = 0;
-    *(u16*)(ped + 0x47A) = 0;
-    FUN_00218750(ped);
-    FUN_002188e0(ped, 0);
-    *(u32*)(ped + 0x4E0) = 0;
-    *(u16*)(ped + 0x784) = 0xFFFF;
-    *(u8*)(ped + 0x790) = 0;
-    *(u32*)(ped + 0x54C) = 0;
+    m_pLastPathNode = NULL;
+    m_routeLastPoint = -1;
+    m_pFollowPathWalkAroundEnt = NULL;
+    m_pTargetEntity = NULL;
+    m_pCurPathNode = NULL;
+    m_pFollowPathTargetEnt = NULL;
+    m_nNumPathNodes = 0;
+    m_nCurPathNodeId = 0;
+    m_routeStartPoint = 0;
+    m_routePointsPassed = 0;
+    m_routeType = 0;
+    FUN_00218750(this);
+    FUN_002188e0(this, 0);
+    m_nWaitMoveState = 0;
+    m_nField784 = -1;
+    m_nField790 = 0;
+    m_nTimer54C = 0;
     CVector zero2;
     zero2.x = 0.0f; zero2.y = 0.0f; zero2.z = 0.0f;
-    FUN_00218640(ped, &zero2);
-    *(u32*)(ped + 0x558) = 0;
-    *(u32*)(ped + 0x55C) = 0;
-    *(u32*)(ped + 0x840) = 0;
-    *(u32*)(ped + 0x844) = 0;
-    *(u32*)(ped + 0x848) = 0;
-    *(f32*)(ped + 0x830) = 1.0f;
-    *(u32*)(ped + 0x850) = 0;
-    *(u32*)(ped + 0x8D0) = 0;
-    *(u32*)(ped + 0x854) = 0;
-    FUN_002190c0(ped, 0);
-    FUN_001ef918(ped, 1);
-    FUN_001ef920(ped, 0);
-    FUN_001ef928(ped, 0);
-    *(u32*)(ped + 0x6B8) = 0;
-    *(u8*)(ped + 0x788) = 0xFF;
-    *(u32*)(ped + 0x6B0) = 0;
-    *(u32*)(ped + 0x820) = 0;
-    *(u32*)(ped + 0x6B4) = 0;
-    *(u32*)(ped + 0x530) = 0;
-    *(u32*)(ped + 0x570) = 0;
-    *(u32*)(ped + 0x554) = 0;
-    *(u8*)(ped + 0x78A) = 0;
-    *(u32*)(ped + 0x76C) = 0;
-    *(u32*)(ped + 0x770) = 0;
+    FUN_00218640(this, &zero2);
+    m_fleeTimer = 0;
+    m_pThreatEx = NULL;
+    m_vecSpotToGuard.x = 0.0f;
+    m_vecSpotToGuard.y = 0.0f;
+    m_vecSpotToGuard.z = 0.0f;
+    m_fSprintStamina = 1.0f;
+    m_radiusToGuard = 0.0f;
+    m_nWaitTimer = 0;
+    m_pCollidingEntity = NULL;
+    FUN_002190c0(this, 0);
+    SetMoveState(1);
+    SetStoredMoveState(0);
+    SetPrevMoveState(0);
+    m_fLookDirection = 0.0f;
+    m_nPrevWeaponSlot = -1;
+    m_pFire = NULL;
+    m_pPointGunAt = NULL;
+    m_pLookTarget = NULL;
+    m_pCurSurface = NULL;
+    m_nField570 = 0;
+    m_pedStats = NULL;
+    m_nPathDir = 0;
+    m_nThreatFlags = 0;
+    m_nThreatCheckTimer = 0;
     s64 r = FUN_00443bc8(FUN_00408058(), 0x2EE);
-    *(u64*)(ped + 0x1D8) = (*(u64*)(ped + 0x1D8) & 0xFFFFFD3D4FFF4F3FULL) | 0x3000000000ULL;
-    *(u16*)(ped + 0x1DE) = 0xFFFF;
-    *(u64*)(ped + 0x1D8) = (*(u64*)(ped + 0x1D8) & 0xFFFFFFFEFFFFFFC4ULL) | 4ULL;
-    *(u8*)(ped + 0x1DA) = 100;
-    *(u8*)(ped + 0x786) = 0xFF;
-    *(u32*)(ped + 0x6EC) = 0;
-    *(u32*)(ped + 0x6F0) = 0;
-    *(s32*)(ped + 0x774) = (s32)((u64)(r << 1) >> 0x20) + 0xFA;
-    *(f32*)(ped + 0xD0) = 70.0f;
-    *(f32*)(ped + 0xD4) = 100.0f;
-    *(f32*)(ped + 0xDC) = 0.00791155f;
-    *(f32*)(ped + 0xE0) = 0.05f;
-    *(u64*)(ped + 0x130) &= ~2ULL;
-    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & 0x2080040020C0000ULL) | 0x2000000000C0000ULL;
-    *(u64*)(ped + 0x1D0) = (*(u64*)(ped + 0x1D0) & 0x540001E11000800ULL) | 0x40000611000000ULL;
-    *(u64*)(ped + 0x1D8) &= 0xFFFFFEFFF0FFB7FFULL;
+    m_nPedFlags2 = (m_nPedFlags2 & 0xFFFFFD3D4FFF4F3FULL) | 0x3000000000ULL;
+    m_nPedFlags2Word1DE = 0xFFFF;
+    m_nPedFlags2 = (m_nPedFlags2 & 0xFFFFFFFEFFFFFFC4ULL) | 4ULL;
+    m_nPedFlags2Byte1DA = 100;
+    m_nField786 = -1;
+    m_nField6EC = 0;
+    m_nFlags6F0 = 0;
+    m_nThreatCheckInterval = (s32)((u64)(r << 1) >> 0x20) + 0xFA;
+    m_fMass = 70.0f;
+    m_fTurnMass = 100.0f;
+    m_fAirResistance = 0.00791155f;
+    m_fElasticity = 0.05f;
+    m_nPhysicalFlags2 &= ~2ULL;
+    m_nPedFlags0 = (m_nPedFlags0 & 0x2080040020C0000ULL) | 0x2000000000C0000ULL;
+    m_nPedFlags = (m_nPedFlags & 0x540001E11000800ULL) | 0x40000611000000ULL;
+    m_nPedFlags2 &= 0xFFFFFEFFF0FFB7FFULL;
     if ((FUN_00408058() & 3) == 0) {
-        *(u64*)(ped + 0x1C8) |= 0x2000000ULL;
+        m_nPedFlags0 |= 0x2000000ULL;
     } else {
-        *(u64*)(ped + 0x1C8) &= ~0x2000000ULL;
+        m_nPedFlags0 &= ~0x2000000ULL;
     }
     if (0.95f < FUN_004080b8()) {
-        *(u64*)(ped + 0x1D0) |= 0x800000000ULL;
+        m_nPedFlags |= 0x800000000ULL;
     } else {
-        *(u64*)(ped + 0x1D0) &= ~0x800000000ULL;
+        m_nPedFlags &= ~0x800000000ULL;
     }
-    *(u64*)(ped + 0x1D8) &= ~0x40000000ULL;
-    FUN_00219148(ped);
-    *(u64*)(ped + 0x1D8) &= ~0x800000000ULL;
-    *(u64*)(ped + 0x1E0) |= 1ULL;
-    u32 aud = FUN_002fa3f0(&D_00520D60, 0, ped);
-    *(u32*)(ped + 0x60) = aud;
+    m_nPedFlags2 &= ~0x40000000ULL;
+    FUN_00219148(this);
+    m_nPedFlags2 &= ~0x800000000ULL;
+    m_nFlags1E0 |= 1ULL;
+    u32 aud = FUN_002fa3f0(&D_00520D60, 0, this);
+    m_audioEntityId = aud;
     FUN_002fa430(&D_00520D60, aud, 1);
-    *(u32*)(ped + 0x2AC) = D_0048A038[*(s32*)(ped + 0x550)][1];
+    m_fearFlags = D_0048A038[m_nPedType][1];
     CVector zero3;
     zero3.x = 0.0f; zero3.y = 0.0f; zero3.z = 0.0f;
-    FUN_00218738(ped, &zero3);
-    *(u32*)(ped + 0x2B4) = 0;
-    *(u32*)(ped + 0x2B0) = 0;
-    *(u32*)(ped + 0x2B8) = 0;
-    *(u16*)(ped + 0x79C) = 0;
-    *(u16*)(ped + 0x77A) = 0;
-    *(u16*)(ped + 0x778) = 0;
+    FUN_00218738(this, &zero3);
+    m_pEventEntity = NULL;
+    m_pThreatEntity = NULL;
+    m_nEventType = 0;
+    m_nField79C = 0;
+    m_nNumNearPeds = 0;
+    m_nNumNearObjects = 0;
     for (s32 i = 0; i < 10; i++) {
-        *(u32*)(ped + 0x6F8 + i * 4) = 0;
-        *(u32*)(ped + 0x720 + i * 4) = 0;
+        m_apNearPeds[i] = NULL;
+        m_apNearObjects[i] = NULL;
     }
-    *(u16*)(ped + 0x77C) = 0;
-    *(u32*)(ped + 0x690) = 0x30;
-    *(u8*)(ped + 0x789) = 0;
-    *(u32*)(ped + 0x68C) = 0x30;
+    m_nField77C = 0;
+    m_nDelayedWeapon = 0x30;
+    m_nActiveWeaponSlot = 0;
+    m_nStoredWeapon = 0x30;
     for (s32 i = 0; i < 10; i++) {
-        u8* w = ped + 0x574 + i * 0x1C;
-        *(u32*)(w + 4) = 0;
-        *(u32*)(w + 8) = 0;
-        *(u32*)(w + 0xC) = 0;
-        *(u32*)(w + 0x10) = 0;
-        *(u32*)(w + 0x14) = 0;
+        CWeapon& w = m_Weapons[i];
+        w.m_eWeaponType = 0;
+        w.m_eWeaponState = 0;
+        w.m_nAmmoInClip = 0;
+        w.m_nAmmoTotal = 0;
+        w.m_nTimer = 0;
     }
-    FUN_001ffe90(ped, 0, 0, 1);
-    *(u8*)(ped + 0x5B) = 0xFF;
-    *(u32*)(ped + 0x748) = 0;
-    *(u32*)(ped + 0x858) = 0;
-    *(u32*)(ped + 0x764) = 0;
-    *(u16*)(ped + 0x782) = 0;
-    *(u32*)(ped + 0x190) = 0;
-    *(u32*)(ped + 0x1A0) = 0;
-    *(u8*)(ped + 0x78E) = 0x4B;
-    *(u32*)(ped + 0x768) = 0x30;
+    FUN_001ffe90(this, 0, 0, 1);
+    m_nLastWeaponDamaged = -1;
+    m_nField748 = 0;
+    m_attachedTo = NULL;
+    m_nField764 = 0;
+    m_nField782 = 0;
+    m_nField190 = 0;
+    m_nField1A0 = 0;
+    m_nWeaponAccuracy = 0x4B;
+    m_nField768 = 0x30;
     u32 speech = (FUN_00408058() & 0xFFFF) % 0x19;
-    *(s16*)(ped + 0x77E) = (speech == 0x17) ? 400 : (s16)speech;
-    *(u8*)(ped + 0x78F) = 0;
-    *(u32*)(ped + 0x4EC) = 0;
-    *(u32*)(ped + 0x538) = 0;
-    *(u32*)(ped + 0x53C) = 0;
-    *(s32*)(ped + 0x540) = -1;
-    *(u32*)(ped + 0x4F0) = 0;
-    *(u32*)(ped + 0x4F4) = 0;
-    *(u32*)(ped + 0x304) = 0;
-    *(s32*)(ped + 0x7A0) = -1;
-    *(u32*)(ped + 0x7A4) = 0;
-    FUN_002b4210(*(s32*)(ped + 0x550), 0);
-    *(u32*)(ped + 0x82C) = 0;
-    *(u32*)(ped + 0x8A8) = 0;
-    *(u32*)(ped + 0x8AC) = 0;
-    *(u32*)(ped + 0x1A4) = 0;
-    *(s32*)(ped + 0x6BC) = -1;
-    void* pedTypeObj = FUN_001d0190(ped);
-    ((void(*)(void*, void*))(*(void***)(*(s32*)pedTypeObj))[7])(pedTypeObj, ped);
-    *(u32*)(ped + 0x7C0) = 0;
-    *(u32*)(ped + 0x7C4) = 0;
-    *(u32*)(ped + 0x7C8) = 0;
-    *(u32*)(ped + 0x7D0) = 0;
-    *(u32*)(ped + 0x7D4) = 0;
-    *(u32*)(ped + 0x7D8) = 0;
-    if (FUN_002a9e08() != 0 && D_00487FFC != -1 && *(s32*)(ped + 0x550) == D_00487FFC) {
-        *(u32*)(ped + 0x8B0) = 9;
+    m_nPedMoney = (speech == 0x17) ? 400 : (u16)speech;
+    m_nField78F = 0;
+    m_nTimer4EC = 0;
+    m_pCulprit = NULL;
+    m_attractor = NULL;
+    m_positionInQueue = -1;
+    m_nTimerMin4F0 = 0;
+    m_nTimerMax4F4 = 0;
+    m_nField304 = 0;
+    m_nDelayedSoundId = -1;
+    m_nDelayedSoundTimer = 0;
+    FUN_002b4210(m_nPedType, 0);
+    m_nField82C = 0;
+    m_nField8A8 = 0;
+    m_nField8AC = 0;
+    m_nField1A4 = 0;
+    m_nField6BC = -1;
+    CPedInitTarget* pedTypeObj = static_cast<CPedInitTarget*>(FUN_001d0190(this));
+    pedTypeObj->Init(this);
+    m_nField7C0 = 0;
+    m_nField7C4 = 0;
+    m_nField7C8 = 0;
+    m_nField7D0 = 0;
+    m_nField7D4 = 0;
+    m_nField7D8 = 0;
+    if (FUN_002a9e08() != 0 && D_00487FFC != -1 && m_nPedType == D_00487FFC) {
+        m_nField8B0 = 9;
     }
-    return ped;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ed840);
@@ -461,9 +472,9 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ed840);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001ee730(u8* ped) {
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        u16 door = *(u16*)(ped + 0x8F2);
+void CPed::RemoveFromVehicle() {
+    if (IsInVehicle() != 0 && m_pMyVehicle != NULL) {
+        u16 door = m_vehDoor;
         u8 doorBit = 0;
         switch (door) {
             case 8: doorBit = 4; break;
@@ -471,39 +482,39 @@ void FUN_001ee730(u8* ped) {
             case 0xB: doorBit = 2; break;
             case 9: doorBit = 8; break;
         }
-        if (*(u8**)(*(u8**)(ped + 0x480) + 0x384) == ped) {
-            if (*(s32*)(ped + 0x8C4) == 0x37) {
-                FUN_00219340(ped, 1);
+        if (m_pMyVehicle->m_pDriver == this) {
+            if (m_nPedState == 0x37) {
+                SetPedState(1);
             }
-            FUN_003f3918(*(void**)(ped + 0x480), NULL);
+            m_pMyVehicle->SetDriver(NULL);
         } else {
-            for (s32 i = 0; i < (s32)*(u8*)(*(u8**)(ped + 0x480) + 0x235); i++) {
-                u8* pass = (u8*)FUN_003f3968(*(void**)(ped + 0x480), i);
-                if (pass == ped) {
-                    if (*(s32*)((u8*)FUN_003f3968(*(void**)(ped + 0x480), i) + 0x8C4) == 0x37) {
-                        FUN_00219340(FUN_003f3968(*(void**)(ped + 0x480), i), 1);
+            for (s32 i = 0; i < (s32)m_pMyVehicle->m_nMaxPassengers; i++) {
+                CPed* pass = m_pMyVehicle->GetPassenger(i);
+                if (pass == this) {
+                    if (m_pMyVehicle->GetPassenger(i)->m_nPedState == 0x37) {
+                        m_pMyVehicle->GetPassenger(i)->SetPedState(1);
                     }
-                    FUN_003f3978(*(void**)(ped + 0x480), i, NULL);
+                    m_pMyVehicle->SetPassenger(i, NULL);
                 }
             }
         }
-        s32 state = *(s32*)(ped + 0x8C4);
+        s32 state = m_nPedState;
         if (state == 0x3F || state == 0x3C) {
-            *(u8*)(*(u8**)(ped + 0x480) + 0x234) &= ~doorBit;
+            m_pMyVehicle->m_nDoorOpenFlags &= ~doorBit;
         }
-        switch (*(s32*)(ped + 0x8A4)) {
+        switch (m_objective) {
             case 0x11:
             case 0x12:
-                FUN_003021c0(ped);
+                QuitEnteringCar();
                 break;
         }
-        FUN_00219cb8(ped, 0);
-        FUN_002195d8(ped, 0);
-        FUN_00219340(ped, 0);
+        SetInVehicle(0);
+        SetMyVehicle(NULL);
+        SetPedState(0);
     } else {
-        s32 state = *(s32*)(ped + 0x8C4);
+        s32 state = m_nPedState;
         if (state == 0x3D || state == 0x3B) {
-            FUN_003021c0(ped);
+            QuitEnteringCar();
         }
     }
 }
@@ -513,69 +524,72 @@ INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ee730);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001ee918(u8* ped, u64 __in_chrg) {
-    *(void**)(ped + 0x5C) = &D_004900C8;
-    void* pedType = FUN_001d0180();
-    ((void(*)(void*, void*))(*(void***)(*(s32*)((u8*)pedType + 0x28)))[7])(pedType, ped);
-    if (*(void**)(ped + 0x1C0) != NULL) {
-        FUN_0036d4f8(*(void**)(ped + 0x1C0), ped + 0x1C0);
+void CPed::DestroyPed(s32 in_chrg) {
+    m_vtable = &D_004900C8;
+    CPedHostInfo* host = static_cast<CPedHostInfo*>(FUN_001d0180());
+    host->SetPed(this);
+    if (m_pTrackedEntity != NULL) {
+        m_pTrackedEntity->CleanUpOldReference(&m_pTrackedEntity);
     }
-    FUN_001ee730(ped);
-    FUN_0018fa50(ped, 1);
-    if (*(void**)(ped + 0x53C) != NULL) {
-        FUN_003ffee8(FUN_003fe718(), ped, *(void**)(ped + 0x53C), 1);
+    RemoveFromVehicle();
+    FUN_0018fa50(this, 1);
+    if (m_attractor != NULL) {
+        FUN_003ffee8(FUN_003fe718(), this, m_attractor, 1);
     }
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    FUN_001152e8(D_0048F548, 2, FUN_004701b8(D_00487A94, ped));
-    if (*(void**)(ped + 0x6B0) != NULL) {
-        FUN_002be8d0(*(void**)(ped + 0x6B0));
+    FUN_001152e8(D_0048F548, 2, FUN_004701b8(D_00487A94, this));
+    if (m_pFire != NULL) {
+        m_pFire->Extinguish();
     }
-    FUN_00200440(ped);
-    if ((*(u64*)(ped + 0x1D0) & 0x40000ULL) != 0) {
+    FUN_00200440(this);
+    if ((m_nPedFlags & 0x40000ULL) != 0) {
         D_004CD31C--;
     }
-    if ((*(u64*)(ped + 0x1D0) & 0x200000ULL) != 0) {
+    if ((m_nPedFlags & 0x200000ULL) != 0) {
         D_0048800C--;
     }
-    FUN_002b4210(*(s32*)(ped + 0x550), 1);
-    if (*(void**)(ped + 0x470) != NULL) {
-        FUN_0036d4f8(*(void**)(ped + 0x470), ped + 0x470);
+    FUN_002b4210(m_nPedType, 1);
+    if (m_pTargetEntity != NULL) {
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
     }
-    FUN_00218b58(ped, 0);
-    FUN_002fa410(&D_00520D60, *(s32*)(ped + 0x60));
-    FUN_002fab80(&D_00520D60, ped);
-    if (*(s32*)(ped + 0x8F4) == 2) {
-        FUN_0025aee0(ped, 1, 0);
-        u32 idx = FUN_004701b8(D_00487A94, ped);
+    FUN_00218b58(this, 0);
+    FUN_002fa410(&D_00520D60, m_audioEntityId);
+    FUN_002fab80(&D_00520D60, this);
+    if (CharCreatedBy == 2) {
+        FUN_0025aee0(this, 1, 0);
+        u32 idx = FUN_004701b8(D_00487A94, this);
         if (FUN_0025b8a8(&D_0050C970, idx, 2) != 0) {
             FUN_00253de0(&D_0050C970, idx, 2, 0, 1);
         }
     }
-    FUN_00186988(ped + 0x8EC, 2);
-    if (*(void**)(ped + 0x7F8) != NULL) {
-        if ((u32)(((*(s32*)(ped + 0x804) - *(s32*)(ped + 0x7F8)) >> 2) << 2) < 0x101) {
-            FUN_0046fcf0(*(void**)(ped + 0x7F8));
+    FUN_00186988(&m_sub8EC, 2);
+    if (m_pArrayBegin != NULL) {
+        u32 bytes = (u32)(m_pArrayCap - m_pArrayBegin);
+        if ((bytes & ~3U) < 0x101) {
+            FUN_0046fcf0(m_pArrayBegin);
         } else {
-            FUN_002bd1a8(*(void**)(ped + 0x7F8));
+            FUN_002bd1a8(m_pArrayBegin);
         }
     }
-    if ((*(u64*)(ped + 0x4D8) & 1ULL) != 0 && *(void**)(ped + 0x4D0) != NULL) {
-        FUN_002c04c8(*(void**)(ped + 0x4D0));
+    if ((m_nMatrixFlags4D8 & 1ULL) != 0 && m_pMatrix4D0 != NULL) {
+        FUN_002c04c8(m_pMatrix4D0);
     }
-    FUN_0017ab10(ped + 0x360, 2);
-    if ((*(u64*)(ped + 0x248) & 1ULL) != 0 && *(void**)(ped + 0x240) != NULL) {
-        FUN_002c04c8(*(void**)(ped + 0x240));
+    FUN_0017ab10(&m_pathFind, 2);
+    if ((m_nAnimMatrixFlags & 1ULL) != 0 && m_pAnimMatrix != NULL) {
+        FUN_002c04c8(m_pAnimMatrix);
     }
-    FUN_003470f0(ped, 0);
-    if ((__in_chrg & 1ULL) != 0) {
-        FUN_001eec70(ped);
+    CPhysical::Destroy(0);
+    if ((in_chrg & 1) != 0) {
+        FUN_001eec70(this);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped", FUN_001ee918);
 #endif
+
+extern "C" {
 
 void* FUN_001eec40(void) {
     return FUN_004767b0(D_00487A94);

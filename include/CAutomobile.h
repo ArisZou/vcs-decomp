@@ -424,7 +424,9 @@ public:
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
+    void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");
+    void SetPassenger(s32 idx, CPed* ped) __asm__("FUN_003f3978");
     inline void BlowUpCar(CEntity* culprit) {
         ((void (*)(CVehicle*, CEntity*))((void**)m_vtable)[0xA8 / 4])(this, culprit);
     }

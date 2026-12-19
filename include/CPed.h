@@ -86,6 +86,10 @@ struct CPedHostInfo {
     inline void SetPartner(CPed* self, CPed* partner, s32 arg) {
         ((void (*)(CPedHostInfo*, CPed*, CPed*, s32))m_vtable[6])(this, self, partner, arg);
     }
+
+    inline void SetPed(CPed* self) {
+        ((void (*)(CPedHostInfo*, CPed*))m_vtable[7])(this, self);
+    }
 };
 
 struct CAnimBlendSequence;
@@ -180,9 +184,44 @@ struct CPlayerPedData {
     CPlayerPedDataSlot m_aSlots[6];     // 0x17D0..0x188F
 };
 
+struct CPathNode;
+
+struct CVector2D {
+    f32 x;
+    f32 y;
+};
+
+struct CPedPathNode {
+    s16 x;
+    s16 y;
+    s8 z;
+    u8 m_width;
+    s16 m_firstLink;
+    u16 m_flags;
+};
+
+struct CPedPathFindData {
+    u8 m_data[0x28];
+};
+
+struct CPedSubobject7E0 {
+    u8 m_data[0x18];
+};
+
+struct CPedSubobject8EC {
+    u8 m_data[0x06];
+};
+
 class CPed : public CPhysical {
 public:
-    u8 m_pad160[0x68];          // 0x160..0x1C7
+    u8 m_pad160[0x30];          // 0x160..0x18F
+    u32 m_nField190;            // 0x190..0x193
+    u8 m_pad194[0x0C];          // 0x194..0x19F
+    u32 m_nField1A0;            // 0x1A0..0x1A3
+    u32 m_nField1A4;            // 0x1A4..0x1A7
+    u8 m_pad1A8[0x18];          // 0x1A8..0x1BF
+    CEntity* m_pTrackedEntity;  // 0x1C0..0x1C3
+    u8 m_pad1C4[0x04];          // 0x1C4..0x1C7
     union {
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
@@ -229,12 +268,29 @@ public:
             u64 bHitMoveArea : 1;                // 0x1D8 bit 5 (0x20)
             u64 m_nPedFlags2Pad6_63 : 58;
         };
+        struct {
+            u8 m_pad1D8_1D9[2];          // 0x1D8..0x1D9
+            u8 m_nPedFlags2Byte1DA;      // 0x1DA
+            u8 m_pad1DB;                 // 0x1DB
+            u16 m_nPedFlags2Word1DC;     // 0x1DC..0x1DD
+            u16 m_nPedFlags2Word1DE;     // 0x1DE..0x1DF
+        };
     };
-    u8 m_pad1E0[0x10];          // 0x1E0..0x1EF
+    u64 m_nFlags1E0;            // 0x1E0..0x1E7
+    u8 m_pad1E8[0x08];          // 0x1E8..0x1EF
     s32 m_nAnimSeatModelIndex;  // 0x1F0..0x1F3
     u8 m_pad1F4[0x0C];          // 0x1F4..0x1FF
     CMatrix m_animMatrix;       // 0x200..0x23F
-    u8 m_pad240[0x20];          // 0x240..0x25F
+    CMatrix* m_pAnimMatrix;     // 0x240..0x243
+    void* m_pAnimMatrixEntry;   // 0x244..0x247
+    union {
+        u64 m_nAnimMatrixFlags; // 0x248..0x24F
+        struct {
+            u64 m_bOwnsAnimMatrix : 1;
+            u64 m_nAnimMatrixFlagsPad : 63;
+        };
+    };
+    u8 m_pad250[0x10];          // 0x250..0x25F
     CVectorPad m_vecAnimPos;    // 0x260..0x26F
     s32 m_nAnimPosMode;         // 0x270..0x273
     u8 m_pad274[4];             // 0x274..0x277
@@ -244,51 +300,108 @@ public:
     u8 m_pad284[0x0C];          // 0x284..0x28F
     CVectorPad m_nextRoutePointPos; // 0x290..0x29F
     f32 m_attractorHeading;     // 0x2A0..0x2A3
-    CPed* m_leader;             // 0x2A4
+    CPed* m_leader;             // 0x2A4..0x2A7
     s32 m_pedFormation;         // 0x2A8..0x2AB
     u32 m_fearFlags;            // 0x2AC..0x2AF
-    u8 m_pad2B0[0x24];          // 0x2B0..0x2D3
+    CEntity* m_pEventEntity;    // 0x2B0..0x2B3
+    CEntity* m_pThreatEntity;   // 0x2B4..0x2B7
+    u32 m_nEventType;           // 0x2B8..0x2BB
+    u8 m_pad2BC[0x18];          // 0x2BC..0x2D3
     CPedBoneNodeInfo* m_pBoneNodeInfo; // 0x2D4..0x2D7
-    u8 m_pad2D8[0x30];          // 0x2D8..0x307
+    u8 m_pad2D8[0x2C];          // 0x2D8..0x303
+    u32 m_nField304;            // 0x304..0x307
     s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
     u8 m_pad310[0x08];          // 0x310..0x317
-    CVectorPad m_vecAnimMoveDelta; // 0x318..0x327
-    u8 m_pad328[0x08];          // 0x328..0x32F
+    CVector2D m_vecAnimMoveDelta; // 0x318..0x31F
+    CVector m_vecOffsetSeek;    // 0x320..0x32B
+    u8 m_pad32C[0x04];          // 0x32C..0x32F
     CPedIK m_pedIK;             // 0x330..0x343
-    u8 m_pad344[0x480 - 0x344]; // 0x344..0x47F
-    CVehicle* m_pMyVehicle;     // 0x480
+    u8 m_pad344[0x1C];          // 0x344..0x35F
+    CPedPathFindData m_pathFind; // 0x360..0x387
+    s16 m_nNumPathNodes;        // 0x388..0x389
+    s16 m_nCurPathNodeId;       // 0x38A..0x38B
+    CPathNode* m_pPathNodesToGo[8]; // 0x38C..0x3AB
+    CEntity* m_pFollowPathWalkAroundEnt; // 0x3AC..0x3AF
+    CPedPathNode m_pathNodeObjPool[8]; // 0x3B0..0x3FF
+    CPathNode* m_pCurPathNode;  // 0x400..0x403
+    CPathNode* m_pLastPathNode; // 0x404..0x407
+    u8 m_pad408[0x08];          // 0x408..0x40F
+    CVectorPad m_followPathDestPos; // 0x410..0x41F
+    u8 m_pad420[0x30];          // 0x420..0x44F
+    f32 m_followPathAbortDist;  // 0x450..0x453
+    u8 m_pad454[0x08];          // 0x454..0x45B
+    s32 m_followPathMoveState;  // 0x45C..0x45F
+    u8 m_pad460[0x08];          // 0x460..0x467
+    CEntity* m_pFollowPathTargetEnt; // 0x468..0x46B
+    u8 m_pad46C[0x04];          // 0x46C..0x46F
+    CEntity* m_pTargetEntity;   // 0x470..0x473
+    s16 m_routeLastPoint;       // 0x474..0x475
+    u16 m_routeStartPoint;      // 0x476..0x477
+    s16 m_routePointsPassed;    // 0x478..0x479
+    s16 m_routeType;            // 0x47A..0x47B
+    s16 m_routePointsBeingPassed; // 0x47C..0x47D
+    s16 m_walkAroundType;       // 0x47E..0x47F
+    CVehicle* m_pMyVehicle;     // 0x480..0x483
     union {
         CVehicle* m_pLastVehicle;   // 0x484
         CVehicle* m_carInObjective; // 0x484
     };
-    u8 m_pad488[0x5C];          // 0x488..0x4E3
-    f32 m_fHealth;              // 0x4E4
-    f32 m_fArmour;              // 0x4E8
-    u8 m_pad4EC[0x0C];          // 0x4EC..0x4F7
+    u8 m_pad488[0x48];          // 0x488..0x4CF
+    CMatrix* m_pMatrix4D0;      // 0x4D0..0x4D3
+    void* m_pMatrixEntry4D4;    // 0x4D4..0x4D7
+    union {
+        u64 m_nMatrixFlags4D8;  // 0x4D8..0x4DF
+        struct {
+            u64 m_bOwnsMatrix4D8 : 1;
+            u64 m_nMatrixFlags4D8Pad : 63;
+        };
+    };
+    s32 m_nWaitMoveState;       // 0x4E0..0x4E3
+    f32 m_fHealth;              // 0x4E4..0x4E7
+    f32 m_fArmour;              // 0x4E8..0x4EB
+    u32 m_nTimer4EC;            // 0x4EC..0x4EF
+    u32 m_nTimerMin4F0;         // 0x4F0..0x4F3
+    u32 m_nTimerMax4F4;         // 0x4F4..0x4F7
     f32 m_fSprintEnergy;        // 0x4F8..0x4FB
     u8 m_pad4FC[0x18];          // 0x4FC..0x513
     CEntity* m_pCurrentPhysSurface; // 0x514..0x517
-    u8 m_pad518[0x18];          // 0x518..0x52F
+    u8 m_pad518[0x08];          // 0x518..0x51F
+    CVector m_vecOffsetFromPhysSurface; // 0x520..0x52B
+    u8 m_pad52C[0x04];          // 0x52C..0x52F
     CEntity* m_pCurSurface;     // 0x530..0x533
     f32 m_acceptableHeadingOffset; // 0x534..0x537
-    u8 m_pad538[4];             // 0x538..0x53B
+    CEntity* m_pCulprit;        // 0x538..0x53B
     CPedAttractor* m_attractor; // 0x53C..0x53F
     s32 m_positionInQueue;      // 0x540..0x543
-    u8 m_pad544[0x0C];          // 0x544..0x54F
+    u8 m_pad544[0x04];          // 0x544..0x547
+    u32 m_nTimer548;            // 0x548..0x54B
+    u32 m_nTimer54C;            // 0x54C..0x54F
     s32 m_nPedType;             // 0x550..0x553
     void* m_pedStats;           // 0x554..0x557
     u32 m_fleeTimer;            // 0x558..0x55B
-    u8 m_pad55C[0x18];          // 0x55C..0x573
+    CEntity* m_pThreatEx;       // 0x55C..0x55F
+    CEntity* m_pLookEntity;     // 0x560..0x563
+    u32 m_nLookTimer;           // 0x564..0x567
+    s32 m_nField568;            // 0x568..0x56B
+    u32 m_nField56C;            // 0x56C..0x56F
+    u32 m_nField570;            // 0x570..0x573
     CWeapon m_Weapons[10];      // 0x574..0x68B
-    u8 m_pad68C[0x24];          // 0x68C..0x6AF
+    s32 m_nStoredWeapon;        // 0x68C..0x68F
+    s32 m_nDelayedWeapon;       // 0x690..0x693
+    u32 m_nDelayedWeaponAmmo;   // 0x694..0x697
+    u8 m_pad698[0x18];          // 0x698..0x6AF
     CFire* m_pFire;             // 0x6B0..0x6B3
-    CEntity* m_pSeekTarget;     // 0x6B4..0x6B7
-    u8 m_pad6B8[0x08];          // 0x6B8..0x6BF
-    u32 m_leaveCarTimer;        // 0x6C0
-    u8 m_pad6C4[0x04];          // 0x6C4..0x6C7
+    union {
+        CEntity* m_pSeekTarget; // 0x6B4..0x6B7
+        CEntity* m_pLookTarget; // 0x6B4..0x6B7
+    };
+    f32 m_fLookDirection;       // 0x6B8..0x6BB
+    s32 m_nField6BC;            // 0x6BC..0x6BF
+    u32 m_leaveCarTimer;        // 0x6C0..0x6C3
+    u32 m_nField6C4;            // 0x6C4..0x6C7
     u32 m_lookTimer;            // 0x6C8..0x6CB
-    u8 m_pad6CC[0x04];          // 0x6CC..0x6CF
+    u32 m_nField6CC;            // 0x6CC..0x6CF
     u32 m_attackTimer;          // 0x6D0..0x6D3
     u32 m_nShootTimer;          // 0x6D4..0x6D7
     u32 m_carJackTimer;         // 0x6D8..0x6DB
@@ -296,42 +409,86 @@ public:
     u32 m_duckTimer;            // 0x6E0..0x6E3
     u32 m_duckAndCoverTimer;    // 0x6E4..0x6E7
     u32 m_nDeathTime;           // 0x6E8..0x6EB
-    u8 m_pad6EC[0x6F8 - 0x6EC]; // 0x6EC..0x6F7
+    u32 m_nField6EC;            // 0x6EC..0x6EF
+    u64 m_nFlags6F0;            // 0x6F0..0x6F7
     CPed* m_apNearPeds[10];     // 0x6F8..0x71F
     CPedNearObject* m_apNearObjects[10]; // 0x720..0x747
-    u8 m_pad748[0x760 - 0x748]; // 0x748..0x75F
+    u32 m_nField748;            // 0x748..0x74B
+    u8 m_pad74C[0x04];          // 0x74C..0x74F
+    CVectorPad m_vecAttachOffset; // 0x750..0x75F
     f32 m_attachRotStep;        // 0x760..0x763
-    u8 m_pad764[0x778 - 0x764]; // 0x764..0x777
+    s32 m_nField764;            // 0x764..0x767
+    s32 m_nField768;            // 0x768..0x76B
+    u32 m_nThreatFlags;         // 0x76C..0x76F
+    u32 m_nThreatCheckTimer;    // 0x770..0x773
+    s32 m_nThreatCheckInterval; // 0x774..0x777
     u16 m_nNumNearObjects;      // 0x778..0x779
     u16 m_nNumNearPeds;         // 0x77A..0x77B
-    u8 m_pad77C[0x780 - 0x77C]; // 0x77C..0x77F
+    u16 m_nField77C;            // 0x77C..0x77D
+    u16 m_nPedMoney;            // 0x77E..0x77F
     u16 m_attachType;           // 0x780..0x781
-    u8 m_pad782[0x788 - 0x782]; // 0x782..0x787
+    u16 m_nField782;            // 0x782..0x783
+    s16 m_nField784;            // 0x784..0x785
+    s8 m_nField786;             // 0x786
+    u8 m_pad787;                // 0x787
     s8 m_nPrevWeaponSlot;       // 0x788
     s8 m_nActiveWeaponSlot;     // 0x789
     u8 m_nPathDir;              // 0x78A
-    u8 m_pad78B;                // 0x78B
+    u8 m_nField78B;             // 0x78B
     s16 m_nWeaponSkill;         // 0x78C..0x78D
     u8 m_nWeaponAccuracy;       // 0x78E
-    u8 m_pad78F[0x794 - 0x78F]; // 0x78F..0x793
+    s8 m_nField78F;             // 0x78F
+    u8 m_nField790;             // 0x790
+    u8 m_pad791[2];             // 0x791..0x792
+    u8 m_nField793;             // 0x793
     f32 m_fTargetMoveSpeedX;    // 0x794..0x797
     f32 m_fTargetMoveSpeedY;    // 0x798..0x79B
-    u8 m_pad79C[0x810 - 0x79C]; // 0x79C..0x80F
+    u16 m_nField79C;            // 0x79C..0x79D
+    u8 m_pad79E[2];             // 0x79E..0x79F
+    s32 m_nDelayedSoundId;      // 0x7A0..0x7A3
+    u32 m_nDelayedSoundTimer;   // 0x7A4..0x7A7
+    u32 m_lastSoundStart;       // 0x7A8..0x7AB
+    u32 m_soundStart;           // 0x7AC..0x7AF
+    u16 m_lastQueuedSound;      // 0x7B0..0x7B1
+    u16 m_queuedSound;          // 0x7B2..0x7B3
+    u8 m_canTalk;               // 0x7B4
+    u8 m_pad7B5[0x0B];          // 0x7B5..0x7BF
+    u32 m_nField7C0;            // 0x7C0..0x7C3
+    u32 m_nField7C4;            // 0x7C4..0x7C7
+    u32 m_nField7C8;            // 0x7C8..0x7CB
+    u32 m_nField7CC;            // 0x7CC..0x7CF
+    u32 m_nField7D0;            // 0x7D0..0x7D3
+    u32 m_nField7D4;            // 0x7D4..0x7D7
+    u32 m_nField7D8;            // 0x7D8..0x7DB
+    u32 m_nField7DC;            // 0x7DC..0x7DF
+    CPedSubobject7E0 m_sub7E0;  // 0x7E0..0x7F7
+    u8* m_pArrayBegin;          // 0x7F8..0x7FB
+    u8* m_pArrayEnd;            // 0x7FC..0x7FF
+    u8* m_pArrayUnk8;           // 0x800..0x803
+    u8* m_pArrayCap;            // 0x804..0x807
+    u8 m_pad808[0x08];          // 0x808..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
-    u8 m_pad814[0x08];          // 0x814..0x81B
+    f32 m_fField814;            // 0x814..0x817
+    f32 m_fField818;            // 0x818..0x81B
     u32 m_nPedStateTimer;       // 0x81C..0x81F
     CEntity* m_pPointGunAt;     // 0x820..0x823
-    u8 m_pad824[0x0C];          // 0x824..0x82F
-    f32 m_fSprintStamina;       // 0x830
+    CEntity* m_pAttackEntity;   // 0x824..0x827
+    f32 m_fField828;            // 0x828..0x82B
+    u32 m_nField82C;            // 0x82C..0x82F
+    f32 m_fSprintStamina;       // 0x830..0x833
     u8 m_pad834[0x0C];          // 0x834..0x83F
     CVectorPad m_vecSpotToGuard; // 0x840..0x84F
     f32 m_radiusToGuard;        // 0x850..0x853
     CEntity* m_pCollidingEntity; // 0x854..0x857
     CEntity* m_attachedTo;      // 0x858..0x85B
-    u8 m_pad85C[0x44];          // 0x85C..0x89F
+    u8 m_pad85C[0x14];          // 0x85C..0x86F
+    CEntity* m_pEntity870;      // 0x870..0x873
+    u8 m_pad874[0x2C];          // 0x874..0x89F
     CPed* m_pedInObjective;     // 0x8A0..0x8A3
     s32 m_objective;            // 0x8A4..0x8A7
-    u8 m_pad8A8[0x0C];          // 0x8A8..0x8B3
+    u32 m_nField8A8;            // 0x8A8..0x8AB
+    u32 m_nField8AC;            // 0x8AC..0x8AF
+    s32 m_nField8B0;            // 0x8B0..0x8B3
     f32 m_fAreaMinX;            // 0x8B4
     f32 m_fAreaMinY;            // 0x8B8
     f32 m_fAreaMaxX;            // 0x8BC
@@ -345,10 +502,11 @@ public:
     f32 m_fRotationCur;         // 0x8E0..0x8E3
     f32 m_fRotationDest;        // 0x8E4..0x8E7
     f32 m_headingRate;          // 0x8E8..0x8EB
-    u8 m_pad8EC[0x06];          // 0x8EC..0x8F1
+    CPedSubobject8EC m_sub8EC;  // 0x8EC..0x8F1
     u16 m_vehDoor;              // 0x8F2..0x8F3
     s32 CharCreatedBy;          // 0x8F4..0x8F7
-    u8 m_pad8F8[8];             // 0x8F8..0x8FF
+    s32 m_nField8F8;            // 0x8F8..0x8FB
+    f32 m_fField8FC;            // 0x8FC..0x8FF
     s32 m_nUnk900;              // 0x900..0x903
     f32 m_fUnk904;              // 0x904..0x907
     union {
@@ -445,6 +603,12 @@ public:
         ((void (*)(CPed*, s32))((void**)m_vtable)[32])(this, arg);
     }
 
+    void Construct(s32 pedType) __asm__("FUN_001ed840");
+    void RemoveFromVehicle() __asm__("FUN_001ee730");
+    void DestroyPed(s32 in_chrg) __asm__("FUN_001ee918");
+    s32 IsInVehicle() __asm__("FUN_00219d50");
+    void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
+    void QuitEnteringCar() __asm__("FUN_003021c0");
     s32 IsPlayer() __asm__("FUN_0020c310");
     bool InflictDamage(CEntity* attacker, s32 weaponType, f32 damage, s32 piece,
                        s32 localDir, s32 arg6) __asm__("FUN_001d7940");
@@ -467,13 +631,14 @@ public:
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
     void SetMoveState(s32 state) __asm__("FUN_001ef918");
+    void SetStoredMoveState(s32 state) __asm__("FUN_001ef920");
+    void SetPrevMoveState(s32 state) __asm__("FUN_001ef928");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
     void DeadPedMakesTyresBloody(void);
     void MakeTyresMuddySectorList(CPtrListDoubleLink& list) __asm__("FUN_0014f610");
 };
-
 class CPlayerPed : public CPed {
 public:
 };
