@@ -142,6 +142,9 @@ struct CColModel {
     CColTrianglePlane* m_pTrianglePlanes;// 0x50..0x53
 
     inline CColLine* GetLines() { return (CColLine*)m_pLines; }
+    inline const CColLine* GetLines() const { return (const CColLine*)m_pLines; }
+
+    CColModel& operator=(const CColModel& other) __asm__("FUN_00288540");
 };
 
 class CCollision {

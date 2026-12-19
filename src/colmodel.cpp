@@ -58,151 +58,158 @@ void FUN_002884f0(CColModel* self, s32 __in_chrg) {
     }
 }
 
+} /* extern "C" */
+
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-CColModel* FUN_00288540(CColModel* self, const CColModel* other) {
-    self->m_boundSphere = other->m_boundSphere;
-    self->m_boundBox = other->m_boundBox;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+CColModel& CColModel::operator=(const CColModel& other) {
+    m_boundSphere = other.m_boundSphere;
+    m_boundBox = other.m_boundBox;
 
-    u8 numSubBoxes = other->m_nNumSubBoxes;
-    if (numSubBoxes == 0) {
-        self->m_nNumSubBoxes = 0;
-        if (self->m_pSubBoxes) {
-            FUN_002bd1d8(self->m_pSubBoxes);
+    // Copy sub-boxes.
+    if (other.m_nNumSubBoxes == 0) {
+        m_nNumSubBoxes = 0;
+        if (m_pSubBoxes) {
+            FUN_002bd1d8(m_pSubBoxes);
         }
-        self->m_pSubBoxes = NULL;
+        m_pSubBoxes = NULL;
     } else {
-        if (self->m_nNumSubBoxes != numSubBoxes) {
-            self->m_nNumSubBoxes = numSubBoxes;
-            if (self->m_pSubBoxes) {
-                FUN_002bd1d8(self->m_pSubBoxes);
+        if (m_nNumSubBoxes != other.m_nNumSubBoxes) {
+            m_nNumSubBoxes = other.m_nNumSubBoxes;
+            if (m_pSubBoxes) {
+                FUN_002bd1d8(m_pSubBoxes);
             }
-            u8 cnt = self->m_nNumSubBoxes;
-            self->m_pSubBoxes = (CColSubBox*)FUN_002bd178((u32)cnt * sizeof(CColSubBox));
+            m_pSubBoxes = static_cast<CColSubBox*>(
+                FUN_002bd178(static_cast<u32>(m_nNumSubBoxes) * sizeof(CColSubBox)));
         }
-        for (u16 i = 0; i < self->m_nNumSubBoxes; i++) {
-            self->m_pSubBoxes[i].m_vecMin = other->m_pSubBoxes[i].m_vecMin;
-            self->m_pSubBoxes[i].m_vecMax = other->m_pSubBoxes[i].m_vecMax;
-            self->m_pSubBoxes[i].m_nStartTri = other->m_pSubBoxes[i].m_nStartTri;
-            self->m_pSubBoxes[i].m_nEndTri = other->m_pSubBoxes[i].m_nEndTri;
+        for (u16 i = 0; i < m_nNumSubBoxes; i++) {
+            m_pSubBoxes[i].m_vecMin = other.m_pSubBoxes[i].m_vecMin;
+            m_pSubBoxes[i].m_vecMax = other.m_pSubBoxes[i].m_vecMax;
+            m_pSubBoxes[i].m_nStartTri = other.m_pSubBoxes[i].m_nStartTri;
+            m_pSubBoxes[i].m_nEndTri = other.m_pSubBoxes[i].m_nEndTri;
         }
     }
 
-    u8 numSpheres = other->m_nNumSpheres;
-    if (numSpheres == 0) {
-        self->m_nNumSpheres = 0;
-        if (self->m_pSpheres) {
-            FUN_002bd1d8(self->m_pSpheres);
+    // Copy spheres.
+    if (other.m_nNumSpheres == 0) {
+        m_nNumSpheres = 0;
+        if (m_pSpheres) {
+            FUN_002bd1d8(m_pSpheres);
         }
-        self->m_pSpheres = NULL;
+        m_pSpheres = NULL;
     } else {
-        if (self->m_nNumSpheres != numSpheres) {
-            self->m_nNumSpheres = numSpheres;
-            if (self->m_pSpheres) {
-                FUN_002bd1d8(self->m_pSpheres);
+        if (m_nNumSpheres != other.m_nNumSpheres) {
+            m_nNumSpheres = other.m_nNumSpheres;
+            if (m_pSpheres) {
+                FUN_002bd1d8(m_pSpheres);
             }
-            self->m_pSpheres = (CColSphere*)FUN_002bd178((u32)self->m_nNumSpheres * sizeof(CColSphere));
+            m_pSpheres = static_cast<CColSphere*>(
+                FUN_002bd178(static_cast<u32>(m_nNumSpheres) * sizeof(CColSphere)));
         }
-        for (u16 i = 0; i < self->m_nNumSpheres; i++) {
-            self->m_pSpheres[i] = other->m_pSpheres[i];
+        for (u16 i = 0; i < m_nNumSpheres; i++) {
+            m_pSpheres[i] = other.m_pSpheres[i];
         }
     }
 
-    u8 numLines = other->m_nLevel;
-    if (numLines == 0) {
-        self->m_nLevel = 0;
-        if (self->m_pLines) {
-            FUN_002bd1d8(self->m_pLines);
+    // Copy lines.
+    if (other.m_nLevel == 0) {
+        m_nLevel = 0;
+        if (m_pLines) {
+            FUN_002bd1d8(m_pLines);
         }
-        self->m_pLines = NULL;
+        m_pLines = NULL;
     } else {
-        if (self->m_nLevel != numLines) {
-            self->m_nLevel = numLines;
-            if (self->m_pLines) {
-                FUN_002bd1d8(self->m_pLines);
+        if (m_nLevel != other.m_nLevel) {
+            m_nLevel = other.m_nLevel;
+            if (m_pLines) {
+                FUN_002bd1d8(m_pLines);
             }
-            self->m_pLines = FUN_002bd178((u32)self->m_nLevel * sizeof(CColLine));
+            m_pLines = FUN_002bd178(static_cast<u32>(m_nLevel) * sizeof(CColLine));
         }
-        for (u16 i = 0; i < self->m_nLevel; i++) {
-            ((CColLine*)self->m_pLines)[i] = ((CColLine*)other->m_pLines)[i];
+        for (u16 i = 0; i < m_nLevel; i++) {
+            GetLines()[i] = other.GetLines()[i];
         }
     }
 
-    u16 numBoxes = other->m_nNumBoxes;
-    if (numBoxes == 0) {
-        self->m_nNumBoxes = 0;
-        if (self->m_pBoxes) {
-            FUN_002bd1d8(self->m_pBoxes);
+    // Copy boxes.
+    if (other.m_nNumBoxes == 0) {
+        m_nNumBoxes = 0;
+        if (m_pBoxes) {
+            FUN_002bd1d8(m_pBoxes);
         }
-        self->m_pBoxes = NULL;
+        m_pBoxes = NULL;
     } else {
-        if (self->m_nNumBoxes != numBoxes) {
-            self->m_nNumBoxes = numBoxes;
-            if (self->m_pBoxes) {
-                FUN_002bd1d8(self->m_pBoxes);
+        if (m_nNumBoxes != other.m_nNumBoxes) {
+            m_nNumBoxes = other.m_nNumBoxes;
+            if (m_pBoxes) {
+                FUN_002bd1d8(m_pBoxes);
             }
-            self->m_pBoxes = (CColBox*)FUN_002bd178((u32)self->m_nNumBoxes * sizeof(CColBox));
+            m_pBoxes = static_cast<CColBox*>(
+                FUN_002bd178(static_cast<u32>(m_nNumBoxes) * sizeof(CColBox)));
         }
-        for (u16 i = 0; i < self->m_nNumBoxes; i++) {
-            FUN_001aa938(&self->m_pBoxes[i], &other->m_pBoxes[i]);
+        for (u16 i = 0; i < m_nNumBoxes; i++) {
+            FUN_001aa938(&m_pBoxes[i], &other.m_pBoxes[i]);
         }
     }
 
-    u16 numTris = other->m_nNumTriangles;
-    if (numTris == 0) {
-        self->m_nNumTriangles = 0;
-        if (self->m_pTriangles) {
-            FUN_002bd1d8(self->m_pTriangles);
+    // Copy mesh.
+    if (other.m_nNumTriangles == 0) {
+        m_nNumTriangles = 0;
+        if (m_pTriangles) {
+            FUN_002bd1d8(m_pTriangles);
         }
-        self->m_pTriangles = NULL;
-        if (self->m_pVertices) {
-            FUN_002bd1d8(self->m_pVertices);
+        m_pTriangles = NULL;
+        if (m_pVertices) {
+            FUN_002bd1d8(m_pVertices);
         }
-        self->m_pVertices = NULL;
+        m_pVertices = NULL;
     } else {
         s32 maxVert = -1;
-        for (u16 i = 0; i < numTris; i++) {
-            if ((s32)other->m_pTriangles[i].a > maxVert) {
-                maxVert = other->m_pTriangles[i].a;
+        for (u16 i = 0; i < other.m_nNumTriangles; i++) {
+            if (static_cast<s32>(other.m_pTriangles[i].a) > maxVert) {
+                maxVert = other.m_pTriangles[i].a;
             }
-            if ((s32)other->m_pTriangles[i].b > maxVert) {
-                maxVert = other->m_pTriangles[i].b;
+            if (static_cast<s32>(other.m_pTriangles[i].b) > maxVert) {
+                maxVert = other.m_pTriangles[i].b;
             }
-            if ((s32)other->m_pTriangles[i].c > maxVert) {
-                maxVert = other->m_pTriangles[i].c;
+            if (static_cast<s32>(other.m_pTriangles[i].c) > maxVert) {
+                maxVert = other.m_pTriangles[i].c;
             }
         }
         s32 numVerts = maxVert + 1;
-        if (self->m_pVertices) {
-            FUN_002bd1d8(self->m_pVertices);
+        if (m_pVertices) {
+            FUN_002bd1d8(m_pVertices);
         }
         if (numVerts > 0) {
-            self->m_pVertices = (s16*)FUN_002bd178(numVerts * 6);
-            for (u16 i = 0; (s32)i < numVerts; i++) {
-                s16* dst = &self->m_pVertices[i * 3];
-                const s16* src = &other->m_pVertices[i * 3];
+            m_pVertices = static_cast<s16*>(FUN_002bd178(numVerts * 6));
+            for (u16 i = 0; static_cast<s32>(i) < numVerts; i++) {
+                s16* dst = &m_pVertices[i * 3];
+                const s16* src = &other.m_pVertices[i * 3];
                 dst[0] = src[0];
                 dst[1] = src[1];
                 dst[2] = src[2];
             }
         }
-        if (self->m_nNumTriangles != other->m_nNumTriangles) {
-            self->m_nNumTriangles = other->m_nNumTriangles;
-            if (self->m_pTriangles) {
-                FUN_002bd1d8(self->m_pTriangles);
+        if (m_nNumTriangles != other.m_nNumTriangles) {
+            m_nNumTriangles = other.m_nNumTriangles;
+            if (m_pTriangles) {
+                FUN_002bd1d8(m_pTriangles);
             }
-            self->m_pTriangles = (CColTriangle*)FUN_002bd178((u32)self->m_nNumTriangles * sizeof(CColTriangle));
+            m_pTriangles = static_cast<CColTriangle*>(
+                FUN_002bd178(static_cast<u32>(m_nNumTriangles) * sizeof(CColTriangle)));
         }
-        for (u16 i = 0; i < self->m_nNumTriangles; i++) {
-            self->m_pTriangles[i] = other->m_pTriangles[i];
+        for (u16 i = 0; i < m_nNumTriangles; i++) {
+            m_pTriangles[i] = other.m_pTriangles[i];
         }
     }
-    return self;
+    return *this;
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/colmodel", FUN_00288540);
 #endif
+
+extern "C" {
 
 INCLUDE_ASM("asm/nonmatchings/colmodel", func_00288B00);
 
