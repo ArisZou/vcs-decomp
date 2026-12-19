@@ -357,8 +357,8 @@ extern "C" {
     f32 FUN_0032e3d0(void*, void*);
     void FUN_0032e440(void*);
     u32* FUN_00346c80(const char*, s32);
-    void FUN_00359bc0(f32, f32);
-    void FUN_00359d08(void);
+    void UpdateBoatWakes(f32, f32) __asm__("FUN_00359bc0");
+    void RenderBoatWakes(void) __asm__("FUN_00359d08");
     u32 FUN_003614c8(f32, void*);
     void FUN_00361770(u32);
     u32 FUN_003673f8(s32);
@@ -990,7 +990,7 @@ void FUN_0026f358(void) {
         D_00487554 -= fVar2 * 1.2f + FUN_0044a0e0(fVar3 * 1.3f) * 0.0005f;
     }
     if (D_00487514 != 0) {
-        FUN_00359bc0(fVar2, fVar3);
+        UpdateBoatWakes(fVar2, fVar3);
     }
     if (1.0f <= D_00487550) D_00487550 = 0.0f;
     if (D_00487554 <= 0.0f) D_00487554 = 1.0f;

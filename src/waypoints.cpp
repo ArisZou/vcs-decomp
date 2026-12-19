@@ -4,6 +4,11 @@
 #include "CAutomobile.h"
 #include "cAudioManager.h"
 #include "CModelInfo.h"
+#include "CCollision.h"
+#include "CPool.h"
+#include "CCamera.h"
+#include "CTimeCycle.h"
+#include "RwTexture.h"
 #include "waypoints.h"
 
 typedef struct {
@@ -44,7 +49,7 @@ f32 FUN_0044a0e0(f32);
 f32 FUN_0044a648(f32, f32);
 f32 FUN_0044a1e8(f32);
 f32 FUN_00369178(f32);
-f32 FUN_0011b088(f32, f32, f32);
+f32 FUN_0011b088(f32, f32, u32);
 void FUN_00175198(s32, s32);
 void FUN_002719f8(s32);
 void FUN_00254b90(void*, void*, s16, void*);
@@ -77,17 +82,15 @@ extern u8 func_0047B330[];
 extern u8 func_00472510[];
 extern u8 func_00470CA0[];
 extern u8 func_00479810[];
-extern u8* D_00486518;
 extern u8 D_004865C8[];
-extern u8* D_00486838;
 extern s32 D_004874E0;
-extern f32 D_00487504;
+extern u32 D_00487504;
 extern void* D_00487A94;
 extern s32* D_00487A98;
 extern void* D_00487AA4;
-extern f32 D_004887D0[];
-extern f32 D_004887E0;
-extern f32 D_004887E4;
+extern f32 aWakeAlphaFade[] __asm__("D_004887D0");
+extern f32 TextureWakeAddU __asm__("D_004887E0");
+extern f32 TextureWakeAddV __asm__("D_004887E4");
 extern f32 D_004887E8;
 extern f32 D_004887EC;
 extern s32 D_00489F7C;
@@ -100,7 +103,7 @@ extern s32 D_004CD10C;
 extern f32 D_004CD110;
 extern s32 D_004CD11C;
 extern s32 D_004CD2AC;
-extern f32 D_004CD42C;
+extern f32 WindClipped __asm__("D_004CD42C");
 extern u8 D_004CDA08[];
 extern u8 D_004EA740[];
 extern s32 D_0050DEF8[];
@@ -111,16 +114,12 @@ extern s32 D_006EDFB8;
 extern u8 D_006F3BA0;
 extern u8 D_006F3BA8;
 extern u8 D_006F3BB0;
-extern f32 D_006F44D0[];
-extern f32 D_00709650[];
-extern f32 D_00709668[];
-extern f32 D_00709680[];
-extern f32 D_00709698[];
-extern s16 D_0070C650[];
-extern s32 D_0070CE50;
-extern s32 D_0070CE54;
+extern RwIm3DVertexStub TempBufferRenderVertices[] __asm__("D_00709650");
+extern s16 TempBufferRenderIndexList[] __asm__("D_0070C650");
+extern s32 TempBufferIndicesStored __asm__("D_0070CE50");
+extern s32 TempBufferVerticesStored __asm__("D_0070CE54");
 extern const char* D_0072A590[];
-extern s32 D_00742B60[];
+extern CVehicle* apFrameWakeGeneratingBoats[] __asm__("D_00742B60");
 
 static inline f32 Sqrt(f32 x) {
     f32 res;
@@ -189,8 +188,10 @@ sWaypointEntry* InitWaypointEntry(sWaypointEntry* entry, u16 id, u16 type,
                                   const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* right,
                                   f32 f40, u32 flags, f32 f48, u32 unk4C, u32 unk50) __asm__("FUN_00359a08");
 void RegisterWaypointScriptCommands(s32 enabled, s32 command) __asm__("FUN_00359b38");
-void FUN_0035a358(f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*);
-void FUN_0035abd8(void);
+void UpdateBoatWakes(f32 windAddUV, f32 angle) __asm__("FUN_00359bc0");
+void RenderBoatWakes(void) __asm__("FUN_00359d08");
+void RenderWakeSegment(f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*, f32*) __asm__("FUN_0035a358");
+void FillBoatList(void) __asm__("FUN_0035abd8");
 void FUN_0035ae48(u16* param_1);
 
 #ifdef NON_MATCHING
@@ -1533,19 +1534,19 @@ void FUN_00359ba0(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00359bc0(f32 param_1, f32 param_2) {
+void UpdateBoatWakes(f32 windAddUV, f32 angle) {
     if (D_004CD2AC == 0 && D_004CD11C == 0) {
-        D_004887E0 -= param_1 + FUN_0044a2d0(param_2) * 0.0003f;
-        D_004887E4 += param_1 + FUN_0044a0e0(param_2 * 0.7f) * 0.0003f;
+        TextureWakeAddU -= windAddUV + FUN_0044a2d0(angle) * 0.0003f;
+        TextureWakeAddV += windAddUV + FUN_0044a0e0(angle * 0.7f) * 0.0003f;
     }
-    if (D_004887E0 <= 0.0f) {
-        D_004887E0 = 1.0f;
+    if (TextureWakeAddU <= 0.0f) {
+        TextureWakeAddU = 1.0f;
     }
-    if (D_004887E4 >= 1.0f) {
-        D_004887E4 = 0.0f;
+    if (TextureWakeAddV >= 1.0f) {
+        TextureWakeAddV = 0.0f;
     }
-    for (s32 i = 0; D_00742B60[i] != 0 && i < 4; i++) {
-        FUN_0035ae48(*(u16**)(D_00742B60[i] + 0x2cc));
+    for (s32 i = 0; apFrameWakeGeneratingBoats[i] != NULL && i < 4; i++) {
+        FUN_0035ae48(apFrameWakeGeneratingBoats[i]->m_pUnk2CC);
     }
 }
 #else
@@ -1553,30 +1554,27 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359bc0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00359d08(void) {
+void RenderBoatWakes(void) {
     FUN_00175198(1, D_004874E0);
     FUN_00175198(11, 1);
     FUN_00175198(8, 5);
     FUN_00175198(9, 6);
-    FUN_0035abd8();
+    FillBoatList();
 
     f32 invMaxAgeScale = 0.01f / D_004887EC;
-    if (D_00742B60[0] != 0) {
+    if (apFrameWakeGeneratingBoats[0] != NULL) {
         s16 boatIdx = 0;
         do {
-            CVehicle* veh = (CVehicle*)D_00742B60[boatIdx];
-            CWaypointTrail* trail = (CWaypointTrail*)veh->m_pUnk2CC;
+            CVehicle* veh = apFrameWakeGeneratingBoats[boatIdx];
+            CWaypointTrail* trail = reinterpret_cast<CWaypointTrail*>(veh->m_pUnk2CC);
 
             f32 dir[2];
             dir[0] = veh->m_matrix.up.x;
             dir[1] = veh->m_matrix.up.y;
-            f32 prevDir[2];
-            prevDir[0] = dir[0];
-            prevDir[1] = dir[1];
 
             s16 modelId = veh->m_nModelIndex;
-            u8* modelInfo = *(u8**)(D_00486518 + modelId * 4);
-            f32 baseWidth = *(f32*)(*(u8**)(modelInfo + 0x14) + 0x20) * 0.65f;
+            CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[modelId];
+            f32 baseWidth = modelInfo->GetColModel()->m_boundBox.m_vecMax.x * 0.65f;
             if (modelId == 0x116) {
                 baseWidth *= 0.4f;
             }
@@ -1613,8 +1611,6 @@ void FUN_00359d08(void) {
                     f32 invDist = 1.0f / Sqrt(distSq);
                     dx *= invDist;
                     dy *= invDist;
-                    prevDir[0] = dx;
-                    prevDir[1] = dy;
                     if (distSq > 13.0f) {
                         draw = 0;
                     }
@@ -1660,9 +1656,9 @@ void FUN_00359d08(void) {
                 if (draw) {
                     if (ptIdx == 1 && trail->count < 4) {
                         f32 firstAlpha = MaxF(MinF((trail->timer[0] / (D_004887EC * 0.2f)) * a0, 255.0f), 0.0f);
-                        FUN_0035a358(p0, p1, p2, p3, &w0, &w1, &firstAlpha, &a1, buf);
+                        RenderWakeSegment(p0, p1, p2, p3, &w0, &w1, &firstAlpha, &a1, buf);
                     } else {
-                        FUN_0035a358(p0, p1, p2, p3, &w0, &w1, &a0, &a1, buf);
+                        RenderWakeSegment(p0, p1, p2, p3, &w0, &w1, &a0, &a1, buf);
                     }
                 }
 
@@ -1672,7 +1668,7 @@ void FUN_00359d08(void) {
                 w0 = w1;
                 a0 = a1;
             } while (ptIdx < (s32)trail->count || ptIdx == 1);
-        } while (boatIdx < 4 && D_00742B60[boatIdx] != 0);
+        } while (boatIdx < 4 && apFrameWakeGeneratingBoats[boatIdx] != NULL);
     }
 
     FUN_002719f8(0);
@@ -1684,33 +1680,24 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_00359d08);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0, f32* a1, f32* outZ) {
-    struct WakeVertex {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 u;
-        f32 v;
-        u8 r;
-        u8 g;
-        u8 b;
-        u8 a;
-    };
-
-    u32 useWaterLevel = (outZ[0] == 0.0f);
+void RenderWakeSegment(f32* vecA, f32* vecB, f32* vecC, f32* vecD,
+                       f32* fSizeA, f32* fSizeB, f32* fAlphaA, f32* fAlphaB,
+                       f32* fWakeZ) {
+    bool useWaterLevel = (fWakeZ[0] == 0.0f);
     f32 fade = 1.0f;
     f32 zOut[4];
     FUN_0045cfb8(zOut, 0, sizeof(zOut));
 
-    f32 dx = p0[0] - D_006F44D0[12];
-    f32 dy = p0[1] - D_006F44D0[13];
-    f32 dz = -D_006F44D0[14];
+    const CVectorPad& camPos = TheCamera.m_matrix.pos;
+    f32 dx = vecA[0] - camPos.x;
+    f32 dy = vecA[1] - camPos.y;
+    f32 dz = -camPos.z;
     f32 distSq = dx * dx + dy * dy + dz * dz;
 
-    u8 r = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3350) + 64.0f, 255.0f), 0.0f);
-    u8 g = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3354) + 64.0f, 255.0f), 0.0f);
-    u8 b = (u8)(s32)MaxF(MinF(*(f32*)(D_00486838 + 0x3358) + 64.0f, 255.0f), 0.0f);
-    f32 waveBias = D_004CD42C * 0.2f;
+    u8 r = static_cast<u8>(static_cast<s32>(MaxF(MinF(gTimeCycle->m_fCurrentWaterRed + 64.0f, 255.0f), 0.0f)));
+    u8 g = static_cast<u8>(static_cast<s32>(MaxF(MinF(gTimeCycle->m_fCurrentWaterGreen + 64.0f, 255.0f), 0.0f)));
+    u8 b = static_cast<u8>(static_cast<s32>(MaxF(MinF(gTimeCycle->m_fCurrentWaterBlue + 64.0f, 255.0f), 0.0f)));
+    f32 waveBias = WindClipped * 0.2f;
 
     if (distSq > 4800.0f && distSq < 6400.0f) {
         fade = MinF(MaxF(fade - (distSq - 4800.0f) * 0.00067934784f, 0.0f), fade);
@@ -1719,15 +1706,15 @@ void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0,
     }
 
     for (s32 i = 0; i < 3; i++) {
-        if (D_0070CE50 > 0x3F9 || D_0070CE54 > 0x1FB) {
+        if (TempBufferIndicesStored > 0x3F9 || TempBufferVerticesStored > 0x1FB) {
             FUN_002719f8(0);
         }
 
-        s32 idx = D_0070CE54;
-        WakeVertex* v0 = (WakeVertex*)(D_00709650 + idx * 6);
-        WakeVertex* v1 = (WakeVertex*)(D_00709668 + idx * 6);
-        WakeVertex* v2 = (WakeVertex*)(D_00709680 + idx * 6);
-        WakeVertex* v3 = (WakeVertex*)(D_00709698 + idx * 6);
+        s32 vertexIndex = TempBufferVerticesStored;
+        RwIm3DVertexStub* v0 = &TempBufferRenderVertices[vertexIndex];
+        RwIm3DVertexStub* v1 = &TempBufferRenderVertices[vertexIndex + 1];
+        RwIm3DVertexStub* v2 = &TempBufferRenderVertices[vertexIndex + 2];
+        RwIm3DVertexStub* v3 = &TempBufferRenderVertices[vertexIndex + 3];
 
         f32 t0 = (f32)i * (1.0f / 3.0f);
         f32 t1 = (f32)(i + 1) * (1.0f / 3.0f);
@@ -1737,42 +1724,42 @@ void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0,
         v0->r = r;
         v0->g = g;
         v0->b = b;
-        v0->a = (u8)(s32)(fade * *a0 * D_004887D0[i]);
+        v0->a = static_cast<u8>(static_cast<s32>(fade * *fAlphaA * aWakeAlphaFade[i]));
 
         v1->r = r;
         v1->g = g;
         v1->b = b;
-        v1->a = (u8)(s32)(fade * *a0 * D_004887D0[i + 1]);
+        v1->a = static_cast<u8>(static_cast<s32>(fade * *fAlphaA * aWakeAlphaFade[i + 1]));
 
         v2->r = r;
         v2->g = g;
         v2->b = b;
-        v2->a = (u8)(s32)(fade * *a1 * D_004887D0[i + 1]);
+        v2->a = static_cast<u8>(static_cast<s32>(fade * *fAlphaB * aWakeAlphaFade[i + 1]));
 
         v3->r = r;
         v3->g = g;
         v3->b = b;
-        v3->a = (u8)(s32)(fade * *a1 * D_004887D0[i]);
+        v3->a = static_cast<u8>(static_cast<s32>(fade * *fAlphaB * aWakeAlphaFade[i]));
 
-        f32 x0 = invT0 * p0[0] + t0 * p1[0];
-        f32 y0 = invT0 * p0[1] + t0 * p1[1];
-        f32 x1 = invT1 * p0[0] + t1 * p1[0];
-        f32 y1 = invT1 * p0[1] + t1 * p1[1];
-        f32 x3 = invT0 * p3[0] + t0 * p2[0];
-        f32 y3 = invT0 * p3[1] + t0 * p2[1];
-        f32 x2 = invT1 * p3[0] + t1 * p2[0];
-        f32 y2 = invT1 * p3[1] + t1 * p2[1];
+        f32 x0 = invT0 * vecA[0] + t0 * vecB[0];
+        f32 y0 = invT0 * vecA[1] + t0 * vecB[1];
+        f32 x1 = invT1 * vecA[0] + t1 * vecB[0];
+        f32 y1 = invT1 * vecA[1] + t1 * vecB[1];
+        f32 x3 = invT0 * vecD[0] + t0 * vecC[0];
+        f32 y3 = invT0 * vecD[1] + t0 * vecC[1];
+        f32 x2 = invT1 * vecD[0] + t1 * vecC[0];
+        f32 y2 = invT1 * vecD[1] + t1 * vecC[1];
 
-        f32 u0 = x0 * 0.25f + D_004887E0;
-        f32 u1 = x1 * 0.25f + D_004887E0;
-        f32 u2 = x2 * 0.25f + D_004887E0;
-        f32 u3 = x3 * 0.25f + D_004887E0;
+        f32 u0 = x0 * 0.25f + TextureWakeAddU;
+        f32 u1 = x1 * 0.25f + TextureWakeAddU;
+        f32 u2 = x2 * 0.25f + TextureWakeAddU;
+        f32 u3 = x3 * 0.25f + TextureWakeAddU;
         f32 uBase = FUN_0044a1e8(MinF(MinF(MinF(u3, u2), u1), u0));
 
-        f32 v0_uv = y0 * 0.25f + D_004887E4;
-        f32 v1_uv = y1 * 0.25f + D_004887E4;
-        f32 v2_uv = y2 * 0.25f + D_004887E4;
-        f32 v3_uv = y3 * 0.25f + D_004887E4;
+        f32 v0_uv = y0 * 0.25f + TextureWakeAddV;
+        f32 v1_uv = y1 * 0.25f + TextureWakeAddV;
+        f32 v2_uv = y2 * 0.25f + TextureWakeAddV;
+        f32 v3_uv = y3 * 0.25f + TextureWakeAddV;
         f32 vBase = FUN_0044a1e8(MinF(MinF(MinF(v3_uv, v2_uv), v1_uv), v0_uv));
 
         v0->u = u0 - uBase;
@@ -1784,12 +1771,12 @@ void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0,
         v3->u = u3 - uBase;
         v3->v = v3_uv - vBase;
 
-        f32 z0 = useWaterLevel ? (FUN_0011b088(x0, y0, D_00487504) + waveBias) : outZ[i];
+        f32 z0 = useWaterLevel ? (FUN_0011b088(x0, y0, D_00487504) + waveBias) : fWakeZ[i];
         v0->x = x0;
         v0->y = y0;
         v0->z = z0 + 6.0755f;
 
-        f32 z1 = useWaterLevel ? (FUN_0011b088(x1, y1, D_00487504) + waveBias) : outZ[i + 1];
+        f32 z1 = useWaterLevel ? (FUN_0011b088(x1, y1, D_00487504) + waveBias) : fWakeZ[i + 1];
         v1->x = x1;
         v1->y = y1;
         v1->z = z1 + 6.0755f;
@@ -1807,23 +1794,23 @@ void FUN_0035a358(f32* p0, f32* p1, f32* p2, f32* p3, f32* w0, f32* w1, f32* a0,
         v3->y = y3;
         v3->z = zOut[i] + 6.0755f;
 
-        s16 base = (s16)D_0070CE54;
-        s32 idxPos = D_0070CE50;
-        D_0070C650[idxPos + 0] = base;
-        D_0070C650[idxPos + 1] = base + 2;
-        D_0070C650[idxPos + 2] = base + 1;
-        D_0070C650[idxPos + 3] = base;
-        D_0070C650[idxPos + 4] = base + 3;
-        D_0070C650[idxPos + 5] = base + 2;
+        s16 base = static_cast<s16>(TempBufferVerticesStored);
+        s32 idxPos = TempBufferIndicesStored;
+        TempBufferRenderIndexList[idxPos + 0] = base;
+        TempBufferRenderIndexList[idxPos + 1] = base + 2;
+        TempBufferRenderIndexList[idxPos + 2] = base + 1;
+        TempBufferRenderIndexList[idxPos + 3] = base;
+        TempBufferRenderIndexList[idxPos + 4] = base + 3;
+        TempBufferRenderIndexList[idxPos + 5] = base + 2;
 
-        D_0070CE54 += 4;
-        D_0070CE50 += 6;
+        TempBufferVerticesStored += 4;
+        TempBufferIndicesStored += 6;
     }
 
-    outZ[0] = zOut[0];
-    outZ[3] = zOut[3];
-    outZ[1] = zOut[1];
-    outZ[2] = zOut[2];
+    fWakeZ[0] = zOut[0];
+    fWakeZ[3] = zOut[3];
+    fWakeZ[1] = zOut[1];
+    fWakeZ[2] = zOut[2];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035a358);
@@ -1831,15 +1818,15 @@ INCLUDE_ASM("asm/nonmatchings/waypoints", FUN_0035a358);
 INCLUDE_ASM("asm/nonmatchings/waypoints", func_0035ABD0);
 
 #ifdef NON_MATCHING
-void FUN_0035abd8(void) {
+void FillBoatList(void) {
     for (s32 i = 0; i < 4; i++) {
-        D_00742B60[i] = 0;
+        apFrameWakeGeneratingBoats[i] = NULL;
     }
 
-    f32 camX = D_006F44D0[12];
-    f32 camY = D_006F44D0[13];
-    f32 fwdX = D_006F44D0[4];
-    f32 fwdY = D_006F44D0[5];
+    f32 camX = TheCamera.m_matrix.pos.x;
+    f32 camY = TheCamera.m_matrix.pos.y;
+    f32 fwdX = TheCamera.m_matrix.up.x;
+    f32 fwdY = TheCamera.m_matrix.up.y;
     f32 len = Sqrt(fwdX * fwdX + fwdY * fwdY);
     if (len > 0.0f) {
         fwdX /= len;
@@ -1847,16 +1834,13 @@ void FUN_0035abd8(void) {
     }
 
     s32 count = 0;
-    s32* pool = D_00487A98;
-    for (s32 i = pool[2] - 1; i != -1; i--) {
-        CVehicle* veh = NULL;
-        if (i >= 0 && i < pool[2] && (((u8*)pool[1])[i] & 0x80) == 0) {
-            veh = (CVehicle*)((u8*)pool[0] + i * 0x8C0);
-        }
+    CPool* pool = CPools::ms_pVehiclePool;
+    for (s32 i = pool->m_nSize - 1; i != -1; i--) {
+        CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh == NULL) {
             continue;
         }
-        CWaypointTrail* trail = (CWaypointTrail*)veh->m_pUnk2CC;
+        CWaypointTrail* trail = reinterpret_cast<CWaypointTrail*>(veh->m_pUnk2CC);
         if (trail == NULL || trail->count == 0) {
             continue;
         }
@@ -1871,12 +1855,12 @@ void FUN_0035abd8(void) {
             continue;
         }
         if (count < 4) {
-            D_00742B60[count++] = (s32)veh;
+            apFrameWakeGeneratingBoats[count++] = veh;
         } else {
             f32 minDistSq = 999999.9f;
             s32 bestIdx = -1;
             for (s32 j = 0; j < 4; j++) {
-                CVehicle* v = (CVehicle*)D_00742B60[j];
+                CVehicle* v = apFrameWakeGeneratingBoats[j];
                 f32 vx = v->m_matrix.pos.x - camX;
                 f32 vy = v->m_matrix.pos.y - camY;
                 f32 dSq = vx * vx + vy * vy;
@@ -1885,8 +1869,8 @@ void FUN_0035abd8(void) {
                     bestIdx = j;
                 }
             }
-            if (bestIdx != -1 && (distSq < minDistSq || veh->m_nEntityStatus == 0)) {
-                D_00742B60[bestIdx] = (s32)veh;
+            if (bestIdx != -1 && (distSq < minDistSq || veh->m_nEntityStatus == STATUS_PLAYER)) {
+                apFrameWakeGeneratingBoats[bestIdx] = veh;
             }
         }
     }
