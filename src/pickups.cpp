@@ -3,12 +3,35 @@
 #include "CEntity.h"
 #include "CPool.h"
 
+struct CPowerUpObject {
+    u8 m_pad00[3];             // 0x00
+    s8 m_nEntityId;            // 0x03
+    u8 m_pad04[0x7C];          // 0x04..0x7F
+    u32 m_nActive;             // 0x80
+    void* m_pVtable;           // 0x84
+
+    inline void Destroy(s32 flags) {
+        typedef void (*DestroyFn)(CPowerUpObject*, s32);
+        ((DestroyFn)((void**)m_pVtable)[0x10 / 4])(this, flags);
+    }
+};
+
+struct CPickupModelIndices {
+    u8 m_pad00[0x84];
+    u16 m_nPowerUpPickup;      // 0x84
+};
+
+struct CPowerUpGlobal {
+    u8 m_pad00[0x3C];
+    u16 m_nEntityId;           // 0x3C
+};
+
 struct CPickup {
     CVectorPad m_vecPos;       // 0x00
     u8 m_unk10[0x10];          // 0x10
     CEntity* m_pObject;        // 0x20
     CEntity* m_pExtraObject;   // 0x24
-    void* m_pUnk28;            // 0x28
+    CPowerUpObject* m_pPowerUp; // 0x28
     u32 m_nQuantity;           // 0x2C
     u32 m_nTimer;              // 0x30
     u16 m_eModelIndex;         // 0x34
@@ -88,7 +111,7 @@ extern "C" {
     u8* FUN_00407120(s32 weaponType);
     s32 FUN_003fb4a0(void* modelInfo);
     void FUN_0018fa50(CEntity* ent, s32 arg);
-    s32 FUN_001ddb38(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 unk5, s32 unk6, s32 unk7);
+    s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 rate, s32 highPriority, s32 textKey) __asm__("FUN_001ddb38");
     u32 FUN_001ddfc8(s32 weaponType);
     s32 FUN_001ddfe8(s32 model);
     void FUN_001df590(CPickup* pickup);
@@ -195,13 +218,13 @@ extern "C" {
     void FUN_00288320(s32 handle);
     void FUN_002c04c8(void* unk);
 
-    void FUN_001dd8f0(void);
-    void FUN_001dd978(void);
+    void CPickups_Init(void) __asm__("FUN_001dd8f0");
+    void CPickups_Update(void) __asm__("FUN_001dd978");
     s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, s32 unk6);
-    s32 FUN_001dded0(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity);
+    s32 CPickups_TryToMerge_WeaponType(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) __asm__("FUN_001dded0");
     s32 FUN_001de078(s32 pickupId);
-    void FUN_001de0b8(s32 pickupIndex);
-    s32 FUN_001de198(void);
+    void CPickups_RemovePickUp(s32 pickupIndex) __asm__("FUN_001de0b8");
+    s32 CPickups_ClearPowerUpPickups(void) __asm__("FUN_001de198");
     s32 FUN_001decd0(f32 rangeSq, CVectorPad* pos);
     void FUN_001df420(CPickup* pickup, void* ped);
     void FUN_001df618(CEntity* ent);
@@ -220,15 +243,16 @@ extern "C" {
 }
 
 #ifdef NON_MATCHING
-void FUN_001dd8f0(void) {
+void CPickups_Init(void) {
     D_004CD304 = 0;
     for (s16 i = 0; i < 336; i++) {
-        D_004EA740[i].m_eType = 0;
-        D_004EA740[i].m_nIndex = 1;
-        D_004EA740[i].m_pObject = NULL;
-        D_004EA740[i].m_pExtraObject = NULL;
-        D_004EA740[i].m_bUnk3B = 0;
-        D_004EA740[i].m_nUnk3C = -1;
+        CPickup& pickup = D_004EA740[i];
+        pickup.m_eType = 0;
+        pickup.m_nIndex = 1;
+        pickup.m_pObject = NULL;
+        pickup.m_pExtraObject = NULL;
+        pickup.m_bUnk3B = 0;
+        pickup.m_nUnk3C = -1;
     }
     for (s32 i = 19; i >= 0; i--) {
         D_0072D3F8[i] = 0;
@@ -240,7 +264,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dd8f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001dd978(void) {
+void CPickups_Update(void) {
     if (FUN_00286898(FUN_002852a8(0)) != 0) {
         D_00486988 = 6;
     } else {
@@ -281,7 +305,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001dd978);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_001ddb38(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 unk5, s32 highPriority, s32 unk7) {
+s32 CPickups_GenerateNewOne(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 rate, s32 highPriority, s32 textKey) {
     if (FUN_004760e8(D_00487AA4) < 8) {
         return -1;
     }
@@ -327,34 +351,35 @@ s32 FUN_001ddb38(CVectorPad* pos, u32 model, u8 type, s32 quantity, s32 unk5, s3
         return -1;
     }
 
-    D_004EA740[slot].m_eType = type;
-    D_004EA740[slot].m_bRemoved = 0;
-    D_004EA740[slot].m_nQuantity = quantity;
-    D_004EA740[slot].m_nTimer = D_004CD104;
-    D_004EA740[slot].m_bWasAmmoCollected = highPriority & 1;
-    D_004EA740[slot].m_nUnk3C = -1;
+    CPickup& pickup = D_004EA740[slot];
+    pickup.m_eType = type;
+    pickup.m_bRemoved = 0;
+    pickup.m_nQuantity = quantity;
+    pickup.m_nTimer = D_004CD104;
+    pickup.m_bWasAmmoCollected = highPriority & 1;
+    pickup.m_nUnk3C = -1;
 
     if (type == 16) {
-        D_004EA740[slot].m_nTimer = D_004CD104 + quantity * 1000;
+        pickup.m_nTimer = D_004CD104 + quantity * 1000;
     }
     if (type == 4) {
-        D_004EA740[slot].m_nTimer = D_004CD104 + 20000;
+        pickup.m_nTimer = D_004CD104 + 20000;
     }
     if (type == 5) {
-        D_004EA740[slot].m_nTimer = D_004CD104 + 120000;
+        pickup.m_nTimer = D_004CD104 + 120000;
     }
     if (type == 8) {
-        D_004EA740[slot].m_nTimer = D_004CD104 + 22000;
+        pickup.m_nTimer = D_004CD104 + 22000;
     }
-    D_004EA740[slot].m_eModelIndex = model;
-    D_004EA740[slot].m_vecPos = *pos;
+    pickup.m_eModelIndex = model;
+    pickup.m_vecPos = *pos;
 
-    FUN_001e2398(&D_004EA740[slot], &D_004EA740[slot].m_pObject, &D_004EA740[slot].m_pExtraObject, -1, -1);
-    if (D_004EA740[slot].m_pObject != NULL) {
-        FUN_0018f8f8(D_004EA740[slot].m_pObject);
+    FUN_001e2398(&pickup, &pickup.m_pObject, &pickup.m_pExtraObject, -1, -1);
+    if (pickup.m_pObject != NULL) {
+        FUN_0018f8f8(pickup.m_pObject);
     }
-    if (D_004EA740[slot].m_pExtraObject != NULL) {
-        FUN_0018f8f8(D_004EA740[slot].m_pExtraObject);
+    if (pickup.m_pExtraObject != NULL) {
+        FUN_0018f8f8(pickup.m_pExtraObject);
     }
     return FUN_001e2c90(slot);
 }
@@ -365,21 +390,22 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001ddb38);
 s32 FUN_001dde40(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity, s32 unk5, s32 unk6) {
     CVectorPad localPos = *pos;
     u32 model = FUN_001ddfc8(weaponType);
-    return FUN_001ddb38(&localPos, model, type, quantity, 0, unk5, unk6);
+    return CPickups_GenerateNewOne(&localPos, model, type, quantity, 0, unk5, unk6);
 }
 
 #ifdef NON_MATCHING
-s32 FUN_001dded0(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) {
+s32 CPickups_TryToMerge_WeaponType(CVectorPad* pos, s32 weaponType, u8 type, s32 quantity) {
     u32 model = FUN_001ddfc8(weaponType);
     for (s32 i = 0; i < 336; i++) {
-        if (D_004EA740[i].m_eType == type && D_004EA740[i].m_eModelIndex == model) {
+        CPickup& pickup = D_004EA740[i];
+        if (pickup.m_eType == type && pickup.m_eModelIndex == model) {
             CVector diff;
-            diff.x = D_004EA740[i].m_vecPos.x - pos->x;
-            diff.y = D_004EA740[i].m_vecPos.y - pos->y;
-            diff.z = D_004EA740[i].m_vecPos.z - pos->z;
+            diff.x = pickup.m_vecPos.x - pos->x;
+            diff.y = pickup.m_vecPos.y - pos->y;
+            diff.z = pickup.m_vecPos.z - pos->z;
             f32 mag = VecMagV(diff);
             if (mag < 7.5f) {
-                D_004EA740[i].m_nQuantity += quantity;
+                pickup.m_nQuantity += quantity;
                 return 1;
             }
         }
@@ -421,26 +447,27 @@ s32 FUN_001de078(s32 pickupId) {
 }
 
 #ifdef NON_MATCHING
-void FUN_001de0b8(s32 pickupIndex) {
+void CPickups_RemovePickUp(s32 pickupIndex) {
     s32 slot = FUN_001e2ce0(pickupIndex);
     if (slot != -1) {
-        if (D_004EA740[slot].m_pObject != NULL) {
-            FUN_0018fa50(D_004EA740[slot].m_pObject, 1);
-            if (D_004EA740[slot].m_pObject != NULL) {
-                (*(void (**)(CEntity*, s32))(*(u32*)((u8*)D_004EA740[slot].m_pObject + 0x5C) + 0x10))(D_004EA740[slot].m_pObject, 3);
+        CPickup& pickup = D_004EA740[slot];
+        if (pickup.m_pObject != NULL) {
+            FUN_0018fa50(pickup.m_pObject, 1);
+            if (pickup.m_pObject != NULL) {
+                pickup.m_pObject->DestroyEntity(3);
             }
-            D_004EA740[slot].m_pObject = NULL;
+            pickup.m_pObject = NULL;
         }
-        if (D_004EA740[slot].m_pExtraObject != NULL) {
-            FUN_0018fa50(D_004EA740[slot].m_pExtraObject, 1);
-            if (D_004EA740[slot].m_pExtraObject != NULL) {
-                (*(void (**)(CEntity*, s32))(*(u32*)((u8*)D_004EA740[slot].m_pExtraObject + 0x5C) + 0x10))(D_004EA740[slot].m_pExtraObject, 3);
+        if (pickup.m_pExtraObject != NULL) {
+            FUN_0018fa50(pickup.m_pExtraObject, 1);
+            if (pickup.m_pExtraObject != NULL) {
+                pickup.m_pExtraObject->DestroyEntity(3);
             }
-            D_004EA740[slot].m_pExtraObject = NULL;
+            pickup.m_pExtraObject = NULL;
         }
-        D_004EA740[slot].m_bRemoved = 1;
-        D_004EA740[slot].m_pUnk28 = NULL;
-        D_004EA740[slot].m_eType = 0;
+        pickup.m_bRemoved = 1;
+        pickup.m_pPowerUp = NULL;
+        pickup.m_eType = 0;
     }
 }
 #else
@@ -449,21 +476,22 @@ INCLUDE_ASM("asm/nonmatchings/pickups", FUN_001de0b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_001de198(void) {
+s32 CPickups_ClearPowerUpPickups(void) {
     s32 found = 0;
     CPickup* p = D_004EA740;
+    const CPickupModelIndices* modelIndices = (const CPickupModelIndices*)D_0048A040;
+    const CPowerUpGlobal* powerUpGlobal = (const CPowerUpGlobal*)D_006EDF34;
     for (s32 i = 335; i >= 0; i--, p++) {
-        if (p->m_eModelIndex == *(u16*)(D_0048A040 + 0x84)) {
-            u8* unk28 = (u8*)p->m_pUnk28;
-            if (unk28 != NULL) {
-                if (*(s8*)(unk28 + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-                    *(u32*)(unk28 + 0x80) = 0;
-                    if (p->m_pUnk28 != NULL) {
-                        u8* ptr = (u8*)p->m_pUnk28;
-                        (*(void (**)(void*, s32))(*(u32*)(ptr + 0x84) + 0x10))(ptr, 3);
+        if (p->m_eModelIndex == modelIndices->m_nPowerUpPickup) {
+            CPowerUpObject* powerUp = p->m_pPowerUp;
+            if (powerUp != NULL) {
+                if (powerUp->m_nEntityId == powerUpGlobal->m_nEntityId) {
+                    powerUp->m_nActive = 0;
+                    if (p->m_pPowerUp != NULL) {
+                        p->m_pPowerUp->Destroy(3);
                     }
                 }
-                p->m_pUnk28 = NULL;
+                p->m_pPowerUp = NULL;
             }
             found = 1;
         }
@@ -1405,7 +1433,7 @@ void FUN_001e17f0(CVectorPad* pos, s32 money) {
             CVectorPad spawnPos = *pos;
             u16 model = *(u16*)(D_0048A040 + 0x50);
             u32 r = FUN_00408058();
-            FUN_001ddb38(&spawnPos, model, 8, perPickup + (r & 3), 0, 0, 0);
+            CPickups_GenerateNewOne(&spawnPos, model, 8, perPickup + (r & 3), 0, 0, 0);
         }
     }
 }
@@ -1428,7 +1456,7 @@ void FUN_001e1968(u8* ped) {
                 if (*(s32*)(slot + 0x10) < ammo) {
                     ammo = *(s32*)(slot + 0x10);
                 }
-                if (FUN_001dded0(&pos, weaponType, 4, ammo) != 1) {
+                if (CPickups_TryToMerge_WeaponType(&pos, weaponType, 4, ammo) != 1) {
                     FUN_001dde40(&pos, weaponType, 4, ammo, 0, 0);
                 }
             }
