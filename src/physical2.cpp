@@ -1,4 +1,6 @@
 #include "CPhysical.h"
+#include "CCollision.h"
+#include "CWorld.h"
 #include "CRect.h"
 
 extern "C" {
@@ -78,88 +80,56 @@ static inline u64 PhysFlags64(CPhysical* p) {
 extern "C" {
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_0034ac70(CPhysical* self, f32* colPoint, f32* outImpulse) {
-    if ((PhysEntFlags(self) >> 19) & 1) {
-        f32 speedDot = self->m_vecFrictionMoveSpeed.x * colPoint[8] +
-                       self->m_vecFrictionMoveSpeed.y * colPoint[9] +
-                       self->m_vecFrictionMoveSpeed.z * colPoint[10];
-        if (speedDot >= 0.0f) {
-            return 0;
-        }
-        f32 impulse = -speedDot * self->m_fMass;
-        *outImpulse = impulse;
-        f32 invMass = 1.0f / self->m_fMass;
-        CVectorPad newSpeed;
-        newSpeed.x = self->m_vecFrictionMoveSpeed.x + invMass * impulse * colPoint[8];
-        newSpeed.y = self->m_vecFrictionMoveSpeed.y + invMass * impulse * colPoint[9];
-        newSpeed.z = self->m_vecFrictionMoveSpeed.z + invMass * impulse * colPoint[10];
-        FUN_003562c0(self, &newSpeed);
-        return 1;
-    }
-
-    f32 rx = colPoint[0] - self->m_matrix.pos.x;
-    f32 ry = colPoint[1] - self->m_matrix.pos.y;
-    f32 rz = colPoint[2] - self->m_matrix.pos.z;
-
-    f32 nx = colPoint[8];
-    f32 ny = colPoint[9];
-    f32 nz = colPoint[10];
-
-    f32 wx = self->m_vecTurnSpeed.x + self->m_vecTurnFriction.x;
-    f32 wy = self->m_vecTurnSpeed.y + self->m_vecTurnFriction.y;
-    f32 wz = self->m_vecTurnSpeed.z + self->m_vecTurnFriction.z;
-
-    f32 vx = (wy * rz - wz * ry) + self->m_vecFrictionMoveSpeed.x + self->m_vecMoveFriction.x;
-    f32 vy = (-wx * rz + wz * rx) + self->m_vecFrictionMoveSpeed.y + self->m_vecMoveFriction.y;
-    f32 vz = (wx * ry - wy * rx) + self->m_vecFrictionMoveSpeed.z + self->m_vecMoveFriction.z;
-
-    f32 relVel = vx * nx + vy * ny + vz * nz;
-    if (relVel >= 0.0f) {
-        return 0;
-    }
-
-    f32 comX = self->m_matrix.right.x * self->m_vecCentreOfMass.x +
-               self->m_matrix.up.x * self->m_vecCentreOfMass.y +
-               self->m_matrix.at.x * self->m_vecCentreOfMass.z;
-    f32 comY = self->m_matrix.right.y * self->m_vecCentreOfMass.x +
-               self->m_matrix.up.y * self->m_vecCentreOfMass.y +
-               self->m_matrix.at.y * self->m_vecCentreOfMass.z;
-    f32 comZ = self->m_matrix.right.z * self->m_vecCentreOfMass.x +
-               self->m_matrix.up.z * self->m_vecCentreOfMass.y +
-               self->m_matrix.at.z * self->m_vecCentreOfMass.z;
-
-    f32 dx = rx - comX;
-    f32 dy = ry - comY;
-    f32 dz = rz - comZ;
-
-    f32 cx = dy * nz - dz * ny;
-    f32 cy = -dx * nz + dz * nx;
-    f32 cz = dx * ny - dy * nx;
-
-    f32 denom = 1.0f / self->m_fMass + (cx * cx + cy * cy + cz * cz) / self->m_fTurnMass;
-    f32 impulse = -(self->m_fElasticity + 1.0f) * relVel * (1.0f / denom);
-    *outImpulse = impulse;
-
-    f32 jx = impulse * nx;
-    f32 jy = impulse * ny;
-    f32 jz = impulse * nz;
-
-    if ((PhysEntFlags(self) & 0xE) == 4 && nz < 0.7f) {
-        jz *= 0.3f;
-    }
-
-    if ((PhysFlags64(self) & 0x400000000ULL) != 0) {
-        return 1;
-    }
-
-    FUN_00347d20(jx, jy, jz, self);
-    if ((PhysEntFlags(self) & 0xE) == 4 && D_004CD2D1 != 0) {
-        return 1;
-    }
-    FUN_00347e78(jx, jy, jz, rx, ry, rz, self);
-    return 1;
 }
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CPhysical::ApplyCollision(CColPoint& colPoint, f32& impulse) {
+    const CVectorPad& normal = colPoint.m_vecNormal;
+
+    if (m_bPedPhysics) {
+        f32 speed = DotProduct(m_vecFrictionMoveSpeed, normal);
+        if (speed >= 0.0f) {
+            return false;
+        }
+        impulse = -speed * m_fMass;
+        f32 invMass = 1.0f / m_fMass;
+        CVectorPad newSpeed;
+        newSpeed.x = m_vecFrictionMoveSpeed.x + invMass * impulse * normal.x;
+        newSpeed.y = m_vecFrictionMoveSpeed.y + invMass * impulse * normal.y;
+        newSpeed.z = m_vecFrictionMoveSpeed.z + invMass * impulse * normal.z;
+        FUN_003562c0(this, &newSpeed);
+        return true;
+    }
+
+    CVectorPad pointPos = colPoint.m_vecPosition - GetPosition();
+    f32 normalSpeed = DotProduct(GetSpeed(pointPos), normal);
+    if (normalSpeed >= 0.0f) {
+        return false;
+    }
+
+    CVectorPad centreOfMass = Multiply3x3(m_matrix, CentreOfMass());
+    CVectorPad offset = pointPos - centreOfMass;
+    CVectorPad angular = CrossProduct(offset, normal);
+
+    f32 denom = 1.0f / m_fMass + angular.MagnitudeSqr() / m_fTurnMass;
+    impulse = -(m_fElasticity + 1.0f) * normalSpeed * (1.0f / denom);
+
+    CVectorPad j = normal * impulse;
+    if (IsVehicle() && normal.z < 0.7f) {
+        j.z *= 0.3f;
+    }
+
+    if (m_bInfiniteMass) {
+        return true;
+    }
+
+    FUN_00347d20(j.x, j.y, j.z, this);
+    if (IsVehicle() && CWorld::NoMoreCollisionTorque()) {
+        return true;
+    }
+    FUN_00347e78(j.x, j.y, j.z, pointPos.x, pointPos.y, pointPos.z, this);
+    return true;
+}
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_0034ac70);
 #endif

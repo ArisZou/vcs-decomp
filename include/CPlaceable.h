@@ -69,6 +69,11 @@ public:
             u64 m_nRest4 : 60;
         };
         struct {
+            u64 m_nPad0_12 : 13;
+            u64 m_bPedPhysics : 1;  // 0x48 bit 13
+            u64 m_nPad14_63 : 50;
+        };
+        struct {
             u64 m_nPad0_22 : 23;
             u64 m_bIsBIGBuilding : 1; // 0x48 bit 23
             u64 m_nPad24_63 : 40;

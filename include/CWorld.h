@@ -8,6 +8,9 @@ class CEntity;
 struct CColPoint;
 
 extern u16 D_00486468;
+extern "C" {
+    extern u8 D_004CD2D1;
+}
 
 struct CWorldLevel {
     u8 m_pad000[0x1C];
@@ -16,6 +19,7 @@ struct CWorldLevel {
 
 class CWorld {
 public:
+    static inline bool NoMoreCollisionTorque() { return D_004CD2D1 != 0; }
     static inline s32 GetSectorIndexX(f32 x) { return (s32)(x * 0.0125f + 30.0f); }
     static inline s32 GetSectorIndexY(f32 y) { return (s32)(y * 0.0125f + 25.0f); }
     static inline CSector* GetSector(s32 x, s32 y) { return FUN_00472698(x, y); }

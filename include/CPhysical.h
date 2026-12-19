@@ -8,6 +8,8 @@ enum {
     PHYSICAL_MAX_COLLISIONRECORDS = 6
 };
 
+struct CColPoint;
+
 class CPhysical : public CEntity {
 public:
     s32 m_audioEntityId;                        // 0x60
@@ -80,6 +82,7 @@ public:
 
     CPhysical() __asm__("FUN_00346d08");
     s32 CheckCollision() __asm__("FUN_0034a220");
+    bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
 };
 
 #endif /* CPHYSICAL_H */
