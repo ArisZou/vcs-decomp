@@ -53,6 +53,11 @@ struct CRadarSprite {
     void* m_pTexture; // 0x00
 };
 
+struct sRadarTrailPoint {
+    f32 x; // 0x00
+    f32 y; // 0x04
+};
+
 struct CRadar {
     u8 m_pad000[8];                     // 0x0000..0x0007
     void* m_pVTable;                    // 0x0008
@@ -67,7 +72,7 @@ struct CRadar {
     CRGBA m_ArrowBlipColour2;           // 0x0270
     u8 m_pad274[0x0C];                  // 0x0274..0x027F
     sRadarTrace m_RadarTrace[75];       // 0x0280..0x108F
-    u8 m_pad1090[0x960];                // 0x1090..0x19EF
+    sRadarTrailPoint m_aRadarTrailPoints[3][100]; // 0x1090..0x19EF
     CRadarSprite m_RadarSprites[54];    // 0x19F0..0x1AC7
     f32 m_fRadarRange;                  // 0x1AC8
     f32 m_fCustomRadarRange;            // 0x1ACC

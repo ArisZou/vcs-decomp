@@ -7,6 +7,7 @@
 #include "CRect.h"
 #include "CModelInfo.h"
 #include "CCamera.h"
+#include "CSpecialCarEntity.h"
 
 extern "C" {
 
@@ -271,8 +272,8 @@ void CRadar_DrawYouAreHereSprite(CRadar* radar, f32 x, f32 y, f32 angle) __asm__
 void CRadar_GetTextureCorners(s32 x, s32 y, f32* out) __asm__("FUN_00117118");
 void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) __asm__("FUN_001171a8");
 void CRadar_DrawRadarMask(CRadar* radar) __asm__("FUN_00117660");
-void FUN_001178f8(u8* radar);
-void FUN_00118148(u8* radar);
+void CRadar_DrawRadarMap(CRadar* radar) __asm__("FUN_001178f8");
+void CRadar_ResetRadarTrails(CRadar* radar) __asm__("FUN_00118148");
 void FUN_001197c0(u8* radar, f32* pos, u32 color);
 void FUN_00119e00(s32 a, s32 b);
 
@@ -330,7 +331,7 @@ void CRadar_Initialise(CRadar* radar) {
     radar->m_aMapSectionCache[0] = 0xFF;
     radar->m_aMapSectionCache[1] = 0xFF;
     radar->m_aMapSectionCache[2] = 0xFF;
-    FUN_00118148(reinterpret_cast<u8*>(radar));
+    CRadar_ResetRadarTrails(radar);
     radar->m_vecRadarOrigin.x = 0.0f;
     radar->m_vecRadarOrigin.y = 0.0f;
     radar->m_vecRadarOrigin.z = 0.0f;
@@ -444,7 +445,7 @@ void FUN_00110eb0(u8* radar) {
                 FUN_00470cf8();
             }
             if (*(s32*)((u8*)D_0048F374 + 0x2C24) != 1) {
-                FUN_001178f8(radar);
+                CRadar_DrawRadarMap(reinterpret_cast<CRadar*>(radar));
             }
         }
     }
@@ -1994,40 +1995,45 @@ void CRadar_DrawRadarMask(CRadar* radar) {
     }
 }
 
-void FUN_001178f8(u8* radar) {
-    u8 rect[32];
+void CRadar_DrawRadarMap(CRadar* radar) {
+    CRect rect;
     FUN_00317e20(&D_006EDCA0, 1, 1);
     if (D_0048F374 == NULL) { FUN_00470cf8(); }
     f32 rx = FUN_0031f2d0(D_0048F374);
     if (D_0048F374 == NULL) { FUN_00470cf8(); }
     f32 ry = FUN_0031f2e0(D_0048F374);
     if (D_0048F374 == NULL) { FUN_00470cf8(); }
+    f32 rx2 = FUN_0031f2d0(D_0048F374);
+    if (D_0048F374 == NULL) { FUN_00470cf8(); }
     f32 rw = FUN_0031f270(D_0048F374);
     if (D_0048F374 == NULL) { FUN_00470cf8(); }
+    f32 ry2 = FUN_0031f2e0(D_0048F374);
+    if (D_0048F374 == NULL) { FUN_00470cf8(); }
     f32 rh = FUN_0031f2c0(D_0048F374);
-    FUN_002bf1d8(rx, ry, rx + rw, ry + rh, rect);
-    CRadar_DrawRadarMask(reinterpret_cast<CRadar*>(radar));
-    f32 inPts[8] = { 1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, -1.0f };
-    f32 minX = D_0049A760, maxX = D_0049A764, minY = D_0049A760, maxY = D_0049A764;
+    FUN_002bf1d8(rx, ry, rx2 + rw, ry2 + rh, &rect);
+    CRadar_DrawRadarMask(radar);
+    f32 radarExtentPts[8] = { 1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, -1.0f };
+    f32 minTileX = D_0049A760, maxTileX = D_0049A764;
+    f32 minTileY = D_0049A760, maxTileY = D_0049A764;
     for (s32 i = 0; i < 4; i++) {
         f32 worldPt[2];
-        CRadar_TransformRadarPointToRealWorldSpace(reinterpret_cast<CRadar*>(radar), worldPt, &inPts[i * 2], 1.0f);
-        f32 sx = worldPt[0] * 0.002f + 4.0f;
-        f32 sy = 4.0f - worldPt[1] * 0.002f;
-        if (sx > maxX) maxX = sx;
-        if (sx < minX) minX = sx;
-        if (sy > maxY) maxY = sy;
-        if (sy < minY) minY = sy;
+        CRadar_TransformRadarPointToRealWorldSpace(radar, worldPt, &radarExtentPts[i * 2], 1.0f);
+        f32 tileX = worldPt[0] * 0.002f + 4.0f;
+        f32 tileY = 4.0f - worldPt[1] * 0.002f;
+        if (tileX > maxTileX) maxTileX = tileX;
+        if (tileX < minTileX) minTileX = tileX;
+        if (tileY > maxTileY) maxTileY = tileY;
+        if (tileY < minTileY) minTileY = tileY;
     }
-    f32 fMinX = FUN_0044a1e8(minX);
-    f32 fMaxX = FUN_0044a1e8(maxX);
-    f32 fMinY = FUN_0044a1e8(minY);
-    f32 fMaxY = FUN_0044a1e8(maxY);
-    if (fMinX == fMaxX && (minX - fMinX) < (FUN_0044a008(maxX) - maxX)) {
-        fMinX -= 1.0f;
+    f32 floorMinX = FUN_0044a1e8(minTileX);
+    f32 floorMaxX = FUN_0044a1e8(maxTileX);
+    f32 floorMinY = FUN_0044a1e8(minTileY);
+    f32 floorMaxY = FUN_0044a1e8(maxTileY);
+    if (floorMinX == floorMaxX && (minTileX - FUN_0044a1e8(minTileX)) < (FUN_0044a008(maxTileX) - maxTileX)) {
+        floorMinX -= 1.0f;
     }
-    if (fMinY == fMaxY && (minY - fMinY) < (FUN_0044a008(maxY) - maxY)) {
-        fMinY -= 1.0f;
+    if (floorMinY == floorMaxY && (minTileY - FUN_0044a1e8(minTileY)) < (FUN_0044a008(maxTileY) - maxTileY)) {
+        floorMinY -= 1.0f;
     }
     FUN_00175198(0xB, 0);
     FUN_00175198(8, 5);
@@ -2039,18 +2045,21 @@ void FUN_001178f8(u8* radar) {
     FUN_00175198(10, 0);
     FUN_00175198(2, 1);
     FUN_00175198(3, 0);
-    f32 p0[2] = { -1.0f, -1.0f };
-    f32 p1[2] = { 1.0f, 1.0f };
-    f32 s0[2], s1[2];
-    CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s0, p0);
-    CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s1, p1);
-    FUN_00175408((s32)s0[0], (s32)s1[1], (s32)(s1[0] - s0[0] - 1.0f), (s32)(s0[1] - s1[1] - 1.0f));
-    s32 ix = (s32)fMinX;
-    s32 iy = (s32)fMinY;
-    CRadar_DrawRadarSection(reinterpret_cast<CRadar*>(radar), ix, iy);
-    CRadar_DrawRadarSection(reinterpret_cast<CRadar*>(radar), ix + 1, iy);
-    CRadar_DrawRadarSection(reinterpret_cast<CRadar*>(radar), ix, iy + 1);
-    CRadar_DrawRadarSection(reinterpret_cast<CRadar*>(radar), ix + 1, iy + 1);
+    f32 radarMin[2] = { -1.0f, -1.0f };
+    f32 radarMax[2] = { 1.0f, 1.0f };
+    f32 screenMin[2];
+    f32 screenMax[2];
+    CRadar_TransformRadarPointToScreenSpace(radar, screenMin, radarMin);
+    CRadar_TransformRadarPointToScreenSpace(radar, screenMax, radarMax);
+    FUN_00175408(static_cast<s32>(screenMin[0]), static_cast<s32>(screenMax[1]),
+                 static_cast<s32>(screenMax[0] - screenMin[0] - 1.0f),
+                 static_cast<s32>(screenMin[1] - screenMax[1] - 1.0f));
+    s32 tileX = static_cast<s32>(floorMinX);
+    s32 tileY = static_cast<s32>(floorMinY);
+    CRadar_DrawRadarSection(radar, tileX, tileY);
+    CRadar_DrawRadarSection(radar, tileX + 1, tileY);
+    CRadar_DrawRadarSection(radar, tileX, tileY + 1);
+    CRadar_DrawRadarSection(radar, tileX + 1, tileY + 1);
     FUN_00175408(0, 0, 640, 448);
     FUN_00175198(4, 0);
     FUN_00175198(6, 0);
@@ -2067,61 +2076,67 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001178f8);
 INCLUDE_ASM("asm/nonmatchings/radar", func_00117E20);
 
 #ifdef NON_MATCHING
-s32 FUN_00117e28(void) {
+s32 CRadar_ReturnZero(void) __asm__("FUN_00117e28");
+s32 CRadar_ReturnZero(void) {
     return 0;
 }
 
-u32 FUN_00117e38(u8* radar, s8 a, u32 b) {
-    u32* head = *(u32**)(radar + 0x1B14);
-    u32* cur = (u32*)head[0];
-    while (cur != head) {
-        u32* next = (u32*)cur[0];
-        u8* obj = (u8*)cur[2];
-        u8* sub = *(u8**)(obj + 0x160);
-        if (a == *(s8*)(sub + 3) && b == *(u16*)(sub + 8)) {
-            u32* list = *(u32**)(radar + 0x1B14);
-            u32* p = (u32*)list[0];
-            while (p != list) {
-                u32* pn = (u32*)p[0];
-                if (cur[2] == p[2]) {
-                    u32* nxt = (u32*)p[0];
-                    u32* prv = (u32*)p[1];
-                    prv[0] = (u32)nxt;
-                    nxt[1] = (u32)prv;
-                    if (p != NULL) {
-                        FUN_0046fcf0(p, 0xC);
+u32 CRadar_RemoveMapEntity(CRadar* radar, s8 type, u32 id) __asm__("FUN_00117e38");
+u32 CRadar_RemoveMapEntity(CRadar* radar, s8 type, u32 id) {
+    sRadarMapEntry* head = radar->m_pMapEntityList;
+    sRadarMapEntry* current = head->m_pNext;
+    while (current != head) {
+        sRadarMapEntry* next = current->m_pNext;
+        CSpecialCarEntity* entity = static_cast<CSpecialCarEntity*>(current->m_pObject);
+        CSpecialCarAttachment* attachment = entity->m_pAttachedEntity;
+        if (type == static_cast<s8>(attachment->m_aFlagBytes[3]) &&
+            id == attachment->m_nUnk08) {
+            sRadarMapEntry* listHead = radar->m_pMapEntityList;
+            sRadarMapEntry* entry = listHead->m_pNext;
+            while (entry != listHead) {
+                sRadarMapEntry* nextEntry = entry->m_pNext;
+                if (current->m_pObject == entry->m_pObject) {
+                    sRadarMapEntry* prev = entry->m_pPrev;
+                    prev->m_pNext = nextEntry;
+                    nextEntry->m_pPrev = prev;
+                    if (entry != NULL) {
+                        FUN_0046fcf0(entry, 0xC);
                     }
                 }
-                p = pn;
+                entry = nextEntry;
             }
         }
-        cur = next;
+        current = next;
     }
     return 0;
 }
 
-void FUN_00117f90(u8* radar, s32 idx, u16 sprite) {
-    f32* p = (f32*)(radar + idx * 800 + 0x1090);
+void CRadar_DrawRadarTrail(CRadar* radar, s32 index, u16 sprite) __asm__("FUN_00117f90");
+void CRadar_DrawRadarTrail(CRadar* radar, s32 index, u16 sprite) {
     f32 sentinel = D_0049A788;
-    for (s32 i = 0; i <= 100; i++, p += 2) {
-        if (p[0] == sentinel && p[1] == sentinel) {
+    sRadarTrailPoint* point = &radar->m_aRadarTrailPoints[index][0];
+    for (s32 i = 0; i <= 100; i++, point++) {
+        if (point->x == sentinel && point->y == sentinel) {
             break;
         }
-        f32 r[4];
-        f32 s[2];
-        CRadar_TransformRealWorldPointToRadarSpace(reinterpret_cast<CRadar*>(radar), r, p, 1.0f);
-        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), s, r);
-        CRadar_DrawRadarSprite(reinterpret_cast<CRadar*>(radar), s[0], s[1], sprite, 0xFF, 0xFF, 0xFF, 0xFF);
+        f32 worldPt[2] = { point->x, point->y };
+        f32 radarPt[2];
+        f32 screenPt[2];
+        CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, worldPt, 1.0f);
+        CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
+        CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], sprite, 0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
 
-void FUN_001180a0(u8* radar, s32 idx, f32* pos) {
-    f32* p = (f32*)(radar + idx * 800 + 0x1090);
-    while (!(p[0] == D_0049A78C && p[1] == D_0049A78C)) {
-        p += 2;
+void CRadar_AppendRadarTrailPoint(CRadar* radar, s32 index, const sRadarTrailPoint* pos) __asm__("FUN_001180a0");
+void CRadar_AppendRadarTrailPoint(CRadar* radar, s32 index, const sRadarTrailPoint* pos) {
+    f32 sentinel = D_0049A78C;
+    sRadarTrailPoint* point = &radar->m_aRadarTrailPoints[index][0];
+    while (!(point->x == sentinel && point->y == sentinel)) {
+        point++;
     }
-    p[0] = pos[0];
-    p[1] = pos[1];
+    point->x = pos->x;
+    point->y = pos->y;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/radar", FUN_00117e28);
@@ -2138,14 +2153,12 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_001180a0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00118148(u8* radar) {
-    f32 val = D_0049A790;
-    struct Pt { f32 x, y; };
-    Pt (*arr)[100] = (Pt (*)[100])(radar + 0x1090);
+void CRadar_ResetRadarTrails(CRadar* radar) {
+    f32 sentinel = D_0049A790;
     for (s32 i = 0; i < 3; i++) {
         for (s32 j = 99; j >= 0; j--) {
-            arr[i][j].x = val;
-            arr[i][j].y = val;
+            radar->m_aRadarTrailPoints[i][j].x = sentinel;
+            radar->m_aRadarTrailPoints[i][j].y = sentinel;
         }
     }
 }
