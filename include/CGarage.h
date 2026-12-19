@@ -62,7 +62,7 @@ struct CGarage {
     u32 m_nTimeToStartAction;        // 0xAC
     u8 field_B0;                     // 0xB0
     u8 padB1[0x03];                  // 0xB1
-    void* m_pTarget;                 // 0xB4
+    CEntity* m_pTarget;              // 0xB4
     u8 field_B8;                     // 0xB8
     u8 padB9[0x03];                  // 0xB9
     s32 m_bSSGarageAcceptedVehicle;  // 0xBC

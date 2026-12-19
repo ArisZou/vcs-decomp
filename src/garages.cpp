@@ -10,6 +10,7 @@
 #include "CPlayerInfo.h"
 #include "CStats.h"
 #include "CTimer.h"
+#include "CModelInfo.h"
 
 struct CStoredCar {
     s32 m_nModelIndex;       // 0x00
@@ -96,7 +97,7 @@ struct CGarage {
     u32 m_nTimeToStartAction; // 0xAC
     u8 field_B0;             // 0xB0
     u8 padB1[0x03];          // 0xB1
-    void* m_pTarget;         // 0xB4
+    CEntity* m_pTarget;      // 0xB4
     u8 field_B8;             // 0xB8
     u8 padB9[0x03];          // 0xB9
     s32 m_bSSGarageAcceptedVehicle; // 0xBC
@@ -152,6 +153,12 @@ enum eGarageType {
     GARAGE_HIDEOUT_TEN,
     GARAGE_HIDEOUT_ELEVEN,
     GARAGE_HIDEOUT_TWELVE
+};
+
+// Values used by the garage vehicle-acceptance checks (see CPed state/objective).
+enum {
+    PED_DRIVING = 0x37,
+    OBJECTIVE_LEAVE_CAR = 0x10
 };
 
 extern "C" {
@@ -226,7 +233,7 @@ extern "C" {
     void FUN_0018f8f8(void* ent);
     void FUN_0018fa50(void* ent, s32 flag);
     void FUN_001943b8(void);
-    void FUN_00195880(f32* minPt, f32* maxPt, s16* count, s32 maxCount, void** out, s32 a, s32 b, s32 c);
+    void FUN_00195880(const CVector* minPt, const CVector* maxPt, s16* count, s32 maxCount, CEntity** out, s32 a, s32 b, s32 c);
     void FUN_00198e30(f32 minX, f32 minY, f32 maxX, f32 maxY);
     void* FUN_0019c200(void* mem, s32 mi, s32 createdBy);
     s32 FUN_001a7d68(s32 mi);
@@ -311,12 +318,12 @@ extern "C" {
     void CGarage_UpdateCrusherDoor(CGarage* garage) __asm__("FUN_00421d98");
     void CGarage_UpdateHideoutTwo(CGarage* garage) __asm__("FUN_00421e60");
     void CGarage_UpdateHideout(CGarage* garage) __asm__("FUN_00421fc0");
-    void FUN_00422478(CGarage* garage);
-    void FUN_00422758(CGarage* garage);
-    s32 FUN_00422930(CGarage* garage);
-    s32 FUN_00422b18(f32 margin, CGarage* garage, void* ent);
-    s32 FUN_00422d48(f32 margin, CGarage* garage, void* ent);
-    s32 FUN_00422f40(CGarage* garage);
+    void CGarage_UpdateHideoutThree(CGarage* garage) __asm__("FUN_00422478");
+    void CGarage_UpdateMissionKeepCarRemainClosed(CGarage* garage) __asm__("FUN_00422758");
+    s32 CGarage_IsStaticPlayerCarEntirelyInside(CGarage* garage) __asm__("FUN_00422930");
+    s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) __asm__("FUN_00422b18");
+    s32 CGarage_IsEntityEntirelyOutside(f32 margin, CGarage* garage, CEntity* ent) __asm__("FUN_00422d48");
+    s32 CGarage_IsGarageEmpty(CGarage* garage) __asm__("FUN_00422f40");
     s32 FUN_00423020(CGarage* garage);
     s32 FUN_00423078(CGarage* garage, void* ent);
     s32 FUN_00423288(f32 margin, CGarage* garage, void* ent);
@@ -389,6 +396,14 @@ static inline CVector TransformSphere(const f32* m, const f32* s) {
     out.x = m[0] * s[0] + m[4] * s[1] + m[8] * s[2] + m[12];
     out.y = m[1] * s[0] + m[5] * s[1] + m[9] * s[2] + m[13];
     out.z = m[2] * s[0] + m[6] * s[1] + m[10] * s[2] + m[14];
+    return out;
+}
+
+static inline CVector TransformSphere(const CMatrix& m, const CVector& s) {
+    CVector out;
+    out.x = m.right.x * s.x + m.up.x * s.y + m.at.x * s.z + m.pos.x;
+    out.y = m.right.y * s.x + m.up.y * s.y + m.at.y * s.z + m.pos.y;
+    out.z = m.right.z * s.x + m.up.z * s.y + m.at.z * s.z + m.pos.z;
     return out;
 }
 
@@ -475,14 +490,14 @@ void CGarage_Update(CGarage* garage) {
         garage->m_eGarageState != GS_AFTERDROPOFF &&
         garage->m_eGarageState != GS_WAITINGFORCAR) {
         if (FindPlayerPed() != NULL && garage->m_bDeactivated == 0) {
-            if (FUN_00422b18(0.25f, garage, FindPlayerPed())) {
+            if (CGarage_IsEntityEntirelyInside3D(0.25f, garage, FindPlayerPed())) {
                 D_004CD40C = 1;
                 D_006F4CCC = garage;
             }
 
             CVehicle* vehicle = FindPlayerVehicle();
             if (vehicle != NULL) {
-                if (!FUN_00422d48(0.0f, garage, vehicle)) {
+                if (!CGarage_IsEntityEntirelyOutside(0.0f, garage, vehicle)) {
                     D_006F4CD0 = garage;
                 }
                 if (vehicle->m_nModelIndex == 0xF4) {
@@ -550,8 +565,8 @@ void CGarage_Update(CGarage* garage) {
     case GARAGE_HIDEOUT_NINE:
     case GARAGE_HIDEOUT_TEN: CGarage_UpdateHideout(garage); break;
     case GARAGE_HIDEOUT_TWO: CGarage_UpdateHideoutTwo(garage); break;
-    case GARAGE_HIDEOUT_THREE: FUN_00422478(garage); break;
-    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED: FUN_00422758(garage); break;
+    case GARAGE_HIDEOUT_THREE: CGarage_UpdateHideoutThree(garage); break;
+    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED: CGarage_UpdateMissionKeepCarRemainClosed(garage); break;
     }
 }
 
@@ -740,7 +755,7 @@ void CGarage_UpdateRespray(CGarage* garage) {
     }
     case GS_OPENED: {
         garage->m_fDoorPos2 = garage->m_fDoorHeight;
-        if (FUN_00422930(garage)) {
+        if (CGarage_IsStaticPlayerCarEntirelyInside(garage)) {
             if (!FUN_0025cf90(FindPlayerVehicle())) {
                 FUN_0025d090(D_004C7E50, -1, 4000, -1);
                 garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
@@ -917,7 +932,7 @@ void CGarage_UpdateBombShop(CGarage* garage) {
     }
     case GS_OPENED: {
         FUN_00423fe8(garage);
-        if (!FUN_00422930(garage)) return;
+        if (!CGarage_IsStaticPlayerCarEntirelyInside(garage)) return;
         CVehicle* pVehicle = FindPlayerVehicle();
         if (FindPlayerVehicle()->m_vehType == 0) {
             if (pVehicle == NULL ||
@@ -1001,8 +1016,8 @@ void CGarage_UpdateMission(CGarage* garage) {
                 garage->m_eGarageState = GS_CLOSING;
             }
         } else if (garage->m_pTarget != NULL &&
-                   FUN_00422b18(0.0f, garage, garage->m_pTarget) &&
-                   FUN_00422d48(2.0f, garage, FindPlayerPed())) {
+                   CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pTarget) &&
+                   CGarage_IsEntityEntirelyOutside(2.0f, garage, FindPlayerPed())) {
             CPad::GetPad(0)->DisablePlayerControls |= 4;
             FindPlayerPed()->GetWanted()->m_bIgnoredByCops = true;
             garage->m_eGarageState = GS_CLOSING;
@@ -1023,7 +1038,7 @@ void CGarage_UpdateMission(CGarage* garage) {
         }
         f32 speed = garage->m_bRotatedDoor ? 0.02f : 0.04f;
         garage->m_fDoorPos2 = MaxF(0.0f, garage->m_fDoorPos2 - D_004CD110 * speed);
-        if (!FUN_00422d48(1.0f, garage, FindPlayerPed())) {
+        if (!CGarage_IsEntityEntirelyOutside(1.0f, garage, FindPlayerPed())) {
             garage->m_eGarageState = GS_OPENING;
         } else if (garage->m_fDoorPos2 == 0.0f) {
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
@@ -1071,8 +1086,8 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             return;
         }
         if (garage->m_pTarget == NULL || FindPlayerVehicle() != NULL) return;
-        if (!FUN_00422b18(0.0f, garage, garage->m_pTarget)) return;
-        if (!FUN_00422d48(2.0f, garage, FindPlayerPed())) return;
+        if (!CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pTarget)) return;
+        if (!CGarage_IsEntityEntirelyOutside(2.0f, garage, FindPlayerPed())) return;
 
         CVehicle* pTarget = static_cast<CVehicle*>(garage->m_pTarget);
         s32 vehType = pTarget->m_vehType;
@@ -1102,7 +1117,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
             garage->m_pTarget = NULL;
             return;
         }
-        if (!FUN_00422d48(0.0f, garage, FindPlayerPed())) {
+        if (!CGarage_IsEntityEntirelyOutside(0.0f, garage, FindPlayerPed())) {
             garage->m_eGarageState = GS_OPENING;
         }
         if (FindPlayerVehicle() != NULL &&
@@ -1167,7 +1182,7 @@ void CGarage_UpdateCollectCars(CGarage* garage) {
 void CGarage_UpdateCollectCars2(CGarage* garage) {
     switch (garage->m_eGarageState) {
     case GS_OPENED:
-        if (FUN_00422f40(garage)) {
+        if (CGarage_IsGarageEmpty(garage)) {
             garage->m_eGarageState = GS_CLOSING;
         }
         break;
@@ -1181,7 +1196,7 @@ void CGarage_UpdateCollectCars2(CGarage* garage) {
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
         }
         FUN_00423fe8(garage);
-        if (!FUN_00422f40(garage)) {
+        if (!CGarage_IsGarageEmpty(garage)) {
             garage->m_eGarageState = GS_OPENING;
         }
         break;
@@ -1210,7 +1225,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
         if (garage->m_pSSVehicle == NULL) return;
         CSSVehicle* pSSVehicle = garage->m_pSSVehicle;
         CVehicle* pVehicle = pSSVehicle->m_pVehicle;
-        if (pVehicle != NULL && FUN_00422b18(0.0f, garage, pVehicle)) {
+        if (pVehicle != NULL && CGarage_IsEntityEntirelyInside3D(0.0f, garage, pVehicle)) {
             if (garage->m_pSSTargetCar != NULL) {
                 FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
             }
@@ -1225,7 +1240,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
         }
         if (garage->m_pSSTargetCar != NULL && FindPlayerVehicle() == NULL &&
             garage->m_pSSTargetCar == garage->m_pSSVehicle->m_pVehicle) {
-            if (FUN_00422d48(6.0f, garage, FindPlayerPed()) &&
+            if (CGarage_IsEntityEntirelyOutside(6.0f, garage, FindPlayerPed()) &&
                 FindPlayerPed()->m_fHealth > 0.0f) {
                 if (garage->m_pSSTargetCar != NULL) {
                     FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
@@ -1259,7 +1274,7 @@ void CGarage_UpdateCollectCars3(CGarage* garage) {
             if (D_006EDF34->m_nEntityId == (u16)garage->m_nSSGarageState &&
                 garage->m_pSSTargetCar != NULL &&
                 garage->m_pSSVehicle->m_pVehicle != NULL &&
-                FUN_00422b18(0.0f, garage, garage->m_pSSTargetCar)) {
+                CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pSSTargetCar)) {
                 if (garage->m_pSSTargetCar != NULL) {
                     FUN_0036d4f8(garage->m_pSSTargetCar, &garage->m_pSSTargetCar);
                 }
@@ -1316,7 +1331,7 @@ void CGarage_UpdateCrusher(CGarage* garage) {
             if (pVehicle != NULL) {
                 s32 vehType = pVehicle->m_vehType;
                 if ((vehType == 0 || vehType == 6 || vehType == 9) &&
-                    FUN_00422b18(0.0f, garage, pVehicle)) {
+                    CGarage_IsEntityEntirelyInside3D(0.0f, garage, pVehicle)) {
                     garage->m_eGarageState = GS_WAITINGFORCAR;
                     garage->m_nTimeCrusherCraneActivated = CTimer::GetTimeInMilliseconds();
                     garage->m_pTarget = pVehicle;
@@ -1419,7 +1434,7 @@ void CGarage_UpdateCrateGarage(CGarage* garage) {
                 garage->m_eGarageState = GS_CLOSING;
             }
         } else if (garage->m_pTarget == FindPlayerVehicle() &&
-                   FUN_00422930(garage) && !FUN_00423b80(garage)) {
+                   CGarage_IsStaticPlayerCarEntirelyInside(garage) && !FUN_00423b80(garage)) {
             CPad::GetPad(0)->DisablePlayerControls |= 4;
             FindPlayerPed()->m_nUnk91C |= 0x10000;
             garage->m_eGarageState = GS_CLOSING;
@@ -1598,125 +1613,125 @@ void CGarage_UpdateHideout(CGarage* garage) {
     }
 }
 
-void FUN_00422478(CGarage* garage) {
+void CGarage_UpdateHideoutThree(CGarage* garage) {
     u8 state = garage->m_eGarageState;
-    if (state == 1) {
-        CVector pos;
-        FUN_0024a150(&pos);
-        f32 dx = pos.x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
-        f32 dy = pos.y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
-        if (dx * dx + dy * dy > 900.0f && garage->m_pTarget != NULL && FUN_00422d48(0.0f, garage, garage->m_pTarget)) {
+    if (state == GS_OPENED) {
+        f32 dx1 = FindPlayerCoors().x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dx2 = FindPlayerCoors().x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
+        f32 dy1 = FindPlayerCoors().y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        f32 dy2 = FindPlayerCoors().y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
+        if (dx1 * dx2 + dy1 * dy2 > 900.0f &&
+            garage->m_pTarget != NULL &&
+            CGarage_IsEntityEntirelyOutside(0.0f, garage, garage->m_pTarget)) {
             garage->m_bClosingWithoutTargetCar = 1;
-            garage->m_eGarageState = 2;
+            garage->m_eGarageState = GS_CLOSING;
         }
-    } else if (state == 0) {
-        u8* veh = (u8*)FUN_0024a2d0();
-        if (veh == garage->m_pTarget && veh != NULL) {
-            if (FUN_004247e8(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), garage) < 64.0f) {
-                garage->m_eGarageState = 3;
+    } else if (state == GS_FULLYCLOSED) {
+        CVehicle* pVehicle = FindPlayerVehicle();
+        if (pVehicle == garage->m_pTarget && pVehicle != NULL) {
+            f32 x = FindPlayerVehicle()->GetPosition().x;
+            f32 y = FindPlayerVehicle()->GetPosition().y;
+            if (FUN_004247e8(x, y, garage) < 64.0f) {
+                garage->m_eGarageState = GS_OPENING;
             }
         }
-    } else if (state == 2) {
+    } else if (state == GS_CLOSING) {
         if (garage->m_pTarget != NULL) {
             FUN_00423628(garage, garage->m_pTarget);
         }
         f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
-        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
-        if (pos < 0.0f) pos = 0.0f;
-        garage->m_fDoorPos2 = pos;
-        if (pos == 0.0f) {
+        f32 doorPos = MaxF(0.0f, garage->m_fDoorPos2 - D_004CD110 * spd);
+        garage->m_fDoorPos2 = doorPos;
+        if (doorPos == 0.0f) {
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
-            garage->m_eGarageState = 0;
+            garage->m_eGarageState = GS_FULLYCLOSED;
         }
         FUN_00423fe8(garage);
-    } else if (state == 3) {
+    } else if (state == GS_OPENING) {
         f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
-        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
-        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
-        garage->m_fDoorPos2 = pos;
-        if (pos == garage->m_fDoorHeight) {
-            garage->m_eGarageState = 1;
+        f32 doorPos = MinF(garage->m_fDoorPos2 + D_004CD110 * spd, garage->m_fDoorHeight);
+        garage->m_fDoorPos2 = doorPos;
+        if (doorPos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = GS_OPENED;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
         }
         FUN_00423fe8(garage);
     }
 }
 
-void FUN_00422758(CGarage* garage) {
+void CGarage_UpdateMissionKeepCarRemainClosed(CGarage* garage) {
     u8 state = garage->m_eGarageState;
-    if (state == 1) {
+    if (state == GS_OPENED) {
         if (garage->m_pTarget != NULL &&
-            FUN_00422b18(0.0f, garage, garage->m_pTarget) &&
+            CGarage_IsEntityEntirelyInside3D(0.0f, garage, garage->m_pTarget) &&
             !FUN_00423b80(garage) &&
             FUN_00423020(garage)) {
-            u8* pad = (u8*)FUN_002852a8(0);
-            *(u16*)(pad + 0x96) |= 4;
-            garage->m_eGarageState = 2;
+            CPad::GetPad(0)->DisablePlayerControls |= 4;
+            garage->m_eGarageState = GS_CLOSING;
             garage->m_bClosingWithoutTargetCar = 0;
         }
-    } else if (state == 2) {
+    } else if (state == GS_CLOSING) {
         f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
-        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
-        if (pos < 0.0f) pos = 0.0f;
-        garage->m_fDoorPos2 = pos;
-        if (pos == 0.0f) {
+        f32 doorPos = MaxF(0.0f, garage->m_fDoorPos2 - D_004CD110 * spd);
+        garage->m_fDoorPos2 = doorPos;
+        if (doorPos == 0.0f) {
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
-            garage->m_eGarageState = 0;
-            u8* pad = (u8*)FUN_002852a8(0);
-            *(u16*)(pad + 0x96) &= ~4;
+            garage->m_eGarageState = GS_FULLYCLOSED;
+            CPad::GetPad(0)->DisablePlayerControls &= ~4;
         }
         FUN_00423fe8(garage);
-    } else if (state == 3) {
+    } else if (state == GS_OPENING) {
         f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
-        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
-        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
-        garage->m_fDoorPos2 = pos;
-        if (pos == garage->m_fDoorHeight) {
-            garage->m_eGarageState = 1;
+        f32 doorPos = MinF(garage->m_fDoorPos2 + D_004CD110 * spd, garage->m_fDoorHeight);
+        garage->m_fDoorPos2 = doorPos;
+        if (doorPos == garage->m_fDoorHeight) {
+            garage->m_eGarageState = GS_OPENED;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
         }
         FUN_00423fe8(garage);
     }
 }
 
-s32 FUN_00422930(CGarage* garage) {
-    u8* veh = (u8*)FUN_0024a2d0();
-    if (veh != NULL) {
-        s32 vt = *(s32*)(veh + 0x354);
-        if (vt == 0 || vt == 6 || vt == 9 || vt == 8 || vt == 4 || vt == 5) {
-            u8* p = (u8*)FUN_0024a430();
-            if (*(s32*)(p + 0x8C4) == 0x37 && *(s32*)(p + 0x8A4) != 0x10) {
-                f32 x = *(f32*)(veh + 0x30);
-                f32 y = *(f32*)(veh + 0x34);
-                if (x >= garage->m_fInfX && x <= garage->m_fSupX &&
-                    y >= garage->m_fInfY && y <= garage->m_fSupY) {
-                    f32 vx = *(f32*)(veh + 0x140); if (vx < 0.0f) vx = -vx;
-                    f32 vy = *(f32*)(veh + 0x144); if (vy < 0.0f) vy = -vy;
-                    f32 vz = *(f32*)(veh + 0x148); if (vz < 0.0f) vz = -vz;
-                    if (vx <= 0.01f && vy <= 0.01f && vz <= 0.01f &&
-                        vx * vx + vy * vy + vz * vz <= 0.0001f) {
-                        return FUN_00422b18(0.0f, garage, veh);
-                    }
-                }
+s32 CGarage_IsStaticPlayerCarEntirelyInside(CGarage* garage) {
+    if (FindPlayerVehicle() != NULL &&
+        (FindPlayerVehicle()->m_vehType == 0 || FindPlayerVehicle()->m_vehType == 6 ||
+         FindPlayerVehicle()->m_vehType == 9 || FindPlayerVehicle()->m_vehType == 8 ||
+         FindPlayerVehicle()->m_vehType == 4 || FindPlayerVehicle()->m_vehType == 5)) {
+        if (FindPlayerPed()->m_nPedState == PED_DRIVING &&
+            FindPlayerPed()->m_objective != OBJECTIVE_LEAVE_CAR) {
+            CVehicle* pVehicle = FindPlayerVehicle();
+            const CVectorPad& pos = pVehicle->GetPosition();
+            if (pos.x < garage->m_fInfX || pos.x > garage->m_fSupX ||
+                pos.y < garage->m_fInfY || pos.y > garage->m_fSupY) {
+                return 0;
             }
+            const CVectorPad& speed = pVehicle->m_vecFrictionMoveSpeed;
+            f32 ax = AbsF(speed.x);
+            f32 ay = AbsF(speed.y);
+            f32 az = AbsF(speed.z);
+            if (ax > 0.01f || ay > 0.01f || az > 0.01f ||
+                ax * ax + ay * ay + az * az > 0.0001f) {
+                return 0;
+            }
+            return CGarage_IsEntityEntirelyInside3D(0.0f, garage, pVehicle);
         }
     }
     return 0;
 }
 
-s32 FUN_00422b18(f32 margin, CGarage* garage, void* ent) {
-    f32* m = (f32*)ent;
-    s16 mi = *(s16*)((u8*)ent + 0x56);
-    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
-    if (m[12] < garage->m_fInfX - margin || m[12] > garage->m_fSupX + margin) return 0;
-    if (m[13] < garage->m_fInfY - margin || m[13] > garage->m_fSupY + margin) return 0;
-    if (m[14] < garage->m_fInfZ - margin || m[14] > garage->m_fSupZ + margin) return 0;
-    s32 n = *(u8*)(col + 0x34);
-    u8* spheres = *(u8**)(col + 0x38);
-    for (s32 i = 0; i < n; i++) {
-        f32* s = (f32*)(spheres + i * 0x20);
-        CVector pos = TransformSphere(m, s);
-        if (FUN_004257c8(margin - s[3], garage, pos) != 1) {
+s32 CGarage_IsEntityEntirelyInside3D(f32 margin, CGarage* garage, CEntity* ent) {
+    const CVectorPad& pos = ent->GetPosition();
+    if (pos.x < garage->m_fInfX - margin || pos.x > garage->m_fSupX + margin ||
+        pos.y < garage->m_fInfY - margin || pos.y > garage->m_fSupY + margin ||
+        pos.z < garage->m_fInfZ - margin || pos.z > garage->m_fSupZ + margin) {
+        return 0;
+    }
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex];
+    CColModel* col = modelInfo->GetColModel();
+    for (s32 i = 0; i < col->m_nNumSpheres; i++) {
+        const CColSphere& sphere = col->m_pSpheres[i];
+        CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
+        if (FUN_004257c8(margin - sphere.m_fRadius, garage, spherePos) != 1) {
             return 0;
         }
     }
@@ -1734,36 +1749,38 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422b18);
 INCLUDE_ASM("asm/nonmatchings/garages", func_00422D40);
 
 #ifdef NON_MATCHING
-s32 FUN_00422d48(f32 margin, CGarage* garage, void* ent) {
-    f32* m = (f32*)ent;
-    if (m[12] > garage->m_fInfX - margin && m[12] < garage->m_fSupX + margin &&
-        m[13] > garage->m_fInfY - margin && m[13] < garage->m_fSupY + margin) {
+s32 CGarage_IsEntityEntirelyOutside(f32 margin, CGarage* garage, CEntity* ent) {
+    const CVectorPad& pos = ent->GetPosition();
+    if (pos.x > garage->m_fInfX - margin && pos.x < garage->m_fSupX + margin &&
+        pos.y > garage->m_fInfY - margin && pos.y < garage->m_fSupY + margin) {
         return 0;
     }
-    s16 mi = *(s16*)((u8*)ent + 0x56);
-    u8* col = *(u8**)(*(u8**)(D_00486518 + mi * 4) + 0x14);
-    s32 n = *(u8*)(col + 0x34);
-    u8* spheres = *(u8**)(col + 0x38);
-    for (s32 i = 0; i < n; i++) {
-        f32* s = (f32*)(spheres + i * 0x20);
-        CVector pos = TransformSphere(m, s);
-        if (FUN_004257c8(margin + s[3], garage, pos)) {
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex];
+    CColModel* col = modelInfo->GetColModel();
+    for (s32 i = 0; i < col->m_nNumSpheres; i++) {
+        const CColSphere& sphere = col->m_pSpheres[i];
+        CVector spherePos = TransformSphere(ent->GetMatrix(), sphere.m_vecCenter);
+        if (FUN_004257c8(margin + sphere.m_fRadius, garage, spherePos)) {
             return 0;
         }
     }
     return 1;
 }
 
-
-
-s32 FUN_00422f40(CGarage* garage) {
-    f32 minPt[3] = { garage->m_fInfX, garage->m_fInfY, garage->m_fInfZ };
-    f32 maxPt[3] = { garage->m_fSupX, garage->m_fSupY, garage->m_fSupZ };
+s32 CGarage_IsGarageEmpty(CGarage* garage) {
+    CVector minPt;
+    minPt.x = garage->m_fInfX;
+    minPt.y = garage->m_fInfY;
+    minPt.z = garage->m_fInfZ;
+    CVector maxPt;
+    maxPt.x = garage->m_fSupX;
+    maxPt.y = garage->m_fSupY;
+    maxPt.z = garage->m_fSupZ;
     s16 count;
-    void* out[16];
-    FUN_00195880(minPt, maxPt, &count, 16, out, 0, 1, 1);
+    CEntity* entities[16];
+    FUN_00195880(&minPt, &maxPt, &count, 16, entities, 0, 1, 1);
     for (s16 i = 0; i < count; i++) {
-        if (FUN_00423078(garage, out[i])) {
+        if (FUN_00423078(garage, entities[i])) {
             return 0;
         }
     }
@@ -1776,13 +1793,13 @@ INCLUDE_ASM("asm/nonmatchings/garages", FUN_00422f40);
 #endif
 
 s32 FUN_00423020(CGarage* garage) {
-    void* ent = FUN_0024a2d0();
+    CEntity* ent = FindPlayerVehicle();
     if (ent == NULL) {
-        ent = FUN_0024a430();
+        ent = FindPlayerPed();
     } else {
-        ent = FUN_0024a2d0();
+        ent = FindPlayerVehicle();
     }
-    return FUN_00422d48(0.0f, garage, ent);
+    return CGarage_IsEntityEntirelyOutside(0.0f, garage, ent);
 }
 
 #ifdef NON_MATCHING
@@ -2480,7 +2497,7 @@ void FUN_00425578(CGarage* garage, void* veh) {
         *(f32*)(v + 0x34) += dy * scale;
         *(f32*)(v + 0x30) = x + dx * scale;
     }
-    if (!FUN_00422b18(0.3f, garage, veh)) {
+    if (!CGarage_IsEntityEntirelyInside3D(0.3f, garage, static_cast<CEntity*>(veh))) {
         FUN_00472688(x, y, z, veh);
     }
 }
