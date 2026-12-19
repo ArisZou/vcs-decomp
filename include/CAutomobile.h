@@ -49,7 +49,9 @@ enum eVehicleAppearance {
 };
 
 struct tHandlingData {
-    u8 m_pad00[0x54];               // 0x00..0x53
+    u8 m_pad00[0x48];               // 0x00..0x47
+    f32 m_fEngineAcceleration;      // 0x48 (Transmission.fEngineAcceleration)
+    u8 m_pad4C[0x08];               // 0x4C..0x53
     f32 m_fMaxCruiseVelocity;       // 0x54
     u8 m_pad58[0x04];               // 0x58..0x5B
     s8 m_nEngineType;               // 0x5C

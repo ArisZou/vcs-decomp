@@ -29,13 +29,19 @@ public:
         struct {
             u8 bBoatInWater : 1;
             u8 bPropellerInWater : 1;
-            u8 m_bBoatFlag2 : 1;
+            u8 m_bIsAnchored : 1;
             u8 m_nBoatFlagsPad : 5;
         };
     };
-    u8 m_bUnk425;                   // 0x425
+    union {
+        u8 m_bUnk425;               // 0x425
+        u8 m_nOutOfWaterCounter;
+    };
     u16 m_pad426;                   // 0x426..0x427
-    s32 m_nUnk428;                  // 0x428
+    union {
+        s32 m_nUnk428;              // 0x428
+        f32 m_fSkimmerWakeLevel;
+    };
     f32 m_fOrientation;             // 0x42C
     u32 m_nPoliceShoutTimer;        // 0x430
     s32 m_nUnk434;                  // 0x434
