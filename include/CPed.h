@@ -447,8 +447,8 @@ public:
     void SetObjective(s32 newObj, void* entity);
     void SetObjective(s32 newObj, const CVectorPad& dest, f32 safeDist);
     void SetObjective(s32 newObj, const CVectorPad& dest);
-    void ClearObjective();
-    void ProcessObjective();
+    void ClearObjective() __asm__("FUN_003bc778");
+    void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
     void SetMoveState(s32 state) __asm__("FUN_001ef918");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");

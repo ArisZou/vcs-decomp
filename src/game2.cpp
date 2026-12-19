@@ -1047,10 +1047,6 @@ void CPed::ClearObjective() {
     }
     FUN_002190c0(this, 0);
 }
-
-extern "C" void FUN_003bc778(CPed* ped) {
-    ped->ClearObjective();
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/game2", FUN_003bc778);
 #endif
@@ -1144,7 +1140,7 @@ void CPed::ProcessObjective() {
         FUN_00201ef0(this);
         if (m_attractor == NULL) {
             m_objective = 0;
-            FUN_001ef918(this, 1);
+            SetMoveState(1);
             break;
         }
         if (m_objectiveTimer != 0 && m_objectiveTimer < D_004CD104) {
@@ -1157,12 +1153,12 @@ void CPed::ProcessObjective() {
         if (m_pedInObjective == NULL) {
             m_objective = 0;
             u32 r = FUN_00408058();
-            s32 dir = (s8)(s32)FUN_00443bc8((u64)r, 8);
+            s32 dir = static_cast<s8>(static_cast<s32>(FUN_00443bc8(static_cast<u64>(r), 8)));
             FUN_00206568(this, dir);
         } else if (m_pedInObjective->m_nPedType == 6 && m_pedInObjective->m_nPedState == 0x3A) {
             m_objective = 0;
             u32 r = FUN_00408058();
-            s32 dir = (s8)(s32)FUN_00443bc8((u64)r, 8);
+            s32 dir = static_cast<s8>(static_cast<s32>(FUN_00443bc8(static_cast<u64>(r), 8)));
             FUN_00206568(this, dir);
             FUN_00219078(this, 0);
         }
@@ -1204,7 +1200,7 @@ void CPed::ProcessObjective() {
             if (m_lookTimer < D_004CD104) {
                 FUN_001effb0(this);
                 u32 rnd = FUN_00408058();
-                s32 delta = (s32)FUN_00443bc8((u64)rnd, 1000);
+                s32 delta = static_cast<s32>(FUN_00443bc8(static_cast<u64>(rnd), 1000));
                 FUN_00203a70(this, delta + 500);
                 if (rnd == 0x100000 ||
                     (rnd == 0x800000 && FUN_00218b38(this) != NULL) ||
@@ -1229,7 +1225,7 @@ void CPed::ProcessObjective() {
         }
         // fall through
     case 7:
-        FUN_00219340(this, 0x37);
+        SetPedState(0x37);
         break;
 
     case 9:
@@ -1238,8 +1234,8 @@ void CPed::ProcessObjective() {
             m_nPedFlags0 |= 0x8000000000ULL;
             break;
         }
-        if (FUN_0020c310(m_pedInObjective) && CharCreatedBy != 2 && m_nPedType != 6) {
-            CPed* player = (CPed*)FUN_0024a430();
+        if (m_pedInObjective->IsPlayer() && CharCreatedBy != 2 && m_nPedType != 6) {
+            CPed* player = static_cast<CPed*>(FUN_0024a430());
             if (player->m_nCurrentCops != 0 && (m_nPedFlags0 & 0x20000000000ULL) == 0) {
                 FUN_003bb4e0(this, 3);
                 break;
@@ -1267,15 +1263,15 @@ void CPed::ProcessObjective() {
                 if (m_pMyVehicle->m_nGettingInDoorFlags == 0) {
                     m_pMyVehicle->m_nEntityStatus = 3;
                     if (m_nPedType == 6) {
-                        tHandlingData* hd = (tHandlingData*)m_pMyVehicle->m_pHandlingData;
+                        tHandlingData* hd = static_cast<tHandlingData*>(m_pMyVehicle->m_pHandlingData);
                         s32 wanted = D_004E4910[D_004CD128].m_pPed->m_nWantedLevel;
                         m_pMyVehicle->AutoPilot.m_nCruiseSpeed =
-                            (u8)(s32)(hd->m_fMaxCruiseVelocity * ((wanted * 0.1f + 0.6f) * 60.0f));
-                        m_pMyVehicle->AutoPilot.m_nCarMission = (u8)FUN_0042b050(m_pMyVehicle);
+                            static_cast<u8>(static_cast<s32>(hd->m_fMaxCruiseVelocity * ((wanted * 0.1f + 0.6f) * 60.0f)));
+                        m_pMyVehicle->AutoPilot.m_nCarMission = static_cast<u8>(FUN_0042b050(m_pMyVehicle));
                     } else {
-                        tHandlingData* hd = (tHandlingData*)m_pMyVehicle->m_pHandlingData;
+                        tHandlingData* hd = static_cast<tHandlingData*>(m_pMyVehicle->m_pHandlingData);
                         m_pMyVehicle->AutoPilot.m_nCruiseSpeed =
-                            (u8)(s32)(hd->m_fMaxCruiseVelocity * 48.0f);
+                            static_cast<u8>(static_cast<s32>(hd->m_fMaxCruiseVelocity * 48.0f));
                         m_pMyVehicle->AutoPilot.m_nCarMission = 2;
                     }
                     m_pMyVehicle->AutoPilot.m_nDrivingStyle = 2;
@@ -1297,7 +1293,7 @@ void CPed::ProcessObjective() {
                 f32 bestDist = 3600.0f;
                 CVehicle* bestCar = NULL;
                 for (s32 i = 0; i < numObjects; i++) {
-                    CVehicle* car = (CVehicle*)objects[i];
+                    CVehicle* car = static_cast<CVehicle*>(objects[i]);
                     CVectorPad d = car->GetPosition() - myPos;
                     f32 distSqr = d.MagnitudeSqr();
                     if (distSqr < bestDist && car != m_pedInObjective->m_pMyVehicle &&
@@ -1307,7 +1303,7 @@ void CPed::ProcessObjective() {
                         bestDist = distSqr;
                     }
                 }
-                FUN_002195d8(this, bestCar);
+                SetMyVehicle(bestCar);
                 if (m_pMyVehicle != NULL) {
                     m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
                     FUN_003bb670(this, 0x12, m_pMyVehicle);
@@ -1330,10 +1326,10 @@ void CPed::ProcessObjective() {
                             if (modelId != -1) {
                                 if (FUN_001a8100(modelId)) {
                                     void* mem = FUN_003e68e0(0x6C0);
-                                    spawnedVeh = (CVehicle*)FUN_00335298(mem, modelId, 1);
+                                    spawnedVeh = static_cast<CVehicle*>(FUN_00335298(mem, modelId, 1));
                                 } else {
                                     void* mem = FUN_003e68e0(0x820);
-                                    spawnedVeh = (CVehicle*)FUN_001337f0(mem, modelId, 1, 1);
+                                    spawnedVeh = static_cast<CVehicle*>(FUN_001337f0(mem, modelId, 1, 1));
                                 }
                             }
                             if (spawnedVeh != NULL) {
@@ -1346,7 +1342,7 @@ void CPed::ProcessObjective() {
                                 spawnedVeh->m_nEntityStatus = 4;
                                 spawnedVeh->m_nCreatedBy = 1;
                                 FUN_0018f8f8(spawnedVeh);
-                                FUN_002195d8(this, spawnedVeh);
+                                SetMyVehicle(spawnedVeh);
                                 if (m_pMyVehicle != NULL) {
                                     m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
                                     FUN_003bb670(this, 0x12, m_pMyVehicle);
@@ -1435,24 +1431,24 @@ void CPed::ProcessObjective() {
                 if (dist < 5.0f) {
                     if (m_leader != NULL && m_leader->m_nMoveState != 1 &&
                         m_leader->m_nMoveState != 0) {
-                        if (FUN_0020c310(m_leader)) {
-                            if (dist < 3.0f || ((CPed*)FUN_0024a430())->m_fMoveSpeed < 1.3f) {
-                                FUN_001ef918(this, 2);
+                        if (m_leader->IsPlayer()) {
+                            if (dist < 3.0f || (static_cast<CPed*>(FUN_0024a430()))->m_fMoveSpeed < 1.3f) {
+                                SetMoveState(2);
                             } else {
-                                FUN_001ef918(this, 4);
+                                SetMoveState(4);
                             }
                         } else {
-                            FUN_001ef918(this, m_leader->m_nMoveState);
+                            SetMoveState(m_leader->m_nMoveState);
                         }
                     } else if (dist > 3.0f) {
-                        FUN_001ef918(this, 4);
+                        SetMoveState(4);
                     } else {
-                        FUN_001ef918(this, 2);
+                        SetMoveState(2);
                     }
                 } else if (m_leader != NULL && m_leader->m_nMoveState == 5) {
-                    FUN_001ef918(this, 5);
+                    SetMoveState(5);
                 } else {
-                    FUN_001ef918(this, 4);
+                    SetMoveState(4);
                 }
             } else {
                 m_nPedFlags0 |= 0x8000000000ULL | 0x10000000000ULL;
@@ -1471,9 +1467,9 @@ void CPed::ProcessObjective() {
                     }
                 }
                 if (dist <= 2.0f) {
-                    FUN_001ef918(this, 1);
+                    SetMoveState(1);
                 } else {
-                    FUN_001ef918(this, m_pedInObjective->m_nMoveState);
+                    SetMoveState(m_pedInObjective->m_nMoveState);
                 }
                 if (m_objective == 14) {
                     FUN_00174a90(this, 0x85);
@@ -1484,12 +1480,12 @@ void CPed::ProcessObjective() {
                     FUN_003bb4e0(m_pedInObjective, 0x2F);
                     f32 dx = GetPosition().x - m_pedInObjective->GetPosition().x;
                     f32 dy = GetPosition().y - m_pedInObjective->GetPosition().y;
-                    m_nPathDir = (u8)FUN_00369258(dx, dy);
-                    m_pedInObjective->m_nPathDir = (u8)FUN_00369258(-dx, -dy);
+                    m_nPathDir = static_cast<u8>(FUN_00369258(dx, dy));
+                    m_pedInObjective->m_nPathDir = static_cast<u8>(FUN_00369258(-dx, -dy));
                 }
             }
             if (m_objective == 13 && m_nMoveState >= 2) {
-                FUN_001ef918(this, 2);
+                SetMoveState(2);
             }
         }
         break;
@@ -1506,11 +1502,11 @@ void CPed::ProcessObjective() {
         FUN_00203e90(1.0f, this, &formPos);
         if (formDiff.MagnitudeSqr() > 3.0f) {
             FUN_00203e90(1.0f, this, &formPos);
-            FUN_001ef918(this, 4);
+            SetMoveState(4);
         } else {
             FUN_00203e90(1.0f, this, &formPos);
             if (m_pedInObjective != NULL && m_pedInObjective->m_nMoveState != 1) {
-                FUN_001ef918(this, m_pedInObjective->m_nMoveState);
+                SetMoveState(m_pedInObjective->m_nMoveState);
             }
         }
         break;
@@ -1519,7 +1515,7 @@ void CPed::ProcessObjective() {
     case 41:
         if (!FUN_00219d50(this)) {
             if (m_nPedState != 9 && m_carInObjective != NULL) {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
                 FUN_00205c20(this, m_carInObjective, 6000);
             }
             break;
@@ -1563,7 +1559,7 @@ void CPed::ProcessObjective() {
                     }
                 }
             } else if (bClear) {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
             }
         }
         if (FUN_00255da8() != 0 && FUN_0024a2d0() != NULL &&
@@ -1589,18 +1585,18 @@ void CPed::ProcessObjective() {
         }
         if (!FUN_00219d50(this)) {
             if (FUN_003f39f0(m_carInObjective) >= m_carInObjective->m_nMaxPassengers) {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
                 FUN_00392f10(this);
                 if (FUN_001fd9e0(this)) {
-                    FUN_002195d8(this, NULL);
+                    SetMyVehicle(NULL);
                 }
                 break;
             }
         }
         if (m_prevObjective == 0x20) {
-            if ((((CAutomobile*)m_carInObjective)->m_nAutomobileFlags & 0x80000000000ULL) == 0) {
-                FUN_003bc8f8(this);
-                FUN_003bc778(this);
+            if (((static_cast<CAutomobile*>(m_carInObjective))->m_nAutomobileFlags & 0x80000000000ULL) == 0) {
+                RestorePreviousObjective();
+                ClearObjective();
                 FUN_00206568(this, FUN_00408058() & 7);
                 m_nPedFlags0 &= ~0x4000ULL;
                 break;
@@ -1667,7 +1663,7 @@ void CPed::ProcessObjective() {
             break;
         }
         if (D_004CD104 < m_leaveCarTimer) {
-            FUN_001ef918(this, 1);
+            SetMoveState(1);
             break;
         }
         if (!FUN_001fd9e0(this)) {
@@ -1678,24 +1674,24 @@ void CPed::ProcessObjective() {
         }
         if (m_prevObjective == 9) {
             if (diffToTarget.MagnitudeSqr() < 20.0f) {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
                 FUN_00392f10(this);
                 return;
             }
             if (m_objective == 0x12 && m_carInObjective->m_pDriver != NULL &&
-                !FUN_0020c310(this) &&
-                ((CPed*)m_carInObjective->m_pDriver)->m_objective == m_prevObjective &&
-                ((CPed*)m_carInObjective->m_pDriver)->m_objective == 1) {
+                !IsPlayer() &&
+                (static_cast<CPed*>(m_carInObjective->m_pDriver))->m_objective == m_prevObjective &&
+                (static_cast<CPed*>(m_carInObjective->m_pDriver))->m_objective == 1) {
                 // handled below
             } else if (m_objective == 0x12 && m_carInObjective->m_pDriver != NULL &&
-                       !FUN_0020c310(this) &&
-                       ((CPed*)m_carInObjective->m_pDriver)->m_objective == m_prevObjective) {
+                       !IsPlayer() &&
+                       (static_cast<CPed*>(m_carInObjective->m_pDriver))->m_objective == m_prevObjective) {
                 FUN_003bb670(this, 0x11, m_carInObjective);
                 m_carInObjective->m_nFlags260 &= ~0x1000000000000000ULL;
             }
         } else if (m_carInObjective != NULL && m_carInObjective->m_pDriver != NULL &&
                    m_objective != 0x11) {
-            CPed* drv = (CPed*)m_carInObjective->m_pDriver;
+            CPed* drv = static_cast<CPed*>(m_carInObjective->m_pDriver);
             if (drv->m_nPedType == m_nPedType &&
                 (CharCreatedBy != 2 || drv->CharCreatedBy != 1)) {
                 FUN_003bb670(this, 0x11, m_carInObjective);
@@ -1703,7 +1699,7 @@ void CPed::ProcessObjective() {
             }
         }
         if (FUN_003e9878(m_carInObjective) && m_carInObjective->m_vehType != 6) {
-            FUN_003bc8f8(this);
+            RestorePreviousObjective();
             FUN_00392f10(this);
             return;
         }
@@ -1715,29 +1711,29 @@ void CPed::ProcessObjective() {
             FUN_0020b460(this, m_carInObjective, 0);
         }
         if (m_nMoveState == 1 && (m_nPedFlags0 & 0x10000ULL) == 0) {
-            FUN_001ef918(this, 4);
+            SetMoveState(4);
         }
         if (m_carInObjective != NULL && m_carInObjective->m_fHealth > 0.0f) {
             CVectorPad d = m_carInObjective->GetPosition() - GetPosition();
             if (FUN_00219d50(this)) {
                 break;
             }
-            if ((f32)D_004883AC * 50.0f < d.MagnitudeSqr()) {
+            if (static_cast<f32>(D_004883AC) * 50.0f < d.MagnitudeSqr()) {
                 if (m_carInObjective->m_pDriver == NULL &&
                     !FUN_003c4318(m_carInObjective) && !FUN_003c4318(this)) {
                     FUN_0027bca8(this, m_carInObjective);
                 }
                 if (CharCreatedBy != 2 || m_prevObjective == 9 ||
-                    (FUN_0020c310(this) && *(u16*)(FUN_002852a8(0) + 0x96) == 0)) {
-                    FUN_003bc8f8(this);
+                    (IsPlayer() && *(u16*)(FUN_002852a8(0) + 0x96) == 0)) {
+                    RestorePreviousObjective();
                     FUN_00392f10(this);
                     if (FUN_001fd9e0(this)) {
-                        FUN_002195d8(this, NULL);
+                        SetMyVehicle(NULL);
                     }
                     break;
                 }
                 FUN_00201ef0(this);
-                FUN_001ef918(this, 1);
+                SetMoveState(1);
                 break;
             }
         } else {
@@ -1745,10 +1741,10 @@ void CPed::ProcessObjective() {
                 break;
             }
         }
-        FUN_003bc8f8(this);
+        RestorePreviousObjective();
         FUN_00392f10(this);
         if (FUN_001fd9e0(this)) {
-            FUN_002195d8(this, NULL);
+            SetMyVehicle(NULL);
         }
         break;
 
@@ -1810,19 +1806,19 @@ void CPed::ProcessObjective() {
                     break;
                 }
                 if (m_nPedState != 0x11) {
-                    FUN_001ef918(this, 1);
+                    SetMoveState(1);
                     SetMoveAnim(0);
                     m_nPedFlags0 |= 0x20000000000ULL;
                     FUN_001d0970(this, m_carInObjective);
                     SetWeaponLockOnTarget(m_carInObjective);
-                    s32 d = (s32)FUN_00443bc8((u64)FUN_00408058(), 1500);
+                    s32 d = static_cast<s32>(FUN_00443bc8(static_cast<u64>(FUN_00408058()), 1500));
                     FUN_00203ba0(this, d + 500);
                 }
                 if (range > 10.0f && (m_nPedFlags0 & 0x20000000000ULL) == 0) {
-                    s32 d = (s32)FUN_00443bc8((u64)FUN_00408058(), 3000);
+                    s32 d = static_cast<s32>(FUN_00443bc8(static_cast<u64>(FUN_00408058()), 3000));
                     FUN_00203a98(this, d + 2000);
                 } else {
-                    s32 d = (s32)FUN_00443bc8((u64)FUN_00408058(), 250);
+                    s32 d = static_cast<s32>(FUN_00443bc8(static_cast<u64>(FUN_00408058()), 250));
                     FUN_00203a98(this, d + 50);
                 }
                 break;
@@ -1833,11 +1829,11 @@ void CPed::ProcessObjective() {
         }
         if (dist > 5.0f) {
             FUN_00204038(dist * 0.25f, this, m_carInObjective);
-            FUN_001ef918(this, 4);
+            SetMoveState(4);
         } else if (dist < AbsF(diffToTarget.x) || dist < AbsF(diffToTarget.y) ||
                    (diffToTarget.z > -1.0f && diffToTarget.z < 0.3f)) {
             FUN_00204038(3.0f, this, m_carInObjective);
-            FUN_001ef918(this, 4);
+            SetMoveState(4);
         } else {
             FUN_00201ef0(this);
         }
@@ -1850,7 +1846,7 @@ void CPed::ProcessObjective() {
             FUN_0043b370(m_pMyVehicle);
             if (diffToTarget.MagnitudeSqr() < 400.0f) {
                 m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-                FUN_003bb450(this, 0x17);
+                ForceStoredObjective(0x17);
                 FUN_003bb670(this, 0x10, m_pMyVehicle);
             }
             break;
@@ -1867,7 +1863,7 @@ void CPed::ProcessObjective() {
             CVehicle* bestVeh = NULL;
             FUN_00194858(25.0f, &myPos, 1, &numObjects, 6, objects, 0, 1, 0, 0, 0, 0);
             for (s32 i = 0; i < numObjects; i++) {
-                CVehicle* v = (CVehicle*)objects[i];
+                CVehicle* v = static_cast<CVehicle*>(objects[i]);
                 f32 d = (v->GetPosition() - myPos).MagnitudeSqr();
                 if (d < bestDist &&
                     (m_pedInObjective == NULL || m_pedInObjective->m_pMyVehicle != v)) {
@@ -1875,7 +1871,7 @@ void CPed::ProcessObjective() {
                     bestDist = d;
                 }
             }
-            FUN_002195d8(this, bestVeh);
+            SetMyVehicle(bestVeh);
             if (m_pMyVehicle != NULL) {
                 m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
                 FUN_003bb670(this, 0x12, m_pMyVehicle);
@@ -1904,7 +1900,7 @@ void CPed::ProcessObjective() {
             diffToTarget = m_nextRoutePointPos - GetPosition();
             if (m_objective == 0x2D) {
                 if (m_nMoveState == 4 && diffToTarget.MagnitudeSqr() < 4.0f) {
-                    FUN_001ef918(this, 2);
+                    SetMoveState(2);
                     m_nPedFlags0 &= ~0x4000ULL;
                 }
                 if (D_004CD144 < 0.2f && m_attractor != NULL) {
@@ -1913,17 +1909,17 @@ void CPed::ProcessObjective() {
                 }
             } else if (m_objective == 0x35) {
                 if (m_nMoveState == 4 && diffToTarget.MagnitudeSqr() < 16.0f) {
-                    FUN_001ef918(this, 2);
+                    SetMoveState(2);
                     m_nPedFlags0 &= ~0x4000ULL;
                 }
                 CVehicle* van = FUN_003fe2f0(FUN_003fe718(), m_attractor->m_pEffect);
                 if (van != NULL) {
                     if (D_004CD110 * 0.05f < van->m_fDistanceTravelled ||
                         van->m_pDriver == NULL ||
-                        !FUN_0020c310(van->m_pDriver) ||
+                        !static_cast<CPed*>(van->m_pDriver)->IsPlayer() ||
                         (van->m_pDriver != NULL &&
-                         (((CPed*)van->m_pDriver)->m_nPedState == 0x41 ||
-                          ((CPed*)van->m_pDriver)->m_nPedState == 0x3A)) ||
+                         ((static_cast<CPed*>(van->m_pDriver))->m_nPedState == 0x41 ||
+                          (static_cast<CPed*>(van->m_pDriver))->m_nPedState == 0x3A)) ||
                         (van->m_nFlags268 & 0x200000ULL) == 0 ||
                         van->m_nEntityStatus == 5) {
                         FUN_003ffee8(FUN_003fe718(), this, m_attractor, 0);
@@ -1988,7 +1984,7 @@ void CPed::ProcessObjective() {
                         m_prevObjective = 0;
                         FUN_003bb4e0(this, 1);
                         f32 waitT = m_attractor->GetHeadOfQueueWaitTime();
-                        m_objectiveTimer = FUN_0030c984((f32)D_004CD104 + waitT);
+                        m_objectiveTimer = FUN_0030c984(static_cast<f32>(D_004CD104) + waitT);
                         return;
                     }
                     case 0x2D:
@@ -2007,7 +2003,7 @@ void CPed::ProcessObjective() {
                     return;
                 }
             }
-            FUN_001ef918(this, 1);
+            SetMoveState(1);
             return;
         }
         if (m_nPedStateTimer < D_004CD104 || m_nPedState != 6) {
@@ -2058,7 +2054,7 @@ void CPed::ProcessObjective() {
             FUN_00203e90(m_distanceToCountSeekDone, this, &seekPos);
         } else {
             m_nPedFlags0 |= 0x8000000000ULL | 0x10000000000ULL;
-            FUN_001ef918(this, 1);
+            SetMoveState(1);
         }
         break;
     }
@@ -2079,7 +2075,7 @@ void CPed::ProcessObjective() {
                 if (m_attackTimer < D_004CD104) {
                     if (m_nPedState == 7 || dist < 2.0f) {
                         FUN_001d0970(this, m_pedInObjective);
-                        s32 d = (s32)FUN_00443bc8((u64)FUN_00408058(), 1000);
+                        s32 d = static_cast<s32>(FUN_00443bc8(static_cast<u64>(FUN_00408058()), 1000));
                         FUN_00203ba0(this, d + 500);
                     } else {
                         FUN_00204038(1.0f, this, m_pedInObjective);
@@ -2087,10 +2083,10 @@ void CPed::ProcessObjective() {
                     FUN_00203a98(this, 1000);
                 }
             } else {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
             }
         } else {
-            FUN_003bc8f8(this);
+            RestorePreviousObjective();
         }
         break;
 
@@ -2100,7 +2096,7 @@ void CPed::ProcessObjective() {
         } else if (FUN_00392cb0(this) == -1) {
             m_nPedFlags0 |= 0x8000000000ULL | 0x10000000000ULL;
         } else {
-            CScriptPathVec pt = FUN_003ab978((s16)FUN_00392cb0(this));
+            CScriptPathVec pt = FUN_003ab978(static_cast<s16>(FUN_00392cb0(this)));
             m_nextRoutePointPos.x = pt.x;
             m_nextRoutePointPos.y = pt.y;
             m_nextRoutePointPos.z = pt.z;
@@ -2110,10 +2106,10 @@ void CPed::ProcessObjective() {
 
     case 31:
         if (m_carInObjective == NULL) {
-            FUN_003bc8f8(this);
+            RestorePreviousObjective();
             FUN_00392f10(this);
             if (FUN_001fd9e0(this)) {
-                FUN_002195d8(this, NULL);
+                SetMyVehicle(NULL);
             }
         } else if (D_004CD104 < m_objectiveTimer) {
             if (m_nPedState != 0x1C && m_nPedState != 9 && m_nPedState != 0x14) {
@@ -2124,16 +2120,16 @@ void CPed::ProcessObjective() {
             FUN_00206568(this, FUN_00408058() & 7);
             m_objectiveTimer = D_004CD104 + 10000;
             if (FUN_001fd9e0(this)) {
-                FUN_002195d8(this, NULL);
+                SetMyVehicle(NULL);
             }
         }
         break;
 
     case 32:
-        if (!FUN_002159a8(this, (s32)m_pRwObject, 15)) {
+        if (!FUN_002159a8(this, reinterpret_cast<s32>(m_pRwObject), 15)) {
             if (m_nWaitTimer < D_004CD104) {
                 FUN_00174a90(this, 0x88);
-                FUN_00215868(4.0f, this, (s32)m_pRwObject, 0, 15);
+                FUN_00215868(4.0f, this, reinterpret_cast<s32>(m_pRwObject), 0, 15);
                 m_nWaitTimer = D_004CD104 + 2000;
             }
         }
@@ -2150,7 +2146,7 @@ void CPed::ProcessObjective() {
             f32 bestDist = 15.0f;
             CVehicle* bestTrain = NULL;
             for (s32 i = 0; i < numObjects; i++) {
-                CVehicle* train = (CVehicle*)objects[i];
+                CVehicle* train = static_cast<CVehicle*>(objects[i]);
                 if (train->m_vehType == 3) {
                     f32 distSqr = (train->GetPosition() - myPos).MagnitudeSqr();
                     if (distSqr < bestDist && train != m_pedInObjective->m_pMyVehicle) {
@@ -2160,7 +2156,7 @@ void CPed::ProcessObjective() {
                 }
             }
             if (bestTrain != NULL) {
-                FUN_00219688(this, (s32)bestTrain);
+                FUN_00219688(this, reinterpret_cast<s32>(bestTrain));
             }
         }
         break;
@@ -2176,18 +2172,18 @@ void CPed::ProcessObjective() {
     case 36:
         if (FUN_00219d50(this)) {
             m_nPedFlags0 |= 0x10000000000ULL;
-            FUN_003bc8f8(this);
+            RestorePreviousObjective();
             break;
         }
         if (m_carJackTimer < D_004CD104) {
-            f32 bestDist = (f32)D_004883AC * 50.0f;
+            f32 bestDist = static_cast<f32>(D_004883AC) * 50.0f;
             CVectorPad myPos = GetPosition();
             void* objects[6];
             s16 numObjects = 0;
             FUN_00194858(bestDist, &myPos, 1, &numObjects, 6, objects, 0, 1, 0, 0, 0, 0);
             CVehicle* bestCar = NULL;
             for (s32 i = 0; i < numObjects; i++) {
-                CVehicle* car = (CVehicle*)objects[i];
+                CVehicle* car = static_cast<CVehicle*>(objects[i]);
                 if (m_objective == 0x24 || car->m_nVehicleCreatedBy != 2) {
                     if (car->m_vecFrictionMoveSpeed.MagnitudeSqr() <= 0.1f &&
                         FUN_003e9930(car, this)) {
@@ -2200,7 +2196,7 @@ void CPed::ProcessObjective() {
                 }
             }
             if (bestCar == NULL) {
-                FUN_003bc8f8(this);
+                RestorePreviousObjective();
                 FUN_00392f10(this);
             } else {
                 FUN_003bb670(this, 0x12, bestCar);
@@ -2210,7 +2206,7 @@ void CPed::ProcessObjective() {
         break;
 
     case 37: {
-        if (m_pedInObjective == NULL || FUN_0020c310(this) ||
+        if (m_pedInObjective == NULL || IsPlayer() ||
             FUN_00219d50(m_pedInObjective) || m_pedInObjective->m_fHealth <= 0.0f ||
             m_pedInObjective->m_nMoveState >= 3) {
             ClearObjective();
@@ -2218,7 +2214,7 @@ void CPed::ProcessObjective() {
         }
         if (m_pedInObjective->m_objective == 8 && m_pedInObjective->m_pedInObjective == this) {
             FUN_003bb670(this, 10, m_pedInObjective);
-            FUN_001ef918(this, 5);
+            SetMoveState(5);
             return;
         }
         if (m_pedInObjective->m_nPedState == 9 && FUN_00218a48(this) == this) {
@@ -2226,7 +2222,7 @@ void CPed::ProcessObjective() {
             FUN_00205c20(this, m_pedInObjective, 15000);
             m_nPedFlags0 |= 0x40000000ULL;
             FUN_00218750(this);
-            FUN_001ef918(this, 2);
+            SetMoveState(2);
             return;
         }
         if (m_pedInObjective->m_objective == 10 && m_pedInObjective->m_pedInObjective == this) {
@@ -2234,7 +2230,7 @@ void CPed::ProcessObjective() {
             FUN_00205c20(this, m_pedInObjective, 15000);
             m_nPedFlags0 |= 0x40000000ULL;
             FUN_00218750(this);
-            FUN_001ef918(this, 2);
+            SetMoveState(2);
             return;
         }
         CVectorPad d = m_pedInObjective->GetPosition() - GetPosition();
@@ -2246,13 +2242,13 @@ void CPed::ProcessObjective() {
         }
         if (1.96f < distSqr) {
             FUN_00204038(1.0f, this, m_pedInObjective);
-            CAnimBlendAssociation* walkAnim = FUN_002159a8(this, (s32)m_pRwObject, 2);
+            CAnimBlendAssociation* walkAnim = FUN_002159a8(this, reinterpret_cast<s32>(m_pRwObject), 2);
             if (walkAnim != NULL) {
                 walkAnim->m_fSpeed = 1.3f;
             }
             break;
         }
-        CAnimBlendAssociation* anim = FUN_002159a8(this, (s32)m_pRwObject, 0x9E);
+        CAnimBlendAssociation* anim = FUN_002159a8(this, reinterpret_cast<s32>(m_pRwObject), 0x9E);
         CVectorPad targetDiff(
             GetPosition().x - m_pedInObjective->GetPosition().x,
             GetPosition().y - m_pedInObjective->GetPosition().y,
@@ -2265,14 +2261,14 @@ void CPed::ProcessObjective() {
                     FUN_00200238(this, 0);
                 }
                 CAnimBlendAssociation* newAnim =
-                    FUN_00215868(8.0f, this, (s32)m_pRwObject, 0, 0x9E);
+                    FUN_00215868(8.0f, this, reinterpret_cast<s32>(m_pRwObject), 0, 0x9E);
                 newAnim->m_nFlags |= 0xC;
             }
             break;
         }
         if ((anim->m_nFlags & 1) == 0 || anim->GetProgress() <= 0.8f) {
             CAnimBlendAssociation* robAnim =
-                FUN_00215868(8.0f, this, (s32)m_pRwObject, 7, 0xD6);
+                FUN_00215868(8.0f, this, reinterpret_cast<s32>(m_pRwObject), 7, 0xD6);
             robAnim->m_nFlags |= 0xC;
             FUN_002201a0(m_pedInObjective, this);
             FUN_00174a90(m_pedInObjective, 0x7B);
@@ -2281,12 +2277,12 @@ void CPed::ProcessObjective() {
             ClearObjective();
             if (m_pedInObjective->m_objective == 8 && m_pedInObjective->m_pedInObjective == this) {
                 FUN_003bb670(this, 10, m_pedInObjective);
-                FUN_001ef918(this, 5);
+                SetMoveState(5);
             } else {
                 FUN_00205c20(this, m_pedInObjective, 15000);
                 m_nPedFlags0 |= 0x40000000ULL;
                 FUN_00218750(this);
-                FUN_001ef918(this, 2);
+                SetMoveState(2);
             }
             FUN_002190c0(this, 5);
         }
@@ -2335,7 +2331,7 @@ void CPed::ProcessObjective() {
         if (m_leaveCarTimer < D_004CD104 && !FUN_00219d50(this)) {
             m_leaveCarTimer = 0;
             m_objective = 0;
-            FUN_00206568(this, (s8)m_nPathDir);
+            FUN_00206568(this, static_cast<s8>(m_nPathDir));
         }
         break;
 
@@ -2359,9 +2355,9 @@ void CPed::ProcessObjective() {
             FUN_0043b558(m_pMyVehicle);
             m_pMyVehicle->AutoPilot.m_nDrivingStyle = 2;
             m_pMyVehicle->AutoPilot.m_nCarMission = 0x30;
-            tHandlingData* hd = (tHandlingData*)m_pMyVehicle->m_pHandlingData;
+            tHandlingData* hd = static_cast<tHandlingData*>(m_pMyVehicle->m_pHandlingData);
             m_pMyVehicle->AutoPilot.m_nCruiseSpeed =
-                (u8)(s32)(hd->m_fMaxCruiseVelocity * 60.0f);
+                static_cast<u8>(static_cast<s32>(hd->m_fMaxCruiseVelocity * 60.0f));
             m_pMyVehicle->m_nEntityStatus = 3;
             break;
         }
@@ -2381,7 +2377,7 @@ void CPed::ProcessObjective() {
         }
         CVehicle* surfVeh = NULL;
         if (m_pCurrentPhysSurface != NULL && m_pCurrentPhysSurface->IsVehicle()) {
-            CVehicle* v = (CVehicle*)m_pCurrentPhysSurface;
+            CVehicle* v = static_cast<CVehicle*>(m_pCurrentPhysSurface);
             if (v->m_vehType == 1 || v->m_vehType == 2) {
                 surfVeh = v;
             }
@@ -2393,7 +2389,7 @@ void CPed::ProcessObjective() {
                 }
             } else if (m_pedInObjective != NULL && m_pedInObjective->m_nPedState == 0x37 &&
                        m_pedInObjective->m_pMyVehicle == surfVeh) {
-                if (FUN_0020c310(m_pedInObjective)) {
+                if (m_pedInObjective->IsPlayer()) {
                     FUN_00327478(this, m_pedInObjective, surfVeh);
                 } else {
                     FUN_003bb670(this, 0x12, surfVeh);
@@ -2426,10 +2422,10 @@ void CPed::ProcessObjective() {
             break;
         }
         CVectorPad myPos = GetPosition();
-        s32 x1 = (s32)((myPos.x - 10.0f) * 0.0125f + 30.0f);
-        s32 x2 = (s32)((myPos.x + 10.0f) * 0.0125f + 30.0f);
-        s32 y1 = (s32)((myPos.y - 10.0f) * 0.0125f + 25.0f);
-        s32 y2 = (s32)((myPos.y + 10.0f) * 0.0125f + 25.0f);
+        s32 x1 = static_cast<s32>((myPos.x - 10.0f) * 0.0125f + 30.0f);
+        s32 x2 = static_cast<s32>((myPos.x + 10.0f) * 0.0125f + 30.0f);
+        s32 y1 = static_cast<s32>((myPos.y - 10.0f) * 0.0125f + 25.0f);
+        s32 y2 = static_cast<s32>((myPos.y + 10.0f) * 0.0125f + 25.0f);
         if (x1 < 0) x1 = 0; if (x1 > 49) x1 = 49;
         if (x2 < 0) x2 = 0; if (x2 > 49) x2 = 49;
         if (y1 < 0) y1 = 0; if (y1 > 49) y1 = 49;
@@ -2441,7 +2437,7 @@ void CPed::ProcessObjective() {
                 CSector* sec = FUN_00472698(ix, iy);
                 CPtrNodeDoubleLink* node = sec->m_vehicles.m_pNode;
                 while (node != NULL) {
-                    CVehicle* veh = (CVehicle*)node->pItem;
+                    CVehicle* veh = static_cast<CVehicle*>(node->pItem);
                     node = node->pPrev;
                     if (veh->m_nFlags1_3 == 2 &&
                         (veh->m_nFlags260 & 0x2000000000000ULL) != 0 &&
@@ -2463,7 +2459,7 @@ void CPed::ProcessObjective() {
             FUN_003bb670(this, 0x11, bestBus);
             m_nPedFlags0 |= 0x4000000000000ULL;
             m_nPedFlags |= 0x4000000000ULL;
-            CPed* player = (CPed*)FUN_0024a430();
+            CPed* player = static_cast<CPed*>(FUN_0024a430());
             if (FUN_003e9418(bestBus, player) || FUN_003e9520(bestBus, player)) {
                 m_nPedFlags |= 0x100000000000ULL;
             }
@@ -2480,7 +2476,7 @@ void CPed::ProcessObjective() {
             break;
         }
         if (m_nWaitState != 0x13 && van0 != NULL && van0->m_pDriver != NULL &&
-            FUN_0020c310(van0->m_pDriver)) {
+            static_cast<CPed*>(van0->m_pDriver)->IsPlayer()) {
             s32 waitTime = 5000;
             FUN_0020ed50(this, 0x13, &waitTime, 0, 0);
             break;
@@ -2494,10 +2490,10 @@ void CPed::ProcessObjective() {
         }
         if (D_004CD110 * 0.05f < van->m_fDistanceTravelled ||
             van->m_pDriver == NULL ||
-            !FUN_0020c310(van->m_pDriver) ||
+            !static_cast<CPed*>(van->m_pDriver)->IsPlayer() ||
             (van->m_pDriver != NULL &&
-             (((CPed*)van->m_pDriver)->m_nPedState == 0x41 ||
-              ((CPed*)van->m_pDriver)->m_nPedState == 0x3A)) ||
+             ((static_cast<CPed*>(van->m_pDriver))->m_nPedState == 0x41 ||
+              (static_cast<CPed*>(van->m_pDriver))->m_nPedState == 0x3A)) ||
             (van->m_nFlags268 & 0x200000ULL) == 0 ||
             van->m_nEntityStatus == 5) {
             FUN_003ffee8(FUN_003fe718(), this, m_attractor, 0);
@@ -2524,7 +2520,7 @@ void CPed::ProcessObjective() {
     if (bTimedOut && m_objective == 8 && m_nPedState == 0x11) {
         CPedHostInfo* host = GetPedHostInfo();
         if (host->m_pTarget != NULL && host->m_pTarget->IsPed()) {
-            CPed* targetPed = (CPed*)host->m_pTarget;
+            CPed* targetPed = static_cast<CPed*>(host->m_pTarget);
             if (targetPed->m_nPedState != 0x3A && targetPed->m_nPedState != 0x39 &&
                 m_objectiveTimer != 0) {
                 bObjectiveDone = false;
@@ -2538,7 +2534,7 @@ void CPed::ProcessObjective() {
         return;
     }
 
-    FUN_003bc8f8(this);
+    RestorePreviousObjective();
     if (m_objectiveTimer == 0 || D_004CD104 < m_objectiveTimer) {
         m_objectiveTimer = D_004CD104 - 1;
     }
@@ -2550,10 +2546,6 @@ void CPed::ProcessObjective() {
     }
     FUN_001f13d0(this);
     FUN_001f0e48(this);
-}
-
-extern "C" void FUN_003bc9a8(CPed* ped) {
-    ped->ProcessObjective();
 }
 #else
 __asm__(".balign 8\n");
