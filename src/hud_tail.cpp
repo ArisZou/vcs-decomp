@@ -39,33 +39,55 @@ struct EhContextStatic {
 };
 
 struct EhRegSlot {
-    u32 m_nOffset;
-    u32 m_nPad;
+    union {
+        struct {
+            u32 m_nOffset;
+            u32 m_nPad;
+        };
+        u64 m_nValue;
+    };
 };
 
 struct EhRegContext {
     u32 m_nBase;              // 0x00
     u32 m_nUnk04;             // 0x04
-    u32 m_nUnk08;             // 0x08
-    u32 m_nUnk0C;             // 0x0C
-    u32 m_nUnk10;             // 0x10
-    u32 m_nUnk14;             // 0x14
+    union {
+        struct {
+            u32 m_nUnk08;     // 0x08
+            u32 m_nUnk0C;     // 0x0C
+        };
+        u64 m_nCfaOffset;     // 0x08..0x0F
+    };
+    union {
+        struct {
+            u32 m_nUnk10;     // 0x10
+            u32 m_nUnk14;     // 0x14
+        };
+        u64 m_nRaOffset;      // 0x10..0x17
+    };
     EhRegSlot m_aSlots[0x50]; // 0x18..0x297
     u16 m_nUnk298;            // 0x298
     u16 m_nReturnReg;         // 0x29A
-    s8 m_abRegType[0x50];     // 0x29C
+    s8 m_abRegType[0x50];     // 0x29C..0x2EB
+    u8 m_pad2EC[4];           // 0x2EC..0x2EF
 };
 
 // GCC DWARF unwind state working buffer (0x2F8 bytes incl. remember/restore slot)
 // and the public frame state copied out by __frame_state_for (0x2F0 bytes).
 struct EhFrameState {
     EhRegContext m_Context;
-    u8 m_Pad[0x2F8 - sizeof(EhRegContext)];
+    void* m_pRememberedState; // 0x2F0
 };
 
 struct EhFrameStateOut {
     EhRegContext m_Context;
-    u8 m_Pad[0x2F0 - sizeof(EhRegContext)];
+};
+
+struct EhUnwindContext {
+    s32 m_nResult;            // 0x00
+    s32 m_nUnk04;             // 0x04
+    s32 m_nPc;                // 0x08
+    s32 m_nHandlerTable;      // 0x0C
 };
 
 struct EhFrameListNode {
@@ -147,9 +169,26 @@ struct ScriptMessageExtra {
 };
 
 struct FrontendCustomWidgetItem {
-    u8 m_pad00[4];
+    u32 m_nId;            // 0x00
     f32 m_fValue;         // 0x04
-    u8 m_pad08[0x0C];     // 0x08..0x13
+    u32 m_nUnk08;         // 0x08
+    u32 m_nUnk0C;         // 0x0C
+    u32 m_nUnk10;         // 0x10
+};
+
+struct FrontendSourceEntry {
+    u32 m_nUnk00;
+    u32 m_nUnk04;
+    u32 m_nUnk08;
+    u32 m_nUnk0C;
+};
+
+struct FrontendSource {
+    u8 m_pad00[0x18];                         // 0x00..0x17
+    FrontendSourceEntry* m_pEntriesBegin;     // 0x18
+    FrontendSourceEntry* m_pEntriesEnd;       // 0x1C
+    u8 m_pad20[0x18];                         // 0x20..0x37
+    u32* m_pIds;                              // 0x38
 };
 
 struct TextStringPair {
@@ -280,6 +319,7 @@ void  FUN_00473e30(void);
 void  FUN_00470cf8(void);
 void  FUN_00470fa8(void);
 void  FUN_00410448(void*, s32);
+void* FUN_0046fc98(void);
 void  FUN_0046fcf0(void*);
 void  FUN_002bd1a8(void*);
 s32   FUN_002af330(void*);
@@ -322,7 +362,7 @@ extern const char D_004C94C8[];
 extern u8   D_00520D60[];
 extern u8   D_00718E50;
 extern u32  D_0072A65C;
-extern u32  D_0048FCB0;
+extern FrontendSource* D_0048FCB0;
 extern CHud* D_0048F374;
 extern void* D_0048F3D0;
 void FUN_00440090(void*);
@@ -435,6 +475,11 @@ EhFrameFDE* FUN_00446bd0(u32);
 u8*   FUN_00446cb8(u8*, s32*);
 u8*   FUN_00446dc0(u8*, void*, void*, u32*);
 u32   FUN_00445ec8(void*, u32, void*, void**);
+void  FUN_0042bbd0(void*, void*);
+void* FUN_00324388(f32, s32, void*);
+u32   FUN_00395e08(void*, u32);
+u32   FUN_00395ed0(void*, u32);
+u32   FUN_00408058(void);
 }
 
 #ifdef NON_MATCHING
@@ -489,7 +534,73 @@ s32 FUN_0043ec68(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec68);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_0043edf0(void* param_1) {
+    s32 arg = 5;
+    s32 value = (s32)FUN_00109b90(param_1, 1);
+
+    f32 vec[4];
+    FUN_0021a2d8(vec, param_1, 2, 1);
+    if (FUN_00109770(param_1) > 1) {
+        arg = (s32)FUN_00109b90(param_1, 3);
+    }
+
+    f32 pos[4];
+    pos[0] = vec[0];
+    pos[1] = vec[1];
+    pos[2] = vec[2];
+    pos[3] = vec[3];
+
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    s32 handle = FUN_00114f00(D_0048F548, 4, pos, arg, 3);
+
+    if (FUN_00109770(param_1) > 1) {
+        s32 v = (s32)FUN_00109b90(param_1, 4);
+        if (D_0048F548 == NULL) {
+            FUN_00471a48();
+        }
+        FUN_00115650(D_0048F548, handle, v);
+        if (D_0048F548 == NULL) {
+            FUN_00471a48();
+        }
+        FUN_00115590(D_0048F548, handle, 2);
+    }
+
+    if (FUN_00109770(param_1) > 3 && FUN_00109970(param_1, 5) == 1) {
+        if (D_0048F548 == NULL) {
+            FUN_00471a48();
+        }
+        if (D_0048F548 == NULL) {
+            FUN_00471a48();
+        }
+        s32 index = FUN_00110e78(D_0048F548, handle);
+        u64 flag = (u64)(FUN_00109be8(param_1, 5) & 1);
+        u64* flags = (u64*)((u8*)D_0048F548 + index * 0x30 + 0x2A0);
+        *flags = (*flags & ~8ULL) | (flag << 3);
+    }
+
+    void* obj = FUN_002bd148(0x8C);
+    void* attached = FUN_00330a38(obj, handle);
+    void* wrapper = FUN_0021bf50(D_006EDEC0 + 0x88, value);
+    FUN_001adc18(wrapper, attached);
+
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    s32 index = FUN_00110e78(D_0048F548, handle);
+    u64* flags = (u64*)((u8*)D_0048F548 + index * 0x30 + 0x2A0);
+    *flags = (*flags & ~1ULL) | 1ULL;
+    FUN_0043ec10(param_1, *(u16*)((u8*)attached + 8));
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043edf0);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_0043f080(void* param_1) {
@@ -833,7 +944,118 @@ extern "C" void FUN_00440090(void* param_1) {
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440098);
 
+#ifdef NON_MATCHING
+void FUN_004400a0(FrontendCustomWidget* self) {
+    for (FrontendCustomWidgetItem* it = self->m_pItemsBegin; it != self->m_pItemsEnd; it++) {
+    }
+    self->m_pItemsEnd = self->m_pItemsBegin;
+
+    s32 index = 0;
+    while (true) {
+        if (D_0048FCB0 == NULL) {
+            FUN_00473e30();
+        }
+        s32 sourceCount = (s32)(D_0048FCB0->m_pEntriesEnd - D_0048FCB0->m_pEntriesBegin);
+        if ((u32)sourceCount <= (u32)index) {
+            break;
+        }
+        if (D_0048FCB0 == NULL) {
+            FUN_00473e30();
+        }
+
+        s32 step = self->m_nUnkEC;
+        f32 value = (f32)(s32)(index * step);
+        u32 id = D_0048FCB0->m_pIds[index];
+
+        FrontendCustomWidgetItem item;
+        item.m_nId = id;
+        item.m_fValue = value;
+        item.m_nUnk08 = 0;
+        item.m_nUnk0C = 0;
+        item.m_nUnk10 = 1;
+
+        FrontendCustomWidgetItem* begin = self->m_pItemsBegin;
+        FrontendCustomWidgetItem* end = self->m_pItemsEnd;
+        if (end == self->m_pItemsCap) {
+            s32 appendCount = 1;
+            s32 oldCount = (s32)(end - begin);
+            s32 newCount = (oldCount != 0) ? (oldCount + oldCount) : (oldCount + appendCount);
+
+            FrontendCustomWidgetItem* newBuf;
+            if (newCount == 0) {
+                newBuf = NULL;
+            } else if ((u32)(newCount * 0x14) < 0x101) {
+                newBuf = (FrontendCustomWidgetItem*)FUN_0046fc98();
+            } else {
+                newBuf = (FrontendCustomWidgetItem*)FUN_002bd148(newCount * 0x14);
+            }
+
+            index++;
+            FrontendCustomWidgetItem* dst = newBuf;
+            for (FrontendCustomWidgetItem* src = begin; src != end; src++) {
+                if (dst != NULL) {
+                    dst->m_nId = src->m_nId;
+                    dst->m_fValue = src->m_fValue;
+                    dst->m_nUnk08 = src->m_nUnk08;
+                    dst->m_nUnk0C = src->m_nUnk0C;
+                    dst->m_nUnk10 = src->m_nUnk10;
+                }
+                dst++;
+            }
+            if (appendCount == 1) {
+                if (dst == NULL) {
+                    dst = (FrontendCustomWidgetItem*)(u32)0x14;
+                } else {
+                    dst->m_nId = item.m_nId;
+                    dst->m_fValue = item.m_fValue;
+                    dst->m_nUnk08 = item.m_nUnk08;
+                    dst->m_nUnk0C = item.m_nUnk0C;
+                    dst->m_nUnk10 = item.m_nUnk10;
+                    dst++;
+                }
+            } else {
+                for (s32 i = appendCount; i != 0; i--) {
+                    if (dst != NULL) {
+                        dst->m_nId = item.m_nId;
+                        dst->m_fValue = item.m_fValue;
+                        dst->m_nUnk08 = item.m_nUnk08;
+                        dst->m_nUnk0C = item.m_nUnk0C;
+                        dst->m_nUnk10 = item.m_nUnk10;
+                    }
+                    dst++;
+                }
+            }
+
+            FrontendCustomWidgetItem* oldBegin = self->m_pItemsBegin;
+            for (FrontendCustomWidgetItem* p = oldBegin; p != self->m_pItemsEnd; p++) {
+            }
+            s32 oldCap = (s32)(self->m_pItemsCap - oldBegin);
+            if (oldBegin != NULL) {
+                if ((u32)(oldCap * 0x14) < 0x101) {
+                    FUN_0046fcf0(oldBegin);
+                } else {
+                    FUN_002bd1a8(oldBegin);
+                }
+            }
+            self->m_pItemsBegin = newBuf;
+            self->m_pItemsEnd = dst;
+            self->m_pItemsCap = (FrontendCustomWidgetItem*)((u32)newBuf + newCount * 0x14);
+        } else {
+            if (end != NULL) {
+                end->m_nId = item.m_nId;
+                end->m_fValue = item.m_fValue;
+                end->m_nUnk08 = item.m_nUnk08;
+                end->m_nUnk0C = item.m_nUnk0C;
+                end->m_nUnk10 = item.m_nUnk10;
+            }
+            index++;
+            self->m_pItemsEnd = (FrontendCustomWidgetItem*)((u32)end + 0x14);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004400a0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440418);
 
@@ -1024,7 +1246,67 @@ void FUN_00440e08(u8* param_1) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e08);
 #endif
 
+#ifdef NON_MATCHING
+s32 FUN_00440e78(void* param_1) {
+    s32 modelId = (s32)FUN_0019a318(param_1, 1);
+    f32 vec[4];
+    FUN_0021a2d8(vec, param_1, 2, 1);
+    f32 angle = FUN_00109b90(param_1, 3);
+
+    f32 pos[4];
+    pos[0] = vec[0];
+    pos[1] = vec[1];
+    pos[2] = vec[2];
+    pos[3] = vec[3];
+
+    ScriptHandle* handle = (ScriptHandle*)FUN_00324388(angle, modelId, pos);
+    FUN_0042bbd0(param_1, handle);
+
+    if (FUN_00109a20(param_1, 4) == 0) {
+        CVehicleModelInfo* model = NULL;
+        CVehicleModelInfo** modelTable = NULL;
+        if (modelId < CModelInfo::ms_numModelInfos) {
+            modelTable = (CVehicleModelInfo**)CModelInfo::ms_modelInfoPtrs;
+            model = modelTable[modelId];
+        }
+        u8 colourCount = model->m_numColours;
+        u32 randomColour = FUN_00408058();
+        u64 product = FUN_00443bc8(randomColour, colourCount);
+        u32 colourIndex = (u32)((product << 1) >> 32) & 0xFF;
+        u32 colour1 = FUN_00395e08(model, colourIndex);
+        u32 colour2 = FUN_00395ed0(model, colourIndex);
+        handle->m_abColor1[0] = (u8)colour1;
+        handle->m_abColor1[1] = (u8)(colour1 >> 8);
+        handle->m_abColor1[2] = (u8)(colour1 >> 16);
+        handle->m_abColor1[3] = (u8)(colour1 >> 24);
+        handle->m_abColor2[0] = (u8)colour2;
+        handle->m_abColor2[1] = (u8)(colour2 >> 8);
+        handle->m_abColor2[2] = (u8)(colour2 >> 16);
+        handle->m_abColor2[3] = (u8)(colour2 >> 24);
+    } else {
+        u32 colour1 = (u32)FUN_0030c984(FUN_00109b90(param_1, 4));
+        handle->m_abColor1[0] = (u8)(colour1 >> 24);
+        handle->m_abColor1[1] = (u8)(colour1 >> 16);
+        handle->m_abColor1[2] = (u8)(colour1 >> 8);
+        handle->m_abColor1[3] = (u8)colour1;
+        if (FUN_00109a20(param_1, 5) != 0) {
+            u32 colour2 = (u32)FUN_0030c984(FUN_00109b90(param_1, 5));
+            handle->m_abColor2[0] = (u8)(colour2 >> 24);
+            handle->m_abColor2[1] = (u8)(colour2 >> 16);
+            handle->m_abColor2[2] = (u8)(colour2 >> 8);
+            handle->m_abColor2[3] = (u8)colour2;
+        }
+    }
+
+    if (FUN_00109970(param_1, 6) == 1 && FUN_00109be8(param_1, 6) != 0) {
+        handle->m_pPhysical88->m_nUnk154 |= 4;
+        handle->m_pPhysical80->m_nUnk154 |= 4;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440e78);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_00441158(void* param_1) {
@@ -2434,7 +2716,97 @@ u64 FUN_00444ba8(u64 a, u64 b) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444ba8);
 #endif
 
+#ifdef NON_MATCHING
+u64 FUN_00444c10(u64 a, u64 b) {
+    DpParts pa;
+    DpParts pb;
+    DpParts out;
+    FUN_00444870(&a, &pa);
+    FUN_00444870(&b, &pb);
+
+    DpParts* result = &out;
+    if (pa.cls < 2) {
+        pa.sign = (pa.sign != pb.sign);
+        result = &pa;
+    } else if (pb.cls < 2) {
+        pb.sign = (pa.sign != pb.sign);
+        result = &pb;
+    } else if (pa.cls == 4) {
+        if (pb.cls == 2) {
+            result = &D_00718E60;
+        } else {
+            pa.sign = (pa.sign != pb.sign);
+            result = &pa;
+        }
+    } else if (pb.cls == 4) {
+        if (pa.cls == 2) {
+            result = &D_00718E60;
+        } else {
+            pb.sign = (pa.sign != pb.sign);
+            result = &pb;
+        }
+    } else if (pa.cls == 2) {
+        pa.sign = (pa.sign != pb.sign);
+        result = &pa;
+    } else if (pb.cls == 2) {
+        pb.sign = (pb.sign != pa.sign);
+        result = &pb;
+    } else {
+        u64 paLow = pa.mantissa & 0xFFFFFFFFULL;
+        u64 paHigh = pa.mantissa >> 32;
+        u64 pbLow = pb.mantissa & 0xFFFFFFFFULL;
+        u64 pbHigh = pb.mantissa >> 32;
+
+        u64 p0 = FUN_00443bc8(pbLow, paLow);
+        u64 p1 = FUN_00443bc8(pbHigh, paLow);
+        u64 p2 = FUN_00443bc8(pbLow, paHigh);
+        u64 p3 = FUN_00443bc8(pbHigh, paHigh);
+
+        u64 cross = p1 + p2;
+        u64 lo = p0 + (cross << 32);
+        s32 exp = pa.exp + pb.exp + 4;
+        u64 hi = (((u64)(cross < p1) << 32) | (u64)(lo < p0)) + (cross >> 32) + p3;
+        s32 sign = (pa.sign != pb.sign);
+
+        if (hi > 0x1FFFFFFFFFFFFFFFULL) {
+            do {
+                exp++;
+                if ((hi & 1) != 0) {
+                    lo = (lo >> 1) | 0x8000000000000000ULL;
+                }
+                hi >>= 1;
+            } while (hi > 0x1FFFFFFFFFFFFFFFULL);
+        }
+        if (hi < 0x1000000000000000ULL) {
+            do {
+                hi <<= 1;
+                exp--;
+                if ((lo & 0x8000000000000000ULL) != 0) {
+                    hi |= 1;
+                }
+                lo <<= 1;
+            } while (hi < 0x1000000000000000ULL);
+        }
+        if ((hi & 0xFF) == 0x80) {
+            if ((hi & 0x100) == 0) {
+                if (lo != 0) {
+                    hi += 0x80;
+                }
+            } else {
+                hi += 0x80;
+            }
+        }
+        out.cls = 3;
+        out.sign = sign;
+        out.exp = exp;
+        out.mantissa = hi;
+        result = &out;
+    }
+    return FUN_00444740(result);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00444c10);
+#endif
 
 #ifdef NON_MATCHING
 u64 FUN_00444eb8(u64 a, u64 b) {
@@ -2955,6 +3327,8 @@ struct RangeTableEntry {
     u32 m_nValue;
 };
 
+extern "C" u32 FUN_00445b08(u32 key, RangeTableEntry* table);
+
 u32 FUN_00445b08(u32 key, RangeTableEntry* table) {
     s32 best = -1;
     if (table != NULL) {
@@ -3081,6 +3455,8 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445db0);
 #endif
 
 #ifdef NON_MATCHING
+extern "C" EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3);
+
 EhRegContext* FUN_00445e30(u32 param_1, EhRegContext* param_2, EhRegContext* param_3) {
     EhRegContext* result = FUN_004471f8(param_1, param_3);
     if (result == NULL) {
@@ -3103,7 +3479,133 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445e30);
 extern "C" void FUN_00445ec0(void) {
 }
 
+#ifdef NON_MATCHING
+u32 FUN_00445ec8(void* ctxArg, u32 pcArg, void* fallbackArg, void** framePtrArg) {
+    EhUnwindContext* ctx = (EhUnwindContext*)ctxArg;
+    s32 originalPc = (s32)pcArg;
+    EhRegContext* fallbackState = (EhRegContext*)fallbackArg;
+    EhRegContext** framePtr = (EhRegContext**)framePtrArg;
+
+    s32 result = 0;
+    s32 ctxPc = ctx->m_nPc;
+    s32 pendingHandler = (ctx->m_nHandlerTable != 0);
+    s32 savedAc = 0;
+    s32 savedA8 = 0;
+    s32 savedResult = 0;
+    s32 savedPc = 0;
+    s32 outputFlag = 0;
+
+    EhFrameStateOut bufA;
+    EhFrameStateOut bufB;
+    EhRegContext* state = *framePtr;
+    EhRegContext* buffer = &bufA.m_Context;
+    s32 curPc = originalPc;
+    EhRegContext* frame = NULL;
+
+    while (true) {
+        EhRegContext* oldState = state;
+        frame = (EhRegContext*)FUN_00445e30(curPc, oldState, buffer);
+        buffer = oldState;
+        if (frame == NULL) {
+            break;
+        }
+
+        bool isPersonality = false;
+        if (frame->m_nUnk04 != 0) {
+            isPersonality = (*(s32*)frame->m_nUnk04 == -2);
+        }
+
+        s32 handlerResult;
+        if (pendingHandler) {
+            pendingHandler = 0;
+            handlerResult = (s32)FUN_00445be0((u32*)ctx->m_nHandlerTable, frame->m_nUnk04,
+                                              (void*)(u32)ctxPc, 1, (u32*)&outputFlag);
+            ctx->m_nHandlerTable = 0;
+        } else if (isPersonality) {
+            handlerResult = (s32)FUN_00445be0((u32*)(u32)curPc, frame->m_nUnk04,
+                                              (void*)(u32)ctxPc, 0, (u32*)&outputFlag);
+        } else {
+            handlerResult = (s32)FUN_00445b08((u32)curPc, (RangeTableEntry*)frame->m_nUnk04);
+        }
+        result = handlerResult;
+
+        if (result != 0) {
+            if (outputFlag == 0) {
+                savedAc = 0;
+                break;
+            }
+            if (savedA8 == 0) {
+                for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
+                    ((u32*)&bufB.m_Context)[i] = ((u32*)frame)[i];
+                }
+                savedA8 = 1;
+                savedAc = 1;
+                savedResult = result;
+                savedPc = curPc;
+            }
+        }
+
+        s32 returnReg = frame->m_nReturnReg;
+        u32* slot = (u32*)(u32)FUN_00445d28(returnReg, frame);
+        curPc = (s32)slot[0] - 1;
+        state = frame;
+    }
+
+    if (savedA8 != 0) {
+        frame = &bufB.m_Context;
+        curPc = savedPc;
+        result = savedResult;
+        if (savedAc != 0) {
+            FUN_00445ec0();
+        }
+    }
+
+    if (result == 0) {
+        FUN_00445660();
+        ctx->m_nResult = 0;
+    } else {
+        ctx->m_nResult = result;
+    }
+
+    EhRegContext* outState = fallbackState;
+    if (curPc != originalPc) {
+        for (s32 i = 0; i < (s32)(0x2F0 / 4); i++) {
+            ((u32*)frame)[i] = ((u32*)fallbackState)[i];
+        }
+        outState = frame;
+        if (originalPc != curPc) {
+            s32 walkPc = originalPc;
+            EhRegContext* walkState = outState;
+            EhRegContext* walkBuf = buffer;
+            while (true) {
+                EhRegContext* res = (EhRegContext*)FUN_00445e30(walkPc, walkState, walkBuf);
+                EhRegContext* oldWalkState = walkState;
+                walkState = res;
+                walkBuf = oldWalkState;
+
+                u16 returnReg = res->m_nReturnReg;
+                for (s32 reg = 0; reg < 0x4F; reg++) {
+                    if (reg != (s32)returnReg && res->m_abRegType[reg] != 0) {
+                        FUN_00445db0(reg, res, fallbackState);
+                        returnReg = res->m_nReturnReg;
+                    }
+                }
+                u32* slot = (u32*)(u32)FUN_00445d28(returnReg, res);
+                s32 nextPc = (s32)slot[0] - 1;
+                if (nextPc == curPc) {
+                    outState = res;
+                    break;
+                }
+                walkPc = nextPc;
+            }
+        }
+    }
+    *framePtr = outState;
+    return (u32)result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00445ec8);
+#endif
 
 #ifdef NON_MATCHING
 s32 FUN_004461f8(void) {
@@ -3488,7 +3990,117 @@ u8* FUN_00446cb8(u8* param_1, s32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446cb8);
 #endif
 
+#ifdef NON_MATCHING
+u8* FUN_00446dc0(u8* param_1, void* param_2, void* param_3, u32* param_4) {
+    EhFrameState* frameState = (EhFrameState*)param_2;
+    EhRegContext* ctx = &frameState->m_Context;
+    s32* cieInfo = (s32*)param_3;
+
+    u32 reg = 0;
+    u32 offset = 0;
+    u8 b = *param_1++;
+
+    if (b & 0x40) {
+        *param_4 += (u32)(b & 0x3F) * (u32)cieInfo[2];
+        return param_1;
+    }
+    if (b & 0x80) {
+        reg = b & 0x3F;
+        goto parse_offset;
+    }
+    if (b & 0xC0) {
+        ctx->m_abRegType[b & 0x3F] = 0;
+        return param_1;
+    }
+
+    switch (b) {
+    case 0:
+    case 7:
+    case 8:
+        break;
+    case 1:
+        *param_4 = *(u32*)param_1;
+        param_1 += 4;
+        break;
+    case 2:
+        *param_4 += (u32)*param_1;
+        param_1 += 1;
+        break;
+    case 3:
+        *param_4 += (u32)*(u16*)param_1;
+        param_1 += 2;
+        break;
+    case 4:
+        *param_4 += *(u32*)param_1;
+        param_1 += 4;
+        break;
+    case 5:
+        param_1 = FUN_004465c0(param_1, &reg);
+        goto parse_offset;
+    case 6:
+        param_1 = FUN_004465c0(param_1, &reg);
+        ctx->m_abRegType[reg] = 0;
+        break;
+    case 9:
+        param_1 = FUN_004465c0(param_1, &reg);
+        param_1 = FUN_004465c0(param_1, &offset);
+        ctx->m_abRegType[reg] = 2;
+        ctx->m_aSlots[reg].m_nValue = (u64)offset;
+        break;
+    case 10: {
+        EhFrameState* saved = (EhFrameState*)FUN_002bd208(0x2F8);
+        for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
+            ((u32*)saved)[i] = ((u32*)frameState)[i];
+        }
+        frameState->m_pRememberedState = saved;
+        break;
+    }
+    case 0xB: {
+        EhFrameState* saved = (EhFrameState*)frameState->m_pRememberedState;
+        for (s32 i = 0; i < (s32)(0x2F8 / 4); i++) {
+            ((u32*)frameState)[i] = ((u32*)saved)[i];
+        }
+        FUN_002bd310(saved);
+        break;
+    }
+    case 0xC:
+        param_1 = FUN_004465c0(param_1, &reg);
+        param_1 = FUN_004465c0(param_1, &offset);
+        ctx->m_nUnk298 = (u16)reg;
+        ctx->m_nCfaOffset = (s64)(s32)offset;
+        break;
+    case 0xD:
+        param_1 = FUN_004465c0(param_1, &offset);
+        ctx->m_nUnk298 = (u16)offset;
+        break;
+    case 0xE:
+        param_1 = FUN_004465c0(param_1, &offset);
+        ctx->m_nCfaOffset = (s64)(s32)offset;
+        break;
+    case 0x2D:
+        for (u32 r = 0x10; r < 0x20; r++) {
+            ctx->m_abRegType[r] = 1;
+            ctx->m_aSlots[r].m_nValue = (u64)((r - 0x10) * 4);
+        }
+        break;
+    case 0x2E:
+        param_1 = FUN_004465c0(param_1, &offset);
+        ctx->m_nRaOffset = (s64)(s32)offset;
+        break;
+    default:
+        FUN_004604f0();
+    }
+    return param_1;
+
+parse_offset:
+    param_1 = FUN_004465c0(param_1, &offset);
+    ctx->m_abRegType[reg] = 1;
+    ctx->m_aSlots[reg].m_nValue = (u64)offset * (u64)(u32)cieInfo[3];
+    return param_1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00446dc0);
+#endif
 
 #ifdef NON_MATCHING
 void FUN_00447158(u32 param_1, u32* param_2) {
