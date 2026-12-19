@@ -111,6 +111,12 @@ extern "C" {
     void FUN_0031ca18(void* mgr, s32 a, s32 b);
     void FUN_0031c968(s32 v);
     void FUN_0031f450(u8* hud, s32 val);
+    s32 FUN_0031f448(u8* hud);
+    void FUN_002fa808(void* mgr, s32 soundId, s32 flag);
+    s32 FUN_0025a930(s32 unk, CRunningScript* script, f32 x, f32 y, f32 z, f32 radius);
+    s32 FUN_00258e60(CRunningScript* script, s32 weapon, s32 classId);
+    s32 FUN_0045d41c(const char* a, const char* b);
+    void FUN_0011bae0(void* p, s32 id, s32 type, const CVector* pos, f32 radius);
     void FUN_0031f458(u8* hud, s32 val);
     void FUN_0031c180(u8* hud, s32 msg, s32 param_3, s32 param_4, s32 param_5);
     u32 FUN_002fac20(void* self);
@@ -400,8 +406,27 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d36c0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d3758(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CEntity* entity = (CEntity*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    s32 weapon = D_0050DEF8[1];
+    bool flag = false;
+    if (entity != NULL) {
+        if ((u32)(weapon - 0x31) < 2U) {
+            flag = FUN_00258e60(script, entity->m_nLastWeaponDamaged, weapon) != 0;
+        } else {
+            flag = entity->m_nLastWeaponDamaged == weapon;
+        }
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3758);
+#endif
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
@@ -1107,8 +1132,23 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ca0);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5da0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003d5ee0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* other = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    bool flag = false;
+    if (veh != NULL && veh->m_pLastDamageEntity != NULL) {
+        flag = veh->m_pLastDamageEntity == (CEntity*)other;
+    }
+    script->UpdateCompareFlag(flag);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ee0);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003d5fe8(CRunningScript* script) {
@@ -2726,8 +2766,39 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc4d8);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc660);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dc7f0(CRunningScript* script) {
+    if (D_0048A2A0 == NULL) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    s32 key;
+    FUN_00254b90(script, &script->m_nIp, 1, &key);
+    if (key != 0) {
+        key += D_0048741C;
+    }
+    s32 msg = (s32)FUN_003fb1a8(D_0048A2A0, key);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    FUN_0031c180((u8*)D_0048F374, msg, 0, 1, 1);
+    if (D_0048F374 == 0) {
+        FUN_00470cf8();
+    }
+    s32 current = FUN_0031f448((u8*)D_0048F374);
+    if (msg != current) {
+        if (D_0048F374 == 0) {
+            FUN_00470cf8();
+        }
+        FUN_0031f450((u8*)D_0048F374, msg);
+        FUN_002fa808(D_00520D60, 0xB4, 0);
+    }
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dc7f0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2970,8 +3041,26 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd2d8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dd3c0(CRunningScript* script) {
+    s32 str1;
+    FUN_00254b90(script, &script->m_nIp, 1, &str1);
+    if (str1 != 0) {
+        str1 += D_0048741C;
+    }
+    s32 str2;
+    FUN_00254b90(script, &script->m_nIp, 1, &str2);
+    if (str2 != 0) {
+        str2 += D_0048741C;
+    }
+    script->UpdateCompareFlag(FUN_0045d41c((const char*)str1, (const char*)str2) == 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dd3c0);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3130,8 +3219,42 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dddc8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003ddea0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    f32 x1 = *(f32*)&D_0050DEF8[1];
+    f32 y1 = *(f32*)&D_0050DEF8[2];
+    f32 x2 = *(f32*)&D_0050DEF8[3];
+    f32 y2 = *(f32*)&D_0050DEF8[4];
+    f32 minX = x1, maxX = x2;
+    if (x2 < x1) {
+        minX = x2;
+        maxX = x1;
+    }
+    f32 minY = y1, maxY = y2;
+    if (y2 < y1) {
+        minY = y2;
+        maxY = y1;
+    }
+    f32 midX = (minX + maxX) * 0.5f;
+    f32 midY = (minY + maxY) * 0.5f;
+    f32 z = FUN_00196778(midX, midY);
+    f32 halfWidth = midX - minX;
+    f32 halfHeight = midY - minY;
+    f32 radius = halfWidth > halfHeight ? halfWidth : halfHeight;
+    void* p = FUN_0011b680();
+    CVector vec;
+    vec.x = midX;
+    vec.y = midY;
+    vec.z = z;
+    FUN_0011bae0(p, D_0050DEF8[0], 4, &vec, radius);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003ddea0);
+#endif
 
 s64 FUN_003ddfb0(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
@@ -3265,8 +3388,42 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de380);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003de3f0(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    f32 x1 = *(f32*)&D_0050DEF8[1];
+    f32 y1 = *(f32*)&D_0050DEF8[2];
+    f32 x2 = *(f32*)&D_0050DEF8[3];
+    f32 y2 = *(f32*)&D_0050DEF8[4];
+    f32 minX = x1, maxX = x2;
+    if (x2 < x1) {
+        minX = x2;
+        maxX = x1;
+    }
+    f32 minY = y1, maxY = y2;
+    if (y2 < y1) {
+        minY = y2;
+        maxY = y1;
+    }
+    f32 midX = (minX + maxX) * 0.5f;
+    f32 midY = (minY + maxY) * 0.5f;
+    f32 z = FUN_00196778(midX, midY);
+    f32 halfWidth = midX - minX;
+    f32 halfHeight = midY - minY;
+    f32 radius = halfWidth > halfHeight ? halfWidth : halfHeight;
+    void* p = FUN_0011b680();
+    CVector vec;
+    vec.x = midX;
+    vec.y = midY;
+    vec.z = z;
+    FUN_0011bae0(p, D_0050DEF8[0], 0x18, &vec, radius);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003de3f0);
+#endif
 
 #ifdef NON_MATCHING
 s64 FUN_003de500(CRunningScript* script) {
@@ -3522,8 +3679,22 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee40);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003dee98(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    f32 x = *(f32*)&D_0050DEF8[1];
+    f32 y = *(f32*)&D_0050DEF8[2];
+    f32 z = FUN_00196778(x, y);
+    f32 radius = *(f32*)&D_0050DEF8[3];
+    s32 result = FUN_0025a930(D_0050DEF8[0], script, x, y, z, radius);
+    script->UpdateCompareFlag(result != 0);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003dee98);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
@@ -3717,8 +3888,29 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df878);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+s64 FUN_003df960(CRunningScript* script) {
+    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
+    u16 param = (u16)D_0050DEF8[1];
+    s32 key1;
+    FUN_00254b90(script, &script->m_nIp, 1, &key1);
+    if (key1 != 0) {
+        key1 += D_0048741C;
+    }
+    s32 key2;
+    FUN_00254b90(script, &script->m_nIp, 1, &key2);
+    if (key2 != 0) {
+        key2 += D_0048741C;
+    }
+    FUN_003968e8(D_0050AA18, idx, param, key2, 0, D_0050DEF8[0], key1, (u16)D_0050DEF8[2]);
+    return 0;
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df960);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
