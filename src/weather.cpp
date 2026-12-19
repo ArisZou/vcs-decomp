@@ -1,5 +1,9 @@
 #include "common.h"
 #include "CVector.h"
+#include "CCamera.h"
+#include "CCutsceneMgr.h"
+#include "CEntity.h"
+#include "CTimeCycle.h"
 
 struct RwIm3DVertexStub {
     f32 x, y, z;
@@ -52,7 +56,7 @@ extern "C" {
     extern f32 D_004CD584;
     extern f32 D_0048A0F8[];
     extern s32 D_00489F7C;
-    extern u8* D_0048F820;
+    extern CCutsceneMgr* D_0048F820;
 
     extern s16 D_004CD64C;
     extern s16 D_004CD64E;
@@ -62,10 +66,6 @@ extern "C" {
 
     extern s32 D_0048A120;
     extern s32 D_0048A0F0;
-    extern u8* D_00486838;
-    extern u8 D_006F44D0[];
-    extern f32 D_006F4CB8;
-    extern u8* D_006F4CC8;
     extern CVectorPad D_006F4CE0;
     extern f32 D_006F4DEC;
     extern f32 D_0072D658[];
@@ -111,14 +111,14 @@ extern "C" {
     void FUN_002fc1f0(void);
     f32 sqrtf(f32);
 
-    void FUN_003e3638(void);
-    void FUN_003e3720(void);
+    void CWeather_Init(void) __asm__("FUN_003e3638");
+    void CWeather_Update(void) __asm__("FUN_003e3720");
     void FUN_003e4228(s16 weather);
-    void FUN_003e4238(s16 weather);
+    void CWeather_ForceWeatherNow(s16 weather) __asm__("FUN_003e4238");
     void FUN_003e4260(void);
-    void FUN_003e4270(void);
-    void FUN_003e4528(void);
-    void FUN_003e47b8(void);
+    void CWeather_AddStreamAfterRain(void) __asm__("FUN_003e4270");
+    void CWeather_AddSplashesDuringHurricane(void) __asm__("FUN_003e4528");
+    void CWeather_AddRain(void) __asm__("FUN_003e47b8");
     void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* dir, s32 intensity, s32 scale);
     void FUN_003e52c8(void);
     void FUN_003e5a80(void);
@@ -143,7 +143,7 @@ static inline f32 AbsF(f32 x) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e3638(void) {
+void CWeather_Init(void) {
     D_004CD2A0 = 4;
     D_004CD29E = 4;
     D_004CD608 = -1;
@@ -167,7 +167,7 @@ void FUN_003e3638(void) {
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e3720(void) {
+void CWeather_Update(void) {
     f32 fNewInterpolation = (D_004CD149 + (u8)D_004CD2C4 * (1.0f / 60.0f)) * (1.0f / 60.0f);
     if (fNewInterpolation < D_004CD2F0) {
         D_004CD29E = D_004CD2A0;
@@ -192,7 +192,7 @@ void FUN_003e3720(void) {
         }
     }
 
-    if (D_004CD2A0 != 2 || D_004CD29E != 2 || FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
+    if (D_004CD2A0 != 2 || D_004CD29E != 2 || FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         D_004CD2E0 = 0;
         D_004CD638 = 0;
     } else if (D_004CD638 != 0) {
@@ -305,8 +305,8 @@ void FUN_003e3720(void) {
         D_004CD434 += D_004CD2F0;
     }
     if (D_004CD434 > 0.0f) {
-        s32 dirIdx = *(s32*)(D_00486838 + 0x3368);
-        f32 sunZ = *(f32*)(D_00486838 + dirIdx * 0x10 + 8) * 7.0f;
+        s32 dirIdx = gTimeCycle->m_nCurrentStoredValue;
+        f32 sunZ = gTimeCycle->m_vecDir[dirIdx].z * 7.0f;
         if (sunZ >= 1.0f) sunZ = 1.0f;
         D_004CD434 *= sunZ;
         if (D_004CD434 < 0.0f) D_004CD434 = 0.0f;
@@ -337,13 +337,13 @@ void FUN_003e3720(void) {
     if (D_004CD144 > D_004CD584) D_004CD584 = D_004CD144;
     D_00711724 = D_00711720;
 
-    FUN_003e47b8();
+    CWeather_AddRain();
 
     if ((D_004CD2A0 == 0 || D_004CD2A0 == 4 || D_004CD2A0 == 7) && D_00489F7C == 0) {
         if (!D_0048F820) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0 && (D_004CD124 & 7) == 0) {
+        if (D_0048F820->m_bRunning == 0 && (D_004CD124 & 7) == 0) {
             u8* ped = FUN_0024a430();
             if (!FUN_00202ad0(ped) || (FUN_00202ad0(FUN_0024a430()) && *(f32*)(FUN_0024a430() + 0x38) < 7.5f)) {
                 if (D_004CD148 > 6 && D_004CD148 < 18) {
@@ -357,7 +357,7 @@ void FUN_003e3720(void) {
         if (!D_0048F820) {
             FUN_00472cf8();
         }
-        if (*(s32*)(D_0048F820 + 0x1C) == 0) {
+        if (D_0048F820->m_bRunning == 0) {
             FUN_003e5b20();
         }
     }
@@ -373,7 +373,7 @@ void FUN_003e4228(s16 weather) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e4238(s16 weather) {
+void CWeather_ForceWeatherNow(s16 weather) {
     D_004CD2A0 = weather;
     D_004CD608 = weather;
     D_004CD29E = weather;
@@ -389,15 +389,17 @@ void FUN_003e4260(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e4270(void) {
+void CWeather_AddStreamAfterRain(void) {
     if (D_004CD148 < 7 || D_004CD148 > 17) {
         D_0048A120 = 800;
         D_0048A0F0 = 0;
         return;
     }
     u32 colour = 0x18FFFFFF;
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
-    CVectorPad pos = D_006F4CC8 ? *(CVectorPad*)(D_006F4CC8 + 0x30) : *camPos;
+    const CVectorPad& camPos = TheCamera.GetPosition();
+    CVectorPad pos = TheCamera.m_pTargetEntity
+        ? static_cast<CEntity*>(TheCamera.m_pTargetEntity)->GetPosition()
+        : camPos;
     s32 foundGround;
     f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.2f;
     if (!foundGround) {
@@ -408,12 +410,12 @@ void FUN_003e4270(void) {
         f32 angle;
         u8 rnd = FUN_00408058();
         if ((rnd & 1) == 0) {
-            angle = D_006F4CB8 + (rnd - 128) / 160.0f;
+            angle = TheCamera.Orientation + (rnd - 128) / 160.0f;
         } else {
             angle = (u8)FUN_00408058() * 0.02453125f;
         }
-        pos.x = camPos->x + dist * FUN_0044a2d0(angle);
-        pos.y = camPos->y + dist * FUN_0044a0e0(angle);
+        pos.x = camPos.x + dist * FUN_0044a2d0(angle);
+        pos.y = camPos.y + dist * FUN_0044a0e0(angle);
         pos.z = groundZ;
         CVector dir = { 0.0f, 0.0f, 0.015f };
         FUN_001e9078(0.0f, 0x20, &pos, &dir, NULL, &colour, 0, 0, 0);
@@ -421,10 +423,12 @@ void FUN_003e4270(void) {
 }
 
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e4528(void) {
+void CWeather_AddSplashesDuringHurricane(void) {
     u32 colour = 0x20FFFFFF;
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
-    CVectorPad pos = D_006F4CC8 ? *(CVectorPad*)(D_006F4CC8 + 0x30) : *camPos;
+    const CVectorPad& camPos = TheCamera.GetPosition();
+    CVectorPad pos = TheCamera.m_pTargetEntity
+        ? static_cast<CEntity*>(TheCamera.m_pTargetEntity)->GetPosition()
+        : camPos;
     s32 foundGround;
     f32 groundZ = FUN_001967f8(pos.x, pos.y, pos.z, &foundGround) + 0.1f;
     if (!foundGround) {
@@ -435,12 +439,12 @@ void FUN_003e4528(void) {
         f32 angle;
         u8 rnd = FUN_00408058();
         if ((rnd & 1) == 0) {
-            angle = D_006F4CB8 + (rnd - 128) / 160.0f;
+            angle = TheCamera.Orientation + (rnd - 128) / 160.0f;
         } else {
             angle = (u8)FUN_00408058() * 0.02453125f;
         }
-        pos.x = camPos->x + dist * FUN_0044a2d0(angle);
-        pos.y = camPos->y + dist * FUN_0044a0e0(angle);
+        pos.x = camPos.x + dist * FUN_0044a2d0(angle);
+        pos.y = camPos.y + dist * FUN_0044a0e0(angle);
         pos.z = groundZ;
         if (foundGround) {
             CVector dir = { -0.002f, -0.002f, 0.015f };
@@ -455,11 +459,11 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4528);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e47b8(void) {
-    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
+void CWeather_AddRain(void) {
+    if (FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
-    if (FUN_00377468(D_006F44D0)) {
+    if (FUN_00377468(&TheCamera)) {
         s32 veh = FUN_0024a2d0();
         if (veh && FUN_003ea5d0(veh)) {
             FUN_001ebc98(0x55);
@@ -471,7 +475,7 @@ void FUN_003e47b8(void) {
         D_0048A0F0 = 1;
     } else if (D_0048A0F0 != 0) {
         if (D_0048A120 > 0) {
-            FUN_003e4270();
+            CWeather_AddStreamAfterRain();
             D_0048A120--;
         } else {
             D_0048A120 = 800;
@@ -479,7 +483,7 @@ void FUN_003e47b8(void) {
         }
     }
     if (D_004CD2A4 > 1.1f) {
-        FUN_003e4528();
+        CWeather_AddSplashesDuringHurricane();
     }
     if (D_004CD144 <= 0.1f) {
         return;
@@ -521,7 +525,7 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e47b8);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e4bd0(f32 distance, CVectorPad* pos, CVectorPad* unused, s32 intensity, s32 scale) {
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    const CVectorPad* camPos = &TheCamera.m_matrix.pos;
     f32 dx = pos->x - camPos->x;
     f32 dy = pos->y - camPos->y;
     s32 scaledInt = (s32)(intensity * 3.5f);
@@ -656,24 +660,24 @@ INCLUDE_ASM("asm/nonmatchings/weather", FUN_003e4bd0);
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003e52c8(void) {
-    if (FUN_0040d478() || FUN_0040d490() || *(f32*)(D_00486838 + 0x3378) > 0.0f) {
+    if (FUN_0040d478() || FUN_0040d490() || gTimeCycle->m_fExtraColourInter > 0.0f) {
         return;
     }
     s32 base_intensity = (s32)(255.0f * D_004CD144);
     if (D_004CD11C != 0) {
         return;
     }
-    base_intensity = (s32)(base_intensity * (1.0f / 64.0f) * (64.0f - (f32)*(s32*)(D_00486838 + 0x336C)));
+    base_intensity = (s32)(base_intensity * (1.0f / 64.0f) * (64.0f - gTimeCycle->m_nFogReduction));
     if (base_intensity == 0) {
         return;
     }
-    u8* pCam = D_006F44D0;
-    if (*(f32*)(pCam + 0x91C) > 1.75f) {
+    CCamera* pCam = &TheCamera;
+    if (pCam->m_CameraAverageSpeed > 1.75f) {
         return;
     }
     D_0070CE50 = 0;
     D_0070CE54 = 0;
-    CVectorPad* camPos = (CVectorPad*)(D_006F44D0 + 0x30);
+    const CVectorPad* camPos = &TheCamera.m_matrix.pos;
     for (s32 i = 0; i < 35; i++) {
         if (D_00711740[i].timer) {
             f32 secondsElapsed = (D_004CD104 - D_00711740[i].timer) / 1024.0f;
@@ -714,19 +718,19 @@ void FUN_003e52c8(void) {
             D_00711740[i].dir.x = 0.0f;
             D_00711740[i].dir.y = 0.0f;
             D_00711740[i].dir.z = -12.0f;
-            D_00711740[i].pos.x = camPos->x + ((f32*)(D_006F44D0 + 0x10))[0] * 6.0f;
-            D_00711740[i].pos.y = camPos->y + ((f32*)(D_006F44D0 + 0x10))[1] * 6.0f;
-            D_00711740[i].pos.z = camPos->z + ((f32*)(D_006F44D0 + 0x10))[2] * 6.0f + 8.0f;
+            D_00711740[i].pos.x = camPos->x + TheCamera.m_matrix.up.x * 6.0f;
+            D_00711740[i].pos.y = camPos->y + TheCamera.m_matrix.up.y * 6.0f;
+            D_00711740[i].pos.z = camPos->z + TheCamera.m_matrix.up.z * 6.0f + 8.0f;
             if (!D_0048F820) {
                 FUN_00472cf8();
             }
-            if (*(s32*)(D_0048F820 + 0x1C) == 0) {
+            if (D_0048F820->m_bRunning == 0) {
                 D_00711740[i].pos.x += FUN_0024a238()[0] * 54.0f;
                 D_00711740[i].pos.y += FUN_0024a238()[1] * 54.0f;
             } else {
-                D_00711740[i].pos.x += (camPos->x - ((CVectorPad*)(pCam + 0x810))->x) * 20.0f;
-                D_00711740[i].pos.y += (camPos->y - ((CVectorPad*)(pCam + 0x810))->y) * 20.0f;
-                D_00711740[i].pos.z += (camPos->z - ((CVectorPad*)(pCam + 0x810))->z) * 20.0f;
+                D_00711740[i].pos.x += (camPos->x - pCam->m_RealPreviousCameraPosition.x) * 20.0f;
+                D_00711740[i].pos.y += (camPos->y - pCam->m_RealPreviousCameraPosition.y) * 20.0f;
+                D_00711740[i].pos.z += (camPos->z - pCam->m_RealPreviousCameraPosition.z) * 20.0f;
             }
             D_00711740[i].pos.x += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
             D_00711740[i].pos.y += ((s32)(FUN_00408058() & 0xFF) - 128) * 0.04f;
@@ -784,8 +788,7 @@ void FUN_003e5b20(void) {
     if (FUN_0024a2d0() != 0 || (D_004CD124 % 10) != 0 || (FUN_00408058() & 5) == 0) {
         return;
     }
-    u8* cam = D_006F44D0;
-    CVectorPad pos = *(CVectorPad*)(cam + 0x30);
+    CVectorPad pos = TheCamera.GetPosition();
     f32 dist = 90.0f + 60.0f * FUN_004080b8();
     u32 angle = FUN_00408058() & 0x3FF;
     f32 c = D_0072E658[angle];
