@@ -53,7 +53,8 @@ class CRunningScript {
 public:
     CRunningScript* m_pNext;
     CRunningScript* m_pPrev;
-    u8 pad08[0x08];
+    s32 m_nId;
+    u32 m_nUnused0C;
     u32 m_nIp;
     u32 m_anStack[16];
     s32 m_anLocalVariables[106];
@@ -64,9 +65,10 @@ public:
     u8 m_bIsActive;
     u8 m_bCondResult;
     u8 m_bIsMissionScript;
-    u8 pad20B;
+    u8 m_bSkipWakeTime;
     u8 m_bNotFlag;
-    u8 pad20D[2];
+    u8 m_bDeatharrestEnabled;
+    u8 m_bDeatharrestExecuted;
     char m_abScriptName[8];
     u8 m_bMissionFlag;
 

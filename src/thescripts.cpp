@@ -44,6 +44,56 @@ struct CStuckCarCheck {
     tStuckCar m_sCars[16]; // 0x000
 };
 
+struct CSavedWeapons {
+    s32 m_aWeaponIds[10]; // 0x00
+    s32 m_aAmmo[10];      // 0x28
+    s32 m_nCount;         // 0x50
+};
+
+struct tBuildingSwap {
+    u32 building;
+    s32 newModel;
+    s32 oldModel;
+};
+
+struct tScriptMarkerPos {
+    f32 x, y, z, pad;
+};
+
+struct tScriptMarker {
+    tScriptMarkerPos pos; // 0x00
+    s32 id;               // 0x10
+    u32 unk14;            // 0x14
+    u16 gen;              // 0x18
+    u8 active;            // 0x1A
+    u8 pad1B;             // 0x1B
+    u8 type;              // 0x1C
+    u8 pad1D[3];          // 0x1D
+};
+
+struct tScriptSphere {
+    u32 m_nPrev;          // 0x00
+    tScriptSphere* m_pNext; // 0x04
+    u32 m_nId;            // 0x08
+    f32 m_fX;             // 0x0C
+    f32 m_fY;             // 0x10
+    f32 m_fZ;             // 0x14
+    f32 m_fSize;          // 0x18
+    u8 m_nType;           // 0x1C
+    u8 m_pad1D[3];        // 0x1D
+    u8 m_nFlareType;      // 0x20
+    u8 m_pad21[3];        // 0x21
+    u8 m_nRed;            // 0x24
+    u8 m_nGreen;          // 0x25
+    u8 m_nBlue;           // 0x26
+    u8 m_pad27;           // 0x27
+};
+
+struct CScriptSphereList {
+    u32 m_nUnused;          // 0x00
+    tScriptSphere* m_pHead; // 0x04
+};
+
 static inline f32 Sqrt(f32 x) {
     f32 res;
     __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -135,8 +185,12 @@ extern "C" {
     void FUN_00254f70(void* script, u32* pIp, s16 count);
     void* GetPointerToScriptVariable(CRunningScript* script, u32* pIp) __asm__("FUN_00254ff8");
     void* FUN_00255168(void* script, u32* pIp, s16 type);
-    void FUN_002551d0(u32* script);
-    void FUN_00255290(void);
+    void CRunningScript_Init(CRunningScript* script) __asm__("FUN_002551d0");
+    void CTheScripts_Shutdown(void) __asm__("FUN_00255290");
+    s32 CTheScripts_Init(s32 bLoadData) __asm__("FUN_00255308");
+    void CTheScripts_Process(void) __asm__("FUN_002559c8");
+    void CTheScripts_SavePlayerWeapons(void) __asm__("FUN_00255de0");
+    void CTheScripts_RestorePlayerWeapons(void) __asm__("FUN_00255e70");
     s32 CRunningScript_CollectParameters(CRunningScript* script, u32* pIp, s16 count, s32* params) __asm__("FUN_00254b90");
     s32 CRunningScript_CollectNextParameterWithoutIncreasingPC(CRunningScript* script, u32 ip) __asm__("FUN_00254dc8");
     void FUN_002558f0(void* script, void* list);
@@ -165,7 +219,7 @@ extern "C" {
     void FUN_0025b260(s32 a);
     void FUN_0025b380(s32 a);
     void FUN_0025b420(void);
-    void FUN_003287d8(u8* col, u8 r, u8 g, u8 b, u8 a);
+    void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
     s32 FUN_003adae0(void);
     void FUN_0027dd10(f32 a, f32 b, s32 c, f32 d, void* e, u8 r, u8 g, u8 b2, u8 a2, void* pos, u8 f, u8 g2);
     u8* FUN_00407120(s32 weapon);
@@ -532,7 +586,7 @@ extern const char D_004AE178[];
 extern u8 D_0072F8D0[];
 extern u8* D_004CD3C4;
 extern u8* D_004CD3C8;
-extern u8 D_0050C970[];
+extern CMissionCleanup D_0050C970;
 extern u8 D_004E41E0[];
 extern s32 D_004CD3E0;
 extern s32 D_004CD1CC;
@@ -544,10 +598,10 @@ extern const char D_004AE1A8[];
 extern const char D_004AE0A0[];
 extern s32 D_004CD3D8;
 extern s32 D_004CD3DC;
-extern s32 D_0051F54C;
+extern s32 D_0051F420[];
 extern u8 D_004CD3E6;
 extern u8 D_004CD3E7;
-extern u32 D_00740724;
+extern u32 D_007404D0[];
 extern u16 D_004CD3E8;
 extern u16 D_004CD3EC;
 extern u16 D_004CD3EE;
@@ -556,20 +610,17 @@ extern s32 D_004CD3F4;
 extern s32 D_004CD2A8;
 extern u8 D_004CD121;
 extern u8 D_004CD120;
-extern u8 D_0050CE10[];
-extern u8 D_0050D010[];
+extern tScriptMarker D_0050CE10[];
+extern intro_text_line D_0050D010[20];
 extern u16 D_004CD3F8;
 extern u16 D_004CD3FA;
-extern u8 D_0050DD30[];
+extern intro_script_rectangle D_0050DD30[16];
 extern u16 D_004CD3FC;
 extern u32 D_00740728[];
-extern u32 D_00740BB4;
 extern s32 D_0048742C;
 extern u8 D_00487428;
-extern s32 D_0050DEF4;
-extern s32 D_00740C08;
-extern s32 D_00740BB8[];
-extern s32 D_00740BE0[];
+extern CScriptSphereList D_0050DEF0;
+extern CSavedWeapons D_00740BB8;
 extern u8* D_004CD400;
 extern u8 D_005147D2;
 extern u8 D_00514802;
@@ -852,46 +903,45 @@ s32 FUN_00255188(u64 val) {
 }
 
 #ifdef NON_MATCHING
-void FUN_002551d0(u32* script) {
-    FUN_0045f378((char*)script + 0x20F, D_004AE178, script[2]);
-    script[1] = 0;
-    script[0] = 0;
-    script[4] = 0;
-    u32* gosub = script + 5;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CRunningScript_Init(CRunningScript* script) {
+    FUN_0045f378(script->m_abScriptName, D_004AE178, script->m_nId);
+    script->m_pPrev = NULL;
+    script->m_pNext = NULL;
+    script->m_nIp = 0;
     for (u16 i = 0; i < 16; i++) {
-        gosub[i] = 0;
+        script->m_anStack[i] = 0;
     }
-    *(u16*)(script + 0x81) = 0;
-    script[0x80] = 0;
-    *(u8*)(script + 0x82) = 0;
-    *((u8*)script + 0x209) = 0;
-    *((u8*)script + 0x20A) = 0;
-    *((u8*)script + 0x20B) = 0;
-    u32* vars = script + 0x15;
+    script->m_nStackPointer = 0;
+    script->m_nWakeTime = 0;
+    script->m_bIsActive = 0;
+    script->m_bCondResult = 0;
+    script->m_bIsMissionScript = 0;
+    script->m_bSkipWakeTime = 0;
     for (u16 i = 0; i < 0x6A; i++) {
-        vars[i] = 0;
+        script->m_anLocalVariables[i] = 0;
     }
-    *((u8*)script + 0x217) = 0;
-    *((u8*)script + 0x20D) = 1;
-    script[0x7F] = 0;
-    *(u16*)((u8*)script + 0x206) = 0;
-    *((u8*)script + 0x20E) = 0;
-    *(u8*)(script + 0x83) = 0;
+    script->m_bMissionFlag = 0;
+    script->m_bDeatharrestEnabled = 1;
+    script->m_nLocalsPointer = 0;
+    script->m_nAndOrState = 0;
+    script->m_bNotFlag = 0;
+    script->m_bDeatharrestExecuted = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_002551d0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00255290(void) {
-    s32 f = D_00487418;
-    if (f != -1) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CTheScripts_Shutdown(void) {
+    if (D_00487418 != -1) {
         FUN_00179208();
         D_00487418 = -1;
     }
-    void* p = (void*)D_0048741C;
-    if (p != NULL) {
-        FUN_002bc9f8(FUN_002bb658(), p);
+    if (D_0048741C != 0) {
+        void* scriptSpace = reinterpret_cast<void*>(D_0048741C);
+        FUN_002bc9f8(FUN_002bb658(), scriptSpace);
         D_004CD3D0 = 0;
         D_004CD3D4 = 0;
         D_0048741C = 0;
@@ -902,20 +952,21 @@ INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00255290);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00255308(s32 bRestart) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CTheScripts_Init(s32 bLoadData) {
     s32 ret = 0;
     D_004CD3C4 = NULL;
     D_004CD3C8 = NULL;
-    u8* p = D_0072F8D0;
+    CRunningScript* script = reinterpret_cast<CRunningScript*>(D_0072F8D0);
     do {
-        FUN_002551d0((u32*)p);
-        FUN_00255928(p, &D_004CD3C8);
-        p += 0x218;
-    } while ((u32)p < 0x7404D0);
+        CRunningScript_Init(script);
+        FUN_00255928(script, &D_004CD3C8);
+        script++;
+    } while (reinterpret_cast<u32>(script) < 0x7404D0);
 
-    FUN_002539a8((CMissionCleanup*)D_0050C970);
-    FUN_00254440((CUpsideDownCarCheck*)D_0072F8A0);
-    CStuckCarCheck_Init((CStuckCarCheck*)D_0050CB10);
+    FUN_002539a8(&D_0050C970);
+    FUN_00254440(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
+    CStuckCarCheck_Init(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
     FUN_0018c3d0(D_004E41E0);
     D_004CD3BD = 1;
     D_004CD3E0 = -1;
@@ -924,32 +975,31 @@ s32 FUN_00255308(s32 bRestart) {
     D_004CD3D4 = 0;
     D_004CD3D0 = 0;
 
-    u8* ent = D_0072A990;
+    tUsedObject* usedObjects = reinterpret_cast<tUsedObject*>(D_0072A990);
     for (s32 i = 0; i < 0x131; i++) {
         for (s32 j = 0x17; j >= 0; j--) {
-            ent[j] = 0;
+            usedObjects[i].name[j] = 0;
         }
-        *(u32*)(ent + 0x18) = 0;
-        ent += 0x1C;
+        usedObjects[i].index = 0;
     }
 
     D_004CD3E4 = 0;
     if (D_0048741C != 0) {
-        FUN_00255290();
+        CTheScripts_Shutdown();
     }
     FUN_001790f0(D_004AE190);
     s32 fd = FUN_00179188(D_004AE198, D_004AE1A8);
     FUN_001791a8(fd, &D_004CD3D8, 4);
     D_004CD3DC = 0;
     FUN_001791a8(fd, &D_004CD3DC, 4);
-    if (D_0051F54C == 0) {
+    if (D_0051F420[0x12C / 4] == 0) {
         FUN_002e5688();
     }
     s32 totalSize = D_004CD3D8 + D_004CD3DC;
     void* buf = FUN_002bc730(FUN_002bb658(), totalSize);
-    D_0048741C = (s32)buf;
+    D_0048741C = reinterpret_cast<s32>(buf);
     FUN_0045cfb8(buf, 0, D_004CD3D8 + D_004CD3DC);
-    FUN_001791a8(fd, (void*)D_0048741C, D_004CD3D8);
+    FUN_001791a8(fd, reinterpret_cast<void*>(D_0048741C), D_004CD3D8);
     D_00487418 = fd;
     FUN_001790f0(D_004AE0A0);
     FUN_0025b260(0);
@@ -957,7 +1007,7 @@ s32 FUN_00255308(s32 bRestart) {
     D_004CD3E6 = 1;
     D_004CD3E7 = 0;
     for (s32 i = 0x95; i >= 0; i--) {
-        (&D_00740724)[-i] = 0;
+        D_007404D0[i] = 0;
     }
     D_004CD3E8 = 0;
     D_004CD3EC = 0;
@@ -970,73 +1020,73 @@ s32 FUN_00255308(s32 bRestart) {
     D_004CD121 = 0;
     D_004CD120 = 0;
 
-    u32* intro = (u32*)D_0050CE10;
+    tScriptMarker* marker = D_0050CE10;
     for (s32 i = 0xF; i >= 0; i--) {
-        *((u8*)intro + 0x1A) = 0;
-        *(u16*)(intro + 6) = 1;
-        intro[4] = 0;
-        intro[0] = 0;
-        intro[1] = 0;
-        intro[2] = 0;
-        intro[5] = 0;
-        *(u8*)(intro + 7) = 9;
-        intro += 8;
+        marker->active = 0;
+        marker->gen = 1;
+        marker->id = 0;
+        marker->pos.x = 0.0f;
+        marker->pos.y = 0.0f;
+        marker->pos.z = 0.0f;
+        marker->unk14 = 0;
+        marker->type = 9;
+        marker++;
     }
 
-    u8* text = D_0050D010;
     for (s32 i = 0; i < 20; i++) {
-        *(f32*)(text + 8) = 0.48f;
-        *(f32*)(text + 12) = 1.12f;
-        u8 col1[4];
-        FUN_003287d8(col1, 0xE1, 0xE1, 0xE1, 0xFF);
-        text[0] = col1[0]; text[1] = col1[1]; text[2] = col1[2]; text[3] = col1[3];
-        *(u32*)(text + 0x24) &= 0xFFFFFFB0;
-        *(f32*)(text + 0x10) = 478.0f;
-        *(f32*)(text + 0x14) = 640.0f;
-        u8 col2[4];
-        FUN_003287d8(col2, 0x80, 0x80, 0x80, 0x80);
-        text[4] = col2[0]; text[5] = col2[1]; text[6] = col2[2]; text[7] = col2[3];
-        text[0x18] = 1;
-        *(u32*)(text + 0x24) = (*(u32*)(text + 0x24) & 0xFFFFFFDF) | 0x10;
-        *(u32*)(text + 0x1C) = 0;
-        *(u32*)(text + 0x20) = 0;
-        u16* str = (u16*)(text + 0x28);
+        intro_text_line& line = D_0050D010[i];
+        line.m_fScaleX = 0.48f;
+        line.m_fScaleY = 1.12f;
+        CRGBA col;
+        FUN_003287d8(&col, 0xE1, 0xE1, 0xE1, 0xFF);
+        line.m_sColor = col;
+        line.m_bJustify = false;
+        line.m_bCentered = false;
+        line.m_bBackground = false;
+        line.m_bBackgroundOnly = false;
+        line.m_bRightJustify = false;
+        line.m_fWrapX = 478.0f;
+        line.m_fCenterSize = 640.0f;
+        FUN_003287d8(&col, 0x80, 0x80, 0x80, 0x80);
+        line.m_sBackgroundColor = col;
+        line.m_nFont = 1;
+        line.m_bTextBeforeFade = false;
+        line.m_bTextProportional = true;
+        line.m_fAtX = 0.0f;
+        line.m_fAtY = 0.0f;
         for (s32 j = 0; j < 0x40; j++) {
-            str[j] = 0;
+            line.m_Text[j] = 0;
         }
-        text += 0xA8;
     }
 
     D_004CD3F8 = 0;
     D_004CD3FA = 0;
-    u32* rect = (u32*)D_0050DD30;
     for (s32 i = 0; i < 16; i++) {
-        *((u8*)rect + 0x15) = 0;
-        *(u16*)((u8*)rect + 0x16) = 0xFFFF;
-        rect[0] = 0;
-        rect[1] = 0;
-        rect[2] = 0;
-        rect[3] = 0;
-        u8 col[4];
-        FUN_003287d8(col, 0xFF, 0xFF, 0xFF, 0xFF);
-        ((u8*)rect)[0x10] = col[0];
-        ((u8*)rect)[0x11] = col[1];
-        ((u8*)rect)[0x12] = col[2];
-        ((u8*)rect)[0x13] = col[3];
-        *((u8*)rect + 0x14) = 0;
-        rect += 6;
+        intro_script_rectangle& rect = D_0050DD30[i];
+        rect.m_bIsUsed = false;
+        rect.m_bBeforeFade = false;
+        rect.m_nTextureId = -1;
+        rect.m_sRect.left = 0.0f;
+        rect.m_sRect.top = 0.0f;
+        rect.m_sRect.right = 0.0f;
+        rect.m_sRect.bottom = 0.0f;
+        CRGBA col;
+        FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, 0xFF);
+        rect.m_sColor = col;
+        rect.m_bIsUsed = false;
     }
 
     D_004CD3FC = 0;
+    tBuildingSwap* swaps = reinterpret_cast<tBuildingSwap*>(D_00740728);
     for (s32 i = 0; i < 80; i++) {
-        D_00740728[i * 3 + 0] = 0;
-        D_00740728[i * 3 + 1] = -1;
-        D_00740728[i * 3 + 2] = -1;
+        swaps[i].building = 0;
+        swaps[i].newModel = -1;
+        swaps[i].oldModel = -1;
     }
     for (s32 i = 0x33; i >= 0; i--) {
-        (&D_00740BB4)[-i] = 0;
+        D_00740AE8[i] = 0;
     }
-    if (bRestart != 0) {
+    if (bLoadData != 0) {
         ret = FUN_003adae0();
     }
     D_004CD330 = 0;
@@ -1078,7 +1128,7 @@ void* FUN_00255950(u32 ip) {
     u8* script = D_004CD3C8;
     FUN_002558f0(script, &D_004CD3C8);
     *(s32*)(script + 8) = D_0048742C++;
-    FUN_002551d0((u32*)script);
+    CRunningScript_Init(reinterpret_cast<CRunningScript*>(script));
     *(u32*)(script + 0x10) = ip;
     FUN_00255928(script, &D_004CD3C4);
     script[0x208] = 1;
@@ -1086,71 +1136,74 @@ void* FUN_00255950(u32 ip) {
 }
 
 #ifdef NON_MATCHING
-void FUN_002559c8(void) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CTheScripts_Process(void) {
     if (D_0048741C == 0) return;
 
     s32 ms = FUN_0030c984(D_004CD110 * 20.0f);
-    CUpsideDownCarCheck_UpdateTimers((CUpsideDownCarCheck*)D_0072F8A0);
-    CStuckCarCheck_Process((CStuckCarCheck*)D_0050CB10);
-    CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects((CMissionCleanup*)D_0050C970);
+    CUpsideDownCarCheck_UpdateTimers(reinterpret_cast<CUpsideDownCarCheck*>(D_0072F8A0));
+    CStuckCarCheck_Process(reinterpret_cast<CStuckCarCheck*>(D_0050CB10));
+    CMissionCleanup_CheckIfCollisionHasLoadedForMissionObjects(&D_0050C970);
     FUN_00256338();
     if (D_004CD3F0 != 0) {
         D_004CD3F0--;
     }
 
-    u8* text = D_0050D010;
     for (u16 i = 0; i < 20; i++) {
-        *(f32*)(text + 8) = 0.48f;
-        *(f32*)(text + 12) = 1.12f;
-        u8 col1[4];
-        FUN_003287d8(col1, 0xE1, 0xE1, 0xE1, 0xFF);
-        text[0] = col1[0]; text[1] = col1[1]; text[2] = col1[2]; text[3] = col1[3];
-        *(u32*)(text + 0x24) &= 0xFFFFFFB0;
-        *(f32*)(text + 0x10) = 478.0f;
-        *(f32*)(text + 0x14) = 640.0f;
-        u8 col2[4];
-        FUN_003287d8(col2, 0x80, 0x80, 0x80, 0x80);
-        text[4] = col2[0]; text[5] = col2[1]; text[6] = col2[2]; text[7] = col2[3];
-        text[0x18] = 1;
-        *(u32*)(text + 0x24) = (*(u32*)(text + 0x24) & 0xFFFFFFDF) | 0x10;
-        *(u32*)(text + 0x1C) = 0;
-        *(u32*)(text + 0x20) = 0;
-        u16* str = (u16*)(text + 0x28);
+        intro_text_line& line = D_0050D010[i];
+        line.m_fScaleX = 0.48f;
+        line.m_fScaleY = 1.12f;
+        CRGBA col;
+        FUN_003287d8(&col, 0xE1, 0xE1, 0xE1, 0xFF);
+        line.m_sColor = col;
+        line.m_bJustify = false;
+        line.m_bCentered = false;
+        line.m_bBackground = false;
+        line.m_bBackgroundOnly = false;
+        line.m_bRightJustify = false;
+        line.m_fWrapX = 478.0f;
+        line.m_fCenterSize = 640.0f;
+        FUN_003287d8(&col, 0x80, 0x80, 0x80, 0x80);
+        line.m_sBackgroundColor = col;
+        line.m_nFont = 1;
+        line.m_bTextBeforeFade = false;
+        line.m_bTextProportional = true;
+        line.m_fAtX = 0.0f;
+        line.m_fAtY = 0.0f;
         for (u16 j = 0; j < 0x40; j++) {
-            str[j] = 0;
+            line.m_Text[j] = 0;
         }
-        text += 0xA8;
     }
 
     D_004CD3F8 = 0;
     for (u16 i = 0; i < 16; i++) {
-        D_0050DD30[i * 0x18 + 0x14] = 0;
-        D_0050DD30[i * 0x18 + 0x15] = 0;
+        D_0050DD30[i].m_bIsUsed = false;
+        D_0050DD30[i].m_bBeforeFade = false;
     }
 
     D_00487428 = 1;
     D_004CD3FC = 0;
 
-    u8* script = D_004CD3C4;
+    CRunningScript* script = reinterpret_cast<CRunningScript*>(D_004CD3C4);
     while (script != NULL) {
-        u8* next = *(u8**)script;
-        *(s32*)(script + 0x1F4) += ms;
-        *(s32*)(script + 0x1F8) += ms;
+        CRunningScript* next = script->m_pNext;
+        script->m_anLocalVariables[104] += ms;
+        script->m_anLocalVariables[105] += ms;
         FUN_00255fa8(script);
-        script = (next != NULL && next[0x208] != 0) ? next : NULL;
+        script = (next != NULL && next->m_bIsActive != 0) ? next : NULL;
     }
 
     D_00487428 = 0;
-    u8* sphere = (u8*)D_0050DEF4;
+    tScriptSphere* sphere = D_0050DEF0.m_pHead;
     while (sphere != NULL) {
         f32 pos[3];
-        pos[0] = *(f32*)(sphere + 0x0C);
-        pos[1] = *(f32*)(sphere + 0x10);
-        pos[2] = *(f32*)(sphere + 0x14);
-        FUN_0027dd10(-*(f32*)(sphere + 0x18), 450.0f, 0, 1.5f, sphere,
-                     sphere[0x24], sphere[0x25], sphere[0x26], 0xFF, pos,
-                     sphere[0x1C], sphere[0x20]);
-        sphere = *(u8**)(sphere + 4);
+        pos[0] = sphere->m_fX;
+        pos[1] = sphere->m_fY;
+        pos[2] = sphere->m_fZ;
+        FUN_0027dd10(-sphere->m_fSize, 450.0f, 0, 1.5f, sphere,
+                     sphere->m_nRed, sphere->m_nGreen, sphere->m_nBlue, 0xFF, pos,
+                     sphere->m_nType, sphere->m_nFlareType);
+        sphere = sphere->m_pNext;
     }
     D_004CD120 = 0;
 }
@@ -1170,38 +1223,42 @@ s32 FUN_00255da8(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00255de0(void) {
-    u8* slot = FUN_0024a430() + 0x574;
-    D_00740C08 = 0;
-    for (s32 i = 9; i >= 0; i--) {
-        if (*(s32*)(slot + 4) != 0 && *(s32*)(slot + 0x10) > 0) {
-            D_00740BB8[D_00740C08] = *(s32*)(slot + 4);
-            D_00740BE0[D_00740C08] = *(s32*)(slot + 0x10);
-            D_00740C08++;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CTheScripts_SavePlayerWeapons(void) {
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    D_00740BB8.m_nCount = 0;
+    for (s32 i = 0; i < 10; i++) {
+        CWeapon& weapon = playerPed->m_Weapons[i];
+        if (weapon.m_eWeaponType != 0 && weapon.m_nAmmoTotal > 0) {
+            D_00740BB8.m_aWeaponIds[D_00740BB8.m_nCount] = weapon.m_eWeaponType;
+            D_00740BB8.m_aAmmo[D_00740BB8.m_nCount] = weapon.m_nAmmoTotal;
+            D_00740BB8.m_nCount++;
         }
-        slot += 0x1C;
     }
 }
 
-void FUN_00255e70(void) {
-    u8* ped = FUN_0024a430();
-    for (s32 i = 0; i < D_00740C08; i++) {
-        s32 weapon = D_00740BB8[i];
-        s32 model = *(s32*)(FUN_00407120(weapon) + 0x60);
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CTheScripts_RestorePlayerWeapons(void) {
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    for (s32 i = 0; i < D_00740BB8.m_nCount; i++) {
+        s32 weapon = D_00740BB8.m_aWeaponIds[i];
+        CWeaponInfo* pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+        s32 model = pWeaponInfo->m_nModelId;
         u64 flags = FUN_003cbdc8(model);
         FUN_003cb900(model, 1, 0);
         FUN_003cba50(0);
-        s32 model2 = *(s32*)(FUN_00407120(weapon) + 100);
-        if (model2 != -1) {
-            FUN_003cb900(model2, 0, 0);
+        pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+        if (pWeaponInfo->m_nModelId2 != -1) {
+            pWeaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon));
+            FUN_003cb900(pWeaponInfo->m_nModelId2, 0, 0);
             FUN_003cba50(0);
         }
         if ((flags & 1) == 0) {
             FUN_003cbeb8(model);
         }
-        FUN_001ffe90(ped, weapon, D_00740BE0[i], 1);
+        FUN_001ffe90(playerPed, weapon, D_00740BB8.m_aAmmo[i], 1);
     }
-    D_00740C08 = 0;
+    D_00740BB8.m_nCount = 0;
 }
 
 void FUN_00255fa8(void* script) {
@@ -1302,21 +1359,6 @@ void FUN_00256180(void* script) {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256180);
 #endif
-
-struct tScriptMarkerPos {
-    f32 x, y, z, pad;
-};
-
-struct tScriptMarker {
-    tScriptMarkerPos pos;
-    s32 id;
-    u32 unk14;
-    u16 gen;
-    u8 active;
-    u8 pad1B;
-    u8 type;
-    u8 pad1D[3];
-};
 
 s32 FUN_002562a8(u32 idx) {
     if (((tScriptMarker*)D_0050CE10)[idx].gen < 0xFFFE) {
@@ -1427,12 +1469,6 @@ void FUN_00256588(f32 x, f32 y, f32 z, f32 radius, s32 oldModel, s32 newModel) {
 #else
 INCLUDE_ASM("asm/nonmatchings/thescripts", FUN_00256588);
 #endif
-
-struct tBuildingSwap {
-    u32 building;
-    s32 newModel;
-    s32 oldModel;
-};
 
 #ifdef NON_MATCHING
 
