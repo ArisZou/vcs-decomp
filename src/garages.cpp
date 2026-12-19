@@ -2,6 +2,8 @@
 #include "CVector.h"
 #include "CEntity.h"
 #include "CPool.h"
+#include "CPed.h"
+#include "CAutomobile.h"
 
 struct CStoredCar {
     s32 m_nModelIndex;       // 0x00
@@ -23,6 +25,8 @@ struct CStoredCar {
     u8 m_nVariationB;        // 0x2E
     u8 pad2F;                // 0x2F
 };
+
+struct CSector;
 
 struct CGarage {
     CEntity* m_pDoor1;       // 0x00
@@ -83,6 +87,53 @@ struct CGarage {
     u8 padC5[0x03];          // 0xC5
     s32 field_C8;            // 0xC8
     u8 padCC[0x04];          // 0xCC
+};
+
+enum eGarageState {
+    GS_FULLYCLOSED,
+    GS_OPENED,
+    GS_CLOSING,
+    GS_OPENING,
+    GS_OPENEDCONTAINSCAR,
+    GS_CLOSEDCONTAINSCAR,
+    GS_AFTERDROPOFF,
+    GS_WAITINGFORCAR
+};
+
+enum eGarageType {
+    GARAGE_NONE,
+    GARAGE_MISSION,
+    GARAGE_BOMBSHOP1,
+    GARAGE_BOMBSHOP2,
+    GARAGE_BOMBSHOP3,
+    GARAGE_RESPRAY,
+    GARAGE_COLLECTORSITEMS,
+    GARAGE_COLLECTSPECIFICCARS,
+    GARAGE_COLLECTCARS_1,
+    GARAGE_COLLECTCARS_2,
+    GARAGE_COLLECTCARS_3,
+    GARAGE_FORCARTOCOMEOUTOF,
+    GARAGE_CRATE_GARAGE,
+    GARAGE_CRUSHER,
+    GARAGE_MISSION_KEEPCAR,
+    GARAGE_FOR_SCRIPT_TO_OPEN,
+    GARAGE_HIDEOUT_ONE,
+    GARAGE_HIDEOUT_TWO,
+    GARAGE_HIDEOUT_THREE,
+    GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE,
+    GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR,
+    GARAGE_MISSION_KEEPCAR_REMAINCLOSED,
+    GARAGE_COLLECTCARS_4,
+    GARAGE_FOR_SCRIPT_TO_OPEN_FOR_CAR,
+    GARAGE_HIDEOUT_FOUR,
+    GARAGE_HIDEOUT_FIVE,
+    GARAGE_HIDEOUT_SIX,
+    GARAGE_HIDEOUT_SEVEN,
+    GARAGE_HIDEOUT_EIGHT,
+    GARAGE_HIDEOUT_NINE,
+    GARAGE_HIDEOUT_TEN,
+    GARAGE_HIDEOUT_ELEVEN,
+    GARAGE_HIDEOUT_TWELVE
 };
 
 extern "C" {
@@ -170,6 +221,8 @@ extern "C" {
     void FUN_0024a150(CVector* out);
     void* FUN_0024a2d0(void);
     void* FUN_0024a430(void);
+    CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
     void FUN_0024a8c0(void* playerInfo, void* veh);
     void* FUN_0024ebc8(void* mem, s32 mi, s32 createdBy);
     s32 FUN_00255da8(void);
@@ -216,7 +269,7 @@ extern "C" {
     f32 FUN_0044aa28(f32 a, f32 b);
     void FUN_00470cf8(void);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
-    void* FUN_00472698(s32 x, s32 y);
+    CSector* FUN_00472698(s32 x, s32 y);
     u8 FUN_00472e20(CPool* pool, void* ent);
     s32 FUN_00478928(CPool* pool, void* ent);
     s32 FUN_004789c0(CPool* pool);
@@ -224,7 +277,7 @@ extern "C" {
     u8 FUN_0047fab0(CPool* pool, void* ent);
 
     CGarage* FUN_0041e658(CGarage* garage);
-    void FUN_0041e738(CGarage* garage);
+    void CGarage_Update(CGarage* garage) __asm__("FUN_0041e738");
     void FUN_0041ea90(CGarage* garage);
     void FUN_0041fc10(CGarage* garage);
     void FUN_00420468(CGarage* garage);
@@ -389,94 +442,88 @@ CGarage* FUN_0041e658(CGarage* garage) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0041e738(CGarage* garage) {
-    s32 resprayFlag;
-    if (garage->m_eGarageType == 11 || garage->m_eGarageState == 6) {
-        resprayFlag = garage->m_nTargetModelIndex;
-    } else if (garage->m_eGarageState == 7) {
-        resprayFlag = garage->m_nTargetModelIndex;
-    } else if (FUN_0024a430() != NULL && garage->m_bDeactivated == 0) {
-        void* player = FUN_0024a430();
-        if (FUN_00422b18(0.25f, garage, player)) {
-            D_004CD40C = 1;
-            D_006F4CCC = garage;
-        }
-        u8* veh = (u8*)FUN_0024a2d0();
-        if (veh != NULL) {
-            s32 outside = FUN_00422d48(0.0f, garage, veh);
-            if (!outside) {
-                D_006F4CD0 = garage;
+void CGarage_Update(CGarage* garage) {
+    if (garage->m_eGarageType != GARAGE_FORCARTOCOMEOUTOF &&
+        garage->m_eGarageState != GS_AFTERDROPOFF &&
+        garage->m_eGarageState != GS_WAITINGFORCAR) {
+        if (FindPlayerPed() != NULL && garage->m_bDeactivated == 0) {
+            if (FUN_00422b18(0.25f, garage, FindPlayerPed())) {
+                D_004CD40C = 1;
+                D_006F4CCC = garage;
             }
-            if (*(s16*)(veh + 0x56) == 0xF4) {
-                f32 x = *(f32*)(veh + 0x30);
-                f32 y = *(f32*)(veh + 0x34);
-                if (x > garage->m_fInfX - 0.5f && x < garage->m_fSupX + 0.5f &&
-                    y > garage->m_fInfY - 0.5f && y < garage->m_fSupY + 0.5f) {
-                    D_004CD40C = 1;
-                    D_006F4CCC = garage;
+
+            CVehicle* vehicle = FindPlayerVehicle();
+            if (vehicle != NULL) {
+                if (!FUN_00422d48(0.0f, garage, vehicle)) {
+                    D_006F4CD0 = garage;
+                }
+                if (vehicle->m_nModelIndex == 0xF4) {
+                    const CVectorPad& pos = vehicle->GetPosition();
+                    if (pos.x > garage->m_fInfX - 0.5f && pos.x < garage->m_fSupX + 0.5f &&
+                        pos.y > garage->m_fInfY - 0.5f && pos.y < garage->m_fSupY + 0.5f) {
+                        D_004CD40C = 1;
+                        D_006F4CCC = garage;
+                    }
                 }
             }
         }
-        resprayFlag = garage->m_nTargetModelIndex;
-    } else {
-        resprayFlag = garage->m_nTargetModelIndex;
     }
 
-    if (resprayFlag != 0 && garage->m_eGarageState == 0) {
+    if (garage->m_nTargetModelIndex != 0 && garage->m_eGarageState == GS_FULLYCLOSED) {
         return;
     }
 
-    if (garage->m_bDeactivated != 0) {
-        if (garage->m_eGarageState == 3) {
-            u8* player = (u8*)FUN_0024a430();
-            u8* playerVeh = *(u8**)(player + 0x514);
-            if (garage->m_pDoor1 != NULL && playerVeh == (u8*)garage->m_pDoor1) {
-                *(u64*)(playerVeh + 0x48) &= ~0x200ULL;
+    if (garage->m_bRotatedDoor != 0) {
+        if (garage->m_eGarageState == GS_OPENING) {
+            if (garage->m_pDoor1 != NULL &&
+                FindPlayerPed()->m_pCurrentPhysSurface == garage->m_pDoor1) {
+                garage->m_pDoor1->m_bFlag9 = 0;
             }
-            if (garage->m_pDoor2 != NULL && playerVeh == (u8*)garage->m_pDoor2) {
-                *(u64*)(playerVeh + 0x48) &= ~0x200ULL;
+            if (garage->m_pDoor2 != NULL &&
+                FindPlayerPed()->m_pCurrentPhysSurface == garage->m_pDoor2) {
+                garage->m_pDoor2->m_bFlag9 = 0;
             }
-        } else if (garage->m_eGarageState == 1) {
+        } else if (garage->m_eGarageState == GS_OPENED) {
             if (garage->m_pDoor1 != NULL) {
-                *(u64*)((u8*)garage->m_pDoor1 + 0x48) |= 0x200ULL;
+                garage->m_pDoor1->m_bFlag9 = 1;
             }
             if (garage->m_pDoor2 != NULL) {
-                *(u64*)((u8*)garage->m_pDoor2 + 0x48) |= 0x200ULL;
+                garage->m_pDoor2->m_bFlag9 = 1;
             }
         }
     }
 
     switch (garage->m_eGarageType) {
-    case 1: FUN_00420468(garage); break;
-    case 2:
-    case 3:
-    case 4: FUN_0041fc10(garage); break;
-    case 5: FUN_0041ea90(garage); break;
-    case 6:
-    case 7:
-    case 8:
-    case 20: FUN_00420860(garage); break;
-    case 9: FUN_00420de8(garage); break;
-    case 10: FUN_00420f78(garage); break;
-    case 11: FUN_00421320(garage); break;
-    case 12:
-    case 19: FUN_004219a0(garage); break;
-    case 13: FUN_00421d98(garage); break;
-    case 14:
-    case 15:
-    case 16:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30: FUN_00421fc0(garage); break;
-    case 17: FUN_00421e60(garage); break;
-    case 18: FUN_00422478(garage); break;
-    case 21: FUN_00422758(garage); break;
+    case GARAGE_MISSION: FUN_00420468(garage); break;
+    case GARAGE_BOMBSHOP1:
+    case GARAGE_BOMBSHOP2:
+    case GARAGE_BOMBSHOP3: FUN_0041fc10(garage); break;
+    case GARAGE_RESPRAY: FUN_0041ea90(garage); break;
+    case GARAGE_COLLECTORSITEMS:
+    case GARAGE_COLLECTSPECIFICCARS:
+    case GARAGE_COLLECTCARS_1:
+    case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR: FUN_00420860(garage); break;
+    case GARAGE_COLLECTCARS_2: FUN_00420de8(garage); break;
+    case GARAGE_COLLECTCARS_3: FUN_00420f78(garage); break;
+    case GARAGE_FORCARTOCOMEOUTOF: FUN_00421320(garage); break;
+    case GARAGE_CRATE_GARAGE:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE: FUN_004219a0(garage); break;
+    case GARAGE_CRUSHER: FUN_00421d98(garage); break;
+    case GARAGE_MISSION_KEEPCAR:
+    case GARAGE_FOR_SCRIPT_TO_OPEN:
+    case GARAGE_HIDEOUT_ONE:
+    case GARAGE_COLLECTCARS_4:
+    case GARAGE_FOR_SCRIPT_TO_OPEN_FOR_CAR:
+    case GARAGE_HIDEOUT_FOUR:
+    case GARAGE_HIDEOUT_FIVE:
+    case GARAGE_HIDEOUT_SIX:
+    case GARAGE_HIDEOUT_SEVEN:
+    case GARAGE_HIDEOUT_EIGHT:
+    case GARAGE_HIDEOUT_NINE:
+    case GARAGE_HIDEOUT_TEN: FUN_00421fc0(garage); break;
+    case GARAGE_HIDEOUT_TWO: FUN_00421e60(garage); break;
+    case GARAGE_HIDEOUT_THREE: FUN_00422478(garage); break;
+    case GARAGE_MISSION_KEEPCAR_REMAINCLOSED: FUN_00422758(garage); break;
     }
 }
 
