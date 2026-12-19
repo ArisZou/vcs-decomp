@@ -263,7 +263,7 @@ public:
     u8 m_pad230[0x02];              // 0x230..0x231
     u8 m_nUnk232;                   // 0x232
     u8 m_nGettingInDoorFlags;       // 0x233
-    u8 m_pad234;                    // 0x234
+    u8 m_nDoorOpenFlags;            // 0x234
     union {
         u8 m_nDoorLock;             // 0x235
         u8 m_nMaxPassengers;        // 0x235

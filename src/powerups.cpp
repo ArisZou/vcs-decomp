@@ -7,6 +7,7 @@
 #include "CPad.h"
 #include "FrontendMenu.h"
 #include "FrontendXtra.h"
+#include "CRunningScript.h"
 
 // Power-up script entry holding two 16-byte SGI STL strings.
 struct PowerUpDualString {
@@ -14,6 +15,18 @@ struct PowerUpDualString {
     FXString m_str0;    // 0x04..0x13
     FXString m_str1;    // 0x14..0x23
     void** m_vtable;    // 0x24
+};
+
+// Projectile-pool record layout (matches CProjectileInfo in projectile.cpp).
+struct CProjectileInfo {
+    s32 m_eWeaponType;     // 0x00
+    CEntity* m_pSource;    // 0x04
+    u32 m_nExplosionTime;  // 0x08
+    u32 m_bInUse;          // 0x0C
+    CVectorPad m_vecPos;   // 0x10..0x1F
+    u32 m_nUnk20;          // 0x20
+    s32 m_nUnk24;          // 0x24
+    u8 m_nPad28[8];        // 0x28..0x2F
 };
 
 // Pickup-pool record layout (matches CPickup in pickups.cpp).
@@ -88,6 +101,10 @@ extern "C" {
     void FUN_0025b1f8(void*);
     void FUN_00356288(f32, f32, f32, void*);
     void FUN_003562c0(CPhysical*, const CVectorPad*);
+    s32 FUN_00130280(f32, f32, f32);
+    s32 FUN_00346898(CVehicle*, s32);
+    void FUN_00154468(CVehicle*, s32);
+    u8* FUN_0030b280(u8*, s32, s32);
     void FUN_0030c388(u8*, PowerUpCommand*);
     void FUN_0030be60(void*, void*, UnkPowerUpB418*, u8);
     void FUN_0018fa50(CEntity*, s32);
@@ -136,10 +153,30 @@ extern "C" {
     extern u8 D_0050C970[];
     extern u8 D_004CD128;
     extern u8 D_004E4910[];
+    extern CProjectileInfo D_004E3460[32];
+    extern u32 D_004883A8;
     f32 FUN_00312b00(f32, f32, f32, f32);
     f32 func_00312820(void*, s32, f32);
     s32 FUN_003132b0(void);
     s32 FUN_00313318(void);
+}
+
+// Apply the already-computed comparison flag to a script's AND/OR latch.
+static inline void UpdatePowerUpCompareFlag(CRunningScript* script, bool flag) {
+    if (script->m_nAndOrState == 0) {
+        script->m_bCondResult = flag;
+        return;
+    }
+    u16 state = script->m_nAndOrState;
+    script->m_nAndOrState = state - 1;
+    if (state < 9) {
+        script->m_bCondResult = script->m_bCondResult && flag;
+    } else {
+        script->m_bCondResult = script->m_bCondResult ? 1 : (u8)flag;
+        if (script->m_nAndOrState < 21) {
+            script->m_nAndOrState = 0;
+        }
+    }
 }
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00307900);
@@ -179,7 +216,29 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a468);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a520);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030a628(CAnimBlendAssociation* assoc, CPed* ped) {
+    CVehicle* veh = ped->m_pMyVehicle;
+    if (assoc != NULL) {
+        assoc->m_fBlendDelta = -1000.0f;
+    }
+    if (veh != NULL) {
+        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        if (!handling->m_bNoDoors) {
+            s32 animId = veh->m_bLowVehicle ? 0x4C : 0x4B;
+            typedef void (*VehDoorAnimFn)(f32, void*, s32, s32);
+            ((VehDoorAnimFn)((void**)veh->m_vtable)[0x8C / 4])(1.0f, veh, 10, animId);
+        }
+        veh->m_nDoorOpenFlags &= ~1;
+        if (((CAutomobile*)veh)->m_damageManager.GetDoorStatus(2) == 2) {
+            FUN_00154468(veh, 2);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a628);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -208,11 +267,75 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a700);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a7d0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030a9e8(CPed* ped, CVehicle* veh) {
+    s32 group;
+    s32 animId;
+    if (veh->m_vehType == 6 || veh->m_vehType == 8) {
+        animId = FUN_00346898(veh, 1);
+        group = 3;
+    } else if (!veh->m_bLowVehicle && ped->m_nPedType != 6) {
+        animId = 0x40;
+        group = 0;
+    } else {
+        animId = 0x3D;
+        group = 0;
+    }
+    f32* params = (f32*)FUN_0030b280((u8*)D_004883A8, group, animId);
+    CVectorPad pos;
+    pos.x = params[0];
+    pos.y = params[1];
+    pos.z = params[2];
+    pos.pad = params[3];
+    pos.z = 0.0f;
+    typedef s32 (*RoomForPedFn)(CVehicle*, s32, CVectorPad*);
+    RoomForPedFn fn = (RoomForPedFn)((void**)veh->m_vtable)[0xB4 / 4];
+    return fn(veh, 10, &pos) != 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a9e8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030aac8);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030ad28(CPed* ped) {
+    CVehicle* veh = ped->m_pMyVehicle;
+    tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+    s32 anim1;
+    s32 anim2;
+    if ((handling->m_nModelFlags & 0x1000000) == 0) {
+        if (!veh->m_bLowVehicle) {
+            anim1 = 0x69;
+            anim2 = 0x6A;
+            goto find_anims;
+        }
+        anim1 = 0x6B;
+        anim2 = 0x6C;
+    } else {
+        anim1 = 0xC9;
+        anim2 = 0xCA;
+    }
+find_anims:
+    CAnimBlendAssociation* assoc =
+        (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, anim1);
+    if (assoc != NULL) {
+        assoc->m_fBlendDelta = -1000.0f;
+    }
+    assoc = (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, anim2);
+    if (assoc != NULL) {
+        assoc->m_fBlendDelta = -1000.0f;
+    }
+    assoc = (CAnimBlendAssociation*)FUN_002159a8(ped, ped->m_pRwObject, 0xCB);
+    if (assoc != NULL) {
+        assoc->m_fBlendDelta = -1000.0f;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ad28);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -708,7 +831,19 @@ extern "C" s32 FUN_0030ce00(u8* p) {
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ce50);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030cf40(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    s32 id = D_0050DEF8[0];
+    u32 inUse = D_004E3460[id].m_bInUse;
+    bool flag = script->m_bNotFlag == 0 ? (inUse != 0) : (inUse != 1);
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030cf40);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -825,7 +960,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f4b0);
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f520);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030f848(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    bool flag = (obj->m_nFlags & 0x2080000ULL) != 0x80000ULL;
+    if (script->m_bNotFlag != 0) {
+        flag = !flag;
+    }
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f848);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -894,7 +1043,22 @@ extern "C" s32 FUN_0030faf0(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030faf0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030fba0(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
+    CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+    s32 handle = D_0050DEF8[0];
+    bool flag = obj != NULL && (u32)((handle >> 8) - 1) < 0x1DAu;
+    if (script->m_bNotFlag != 0) {
+        flag = !flag;
+    }
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fba0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030fc80);
 
@@ -998,7 +1162,23 @@ extern "C" s32 FUN_00310460(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310460);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003104c8(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)script + 0x10, 3, D_0050DEF8);
+    bool flag = FUN_00130280(
+        *(f32*)&D_0050DEF8[0],
+        *(f32*)&D_0050DEF8[1],
+        *(f32*)&D_0050DEF8[2]) != 0;
+    if (script->m_bNotFlag != 0) {
+        flag = !flag;
+    }
+    UpdatePowerUpCompareFlag(script, flag);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003104c8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003105a0);
 
@@ -1439,7 +1619,23 @@ extern "C" u64 FUN_003155b8(void) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_003155c0(CEntity* entity) {
+    f32 angle = CVectorAtan2(entity->m_matrix.up.y, entity->m_matrix.up.x);
+    if (angle < 0.0f) {
+        angle += 6.2831855f;
+    }
+    angle *= 57.295776f;
+    if ((angle > 60.0f && angle < 150.0f) ||
+        (angle > 210.0f && angle < 330.0f)) {
+        return 1;
+    }
+    return 2;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003155c0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00315690);
 
