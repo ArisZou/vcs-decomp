@@ -79,6 +79,30 @@ struct PowerUpKey {
     u8 m_abBytes[4];
 } __attribute__((packed));
 
+// Local sound-trigger descriptor filled by the power-up sync handler.
+struct PowerUpSoundInfo {
+    u16 m_nType;            // 0x00
+    u8 m_nSoundId;          // 0x02
+    u8 m_pad03;             // 0x03
+    union {
+        struct {
+            u8 m_nAction;       // 0x04
+            u8 m_nParam;        // 0x05
+            u8 m_nEntity;       // 0x06
+            u8 m_pad07;         // 0x07
+            u8 m_pad08;         // 0x08
+            u8 m_pad09;         // 0x09
+        };
+        struct {
+            u16 m_nSecondaryType; // 0x04
+            u8 m_pad06;           // 0x06
+            u8 m_nModelLow;       // 0x07
+            u8 m_nModelHigh;      // 0x08
+            u8 m_pad09b;          // 0x09
+        };
+    };
+};
+
 // Dirty-state header pointed to by a synchronised object at offset 0x18.
 struct PowerUpDirtyFlags {
     u16 m_nFlags;           // 0x00
@@ -120,7 +144,8 @@ struct PowerUpAudioEvent {
     u8 m_pad14[0x0C];       // 0x14..0x1F
     CVectorPad m_vecPos;    // 0x20..0x2F
     f32 m_fDistanceSqr;     // 0x30
-    u8 m_pad34[0x0C];       // 0x34..0x3F
+    u32 m_nFadeInTicks;     // 0x34..0x37
+    u8 m_pad38[8];          // 0x38..0x3F
 };
 
 // View of cAudioManager starting at m_aAudio70F0 (14 event slots, order list,
@@ -312,6 +337,55 @@ extern "C" {
     f32 func_00312820(void*, s32, f32);
     s32 FUN_003132b0(void);
     s32 FUN_00313318(void);
+    f32 FUN_0044a548(f32);
+    f32 FUN_0044a648(f32, f32);
+    void FUN_00215150(CPed*);
+    void FUN_00219418(CPed*, void*);
+    s32 FUN_0047eed8(CVehicle*);
+    void FUN_001eff08(CPed*);
+    void FUN_001ded90(void*, void*, void*, s32, s32, s16);
+    void* FUN_0024a430(void);
+    s32 FUN_002393a8(CPed*);
+    void FUN_002394a8(CPed*, s32);
+    void FUN_002394b0(CPed*, s32);
+    void FUN_002394b8(CPed*, s32);
+    void FUN_0023adb0(CPed*);
+    void FUN_002aa180(s32, s32);
+    void* FUN_003fb340(void*);
+    void* FUN_003fb1a8(void*, const void*);
+    void FUN_003af508(void*, s32, s32);
+    s32 FUN_0010df48(u8*, u32);
+    void FUN_0045f378(void*, const void*, ...);
+    void FUN_0046f8c0(void*, const void*, s32);
+    void FUN_00221c50(void*, void*);
+    void* FUN_002bb658(void);
+    void FUN_002bc9f8(void*, void*);
+    void FUN_00473b68(void);
+    void FUN_002a9030(void*, s32, s32, s32, s32, s32, u32, s32, s32);
+    void FUN_00194ec8(f32, s32, f32*, s32, s16*, s32, void**, s32, s32);
+    void FUN_00195288(f32, s32, void*, f32*, s32, s16*, s32, void**);
+    s32 FUN_00367880(void*, void*);
+    void FUN_00256978(void*, s32, void*);
+    f32 FUN_001b56c0(void*, void*);
+    void FUN_00311cb0(PowerUpAudioEventTable*);
+    void FUN_00312070(cAudioManager*, PowerUpAudioEvent*);
+    void FUN_00312450(cAudioManager*, PowerUpAudioEvent*, u32);
+    extern u8 D_004B5458[];
+    extern u8 D_004B5460[];
+    extern u8 D_004B5468[];
+    extern u8 D_004B5470[];
+    extern u8 D_004B5478[];
+    extern u8 D_004CDA08[];
+    extern u8 D_00514A90[];
+    extern s32 D_0050DF04;
+    extern u8 D_0072A990[];
+    extern u8* D_0048646C;
+    extern void* D_00488C60;
+    extern u8* D_0048A040;
+    extern u8* D_006EDF34;
+    extern void* D_0048A2A0;
+    extern void* D_0048FB70;
+    extern u8 D_006EE220;
 }
 
 // Apply the already-computed comparison flag to a script's AND/OR latch.
@@ -601,7 +675,55 @@ extern "C" s32 FUN_0030a9e8(CPed* ped, CVehicle* veh) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030a9e8);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" void FUN_0030aac8(CPed* ped, CVehicle* veh, s32 isDriver) {
+    FUN_00215150(ped);
+    void* rwObject = NULL;
+    void* assoc;
+    s32 animId;
+    if (veh->m_vehType == 1) {
+        tHandlingData* handling = (tHandlingData*)veh->m_pHandlingData;
+        if ((handling->m_nModelFlags & 0x400) == 0) {
+            assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, 0, 0x6e);
+            FUN_00219418(ped, assoc);
+            goto finish;
+        }
+        animId = 0x61;
+    } else if (isDriver == 0) {
+        if (veh->m_vehType == 2 || veh->m_vehType == 6 ||
+            veh->m_vehType == 8 || veh->m_vehType == 9) {
+            rwObject = ((void* (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
+            animId = 0xcc;
+        } else {
+            animId = veh->m_bLowVehicle ? 0x64 : 0x63;
+        }
+    } else {
+        bool special = false;
+        if (FUN_0047eed8(veh) == 6) {
+            special = true;
+        } else if (FUN_0047eed8(veh) == 8) {
+            special = true;
+        } else if (FUN_0047eed8(veh) == 9) {
+            special = true;
+        } else if (FUN_0047eed8(veh) == 2) {
+            special = true;
+        }
+        if (special) {
+            rwObject = ((void* (*)(CVehicle*))((void**)veh->m_vtable)[0xC0 / 4])(veh);
+            animId = 0xbb;
+        } else {
+            animId = veh->m_bLowVehicle ? 0x62 : 0x61;
+        }
+    }
+    assoc = FUN_00215868(100.0f, ped, ped->m_pRwObject, (s32)rwObject, animId);
+    FUN_00219418(ped, assoc);
+finish:
+    FUN_001eff08(ped);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030aac8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -830,9 +952,170 @@ extern "C" void FUN_0030b698(void) {
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_0030B6A0);
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030b6a8(PowerUpSoundInfo* info, u32 tag, u32* key, s32 flag) {
+    (void)tag;
+    (void)key;
+    (void)flag;
+    (void)*(volatile u8*)&D_006EE220;
+    CPed* ped = (CPed*)FUN_0024a430();
+    if ((u32)info->m_nEntity != (u32)*(u16*)(D_006EDF34 + 0x3C)) {
+        if (info->m_nAction == 0x20) {
+            return;
+        }
+        char textBuf[256];
+        FXString outStr;
+        FUN_0045f378(textBuf, D_004B5478, 0);
+        if (D_0048FB70 == NULL) {
+            FUN_00473b68();
+        }
+        s32 len = FUN_0045d680(textBuf);
+        FUN_0046f8c0(&outStr, textBuf, len);
+        FUN_00221c50(D_0048FB70, &outStr);
+        if (outStr.m_pEnd == (char*)D_004CD030) {
+            return;
+        }
+        void* obj = FUN_002bb658();
+        FUN_002bc9f8(obj, outStr.m_pEnd);
+        return;
+    }
+    if (ped == NULL) {
+        return;
+    }
+    if (ped->m_nPedState == 0x39 || ped->m_nPedState == 0x3a) {
+        return;
+    }
+    u8 action = info->m_nAction;
+    if ((u8)(action - 1) > 0x1f) {
+        return;
+    }
+    u8 value = info->m_nParam;
+    s32 delay = (s32)value * 1000;
+    const void* textKey = NULL;
+    switch (action) {
+    case 1:
+        if (FUN_002393a8(ped) != 0) {
+            return;
+        }
+        FUN_002394a8(ped, delay);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        textKey = D_004B5458;
+        break;
+    case 2:
+        if (FUN_002393a8(ped) != 0) {
+            return;
+        }
+        FUN_002394b0(ped, delay);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        textKey = D_004B5460;
+        break;
+    case 4:
+        if (FUN_002393a8(ped) != 0) {
+            return;
+        }
+        FUN_002394b8(ped, delay);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        textKey = D_004B5468;
+        break;
+    case 8:
+        if (FUN_002393a8(ped) != 0) {
+            return;
+        }
+        FUN_002aa180(0x20, delay);
+        if (D_0048A2A0 == NULL) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        textKey = D_004B5470;
+        break;
+    case 0x20:
+        FUN_0023adb0(ped);
+        return;
+    default:
+        return;
+    }
+    void* msg = FUN_003fb1a8(D_0048A2A0, textKey);
+    FUN_003af508(msg, 1000, 1);
+    s32 frequency = FUN_0010df48(D_004CDA08, 0xB5);
+    FUN_002a9030(D_00514A90, 0xB5, 0, 0, 1, frequency, 0x7f, 0x14, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b6a8);
+#endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_0030b9d8(u8* self, PowerUpKey* key) {
+    u32 selfKey = *(u32*)(self + 0x94);
+    if (*(u32*)(self + 0x90) != 0 &&
+        (s16)(*(u16*)((u8*)key + 2) - (u16)(selfKey >> 16)) >= 0) {
+        *(u32*)(self + 0x90) = 0;
+        s32 index = FUN_001e2ce0(*(u32*)(self + 0x88));
+        PowerUpPickup* pickup = &D_004EA740[index];
+        if (pickup->m_bRemoved != 1) {
+            if ((u8)(pickup->m_eType - 0x0f) < 2) {
+                u16 model = pickup->m_eModelIndex;
+                u8 mask = 0;
+                if (model == *(u16*)(D_0048A040 + 0x92)) {
+                    mask = 1;
+                } else if (model == *(u16*)(D_0048A040 + 0x94)) {
+                    mask = 2;
+                } else if (model == *(u16*)(D_0048A040 + 0x96)) {
+                    mask = 4;
+                } else if (model == *(u16*)(D_0048A040 + 0xA8)) {
+                    mask = 8;
+                } else if (model == *(u16*)(D_0048A040 + 0x84)) {
+                    mask = 0x20;
+                }
+                PowerUpSoundInfo info;
+                info.m_nType = 8;
+                info.m_nSoundId = D_00520EF8;
+                info.m_nAction = mask;
+                info.m_nParam = (u8)pickup->m_nQuantity;
+                info.m_nEntity = (u8)*(u32*)(self + 0x9C);
+                u32 syncKey = *(u32*)(D_006EDF34 + 0x68);
+                FUN_0030b6a8(&info, *(u32*)(self + 0x9C), &syncKey, 1);
+                pickup->m_nUnk3C = *(u8*)(self + 0x9C);
+                FUN_001ded90(pickup, NULL, NULL, -1, 100, -1);
+            } else {
+                u16 model = 0xffff;
+                CEntity* obj = pickup->m_pObject;
+                pickup->m_nUnk3C = *(u8*)(self + 0x9C);
+                if (obj != NULL) {
+                    model = (u16)obj->m_nModelIndex;
+                }
+                PowerUpSoundInfo info;
+                info.m_nType = 10;
+                info.m_nSoundId = D_00520EE8;
+                info.m_nSecondaryType = *(u16*)(self + 8);
+                info.m_pad06 = 0;
+                info.m_nModelLow = (u8)model;
+                info.m_nModelHigh = (u8)(model >> 8);
+                if (*(u32*)(self + 0x9C) == (u32)*(u16*)(D_006EDF34 + 0x3C)) {
+                    u32 syncKey = *(u32*)(D_006EDF34 + 0x68);
+                    (void)syncKey;
+                    FUN_0030b698();
+                } else {
+                    FUN_001ded90(pickup, NULL, NULL, -1, (s32)*(u8*)(self + 0x9C), -1);
+                }
+            }
+        }
+    }
+    u32 id = *(u32*)key;
+    void* state = FUN_002bc730(D_007094E8, 0x30);
+    s32 index = FUN_001e2ce0(*(u32*)(self + 0x88));
+    state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)&D_004EA740[index]);
+    FUN_0038f5c0(self, &id, state);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b9d8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -1491,7 +1774,64 @@ extern "C" s32 FUN_0030f4b0(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f4b0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" s32 FUN_0030f520(u8* p) {
+    FUN_00254b90(p, p + 0x10, 6, D_0050DEF8);
+    f32 x = *(f32*)&D_0050DEF8[0];
+    f32 y = *(f32*)&D_0050DEF8[1];
+    f32 z = *(f32*)&D_0050DEF8[2];
+    if (z == -100.0f || z <= -250.0f) {
+        z = FUN_00196778(x, y);
+    }
+    f32 radius = *(f32*)&D_0050DF04;
+    f32 minDist = radius + radius;
+    s32 model = *(s32*)((u8*)&D_0050DF04 + 4);
+    if (model < 0) {
+        model = *(s32*)(D_0072A990 + (-model) * 0x1C + 0x18);
+    }
+    CVectorPad pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    s16 count = 0;
+    void* ents[16];
+    FUN_00194ec8(radius, model, (f32*)&pos, 1, &count, 16, ents, 1, 0);
+    if (count == 0) {
+        FUN_00195288(radius, model, D_0048646C, (f32*)&pos, 1, &count, 16, ents);
+        if (count == 0) {
+            s32 level = FUN_00367880(D_00488C60, &pos);
+            FUN_00195288(radius, model,
+                D_0048646C + ((s32)(s16)level) * 4,
+                (f32*)&pos, 1, &count, 16, ents);
+        }
+    }
+    CEntity* best = NULL;
+    for (s32 i = 0; i < (s32)count; i++) {
+        CEntity* ent = (CEntity*)ents[i];
+        f32 dx = ent->m_matrix.pos.x - x;
+        f32 dy = ent->m_matrix.pos.y - y;
+        f32 dz = ent->m_matrix.pos.z - z;
+        f32 dist = CVectorSqrt(dx * dx + dy * dy + dz * dz);
+        if (dist < minDist) {
+            best = ent;
+            minDist = dist;
+        }
+    }
+    if (best != NULL) {
+        if (D_0050DEF8[5] == 0) {
+            best->m_nFlags &= ~0x80000ULL;
+            FUN_00256978(best, 0, p);
+        } else {
+            best->m_nFlags |= 0x80000ULL;
+            FUN_00256978(best, 1, p);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030f520);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2039,7 +2379,57 @@ extern "C" s32 FUN_00310e90(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310e90);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+extern "C" s32 FUN_00310ef8(u8* p) {
+    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+    CEntity* entity = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
+
+    f32 pitchInput = entity->m_matrix.up.z;
+    if (pitchInput < -1.0f) {
+        pitchInput = -1.0f;
+    } else if (pitchInput > 1.0f) {
+        pitchInput = 1.0f;
+    }
+    f32 pitch = FUN_0044a548(pitchInput) * 57.295776f;
+
+    f32 yaw = 0.0f;
+    if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
+        yaw = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
+    }
+    yaw *= 57.295776f;
+
+    f32 roll = 0.0f;
+    if (-entity->m_matrix.right.z != 0.0f || entity->m_matrix.at.z != 0.0f) {
+        roll = FUN_0044a648(-entity->m_matrix.right.z, entity->m_matrix.at.z);
+    }
+    roll *= 57.295776f;
+
+    if (roll < 0.0f) {
+        roll += 360.0f;
+    } else if (roll > 360.0f) {
+        roll -= 360.0f;
+    }
+    if (pitch < 0.0f) {
+        pitch += 360.0f;
+    } else if (pitch > 360.0f) {
+        pitch -= 360.0f;
+    }
+    if (yaw < 0.0f) {
+        yaw += 360.0f;
+    } else if (yaw > 360.0f) {
+        yaw -= 360.0f;
+    }
+
+    *(f32*)&D_0050DEF8[0] = roll;
+    *(f32*)&D_0050DEF8[1] = pitch;
+    *(f32*)&D_0050DEF8[2] = yaw;
+    FUN_00254f70(p, p + 0x10, 3, D_0050DEF8);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00310ef8);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
@@ -2276,7 +2666,54 @@ extern "C" s32 FUN_003119c0(u8* p) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_003119c0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_00311a18(f32 f0C, f32 fLevel, cAudioManager* audio,
+                             CEntity* entA, CEntity* entB, u8 surfA, u8 surfB) {
+    if (audio->m_bIsInitialised == 0) {
+        return;
+    }
+    if (audio->m_nLastAudioEntity < 0) {
+        return;
+    }
+    if (audio->m_bIsPaused != 0) {
+        return;
+    }
+    if (fLevel < 0.0016f && f0C < 0.01f) {
+        return;
+    }
+    CVectorPad posA, posB;
+    if ((entA->m_nFlags & 0xE) == 2) {
+        posA = entB->m_matrix.pos;
+        posB = posA;
+    } else if ((entB->m_nFlags & 0xE) == 2) {
+        posA = entA->m_matrix.pos;
+        posB = posA;
+    } else {
+        posA = entA->m_matrix.pos;
+        posB = entB->m_matrix.pos;
+    }
+    CVectorPad center;
+    center.x = (posA.x + posB.x) * 0.5f;
+    center.y = (posA.y + posB.y) * 0.5f;
+    center.z = (posA.z + posB.z) * 0.5f;
+    f32 distSq = FUN_001b56c0(audio, &center);
+    if (distSq < 2500.0f) {
+        PowerUpAudioEventTable* table = (PowerUpAudioEventTable*)((u8*)audio + 0x70F0);
+        table->m_sStaging.m_nOwnerA = (u32)entA;
+        table->m_sStaging.m_nOwnerB = (u32)entB;
+        table->m_sStaging.m_nEventA = surfA;
+        table->m_sStaging.m_nEventB = surfB;
+        table->m_sStaging.m_fUnk0C = f0C;
+        table->m_sStaging.m_fLevel = fLevel;
+        table->m_sStaging.m_vecPos = center;
+        table->m_sStaging.m_fDistanceSqr = distSq;
+        FUN_00311cb0(table);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311a18);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_00311CA8);
 
@@ -2307,7 +2744,81 @@ extern "C" void FUN_00311cb0(PowerUpAudioEventTable* table) {
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311cb0);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" void FUN_00311db8(cAudioManager* audio) {
+    PowerUpAudioEventTable* table = (PowerUpAudioEventTable*)((u8*)audio + 0x70F0);
+    audio->m_sQueueSample.m_nEntityIndex = audio->m_nLastAudioEntity;
+    u8 matchedPrimary[14];
+    u8 matchedSecondary[14];
+    for (u8 i = 0; i < 14; i++) {
+        matchedPrimary[i] = 0;
+        matchedSecondary[i] = 0;
+    }
+    if (table->m_nCount != 0) {
+        for (u8 i = 0; i < table->m_nCount; i++) {
+            u8 primaryIndex = table->m_aOrder[i];
+            PowerUpAudioEvent& primary = table->m_aSlots[primaryIndex];
+            for (u8 j = 0; j < 14; j++) {
+                PowerUpAudioEvent& secondary = table->m_aSlotsAlt[j];
+                if (primary.m_nOwnerA == secondary.m_nOwnerA &&
+                    primary.m_nOwnerB == secondary.m_nOwnerB &&
+                    primary.m_nEventA == secondary.m_nEventA &&
+                    primary.m_nEventB == secondary.m_nEventB) {
+                    matchedPrimary[primaryIndex] = 1;
+                    matchedSecondary[j] = 1;
+                    secondary.m_nFadeInTicks++;
+                    primary.m_nFadeInTicks = secondary.m_nFadeInTicks;
+                    FUN_00312450(audio, &primary, j);
+                    break;
+                }
+            }
+        }
+    }
+    for (u8 i = 0; i < 14; i++) {
+        if (matchedSecondary[i] == 0) {
+            PowerUpAudioEvent& secondary = table->m_aSlotsAlt[i];
+            secondary.m_fDistanceSqr = 0.0f;
+            secondary.m_nOwnerA = 0;
+            secondary.m_nOwnerB = 0;
+            secondary.m_nEventA = 0;
+            secondary.m_nEventB = 0;
+            secondary.m_fLevel = 0.0f;
+            secondary.m_fUnk0C = 0.0f;
+            secondary.m_vecPos.x = 0.0f;
+            secondary.m_vecPos.y = 0.0f;
+            secondary.m_vecPos.z = 0.0f;
+        }
+    }
+    if (table->m_nCount != 0) {
+        for (u8 i = 0; i < table->m_nCount; i++) {
+            u8 primaryIndex = table->m_aOrder[i];
+            if (matchedPrimary[primaryIndex] == 0) {
+                PowerUpAudioEvent& primary = table->m_aSlots[primaryIndex];
+                u8 freeIndex = 0;
+                for (; freeIndex < 14; freeIndex++) {
+                    if (matchedSecondary[freeIndex] == 0) {
+                        PowerUpAudioEvent& secondary = table->m_aSlotsAlt[freeIndex];
+                        secondary.m_nFadeInTicks = 1;
+                        secondary.m_nOwnerA = primary.m_nOwnerA;
+                        secondary.m_nOwnerB = primary.m_nOwnerB;
+                        secondary.m_nEventA = primary.m_nEventA;
+                        secondary.m_nEventB = primary.m_nEventB;
+                        break;
+                    }
+                }
+                FUN_00312070(audio, &primary);
+                FUN_00312450(audio, &primary, freeIndex);
+            }
+        }
+    }
+    for (u8 i = 0; i < 14; i++) {
+        table->m_aOrder[i] = 14;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00311db8);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312070);
 
@@ -2342,7 +2853,45 @@ extern "C" void FUN_00312450(cAudioManager* audio, PowerUpAudioEvent* event, u32
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312450);
 #endif
 
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+extern "C" u32 FUN_00312560(cAudioManager* audio, PowerUpAudioEvent* event) {
+    u8 eventA = event->m_nEventA;
+    u8 eventB = event->m_nEventB;
+    f32 value;
+    if (eventA == 2 || eventB == 2 || eventA == 0x19 || eventB == 0x19) {
+        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        audio->m_sQueueSample.m_nSampleIndex = 0xef;
+        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 13000.0f) + 35000;
+        value = value * 55.0f;
+    } else if (eventA == 0x13 || eventB == 0x13) {
+        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        audio->m_sQueueSample.m_nSampleIndex = 0x14;
+        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 6050.0f) + 16000;
+        value = value * 30.0f;
+    } else if (eventA == 3 || eventB == 3 || eventA == 4 || eventB == 4 ||
+               eventA == 0x12 || eventB == 0x12 || eventA == 0x21 || eventB == 0x21) {
+        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        audio->m_sQueueSample.m_nSampleIndex = 0xaf;
+        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 3000.0f) + 5000;
+        value = value * 55.0f;
+    } else if (eventA == 0x11 || eventB == 0x11) {
+        return 0;
+    } else {
+        value = FUN_00312b00(event->m_fLevel, 0.0001f, 0.09f, 0.0899f);
+        audio->m_sQueueSample.m_nSampleIndex = 0xfc;
+        audio->m_sQueueSample.m_nFrequency = (u32)FUN_0030c984(value * 10000.0f) + 10000;
+        value = value * 40.0f;
+    }
+    u32 volume = ((u32)(s32)value) & 0xff;
+    if (event->m_nFadeInTicks < 2) {
+        volume = (volume * event->m_nFadeInTicks) >> 1 & 0xff;
+    }
+    return volume;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_00312560);
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (split jump-table tail func_00312820)

@@ -185,7 +185,9 @@ struct cAudioManager {
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
-    u8 pad70E0[0x10];             // 0x70E0..0x70EF
+    u8 pad70E0[4];                // 0x70E0..0x70E3
+    s32 m_nLastAudioEntity;       // 0x70E4..0x70E7
+    u8 pad70E8[8];                // 0x70E8..0x70EF
     u8 m_aAudio70F0[13][0x40];    // 0x70F0..0x742F
     u8 pad7430[0x40];             // 0x7430..0x746F
     u8 m_aAudio7470[13][0x40];    // 0x7470..0x77AF
