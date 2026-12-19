@@ -40,7 +40,8 @@ public:
             u64 m_bIsInWater : 1;               // 0xE8 bit 40
             u64 m_nPhysicalFlagsPad41_43 : 3;
             u64 bSkipLineCol : 1;               // 0xE8 bit 44
-            u64 m_nPhysicalFlagsPad45_46 : 2;
+            u64 m_nPhysicalFlagsPad45 : 1;
+            u64 m_bIsVehicleBeingShifted : 1;   // 0xE8 bit 46
             u64 m_bJustCheckCollision : 1;      // 0xE8 bit 47
             u64 m_nPhysicalFlagsPad48_57 : 10;
             u64 m_bTouchingWater : 1;           // 0xE8 bit 58 (used by cBuoyancy::ProcessBuoyancy)

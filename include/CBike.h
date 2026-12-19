@@ -198,6 +198,11 @@ public:
     void SetupSuspensionLines(void) __asm__("FUN_00335b28");
     void ProcessBuoyancy(void) __asm__("FUN_00336cb8");
     void ProcessControl(void) __asm__("FUN_00337208");
+    s32 ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) __asm__("FUN_00343fa8");
+    void ProcessControlInputs(u8 pad) __asm__("FUN_00344360");
+    bool SetUpWheelColModel(CColModel* colModel) __asm__("FUN_00344af8");
+    void BurstTyre(u8 tyre, bool applyForces) __asm__("FUN_00344d28");
+    void PlayCarHorn(void) __asm__("FUN_003450d0");
     void Teleport(const CVectorPad& pos) __asm__("FUN_0033d388");
     void ResetSuspension(void) __asm__("FUN_0033d548");
     void AddDamagedVehicleParticles(void) __asm__("FUN_0033d5a0");

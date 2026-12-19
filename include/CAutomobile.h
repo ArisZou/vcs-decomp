@@ -393,7 +393,9 @@ public:
     union {
         u64 m_nFlags2C0;                // 0x2C0
         struct {
-            u8 m_pad2C0[3];             // 0x2C0..0x2C2
+            u8 m_pad2C0;                // 0x2C0
+            u8 m_nCarHornDelay;         // 0x2C1
+            u8 m_pad2C2;                // 0x2C2
             u8 m_nComedyControlState;   // 0x2C3
             u32 m_pad2C4;               // 0x2C4..0x2C7
         };

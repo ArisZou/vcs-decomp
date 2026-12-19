@@ -3278,72 +3278,79 @@ extern "C" void FUN_00343f30(CBike* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00343fa8(CBike* self, CEntity* other, void* arg3) {
-    if (((*(u64*)((u8*)self + 0x48) >> 4) & 0x1F) != 2) {
-        self->m_nFlags268 |= 0x10ULL;
+// Logic-verified against SLUS_215.90
+s32 CCollision_ProcessColModels(CBike* bike, CColModel* bikeColModel, CEntity* ent,
+                                CColModel* entColModel, CColPoint* colPoints,
+                                CColPoint* wheelColPoints, f32* wheelSuspHeights)
+    __asm__("FUN_002b8ed0");
+void CEntity_RegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
+
+s32 CBike::ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) {
+    if (m_nEntityStatus != STATUS_SIMPLE) {
+        m_bVehicleColProcessed = true;
     }
-    if (FUN_003c3f58(self, other) == 0) {
+    if (!GetIsTouching(ent)) {
         return 0;
     }
-    f32 prevSusp[4];
-    prevSusp[0] = self->m_afWheelSuspHeights[0];
-    prevSusp[1] = self->m_afWheelSuspHeights[1];
-    prevSusp[2] = self->m_afWheelSuspHeights[2];
-    prevSusp[3] = self->m_afWheelSuspHeights[3];
-    s32 hits = 0;
-    void* otherCol = *(void**)((u8*)D_00486518[other->m_nModelIndex] + 0x14);
-    void* selfCol = *(void**)((u8*)D_00486518[self->m_nModelIndex] + 0x14);
-    if ((*(u64*)((u8*)self + 0xE8) & 0x500000000000ULL) == 0) {
-        u64 type = *(u64*)((u8*)other + 0x48) & 0xEULL;
-        if (type == 6) {
-            *(u8*)((u8*)selfCol + 0x35) = 0;
-        } else if (self->m_nModelIndex == -0x3B6 && type == 4) {
-            *(u8*)((u8*)selfCol + 0x35) = 0;
+
+    f32 prevRatios[4];
+    for (s32 i = 0; i < 4; i++) {
+        prevRatios[i] = m_afWheelSuspHeights[i];
+    }
+
+    s32 numWheelCollisions = 0;
+    CColModel* selfColModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    CColModel* entColModel = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel();
+    if (!m_bIsVehicleBeingShifted && !bSkipLineCol) {
+        if (ent->IsPed()) {
+            selfColModel->m_nNumLines = 0;
+        } else if (m_nModelIndex == -0x3B6 && ent->IsVehicle()) {
+            selfColModel->m_nNumLines = 0;
         }
     } else {
-        *(u8*)((u8*)selfCol + 0x35) = 0;
+        selfColModel->m_nNumLines = 0;
     }
-    u8* colPts = (u8*)self + 0x440;
-    s32 res = FUN_002b8ed0(self, selfCol, other, otherCol, arg3, colPts, self->m_afWheelSuspHeights);
-    if (*(u8*)((u8*)selfCol + 0x35) == 0) {
-        *(u8*)((u8*)selfCol + 0x35) = 4;
+
+    s32 numCollisions = CCollision_ProcessColModels(
+        this, selfColModel, ent, entColModel, colPoints,
+        m_aWheelColPoints, m_afWheelSuspHeights);
+    if (selfColModel->m_nNumLines == 0) {
+        selfColModel->m_nNumLines = 4;
     } else {
-        s32 i;
-        for (i = 0; i < 4; i++) {
-            if (self->m_afWheelSuspHeights[i] < 1.0f && self->m_afWheelSuspHeights[i] < prevSusp[i]) {
-                hits++;
-                u64 type = *(u64*)((u8*)other + 0x48) & 0xEULL;
-                if (type == 4 || type == 8) {
-                    *(CEntity**)((u8*)self + 0x608 + i * 4) = other;
-                    if (other != NULL) {
-                        FUN_0036d480(other, (u8*)self + 0x608 + i * 4);
+        for (s32 i = 0; i < 4; i++) {
+            if (m_afWheelSuspHeights[i] < 1.0f && m_afWheelSuspHeights[i] < prevRatios[i]) {
+                numWheelCollisions++;
+                if (ent->IsVehicle() || ent->IsObject()) {
+                    m_aGroundPhysical[i] = static_cast<CPhysical*>(ent);
+                    if (ent != NULL) {
+                        CEntity_RegisterReference(ent, reinterpret_cast<CEntity**>(&m_aGroundPhysical[i]));
                     }
-                    f32* cp = (f32*)(colPts + i * 0x40);
-                    self->m_aWheelColPos[i].x = cp[0] - other->m_matrix.pos.x;
-                    self->m_aWheelColPos[i].y = cp[1] - other->m_matrix.pos.y;
-                    self->m_aWheelColPos[i].z = cp[2] - other->m_matrix.pos.z;
+                    m_aWheelColPos[i].x = m_aWheelColPoints[i].m_vecPosition.x - ent->m_matrix.pos.x;
+                    m_aWheelColPos[i].y = m_aWheelColPoints[i].m_vecPosition.y - ent->m_matrix.pos.y;
+                    m_aWheelColPos[i].z = m_aWheelColPoints[i].m_vecPosition.z - ent->m_matrix.pos.z;
                 }
-                *(u8*)((u8*)self + 0x137) = colPts[i * 0x40 + 0x32];
-                if ((*(u64*)((u8*)other + 0x48) & 0xEULL) == 2) {
-                    *(CEntity**)((u8*)self + 0x250) = other;
+                m_nSurfaceTouched = m_aWheelColPoints[i].m_nSurfaceTypeB;
+                if (ent->IsBuilding()) {
+                    m_pCurGroundEntity = ent;
                 }
             }
         }
     }
-    if (res > 0 || hits > 0) {
-        FUN_0034a930(self, other);
-        if ((*(u64*)((u8*)other + 0x48) & 0xEULL) != 2) {
-            FUN_0034a930(other, self);
+
+    if (numCollisions > 0 || numWheelCollisions > 0) {
+        AddCollisionRecord(ent);
+        if (!ent->IsBuilding()) {
+            static_cast<CPhysical*>(ent)->AddCollisionRecord(this);
         }
-        if (res < 1) {
-            return res;
+        if (numCollisions < 1) {
+            return numCollisions;
         }
-        u64 type = *(u64*)((u8*)other + 0x48) & 0xEULL;
-        if (type == 2 || (type == 8 && (*(u64*)((u8*)other + 0xE8) & 0x400000000ULL) != 0)) {
-            *(u64*)((u8*)self + 0x48) = (*(u64*)((u8*)self + 0x48) & ~0x200000000ULL) | 0x200000000ULL;
+        if (ent->IsBuilding() ||
+            (ent->IsObject() && static_cast<CPhysical*>(ent)->m_bInfiniteMass)) {
+            m_bHasHitWall = true;
         }
     }
-    return res;
+    return numCollisions;
 }
 #else
 asm(".balign 8");
@@ -3351,93 +3358,106 @@ INCLUDE_ASM("asm/nonmatchings/bike", FUN_00343fa8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00344360(CBike* self, u8 padIdx) {
-    f32 fwdSpeed = self->m_vecFrictionMoveSpeed.x * self->m_matrix.up.x
-                 + self->m_vecFrictionMoveSpeed.y * self->m_matrix.up.y
-                 + self->m_vecFrictionMoveSpeed.z * self->m_matrix.up.z;
-    void* pad = FUN_002852a8(padIdx);
-    if (FUN_002860b0(pad) != 0) {
-        FUN_003f3718(self, 1);
+// Logic-verified against SLUS_215.90
+void CVehicle_SetHandbrake(CVehicle* self, s32 on) __asm__("FUN_003f3718");
+CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+void CPlayerPed_KeepAreaAroundPlayerClear(CPed* ped) __asm__("FUN_00237c30");
+
+void CBike::ProcessControlInputs(u8 pad) {
+    f32 fwdSpeed = DotProduct(m_vecFrictionMoveSpeed, m_matrix.up);
+    if (CPad::GetPad(pad)->GetExitVehicle() != 0) {
+        CVehicle_SetHandbrake(this, 1);
     } else {
-        FUN_003f3718(self, FUN_00285fa0(FUN_002852a8(padIdx)) != 0);
+        CVehicle_SetHandbrake(this, CPad::GetPad(pad)->GetHandBrake() != 0);
     }
-    s32 steerIn = FUN_002852c0(FUN_002852a8(padIdx));
-    f32 steer = *(f32*)((u8*)self + 0x350) + ((f32)(-steerIn) * 0.0078125f - *(f32*)((u8*)self + 0x350)) * D_004CD110 * 0.2f;
+
+    s32 steerIn = CPad::GetPad(pad)->GetSteeringLeftRight();
+    f32 steer = m_fSteerInput +
+        (static_cast<f32>(-steerIn) * 0.0078125f - m_fSteerInput) *
+        CTimer::GetTimeStep() * 0.2f;
     if (steer < -1.0f) steer = -1.0f;
     if (steer > 1.0f) steer = 1.0f;
-    *(f32*)((u8*)self + 0x350) = steer;
+    m_fSteerInput = steer;
 
-    s32 leanIn = FUN_00285460(FUN_002852a8(padIdx));
-    f32 lean = *(f32*)((u8*)self + 0x688) + ((f32)(-leanIn) * 0.0078125f - *(f32*)((u8*)self + 0x688)) * D_004CD110 * 0.2f;
+    s32 leanIn = CPad::GetPad(pad)->GetSteeringUpDown();
+    f32 lean = m_fLeanInput +
+        (static_cast<f32>(-leanIn) * 0.0078125f - m_fLeanInput) *
+        CTimer::GetTimeStep() * 0.2f;
     if (lean < -1.0f) lean = -1.0f;
     if (lean > 1.0f) lean = 1.0f;
-    *(f32*)((u8*)self + 0x688) = lean;
+    m_fLeanInput = lean;
 
-    s32 accel = FUN_002861d0(FUN_002852a8(padIdx));
-    s32 brake = FUN_00286030(FUN_002852a8(padIdx));
-    f32 pedal = (f32)(accel - brake) * 0.003921569f;
+    s32 accel = CPad::GetPad(pad)->GetAccelerate();
+    s32 brake = CPad::GetPad(pad)->GetBrake();
+    f32 pedal = static_cast<f32>(accel - brake) * 0.003921569f;
     if (((fwdSpeed < 0.0f) ? -fwdSpeed : fwdSpeed) < 0.01f) {
-        if ((f32)FUN_002861d0(FUN_002852a8(padIdx)) > 150.0f && (f32)FUN_00286030(FUN_002852a8(padIdx)) > 150.0f) {
-            *(f32*)((u8*)self + 0x25C) = (f32)FUN_002861d0(FUN_002852a8(padIdx)) * 0.003921569f;
-            self->m_nUnk5F4 = 1;
-            *(f32*)((u8*)self + 0x260) = (f32)FUN_00286030(FUN_002852a8(padIdx)) * 0.003921569f;
+        if (static_cast<f32>(CPad::GetPad(pad)->GetAccelerate()) > 150.0f &&
+            static_cast<f32>(CPad::GetPad(pad)->GetBrake()) > 150.0f) {
+            m_fGasPedal = static_cast<f32>(CPad::GetPad(pad)->GetAccelerate()) * 0.003921569f;
+            m_doingBurnout = 1;
+            m_fBrakePedal = static_cast<f32>(CPad::GetPad(pad)->GetBrake()) * 0.003921569f;
         } else {
-            *(f32*)((u8*)self + 0x25C) = pedal;
-            *(f32*)((u8*)self + 0x260) = 0.0f;
+            m_fGasPedal = pedal;
+            m_fBrakePedal = 0.0f;
         }
     } else if (fwdSpeed >= 0.0f) {
         if (pedal < 0.0f) {
-            *(f32*)((u8*)self + 0x25C) = 0.0f;
-            *(f32*)((u8*)self + 0x260) = -pedal;
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = -pedal;
         } else {
-            *(f32*)((u8*)self + 0x25C) = pedal;
-            *(f32*)((u8*)self + 0x260) = 0.0f;
+            m_fGasPedal = pedal;
+            m_fBrakePedal = 0.0f;
         }
     } else {
         if (pedal >= 0.0f) {
-            *(f32*)((u8*)self + 0x25C) = 0.0f;
-            *(f32*)((u8*)self + 0x260) = pedal;
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = pedal;
         } else {
-            *(f32*)((u8*)self + 0x25C) = pedal;
-            *(f32*)((u8*)self + 0x260) = 0.0f;
+            m_fGasPedal = pedal;
+            m_fBrakePedal = 0.0f;
         }
     }
 
-    f32 s = *(f32*)((u8*)self + 0x350);
-    f32 absS = (s < 0.0f) ? -s : s;
-    D_006F2B1C = absS * s;
-    *(f32*)((u8*)self + 0x258) = D_006F2B1C * 0.017453294f * *(f32*)((u8*)self->m_pHandlingData + 0x68);
-    if (self->m_nFlags260 & 0x0010000000000000ULL) {
-        if (((D_004CD104 >> 10) & 0xF) < 12) {
-            *(f32*)((u8*)self + 0x25C) = 1.0f;
+    f32 steerInput = m_fSteerInput;
+    f32 absSteer = (steerInput < 0.0f) ? -steerInput : steerInput;
+    D_006F2B1C = absSteer * steerInput;
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    m_fSteerAngle = D_006F2B1C * 0.017453294f * handling->m_fSteeringLock;
+
+    if (m_bComedyControls) {
+        if (((CTimer::GetTimeInMilliseconds() >> 10) & 0xF) < 12) {
+            m_fGasPedal = 1.0f;
         }
-        if ((((D_004CD104 >> 10) + 6) & 0xF) < 12) {
-            *(f32*)((u8*)self + 0x260) = 0.0f;
+        if ((((CTimer::GetTimeInMilliseconds() >> 10) + 6) & 0xF) < 12) {
+            m_fBrakePedal = 0.0f;
         }
-        FUN_003f3718(self, 0);
-        if ((D_004CD104 & 0x800) == 0) {
-            *(f32*)((u8*)self + 0x258) -= 0.03f;
+        CVehicle_SetHandbrake(this, 0);
+        if ((CTimer::GetTimeInMilliseconds() & 0x800) == 0) {
+            m_fSteerAngle -= 0.03f;
         } else {
-            *(f32*)((u8*)self + 0x258) += 0.08f;
+            m_fSteerAngle += 0.08f;
         }
     }
-    u8* p0 = (u8*)FUN_002852a8(0);
-    if (*(s16*)(p0 + 0x96) != 0 || p0[0x98] != 0 || *(s32*)((u8*)self + 0x35C) != 0) {
-        *(f32*)((u8*)self + 0x260) = 1.0f;
-        FUN_003f3718(self, 1);
-        *(f32*)((u8*)self + 0x25C) = 0.0f;
-        FUN_00237c30(FUN_0024a430());
-        f32 vx = self->m_vecFrictionMoveSpeed.x;
-        f32 vy = self->m_vecFrictionMoveSpeed.y;
-        f32 vz = self->m_vecFrictionMoveSpeed.z;
-        f32 spd = __builtin_sqrtf(vx * vx + vy * vy + vz * vz);
-        if (spd > 0.28f) {
-            f32 sc = 0.28f / spd;
-            CVectorPad nv;
-            nv.x = vx * sc;
-            nv.y = vy * sc;
-            nv.z = vz * sc;
-            FUN_003562c0(self, &nv);
+
+    if (CPad::GetPad(0)->DisablePlayerControls != 0 ||
+        CPad::GetPad(0)->bApplyBrakes != 0 ||
+        m_bSuperBrake != 0) {
+        m_fBrakePedal = 1.0f;
+        CVehicle_SetHandbrake(this, 1);
+        m_fGasPedal = 0.0f;
+        CPlayerPed_KeepAreaAroundPlayerClear(FindPlayerPed());
+
+        f32 vx = m_vecFrictionMoveSpeed.x;
+        f32 vy = m_vecFrictionMoveSpeed.y;
+        f32 vz = m_vecFrictionMoveSpeed.z;
+        f32 speed = BikeSqrtF(vx * vx + vy * vy + vz * vz);
+        if (speed > 0.28f) {
+            f32 scale = 0.28f / speed;
+            CVectorPad newSpeed;
+            newSpeed.x = vx * scale;
+            newSpeed.y = vy * scale;
+            newSpeed.z = vz * scale;
+            SetFrictionMoveSpeed(newSpeed);
         }
     }
 }
@@ -3457,111 +3477,128 @@ extern "C" void func_00344AD0(CBike* self, void* ent) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 FUN_00344af8(CBike* self, u32* out) {
-    u8* chassis = (u8*)self->m_aBikeNodes[1];
-    void* mi = (self->m_nModelIndex < D_004CD10C) ? D_00486518[self->m_nModelIndex] : NULL;
-    CColModel* col = *(CColModel**)((u8*)mi + 0x14);
-    CColModel* outCol = (CColModel*)out;
-    struct Sphere16 { u64 lo, hi; } __attribute__((aligned(16)));
-    *(Sphere16*)&outCol->m_boundSphere = *(Sphere16*)&col->m_boundSphere;
-    outCol->m_boundBox.m_vecMin.x = col->m_boundBox.m_vecMin.x;
-    outCol->m_boundBox.m_vecMin.y = col->m_boundBox.m_vecMin.y;
-    outCol->m_boundBox.m_vecMin.z = col->m_boundBox.m_vecMin.z;
-    outCol->m_boundBox.m_vecMin.pad = col->m_boundBox.m_vecMin.pad;
-    outCol->m_boundBox.m_vecMax.x = col->m_boundBox.m_vecMax.x;
-    outCol->m_boundBox.m_vecMax.y = col->m_boundBox.m_vecMax.y;
-    outCol->m_boundBox.m_vecMax.z = col->m_boundBox.m_vecMax.z;
-    outCol->m_boundBox.m_vecMax.pad = col->m_boundBox.m_vecMax.pad;
-    CMatrix mat;
-    u8* frm = (u8*)self->m_aBikeNodes[4];
-    mat = *(CMatrix*)(frm + 0x10);
-    for (u8* p = *(u8**)(frm + 4); p != NULL; ) {
-        FUN_002c0988(&mat, p + 0x10, 2);
-        p = *(u8**)(p + 4);
-        if (p == chassis) p = NULL;
-    }
-    CVector pos;
-    pos.x = mat.pos.x;
-    pos.y = mat.pos.y;
-    pos.z = mat.pos.z;
-    FUN_0031a1e0(*(f32*)((u8*)mi + 0x58) * 0.5f, (void*)out[14], &pos, 0x17, 0xD);
+// Logic-verified against SLUS_215.90
+void CMatrix_MultiplyFromParent(CMatrix* dst, const CMatrix* src, s32 op) __asm__("FUN_002c0988");
 
-    frm = (u8*)self->m_aBikeNodes[5];
-    mat = *(CMatrix*)(frm + 0x10);
-    for (u8* p = *(u8**)(frm + 4); p != NULL; ) {
-        FUN_002c0988(&mat, p + 0x10, 2);
-        p = *(u8**)(p + 4);
-        if (p == chassis) p = NULL;
+bool CBike::SetUpWheelColModel(CColModel* colModel) {
+    RwFrame* chassis = reinterpret_cast<RwFrame*>(m_aBikeNodes[1]);
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    CColModel* vehColModel = mi->base.GetColModel();
+
+    colModel->m_boundSphere = vehColModel->m_boundSphere;
+    colModel->m_boundBox = vehColModel->m_boundBox;
+
+    CMatrix mat;
+    RwFrame* frame = reinterpret_cast<RwFrame*>(m_aBikeNodes[4]);
+    mat = frame->modelling;
+    for (RwFrame* parent = reinterpret_cast<RwFrame*>(frame->object.parent);
+         parent != NULL; ) {
+        CMatrix_MultiplyFromParent(&mat, &parent->modelling, 2);
+        parent = reinterpret_cast<RwFrame*>(parent->object.parent);
+        if (parent == chassis) {
+            parent = NULL;
+        }
+    }
+    CVectorPad pos;
+    pos.x = mat.pos.x;
+    pos.y = mat.pos.y;
+    pos.z = mat.pos.z;
+    colModel->m_pSpheres[0].Set(mi->m_wheelScale * 0.5f, pos, SURFACE_RUBBER, 0xD);
+
+    frame = reinterpret_cast<RwFrame*>(m_aBikeNodes[5]);
+    mat = frame->modelling;
+    for (RwFrame* parent = reinterpret_cast<RwFrame*>(frame->object.parent);
+         parent != NULL; ) {
+        CMatrix_MultiplyFromParent(&mat, &parent->modelling, 2);
+        parent = reinterpret_cast<RwFrame*>(parent->object.parent);
+        if (parent == chassis) {
+            parent = NULL;
+        }
     }
     pos.x = mat.pos.x;
     pos.y = mat.pos.y;
     pos.z = mat.pos.z;
-    FUN_0031a1e0(*(f32*)((u8*)mi + 0x58) * 0.5f, (void*)(out[14] + 0x20), &pos, 0x17, 0xF);
-    *((u8*)out + 0x34) = 2;
-    return 1;
+    colModel->m_pSpheres[1].Set(mi->m_wheelScale * 0.5f, pos, SURFACE_RUBBER, 0xF);
+    colModel->m_nNumSpheres = 2;
+    return true;
 }
 
-extern "C" void FUN_00344d28(CBike* self, u32 wheel, s32 bImpulse) {
-    wheel &= 0xFF;
-    if (*(u64*)((u8*)self + 0x268) & 0x800ULL) {
+void CPhysical_ApplyMoveForce(f32 fx, f32 fy, f32 fz, CPhysical* self) __asm__("FUN_00347d20");
+void CPhysical_ApplyTurnForce(f32 fx, f32 fy, f32 fz, f32 px, f32 py, f32 pz, CPhysical* self) __asm__("FUN_00347e78");
+void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntity, u16 soundId) __asm__("FUN_002fa458");
+void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
+void CBike_KnockOffRider(CBike* bike, s32 weapon, s32 direction, CPed* ped, s32 getBackOn) __asm__("FUN_003f0a58");
+f32 RandFloat01(void) __asm__("FUN_004080b8");
+
+void CBike::BurstTyre(u8 wheel, bool applyForces) {
+    if (m_bTyresDontBurst) {
         return;
     }
+
     switch (wheel) {
-        case 0xD:
-            wheel = 0;
-            break;
-        case 0xF:
-            wheel = 1;
-            break;
+    case 0xD:
+        wheel = 0;
+        break;
+    case 0xF:
+        wheel = 1;
+        break;
     }
-    u8* status = &self->m_anWheelStatus[wheel];
-    if (*status == 0) {
-        *status = 1;
-        FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0xF, *(void**)((u8*)self + 0x384));
-        if (self->m_nEntityStatus == 2) {
-            self->m_nEntityStatus = 3;
-            FUN_0043b558(self);
+
+    u8& status = m_anWheelStatus[wheel];
+    if (status == 0) {
+        status = 1;
+        DMAudio_PlayOneShot(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xF);
+        if (m_nEntityStatus == STATUS_SIMPLE) {
+            m_nEntityStatus = STATUS_PHYSICS;
+            CCarCtrl_SwitchVehicleToRealPhysics(this);
         }
-        if (bImpulse != 0) {
-            f32 r = FUN_004080b8();
+        if (applyForces) {
+            f32 r = RandFloat01();
             f32 range = D_004887AC;
-            f32 mag = (-range + (range - (-range)) * r) * self->m_fMass;
-            CMatrix* m = (CMatrix*)self;
-            FUN_00347d20(mag * m->right.x, mag * m->right.y, mag * m->right.z, self);
-            r = FUN_004080b8();
+            f32 mag = (-range + (range - (-range)) * r) * m_fMass;
+            CPhysical_ApplyMoveForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+                                     mag * m_matrix.right.z, this);
+            r = RandFloat01();
             range = D_004887AC;
-            mag = (-range + (range - (-range)) * r) * self->m_fTurnMass;
-            FUN_00347e78(mag * m->right.x, mag * m->right.y, mag * m->right.z, m->up.x, m->up.y, m->up.z, self);
+            mag = (-range + (range - (-range)) * r) * m_fTurnMass;
+            CPhysical_ApplyTurnForce(mag * m_matrix.right.x, mag * m_matrix.right.y,
+                                     mag * m_matrix.right.z,
+                                     m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
     }
-    void* driver = *(void**)((u8*)self + 0x384);
+
+    CPed* driver = static_cast<CPed*>(m_pDriver);
     if (driver == NULL) {
         return;
     }
     if (wheel == 0xD) {
-        if (self->m_afWheelSuspHeights[0] >= 1.0f && self->m_afWheelSuspHeights[1] >= 1.0f) {
+        if (m_afWheelSuspHeightsPrev[0] >= 1.0f && m_afWheelSuspHeightsPrev[1] >= 1.0f) {
             return;
         }
     } else {
         if (wheel != 0xE) {
             return;
         }
-        if (self->m_afWheelSuspHeights[2] >= 1.0f && self->m_afWheelSuspHeights[3] >= 1.0f) {
+        if (m_afWheelSuspHeightsPrev[2] >= 1.0f && m_afWheelSuspHeightsPrev[3] >= 1.0f) {
             return;
         }
     }
-    f32 vx = *(f32*)((u8*)self + 0x140);
-    f32 vy = *(f32*)((u8*)self + 0x144);
-    f32 vz = *(f32*)((u8*)self + 0x148);
-    f32 spd = __builtin_sqrtf(vx * vx + vy * vy + vz * vz);
-    if (spd > D_004887B0 && ((((*(u64*)((u8*)self + 0x48) >> 4) & 0x1F) != 0) || spd > D_004887B4)) {
+
+    f32 vx = m_vecFrictionMoveSpeed.x;
+    f32 vy = m_vecFrictionMoveSpeed.y;
+    f32 vz = m_vecFrictionMoveSpeed.z;
+    f32 speed = BikeSqrtF(vx * vx + vy * vy + vz * vz);
+    if (speed > D_004887B0 && (m_nEntityStatus != 0 || speed > D_004887B4)) {
         if (wheel == 0xD) {
-            FUN_003f0a58(self, 0x2A, 0, *(f32*)&driver, 0);
-            if (FUN_003f3968(self, 0) != NULL) {
-                FUN_003f0a58(self, 0x2A, 0, *(f32*)((u8*)self + 0x384), 0);
+            CBike_KnockOffRider(this, 0x2A, 0, driver, 0);
+            if (GetPassenger(0) != NULL) {
+                CBike_KnockOffRider(this, 0x2A, 0, GetPassenger(0), 0);
             }
         } else {
-            FUN_00347e78(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, self);
+            f32 scale = 2.0f * D_004887AC * m_fTurnMass;
+            CPhysical_ApplyTurnForce(scale * m_matrix.right.x, scale * m_matrix.right.y,
+                                     scale * m_matrix.right.z,
+                                     m_matrix.up.x, m_matrix.up.y, m_matrix.up.z, this);
         }
     }
 }
@@ -3581,35 +3618,40 @@ extern "C" void FUN_00345080(CBike* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_003450d0(CBike* self) {
-    u8 bVar2 = 0;
-    u16 door = *(u16*)((u8*)self + 0x22E);
-    if (door != 0 && door != 0xFFFF) {
-        bVar2 = (((*(u64*)((u8*)self + 0x48) >> 4) & 0x1F) != 5);
+// Logic-verified against SLUS_215.90
+void CPed_Say(CPed* ped, s32 sound) __asm__("FUN_00174a90");
+u32 GetRandomNumber(void) __asm__("FUN_00408058");
+
+void CBike::PlayCarHorn(void) {
+    bool alarmActive = false;
+    if (m_nAlarmState != 0 && m_nAlarmState != 0xFFFF) {
+        alarmActive = (m_nEntityStatus != STATUS_WRECKED);
     }
-    if (!bVar2 && *(s32*)((u8*)self + 0x2B4) == 0) {
-        u8* p2c1 = (u8*)self + 0x2C1;
-        if (*p2c1 == 0) {
-            u8 bVar3 = (u8)FUN_00408058();
-            bVar3 = (bVar3 & 0x7F) + 0x96;
-            u8 bVar4 = bVar3 & 7;
-            *p2c1 = bVar3;
-            if (bVar4 > 1) {
-                void* audio = *(void**)((u8*)self + 0x384);
-                if (bVar4 > 3) {
-                    if (audio == NULL) return;
-                    FUN_00174a90(audio, 0x91);
-                    return;
-                }
-                if (audio != NULL) {
-                    FUN_00174a90(audio, 0x91);
-                }
+    if (alarmActive || m_nCarHornTimer != 0) {
+        return;
+    }
+
+    if (m_nCarHornDelay != 0) {
+        m_nCarHornDelay--;
+        return;
+    }
+
+    m_nCarHornDelay = static_cast<u8>((GetRandomNumber() & 0x7F) + 0x96);
+    u8 pattern = m_nCarHornDelay & 7;
+    if (pattern > 1) {
+        CPed* driver = static_cast<CPed*>(m_pDriver);
+        if (pattern > 3) {
+            if (driver == NULL) {
+                return;
             }
-            *(s32*)((u8*)self + 0x2B4) = 0x2D;
-        } else {
-            (*p2c1)--;
+            CPed_Say(driver, 0x91);
+            return;
+        }
+        if (driver != NULL) {
+            CPed_Say(driver, 0x91);
         }
     }
+    m_nCarHornTimer = 0x2D;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/bike", FUN_003450d0);
