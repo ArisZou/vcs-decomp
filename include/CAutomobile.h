@@ -188,6 +188,7 @@ struct CDamageManager {
     u8 m_pad19[7];            // 0x19..0x1F (0x3C9..0x3CF)
 
     s32 GetDoorStatus(s32 door) __asm__("FUN_003f4818");
+    void SetDoorStatus(s32 door, s32 status) __asm__("FUN_003f47b0");
     s32 GetLightStatus(s32 light) __asm__("FUN_003f4730");
     s32 GetPanelStatus(s32 panel) __asm__("FUN_003f4778");
     s32 GetWheelStatus(s32 wheel) __asm__("FUN_003f47a0");
@@ -602,6 +603,9 @@ public:
     void DoHoverSuspensionRatios(void);
     void SetupSuspensionLines(void);
     CObject* SpawnFlyingComponent(s32 component, u32 type) __asm__("FUN_00138280");
+    void TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137c78");
+    void TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137d80");
+    void SetDoorDamage(s32 component, s32 door, bool noFlyingComponents) __asm__("FUN_00137ff8");
     void TankControl(void) __asm__("FUN_00150c90");
     void ForkliftControl(void) __asm__("FUN_00150078");
     void HydraulicControl(void);

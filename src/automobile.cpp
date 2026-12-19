@@ -1724,24 +1724,25 @@ INCLUDE_ASM("asm/nonmatchings/automobile", FUN_00136c10);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137c78(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
-    CAutoPilot* ap = &self->AutoPilot;
-    ap->m_nCruiseSpeed = speed;
-    ap->m_nCarMission = 0x14;
-    ap->m_vecDestinationCoors.x = x;
-    ap->m_vecDestinationCoors.y = y;
-    ap->m_vecDestinationCoors.z = z;
-    self->m_nEntityStatus = 3;
-    if (self->m_fOrientation == 0.0f) {
-        f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
+// Logic-verified against SLUS_215.90
+void CAutomobile::TellHeliToGoToCoors(f32 x, f32 y, f32 z, u8 speed) {
+    AutoPilot.m_nCarMission = MISSION_HELI_FLYTOCOORS;
+    AutoPilot.m_vecDestinationCoors.x = x;
+    AutoPilot.m_vecDestinationCoors.y = y;
+    AutoPilot.m_vecDestinationCoors.z = z;
+    AutoPilot.m_nCruiseSpeed = speed;
+    m_nEntityStatus = STATUS_PHYSICS;
+
+    if (m_fOrientation == 0.0f) {
+        f32 angle = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
-        f32 orient = angle + 3.1415927f;
-        while (orient > 6.2831855f) {
-            orient -= 6.2831855f;
+        f32 orientation = angle + 3.1415927f;
+        while (orientation > 6.2831855f) {
+            orientation -= 6.2831855f;
         }
-        self->m_fOrientation = orient;
+        m_fOrientation = orientation;
     }
 }
 #else
@@ -1761,20 +1762,21 @@ void FUN_00137d70(CAutomobile* self) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137d80(f32 x, f32 y, f32 z, CAutomobile* self, u8 speed) {
-    CAutoPilot* ap = &self->AutoPilot;
-    ap->m_nCruiseSpeed = speed;
-    ap->m_nCarMission = 0x16;
-    ap->m_vecDestinationCoors.x = x;
-    ap->m_vecDestinationCoors.y = y;
-    ap->m_vecDestinationCoors.z = z;
-    self->m_nEntityStatus = 3;
-    if (self->m_fOrientation == 0.0f) {
-        f32 angle = FUN_0044a648(self->m_matrix.up.y, self->m_matrix.up.x);
+// Logic-verified against SLUS_215.90
+void CAutomobile::TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) {
+    AutoPilot.m_nCarMission = MISSION_PLANE_FLYTOCOORS;
+    AutoPilot.m_vecDestinationCoors.x = x;
+    AutoPilot.m_vecDestinationCoors.y = y;
+    AutoPilot.m_vecDestinationCoors.z = z;
+    AutoPilot.m_nCruiseSpeed = speed;
+    m_nEntityStatus = STATUS_PHYSICS;
+
+    if (m_fOrientation == 0.0f) {
+        f32 angle = FUN_0044a648(m_matrix.up.y, m_matrix.up.x);
         if (angle < 0.0f) {
             angle += 6.2831855f;
         }
-        self->m_fOrientation = angle;
+        m_fOrientation = angle;
     }
 }
 #else
@@ -1819,49 +1821,55 @@ extern "C" void FUN_00137ee0(CAutomobile* self, s32 nodeId, s32 panel, bool noFl
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00137ff8(CAutomobile* self, s32 nodeId, s32 door, bool noFlying) {
-    s32 FUN_00138280(CAutomobile* self, s32 nodeId, s32 unk);
-    u8 status = (u8)FUN_003f4818(&self->m_damageManager, door);
-    if (self->m_aCarNodes[nodeId] == NULL) {
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetDoorDamage(s32 component, s32 door, bool noFlyingComponents) {
+    u8 status = (u8)m_damageManager.GetDoorStatus(door);
+    if (m_aCarNodes[component] == NULL) {
         return;
     }
-    if (self->m_nUnk354 == 4 && status == 2) {
-        status = 3;
-        FUN_003f47b0(&self->m_damageManager, door, 3);
+
+    if (m_nUnk354 == 4 && status == DOOR_STATUS_SWINGING) {
+        status = DOOR_STATUS_MISSING;
+        m_damageManager.SetDoorStatus(door, DOOR_STATUS_MISSING);
     }
-    if (FUN_003e99a8(self) == 0 && status > 1 && door != 0 && door != 1) {
-        status = 1;
-        FUN_003f47b0(&self->m_damageManager, door, 1);
+
+    if (FUN_003e99a8(this) == 0 && status > DOOR_STATUS_SMASHED &&
+        door != DOOR_BONNET && door != DOOR_BOOT) {
+        status = DOOR_STATUS_SMASHED;
+        m_damageManager.SetDoorStatus(door, DOOR_STATUS_SMASHED);
     }
-    if (door == 1 && status == 2 && ((tHandlingData*)self->m_pHandlingData)->m_bNoSwingBoot) {
-        FUN_003f47b0(&self->m_damageManager, 1, 3);
-        status = 3;
+
+    tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
+    if (door == DOOR_BOOT && status == DOOR_STATUS_SWINGING && handling->m_bNoSwingBoot) {
+        m_damageManager.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_MISSING);
+        status = DOOR_STATUS_MISSING;
     }
-    if (status == 1) {
-        if (self->m_nUnk354 != 4) {
-            FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
+
+    if (status == DOOR_STATUS_SMASHED) {
+        if (m_nUnk354 != 4) {
+            FUN_003f2340(this, m_aCarNodes[component], 2);
         }
-    } else if (status == 3) {
+    } else if (status == DOOR_STATUS_MISSING) {
         u8* atomic = NULL;
-        FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)D_00394158, (u32)&atomic);
-        if (atomic != NULL && (atomic[2] & 4) && self->m_nUnk354 != 4) {
-            FUN_003f2340(self, self->m_aCarNodes[nodeId], 2);
-            FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)FUN_00394b40, 0x800);
-            FUN_003f47b0(&self->m_damageManager, door, 2);
+        FUN_001b47a0(m_aCarNodes[component], (void*)D_00394158, (u32)&atomic);
+        if (atomic != NULL && (atomic[2] & 4) && m_nUnk354 != 4) {
+            FUN_003f2340(this, m_aCarNodes[component], 2);
+            FUN_001b47a0(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
+            m_damageManager.SetDoorStatus(door, DOOR_STATUS_SWINGING);
         } else {
-            if (!noFlying) {
-                if (door == 0) {
-                    FUN_00138280(self, nodeId, 3);
-                } else if (door == 1) {
-                    FUN_00138280(self, nodeId, 4);
+            if (!noFlyingComponents) {
+                if (door == DOOR_BONNET) {
+                    SpawnFlyingComponent(component, 3);
+                } else if (door == DOOR_BOOT) {
+                    SpawnFlyingComponent(component, 4);
                 } else {
-                    FUN_00138280(self, nodeId, 2);
+                    SpawnFlyingComponent(component, 2);
                 }
             }
-            FUN_003f2340(self, self->m_aCarNodes[nodeId], 0);
+            FUN_003f2340(this, m_aCarNodes[component], 0);
         }
-    } else if (status == 2) {
-        FUN_001b47a0(self->m_aCarNodes[nodeId], (void*)FUN_00394b40, 0x800);
+    } else if (status == DOOR_STATUS_SWINGING) {
+        FUN_001b47a0(m_aCarNodes[component], (void*)FUN_00394b40, 0x800);
     }
 }
 #else
