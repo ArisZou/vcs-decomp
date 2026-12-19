@@ -26,7 +26,8 @@ struct CBaseModelInfo {
     u8 pad0C[0x04];
     u8 m_type;       // 0x10
     u8 m_num2dEffects; // 0x11
-    u8 pad12[0x02];
+    u8 m_bOwnsColModel; // 0x12
+    u8 pad13;        // 0x13
     void* m_pColModel; // 0x14
     s16 m_2dEffectsID; // 0x18
     u8 pad1A[0x02];
@@ -39,6 +40,10 @@ struct CBaseModelInfo {
     inline u8 GetNum2dEffects() const { return m_num2dEffects; }
     inline C2dEffect* Get2dEffect(s32 index) const;
     inline s16 GetTxdSlot() const { return m_txdSlot; }
+    inline void* GetRwObject() {
+        typedef void* (*GetRwObjectFn)(CBaseModelInfo*);
+        return ((GetRwObjectFn)vtable[0x1C / 4])(this);
+    }
     inline s32 GetAnimFileIndex() {
         typedef s32 (*GetAnimFileIndexFn)(CBaseModelInfo*);
         return ((GetAnimFileIndexFn)vtable[0x28 / 4])(this);

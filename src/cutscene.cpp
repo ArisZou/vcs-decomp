@@ -18,7 +18,7 @@ extern "C" {
     void LoadCutsceneData_preload(CCutsceneMgr* mgr) __asm__("FUN_00426220");
     void* FUN_0039fb60(void* atomic);
     void FUN_00175280(void* dst, void* src, s32 count, void* mat);
-    void FUN_002c01f8(void* clump, void* callback, void* data);
+    void FUN_002c01f8(void* clump, void* (*callback)(void*, f32*), void* data);
     void* FUN_00131380(s32 size);
     CObject* FUN_0031acd8(void* mem);
     void FUN_0031ae30(CObject* obj);
@@ -77,12 +77,12 @@ extern "C" {
     void FUN_003cb828(void);
     void FUN_003cb8a8(void);
     void FUN_003cb880(void);
-    void* FUN_00407120(s32 weaponType);
+    CWeaponInfo* FUN_00407120(s32 weaponType);
     u64 FUN_003cbdc8(s32 modelId);
     void FUN_003cb900(s32 modelId, s32 flags, const char* msg);
     void FUN_003cba50(s32 a);
     void FUN_003cbeb8(s32 modelId);
-    void FUN_001ffe90(u8* ped, s32 weapon, s32 ammo, s32 a);
+    void FUN_001ffe90(CPed* ped, s32 weapon, s32 ammo, s32 a);
     void FUN_003cbf08(s32 modelId);
     void FUN_00280308(CCutsceneMgr* mgr);
     void FUN_002bd1a8(void* ptr);
@@ -109,19 +109,19 @@ extern "C" {
 }
 
 extern "C" {
-CObject* FUN_00427f50(CCutsceneMgr* mgr, s32 modelId);
+CObject* CreateCutsceneObject(CCutsceneMgr* mgr, s32 modelId) __asm__("FUN_00427f50");
 void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj);
 void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId);
 
 s32 FindCutsceneAudioTrackId(const char* name) __asm__("FUN_00426088");
 char* FUN_00426188(char* src, char* dst);
-void FUN_00427170(CCutsceneMgr* mgr);
-void FUN_00427318(CCutsceneMgr* mgr);
-void FUN_00427640(CCutsceneMgr* mgr);
+void HideRequestedObjects(CCutsceneMgr* mgr) __asm__("FUN_00427170");
+void LoadCutsceneData_postload(CCutsceneMgr* mgr) __asm__("FUN_00427318");
+void LoadCutsceneData_loading(CCutsceneMgr* mgr) __asm__("FUN_00427640");
 void FUN_004277b8(CCutsceneMgr* mgr, const char* name);
-void FUN_00427820(CCutsceneMgr* mgr);
+void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) __asm__("FUN_00427820");
 void* FUN_00427d50(void* atomic, f32* maxRadius);
-void FUN_00427e38(void* clump, s32 modelId);
+void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) __asm__("FUN_00427e38");
 void FUN_00428170(CCutsceneMgr* mgr);
 void FUN_00428200(CCutsceneMgr* mgr);
 void FUN_00428470(CCutsceneMgr* mgr);
@@ -158,7 +158,7 @@ extern u8 D_00520D60[];
 extern u8 D_004CD128;
 extern u8 D_004E4910[];
 extern const char D_004C8298[];
-extern s32 D_004CD2D4;
+extern u8 D_004CD2D4;
 extern f32 D_004CD300;
 extern f32 D_004CD110;
 extern void* D_0048A2A0;
@@ -208,7 +208,7 @@ s32 FUN_004605f0(const char*);
 double FUN_004605d0(const char*, char**);
 s32 FUN_00461b00(const char*, const char*);
 void FUN_003cb968(s32, const char*, s32);
-void FUN_00427318(CCutsceneMgr* mgr);
+void LoadCutsceneData_postload(CCutsceneMgr* mgr) __asm__("FUN_00427318");
 }
 
 static inline f32 cs_sqrtf(f32 x) {
@@ -235,6 +235,21 @@ static inline bool cs_stricmp_ne(const char* a, const char* b) {
         b++;
     }
     return (*b != '\0');
+}
+
+static inline void CutsceneDeleteRwObject(CEntity* entity) {
+    typedef void (*DeleteRwObjectFn)(CEntity*);
+    ((DeleteRwObjectFn)((void**)entity->m_vtable)[0x28 / 4])(entity);
+}
+
+static inline void CutsceneDestroyEntity(CEntity* entity) {
+    typedef void (*DestroyFn)(CEntity*, s32);
+    ((DestroyFn)((void**)entity->m_vtable)[0x10 / 4])(entity, 3);
+}
+
+static inline void CutsceneSetModelIndex(CEntity* entity, s32 modelIndex) {
+    typedef void (*SetModelIndexFn)(CEntity*, s32);
+    ((SetModelIndexFn)((void**)entity->m_vtable)[0x1C / 4])(entity, modelIndex);
 }
 
 #ifdef NON_MATCHING
@@ -558,7 +573,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         }
     }
 
-    FUN_00427318(mgr);
+    LoadCutsceneData_postload(mgr);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00426220);
@@ -567,35 +582,47 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", func_00426858);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00427170(CCutsceneMgr* mgr) {
-    s32 count = mgr->m_numRemovedEntities;
+void HideRequestedObjects(CCutsceneMgr* mgr) {
+    s32 numRemoved = mgr->m_numRemovedEntities;
     mgr->m_numRemovedEntities = 0;
-    for (s32 i = 0; i < count; i++) {
+
+    for (s32 i = 0; i < numRemoved; i++) {
+        CCutsceneRemoveInfo& removeInfo = mgr->m_pData->m_aRemoveInfo[i];
         s32 modelId;
-        if (FUN_001a7c50(mgr->m_pData->m_aRemoveInfo[i].name, &modelId) != 0) {
-            CVector pos = mgr->m_pData->m_aRemoveInfo[i].pos;
-            s16 foundCount;
-            CEntity* found[32];
-            FUN_00194ec8(1.5f, modelId, &pos, 1, &foundCount, 32, found, 1, 0);
-            for (s32 j = 0; j < foundCount; j++) {
-                CEntity* ent = found[j];
-                if (ent->m_bUsesCollision) {
-                    mgr->m_pData->m_aRemovedEntities[mgr->m_numRemovedEntities] = ent;
-                    CEntity** ref = &mgr->m_pData->m_aRemovedEntities[mgr->m_numRemovedEntities];
-                    if (*ref != NULL) {
-                        FUN_0036d480(*ref, ref);
-                    }
-                    CEntity* stored = mgr->m_pData->m_aRemovedEntities[mgr->m_numRemovedEntities];
-                    stored->m_bUsesCollision = 0;
-                    mgr->m_numRemovedEntities++;
-                }
+        if (FUN_001a7c50(removeInfo.name, &modelId) == 0) {
+            continue;
+        }
+
+        CVector pos = removeInfo.pos;
+        s16 foundCount;
+        CEntity* found[32];
+        FUN_00194ec8(1.5f, modelId, &pos, 1, &foundCount, 32, found, 1, 0);
+
+        for (s32 j = 0; j < foundCount; j++) {
+            CEntity* entity = found[j];
+            if (!entity->m_bUsesCollision) {
+                continue;
             }
+
+            CEntity*& storedEntity = mgr->m_pData->m_aRemovedEntities[mgr->m_numRemovedEntities];
+            storedEntity = entity;
+            if (storedEntity != NULL) {
+                FUN_0036d480(storedEntity, &storedEntity);
+            }
+            storedEntity->m_bUsesCollision = 0;
+            mgr->m_numRemovedEntities++;
         }
     }
 }
 
-void FUN_00427318(CCutsceneMgr* mgr) {
-    s32 pos;
+void LoadCutsceneData_postload(CCutsceneMgr* mgr) {
+    struct CutsceneStreamHeader {
+        u32 magic;
+        u32 zero;
+        void* data;
+    };
+
+    s32 offset;
     s32 size;
     FUN_003b0fe8(0);
     D_0048A968 = 0;
@@ -604,20 +631,21 @@ void FUN_00427318(CCutsceneMgr* mgr) {
     FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
     s32 handle = FUN_002728b8(2, 1, D_004FF1C8);
     FUN_0045f378(D_004FF1C8, D_004C83B8, mgr->m_szCutsceneName);
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &pos, &size) >= 0) {
+    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
         FUN_003cc030(size << 11);
-        FUN_00272a00(handle, pos << 11);
+        FUN_00272a00(handle, offset << 11);
     }
     if (size != 0) {
         s32 byteSize = size << 11;
         FUN_003cc030(byteSize);
         void* buf = FUN_002bc730(D_0051F420, byteSize);
         FUN_00272a78(handle, buf, byteSize);
-        u32 hdr[3];
-        hdr[0] = 0x616E696D;
-        hdr[1] = 0;
-        void* anim = FUN_00324a50(hdr, buf, 0);
-        hdr[2] = (u32)anim;
+
+        CutsceneStreamHeader header;
+        header.magic = 0x616E696D;
+        header.zero = 0;
+        void* anim = FUN_00324a50(&header, buf, 0);
+        header.data = anim;
         if (D_0048F048 == 0) {
             FUN_0046fe00();
         }
@@ -628,25 +656,28 @@ void FUN_00427318(CCutsceneMgr* mgr) {
         FUN_002259a8(D_0048F048, idx, anim, buf);
         FUN_002bcf88(D_0051F420, buf, 1);
         FUN_002729a8(handle, 0);
-        FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName, mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
+        FUN_001cf380(mgr->m_animGroup, mgr->m_szCutsceneName,
+                     mgr->m_pData->m_aAttachNames, mgr->m_pData->m_aAnimNames, 32);
         mgr->m_bAnimLoaded = 1;
     } else {
         mgr->m_bAnimLoaded = 0;
     }
+
     FUN_0045f378(D_004FF1C8, D_004C82B0, D_004B8038, D_004B8038);
     s32 fd = FUN_00179188(D_004FF1C8, D_004C83C0);
     FUN_0045f378(D_004FF1C8, D_004C83C8, mgr->m_szCutsceneName);
-    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &pos, &size) >= 0) {
-        FUN_001791d8(fd, pos << 11, 0);
+    if (FUN_001754c0(mgr->m_nArchiveHandle, D_004FF1C8, &offset, &size) >= 0) {
+        FUN_001791d8(fd, offset << 11, 0);
         s32 camSize = size << 11;
         FUN_003cc030(camSize);
         void* buf = FUN_002bc730(D_0051F420, camSize);
         FUN_001791a8(fd, buf, camSize);
-        u32 hdr[3];
-        hdr[0] = 0x63616D00 >> 8; // wait: &DAT_0063616d -> "mad" / "cam"
-        hdr[1] = 0;
-        void* camData = FUN_00324a50(hdr, buf, 0);
-        hdr[2] = (u32)camData;
+
+        CutsceneStreamHeader header;
+        header.magic = 0x0063616D;
+        header.zero = 0;
+        void* camData = FUN_00324a50(&header, buf, 0);
+        header.data = camData;
         FUN_00378d90(D_006F44D0, camData);
         FUN_002bcf88(D_0051F420, buf, 1);
         mgr->m_bHasCam = 1;
@@ -656,30 +687,36 @@ void FUN_00427318(CCutsceneMgr* mgr) {
     FUN_00179208(fd);
     mgr->m_fTime = 0.0f;
     mgr->m_nState = 2;
-    u8* ped = FUN_0024a430();
-    FUN_003ab280(ped + 0x900);
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    FUN_003ab280(playerPed->GetWanted());
 }
 
-void FUN_00427640(CCutsceneMgr* mgr) {
+void LoadCutsceneData_loading(CCutsceneMgr* mgr) {
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
-        if ((u32)(mgr->m_pData->m_aModelIds[i] - 0x17C) < 10) {
-            if (FUN_003cba78(mgr->m_pData->m_aModelIds[i]) == 0) {
-                return;
-            }
+        s32 modelId = mgr->m_pData->m_aModelIds[i];
+        if ((u32)(modelId - 0x17C) < 10 && FUN_003cba78(modelId) == 0) {
+            return;
         }
     }
-    FUN_00427318(mgr);
+
+    LoadCutsceneData_postload(mgr);
+
     CObject* lastObj = NULL;
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
         if (mgr->m_pData->m_aEntitySlots[i] == 0) {
-            lastObj = FUN_00427f50(mgr, mgr->m_pData->m_aModelIds[i]);
+            lastObj = CreateCutsceneObject(mgr, mgr->m_pData->m_aModelIds[i]);
         }
         if (mgr->m_pData->m_aAttachNames[i][0] != '\0') {
             FUN_00428098(mgr, mgr->m_pData->m_aAttachNames[i], lastObj);
         }
     }
+
     for (s32 i = 0; i < mgr->m_numAttachments; i++) {
-        FUN_00428110(mgr, mgr->m_pData->m_aEntities[mgr->m_pData->m_aAttachments[i].parentIdx], mgr->m_pData->m_aEntities[mgr->m_pData->m_aAttachments[i].childIdx], mgr->m_pData->m_aAttachments[i].boneId);
+        CCutsceneAttachment& attachment = mgr->m_pData->m_aAttachments[i];
+        FUN_00428110(mgr,
+            mgr->m_pData->m_aEntities[attachment.parentIdx],
+            mgr->m_pData->m_aEntities[attachment.childIdx],
+            attachment.boneId);
     }
 }
 #else
@@ -703,7 +740,7 @@ void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00427820(CCutsceneMgr* mgr) {
+void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
     if (mgr->m_nState == 0) {
         return;
     }
@@ -711,16 +748,16 @@ void FUN_00427820(CCutsceneMgr* mgr) {
     D_00487FF8 = mgr->m_nOldExtraColour;
     D_0048A968 = mgr->m_nOldExtraColourOn;
     if (mgr->m_bOldWeather == 0) {
-        FUN_001ce6c8(D_00486838, 0);
+        FUN_001ce6c8(gTimeCycle, 0);
     } else {
-        FUN_001ce6a0(D_00486838, mgr->m_nOldHour, 0);
+        FUN_001ce6a0(gTimeCycle, mgr->m_nOldHour, 0);
     }
+
     for (s32 i = 0; i < mgr->m_numRemovedEntities; i++) {
-        CEntity* ent = mgr->m_pData->m_aRemovedEntities[i];
-        if (ent != NULL) {
-            FUN_0036d4f8(ent, &mgr->m_pData->m_aRemovedEntities[i]);
-            CEntity* e = mgr->m_pData->m_aRemovedEntities[i];
-            e->m_bUsesCollision = 1;
+        CEntity*& entity = mgr->m_pData->m_aRemovedEntities[i];
+        if (entity != NULL) {
+            FUN_0036d4f8(entity, &entity);
+            entity->m_bUsesCollision = 1;
         }
     }
     mgr->m_numRemovedEntities = 0;
@@ -730,19 +767,21 @@ void FUN_00427820(CCutsceneMgr* mgr) {
     mgr->m_bLoaded = 0;
     mgr->unk_24 = 0;
     mgr->m_bForceCull = 0;
+
     mgr->m_numEntities--;
     while (mgr->m_numEntities != -1) {
         FUN_0018fa50(mgr->m_pData->m_aEntities[mgr->m_numEntities], 1);
         CObject* obj = mgr->m_pData->m_aEntities[mgr->m_numEntities];
-        (*(void (**)(CObject*))(*(u8**)((u8*)obj + 0x5C) + 0x28))(obj);
+        CutsceneDeleteRwObject(obj);
         obj = mgr->m_pData->m_aEntities[mgr->m_numEntities];
         if (obj != NULL) {
-            (*(void (**)(CObject*, s32))(*(u8**)((u8*)obj + 0x5C) + 0x10))(obj, 3);
+            CutsceneDestroyEntity(obj);
         }
         mgr->m_pData->m_aEntities[mgr->m_numEntities] = NULL;
         mgr->m_numEntities--;
     }
     mgr->m_numEntities = 0;
+
     FUN_001cf848(mgr->m_animGroup);
     if (mgr->m_bAnimLoaded != 0) {
         if (D_0048F048 == 0) {
@@ -764,56 +803,62 @@ void FUN_00427820(CCutsceneMgr* mgr) {
     }
     mgr->m_nState = 0;
     mgr->m_bRunning = 0;
-    u8* ped = FUN_0024a430();
+
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
     u32 playerIdx = D_004CD128;
-    *(u64*)(ped + 0x48) |= 0x80000ULL;
-    u8* pad = FUN_002852a8(0);
-    *(u16*)(pad + 0x96) &= 0xFF7F;
-    FUN_0024a940(D_004E4910 + playerIdx * 100, 0);
+    playerPed->m_bIsVisible = true;
+    CPad::GetPad(0)->DisablePlayerControls &= 0xFF7F;
+    reinterpret_cast<CPlayerInfo*>(D_004E4910)[playerIdx].MakePlayerSafe(false);
+
     if (cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
         FUN_002fa978(D_00520D60);
         FUN_002fa908(D_00520D60, 1);
     }
     FUN_003cbd78();
     D_004CD2D4 = 0;
-    FUN_002837f0(FUN_002852a8(0), 0);
+    CPad::GetPad(0)->Clear(false);
+
     if (mgr->m_bHasStoredWeapons != 0) {
         FUN_003cb828();
         FUN_003cb8a8();
         FUN_003cb880();
         mgr->m_bHasStoredWeapons = 0;
-        u8* playerPed = FUN_0024a430();
+
+        CPed* restoredPed = reinterpret_cast<CPed*>(FUN_0024a430());
         for (s32 i = 0; i < mgr->m_numRestoreItems; i++) {
             s32 weaponType = mgr->m_pData->m_aRestoreModels[i];
-            void* wi = FUN_00407120(weaponType);
-            s32 modelId1 = *(s32*)((u8*)wi + 0x60);
-            u64 flags = FUN_003cbdc8(modelId1);
-            FUN_003cb900(modelId1, 1, 0);
+            CWeaponInfo* weaponInfo = FUN_00407120(weaponType);
+            s32 weaponModelId = weaponInfo->m_nModelId;
+            u64 flags = FUN_003cbdc8(weaponModelId);
+            FUN_003cb900(weaponModelId, 1, NULL);
             FUN_003cba50(0);
-            wi = FUN_00407120(mgr->m_pData->m_aRestoreModels[i]);
-            if (*(s32*)((u8*)wi + 100) != -1) {
-                wi = FUN_00407120(mgr->m_pData->m_aRestoreModels[i]);
-                FUN_003cb900(*(s32*)((u8*)wi + 100), 0, 0);
+            if (FUN_00407120(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2 != -1) {
+                FUN_003cb900(FUN_00407120(mgr->m_pData->m_aRestoreModels[i])->m_nModelId2, 0, NULL);
                 FUN_003cba50(0);
             }
             if (!(flags & 1)) {
-                FUN_003cbeb8(modelId1);
+                FUN_003cbeb8(weaponModelId);
             }
-            FUN_001ffe90(playerPed, mgr->m_pData->m_aRestoreModels[i], mgr->m_pData->m_aRestoreTypes[i], 1);
+            FUN_001ffe90(restoredPed,
+                mgr->m_pData->m_aRestoreModels[i],
+                mgr->m_pData->m_aRestoreTypes[i], 1);
         }
         mgr->m_numRestoreItems = 0;
     }
+
     for (s32 i = 0; i < mgr->m_numCutsceneObjs; i++) {
         FUN_003cbf08(mgr->m_pData->m_aModelIds[i]);
     }
+
     if (mgr->m_pData != NULL) {
         FUN_00280308(mgr);
         FUN_002bd1a8(mgr->m_pData);
         mgr->m_pData = NULL;
     }
-    u8 pos[16];
-    FUN_0024a150(pos);
-    FUN_003cc0a8(pos);
+
+    CVectorPad pos;
+    FUN_0024a150(&pos);
+    FUN_003cc0a8(&pos);
     FUN_003cba50(0);
     FUN_002f4cc0();
 }
@@ -839,42 +884,44 @@ void* FUN_00427d50(void* atomic, f32* maxRadius) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00427e38(void* clump, s32 modelId) {
+void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) {
     f32 maxRadius = D_004DD550[modelId].col.m_boundSphere.m_fRadius;
-    f32 r = maxRadius;
-    FUN_002c01f8(clump, (void*)FUN_00427d50, &r);
+    f32 radius = maxRadius;
+    FUN_002c01f8(clump, FUN_00427d50, &radius);
     if (maxRadius < 20.0f) {
         maxRadius = 20.0f;
     }
-    if (r > maxRadius) {
-        r = maxRadius;
+    if (radius > maxRadius) {
+        radius = maxRadius;
     }
+
     CColModel* col = &D_004DD550[modelId].col;
-    col->m_boundSphere.m_fRadius = r;
+    col->m_boundSphere.m_fRadius = radius;
     CVectorPad v;
-    v.x = -r;
-    v.y = -r;
-    v.z = -r;
+    v.x = -radius;
+    v.y = -radius;
+    v.z = -radius;
     col->m_boundBox.m_vecMin = v;
-    v.x = r;
-    v.y = r;
-    v.z = r;
+    v.x = radius;
+    v.y = radius;
+    v.z = radius;
     col->m_boundBox.m_vecMax = v;
 }
 
-CObject* FUN_00427f50(CCutsceneMgr* mgr, s32 modelId) {
+CObject* CreateCutsceneObject(CCutsceneMgr* mgr, s32 modelId) {
     if ((u32)(modelId - 0x17C) < 10) {
-        CBaseModelInfo* mi = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
-        *(u8*)((u8*)mi + 0x12) = 0;
-        *(CColModel**)((u8*)mi + 0x14) = &D_004DD550[modelId].col;
-        mi = (modelId < D_004CD10C) ? D_00486518[modelId] : NULL;
-        void* clump = (*(void* (**)(CBaseModelInfo*))(*(u8**)((u8*)mi + 0x24) + 0x1C))(mi);
+        CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(modelId);
+        modelInfo->m_bOwnsColModel = 0;
+        modelInfo->m_pColModel = &D_004DD550[modelId].col;
+        modelInfo = CModelInfo::GetModelInfo(modelId);
+        void* clump = modelInfo->GetRwObject();
         D_004DD550[modelId].col.m_boundSphere.m_fRadius = 0.0f;
-        FUN_00427e38(clump, modelId);
+        UpdateCutsceneObjectBoundingBox(clump, modelId);
     }
-    CObject* obj = (CObject*)FUN_00131380(0x220);
+
+    CObject* obj = static_cast<CObject*>(FUN_00131380(0x220));
     obj = FUN_0031acd8(obj);
-    (*(void (**)(CObject*, s32))(*(u8**)((u8*)obj + 0x5C) + 0x1C))(obj, modelId);
+    CutsceneSetModelIndex(obj, modelId);
     if (mgr->m_bForceCull != 0) {
         FUN_0031ae30(obj);
     }
@@ -980,7 +1027,7 @@ void FUN_00428200(CCutsceneMgr* mgr) {
 void FUN_00428470(CCutsceneMgr* mgr) {
     if (mgr->m_nState == 1) {
         FUN_002f4ca8();
-        FUN_00427640(mgr);
+        LoadCutsceneData_loading(mgr);
         FUN_002f4cc0();
         return;
     }
@@ -990,7 +1037,7 @@ void FUN_00428470(CCutsceneMgr* mgr) {
     switch (mgr->m_nStartStep) {
     case 1:
         FUN_00428200(mgr);
-        FUN_00427170(mgr);
+        HideRequestedObjects(mgr);
         mgr->m_nStartStep++;
         break;
     case 2:
@@ -1022,7 +1069,7 @@ check_running:
     for (s32 i = 0; i < mgr->m_numEntities; i++) {
         CObject* obj = mgr->m_pData->m_aEntities[i];
         if ((u32)(obj->m_nModelIndex - 0x17C) < 10) {
-            FUN_00427e38(obj->m_pRwObject, obj->m_nModelIndex);
+            UpdateCutsceneObjectBoundingBox(obj->m_pRwObject, obj->m_nModelIndex);
         }
     }
     if (mgr->m_bHasCam != 0 && cs_stricmp_ne(mgr->m_szCutsceneName, D_004C8298)) {
