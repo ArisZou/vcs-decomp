@@ -3,6 +3,7 @@
 
 #include "CPhysical.h"
 #include "CWeapon.h"
+#include "CWanted.h"
 
 class CVehicle;
 class CFire;
@@ -160,7 +161,9 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1_44 : 44;
+            u64 m_nPedFlags0Pad1_41 : 41;
+            u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
+            u64 m_nPedFlags0Pad43_44 : 2;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
             u64 m_nPedFlags0Pad46_63 : 18;
         };
@@ -367,6 +370,14 @@ public:
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];
+    }
+
+    inline CWanted* GetWanted() {
+        return reinterpret_cast<CWanted*>(&m_nUnk900);
+    }
+
+    inline bool DyingOrDead() const {
+        return m_nPedState == 0x39 || m_nPedState == 0x3A;
     }
 
     inline CPedHostInfo* GetPedHostInfo() {
