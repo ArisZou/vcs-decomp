@@ -87,8 +87,6 @@ struct UnkDirtyFlags {
     u16 baseFlags;
 };
 
-typedef CBmx CBmxStub;
-
 struct UnkSkelData;
 
 struct UnkStream {
@@ -186,7 +184,7 @@ extern "C" {
     void FUN_00471a48(void);
     s32 FUN_00478928(void*, void*);
     void FUN_001152e8(void*, s32, s32);
-    u8* FUN_0024a430(void);
+    CPed* FUN_0024a430(void);
     void FUN_0024a8c0(CPed*, CVehicle*);
     void FUN_0043b580(CVehicle*);
     void* FUN_002852a8(s32);
@@ -239,7 +237,7 @@ extern "C" {
     UnkSkelData* RpHAnimHierarchyCreate(s32 count, u32* arr2, u32* arr1, u32 flags) __asm__("FUN_0024e670");
     s32 RpHAnimIDGetIndex(UnkSkelData* hierarchy, u32 id) __asm__("FUN_0024e880");
     CBmx* CBmx_Construct(CBmx* self, s32 modelIndex, u8 createdBy) __asm__("FUN_0024ebc8");
-    u8* FUN_003f3968(void*, s32);
+    CPed* FUN_003f3968(void*, s32);
     void FUN_0037c3f8(void*, s32, s32, s32);
     void FUN_00376d90(void*, f32, s32);
     void* FUN_002bd148(s32);
@@ -305,7 +303,7 @@ extern "C" {
     void FUN_00219cb8(CPed*, s32);
     void FUN_00219340(CPed*, s32);
     void FUN_002195d8(CPed*, s32);
-    void FUN_00219418(CPed*, s32);
+    void FUN_00219418(CPed*, CAnimBlendAssociation*);
     void FUN_003aa730(void*);
     void FUN_001eff60(CPed*);
     void* FUN_00237fb0(CPed*);
@@ -343,11 +341,11 @@ extern "C" {
     void FUN_00188a20(void*);
     void FUN_003cc0a8(const void*);
     s32 FUN_00346898(CBike*, s32);
-    s32 FUN_00224fd0(void*, void*, s32, s32);
+    CAnimBlendAssociation* FUN_00224fd0(void*, void*, s32, s32);
     CAnimBlendAssociation* FUN_00219438(CPed*);
-    void FUN_002fd098(void);
-    void FUN_002fd838(void);
-    void FUN_002fd668(void);
+    void FUN_002fd098(void*, void*);
+    void FUN_002fd838(void*, void*);
+    void FUN_002fd668(void*, void*);
     void FUN_002022f0(CPed*, s32, s32, s32);
     void FUN_00300818(void*, void*, u16, s32);
     s32 FUN_0020c320(void*);
@@ -403,8 +401,11 @@ extern "C" {
     void FUN_0046fe00(void);
     CAnimBlendAssociation* FUN_00225148(void*, RwObject*, s32, s32, f32);
     void FUN_0018eb70(CAnimBlendAssociation*, f32);
-    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, CBmx*), CBmx*);
-    void FUN_00250a88(void*, CBmx*);
+    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
+    void CBmx_ApplySprintImpulse(void*, void*) __asm__("FUN_00250a88");
+    void CBmx_CalcWheelSuspension(CBmx*, f32*, f32*) __asm__("FUN_00250b68");
+    void CBmx_ProcessPedEnterExit(CBmx*, CPed*, s32) __asm__("FUN_00253118");
+    void CBmx_ProcessSprint(CBmx*) __asm__("FUN_002507a8");
     void FUN_001ef918(CPed*, s32);
     void FUN_0033e238(CPed*, CBike*, s32*, tBikeHandlingData*, s32);
     f32 FUN_0044aa28(f32, f32);
@@ -412,7 +413,6 @@ extern "C" {
     void FUN_002cf818(CBike*, s32*);
     void FUN_00345078(CBike*, s32*);
     s32 FUN_002852c0(CPad*);
-    void FUN_002507a8(CBmx*);
     f32 FUN_0023a948(CPed*, s32);
     f32 FUN_0023ab80(CPed*, s32);
     s32 FUN_002861d0(CPad*);
@@ -1104,7 +1104,7 @@ static inline CHud* GetHud(void) {
 }
 
 static inline CPed* GetPlayerPed(void) {
-    return reinterpret_cast<CPed*>(FUN_0024a430());
+    return FUN_0024a430();
 }
 
 static inline void RemovePlayerFromVehicleOnWB(CPed* ped) {
@@ -2310,7 +2310,7 @@ s32 CBmx::ProcessControlSwitch(s32* pFlags, s32 bInit) {
                 }
             }
 
-            FUN_002507a8(this);
+            CBmx_ProcessSprint(this);
             CAnimBlendAssociation* sprintPedal = FUN_001787e8(driver->m_pRwObject, 0xCF);
             if (FUN_0023a948(driver, 1) > 1.2f ||
                 (FUN_0023ab80(driver, 1) > 1.0f && sprintPedal != NULL && sprintPedal->m_fBlendAmount > 0.5f)) {
@@ -2702,10 +2702,11 @@ extern "C" {
 #ifdef NON_MATCHING
 void CBmx_ProcessSprint(CBmx* self) {
     CAnimBlendAssociation* assoc = NULL;
-    if (self->m_pDriver != NULL) {
-        assoc = FUN_001787e8(((CPed*)self->m_pDriver)->m_pRwObject, 0xCD);
+    CPed* driver = static_cast<CPed*>(self->m_pDriver);
+    if (driver != NULL) {
+        assoc = FUN_001787e8(driver->m_pRwObject, 0xCD);
     }
-    if (self->m_nEntityStatus == 0 && self->m_pDriver != NULL && ((CPed*)self->m_pDriver)->IsPlayer()) {
+    if (self->m_nEntityStatus == 0 && driver != NULL && driver->IsPlayer()) {
         CPad* pad = CPad::GetPad(0);
         if ((pad->NewState.Cross != 0 && pad->OldState.Cross == 0) &&
             pad->DisablePlayerControls == 0 &&
@@ -2714,7 +2715,7 @@ void CBmx_ProcessSprint(CBmx* self) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            assoc = FUN_00225148(D_0048F048, ((CPed*)self->m_pDriver)->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
+            assoc = FUN_00225148(D_0048F048, driver->m_pRwObject, self->m_nBikeAnimType, 0xCD, 8.0f);
             FUN_0018eb70(assoc, 0.0f);
             assoc->m_nFlags &= ~1U;
         }
@@ -2731,7 +2732,7 @@ void CBmx_ProcessSprint(CBmx* self) {
                 FUN_0018eb70(assoc, 0.06f);
             } else {
                 assoc->m_nFlags |= 1U;
-                FUN_0018ece8(assoc, FUN_00250a88, self);
+                FUN_0018ece8(assoc, CBmx_ApplySprintImpulse, self);
             }
         } else if (assoc != NULL) {
             assoc->m_nFlags |= 5U;
@@ -2739,7 +2740,7 @@ void CBmx_ProcessSprint(CBmx* self) {
         }
         if (assoc != NULL && assoc->m_fBlendAmount > 0.5f) {
             self->m_fGasPedal = 0.0f;
-            *(u32*)(FUN_0024a430() + 0x4F8) = 0;
+            GetPlayerPed()->m_fSprintEnergy = 0.0f;
             if (!self->m_bUnk45) {
                 if (self->m_afWheelSuspHeights[0] < 1.0f ||
                     self->m_afWheelSuspHeights[1] < 1.0f ||
@@ -2760,8 +2761,9 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_002507a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00250a88(void* unused, CBmxStub* self) {
+void CBmx_ApplySprintImpulse(void* unused, void* selfPtr) {
     (void)unused;
+    CBmx* self = static_cast<CBmx*>(selfPtr);
     if ((self->m_afWheelTimer[0] > 0.0f || self->m_afWheelTimer[1] > 0.0f) &&
         (self->m_afWheelTimer[2] > 0.0f || self->m_afWheelTimer[3] > 0.0f)) {
         f32 scale = self->m_fUnk6C0 * 0.04f;
@@ -2780,7 +2782,7 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00250a88);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00250b68(CBmxStub* self, f32* outWheelPos, f32* outAngle) {
+void CBmx_CalcWheelSuspension(CBmx* self, f32* outWheelPos, f32* outAngle) {
     f32 frontDelta = self->m_afWheelPosition[0] - self->m_afWheelBasePosition[0];
     f32 rearDelta = self->m_afWheelPosition[1] - self->m_afWheelBasePosition[1];
     f32 t = self->m_fUnk6DC;
@@ -3116,7 +3118,7 @@ void CBmx::PreRender(void) {
         f32 wheelPos = 0.0f;
         f32 wheelAngle = 0.0f;
         if (D_00487410 == 0) {
-            FUN_00250b68(this, &wheelPos, &wheelAngle);
+            CBmx_CalcWheelSuspension(this, &wheelPos, &wheelAngle);
         }
         compMat.Attach((CMatrix*)((u8*)m_aBikeNodes[1] + 0x10));
         CVectorPad pos = compMat.pos;
@@ -3198,26 +3200,35 @@ INCLUDE_ASM("asm/nonmatchings/restart_taxi", FUN_00252f98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00253118(CBmx* self, CPed* ped, s32 door) {
-    void* target = NULL;
+extern "C" void CBmx_ProcessPedEnterExit(CBmx* self, CPed* ped, s32 door) {
+    CPed* target = NULL;
     u16 state = ped->m_vehDoor;
+
     if (((self->m_nFlags >> 4) & 0x1F) == 4) {
         if (state == 0x14) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, (RwObject*)ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
-            FUN_00219418(ped, (s32)assoc);
+            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+            FUN_00219418(ped, assoc);
         } else {
             f32 rz = self->m_matrix.right.z;
             if (rz < 0.5f && rz > -0.5f && self->m_matrix.at.z > 0.0f) {
-                s32 isRear = (door == 2 || door == 4) ? 1 : 0;
-                if (D_0048F048 == NULL) {
-                    FUN_0046fe00();
+                if (door == 2 || door == 4) {
+                    if (D_0048F048 == NULL) {
+                        FUN_0046fe00();
+                    }
+                    s32 anim = FUN_00346898(self, 1);
+                    CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                    FUN_00219418(ped, assoc);
+                } else {
+                    if (D_0048F048 == NULL) {
+                        FUN_0046fe00();
+                    }
+                    s32 anim = FUN_00346898(self, 0);
+                    CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                    FUN_00219418(ped, assoc);
                 }
-                s32 anim = FUN_00346898(self, isRear);
-                s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
-                FUN_00219418(ped, assoc);
             } else {
                 s32 anim;
                 if (door == 2 || door == 4) {
@@ -3228,26 +3239,26 @@ extern "C" void FUN_00253118(CBmx* self, CPed* ped, s32 door) {
                 if (D_0048F048 == NULL) {
                     FUN_0046fe00();
                 }
-                s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, anim);
                 FUN_00219418(ped, assoc);
-                FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd098, (CBmx*)ped);
+                FUN_0018ece8(FUN_00219438(ped), FUN_002fd098, ped);
                 return;
             }
         }
-        FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd838, (CBmx*)ped);
+        FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
         self->BikeFlags64() |= 0x100000000ULL;
         return;
     }
 
     if (state == 0x14) {
-        CPed* drv = (CPed*)self->m_pDriver;
+        CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, (RwObject*)ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
-            FUN_00219418(ped, (s32)assoc);
-            FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd838, (CBmx*)ped);
+            CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+            FUN_00219418(ped, assoc);
+            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3259,20 +3270,20 @@ extern "C" void FUN_00253118(CBmx* self, CPed* ped, s32 door) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, (RwObject*)ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
+        CAnimBlendAssociation* assoc = FUN_00225148(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, 0xC4, 6.0f);
         ped->m_pVehicleAnim = assoc;
-        FUN_0018ece8(assoc, (void (*)(void*, CBmx*))FUN_002fd838, (CBmx*)ped);
+        FUN_0018ece8(assoc, FUN_002fd838, ped);
         target = drv;
     } else if ((u32)(door - 2) < 2) {
-        CPed* drv = (CPed*)self->m_pDriver;
+        CPed* drv = static_cast<CPed*>(self->m_pDriver);
         if (drv == NULL) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
             s32 anim = FUN_00346898(self, door == 2 ? 1 : 0);
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
             FUN_00219418(ped, assoc);
-            FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd838, (CBmx*)ped);
+            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
@@ -3289,24 +3300,41 @@ extern "C" void FUN_00253118(CBmx* self, CPed* ped, s32 door) {
             self->BikeFlags64() |= 0x100000000ULL;
             return;
         }
-        if (D_0048F048 == NULL) {
-            FUN_0046fe00();
-        }
-        s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, (door == 2) ? 0x76 : 0x77);
-        FUN_00219418(ped, assoc);
-        FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd668, (CBmx*)ped);
-        target = drv;
-        self->m_nGettingInFlags = -1;
-    } else {
-        CPed* pass = (CPed*)FUN_003f3968(self, 0);
-        if (pass == NULL) {
+        if (door == 2) {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            s32 anim = FUN_00346898(self, (door == 4) ? 1 : 0);
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
             FUN_00219418(ped, assoc);
-            FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd838, (CBmx*)ped);
+        } else {
+            if (D_0048F048 == NULL) {
+                FUN_0046fe00();
+            }
+            CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+            FUN_00219418(ped, assoc);
+        }
+        FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+        target = drv;
+        self->m_nGettingInFlags = -1;
+    } else {
+        CPed* pass = FUN_003f3968(self, 0);
+        if (pass == NULL) {
+            if (door == 4) {
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                s32 anim = FUN_00346898(self, 1);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                FUN_00219418(ped, assoc);
+            } else {
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                s32 anim = FUN_00346898(self, 0);
+                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, self->m_nBikeAnimType, anim);
+                FUN_00219418(ped, assoc);
+            }
+            FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
         } else {
             f32 spd = sqrtf_ee(self->m_vecFrictionMoveSpeed.x * self->m_vecFrictionMoveSpeed.x
                              + self->m_vecFrictionMoveSpeed.y * self->m_vecFrictionMoveSpeed.y
@@ -3316,21 +3344,31 @@ extern "C" void FUN_00253118(CBmx* self, CPed* ped, s32 door) {
                 FUN_002022f0(ped, 1000, (state == 10 || state == 11) ? 0x1F : 0x1D, 0);
                 return;
             }
-            if (pass->m_nPedState != 0x37 || (pass->m_nPedFlags0 & 0x0004000000000000ULL)) {
+            if (FUN_003f3968(self, 0)->m_nPedState != 0x37 ||
+                (FUN_003f3968(self, 0)->m_nPedFlags0 & 0x0004000000000000ULL)) {
                 FUN_003021c0(ped);
                 self->BikeFlags64() |= 0x100000000ULL;
                 return;
             }
-            if (D_0048F048 == NULL) {
-                FUN_0046fe00();
+            if (door == 4) {
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
+                FUN_00219418(ped, assoc);
+            } else {
+                if (D_0048F048 == NULL) {
+                    FUN_0046fe00();
+                }
+                CAnimBlendAssociation* assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
+                FUN_00219418(ped, assoc);
             }
-            s32 assoc = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, (door == 4) ? 0x76 : 0x77);
-            FUN_00219418(ped, assoc);
-            FUN_0018ece8(FUN_00219438(ped), (void (*)(void*, CBmx*))FUN_002fd668, (CBmx*)ped);
-            target = pass;
+            FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+            target = FUN_003f3968(self, 0);
             self->m_nGettingInFlags = -1;
         }
     }
+
     self->BikeFlags64() |= 0x100000000ULL;
     if (target != NULL) {
         FUN_00300818(target, self, state, 0);
