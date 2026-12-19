@@ -666,7 +666,9 @@ public:
     };
     u8 m_padCF0[0x22];          // 0xCF0..0xD11
     u8 m_nPlayerFlagsD12;       // 0xD12
-    u8 m_padD13[0x0D];          // 0xD13..0xD1F
+    u8 m_padD13[0x05];          // 0xD13..0xD17
+    s32 m_nPlayerMarkerEnabled; // 0xD18..0xD1B
+    u8 m_padD1C[4];             // 0xD1C..0xD1F
 
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];

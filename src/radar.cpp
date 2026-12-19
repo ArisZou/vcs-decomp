@@ -5,12 +5,12 @@
 #include "CPed.h"
 #include "CObject.h"
 #include "CRect.h"
+#include "CModelInfo.h"
 
 extern "C" {
 
 extern u32 D_00481924;
 extern s32 D_00481928;
-extern u32 D_00486518;
 extern void* D_00487A94;
 extern void* D_00487A98;
 extern void* D_00487AA4;
@@ -71,9 +71,7 @@ extern const char D_0049A7D0[];
 extern const char D_0049A7E0[];
 extern const char D_0049A7E8[];
 extern const char D_0049A7F0[];
-extern u8 D_0049A808;
-extern u8 D_0049A809;
-extern u8 D_0049A80A;
+extern u8 D_0049A808[];
 extern u32 D_0049A810;
 extern u32 D_0049A818;
 extern u32 D_0049A820;
@@ -164,12 +162,15 @@ extern const char D_0049A448[];
 extern const char D_0049A458[];
 extern const char D_0049A468[];
 
-void FUN_0016c4b0(f32, f32, s32, u32, u32, void*, u8, u8, u8, u8, u32);
-void FUN_0016eb38(f32, f32, u32, s32, void*, u8, u8, u8, u8, u32);
+void FUN_0016c4b0(f32 size, f32 pulseFraction, f32 brightness, u32 id, u16 type,
+                  CVectorPad* pos, u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod,
+                  s16 rotateRate, CVectorPad* dir, u8 forcePos, u8 active);
+void FUN_0016eb38(f32 size, f32 pulseFraction, u32 id, u16 type, CVectorPad* pos,
+                  u8 r, u8 g, u8 b, u8 a, u16 pulsePeriod, s32 unk);
 void FUN_00175198(s32, s32);
 void FUN_00175408(s32, s32, s32, s32);
 void* FUN_0019b2e8(void*);
-void* FUN_0019b478(u32);
+void* FUN_0019b478(void*);
 s32 FUN_00219d50(void*);
 void FUN_0021fa38(void*, void*, s32, s32);
 void* FUN_0024a238(void);
@@ -248,7 +249,7 @@ void* FUN_00471818(void*, s32);
 u32 FUN_00110e30(u8* radar, u32 idx);
 s32 FUN_00110e78(u8* radar, s32 blipIndex);
 f32 FUN_001145e8(u8* radar, f32* point);
-u8 FUN_00114678(u8* radar, f32 dist);
+u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) __asm__("FUN_00114678");
 void FUN_00114758(u8* radar, f32* out, f32* in);
 void FUN_00114ab0(u8* radar);
 void FUN_00114c98(u8* radar, f32* out, f32* in, f32 scale);
@@ -276,6 +277,8 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) __asm__("FUN_001112c0");
 void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) __asm__("FUN_00111c30");
 s32 CRadar_DrawLegend(CRadar* radar, s32 x, s32 y, u64 spriteAndColor) __asm__("FUN_00112498");
 void CRadar_ShowRadarMarker(CRadar* radar, CVectorPad* pos, u32 color, f32 radius) __asm__("FUN_00116860");
+void CRadar_DrawBlips(CRadar* radar) __asm__("FUN_00113418");
+void CRadar_Draw3dMarkers(CRadar* radar) __asm__("FUN_00113d50");
 
 struct sRadarBuildingInfo {
     u8 m_pad00[0x10];
@@ -533,7 +536,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
     f32 ang = FUN_003690b0(0.0f, 0.0f, pos.x - px, pos.y - py);
     u8 alpha = 0xFF;
     if (ang >= -170.0f && ang <= 170.0f && trace->m_nSprite != 0x10) {
-        alpha = FUN_00114678(radarBase, dist);
+        alpha = CRadar_CalculateBlipAlpha(radar, dist);
     }
     FUN_00114758(radarBase, screenPt, radarPt);
     if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
@@ -702,7 +705,7 @@ void CRadar_DrawEntityBlip(CRadar* radar, s32 idx) {
         f32 screenPt[2];
         FUN_00114c98(radarBase, radarPt, &pos.x, 1.0f);
         f32 dist = FUN_001145e8(radarBase, radarPt);
-        u8 alpha = FUN_00114678(radarBase, dist);
+        u8 alpha = CRadar_CalculateBlipAlpha(radar, dist);
         FUN_00114758(radarBase, screenPt, radarPt);
         if (!trace->m_bShortRange || dist <= 1.0f || radar->m_bFrontendOpen != 0) {
             u8 sprite = trace->m_nSprite;
@@ -933,7 +936,8 @@ INCLUDE_ASM("asm/nonmatchings/radar", func_00112A64);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00113418(u8* radar) {
+void CRadar_DrawBlips(CRadar* radar) {
+    u8* radarBase = reinterpret_cast<u8*>(radar);
     if (D_006F4D14 == 1) {
         return;
     }
@@ -949,235 +953,302 @@ void FUN_00113418(u8* radar) {
     FUN_00175198(8, 5);
     FUN_00175198(9, 6);
     FUN_00175198(0xB, 0);
-    f32 zero[2] = { 0.0f, 0.0f };
+
+    f32 zero[2];
+    zero[0] = 0.0f;
+    zero[1] = 0.0f;
     f32 screenPt[2];
-    FUN_00114758(radar, screenPt, zero);
+    FUN_00114758(radarBase, screenPt, zero);
     f32 angle = FUN_0024a568();
-    if (radar[0x1AD9] == 0) {
-        u8 col[4];
-        FUN_003287d8(col, 0xFF, 0xFF, 0xFF, radar[0x1AD0]);
-        u8* pInfo = (u8*)FUN_0024a430();
-        if (*(s32*)(pInfo + 0xD18) != 0) {
-            if (*(s16*)(D_006F4540 + (u32)D_006F4520 * 0x270) != 1) {
-                FUN_00116ac8(radar, radar + 0x19F0, screenPt[0], screenPt[1],
-                             angle - (D_004D3E78 + 3.1415927f), radar[0x1AD0], col[0], col[1], col[2]);
+    if (radar->m_bFrontendOpen == 0) {
+        CRGBA col;
+        FUN_003287d8(&col, 0xFF, 0xFF, 0xFF, radar->m_nRadarAlpha);
+        CPed* pPlayer = static_cast<CPed*>(FUN_0024a430());
+        if (pPlayer->m_nPlayerMarkerEnabled != 0) {
+            if (*reinterpret_cast<s16*>(D_006F4540 + static_cast<u32>(D_006F4520) * 0x270) != 1) {
+                FUN_00116ac8(radarBase, radar->m_RadarSprites, screenPt[0], screenPt[1],
+                             angle - (D_004D3E78 + 3.1415927f), radar->m_nRadarAlpha,
+                             col.r, col.g, col.b);
             } else {
-                FUN_00116ac8(radar, radar + 0x19F0, screenPt[0], screenPt[1],
-                             angle + 3.1415927f, radar[0x1AD0], col[0], col[1], col[2]);
+                FUN_00116ac8(radarBase, radar->m_RadarSprites, screenPt[0], screenPt[1],
+                             angle + 3.1415927f, radar->m_nRadarAlpha, col.r, col.g, col.b);
             }
         }
-        f32 northWorld[2] = { D_004D3E68, D_004D3E6C + *(f32*)(radar + 0x1AC8) * 1.4142135f };
+        f32 northWorld[2] = { D_004D3E68, D_004D3E6C + radar->m_fRadarRange * 1.4142135f };
         f32 northRadar[2];
-        FUN_00114c98(radar, northRadar, northWorld, 1.0f);
-        FUN_001145e8(radar, northRadar);
-        FUN_00114758(radar, screenPt, northRadar);
-        FUN_00116cd8(radar, screenPt[0], screenPt[1], 3, radar[0x1AD0], 0xFF, 0xFF, 0xFF);
+        FUN_00114c98(radarBase, northRadar, northWorld, 1.0f);
+        FUN_001145e8(radarBase, northRadar);
+        FUN_00114758(radarBase, screenPt, northRadar);
+        FUN_00116cd8(radarBase, screenPt[0], screenPt[1], 3, radar->m_nRadarAlpha, 0xFF, 0xFF, 0xFF);
     }
+
     for (s32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if (((flags >> 2) & 1) && !(flags & 1)) {
-            s32 type = *(s32*)(trace + 0x284);
-            u8 sprite = trace[0x2A9];
-            if ((type >= 1 && type <= 3) || type == 6) {
-                if (sprite == 7 && (D_004CD121 == 0 || radar[0x1AD9] == 0)) {
-                    CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
-                }
-            } else if (type == 4 || type == 5) {
-                if ((sprite == 9 || sprite == 0x1D) && (sprite != 0x1D || radar[0x1AD9] == 0) &&
-                    (D_004CD121 == 0 || radar[0x1AD9] == 0)) {
-                    CRadar_DrawCoordBlip(reinterpret_cast<CRadar*>(radar), i);
-                }
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (!trace->m_bInUse || trace->m_bUnused0) {
+            continue;
+        }
+        u8 sprite = trace->m_nSprite;
+        switch (trace->m_eBlipType) {
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+            if (sprite == 7 && (D_004CD121 == 0 || radar->m_bFrontendOpen == 0)) {
+                CRadar_DrawEntityBlip(radar, i);
             }
+            break;
+        case 4:
+        case 5:
+            if ((sprite == 9 || sprite == 0x1D) &&
+                (sprite != 0x1D || radar->m_bFrontendOpen == 0) &&
+                (D_004CD121 == 0 || radar->m_bFrontendOpen == 0)) {
+                CRadar_DrawCoordBlip(radar, i);
+            }
+            break;
+        default:
+            break;
         }
     }
     for (s32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if (((flags >> 2) & 1) && !(flags & 1)) {
-            u8 sprite = trace[0x2A9];
-            if (sprite == 5 || sprite == 6 || sprite == 8 || sprite == 0x1D || sprite == 4) {
-                s32 type = *(s32*)(trace + 0x284);
-                if (D_004CD121 == 0 || radar[0x1AD9] == 0) {
-                    if ((type >= 1 && type <= 3) || type == 6) {
-                        CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
-                    } else if (type == 4 || type == 5) {
-                        CRadar_DrawCoordBlip(reinterpret_cast<CRadar*>(radar), i);
-                    }
-                }
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (!trace->m_bInUse || trace->m_bUnused0) {
+            continue;
+        }
+        u8 sprite = trace->m_nSprite;
+        if (sprite != 5 && sprite != 6 && sprite != 8 && sprite != 0x1D && sprite != 4) {
+            continue;
+        }
+        switch (trace->m_eBlipType) {
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+                CRadar_DrawEntityBlip(radar, i);
             }
+            break;
+        case 4:
+        case 5:
+            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+                CRadar_DrawCoordBlip(radar, i);
+            }
+            break;
+        default:
+            break;
         }
     }
     for (s32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if (((flags >> 2) & 1) && !(flags & 1)) {
-            s32 type = *(s32*)(trace + 0x284);
-            if (type == 4 || type == 5) {
-                u8 sprite = trace[0x2A9];
-                if (sprite != 5 && sprite != 6 && sprite != 8 && sprite != 7 && sprite != 9 && sprite != 0x1D && sprite != 4) {
-                    if (D_004CD121 == 0 || radar[0x1AD9] == 0) {
-                        CRadar_DrawCoordBlip(reinterpret_cast<CRadar*>(radar), i);
-                    }
-                }
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (!trace->m_bInUse || trace->m_bUnused0) {
+            continue;
+        }
+        switch (trace->m_eBlipType) {
+        case 4:
+        case 5: {
+            u8 sprite = trace->m_nSprite;
+            if (sprite == 5 || sprite == 6 || sprite == 8 || sprite == 7 ||
+                sprite == 9 || sprite == 0x1D || sprite == 4) {
+                break;
             }
+            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+                CRadar_DrawCoordBlip(radar, i);
+            }
+            break;
+        }
+        default:
+            break;
         }
     }
     for (s32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if (((flags >> 2) & 1) && !(flags & 1)) {
-            s32 type = *(s32*)(trace + 0x284);
-            if ((type >= 1 && type <= 3) || type == 6) {
-                u8 sprite = trace[0x2A9];
-                if (sprite != 5 && sprite != 6 && sprite != 8 && sprite != 7 && sprite != 4) {
-                    if (D_004CD121 == 0 || radar[0x1AD9] == 0) {
-                        CRadar_DrawEntityBlip(reinterpret_cast<CRadar*>(radar), i);
-                    }
-                }
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (!trace->m_bInUse || trace->m_bUnused0) {
+            continue;
+        }
+        switch (trace->m_eBlipType) {
+        case 1:
+        case 2:
+        case 3:
+        case 6: {
+            u8 sprite = trace->m_nSprite;
+            if (sprite == 5 || sprite == 6 || sprite == 8 || sprite == 7 || sprite == 4) {
+                break;
             }
+            if (D_004CD121 == 0 || radar->m_bFrontendOpen == 0) {
+                CRadar_DrawEntityBlip(radar, i);
+            }
+            break;
+        }
+        default:
+            break;
         }
     }
-    if (radar[0x1AD9] != 0) {
-        f32 ox = *(f32*)(radar + 0x1AF0);
-        f32 oy = *(f32*)(radar + 0x1AF4);
-        f32 oz = *(f32*)(radar + 0x1AF8);
-        f32 pt[2];
-        f32 radarPt[2];
-        if (ox == 0.0f && oy == 0.0f && oz == 0.0f) {
-            if (D_004CD121 == 0) {
-                f32* pPos = (f32*)FUN_0024a4d0();
-                pt[0] = pPos[0];
-                pt[1] = pPos[1];
-            } else {
-                pt[0] = -1302.53f;
-                pt[1] = 1332.85f;
-            }
-        } else if (*(f32*)(radar + 0x1B00) == 0.0f && *(f32*)(radar + 0x1B04) == 0.0f && *(f32*)(radar + 0x1B08) == 0.0f) {
-            pt[0] = ox;
-            pt[1] = oy;
+
+    CRect bounds;
+    FUN_002bf1a8(&bounds);
+    f32 extent = radar->m_fRadarRange * 1.4142135f;
+    bounds.left = D_004D3E68 - extent;
+    bounds.top = D_004D3E6C + extent;
+    bounds.right = D_004D3E68 + extent;
+    bounds.bottom = D_004D3E6C - extent;
+
+    if (radar->m_bFrontendOpen == 0) {
+        return;
+    }
+
+    const CVectorPad& origin = radar->m_vecRadarOrigin;
+    const CVectorPad& prevOrigin = radar->m_vecRadarOriginPrev;
+    f32 pt[2];
+    f32 radarPt[2];
+    if (origin.x == 0.0f && origin.y == 0.0f && origin.z == 0.0f) {
+        if (D_004CD121 == 0) {
+            CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+            pt[0] = playerPos->x;
+            pt[1] = playerPos->y;
+            FUN_00114c98(radarBase, radarPt, pt, 1.0f);
         } else {
-            f32* pPos = (f32*)FUN_0024a4d0();
-            pt[0] = ox + pPos[0] - *(f32*)(radar + 0x1B00);
-            pt[1] = oy + pPos[1] - *(f32*)(radar + 0x1B04);
+            pt[0] = -1302.53f;
+            pt[1] = 1332.85f;
+            FUN_00114c98(radarBase, radarPt, pt, 1.0f);
         }
-        FUN_00114c98(radar, radarPt, pt, 1.0f);
-        FUN_001145e8(radar, radarPt);
-        FUN_00114758(radar, screenPt, radarPt);
-        u8* pInfo = (u8*)FUN_0024a430();
-        if (pInfo != NULL && radar[0x1AD8] != 0) {
-            f32 dir = 0.0f;
-            if (-*(f32*)(pInfo + 0x10) != 0.0f || *(f32*)(pInfo + 0x14) != 0.0f) {
-                dir = FUN_0044a648(-*(f32*)(pInfo + 0x10), *(f32*)(pInfo + 0x14));
-            }
-            FUN_00116e08(radar, screenPt[0], screenPt[1], dir);
-        }
+    } else if (prevOrigin.x == 0.0f && prevOrigin.y == 0.0f && prevOrigin.z == 0.0f) {
+        pt[0] = origin.x;
+        pt[1] = origin.y;
+        FUN_00114c98(radarBase, radarPt, pt, 1.0f);
+    } else {
+        CVectorPad* playerPos = static_cast<CVectorPad*>(FUN_0024a4d0());
+        pt[0] = origin.x + playerPos->x - prevOrigin.x;
+        pt[1] = origin.y + playerPos->y - prevOrigin.y;
+        FUN_00114c98(radarBase, radarPt, pt, 1.0f);
     }
+    FUN_001145e8(radarBase, radarPt);
+    FUN_00114758(radarBase, screenPt, radarPt);
+
+    CPed* pPlayer = static_cast<CPed*>(FUN_0024a430());
+    if (pPlayer == NULL || radar->m_bDrawPlayerMarker == 0) {
+        return;
+    }
+    CPed* pPlayerDir = static_cast<CPed*>(FUN_0024a430());
+    f32 dir = 0.0f;
+    if (-pPlayerDir->m_matrix.up.x != 0.0f || pPlayerDir->m_matrix.up.y != 0.0f) {
+        dir = FUN_0044a648(-pPlayerDir->m_matrix.up.x, pPlayerDir->m_matrix.up.y);
+    }
+    FUN_00116e08(radarBase, screenPt[0], screenPt[1], dir);
 }
 
-void FUN_00113d50(u8* radar) {
+void CRadar_Draw3dMarkers(CRadar* radar) {
+    u8* radarBase = reinterpret_cast<u8*>(radar);
     for (u32 i = 0; i < 75; i++) {
-        u8* trace = radar + i * 0x30;
-        u64 flags = *(u64*)(trace + 0x2A0);
-        if (((flags >> 2) & 1) && !(flags & 1)) {
-            u32 display = (u32)((flags >> 5) & 7);
-            s32 type = *(s32*)(trace + 0x284);
-            if (type == 1) {
-                u8* veh = (u8*)FUN_004717d0(D_00487A98, *(s32*)(trace + 0x288));
-                if (veh != NULL && (display == 3 || display == 1)) {
-                    f32 pos[4];
-                    pos[0] = *(f32*)(veh + 0x30);
-                    pos[1] = *(f32*)(veh + 0x34);
-                    pos[2] = *(f32*)(veh + 0x38) + *(f32*)(*(u8**)(*(u8**)(*(s16*)(veh + 0x56) * 4 + D_00486518) + 0x14) + 0x28) * 1.2f + 2.5f;
-                    pos[3] = *(f32*)(veh + 0x3C);
-                    u32 col = (*(s32*)(trace + 0x280) == 0) ? D_0049A810 : D_0049A818;
-                    u32 unk = (D_00489F7C != 0) ? 2 : 1;
-                    FUN_0016c4b0(2.5f, 0.2f, 0, i | ((u32)*(u16*)(trace + 0x2AA) << 16), unk, pos,
-                                 (u8)col, (u8)(col >> 8), (u8)(col >> 16), radar[0x1AD0], 0x400);
-                }
-            } else if (type == 2) {
-                u8* ped = (u8*)FUN_00471788(D_00487A94, *(s32*)(trace + 0x288));
-                u8* ent = NULL;
-                bool inVeh = false;
-                if (ped != NULL) {
-                    ent = ped;
-                    if (FUN_00219d50(ped) != 0) {
-                        ent = *(u8**)(ped + 0x480);
-                        inVeh = (ent != NULL);
-                    }
-                }
-                if (display == 3 || display == 1) {
-                    f32 h = (D_00489F7C == 0) ? 1.5f : 0.5f;
-                    f32 h2 = (D_00489F7C == 0) ? 1.0f : 0.8f;
-                    f32 pos[4];
-                    pos[0] = *(f32*)(ent + 0x30);
-                    pos[1] = *(f32*)(ent + 0x34);
-                    pos[2] = *(f32*)(ent + 0x38) + h + h2;
-                    pos[3] = *(f32*)(ent + 0x3C);
-                    u32 col = (*(s32*)(trace + 0x280) == 0) ? D_0049A810 : D_0049A818;
-                    s32 st = (ped != NULL) ? *(s32*)(ped + 0x8C4) : 0;
-                    if (ped != NULL && (st == 0x3F || st == 0x3D || st == 0x34 || st == 0x35)) {
-                        void* anim = FUN_0019b478(*(u32*)(ped + 0x50));
-                        s32 bone = FUN_0024e880(anim, *(u32*)(*(u8**)(ped + 0x2C0) + 0x14));
-                        u8* mats = (u8*)FUN_0024e878(anim);
-                        f32* m = (f32*)(mats + bone * 0x40);
-                        pos[0] = m[12];
-                        pos[1] = m[13];
-                    } else if (inVeh) {
-                        pos[2] = *(f32*)(ent + 0x38) + *(f32*)(*(u8**)(*(u8**)(*(s16*)(ent + 0x56) * 4 + D_00486518) + 0x14) + 0x28) * 1.2f + h;
-                    }
-                    u32 unk = (D_00489F7C != 0) ? 2 : 1;
-                    FUN_0016c4b0(h, 0.2f, 0, i | ((u32)*(u16*)(trace + 0x2AA) << 16), unk, pos,
-                                 (u8)col, (u8)(col >> 8), (u8)(col >> 16), radar[0x1AD0], 0x400);
-                }
-            } else if (type == 3) {
-                u8* obj = (u8*)FUN_00471818(D_00487AA4, *(s32*)(trace + 0x288));
-                if (display == 4) {
-                    f32 pos[4];
-                    pos[0] = *(f32*)(obj + 0x30);
-                    pos[1] = *(f32*)(obj + 0x34);
-                    pos[2] = *(f32*)(obj + 0x38);
-                    pos[3] = *(f32*)(obj + 0x3C);
-                    f32 out[3];
-                    f32 w = 0.0f, h = 0.0f;
-                    if (FUN_0039fc48(pos, out, &w, &h, 1) != 0) {
-                        FUN_00175198(6, 0);
-                        FUN_00175198(4, 0);
-                        FUN_00175198(10, 1);
-                        FUN_00175198(8, 5);
-                        FUN_00175198(9, 6);
-                        FUN_00175198(1, *(s32*)D_006EDD94);
-                        u32 col = FUN_00116928(radar, *(u32*)(trace + 0x280), (u32)((flags >> 1) & 1));
-                        FUN_003a03a8(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
-                                     (u8)(col >> 24), (u8)(col >> 16), (u8)(col >> 8), 0xFF, 0xFF);
-                        FUN_00175198(10, 0);
-                        FUN_00175198(6, 1);
-                        FUN_00175198(4, 1);
-                    }
-                }
-                if (display == 3 || display == 1) {
-                    f32 h = (D_00489F7C == 0) ? 1.0f : 0.5f;
-                    f32 pos[4];
-                    pos[0] = *(f32*)(obj + 0x30);
-                    pos[1] = *(f32*)(obj + 0x34);
-                    pos[2] = *(f32*)(obj + 0x38) + *(f32*)(*(u8**)(*(u8**)(*(s16*)(obj + 0x56) * 4 + D_00486518) + 0x14) + 0x28) + h;
-                    pos[3] = *(f32*)(obj + 0x3C);
-                    if (D_00489F7C == 0) {
-                        pos[2] += 0.5f;
-                    }
-                    s32 c = *(s32*)(trace + 0x280);
-                    u32 col = (c == 0) ? D_0049A810 : (c == 2 ? D_0049A818 : D_0049A820);
-                    u32 unk = (D_00489F7C != 0) ? 2 : 1;
-                    FUN_0016c4b0(h, 0.2f, 0, i | ((u32)*(u16*)(trace + 0x2AA) << 16), unk, pos,
-                                 (u8)col, (u8)(col >> 8), (u8)(col >> 16), radar[0x1AD0], 0x400);
-                }
-            } else if (type == 5 && FUN_00255da8() == 0) {
-                if (display == 3 || display == 1) {
-                    FUN_0016eb38(2.0f, 0.2f, i | ((u32)*(u16*)(trace + 0x2AA) << 16), 6,
-                                 trace + 0x290, D_0049A808, D_0049A809, D_0049A80A,
-                                 (u8)((f32)radar[0x1AD0] * 0.8941177f), 0x800);
+        sRadarTrace* trace = &radar->m_RadarTrace[i];
+        if (!trace->m_bInUse || trace->m_bUnused0) {
+            continue;
+        }
+        u32 display = trace->m_eBlipDisplay;
+        u32 markerId = i | (static_cast<u32>(trace->m_BlipIndex) << 16);
+        switch (trace->m_eBlipType) {
+        case 1: {
+            CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, trace->m_nEntityHandle));
+            if (vehicle != NULL && (display == 3 || display == 1)) {
+                CVectorPad pos = vehicle->GetPosition();
+                pos.z += CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]
+                             ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + 2.5f;
+                u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
+                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                FUN_0016c4b0(2.5f, 0.2f, 0.0f, markerId, markerType, &pos,
+                             static_cast<u8>(col), static_cast<u8>(col >> 8),
+                             static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
+                             0x400, 5, NULL, 0, 0);
+            }
+            break;
+        }
+        case 2: {
+            CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, trace->m_nEntityHandle));
+            CEntity* entity = NULL;
+            bool inVehicle = false;
+            if (ped != NULL) {
+                entity = ped;
+                if (ped->IsInVehicle()) {
+                    entity = ped->m_pMyVehicle;
+                    inVehicle = (entity != NULL);
                 }
             }
+            if (display == 3 || display == 1) {
+                f32 height = (D_00489F7C == 0) ? 1.5f : 0.5f;
+                f32 heightOffset = (D_00489F7C == 0) ? 1.0f : 0.8f;
+                CVectorPad pos = entity->GetPosition();
+                pos.z += height + heightOffset;
+                u32 col = (trace->m_nColor == 0) ? D_0049A810 : D_0049A818;
+                if (ped != NULL && (ped->m_nPedState == 0x3F || ped->m_nPedState == 0x3D ||
+                                    ped->m_nPedState == 0x34 || ped->m_nPedState == 0x35)) {
+                    void* anim = FUN_0019b478(ped->m_pRwObject);
+                    s32 bone = FUN_0024e880(anim, ped->m_pFrames[1]->m_nBoneId);
+                    CMatrix* matrices = static_cast<CMatrix*>(FUN_0024e878(anim));
+                    pos.x = matrices[bone].pos.x;
+                    pos.y = matrices[bone].pos.y;
+                } else if (inVehicle) {
+                    pos.z = entity->GetPosition().z +
+                            CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]
+                                ->GetColModel()->m_boundBox.m_vecMax.z * 1.2f + height;
+                }
+                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
+                             static_cast<u8>(col), static_cast<u8>(col >> 8),
+                             static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
+                             0x400, 5, NULL, 0, 0);
+            }
+            break;
+        }
+        case 3: {
+            CObject* object = static_cast<CObject*>(FUN_00471818(D_00487AA4, trace->m_nEntityHandle));
+            if (display == 4) {
+                CVectorPad pos = object->GetPosition();
+                f32 out[3];
+                f32 width = 0.0f;
+                f32 height = 0.0f;
+                if (FUN_0039fc48(&pos, out, &width, &height, 1) != 0) {
+                    FUN_00175198(6, 0);
+                    FUN_00175198(4, 0);
+                    FUN_00175198(10, 1);
+                    FUN_00175198(8, 5);
+                    FUN_00175198(9, 6);
+                    FUN_00175198(1, *static_cast<s32*>(D_006EDD94[0]));
+                    u32 col = FUN_00116928(radarBase, trace->m_nColor, (trace->m_nFlags >> 1) & 1);
+                    FUN_003a03a8(out[0], out[1], out[2], 10.0f, 10.0f, 1.0f / out[2],
+                                 static_cast<u8>(col >> 24), static_cast<u8>(col >> 16),
+                                 static_cast<u8>(col >> 8), 0xFF, 0xFF);
+                    FUN_00175198(10, 0);
+                    FUN_00175198(6, 1);
+                    FUN_00175198(4, 1);
+                }
+            }
+            if (display == 3 || display == 1) {
+                f32 height = (D_00489F7C == 0) ? 1.0f : 0.5f;
+                CVectorPad pos = object->GetPosition();
+                pos.z += CModelInfo::ms_modelInfoPtrs[object->m_nModelIndex]
+                             ->GetColModel()->m_boundBox.m_vecMax.z + height;
+                if (D_00489F7C == 0) {
+                    pos.z += 0.5f;
+                }
+                s32 colorIdx = trace->m_nColor;
+                u32 col = (colorIdx == 0) ? D_0049A810
+                                          : (colorIdx == 2 ? D_0049A818 : D_0049A820);
+                u32 markerType = (D_00489F7C != 0) ? 2 : 1;
+                FUN_0016c4b0(height, 0.2f, 0.0f, markerId, markerType, &pos,
+                             static_cast<u8>(col), static_cast<u8>(col >> 8),
+                             static_cast<u8>(col >> 16), radar->m_nRadarAlpha,
+                             0x400, 5, NULL, 0, 0);
+            }
+            break;
+        }
+        case 5:
+            if (FUN_00255da8() == 0 && (display == 3 || display == 1)) {
+                u8 alpha = static_cast<u8>(static_cast<f32>(radar->m_nRadarAlpha) * 0.8941177f);
+                FUN_0016eb38(2.0f, 0.2f, markerId, 6, &trace->m_vecPos,
+                             D_0049A808[0], D_0049A808[1], D_0049A808[2],
+                             alpha, 0x800, 0);
+            }
+            break;
+        default:
+            break;
         }
     }
 }
@@ -1206,8 +1277,8 @@ f32 FUN_001145e8(u8* radar, f32* point) {
     return dist;
 }
 
-u8 FUN_00114678(u8* radar, f32 dist) {
-    if (radar[0x1AD9] != 0) {
+u8 CRadar_CalculateBlipAlpha(CRadar* radar, f32 dist) {
+    if (radar->m_bFrontendOpen != 0) {
         return 0xFF;
     }
     if (dist <= 1.0f) {
@@ -1217,8 +1288,10 @@ u8 FUN_00114678(u8* radar, f32 dist) {
         return 0x80;
     }
     f32 t = (dist - 1.0f) * (1.0f / 9.0f);
-    u8 alpha = (u8)((s32)(t * 128.0f) + (s32)((1.0f - t) * 255.0f));
-    return (u8)((f32)alpha * ((f32)radar[0x1AD0] * (1.0f / 255.0f)));
+    u8 alpha = static_cast<u8>(static_cast<s32>(t * 128.0f) +
+                               static_cast<s32>((1.0f - t) * 255.0f));
+    return static_cast<u8>(static_cast<f32>(alpha) *
+                           (static_cast<f32>(radar->m_nRadarAlpha) * (1.0f / 255.0f)));
 }
 
 void FUN_00114758(u8* radar, f32* out, f32* in) {
@@ -2116,7 +2189,7 @@ void FUN_00118360(u8* radar, f32 x, f32 y, f32 scale, s32 sx, s32 sy, s32 sw, s3
         }
     }
     FUN_00175408(sx, sy, sw, sh);
-    FUN_00113418(radar);
+    CRadar_DrawBlips(reinterpret_cast<CRadar*>(radar));
     if (hovered >= 0) {
         u8 boxCol[4], textCol[4];
         FUN_003287d8(boxCol, 0xFF, 0x8B, 0xC2, 0xB4);
