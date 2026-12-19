@@ -1,5 +1,6 @@
 #include "common.h"
 #include "CPathFind.h"
+#include "CCamera.h"
 
 static inline f32 sqrtf(f32 x) {
     f32 res;
@@ -12,12 +13,13 @@ extern s32 D_00489F7C;
 extern u32 D_004CD124;
 extern u8 D_00487498[];
 extern u8 D_00478B30 __asm__("FUN_00478b30");
-extern u8 D_006F44D0;
-extern u8 D_006F4F70;
 u8 FUN_00266b70(CCarPathLink* link);
-void FUN_00268750(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* outRect);
-s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra);
-s32 FUN_00269228(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath);
+s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen, CPathFind* paths, CVectorPad* pos, s32 bLowSpawnRate, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, void* camMatrix) __asm__("FUN_00268048");
+void CalcPathSectorRect(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* outRect) __asm__("FUN_00268750");
+s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) __asm__("FUN_00268880");
+s32 FindNthNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 n, s32 bWaterPath) __asm__("FUN_00268cf0");
+s32 RecordNodesInCircle(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, CPathNode** outNodes, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) __asm__("FUN_00268e98");
+s32 RecordNodesInSquare(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) __asm__("FUN_00269228");
 s32 FindSegmentCircleIntersection(f32 radius, f32* p1, f32* p2, f32* center, f32* outT1, f32* outT2) __asm__("FUN_00267e98");
 CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) __asm__("FUN_00266bc0");
 void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) __asm__("FUN_00266cf0");
@@ -110,7 +112,7 @@ void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos
 
     if (targetNodeId < 0) {
         tmpPos = *targetPos;
-        targetNodeId = FUN_00268880(distLimit, paths, &tmpPos, type, extra, 0, 0, 0, 0);
+        targetNodeId = FindNodeClosestToCoors(distLimit, paths, &tmpPos, type, extra, 0, 0, 0, 0);
     }
     if (targetNodeId < 0) {
         *pNumNodes = 0;
@@ -121,7 +123,7 @@ void DoPathSearch(f32 distLimit, CPathFind* paths, u8 type, CVectorPad* startPos
     }
     if (startNodeId < 0) {
         tmpPos = *startPos;
-        startNodeId = FUN_00268880(distLimit, paths, &tmpPos, type, extra, 0, 0, 0, 0);
+        startNodeId = FindNodeClosestToCoors(distLimit, paths, &tmpPos, type, extra, 0, 0, 0, 0);
         if (startNodeId < 0) {
             *pNumNodes = 0;
             if (pDist != NULL) {
@@ -205,7 +207,7 @@ void FindNextNodeWandering(CPathFind* paths, u8 type, CVectorPad* pos, CPathNode
     }
     {
         CVectorPad p = *pos;
-        s32 idx = FUN_00268880(100.0f, paths, &p, type, 0, 0, 0, 0, extra);
+        s32 idx = FindNodeClosestToCoors(100.0f, paths, &p, type, 0, 0, 0, 0, extra);
         if (idx == -1) {
             *nextDir = 0;
             *nextNode = NULL;
@@ -309,7 +311,7 @@ s32 GenerateCarCreationCoors(f32 x, f32 y, f32 dirX, f32 dirY, f32 spawnDist, f3
         p.x = x;
         p.y = y;
         p.z = 0.0f;
-        s32 count = FUN_00269228(310.0f, paths, &p, 0, 250, paths->m_carCreationNodes, ignoreDisabled, 0, 1, 0);
+        s32 count = RecordNodesInSquare(310.0f, paths, &p, 0, 250, paths->m_carCreationNodes, ignoreDisabled, 0, 1, 0);
         paths->m_numCarCreationNodes = count;
         FUN_00478aa8(paths->m_carCreationNodes, &paths->m_carCreationNodes[count], &D_00478B30);
         paths->m_carCreationIdx = 0;
@@ -437,7 +439,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00267e98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00268048(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen, CPathFind* paths, CVectorPad* pos, s32 bLowSpawnRate, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, void* camMatrix) {
+s32 GeneratePedCreationCoors(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffScreen, CPathFind* paths, CVectorPad* pos, s32 bLowSpawnRate, CVectorPad* outPos, u32* outNode1, u32* outNode2, f32* outPosBetween, void* camMatrix) {
     f32 px = pos->x;
     f32 py = pos->y;
     if (paths->m_numPedPathNodes == 0) {
@@ -448,7 +450,7 @@ s32 FUN_00268048(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffS
         p.x = px;
         p.y = py;
         p.z = 0.0f;
-        s32 count = FUN_00269228(160.0f, paths, &p, 1, 240, paths->m_pedCreationNodes, 1, 0, 0, 0);
+        s32 count = RecordNodesInSquare(160.0f, paths, &p, 1, 240, paths->m_pedCreationNodes, 1, 0, 0, 0);
         paths->m_numPedCreationNodes = count;
         FUN_00478aa8(paths->m_pedCreationNodes, &paths->m_pedCreationNodes[count], &D_00478B30);
         paths->m_pedCreationIdx = 0;
@@ -506,7 +508,12 @@ s32 FUN_00268048(f32 minDist, f32 maxDist, f32 minDistOffScreen, f32 maxDistOffS
                         f32 dx = cand.x - px;
                         f32 dy = cand.y - py;
                         f32 dist = sqrtf(dx * dx + dy * dy);
-                        s32 visible = FUN_003816f8(2.0f, &D_006F44D0, &cand, camMatrix ? camMatrix : &D_006F4F70);
+                        s32 visible;
+                        if (camMatrix != NULL) {
+                            visible = FUN_003816f8(2.0f, &D_006F44D0, &cand, camMatrix);
+                        } else {
+                            visible = FUN_003816f8(2.0f, &D_006F44D0, &cand, &D_006F44D0.m_cameraMatrix);
+                        }
                         f32 lo = visible ? minDist : minDistOffScreen;
                         f32 hi = visible ? maxDist : maxDistOffScreen;
                         if (lo < dist && dist < hi) {
@@ -537,7 +544,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268048);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00268750(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* outRect) {
+void CalcPathSectorRect(f32 dist, CPathFind* paths, CVectorPad* pos, s32 unused, f32* outRect) {
     s32 x1 = (s32)((pos->x - dist) * 0.0125f + 30.0f);
     s32 x2 = (s32)((pos->x + dist) * 0.0125f + 30.0f);
     s32 y1 = (s32)((pos->y - dist) * 0.0125f + 25.0f);
@@ -564,20 +571,20 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268750);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00268880(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) {
+s32 FindNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath, s32 extra) {
     f32 bestDist = distLimit * distLimit;
     s32 bestNode = -1;
     f32 rect[4];
     if (distLimit > 100.0f) {
         CVectorPad p = *pos;
-        bestNode = FUN_00268880(100.0f, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, ignoreSelected, bWaterPath, extra);
+        bestNode = FindNodeClosestToCoors(100.0f, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, ignoreSelected, bWaterPath, extra);
         if (bestNode != -1) {
             return bestNode;
         }
     }
     FUN_002bf1a8(rect);
     CVectorPad p = *pos;
-    FUN_00268750(distLimit, paths, &p, type, rect);
+    CalcPathSectorRect(distLimit, paths, &p, type, rect);
     for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
         for (s32 x = (s32)rect[0]; (f32)x <= rect[2]; x++) {
             CPathSector* sec = &paths->m_sectors[x][y];
@@ -620,7 +627,7 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268880);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00268cf0(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 n, s32 bWaterPath) {
+s32 FindNthNodeClosestToCoors(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 n, s32 bWaterPath) {
     s32 start = 0;
     s32 end = 0;
     if (type == 0) {
@@ -635,7 +642,7 @@ s32 FUN_00268cf0(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 
     }
     while (n >= 1) {
         CVectorPad p = *pos;
-        s32 node = FUN_00268880(distLimit, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, 1, bWaterPath, 0);
+        s32 node = FindNodeClosestToCoors(distLimit, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, 1, bWaterPath, 0);
         if (node < 0) {
             return -1;
         }
@@ -643,19 +650,19 @@ s32 FUN_00268cf0(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 
         paths->m_pathNodes[node].m_flags |= 0x200;
     }
     CVectorPad p = *pos;
-    return FUN_00268880(distLimit, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, 1, bWaterPath, 0);
+    return FindNodeClosestToCoors(distLimit, paths, &p, type, ignoreDisabled, ignoreBetweenLevels, 1, bWaterPath, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268cf0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00268e98(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, CPathNode** outNodes, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
+s32 RecordNodesInCircle(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, CPathNode** outNodes, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
     f32 maxDistSq = distLimit * distLimit;
     f32 rect[4];
     FUN_002bf1a8(rect);
     CVectorPad p = *pos;
-    FUN_00268750(distLimit, paths, &p, type, rect);
+    CalcPathSectorRect(distLimit, paths, &p, type, rect);
     s32 count = 0;
     for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
         for (s32 x = (s32)rect[0]; (f32)x <= rect[2]; x++) {
@@ -692,11 +699,11 @@ INCLUDE_ASM("asm/nonmatchings/pathfind", FUN_00268e98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00269228(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
+s32 RecordNodesInSquare(f32 distLimit, CPathFind* paths, CVectorPad* pos, u8 type, s32 maxNodes, u16* outNodeIds, s32 ignoreDisabled, s32 ignoreBetweenLevels, s32 ignoreSelected, s32 bWaterPath) {
     f32 rect[4];
     FUN_002bf1a8(rect);
     CVectorPad p = *pos;
-    FUN_00268750(distLimit, paths, &p, type, rect);
+    CalcPathSectorRect(distLimit, paths, &p, type, rect);
     s32 count = 0;
     for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
         for (s32 x = (s32)rect[0]; (f32)x <= rect[2]; x++) {
@@ -746,7 +753,7 @@ s32 FUN_00269600(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, u8 type)
     for (s32 attempt = 0; attempt < 2; attempt++) {
         bestNode = -1;
         CVectorPad p = *pos;
-        FUN_00268750(distLimit, paths, &p, type, rect);
+        CalcPathSectorRect(distLimit, paths, &p, type, rect);
         for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
             for (s32 x = (s32)rect[0]; (f32)x <= rect[2]; x++) {
                 CPathSector* sec = &paths->m_sectors[x][y];
@@ -797,7 +804,7 @@ void FUN_00269978(f32 minDist, f32 maxDist, CPathFind* paths, CVectorPad* pos, u
     u32 bestNode1 = 0;
     u32 bestNode2 = 0;
     CVectorPad p = *pos;
-    FUN_00268750(maxDist, paths, &p, type, rect);
+    CalcPathSectorRect(maxDist, paths, &p, type, rect);
     for (s32 y = (s32)rect[3]; (f32)y <= rect[1]; y++) {
         for (s32 x = (s32)rect[0]; (f32)x <= rect[2]; x++) {
             CPathSector* sec = &paths->m_sectors[x][y];
