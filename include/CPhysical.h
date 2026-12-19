@@ -95,6 +95,10 @@ public:
     s32 CheckCollision() __asm__("FUN_0034a220");
     bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
     bool ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impulseA, f32& impulseB) __asm__("FUN_0034b128");
+    bool ApplyCollisionAlt(CEntity* other, CColPoint& colPoint, f32& impulse, CVectorPad& moveSpeed, CVectorPad& turnSpeed) __asm__("FUN_0034d670");
+    bool ApplySpringCollision(f32 springConst, f32 springRatio, f32 bias, CVectorPad& springDir, CVectorPad& point, f32& impulse) __asm__("FUN_0034e0e8");
+    bool ApplySpringCollisionAlt(f32 springConst, f32 springRatio, f32 bias, CVectorPad& springDir, CVectorPad& point, CVectorPad& forceDir, f32& impulse) __asm__("FUN_0034e1d8");
+    bool ApplySpringDampening(f32 damping, f32 dampingLimit, CVectorPad& springDir, CVectorPad& point, CVectorPad& speed) __asm__("FUN_0034e348");
 };
 
 #endif /* CPHYSICAL_H */

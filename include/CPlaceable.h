@@ -69,7 +69,8 @@ public:
             u64 m_nRest4 : 60;
         };
         struct {
-            u64 m_nPad0_12 : 13;
+            u64 m_nPad0_11 : 12;
+            u64 m_bHasContacted : 1;       // 0x48 bit 12
             u64 m_bPedPhysics : 1;         // 0x48 bit 13
             u64 m_bIsStuck : 1;            // 0x48 bit 14
             u64 m_bIsInSafePosition : 1;   // 0x48 bit 15
