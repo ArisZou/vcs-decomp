@@ -1,6 +1,7 @@
 #include "common.h"
 #include "CObject.h"
 #include "CVector.h"
+#include "CCamera.h"
 
 struct CProjectileInfo {
     s32 m_eWeaponType;     // 0x00
@@ -23,8 +24,7 @@ extern CEntity* D_004CD184;
 extern f32 D_004A5FDC;
 extern u8* D_00487A98;
 extern u8* D_00487A94;
-extern u8 D_006F44D0[];
-extern u8 D_006F4520;
+extern const char D_004A5F38[];
 
 extern "C" {
     void* FUN_00131380(u32 size);
@@ -49,10 +49,10 @@ extern "C" {
     f32 FUN_0044a648(f32 x, f32 y);
     f32 sqrtf(f32 x);
     f32 fabsf(f32 x);
-    void FUN_0017efa8(void);
+    void ProjectileInfoInitialise(void) __asm__("FUN_0017efa8");
     CProjectileInfo* FUN_0017eff0(s32 id);
-    u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 unk5);
-    u8 FUN_00180568(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 unk6);
+    u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 extraArg) __asm__("FUN_0017f008");
+    u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 extraArg) __asm__("FUN_00180568");
     u8 FUN_001809a0(f32 elasticity, s32 weapon, CEntity* entity, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 unk8, u32 unk9, s32 unk10, s32 unk11);
     void FUN_00180ec0(s32 param_1);
     void FUN_00180f70(s32 id, s32 bExplode);
@@ -65,7 +65,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_0017efa8(void) {
+void ProjectileInfoInitialise(void) {
     CProjectileInfo* info = D_004E3460;
     CObject** proj = D_0072D358;
     for (s32 i = 31; i >= 0; i--) {
@@ -88,10 +88,10 @@ CProjectileInfo* FUN_0017eff0(s32 id) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 unk5) {
+u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 extraArg) {
     s32 gravity = 1;
-    u32 expTime = 0;
-    u8 unk8 = 0;
+    u32 explosionTime = 0;
+    u8 specialCollisionResponse = 0;
     f32 angle = 0.0f;
     f32 elasticity = 0.75f;
     CObjectPlaceable placeable;
@@ -100,9 +100,9 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
     switch (weapon) {
     case 12:
     case 13: {
-        expTime = D_004CD104 + 0x834;
+        explosionTime = D_004CD104 + 0x834;
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
-        if (entity != NULL && (entity->m_nFlags1_3 == 3 || entity->m_nFlags1_3 == 7) &&
+        if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
             angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
@@ -113,20 +113,20 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
         velocity.x = scale * -FUN_0044a2d0(angle);
         velocity.y = scale * FUN_0044a0e0(angle);
         velocity.z = (speed * 0.4f + 0.4f) * scale;
-        if (entity != NULL && entity->m_nFlags1_3 == 3) {
-            CPhysical* phys = (CPhysical*)entity;
+        if (entity != NULL && entity->IsPed()) {
+            CPhysical* phys = static_cast<CPhysical*>(entity);
             velocity.x += phys->m_vecFrictionMoveSpeed.x;
             velocity.y += phys->m_vecFrictionMoveSpeed.y;
             velocity.z += phys->m_vecFrictionMoveSpeed.z;
         }
-        unk8 = 5;
+        specialCollisionResponse = 5;
         elasticity = 0.5f;
         break;
     }
     case 14:
     case 15: {
-        expTime = 0;
-        if (entity != NULL && (entity->m_nFlags1_3 == 3 || entity->m_nFlags1_3 == 7 || entity->m_nFlags1_3 == 2) &&
+        explosionTime = 0;
+        if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7 || entity->IsVehicle()) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
             angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
@@ -143,14 +143,14 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
             velocity.y = speed * FUN_0044a0e0(angle);
             velocity.z = (speed * 0.4f + 0.4f) * speed;
         }
-        unk8 = 5;
+        specialCollisionResponse = 5;
         elasticity = 0.0f;
         break;
     }
     case 16: {
-        expTime = D_004CD104 + 20000;
+        explosionTime = D_004CD104 + 20000;
         f32 scale = (speed == 0.0f) ? 0.0f : (speed * 0.22f + 0.15f);
-        if (entity != NULL && (entity->m_nFlags1_3 == 3 || entity->m_nFlags1_3 == 7) &&
+        if (entity != NULL && (entity->IsPed() || entity->m_nFlags1_3 == 7) &&
             (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f)) {
             angle = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
         }
@@ -161,13 +161,13 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
         velocity.x = scale * -FUN_0044a2d0(angle);
         velocity.y = scale * FUN_0044a0e0(angle);
         velocity.z = (speed * 0.4f + 0.4f) * scale;
-        unk8 = 5;
+        specialCollisionResponse = 5;
         elasticity = 0.5f;
         break;
     }
     case 17: {
         f32 scale = speed * 0.22f + 0.15f;
-        expTime = D_004CD104 + 2000;
+        explosionTime = D_004CD104 + 2000;
         if (scale < 0.23f) {
             scale = 0.23f;
         }
@@ -181,8 +181,8 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
         velocity.x = scale * -FUN_0044a2d0(angle);
         velocity.y = scale * FUN_0044a0e0(angle);
         velocity.z = (speed * 0.2f + 0.4f) * scale;
-        if (entity != NULL && entity->m_nFlags1_3 == 3) {
-            CPhysical* phys = (CPhysical*)entity;
+        if (entity != NULL && entity->IsPed()) {
+            CPhysical* phys = static_cast<CPhysical*>(entity);
             velocity.x += phys->m_vecFrictionMoveSpeed.x;
             velocity.y += phys->m_vecFrictionMoveSpeed.y;
             velocity.z += phys->m_vecFrictionMoveSpeed.z;
@@ -191,7 +191,7 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
     }
     case 18: {
         f32 spd = 0.35f;
-        expTime = D_004CD104 + 2000;
+        explosionTime = D_004CD104 + 2000;
         if (entity == NULL) {
             placeable.m_matrix.SetRotateZ(0.0f);
             placeable.m_matrix.pos.x += pos->x;
@@ -200,29 +200,23 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
         } else if (entity->m_nModelIndex == 0x113) {
             placeable.m_matrix = entity->m_matrix;
             placeable.m_matrix.pos = *pos;
-            CPhysical* phys = (CPhysical*)entity;
-            f32 dotFwd = phys->m_vecFrictionMoveSpeed.x * phys->m_matrix.up.x +
-                         phys->m_vecFrictionMoveSpeed.y * phys->m_matrix.up.y +
-                         phys->m_vecFrictionMoveSpeed.z * phys->m_matrix.up.z;
-            f32 dotUp = phys->m_vecFrictionMoveSpeed.x * phys->m_matrix.at.x +
-                        phys->m_vecFrictionMoveSpeed.y * phys->m_matrix.at.y +
-                        phys->m_vecFrictionMoveSpeed.z * phys->m_matrix.at.z;
+            CPhysical* phys = static_cast<CPhysical*>(entity);
+            f32 dotFwd = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.up);
+            f32 dotUp = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.at);
             spd = (dotFwd > 0.0f ? dotFwd : 0.0f) + 0.35f + (dotUp > 0.0f ? dotUp : 0.0f);
-        } else if (entity->m_nFlags1_3 == 3 && FUN_0020c310(entity)) {
-            s32 camOff = (s32)D_006F4520 * 0x270;
-            CVector* camFwd = (CVector*)(D_006F44D0 + camOff + 0x80);
-            CVector* camUp = (CVector*)(D_006F44D0 + camOff + 0xD0);
-            placeable.m_matrix.up.x = camFwd->x;
-            placeable.m_matrix.up.y = camFwd->y;
-            placeable.m_matrix.up.z = camFwd->z;
-            placeable.m_matrix.at.x = camUp->x;
-            placeable.m_matrix.at.y = camUp->y;
-            placeable.m_matrix.at.z = camUp->z;
-            placeable.m_matrix.right.x = camUp->y * camFwd->z - camUp->z * camFwd->y;
-            placeable.m_matrix.right.y = -camUp->x * camFwd->z + camUp->z * camFwd->x;
-            placeable.m_matrix.right.z = camUp->x * camFwd->y - camUp->y * camFwd->x;
+        } else if (entity->IsPed() && FUN_0020c310(entity)) {
+            const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+            placeable.m_matrix.up.x = cam.Front.x;
+            placeable.m_matrix.up.y = cam.Front.y;
+            placeable.m_matrix.up.z = cam.Front.z;
+            placeable.m_matrix.at.x = cam.Up.x;
+            placeable.m_matrix.at.y = cam.Up.y;
+            placeable.m_matrix.at.z = cam.Up.z;
+            placeable.m_matrix.right.x = cam.Up.y * cam.Front.z - cam.Up.z * cam.Front.y;
+            placeable.m_matrix.right.y = -cam.Up.x * cam.Front.z + cam.Up.z * cam.Front.x;
+            placeable.m_matrix.right.z = cam.Up.x * cam.Front.y - cam.Up.y * cam.Front.x;
             placeable.m_matrix.pos = *pos;
-        } else if (entity->m_nFlags1_3 == 3 && FUN_00218990(entity)) {
+        } else if (entity->IsPed() && FUN_00218990(entity)) {
             CEntity* target = FUN_00218990(entity);
             f32 ry = FUN_0044a648(0.0f, target->m_matrix.pos.z - pos->z);
             spd = speed * spd + 0.15f;
@@ -230,19 +224,7 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
             if (-entity->m_matrix.up.x != 0.0f || entity->m_matrix.up.y != 0.0f) {
                 rz = FUN_0044a648(-entity->m_matrix.up.x, entity->m_matrix.up.y);
             }
-            f32 cy = FUN_0044a0e0(ry);
-            f32 sy = FUN_0044a2d0(ry);
-            f32 cz = FUN_0044a0e0(rz);
-            f32 sz = FUN_0044a2d0(rz);
-            placeable.m_matrix.right.x = cy * cz;
-            placeable.m_matrix.right.y = cy * sz;
-            placeable.m_matrix.right.z = -sy;
-            placeable.m_matrix.up.x = -sz;
-            placeable.m_matrix.up.y = cz;
-            placeable.m_matrix.up.z = 0.0f;
-            placeable.m_matrix.at.x = sy * cz;
-            placeable.m_matrix.at.y = sy * sz;
-            placeable.m_matrix.at.z = cy;
+            placeable.m_matrix.SetRotate(0.0f, ry, rz);
             placeable.m_matrix.pos.x = pos->x + 1.0f;
             placeable.m_matrix.pos.y = pos->y + 1.0f;
             placeable.m_matrix.pos.z = pos->z;
@@ -259,11 +241,11 @@ u8 FUN_0017f008(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u
         break;
     }
     default:
-        FUN_00473dc8("Undefined projectile type, AddProjectile, ProjectileInfo.cpp");
+        FUN_00473dc8(D_004A5F38);
         break;
     }
 
-    return FUN_001809a0(elasticity, weapon, entity, &placeable.m_matrix, &velocity, gravity, expTime, unk8, unk5, 0, -1);
+    return FUN_001809a0(elasticity, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, specialCollisionResponse, extraArg, 0, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_0017f008);
@@ -271,26 +253,17 @@ INCLUDE_ASM("asm/nonmatchings/projectile", FUN_0017f008);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8 FUN_00180568(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 unk6) {
+u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 extraArg) {
     s32 gravity = 1;
-    u32 expTime = 0;
+    u32 explosionTime = 0;
     CObjectPlaceable placeable;
     CVector velocity;
 
-    CVector fwd;
+    CVectorPad fwd;
     fwd.x = target->x - pos->x;
     fwd.y = target->y - pos->y;
     fwd.z = target->z - pos->z;
-
-    f32 lenSq = fwd.x * fwd.x + fwd.y * fwd.y + fwd.z * fwd.z;
-    if (lenSq <= 0.0f) {
-        fwd.x = 1.0f;
-    } else {
-        f32 invLen = 1.0f / sqrtf(lenSq);
-        fwd.x *= invLen;
-        fwd.y *= invLen;
-        fwd.z *= invLen;
-    }
+    fwd.Normalise();
 
     placeable.m_matrix.right.x = fwd.y * 1.0f - fwd.z * 0.0f;
     placeable.m_matrix.right.y = -fwd.x * 1.0f + fwd.z * 0.0f;
@@ -304,18 +277,14 @@ u8 FUN_00180568(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, c
 
     if (weapon == 18) {
         f32 spd = 0.35f;
-        expTime = D_004CD104 + 2000;
+        explosionTime = D_004CD104 + 2000;
         if (entity != NULL) {
             if (entity->m_nModelIndex == 0x113) {
-                CPhysical* phys = (CPhysical*)entity;
-                f32 dotFwd = phys->m_vecFrictionMoveSpeed.x * phys->m_matrix.up.x +
-                             phys->m_vecFrictionMoveSpeed.y * phys->m_matrix.up.y +
-                             phys->m_vecFrictionMoveSpeed.z * phys->m_matrix.up.z;
-                f32 dotUp = phys->m_vecFrictionMoveSpeed.x * phys->m_matrix.at.x +
-                            phys->m_vecFrictionMoveSpeed.y * phys->m_matrix.at.y +
-                            phys->m_vecFrictionMoveSpeed.z * phys->m_matrix.at.z;
+                CPhysical* phys = static_cast<CPhysical*>(entity);
+                f32 dotFwd = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.up);
+                f32 dotUp = DotProduct(phys->m_vecFrictionMoveSpeed, phys->m_matrix.at);
                 spd = (dotFwd > 0.0f ? dotFwd : 0.0f) + 0.35f + (dotUp > 0.0f ? dotUp : 0.0f);
-            } else if (entity->m_nFlags1_3 == 3) {
+            } else if (entity->IsPed()) {
                 spd = speed * 0.35f + 0.15f;
             }
         }
@@ -327,10 +296,10 @@ u8 FUN_00180568(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, c
         placeable.m_matrix.up.y = -fwd.y;
         placeable.m_matrix.up.z = -fwd.z;
     } else {
-        FUN_00473dc8("Undefined projectile type, AddProjectile, ProjectileInfo.cpp");
+        FUN_00473dc8(D_004A5F38);
     }
 
-    return FUN_001809a0(0.75f, weapon, entity, &placeable.m_matrix, &velocity, gravity, expTime, 0, unk6, 0, -1);
+    return FUN_001809a0(0.75f, weapon, entity, &placeable.m_matrix, &velocity, gravity, explosionTime, 0, extraArg, 0, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180568);
