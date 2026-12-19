@@ -341,7 +341,8 @@ public:
             u16 m_nUnk26E;          // 0x26E..0x26F
         };
         struct {
-            u64 m_nFlags268Pad0_3 : 4;
+            u64 m_bFixedColour : 1;         // 0x268 bit 0
+            u64 m_nFlags268Pad1_3 : 3;
             u64 m_bVehicleColProcessed : 1; // 0x268 bit 4
             u64 m_nFlags268Pad5_8 : 4;
             u64 m_bAudioChangingGear : 1; // 0x268 bit 9

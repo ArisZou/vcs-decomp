@@ -4,6 +4,11 @@
 #include "CPool.h"
 #include "CPed.h"
 #include "CAutomobile.h"
+#include "CBike.h"
+#include "CPad.h"
+#include "CParticle.h"
+#include "CPlayerInfo.h"
+#include "CStats.h"
 
 struct CStoredCar {
     s32 m_nModelIndex;       // 0x00
@@ -165,11 +170,13 @@ extern "C" {
     extern void* D_0048F374;
     extern f32 D_004C7F70;
     extern u8 D_004E4910[];
+    extern CPlayerInfo D_004E4910_Players[] __asm__("D_004E4910");
     extern s32 D_004E49CC;
     extern u8 D_0050F980[];
     extern u8 D_00520D60[];
     extern u8* D_006EDF34;
     extern u8 D_006F44D0[];
+    extern CPlaceable TheCamera __asm__("D_006F44D0");
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern f32 D_006F4508;
@@ -247,6 +254,7 @@ extern "C" {
     void FUN_0036d4f8(void* ent, void* ref);
     void FUN_0037c2c8(void* cam);
     void FUN_003aaed8(void* wanted);
+    void CWanted_ResetPolicePursuit(CWanted* wanted) __asm__("FUN_003aaed8");
     void FUN_003b0130(void* msg, s32 time, s32 a, s32 val, s32 b, s32 c, s32 d, s32 e);
     void FUN_003c3208(void* ent);
     void FUN_003cb900(s32 mi, s32 a, const char* name);
@@ -278,7 +286,7 @@ extern "C" {
 
     CGarage* FUN_0041e658(CGarage* garage);
     void CGarage_Update(CGarage* garage) __asm__("FUN_0041e738");
-    void FUN_0041ea90(CGarage* garage);
+    void CGarage_UpdateRespray(CGarage* garage) __asm__("FUN_0041ea90");
     void FUN_0041fc10(CGarage* garage);
     void FUN_00420468(CGarage* garage);
     void FUN_00420860(CGarage* garage);
@@ -498,7 +506,7 @@ void CGarage_Update(CGarage* garage) {
     case GARAGE_BOMBSHOP1:
     case GARAGE_BOMBSHOP2:
     case GARAGE_BOMBSHOP3: FUN_0041fc10(garage); break;
-    case GARAGE_RESPRAY: FUN_0041ea90(garage); break;
+    case GARAGE_RESPRAY: CGarage_UpdateRespray(garage); break;
     case GARAGE_COLLECTORSITEMS:
     case GARAGE_COLLECTSPECIFICCARS:
     case GARAGE_COLLECTCARS_1:
@@ -527,129 +535,160 @@ void CGarage_Update(CGarage* garage) {
     }
 }
 
-void FUN_0041ea90(CGarage* garage) {
+void CGarage_UpdateRespray(CGarage* garage) {
     switch (garage->m_eGarageState) {
-    case 0: {
-        s32 changedColor = 0;
+    case GS_FULLYCLOSED: {
         garage->m_fDoorPos2 = 0.0f;
         if (D_004CD104 > garage->m_nTimeToStartAction) {
-            garage->m_eGarageState = 3;
+            garage->m_eGarageState = GS_OPENING;
             FUN_002fa808(D_00520D60, 0x41, 1);
-            s32 resprayHappened = 0;
-            u8* player = (u8*)FUN_0024a430();
-            if (*(s32*)(player + 0x920) != 0) {
-                resprayHappened = 1;
-                D_004CD478 += *(s32*)(player + 0x920);
-                *(s32*)(player + 0x904) = *(s32*)(player + 0x900);
-                *(s32*)(player + 0x924) = *(s32*)(player + 0x920);
-                *(u32*)(player + 0x910) = D_004CD104;
-                *(s32*)(player + 0x900) = 0;
-                *(s32*)(player + 0x920) = 0;
-                FUN_003aaed8(player + 0x900);
+            bool bTakeMoney = false;
+            if (FindPlayerPed()->m_nWantedLevel != 0) {
+                bTakeMoney = true;
+                CStats::WantedStarsEvaded += FindPlayerPed()->m_nWantedLevel;
+                FindPlayerPed()->GetWanted()->m_nMinChaos = FindPlayerPed()->GetWanted()->m_nChaos;
+                FindPlayerPed()->GetWanted()->m_nMinWantedLevel = FindPlayerPed()->GetWanted()->m_nWantedLevel;
+                FindPlayerPed()->GetWanted()->m_nLastTimeSuspended = D_004CD104;
+                FindPlayerPed()->GetWanted()->m_nChaos = 0;
+                FindPlayerPed()->GetWanted()->m_nWantedLevel = 0;
+                CWanted_ResetPolicePursuit(FindPlayerPed()->GetWanted());
             }
-            u8* pad = (u8*)FUN_002852a8(0);
-            *(u16*)(pad + 0x96) &= ~4;
-            *(u64*)(player + 0x918) &= ~0x1000000000000ULL;
+            CPad::GetPad(0)->DisablePlayerControls &= ~4;
+            FindPlayerPed()->GetWanted()->m_bIgnoredByCops = false;
 
-            u8* veh = (u8*)FUN_0024a2d0();
-            if (veh != NULL) {
-                s32 vt = *(s32*)(veh + 0x354);
-                if (vt == 0 || vt == 6 || vt == 8 || vt == 9) {
-                    if (*(f32*)(veh + 0x27C) / *(f32*)(veh + 0x278) < 0.97f) {
-                        resprayHappened = 1;
-                    }
-                    *(f32*)(veh + 0x27C) = *(f32*)(veh + 0x278);
-                    if (vt == 6 || vt == 8) {
-                        *(u32*)(veh + 0x604) = 0;
-                        FUN_00345080(veh);
-                    } else if (vt == 0) {
-                        *(u32*)(veh + 0x770) = 0;
-                        FUN_0014df68(veh);
-                        FUN_00152908(veh);
-                        FUN_00152398(veh);
-                        FUN_00152650(veh);
-                    } else if (vt == 9) {
-                        *(u32*)(veh + 0x770) = 0;
-                        void (**vtable)(void*) = *(void (***)(void*))(veh + 0x5C);
-                        vtable[0xEC / 4](veh);
-                    }
-                    *(u32*)(veh + 0x2A0) = 1;
-                    D_004CD47C++;
-                    if (*(f32*)(veh + 0x28) < 0.0f) {
-                        *(f32*)(veh + 0x20) = -*(f32*)(veh + 0x20);
-                        *(f32*)(veh + 0x24) = -*(f32*)(veh + 0x24);
-                        *(f32*)(veh + 0x28) = -*(f32*)(veh + 0x28);
-                        *(f32*)(veh + 0x00) = -*(f32*)(veh + 0x00);
-                        *(f32*)(veh + 0x04) = -*(f32*)(veh + 0x04);
-                        *(f32*)(veh + 0x08) = -*(f32*)(veh + 0x08);
-                    }
-                    changedColor = 0;
-                    if (!(*(u64*)(veh + 0x268) & 1ULL)) {
-                        u16 tries = 0;
-                        s8 origCol = *(s8*)(veh + 0x380);
-                        FUN_003f3398(veh);
-                        changedColor = 1;
-                        while (changedColor && *(s8*)(veh + 0x380) == origCol) {
-                            FUN_003f3398(veh);
-                            tries++;
-                            changedColor = (tries < 10);
-                        }
-                        if (changedColor) {
-                            u32 col32 = *(u32*)(veh + 0x224);
-                            CVector corners[4];
-                            corners[0].x = garage->m_fInfX; corners[0].y = garage->m_fInfY; corners[0].z = 0.0f;
-                            corners[1].x = garage->m_fInfX; corners[1].y = garage->m_fSupY; corners[1].z = 0.0f;
-                            corners[2].x = garage->m_fSupX; corners[2].y = garage->m_fInfY; corners[2].z = 0.0f;
-                            corners[3].x = garage->m_fSupX; corners[3].y = garage->m_fSupY; corners[3].z = 0.0f;
-                            f32 dx = garage->m_fSupX - garage->m_fInfX;
-                            f32 dy = garage->m_fSupY - garage->m_fInfY;
-                            CVector mids[4];
-                            mids[0].x = garage->m_fInfX + dx * 0.5f; mids[0].y = garage->m_fInfY; mids[0].z = 0.0f;
-                            mids[1].x = garage->m_fInfX; mids[1].y = garage->m_fInfY + dy * 0.5f; mids[1].z = 0.0f;
-                            mids[2].x = garage->m_fInfX + dx * 0.5f; mids[2].y = garage->m_fInfY + dy; mids[2].z = 0.0f;
-                            mids[3].x = garage->m_fInfX + dx; mids[3].y = garage->m_fInfY + dy * 0.5f; mids[3].z = 0.0f;
-                            s32 bestC = 0, bestM = 0;
-                            for (s32 k = 1; k < 4; k++) {
-                                f32 cdx = corners[k].x - D_006F4500, cdy = corners[k].y - D_006F4504, cdz = corners[k].z - D_006F4508;
-                                f32 bcdx = corners[bestC].x - D_006F4500, bcdy = corners[bestC].y - D_006F4504, bcdz = corners[bestC].z - D_006F4508;
-                                if (cdx * cdx + cdy * cdy + cdz * cdz < bcdx * bcdx + bcdy * bcdy + bcdz * bcdz) bestC = k;
-                                f32 mdx = mids[k].x - D_006F4500, mdy = mids[k].y - D_006F4504, mdz = mids[k].z - D_006F4508;
-                                f32 bmdx = mids[bestM].x - D_006F4500, bmdy = mids[bestM].y - D_006F4504, bmdz = mids[bestM].z - D_006F4508;
-                                if (mdx * mdx + mdy * mdy + mdz * mdz < bmdx * bmdx + bmdy * bmdy + bmdz * bmdz) bestM = k;
-                            }
-                            f32 vx = mids[bestM].x - (garage->m_fInfX + garage->m_fSupX) * 0.5f;
-                            f32 vy = mids[bestM].y - (garage->m_fInfY + garage->m_fSupY) * 0.5f;
-                            f32 vz = mids[bestM].z;
-                            f32 len2 = vx * vx + vy * vy + vz * vz;
-                            if (len2 > 0.0f) {
-                                f32 inv = 1.0f / sqrtf(len2);
-                                vx *= inv; vy *= inv; vz *= inv;
-                            } else {
-                                vx = 1.0f;
-                            }
-                            f32 ox = mids[bestM].x - vx * 0.5f;
-                            f32 oy = mids[bestM].y - vy * 0.5f;
-                            f32 oz = mids[bestM].z - vz * 0.5f;
-                            u32 particleCol = (col32 & 0xFF) | ((col32 >> 8) & 0xFF) << 8 | ((col32 >> 16) & 0xFF) << 16 | 0x96000000;
-                            for (s16 p = 0; p < 200; p++) {
-                                f32 s1 = (FUN_004080b8() * 2.0f - 1.0f);
-                                f32 px = ox + s1 * vy;
-                                f32 py = oy - s1 * vx;
-                                f32 r2 = FUN_004080b8() * -6.4f + 0.4f;
-                                px += r2 * vx;
-                                py += r2 * vy;
-                                f32 pz = garage->m_fInfZ - 0.4f + 0.4f * FUN_004080b8();
-                                f32 pos[3] = { px, py, pz };
-                                f32 dir[3] = { vx * 0.04f, vy * 0.04f, vz * 0.04f };
-                                FUN_001e9078(0, 0x18, pos, dir, 0, &particleCol, 0, 0, 0);
-                            }
-                        }
-                    }
-                    FUN_00425578(garage, veh);
+            bool bChangedColour = false;
+            if (FindPlayerVehicle() != NULL &&
+                (FindPlayerVehicle()->m_vehType == 0 ||
+                 FindPlayerVehicle()->m_vehType == 6 ||
+                 FindPlayerVehicle()->m_vehType == 8 ||
+                 FindPlayerVehicle()->m_vehType == 9)) {
+                if (FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < 0.97f) {
+                    bTakeMoney = true;
                 }
+                FindPlayerVehicle()->m_fHealth = FindPlayerVehicle()->m_fMaxHealth;
+
+                switch (FindPlayerVehicle()->m_vehType) {
+                case 0:
+                    static_cast<CAutomobile*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
+                    static_cast<CAutomobile*>(FindPlayerVehicle())->Fix();
+                    FUN_00152908(FindPlayerVehicle());
+                    FUN_00152398(FindPlayerVehicle());
+                    FUN_00152650(FindPlayerVehicle());
+                    break;
+                case 6:
+                    static_cast<CBike*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
+                    FUN_00345080(static_cast<CBike*>(FindPlayerVehicle()));
+                    break;
+                case 8:
+                    static_cast<CBike*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
+                    FUN_00345080(static_cast<CBike*>(FindPlayerVehicle()));
+                    break;
+                case 9:
+                    static_cast<CAutomobile*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
+                    typedef void (*FixVehicleFn)(CVehicle*);
+                    ((FixVehicleFn)((void**)FindPlayerVehicle()->m_vtable)[0xEC / 4])(FindPlayerVehicle());
+                    break;
+                }
+
+                FindPlayerVehicle()->m_nDoorLock = 1;
+                CStats::Sprayings++;
+                if (FindPlayerVehicle()->m_matrix.at.z < 0.0f) {
+                    FindPlayerVehicle()->m_matrix.at.x = -FindPlayerVehicle()->m_matrix.at.x;
+                    FindPlayerVehicle()->m_matrix.at.y = -FindPlayerVehicle()->m_matrix.at.y;
+                    FindPlayerVehicle()->m_matrix.at.z = -FindPlayerVehicle()->m_matrix.at.z;
+                    FindPlayerVehicle()->m_matrix.right.x = -FindPlayerVehicle()->m_matrix.right.x;
+                    FindPlayerVehicle()->m_matrix.right.y = -FindPlayerVehicle()->m_matrix.right.y;
+                    FindPlayerVehicle()->m_matrix.right.z = -FindPlayerVehicle()->m_matrix.right.z;
+                }
+
+                bool bCanChangeColour =
+                    FindPlayerVehicle()->m_vehType == 0 ||
+                    FindPlayerVehicle()->m_vehType == 6 ||
+                    FindPlayerVehicle()->m_vehType == 8 ||
+                    FindPlayerVehicle()->m_vehType == 9;
+                if (bCanChangeColour && FindPlayerVehicle()->m_bFixedColour) {
+                    bCanChangeColour = false;
+                }
+
+                if (bCanChangeColour) {
+                    s16 tries = 0;
+                    s8 origCol = FindPlayerVehicle()->m_currentColour1;
+                    FUN_003f3398(FindPlayerVehicle());
+                    bChangedColour = true;
+                    while (bChangedColour &&
+                           FindPlayerVehicle()->m_currentColour1 == origCol) {
+                        FUN_003f3398(FindPlayerVehicle());
+                        tries++;
+                        bChangedColour = (tries < 10);
+                    }
+
+                    if (bChangedColour) {
+                        u32 col32 = FindPlayerVehicle()->m_nColIndices1_32;
+                        f32 dx = garage->m_fSupX - garage->m_fInfX;
+                        f32 dy = garage->m_fSupY - garage->m_fInfY;
+                        CVectorPad corners[4] = {
+                            CVectorPad(garage->m_fInfX, garage->m_fInfY, 0.0f),
+                            CVectorPad(garage->m_fInfX, garage->m_fSupY, 0.0f),
+                            CVectorPad(garage->m_fSupX, garage->m_fInfY, 0.0f),
+                            CVectorPad(garage->m_fSupX, garage->m_fSupY, 0.0f)
+                        };
+                        CVectorPad mids[4] = {
+                            CVectorPad(garage->m_fInfX + dx * 0.5f, garage->m_fInfY, 0.0f),
+                            CVectorPad(garage->m_fInfX, garage->m_fInfY + dy * 0.5f, 0.0f),
+                            CVectorPad(garage->m_fInfX + dx * 0.5f, garage->m_fSupY, 0.0f),
+                            CVectorPad(garage->m_fSupX, garage->m_fInfY + dy * 0.5f, 0.0f)
+                        };
+
+                        s32 bestCorner = 0;
+                        s32 bestMiddle = 0;
+                        const CVectorPad& cameraPos = TheCamera.GetPosition();
+                        for (s32 k = 1; k < 4; k++) {
+                            if ((corners[k] - cameraPos).MagnitudeSqr() <
+                                (corners[bestCorner] - cameraPos).MagnitudeSqr()) {
+                                bestCorner = k;
+                            }
+                            if ((mids[k] - cameraPos).MagnitudeSqr() <
+                                (mids[bestMiddle] - cameraPos).MagnitudeSqr()) {
+                                bestMiddle = k;
+                            }
+                        }
+
+                        CVectorPad center((garage->m_fInfX + garage->m_fSupX) * 0.5f,
+                                          (garage->m_fInfY + garage->m_fSupY) * 0.5f,
+                                          0.0f);
+                        CVectorPad directionToMiddle = mids[bestMiddle] - center;
+                        directionToMiddle.Normalise();
+                        CVectorPad perpendicular =
+                            CrossProduct(directionToMiddle, CVectorPad(0.0f, 0.0f, 1.0f));
+                        CVectorPad origin = mids[bestMiddle] - directionToMiddle * 0.5f;
+                        f32 dirMultiplier =
+                            (corners[bestCorner] - mids[bestMiddle]).Magnitude();
+
+                        RwRGBA particleColor;
+                        particleColor.red = (u8)(col32 & 0xFF);
+                        particleColor.green = (u8)((col32 >> 8) & 0xFF);
+                        particleColor.blue = (u8)((col32 >> 16) & 0xFF);
+                        particleColor.alpha = 0x96;
+
+                        for (s16 i = 0; i < 200; i++) {
+                            CVectorPad pos = origin;
+                            f32 lateral = FUN_004080b8() * 2.0f - 1.0f;
+                            pos += perpendicular * (lateral * dirMultiplier);
+                            f32 forward = FUN_004080b8() * -6.4f + 0.4f;
+                            pos += directionToMiddle * forward;
+                            pos.z = garage->m_fInfZ - 0.4f + 0.4f * FUN_004080b8();
+                            CVectorPad dir = directionToMiddle * 0.04f;
+                            CParticle::AddParticle(PARTICLE_GARAGEPAINT_SPRAY, pos, dir, NULL,
+                                                   0.0f, particleColor, 0, 0, 0, 0);
+                        }
+                    }
+                }
+
+                FUN_00425578(garage, FindPlayerVehicle());
             }
-            if (resprayHappened == 0) {
-                if (changedColor) {
+
+            if (!bTakeMoney) {
+                if (bChangedColour) {
                     if (FUN_00408058() & 1) {
                         FUN_0025d090(D_004C7E78, -1, 4000, -1);
                     } else {
@@ -659,15 +698,19 @@ void FUN_0041ea90(CGarage* garage) {
             } else {
                 const char* msg;
                 if (D_00487440 == 0) {
-                    D_004CD4B4 += 100.0f;
-                    s32* money = (s32*)(&D_004E49CC + D_004CD128 * 100);
-                    *money -= 100;
-                    if (*money < 0) *money = 0;
-                    u8* v = (u8*)FUN_0024a2d0();
-                    msg = (v == NULL || *(s32*)(v + 0x354) != 8) ? D_004C7E60 : D_004C7E58;
+                    CStats::AutoPaintingBudget += 100.0f;
+                    s32& money = D_004E4910_Players[D_004CD128].m_nMoney;
+                    money -= 100;
+                    if (money < 0) {
+                        money = 0;
+                    }
+                    msg = (FindPlayerVehicle() == NULL || FindPlayerVehicle()->m_vehType != 8)
+                              ? D_004C7E60
+                              : D_004C7E58;
                 } else {
-                    u8* v = (u8*)FUN_0024a2d0();
-                    msg = (v == NULL || *(s32*)(v + 0x354) != 8) ? D_004C7E70 : D_004C7E68;
+                    msg = (FindPlayerVehicle() == NULL || FindPlayerVehicle()->m_vehType != 8)
+                              ? D_004C7E70
+                              : D_004C7E68;
                 }
                 FUN_0025d090(msg, -1, 4000, -1);
             }
@@ -675,86 +718,83 @@ void FUN_0041ea90(CGarage* garage) {
         }
         break;
     }
-    case 1: {
+    case GS_OPENED: {
         garage->m_fDoorPos2 = garage->m_fDoorHeight;
         if (FUN_00422930(garage)) {
-            void* veh = FUN_0024a2d0();
-            if (!FUN_0025cf90(veh)) {
+            if (!FUN_0025cf90(FindPlayerVehicle())) {
                 FUN_0025d090(D_004C7E50, -1, 4000, -1);
-                garage->m_eGarageState = 4;
+                garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                 FUN_002fa808(D_00520D60, 0x40, 1);
             } else {
-                s32 money = *(s32*)(&D_004E49CC + D_004CD128 * 100);
-                if (money < 100 && D_00487440 == 0) {
-                    u8* v = (u8*)FUN_0024a2d0();
-                    u8* p = (u8*)FUN_0024a430();
-                    if (*(f32*)(v + 0x27C) / *(f32*)(v + 0x278) < 0.97f || *(s32*)(p + 0x920) != 0) {
+                if (D_004E4910_Players[D_004CD128].m_nMoney < 100 && D_00487440 == 0) {
+                    if (FindPlayerVehicle()->m_fHealth / FindPlayerVehicle()->m_fMaxHealth < 0.97f ||
+                        FindPlayerPed()->m_nWantedLevel != 0) {
                         FUN_0025d090(D_004C7E48, -1, 4000, -1);
-                        garage->m_eGarageState = 4;
+                        garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
                         FUN_002fa808(D_00520D60, 0x3F, 1);
                         goto check_stream;
                     }
                 }
-                garage->m_eGarageState = 2;
-                u8* pad = (u8*)FUN_002852a8(0);
-                *(u16*)(pad + 0x96) |= 4;
-                u8* p = (u8*)FUN_0024a430();
-                *(u64*)(p + 0x918) |= 0x1000000000000ULL;
+                garage->m_eGarageState = GS_CLOSING;
+                CPad::GetPad(0)->DisablePlayerControls |= 4;
+                FindPlayerPed()->GetWanted()->m_bIgnoredByCops = true;
             }
         }
     check_stream:
-        u8* v = (u8*)FUN_0024a2d0();
-        if (v == NULL) return;
-        if (FUN_004247e8(*(f32*)(v + 0x30), *(f32*)(v + 0x34), garage) >= 64.0f) return;
+        if (FindPlayerVehicle() == NULL) {
+            return;
+        }
+        if (FUN_004247e8(FindPlayerVehicle()->GetPosition().x,
+                         FindPlayerVehicle()->GetPosition().y, garage) >= 64.0f) {
+            return;
+        }
         break;
     }
-    case 2: {
-        void* veh = FUN_0024a2d0();
-        if (veh != NULL) {
-            FUN_00423628(garage, veh);
+    case GS_CLOSING: {
+        if (FindPlayerVehicle() != NULL) {
+            FUN_00423628(garage, FindPlayerVehicle());
         }
-        f32 spd = garage->m_bRotatedDoor ? 0.02f : 0.04f;
-        f32 pos = garage->m_fDoorPos2 - D_004CD110 * spd;
-        if (pos < 0.0f) pos = 0.0f;
+        f32 speed = garage->m_bRotatedDoor ? 0.02f : 0.04f;
+        f32 pos = garage->m_fDoorPos2 - D_004CD110 * speed;
+        if (pos < 0.0f) {
+            pos = 0.0f;
+        }
         garage->m_fDoorPos2 = pos;
         if (pos == 0.0f) {
-            garage->m_eGarageState = 0;
+            garage->m_eGarageState = GS_FULLYCLOSED;
             garage->m_nTimeToStartAction = D_004CD104 + 2000;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4A);
-            FUN_0028b0a0();
+            CStats::CheckPointReachedSuccessfully();
         }
         FUN_00423fe8(garage);
-        u8* v = (u8*)FUN_0024a2d0();
-        if (v != NULL) {
-            s32 vt = *(s32*)(v + 0x354);
-            if (vt == 6 || vt == 8) {
-                *(u32*)(v + 0x604) = 0;
-            } else if (vt == 0 || vt == 9) {
-                *(u32*)(v + 0x770) = 0;
+        if (FindPlayerVehicle() != NULL) {
+            s32 vehType = FindPlayerVehicle()->m_vehType;
+            if (vehType == 6 || vehType == 8) {
+                static_cast<CBike*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
+            } else if (vehType == 0 || vehType == 9) {
+                static_cast<CAutomobile*>(FindPlayerVehicle())->m_fFireBlowUpTimer = 0.0f;
             }
-            *(u8*)(v + 0x273) = 1;
+            FindPlayerVehicle()->m_bGarageTurnedLightsOff = 1;
         }
         break;
     }
-    case 3: {
-        f32 spd = garage->m_bRotatedDoor ? 0.015f : 0.035f;
-        f32 pos = garage->m_fDoorPos2 + D_004CD110 * spd;
-        if (pos > garage->m_fDoorHeight) pos = garage->m_fDoorHeight;
+    case GS_OPENING: {
+        f32 speed = garage->m_bRotatedDoor ? 0.015f : 0.035f;
+        f32 pos = MinF(garage->m_fDoorPos2 + D_004CD110 * speed, garage->m_fDoorHeight);
         garage->m_fDoorPos2 = pos;
         if (pos == garage->m_fDoorHeight) {
-            garage->m_eGarageState = 4;
+            garage->m_eGarageState = GS_OPENEDCONTAINSCAR;
             FUN_002fa458(1.0f, 1.0f, D_00520D60, D_0048746C, 0x4B);
         }
         FUN_00423fe8(garage);
         return;
     }
-    case 4: {
-        u8* v = (u8*)FUN_0024a2d0();
-        if (v != NULL) {
-            *(u8*)(v + 0x273) = 0;
+    case GS_OPENEDCONTAINSCAR: {
+        if (FindPlayerVehicle() != NULL) {
+            FindPlayerVehicle()->m_bGarageTurnedLightsOff = 0;
         }
         if (FUN_00423020(garage)) {
-            garage->m_eGarageState = 1;
+            garage->m_eGarageState = GS_OPENED;
         }
     }
     default:
