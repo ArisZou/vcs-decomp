@@ -27,6 +27,18 @@ struct GsBuffer00520F90 {
     u8 buf[2][0xE6670]; // 0x20
     u32 unk1CCD00;      // 0x1CCD00
     u8 pad1CCD04[0xC];  // 0x1CCD04..0x1CCD0F
+
+    u64* GetPacketCursor() const {
+        return reinterpret_cast<u64*>(unk18);
+    }
+
+    void SetPacketCursor(u64* cursor) {
+        unk18 = reinterpret_cast<u32>(cursor);
+    }
+
+    void AdvancePacketCursor(u32 bytes) {
+        unk18 += bytes;
+    }
 };
 
 struct GsState006EDCA0 {

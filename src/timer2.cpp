@@ -16,7 +16,7 @@ extern "C" {
     extern f32 D_004882C8[];
     extern f32 D_004882CC;
     extern s32 D_004882D0;
-    extern s32 D_00488300[2];
+    extern u8* D_00488300[2];
     extern u32 D_00488308;
     extern s32 D_0048830C;
     extern Timer2CtrlBlock* D_00488310;
@@ -100,13 +100,13 @@ extern "C" {
     void Timer2_SetFogRange(f32 fogStart, f32 fogEnd) __asm__("FUN_002f6008");
     void Timer2_EmitScissor(s32 idx, const Timer2Vec4* rect) __asm__("FUN_002f6088");
     bool FUN_002f6190(void);
-    void FUN_002f61c0(s32 idx, u32 val);
+    void Timer2_UpdateGifTag(s32 idx, u32 val) __asm__("FUN_002f61c0");
     void FUN_002f6268(s32 idx, u32 mask, s32 enable);
-    void FUN_002f6968(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp);
-    void FUN_002f6a78(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush);
+    void Timer2_SetTex0(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp) __asm__("FUN_002f6968");
+    void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) __asm__("FUN_002f6a78");
     u64 FUN_002f6dc8(s32 i);
-    void FUN_002f6de0(s32 idx, u32 val);
-    void FUN_002f6e68(s32 idx, u32 val);
+    void Timer2_SetTextureFunction(s32 idx, u32 val) __asm__("FUN_002f6de0");
+    void Timer2_SetTextureMinFilter(s32 idx, u32 val) __asm__("FUN_002f6e68");
     void FUN_002f6ee0(s32 idx, u32 val);
     void FUN_002f7090(void* mat);
     void FUN_002f71a0(s32 idx, u32 fbp, u32 fbw, u32 fbh, u32 psm, u32 fbmsk);
@@ -225,7 +225,7 @@ extern "C" {
     void FUN_003f9fa0(f32 nearZ, f32 farZ, f32 offsetX, f32 offsetY, CMatrix* mat, const void* rect);
     void FUN_003fa060(f32 nearZ, f32 farZ, f32 viewWindowX, f32 viewWindowY, CMatrix* mat);
     s32 FUN_001cfae0(Timer2SlotLayout* out, s32 slotInfo, u32 mask, s32 flag);
-    void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags);
+    void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags) __asm__("FUN_002f62b8");
     void FUN_002f8250(Timer2Im3dStreams* streams, u32 count, u32 mask);
 }
 
@@ -324,8 +324,8 @@ void Timer2_Initialise(void) {
     D_00742AE0.regs[1].f0c = 0;
     D_00742AE0.f34 = 0;
 
-    FUN_002f61c0(0, 0xC);
-    FUN_002f61c0(1, 0xC);
+    Timer2_UpdateGifTag(0, 0xC);
+    Timer2_UpdateGifTag(1, 0xC);
     FUN_002f5e30(1);
     FUN_002f5d90(0);
     FUN_002f5e00(1.0f);
@@ -714,19 +714,20 @@ __asm__("nop\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff only)
-void FUN_002f61c0(s32 idx, u32 val) {
-    u64 old = D_00742AE0.regs[idx].f00;
+void Timer2_UpdateGifTag(s32 idx, u32 val) {
+    Timer2RegEntry& entry = D_00742AE0.regs[idx];
+    const u64 oldTag = entry.f00;
     if (idx == 0) {
-        val &= ~0x200;
+        val &= ~0x200U;
     } else {
-        val |= 0x200;
+        val |= 0x200U;
     }
-    u64 updated = (old & 0xFE00FFFFFFFF7FFFULL) | ((u64)val << 47);
-    D_00742AE0.regs[idx].f00 = updated;
-    if (old != updated) {
+    const u64 newTag = (oldTag & 0xFE00FFFFFFFF7FFFULL) | (static_cast<u64>(val) << 47);
+    entry.f00 = newTag;
+    if (oldTag != newTag) {
         D_004882A0 |= 8;
     }
-    D_00742AE0.regs[idx].f0c = (D_00742AE0.regs[idx].f08 & 0xFFFC7FFF) | 0x28000;
+    entry.f0c = (entry.f08 & 0xFFFC7FFF) | 0x28000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f61c0);
@@ -739,18 +740,18 @@ void FUN_002f6268(s32 idx, u32 mask, s32 enable) {
     } else {
         val &= ~mask;
     }
-    FUN_002f61c0(idx, val);
+    Timer2_UpdateGifTag(idx, val);
 }
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags) {
-    u64 key = ((u64)(u32)psm << 56) |
-              ((u64)(mipCount & 0xFF) << 48) |
-              ((u64)(logh & 0xFF) << 40) |
-              ((u64)(logw & 0xFF) << 32) |
-              (u64)(u32)data;
+void Timer2_BindTexture(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u32 texa, u8* data, u32 flags) {
+    u64 key = (static_cast<u64>(static_cast<u32>(psm)) << 56) |
+              (static_cast<u64>(mipCount & 0xFF) << 48) |
+              (static_cast<u64>(logh & 0xFF) << 40) |
+              (static_cast<u64>(logw & 0xFF) << 32) |
+              static_cast<u64>(reinterpret_cast<u32>(data));
     if (tcc != 0) {
         key |= 0x80000000ULL;
     }
@@ -788,17 +789,17 @@ void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u
     u64* pkt0 = NULL;
     u64* pkt1 = NULL;
     if (D_00488318 == 0) {
-        u32 size = mipCount << 7;
-        u64* cur = (u64*)D_00520F90.unk18;
+        const u32 size = mipCount << 7;
+        u64* cur = D_00520F90.GetPacketCursor();
         if (FUN_00478628(&D_00520F90) >= size) {
-            D_00520F90.unk18 += size;
+            D_00520F90.AdvancePacketCursor(size);
             pkt0 = cur;
         }
     } else {
-        u32 size = mipCount << 5;
-        u64* cur = (u64*)D_00520F90.unk18;
+        const u32 size = mipCount << 5;
+        u64* cur = D_00520F90.GetPacketCursor();
         if (FUN_00478628(&D_00520F90) >= size) {
-            D_00520F90.unk18 += size;
+            D_00520F90.AdvancePacketCursor(size);
             pkt1 = cur;
         }
     }
@@ -811,13 +812,13 @@ void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u
     u8* mipData = data;
     for (u32 i = 0; i < mipCount; i++) {
         mipTbp[i] = tbp;
-        u32 bits = bpp << ((curW + curH) & 0x1F);
-        u32 bytes = bits >> 3;
+        const u32 bits = bpp << ((curW + curH) & 0x1F);
+        const u32 bytes = bits >> 3;
         s32 uploadPsm = psm;
         u32 uploadW = curW;
         u32 uploadH = curH;
-        u32 nextW = curW - 1;
-        u32 nextH = curH - 1;
+        const u32 nextW = curW - 1;
+        const u32 nextH = curH - 1;
         if ((flags & 1) != 0) {
             if (psm == 0x13) {
                 uploadPsm = 0;
@@ -837,7 +838,7 @@ void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u
             FUN_003298d8(pkt1, uploadPsm, uploadW, uploadH, bytes, mipData, tbp);
         }
         mipTbw[i] = (curW < 6) ? 0 : (curW - 6);
-        tbp = (tbp + (bytes >> 2) + 0x3F) & ~0x3F;
+        tbp = (tbp + (bytes >> 2) + 0x3F) & ~0x3FU;
         mipData += bytes;
         if (curW != 0) {
             curW = nextW;
@@ -849,43 +850,42 @@ void FUN_002f62b8(s32 idx, s32 psm, u32 logw, u32 logh, u32 mipCount, s32 tcc, u
         pkt0 += 0x10;
     }
 
-    u64* p = (u64*)D_00520F90.unk18;
+    u64* p = D_00520F90.GetPacketCursor();
     *p++ = 0x10000005ULL;
-    D_00520F90.unk18 = (u32)p;
     *p++ = 0x5100000500000000ULL;
-    D_00520F90.unk18 = (u32)p;
+    D_00520F90.SetPacketCursor(p);
     u64* pkt2 = NULL;
     if (FUN_00478628(&D_00520F90) >= 0x50) {
-        D_00520F90.unk18 = (u32)p + 0x50;
+        D_00520F90.AdvancePacketCursor(0x50);
         pkt2 = p;
     }
 
     pkt2[0] = 0x1000000000008004ULL;
     pkt2[1] = 0xEULL;
-    pkt2[2] = (u64)(texa & 0xFF) << 32;
+    pkt2[2] = static_cast<u64>(texa & 0xFF) << 32;
     pkt2[3] = 0x3BULL;
-    pkt2[4] = ((u64)(u32)(1 << mipTbw[3]) << 54) |
-              ((u64)(mipTbp[3] >> 6) << 40) |
-              ((u64)(u32)(1 << mipTbw[2]) << 34) |
-              ((u64)(mipTbp[2] >> 6) << 20) |
-              ((u64)(u32)(1 << mipTbw[1]) << 14) |
-              (u64)(mipTbp[1] >> 6);
-    pkt2[5] = (u64)(u32)(idx + 0x34);
-    pkt2[6] = ((u64)(u32)(1 << mipTbw[6]) << 54) |
-              ((u64)(mipTbp[6] >> 6) << 40) |
-              ((u64)(u32)(1 << mipTbw[6]) << 34) |
-              ((u64)(mipTbp[5] >> 6) << 20) |
-              ((u64)(u32)(1 << mipTbw[4]) << 14) |
-              (u64)(mipTbp[4] >> 6);
-    pkt2[7] = (u64)(u32)(idx + 0x36);
+    pkt2[4] = (static_cast<u64>(1U << mipTbw[3]) << 54) |
+              (static_cast<u64>(mipTbp[3] >> 6) << 40) |
+              (static_cast<u64>(1U << mipTbw[2]) << 34) |
+              (static_cast<u64>(mipTbp[2] >> 6) << 20) |
+              (static_cast<u64>(1U << mipTbw[1]) << 14) |
+              static_cast<u64>(mipTbp[1] >> 6);
+    pkt2[5] = static_cast<u64>(static_cast<u32>(idx + 0x34));
+    pkt2[6] = (static_cast<u64>(1U << mipTbw[6]) << 54) |
+              (static_cast<u64>(mipTbp[6] >> 6) << 40) |
+              (static_cast<u64>(1U << mipTbw[6]) << 34) |
+              (static_cast<u64>(mipTbp[5] >> 6) << 20) |
+              (static_cast<u64>(1U << mipTbw[4]) << 14) |
+              static_cast<u64>(mipTbp[4] >> 6);
+    pkt2[7] = static_cast<u64>(static_cast<u32>(idx + 0x36));
     pkt2[8] = 0x42ULL;
     pkt2[9] = 0x3FULL;
 
-    u64 tex0 = ((u64)logh << 30) |
-               ((u64)logw << 26) |
-               ((u64)(u32)psm << 20) |
-               ((u64)(u32)(1 << mipTbw[0]) << 14) |
-               (u64)(D_00742B30[idx].f00 >> 6);
+    u64 tex0 = (static_cast<u64>(logh) << 30) |
+               (static_cast<u64>(logw) << 26) |
+               (static_cast<u64>(static_cast<u32>(psm)) << 20) |
+               (static_cast<u64>(1U << mipTbw[0]) << 14) |
+               static_cast<u64>(D_00742B30[idx].f00 >> 6);
     if (tcc != 0) {
         tex0 |= 0x400000000ULL;
     }
@@ -900,9 +900,13 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f62b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_002f6968(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp) {
+void Timer2_SetTex0(s32 idx, u32 psm, u32 tbw, u32 tw, u32 th, s32 tcc, u32 tbp) {
     D_00742B50[idx] = 0;
-    u64 tex0 = ((u64)th << 30) | ((u64)tw << 26) | ((u64)psm << 20) | ((u64)tbw << 14) | (u64)(tbp >> 6);
+    u64 tex0 = (static_cast<u64>(th) << 30) |
+               (static_cast<u64>(tw) << 26) |
+               (static_cast<u64>(psm) << 20) |
+               (static_cast<u64>(tbw) << 14) |
+               static_cast<u64>(tbp >> 6);
     if (tcc != 0) {
         tex0 |= 0x400000000ULL;
     }
@@ -917,27 +921,27 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6968);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_002f6a78(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
+void Timer2_UploadClut(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     Timer2FlagPair flags = D_004B4C08;
-    if ((s32)clutData == D_00488300[idx]) {
+    if (clutData == D_00488300[idx]) {
         return;
     }
-    D_00488300[idx] = (s32)clutData;
+    D_00488300[idx] = clutData;
     if (clutData == NULL) {
         return;
     }
     u64* pkt0 = NULL;
     u64* pkt1 = NULL;
     if (D_00488318 == 0) {
-        u64* cur = (u64*)D_00520F90.unk18;
+        u64* cur = D_00520F90.GetPacketCursor();
         if (FUN_00478628(&D_00520F90) >= 0x80) {
-            D_00520F90.unk18 += 0x80;
+            D_00520F90.AdvancePacketCursor(0x80);
             pkt0 = cur;
         }
     } else {
-        u64* cur = (u64*)D_00520F90.unk18;
+        u64* cur = D_00520F90.GetPacketCursor();
         if (FUN_00478628(&D_00520F90) >= 0x20) {
-            D_00520F90.unk18 += 0x20;
+            D_00520F90.AdvancePacketCursor(0x20);
             pkt1 = cur;
         }
     }
@@ -964,15 +968,14 @@ void FUN_002f6a78(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     }
 
     if (flush != 0) {
-        u64* p = (u64*)D_00520F90.unk18;
+        u64* p = D_00520F90.GetPacketCursor();
         *p++ = 0x10000002ULL;
-        D_00520F90.unk18 = (u32)p;
         *p++ = 0x5100000200000000ULL;
-        D_00520F90.unk18 = (u32)p;
+        D_00520F90.SetPacketCursor(p);
 
         u64* pkt2 = NULL;
         if (FUN_00478628(&D_00520F90) >= 0x20) {
-            D_00520F90.unk18 = (u32)p + 0x20;
+            D_00520F90.AdvancePacketCursor(0x20);
             pkt2 = p;
         }
         pkt2[0] = 0x1000000000008001ULL;
@@ -982,8 +985,8 @@ void FUN_002f6a78(s32 idx, u8* clutData, u32 psm, u32 entries, s32 flush) {
     }
 
     D_004882E0[idx] = (D_004882E0[idx] & 0x1FFFFFFFFFULL) |
-                      ((u64)(D_00742B40[idx].f00 >> 6) << 37) |
-                      ((u64)psm << 51) |
+                      (static_cast<u64>(D_00742B40[idx].f00 >> 6) << 37) |
+                      (static_cast<u64>(psm) << 51) |
                       0x2000000000000000ULL;
     D_004882A0 |= flags.f[idx];
 }
@@ -997,12 +1000,13 @@ u64 FUN_002f6dc8(s32 i) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (64-bit mask synthesis diff only)
-void FUN_002f6de0(s32 idx, u32 val) {
+void Timer2_SetTextureFunction(s32 idx, u32 val) {
     Timer2FlagPair flags = D_004B4C08;
-    u64 old = D_004882E0[idx];
-    u64 shifted = (u64)val << 35;
-    if ((old & 0x1800000000ULL) != shifted) {
-        D_004882E0[idx] = (old & ~0x1800000000ULL) | shifted;
+    const u64 oldValue = D_004882E0[idx];
+    const u64 shifted = static_cast<u64>(val) << 35;
+    const u64 fieldMask = 0x1800000000ULL;
+    if ((oldValue & fieldMask) != shifted) {
+        D_004882E0[idx] = (oldValue & ~fieldMask) | shifted;
         D_004882A0 |= flags.f[idx];
     }
 }
@@ -1012,12 +1016,13 @@ INCLUDE_ASM("asm/nonmatchings/timer2", FUN_002f6de0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-void FUN_002f6e68(s32 idx, u32 val) {
-    u64 old = D_004882F0[idx];
-    u32 shifted = val << 6;
+void Timer2_SetTextureMinFilter(s32 idx, u32 val) {
+    const u64 oldValue = D_004882F0[idx];
+    const u32 shifted = val << 6;
     Timer2FlagPair flags = D_004B4CC8;
-    if ((u32)(old & 0x1C0) != shifted) {
-        D_004882F0[idx] = (old & ~0x1C0ULL) | shifted;
+    const u64 fieldMask = 0x1C0ULL;
+    if (static_cast<u32>(oldValue & fieldMask) != shifted) {
+        D_004882F0[idx] = (oldValue & ~fieldMask) | static_cast<u64>(shifted);
         D_004882A0 |= flags.f[idx];
     }
 }
