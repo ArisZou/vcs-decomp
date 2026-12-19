@@ -794,6 +794,7 @@ class CPlayerPed : public CPed {
 public:
     CPlayerPed* Construct(s32 modelIndex) __asm__("FUN_0022f708");
     void SetInitialState(void) __asm__("FUN_0022ff20");
+    void ProcessControl(void) __asm__("FUN_00230640");
     static void SetupPlayerPed(s32 playerIndex, s32 modelIndex) __asm__("FUN_0022fc98");
     void UpdatePartnerPed(void) __asm__("FUN_00230348");
     void SetWantedLevel(s32 level) __asm__("FUN_002379c0");

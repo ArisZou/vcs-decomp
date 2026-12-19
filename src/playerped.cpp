@@ -5,6 +5,11 @@
 #include "CPlayerInfo.h"
 #include "CFire.h"
 #include "CObject.h"
+#include "CAutomobile.h"
+#define CCAMERA_NO_RAW_CAMERA_GLOBAL
+#include "CCamera.h"
+#include "CPad.h"
+#include "CTimer.h"
 
 static inline f32 rsqrtf_ee(f32 x) {
     f32 res;
@@ -92,7 +97,7 @@ extern "C" {
     void* FUN_002159a8(void* ped, void* clump, s32 animId);
     s32 FUN_00286148(void* pad);
     void FUN_002fa458(f32 a, f32 b, void* audio, s32 c, s32 d);
-    s32 FUN_00120d50(void* pedTypeInfo, void* ped);
+    u8* FUN_00120d50(void* pedTypeInfo, void* ped);
     s32 FUN_00125520(void* a, void* b);
     void FUN_00232b28(f32 speed, void* ped);
     void FUN_0023a320(void* ped, s64 unk);
@@ -645,195 +650,202 @@ INCLUDE_ASM("asm/nonmatchings/playerped", FUN_00230348);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_00230640(void* ped) {
-    u8* p = (u8*)ped;
-    FUN_002ed8e8(*(u8**)(p + 0xCEC) + 0xB0);
-    if (*(u64*)(p + 0x48) & 0x8000000000000ULL) {
+void CPlayerPed::ProcessControl(void) {
+    FUN_002ed8e8(m_pPlayerData->m_aSubB0);
+    if (m_nFlags & 0x8000000000000ULL) {
         return;
     }
-    if (p[0xCC9] == 0 || --p[0xCC9] == 0) {
-        *(s32*)(p + 0xC74) = 0;
+    if (m_bPadCC9 == 0 || --m_bPadCC9 == 0) {
+        m_nPlayerFlagsC74 = 0;
     }
-    if (*(s32*)(p + 0x920) > 0) {
-        FUN_00238078(ped);
+    if (m_nWantedLevel > 0) {
+        FUN_00238078(this);
     }
-    FUN_00238bb0(ped);
+    FUN_00238bb0(this);
 
-    u8* ground = *(u8**)(p + 0x514);
-    if (ground != NULL && (*(u64*)(ground + 0x48) & 0xE) == 4 && *(s32*)(ground + 0x354) == 1) {
-        *(u64*)(p + 0x1D0) |= 0x10ULL;
-    } else if ((((*(u64*)(p + 0x48) >> 0x36) + D_004CD124) & 0xF) == 0) {
-        CVectorPad pos = *(CVectorPad*)(p + 0x30);
-        u8* hit = (u8*)FUN_00197908(7.0f, &pos, 0, 0, 1, 0, 0, 0, 0);
-        if (hit != NULL && *(s32*)(hit + 0x354) == 1) {
-            *(u64*)(p + 0x1D0) |= 0x10ULL;
+    CEntity* ground = m_pCurrentPhysSurface;
+    if (ground != NULL && ground->IsVehicle() &&
+        static_cast<CVehicle*>(ground)->m_vehType == 1) {
+        bTryingToReachDryLand = true;
+    } else if (((m_nRandomSeed + CTimer::m_FrameCounter) & 0xF) == 0) {
+        CVectorPad pos = m_matrix.pos;
+        CEntity* hit = static_cast<CEntity*>(FUN_00197908(7.0f, &pos, 0, 0, 1, 0, 0, 0, 0));
+        if (hit != NULL && static_cast<CVehicle*>(hit)->m_vehType == 1) {
+            bTryingToReachDryLand = true;
         } else {
-            *(u64*)(p + 0x1D0) &= ~0x10ULL;
+            bTryingToReachDryLand = false;
         }
     }
 
-    if (*(u64*)(p + 0xCC8) & 0x10000000000ULL) {
-        if ((s32)(p[0xCCA] - 1) < 1) {
-            p[0xCCA] = 0;
-            FUN_001ad600(D_006F50A8);
-            *(u64*)(p + 0xCC8) &= ~0x10000000000ULL;
+    if (m_nPlayerFlagsCC8 & 0x10000000000ULL) {
+        if ((s32)(m_nDrunkenness - 1) < 1) {
+            m_nDrunkenness = 0;
+            FUN_001ad600(&TheCamera.m_Blur);
+            m_nPlayerFlagsCC8 &= ~0x10000000000ULL;
         } else {
-            p[0xCCA]--;
+            m_nDrunkenness--;
         }
     }
-    if (p[0xCCA] != 0) {
-        FUN_001ad5e0((f32)p[0xCCA] * 0.003921569f, D_006F50A8);
+    if (m_nDrunkenness != 0) {
+        FUN_001ad5e0((f32)m_nDrunkenness * 0.003921569f, &TheCamera.m_Blur);
     }
 
-    FUN_001f4bf0(ped);
-    FUN_00239040(ped);
-    FUN_00230348(ped);
-    if ((*(u64*)(p + 0x48) >> 0x11) & 1) {
+    FUN_001f4bf0(this);
+    FUN_00239040(this);
+    FUN_00230348(this);
+    if ((m_nFlags >> 0x11) & 1) {
         return;
     }
 
-    void* pad = FUN_00230328();
-    FUN_003aa760(p + 0x900);
-    FUN_0036d5e8(ped);
+    CPad* pad = static_cast<CPad*>(FUN_00230328());
+    FUN_003aa760(GetWanted());
+    FUN_0036d5e8(this);
 
-    if (*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) == 0x23) {
-        u8* wInfo = FUN_00407120(0x23);
-        s32 animId = FUN_00476098(wInfo, 0x200000) ? 0x37 : 0xD6;
-        u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), animId);
-        f32 spin = *(f32*)(p + 0xCBC);
-        if (assoc != NULL && (*(f32*)(assoc + 0x28) - *(f32*)(assoc + 0xC) < *(f32*)(wInfo + 0x48))) {
-            if (*(s32*)(p + 0x8C4) == 0x10) {
-                if (spin < 0.45f) {
-                    spin += D_004CD110 * 0.013f;
-                    *(f32*)(p + 0xCBC) = spin;
-                    if (spin > 0.45f) {
-                        *(f32*)(p + 0xCBC) = 0.45f;
-                    }
+    if (GetWeapon()->m_eWeaponType == 0x23) {
+        CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(0x23));
+        s32 animId = FUN_00476098(weaponInfo, 0x200000) ? 0x37 : 0xD6;
+        CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_002159a8(this, m_pRwObject, animId));
+        f32 spin = m_fGunSpinSpeed;
+        if (animAssoc != NULL &&
+            animAssoc->m_fCurrentTime - animAssoc->m_fTimeStep < weaponInfo->m_fAnimLoopEnd &&
+            m_nPedState == 0x10) {
+            if (spin < 0.45f) {
+                spin += CTimer::ms_fTimeStep * 0.013f;
+                m_fGunSpinSpeed = spin;
+                if (spin > 0.45f) {
+                    m_fGunSpinSpeed = 0.45f;
                 }
-                if (FUN_00286148(pad) != 0 && *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x584) > 0 &&
-                    *(f32*)(wInfo + 0x44) <= *(f32*)(assoc + 0x28)) {
-                    FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0xBF);
-                } else {
-                    FUN_002fa458(*(f32*)(p + 0xCBC) * 2.2222223f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0xC0);
-                }
-                goto after_minigun;
             }
-        }
-        if (spin > 0.0f) {
+            if (FUN_00286148(pad) != 0 && GetWeapon()->m_nAmmoTotal > 0 &&
+                weaponInfo->m_fAnimLoopStart <= animAssoc->m_fCurrentTime) {
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xBF);
+            } else {
+                FUN_002fa458(m_fGunSpinSpeed * 2.2222223f, 1.0f, D_00520D60,
+                             m_audioEntityId, 0xC0);
+            }
+        } else if (spin > 0.0f) {
             if (spin >= 0.45f) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0xC1);
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0xC1);
             }
-            f32 newSpin = *(f32*)(p + 0xCBC) - D_004CD110 * 0.003f;
-            *(f32*)(p + 0xCBC) = newSpin;
+            f32 newSpin = m_fGunSpinSpeed - CTimer::ms_fTimeStep * 0.003f;
+            m_fGunSpinSpeed = newSpin;
             if (newSpin < 0.0f) {
-                *(f32*)(p + 0xCBC) = 0.0f;
+                m_fGunSpinSpeed = 0.0f;
             }
         }
     }
-after_minigun:
 
-    if (*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) == 0xB &&
-        *(s32*)(p + 0x8C4) != 0x10 &&
-        FUN_00219d50(ped) == 0) {
-        typedef u8* (*GetIntelFn)(void*);
-        typedef s32 (*GetTypeFn)(void*);
-        u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-        s32 pType = ((GetTypeFn)(*(void**)(*(u8**)(intel + 0x28) + 8)))(intel);
-        u8* typeInfo = (u8*)FUN_00120d50(*(u8**)(D_00481960 + 8) + pType * 0x40, ped);
+    if (GetWeapon()->m_eWeaponType == 0xB &&
+        m_nPedState != 0x10 &&
+        FUN_00219d50(this) == 0) {
+        CPedHostInfo* hostInfo = GetPedHostInfo();
+        s32 pType = hostInfo->GetAnimGroupId();
+        u8* typeInfo = FUN_00120d50(*(u8**)(D_00481960 + 8) + pType * 0x40, this);
         if ((f32)typeInfo[0x14] > 0.0f) {
-            u8* i1 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-            if (*(void**)(i1 + 0xC) != NULL) {
-                u8* i2 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-                u8* i3 = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-                if (FUN_00125520(i2, *(void**)(i3 + 0xC)) != 0) {
-                    FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0x36);
-                    goto after_chainsaw_sound;
+            bool playedTargetSound = false;
+            CPedHostInfo* info1 = GetPedHostInfo();
+            if (info1->m_pTarget != NULL) {
+                CPedHostInfo* info2 = GetPedHostInfo();
+                CPedHostInfo* info3 = GetPedHostInfo();
+                if (FUN_00125520(info2, info3->m_pTarget) != 0) {
+                    FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x36);
+                    playedTargetSound = true;
                 }
             }
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0x35);
+            if (!playedTargetSound) {
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x35);
+            }
         } else {
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(p + 0x60), 0x34);
+            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x34);
         }
     }
-after_chainsaw_sound:
 
-    if (FUN_00219d50(ped) == 0 || *(void**)(p + 0x480) == NULL || *(s32*)(*(u8**)(p + 0x480) + 0x354) != 8) {
-        s32 moveState = *(s32*)(p + 0x8D4);
+    if (FUN_00219d50(this) == 0 || m_pMyVehicle == NULL || m_pMyVehicle->m_vehType != 8) {
+        s32 moveState = m_nMoveState;
         if (moveState == 4) {
-            FUN_00232b28(0.3f, ped);
+            FUN_00232b28(0.3f, this);
         } else if (moveState != 5) {
-            FUN_00232b28(1.0f, ped);
+            FUN_00232b28(1.0f, this);
         }
     }
 
-    s32 state = *(s32*)(p + 0x8C4);
+    s32 state = m_nPedState;
     if (state == 0x3A) {
-        FUN_0023a320(ped, 0);
+        FUN_0023a320(this, 0);
         return;
     }
     if (state == 0x39) {
-        FUN_0023a320(ped, 0);
-        if (*(u32*)(p + 0x6E8) + 4000U < D_004CD104) {
-            FUN_0020a818(ped);
+        FUN_0023a320(this, 0);
+        if (m_nDeathTime + 4000U < CTimer::m_snTimeInMilliseconds) {
+            FUN_0020a818(this);
         }
         return;
     }
-    if (state == 0x37 && *(s32*)(p + 0x8A4) != 0x10) {
-        u8* veh = *(u8**)(p + 0x480);
-        if ((*(s32*)(veh + 0x354) != 0 && *(s32*)(veh + 0x354) != 4) || veh == NULL) {
+    if (state == 0x37 && m_objective != 0x10) {
+        CVehicle* vehicle = m_pMyVehicle;
+        if (vehicle == NULL) {
             return;
         }
-        if (FUN_003f4818(veh + 0x3B0, 2) != 2) {
+        if (vehicle->m_vehType != 0 && vehicle->m_vehType != 4) {
             return;
         }
-        u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0x4B);
-        if (!(*(u8*)(*(u8**)(p + 0x480) + 0x234) & 1)) {
-            if (assoc != NULL) {
-                goto open_door;
+        if (static_cast<CAutomobile*>(vehicle)->m_damageManager.GetDoorStatus(2) != 2) {
+            return;
+        }
+        CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
+            FUN_002159a8(this, m_pRwObject, 0x4B));
+        if (!(m_pMyVehicle->m_nDoorOpenFlags & 1)) {
+            if (animAssoc == NULL) {
+                animAssoc = static_cast<CAnimBlendAssociation*>(
+                    FUN_002159a8(this, m_pRwObject, 0x4C));
             }
-            assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0x4C);
-            if (assoc != NULL) {
-                goto open_door;
-            }
-            if (pad == NULL || (FUN_002861d0(pad) == 0.0f && FUN_002852c0(pad) == 0.0f && FUN_00286030(pad) == 0.0f)) {
-                u8* v = *(u8**)(p + 0x480);
-                v[0x234] |= 1;
-                s32 animId = (*(u64*)(v + 0x260) & 0x8000000000000ULL) ? 0x4C : 0x4B;
-                void* a = FUN_00215928(ped, *(void**)(p + 0x50), 0, animId);
-                FUN_0018ece8(a, (void*)FUN_0030a628, ped);
+            if (animAssoc == NULL) {
+                if (pad == NULL ||
+                    (FUN_002861d0(pad) == 0.0f && FUN_002852c0(pad) == 0.0f &&
+                     FUN_00286030(pad) == 0.0f)) {
+                    CVehicle* v = m_pMyVehicle;
+                    v->m_nDoorOpenFlags |= 1;
+                    s32 doorAnimId = v->m_bLowVehicle ? 0x4C : 0x4B;
+                    CAnimBlendAssociation* doorAnim = static_cast<CAnimBlendAssociation*>(
+                        FUN_00215928(this, m_pRwObject, 0, doorAnimId));
+                    FUN_0018ece8(doorAnim, (void*)FUN_0030a628, this);
+                }
                 return;
             }
         }
-        if (assoc == NULL) return;
-    open_door:
-        u8* v = *(u8**)(p + 0x480);
-        if (v != NULL && !((*(u8**)(v + 0x160))[0xD1] & 1)) {
-            typedef void (*VehDoorFn)(f32, void*, s32, s32);
-            ((VehDoorFn)(*(void**)(*(u8**)(v + 0x5C) + 0x8C)))(*(f32*)(assoc + 0x28), v, 10, 0x4B);
+        if (animAssoc == NULL) {
+            return;
+        }
+        CVehicle* v = m_pMyVehicle;
+        if (v != NULL && !static_cast<tHandlingData*>(v->m_pHandlingData)->m_bNoDoors) {
+            typedef void (*ProcessOpenDoorFn)(CVehicle*, f32, s32, s32);
+            ((ProcessOpenDoorFn)((void**)v->m_vtable)[0x8C / 4])(
+                v, animAssoc->m_fCurrentTime, 10, 0x4B);
         }
         return;
     }
 
-    if (*(s32*)(p + 0x8A4) == 0) {
-        FUN_001ef918(ped, 1);
+    if (m_objective == 0) {
+        FUN_001ef918(this, 1);
     }
-    FUN_00237a00(ped);
-    if (*(u64*)(p + 0x1C8) & 0x2000ULL) {
-        FUN_00237ab8(ped, pad);
+    FUN_00237a00(this);
+    if (m_nPedFlags0 & 0x2000ULL) {
+        FUN_00237ab8(this, pad);
     }
 
     if (pad != NULL && FUN_00286180(pad) != 0) {
-        s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
-        if (FUN_0037c568(D_006F44D0) == 0 && !((*(u64*)(p + 0xE8) >> 0x28) & 1)) {
-            if ((u32)(wt - 0x1E) < 2) {
+        s32 weaponType = GetWeapon()->m_eWeaponType;
+        if (FUN_0037c568(&TheCamera) == 0 && !m_bIsInWater) {
+            if ((u32)(weaponType - 0x1E) < 2) {
                 FUN_002fa808(D_00520D60, 0x3B, 0);
-            } else if (wt == 0x20) {
+            } else if (weaponType == 0x20) {
                 FUN_002fa808(D_00520D60, 0x3C, 0);
             }
         }
     }
 
-    switch (*(s32*)(p + 0x8C4)) {
+    switch (m_nPedState) {
     case 0:
     case 1:
     case 8:
@@ -844,53 +856,55 @@ after_chainsaw_sound:
     case 0x24:
     case 0x32:
     case 0x33:
-        if (!(*(u64*)(p + 0xCC8) & 0x8000000000000ULL) && *(s32*)(p + 0x8C4) == 0x33) {
-            s32 wt = *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578);
-            if ((wt == 0x18 || wt == 0x19 || wt == 0x1A || wt == 0x1B) && (*(u64*)(p + 0x1D8) & 8)) {
-                FUN_00219340(ped, 0x32);
-                FUN_002394d8(ped);
-                *(u64*)(p + 0xCC8) &= ~0x10000000000000ULL;
+        if (!(m_nPlayerFlagsCC8 & 0x8000000000000ULL) && m_nPedState == 0x33) {
+            s32 weaponType = GetWeapon()->m_eWeaponType;
+            if ((weaponType == 0x18 || weaponType == 0x19 ||
+                 weaponType == 0x1A || weaponType == 0x1B) &&
+                (m_nPedFlags2 & 8)) {
+                FUN_00219340(this, 0x32);
+                FUN_002394d8(this);
+                m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
             }
         }
-        if ((*(u64*)(p + 0xCC8) & 0x18000000000000ULL) == 0x18000000000000ULL) {
+        if ((m_nPlayerFlagsCC8 & 0x18000000000000ULL) == 0x18000000000000ULL) {
             CVector pos;
-            FUN_00239888(&pos, ped);
-            FUN_00472688(pos.x, pos.y, pos.z, *(void**)(p + 0xCF8));
-            *(u64*)(p + 0xCC8) &= ~0x10000000000000ULL;
+            FUN_00239888(&pos, this);
+            FUN_00472688(pos.x, pos.y, pos.z, m_pAimDummy);
+            m_nPlayerFlagsCC8 &= ~0x10000000000000ULL;
         }
-        if (*(s32*)(p + 0x858) == 0 || (*(u64*)(p + 0xCC8) & 0x20000000000000ULL)) {
-            if (FUN_0037c568(D_006F44D0) != 0) {
-                if (pad != NULL) FUN_00233c80(ped, pad);
-            } else if (FUN_002a2e30(D_006F4540) != 0) {
-                if (pad != NULL) FUN_002339d0(ped, pad);
-            } else if (*(s32*)(p + 0x8C4) == 0x11) {
+        if (m_attachedTo == NULL || (m_nPlayerFlagsCC8 & 0x20000000000000ULL)) {
+            if (FUN_0037c568(&TheCamera) != 0) {
+                if (pad != NULL) FUN_00233c80(this, pad);
+            } else if (FUN_002a2e30(&TheCamera.Cams[0]) != 0) {
+                if (pad != NULL) FUN_002339d0(this, pad);
+            } else if (m_nPedState == 0x11) {
                 if (pad != NULL) {
-                    typedef u8* (*GetIntelFn)(void*);
-                    u8* intel = ((GetIntelFn)(*(void**)(*(u8**)(p + 0x5C) + 0x70)))(ped);
-                    if (FUN_0023ad18(ped) == 0 && !((*(u32*)(intel + 8) >> 10) & 1)) {
-                        FUN_00232de8(ped, pad);
+                    CPedHostInfo* hostInfo = GetPedHostInfo();
+                    if (FUN_0023ad18(this) == 0 && !((hostInfo->m_nFlags >> 10) & 1)) {
+                        FUN_00232de8(this, pad);
                     } else {
-                        FUN_00233728(ped, pad);
+                        FUN_00233728(this, pad);
                     }
                 }
             } else {
-                s32 st = *(s32*)(p + 0x8C4);
-                if ((*(u64*)(p + 0xCC8) & 0x8000000000000ULL) &&
+                s32 st = m_nPedState;
+                if ((m_nPlayerFlagsCC8 & 0x8000000000000ULL) &&
                     (st == 0x16 || st == 0x10 || st == 0x33 || st == 0x32 ||
-                     (st == 1 && (*(u64*)(p + 0xCC8) & 0x20000000000000ULL) && *(s32*)(p + 0x858) != 0 &&
-                      (*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x57C) == 2 || *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x57C) == 0)))) {
-                    if (pad != NULL) FUN_002343e0(ped, pad);
+                     (st == 1 && (m_nPlayerFlagsCC8 & 0x20000000000000ULL) &&
+                      m_attachedTo != NULL &&
+                      (GetWeapon()->m_eWeaponState == 2 || GetWeapon()->m_eWeaponState == 0)))) {
+                    if (pad != NULL) FUN_002343e0(this, pad);
                 } else {
-                    if (pad != NULL && st != 0x33) FUN_00232de8(ped, pad);
+                    if (pad != NULL && st != 0x33) FUN_00232de8(this, pad);
                 }
             }
         }
-        if (*(s32*)(p + 0x8C4) != 0x32) {
-            if (FUN_001fd9e0(ped) == 0) break;
-            if (*(s32*)(p + 0x8C4) == 0x24) goto after_switch;
+        if (m_nPedState != 0x32) {
+            if (FUN_001fd9e0(this) == 0) break;
+            if (m_nPedState == 0x24) goto after_switch;
         }
         if (pad != NULL) {
-            FUN_00235d30(ped, pad);
+            FUN_00235d30(this, pad);
             goto after_switch;
         }
         goto after_fire;
@@ -898,35 +912,39 @@ after_chainsaw_sound:
     case 6:
     case 0xB:
         goto handle_jump_fall;
-    case 7:
-        {
-            u8* ent = (u8*)FUN_00218990(ped);
-            FUN_00218500(ped, ent + 0x30);
+    case 7: {
+        FUN_00218990(this);
+        CEntity* seekTarget = static_cast<CEntity*>(FUN_00218990(this));
+        FUN_00218500(this, &seekTarget->m_matrix.pos);
+    }
+    handle_jump_fall: {
+        s32 moveState = m_nMoveState;
+        if (moveState == 4) {
+            m_fMoveSpeed = 1.8f;
+        } else if (moveState == 2 || moveState == 6) {
+            m_fMoveSpeed = 1.0f;
+        } else if (moveState == 5) {
+            m_fMoveSpeed = 2.5f;
+        } else {
+            m_fMoveSpeed = 0.0f;
         }
-    handle_jump_fall:
-        {
-            s32 ms = *(s32*)(p + 0x8D4);
-            if (ms == 4) *(f32*)(p + 0xC64) = 1.8f;
-            else if (ms == 2 || ms == 6) *(f32*)(p + 0xC64) = 1.0f;
-            else if (ms == 5) *(f32*)(p + 0xC64) = 2.5f;
-            else *(f32*)(p + 0xC64) = 0.0f;
-            FUN_00231c20(ped);
-            if (FUN_00204c40(ped) != 0) {
-                FUN_00392f10(ped);
-                FUN_001ef918(ped, 1);
-            }
+        FUN_00231c20(this);
+        if (FUN_00204c40(this) != 0) {
+            FUN_00392f10(this);
+            FUN_001ef918(this, 1);
         }
+    }
         goto after_switch;
 
     case 0xC:
-        if ((u32)(*(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x578) - 0x1E) < 2) {
-            if (pad != NULL) FUN_00233c80(ped, pad);
+        if ((u32)(GetWeapon()->m_eWeaponType - 0x1E) < 2) {
+            if (pad != NULL) FUN_00233c80(this, pad);
         } else {
-            if (pad != NULL) FUN_00233ff0(ped, pad);
+            if (pad != NULL) FUN_00233ff0(this, pad);
         }
-        if (FUN_001fd9e0(ped) != 0) {
+        if (FUN_001fd9e0(this) != 0) {
             if (pad != NULL) {
-                FUN_00235d30(ped, pad);
+                FUN_00235d30(this, pad);
                 goto after_switch;
             }
             goto after_fire;
@@ -934,66 +952,72 @@ after_chainsaw_sound:
         break;
 
     case 0x18:
-    case 0x19:
-        {
-            CVectorPad t1, t2;
-            FUN_002189e0(&t1, ped);
-            f32 dx = t1.x - *(f32*)(p + 0x30);
-            FUN_002189e0(&t2, ped);
-            f32 dy = t2.y - *(f32*)(p + 0x34);
-            if (!(*(u64*)(p + 0x1C8) & 0x20000010000ULL)) {
-                f32 dist = sqrtf(dx * dx + dy * dy);
-                *(f32*)(p + 0xC64) = dist + dist;
-                if (*(f32*)(p + 0xC64) > 2.0f) *(f32*)(p + 0xC64) = 2.0f;
-            } else {
-                *(f32*)(p + 0xC64) = 0.0f;
+    case 0x19: {
+        CVectorPad t1, t2;
+        FUN_002189e0(&t1, this);
+        f32 dx = t1.x - m_matrix.pos.x;
+        FUN_002189e0(&t2, this);
+        f32 dy = t2.y - m_matrix.pos.y;
+        if (!(m_nPedFlags0 & 0x20000010000ULL)) {
+            f32 dist = CVectorSqrt(dx * dx + dy * dy);
+            m_fMoveSpeed = dist + dist;
+            if (m_fMoveSpeed > 2.0f) {
+                m_fMoveSpeed = 2.0f;
             }
-            if (pad != NULL && *(s16*)((u8*)pad + 0x96) == 0) {
-                bool pressed = false;
-                if (FUN_002864a8(pad) != 0) pressed = true;
-                else {
-                    bool lr = false;
-                    if (FUN_004776f0() == 0) {
-                        lr = (*(s16*)((u8*)pad + 2) != 0 && *(s16*)((u8*)pad + 0x32) == 0);
-                    } else {
-                        lr = ((*(s16*)((u8*)pad + 0x12) != 0 && *(s16*)((u8*)pad + 0x42) == 0) ||
-                              (*(s16*)((u8*)pad + 0x14) != 0 && *(s16*)((u8*)pad + 0x44) == 0));
-                    }
-                    bool ud = false;
-                    if (FUN_004776f0() == 0) {
-                        ud = (*(s16*)((u8*)pad + 4) != 0 && *(s16*)((u8*)pad + 0x34) == 0);
-                    } else {
-                        ud = ((*(s16*)((u8*)pad + 0x16) != 0 && *(s16*)((u8*)pad + 0x46) == 0) ||
-                              (*(s16*)((u8*)pad + 0x18) != 0 && *(s16*)((u8*)pad + 0x48) == 0));
-                    }
-                    if (lr || ud) pressed = true;
-                }
-                if (pressed) {
-                    FUN_00392f10(ped);
-                    if (*(s32*)(p + 0x8A4) == 0x11 || *(s32*)(p + 0x8A4) == 0x12) {
-                        FUN_003bc8f8(ped);
-                    }
-                }
-            }
-            FUN_00233920(ped, pad);
-            FUN_00231c20(ped);
+        } else {
+            m_fMoveSpeed = 0.0f;
         }
+        if (pad != NULL && pad->DisablePlayerControls == 0) {
+            bool pressed = false;
+            if (FUN_002864a8(pad) != 0) {
+                pressed = true;
+            } else {
+                bool lr = false;
+                if (FUN_004776f0() == 0) {
+                    lr = (pad->NewState.LeftStickX != 0 && pad->OldState.LeftStickX == 0);
+                } else {
+                    lr = (pad->NewState.DPadUp != 0 && pad->OldState.DPadUp == 0) ||
+                         (pad->NewState.DPadDown != 0 && pad->OldState.DPadDown == 0);
+                }
+                bool ud = false;
+                if (FUN_004776f0() == 0) {
+                    ud = (pad->NewState.LeftStickY != 0 && pad->OldState.LeftStickY == 0);
+                } else {
+                    ud = (pad->NewState.DPadLeft != 0 && pad->OldState.DPadLeft == 0) ||
+                         (pad->NewState.DPadRight != 0 && pad->OldState.DPadRight == 0);
+                }
+                if (lr || ud) {
+                    pressed = true;
+                }
+            }
+            if (pressed) {
+                FUN_00392f10(this);
+                if (m_objective == 0x11 || m_objective == 0x12) {
+                    FUN_003bc8f8(this);
+                }
+            }
+        }
+        FUN_00233920(this, pad);
+        FUN_00231c20(this);
+    }
         goto after_switch;
 
     case 0x2B:
-        if (pad != NULL) FUN_00232de8(ped, pad);
-        if (*(u64*)(p + 0x1C8) & 0x1000ULL) {
-            u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(p + 0x50), 0x88);
-            if (assoc != NULL && *(f32*)(*(u8**)(assoc + 0x20) + 0x20) <= *(f32*)(assoc + 0x28)) {
-                FUN_00215868(1.0f, ped, *(void**)(p + 0x50), 0, 0x8C);
+        if (pad != NULL) FUN_00232de8(this, pad);
+        if (bIsInTheAir) {
+            CAnimBlendAssociation* animAssoc = static_cast<CAnimBlendAssociation*>(
+                FUN_002159a8(this, m_pRwObject, 0x88));
+            if (animAssoc != NULL &&
+                animAssoc->m_pHierarchy->m_fTotalTime <= animAssoc->m_fCurrentTime) {
+                FUN_00215868(1.0f, this, m_pRwObject, 0, 0x8C);
             }
         }
-        if (!(*(u64*)(p + 0x1C8) & 0x2000ULL)) return;
+        if (!(m_nPedFlags0 & 0x2000ULL)) return;
         break;
 
     case 0x2C:
         if (pad != NULL) {
-            FUN_00232de8(ped, pad);
+            FUN_00232de8(this, pad);
             goto after_switch;
         }
         goto after_fire;
@@ -1007,86 +1031,89 @@ after_chainsaw_sound:
     case 0x3D:
     case 0x3E:
     case 0x3F:
-        FUN_0023a320(ped, 0);
+        FUN_0023a320(this, 0);
         goto after_switch;
 
     case 0x41:
-        if (*(s32*)(p + 0x8C8) == 0x3C && FUN_00219438(ped) != 0) {
-            FUN_00301500(ped);
+        if (m_nLastPedState == 0x3C && FUN_00219438(this) != 0) {
+            FUN_00301500(this);
         }
     default:
         break;
     }
 
 after_switch:
-    if (pad != NULL && (FUN_001fda78(ped) != 0 || *(s32*)(p + 0x8C4) == 0x32) && *(s32*)(p + 0x8C4) != 0x24) {
-        FUN_00237048(ped, pad);
-        FUN_002ce018(p + *(s8*)(p + 0x789) * 0x1C + 0x574, *(s32*)(p + 0x60), ped);
+    if (pad != NULL && (FUN_001fda78(this) != 0 || m_nPedState == 0x32) &&
+        m_nPedState != 0x24) {
+        FUN_00237048(this, pad);
+        FUN_002ce018(GetWeapon(), m_audioEntityId, this);
     }
 
 after_fire:
-    FUN_00237818(ped);
+    FUN_00237818(this);
     if (pad != NULL) {
-        u8* cam = D_006F4540 + (u32)D_006F4520 * 0x270;
-        if (*(s16*)cam == 4 && *(s32*)(cam + 0x74) == 0) {
-            *(s32*)(p + 0x6C8) = 0;
-            f32 ang = (-*(f32*)(cam + 0x10) == 0.0f && *(f32*)(cam + 0x14) == 0.0f)
+        CCam* cam = &TheCamera.Cams[TheCamera.ActiveCam];
+        if (cam->Mode == 4 && cam->DirectionWasLooking == 0) {
+            m_lookTimer = 0;
+            f32 ang = (-cam->Front.x == 0.0f && cam->Front.y == 0.0f)
                 ? 0.0f
-                : FUN_0044a648(-*(f32*)(cam + 0x10), *(f32*)(cam + 0x14));
+                : FUN_0044a648(-cam->Front.x, cam->Front.y);
             f32 targetRot = FUN_00369178(ang);
-            s32 st = *(s32*)(p + 0x8C4);
-            f32 diff = targetRot - *(f32*)(p + 0x8E0);
+            s32 state = m_nPedState;
+            f32 diff = targetRot - m_fRotationCur;
             if (diff < 0.0f) diff = -diff;
-            if (st == 0x10 || st == 0x11 || st == 0x3D || st == 0x3F) {
-                FUN_001f0e48(ped);
+            if (state == 0x10 || state == 0x11 || state == 0x3D || state == 0x3F) {
+                FUN_001f0e48(this);
             } else if (diff > 0.5235988f && diff < 5.759587f) {
                 if (diff > 2.617994f && diff < 3.6651917f) {
-                    f32 r1 = FUN_00369178(*(f32*)(p + 0x8E0) - 2.617994f);
-                    f32 r2 = FUN_00369178(*(f32*)(p + 0x8E0) + 2.617994f);
-                    f32 aim = *(f32*)(p + 0x6B8);
-                    f32 d1 = r1 - aim; if (d1 < 0.0f) d1 = -d1;
-                    f32 d2 = r2 - aim; if (d2 < 0.0f) d2 = -d2;
+                    f32 r1 = FUN_00369178(m_fRotationCur - 2.617994f);
+                    f32 r2 = FUN_00369178(m_fRotationCur + 2.617994f);
+                    f32 aim = m_fLookDirection;
+                    f32 d1 = r1 - aim;
+                    if (d1 < 0.0f) d1 = -d1;
+                    f32 d2 = r2 - aim;
+                    if (d2 < 0.0f) d2 = -d2;
                     targetRot = (aim == 999999.0f || d1 < d2) ? r1 : r2;
                 }
-                FUN_001f0cb0(targetRot, ped, 1, 0, 0);
-                s32 steps = FUN_0030c984(D_004CD110 * 20.0f);
-                FUN_00203a70(ped, FUN_0030c984((f32)steps * 5.0f));
+                FUN_001f0cb0(targetRot, this, 1, 0, 0);
+                s32 steps = FUN_0030c984(CTimer::ms_fTimeStep * 20.0f);
+                FUN_00203a70(this, FUN_0030c984((f32)steps * 5.0f));
             } else {
-                FUN_001f0e48(ped);
+                FUN_001f0e48(this);
             }
         }
     }
 
-    if (*(s32*)(p + 0x8D4) == 5 && (*(u64*)(p + 0x1C8) & 0x10)) {
-        FUN_001f0e48(ped);
-        FUN_00203a70(ped, 0xFA);
+    if (m_nMoveState == 5 && (m_nPedFlags0 & 0x10)) {
+        FUN_001f0e48(this);
+        FUN_00203a70(this, 0xFA);
     }
 
-    f32 vx = *(f32*)(p + 0x140);
-    f32 vy = *(f32*)(p + 0x144);
-    if (sqrtf(vx * vx + vy * vy) < 0.1f) {
-        if (*(u32*)(p + 0xCD8) == 0) {
-            *(u32*)(p + 0xCD8) = D_004CD104 + 500;
-        } else if (*(u32*)(p + 0xCD8) < D_004CD104) {
-            *(u64*)(p + 0xCC8) |= 0x40000000000ULL;
+    f32 vx = m_vecFrictionMoveSpeed.x;
+    f32 vy = m_vecFrictionMoveSpeed.y;
+    if (CVectorSqrt(vx * vx + vy * vy) < 0.1f) {
+        if (m_nSpeedTimer == 0) {
+            m_nSpeedTimer = CTimer::m_snTimeInMilliseconds + 500;
+        } else if (m_nSpeedTimer < CTimer::m_snTimeInMilliseconds) {
+            m_nPlayerFlagsCC8 |= 0x40000000000ULL;
         }
     } else {
-        *(u32*)(p + 0xCD8) = 0;
-        *(u64*)(p + 0xCC8) &= ~0x40000000000ULL;
+        m_nSpeedTimer = 0;
+        m_nPlayerFlagsCC8 &= ~0x40000000000ULL;
     }
 
-    if (D_00486F78 != 0 && ped == FUN_0024a430()) {
+    if (D_00486F78 != 0 && this == static_cast<CPed*>(FUN_0024a430())) {
         if (FUN_002864a8(FUN_002852a8(0)) == 0) {
             D_00486F78 = 0;
         }
     }
 
-    s32 curSt = *(s32*)(p + 0x8C4);
-    if (curSt == 0xC || *(s32*)(p + *(s8*)(p + 0x789) * 0x1C + 0x57C) == 1 || curSt == 0x10) {
-        *(u32*)(p + 0xCC4) = D_004CD104;
+    s32 curState = m_nPedState;
+    if (curState == 0xC || GetWeapon()->m_eWeaponState == 1 || curState == 0x10) {
+        m_nPadDownPressedInMilliseconds = CTimer::m_snTimeInMilliseconds;
     }
-    if (!(*(u64*)(p + 0x48) & 0x80000ULL)) {
-        FUN_003c3250(ped);
+    if (!(m_nFlags & 0x80000ULL)) {
+        FUN_003c3250(this);
     }
 }
 #else

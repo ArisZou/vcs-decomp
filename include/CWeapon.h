@@ -39,7 +39,9 @@ struct CWeaponInfo {
     u8 m_pad24[0x0C];            // 0x24..0x2F
     CVectorPad m_vecFireOffset;  // 0x30..0x3F
     s32 m_AnimToPlay;            // 0x40
-    u8 m_pad44[0x1C];            // 0x44..0x5F
+    f32 m_fAnimLoopStart;        // 0x44..0x47
+    f32 m_fAnimLoopEnd;          // 0x48..0x4B
+    u8 m_pad4C[0x14];            // 0x4C..0x5F
     s32 m_nModelId;              // 0x60
     s32 m_nModelId2;             // 0x64
     s32 m_nWeaponSlot;           // 0x68
