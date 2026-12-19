@@ -4,6 +4,10 @@
 #include "CMatrix.h"
 #include "CEntity.h"
 
+typedef char* va_list;
+#define va_start(ap, last) ((ap) = (va_list)__builtin_next_arg(last) - ((7 - __builtin_args_info(0)) * 8))
+#define va_end(ap) ((void)0)
+
 static inline f32 sqrtf_ps2(f32 x) {
     f32 res;
     __asm__("sqrt.s %0, %1" : "=f"(res) : "f"(x));
@@ -33,11 +37,13 @@ struct RwIm3DVertex {
     u32 color;
 };
 
+#define LUAL_BUFFERSIZE 1024
+
 struct luaL_Buffer {
-    char* p;            // 0x00
-    s32 lvl;            // 0x04
-    void* L;            // 0x08
-    char buffer[4096];  // 0x0C
+    char* p;                    // 0x00
+    s32 lvl;                    // 0x04
+    void* L;                    // 0x08
+    char buffer[LUAL_BUFFERSIZE]; // 0x0C
 };
 
 struct CGenericArray {
@@ -116,6 +122,8 @@ extern "C" {
     extern const char D_004A6BD0[];
     extern const char D_004A6BD8[];
     extern const char D_004A6BF0[];
+    extern const char D_004A6C00[];
+    extern const char D_004A6C08[];
     extern const char D_004A6C10[];
     extern void* D_0048FCD8;
     extern u8 D_004E5B00[];
@@ -297,7 +305,21 @@ extern "C" {
     s32 FUN_00109a20(void*, s32);
     void FUN_00109788(void*, s32);
     void FUN_001097f0(void*, s32);
+    s32 FUN_00109770(void*);
+    void FUN_00109928(void*, s32);
+    void* FUN_00109d48(void*, s32);
+    void FUN_00109f80(void*, const char*, va_list);
+    void FUN_00109f28(void*, const char*);
     const char* FUN_00109c38(void*, s32);
+    s32 FUN_0010a300(void*, s32);
+    void FUN_0010a1e0(void*, s32);
+    void FUN_0010a228(void*, s32, s32);
+    void FUN_0010a288(void*);
+    void FUN_0010a448(void*, s32);
+    void FUN_0010a4b0(void*, s32, s32);
+    void FUN_0010a520(void*, s32);
+    void FUN_0010a620(void*, s32, s32);
+    s32 FUN_0010a848(void*);
     u32 FUN_00109cd0(void*, s32);
     s32 FUN_002dc048(void*, s32, lua_Debug*);
     s32 FUN_002dc5d0(void*, const char*, lua_Debug*);
@@ -318,6 +340,14 @@ extern "C" {
     void FUN_001072b8(void*, void*);
 
     /* Target functions in this batch */
+    s32 FUN_00199fa8(void*, const char*);
+    void* FUN_0019a088(void*, s32, const char*);
+    const char* FUN_0019a290(void*, s32, const char*, u32*);
+    s32 FUN_0019a3e8(void*, s32, const char*);
+    s32 FUN_0019a468(void*, s32, const char*);
+    void FUN_0019a6c8(void*);
+    char* FUN_0019aad0(luaL_Buffer*);
+    void FUN_0019ab08(luaL_Buffer*, const char*, u32);
     void FUN_00199de8(void*, s32, s32);
     void FUN_0019a178(void*, s32, s32);
     void FUN_0019a1c8(void*, s32);
@@ -347,8 +377,6 @@ extern "C" {
     void* FUN_0019c1d0(void*, s32);
     bool FUN_0019a9a0(luaL_Buffer*);
     void FUN_0019aa08(luaL_Buffer*);
-    void FUN_00109f28(void*, const char*);
-    void FUN_0010a1e0(void*, s32);
     void FUN_0010a8c0(void*, s32);
     void FUN_002c0bd8(void*, void*);
     u32 FUN_0024e650(void*);
@@ -434,7 +462,20 @@ void FUN_00199e30(void* L, s32 level) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199e30);
 #endif
+#ifdef NON_MATCHING
+// luaL_error (Lua 5.0 lauxlib)
+s32 FUN_00199ea8(void* L, const char* fmt, ...) {
+    va_list argp;
+    va_start(argp, fmt);
+    FUN_00199e30(L, 1);
+    FUN_00109f80(L, fmt, argp);
+    va_end(argp);
+    FUN_0010a8c0(L, 2);
+    return FUN_0010a848(L);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199ea8);
+#endif
 #ifdef NON_MATCHING
 // luaL_findstring (Lua 5.0 lauxlib)
 s32 FUN_00199f38(const char* name, const char* const* list) {
@@ -448,7 +489,27 @@ s32 FUN_00199f38(const char* name, const char* const* list) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199f38);
 #endif
+#ifdef NON_MATCHING
+// luaL_newmetatable (Lua 5.0 lauxlib)
+s32 FUN_00199fa8(void* L, const char* tname) {
+    FUN_00109f28(L, tname);
+    FUN_0010a1e0(L, LUA_REGISTRYINDEX);
+    if (FUN_00109970(L, -1) != LUA_TNIL) {
+        return 0;
+    }
+    FUN_00109788(L, -2);
+    FUN_0010a288(L);
+    FUN_00109f28(L, tname);
+    FUN_00109928(L, -2);
+    FUN_0010a448(L, LUA_REGISTRYINDEX);
+    FUN_00109928(L, -1);
+    FUN_00109f28(L, tname);
+    FUN_0010a448(L, LUA_REGISTRYINDEX);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_00199fa8);
+#endif
 #ifdef NON_MATCHING
 void FUN_0019a058(void* L, const char* tname) {
     FUN_00109f28(L, tname);
@@ -457,7 +518,24 @@ void FUN_0019a058(void* L, const char* tname) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a058);
 #endif
+#ifdef NON_MATCHING
+// luaL_checkudata (Lua 5.0 lauxlib)
+void* FUN_0019a088(void* L, s32 ud, const char* tname) {
+    if (!FUN_0010a300(L, ud)) {
+        return NULL;
+    }
+    FUN_0010a1e0(L, LUA_REGISTRYINDEX);
+    const char* tn = FUN_00109c38(L, -1);
+    if (tn != NULL && FUN_0045d41c(tn, tname) == 0) {
+        FUN_00109788(L, -2);
+        return FUN_00109d48(L, ud);
+    }
+    FUN_00109788(L, -2);
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a088);
+#endif
 #ifdef NON_MATCHING
 // luaL_checkstack error path
 void FUN_0019a128(void* L, s32 size, const char* msg) {
@@ -503,7 +581,24 @@ const char* FUN_0019a218(void* L, s32 narg, u32* len) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a218);
 #endif
+#ifdef NON_MATCHING
+// luaL_optlstring (Lua 5.0 lauxlib)
+const char* FUN_0019a290(void* L, s32 narg, const char* def, u32* len) {
+    if (FUN_00109970(L, narg) < 1) {
+        if (len != NULL) {
+            if (def == NULL) {
+                *len = 0;
+            } else {
+                *len = FUN_0045d680(def);
+            }
+        }
+        return def;
+    }
+    return FUN_0019a218(L, narg, len);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a290);
+#endif
 #ifdef NON_MATCHING
 // luaL_checknumber (Lua 5.0 lauxlib)
 f32 FUN_0019a318(void* L, s32 narg) {
@@ -527,8 +622,40 @@ f32 FUN_0019a390(void* L, s32 narg, f32 def) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a390);
 #endif
+#ifdef NON_MATCHING
+// luaL_getmetafield (Lua 5.0 lauxlib)
+s32 FUN_0019a3e8(void* L, s32 obj, const char* event) {
+    if (!FUN_0010a300(L, obj)) {
+        return 0;
+    }
+    FUN_00109f28(L, event);
+    FUN_0010a1e0(L, -2);
+    if (FUN_00109970(L, -1) == LUA_TNIL) {
+        FUN_00109788(L, -3);
+        return 0;
+    }
+    FUN_001097f0(L, -2);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a3e8);
+#endif
+#ifdef NON_MATCHING
+// luaL_callmeta (Lua 5.0 lauxlib)
+s32 FUN_0019a468(void* L, s32 obj, const char* event) {
+    if ((u32)(obj + 9999) < 10000) {
+        obj = FUN_00109770(L) + obj + 1;
+    }
+    if (!FUN_0019a3e8(L, obj, event)) {
+        return 0;
+    }
+    FUN_00109928(L, obj);
+    FUN_0010a620(L, 1, 1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a468);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a4f8);
 #ifdef NON_MATCHING
 // checkint (Lua 5.0 lauxlib)
@@ -543,7 +670,25 @@ s32 FUN_0019a658(void* L, s32 topop) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a658);
 #endif
+#ifdef NON_MATCHING
+// getsizes (Lua 5.0 lauxlib)
+void FUN_0019a6c8(void* L) {
+    FUN_0010a228(L, LUA_REGISTRYINDEX, 2);
+    if (FUN_00109970(L, -1) == LUA_TNIL) {
+        FUN_00109788(L, -2);
+        FUN_0010a288(L);
+        FUN_00109928(L, -1);
+        FUN_0010a520(L, -2);
+        FUN_00109ea0(L, D_004A6C00, 6);
+        FUN_00109ea0(L, D_004A6C08, 1);
+        FUN_0010a448(L, -3);
+        FUN_00109928(L, -1);
+        FUN_0010a4b0(L, LUA_REGISTRYINDEX, 2);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a6c8);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a788);
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a890);
 #ifdef NON_MATCHING
@@ -572,7 +717,19 @@ char* FUN_0019aad0(luaL_Buffer* B) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aad0);
 #endif
+#ifdef NON_MATCHING
+// luaL_addlstring (Lua 5.0 lauxlib)
+void FUN_0019ab08(luaL_Buffer* B, const char* s, u32 l) {
+    while (l--) {
+        if (B->p >= B->buffer + LUAL_BUFFERSIZE) {
+            FUN_0019aad0(B);
+        }
+        *B->p++ = *s++;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ab08);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019AB98);
 #ifdef NON_MATCHING
 void FUN_0019aba0(luaL_Buffer* B) {
