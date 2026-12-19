@@ -47,7 +47,10 @@ struct WorldSectorCell {
     s32 m_field04;      // 0x04
     s32 m_field08;      // 0x08, grid x
     s32 m_field0C;      // 0x0C, grid y
-    s32 m_field10;      // 0x10
+    union {
+        s32 m_field10;  // 0x10
+        void* m_pData;  // 0x10
+    };
     f32 m_waterOffset;  // 0x14
     s32 m_field18;      // 0x18, loaded flag
     s32 m_field1C;      // 0x1C, number of groups
@@ -59,7 +62,10 @@ struct WorldSectorQuad {
     s32 m_field04;      // 0x04
     s32 m_field08;      // 0x08
     s32 m_field0C;      // 0x0C
-    s32 m_field10;      // 0x10
+    union {
+        s32 m_field10;  // 0x10
+        void* m_pData;  // 0x10
+    };
 }; // 0x14
 
 struct WorldSectorSlot {
@@ -93,13 +99,17 @@ struct OverlayEntry {
 struct WorldSectors {
     u8 m_pad00[0x08];               // 0x00
     u8* m_pStaticDesc;              // 0x08
-    u8 m_pad0C[4];                  // 0x0C
+    u8 m_archiveDesc[4];            // 0x0C
     s32 m_10;                       // 0x10
-    s32 m_14;                       // 0x14
+    union {
+        s32 m_14;                   // 0x14
+        s32 m_nWorldMemSize;        // 0x14
+    };
     s32 m_nLevel;                   // 0x18
     void* m_pWorld;                 // 0x1C
     void* m_pWorldMem;              // 0x20
-    u8 m_pad24[0x08];               // 0x24
+    void* m_pWorldMemAux;           // 0x24
+    void* m_pSectorMem;             // 0x28
     WorldSectorCell m_cells[3];     // 0x2C
     WorldSectorQuad m_quads[3];     // 0x20C
     WorldSectorCell* m_pCell0;      // 0x248
@@ -114,7 +124,10 @@ struct WorldSectors {
     s32 m_26c;                      // 0x26C
     u32 m_270;                      // 0x270
     s32 m_274;                      // 0x274
-    s32 m_278;                      // 0x278
+    union {
+        s32 m_278;                  // 0x278
+        void* m_pArchive;           // 0x278
+    };
     s32 m_27c;                      // 0x27C
     u8 m_pad280[0x14];              // 0x280..0x293
     u8 m_eventTable[0x180];         // 0x294..0x413
@@ -196,6 +209,51 @@ struct WorldHeader {
     WorldModelEntry* m_pEntries;    // 0x00
 };
 
+struct WorldSectorWorld {
+    WorldModelEntry* m_pEntries;    // 0x00
+    u8 m_pad04[0x12C - 0x04];       // 0x04..0x12B
+    s32 m_nModelEntries;            // 0x12C
+    f32 m_slotOffsets[32][3];       // 0x130..0x2AF
+    s32 m_nBuildings;               // 0x2B0
+    u8* m_pBuildings;               // 0x2B4
+    s32 m_nEvents;                  // 0x2B8
+    u8* m_pEvents;                  // 0x2BC
+    s32 m_nEventDefs;               // 0x2C0
+    u8* m_pEventDefs;               // 0x2C4
+    u8 m_pad2C8[0x2D0 - 0x2C8];     // 0x2C8..0x2CF
+    s32 m_nCells;                   // 0x2D0
+    u8* m_pCells;                   // 0x2D4
+};
+
+struct WorldSectorCellDesc {
+    u16 m_x;                        // 0x00
+    u16 m_y;                        // 0x02
+    u32 m_pad04;                    // 0x04
+    s32 m_field08;                  // 0x08
+    u8 m_pad0C[4];                  // 0x0C
+}; // 0x10
+
+struct WsChunkHeader {
+    u32 m_tag;                      // 0x00
+    u32 m_reserved;                 // 0x04
+};
+
+struct WorldSectorInfoEntry {
+    u16 m_index;                    // 0x00
+    u16 m_pad02;                    // 0x02
+    u32 m_value;                    // 0x04
+}; // 0x08
+
+struct WorldSectorInfoHeader {
+    s32 m_nEntries;                 // 0x00
+    WorldSectorInfoEntry* m_pEntries; // 0x04
+};
+
+struct WsAllocManager {
+    u8 m_pad000[0x12C];             // 0x00..0x12B
+    u32 m_bInitialized;             // 0x12C
+};
+
 
 extern "C" {
     extern u8 D_004CD128;
@@ -230,6 +288,12 @@ extern "C" {
     extern u8 D_004ADC90[];
 
     s32 FUN_00219d50(void*);
+    void WorldSectors_InitWorld(void* p, s32 mode) __asm__("FUN_0023b8e8");
+    void WorldSectors_InitWorldMemory(void* p) __asm__("FUN_0023ba70");
+    void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) __asm__("FUN_0023baf0");
+    s32 WorldSectors_BeginCellLoad(void* p, s32 x, s32 y) __asm__("FUN_0023bdf8");
+    void WorldSectors_LoadArea(void* p, void* buf) __asm__("FUN_0023bf38");
+    void WorldSectors_ApplyCellDescriptor(void* p, void* info, u32 flags) __asm__("FUN_0023c018");
     void CCurrentVehicle_Display(void* p) __asm__("FUN_0023b128");
     void FUN_00396450(void*);
     void FUN_00126668(void*);
@@ -732,47 +796,44 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b860);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0023b8e8(void* p, s32 mode) {
-    u8* base = (u8*)p;
-    if (*(u32*)(D_006F3DB8 + 0x12c) == 0) {
+void WorldSectors_InitWorld(void* p, s32 mode) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
+    WsAllocManager* alloc = reinterpret_cast<WsAllocManager*>(D_006F3DB8);
+    if (alloc->m_bInitialized == 0) {
         FUN_003693a0(D_006F3DB8);
     }
     if (mode == 3 || mode == 0) {
-        u8* mem = (u8*)FUN_002bc730(FUN_002bb658(), 0x370000);
-        *(u8**)(base + 0x28) = mem;
-        if (*(u32*)(*(u8**)(base + 0x248) + 0x10) == 0) {
-            *(u8**)(base + 0xdc) = mem + 0xdc000;
-            *(u8**)(base + 0x17c) = mem + 0x1b8000;
-            *(u8**)(base + 0x230) = mem + 0x294000;
-            *(u8**)(base + 0x3c) = mem;
+        u8* mem = static_cast<u8*>(FUN_002bc730(FUN_002bb658(), 0x370000));
+        ws->m_pSectorMem = mem;
+        if (ws->m_pCell0->m_pData == NULL) {
+            ws->m_cells[1].m_pData = mem + 0xdc000;
+            ws->m_cells[2].m_pData = mem + 0x1b8000;
+            ws->m_quads[1].m_pData = mem + 0x294000;
+            ws->m_cells[0].m_pData = mem;
         }
-        u8* buffer = (u8*)FUN_002bc730(D_006F3DB8, *(s32*)(base + 0x5c0) << 2);
-        *(u8**)(base + 0x5ac) = buffer;
-        FUN_0045cfb8(buffer, 0, *(s32*)(base + 0x5c0) << 2);
-        *(u32*)(base + 0x5bc) = 0;
-        *(u32*)(base + 0x5b0) = 0;
-        *(u32*)(base + 0x5b4) = 0;
-        *(u32*)(base + 0x5b8) = 0;
+        u8* buffer = static_cast<u8*>(FUN_002bc730(D_006F3DB8, ws->m_queueSize << 2));
+        ws->m_pQueue = buffer;
+        FUN_0045cfb8(buffer, 0, ws->m_queueSize << 2);
+        ws->m_queueHead2 = 0;
+        ws->m_queueHead = 0;
+        ws->m_queueTail = 0;
+        ws->m_queueTail2 = 0;
     } else {
         FUN_002418f0(p, 1);
         FUN_0023ced0(p);
-        u8* sub = *(u8**)(base + 0x258);
-        *(u32*)(sub + 0) = 0;
-        *(u32*)(sub + 8) = 0xffffffffu;
-        sub = *(u8**)(base + 0x25c);
-        *(u32*)(sub + 0) = 0;
-        *(u32*)(sub + 8) = 0xffffffffu;
-        sub = *(u8**)(base + 0x250);
-        *(u32*)(sub + 0) = 0;
-        *(u32*)(sub + 8) = 0xffffffffu;
-        sub = *(u8**)(base + 0x254);
-        *(u32*)(sub + 0) = 0;
-        *(u32*)(sub + 8) = 0xffffffffu;
-        u8* obj = *(u8**)(base + 0x1c);
-        if (obj != NULL) {
-            for (s32 i = 0; i < *(s32*)(obj + 0x12c); i++) {
-                *(u32*)(*(u8**)obj + i * 0xc + 4) = 0;
-                obj = *(u8**)(base + 0x1c);
+        ws->m_pCell2->m_field00 = 0;
+        ws->m_pCell2->m_field08 = -1;
+        ws->m_pQuad2->m_field00 = 0;
+        ws->m_pQuad2->m_field08 = -1;
+        ws->m_pCell1->m_field00 = 0;
+        ws->m_pCell1->m_field08 = -1;
+        ws->m_pQuad1->m_field00 = 0;
+        ws->m_pQuad1->m_field08 = -1;
+        WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+        if (world != NULL) {
+            for (s32 i = 0; i < world->m_nModelEntries; i++) {
+                world->m_pEntries[i].m_pCachedBlock = NULL;
+                world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             }
         }
     }
@@ -782,16 +843,17 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023b8e8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023ba70(void* p) {
-    u8* base = (u8*)p;
-    if (*(s32*)(base + 0x20) == 0) {
-        *(s32*)(base + 0x14) = 0x63d400;
-        u8* mem = (u8*)FUN_002bc730(FUN_002bb658(), *(s32*)(base + 0x14));
-        *(u8**)(base + 0x20) = mem;
-        *(u32*)(base + 0x270) = 0;
-        *(u8**)(base + 0x21c) = mem + 0x561400;
-        *(u8**)(base + 0x24) = mem + 0x561400;
-        if (*(s32*)(D_0051C660 + 0x130) == 0) {
+void WorldSectors_InitWorldMemory(void* p) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
+    if (ws->m_pWorldMem == NULL) {
+        ws->m_nWorldMemSize = 0x63d400;
+        u8* mem = static_cast<u8*>(FUN_002bc730(FUN_002bb658(), ws->m_nWorldMemSize));
+        ws->m_pWorldMem = mem;
+        ws->m_270 = 0;
+        ws->m_quads[0].m_pData = mem + 0x561400;
+        ws->m_pWorldMemAux = mem + 0x561400;
+        WsHeapTail* heap = reinterpret_cast<WsHeapTail*>(D_0051C660);
+        if (heap->m_bRegisteredHook == 0) {
             FUN_002aac20(D_0051C660, 0);
         }
     }
@@ -802,10 +864,10 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023ba70);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90.
-extern "C" void FUN_0023baf0(void* p, s32 newLevel, s32 reloadCell) {
+void WorldSectors_LoadLevel(void* p, s32 newLevel, s32 reloadCell) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
     FUN_002418f0(p, 1);
-    u8* base = (u8*)p;
-    if (*(s32*)(base + 0x18) == newLevel) {
+    if (ws->m_nLevel == newLevel) {
         return;
     }
 
@@ -824,90 +886,81 @@ extern "C" void FUN_0023baf0(void* p, s32 newLevel, s32 reloadCell) {
         archiveFile = D_004ADB80;
     }
 
-    u8* world = *(u8**)(base + 0x1c);
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
     if (world != NULL) {
-        *(s32*)(base + 0x264) = 0;
+        ws->m_264 = 0;
         FUN_0023c6b0(p);
-        world = *(u8**)(base + 0x1c);
-        s32 count = *(s32*)(world + 0x12c);
-        if (count < 1) {
-            *(u8**)(base + 0x1c) = NULL;
+        world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+        s32 modelCount = world->m_nModelEntries;
+        if (modelCount < 1) {
+            ws->m_pWorld = NULL;
         } else {
-            for (s32 i = 0; i < count; i++) {
-                u8* entry = *(u8**)world + i * 0xc;
-                u32 data = *(u32*)(entry + 4);
-                if (data != 0) {
-                    FUN_002bc9f8(D_006F3DB8, (void*)data);
+            for (s32 i = 0; i < modelCount; i++) {
+                WorldModelEntry* entry = &world->m_pEntries[i];
+                if (entry->m_pCachedBlock != NULL) {
+                    FUN_002bc9f8(D_006F3DB8, entry->m_pCachedBlock);
                 }
-                entry = *(u8**)world + i * 0xc;
-                *(u32*)(entry + 4) = 0;
-                world = *(u8**)(base + 0x1c);
+                world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+                entry = &world->m_pEntries[i];
+                entry->m_pCachedBlock = NULL;
+                world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
             }
-            *(u8**)(base + 0x1c) = NULL;
+            ws->m_pWorld = NULL;
         }
-        FUN_00220710(*(void**)(base + 0x278));
+        FUN_00220710(ws->m_pArchive);
     }
 
     void* file = FUN_002206f0(levelFile);
     s32 fileSize = FUN_00220750(file);
-    s32 destOffset = (*(s32*)(base + 0x20) + *(s32*)(base + 0x14)) - ((fileSize + 0xf) & ~0xf);
+    s32 destOffset = (static_cast<s32>(reinterpret_cast<u32>(ws->m_pWorldMem)) + ws->m_nWorldMemSize) -
+                     ((fileSize + 0xf) & ~0xf);
     FUN_00220750(file);
     s32 readSize = FUN_00220750(file);
-    FUN_00220778(file, (void*)destOffset, readSize);
+    FUN_00220778(file, reinterpret_cast<void*>(static_cast<u32>(destOffset)), readSize);
     FUN_00220710(file);
-    FUN_0021fa38(*(void**)(base + 0x20), destOffset, *(s32*)(base + 0x14), (void*)(base + 0xc));
+    FUN_0021fa38(ws->m_pWorldMem, destOffset, ws->m_nWorldMemSize, ws->m_archiveDesc);
 
-    struct {
-        u32 tag;
-        u32 reserved;
-    } header;
-    header.tag = 0x57524c44;
-    header.reserved = 0;
-    u8* loaded = (u8*)FUN_00324a50(&header, *(void**)(base + 0x20), 0);
-    *(u8**)(base + 0x1c) = loaded;
+    WsChunkHeader header;
+    header.m_tag = 0x57524c44;
+    header.m_reserved = 0;
+    u8* loaded = static_cast<u8*>(FUN_00324a50(&header, ws->m_pWorldMem, 0));
+    ws->m_pWorld = loaded;
 
-    s32 count = *(s32*)(loaded + 0x12c);
+    world = reinterpret_cast<WorldSectorWorld*>(loaded);
+    s32 count = world->m_nModelEntries;
     if (count > 0) {
-        u8* entry = *(u8**)loaded;
+        WorldModelEntry* entry = world->m_pEntries;
         for (s32 i = 0; i < count; i++) {
-            FUN_0023b828(p, (s32)(u32)entry);
-            entry += 0xc;
+            FUN_0023b828(p, static_cast<s32>(reinterpret_cast<u32>(entry)));
+            entry++;
         }
     }
 
-    *(void**)(base + 0x278) = FUN_002206f0(archiveFile);
+    ws->m_pArchive = FUN_002206f0(archiveFile);
     FUN_0023bf70(p);
 
     s32 wantsFixup = 0;
     if (reloadCell != 0) {
-        u8* cell = *(u8**)(base + 0x248);
-        wantsFixup = *(s32*)(cell + 8) > 0;
+        wantsFixup = ws->m_pCell0->m_field08 > 0;
     }
-    u8* cell = *(u8**)(base + 0x248);
-    s32 cellX = *(s32*)(cell + 8);
-    s32 cellY = *(s32*)(cell + 0xc);
+    s32 cellX = ws->m_pCell0->m_field08;
+    s32 cellY = ws->m_pCell0->m_field0C;
 
-    *(s32*)(base + 0x18) = newLevel;
-    *(s32*)(base + 0x264) = 0;
+    ws->m_nLevel = newLevel;
+    ws->m_264 = 0;
 
-    u8* sub = *(u8**)(base + 0x248);
-    *(u32*)(sub + 0) = 0;
-    *(u32*)(sub + 8) = 0xffffffffu;
-    sub = *(u8**)(base + 0x24c);
-    *(u32*)(sub + 0) = 0;
-    *(u32*)(sub + 8) = 0xffffffffu;
-    sub = *(u8**)(base + 0x250);
-    *(u32*)(sub + 0) = 0;
-    *(u32*)(sub + 8) = 0xffffffffu;
-    sub = *(u8**)(base + 0x254);
-    *(u32*)(sub + 0) = 0;
-    *(u32*)(sub + 8) = 0xffffffffu;
-    sub = *(u8**)(base + 0x258);
-    *(u32*)(sub + 0) = 0;
-    *(u32*)(sub + 8) = 0xffffffffu;
-    sub = *(u8**)(base + 0x25c);
-    *(u32*)(sub + 8) = 0xffffffffu;
-    *(u32*)(sub + 0) = 0;
+    ws->m_pCell0->m_field00 = 0;
+    ws->m_pCell0->m_field08 = -1;
+    ws->m_pQuad0->m_field00 = 0;
+    ws->m_pQuad0->m_field08 = -1;
+    ws->m_pCell1->m_field00 = 0;
+    ws->m_pCell1->m_field08 = -1;
+    ws->m_pQuad1->m_field00 = 0;
+    ws->m_pQuad1->m_field08 = -1;
+    ws->m_pCell2->m_field00 = 0;
+    ws->m_pCell2->m_field08 = -1;
+    ws->m_pQuad2->m_field08 = -1;
+    ws->m_pQuad2->m_field00 = 0;
 
     FUN_0023d0b8(p, -1);
     if (wantsFixup) {
@@ -922,40 +975,41 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023baf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0023bdf8(void* p, s32 x, s32 y) {
+s32 WorldSectors_BeginCellLoad(void* p, s32 x, s32 y) {
+    WorldSectors* ws = static_cast<WorldSectors*>(p);
     void* mgr = FUN_00471400();
     FUN_003b6890(mgr, 0);
     if (FUN_00242078(p, x, y) != 0) {
         return 1;
     }
-    u8* base = (u8*)p;
-    u8* sector = *(u8**)(base + 0x25c);
-    if (*(u32*)(sector + 0x10) == 0) {
-        u8* queue = *(u8**)(base + 0x258);
-        if (*(u32*)(queue + 4) != 0) {
+    WorldSectorQuad* sector = ws->m_pQuad2;
+    if (sector->m_pData == NULL) {
+        WorldSectorCell* queue = ws->m_pCell2;
+        if (queue->m_field04 != 0) {
             return 0;
         }
-        *(u32*)(sector + 0) = 0;
-        *(u32*)(sector + 8) = 0xffffffffu;
-        queue = *(u8**)(base + 0x258);
-        *(u32*)(queue + 8) = 0xffffffffu;
-        *(u32*)(queue + 0) = 0;
-        u32 tmp = *(u32*)(sector + 0x10);
-        *(u32*)(sector + 0x10) = *(u32*)(queue + 0x10);
-        *(u32*)(queue + 0x10) = tmp;
+        sector->m_field00 = 0;
+        sector->m_field08 = -1;
+        queue = ws->m_pCell2;
+        queue->m_field08 = -1;
+        queue->m_field00 = 0;
+        void* tmp = sector->m_pData;
+        sector->m_pData = queue->m_pData;
+        queue->m_pData = tmp;
     }
-    u8* obj = *(u8**)(base + 0x1c);
-    if (obj == NULL) {
+    WorldSectorWorld* world = static_cast<WorldSectorWorld*>(ws->m_pWorld);
+    if (world == NULL) {
         return 1;
     }
-    u8* entry = NULL;
+    WorldSectorCellDesc* entry = NULL;
     if ((u32)x < 11 && y >= 0 && y < 13) {
-        s32 count = *(s32*)(obj + 0x2d0);
+        s32 count = world->m_nCells;
         if (count > 0) {
-            u8* list = *(u8**)(obj + 0x2d4);
+            WorldSectorCellDesc* list = reinterpret_cast<WorldSectorCellDesc*>(world->m_pCells);
             for (s32 i = 0; i < count; i++) {
-                u8* candidate = list + i * 0x10;
-                if (*(u16*)candidate == x && *(u16*)(candidate + 2) == y) {
+                WorldSectorCellDesc* candidate = &list[i];
+                if (candidate->m_x == static_cast<u16>(x) &&
+                    candidate->m_y == static_cast<u16>(y)) {
                     entry = candidate;
                     break;
                 }
@@ -965,11 +1019,11 @@ extern "C" s32 FUN_0023bdf8(void* p, s32 x, s32 y) {
     if (entry == NULL) {
         return 1;
     }
-    if (*(s32*)(entry + 8) != 0) {
-        sector = *(u8**)(base + 0x25c);
-        *(s32*)(sector + 8) = x;
-        *(s32*)(sector + 0xc) = y;
-        FUN_002414e8(p, (s32)entry);
+    if (entry->m_field08 != 0) {
+        sector = ws->m_pQuad2;
+        sector->m_field08 = x;
+        sector->m_field0C = y;
+        FUN_002414e8(p, static_cast<s32>(reinterpret_cast<u32>(entry)));
     }
     return 1;
 }
@@ -978,11 +1032,12 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023bdf8);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023bf38(void* p, void* buf) {
-    struct { u32 tag; u32 pad; } hdr;
-    hdr.tag = 0x41524541;
-    hdr.pad = 0;
-    void* volatile res = FUN_00324a50(&hdr, buf, 0);
+void WorldSectors_LoadArea(void* p, void* buf) {
+    WsChunkHeader header;
+    header.m_tag = 0x41524541;
+    header.m_reserved = 0;
+    void* volatile result = FUN_00324a50(&header, buf, 0);
+    (void)result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023bf38);
@@ -1001,20 +1056,20 @@ extern "C" void FUN_0023bf70(void* p) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void FUN_0023c018(void* p, void* info, u32 flags) {
-    u8* hdr = (u8*)info;
+void WorldSectors_ApplyCellDescriptor(void* p, void* info, u32 flags) {
+    WorldSectorInfoHeader* header = static_cast<WorldSectorInfoHeader*>(info);
     u32 tagged = flags | 0x80000000u;
-    u8* list = *(u8**)(hdr + 4);
-    for (s32 i = 0; i < *(s32*)hdr; i++) {
-        u8* item = list + i * 8;
-        int entryAddr = FUN_0023b810(p, *(u16*)item);
-        s32* entry = (s32*)entryAddr;
-        if (entry[1] != 0) {
-            FUN_0023b830(p, (u32)entry[1]);
-            entry[1] = 0;
+    WorldSectorInfoEntry* list = header->m_pEntries;
+    for (s32 i = 0; i < header->m_nEntries; i++) {
+        WorldSectorInfoEntry* item = &list[i];
+        int entryAddr = FUN_0023b810(p, item->m_index);
+        WorldModelEntry* entry = reinterpret_cast<WorldModelEntry*>(static_cast<u32>(entryAddr));
+        if (entry->m_pCachedBlock != NULL) {
+            FUN_0023b830(p, reinterpret_cast<u32>(entry->m_pCachedBlock));
+            entry->m_pCachedBlock = NULL;
         }
-        entry[2] = (s32)tagged;
-        entry[0] = *(s32*)(item + 4);
+        entry->m_unk08 = tagged;
+        entry->m_pModel = reinterpret_cast<u8*>(item->m_value);
         FUN_0023b828(p, entryAddr);
     }
 }
@@ -1049,7 +1104,7 @@ INCLUDE_ASM("asm/nonmatchings/world_sectors", FUN_0023c0d0);
 extern "C" void FUN_0023c188(void* p, CVector4* pos) {
     u8* base = (u8*)p;
     if (*(s32*)(base + 0x18) != D_004CD118) {
-        FUN_0023baf0(p, D_004CD118, 0);
+        WorldSectors_LoadLevel(p, D_004CD118, 0);
     }
 
     s32 rowInt = (s32)((pos->y + 2000.0f) * 0.009237875f);
@@ -1110,7 +1165,7 @@ extern "C" void FUN_0023c188(void* p, CVector4* pos) {
             }
         }
 
-        while (!FUN_0023bdf8(p, cellX, cellY)) {
+        while (!WorldSectors_BeginCellLoad(p, cellX, cellY)) {
             FUN_0023c6b0(p);
         }
         while (!FUN_002419f8(p)) {
@@ -1811,8 +1866,8 @@ extern "C" void FUN_0023d740(void* p) {
 
     if (refreshQuad) {
         s32 quadInfoOffset = ws->m_pQuad0->m_field10 + 0x20;
-        FUN_0023c018(p, (void*)(u32)quadInfoOffset,
-                     ((u32)cellY << 16) | (u32)cellX);
+        WorldSectors_ApplyCellDescriptor(p, (void*)(u32)quadInfoOffset,
+                                         ((u32)cellY << 16) | (u32)cellX);
         ws->m_pQuad0->m_field00 = 1;
     }
 
@@ -3250,7 +3305,7 @@ extern "C" void FUN_00241278(void* p, s32 handle) {
         }
     } else if (mode == 2) {
         u8* sector = *(u8**)(base + 0x25c);
-        FUN_0023bf38(p, (void*)*(u32*)(sector + 0x10));
+        WorldSectors_LoadArea(p, (void*)*(u32*)(sector + 0x10));
     }
     *(s32*)(base + 0x284) = 0;
     *(s32*)(base + 0x288) = 0;
@@ -3347,7 +3402,7 @@ extern "C" s32 FUN_002415b0(void* p, s32 x, s32 y) {
 
     s32 y3 = y / 3;
     s32 x3 = x / 3;
-    FUN_0023bdf8(p, x3, y3);
+    WorldSectors_BeginCellLoad(p, x3, y3);
     if (!FUN_002419f8(p)) {
         return 1;
     }
