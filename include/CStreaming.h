@@ -31,6 +31,22 @@ struct CDirectory {
     /* 0x08 */ s32 m_numEntries;
 };
 
+struct CStreamingBufferHeader {
+    /* 0x00 */ u32 m_magic;
+    /* 0x04 */ u32 m_unk04;
+    /* 0x08 */ u32 m_size;
+    /* 0x0C */ u32 m_dataSize;
+    /* 0x10 */ u32 m_pointerOffset;
+    /* 0x14 */ u32 m_pointerCount;
+    /* 0x18 */ u8 m_pad18[0x08];
+};
+
+struct CStreamingBufferTag {
+    /* 0x00 */ u32 m_magic;
+    /* 0x04 */ u32 m_flags;
+    /* 0x08 */ void* m_data;
+};
+
 class CStreaming {
 public:
     /* 0x00 */ s32 m_disableStreaming;

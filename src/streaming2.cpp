@@ -1,5 +1,10 @@
 #include "CStreaming.h"
 #include "CPool.h"
+#include "CModelInfo.h"
+#include "CPed.h"
+#include "CObject.h"
+#include "CWorld.h"
+#include "RwTexture.h"
 
 extern "C" {
     extern s32 D_004CD10C;
@@ -58,18 +63,22 @@ extern "C" {
     s32 FUN_003c7048(CStreaming* self, s32 bBlocking, s32 bPriority);
     void FUN_003c7488(CStreaming* self, s32 id, s32 size);
     void FUN_003c7660(void* clump, s32 model);
-    s32 FUN_003c7678(CStreaming* self, void* buf, s32 model);
+    s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7678");
     s32 FUN_003c7918(CStreaming* self, s32 model, void* buf);
     s32 FUN_003c7940(CStreaming* self, void* buf, s32 model);
     s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf);
     s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model);
+    s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c79d0");
     s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf);
     s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model);
+    s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) __asm__("FUN_003c7b28");
     void FUN_003c7c58(CStreaming* self);
+    void CStreaming_FlushRequestList(CStreaming* self) __asm__("FUN_003c7c58");
     s32 FUN_003c7d00(CStreaming* self, s32 model);
     void FUN_003c7df8(CStreaming* self, s32 model);
     void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name);
-    void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags);
+    void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) __asm__("FUN_003c7ed8");
+    void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) __asm__("FUN_003c81b0");
     void FUN_003c8618(CStreaming* self, s32 model);
     void FUN_003c88e0(CStreaming* self);
     void FUN_003c89c0(CStreaming* self, void* pos);
@@ -100,11 +109,11 @@ extern "C" {
     void FUN_0018fa50(void* ped, s32 arg);
     void FUN_00196940(void* ped);
     void* FUN_001a7ce8(u32 hash, s32 arg);
-    void FUN_001ce9d8(u8* mi, const char* name);
-    void FUN_001cea30(u8* mi);
-    void FUN_001cea40(u8* mi);
-    void FUN_001cea60(u8* mi);
-    void FUN_001ceb60(u8* mi, const char* name);
+    void FUN_001ce9d8(CBaseModelInfo* mi, const char* name);
+    void FUN_001cea30(CBaseModelInfo* mi);
+    void FUN_001cea40(CBaseModelInfo* mi);
+    void FUN_001cea60(CBaseModelInfo* mi);
+    void FUN_001ceb60(CBaseModelInfo* mi, const char* name);
     s32 FUN_001ffad8(void* veh);
     s32 FUN_0020c310(void* veh);
     void FUN_00220730(s32 imageId, u32 offset, s32 arg);
@@ -160,54 +169,56 @@ static inline u8* GetModelInfo(s32 id) {
 extern "C" {
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3
-s32 FUN_003c7678(CStreaming* self, void* buf, s32 model) {
-    u8* mi = GetModelInfo(model);
+// Logic-verified against SLUS_215.90
+s32 CStreaming_ConvertModelBuffer(CStreaming* self, void* buf, s32 model) {
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
     CStreamingInfo* info = FUN_003c66b0(self, model);
-    s32* hdr = (s32*)buf;
-    if (hdr[0] == 0x6d646c) {
-        u32 size = (u32)(info->m_size << 11);
-        if (size >= (u32)hdr[2] && size >= (u32)hdr[4] && size >= (u32)(hdr[4] + hdr[5] * 4)) {
-            s32 tag[3];
-            tag[0] = 0x6d646c;
-            tag[1] = 0;
-            void* data = FUN_00324a50(tag, buf, 0);
-            tag[2] = (s32)data;
-            (*(void (**)(u8*, void*, void*))(*(s32*)(mi + 0x24) + 0x2C))(mi, data, buf);
-            u8* clump = (*(u8* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
-            if (*clump == 2) {
-                FUN_002c01f8((*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi), FUN_003c7660, model);
+    CStreamingBufferHeader* hdr = static_cast<CStreamingBufferHeader*>(buf);
+    if (hdr->m_magic == 0x6d646c) {
+        u32 size = static_cast<u32>(info->m_size << 11);
+        if (size >= hdr->m_size && size >= hdr->m_pointerOffset &&
+            size >= hdr->m_pointerOffset + hdr->m_pointerCount * 4) {
+            CStreamingBufferTag tag;
+            tag.m_magic = 0x6d646c;
+            tag.m_flags = 0;
+            void* data = FUN_00324a50(&tag, buf, 0);
+            tag.m_data = data;
+            mi->LoadModel(data, buf);
+            RwObject* rwObject = static_cast<RwObject*>(mi->GetRwObject());
+            if (rwObject->type == 2) {
+                FUN_002c01f8(static_cast<RwObject*>(mi->GetRwObject()), FUN_003c7660, model);
             } else {
-                clump = (*(u8* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
-                if (*clump == 1) {
-                    FUN_003c7660((*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi), model);
+                rwObject = static_cast<RwObject*>(mi->GetRwObject());
+                if (rwObject->type == 1) {
+                    FUN_003c7660(static_cast<RwObject*>(mi->GetRwObject()), model);
                 }
             }
-            (*(void* (**)(u8*))(*(s32*)(mi + 0x24) + 0x1C))(mi);
+            mi->GetRwObject();
             FUN_001cea40(mi);
             FUN_001cea40(mi);
             FUN_001cea60(mi);
-            s32 animGroup = (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi);
+            s32 animGroup = mi->GetAnimFileIndex();
             if (animGroup != -1) {
                 if (D_0048F048 == NULL) {
                     FUN_0046fe00();
                 }
-                FUN_00225888(D_0048F048, (*(s32 (**)(u8*))(*(s32*)(mi + 0x24) + 0x28))(mi));
+                FUN_00225888(D_0048F048, mi->GetAnimFileIndex());
             }
-            u32* ptrs = (u32*)((u8*)buf + hdr[4]);
-            u32* end = ptrs + hdr[5];
+            u8* base = static_cast<u8*>(buf);
+            u32* ptrs = reinterpret_cast<u32*>(base + hdr->m_pointerOffset);
+            u32* end = ptrs + hdr->m_pointerCount;
             for (u32* p = ptrs; p != end; p++) {
                 u32 off = *p;
-                if (off < 0x20 || off >= (u32)hdr[3]) {
+                if (off < 0x20 || off >= hdr->m_dataSize) {
                     *p = 0;
                 } else {
-                    void* target = *(void**)((u8*)buf + off);
-                    if (target < (void*)(hdr + 8) || target >= (void*)((u8*)buf + hdr[3])) {
+                    u8* target = *reinterpret_cast<u8**>(base + off);
+                    if (target < reinterpret_cast<u8*>(hdr + 1) || target >= base + hdr->m_dataSize) {
                         *p = 0;
                     }
                 }
             }
-            FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+            FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
             FUN_002bcf88(D_0051F420, buf, 1);
             return 1;
         }
@@ -233,29 +244,29 @@ s32 FUN_003c79a8(CStreaming* self, s32 model, void* buf) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-s32 FUN_003c79d0(CStreaming* self, void* buf, s32 model) {
+// Logic-verified against SLUS_215.90 (scheduling diff only)
+s32 CStreaming_ConvertColBuffer(CStreaming* self, void* buf, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
-    u32 size = (u32)(info->m_size << 11);
-    s32* hdr = (s32*)buf;
-    s32 magic = hdr[0];
+    u32 size = static_cast<u32>(info->m_size << 11);
+    CStreamingBufferHeader* hdr = static_cast<CStreamingBufferHeader*>(buf);
+    u32 magic = hdr->m_magic;
     if (magic == 0x636f6c32) {
-        if (size < (u32)hdr[2]) {
+        if (size < hdr->m_size) {
             return 0;
         }
-        if (size < (u32)hdr[4]) {
+        if (size < hdr->m_pointerOffset) {
             return 0;
         }
-        if (size < (u32)(hdr[4] + hdr[5] * 4)) {
+        if (size < hdr->m_pointerOffset + hdr->m_pointerCount * 4) {
             return 0;
         }
-        s32 tag[3];
-        tag[0] = magic;
-        tag[1] = 0;
-        void* data = FUN_00324a50(tag, buf, 0);
-        tag[2] = (s32)data;
+        CStreamingBufferTag tag;
+        tag.m_magic = magic;
+        tag.m_flags = 0;
+        void* data = FUN_00324a50(&tag, buf, 0);
+        tag.m_data = data;
         FUN_0010cd48(FUN_003c6700(self, model), data, buf);
-        FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+        FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
         FUN_002bcf88(D_0051F420, buf, 1);
         return 1;
     }
@@ -276,34 +287,34 @@ s32 FUN_003c7ad8(CStreaming* self, s32 model, void* buf) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (scheduling diff only)
-s32 FUN_003c7b28(CStreaming* self, void* buf, s32 model) {
+// Logic-verified against SLUS_215.90 (scheduling diff only)
+s32 CStreaming_ConvertAnimBuffer(CStreaming* self, void* buf, s32 model) {
     CStreamingInfo* info = FUN_003c66b0(self, model);
-    u32 size = (u32)(info->m_size << 11);
-    s32* hdr = (s32*)buf;
-    s32 magic = hdr[0];
+    u32 size = static_cast<u32>(info->m_size << 11);
+    CStreamingBufferHeader* hdr = static_cast<CStreamingBufferHeader*>(buf);
+    u32 magic = hdr->m_magic;
     if (magic == 0x616e696d) {
-        if (size < (u32)hdr[2]) {
+        if (size < hdr->m_size) {
             return 0;
         }
-        if (size < (u32)hdr[4]) {
+        if (size < hdr->m_pointerOffset) {
             return 0;
         }
-        if (size < (u32)(hdr[4] + hdr[5] * 4)) {
+        if (size < hdr->m_pointerOffset + hdr->m_pointerCount * 4) {
             return 0;
         }
-        s32 tag[3];
-        tag[0] = magic;
-        tag[1] = 0;
-        void* data = FUN_00324a50(tag, buf, 0);
-        tag[2] = (s32)data;
+        CStreamingBufferTag tag;
+        tag.m_magic = magic;
+        tag.m_flags = 0;
+        void* data = FUN_00324a50(&tag, buf, 0);
+        tag.m_data = data;
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
         void* animMgr = D_0048F048;
         s32 animGroup = FUN_003c6720(self, model);
         FUN_002259a8(animMgr, animGroup, data, buf);
-        FUN_002bca70(D_0051F420, buf, hdr[2], 0);
+        FUN_002bca70(D_0051F420, buf, hdr->m_size, 0);
         FUN_002bcf88(D_0051F420, buf, 1);
         return 1;
     }
@@ -314,14 +325,14 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7b28);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c7c58(CStreaming* self) {
-    CStreamingRequest* sentinel = (CStreamingRequest*)((u8*)self + 0xD8);
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CStreaming_FlushRequestList(CStreaming* self) {
+    CStreamingRequest* sentinel = &self->m_requestList;
     CStreamingRequest* req = sentinel->m_next;
     while (req != sentinel) {
         if (req->m_modelIndex != -1) {
             CStreamingInfo* info = FUN_003c66b0(self, req->m_modelIndex);
-            if ((*(u32*)&info->m_loadState & 0x83FF) == 3) {
+            if (info->m_loadState == 3 && (info->m_flags & 0x83) == 0) {
                 FUN_003c66b0(self, req->m_modelIndex)->m_loadState = 0;
                 req->m_modelIndex = -1;
                 FUN_002208d0(req->m_requestHandle);
@@ -374,17 +385,19 @@ void FUN_003c7df8(CStreaming* self, s32 model) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3
-void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name) {
+// Logic-verified against SLUS_215.90
+void CStreaming_RequestModel(CStreaming* self, s32 model, u32 flags, const char* name) {
     if (model < self->m_txdOffset) {
         if (D_0048F4F8 == NULL) {
             FUN_00471458();
         }
-        if (*(s32*)((u8*)D_0048F4F8 + 0x1C) != 0) {
+        CWorldLevel* level = static_cast<CWorldLevel*>(D_0048F4F8);
+        if (level->m_pWrldImage != NULL) {
             if (D_0048F4F8 == NULL) {
                 FUN_00471458();
             }
-            if (FUN_00241a80(D_0048F4F8, model, 0) != 0) {
+            level = static_cast<CWorldLevel*>(D_0048F4F8);
+            if (FUN_00241a80(level, model, 0) != 0) {
                 return;
             }
         }
@@ -396,18 +409,19 @@ void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name) {
             info->m_prev->m_next = info->m_next;
             info->m_next = NULL;
             if ((flags & 0x83) == 0) {
-                CStreamingInfo* prev = *(CStreamingInfo**)((u8*)self + 0xD4);
-                info->m_next = (CStreamingInfo*)((u8*)self + 0xCC);
+                CStreamingInfo* loadedEnd = &self->m_loadedListEnd;
+                CStreamingInfo* prev = loadedEnd->m_prev;
+                info->m_next = loadedEnd;
                 info->m_prev = prev;
                 prev->m_next = info;
-                *(CStreamingInfo**)((u8*)self + 0xD4) = info;
+                loadedEnd->m_prev = info;
             }
         }
-        info->m_flags |= (u8)flags;
+        info->m_flags |= static_cast<u8>(flags);
         if (info->m_loadState == 0) {
-            info->m_flags = (info->m_flags & 0xD7) | (u8)flags;
+            info->m_flags = (info->m_flags & 0xD7) | static_cast<u8>(flags);
             info->m_loadState = 3;
-            if (FUN_0047ebf8((u8*)self + 0xD8) >= 0x33) {
+            if (FUN_0047ebf8(&self->m_requestList) >= 0x33) {
                 FUN_003c9de8(self, 0x83);
             }
             s32 byteSize = info->m_size << 11;
@@ -434,11 +448,12 @@ void FUN_003c7ed8(CStreaming* self, s32 model, u32 flags, const char* name) {
                 FUN_00221540(handle, name);
             }
             req->m_requestHandle = handle;
-            CStreamingRequest* prev = *(CStreamingRequest**)((u8*)self + 0xE0);
-            req->m_next = (CStreamingRequest*)((u8*)self + 0xD8);
+            CStreamingRequest* requestList = &self->m_requestList;
+            CStreamingRequest* prev = requestList->m_prev;
+            req->m_next = requestList;
             req->m_prev = prev;
             prev->m_next = req;
-            *(CStreamingRequest**)((u8*)self + 0xE0) = req;
+            requestList->m_prev = req;
         }
         FUN_003c7df8(self, model);
     }
@@ -449,9 +464,9 @@ INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c7ed8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3
-void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags) {
-    u8* mi = GetModelInfo(model);
+// Logic-verified against SLUS_215.90
+void CStreaming_RequestSpecialModel(CStreaming* self, s32 model, const char* name, u32 flags) {
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
     u32 nameHash = FUN_00366480(name);
     u32 playerHash = FUN_00366480(D_00487408);
     u32 csplrHash = FUN_00366480(D_004BD9F0);
@@ -464,50 +479,41 @@ void FUN_003c81b0(CStreaming* self, s32 model, const char* name, u32 flags) {
         }
     }
     u32 finalHash = FUN_00366480(name);
-    if (finalHash == *(u32*)(mi + 8)) {
-        FUN_003c7ed8(self, model, flags, NULL);
+    if (finalHash == mi->m_hashKey) {
+        CStreaming_RequestModel(self, model, flags, NULL);
         return;
     }
     for (char** p = D_0048A048; **p != '\0'; p++) {
         if (finalHash == FUN_00366480(*p)) {
-            FUN_003c7ed8(self, model, flags, NULL);
+            CStreaming_RequestModel(self, model, flags, NULL);
             return;
         }
     }
-    if (*(s16*)(mi + 0x1C) > 0) {
-        for (s32 i = D_00487A94->m_nSize - 1; i != -1 && *(s16*)(mi + 0x1C) > 0; i--) {
-            u8* veh = NULL;
-            if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-                veh = (u8*)D_00487A94->m_pSlots + i * 0xD20;
-            }
-            if (veh != NULL && *(s16*)(veh + 0x56) == model &&
-                FUN_0020c310(veh) == 0 && FUN_001ffad8(veh) != 0) {
-                FUN_0025add8(veh);
+    if (mi->m_refCount > 0) {
+        for (s32 i = D_00487A94->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
+            CPed* ped = D_00487A94->GetSlot<CPed>(i, 0xD20);
+            if (ped != NULL && ped->m_nModelIndex == model &&
+                ped->IsPlayer() == 0 && FUN_001ffad8(ped) != 0) {
+                FUN_0025add8(ped);
             }
         }
-        for (s32 i = D_00487AA4->m_nSize - 1; i != -1 && *(s16*)(mi + 0x1C) > 0; i--) {
-            u8* ped = NULL;
-            if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
-                ped = (u8*)D_00487AA4->m_pSlots + i * 0x220;
-            }
-            if (ped != NULL && *(s16*)(ped + 0x56) == model && FUN_00131708(ped) != 0) {
-                FUN_0018fa50(ped, 1);
-                FUN_00196940(ped);
-                (*(void (**)(u8*, s32))(*(s32*)(ped + 0x5C) + 0x10))(ped, 3);
+        for (s32 i = D_00487AA4->m_nSize - 1; i != -1 && mi->m_refCount > 0; i--) {
+            CObject* obj = D_00487AA4->GetSlot<CObject>(i, 0x220);
+            if (obj != NULL && obj->m_nModelIndex == model && obj->CanBeDeleted()) {
+                FUN_0018fa50(obj, 1);
+                FUN_00196940(obj);
+                obj->DestroyEntity(3);
             }
         }
     }
-    u32 oldHash = *(u32*)(mi + 8);
+    u32 oldHash = mi->m_hashKey;
     FUN_001ceb60(mi, name);
-    void* oldMi = FUN_001a7ce8(oldHash, 0);
+    CBaseModelInfo* oldMi = CModelInfo::GetModelInfoFromHashKey(oldHash, NULL);
     if (oldMi != NULL) {
-        s16 txd = *(s16*)((u8*)oldMi + 0x1E);
+        s16 txd = oldMi->m_txdSlot;
         if (txd != -1) {
-            s32* txdSlot = NULL;
-            if (txd >= 0 && txd < D_00489ECC->m_nSize && (D_00489ECC->m_byteMap[txd] & 0x80) == 0) {
-                txdSlot = (s32*)((u8*)D_00489ECC->m_pSlots + txd * 0x1C);
-            }
-            if (*txdSlot != 0) {
+            TxdDef* txdDef = D_00489ECC->GetSlot<TxdDef>(txd);
+            if (txdDef->texDict != 0) {
                 FUN_003a5b98(txd);
                 FUN_003c8618(self, model);
                 FUN_003a5da8(txd);
@@ -529,7 +535,7 @@ lookup:
     self->m_aInfoForModel[model].m_position = pos;
     self->m_aInfoForModel[model].m_size = size;
     self->m_aInfoForModel[model].m_loadState = 0;
-    FUN_003c7ed8(self, model, flags, NULL);
+    CStreaming_RequestModel(self, model, flags, NULL);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/streaming2", FUN_003c81b0);

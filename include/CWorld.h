@@ -9,6 +9,11 @@ struct CColPoint;
 
 extern u16 D_00486468;
 
+struct CWorldLevel {
+    u8 m_pad000[0x1C];
+    /* 0x1C */ void* m_pWrldImage;
+};
+
 class CWorld {
 public:
     static inline s32 GetSectorIndexX(f32 x) { return (s32)(x * 0.0125f + 30.0f); }

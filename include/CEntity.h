@@ -103,6 +103,10 @@ public:
     void AttachToRwObject(RwObject* rwObj) __asm__("FUN_003c2b88");
     void DetachFromRwObject() __asm__("FUN_003c2ca8");
     void DeleteRwObject() __asm__("FUN_003c2d98");
+    inline void DestroyEntity(s32 flags) {
+        typedef void (*DestroyEntityFn)(CEntity*, s32);
+        ((DestroyEntityFn)((void**)m_vtable)[0x10 / 4])(this, flags);
+    }
     CRect GetBoundRect() __asm__("FUN_003c2ed0");
     void Add() __asm__("FUN_003c44e8");
     void Remove() __asm__("FUN_003c47d8");

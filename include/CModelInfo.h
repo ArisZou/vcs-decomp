@@ -48,6 +48,10 @@ struct CBaseModelInfo {
         typedef s32 (*GetAnimFileIndexFn)(CBaseModelInfo*);
         return ((GetAnimFileIndexFn)vtable[0x28 / 4])(this);
     }
+    inline void LoadModel(void* model, const void* chunk) {
+        typedef void (*LoadModelFn)(CBaseModelInfo*, void*, const void*);
+        ((LoadModelFn)vtable[0x2C / 4])(this, model, chunk);
+    }
     void RemoveRef() __asm__("FUN_001ceb28");
 };
 
