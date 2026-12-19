@@ -186,7 +186,6 @@ extern "C" {
     s32 FUN_00285940(void* pad);
     s32 FUN_00285ab0(void* pad);
     s32 FUN_00285f20(void* pad);
-    void FUN_002c9660(f32 dist, CWeapon* weap, void* entity, CVector* pos);
     s32 FUN_002c1bb0(CWeapon* weap, void* entity, s32 a, s32 b);
     s32 CWeapon_FireFromCar(CWeapon* weap, CVehicle* vehicle, s32 left, s32 right) __asm__("FUN_002c1bb0");
     void FUN_002cf078(void* veh, void* ped, void* pos);
@@ -250,10 +249,8 @@ extern "C" {
     void CWeapon_AddGunshell(f32 size, CEntity* shooter, CVectorPad* source, CVectorPad* direction) __asm__("FUN_002c5ab0");
     void CWeapon_RemoveBulletTrace(CEntity* shooter, CVector* source) __asm__("FUN_002c5c78");
     void CWeapon_AddBulletImpactFx(CColPoint* colPoint, CVector* origin) __asm__("FUN_002c6060");
-    s32 FUN_002c9190(CWeapon* weap, void* ent, CVectorPad* pos);
-    void FUN_002c9d70(CVectorPad* pos, CVectorPad* dir);
-    s32 FUN_002ca078(CWeapon* weap, void* ent, CVectorPad* pos);
-    s32 FUN_002ca5a8(CWeapon* weap, void* ent, f32* outDist);
+    void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) __asm__("FUN_002c9d70");
+    s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize) __asm__("FUN_002ca5a8");
     s32 FUN_002ca880(CWeapon* weap, void* ent);
     void FUN_002cd288(void* ent, CVector* start, CVector* end);
     void FUN_002cd5f8(void* ent1, void* ent2, CVector* start, CVector* end);
@@ -2573,64 +2570,78 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c7c28);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002c9190(CWeapon* weap, void* ent, CVectorPad* pos) {
-    u8* e = (u8*)ent;
-    CVectorPad origin = *pos;
+s32 CWeapon_FireShotgun(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
+    CVectorPad origin = *source;
     f32 angle = 0.0f;
-    if (-*(f32*)(e + 0x10) != 0.0f || *(f32*)(e + 0x14) != 0.0f) {
-        angle = FUN_0044a648(-*(f32*)(e + 0x10), *(f32*)(e + 0x14));
+    if (-shooter->GetForward().x != 0.0f || shooter->GetForward().y != 0.0f) {
+        angle = CVectorAtan2(-shooter->GetForward().x, shooter->GetForward().y);
     }
     f32 rad = angle * 57.295776f * 0.017453216f;
-    f32 sx = -FUN_0044a2d0(rad);
-    f32 sy = FUN_0044a0e0(rad);
-    f32 len2 = sx * sx + sy * sy;
-    f32 nx = 1.0f, ny = sy;
-    if (len2 > 0.0f) {
-        f32 inv = 1.0f / sqrtf(len2);
-        nx = sx * inv;
-        ny = sy * inv;
-    }
-    CVectorPad p1 = origin;
-    CVectorPad p2;
-    p2.x = -nx; p2.y = -ny; p2.z = 0.0f;
-    FUN_00169098(&p1, &p2, 2);
+    CVectorPad rot;
+    rot.x = -Sin(rad);
+    rot.y = Cos(rad);
+    rot.z = 0.0f;
+    rot.Normalise();
 
-    p2.x = nx * 0.1f; p2.y = ny * 0.1f; p2.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &p1, &p2, 0, 0, 0, 0, 0);
-    CVectorPad v2, v3, v4;
-    v2.x = nx * 0.15f; v2.y = ny * 0.15f; v2.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &p1, &v2, 0, 0, 0, 0, 0);
-    v3.x = nx * 0.2f; v3.y = ny * 0.2f; v3.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &p1, &v3, 0, 0, 0, 0, 0);
-    v4.x = nx * 0.25f; v4.y = ny * 0.25f; v4.z = 0.0f;
-    FUN_001e9040(0x3DCCCCCD, 0x12, &p1, &v4, 0, 0, 0, 0, 0);
-    FUN_002792c0(4, 1, ent, ent, 1000);
+    CVectorPad flashPos = origin;
+    CVectorPad offset;
+    offset.x = -rot.x;
+    offset.y = -rot.y;
+    offset.z = 0.0f;
+    FUN_00169098(&flashPos, &offset, 2);
 
-    CVectorPad lPos = origin;
-    CVectorPad lDir;
-    lDir.x = 0.0f; lDir.y = 0.0f; lDir.z = 0.0f;
-    FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lPos, &lDir, 0, 0);
+    flashPos = origin;
+    offset.x = rot.x * 0.1f;
+    offset.y = rot.y * 0.1f;
+    offset.z = 0.0f;
+    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &offset, 0, 0, 0, 0, 0);
+    CVectorPad smokeDir1, smokeDir2, smokeDir3;
+    smokeDir1.x = rot.x * 0.15f;
+    smokeDir1.y = rot.y * 0.15f;
+    smokeDir1.z = 0.0f;
+    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir1, 0, 0, 0, 0, 0);
+    smokeDir2.x = rot.x * 0.2f;
+    smokeDir2.y = rot.y * 0.2f;
+    smokeDir2.z = 0.0f;
+    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir2, 0, 0, 0, 0, 0);
+    smokeDir3.x = rot.x * 0.25f;
+    smokeDir3.y = rot.y * 0.25f;
+    smokeDir3.z = 0.0f;
+    FUN_001e9040(0x3DCCCCCD, 0x12, &flashPos, &smokeDir3, 0, 0, 0, 0, 0);
+    FUN_002792c0(4, 1, shooter, shooter, 1000);
+
+    CVectorPad lightPos = origin;
+    CVectorPad lightDir;
+    lightDir.x = 0.0f;
+    lightDir.y = 0.0f;
+    lightDir.z = 0.0f;
+    FUN_0040e1d0(5.0f, 1.0f, 0.8f, 0, 0, &lightPos, &lightDir, 0, 0);
 
     f32 fireAngle = 0.0f;
-    if ((*(u64*)(e + 0x48) & 0xE) == 6 && *(u8**)(e + 0x820) != NULL) {
-        u8* tgt = *(u8**)(e + 0x820);
-        fireAngle = FUN_003690b0(*(f32*)(tgt + 0x30), *(f32*)(tgt + 0x34), origin.x, origin.y);
+    if (shooter->IsPed() && static_cast<CPed*>(shooter)->m_pPointGunAt != NULL) {
+        CEntity* target = static_cast<CPed*>(shooter)->m_pPointGunAt;
+        fireAngle = FUN_003690b0(target->GetPosition().x, target->GetPosition().y,
+                                 origin.x, origin.y);
     } else {
-        f32 fx = *(f32*)(e + 0x10);
-        if (-fx != 0.0f || *(f32*)(e + 0x14) != 0.0f) {
-            fireAngle = FUN_0044a648(-fx, *(f32*)(e + 0x14));
+        f32 forwardX = shooter->GetForward().x;
+        if (-forwardX != 0.0f || shooter->GetForward().y != 0.0f) {
+            fireAngle = CVectorAtan2(-forwardX, shooter->GetForward().y);
         }
         fireAngle *= 57.295776f;
     }
-    s32 flag = 0;
-    if (ent == FUN_0024a430()) {
-        flag = FUN_00239420(FUN_0024a430()) != 0;
+
+    s32 quadDmg = 0;
+    if (shooter == FindPlayerPed()) {
+        quadDmg = FUN_00239420(FindPlayerPed()) != 0;
     }
-    CWeapon_ProcessShotgunPellets(fireAngle, weap->m_eWeaponType, static_cast<CEntity*>(ent), &origin, flag, 0);
-    if (ent == FUN_0024a430()) {
+    CWeapon_ProcessShotgunPellets(fireAngle, weap->m_eWeaponType, shooter, &origin, quadDmg, 0);
+    if (shooter == FindPlayerPed()) {
         void* pad = FUN_002852a8(0);
-        u8* pl = (u8*)FUN_0024a430();
-        FUN_002839d0(*(f32*)(pl + 0x30), *(f32*)(pl + 0x34), *(f32*)(pl + 0x38), pad, 0xF0, 0x80);
+        CPed* playerX = FindPlayerPed();
+        CPed* playerY = FindPlayerPed();
+        CPed* playerZ = FindPlayerPed();
+        FUN_002839d0(playerX->GetPosition().x, playerY->GetPosition().y,
+                     playerZ->GetPosition().z, pad, 0xF0, 0x80);
     }
     return 1;
 }
@@ -2642,93 +2653,100 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002C9658);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c9660(f32 dist, CWeapon* weap, void* ent, CVector* pos) {
-    s32 b = 0;
-    s32 wt = weap->m_eWeaponType;
-    if (ent == FUN_0024a430() && FUN_00239420(FUN_0024a430()) != 0) {
-        b = 1;
+s32 CWeapon_FireProjectile(f32 power, CWeapon* weap, CEntity* shooter, CVectorPad* source) {
+    s32 quadDmg = 0;
+    s32 weaponType = weap->m_eWeaponType;
+    if (shooter == FindPlayerPed() && FUN_00239420(FindPlayerPed()) != 0) {
+        quadDmg = 1;
     }
-    u8* e = (u8*)ent;
-    if (wt == 0xD && (*(u64*)(e + 0x48) & 0xE) == 6 && FUN_0020c310(ent) != 0) {
-        u8* pl = (u8*)FUN_0024a430();
-        s32 slot = FUN_00200148(pl, 0x24);
-        if (*(s32*)(pl + slot * 0x1C + 0x578) != 0x24 || *(s32*)(pl + slot * 0x1C + 0x584) != 0) {
-            FUN_001ffe90(pl, 0x24, 1, 1);
+    if (weaponType == 0xD && shooter->IsPed() &&
+        static_cast<CPed*>(shooter)->IsPlayer() != 0) {
+        if (FindPlayerPed()->m_Weapons[CPed_GetWeaponSlot(FindPlayerPed(), 0x24)].m_eWeaponType != 0x24 ||
+            FindPlayerPed()->m_Weapons[CPed_GetWeaponSlot(FindPlayerPed(), 0x24)].m_nAmmoTotal != 0) {
+            CPed_GiveWeapon(FindPlayerPed(), 0x24, 1, 1);
         }
-        slot = FUN_00200148(pl, 0x24);
-        *(s32*)(pl + slot * 0x1C + 0x57C) = 0;
-        FUN_00200238(pl, 0x24);
+        CPed* player = FindPlayerPed();
+        s32 slot = CPed_GetWeaponSlot(FindPlayerPed(), 0x24);
+        player->m_Weapons[slot].m_eWeaponState = 0;
+        CPed_SetCurrentWeapon(FindPlayerPed(), 0x24);
     }
-    CVectorPad p1, p2, p3;
-    if (wt == 0x20) {
-        p1.x = pos->x; p1.y = pos->y; p1.z = pos->z;
-        wt = 0x12;
-        if ((*(u64*)(e + 0x48) & 0xE) == 6 && FUN_0020c310(ent) != 0) {
-            s16 mode = *(s16*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0x70);
-            if (mode != 0x22 && mode != 7 && mode != 8 && mode != 0x2A && mode != 0x27 && mode != 0x28 && mode != 0x2D) {
-                return;
+
+    CVectorPad sourcePos, targetPos, projectileSource;
+    if (weaponType == 0x20) {
+        sourcePos = *source;
+        weaponType = 0x12;
+        if (shooter->IsPed() && static_cast<CPed*>(shooter)->IsPlayer() != 0) {
+            const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+            s16 mode = cam.Mode;
+            if (mode != 0x22 && mode != 7 && mode != 8 && mode != 0x2A &&
+                mode != 0x27 && mode != 0x28 && mode != 0x2D) {
+                return 0;
             }
-            f32* dir = (f32*)(D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270 + 0x10);
-            pos->x += dir[0];
-            pos->y += dir[1];
-            pos->z += dir[2];
+            source->x += cam.Front.x;
+            source->y += cam.Front.y;
+            source->z += cam.Front.z;
         } else {
-            f32* fwd = (f32*)(e + 0x10);
-            pos->x += fwd[0];
-            pos->y += fwd[1];
-            pos->z += fwd[2];
+            source->x += shooter->GetForward().x;
+            source->y += shooter->GetForward().y;
+            source->z += shooter->GetForward().z;
         }
-        p2.x = pos->x; p2.y = pos->y; p2.z = pos->z;
+        targetPos = *source;
     } else {
-        f32 dot = (pos->x - *(f32*)(e + 0x30)) * *(f32*)(e + 0x10) +
-                  (pos->y - *(f32*)(e + 0x34)) * *(f32*)(e + 0x14) +
-                  (pos->z - *(f32*)(e + 0x38)) * *(f32*)(e + 0x18);
+        CVectorPad offset = *source - shooter->GetPosition();
+        f32 dot = DotProduct(offset, shooter->GetForward());
         if (dot < 0.3f) {
-            f32 d = 0.3f - dot;
-            pos->x += d * *(f32*)(e + 0x10);
-            pos->y += d * *(f32*)(e + 0x14);
-            pos->z += d * *(f32*)(e + 0x18);
+            f32 push = 0.3f - dot;
+            source->x += push * shooter->GetForward().x;
+            source->y += push * shooter->GetForward().y;
+            source->z += push * shooter->GetForward().z;
         }
-        p2.x = pos->x; p2.y = pos->y; p2.z = pos->z;
-        if (p2.z - *(f32*)(e + 0x38) > 0.0f) {
-            p2.x += *(f32*)(e + 0x10) * 0.6f;
-            p2.y += *(f32*)(e + 0x14) * 0.6f;
-            p2.z += *(f32*)(e + 0x18) * 0.6f;
+        targetPos = *source;
+        if (targetPos.z - shooter->GetPosition().z > 0.0f) {
+            targetPos.x += shooter->GetForward().x * 0.6f;
+            targetPos.y += shooter->GetForward().y * 0.6f;
+            targetPos.z += shooter->GetForward().z * 0.6f;
         }
-        f32 d2 = (pos->x - *(f32*)(e + 0x30)) * *(f32*)(e + 0x10) +
-                 (pos->y - *(f32*)(e + 0x34)) * *(f32*)(e + 0x14) +
-                 (pos->z - *(f32*)(e + 0x38)) * *(f32*)(e + 0x18);
-        p1.x = pos->x - d2 * *(f32*)(e + 0x10);
-        p1.y = pos->y - d2 * *(f32*)(e + 0x14);
-        p1.z = pos->z - d2 * *(f32*)(e + 0x18);
+        CVectorPad offset2 = *source - shooter->GetPosition();
+        f32 dot2 = DotProduct(offset2, shooter->GetForward());
+        sourcePos.x = source->x - dot2 * shooter->GetForward().x;
+        sourcePos.y = source->y - dot2 * shooter->GetForward().y;
+        sourcePos.z = source->z - dot2 * shooter->GetForward().z;
     }
-    D_004CD184 = ent;
-    if (FUN_0018fc88(&p1, &p2, 1, 1, 0, 1, 0, 0) != 0) {
-        p3.x = pos->x; p3.y = pos->y; p3.z = pos->z;
-        FUN_0017f008(dist, ent, wt, &p3, b);
-    } else if (wt == 0xC && (*(u64*)(e + 0x48) & 0xE) == 6) {
-        p1.x = *(f32*)(e + 0x30) - *(f32*)(e + 0x10);
-        p1.y = *(f32*)(e + 0x34) - *(f32*)(e + 0x14);
-        p1.z = *(f32*)(e + 0x38) - *(f32*)(e + 0x18) - 0.4f;
-        p3 = p1;
-        if (FUN_00197908(0.5f, &p3, 0, 0, 0, 1, 0, 0, 0) == 0) {
-            p3 = p1;
-            FUN_0017f008(0.0f, ent, 0xC, &p3, b);
-        } else {
-            p3.x = pos->x; p3.y = pos->y; p3.z = pos->z;
-            FUN_00181170(ent, 0xC, &p3);
-        }
+
+    D_004CD184 = shooter;
+    if (FUN_0018fc88(&sourcePos, &targetPos, 1, 1, 0, 1, 0, 0) != 0) {
+        projectileSource = *source;
+        FUN_0017f008(power, shooter, weaponType, &projectileSource, quadDmg);
     } else {
-        p3.x = pos->x; p3.y = pos->y; p3.z = pos->z;
-        FUN_00181170(ent, wt, &p3);
+        s32 eventWeaponType = weaponType;
+        bool removeProjectile = true;
+        if (weaponType == 0xC && shooter->IsPed()) {
+            sourcePos.x = shooter->GetPosition().x - shooter->GetForward().x;
+            sourcePos.y = shooter->GetPosition().y - shooter->GetForward().y;
+            sourcePos.z = shooter->GetPosition().z - shooter->GetForward().z - 0.4f;
+            projectileSource = sourcePos;
+            if (FUN_00197908(0.5f, &projectileSource, 0, 0, 0, 1, 0, 0, 0) == 0) {
+                projectileSource = sourcePos;
+                FUN_0017f008(0.0f, shooter, 0xC, &projectileSource, quadDmg);
+                removeProjectile = false;
+            } else {
+                projectileSource = *source;
+                eventWeaponType = 0xC;
+            }
+        } else {
+            projectileSource = *source;
+        }
+        if (removeProjectile) {
+            FUN_00181170(shooter, eventWeaponType, &projectileSource);
+        }
     }
     D_004CD184 = NULL;
-    u64 type = *(u64*)(e + 0x48) & 0xE;
-    if (type == 6) {
-        FUN_002792c0(4, 1, ent, ent, 1000);
-    } else if (type == 4 && *(void**)(e + 0x384) != NULL) {
-        FUN_002792c0(4, 2, ent, *(void**)(e + 0x384), 1000);
+    if (shooter->IsPed()) {
+        FUN_002792c0(4, 1, shooter, shooter, 1000);
+    } else if (shooter->IsVehicle() && static_cast<CVehicle*>(shooter)->m_pDriver != NULL) {
+        FUN_002792c0(4, 2, shooter, static_cast<CVehicle*>(shooter)->m_pDriver, 1000);
     }
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c9660);
@@ -2736,25 +2754,48 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c9660);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_002c9d70(CVectorPad* pos, CVectorPad* dir) {
+void CWeapon_GenerateFlameThrowerParticles(CVectorPad* pos, CVectorPad* dir) {
     CVectorPad zero;
-    zero.x = 0.0f; zero.y = 0.0f; zero.z = 0.0f;
-    s32 rot = FUN_00443bc8(FUN_00408058(), 0x167);
-    FUN_001e9040(0, 0x4A, pos, &zero, 0, 0, rot, 0, 100);
-    CVectorPad p1 = *pos;
-    CVectorPad d1 = *dir;
-    CVectorPad sum;
-    sum.x = p1.x + d1.x;
-    sum.y = p1.y + d1.y;
-    sum.z = p1.z + d1.z;
-    FUN_00319878(&p1, &d1);
-    for (s32 i = 0; i < 5; i++) {
-        dir->x *= 0.9f;
-        dir->y *= 0.9f;
-        dir->z *= 0.9f;
-        s32 sz = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
-        FUN_001e9040(0, 0x4A, &sum, dir, 0, 0, sz, 0, 600);
-    }
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    s32 rotation = FUN_00443bc8(FUN_00408058(), 0x167);
+    FUN_001e9040(0, 0x4A, pos, &zero, 0, 0, rotation, 0, 100);
+
+    CVectorPad start = *pos;
+    CVectorPad velocity = *dir;
+    CVectorPad center = start + velocity;
+    FUN_00319878(&start, &velocity);
+
+    dir->x *= 0.9f;
+    dir->y *= 0.9f;
+    dir->z *= 0.9f;
+    s32 size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+
+    dir->x *= 0.9f;
+    dir->y *= 0.9f;
+    dir->z *= 0.9f;
+    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+
+    dir->x *= 0.9f;
+    dir->y *= 0.9f;
+    dir->z *= 0.9f;
+    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+
+    dir->x *= 0.9f;
+    dir->y *= 0.9f;
+    dir->z *= 0.9f;
+    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
+
+    dir->x *= 0.9f;
+    dir->y *= 0.9f;
+    dir->z *= 0.9f;
+    size = FUN_00443bc8(FUN_00408058(), 10) + 0x55;
+    FUN_001e9040(0, 0x4A, &center, dir, 0, 0, size, 0, 600);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c9d70);
@@ -2762,67 +2803,71 @@ INCLUDE_ASM("asm/nonmatchings/weapon", FUN_002c9d70);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002ca078(CWeapon* weap, void* ent, CVectorPad* pos) {
-    u8* wInfo = FUN_00407120(weap->m_eWeaponType);
-    u8* e = (u8*)ent;
-    CVectorPad origin = *pos;
+s32 CWeapon_FireAreaEffect(CWeapon* weap, CEntity* shooter, CVectorPad* source) {
+    CWeaponInfo* info = GetWeaponInfoForType(weap->m_eWeaponType);
+    CVectorPad origin = *source;
     f32 angle = 0.0f;
-    if (-*(f32*)(e + 0x10) != 0.0f || *(f32*)(e + 0x14) != 0.0f) {
-        angle = FUN_0044a648(-*(f32*)(e + 0x10), *(f32*)(e + 0x14));
+    if (-shooter->GetForward().x != 0.0f || shooter->GetForward().y != 0.0f) {
+        angle = CVectorAtan2(-shooter->GetForward().x, shooter->GetForward().y);
     }
+
     CVectorPad target, dir;
-    if (ent == FUN_0024a430() && (FUN_002a2e30(D_006F44D0 + 0x70) != 0 || ((*(u64*)(e + 0xCC8) >> 0x33) & 1) != 0)) {
+    if (shooter == FindPlayerPed() &&
+        (FUN_002a2e30(&TheCamera.Cams[0]) != 0 ||
+         ((static_cast<CPed*>(shooter)->m_nPlayerFlagsCC8 >> 0x33) & 1) != 0)) {
         CVectorPad src = origin;
         CVectorPad out1, out2;
-        FUN_00376ed8(*(f32*)(wInfo + 8), D_006F44D0, &src, &out1, &out2);
-        f32 inv = 1.0f / *(f32*)(wInfo + 8);
-        dir.x = inv * (out2.x - out1.x);
-        dir.y = inv * (out2.y - out1.y);
-        dir.z = inv * (out2.z - out1.z);
+        FUN_00376ed8(info->m_fRange, &TheCamera, &src, &out1, &out2);
+        f32 invRange = 1.0f / info->m_fRange;
+        dir.x = invRange * (out2.x - out1.x);
+        dir.y = invRange * (out2.y - out1.y);
+        dir.z = invRange * (out2.z - out1.z);
         target = out2;
     } else {
-        if ((*(u64*)(e + 0x48) & 0xE) == 6 && *(u8**)(e + 0x820) != NULL) {
-            u8* tgt = *(u8**)(e + 0x820);
-            if ((*(u64*)(tgt + 0x48) & 0xE) == 6) {
-                FUN_002edcd8(tgt + 0x330, &dir, 1);
-                dir.x -= *(f32*)(e + 0x30);
-                dir.y -= *(f32*)(e + 0x34);
-                dir.z -= *(f32*)(e + 0x38);
+        CEntity* targetEntity = NULL;
+        if (shooter->IsPed()) {
+            targetEntity = static_cast<CPed*>(shooter)->m_pPointGunAt;
+        }
+        if (targetEntity != NULL) {
+            if (targetEntity->IsPed()) {
+                static_cast<CPed*>(targetEntity)->m_pedIK.GetComponentPosition(dir, 1);
+                dir.x -= shooter->GetPosition().x;
+                dir.y -= shooter->GetPosition().y;
+                dir.z -= shooter->GetPosition().z;
             } else {
-                dir.x = *(f32*)(tgt + 0x30) - *(f32*)(e + 0x30);
-                dir.y = *(f32*)(tgt + 0x34) - *(f32*)(e + 0x34);
-                dir.z = *(f32*)(tgt + 0x38) - *(f32*)(e + 0x38);
+                dir.x = targetEntity->GetPosition().x - shooter->GetPosition().x;
+                dir.y = targetEntity->GetPosition().y - shooter->GetPosition().y;
+                dir.z = targetEntity->GetPosition().z - shooter->GetPosition().z;
             }
-            f32 len2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-            if (len2 <= 0.0f) {
-                dir.x = 1.0f;
-            } else {
-                f32 inv = 1.0f / sqrtf(len2);
-                dir.x *= inv; dir.y *= inv; dir.z *= inv;
-            }
-            dir.x *= 0.5f; dir.y *= 0.5f; dir.z *= 0.5f;
+            dir.Normalise();
+            dir.x *= 0.5f;
+            dir.y *= 0.5f;
+            dir.z *= 0.5f;
         } else {
             f32 rad = angle * 57.295776f * 0.017453216f;
-            dir.x = -FUN_0044a2d0(rad) * 0.5f;
-            dir.y = FUN_0044a0e0(rad) * 0.5f;
+            dir.x = -Sin(rad) * 0.5f;
+            dir.y = Cos(rad) * 0.5f;
             dir.z = 0.0f;
         }
         target.x = origin.x + dir.x;
         target.y = origin.y + dir.y;
         target.z = origin.z + dir.z;
     }
-    CVectorPad p1 = origin;
-    CVectorPad p2 = target;
-    FUN_00179708(ent, weap->m_eWeaponType, &p1, &p2);
-    p1 = origin;
-    p2 = dir;
-    FUN_002c9d70(&p1, &p2);
-    if (ent == FUN_0024a430()) {
-        u8* pl = (u8*)FUN_0024a430();
-        for (u32 i = 0; i < *(u16*)(pl + 0x77A); i++) {
-            u8* gang = *(u8**)(pl + i * 4 + 0x6F8);
-            if (*(s32*)(gang + 0x8F4) == 1 && FUN_001fd9e0(gang) != 0 && *(s32*)(gang + 0x8C4) != 9) {
-                FUN_00205c20(gang, ent, 10000);
+
+    CVectorPad shotStart = origin;
+    CVectorPad shotTarget = target;
+    FUN_00179708(shooter, weap->m_eWeaponType, &shotStart, &shotTarget);
+    shotStart = origin;
+    shotTarget = dir;
+    CWeapon_GenerateFlameThrowerParticles(&shotStart, &shotTarget);
+
+    if (shooter == FindPlayerPed()) {
+        for (u32 i = 0; i < FindPlayerPed()->m_nNumNearPeds; i++) {
+            CPed* nearPed = FindPlayerPed()->m_apNearPeds[i];
+            if (nearPed->CharCreatedBy == 1 &&
+                FUN_001fd9e0(FindPlayerPed()->m_apNearPeds[i]) != 0 &&
+                FindPlayerPed()->m_apNearPeds[i]->m_nPedState != 9) {
+                FUN_00205c20(FindPlayerPed()->m_apNearPeds[i], shooter, 10000);
             }
         }
     }
@@ -2836,42 +2881,35 @@ INCLUDE_ASM("asm/nonmatchings/weapon", func_002CA598);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_002ca5a8(CWeapon* weap, void* ent, f32* outDist) {
-    f32 range = *(f32*)(FUN_00407120(weap->m_eWeaponType) + 8);
-    u8* cam = D_006F44D0 + (u32)D_006F44D0[0x50] * 0x270;
-    CVectorPad dir, start, end, cp;
-    dir.x = *(f32*)(cam + 0x10);
-    dir.y = *(f32*)(cam + 0x14);
-    dir.z = *(f32*)(cam + 0x18);
-    dir.pad = *(f32*)(cam + 0x1C);
-    start.x = *(f32*)(cam + 0x20) + dir.x * 0.5f;
-    start.y = *(f32*)(cam + 0x24) + dir.y * 0.5f;
-    start.z = *(f32*)(cam + 0x28) + dir.z * 0.5f;
-    f32 len2 = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-    if (len2 <= 0.0f) {
-        dir.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        dir.x *= inv;
-        dir.y *= inv;
-        dir.z *= inv;
-    }
+s32 CWeapon_LaserScopeDot(CWeapon* weap, CVectorPad* outScreenPos, f32* outSize) {
+    CWeaponInfo* info = GetWeaponInfoForType(weap->m_eWeaponType);
+    f32 range = info->m_fRange;
+    const CCam& cam = TheCamera.Cams[TheCamera.ActiveCam];
+    CVectorPad dir = cam.Front;
+    CVectorPad start;
+    start.x = cam.Source.x + dir.x * 0.5f;
+    start.y = cam.Source.y + dir.y * 0.5f;
+    start.z = cam.Source.z + dir.z * 0.5f;
+    dir.Normalise();
+    CVectorPad end;
     end.x = dir.x * range + start.x;
     end.y = dir.y * range + start.y;
     end.z = dir.z * range + start.z;
-    u8 colPoint[0x40];
-    void* hitEnt = NULL;
-    if (FUN_001908c0(&start, &end, colPoint, &hitEnt, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0) {
+
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    if (FUN_001908c0(&start, &end, &colPoint, &hitEntity, 1, 1, 1, 1, 0, 0, 0, 0, 0) == 0) {
         return 0;
     }
-    f32 dist;
-    u8 dummy[8];
-    if (FUN_0039fc48(colPoint, ent, &dist, dummy, 1) == 0) {
+    f32 screenWidth;
+    f32 screenHeight;
+    if (FUN_0039fc48(&colPoint, outScreenPos, &screenWidth, &screenHeight, 1) == 0) {
         return 0;
     }
-    f32 clamped = (dist > 125.0f) ? 125.0f : dist;
-    *outDist = 8.0f - (1.0f - clamped * 0.008f) * 5.0f;
-    FUN_0027dd10(1.2f, 50.0f, 0, 1.5f, (u8*)weap + 7, 0x80, 0, 0, 0xFF, colPoint, 0, 0);
+    f32 clamped = (screenWidth > 125.0f) ? 125.0f : screenWidth;
+    *outSize = 8.0f - (1.0f - clamped * 0.008f) * 5.0f;
+    FUN_0027dd10(1.2f, 50.0f, 0, 1.5f, reinterpret_cast<u8*>(weap) + 7, 0x80, 0, 0, 0xFF,
+                 &colPoint, 0, 0);
     return 1;
 }
 #else
@@ -4191,7 +4229,7 @@ void FUN_002cfdf8(void* veh) {
         pos.x = diff.x + c->x;
         pos.y = diff.y + c->y;
         pos.z = diff.z + c->z;
-        FUN_002c9660(D_0048804C, &w, veh, &pos);
+        CWeapon_FireProjectile(D_0048804C, &w, static_cast<CEntity*>(veh), reinterpret_cast<CVectorPad*>(&pos));
     }
 }
 
