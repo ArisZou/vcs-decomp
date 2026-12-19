@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "CRGBA.h"
+#include "CVector.h"
 
 class CStats {
 public:
@@ -90,6 +91,25 @@ public:
     static void BuildStatLineStr(const char* key1, const char* key2, s32 indent) __asm__("FUN_0028e7e8");
     static void SaveStats(u8* buf, u32* size);
     static void LoadStats(u8* buf, u32 size);
+};
+
+struct CEmpireSite {
+    s32 m_nOwnerId;                    // 0x00 (index into CEmpireMgr::m_aSiteRank)
+    s32 m_nLevel;                      // 0x04
+    u8 m_nGangId;                      // 0x08
+    u8 m_pad09[3];                     // 0x09..0x0B
+    s32 m_nField0C;                    // 0x0C
+    s32 m_nState;                      // 0x10
+    s32 m_nModelId;                    // 0x14
+    s32 m_nField18;                    // 0x18
+    s32 m_bHasWorkshop;                // 0x1C
+    f32 m_fHeading;                    // 0x20
+    u8 m_pad24[0x0C];                  // 0x24..0x2F
+    CVectorPad m_vecPos;               // 0x30..0x3F
+    s32 m_nField40;                    // 0x40
+    u8* m_pObject;                     // 0x44
+    u8* m_pWorkshop;                   // 0x48
+    u8 m_pad4C[4];                     // 0x4C..0x4F
 };
 
 struct CEmpireMgr {

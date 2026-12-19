@@ -8,6 +8,7 @@
 #include "CModelInfo.h"
 #include "CCamera.h"
 #include "CSpecialCarEntity.h"
+#include "CStats.h"
 
 extern "C" {
 
@@ -19,10 +20,10 @@ extern void* D_00487AA4;
 extern u32 D_00488280;
 extern u32 D_00489F7C;
 extern void* D_0048A2A0;
-extern void* D_0048F050;
+extern CEmpireMgr* D_0048F050;
 extern void* D_0048F374;
 extern void* D_0048F3D0;
-extern void* D_0048F548;
+extern CRadar* D_0048F548;
 extern u8 D_0048F550[];
 extern s32 D_0049A730;
 extern f32 D_0049A760;
@@ -80,7 +81,7 @@ extern u32 D_0049A820;
 extern u32 D_004CD104;
 extern u8 D_004CD120;
 extern u8 D_004CD121;
-extern void* D_004D3D88[];
+extern CRadarSprite* D_004D3D88[];
 extern f32 D_004D3E68;
 extern f32 D_004D3E6C;
 extern f32 D_004D3E70;
@@ -274,8 +275,11 @@ void CRadar_DrawRadarSection(CRadar* radar, u32 x, s32 y) __asm__("FUN_001171a8"
 void CRadar_DrawRadarMask(CRadar* radar) __asm__("FUN_00117660");
 void CRadar_DrawRadarMap(CRadar* radar) __asm__("FUN_001178f8");
 void CRadar_ResetRadarTrails(CRadar* radar) __asm__("FUN_00118148");
-void FUN_001197c0(u8* radar, f32* pos, u32 color);
-void FUN_00119e00(s32 a, s32 b);
+void CRadar_SaveRadarTrails(CRadar* radar, void* buf, u32* size) __asm__("FUN_001181a8");
+void CRadar_LoadRadarTrails(CRadar* radar, void* buf) __asm__("FUN_00118288");
+void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 sy, s32 sw, s32 sh, u32 textColor, s32 showCursor) __asm__("FUN_00118360");
+void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) __asm__("FUN_001197c0");
+void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) __asm__("FUN_00119e00");
 
 CRadar* CRadar_Construct(CRadar* radar) __asm__("FUN_001104a0");
 void CRadar_Initialise(CRadar* radar) __asm__("FUN_00110928");
@@ -616,7 +620,7 @@ void CRadar_DrawCoordBlip(CRadar* radar, s32 idx) {
                     if (b->m_nUnk10 == 3) {
                         CRGBA32 tcol;
                         FUN_003287d8(&tcol, 0xFF, 0xFF, 0xFF, 0xFF);
-                        FUN_001197c0(radarBase, &pos.x, tcol.color32);
+                        CRadar_DrawEmpireSiteIcon(radar, &pos.x, tcol.color32);
                     }
                 }
             }
@@ -2169,21 +2173,19 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00118148);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001181a8(u8* radar, u8* buf, u32* size) {
+void CRadar_SaveRadarTrails(CRadar* radar, void* buf, u32* size) {
     *size = 0x960;
-    struct Trail800 { u8 data[800]; };
-    Trail800* src = (Trail800*)(radar + 0x1090);
-    Trail800* dst = (Trail800*)buf;
-    for (s32 i = 0; i < 3; i++) {
+    sRadarTrailPoint* src = &radar->m_aRadarTrailPoints[0][0];
+    sRadarTrailPoint* dst = static_cast<sRadarTrailPoint*>(buf);
+    for (s32 i = 0; i < 3 * 100; i++) {
         dst[i] = src[i];
     }
 }
 
-void FUN_00118288(u8* radar, u8* buf) {
-    struct Trail800 { u8 data[800]; };
-    Trail800* dst = (Trail800*)(radar + 0x1090);
-    Trail800* src = (Trail800*)buf;
-    for (s32 i = 0; i < 3; i++) {
+void CRadar_LoadRadarTrails(CRadar* radar, void* buf) {
+    sRadarTrailPoint* dst = &radar->m_aRadarTrailPoints[0][0];
+    sRadarTrailPoint* src = static_cast<sRadarTrailPoint*>(buf);
+    for (s32 i = 0; i < 3 * 100; i++) {
         dst[i] = src[i];
     }
 }
@@ -2194,150 +2196,159 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00118288);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00118360(u8* radar, f32 x, f32 y, f32 scale, s32 sx, s32 sy, s32 sw, s32 sh, u32 textColor, s32 showCursor) {
+void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 sy, s32 sw, s32 sh, u32 textColor, s32 showCursor) {
     x += (f32)(sw / 2);
     y += (f32)(sh / 2);
     s32 hovered = -1;
-    u32 hoverGang = 0;
+    s32 hoverGang = 0;
     f32 hx = 0.0f, hy = 0.0f;
     if (D_0048F050 == NULL) {
         FUN_0046ffb8();
     }
-    if (*(s32*)((u8*)D_0048F050 + 0xC) <= 0) {
+    if (D_0048F050->m_nTotalSites <= 0) {
         return;
     }
     for (s32 i = 0; ; i++) {
         if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        if (i >= *(s32*)((u8*)D_0048F050 + 0xC)) {
+        if (i >= D_0048F050->m_nTotalSites) {
             break;
         }
         if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        u8* b = (u8*)FUN_002e4ac8(D_0048F050, i);
-        f32 rpt[2], spt[2];
-        CRadar_TransformRealWorldPointToRadarSpace(reinterpret_cast<CRadar*>(radar), rpt, (f32*)(b + 0x30), 1.0f);
-        CRadar_TransformRadarPointToScreenSpace(reinterpret_cast<CRadar*>(radar), spt, rpt);
-        u32 bc = FUN_002e4cb8(b);
-        u8 r = (u8)bc, g = (u8)(bc >> 8), bl = (u8)(bc >> 16), a = (u8)(bc >> 24);
-        u16 spr = (*(s32*)(b + 0x10) == 5) ? 0x1F : ((*(s32*)(b + 0x1C) != 0) ? 0x1E : 0x1D);
-        CRadar_DrawRadarSprite(reinterpret_cast<CRadar*>(radar), spt[0], spt[1], spr, a, r, g, bl);
+        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(D_0048F050, i));
+        f32 radarPt[2];
+        f32 screenPt[2];
+        CRadar_TransformRealWorldPointToRadarSpace(radar, radarPt, &site->m_vecPos.x, 1.0f);
+        CRadar_TransformRadarPointToScreenSpace(radar, screenPt, radarPt);
+        u32 siteColor = FUN_002e4cb8(site);
+        CRGBA col;
+        col.r = (u8)siteColor;
+        col.g = (u8)(siteColor >> 8);
+        col.b = (u8)(siteColor >> 16);
+        col.a = (u8)(siteColor >> 24);
+        u16 sprite = (site->m_nState == 5) ? 0x1F : ((site->m_bHasWorkshop != 0) ? 0x1E : 0x1D);
+        CRadar_DrawRadarSprite(radar, screenPt[0], screenPt[1], sprite, col.a, col.r, col.g, col.b);
 
-        f32 bx = spt[0] + 8.0f;
-        f32 by = spt[1] - 2.0f;
+        f32 barX = screenPt[0] + 8.0f;
+        f32 barY = screenPt[1] - 2.0f;
         if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
-        f32 bw = (FUN_002af658(D_0048F3D0) == 0) ? 4.0f : 3.0f;
-        f32 rect[4];
-        u8 col[4];
-        FUN_002bf1d8(bx - 1.0f, by + 9.0f, bx + bw + 1.0f, by - 9.0f, rect);
-        FUN_003287d8(col, 0, 0, 0, 0x7F);
-        FUN_003e0b10(rect, col, 1);
+        f32 barW = (FUN_002af658(D_0048F3D0) == 0) ? 4.0f : 3.0f;
+        CRect rect;
+        CRGBA rectCol;
+        FUN_002bf1d8(barX - 1.0f, barY + 9.0f, barX + barW + 1.0f, barY - 9.0f, &rect);
+        FUN_003287d8(&rectCol, 0, 0, 0, 0x7F);
+        FUN_003e0b10(&rect, &rectCol, 1);
 
-        FUN_002bf1d8(bx, by + 8.0f, bx + bw, by - 8.0f, rect);
-        FUN_003287d8(col, 0xFF, 0, 0, 0xB4);
-        FUN_003e0b10(rect, col, 1);
+        FUN_002bf1d8(barX, barY + 8.0f, barX + barW, barY - 8.0f, &rect);
+        FUN_003287d8(&rectCol, 0xFF, 0, 0, 0xB4);
+        FUN_003e0b10(&rect, &rectCol, 1);
 
-        f32 hp = FUN_002e4c20(b);
-        FUN_002bf1d8(bx, by - 8.0f, bx + bw, (by - 8.0f) + (1.0f - hp) * 17.0f, rect);
-        FUN_003287d8(col, 0x46, 0x1E, 0x1E, 0xB4);
-        FUN_003e0b10(rect, col, 1);
+        f32 health = FUN_002e4c20(site);
+        FUN_002bf1d8(barX, barY - 8.0f, barX + barW, (barY - 8.0f) + (1.0f - health) * 17.0f, &rect);
+        FUN_003287d8(&rectCol, 0x46, 0x1E, 0x1E, 0xB4);
+        FUN_003e0b10(&rect, &rectCol, 1);
 
-        if (*(s32*)(b + 0x10) == 3) {
-            u32 tcol;
-            FUN_003287d8(&tcol, 0xFF, 0xFF, 0xFF, 0xFF);
-            FUN_001197c0(radar, spt, tcol);
+        if (site->m_nState == 3) {
+            CRGBA32 iconCol;
+            FUN_003287d8(&iconCol, 0xFF, 0xFF, 0xFF, 0xFF);
+            CRadar_DrawEmpireSiteIcon(radar, screenPt, iconCol.color32);
         }
         if (showCursor != 0) {
             if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
             f32 tol = (FUN_002af658(D_0048F3D0) == 0) ? 16.0f : 12.0f;
-            if (spt[0] >= x - tol && spt[0] <= x + tol && spt[1] >= y - 12.0f && spt[1] <= y + 12.0f) {
-                hx = spt[0];
-                hy = spt[1];
-                hoverGang = b[8];
+            if (screenPt[0] >= x - tol && screenPt[0] <= x + tol &&
+                screenPt[1] >= y - 12.0f && screenPt[1] <= y + 12.0f) {
+                hx = screenPt[0];
+                hy = screenPt[1];
+                hoverGang = site->m_nGangId;
                 hovered = i;
             }
         }
     }
     FUN_00175408(sx, sy, sw, sh);
-    CRadar_DrawBlips(reinterpret_cast<CRadar*>(radar));
+    CRadar_DrawBlips(radar);
     if (hovered >= 0) {
-        u8 boxCol[4], textCol[4];
-        FUN_003287d8(boxCol, 0xFF, 0x8B, 0xC2, 0xB4);
+        CRGBA boxCol;
+        CRGBA textCol;
+        FUN_003287d8(&boxCol, 0xFF, 0x8B, 0xC2, 0xB4);
         if (D_0048F3D0 == NULL) { FUN_00470fa8(); }
         f32 tol = (FUN_002af658(D_0048F3D0) == 0) ? 16.0f : 12.0f;
         f32 w4 = (FUN_002af658(D_0048F3D0) == 0) ? 5.3333335f : 4.0f;
-        f32 rect[4];
-        FUN_002bf1d8(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx + tol + 4.0f, hy - 16.0f, hx + tol, hy - 8.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx - tol - 4.0f, hy + 16.0f, hx - tol, hy + 8.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx + tol + 4.0f, hy + 16.0f, hx + tol, hy + 8.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx - tol, hy - 16.0f, hx - tol + w4, hy - 12.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx + tol, hy - 16.0f, hx + tol - w4, hy - 12.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx - tol, hy + 16.0f, hx - tol + w4, hy + 12.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        FUN_002bf1d8(hx + tol, hy + 16.0f, hx + tol - w4, hy + 12.0f, rect);
-        FUN_003e0b10(rect, boxCol, 1);
+        CRect rect;
+        FUN_002bf1d8(hx - tol - 4.0f, hy - 16.0f, hx - tol, hy - 8.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx + tol + 4.0f, hy - 16.0f, hx + tol, hy - 8.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx - tol - 4.0f, hy + 16.0f, hx - tol, hy + 8.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx + tol + 4.0f, hy + 16.0f, hx + tol, hy + 8.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx - tol, hy - 16.0f, hx - tol + w4, hy - 12.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx + tol, hy - 16.0f, hx + tol - w4, hy - 12.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx - tol, hy + 16.0f, hx - tol + w4, hy + 12.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        FUN_002bf1d8(hx + tol, hy + 16.0f, hx + tol - w4, hy + 12.0f, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
 
-        s32 hw = sw / 2;
-        s32 hh = sh / 2;
-        y -= (f32)hh;
-        FUN_003287d8(textCol, 100, 100, 100, 0xBE);
-        f32 boxX1 = (f32)(hw + 0x28);
-        f32 boxX2 = (f32)(hw + 0xE6);
+        s32 halfW = sw / 2;
+        s32 halfH = sh / 2;
+        y -= (f32)halfH;
+        FUN_003287d8(&textCol, 100, 100, 100, 0xBE);
+        f32 boxX1 = (f32)(halfW + 0x28);
+        f32 boxX2 = (f32)(halfW + 0xE6);
         f32 boxY1, boxY2, triY1, triY2;
-        if (x - (f32)hw <= 0.0f || y <= 0.0f) {
-            boxY1 = (f32)(hh + 0x28);
-            boxY2 = (f32)(hh + 0x6D);
+        if (x - (f32)halfW <= 0.0f || y <= 0.0f) {
+            boxY1 = (f32)(halfH + 0x28);
+            boxY2 = (f32)(halfH + 0x6D);
             triY1 = hy + 16.0f;
             triY2 = boxY1;
         } else {
-            boxY1 = (f32)(hh - 0x28);
-            boxY2 = (f32)(hh - 0x6D);
+            boxY1 = (f32)(halfH - 0x28);
+            boxY2 = (f32)(halfH - 0x6D);
             triY1 = hy - 16.0f;
             triY2 = boxY2;
         }
-        FUN_002bf1d8(boxX1, boxY1, boxX2, boxY2, rect);
-        FUN_003e0b10(rect, boxCol, 1);
-        if (x - (f32)hw >= 0.0f || y <= 0.0f) {
-            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX2, boxY1, boxX1, boxY1, boxX1, boxY1, boxCol);
+        FUN_002bf1d8(boxX1, boxY1, boxX2, boxY2, &rect);
+        FUN_003e0b10(&rect, &boxCol, 1);
+        if (x - (f32)halfW >= 0.0f || y <= 0.0f) {
+            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX2, boxY1, boxX1, boxY1, boxX1, boxY1, &boxCol);
         } else {
-            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX1, boxY1, boxX1, boxY2, boxX1, boxY2, boxCol);
+            FUN_003e00a8(hx + tol + 4.0f, triY1, boxX1, boxY1, boxX1, boxY2, boxX1, boxY2, &boxCol);
         }
         FUN_003f4000(1);
         FUN_003f3c30();
         FUN_003f40b0(scale);
-        u8 fc[4];
-        FUN_00470e40(fc, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
-        FUN_003f4020(fc);
+        CRGBA fontCol;
+        FUN_00470e40(&fontCol, (u8)textColor, (u8)(textColor >> 16), (u8)(textColor >> 8), (u8)(textColor >> 24));
+        FUN_003f4020(&fontCol);
         if (D_0048F050 == NULL) { FUN_0046ffb8(); }
-        s32* b = (s32*)FUN_002e4ac8(D_0048F050, hovered);
-        u8 rank = *((u8*)D_0048F050 + b[0] + 0x144);
-        s32 lvl = b[1];
-        bool active = (b[4] != 5);
-        char s1[16], s2[16], s3[16];
+        CEmpireSite* site = static_cast<CEmpireSite*>(FUN_002e4ac8(D_0048F050, hovered));
+        u8 rank = D_0048F050->m_aSiteRank[site->m_nOwnerId];
+        s32 level = site->m_nLevel;
+        bool active = (site->m_nState != 5);
+        char rankStr[16];
+        char levelStr[16];
+        char gangStr[16];
         if (rank < 10) {
-            FUN_0045f378(s1, (rank < 9) ? D_0049A7B0 : D_0049A7A8, rank + 1);
-            FUN_0045f378(s2, D_0049A7C0, lvl + 1);
+            FUN_0045f378(rankStr, (rank < 9) ? D_0049A7B0 : D_0049A7A8, rank + 1);
+            FUN_0045f378(levelStr, D_0049A7C0, level + 1);
         } else {
-            FUN_0045f378(s1, D_0049A798);
-            FUN_0045f378(s2, D_0049A7A0);
+            FUN_0045f378(rankStr, D_0049A798);
+            FUN_0045f378(levelStr, D_0049A7A0);
         }
-        FUN_0045f378(s3, D_0049A7D0, hoverGang);
+        FUN_0045f378(gangStr, D_0049A7D0, hoverGang);
         if (D_0048A2A0 == NULL) {
             D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
         }
         s32 tx = (s32)boxX1;
         s32 ty = (s32)triY2;
         FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, D_0049A7E0), tx + 10, ty + 5);
-        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, s1), tx + 0x5A, ty + 5);
+        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, rankStr), tx + 0x5A, ty + 5);
         FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, D_0049A7E8), tx + 10, ty + 0x14);
-        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, active ? s3 : D_0049A7A0), tx + 0x5A, ty + 0x14);
+        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, active ? gangStr : D_0049A7A0), tx + 0x5A, ty + 0x14);
         FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, D_0049A7F0), tx + 10, ty + 0x23);
-        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, active ? s2 : D_0049A7A0), tx + 0x5A, ty + 0x23);
+        FUN_003f3d10(FUN_003fb1a8(D_0048A2A0, active ? levelStr : D_0049A7A0), tx + 0x5A, ty + 0x23);
         FUN_00175408(sx, sy, sw, sh);
     }
 }
@@ -2346,17 +2357,17 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00118360);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001197c0(u8* radar, f32* pos, u32 color) {
-    u32 t = (radar[0x1AD9] == 0) ? D_004CD104 : D_00488280;
-    u32 idx = ((t & 0x1FF) >> 7) + 0x1F;
+void CRadar_DrawEmpireSiteIcon(CRadar* radar, f32* pos, u32 color) {
+    u32 time = (radar->m_bFrontendOpen == 0) ? D_004CD104 : D_00488280;
+    u32 idx = ((time & 0x1FF) >> 7) + 0x1F;
     if (idx > 0x1F) {
-        u32 col[4];
-        u8 rect[16];
-        col[0] = color;
-        FUN_002bf1d8(pos[0] - 4.0f - 8.0f, pos[1] - 8.0f, pos[0] - 4.0f, pos[1] + 8.0f, rect);
-        FUN_003dff80(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, D_004D3D88[idx], rect, col);
-        FUN_002bf1d8(pos[0] + 4.0f, pos[1] - 8.0f, pos[0] + 4.0f + 8.0f, pos[1] + 8.0f, rect);
-        FUN_003dff80(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, D_004D3D88[idx], rect, col);
+        CRGBA32 col;
+        col.color32 = color;
+        CRect rect;
+        FUN_002bf1d8(pos[0] - 4.0f - 8.0f, pos[1] - 8.0f, pos[0] - 4.0f, pos[1] + 8.0f, &rect);
+        FUN_003dff80(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, D_004D3D88[idx], &rect, &col);
+        FUN_002bf1d8(pos[0] + 4.0f, pos[1] - 8.0f, pos[0] + 4.0f + 8.0f, pos[1] + 8.0f, &rect);
+        FUN_003dff80(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, D_004D3D88[idx], &rect, &col);
     }
 }
 #else
@@ -2444,14 +2455,14 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119918);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00119e00(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) {
+    if (spriteIndex == 0xFFFF && bInit != 0) {
         D_004D3D88[0] = NULL;
         for (s32 i = 0; i < 54; i++) {
             if (D_0048F548 == NULL) {
                 FUN_00471a48();
             }
-            D_004D3D88[i + 1] = (u8*)D_0048F548 + 0x19F0 + i * 4;
+            D_004D3D88[i + 1] = &D_0048F548->m_RadarSprites[i];
         }
     }
 }
@@ -2460,7 +2471,7 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119e00);
 #endif
 
 void FUN_0011a438(void) {
-    FUN_00119e00(1, 0xFFFF);
+    CRadar_InitialiseSpritePointers(1, 0xFFFF);
 }
 
 }
