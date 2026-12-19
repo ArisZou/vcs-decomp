@@ -96,6 +96,13 @@ public:
 
     CPhysical() __asm__("FUN_00346d08");
     s32 CheckCollision() __asm__("FUN_0034a220");
+    s32 ProcessCollisionSectorList_SimpleCar(CSector* sector) __asm__("FUN_00354dd8");
+    s32 ProcessEntityCollision(CEntity* ent, CColPoint* colPoints) __asm__("FUN_00355d28");
+    static void PlacePhysicalRelativeToOtherPhysical(CPhysical* other, CPhysical* phys, const CVector* localPos) __asm__("FUN_00355f10");
+    void SetFrictionMoveSpeed(f32 x, f32 y, f32 z) __asm__("FUN_00356288");
+    void SetFrictionMoveSpeed(const CVectorPad& speed) __asm__("FUN_003562c0");
+    s32 ProcessBuoyancy() __asm__("FUN_003563d0");
+    void AddCollisionRecord(CEntity* ent) __asm__("FUN_0034a930");
     bool ApplyCollision(CColPoint& colPoint, f32& impulse) __asm__("FUN_0034ac70");
     bool ApplyCollision(CPhysical* other, CColPoint& colPoint, f32& impulseA, f32& impulseB) __asm__("FUN_0034b128");
     bool ApplyCollisionAlt(CEntity* other, CColPoint& colPoint, f32& impulse, CVectorPad& moveSpeed, CVectorPad& turnSpeed) __asm__("FUN_0034d670");
