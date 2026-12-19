@@ -34,6 +34,8 @@ struct sRadarTrace {
 struct CRadar {
     u8 m_pad00[0x1AD4];                 // 0x0000..0x1AD3
     s32 m_bHudMessageActive;            // 0x1AD4
+    u8 m_pad1AD8[0x18];                 // 0x1AD8..0x1AEF
+    CVectorPad m_vecRadarOrigin;        // 0x1AF0..0x1AFF
 
     s32 GetBlipIndex(s32 thread) __asm__("FUN_00110e78");
     void SetRadarRange(f32 range) __asm__("FUN_00111128");

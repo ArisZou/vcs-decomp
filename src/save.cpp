@@ -1,4 +1,11 @@
 #include "common.h"
+#include "CCamera.h"
+#include "CClock.h"
+#include "CPad.h"
+#include "CTimer.h"
+#include "CTimeCycle.h"
+#include "CWeather.h"
+#include "waypoints.h"
 
 extern "C" {
 extern u8 D_0051F420[];
@@ -16,29 +23,21 @@ extern u32 D_00489F7C;
 extern f32 D_00489EE4;
 extern u32 D_00488284;
 extern u32 D_0048653C;
-extern u8* D_00486838;
 extern u32 D_00487A54;
 extern u32 D_00487A58;
 extern u32 D_0048A168;
 extern u32 D_0048A2A0;
 extern u32 D_0048F3D0;
 extern u32 D_0048F548;
+extern CRadar* gRadar __asm__("D_0048F548");
 extern u32 D_0048FCB0;
 
-extern u32 D_004CD104;
-extern f32 D_004CD110;
 extern u32 D_004CD118;
-extern u32 D_004CD124;
 extern u8 D_004CD128;
-extern u8 D_004CD148;
-extern u8 D_004CD149;
-extern f32 D_004CD168;
 extern char D_004CD1C0[];
 extern u16 D_004CD29E;
 extern u16 D_004CD2A0;
 extern u8 D_004CD2C4;
-extern f32 D_004CD2F0;
-extern f32 D_004CD300;
 extern u32 D_004CD344;
 extern u32 D_004CD348;
 extern u16 D_004CD608;
@@ -47,8 +46,6 @@ extern u32 D_004CD60C;
 extern f32 D_006F4500[];
 extern f32 D_006F4504;
 extern f32 D_006F4508;
-extern f32 D_006F4C98;
-extern f32 D_006F4CBC;
 
 extern u8 D_004E4910[];
 struct CMemoryCard {
@@ -208,7 +205,6 @@ void FUN_00275b70(void*, s32, const void*, s32);
 s32 FUN_002762a8(void*, s32, char*);
 u32 FUN_002767f0(void*);
 void FUN_00285070(void);
-s32 FUN_002852a8(s32);
 void FUN_00287198(void);
 void FUN_0028e980(void*, u32*);
 void FUN_0028fab8(void*, u32);
@@ -276,7 +272,7 @@ void FUN_00470fa8(void);
 void FUN_004719a8(const char*);
 void FUN_00471a48(void);
 void FUN_00473e30(void);
-s32 FUN_004769a0(void);
+u32* FUN_004769a0(void);
 
 void* FUN_003ac678(s32 size);
 void FUN_003ac6b0(void* ptr);
@@ -302,9 +298,9 @@ s32 FUN_003ad720(u32* a, u32* b);
 void FUN_003ad7e0(s32* dt, s8* s, s8* m, s8* h, s8* d, s8* mo, s16 y);
 void FUN_003ad818(void);
 s32 SaveGameToSlot(s32 slot) __asm__("FUN_003ad850");
-s32 FUN_003adae0(void);
+s32 LoadSavedGame(void) __asm__("FUN_003adae0");
 s32 FUN_003addf8(s32* outFd, s32* outSize);
-bool FUN_003ade98(s32 fd, void* buf, s32 size);
+bool ReadFromMemCard(s32 fd, void* buf, s32 size) __asm__("FUN_003ade98");
 bool FUN_003adee0(s32 slot);
 void FUN_003adf68(void);
 void FUN_003adfa0(char* str);
@@ -438,31 +434,31 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
     vars->m_nVersion = 3;
     vars->m_nGameLevel = D_004CD118;
     vars->m_nGameArea = D_00489F7C;
-    vars->m_nUnk10 = *(u32*)(FUN_004769a0() + 4);
+    vars->m_nUnk10 = FUN_004769a0()[1];
     vars->m_nUnk14 = D_004CD344;
     vars->m_nUnk18 = D_004CD348;
-    vars->m_nClockHour = D_004CD148;
-    vars->m_nClockMinute = D_004CD149;
+    vars->m_nClockHour = CClock::ms_nGameClockHours;
+    vars->m_nClockMinute = CClock::ms_nGameClockMinutes;
     vars->m_nUnk1E = D_004CD2C4;
-    vars->m_nGameTimer = D_00488284 + D_004CD104;
-    vars->m_fTimeScale = D_004CD168;
-    vars->m_fTimeStep = D_004CD110;
-    vars->m_fTimeStepNonClipped = D_004CD300;
+    vars->m_nGameTimer = D_00488284 + CTimer::m_snTimeInMilliseconds;
+    vars->m_fTimeScale = CTimer::ms_fTimeScale;
+    vars->m_fTimeStep = CTimer::ms_fTimeStep;
+    vars->m_fTimeStepNonClipped = CTimer::ms_fTimeStepNonClipped;
     vars->m_fUnk30 = D_00489EE4;
-    vars->m_nFrameCounter = D_004CD124;
+    vars->m_nFrameCounter = CTimer::m_FrameCounter;
     vars->m_nOldWeather = D_004CD29E;
     vars->m_nNewWeather = D_004CD2A0;
     vars->m_nUnk3C = D_004CD608;
     vars->m_nUnk40 = D_004CD60C;
-    vars->m_fWeatherInterpolation = D_004CD2F0;
-    vars->m_fCameraX = D_006F4500[0];
-    vars->m_fCameraY = D_006F4504;
-    vars->m_fCameraZ = D_006F4508;
-    vars->m_fUnk54 = D_006F4C98;
-    vars->m_fUnk58 = D_006F4CBC;
-    vars->m_nUnk5C = *(u32*)(D_00486838 + 0x3370);
-    vars->m_nUnk60 = *(u32*)(D_00486838 + 0x3374);
-    vars->m_fUnk64 = *(f32*)(D_00486838 + 0x3378);
+    vars->m_fWeatherInterpolation = CWeather::InterpolationValue;
+    vars->m_fCameraX = TheCamera.m_matrix.pos.x;
+    vars->m_fCameraY = TheCamera.m_matrix.pos.y;
+    vars->m_fCameraZ = TheCamera.m_matrix.pos.z;
+    vars->m_fUnk54 = TheCamera.CarZoomIndicator;
+    vars->m_fUnk58 = TheCamera.PedZoomIndicator;
+    vars->m_nUnk5C = gTimeCycle->m_nExtraColour;
+    vars->m_nUnk60 = gTimeCycle->m_bExtraColourOn;
+    vars->m_fUnk64 = gTimeCycle->m_fExtraColourInter;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
@@ -508,7 +504,7 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
         FUN_00470fa8();
     }
     vars->m_bUnk8D = FUN_002af450(D_0048F3D0);
-    vars->m_nUnk_B8 = *(u16*)(FUN_002852a8(0) + 0x92);
+    vars->m_nUnk_B8 = CPad::GetPad(0)->Mode;
     vars->m_nUnkBC = D_00487A58;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -544,18 +540,18 @@ void SaveSimpleVars(CSaveSimpleVars* vars) {
         FUN_00470fa8();
     }
     vars->m_bUnkD9 = FUN_002af3d0(D_0048F3D0);
-    if (D_0048F548 == 0) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    vars->m_VectorAndFlag.m_Parts.m_nValue[0] = *(u32*)(D_0048F548 + 0x1AF0);
-    if (D_0048F548 == 0) {
+    vars->m_VectorAndFlag.m_Float4.a = gRadar->m_vecRadarOrigin.x;
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    vars->m_VectorAndFlag.m_Parts.m_nValue[1] = *(u32*)(D_0048F548 + 0x1AF4);
-    if (D_0048F548 == 0) {
+    vars->m_VectorAndFlag.m_Float4.b = gRadar->m_vecRadarOrigin.y;
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    vars->m_VectorAndFlag.m_Parts.m_nValue[2] = *(u32*)(D_0048F548 + 0x1AF8);
+    vars->m_VectorAndFlag.m_Float4.c = gRadar->m_vecRadarOrigin.z;
     GetLocalDate(&vars->m_Date);
 }
 #else
@@ -572,24 +568,24 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     D_004CD118 = vars->m_nGameLevel;
     D_00489F7C = vars->m_nGameArea;
     D_00488284 = vars->m_nGameTimer;
-    D_004CD168 = vars->m_fTimeScale;
-    D_004CD110 = vars->m_fTimeStep;
-    D_004CD300 = vars->m_fTimeStepNonClipped;
+    CTimer::ms_fTimeScale = vars->m_fTimeScale;
+    CTimer::ms_fTimeStep = vars->m_fTimeStep;
+    CTimer::ms_fTimeStepNonClipped = vars->m_fTimeStepNonClipped;
     D_00489EE4 = vars->m_fUnk30;
-    D_004CD124 = vars->m_nFrameCounter;
+    CTimer::m_FrameCounter = vars->m_nFrameCounter;
     D_004CD29E = vars->m_nOldWeather;
     D_004CD2A0 = vars->m_nNewWeather;
     D_004CD608 = vars->m_nUnk3C;
     D_004CD60C = vars->m_nUnk40;
-    D_004CD2F0 = vars->m_fWeatherInterpolation;
-    D_006F4500[0] = vars->m_fCameraX;
-    D_006F4504 = vars->m_fCameraY;
-    D_006F4508 = vars->m_fCameraZ;
-    D_006F4C98 = vars->m_fUnk54;
-    D_006F4CBC = vars->m_fUnk58;
-    *(u32*)(D_00486838 + 0x3370) = vars->m_nUnk5C;
-    *(u32*)(D_00486838 + 0x3374) = vars->m_nUnk60;
-    *(f32*)(D_00486838 + 0x3378) = vars->m_fUnk64;
+    CWeather::InterpolationValue = vars->m_fWeatherInterpolation;
+    TheCamera.m_matrix.pos.x = vars->m_fCameraX;
+    TheCamera.m_matrix.pos.y = vars->m_fCameraY;
+    TheCamera.m_matrix.pos.z = vars->m_fCameraZ;
+    TheCamera.CarZoomIndicator = vars->m_fUnk54;
+    TheCamera.PedZoomIndicator = vars->m_fUnk58;
+    gTimeCycle->m_nExtraColour = vars->m_nUnk5C;
+    gTimeCycle->m_bExtraColourOn = vars->m_nUnk60;
+    gTimeCycle->m_fExtraColourInter = vars->m_fUnk64;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
@@ -605,7 +601,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    FUN_002af120(D_0048F3D0, (u8)vars->m_nUnk70);
+    FUN_002af120(D_0048F3D0, static_cast<u8>(vars->m_nUnk70));
     D_0048653C = vars->m_nUnk74;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -644,7 +640,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         FUN_00470fa8();
     }
     FUN_002af458(D_0048F3D0, vars->m_bUnk8D != 0);
-    *(u16*)(FUN_002852a8(0) + 0x92) = vars->m_nUnk_B8;
+    CPad::GetPad(0)->Mode = vars->m_nUnk_B8;
     D_00487A58 = vars->m_nUnkBC;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -675,7 +671,7 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         u32 prefs = D_0048F3D0;
         blipData[1] = vars->m_nUnkD4;
         blipData[2] = 0;
-        if (D_0048F548 == 0) {
+        if (gRadar == NULL) {
             FUN_00471a48();
         }
         FUN_002af130(prefs, FUN_00115030(D_0048F548, blipData));
@@ -709,10 +705,13 @@ void LoadSimpleVars(CSaveSimpleVars* vars) {
         FUN_00470fa8();
     }
     FUN_002af3e0(D_0048F3D0, vars->m_bUnkD9);
-    if (D_0048F548 == 0) {
+    if (gRadar == NULL) {
         FUN_00471a48();
     }
-    *(Float4*)(D_0048F548 + 0x1AF0) = vars->m_VectorAndFlag.m_Float4;
+    gRadar->m_vecRadarOrigin.x = vars->m_VectorAndFlag.m_Float4.a;
+    gRadar->m_vecRadarOrigin.y = vars->m_VectorAndFlag.m_Float4.b;
+    gRadar->m_vecRadarOrigin.z = vars->m_VectorAndFlag.m_Float4.c;
+    gRadar->m_vecRadarOrigin.pad = vars->m_VectorAndFlag.m_Float4.d;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/save", FUN_003acef0);
@@ -899,29 +898,29 @@ INCLUDE_ASM("asm/nonmatchings/save", func_003ADAD8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003adae0(void) {
-    u8 simpleVars[0x104];
+s32 LoadSavedGame(void) {
+    CSaveSimpleVars simpleVars;
     s32 fd = 0;
-    s32 unused = 0;
+    s32 fileSize = 0;
 
     D_0070F050 = 0;
     FUN_004769a0();
     FUN_00287198();
-    if (FUN_003addf8(&fd, &unused) != 0) {
+    if (FUN_003addf8(&fd, &fileSize) != 0) {
         FUN_003cc030(0x18000);
         void* buf = FUN_002bc730(D_0051F420, 0x18000);
         FUN_003ac6d8(buf, 0x18000);
         FUN_002759e8(&D_00510480, fd, FUN_003ac700(), 0x18000);
         if (D_005104D4 == 0x1B) {
-            FUN_003ad460((u32*)(simpleVars + 0xEC));
+            FUN_003ad460(reinterpret_cast<u32*>(&simpleVars.m_Date));
             if (FUN_003ac800(D_004BC418)) {
-                FUN_003ac8c0(simpleVars, 0x104);
+                FUN_003ac8c0(&simpleVars, sizeof(simpleVars));
                 if (FUN_003ac800(D_004BC420)) {
                     void* p = FUN_003ac848();
                     u32 sz = FUN_003ac838();
                     if (FUN_0025a348(p, sz) != 0) {
                         FUN_003ac930();
-                        LoadSimpleVars((CSaveSimpleVars*)simpleVars);
+                        LoadSimpleVars(&simpleVars);
                         if (FUN_003ac800(D_004BC428)) {
                             p = FUN_003ac848();
                             sz = FUN_003ac838();
@@ -953,11 +952,11 @@ s32 FUN_003adae0(void) {
                                         if (D_0048F3D0 == 0) {
                                             FUN_00470fa8();
                                         }
-                                        FUN_002fa5b0(D_00520D60, (u8)FUN_002af310(D_0048F3D0));
+                                        FUN_002fa5b0(D_00520D60, static_cast<u8>(FUN_002af310(D_0048F3D0)));
                                         if (D_0048F3D0 == 0) {
                                             FUN_00470fa8();
                                         }
-                                        FUN_002fa538(D_00520D60, (u8)FUN_002af320(D_0048F3D0));
+                                        FUN_002fa538(D_00520D60, static_cast<u8>(FUN_002af320(D_0048F3D0)));
                                         FUN_00275890(&D_00510480, fd);
                                         FUN_003ac960();
                                         return 1;
@@ -998,7 +997,7 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-bool FUN_003ade98(s32 fd, void* buf, s32 size) {
+bool ReadFromMemCard(s32 fd, void* buf, s32 size) {
     FUN_002759e8(&D_00510480, fd, buf, size);
     return D_005104D4 == 0x1B;
 }
@@ -1162,7 +1161,7 @@ s32 FUN_003ae480(s32 slot, char* name) {
             s32 block = 0;
             do {
                 u32 chunkSize = FUN_003ae810(0x17FFC);
-                if (!FUN_003ade98(fd, buf, chunkSize)) {
+                if (!ReadFromMemCard(fd, buf, chunkSize)) {
                     FUN_002bc9f8(D_0051F420, buf);
                     goto close_fail;
                 }
@@ -1176,7 +1175,7 @@ s32 FUN_003ae480(s32 slot, char* name) {
                 block++;
             } while (0x18000U - bytesRead > 4 && block < 8);
             FUN_002bc9f8(D_0051F420, buf);
-            if (!FUN_003ade98(fd, &fileChecksum, 4)) {
+            if (!ReadFromMemCard(fd, &fileChecksum, 4)) {
 close_fail:
                 FUN_00275890(&D_00510480, fd);
             } else {
