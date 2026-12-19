@@ -97,6 +97,15 @@ public:
             u64 m_bDoNotRender : 1;   // 0x48 bit 38 (alias of m_bFlag38)
             u64 m_nPad39_63 : 25;
         };
+        struct {
+            u64 m_nPad0_30 : 31;
+            u64 bStreamingDontDelete : 1; // 0x48 bit 31
+            u64 m_nPad32_33 : 2;
+            u64 bImBeingRendered : 1;     // 0x48 bit 34
+            u64 m_nPad35_41 : 7;
+            u64 bOffscreen : 1;           // 0x48 bit 42
+            u64 m_nPad43_63 : 21;
+        };
         u64 m_nFlags;            // 0x48 raw entity flags
     };
 

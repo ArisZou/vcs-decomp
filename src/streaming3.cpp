@@ -4,6 +4,10 @@
 #include "CTheZones.h"
 #include "CGangs.h"
 #include "CModelInfo.h"
+#include "CWorld.h"
+#include "CCamera.h"
+#include "CPed.h"
+#include "CAutomobile.h"
 
 extern "C" {
     extern s32 D_004CD10C;
@@ -18,7 +22,6 @@ extern "C" {
     extern void* D_0048F048;
     extern u8 D_0051F420[];
     extern CGangInfo D_006F3CA8[];
-    extern f32 D_006F44D0[];
 
     extern char D_004BDAB0[];
     extern char D_004BDAC0[];
@@ -69,14 +72,11 @@ extern "C" {
     void FUN_002e5790(u32 size, s32 flag);
     void FUN_00368260(CTheZones* zones, const CVector* pos, CZoneInfo* outZone);
     s32 FUN_003a5e00(s32 txdIndex);
-    s32 FUN_003c42c0(void* entity);
-    s32 FUN_003c4318(void* entity);
     void FUN_003cd710(void);
     s32 FUN_003e69f0(void* ped);
     u32 FUN_00408058(void);
     s64 FUN_00443bc8(u32 a, s32 b);
     void FUN_0046fe00(void);
-    u8** FUN_00472698(s32 x, s32 y);
     void FUN_0047ebf8(void* list);
 
     void StreamZoneModels(CStreaming* self, const CVector* pos) __asm__("FUN_003c95d0");
@@ -84,9 +84,9 @@ extern "C" {
     s32 RemoveLoadedZoneModel(CStreaming* self) __asm__("FUN_003c9c90");
     s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) __asm__("FUN_003c9de8");
     s32 FUN_003c9f10(CStreaming* self, u32 flags);
-    void FUN_003ca188(CStreaming* self, u32 size);
+    void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) __asm__("FUN_003ca188");
     s32 FUN_003caec8(CStreaming* self, void** list, u32 size);
-    s32 FUN_003cb010(CStreaming* self, void** list, u32 size);
+    s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) __asm__("FUN_003cb010");
     void FUN_003cb168(CStreaming* self, void** list);
     void FUN_003cb1d0(CStreaming* self);
     void FUN_003cb2c8(CStreaming* self, f32* pos);
@@ -110,6 +110,36 @@ static inline u8* GetModelInfo(s32 id) {
 
 static inline f32 absf(f32 x) {
     return __builtin_fabsf(x);
+}
+
+static inline void CallEntityDeleteRwObject(CEntity* entity) {
+    typedef void (*DeleteRwObjectFn)(CEntity*);
+    ((DeleteRwObjectFn)((void**)entity->m_vtable)[0x28 / 4])(entity);
+}
+
+static inline void CallEntityVirtual10(CEntity* entity, s32 arg) {
+    typedef void (*VtblFn)(CEntity*, s32);
+    ((VtblFn)((void**)entity->m_vtable)[0x10 / 4])(entity, arg);
+}
+
+static inline bool DeleteRwObjectsBehindCameraInSector(CStreaming* self, s32 x, s32 y, u32 size) {
+    CSector* sector = CWorld::GetSector(x, y);
+    if (FUN_003caec8(self, (void**)&sector->m_buildings, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (FUN_003caec8(self, (void**)&sector->m_dummies, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (FUN_003caec8(self, (void**)&sector->m_objects, size) != 0) return true;
+    return false;
+}
+
+static inline bool DeleteRwObjectsNotInFrustumInSector(CStreaming* self, s32 x, s32 y, u32 size) {
+    CSector* sector = CWorld::GetSector(x, y);
+    if (DeleteRwObjectsNotInFrustumInSectorList(self, &sector->m_buildings, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (DeleteRwObjectsNotInFrustumInSectorList(self, &sector->m_dummies, size) != 0) return true;
+    sector = CWorld::GetSector(x, y);
+    if (DeleteRwObjectsNotInFrustumInSectorList(self, &sector->m_objects, size) != 0) return true;
+    return false;
 }
 
 extern "C" {
@@ -414,35 +444,35 @@ s32 FUN_003c9f10(CStreaming* self, u32 flags) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ca188(CStreaming* self, u32 size) {
-    s32 models[20];
-    s32 pad[12];
+void DeleteRwObjectsBehindCamera(CStreaming* self, u32 size) {
+    s32 models[32];
     s32 scores[32];
     s32 i;
     s32 j;
     s32 numModels;
 
-    (void)pad;
     FUN_002e5790(size, 0);
     if (size <= FUN_002bbb00(D_0051F420)) {
         return;
     }
 
-    s32 sx = (s32)(D_006F44D0[0x30 / 4] * 0.0125f + 30.0f);
-    s32 sy = (s32)(D_006F44D0[0x34 / 4] * 0.0125f + 25.0f);
+    s32 sx = CWorld::GetSectorIndexX(TheCamera.GetPosition().x);
+    s32 sy = CWorld::GetSectorIndexY(TheCamera.GetPosition().y);
     if (sx > 49) sx = 49;
     if (sy > 49) sy = 49;
     if (sx < 0) sx = 0;
     if (sy < 0) sy = 0;
 
-    f32 dirX = D_006F44D0[0x10 / 4];
-    if (absf(D_006F44D0[0x14 / 4]) < absf(D_006F44D0[0x10 / 4])) {
+    f32 forwardX = TheCamera.GetForward().x;
+    f32 forwardY = TheCamera.GetForward().y;
+    if (absf(forwardY) < absf(forwardX)) {
         s32 minY = sy - 10;
         if (minY < 1) minY = 0;
         s32 maxY = sy + 10;
         if (maxY >= 49) maxY = 49;
+
         s32 startX, endX, stepX;
-        if (dirX > 0.0f) {
+        if (forwardX > 0.0f) {
             startX = sx - 10;
             endX = sx - 2;
             if (startX < 1) startX = 0;
@@ -457,20 +487,18 @@ void FUN_003ca188(CStreaming* self, u32 size) {
         }
         for (i = startX; i != endX; i += stepX) {
             for (j = minY; j <= maxY; j++) {
-                u8** sec = FUN_00472698(i, j);
-                if (FUN_003caec8(self, (void**)sec, size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsBehindCameraInSector(self, i, j, size)) return;
             }
         }
+
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
             if (size <= FUN_002bbb00(D_0051F420)) return;
         }
+
         s32 endX2 = sx - 2;
-        s32 startX2;
-        s32 stepX2;
-        if (dirX > 0.0f) {
+        s32 startX2, stepX2;
+        if (forwardX > 0.0f) {
             if (endX2 < 1) endX2 = 0;
             startX2 = sx + 10;
             if (startX2 > 48) startX2 = 49;
@@ -484,19 +512,13 @@ void FUN_003ca188(CStreaming* self, u32 size) {
         }
         for (i = startX2; i != endX2; i -= stepX2) {
             for (j = minY; j <= maxY; j++) {
-                u8** sec = FUN_00472698(i, j);
-                if (FUN_003cb010(self, (void**)sec, size) != 0) return;
-                if (FUN_003cb010(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003cb010(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsNotInFrustumInSector(self, i, j, size)) return;
             }
         }
         if (FUN_003cb640(self, size) != 0) return;
         for (i = startX2; i != endX2; i -= stepX2) {
             for (j = minY; j <= maxY; j++) {
-                u8** sec = FUN_00472698(i, j);
-                if (FUN_003caec8(self, (void**)sec, size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsBehindCameraInSector(self, i, j, size)) return;
             }
         }
     } else {
@@ -504,9 +526,9 @@ void FUN_003ca188(CStreaming* self, u32 size) {
         if (minX < 1) minX = 0;
         s32 maxX = sx + 10;
         if (maxX >= 49) maxX = 49;
-        f32 dirY = D_006F44D0[0x14 / 4];
+
         s32 startY, endY, stepY;
-        if (dirY > 0.0f) {
+        if (forwardY > 0.0f) {
             startY = sy - 10;
             endY = sy - 2;
             if (startY < 1) startY = 0;
@@ -521,20 +543,18 @@ void FUN_003ca188(CStreaming* self, u32 size) {
         }
         for (i = startY; i != endY; i += stepY) {
             for (j = minX; j <= maxX; j++) {
-                u8** sec = FUN_00472698(j, i);
-                if (FUN_003caec8(self, (void**)sec, size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsBehindCameraInSector(self, j, i, size)) return;
             }
         }
+
         while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
             if (size <= FUN_002bbb00(D_0051F420)) return;
         }
+
         s32 endY2 = sy - 2;
-        s32 startY2;
-        s32 stepY2;
-        if (dirY > 0.0f) {
+        s32 startY2, stepY2;
+        if (forwardY > 0.0f) {
             if (endY2 < 1) endY2 = 0;
             startY2 = sy + 10;
             if (startY2 > 48) startY2 = 49;
@@ -548,19 +568,13 @@ void FUN_003ca188(CStreaming* self, u32 size) {
         }
         for (i = startY2; i != endY2; i -= stepY2) {
             for (j = minX; j <= maxX; j++) {
-                u8** sec = FUN_00472698(j, i);
-                if (FUN_003cb010(self, (void**)sec, size) != 0) return;
-                if (FUN_003cb010(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003cb010(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsNotInFrustumInSector(self, j, i, size)) return;
             }
         }
         if (FUN_003cb640(self, size) != 0) return;
         for (i = startY2; i != endY2; i -= stepY2) {
             for (j = minX; j <= maxX; j++) {
-                u8** sec = FUN_00472698(j, i);
-                if (FUN_003caec8(self, (void**)sec, size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x30), size) != 0) return;
-                if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
+                if (DeleteRwObjectsBehindCameraInSector(self, j, i, size)) return;
             }
         }
     }
@@ -574,14 +588,12 @@ void FUN_003ca188(CStreaming* self, u32 size) {
     }
 
     if (FUN_002bbb00(D_0051F420) < size) {
+        CPool* pedPool = D_00487A94;
         numModels = 0;
-        for (i = 0; i < D_00487A94->m_nSize && numModels < 32; i++) {
-            u8* veh = NULL;
-            if (i >= 0 && i < D_00487A94->m_nSize && ((D_00487A94->m_byteMap[i] & 0x80) == 0)) {
-                veh = (u8*)D_00487A94->m_pSlots + i * 0xD20;
-            }
-            if (veh != NULL && FUN_001ffa80(veh) != 0) {
-                s16 model = *(s16*)(veh + 0x56);
+        for (i = 0; i < pedPool->m_nSize && numModels < 32; i++) {
+            CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
+            if (ped != NULL && FUN_001ffa80(ped) != 0) {
+                s16 model = ped->m_nModelIndex;
                 CStreamingInfo* info = FUN_003c66b0(self, model);
                 if ((info->m_flags & 0x83) == 0) {
                     s32 k;
@@ -593,10 +605,10 @@ void FUN_003ca188(CStreaming* self, u32 size) {
                         scores[numModels] = 0;
                         numModels++;
                     }
-                    if (FUN_003c4318(veh) == 0) {
-                        scores[k] += 1;
-                    } else {
+                    if (ped->GetIsOnScreen()) {
                         scores[k] += 5;
+                    } else {
+                        scores[k] += 1;
                     }
                 }
             }
@@ -614,13 +626,10 @@ void FUN_003ca188(CStreaming* self, u32 size) {
             s32 delModel = models[bestIdx];
             FUN_003c6780(self, delModel);
             FUN_003c6890(self, delModel);
-            for (i = 0; i < D_00487A94->m_nSize; i++) {
-                u8* veh = NULL;
-                if (i >= 0 && i < D_00487A94->m_nSize && ((D_00487A94->m_byteMap[i] & 0x80) == 0)) {
-                    veh = (u8*)D_00487A94->m_pSlots + i * 0xD20;
-                }
-                if (veh != NULL && FUN_001ffa80(veh) != 0 && *(s16*)(veh + 0x56) == delModel) {
-                    FUN_002b33a0(veh);
+            for (i = 0; i < pedPool->m_nSize; i++) {
+                CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
+                if (ped != NULL && FUN_001ffa80(ped) != 0 && ped->m_nModelIndex == delModel) {
+                    FUN_002b33a0(ped);
                 }
             }
             models[bestIdx] = -1;
@@ -631,6 +640,7 @@ void FUN_003ca188(CStreaming* self, u32 size) {
     }
 
     s32 done = 0;
+    CPool* vehiclePool = D_00487A98;
     while (FUN_002bbb00(D_0051F420) < size && !done) {
         for (i = 0; i < 20; i++) {
             models[i] = 0;
@@ -639,19 +649,16 @@ void FUN_003ca188(CStreaming* self, u32 size) {
             s32 bestIdx = -1;
             s32 bestScore = 10000;
             for (i = 0; i < 20; i++) {
-                s32 m = self->m_vehiclesLoaded[i];
-                if (m != -1 && models[i] == 0 && FUN_003c6738(self, m) != 0) {
-                    CStreamingInfo* info = FUN_003c66b0(self, m);
+                s32 model = self->m_vehiclesLoaded[i];
+                if (model != -1 && models[i] == 0 && FUN_003c6738(self, model) != 0) {
+                    CStreamingInfo* info = FUN_003c66b0(self, model);
                     if ((info->m_flags & 0x83) == 0) {
-                        u8* mi = GetModelInfo(m);
-                        s32 score = *(s16*)(mi + 0x1C);
-                        for (j = 0; j < D_00487A98->m_nSize; j++) {
-                            u8* ped = NULL;
-                            if (j >= 0 && j < D_00487A98->m_nSize && ((D_00487A98->m_byteMap[j] & 0x80) == 0)) {
-                                ped = (u8*)D_00487A98->m_pSlots + j * 0x8C0;
-                            }
-                            if (ped != NULL && *(s16*)(ped + 0x56) == m) {
-                                if (FUN_003c4318(ped) != 0) {
+                        CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                        s32 score = mi->m_refCount;
+                        for (j = 0; j < vehiclePool->m_nSize; j++) {
+                            CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(j, 0x8C0);
+                            if (vehicle != NULL && vehicle->m_nModelIndex == model) {
+                                if (vehicle->GetIsOnScreen()) {
                                     score += 5;
                                 }
                             }
@@ -668,16 +675,12 @@ void FUN_003ca188(CStreaming* self, u32 size) {
                 break;
             }
             s32 targetModel = self->m_vehiclesLoaded[bestIdx];
-            for (j = 0; j < D_00487A98->m_nSize; j++) {
-                u8* ped = NULL;
-                if (j >= 0 && j < D_00487A98->m_nSize && ((D_00487A98->m_byteMap[j] & 0x80) == 0)) {
-                    ped = (u8*)D_00487A98->m_pSlots + j * 0x8C0;
-                }
-                if (ped != NULL && *(s16*)(ped + 0x56) == targetModel) {
-                    if (FUN_003e69f0(ped) != 0) {
-                        FUN_0018fa50(ped, 1);
-                        typedef void (*VtblFn)(void*, s32);
-                        (*(VtblFn*)(*(u8**)(ped + 0x5C) + 0x10))(ped, 3);
+            for (j = 0; j < vehiclePool->m_nSize; j++) {
+                CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(j, 0x8C0);
+                if (vehicle != NULL && vehicle->m_nModelIndex == targetModel) {
+                    if (FUN_003e69f0(vehicle) != 0) {
+                        FUN_0018fa50(vehicle, 1);
+                        CallEntityVirtual10(vehicle, 3);
                     }
                 }
             }
@@ -725,25 +728,25 @@ s32 FUN_003caec8(CStreaming* self, void** list, u32 size) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003cb010(CStreaming* self, void** list, u32 size) {
-    u8** node = (u8**)*list;
+s32 DeleteRwObjectsNotInFrustumInSectorList(CStreaming* self, CPtrListDoubleLink* list, u32 size) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        u8* entity = node[0];
-        node = (u8**)node[2];
-        if ((*(u64*)(entity + 0x48) & 0x480000000ULL) == 0 && *(s32*)(entity + 0x50) != 0) {
-            if (FUN_003c42c0(entity) == 0 || (*(u64*)(entity + 0x48) & 0x40000000000ULL) != 0) {
-                s16 model = *(s16*)(entity + 0x56);
-                CStreamingInfo* info = FUN_003c66b0(self, model);
-                if (info->m_next != NULL) {
-                    typedef void (*VtblFn)(void*);
-                    (*(VtblFn*)(*(u8**)(entity + 0x5C) + 0x28))(entity);
-                    u8* mi = GetModelInfo(model);
-                    if (*(s16*)(mi + 0x1C) == 0) {
-                        FUN_003c8618(self, model);
-                        FUN_002e5790(size, 0);
-                        if (size <= FUN_002bbb00(D_0051F420)) {
-                            return 1;
-                        }
+        CEntity* entity = (CEntity*)node->pItem;
+        node = node->pPrev;
+        if (entity->bStreamingDontDelete || entity->bImBeingRendered || entity->m_pRwObject == NULL) {
+            continue;
+        }
+        if (!entity->IsVisible() || entity->bOffscreen) {
+            s16 model = entity->m_nModelIndex;
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            if (info->m_next != NULL) {
+                CallEntityDeleteRwObject(entity);
+                CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                if (mi->m_refCount == 0) {
+                    FUN_003c8618(self, model);
+                    FUN_002e5790(size, 0);
+                    if (size <= FUN_002bbb00(D_0051F420)) {
+                        return 1;
                     }
                 }
             }
@@ -785,7 +788,7 @@ void FUN_003cb1d0(CStreaming* self) {
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
 void FUN_003cb2c8(CStreaming* self, f32* pos) {
-    CVectorPad camPos(*(CVectorPad*)(D_006F44D0 + 0x30 / 4));
+    CVectorPad camPos(TheCamera.GetPosition());
     (void)camPos;
     s32 sx = (s32)(pos[0] * 0.0125f + 30.0f);
     s32 sy = (s32)(pos[1] * 0.0125f + 25.0f);
@@ -878,7 +881,7 @@ void FUN_003cb760(CStreaming* self, u32 size) {
         }
         FUN_002e5790(size, 0);
     }
-    FUN_003ca188(self, size);
+    DeleteRwObjectsBehindCamera(self, size);
 }
 
 void FUN_003cb7d8(CStreaming* self) {

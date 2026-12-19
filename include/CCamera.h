@@ -315,6 +315,7 @@ struct CCamera {
     CMBlur m_Blur;                              // 0xBD8..0xC0F
 
     inline const CVectorPad& GetPosition() const { return m_matrix.pos; }
+    inline const CVectorPad& GetForward() const { return m_matrix.up; }
     void Process(void);
     void StartTransition(s16 newMode);
     bool IsSphereVisible(f32 radius, const CVectorPad* pos, const CMatrix* mat) __asm__("FUN_003816f8");
