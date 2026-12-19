@@ -3,7 +3,18 @@
 
 #include "CAutomobile.h"
 
-struct tBoatHandlingData;
+struct tBoatHandlingData {
+    f32 m_fThrustY;                  // 0x00
+    f32 m_fThrustZ;                  // 0x04
+    f32 m_fThrustAppZ;               // 0x08
+    f32 m_fAqPlaneForce;             // 0x0C
+    f32 m_fAqPlaneLimit;             // 0x10
+    f32 m_fAqPlaneOffset;            // 0x14
+    f32 m_fWaveAudioMult;            // 0x18
+    f32 m_fLookLRBehindCamHeight;    // 0x1C
+    CVectorPad m_vecMoveRes;         // 0x20..0x2F
+    CVectorPad m_vecTurnRes;         // 0x30..0x3F
+};
 
 class CBoat : public CVehicle {
 public:

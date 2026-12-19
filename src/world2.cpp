@@ -217,7 +217,9 @@ extern "C" {
     void FUN_00174a90(void*, s32);
     void FUN_00175198(s32, s32);
     void FUN_00177c98(f32);
-    void FUN_0018ece8(void*, s32, void*);
+    void FUN_0018ece8(void*, void*, void*);
+    void FUN_002fd838(void);
+    void FUN_002fd668(void);
     void FUN_0018f8f8(void*);
     void FUN_0018fa50(void*, s32);
     s32 FUN_0018fc88(void*, void*, s32, s32, s32, s32, s32, s32);
@@ -469,9 +471,9 @@ extern "C" {
     void FUN_0019fda0(void* boat);
     void FUN_001a3150(void* boat, s32 flag);
     void FUN_001a3498(CBoat* boat, const CVectorPad* pos);
-    void FUN_001a3650(void* boat);
+    void FUN_001a3650(CBoat* boat);
     void FUN_001a3ac8(void* boat, void* attacker);
-    void FUN_001a4548(void* boat, void* ped, s32 door);
+    void FUN_001a4548(CBoat* boat, CPed* ped, s32 door);
     void FUN_001a4b20(void* boat);
     void FUN_001a4c50(CBoat* boat);
     s32 FUN_001a5068(void* boat, s32 door, f32* offset);
@@ -1847,9 +1849,265 @@ void FUN_001a3498(CBoat* self, const CVectorPad* pos) {
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3498);
 #endif
+#ifdef NON_MATCHING
+static inline f32 ClampWaterResistanceFactor(f32 value) {
+    if (value < 0.001f) {
+        return 0.001f;
+    }
+    if (value > 0.99f) {
+        return 0.99f;
+    }
+    return value;
+}
+
+// Logic-verified against SLUS_215.90 (CBoat::ApplyWaterResistance)
+void FUN_001a3650(CBoat* boat) {
+    tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
+    tBoatHandlingData* boatHandling = (tBoatHandlingData*)boat->m_pHandling168;
+
+    f32 resistance = handling->m_fSuspensionForceLevel * boat->m_fVolumeUnderWater * 0.001f *
+                     boat->m_fVolumeUnderWater * boat->m_fMass;
+    if (boat->m_nModelIndex == 0x116) {
+        resistance *= D_004864A0;
+    }
+
+    f32 fwdSpeed = DotProduct(boat->m_vecFrictionMoveSpeed, boat->m_matrix.up);
+    f32 magic = 1.0f / fabsf_ps2((fwdSpeed * fwdSpeed + 0.05f) * resistance + 1.0f);
+    f32 upZ = boat->m_matrix.at.z;
+
+    f32 factorX = boatHandling->m_vecMoveRes.x;
+    if (boat->m_vehType == 2) {
+        f32 loss = boat->m_vecUnk450.x * 0.2f;
+        void* pad = FUN_002852a8(0);
+        if (FUN_00285fa0(pad) == 0) {
+            factorX -= loss;
+        } else {
+            factorX -= -0.2f;
+        }
+        factorX = ClampWaterResistanceFactor(factorX);
+    }
+    factorX = ClampWaterResistanceFactor(factorX + (1.0f - factorX) * (1.0f - upZ));
+
+    f32 factorZ = boatHandling->m_vecMoveRes.z;
+    factorZ = ClampWaterResistanceFactor(
+        factorZ + (1.0f - factorZ) * fabsf_ps2(boat->m_matrix.up.z));
+
+    if (boat->m_nEntityStatus == 4 || boat->m_nEntityStatus == 5) {
+        magic *= 0.97f;
+    }
+
+    f32 halfTimeStep = D_004CD110 * 0.5f;
+    f32 fx = FUN_0044aa28(magic * factorX, halfTimeStep);
+    f32 fy = FUN_0044aa28(magic * boatHandling->m_vecMoveRes.y, halfTimeStep);
+    f32 fz = FUN_0044aa28(magic * factorZ, halfTimeStep);
+
+    f32 localX = DotProduct(boat->m_matrix.right, boat->m_vecFrictionMoveSpeed) * fx;
+    f32 localY = DotProduct(boat->m_matrix.up, boat->m_vecFrictionMoveSpeed) * fy;
+    f32 localZ = DotProduct(boat->m_matrix.at, boat->m_vecFrictionMoveSpeed) * fz;
+
+    CVectorPad newSpeed;
+    newSpeed.x = boat->m_matrix.right.x * localX + boat->m_matrix.up.x * localY +
+                 boat->m_matrix.at.x * localZ;
+    newSpeed.y = boat->m_matrix.right.y * localX + boat->m_matrix.up.y * localY +
+                 boat->m_matrix.at.y * localZ;
+    newSpeed.z = boat->m_matrix.right.z * localX + boat->m_matrix.up.z * localY +
+                 boat->m_matrix.at.z * localZ;
+    newSpeed.pad = 0.0f;
+
+    f32 forceScale = boat->m_fMass * boat->m_vecFrictionMoveSpeed.y * (fy - 1.0f);
+    CVectorPad force;
+    force.x = forceScale * boat->m_matrix.up.x;
+    force.y = forceScale * boat->m_matrix.up.y;
+    force.z = forceScale * boat->m_matrix.up.z;
+    force.pad = 0.0f;
+
+    CVectorPad point;
+    point.x = -boat->m_matrix.at.x;
+    point.y = -boat->m_matrix.at.y;
+    point.z = -boat->m_matrix.at.z;
+    point.pad = 0.0f;
+
+    FUN_00347e78(force.x, force.y, force.z, point.x, point.y, point.z, boat);
+
+    newSpeed.z *= fz;
+    FUN_003562c0(boat, &newSpeed);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3650);
+#endif
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3ac8);
+#ifdef NON_MATCHING
+// Logic-verified against SLUS_215.90
+void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
+    u32 task = 0;
+    CPed* targetPed = NULL;
+
+    if (boat->m_vehType != 2) {
+        if (D_0048F048 == 0) {
+            FUN_0046fe00();
+        }
+        u32 anim = FUN_00346898(boat, 0);
+        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
+                            (u32)boat->m_nUnk460, anim);
+        FUN_00219418(ped, task);
+        FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+        return;
+    }
+
+    if (boat->m_nEntityStatus != 4) {
+        if (ped->m_vehDoor == 0x14) {
+            CPed* driver = (CPed*)boat->m_pDriver;
+            if (driver->m_nPedState == 0x37 &&
+                (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
+                if (D_0048F048 == 0) {
+                    FUN_0046fe00();
+                }
+                task = FUN_00225148(6.0f, D_0048F048, (u32)ped->m_pRwObject,
+                                    (u32)boat->m_nUnk460, 0xC4);
+                FUN_00219418(ped, task);
+                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+                targetPed = (CPed*)boat->m_pDriver;
+            } else {
+                FUN_003021c0(ped);
+            }
+            goto tail;
+        }
+        if ((u32)(door - 2) < 2) {
+            CPed* driver = (CPed*)boat->m_pDriver;
+            if (driver == NULL) {
+                if (door == 2) {
+                    goto shared_anim_index1;
+                }
+                goto shared_anim_index0;
+            }
+            if (driver->m_nPedState == 0x37 &&
+                (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
+                if (door == 2) {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x76);
+                    FUN_00219418(ped, task);
+                } else {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x77);
+                    FUN_00219418(ped, task);
+                }
+                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
+                targetPed = (CPed*)boat->m_pDriver;
+                boat->m_nGettingInFlags = -1;
+            } else {
+                FUN_003021c0(ped);
+            }
+            goto tail;
+        }
+        {
+            if (FUN_003f3968(boat, 0) == NULL) {
+                if (door == 4) {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    u32 anim = FUN_00346898(boat, 1);
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
+                                        (u32)boat->m_nUnk460, anim);
+                    FUN_00219418(ped, task);
+                    goto passenger_null_attach;
+                } else {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    u32 anim = FUN_00346898(boat, 0);
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
+                                        (u32)boat->m_nUnk460, anim);
+                    FUN_00219418(ped, task);
+                }
+            passenger_null_attach:
+                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+            } else if (((CPed*)FUN_003f3968(boat, 0))->m_nPedState == 0x37 &&
+                       (((CPed*)FUN_003f3968(boat, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
+                if (door == 4) {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x76);
+                    FUN_00219418(ped, task);
+                } else {
+                    if (D_0048F048 == 0) {
+                        FUN_0046fe00();
+                    }
+                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x77);
+                    FUN_00219418(ped, task);
+                }
+                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
+                targetPed = (CPed*)FUN_003f3968(boat, 0);
+                boat->m_nGettingInFlags = -1;
+            } else {
+                FUN_003021c0(ped);
+            }
+            goto tail;
+        }
+    } else {
+        if (ped->m_vehDoor == 0x14) {
+            if (D_0048F048 == 0) {
+                FUN_0046fe00();
+            }
+            task = FUN_00225148(6.0f, D_0048F048, (u32)ped->m_pRwObject,
+                                (u32)boat->m_nUnk460, 0xC4);
+            goto assign_2fd838;
+        }
+        if (door == 2 || door == 4) {
+            goto shared_anim_index1;
+        }
+        goto shared_anim_index0;
+    }
+
+shared_anim_index1:
+    if (D_0048F048 == 0) {
+        FUN_0046fe00();
+    }
+    {
+        u32 anim = FUN_00346898(boat, 1);
+        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
+                            (u32)boat->m_nUnk460, anim);
+    }
+assign_2fd838:
+    FUN_00219418(ped, task);
+    goto attach_2fd838;
+
+shared_anim_index0:
+    if (D_0048F048 == 0) {
+        FUN_0046fe00();
+    }
+    {
+        u32 anim = FUN_00346898(boat, 0);
+        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
+                            (u32)boat->m_nUnk460, anim);
+    }
+    FUN_00219418(ped, task);
+
+attach_2fd838:
+    FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+
+tail:
+    if (targetPed != NULL) {
+        FUN_00300818(targetPed, boat, ped->m_vehDoor, 0);
+        if (FUN_0020c320(targetPed) != 0) {
+            FUN_00307550(targetPed, ped);
+        }
+        if (ped->m_nPedType == 6 && targetPed == (CPed*)FUN_0024a430() &&
+            boat->m_vehType == 6) {
+            ped->m_nUnk91C = 1;
+        }
+        if (targetPed == (CPed*)boat->m_pDriver && FUN_003f3968(boat, 0) != NULL) {
+            FUN_00300818(FUN_003f3968(boat, 0), boat, 0xB, 0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4548);
+#endif
 
 void FUN_001a4b20(void* boat) {
     u8* p = (u8*)boat;
