@@ -338,6 +338,8 @@ void FUN_00381af0(u8* cam, void** outEnt1, void** outEnt2, u32* outPos, u32* out
 void FUN_00381f08(u8* p);
 void FUN_00382018(f32* param_1);
 void FUN_003820c0(f32 param_1, f32* param_2);
+void FUN_003825a8(f32, f32, f32, f32, u8*, f32*, f32*);
+void FUN_00382e30(u8* param_1);
 void FUN_00382f08(u8* param_1);
 void FUN_00382f40(u8* param_1);
 s32 FUN_00383028(u8* cam);
@@ -2338,6 +2340,48 @@ struct CObbeCamNoise {
     f32 m_fJitterMagnitude;          // 0xAC
 };
 
+struct CObbeCamFixedData {
+    CVectorPad m_vecCandidatePosA;    // 0x00..0x0F
+    CVectorPad m_vecCandidatePosB;    // 0x10..0x1F
+    f32 m_fForwardOffset;             // 0x20
+    f32 m_fBackwardOffset;            // 0x24
+    f32 m_fHeightOffset;              // 0x28
+    f32 m_fLateralOffset;             // 0x2C
+    f32 m_fIntroFovFraction;          // 0x30
+    f32 m_fInitialFov;                // 0x34
+    f32 m_fCruiseFov;                 // 0x38
+    f32 m_fChaseSpeedScale;           // 0x3C
+    f32 m_fRollSpeed;                 // 0x40
+    f32 m_fNearClip;                  // 0x44
+    s32 m_bStopped;                   // 0x48
+    s32 m_nStopFramesRemaining;       // 0x4C
+    s32 m_nStopFrames;                // 0x50
+    u8 m_pad54[0x0C];                 // 0x54..0x5F
+    CVectorPad m_vecStoppedPos;       // 0x60..0x6F
+    s32 m_nCandidateAttempts;         // 0x70
+    s32 m_bRecoveryActive;            // 0x74
+    s32 m_nCollisionCounterMax;       // 0x78
+    s32 m_nCollisionCounter;          // 0x7C
+    f32 m_fMinTargetDist;             // 0x80
+    f32 m_fMaxTargetDist;             // 0x84
+    f32 m_fFovDistancePenalty;        // 0x88
+    f32 m_fMinCameraDistance;         // 0x8C
+    f32 m_fCandidateRadius;           // 0x90
+    f32 m_fFovRange;                  // 0x94
+    s32 m_bCollisionDetected;         // 0x98
+    s32 m_bSkipIntroFovBlend;         // 0x9C
+    f32 m_fFovBlendStart;             // 0xA0
+    s32 m_bFovBlendActive;            // 0xA4
+    s32 m_nFovBlendStartTime;         // 0xA8
+    s32 m_nFovBlendEndTime;           // 0xAC
+    f32 m_fFovBlendStartFraction;     // 0xB0
+    s32 m_nFovBlendDurationMs;        // 0xB4
+    u8 m_padB8[0x08];                 // 0xB8..0xBF
+};
+
+extern CObbeCamNoise g_ObbeCamNoise[] __asm__("D_006F5120");
+extern CObbeCamFixedData g_ObbeCamFixedData __asm__("D_006F5540");
+
 void UpdateRwCameraMatrices(CCamera* camera) __asm__("FUN_003814a0");
 f32 GetGroundHeightAtCameraPos(CCamera* camera, s32 mode) __asm__("FUN_00381818");
 void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
@@ -2349,6 +2393,12 @@ void GetObbeCamTargetData(CCam* cam, CEntity** outEntity1, CEntity** outEntity2,
 void StoreObbeCamState(CCam* cam) __asm__("FUN_00381db8");
 void InitObbeCamNoise(CObbeCamNoise* noise) __asm__("FUN_00381f08");
 void ResetObbeCamNoise(CObbeCamNoise* noise) __asm__("FUN_00382018");
+void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) __asm__("FUN_003820c0");
+void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 scale, CCam* cam,
+                    const CVectorPad* pos, const CVectorPad* target) __asm__("FUN_003825a8");
+void RandomizeObbeCamFixedParams(CObbeCamFixedData* data) __asm__("FUN_00382e30");
+void ResetObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f08");
+void InitObbeCamFixedData(CObbeCamFixedData* data) __asm__("FUN_00382f40");
 
 void UpdateRwCameraMatrices(CCamera* camera) {
     void* frame = FUN_0018f440(camera->m_pRwCamera);
@@ -2660,100 +2710,107 @@ INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382018);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003820c0(f32 t, f32* p) {
-    f32 base = p[40];
-    f32 diff = p[41] - base;
-    f32 ax = p[0] / p[4];
-    f32 ay = p[1] / p[5];
-    f32 az = p[2] / p[6];
+void AdvanceObbeCamNoise(f32 t, CObbeCamNoise* noise) {
+    f32 base = noise->m_fMinScale;
+    f32 diff = noise->m_fMaxScale - base;
+    f32 ax = noise->m_vecAngle.x / noise->m_vecMaxAngle.x;
+    f32 ay = noise->m_vecAngle.y / noise->m_vecMaxAngle.y;
+    f32 az = noise->m_vecAngle.z / noise->m_vecMaxAngle.z;
     f32 sx = base + (ax < 0.0f ? -ax : ax) * diff;
     f32 sy = base + (ay < 0.0f ? -ay : ay) * diff;
     f32 sz = base + (az < 0.0f ? -az : az) * diff;
-    if ((p[0] > 0.0f && p[12] > 0.0f) || (p[0] < 0.0f && p[12] < 0.0f)) {
-        sx *= p[16];
+    if ((noise->m_vecAngle.x > 0.0f && noise->m_vecAngularVelocity.x > 0.0f) ||
+        (noise->m_vecAngle.x < 0.0f && noise->m_vecAngularVelocity.x < 0.0f)) {
+        sx *= noise->m_vecVelocityScale.x;
     }
-    if ((p[1] > 0.0f && p[13] > 0.0f) || (p[1] < 0.0f && p[13] < 0.0f)) {
-        sy *= p[17];
+    if ((noise->m_vecAngle.y > 0.0f && noise->m_vecAngularVelocity.y > 0.0f) ||
+        (noise->m_vecAngle.y < 0.0f && noise->m_vecAngularVelocity.y < 0.0f)) {
+        sy *= noise->m_vecVelocityScale.y;
     }
-    if ((p[2] > 0.0f && p[14] > 0.0f) || (p[2] < 0.0f && p[14] < 0.0f)) {
-        sz *= p[18];
+    if ((noise->m_vecAngle.z > 0.0f && noise->m_vecAngularVelocity.z > 0.0f) ||
+        (noise->m_vecAngle.z < 0.0f && noise->m_vecAngularVelocity.z < 0.0f)) {
+        sz *= noise->m_vecVelocityScale.z;
     }
-    f32 dx = p[8] * FUN_004080b8() * sx;
-    f32 dy = p[9] * FUN_004080b8() * sy;
-    f32 dz = p[10] * FUN_004080b8() * sz;
-    if (p[0] > 0.0f) dx = -dx;
-    if (p[1] > 0.0f) dy = -dy;
-    if (p[2] > 0.0f) dz = -dz;
-    p[12] += dx;
-    p[13] += dy;
-    p[14] += dz;
+    f32 dx = noise->m_vecNoiseSpeed.x * FUN_004080b8() * sx;
+    f32 dy = noise->m_vecNoiseSpeed.y * FUN_004080b8() * sy;
+    f32 dz = noise->m_vecNoiseSpeed.z * FUN_004080b8() * sz;
+    if (noise->m_vecAngle.x > 0.0f) dx = -dx;
+    if (noise->m_vecAngle.y > 0.0f) dy = -dy;
+    if (noise->m_vecAngle.z > 0.0f) dz = -dz;
+    noise->m_vecAngularVelocity.x += dx;
+    noise->m_vecAngularVelocity.y += dy;
+    noise->m_vecAngularVelocity.z += dz;
     u32 rnd = FUN_00408058();
-    if (FUN_00443bc8(rnd, (s32)p[42] - 1) == 0) {
-        f32 mag = p[43];
-        p[12] += -mag + (mag * 2.0f) * FUN_004080b8();
-        p[13] += -mag + (mag * 2.0f) * FUN_004080b8();
-        p[14] += -mag + (mag * 2.0f) * FUN_004080b8();
+    if (FUN_00443bc8(rnd, noise->m_nJitterDivisor - 1) == 0) {
+        f32 mag = noise->m_fJitterMagnitude;
+        noise->m_vecAngularVelocity.x += -mag + (mag * 2.0f) * FUN_004080b8();
+        noise->m_vecAngularVelocity.y += -mag + (mag * 2.0f) * FUN_004080b8();
+        noise->m_vecAngularVelocity.z += -mag + (mag * 2.0f) * FUN_004080b8();
     }
-    p[0] += p[12];
-    p[1] += p[13];
-    p[2] += p[14];
-    if (p[0] > p[4]) p[0] = p[4];
-    else if (p[0] < -p[4]) p[0] = -p[4];
-    if (p[1] > p[5]) p[1] = p[5];
-    else if (p[1] < -p[5]) p[1] = -p[5];
-    if (p[2] > p[6]) p[2] = p[6];
-    else if (p[2] < -p[6]) p[2] = -p[6];
-    f32 sx0 = FUN_0044a0e0(p[0] * t);
-    f32 cx0 = FUN_0044a2d0(p[0] * t);
-    f32 sy0 = FUN_0044a0e0(p[1] * t);
-    f32 cy0 = FUN_0044a2d0(p[1] * t);
-    f32 sz0 = FUN_0044a0e0(p[2] * t);
-    f32 cz0 = FUN_0044a2d0(p[2] * t);
-    p[20] = sz0 * sy0 - cz0 * cx0 * cy0;
-    p[26] = cx0;
-    p[30] = sx0 * sy0;
-    p[22] = -sx0 * cy0;
-    p[25] = sz0 * sx0;
-    p[21] = cz0 * sy0 + sz0 * cx0 * cy0;
-    p[28] = sz0 * cy0 + cz0 * cx0 * sy0;
-    p[29] = cz0 * cy0 - sz0 * cx0 * sy0;
-    p[24] = -cz0 * sx0;
-    p[34] = 0.0f;
-    p[32] = 0.0f;
-    p[33] = 0.0f;
+    noise->m_vecAngle.x += noise->m_vecAngularVelocity.x;
+    noise->m_vecAngle.y += noise->m_vecAngularVelocity.y;
+    noise->m_vecAngle.z += noise->m_vecAngularVelocity.z;
+    if (noise->m_vecAngle.x > noise->m_vecMaxAngle.x) noise->m_vecAngle.x = noise->m_vecMaxAngle.x;
+    else if (noise->m_vecAngle.x < -noise->m_vecMaxAngle.x) noise->m_vecAngle.x = -noise->m_vecMaxAngle.x;
+    if (noise->m_vecAngle.y > noise->m_vecMaxAngle.y) noise->m_vecAngle.y = noise->m_vecMaxAngle.y;
+    else if (noise->m_vecAngle.y < -noise->m_vecMaxAngle.y) noise->m_vecAngle.y = -noise->m_vecMaxAngle.y;
+    if (noise->m_vecAngle.z > noise->m_vecMaxAngle.z) noise->m_vecAngle.z = noise->m_vecMaxAngle.z;
+    else if (noise->m_vecAngle.z < -noise->m_vecMaxAngle.z) noise->m_vecAngle.z = -noise->m_vecMaxAngle.z;
+
+    f32 sx0 = FUN_0044a0e0(noise->m_vecAngle.x * t);
+    f32 cx0 = FUN_0044a2d0(noise->m_vecAngle.x * t);
+    f32 sy0 = FUN_0044a0e0(noise->m_vecAngle.y * t);
+    f32 cy0 = FUN_0044a2d0(noise->m_vecAngle.y * t);
+    f32 sz0 = FUN_0044a0e0(noise->m_vecAngle.z * t);
+    f32 cz0 = FUN_0044a2d0(noise->m_vecAngle.z * t);
+    noise->m_matrix.right.x = sz0 * sy0 - cz0 * cx0 * cy0;
+    noise->m_matrix.up.z = cx0;
+    noise->m_matrix.at.z = sx0 * sy0;
+    noise->m_matrix.right.z = -sx0 * cy0;
+    noise->m_matrix.up.y = sz0 * sx0;
+    noise->m_matrix.right.y = cz0 * sy0 + sz0 * cx0 * cy0;
+    noise->m_matrix.at.x = sz0 * cy0 + cz0 * cx0 * sy0;
+    noise->m_matrix.at.y = cz0 * cy0 - sz0 * cx0 * sy0;
+    noise->m_matrix.up.x = -cz0 * sx0;
+    noise->m_matrix.pos.z = 0.0f;
+    noise->m_matrix.pos.x = 0.0f;
+    noise->m_matrix.pos.y = 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003820c0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003825a8(f32 roll, f32 fov, f32 nearClip, f32 p4, u8* cam, f32* pos, f32* target) {
-    f32 fx = target[0] - pos[0];
-    f32 fy = target[1] - pos[1];
-    f32 fz = target[2] - pos[2];
-    *(f32*)(cam + 0x10) = fx;
-    *(f32*)(cam + 0x14) = fy;
-    *(f32*)(cam + 0x18) = fz;
+void SetObbeCamView(f32 roll, f32 fov, f32 nearClip, f32 noiseScale, CCam* cam,
+                    const CVectorPad* pos, const CVectorPad* target) {
+    CObbeCamNoise* noise = &g_ObbeCamNoise[0];
+    f32 fx = target->x - pos->x;
+    f32 fy = target->y - pos->y;
+    f32 fz = target->z - pos->z;
+    cam->Front.x = fx;
+    cam->Front.y = fy;
+    cam->Front.z = fz;
     f32 len2 = fx * fx + fy * fy + fz * fz;
     if (len2 <= 0.0f) {
-        *(f32*)(cam + 0x10) = 1.0f;
+        cam->Front.x = 1.0f;
     } else {
         f32 inv = 1.0f / sqrtf_ps2(len2);
-        *(f32*)(cam + 0x10) = fx * inv;
-        *(f32*)(cam + 0x14) = fy * inv;
-        *(f32*)(cam + 0x18) = fz * inv;
+        cam->Front.x = fx * inv;
+        cam->Front.y = fy * inv;
+        cam->Front.z = fz * inv;
     }
-    *(f32*)(cam + 0x20) = pos[0];
-    *(f32*)(cam + 0x24) = pos[1];
-    *(f32*)(cam + 0x28) = pos[2];
-    *(f32*)(cam + 0x2C) = pos[3];
-    *(f32*)(cam + 0x60) = FUN_0044a2d0(roll);
-    *(f32*)(cam + 0x64) = 0.0f;
+    cam->Source.x = pos->x;
+    cam->Source.y = pos->y;
+    cam->Source.z = pos->z;
+    cam->Source.pad = pos->pad;
+    cam->Up.x = FUN_0044a2d0(roll);
+    cam->Up.y = 0.0f;
     f32 sRoll = FUN_0044a0e0(roll);
-    *(f32*)(cam + 0x68) = sRoll;
-    f32 rx = *(f32*)(cam + 0x14) * sRoll;
-    f32 ry = -*(f32*)(cam + 0x10) * *(f32*)(cam + 0x68) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    f32 rz = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x64) - *(f32*)(cam + 0x14) * *(f32*)(cam + 0x60);
+    cam->Up.z = sRoll;
+
+    f32 rx = cam->Front.y * sRoll;
+    f32 ry = -cam->Front.x * cam->Up.z + cam->Front.z * cam->Up.x;
+    f32 rz = cam->Front.x * cam->Up.y - cam->Front.y * cam->Up.x;
     len2 = rx * rx + ry * ry + rz * rz;
     if (len2 <= 0.0f) {
         rx = 1.0f;
@@ -2763,16 +2820,16 @@ void FUN_003825a8(f32 roll, f32 fov, f32 nearClip, f32 p4, u8* cam, f32* pos, f3
         ry *= inv;
         rz *= inv;
     }
-    *(f32*)(cam + 0x60) = ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14);
-    *(f32*)(cam + 0x68) = rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10);
-    *(f32*)(cam + 0x64) = -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10);
-    if (*(f32*)(cam + 0x10) == 0.0f && *(f32*)(cam + 0x14) == 0.0f) {
-        *(f32*)(cam + 0x14) = 0.0001f;
-        *(f32*)(cam + 0x10) = 0.0001f;
+    cam->Up.x = ry * cam->Front.z - rz * cam->Front.y;
+    cam->Up.z = rx * cam->Front.y - ry * cam->Front.x;
+    cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
+    if (cam->Front.x == 0.0f && cam->Front.y == 0.0f) {
+        cam->Front.y = 0.0001f;
+        cam->Front.x = 0.0001f;
     }
-    rx = *(f32*)(cam + 0x14) * *(f32*)(cam + 0x68) - *(f32*)(cam + 0x18) * *(f32*)(cam + 0x64);
-    ry = -*(f32*)(cam + 0x10) * *(f32*)(cam + 0x68) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    rz = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x64) - *(f32*)(cam + 0x14) * *(f32*)(cam + 0x60);
+    rx = cam->Front.y * cam->Up.z - cam->Front.z * cam->Up.y;
+    ry = -cam->Front.x * cam->Up.z + cam->Front.z * cam->Up.x;
+    rz = cam->Front.x * cam->Up.y - cam->Front.y * cam->Up.x;
     len2 = rx * rx + ry * ry + rz * rz;
     if (len2 <= 0.0f) {
         rx = 1.0f;
@@ -2782,44 +2839,47 @@ void FUN_003825a8(f32 roll, f32 fov, f32 nearClip, f32 p4, u8* cam, f32* pos, f3
         ry *= inv;
         rz *= inv;
     }
-    *(f32*)(cam + 0x60) = ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14);
-    *(f32*)(cam + 0x68) = rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10);
-    *(f32*)(cam + 0x64) = -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10);
-    *(f32*)(cam + 0x134) = fov;
+    cam->Up.x = ry * cam->Front.z - rz * cam->Front.y;
+    cam->Up.z = rx * cam->Front.y - ry * cam->Front.x;
+    cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
+
+    cam->FOV = fov;
     FUN_0018f3b0(nearClip, D_0051E490);
-    FUN_00381db8(cam);
+    StoreObbeCamState(cam);
     D_00488FD8 = D_004CD124;
-    FUN_003820c0(p4, (f32*)0x006F5120);
-    f32 r2 = *(f32*)((u8*)&D_006F44D0 + 0xC58) * p4;
-    fx = *(f32*)(cam + 0x10);
-    fy = *(f32*)(cam + 0x14);
-    fz = *(f32*)(cam + 0x18);
-    f32 ny = *(f32*)((u8*)&D_006F44D0 + 0xCB0) * fx + *(f32*)((u8*)&D_006F44D0 + 0xCB4) * fy + *(f32*)((u8*)&D_006F44D0 + 0xCB8) * fz;
-    f32 nz = *(f32*)((u8*)&D_006F44D0 + 0xCC0) * fx + *(f32*)((u8*)&D_006F44D0 + 0xCC4) * fy + *(f32*)((u8*)&D_006F44D0 + 0xCC8) * fz;
-    f32 nx = *(f32*)((u8*)&D_006F44D0 + 0xCA0) * fx + *(f32*)((u8*)&D_006F44D0 + 0xCA4) * fy + *(f32*)((u8*)&D_006F44D0 + 0xCA8) * fz;
-    *(f32*)(cam + 0x10) = nx;
-    *(f32*)(cam + 0x14) = ny;
-    *(f32*)(cam + 0x18) = nz;
+    AdvanceObbeCamNoise(noiseScale, noise);
+    f32 r2 = noise->m_vecAngle.z * noiseScale;
+
+    fx = cam->Front.x;
+    fy = cam->Front.y;
+    fz = cam->Front.z;
+    f32 ny = noise->m_matrix.up.x * fx + noise->m_matrix.up.y * fy + noise->m_matrix.up.z * fz;
+    f32 nz = noise->m_matrix.at.x * fx + noise->m_matrix.at.y * fy + noise->m_matrix.at.z * fz;
+    f32 nx = noise->m_matrix.right.x * fx + noise->m_matrix.right.y * fy + noise->m_matrix.right.z * fz;
+    cam->Front.x = nx;
+    cam->Front.y = ny;
+    cam->Front.z = nz;
     len2 = nx * nx + ny * ny + nz * nz;
     if (len2 <= 0.0f) {
-        *(f32*)(cam + 0x10) = 1.0f;
+        cam->Front.x = 1.0f;
     } else {
         f32 inv = 1.0f / sqrtf_ps2(len2);
-        *(f32*)(cam + 0x10) = nx * inv;
-        *(f32*)(cam + 0x14) = ny * inv;
-        *(f32*)(cam + 0x18) = nz * inv;
+        cam->Front.x = nx * inv;
+        cam->Front.y = ny * inv;
+        cam->Front.z = nz * inv;
     }
-    *(f32*)(cam + 0x20) = pos[0];
-    *(f32*)(cam + 0x24) = pos[1];
-    *(f32*)(cam + 0x28) = pos[2];
-    *(f32*)(cam + 0x2C) = pos[3];
-    *(f32*)(cam + 0x60) = FUN_0044a2d0(r2);
+    cam->Source.x = pos->x;
+    cam->Source.y = pos->y;
+    cam->Source.z = pos->z;
+    cam->Source.pad = pos->pad;
+    cam->Up.x = FUN_0044a2d0(r2);
     sRoll = FUN_0044a0e0(r2);
-    *(f32*)(cam + 0x68) = sRoll;
-    *(f32*)(cam + 0x64) = 0.0f;
-    rx = *(f32*)(cam + 0x14) * sRoll;
-    ry = -*(f32*)(cam + 0x10) * sRoll + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    rz = -(*(f32*)(cam + 0x14) * *(f32*)(cam + 0x60));
+    cam->Up.z = sRoll;
+    cam->Up.y = 0.0f;
+
+    rx = cam->Front.y * sRoll;
+    ry = -cam->Front.x * sRoll + cam->Front.z * cam->Up.x;
+    rz = -(cam->Front.y * cam->Up.x);
     len2 = rx * rx + ry * ry + rz * rz;
     if (len2 <= 0.0f) {
         rx = 1.0f;
@@ -2829,16 +2889,16 @@ void FUN_003825a8(f32 roll, f32 fov, f32 nearClip, f32 p4, u8* cam, f32* pos, f3
         ry *= inv;
         rz *= inv;
     }
-    *(f32*)(cam + 0x60) = ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14);
-    *(f32*)(cam + 0x68) = rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10);
-    *(f32*)(cam + 0x64) = -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10);
-    if (*(f32*)(cam + 0x10) == 0.0f && *(f32*)(cam + 0x14) == 0.0f) {
-        *(f32*)(cam + 0x14) = 0.0001f;
-        *(f32*)(cam + 0x10) = 0.0001f;
+    cam->Up.x = ry * cam->Front.z - rz * cam->Front.y;
+    cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
+    cam->Up.z = rx * cam->Front.y - ry * cam->Front.x;
+    if (cam->Front.x == 0.0f && cam->Front.y == 0.0f) {
+        cam->Front.y = 0.0001f;
+        cam->Front.x = 0.0001f;
     }
-    rx = *(f32*)(cam + 0x14) * *(f32*)(cam + 0x68) - *(f32*)(cam + 0x18) * *(f32*)(cam + 0x64);
-    ry = -*(f32*)(cam + 0x10) * *(f32*)(cam + 0x68) + *(f32*)(cam + 0x18) * *(f32*)(cam + 0x60);
-    rz = *(f32*)(cam + 0x10) * *(f32*)(cam + 0x64) - *(f32*)(cam + 0x14) * *(f32*)(cam + 0x60);
+    rx = cam->Front.y * cam->Up.z - cam->Front.z * cam->Up.y;
+    ry = -cam->Front.x * cam->Up.z + cam->Front.z * cam->Up.x;
+    rz = cam->Front.x * cam->Up.y - cam->Front.y * cam->Up.x;
     len2 = rx * rx + ry * ry + rz * rz;
     if (len2 <= 0.0f) {
         rx = 1.0f;
@@ -2848,64 +2908,64 @@ void FUN_003825a8(f32 roll, f32 fov, f32 nearClip, f32 p4, u8* cam, f32* pos, f3
         ry *= inv;
         rz *= inv;
     }
-    *(f32*)(cam + 0x60) = ry * *(f32*)(cam + 0x18) - rz * *(f32*)(cam + 0x14);
-    *(f32*)(cam + 0x64) = -rx * *(f32*)(cam + 0x18) + rz * *(f32*)(cam + 0x10);
-    *(f32*)(cam + 0x68) = rx * *(f32*)(cam + 0x14) - ry * *(f32*)(cam + 0x10);
+    cam->Up.x = ry * cam->Front.z - rz * cam->Front.y;
+    cam->Up.y = -rx * cam->Front.z + rz * cam->Front.x;
+    cam->Up.z = rx * cam->Front.y - ry * cam->Front.x;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_003825a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00382e30(u8* p) {
-    *(f32*)(p + 0x20) *= FUN_004080b8() * 1.4f + 0.1f;
-    *(f32*)(p + 0x24) *= FUN_004080b8() * 0.5f + 0.5f;
-    *(f32*)(p + 0x28) *= FUN_004080b8() * 0.5f + 0.5f;
-    *(f32*)(p + 0x2C) *= FUN_004080b8() * 0.5f + 0.5f;
-    *(f32*)(p + 0x30) *= FUN_004080b8() * 1.5f + 0.5f;
+void RandomizeObbeCamFixedParams(CObbeCamFixedData* data) {
+    data->m_fForwardOffset *= FUN_004080b8() * 1.4f + 0.1f;
+    data->m_fBackwardOffset *= FUN_004080b8() * 0.5f + 0.5f;
+    data->m_fHeightOffset *= FUN_004080b8() * 0.5f + 0.5f;
+    data->m_fLateralOffset *= FUN_004080b8() * 0.5f + 0.5f;
+    data->m_fIntroFovFraction *= FUN_004080b8() * 1.5f + 0.5f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382e30);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00382f08(u8* p) {
-    *(u32*)(p + 0x7C) = *(u32*)(p + 0x78);
-    *(u32*)(p + 0x4C) = *(u32*)(p + 0x50);
-    *(f32*)(p + 0x94) = *(f32*)(p + 0x34) - *(f32*)(p + 0x38);
-    *(u32*)(p + 0xA4) = 0;
-    *(u32*)(p + 0x48) = 0;
-    *(u32*)(p + 0x74) = 0;
-    *(u32*)(p + 0x98) = 0;
-    *(u32*)(p + 0x9C) = 0;
+void ResetObbeCamFixedData(CObbeCamFixedData* data) {
+    data->m_nCollisionCounter = data->m_nCollisionCounterMax;
+    data->m_nStopFramesRemaining = data->m_nStopFrames;
+    data->m_fFovRange = data->m_fInitialFov - data->m_fCruiseFov;
+    data->m_bFovBlendActive = 0;
+    data->m_bStopped = 0;
+    data->m_bRecoveryActive = 0;
+    data->m_bCollisionDetected = 0;
+    data->m_bSkipIntroFovBlend = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382f08);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00382f40(u8* p) {
-    *(f32*)(p + 0x24) = 30.0f;
-    *(f32*)(p + 0x28) = 55.0f;
-    *(f32*)(p + 0x2C) = 50.0f;
-    *(f32*)(p + 0x30) = 0.05f;
-    *(f32*)(p + 0x34) = 70.0f;
-    *(f32*)(p + 0x38) = 22.0f;
-    *(f32*)(p + 0x3C) = 1.0f;
-    *(s32*)(p + 0x50) = 30;
-    *(s32*)(p + 0x70) = 8;
-    *(s32*)(p + 0x78) = 10;
-    *(f32*)(p + 0x80) = 60.0f;
-    *(f32*)(p + 0x84) = 110.0f;
-    *(f32*)(p + 0x88) = 10.0f;
-    *(f32*)(p + 0x8C) = 5.0f;
-    *(f32*)(p + 0x90) = 12.0f;
-    *(f32*)(p + 0xB0) = 0.75f;
-    *(s32*)(p + 0xB4) = 4000;
-    *(f32*)(p + 0x20) = 50.0f;
-    *(f32*)(p + 0x40) = 0.0f;
-    *(f32*)(p + 0x44) = 10.0f;
-    FUN_00382f08(p);
+void InitObbeCamFixedData(CObbeCamFixedData* data) {
+    data->m_fBackwardOffset = 30.0f;
+    data->m_fHeightOffset = 55.0f;
+    data->m_fLateralOffset = 50.0f;
+    data->m_fIntroFovFraction = 0.05f;
+    data->m_fInitialFov = 70.0f;
+    data->m_fCruiseFov = 22.0f;
+    data->m_fChaseSpeedScale = 1.0f;
+    data->m_nStopFrames = 30;
+    data->m_nCandidateAttempts = 8;
+    data->m_nCollisionCounterMax = 10;
+    data->m_fMinTargetDist = 60.0f;
+    data->m_fMaxTargetDist = 110.0f;
+    data->m_fFovDistancePenalty = 10.0f;
+    data->m_fMinCameraDistance = 5.0f;
+    data->m_fCandidateRadius = 12.0f;
+    data->m_fFovBlendStartFraction = 0.75f;
+    data->m_nFovBlendDurationMs = 4000;
+    data->m_fForwardOffset = 50.0f;
+    data->m_fRollSpeed = 0.0f;
+    data->m_fNearClip = 10.0f;
+    ResetObbeCamFixedData(data);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/camera2", FUN_00382f40);
