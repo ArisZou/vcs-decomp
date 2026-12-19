@@ -43,7 +43,11 @@ public:
     /* 0x1C */ s32 m_desiredNumVehiclesLoaded;
     /* 0x20 */ s32 m_vehiclesLoaded[20];
     /* 0x70 */ s32 m_lastVehicleIndex;
-    /* 0x74 */ u8 m_pad74[0x50];
+    /* 0x74 */ s32 m_numPedsLoaded;
+    /* 0x78 */ s32 m_currentPedGrp;
+    /* 0x7C */ s32 m_bIsPedFromPedGroupLoaded[16];
+    /* 0xBC */ u32 m_loadedGangs;
+    /* 0xC0 */ u32 m_loadedGangCars;
     /* 0xC4 */ s32 m_imageId;
     /* 0xC8 */ CStreamingInfo* m_aInfoForModel;
     /* 0xCC */

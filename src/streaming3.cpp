@@ -1,12 +1,15 @@
 #include "CStreaming.h"
 #include "CPool.h"
 #include "CVector.h"
+#include "CTheZones.h"
+#include "CGangs.h"
+#include "CModelInfo.h"
 
 extern "C" {
     extern s32 D_004CD10C;
     extern u8** D_00486518;
-    extern s32* D_00488C60;
-    extern s32* D_00488014;
+    extern CTheZones* D_00488C60;
+    extern s32 (*D_00488014)[16];
     extern s32 D_0048A01C;
     extern CStreaming* D_00489FF8;
     extern CPool* D_00487A94;
@@ -14,7 +17,7 @@ extern "C" {
     extern CPool* D_00487A98;
     extern void* D_0048F048;
     extern u8 D_0051F420[];
-    extern s32 D_006F3CA8[];
+    extern CGangInfo D_006F3CA8[];
     extern f32 D_006F44D0[];
 
     extern char D_004BDAB0[];
@@ -64,7 +67,7 @@ extern "C" {
     void FUN_002b33a0(void* veh);
     u32 FUN_002bbb00(void* heap);
     void FUN_002e5790(u32 size, s32 flag);
-    void FUN_00368260(s32* islandPtr, void* pos, void* outZone);
+    void FUN_00368260(CTheZones* zones, const CVector* pos, CZoneInfo* outZone);
     s32 FUN_003a5e00(s32 txdIndex);
     s32 FUN_003c42c0(void* entity);
     s32 FUN_003c4318(void* entity);
@@ -76,10 +79,10 @@ extern "C" {
     u8** FUN_00472698(s32 x, s32 y);
     void FUN_0047ebf8(void* list);
 
-    void FUN_003c95d0(CStreaming* self, void* pos);
-    void FUN_003c9b08(CStreaming* self);
-    s32 FUN_003c9c90(CStreaming* self);
-    s32 FUN_003c9de8(CStreaming* self, u32 flags);
+    void StreamZoneModels(CStreaming* self, const CVector* pos) __asm__("FUN_003c95d0");
+    void RemoveCurrentZonesModels(CStreaming* self) __asm__("FUN_003c9b08");
+    s32 RemoveLoadedZoneModel(CStreaming* self) __asm__("FUN_003c9c90");
+    s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) __asm__("FUN_003c9de8");
     s32 FUN_003c9f10(CStreaming* self, u32 flags);
     void FUN_003ca188(CStreaming* self, u32 size);
     s32 FUN_003caec8(CStreaming* self, void** list, u32 size);
@@ -113,88 +116,69 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c95d0(CStreaming* self, void* pos) {
-    u8 zone[28];
-    s16 dayPeds[10];
-    s16 nightPeds[10];
-    u16 zoneGroup;
-    u8 zoneBuf[88];
-    s32 i;
-    s32 model;
-    s32 idx;
-    s32* loadedPtr;
-    s32* grpTable;
-    u32 dayMask;
-    u32 nightMask;
-    u32 combinedMask;
-    s32* gangInfo;
+void StreamZoneModels(CStreaming* self, const CVector* pos) {
+    CZoneInfo zone;
 
-    (void)zone;
-    (void)dayPeds;
-    (void)nightPeds;
-    (void)zoneGroup;
-
-    FUN_00368260(D_00488C60, pos, zoneBuf);
-    u16 newGroup = *(u16*)(zoneBuf + 0x46);
-    s32* loadedGroup = (s32*)((u8*)self + 0x78);
-    if ((u32)newGroup != (u32)*loadedGroup) {
-        if (*loadedGroup != -1) {
-            loadedPtr = (s32*)((u8*)self + 0x7C);
-            for (i = 0; i < 16; i++) {
-                *loadedPtr = 0;
-                model = D_00488014[*loadedGroup * 16 + i];
+    FUN_00368260(D_00488C60, pos, &zone);
+    u16 newGroup = zone.pedGroup;
+    if ((u32)newGroup != (u32)self->m_currentPedGrp) {
+        if (self->m_currentPedGrp != -1) {
+            for (s32 i = 0; i < 16; i++) {
+                self->m_bIsPedFromPedGroupLoaded[i] = 0;
+                s32 model = D_00488014[self->m_currentPedGrp][i];
                 if (model != -1) {
                     FUN_003c6780(self, model);
                     FUN_003c6890(self, model);
                 }
-                loadedPtr++;
             }
         }
-        *loadedGroup = (u32)newGroup;
-        for (i = 1; i <= 8; i++) {
+        self->m_currentPedGrp = newGroup;
+        for (s32 i = 1; i <= 8; i++) {
+            s32 idx;
             do {
                 idx = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-            } while (((s32*)((u8*)self + 0x7C))[idx] != 0);
-            ((s32*)((u8*)self + 0x7C))[idx] = 1;
-            model = D_00488014[*loadedGroup * 16 + idx];
+            } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
+            self->m_bIsPedFromPedGroupLoaded[idx] = 1;
+            s32 model = D_00488014[self->m_currentPedGrp][idx];
             if (model != -1) {
                 FUN_003c7ed8(self, model, 4, D_004BDAB0);
             }
         }
         D_0048A01C = 300;
-        *(s32*)((u8*)self + 0x74) = 8;
+        self->m_numPedsLoaded = 8;
     }
 
     if (D_0048A01C < 0) {
-        s32* pedLoaded = (s32*)((u8*)self + 0x7C);
         s32 oldModel = -1;
+        s32 i;
         for (i = 0; i < 16; i++) {
-            if (pedLoaded[i] != 0) {
-                oldModel = D_00488014[*loadedGroup * 16 + i];
+            if (self->m_bIsPedFromPedGroupLoaded[i] != 0) {
+                oldModel = D_00488014[self->m_currentPedGrp][i];
                 if (oldModel != -1) {
-                    u8* mi = GetModelInfo(oldModel);
-                    if (*(s16*)(mi + 0x1C) == 0) {
+                    CBaseModelInfo* mi = CModelInfo::GetModelInfo(oldModel);
+                    if (mi->m_refCount == 0) {
                         break;
                     }
                 }
             }
         }
-        if (i != 16 || *(s32*)((u8*)self + 0x74) < 8) {
+        if (i != 16 || self->m_numPedsLoaded < 8) {
+            s32 idx;
             do {
                 idx = (s32)((FUN_00443bc8(FUN_00408058(), 16) << 1) >> 32);
-            } while (pedLoaded[idx] != 0);
-            if (*(s32*)((u8*)self + 0x74) == 8) {
-                pedLoaded[i] = 0;
+            } while (self->m_bIsPedFromPedGroupLoaded[idx] != 0);
+            if (self->m_numPedsLoaded == 8) {
+                self->m_bIsPedFromPedGroupLoaded[i] = 0;
             }
-            pedLoaded[idx] = 1;
-            s32 newModel = D_00488014[*loadedGroup * 16 + idx];
+            self->m_bIsPedFromPedGroupLoaded[idx] = 1;
+            s32 newModel = D_00488014[self->m_currentPedGrp][idx];
             if (newModel != oldModel) {
                 FUN_003c7ed8(self, newModel, 4, D_004BDAC0);
-                if (*(s32*)((u8*)self + 0x74) == 8) {
+                if (self->m_numPedsLoaded == 8) {
                     FUN_003c6780(self, oldModel);
                     FUN_003c6890(self, oldModel);
                 } else {
-                    *(s32*)((u8*)self + 0x74) += 1;
+                    self->m_numPedsLoaded += 1;
                 }
                 D_0048A01C = 300;
             }
@@ -210,51 +194,49 @@ void FUN_003c95d0(CStreaming* self, void* pos) {
         FUN_003c7ed8(self, 0x23, 1, D_004BDAD8);
     }
 
-    s16* dayArr = (s16*)(zoneBuf + 0x1C);
-    s16* nightArr = (s16*)(zoneBuf + 0x32);
-    dayMask = (dayArr[0] != dayArr[9]) ? 1U : 0U;
-    for (i = 1; i < 9; i++) {
-        if (dayArr[i] != dayArr[i - 1]) {
+    u32 dayMask = (zone.copThreshold[0] != zone.gangPedDensity) ? 1U : 0U;
+    for (s32 i = 1; i < 9; i++) {
+        if (zone.copThreshold[i] != zone.copThreshold[i - 1]) {
             dayMask |= (1U << (i & 0x1F));
         }
     }
-    nightMask = (nightArr[0] != nightArr[9]) ? 1U : 0U;
-    for (i = 1; i < 9; i++) {
-        if (nightArr[i] != nightArr[i - 1]) {
+    u32 nightMask = (zone.pedThreshold[0] != zone.copPedDensity) ? 1U : 0U;
+    for (s32 i = 1; i < 9; i++) {
+        if (zone.pedThreshold[i] != zone.pedThreshold[i - 1]) {
             nightMask |= (1U << (i & 0x1F));
         }
     }
 
-    combinedMask = dayMask | nightMask;
-    if (combinedMask != *(u32*)((u8*)self + 0xBC) || dayMask != *(u32*)((u8*)self + 0xC0)) {
-        gangInfo = D_006F3CA8;
-        for (i = 0; i < 9; i++, gangInfo += 7) {
+    u32 combinedMask = dayMask | nightMask;
+    if (combinedMask != self->m_loadedGangs || dayMask != self->m_loadedGangCars) {
+        for (s32 i = 0; i < 9; i++) {
+            CGangInfo* gang = &D_006F3CA8[i];
             u32 bit = 1U << (i & 0x1F);
             if ((combinedMask & bit) == 0) {
-                if ((*(u32*)((u8*)self + 0xBC) & bit) != 0) {
-                    FUN_003c6780(self, gangInfo[1]);
-                    FUN_003c6780(self, gangInfo[2]);
-                    FUN_003c6890(self, gangInfo[1]);
-                    FUN_003c6890(self, gangInfo[2]);
-                    *(u32*)((u8*)self + 0xBC) &= ~bit;
+                if ((self->m_loadedGangs & bit) != 0) {
+                    FUN_003c6780(self, gang->m_nPedModel1MI);
+                    FUN_003c6780(self, gang->m_nPedModel2MI);
+                    FUN_003c6890(self, gang->m_nPedModel1MI);
+                    FUN_003c6890(self, gang->m_nPedModel2MI);
+                    self->m_loadedGangs &= ~bit;
                 }
-            } else if ((*(u32*)((u8*)self + 0xBC) & bit) == 0) {
-                FUN_003c7ed8(self, gangInfo[1], 4, D_004BDAE8);
-                FUN_003c7ed8(self, gangInfo[2], 4, D_004BDAE8);
-                *(u32*)((u8*)self + 0xBC) |= bit;
+            } else if ((self->m_loadedGangs & bit) == 0) {
+                FUN_003c7ed8(self, gang->m_nPedModel1MI, 4, D_004BDAE8);
+                FUN_003c7ed8(self, gang->m_nPedModel2MI, 4, D_004BDAE8);
+                self->m_loadedGangs |= bit;
             }
-            if (gangInfo[0] != -1) {
+            if (gang->m_nVehicleMI != -1) {
                 if ((dayMask & bit) == 0) {
-                    if ((*(u32*)((u8*)self + 0xC0) & bit) != 0) {
-                        FUN_003c6780(self, gangInfo[0]);
-                        FUN_003c6890(self, gangInfo[0]);
+                    if ((self->m_loadedGangCars & bit) != 0) {
+                        FUN_003c6780(self, gang->m_nVehicleMI);
+                        FUN_003c6890(self, gang->m_nVehicleMI);
                     }
-                } else if ((*(u32*)((u8*)self + 0xC0) & bit) == 0) {
-                    FUN_003c7ed8(self, gangInfo[0], 4, D_004BDAF0);
+                } else if ((self->m_loadedGangCars & bit) == 0) {
+                    FUN_003c7ed8(self, gang->m_nVehicleMI, 4, D_004BDAF0);
                 }
             }
         }
-        *(u32*)((u8*)self + 0xC0) = dayMask;
+        self->m_loadedGangCars = dayMask;
     }
 }
 #else
@@ -263,13 +245,11 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c95d0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003c9b08(CStreaming* self) {
-    s32 i;
-    if (*(s32*)((u8*)self + 0x78) != -1) {
-        s32* pedLoaded = (s32*)((u8*)self + 0x7C);
-        for (i = 0; i < 16; i++) {
-            pedLoaded[i] = 0;
-            s32 model = D_00488014[*(s32*)((u8*)self + 0x78) * 16 + i];
+void RemoveCurrentZonesModels(CStreaming* self) {
+    if (self->m_currentPedGrp != -1) {
+        for (s32 i = 0; i < 16; i++) {
+            self->m_bIsPedFromPedGroupLoaded[i] = 0;
+            s32 model = D_00488014[self->m_currentPedGrp][i];
             if (model != -1) {
                 FUN_003c6780(self, model);
                 FUN_003c6890(self, model);
@@ -278,24 +258,24 @@ void FUN_003c9b08(CStreaming* self) {
     }
     FUN_003c7ed8(self, 0xE, 1, D_004BDAC8);
     FUN_003c7ed8(self, 0x23, 1, D_004BDAD8);
-    s32* gangInfo = D_006F3CA8;
-    for (i = 0; i < 9; i++, gangInfo += 7) {
-        if (gangInfo[1] != -1) {
-            FUN_003c6780(self, gangInfo[1]);
-            FUN_003c6890(self, gangInfo[1]);
+    for (s32 i = 0; i < 9; i++) {
+        CGangInfo* gang = &D_006F3CA8[i];
+        if (gang->m_nPedModel1MI != -1) {
+            FUN_003c6780(self, gang->m_nPedModel1MI);
+            FUN_003c6890(self, gang->m_nPedModel1MI);
         }
-        if (gangInfo[2] != -1) {
-            FUN_003c6780(self, gangInfo[2]);
-            FUN_003c6890(self, gangInfo[2]);
+        if (gang->m_nPedModel2MI != -1) {
+            FUN_003c6780(self, gang->m_nPedModel2MI);
+            FUN_003c6890(self, gang->m_nPedModel2MI);
         }
-        if (gangInfo[0] != -1) {
-            FUN_003c6780(self, gangInfo[0]);
-            FUN_003c6890(self, gangInfo[0]);
+        if (gang->m_nVehicleMI != -1) {
+            FUN_003c6780(self, gang->m_nVehicleMI);
+            FUN_003c6890(self, gang->m_nVehicleMI);
         }
     }
-    *(s32*)((u8*)self + 0xC0) = 0;
-    *(s32*)((u8*)self + 0x78) = -1;
-    *(s32*)((u8*)self + 0xBC) = 0;
+    self->m_loadedGangCars = 0;
+    self->m_currentPedGrp = -1;
+    self->m_loadedGangs = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9b08);
@@ -303,21 +283,21 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9b08);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003c9c90(CStreaming* self) {
-    s32 i;
-    s32 loadedGroup = *(s32*)((u8*)self + 0x78);
+s32 RemoveLoadedZoneModel(CStreaming* self) {
+    s32 loadedGroup = self->m_currentPedGrp;
     if (loadedGroup != -1) {
-        s32* pedLoaded = (s32*)((u8*)self + 0x7C);
-        for (i = 0; i < 16; i++) {
-            s32 model = D_00488014[loadedGroup * 16 + i];
-            if (model != -1 && pedLoaded[i] != 0 && FUN_003c6738(self, model) != 0) {
+        for (s32 i = 0; i < 16; i++) {
+            s32 model = D_00488014[loadedGroup][i];
+            if (model != -1 &&
+                self->m_bIsPedFromPedGroupLoaded[i] != 0 &&
+                FUN_003c6738(self, model) != 0) {
                 CStreamingInfo* info = FUN_003c66b0(self, model);
                 if ((info->m_flags & 0x83) == 0) {
-                    u8* mi = GetModelInfo(model);
-                    if (*(s16*)(mi + 0x1C) == 0) {
+                    CBaseModelInfo* mi = CModelInfo::GetModelInfo(model);
+                    if (mi->m_refCount == 0) {
                         FUN_003c8618(self, model);
-                        pedLoaded[i] = 0;
-                        *(s32*)((u8*)self + 0x74) -= 1;
+                        self->m_bIsPedFromPedGroupLoaded[i] = 0;
+                        self->m_numPedsLoaded -= 1;
                         return 1;
                     }
                 }
@@ -332,41 +312,39 @@ INCLUDE_ASM("asm/nonmatchings/streaming3", FUN_003c9c90);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003c9de8(CStreaming* self, u32 flags) {
-    if (*(s32*)((u8*)self + 0xF4) == 0) {
+s32 RemoveUnusedRequestedModels(CStreaming* self, u32 flags) {
+    if (self->m_bLoadingRequestedModels == 0) {
         CStreamingRequest* req = self->m_requestList.m_next;
         while (req != &self->m_requestList) {
             s32 model = req->m_modelIndex;
             if (model < 0) {
                 req = req->m_next;
-            } else {
-                CStreamingInfo* info = FUN_003c66b0(self, model);
-                if ((info->m_flags & flags) == 0) {
-                    if (model < self->m_txdOffset) {
-                        goto remove;
-                    }
-                    if (model < self->m_colOffset) {
-                        s32 txd = FUN_003c6710(self, model);
-                        if (FUN_003c8b48(self, txd) == 0) {
-                            goto remove;
-                        }
-                        req = req->m_next;
-                    } else if (model < self->m_animOffset) {
-                    remove:
-                        FUN_003c8618(self, model);
-                        FUN_003c7048(self, 0, 0);
-                        return 1;
-                    } else {
-                        s32 anim = FUN_003c6720(self, model);
-                        if (FUN_003c8bc8(self, anim) == 0) {
-                            goto remove;
-                        }
-                        req = req->m_next;
-                    }
-                } else {
-                    req = req->m_next;
-                }
+                continue;
             }
+            CStreamingInfo* info = FUN_003c66b0(self, model);
+            if ((info->m_flags & flags) != 0) {
+                req = req->m_next;
+                continue;
+            }
+            bool shouldRemove;
+            if (model < self->m_txdOffset) {
+                shouldRemove = true;
+            } else if (model < self->m_colOffset) {
+                s32 txd = FUN_003c6710(self, model);
+                shouldRemove = (FUN_003c8b48(self, txd) == 0);
+            } else if (model < self->m_animOffset) {
+                shouldRemove = true;
+            } else {
+                s32 anim = FUN_003c6720(self, model);
+                shouldRemove = (FUN_003c8bc8(self, anim) == 0);
+            }
+            if (!shouldRemove) {
+                req = req->m_next;
+                continue;
+            }
+            FUN_003c8618(self, model);
+            FUN_003c7048(self, 0, 0);
+            return 1;
         }
     }
     return 0;
@@ -413,7 +391,7 @@ s32 FUN_003c9f10(CStreaming* self, u32 flags) {
     if (self->m_numVehiclesLoaded > 4 && FUN_003c8f60(self) != 0) {
         return 1;
     }
-    if (FUN_003c9de8(self, flags) != 0) {
+    if (RemoveUnusedRequestedModels(self, flags) != 0) {
         return 1;
     }
 
@@ -485,7 +463,7 @@ void FUN_003ca188(CStreaming* self, u32 size) {
                 if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
             }
         }
-        while (FUN_003c9c90(self) != 0) {
+        while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
             if (size <= FUN_002bbb00(D_0051F420)) return;
         }
@@ -549,7 +527,7 @@ void FUN_003ca188(CStreaming* self, u32 size) {
                 if (FUN_003caec8(self, (void**)((u8*)sec + 0x0C), size) != 0) return;
             }
         }
-        while (FUN_003c9c90(self) != 0) {
+        while (RemoveLoadedZoneModel(self) != 0) {
             FUN_002e5790(size, 0);
             if (size <= FUN_002bbb00(D_0051F420)) return;
         }
@@ -646,7 +624,7 @@ void FUN_003ca188(CStreaming* self, u32 size) {
                 }
             }
             models[bestIdx] = -1;
-            if (FUN_003c9c90(self) != 0 || FUN_003c9f10(self, 0x83) != 0) {
+            if (RemoveLoadedZoneModel(self) != 0 || FUN_003c9f10(self, 0x83) != 0) {
                 FUN_002e5790(size, 1);
             }
         }
@@ -1109,11 +1087,11 @@ void FUN_003cc058(f32* pos) {
 }
 
 void FUN_003cc080(void) {
-    FUN_003c9b08(D_00489FF8);
+    RemoveCurrentZonesModels(D_00489FF8);
 }
 
 void FUN_003cc0a8(void* pos) {
-    FUN_003c95d0(D_00489FF8, pos);
+    StreamZoneModels(D_00489FF8, static_cast<CVector*>(pos));
 }
 
 void FUN_003cc0d0(void) {
