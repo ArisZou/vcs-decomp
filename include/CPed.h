@@ -166,7 +166,9 @@ struct CPedNearObjectState {
     f32 m_fPosZ;                 // 0x48
     u8 m_pad4C[0xB4 - 0x4C];     // 0x4C..0xB3
     u8 m_nType;                  // 0xB4
-    u8 m_padB5[3];               // 0xB5..0xB7
+    u8 m_nPadB5;                 // 0xB5
+    u8 m_nPedType;               // 0xB6
+    u8 m_nPadB7;                 // 0xB7
     void* m_pUnkB8;              // 0xB8..0xBB
 };
 
@@ -270,14 +272,18 @@ public:
             u64 m_nPedFlags0Pad13_28 : 16;
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bDrawLast : 1;          // 0x1C8 bit 30
-            u64 m_nPedFlags0Pad31_41 : 11;
+            u64 m_nPedFlags0Pad31_40 : 10;
+            u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
-            u64 m_nPedFlags0Pad43_44 : 2;
+            u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
+            u64 m_nPedFlags0Pad44 : 1;
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
             u64 m_nPedFlags0Pad46_48 : 3;
             u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
-            u64 m_nPedFlags0Pad51_59 : 9;
+            u64 m_nPedFlags0Pad51_53 : 3;
+            u64 bObstacleShowedUpDuringKillObjective : 1; // 0x1C8 bit 54 (0x40000000000000)
+            u64 m_nPedFlags0Pad55_59 : 5;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
             u64 m_nPedFlags0Pad61_62 : 2;
             u64 bFadeOut : 1;            // 0x1C8 bit 63 (0x8000000000000000)
@@ -301,7 +307,9 @@ public:
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
             u64 m_nPedFlagsPad25_29 : 5;
             u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)
-            u64 m_nPedFlagsPad31_41 : 11;
+            u64 m_nPedFlagsPad31_33 : 3;
+            u64 bCanBeShotInVehicle : 1;          // 0x1D0 bit 34 (0x400000000)
+            u64 m_nPedFlagsPad35_41 : 7;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
@@ -474,7 +482,10 @@ public:
     u32 m_duckTimer;            // 0x6E0..0x6E3
     u32 m_duckAndCoverTimer;    // 0x6E4..0x6E7
     u32 m_nDeathTime;           // 0x6E8..0x6EB
-    u32 m_nField6EC;            // 0x6EC..0x6EF
+    union {
+        u32 m_nField6EC;        // 0x6EC..0x6EF
+        u32 m_shotTime;         // 0x6EC..0x6EF
+    };
     u64 m_nFlags6F0;            // 0x6F0..0x6F7
     CPed* m_apNearPeds[10];     // 0x6F8..0x71F
     CPedNearObject* m_apNearObjects[10]; // 0x720..0x747
@@ -616,7 +627,7 @@ public:
     };
     f32 m_fMoveSpeed;           // 0xC64..0xC67
     f32 m_fMaxBreath;           // 0xC68
-    u8 m_padC6C[4];             // 0xC6C..0xC6F
+    u32 m_nHitAnimDelayTimer;   // 0xC6C..0xC6F (CPlayerPed)
     f32 m_fAttackButtonCounter; // 0xC70..0xC73 (CPlayerPed)
     u8 m_padC74[0x14];          // 0xC74..0xC87
     u32 m_nAdrenalineTime;      // 0xC88..0xC8B
