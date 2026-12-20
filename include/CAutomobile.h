@@ -246,7 +246,10 @@ struct CAutoPilotPathNode {
     s16 m_nAttachedNode;            // 0x00
     s16 m_nLinkIndex;               // 0x02
     s8 m_nDirection;                // 0x04
-    u8 m_pad05;                     // 0x05
+    union {
+        u8 m_pad05;                 // 0x05 (legacy alias)
+        u8 m_nLane;                 // 0x05
+    };
 };
 
 enum eCarTempAction {
@@ -290,7 +293,8 @@ struct CAutoPilot {
         CAutoPilotPathNode m_nextPathNode; // 0x32..0x37 (0x1B2..0x1B7)
     };
     CVehicle* m_pTargetCar;         // 0x38 (0x1B8)
-    u8 m_pad3C[0x04];               // 0x3C..0x3F (0x1BC..0x1BF)
+    s16 m_nPathFindNodesCount;      // 0x3C..0x3D (0x1BC..0x1BD)
+    u8 m_pad3E[2];                  // 0x3E..0x3F (0x1BE..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
     union {
         u8 m_pad4C[0x48];           // 0x4C..0x93 (0x1CC..0x213)
@@ -321,9 +325,18 @@ struct CAutoPilot {
             u64 m_nPadFlags0_15 : 16;
             u64 m_bSlowedDownBecauseOfPeds : 1; // bit 16
             u64 m_bSlowedDownBecauseOfCars : 1; // bit 17
-            u64 m_nPadFlags18_63 : 46;
+            u64 m_bStayInCurrentLevel : 1; // bit 18
+            u64 m_bStayInFastLane : 1; // bit 19
+            u64 m_nPadFlags20_63 : 44;
         };
     };
+
+    inline CAutoPilotPathNode& GetPreviousPathNode(s32 slot) {
+        return m_aPathNodeInfo[slot];
+    }
+    inline CAutoPilotPathNode& GetCurrentPathNode(s32 slot) {
+        return (slot < 2) ? m_aPathNodeInfo[slot + 1] : m_nextPathNode;
+    }
 
     void Init() __asm__("FUN_002d1120");
     void SetSwitchDistance(u8 distance) __asm__("FUN_002d1e68");

@@ -31,6 +31,12 @@ struct CPathNode {
         return v;
     }
     inline u32 NumLinks() const { return m_flags & 0xF; }
+    inline bool IsDeadEnd() const { return (m_flags & 0x10) != 0; }
+    inline bool IsDisabled() const { return (m_flags & 0x20) != 0; }
+    inline bool IsBetweenLevels() const { return (m_flags & 0x40) != 0; }
+    inline bool IsWaterPath() const { return (m_flags & 0x100) != 0; }
+    inline u32 GetSpeedLimit() const { return (m_flags >> 10) & 3; }
+    inline u32 GetSpawnRate() const { return (m_flags >> 12) & 3; }
 };
 
 struct CCarPathLink {
@@ -39,6 +45,8 @@ struct CCarPathLink {
         u16 m_flags;      /* 0x02 */
         u8 m_lowFlags;    /* 0x02 */
     };
+
+    inline u16 GetAttachedNode() const { return m_attachedToNode & 0x3FFF; }
 };
 
 struct CPathLinkInfo {

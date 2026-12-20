@@ -127,8 +127,8 @@ void FUN_003562c0(u8* phys, CVector* speed);
 void FUN_002d1230(f32 speed, u8* ap);
 f32 FUN_00443ae8(u32 t);
 s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* veh, s32 slot, s32 mode, s32 c) __asm__("FUN_00435fb8");
-void FUN_004361a8(u8* veh, s32 slot, u16* outNode);
-void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode);
+void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) __asm__("FUN_004361a8");
+void CCarCtrl_PickNextNodeToChaseCar(f32 targetX, f32 targetY, CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) __asm__("FUN_00436b88");
 s32 FUN_00437408(u8* veh, s32 slot, s16* outNode);
 void FUN_002d1a20(u8* ap, void* node, u8* veh, s32 c);
 void FUN_002d1370(u8* ap);
@@ -150,6 +150,7 @@ f32 CCarCtrl_TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVe
 f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward, CVehicle* pVehicle, CEntity* pTarget) __asm__("FUN_00435348");
 u8* FUN_0024a2d0(void);
 void FUN_0043b558(u8* veh);
+void CCarCtrl_SwitchVehicleToRealPhysics(CVehicle* pVehicle) __asm__("FUN_0043b558");
 void FUN_00209cd0(u8* ped, u8* veh, s32 a);
 void FUN_00209908(u8* ped, u8* veh, s32 a);
 f32 FUN_0044a648(f32 y, f32 x);
@@ -168,10 +169,10 @@ void FUN_0047fcf0(CVehicle* other, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_00480028(CPed* ped, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_004801a8(CObject* obj, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_00408028(s16 seed);
-s32 FUN_004369d0(s32 prevNode, s32 curNode, s32 nextNode);
-void FUN_00266e80(f32 distLimit, void* pathFind, s32 a, CVector* pos, s32 nodeIdx, CVector* target, s32* outNodes, u16* outCount, s32 maxNodes);
+u8 CCarCtrl_FindPathDirection(s32 prevNode, s32 curNode, s32 nextNode) __asm__("FUN_004369d0");
+void FUN_00266e80(f32 distLimit, void* pathFind, s32 a, CVector* pos, s32 nodeIdx, CVector* target, void* outNodes, u16* outCount, s32 maxNodes);
 void FUN_00266bc0(CVector* outPos, void* carLink);
-s16* FUN_004371e8(s16* curNode, f32* dir, s16* prevNode);
+CPathNode* CCarCtrl_FindNextNodeInDirection(CPathNode* pCurNode, CVectorPad* pDir, CPathNode* pPrevNode) __asm__("FUN_004371e8");
 void FUN_002d1320(u8* ap);
 s32 FUN_002b8d00(f32 minZ, CVectorPad* top, CVectorPad* outPos, u8* a4);
 s32 FUN_001921a0(f32 minZ, CVectorPad* top, CVectorPad* outPos, void* outEnt, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -2039,7 +2040,7 @@ s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* pVehicle, s32 slot, s32 mod
             CVector pos1, pos2;
             FUN_0024a150(&pos1);
             FUN_0024a150(&pos2);
-            FUN_00436b88(pos1.x, pos2.y, reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
+            CCarCtrl_PickNextNodeToChaseCar(pos1.x, pos2.y, pVehicle, slot, &node);
             break;
         }
         case 8:
@@ -2050,13 +2051,13 @@ s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* pVehicle, s32 slot, s32 mod
         case 17: {
             CVehicle* pTargetCar = ap->m_pTargetCar;
             if (pTargetCar != NULL) {
-                FUN_00436b88(pTargetCar->m_matrix.pos.x, pTargetCar->m_matrix.pos.y,
-                             reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
+                CCarCtrl_PickNextNodeToChaseCar(pTargetCar->m_matrix.pos.x, pTargetCar->m_matrix.pos.y,
+                                                pVehicle, slot, &node);
             }
             break;
         }
         default:
-            FUN_004361a8(reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
+            CCarCtrl_PickNextNodeRandomly(pVehicle, slot, &node);
             break;
         }
     } else {
@@ -2087,39 +2088,34 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_0043615C);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004361a8(u8* veh, s32 slot, u16* outNode) {
-    if (*(s16*)(veh + 0x230) != 0) {
-        FUN_00408028(*(s16*)(veh + 0x230));
-        *(s16*)(veh + 0x230) += 1;
+void CCarCtrl_PickNextNodeRandomly(CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) {
+    if (pVehicle->m_nRouteSeed != 0) {
+        FUN_00408028(pVehicle->m_nRouteSeed);
+        pVehicle->m_nRouteSeed += 1;
     }
-    s16* nodeSlot = (s16*)(veh + 0x180 + slot * 6 + 0x26);
-    s16 curNode = nodeSlot[0];
-    s16 curLink = nodeSlot[1];
-    u16 prevNode = *(u16*)(veh + 0x180 + slot * 6 + 0x20);
-    outNode[0] = (u16)curNode;
-    outNode[1] = (u16)curLink;
-    outNode[2] = (u16)nodeSlot[2];
 
-    u8* nodes = (u8*)D_00487490[0];
-    u8* carLinks = (u8*)D_00487490[1];
-    u16* linkCarIdx = (u16*)D_00487490[2];
-    u16* links = (u16*)D_00487490[0x1EE8];
+    CAutoPilot* pAP = &pVehicle->AutoPilot;
+    CAutoPilotPathNode* pPrevNodeInfo = &pAP->GetPreviousPathNode(slot);
+    CAutoPilotPathNode* pCurNodeInfo = &pAP->GetCurrentPathNode(slot);
+    s16 curNode = pCurNodeInfo->m_nAttachedNode;
+    s16 curLink = pCurNodeInfo->m_nLinkIndex;
+    u16 prevNode = (u16)pPrevNodeInfo->m_nAttachedNode;
+    *pOutNode = *pCurNodeInfo;
 
-    u16* pCarLink = (u16*)(carLinks + curLink * 4);
-    u16 curFlags = *(u16*)(nodes + curNode * 10 + 8);
-    u32 numLinks = curFlags & 0xF;
+    CCarPathLink* pCurLink = &g_pThePaths->m_carPathLinks[curLink];
+    u32 numLinks = g_pThePaths->m_pathNodes[curNode].NumLinks();
     u32 numLanes;
     u16 oppLanes;
-    if ((pCarLink[0] & 0x3FFF) == (u16)curNode) {
-        numLanes = pCarLink[1] & 0xFF;
-        oppLanes = pCarLink[1] & 0x38;
+    if (pCurLink->GetAttachedNode() == (u16)curNode) {
+        numLanes = pCurLink->m_flags & 0xFF;
+        oppLanes = pCurLink->m_flags & 0x38;
     } else {
-        oppLanes = pCarLink[1] & 7;
-        numLanes = pCarLink[1] >> 3;
+        oppLanes = pCurLink->m_flags & 7;
+        numLanes = pCurLink->m_flags >> 3;
     }
 
     u32 dirMask = 4;
-    s8 curLane = *((s8*)nodeSlot + 5);
+    s8 curLane = (s8)pCurNodeInfo->m_nLane;
     if (curLane != 0) {
         dirMask = 0;
     }
@@ -2135,51 +2131,60 @@ void FUN_004361a8(u8* veh, s32 slot, u16* outNode) {
     bool bDeadEnd = true;
     bool bNoOut = true;
     u32 linkIdx = 0;
-    s16 baseLink = *(s16*)(nodes + curNode * 10 + 6);
+    s16 baseLink = g_pThePaths->m_pathNodes[curNode].m_firstLink;
     do {
-        if (outNode[0] != prevNode && (dir & dirMask) != 0) {
-            u16 prevFlags = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
-            u16 oldFlags = *(u16*)(nodes + (s16)prevNode * 10 + 8);
-            if (((prevFlags & 0x10) == 0 || (oldFlags & 0x10) != 0) &&
-                ((prevFlags & 0x20) == 0 || (oldFlags & 0x20) != 0) &&
-                (((*(u64*)(veh + 0x218) & 0x40000ULL) == 0) || (prevFlags & 0x40) == 0 || (oldFlags & 0x40) != 0) &&
+        if (pOutNode->m_nAttachedNode != (s16)prevNode && (dir & dirMask) != 0) {
+            CPathNode* pNextNode = &g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode];
+            CPathNode* pPrevNode = &g_pThePaths->m_pathNodes[prevNode];
+            if (((pNextNode->m_flags & 0x10) == 0 || (pPrevNode->m_flags & 0x10) != 0) &&
+                ((pNextNode->m_flags & 0x20) == 0 || (pPrevNode->m_flags & 0x20) != 0) &&
+                ((pAP->m_nFlags & 0x40000ULL) == 0 || (pNextNode->m_flags & 0x40) == 0 ||
+                 (pPrevNode->m_flags & 0x40) != 0) &&
                 !bDeadEnd && (oppLanes != 0 || !bNoOut)) {
                 break;
             }
         }
         linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
-        outNode[0] = links[baseLink + linkIdx] & 0x3FFF;
-        dir = FUN_004369d0((s16)prevNode, curNode, (s16)outNode[0]);
-        u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + linkIdx] * 4);
-        u16 l1, l2;
-        if ((pNewLink[0] & 0x3FFF) == (u16)curNode) {
-            l1 = pNewLink[1] & 7;
-            l2 = pNewLink[1] & 0x38;
+        pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
+        dir = CCarCtrl_FindPathDirection((s16)prevNode, curNode, pOutNode->m_nAttachedNode);
+        s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
+        CCarPathLink* pNewLink = &g_pThePaths->m_carPathLinks[newCarLink];
+        u16 leftLanes;
+        u16 rightLanes;
+        if (pNewLink->GetAttachedNode() == (u16)curNode) {
+            leftLanes = pNewLink->m_flags & 7;
+            rightLanes = pNewLink->m_flags & 0x38;
         } else {
-            l1 = pNewLink[1] & 0x38;
-            l2 = pNewLink[1] & 7;
+            leftLanes = pNewLink->m_flags & 0x38;
+            rightLanes = pNewLink->m_flags & 7;
         }
-        bNoOut = (l1 == 0);
-        bDeadEnd = (l2 == 0);
+        bNoOut = (leftLanes == 0);
+        bDeadEnd = (rightLanes == 0);
         attempts++;
     } while (attempts < 15);
 
     if (attempts >= 15) {
         s32 tries = 0;
-        u16 nextFlags;
         u16 inLanes;
         do {
             linkIdx = (FUN_00408058() & 0xFFFF) % numLinks;
-            outNode[0] = links[baseLink + linkIdx] & 0x3FFF;
-            u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + linkIdx] * 4);
-            inLanes = ((pNewLink[0] & 0x3FFF) == (u16)curNode) ? (pNewLink[1] & 0x38) : (pNewLink[1] & 7);
+            pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + linkIdx] & 0x3FFF;
+            s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
+            CCarPathLink* pNewLink = &g_pThePaths->m_carPathLinks[newCarLink];
+            inLanes = (pNewLink->GetAttachedNode() == (u16)curNode)
+                          ? (pNewLink->m_flags & 0x38)
+                          : (pNewLink->m_flags & 7);
             tries++;
-            if (tries >= 15) break;
-            if (outNode[0] == prevNode) continue;
-            nextFlags = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
-            u16 oldFlags = *(u16*)(nodes + (s16)prevNode * 10 + 8);
+            if (tries >= 15) {
+                break;
+            }
+            if (pOutNode->m_nAttachedNode == (s16)prevNode) {
+                continue;
+            }
+            u16 nextFlags = g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode].m_flags;
+            u16 oldFlags = g_pThePaths->m_pathNodes[prevNode].m_flags;
             if (((nextFlags & 0x20) != 0 && (oldFlags & 0x20) == 0) ||
-                (((*(u64*)(veh + 0x218) & 0x40000ULL) != 0) && (nextFlags & 0x40) != 0 && (oldFlags & 0x40) == 0) ||
+                (((pAP->m_nFlags & 0x40000ULL) != 0) && (nextFlags & 0x40) != 0 && (oldFlags & 0x40) == 0) ||
                 inLanes == 0) {
                 continue;
             }
@@ -2189,63 +2194,71 @@ void FUN_004361a8(u8* veh, s32 slot, u16* outNode) {
         if (tries >= 15) {
             u32 j = 0;
             for (; (s32)j < (s32)numLinks; j++) {
-                outNode[0] = links[baseLink + j] & 0x3FFF;
-                u16* pNewLink = (u16*)(carLinks + linkCarIdx[baseLink + j] * 4);
-                u16 inL = ((pNewLink[0] & 0x3FFF) == (u16)curNode) ? (pNewLink[1] & 0x38) : (pNewLink[1] & 7);
+                pOutNode->m_nAttachedNode = g_pThePaths->m_connections[baseLink + j] & 0x3FFF;
+                s16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + j];
+                CCarPathLink* pNewLink = &g_pThePaths->m_carPathLinks[newCarLink];
+                u16 inL = (pNewLink->GetAttachedNode() == (u16)curNode)
+                              ? (pNewLink->m_flags & 0x38)
+                              : (pNewLink->m_flags & 7);
                 if (inL != 0) {
-                    u16 nf = *(u16*)(nodes + (s16)outNode[0] * 10 + 8);
-                    u16 of = *(u16*)(nodes + (s16)prevNode * 10 + 8);
-                    if (((nf & 0x20) == 0 || (of & 0x20) != 0) &&
-                        (((*(u64*)(veh + 0x218) & 0x40000ULL) == 0) || (nf & 0x40) == 0 || (of & 0x40) != 0)) {
+                    u16 nextFlags = g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode].m_flags;
+                    u16 oldFlags = g_pThePaths->m_pathNodes[prevNode].m_flags;
+                    if (((nextFlags & 0x20) == 0 || (oldFlags & 0x20) != 0) &&
+                        (((pAP->m_nFlags & 0x40000ULL) == 0) || (nextFlags & 0x40) == 0 ||
+                         (oldFlags & 0x40) != 0)) {
                         linkIdx = j;
                         break;
                     }
                 }
             }
             if ((s32)j >= (s32)numLinks) {
-                outNode[0] = prevNode;
+                pOutNode->m_nAttachedNode = (s16)prevNode;
                 linkIdx = 0;
             }
         }
     }
 
-    if (prevNode == outNode[0]) {
-        *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-        FUN_0043b558(veh);
+    if ((u16)pOutNode->m_nAttachedNode == prevNode) {
+        pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+        CCarCtrl_SwitchVehicleToRealPhysics(pVehicle);
     }
 
-    u16 newCarLink = linkCarIdx[baseLink + linkIdx];
-    outNode[1] = newCarLink;
+    u16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + linkIdx];
+    pOutNode->m_nLinkIndex = (s16)newCarLink;
     u32 maxLane;
-    if (curNode < (s16)outNode[0]) {
-        *((s8*)outNode + 4) = -1;
-        maxLane = (*(u16*)(carLinks + newCarLink * 4 + 2)) >> 3;
+    if (curNode < pOutNode->m_nAttachedNode) {
+        pOutNode->m_nDirection = -1;
+        maxLane = g_pThePaths->m_carPathLinks[newCarLink].m_flags >> 3;
     } else {
-        *((s8*)outNode + 4) = 1;
-        maxLane = *(u8*)(carLinks + newCarLink * 4 + 2);
+        pOutNode->m_nDirection = 1;
+        maxLane = g_pThePaths->m_carPathLinks[newCarLink].m_lowFlags;
     }
     s32 laneLimit = (s32)(maxLane & 7);
     if (laneLimit >= 0) {
         if ((FUN_00408058() & 0x600) == 0) {
-            s16* n1 = (s16*)(nodes + nodeSlot[0] * 10);
-            s16* n2 = (s16*)(nodes + (s16)outNode[0] * 10);
-            f32 dx = (f32)n2[0] * 0.125f - (f32)n1[0] * 0.125f;
-            f32 dy = (f32)n2[1] * 0.125f - (f32)n1[1] * 0.125f;
+            CPathNode* pNode1 = &g_pThePaths->m_pathNodes[pCurNodeInfo->m_nAttachedNode];
+            CPathNode* pNode2 = &g_pThePaths->m_pathNodes[pOutNode->m_nAttachedNode];
+            f32 dx = pNode2->GetX() - pNode1->GetX();
+            f32 dy = pNode2->GetY() - pNode1->GetY();
             if (dx * dx + dy * dy >= 196.0f) {
                 if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
-                    *((s8*)outNode + 5) += 1;
+                    pOutNode->m_nLane += 1;
                 } else {
-                    *((s8*)outNode + 5) -= 1;
+                    pOutNode->m_nLane -= 1;
                 }
             }
         }
-        s32 lane = *((s8*)outNode + 5);
-        if (lane > laneLimit - 1) lane = laneLimit - 1;
-        if (lane < 0) lane = 0;
-        *((s8*)outNode + 5) = (s8)lane;
+        s32 lane = (s8)pOutNode->m_nLane;
+        if (lane > laneLimit - 1) {
+            lane = laneLimit - 1;
+        }
+        if (lane < 0) {
+            lane = 0;
+        }
+        pOutNode->m_nLane = (u8)lane;
     }
-    if ((*(u64*)(veh + 0x218) & 0x80000ULL) != 0) {
-        *((s8*)outNode + 5) = 0;
+    if ((pAP->m_nFlags & 0x80000ULL) != 0) {
+        pOutNode->m_nLane = 0;
     }
 }
 #else
@@ -2255,24 +2268,30 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004361a8);
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_004369C8);
 
 #ifdef NON_MATCHING
-s32 FUN_004369d0(s32 prevNode, s32 curNode, s32 nextNode) {
-    u8* nodes = (u8*)D_00487490[0];
-    s16* nCur = (s16*)(nodes + curNode * 10);
-    f32 cx = (f32)nCur[0] * 0.125f;
-    f32 cy = (f32)nCur[1] * 0.125f;
-    s16* nNext = (s16*)(nodes + nextNode * 10);
-    f32 dx2 = (f32)nNext[0] * 0.125f - cx;
-    f32 dy2 = (f32)nNext[1] * 0.125f - cy;
-    s16* nPrev = (s16*)(nodes + prevNode * 10);
-    f32 dx1 = cx - (f32)nPrev[0] * 0.125f;
-    f32 dy1 = cy - (f32)nPrev[1] * 0.125f;
-    f32 len1 = sqrtf(dx1 * dx1 + dy1 * dy1);
-    if (len1 != 0.0f) {
-        f32 len2 = sqrtf(dx2 * dx2 + dy2 * dy2);
-        if (len2 != 0.0f) {
-            f32 cross = (dx1 / len1) * (dy2 / len2) - (dy1 / len1) * (dx2 / len2);
-            if (cross > 0.77f) return 4;
-            if (cross < -0.77f) return 2;
+u8 CCarCtrl_FindPathDirection(s32 prevNode, s32 curNode, s32 nextNode) {
+    CPathNode* pCurNode = &g_pThePaths->m_pathNodes[curNode];
+    CPathNode* pNextNode = &g_pThePaths->m_pathNodes[nextNode];
+    CPathNode* pPrevNode = &g_pThePaths->m_pathNodes[prevNode];
+
+    f32 curX = pCurNode->GetX();
+    f32 curY = pCurNode->GetY();
+    f32 nextDx = pNextNode->GetX() - curX;
+    f32 nextDy = pNextNode->GetY() - curY;
+    f32 prevDx = curX - pPrevNode->GetX();
+    f32 prevDy = curY - pPrevNode->GetY();
+
+    f32 prevLen = sqrtf(prevDx * prevDx + prevDy * prevDy);
+    if (prevLen != 0.0f) {
+        f32 nextLen = sqrtf(nextDx * nextDx + nextDy * nextDy);
+        if (nextLen != 0.0f) {
+            f32 cross = (prevDx / prevLen) * (nextDy / nextLen) -
+                        (prevDy / prevLen) * (nextDx / nextLen);
+            if (cross > 0.77f) {
+                return 4;
+            }
+            if (cross < -0.77f) {
+                return 2;
+            }
             return 1;
         }
     }
@@ -2283,121 +2302,124 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004369d0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode) {
-    if (*(s16*)(veh + 0x230) != 0) {
-        FUN_00408028(*(s16*)(veh + 0x230));
-        *(s16*)(veh + 0x230) += 1;
+void CCarCtrl_PickNextNodeToChaseCar(f32 targetX, f32 targetY, CVehicle* pVehicle, s32 slot, CAutoPilotPathNode* pOutNode) {
+    if (pVehicle->m_nRouteSeed != 0) {
+        FUN_00408028(pVehicle->m_nRouteSeed);
+        pVehicle->m_nRouteSeed += 1;
     }
-    u8* ap = veh + 0x180;
-    s16* nodeSlot = (s16*)(ap + slot * 6 + 0x26);
-    s32 curNode = nodeSlot[0];
-    u32 prevNode = (u16)*(s16*)(ap + slot * 6 + 0x20);
 
-    u8* nodes = (u8*)D_00487490[0];
-    u8* carLinks = (u8*)D_00487490[1];
-    u16* linkCarIdx = (u16*)D_00487490[2];
-    u16* links = (u16*)D_00487490[0x1EE8];
+    CAutoPilot* pAP = &pVehicle->AutoPilot;
+    CAutoPilotPathNode* pPrevNodeInfo = &pAP->GetPreviousPathNode(slot);
+    CAutoPilotPathNode* pCurNodeInfo = &pAP->GetCurrentPathNode(slot);
+    s16 curNode = pCurNodeInfo->m_nAttachedNode;
+    u16 prevNode = (u16)pPrevNodeInfo->m_nAttachedNode;
 
-    s16* nCur = (s16*)(nodes + curNode * 10);
+    CPathNode* pCurPathNode = &g_pThePaths->m_pathNodes[curNode];
     CVector curPos;
-    curPos.x = (f32)nCur[0] * 0.125f;
-    curPos.y = (f32)nCur[1] * 0.125f;
-    curPos.z = (f32)*((s8*)nCur + 4);
-    if (*((s8*)nCur + 4) < 0) {
-        curPos.z -= 100.0f;
-    }
+    curPos.x = pCurPathNode->GetX();
+    curPos.y = pCurPathNode->GetY();
+    curPos.z = pCurPathNode->GetZ();
     CVector targetPos;
-    targetPos.x = tx;
-    targetPos.y = ty;
+    targetPos.x = targetX;
+    targetPos.y = targetY;
     targetPos.z = 0.0f;
-    CCarCtrl_ShouldIgnoreDisabledPathNodes(reinterpret_cast<CVehicle*>(veh));
+    CCarCtrl_ShouldIgnoreDisabledPathNodes(pVehicle);
 
-    s32 foundNodes[2];
+    CPathNode* foundNodes[2];
     u16 numFound[8];
-    FUN_00266e80(100.0f, D_00487490, 0, &curPos, curNode, &targetPos, foundNodes, numFound, 2);
+    FUN_00266e80(100.0f, g_pThePaths, 0, &curPos, curNode, &targetPos, foundNodes, numFound, 2);
 
     s32 bestLinkIdx = 0;
-    u32 bestNode = 0;
-    u8* curNodePtr = nodes + curNode * 10;
-    s16 baseLink = *(s16*)(curNodePtr + 6);
+    u16 bestNode = 0;
+    s16 baseLink = pCurPathNode->m_firstLink;
     if (numFound[0] == 1 || numFound[0] == 2) {
-        if ((u8*)foundNodes[0] != curNodePtr) {
-            bestNode = (u32)((u8*)foundNodes[0] - nodes) / 10;
-            u16* pL = &links[baseLink];
-            while ((*pL & 0x3FFF) != bestNode) {
-                pL++;
+        if (foundNodes[0] != pCurPathNode) {
+            bestNode = (u16)(foundNodes[0] - g_pThePaths->m_pathNodes);
+            u16* pLink = &g_pThePaths->m_connections[baseLink];
+            while ((*pLink & 0x3FFF) != bestNode) {
+                pLink++;
                 bestLinkIdx++;
             }
-            outNode[0] = (u16)bestNode;
+            pOutNode->m_nAttachedNode = (s16)bestNode;
             goto found;
         }
     }
-    if (numFound[0] == 2 && (u8*)foundNodes[1] != curNodePtr) {
-        bestNode = (u32)((u8*)foundNodes[1] - nodes) / 10;
-        u16* pL = &links[baseLink];
-        while ((*pL & 0x3FFF) != bestNode) {
-            pL++;
+    if (numFound[0] == 2 && foundNodes[1] != pCurPathNode) {
+        bestNode = (u16)(foundNodes[1] - g_pThePaths->m_pathNodes);
+        u16* pLink = &g_pThePaths->m_connections[baseLink];
+        while ((*pLink & 0x3FFF) != bestNode) {
+            pLink++;
             bestLinkIdx++;
         }
-        outNode[0] = (u16)bestNode;
+        pOutNode->m_nAttachedNode = (s16)bestNode;
     } else {
-        f32 targetAngle = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
-        if (targetAngle < 0.0f) targetAngle += 6.2831855f;
+        f32 targetAngle = CVectorAtan2(targetY - pVehicle->GetPosition().y,
+                                       targetX - pVehicle->GetPosition().x);
+        if (targetAngle < 0.0f) {
+            targetAngle += 6.2831855f;
+        }
         f32 bestDiff = 10.0f;
-        u32 numLinks = *(u16*)(curNodePtr + 8) & 0xF;
+        u32 numLinks = pCurPathNode->NumLinks();
         for (s32 i = 0; i < (s32)numLinks; i++) {
-            u32 candNode = links[baseLink + i] & 0x3FFF;
-            if (candNode != prevNode || numLinks < 2) {
-                s16* nCand = (s16*)(nodes + candNode * 10);
-                f32 candAngle = FUN_0044a648((f32)nCand[1] * 0.125f - (f32)nCur[1] * 0.125f,
-                                             (f32)nCand[0] * 0.125f - (f32)nCur[0] * 0.125f);
-                if (candAngle < 0.0f) candAngle += 6.2831855f;
-                f32 diff = fabsf_c(FUN_00369178(candAngle - targetAngle));
-                if (diff <= bestDiff) {
-                    bestDiff = diff;
+            u32 candidateNode = g_pThePaths->m_connections[baseLink + i] & 0x3FFF;
+            if (candidateNode != prevNode || numLinks < 2) {
+                CPathNode* pCandidate = &g_pThePaths->m_pathNodes[candidateNode];
+                f32 candidateAngle = CVectorAtan2(pCandidate->GetY() - pCurPathNode->GetY(),
+                                                  pCandidate->GetX() - pCurPathNode->GetX());
+                if (candidateAngle < 0.0f) {
+                    candidateAngle += 6.2831855f;
+                }
+                f32 angleDiff = fabsf_c(FUN_00369178(candidateAngle - targetAngle));
+                if (angleDiff <= bestDiff) {
+                    bestDiff = angleDiff;
                     bestLinkIdx = i;
-                    bestNode = candNode;
+                    bestNode = (u16)candidateNode;
                 }
             }
         }
-        outNode[0] = (u16)bestNode;
+        pOutNode->m_nAttachedNode = (s16)bestNode;
     }
 
 found:
-    u16 newCarLink = linkCarIdx[baseLink + bestLinkIdx];
-    outNode[1] = newCarLink;
+    u16 newCarLink = g_pThePaths->m_carPathConnections[baseLink + bestLinkIdx];
+    pOutNode->m_nLinkIndex = (s16)newCarLink;
     u32 maxLane;
     if (curNode < (s16)bestNode) {
-        *((s8*)outNode + 4) = -1;
-        maxLane = *(u8*)(carLinks + newCarLink * 4 + 2);
+        pOutNode->m_nDirection = -1;
+        maxLane = g_pThePaths->m_carPathLinks[newCarLink].m_lowFlags;
     } else {
-        *((s8*)outNode + 4) = 1;
-        maxLane = (*(u16*)(carLinks + newCarLink * 4 + 2)) >> 3;
+        pOutNode->m_nDirection = 1;
+        maxLane = g_pThePaths->m_carPathLinks[newCarLink].m_flags >> 3;
     }
-    CVector p1, p2;
-    FUN_00266bc0(&p1, carLinks + (s16)outNode[1] * 4);
-    FUN_00266bc0(&p2, carLinks + nodeSlot[1] * 4);
+    CVector p1;
+    CVector p2;
+    FUN_00266bc0(&p1, &g_pThePaths->m_carPathLinks[(s16)pOutNode->m_nLinkIndex]);
+    FUN_00266bc0(&p2, &g_pThePaths->m_carPathLinks[pCurNodeInfo->m_nLinkIndex]);
     f32 dx = p1.x - p2.x;
     f32 dy = p1.y - p2.y;
     if (dx * dx + dy * dy > 49.0f) {
-        s8 style = *(s8*)(ap + 0x95);
-        if (style != 2 && style != 4 && style != 15 && style != 17) {
+        u8 mission = pAP->m_nCarMission;
+        if (mission != 2 && mission != 4 && mission != 15 && mission != 17) {
             if ((FUN_00408058() & 0x600) == 0) {
                 if (((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32) == 0) {
-                    *((s8*)outNode + 5) += 1;
+                    pOutNode->m_nLane += 1;
                 } else {
-                    *((s8*)outNode + 5) -= 1;
+                    pOutNode->m_nLane -= 1;
                 }
             }
         }
     }
-    s32 lane = *((s8*)outNode + 5);
+    s32 lane = (s8)pOutNode->m_nLane;
     s32 laneLimit = (s32)((maxLane & 7) - 1);
-    if (lane > laneLimit) lane = laneLimit;
-    if (lane < 0) lane = 0;
-    *((s8*)outNode + 5) = (s8)lane;
-    if ((*(u64*)(ap + 0x98) & 0x80000ULL) != 0) {
-        *((s8*)outNode + 5) = 0;
+    if (lane > laneLimit) {
+        lane = laneLimit;
+    }
+    if (lane < 0) {
+        lane = 0;
+    }
+    pOutNode->m_nLane = (u8)lane;
+    if ((pAP->m_nFlags & 0x80000ULL) != 0) {
+        pOutNode->m_nLane = 0;
     }
 }
 #else
@@ -2405,45 +2427,47 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00436b88);
 #endif
 
 #ifdef NON_MATCHING
-s16* FUN_004371e8(s16* curNode, f32* dir, s16* prevNode) {
-    f32 dx = dir[0];
-    f32 dy = dir[1];
-    dir[2] = 0.0f;
+CPathNode* CCarCtrl_FindNextNodeInDirection(CPathNode* pCurNode, CVectorPad* pDir, CPathNode* pPrevNode) {
+    f32 dx = pDir->x;
+    f32 dy = pDir->y;
+    pDir->z = 0.0f;
+
     f32 bestDot = -1.0f;
     f32 lenSq = dx * dx + dy * dy;
-    f32 nx = 1.0f;
-    s16* bestNode = NULL;
+    f32 normX = 1.0f;
+    CPathNode* pBestNode = NULL;
     if (lenSq > 0.0f) {
         f32 invLen = 1.0f / sqrtf(lenSq);
-        nx = dx * invLen;
-        dir[1] = dy * invLen;
+        normX = dx * invLen;
+        pDir->y = dy * invLen;
     }
-    dir[0] = nx;
+    pDir->x = normX;
 
-    u8* nodes = (u8*)D_00487490[0];
-    u16* links = (u16*)D_00487490[0x1EE8];
-    u32 numLinks = (u16)curNode[4] & 0xF;
+    u32 numLinks = pCurNode->NumLinks();
     for (s32 i = 0; i < (s32)numLinks; i++) {
-        s16* cand = (s16*)(nodes + (links[curNode[3] + i] & 0x3FFF) * 10);
-        if (cand != prevNode) {
-            f32 cx = (f32)cand[0] * 0.125f - (f32)curNode[0] * 0.125f;
-            f32 cy = (f32)cand[1] * 0.125f - (f32)curNode[1] * 0.125f;
-            f32 cLenSq = cx * cx + cy * cy;
-            if (cLenSq <= 0.0f) {
-                cx = 1.0f;
+        u16 link = g_pThePaths->m_connections[pCurNode->m_firstLink + i];
+        CPathNode* pCandidate = &g_pThePaths->m_pathNodes[link & 0x3FFF];
+        if (pCandidate != pPrevNode) {
+            f32 candDx = pCandidate->GetX() - pCurNode->GetX();
+            f32 candDy = pCandidate->GetY() - pCurNode->GetY();
+            f32 candDz = pCandidate->GetZ() - pCurNode->GetZ();
+            f32 candLenSq = candDx * candDx + candDy * candDy + candDz * candDz;
+            if (candLenSq <= 0.0f) {
+                candDx = 1.0f;
             } else {
-                f32 invC = 1.0f / sqrtf(cLenSq);
-                cy *= invC;
-                cx *= invC;
+                f32 invCandLen = 1.0f / sqrtf(candLenSq);
+                candDx *= invCandLen;
+                candDy *= invCandLen;
+                candDz *= invCandLen;
             }
-            f32 dot = cx * dir[0] + cy * dir[1] + dir[2] * 0.0f;
+            f32 dot = candDx * pDir->x + candDy * pDir->y + candDz * pDir->z;
             if (bestDot < dot) {
                 bestDot = dot;
-                bestNode = cand;
+                pBestNode = pCandidate;
             }
         }
     }
-    return bestNode;
+    return pBestNode;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004371e8);
@@ -2486,7 +2510,8 @@ s32 FUN_00437408(u8* veh, s32 slot, s16* outNode) {
             dir.x = (f32)nCur[0] * 0.125f - (f32)nPrev[0] * 0.125f;
             dir.y = (f32)nCur[1] * 0.125f - (f32)nPrev[1] * 0.125f;
             dir.z = zCur - zPrev;
-            void* nextPtr = FUN_004371e8(nCur, &dir.x, nPrev);
+            CPathNode* nextPtr = CCarCtrl_FindNextNodeInDirection(
+                reinterpret_cast<CPathNode*>(nCur), &dir, reinterpret_cast<CPathNode*>(nPrev));
             if (nextPtr == NULL) {
                 outNode[0] = nodeSlot[0];
                 outNode[1] = nodeSlot[1];
