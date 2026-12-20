@@ -458,14 +458,18 @@ extern "C" {
     f32 FUN_0019a318(void*, s32);
     f32 luaL_optnumber(void*, s32, f32) __asm__("FUN_0019a390");
     bool emptybuffer(luaL_Buffer*) __asm__("FUN_0019a9a0");
-    void FUN_0019c548(void*, s32);
+    void CBoat_Destruct(CBoat* self, s32 flags) __asm__("FUN_0019c548");
     void FUN_0019c628(void*, s32, CVector4*);
     void FUN_0019a128(void*, s32, const char*);
     void lua_dostring(void*, const char*) __asm__("FUN_0019b0a0");
     RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* clump) __asm__("FUN_0019b500");
     CGenericArray* FUN_0019c180(CGenericArray*, s32, void*);
-    void FUN_0019c5e0(void*);
-    void FUN_0019c5b0(void*);
+    s32 TestLineIntersection(f32 radius, f32 maxT,
+                             const CVectorPad* originA, const CVectorPad* dirA,
+                             const CVectorPad* originB, const CVectorPad* dirB,
+                             s32 twoD, f32* outT, CVectorPad* outPos) __asm__("FUN_0019b920");
+    s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask,
+                             CWorld2SlotLayout* layout) __asm__("FUN_0019bd10");
     u16* func_001A7778(u16*, u8*, s32*, s32*);
     u16* func_001A7930(u16*);
 
@@ -502,8 +506,7 @@ extern "C" {
     CVectorPad* ClipSegmentToArea(CVectorPad* out, const CVectorPad* start, const CVectorPad* end,
                                   const f32* areaMin, const f32* areaMax) __asm__("FUN_0019b718");
     void* FUN_0024e7b8(s32, s32, s32, f32);
-    void FUN_003e6998(void*);
-    void FUN_0019c5e0(void*);
+    void FUN_003e6998(void*, u32);
     const char* func_0019AF00(void*, void*, u32*);
     const char* func_0019ACC8(void*, void*, u32*) __asm__("func_0019ACC0 + 0x8");
     s32 func_0019B248(void*, u32*);
@@ -1379,13 +1382,13 @@ CVectorPad* ClipSegmentToArea(CVectorPad* out, const CVectorPad* start, const CV
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b718);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0019b920(f32 radius, f32 maxT, const CVectorPad* p3, const CVectorPad* p4,
-                 const CVectorPad* p5, const CVectorPad* p6, s32 twoD,
-                 f32* outT, CVectorPad* outPos) {
-    f32 dxVel = p6->x - p4->x;
-    f32 dyVel = p6->y - p4->y;
-    f32 dxPos = p3->x - p5->x;
-    f32 dyPos = p3->y - p5->y;
+s32 TestLineIntersection(f32 radius, f32 maxT, const CVectorPad* originA, const CVectorPad* dirA,
+                         const CVectorPad* originB, const CVectorPad* dirB, s32 twoD,
+                         f32* outT, CVectorPad* outPos) {
+    f32 dxVel = dirB->x - dirA->x;
+    f32 dyVel = dirB->y - dirA->y;
+    f32 dxPos = originA->x - originB->x;
+    f32 dyPos = originA->y - originB->y;
     f32 radiusSq = radius * radius;
 
     if (dxVel != 0.0f) {
@@ -1396,12 +1399,12 @@ s32 FUN_0019b920(f32 radius, f32 maxT, const CVectorPad* p3, const CVectorPad* p
         if (maxT < t) {
             return 0;
         }
-        f32 ax = p3->x + t * p4->x;
-        f32 ay = p3->y + t * p4->y;
-        f32 az = p3->z + t * p4->z;
-        f32 bx = p5->x + t * p6->x;
-        f32 by = p5->y + t * p6->y;
-        f32 bz = p5->z + t * p6->z;
+        f32 ax = originA->x + t * dirA->x;
+        f32 ay = originA->y + t * dirA->y;
+        f32 az = originA->z + t * dirA->z;
+        f32 bx = originB->x + t * dirB->x;
+        f32 by = originB->y + t * dirB->y;
+        f32 bz = originB->z + t * dirB->z;
         f32 diffX = ax - bx;
         f32 diffY = ay - by;
         f32 diffZ = az - bz;
@@ -1435,12 +1438,12 @@ s32 FUN_0019b920(f32 radius, f32 maxT, const CVectorPad* p3, const CVectorPad* p
     if (maxT < t) {
         return 0;
     }
-    f32 ax = p3->x + t * p4->x;
-    f32 ay = p3->y + t * p4->y;
-    f32 az = p3->z + t * p4->z;
-    f32 bx = p5->x + t * p6->x;
-    f32 by = p5->y + t * p6->y;
-    f32 bz = p5->z + t * p6->z;
+    f32 ax = originA->x + t * dirA->x;
+    f32 ay = originA->y + t * dirA->y;
+    f32 az = originA->z + t * dirA->z;
+    f32 bx = originB->x + t * dirB->x;
+    f32 by = originB->y + t * dirB->y;
+    f32 bz = originB->z + t * dirB->z;
     f32 diffX = ax - bx;
     f32 diffY = ay - by;
     f32 diffZ = az - bz;
@@ -1469,7 +1472,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b920);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWorld2SlotLayout* layout) {
+s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWorld2SlotLayout* layout) {
     s32 packetCount = 0;
     if (count != 0) {
         u32 start = 0;
@@ -1488,7 +1491,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
     u32 hasTexCoord = mask & 4;
     s32 chunksPerPacket = 3;
     for (u32 bits = mask; bits != 0; bits >>= 1) {
-        chunksPerPacket += (s32)(bits & 1);
+        chunksPerPacket += static_cast<s32>(bits & 1);
     }
     if (hasColor != 0) {
         chunksPerPacket += 3;
@@ -1499,10 +1502,11 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
 
     void* packetBuffer = FUN_002bd178(chunksPerPacket * packetCount * 0x10);
     void* arrayMemory = FUN_002bd148(0x0C);
-    CGenericArray* array = FUN_0019c180((CGenericArray*)arrayMemory, packetCount, packetBuffer);
+    CGenericArray* array = FUN_0019c180(reinterpret_cast<CGenericArray*>(arrayMemory),
+                                       packetCount, packetBuffer);
 
     if (count != 0) {
-        CWorld2DrawChunk* packetCursor = (CWorld2DrawChunk*)packetBuffer;
+        CWorld2DrawChunk* packetCursor = reinterpret_cast<CWorld2DrawChunk*>(packetBuffer);
         u32 start = 0;
         s32 packetIndex = 0;
         do {
@@ -1546,16 +1550,19 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
                 packet->m_nWord3 = 0x30000000;
                 packet++;
 
-                f32 transform[4];
-                FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, transform);
-                packet->m_nWord0 = ((u32*)transform)[0];
-                packet->m_nWord1 = ((u32*)transform)[1];
-                packet->m_nWord2 = ((u32*)transform)[2];
-                packet->m_nWord3 = ((u32*)transform)[3];
+                union {
+                    f32 f[4];
+                    u32 u[4];
+                } transform;
+                FUN_0039cd88(0.0f, 0.0f, 0.0f, 0.0f, transform.f);
+                packet->m_nWord0 = transform.u[0];
+                packet->m_nWord1 = transform.u[1];
+                packet->m_nWord2 = transform.u[2];
+                packet->m_nWord3 = transform.u[3];
                 packet++;
 
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pPosition + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pPosition + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat10 | 0x7C000000;
                 packet++;
@@ -1563,7 +1570,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
 
             if ((mask & 2) != 0) {
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pAltCoord + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pAltCoord + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat14 | 0x6C000000;
                 packet++;
@@ -1582,16 +1589,19 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
                 packet->m_nWord3 = 0x30000000;
                 packet++;
 
-                f32 transform[4];
-                FUN_0039cd88(0.0f, 0.0f, 1.0f, 0.0f, transform);
-                packet->m_nWord0 = ((u32*)transform)[0];
-                packet->m_nWord1 = ((u32*)transform)[1];
-                packet->m_nWord2 = ((u32*)transform)[2];
-                packet->m_nWord3 = ((u32*)transform)[3];
+                union {
+                    f32 f[4];
+                    u32 u[4];
+                } transform;
+                FUN_0039cd88(0.0f, 0.0f, 1.0f, 0.0f, transform.f);
+                packet->m_nWord0 = transform.u[0];
+                packet->m_nWord1 = transform.u[1];
+                packet->m_nWord2 = transform.u[2];
+                packet->m_nWord3 = transform.u[3];
                 packet++;
 
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pTexCoord + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pTexCoord + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat18 | 0x7C000000;
                 packet++;
@@ -1599,7 +1609,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
 
             if ((mask & 8) != 0) {
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pUnk08 + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pUnk08 + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat1C | 0x6C000000;
                 packet++;
@@ -1607,7 +1617,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
 
             if ((mask & 0x10) != 0) {
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pUnk10 + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pUnk10 + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat20 | 0x6C000000;
                 packet++;
@@ -1615,7 +1625,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
 
             if ((mask & 0x20) != 0) {
                 packet->m_nWord0 = len | 0x30000000;
-                packet->m_nWord1 = (u32)(desc->m_pUnk14 + start * 0x10);
+                packet->m_nWord1 = reinterpret_cast<u32>(desc->m_pUnk14 + start * sizeof(CVectorPad));
                 packet->m_nWord2 = 0;
                 packet->m_nWord3 = (len << 16) | layout->m_nFormat24 | 0x6C000000;
                 packet++;
@@ -1632,7 +1642,7 @@ extern "C" s32 FUN_0019bd10(CWorld2MeshDrawDesc* desc, u32 count, u32 mask, CWor
         } while (start != count);
     }
 
-    return (s32)array;
+    return reinterpret_cast<s32>(array);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019bd10);
@@ -1659,118 +1669,114 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c1d0);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019C1E8);
 #ifdef NON_MATCHING
-CBoat* FUN_0019c200(CBoat* self, s32 modelIndex, u8 createdBy) {
-    FUN_003e5ff8(self, createdBy);
-    self->m_vtable = &D_0048FCD8;
-    FUN_0045cfb8(&self->m_boom, 0, 0x30);
-    FUN_003e5fa8(&self->m_nUnk460);
+CBoat* CBoat::Construct(s32 modelIndex, u8 createdBy) {
+    FUN_003e5ff8(this, createdBy);
+    m_vtable = &D_0048FCD8;
+    FUN_0045cfb8(&m_boom, 0, sizeof(m_boom));
+    FUN_003e5fa8(&m_nUnk460);
 
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(modelIndex);
-    self->m_vehType = (modelIndex == 0xE9) ? 2 : 1;
-    self->m_nUnk444 = 0;
-    self->m_nUnk358 = 1;
-    self->m_bUnk448 = 0;
-    self->m_nUnk47C = 0;
-    self->m_nUnk480 = 0;
-    self->m_nUnk484 = 0;
-    self->m_fMovingRotation = 0.0f;
-    self->m_fMovingSpeed = 0.0f;
-    self->m_fSkimmerThingTimer = 0.0f;
-    self->m_nPoliceShoutTimer = D_004CD104;
-    self->m_vecUnk450.x = 0.0f;
-    self->m_vecUnk450.y = 0.0f;
-    self->m_vecUnk450.z = 0.0f;
-    self->m_vecUnk450.pad = 0.0f;
-    self->m_nUnk460 = 3;
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(modelIndex));
+    m_vehType = (modelIndex == 0xE9) ? 2 : 1;
+    m_nUnk444 = 0;
+    m_nUnk358 = 1;
+    m_bUnk448 = 0;
+    m_nUnk47C = 0;
+    m_nUnk480 = 0;
+    m_nUnk484 = 0;
+    m_fMovingRotation = 0.0f;
+    m_fMovingSpeed = 0.0f;
+    m_fSkimmerThingTimer = 0.0f;
+    m_nPoliceShoutTimer = D_004CD104;
+    m_vecUnk450.x = 0.0f;
+    m_vecUnk450.y = 0.0f;
+    m_vecUnk450.z = 0.0f;
+    m_vecUnk450.pad = 0.0f;
+    m_nUnk460 = 3;
 
-    typedef void (*SetupModelNodesFn)(void*, s32);
-    ((SetupModelNodesFn)&FUN_0019c5b0)(self, modelIndex);
+    SetModelIndex(static_cast<u32>(modelIndex));
 
-    self->m_pHandlingData = mi->m_pHandlingData;
-    self->m_pFlyingHandlingData = mi->m_pFlyingHandlingData;
-    self->m_pHandling168 = mi->m_pHandling168;
-    self->pBoatHandling = (tBoatHandlingData*)mi->m_pBoatHandlingData;
-    FUN_003f3398(self);
-    FUN_003f3790(self);
+    m_pHandlingData = mi->m_pHandlingData;
+    m_pFlyingHandlingData = mi->m_pFlyingHandlingData;
+    m_pHandling168 = mi->m_pHandling168;
+    pBoatHandling = reinterpret_cast<tBoatHandlingData*>(mi->m_pBoatHandlingData);
+    FUN_003f3398(this);
+    FUN_003f3790(this);
 
-    tHandlingData* handling = (tHandlingData*)self->m_pHandlingData;
-    self->m_fMass = handling->m_fMass;
-    self->m_fTurnMass = handling->m_fTurnMass * 0.5f;
-    self->m_vecTurnSpeedAvg = handling->m_vecCentreOfMass;
+    tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
+    m_fMass = handling->m_fMass;
+    m_fTurnMass = handling->m_fTurnMass * 0.5f;
+    m_vecTurnSpeedAvg = handling->m_vecCentreOfMass;
     f32 drag = handling->m_fDragMult;
     if (0.01f < drag) {
-        self->m_fAirResistance = drag * 0.0005f;
+        m_fAirResistance = drag * 0.0005f;
     } else {
-        self->m_fAirResistance = drag;
+        m_fAirResistance = drag;
     }
-    self->m_fElasticity = 0.1f;
+    m_fElasticity = 0.1f;
 
-    self->m_nBoatFlags = 0x07;
-    self->m_bUnk425 = 0;
-    self->m_fSteerAngle = 0.0f;
-    self->m_fGasPedal = 0.0f;
-    self->m_fBrakePedal = 0.0f;
-    self->m_nUnk428 = 0;
-    self->m_nUnk434 = 0;
-    self->m_fDamage = 0.0f;
-    self->m_pSetOnFireEntity = NULL;
-    self->m_nPhysicalFlags |= 0x0400010000000000ULL;
-    self->m_fPercentSubmerged = handling->m_fBuoyancy;
-    self->m_fPrevVolumeUnderWater = 7.0f;
-    self->m_fOrientation = -9999.99f;
-    self->m_fVolumeUnderWater = 7.0f;
+    m_nBoatFlags = 0x07;
+    m_bUnk425 = 0;
+    m_fSteerAngle = 0.0f;
+    m_fGasPedal = 0.0f;
+    m_fBrakePedal = 0.0f;
+    m_nUnk428 = 0;
+    m_nUnk434 = 0;
+    m_fDamage = 0.0f;
+    m_pSetOnFireEntity = NULL;
+    m_nPhysicalFlags |= 0x0400010000000000ULL;
+    m_fPercentSubmerged = handling->m_fBuoyancy;
+    m_fPrevVolumeUnderWater = 7.0f;
+    m_fOrientation = -9999.99f;
+    m_fVolumeUnderWater = 7.0f;
 
-    u16* wakeData = (u16*)FUN_002bd148(0x184);
+    u16* wakeData = reinterpret_cast<u16*>(FUN_002bd148(0x184));
     wakeData[0] = 0;
-    self->m_pUnk2CC = wakeData;
-    self->m_nAmmoInClip = 0x14;
+    m_pUnk2CC = wakeData;
+    m_nAmmoInClip = 0x14;
 
-    if (self->m_nModelIndex == 0xF8) {
-        self->m_boom.Init(-0.31415927f, 0.31415927f, 0, 2);
+    if (m_nModelIndex == 0xF8) {
+        m_boom.Init(-0.31415927f, 0.31415927f, 0, 2);
     } else {
-        self->m_boom.Init(-0.62831855f, 0.62831855f, 0, 2);
+        m_boom.Init(-0.62831855f, 0.62831855f, 0, 2);
     }
 
-    self->m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
-    self->m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
-    self->m_nUnk44C = 0;
-    if (self->m_nModelIndex == 0xDB) {
-        self->m_nFlags268 |= 0x1000000ULL;
+    m_pUnk170 = FUN_001778a8(FUN_002bd148(0x760));
+    m_pUnk174 = FUN_001778a8(FUN_002bd148(0x760));
+    m_nUnk44C = 0;
+    if (m_nModelIndex == 0xDB) {
+        m_nFlags268 |= 0x1000000ULL;
     }
-    return self;
+    return this;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c200);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019c548(void* object, s32 flags) {
-    CEntity* entity = (CEntity*)object;
-    entity->m_vtable = &D_0048FCD8;
-    FUN_003e5fd0((u8*)object + 0x460, 2);
-    FUN_003e66f8(object, 0);
+void CBoat_Destruct(CBoat* self, s32 flags) {
+    self->m_vtable = &D_0048FCD8;
+    FUN_003e5fd0(&self->m_nUnk460, 2);
+    FUN_003e66f8(self, 0);
     if (flags & 1) {
-        FUN_003e6910(object);
+        FUN_003e6910(self);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c548);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019c5b0(void* object) {
-    FUN_003e6998(object);
-    FUN_0019c5e0(object);
+void CBoat::SetModelIndex(u32 modelIndex) {
+    FUN_003e6998(this, modelIndex);
+    SetupModelNodes();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5b0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019c5e0(void* object) {
-    s32* nodes = (s32*)((u8*)object + 0x3BC);
+void CBoat::SetupModelNodes() {
     for (s32 i = 10; i >= 0; i--) {
-        nodes[i] = 0;
+        m_aBoatNodes[i] = NULL;
     }
-    CEntity* entity = (CEntity*)object;
-    FUN_001072b8(entity->m_pRwObject, nodes);
+    FUN_001072b8(m_pRwObject, m_aBoatNodes);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);

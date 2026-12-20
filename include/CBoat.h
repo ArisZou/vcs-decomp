@@ -85,6 +85,10 @@ public:
     f32 m_fVolumeUnderWater;        // 0x48C
     f32 m_fPrevVolumeUnderWater;    // 0x490
     u8 m_pad494[0x0C];              // 0x494..0x49F
+
+    CBoat* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0019c200");
+    void SetModelIndex(u32 modelIndex) __asm__("FUN_0019c5b0");
+    void SetupModelNodes() __asm__("FUN_0019c5e0");
 };
 
 #endif /* CBOAT_H */
