@@ -210,8 +210,6 @@ extern "C" {
     f32 FUN_001967f8(f32, f32, f32, s32*);
     f32 FUN_004080b8(void);
     void FUN_0036d480(CEntity*, CEntity**);
-    s32 FUN_002a40e0(CCam*, CEntity*, CPed*, const CVectorPad*, CVectorPad*);
-    s32 FUN_002a4538(CCam*, CEntity*, CEntity*, const CVector*, CVectorPad*);
     s32 FUN_002a4740(CCam*, CEntity*, CPed*, const CVectorPad*, CVectorPad*);
     void FUN_0010e1a0(void*, s32, s32);
     void FUN_0010e128(void*, s32, u32);
@@ -247,7 +245,7 @@ extern "C" {
     void FUN_0027f1b0(cAudioManager*);
     void FUN_0027f1e8(cAudioManager*);
     void FUN_002924a0(CCam*);
-    CVectorPad* FUN_00377460(CCamera*);
+    CVectorPad* GetGameCamPosition(CCamera*) __asm__("FUN_00377460");
     void FUN_002a5ea0(u32, u32);
     void* FUN_002a5f78(void*);
     void FUN_002a6ed0(cAudioManager*);
@@ -510,15 +508,16 @@ bool CCam::ProcessArrestCamOne(void) {
             switch (arrestModes[i]) {
             case ARRESTCAM_OVERSHOULDER:
                 if (cop != NULL) {
-                    foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
+                    foundPos = GetLookOverShoulderPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop,
+                                                      targetPos, camSource);
                     pStoredCopPed = cop;
                     cop = NULL;
                 } else if (targetPed != NULL) {
                     for (s32 j = 0; j < targetPed->m_nNumNearPeds; j++) {
                         CPed* nearPed = targetPed->m_apNearPeds[j];
                         if (nearPed->GetPedState() == CPed::PED_ARREST_PLAYER) {
-                            foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
-                                                    &targetPos, &camSource);
+                            foundPos = GetLookOverShoulderPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
+                                                              targetPos, camSource);
                         }
                         if (foundPos != 0) {
                             pStoredCopPed = nearPed;
@@ -529,18 +528,16 @@ bool CCam::ProcessArrestCamOne(void) {
                 break;
             case ARRESTCAM_ALONGGROUND:
                 if (cop != NULL) {
-                    foundPos = FUN_002a4538(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop,
-                                            reinterpret_cast<const CVector*>(&targetPos),
-                                            &camSource);
+                    foundPos = GetLookAlongGroundPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop,
+                                                     targetPos, camSource);
                     pStoredCopPed = cop;
                     cop = NULL;
                 } else if (targetPed != NULL) {
                     for (s32 j = 0; j < targetPed->m_nNumNearPeds; j++) {
                         CPed* nearPed = targetPed->m_apNearPeds[j];
                         if (nearPed->GetPedState() == CPed::PED_ARREST_PLAYER) {
-                            foundPos = FUN_002a4538(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
-                                                    reinterpret_cast<const CVector*>(&targetPos),
-                                                    &camSource);
+                            foundPos = GetLookAlongGroundPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
+                                                             targetPos, camSource);
                         }
                         if (foundPos != 0) {
                             pStoredCopPed = nearPed;
@@ -610,7 +607,8 @@ bool CCam::ProcessArrestCamOne(void) {
     }
 
     if (nUsingWhichCamera == ARRESTCAM_OVERSHOULDER && pStoredCopPed != NULL) {
-        foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), pStoredCopPed, &targetPos, &camSource);
+        foundPos = GetLookOverShoulderPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), pStoredCopPed,
+                                          targetPos, camSource);
         f32 newZ = Source.z + CTimer::GetTimeStep() * 0.1f;
         if (camSource.z > newZ) {
             camSource.z = newZ;
@@ -2616,21 +2614,20 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2e30);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::ProcessSpecialHeightRoutines
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002a2ed0(CCam* cam) {
+void CCam::ProcessSpecialHeightRoutines(void) {
     const f32 kNearPedRadius = 2.1f;
     const f32 kCarProbeAngle = 0.48869222f; // DEGTORAD(28.0f)
 
     bool standingOnBoat = false;
 
     CEntity* cameraTarget = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
-    CVectorPad* gameCamPos = FUN_00377460(&TheCamera);
+    CVectorPad* gameCamPos = GetGameCamPosition(&TheCamera);
 
     f32 toTargetX = cameraTarget->GetPosition().x - gameCamPos->x;
     f32 toTargetY = cameraTarget->GetPosition().y - gameCamPos->y;
     f32 distOnGround = CVectorSqrt(toTargetX * toTargetX + toTargetY * toTargetY);
-    f32 betaAngle = FUN_0044a648(toTargetY, toTargetX);
+    f32 betaAngle = CVectorAtan2(toTargetY, toTargetX);
     if (betaAngle < 0.0f) {
         betaAngle += 6.2831855f;
     }
@@ -2640,26 +2637,26 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
         distOnGround = 10.0f;
     }
 
-    CEntity* camTarget = static_cast<CEntity*>(cam->CamTargetEntity);
+    CEntity* camTarget = CamTargetEntity;
     if (camTarget == NULL || !camTarget->IsPed()) {
         return;
     }
 
-    if (((CPed*)FUN_0024a430())->m_pCurSurface != NULL &&
-        ((CEntity*)((CPed*)FUN_0024a430())->m_pCurSurface)->IsVehicle()) {
-        CVehicle* surface = (CVehicle*)((CPed*)FUN_0024a430())->m_pCurSurface;
+    if (FUN_0024a430()->m_pCurSurface != NULL &&
+        FUN_0024a430()->m_pCurSurface->IsVehicle()) {
+        CVehicle* surface = static_cast<CVehicle*>(FUN_0024a430()->m_pCurSurface);
         if (surface->m_vehType == 1) {
             standingOnBoat = true;
-        } else if (((CVehicle*)((CPed*)FUN_0024a430())->m_pCurSurface)->m_vehType == 2) {
+        } else if (static_cast<CVehicle*>(FUN_0024a430()->m_pCurSurface)->m_vehType == 2) {
             standingOnBoat = true;
         }
     }
 
-    CVectorPad* camPos = FUN_00377460(&TheCamera);
-    f32 camPosZ = camPos->z - cam->m_fCamBufferedHeight;
-    s16 mode = cam->Mode;
+    CVectorPad* camPos = GetGameCamPosition(&TheCamera);
+    f32 camPosZ = camPos->z - m_fCamBufferedHeight;
+    s16 camMode = Mode;
 
-    if (mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM || mode == CCam::MODE_PILLOWS_PAPS) {
+    if (camMode == MODE_FOLLOWPED || camMode == MODE_FIGHT_CAM || camMode == MODE_PILLOWS_PAPS) {
         f32 foundPedZ = -100.0f;
 
         for (s32 i = 0; i < player->m_nNumNearPeds; i++) {
@@ -2667,7 +2664,7 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
             if (nearPed == NULL) {
                 continue;
             }
-            if (nearPed->m_nPedState == 0x3A) {
+            if (nearPed->m_nPedState == CPed::PED_DEAD) {
                 continue;
             }
 
@@ -2689,18 +2686,18 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
                     dz *= invDist;
 
                     const CVectorPad& playerSpeed = player->m_vecFrictionMoveSpeed;
-                    f32 frontSpeed = cam->Front.x * playerSpeed.x +
-                                     cam->Front.y * playerSpeed.y +
-                                     cam->Front.z * playerSpeed.z;
-                    f32 diffX = frontSpeed * cam->Front.x - nearPed->m_vecFrictionMoveSpeed.x;
-                    f32 diffY = frontSpeed * cam->Front.y - nearPed->m_vecFrictionMoveSpeed.y;
-                    f32 diffZ = frontSpeed * cam->Front.z - nearPed->m_vecFrictionMoveSpeed.z;
+                    f32 frontSpeed = Front.x * playerSpeed.x +
+                                     Front.y * playerSpeed.y +
+                                     Front.z * playerSpeed.z;
+                    f32 diffX = frontSpeed * Front.x - nearPed->m_vecFrictionMoveSpeed.x;
+                    f32 diffY = frontSpeed * Front.y - nearPed->m_vecFrictionMoveSpeed.y;
+                    f32 diffZ = frontSpeed * Front.z - nearPed->m_vecFrictionMoveSpeed.z;
                     f32 speedDiff = diffX * dx + diffY * dy + diffZ * dz;
 
                     if (speedDiff > 0.01f) {
-                        if ((cam->m_fPedBetweenCameraHeightOffset > 0.0f &&
+                        if ((m_fPedBetweenCameraHeightOffset > 0.0f &&
                              (dist - kNearPedRadius) / speedDiff < 75.0f) ||
-                            (cam->m_fPedBetweenCameraHeightOffset <= 0.0f &&
+                            (m_fPedBetweenCameraHeightOffset <= 0.0f &&
                              (dist - kNearPedRadius) / speedDiff < 7.5f)) {
                             if (nearPos.z > foundPedZ) {
                                 foundPedZ = nearPos.z;
@@ -2717,7 +2714,7 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
                 pedZDist = foundPedZ - player->GetPosition().z;
             }
 
-            if (mode == CCam::MODE_FOLLOWPED) {
+            if (camMode == MODE_FOLLOWPED) {
                 f32 offset = 0.0f;
                 if (TheCamera.PedZoomIndicator == 1.0f &&
                     player->m_nPedState != 0x3D && player->m_nPedState != 0x3B) {
@@ -2729,22 +2726,22 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
                 if (TheCamera.PedZoomIndicator == 3.0f) {
                     offset = pedZDist + 0.25f;
                 }
-                cam->m_fPedBetweenCameraHeightOffset = offset + 1.3f;
-            } else if (mode == CCam::MODE_FIGHT_CAM) {
-                cam->m_fPedBetweenCameraHeightOffset = pedZDist + 0.5f + 1.3f;
-            } else if (mode == CCam::MODE_PILLOWS_PAPS) {
-                cam->m_fPedBetweenCameraHeightOffset = pedZDist + 0.45f + 1.3f;
+                m_fPedBetweenCameraHeightOffset = offset + 1.3f;
+            } else if (camMode == MODE_FIGHT_CAM) {
+                m_fPedBetweenCameraHeightOffset = pedZDist + 0.5f + 1.3f;
+            } else if (camMode == MODE_PILLOWS_PAPS) {
+                m_fPedBetweenCameraHeightOffset = pedZDist + 0.45f + 1.3f;
             }
         } else {
-            cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+            m_fPedBetweenCameraHeightOffset = 0.0f;
         }
     }
 
-    if (cam->m_bCollisionChecksOn && (mode == CCam::MODE_FOLLOWPED || mode == CCam::MODE_FIGHT_CAM)) {
+    if (m_bCollisionChecksOn && (camMode == MODE_FOLLOWPED || camMode == MODE_FIGHT_CAM)) {
         bool foundCar = false;
         f32 highestCar = 0.0f;
         f32 testDist = distOnGround + 1.25f;
-        if (cam->m_fDimensionOfHighestNearCar > 0.0f) {
+        if (m_fDimensionOfHighestNearCar > 0.0f) {
             testDist += 0.3f;
         }
 
@@ -2759,7 +2756,8 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
         CVectorPad testPoint(testBase.x - testDist * cosAngle,
                              testBase.y - testDist * sinAngle,
                              testBase.z);
-        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+        if (CWorld::ProcessLineOfSight(&targetPos, &testPoint, &colPoint, &hitEntity,
+                                       0, 1, 0, 0, 0, 0, 0, 0, 0) &&
             hitEntity->IsVehicle()) {
             foundCar = true;
             highestCar = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
@@ -2771,7 +2769,8 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
         testPoint = CVectorPad(testBase.x - testDist * cosAngle,
                                testBase.y - testDist * sinAngle,
                                testBase.z);
-        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+        if (CWorld::ProcessLineOfSight(&targetPos, &testPoint, &colPoint, &hitEntity,
+                                       0, 1, 0, 0, 0, 0, 0, 0, 0) &&
             hitEntity->IsVehicle()) {
             f32 height = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
                          CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
@@ -2790,7 +2789,8 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
         testPoint = CVectorPad(testBase.x - testDist * cosAngle,
                                testBase.y - testDist * sinAngle,
                                testBase.z);
-        if (FUN_001908c0(&targetPos, &testPoint, &colPoint, &hitEntity, 0, 1, 0, 0) &&
+        if (CWorld::ProcessLineOfSight(&targetPos, &testPoint, &colPoint, &hitEntity,
+                                       0, 1, 0, 0, 0, 0, 0, 0, 0) &&
             hitEntity->IsVehicle()) {
             f32 height = CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.z -
                          CModelInfo::ms_modelInfoPtrs[hitEntity->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMin.z;
@@ -2805,18 +2805,18 @@ extern "C" void FUN_002a2ed0(CCam* cam) {
         }
 
         if (foundCar) {
-            cam->m_fDimensionOfHighestNearCar = highestCar + 0.1f;
-            if (mode == CCam::MODE_FIGHT_CAM) {
-                cam->m_fDimensionOfHighestNearCar += 0.75f;
+            m_fDimensionOfHighestNearCar = highestCar + 0.1f;
+            if (camMode == MODE_FIGHT_CAM) {
+                m_fDimensionOfHighestNearCar += 0.75f;
             }
         } else {
-            cam->m_fDimensionOfHighestNearCar = 0.0f;
+            m_fDimensionOfHighestNearCar = 0.0f;
         }
     }
 
     if (standingOnBoat) {
-        cam->m_fPedBetweenCameraHeightOffset = 0.0f;
-        cam->m_fDimensionOfHighestNearCar = 1.0f;
+        m_fPedBetweenCameraHeightOffset = 0.0f;
+        m_fDimensionOfHighestNearCar = 1.0f;
     }
 }
 #else
@@ -2824,137 +2824,132 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2ed0);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::Process_LightHouse
-extern "C" void FUN_002a39b0(CCam* cam, const CVectorPad* target, f32, f32, f32) {
-    cam->Source = *target;
-    cam->Source.x = 474.3f;
-    cam->Source.y = -1717.6f;
+void CCam::Process_LightHouse(const CVectorPad& CameraTarget, f32, f32, f32) {
+    Source = CameraTarget;
+    Source.x = 474.3f;
+    Source.y = -1717.6f;
 
-    s32 mode;
-    if (target->z > 57.0f && (*target - cam->Source).Magnitude2D() > 3.2f) {
+    s32 camMode;
+    if (CameraTarget.z > 57.0f && (CameraTarget - Source).Magnitude2D() > 3.2f) {
         // Outside at top
         if (D_00487E04 > 0.0f) {
             D_00487E04 -= D_004CD110;
-            mode = 1;
+            camMode = 1;
         } else {
             D_00487E04 = -24.0f;
-            mode = 2;
+            camMode = 2;
         }
-    } else if (target->z > 57.0f) {
+    } else if (CameraTarget.z > 57.0f) {
         // Inside at top
         if (D_00487E04 < 0.0f) {
             D_00487E04 += D_004CD110;
-            mode = 2;
+            camMode = 2;
         } else {
             D_00487E04 = 24.0f;
-            mode = 1;
+            camMode = 1;
         }
     } else {
         D_00487E04 = 0.0f;
-        mode = 0;
+        camMode = 0;
     }
 
-    if (mode == 2) {
-        cam->Source.z = 57.5f;
-        cam->Front = cam->Source - *target;
-        cam->Front.Normalise();
-        cam->Source.x = target->x - 5.0f * cam->Front.x;
-        cam->Source.y = target->y - 5.0f * cam->Front.y;
-    } else if (mode == 1) {
-        cam->Front = *target - cam->Source;
-        cam->Front.Normalise();
-        cam->Source.x = target->x - 2.0f * cam->Front.x;
-        cam->Source.y = target->y - 2.0f * cam->Front.y;
+    if (camMode == 2) {
+        Source.z = 57.5f;
+        Front = Source - CameraTarget;
+        Front.Normalise();
+        Source.x = CameraTarget.x - 5.0f * Front.x;
+        Source.y = CameraTarget.y - 5.0f * Front.y;
+    } else if (camMode == 1) {
+        Front = CameraTarget - Source;
+        Front.Normalise();
+        Source.x = CameraTarget.x - 2.0f * Front.x;
+        Source.y = CameraTarget.y - 2.0f * Front.y;
     } else {
-        cam->Source.z += 4.0f;
-        cam->Front = *target - cam->Source;
-        cam->Front.Normalise();
-        cam->Source = cam->Source - cam->Front * 4.0f;
-        if (cam->Source.z > 55.0f) {
-            cam->Source.z = 55.0f;
+        Source.z += 4.0f;
+        Front = CameraTarget - Source;
+        Front.Normalise();
+        Source = Source - Front * 4.0f;
+        if (Source.z > 55.0f) {
+            Source.z = 55.0f;
         }
-        cam->Front = *target - cam->Source;
+        Front = CameraTarget - Source;
     }
 
-    cam->m_cvecTargetCoorsForFudgeInter = *target;
-    FUN_002924a0(cam);
+    m_cvecTargetCoorsForFudgeInter = CameraTarget;
+    FUN_002924a0(this);
 
-    cam->Up = CVectorPad(0.0f, 0.0f, 1.0f) + cam->m_cvecCamFixedModeUpOffSet;
-    cam->Up.Normalise();
-    CVectorPad right = CrossProduct(cam->Front, cam->Up);
+    Up = CVectorPad(0.0f, 0.0f, 1.0f) + m_cvecCamFixedModeUpOffSet;
+    Up.Normalise();
+    CVectorPad right = CrossProduct(Front, Up);
     right.Normalise();
-    cam->Up = CrossProduct(right, cam->Front);
+    Up = CrossProduct(right, Front);
 
-    cam->FOV = 70.0f;
+    FOV = 70.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a39b0);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::GetLookOverShoulderPos
-extern "C" s32 FUN_002a40e0(CCam* cam, CEntity* target, CPed* cop,
-                            const CVectorPad* targetCoors, CVectorPad* sourceOut) {
-    (void)cam;
-    if (target == NULL || cop == NULL) {
-        return 0;
+bool CCam::GetLookOverShoulderPos(CEntity* Target, CPed* Cop,
+                                  const CVectorPad& TargetCoors, CVectorPad& SourceOut) {
+    if (Target == NULL || Cop == NULL) {
+        return false;
     }
 
-    CVectorPad copCoors = cop->GetPosition();
-    CVectorPad copToTarget = *targetCoors - copCoors;
-    CVectorPad side = CrossProduct(copToTarget, CVectorPad(0.0f, 0.0f, 1.0f));
-    side.Normalise();
-    copCoors = copCoors + side * 3.0f;
-    copToTarget.Normalise();
-    if (copToTarget.z < -0.7071f) {
-        copToTarget.z = -0.7071f;
-        f32 groundDist = copToTarget.Magnitude2D();
-        if (groundDist > 0.0f) {
-            copToTarget.x *= 0.7071f / groundDist;
-            copToTarget.y *= 0.7071f / groundDist;
+    CVectorPad CopCoors = Cop->GetPosition();
+    CVectorPad CopToTarget = TargetCoors - CopCoors;
+    CVectorPad Side = CrossProduct(CopToTarget, CVectorPad(0.0f, 0.0f, 1.0f));
+    Side.Normalise();
+    CopCoors = CopCoors + Side * 3.0f;
+    CopToTarget.Normalise();
+    if (CopToTarget.z < -0.7071f) {
+        CopToTarget.z = -0.7071f;
+        f32 GroundDist = CopToTarget.Magnitude2D();
+        if (GroundDist > 0.0f) {
+            CopToTarget.x *= 0.7071f / GroundDist;
+            CopToTarget.y *= 0.7071f / GroundDist;
         }
-        copToTarget.Normalise();
-    } else if (copToTarget.z > 0.0f) {
-        copToTarget.z = 0.0f;
-        copToTarget.Normalise();
+        CopToTarget.Normalise();
+    } else if (CopToTarget.z > 0.0f) {
+        CopToTarget.z = 0.0f;
+        CopToTarget.Normalise();
     }
 
-    copCoors = copCoors - copToTarget * 5.0f;
-    copToTarget = *targetCoors - copCoors;
-    f32 dist = copToTarget.Magnitude();
-    if (dist < 8.0f && dist > 0.0f) {
-        copToTarget *= 8.0f / dist;
+    CopCoors = CopCoors - CopToTarget * 5.0f;
+    CopToTarget = TargetCoors - CopCoors;
+    f32 Dist = CopToTarget.Magnitude();
+    if (Dist < 8.0f && Dist > 0.0f) {
+        CopToTarget *= 8.0f / Dist;
     }
-    *sourceOut = *targetCoors - copToTarget;
-    return 1;
+    SourceOut = TargetCoors - CopToTarget;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a40e0);
 #endif
 
 #ifdef NON_MATCHING
-// Offsets a search point beside a pedestrian and snaps it to the ground.
-extern "C" s32 FUN_002a4538(CCam* cam, CEntity* target, CEntity* entity,
-                            const CVector* pos, CVectorPad* out) {
-    (void)cam;
-    if (target == NULL || entity == NULL) {
-        return 0;
+bool CCam::GetLookAlongGroundPos(CEntity* Target, CPed* Cop,
+                                 const CVectorPad& TargetCoors, CVectorPad& SourceOut) {
+    if (Target == NULL || Cop == NULL) {
+        return false;
     }
 
-    CVectorPad dir(pos->x - entity->GetPosition().x,
-                   pos->y - entity->GetPosition().y, 0.0f);
-    dir.Normalise();
+    CVectorPad Dir(TargetCoors.x - Cop->GetPosition().x,
+                   TargetCoors.y - Cop->GetPosition().y, 0.0f);
+    Dir.Normalise();
 
-    out->x = pos->x + dir.x * 5.0f + dir.y * 10.0f;
-    out->y = pos->y + dir.y * 5.0f - dir.x * 10.0f;
-    out->z = pos->z + 5.0f;
+    SourceOut.x = TargetCoors.x + Dir.x * 5.0f + Dir.y * 10.0f;
+    SourceOut.y = TargetCoors.y + Dir.y * 5.0f - Dir.x * 10.0f;
+    SourceOut.z = TargetCoors.z + 5.0f;
 
     s32 foundGround = 0;
-    f32 groundZ = FUN_001967f8(out->x, out->y, out->z, &foundGround);
+    f32 groundZ = CWorld::FindGroundZFor3DCoord(SourceOut.x, SourceOut.y, SourceOut.z, &foundGround);
     if (foundGround != 0) {
-        out->z = groundZ + 0.7f;
+        SourceOut.z = groundZ + 0.7f;
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4538);

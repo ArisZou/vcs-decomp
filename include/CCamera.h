@@ -7,6 +7,7 @@
 #include "CPlaceable.h"
 
 class CEntity;
+class CPed;
 struct CGarage;
 
 struct CMBlur {
@@ -192,6 +193,9 @@ struct CCam {
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
     bool ProcessArrestCamOne(void) __asm__("FUN_0029a8f0");
     bool ProcessArrestCamTwo(void) __asm__("FUN_0029be08");
+    void Process_LightHouse(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_002a39b0");
+    bool GetLookOverShoulderPos(CEntity* Target, CPed* Cop, const CVectorPad& TargetCoors, CVectorPad& SourceOut) __asm__("FUN_002a40e0");
+    bool GetLookAlongGroundPos(CEntity* Target, CPed* Cop, const CVectorPad& TargetCoors, CVectorPad& SourceOut) __asm__("FUN_002a4538");
 };
 
 struct CCamera {
