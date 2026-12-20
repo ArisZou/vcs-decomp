@@ -269,6 +269,7 @@ struct CPedIK {
 
     void GetComponentPosition(CVectorPad& outPos, s32 bone) __asm__("FUN_002edcd8");
     void ExtractYawAndPitchWorld(CMatrix* matrix, f32* yaw, f32* pitch) __asm__("FUN_002edda0");
+    void ExtractAnimFrameYawAndPitch(CPedAnimFrameData* frame, f32* yaw, f32* pitch) __asm__("FUN_002eefe8");
     LimbMoveStatus MoveLimb(LimbOrientation& limb, f32 targetYaw, f32 targetPitch,
                             const LimbMovementInfo& moveInfo) __asm__("FUN_002edf98");
     bool LookAtPosition(const CVector& position) __asm__("FUN_002ee0c8");

@@ -6,6 +6,7 @@
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CAutomobile.h"
+#include "CBuilding.h"
 #include "CEmpireAircraft.h"
 #include "CPed.h"
 #include "CPlayerInfo.h"
@@ -25,6 +26,30 @@ struct CEmpirePlane;
 struct EmpireMapRender;
 struct CEntityGridEntry;
 struct CNearbyEntityGrids;
+
+// Special model indices used by empire building markers (D_0048A040 + 0x36).
+struct EmpireSpecialModelIndices {
+    u8 m_pad00[0x36];
+    u16 m_nEmpireBuildingModel; // 0x36
+};
+
+// One entry in the global empire-building interaction map (D_0051F710).
+struct EmpireMapEntry {
+    CVectorPad m_vecPos;        // 0x00..0x0F
+    void* m_apAnims[6];         // 0x10..0x27
+    s32 m_nStateTime;           // 0x28
+    CBuilding* m_pBuilding;     // 0x2C
+    s32 m_nState;               // 0x30
+    s32 m_bActive;              // 0x34
+    u8 m_pad38[8];              // 0x38..0x3F
+};
+
+struct EmpireMap {
+    s32 m_nTotalEntries;        // 0x00
+    s32 m_nActiveEntries;       // 0x04
+    u8 m_pad08[8];              // 0x08..0x0F
+    EmpireMapEntry m_aEntries[0x3C]; // 0x10..0xF0F
+};
 
 // Track segment recorded for an empire aircraft and later consumed by the
 // tracking HUD/renderer. 0x60 bytes per entry.
@@ -81,10 +106,10 @@ extern "C" {
     extern u8 D_00490958[];
     extern u8 D_00490A58[];
     extern u8 D_0048F098[];
-    extern u8* D_00487A9C;
-    extern u8* D_0048A040;
+    extern CPool* D_00487A9C;
+    extern EmpireSpecialModelIndices* D_0048A040;
     extern s32 D_004CD554;
-    extern u8 D_0051F710[];
+    extern EmpireMap D_0051F710;
     extern CEmpireAircraft* D_00742AA0[];
 
     void FUN_001344d0(void* self, s32 flags);
@@ -157,7 +182,6 @@ extern "C" {
     f32 FUN_004080b8(void);
     void FUN_00410448(void* self, s32 flags);
     void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
-    u8* FUN_002ef430(u8* self);
     void FUN_003e6910(void* ptr);
     void FUN_003f46a8(void* ptr);
     u32 FUN_003f4818(void* ptr);
@@ -181,7 +205,7 @@ extern "C" {
     void FUN_0047a4f0(void* self, void* end, void* value, void* out);
     CQuaternion* FUN_0024e468(CQuaternion* quat, f32 angle, const CVector* axis, s32 flag);
     void FUN_0024e420(const void* quat, void* matrix);
-    void* FUN_002c04a8(void);
+    CMatrix* FUN_002c04a8(void);
     s32 FUN_002c04c8(void* ptr);
     s32 FUN_00285f20(void* pad);
     s32 FUN_00285f40(void* pad);
@@ -240,16 +264,16 @@ extern "C" {
     extern s32 D_004CD104;
     extern s32 D_004CD124;
     extern u32 D_004CD16C;
-    extern u8 D_004E4910[];
+    extern CPlayerInfo D_004E4910[];
     extern u8 D_006F44D0[];
     extern f32 D_006F4500;
     extern f32 D_006F4504;
     extern void* D_0048F048;
     extern s32 D_00520620;
     extern u8 D_00520624;
-    extern s32 D_00520628;
+    extern EmpireMapEntry* D_00520628;
     extern u8 D_0052062C;
-    extern void* D_00520630;
+    extern CPed* D_00520630;
 
     extern u8 D_0051F700[];
     extern s32 D_004CD55C;
@@ -300,7 +324,7 @@ extern "C" {
     s32 FUN_002861d0(void* pad);
     s32 FUN_00286030(void* pad);
     void FUN_00237c30(void* ped);
-    u8* FUN_0024a430(void);
+    CPed* FUN_0024a430(void);
 
     void FUN_00137e28(void* self, s32 a, s32 b, s32 c);
     void FUN_00137ff8(void* self, s32 a, s32 b, s32 c);
@@ -318,28 +342,26 @@ extern "C" {
 
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
-    void FUN_002eefe8(void* self, void* value, f32* out0, f32* out1);
     void FUN_003287d8(CRGBA* col, u8 r, u8 g, u8 b, u8 a);
     void FUN_0046ffb8(void);
 
-    u8* FUN_0024a430(void);
+    CPed* FUN_0024a430(void);
     void FUN_0024a940(void*, s32);
     void FUN_0037c800(void*);
     void FUN_0037c7b8(void*);
-    u8* FUN_001787e8(void*, s32);
+    CAnimBlendAssociation* FUN_001787e8(void*, s32);
     u8* FUN_002852a8(s32);
     void FUN_00219340(u8*, s32);
     void FUN_0046fe00(void);
-    u8* FUN_00225148(f32, void*, void*, s32, s32);
+    CAnimBlendAssociation* FUN_00225148(f32, void*, void*, s32, s32);
     void FUN_0018ece8(void*, void*, void*);
-    u8* FUN_0024a2d0(void);
+    CVehicle* FUN_0024a2d0(void);
     u32 FUN_00408058(void);
     void FUN_00154c38(s32, void*, s32);
     void FUN_003c3208(void*);
     s32 FUN_001fd9e0(void*);
     f32 FUN_0044a648(f32, f32);
     void FUN_003a60c8(void*, f32);
-    void FUN_002ef1e8(u8* self, u8* entry);
     void FUN_002ef390(u8* self, u8* ped);
 
     void UpdateNearbyEntityGrid(CNearbyEntityGrids* self, s32 idx) __asm__("FUN_002ec8f8");
@@ -361,6 +383,12 @@ extern "C" {
     extern const char* D_00488120[];
     extern const char D_00488110[];
     extern s32 D_00488060;
+
+    void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) __asm__("FUN_002ef1e8");
+    EmpireMap* InitialiseEmpireMapEntries(EmpireMap* map) __asm__("FUN_002ef430");
+    void RefreshEmpireMap(EmpireMap* map) __asm__("FUN_002ef4c0");
+    s32 FindNearestEmpireMapEntry(EmpireMap* map, const CVector* pos) __asm__("FUN_002ef5e8");
+    void UpdateEmpireMap(EmpireMap* map) __asm__("FUN_002ef6a8");
 }
 
 #ifdef NON_MATCHING
@@ -4331,7 +4359,7 @@ bool CPedIK::RestoreLookAt(void) {
     if ((headFrame->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
         f32 angle0;
         f32 angle1;
-        FUN_002eefe8(this, headFrame, &angle0, &angle1);
+        ExtractAnimFrameYawAndPitch(headFrame, &angle0, &angle1);
         result = MoveLimb(m_headOrient, angle0, angle1, D_004881C0) == ANGLES_SET_EXACTLY;
     } else {
         headFrame->m_nFlags &= ~ANIM_FRAME_IGNORE_ROTATION;
@@ -4602,37 +4630,37 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eef40);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002eefe8(void* self, void* value, f32* out0, f32* out1) {
-    u8* obj = *(u8**)((u8*)value + 0x10);
-    CMatrix* matrix = (CMatrix*)FUN_002c04a8();
-    FUN_0024e420(obj + 8, matrix);
+void CPedIK::ExtractAnimFrameYawAndPitch(CPedAnimFrameData* frame, f32* yaw, f32* pitch) {
+    RpHAnimStdKeyFrame* keyFrame = frame->m_pHanimFrame;
+    CMatrix* matrix = FUN_002c04a8();
+    FUN_0024e420(&keyFrame->q, matrix);
 
-    f32 dot = matrix->at.x * 0.0f + matrix->at.y * 0.0f + matrix->at.z * 1.0f;
-    if (dot < -1.0f) {
-        dot = -1.0f;
-    } else if (dot > 1.0f) {
-        dot = 1.0f;
+    f32 atZ = matrix->at.x * 0.0f + matrix->at.y * 0.0f + matrix->at.z * 1.0f;
+    if (atZ < -1.0f) {
+        atZ = -1.0f;
+    } else if (atZ > 1.0f) {
+        atZ = 1.0f;
     }
-    f32 angle = FUN_0044a448(dot);
-    *out0 = angle;
+    f32 angle = FUN_0044a448(atZ);
+    *yaw = angle;
     if (matrix->at.y > 0.0f) {
-        *out0 = -angle;
+        *yaw = -angle;
     }
 
-    f32 dot2 = matrix->right.x;
-    if (dot2 < -1.0f) {
-        dot2 = -1.0f;
-    } else if (dot2 > 1.0f) {
-        dot2 = 1.0f;
+    f32 rightX = matrix->right.x;
+    if (rightX < -1.0f) {
+        rightX = -1.0f;
+    } else if (rightX > 1.0f) {
+        rightX = 1.0f;
     }
-    f32 angle2 = FUN_0044a448(dot2);
-    *out1 = angle2;
+    f32 angle2 = FUN_0044a448(rightX);
+    *pitch = angle2;
     if (matrix->up.x > 0.0f) {
-        *out1 = -angle2;
+        *pitch = -angle2;
     }
 
     FUN_002c04c8(matrix);
-    *out1 = 0.0f;
+    *pitch = 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eefe8);
@@ -4640,41 +4668,42 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eefe8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ef1e8(u8* self, u8* entry) {
-    u32 total = 0;
+void CompleteEmpireBuildingEntry(CAnimBlendAssociation* assoc, void* entryData) {
+    EmpireMapEntry* entry = static_cast<EmpireMapEntry*>(entryData);
+    u32 totalDelay = 0;
     for (u32 i = 0; i < 6; i++) {
-        void* ptr = *(void**)(entry + 0x10 + i * 4);
-        if (ptr != NULL) {
-            FUN_003af028(ptr, 3000, 0);
-            total = (total + 3000) & 0xFFFF;
+        void* animData = entry->m_apAnims[i];
+        if (animData != NULL) {
+            FUN_003af028(animData, 3000, 0);
+            totalDelay = (totalDelay + 3000) & 0xFFFF;
         }
     }
 
     D_00520624 = 1;
-    D_00520620 = D_004CD104 + (s32)total;
+    D_00520620 = D_004CD104 + (s32)totalDelay;
     D_0052062C = 0;
-    D_00520628 = (s32)entry;
+    D_00520628 = entry;
 
-    if (*(s32*)(entry + 0x30) == 4) {
-        *(s32*)(entry + 0x30) = 7;
+    if (entry->m_nState == 4) {
+        entry->m_nState = 7;
     } else {
-        *(s32*)(entry + 0x30) = 8;
-        *(s32*)(entry + 0x28) = D_004CD104;
+        entry->m_nState = 8;
+        entry->m_nStateTime = D_004CD104;
     }
 
-    FUN_001ef918(D_00520630, 1);
+    D_00520630->SetMoveState(1);
 
     if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
-    FUN_00225148(8.0f, D_0048F048, *(void**)((u8*)D_00520630 + 0x50),
-                 *(s32*)((u8*)D_00520630 + 0x308), 6);
+    FUN_00225148(8.0f, D_0048F048, D_00520630->m_pRwObject,
+                 D_00520630->m_animGroup, 6);
 
-    if (*(f32*)(self + 0x10) > 0.5f && D_00520630 != NULL) {
+    if (assoc->m_fBlendAmount > 0.5f && D_00520630 != NULL) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        FUN_00225148(8.0f, D_0048F048, *(void**)((u8*)D_00520630 + 0x50), 0, 0xA1);
+        FUN_00225148(8.0f, D_0048F048, D_00520630->m_pRwObject, 0, 0xA1);
     }
     D_00520630 = NULL;
 }
@@ -4700,11 +4729,11 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" u8* FUN_002ef430(u8* self) {
+EmpireMap* InitialiseEmpireMapEntries(EmpireMap* map) {
     for (s32 i = 0; i < 0x3C; i++) {
-        FUN_002ef490(self + 0x10 + i * 0x40);
+        FUN_002ef490(&map->m_aEntries[i]);
     }
-    return self;
+    return map;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef430);
@@ -4723,35 +4752,25 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ef4c0(u8* out) {
-    u8* pool = (u8*)D_00487A9C;
+void RefreshEmpireMap(EmpireMap* map) {
+    CPool* pool = D_00487A9C;
     D_00520624 = 0;
-    D_00520628 = 0;
+    D_00520628 = NULL;
     D_0052062C = 0;
-    D_00520630 = 0;
-    s32* count = (s32*)out;
-    *count = 0;
-    *(s32*)(out + 4) = 0;
+    D_00520630 = NULL;
+    map->m_nTotalEntries = 0;
+    map->m_nActiveEntries = 0;
 
-    u16 modelId = *(u16*)((u8*)D_0048A040 + 0x36);
-    for (s32 i = *(s32*)(pool + 8) - 1; i != -1; i--) {
-        u8* item = NULL;
-        if (i >= 0 && i < *(s32*)(pool + 8) &&
-            (*(u8*)(*(u8**)(pool + 4) + i) & 0x80) == 0) {
-            item = *(u8**)(pool + 0) + i * 0x60;
-        }
-        if (item != NULL && *(s16*)(item + 0x56) == (s16)modelId) {
-            s32 idx = *count;
-            u8* base = out + idx * 0x40;
-            *(u32*)(base + 0x40) = 0;
-            f32* dst = (f32*)(base + 0x10);
-            f32* src = (f32*)(item + 0x30);
-            dst[0] = src[0];
-            dst[1] = src[1];
-            dst[2] = src[2];
-            dst[3] = src[3];
-            *(u8**)(base + 0x3C) = item;
-            *count = idx + 1;
+    u16 modelId = D_0048A040->m_nEmpireBuildingModel;
+    for (s32 i = pool->GetSize() - 1; i != -1; i--) {
+        CBuilding* building = pool->GetSlot<CBuilding>(i);
+        if (building != NULL && building->m_nModelIndex == static_cast<s16>(modelId)) {
+            s32 idx = map->m_nTotalEntries;
+            EmpireMapEntry& entry = map->m_aEntries[idx];
+            entry.m_nState = 0;
+            entry.m_vecPos = building->m_matrix.pos;
+            entry.m_pBuilding = building;
+            map->m_nTotalEntries = idx + 1;
         }
     }
 }
@@ -4763,21 +4782,20 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EF5E0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_002ef5e8(u8* entries, CVector* pos) {
-    s32 count = *(s32*)entries;
+s32 FindNearestEmpireMapEntry(EmpireMap* map, const CVector* pos) {
     s32 bestIdx = -1;
     f32 bestDist = 60.0f;
-    for (s32 i = 0; i < count; i++) {
-        if (*(s32*)(D_0051F710 + 0x40 + i * 0x40) == 0) {
-            f32 dx = *(f32*)(entries + 0x10) - pos->x;
-            f32 dy = *(f32*)(entries + 0x14) - pos->y;
+    for (s32 i = 0; i < map->m_nTotalEntries; i++) {
+        EmpireMapEntry& entry = map->m_aEntries[i];
+        if (D_0051F710.m_aEntries[i].m_nState == 0) {
+            f32 dx = entry.m_vecPos.x - pos->x;
+            f32 dy = entry.m_vecPos.y - pos->y;
             f32 dist = CVectorSqrt(dx * dx + dy * dy);
             if (dist < bestDist) {
                 bestDist = dist;
                 bestIdx = i;
             }
         }
-        entries += 0x40;
     }
     return bestIdx;
 }
@@ -4794,58 +4812,60 @@ static inline f32 empire2_sqrtf(f32 x) {
     __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
     return r;
 }
-extern "C" void FUN_002ef6a8(u8* param_1) {
-    u8* playerPed = FUN_0024a430();
+void UpdateEmpireMap(EmpireMap* map) {
+    CPed* playerPed = FUN_0024a430();
     u32 playerIdx = D_004CD128;
+    CPlayerInfo* playerInfo = &D_004E4910[playerIdx];
 
     if (D_00520624 != 0 && D_00520620 < D_004CD104) {
-        FUN_0024a940(D_004E4910 + playerIdx * 100, 0);
+        playerInfo->MakePlayerSafe(false);
         FUN_0037c800(D_006F44D0);
         D_00520624 = 0;
-        D_00520628 = 0;
+        D_00520628 = NULL;
 
-        u8* anim = FUN_001787e8(*(void**)(playerPed + 0x50), 0xa1);
-        if (anim == NULL || *(f32*)(anim + 0x10) <= 0.5f) {
-            u8* pad = FUN_002852a8(0);
-            *(u16*)(pad + 0x96) &= 0xffbf;
-            if (*(s32*)(playerPed + 0x8c4) == 0x13) {
-                FUN_00219340(playerPed, 1);
+        CAnimBlendAssociation* anim = FUN_001787e8(playerPed->m_pRwObject, 0xA1);
+        if (anim == NULL || anim->m_fBlendAmount <= 0.5f) {
+            CPad* pad = CPad::GetPad(0);
+            pad->DisablePlayerControls &= 0xFFBF;
+            if (playerPed->m_nPedState == 0x13) {
+                playerPed->SetPedState(1);
             }
         } else {
             if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            u8* assoc = FUN_00225148(8.0f, D_0048F048, *(void**)(playerPed + 0x50), 0, 0xa0);
-            *(u32*)(assoc + 8) &= ~4;
+            CAnimBlendAssociation* assoc = FUN_00225148(8.0f, D_0048F048,
+                playerPed->m_pRwObject, 0, 0xA0);
+            assoc->m_nFlags &= ~4;
             FUN_0018ece8(assoc, (void*)FUN_002ef390, playerPed);
         }
     }
 
-    u8* playerVeh = FUN_0024a2d0();
+    CVehicle* playerVeh = FUN_0024a2d0();
     f32 targetX, targetY;
     if (playerVeh != NULL) {
-        targetX = *(f32*)(FUN_0024a2d0() + 0x30);
-        targetY = *(f32*)(FUN_0024a2d0() + 0x34);
+        targetX = FUN_0024a2d0()->m_matrix.pos.x;
+        targetY = FUN_0024a2d0()->m_matrix.pos.y;
     } else {
-        targetX = *(f32*)(playerPed + 0x30);
-        targetY = *(f32*)(playerPed + 0x34);
+        targetX = playerPed->m_matrix.pos.x;
+        targetY = playerPed->m_matrix.pos.y;
     }
 
-    for (s32 i = 0; i < *(s32*)(param_1 + 4); i++) {
-        u8* entry = param_1 + i * 0x40;
-        if (*(s32*)(entry + 0x44) == 0) {
-            u64 flags = *(u64*)(*(u8**)(entry + 0x3c) + 0x48);
-            if ((((u32)(flags >> 0x36) + D_004CD124) & 0xf) == 0) {
-                f32 dy = D_006F4504 - *(f32*)(entry + 0x14);
-                f32 dx = D_006F4500 - *(f32*)(entry + 0x10);
+    for (s32 i = 0; i < map->m_nActiveEntries; i++) {
+        EmpireMapEntry* entry = &map->m_aEntries[i];
+        if (entry->m_bActive == 0) {
+            u64 flags = entry->m_pBuilding->m_nFlags;
+            if ((((u32)(flags >> 0x36) + D_004CD124) & 0xF) == 0) {
+                f32 dy = reinterpret_cast<CMatrix*>(D_006F44D0)->pos.y - entry->m_vecPos.y;
+                f32 dx = reinterpret_cast<CMatrix*>(D_006F44D0)->pos.x - entry->m_vecPos.x;
                 if (dx * dx + dy * dy < 6400.0f) {
-                    *(s32*)(entry + 0x44) = 1;
+                    entry->m_bActive = 1;
                 }
             } else {
                 continue;
             }
         } else {
-            switch (*(s32*)(entry + 0x40)) {
+            switch (entry->m_nState) {
             case 4:
             case 5:
             case 6: {
@@ -4855,34 +4875,27 @@ extern "C" void FUN_002ef6a8(u8* param_1) {
                     blink = (D_004CD104 / 0x758) & 1;
                     sndBlink = (D_004CD16C / 0x758) & 1;
                 }
-                u32* mtx = *(u32**)(entry + 0x3c);
+                CBuilding* building = entry->m_pBuilding;
                 if (blink == 0) {
-                    *(f32*)((u8*)mtx + 0x28) = 1.0f;
+                    building->m_matrix.at.z = 1.0f;
                 } else {
                     u32 r = FUN_00408058();
-                    *(f32*)((u8*)mtx + 0x28) = (f32)(r & 0x3ff) * 6.25e-05f + 1.0f;
+                    building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
                     if (sndBlink == 0) {
-                        FUN_00154c38(0x4c, (u8*)mtx + 0x30, 0);
+                        FUN_00154c38(0x4C, &building->m_matrix.pos, 0);
                     }
                 }
-                if (mtx[0x10] != 0) {
-                    u32* rw = (u32*)mtx[0x10];
-                    rw[0] = mtx[0]; rw[1] = mtx[1]; rw[2] = mtx[2];
-                    rw[4] = mtx[4]; rw[5] = mtx[5]; rw[6] = mtx[6];
-                    rw[8] = mtx[8]; rw[9] = mtx[9]; rw[10] = mtx[10];
-                    rw[12] = mtx[12]; rw[13] = mtx[13]; rw[14] = mtx[14];
-                }
-                FUN_003c3208(mtx);
-                if (playerVeh == NULL && D_0052062C == 0 && FUN_001fd9e0(playerPed) != 0) {
-                    if (empire2_fabsf(targetX - *(f32*)(entry + 0x10)) < 1.0f &&
-                        empire2_fabsf(targetY - *(f32*)(entry + 0x14)) < 1.0f) {
-                        f32 dx = targetX - *(f32*)(entry + 0x10);
-                        f32 dy = targetY - *(f32*)(entry + 0x14);
-                        u8* mtxBytes = *(u8**)(entry + 0x3c);
-                        f32 dot = *(f32*)(mtxBytes + 0x10) * dx + *(f32*)(mtxBytes + 0x14) * dy;
+                building->UpdateRW();
+                building->UpdateRwFrame();
+                if (playerVeh == NULL && D_0052062C == 0 && playerPed->IsPedInControl()) {
+                    f32 dx = targetX - entry->m_vecPos.x;
+                    f32 dy = targetY - entry->m_vecPos.y;
+                    if (empire2_fabsf(dx) < 1.0f && empire2_fabsf(dy) < 1.0f) {
+                        f32 dot = building->m_matrix.up.x * dx +
+                                  building->m_matrix.up.y * dy;
                         if (dot / empire2_sqrtf(dx * dx + dy * dy) < -0.85f) {
-                            f32 ang = FUN_0044a648(targetY - *(f32*)(mtxBytes + 0x34),
-                                                   targetX - *(f32*)(mtxBytes + 0x30));
+                            f32 ang = CVectorAtan2(targetY - building->m_matrix.pos.y,
+                                                   targetX - building->m_matrix.pos.x);
                             if (ang < 0.0f) {
                                 ang += 6.2831855f;
                             }
@@ -4890,19 +4903,20 @@ extern "C" void FUN_002ef6a8(u8* param_1) {
                             if (ang > 6.2831855f) {
                                 ang -= 6.2831855f;
                             }
-                            *(f32*)(playerPed + 0x8e0) = ang;
-                            *(f32*)(playerPed + 0x8e4) = ang;
-                            FUN_003a60c8(playerPed, ang);
-                            FUN_00219340(playerPed, 0x13);
-                            u8* pad = FUN_002852a8(0);
-                            *(u16*)(pad + 0x96) |= 0x40;
+                            playerPed->m_fRotationCur = ang;
+                            playerPed->m_fRotationDest = ang;
+                            playerPed->SetHeading(ang);
+                            playerPed->SetPedState(0x13);
+                            CPad* pad = CPad::GetPad(0);
+                            pad->DisablePlayerControls |= 0x40;
                             FUN_0037c7b8(D_006F44D0);
-                            FUN_0024a940(D_004E4910 + playerIdx * 100, 1);
+                            playerInfo->MakePlayerSafe(true);
                             if (D_0048F048 == NULL) {
                                 FUN_0046fe00();
                             }
-                            u8* assoc = FUN_00225148(4.0f, D_0048F048, *(void**)(playerPed + 0x50), 0, 0x9f);
-                            FUN_0018ece8(assoc, (void*)FUN_002ef1e8, entry + 0x10);
+                            CAnimBlendAssociation* assoc = FUN_00225148(4.0f, D_0048F048,
+                                playerPed->m_pRwObject, 0, 0x9F);
+                            FUN_0018ece8(assoc, (void*)CompleteEmpireBuildingEntry, entry);
                             D_0052062C = 1;
                             D_00520630 = playerPed;
                         }
@@ -4911,40 +4925,34 @@ extern "C" void FUN_002ef6a8(u8* param_1) {
                 break;
             }
             case 8:
-                if (D_004CD104 - *(s32*)(entry + 0x38) > 60000) {
-                    *(s32*)(entry + 0x40) = 6;
+                if (D_004CD104 - entry->m_nStateTime > 60000) {
+                    entry->m_nState = 6;
                 }
                 break;
             case 9: {
                 u32 sndBlink = (D_004CD16C / 0x758) & 1;
-                u32* mtx = *(u32**)(entry + 0x3c);
+                CBuilding* building = entry->m_pBuilding;
                 if (((D_004CD104 / 0x758) & 1) == 0) {
-                    *(f32*)((u8*)mtx + 0x28) = 1.0f;
+                    building->m_matrix.at.z = 1.0f;
                 } else {
                     u32 r = FUN_00408058();
-                    *(f32*)((u8*)mtx + 0x28) = (f32)(r & 0x3ff) * 6.25e-05f + 1.0f;
-                    if (sndBlink == 0 && *(f32*)(FUN_0024a430() + 0x38) > -5.0f) {
-                        FUN_00154c38(0x4c, (u8*)mtx + 0x30, 0);
+                    building->m_matrix.at.z = (f32)(r & 0x3FF) * 6.25e-05f + 1.0f;
+                    if (sndBlink == 0 && FUN_0024a430()->m_matrix.pos.z > -5.0f) {
+                        FUN_00154c38(0x4C, &building->m_matrix.pos, 0);
                     }
                 }
-                if (mtx[0x10] != 0) {
-                    u32* rw = (u32*)mtx[0x10];
-                    rw[0] = mtx[0]; rw[1] = mtx[1]; rw[2] = mtx[2];
-                    rw[4] = mtx[4]; rw[5] = mtx[5]; rw[6] = mtx[6];
-                    rw[8] = mtx[8]; rw[9] = mtx[9]; rw[10] = mtx[10];
-                    rw[12] = mtx[12]; rw[13] = mtx[13]; rw[14] = mtx[14];
-                }
-                FUN_003c3208(mtx);
+                building->UpdateRW();
+                building->UpdateRwFrame();
                 break;
             }
             default:
                 break;
             }
         }
-        f32 dx = D_006F4500 - *(f32*)(entry + 0x10);
-        f32 dy = D_006F4504 - *(f32*)(entry + 0x14);
+        f32 dx = reinterpret_cast<CMatrix*>(D_006F44D0)->pos.x - entry->m_vecPos.x;
+        f32 dy = reinterpret_cast<CMatrix*>(D_006F44D0)->pos.y - entry->m_vecPos.y;
         if (dx * dx + dy * dy > 10000.0f) {
-            *(s32*)(entry + 0x44) = 0;
+            entry->m_bActive = 0;
         }
     }
 }
@@ -5028,7 +5036,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002F0168);
 
 extern "C" void FUN_002f0178(s32 a, s32 b) {
     if (b == 0xFFFF && a != 0) {
-        FUN_002ef430(D_0051F710);
+        InitialiseEmpireMapEntries(&D_0051F710);
     }
 }
 
