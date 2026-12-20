@@ -190,6 +190,15 @@ struct CAnimBlendAssociation {
     f32 m_fSpeed;               // 0x2C..0x2F
     s16 m_nAnimId;              // 0x30..0x31
     s16 m_nGroupId;             // 0x32..0x33
+    s32 m_nCallbackType;        // 0x34..0x37
+    void (*m_pCallback)(CAnimBlendAssociation*, void*); // 0x38..0x3B
+    void* m_pCallbackArg;       // 0x3C..0x3F
+
+    enum {
+        CB_NONE = 0,
+        CB_FINISH = 1,
+        CB_DELETE = 2
+    };
 
     inline f32 GetProgress() const {
         return m_fCurrentTime / m_pHierarchy->m_fTotalTime;

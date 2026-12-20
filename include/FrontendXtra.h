@@ -46,4 +46,28 @@ public:
     u8 m_nPrevSelected;      // 0xEE
 };
 
+struct CFrontendWidgetVector {
+    u32* m_begin;            // 0x00
+    u32* m_end;              // 0x04
+    u32 m_pad08;             // 0x08
+    u32* m_capacity;         // 0x0C
+};
+
+class CFrontendScrollList : public CFrontendWidget {
+public:
+    u8 m_pad2C[0xB0];              // 0x2C..0xDB
+    s32 m_nOrientation;            // 0xDC
+    s32 m_nListType;               // 0xE0
+    f32 m_fScrollOffset;           // 0xE4
+    f32 m_fScrollSpeed;            // 0xE8
+    f32 m_fScrollAccel;            // 0xEC
+    s32 m_nLineSpacing;            // 0xF0
+    s32 m_nItemCount;              // 0xF4
+    CFrontendWidgetVector m_vecItemWidths;     // 0xF8..0x107
+    CFrontendWidgetVector m_vecItemHeights;    // 0x108..0x117
+    u8 m_nRowHeight;               // 0x118
+    u8 m_pad119[3];                // 0x119..0x11B
+    CFrontendWidgetVector m_vecItemLineCounts; // 0x11C..0x12B
+};
+
 #endif

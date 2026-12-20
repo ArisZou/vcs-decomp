@@ -2,6 +2,7 @@
 #include "cAudioManager.h"
 #include "CInstanceList.h"
 #include "CPed.h"
+#include "FrontendXtra.h"
 
 struct CAnimBlendSelection {
     s32 m_bUsePartialBlend;             // 0x00
@@ -21,7 +22,7 @@ extern "C" {
     s32 FUN_002a6740(void* mgr, u16 id, void* pos, s32 unk);
     void FUN_002a66d0(void* mgr, u16 id, void* pos, s32 unk);
     void FUN_002fa740(void* mgr, void* obj);
-    s32 FUN_00156800(f32 dt, void* particle);
+    s32 AnimBlendAssociation_UpdateBlend(f32 timeDelta, CAnimBlendAssociation* assoc) __asm__("FUN_00156800");
     u32 FUN_0018ec88(void* particle, s32 unk);
     void FUN_00401ad8(void* list, void* cb, void* data);
     s32 FUN_0019b320(void* unk);
@@ -283,9 +284,11 @@ void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
 void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
     CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_001557e0");
 void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection) __asm__("FUN_00155c08");
-void FUN_00155e88(u8* param_1, s32* param_2);
-void FUN_00156298(u8* param_1, s32* param_2);
-s32 FUN_00156710(f32 param_1, f32 param_2, void* param_3);
+void FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_00155e88");
+void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_00156298");
+s32 AnimBlendAssociation_UpdateTime(f32 timeDelta, f32 relSpeed, CAnimBlendAssociation* assoc) __asm__("FUN_00156710");
 
 #ifdef NON_MATCHING
 void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) __asm__("FUN_00154d10");
@@ -302,7 +305,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
         CAnimBlendAssociation* nextAssoc;
         do {
             nextAssoc = assoc->m_pNext;
-            if ((timeStep == 0.0f || FUN_00156800(timeStep, assoc) != 0) &&
+            if ((timeStep == 0.0f || AnimBlendAssociation_UpdateBlend(timeStep, assoc) != 0) &&
                 assoc->m_pHierarchy->m_pSequences != NULL) {
                 selection.m_apNodes[nodeCount] = InstanceList_GetNode(assoc, 0);
                 nodeCount++;
@@ -340,9 +343,9 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
         if (0.0f < timeStep) {
             for (assoc = clumpData->m_pNext; assoc != NULL; assoc = assoc->m_pNext) {
                 if (blendScaleSum == 0.0f) {
-                    FUN_00156710(timeStep, 1.0f, assoc);
+                    AnimBlendAssociation_UpdateTime(timeStep, 1.0f, assoc);
                 } else {
-                    FUN_00156710(timeStep, blendWeightSum / blendScaleSum, assoc);
+                    AnimBlendAssociation_UpdateTime(timeStep, blendWeightSum / blendScaleSum, assoc);
                 }
             }
         }
@@ -801,9 +804,9 @@ void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection)
             matrix->pos.z = posZ + entry->m_vecOffset.z;
         }
     } else if ((entry->m_nFlags & ANIM_FRAME_VELOCITY_EXTRACTION_3D) == 0) {
-        FUN_00155e88(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
+        FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(entry, selection);
     } else {
-        FUN_00156298(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
+        FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(entry, selection);
     }
 }
 #else
@@ -811,109 +814,109 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155c08);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00155e88(u8* param_1, s32* param_2) {
-    bool bVar3 = false;
-    f32 fVar9 = 0.0f;
-    s32 iVar2 = *(s32*)(param_1 + 0x10);
-    f32 fStack_c0 = 0.0f, fStack_bc = 0.0f;
-    f32 fStack_b0 = 0.0f, fStack_ac = 0.0f;
-    f32 fStack_a0 = 0.0f, fStack_9c = 0.0f, fStack_98 = 0.0f;
-    f32 fStack_90 = 0.0f, fStack_8c = 0.0f;
-    f32 fStack_70, fStack_6c, fStack_68;
-    u8 auStack_80[16];
-    u8 auStack_60[16];
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, auStack_80);
-    s32* piVar7 = param_2 + 1;
-    s32 iVar4 = 0;
-    if (*param_2 != 0) {
-        if (param_2[1] == 0) goto done_count;
-        do {
-            if (FUN_00281300(*piVar7) != 0 && (*(u32*)(*(s32*)(*piVar7 + 0x18) + 8) & 0x10) != 0) {
-                fVar9 += *(f32*)(*(s32*)(*piVar7 + 0x18) + 0x10);
-            }
-            piVar7++;
-        } while (*piVar7 != 0);
-    }
-    piVar7 = param_2 + 1;
-    if (*piVar7 != 0) {
-        do {
-            if (FUN_00281300(*piVar7) != 0) {
-                u16* puVar5 = (u16*)FUN_00281300(*piVar7);
-                if ((*puVar5 & 2) != 0 && (*(u32*)(*(s32*)(*piVar7 + 0x18) + 8) & 0x40) != 0) {
-                    FUN_00280c80(1.0f - fVar9, *piVar7, &fStack_70);
-                    fStack_bc += fStack_6c;
-                    if (*(s8*)(*(s32*)(*piVar7 + 0x18) + 8) < 0) {
-                        fStack_c0 += fStack_70;
-                    }
+void FrameUpdateCallBackWithVelocityExtractionNonSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) {
+    bool looped = false;
+    f32 totalBlendAmount = 0.0f;
+    RwFrame* frame = reinterpret_cast<RwFrame*>(entry->m_pData);
+    CMatrix* matrix = &frame->modelling;
+    f32 curX = 0.0f, curY = 0.0f;
+    f32 transX = 0.0f, transY = 0.0f;
+    f32 posX = 0.0f, posY = 0.0f, posZ = 0.0f;
+    f32 endX = 0.0f, endY = 0.0f;
+    CVector vec;
+    CQuaternion rot;
+    CQuaternion nodeRot;
+    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+
+    CInstanceNode** nodeSlot = &selection->m_apNodes[0];
+    if (selection->m_bUsePartialBlend != 0) {
+        for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+            if (InstanceNode_GetSequence(*slot) != NULL) {
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+                if ((assoc->m_nFlags & ASSOC_PARTIAL) != 0) {
+                    totalBlendAmount += assoc->m_fBlendAmount;
                 }
             }
-            piVar7++;
-        } while (*piVar7 != 0);
-        iVar4 = param_2[1];
-    }
-done_count:
-    param_2++;
-    if (iVar4 != 0) {
-        do {
-            if (FUN_00281300(*param_2) != 0) {
-                f32 fVar8 = 1.0f - fVar9;
-                s32 lVar6 = FUN_002805f0(fVar8, *param_2, &fStack_70, auStack_60);
-                FUN_004050a8(auStack_80, auStack_60);
-                u16* puVar5 = (u16*)FUN_00281300(*param_2);
-                if ((*puVar5 & 2) != 0) {
-                    fStack_a0 += fStack_70;
-                    fStack_9c += fStack_6c;
-                    fStack_98 += fStack_68;
-                    if ((*(u32*)(*(s32*)(*param_2 + 0x18) + 8) & 0x40) != 0) {
-                        fStack_ac += fStack_6c;
-                        if (*(s8*)(*(s32*)(*param_2 + 0x18) + 8) < 0) {
-                            fStack_b0 += fStack_70;
-                        }
-                        bVar3 = (bool)(bVar3 | (lVar6 != 0));
-                        if (lVar6 != 0) {
-                            FUN_00280e68(fVar8, *param_2, &fStack_70);
-                            fStack_8c += fStack_6c;
-                            if (*(s8*)(*(s32*)(*param_2 + 0x18) + 8) < 0) {
-                                fStack_90 += fStack_70;
-                            }
-                        }
-                    }
-                }
-            }
-            *param_2 += 0x20;
-            param_2++;
-        } while (*param_2 != 0);
-    }
-    u8 bVar1;
-    if ((*param_1 & 2) == 0) {
-        *(u32*)(iVar2 + 0x20) = 0;
-        *(u32*)(iVar2 + 0x18) = 0;
-        *(u32*)(iVar2 + 0x14) = 0;
-        *(u32*)(iVar2 + 0x34) = 0;
-        *(u32*)(iVar2 + 0x30) = 0;
-        *(u32*)(iVar2 + 0x28) = 0;
-        *(u32*)(iVar2 + 0x48) = 0;
-        *(u32*)(iVar2 + 0x44) = 0;
-        *(u32*)(iVar2 + 0x40) = 0;
-        *(f32*)(iVar2 + 0x10) = 1.0f;
-        *(f32*)(iVar2 + 0x38) = 1.0f;
-        *(f32*)(iVar2 + 0x24) = 1.0f;
-        FUN_00405010(auStack_80);
-        FUN_00404d70(auStack_80, (void*)(iVar2 + 0x10));
-        bVar1 = *param_1;
-    } else {
-        bVar1 = *param_1;
-    }
-    if ((bVar1 & 4) == 0) {
-        **(f32**)(D_00481A68 + 0xc) = fStack_b0 - fStack_c0;
-        *(f32*)(*(s32*)(D_00481A68 + 0xc) + 4) = fStack_ac - fStack_bc;
-        if (bVar3) {
-            **(f32**)(D_00481A68 + 0xc) += fStack_90;
-            *(f32*)(*(s32*)(D_00481A68 + 0xc) + 4) += fStack_8c;
         }
-        *(f32*)(iVar2 + 0x40) = fStack_a0 - fStack_b0;
-        *(f32*)(iVar2 + 0x44) = fStack_9c - fStack_ac;
-        *(f32*)(iVar2 + 0x48) = fStack_98;
+    }
+    for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+        if (InstanceNode_GetSequence(*slot) != NULL) {
+            CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
+            CAnimBlendAssociation* assoc =
+                reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+            if (sequence->HasTranslation() &&
+                (assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                InstanceNode_GetCurrentTranslationCompressed(
+                    1.0f - totalBlendAmount, *slot, &vec);
+                curY += vec.y;
+                if ((assoc->m_nFlags & ASSOC_HAS_X_TRANSLATION) != 0) {
+                    curX += vec.x;
+                }
+            }
+        }
+    }
+    for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+        if (InstanceNode_GetSequence(*slot) != NULL) {
+            f32 weight = 1.0f - totalBlendAmount;
+            s32 nodelooped = InstanceNode_UpdateCompressed(weight, *slot, &vec, &nodeRot);
+            FUN_004050a8(&rot, &nodeRot);
+            CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
+            if (sequence->HasTranslation()) {
+                posX += vec.x;
+                posY += vec.y;
+                posZ += vec.z;
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+                if ((assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                    transY += vec.y;
+                    if ((assoc->m_nFlags & ASSOC_HAS_X_TRANSLATION) != 0) {
+                        transX += vec.x;
+                    }
+                    looped = looped || (nodelooped != 0);
+                    if (nodelooped != 0) {
+                        InstanceNode_GetEndTranslationCompressed(weight, *slot, &vec);
+                        endY += vec.y;
+                        if ((assoc->m_nFlags & ASSOC_HAS_X_TRANSLATION) != 0) {
+                            endX += vec.x;
+                        }
+                    }
+                }
+            }
+        }
+        (*slot)++;
+    }
+
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+        matrix->right.x = 1.0f;
+        matrix->right.y = 0.0f;
+        matrix->right.z = 0.0f;
+        matrix->up.x = 0.0f;
+        matrix->up.y = 1.0f;
+        matrix->up.z = 0.0f;
+        matrix->at.x = 0.0f;
+        matrix->at.y = 0.0f;
+        matrix->at.z = 1.0f;
+        matrix->pos.x = 0.0f;
+        matrix->pos.y = 0.0f;
+        matrix->pos.z = 0.0f;
+        FUN_00405010(&rot);
+        FUN_00404d70(&rot, matrix);
+    }
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
+        CAnimBlendClumpData* clumpData =
+            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+        CVector2D* velocity = clumpData->m_pVelocity2d;
+        velocity->x = transX - curX;
+        velocity->y = transY - curY;
+        if (looped) {
+            velocity->x += endX;
+            velocity->y += endY;
+        }
+        matrix->pos.x = posX - transX;
+        matrix->pos.y = posY - transY;
+        matrix->pos.z = posZ;
     }
 }
 #else
@@ -921,104 +924,113 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155e88);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00156298(u8* param_1, s32* param_2) {
-    bool bVar5 = false;
-    f32 fVar10 = 0.0f;
-    s32 iVar2 = *(s32*)(param_1 + 0x10);
-    f32 fStack_d0 = 0.0f, fStack_cc = 0.0f, fStack_c8 = 0.0f;
-    f32 fStack_c0 = 0.0f, fStack_bc = 0.0f, fStack_b8 = 0.0f;
-    f32 fStack_b0 = 0.0f, fStack_ac = 0.0f, fStack_a8 = 0.0f;
-    f32 fStack_a0 = 0.0f, fStack_9c = 0.0f, fStack_98 = 0.0f;
-    f32 fStack_80, fStack_7c, fStack_78;
-    u8 auStack_90[16];
-    u8 auStack_70[28];
-    f32 fStack_54 = 0.0f;
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, auStack_90);
-    s32* piVar8 = param_2 + 1;
-    s32 iVar3 = *param_2;
-    while (iVar3 != 0) {
-        if (FUN_00281300(*piVar8) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x10) != 0) {
-            fVar10 += *(f32*)(*(s32*)(*piVar8 + 0x18) + 0x10);
-        }
-        piVar8++;
-        iVar3 = *piVar8;
-    }
-    param_2++;
-    piVar8 = param_2;
-    do {
-        if (FUN_00281300(*piVar8) != 0) {
-            u16* puVar6 = (u16*)FUN_00281300(*piVar8);
-            if ((*puVar6 & 2) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x40) != 0) {
-                FUN_00280c80(1.0f - fVar10, *piVar8, &fStack_80);
-                fStack_d0 += fStack_80;
-                fStack_cc += fStack_7c;
-                fStack_c8 += fStack_78;
+void FrameUpdateCallBackWith3dVelocityExtractionNonSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) {
+    bool looped = false;
+    f32 totalBlendAmount = 0.0f;
+    RwFrame* frame = reinterpret_cast<RwFrame*>(entry->m_pData);
+    CMatrix* matrix = &frame->modelling;
+    CVector cur;
+    CVector trans;
+    CVector end;
+    CVector pos;
+    cur.x = 0.0f; cur.y = 0.0f; cur.z = 0.0f;
+    trans.x = 0.0f; trans.y = 0.0f; trans.z = 0.0f;
+    end.x = 0.0f; end.y = 0.0f; end.z = 0.0f;
+    pos.x = 0.0f; pos.y = 0.0f; pos.z = 0.0f;
+    CVector vec;
+    CQuaternion rot;
+    CQuaternion nodeRot;
+    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+
+    CInstanceNode** nodeSlot = &selection->m_apNodes[0];
+    if (selection->m_bUsePartialBlend != 0) {
+        for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+            if (InstanceNode_GetSequence(*slot) != NULL) {
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+                if ((assoc->m_nFlags & ASSOC_PARTIAL) != 0) {
+                    totalBlendAmount += assoc->m_fBlendAmount;
+                }
             }
         }
-        piVar8++;
-    } while (*piVar8 != 0);
-    do {
-        if (FUN_00281300(*param_2) != 0) {
-            f32 fVar9 = 1.0f - fVar10;
-            s32 lVar7 = FUN_002805f0(fVar9, *param_2, &fStack_80, auStack_70);
-            FUN_004050a8(auStack_90, auStack_70);
-            u16* puVar6 = (u16*)FUN_00281300(*param_2);
-            if ((*puVar6 & 2) != 0) {
-                fStack_a0 += fStack_80;
-                fStack_9c += fStack_7c;
-                fStack_98 += fStack_78;
-                if ((*(u32*)(*(s32*)(*param_2 + 0x18) + 8) & 0x40) != 0) {
-                    bVar5 = (bool)(bVar5 | (lVar7 != 0));
-                    fStack_c0 += fStack_80;
-                    fStack_bc += fStack_7c;
-                    fStack_b8 += fStack_78;
-                    if (lVar7 != 0) {
-                        FUN_00280e68(fVar9, *param_2, &fStack_80);
-                        fStack_b0 += fStack_80;
-                        fStack_ac += fStack_7c;
-                        fStack_a8 += fStack_78;
+    }
+    for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+        if (InstanceNode_GetSequence(*slot) != NULL) {
+            CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
+            CAnimBlendAssociation* assoc =
+                reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+            if (sequence->HasTranslation() &&
+                (assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                InstanceNode_GetCurrentTranslationCompressed(
+                    1.0f - totalBlendAmount, *slot, &vec);
+                cur.x += vec.x;
+                cur.y += vec.y;
+                cur.z += vec.z;
+            }
+        }
+    }
+    for (CInstanceNode** slot = nodeSlot; *slot != NULL; slot++) {
+        if (InstanceNode_GetSequence(*slot) != NULL) {
+            f32 weight = 1.0f - totalBlendAmount;
+            s32 nodelooped = InstanceNode_UpdateCompressed(weight, *slot, &vec, &nodeRot);
+            FUN_004050a8(&rot, &nodeRot);
+            CAnimBlendSequence* sequence = InstanceNode_GetSequence(*slot);
+            if (sequence->HasTranslation()) {
+                pos.x += vec.x;
+                pos.y += vec.y;
+                pos.z += vec.z;
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>((*slot)->m_pParent);
+                if ((assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                    looped = looped || (nodelooped != 0);
+                    trans.x += vec.x;
+                    trans.y += vec.y;
+                    trans.z += vec.z;
+                    if (nodelooped != 0) {
+                        InstanceNode_GetEndTranslationCompressed(weight, *slot, &vec);
+                        end.x += vec.x;
+                        end.y += vec.y;
+                        end.z += vec.z;
                     }
                 }
             }
         }
-        *param_2 += 0x20;
-        param_2++;
-    } while (*param_2 != 0);
-    u8 bVar1;
-    if ((*param_1 & 2) == 0) {
-        *(u32*)(iVar2 + 0x20) = 0;
-        *(u32*)(iVar2 + 0x18) = 0;
-        *(u32*)(iVar2 + 0x14) = 0;
-        *(u32*)(iVar2 + 0x34) = 0;
-        *(u32*)(iVar2 + 0x30) = 0;
-        *(u32*)(iVar2 + 0x28) = 0;
-        *(u32*)(iVar2 + 0x48) = 0;
-        *(u32*)(iVar2 + 0x44) = 0;
-        *(u32*)(iVar2 + 0x40) = 0;
-        *(f32*)(iVar2 + 0x10) = 1.0f;
-        *(f32*)(iVar2 + 0x38) = 1.0f;
-        *(f32*)(iVar2 + 0x24) = 1.0f;
-        FUN_00405010(auStack_90);
-        FUN_00404d70(auStack_90, (void*)(iVar2 + 0x10));
-        bVar1 = *param_1;
-    } else {
-        bVar1 = *param_1;
+        (*slot)++;
     }
-    if ((bVar1 & 4) == 0) {
-        f32* pfVar4 = *(f32**)(D_00481A68 + 0xc);
-        pfVar4[0] = fStack_c0 - fStack_d0;
-        pfVar4[1] = fStack_bc - fStack_cc;
-        pfVar4[2] = fStack_b8 - fStack_c8;
-        pfVar4[3] = fStack_54;
-        if (bVar5) {
-            pfVar4 = *(f32**)(D_00481A68 + 0xc);
-            pfVar4[0] += fStack_b0;
-            pfVar4[1] += fStack_ac;
-            pfVar4[2] += fStack_a8;
+
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+        matrix->right.x = 1.0f;
+        matrix->right.y = 0.0f;
+        matrix->right.z = 0.0f;
+        matrix->up.x = 0.0f;
+        matrix->up.y = 1.0f;
+        matrix->up.z = 0.0f;
+        matrix->at.x = 0.0f;
+        matrix->at.y = 0.0f;
+        matrix->at.z = 1.0f;
+        matrix->pos.x = 0.0f;
+        matrix->pos.y = 0.0f;
+        matrix->pos.z = 0.0f;
+        FUN_00405010(&rot);
+        FUN_00404d70(&rot, matrix);
+    }
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
+        CAnimBlendClumpData* clumpData =
+            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+        CVectorPad* velocity = clumpData->m_pVelocity3d;
+        velocity->x = trans.x - cur.x;
+        velocity->y = trans.y - cur.y;
+        velocity->z = trans.z - cur.z;
+        velocity->pad = 0.0f;
+        if (looped) {
+            velocity->x += end.x;
+            velocity->y += end.y;
+            velocity->z += end.z;
         }
-        *(f32*)(iVar2 + 0x40) = (fStack_a0 - fStack_c0) + *(f32*)(param_1 + 4);
-        *(f32*)(iVar2 + 0x44) = (fStack_9c - fStack_bc) + *(f32*)(param_1 + 8);
-        *(f32*)(iVar2 + 0x48) = (fStack_98 - fStack_b8) + *(f32*)(param_1 + 0xc);
+        matrix->pos.x = (pos.x - trans.x) + entry->m_vecOffset.x;
+        matrix->pos.y = (pos.y - trans.y) + entry->m_vecOffset.y;
+        matrix->pos.z = (pos.z - trans.z) + entry->m_vecOffset.z;
     }
 }
 #else
@@ -1034,37 +1046,37 @@ u32 FUN_001566e0(s32 param_1) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00156710(f32 param_1, f32 param_2, void* param_3) {
-    u8* iVar2 = (u8*)param_3;
-    u32 uVar1 = *(u32*)(iVar2 + 8);
-    if ((uVar1 & 1) != 0) {
-        f32 fVar3 = *(f32*)(*(s32*)(iVar2 + 0x20) + 0x20);
-        if (fVar3 <= *(f32*)(iVar2 + 0x28)) {
-            *(u32*)(iVar2 + 8) = uVar1 & ~1U;
+s32 AnimBlendAssociation_UpdateTime(f32 timeDelta, f32 relSpeed, CAnimBlendAssociation* assoc) {
+    if ((assoc->m_nFlags & ASSOC_RUNNING) != 0) {
+        f32 totalLength = assoc->m_pHierarchy->m_fTotalTime;
+        if (totalLength <= assoc->m_fCurrentTime) {
+            assoc->m_nFlags &= ~ASSOC_RUNNING;
         } else {
-            if ((uVar1 & 0x20) == 0) {
-                fVar3 = *(f32*)(iVar2 + 0x2c);
+            f32 speed;
+            if ((assoc->m_nFlags & ASSOC_MOVEMENT) == 0) {
+                speed = assoc->m_fSpeed;
             } else {
-                fVar3 = fVar3 * param_2;
+                speed = totalLength * relSpeed;
             }
-            f32 fVar4 = *(f32*)(iVar2 + 0x28) + fVar3 * param_1;
-            *(f32*)(iVar2 + 0xc) = fVar3 * param_1;
-            *(f32*)(iVar2 + 0x28) = fVar4;
-            fVar3 = *(f32*)(*(s32*)(iVar2 + 0x20) + 0x20);
-            if (fVar3 <= fVar4) {
-                uVar1 = *(u32*)(iVar2 + 8);
-                if ((uVar1 & 2) == 0) {
-                    *(f32*)(iVar2 + 0x28) = fVar3;
-                    if ((uVar1 & 8) != 0) {
-                        *(u32*)(iVar2 + 8) = uVar1 | 4;
-                        *(f32*)(iVar2 + 0x24) = -4.0f;
+            f32 timeStep = speed * timeDelta;
+            f32 currentTime = assoc->m_fCurrentTime + timeStep;
+            assoc->m_fTimeStep = timeStep;
+            assoc->m_fCurrentTime = currentTime;
+            totalLength = assoc->m_pHierarchy->m_fTotalTime;
+            if (totalLength <= currentTime) {
+                u32 flags = assoc->m_nFlags;
+                if ((flags & ASSOC_REPEAT) == 0) {
+                    assoc->m_fCurrentTime = totalLength;
+                    if ((flags & ASSOC_FADEOUTWHENDONE) != 0) {
+                        assoc->m_nFlags = flags | ASSOC_DELETEFADEDOUT;
+                        assoc->m_fBlendDelta = -4.0f;
                     }
-                    if (*(s32*)(iVar2 + 0x34) == 1) {
-                        *(s32*)(iVar2 + 0x34) = 0;
-                        ((void (*)(void*, u32))(*(void**)(iVar2 + 0x38)))(param_3, *(u32*)(iVar2 + 0x3c));
+                    if (assoc->m_nCallbackType == CAnimBlendAssociation::CB_FINISH) {
+                        assoc->m_nCallbackType = CAnimBlendAssociation::CB_NONE;
+                        assoc->m_pCallback(assoc, assoc->m_pCallbackArg);
                     }
                 } else {
-                    *(f32*)(iVar2 + 0x28) = fVar4 - fVar3;
+                    assoc->m_fCurrentTime = currentTime - totalLength;
                 }
             }
         }
@@ -1076,35 +1088,34 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156710);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00156800(f32 param_1, void* param_2) {
-    if (param_1 < 0.0f) {
+s32 AnimBlendAssociation_UpdateBlend(f32 timeDelta, CAnimBlendAssociation* assoc) {
+    if (timeDelta < 0.0f) {
         return 1;
     }
-    u8* iVar1 = (u8*)param_2;
-    f32 fVar2 = *(f32*)(iVar1 + 0x10) + *(f32*)(iVar1 + 0x24) * param_1;
-    *(f32*)(iVar1 + 0x10) = fVar2;
-    if (fVar2 <= 0.0f) {
-        if (*(f32*)(iVar1 + 0x24) < 0.0f) {
-            *(f32*)(iVar1 + 0x24) = 0.0f;
-            *(f32*)(iVar1 + 0x10) = 0.0f;
-            if ((*(u32*)(iVar1 + 8) & 4) != 0) {
-                if ((u32)(*(s32*)(iVar1 + 0x34) - 1) < 2) {
-                    ((void (*)(void*, u32))(*(void**)(iVar1 + 0x38)))(param_2, *(u32*)(iVar1 + 0x3c));
+    f32 blendAmount = assoc->m_fBlendAmount + assoc->m_fBlendDelta * timeDelta;
+    assoc->m_fBlendAmount = blendAmount;
+    if (blendAmount <= 0.0f) {
+        if (assoc->m_fBlendDelta < 0.0f) {
+            assoc->m_fBlendDelta = 0.0f;
+            assoc->m_fBlendAmount = 0.0f;
+            if ((assoc->m_nFlags & ASSOC_DELETEFADEDOUT) != 0) {
+                if ((u32)(assoc->m_nCallbackType - 1) < 2) {
+                    assoc->m_pCallback(assoc, assoc->m_pCallbackArg);
                 }
-                if (param_2 != NULL) {
-                    FUN_0018e610(param_2, 3);
+                if (assoc != NULL) {
+                    FUN_0018e610(assoc, 3);
                 }
                 return 0;
             }
         }
     }
-    fVar2 = *(f32*)(iVar1 + 0x10);
-    if (fVar2 <= 1.0f) {
+    blendAmount = assoc->m_fBlendAmount;
+    if (blendAmount <= 1.0f) {
         return 1;
     }
-    *(f32*)(iVar1 + 0x10) = 1.0f;
-    if (0.0f < *(f32*)(iVar1 + 0x24)) {
-        *(f32*)(iVar1 + 0x24) = 0.0f;
+    assoc->m_fBlendAmount = 1.0f;
+    if (0.0f < assoc->m_fBlendDelta) {
+        assoc->m_fBlendDelta = 0.0f;
     }
     return 1;
 }
@@ -1113,29 +1124,29 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156800);
 #endif
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_001568F0);
 
+CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) __asm__("FUN_001568f8");
 #ifdef NON_MATCHING
-void* FUN_001568f8(void* param_1) {
-    FUN_00410380(param_1);
-    u8* iVar1 = (u8*)param_1;
-    *(void**)(iVar1 + 0x28) = &D_0048F9A8;
-    *(s32*)(iVar1 + 0xdc) = 1;
-    *(f32*)(iVar1 + 0xe8) = 0.8f;
-    *(f32*)(iVar1 + 0xec) = 2.25f;
-    *(u8*)(iVar1 + 0x118) = 8;
-    *(s32*)(iVar1 + 0xe0) = 0;
-    *(s32*)(iVar1 + 0xe4) = 0;
-    *(s32*)(iVar1 + 0xf0) = 8;
-    *(s32*)(iVar1 + 0xf4) = 0;
-    *(s32*)(iVar1 + 0xf8) = 0;
-    *(s32*)(iVar1 + 0xfc) = 0;
-    *(s32*)(iVar1 + 0x104) = 0;
-    *(s32*)(iVar1 + 0x108) = 0;
-    *(s32*)(iVar1 + 0x10c) = 0;
-    *(s32*)(iVar1 + 0x114) = 0;
-    *(s32*)(iVar1 + 0x11c) = 0;
-    *(s32*)(iVar1 + 0x120) = 0;
-    *(s32*)(iVar1 + 0x128) = 0;
-    return param_1;
+CFrontendScrollList* InitFrontendScrollList(CFrontendScrollList* list) {
+    FUN_00410380(list);
+    list->m_vtable = &D_0048F9A8;
+    list->m_nOrientation = 1;
+    list->m_fScrollSpeed = 0.8f;
+    list->m_fScrollAccel = 2.25f;
+    list->m_nRowHeight = 8;
+    list->m_nListType = 0;
+    list->m_fScrollOffset = 0.0f;
+    list->m_nLineSpacing = 8;
+    list->m_nItemCount = 0;
+    list->m_vecItemWidths.m_begin = NULL;
+    list->m_vecItemWidths.m_end = NULL;
+    list->m_vecItemWidths.m_capacity = NULL;
+    list->m_vecItemHeights.m_begin = NULL;
+    list->m_vecItemHeights.m_end = NULL;
+    list->m_vecItemHeights.m_capacity = NULL;
+    list->m_vecItemLineCounts.m_begin = NULL;
+    list->m_vecItemLineCounts.m_end = NULL;
+    list->m_vecItemLineCounts.m_capacity = NULL;
+    return list;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001568f8);
@@ -1151,17 +1162,20 @@ static inline void free_vec_buf(s32 start, s32 end) {
     }
 }
 
+void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) __asm__("FUN_00156990");
 #ifdef NON_MATCHING
-void FUN_00156990(void* param_1, s32 param_2) {
-    u8* iVar2 = (u8*)param_1;
-    *(void**)(iVar2 + 0x28) = &D_0048F9A8;
-    *(u32*)(iVar2 + 0xfc) = *(u32*)(iVar2 + 0xf8);
-    *(u32*)(iVar2 + 0x10c) = *(u32*)(iVar2 + 0x108);
-    *(u32*)(iVar2 + 0x120) = *(u32*)(iVar2 + 0x11c);
-    free_vec_buf(*(s32*)(iVar2 + 0x11c), *(s32*)(iVar2 + 0x128));
-    free_vec_buf(*(s32*)(iVar2 + 0x108), *(s32*)(iVar2 + 0x114));
-    free_vec_buf(*(s32*)(iVar2 + 0xf8), *(s32*)(iVar2 + 0x104));
-    FUN_00410448(param_1, param_2);
+void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) {
+    list->m_vtable = &D_0048F9A8;
+    list->m_vecItemWidths.m_end = list->m_vecItemWidths.m_begin;
+    list->m_vecItemHeights.m_end = list->m_vecItemHeights.m_begin;
+    list->m_vecItemLineCounts.m_end = list->m_vecItemLineCounts.m_begin;
+    free_vec_buf(reinterpret_cast<s32>(list->m_vecItemLineCounts.m_begin),
+                 reinterpret_cast<s32>(list->m_vecItemLineCounts.m_capacity));
+    free_vec_buf(reinterpret_cast<s32>(list->m_vecItemHeights.m_begin),
+                 reinterpret_cast<s32>(list->m_vecItemHeights.m_capacity));
+    free_vec_buf(reinterpret_cast<s32>(list->m_vecItemWidths.m_begin),
+                 reinterpret_cast<s32>(list->m_vecItemWidths.m_capacity));
+    FUN_00410448(list, flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156990);
