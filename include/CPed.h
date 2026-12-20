@@ -323,7 +323,7 @@ public:
     }
     u8 m_pad1A8[0x18];          // 0x1A8..0x1BF
     CEntity* m_pTrackedEntity;  // 0x1C0..0x1C3
-    u8 m_pad1C4[0x04];          // 0x1C4..0x1C7
+    f32 m_fFallDistance;        // 0x1C4..0x1C7 (accumulated while in the air)
     union {
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
@@ -342,7 +342,9 @@ public:
             u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
             u64 m_nPedFlags0Pad16_18 : 3;  // 0x1C8 bits 16..18
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
-            u64 m_nPedFlags0Pad20_28 : 9;  // 0x1C8 bits 20..28
+            u64 m_nPedFlags0Pad20 : 1;     // 0x1C8 bit 20
+            u64 bUpdateAnimHeading : 1;   // 0x1C8 bit 21 (0x200000)
+            u64 m_nPedFlags0Pad22_28 : 7; // 0x1C8 bits 22..28
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bUsePedNodeSeek : 1;    // 0x1C8 bit 30 (0x40000000)
             u64 m_nPedFlags0Pad31_40 : 10;
@@ -351,7 +353,7 @@ public:
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
             u64 bCrouchWhenShooting : 1; // 0x1C8 bit 44
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
-            u64 m_nPedFlags0Pad46 : 1;
+            u64 bGetUpAnimStarted : 1;  // 0x1C8 bit 46 (0x400000000000)
             u64 bFleeAfterExitingCar : 1; // 0x1C8 bit 47
             u64 bWanderPathAfterExitingCar : 1; // 0x1C8 bit 48
             u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
@@ -915,6 +917,12 @@ public:
     void SetDrowning() __asm__("FUN_00202208");
     void ProcessDrowning() __asm__("FUN_002026f0");
     void Fall() __asm__("FUN_00202808");
+    void InTheAir() __asm__("FUN_00202d78");
+    void SetLanding() __asm__("FUN_00202f98");
+    void SetGetUp() __asm__("FUN_00203240");
+    void Mug() __asm__("FUN_002038b0");
+    void SetAttackTimer(u32 time) __asm__("FUN_00203a98");
+    void SetShootTimer(u32 time) __asm__("FUN_00203ba0");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
