@@ -72,6 +72,11 @@ struct WaterAnimNode {
     s32 alpha;          // 0x14
 };
 
+struct WaterAtomic {
+    u8 pad00[0x24];                     // 0x00..0x23
+    void (*renderCallback)(void*);      // 0x24
+};
+
 struct WaterRenderGroup {
     u8 pad00[2];        // 0x00..0x01
     u8 flags;           // 0x02
@@ -323,7 +328,7 @@ extern "C" {
     extern CColPoint D_004E52B0;
 
     CMatrix* FUN_001b50b0(void*);
-    void* FUN_0018f440(void*);
+    RwFrame* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
     f32 FUN_00196778(f32, f32);
     void FUN_00175198(s32, s32);
@@ -379,7 +384,12 @@ extern "C" {
     f32 FUN_00369178(f32);
     f32 FUN_0036f0c0(void*);
     f32 WaterLevel_GetNodeViewDistance(CMatrix*, CMatrix*, u32) __asm__("FUN_0036dcc8");
-    s32 FUN_0036edf0(f32, WaterRenderNode*, s32);
+    void WaterLevel_SetRenderCallback(WaterAtomic*, void (*)(void*)) __asm__("FUN_0036ebd8");
+    void WaterLevel_SetupCamera(void*) __asm__("FUN_0036ebf8");
+    s32 WaterLevel_IsNodeInRenderList(f32, WaterRenderNode*, s32) __asm__("FUN_0036edf0");
+    s32 WaterLevel_IsEntityInRenderList(f32, CEntity*) __asm__("FUN_0036ee70");
+    void WaterLevel_RenderNodeList(void) __asm__("FUN_0036eed0");
+    void WaterLevel_RenderAlphaList(void) __asm__("FUN_0036ef38");
     void FUN_0036efa8(AlphaList*);
     void FUN_00447670(s32, s16, s16, s16);
     void FUN_0036f188(s32, s32);
@@ -1404,7 +1414,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode* node) {
             (mat->pos.x - D_00488E0C[0]) * animMat->at.x +
             (mat->pos.y - D_00488E0C[1]) * animMat->at.y +
             (mat->pos.z - D_00488E0C[2]) * animMat->at.z;
-        if (FUN_0036edf0(dist, node, 1) == 0) {
+        if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
             FUN_0039ec18(node);
         }
     }
@@ -1425,7 +1435,7 @@ WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode* node) {
             ((mat->pos.x - D_00488E0C[0]) * animMat->right.x +
              (mat->pos.y - D_00488E0C[1]) * animMat->right.y +
              (mat->pos.z - D_00488E0C[2]) * animMat->right.z);
-        if (FUN_0036edf0(dist, node, 1) == 0) {
+        if (WaterLevel_IsNodeInRenderList(dist, node, 1) == 0) {
             FUN_0039ec18(node);
         }
     }
@@ -1499,11 +1509,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036eb70);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (redundant null check optimized out)
-extern "C" void FUN_0036ebd8(u8* param_1, void* param_2) {
-    if (param_2 == NULL) {
-        param_2 = (void*)FUN_0039ec18;
+void WaterLevel_SetRenderCallback(WaterAtomic* atomic, void (*renderCallback)(void*)) {
+    if (renderCallback == NULL) {
+        renderCallback = FUN_0039ec18;
     }
-    *(void**)(param_1 + 0x24) = param_2;
+    atomic->renderCallback = renderCallback;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
@@ -1511,13 +1521,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ebd8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0036ebf8(void* param) {
-    D_00488E08 = param;
-    D_00488E0C = (f32*)((u8*)FUN_0018f440(param) + 0x40);
+void WaterLevel_SetupCamera(void* camera) {
+    D_00488E08 = camera;
+    RwFrame* cameraFrame = FUN_0018f440(camera);
+    D_00488E0C = &cameraFrame->modelling.pos.x;
 
     f32 lod = TheCamera.LODDistMultiplier;
     s16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-    if (camMode == 1 || camMode == 0x25) {
+    if (camMode == CCam::MODE_TOPDOWN || camMode == CCam::MODE_TOP_DOWN_PED) {
         D_004CD5C0 = 1000000.0f;
     } else {
         D_004CD5C0 = lod * lod * 400.0f;
@@ -1571,7 +1582,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EDE0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036edf0(f32 dist, WaterRenderNode* renderNode, s32 useAlpha) {
+s32 WaterLevel_IsNodeInRenderList(f32 dist, WaterRenderNode* renderNode, s32 useAlpha) {
     WaterAlphaKey key;
     key.renderNode = renderNode;
     key.dist = dist;
@@ -1580,7 +1591,7 @@ extern "C" s32 FUN_0036edf0(f32 dist, WaterRenderNode* renderNode, s32 useAlpha)
     }
 
     u8 alpha = 0xFF;
-    FUN_00120c40(renderNode->frame, (void*)func_0036EDE0, (u32)&alpha);
+    FUN_00120c40(renderNode->frame, (void*)func_0036EDE0, reinterpret_cast<u32>(&alpha));
     key.alpha = alpha;
     return FUN_0047c250(D_006F4078, &key) != NULL;
 }
@@ -1590,11 +1601,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036edf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0036ee70(f32 dist, CEntity* ent) {
+s32 WaterLevel_IsEntityInRenderList(f32 dist, CEntity* ent) {
     EntityListKey key;
     key.entity = ent;
     key.dist = dist;
-    if ((ent->m_nFlags & (1ULL << 45)) != 0 &&
+    if (ent->m_bFlag45 &&
         FUN_0047c2f0(D_006F4118, &key) != NULL) {
         return 1;
     }
@@ -1606,9 +1617,10 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ee70);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (load-delay nop scheduling diff)
-extern "C" void FUN_0036eed0(void) {
-    for (AlphaNode* p = D_006F4030.head; p != (AlphaNode*)&D_006F4030; p = p->next) {
-        FUN_0039ec18(p->item);
+void WaterLevel_RenderNodeList(void) {
+    AlphaNode* sentinel = reinterpret_cast<AlphaNode*>(&D_006F4030);
+    for (AlphaNode* node = D_006F4030.head; node != sentinel; node = node->next) {
+        FUN_0039ec18(node->item);
     }
 }
 #else
@@ -1619,10 +1631,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EF28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0036ef38(void) {
-    WaterAlphaListPool* pool = (WaterAlphaListPool*)D_006F4078;
+void WaterLevel_RenderAlphaList(void) {
+    WaterAlphaListPool* pool = reinterpret_cast<WaterAlphaListPool*>(D_006F4078);
+    WaterAlphaNode* sentinel = reinterpret_cast<WaterAlphaNode*>(pool);
     WaterAlphaNode* node = pool->head;
-    if (node == (WaterAlphaNode*)pool) {
+    if (node == sentinel) {
         return;
     }
     do {
@@ -1630,7 +1643,7 @@ extern "C" void FUN_0036ef38(void) {
         FUN_00120c40(renderNode->frame, (void*)func_0036EF28, node->alpha);
         FUN_0039ec18(renderNode);
         node = node->next;
-    } while (node != (WaterAlphaNode*)pool);
+    } while (node != sentinel);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ef38);
