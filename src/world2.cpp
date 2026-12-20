@@ -111,7 +111,15 @@ struct RpAtomic {
     u8 m_pad00[0x14];
     void* m_pGeometry;    // 0x14
 };
-struct RpClump;
+struct RpSkin {
+    u32 m_nNumBones;               // 0x00
+    u8 m_pad04[8];                 // 0x04..0x0B
+    CMatrix* m_pSkinToBoneMatrices; // 0x0C
+};
+struct RpClump {
+    u8 m_pad00[0x04];             // 0x00..0x03
+    RwFrame* m_pFrame;            // 0x04
+};
 struct RwTexture;
 struct RwTexDictionary;
 
@@ -222,8 +230,8 @@ extern "C" {
     void FUN_003f3398(void*);
     void FUN_003f3790(void*);
     void* FUN_001778a8(void*);
-    void FUN_00175280(void*, void*, s32, void*);
-    u32 FUN_0024e668(void*);
+    void RwV3dTransformPoints(CVector* dst, const CVectorPad* src, s32 numPoints, const CMatrix* matrix) __asm__("FUN_00175280");
+    s32 RpSkinGetNumBones(RpSkin* skin) __asm__("FUN_0024e668");
     void FUN_00133258(void*, s16);
     void FUN_001337c8(void);
     void FUN_00174a90(void*, s32);
@@ -419,10 +427,10 @@ extern "C" {
     s32 FUN_0010a668(void*, s32, s32, s32);
     u32 FUN_0045d680(const char*);
     void FUN_0019b070(void*, const char*, u32, const char*);
-    u32 FUN_0019b4a8(void*, u32*);
-    u32 FUN_0024eb98(void*);
-    void* FUN_0024eb90(void*);
-    void FUN_001b4618(void*, void*, void*);
+    RwFrame* GetAnimHierarchyFromClumpCB(RwFrame* frame, void* data) __asm__("FUN_0019b4a8");
+    RpHAnimHierarchy* RpHAnimFrameGetHierarchy(RwFrame* frame) __asm__("FUN_0024eb98");
+    CMatrix* RpSkinGetSkinToBoneMatrices(RpSkin* skin) __asm__("FUN_0024eb90");
+    RwFrame* RwFrameForAllChildren(RwFrame* frame, RwFrame* (*callback)(RwFrame*, void*), void* data) __asm__("FUN_001b4618");
     void* FUN_002bd178(s32);
     void FUN_001072b8(void*, void*);
 
@@ -454,7 +462,7 @@ extern "C" {
     void FUN_0019c628(void*, s32, CVector4*);
     void FUN_0019a128(void*, s32, const char*);
     void lua_dostring(void*, const char*) __asm__("FUN_0019b0a0");
-    u32 FUN_0019b500(void*);
+    RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* clump) __asm__("FUN_0019b500");
     CGenericArray* FUN_0019c180(CGenericArray*, s32, void*);
     void FUN_0019c5e0(void*);
     void FUN_0019c5b0(void*);
@@ -479,18 +487,20 @@ extern "C" {
     RwFrame* RwFrameForAllObjects(RwFrame* frame, RwObject* (*callback)(RwObject*, void*), void* data) __asm__("FUN_001b47a0");
     RwTexture* GetFirstTextureCallback(RwTexture* texture, void* data) __asm__("func_0019B2C8 + 0x10");
     RwTexDictionary* RwTexDictionaryForAllTextures(RwTexDictionary* txd, RwTexture* (*callback)(RwTexture*, void*), void* data) __asm__("FUN_00346a10");
-    void* RpSkinGeometryGetSkin(void* geometry) __asm__("FUN_0024e650");
+    RpSkin* RpSkinGeometryGetSkin(void* geometry) __asm__("FUN_0024e650");
     RpHAnimAnimation* RpHAnimAnimationCreate(s32 typeID, s32 numFrames, s32 flags, f32 duration) __asm__("FUN_0024e7b8");
     RpHAnimHierarchy* RpSkinAtomicGetHAnimHierarchy(RpAtomic* atomic) __asm__("FUN_0024ebb0");
     RpClump* RpClumpForAllAtomics(RpClump* clump, RpAtomic* (*callback)(RpAtomic*, void*), void* data) __asm__("FUN_002c01f8");
-    void FUN_0019b550(void*, void*, s32);
-    void FUN_0019b5b0(void*, void*, s32);
+    void CopySkinToBoneMatrix(CMatrix* out, RpSkin* skin, s32 index) __asm__("FUN_0019b550");
+    void GetInvertedSkinToBoneMatrix(CMatrix* out, RpSkin* skin, s32 index) __asm__("FUN_0019b5b0");
     void* FUN_0019c1d0(void*, s32);
     bool emptybuffer(luaL_Buffer*) __asm__("FUN_0019a9a0");
     void adjuststack(luaL_Buffer*) __asm__("FUN_0019aa08");
     void FUN_0010a8c0(void*, s32);
-    void FUN_002c0bd8(void*, void*);
-    u32 FUN_0024e650(void*);
+    CMatrix* RwMatrixInvert(CMatrix* out, const CMatrix* in) __asm__("FUN_002c0bd8");
+    void SkinGetBonePositionsToTable(RpClump* clump, CVector* boneTable) __asm__("FUN_0019b5e8");
+    CVectorPad* ClipSegmentToArea(CVectorPad* out, const CVectorPad* start, const CVectorPad* end,
+                                  const f32* areaMin, const f32* areaMax) __asm__("FUN_0019b718");
     void* FUN_0024e7b8(s32, s32, s32, f32);
     void FUN_003e6998(void*);
     void FUN_0019c5e0(void*);
@@ -1237,27 +1247,26 @@ RpHAnimHierarchy* GetAnimHierarchyFromSkinClump(RpClump* clump) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b478);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0019b4a8(void* object, u32* out) {
-    u32 handle = FUN_0024eb98(object);
-    if (handle == 0) {
-        FUN_001b4618(object, (void*)FUN_0019b4a8, out);
-        return (u32)object;
+RwFrame* GetAnimHierarchyFromClumpCB(RwFrame* frame, void* data) {
+    RpHAnimHierarchy* hierarchy = RpHAnimFrameGetHierarchy(frame);
+    if (hierarchy == NULL) {
+        RwFrameForAllChildren(frame, GetAnimHierarchyFromClumpCB, data);
+        return frame;
     }
-    *out = handle;
-    return 0;
+    *static_cast<RpHAnimHierarchy**>(data) = hierarchy;
+    return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b4a8);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0019b500(void* object) {
-    u32 result = 0;
-    u32 node = *(u32*)((u8*)object + 4);
-    result = FUN_0024eb98((void*)node);
-    if (result == 0) {
-        FUN_001b4618((void*)node, (void*)FUN_0019b4a8, &result);
+RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* clump) {
+    RwFrame* frame = clump->m_pFrame;
+    RpHAnimHierarchy* hierarchy = RpHAnimFrameGetHierarchy(frame);
+    if (hierarchy == NULL) {
+        RwFrameForAllChildren(frame, GetAnimHierarchyFromClumpCB, &hierarchy);
     }
-    return result;
+    return hierarchy;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b500);
@@ -1267,9 +1276,9 @@ struct __attribute__((aligned(16))) World2PackedVec4 {
     f32 x, y, z, w;
 };
 
-void FUN_0019b550(void* out, void* object, s32 index) {
-    World2PackedVec4* dst = (World2PackedVec4*)out;
-    World2PackedVec4* src = (World2PackedVec4*)FUN_0024eb90(object) + index * 4;
+void CopySkinToBoneMatrix(CMatrix* out, RpSkin* skin, s32 index) {
+    World2PackedVec4* dst = reinterpret_cast<World2PackedVec4*>(out);
+    World2PackedVec4* src = reinterpret_cast<World2PackedVec4*>(RpSkinGetSkinToBoneMatrices(skin)) + index * 4;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -1279,58 +1288,47 @@ void FUN_0019b550(void* out, void* object, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b550);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019b5b0(void* out, void* param2, s32 param3) {
-    u8 buffer[64];
-    FUN_0019b550(buffer, param2, param3);
-    FUN_002c0bd8(out, buffer);
+void GetInvertedSkinToBoneMatrix(CMatrix* out, RpSkin* skin, s32 index) {
+    CMatrix matrix;
+    CopySkinToBoneMatrix(&matrix, skin, index);
+    RwMatrixInvert(out, &matrix);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b5b0);
 #endif
 #ifdef NON_MATCHING
-struct World2Skin {
-    u32 numBones;       // 0x00
-    u8 pad04[8];        // 0x04..0x0B
-    void* matrices;     // 0x0C
-};
-
-struct World2Atomic {
-    u8 pad00[0x14];
-    void* geometry;     // 0x14
-};
-
 // SkinGetBonePositionsToTable (RwHelper.cpp)
-void FUN_0019b5e8(void* clump, CVector* boneTable) {
+void SkinGetBonePositionsToTable(RpClump* clump, CVector* boneTable) {
     if (boneTable == NULL) {
         return;
     }
-    World2Atomic* atomic = (World2Atomic*)GetFirstAtomic(clump);
-    World2Skin* skin = (World2Skin*)FUN_0024e650(atomic->geometry);
-    RpHAnimHierarchy* hierarchy = GetAnimHierarchyFromSkinClump(static_cast<RpClump*>(clump));
+    RpAtomic* atomic = reinterpret_cast<RpAtomic*>(GetFirstAtomic(clump));
+    RpSkin* skin = RpSkinGeometryGetSkin(atomic->m_pGeometry);
+    RpHAnimHierarchy* hierarchy = GetAnimHierarchyFromSkinClump(clump);
 
     boneTable[0].x = 0.0f;
     boneTable[0].y = 0.0f;
     boneTable[0].z = 0.0f;
 
-    s32 numBones = (s32)FUN_0024e668(skin);
+    s32 numBones = RpSkinGetNumBones(skin);
     s32 parent = 0;
     s32 sp = 0;
-    s32 stack[32];
+    s32 patchStack[32];
     for (s32 i = 1; i < numBones; i++) {
         CMatrix invMat;
         CMatrix parentMat;
-        FUN_0019b5b0(&invMat, skin, i);
-        FUN_0019b550(&parentMat, skin, parent);
-        FUN_00175280(&boneTable[i], &invMat.pos, 1, &parentMat);
+        GetInvertedSkinToBoneMatrix(&invMat, skin, i);
+        CopySkinToBoneMatrix(&parentMat, skin, parent);
+        RwV3dTransformPoints(&boneTable[i], &invMat.pos, 1, &parentMat);
 
         u8 flags = hierarchy->pNodeInfo[i].flags;
         if ((flags & 2) != 0) {
             sp++;
-            stack[sp] = parent;
+            patchStack[sp] = parent;
         }
         parent = i;
         if ((flags & 1) != 0) {
-            parent = stack[sp];
+            parent = patchStack[sp];
             sp--;
         }
     }
@@ -1339,8 +1337,8 @@ void FUN_0019b5e8(void* clump, CVector* boneTable) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b5e8);
 #endif
 #ifdef NON_MATCHING
-CVectorPad* FUN_0019b718(CVectorPad* out, const CVectorPad* start, const CVectorPad* end,
-                         const f32* areaMin, const f32* areaMax) {
+CVectorPad* ClipSegmentToArea(CVectorPad* out, const CVectorPad* start, const CVectorPad* end,
+                              const f32* areaMin, const f32* areaMax) {
     f32 endX = end->x;
     f32 endY = end->y;
     f32 endZ = end->z;
