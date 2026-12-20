@@ -1,6 +1,10 @@
 #include "common.h"
 #include "CPhysical.h"
+#include "CPed.h"
+#include "CModelInfo.h"
+#include "CTimer.h"
 #include "CVector.h"
+#include "General.h"
 #include <math.h>
 
 extern "C" {
@@ -75,7 +79,7 @@ extern "C" {
     void FUN_00218478(void* ped, void* ent);
     void FUN_00218500(void* ped, void* pos);
     void FUN_002185d0(void* ped, void* ent);
-    void FUN_00218640(void* ped, void* pos);
+    void FUN_00218640(void* ped, const void* pos);
     void FUN_002186b0(void* ped, void* node);
     void FUN_002186e8(void* ped, s32 val);
     void FUN_00218750(void* ped);
@@ -378,6 +382,9 @@ struct Vec4Pad {
     f32 x, y, z, w;
 };
 
+static const f32 PI = 3.1415927f;
+static const f32 TWO_PI = 6.2831855f;
+
 static inline f32 fast_sqrtf(f32 x) {
     f32 r;
     __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));
@@ -397,29 +404,30 @@ struct AttEntry {
 }; // size 0x30
 
 #ifdef NON_MATCHING
-void FUN_00205a68(u8* ped, f32* pos, s32 time) {
-    void* info = (*(void* (*)(u8*))(*(u32*)(*(s32*)(ped + 0x5c) + 0x70)))(ped);
-    s32 infoIdx = (*(s32 (*)(void*))(*(u32*)(*(s32*)((u8*)info + 0x28) + 8)))(info);
-    if (((*(u64*)(*(s32*)(D_00481960 + 8) + infoIdx * 0x40 + 0x28) >> 0x22) & 1) == 0 &&
-        *(u32*)(ped + 0x81c) <= D_004CD104 &&
-        FUN_001fd9e0(ped) != 0 &&
-        (*(u64*)(ped + 0x1c8) & 0x20000000000ULL) == 0) {
-        if (*(s32*)(ped + 0x8c4) != 9) {
-            FUN_00392e68(ped);
-            FUN_00219340(ped, 8);
-            FUN_001ef918(ped, 4);
-            FUN_00218640(ped, pos);
+void CPed::SetFlee(const CVector2D& from, s32 time) {
+    CPedHostInfo* hostInfo = GetPedHostInfo();
+    s32 animGroupId = hostInfo->GetAnimGroupId();
+    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0 &&
+        m_nPedStateTimer <= CTimer::GetTimeInMilliseconds() &&
+        IsPedInControl() &&
+        !bKindaStayInSamePlace) {
+        if (m_nPedState != PED_FLEE_ENTITY) {
+            SetStoredState();
+            SetPedState(PED_FLEE_POS);
+            SetMoveState(PEDMOVE_RUN);
+            FUN_00218640(this, &from);
         }
-        *(u64*)(ped + 0x1c8) |= 0x40000000ULL;
-        FUN_00218750(ped);
-        *(u32*)(ped + 0x558) = D_004CD104 + time;
-        f32 angle = FUN_0044a648(pos[0] - *(f32*)(ped + 0x30), *(f32*)(ped + 0x34) - pos[1]);
-        f32 normAngle = FUN_00369178(angle);
-        *(f32*)(ped + 0x8e4) = normAngle;
-        if (*(f32*)(ped + 0x8e0) + 3.1415927f < normAngle) {
-            *(f32*)(ped + 0x8e4) = normAngle - 6.2831855f;
-        } else if (normAngle < *(f32*)(ped + 0x8e0) - 3.1415927f) {
-            *(f32*)(ped + 0x8e4) = normAngle + 6.2831855f;
+        bUsePedNodeSeek = true;
+        FUN_00218750(this);
+        m_fleeTimer = CTimer::GetTimeInMilliseconds() + time;
+        f32 angle = CVectorAtan2(from.x - m_matrix.pos.x, m_matrix.pos.y - from.y);
+        f32 normAngle = CGeneral::LimitRadianAngle(angle);
+        m_fRotationDest = normAngle;
+        if (m_fRotationCur + PI < normAngle) {
+            m_fRotationDest = normAngle - TWO_PI;
+        } else if (normAngle < m_fRotationCur - PI) {
+            m_fRotationDest = normAngle + TWO_PI;
         }
     }
 }
@@ -428,30 +436,32 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00205a68);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00205c20(u8* ped, u8* ent, s32 time) {
-    void* info = (*(void* (*)(u8*))(*(u32*)(*(s32*)(ped + 0x5c) + 0x70)))(ped);
-    s32 infoIdx = (*(s32 (*)(void*))(*(u32*)(*(s32*)((u8*)info + 0x28) + 8)))(info);
-    if (((*(u64*)(*(s32*)(D_00481960 + 8) + infoIdx * 0x40 + 0x28) >> 0x22) & 1) == 0 &&
-        FUN_001fd9e0(ped) != 0 &&
-        (*(u64*)(ped + 0x1c8) & 0x20000000000ULL) == 0 &&
-        ent != NULL) {
-        FUN_00392e68(ped);
-        FUN_001ef918(ped, 4);
-        FUN_00219340(ped, 9);
-        *(u64*)(ped + 0x1c8) |= 0x40000000ULL;
-        FUN_002185d0(ped, ent);
+void CPed::SetFlee(CEntity* fleeFrom, s32 time) {
+    CPedHostInfo* hostInfo = GetPedHostInfo();
+    s32 animGroupId = hostInfo->GetAnimGroupId();
+    CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+    if (((animGroups[animGroupId].m_nFlags >> 34) & 1) == 0 &&
+        IsPedInControl() &&
+        !bKindaStayInSamePlace &&
+        fleeFrom != NULL) {
+        SetStoredState();
+        SetMoveState(PEDMOVE_RUN);
+        SetPedState(PED_FLEE_ENTITY);
+        bUsePedNodeSeek = true;
+        FUN_002185d0(this, fleeFrom);
         if (time < 1) {
-            *(u32*)(ped + 0x558) = 0;
+            m_fleeTimer = 0;
         } else {
-            *(u32*)(ped + 0x558) = D_004CD104 + time;
+            m_fleeTimer = CTimer::GetTimeInMilliseconds() + time;
         }
-        f32 angle = FUN_0044a648(*(f32*)(ent + 0x30) - *(f32*)(ped + 0x30), *(f32*)(ped + 0x34) - *(f32*)(ent + 0x34));
-        f32 normAngle = FUN_00369178(angle);
-        *(f32*)(ped + 0x8e4) = normAngle;
-        if (*(f32*)(ped + 0x8e0) + 3.1415927f < normAngle) {
-            *(f32*)(ped + 0x8e4) = normAngle - 6.2831855f;
-        } else if (normAngle < *(f32*)(ped + 0x8e0) - 3.1415927f) {
-            *(f32*)(ped + 0x8e4) = normAngle + 6.2831855f;
+        f32 angle = CVectorAtan2(fleeFrom->m_matrix.pos.x - m_matrix.pos.x,
+                                 m_matrix.pos.y - fleeFrom->m_matrix.pos.y);
+        f32 normAngle = CGeneral::LimitRadianAngle(angle);
+        m_fRotationDest = normAngle;
+        if (m_fRotationCur + PI < normAngle) {
+            m_fRotationDest = normAngle - TWO_PI;
+        } else if (normAngle < m_fRotationCur - PI) {
+            m_fRotationDest = normAngle + TWO_PI;
         }
     }
 }
@@ -467,147 +477,149 @@ void FUN_00205db8(u8* ped) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00205df8(u8* ped) {
+void CPed::Flee() {
     u8 dirBuf[16];
-    if (*(u32*)(ped + 0x558) < D_004CD104 && *(u32*)(ped + 0x558) != 0) {
-        bool doStop = true;
-        if (*(s32*)(ped + 0x8c4) == 9) {
-            f32 dx = *(f32*)(ped + 0x30) - D_004FE998;
-            f32 dy = *(f32*)(ped + 0x34) - D_004FE99C;
+    if (m_fleeTimer < CTimer::GetTimeInMilliseconds() && m_fleeTimer != 0) {
+        bool mayFinishFleeing = true;
+        if (m_nPedState == PED_FLEE_ENTITY) {
+            f32 dx = m_matrix.pos.x - ms_vec2DFleePosition.x;
+            f32 dy = m_matrix.pos.y - ms_vec2DFleePosition.y;
             if (dx * dx + dy * dy < 900.0f) {
-                doStop = false;
+                mayFinishFleeing = false;
             }
         }
-        if (doStop) {
-            s32 prevMove = *(s32*)(ped + 0x8d4);
-            *(u64*)(ped + 0x1d0) &= ~0x1000000000ULL;
-            FUN_00205db8(ped);
-            if (*(s32*)(ped + 0x8a4) == 10 || *(s32*)(ped + 0x8a4) == 0xb) {
-                *(u64*)(ped + 0x1c8) &= ~0x40000000000ULL;
-                FUN_003bc8f8(ped);
+        if (mayFinishFleeing) {
+            s32 oldMoveState = m_nMoveState;
+            bMakeFleeScream = false;
+            ClearFlee();
+            if (m_objective == 10 || m_objective == 11) {
+                bBeingChasedByPolice = false;
+                RestorePreviousObjective();
             }
-            s32 state = *(s32*)(ped + 0x8c4);
-            if ((state == 1 || state == 5) && (FUN_00408058() & 1)) {
-                FUN_0020ed50(ped, prevMove < 3 ? 3 : 0x14, NULL, 0, 0);
+            if ((m_nPedState == PED_IDLE || m_nPedState == PED_WANDER_PATH) &&
+                (CGeneral::GetRandomNumber() & 1)) {
+                SetWaitState(oldMoveState < PEDMOVE_JOG ? 3 : 0x14, NULL, 0, 0);
             }
             return;
         }
-        *(u32*)(ped + 0x558) = D_004CD104 + 5000;
+        m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
     }
-    if ((*(u64*)(ped + 0x1d0) & 0x1000000000ULL) != 0) {
-        if (((*(u64*)(ped + 0x48) >> 0x36) + D_004CD124 & 7) != 0) {
-            goto check_flee;
-        }
-        FUN_00174a90(ped, 0x77);
-        *(u64*)(ped + 0x1d0) &= ~0x1000000000ULL;
+    if (bMakeFleeScream && ((m_nRandomSeed + CTimer::GetFrameCounter()) & 7) == 0) {
+        Say(0x77);
+        bMakeFleeScream = false;
     }
-check_flee:
-    u32 dir = 9;
-    if ((*(u64*)(ped + 0x1c8) & 0x40000000ULL) != 0) {
+    u32 desiredDir = 9;
+    if (bUsePedNodeSeek) {
         dirBuf[0] = 0;
-        if (*(u32*)(ped + 0x81c) < D_004CD104 && *(u32*)(ped + 0x564) < D_004CD104) {
-            if (FUN_00218758(ped) != 0 && *(u32*)(ped + 0x6cc) < D_004CD104) {
-                dir = FUN_00369258(*(f32*)(ped + 0x30) - D_004FE998, *(f32*)(ped + 0x34) - D_004FE99C);
-                if (*(s8*)(ped + 0x78a) < (s32)dir) {
-                    *(s8*)(ped + 0x78a) += 8;
+        if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds() &&
+            m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
+            if (FUN_00218758(this) != 0 && m_chatTimer < CTimer::GetTimeInMilliseconds()) {
+                desiredDir = FUN_00369258(m_matrix.pos.x - ms_vec2DFleePosition.x,
+                                          m_matrix.pos.y - ms_vec2DFleePosition.y);
+                if (m_nPathDir < static_cast<s32>(desiredDir)) {
+                    m_nPathDir += 8;
                 }
-                if ((((*(u8*)(ped + 0x78a) - (s32)dir) - 3) & 0xff) < 3) {
-                    FUN_00218e18(ped);
-                    FUN_00218750(ped);
+                if (((static_cast<u8>(m_nPathDir) - static_cast<s32>(desiredDir)) - 3 & 0xff) < 3) {
+                    FUN_00218e18(this);
+                    FUN_00218750(this);
                 }
             }
-            if (FUN_00218758(ped) != 0) {
-                FUN_00219018(0.0f, ped);
-                if (*(s32*)(ped + 0x8d4) == 4) {
-                    *(u64*)(ped + 0x1c8) |= 0x4000ULL;
+            if (FUN_00218758(this) != 0) {
+                FUN_00219018(0.0f, this);
+                if (m_nMoveState == PEDMOVE_RUN) {
+                    bIsRunning = true;
                 }
-                s32 moveState = *(s32*)(ped + 0x8d4);
-                if (FUN_00204c40(ped) != 0) {
-                    FUN_00218e38(ped, 0);
-                    FUN_00218e18(ped);
-                    FUN_00218750(ped);
+                s32 moveState = m_nMoveState;
+                if (Seek()) {
+                    FUN_00218e38(this, 0);
+                    FUN_00218e18(this);
+                    FUN_00218750(this);
                 }
-                *(u64*)(ped + 0x1c8) &= ~0x4000ULL;
-                FUN_001ef918(ped, moveState);
+                bIsRunning = false;
+                SetMoveState(moveState);
             }
         }
-        if (FUN_00218758(ped) != 0) {
+        if (FUN_00218758(this) != 0) {
             return;
         }
-        if (dir == 9) {
-            dir = FUN_00369258(*(f32*)(ped + 0x30) - D_004FE998, *(f32*)(ped + 0x34) - D_004FE99C);
+        if (desiredDir == 9) {
+            desiredDir = FUN_00369258(m_matrix.pos.x - ms_vec2DFleePosition.x,
+                                      m_matrix.pos.y - ms_vec2DFleePosition.y);
         }
-        u32 d = dir;
-        s16 mi = *(s16*)(ped + 0x56);
-        u8* modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-        if (FUN_00218e90(ped, (u8)dir, dirBuf, *(s32*)(modelInfo + 0x38) == 0x27) == 0) {
-            FUN_00201ef0(ped);
+        u32 dir = desiredDir;
+        CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+        if (FUN_00218e90(this, static_cast<u8>(desiredDir), dirBuf, modelInfo->m_pedStatType == 0x27) == 0) {
+            SetIdle();
             return;
         }
-        if (dir < dirBuf[0]) {
-            d = (d + 8) & 0xff;
+        if (desiredDir < dirBuf[0]) {
+            dir = (dir + 8) & 0xff;
         }
-        if (FUN_00218e48(ped, 0) == 0) {
-            if ((u32)dirBuf[0] != d - 4) {
-                *(u8*)(ped + 0x78a) = dirBuf[0];
-                *(u32*)(ped + 0x6cc) = D_004CD104 + 2000;
+        if (FUN_00218e48(this, 0) == 0) {
+            if (static_cast<u32>(dirBuf[0]) != dir - 4) {
+                m_nPathDir = dirBuf[0];
+                m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
                 return;
             }
         }
-        *(u64*)(ped + 0x1c8) &= ~0x40000000ULL;
-        FUN_001ef918(ped, 4);
-        FUN_00205df8(ped);
+        bUsePedNodeSeek = false;
+        SetMoveState(PEDMOVE_RUN);
+        Flee();
         return;
     }
-    if ((*(s32*)(ped + 0x8c4) == 9 || *(s32*)(ped + 0x8c4) == 0x20) && *(u32*)(ped + 0x81c) < D_004CD104) {
-        f32 angle = FUN_0044a648(D_004FE998 - *(f32*)(ped + 0x30), *(f32*)(ped + 0x34) - D_004FE99C);
-        f32 normAngle = FUN_00369178(angle);
-        *(f32*)(ped + 0x8e4) = normAngle;
-        if (*(f32*)(ped + 0x8e0) + 3.1415927f < normAngle) {
-            *(f32*)(ped + 0x8e4) = normAngle - 6.2831855f;
-        } else if (normAngle < *(f32*)(ped + 0x8e0) - 3.1415927f) {
-            *(f32*)(ped + 0x8e4) = normAngle + 6.2831855f;
+    if ((m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_ON_FIRE) &&
+        m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
+        f32 angle = CVectorAtan2(ms_vec2DFleePosition.x - m_matrix.pos.x,
+                                 m_matrix.pos.y - ms_vec2DFleePosition.y);
+        f32 normAngle = CGeneral::LimitRadianAngle(angle);
+        m_fRotationDest = normAngle;
+        if (m_fRotationCur + PI < normAngle) {
+            m_fRotationDest = normAngle - TWO_PI;
+        } else if (normAngle < m_fRotationCur - PI) {
+            m_fRotationDest = normAngle + TWO_PI;
         }
     }
-    if (D_004CD104 < *(u32*)(ped + 0x564)) {
-        u8* lookEnt = *(u8**)(ped + 0x560);
-        u32 dt = *(u32*)(ped + 0x564) - D_004CD104;
-        if (lookEnt != NULL) {
-            f32 f = ((f32)(s32)dt + (f32)(s32)dt) * 0.0004f;
-            if (1.5f < f) {
-                f32 a = FUN_0044a648(-*(f32*)(ped + 0x120), *(f32*)(ped + 0x124));
-                *(f32*)(ped + 0x8e4) = FUN_00369178(a);
+    if (CTimer::GetTimeInMilliseconds() < m_collidingThingTimer) {
+        CEntity* collidingEntity = m_collidingEntityWhileFleeing;
+        u32 timeRemaining = m_collidingThingTimer - CTimer::GetTimeInMilliseconds();
+        if (collidingEntity != NULL) {
+            f32 factor = (static_cast<f32>(static_cast<s32>(timeRemaining)) +
+                          static_cast<f32>(static_cast<s32>(timeRemaining))) * 0.0004f;
+            if (1.5f < factor) {
+                f32 angle = CVectorAtan2(-DamageNormal().x, DamageNormal().y);
+                m_fRotationDest = CGeneral::LimitRadianAngle(angle);
             } else {
-                f32 a1 = FUN_0044a648(*(f32*)(lookEnt + 0x30) - *(f32*)(ped + 0x30), *(f32*)(ped + 0x34) - *(f32*)(lookEnt + 0x34));
-                f32 n1 = FUN_00369178(a1);
-                f32 a2 = FUN_0044a648(-*(f32*)(ped + 0x120), *(f32*)(ped + 0x124));
-                f32 n2 = FUN_00369178(a2);
-                if (n1 + 3.1415927f < n2) {
-                    n2 -= 6.2831855f;
-                } else if (n2 < n1 - 3.1415927f) {
-                    n2 += 6.2831855f;
+                f32 entityAngle = CVectorAtan2(collidingEntity->m_matrix.pos.x - m_matrix.pos.x,
+                                               m_matrix.pos.y - collidingEntity->m_matrix.pos.y);
+                f32 normEntityAngle = CGeneral::LimitRadianAngle(entityAngle);
+                f32 damageAngle = CVectorAtan2(-DamageNormal().x, DamageNormal().y);
+                f32 normDamageAngle = CGeneral::LimitRadianAngle(damageAngle);
+                if (normEntityAngle + PI < normDamageAngle) {
+                    normDamageAngle -= TWO_PI;
+                } else if (normDamageAngle < normEntityAngle - PI) {
+                    normDamageAngle += TWO_PI;
                 }
-                if (1.0f < f) {
-                    f = (f - 1.0f) + (f - 1.0f);
-                    *(f32*)(ped + 0x8e4) = f * n2 + (1.0f - f) * n1;
+                if (1.0f < factor) {
+                    factor = (factor - 1.0f) + (factor - 1.0f);
+                    m_fRotationDest = factor * normDamageAngle + (1.0f - factor) * normEntityAngle;
                 } else {
-                    f32 cur = *(f32*)(ped + 0x8e4);
-                    f32 mid = (n2 + n1) * 0.5f;
-                    if (cur + 3.1415927f < mid) {
-                        mid -= 6.2831855f;
-                    } else if (mid < cur - 3.1415927f) {
-                        mid += 6.2831855f;
+                    f32 curAngle = m_fRotationDest;
+                    f32 combinedAngle = (normDamageAngle + normEntityAngle) * 0.5f;
+                    if (curAngle + PI < combinedAngle) {
+                        combinedAngle -= TWO_PI;
+                    } else if (combinedAngle < curAngle - PI) {
+                        combinedAngle += TWO_PI;
                     }
-                    *(f32*)(ped + 0x8e4) = f * mid + (1.0f - f) * cur;
+                    m_fRotationDest = factor * combinedAngle + (1.0f - factor) * curAngle;
                 }
             }
-            f32 curRot = FUN_00369178(*(f32*)(ped + 0x8e0));
-            f32 aimRot = *(f32*)(ped + 0x8e4);
-            *(f32*)(ped + 0x8e0) = curRot;
-            if (curRot + 3.1415927f < aimRot) {
-                *(f32*)(ped + 0x8e4) = aimRot - 6.2831855f;
-            } else if (aimRot < curRot - 3.1415927f) {
-                *(f32*)(ped + 0x8e4) = aimRot + 6.2831855f;
+            f32 curRot = CGeneral::LimitRadianAngle(m_fRotationCur);
+            f32 destRot = m_fRotationDest;
+            m_fRotationCur = curRot;
+            if (curRot + PI < destRot) {
+                m_fRotationDest = destRot - TWO_PI;
+            } else if (destRot < curRot - PI) {
+                m_fRotationDest = destRot + TWO_PI;
             }
         }
     }
@@ -617,69 +629,66 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00205df8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00206568(u8* ped, s8 dir) {
+bool CPed::SetWanderPath(s8 pathStateDest) {
     u8 outDir[16];
-    f32 pos[4];
-    s32 d = dir;
-    if (*(s32*)(ped + 0x8c4) == 0x11) {
-        return 0;
+    s32 startDir = pathStateDest;
+    if (m_nPedState == PED_FIGHT) {
+        return false;
     }
-    if (FUN_0020c310(ped) != 0) {
-        return 0;
+    if (IsPlayer()) {
+        return false;
     }
-    if (FUN_001fd9e0(ped) == 0) {
-        *(s8*)(ped + 0x78a) = dir;
-        *(u64*)(ped + 0x1c8) |= 0x800000000000000ULL;
-        return 0;
+    if (!IsPedInControl()) {
+        m_nPathDir = pathStateDest;
+        bStartWanderPathOnFoot = true;
+        return false;
     }
-    if ((*(u64*)(ped + 0x1c8) & 0x20000000000ULL) != 0) {
-        if (*(s32*)(ped + 0x550) == 6 || *(s32*)(ped + 0x8f4) != 1 || *(s32*)(ped + 0x8a4) == 8) {
-            FUN_00201ef0(ped);
-            return 0;
+    if (bKindaStayInSamePlace) {
+        if (m_nPedType == 6 || CharCreatedBy != 1 || m_objective == 8) {
+            SetIdle();
+            return false;
         }
-        *(u64*)(ped + 0x1c8) &= ~0x20000000000ULL;
+        bKindaStayInSamePlace = false;
     }
-    *(s8*)(ped + 0x78a) = dir;
-    if (d == 0) {
-        d = (s8)(FUN_00443bc8(FUN_00408058(), 6) + 1);
+    m_nPathDir = pathStateDest;
+    if (startDir == 0) {
+        startDir = static_cast<s8>(FUN_00443bc8(CGeneral::GetRandomNumber(), 6) + 1);
     }
-    s16 mi = *(s16*)(ped + 0x56);
-    u8* modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-    s32 found = FUN_00218e90(ped, *(u8*)(ped + 0x78a), outDir, *(s32*)(modelInfo + 0x38) == 0x27);
+    CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    s32 found = FUN_00218e90(this, static_cast<u8>(m_nPathDir), outDir, modelInfo->m_pedStatType == 0x27);
     while (found != 0) {
-        if (FUN_00218758(ped) != 0) {
-            mi = *(s16*)(ped + 0x56);
-            modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-            if (*(s32*)(modelInfo + 0x38) == 0x27) {
-                s16* node = *(s16**)(ped + 0x408);
-                pos[0] = (f32)node[0] * 0.125f;
-                pos[1] = (f32)node[1] * 0.125f;
-                pos[2] = (f32)(s8)node[2];
-                if ((s8)node[2] < 0) {
-                    pos[2] -= 100.0f;
+        if (FUN_00218758(this) != 0) {
+            modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+            if (modelInfo->m_pedStatType == 0x27) {
+                CPedPathNode* node = reinterpret_cast<CPedPathNode*>(m_pNextPathNode);
+                CVectorPad pos;
+                pos.x = static_cast<f32>(node->x) * 0.125f;
+                pos.y = static_cast<f32>(node->y) * 0.125f;
+                pos.z = static_cast<f32>(node->z);
+                if (node->z < 0) {
+                    pos.z -= 100.0f;
                 }
-                if (FUN_002b3ba0(pos) == 0) {
-                    FUN_00201ef0(ped);
+                if (FUN_002b3ba0(&pos) == 0) {
+                    SetIdle();
                 }
             }
-            *(u8*)(ped + 0x78a) = outDir[0];
-            FUN_00219340(ped, 5);
-            FUN_001ef918(ped, 2);
-            *(u64*)(ped + 0x1c8) &= ~0x4000ULL;
-            return 1;
+            m_nPathDir = outDir[0];
+            SetPedState(PED_WANDER_PATH);
+            SetMoveState(PEDMOVE_WALK);
+            bIsRunning = false;
+            return true;
         }
-        s32 nextDir = (s8)(*(u8*)(ped + 0x78a) + 1) % 8;
-        *(s8*)(ped + 0x78a) = (s8)nextDir;
-        if (nextDir == d) {
-            FUN_001f2f40(ped);
+        s32 nextDir = static_cast<s8>(m_nPathDir + 1) % 8;
+        m_nPathDir = static_cast<s8>(nextDir);
+        if (nextDir == startDir) {
+            ClearAll();
             break;
         }
-        mi = *(s16*)(ped + 0x56);
-        modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-        found = FUN_00218e90(ped, (u8)nextDir, outDir, *(s32*)(modelInfo + 0x38) == 0x27);
+        modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+        found = FUN_00218e90(this, static_cast<u8>(nextDir), outDir, modelInfo->m_pedStatType == 0x27);
     }
-    FUN_00201ef0(ped);
-    return 0;
+    SetIdle();
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00206568);

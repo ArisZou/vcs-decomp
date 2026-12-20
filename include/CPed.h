@@ -353,10 +353,17 @@ public:
     enum ePedState {
         PED_NONE = 0x00,
         PED_IDLE = 0x01,
+        PED_LOOK_ENTITY = 0x02,
+        PED_LOOK_HEADING = 0x03,
+        PED_WANDER_RANGE = 0x04,
+        PED_WANDER_PATH = 0x05,
         PED_SEEK_POS = 0x06,
         PED_SEEK_ENTITY = 0x07,
+        PED_FLEE_POS = 0x08,
+        PED_FLEE_ENTITY = 0x09,
         PED_FOLLOW_PATH = 0x0B,
         PED_FIGHT = 0x11,
+        PED_ON_FIRE = 0x20,
         PED_ARREST_PLAYER = 0x36,
         PED_DRIVING = 0x37,
         PED_DEAD = 0x3A,
@@ -399,7 +406,7 @@ public:
             u64 m_nPedFlags0Pad9_11 : 3;
             u64 bIsInTheAir : 1;        // 0x1C8 bit 12 (0x1000)
             u64 bIsLanding : 1;         // 0x1C8 bit 13 (0x2000)
-            u64 m_nPedFlags0Pad14 : 1;
+            u64 bIsRunning : 1;         // 0x1C8 bit 14 (0x4000)
             u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
             u64 m_nPedFlags0Pad16_18 : 3;  // 0x1C8 bits 16..18
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
@@ -429,7 +436,7 @@ public:
             u64 bStillOnValidPoly : 1;  // 0x1C8 bit 56 (0x100000000000000)
             u64 m_nPedFlags0Pad57 : 1;
             u64 bResetWalkAnims : 1;    // 0x1C8 bit 58 (0x400000000000000)
-            u64 m_nPedFlags0Pad59 : 1;
+            u64 bStartWanderPathOnFoot : 1; // 0x1C8 bit 59 (0x800000000000000)
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
             u64 bBusJacked : 1;         // 0x1C8 bit 61
             u64 bGonnaKillTheCarJacker : 1; // 0x1C8 bit 62
@@ -462,7 +469,8 @@ public:
             u64 bStayInCarOnJack : 1;             // 0x1D0 bit 31 (0x80000000)
             u64 m_nPedFlagsPad32_33 : 2;
             u64 bCanBeShotInVehicle : 1;          // 0x1D0 bit 34 (0x400000000)
-            u64 m_nPedFlagsPad35_36 : 2;
+            u64 m_nPedFlagsPad35 : 1;
+            u64 bMakeFleeScream : 1;              // 0x1D0 bit 36 (0x1000000000)
             u64 bPushedAlongByCar : 1;            // 0x1D0 bit 37 (0x2000000000)
             u64 m_nPedFlagsPad38_41 : 4;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
@@ -569,8 +577,11 @@ public:
     u8 m_pad430[0x10];          // 0x430..0x43F
     CVectorPad m_vecSeekPos;    // 0x440..0x44F
     f32 m_followPathAbortDist;  // 0x450..0x453
-    u8 m_pad454[0x08];          // 0x454..0x45B
-    s32 m_followPathMoveState;  // 0x45C..0x45F
+    CVector2D m_fleeFromPos;    // 0x454..0x45B
+    union {
+        CEntity* m_fleeFrom;        // 0x45C..0x45F
+        s32 m_followPathMoveState;  // legacy alias
+    };
     u8 m_pad460[0x08];          // 0x460..0x467
     CEntity* m_pFollowPathTargetEnt; // 0x468..0x46B
     u8 m_pad46C[0x04];          // 0x46C..0x46F
@@ -685,7 +696,7 @@ public:
     u8 m_pad787;                // 0x787
     s8 m_nPrevWeaponSlot;       // 0x788
     s8 m_nActiveWeaponSlot;     // 0x789
-    u8 m_nPathDir;              // 0x78A
+    s8 m_nPathDir;              // 0x78A
     u8 m_nField78B;             // 0x78B
     s16 m_nWeaponSkill;         // 0x78C..0x78D
     u8 m_nWeaponAccuracy;       // 0x78E
@@ -903,6 +914,8 @@ public:
     s32 m_nPlayerMarkerEnabled; // 0xD18..0xD1B
     u32 m_nFieldD1C;            // 0xD1C..0xD1F
 
+    static CVector2D ms_vec2DFleePosition __asm__("D_004FE998");
+
     inline CWeapon* GetWeapon() {
         return &m_Weapons[m_nActiveWeaponSlot];
     }
@@ -969,7 +982,15 @@ public:
     void SetObjective(s32 newObj, const CVectorPad& dest);
     void ClearObjective() __asm__("FUN_003bc778");
     void RestorePreviousState() __asm__("FUN_00392f10");
-    void SetFindPathAndFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
+    void SetFlee(const CVector2D& from, s32 time) __asm__("FUN_00205a68");
+    void SetFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
+    inline void SetFindPathAndFlee(CEntity* fleeFrom, s32 time) {
+        SetFlee(fleeFrom, time);
+    }
+    void ClearFlee() __asm__("FUN_00205db8");
+    void Flee() __asm__("FUN_00205df8");
+    bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
