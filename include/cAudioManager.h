@@ -325,6 +325,8 @@ struct cAudioManager {
     void AddReflectionsToRequestedQueue() __asm__("FUN_002a7998");
     void UpdateReflections() __asm__("FUN_002a7cc8");
     void AddReleasingSounds() __asm__("FUN_002a8218");
+    void ProcessActiveQueues() __asm__("FUN_002a84c0");
+    void ClearRequestedQueue() __asm__("FUN_002a8e70");
     void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
     void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");
     s32 ProcessVehicleEngine(cVehicleParams& params) __asm__("FUN_003568c8");
