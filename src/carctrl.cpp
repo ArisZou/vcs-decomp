@@ -5,6 +5,7 @@
 #include "CCutsceneMgr.h"
 #include "CPlayerInfo.h"
 #include "CPed.h"
+#include "CFire.h"
 #include "General.h"
 
 // CPathFind.h declares D_00487490 as CPathFind*; this unit keeps its legacy
@@ -299,6 +300,45 @@ void FUN_0036d480(u8* ent, void* ptr);
 s32 FUN_00432788(u16* zoneFreqs);
 s32 FUN_00432be8(void);
 s32 FUN_00432e20(s32 gang);
+
+struct CAccident {
+    CPed* m_pVictim; // 0x00
+};
+
+extern CVehicle* apCarsToKeep[2] __asm__("D_00718900");
+extern u32 aCarsToKeepTime[2] __asm__("D_00718908");
+
+s32 PathFind_FindNodeClosestToCoors(f32 dirX, f32 dirY, CPathFind* paths, CVectorPad* pos, s32 type) __asm__("FUN_00269600");
+void SetAutoPilotPathNodes(CAutoPilot* ap, CAutoPilotPathNode* node1, CAutoPilotPathNode* node2, CVehicle* veh, s32 b) __asm__("FUN_002d1bc0");
+void SetAutoPilotDestinationCoors(CAutoPilot* ap, CVehicle* veh, CVectorPad* pos) __asm__("FUN_002d1e40");
+void RemoveOnePathNode(CAutoPilot* ap) __asm__("FUN_002d1320");
+void PathFind_RemoveBadStartNode(CPathFind* paths, CVectorPad* pos, CPathNode** outNodes, s16* pNumNodes) __asm__("FUN_00267208");
+s32 PathFind_GenerateCarCreationCoors(f32 x, f32 y, f32 fx, f32 fy, f32 maxDist, f32 minDist, CPathFind* paths, s32 type, CVectorPad* outPos, s32* outNode1, s32* outNode2, f32* outT, s32 a, s32 b) __asm__("FUN_00267928");
+f32 Collision_DistToLine(const CVector* p1, const CVector* p2, const CVectorPad* p3) __asm__("FUN_00129ef0");
+void World_FindObjectsKindaColliding(f32 radius, CVectorPad* pos, s32 check2DOnly, s16* outCount, s32 maxCount, s32 a, s32 b, s32 c, s32 d) __asm__("FUN_00195380");
+void SetRandomSeed(s16 seed) __asm__("FUN_00408028");
+s32 World_ProcessVerticalLineSimple(f32 minZ, const CVectorPad* pos, CVectorPad* outPos, CEntity** outEntity, s32 a, s32 b, s32 c, s32 d, s32 e) __asm__("FUN_001921a0");
+void World_Add(CEntity* ent) __asm__("FUN_0018f8f8");
+void CarAI_AddFiretruckOccupants(CVehicle* veh) __asm__("FUN_0042ad50");
+void CarAI_AddAmbulanceOccupants(CVehicle* veh) __asm__("FUN_0042ad20");
+s32 CStreaming_HasModelLoaded(s32 mi) __asm__("FUN_003cba78");
+void CStreaming_SetModelIsDeletable(s32 mi) __asm__("FUN_003cbeb8");
+void CStreaming_RequestModel(s32 mi, s32 flags, void* msg) __asm__("FUN_003cb900");
+s32 CAccidentManager_CountActiveAccidents(void* mgr) __asm__("FUN_00408de0");
+CAccident* CAccidentManager_FindNearestAccident(void* mgr, CVectorPad* pos, f32* pDist) __asm__("FUN_00408ca0");
+s32 CFireManager_HasActiveFire(void* mgr) __asm__("FUN_002bd4d8");
+CFire* CFireManager_FindNearestFire(void* mgr, CVectorPad* pos, f32* pDist, s32 bOnlyWithFlames) __asm__("FUN_002bd520");
+CVehicle* AllocateVehicleSlot(s32 size) __asm__("FUN_003e68e0");
+CVehicle* CreateAutomobileFromModel(void* mem, s32 modelIndex, s32 a, s32 b) __asm__("FUN_001337f0");
+CVectorPad* FindPlayerCoordsByIndex(u8 playerIdx) __asm__("FUN_0024a458");
+CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+
+void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) __asm__("FUN_0043b370");
+void CCarCtrl_JoinCarWithRoadSystem(CVehicle* pVehicle) __asm__("FUN_0043b580");
+s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, CVectorPad* targetPos, s32 unused) __asm__("FUN_0043b858");
+void CCarCtrl_FindLinksToGoWithTheseNodes(CVehicle* pVehicle, CAutoPilotPathNode* pNode1, CAutoPilotPathNode* pNode2) __asm__("FUN_0043bac8");
+void CCarCtrl_GenerateEmergencyServicesCar(void) __asm__("FUN_0043be00");
+s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) __asm__("FUN_0043c130");
 
 s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) __asm__("FUN_00432788");
 s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) __asm__("FUN_00432800");
@@ -3851,30 +3891,31 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043ad78);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043b370(s32 veh) {
-    for (s16 i = 0; i < 2; i++) {
-        if (D_00718900[i] == veh) {
-            D_00718908[i] = D_004CD104;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCarCtrl_RegisterVehicleOfInterest(CVehicle* pVehicle) {
+    for (s32 i = 0; i < 2; i++) {
+        if (apCarsToKeep[i] == pVehicle) {
+            aCarsToKeepTime[i] = D_004CD104;
             return;
         }
     }
-    for (s16 i = 0; i < 2; i++) {
-        if (D_00718900[i] == 0) {
-            D_00718900[i] = veh;
-            D_00718908[i] = D_004CD104;
+    for (s32 i = 0; i < 2; i++) {
+        if (apCarsToKeep[i] == NULL) {
+            apCarsToKeep[i] = pVehicle;
+            aCarsToKeepTime[i] = D_004CD104;
             return;
         }
     }
     u32 oldestTime = 0xFFFFFFFF;
-    s16 oldestIdx = 0;
-    for (s16 i = 0; i < 2; i++) {
-        if (D_00718900[i] != 0 && D_00718908[i] < oldestTime) {
-            oldestTime = D_00718908[i];
+    s32 oldestIdx = 0;
+    for (s32 i = 0; i < 2; i++) {
+        if (apCarsToKeep[i] != NULL && aCarsToKeepTime[i] < oldestTime) {
+            oldestTime = aCarsToKeepTime[i];
             oldestIdx = i;
         }
     }
-    D_00718900[oldestIdx] = veh;
-    D_00718908[oldestIdx] = D_004CD104;
+    apCarsToKeep[oldestIdx] = pVehicle;
+    aCarsToKeepTime[oldestIdx] = D_004CD104;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b370);
@@ -3914,97 +3955,118 @@ void FUN_0043b558(u8* veh) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0043b580(u8* veh) {
-    CVectorPad pos = *(CVectorPad*)(veh + 0x30);
-    s16 node1[4];
-    s16 node2[4];
-    node1[0] = 0; node1[1] = 0; node1[2] = 0;
-    node2[0] = 0; node2[1] = 0; node2[2] = 0;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCarCtrl_JoinCarWithRoadSystem(CVehicle* pVehicle) {
+    CVectorPad pos = pVehicle->m_matrix.pos;
+    CAutoPilotPathNode node1;
+    CAutoPilotPathNode node2;
+    node1.m_nAttachedNode = 0;
+    node1.m_nLinkIndex = 0;
+    node1.m_nDirection = 0;
+    node1.m_nLane = 0;
+    node2.m_nAttachedNode = 0;
+    node2.m_nLinkIndex = 0;
+    node2.m_nDirection = 0;
+    node2.m_nLane = 0;
 
-    s32 curNodeIdx = FUN_00269600(*(f32*)(veh + 0x10), *(f32*)(veh + 0x14), D_00487490, &pos, 0);
-    u8* nodes = (u8*)D_00487490[0];
-    u16* links = (u16*)D_00487490[0x1EE8];
-    s16* nCur = (s16*)(nodes + curNodeIdx * 10);
-    f32 curX = (f32)nCur[0] * 0.125f;
-    f32 curY = (f32)nCur[1] * 0.125f;
+    s32 curNodeIdx = PathFind_FindNodeClosestToCoors(
+        pVehicle->m_matrix.up.x, pVehicle->m_matrix.up.y, g_pThePaths, &pos, 0);
+    CPathNode* nodes = g_pThePaths->m_pathNodes;
+    u16* links = g_pThePaths->m_connections;
+    CPathNode* pCurNode = &nodes[curNodeIdx];
+    f32 lastCandidateX = pCurNode->GetX();
+    f32 lastCandidateY = pCurNode->GetY();
 
     f32 minDist = 999999.9f;
     s32 bestNodeIdx = -1;
-    u32 numLinks = (u16)nCur[4] & 0xF;
-    f32 bestX = curX, bestY = curY;
-    for (s32 i = 0; i < (s32)numLinks; i++) {
-        s32 candIdx = links[nCur[3] + i] & 0x3FFF;
-        s16* nCand = (s16*)(nodes + candIdx * 10);
-        f32 cx = (f32)nCand[0] * 0.125f;
-        f32 cy = (f32)nCand[1] * 0.125f;
+    u32 numLinks = pCurNode->NumLinks();
+    for (u32 i = 0; i < numLinks; i++) {
+        s32 candIdx = links[pCurNode->m_firstLink + i] & 0x3FFF;
+        CPathNode* pCandNode = &nodes[candIdx];
+        f32 cx = pCandNode->GetX();
+        f32 cy = pCandNode->GetY();
+        lastCandidateX = cx;
+        lastCandidateY = cy;
         f32 dx = pos.x - cx;
         f32 dy = pos.y - cy;
         f32 d = sqrtf(dx * dx + dy * dy);
         if (d < minDist) {
             minDist = d;
             bestNodeIdx = candIdx;
-            bestX = cx;
-            bestY = cy;
         }
     }
     if (bestNodeIdx >= 0) {
-        f32 fx = *(f32*)(veh + 0x10);
-        f32 fy = *(f32*)(veh + 0x14);
-        if (fx == 0.0f && fy == 0.0f) fx = 1.0f;
-        s16* nBest = (s16*)(nodes + bestNodeIdx * 10);
-        f32 bx = (f32)nBest[0] * 0.125f;
-        f32 by = (f32)nBest[1] * 0.125f;
+        f32 fx = pVehicle->m_matrix.up.x;
+        f32 fy = pVehicle->m_matrix.up.y;
+        if (fx == 0.0f && fy == 0.0f) {
+            fx = 1.0f;
+        }
+        CPathNode* pBestNode = &nodes[bestNodeIdx];
+        f32 bx = pBestNode->GetX();
+        f32 by = pBestNode->GetY();
         s32 firstIdx = bestNodeIdx;
         s32 secondIdx = curNodeIdx;
-        if (fx * (bestX - bx) + fy * (bestY - by) < 0.0f) {
+        if (fx * (lastCandidateX - bx) + fy * (lastCandidateY - by) < 0.0f) {
             firstIdx = curNodeIdx;
             secondIdx = bestNodeIdx;
         }
-        node1[0] = (s16)firstIdx;
-        node2[0] = (s16)secondIdx;
-        *(s16*)(veh + 0x1BC) = 0;
-        FUN_0043bac8(veh, node1, node2);
-        *((s8*)node1 + 5) = 0;
-        *((s8*)node2 + 5) = 0;
+        node1.m_nAttachedNode = (s16)firstIdx;
+        node2.m_nAttachedNode = (s16)secondIdx;
+        pVehicle->AutoPilot.m_nPathFindNodesCount = 0;
+        CCarCtrl_FindLinksToGoWithTheseNodes(pVehicle, &node1, &node2);
+        node1.m_nLane = 0;
+        node2.m_nLane = 0;
     }
-    FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
+    SetAutoPilotPathNodes(&pVehicle->AutoPilot, &node1, &node2, pVehicle, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b580);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043b858(u8* veh, CVectorPad* targetPos, s32 unused) {
-    u8* ap = veh + 0x180;
-    s16 node1[4];
-    s16 node2[4];
-    node1[0] = 0; node1[1] = 0; node1[2] = 0;
-    node2[0] = 0; node2[1] = 0; node2[2] = 0;
-    FUN_002d1e40(ap, veh, targetPos);
-    if ((*(u64*)(veh + 0x218) & 0x100000ULL) == 0) {
-        CVectorPad curPos = *(CVectorPad*)(veh + 0x30);
-        f32 dx = *(f32*)(veh + 0x1C0) - curPos.x;
-        f32 dy = *(f32*)(veh + 0x1C4) - curPos.y;
-        f32 rad = (f32)*(u8*)(veh + 0x1BE);
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CCarCtrl_JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, CVectorPad* targetPos, s32 unused) {
+    (void)unused;
+    CAutoPilot& autoPilot = pVehicle->AutoPilot;
+    CAutoPilotPathNode node1;
+    CAutoPilotPathNode node2;
+    node1.m_nAttachedNode = 0;
+    node1.m_nLinkIndex = 0;
+    node1.m_nDirection = 0;
+    node1.m_nLane = 0;
+    node2.m_nAttachedNode = 0;
+    node2.m_nLinkIndex = 0;
+    node2.m_nDirection = 0;
+    node2.m_nLane = 0;
+
+    SetAutoPilotDestinationCoors(&autoPilot, pVehicle, targetPos);
+    if (!autoPilot.m_bIgnorePathfinding) {
+        CVectorPad curPos = pVehicle->m_matrix.pos;
+        f32 dx = autoPilot.m_vecDestinationCoors.x - curPos.x;
+        f32 dy = autoPilot.m_vecDestinationCoors.y - curPos.y;
+        f32 rad = (f32)autoPilot.m_nSwitchDistance;
         if (dx * dx + dy * dy >= rad * rad) {
             CVectorPad dst = *targetPos;
             s16 numFound[8];
-            numFound[0] = *(s16*)(veh + 0x1BC);
-            CCarCtrl_ShouldIgnoreDisabledPathNodes(reinterpret_cast<CVehicle*>(veh));
-            FUN_00266e80(100.0f, D_00487490, 0, (CVector*)&curPos, -1, (CVector*)&dst, (s32*)ap, (u16*)numFound, 8);
-            curPos = *(CVectorPad*)(veh + 0x30);
-            FUN_00267208(D_00487490, &curPos, ap, numFound);
-            *(s16*)(veh + 0x1BC) = numFound[0];
+            numFound[0] = autoPilot.m_nPathFindNodesCount;
+            CCarCtrl_ShouldIgnoreDisabledPathNodes(pVehicle);
+            DoPathSearch(100.0f, g_pThePaths, 0, &curPos, -1, &dst,
+                         autoPilot.m_aPathFindNodesInfo, numFound, 8,
+                         pVehicle, NULL, -1, numFound[0]);
+            curPos = pVehicle->m_matrix.pos;
+            PathFind_RemoveBadStartNode(g_pThePaths, &curPos,
+                                        autoPilot.m_aPathFindNodesInfo, numFound);
+            autoPilot.m_nPathFindNodesCount = numFound[0];
             if (numFound[0] > 1) {
-                u8* nodes = (u8*)D_00487490[0];
-                node1[0] = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
-                FUN_002d1320(ap);
-                node2[0] = (s16)((*(u8**)(veh + 0x180) - nodes) / 10);
-                FUN_002d1320(ap);
-                FUN_0043bac8(veh, node1, node2);
-                *((s8*)node1 + 5) = 0;
-                *((s8*)node2 + 5) = 0;
-                FUN_002d1bc0(ap, node1, node2, veh, 1);
+                CPathNode* nodes = g_pThePaths->m_pathNodes;
+                node1.m_nAttachedNode = (s16)(autoPilot.m_aPathFindNodesInfo[0] - nodes);
+                RemoveOnePathNode(&autoPilot);
+                node2.m_nAttachedNode = (s16)(autoPilot.m_aPathFindNodesInfo[0] - nodes);
+                RemoveOnePathNode(&autoPilot);
+                CCarCtrl_FindLinksToGoWithTheseNodes(pVehicle, &node1, &node2);
+                node1.m_nLane = 0;
+                node2.m_nLane = 0;
+                SetAutoPilotPathNodes(&autoPilot, &node1, &node2, pVehicle, 1);
                 return 0;
             }
         }
@@ -4016,50 +4078,48 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043b858);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043bac8(u8* veh, void* pNode1, void* pNode2) {
-    s16* node1 = (s16*)pNode1;
-    s16* node2 = (s16*)pNode2;
-    if (*(s16*)(veh + 0x230) != 0) {
-        FUN_00408028(*(s16*)(veh + 0x230));
-        *(s16*)(veh + 0x230) += 1;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCarCtrl_FindLinksToGoWithTheseNodes(CVehicle* pVehicle, CAutoPilotPathNode* pNode1, CAutoPilotPathNode* pNode2) {
+    if (pVehicle->m_nRouteSeed != 0) {
+        SetRandomSeed(pVehicle->m_nRouteSeed);
+        pVehicle->m_nRouteSeed += 1;
     }
-    u8* nodes = (u8*)D_00487490[0];
-    u16* linkCarIdx = (u16*)D_00487490[2];
-    u16* links = (u16*)D_00487490[0x1EE8];
 
-    s16 baseLink = *(s16*)(nodes + node1[0] * 10 + 6);
-    u16* pL = &links[baseLink];
+    CPathNode* nodes = g_pThePaths->m_pathNodes;
+    s16* carPathConnections = g_pThePaths->m_carPathConnections;
+    u16* links = g_pThePaths->m_connections;
+
+    s32 node1Idx = pNode1->m_nAttachedNode;
+    s32 node2Idx = pNode2->m_nAttachedNode;
+    CPathNode* pCurNode = &nodes[node1Idx];
+    s16 baseLink = pCurNode->m_firstLink;
     s32 i = 0;
-    while ((*pL & 0x3FFF) != (u32)node2[0] && i < 12) {
-        pL++;
+    while ((links[baseLink + i] & 0x3FFF) != (u32)node2Idx && i < 12) {
         i++;
     }
-    node2[1] = (s16)linkCarIdx[baseLink + i];
-    *((s8*)node2 + 4) = (node2[0] <= node1[0]) ? 1 : -1;
+    pNode2->m_nLinkIndex = carPathConnections[baseLink + i];
+    pNode2->m_nDirection = (node2Idx <= node1Idx) ? 1 : -1;
 
-    u16 flags = *(u16*)(nodes + node1[0] * 10 + 8);
     s32 bestIdx;
-    if ((flags & 0xF) == 1) {
+    if (pCurNode->NumLinks() == 1) {
         bestIdx = 0;
     } else {
         f32 minDist = 999999.9f;
         bestIdx = -1;
-        s32 numLinks = flags & 0xF;
+        s32 numLinks = pCurNode->NumLinks();
         for (s32 j = 0; j < numLinks; j++) {
-            s16* n1 = (s16*)(nodes + node1[0] * 10);
-            s32 candIdx = links[n1[3] + j] & 0x3FFF;
-            if (candIdx != node2[0]) {
-                CVector p1, p2;
-                p1.x = (f32)n1[0] * 0.125f;
-                p1.y = (f32)n1[1] * 0.125f;
-                p1.z = (f32)*((s8*)n1 + 4);
-                if (*((s8*)n1 + 4) < 0) p1.z -= 100.0f;
-                s16* nCand = (s16*)(nodes + candIdx * 10);
-                p2.x = (f32)nCand[0] * 0.125f;
-                p2.y = (f32)nCand[1] * 0.125f;
-                p2.z = (f32)*((s8*)nCand + 4);
-                if (*((s8*)nCand + 4) < 0) p2.z -= 100.0f;
-                f32 d = FUN_00129ef0(&p1, &p2, veh + 0x30);
+            s32 candIdx = links[pCurNode->m_firstLink + j] & 0x3FFF;
+            if (candIdx != node2Idx) {
+                CVector p1;
+                p1.x = pCurNode->GetX();
+                p1.y = pCurNode->GetY();
+                p1.z = pCurNode->GetZ();
+                CPathNode* pCandNode = &nodes[candIdx];
+                CVector p2;
+                p2.x = pCandNode->GetX();
+                p2.y = pCandNode->GetY();
+                p2.z = pCandNode->GetZ();
+                f32 d = Collision_DistToLine(&p1, &p2, &pVehicle->m_matrix.pos);
                 if (d < minDist) {
                     minDist = d;
                     bestIdx = j;
@@ -4067,40 +4127,39 @@ void FUN_0043bac8(u8* veh, void* pNode1, void* pNode2) {
             }
         }
     }
-    node1[1] = (s16)linkCarIdx[*(s16*)(nodes + node1[0] * 10 + 6) + bestIdx];
-    s32 nextIdx = links[*(s16*)(nodes + node1[0] * 10 + 6) + bestIdx] & 0x3FFF;
-    *((s8*)node1 + 4) = (nextIdx < node1[0]) ? -1 : 1;
+    pNode1->m_nLinkIndex = carPathConnections[pCurNode->m_firstLink + bestIdx];
+    s32 nextIdx = links[pCurNode->m_firstLink + bestIdx] & 0x3FFF;
+    pNode1->m_nDirection = (nextIdx < node1Idx) ? -1 : 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043bac8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043be00(void) {
-    u8* player = (u8*)FUN_0024a430();
-    if (*(s32*)(player + 0x920) < 4 &&
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CCarCtrl_GenerateEmergencyServicesCar(void) {
+    CPed* pPlayerPed = FindPlayerPed();
+    if (pPlayerPed->m_nWantedLevel < 4 &&
         D_00489F7C == 0 &&
         D_006F4D14 == 0 &&
         D_0048A96C + D_0048A970 + D_0048A974 + D_0048A978 + D_0048A980 + D_0048A984 <= D_0048A9A8) {
         if (D_0048A980 == 0 && D_0048A61C != 0) {
-            if (FUN_00408de0(D_00716600) < 2) {
-                if (FUN_003cba78(0xE3) == 0) {
-                    FUN_003cbeb8(12);
+            if (CAccidentManager_CountActiveAccidents(D_00716600) < 2) {
+                if (CStreaming_HasModelLoaded(0xE3) == 0) {
+                    CStreaming_SetModelIsDeletable(12);
                 }
             } else {
-                CVectorPad pos;
+                CVectorPad pos = FindPlayerCoors();
                 f32 dist = 30.0f;
-                FUN_0024a150((CVector*)&pos);
-                void* pedPtr = FUN_00408ca0(D_00716600, &pos, &dist);
-                if (pedPtr != NULL &&
+                CAccident* pAccident = CAccidentManager_FindNearestAccident(D_00716600, &pos, &dist);
+                if (pAccident != NULL &&
                     CCarCtrl_CountCarsOfType(0xE3) < 2 &&
                     D_0048A988 + 30000 < D_004CD104) {
-                    FUN_003cb900(0xE3, 4, D_004C8C00);
-                    FUN_003cb900(12, 1, D_004C8C00);
-                    if (FUN_003cba78(0xE3) != 0 && FUN_003cba78(12) != 0) {
-                        u8* ped = *(u8**)pedPtr;
-                        CVectorPad targetPos = *(CVectorPad*)(ped + 0x30);
-                        if (FUN_0043c130(0xE3, &targetPos) != 0) {
+                    CStreaming_RequestModel(0xE3, 4, D_004C8C00);
+                    CStreaming_RequestModel(12, 1, D_004C8C00);
+                    if (CStreaming_HasModelLoaded(0xE3) != 0 && CStreaming_HasModelLoaded(12) != 0) {
+                        CVectorPad targetPos = pAccident->m_pVictim->m_matrix.pos;
+                        if (CCarCtrl_GenerateOneEmergencyServicesCar(0xE3, &targetPos) != 0) {
                             D_0048A988 = D_004CD104;
                         }
                     }
@@ -4108,27 +4167,26 @@ void FUN_0043be00(void) {
             }
         }
         if (D_0048A984 == 0 && D_0048A61C != 0) {
-            void* fire = NULL;
+            s32 bHasFire = 0;
             if (D_0051D7D0[0] >= 3) {
-                fire = (void*)FUN_002bd4d8(D_0051D7D0);
+                bHasFire = CFireManager_HasActiveFire(D_0051D7D0);
             }
-            if (fire == NULL) {
-                if (FUN_003cba78(0xC2) == 0) {
-                    FUN_003cbeb8(13);
+            if (!bHasFire) {
+                if (CStreaming_HasModelLoaded(0xC2) == 0) {
+                    CStreaming_SetModelIsDeletable(13);
                 }
             } else {
-                CVectorPad pos;
+                CVectorPad pos = FindPlayerCoors();
                 f32 dist = 30.0f;
-                FUN_0024a150((CVector*)&pos);
-                u8* firePtr = (u8*)FUN_002bd520(D_0051D7D0, &pos, &dist, 1);
-                if (firePtr != NULL &&
+                CFire* pFire = CFireManager_FindNearestFire(D_0051D7D0, &pos, &dist, 1);
+                if (pFire != NULL &&
                     D_0048A98C + 35000 < D_004CD104 &&
                     CCarCtrl_CountCarsOfType(0xC2) < 2) {
-                    FUN_003cb900(0xC2, 4, D_004C8C00);
-                    FUN_003cb900(13, 1, D_004C8C00);
-                    if (FUN_003cba78(0xC2) != 0 && FUN_003cba78(13) != 0) {
-                        CVectorPad targetPos = *(CVectorPad*)(firePtr + 0x10);
-                        if (FUN_0043c130(0xC2, &targetPos) != 0) {
+                    CStreaming_RequestModel(0xC2, 4, D_004C8C00);
+                    CStreaming_RequestModel(13, 1, D_004C8C00);
+                    if (CStreaming_HasModelLoaded(0xC2) != 0 && CStreaming_HasModelLoaded(13) != 0) {
+                        CVectorPad targetPos = pFire->m_vecPos;
+                        if (CCarCtrl_GenerateOneEmergencyServicesCar(0xC2, &targetPos) != 0) {
                             D_0048A98C = D_004CD104;
                         }
                     }
@@ -4142,21 +4200,28 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043be00);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043c130(s32 mi, CVectorPad* targetPos) {
-    f32* pPos = FUN_0024a458(D_004CD128);
-    f32 px = pPos[0];
-    f32 py = pPos[1];
-    CVector spawnPos;
-    s32 node1 = 0, node2 = 0;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
+    CVectorPad* pPlayerPos = FindPlayerCoordsByIndex(D_004CD128);
+    f32 px = pPlayerPos->x;
+    f32 py = pPlayerPos->y;
+    CVectorPad spawnPos;
+    spawnPos.x = 0.0f;
+    spawnPos.y = 0.0f;
+    spawnPos.z = 0.0f;
+    spawnPos.pad = 0.0f;
+    s32 node1Idx = 0;
+    s32 node2Idx = 0;
     f32 t = 0.0f;
     bool bFound = false;
     for (s32 attempt = 0; attempt < 5 && !bFound; attempt++) {
-        if (FUN_00267928(px, py, 0.707f, 0.707f, 110.0f, -1.0f, D_00487490, 1,
-                         &spawnPos, &node1, &node2, &t, 0, 0) != 0) {
-            u8* nodes = (u8*)D_00487490[0];
-            if ((*(u16*)(nodes + node1 * 10 + 8) & 0x100) == 0) {
+        if (PathFind_GenerateCarCreationCoors(px, py, 0.707f, 0.707f, 110.0f, -1.0f,
+                                              g_pThePaths, 1, &spawnPos,
+                                              &node1Idx, &node2Idx, &t, 0, 0) != 0) {
+            CPathNode* pNode = &g_pThePaths->m_pathNodes[node1Idx];
+            if (!pNode->IsWaterPath()) {
                 s16 count[8];
-                FUN_00195380(10.0f, &spawnPos, 1, count, 2, 0, 0, 1, 1);
+                World_FindObjectsKindaColliding(10.0f, &spawnPos, 1, count, 2, 0, 0, 1, 1);
                 if (count[0] == 0) {
                     bFound = true;
                 }
@@ -4166,21 +4231,29 @@ s32 FUN_0043c130(s32 mi, CVectorPad* targetPos) {
     if (!bFound) {
         return 0;
     }
-    u8* veh = FUN_001337f0(FUN_003e68e0(0x820), mi, 1, 1);
-    FUN_002d1e40(veh + 0x180, veh, targetPos);
-    FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
-    CVectorPad dst = *(CVectorPad*)(veh + 0x1C0);
-    if (FUN_0043b858(veh, &dst, 0) == 0) {
-        *(u8*)(veh + 0x215) = 9;
+
+    CVehicle* pVehicle = CreateAutomobileFromModel(
+        AllocateVehicleSlot(0x820), mi, 1, 1);
+    CAutoPilot& autoPilot = pVehicle->AutoPilot;
+    SetAutoPilotDestinationCoors(&autoPilot, pVehicle, targetPos);
+    pVehicle->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
+    CVectorPad dst;
+    dst.x = autoPilot.m_vecDestinationCoors.x;
+    dst.y = autoPilot.m_vecDestinationCoors.y;
+    dst.z = autoPilot.m_vecDestinationCoors.z;
+    dst.pad = 0.0f;
+    if (CCarCtrl_JoinCarWithRoadSystemGotoCoors(pVehicle, &dst, 0) == 0) {
+        autoPilot.m_nCarMission = MISSION_GOTOCOORDS;
     } else {
-        *(u8*)(veh + 0x215) = 8;
+        autoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
     }
-    *(u8*)(veh + 0x214) = 2;
-    *(u8*)(veh + 0x217) = 25;
-    *(f32*)(veh + 0x208) = 25.0f;
-    *(u8*)(veh + 0x216) = 0;
-    f32 dx = *(f32*)(veh + 0x1C0) - spawnPos.x;
-    f32 dy = *(f32*)(veh + 0x1C4) - spawnPos.y;
+    autoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+    autoPilot.m_nCruiseSpeed = 25;
+    autoPilot.m_fMaxTrafficSpeed = 25.0f;
+    autoPilot.m_nTempAction = TEMPACT_NONE;
+
+    f32 dx = autoPilot.m_vecDestinationCoors.x - spawnPos.x;
+    f32 dy = autoPilot.m_vecDestinationCoors.y - spawnPos.y;
     f32 len = sqrtf(dx * dx + dy * dy);
     if (len == 0.0f) {
         dx = 1.0f;
@@ -4188,61 +4261,61 @@ s32 FUN_0043c130(s32 mi, CVectorPad* targetPos) {
         dx /= len;
         dy /= len;
     }
-    *(f32*)(veh + 0x10) = dx;
-    *(f32*)(veh + 0x14) = dy;
-    *(f32*)(veh + 0x18) = 0.0f;
-    *(f32*)(veh + 0x00) = dy;
-    *(f32*)(veh + 0x04) = -dx;
-    *(f32*)(veh + 0x08) = 0.0f;
-    *(f32*)(veh + 0x20) = 0.0f;
-    *(f32*)(veh + 0x24) = 0.0f;
-    *(f32*)(veh + 0x28) = 1.0f;
+    pVehicle->m_matrix.up.x = dx;
+    pVehicle->m_matrix.up.y = dy;
+    pVehicle->m_matrix.up.z = 0.0f;
+    pVehicle->m_matrix.right.x = dy;
+    pVehicle->m_matrix.right.y = -dx;
+    pVehicle->m_matrix.right.z = 0.0f;
+    pVehicle->m_matrix.at.x = 0.0f;
+    pVehicle->m_matrix.at.y = 0.0f;
+    pVehicle->m_matrix.at.z = 1.0f;
 
-    u8* nodes = (u8*)D_00487490[0];
-    s16* n1 = (s16*)(nodes + node1 * 10);
-    f32 z1 = (f32)*((s8*)n1 + 4);
-    if (*((s8*)n1 + 4) < 0) z1 -= 100.0f;
-    s16* n2 = (s16*)(nodes + node2 * 10);
-    f32 z2 = (f32)*((s8*)n2 + 4);
-    if (*((s8*)n2 + 4) < 0) z2 -= 100.0f;
-    f32 estZ = z1 * (1.0f - t) + z2 * t;
+    CPathNode* pNode1 = &g_pThePaths->m_pathNodes[node1Idx];
+    CPathNode* pNode2 = &g_pThePaths->m_pathNodes[node2Idx];
+    f32 z1 = pNode1->GetZ();
+    f32 z2 = pNode2->GetZ();
+    spawnPos.z = z1 * (1.0f - t) + z2 * t;
 
     CVectorPad hitPos;
-    u8 hitEnt[4];
+    CEntity* pHitEntity = NULL;
     f32 bestZ = 1e9f;
-    if (FUN_001921a0(1000.0f, (CVectorPad*)&spawnPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
+    if (World_ProcessVerticalLineSimple(1000.0f, &spawnPos, &hitPos, &pHitEntity,
+                                        1, 0, 0, 0, 1) != 0) {
         bestZ = hitPos.z;
     }
-    if (FUN_001921a0(-1000.0f, (CVectorPad*)&spawnPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
-        if (fabsf_c(hitPos.z - estZ) < fabsf_c(bestZ - estZ)) {
+    if (World_ProcessVerticalLineSimple(-1000.0f, &spawnPos, &hitPos, &pHitEntity,
+                                        1, 0, 0, 0, 1) != 0) {
+        if (fabsf_c(hitPos.z - spawnPos.z) < fabsf_c(bestZ - spawnPos.z)) {
             bestZ = hitPos.z;
         }
     }
     if (bestZ == 1e9f) {
-        if (veh != NULL) {
-            (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+        if (pVehicle != NULL) {
+            pVehicle->DestroyEntity(3);
         }
         return 0;
     }
-    spawnPos.z = bestZ + FUN_003c4b08(veh);
-    FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
-    CVector spd;
-    spd.x = 0.0f;
-    spd.y = 0.0f;
-    spd.z = 0.0f;
-    FUN_003562c0(veh, &spd);
-    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-    FUN_0018f8f8(veh);
+    spawnPos.z = bestZ + pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+    pVehicle->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
+    CVectorPad zeroSpeed;
+    zeroSpeed.x = 0.0f;
+    zeroSpeed.y = 0.0f;
+    zeroSpeed.z = 0.0f;
+    zeroSpeed.pad = dst.pad;
+    pVehicle->SetFrictionMoveSpeed(zeroSpeed);
+    pVehicle->m_nFlags = (pVehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+    World_Add(pVehicle);
     if (mi == 0xC2) {
-        *(u64*)(veh + 0x260) |= 0x40000000000ULL;
+        pVehicle->m_bIsFireTruckOnDuty = true;
         D_0048A984++;
-        FUN_0042ad50(veh);
+        CarAI_AddFiretruckOccupants(pVehicle);
     } else if (mi == 0xE3) {
-        *(u64*)(veh + 0x260) |= 0x20000000000ULL;
+        pVehicle->m_bIsAmbulanceOnDuty = true;
         D_0048A980++;
-        FUN_0042ad20(veh);
+        CarAI_AddAmbulanceOccupants(pVehicle);
     }
-    *(u64*)(veh + 0x268) |= 0x200000ULL;
+    pVehicle->m_bSirenOrAlarm = true;
     return 1;
 }
 #else

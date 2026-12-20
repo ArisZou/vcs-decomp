@@ -305,7 +305,8 @@ struct CAutoPilot {
     };
     CVehicle* m_pTargetCar;         // 0x38 (0x1B8)
     s16 m_nPathFindNodesCount;      // 0x3C..0x3D (0x1BC..0x1BD)
-    u8 m_pad3E[2];                  // 0x3E..0x3F (0x1BE..0x1BF)
+    u8 m_nSwitchDistance;           // 0x3E (0x1BE)
+    u8 m_pad3F;                     // 0x3F (0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
     union {
         u8 m_pad4C[0x48];           // 0x4C..0x93 (0x1CC..0x213)
@@ -338,7 +339,8 @@ struct CAutoPilot {
             u64 m_bSlowedDownBecauseOfCars : 1; // bit 17
             u64 m_bStayInCurrentLevel : 1; // bit 18
             u64 m_bStayInFastLane : 1; // bit 19
-            u64 m_nPadFlags20_63 : 44;
+            u64 m_bIgnorePathfinding : 1; // bit 20
+            u64 m_nPadFlags21_63 : 43;
         };
     };
 
