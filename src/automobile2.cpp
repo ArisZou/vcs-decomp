@@ -3,6 +3,7 @@
 #include "CInstanceList.h"
 #include "CPed.h"
 #include "FrontendXtra.h"
+#include "CPad.h"
 
 struct CAnimBlendSelection {
     s32 m_bUsePartialBlend;             // 0x00
@@ -68,9 +69,8 @@ extern "C" {
     void FUN_003afbe0(void* out, u32 h);
     s32 FUN_003f4280(void* text, s32 x, s32 y, void* rect, s32 unk);
     s32 FUN_0045cebc(void* dst, void* src, s32 size);
-    s32 FUN_002852a8(s32 pad);
-    s32 FUN_00285858(s32 pad);
-    s32 FUN_00285700(s32 pad);
+    s32 FUN_00285858(CPad* pad);
+    s32 FUN_00285700(CPad* pad);
     s32 FUN_003f4308(void* text, u32 x, void* rect, s32 unk);
     s32 FUN_001c2d08(void* mgr);
     s32 FUN_001c2de0(void* mgr);
@@ -1191,7 +1191,7 @@ void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156990);
 #endif
 
-void FUN_00157988(s32 param_1);
+void FrontendScrollList_ProcessScrollInput(CFrontendScrollList* list) __asm__("FUN_00157988");
 
 void FrontendScrollList_Update(CFrontendScrollList* list) __asm__("FUN_00156ac0");
 void FrontendScrollList_Draw(CFrontendScrollList* list) __asm__("FUN_00156d00");
@@ -1232,7 +1232,7 @@ void FrontendScrollList_Update(CFrontendScrollList* list) {
             list->m_fScrollOffset += list->m_fScrollSpeed;
         }
     } else {
-        FUN_00157988(reinterpret_cast<s32>(list));
+        FrontendScrollList_ProcessScrollInput(list);
     }
     u32 orientation = static_cast<u32>(list->m_nOrientation);
     f32 maxScroll = 0.0f;
@@ -1305,7 +1305,7 @@ void FrontendScrollList_Draw(CFrontendScrollList* list) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156d00);
 #endif
 
-void FUN_00157c28(void* param_1);
+void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) __asm__("FUN_00157c28");
 
 void FUN_00156e38(void* param_1) {
     u8* iVar2 = (u8*)param_1;
@@ -1313,11 +1313,11 @@ void FUN_00156e38(void* param_1) {
         *(f32*)(iVar2 + 0xe4) = 0.0f;
     }
     *(u32*)(iVar2 + 0xf4) = FrontendScrollList_GetItemCount(reinterpret_cast<CFrontendScrollList*>(param_1));
-    FUN_00157c28(param_1);
+    FrontendScrollList_RecalculateLineCounts(reinterpret_cast<CFrontendScrollList*>(param_1));
 }
 __asm__(".balign 8\n");
 
-void FUN_00157798(void* param_1);
+void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) __asm__("FUN_00157798");
 
 #ifdef NON_MATCHING
 s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
@@ -1391,7 +1391,7 @@ s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
 
     FUN_00411d88(list);
     list->m_nRowHeight = static_cast<u8>(static_cast<s32>(FUN_003f4138()));
-    FUN_00157798(list);
+    FrontendScrollList_RecalculateItemWidths(list);
     return 1;
 }
 #else
@@ -1511,27 +1511,27 @@ u32 FrontendScrollList_GetItemCount(CFrontendScrollList* list) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157628);
 #endif
 
+f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex) __asm__("FUN_001576b0");
+
 #ifdef NON_MATCHING
-f32 FUN_001576b0(void* param_1, u16 param_2) {
-    u8 auStack_20[16];
-    void* uVar1 = FrontendScrollList_GetItemText(
-        reinterpret_cast<CFrontendScrollList*>(param_1), param_2);
-    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, auStack_20);
-    s32 iVar2 = FUN_003f4280(uVar1, 0, 0, auStack_20, 1);
-    return (f32)iVar2;
+f32 FrontendScrollList_GetItemTextWidth(CFrontendScrollList* list, u16 itemIndex) {
+    u16* text = FrontendScrollList_GetItemText(list, itemIndex);
+    f32 rect[4];
+    FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
+    s32 width = FUN_003f4280(text, 0, 0, rect, 1);
+    return static_cast<f32>(width);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001576b0);
 #endif
-
-f32 FUN_001576b0(void* param_1, u16 param_2);
 
 f32 FUN_00157720(void* param_1, u16 param_2) {
     u32 uVar1 = 0;
     f32 fVar3 = 0.0f;
     if (param_2 != 0) {
         do {
-            f32 fVar2 = FUN_001576b0(param_1, uVar1 & 0xffff);
+            f32 fVar2 = FrontendScrollList_GetItemTextWidth(
+                static_cast<CFrontendScrollList*>(param_1), static_cast<u16>(uVar1));
             uVar1++;
             fVar3 += fVar2;
             fVar3 += (f32)*(s32*)((u8*)param_1 + 0xf0);
@@ -1541,171 +1541,186 @@ f32 FUN_00157720(void* param_1, u16 param_2) {
 }
 __asm__(".balign 8\n");
 
-static inline void vec_push_u32(s32* vec_base, u32 val) {
-    u32* cur = (u32*)vec_base[1];
-    if (cur == (u32*)vec_base[3]) {
+static inline void vec_push_u32(CFrontendWidgetVector* vec, u32 val) {
+    u32* cur = vec->m_end;
+    if (cur == vec->m_capacity) {
         s32 count = 1;
-        s32 old_len = ((s32)cur - vec_base[0]) >> 2;
+        s32 old_len = static_cast<s32>(cur - vec->m_begin);
         s32 inc = old_len != 0 ? old_len : count;
-        u32 new_bytes = (old_len + inc) * 4;
+        u32 new_bytes = static_cast<u32>(old_len + inc) * 4;
         u32* new_buf;
         if (old_len + inc == 0) {
             new_buf = NULL;
             new_bytes = 0;
         } else if (new_bytes < 0x101) {
-            new_buf = (u32*)FUN_0046fc98(new_bytes);
+            new_buf = static_cast<u32*>(FUN_0046fc98(new_bytes));
         } else {
-            new_buf = (u32*)FUN_002bd148(new_bytes);
+            new_buf = static_cast<u32*>(FUN_002bd148(new_bytes));
         }
-        u32* old_buf = (u32*)vec_base[0];
-        if (cur == old_buf) {
+        if (cur == vec->m_begin) {
             cur = new_buf;
         } else {
-            s32 bytes = (s32)cur - (s32)old_buf;
-            s32 dst = FUN_0045cebc(new_buf, old_buf, bytes);
-            cur = (u32*)(dst + bytes);
+            s32 bytes = static_cast<s32>(
+                reinterpret_cast<char*>(cur) - reinterpret_cast<char*>(vec->m_begin));
+            u32* dst = reinterpret_cast<u32*>(FUN_0045cebc(new_buf, vec->m_begin, bytes));
+            cur = reinterpret_cast<u32*>(reinterpret_cast<char*>(dst) + bytes);
         }
         for (s32 i = count; i != 0; i--) {
             *cur++ = val;
         }
-        free_vec_buf(vec_base[0], vec_base[3]);
-        vec_base[0] = (s32)new_buf;
-        vec_base[1] = (s32)cur;
-        vec_base[3] = (s32)new_buf + new_bytes;
+        free_vec_buf(reinterpret_cast<s32>(vec->m_begin),
+                     reinterpret_cast<s32>(vec->m_capacity));
+        vec->m_begin = new_buf;
+        vec->m_end = cur;
+        vec->m_capacity = reinterpret_cast<u32*>(
+            reinterpret_cast<char*>(new_buf) + new_bytes);
     } else {
         if (cur != NULL) {
             *cur = val;
         }
-        vec_base[1] = (s32)(cur + 1);
+        vec->m_end = cur + 1;
     }
 }
 
+static inline void vec_push_f32(CFrontendWidgetVector* vec, f32 val) {
+    union {
+        f32 m_f;
+        u32 m_u;
+    } bits;
+    bits.m_f = val;
+    vec_push_u32(vec, bits.m_u);
+}
+
 #ifdef NON_MATCHING
-void FUN_00157798(void* param_1) {
-    u8* iVar10 = (u8*)param_1;
-    u32 uVar9 = 0;
-    FUN_00411d88(param_1);
-    *(u32*)(iVar10 + 0xfc) = *(u32*)(iVar10 + 0xf8);
-    u32 lVar5 = FrontendScrollList_GetItemCount(
-        reinterpret_cast<CFrontendScrollList*>(param_1));
-    *(u32*)(iVar10 + 0xf4) = lVar5;
-    if (lVar5 != 0) {
+void FrontendScrollList_RecalculateItemWidths(CFrontendScrollList* list) {
+    FUN_00411d88(list);
+    list->m_vecItemWidths.m_end = list->m_vecItemWidths.m_begin;
+    list->m_nItemCount = FrontendScrollList_GetItemCount(list);
+    if (list->m_nItemCount != 0) {
+        u32 itemIndex = 0;
         do {
-            f32 fval = FUN_00157720(param_1, uVar9 & 0xffff);
-            u32 uval;
-            *(f32*)&uval = fval;
-            vec_push_u32((s32*)(iVar10 + 0xf8), uval);
-            uVar9++;
-        } while (uVar9 < *(u32*)(iVar10 + 0xf4));
+            f32 width = FUN_00157720(list, static_cast<u16>(itemIndex));
+            vec_push_f32(&list->m_vecItemWidths, width);
+            itemIndex++;
+        } while (itemIndex < static_cast<u32>(list->m_nItemCount));
     }
-    *(u32*)(iVar10 + 0x10c) = *(u32*)(iVar10 + 0x108);
+    list->m_vecItemHeights.m_end = list->m_vecItemHeights.m_begin;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157798);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00157988(s32 param_1) {
-    bool bVar1 = false, bVar2 = false, bVar3 = false, bVar4 = false;
-    f32 fVar8 = *(f32*)(param_1 + 0xec);
+void FrontendScrollList_ProcessScrollInput(CFrontendScrollList* list) {
+    bool scrollRight = false;
+    bool scrollLeft = false;
+    bool scrollUp = false;
+    bool scrollDown = false;
+    f32 scrollDelta = list->m_fScrollAccel;
     if (D_00487A60 != 0) {
         return;
     }
-    f32 fVar7 = 5.0f;
-    s32 iVar5 = FUN_00285858(FUN_002852a8(0));
-    if (fVar7 < (f32)iVar5) {
-        bVar4 = true;
-        iVar5 = FUN_00285858(FUN_002852a8(0));
-        fVar8 = fVar8 * 0.028455283f * ((f32)iVar5 - fVar7);
+    const f32 threshold = 5.0f;
+    s32 axis = FUN_00285858(CPad::GetPad(0));
+    if (threshold < static_cast<f32>(axis)) {
+        scrollDown = true;
+        axis = FUN_00285858(CPad::GetPad(0));
+        scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) - threshold);
     } else {
-        iVar5 = FUN_00285858(FUN_002852a8(0));
-        if ((f32)iVar5 < -5.0f) {
-            bVar3 = true;
-            iVar5 = FUN_00285858(FUN_002852a8(0));
-            fVar8 = fVar8 * 0.028455283f * ((f32)iVar5 + fVar7);
+        axis = FUN_00285858(CPad::GetPad(0));
+        if (static_cast<f32>(axis) < -5.0f) {
+            scrollUp = true;
+            axis = FUN_00285858(CPad::GetPad(0));
+            scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) + threshold);
         } else {
-            iVar5 = FUN_00285700(FUN_002852a8(0));
-            if (fVar7 < (f32)iVar5) {
-                bVar2 = true;
-                iVar5 = FUN_00285700(FUN_002852a8(0));
-                fVar8 = fVar8 * 0.028455283f * ((f32)iVar5 - fVar7);
+            axis = FUN_00285700(CPad::GetPad(0));
+            if (threshold < static_cast<f32>(axis)) {
+                scrollLeft = true;
+                axis = FUN_00285700(CPad::GetPad(0));
+                scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) - threshold);
             } else {
-                iVar5 = FUN_00285700(FUN_002852a8(0));
-                if (-5.0f <= (f32)iVar5) {
-                    if (*(s16*)(FUN_002852a8(0) + 0x14) != 0) {
-                        bVar4 = true;
-                    } else if (*(s16*)(FUN_002852a8(0) + 0x12) != 0) {
-                        bVar3 = true;
-                        fVar8 = -fVar8;
-                    } else if (*(s16*)(FUN_002852a8(0) + 0x16) != 0) {
-                        bVar2 = true;
+                axis = FUN_00285700(CPad::GetPad(0));
+                if (-5.0f <= static_cast<f32>(axis)) {
+                    if (CPad::GetPad(0)->NewState.DPadDown != 0) {
+                        scrollDown = true;
+                    } else if (CPad::GetPad(0)->NewState.DPadUp != 0) {
+                        scrollUp = true;
+                        scrollDelta = -scrollDelta;
+                    } else if (CPad::GetPad(0)->NewState.DPadLeft != 0) {
+                        scrollLeft = true;
                     } else {
-                        bVar1 = *(s16*)(FUN_002852a8(0) + 0x18) != 0;
+                        scrollRight = CPad::GetPad(0)->NewState.DPadRight != 0;
                     }
                 } else {
-                    bVar1 = true;
-                    iVar5 = FUN_00285700(FUN_002852a8(0));
-                    fVar8 = fVar8 * 0.028455283f * ((f32)iVar5 + fVar7);
+                    scrollRight = true;
+                    axis = FUN_00285700(CPad::GetPad(0));
+                    scrollDelta = scrollDelta * 0.028455283f * (static_cast<f32>(axis) + threshold);
                 }
             }
         }
     }
-    iVar5 = *(s32*)(param_1 + 0xdc);
-    if (iVar5 >= 0) {
-        if (iVar5 < 2) {
-            if (!bVar2 && !bVar1) return;
-        } else {
-            if (iVar5 > 4) return;
-            if (!bVar3 && !bVar4) return;
-        }
-        *(f32*)(param_1 + 0xe4) -= fVar8;
+    s32 orientation = list->m_nOrientation;
+    if (orientation < 0) {
+        return;
     }
+    if (orientation < 2) {
+        if (!scrollLeft && !scrollRight) {
+            return;
+        }
+    } else {
+        if (orientation > 4) {
+            return;
+        }
+        if (!scrollUp && !scrollDown) {
+            return;
+        }
+    }
+    list->m_fScrollOffset -= scrollDelta;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157988);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00157c28(void* param_1) {
-    u8 auStack_80[16];
-    FUN_00411d88(param_1);
-    u8* iVar13 = (u8*)param_1;
+void FrontendScrollList_RecalculateLineCounts(CFrontendScrollList* list) {
+    f32 rect[4];
+    FUN_00411d88(list);
     FUN_0017a818(
-        (f32)*(s32*)(iVar13 + 0x10), (f32)*(s32*)(iVar13 + 0x14),
-        (f32)*(s32*)(iVar13 + 0x10) + (f32)*(s32*)(iVar13 + 0x18),
-        (f32)*(s32*)(iVar13 + 0x14) + (f32)*(s32*)(iVar13 + 0x1c),
-        auStack_80);
-    *(u32*)(iVar13 + 0x120) = *(u32*)(iVar13 + 0x11c);
-    if (*(s32*)(iVar13 + 0xf4) == 0) {
-        u32 lVar9 = FrontendScrollList_GetItemCount(
-            reinterpret_cast<CFrontendScrollList*>(param_1));
-        *(u32*)(iVar13 + 0xf4) = lVar9;
-        if (lVar9 == 0) {
-            vec_push_u32((s32*)(iVar13 + 0x11c), 0);
+        static_cast<f32>(list->m_x),
+        static_cast<f32>(list->m_y),
+        static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
+        static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
+        rect);
+    list->m_vecItemLineCounts.m_end = list->m_vecItemLineCounts.m_begin;
+    if (list->m_nItemCount == 0) {
+        list->m_nItemCount = FrontendScrollList_GetItemCount(list);
+        if (list->m_nItemCount == 0) {
+            vec_push_u32(&list->m_vecItemLineCounts, 0);
             return;
         }
     }
-    u32 uVar3 = 0;
-    if (*(u32*)(iVar13 + 0xf4) != 0) {
+    u32 itemIndex = 0;
+    if (static_cast<u32>(list->m_nItemCount) != 0) {
         do {
-            void* uVar10 = FrontendScrollList_GetItemText(
-                reinterpret_cast<CFrontendScrollList*>(param_1), uVar3 & 0xffff);
-            s32 lVar9 = FUN_003f4308(uVar10, *(u32*)(iVar13 + 0x10), auStack_80, 1);
-            if (lVar9 > 0) {
-                lVar9--;
+            u16* text = FrontendScrollList_GetItemText(list, static_cast<u16>(itemIndex));
+            s32 lineCount = FUN_003f4308(text, static_cast<u32>(list->m_x), rect, 1);
+            if (lineCount > 0) {
+                lineCount--;
             }
-            vec_push_u32((s32*)(iVar13 + 0x11c), (u32)lVar9);
-            uVar3++;
-        } while (uVar3 < *(u32*)(iVar13 + 0xf4));
+            vec_push_u32(&list->m_vecItemLineCounts, static_cast<u32>(lineCount));
+            itemIndex++;
+        } while (itemIndex < static_cast<u32>(list->m_nItemCount));
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157c28);
 #endif
 
+void FrontendScrollList_ClearLineCounts(CFrontendScrollList* list) __asm__("func_00157FB0");
+
 #ifdef NON_MATCHING
-void func_00157FB0(s32* param_1) {
-    param_1[0x120 / 4] = param_1[0x11c / 4];
+void FrontendScrollList_ClearLineCounts(CFrontendScrollList* list) {
+    list->m_vecItemLineCounts.m_end = list->m_vecItemLineCounts.m_begin;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", func_00157FB0);
