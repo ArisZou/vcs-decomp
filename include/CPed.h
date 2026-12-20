@@ -336,6 +336,14 @@ struct CPedSubobject8EC {
     s8 m_nVariation2;            // 0x05 (CPed + 0x8F1)
 };
 
+// Payphone slot entry in the D_0051F720 array (0x40 bytes each).
+struct CPhoneSlot {
+    CVectorPad m_vecPos;         // 0x00..0x0F
+    u8 m_pad10[0x20];            // 0x10..0x2F
+    u32 m_nState;                // 0x30..0x33
+    u8 m_pad34[0x0C];            // 0x34..0x3F
+};
+
 struct CPedAnimFrameData {
     u8 m_pad00[0x10];                  // 0x00..0x0F
     RpHAnimStdKeyFrame* m_pHanimFrame; // 0x10..0x13
@@ -363,9 +371,12 @@ public:
         PED_FLEE_ENTITY = 0x09,
         PED_FOLLOW_PATH = 0x0B,
         PED_FIGHT = 0x11,
+        PED_CHAT = 0x14,
         PED_ON_FIRE = 0x20,
+        PED_ANSWER_MOBILE = 0x24,
         PED_ARREST_PLAYER = 0x36,
         PED_DRIVING = 0x37,
+        PED_DIE = 0x39,
         PED_DEAD = 0x3A,
     };
 
@@ -699,7 +710,10 @@ public:
     u16 m_nPedMoney;            // 0x77E..0x77F
     u16 m_attachType;           // 0x780..0x781
     u16 m_nField782;            // 0x782..0x783
-    s16 m_nField784;            // 0x784..0x785
+    union {
+        s16 m_nField784;        // 0x784..0x785
+        s16 m_nPhoneId;         // 0x784..0x785
+    };
     s8 m_nField786;             // 0x786
     u8 m_pad787;                // 0x787
     s8 m_nPrevWeaponSlot;       // 0x788
@@ -1011,6 +1025,12 @@ public:
     void SetEvasiveDive(CPhysical* reason, s8 onlyRandomJump) __asm__("FUN_00209cd0");
     static void PedEvadeCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0020a260");
     CAnimBlendAssociation* SetDie(f32 blend, f32 speed, s32 animId, s32 group) __asm__("FUN_0020a3b8");
+    void SetDead() __asm__("FUN_0020a818");
+    void Chat() __asm__("FUN_0020ab58");
+    void ClearChat() __asm__("FUN_0020ada8");
+    bool FacePhone() __asm__("FUN_0020ae78");
+    bool MakePhonecall() __asm__("FUN_0020afe0");
+    void ClearAnswerMobile() __asm__("FUN_0020b1c0");
     void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
