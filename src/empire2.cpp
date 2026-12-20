@@ -143,7 +143,9 @@ extern "C" {
                                         CVectorPad* outMax) __asm__("FUN_002ec848");
     void SetNearbyEntityGridEntryBounds(f32 minX, f32 minY, f32 maxX, f32 maxY,
                                         CEntityGridEntry* entry) __asm__("FUN_002ec8b0");
-    void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
+    void GetNearbyEntityGridEntryCenterAndRadius(const CEntityGridEntry* entry,
+                                                 CVectorPad* outCenter,
+                                                 f32* outRadius) __asm__("FUN_002ed838");
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
     void* FUN_002bc1c8(void* self);
@@ -216,7 +218,7 @@ extern "C" {
     void* func_001337E0(void* obj, void** data);
 
     extern s32 D_004881A4;
-    extern u8 D_004881A8[];
+    extern LimbMovementInfo D_004881A8;
     extern s32 D_00489F7C;
     extern s32 D_004CD560;
 
@@ -252,11 +254,11 @@ extern "C" {
     extern u8 D_0051F700[];
     extern s32 D_004CD55C;
     extern EmpireAircraftTrackEntry D_0051F580[];
-    extern u8 D_004881D8[];
+    extern LimbMovementInfo D_004881D8;
     extern u8* D_0048F050;
     extern u8 D_0051F420[];
     extern CStreamingPointerMap D_0051F558;
-    extern u8 D_004881C0[];
+    extern LimbMovementInfo D_004881C0;
     extern s32 D_00488178[];
     extern s32 D_00488190;
     extern const char D_004B46E8[];
@@ -266,8 +268,8 @@ extern "C" {
     extern u8 D_004B46B8[];
     extern u8 D_004B46C8[];
     extern u8 D_004B46D8[];
-    extern u8 D_004881F0[];
-    extern u8 D_00488208[];
+    extern LimbMovementInfo D_004881F0;
+    extern LimbMovementInfo D_00488208;
     extern f32 D_00488220;
     extern f32 D_00488224;
     extern f32 D_00488228;
@@ -314,7 +316,6 @@ extern "C" {
                       s32 propagation, s32 unk);
     void FUN_002aa058(void* self);
 
-    s32 FUN_002edf98(f32 a, f32 b, void* c, void* d, void* e);
     bool FUN_002ee188(f32 yaw, f32 pitch, void* self);
     void FUN_002eef40(void* self, void* value, void* out, s32 arg3);
     void FUN_002eefe8(void* self, void* value, f32* out0, f32* out1);
@@ -3975,17 +3976,17 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8f8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002ed838(u8* self, CVectorPad* outCenter, f32* outRadius) {
+void GetNearbyEntityGridEntryCenterAndRadius(const CEntityGridEntry* entry,
+                                             CVectorPad* outCenter, f32* outRadius) {
     CVectorPad minPos;
     CVectorPad maxPos;
-    GetNearbyEntityGridEntryBounds(reinterpret_cast<const CEntityGridEntry*>(self),
-                                   &minPos, &maxPos);
+    GetNearbyEntityGridEntryBounds(entry, &minPos, &maxPos);
     CVectorPad center;
     center.x = (minPos.x + maxPos.x) * 0.5f;
     center.y = (minPos.y + maxPos.y) * 0.5f;
     center.z = (minPos.z + maxPos.z) * 0.5f;
     *outCenter = center;
-    *outRadius = *(f32*)(self + 0x30);
+    *outRadius = entry->m_fRadius;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed838);
@@ -4005,19 +4006,17 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed8e8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ed948(f32* entry) {
-    u8* entity = *(u8**)((u8*)entry + 0x10);
-    u32 mode = (u32)((*(u64*)(entity + 0x48) >> 1) & 7ULL);
+void UpdateEntityGridEntryVector(CEntityGridEntry* entry) {
+    CEntity* entity = entry->m_pEntity;
+    u32 mode = (u32)((entity->m_nFlags >> 1) & 7);
 
     if (mode == 2) {
-        f32 x = *(f32*)(entity + 0x140);
-        f32 y = *(f32*)(entity + 0x144);
-        f32 z = *(f32*)(entity + 0x148);
-        entry[0] = x;
-        entry[1] = y;
-        entry[2] = z;
-        entry[3] = *(f32*)(entity + 0x14C);
-        entry[7] = x * x + y * y + z * z;
+        CPhysical* physical = static_cast<CPhysical*>(entity);
+        const CVectorPad& velocity = physical->m_vecFrictionMoveSpeed;
+        entry->m_vecVelocity = velocity;
+        entry->m_fMagnitudeSq = velocity.x * velocity.x +
+                                velocity.y * velocity.y +
+                                velocity.z * velocity.z;
         return;
     }
 
@@ -4025,64 +4024,60 @@ extern "C" void FUN_002ed948(f32* entry) {
         return;
     }
 
-    if ((*(u64*)(entity + 0x1D8) & 0x10000000ULL) == 0) {
-        f32 x = *(f32*)(entity + 0x140);
-        f32 y = *(f32*)(entity + 0x144);
-        f32 z = *(f32*)(entity + 0x148);
-        entry[0] = x;
-        entry[1] = y;
-        entry[2] = z;
-        entry[3] = *(f32*)(entity + 0x14C);
-        entry[7] = x * x + y * y + z * z;
+    CPed* ped = static_cast<CPed*>(entity);
+    if ((ped->m_nPedFlags2 & 0x10000000ULL) == 0) {
+        const CVectorPad& velocity = ped->m_vecFrictionMoveSpeed;
+        entry->m_vecVelocity = velocity;
+        entry->m_fMagnitudeSq = velocity.x * velocity.x +
+                                velocity.y * velocity.y +
+                                velocity.z * velocity.z;
     } else {
-        s32 type = *(s32*)(entity + 0x8D4);
-        if (type == 4 || type == 2 || type == 5) {
-            f32 x = *(f32*)(entity + 0x420);
-            f32 y = *(f32*)(entity + 0x424);
+        s32 moveState = ped->m_nMoveState;
+        if (moveState == 4 || moveState == 2 || moveState == 5) {
+            const CVectorPad& seek = ped->m_vecSeekPosOffset;
+            f32 x = seek.x;
+            f32 y = seek.y;
             f32 lenSq = x * x + y * y;
-            entry[0] = x;
-            entry[1] = y;
-            entry[2] = *(f32*)(entity + 0x428);
-            entry[3] = *(f32*)(entity + 0x42C);
-            entry[2] = 0.0f;
+            entry->m_vecVelocity.x = x;
+            entry->m_vecVelocity.y = y;
+            entry->m_vecVelocity.z = seek.z;
+            entry->m_vecVelocity.pad = seek.pad;
+            entry->m_vecVelocity.z = 0.0f;
             if (lenSq > 0.0f) {
                 f32 invLen = 1.0f / CVectorSqrt(lenSq);
-                entry[1] = y * invLen;
-                entry[0] = x * invLen;
+                entry->m_vecVelocity.y = y * invLen;
+                entry->m_vecVelocity.x = x * invLen;
             } else {
-                entry[0] = 1.0f;
+                entry->m_vecVelocity.x = 1.0f;
             }
 
-            if (type == 4) {
-                entry[0] *= 0.8f;
-                entry[1] *= 0.8f;
-                entry[2] *= 0.8f;
-                entry[7] = 0.64000005f;
-            } else if (type == 2) {
-                entry[0] *= 0.4f;
-                entry[1] *= 0.4f;
-                entry[2] *= 0.4f;
-                entry[7] = 0.16000001f;
+            if (moveState == 4) {
+                entry->m_vecVelocity.x *= 0.8f;
+                entry->m_vecVelocity.y *= 0.8f;
+                entry->m_vecVelocity.z *= 0.8f;
+                entry->m_fMagnitudeSq = 0.64000005f;
+            } else if (moveState == 2) {
+                entry->m_vecVelocity.x *= 0.4f;
+                entry->m_vecVelocity.y *= 0.4f;
+                entry->m_vecVelocity.z *= 0.4f;
+                entry->m_fMagnitudeSq = 0.16000001f;
             } else {
-                entry[0] += entry[0];
-                entry[1] += entry[1];
-                entry[2] += entry[2];
-                entry[7] = 4.0f;
+                entry->m_vecVelocity.x += entry->m_vecVelocity.x;
+                entry->m_vecVelocity.y += entry->m_vecVelocity.y;
+                entry->m_vecVelocity.z += entry->m_vecVelocity.z;
+                entry->m_fMagnitudeSq = 4.0f;
             }
         } else {
-            entry[7] = 0.0f;
-            entry[0] = entry[7];
-            entry[2] = entry[7];
-            entry[1] = entry[7];
+            entry->m_fMagnitudeSq = 0.0f;
+            entry->m_vecVelocity.x = entry->m_fMagnitudeSq;
+            entry->m_vecVelocity.z = entry->m_fMagnitudeSq;
+            entry->m_vecVelocity.y = entry->m_fMagnitudeSq;
         }
     }
 
-    if (FUN_0020c310(entity) != 0) {
-        entry[0] = *(f32*)(entity + 0x10);
-        entry[1] = *(f32*)(entity + 0x14);
-        entry[2] = *(f32*)(entity + 0x18);
-        entry[3] = *(f32*)(entity + 0x1C);
-        entry[7] = 1.0f;
+    if (ped->IsPlayer() != 0) {
+        entry->m_vecVelocity = entity->m_matrix.up;
+        entry->m_fMagnitudeSq = 1.0f;
     }
 }
 #else
@@ -4105,20 +4100,21 @@ extern "C" u8* FUN_002edca8(u8* self, s32 arg1) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (8-byte copy lowering/scheduling diff only)
-extern "C" void FUN_002edcd8(u8* self, CVector* outPos, s32 node) {
-    u8* ped = *(u8**)self;
-    if ((*(u64*)(ped + 0x48) & 0x0008000000000000ULL) == 0) {
-        u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
-        u8* frame = *(u8**)(ped + 0x2BC + node * 4);
-        s32 index = FUN_0024e880(hierarchy, *(s32*)(frame + 0x14));
-        u8* matrix = FUN_0024e878(hierarchy) + index * 0x40;
-        outPos->x = *(f32*)(matrix + 0x30);
-        outPos->y = *(f32*)(matrix + 0x34);
-        outPos->z = *(f32*)(matrix + 0x38);
+void CPedIK::GetComponentPosition(CVectorPad& outPos, s32 node) {
+    CPed* ped = m_ped;
+    if (!ped->m_bFlag51) {
+        RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
+            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        CPedAnimFrameData* frame = ped->m_pFrames[node];
+        s32 index = FUN_0024e880(hierarchy, frame->m_nBoneId);
+        CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
+        outPos.x = matrix->pos.x;
+        outPos.y = matrix->pos.y;
+        outPos.z = matrix->pos.z;
     } else {
-        outPos->x = *(f32*)(ped + 0x30);
-        outPos->y = *(f32*)(ped + 0x34);
-        outPos->z = *(f32*)(ped + 0x38);
+        outPos.x = ped->m_matrix.pos.x;
+        outPos.y = ped->m_matrix.pos.y;
+        outPos.z = ped->m_matrix.pos.z;
     }
 }
 #else
@@ -4127,7 +4123,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edcd8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-static inline f32 empire2_clamp_unit(f32 v) {
+static inline f32 ClampUnit(f32 v) {
     if (v < -1.0f) {
         v = -1.0f;
     } else if (v > 1.0f) {
@@ -4136,17 +4132,17 @@ static inline f32 empire2_clamp_unit(f32 v) {
     return v;
 }
 
-extern "C" void FUN_002edda0(void* unused, f32* vec, f32* out0, f32* out1) {
-    f32 a = FUN_0044a448(empire2_clamp_unit(vec[5]));
-    *out0 = a;
-    if (vec[4] > 0.0f) {
-        *out0 = -a;
+void CPedIK::ExtractYawAndPitchWorld(CMatrix* matrix, f32* yaw, f32* pitch) {
+    f32 yawAngle = FUN_0044a448(ClampUnit(matrix->up.y));
+    *yaw = yawAngle;
+    if (matrix->up.x > 0.0f) {
+        *yaw = -yawAngle;
     }
 
-    f32 b = FUN_0044a448(empire2_clamp_unit(vec[2]));
-    *out1 = b;
-    if (vec[6] > 0.0f) {
-        *out1 = -b;
+    f32 pitchAngle = FUN_0044a448(ClampUnit(matrix->right.z));
+    *pitch = pitchAngle;
+    if (matrix->up.z > 0.0f) {
+        *pitch = -pitchAngle;
     }
 }
 #else
@@ -4155,66 +4151,64 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edda0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002edf98(f32 targetX, f32 targetY, void* unused, void* curArg, void* limitsArg) {
-    f32* cur = (f32*)curArg;
-    f32* limits = (f32*)limitsArg;
-
-    f32 valueX = cur[0];
-    f32 stepX = limits[2];
-    s32 result = 1;
-    f32 diffX = valueX - targetX;
+LimbMoveStatus CPedIK::MoveLimb(LimbOrientation& limb, f32 targetYaw, f32 targetPitch,
+                                const LimbMovementInfo& moveInfo) {
+    f32 valueX = limb.yaw;
+    f32 stepX = moveInfo.yawD;
+    LimbMoveStatus result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
+    f32 diffX = valueX - targetYaw;
     if (diffX < 0.0f) {
         diffX = -diffX;
     }
     if (diffX < stepX) {
-        cur[0] = targetX;
-        result = 2;
-        valueX = cur[0];
-    } else if (valueX < targetX) {
-        cur[0] = valueX + stepX;
-        valueX = cur[0];
-    } else if (targetX < valueX) {
-        cur[0] = valueX - stepX;
-        valueX = cur[0];
+        limb.yaw = targetYaw;
+        result = ANGLES_SET_EXACTLY;
+        valueX = limb.yaw;
+    } else if (valueX < targetYaw) {
+        limb.yaw = valueX + stepX;
+        valueX = limb.yaw;
+    } else if (targetYaw < valueX) {
+        limb.yaw = valueX - stepX;
+        valueX = limb.yaw;
     } else {
-        valueX = cur[0];
+        valueX = limb.yaw;
     }
 
-    if (valueX > limits[0]) {
-        cur[0] = limits[0];
-        result = 0;
-        valueX = cur[1];
-    } else if (valueX < limits[1]) {
-        cur[0] = limits[1];
-        result = 0;
-        valueX = cur[1];
+    if (valueX > moveInfo.maxYaw) {
+        limb.yaw = moveInfo.maxYaw;
+        result = ANGLES_SET_TO_MAX;
+        valueX = limb.pitch;
+    } else if (valueX < moveInfo.minYaw) {
+        limb.yaw = moveInfo.minYaw;
+        result = ANGLES_SET_TO_MAX;
+        valueX = limb.pitch;
     } else {
-        valueX = cur[1];
+        valueX = limb.pitch;
     }
 
-    f32 stepY = limits[5];
-    f32 diffY = valueX - targetY;
+    f32 stepY = moveInfo.pitchD;
+    f32 diffY = valueX - targetPitch;
     if (diffY < 0.0f) {
         diffY = -diffY;
     }
     if (diffY < stepY) {
-        cur[1] = targetY;
-    } else if (valueX < targetY) {
-        cur[1] = valueX + stepY;
-        result = 1;
-    } else if (targetY < valueX) {
-        cur[1] = valueX - stepY;
-        result = 1;
+        limb.pitch = targetPitch;
+    } else if (valueX < targetPitch) {
+        limb.pitch = valueX + stepY;
+        result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
+    } else if (targetPitch < valueX) {
+        limb.pitch = valueX - stepY;
+        result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
     }
 
-    f32 valueY = cur[1];
-    if (valueY > limits[3]) {
-        cur[1] = limits[3];
-        return 0;
+    f32 valueY = limb.pitch;
+    if (valueY > moveInfo.maxPitch) {
+        limb.pitch = moveInfo.maxPitch;
+        return ANGLES_SET_TO_MAX;
     }
-    if (valueY < limits[4]) {
-        cur[1] = limits[4];
-        result = 0;
+    if (valueY < moveInfo.minPitch) {
+        limb.pitch = moveInfo.minPitch;
+        result = ANGLES_SET_TO_MAX;
     }
     return result;
 }
@@ -4224,16 +4218,15 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002edf98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" bool FUN_002ee0c8(u8* self, CVector* target) {
-    CVector origin;
-    FUN_002edcd8(*(u8**)self + 0x330, &origin, 1);
-    f32 yaw = FUN_0044a648(origin.x - target->x, target->y - origin.y);
+bool CPedIK::LookAtPosition(const CVector& position) {
+    CVectorPad origin;
+    m_ped->m_pedIK.GetComponentPosition(origin, 1);
+    f32 yaw = CVectorAtan2(origin.x - position.x, position.y - origin.y);
 
-    u8* ped = *(u8**)self;
-    f32 dx = *(f32*)(ped + 0x30) - target->x;
-    f32 dy = *(f32*)(ped + 0x34) - target->y;
-    f32 pitch = FUN_0044a648(origin.z - target->z, CVectorSqrt(dx * dx + dy * dy));
-    return FUN_002ee188(yaw, pitch, self);
+    f32 dx = m_ped->m_matrix.pos.x - position.x;
+    f32 dy = m_ped->m_matrix.pos.y - position.y;
+    f32 pitch = CVectorAtan2(origin.z - position.z, CVectorSqrt(dx * dx + dy * dy));
+    return FUN_002ee188(yaw, pitch, this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee0c8);
@@ -4243,6 +4236,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee0c8);
 // Logic-verified against SLUS_215.90
 extern "C" bool FUN_002ee188(f32 yaw, f32 pitch, void* selfPtr) {
     u8* self = (u8*)selfPtr;
+    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
     void* hierarchy = FUN_0019b478(*(u32*)(*(u8**)self + 0x50));
 
     u8* aim = *(u8**)(*(u8**)self + 0x2C4);
@@ -4305,11 +4299,11 @@ extern "C" bool FUN_002ee188(f32 yaw, f32 pitch, void* selfPtr) {
     }
     f32 adjustedPitch = pitchDelta * FUN_0044a0e0(absYaw);
 
-    s32 ret = FUN_002edf98(yawDelta, adjustedPitch, self, self + 0x04, D_004881A8);
+    s32 ret = ik->MoveLimb(ik->m_headOrient, yawDelta, adjustedPitch, D_004881A8);
     bool result = (ret != 0);
     if (ret != 2) {
         if ((*(u32*)(self + 0x2C) & 2) == 0) {
-            s32 ret2 = FUN_002edf98(yawDelta, pitch, self, self + 0x0C, D_004881D8);
+            s32 ret2 = ik->MoveLimb(ik->m_torsoOrient, yawDelta, pitch, D_004881D8);
             if (ret2 != 0) {
                 result = true;
             }
@@ -4341,19 +4335,20 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee188);
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
 extern "C" bool FUN_002ee4c0(u8* self) {
     bool result = false;
+    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
     u8* aim = *(u8**)(*(u8**)self + 0x2C4);
     if ((*aim & 2) == 0) {
         f32 angle0;
         f32 angle1;
         FUN_002eefe8(self, aim, &angle0, &angle1);
-        result = FUN_002edf98(angle0, angle1, self, self + 0x04, D_004881C0) == 2;
+        result = ik->MoveLimb(ik->m_headOrient, angle0, angle1, D_004881C0) == ANGLES_SET_EXACTLY;
     } else {
         *aim &= 0xFD;
     }
 
     FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C4), self + 0x04, 0);
     if ((*(u32*)(self + 0x2C) & 2) == 0) {
-        FUN_002edf98(0.0f, 0.0f, self, self + 0x0C, D_004881D8);
+        ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, D_004881D8);
         if ((*(u32*)(self + 0x2C) & 2) == 0) {
             FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C0), self + 0x0C, 0);
         }
@@ -4379,7 +4374,8 @@ extern "C" void FUN_002ee5c8(u8* self, CVector* target) {
         pos.y = *(f32*)(ped + 0x34);
         pos.z = *(f32*)(ped + 0x38);
     } else {
-        FUN_002edcd8(self, &pos, 4);
+        reinterpret_cast<CPedIK*>(self)->GetComponentPosition(
+            *reinterpret_cast<CVectorPad*>(&pos), 4);
         pos.x = *(f32*)(ped + 0x30);
         pos.y = *(f32*)(ped + 0x34);
     }
@@ -4398,6 +4394,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee5c8);
 // Logic-verified against SLUS_215.90
 extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
     s32 result = 1;
+    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
     u8* ped = *(u8**)self;
 
     f32 targetYaw = 0.0f;
@@ -4431,7 +4428,7 @@ extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
 
         f32 out0;
         f32 out1;
-        FUN_002edda0(self, (f32*)&matrix, &out0, &out1);
+        ik->ExtractYawAndPitchWorld(&matrix, &out0, &out1);
 
         if (*(u32*)(self + 0x2C) & 4U) {
             f32 absYaw = yawDelta < 0.0f ? -yawDelta : yawDelta;
@@ -4448,7 +4445,7 @@ extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
             }
         }
 
-        moveResult = FUN_002edf98(yawDelta, pitch, self, self + 0x0C, D_004881D8);
+        moveResult = ik->MoveLimb(ik->m_torsoOrient, yawDelta, pitch, D_004881D8);
         if (moveResult == 0) {
             result = 0;
         } else if (moveResult == 2) {
@@ -4457,7 +4454,7 @@ extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
     } else {
         if ((*(u32*)(self + 0x2C) & 4U) != 0) {
             if (*(f32*)(self + 0x0C) * *(f32*)(self + 0x14) < 0.0f) {
-                FUN_002edf98(0.0f, *(f32*)(self + 0x10), self, self + 0x0C, D_004881D8);
+                ik->MoveLimb(ik->m_torsoOrient, 0.0f, ik->m_torsoOrient.pitch, D_004881D8);
             }
         }
     }
@@ -4501,6 +4498,7 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
     f32 yawRange = D_00488220;
     f32 pitchRange = D_00488224;
     s32 result = 0;
+    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
 
     u8* ped = *(u8**)self;
     u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
@@ -4530,7 +4528,7 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
     axes[1] = *(CVector*)D_004B46C8;
     axes[2] = *(CVector*)D_004B46D8;
 
-    s32 ret = FUN_002edf98(yawDelta, pitchDelta, self, self + 0x14, D_004881F0);
+    s32 ret = ik->MoveLimb(ik->m_upperArmOrient, yawDelta, pitchDelta, D_004881F0);
     if (ret == 2) {
         *(u32*)(self + 0x2C) |= 1;
         result = 1;
@@ -4547,20 +4545,20 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
             yawRange = D_00488220 * factor;
             pitchRange = D_00488224 * factor;
 
-            ret = FUN_002edf98(yawDelta * D_0048822C, 0.0f, self, self + 0x1C, D_00488208);
+            ret = ik->MoveLimb(ik->m_lowerArmOrient, yawDelta * D_0048822C, 0.0f, D_00488208);
 
             f32 value = *(f32*)(self + 0x18) + D_00488230 * *(f32*)(self + 0x1C);
             f32 limit = 1.0f - D_00488244 * (*(f32*)(self + 0x1C) + *(f32*)(self + 0x14));
             if (limit < 0.0f) {
                 limit = 0.0f;
             }
-            limit = *(f32*)(D_004881F0 + 0xC) * limit;
+            limit = D_004881F0.maxPitch * limit;
             if (value > limit) {
                 value = limit;
             }
             *(f32*)(self + 0x18) = value;
         } else {
-            ret = FUN_002edf98(yawDelta, 0.0f, self, self + 0x1C, D_00488208);
+            ret = ik->MoveLimb(ik->m_lowerArmOrient, yawDelta, 0.0f, D_00488208);
         }
         if (ret == 2) {
             *(u32*)(self + 0x2C) |= 1;
@@ -4599,7 +4597,8 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eea28);
 #endif
 
 extern "C" bool FUN_002eeed0(u8* self) {
-    s32 result = FUN_002edf98(0.0f, 0.0f, self, self + 0x0C, D_004881D8);
+    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
+    s32 result = ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, D_004881D8);
     u8* vtable = *(u8**)self;
     FUN_002eef40(self, *(void**)(vtable + 0x2C0), self + 0x0C, 0);
     return result == 2;

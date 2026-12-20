@@ -229,12 +229,47 @@ struct CAnimBlendClumpData {
     CAnimBlendClumpEffectEntry* m_pEntries; // 0x10
 };
 
+struct LimbOrientation {
+    f32 yaw;
+    f32 pitch;
+};
+
+struct LimbMovementInfo {
+    f32 maxYaw;
+    f32 minYaw;
+    f32 yawD;
+    f32 maxPitch;
+    f32 minPitch;
+    f32 pitchD;
+};
+
+enum LimbMoveStatus {
+    ANGLES_SET_TO_MAX = 0,
+    ONE_ANGLE_COULDNT_BE_SET_EXACTLY = 1,
+    ANGLES_SET_EXACTLY = 2
+};
+
 struct CPedIK {
-    u8 m_pad00[0x2C];            // 0x00..0x2B
-    u32 m_nFlags;                // 0x2C..0x2F
-    // LOOKAROUND_HEAD_ONLY = 2
+    enum {
+        GUN_POINTED_SUCCESSFULLY = 1,
+        LOOKAROUND_HEAD_ONLY = 2,
+        AIMS_WITH_ARM = 4,
+    };
+
+    CPed* m_ped;                      // 0x00
+    LimbOrientation m_headOrient;     // 0x04
+    LimbOrientation m_torsoOrient;    // 0x0C
+    LimbOrientation m_upperArmOrient; // 0x14
+    LimbOrientation m_lowerArmOrient; // 0x1C
+    f32 m_fUnk24;                     // 0x24
+    f32 m_fUnk28;                     // 0x28
+    u32 m_nFlags;                     // 0x2C
 
     void GetComponentPosition(CVectorPad& outPos, s32 bone) __asm__("FUN_002edcd8");
+    void ExtractYawAndPitchWorld(CMatrix* matrix, f32* yaw, f32* pitch) __asm__("FUN_002edda0");
+    LimbMoveStatus MoveLimb(LimbOrientation& limb, f32 targetYaw, f32 targetPitch,
+                            const LimbMovementInfo& moveInfo) __asm__("FUN_002edf98");
+    bool LookAtPosition(const CVector& position) __asm__("FUN_002ee0c8");
 };
 
 struct CPedNearObjectState {
