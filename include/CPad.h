@@ -63,6 +63,8 @@ struct CPad {
     void StartShake(s16 nDur, u8 nFreq) __asm__("FUN_00283908");
     s32 GetSteeringLeftRight(void) __asm__("FUN_002852c0");
     s32 GetSteeringUpDown(void) __asm__("FUN_00285460");
+    s32 GetLookBehindForCar(void) __asm__("FUN_00285c20");
+    s32 GetLookBehindForPed(void) __asm__("FUN_00285dd0");
     s32 GetLookLeft(void) __asm__("FUN_00285940");
     s32 GetLookRight(void) __asm__("FUN_00285ab0");
     s32 GetCarGunFired(void) __asm__("FUN_00285f20");

@@ -165,7 +165,6 @@ extern "C" {
     s32 GetWaterZAtXY(f32, f32, f32*) __asm__("FUN_0026f108");
     void FUN_0018f400(f32, void*);
     void* FUN_0024a3e0(void);
-    s32 FUN_002a2e30(CCam*);
     f32 FUN_002a4d38(u8*);
     s32 FUN_002a4ec8(CCam*, const CVectorPad*, s32);
     s16 FUN_00286148(void*);
@@ -1575,7 +1574,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         BetaSpeed = 0.0f;
     }
 
-    if (FUN_002a2e30(this) == 0) {
+    if (!Using3rdPersonMouseCam()) {
         Beta += BetaSpeed * CTimer::GetTimeStep();
     }
     Beta = FUN_00369178(Beta);
@@ -2491,45 +2490,45 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a1de0);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::RotCamIfInFrontCar
-extern "C" s32 FUN_002a2868(f32 targetOrientation, CCam* cam, const CVectorPad* targetCoords) {
-    CPhysical* phys = static_cast<CPhysical*>(cam->CamTargetEntity);
-    f32 maxSpeed = 0.15f;
-    f32 acceleration = 0.007f;
-    bool movingForward = false;
-    const f32 maxDiffBeta = 2.7925268f; // DEGTORAD(160)
+// Rotate cam behind the car when the car is moving forward
+bool CCam::RotCamIfInFrontCar(const CVectorPad& TargetCoors, f32 TargetOrientation) {
+    CPhysical* phys = static_cast<CPhysical*>(CamTargetEntity);
+    f32 BetaMaxSpeed = 0.15f;
+    f32 BetaAcceleration = 0.007f;
+    bool MovingForward = false;
+    const f32 MaxDiffBeta = 2.7925268f; // DEGTORAD(160.0f)
 
-    f32 forwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVectorPad(0.0f, 0.0f, 0.0f)));
-    if (forwardSpeed > 0.02f) {
-        movingForward = true;
+    f32 ForwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVectorPad(0.0f, 0.0f, 0.0f)));
+    if (ForwardSpeed > 0.02f) {
+        MovingForward = true;
     }
 
     if (phys->IsVehicle() && (phys->m_nModelIndex == 0x113 || phys->m_nModelIndex == -0x3e3)) {
-        maxSpeed = 0.1f;
-        acceleration = 0.003f;
+        BetaMaxSpeed = 0.1f;
+        BetaAcceleration = 0.003f;
         CVectorPad speed = phys->GetSpeed(CVectorPad(0.0f, 0.0f, 0.0f));
         speed.z = 0.0f;
         if (50.0f * speed.Magnitude() > 3.13f) {
-            targetOrientation = FUN_0044a648(speed.y, speed.x);
-            if (targetOrientation < 0.0f) {
-                targetOrientation += 6.2831855f;
+            TargetOrientation = CVectorAtan2(speed.y, speed.x);
+            if (TargetOrientation < 0.0f) {
+                TargetOrientation += 6.2831855f;
             }
         }
     }
 
-    f32 dist = (cam->Source - *targetCoords).Magnitude2D();
-    f32 deltaBeta = FUN_00369178(targetOrientation - cam->Beta);
-    if (AbsF(deltaBeta) > 3.1415927f - maxDiffBeta &&
-        movingForward &&
+    f32 Dist = (Source - TargetCoors).Magnitude2D();
+    f32 DeltaBeta = CGeneral::LimitRadianAngle(TargetOrientation - Beta);
+    if (AbsF(DeltaBeta) > 3.1415927f - MaxDiffBeta &&
+        MovingForward &&
         TheCamera.m_uiTransitionState == 0) {
-        cam->m_bFixingBeta = 1;
+        m_bFixingBeta = 1;
     }
 
-    if (FUN_00285c20(FUN_002852a8(0)) == 0) {
-        if (FUN_00285dd0(FUN_002852a8(0)) == 0) {
-            if (FUN_00285940(FUN_002852a8(0)) == 0) {
-                if (FUN_00285ab0(FUN_002852a8(0)) == 0) {
-                    if (cam->DirectionWasLooking != 3) {
+    if (CPad::GetPad(0)->GetLookBehindForCar() == 0) {
+        if (CPad::GetPad(0)->GetLookBehindForPed() == 0) {
+            if (CPad::GetPad(0)->GetLookLeft() == 0) {
+                if (CPad::GetPad(0)->GetLookRight() == 0) {
+                    if (DirectionWasLooking != 3) {
                         TheCamera.m_bCamDirectlyInFront = 1;
                     }
                 }
@@ -2537,50 +2536,50 @@ extern "C" s32 FUN_002a2868(f32 targetOrientation, CCam* cam, const CVectorPad* 
         }
     }
 
-    if (cam->m_bFixingBeta == 0 &&
+    if (m_bFixingBeta == 0 &&
         TheCamera.m_bUseTransitionBeta == 0 &&
         TheCamera.m_bCamDirectlyInFront == 0 &&
         TheCamera.m_bCamDirectlyBehind == 0) {
-        return 0;
+        return false;
     }
 
-    bool setBeta = false;
+    bool SetBeta = false;
     if (TheCamera.m_bCamDirectlyInFront == 1 ||
         TheCamera.m_bCamDirectlyBehind == 1 ||
         TheCamera.m_bUseTransitionBeta == 1) {
-        setBeta = (&TheCamera.Cams[TheCamera.ActiveCam] == cam);
+        SetBeta = (&TheCamera.Cams[TheCamera.ActiveCam] == this);
     }
 
-    if (cam->m_bFixingBeta != 0 || setBeta) {
-        FUN_00371938(targetOrientation, maxSpeed, acceleration, &cam->Beta, &cam->BetaSpeed, 1);
+    if (m_bFixingBeta != 0 || SetBeta) {
+        FUN_00371938(TargetOrientation, BetaMaxSpeed, BetaAcceleration, &Beta, &BetaSpeed, 1);
 
         if (TheCamera.m_bCamDirectlyInFront == 1 &&
-            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
-            cam->Beta = targetOrientation;
+            &TheCamera.Cams[TheCamera.ActiveCam] == this) {
+            Beta = TargetOrientation;
         }
         if (TheCamera.m_bCamDirectlyBehind == 1 &&
-            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
-            cam->Beta = targetOrientation + 3.1415927f;
+            &TheCamera.Cams[TheCamera.ActiveCam] == this) {
+            Beta = TargetOrientation + 3.1415927f;
         }
         if (TheCamera.m_bUseTransitionBeta != 0 &&
-            &TheCamera.Cams[TheCamera.ActiveCam] == cam) {
-            cam->Beta = cam->m_fTransitionBeta;
+            &TheCamera.Cams[TheCamera.ActiveCam] == this) {
+            Beta = m_fTransitionBeta;
         }
 
-        f32 cosBeta = FUN_0044a0e0(cam->Beta);
-        f32 sinBeta = FUN_0044a2d0(cam->Beta);
-        cam->Source.x = targetCoords->x + dist * -cosBeta;
-        cam->Source.y = targetCoords->y + dist * -sinBeta;
+        f32 cosBeta = FUN_0044a0e0(Beta);
+        f32 sinBeta = FUN_0044a2d0(Beta);
+        Source.x = TargetCoors.x + Dist * -cosBeta;
+        Source.y = TargetCoors.y + Dist * -sinBeta;
 
-        deltaBeta = FUN_00369178(targetOrientation - cam->Beta);
-        if (AbsF(deltaBeta) < 0.03490659f) {
-            cam->m_bFixingBeta = 0;
+        DeltaBeta = CGeneral::LimitRadianAngle(TargetOrientation - Beta);
+        if (AbsF(DeltaBeta) < 0.03490659f) {
+            m_bFixingBeta = 0;
         }
     }
 
     TheCamera.m_bCamDirectlyBehind = 0;
     TheCamera.m_bCamDirectlyInFront = 0;
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2868);
@@ -2588,29 +2587,29 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2868);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_002a2e30(CCam* cam) {
+bool CCam::Using3rdPersonMouseCam(void) {
     if (!D_00488EB4) {
-        return 0;
+        return false;
     }
-    if (cam->Mode == CCam::MODE_FOLLOWPED) {
-        return 1;
+    if (Mode == MODE_FOLLOWPED) {
+        return true;
     }
-    if (!D_006F4D44) {
-        return 0;
+    if (!TheCamera.m_bPlayerIsInGarage) {
+        return false;
     }
     if (FUN_0024a430() == NULL) {
-        return 0;
+        return false;
     }
-    if (((CPed*)FUN_0024a430())->m_nPedState == 0x37) {
-        return 0;
+    if (FUN_0024a430()->m_nPedState == CPed::PED_DRIVING) {
+        return false;
     }
-    if (cam->Mode == CCam::MODE_TOPDOWN) {
-        return 0;
+    if (Mode == MODE_TOPDOWN) {
+        return false;
     }
-    if ((void*)cam->CamTargetEntity != FUN_0024a430()) {
-        return 0;
+    if (CamTargetEntity != FUN_0024a430()) {
+        return false;
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a2e30);

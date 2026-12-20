@@ -185,6 +185,8 @@ struct CCam {
     void Process_LockOn(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_0029c280");
     void Process_FollowPed(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_0029dab0");
     void Process_FollowCar_SA(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_0029faf0");
+    bool RotCamIfInFrontCar(const CVectorPad& TargetCoors, f32 TargetOrientation) __asm__("FUN_002a2868");
+    bool Using3rdPersonMouseCam(void) __asm__("FUN_002a2e30");
     void Process_PlayerInsidePed(void) __asm__("FUN_0029f960");
     void GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) __asm__("FUN_00297bc8");
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
