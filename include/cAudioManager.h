@@ -264,7 +264,7 @@ struct cAudioManager {
     s32 m_nScriptObjectEntityTotal; // 0x6634
     u8 m_bUnk6638;                // 0x6638
     u8 m_pad6639[0x6650 - 0x6639]; // 0x6639..0x664F
-    u8 m_sPedComments[0x6E08 - 0x6650]; // 0x6650..0x6E07
+    cPedComments m_sPedComments;  // 0x6650..0x6E07
     s32 m_nPoliceChannelEntity;   // 0x6E08
     cPoliceRadioQueue m_sPoliceRadioQueue; // 0x6E0C..0x6EFF
     cAMCrime m_aCrimes[10];       // 0x6F00..0x70DF
@@ -293,6 +293,9 @@ struct cAudioManager {
     tAudioScriptOneShotSlot m_aScriptOneShotSlots[15]; // 0x7B00..0x7BB3
     u32 m_nUnk7BB4;               // 0x7BB4
 
+    void Initialise() __asm__("FUN_002a6330");
+    void Terminate() __asm__("FUN_002a6458");
+    void Service() __asm__("FUN_002a6538");
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();

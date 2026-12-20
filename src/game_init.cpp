@@ -243,8 +243,8 @@ extern "C" {
     void FUN_0027f1e8(cAudioManager*);
     void FUN_002924a0(CCam*);
     CVectorPad* GetGameCamPosition(CCamera*) __asm__("FUN_00377460");
-    void FUN_002a5ea0(u32, u32);
-    void* FUN_002a5f78(void*);
+    void InitialiseWheelCamOffsets(u32, u32) __asm__("FUN_002a5ea0");
+    cAudioManager* ConstructAudioManager(cAudioManager*) __asm__("FUN_002a5f78");
     void FUN_002a6ed0(cAudioManager*);
     void FUN_002a75d8(cAudioManager*);
     void FUN_002a7658(void*, s32);
@@ -3299,7 +3299,10 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5620);
 
 #ifdef NON_MATCHING
 // FindSplinePathPositionFloat
-extern "C" void FUN_002a5b40(f32* out, const f32* spline, u32 time, u32* marker) {
+void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
+                                 u32* marker) __asm__("FUN_002a5b40");
+void FindSplinePathPositionFloat(f32* out, const f32* spline, u32 time,
+                                 u32* marker) {
     u32 numFrames = (u32)FUN_0030c984(spline[0]);
     bool canAdvance = (((*marker - 1u) >> 2) <= numFrames);
     if (!canAdvance) {
@@ -3367,8 +3370,8 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5b40);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::SetOutputMode
-extern "C" void FUN_002a5ea0(u32 enable, u32 mode) {
+// Initialises the wheel camera boat offsets and related vectors.
+void InitialiseWheelCamOffsets(u32 enable, u32 mode) {
     if (mode == 0xffff && enable != 0) {
         D_00514A40.x = -0.5f;
         D_00514A40.y = -0.8f;
@@ -3389,37 +3392,35 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5ea0);
 #endif
 
 extern "C" void FUN_002a5f50(void) {
-    FUN_002a5ea0(1, 0xffff);
+    InitialiseWheelCamOffsets(1, 0xffff);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_init", func_002A5F70);
 
 #ifdef NON_MATCHING
 // cAudioManager::cAudioManager
-extern "C" void* FUN_002a5f78(void* param_1) {
-    cAudioManager* self = (cAudioManager*)param_1;
-    cPedComments* pedComments = (cPedComments*)self->m_sPedComments;
+cAudioManager* ConstructAudioManager(cAudioManager* audioManager) {
+    audioManager->m_nScriptObjectEntityTotal = 0;
 
-    self->m_nScriptObjectEntityTotal = 0;
-
+    cPedComments& pedComments = audioManager->m_sPedComments;
     for (u32 i = 0; i < 20; i++) {
         for (u32 q = 0; q < 2; q++) {
-            pedComments->m_aPedCommentQueue[q][i].m_nLoadingTimeout = -1;
-            pedComments->m_aPedCommentQueue[q][i].m_nEmittingVolume = 0;
+            pedComments.m_aPedCommentQueue[q][i].m_nLoadingTimeout = -1;
+            pedComments.m_aPedCommentQueue[q][i].m_nEmittingVolume = 0;
         }
-        pedComments->m_aPedCommentOrderList[0][i] = 20;
-        pedComments->m_aPedCommentOrderList[1][i] = 20;
+        pedComments.m_aPedCommentOrderList[0][i] = 20;
+        pedComments.m_aPedCommentOrderList[1][i] = 20;
     }
-    pedComments->m_nPedCommentCount[0] = 0;
-    pedComments->m_nPedCommentCount[1] = 0;
-    pedComments->m_nActiveQueue = 0;
+    pedComments.m_nPedCommentCount[0] = 0;
+    pedComments.m_nPedCommentCount[1] = 0;
+    pedComments.m_nActiveQueue = 0;
 
-    self->m_sPoliceRadioQueue.m_nSamplesInQueue = 0;
-    self->m_sPoliceRadioQueue.m_nAddOffset = 0;
-    self->m_sPoliceRadioQueue.m_nRemoveOffset = 0;
+    audioManager->m_sPoliceRadioQueue.m_nSamplesInQueue = 0;
+    audioManager->m_sPoliceRadioQueue.m_nAddOffset = 0;
+    audioManager->m_sPoliceRadioQueue.m_nRemoveOffset = 0;
 
     for (u32 i = 0; i < 10; i++) {
-        cAMCrime& crime = self->m_aCrimes[i];
+        cAMCrime& crime = audioManager->m_aCrimes[i];
         crime.type = 0;
         crime.position.x = 0.0f;
         crime.position.y = 0.0f;
@@ -3428,59 +3429,59 @@ extern "C" void* FUN_002a5f78(void* param_1) {
     }
 
     for (u32 i = 0; i < 13; i++) {
-        FUN_004792c8(self->m_aAudio70F0[i]);
+        FUN_004792c8(audioManager->m_aAudio70F0[i]);
     }
     for (u32 i = 0; i < 13; i++) {
-        FUN_004792c8(self->m_aAudio7470[i]);
+        FUN_004792c8(audioManager->m_aAudio7470[i]);
     }
-    FUN_004792c8(self->m_aAudio7800);
-    FUN_004792f8(self->m_aAudio70F0);
+    FUN_004792c8(audioManager->m_aAudio7800);
+    FUN_004792f8(audioManager->m_aAudio70F0);
 
-    self->m_bIsInitialised = 0;
-    self->m_bIsSurround = 0;
-    self->m_nActiveQueue = 1;
-    self->m_nTimeSpent = 0x1e;
-    self->m_nActiveSamples = 0x25;
-    self->m_fSpeedOfSound = 11.433334f;
+    audioManager->m_bIsInitialised = 0;
+    audioManager->m_bIsSurround = 0;
+    audioManager->m_nActiveQueue = 1;
+    audioManager->m_nTimeSpent = 0x1e;
+    audioManager->m_nActiveSamples = 0x25;
+    audioManager->m_fSpeedOfSound = 11.433334f;
 
-    FUN_002a8e70(self);
-    self->m_nActiveQueue = 0;
-    FUN_002a8e70(self);
-    FUN_002a8ec8(self);
-    FUN_002a8f90(self);
+    FUN_002a8e70(audioManager);
+    audioManager->m_nActiveQueue = 0;
+    FUN_002a8e70(audioManager);
+    FUN_002a8ec8(audioManager);
+    FUN_002a8f90(audioManager);
 
-    self->m_bDynamicAcousticModelingStatus = 1;
-    self->m_bUnk05 = 0;
+    audioManager->m_bDynamicAcousticModelingStatus = 1;
+    audioManager->m_bUnk05 = 0;
 
     for (u32 i = 0; i < 250; i++) {
-        self->m_asAudioEntities[i].m_bIsUsed = 0;
-        self->m_aAudioEntityOrderList[i] = 250;
+        audioManager->m_asAudioEntities[i].m_bIsUsed = 0;
+        audioManager->m_aAudioEntityOrderList[i] = 250;
     }
-    self->m_nActiveEntities = 0;
-    self->m_FrameCounter = 0;
-    self->m_bReduceReleasingPriority = 0;
-    self->m_bTimerJustReset = 0;
-    self->m_nTimer = 0;
-    self->m_nUnk14 = 0;
-    self->m_nUnk7BB4 = 0;
-    self->m_bUnk6638 = 0;
-    self->m_nUnk790C = 0;
-    self->m_bUnk02 = 0;
-    self->m_nUnk7910 = 0;
+    audioManager->m_nActiveEntities = 0;
+    audioManager->m_FrameCounter = 0;
+    audioManager->m_bReduceReleasingPriority = 0;
+    audioManager->m_bTimerJustReset = 0;
+    audioManager->m_nTimer = 0;
+    audioManager->m_nUnk14 = 0;
+    audioManager->m_nUnk7BB4 = 0;
+    audioManager->m_bUnk6638 = 0;
+    audioManager->m_nUnk790C = 0;
+    audioManager->m_bUnk02 = 0;
+    audioManager->m_nUnk7910 = 0;
 
     for (u32 i = 0; i < 10; i++) {
-        tAudioScriptQueueEntry& entry = self->m_aScriptSoundQueue[i];
+        tAudioScriptQueueEntry& entry = audioManager->m_aScriptSoundQueue[i];
         entry.m_nOwner = 0;
         entry.m_nSoundId = 0;
         entry.m_nExpireTime = 0;
     }
     for (u32 i = 0; i < 15; i++) {
-        tAudioScriptOneShotSlot& slot = self->m_aScriptOneShotSlots[i];
+        tAudioScriptOneShotSlot& slot = audioManager->m_aScriptOneShotSlots[i];
         slot.m_nOwner = 0;
         slot.m_nSoundId = 0;
         slot.m_nExpireTime = 0;
     }
-    return self;
+    return audioManager;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5f78);
@@ -3490,24 +3491,24 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A6328);
 
 #ifdef NON_MATCHING
 // cAudioManager::Initialise
-extern "C" void FUN_002a6330(cAudioManager* self) {
-    if (self->m_bIsInitialised == 0) {
-        self->m_bIsInitialised = (u8)FUN_0010d868(&D_004CDA08);
+void cAudioManager::Initialise() {
+    if (m_bIsInitialised == 0) {
+        m_bIsInitialised = static_cast<u8>(FUN_0010d868(&D_004CDA08));
         u32 loadingScreen = FUN_0021deb0();
         FUN_0021e170(D_004B1A78, D_004B1A90, loadingScreen, 0);
         FUN_0021e170(D_004B1A78, D_004B1AA8, 0, 0);
-        self->m_bUnk02 = 0;
-        if (self->m_bIsInitialised != 0) {
-            self->m_nActiveSamples = 0x25;
-            FUN_001b5258(self);
+        m_bUnk02 = 0;
+        if (m_bIsInitialised != 0) {
+            m_nActiveSamples = 0x25;
+            FUN_001b5258(this);
             FUN_0010de00(&D_004CDA08, 0);
             FUN_0021e170(D_004B1A78, D_004B1A90, 0, 0);
             FUN_00468318(1000);
             while (FUN_0010de78(&D_004CDA08, 0) != 1) {
                 FUN_00468318(1000);
             }
-            FUN_0027f1b0(self);
-            FUN_0027f1e8(self);
+            FUN_0027f1b0(this);
+            FUN_0027f1e8(this);
             FUN_00188cc0(D_004E41E0);
         }
     }
@@ -3518,27 +3519,27 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6330);
 
 #ifdef NON_MATCHING
 // cAudioManager::Terminate
-extern "C" void FUN_002a6458(cAudioManager* self) {
-    if (!self->m_bIsInitialised) {
+void cAudioManager::Terminate() {
+    if (!m_bIsInitialised) {
         return;
     }
     FUN_00188ed0(D_004E41E0);
     for (u32 i = 0; i < 250; i++) {
-        self->m_asAudioEntities[i].m_bIsUsed = 0;
-        self->m_aAudioEntityOrderList[i] = 250;
+        m_asAudioEntities[i].m_bIsUsed = 0;
+        m_aAudioEntityOrderList[i] = 250;
     }
-    self->m_nActiveEntities = 0;
-    self->m_nScriptObjectEntityTotal = 0;
-    FUN_001b5490(self);
+    m_nActiveEntities = 0;
+    m_nScriptObjectEntityTotal = 0;
+    FUN_001b5490(this);
     for (u32 i = 0; i < 0x44; i++) {
-        u8 bank = (u8)i;
+        u8 bank = static_cast<u8>(i);
         if (FUN_0010de78(&D_004CDA08, bank) != 0) {
             FUN_0010e410(&D_004CDA08, bank);
         }
     }
     FUN_0010e3e8(&D_004CDA08);
-    self->m_bIsInitialised = 0;
-    FUN_001b5590(self);
+    m_bIsInitialised = 0;
+    FUN_001b5590(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6458);
@@ -3546,23 +3547,23 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6458);
 
 #ifdef NON_MATCHING
 // cAudioManager::Service
-extern "C" void FUN_002a6538(cAudioManager* self) {
-    FUN_002a8f90(self);
-    if (self->m_bTimerJustReset) {
-        FUN_001b5598(self, self->m_nTimer);
-        FUN_00189310(D_004E41E0, self->m_nTimer);
-        self->m_bTimerJustReset = 0;
+void cAudioManager::Service() {
+    FUN_002a8f90(this);
+    if (m_bTimerJustReset) {
+        FUN_001b5598(this, m_nTimer);
+        FUN_00189310(D_004E41E0, m_nTimer);
+        m_bTimerJustReset = 0;
     }
-    if (!self->m_bIsInitialised) {
+    if (!m_bIsInitialised) {
         return;
     }
-    self->m_bWasPaused = self->m_bIsPaused;
+    m_bWasPaused = m_bIsPaused;
     void* menu = FUN_00471400();
     s32 menuPaused = FUN_003b5130(menu);
-    self->m_bIsPaused = D_00486DF0 | D_0048A654 |
-                        (D_004CD2AC != 0 || menuPaused != 0);
-    FUN_002a7cc8(self);
-    FUN_002a6ed0(self);
+    m_bIsPaused = D_00486DF0 | D_0048A654 |
+                  (D_004CD2AC != 0 || menuPaused != 0);
+    FUN_002a7cc8(this);
+    FUN_002a6ed0(this);
     FUN_001893e8(D_004E41E0);
 }
 #else
@@ -3896,7 +3897,7 @@ extern "C" void FUN_002a6ed0(cAudioManager* self) {
     FUN_002a75d8(self);
 
     if (!self->m_bIsPaused) {
-        FUN_001c3050(self->m_sPedComments);
+        FUN_001c3050(&self->m_sPedComments);
         FUN_00311db8(self);
     }
 
@@ -4766,7 +4767,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9030);
 
 extern "C" void FUN_002a90c8(u32 param_1, u32 param_2) {
     if (param_2 == 0xffff && param_1 != 0) {
-        FUN_002a5f78(D_00514A90);
+        ConstructAudioManager(reinterpret_cast<cAudioManager*>(D_00514A90));
     }
 }
 
