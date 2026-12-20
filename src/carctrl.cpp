@@ -124,7 +124,7 @@ s32 FUN_0025d998(CVectorPad* pos);
 s32 FUN_00312ce0(u8* veh, s32 a);
 s32 FUN_003155b8(u8* veh);
 void FUN_002d1d90(CAutoPilot* ap);
-void FUN_003562c0(u8* phys, CVector* speed);
+void FUN_003562c0(void* phys, CVector* speed);
 void FUN_002d1230(f32 speed, u8* ap);
 f32 FUN_00443ae8(u32 t);
 s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* veh, s32 slot, s32 mode, s32 c) __asm__("FUN_00435fb8");
@@ -229,8 +229,8 @@ f32 CCarCtrl_FindSpeedMultiplier(f32 angleChange, f32 minAngle, f32 maxAngle, f3
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) __asm__("FUN_004380e0");
 s32 FUN_003e9878(u8* veh);
 void FUN_0042ad80(u8* veh);
-u8* FUN_0024a350(void);
-void FUN_002cf908(u8* veh);
+CEntity* FUN_0024a350(void);
+void FUN_002cf908(CVehicle* veh);
 f32 FUN_0044aa28(f32 base, f32 exp);
 s32 FUN_00269600(f32 fx, f32 fy, void* pathFind, CVectorPad* pos, s32 a);
 void FUN_0043bac8(u8* veh, void* node1, void* node2);
@@ -3404,16 +3404,19 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439a40);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+void CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
     *pSwerve = 0.0f;
     *pHandbrake = 0;
-    f32* pVel = FUN_0024a458(D_004CD128);
-    u8* pPlayer = (u8*)FUN_0024a350();
-    f32 pvx = pVel[0] + *(f32*)(pPlayer + 0x10) * 0.1f;
-    f32 pvy = pVel[1] + *(f32*)(pPlayer + 0x14) * 0.1f;
 
-    f32 rx = *(f32*)(veh + 0x00);
-    f32 ry = *(f32*)(veh + 0x04);
+    CVectorPad* pPlayerSpeed = FindPlayerSpeed();
+    f32 pvx = pPlayerSpeed->x;
+    f32 pvy = pPlayerSpeed->y;
+    CEntity* pPlayerEntity = FUN_0024a350();
+    pvx += pPlayerEntity->GetForward().x * 0.1f;
+    pvy += pPlayerEntity->GetForward().y * 0.1f;
+
+    f32 rx = vehicle->m_matrix.right.x;
+    f32 ry = vehicle->m_matrix.right.y;
     f32 rLenSq = rx * rx + ry * ry;
     f32 rnx = 1.0f;
     f32 rny = ry;
@@ -3423,8 +3426,8 @@ void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
         rny = ry * inv;
     }
 
-    f32 fx = *(f32*)(veh + 0x10);
-    f32 fy = *(f32*)(veh + 0x14);
+    f32 fx = vehicle->m_matrix.up.x;
+    f32 fy = vehicle->m_matrix.up.y;
     f32 fLenSq = fx * fx + fy * fy;
     f32 fnx = 1.0f;
     f32 fny = fy;
@@ -3437,34 +3440,43 @@ void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     CVector playerPos;
     FUN_0024a150(&playerPos);
     f32 denom = pvx * rnx + pvy * rny;
-    if (denom == 0.0f) denom = 0.01f;
-    f32 t = -((playerPos.x - *(f32*)(veh + 0x30)) * rnx + (playerPos.y - *(f32*)(veh + 0x34)) * rny) / denom;
+    if (denom == 0.0f) {
+        denom = 0.01f;
+    }
+    f32 t = -((playerPos.x - vehicle->m_matrix.pos.x) * rnx +
+              (playerPos.y - vehicle->m_matrix.pos.y) * rny) / denom;
     if (t < 0.0f) {
         *pAccel = 0.0f;
     } else {
         FUN_0024a150(&playerPos);
-        f32 vehFwdSpd = *(f32*)(veh + 0x140) * fnx + *(f32*)(veh + 0x144) * fny;
-        f32 diff = ((playerPos.x - *(f32*)(veh + 0x30)) * fnx +
-                    (playerPos.y - *(f32*)(veh + 0x34)) * fny +
+        f32 vehFwdSpd = vehicle->m_vecFrictionMoveSpeed.x * fnx +
+                        vehicle->m_vecFrictionMoveSpeed.y * fny;
+        f32 diff = ((playerPos.x - vehicle->m_matrix.pos.x) * fnx +
+                    (playerPos.y - vehicle->m_matrix.pos.y) * fny +
                     t * (pvx * fnx + pvy * fny)) - vehFwdSpd * t;
         if (diff > 0.0f) {
-            f32 a = diff * 0.1f;
-            if (a >= 1.0f) a = 1.0f;
-            *pAccel = a;
-        } else {
-            if (vehFwdSpd > 0.0f) {
-                f32 b = -diff * 0.1f;
-                *pAccel = 0.0f;
-                if (b >= 1.0f) b = 1.0f;
-                *pBrake = b;
-                if (b > 0.95f) {
-                    *pHandbrake = 1;
-                }
-                return;
+            f32 accel = diff * 0.1f;
+            if (accel >= 1.0f) {
+                accel = 1.0f;
             }
-            f32 a = diff * 0.1f;
-            if (a <= -1.0f) a = -1.0f;
-            *pAccel = a;
+            *pAccel = accel;
+        } else if (vehFwdSpd > 0.0f) {
+            f32 brake = -diff * 0.1f;
+            *pAccel = 0.0f;
+            if (brake >= 1.0f) {
+                brake = 1.0f;
+            }
+            *pBrake = brake;
+            if (brake > 0.95f) {
+                *pHandbrake = 1;
+            }
+            return;
+        } else {
+            f32 accel = diff * 0.1f;
+            if (accel <= -1.0f) {
+                accel = -1.0f;
+            }
+            *pAccel = accel;
         }
     }
     *pBrake = 0.0f;
@@ -3474,9 +3486,9 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439ce0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake) {
-    f32 fx = *(f32*)(veh + 0x10);
-    f32 fy = *(f32*)(veh + 0x14);
+void CCarCtrl_SteerAIBoatWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake) {
+    f32 fx = vehicle->m_matrix.up.x;
+    f32 fy = vehicle->m_matrix.up.y;
     f32 len = sqrtf(fx * fx + fy * fy);
     if (len == 0.0f) {
         fx = 1.0f;
@@ -3484,16 +3496,26 @@ void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrak
         fx /= len;
         fy /= len;
     }
-    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
-    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+
+    f32 angleToTarget = FUN_0044a648(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
+    if (angleToTarget < 0.0f) {
+        angleToTarget += 6.2831855f;
+    }
     f32 angleFwd = FUN_0044a648(fy, fx);
-    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    if (angleFwd < 0.0f) {
+        angleFwd += 6.2831855f;
+    }
     f32 swerve = FUN_00369178(angleToTarget - angleFwd);
-    if (swerve < -0.5f) swerve = -0.5f;
-    if (swerve > 0.5f) swerve = 0.5f;
-    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) -
-                    sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                          *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 60.0f;
+    if (swerve < -0.5f) {
+        swerve = -0.5f;
+    }
+    if (swerve > 0.5f) {
+        swerve = 0.5f;
+    }
+
+    f32 diffSpeed = (f32)vehicle->AutoPilot.m_nCruiseSpeed -
+                    sqrtf(vehicle->m_vecFrictionMoveSpeed.x * vehicle->m_vecFrictionMoveSpeed.x +
+                          vehicle->m_vecFrictionMoveSpeed.y * vehicle->m_vecFrictionMoveSpeed.y) * 60.0f;
     if (diffSpeed <= 0.0f) {
         *pAccel = -0.1f;
         if (diffSpeed < -5.0f) {
@@ -3501,7 +3523,7 @@ void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrak
         }
         swerve = -swerve;
     } else {
-        f32 ratio = diffSpeed / (f32)*(s8*)(veh + 0x217);
+        f32 ratio = diffSpeed / (f32)vehicle->AutoPilot.m_nCruiseSpeed;
         if (ratio > 0.25f) {
             *pAccel = 1.0f;
         } else {
@@ -3516,18 +3538,20 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a0a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+void CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
     CVector pPos;
     FUN_0024a150(&pPos);
-    f32 dx = pPos.x - *(f32*)(veh + 0x30);
-    f32 dy = pPos.y - *(f32*)(veh + 0x34);
-    f32 dz = pPos.z - *(f32*)(veh + 0x38);
+    f32 dx = pPos.x - vehicle->m_matrix.pos.x;
+    f32 dy = pPos.y - vehicle->m_matrix.pos.y;
+    f32 dz = pPos.z - vehicle->m_matrix.pos.z;
     f32 dist = sqrtf(dx * dx + dy * dy + dz * dz);
     f32 lead = dist * 0.05f;
-    if (lead > 2.0f) lead = 2.0f;
+    if (lead > 2.0f) {
+        lead = 2.0f;
+    }
 
-    f32 fx = *(f32*)(veh + 0x10);
-    f32 fy = *(f32*)(veh + 0x14);
+    f32 fx = vehicle->m_matrix.up.x;
+    f32 fy = vehicle->m_matrix.up.y;
     f32 len = sqrtf(fx * fx + fy * fy);
     if (len == 0.0f) {
         fx = 1.0f;
@@ -3535,26 +3559,36 @@ void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
         fx /= len;
         fy /= len;
     }
-    f32* pVel = FUN_0024a458(D_004CD128);
-    CVector tmp;
-    FUN_0024a150(&tmp);
-    f32 tx = tmp.x + pVel[0] * lead * 60.0f;
-    f32 ty = tmp.y + pVel[1] * lead * 60.0f;
-    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
-    if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
+
+    CVectorPad* pVel = FindPlayerSpeed();
+    CVector pPos2;
+    FUN_0024a150(&pPos2);
+    f32 targetX = pPos2.x + pVel->x * lead * 60.0f;
+    CVectorPad* pVel2 = FindPlayerSpeed();
+    CVector pPos3;
+    FUN_0024a150(&pPos3);
+    f32 targetY = pPos3.y + pVel2->y * lead * 60.0f;
+
+    f32 angleToTarget = FUN_0044a648(targetY - vehicle->m_matrix.pos.y, targetX - vehicle->m_matrix.pos.x);
+    if (angleToTarget < 0.0f) {
+        angleToTarget += 6.2831855f;
+    }
     f32 angleFwd = FUN_0044a648(fy, fx);
-    if (angleFwd < 0.0f) angleFwd += 6.2831855f;
+    if (angleFwd < 0.0f) {
+        angleFwd += 6.2831855f;
+    }
     f32 swerve = FUN_00369178(angleToTarget - angleFwd);
-    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) -
-                    sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                          *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 60.0f;
+
+    f32 diffSpeed = (f32)vehicle->AutoPilot.m_nCruiseSpeed -
+                    sqrtf(vehicle->m_vecFrictionMoveSpeed.x * vehicle->m_vecFrictionMoveSpeed.x +
+                          vehicle->m_vecFrictionMoveSpeed.y * vehicle->m_vecFrictionMoveSpeed.y) * 60.0f;
     if (diffSpeed <= 0.0f) {
         *pAccel = -0.1f;
         if (diffSpeed < -5.0f) {
             *pAccel = -0.2f;
         }
     } else {
-        f32 ratio = diffSpeed / (f32)*(s8*)(veh + 0x217);
+        f32 ratio = diffSpeed / (f32)vehicle->AutoPilot.m_nCruiseSpeed;
         if (ratio > 0.25f) {
             *pAccel = 1.0f;
         } else {
@@ -3564,8 +3598,8 @@ void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     *pBrake = 0.0f;
     *pSwerve = swerve;
     *pHandbrake = 0;
-    if (*(s16*)(veh + 0x56) == 0xDB && dist < 40.0f && swerve < 0.15f) {
-        FUN_002cf908(veh);
+    if (vehicle->m_nModelIndex == 0xDB && dist < 40.0f && swerve < 0.15f) {
+        FUN_002cf908(vehicle);
     }
 }
 #else
@@ -3573,23 +3607,28 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a320);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043a6a0(u8* veh) {
-    f32 rotor = *(f32*)(veh + 0x700);
-    if (rotor < 0.22f) {
-        rotor += 0.001f;
-        *(f32*)(veh + 0x700) = rotor;
+void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) {
+    CAutomobile* heli = static_cast<CAutomobile*>(vehicle);
+    f32 rotorSpeed = heli->m_aWheelSkidUnk[1];
+    if (rotorSpeed < 0.22f) {
+        rotorSpeed += 0.001f;
+        heli->m_aWheelSkidUnk[1] = rotorSpeed;
     }
-    if (rotor < 0.15f) {
+    if (rotorSpeed < 0.15f) {
         return;
     }
-    f32 dx = *(f32*)(veh + 0x1C0) - *(f32*)(veh + 0x30);
-    f32 dy = *(f32*)(veh + 0x1C4) - *(f32*)(veh + 0x34);
+
+    f32 dx = vehicle->AutoPilot.m_vecDestinationCoors.x - vehicle->m_matrix.pos.x;
+    f32 dy = vehicle->AutoPilot.m_vecDestinationCoors.y - vehicle->m_matrix.pos.y;
     f32 dist = sqrtf(dx * dx + dy * dy);
-    f32 maxSpd = (f32)*(s8*)(veh + 0x217) * 0.01f;
+    f32 maxSpd = (f32)vehicle->AutoPilot.m_nCruiseSpeed * 0.01f;
     if (dist <= 100.0f) {
         if (dist <= 75.0f) {
-            if (dist > 10.0f) maxSpd *= 0.4f;
-            else maxSpd *= 0.2f;
+            if (dist > 10.0f) {
+                maxSpd *= 0.4f;
+            } else {
+                maxSpd *= 0.2f;
+            }
         } else {
             maxSpd *= 0.7f;
         }
@@ -3600,11 +3639,12 @@ void FUN_0043a6a0(u8* veh) {
         dx /= dist;
         dy /= dist;
     }
+
     f32 reqVx = dx * maxSpd;
     f32 reqVy = dy * maxSpd;
     f32 damp = FUN_0044aa28(0.997f, D_004CD110);
-    f32 dvx = reqVx - *(f32*)(veh + 0x140) * damp;
-    f32 dvy = reqVy - *(f32*)(veh + 0x144) * damp;
+    f32 dvx = reqVx - vehicle->m_vecFrictionMoveSpeed.x * damp;
+    f32 dvy = reqVy - vehicle->m_vecFrictionMoveSpeed.y * damp;
     f32 dLen = sqrtf(dvx * dvx + dvy * dvy);
     if (dLen == 0.0f) {
         dvx = 1.0f;
@@ -3612,27 +3652,31 @@ void FUN_0043a6a0(u8* veh) {
         dvx /= dLen;
         dvy /= dLen;
     }
+
     f32 maxStep = D_004CD110 * 0.002f;
-    if (dist < 5.0f) maxStep *= 0.2f;
+    if (dist < 5.0f) {
+        maxStep *= 0.2f;
+    }
     CVector newSpd;
     if (dLen < maxStep) {
         newSpd.x = reqVx;
         newSpd.y = reqVy;
     } else {
-        newSpd.x = *(f32*)(veh + 0x140) * damp + dvx * maxStep;
-        newSpd.y = *(f32*)(veh + 0x144) * damp + dvy * maxStep;
+        newSpd.x = vehicle->m_vecFrictionMoveSpeed.x * damp + dvx * maxStep;
+        newSpd.y = vehicle->m_vecFrictionMoveSpeed.y * damp + dvy * maxStep;
     }
-    *(f32*)(veh + 0x30) += newSpd.x * D_004CD110;
-    *(f32*)(veh + 0x34) += newSpd.y * D_004CD110;
-    f32 tz = *(f32*)(veh + 0x1C8);
+    vehicle->m_matrix.pos.x += newSpd.x * D_004CD110;
+    vehicle->m_matrix.pos.y += newSpd.y * D_004CD110;
+
+    f32 targetZ = vehicle->AutoPilot.m_vecDestinationCoors.z;
     if ((D_004CD104 & 0x800) != 0) {
-        tz += 2.0f;
+        targetZ += 2.0f;
     }
-    f32 reqVz = (tz - *(f32*)(veh + 0x38)) * 0.01f;
-    f32 vz = *(f32*)(veh + 0x148);
+    f32 reqVz = (targetZ - vehicle->m_matrix.pos.z) * 0.01f;
+    f32 vz = vehicle->m_vecFrictionMoveSpeed.z;
     f32 zStep = D_004CD110 * 0.001f;
     f32 dz = reqVz - vz;
-    if ((*(u64*)(veh + 0x708) & 0x2000000000000ULL) == 0) {
+    if (!heli->m_bHeliDestroyed) {
         if (fabsf_c(dz) < zStep) {
             vz = reqVz;
         } else if (dz < 0.0f) {
@@ -3642,38 +3686,40 @@ void FUN_0043a6a0(u8* veh) {
         }
     }
     newSpd.z = vz;
-    *(f32*)(veh + 0x38) += vz * D_004CD110;
-    FUN_003562c0(veh, &newSpd);
+    vehicle->m_matrix.pos.z += vz * D_004CD110;
+    FUN_003562c0(vehicle, &newSpd);
 
     f32 rotDamp = FUN_0044aa28(0.99f, D_004CD110);
-    *(f32*)(veh + 0x78) *= rotDamp;
+    vehicle->m_vecMoveSpeed.z *= rotDamp;
     f32 targetRotZ = 0.0f;
-    if (dist >= 8.0f || *(f32*)(veh + 0x7E4) >= 0.0f) {
+    if (dist >= 8.0f || heli->m_fHeliOrientation >= 0.0f) {
         f32 ang = FUN_0044a648(dy, dx);
-        if (ang < 0.0f) ang += 6.2831855f;
-        ang += 3.1415927f;
-        if (*(f32*)(veh + 0x7E4) >= 0.0f) {
-            ang = *(f32*)(veh + 0x7E4);
+        if (ang < 0.0f) {
+            ang += 6.2831855f;
         }
-        f32 diff = FUN_00369178(ang - *(f32*)(veh + 0x74C));
+        ang += 3.1415927f;
+        if (heli->m_fHeliOrientation >= 0.0f) {
+            ang = heli->m_fHeliOrientation;
+        }
+        f32 diff = FUN_00369178(ang - heli->m_fOrientation);
         if (fabsf_c(diff) > 0.4f) {
             targetRotZ = (diff < 0.0f) ? -0.03f : 0.03f;
         }
     }
-    f32 curRotZ = *(f32*)(veh + 0x78);
+    f32 curRotZ = vehicle->m_vecMoveSpeed.z;
     f32 rotStep = D_004CD110 * 0.0002f;
     if (fabsf_c(targetRotZ - curRotZ) < rotStep) {
-        *(f32*)(veh + 0x78) = targetRotZ;
+        vehicle->m_vecMoveSpeed.z = targetRotZ;
     } else if (targetRotZ - curRotZ < 0.0f) {
-        *(f32*)(veh + 0x78) = curRotZ - rotStep;
+        vehicle->m_vecMoveSpeed.z = curRotZ - rotStep;
     } else {
-        *(f32*)(veh + 0x78) = curRotZ + rotStep;
+        vehicle->m_vecMoveSpeed.z = curRotZ + rotStep;
     }
-    *(f32*)(veh + 0x74C) = FUN_00369178(*(f32*)(veh + 0x74C) + D_004CD110 * *(f32*)(veh + 0x78));
+    heli->m_fOrientation = FUN_00369178(heli->m_fOrientation + D_004CD110 * vehicle->m_vecMoveSpeed.z);
 
-    f32 tiltScale = ((*(u64*)(veh + 0x268) & 0x100ULL) == 0) ? 3.0f : 0.5f;
-    f32 ux = *(f32*)(veh + 0x140) * tiltScale;
-    f32 uy = *(f32*)(veh + 0x144) * tiltScale;
+    f32 tiltScale = ((vehicle->m_nFlags268 & 0x100ULL) == 0) ? 3.0f : 0.5f;
+    f32 ux = vehicle->m_vecFrictionMoveSpeed.x * tiltScale;
+    f32 uy = vehicle->m_vecFrictionMoveSpeed.y * tiltScale;
     f32 uLenSq = ux * ux + uy * uy + 1.0f;
     f32 uz = 1.0f;
     if (uLenSq <= 0.0f) {
@@ -3683,53 +3729,65 @@ void FUN_0043a6a0(u8* veh) {
         ux *= uz;
         uy *= uz;
     }
-    f32 s = FUN_0044a0e0(*(f32*)(veh + 0x74C));
-    f32 c = FUN_0044a2d0(*(f32*)(veh + 0x74C));
-    f32 rx = -(uz * c);
-    f32 ry = uz * s;
-    f32 rz = ux * c - uy * s;
-    *(f32*)(veh + 0x00) = rx;
-    *(f32*)(veh + 0x04) = ry;
-    *(f32*)(veh + 0x08) = rz;
-    *(f32*)(veh + 0x10) = uy * rz - uz * ry;
-    *(f32*)(veh + 0x14) = -ux * rz + uz * rx;
-    *(f32*)(veh + 0x18) = ux * ry - uy * rx;
-    *(f32*)(veh + 0x20) = ux;
-    *(f32*)(veh + 0x24) = uy;
-    *(f32*)(veh + 0x28) = uz;
+    f32 cosAngle = FUN_0044a0e0(heli->m_fOrientation);
+    f32 sinAngle = FUN_0044a2d0(heli->m_fOrientation);
+    f32 rx = -(uz * sinAngle);
+    f32 ry = uz * cosAngle;
+    f32 rz = ux * sinAngle - uy * cosAngle;
+    vehicle->m_matrix.right.x = rx;
+    vehicle->m_matrix.right.y = ry;
+    vehicle->m_matrix.right.z = rz;
+    vehicle->m_matrix.up.x = uy * rz - uz * ry;
+    vehicle->m_matrix.up.y = -ux * rz + uz * rx;
+    vehicle->m_matrix.up.z = ux * ry - uy * rx;
+    vehicle->m_matrix.at.x = ux;
+    vehicle->m_matrix.at.y = uy;
+    vehicle->m_matrix.at.z = uz;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043a6a0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043ad78(u8* veh) {
-    f32 dx = *(f32*)(veh + 0x1C0) - *(f32*)(veh + 0x30);
-    f32 dy = *(f32*)(veh + 0x1C4) - *(f32*)(veh + 0x34);
-    f32 fz = (*(f32*)(veh + 0x1C8) - *(f32*)(veh + 0x38)) / sqrtf(dx * dx + dy * dy);
-    if (fz < -0.3f) fz = -0.3f;
-    if (fz > 0.3f) fz = 0.3f;
+void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) {
+    CAutomobile* plane = static_cast<CAutomobile*>(vehicle);
+    f32 dx = vehicle->AutoPilot.m_vecDestinationCoors.x - vehicle->m_matrix.pos.x;
+    f32 dy = vehicle->AutoPilot.m_vecDestinationCoors.y - vehicle->m_matrix.pos.y;
+    f32 fz = (vehicle->AutoPilot.m_vecDestinationCoors.z - vehicle->m_matrix.pos.z) /
+             sqrtf(dx * dx + dy * dy);
+    if (fz < -0.3f) {
+        fz = -0.3f;
+    }
+    if (fz > 0.3f) {
+        fz = 0.3f;
+    }
+
     f32 ang = FUN_0044a648(dy, dx);
-    if (ang < 0.0f) ang += 6.2831855f;
-    while (ang > 6.2831855f) ang -= 6.2831855f;
-    f32 diff = FUN_00369178(ang - *(f32*)(veh + 0x74C));
+    if (ang < 0.0f) {
+        ang += 6.2831855f;
+    }
+    while (ang > 6.2831855f) {
+        ang -= 6.2831855f;
+    }
+    f32 diff = FUN_00369178(ang - plane->m_fOrientation);
     f32 targetRot = (diff > 0.0f) ? 0.04f : -0.04f;
     if (fabsf_c(diff) < 0.2f) {
         targetRot = targetRot * 5.0f * fabsf_c(diff);
     }
-    f32 curRot = *(f32*)(veh + 0x750) * FUN_0044aa28(0.96f, D_004CD110);
-    *(f32*)(veh + 0x750) = curRot;
+    f32 curRot = plane->m_fPlaneSteer * FUN_0044aa28(0.96f, D_004CD110);
+    plane->m_fPlaneSteer = curRot;
     f32 step = D_004CD110 * 0.003f;
     if (fabsf_c(targetRot - curRot) < step) {
-        *(f32*)(veh + 0x750) = targetRot;
+        plane->m_fPlaneSteer = targetRot;
     } else if (targetRot - curRot < 0.0f) {
-        *(f32*)(veh + 0x750) = curRot - step;
+        plane->m_fPlaneSteer = curRot - step;
     } else {
-        *(f32*)(veh + 0x750) = curRot + step;
+        plane->m_fPlaneSteer = curRot + step;
     }
-    *(f32*)(veh + 0x74C) += D_004CD110 * *(f32*)(veh + 0x750);
-    f32 fx = FUN_0044a0e0(*(f32*)(veh + 0x74C));
-    f32 fy = FUN_0044a2d0(*(f32*)(veh + 0x74C));
+    plane->m_fOrientation += D_004CD110 * plane->m_fPlaneSteer;
+
+    f32 fx = FUN_0044a0e0(plane->m_fOrientation);
+    f32 fy = FUN_0044a2d0(plane->m_fOrientation);
     f32 fLenSq = fx * fx + fy * fy + fz * fz;
     if (fLenSq <= 0.0f) {
         fx = 1.0f;
@@ -3739,9 +3797,10 @@ void FUN_0043ad78(u8* veh) {
         fy *= inv;
         fz *= inv;
     }
+
     f32 rx = -fy;
     f32 ry = fx;
-    f32 rz = -*(f32*)(veh + 0x750) * 5.0f;
+    f32 rz = -plane->m_fPlaneSteer * 5.0f;
     f32 rLenSq = rx * rx + ry * ry + rz * rz;
     if (rLenSq <= 0.0f) {
         rx = 1.0f;
@@ -3751,6 +3810,7 @@ void FUN_0043ad78(u8* veh) {
         ry *= inv;
         rz *= inv;
     }
+
     f32 ux = fy * rz - fz * ry;
     f32 uy = -fx * rz + fz * rx;
     f32 uz = fx * ry - fy * rx;
@@ -3763,27 +3823,28 @@ void FUN_0043ad78(u8* veh) {
         uy *= inv;
         uz *= inv;
     }
-    *(f32*)(veh + 0x10) = fx;
-    *(f32*)(veh + 0x14) = fy;
-    *(f32*)(veh + 0x18) = fz;
-    *(f32*)(veh + 0x20) = ux;
-    *(f32*)(veh + 0x24) = uy;
-    *(f32*)(veh + 0x28) = uz;
-    *(f32*)(veh + 0x00) = fy * uz - fz * uy;
-    *(f32*)(veh + 0x04) = -fx * uz + fz * ux;
-    *(f32*)(veh + 0x08) = fx * uy - fy * ux;
+
+    vehicle->m_matrix.up.x = fx;
+    vehicle->m_matrix.up.y = fy;
+    vehicle->m_matrix.up.z = fz;
+    vehicle->m_matrix.at.x = ux;
+    vehicle->m_matrix.at.y = uy;
+    vehicle->m_matrix.at.z = uz;
+    vehicle->m_matrix.right.x = fy * uz - fz * uy;
+    vehicle->m_matrix.right.y = -fx * uz + fz * ux;
+    vehicle->m_matrix.right.z = fx * uy - fy * ux;
 
     f32 blend = 1.0f - FUN_0044aa28(0.95f, D_004CD110);
-    f32 cruiseSpd = (f32)*(s8*)(veh + 0x217) * 0.01f;
+    f32 cruiseSpd = (f32)vehicle->AutoPilot.m_nCruiseSpeed * 0.01f;
     f32 keep = 1.0f - blend;
     CVector spd;
-    spd.x = fx * cruiseSpd * blend + *(f32*)(veh + 0x140) * keep;
-    spd.y = fy * cruiseSpd * blend + *(f32*)(veh + 0x144) * keep;
-    spd.z = fz * cruiseSpd * blend + *(f32*)(veh + 0x148) * keep;
-    FUN_003562c0(veh, &spd);
-    *(f32*)(veh + 0x70) = 0.0f;
-    *(f32*)(veh + 0x74) = 0.0f;
-    *(f32*)(veh + 0x78) = 0.0f;
+    spd.x = fx * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.x * keep;
+    spd.y = fy * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.y * keep;
+    spd.z = fz * cruiseSpd * blend + vehicle->m_vecFrictionMoveSpeed.z * keep;
+    FUN_003562c0(vehicle, &spd);
+    vehicle->m_vecMoveSpeed.x = 0.0f;
+    vehicle->m_vecMoveSpeed.y = 0.0f;
+    vehicle->m_vecMoveSpeed.z = 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043ad78);

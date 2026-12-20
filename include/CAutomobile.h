@@ -724,7 +724,10 @@ public:
     f32 m_fTraction;                // 0x744
     f32 m_fTireTemperature;         // 0x748
     f32 m_fOrientation;             // 0x74C
-    u32 m_nUnk750;                  // 0x750
+    union {
+        u32 m_nUnk750;              // 0x750
+        f32 m_fPlaneSteer;          // 0x750
+    };
     f32 m_fVelocityChangeForAudio;  // 0x754
     f32 m_aRandom[6];               // 0x758..0x76F
     union {
