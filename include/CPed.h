@@ -168,6 +168,15 @@ enum eAnimBlendAssociationFlags {
     ASSOC_DRIVING = 0x2000,
 };
 
+enum eAnimBlendFrameDataFlags {
+    ANIM_FRAME_IGNORE_ROTATION = 2,
+    ANIM_FRAME_IGNORE_TRANSLATION = 4,
+    ANIM_FRAME_VELOCITY_EXTRACTION = 8,
+    ANIM_FRAME_VELOCITY_EXTRACTION_3D = 0x10,
+    ANIM_FRAME_UPDATE_KEYFRAMES = 0x20,
+    ANIM_FRAME_COMPRESSED = 0x40,
+};
+
 struct CAnimBlendAssociation {
     CAnimBlendAssociation* m_pNext; // 0x00..0x03
     CAnimBlendAssociation* m_pPrev; // 0x04..0x07
@@ -202,7 +211,10 @@ struct CAnimBlendClumpData {
     CAnimBlendAssociation* m_pNext; // 0x00..0x03 (CAnimBlendLink::next)
     CAnimBlendAssociation* m_pPrev; // 0x04..0x07 (CAnimBlendLink::prev)
     s32 m_nNumFrames;               // 0x08..0x0B
-    CVector2D* m_pVelocity2d;       // 0x0C..0x0F (velocity2d / velocity3d)
+    union {
+        CVector2D* m_pVelocity2d;   // 0x0C..0x0F (velocity2d)
+        CVectorPad* m_pVelocity3d;  // 0x0C..0x0F (velocity3d)
+    };
     CAnimBlendClumpEffectEntry* m_pEntries; // 0x10
 };
 

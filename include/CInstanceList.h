@@ -12,6 +12,8 @@ struct CAnimBlendSequence {
     s16 m_nNumFrames;  // 0x02
     u8* m_pKeyFrames;  // 0x04
     s16 m_nBoneTag;    // 0x08
+
+    inline bool HasTranslation() const { return (m_nFlags & 2) != 0; }
 };
 
 struct CAnimBlendKeyFrameTransCompressed {

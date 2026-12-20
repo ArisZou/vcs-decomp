@@ -269,14 +269,20 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00154c38);
 CInstanceNode* InstanceList_GetNode(CAnimBlendAssociation* assoc, s32 index) __asm__("FUN_0018ec88");
 CAnimBlendSequence* InstanceNode_GetSequence(CInstanceNode* node) __asm__("FUN_00281300");
 void InstanceNode_FindKeyFrame(f32 time, CInstanceNode* node) __asm__("FUN_00280f98");
+void InstanceNode_GetCurrentTranslationCompressed(
+    f32 weight, CInstanceNode* node, CVector* outTrans) __asm__("FUN_00280c80");
+void InstanceNode_GetEndTranslationCompressed(
+    f32 weight, CInstanceNode* node, CVector* outTrans) __asm__("FUN_00280e68");
 s32 InstanceNode_UpdateCompressed(f32 weight, CInstanceNode* node, CVector* outTrans, CQuaternion* outRot) __asm__("FUN_002805f0");
 void ClumpData_ForEach(CAnimBlendClumpData* clumpData, void (*callback)(void*, void*), void* data) __asm__("FUN_00401ad8");
 void UpdateClumpEffectNodes(const CAnimBlendClumpEffectEntry* entries, CAnimBlendSelection* selection, s32 count) __asm__("FUN_00154f70");
 void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) __asm__("FUN_00155068");
 void FUN_001552f8(void* param_1, void* param_2);
-void FUN_00155338(u8* param_1, s32* param_2);
-void FUN_001557e0(u8* param_1, s32* param_2);
-void FUN_00155c08(void* param_1, void* param_2);
+void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_00155338");
+void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) __asm__("FUN_001557e0");
+void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection) __asm__("FUN_00155c08");
 void FUN_00155e88(u8* param_1, s32* param_2);
 void FUN_00156298(u8* param_1, s32* param_2);
 s32 FUN_00156710(f32 param_1, f32 param_2, void* param_3);
@@ -323,7 +329,7 @@ void UpdateClumpEffects(f32 timeStep, CRpClumpAnimPlugin* clump, s32 visible) {
                 UpdateClumpEffectNodes(clumpData->m_pEntries, &selection, clumpData->m_nNumFrames);
             }
             if (FUN_0019b320(clump) == 0) {
-                ClumpData_ForEach(clumpData, FUN_00155c08, &selection);
+                ClumpData_ForEach(clumpData, FrameUpdateCallBackNonSkinnedCompressed, &selection);
             } else {
                 ClumpData_ForEach(clumpData, UpdateClumpEffectEntry, &selection);
             }
@@ -448,9 +454,9 @@ void UpdateClumpEffectEntry(void* rawEntry, void* rawSelection) {
             }
         }
     } else if ((entry->m_nFlags & 0x10) == 0) {
-        FUN_00155338(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
+        FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(entry, selection);
     } else {
-        FUN_001557e0(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
+        FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(entry, selection);
     }
 }
 #else
@@ -459,125 +465,137 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155068);
 
 void FUN_001552f8(void* param_1, void* param_2) {
     if ((*(u8*)param_1 & 8) != 0 && *(s32*)(D_00481A68 + 0xc) != 0) {
-        FUN_00155338((u8*)param_1, (s32*)param_2);
+        FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
+            static_cast<CAnimBlendClumpEffectEntry*>(param_1),
+            static_cast<CAnimBlendSelection*>(param_2));
     }
 }
 
 #ifdef NON_MATCHING
-void FUN_00155338(u8* param_1, s32* param_2) {
-    f32 fStack_d0 = 0.0f;
-    bool bVar3 = false;
-    s32 iVar2 = *(s32*)(param_1 + 0x10);
-    f32 fStack_cc = 0.0f;
-    f32 fStack_c0 = 0.0f;
-    f32 fStack_bc = 0.0f;
-    f32 fStack_b0 = 0.0f;
-    f32 fStack_ac = 0.0f;
-    f32 fStack_90 = 0.0f;
-    f32 fStack_8c = 0.0f;
-    f32 fStack_88 = 0.0f;
-    f32 fStack_a0, fStack_9c, fStack_98;
-    u8 auStack_80[16];
-    u32 uStack_70[4];
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, uStack_70);
-    f32 fVar11 = 0.0f;
-    if (param_2[1] != 0) {
-        s32* piVar9 = param_2 + 1;
-        if (*param_2 != 0) {
-            s32* piVar8 = piVar9;
+void FrameUpdateCallBackWithVelocityExtractionSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) {
+    f32 curX = 0.0f;
+    f32 curY = 0.0f;
+    f32 transX = 0.0f;
+    f32 transY = 0.0f;
+    f32 endX = 0.0f;
+    f32 endY = 0.0f;
+    f32 posX = 0.0f;
+    f32 posY = 0.0f;
+    f32 posZ = 0.0f;
+    bool looped = false;
+    CVector vec;
+    CQuaternion nodeRot;
+    CQuaternion rot;
+    RpHAnimStdKeyFrame* transform =
+        reinterpret_cast<RpHAnimStdKeyFrame*>(entry->m_pData);
+
+    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    f32 totalBlendAmount = 0.0f;
+    if (selection->m_apNodes[0] != NULL) {
+        CInstanceNode** nodeSlot = &selection->m_apNodes[0];
+        if (selection->m_bUsePartialBlend != 0) {
+            CInstanceNode** iter = nodeSlot;
             do {
-                if (FUN_00281300(*piVar8) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x10) != 0) {
-                    fVar11 += *(f32*)(*(s32*)(*piVar8 + 0x18) + 0x10);
+                CInstanceNode* node = *iter;
+                if (InstanceNode_GetSequence(node) != NULL) {
+                    CAnimBlendAssociation* assoc =
+                        reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                    if ((assoc->m_nFlags & ASSOC_PARTIAL) != 0) {
+                        totalBlendAmount += assoc->m_fBlendAmount;
+                    }
                 }
-                piVar8++;
-            } while (*piVar8 != 0);
+                iter++;
+            } while (*iter != NULL);
         }
-        s32* piVar8 = piVar9;
+        CInstanceNode** iter = nodeSlot;
         do {
-            if (FUN_00281300(*piVar8) != 0) {
-                u16* puVar5 = (u16*)FUN_00281300(*piVar8);
-                if ((*puVar5 & 2) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x40) != 0) {
-                    FUN_00280c80(1.0f - fVar11, *piVar8, &fStack_a0);
-                    fStack_cc += fStack_9c;
-                    if (*(s8*)(*(s32*)(*piVar8 + 0x18) + 8) < 0) {
-                        fStack_d0 += fStack_a0;
+            CInstanceNode* node = *iter;
+            if (InstanceNode_GetSequence(node) != NULL) {
+                CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                if (sequence->HasTranslation() &&
+                    (assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                    InstanceNode_GetCurrentTranslationCompressed(
+                        1.0f - totalBlendAmount, node, &vec);
+                    curY += vec.y;
+                    if (static_cast<s8>(assoc->m_nFlags) < 0) {
+                        curX += vec.x;
                     }
                 }
             }
-            piVar8++;
-        } while (*piVar8 != 0);
+            iter++;
+        } while (*iter != NULL);
+        iter = nodeSlot;
         do {
-            s32 iVar6;
-            if (FUN_00281300(*piVar9) == 0) {
-                iVar6 = *piVar9;
-            } else {
-                s32 lVar7 = FUN_002805f0(1.0f - fVar11, *piVar9, &fStack_a0, auStack_80);
-                f32 fVar10 = FUN_00405140(uStack_70, auStack_80);
-                if (fVar10 < 0.0f) {
-                    FUN_004050f0(uStack_70, auStack_80);
+            CInstanceNode* node = *iter;
+            if (InstanceNode_GetSequence(node) != NULL) {
+                s32 nodelooped = InstanceNode_UpdateCompressed(
+                    1.0f - totalBlendAmount, node, &vec, &nodeRot);
+                f32 dot = FUN_00405140(&rot, &nodeRot);
+                if (dot < 0.0f) {
+                    FUN_004050f0(&rot, &nodeRot);
                 } else {
-                    FUN_004050a8(uStack_70, auStack_80);
+                    FUN_004050a8(&rot, &nodeRot);
                 }
-                u16* puVar5 = (u16*)FUN_00281300(*piVar9);
-                if ((*puVar5 & 2) != 0) {
-                    fStack_90 += fStack_a0;
-                    fStack_8c += fStack_9c;
-                    fStack_88 += fStack_98;
-                    if ((*(u32*)(*(s32*)(*piVar9 + 0x18) + 8) & 0x40) != 0) {
-                        fStack_bc += fStack_9c;
-                        if (*(s8*)(*(s32*)(*piVar9 + 0x18) + 8) < 0) {
-                            fStack_c0 += fStack_a0;
+                CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
+                if (sequence->HasTranslation()) {
+                    posX += vec.x;
+                    posY += vec.y;
+                    posZ += vec.z;
+                    CAnimBlendAssociation* assoc =
+                        reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                    if ((assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                        transY += vec.y;
+                        if (static_cast<s8>(assoc->m_nFlags) < 0) {
+                            transX += vec.x;
                         }
-                        bVar3 = (bool)(bVar3 | (lVar7 != 0));
-                        if (lVar7 != 0) {
-                            FUN_00280e68(1.0f - fVar11, *piVar9, &fStack_a0);
-                            fStack_ac += fStack_9c;
-                            if (*(s8*)(*(s32*)(*piVar9 + 0x18) + 8) < 0) {
-                                fStack_b0 += fStack_a0;
+                        looped = looped || (nodelooped != 0);
+                        if (nodelooped != 0) {
+                            InstanceNode_GetEndTranslationCompressed(
+                                1.0f - totalBlendAmount, node, &vec);
+                            endY += vec.y;
+                            if (static_cast<s8>(assoc->m_nFlags) < 0) {
+                                endX += vec.x;
                             }
                         }
                     }
                 }
-                iVar6 = *piVar9;
             }
-            *piVar9 = iVar6 + 0x20;
-            piVar9++;
-        } while (*piVar9 != 0);
-        u8 bVar1;
-        if ((*param_1 & 2) == 0) {
-            FUN_00405010(uStack_70);
-            *(u32*)(iVar2 + 8) = uStack_70[0];
-            *(u32*)(iVar2 + 0xc) = uStack_70[1];
-            *(u32*)(iVar2 + 0x10) = uStack_70[2];
-            *(u32*)(iVar2 + 0x14) = uStack_70[3];
-            bVar1 = *param_1;
-        } else {
-            bVar1 = *param_1;
+            *iter = node + 1;
+            iter++;
+        } while (*iter != NULL);
+
+        if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+            FUN_00405010(&rot);
+            transform->q.x = rot.x;
+            transform->q.y = rot.y;
+            transform->q.z = rot.z;
+            transform->q.w = rot.w;
         }
-        if ((bVar1 & 4) == 0) {
-            **(f32**)(D_00481A68 + 0xc) = fStack_c0 - fStack_d0;
-            *(f32*)(*(s32*)(D_00481A68 + 0xc) + 4) = fStack_bc - fStack_cc;
-            if (bVar3) {
-                **(f32**)(D_00481A68 + 0xc) += fStack_b0;
-                *(f32*)(*(s32*)(D_00481A68 + 0xc) + 4) += fStack_ac;
+        if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
+            CAnimBlendClumpData* clumpData =
+                reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+            clumpData->m_pVelocity2d->x = transX - curX;
+            clumpData->m_pVelocity2d->y = transY - curY;
+            if (looped) {
+                clumpData->m_pVelocity2d->x += endX;
+                clumpData->m_pVelocity2d->y += endY;
             }
-            *(f32*)(iVar2 + 0x18) = fStack_90 - fStack_c0;
-            *(f32*)(iVar2 + 0x1c) = fStack_8c - fStack_bc;
-            *(f32*)(iVar2 + 0x20) = fStack_88;
-            fVar11 = *(f32*)(iVar2 + 0x20);
-            f32 fVar4;
-            if (-0.8f <= fVar11) {
-                if (fVar11 < -0.4f) {
-                    *(f32*)(iVar2 + 0x20) = fVar11 + *(f32*)(param_1 + 0xc) * (fVar11 * 2.5f + 2.0f);
+            transform->t.x = posX - transX;
+            transform->t.y = posY - transY;
+            transform->t.z = posZ;
+            if (transform->t.z >= -0.8f) {
+                if (transform->t.z < -0.4f) {
+                    transform->t.z +=
+                        entry->m_vecOffset.z * (transform->t.z * 2.5f + 2.0f);
                 } else {
-                    *(f32*)(iVar2 + 0x20) = fVar11 + *(f32*)(param_1 + 0xc);
+                    transform->t.z += entry->m_vecOffset.z;
                 }
-                fVar4 = *(f32*)(param_1 + 4);
-            } else {
-                fVar4 = *(f32*)(param_1 + 4);
             }
-            *(f32*)(iVar2 + 0x18) += fVar4;
-            *(f32*)(iVar2 + 0x1c) += *(f32*)(param_1 + 8);
+            transform->t.x += entry->m_vecOffset.x;
+            transform->t.y += entry->m_vecOffset.y;
         }
     }
 }
@@ -586,95 +604,121 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00155338);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_001557e0(u8* param_1, s32* param_2) {
-    bool bVar5 = false;
-    f32 fVar10 = 0.0f;
-    s32 iVar2 = *(s32*)(param_1 + 0x10);
-    f32 fStack_d0 = 0.0f, fStack_cc = 0.0f, fStack_c8 = 0.0f;
-    f32 fStack_c0 = 0.0f, fStack_bc = 0.0f, fStack_b8 = 0.0f;
-    f32 fStack_b0 = 0.0f, fStack_ac = 0.0f, fStack_a8 = 0.0f;
-    f32 fStack_90 = 0.0f, fStack_8c = 0.0f, fStack_88 = 0.0f;
-    f32 fStack_a0, fStack_9c, fStack_98;
-    u8 auStack_80[16];
-    u32 uStack_70[4];
-    f32 fStack_54 = 0.0f;
-    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, uStack_70);
-    s32* piVar8 = param_2 + 1;
-    s32 iVar3 = *param_2;
-    while (iVar3 != 0) {
-        if (FUN_00281300(*piVar8) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x10) != 0) {
-            fVar10 += *(f32*)(*(s32*)(*piVar8 + 0x18) + 0x10);
-        }
-        piVar8++;
-        iVar3 = *piVar8;
-    }
-    param_2++;
-    piVar8 = param_2;
-    do {
-        if (FUN_00281300(*piVar8) != 0) {
-            u16* puVar6 = (u16*)FUN_00281300(*piVar8);
-            if ((*puVar6 & 2) != 0 && (*(u32*)(*(s32*)(*piVar8 + 0x18) + 8) & 0x40) != 0) {
-                FUN_00280c80(1.0f - fVar10, *piVar8, &fStack_a0);
-                fStack_d0 += fStack_a0;
-                fStack_cc += fStack_9c;
-                fStack_c8 += fStack_98;
+void FrameUpdateCallBackWith3dVelocityExtractionSkinnedCompressed(
+    CAnimBlendClumpEffectEntry* entry, CAnimBlendSelection* selection) {
+    bool looped = false;
+    f32 totalBlendAmount = 0.0f;
+    f32 curX = 0.0f;
+    f32 curY = 0.0f;
+    f32 curZ = 0.0f;
+    f32 transX = 0.0f;
+    f32 transY = 0.0f;
+    f32 transZ = 0.0f;
+    f32 endX = 0.0f;
+    f32 endY = 0.0f;
+    f32 endZ = 0.0f;
+    f32 posX = 0.0f;
+    f32 posY = 0.0f;
+    f32 posZ = 0.0f;
+    CVector vec;
+    CQuaternion nodeRot;
+    CQuaternion rot;
+    RpHAnimStdKeyFrame* transform =
+        reinterpret_cast<RpHAnimStdKeyFrame*>(entry->m_pData);
+
+    FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+    if (selection->m_bUsePartialBlend != 0) {
+        CInstanceNode** iter = &selection->m_apNodes[0];
+        do {
+            CInstanceNode* node = *iter;
+            if (InstanceNode_GetSequence(node) != NULL) {
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                if ((assoc->m_nFlags & ASSOC_PARTIAL) != 0) {
+                    totalBlendAmount += assoc->m_fBlendAmount;
+                }
             }
-        }
-        piVar8++;
-    } while (*piVar8 != 0);
-    do {
-        if (FUN_00281300(*param_2) != 0) {
-            f32 fVar9 = 1.0f - fVar10;
-            s32 lVar7 = FUN_002805f0(fVar9, *param_2, &fStack_a0, auStack_80);
-            FUN_004050a8(uStack_70, auStack_80);
-            u16* puVar6 = (u16*)FUN_00281300(*param_2);
-            if ((*puVar6 & 2) != 0) {
-                fStack_90 += fStack_a0;
-                fStack_8c += fStack_9c;
-                fStack_88 += fStack_98;
-                if ((*(u32*)(*(s32*)(*param_2 + 0x18) + 8) & 0x40) != 0) {
-                    bVar5 = (bool)(bVar5 | (lVar7 != 0));
-                    fStack_c0 += fStack_a0;
-                    fStack_bc += fStack_9c;
-                    fStack_b8 += fStack_98;
-                    if (lVar7 != 0) {
-                        FUN_00280e68(fVar9, *param_2, &fStack_a0);
-                        fStack_b0 += fStack_a0;
-                        fStack_ac += fStack_9c;
-                        fStack_a8 += fStack_98;
+            iter++;
+        } while (*iter != NULL);
+    }
+    {
+        CInstanceNode** iter = &selection->m_apNodes[0];
+        do {
+            CInstanceNode* node = *iter;
+            if (InstanceNode_GetSequence(node) != NULL) {
+                CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
+                CAnimBlendAssociation* assoc =
+                    reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                if (sequence->HasTranslation() &&
+                    (assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                    InstanceNode_GetCurrentTranslationCompressed(
+                        1.0f - totalBlendAmount, node, &vec);
+                    curX += vec.x;
+                    curY += vec.y;
+                    curZ += vec.z;
+                }
+            }
+            iter++;
+        } while (*iter != NULL);
+    }
+    {
+        CInstanceNode** iter = &selection->m_apNodes[0];
+        do {
+            CInstanceNode* node = *iter;
+            if (InstanceNode_GetSequence(node) != NULL) {
+                f32 weight = 1.0f - totalBlendAmount;
+                s32 nodelooped = InstanceNode_UpdateCompressed(
+                    weight, node, &vec, &nodeRot);
+                FUN_004050a8(&rot, &nodeRot);
+                CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
+                if (sequence->HasTranslation()) {
+                    posX += vec.x;
+                    posY += vec.y;
+                    posZ += vec.z;
+                    CAnimBlendAssociation* assoc =
+                        reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                    if ((assoc->m_nFlags & ASSOC_HAS_TRANSLATION) != 0) {
+                        looped = looped || (nodelooped != 0);
+                        transX += vec.x;
+                        transY += vec.y;
+                        transZ += vec.z;
+                        if (nodelooped != 0) {
+                            InstanceNode_GetEndTranslationCompressed(
+                                weight, node, &vec);
+                            endX += vec.x;
+                            endY += vec.y;
+                            endZ += vec.z;
+                        }
                     }
                 }
             }
-        }
-        *param_2 += 0x20;
-        param_2++;
-    } while (*param_2 != 0);
-    u8 bVar1;
-    if ((*param_1 & 2) == 0) {
-        FUN_00405010(uStack_70);
-        *(u32*)(iVar2 + 8) = uStack_70[0];
-        *(u32*)(iVar2 + 0xc) = uStack_70[1];
-        *(u32*)(iVar2 + 0x10) = uStack_70[2];
-        *(u32*)(iVar2 + 0x14) = uStack_70[3];
-        bVar1 = *param_1;
-    } else {
-        bVar1 = *param_1;
+            *iter = node + 1;
+            iter++;
+        } while (*iter != NULL);
     }
-    if ((bVar1 & 4) == 0) {
-        f32* pfVar4 = *(f32**)(D_00481A68 + 0xc);
-        pfVar4[0] = fStack_c0 - fStack_d0;
-        pfVar4[1] = fStack_bc - fStack_cc;
-        pfVar4[2] = fStack_b8 - fStack_c8;
-        pfVar4[3] = fStack_54;
-        if (bVar5) {
-            pfVar4 = *(f32**)(D_00481A68 + 0xc);
-            pfVar4[0] += fStack_b0;
-            pfVar4[1] += fStack_ac;
-            pfVar4[2] += fStack_a8;
+
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+        FUN_00405010(&rot);
+        transform->q.x = rot.x;
+        transform->q.y = rot.y;
+        transform->q.z = rot.z;
+        transform->q.w = rot.w;
+    }
+    if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
+        CAnimBlendClumpData* clumpData =
+            reinterpret_cast<CAnimBlendClumpData*>(D_00481A68);
+        clumpData->m_pVelocity3d->x = transX - curX;
+        clumpData->m_pVelocity3d->y = transY - curY;
+        clumpData->m_pVelocity3d->z = transZ - curZ;
+        clumpData->m_pVelocity3d->pad = 0.0f;
+        if (looped) {
+            clumpData->m_pVelocity3d->x += endX;
+            clumpData->m_pVelocity3d->y += endY;
+            clumpData->m_pVelocity3d->z += endZ;
         }
-        *(f32*)(iVar2 + 0x18) = (fStack_90 - fStack_c0) + *(f32*)(param_1 + 4);
-        *(f32*)(iVar2 + 0x1c) = (fStack_8c - fStack_bc) + *(f32*)(param_1 + 8);
-        *(f32*)(iVar2 + 0x20) = (fStack_88 - fStack_b8) + *(f32*)(param_1 + 0xc);
+        transform->t.x = (posX - transX) + entry->m_vecOffset.x;
+        transform->t.y = (posY - transY) + entry->m_vecOffset.y;
+        transform->t.z = (posZ - transZ) + entry->m_vecOffset.z;
     }
 }
 #else
@@ -682,74 +726,84 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001557e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00155c08(void* param_1, void* param_2) {
-    u8* pbVar10 = (u8*)param_1;
-    if ((*pbVar10 & 8) == 0 || *(s32*)(D_00481A68 + 0xc) == 0) {
-        f32 fVar11 = 0.0f;
-        s32 iVar2 = *(s32*)(pbVar10 + 0x10);
-        s32* piVar9 = (s32*)param_2;
-        s32* piVar8 = piVar9 + 1;
-        f32 fStack_60 = 0.0f, fStack_5c = 0.0f, fStack_58 = 0.0f;
-        f32 fStack_80, fStack_7c, fStack_78;
-        u8 auStack_70[16];
-        u8 auStack_50[16];
-        FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, auStack_50);
-        s32 iVar4 = piVar9[1];
-        if (*piVar9 != 0 && iVar4 != 0) {
-            s32* piVar7 = piVar8;
+void FrameUpdateCallBackNonSkinnedCompressed(void* rawEntry, void* rawSelection) {
+    CAnimBlendClumpEffectEntry* entry =
+        static_cast<CAnimBlendClumpEffectEntry*>(rawEntry);
+    CAnimBlendSelection* selection =
+        static_cast<CAnimBlendSelection*>(rawSelection);
+    if ((entry->m_nFlags & ANIM_FRAME_VELOCITY_EXTRACTION) == 0 ||
+        reinterpret_cast<CAnimBlendClumpData*>(D_00481A68)->m_pVelocity2d == NULL) {
+        f32 totalBlendAmount = 0.0f;
+        RwFrame* frame = reinterpret_cast<RwFrame*>(entry->m_pData);
+        CMatrix* matrix = &frame->modelling;
+        f32 posX = 0.0f;
+        f32 posY = 0.0f;
+        f32 posZ = 0.0f;
+        CVector vec;
+        CQuaternion nodeRot;
+        CQuaternion rot;
+
+        FUN_00473238(0.0f, 0.0f, 0.0f, 0.0f, &rot);
+        if (selection->m_bUsePartialBlend != 0 &&
+            selection->m_apNodes[0] != NULL) {
+            CInstanceNode** iter = &selection->m_apNodes[0];
             do {
-                if (FUN_00281300(*piVar7) != 0 && (*(u32*)(*(s32*)(*piVar7 + 0x18) + 8) & 0x10) != 0) {
-                    fVar11 += *(f32*)(*(s32*)(*piVar7 + 0x18) + 0x10);
-                }
-                piVar7++;
-            } while (*piVar7 != 0);
-            iVar4 = piVar9[1];
-        }
-        if (iVar4 != 0) {
-            do {
-                if (FUN_00281300(*piVar8) != 0) {
-                    FUN_002805f0(1.0f - fVar11, *piVar8, &fStack_80, auStack_70);
-                    u16* puVar5 = (u16*)FUN_00281300(*piVar8);
-                    if ((*puVar5 & 2) != 0) {
-                        fStack_60 += fStack_80;
-                        fStack_5c += fStack_7c;
-                        fStack_58 += fStack_78;
+                CInstanceNode* node = *iter;
+                if (InstanceNode_GetSequence(node) != NULL) {
+                    CAnimBlendAssociation* assoc =
+                        reinterpret_cast<CAnimBlendAssociation*>(node->m_pParent);
+                    if ((assoc->m_nFlags & ASSOC_PARTIAL) != 0) {
+                        totalBlendAmount += assoc->m_fBlendAmount;
                     }
-                    FUN_004050a8(auStack_50, auStack_70);
                 }
-                *piVar8 += 0x20;
-                piVar8++;
-            } while (*piVar8 != 0);
+                iter++;
+            } while (*iter != NULL);
         }
-        u8 bVar1;
-        if ((*pbVar10 & 2) == 0) {
-            *(u32*)(iVar2 + 0x20) = 0;
-            *(u32*)(iVar2 + 0x18) = 0;
-            *(u32*)(iVar2 + 0x14) = 0;
-            *(u32*)(iVar2 + 0x34) = 0;
-            *(u32*)(iVar2 + 0x30) = 0;
-            *(u32*)(iVar2 + 0x28) = 0;
-            *(u32*)(iVar2 + 0x48) = 0;
-            *(u32*)(iVar2 + 0x44) = 0;
-            *(u32*)(iVar2 + 0x40) = 0;
-            *(f32*)(iVar2 + 0x10) = 1.0f;
-            *(f32*)(iVar2 + 0x38) = 1.0f;
-            *(f32*)(iVar2 + 0x24) = 1.0f;
-            FUN_00405010(auStack_50);
-            FUN_00404d70(auStack_50, (void*)(iVar2 + 0x10));
-            bVar1 = *pbVar10;
-        } else {
-            bVar1 = *pbVar10;
+        if (selection->m_apNodes[0] != NULL) {
+            CInstanceNode** iter = &selection->m_apNodes[0];
+            do {
+                CInstanceNode* node = *iter;
+                if (InstanceNode_GetSequence(node) != NULL) {
+                    InstanceNode_UpdateCompressed(
+                        1.0f - totalBlendAmount, node, &vec, &nodeRot);
+                    CAnimBlendSequence* sequence = InstanceNode_GetSequence(node);
+                    if (sequence->HasTranslation()) {
+                        posX += vec.x;
+                        posY += vec.y;
+                        posZ += vec.z;
+                    }
+                    FUN_004050a8(&rot, &nodeRot);
+                }
+                *iter = node + 1;
+                iter++;
+            } while (*iter != NULL);
         }
-        if ((bVar1 & 4) == 0) {
-            *(f32*)(iVar2 + 0x40) = fStack_60 + *(f32*)(pbVar10 + 4);
-            *(f32*)(iVar2 + 0x44) = fStack_5c + *(f32*)(pbVar10 + 8);
-            *(f32*)(iVar2 + 0x48) = fStack_58 + *(f32*)(pbVar10 + 0xc);
+
+        if ((entry->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+            matrix->right.x = 1.0f;
+            matrix->right.y = 0.0f;
+            matrix->right.z = 0.0f;
+            matrix->up.x = 0.0f;
+            matrix->up.y = 1.0f;
+            matrix->up.z = 0.0f;
+            matrix->at.x = 0.0f;
+            matrix->at.y = 0.0f;
+            matrix->at.z = 1.0f;
+            matrix->pos.x = 0.0f;
+            matrix->pos.y = 0.0f;
+            matrix->pos.z = 0.0f;
+            FUN_00405010(&rot);
+            FUN_00404d70(&rot, matrix);
         }
-    } else if ((*pbVar10 & 0x10) == 0) {
-        FUN_00155e88(pbVar10, (s32*)param_2);
+        if ((entry->m_nFlags & ANIM_FRAME_IGNORE_TRANSLATION) == 0) {
+            matrix->pos.x = posX + entry->m_vecOffset.x;
+            matrix->pos.y = posY + entry->m_vecOffset.y;
+            matrix->pos.z = posZ + entry->m_vecOffset.z;
+        }
+    } else if ((entry->m_nFlags & ANIM_FRAME_VELOCITY_EXTRACTION_3D) == 0) {
+        FUN_00155e88(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
     } else {
-        FUN_00156298(pbVar10, (s32*)param_2);
+        FUN_00156298(reinterpret_cast<u8*>(entry), reinterpret_cast<s32*>(selection));
     }
 }
 #else
