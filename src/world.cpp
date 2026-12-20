@@ -8,6 +8,7 @@
 #include "CCutsceneMgr.h"
 #include "CPlayerInfo.h"
 #include "CModelInfo.h"
+#include "CPathFind.h"
 #include "CSpecialCarEntity.h"
 
 extern "C" {
@@ -100,10 +101,10 @@ extern "C" {
     f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_001967f8");
     f32 CWorld_FindRoofZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_00196898");
     void CWorld_RemoveReferencesToDeletedObject(CEntity* entity) __asm__("FUN_00196940");
-    void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
-    void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
-    void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
-    void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
+    void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196b38");
+    void CWorld_SetPedsChoking(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196cf0");
+    void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00196ec8");
+    void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) __asm__("FUN_00197068");
 
     extern u32 D_006F4D14;
     extern u32 D_004E4AA0_tail;
@@ -172,17 +173,16 @@ extern "C" {
     void CWorld_FindMissionEntitiesIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 bIsVehicleList, s32 bIsPedList) __asm__("FUN_00196620");
 
     extern s32 D_004CD10C;
-    extern s16** D_00487490;
 
     void FUN_002b33a0(CEntity*);
-    s32 FUN_00268880(u32, s16**, void*, s32, s32, s32, s32, s32, s32);
+    s32 FUN_00268880(f32, CPathFind*, void*, s32, s32, s32, s32, s32, s32);
     void FUN_0036d480(s32, void*);
     void FUN_00180ec0(s64);
 
     void FUN_002884f0(void*, s32);
 
-    void FUN_001971f8(void);
-    void FUN_00197480(void);
+    void CWorld_RemoveFallenPeds(void) __asm__("FUN_001971f8");
+    void CWorld_RemoveFallenCars(void) __asm__("FUN_00197480");
     void FUN_001977c0(s32 arg);
     void FUN_00197ef0(void);
     void FUN_00198408(CEntity* entity);
@@ -1660,9 +1660,9 @@ void CWorld_Process(void) {
         }
         FUN_002fcc58();
         if ((D_004CD124 & 7) == 1) {
-            FUN_001971f8();
+            CWorld_RemoveFallenPeds();
         } else if ((D_004CD124 & 7) == 5) {
-            FUN_00197480();
+            CWorld_RemoveFallenCars();
         }
     } else {
         for (s32 i = 0; i < 0x32; i++) {
@@ -2502,70 +2502,63 @@ static inline f32 AbsF(f32 x) {
     return x < 0.0f ? -x : x;
 }
 
-void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
-    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
-        CEntity* ped = NULL;
-        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
-        }
-        if (ped != NULL && *(s32*)((u8*)ped + 0x8C4) != 0x3A && FUN_00219d50(ped) == 0 &&
-            *(s32*)((u8*)ped + 0x6B0) == 0 && !ped->m_bFlag27 &&
-            AbsF(ped->m_matrix.pos.z - z) < 5.0f &&
-            AbsF(ped->m_matrix.pos.x - x) < radius &&
-            AbsF(ped->m_matrix.pos.y - y) < radius) {
+void CWorld_SetPedsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
+        if (ped != NULL && ped->m_nPedState != 0x3A && !ped->IsInVehicle() &&
+            ped->m_pFire == NULL && !ped->m_bFireProof &&
+            AbsF(ped->GetPosition().z - z) < 5.0f &&
+            AbsF(ped->GetPosition().x - x) < radius &&
+            AbsF(ped->GetPosition().y - y) < radius) {
             FUN_002bd7c8(0.8f, D_0051D7D0, ped, reason, 1, 1);
         }
     }
 }
 
-void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
-    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
-        CEntity* ped = NULL;
-        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
-        }
-        if (ped != NULL && *(s32*)((u8*)ped + 0x8C4) != 0x3A && FUN_00219d50(ped) == 0 &&
-            *(s32*)((u8*)ped + 0x6B0) == 0 && !ped->m_bFlag27 &&
-            AbsF(ped->m_matrix.pos.z - z) < 5.0f &&
-            AbsF(ped->m_matrix.pos.x - x) < radius &&
-            AbsF(ped->m_matrix.pos.y - y) < radius) {
-            if (FUN_0020c310(ped) == 0) {
-                f32 pt[2];
-                pt[0] = x;
-                pt[1] = y;
-                FUN_00205a68(ped, pt, 10000);
+void CWorld_SetPedsChoking(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
+        if (ped != NULL && ped->m_nPedState != 0x3A && !ped->IsInVehicle() &&
+            ped->m_pFire == NULL && !ped->m_bFireProof &&
+            AbsF(ped->GetPosition().z - z) < 5.0f &&
+            AbsF(ped->GetPosition().x - x) < radius &&
+            AbsF(ped->GetPosition().y - y) < radius) {
+            if (!ped->IsPlayer()) {
+                CVector2D fleePoint;
+                fleePoint.x = x;
+                fleePoint.y = y;
+                FUN_00205a68(ped, &fleePoint, 10000);
             }
             FUN_001d7940(1.0f, ped, reason, 0x10, 0, 0, 0);
         }
     }
 }
 
-void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
-    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
-        }
-        if (veh != NULL && veh->m_nEntityStatus != 5 && *(s32*)((u8*)veh + 0x254) == 0 && !veh->m_bFlag27 &&
-            AbsF(veh->m_matrix.pos.z - z) < 5.0f &&
-            AbsF(veh->m_matrix.pos.x - x) < radius &&
-            AbsF(veh->m_matrix.pos.y - y) < radius) {
+void CWorld_SetCarsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i != -1; i--) {
+        CVehicle* veh = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
+        if (veh != NULL && veh->m_nEntityStatus != STATUS_WRECKED &&
+            veh->m_pCarFire == NULL && !veh->m_bFireProof &&
+            AbsF(veh->GetPosition().z - z) < 5.0f &&
+            AbsF(veh->GetPosition().x - x) < radius &&
+            AbsF(veh->GetPosition().y - y) < radius) {
             FUN_002bd7c8(0.8f, D_0051D7D0, veh, reason, 1, 1);
         }
     }
 }
 
-void FUN_00197068(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
-    for (s32 i = D_00487AA4->m_nSize - 1; i != -1; i--) {
-        CEntity* obj = NULL;
-        if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
-            obj = (CEntity*)((u8*)D_00487AA4->m_pSlots + i * 0x220);
-        }
+void CWorld_SetObjectsOnFire(f32 x, f32 y, f32 z, f32 radius, CEntity* reason) {
+    CPool* objectPool = CPools::GetObjectPool();
+    for (s32 i = objectPool->GetSize() - 1; i != -1; i--) {
+        CObject* obj = objectPool->GetSlot<CObject>(i, 0x220);
         if (obj != NULL &&
-            AbsF(obj->m_matrix.pos.z - z) < 5.0f &&
-            AbsF(obj->m_matrix.pos.x - x) < radius &&
-            AbsF(obj->m_matrix.pos.y - y) < radius) {
-            obj->m_nPad5B = 0x21;
+            AbsF(obj->GetPosition().z - z) < 5.0f &&
+            AbsF(obj->GetPosition().x - x) < radius &&
+            AbsF(obj->GetPosition().y - y) < radius) {
+            obj->m_nLastWeaponDamaged = 0x21;
             FUN_002bd7c8(0.8f, D_0051D7D0, obj, reason, 1, 1);
         }
     }
@@ -2579,82 +2572,61 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00197068);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_001971f8(void) {
-    typedef void (*TeleportFn)(CEntity*, CVector*);
-    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
-        CEntity* ped = NULL;
-        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
-        }
-        if (ped != NULL && ped->m_matrix.pos.z < -250.0f) {
-            if (*(s32*)((u8*)ped + 0x8F4) == 1 && FUN_0020c310(ped) == 0) {
+void CWorld_RemoveFallenPeds(void) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
+        if (ped != NULL && ped->GetPosition().z < -250.0f) {
+            if (ped->CharCreatedBy == 1 && !ped->IsPlayer()) {
                 FUN_002b33a0(ped);
             } else {
-                u32 mi = (ped->m_nModelIndex < D_004CD10C) ? D_00486518[ped->m_nModelIndex] : 0;
-                CVectorPad pos = ped->m_matrix.pos;
-                s32 nodeIdx = FUN_00268880(0x497423FE, D_00487490, &pos, 1, 0, 0, 0, 0, *(s32*)(mi + 0x38) == 0x27);
-                s16* node = &(*D_00487490)[nodeIdx * 5];
-                f32 x = (f32)node[0] * 0.125f;
-                f32 y = (f32)node[1] * 0.125f;
-                f32 z = (f32)(s8)node[2];
-                if ((s8)node[2] < 0) {
-                    z -= 100.0f;
-                }
-                CVector newPos;
-                newPos.x = x;
-                newPos.y = y;
-                newPos.z = z + 2.0f;
-                (*(TeleportFn*)(*(u32*)ped->m_vtable + 0x3C))(ped, &newPos);
-                FUN_00356288(0.0f, 0.0f, 0.0f, ped);
+                CPedModelInfo* modelInfo =
+                    static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(ped->m_nModelIndex));
+                CVectorPad pos = ped->GetPosition();
+                s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 1, 0, 0, 0, 0,
+                                           modelInfo->m_pedStatType == 0x27);
+                CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+                CVectorPad newPos = node->GetPos();
+                newPos.z += 2.0f;
+                ped->Teleport(newPos);
+                ped->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             }
         }
     }
 }
 
-void FUN_00197480(void) {
-    typedef void (*TeleportFn)(CEntity*, CVector*);
-    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
-        }
-        if (veh != NULL && veh->m_matrix.pos.z < -250.0f) {
-            if ((*(u8*)((u8*)veh + 0x154) >> 2) & 1) {
-                CVector newPos;
-                newPos.x = veh->m_matrix.pos.x;
-                newPos.y = veh->m_matrix.pos.y;
-                newPos.z = veh->m_matrix.pos.z + 1.0f;
-                (*(TeleportFn*)(*(u32*)veh->m_vtable + 0x3C))(veh, &newPos);
+void CWorld_RemoveFallenCars(void) {
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i != -1; i--) {
+        CVehicle* veh = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
+        if (veh != NULL && veh->GetPosition().z < -250.0f) {
+            if ((veh->m_nUnk154 & 4) != 0) {
+                CVectorPad newPos = veh->GetPosition();
+                newPos.z += 1.0f;
+                veh->Teleport(newPos);
             } else {
-                bool keep = (*(u8*)((u8*)veh + 0x264) == 2 && !veh->m_bFlag21);
+                bool keep = (veh->m_nVehicleCreatedBy == 2 && !veh->m_bFlag21);
                 if (!keep && FUN_0024a2d0() != veh) {
-                    if (*(s32*)((u8*)veh + 900) != 0 && FUN_0020c310(veh) != 0) {
+                    if (veh->m_pDriver != NULL &&
+                        static_cast<CPed*>(veh->m_pDriver)->IsPlayer() != 0) {
                         keep = true;
                     }
                     if (!keep) {
-                        u8 createdBy = *(u8*)((u8*)veh + 0x264);
+                        u8 createdBy = veh->m_nVehicleCreatedBy;
                         if (createdBy == 1 || createdBy == 3) {
-                            FUN_0018fa50(veh, 1);
-                            (*(void (**)(void*, s32))(*(u32*)veh->m_vtable + 0x10))(veh, 3);
+                            CWorld_Remove(veh, 1);
+                            veh->DestroyEntity(3);
                         }
                         continue;
                     }
                 }
-                CVectorPad pos = veh->m_matrix.pos;
-                s32 nodeIdx = FUN_00268880(0x497423FE, D_00487490, &pos, 0, 0, 0, 0, 0, 0);
-                s16* node = &(*D_00487490)[nodeIdx * 5];
-                f32 x = (f32)node[0] * 0.125f;
-                f32 y = (f32)node[1] * 0.125f;
-                f32 z = (f32)(s8)node[2];
-                if ((s8)node[2] < 0) {
-                    z -= 100.0f;
-                }
-                CVector newPos;
-                newPos.x = x;
-                newPos.y = y;
-                newPos.z = z + 3.0f;
-                (*(TeleportFn*)(*(u32*)veh->m_vtable + 0x3C))(veh, &newPos);
-                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
+                CVectorPad pos = veh->GetPosition();
+                s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 0, 0, 0, 0, 0, 0);
+                CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
+                CVectorPad newPos = node->GetPos();
+                newPos.z += 3.0f;
+                veh->Teleport(newPos);
+                veh->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
             }
         }
     }
