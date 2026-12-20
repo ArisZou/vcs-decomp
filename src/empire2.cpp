@@ -81,7 +81,7 @@ extern "C" {
     extern u8* D_0048A040;
     extern s32 D_004CD554;
     extern u8 D_0051F710[];
-    extern void* D_00742AA0[];
+    extern CEmpireAircraft* D_00742AA0[];
 
     void FUN_001344d0(void* self, s32 flags);
     void FUN_0018fa50(void* obj, s32 arg);
@@ -115,7 +115,10 @@ extern "C" {
     s32 FUN_0026f108(f32 x, f32 y, f32 z, f32* out);
     s32 FUN_00225c20(s32 key, u32 a, CVectorPad* pos, u32 b, s64 c);
     u8* FUN_002b2908(s32 type, s32 model, const CVector* pos, s32 modifier, s32 flag);
-    CVector* FUN_002eaaf8(CVector* out, void* unused, s32 corner);
+    CVector* GetEmpireAircraftSlotOffset(CVector* out, CEmpireAircraft* self, s32 corner) __asm__("FUN_002eaaf8");
+    CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) __asm__("FUN_002ea060");
+    s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) __asm__("FUN_002ea400");
+    s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) __asm__("FUN_002ea700");
     void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
@@ -178,7 +181,6 @@ extern "C" {
     f32 FUN_00369178(f32 x);
     s32 FUN_0040d490(void);
     s32 FUN_003aae58(void* ptr);
-    u8* FUN_002ea060(void* player, s32 arg);
     void FUN_0024a150(CVector* outPos);
     f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
     void* FUN_0017ef10(s32 size);
@@ -203,7 +205,6 @@ extern "C" {
     u8* FUN_0024a350(void);
     s32 FUN_00285e80(void* pad);
     void FUN_002ce4a0(CVectorPad* p1, CVectorPad* p2, s32 dmg);
-    s32 FUN_002ea700(u8* self);
     s32 FUN_0040d420(void);
 
     u8* FUN_002e56d8(u8* self);
@@ -1544,7 +1545,7 @@ void CEmpireAircraft::ProcessControl() {
     }
 
     if (AutoPilot.m_nCarMission == 0x1B && m_nActiveSlots != 0) {
-        FUN_002ea700(reinterpret_cast<u8*>(this));
+        ProcessEmpireAircraftDropoff(this);
     }
 
     for (s32 i = 0; i < 4; i++) {
@@ -1555,7 +1556,7 @@ void CEmpireAircraft::ProcessControl() {
         counter--;
 
         CVector corner;
-        FUN_002eaaf8(&corner, this, i);
+        GetEmpireAircraftSlotOffset(&corner, this, i);
         CVectorPad world = m_matrix * corner;
         world.pad = 0.0f;
         s32 key = (s32)(reinterpret_cast<u8*>(this) + i);
@@ -1563,7 +1564,7 @@ void CEmpireAircraft::ProcessControl() {
 
         if (counter == 0) {
             CVector scaledCorner;
-            FUN_002eaaf8(&scaledCorner, this, i);
+            GetEmpireAircraftSlotOffset(&scaledCorner, this, i);
             f32 cx = scaledCorner.x * 0.05f;
             f32 cy = scaledCorner.y * 0.05f;
             f32 cz = scaledCorner.z * 0.05f;
@@ -2318,8 +2319,7 @@ void UpdateEmpireAircraft(void) {
         D_004CD560 = D_004CD104 + 15000;
         if (activeCount < maxActive) {
             player = reinterpret_cast<CPed*>(FUN_0024a430());
-            CEmpireAircraft* aircraft =
-                reinterpret_cast<CEmpireAircraft*>(FUN_002ea060(player, 0));
+            CEmpireAircraft* aircraft = CreateEmpireAircraft(player, 0);
             if (D_00742AA0[0] == NULL) {
                 if (aircraft != NULL) {
                     D_00742AA0[0] = aircraft;
@@ -2422,32 +2422,27 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea050);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" u8* FUN_002ea060(void* player, s32 arg) {
+CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) {
     s32 modelIndex;
-    u8* obj;
+    CEmpireAircraft* aircraft;
     if (arg != 0) {
-        obj = (u8*)FUN_003e68e0(0x8C0);
+        aircraft = reinterpret_cast<CEmpireAircraft*>(FUN_003e68e0(0x8C0));
         modelIndex = 0x104;
     } else {
-        obj = (u8*)FUN_003e68e0(0x8C0);
+        aircraft = reinterpret_cast<CEmpireAircraft*>(FUN_003e68e0(0x8C0));
         modelIndex = 0x105;
     }
-    u8* ent = reinterpret_cast<u8*>(
-        reinterpret_cast<CEmpireAircraft*>(obj)->Construct(modelIndex, 1));
+    aircraft->Construct(modelIndex, 1);
 
-    u8* playerPtr = (u8*)player;
-    CVectorPad pos = *(CVectorPad*)(playerPtr + 0x30);
-    u8 rnd = (u8)FUN_00408058();
-    f32 angle = (f32)rnd * 0.02453125f;
+    CVectorPad pos = player->m_matrix.pos;
+    u8 rnd = static_cast<u8>(FUN_00408058());
+    f32 angle = static_cast<f32>(rnd) * 0.02453125f;
     pos.x += FUN_0044a0e0(angle) * 250.0f;
     pos.y += FUN_0044a2d0(angle) * 250.0f;
 
     if (pos.x < -2400.0f || pos.x > 1600.0f || pos.y < -2000.0f || pos.y > 2000.0f) {
         angle += 3.1415927f;
-        pos.x = *(f32*)(playerPtr + 0x30);
-        pos.y = *(f32*)(playerPtr + 0x34);
-        pos.z = *(f32*)(playerPtr + 0x38);
-        pos.pad = *(f32*)(playerPtr + 0x3C);
+        pos = player->m_matrix.pos;
         pos.x += FUN_0044a0e0(angle) * 250.0f;
         pos.y += FUN_0044a2d0(angle) * 250.0f;
     }
@@ -2458,23 +2453,22 @@ extern "C" u8* FUN_002ea060(void* player, s32 arg) {
         pos.z = groundZ;
     }
 
-    *(f32*)(ent + 0x28) = 1.0f;
-    *(u64*)(ent + 0x48) = (*(u64*)(ent + 0x48) & 0xFFFFFFFFFFFFFE0FULL) | 0x30ULL;
-    *(u64*)(ent + 0x260) |= 0x80000000000ULL;
-    *(f32*)(ent + 0x30) = pos.x;
-    *(f32*)(ent + 0x34) = pos.y;
-    *(f32*)(ent + 0x38) = pos.z;
+    aircraft->m_matrix.at.z = 1.0f;
+    aircraft->m_nEntityStatus = STATUS_PHYSICS;
+    aircraft->m_nFlags260 |= 0x80000000000ULL;
+    aircraft->m_matrix.pos.x = pos.x;
+    aircraft->m_matrix.pos.y = pos.y;
+    aircraft->m_matrix.pos.z = pos.z;
 
-    CMatrix* matrix = (CMatrix*)ent;
-    matrix->right.x = 1.0f;
-    matrix->right.y = 0.0f;
-    matrix->right.z = 0.0f;
-    matrix->up.x = 0.0f;
-    matrix->up.y = 1.0f;
-    matrix->up.z = 0.0f;
-    matrix->at.x = 0.0f;
-    matrix->at.y = 0.0f;
-    matrix->at.z = 1.0f;
+    aircraft->m_matrix.right.x = 1.0f;
+    aircraft->m_matrix.right.y = 0.0f;
+    aircraft->m_matrix.right.z = 0.0f;
+    aircraft->m_matrix.up.x = 0.0f;
+    aircraft->m_matrix.up.y = 1.0f;
+    aircraft->m_matrix.up.z = 0.0f;
+    aircraft->m_matrix.at.x = 0.0f;
+    aircraft->m_matrix.at.y = 0.0f;
+    aircraft->m_matrix.at.z = 1.0f;
 
     if (D_00742AA0[0] != NULL) {
         for (s32 i = 1; i < 4 && D_00742AA0[i] != NULL; i++) {
@@ -2482,34 +2476,34 @@ extern "C" u8* FUN_002ea060(void* player, s32 arg) {
     }
 
     if (arg != 0) {
-        *(u8*)(ent + 0x215) = 0x1F;
-        u8* playerPed = FUN_0024a430();
-        FUN_002d1df0(ent + 0x180, ent, playerPed);
-        *(u8*)(ent + 0x217) = 0x23;
+        aircraft->AutoPilot.m_nCarMission = 0x1F;
+        CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        FUN_002d1df0(&aircraft->AutoPilot, aircraft, playerPed);
+        aircraft->AutoPilot.m_nCruiseSpeed = 0x23;
     } else {
-        *(u8*)(ent + 0x215) = 0x1B;
-        *(u8*)(ent + 0x217) = 0x46;
+        aircraft->AutoPilot.m_nCarMission = 0x1B;
+        aircraft->AutoPilot.m_nCruiseSpeed = 0x46;
     }
 
-    *(f32*)(ent + 0x840) = 20.0f;
-    *(f32*)(ent + 0x848) = 12.0f;
-    FUN_002d1df0(ent + 0x180, ent, player);
+    aircraft->m_fUnk840 = 20.0f;
+    aircraft->m_fUnk848 = 12.0f;
+    FUN_002d1df0(&aircraft->AutoPilot, aircraft, player);
 
     if (arg != 0) {
-        *(f32*)(ent + 0x840) += 10.0f;
-        *(f32*)(ent + 0x848) += 15.0f;
+        aircraft->m_fUnk840 += 10.0f;
+        aircraft->m_fUnk848 += 15.0f;
     }
 
-    *(f32*)(ent + 0x700) = 0.165f;
-    FUN_0018f8f8(ent);
-    FUN_003e90e8(ent);
+    aircraft->m_aWheelSkidUnk[1] = 0.165f;
+    FUN_0018f8f8(aircraft);
+    FUN_003e90e8(aircraft);
 
-    u8* sub = *(u8**)(ent + 0x384);
-    if (sub != NULL) {
-        *(u64*)(sub + 0x1D0) &= ~0x400000000ULL;
+    CPed* driver = aircraft->m_pDriver;
+    if (driver != NULL) {
+        driver->bCanBeShotInVehicle = false;
     }
 
-    return ent;
+    return aircraft;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea060);
@@ -2517,7 +2511,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea060);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002ea400(const CVectorPad* start, const CVectorPad* end) {
+s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) {
     s32 result = 0;
     f32 dx = end->x - start->x;
     f32 dy = end->y - start->y;
@@ -2526,21 +2520,22 @@ extern "C" s32 FUN_002ea400(const CVectorPad* start, const CVectorPad* end) {
 
     if (dz < halfDist) {
         for (s32 i = 3; i >= 0; i--) {
-            u8* obj = (u8*)D_00742AA0[i];
-            if (obj == NULL) {
+            CEmpireAircraft* aircraft = D_00742AA0[i];
+            if (aircraft == NULL) {
                 continue;
             }
-            if ((*(u64*)(obj + 0xE8) & 0x2000000000000ULL) != 0) {
+            if ((aircraft->m_nPhysicalFlags & 0x2000000000000ULL) != 0) {
                 continue;
             }
 
+            const CMatrix& matrix = aircraft->m_matrix;
             CVector point;
-            point.x = *(f32*)(obj + 0x00) * -0.43f + *(f32*)(obj + 0x10) * 1.49f +
-                      *(f32*)(obj + 0x20) * 1.5f + *(f32*)(obj + 0x30);
-            point.y = *(f32*)(obj + 0x04) * -0.43f + *(f32*)(obj + 0x14) * 1.49f +
-                      *(f32*)(obj + 0x24) * 1.5f + *(f32*)(obj + 0x34);
-            point.z = *(f32*)(obj + 0x08) * -0.43f + *(f32*)(obj + 0x18) * 1.49f +
-                      *(f32*)(obj + 0x28) * 1.5f + *(f32*)(obj + 0x38);
+            point.x = matrix.right.x * -0.43f + matrix.up.x * 1.49f +
+                      matrix.at.x * 1.5f + matrix.pos.x;
+            point.y = matrix.right.y * -0.43f + matrix.up.y * 1.49f +
+                      matrix.at.y * 1.5f + matrix.pos.y;
+            point.z = matrix.right.z * -0.43f + matrix.up.z * 1.49f +
+                      matrix.at.z * 1.5f + matrix.pos.z;
 
             f32 dist = FUN_00129ef0(start, end, &point);
             if (dist < 0.8f) {
@@ -2548,10 +2543,12 @@ extern "C" s32 FUN_002ea400(const CVectorPad* start, const CVectorPad* end) {
                 u32 seed = FUN_00408058();
                 s64 rnd = FUN_00443bc8(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
-                *(f32*)(obj + 0x750) = sign * 0.1f - 0.05f;
-                *(u8*)(obj + 0x851) = 0;
-                void** vtable = *(void***)(obj + 0x5C);
-                ((void (*)(void*, void*, s32))vtable[0x2A])(obj, FUN_0024a430(), 0);
+                aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
+                aircraft->m_nActiveSlots = 0;
+                typedef void (*BlowUpCarFn)(CEmpireAircraft*, CEntity*, s32);
+                void** vtbl = reinterpret_cast<void**>(aircraft->m_vtable);
+                ((BlowUpCarFn)vtbl[0x2A])(aircraft,
+                    reinterpret_cast<CEntity*>(FUN_0024a430()), 0);
             }
         }
     }
@@ -2574,17 +2571,17 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002ea700(u8* self) {
-    u8* target = *(u8**)(self + 0x1B8);
+s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) {
+    CVehicle* target = self->AutoPilot.m_pTargetCar;
     if (target == NULL) {
         return 0;
     }
-    f32 targetZ = *(f32*)(target + 0x38);
+    f32 targetZ = target->m_matrix.pos.z;
 
-    if (*(u8*)(self + 0x851) == 0) {
+    if (self->m_nActiveSlots == 0) {
         return 0;
     }
-    if ((*(u64*)(self + 0xE8) & 0x10000000000ULL) != 0) {
+    if (self->m_bIsInWater) {
         return 0;
     }
     if (FUN_003cba78(9) == 0) {
@@ -2594,17 +2591,15 @@ extern "C" s32 FUN_002ea700(u8* self) {
         return 0;
     }
 
-    f32 dx = *(f32*)(self + 0x30) - *(f32*)(target + 0x30);
-    f32 dy = *(f32*)(self + 0x34) - *(f32*)(target + 0x34);
-    f32 dz = *(f32*)(self + 0x38) - *(f32*)(target + 0x38);
+    f32 dx = self->m_matrix.pos.x - target->m_matrix.pos.x;
+    f32 dy = self->m_matrix.pos.y - target->m_matrix.pos.y;
+    f32 dz = self->m_matrix.pos.z - target->m_matrix.pos.z;
     if (CVectorSqrt(dx * dx + dy * dy + dz * dz) > 50.0f) {
         return 0;
     }
 
-    f32 vx = *(f32*)(self + 0x140);
-    f32 vy = *(f32*)(self + 0x144);
-    f32 vz = *(f32*)(self + 0x148);
-    if (CVectorSqrt(vx * vx + vy * vy + vz * vz) > 0.1f) {
+    const CVectorPad& speed = self->m_vecFrictionMoveSpeed;
+    if (CVectorSqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z) > 0.1f) {
         return 0;
     }
 
@@ -2617,19 +2612,12 @@ extern "C" s32 FUN_002ea700(u8* self) {
     guard.ptr = NULL;
     guard.flags &= ~1ULL;
 
-    CMatrix localMatrix;
-    localMatrix.right = *(CVectorPad*)(self + 0x00);
-    localMatrix.up = *(CVectorPad*)(self + 0x10);
-    localMatrix.at = *(CVectorPad*)(self + 0x20);
-    localMatrix.pos = *(CVectorPad*)(self + 0x30);
+    CMatrix localMatrix = self->m_matrix;
 
     CVector corner;
-    FUN_002eaaf8(&corner, self, *(u8*)(self + 0x851) - 1);
+    GetEmpireAircraftSlotOffset(&corner, self, self->m_nActiveSlots - 1);
 
-    CVectorPad world;
-    world.x = localMatrix.right.x * corner.x + localMatrix.up.x * corner.y + localMatrix.at.x * corner.z + localMatrix.pos.x;
-    world.y = localMatrix.right.y * corner.x + localMatrix.up.y * corner.y + localMatrix.at.y * corner.z + localMatrix.pos.y;
-    world.z = localMatrix.right.z * corner.x + localMatrix.up.z * corner.y + localMatrix.at.z * corner.z + localMatrix.pos.z;
+    CVectorPad world = localMatrix * corner;
     world.pad = 0.0f;
 
     f32 ground = FUN_001967f8(world.x, world.y, world.z, 0);
@@ -2642,23 +2630,30 @@ extern "C" s32 FUN_002ea700(u8* self) {
         f32 levelZ = 0.0f;
         s32 hasLevel = FUN_0026f108(world.x, world.y, world.z, &levelZ);
         if (hasLevel == 0 || levelZ < ground) {
-            u8* slot = self + (*(u8*)(self + 0x851) - 1);
-            if (FUN_00225c20((s32)slot, 1, &world, 0, 0) != 0) {
-                u8* spawned = FUN_002b2908(6, 3, (const CVector*)&world, 0, 1);
-                *(u8**)(spawned + 0x930) = self;
-                *(u64*)(spawned + 0x48) = (*(u64*)(spawned + 0x48) & ~0x200ULL) | 0x200ULL;
+            u8* slotKey = reinterpret_cast<u8*>(self) + (self->m_nActiveSlots - 1);
+            if (FUN_00225c20(static_cast<s32>(reinterpret_cast<u32>(slotKey)), 1,
+                             &world, 0, 0) != 0) {
+                CVector spawnPos;
+                spawnPos.x = world.x;
+                spawnPos.y = world.y;
+                spawnPos.z = world.z;
+                CPed* spawned = reinterpret_cast<CPed*>(
+                    FUN_002b2908(6, 3, &spawnPos, 0, 1));
+                spawned->m_nUnk930 = static_cast<s32>(reinterpret_cast<u32>(self));
+                spawned->m_bFlag9 = 1;
                 if (self != NULL) {
-                    FUN_0036d480(self, spawned + 0x930);
+                    FUN_0036d480(self, &spawned->m_nUnk930);
                 }
-                *(u8**)(spawned + 0x934) = self + (*(u8*)(self + 0x851) - 1);
-                u8 newCount = *(u8*)(self + 0x851) - 1;
-                *(u8*)(self + 0x851) = newCount;
-                *(u8*)(self + 0x852 + newCount) = 0xFF;
+                spawned->m_nUnk934 = static_cast<s32>(reinterpret_cast<u32>(
+                    reinterpret_cast<u8*>(self) + (self->m_nActiveSlots - 1)));
+                u8 newCount = self->m_nActiveSlots - 1;
+                self->m_nActiveSlots = newCount;
+                self->m_aSlotTimers[newCount] = 0xFF;
 
                 if (D_0048F048 == NULL) {
                     FUN_0046fe00();
                 }
-                FUN_00225148(4.0f, D_0048F048, *(void**)(spawned + 0x50), 0, 0xA7);
+                FUN_00225148(4.0f, D_0048F048, spawned->m_pRwObject, 0, 0xA7);
 
                 if (guard.flags & 1ULL) {
                     if (guard.ptr != NULL) {
@@ -2683,7 +2678,8 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ea700);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (branch layout/scheduling diff only)
-extern "C" CVector* FUN_002eaaf8(CVector* out, void* unused, s32 corner) {
+CVector* GetEmpireAircraftSlotOffset(CVector* out, CEmpireAircraft* self, s32 corner) {
+    (void)self;
     switch (corner) {
         case 0:
             out->x = -1.2f;
@@ -2719,91 +2715,91 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eaaf8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002eabb8(CAutomobile* self, CEntity* culprit) {
-    if ((self->m_nFlags260 & 0x4000000000000000ULL) == 0) {
+void CEmpireAircraft::BlowUpCar(CEntity* culprit) {
+    if ((m_nFlags260 & 0x4000000000000000ULL) == 0) {
         return;
     }
 
-    if (self->m_nEntityStatus != 0 &&
-        self->AutoPilot.m_nCarMission != 0x1C &&
-        self->m_nModelIndex != (s16)0xFFFFFC34 &&
-        self->m_nModelIndex != (s16)0xFFFFFC35) {
-        self->AutoPilot.m_nCarMission = 0x1C;
-        self->m_fHealth = 0.0f;
+    if (m_nEntityStatus != 0 &&
+        AutoPilot.m_nCarMission != 0x1C &&
+        m_nModelIndex != static_cast<s16>(0xFFFFFC34) &&
+        m_nModelIndex != static_cast<s16>(0xFFFFFC35)) {
+        AutoPilot.m_nCarMission = 0x1C;
+        m_fHealth = 0.0f;
         return;
     }
 
-    if (culprit == (CEntity*)FUN_0024a430() ||
-        culprit == (CEntity*)FUN_0024a2d0()) {
-        CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[(u32)D_004CD128];
+    if (culprit == reinterpret_cast<CEntity*>(FUN_0024a430()) ||
+        culprit == reinterpret_cast<CEntity*>(FUN_0024a2d0())) {
+        CPlayerInfo* player =
+            reinterpret_cast<CPlayerInfo*>(D_004E4910) + static_cast<u32>(D_004CD128);
         player->m_nHavocLevel += 20;
         player->m_fMediaAttention += 10.0f;
         D_004CD150 += 4000 + (FUN_00408058() & 0xFFFF) % 6000;
     }
 
-    if (self->m_nEntityStatus == 0) {
-        self->m_bFlag9 = 0;
-        self->m_bUsesCollision = 0;
-        self->m_vecMoveSpeed.x = 0.0f;
-        self->m_vecMoveSpeed.y = 0.0f;
-        self->m_vecMoveSpeed.z = 0.0f;
-        self->m_vecFrictionMoveSpeed.x = 0.0f;
-        self->m_vecFrictionMoveSpeed.y = 0.0f;
-        self->m_vecFrictionMoveSpeed.z = 0.0f;
+    if (m_nEntityStatus == 0) {
+        m_bFlag9 = 0;
+        m_bUsesCollision = 0;
+        m_vecMoveSpeed.x = 0.0f;
+        m_vecMoveSpeed.y = 0.0f;
+        m_vecMoveSpeed.z = 0.0f;
+        m_vecFrictionMoveSpeed.x = 0.0f;
+        m_vecFrictionMoveSpeed.y = 0.0f;
+        m_vecFrictionMoveSpeed.z = 0.0f;
     }
 
-    self->m_nEntityStatus = STATUS_WRECKED;
-    self->m_bFlag21 = 1;
-    self->m_nTimeOfDeath = (u32)D_004CD104;
-    self->m_damageManager.FuckCarCompletely();
+    m_nEntityStatus = STATUS_WRECKED;
+    m_bFlag21 = 1;
+    m_nTimeOfDeath = static_cast<u32>(D_004CD104);
+    m_damageManager.FuckCarCompletely();
 
-    if ((u16)(self->m_nModelIndex + 0x3CC) >= 2) {
-        FUN_00137e28(self, 0xC, 5, 0);
-        FUN_00137e28(self, 0xD, 6, 0);
-        FUN_00137ff8(self, 0x12, 0, 0);
-        FUN_00137ff8(self, 0x13, 1, 0);
-        FUN_00137ff8(self, 10, 2, 0);
-        FUN_00137ff8(self, 8, 3, 0);
-        FUN_00137ff8(self, 0xB, 4, 0);
-        FUN_00137ff8(self, 9, 5, 0);
-        FUN_00138280(self, 5, 1);
+    if (static_cast<u16>(m_nModelIndex + 0x3CC) >= 2) {
+        FUN_00137e28(this, 0xC, 5, 0);
+        FUN_00137e28(this, 0xD, 6, 0);
+        FUN_00137ff8(this, 0x12, 0, 0);
+        FUN_00137ff8(this, 0x13, 1, 0);
+        FUN_00137ff8(this, 10, 2, 0);
+        FUN_00137ff8(this, 8, 3, 0);
+        FUN_00137ff8(this, 0xB, 4, 0);
+        FUN_00137ff8(this, 9, 5, 0);
+        FUN_00138280(this, 5, 1);
         RwObject* frame = NULL;
-        FUN_001b47a0(self->m_aCarNodes[5], (void*)func_001337C8, &frame);
+        FUN_001b47a0(m_aCarNodes[5], (void*)func_001337C8, &frame);
         if (frame != NULL) {
             frame->flags = 0;
         }
     }
 
-    self->m_fHealth = 0.0f;
-    self->m_nBombTimer = 0;
-    self->m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
-    FUN_00376a28(D_006F44D0, 0.4f, self->m_matrix.pos.x, self->m_matrix.pos.y,
-                 self->m_matrix.pos.z);
-    FUN_003e9568(self, culprit, self->m_matrix.pos);
-    self->m_nFlags268 &= ~0x200000ULL;
-    self->m_nFlags2C0 &= ~0x30000ULL;
-    self->m_nFlags260 &= ~0x500000000000ULL;
-    FUN_0014e228(self, 0);
+    m_fHealth = 0.0f;
+    m_nBombTimer = 0;
+    m_nAutomobileFlags &= 0xFFFFF8FFFFFFFFFFULL;
+    FUN_00376a28(D_006F44D0, 0.4f, m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
+    FUN_003e9568(this, culprit, m_matrix.pos);
+    m_nFlags268 &= ~0x200000ULL;
+    m_nFlags2C0 &= ~0x30000ULL;
+    m_nFlags260 &= ~0x500000000000ULL;
+    FUN_0014e228(this, 0);
 
-    u64 flags = self->m_nFlags260;
+    u64 flags = m_nFlags260;
     if (flags & 0x20000000000ULL) {
-        self->m_nFlags260 = flags & ~0x20000000000ULL;
+        m_nFlags260 = flags & ~0x20000000000ULL;
         D_0048A980--;
-        flags = self->m_nFlags260;
+        flags = m_nFlags260;
     }
     if (flags & 0x40000000000ULL) {
-        self->m_nFlags260 = flags & ~0x40000000000ULL;
+        m_nFlags260 = flags & ~0x40000000000ULL;
         D_0048A984--;
     }
 
-    FUN_003ea0e0(self, 0);
-    FUN_002bd7c8(0.8f, D_0051D7D0, self, culprit, 1, 1);
-    FUN_002aa058(self);
+    FUN_003ea0e0(this, 0);
+    FUN_002bd7c8(0.8f, D_0051D7D0, this, culprit, 1, 1);
+    FUN_002aa058(this);
 
-    if ((u16)(self->m_nModelIndex + 0x3CC) < 2) {
-        FUN_002e1140(self, culprit, 0xC, &self->m_matrix.pos, 0, 1, 1, 0);
+    if (static_cast<u16>(m_nModelIndex + 0x3CC) < 2) {
+        FUN_002e1140(this, culprit, 0xC, &m_matrix.pos, 0, 1, 1, 0);
     } else {
-        FUN_002e1140(self, culprit, 6, &self->m_matrix.pos, 0, 1, 1, 0);
+        FUN_002e1140(this, culprit, 6, &m_matrix.pos, 0, 1, 1, 0);
     }
 }
 #else
