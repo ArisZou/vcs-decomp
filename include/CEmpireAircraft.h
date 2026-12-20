@@ -38,6 +38,7 @@ struct CEmpireAircraft : public CAutomobile {
     u8 m_pad8B4[0x0C];          // 0x8B4..0x8BF
 
     CEmpireAircraft* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_002e62e8");
+    void ProcessControl() __asm__("FUN_002e64b8");
 };
 
 #endif /* CEMPIREAIRCRAFT_H */

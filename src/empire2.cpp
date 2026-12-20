@@ -17,6 +17,8 @@
 #include "RwTexture.h"
 #include "CStats.h"
 #include "CStreaming.h"
+#include "CPad.h"
+#include "General.h"
 
 extern "C" {
     extern u8 D_004B45A8[];
@@ -1308,46 +1310,43 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e64b8(u8* self) {
-    FUN_0013a0a0(self);
+void CEmpireAircraft::ProcessControl() {
+    CAutomobile::ProcessControl();
 
     bool usePad1 = false;
-    u8* driver = *(u8**)(self + 0x384);
+    CPed* driver = m_pDriver;
     if (driver != NULL) {
-        usePad1 = *(s32*)(driver + 0x550) == 1;
+        usePad1 = driver->m_nPedType == 1;
     }
 
-    u8* pad = FUN_002852a8(usePad1 ? 1 : 0);
-    if (FUN_00285e80(pad) != 0) {
-        *(u8*)(self + 0x8A5) = (*(u8*)(self + 0x8A5) == 0) ? 1 : 0;
+    CPad* pad = CPad::GetPad(usePad1 ? 1 : 0);
+    if (pad->HornJustDown()) {
+        m_bTrackTarget = (m_bTrackTarget == 0) ? 1 : 0;
     }
 
     bool bTracking = false;
     bool bCanDeliver = false;
-    u8* target = NULL;
-    bool runMain = true;
+    CPhysical* target = NULL;
 
-    if ((*(u64*)(self + 0x48) & 0x200000ULL) != 0) {
-        *(s32*)(self + 0x898) = 0;
-        runMain = false;
+    if ((m_nFlags & 0x200000ULL) != 0) {
+        m_fTrackCloseness = 0.0f;
     } else if (FUN_0040d490() != 0) {
-        *(s32*)(self + 0x898) = 0;
-        runMain = false;
+        m_fTrackCloseness = 0.0f;
     } else {
-        s32 state = *(s8*)(self + 0x215);
+        s32 state = AutoPilot.m_nCarMission;
         bool resolved = false;
 
         if (state == 0x1B) {
             bool inVehicle = false;
             if (FUN_0024a2d0() != NULL) {
-                if (*(s32*)(FUN_0024a2d0() + 0x354) == 4) {
+                if (reinterpret_cast<CVehicle*>(FUN_0024a2d0())->m_vehType == 4) {
                     inVehicle = true;
-                } else if (*(s32*)(FUN_0024a2d0() + 0x354) == 5) {
+                } else if (reinterpret_cast<CVehicle*>(FUN_0024a2d0())->m_vehType == 5) {
                     inVehicle = true;
                 }
             }
             if (!inVehicle) {
-                target = FUN_0024a350();
+                target = reinterpret_cast<CPhysical*>(FUN_0024a350());
                 bTracking = true;
                 bCanDeliver = true;
                 resolved = true;
@@ -1356,8 +1355,8 @@ extern "C" void FUN_002e64b8(u8* self) {
 
         if (!resolved) {
             if (state == 0x1D) {
-                target = *(u8**)(self + 0x1B8);
-                if (target != NULL && (*(u64*)(self + 0x820) & 0x200ULL) != 0) {
+                target = AutoPilot.m_pTargetCar;
+                if (target != NULL && (m_nFlags820 & 0x200u) != 0) {
                     bTracking = true;
                     bCanDeliver = false;
                     resolved = true;
@@ -1366,65 +1365,58 @@ extern "C" void FUN_002e64b8(u8* self) {
         }
 
         if (!resolved) {
-            if (((*(u64*)(self + 0x48) >> 4) & 0x1F) == 0 &&
-                *(s16*)(self + 0x56) == 0x105 &&
-                *(u8*)(self + 0x8A5) != 0) {
+            if (m_nEntityStatus == STATUS_PLAYER &&
+                m_nModelIndex == 0x105 &&
+                m_bTrackTarget != 0) {
                 bTracking = true;
                 bCanDeliver = false;
                 target = NULL;
             }
         }
 
-        if ((*(u64*)(self + 0xE8) & 0x10000000000ULL) != 0) {
+        if (m_bIsInWater) {
             bTracking = false;
             bCanDeliver = false;
         }
-        *(u8*)(self + 0x8A5) = bTracking ? 1 : 0;
+        m_bTrackTarget = bTracking ? 1 : 0;
 
         if (bTracking) {
             CVectorPad targetPos;
             CVectorPad targetVel;
             if (target != NULL) {
-                targetPos = *(CVectorPad*)(target + 0x30);
-                targetVel = *(CVectorPad*)(target + 0x140);
+                targetPos = target->m_matrix.pos;
+                targetVel = target->m_vecFrictionMoveSpeed;
             } else {
-                targetPos.x = *(f32*)(self + 0x30) + *(f32*)(self + 0x10) * 10.0f +
-                              *(f32*)(self + 0x20) * (-30.0f);
-                targetPos.y = *(f32*)(self + 0x34) + *(f32*)(self + 0x14) * 10.0f +
-                              *(f32*)(self + 0x24) * (-30.0f);
-                targetPos.z = *(f32*)(self + 0x38) + *(f32*)(self + 0x18) * 10.0f +
-                              *(f32*)(self + 0x28) * (-30.0f);
+                targetPos = m_matrix * CVectorPad(0.0f, 10.0f, -30.0f);
                 targetPos.pad = 0.0f;
-                targetVel = *(CVectorPad*)(self + 0x140);
+                targetVel = m_vecFrictionMoveSpeed;
             }
 
-            s32 delta = D_004CD104 - *(s32*)(self + 0x888);
+            s32 delta = D_004CD104 - m_nLastHistoryUpdate;
             while (delta > 1000) {
                 delta -= 1000;
-                f32* histX = (f32*)(self + 0x858);
-                f32* histY = (f32*)(self + 0x870);
                 for (s32 k = 5; k > 0; k--) {
-                    histX[k] = histX[k - 1];
-                    histY[k] = histY[k - 1];
+                    m_aTrackHistoryX[k] = m_aTrackHistoryX[k - 1];
+                    m_aTrackHistoryY[k] = m_aTrackHistoryY[k - 1];
                 }
-                *(s32*)(self + 0x888) += 1000;
-                *(f32*)(self + 0x858) =
+                m_nLastHistoryUpdate += 1000;
+                m_aTrackHistoryX[0] =
                     targetPos.x + targetVel.x * 50.0f + targetVel.x * 50.0f;
-                *(f32*)(self + 0x870) =
+                m_aTrackHistoryY[0] =
                     targetPos.y + targetVel.y * 50.0f + targetVel.y * 50.0f;
             }
 
             f32 frac = (f32)delta * 0.001f;
-            *(f32*)(self + 0x894) = targetPos.z;
-            f32 interpX = *(f32*)(self + 0x85C) * frac +
-                          *(f32*)(self + 0x860) * (1.0f - frac);
-            f32 interpY = *(f32*)(self + 0x874) * frac +
-                          *(f32*)(self + 0x878) * (1.0f - frac);
-            *(f32*)(self + 0x88C) = interpX;
-            *(f32*)(self + 0x890) = interpY;
+            m_fTrackPosZ = targetPos.z;
+            f32 interpX = m_aTrackHistoryX[1] * frac +
+                          m_aTrackHistoryX[2] * (1.0f - frac);
+            f32 interpY = m_aTrackHistoryY[1] * frac +
+                          m_aTrackHistoryY[2] * (1.0f - frac);
+            m_fTrackPosX = interpX;
+            m_fTrackPosY = interpY;
 
-            f32 dx = interpX - *(f32*)(self + 0x30);
-            f32 dy = interpY - *(f32*)(self + 0x34);
+            f32 dx = interpX - m_matrix.pos.x;
+            f32 dy = interpY - m_matrix.pos.y;
             f32 dist = CVectorSqrt(dx * dx + dy * dy);
             f32 closeness;
             if (dist > 60.0f) {
@@ -1434,23 +1426,23 @@ extern "C" void FUN_002e64b8(u8* self) {
             } else {
                 closeness = 1.0f - (dist - 40.0f) * 0.05f;
             }
-            *(f32*)(self + 0x898) = closeness;
+            m_fTrackCloseness = closeness;
 
             f32 tdx = targetPos.x - interpX;
             f32 tdy = targetPos.y - interpY;
             if (closeness < 0.9f || tdx * tdx + tdy * tdy > 49.0f) {
-                *(s32*)(self + 0x2A4) = D_004CD104;
-                *(s32*)(self + 0x89C) = D_004CD104;
-            } else if ((u32)*(s32*)(self + 0x8A0) < (u32)D_004CD104) {
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(self + 0x60), 0x71);
-                *(s32*)(self + 0x8A0) =
-                    D_004CD104 + (s32)(FUN_00408058() & 0xFFF) + 0x1194;
+                m_nUnk2A4 = D_004CD104;
+                m_nDeliveryTimer = D_004CD104;
+            } else if ((u32)m_nNextDropoffTime < (u32)D_004CD104) {
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x71);
+                m_nNextDropoffTime =
+                    D_004CD104 + (s32)(CGeneral::GetRandomNumber() & 0xFFF) + 0x1194;
             }
 
-            if (bCanDeliver && driver != NULL && *(f32*)(driver + 0x4E4) > 0.0f) {
+            if (bCanDeliver && driver != NULL && driver->m_fHealth > 0.0f) {
                 s32 threshold = 0;
-                u8* playerPed = FUN_0024a430();
-                switch (*(u32*)(playerPed + 0x920)) {
+                CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+                switch (playerPed->m_nWantedLevel) {
                     case 0:
                     case 1:
                     case 2:
@@ -1472,45 +1464,33 @@ extern "C" void FUN_002e64b8(u8* self) {
                 if (FUN_0040d420() != 0) {
                     threshold /= 2;
                 }
-                if (target != FUN_0024a430()) {
+                if (target != reinterpret_cast<CPed*>(FUN_0024a430())) {
                     threshold = 5000;
                 }
 
-                playerPed = FUN_0024a430();
-                if ((*(u64*)(playerPed + 0x918) & 0x1000000000000ULL) != 0) {
-                    *(s32*)(self + 0x2A4) = D_004CD104;
-                    *(s32*)(self + 0x89C) = D_004CD104;
+                playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+                if ((playerPed->m_nPedFlags3 & 0x1000000000000ULL) != 0) {
+                    m_nUnk2A4 = D_004CD104;
+                    m_nDeliveryTimer = D_004CD104;
                 } else {
-                    CVectorPad point;
-                    point.x = *(f32*)(self + 0x00) * 0.0f +
-                              *(f32*)(self + 0x10) * 3.5f +
-                              *(f32*)(self + 0x20) * (-1.0f) +
-                              *(f32*)(self + 0x30);
-                    point.y = *(f32*)(self + 0x04) * 0.0f +
-                              *(f32*)(self + 0x14) * 3.5f +
-                              *(f32*)(self + 0x24) * (-1.0f) +
-                              *(f32*)(self + 0x34);
-                    point.z = *(f32*)(self + 0x08) * 0.0f +
-                              *(f32*)(self + 0x18) * 3.5f +
-                              *(f32*)(self + 0x28) * (-1.0f) +
-                              *(f32*)(self + 0x38);
+                    CVectorPad point = m_matrix * CVectorPad(0.0f, 3.5f, -1.0f);
                     point.pad = 0.0f;
 
-                    s32 lastTime = *(s32*)(self + 0x89C);
+                    s32 lastTime = m_nDeliveryTimer;
                     if ((u32)(lastTime + threshold) < (u32)D_004CD104) {
                         if ((u32)(lastTime + threshold) >= (u32)D_004CD16C) {
-                            if (FUN_0018fc88(&point, &targetPos, 1, 0, 0, 0, 0, 0) == 0) {
-                                *(s32*)(self + 0x2A4) = D_004CD104;
-                                *(s32*)(self + 0x89C) = D_004CD104;
+                            if (CWorld::GetIsLineOfSightClear(&point, &targetPos, 1, 0, 0, 0, 0, 0) == 0) {
+                                m_nUnk2A4 = D_004CD104;
+                                m_nDeliveryTimer = D_004CD104;
                             }
-                            lastTime = *(s32*)(self + 0x89C);
+                            lastTime = m_nDeliveryTimer;
                         }
 
                         if ((u32)(lastTime + threshold) < (u32)D_004CD104 &&
-                            (u32)*(s32*)(self + 0x2A4) < (u32)D_004CD104) {
+                            m_nUnk2A4 < (u32)D_004CD104) {
                             CVectorPad spawnPos = targetPos;
-                            spawnPos.x += (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
-                            spawnPos.y += (f32)((s32)(FUN_00408058() & 0xFF) - 0x80) * 0.02f;
+                            spawnPos.x += (f32)((s32)(CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.02f;
+                            spawnPos.y += (f32)((s32)(CGeneral::GetRandomNumber() & 0xFF) - 0x80) * 0.02f;
 
                             f32 diffX = targetPos.x - point.x;
                             f32 diffY = targetPos.y - point.y;
@@ -1528,25 +1508,18 @@ extern "C" void FUN_002e64b8(u8* self) {
                                 dirZ *= inv;
                             }
 
-                            CVectorPad p1;
-                            p1.x = point.x + dirX * 3.0f;
-                            p1.y = point.y + dirY * 3.0f;
-                            p1.z = point.z + dirZ * 3.0f;
+                            CVectorPad p1 = point + CVectorPad(dirX, dirY, dirZ) * 3.0f;
                             p1.pad = 0.0f;
 
-                            CVectorPad p2;
-                            p2.x = spawnPos.x + dirX * 3.0f;
-                            p2.y = spawnPos.y + dirY * 3.0f;
-                            p2.z = spawnPos.z + dirZ * 3.0f;
+                            CVectorPad p2 = spawnPos + CVectorPad(dirX, dirY, dirZ) * 3.0f;
                             p2.pad = 0.0f;
 
                             FUN_002ce4a0(&p1, &p2, 0x14);
-                            FUN_002fa458(0.0f, 1.0f, D_00520D60,
-                                         *(s32*)(self + 0x60), 0x37);
+                            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x37);
                             if (FUN_004080b8() < D_00488198) {
-                                *(s32*)(self + 0x2A4) = D_004CD104 + 400;
+                                m_nUnk2A4 = D_004CD104 + 400;
                             } else {
-                                *(s32*)(self + 0x2A4) = D_004CD104 + 0x96;
+                                m_nUnk2A4 = D_004CD104 + 0x96;
                             }
                         }
                     }
@@ -1555,53 +1528,35 @@ extern "C" void FUN_002e64b8(u8* self) {
         }
     }
 
-    if (*(s8*)(self + 0x215) == 0x1B && *(u8*)(self + 0x851) != 0) {
-        FUN_002ea700(self);
+    if (AutoPilot.m_nCarMission == 0x1B && m_nActiveSlots != 0) {
+        FUN_002ea700(reinterpret_cast<u8*>(this));
     }
 
     for (s32 i = 0; i < 4; i++) {
-        u8* counter = (u8*)(self + 0x852 + i);
-        if (*counter == 0) {
+        u8& counter = m_aSlotTimers[i];
+        if (counter == 0) {
             continue;
         }
-        (*counter)--;
+        counter--;
 
         CVector corner;
-        FUN_002eaaf8(&corner, self, i);
-
-        CVectorPad world;
-        world.x = *(f32*)(self + 0x00) * corner.x +
-                  *(f32*)(self + 0x10) * corner.y +
-                  *(f32*)(self + 0x20) * corner.z +
-                  *(f32*)(self + 0x30);
-        world.y = *(f32*)(self + 0x04) * corner.x +
-                  *(f32*)(self + 0x14) * corner.y +
-                  *(f32*)(self + 0x24) * corner.z +
-                  *(f32*)(self + 0x34);
-        world.z = *(f32*)(self + 0x08) * corner.x +
-                  *(f32*)(self + 0x18) * corner.y +
-                  *(f32*)(self + 0x28) * corner.z +
-                  *(f32*)(self + 0x38);
+        FUN_002eaaf8(&corner, this, i);
+        CVectorPad world = m_matrix * corner;
         world.pad = 0.0f;
-        FUN_00225c20((s32)(self + i), 1, &world, 0, 0);
+        s32 key = (s32)(reinterpret_cast<u8*>(this) + i);
+        FUN_00225c20(key, 1, &world, 0, 0);
 
-        if (*counter == 0) {
+        if (counter == 0) {
             CVector scaledCorner;
-            FUN_002eaaf8(&scaledCorner, self, i);
+            FUN_002eaaf8(&scaledCorner, this, i);
             f32 cx = scaledCorner.x * 0.05f;
             f32 cy = scaledCorner.y * 0.05f;
             f32 cz = scaledCorner.z * 0.05f;
 
-            CVectorPad update;
-            update.x = *(f32*)(self + 0x00) * cx +
-                       *(f32*)(self + 0x10) * cy +
-                       *(f32*)(self + 0x20) * cz;
-            update.y = *(f32*)(self + 0x04) * cx +
-                       *(f32*)(self + 0x14) * cy +
-                       *(f32*)(self + 0x24) * cz;
+            CVectorPad update = Multiply3x3(m_matrix, CVectorPad(cx, cy, cz));
             update.z = 0.0f;
             update.pad = 0.0f;
-            FUN_00225e70((s32)(self + i), (u32*)&update);
+            FUN_00225e70(key, reinterpret_cast<u32*>(&update));
         }
     }
 }
