@@ -3,12 +3,14 @@
 #include "FrontendMenu.h"
 #include "FrontendXtra.h"
 #include "CAutomobile.h"
+#include "CBike.h"
 #include "CPed.h"
 #include "CRunningScript.h"
 #include "ScriptParam.h"
 #include "CarGen.h"
 #include "CModelInfo.h"
 #include "CStats.h"
+#include "CTimer.h"
 
 struct FrontendEffect {
     u16 m_nUnk00;            // 0x00
@@ -2205,15 +2207,23 @@ void func_003D00D0(void*, void*, u32* out) {
     out[1] = 0;
 }
 
+void FrontendEffect_CheckTarget(FrontendEffect* self, FrontendColLine* colLine,
+                                FrontendCheckState* state) __asm__("FUN_003d00d8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003d00d8(FrontendEffect* self, FrontendColLine* colLine, FrontendCheckState* state) {
-    void** vtbl = *(void***)((u8*)self + 8);
-    ((void (*)(FrontendEffect*))vtbl[0x14 / 4])(self);
+void FrontendEffect_CheckTarget(FrontendEffect* self, FrontendColLine* colLine,
+                                FrontendCheckState* state) {
+    typedef void (*RefreshEffectFn)(FrontendEffect*);
+    ((RefreshEffectFn)self->m_pVtable08[0x14 / 4])(self);
 
-    if ((((u8)colLine->m_pEnd->m_nFlags04) >> 6) == 1) {
-        void* hit = FUN_00396bc0(colLine->m_fRadius70, colLine);
-        if ((*(u64*)((u8*)hit + 0x40) & 0x100000000ULL) == 0) {
+    if ((colLine->m_pEnd->m_nFlags04 & 0xC0U) == 0x40U) {
+        struct AvoidanceRayResult {
+            u8 m_pad00[0x40];
+            u64 m_nFlags40;
+        };
+        AvoidanceRayResult* hit = reinterpret_cast<AvoidanceRayResult*>(
+            FUN_00396bc0(colLine->m_fRadius70, colLine));
+        if ((hit->m_nFlags40 & 0x100000000ULL) == 0) {
             state->m_nState = 1;
             colLine->m_pStart->m_nFlags04 &= ~2U;
             return;
@@ -2267,10 +2277,11 @@ bool FUN_003d0370(CVehicle* veh) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0370);
 #endif
 
+u64 CRunningScript_CreateCar(CRunningScript* script) __asm__("FUN_003d03b0");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u64 FUN_003d03b0(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_CreateCar(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 4, params);
     s32 model = params[0].i;
     CVehicle* veh;
@@ -2284,7 +2295,7 @@ u64 FUN_003d03b0(CRunningScript* script) {
         if (z == -100.0f || z <= -250.0f) {
             z = FUN_00196778(x, y);
         }
-        z += FUN_003c4b08(veh);
+        z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
 
         veh->m_matrix.pos.x = x;
         veh->m_matrix.pos.y = y;
@@ -2296,8 +2307,8 @@ u64 FUN_003d03b0(CRunningScript* script) {
         veh->m_nFlags260 |= 0x80000000000ULL;
         veh->AutoPilot.m_fMaxTrafficSpeed = 20.0f;
         veh->AutoPilot.m_nCruiseSpeed = 20;
-        veh->AutoPilot.m_nCarMission = 0;
-        veh->AutoPilot.m_nTempAction = 0;
+        veh->AutoPilot.m_nCarMission = MISSION_NONE;
+        veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
         if (script->m_bIsMissionScript) {
             veh->m_nFlags |= 0x80000000000ULL;
         }
@@ -2308,10 +2319,10 @@ u64 FUN_003d03b0(CRunningScript* script) {
     } else {
         if (CModelInfo::IsPlaneModel(model)) {
             veh = FUN_00335298(FUN_003e68e0(0x6C0), model, 2);
-            *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+            reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsBmxModel(model)) {
             veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 2);
-            *(u64*)((u8*)veh + 0x588) |= 0x200000000ULL;
+            reinterpret_cast<CBike*>(veh)->BikeFlags64() |= 0x200000000ULL;
         } else if (CModelInfo::IsHeliModel(model)) {
             veh = FUN_00401b58(FUN_003e68e0(0x860), model, 2);
         } else if (CModelInfo::IsTrainModel(model)) {
@@ -2328,7 +2339,7 @@ u64 FUN_003d03b0(CRunningScript* script) {
         if (z == -100.0f || z <= -250.0f) {
             z = FUN_00196778(x, y);
         }
-        z += FUN_003c4b08(veh);
+        z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
 
         veh->SetPosn(x, y, z);
         CVectorPad pos(x, y, z);
@@ -2338,18 +2349,17 @@ u64 FUN_003d03b0(CRunningScript* script) {
         veh->m_nFlags260 |= 0x80000000000ULL;
         FUN_0043b580(veh);
 
-        u8* ap = (u8*)&veh->AutoPilot;
-        ap[0x25] = 0;
         veh->AutoPilot.m_nCruiseSpeed = 9;
         veh->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
-        veh->AutoPilot.m_nCarMission = 0;
-        veh->AutoPilot.m_nTempAction = 0;
+        veh->AutoPilot.m_nCarMission = MISSION_NONE;
+        veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
         veh->AutoPilot.m_nDrivingStyle = 0;
-        ap[0x37] = 0;
-        ap[0x31] = 0;
-        ap[0x2B] = 0;
+        veh->AutoPilot.m_aPathNodeInfo[0].m_nLane = 0;
+        veh->AutoPilot.m_aPathNodeInfo[1].m_nLane = 0;
+        veh->AutoPilot.m_aPathNodeInfo[2].m_nLane = 0;
+        veh->AutoPilot.m_nextPathNode.m_nLane = 0;
         veh->m_nFlags260 &= ~0x100000000000ULL;
-        veh->m_nZoneLevel = (s8)FUN_00367880(D_00488C60, &pos);
+        veh->m_nZoneLevel = static_cast<s8>(FUN_00367880(D_00488C60, &pos));
         veh->m_nFlags260 |= 0x400000000000000ULL;
         if (script->m_bIsMissionScript) {
             veh->m_nFlags |= 0x80000000000ULL;
@@ -2369,20 +2379,20 @@ u64 FUN_003d03b0(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d03b0);
 #endif
 
+u64 CRunningScript_DeleteCar(CRunningScript* script) __asm__("FUN_003d0860");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d0860(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_DeleteCar(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     if (script->m_bIsMissionScript) {
         FUN_00253de0(D_0050C970, params[0].i, 1, script, 0);
     }
     if (veh != NULL) {
         FUN_0018fa50(veh, 1);
         FUN_00196940(veh);
-        void** vtable = *(void***)((u8*)veh + 0x5C);
-        ((void (*)(CVehicle*, s32))vtable[0x10 / 4])(veh, 3);
+        veh->DestroyEntity(3);
     }
     return 0;
 }
@@ -2390,23 +2400,24 @@ u64 FUN_003d0860(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0860);
 #endif
 
+u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) __asm__("FUN_003d0910");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u64 FUN_003d0910(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_CarGotoCoordinates(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 4, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     f32 x = params[1].f;
     f32 y = params[2].f;
     f32 z = params[3].f;
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    z += FUN_003c4b08(veh);
-    CVectorPad target = CVectorPad(x, y, z);
+    z += veh->GetDistanceFromCentreOfMassToBaseOfModel();
+    CVectorPad target(x, y, z);
 
     u8 mission = veh->AutoPilot.m_nCarMission;
-    if (mission >= 8 && mission <= 9) {
+    if (mission >= MISSION_GOTOCOORDS && mission <= MISSION_GOTOCOORDS_STRAIGHT) {
         const CVector& dest = veh->AutoPilot.m_vecDestinationCoors;
         f32 dx = dest.x - x;
         f32 dy = dest.y - y;
@@ -2417,44 +2428,48 @@ u64 FUN_003d0910(CRunningScript* script) {
     }
 
     s32 pathOk = FUN_0043b858(veh, &target, 0);
-    veh->AutoPilot.m_nCarMission = (pathOk == 0) ? 8 : 9;
+    veh->AutoPilot.m_nCarMission =
+        (pathOk == 0) ? MISSION_GOTOCOORDS : MISSION_GOTOCOORDS_STRAIGHT;
     veh->m_nFlags = (veh->m_nFlags & ~0x1F0ULL) | 0x30ULL;
     veh->m_bEngineOn = true;
     if (veh->AutoPilot.m_nCruiseSpeed < 2) {
         veh->AutoPilot.m_nCruiseSpeed = 1;
     }
-    veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    veh->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0910);
 #endif
 
+u64 CRunningScript_CarWanderRandomly(CRunningScript* script) __asm__("FUN_003d0af0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d0af0(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_CarWanderRandomly(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     FUN_0043b580(veh);
     veh->AutoPilot.m_nCarMission = MISSION_CRUISE;
     veh->m_bEngineOn = true;
-    if (veh->AutoPilot.m_nCruiseSpeed < 1)
+    if (veh->AutoPilot.m_nCruiseSpeed < 1) {
         veh->AutoPilot.m_nCruiseSpeed = 1;
-    veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+    }
+    veh->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d0af0);
 #endif
 
+u64 CRunningScript_CarSetIdle(CRunningScript* script) __asm__("FUN_003d0b80");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d0b80(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_CarSetIdle(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    veh->AutoPilot.m_nCarMission = 0;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    veh->AutoPilot.m_nCarMission = MISSION_NONE;
     return 0;
 }
 #else
