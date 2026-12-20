@@ -1032,7 +1032,14 @@ public:
     bool InflictDamage(CEntity* attacker, s32 weaponType, f32 damage, s32 piece,
                        s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     bool CheckIfInTheAir() __asm__("FUN_00202ad0");
+    void SetNewAttraction(CPedAttractor* pAttractor, const CVectorPad& pos, s32 qid,
+                          f32 heading, f32 time) __asm__("FUN_00213658");
+    void* AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
+                            s32 weapon, f32 rot) __asm__("FUN_00213738");
+    void DettachPedFromEntity() __asm__("FUN_00213d98");
     void PositionAttachedPed() __asm__("FUN_00213fb8");
+    void Undress(const char* name) __asm__("FUN_00214900");
+    void AdjustPedPositionInCar(CVectorPad& pos) __asm__("FUN_00214ad0");
     static s32 IsExitPosClear(CPhysical* phys, CVehicle* veh, const CVectorPad* vehPos, const CVectorPad* testPos);
     bool PositionPedOutOfCollision();
     bool PositionPedOutOfCollisionFallback();

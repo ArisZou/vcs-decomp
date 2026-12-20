@@ -12,6 +12,7 @@
 #include "CEventList.h"
 #include "CWorld.h"
 #include "CAnimManager.h"
+#include "CCamera.h"
 #include <math.h>
 
 struct AvoidancePoint {
@@ -228,7 +229,7 @@ extern "C" {
     void FUN_003bb4e0(void* ped, s32 a);
     void FUN_003bb670(void* ped, s32 obj, ...);
     void FUN_003bc148(void* ped, s32 a, void* pos);
-    void FUN_003bc6c8(void* ped, s32 a);
+    void FUN_003bc6c8(void* ped, s32 objective, const CVectorPad* pos, f32 heading);
     void FUN_003bc778(void* ped);
     void FUN_003bc8f8(void* ped);
     void FUN_003bc9a8(void* ped);
@@ -338,15 +339,9 @@ extern "C" {
     void FUN_00212fd0(u8* ped, u8* veh);
     void FUN_00213308(u8* ped, u8* veh, s32 seat);
     bool FUN_00213648(u8* ped);
-    void FUN_00213658(s32 a, f32 time, u8* ped, u8** assocPtr, s32 b, s32 c);
-    void* FUN_00213738(s32 a, u8* ped, u8* ent, f32* offset, s16 type, s32 weapon);
-    void FUN_00213d98(u8* ped);
-    void FUN_00213fb8(u8* ped);
-    void FUN_00214900(u8* ped, const char* name);
     void FUN_00214a08(u8* ped);
     void FUN_00214a90(u8* ped, u16 a, s32 time);
     u16 FUN_00214ac0(u8* ped);
-    void FUN_00214ad0(u8* ped, f32* pos);
     void FUN_00214bc0(u8* ped, u8* veh);
     void FUN_00215150(u8* ped);
     void FUN_00215160(void);
@@ -380,7 +375,12 @@ extern const char D_004ABC90[];
 extern const char D_004ABCA0[];
 extern const char D_004ABD28[];
 extern const char D_004ABEA8[];
-extern s32 D_004ABEB0[];
+struct CPedSeatOffset {
+    s32 m_nModelIndex;
+    f32 m_fY;
+    f32 m_fZ;
+};
+extern CPedSeatOffset D_004ABEB0[];
 extern u32 D_004CD104;
 extern s32 D_004CD10C;
 extern u32 D_004CD124;
@@ -400,7 +400,6 @@ extern u8 D_00520D60[];
 extern u8 D_006F3CB6[];
 extern u8 D_006F4520;
 extern u8 D_006F4540[];
-extern u8 D_006F44D0[];
 extern f32 D_006F4500[];
 extern s32 D_006F4D14;
 
@@ -418,6 +417,11 @@ static inline f32 fast_sqrtf(f32 x) {
     return r;
 }
 #define sqrtf fast_sqrtf
+
+static inline void DeleteEntityRwObject(CEntity* entity) {
+    typedef void (*DeleteRwObjectFn)(CEntity*);
+    ((DeleteRwObjectFn)((void**)entity->m_vtable)[0x28 / 4])(entity);
+}
 
 struct CMatrixAttached : public CMatrix {
     CMatrix* m_pMatrix;
@@ -1970,8 +1974,8 @@ void CPed::SetDead() {
     CVectorPad zero(0.0f, 0.0f, 0.0f);
     if (GetAnimAssociation(m_pRwObject, 0x98) == NULL) {
         if (this == reinterpret_cast<CPed*>(FUN_0024a430()) && IsInVehicle() != 0 && m_pMyVehicle->m_vehType == 4) {
-            FUN_0037c3a8(D_006F44D0, D_006F4500, &zero);
-            FUN_0037dea8(D_006F44D0, &m_pMyVehicle->m_matrix.pos, 1, 1);
+            FUN_0037c3a8(&TheCamera, D_006F4500, &zero);
+            FUN_0037dea8(&TheCamera, &m_pMyVehicle->m_matrix.pos, 1, 1);
         }
         m_nFlags &= ~0x200ULL;
     }
@@ -2337,7 +2341,7 @@ void CPed::SeekCar() {
             }
             SetMoveState(PEDMOVE_STILL);
             if (IsPlayer() != 0) {
-                FUN_00376b98(D_006F44D0);
+                FUN_00376b98(&TheCamera);
             }
             FUN_0043b4e0(veh);
             return;
@@ -2668,7 +2672,7 @@ void CPed::SetPedPositionInCar() {
 
     if (veh->m_pDriver == this) {
         seatPos = vehModel->GetFrontSeatPosn();
-        FUN_00214ad0(reinterpret_cast<u8*>(this), &seatPos.x);
+        AdjustPedPositionInCar(seatPos);
         if (veh->m_vehType != 1 && veh->m_vehType != 6 && veh->m_vehType != 2) {
             seatPos.x = -seatPos.x;
         }
@@ -4547,137 +4551,136 @@ bool FUN_00213648(u8* ped) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00213658(s32 a, f32 time, u8* ped, u8** assocPtr, s32 b, s32 c) {
-    if (*(u8***)(ped + 0x53c) == NULL) {
-        *(u8***)(ped + 0x53c) = assocPtr;
+void CPed::SetNewAttraction(CPedAttractor* pAttractor, const CVectorPad& pos, s32 qid,
+                            f32 heading, f32 time) {
+    if (m_attractor == NULL) {
+        m_attractor = pAttractor;
     }
-    if (assocPtr == *(u8***)(ped + 0x53c)) {
-        s32 chat;
-        switch (*(u8*)(*assocPtr + 0x30)) {
-            case 0: chat = 0x28; break;
-            case 1: chat = 0x27; break;
-            case 2: chat = 0x2b; break;
-            case 3: chat = 0x2c; break;
-            case 4: chat = 0x2d; break;
-            case 5: chat = 0x35; break;
-            default: return;
-        }
-        FUN_003bc6c8(ped, chat);
-        FUN_003bb3d8(ped, FUN_0030c984(time));
-        *(s32*)(ped + 0x540) = c;
+    if (m_attractor != pAttractor) {
+        return;
     }
+    s32 objective;
+    switch (pAttractor->m_pEffect->pedattr.type) {
+        case 0: objective = 0x28; break;
+        case 1: objective = 0x27; break;
+        case 2: objective = 0x2b; break;
+        case 3: objective = 0x2c; break;
+        case 4: objective = 0x2d; break;
+        case 5: objective = 0x35; break;
+        default: return;
+    }
+    FUN_003bc6c8(this, objective, &pos, heading);
+    SetObjectiveTimer(FUN_0030c984(time));
+    m_positionInQueue = qid;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213658);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00213738(s32 a, u8* ped, u8* ent, f32* offset, s16 type, s32 weapon) {
-    Vec4Pad bonePos, tmp;
-    if (ent == NULL || FUN_00219d50(ped) != 0) {
+void* CPed::AttachPedToEntity(CEntity* ent, const CVectorPad& offset, s16 type,
+                              s32 weapon, f32 rot) {
+    CVectorPad bonePos;
+    CVectorPad targetPos;
+    if (ent == NULL || IsInVehicle()) {
         return NULL;
     }
-    *(u8**)(ped + 0x858) = ent;
-    FUN_0036d480(ent, ped + 0x858);
-    *(Vec4Pad*)(ped + 0x750) = *(Vec4Pad*)offset;
-    *(s16*)(ped + 0x780) = type;
-    *(s32*)(ped + 0x760) = a;
-    if (FUN_0020c310(ped) == 0) {
-        if ((*(u64*)(ent + 0x48) & 0xeULL) == 4) {
-            *(u8**)(ped + 0x854) = ent;
+    m_attachedTo = ent;
+    m_attachedTo->RegisterReference(&m_attachedTo);
+    m_vecAttachOffset = offset;
+    m_attachType = type;
+    m_attachRotStep = rot;
+    if (!IsPlayer()) {
+        if (ent->IsVehicle()) {
+            m_pCollidingEntity = ent;
         }
     } else {
-        *(u64*)(ped + 0x48) &= ~0x200ULL;
+        m_bFlag9 = false;
     }
-    if (FUN_0020c310(ped) != 0) {
-        *(u32*)(ped + 0x8a4) = 0;
-        *(u32*)(ped + 0x280) = 0;
+    if (IsPlayer()) {
+        m_objective = 0;
+        m_prevObjective = 0;
     }
-    FUN_00392e68(ped);
-    FUN_00219340(ped, 1);
-    FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), *(s32*)(ped + 0x308), 6);
-    if (*(s32*)(ped + 0x68c) == 0x30) {
-        u8* slot = ped + *(s8*)(ped + 0x789) * 0x1c + 0x574;
-        *(u32*)(ped + 0x68c) = *(u32*)(slot + 4);
-        *(u32*)(ped + 0x764) = *(u32*)(slot + 0x10);
+    SetStoredState();
+    SetPedState(PED_IDLE);
+    BlendAnimation(1000.0f, m_pRwObject, m_animGroup, 6);
+    if (m_nStoredWeapon == 0x30) {
+        CWeapon* activeWeapon = &m_Weapons[m_nActiveWeaponSlot];
+        m_nStoredWeapon = activeWeapon->m_eWeaponType;
+        m_nField764 = activeWeapon->m_nAmmoTotal;
     }
-    s32 wSlot = FUN_00200148(ped, weapon);
-    *(u32*)(ped + 0x768) = *(u32*)(wSlot * 0x1c + ped + 0x578);
-    wSlot = FUN_00200148(ped, weapon);
-    *(s16*)(ped + 0x782) = (s16)*(u32*)(wSlot * 0x1c + ped + 0x584);
-    if (FUN_0020c310(ped) == 0) {
-        FUN_001ffe90(ped, weapon, 30000, 1);
+    s32 weaponSlot = FUN_00200148(this, weapon);
+    m_nField768 = m_Weapons[weaponSlot].m_eWeaponType;
+    weaponSlot = FUN_00200148(this, weapon);
+    m_nField782 = static_cast<u16>(m_Weapons[weaponSlot].m_nAmmoTotal);
+    if (!IsPlayer()) {
+        GiveWeapon(weapon, 30000, 1);
     } else {
-        FUN_001ffe90(ped, weapon, 30000, 1);
-        *(s8*)(ped + 0xcc8) = (s8)weapon;
-        FUN_002376e0(ped, weapon);
-        if ((*(u64*)(ped + 0xcc8) & 0x20000000000000ULL) == 0) {
-            FUN_0037c488(D_006F44D0, 0x2d, 0, 0);
-            FUN_00219340(ped, 0xc);
+        GiveWeapon(weapon, 30000, 1);
+        m_nChosenWeapon = static_cast<s8>(weapon);
+        static_cast<CPlayerPed*>(this)->MakeChangesForNewWeapon(weapon);
+        if (!m_bForceFreeAim) {
+            FUN_0037c488(&TheCamera, CCam::MODE_HELICANNON_1STPERSON, 0, 0);
+            SetPedState(0xc);
         }
     }
-    FUN_00200238(ped, weapon);
-    FUN_00213fb8(ped);
-    FUN_001d0198(ped, 0, 0);
-    if (FUN_0020c310(ped) == 0) {
+    FUN_00200238(this, weapon);
+    PositionAttachedPed();
+    FUN_001d0198(this, 0, 0);
+    if (!IsPlayer()) {
         return ent;
     }
-    u8* plyr = (u8*)FUN_0024a430();
-    if ((*(u64*)(plyr + 0xcc8) & 0x20000000000000ULL) == 0 || *(s32*)(ped + 0x858) == 0) {
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    if (!player->m_bForceFreeAim || m_attachedTo == NULL) {
         return ent;
     }
-    u8* winfo = (u8*)FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578));
-    FUN_001d8e20(ped, &bonePos, 6);
-    u16 t = *(u16*)(ped + 0x780);
-    f32 range = *(f32*)(winfo + 8);
-    f32* eMat = *(f32**)(ped + 0x858);
-    if (t == 0) {
-        bonePos.x += range * eMat[4];
-        bonePos.y += range * eMat[5];
-        bonePos.z += range * eMat[6];
-    } else if (t == 1) {
-        bonePos.x += range * (-eMat[0]);
-        bonePos.y += range * (-eMat[1]);
-        bonePos.z += range * (-eMat[2]);
-    } else if (t == 2) {
-        bonePos.x += range * (-eMat[4]);
-        bonePos.y += range * (-eMat[5]);
-        bonePos.z += range * (-eMat[6]);
-    } else if (t == 3) {
-        bonePos.x += range * eMat[0];
-        bonePos.y += range * eMat[1];
-        bonePos.z += range * eMat[2];
+    CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+        FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+    FUN_001d8e20(this, &bonePos, 6);
+    f32 range = weaponInfo->m_fRange;
+    if (m_attachType == 0) {
+        bonePos += range * m_attachedTo->m_matrix.up;
+    } else if (m_attachType == 1) {
+        bonePos = bonePos - range * m_attachedTo->m_matrix.right;
+    } else if (m_attachType == 2) {
+        bonePos = bonePos - range * m_attachedTo->m_matrix.up;
+    } else if (m_attachType == 3) {
+        bonePos += range * m_attachedTo->m_matrix.right;
     }
-    FUN_00472688(bonePos.x, bonePos.y, bonePos.z, FUN_0023ac08(FUN_0024a430()));
-    u8* tgtEnt = (u8*)FUN_0023ac08(FUN_0024a430());
-    FUN_002962d8(&tmp, D_006F4540 + (u32)D_006F4520 * 0x270, ped);
-    f32 dx = *(f32*)(tgtEnt + 0x30) - tmp.x;
-    f32 dy = *(f32*)(tgtEnt + 0x34) - tmp.y;
-    f32 dz = *(f32*)(tgtEnt + 0x38) - tmp.z;
+    CEntity* aimDummy = reinterpret_cast<CEntity*>(FUN_0023ac08(FUN_0024a430()));
+    aimDummy->SetPosn(bonePos.x, bonePos.y, bonePos.z);
+    aimDummy = reinterpret_cast<CEntity*>(FUN_0023ac08(FUN_0024a430()));
+    FUN_002962d8(&targetPos, &TheCamera.Cams[TheCamera.ActiveCam], this);
+    f32 dx = aimDummy->m_matrix.pos.x - targetPos.x;
+    f32 dy = aimDummy->m_matrix.pos.y - targetPos.y;
+    f32 dz = aimDummy->m_matrix.pos.z - targetPos.z;
     f32 a1 = FUN_003690b0(dx, dy, 0.0f, 0.0f);
-    f32 a2 = FUN_003690b0(*(f32*)(ped + 0x10), *(f32*)(ped + 0x14), 0.0f, 0.0f);
+    f32 a2 = FUN_003690b0(m_matrix.up.x, m_matrix.up.y, 0.0f, 0.0f);
     f32 diff = FUN_003690e0(a1 - a2);
     if (diff <= -110.0f || 110.0f <= diff) {
-        f32 lSq = dx * dx + dy * dy + dz * dz;
-        if (lSq <= 0.0f) {
+        f32 lengthSq = dx * dx + dy * dy + dz * dz;
+        if (lengthSq <= 0.0f) {
             dx = 1.0f;
         } else {
-            f32 inv = 1.0f / sqrtf(lSq);
+            f32 inv = 1.0f / sqrtf(lengthSq);
             dx *= inv;
             dy *= inv;
+            dz *= inv;
         }
-        f32 rot = FUN_0044a648(-dx, dy);
-        *(f32*)(ped + 0x8e4) = rot;
-        *(f32*)(ped + 0x8e0) = rot;
+        f32 newRot = FUN_0044a648(-dx, dy);
+        m_fRotationDest = newRot;
+        m_fRotationCur = newRot;
     }
-    plyr = (u8*)FUN_0024a430();
-    u8* att = *(u8**)(plyr + 0x858);
-    if (att == NULL) {
-        tmp.x = 0.0f; tmp.y = 0.0f; tmp.z = 0.0f;
+    player = static_cast<CPed*>(FUN_0024a430());
+    CEntity* playerAttachedTo = player->m_attachedTo;
+    if (playerAttachedTo == NULL) {
+        targetPos.x = 0.0f;
+        targetPos.y = 0.0f;
+        targetPos.z = 0.0f;
     } else {
-        tmp = *(Vec4Pad*)(att + 0x30);
+        targetPos = playerAttachedTo->m_matrix.pos;
     }
-    *(Vec4Pad*)(plyr + 0xd00) = tmp;
+    player->m_vecAimCarPos = targetPos;
     return ent;
 }
 #else
@@ -4685,41 +4688,47 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213738);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00213d98(u8* ped) {
-    u8* att = *(u8**)(ped + 0x858);
-    *(u32*)(ped + 0x858) = 0;
-    if (*(s32*)(ped + 0x8c4) == 0x39) {
-        *(u8**)(ped + 0x854) = att;
-        FUN_00347d20(*(f32*)(att + 0x10) * -4.0f, *(f32*)(att + 0x14) * -4.0f, *(f32*)(att + 0x18) * -4.0f + 4.0f, ped);
-        *(u64*)(ped + 0x1c8) &= ~1ULL;
-    } else if (*(s32*)(ped + 0x8c4) != 0x3a) {
-        if (*(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578) != 0) {
-            u8* winfo = (u8*)FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578));
-            FUN_001ffc90(ped, *(s32*)(winfo + 0x60));
+void CPed::DettachPedFromEntity() {
+    CEntity* attachedEntity = m_attachedTo;
+    m_attachedTo = NULL;
+    if (m_nPedState == PED_DIE) {
+        m_pCollidingEntity = attachedEntity;
+        ApplyMoveForce(attachedEntity->m_matrix.up.x * -4.0f,
+                       attachedEntity->m_matrix.up.y * -4.0f,
+                       attachedEntity->m_matrix.up.z * -4.0f + 4.0f);
+        bIsStanding = false;
+    } else if (m_nPedState != PED_DEAD) {
+        CWeapon* weapon = GetWeapon();
+        if (weapon->m_eWeaponType != 0) {
+            CWeaponInfo* weaponInfo = reinterpret_cast<CWeaponInfo*>(
+                FUN_00407120(weapon->m_eWeaponType));
+            FUN_001ffc90(this, weaponInfo->m_nModelId);
         }
-        if (FUN_0020c310(ped) == 0) {
-            *(u32*)(ped + 0x854) = 0;
+        if (!IsPlayer()) {
+            m_pCollidingEntity = NULL;
         } else {
-            FUN_00392f10(ped);
-            FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), *(s32*)(ped + 0x308), 6);
-            *(u64*)(ped + 0x48) |= 0x200ULL;
+            RestorePreviousState();
+            BlendAnimation(1000.0f, m_pRwObject, m_animGroup, 6);
+            m_bFlag9 = true;
         }
-        if (*(s32*)(ped + 0x68c) != 0x30) {
-            if (*(s32*)(ped + 0x768) == 0x30) {
-                *(u32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x580) = 0;
-                *(u32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x584) = 0;
+        if (m_nStoredWeapon != 0x30) {
+            CWeapon* activeWeapon = &m_Weapons[m_nActiveWeaponSlot];
+            if (m_nField768 == 0x30) {
+                activeWeapon->m_nAmmoInClip = 0;
+                activeWeapon->m_nAmmoTotal = 0;
             } else {
-                *(u32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578) = *(u32*)(ped + 0x768);
-                *(u32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x584) = *(u16*)(ped + 0x782);
-                *(s32*)(ped + 0x768) = 0x30;
-                *(u16*)(ped + 0x782) = 0;
+                activeWeapon->m_eWeaponType = m_nField768;
+                activeWeapon->m_nAmmoTotal = static_cast<u32>(m_nField782);
+                m_nField768 = 0x30;
+                m_nField782 = 0;
             }
-            FUN_00200238(ped, *(s32*)(ped + 0x68c));
-            *(u32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x584) = *(u32*)(ped + 0x764);
-            *(s32*)(ped + 0x68c) = 0x30;
+            FUN_00200238(this, m_nStoredWeapon);
+            activeWeapon = &m_Weapons[m_nActiveWeaponSlot];
+            activeWeapon->m_nAmmoTotal = m_nField764;
+            m_nStoredWeapon = 0x30;
         }
-        if (FUN_0020c310(ped) == 0) {
-            FUN_00212290(ped);
+        if (!IsPlayer()) {
+            SetJump();
         }
     }
 }
@@ -4728,87 +4737,75 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213d98);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00213fb8(u8* ped) {
-    f32* eMat = *(f32**)(ped + 0x858);
-    if (eMat == NULL) {
+void CPed::PositionAttachedPed() {
+    if (m_attachedTo == NULL) {
         return;
     }
-    f32 r0 = eMat[0], r1 = eMat[1], r2 = eMat[2];
-    f32 u0 = eMat[4], u1 = eMat[5], u2 = eMat[6];
-    f32 a0 = eMat[8], a1 = eMat[9], a2 = eMat[10];
-    f32 ox = *(f32*)(ped + 0x750), oy = *(f32*)(ped + 0x754), oz = *(f32*)(ped + 0x758);
-    f32 px = eMat[12], py = eMat[13], pz = eMat[14];
-
-    f32 c = 1.0f, s = 0.0f;
-    if ((*(u64*)(ped + 0x1d8) & 0x100000000ULL) == 0) {
-        f32 eRot = (-eMat[4] != 0.0f || eMat[5] != 0.0f) ? FUN_0044a648(-eMat[4], eMat[5]) : 0.0f;
+    CMatrixAttached targetMat(m_attachedTo->m_matrix);
+    targetMat.GetPosition() += Multiply3x3(m_attachedTo->m_matrix, m_vecAttachOffset);
+    CMatrixAttached rotMatrix;
+    if ((m_nPedFlags2 & 0x100000000ULL) == 0) {
+        f32 objAngle = m_attachedTo->GetForward().Heading();
         bool doTurn = false;
-        if (FUN_0020c310(ped) == 0) {
+        if (!IsPlayer()) {
             doTurn = true;
         } else {
-            u8* info = (*(u8* (*)(u8*))(*(u32*)(*(s32*)(ped + 0x5c) + 0x70)))(ped);
-            if ((*(u32*)(info + 8) >> 9) & 1) {
+            CPedHostInfo* info = GetPedHostInfo();
+            if ((info->m_nFlags >> 9) & 1) {
                 doTurn = true;
             }
         }
         f32 pRot;
         if (doTurn) {
-            u16 t = *(u16*)(ped + 0x780);
-            f32 tgt = eRot;
-            if (t == 1) tgt += 1.5707964f;
-            else if (t == 2) tgt += 3.1415927f;
-            else if (t == 3) tgt -= 1.5707964f;
-            tgt = FUN_00369178(tgt);
-            f32 cur = FUN_00369178(*(f32*)(ped + 0x8e0));
-            *(f32*)(ped + 0x8e0) = cur;
-            f32 diff = cur - tgt;
-            if (3.1415927f < diff) diff -= 6.2831855f;
-            else if (diff < -3.1415927f) diff += 6.2831855f;
-            f32 lim = *(f32*)(ped + 0x760);
-            if (lim < diff) *(f32*)(ped + 0x8e0) = tgt + lim;
-            else if (diff < -lim) *(f32*)(ped + 0x8e0) = tgt - lim;
-            pRot = FUN_00369178(*(f32*)(ped + 0x8e0));
-            *(f32*)(ped + 0x8e0) = pRot;
+            f32 targetAngle = objAngle;
+            if (m_attachType == 1) {
+                targetAngle += HALF_PI;
+            } else if (m_attachType == 2) {
+                targetAngle += PI;
+            } else if (m_attachType == 3) {
+                targetAngle -= HALF_PI;
+            }
+            targetAngle = CGeneral::LimitRadianAngle(targetAngle);
+            f32 curRot = CGeneral::LimitRadianAngle(m_fRotationCur);
+            m_fRotationCur = curRot;
+            f32 neededTurn = curRot - targetAngle;
+            if (neededTurn > PI) {
+                neededTurn -= TWO_PI;
+            } else if (neededTurn < -PI) {
+                neededTurn += TWO_PI;
+            }
+            if (neededTurn > m_attachRotStep) {
+                m_fRotationCur = CGeneral::LimitRadianAngle(targetAngle + m_attachRotStep);
+            } else if (-m_attachRotStep > neededTurn) {
+                m_fRotationCur = CGeneral::LimitRadianAngle(targetAngle - m_attachRotStep);
+            } else {
+                m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
+            }
+            pRot = m_fRotationCur;
         } else {
-            pRot = *(f32*)(ped + 0x8e0);
+            pRot = m_fRotationCur;
         }
-        c = FUN_0044a0e0(pRot - eRot);
-        s = FUN_0044a2d0(pRot - eRot);
+        rotMatrix.SetRotateZ(pRot - objAngle);
     } else {
-        u16 t = *(u16*)(ped + 0x780);
-        f32 a = 0.0f;
-        if (t == 1) a = 1.5707964f;
-        else if (t == 2) a = 3.1415927f;
-        else if (t == 3) a = -1.5707964f;
-        c = FUN_0044a0e0(a);
-        s = FUN_0044a2d0(a);
+        rotMatrix.SetRotateZ(m_fRotationCur);
+        if (m_attachType == 0) {
+            rotMatrix.SetRotateZ(0.0f);
+        } else if (m_attachType == 1) {
+            rotMatrix.SetRotateZ(HALF_PI);
+        } else if (m_attachType == 2) {
+            rotMatrix.SetRotateZ(PI);
+        } else if (m_attachType == 3) {
+            rotMatrix.SetRotateZ(-HALF_PI);
+        }
     }
-    f32* pm = (f32*)ped;
-    pm[0] = r0 * c + u0 * s;
-    pm[1] = r1 * c + u1 * s;
-    pm[2] = r2 * c + u2 * s;
-    pm[4] = r0 * (-s) + u0 * c;
-    pm[5] = r1 * (-s) + u1 * c;
-    pm[6] = r2 * (-s) + u2 * c;
-    pm[8] = a0;
-    pm[9] = a1;
-    pm[10] = a2;
-    pm[12] = r0 * ox + u0 * oy + a0 * oz + px;
-    pm[13] = r1 * ox + u1 * oy + a1 * oz + py;
-    pm[14] = r2 * ox + u2 * oy + a2 * oz + pz;
-
-    u8* rwMat = *(u8**)(ped + 0x40);
-    if (rwMat != NULL) {
-        *(f32*)(rwMat + 0x00) = pm[0]; *(f32*)(rwMat + 0x04) = pm[1]; *(f32*)(rwMat + 0x08) = pm[2];
-        *(f32*)(rwMat + 0x10) = pm[4]; *(f32*)(rwMat + 0x14) = pm[5]; *(f32*)(rwMat + 0x18) = pm[6];
-        *(f32*)(rwMat + 0x20) = pm[8]; *(f32*)(rwMat + 0x24) = pm[9]; *(f32*)(rwMat + 0x28) = pm[10];
-        *(f32*)(rwMat + 0x30) = pm[12]; *(f32*)(rwMat + 0x34) = pm[13]; *(f32*)(rwMat + 0x38) = pm[14];
-    }
-    u64 typeBits = *(u64*)(*(s32*)(ped + 0x858) + 0x48) & 0xeULL;
-    if (typeBits == 4 || typeBits == 8) {
-        FUN_003562c0(ped, (u8*)(*(s32*)(ped + 0x858) + 0x140));
-        u8* att = *(u8**)(ped + 0x858);
-        *(Vec4Pad*)(ped + 0x70) = *(Vec4Pad*)(att + 0x70);
+    CMatrixAttached result = targetMat.Multiply(rotMatrix);
+    targetMat = result;
+    m_matrix = targetMat;
+    UpdateRW();
+    if (m_attachedTo->IsVehicle() || m_attachedTo->IsObject()) {
+        CPhysical* attachedPhys = static_cast<CPhysical*>(m_attachedTo);
+        SetFrictionMoveSpeed(attachedPhys->m_vecFrictionMoveSpeed);
+        m_vecMoveSpeed = attachedPhys->m_vecMoveSpeed;
     }
 }
 #else
@@ -4816,29 +4813,29 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213fb8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00214900(u8* ped, const char* name) {
-    s32 modelIdx = *(s16*)(ped + 0x56);
-    void* assoc = FUN_002159a8(ped, *(void**)(ped + 0x50), 0xa0);
+void CPed::Undress(const char* name) {
+    s32 modelIdx = m_nModelIndex;
+    CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xa0);
     if (assoc != NULL) {
-        FUN_0020b088(assoc, ped);
+        FUN_0020b088(assoc, reinterpret_cast<u8*>(this));
     }
-    (*(void (*)(u8*))(*(u32*)(*(s32*)(ped + 0x5c) + 0x28)))(ped);
-    if (FUN_0020c310(ped) != 0) {
+    DeleteEntityRwObject(this);
+    if (IsPlayer()) {
         modelIdx = 0;
     }
-    FUN_001a7c50(name, &modelIdx);
-    if (FUN_0020c310(ped) != 0) {
-        FUN_003cbf08(*(s16*)(ped + 0x56));
-        FUN_003cbf88(*(s16*)(ped + 0x56));
+    CModelInfo::GetModelInfo(name, &modelIdx);
+    if (IsPlayer()) {
+        FUN_003cbf08(m_nModelIndex);
+        FUN_003cbf88(m_nModelIndex);
     }
-    *(s16*)(ped + 0x56) = (s16)modelIdx;
+    m_nModelIndex = static_cast<s16>(modelIdx);
     FUN_003cb900(modelIdx, 6, D_004ABEA8);
     s32 i = 0;
     while (*name != '\0') {
         D_00487408[i++] = *name++;
     }
     D_00487408[i] = '\0';
-    FUN_0018fa50(ped, 2);
+    FUN_0018fa50(this, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00214900);
@@ -4871,21 +4868,19 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped3", func_00214AC8);
 
 #ifdef NON_MATCHING
-void FUN_00214ad0(u8* ped, f32* pos) {
-    u8* veh = *(u8**)(ped + 0x480);
-    if (veh != NULL && *(s32*)(veh + 0x354) == 6) {
-        s32 pedType = *(s32*)(ped + 0x550);
-        if (pedType == 0x15 && *(s16*)(ped + 0x56) == 0x21) {
-            pos[2] += 0.11f;
-            pos[1] -= 0.3f;
+void CPed::AdjustPedPositionInCar(CVectorPad& pos) {
+    CVehicle* veh = m_pMyVehicle;
+    if (veh != NULL && veh->m_vehType == 6) {
+        if (m_nPedType == 0x15 && m_nModelIndex == 0x21) {
+            pos.z += 0.11f;
+            pos.y -= 0.3f;
             return;
         }
-        if (pedType == 0x14 || pedType == 5) {
-            s32* tbl = D_004ABEB0;
+        if (m_nPedType == 0x14 || m_nPedType == 5) {
             for (s32 i = 0; i < 6; i++) {
-                if (tbl[i * 3] == *(s16*)(veh + 0x56)) {
-                    pos[1] += ((f32*)tbl)[i * 3 + 1];
-                    pos[2] += ((f32*)tbl)[i * 3 + 2];
+                if (D_004ABEB0[i].m_nModelIndex == veh->m_nModelIndex) {
+                    pos.y += D_004ABEB0[i].m_fY;
+                    pos.z += D_004ABEB0[i].m_fZ;
                     return;
                 }
             }
