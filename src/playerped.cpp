@@ -3662,11 +3662,11 @@ void CPlayerPed::StartFreeAim() {
         if (veh->m_vehType != 6) {
             CAnimBlendAssociation* assoc;
             if (veh->GetPassenger(1) == this || veh->GetPassenger(3) == this) {
-                bFadeOut = true;
+                m_nPedFlags |= 0x8000000000000000ULL;
                 assoc = static_cast<CAnimBlendAssociation*>(
                     FUN_00215928(this, m_pRwObject, 0x3B, 0xF2));
             } else {
-                bFadeOut = false;
+                m_nPedFlags &= ~0x8000000000000000ULL;
                 assoc = static_cast<CAnimBlendAssociation*>(
                     FUN_00215928(this, m_pRwObject, 0x3B, 0xEB));
             }
