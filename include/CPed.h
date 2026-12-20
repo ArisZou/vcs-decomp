@@ -275,6 +275,8 @@ struct CPedStats {
     u16 m_nPedStatsFlags;       // 0x14..0x15
     s8 m_fear;                  // 0x16
     s8 m_temper;                // 0x17
+    s8 m_lawfulness;            // 0x18
+    s8 m_sexiness;              // 0x19
 };
 
 // Per-player squad/slot entry stored in a CPlayerPed's data block.
@@ -423,7 +425,7 @@ public:
             u64 bCanPedEnterSeekedCar : 1;  // 0x1C8 bit 17
             u64 bRespondsToThreats : 1;    // 0x1C8 bit 18 (0x40000)
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
-            u64 m_nPedFlags0Pad20 : 1;     // 0x1C8 bit 20
+            u64 bChangedSeat : 1;       // 0x1C8 bit 20
             u64 bUpdateAnimHeading : 1;   // 0x1C8 bit 21 (0x200000)
             u64 m_nPedFlags0Pad22_25 : 4; // 0x1C8 bits 22..25
             u64 bGonnaInvestigateEvent : 1; // 0x1C8 bit 26
@@ -990,6 +992,11 @@ public:
     void SetInVehicle(s32 inVehicle) __asm__("FUN_00219cb8");
     void QuitEnteringCar() __asm__("FUN_003021c0");
     s32 IsPlayer() __asm__("FUN_0020c310");
+    bool IsGangMember() const __asm__("FUN_0020c320");
+    bool IsPointerValid() __asm__("FUN_0020c400");
+    CPed* CheckForDeadPeds() __asm__("FUN_0020c258");
+    void SetPedPositionInCar() __asm__("FUN_0020c468");
+    void LookForSexyPeds() __asm__("FUN_0020d7f0");
     bool InflictDamage(CEntity* attacker, s32 weaponType, f32 damage, s32 piece,
                        s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     bool CheckIfInTheAir() __asm__("FUN_00202ad0");
@@ -1180,5 +1187,7 @@ public:
     s32 IsFighterMode(void) __asm__("FUN_0023ad18");
     CObject* GetAimDummy(void) __asm__("FUN_0023ac08");
 };
+
+bool IsPedPointerValid(CPed* pPed) __asm__("FUN_0020c348");
 
 #endif /* CPED_H */

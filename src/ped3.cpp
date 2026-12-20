@@ -2,6 +2,8 @@
 #include "CPhysical.h"
 #include "CPed.h"
 #include "CAutomobile.h"
+#include "CBike.h"
+#include "CBoat.h"
 #include "CModelInfo.h"
 #include "CTimer.h"
 #include "CVector.h"
@@ -173,11 +175,12 @@ extern "C" {
     s32 FUN_002a2e30(void* pad);
     s32 FUN_002b3ba0(void* pos);
     s32 FUN_002cea70(void* slot, s32 fear, void* attacker);
+    s32 FUN_002c04c8(void* ptr);
     void FUN_002fa458(f32 a, f32 b, void* audio, s32 idx, s32 sfx);
     void FUN_002fab80(void* audio, void* ped);
     u8 FUN_002facd0(void* audio);
     s32 FUN_002fce00(f32 angle, void* ped, void* other);
-    void FUN_002fe7e0(void* ped);
+    void FUN_002fe7e0(void* ped, s32 flag);
     void FUN_00300368(void* ped, void* veh);
     void FUN_003017e0(void* ped, void* veh, s16 door, s32 a);
     void FUN_003021c0(void* ped);
@@ -195,7 +198,7 @@ extern "C" {
     void FUN_0031a1e0(f32 r, void* sphere, void* center, s32 a, s32 b);
     s32 FUN_0031a208(void* sphere, void* start, void* dir, void* out1, void* out2);
     void FUN_00345200(void* veh);
-    void FUN_00346898(void* veh, s32 a);
+    s32 FUN_00346898(void* veh, s32 a);
     void FUN_00347d20(f32 x, f32 y, f32 z, void* phys);
     void FUN_00356288(f32 x, f32 y, f32 z, void* phys);
     void FUN_003562c0(void* phys, void* vec);
@@ -295,14 +298,8 @@ extern "C" {
     void FUN_0020b558(u8* ped);
     bool FUN_0020bfa0(u8* ped, f32* outPos);
     void* FUN_0020c198(u8* ped);
-    void* FUN_0020c258(u8* ped);
     bool FUN_0020c310(u8* ped);
-    s32 FUN_0020c320(u8* ped);
-    s32 FUN_0020c348(u8* ped);
     bool FUN_0020c3c8(u8* ped);
-    s32 FUN_0020c400(u8* ped);
-    void FUN_0020c468(u8* ped);
-    void FUN_0020d7f0(u8* ped);
     void FUN_0020d9b8(u8* ped);
     s32 FUN_0020db30(u8* ped);
     void FUN_0020e828(void* clump, const char* name);
@@ -418,16 +415,69 @@ static inline f32 fast_sqrtf(f32 x) {
 }
 #define sqrtf fast_sqrtf
 
-struct AttEntry {
-    s32 unk0;
-    s32 type;
-    s32 idx;
-    s32 unkC;
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk1C[0x14];
-}; // size 0x30
+struct CMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline void CopyFromMatrix(const CMatrix& rhs) {
+        right = rhs.right;
+        up = rhs.up;
+        at = rhs.at;
+        pos = rhs.pos;
+    }
+
+    inline CMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline CMatrixAttached(const CMatrix& rhs) {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix &= ~1ULL;
+        CopyFromMatrix(rhs);
+    }
+
+    inline CMatrixAttached(CMatrix* mat, bool owner = false) {
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        CopyFromMatrix(*m_pMatrix);
+    }
+
+    inline ~CMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void CopyToMatrix(CMatrix* dst) const {
+        dst->right.x = right.x;
+        dst->right.y = right.y;
+        dst->right.z = right.z;
+        dst->up.x = up.x;
+        dst->up.y = up.y;
+        dst->up.z = up.z;
+        dst->at.x = at.x;
+        dst->at.y = at.y;
+        dst->at.z = at.z;
+        dst->pos.x = pos.x;
+        dst->pos.y = pos.y;
+        dst->pos.z = pos.z;
+    }
+
+    inline CMatrixAttached& operator=(const CMatrix& rhs) {
+        CopyFromMatrix(rhs);
+        if (m_pMatrix != NULL) {
+            CopyToMatrix(m_pMatrix);
+        }
+        return *this;
+    }
+
+    inline CMatrixAttached& operator=(const CMatrixAttached& rhs) {
+        return operator=(static_cast<const CMatrix&>(rhs));
+    }
+};
 
 #ifdef NON_MATCHING
 void CPed::SetFlee(const CVector2D& from, s32 time) {
@@ -1939,7 +1989,7 @@ void CPed::SetDead() {
     if (this != reinterpret_cast<CPed*>(FUN_0024a430())) {
         FUN_001dd560(-1000.0f, this, 0);
         if ((m_nPedFlags & 0x20000000000000ULL) == 0) {
-            if (FUN_0020c320(reinterpret_cast<u8*>(this)) == 0 ||
+            if (!IsGangMember() ||
                 FUN_00443bc8(CGeneral::GetRandomNumber(), 0x65) <
                     (s32)D_006F3CB6[(m_nPedType - 7) * 0x1c]) {
                 FUN_001e1968(this);
@@ -2501,17 +2551,17 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c198);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_0020c258(u8* ped) {
-    CVectorPad pos = *(CVectorPad*)(ped + 0x30);
-    s32 idx = 0;
-    if (FUN_002796a0(6, &pos, &idx) != 0) {
-        AttEntry* e = (AttEntry*)D_00511960 + idx;
-        if (e->type == 1) {
-            *(u64*)(ped + 0x1c8) |= 0x4000000ULL;
-            return FUN_00288248(e->idx);
+CPed* CPed::CheckForDeadPeds() {
+    CVectorPad pos = m_matrix.pos;
+    s32 eventIdx = 0;
+    if (FUN_002796a0(EVENT_DEAD_PED, &pos, &eventIdx) != 0) {
+        CEvent* event = &D_00511960[eventIdx];
+        if (event->entityType == EVENT_ENTITY_PED) {
+            bGonnaInvestigateEvent = true;
+            return static_cast<CPed*>(FUN_00288248(event->entityRef));
         }
     }
-    *(u64*)(ped + 0x1c8) &= ~0x4000000ULL;
+    bGonnaInvestigateEvent = false;
     return NULL;
 }
 #else
@@ -2523,15 +2573,8 @@ bool FUN_0020c310(u8* ped) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0020c320(u8* ped) {
-    s32 t = *(s32*)(ped + 0x550);
-    if (t < 7) {
-        return 0;
-    }
-    if (t > 15) {
-        return 0;
-    }
-    return 1;
+bool CPed::IsGangMember() const {
+    return m_nPedType >= PEDTYPE_GANG1 && m_nPedType <= PEDTYPE_GANG9;
 }
 #else
 __asm__(".balign 8\n");
@@ -2539,17 +2582,15 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c320);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0020c348(u8* ped) {
-    s32 ret = 0;
-    if (FUN_0020c3c8(ped)) {
-        if (FUN_00219d50(ped) != 0 && *(s32*)(ped + 0x480) != 0) {
-            return FUN_003c4fe8(ped);
-        }
-        if (*(s32*)(ped + 0xe4) != 0 || ped == (u8*)FUN_0024a430()) {
-            ret = 1;
-        }
+bool IsPedPointerValid(CPed* pPed) {
+    if (!FUN_0020c3c8(reinterpret_cast<u8*>(pPed))) {
+        return false;
     }
-    return ret;
+    if (pPed->IsInVehicle() != 0 && pPed->m_pMyVehicle != NULL) {
+        return FUN_003c4fe8(pPed->m_pMyVehicle) != 0;
+    }
+    return pPed->m_pEntryInfoList != NULL ||
+           pPed == reinterpret_cast<CPed*>(FUN_0024a430());
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c348);
@@ -2563,214 +2604,175 @@ bool FUN_0020c3c8(u8* ped) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0020c400(u8* ped) {
-    if ((u32)(FUN_004701b8(D_00487A94, ped) >> 8) < 0x46) {
-        return *(s32*)(ped + 0xe4) != 0 || ped == (u8*)FUN_0024a430();
+bool CPed::IsPointerValid() {
+    if ((u32)(FUN_004701b8(D_00487A94, this) >> 8) < 0x46) {
+        return m_pEntryInfoList != NULL ||
+               this == reinterpret_cast<CPed*>(FUN_0024a430());
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c400);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020c468(u8* ped) {
-    f32 mat[16];
-    f32 offX, offY, offZ;
-    if ((*(u64*)(ped + 0x1c8) & 0x100000ULL) != 0) {
-        u8* veh = *(u8**)(ped + 0x480);
-        s32 vt = FUN_0047eed8(veh);
-        if (vt == 6 || vt == 8 || vt == 9 || vt == 2) {
-            FUN_00346898(veh, 1);
-            if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x8c) != NULL) {
-                FUN_002fe7e0(ped);
+void CPed::SetPedPositionInCar() {
+    if (bChangedSeat) {
+        if (FUN_0047eed8(m_pMyVehicle) == 6 || FUN_0047eed8(m_pMyVehicle) == 8 ||
+            FUN_0047eed8(m_pMyVehicle) == 9 || FUN_0047eed8(m_pMyVehicle) == 2) {
+            s32 animId = FUN_00346898(m_pMyVehicle, 1);
+            if (GetAnimAssociation(m_pRwObject, animId) != NULL) {
+                FUN_002fe7e0(this, 0);
                 return;
             }
-            FUN_00346898(veh, 0);
-            if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x8e) != NULL ||
-                FUN_002159a8(ped, *(void**)(ped + 0x50), 0x90) != NULL) {
-                FUN_002fe7e0(ped);
+            animId = FUN_00346898(m_pMyVehicle, 0);
+            if (GetAnimAssociation(m_pRwObject, animId) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xC4) != NULL) {
+                FUN_002fe7e0(this, 0);
                 return;
             }
-            *(u64*)(ped + 0x1c8) &= ~0x100000ULL;
+            bChangedSeat = false;
         } else {
-            void* clump = *(void**)(ped + 0x50);
-            if (FUN_002159a8(ped, clump, 0x8c) != NULL ||
-                FUN_002159a8(ped, clump, 0x8e) != NULL ||
-                FUN_002159a8(ped, clump, 0x8d) != NULL ||
-                FUN_002159a8(ped, clump, 0x8f) != NULL ||
-                FUN_002159a8(ped, clump, 0x90) != NULL ||
-                FUN_002159a8(ped, clump, 0x9b) != NULL ||
-                FUN_002159a8(ped, clump, 0x97) != NULL ||
-                FUN_002159a8(ped, clump, 0x98) != NULL ||
-                FUN_002159a8(ped, clump, 0x99) != NULL ||
-                FUN_002159a8(ped, clump, 0x9a) != NULL ||
-                FUN_002159a8(ped, clump, 0xaa) != NULL ||
-                FUN_002159a8(ped, clump, 0xac) != NULL ||
-                FUN_002159a8(ped, clump, 0xae) != NULL ||
-                FUN_002159a8(ped, clump, 0xb0) != NULL) {
-                FUN_002fe7e0(ped);
-                *(u64*)(ped + 0x1c8) &= ~0x100000ULL;
+            if (GetAnimAssociation(m_pRwObject, 0x47) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x48) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x49) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x5D) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x4A) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x5F) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x60) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xB0) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xB4) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xAF) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xB3) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xB8) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0xB9) != NULL ||
+                GetAnimAssociation(m_pRwObject, 0x4D) != NULL) {
+                FUN_002fe7e0(this, 0);
+                bChangedSeat = false;
                 return;
             }
         }
     }
-    u8* veh = *(u8**)(ped + 0x480);
-    s16 mi = *(s16*)(veh + 0x56);
-    u8* modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-    for (s32 i = 0; i < 16; i++) {
-        mat[i] = ((f32*)veh)[i];
-    }
-    if (ped == *(u8**)(veh + 900)) {
-        f32* p = (*(s32*)(modelInfo + 0x54) == 1 || *(s32*)(modelInfo + 0x54) == 2) ? (f32*)(modelInfo + 0x60) : (f32*)(modelInfo + 0xa0);
-        offX = p[0]; offY = p[1]; offZ = p[2];
-        FUN_00214ad0(ped, &offX);
-        s32 vt = *(s32*)(veh + 0x354);
-        if (vt != 1 && vt != 6 && vt != 2) {
-            offX = -offX;
+
+    CVehicle* veh = m_pMyVehicle;
+    CVehicleModelInfo* vehModel = reinterpret_cast<CVehicleModelInfo*>(
+        CModelInfo::GetModelInfo(veh->m_nModelIndex));
+    CMatrixAttached newMat(veh->m_matrix);
+    CMatrixAttached tempMat;
+    CVectorPad seatPos;
+    const s32 CAR_POS_BACKSEAT = 5;
+
+    if (veh->m_pDriver == this) {
+        seatPos = vehModel->GetFrontSeatPosn();
+        FUN_00214ad0(reinterpret_cast<u8*>(this), &seatPos.x);
+        if (veh->m_vehType != 1 && veh->m_vehType != 6 && veh->m_vehType != 2) {
+            seatPos.x = -seatPos.x;
         }
-        if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) != 0) {
-            offY += 1.0f;
+        if (veh->m_bIsBus) {
+            seatPos.y += 1.0f;
         }
-    } else if (ped == (u8*)FUN_003f3968(veh, 0)) {
-        if (*(s32*)(veh + 0x354) == 6 || *(s32*)(veh + 0x354) == 9) {
-            offX = *(f32*)(modelInfo + 0xb0);
-            offY = *(f32*)(modelInfo + 0xb4);
-            offZ = *(f32*)(modelInfo + 0xb8);
+    } else if (veh->GetPassenger(0) == this) {
+        if (veh->m_vehType == 6 || veh->m_vehType == 9) {
+            seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
         } else {
-            f32* p = (*(s32*)(modelInfo + 0x54) == 1 || *(s32*)(modelInfo + 0x54) == 2) ? (f32*)(modelInfo + 0x60) : (f32*)(modelInfo + 0xa0);
-            offX = p[0]; offY = p[1]; offZ = p[2];
+            seatPos = vehModel->GetFrontSeatPosn();
         }
-    } else if (ped == (u8*)FUN_003f3968(veh, 1)) {
-        offX = -*(f32*)(modelInfo + 0xb0);
-        offY = *(f32*)(modelInfo + 0xb4);
-        offZ = *(f32*)(modelInfo + 0xb8);
-    } else if (ped == (u8*)FUN_003f3968(veh, 2)) {
-        offX = *(f32*)(modelInfo + 0xb0);
-        offY = *(f32*)(modelInfo + 0xb4);
-        offZ = *(f32*)(modelInfo + 0xb8);
+    } else if (veh->GetPassenger(1) == this) {
+        seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
+        seatPos.x = -seatPos.x;
+    } else if (veh->GetPassenger(2) == this) {
+        seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
     } else {
-        f32* p = (*(s32*)(modelInfo + 0x54) == 1 || *(s32*)(modelInfo + 0x54) == 2) ? (f32*)(modelInfo + 0x60) : (f32*)(modelInfo + 0xa0);
-        offX = p[0]; offY = p[1]; offZ = p[2];
+        seatPos = vehModel->GetFrontSeatPosn();
     }
 
-    veh = *(u8**)(ped + 0x480);
-    if (*(s32*)(veh + 0x354) == 6 || *(s32*)(veh + 0x354) == 8) {
-        FUN_00345200(veh);
-        veh = *(u8**)(ped + 0x480);
-        for (s32 i = 0; i < 16; i++) {
-            mat[i] = *(f32*)(veh + 0x3c0 + i * 4);
-        }
+    if (veh->m_vehType == 6 || veh->m_vehType == 8) {
+        CBike* bike = static_cast<CBike*>(veh);
+        bike->CalculateLeanMatrix();
+        newMat = bike->m_sLeanMatrix.m_matrix;
     }
-    if (*(s32*)(veh + 0x354) == 2) {
-        f32* bm = *(f32**)(veh + 0x3c0);
-        f32 n[16];
-        for (s32 c = 0; c < 3; c++) {
-            f32 bx = bm[4 + c * 4 + 0];
-            f32 by = bm[4 + c * 4 + 1];
-            f32 bz = bm[4 + c * 4 + 2];
-            n[c * 4 + 0] = mat[0] * bx + mat[4] * by + mat[8] * bz;
-            n[c * 4 + 1] = mat[1] * bx + mat[5] * by + mat[9] * bz;
-            n[c * 4 + 2] = mat[2] * bx + mat[6] * by + mat[10] * bz;
-        }
-        n[12] = mat[0] * bm[16] + mat[4] * bm[17] + mat[8] * bm[18] + mat[12];
-        n[13] = mat[1] * bm[16] + mat[5] * bm[17] + mat[9] * bm[18] + mat[13];
-        n[14] = mat[2] * bm[16] + mat[6] * bm[17] + mat[10] * bm[18] + mat[14];
-        for (s32 i = 0; i < 12; i++) mat[i] = n[i];
-        mat[12] = n[12]; mat[13] = n[13]; mat[14] = n[14];
-    }
-    mat[12] += mat[0] * offX + mat[4] * offY + mat[8] * offZ;
-    mat[13] += mat[1] * offX + mat[5] * offY + mat[9] * offZ;
-    mat[14] += mat[2] * offX + mat[6] * offY + mat[10] * offZ;
 
-    s16 vmi = *(s16*)(*(u8**)(ped + 0x480) + 0x56);
-    if ((vmi == 0xc5 || vmi == 0x10b) && (*(u64*)(ped + 0x1d8) & 1ULL) != 0) {
-        mat[14] += 0.2f;
+    if (veh->m_vehType == 2) {
+        CBoat* boat = static_cast<CBoat*>(veh);
+        CMatrixAttached frameMat(reinterpret_cast<CMatrix*>(
+            reinterpret_cast<u8*>(boat->m_aBoatNodes[1]) + 0x10));
+        CMatrixAttached result = newMat.Multiply(frameMat);
+        newMat = result;
     }
-    if (*(s16*)(*(u8**)(ped + 0x480) + 0x56) == 0xb0 && (*(u64*)(ped + 0x1d8) & 1ULL) != 0) {
-        if (ped == (u8*)FUN_003f3968(*(u8**)(ped + 0x480), 1) ||
-            ped == (u8*)FUN_003f3968(*(u8**)(ped + 0x480), 2)) {
-            mat[14] += 0.12f;
+
+    newMat.GetPosition() += Multiply3x3(newMat, seatPos);
+    tempMat.SetUnity();
+
+    if ((veh->m_nModelIndex == 0xC5 || veh->m_nModelIndex == 0x10B) &&
+        (m_nPedFlags2 & 1ULL) != 0) {
+        newMat.pos.z += 0.2f;
+    }
+    if (veh->m_nModelIndex == 0xB0 && (m_nPedFlags2 & 1ULL) != 0) {
+        if (this == veh->GetPassenger(1) || this == veh->GetPassenger(2)) {
+            newMat.pos.z += 0.12f;
         }
     }
 
-    veh = *(u8**)(ped + 0x480);
-    if ((*(u64*)(veh + 0x260) & 0x1000000000000ULL) != 0) {
-        if (ped == (u8*)FUN_003f3968(veh, 1)) {
-            f32 a = (-*(f32*)(veh + 0x10) != 0.0f || *(f32*)(veh + 0x14) != 0.0f) ? FUN_0044a648(-*(f32*)(veh + 0x10), *(f32*)(veh + 0x14)) : 0.0f;
-            *(f32*)(ped + 0x8e0) = a - 1.5707964f;
-            f32 c = FUN_0044a0e0(-1.5707964f);
-            f32 s = FUN_0044a2d0(-1.5707964f);
-            f32 m0 = mat[0] * c + mat[4] * s;
-            f32 m1 = mat[1] * c + mat[5] * s;
-            f32 m2 = mat[2] * c + mat[6] * s;
-            f32 m4 = mat[0] * (-s) + mat[4] * c;
-            f32 m5 = mat[1] * (-s) + mat[5] * c;
-            f32 m6 = mat[2] * (-s) + mat[6] * c;
-            mat[12] += mat[4] * 0.6f;
-            mat[13] += mat[5] * 0.6f;
-            mat[14] += mat[6] * 0.6f;
-            mat[0] = m0; mat[1] = m1; mat[2] = m2;
-            mat[4] = m4; mat[5] = m5; mat[6] = m6;
-        } else if (ped == (u8*)FUN_003f3968(veh, 2)) {
-            f32 a = (-*(f32*)(veh + 0x10) != 0.0f || *(f32*)(veh + 0x14) != 0.0f) ? FUN_0044a648(-*(f32*)(veh + 0x10), *(f32*)(veh + 0x14)) : 0.0f;
-            *(f32*)(ped + 0x8e0) = a + 1.5707964f;
-            f32 c = FUN_0044a0e0(1.5707964f);
-            f32 s = FUN_0044a2d0(1.5707964f);
-            f32 m0 = mat[0] * c + mat[4] * s;
-            f32 m1 = mat[1] * c + mat[5] * s;
-            f32 m2 = mat[2] * c + mat[6] * s;
-            f32 m4 = mat[0] * (-s) + mat[4] * c;
-            f32 m5 = mat[1] * (-s) + mat[5] * c;
-            f32 m6 = mat[2] * (-s) + mat[6] * c;
-            mat[0] = m0; mat[1] = m1; mat[2] = m2;
-            mat[4] = m4; mat[5] = m5; mat[6] = m6;
-        } else {
-            f32 a = (-*(f32*)(veh + 0x10) != 0.0f || *(f32*)(veh + 0x14) != 0.0f) ? FUN_0044a648(-*(f32*)(veh + 0x10), *(f32*)(veh + 0x14)) : 0.0f;
-            *(f32*)(ped + 0x8e0) = a;
+    bool hasCustomRotation = false;
+    if (veh->m_bIsVan) {
+        CMatrixAttached result;
+        if (this == veh->GetPassenger(1)) {
+            m_fRotationCur = veh->GetForward().Heading() - HALF_PI;
+            tempMat.SetRotateZ(-HALF_PI);
+            tempMat.Translate(0.0f, 0.6f, 0.0f);
+            result = newMat.Multiply(tempMat);
+            newMat = result;
+            hasCustomRotation = true;
+        } else if (this == veh->GetPassenger(2)) {
+            m_fRotationCur = veh->GetForward().Heading() + HALF_PI;
+            tempMat.SetRotateZ(HALF_PI);
+            result = newMat.Multiply(tempMat);
+            newMat = result;
+            hasCustomRotation = true;
         }
-    } else {
-        f32 a = (-*(f32*)(veh + 0x10) != 0.0f || *(f32*)(veh + 0x14) != 0.0f) ? FUN_0044a648(-*(f32*)(veh + 0x10), *(f32*)(veh + 0x14)) : 0.0f;
-        *(f32*)(ped + 0x8e0) = a;
+    }
+    if (!hasCustomRotation) {
+        m_fRotationCur = veh->GetForward().Heading();
     }
 
-    for (s32 i = 0; i < 16; i++) {
-        ((f32*)ped)[i] = mat[i];
-    }
-    u8* rwMat = *(u8**)(ped + 0x40);
-    if (rwMat != NULL) {
-        *(f32*)(rwMat + 0x00) = mat[0]; *(f32*)(rwMat + 0x04) = mat[1]; *(f32*)(rwMat + 0x08) = mat[2];
-        *(f32*)(rwMat + 0x10) = mat[4]; *(f32*)(rwMat + 0x14) = mat[5]; *(f32*)(rwMat + 0x18) = mat[6];
-        *(f32*)(rwMat + 0x20) = mat[8]; *(f32*)(rwMat + 0x24) = mat[9]; *(f32*)(rwMat + 0x28) = mat[10];
-        *(f32*)(rwMat + 0x30) = mat[12]; *(f32*)(rwMat + 0x34) = mat[13]; *(f32*)(rwMat + 0x38) = mat[14];
-    }
+    m_matrix = newMat;
+    UpdateRW();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020c468);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020d7f0(u8* ped) {
-    if ((FUN_001fd9e0(ped) != 0 || *(s32*)(ped + 0x8c4) == 0x37) &&
-        *(u32*)(ped + 0x6c8) < D_004CD104 && *(s32*)(ped + 0x550) == 4) {
-        for (s32 i = 0; i < *(u16*)(ped + 0x77a); i++) {
-            u8* other = *(u8**)(ped + 0x6f8 + i * 4);
-            if (FUN_002fce00(1.0471976f, ped, other) != 0) {
-                f32 dx = *(f32*)(ped + 0x30) - *(f32*)(other + 0x30);
-                f32 dy = *(f32*)(ped + 0x34) - *(f32*)(other + 0x34);
-                f32 dz = *(f32*)(ped + 0x38) - *(f32*)(other + 0x38);
-                if (sqrtf(dx * dx + dy * dy + dz * dz) < 10.0f &&
-                    *(s8*)(*(s32*)(ped + 0x554) + 0x19) < *(s8*)(*(s32*)(other + 0x554) + 0x19) &&
-                    *(s32*)(other + 0x550) == 5) {
-                    FUN_001f0d68(ped, other, 0, 0, 0);
-                    *(u32*)(ped + 0x6c8) = D_004CD104 + 4000;
-                    FUN_00174a90(ped, 0x99);
-                    return;
-                }
-            }
-        }
-        *(u32*)(ped + 0x6c8) = D_004CD104 + 10000;
+void CPed::LookForSexyPeds() {
+    if (!IsPedInControl() && m_nPedState != PED_DRIVING) {
+        return;
     }
+    if (m_lookTimer >= D_004CD104 || m_nPedType != PEDTYPE_CIVMALE) {
+        return;
+    }
+    for (s32 i = 0; i < m_nNumNearPeds; i++) {
+        CPed* nearPed = m_apNearPeds[i];
+        if (FUN_002fce00(1.0471976f, this, nearPed) == 0) {
+            continue;
+        }
+        f32 dx = m_matrix.pos.x - nearPed->m_matrix.pos.x;
+        f32 dy = m_matrix.pos.y - nearPed->m_matrix.pos.y;
+        f32 dz = m_matrix.pos.z - nearPed->m_matrix.pos.z;
+        if (dx * dx + dy * dy + dz * dz >= 10.0f) {
+            continue;
+        }
+        if (nearPed->m_pedStats->m_sexiness <= m_pedStats->m_sexiness) {
+            continue;
+        }
+        if (nearPed->m_nPedType != PEDTYPE_CIVFEMALE) {
+            continue;
+        }
+        FUN_001f0d68(this, nearPed, 0, 0, 0);
+        m_lookTimer = D_004CD104 + 4000;
+        Say(0x99);
+        return;
+    }
+    m_lookTimer = D_004CD104 + 10000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020d7f0);

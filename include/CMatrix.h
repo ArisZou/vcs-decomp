@@ -175,6 +175,26 @@ struct CMatrix {
         return pos;
     }
 
+    inline CMatrix Multiply(const CMatrix& m) const {
+        CMatrix res;
+        res.right.x = right.x * m.right.x + up.x * m.right.y + at.x * m.right.z;
+        res.right.y = right.y * m.right.x + up.y * m.right.y + at.y * m.right.z;
+        res.right.z = right.z * m.right.x + up.z * m.right.y + at.z * m.right.z;
+
+        res.up.x = right.x * m.up.x + up.x * m.up.y + at.x * m.up.z;
+        res.up.y = right.y * m.up.x + up.y * m.up.y + at.y * m.up.z;
+        res.up.z = right.z * m.up.x + up.z * m.up.y + at.z * m.up.z;
+
+        res.at.x = right.x * m.at.x + up.x * m.at.y + at.x * m.at.z;
+        res.at.y = right.y * m.at.x + up.y * m.at.y + at.y * m.at.z;
+        res.at.z = right.z * m.at.x + up.z * m.at.y + at.z * m.at.z;
+
+        res.pos.x = right.x * m.pos.x + up.x * m.pos.y + at.x * m.pos.z + pos.x;
+        res.pos.y = right.y * m.pos.x + up.y * m.pos.y + at.y * m.pos.z + pos.y;
+        res.pos.z = right.z * m.pos.x + up.z * m.pos.y + at.z * m.pos.z + pos.z;
+        return res;
+    }
+
     inline void SetUnity() {
         right.x = 1.0f; right.y = 0.0f; right.z = 0.0f;
         up.x = 0.0f;    up.y = 1.0f;    up.z = 0.0f;
