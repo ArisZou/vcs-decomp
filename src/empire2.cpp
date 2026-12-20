@@ -21,6 +21,7 @@
 #include "General.h"
 
 struct CEmpirePlane;
+struct EmpireMapRender;
 
 // Track segment recorded for an empire aircraft and later consumed by the
 // tracking HUD/renderer. 0x60 bytes per entry.
@@ -119,6 +120,12 @@ extern "C" {
     CEmpireAircraft* CreateEmpireAircraft(CPed* player, s32 arg) __asm__("FUN_002ea060");
     s32 CheckEmpireAircraftSniperShot(const CVectorPad* start, const CVectorPad* end) __asm__("FUN_002ea400");
     s32 ProcessEmpireAircraftDropoff(CEmpireAircraft* self) __asm__("FUN_002ea700");
+    void OpenVehicleDoorsByLevel(CVehicle* self) __asm__("FUN_002eb058");
+    s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* vel) __asm__("FUN_002eb1b8");
+    s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
+                                     CVectorPad* out, s32 delta) __asm__("FUN_002eb720");
+    EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 cols,
+                                               s32 capacity, s32 mode) __asm__("FUN_002eba90");
     void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
@@ -130,7 +137,7 @@ extern "C" {
     void FUN_001337f0(void* self, s32 modelIndex, u8 createdBy, s32 unk);
     f32 FUN_004080b8(void);
     void FUN_00410448(void* self, s32 flags);
-    void FUN_002eba08(s64 a, s64 b);
+    void InitEmpireAircraftGunOffset(s64 enable, s64 magic) __asm__("FUN_002eba08");
     u8* FUN_002ef430(u8* self);
     void FUN_003e6910(void* ptr);
     void FUN_003f46a8(void* ptr);
@@ -2808,37 +2815,26 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eabb8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002eb058(u8* self) {
-    typedef s32 (*GetStateFn)(u8*, s32);
-    typedef void (*SetWantedFn)(u8*, s32, s32, f32);
+void OpenVehicleDoorsByLevel(CVehicle* self) {
+    CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(
+        CModelInfo::GetModelInfo(self->m_nModelIndex));
+    CAutomobile* vehicle = static_cast<CAutomobile*>(self);
 
-    u8* info = (u8*)CModelInfo::GetModelInfo(*(s16*)(self + 0x56));
-    u8* vtable = *(u8**)(self + 0x5C);
-    s32 state;
-    if (((GetStateFn)*(void**)(vtable + 0x9C))(self, 2) == 0) {
-        ((SetWantedFn)*(void**)(vtable + 0x88))(self, 10, 2, 0.0f);
-        state = *(s8*)(info + 0x274);
-    } else {
-        state = *(s8*)(info + 0x274);
+    if (vehicle->IsDoorMissingV(2) == 0) {
+        vehicle->OpenDoor(10, 2, 0.0f);
     }
 
-    if (state >= 2) {
-        vtable = *(u8**)(self + 0x5C);
-        if (((GetStateFn)*(void**)(vtable + 0x9C))(self, 3) == 0) {
-            ((SetWantedFn)*(void**)(vtable + 0x88))(self, 8, 3, 0.0f);
-            state = *(s8*)(info + 0x274);
-        } else {
-            state = *(s8*)(info + 0x274);
+    if (modelInfo->m_level >= 2) {
+        if (vehicle->IsDoorMissingV(3) == 0) {
+            vehicle->OpenDoor(8, 3, 0.0f);
         }
 
-        if (state >= 3) {
-            vtable = *(u8**)(self + 0x5C);
-            if (((GetStateFn)*(void**)(vtable + 0x9C))(self, 4) == 0) {
-                ((SetWantedFn)*(void**)(vtable + 0x88))(self, 11, 4, 0.0f);
+        if (modelInfo->m_level >= 3) {
+            if (vehicle->IsDoorMissingV(4) == 0) {
+                vehicle->OpenDoor(11, 4, 0.0f);
             }
-            vtable = *(u8**)(self + 0x5C);
-            if (((GetStateFn)*(void**)(vtable + 0x9C))(self, 5) == 0) {
-                ((SetWantedFn)*(void**)(vtable + 0x88))(self, 9, 5, 0.0f);
+            if (vehicle->IsDoorMissingV(5) == 0) {
+                vehicle->OpenDoor(9, 5, 0.0f);
             }
         }
     }
@@ -2851,7 +2847,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EB1B0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel) {
+s32 CheckProjectileHitEmpireAircraft(const CVectorPad* pos, const CVectorPad* vel) {
     struct LocalGuard {
         void* ptr;
         u32 pad;
@@ -2863,27 +2859,27 @@ extern "C" s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel) {
 
     s32 result = 0;
     for (s32 i = 0; i < 4; i++) {
-        CEntity* entity = (CEntity*)D_00742AA0[i];
-        if (entity == NULL) {
+        CEmpireAircraft* aircraft = D_00742AA0[i];
+        if (aircraft == NULL) {
             continue;
         }
-        if ((entity->m_nFlags & (1ULL << 18)) != 0) {
+        if ((aircraft->m_nFlags & (1ULL << 18)) != 0) {
             continue;
         }
 
-        f32 dx = pos->x - entity->m_matrix.pos.x;
-        f32 dy = pos->y - entity->m_matrix.pos.y;
-        f32 dz = pos->z - entity->m_matrix.pos.z;
+        f32 dx = pos->x - aircraft->m_matrix.pos.x;
+        f32 dy = pos->y - aircraft->m_matrix.pos.y;
+        f32 dz = pos->z - aircraft->m_matrix.pos.z;
         if (dx * dx + dy * dy + dz * dz >= 64.0f) {
             continue;
         }
 
         CBaseModelInfo* modelInfo =
-            CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
+            CModelInfo::ms_modelInfoPtrs[aircraft->m_nModelIndex];
         CColModel* colModel = modelInfo->GetColModel();
 
         CMatrix invMatrix;
-        const CMatrix& objectMatrix = entity->m_matrix;
+        const CMatrix& objectMatrix = aircraft->m_matrix;
         invMatrix.right.x = objectMatrix.right.x;
         invMatrix.right.y = objectMatrix.up.x;
         invMatrix.right.z = objectMatrix.at.x;
@@ -2935,14 +2931,13 @@ extern "C" s32 FUN_002eb1b8(const CVectorPad* pos, const CVectorPad* vel) {
 
         if (hit) {
             result = 1;
-            u8* obj = (u8*)entity;
-            *(u8*)(obj + 0x851) = 0;
+            aircraft->m_nActiveSlots = 0;
             u32 seed = FUN_00408058();
             s64 rnd = FUN_00443bc8(seed, 2);
             f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
-            *(f32*)(obj + 0x750) = sign * 0.1f - 0.05f;
-            *(u8*)(obj + 0x820) = 3;
-            *(s32*)(obj + 0x8AC) = D_004CD104 + 10000;
+            aircraft->m_fPlaneSteer = sign * 0.1f - 0.05f;
+            aircraft->m_nFlags820 = (aircraft->m_nFlags820 & ~0xFFu) | 3u;
+            aircraft->m_nUnk8AC = D_004CD104 + 10000;
         }
     }
 
@@ -2959,29 +2954,29 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eb1b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002eb720(const CVectorPad* p1, const CVectorPad* p2,
-                            CVectorPad* out, s32 delta) {
+s32 CheckBulletHitEmpireAircraft(const CVectorPad* p1, const CVectorPad* p2,
+                                 CVectorPad* out, s32 delta) {
     s32 result = 0;
 
     for (s32 i = 3; i >= 0; i--) {
-        u8* obj = (u8*)D_00742AA0[i];
-        if (obj == NULL) {
+        CEmpireAircraft* aircraft = D_00742AA0[i];
+        if (aircraft == NULL) {
             continue;
         }
-        if ((*(u64*)(obj + 0x48) & 0x4000000ULL) != 0) {
+        if ((aircraft->m_nFlags & 0x4000000ULL) != 0) {
             continue;
         }
 
         CVector objPos;
-        objPos.x = *(f32*)(obj + 0x30);
-        objPos.y = *(f32*)(obj + 0x34);
-        objPos.z = *(f32*)(obj + 0x38);
+        objPos.x = aircraft->m_matrix.pos.x;
+        objPos.y = aircraft->m_matrix.pos.y;
+        objPos.z = aircraft->m_matrix.pos.z;
         f32 distToLine = FUN_00129ef0(p1, p2, &objPos);
         if (distToLine < 5.0f) {
-            u8* obj2 = (u8*)D_00742AA0[i];
-            f32 objDx = *(f32*)(obj2 + 0x30) - p1->x;
-            f32 objDy = *(f32*)(obj2 + 0x34) - p1->y;
-            f32 objDz = *(f32*)(obj2 + 0x38) - p1->z;
+            CEmpireAircraft* target = D_00742AA0[i];
+            f32 objDx = target->m_matrix.pos.x - p1->x;
+            f32 objDy = target->m_matrix.pos.y - p1->y;
+            f32 objDz = target->m_matrix.pos.z - p1->z;
             f32 lineDx = p2->x - p1->x;
             f32 lineDy = p2->y - p1->y;
             f32 lineDz = p2->z - p1->z;
@@ -2997,11 +2992,12 @@ extern "C" s32 FUN_002eb720(const CVectorPad* p1, const CVectorPad* p2,
             out->y = p1->y + lineDy * scale;
             out->z = p1->z + lineDz * scale;
 
-            *(u32*)(obj2 + 0x8B0) += (u32)delta;
-            u32 progress = *(u32*)(obj2 + 0x8B0);
+            u32 progress = static_cast<u32>(target->m_nTrackProgress) +
+                           static_cast<u32>(delta);
+            target->m_nTrackProgress = static_cast<s32>(progress);
 
             bool trigger = false;
-            if (*(u8*)(obj2 + 0x822) == 2) {
+            if (((target->m_nFlags820 >> 16) & 0xFFu) == 2) {
                 result = 1;
                 trigger = progress > 400;
             } else {
@@ -3010,13 +3006,15 @@ extern "C" s32 FUN_002eb720(const CVectorPad* p1, const CVectorPad* p2,
             }
 
             if (trigger) {
-                *(u8*)(obj2 + 0x851) = 0;
+                target->m_nActiveSlots = 0;
                 u32 seed = FUN_00408058();
                 s64 rnd = FUN_00443bc8(seed, 2);
                 f32 sign = (((rnd << 1) >> 32) == 0) ? 1.0f : 0.0f;
-                *(f32*)(obj2 + 0x750) = sign * 0.1f - 0.05f;
-                void** vtable = *(void***)(obj2 + 0x5C);
-                ((void (*)(void*, void*, s32))vtable[0x2A])(obj2, FUN_0024a430(), 0);
+                target->m_fPlaneSteer = sign * 0.1f - 0.05f;
+                typedef void (*BlowUpCarFn)(CEmpireAircraft*, CEntity*, s32);
+                void** vtable = reinterpret_cast<void**>(target->m_vtable);
+                ((BlowUpCarFn)vtable[0x2A])(
+                    target, reinterpret_cast<CEntity*>(FUN_0024a430()), 0);
                 result = 1;
             }
         }
@@ -3035,14 +3033,15 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EB9D8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (delay-loop alignment/nops diff only)
-extern "C" void FUN_002eba08(s64 a, s64 b) {
-    if (b == 0xFFFF && a != 0) {
+void InitEmpireAircraftGunOffset(s64 enable, s64 magic) {
+    if (magic == 0xFFFF && enable != 0) {
         s32 i = 3;
         do {
         } while (--i != -1);
-        *(s32*)(D_0051F700 + 0x00) = 0;
-        *(f32*)(D_0051F700 + 0x04) = 4.8f;
-        *(f32*)(D_0051F700 + 0x08) = -1.3f;
+        CVectorPad* gunOffset = reinterpret_cast<CVectorPad*>(D_0051F700);
+        gunOffset->x = 0.0f;
+        gunOffset->y = 4.8f;
+        gunOffset->z = -1.3f;
     }
 }
 #else
@@ -3050,7 +3049,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba08);
 #endif
 
 extern "C" void FUN_002eba70(void) {
-    FUN_002eba08(1, 0xFFFF);
+    InitEmpireAircraftGunOffset(1, 0xFFFF);
 }
 
 #ifdef NON_MATCHING
@@ -3083,47 +3082,47 @@ extern "C" {
     extern u8 func_00370C70[];
 }
 
+struct EmpireRenderTexture {
+    u8 m_pad00[0x134];
+    s32 m_nSlotInfo; // 0x134
+};
+
+struct EmpireMapRender {
+    s32 m_nMode;                 // 0x00
+    void* m_aPosition[2];        // 0x04..0x0B
+    void* m_aTexCoord[2];        // 0x0C..0x13
+    void* m_aAltCoord[2];        // 0x14..0x1B
+    u8 m_pad1C[0x0C];            // 0x1C..0x27
+    s32 m_aDrawId[2];            // 0x28..0x2F
+    EmpireRenderTexture* m_pTexture; // 0x30
+    void* m_pStarter;            // 0x34
+    void* m_pRegisterNode;       // 0x38
+    void* m_pRegisterObj;        // 0x3C
+    u8 m_pad40[0x20];            // 0x40..0x5F
+    s32 m_nCountA;               // 0x60
+    s32 m_nCountB;               // 0x64
+    s32 m_nCapacity;             // 0x68
+    s32* m_pListA;               // 0x6C
+    s32* m_pListB;               // 0x70
+    s32 m_nLayer;                // 0x74
+    s32 m_nRows;                 // 0x78
+    s32 m_nCols;                 // 0x7C
+    u32 m_nColor;                // 0x80
+    u8 m_nAlpha;                 // 0x84
+};
+
+struct MeshDrawDesc {
+    void* m_pPosition;  // 0x00
+    void* m_pAltCoord;  // 0x04
+    s32 m_nUnk08;       // 0x08
+    void* m_pTexCoord;  // 0x0C
+    s32 m_nUnk10;       // 0x10
+    s32 m_nUnk14;       // 0x14
+};
+
 // Logic-verified against SLUS_215.90
-extern "C" u8* FUN_002eba90(u8* selfPtr, s32 rows, s32 cols, s32 capacity, s32 mode) {
-    struct EmpireRenderTexture {
-        u8 m_pad00[0x134];
-        s32 m_nSlotInfo; // 0x134
-    };
-
-    struct EmpireMapRender {
-        s32 m_nMode;                 // 0x00
-        void* m_aPosition[2];        // 0x04..0x0B
-        void* m_aTexCoord[2];        // 0x0C..0x13
-        void* m_aAltCoord[2];        // 0x14..0x1B
-        u8 m_pad1C[0x0C];            // 0x1C..0x27
-        s32 m_aDrawId[2];            // 0x28..0x2F
-        EmpireRenderTexture* m_pTexture; // 0x30
-        void* m_pStarter;            // 0x34
-        void* m_pRegisterNode;       // 0x38
-        void* m_pRegisterObj;        // 0x3C
-        u8 m_pad40[0x20];            // 0x40..0x5F
-        s32 m_nCountA;               // 0x60
-        s32 m_nCountB;               // 0x64
-        s32 m_nCapacity;             // 0x68
-        s32* m_pListA;               // 0x6C
-        s32* m_pListB;               // 0x70
-        s32 m_nLayer;                // 0x74
-        s32 m_nRows;                 // 0x78
-        s32 m_nCols;                 // 0x7C
-        u32 m_nColor;                // 0x80
-        u8 m_nAlpha;                 // 0x84
-    };
-
-    struct MeshDrawDesc {
-        void* m_pPosition;  // 0x00
-        void* m_pAltCoord;  // 0x04
-        s32 m_nUnk08;       // 0x08
-        void* m_pTexCoord;  // 0x0C
-        s32 m_nUnk10;       // 0x10
-        s32 m_nUnk14;       // 0x14
-    };
-
-    EmpireMapRender* self = (EmpireMapRender*)selfPtr;
+EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 cols,
+                                           s32 capacity, s32 mode) {
     self->m_nRows = rows;
     self->m_nCols = cols;
     self->m_nMode = mode;
@@ -3139,7 +3138,8 @@ extern "C" u8* FUN_002eba90(u8* selfPtr, s32 rows, s32 cols, s32 capacity, s32 m
         FUN_002f39a0(self->m_pRegisterNode, 0x10);
     }
 
-    self->m_pTexture = (EmpireRenderTexture*)FUN_0017a080(FUN_002bd148(0x140));
+    self->m_pTexture = reinterpret_cast<EmpireRenderTexture*>(
+        FUN_0017a080(FUN_002bd148(0x140)));
     if (mode == 0) {
         FUN_0017a488(self->m_pTexture, 0);
     } else {
@@ -3223,12 +3223,12 @@ extern "C" u8* FUN_002eba90(u8* selfPtr, s32 rows, s32 cols, s32 capacity, s32 m
     self->m_nLayer = 0;
     self->m_nCountA = 0;
     self->m_nCountB = 0;
-    self->m_pListA = (s32*)FUN_002bd178(capacity * 4);
-    self->m_pListB = (s32*)FUN_002bd178(capacity * 4);
+    self->m_pListA = static_cast<s32*>(FUN_002bd178(capacity * 4));
+    self->m_pListB = static_cast<s32*>(FUN_002bd178(capacity * 4));
     self->m_nCapacity = capacity;
-    FUN_002ec540(selfPtr, 0xFF);
-    FUN_002ec538(selfPtr, 0xFFFFFFFFu);
-    return selfPtr;
+    FUN_002ec540(reinterpret_cast<u8*>(self), 0xFF);
+    FUN_002ec538(reinterpret_cast<u8*>(self), 0xFFFFFFFFu);
+    return self;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eba90);
