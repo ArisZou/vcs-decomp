@@ -5,6 +5,7 @@
 #include "CCollision.h"
 #include "CWeapon.h"
 #include "CWanted.h"
+#include "CPlayerInfo.h"
 
 class CVehicle;
 class CFire;
@@ -374,6 +375,8 @@ public:
         PED_FOLLOW_PATH = 0x0B,
         PED_FIGHT = 0x11,
         PED_CHAT = 0x14,
+        PED_SOLICIT = 0x1C,
+        PED_BUY_ICECREAM = 0x1D,
         PED_ON_FIRE = 0x20,
         PED_ANSWER_MOBILE = 0x24,
         PED_ARREST_PLAYER = 0x36,
@@ -477,7 +480,10 @@ public:
             u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
             u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16
-            u64 m_nPedFlagsPad17_22 : 6;
+            u64 m_nPedFlagsPad17_18 : 2;
+            u64 bFleeWhenStanding : 1;            // 0x1D0 bit 19 (0x80000)
+            u64 bGotUpOfMyOwnAccord : 1;          // 0x1D0 bit 20 (0x100000)
+            u64 m_nPedFlagsPad21_22 : 2;
             u64 bHasBeenPhotographed : 1;         // 0x1D0 bit 23 (0x800000)
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
             u64 m_nPedFlagsPad25 : 1;
@@ -965,9 +971,7 @@ public:
         return ((CPedHostInfo* (*)(CPed*))((void**)m_vtable)[28])(this);
     }
 
-    inline void FlagToDestroyWhenNextProcessed() {
-        ((void (*)(CPed*))((void**)m_vtable)[0x54 / 4])(this);
-    }
+    void FlagToDestroyWhenNextProcessed() __asm__("FUN_00210780");
 
     inline void SetWeaponLockOnTarget(CEntity* target) {
         ((void (*)(CPed*, CEntity*))((void**)m_vtable)[31])(this, target);
@@ -1054,6 +1058,15 @@ public:
     void ClearWaitState() __asm__("FUN_0020eb78");
     void Wait() __asm__("FUN_0020f638");
     void RestoreHeadingRate() __asm__("FUN_00210720");
+    static void DeleteSunbatheIdleAnimCB(CAnimBlendAssociation* assoc, void* arg) __asm__("FUN_00210630");
+    void SetSolicit(s32 time) __asm__("FUN_002108b0");
+    void Solicit() __asm__("FUN_00210a78");
+    void BuyIceCream() __asm__("FUN_00210d58");
+    void SetChat(CEntity* chatWith, u32 time) __asm__("FUN_0020aab0");
+    void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
+    void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");
+    void SetLeader(CEntity* leader) __asm__("FUN_00211868");
+    void SetVehicleAnim(CAnimBlendAssociation* assoc) __asm__("FUN_00219418");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");

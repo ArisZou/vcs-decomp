@@ -119,6 +119,11 @@ public:
             u64 bOffscreen : 1;           // 0x48 bit 42
             u64 m_nPad43_63 : 21;
         };
+        struct {
+            u64 m_nPad0_31 : 32;
+            u64 bRemoveFromWorld : 1; // 0x48 bit 32
+            u64 m_nPad33_63 : 31;
+        };
         u64 m_nFlags;            // 0x48 raw entity flags
     };
 
