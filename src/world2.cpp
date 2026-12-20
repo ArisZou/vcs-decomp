@@ -170,7 +170,7 @@ extern "C" {
     extern f32 D_004878A0;
     extern s32 D_0048A154;
     extern s32 D_0048A170;
-    extern s32 D_0048F048;
+    extern void* D_0048F048;
     extern s32 D_0048F3D0;
     extern RwRGBAReal D_004A6EE0;
     extern const char D_004A6B50[];
@@ -239,9 +239,9 @@ extern "C" {
     void FUN_00174a90(void*, s32);
     void FUN_00175198(s32, s32);
     void FUN_00177c98(void*);
-    void FUN_0018ece8(void*, void*, void*);
-    void FUN_002fd838(void);
-    void FUN_002fd668(void);
+    void FUN_0018ece8(CAnimBlendAssociation*, void (*)(void*, void*), void*);
+    void FUN_002fd838(void*, void*);
+    void FUN_002fd668(void*, void*);
     void FUN_0018f8f8(void*);
     void FUN_0018fa50(void*, s32);
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
@@ -260,16 +260,16 @@ extern "C" {
     u32 FUN_001ce738(f32, f32, void*, s32, s32);
     void FUN_001cece8(u32, u32, u32, u32, s32, s32);
     void FUN_001ced88(u32, u8, u8, u8);
-    void FUN_001d7940(f32, void*, void*, s32, s32, s32, s32);
+    void FUN_001d7940(f32, CPed*, CEntity*, s32, s32, s32, s32);
     void FUN_001e9040(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001e9078(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001f3060(void*);
     s32 FUN_001fbbf0(void*, void*);
-    s32 FUN_0020c320(void*);
-    void FUN_00219418(void*, u32);
-    void* FUN_00219438(void*);
-    u32 FUN_00224fd0(s32, u32, u32, u32);
-    u32 FUN_00225148(f32, s32, u32, u32, s32);
+    s32 FUN_0020c320(CPed*);
+    void FUN_00219418(CPed*, CAnimBlendAssociation*);
+    CAnimBlendAssociation* FUN_00219438(CPed*);
+    CAnimBlendAssociation* FUN_00224fd0(void*, RwObject*, s32, s32);
+    CAnimBlendAssociation* FUN_00225148(f32, void*, RwObject*, s32, s32);
     void FUN_00228f38(f32, s32, void*, void*, s32, void*, s32);
     u8* FUN_0022c010(void*, s32);
     void FUN_0022c068(f32, void*);
@@ -310,12 +310,12 @@ extern "C" {
     s32 FUN_002fbfa8(void*, s32, u32, s32);
     void FUN_002fc1f0(void);
     void FUN_002fc2e8(s32, void*, s32);
-    void FUN_00300818(void*, void*, s16, s32);
-    void FUN_003021c0(void*);
-    void FUN_00303800(CVectorPad* out, CBoat* boat, s32 component, s32 unk);
-    void FUN_00307550(void*, void*);
+    void FUN_00300818(CPed*, CBoat*, s16, s32);
+    void FUN_003021c0(CPed*);
+    void FUN_00303800(CVectorPad* out, CBoat* boat, u32 component, s32 unk);
+    void FUN_00307550(CPed*, CPed*);
     s32 FUN_0030c984(f32);
-    u32 FUN_00346898(void*, s32);
+    s32 FUN_00346898(CBoat*, s32);
     void FUN_00346a10(void*, void*, void*);
     void FUN_00347d20(f32, f32, f32, void*);
     void FUN_00347e78(f32, f32, f32, f32, f32, f32, void*);
@@ -515,10 +515,7 @@ extern "C" {
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
     void FUN_0019ecc8(void* boat);
-    void FUN_001a4548(CBoat* boat, CPed* ped, s32 door);
     void FUN_001a4b20(void* boat);
-    void FUN_001a4c50(CBoat* boat);
-    s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset);
     void FUN_001a5648(f32 damage, CBoat* boat);
     void FUN_001a6258(f32* col);
     void FUN_001a6310(void);
@@ -3790,42 +3787,40 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a3ac8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
-    u32 task = 0;
+void CBoat::ProcessPedEnterExit(CPed* ped, s32 door) {
+    CAnimBlendAssociation* task = NULL;
     CPed* targetPed = NULL;
 
-    if (boat->m_vehType != 2) {
-        if (D_0048F048 == 0) {
+    if (m_vehType != 2) {
+        if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        u32 anim = FUN_00346898(boat, 0);
-        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
-                            (u32)boat->m_nUnk460, anim);
+        s32 anim = FUN_00346898(this, 0);
+        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
         FUN_00219418(ped, task);
-        FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+        FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
         return;
     }
 
-    if (boat->m_nEntityStatus != 4) {
+    if (m_nEntityStatus != 4) {
         if (ped->m_vehDoor == 0x14) {
-            CPed* driver = (CPed*)boat->m_pDriver;
+            CPed* driver = m_pDriver;
             if (driver->m_nPedState == 0x37 &&
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
-                if (D_0048F048 == 0) {
+                if (D_0048F048 == NULL) {
                     FUN_0046fe00();
                 }
-                task = FUN_00225148(6.0f, D_0048F048, (u32)ped->m_pRwObject,
-                                    (u32)boat->m_nUnk460, 0xC4);
+                task = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject, m_nUnk460, 0xC4);
                 FUN_00219418(ped, task);
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
-                targetPed = (CPed*)boat->m_pDriver;
+                FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+                targetPed = m_pDriver;
             } else {
                 FUN_003021c0(ped);
             }
             goto tail;
         }
-        if ((u32)(door - 2) < 2) {
-            CPed* driver = (CPed*)boat->m_pDriver;
+        if (static_cast<u32>(door - 2) < 2) {
+            CPed* driver = m_pDriver;
             if (driver == NULL) {
                 if (door == 2) {
                     goto shared_anim_index1;
@@ -3835,66 +3830,64 @@ void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
             if (driver->m_nPedState == 0x37 &&
                 (driver->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 2) {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x76);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x77);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
-                targetPed = (CPed*)boat->m_pDriver;
-                boat->m_nGettingInFlags = -1;
+                FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+                targetPed = m_pDriver;
+                m_nGettingInFlags = -1;
             } else {
                 FUN_003021c0(ped);
             }
             goto tail;
         }
         {
-            if (FUN_003f3968(boat, 0) == NULL) {
+            if (FUN_003f3968(this, 0) == NULL) {
                 if (door == 4) {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    u32 anim = FUN_00346898(boat, 1);
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
-                                        (u32)boat->m_nUnk460, anim);
+                    s32 anim = FUN_00346898(this, 1);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
                     FUN_00219418(ped, task);
                     goto passenger_null_attach;
                 } else {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    u32 anim = FUN_00346898(boat, 0);
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
-                                        (u32)boat->m_nUnk460, anim);
+                    s32 anim = FUN_00346898(this, 0);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
                     FUN_00219418(ped, task);
                 }
             passenger_null_attach:
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
-            } else if (((CPed*)FUN_003f3968(boat, 0))->m_nPedState == 0x37 &&
-                       (((CPed*)FUN_003f3968(boat, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
+                FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
+            } else if (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedState == 0x37 &&
+                       (static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedFlags0 & 0x4000000000000ULL) == 0) {
                 if (door == 4) {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x76);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x76);
                     FUN_00219418(ped, task);
                 } else {
-                    if (D_0048F048 == 0) {
+                    if (D_0048F048 == NULL) {
                         FUN_0046fe00();
                     }
-                    task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject, 0, 0x77);
+                    task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, 0, 0x77);
                     FUN_00219418(ped, task);
                 }
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
-                targetPed = (CPed*)FUN_003f3968(boat, 0);
-                boat->m_nGettingInFlags = -1;
+                FUN_0018ece8(FUN_00219438(ped), FUN_002fd668, ped);
+                targetPed = static_cast<CPed*>(FUN_003f3968(this, 0));
+                m_nGettingInFlags = -1;
             } else {
                 FUN_003021c0(ped);
             }
@@ -3902,11 +3895,10 @@ void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
         }
     } else {
         if (ped->m_vehDoor == 0x14) {
-            if (D_0048F048 == 0) {
+            if (D_0048F048 == NULL) {
                 FUN_0046fe00();
             }
-            task = FUN_00225148(6.0f, D_0048F048, (u32)ped->m_pRwObject,
-                                (u32)boat->m_nUnk460, 0xC4);
+            task = FUN_00225148(6.0f, D_0048F048, ped->m_pRwObject, m_nUnk460, 0xC4);
             goto assign_2fd838;
         }
         if (door == 2 || door == 4) {
@@ -3916,44 +3908,42 @@ void FUN_001a4548(CBoat* boat, CPed* ped, s32 door) {
     }
 
 shared_anim_index1:
-    if (D_0048F048 == 0) {
+    if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
     {
-        u32 anim = FUN_00346898(boat, 1);
-        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
-                            (u32)boat->m_nUnk460, anim);
+        s32 anim = FUN_00346898(this, 1);
+        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
     }
 assign_2fd838:
     FUN_00219418(ped, task);
     goto attach_2fd838;
 
 shared_anim_index0:
-    if (D_0048F048 == 0) {
+    if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
     {
-        u32 anim = FUN_00346898(boat, 0);
-        task = FUN_00224fd0(D_0048F048, (u32)ped->m_pRwObject,
-                            (u32)boat->m_nUnk460, anim);
+        s32 anim = FUN_00346898(this, 0);
+        task = FUN_00224fd0(D_0048F048, ped->m_pRwObject, m_nUnk460, anim);
     }
     FUN_00219418(ped, task);
 
 attach_2fd838:
-    FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+    FUN_0018ece8(FUN_00219438(ped), FUN_002fd838, ped);
 
 tail:
     if (targetPed != NULL) {
-        FUN_00300818(targetPed, boat, ped->m_vehDoor, 0);
+        FUN_00300818(targetPed, this, ped->m_vehDoor, 0);
         if (FUN_0020c320(targetPed) != 0) {
             FUN_00307550(targetPed, ped);
         }
-        if (ped->m_nPedType == 6 && targetPed == (CPed*)FUN_0024a430() &&
-            boat->m_vehType == 6) {
+        if (ped->m_nPedType == 6 && targetPed == static_cast<CPed*>(FUN_0024a430()) &&
+            m_vehType == 6) {
             ped->m_nUnk91C = 1;
         }
-        if (targetPed == (CPed*)boat->m_pDriver && FUN_003f3968(boat, 0) != NULL) {
-            FUN_00300818(FUN_003f3968(boat, 0), boat, 0xB, 0);
+        if (targetPed == m_pDriver && FUN_003f3968(this, 0) != NULL) {
+            FUN_00300818(static_cast<CPed*>(FUN_003f3968(this, 0)), this, 0xB, 0);
         }
     }
 }
@@ -4006,34 +3996,34 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_001a4c50(CBoat* boat) {
-    f32 damage = (boat->m_fDamageImpulse * 800.0f) / boat->m_fMass;
-    if (boat->m_nEntityStatus == 0) {
+void CBoat::DamageOccupants() {
+    f32 damage = (m_fDamageImpulse * 800.0f) / m_fMass;
+    if (m_nEntityStatus == 0) {
         damage *= 0.65f;
-    } else if (boat->m_nVehicleCreatedBy == 2) {
+    } else if (m_nVehicleCreatedBy == 2) {
         damage *= 0.4f;
     }
 
-    if (!boat->m_bCanBeDamaged) {
+    if (!m_bCanBeDamaged) {
         return;
     }
 
-    if (boat->m_nEntityStatus == 0) {
+    if (m_nEntityStatus == 0) {
         FUN_0028b270();
     }
 
-    CVectorPad damageNormal = boat->DamageNormal();
+    CVectorPad damageNormal = DamageNormal();
     f32 dir[2];
     dir[0] = -damageNormal.x;
     dir[1] = -damageNormal.y;
 
-    CPed* driver = (CPed*)boat->m_pDriver;
+    CPed* driver = m_pDriver;
     if (driver == NULL || driver->m_nPedState != 0x37 || !(D_004864A4 < damage)) {
         return;
     }
 
     f32 coeff;
-    if (0.85f < fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.up))) {
+    if (0.85f < fabsf_ps2(DotProduct(damageNormal, m_matrix.up))) {
         f32 z = maxf_ps2(damageNormal.z, 0.0f);
         if (z < 0.85f) {
             z = 0.0f;
@@ -4043,11 +4033,11 @@ void FUN_001a4c50(CBoat* boat) {
         coeff = D_004864B0;
     }
 
-    f32 atDot = DotProduct(damageNormal, boat->m_matrix.at);
+    f32 atDot = DotProduct(damageNormal, m_matrix.at);
     f32 posDot = maxf_ps2(atDot, 0.0f);
     f32 negDot = atDot < 0.0f ? atDot : 0.0f;
-    damage = damage * ((coeff * fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.up)) +
-                        D_004864B4 * fabsf_ps2(DotProduct(damageNormal, boat->m_matrix.right)) +
+    damage = damage * ((coeff * fabsf_ps2(DotProduct(damageNormal, m_matrix.up)) +
+                        D_004864B4 * fabsf_ps2(DotProduct(damageNormal, m_matrix.right)) +
                         D_004864B8 * posDot) -
                        D_004864BC * negDot);
 
@@ -4056,30 +4046,34 @@ void FUN_001a4c50(CBoat* boat) {
     }
 
     s32 side = -10;
-    driver = (CPed*)boat->m_pDriver;
+    driver = m_pDriver;
     if (driver != NULL) {
         side = FUN_001fbbf0(driver, dir);
         if (0.0f < driver->m_fHealth) {
-            FUN_001d7940(D_004864C0 * damage, driver, boat->m_pDamageEntity, 0x2A, 0, (u8)side, 0);
+            FUN_001d7940(D_004864C0 * damage, driver, m_pDamageEntity, 0x2A, 0,
+                         static_cast<u8>(side), 0);
         }
         if (driver != NULL && driver->m_nPedState == 0x37) {
-            FUN_003f0a58(boat, 0x2A, (u8)side, driver, 0);
+            FUN_003f0a58(this, 0x2A, static_cast<u8>(side), driver, 0);
         }
     }
 
-    if (FUN_003f3968(boat, 0) == NULL) {
+    if (FUN_003f3968(this, 0) == NULL) {
         return;
     }
     if (side == -10) {
-        CPed* passenger = (CPed*)FUN_003f3968(boat, 0);
+        CPed* passenger = static_cast<CPed*>(FUN_003f3968(this, 0));
         side = FUN_001fbbf0(passenger, dir);
     }
-    CPed* passenger = (CPed*)FUN_003f3968(boat, 0);
+    CPed* passenger = static_cast<CPed*>(FUN_003f3968(this, 0));
     if (0.0f < passenger->m_fHealth) {
-        FUN_001d7940(D_004864C0 * damage, FUN_003f3968(boat, 0), boat->m_pDamageEntity, 0x2A, 0, (u8)side, 0);
+        FUN_001d7940(D_004864C0 * damage, static_cast<CPed*>(FUN_003f3968(this, 0)),
+                     m_pDamageEntity, 0x2A, 0, static_cast<u8>(side), 0);
     }
-    if (FUN_003f3968(boat, 0) != NULL && ((CPed*)FUN_003f3968(boat, 0))->m_nPedState == 0x37) {
-        FUN_003f0a58(boat, 0x2A, (u8)side, FUN_003f3968(boat, 0), 0);
+    if (FUN_003f3968(this, 0) != NULL &&
+        static_cast<CPed*>(FUN_003f3968(this, 0))->m_nPedState == 0x37) {
+        FUN_003f0a58(this, 0x2A, static_cast<u8>(side),
+                     static_cast<CPed*>(FUN_003f3968(this, 0)), 0);
     }
 }
 #else
@@ -4087,38 +4081,38 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a4c50);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::IsRoomForPedToLeaveCar)
-s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset) {
+bool CBoat::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
     colPoint.m_vecPosition.x = 0.0f;
     colPoint.m_vecPosition.y = 0.0f;
     colPoint.m_vecPosition.z = 0.0f;
 
-    CVehicleModelInfo* mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(boat->m_nModelIndex);
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
     CVectorPad seatPos;
-    if (door == 9 || door == 11) {
+    if (component == 9 || component == 11) {
         seatPos = mi->m_positions[5];
     } else {
         seatPos = mi->GetFrontSeatPosn();
     }
-    if ((u32)(door - 10) < 2) {
+    if (component - 10 < 2) {
         seatPos.x = -seatPos.x;
     }
-    seatPos = boat->m_matrix * seatPos;
+    seatPos = m_matrix * seatPos;
 
     CVectorPad doorPos;
-    FUN_00303800(&doorPos, boat, door, 0);
-    if (offset != NULL) {
-        CVectorPad off = *offset;
-        if ((u32)(door - 8) < 2) {
+    FUN_00303800(&doorPos, this, component, 0);
+    if (doorOffset != NULL) {
+        CVectorPad off = *doorOffset;
+        if (component - 8 < 2) {
             off.x = -off.x;
         }
-        CVectorPad rotated = Multiply3x3(boat->m_matrix, off);
+        CVectorPad rotated = Multiply3x3(m_matrix, off);
         doorPos.x += rotated.x;
         doorPos.y += rotated.y;
         doorPos.z += rotated.z;
     }
-    if (boat->m_matrix.at.z < 0.0f) {
+    if (m_matrix.at.z < 0.0f) {
         seatPos.z += 0.5f;
         doorPos.z += 0.5f;
     }
@@ -4137,24 +4131,24 @@ s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset) {
     pedPos.z = seatPos.z + diff.z * scale;
 
     if (CWorld::GetIsLineOfSightClear(&seatPos, &pedPos, 1, 0, 0, 1, 0, 0, 0, 1) == 0) {
-        return 0;
+        return false;
     }
-    if (FUN_00197908(0.6f, &doorPos, boat, 1, 1, 0, 1, 0, 0, 0, 1) != 0) {
-        return 0;
+    if (CWorld::TestSphereAgainstWorld(0.6f, &doorPos, this, 1, 1, 0, 1, 0, 0, 0, 1) != NULL) {
+        return false;
     }
 
     s32 hitRoof = CWorld::ProcessVerticalLine(1000.0f, &doorPos, &colPoint, &hitEntity,
                                               1, 0, 0, 1, 0, 0, NULL, 1);
     f32 roofZ = colPoint.m_vecPosition.z;
     if (hitRoof != 0 && doorPos.z < roofZ && roofZ < doorPos.z + 0.6f) {
-        return 0;
+        return false;
     }
 
     f32 groundZ = 0.0f;
-    if (!boat->m_bIsInWater) {
+    if (!m_bIsInWater) {
         if (CWorld::ProcessVerticalLine(-1000.0f, &doorPos, &colPoint, &hitEntity,
                                         1, 0, 0, 1, 0, 0, NULL, 1) == 0) {
-            return 0;
+            return false;
         }
         groundZ = colPoint.m_vecPosition.z;
     } else {
@@ -4162,9 +4156,9 @@ s32 FUN_001a5068(CBoat* boat, s32 door, CVectorPad* offset) {
     }
 
     if (roofZ != 0.0f && roofZ < groundZ) {
-        return 0;
+        return false;
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
@@ -4237,7 +4231,7 @@ void FUN_001a5648(f32 damage, CBoat* boat) {
     }
 
     if (boat->m_vehType == 2) {
-        FUN_001a4c50(boat);
+        boat->DamageOccupants();
     }
 
     if (boat->m_fHealth <= 460.0f && boat->m_nEntityStatus != STATUS_WRECKED &&
