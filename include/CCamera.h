@@ -196,6 +196,10 @@ struct CCam {
     void Process_LightHouse(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_002a39b0");
     bool GetLookOverShoulderPos(CEntity* Target, CPed* Cop, const CVectorPad& TargetCoors, CVectorPad& SourceOut) __asm__("FUN_002a40e0");
     bool GetLookAlongGroundPos(CEntity* Target, CPed* Cop, const CVectorPad& TargetCoors, CVectorPad& SourceOut) __asm__("FUN_002a4538");
+    bool GetLookFromLampPostPos(CEntity* Target, CPed* Cop, const CVectorPad& TargetCoors, CVectorPad& SourceOut) __asm__("FUN_002a4740");
+    void Process_Circle(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_002a4b50");
+    void AdjustNearClipForGeometry(f32 minNear) __asm__("FUN_002a4d90");
+    s32 FitNearClipToWorld(const CVectorPad& TargetPos, s32 mode) __asm__("FUN_002a4ec8");
 };
 
 struct CCamera {

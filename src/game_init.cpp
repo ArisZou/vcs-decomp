@@ -166,7 +166,6 @@ extern "C" {
     void FUN_0018f400(f32, void*);
     void* FUN_0024a3e0(void);
     f32 FUN_002a4d38(u8*);
-    s32 FUN_002a4ec8(CCam*, const CVectorPad*, s32);
     s16 FUN_00286148(void*);
     s32 FUN_00286630(void*);
     s16 FUN_00286af0(void*);
@@ -194,7 +193,6 @@ extern "C" {
     s32 FUN_002af658(void*);
     void FUN_004792c0(void*);
     void FUN_002a5590(CCam*, const CVector*);
-    void FUN_002a4d90(CCam*, f32);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
     s32 FUN_0026f108(f32, f32, f32, f32*);
     void FUN_0010de00(void*, u8);
@@ -210,7 +208,6 @@ extern "C" {
     f32 FUN_001967f8(f32, f32, f32, s32*);
     f32 FUN_004080b8(void);
     void FUN_0036d480(CEntity*, CEntity**);
-    s32 FUN_002a4740(CCam*, CEntity*, CPed*, const CVectorPad*, CVectorPad*);
     void FUN_0010e1a0(void*, s32, s32);
     void FUN_0010e128(void*, s32, u32);
     u8 FUN_0010e1c8(void*, u32);
@@ -547,7 +544,7 @@ bool CCam::ProcessArrestCamOne(void) {
                 }
                 break;
             case ARRESTCAM_LAMPPOST:
-                foundPos = FUN_002a4740(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
+                foundPos = GetLookFromLampPostPos(static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, targetPos, camSource);
                 break;
             }
 
@@ -1199,7 +1196,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
     TheCamera.m_bCamDirectlyInFront = 0;
     FUN_004792c0(this);
     FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
-    FUN_002a4d90(this, 0.1f);
+    AdjustNearClipForGeometry(0.1f);
 
     Front = targetCoors - Source;
     FUN_002924a0(this);
@@ -1738,7 +1735,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
         FUN_0018f400(1000.0f, D_0051E490);
     }
 
-    FUN_002a4ec8(this, &targetCoors, stickInUse ? 2 : 1);
+    FitNearClipToWorld(targetCoors, stickInUse ? 2 : 1);
     if (FUN_00285dd0(FUN_002852a8(0)) == 0) {
         Process_PlayerInsidePed();
     }
@@ -2956,30 +2953,48 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4538);
 #endif
 
 #ifdef NON_MATCHING
+// Model index values for the lamp post, street light and traffic light objects.
+struct tLampPostModelIndices {
+    u8 m_pad00[0x06];
+    u16 m_nTrafficLightsMiami;            // 0x06
+    u16 m_nTrafficLightsTwoVertical;      // 0x08
+    u16 m_nSingleStreetLights1;           // 0x0A
+    u16 m_nSingleStreetLights2;           // 0x0C
+    u16 m_nSingleStreetLights3;           // 0x0E
+    u8 m_pad10[0x02];
+    u16 m_nStreetLamp1;                   // 0x12
+    u16 m_nStreetLamp2;                   // 0x14
+    u8 m_pad16[0xB8 - 0x16];
+    u16 m_nBollardLight;                  // 0xB8
+    u8 m_padBA[0xE2 - 0xBA];
+    u16 m_nMLampPost;                     // 0xE2
+    u8 m_padE4[0xE8 - 0xE4];
+    u16 m_nTelPole02;                     // 0xE8
+};
+
 static inline bool IsLampPostModel(s16 model) {
-    u8* models = D_0048A040;
-    return model == *(u16*)(models + 0x0A) ||
-           model == *(u16*)(models + 0x0C) ||
-           model == *(u16*)(models + 0x0E) ||
-           model == *(u16*)(models + 0xB8) ||
-           model == *(u16*)(models + 0xE2) ||
-           model == *(u16*)(models + 0x12) ||
-           model == *(u16*)(models + 0x14) ||
-           model == *(u16*)(models + 0xE8) ||
-           model == *(u16*)(models + 0x06) ||
-           model == *(u16*)(models + 0x08);
+    const tLampPostModelIndices* indices =
+        reinterpret_cast<const tLampPostModelIndices*>(D_0048A040);
+    return model == indices->m_nSingleStreetLights1 ||
+           model == indices->m_nSingleStreetLights2 ||
+           model == indices->m_nSingleStreetLights3 ||
+           model == indices->m_nBollardLight ||
+           model == indices->m_nMLampPost ||
+           model == indices->m_nStreetLamp1 ||
+           model == indices->m_nStreetLamp2 ||
+           model == indices->m_nTelPole02 ||
+           model == indices->m_nTrafficLightsMiami ||
+           model == indices->m_nTrafficLightsTwoVertical;
 }
 
-// CCam::GetLookFromLampPostPos
-extern "C" s32 FUN_002a4740(CCam* cam, CEntity* target, CPed* cop,
-                            const CVectorPad* targetCoors, CVectorPad* sourceOut) {
-    (void)cam;
+bool CCam::GetLookFromLampPostPos(CEntity* target, CPed* cop,
+                                  const CVectorPad& targetCoors, CVectorPad& sourceOut) {
     (void)target;
     (void)cop;
     s16 numObjects;
     CEntity* objects[16];
     CEntity* nearestLampPost = NULL;
-    FUN_00194858(30.0f, targetCoors, 1, &numObjects, 15, objects,
+    FUN_00194858(30.0f, &targetCoors, 1, &numObjects, 15, objects,
                  0, 0, 0, 1, 1, 0);
     f32 nearestDist = 10000.0f;
     for (s32 i = 0; i < numObjects; i++) {
@@ -2990,18 +3005,18 @@ extern "C" s32 FUN_002a4740(CCam* cam, CEntity* target, CPed* cop,
         if (!IsLampPostModel(object->m_nModelIndex)) {
             continue;
         }
-        f32 dist = (object->GetPosition() - *targetCoors).Magnitude2D();
+        f32 dist = (object->GetPosition() - targetCoors).Magnitude2D();
         if (AbsF(17.0f - dist) < nearestDist) {
             CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[object->m_nModelIndex];
             CVectorPad testStart = modelInfo->GetColModel()->m_boundBox.m_vecMax;
             testStart = object->GetMatrix() * testStart;
-            CVectorPad testEnd = testStart - *targetCoors;
+            CVectorPad testEnd = testStart - targetCoors;
             testEnd.Normalise();
-            testEnd += *targetCoors;
+            testEnd += targetCoors;
             if (CWorld::GetIsLineOfSightClear(&testStart, &testEnd, 1, 0, 0, 0, 0, 1, 1, 0)) {
                 nearestDist = AbsF(17.0f - dist);
                 nearestLampPost = object;
-                *sourceOut = testStart;
+                sourceOut = testStart;
             }
         }
     }
@@ -3012,23 +3027,23 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4740);
 #endif
 
 #ifdef NON_MATCHING
-// Places a camera four units in front of its target at the current clock angle.
-extern "C" void FUN_002a4b50(CCam* cam, const CVectorPad* target) {
-    cam->FOV = 70.0f;
+// Places the circle camera four units in front of its target at the current clock angle.
+void CCam::Process_Circle(const CVectorPad& CameraTarget, f32, f32, f32) {
+    FOV = 70.0f;
 
-    f32 c = FUN_0044a0e0(0.7f);
-    f32 angle = (f32)(D_004CD104 & 0xfff) * 0.0015339808f;
-    cam->Front.x = c * FUN_0044a2d0(angle);
+    f32 cosPitch = FUN_0044a0e0(0.7f);
+    f32 angle = (f32)(CTimer::GetTimeInMilliseconds() & 0xfff) * 0.0015339808f;
+    Front.x = cosPitch * FUN_0044a2d0(angle);
 
-    c = FUN_0044a0e0(0.7f);
-    angle = (f32)(D_004CD104 & 0xfff) * 0.0015339808f;
-    cam->Front.y = c * FUN_0044a0e0(angle);
-    cam->Front.z = -FUN_0044a2d0(0.7f);
+    cosPitch = FUN_0044a0e0(0.7f);
+    angle = (f32)(CTimer::GetTimeInMilliseconds() & 0xfff) * 0.0015339808f;
+    Front.y = cosPitch * FUN_0044a0e0(angle);
+    Front.z = -FUN_0044a2d0(0.7f);
 
-    cam->Source.x = target->x - cam->Front.x * 4.0f;
-    cam->Source.y = target->y - cam->Front.y * 4.0f;
-    cam->Source.z = target->z - cam->Front.z * 4.0f + 1.0f;
-    FUN_002924a0(cam);
+    Source.x = CameraTarget.x - Front.x * 4.0f;
+    Source.y = CameraTarget.y - Front.y * 4.0f;
+    Source.z = CameraTarget.z - Front.z * 4.0f + 1.0f;
+    FUN_002924a0(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a4b50);
@@ -3041,20 +3056,19 @@ extern "C" f32 FUN_002a4d38(u8* self) {
 }
 
 #ifdef NON_MATCHING
-// CCam::AdjustNearClipForGeometry
-extern "C" void FUN_002a4d90(CCam* cam, f32 minNear) {
+void CCam::AdjustNearClipForGeometry(f32 minNear) {
     for (;;) {
-        f32 tanHalfFov = FUN_0044a3c0(cam->FOV * 0.008726647f);
+        f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
         f32 nearClip = FUN_0018f448(D_0051E490);
         if (nearClip < minNear) {
             return;
         }
         CVectorPad probe(
-            cam->Source.x + cam->Front.x * nearClip,
-            cam->Source.y + cam->Front.y * nearClip,
-            cam->Source.z + cam->Front.z * nearClip);
+            Source.x + Front.x * nearClip,
+            Source.y + Front.y * nearClip,
+            Source.z + Front.z * nearClip);
         if (FUN_00197908(nearClip * tanHalfFov * 1.15f, &probe,
-                         cam->CamTargetEntity, 1, 0, 0, 0, 0, 0) == 0) {
+                         CamTargetEntity, 1, 0, 0, 0, 0, 0) == 0) {
             return;
         }
         FUN_0018f3b0(nearClip * 0.75f, D_0051E490);
@@ -3069,11 +3083,11 @@ INCLUDE_ASM("asm/nonmatchings/game_init", func_002A4EC4);
 #ifdef NON_MATCHING
 // Fits the follow-ped camera's near plane against the world, pushing the
 // camera probe out of collisions and shrinking the near clip when blocked.
-// Keeps the last good probe in cam->m_vecUnk90 when fitting fails.
-extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
-    f32 tanHalfFov = FUN_0044a3c0(cam->FOV * 0.008726646f);
+// Keeps the last good probe in m_vecUnk90 when fitting fails.
+s32 CCam::FitNearClipToWorld(const CVectorPad& targetPos, s32 mode) {
+    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726646f);
     f32 nearClip = FUN_0018f448(D_0051E490);
-    CVectorPad originalSource = cam->Source;
+    CVectorPad originalSource = Source;
     s32 failed = 0;
     f32 radius = 0.0f;
     CVectorPad probe;
@@ -3081,11 +3095,11 @@ extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
     for (;;) {
         nearClip = FUN_0018f448(D_0051E490);
         radius = nearClip * tanHalfFov * 1.15f;
-        probe = cam->Source + cam->Front * nearClip;
+        probe = Source + Front * nearClip;
 
         s32 i = 0;
         for (;;) {
-            if (FUN_00197908(radius, &probe, cam->CamTargetEntity,
+            if (FUN_00197908(radius, &probe, CamTargetEntity,
                              1, 0, 0, 0, 0, 0) == 0) {
                 break;
             }
@@ -3097,7 +3111,7 @@ extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
 
         s32 blocked = 0;
         if (i == 4 &&
-            FUN_00197908(radius, &probe, cam->CamTargetEntity,
+            FUN_00197908(radius, &probe, CamTargetEntity,
                          1, 0, 0, 0, 0, 0) != 0) {
             blocked = 1;
         }
@@ -3105,7 +3119,7 @@ extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
         if (!blocked) {
             CColPoint colPoint;
             CEntity* hitEntity = NULL;
-            if (FUN_001908c0(&probe, &cam->m_vecUnk90, &colPoint, &hitEntity,
+            if (FUN_001908c0(&probe, &m_vecUnk90, &colPoint, &hitEntity,
                              1, 0, 0, 0, 0, 0, 0, 0, 0) != 0) {
                 CVectorPad delta = colPoint.m_vecPosition - probe;
                 if (DotProduct(delta, colPoint.m_vecNormal) > 0.0f) {
@@ -3128,47 +3142,47 @@ extern "C" s32 FUN_002a4ec8(CCam* cam, const CVectorPad* targetPos, s32 mode) {
 
     bool restoreLastGood = false;
     if (failed) {
-        restoreLastGood = !(cam->m_vecUnk90.x == 0.0f &&
-                            cam->m_vecUnk90.y == 0.0f &&
-                            cam->m_vecUnk90.z == 0.0f);
+        restoreLastGood = !(m_vecUnk90.x == 0.0f &&
+                            m_vecUnk90.y == 0.0f &&
+                            m_vecUnk90.z == 0.0f);
     }
 
     if (restoreLastGood) {
         D_00487E14 = 1;
-        probe = cam->m_vecUnk90;
+        probe = m_vecUnk90;
         nearClip = D_00514A34;
         FUN_0018f3b0(nearClip, D_0051E490);
     } else {
-        cam->m_vecUnk90 = probe;
+        m_vecUnk90 = probe;
         D_00514A38 = radius;
         D_00514A34 = FUN_0018f448(D_0051E490);
     }
 
     if (mode != 0) {
         if (mode == 1) {
-            cam->Front.x = targetPos->x - probe.x;
-            cam->Front.y = targetPos->y - probe.y;
-            cam->Front.z = targetPos->z - probe.z;
-            cam->Front.pad = probe.pad;
+            Front.x = targetPos.x - probe.x;
+            Front.y = targetPos.y - probe.y;
+            Front.z = targetPos.z - probe.z;
+            Front.pad = probe.pad;
         } else {
-            cam->Front.x = targetPos->x - cam->Source.x;
-            cam->Front.y = targetPos->y - cam->Source.y;
-            cam->Front.z = targetPos->z - cam->Source.z;
-            cam->Front.pad = probe.pad;
+            Front.x = targetPos.x - Source.x;
+            Front.y = targetPos.y - Source.y;
+            Front.z = targetPos.z - Source.z;
+            Front.pad = probe.pad;
         }
-        cam->Front.Normalise();
-        FUN_002924a0(cam);
+        Front.Normalise();
+        FUN_002924a0(this);
     }
 
-    cam->Source.x = probe.x - cam->Front.x * nearClip;
-    cam->Source.y = probe.y - cam->Front.y * nearClip;
-    cam->Source.z = probe.z - cam->Front.z * nearClip;
-    cam->Source.pad = probe.pad;
+    Source.x = probe.x - Front.x * nearClip;
+    Source.y = probe.y - Front.y * nearClip;
+    Source.z = probe.z - Front.z * nearClip;
+    Source.pad = probe.pad;
 
-    CVectorPad delta = *targetPos - cam->Source;
+    CVectorPad delta = targetPos - Source;
     if (delta.MagnitudeSqr() > 8.0f) {
-        cam->Source = originalSource;
-        cam->m_vecUnk90 = cam->Source;
+        Source = originalSource;
+        m_vecUnk90 = Source;
     }
     return 1;
 }
@@ -3195,27 +3209,29 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5590);
 #endif
 
 #ifdef NON_MATCHING
-// FindSplinePathPositionVector
-extern "C" void FUN_002a5620(f32* out, const f32* spline, u32 time, u32* marker) {
+void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
+                                  u32& marker) __asm__("FUN_002a5620");
+void FindSplinePathPositionVector(CVectorPad* out, const f32* spline, u32 time,
+                                  u32& marker) {
     u32 numFrames = (u32)FUN_0030c984(spline[0]);
-    bool canAdvance = (((*marker - 1U) / 10U) <= numFrames);
+    bool canAdvance = (((marker - 1U) / 10U) <= numFrames);
     if (!canAdvance) {
-        *marker = (numFrames - 1) * 10 + 1;
+        marker = (numFrames - 1) * 10 + 1;
     }
 
     u32 timeDelta = (u32)FUN_0030c984(
-        (spline[*marker] - spline[*marker - 10]) * 1000.0f);
+        (spline[marker] - spline[marker - 10]) * 1000.0f);
     u32 endTime = (u32)FUN_0030c984(spline[numFrames * 10 - 9] * 1000.0f);
 
     if (time < endTime && timeDelta < 0x4c && canAdvance) {
-        u32 markerValue = *marker;
+        u32 markerValue = marker;
         for (;;) {
-            *marker = markerValue + 10;
+            marker = markerValue + 10;
             if (numFrames < ((markerValue + 9) / 10)) {
-                *marker = (numFrames - 1) * 10 + 1;
+                marker = (numFrames - 1) * 10 + 1;
                 canAdvance = false;
             }
-            markerValue = *marker;
+            markerValue = marker;
             timeDelta = (u32)FUN_0030c984(
                 (spline[markerValue] - spline[markerValue - 10]) * 1000.0f);
             if (timeDelta >= 0x4c || !canAdvance) {
@@ -3227,7 +3243,7 @@ extern "C" void FUN_002a5620(f32* out, const f32* spline, u32 time, u32* marker)
     if ((f32)timeDelta <= 0.0f) {
         timeDelta = 0;
     }
-    u32 startTime = (u32)FUN_0030c984(spline[*marker - 10] * 1000.0f);
+    u32 startTime = (u32)FUN_0030c984(spline[marker - 10] * 1000.0f);
 
     f32 ratio = ((f32)time - (f32)startTime) / (f32)timeDelta;
     if (ratio > 1.0f) {
@@ -3241,23 +3257,23 @@ extern "C" void FUN_002a5620(f32* out, const f32* spline, u32 time, u32* marker)
     }
 
     f32 invRatio = 1.0f - ratio;
-    f32 p0x = spline[*marker - 9];
-    f32 p0y = spline[*marker - 8];
-    f32 p0z = spline[*marker - 7];
-    f32 p1x = spline[*marker - 3];
-    f32 p1y = spline[*marker - 2];
-    f32 p1z = spline[*marker - 1];
-    f32 p2x = spline[*marker + 4];
-    f32 p2y = spline[*marker + 5];
-    f32 p2z = spline[*marker + 6];
-    f32 p3x = spline[*marker + 1];
-    f32 p3y = spline[*marker + 2];
-    f32 p3z = spline[*marker + 3];
+    f32 p0x = spline[marker - 9];
+    f32 p0y = spline[marker - 8];
+    f32 p0z = spline[marker - 7];
+    f32 p1x = spline[marker - 3];
+    f32 p1y = spline[marker - 2];
+    f32 p1z = spline[marker - 1];
+    f32 p2x = spline[marker + 4];
+    f32 p2y = spline[marker + 5];
+    f32 p2z = spline[marker + 6];
+    f32 p3x = spline[marker + 1];
+    f32 p3y = spline[marker + 2];
+    f32 p3z = spline[marker + 3];
 
     if (p1x == p0x && p1y == p0y && p1z == p0z) {
-        out[0] = p0x + ratio * (p3x - p0x);
-        out[1] = p0y + ratio * (p3y - p0y);
-        out[2] = p0z + ratio * (p3z - p0z);
+        out->x = p0x + ratio * (p3x - p0x);
+        out->y = p0y + ratio * (p3y - p0y);
+        out->z = p0z + ratio * (p3z - p0z);
     } else {
         f32 invRatioSqr = invRatio * invRatio;
         f32 invRatioCubed = invRatioSqr * invRatio;
@@ -3265,17 +3281,17 @@ extern "C" void FUN_002a5620(f32* out, const f32* spline, u32 time, u32* marker)
         f32 quadraticBlend = 3.0f * ratio * ratio;
         f32 ratioCubed = ratio * ratio * ratio;
 
-        out[0] = invRatioCubed * p0x + linearBlend * p1x +
+        out->x = invRatioCubed * p0x + linearBlend * p1x +
                  quadraticBlend * p2x * invRatio + ratioCubed * p3x;
-        out[1] = invRatioCubed * p0y + linearBlend * p1y +
+        out->y = invRatioCubed * p0y + linearBlend * p1y +
                  quadraticBlend * p2y * invRatio + ratioCubed * p3y;
-        out[2] = invRatioCubed * p0z + linearBlend * p1z +
+        out->z = invRatioCubed * p0z + linearBlend * p1z +
                  quadraticBlend * p2z * invRatio + ratioCubed * p3z;
     }
 
-    out[0] += D_006F4D00.x;
-    out[1] += D_006F4D00.y;
-    out[2] += D_006F4D00.z;
+    out->x += D_006F4D00.x;
+    out->y += D_006F4D00.y;
+    out->z += D_006F4D00.z;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a5620);
