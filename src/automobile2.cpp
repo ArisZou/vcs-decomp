@@ -53,14 +53,14 @@ extern "C" {
     void* FUN_003f4040(void);
     void FUN_003f3d88(void* text, s32 x, s32 y, void* color, void* rect, s32 unk);
     s32 FUN_00410ab0(void* self, void* node);
-    void FUN_003e29f8(void* str, s32 id, s32 unk);
-    s32 FUN_00387ad0(void* node, s32 str);
-    s32 FUN_00387e40(s32 node, s32 str);
-    void FUN_00471070(void* out, s32 node, void* buf);
-    u32 FUN_003e2780(void* str);
-    s32 FUN_004605d0(s32 node);
+    void FUN_003e29f8(FXString* str, s32 id, s32 unk);
+    void* FUN_00387ad0(void* node, const char* str);
+    const char* FUN_00387e40(void* node, const char* str);
+    void FUN_00471070(FXString* out, const char* str, void* buf);
+    s32 FUN_003e2780(FXString* str);
+    s32 FUN_004605d0(const char* str);
     f32 FUN_004453a8(s32 str);
-    u32 FUN_004605f0(s32 node);
+    s32 FUN_004605f0(const char* str);
     f32 FUN_003f4138(void);
     s32 FUN_0028b2c0(s32 unk);
     void FUN_003af9b8(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, void* out);
@@ -1162,6 +1162,16 @@ static inline void free_vec_buf(s32 start, s32 end) {
     }
 }
 
+static inline void free_fx_string(FXString* str) {
+    if (str->m_pBegin != NULL) {
+        if (static_cast<u32>(str->m_pCap - str->m_pBegin) < 0x101) {
+            FUN_0046fcf0(str->m_pBegin);
+        } else {
+            FUN_002bd1a8(str->m_pBegin);
+        }
+    }
+}
+
 void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) __asm__("FUN_00156990");
 #ifdef NON_MATCHING
 void DestroyFrontendScrollList(CFrontendScrollList* list, s32 flags) {
@@ -1183,65 +1193,75 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156990);
 
 void FUN_00157988(s32 param_1);
 
+void FrontendScrollList_Update(CFrontendScrollList* list) __asm__("FUN_00156ac0");
+void FrontendScrollList_Draw(CFrontendScrollList* list) __asm__("FUN_00156d00");
+s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) __asm__("FUN_00156e80");
+void FrontendScrollList_GetItemPosition(CFrontendScrollList* list, u32 itemIndex,
+                                        u32* outX, u32* outY, u32 lineOffset) __asm__("FUN_00157300");
+u16* FrontendScrollList_GetItemText(CFrontendScrollList* list, u32 itemIndex) __asm__("FUN_001574e0");
+u32 FrontendScrollList_GetItemCount(CFrontendScrollList* list) __asm__("FUN_00157628");
+
 #ifdef NON_MATCHING
-void FUN_00156ac0(void* param_1) {
-    u8* iVar7 = (u8*)param_1;
-    s32 iVar8 = 0;
-    if ((u32)(*(s32*)(iVar7 + 0xe0) - 1) > 1 && *(s32*)(iVar7 + 0xdc) != 0) {
-        u8 auStack_30[16];
+void FrontendScrollList_Update(CFrontendScrollList* list) {
+    s32 totalLineCount = 0;
+    if ((static_cast<u32>(list->m_nListType) - 1) > 1 && list->m_nOrientation != 0) {
+        f32 rect[4];
         FUN_0017a818(
-            (f32)*(s32*)(iVar7 + 0x10), (f32)*(s32*)(iVar7 + 0x14),
-            (f32)*(s32*)(iVar7 + 0x10) + (f32)*(s32*)(iVar7 + 0x18),
-            (f32)*(s32*)(iVar7 + 0x14) + (f32)*(s32*)(iVar7 + 0x1c),
-            auStack_30);
-        FUN_00411d88(param_1);
-        u32 uVar6 = 0;
-        if (*(u32*)(iVar7 + 0xf4) != 0) {
+            static_cast<f32>(list->m_x), static_cast<f32>(list->m_y),
+            static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
+            static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
+            rect);
+        FUN_00411d88(list);
+        u32 item = 0;
+        if (list->m_nItemCount != 0) {
+            s32* lineCounts = reinterpret_cast<s32*>(list->m_vecItemLineCounts.m_begin);
             do {
-                s32 iVar1 = uVar6 * 4;
-                uVar6 = (uVar6 + 1) & 0xffff;
-                iVar8 += *(s32*)(*(s32*)(iVar7 + 0x11c) + iVar1);
-            } while (uVar6 < *(u32*)(iVar7 + 0xf4));
+                totalLineCount += lineCounts[item];
+                item = (item + 1) & 0xffff;
+            } while (item < static_cast<u32>(list->m_nItemCount));
         }
     }
-    s32 uVar3 = FUN_00471400();
-    if (FUN_003b62d8(uVar3) == 1) {
-        if (*(s32*)(iVar7 + 0xdc) == 4) {
-            *(f32*)(iVar7 + 0xe4) = (f32)(s32)(
-                (*(s32*)(iVar7 + 0x1c) + *(s32*)(iVar7 + 0xf0)) -
-                (*(s32*)(iVar7 + 0xf4) * (*(s32*)(iVar7 + 0xf0) + (u32)*(u8*)(iVar7 + 0x118)) +
-                 iVar8 * (u32)*(u8*)(iVar7 + 0x118)));
+    s32 menu = FUN_00471400();
+    if (FUN_003b62d8(menu) == 1) {
+        if (list->m_nOrientation == 4) {
+            list->m_fScrollOffset = static_cast<f32>(static_cast<s32>(
+                (list->m_h + list->m_nLineSpacing) -
+                (list->m_nItemCount * (list->m_nLineSpacing + static_cast<u32>(list->m_nRowHeight)) +
+                 totalLineCount * static_cast<u32>(list->m_nRowHeight))));
         } else {
-            *(f32*)(iVar7 + 0xe4) += *(f32*)(iVar7 + 0xe8);
+            list->m_fScrollOffset += list->m_fScrollSpeed;
         }
     } else {
-        FUN_00157988((s32)param_1);
+        FUN_00157988(reinterpret_cast<s32>(list));
     }
-    u32 uVar6 = *(u32*)(iVar7 + 0xdc);
-    f32 fVar9 = 0.0f;
-    if (uVar6 - 2 < 2) {
-        u32 uVar2 = *(s32*)(iVar7 + 0xf4) * ((u32)*(u8*)(iVar7 + 0x118) + *(s32*)(iVar7 + 0xf0)) +
-                    iVar8 * (u32)*(u8*)(iVar7 + 0x118) + *(s32*)(iVar7 + 0x14) + *(s32*)(iVar7 + 0x1c);
-        fVar9 = (f32)(s32)uVar2;
+    u32 orientation = static_cast<u32>(list->m_nOrientation);
+    f32 maxScroll = 0.0f;
+    if (orientation - 2 < 2) {
+        u32 value = list->m_nItemCount *
+                        (static_cast<u32>(list->m_nRowHeight) + list->m_nLineSpacing) +
+                    totalLineCount * static_cast<u32>(list->m_nRowHeight) +
+                    list->m_y + list->m_h;
+        maxScroll = static_cast<f32>(static_cast<s32>(value));
     }
-    if (uVar6 < 2) {
-        u32 uVar2 = 0;
-        if (*(u32*)(iVar7 + 0xf4) != 0) {
-            f32* pfVar5 = *(f32**)(iVar7 + 0xf8);
+    if (orientation < 2) {
+        u32 item = 0;
+        if (list->m_nItemCount != 0) {
+            f32* widths = reinterpret_cast<f32*>(list->m_vecItemWidths.m_begin);
             do {
-                fVar9 += *pfVar5;
-                pfVar5++;
-                uVar2++;
-            } while (uVar2 < *(u32*)(iVar7 + 0xf4));
+                maxScroll += *widths;
+                widths++;
+                item++;
+            } while (item < static_cast<u32>(list->m_nItemCount));
         }
-        fVar9 += (f32)*(s32*)(iVar7 + 0x18);
+        maxScroll += static_cast<f32>(list->m_w);
     }
-    if (uVar6 != 4) {
-        if (fVar9 < *(f32*)(iVar7 + 0xe4)) {
-            ((void (*)(void*))(*(void**)(*(s32*)(iVar7 + 0x28) + 0x1c)))(param_1);
-            *(f32*)(iVar7 + 0xe4) = 0.0f;
-        } else if (*(f32*)(iVar7 + 0xe4) < 0.0f) {
-            *(f32*)(iVar7 + 0xe4) = fVar9;
+    if (orientation != 4) {
+        if (maxScroll < list->m_fScrollOffset) {
+            typedef void (*ScrollListVtableMethod)(CFrontendScrollList*);
+            ((ScrollListVtableMethod)list->m_vtable[0x1c / 4])(list);
+            list->m_fScrollOffset = 0.0f;
+        } else if (list->m_fScrollOffset < 0.0f) {
+            list->m_fScrollOffset = maxScroll;
         }
     }
 }
@@ -1249,47 +1269,42 @@ void FUN_00156ac0(void* param_1) {
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156ac0);
 #endif
 
-void FUN_00157300(s32 param_1, u32 param_2, u32* param_3, u32* param_4, u32 param_5);
-u16* FUN_001574e0(s32 param_1, u32 param_2);
-
 #ifdef NON_MATCHING
-void FUN_00156d00(void* param_1) {
-    u32 uVar6 = 0;
-    u32 uVar5 = 0;
-    u32 iStack_40 = 0;
-    u32 aiStack_3c = 0;
-    u8 auStack_60[16];
-    u8 uStack_50[4];
-    FUN_00411d88(param_1);
-    u8* iVar4 = (u8*)param_1;
+void FrontendScrollList_Draw(CFrontendScrollList* list) {
+    u32 lineOffset = 0;
+    u32 itemIndex = 0;
+    u32 x = 0;
+    u32 y = 0;
+    f32 rect[4];
+    u8 color[4];
+    FUN_00411d88(list);
     FUN_0017a818(
-        (f32)*(s32*)(iVar4 + 0x10), (f32)*(s32*)(iVar4 + 0x14),
-        (f32)*(s32*)(iVar4 + 0x10) + (f32)*(s32*)(iVar4 + 0x18),
-        (f32)*(s32*)(iVar4 + 0x14) + (f32)*(s32*)(iVar4 + 0x1c),
-        auStack_60);
-    u8* puVar1 = (u8*)FUN_003f4040();
-    uStack_50[0] = puVar1[0];
-    uStack_50[1] = puVar1[1];
-    uStack_50[2] = puVar1[2];
-    uStack_50[3] = puVar1[3];
-    if (*(s32*)(iVar4 + 0xf4) != 0) {
+        static_cast<f32>(list->m_x), static_cast<f32>(list->m_y),
+        static_cast<f32>(list->m_x) + static_cast<f32>(list->m_w),
+        static_cast<f32>(list->m_y) + static_cast<f32>(list->m_h),
+        rect);
+    u8* rawColor = static_cast<u8*>(FUN_003f4040());
+    color[0] = rawColor[0];
+    color[1] = rawColor[1];
+    color[2] = rawColor[2];
+    color[3] = rawColor[3];
+    if (list->m_nItemCount != 0) {
         do {
-            FUN_00157300((s32)param_1, uVar5 & 0xffff, &iStack_40, &aiStack_3c, uVar6 & 0xffff);
-            if ((iStack_40 - 1 < 0x1df) && ((s32)aiStack_3c > 0) && ((s32)aiStack_3c < 0x110)) {
-                void* uVar2 = FUN_001574e0((s32)param_1, uVar5 & 0xffff);
-                FUN_003f3d88(uVar2, iStack_40, aiStack_3c, uStack_50, auStack_60, 1);
+            FrontendScrollList_GetItemPosition(list, itemIndex & 0xffff, &x, &y, lineOffset & 0xffff);
+            if ((x - 1 < 0x1df) && static_cast<s32>(y) > 0 && static_cast<s32>(y) < 0x110) {
+                u16* text = FrontendScrollList_GetItemText(list, itemIndex & 0xffff);
+                FUN_003f3d88(text, static_cast<s32>(x), static_cast<s32>(y), color, rect, 1);
             }
-            s32 iVar3 = uVar5 * 4;
-            uVar5++;
-            uVar6 += *(s32*)(*(s32*)(iVar4 + 0x11c) + iVar3);
-        } while (uVar5 < *(u32*)(iVar4 + 0xf4));
+            u32 oldIndex = itemIndex;
+            itemIndex++;
+            lineOffset += reinterpret_cast<s32*>(list->m_vecItemLineCounts.m_begin)[oldIndex];
+        } while (itemIndex < static_cast<u32>(list->m_nItemCount));
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156d00);
 #endif
 
-u32 FUN_00157628(s32 param_1);
 void FUN_00157c28(void* param_1);
 
 void FUN_00156e38(void* param_1) {
@@ -1297,7 +1312,7 @@ void FUN_00156e38(void* param_1) {
     if (*(s32*)(iVar2 + 0xe0) == 3) {
         *(f32*)(iVar2 + 0xe4) = 0.0f;
     }
-    *(u32*)(iVar2 + 0xf4) = FUN_00157628((s32)param_1);
+    *(u32*)(iVar2 + 0xf4) = FrontendScrollList_GetItemCount(reinterpret_cast<CFrontendScrollList*>(param_1));
     FUN_00157c28(param_1);
 }
 __asm__(".balign 8\n");
@@ -1305,95 +1320,78 @@ __asm__(".balign 8\n");
 void FUN_00157798(void* param_1);
 
 #ifdef NON_MATCHING
-s32 FUN_00156e80(void* param_1, void* param_2) {
-    s32 aiStack_40[4];
-    u8 auStack_30[16];
-    if (FUN_00410ab0(param_1, param_2) == 0) {
+s32 FrontendScrollList_LoadFromXml(CFrontendScrollList* list, void* xmlNode) {
+    FXString key;
+    u8 temp[16];
+    if (FUN_00410ab0(list, xmlNode) == 0) {
         return 0;
     }
-    FUN_003e29f8(aiStack_40, 0xa1, 0);
-    s32 lVar2 = FUN_00387ad0(param_2, aiStack_40[0]);
-    if (aiStack_40[0] != 0) {
-        free_vec_buf(aiStack_40[0], aiStack_40[3]);
-    }
-    u8* iVar4 = (u8*)param_1;
-    if (lVar2 != 0) {
-        FUN_003e29f8(aiStack_40, 0xad, 0);
-        lVar2 = FUN_00387e40(lVar2, aiStack_40[0]);
-        if (aiStack_40[0] != 0) {
-            free_vec_buf(aiStack_40[0], aiStack_40[3]);
-        }
-        if (lVar2 != 0) {
-            FUN_00471070(aiStack_40, lVar2, auStack_30);
-            *(u32*)(iVar4 + 0xe0) = FUN_003e2780(aiStack_40);
-            if (aiStack_40[0] != 0) {
-                free_vec_buf(aiStack_40[0], aiStack_40[3]);
-            }
+
+    FUN_003e29f8(&key, 0xa1, 0);
+    void* node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    free_fx_string(&key);
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xad, 0);
+        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        free_fx_string(&key);
+        if (attr != NULL) {
+            FUN_00471070(&key, attr, temp);
+            list->m_nListType = FUN_003e2780(&key);
+            free_fx_string(&key);
         }
     }
-    FUN_003e29f8(aiStack_40, 0xa2, 0);
-    lVar2 = FUN_00387ad0(param_2, aiStack_40[0]);
-    if (aiStack_40[0] != 0) {
-        free_vec_buf(aiStack_40[0], aiStack_40[3]);
-    }
-    if (lVar2 != 0) {
-        FUN_003e29f8(aiStack_40, 0xad, 0);
-        lVar2 = FUN_00387e40(lVar2, aiStack_40[0]);
-        if (aiStack_40[0] != 0) {
-            free_vec_buf(aiStack_40[0], aiStack_40[3]);
-        }
-        if (lVar2 != 0) {
-            *(f32*)(iVar4 + 0xe8) = FUN_004453a8(FUN_004605d0(lVar2));
+
+    FUN_003e29f8(&key, 0xa2, 0);
+    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    free_fx_string(&key);
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xad, 0);
+        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        free_fx_string(&key);
+        if (attr != NULL) {
+            list->m_fScrollSpeed = FUN_004453a8(FUN_004605d0(attr));
         }
     }
-    FUN_003e29f8(aiStack_40, 0xa3, 0);
-    lVar2 = FUN_00387ad0(param_2, aiStack_40[0]);
-    if (aiStack_40[0] != 0) {
-        free_vec_buf(aiStack_40[0], aiStack_40[3]);
-    }
-    if (lVar2 != 0) {
-        FUN_003e29f8(aiStack_40, 0xad, 0);
-        lVar2 = FUN_00387e40(lVar2, aiStack_40[0]);
-        if (aiStack_40[0] != 0) {
-            free_vec_buf(aiStack_40[0], aiStack_40[3]);
-        }
-        if (lVar2 != 0) {
-            *(f32*)(iVar4 + 0xec) = FUN_004453a8(FUN_004605d0(lVar2));
+
+    FUN_003e29f8(&key, 0xa3, 0);
+    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    free_fx_string(&key);
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xad, 0);
+        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        free_fx_string(&key);
+        if (attr != NULL) {
+            list->m_fScrollAccel = FUN_004453a8(FUN_004605d0(attr));
         }
     }
-    FUN_003e29f8(aiStack_40, 0xa4, 0);
-    lVar2 = FUN_00387ad0(param_2, aiStack_40[0]);
-    if (aiStack_40[0] != 0) {
-        free_vec_buf(aiStack_40[0], aiStack_40[3]);
-    }
-    if (lVar2 != 0) {
-        FUN_003e29f8(aiStack_40, 0xad, 0);
-        lVar2 = FUN_00387e40(lVar2, aiStack_40[0]);
-        if (aiStack_40[0] != 0) {
-            free_vec_buf(aiStack_40[0], aiStack_40[3]);
-        }
-        if (lVar2 != 0) {
-            *(u32*)(iVar4 + 0xf0) = FUN_004605f0(lVar2);
+
+    FUN_003e29f8(&key, 0xa4, 0);
+    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    free_fx_string(&key);
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xad, 0);
+        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        free_fx_string(&key);
+        if (attr != NULL) {
+            list->m_nLineSpacing = FUN_004605f0(attr);
         }
     }
-    FUN_003e29f8(aiStack_40, 0xa5, 0);
-    lVar2 = FUN_00387ad0(param_2, aiStack_40[0]);
-    if (aiStack_40[0] != 0) {
-        free_vec_buf(aiStack_40[0], aiStack_40[3]);
-    }
-    if (lVar2 != 0) {
-        FUN_003e29f8(aiStack_40, 0xad, 0);
-        lVar2 = FUN_00387e40(lVar2, aiStack_40[0]);
-        if (aiStack_40[0] != 0) {
-            free_vec_buf(aiStack_40[0], aiStack_40[3]);
-        }
-        if (lVar2 != 0) {
-            *(u32*)(iVar4 + 0xdc) = FUN_004605f0(lVar2);
+
+    FUN_003e29f8(&key, 0xa5, 0);
+    node = FUN_00387ad0(xmlNode, key.m_pBegin);
+    free_fx_string(&key);
+    if (node != NULL) {
+        FUN_003e29f8(&key, 0xad, 0);
+        const char* attr = FUN_00387e40(node, key.m_pBegin);
+        free_fx_string(&key);
+        if (attr != NULL) {
+            list->m_nOrientation = FUN_004605f0(attr);
         }
     }
-    FUN_00411d88(param_1);
-    *(s8*)(iVar4 + 0x118) = (s8)(s32)FUN_003f4138();
-    FUN_00157798(param_1);
+
+    FUN_00411d88(list);
+    list->m_nRowHeight = static_cast<u8>(static_cast<s32>(FUN_003f4138()));
+    FUN_00157798(list);
     return 1;
 }
 #else
@@ -1401,80 +1399,83 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00156e80);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00157300(s32 param_1, u32 param_2, u32* param_3, u32* param_4, u32 param_5) {
-    param_2 &= 0xffff;
-    param_5 &= 0xffff;
-    s32 iVar2 = *(s32*)(param_1 + 0xdc);
-    u32 uVar3 = 0;
-    u32 uVar4;
-    if (iVar2 == 2) {
-        uVar4 = *(u16*)(param_1 + 0x10);
-        uVar3 = ((s32)((f32)(*(s32*)(param_1 + 0x14) + *(s32*)(param_1 + 0x1c)) - *(f32*)(param_1 + 0xe4)) +
-                 param_2 * ((u32)*(u8*)(param_1 + 0x118) + *(s32*)(param_1 + 0xf0)) +
-                 param_5 * *(u8*)(param_1 + 0x118)) & 0xffff;
-    } else if (iVar2 == 3) {
-        uVar4 = *(u16*)(param_1 + 0x10);
-        uVar3 = ((s32)((f32)*(s32*)(param_1 + 0x14) + *(f32*)(param_1 + 0xe4)) -
-                 (param_2 * ((u32)*(u8*)(param_1 + 0x118) + *(s32*)(param_1 + 0xf0)) +
-                  param_5 * *(u8*)(param_1 + 0x118))) & 0xffff;
-    } else if (iVar2 == 0) {
-        u16 uVar1 = *(u16*)(param_1 + 0x14);
-        f32 fVar5 = (f32)((s32)((f32)(*(s32*)(param_1 + 0x10) + *(s32*)(param_1 + 0x18)) - *(f32*)(param_1 + 0xe4)) & 0xffff) +
-                    *(f32*)(*(s32*)(param_1 + 0xf8) + param_2 * 4);
-        uVar3 = uVar1;
-        uVar4 = (s32)fVar5 & 0xffff;
-    } else if (iVar2 == 1) {
-        u16 uVar1 = *(u16*)(param_1 + 0x14);
-        f32 fVar5 = (f32)((s32)((f32)*(s32*)(param_1 + 0x10) + *(f32*)(param_1 + 0xe4)) & 0xffff) -
-                    *(f32*)(*(s32*)(param_1 + 0xf8) + param_2 * 4);
-        uVar3 = uVar1;
-        uVar4 = (s32)fVar5 & 0xffff;
-    } else if (iVar2 == 4) {
-        uVar4 = *(u16*)(param_1 + 0x10);
-        uVar3 = (s32)((f32)((*(u16*)(param_1 + 0x14) +
-                             param_2 * ((u32)*(u8*)(param_1 + 0x118) + *(s32*)(param_1 + 0xf0)) +
-                             param_5 * *(u8*)(param_1 + 0x118)) & 0xffff) +
-                      *(f32*)(param_1 + 0xe4)) & 0xffff;
+void FrontendScrollList_GetItemPosition(CFrontendScrollList* list, u32 itemIndex,
+                                        u32* outX, u32* outY, u32 lineOffset) {
+    itemIndex &= 0xffff;
+    lineOffset &= 0xffff;
+    s32 orientation = list->m_nOrientation;
+    u32 x = 0;
+    u32 y = 0;
+    if (orientation == 2) {
+        x = static_cast<u16>(list->m_x);
+        y = (static_cast<s32>(static_cast<f32>(list->m_y + list->m_h) - list->m_fScrollOffset) +
+             itemIndex * (static_cast<u32>(list->m_nRowHeight) + list->m_nLineSpacing) +
+             lineOffset * static_cast<u32>(list->m_nRowHeight)) & 0xffff;
+    } else if (orientation == 3) {
+        x = static_cast<u16>(list->m_x);
+        y = (static_cast<s32>(static_cast<f32>(list->m_y) + list->m_fScrollOffset) -
+             (itemIndex * (static_cast<u32>(list->m_nRowHeight) + list->m_nLineSpacing) +
+              lineOffset * static_cast<u32>(list->m_nRowHeight))) & 0xffff;
+    } else if (orientation == 0) {
+        u32 rowY = static_cast<u16>(list->m_y);
+        f32 value = static_cast<f32>(static_cast<s32>(
+                        static_cast<f32>(list->m_x + list->m_w) - list->m_fScrollOffset) & 0xffff) +
+                    reinterpret_cast<f32*>(list->m_vecItemWidths.m_begin)[itemIndex];
+        y = rowY;
+        x = static_cast<s32>(value) & 0xffff;
+    } else if (orientation == 1) {
+        u32 rowY = static_cast<u16>(list->m_y);
+        f32 value = static_cast<f32>(static_cast<s32>(
+                        static_cast<f32>(list->m_x) + list->m_fScrollOffset) & 0xffff) -
+                    reinterpret_cast<f32*>(list->m_vecItemWidths.m_begin)[itemIndex];
+        y = rowY;
+        x = static_cast<s32>(value) & 0xffff;
+    } else if (orientation == 4) {
+        x = static_cast<u16>(list->m_x);
+        y = (static_cast<s32>(static_cast<f32>(
+                 (static_cast<u16>(list->m_y) +
+                  itemIndex * (static_cast<u32>(list->m_nRowHeight) + list->m_nLineSpacing) +
+                  lineOffset * static_cast<u32>(list->m_nRowHeight)) & 0xffff) +
+              list->m_fScrollOffset)) & 0xffff;
     } else {
-        *param_3 = 0;
-        *param_4 = 0;
+        *outX = 0;
+        *outY = 0;
         return;
     }
-    *param_3 = uVar4;
-    *param_4 = uVar3;
+    *outX = x;
+    *outY = y;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157300);
 #endif
 
 #ifdef NON_MATCHING
-u16* FUN_001574e0(s32 param_1, u32 param_2) {
-    s32 iVar4 = *(s32*)(param_1 + 0xe0);
-    if (iVar4 == 1) {
+u16* FrontendScrollList_GetItemText(CFrontendScrollList* list, u32 itemIndex) {
+    s32 listType = list->m_nListType;
+    if (listType == 1) {
         FUN_0028b2c0(0x7fffffff);
         return D_004FF3C8;
     }
-    if (iVar4 > 1) {
-        if (iVar4 == 2) {
+    if (listType > 1) {
+        if (listType == 2) {
             FUN_0028b2c0(0x7fffffff);
             return D_004FF5C8;
         }
-        if (iVar4 == 3) {
+        if (listType == 3) {
             s32 count = 0;
             if (D_0072CB70[0] != 0) {
-                u32* piVar2 = D_0072CB70;
+                u32* entry = D_0072CB70;
                 count = 1;
-                while (piVar2 += 8, count < 0x14 && *piVar2 != 0) {
+                while (entry += 8, count < 0x14 && *entry != 0) {
                     count++;
                 }
             }
-            u32 uVar3 = ((count - (param_2 & 0xffff)) - 1) & 0xffff;
-            FUN_003af9b8(D_0072CB70[uVar3 * 8 + 0], D_0072CB70[uVar3 * 8 + 1],
-                         D_0072CB70[uVar3 * 8 + 2], D_0072CB70[uVar3 * 8 + 3],
-                         D_0072CB70[uVar3 * 8 + 4], D_0072CB70[uVar3 * 8 + 5],
-                         D_0072CB70[uVar3 * 8 + 6], D_004FF5C8);
+            u32 entryIndex = (static_cast<u32>(count) - (itemIndex & 0xffff) - 1) & 0xffff;
+            u32* entry = &D_0072CB70[entryIndex * 8];
+            FUN_003af9b8(entry[0], entry[1], entry[2], entry[3],
+                         entry[4], entry[5], entry[6], D_004FF5C8);
             FUN_003aff20(D_004FF5C8);
-            FUN_003afbe0(D_004FF5C8, D_0072CB70[uVar3 * 8 + 7]);
+            FUN_003afbe0(D_004FF5C8, entry[7]);
             return D_004FF5C8;
         }
     }
@@ -1485,24 +1486,24 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_001574e0);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00157628(s32 param_1) {
-    s32 iVar1 = *(s32*)(param_1 + 0xe0);
-    if (iVar1 < 3) {
-        if (iVar1 < 1) {
+u32 FrontendScrollList_GetItemCount(CFrontendScrollList* list) {
+    s32 listType = list->m_nListType;
+    if (listType < 3) {
+        if (listType < 1) {
             return 0;
         }
-        return FUN_0028b2c0(0x7fffffff) & 0xffff;
+        return static_cast<u32>(FUN_0028b2c0(0x7fffffff)) & 0xffff;
     }
-    if (iVar1 == 3) {
-        s32 uVar2 = 0;
+    if (listType == 3) {
+        s32 count = 0;
         if (D_0072CB70[0] != 0) {
-            u32* piVar3 = D_0072CB70;
-            uVar2 = 1;
-            while (piVar3 += 8, uVar2 < 0x14 && *piVar3 != 0) {
-                uVar2++;
+            u32* entry = D_0072CB70;
+            count = 1;
+            while (entry += 8, count < 0x14 && *entry != 0) {
+                count++;
             }
         }
-        return (u32)uVar2 & 0xffff;
+        return static_cast<u32>(count) & 0xffff;
     }
     return 0;
 }
@@ -1513,7 +1514,8 @@ INCLUDE_ASM("asm/nonmatchings/automobile2", FUN_00157628);
 #ifdef NON_MATCHING
 f32 FUN_001576b0(void* param_1, u16 param_2) {
     u8 auStack_20[16];
-    void* uVar1 = FUN_001574e0((s32)param_1, param_2);
+    void* uVar1 = FrontendScrollList_GetItemText(
+        reinterpret_cast<CFrontendScrollList*>(param_1), param_2);
     FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, auStack_20);
     s32 iVar2 = FUN_003f4280(uVar1, 0, 0, auStack_20, 1);
     return (f32)iVar2;
@@ -1584,7 +1586,8 @@ void FUN_00157798(void* param_1) {
     u32 uVar9 = 0;
     FUN_00411d88(param_1);
     *(u32*)(iVar10 + 0xfc) = *(u32*)(iVar10 + 0xf8);
-    u32 lVar5 = FUN_00157628((s32)param_1);
+    u32 lVar5 = FrontendScrollList_GetItemCount(
+        reinterpret_cast<CFrontendScrollList*>(param_1));
     *(u32*)(iVar10 + 0xf4) = lVar5;
     if (lVar5 != 0) {
         do {
@@ -1674,7 +1677,8 @@ void FUN_00157c28(void* param_1) {
         auStack_80);
     *(u32*)(iVar13 + 0x120) = *(u32*)(iVar13 + 0x11c);
     if (*(s32*)(iVar13 + 0xf4) == 0) {
-        u32 lVar9 = FUN_00157628((s32)param_1);
+        u32 lVar9 = FrontendScrollList_GetItemCount(
+            reinterpret_cast<CFrontendScrollList*>(param_1));
         *(u32*)(iVar13 + 0xf4) = lVar9;
         if (lVar9 == 0) {
             vec_push_u32((s32*)(iVar13 + 0x11c), 0);
@@ -1684,7 +1688,8 @@ void FUN_00157c28(void* param_1) {
     u32 uVar3 = 0;
     if (*(u32*)(iVar13 + 0xf4) != 0) {
         do {
-            void* uVar10 = FUN_001574e0((s32)param_1, uVar3 & 0xffff);
+            void* uVar10 = FrontendScrollList_GetItemText(
+                reinterpret_cast<CFrontendScrollList*>(param_1), uVar3 & 0xffff);
             s32 lVar9 = FUN_003f4308(uVar10, *(u32*)(iVar13 + 0x10), auStack_80, 1);
             if (lVar9 > 0) {
                 lVar9--;
