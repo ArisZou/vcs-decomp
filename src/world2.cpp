@@ -445,7 +445,7 @@ extern "C" {
     void FUN_0019c548(void*, s32);
     void FUN_0019c628(void*, s32, CVector4*);
     void FUN_0019a128(void*, s32, const char*);
-    void FUN_0019b0a0(void*, const char*);
+    void lua_dostring(void*, const char*) __asm__("FUN_0019b0a0");
     u32 FUN_0019b500(void*);
     CGenericArray* FUN_0019c180(CGenericArray*, s32, void*);
     void FUN_0019c5e0(void*);
@@ -457,11 +457,12 @@ extern "C" {
     void FUN_0019aca8(void*, luaL_Buffer*);
     s32 luaL_loadfile(void*, const char*) __asm__("FUN_0019ada8");
     s32 luaL_loadbuffer(void*, const char*, u32, const char*) __asm__("FUN_0019af28");
-    void FUN_0019af58(void*, s32);
-    void FUN_0019b0f0(void);
-    u32 FUN_0019b258(void*);
+    void callalert(void*, s32) __asm__("FUN_0019af58");
+    void World2MatrixCleanup(void) __asm__("FUN_0019b0f0");
+    void Init2DRenderState(void) __asm__("FUN_0019b118");
+    u32 GetFirstAtomic(void*) __asm__("FUN_0019b258");
     u32 FUN_0019b478(void*);
-    s32 FUN_0019b018(void*, s32);
+    s32 aux_do(void*, s32) __asm__("FUN_0019b018");
     void* FUN_0019b2e8(void*);
     void* FUN_0019b448(void*, u32*);
     void FUN_0019b550(void*, void*, s32);
@@ -1046,7 +1047,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af28);
 #endif
 #ifdef NON_MATCHING
 // callalert (Lua 5.0 lauxlib compatibility helper)
-void FUN_0019af58(void* L, s32 status) {
+void callalert(void* L, s32 status) {
     if (status != 0) {
         FUN_00109f28(L, D_004A6C40);
         FUN_0010a190(L, LUA_GLOBALSINDEX);
@@ -1063,11 +1064,11 @@ void FUN_0019af58(void* L, s32 status) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af58);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0019b018(void* L, s32 status) {
+s32 aux_do(void* L, s32 status) {
     if (status == 0) {
         status = FUN_0010a668(L, 0, -1, 0);
     }
-    FUN_0019af58(L, status);
+    callalert(L, status);
     return status;
 }
 #else
@@ -1076,14 +1077,14 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b018);
 #ifdef NON_MATCHING
 void FUN_0019b070(void* L, const char* buff, u32 size, const char* chunkname) {
     s32 status = luaL_loadbuffer(L, buff, size, chunkname);
-    FUN_0019b018(L, status);
+    aux_do(L, status);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b070);
 #endif
 #ifdef NON_MATCHING
 // luaL_dostring
-void FUN_0019b0a0(void* L, const char* buff) {
+void lua_dostring(void* L, const char* buff) {
     u32 size = FUN_0045d680(buff);
     FUN_0019b070(L, buff, size, buff);
 }
@@ -1091,14 +1092,14 @@ void FUN_0019b0a0(void* L, const char* buff) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0a0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019b0f0(void) {
+void World2MatrixCleanup(void) {
     FUN_00403820(D_004E5B00, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b0f0);
 #endif
 #ifdef NON_MATCHING
-void FUN_0019b118(void) {
+void Init2DRenderState(void) {
     FUN_00175198(2, 0);
     FUN_00175198(3, 1);
     FUN_00175198(4, 1);
@@ -1121,7 +1122,7 @@ void FUN_0019b118(void) {
     if (D_004E5B30 == 0) {
         FUN_004037e8(D_004E5B00);
         D_004E5B30 = 1;
-        FUN_00460530(FUN_0019b0f0);
+        FUN_00460530(World2MatrixCleanup);
     }
     FUN_002f7090(D_004E5B00);
     FUN_00317ce8(D_006EDCA0);
@@ -1131,9 +1132,9 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b118);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B248);
 #ifdef NON_MATCHING
-u32 FUN_0019b258(void* frame) {
+u32 GetFirstAtomic(void* clump) {
     u32 result = 0;
-    FUN_002c01f8(frame, (void*)func_0019B248, &result);
+    FUN_002c01f8(clump, (void*)func_0019B248, &result);
     return result;
 }
 #else
@@ -1162,7 +1163,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b2e8);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B318);
 #ifdef NON_MATCHING
 s32 FUN_0019b320(void* object) {
-    u32 frame = FUN_0019b258(object);
+    u32 frame = GetFirstAtomic(object);
     if (frame == 0) {
         return 0;
     }
@@ -1285,7 +1286,7 @@ void FUN_0019b5e8(void* clump, CVector* boneTable) {
     if (boneTable == NULL) {
         return;
     }
-    World2Atomic* atomic = (World2Atomic*)FUN_0019b258(clump);
+    World2Atomic* atomic = (World2Atomic*)GetFirstAtomic(clump);
     World2Skin* skin = (World2Skin*)FUN_0024e650(atomic->geometry);
     RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)FUN_0019b478(clump);
 
