@@ -1052,6 +1052,8 @@ public:
     void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWaitState() __asm__("FUN_0020eb78");
+    void Wait() __asm__("FUN_0020f638");
+    void RestoreHeadingRate() __asm__("FUN_00210720");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");

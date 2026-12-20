@@ -3282,362 +3282,414 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020ed50);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020f638(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8c4);
-    if (state == 0x39 || state == 0x3a || state == 0x11) {
-        FUN_0020eb78(ped);
-        FUN_00210720(ped);
+void CPed::Wait() {
+    s32 state = m_nPedState;
+    if (state == PED_DIE || state == PED_DEAD || state == PED_FIGHT) {
+        ClearWaitState();
+        RestoreHeadingRate();
         return;
     }
-    s32 animId = 0xad;
-    switch (*(s32*)(ped + 0x8cc)) {
-        case 1:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104 && FUN_00313450(ped) == 0) {
-                FUN_0020eb78(ped);
-                FUN_001ef918(ped, 2);
+
+    s32 animId = 0xAD;
+    switch (m_nWaitState) {
+        case 1: // WAITSTATE_TRAFFIC_LIGHTS
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds() && FUN_00313450(this) == 0) {
+                ClearWaitState();
+                SetMoveState(PEDMOVE_WALK);
             }
             break;
-        case 2:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                if ((~FUN_00408058() & 1) == 0 || *(s32*)(ped + 0x8d0) == 0) {
-                    FUN_0020eb78(ped);
+
+        case 2: // WAITSTATE_CROSS_ROAD
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                if ((~CGeneral::GetRandomNumber() & 1) == 0 || m_nWaitTimer == 0) {
+                    ClearWaitState();
                 } else {
-                    FUN_0020ed50(ped, 3, NULL, 0, 0);
+                    SetWaitState(3, NULL, 0, 0);
                 }
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xb);
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xB);
                 if (assoc != NULL) {
-                    *(u32*)(assoc + 8) |= 4U;
-                    *(f32*)(assoc + 0x24) = -8.0f;
+                    assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    assoc->m_fBlendDelta = -8.0f;
                 }
             }
             break;
-        case 3:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x95);
+
+        case 3: // WAITSTATE_CROSS_ROAD_LOOK
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0x95);
                 if (assoc != NULL) {
-                    *(u32*)(assoc + 8) |= 4U;
-                    *(f32*)(assoc + 0x24) = -8.0f;
+                    assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    assoc->m_fBlendDelta = -8.0f;
                 }
             }
             break;
-        case 8: {
-            u32 t = *(u32*)(ped + 0x8d0);
-            if (t < D_004CD104) {
-                FUN_0020eb78(ped);
-                FUN_001ef918(ped, 2);
-            } else if (t - D_004CD104 < 0x9c4 && t - D_004CD104 >= 0x7d1) {
-                *(u32*)(ped + 0x8d0) = t - 500;
-                FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x94);
+
+        case 8: { // WAITSTATE_DOUBLEBACK
+            u32 waitTimer = m_nWaitTimer;
+            u32 now = CTimer::GetTimeInMilliseconds();
+            if (waitTimer < now) {
+                ClearWaitState();
+                SetMoveState(PEDMOVE_WALK);
+            } else if (waitTimer - now < 0x9C4 && waitTimer - now >= 0x7D1) {
+                m_nWaitTimer = waitTimer - 500;
+                BlendAnimation(4.0f, m_pRwObject, 0, 0x94);
             }
             break;
         }
-        case 9:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-            } else if (D_004CD104 < *(u32*)(ped + 0x564)) {
-                *(u32*)(ped + 0x564) = D_004CD104 + 0x9c4;
+
+        case 9: // WAITSTATE_HITWALL
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+            } else if (CTimer::GetTimeInMilliseconds() < m_collidingThingTimer) {
+                m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 0x9C4;
             }
             break;
-        case 10:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-                *(f32*)(ped + 0x8e0) += 3.1415927f;
-                if (*(s32*)(ped + 0x8c4) == 0x1e) {
-                    FUN_001d7830(ped);
+
+        case 10: // WAITSTATE_TURN180
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+                m_fRotationCur += PI;
+                if (m_nPedState == 0x1E) {
+                    FUN_001d7830(this);
                 }
             }
-            if (D_004CD104 < *(u32*)(ped + 0x564)) {
-                *(u32*)(ped + 0x564) = D_004CD104 + 0x9c4;
+            if (CTimer::GetTimeInMilliseconds() < m_collidingThingTimer) {
+                m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 0x9C4;
             }
             break;
-        case 0xb:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x29) == NULL) {
-                    FUN_0020eb78(ped);
+
+        case 0xB: // WAITSTATE_SURPRISE
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                if (GetAnimAssociation(m_pRwObject, 0x29) == NULL) {
+                    ClearWaitState();
                 } else {
-                    void* assoc = FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x94);
-                    FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
-                    *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
+                    CAnimBlendAssociation* assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x94);
+                    FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
+                    m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
                 }
             }
             break;
-        case 0xc:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                if (*(s32*)(ped + 0x8f4) == 1) {
-                    FUN_002097b8(ped);
+
+        case 0xC: // WAITSTATE_STUCK
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                if (CharCreatedBy == 1) {
+                    ResetPathNodes();
                 }
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xc);
-                if (assoc == NULL) assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x96);
-                if (assoc == NULL) assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x94);
-                if (assoc == NULL) assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x95);
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xC);
+                if (assoc == NULL) {
+                    assoc = GetAnimAssociation(m_pRwObject, 0x96);
+                }
+                if (assoc == NULL) {
+                    assoc = GetAnimAssociation(m_pRwObject, 0x94);
+                }
+                if (assoc == NULL) {
+                    assoc = GetAnimAssociation(m_pRwObject, 0x95);
+                }
                 if (assoc != NULL) {
-                    u32 flags = *(u32*)(assoc + 8);
-                    *(u32*)(assoc + 8) = flags | 4U;
-                    if ((flags & 0x10U) == 0) {
-                        FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), *(s32*)(ped + 0x308), 6);
+                    u32 flags = assoc->m_nFlags;
+                    assoc->m_nFlags = flags | ASSOC_DELETEFADEDOUT;
+                    if ((flags & ASSOC_PARTIAL) == 0) {
+                        BlendAnimation(4.0f, m_pRwObject, m_animGroup, 6);
                     } else {
-                        *(f32*)(assoc + 0x24) = -8.0f;
+                        assoc->m_fBlendDelta = -8.0f;
                     }
-                    if (*(s16*)(assoc + 0x30) == 0x96) {
-                        *(f32*)(ped + 0x8e0) = FUN_00369178(*(f32*)(ped + 0x8e0) + 3.1415927f);
-                        FUN_0020eb78(ped);
-                        FUN_001ef918(ped, 2);
-                        FUN_001ef928(ped, 0);
-                        *(u8*)(ped + 0x792) = 0;
+                    if (assoc->m_nAnimId == 0x96) {
+                        m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur + PI);
+                        ClearWaitState();
+                        SetMoveState(PEDMOVE_WALK);
+                        SetStoredMoveState(PEDMOVE_NONE);
+                        m_nPanicCounter = 0;
                         return;
                     }
                 }
-                s32 a = 2;
-                u64 r = FUN_00408058() & 3;
-                if (r == 0) a = 0x95;
-                else if (r == 1) a = 0xc;
-                else if (r == 2) a = 0x94;
-                else if (r == 3) a = 0x96;
-                void* newAssoc = FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, a);
-                if (a == 0x96) {
-                    FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_002106e0, ped);
+                s32 selectedAnim = 2;
+                u64 random = FUN_00408058() & 3;
+                if (random == 0) {
+                    selectedAnim = 0x95;
+                } else if (random == 1) {
+                    selectedAnim = 0xC;
+                } else if (random == 2) {
+                    selectedAnim = 0x94;
+                } else if (random == 3) {
+                    selectedAnim = 0x96;
                 }
-                *(u32*)(ped + 0x8d0) = D_004CD104 + FUN_00443bc8(FUN_00408058(), 0xdac) + 0x5dc;
+                CAnimBlendAssociation* newAssoc =
+                    BlendAnimation(4.0f, m_pRwObject, 0, selectedAnim);
+                if (selectedAnim == 0x96) {
+                    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), this);
+                }
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds()
+                    + FUN_00443bc8(FUN_00408058(), 0xDAC) + 0x5DC;
             }
             break;
-        case 0xd:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xb);
+
+        case 0xD: // WAITSTATE_LOOK_ABOUT
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xB);
                 if (assoc != NULL) {
-                    *(u32*)(assoc + 8) |= 4U;
-                    *(f32*)(assoc + 0x24) = -8.0f;
+                    assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    assoc->m_fBlendDelta = -8.0f;
                 }
             }
             break;
-        case 0xf:
-            animId = 0x9d;
+
+        case 0xF: // WAITSTATE_PLAYANIM_DUCK
+            animId = 0x9D;
             // fallthrough
-        case 0xe:
-            if (animId == 0xad) animId = 0x99;
+        case 0xE: // WAITSTATE_PLAYANIM_COWER
+            if (animId == 0xAD) {
+                animId = 0x99;
+            }
             // fallthrough
-        case 0x10:
-            if (animId == 0xad) animId = 0xf;
+        case 0x10: // WAITSTATE_PLAYANIM_HANDSUP
+            if (animId == 0xAD) {
+                animId = 0xF;
+            }
             // fallthrough
-        case 0x13:
-            if (animId == 0xad) animId = 0xe;
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), animId);
+        case 0x13: // WAITSTATE_PLAYANIM_HANDSCOWER
+            if (animId == 0xAD) {
+                animId = 0xE;
+            }
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, animId);
                 if (assoc != NULL) {
-                    *(u32*)(assoc + 8) |= 4U;
-                    *(f32*)(assoc + 0x24) = -4.0f;
+                    assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                    assoc->m_fBlendDelta = -4.0f;
                 }
-                if (*(s32*)(ped + 0x53c) != 0 && *(s32*)(ped + 0x8a4) == 0x36) {
-                    FUN_00400120(FUN_003fe718(), ped, *(void**)(ped + 0x53c));
-                    *(u64*)(ped + 0x1d0) |= 0x200000000000ULL;
+                if (m_attractor != NULL && m_objective == 0x36) {
+                    FUN_00400120(FUN_003fe718(), this, m_attractor);
+                    m_nPedFlags |= 0x200000000000ULL;
                 }
-                FUN_0020eb78(ped);
-            } else if (*(s32*)(ped + 0x8cc) == 0x10 && *(s32*)(ped + 0x8a0) != 0 &&
-                       (*(s32*)(ped + 0x8a4) == 0xc || *(s32*)(ped + 0x8a4) == 8)) {
-                if (*(u8**)(ped + 0x6b4) != NULL) {
-                    FUN_0036d4f8(*(u8**)(ped + 0x6b4), ped + 0x6b4);
+                ClearWaitState();
+            } else if (m_nWaitState == 0x10 && m_pedInObjective != NULL &&
+                       (m_objective == 0xC || m_objective == 8)) {
+                if (m_pLookTarget != NULL) {
+                    m_pLookTarget->CleanUpOldReference(&m_pLookTarget);
                 }
-                *(u32*)(ped + 0x6b4) = *(u32*)(ped + 0x8a0);
-                if (*(u8**)(ped + 0x6b4) != NULL) {
-                    FUN_0036d480(*(u8**)(ped + 0x6b4), ped + 0x6b4);
+                m_pLookTarget = m_pedInObjective;
+                if (m_pLookTarget != NULL) {
+                    m_pLookTarget->RegisterReference(&m_pLookTarget);
                 }
-                FUN_00203e30(ped);
+                FUN_00203e30(this);
             }
             break;
-        case 0x11:
-            animId = 0x9c;
+
+        case 0x11: // WAITSTATE_PLAYANIM_TAXI
+            animId = 0x9C;
             // fallthrough
-        case 0x12: {
-            if (animId == 0xad) animId = 0x9d;
-            void* assoc = FUN_002159a8(ped, *(void**)(ped + 0x50), animId);
-            u8* partner = *(u8**)(ped + 0x6b4);
-            if (partner != NULL && (((*(s64*)(partner + 0x48) >> 1) & 7U) == 3 ? *(s32*)(partner + 0x820) != 0 : true) &&
-                *(s32*)(ped + 0x8c4) != 9 && *(s32*)(ped + 0x8c4) != 0x10 &&
-                D_004CD104 <= *(u32*)(ped + 0x8d0) && assoc != NULL) {
-                FUN_00203e30(ped);
+        case 0x12: { // WAITSTATE_PLAYANIM_CHAT
+            if (animId == 0xAD) {
+                animId = 0x9D;
+            }
+            CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, animId);
+            CPed* partner = static_cast<CPed*>(m_pLookTarget);
+            if (partner != NULL &&
+                (partner->IsPed() ? partner->m_pPointGunAt != NULL : true) &&
+                m_nPedState != PED_FLEE_ENTITY && m_nPedState != 0x10 &&
+                CTimer::GetTimeInMilliseconds() <= m_nWaitTimer && assoc != NULL) {
+                FUN_00203e30(this);
                 break;
             }
-            FUN_0020eb78(ped);
-            partner = *(u8**)(ped + 0x6b4);
-            *(u32*)(ped + 0x8d0) = 0;
-            if (partner != NULL && ((*(s64*)(partner + 0x48) >> 1) & 7U) == 3 &&
-                *(s32*)(ped + 0x8c4) != 9 && *(s32*)(ped + 0x8c4) != 0x10) {
-                if ((*(u64*)(ped + 0x1d0) & 0x20000000000ULL) == 0) {
-                    s32 fear = *(s8*)(*(s32*)(ped + 0x554) + 0x16);
-                    if (100 - *(s8*)(*(s32*)(partner + 0x554) + 0x17) < fear) {
-                        FUN_003bb670(ped, 10);
-                        if (*(s32*)(ped + 0x8c4) == 9 || *(s32*)(ped + 0x8c4) == 8) {
-                            *(u64*)(ped + 0x1c8) |= 0x40000000ULL;
-                            FUN_00218750(ped);
+            ClearWaitState();
+            partner = static_cast<CPed*>(m_pLookTarget);
+            m_nWaitTimer = 0;
+            if (partner != NULL && partner->IsPed() &&
+                m_nPedState != PED_FLEE_ENTITY && m_nPedState != 0x10) {
+                if ((m_nPedFlags & 0x20000000000ULL) == 0) {
+                    s32 fear = m_pedStats->m_fear;
+                    if (100 - partner->m_pedStats->m_temper < fear) {
+                        FUN_003bb670(this, 10);
+                        if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS) {
+                            m_nPedFlags0 |= 0x40000000ULL;
+                            FUN_00218750(this);
                         }
-                        FUN_001ef918(ped, 4);
-                        FUN_00174a90(ped, 0x8e);
-                    } else if (FUN_002cea70(ped + *(s8*)(ped + 0x789) * 0x1c + 0x574, fear, partner) == 0) {
-                        if ((((s32)*(u16*)(*(s32*)(ped + 0x6b4) + 0x79c) >> ((*(s32*)(ped + 0x550) - 7U) & 0x1f)) ^ 1U) & 1) {
-                            FUN_003bb670(ped, 8);
-                            FUN_003bb3d8(ped, 20000);
+                        SetMoveState(PEDMOVE_RUN);
+                        Say(0x8E);
+                    } else if (FUN_002cea70(&m_Weapons[m_nActiveWeaponSlot], fear, partner) == 0) {
+                        if ((((s32)partner->m_nField79C
+                              >> ((m_nPedType - 7U) & 0x1F)) ^ 1U) & 1) {
+                            FUN_003bb670(this, 8);
+                            FUN_003bb3d8(this, 20000);
                         } else {
-                            FUN_003bb4e0(ped, 0);
-                            FUN_00206568(ped, (s8)FUN_00443bc8(FUN_00408058(), 8));
+                            FUN_003bb4e0(this, 0);
+                            SetWanderPath(static_cast<s8>(FUN_00443bc8(FUN_00408058(), 8)));
                         }
-                    } else if ((*(u16*)(*(s32*)(ped + 0x554) + 0x14) & 0x80) == 0) {
-                        FUN_003bb4e0(ped, 0);
-                        FUN_00206568(ped, (s8)FUN_00443bc8(FUN_00408058(), 8));
+                    } else if ((m_pedStats->m_nPedStatsFlags & 0x80) == 0) {
+                        FUN_003bb4e0(this, 0);
+                        SetWanderPath(static_cast<s8>(FUN_00443bc8(FUN_00408058(), 8)));
                         break;
                     } else {
-                        FUN_003bb670(ped, 10, *(u8**)(ped + 0x6b4));
-                        if (*(s32*)(ped + 0x8c4) == 9 || *(s32*)(ped + 0x8c4) == 8) {
-                            *(u64*)(ped + 0x1c8) |= 0x40000000ULL;
-                            FUN_00218750(ped);
+                        FUN_003bb670(this, 10, m_pLookTarget);
+                        if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS) {
+                            m_nPedFlags0 |= 0x40000000ULL;
+                            FUN_00218750(this);
                         }
-                        if (*(s32*)(ped + 0x8d4) != 4) {
-                            FUN_001ef918(ped, 4);
+                        if (m_nMoveState != PEDMOVE_RUN) {
+                            SetMoveState(PEDMOVE_RUN);
                         }
-                        if (*(s32*)(ped + 0x550) != 6) {
-                            FUN_003bc9a8(ped);
-                            FUN_001ef918(ped, 2);
+                        if (m_nPedType != 6) {
+                            ProcessObjective();
+                            SetMoveState(PEDMOVE_WALK);
                         }
                     }
-                } else if ((*(u64*)(ped + 0x1c8) & 0x200000000000ULL) != 0) {
-                    FUN_0030a468(ped, 0);
-                    FUN_0030a150(ped, 10000, 1);
+                } else if ((m_nPedFlags0 & 0x200000000000ULL) != 0) {
+                    FUN_0030a468(this, 0);
+                    FUN_0030a150(this, 10000, 1);
                 }
             }
-            u8* a = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), animId);
-            if (a != NULL) {
-                *(u32*)(a + 8) |= 4U;
-                *(f32*)(a + 0x24) = -4.0f;
+            CAnimBlendAssociation* fadeAssoc = GetAnimAssociation(m_pRwObject, animId);
+            if (fadeAssoc != NULL) {
+                fadeAssoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                fadeAssoc->m_fBlendDelta = -4.0f;
             }
             break;
         }
-        case 0x14: {
-            u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xc);
+
+        case 0x14: { // WAITSTATE_FINISH_FLEE
+            CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xC);
             if (assoc == NULL) {
-                FUN_0020eb78(ped);
-            } else if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                *(u32*)(assoc + 8) |= 4U;
-                FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), *(s32*)(ped + 0x308), 6);
-                s32 t = 2000;
-                FUN_0020eb78(ped);
-                FUN_0020ed50(ped, 3, &t, 0, 0);
+                ClearWaitState();
+            } else if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+                BlendAnimation(4.0f, m_pRwObject, m_animGroup, 6);
+                s32 waitTime = 2000;
+                ClearWaitState();
+                SetWaitState(3, &waitTime, 0, 0);
             }
             break;
         }
-        case 0x15:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-                FUN_0020ed50(ped, 0x18, NULL, 0, 0);
+
+        case 0x15: // WAITSTATE_SIT_DOWN
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+                SetWaitState(0x18, NULL, 0, 0);
             }
             break;
-        case 0x17:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                if (*(s32*)(ped + 0x53c) != 0) {
-                    FUN_00400120(FUN_003fe718(), ped, *(void**)(ped + 0x53c));
+
+        case 0x17: // WAITSTATE_SIT_UP
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                if (m_attractor != NULL) {
+                    FUN_00400120(FUN_003fe718(), this, m_attractor);
                 }
-                FUN_0020eb78(ped);
-                if ((*(u64*)(ped + 0x1d0) & 0x80000ULL) != 0 && *(s32*)(ped + 0x55c) != 0) {
-                    FUN_00205c20(ped, *(u8**)(ped + 0x55c), 10000);
-                    *(u32*)(ped + 0x55c) = 0;
-                    *(u64*)(ped + 0x1d0) &= ~0x80000ULL;
-                    FUN_00174a90(ped, 0x77);
+                ClearWaitState();
+                if ((m_nPedFlags & 0x80000ULL) != 0 && m_pThreatEx != NULL) {
+                    SetFlee(m_pThreatEx, 10000);
+                    m_pThreatEx = NULL;
+                    m_nPedFlags &= ~0x80000ULL;
+                    Say(0x77);
                 }
             }
             break;
-        case 0x18:
-            if ((*(u64*)(ped + 0x1d0) & 0x8000ULL) != 0) {
-                f32 rot = FUN_00369178(*(f32*)(ped + 0x8e0) + 3.1415927f);
-                *(f32*)(ped + 0x8e4) = rot;
-                *(f32*)(ped + 0x8e0) = rot;
-                *(u64*)(ped + 0x1d0) &= ~0x8000ULL;
+
+        case 0x18: // WAITSTATE_SIT_IDLE
+            if ((m_nPedFlags & 0x8000ULL) != 0) {
+                m_fRotationCur += PI;
+                m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
+                m_fRotationDest = m_fRotationCur;
+                m_nPedFlags &= ~0x8000ULL;
             }
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
-                FUN_0020ed50(ped, 0x17, NULL, 0, 0);
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
+                SetWaitState(0x17, NULL, 0, 0);
             } else {
-                u8* hit = (u8*)FUN_00218a48(ped);
-                s32 col = FUN_001effb0(ped);
-                if ((hit != NULL && ((*(s64*)(hit + 0x48) >> 1) & 7U) == 2) ||
-                    col == 0x800000 || col == 0x100000 || col == 0x2000000) {
-                    FUN_00218750(ped);
-                    *(void**)(ped + 0x55c) = FUN_00218b38(ped);
-                    *(u64*)(ped + 0x1d0) |= 0x80000ULL;
-                    FUN_0020eb78(ped);
-                    FUN_0020ed50(ped, 0x17, NULL, 0, 0);
+                s32 threat = static_cast<s32>(ScanForThreats());
+                if ((FUN_00218a48(this) != NULL &&
+                     static_cast<CEntity*>(FUN_00218a48(this))->IsVehicle()) ||
+                    threat == 0x800000 || threat == 0x100000 || threat == 0x2000000) {
+                    FUN_00218750(this);
+                    m_pThreatEx = static_cast<CEntity*>(FUN_00218b38(this));
+                    m_nPedFlags |= 0x80000ULL;
+                    ClearWaitState();
+                    SetWaitState(0x17, NULL, 0, 0);
                 }
             }
             break;
-        case 0x19:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                if (*(s32*)(ped + 0x53c) != 0) {
-                    FUN_00400120(FUN_003fe718(), ped, *(void**)(ped + 0x53c));
+
+        case 0x19: // WAITSTATE_USE_ATM
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                if (m_attractor != NULL) {
+                    FUN_00400120(FUN_003fe718(), this, m_attractor);
                 }
-                FUN_0020eb78(ped);
+                ClearWaitState();
             }
             break;
-        case 0x1c:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104 && (*(u64*)(ped + 0x1d0) & 0x800000000ULL) != 0) {
-                FUN_00218750(ped);
-                *(u64*)(ped + 0x1d0) |= 0x100000ULL;
-                FUN_00203240(ped);
-                FUN_0020eb78(ped);
-            } else if (D_004CD144 > 0.1f || (D_004CD148 >= 0x13 && FUN_004080b8() < 0.005f)) {
-                FUN_00218750(ped);
-                *(u64*)(ped + 0x1d0) |= 0x100000ULL;
-                FUN_00203240(ped);
-                FUN_0020eb78(ped);
+
+        case 0x1C: // WAITSTATE_SUN_BATHE_IDLE
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds() &&
+                (m_nPedFlags & 0x800000000ULL) != 0) {
+                FUN_00218750(this);
+                m_nPedFlags |= 0x100000ULL;
+                SetGetUp();
+                ClearWaitState();
+            } else if (D_004CD144 > 0.1f) {
+                FUN_00218750(this);
+                m_nPedFlags |= 0x100000ULL;
+                SetGetUp();
+                ClearWaitState();
+            } else if (D_004CD148 >= 0x13 && FUN_004080b8() < 0.005f) {
+                FUN_00218750(this);
+                m_nPedFlags |= 0x100000ULL;
+                SetGetUp();
+                ClearWaitState();
             } else {
-                s32 col = FUN_001effb0(ped);
-                if (col == 0x800000 || col == 0x100000 || col == 0x2000000) {
-                    FUN_00218750(ped);
-                    *(void**)(ped + 0x55c) = FUN_00218b38(ped);
-                    *(u64*)(ped + 0x1d0) |= 0x80000ULL;
-                    FUN_00203240(ped);
-                    FUN_0020eb78(ped);
+                s32 threat = static_cast<s32>(ScanForThreats());
+                if (threat == 0x800000 || threat == 0x100000 || threat == 0x2000000) {
+                    FUN_00218750(this);
+                    m_pThreatEx = static_cast<CEntity*>(FUN_00218b38(this));
+                    m_nPedFlags |= 0x80000ULL;
+                    SetGetUp();
+                    ClearWaitState();
                 }
-                u8* plyr = (u8*)FUN_0024a430();
-                if (plyr != NULL && *(s32*)(plyr + 0x480) != 0 && FUN_00219d50(plyr) != 0) {
-                    u8* veh = *(u8**)(plyr + 0x480);
-                    f32 vx = *(f32*)(veh + 0x140) * 50.0f;
-                    f32 vy = *(f32*)(veh + 0x144) * 50.0f;
-                    f32 vz = *(f32*)(veh + 0x148) * 50.0f;
-                    f32 t = ((*(f32*)(ped + 0x30) - *(f32*)(veh + 0x30)) * vx +
-                             (*(f32*)(ped + 0x34) - *(f32*)(veh + 0x34)) * vy +
-                             (*(f32*)(ped + 0x38) - *(f32*)(veh + 0x38)) * vz) /
+                CPed* player = static_cast<CPed*>(FUN_0024a430());
+                if (player != NULL && player->m_pMyVehicle != NULL &&
+                    player->IsInVehicle() != 0) {
+                    CVehicle* veh = player->m_pMyVehicle;
+                    f32 vx = veh->m_vecFrictionMoveSpeed.x * 50.0f;
+                    f32 vy = veh->m_vecFrictionMoveSpeed.y * 50.0f;
+                    f32 vz = veh->m_vecFrictionMoveSpeed.z * 50.0f;
+                    f32 t = ((m_matrix.pos.x - veh->m_matrix.pos.x) * vx +
+                             (m_matrix.pos.y - veh->m_matrix.pos.y) * vy +
+                             (m_matrix.pos.z - veh->m_matrix.pos.z) * vz) /
                             (vx * vx + vy * vy + vz * vz);
                     if (0.0f < t && t < 8.0f) {
-                        f32 dx = *(f32*)(ped + 0x30) - (*(f32*)(veh + 0x30) + t * vx);
-                        f32 dy = *(f32*)(ped + 0x34) - (*(f32*)(veh + 0x34) + t * vy);
-                        f32 dz = *(f32*)(ped + 0x38) - (*(f32*)(veh + 0x38) + t * vz);
+                        f32 dx = m_matrix.pos.x - (veh->m_matrix.pos.x + t * vx);
+                        f32 dy = m_matrix.pos.y - (veh->m_matrix.pos.y + t * vy);
+                        f32 dz = m_matrix.pos.z - (veh->m_matrix.pos.z + t * vz);
                         if (sqrtf(dx * dx + dy * dy + dz * dz) < 5.0f) {
-                            FUN_00218750(ped);
-                            *(u8**)(ped + 0x55c) = plyr;
-                            *(u64*)(ped + 0x1d0) |= 0x80000ULL;
-                            FUN_00203240(ped);
-                            FUN_0020eb78(ped);
+                            FUN_00218750(this);
+                            m_pThreatEx = player;
+                            m_nPedFlags |= 0x80000ULL;
+                            SetGetUp();
+                            ClearWaitState();
                         }
                     }
                 }
             }
             break;
-        case 0x1e:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
+
+        case 0x1E: // WAITSTATE_BOMBER
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
             }
             break;
-        case 0x1f:
-            FUN_0020e930(ped, 0x1c, 0xe4, 7);
+
+        case 0x1F: // WAITSTATE_GROUND_ATTACK
+            PlayRandomAnimationsFromAnimBlock(this, 0x1C, 0xE4, 7);
             break;
-        case 0x21:
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                FUN_0020eb78(ped);
+
+        case 0x21: // WAITSTATE_PLAYANIM_HANDSUP_SIMPLE
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                ClearWaitState();
             }
             break;
+
         default:
             break;
     }
-    if (*(s32*)(ped + 0x8cc) == 0) {
-        FUN_00210720(ped);
+    if (m_nWaitState == 0) {
+        RestoreHeadingRate();
     }
 }
 #else
