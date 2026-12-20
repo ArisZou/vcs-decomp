@@ -16,6 +16,8 @@
 #include "CWorld.h"
 #include "CAutomobile.h"
 
+#define NUM_RESTART_POINTS 8
+
 struct WaterNode {
     WaterNode* next;
     CEntity** ref;
@@ -409,6 +411,13 @@ extern "C" {
     s16 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
     u32 WaterLevel_GetNextDisplayBufferBase(void) __asm__("FUN_00370b38");
     s32 WaterLevel_GetDisplayVertexCount(void) __asm__("FUN_00370bb0");
+    void CRestart_Initialise(void) __asm__("FUN_00370db0");
+    void CRestart_AddHospitalRestartPoint(const CVector4&, f32) __asm__("FUN_00370ef0");
+    void CRestart_AddPoliceRestartPoint(const CVector4&, f32) __asm__("FUN_00370f50");
+    void CRestart_FindClosestHospitalRestartPoint(const CVectorPad*, CVectorPad*, f32*) __asm__("FUN_00370fb0");
+    void CRestart_FindClosestPoliceRestartPoint(const CVectorPad*, CVectorPad*, f32*) __asm__("FUN_00371370");
+    WaterRenderMeshSet* Renderer_CreateVuCodePacketSet(
+        WaterRenderMeshSet*, void*, void*, void*, void*, void*, void*) __asm__("FUN_00371808");
     void FUN_00371780(s32, s32);
     void FUN_0039e160(void*, void*, s32);
     void FUN_0039ec18(void*);
@@ -2543,19 +2552,19 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370C90);
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370CA0);
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" void FUN_00370db0(void) {
+// CRestart::Initialise (logic-verified against SLUS_215.90)
+void CRestart_Initialise(void) {
     CVector4 zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
     zero.pad = 0.0f;
 
-    for (u16 i = 0; i < 8; i++) {
+    for (u16 i = 0; i < NUM_RESTART_POINTS; i++) {
         D_006F42D0[i] = zero;
         D_007490D0[i] = 0.0f;
     }
-    for (u16 i = 0; i < 8; i++) {
+    for (u16 i = 0; i < NUM_RESTART_POINTS; i++) {
         D_006F4350[i] = zero;
         D_007490F0[i] = 0.0f;
     }
@@ -2578,10 +2587,10 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370db0);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_00370ef0(f32 value, const CVector4* pos) {
-    D_006F42D0[D_004CD5EC] = *pos;
-    D_007490D0[D_004CD5EC] = value;
+// CRestart::AddHospitalRestartPoint (logic-verified against SLUS_215.90)
+void CRestart_AddHospitalRestartPoint(const CVector4& pos, f32 heading) {
+    D_006F42D0[D_004CD5EC] = pos;
+    D_007490D0[D_004CD5EC] = heading;
     D_004CD5EC = D_004CD5EC + 1;
 }
 #else
@@ -2589,10 +2598,10 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370ef0);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_00370f50(f32 value, const CVector4* pos) {
-    D_006F4350[D_004CD5EE] = *pos;
-    D_007490F0[D_004CD5EE] = value;
+// CRestart::AddPoliceRestartPoint (logic-verified against SLUS_215.90)
+void CRestart_AddPoliceRestartPoint(const CVector4& pos, f32 heading) {
+    D_006F4350[D_004CD5EE] = pos;
+    D_007490F0[D_004CD5EE] = heading;
     D_004CD5EE = D_004CD5EE + 1;
 }
 #else
@@ -2600,22 +2609,23 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370f50);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* outWeight) {
-    s32 zone = FUN_00367880(D_00488C60, inPos);
+// CRestart::FindClosestHospitalRestartPoint (logic-verified against SLUS_215.90)
+void CRestart_FindClosestHospitalRestartPoint(const CVectorPad* pos,
+                                              CVectorPad* outPos, f32* outHeading) {
+    s32 zone = FUN_00367880(D_00488C60, pos);
 
     if (D_004CD5F0 != 0) {
         outPos->x = D_006F43D0[0];
         outPos->y = D_006F43D0[1];
         outPos->z = D_006F43D0[2];
         outPos->pad = D_006F43D0[3];
-        *outWeight = D_004CD5E8;
+        *outHeading = D_004CD5E8;
         D_004CD5F0 = 0;
         return;
     }
 
     f32 bestDist = 16000000.0f;
-    u16 bestIndex = 8;
+    u16 bestIndex = NUM_RESTART_POINTS;
     if (D_004CD5EC != 0) {
         for (u16 i = 0; i < D_004CD5EC; i++) {
             s32 sampleZone = FUN_00367880(D_00488C60, &D_006F42D0[i]);
@@ -2623,12 +2633,12 @@ extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* o
             if (D_004CD3B8 == 0) {
                 matches = (sampleZone == zone) || (zone == 0);
             } else {
-                matches = (sampleZone == (s32)D_004CD3B8);
+                matches = (sampleZone == static_cast<s32>(D_004CD3B8));
             }
             if (matches) {
-                f32 dx = inPos->x - D_006F42D0[i].x;
-                f32 dy = inPos->y - D_006F42D0[i].y;
-                f32 dz = inPos->z - D_006F42D0[i].z;
+                f32 dx = pos->x - D_006F42D0[i].x;
+                f32 dy = pos->y - D_006F42D0[i].y;
+                f32 dz = pos->z - D_006F42D0[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2638,12 +2648,12 @@ extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* o
         }
     }
 
-    if (bestIndex == 8) {
+    if (bestIndex == NUM_RESTART_POINTS) {
         if (D_004CD5EC != 0) {
             for (u16 i = 0; i < D_004CD5EC; i++) {
-                f32 dx = inPos->x - D_006F42D0[i].x;
-                f32 dy = inPos->y - D_006F42D0[i].y;
-                f32 dz = inPos->z - D_006F42D0[i].z;
+                f32 dx = pos->x - D_006F42D0[i].x;
+                f32 dy = pos->y - D_006F42D0[i].y;
+                f32 dz = pos->z - D_006F42D0[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2651,18 +2661,19 @@ extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* o
                 }
             }
         }
-        if (bestIndex == 8) {
-            CVector pos;
-            pos.x = inPos->x;
-            pos.y = inPos->y;
-            pos.z = inPos->z;
-            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 1, 0, 0, 0, 0, 0);
+        if (bestIndex == NUM_RESTART_POINTS) {
+            CVector pathPos;
+            pathPos.x = pos->x;
+            pathPos.y = pos->y;
+            pathPos.z = pos->z;
+            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pathPos,
+                                       1, 0, 0, 0, 0, 0);
             CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
             outPos->x = node->GetX();
             outPos->y = node->GetY();
             outPos->z = node->GetZ();
-            outPos->pad = inPos->pad;
-            *outWeight = 0.0f;
+            outPos->pad = pos->pad;
+            *outHeading = 0.0f;
             return;
         }
     }
@@ -2671,37 +2682,40 @@ extern "C" void FUN_00370fb0(const CVectorPad* inPos, CVectorPad* outPos, f32* o
     outPos->y = D_006F42D0[bestIndex].y;
     outPos->z = D_006F42D0[bestIndex].z;
     outPos->pad = D_006F42D0[bestIndex].pad;
-    *outWeight = D_007490D0[bestIndex];
+    *outHeading = D_007490D0[bestIndex];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370fb0);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" void FUN_00371370(const CVectorPad* inPos, CVectorPad* outPos, f32* outWeight) {
-    s32 zone = FUN_00367880(D_00488C60, inPos);
+// CRestart::FindClosestPoliceRestartPoint (logic-verified against SLUS_215.90)
+void CRestart_FindClosestPoliceRestartPoint(const CVectorPad* pos,
+                                             CVectorPad* outPos, f32* outHeading) {
+    s32 zone = FUN_00367880(D_00488C60, pos);
 
     if (D_004CD5F0 != 0) {
         outPos->x = D_006F43D0[0];
         outPos->y = D_006F43D0[1];
         outPos->z = D_006F43D0[2];
         outPos->pad = D_006F43D0[3];
-        *outWeight = D_004CD5E8;
+        *outHeading = D_004CD5E8;
         D_004CD5F0 = 0;
         return;
     }
 
     f32 bestDist = 16000000.0f;
-    u16 bestIndex = 8;
+    u16 bestIndex = NUM_RESTART_POINTS;
     if (D_004CD5EE != 0) {
         for (u16 i = 0; i < D_004CD5EE; i++) {
             s32 sampleZone = FUN_00367880(D_00488C60, &D_006F4350[i]);
-            s32 targetZone = (D_004CD3B9 != 0) ? (s32)D_004CD3B9 : zone;
+            s32 targetZone = (D_004CD3B9 != 0)
+                                 ? static_cast<s32>(D_004CD3B9)
+                                 : zone;
             if (sampleZone == targetZone) {
-                f32 dx = inPos->x - D_006F4350[i].x;
-                f32 dy = inPos->y - D_006F4350[i].y;
-                f32 dz = inPos->z - D_006F4350[i].z;
+                f32 dx = pos->x - D_006F4350[i].x;
+                f32 dy = pos->y - D_006F4350[i].y;
+                f32 dz = pos->z - D_006F4350[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2711,12 +2725,12 @@ extern "C" void FUN_00371370(const CVectorPad* inPos, CVectorPad* outPos, f32* o
         }
     }
 
-    if (bestIndex == 8) {
+    if (bestIndex == NUM_RESTART_POINTS) {
         if (D_004CD5EE != 0) {
             for (u16 i = 0; i < D_004CD5EE; i++) {
-                f32 dx = inPos->x - D_006F4350[i].x;
-                f32 dy = inPos->y - D_006F4350[i].y;
-                f32 dz = inPos->z - D_006F4350[i].z;
+                f32 dx = pos->x - D_006F4350[i].x;
+                f32 dy = pos->y - D_006F4350[i].y;
+                f32 dz = pos->z - D_006F4350[i].z;
                 f32 dist = dx * dx + dy * dy + dz * dz;
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -2724,18 +2738,19 @@ extern "C" void FUN_00371370(const CVectorPad* inPos, CVectorPad* outPos, f32* o
                 }
             }
         }
-        if (bestIndex == 8) {
-            CVector pos;
-            pos.x = inPos->x;
-            pos.y = inPos->y;
-            pos.z = inPos->z;
-            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pos, 1, 0, 0, 0, 0, 0);
+        if (bestIndex == NUM_RESTART_POINTS) {
+            CVector pathPos;
+            pathPos.x = pos->x;
+            pathPos.y = pos->y;
+            pathPos.z = pos->z;
+            s32 nodeIdx = FUN_00268880(999999.9f, D_00487490, &pathPos,
+                                       1, 0, 0, 0, 0, 0);
             CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
             outPos->x = node->GetX();
             outPos->y = node->GetY();
             outPos->z = node->GetZ();
-            outPos->pad = inPos->pad;
-            *outWeight = 0.0f;
+            outPos->pad = pos->pad;
+            *outHeading = 0.0f;
             return;
         }
     }
@@ -2744,7 +2759,7 @@ extern "C" void FUN_00371370(const CVectorPad* inPos, CVectorPad* outPos, f32* o
     outPos->y = D_006F4350[bestIndex].y;
     outPos->z = D_006F4350[bestIndex].z;
     outPos->pad = D_006F4350[bestIndex].pad;
-    *outWeight = D_007490F0[bestIndex];
+    *outHeading = D_007490F0[bestIndex];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371370);
@@ -2782,18 +2797,25 @@ extern "C" void FUN_003717e8(void) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" WaterRenderMeshSet* FUN_00371808(
+// Builds three VU1 microcode upload packet lists (logic-verified against SLUS_215.90)
+WaterRenderMeshSet* Renderer_CreateVuCodePacketSet(
     WaterRenderMeshSet* result,
-    void* a0, void* a1,
-    void* b0, void* b1,
-    void* c0, void* c1) {
-    u32 count0 = ((u32)D_002AC920 - (u32)func_002AC130) >> 3;
-    u32 count1 = ((u32)D_002ACD68 - (u32)func_002AC130) >> 3;
-    u32 count2 = ((u32)D_002AD570 - (u32)func_002AC130) >> 3;
-    result->mesh[0] = (WaterRenderMesh*)FUN_001ec3a8(FUN_002bd148(8), a0, a1, count0, 0);
-    result->mesh[1] = (WaterRenderMesh*)FUN_001ec3a8(FUN_002bd148(8), b0, b1, count1, 0);
-    result->mesh[2] = (WaterRenderMesh*)FUN_001ec3a8(FUN_002bd148(8), c0, c1, count2, 0);
+    void* codeAStart, void* codeAEnd,
+    void* codeBStart, void* codeBEnd,
+    void* codeCStart, void* codeCEnd) {
+    u32 vuAddrA = (reinterpret_cast<u32>(D_002AC920) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+    u32 vuAddrB = (reinterpret_cast<u32>(D_002ACD68) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+    u32 vuAddrC = (reinterpret_cast<u32>(D_002AD570) -
+                   reinterpret_cast<u32>(func_002AC130)) >> 3;
+
+    result->mesh[0] = static_cast<WaterRenderMesh*>(
+        FUN_001ec3a8(FUN_002bd148(8), codeAStart, codeAEnd, vuAddrA, 0));
+    result->mesh[1] = static_cast<WaterRenderMesh*>(
+        FUN_001ec3a8(FUN_002bd148(8), codeBStart, codeBEnd, vuAddrB, 0));
+    result->mesh[2] = static_cast<WaterRenderMesh*>(
+        FUN_001ec3a8(FUN_002bd148(8), codeCStart, codeCEnd, vuAddrC, 0));
     result->m_totalSize =
         result->mesh[0]->m_size + result->mesh[1]->m_size + result->mesh[2]->m_size;
     return result;
