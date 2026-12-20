@@ -6,6 +6,7 @@
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CAutomobile.h"
+#include "CEmpireAircraft.h"
 #include "CPed.h"
 #include "CPlayerInfo.h"
 #include "CWorld.h"
@@ -1251,46 +1252,46 @@ extern "C" void FUN_002e62c8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" u8* FUN_002e62e8(u8* self, s32 modelIndex, u8 createdBy) {
-    FUN_001337f0(self, modelIndex, createdBy, 1);
+CEmpireAircraft* CEmpireAircraft::Construct(s32 modelIndex, u8 createdBy) {
+    CAutomobile::Construct(modelIndex, createdBy, 1);
 
-    *(u32*)(self + 0x824) = 0;
-    *(void**)(self + 0x5C) = D_00490968;
-    *(u64*)(self + 0x820) &= 0xFFFFFFFFFFFFFCFFULL;
-    *(f32*)(self + 0x844) = 10.0f;
-    *(u64*)(self + 0xE8) |= 0x0080000000000000ULL;
-    *(u8*)(self + 0x851) = 4;
-    *(s32*)(self + 0x354) = 4;
-    *(s32*)(self + 0x828) = 0;
-    *(s32*)(self + 0x82C) = 0;
-    *(s32*)(self + 0x830) = 0;
-    *(s32*)(self + 0x834) = 0;
-    *(s32*)(self + 0x838) = 0;
-    *(s32*)(self + 0x83C) = 0;
-    *(f32*)(self + 0x848) = 10.0f;
-    *(f32*)(self + 0x840) = 10.0f;
-    *(s32*)(self + 0x84C) = 0;
-    *(s32*)(self + 0x898) = 0;
-    *(s32*)(self + 0x8B0) = 0;
-    *(s32*)(self + 0x8AC) = 0;
+    m_fGunYaw = 0.0f;
+    m_vtable = D_00490968;
+    m_nFlags820 &= ~0x300u;
+    m_fUnk844 = 10.0f;
+    m_nPhysicalFlags |= 0x0080000000000000ULL;
+    m_nActiveSlots = 4;
+    m_vehType = 4;
+    m_fGunPitch = 0.0f;
+    m_fGunRoll = 0.0f;
+    m_fPropSpeed = 0.0f;
+    m_nUnk834 = 0;
+    m_fRotorAngle = 0.0f;
+    m_fTailRotorAngle = 0.0f;
+    m_fUnk848 = 10.0f;
+    m_fUnk840 = 10.0f;
+    m_fUnk84C = 0.0f;
+    m_fTrackCloseness = 0.0f;
+    m_nTrackProgress = 0;
+    m_nUnk8AC = 0;
     for (s32 i = 3; i >= 0; i--) {
-        *(u8*)(self + 0x852 + i) = 0;
+        m_aSlotTimers[i] = 0;
     }
-    *(s32*)(self + 0x888) = D_004CD104;
+    m_nLastHistoryUpdate = D_004CD104;
     for (s32 i = 5; i >= 0; i--) {
-        *(s32*)(self + 0x858 + i * 4) = 0;
-        *(s32*)(self + 0x870 + i * 4) = 0;
+        m_aTrackHistoryX[i] = 0.0f;
+        m_aTrackHistoryY[i] = 0.0f;
     }
-    *(s32*)(self + 0x89C) = 0;
-    *(s32*)(self + 0x8A0) = D_004CD104;
-    *(u64*)(self + 0x268) |= 0x100000ULL;
-    *(u8*)(self + 0x219) = 10;
-    *(u8*)(self + 0x850) = 0;
-    *(u8*)(self + 0x8A5) = 0;
-    *(u8*)(self + 0x8A4) = 0x10;
+    m_nDeliveryTimer = 0;
+    m_nNextDropoffTime = D_004CD104;
+    m_nFlags268 |= 0x100000ULL;
+    AutoPilot.m_nUnk219 = 10;
+    m_nUnk850 = 0;
+    m_bTrackTarget = 0;
+    m_nUnk8A4 = 0x10;
     f32 value = FUN_004080b8();
-    *(f32*)(self + 0x8A8) = value * 6.0f + 2.0f;
-    return self;
+    m_fSpawnTimer = value * 6.0f + 2.0f;
+    return this;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e62e8);
@@ -2054,30 +2055,6 @@ extern "C" {
                        u32 value, u8 flag0, u8 flag1);
 }
 
-struct CEmpireAircraft : public CAutomobile {
-    u8 m_pad820[0x04];          // 0x820..0x823
-    f32 m_fGunYaw;              // 0x824
-    f32 m_fGunPitch;            // 0x828
-    f32 m_fGunRoll;             // 0x82C
-    f32 m_fPropSpeed;           // 0x830
-    u32 m_nUnk834;              // 0x834
-    f32 m_fRotorAngle;          // 0x838
-    f32 m_fTailRotorAngle;      // 0x83C
-    f32 m_fUnk840;              // 0x840
-    f32 m_fUnk844;              // 0x844
-    f32 m_fUnk848;              // 0x848
-    f32 m_fUnk84C;              // 0x84C
-    f32 m_fUnk850;              // 0x850
-    u8 m_pad854[0x38];          // 0x854..0x88B
-    f32 m_fTrackPosX;           // 0x88C
-    f32 m_fTrackPosY;           // 0x890
-    f32 m_fTrackPosZ;           // 0x894
-    f32 m_fTrackCloseness;      // 0x898
-    u8 m_pad89C[0x09];          // 0x89C..0x8A4
-    u8 m_bTrackTarget;          // 0x8A5
-    u8 m_pad8A6[0x1A];          // 0x8A6..0x8BF
-};
-
 struct CEmpireMatrixAttached : public CMatrix {
     CMatrix* m_pMatrix;
     void* m_pEntry;
@@ -2492,7 +2469,8 @@ extern "C" u8* FUN_002ea060(void* player, s32 arg) {
         obj = (u8*)FUN_003e68e0(0x8C0);
         modelIndex = 0x105;
     }
-    u8* ent = FUN_002e62e8(obj, modelIndex, 1);
+    u8* ent = reinterpret_cast<u8*>(
+        reinterpret_cast<CEmpireAircraft*>(obj)->Construct(modelIndex, 1));
 
     u8* playerPtr = (u8*)player;
     CVectorPad pos = *(CVectorPad*)(playerPtr + 0x30);

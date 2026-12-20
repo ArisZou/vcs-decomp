@@ -331,7 +331,8 @@ struct CAutoPilot {
         u64 m_nFlags;               // 0x98 (0x218)
         struct {
             u8 m_nCruiseSpeedMultiplierType; // 0x98 (0x218)
-            u8 m_padFlags1_7[7];    // 0x99..0x9F (0x219..0x21F)
+            u8 m_nUnk219;                   // 0x99 (0x219)
+            u8 m_padFlags2_7[6];            // 0x9A..0x9F (0x21A..0x21F)
         };
         struct {
             u64 m_nPadFlags0_15 : 16;
