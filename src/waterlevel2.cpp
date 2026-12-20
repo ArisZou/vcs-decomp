@@ -331,7 +331,7 @@ extern "C" {
     void* FUN_001ec3a8(void*, void*, void*, u32, s32);
     void* FUN_0024a2d0(void);
     void* FUN_0024a430(void);
-    void FUN_00254b90(CRunningScript*, u32*, s16, s32*);
+    void FUN_00254b90(CRunningScript*, u32*, s16, void*);
     void FUN_00254f70(CRunningScript*, u32*, s16);
     s32 FUN_00268880(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32, s32);
     s32 FUN_00268cf0(f32, CPathFind*, CVector*, s32, s32, s32, s32, s32);
@@ -461,7 +461,24 @@ extern "C" {
     void FUN_0037c9c8(CCamera* cam, s16 mode);
 }
 
-extern "C" s32 FUN_0036c558(u8 param_1);
+enum eAdhesiveGroup {
+    ADHESIVE_RUBBER = 0,
+    ADHESIVE_HARD,
+    ADHESIVE_ROAD,
+    ADHESIVE_LOOSE,
+    ADHESIVE_SAND,
+    ADHESIVE_WET,
+};
+
+extern "C" s32 FUN_0036c558(u8 surface);
+extern "C" {
+    s32 CSurfaceTable_GetAdhesionGroup(u8 surface) __asm__("FUN_0036c558");
+    f32 CSurfaceTable_GetWetMultiplier(u8 surface) __asm__("FUN_0036c5b8");
+    s32 CSurfaceTable_IsSoftLanding(u8 surface) __asm__("FUN_0036c650");
+    s32 CommandSwitchRoadsOn(CRunningScript* script) __asm__("FUN_0036c698");
+    s32 CommandSwitchRoadsOff(CRunningScript* script) __asm__("FUN_0036c748");
+    s32 CommandSwitchPedRoadsOn(CRunningScript* script) __asm__("FUN_0036c7f8");
+}
 
 extern "C" f32 FUN_0036c4f8(u8* param_1) {
     s32 a = FUN_0036c558(param_1[0x30]);
@@ -473,114 +490,105 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (jump table / branch ordering diff)
-extern "C" s32 FUN_0036c558(u8 param_1) {
-    switch (param_1) {
-        case 0x11:
-        case 0x17:
-        case 0x1D:
-            return 0;
-        case 4:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 0xB:
-        case 0xC:
-        case 0xD:
-        case 0xE:
-        case 0xF:
-        case 0x10:
-        case 0x18:
-        case 0x1B:
-        case 0x1C:
-        case 0x1F:
-        case 0x20:
-            return 1;
-        case 0:
-        case 1:
-        case 5:
-        case 0x14:
-        case 0x15:
-        case 0x16:
-        case 0x22:
-            return 2;
-        case 2:
-        case 3:
-        case 0x19:
-        case 0x1A:
-        case 0x1E:
-            return 3;
-        case 0x12:
-        case 0x21:
-            return 4;
-        case 0x13:
-            return 5;
+s32 CSurfaceTable_GetAdhesionGroup(u8 surface) {
+    switch (surface) {
+        case SURFACE_PED:
+        case SURFACE_RUBBER:
+        case SURFACE_WHEELBASE:
+            return ADHESIVE_RUBBER;
+        case SURFACE_MUD_DRY:
+        case SURFACE_CAR:
+        case SURFACE_GLASS:
+        case SURFACE_TRANSPARENT_CLOTH:
+        case SURFACE_GARAGE_DOOR:
+        case SURFACE_CAR_PANEL:
+        case SURFACE_THICK_METAL_PLATE:
+        case SURFACE_SCAFFOLD_POLE:
+        case SURFACE_LAMP_POST:
+        case SURFACE_FIRE_HYDRANT:
+        case SURFACE_GIRDER:
+        case SURFACE_METAL_CHAIN_FENCE:
+        case SURFACE_PLASTIC:
+        case SURFACE_CONTAINER:
+        case SURFACE_NEWS_VENDOR:
+        case SURFACE_TRANSPARENT_STONE:
+        case SURFACE_METAL_GATE:
+            return ADHESIVE_HARD;
+        case SURFACE_DEFAULT:
+        case SURFACE_TARMAC:
+        case SURFACE_PAVEMENT:
+        case SURFACE_WOOD_CRATES:
+        case SURFACE_WOOD_BENCH:
+        case SURFACE_WOOD_SOLID:
+        case SURFACE_CONCRETE_BEACH:
+            return ADHESIVE_ROAD;
+        case SURFACE_GRASS:
+        case SURFACE_GRAVEL:
+        case SURFACE_HEDGE:
+        case SURFACE_STEEP_CLIFF:
+        case SURFACE_CARDBOARDBOX:
+            return ADHESIVE_LOOSE;
+        case SURFACE_SAND:
+        case SURFACE_SAND_BEACH:
+            return ADHESIVE_SAND;
+        case SURFACE_WATER:
+            return ADHESIVE_WET;
         default:
-            return 2;
+            return ADHESIVE_ROAD;
     }
 }
 
 // Logic-verified against ee-gcc2.95.3 (jump table ordering diff)
-extern "C" f32 FUN_0036c5b8(u8 param_1) {
-    f32 fVar1;
-    switch (param_1) {
-        case 2:
-        case 6:
-        case 7:
-        case 9:
-        case 10:
-        case 0xB:
-        case 0xC:
-        case 0xD:
-        case 0xE:
-        case 0xF:
-        case 0x10:
-        case 0x11:
-        case 0x17:
-        case 0x18:
-        case 0x1A:
-        case 0x1B:
-        case 0x1C:
-        case 0x1D:
-        case 0x20:
-            fVar1 = 0.3f;
+f32 CSurfaceTable_GetWetMultiplier(u8 surface) {
+    f32 wetRoadsScale;
+    switch (surface) {
+        case SURFACE_GRASS:
+        case SURFACE_CAR:
+        case SURFACE_GLASS:
+        case SURFACE_GARAGE_DOOR:
+        case SURFACE_CAR_PANEL:
+        case SURFACE_THICK_METAL_PLATE:
+        case SURFACE_SCAFFOLD_POLE:
+        case SURFACE_LAMP_POST:
+        case SURFACE_FIRE_HYDRANT:
+        case SURFACE_GIRDER:
+        case SURFACE_METAL_CHAIN_FENCE:
+        case SURFACE_PED:
+        case SURFACE_RUBBER:
+        case SURFACE_PLASTIC:
+        case SURFACE_STEEP_CLIFF:
+        case SURFACE_CONTAINER:
+        case SURFACE_NEWS_VENDOR:
+        case SURFACE_WHEELBASE:
+        case SURFACE_METAL_GATE:
+            wetRoadsScale = 0.3f;
             break;
-        case 0:
-        case 1:
-        case 4:
-        case 5:
-        case 8:
-        case 0x14:
-        case 0x15:
-        case 0x16:
-        case 0x19:
-        case 0x1E:
-        case 0x1F:
-        case 0x22:
-            fVar1 = 0.2f;
+        case SURFACE_DEFAULT:
+        case SURFACE_TARMAC:
+        case SURFACE_MUD_DRY:
+        case SURFACE_PAVEMENT:
+        case SURFACE_TRANSPARENT_CLOTH:
+        case SURFACE_WOOD_CRATES:
+        case SURFACE_WOOD_BENCH:
+        case SURFACE_WOOD_SOLID:
+        case SURFACE_HEDGE:
+        case SURFACE_CARDBOARDBOX:
+        case SURFACE_TRANSPARENT_STONE:
+        case SURFACE_CONCRETE_BEACH:
+            wetRoadsScale = 0.2f;
             break;
-        case 0x12:
-        case 0x21:
+        case SURFACE_SAND:
+        case SURFACE_SAND_BEACH:
             return D_004CD13C * 0.5f + 1.0f;
         default:
             return 1.0f;
     }
-    return 1.0f - D_004CD13C * fVar1;
+    return 1.0f - D_004CD13C * wetRoadsScale;
 }
 
 // Logic-verified against ee-gcc2.95.3 (slti vs sltiu diff)
-extern "C" s32 FUN_0036c650(u8 param_1) {
-    if (param_1 != 0x12) {
-        if (param_1 < 0x13) {
-            if (param_1 != 2) {
-                return 0;
-            }
-        } else if (param_1 != 0x21) {
-            return 0;
-        }
-    }
-    return 1;
+s32 CSurfaceTable_IsSoftLanding(u8 surface) {
+    return surface == SURFACE_SAND || surface == SURFACE_GRASS || surface == SURFACE_SAND_BEACH;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c558);
@@ -592,98 +600,98 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c650);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036c698(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, (s32*)D_0050DEF8);
+s32 CommandSwitchRoadsOn(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
 
-    f32 x1 = D_0050DEF8[0];
-    f32 x2 = D_0050DEF8[3];
-    if (x2 < x1) {
-        f32 tmp = x1;
-        x1 = x2;
-        x2 = tmp;
+    f32 minX = D_0050DEF8[0];
+    f32 maxX = D_0050DEF8[3];
+    if (maxX < minX) {
+        f32 tmp = minX;
+        minX = maxX;
+        maxX = tmp;
     }
 
-    f32 y1 = D_0050DEF8[1];
-    f32 y2 = D_0050DEF8[4];
-    if (y2 < y1) {
-        f32 tmp = y1;
-        y1 = y2;
-        y2 = tmp;
+    f32 minY = D_0050DEF8[1];
+    f32 maxY = D_0050DEF8[4];
+    if (maxY < minY) {
+        f32 tmp = minY;
+        minY = maxY;
+        maxY = tmp;
     }
 
-    f32 z1 = D_0050DEF8[2];
-    f32 z2 = D_0050DEF8[5];
-    if (z2 < z1) {
-        f32 tmp = z1;
-        z1 = z2;
-        z2 = tmp;
+    f32 minZ = D_0050DEF8[2];
+    f32 maxZ = D_0050DEF8[5];
+    if (maxZ < minZ) {
+        f32 tmp = minZ;
+        minZ = maxZ;
+        maxZ = tmp;
     }
 
-    FUN_0026a388(x1, x2, y1, y2, z1, z2, D_00487490, 0);
+    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, D_00487490, 0);
     return 0;
 }
 
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036c748(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, (s32*)D_0050DEF8);
+s32 CommandSwitchRoadsOff(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
 
-    f32 x1 = D_0050DEF8[0];
-    f32 x2 = D_0050DEF8[3];
-    if (x2 < x1) {
-        f32 tmp = x1;
-        x1 = x2;
-        x2 = tmp;
+    f32 minX = D_0050DEF8[0];
+    f32 maxX = D_0050DEF8[3];
+    if (maxX < minX) {
+        f32 tmp = minX;
+        minX = maxX;
+        maxX = tmp;
     }
 
-    f32 y1 = D_0050DEF8[1];
-    f32 y2 = D_0050DEF8[4];
-    if (y2 < y1) {
-        f32 tmp = y1;
-        y1 = y2;
-        y2 = tmp;
+    f32 minY = D_0050DEF8[1];
+    f32 maxY = D_0050DEF8[4];
+    if (maxY < minY) {
+        f32 tmp = minY;
+        minY = maxY;
+        maxY = tmp;
     }
 
-    f32 z1 = D_0050DEF8[2];
-    f32 z2 = D_0050DEF8[5];
-    if (z2 < z1) {
-        f32 tmp = z1;
-        z1 = z2;
-        z2 = tmp;
+    f32 minZ = D_0050DEF8[2];
+    f32 maxZ = D_0050DEF8[5];
+    if (maxZ < minZ) {
+        f32 tmp = minZ;
+        minZ = maxZ;
+        maxZ = tmp;
     }
 
-    FUN_0026a388(x1, x2, y1, y2, z1, z2, D_00487490, 1);
+    FUN_0026a388(minX, maxX, minY, maxY, minZ, maxZ, D_00487490, 1);
     return 0;
 }
 
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036c7f8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, (s32*)D_0050DEF8);
+s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
 
-    f32 x1 = D_0050DEF8[0];
-    f32 x2 = D_0050DEF8[3];
-    if (x2 < x1) {
-        f32 tmp = x1;
-        x1 = x2;
-        x2 = tmp;
+    f32 minX = D_0050DEF8[0];
+    f32 maxX = D_0050DEF8[3];
+    if (maxX < minX) {
+        f32 tmp = minX;
+        minX = maxX;
+        maxX = tmp;
     }
 
-    f32 y1 = D_0050DEF8[1];
-    f32 y2 = D_0050DEF8[4];
-    if (y2 < y1) {
-        f32 tmp = y1;
-        y1 = y2;
-        y2 = tmp;
+    f32 minY = D_0050DEF8[1];
+    f32 maxY = D_0050DEF8[4];
+    if (maxY < minY) {
+        f32 tmp = minY;
+        minY = maxY;
+        maxY = tmp;
     }
 
-    f32 z1 = D_0050DEF8[2];
-    f32 z2 = D_0050DEF8[5];
-    if (z2 < z1) {
-        f32 tmp = z1;
-        z1 = z2;
-        z2 = tmp;
+    f32 minZ = D_0050DEF8[2];
+    f32 maxZ = D_0050DEF8[5];
+    if (maxZ < minZ) {
+        f32 tmp = minZ;
+        minZ = maxZ;
+        maxZ = tmp;
     }
 
-    FUN_0026a530(x1, x2, y1, y2, z1, z2, D_00487490, 0);
+    FUN_0026a530(minX, maxX, minY, maxY, minZ, maxZ, D_00487490, 0);
     return 0;
 }
 
