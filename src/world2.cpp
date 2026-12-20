@@ -127,6 +127,23 @@ struct RpAtomic {
     u8 m_pad18[0x0C];     // 0x18..0x23
     void (*m_pRenderCallback)(RpAtomic*); // 0x24
 };
+struct RpGeometry {
+    u8 m_pad00[0x34];     // 0x00..0x33
+    u32 m_nFlags;         // 0x34
+};
+
+struct CWorld2RenderManager {
+    u8 m_pad00[0x08];     // 0x00..0x07
+    void* m_pRenderState; // 0x08..0x0B
+    u8 m_pad0C[0x04];     // 0x0C..0x0F
+    u32 m_nPipeline;      // 0x10..0x13
+};
+
+enum {
+    rpGEOMETRYLIGHT = 0x02,
+    rpGEOMETRYPRELIT = 0x08,
+};
+
 struct RpSkin {
     u32 m_nNumBones;               // 0x00
     u8 m_pad04[8];                 // 0x04..0x0B
@@ -272,8 +289,8 @@ extern "C" {
     void FUN_001b4918(f32, void*, void*, s32);
     void* FUN_001b50b0(void*);
     u32 FUN_001ce738(f32, f32, void*, s32, s32);
-    void FUN_001cece8(u32, u32, u32, u32, s32, s32);
-    void FUN_001ced88(u32, u8, u8, u8);
+    void FUN_001cece8(void*, u32, u32, u32, s32, s32);
+    void FUN_001ced88(void*, u8, u8, u8);
     void FUN_001d7940(f32, CPed*, CEntity*, s32, s32, s32, s32);
     void FUN_001e9040(f32, s32, void*, void*, s32, void*, s32, s32, s32);
     void FUN_001e9078(f32, s32, void*, void*, s32, void*, s32, s32, s32);
@@ -486,7 +503,7 @@ extern "C" {
                              s32 twoD, f32* outT, CVectorPad* outPos) __asm__("FUN_0019b920");
     s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask,
                              CWorld2SlotLayout* layout) __asm__("FUN_0019bd10");
-    u16* func_001A7778(u16*, u8*, s32*, s32*);
+    u16* ParseToken(u16*, u8*, s32*, s32*) __asm__("func_001A7778");
     u16* func_001A7930(u16*);
 
     /* Forward declarations for functions in this unit */
@@ -532,7 +549,7 @@ extern "C" {
     void FUN_001a4b20(void* boat);
     void FUN_001a6258(f32* col);
     void SetLightsWithTimeOfDayColour(void) __asm__("FUN_001a6310");
-    void FUN_001a6920(void);
+    void LightsCreate(void) __asm__("FUN_001a6920");
     void FUN_001a6b30(f32 val);
     void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir);
     void FUN_001a6ce0(void);
@@ -545,11 +562,11 @@ extern "C" {
     void FUN_001a6fb0(void);
     void FUN_001a7000(void);
     void FUN_001a7038(void);
-    void FUN_001a70b0(u8* light, void* unused);
-    void FUN_001a7260(u8* light, u8 idx, void* unused);
-    void FUN_001a73e0(u8* atomic, void* param2);
+    void SetAmbientLightRenderState(u8* light, void* renderData) __asm__("FUN_001a70b0");
+    void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) __asm__("FUN_001a7260");
+    void RenderAtomicLighting(u8* atomic, void* renderData) __asm__("FUN_001a73e0");
     void FUN_001a7660(const char* src, u16* dst);
-    u16* FUN_001a7690(u16* dst, u16* src);
+    u16* UnicodeStrcat(u16* dst, u16* src) __asm__("FUN_001a7690");
     u16* FUN_001a76f8(u16* dst, u16* src);
     u16* FUN_001a7728(u16* dst, u16* src);
 }
@@ -4472,24 +4489,25 @@ void SetLightsWithTimeOfDayColour(void) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a6310);
 #endif
 #ifdef NON_MATCHING
-void FUN_001a6920(void) {
+// Logic-verified against SLUS_215.90 (LightsCreate)
+void LightsCreate(void) {
     RwRGBAReal col;
-    D_004864D0 = FUN_0022c010(FUN_002bd148(0x28), 1);
-    D_004864D0[2] = 1;
+    D_004864D0 = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 1);
+    World2Light(D_004864D0)->m_nFlags = 1;
     col.red = 0.25f;
     col.green = 0.25f;
     col.blue = 0.2f;
-    *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
+    World2Light(D_004864D0)->m_color = col;
 
-    D_004864D4 = FUN_0022c010(FUN_002bd148(0x28), 0);
-    D_004864D4[2] = 1;
+    D_004864D4 = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 0);
+    World2Light(D_004864D4)->m_nFlags = 1;
     col.red = 1.0f;
     col.green = 0.85f;
     col.blue = 0.45f;
-    *(RwRGBAReal*)(D_004864D4 + 0x18) = col;
+    World2Light(D_004864D4)->m_color = col;
     FUN_0022c068(2.0f, D_004864D4);
-    void* frame = FUN_001b46b0();
-    *(void**)(D_004864D4 + 4) = frame;
+    RwFrame* frame = static_cast<RwFrame*>(FUN_001b46b0());
+    World2Light(D_004864D4)->m_pFrame = frame;
     f32 dir[3];
     dir[0] = 1.0f;
     dir[1] = 1.0f;
@@ -4497,15 +4515,15 @@ void FUN_001a6920(void) {
     FUN_001b4918(160.0f, frame, dir, 1);
 
     for (s32 i = 0; i < 3; i++) {
-        D_004864D8[i] = FUN_0022c010(FUN_002bd148(0x28), 0);
-        D_004864D8[i][2] = 0;
+        D_004864D8[i] = FUN_0022c010(FUN_002bd148(sizeof(CWorld2Light)), 0);
+        World2Light(D_004864D8[i])->m_nFlags = 0;
         col.red = 1.0f;
         col.green = 0.5f;
         col.blue = 0.0f;
-        *(RwRGBAReal*)(D_004864D8[i] + 0x18) = col;
+        World2Light(D_004864D8[i])->m_color = col;
         FUN_0022c068(2.0f, D_004864D8[i]);
-        frame = FUN_001b46b0();
-        *(void**)(D_004864D8[i] + 4) = frame;
+        frame = static_cast<RwFrame*>(FUN_001b46b0());
+        World2Light(D_004864D8[i])->m_pFrame = frame;
     }
 }
 #else
@@ -4634,24 +4652,26 @@ void FUN_001a7038(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (ee-as delay-slot scheduling diff only)
-void FUN_001a70b0(u8* light, void* unused) {
-    (void)unused;
-    if (light != NULL) {
-        RwRGBAReal* col = (RwRGBAReal*)(light + 0x18);
-        u32 b = (u32)FUN_0030c984(col->blue * 255.0f);
-        u32 g = (u32)FUN_0030c984(col->green * 255.0f);
-        u32 r = (u32)FUN_0030c984(*(f32*)(light + 0x18) * 255.0f);
-        u8* mgr = (u8*)FUN_00265880();
-        u32 pipe = *(u32*)(mgr + 0x10);
-        r = (u32)FUN_0030c984((f32)r * 1.6f);
-        g = (u32)FUN_0030c984((f32)g * 1.6f);
-        b = (u32)FUN_0030c984((f32)b * 1.6f);
-        if (r > 0xff) r = 0xff;
-        if (g > 0xff) g = 0xff;
-        if (b > 0xff) b = 0xff;
-        FUN_0040f530(pipe, r & 0xff, g & 0xff, b & 0xff);
-        FUN_0040f5a0(pipe, 0xff, 0xff, 0xff);
+void SetAmbientLightRenderState(u8* light, void* renderData) {
+    (void)renderData;
+    if (light == NULL) {
+        return;
     }
+    RwRGBAReal& col = World2Light(light)->m_color;
+    u32 b = static_cast<u32>(FUN_0030c984(col.blue * 255.0f));
+    u32 g = static_cast<u32>(FUN_0030c984(col.green * 255.0f));
+    u32 r = static_cast<u32>(FUN_0030c984(col.red * 255.0f));
+    CWorld2RenderManager* mgr =
+        static_cast<CWorld2RenderManager*>(FUN_00265880());
+    u32 pipeline = mgr->m_nPipeline;
+    r = static_cast<u32>(FUN_0030c984(static_cast<f32>(r) * 1.6f));
+    g = static_cast<u32>(FUN_0030c984(static_cast<f32>(g) * 1.6f));
+    b = static_cast<u32>(FUN_0030c984(static_cast<f32>(b) * 1.6f));
+    if (r > 0xFF) r = 0xFF;
+    if (g > 0xFF) g = 0xFF;
+    if (b > 0xFF) b = 0xFF;
+    FUN_0040f530(pipeline, r & 0xFF, g & 0xFF, b & 0xFF);
+    FUN_0040f5a0(pipeline, 0xFF, 0xFF, 0xFF);
 }
 #else
 __asm__(".balign 8\n");
@@ -4660,36 +4680,38 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a70b0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only on clamping)
-void FUN_001a7260(u8* light, u8 idx, void* unused) {
-    (void)unused;
-    u8* frame = (u8*)FUN_001b50b0(*(void**)(light + 4));
-    CVector* at = (CVector*)(frame + 0x20);
-    RwRGBAReal* col = (RwRGBAReal*)(light + 0x18);
-    u32 b = (u32)FUN_0030c984(col->blue * 255.0f);
-    u32 g = (u32)FUN_0030c984(col->green * 255.0f);
-    u32 r = (u32)FUN_0030c984(*(f32*)(light + 0x18) * 255.0f);
-    if (b > 0xff) b = 0xff;
-    if (r > 0xff) r = 0xff;
-    if (g > 0xff) g = 0xff;
+void SetDirectionalLightRenderState(u8* light, u8 index, void* renderData) {
+    (void)renderData;
+    CWorld2Light* pLight = World2Light(light);
+    CMatrix* frameMatrix = static_cast<CMatrix*>(FUN_001b50b0(pLight->m_pFrame));
+    CVectorPad& at = frameMatrix->at;
+    RwRGBAReal& col = pLight->m_color;
+    u32 b = static_cast<u32>(FUN_0030c984(col.blue * 255.0f));
+    u32 g = static_cast<u32>(FUN_0030c984(col.green * 255.0f));
+    u32 r = static_cast<u32>(FUN_0030c984(col.red * 255.0f));
+    if (b > 0xFF) b = 0xFF;
+    if (r > 0xFF) r = 0xFF;
+    if (g > 0xFF) g = 0xFF;
     CVector tmp;
-    if (*(f32*)(D_00486838 + 0x3378) > 0.0f) {
+    if (gTimeCycle->m_fExtraColourInter > 0.0f) {
         tmp.x = -D_00711730.x;
         tmp.y = -D_00711730.y;
         tmp.z = -D_00711730.z;
     } else {
-        tmp.x = *(f32*)(frame + 0x20);
-        tmp.y = at->y;
-        tmp.z = at->z;
+        tmp.x = at.x;
+        tmp.y = at.y;
+        tmp.z = at.z;
     }
-    u8* mgr = (u8*)FUN_00265880();
-    u32 pipe = *(u32*)(mgr + 0x10);
+    CWorld2RenderManager* mgr =
+        static_cast<CWorld2RenderManager*>(FUN_00265880());
+    u32 pipeline = mgr->m_nPipeline;
     f32 dir[4];
-    dir[0] = at->x;
-    dir[1] = at->y;
-    dir[2] = at->z;
+    dir[0] = at.x;
+    dir[1] = at.y;
+    dir[2] = at.z;
     dir[3] = 1.0f;
-    FUN_0040f428(pipe, idx, dir);
-    FUN_0040f4b8(pipe, idx, r & 0xff, g & 0xff, b & 0xff);
+    FUN_0040f428(pipeline, index, dir);
+    FUN_0040f4b8(pipeline, index, r & 0xFF, g & 0xFF, b & 0xFF);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);
@@ -4697,41 +4719,42 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a7260);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (slt/movn vs slti/movz clamp diff only)
-void FUN_001a73e0(u8* atomic, void* param2) {
-    u32 flags = *(u32*)(*(u8**)(atomic + 0x14) + 0x34);
-    if ((flags & 2) != 0) {
-        if ((D_004864D4[2] & 1) != 0) {
-            FUN_001a70b0(D_004864D0, param2);
-            FUN_001a7260(D_004864D4, 0, param2);
+void RenderAtomicLighting(u8* atomic, void* renderData) {
+    RpAtomic* pAtomic = reinterpret_cast<RpAtomic*>(atomic);
+    RpGeometry* geometry = static_cast<RpGeometry*>(pAtomic->m_pGeometry);
+    u32 flags = geometry->m_nFlags;
+    if ((flags & rpGEOMETRYLIGHT) != 0) {
+        if ((World2Light(D_004864D4)->m_nFlags & 1) != 0) {
+            SetAmbientLightRenderState(D_004864D0, renderData);
+            SetDirectionalLightRenderState(D_004864D4, 0, renderData);
             for (s32 i = 0; i < D_004864E4; i++) {
-                FUN_001a7260(D_004864D8[i], (u8)(i + 1), param2);
+                SetDirectionalLightRenderState(
+                    D_004864D8[i], static_cast<u8>(i + 1), renderData);
             }
         } else {
-            FUN_001a70b0(D_004864D0, param2);
+            SetAmbientLightRenderState(D_004864D0, renderData);
         }
-    } else if ((flags & 8) != 0) {
-        RwRGBAReal col = D_004A6EE0;
-        *(RwRGBAReal*)(D_004864D0 + 0x18) = col;
-        FUN_001a70b0(D_004864D0, param2);
+    } else if ((flags & rpGEOMETRYPRELIT) != 0) {
+        World2Light(D_004864D0)->m_color = D_004A6EE0;
+        SetAmbientLightRenderState(D_004864D0, renderData);
         if (D_004864CC != 0) {
-            u8* base = D_00486838;
-            s32 rv = (s32)(*(f32*)(base + 0x3280) * 255.0f);
-            s32 rc = (rv < 0) ? 0 : (rv > 0xff ? 0xff : rv);
-            u8 r8 = (u8)rc;
-            s32 gv = (s32)(*(f32*)(base + 0x3284) * 255.0f);
-            s32 gc = (gv < 0) ? 0 : (gv > 0xff ? 0xff : gv);
-            u8 g8 = (u8)gc;
-            s32 bv = (s32)(*(f32*)(base + 0x3288) * 255.0f);
-            s32 bc = (bv < 0) ? 0 : (bv > 0xff ? 0xff : bv);
-            u8 b8 = (u8)bc;
-            u8* mgr = (u8*)FUN_00265880();
-            FUN_001cece8(*(u32*)(mgr + 8), r8, g8, b8, 1, 1);
+            s32 rv = static_cast<s32>(gTimeCycle->m_fCurrentAmbientRed * 255.0f);
+            u8 r = static_cast<u8>((rv < 0) ? 0 : (rv > 0xFF ? 0xFF : rv));
+            s32 gv = static_cast<s32>(gTimeCycle->m_fCurrentAmbientGreen * 255.0f);
+            u8 g = static_cast<u8>((gv < 0) ? 0 : (gv > 0xFF ? 0xFF : gv));
+            s32 bv = static_cast<s32>(gTimeCycle->m_fCurrentAmbientBlue * 255.0f);
+            u8 b = static_cast<u8>((bv < 0) ? 0 : (bv > 0xFF ? 0xFF : bv));
+            CWorld2RenderManager* mgr =
+                static_cast<CWorld2RenderManager*>(FUN_00265880());
+            FUN_001cece8(mgr->m_pRenderState, r, g, b, 1, 1);
         }
-        s32 r2 = FUN_0030c984(D_004E5BB8.red * 255.0f);
-        s32 g2 = FUN_0030c984(D_004E5BB8.green * 255.0f);
-        s32 b2 = FUN_0030c984(D_004E5BB8.blue * 255.0f);
-        u8* mgr = (u8*)FUN_00265880();
-        FUN_001ced88(*(u32*)(mgr + 8), (u8)r2, (u8)g2, (u8)b2);
+        s32 r = FUN_0030c984(D_004E5BB8.red * 255.0f);
+        s32 g = FUN_0030c984(D_004E5BB8.green * 255.0f);
+        s32 b = FUN_0030c984(D_004E5BB8.blue * 255.0f);
+        CWorld2RenderManager* mgr =
+            static_cast<CWorld2RenderManager*>(FUN_00265880());
+        FUN_001ced88(mgr->m_pRenderState,
+                     static_cast<u8>(r), static_cast<u8>(g), static_cast<u8>(b));
     } else {
         FUN_001a7038();
     }
@@ -4751,7 +4774,7 @@ void FUN_001a7660(const char* src, u16* dst) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register diff only: a2 copy of src)
-u16* FUN_001a7690(u16* dst, u16* src) {
+u16* UnicodeStrcat(u16* dst, u16* src) {
     u16* p = dst;
     while (*p != 0) {
         p++;
@@ -4796,78 +4819,78 @@ u16* FUN_001a7728(u16* dst, u16* src) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u16* func_001A7778(u16* text, u8* colour, s32* toggleA, s32* toggleB) {
+u16* ParseToken(u16* text, u8* colour, s32* flash, s32* bold) {
     u16* p = text + 1;
     D_004E5C20.m_nActive = 0;
     if ((D_004E5C20.m_nColorBits & 0xFFFFFF) != 0) {
         switch (*p) {
-        case 0x42:
-            *toggleB ^= 1;
+        case 'B':
+            *bold ^= 1;
             break;
-        case 0x59:
+        case 'Y':
             colour[0] = 0xFF;
             colour[1] = 0xE3;
             colour[2] = 0x4F;
             break;
-        case 0x62:
+        case 'b':
             colour[0] = 0x4D;
             colour[1] = 0x9B;
             colour[2] = 0xD2;
             break;
-        case 0x66:
-            *toggleA ^= 1;
+        case 'f':
+            *flash ^= 1;
             break;
-        case 0x67:
+        case 'g':
             colour[0] = 0xFF;
             colour[1] = 0x96;
             colour[2] = 0xE1;
             break;
-        case 0x68:
+        case 'h':
             colour[0] = 0xFF;
             colour[1] = 0xFF;
             colour[2] = 0xFF;
             break;
-        case 0x6C:
+        case 'l':
             colour[0] = 0;
             colour[1] = 0;
             colour[2] = 0;
             break;
-        case 0x6F:
+        case 'o':
             colour[0] = 0xE5;
             colour[1] = 0x7D;
             colour[2] = 0x7E;
             break;
-        case 0x70:
+        case 'p':
             colour[0] = 0x97;
             colour[1] = 0x52;
             colour[2] = 0xC5;
             break;
-        case 0x71:
+        case 'q':
             colour[0] = 0xC7;
             colour[1] = 0x90;
             colour[2] = 0xCB;
             break;
-        case 0x72:
+        case 'r':
             colour[0] = 0xAE;
             colour[1] = 0x00;
             colour[2] = 0x00;
             break;
-        case 0x74:
+        case 't':
             colour[0] = 0x56;
             colour[1] = 0xD4;
             colour[2] = 0x92;
             break;
-        case 0x77:
+        case 'w':
             colour[0] = 0xE1;
             colour[1] = 0xE1;
             colour[2] = 0xE1;
             break;
-        case 0x78:
+        case 'x':
             colour[0] = 0x84;
             colour[1] = 0x92;
             colour[2] = 0xC5;
             break;
-        case 0x79:
+        case 'y':
             colour[0] = 0xFF;
             colour[1] = 0xFF;
             colour[2] = 0x00;
@@ -4876,7 +4899,7 @@ u16* func_001A7778(u16* text, u8* colour, s32* toggleA, s32* toggleB) {
             break;
         }
     }
-    while (*p != 0x7E) {
+    while (*p != '~') {
         p++;
     }
     return p + 1;
