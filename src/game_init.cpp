@@ -77,6 +77,8 @@ struct tCarCamTuning {
     f32 m_fMaxAlphaDown;        // 0x38
 };
 
+struct Im3DBlock;
+
 extern "C" {
     extern u32 D_004CD104;
     extern u32 D_00488EB4;
@@ -253,11 +255,10 @@ extern "C" {
     s32 FUN_002a7560(cAudioManager*, u32);
     void FUN_002a75d8(cAudioManager*);
     void FUN_002a7658(void*, s32);
-    void FUN_002a8ec8(cAudioManager*);
     void FUN_002a8f90(cAudioManager*);
     void FUN_002a90c8(u32, u32);
     void FUN_002a9268(void*, u32*);
-    u64 FUN_002a92c0(u64, void*);
+    u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) __asm__("FUN_002a92c0");
     u64 FUN_002a9538(u64, u8*);
     void FUN_002bd1a8(void*);
     void FUN_002f7370(void);
@@ -3446,7 +3447,7 @@ cAudioManager* ConstructAudioManager(cAudioManager* audioManager) {
     audioManager->ClearRequestedQueue();
     audioManager->m_nActiveQueue = 0;
     audioManager->ClearRequestedQueue();
-    FUN_002a8ec8(audioManager);
+    audioManager->ClearActiveSamples();
     FUN_002a8f90(audioManager);
 
     audioManager->m_bDynamicAcousticModelingStatus = 1;
@@ -3796,7 +3797,7 @@ void cAudioManager::ResetTimers(u32 time) {
             ClearRequestedQueue();
             m_nActiveQueue = 1;
         }
-        FUN_002a8ec8(this);
+        ClearActiveSamples();
         for (u8 i = 0; i < 5; i++) {
             FUN_001c7208(this, i);
         }
@@ -3883,7 +3884,7 @@ void cAudioManager::ServiceSoundEffects() {
             ClearRequestedQueue();
             m_nActiveQueue = 0;
         }
-        FUN_002a8ec8(this);
+        ClearActiveSamples();
     }
 
     m_nActiveQueue = (m_nActiveQueue == 1) ? 0 : 1;
@@ -4662,13 +4663,13 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a8e70);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::InitialiseActiveSamples
-extern "C" void FUN_002a8ec8(cAudioManager* self) {
-    for (u32 i = 0; i < self->m_nActiveSamples; i++) {
-        tSound& sample = self->m_asActiveSamples[i];
+// cAudioManager::ClearActiveSamples
+void cAudioManager::ClearActiveSamples() {
+    for (u32 i = 0; i < m_nActiveSamples; i++) {
+        tSound& sample = m_asActiveSamples[i];
         sample.m_nEntityIndex = -5;
         sample.m_nCounter = 0;
-        sample.m_nSampleIndex = D_00481910 + 0x1752;
+        sample.m_nSampleIndex = static_cast<u32>(D_00481910) + 0x1752;
         sample.m_nBankIndex = 0x45;
         sample.m_bIs2D = 0;
         sample.m_nPriority = 5;
@@ -4715,25 +4716,26 @@ extern "C" s32 FUN_002a8fd8(void* self, u8 bank) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002a9030(cAudioManager* self, u32 sampleIndex, u8 bankIndex, u32 counter,
-                             u32 priority, u32 frequency, u8 volume, u32 framesToPlay,
-                             s32 centerPan) {
-    self->m_sQueueSample.m_nSampleIndex = sampleIndex;
-    self->m_sQueueSample.m_bReflections = 0;
-    self->m_sQueueSample.m_nLoopCount = 0;
-    self->m_sQueueSample.m_bIs2D = 0;
-    self->m_sQueueSample.m_bStatic = 0;
-    self->m_sQueueSample.m_nPan = 0;
-    self->m_sQueueSample.m_nBankIndex = bankIndex;
-    self->m_sQueueSample.m_nCounter = counter;
-    self->m_sQueueSample.m_nFrequency = frequency;
-    self->m_sQueueSample.m_nVolume = volume;
-    self->m_sQueueSample.m_nPriority = priority;
-    self->m_sQueueSample.m_nFramesToPlay = framesToPlay & 0xff;
-    FUN_002a7658((void*)D_00514A90, 0);
-    if (centerPan == 0) {
-        self->m_sQueueSample.m_nPan = 0x7f;
-        FUN_002a7658((void*)D_00514A90, 0);
+// cAudioManager::DirectlyEnqueueSample
+void cAudioManager::DirectlyEnqueueSample(u32 sample, u8 bank, u32 counter,
+                                          u32 priority, u32 freq, u8 volume,
+                                          u8 framesToPlay, u32 notStereo) {
+    m_sQueueSample.m_nSampleIndex = sample;
+    m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_nLoopCount = 0;
+    m_sQueueSample.m_bIs2D = 0;
+    m_sQueueSample.m_bStatic = 0;
+    m_sQueueSample.m_nPan = 0;
+    m_sQueueSample.m_nBankIndex = bank;
+    m_sQueueSample.m_nCounter = counter;
+    m_sQueueSample.m_nFrequency = freq;
+    m_sQueueSample.m_nVolume = volume;
+    m_sQueueSample.m_nPriority = priority;
+    m_sQueueSample.m_nFramesToPlay = static_cast<u8>(framesToPlay);
+    reinterpret_cast<cAudioManager*>(D_00514A90)->AddSampleToRequestedQueue(0);
+    if (notStereo == 0) {
+        m_sQueueSample.m_nPan = 0x7f;
+        reinterpret_cast<cAudioManager*>(D_00514A90)->AddSampleToRequestedQueue(0);
     }
 }
 #else
@@ -4752,34 +4754,39 @@ extern "C" void FUN_002a90f8(void) {
 }
 
 #ifdef NON_MATCHING
+struct Im3DBuffer {
+    u32 m_nCapacity;     // 0x00
+    u32 m_nField04;      // 0x04
+    u32 m_nField08;      // 0x08
+    u32 m_nField0C;      // 0x0C
+    u32 m_nField10;      // 0x10
+    u32 m_nIndexMask;    // 0x14
+    u32 m_nField18;      // 0x18
+    u32 m_nField1C;      // 0x1C
+    u32 m_nField20;      // 0x20
+};
+
+Im3DBuffer* Im3DBufferInit(Im3DBuffer* buffer, u32 count) __asm__("FUN_002a9118");
+
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void* FUN_002a9118(void* self, u32 count) {
-    struct StreamInit {
-        u32 m_nCapacity;     // 0x00
-        u32 m_nField04;      // 0x04
-        u32 m_nField08;      // 0x08
-        u32 m_nField0C;      // 0x0C
-        u32 m_nField10;      // 0x10
-        u32 m_nIndexMask;    // 0x14
-    };
-    StreamInit* init = (StreamInit*)self;
+Im3DBuffer* Im3DBufferInit(Im3DBuffer* buffer, u32 count) {
     u32 capacity = 0x40;
     if (count < 0x41) {
         capacity = count;
     }
-    init->m_nCapacity = capacity;
+    buffer->m_nCapacity = capacity;
     u32 value = capacity - 1;
     u32 bits = 0;
     while (value != 0) {
         value >>= 1;
         bits++;
     }
-    init->m_nField0C = 0;
-    init->m_nIndexMask = (1u << ((bits + 2) & 0x1f)) - 1;
-    init->m_nField10 = 0;
-    init->m_nField04 = 0;
-    init->m_nField08 = 0;
-    return init;
+    buffer->m_nField0C = 0;
+    buffer->m_nIndexMask = (1u << ((bits + 2) & 0x1f)) - 1;
+    buffer->m_nField10 = 0;
+    buffer->m_nField04 = 0;
+    buffer->m_nField08 = 0;
+    return buffer;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a9118);
@@ -4795,7 +4802,7 @@ __asm__(".balign 8\n");
 extern "C" void FUN_002a91a8(s32* a0, void* a1) {
     void* s[5];
     s[0] = (void*)FUN_002a9268;
-    s[1] = (void*)FUN_002a92c0;
+    s[1] = (void*)WriteIm3DBlockPackets;
     s[2] = (void*)FUN_002a9538;
     s[3] = a0;
     s[4] = a1;
@@ -4832,9 +4839,45 @@ struct Im3DBlock {
     u32 m_nGifNLoop[2];    // 0x1C, 0x20
 };
 
+struct Im3DPacketHeader {
+    u64 m_nDmaTag;         // 0x00
+    u32 m_nPad08;          // 0x08
+    u32 m_nVifCode0;       // 0x0C
+    u32 m_nCount;          // 0x10
+    u32 m_nField14;        // 0x14
+    u32 m_nProgram;        // 0x18
+    u32 m_nPad1C;          // 0x1C
+    union {
+        u64 m_nRefTag;     // 0x20
+        struct {
+            u32 m_nRefVifCode; // 0x20
+            u32 m_nRefAddress; // 0x24
+        };
+    };
+    u32 m_nPad28;          // 0x28
+    u32 m_nVifCode1;       // 0x2C
+}; // 0x30
+
+struct Im3DPacketTail {
+    u64 m_nStreamTag;      // 0x00
+    u32 m_nPad08;          // 0x08
+    u32 m_nCallCode;       // 0x0C
+}; // 0x10
+
+static inline void InitIm3DPacketHeader(Im3DPacketHeader* header, const Im3DBlock* block,
+                                        u32 count, u32 size, u64 program) {
+    header->m_nDmaTag = 0x10000001ULL;
+    header->m_nPad08 = 0;
+    header->m_nVifCode0 = 0x6C018000;
+    header->m_nCount = count;
+    header->m_nField14 = block->m_nField14;
+    header->m_nProgram = static_cast<u32>(program);
+    header->m_nPad28 = 0;
+    header->m_nVifCode1 = (size << 16) | 0x6C008001;
+}
+
 // Writes the GIF packets for an immediate-geometry block.
-extern "C" u64 FUN_002a92c0(u64 program, void* param_2) {
-    Im3DBlock* block = (Im3DBlock*)param_2;
+u64 WriteIm3DBlockPackets(u64 program, Im3DBlock* block) {
     u32 total = 0;
     u32 mask = 1;
 
@@ -4849,52 +4892,42 @@ extern "C" u64 FUN_002a92c0(u64 program, void* param_2) {
 
         if ((block->m_nFlags & mask) == 0) {
             u32 freeBytes = FUN_00478628(&D_00520F90);
-            u8* dst = NULL;
+            Im3DPacketHeader* packet = NULL;
             if (freeBytes >= 0x40) {
-                dst = (u8*)D_00520F90.unk18;
-                D_00520F90.unk18 += 0x40;
+                packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());
+                D_00520F90.AdvancePacketCursor(0x40);
             }
 
             u32 size = (dataBytes == 0x100) ? 0 : dataBytes;
-            *(u64*)(dst + 0x00) = 0x10000001ULL;
-            *(u32*)(dst + 0x08) = 0;
-            *(u32*)(dst + 0x0C) = 0x6C018000;
-            *(u32*)(dst + 0x10) = count;
-            *(u32*)(dst + 0x14) = block->m_nField14;
-            *(u32*)(dst + 0x18) = (u32)program;
-            *(u64*)(dst + 0x20) = ((u64)block->m_apData[i] << 32) |
-                                  (u64)(0x30000000u | size);
-            *(u32*)(dst + 0x28) = 0;
-            *(u32*)(dst + 0x2C) = (size << 16) | 0x6C008001;
-            *(u64*)(dst + 0x30) = 0x30000000ULL;
-            *(u32*)(dst + 0x38) = 0;
-            *(u32*)(dst + 0x3C) = block->m_nGifNLoop[i] | 0x14000000;
+            InitIm3DPacketHeader(packet, block, count, size, program);
+            packet->m_nRefVifCode = 0x30000000u | size;
+            packet->m_nRefAddress = block->m_apData[i];
+            Im3DPacketTail* tail = reinterpret_cast<Im3DPacketTail*>(packet + 1);
+            tail->m_nStreamTag = 0x30000000ULL;
+            tail->m_nPad08 = 0;
+            tail->m_nCallCode = block->m_nGifNLoop[i] | 0x14000000;
         } else {
             u32 packetBytes = (dataBytes + 4) << 4;
             u32 freeBytes = FUN_00478628(&D_00520F90);
-            u8* dst = NULL;
+            Im3DPacketHeader* packet = NULL;
             if (freeBytes >= packetBytes) {
-                dst = (u8*)D_00520F90.unk18;
-                D_00520F90.unk18 += packetBytes;
+                packet = reinterpret_cast<Im3DPacketHeader*>(D_00520F90.GetPacketCursor());
+                D_00520F90.AdvancePacketCursor(packetBytes);
             }
 
             u32 size = (dataBytes == 0x100) ? 0 : dataBytes;
-            *(u64*)(dst + 0x00) = 0x10000001ULL;
-            *(u32*)(dst + 0x08) = 0;
-            *(u32*)(dst + 0x0C) = 0x6C018000;
-            *(u32*)(dst + 0x10) = count;
-            *(u32*)(dst + 0x14) = block->m_nField14;
-            *(u32*)(dst + 0x18) = (u32)program;
-            *(u64*)(dst + 0x20) = (u64)(0x10000000u | size);
-            *(u32*)(dst + 0x28) = 0;
-            *(u32*)(dst + 0x2C) = (size << 16) | 0x6C008001;
+            InitIm3DPacketHeader(packet, block, count, size, program);
+            packet->m_nRefTag = static_cast<u64>(0x10000000u | size);
 
-            FUN_0045ce10(dst + 0x30, (const void*)block->m_apData[i], (s32)(count << 6));
+            FUN_0045ce10(reinterpret_cast<void*>(packet + 1),
+                         reinterpret_cast<const void*>(static_cast<u32>(block->m_apData[i])),
+                         static_cast<s32>(count << 6));
 
-            u8* tail = dst + 0x30 + (size << 4);
-            *(u64*)(tail + 0x00) = 0x30000000ULL;
-            *(u32*)(tail + 0x08) = 0;
-            *(u32*)(tail + 0x0C) = block->m_nGifNLoop[i] | 0x14000000;
+            Im3DPacketTail* tail = reinterpret_cast<Im3DPacketTail*>(
+                reinterpret_cast<u8*>(packet) + sizeof(Im3DPacketHeader) + (size << 4));
+            tail->m_nStreamTag = 0x30000000ULL;
+            tail->m_nPad08 = 0;
+            tail->m_nCallCode = block->m_nGifNLoop[i] | 0x14000000;
         }
 
         total += 1 + count * 4;
@@ -4902,7 +4935,7 @@ extern "C" u64 FUN_002a92c0(u64 program, void* param_2) {
     }
 
     block->m_nField18 = 0;
-    return (u64)total;
+    return static_cast<u64>(total);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a92c0);
@@ -4910,7 +4943,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a92c0);
 
 extern "C" u64 FUN_002a9538(u64 param_1, u8* param_2) {
     if (*(s32*)(param_2 + 0x18) != 0) {
-        return FUN_002a92c0(param_1, param_2);
+        return WriteIm3DBlockPackets(param_1, reinterpret_cast<Im3DBlock*>(param_2));
     }
     return 0;
 }
