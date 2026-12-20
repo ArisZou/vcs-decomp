@@ -21,9 +21,13 @@ extern "C" {
     extern u8 D_00520F90[];
     extern s32 D_00488308;
     extern u64 D_00729510[];
-    f32 FUN_002e4d38(u8* self, u8* a, u8* b);
-    void FUN_002e4ef0(u8* self);
-    void FUN_002e52a8(u8* self, s32 value);
+    s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) __asm__("FUN_002e4ae0");
+    CEmpireSite* InitialiseEmpireSite(CEmpireSite* site) __asm__("FUN_002e4b88");
+    f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
+                              s32 (*siteModelIdsC)[3]) __asm__("FUN_002e4d38");
+    void UpdateEmpireSiteObject(CEmpireSite* site) __asm__("FUN_002e4ef0");
+    void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) __asm__("FUN_002e52a8");
+    void EnsureStreamingMemory(u32 target, s64 force) __asm__("FUN_002e5790");
     void FUN_003cb900(s32 id, s32 a, void* b);
     void FUN_003cba00(s32 id);
     s32 FUN_003cba78(s32 id);
@@ -163,7 +167,7 @@ extern "C" {
     void FUN_0024a150(CVector* outPos);
     f32 FUN_00129ef0(const CVectorPad* l0, const CVectorPad* l1, const CVector* point);
     void* FUN_0017ef10(s32 size);
-    u8* FUN_0017ee68(void* obj);
+    CPhysical* FUN_0017ee68(void* obj);
     void FUN_00472688(f32 x, f32 y, f32 z, void* ent);
     void FUN_0018f8f8(void* ent);
     s64 FUN_00443bc8(u64 a, s64 b);
@@ -307,7 +311,6 @@ extern "C" {
     void AddEmpireSiteWithHeading(CEmpireMgr* mgr, const CVectorPad* pos,
                                   f32 unusedA, f32 unusedB, f32 unusedC,
                                   f32 headingCos) __asm__("FUN_002e4a60");
-    u8* FUN_002e4b88(u8* self);
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
     f32 FUN_0044a448(f32 x);
@@ -479,12 +482,9 @@ void UpdateEmpireSites(CEmpireMgr* mgr) {
 
     for (s32 i = 0; i < mgr->m_nTotalSites; i++) {
         CEmpireSite* site = mgr->m_pSitesBegin + i;
-        f32 dist = FUN_002e4d38(
-            reinterpret_cast<u8*>(site),
-            reinterpret_cast<u8*>(mgr->m_aSiteModelIds),
-            reinterpret_cast<u8*>(mgr->m_aSiteModelIdsC));
-        FUN_002e4ef0(reinterpret_cast<u8*>(site));
-        FUN_002e52a8(reinterpret_cast<u8*>(site), mgr->m_nConsModelId);
+        f32 dist = UpdateEmpireSiteModel(site, mgr->m_aSiteModelIds, mgr->m_aSiteModelIdsC);
+        UpdateEmpireSiteObject(site);
+        UpdateEmpireSiteWorkshop(site, mgr->m_nConsModelId);
 
         s32 id = site->m_nModelId;
         if (id >= 0) {
@@ -524,7 +524,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4428);
 // Logic-verified against SLUS_215.90
 s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) {
     CEmpireSite entry;
-    FUN_002e4b88(reinterpret_cast<u8*>(&entry));
+    InitialiseEmpireSite(&entry);
 
     CVectorPad position = *pos;
     entry.m_fHeading = angle;
@@ -622,10 +622,11 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_002e4ae0(u8* self, CVector* pos) {
-    for (s32 i = 0; i < *(s32*)(self + 0x0C); i++) {
-        u8* entry = (u8*)FUN_002e4ac8(self, i);
-        if (*(f32*)(entry + 0x30) == pos->x && *(f32*)(entry + 0x34) == pos->y) {
+s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) {
+    for (s32 i = 0; i < mgr->m_nTotalSites; i++) {
+        CEmpireSite* site = reinterpret_cast<CEmpireSite*>(
+            FUN_002e4ac8(reinterpret_cast<u8*>(mgr), i));
+        if (site->m_vecPos.x == pos->x && site->m_vecPos.y == pos->y) {
             return i;
         }
     }
@@ -637,21 +638,21 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ae0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction ordering diff only)
-extern "C" u8* FUN_002e4b88(u8* self) {
-    *(s32*)(self + 0x08) = 1;
-    *(s32*)(self + 0x14) = -1;
-    *(s32*)(self + 0x00) = -1;
-    *(s32*)(self + 0x04) = 0;
-    *(s32*)(self + 0x0C) = -1;
-    *(s32*)(self + 0x10) = -1;
-    *(s32*)(self + 0x1C) = 0;
-    *(s32*)(self + 0x20) = 0;
-    *(u32*)(self + 0x30) = 0;
-    *(u32*)(self + 0x38) = 0;
-    *(u32*)(self + 0x34) = 0;
-    *(s32*)(self + 0x44) = 0;
-    *(s32*)(self + 0x48) = 0;
-    return self;
+CEmpireSite* InitialiseEmpireSite(CEmpireSite* site) {
+    site->m_nLevel = 1;
+    site->m_nModelId = -1;
+    site->m_nOwnerId = -1;
+    site->m_nSiteType = 0;
+    site->m_nField0C = -1;
+    site->m_nState = -1;
+    site->m_bHasWorkshop = 0;
+    site->m_fHeading = 0.0f;
+    site->m_vecPos.x = 0.0f;
+    site->m_vecPos.z = 0.0f;
+    site->m_vecPos.y = 0.0f;
+    site->m_pObject = NULL;
+    site->m_pWorkshop = NULL;
+    return site;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4b88);
@@ -696,12 +697,14 @@ extern "C" u32 FUN_002e4cb8(s32* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" f32 FUN_002e4d38(u8* self, u8* param2, u8* param3) {
-    f32 posX = *(f32*)(D_006F44D0 + 0x30);
-    f32 posY = *(f32*)(D_006F44D0 + 0x34);
+f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
+                          s32 (*siteModelIdsC)[3]) {
+    const CVectorPad& cameraPos = reinterpret_cast<const CMatrix*>(D_006F44D0)->pos;
+    f32 posX = cameraPos.x;
+    f32 posY = cameraPos.y;
 
-    f32 selfX = *(f32*)(self + 0x30);
-    f32 selfY = *(f32*)(self + 0x34);
+    f32 selfX = site->m_vecPos.x;
+    f32 selfY = site->m_vecPos.y;
     if (selfX == 0.0f && selfY == 0.0f) {
         return 1000000.0f;
     }
@@ -711,26 +714,26 @@ extern "C" f32 FUN_002e4d38(u8* self, u8* param2, u8* param3) {
     f32 distSq = dx * dx + dy * dy;
 
     if (distSq > 160000.0f) {
-        s32 id = *(s32*)(self + 0x14);
-        if (id >= 0 && FUN_003cba78(id) == 0) {
-            FUN_003cba00(id);
+        s32 modelId = site->m_nModelId;
+        if (modelId >= 0 && FUN_003cba78(modelId) == 0) {
+            FUN_003cba00(modelId);
         }
-        *(s32*)(self + 0x14) = -1;
+        site->m_nModelId = -1;
     } else {
-        s32 count = *(s32*)(self + 0x08);
-        s32 row = *(s32*)(self + 0x04);
-        if (count > 0 && row >= 0) {
-            f32 adx = dx < 0.0f ? -dx : dx;
-            f32 ady = dy < 0.0f ? -dy : dy;
-            if (adx > 200.0f || ady > 200.0f) {
-                s32 val = *(s32*)(param3 + row * 0x0C + (count - 1) * 4);
-                *(s32*)(self + 0x18) = 1;
-                *(s32*)(self + 0x14) = val;
+        s32 level = site->m_nLevel;
+        s32 siteType = site->m_nSiteType;
+        if (level > 0 && siteType >= 0) {
+            f32 absDx = dx < 0.0f ? -dx : dx;
+            f32 absDy = dy < 0.0f ? -dy : dy;
+            if (absDx > 200.0f || absDy > 200.0f) {
+                s32 modelId = siteModelIdsC[siteType][level - 1];
+                site->m_nField18 = 1;
+                site->m_nModelId = modelId;
             } else {
-                s32 index = (*(s32*)(self + 0x1C) != 0) ? count + 2 : count - 1;
-                s32 val = *(s32*)(param2 + row * 0x18 + index * 4);
-                *(s32*)(self + 0x18) = 0;
-                *(s32*)(self + 0x14) = val;
+                s32 index = (site->m_bHasWorkshop != 0) ? level + 2 : level - 1;
+                s32 modelId = siteModelIds[siteType][index];
+                site->m_nField18 = 0;
+                site->m_nModelId = modelId;
             }
         }
     }
@@ -740,77 +743,61 @@ extern "C" f32 FUN_002e4d38(u8* self, u8* param2, u8* param3) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4d38);
 #endif
 
+static inline void SetupEmpireSiteEntityModel(CEntity* entity, s32 modelId) {
+    typedef void (*SetModelIndexFn)(CEntity*, s32);
+    void** vtbl = reinterpret_cast<void**>(entity->m_vtable);
+    ((SetModelIndexFn)vtbl[7])(entity, modelId);
+}
+
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e4ef0(u8* self) {
-    s32 modelId = *(s32*)(self + 0x14);
+void UpdateEmpireSiteObject(CEmpireSite* site) {
+    s32 modelId = site->m_nModelId;
     if (modelId < 0) {
-        FUN_002e5250(self);
+        FUN_002e5250(reinterpret_cast<u8*>(site));
         return;
     }
 
-    if (*(u8**)(self + 0x44) != NULL &&
-        *(s16*)(*(u8**)(self + 0x44) + 0x56) != modelId &&
-        (*(s32*)(self + 0x40) == 0 || FUN_003cba78(modelId) != 0)) {
-        FUN_002e5250(self);
+    if (site->m_pObject != NULL &&
+        site->m_pObject->m_nModelIndex != modelId &&
+        (site->m_nField40 == 0 || FUN_003cba78(modelId) != 0)) {
+        FUN_002e5250(reinterpret_cast<u8*>(site));
     }
 
     if (FUN_003cba78(modelId) == 0) {
-        if (*(s32*)(self + 0x18) != 0) {
+        if (site->m_nField18 != 0) {
             FUN_003cb900(modelId, 0xD, D_004B45A8);
         }
         return;
     }
 
-    if (*(u8**)(self + 0x44) != NULL) {
+    if (site->m_pObject != NULL) {
         return;
     }
 
-    void* alloc = FUN_0017ef10(0x160);
-    u8* obj = FUN_0017ee68(alloc);
-    *(u8**)(self + 0x44) = obj;
-    if (obj == NULL) {
+    CPhysical* object = FUN_0017ee68(FUN_0017ef10(0x160));
+    site->m_pObject = object;
+    if (object == NULL) {
         return;
     }
 
-    *(s32*)(self + 0x40) = *(s32*)(self + 0x18);
-    typedef void (*SetupFn)(u8*, s32);
-    ((SetupFn)(*(void***)(obj + 0x5C))[7])(obj, modelId);
-    FUN_00472688(*(f32*)(self + 0x30), *(f32*)(self + 0x34), *(f32*)(self + 0x38), obj);
+    site->m_nField40 = site->m_nField18;
+    SetupEmpireSiteEntityModel(object, modelId);
+    object->SetPosn(site->m_vecPos.x, site->m_vecPos.y, site->m_vecPos.z);
 
-    CMatrix* matrix = (CMatrix*)obj;
-    CVectorPad oldPos = matrix->pos;
-    matrix->SetRotate(0.0f, 0.0f, *(f32*)(self + 0x20));
-    matrix->pos = oldPos;
+    CMatrix& matrix = object->m_matrix;
+    CVectorPad oldPos = matrix.pos;
+    matrix.SetRotate(0.0f, 0.0f, site->m_fHeading);
+    matrix.pos = oldPos;
+    object->UpdateRW();
 
-    u8* rw = *(u8**)(obj + 0x40);
-    if (rw != NULL) {
-        u32* src = (u32*)matrix;
-        u32* dst = (u32*)rw;
-        dst[0] = src[0];
-        dst[1] = src[1];
-        dst[2] = src[2];
-        dst[4] = src[4];
-        dst[5] = src[5];
-        dst[6] = src[6];
-        dst[8] = src[8];
-        dst[9] = src[9];
-        dst[10] = src[10];
-        dst[12] = src[12];
-        dst[13] = src[13];
-        dst[14] = src[14];
-    }
+    object->UpdateRwFrame();
+    object->m_nFlags = (object->m_nFlags & ~0x800ULL) | 0x800ULL;
+    object->m_nPhysicalFlags |= 0x800000000ULL;
 
-    FUN_003c3208(obj);
-    *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & ~0x800ULL) | 0x800ULL;
-    *(u64*)(obj + 0xE8) |= 0x800000000ULL;
-
-    CBaseModelInfo* info = NULL;
-    if (modelId < CModelInfo::ms_numModelInfos) {
-        info = CModelInfo::ms_modelInfoPtrs[modelId];
-    }
-    *(u16*)((u8*)info + 0x3A) |= 0x8000;
-    FUN_0018f8f8(obj);
+    CBaseModelInfo* info = CModelInfo::GetModelInfo(modelId);
+    static_cast<CSimpleModelInfo*>(info)->m_flags |= 0x8000;
+    FUN_0018f8f8(object);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4ef0);
@@ -832,72 +819,50 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e52a8(u8* self, s32 param_2) {
-    if (param_2 < 0) {
+void UpdateEmpireSiteWorkshop(CEmpireSite* site, s32 modelId) {
+    if (modelId < 0) {
         return;
     }
 
-    if (*(s32*)(self + 0x10) != 5 || *(s32*)(self + 0x14) == -1) {
-        FUN_002e55d0(self);
+    if (site->m_nState != 5 || site->m_nModelId == -1) {
+        FUN_002e55d0(reinterpret_cast<u8*>(site));
         return;
     }
 
-    FUN_003cb900(param_2, 0xC, D_004B45A8);
-    if (FUN_003cba78(param_2) == 0) {
+    FUN_003cb900(modelId, 0xC, D_004B45A8);
+    if (FUN_003cba78(modelId) == 0) {
         return;
     }
-    if (*(u32*)(self + 0x48) != 0) {
-        return;
-    }
-
-    void* alloc = FUN_0017ef10(0x160);
-    u8* obj = FUN_0017ee68(alloc);
-    *(u8**)(self + 0x48) = obj;
-    if (obj == NULL) {
+    if (site->m_pWorkshop != NULL) {
         return;
     }
 
-    typedef void (*SetupFn)(u8*, s32);
-    ((SetupFn)(*(void***)(obj + 0x5C))[7])(obj, param_2);
-    FUN_00472688(*(f32*)(self + 0x30), *(f32*)(self + 0x34), *(f32*)(self + 0x38), obj);
-
-    CMatrix* matrix = (CMatrix*)obj;
-    f32 oldX = matrix->pos.x;
-    f32 oldY = matrix->pos.y;
-    f32 oldZ = matrix->pos.z;
-    matrix->SetRotate(0.0f, 0.0f, *(f32*)(self + 0x20));
-    matrix->pos.x = oldX;
-    matrix->pos.y = oldY;
-    matrix->pos.z = oldZ;
-
-    u8* rw = *(u8**)(obj + 0x40);
-    if (rw != NULL) {
-        u32* src = (u32*)matrix;
-        u32* dst = (u32*)rw;
-        dst[0] = src[0];
-        dst[1] = src[1];
-        dst[2] = src[2];
-        dst[4] = src[4];
-        dst[5] = src[5];
-        dst[6] = src[6];
-        dst[8] = src[8];
-        dst[9] = src[9];
-        dst[10] = src[10];
-        dst[12] = src[12];
-        dst[13] = src[13];
-        dst[14] = src[14];
+    CPhysical* object = FUN_0017ee68(FUN_0017ef10(0x160));
+    site->m_pWorkshop = object;
+    if (object == NULL) {
+        return;
     }
 
-    FUN_003c3208(obj);
-    *(u64*)(obj + 0x48) |= 0x800ULL;
-    *(u64*)(obj + 0xE8) |= 0x800000000ULL;
+    SetupEmpireSiteEntityModel(object, modelId);
+    object->SetPosn(site->m_vecPos.x, site->m_vecPos.y, site->m_vecPos.z);
 
-    CBaseModelInfo* info = NULL;
-    if (param_2 < CModelInfo::ms_numModelInfos) {
-        info = CModelInfo::ms_modelInfoPtrs[param_2];
-    }
-    *(u16*)((u8*)info + 0x3A) |= 0x8000;
-    FUN_0018f8f8(obj);
+    CMatrix& matrix = object->m_matrix;
+    f32 oldX = matrix.pos.x;
+    f32 oldY = matrix.pos.y;
+    f32 oldZ = matrix.pos.z;
+    matrix.SetRotate(0.0f, 0.0f, site->m_fHeading);
+    matrix.pos.x = oldX;
+    matrix.pos.y = oldY;
+    matrix.pos.z = oldZ;
+    object->UpdateRW();
+
+    object->UpdateRwFrame();
+    object->m_nFlags |= 0x800ULL;
+    object->m_nPhysicalFlags |= 0x800000000ULL;
+
+    CBaseModelInfo* info = CModelInfo::GetModelInfo(modelId);
+    static_cast<CSimpleModelInfo*>(info)->m_flags |= 0x8000;
+    FUN_0018f8f8(object);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e52a8);
@@ -961,33 +926,33 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e5790(u32 target, s64 flag) {
-    u8* obj = D_0051F420;
-    u32 current = FUN_002bbb00(obj);
+void EnsureStreamingMemory(u32 target, s64 force) {
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    u32 current = FUN_002bbb00(heap);
     if (current >= target) {
         return;
     }
-    if (flag == 0) {
-        u32 count = FUN_002bc1a8(obj);
-        if (count < 400000) {
+    if (force == 0) {
+        u32 freeBytes = FUN_002bc1a8(heap);
+        if (freeBytes < 400000) {
             return;
         }
     }
     FUN_00221548(1, 0);
-    FUN_002bcc70(obj, target);
+    FUN_002bcc70(heap, target);
     if (D_004CD554 == 0) {
-        if (flag == 0) {
+        if (force == 0) {
             FUN_00221548(0, 0);
             return;
         }
         FUN_003cd8a0(0);
-        FUN_002bcc70(obj, target);
+        FUN_002bcc70(heap, target);
         if (D_004CD554 == 0) {
             FUN_00221548(1, 1);
-            if (FUN_002bc1c8(obj) != 0) {
-                FUN_002bc220(obj);
+            if (FUN_002bc1c8(heap) != 0) {
+                FUN_002bc220(heap);
             }
-            FUN_002bcc70(obj, target);
+            FUN_002bcc70(heap, target);
             if (D_004CD554 == 0) {
                 FUN_00221548(0, 0);
                 return;

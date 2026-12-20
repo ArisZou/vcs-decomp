@@ -93,6 +93,8 @@ public:
     static void LoadStats(u8* buf, u32 size);
 };
 
+class CPhysical;
+
 struct CEmpireSite {
     s32 m_nOwnerId;                    // 0x00 (index into CEmpireMgr::m_aSiteRank)
     s32 m_nSiteType;                   // 0x04 (row into CEmpireMgr::m_aSiteModelIds)
@@ -106,8 +108,8 @@ struct CEmpireSite {
     u8 m_pad24[0x0C];                  // 0x24..0x2F
     CVectorPad m_vecPos;               // 0x30..0x3F
     s32 m_nField40;                    // 0x40
-    u8* m_pObject;                     // 0x44
-    u8* m_pWorkshop;                   // 0x48
+    CPhysical* m_pObject;              // 0x44
+    CPhysical* m_pWorkshop;            // 0x48
     u8 m_pad4C[4];                     // 0x4C..0x4F
 
     inline void CopyFrom(const CEmpireSite& src) {
