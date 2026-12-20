@@ -322,7 +322,7 @@ extern "C" {
     extern void* D_0051E490;
     extern CColPoint D_004E52B0;
 
-    void* FUN_001b50b0(void*);
+    CMatrix* FUN_001b50b0(void*);
     void* FUN_0018f440(void*);
     void FUN_00120c40(void*, void*, u32);
     f32 FUN_00196778(f32, f32);
@@ -358,11 +358,11 @@ extern "C" {
     WaterRenderNode* WaterLevel_UpdateNodeLod(WaterRenderNode*) __asm__("FUN_0036db80");
     void WaterLevel_SetNodeAlpha(WaterRenderNode*, s32) __asm__("FUN_0036dbf8");
     void FUN_0036dbf8(WaterRenderNode*, s32);
-    WaterRenderNode* FUN_0036de58(WaterRenderNode*);
-    WaterRenderNode* FUN_0036e100(WaterRenderNode*);
-    WaterRenderNode* FUN_0036e1f8(WaterRenderNode*);
-    WaterRenderNode* FUN_0036e2e8(WaterRenderNode*);
-    WaterRenderNode* FUN_0036eb70(WaterRenderNode*);
+    WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode*) __asm__("FUN_0036de58");
+    WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode*) __asm__("FUN_0036e100");
+    WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode*) __asm__("FUN_0036e1f8");
+    WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode*) __asm__("FUN_0036e2e8");
+    WaterRenderNode* WaterLevel_ProcessNodeAlpha(WaterRenderNode*) __asm__("FUN_0036eb70");
     void func_0036DC78(WaterRenderNode*);
     void func_0036DF88(WaterRenderNode*);
     void func_0036E418(WaterRenderNode*);
@@ -378,7 +378,7 @@ extern "C" {
     s32 FUN_0036ed68(u8*);
     f32 FUN_00369178(f32);
     f32 FUN_0036f0c0(void*);
-    f32 FUN_0036dcc8(CMatrix*, CMatrix*, u32);
+    f32 WaterLevel_GetNodeViewDistance(CMatrix*, CMatrix*, u32) __asm__("FUN_0036dcc8");
     s32 FUN_0036edf0(f32, WaterRenderNode*, s32);
     void FUN_0036efa8(AlphaList*);
     void FUN_00447670(s32, s16, s16, s16);
@@ -1199,13 +1199,13 @@ void WaterLevel_InitialiseRenderLists(void) {
 
     FUN_00324a18(reinterpret_cast<u32>(FUN_0039ec18));
     FUN_00324a18(reinterpret_cast<u32>(func_0036DC78));
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0036de58));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityNear));
     FUN_00324a18(reinterpret_cast<u32>(func_0036DF88));
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0036e2e8));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFar));
     FUN_00324a18(reinterpret_cast<u32>(func_0036E418));
     FUN_00324a18(reinterpret_cast<u32>(WaterLevel_UpdateNodeLod));
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0036e100));
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0036e1f8));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilityFront));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeVisibilitySide));
     FUN_00324a18(reinterpret_cast<u32>(func_0036E580));
     FUN_00324a18(reinterpret_cast<u32>(func_0036E5C8));
     FUN_00324a18(reinterpret_cast<u32>(func_0036E6C8));
@@ -1215,7 +1215,7 @@ void WaterLevel_InitialiseRenderLists(void) {
     FUN_00324a18(reinterpret_cast<u32>(func_0036EA40));
     FUN_00324a18(reinterpret_cast<u32>(func_0036EB28));
     FUN_00324a18(reinterpret_cast<u32>(func_0036EAD8));
-    FUN_00324a18(reinterpret_cast<u32>(FUN_0036eb70));
+    FUN_00324a18(reinterpret_cast<u32>(WaterLevel_ProcessNodeAlpha));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d838);
@@ -1323,7 +1323,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DC78);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" f32 FUN_0036dcc8(CMatrix* mat1, CMatrix* mat2, u32 flags) {
+f32 WaterLevel_GetNodeViewDistance(CMatrix* mat1, CMatrix* mat2, u32 flags) {
     f32 dx = mat1->pos.x - D_00488E0C[0];
     f32 dy = mat1->pos.y - D_00488E0C[1];
     f32 dz = mat1->pos.z - D_00488E0C[2];
@@ -1366,14 +1366,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036dcc8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" WaterRenderNode* FUN_0036de58(WaterRenderNode* node) {
+WaterRenderNode* WaterLevel_ProcessNodeVisibilityNear(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
-        s32 flags = FUN_0036daa0((u8*)node);
+        s32 flags = FUN_0036daa0(reinterpret_cast<u8*>(node));
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
-            CMatrix* mat = (CMatrix*)FUN_001b50b0(node->rwFrame);
-            CMatrix* animMat = (CMatrix*)FUN_001b50b0(animFrame);
-            f32 dist = FUN_0036dcc8(mat, animMat, (u32)flags);
+            CMatrix* mat = FUN_001b50b0(node->rwFrame);
+            CMatrix* animMat = FUN_001b50b0(animFrame);
+            f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
             if (0.0f < dist) {
                 if ((flags & 0x100) != 0) {
                     return node;
@@ -1395,11 +1395,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036DF88);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" WaterRenderNode* FUN_0036e100(WaterRenderNode* node) {
+WaterRenderNode* WaterLevel_ProcessNodeVisibilityFront(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
-        CMatrix* mat = (CMatrix*)FUN_001b50b0(node->rwFrame);
-        CMatrix* animMat = (CMatrix*)FUN_001b50b0(animFrame);
+        CMatrix* mat = FUN_001b50b0(node->rwFrame);
+        CMatrix* animMat = FUN_001b50b0(animFrame);
         f32 dist = D_006F415C +
             (mat->pos.x - D_00488E0C[0]) * animMat->at.x +
             (mat->pos.y - D_00488E0C[1]) * animMat->at.y +
@@ -1416,11 +1416,11 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e100);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" WaterRenderNode* FUN_0036e1f8(WaterRenderNode* node) {
+WaterRenderNode* WaterLevel_ProcessNodeVisibilitySide(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5BC) {
         RwFrame* animFrame = node->anim->frame;
-        CMatrix* mat = (CMatrix*)FUN_001b50b0(node->rwFrame);
-        CMatrix* animMat = (CMatrix*)FUN_001b50b0(animFrame);
+        CMatrix* mat = FUN_001b50b0(node->rwFrame);
+        CMatrix* animMat = FUN_001b50b0(animFrame);
         f32 dist = D_006F415C -
             ((mat->pos.x - D_00488E0C[0]) * animMat->right.x +
              (mat->pos.y - D_00488E0C[1]) * animMat->right.y +
@@ -1437,14 +1437,14 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036e1f8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" WaterRenderNode* FUN_0036e2e8(WaterRenderNode* node) {
+WaterRenderNode* WaterLevel_ProcessNodeVisibilityFar(WaterRenderNode* node) {
     if (D_006F415C < D_004CD5C4) {
         RwFrame* animFrame = node->anim->frame;
-        s32 flags = FUN_0036daa0((u8*)node);
+        s32 flags = FUN_0036daa0(reinterpret_cast<u8*>(node));
         if (D_004CD5C0 < D_006F415C && (flags & 0x800) == 0 && D_006F4160 < 0.2f) {
-            CMatrix* mat = (CMatrix*)FUN_001b50b0(node->rwFrame);
-            CMatrix* animMat = (CMatrix*)FUN_001b50b0(animFrame);
-            f32 dist = FUN_0036dcc8(mat, animMat, (u32)flags);
+            CMatrix* mat = FUN_001b50b0(node->rwFrame);
+            CMatrix* animMat = FUN_001b50b0(animFrame);
+            f32 dist = WaterLevel_GetNodeViewDistance(mat, animMat, (u32)flags);
             if (0.0f < dist) {
                 if ((flags & 0x100) != 0) {
                     return node;
@@ -1484,12 +1484,12 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_0036EB28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" WaterRenderNode* FUN_0036eb70(WaterRenderNode* node) {
+WaterRenderNode* WaterLevel_ProcessNodeAlpha(WaterRenderNode* node) {
     WaterAnimNode* anim = node->anim;
     f32 dist = FUN_0036f0c0(anim->frame);
     if (dist < D_004CD5CC) {
-        s32 alpha = FUN_0036ed68((u8*)anim);
-        FUN_0036dbf8(node, alpha);
+        s32 alpha = FUN_0036ed68(reinterpret_cast<u8*>(anim));
+        WaterLevel_SetNodeAlpha(node, alpha);
     }
     return node;
 }
