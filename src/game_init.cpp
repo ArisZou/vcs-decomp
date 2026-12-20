@@ -220,7 +220,6 @@ extern "C" {
     void FUN_001b57c8(cAudioManager*);
     void FUN_001c3050(void*);
     void FUN_001c72c0(cAudioManager*);
-    void FUN_002a68c0(cAudioManager*, s32);
     void FUN_0017a2e0(void*, void*, void*, s32, void*, s32, void*);
     u32 FUN_0017a748(void*, void*, void*);
     void FUN_00188a20(void*);
@@ -3572,8 +3571,8 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6538);
 
 #ifdef NON_MATCHING
 // cAudioManager::CreateEntity
-extern "C" s32 FUN_002a65f8(cAudioManager* self, s32 type, void* entity) {
-    if (!self->m_bIsInitialised) {
+s32 cAudioManager::CreateEntity(s32 type, void* entity) {
+    if (!m_bIsInitialised) {
         return -4;
     }
     if (entity == NULL) {
@@ -3583,7 +3582,7 @@ extern "C" s32 FUN_002a65f8(cAudioManager* self, s32 type, void* entity) {
         return -1;
     }
     for (u32 i = 0; i < 250; i++) {
-        tAudioEntity& audioEntity = self->m_asAudioEntities[i];
+        tAudioEntity& audioEntity = m_asAudioEntities[i];
         if (!audioEntity.m_bIsUsed) {
             audioEntity.m_bIsUsed = 1;
             audioEntity.m_nType = type;
@@ -3593,8 +3592,8 @@ extern "C" s32 FUN_002a65f8(cAudioManager* self, s32 type, void* entity) {
                 audioEntity.m_awAudioEvent[j] = 0xef;
             }
             audioEntity.m_AudioEvents = 0;
-            self->m_aAudioEntityOrderList[self->m_nActiveEntities++] = i;
-            return (s32)i;
+            m_aAudioEntityOrderList[m_nActiveEntities++] = i;
+            return static_cast<s32>(i);
         }
     }
     return -3;
@@ -3604,16 +3603,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a65f8);
 #endif
 
 #ifdef NON_MATCHING
+// cAudioManager::QueueScriptSound
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002a66d0(cAudioManager* self, u8 soundId, const CVectorPad* pos, s32 owner) {
+void cAudioManager::QueueScriptSound(u8 soundId, const CVectorPad& pos, s32 owner) {
     for (u32 i = 0; i < 10; i++) {
-        tAudioScriptQueueEntry& entry = self->m_aScriptSoundQueue[i];
+        tAudioScriptQueueEntry& entry = m_aScriptSoundQueue[i];
         if (entry.m_nExpireTime < D_004CD104) {
             entry.m_nSoundId = soundId;
-            entry.m_vecPos.x = pos->x;
-            entry.m_vecPos.y = pos->y;
-            entry.m_vecPos.z = pos->z;
-            entry.m_vecPos.pad = pos->pad;
+            entry.m_vecPos = pos;
             entry.m_nExpireTime = D_004CD104 + 0xfa;
             entry.m_nOwner = owner;
             return;
@@ -3626,14 +3623,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a66d0);
 
 #ifdef NON_MATCHING
 // cAudioManager::IsScriptSoundPlaying
-extern "C" s32 FUN_002a6740(cAudioManager* self, u32 soundId, const CVectorPad* pos, s32 owner) {
-    u8 maskedSound = (u8)soundId;
+s32 cAudioManager::IsScriptSoundPlaying(u32 soundId, const CVectorPad& pos, s32 owner) {
+    u8 maskedSound = static_cast<u8>(soundId);
     for (u32 i = 0; i < 10; i++) {
-        tAudioScriptQueueEntry& entry = self->m_aScriptSoundQueue[i];
+        tAudioScriptQueueEntry& entry = m_aScriptSoundQueue[i];
         if (entry.m_nSoundId == maskedSound &&
-            entry.m_vecPos.x == pos->x &&
-            entry.m_vecPos.y == pos->y &&
-            entry.m_vecPos.z == pos->z &&
+            entry.m_vecPos.x == pos.x &&
+            entry.m_vecPos.y == pos.y &&
+            entry.m_vecPos.z == pos.z &&
             entry.m_nOwner == owner &&
             D_004CD104 < entry.m_nExpireTime) {
             return 1;
@@ -3646,10 +3643,11 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6740);
 #endif
 
 #ifdef NON_MATCHING
+// cAudioManager::AddScriptOneShot
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002a67e8(cAudioManager* self, u32 soundId, u32 owner) {
+void cAudioManager::AddScriptOneShot(u32 soundId, u32 owner) {
     for (u32 i = 0; i < 15; i++) {
-        tAudioScriptOneShotSlot& slot = self->m_aScriptOneShotSlots[i];
+        tAudioScriptOneShotSlot& slot = m_aScriptOneShotSlots[i];
         if (slot.m_nExpireTime < D_004CD104) {
             slot.m_nExpireTime = D_004CD104 + 0xfa;
             slot.m_nSoundId = soundId;
@@ -3663,11 +3661,12 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a67e8);
 #endif
 
 #ifdef NON_MATCHING
+// cAudioManager::IsScriptOneShotPlaying
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_002a6838(cAudioManager* self, u32 soundId, u32 owner) {
+s32 cAudioManager::IsScriptOneShotPlaying(u32 soundId, u32 owner) {
     u32 maskedSound = soundId & 0xff;
     for (u32 i = 0; i < 15; i++) {
-        tAudioScriptOneShotSlot& slot = self->m_aScriptOneShotSlots[i];
+        tAudioScriptOneShotSlot& slot = m_aScriptOneShotSlots[i];
         if (slot.m_nSoundId == maskedSound && slot.m_nOwner == owner &&
             D_004CD104 < slot.m_nExpireTime) {
             return 1;
@@ -3684,19 +3683,19 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a6838);
 
 #ifdef NON_MATCHING
 // cAudioManager::DestroyEntity
-extern "C" void FUN_002a68c0(cAudioManager* self, s32 id) {
-    if (self->m_bIsInitialised != 0 && id >= 0 && id < 250 &&
-        self->m_asAudioEntities[id].m_bIsUsed != 0) {
-        self->m_asAudioEntities[id].m_bIsUsed = 0;
-        for (u32 i = 0; i < self->m_nActiveEntities; i++) {
-            if ((s32)self->m_aAudioEntityOrderList[i] == id) {
+void cAudioManager::DestroyEntity(s32 id) {
+    if (m_bIsInitialised != 0 && id >= 0 && id < 250 &&
+        m_asAudioEntities[id].m_bIsUsed != 0) {
+        m_asAudioEntities[id].m_bIsUsed = 0;
+        for (u32 i = 0; i < m_nActiveEntities; i++) {
+            if (static_cast<s32>(m_aAudioEntityOrderList[i]) == id) {
                 if (i < 249) {
-                    FUN_0045cebc(&self->m_aAudioEntityOrderList[i],
-                                 &self->m_aAudioEntityOrderList[i + 1],
-                                 (self->m_nActiveEntities - 1 - i) * 4);
+                    FUN_0045cebc(&m_aAudioEntityOrderList[i],
+                                 &m_aAudioEntityOrderList[i + 1],
+                                 (m_nActiveEntities - 1 - i) * 4);
                 }
-                self->m_nActiveEntities--;
-                self->m_aAudioEntityOrderList[self->m_nActiveEntities] = 250;
+                m_nActiveEntities--;
+                m_aAudioEntityOrderList[m_nActiveEntities] = 250;
                 return;
             }
         }
@@ -3844,7 +3843,7 @@ extern "C" void FUN_002a6e18(u8* param_1) {
             case 3:
             case 9:
             case 10:
-                FUN_002a68c0((cAudioManager*)param_1, i);
+                reinterpret_cast<cAudioManager*>(param_1)->DestroyEntity(i);
                 break;
             default:
                 break;
@@ -3916,7 +3915,7 @@ extern "C" void FUN_002a6ed0(cAudioManager* self) {
         if (object != 0) {
             FUN_00154b68(object, 3);
         }
-        FUN_002a68c0(self, id);
+        self->DestroyEntity(id);
     }
     self->m_nScriptObjectEntityTotal = 0;
 }

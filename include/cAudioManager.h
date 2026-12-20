@@ -296,6 +296,12 @@ struct cAudioManager {
     void Initialise() __asm__("FUN_002a6330");
     void Terminate() __asm__("FUN_002a6458");
     void Service() __asm__("FUN_002a6538");
+    s32 CreateEntity(s32 type, void* entity) __asm__("FUN_002a65f8");
+    void DestroyEntity(s32 id) __asm__("FUN_002a68c0");
+    void QueueScriptSound(u8 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_002a66d0");
+    s32 IsScriptSoundPlaying(u32 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_002a6740");
+    void AddScriptOneShot(u32 soundId, u32 owner) __asm__("FUN_002a67e8");
+    s32 IsScriptOneShotPlaying(u32 soundId, u32 owner) __asm__("FUN_002a6838");
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
