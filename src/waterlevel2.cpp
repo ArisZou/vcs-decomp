@@ -3017,7 +3017,8 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CCamera::CamControl)
-extern "C" void FUN_00372450(CCamera* cam) {
+void CCamera::CamControl(void) {
+    CCamera* cam = this;
     const s32 prevMode = cam->Cams[cam->ActiveCam].Mode;
     bool switchByJumpCut = false;
     bool stairs = false;
@@ -3065,16 +3066,16 @@ extern "C" void FUN_00372450(CCamera* cam) {
     if (cam->m_bLookingAtPlayer == 1) {
         CPad* pad = CPad::GetPad(0);
         pad->DisablePlayerControls &= 0xFFFE;
-        player = (CPed*)FUN_0024a430();
+        player = FindPlayerPed();
         player->m_bIsVisible = true;
     }
 
     if (D_004CD2AC == 0 && D_004CD11C == 0 && cam->m_bIdleOn == 0) {
         if (cam->m_bTargetJustBeenOnTrain == 1) {
-            target = (CEntity*)cam->m_pTargetEntity;
+            target = static_cast<CEntity*>(cam->m_pTargetEntity);
             bool notTrain = true;
             if (target->IsVehicle()) {
-                notTrain = (((CVehicle*)target)->m_vehType != 3);
+                notTrain = (static_cast<CVehicle*>(target)->m_vehType != 3);
             }
             if (notTrain) {
                 FUN_0037bf30(cam);
@@ -3083,14 +3084,14 @@ extern "C" void FUN_00372450(CCamera* cam) {
                 FUN_0037c800(cam);
             }
         }
-        player = (CPed*)FUN_0024a430();
-        if (player->m_nPedState == 0x32 || ((CPed*)FUN_0024a430())->m_nLastPedState == 0x32) {
+        player = FindPlayerPed();
+        if (player->m_nPedState == 0x32 || FindPlayerPed()->m_nLastPedState == 0x32) {
             D_006F43E0 = 0xB;
-            cam->m_pTargetEntity = (CEntity*)FUN_0024a430();
+            cam->m_pTargetEntity = FindPlayerPed();
         } else {
-            target = (CEntity*)cam->m_pTargetEntity;
+            target = static_cast<CEntity*>(cam->m_pTargetEntity);
             if (target->IsVehicle()) {
-                CVehicle* vehicle = (CVehicle*)target;
+                CVehicle* vehicle = static_cast<CVehicle*>(target);
                 if (vehicle->m_vehType == 1 || vehicle->m_vehType == 2) {
                     boatTarget = (target->m_nModelIndex != 0x116);
                 }
@@ -3175,8 +3176,8 @@ extern "C" void FUN_00372450(CCamera* cam) {
                             if (garage == NULL) {
                                 whichDoor = 1;
                                 doorPos1 = cam->Cams[cam->ActiveCam].Source;
-                                garageCenter.x = (f32)(((s32)stairsZone->minx + (s32)stairsZone->maxx) / 2);
-                                garageCenter.y = (f32)(((s32)stairsZone->miny + (s32)stairsZone->maxy) / 2);
+                                garageCenter.x = static_cast<f32>((static_cast<s32>(stairsZone->minx) + static_cast<s32>(stairsZone->maxx)) / 2);
+                                garageCenter.y = static_cast<f32>((static_cast<s32>(stairsZone->miny) + static_cast<s32>(stairsZone->maxy)) / 2);
                                 garageCenter.z = 0.0f;
 
                                 CVectorPad centerToDoor = garageCenter - doorPos1;
@@ -3192,11 +3193,11 @@ extern "C" void FUN_00372450(CCamera* cam) {
                                         dirY = dy * inv;
                                         dirX = dx * inv;
                                     }
-                                    s32 zoneDim = (s32)stairsZone->maxx - (s32)stairsZone->minx;
-                                    if ((s32)stairsZone->maxx - (s32)stairsZone->minx <= (s32)stairsZone->maxy - (s32)stairsZone->miny) {
-                                        zoneDim = (s32)stairsZone->maxy - (s32)stairsZone->miny;
+                                    s32 zoneDim = static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx);
+                                    if (static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx) <= static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny)) {
+                                        zoneDim = static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny);
                                     }
-                                    f32 twiceDim = (f32)zoneDim + (f32)zoneDim;
+                                    f32 twiceDim = static_cast<f32>(zoneDim) + static_cast<f32>(zoneDim);
                                     f32 offX = twiceDim * dirX;
                                     f32 offY = twiceDim * dirY;
                                     CVectorPad posOutside(targetPos.x + offX, targetPos.y + offY, targetPos.z + twiceDim * 0.0f);
@@ -3272,11 +3273,11 @@ extern "C" void FUN_00372450(CCamera* cam) {
                             f32 camPosZ;
                             if (whichDoor == 1) {
                                 if (garage == NULL && stairsZone != NULL) {
-                                    s32 zoneDim = (s32)stairsZone->maxx - (s32)stairsZone->minx;
-                                    if ((s32)stairsZone->maxx - (s32)stairsZone->minx <= (s32)stairsZone->maxy - (s32)stairsZone->miny) {
-                                        zoneDim = (s32)stairsZone->maxy - (s32)stairsZone->miny;
+                                    s32 zoneDim = static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx);
+                                    if (static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx) <= static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny)) {
+                                        zoneDim = static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny);
                                     }
-                                    camDist = (f32)zoneDim * 0.7f + 3.75f;
+                                    camDist = static_cast<f32>(zoneDim) * 0.7f + 3.75f;
                                     camPosX = garageCenter.x + camDist * dirX;
                                     camPosY = garageCenter.y + camDist * dirY;
                                 } else {
@@ -3405,7 +3406,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                     D_006F43E0 = 0x16;
                 }
 
-                s32 vehicleAppearance = FUN_003e6938((CEntity*)cam->m_pTargetEntity);
+                s32 vehicleAppearance = FUN_003e6938(static_cast<CEntity*>(cam->m_pTargetEntity));
                 s32 arrPos = 0;
                 FUN_00377560(cam, vehicleAppearance, &arrPos);
                 if (cam->CarZoomIndicator == 0.0f) {
@@ -3430,7 +3431,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                     D_006F43E0 = 1;
                 }
                 if (vehType == 0 && cam->m_bPlayerIsInGarage == 0) {
-                    CBaseModelInfo* modelInfo = (CBaseModelInfo*)D_00486518[target->m_nModelIndex];
+                    CBaseModelInfo* modelInfo = static_cast<CBaseModelInfo*>(D_00486518[target->m_nModelIndex]);
                     CColModel* col = modelInfo->GetColModel();
                     f32 height = col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMin.z;
                     if (FUN_0040d408() != 0 && height >= 3.026f &&
@@ -3484,7 +3485,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                              &activeCam->m_fCloseInCarHeightOffsetSpeed, 0);
                 if (FUN_00292cf0(activeCam) == 0) {
                     activeCam->m_vecLastAboveWaterCamPosition = activeCam->Source;
-                } else if (!boatTarget && !((CEntity*)activeCam->CamTargetEntity)->IsPed()) {
+                } else if (!boatTarget && !(activeCam->CamTargetEntity)->IsPed()) {
                     D_006F43E0 = 0x17;
                 }
             } else if (target->IsPed()) {
@@ -3517,10 +3518,10 @@ extern "C" void FUN_00372450(CCamera* cam) {
                 } else if (cam->PedZoomIndicator == 3.0f) {
                     cam->m_fPedZoomValue = 3.5f;
                 }
-                player = (CPed*)FUN_0024a430();
+                player = FindPlayerPed();
                 if (player->m_nPedState == 0x3D) {
                     if (cam->m_pTargetEntity != NULL &&
-                        ((CEntity*)cam->m_pTargetEntity)->m_nModelIndex == 0xF6) {
+                        (static_cast<CEntity*>(cam->m_pTargetEntity))->m_nModelIndex == 0xF6) {
                         cam->m_fPedZoomValue = 3.5f;
                     }
                 }
@@ -3569,7 +3570,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                     stairsZone = FUN_0040d130();
                     stairs = (stairsZone != NULL);
                 }
-                target = (CEntity*)cam->m_pTargetEntity;
+                target = static_cast<CEntity*>(cam->m_pTargetEntity);
                 CVectorPad targetPos = target->m_matrix.pos;
                 bool inGarageCamZone = false;
                 if (FUN_0025d5c8(&targetPos) != 0) {
@@ -3591,8 +3592,8 @@ extern "C" void FUN_00372450(CCamera* cam) {
                                 if (stairsZone != NULL) {
                                     whichDoor = 1;
                                     doorPos1 = cam->Cams[cam->ActiveCam].Source;
-                                    garageCenter.x = (f32)(((s32)stairsZone->minx + (s32)stairsZone->maxx) / 2);
-                                    garageCenter.y = (f32)(((s32)stairsZone->miny + (s32)stairsZone->maxy) / 2);
+                                    garageCenter.x = static_cast<f32>((static_cast<s32>(stairsZone->minx) + static_cast<s32>(stairsZone->maxx)) / 2);
+                                    garageCenter.y = static_cast<f32>((static_cast<s32>(stairsZone->miny) + static_cast<s32>(stairsZone->maxy)) / 2);
                                     garageCenter.z = 0.0f;
 
                                     CVectorPad centerToDoor = garageCenter - doorPos1;
@@ -3608,11 +3609,11 @@ extern "C" void FUN_00372450(CCamera* cam) {
                                             dirY = dy * inv;
                                             dirX = dx * inv;
                                         }
-                                        s32 zoneDim = (s32)stairsZone->maxx - (s32)stairsZone->minx;
-                                        if ((s32)stairsZone->maxx - (s32)stairsZone->minx <= (s32)stairsZone->maxy - (s32)stairsZone->miny) {
-                                            zoneDim = (s32)stairsZone->maxy - (s32)stairsZone->miny;
+                                        s32 zoneDim = static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx);
+                                        if (static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx) <= static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny)) {
+                                            zoneDim = static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny);
                                         }
-                                        f32 twiceDim = (f32)zoneDim + (f32)zoneDim;
+                                        f32 twiceDim = static_cast<f32>(zoneDim) + static_cast<f32>(zoneDim);
                                         f32 offX = twiceDim * dirX;
                                         f32 offY = twiceDim * dirY;
                                         CVectorPad posOutside(targetPos.x + offX, targetPos.y + offY, targetPos.z + twiceDim * 0.0f);
@@ -3710,11 +3711,11 @@ extern "C" void FUN_00372450(CCamera* cam) {
                                     camPos.y = doorPos1.y + offY;
                                     camPos.z = doorPos1.z;
                                 } else {
-                                    s32 zoneDim = (s32)stairsZone->maxx - (s32)stairsZone->minx;
-                                    if ((s32)stairsZone->maxx - (s32)stairsZone->minx <= (s32)stairsZone->maxy - (s32)stairsZone->miny) {
-                                        zoneDim = (s32)stairsZone->maxy - (s32)stairsZone->miny;
+                                    s32 zoneDim = static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx);
+                                    if (static_cast<s32>(stairsZone->maxx) - static_cast<s32>(stairsZone->minx) <= static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny)) {
+                                        zoneDim = static_cast<s32>(stairsZone->maxy) - static_cast<s32>(stairsZone->miny);
                                     }
-                                    f32 dist = (f32)zoneDim * 0.7f + 3.75f;
+                                    f32 dist = static_cast<f32>(zoneDim) * 0.7f + 3.75f;
                                     camPos.x = garageCenter.x + dist * nx;
                                     camPos.y = garageCenter.y + dist * ny;
                                     camPos.z = garageCenter.z + dist * 0.0f;
@@ -3738,7 +3739,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                                 camPos.x = garageCenter.x;
                                 camPos.y = garageCenter.y;
                                 camPos.z = garageCenter.z;
-                                player = (CPed*)FUN_0024a430();
+                                player = FindPlayerPed();
                                 camPos.z = camPos.z + player->m_matrix.pos.z + 2.1f;
                                 if (garage != NULL && garage->m_fSupX < camPos.z) {
                                     camPos.z = garage->m_fSupX;
@@ -3776,7 +3777,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
 
                 if (FUN_00292cf0(&cam->Cams[cam->ActiveCam]) == 0) {
                     cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[cam->ActiveCam].Source;
-                } else if (((CEntity*)cam->Cams[cam->ActiveCam].CamTargetEntity)->IsPed()) {
+                } else if (cam->Cams[cam->ActiveCam].CamTargetEntity->IsPed()) {
                     D_006F43E0 = 0x17;
                 }
 
@@ -3791,7 +3792,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                 }
                 s16 weaponMode = cam->m_PlayerWeaponMode_Mode;
                 if (weaponMode != 0 && !stairs) {
-                    if ((u16)(weaponMode - 7) < 2 || weaponMode == 0x22 || weaponMode == 0x2D ||
+                    if (static_cast<u16>(weaponMode - 7) < 2 || weaponMode == 0x22 || weaponMode == 0x2D ||
                         weaponMode == 0x2E || weaponMode == 0x2F ||
                         FUN_00292b00(&cam->Cams[cam->ActiveCam]) != 0) {
                         if (D_004E4910[D_004CD128].m_pPed->m_nPedState == 0x18) {
@@ -3808,7 +3809,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                             D_006F43E0 = weaponMode;
                         }
                     } else if (D_006F43E0 != 0x25) {
-                        target = (CEntity*)cam->m_pTargetEntity;
+                        target = static_cast<CEntity*>(cam->m_pTargetEntity);
                         bool targetDead = false;
                         CVectorPad targetPos = target->m_matrix.pos;
                         CVectorPad playerToTarget = cam->m_cvecAimingTargetCoors - targetPos;
@@ -3817,13 +3818,13 @@ extern "C" void FUN_00372450(CCamera* cam) {
                         if (cam->PedZoomIndicator == 1.0f) {
                             deadPedDist = 2.25f;
                         }
-                        player = (CPed*)FUN_0024a430();
+                        player = FindPlayerPed();
                         if (player->m_pPointGunAt != NULL ||
-                            (((CPed*)FUN_0024a430())->m_nPlayerFlagsCC8 & 0x20000000000000ULL) != 0) {
-                            player = (CPed*)FUN_0024a430();
+                            (FindPlayerPed()->m_nPlayerFlagsCC8 & 0x20000000000000ULL) != 0) {
+                            player = FindPlayerPed();
                             if (player->m_pPointGunAt == NULL ||
-                                (((CPed*)player->m_pPointGunAt)->m_nPedState != 0x3A &&
-                                 ((CPed*)player->m_pPointGunAt)->m_nPedState != 0x39)) {
+                                (static_cast<CPed*>(player->m_pPointGunAt)->m_nPedState != 0x3A &&
+                                 (static_cast<CPed*>(player->m_pPointGunAt))->m_nPedState != 0x39)) {
                                 deadPedDist = D_00488F88;
                             } else {
                                 targetDead = true;
@@ -3877,7 +3878,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
 
     // Process arrested player
     CPlayerInfo* playerInfo = &D_004E4910[D_004CD128];
-    player = (CPed*)playerInfo->m_pPed;
+    player = playerInfo->m_pPed;
     bool startArrestCam = false;
     if (player->m_nPedState == 0x41) {
         D_00488F8C = 1;
@@ -3891,7 +3892,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
         startArrestCam = false;
     } else if (D_006F43E4 == 0x41) {
         if (cam->CarZoomIndicator == 0.0f) {
-            if (!((CEntity*)cam->m_pTargetEntity)->IsVehicle()) {
+            if (!(static_cast<CEntity*>(cam->m_pTargetEntity))->IsVehicle()) {
                 startArrestCam = true;
             }
         } else {
@@ -3905,7 +3906,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
         D_006F43E0 = 0x20;
         cam->Cams[cam->ActiveCam].ResetStatics = 1;
     } else if (player->m_nPedState == 0x41) {
-        D_006F43E0 = (s16)D_006F43E8;
+        D_006F43E0 = static_cast<s16>(D_006F43E8);
     }
 
     // Process dead player
@@ -3913,11 +3914,11 @@ extern "C" void FUN_00372450(CCamera* cam) {
         if (cam->Cams[cam->ActiveCam].Mode == 0x1D) {
             D_006F43E0 = 0x1D;
         } else {
-            target = (CEntity*)cam->m_pTargetEntity;
+            target = static_cast<CEntity*>(cam->m_pTargetEntity);
             bool useArrestCam = false;
             if (target->IsPed()) {
-                CPed* targetPed = (CPed*)target;
-                for (s32 i = 0; i < (s32)targetPed->m_nNumNearPeds; i++) {
+                CPed* targetPed = static_cast<CPed*>(target);
+                for (s32 i = 0; i < static_cast<s32>(targetPed->m_nNumNearPeds); i++) {
                     CPed* nearPed = targetPed->m_apNearPeds[i];
                     if (nearPed != NULL && nearPed->m_nPedState == 0x36) {
                         CVectorPad dist = nearPed->m_matrix.pos - target->m_matrix.pos;
@@ -3932,8 +3933,8 @@ extern "C" void FUN_00372450(CCamera* cam) {
             }
             if (!useArrestCam) {
                 if (FUN_0024a430() != NULL &&
-                    (((CPed*)FUN_0024a430())->m_pMyVehicle != NULL) &&
-                    (((CPed*)FUN_0024a430())->m_pMyVehicle->m_vehType == 4)) {
+                    (FindPlayerPed()->m_pMyVehicle != NULL) &&
+                    (FindPlayerPed()->m_pMyVehicle->m_vehType == 4)) {
                     cam->m_bLookingAtPlayer = 1;
                 }
                 D_006F43E0 = 0x1D;
@@ -3957,7 +3958,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
         cam->m_bJust_Switched = 1;
         cam->Cams[cam->ActiveCam].ResetStatics = 1;
         cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
-        cam->Cams[cam->ActiveCam].CamTargetEntity = (CEntity*)cam->m_pTargetEntity;
+        cam->Cams[cam->ActiveCam].CamTargetEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
         cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
         cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
         cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = 0;
@@ -3991,7 +3992,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
 
     // Obbe cinema cameras
     canUseObbeCam = true;
-    target = (CEntity*)cam->m_pTargetEntity;
+    target = static_cast<CEntity*>(cam->m_pTargetEntity);
     if (target != NULL) {
         if (target->IsVehicle()) {
             if (cam->CarZoomIndicator == 5.0f) {
@@ -4037,19 +4038,19 @@ extern "C" void FUN_00372450(CCamera* cam) {
             }
         }
         if (skipToSelection) {
-            target = (CEntity*)cam->m_pTargetEntity;
+            target = static_cast<CEntity*>(cam->m_pTargetEntity);
             if (target->IsVehicle()) {
                 s32 app = FUN_003e6938(target);
-                if (app == 3 || FUN_003e6938((CEntity*)cam->m_pTargetEntity) == 5) {
+                if (app == 3 || FUN_003e6938(static_cast<CEntity*>(cam->m_pTargetEntity)) == 5) {
                     FUN_0037bc38(cam);
                     goto obbe_done;
                 }
-                target = (CEntity*)cam->m_pTargetEntity;
+                target = static_cast<CEntity*>(cam->m_pTargetEntity);
             } else {
-                target = (CEntity*)cam->m_pTargetEntity;
+                target = static_cast<CEntity*>(cam->m_pTargetEntity);
             }
             if (target->IsVehicle() &&
-                (((CVehicle*)target)->m_vehType == 1 || ((CVehicle*)target)->m_vehType == 2)) {
+                (static_cast<CVehicle*>(target)->m_vehType == 1 || (static_cast<CVehicle*>(target))->m_vehType == 2)) {
                 FUN_0037bab8(cam);
             } else {
                 FUN_0037b938(cam);
@@ -4078,11 +4079,11 @@ obbe_done:
             switchByJumpCut = true;
         }
 
-        target = (CEntity*)cam->m_pTargetEntity;
+        target = static_cast<CEntity*>(cam->m_pTargetEntity);
         if ((D_006F43E0 == 0xB || D_006F43E0 == 0x1C) &&
             target != NULL && target->IsPed()) {
             if (D_006F43E0 == 0xB && cam->Cams[cam->ActiveCam].Mode == 4) {
-                CPed* targetPed = (CPed*)target;
+                CPed* targetPed = static_cast<CPed*>(target);
                 f32 angle;
                 if (targetPed->m_pPointGunAt == NULL) {
                     if (-targetPed->m_matrix.up.x == 0.0f && targetPed->m_matrix.up.y == 0.0f) {
@@ -4165,7 +4166,7 @@ obbe_done:
                     switchByJumpCut = true;
                 }
             } else {
-                if (D_006F43E0 == 0x26 || (u16)(D_006F43E0 - 0x20) < 2 ||
+                if (D_006F43E0 == 0x26 || static_cast<u16>(D_006F43E0 - 0x20) < 2 ||
                     D_006F43E0 == 0x1D) {
                     switchByJumpCut = true;
                 } else if (cam->Cams[cam->ActiveCam].Mode == 0x1D) {
@@ -4177,9 +4178,9 @@ obbe_done:
             classified = true;
         } else {
             s16 oldMode = cam->Cams[cam->ActiveCam].Mode;
-            bool bVar1 = false;
+            bool syphonJumpCut = false;
             if (oldMode == 0xB || oldMode == 0x1C) {
-                bVar1 = (FUN_001f1698((CPed*)target) == 0);
+                syphonJumpCut = (FUN_001f1698(static_cast<CPed*>(target)) == 0);
             }
             s16 modeNow = cam->Cams[cam->ActiveCam].Mode;
             bool pathA = false;
@@ -4189,7 +4190,7 @@ obbe_done:
                 modeNow == 0x29 || modeNow == 0x2D || modeNow == 1 || modeNow == 0x25 ||
                 modeNow == 0x2E) {
                 pathA = true;
-            } else if (modeNow == 0x2F || bVar1 || stopArrestCam) {
+            } else if (modeNow == 0x2F || syphonJumpCut || stopArrestCam) {
                 pathA = true;
             }
             s32 restored = cam->m_bCameraJustRestored;
@@ -4204,13 +4205,13 @@ obbe_done:
                         if (ang < 0.0f) {
                             ang += 6.2831855f;
                         }
-                        ((CPed*)target)->m_fRotationCur = ang - 1.5707964f;
-                        ((CPed*)target)->m_fRotationDest = ang - 1.5707964f;
+                        (static_cast<CPed*>(target))->m_fRotationCur = ang - 1.5707964f;
+                        (static_cast<CPed*>(target))->m_fRotationDest = ang - 1.5707964f;
                     }
                     switchByJumpCut = true;
                     cam->m_bUseTransitionBeta = 1;
                     if (cam->Cams[cam->ActiveCam].Mode == 0x25) {
-                        player = (CPed*)FUN_0024a430();
+                        player = FindPlayerPed();
                         f32 dx = cam->Cams[cam->ActiveCam].Source.x - player->m_matrix.pos.x;
                         f32 dy = cam->Cams[cam->ActiveCam].Source.y - player->m_matrix.pos.y;
                         f32 lenSq = dx * dx + dy * dy;
@@ -4253,7 +4254,7 @@ obbe_done:
         }
         bool inBombShop = false;
         if (cam->m_bPlayerIsInGarage != 0 && cam->pToGarageWeAreIn != NULL &&
-            (u8)(cam->pToGarageWeAreIn->m_eGarageType - 2) < 3) {
+            static_cast<u8>(cam->pToGarageWeAreIn->m_eGarageType - 2) < 3) {
             if (target != NULL && target->IsVehicle()) {
                 if (target->m_nModelIndex != 0xF4) {
                     // leave inBombShop false
@@ -4283,7 +4284,7 @@ obbe_done:
                 cam->Cams[cam->ActiveCam].Mode = D_006F43E0;
                 cam->m_bJust_Switched = 1;
                 cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
-                cam->Cams[cam->ActiveCam].CamTargetEntity = (CEntity*)cam->m_pTargetEntity;
+                cam->Cams[cam->ActiveCam].CamTargetEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
                 cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
                 cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
                 cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
@@ -4338,14 +4339,14 @@ obbe_done:
                 } else if (transitionState == 0) {
                     // unreachable here
                 } else {
-                    player = (CPed*)FUN_0024a430();
+                    player = FindPlayerPed();
                     f32 dx = player->m_matrix.pos.x - cam->m_matrix.pos.x;
-                    player = (CPed*)FUN_0024a430();
+                    player = FindPlayerPed();
                     f32 dy = player->m_matrix.pos.y - cam->m_matrix.pos.y;
-                    player = (CPed*)FUN_0024a430();
+                    player = FindPlayerPed();
                     f32 dz = player->m_matrix.pos.z - cam->m_matrix.pos.z;
                     if (cam->m_pTargetEntity != NULL &&
-                        ((CEntity*)cam->m_pTargetEntity)->IsPed() &&
+                        (static_cast<CEntity*>(cam->m_pTargetEntity))->IsPed() &&
                         CVectorSqrt(dx * dx + dy * dy + dz * dz) > 17.5f) {
                         if (D_006F43E0 == 0xB || D_006F43E0 == 0x1C) {
                             cam->m_bWaitForInterpolToFinish = 1;
@@ -4365,7 +4366,7 @@ obbe_done:
         }
 
         if (D_006F43E0 == 0xF &&
-            cam->m_pTargetEntity != (void*)cam->Cams[cam->ActiveCam].CamTargetEntity &&
+            static_cast<CEntity*>(cam->m_pTargetEntity) != cam->Cams[cam->ActiveCam].CamTargetEntity &&
             cam->m_bPlayerIsInGarage != 0) {
             if (transitionState == 0) {
                 transitionMode = 0xF;
@@ -4481,7 +4482,7 @@ apply_jumpcut:
     cam->m_bJust_Switched = 1;
     cam->Cams[cam->ActiveCam].ResetStatics = 1;
     cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
-    cam->Cams[cam->ActiveCam].CamTargetEntity = (CEntity*)cam->m_pTargetEntity;
+    cam->Cams[cam->ActiveCam].CamTargetEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
     cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
     cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
     cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
@@ -4503,18 +4504,18 @@ apply_jumpcut:
 done_transition_update:
     cam->m_bStartInterScript = 0;
     if (cam->Cams[cam->ActiveCam].CamTargetEntity == NULL) {
-        cam->Cams[cam->ActiveCam].CamTargetEntity = (CEntity*)cam->m_pTargetEntity;
+        cam->Cams[cam->ActiveCam].CamTargetEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
     }
     {
         s16 mode = cam->Cams[cam->ActiveCam].Mode;
         if (mode == 0x11 ||
-            (((CEntity*)cam->m_pTargetEntity)->IsPed() &&
+            (static_cast<CEntity*>(cam->m_pTargetEntity)->IsPed() &&
              (mode == 0x10 || mode == 7 || mode == 0x22 || mode == 0x2E ||
               mode == 0x2F || mode == 0x2D || mode == 8))) {
-            player = (CPed*)FUN_0024a430();
+            player = FindPlayerPed();
             player->m_bIsVisible = false;
         } else {
-            player = (CPed*)FUN_0024a430();
+            player = FindPlayerPed();
             player->m_bIsVisible = true;
         }
     }
