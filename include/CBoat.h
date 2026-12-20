@@ -18,6 +18,13 @@ struct tBoatHandlingData {
     u8 m_pad64[0x0C];                // 0x64..0x6F
     CVectorPad m_vecMaxDimAdjust;    // 0x70..0x7F (x/y scale, z offset)
     CVectorPad m_vecMinDimAdjust;    // 0x80..0x8F (x/y scale, z offset)
+    f32 m_fSplashSizeMult;           // 0x90
+    f32 m_fSplashMoveSpeedMult;      // 0x94
+    f32 m_fSplashUpSpeedMult;        // 0x98
+    f32 m_fSplashRightSpeedMult;     // 0x9C
+    f32 m_fSplashFrontMult;          // 0xA0
+    f32 m_fSplashSideOffset;         // 0xA4
+    f32 m_fSplashVerticalOffset;     // 0xA8
 };
 
 class CBoat : public CVehicle {

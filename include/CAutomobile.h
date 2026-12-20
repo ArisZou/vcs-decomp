@@ -9,6 +9,7 @@ class CVehicle;
 class CObject;
 class CFire;
 struct CPtrListDoubleLink;
+struct RwRGBA;
 
 enum eCarMission {
     MISSION_NONE = 0,
@@ -602,6 +603,11 @@ public:
                            CVectorPad* turnSpeed, s16 rotorType) __asm__("FUN_003ee308");
     void UpdateClumpAlpha(void) __asm__("FUN_003eee68");
     bool IsClearToDriveAway(void) __asm__("FUN_003eeee0");
+    void GetBikeDoorPosition(CVectorPad& out, const CVectorPad& doorOffset, const CVectorPad& doorPos) __asm__("FUN_003f1b80");
+    static void SetRotorMatrix(f32 p1, f32 p2, RwFrame* frame, const CVectorPad* dir, s32 flip) __asm__("FUN_003f1fa8");
+    static void SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 reset) __asm__("FUN_003f2380");
+    void AddWaterSplashes(f32 deltaVolume, const RwRGBA* jetColor, const RwRGBA* splashColor) __asm__("FUN_003f29d8");
+    u8 ChooseVehicleColour(void) __asm__("FUN_003f3398");
 }; // 0x3B0 bytes
 
 bool IsVehiclePointerValid(CVehicle* pVehicle) __asm__("FUN_003e9fb0");
@@ -783,6 +789,7 @@ public:
     void TellPlaneToGoToCoors(f32 x, f32 y, f32 z, u8 speed) __asm__("FUN_00137d80");
     void SetDoorDamage(s32 component, s32 door, bool noFlyingComponents) __asm__("FUN_00137ff8");
     void SetPanelDamage(s32 component, s32 panel, bool noFlyingComponents) __asm__("FUN_00137ee0");
+    void SetComponentVisibility(RwFrame* frame, u32 flags) __asm__("FUN_003f2340");
     void TankControl(void) __asm__("FUN_00150c90");
     void ForkliftControl(void) __asm__("FUN_00150078");
     void HydraulicControl(void);

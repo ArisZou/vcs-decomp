@@ -14,6 +14,53 @@
 #include "CTimeCycle.h"
 #include "CParticle.h"
 #include "CParticleObject.h"
+#include "CBoat.h"
+#include "CCamera.h"
+
+#ifdef NON_MATCHING
+extern "C" void FUN_002c04c8(void* ptr);
+
+struct CVehicleMatrixAttached : public CMatrix {
+    CMatrix* m_pMatrix;
+    void* m_pEntry;
+    u64 m_bOwnsMatrix : 1;
+    u64 m_nFlagsRest : 63;
+
+    inline CVehicleMatrixAttached() {
+        m_pMatrix = NULL;
+        m_bOwnsMatrix = 0;
+    }
+
+    inline ~CVehicleMatrixAttached() {
+        if (m_bOwnsMatrix && m_pMatrix != NULL) {
+            FUN_002c04c8(m_pMatrix);
+        }
+    }
+
+    inline void Attach(CMatrix* mat, bool owner = false) {
+        if (m_pMatrix != NULL && m_bOwnsMatrix) {
+            FUN_002c04c8(m_pMatrix);
+        }
+        m_bOwnsMatrix = owner;
+        m_pMatrix = mat;
+        if (mat != NULL) {
+            right = mat->right;
+            up = mat->up;
+            at = mat->at;
+            pos = mat->pos;
+        }
+    }
+
+    inline void UpdateRW() {
+        if (m_pMatrix != NULL) {
+            m_pMatrix->right = right;
+            m_pMatrix->up = up;
+            m_pMatrix->at = at;
+            m_pMatrix->pos = pos;
+        }
+    }
+};
+#endif
 
 extern "C" {
     void FUN_00346d08(void* self);
@@ -151,10 +198,10 @@ extern "C" {
     void FUN_0027a2a8(void* ped);
     void FUN_001b47a0(void* frame, u32 cb, s32 data);
     void FUN_00178038(void* obj);
-    s32 FUN_00377520(void* pos);
+    s32 CCamera_IsLookingForwardFirstPerson(CCamera* camera) __asm__("FUN_00377520");
     s32 FUN_003c42c0(void* ent);
-    f32 FUN_0036f130(f32* pos);
-    void FUN_00177ac8(void* obj, f32* a, f32* b, f32* c);
+    f32 CVisibilityPlugins_GetDistanceSquaredFromCamera(const CVectorPad* pos) __asm__("FUN_0036f130");
+    void FUN_00177ac8(void* wake, const CVectorPad* pos, const CVectorPad* dir, const CVectorPad* side);
     void* FUN_00225be8(void);
     u8 FUN_003952b8(void* mi, void* a, void* b);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, void* out);
@@ -201,6 +248,8 @@ extern f32 D_00711720;
 extern f32 D_00711724;
 extern f32 D_00711728;
 extern f32 D_0048a1a8;
+extern f32 D_0048A1D0;
+extern f32 D_0048A1D4;
 extern s32 D_0048a238;
 extern s32 D_00488194;
 extern u8 D_00711ec0[];
@@ -3199,38 +3248,43 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", func_003F17BC);
 extern "C" {
 
 #ifdef NON_MATCHING
-void FUN_003f1b80(void* self, f32* out, f32* a, f32* b) {
-    f32* pf = (f32*)self;
-    if (*(s32*)((u8*)self + 0x354) == 8) {
-        out[0] = b[0] + a[0];
-        out[1] = b[1] + a[1];
-        out[2] = b[2] + a[2];
-        f32 ang = (-pf[4] != 0.0f || pf[5] != 0.0f) ? FUN_0044a648(-pf[4], pf[5]) : 0.0f;
-        f32 c = FUN_0044a0e0(ang);
-        f32 s = FUN_0044a2d0(ang);
-        f32 x = out[0], y = out[1], z = out[2];
-        out[0] = c * x - s * y + pf[12];
-        out[1] = s * x + c * y + pf[13];
-        out[2] = z + pf[14];
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::GetBikeDoorPosition(CVectorPad& out, const CVectorPad& doorOffset, const CVectorPad& doorPos) {
+    if (m_vehType == 8) {
+        out.x = doorPos.x + doorOffset.x;
+        out.y = doorPos.y + doorOffset.y;
+        out.z = doorPos.z + doorOffset.z;
+
+        f32 ang = ((-m_matrix.up.x != 0.0f) || (m_matrix.up.y != 0.0f))
+            ? FUN_0044a648(-m_matrix.up.x, m_matrix.up.y) : 0.0f;
+
+        CVehicleMatrixAttached mat;
+        mat.SetRotateZ(ang);
+        mat.Translate(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z);
+        out = mat * out;
     } else {
-        f32 f12 = pf[4], f8 = pf[5], f11 = pf[6];
-        f32 f14 = f8, f13 = -f12, f15 = 0.0f;
-        s16 m = *(s16*)((u8*)self + 0x56);
-        f32* bnd = *(f32**)((u8*)D_00486518[m] + 0x14);
-        f32 f9 = (bnd[8] < bnd[10]) ? (bnd[10] - bnd[8]) : 0.0f;
-        f32 dy = b[1] - a[1];
-        f32 rx = dy * f12, ry = dy * f8, rz = dy * f11;
-        f32 dx = b[0] + a[0] + (pf[8] * f14 + pf[9] * f13 + pf[10] * f15) * f9;
-        rx += dx * f14; ry += dx * f13; rz += dx * f15;
-        f32 dz = b[2] - a[2];
-        rx += dz * (f13 * f11 - f15 * f8);
-        ry += dz * (-f14 * f11 + f15 * f12);
-        rz += dz * (f14 * f8 - f13 * f12);
-        out[0] = rx + pf[12];
-        out[1] = ry + pf[13];
-        out[2] = rz + pf[14];
+        const CVectorPad& fwd = m_matrix.up;
+        CBaseModelInfo* mi = CModelInfo::ms_modelInfoPtrs[m_nModelIndex];
+        CColModel* col = mi->GetColModel();
+        f32 f9 = (col->m_boundBox.m_vecMax.x < col->m_boundBox.m_vecMax.z)
+            ? (col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMax.x) : 0.0f;
+
+        f32 dy = doorPos.y - doorOffset.y;
+        f32 dz = doorPos.z - doorOffset.z;
+        f32 dx = doorPos.x + doorOffset.x +
+                 (m_matrix.at.x * fwd.y + m_matrix.at.y * (-fwd.x)) * f9;
+
+        f32 rx = dy * fwd.x + dx * fwd.y + dz * (-fwd.x * fwd.z);
+        f32 ry = dy * fwd.y + dx * (-fwd.x) + dz * (-fwd.y * fwd.z);
+        f32 rz = dy * fwd.z + dz * (fwd.y * fwd.y + fwd.x * fwd.x);
+
+        out.x = rx + m_matrix.pos.x;
+        out.y = ry + m_matrix.pos.y;
+        out.z = rz + m_matrix.pos.z;
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f1b80);
@@ -3238,20 +3292,43 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003f1fa8(f32 p1, f32 p2, f32* mat, f32* dir, s32 flip) {
-    if (mat == 0) return;
-    f32 px = mat[16], py = mat[17], pz = mat[18];
-    f32 a1 = (((p1 + p2) * 0.5f - dir[2] == 0.0f) && (py - dir[1] == 0.0f)) ? 0.0f : FUN_0044a648((p1 + p2) * 0.5f - dir[2], py - dir[1]);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::SetRotorMatrix(f32 p1, f32 p2, RwFrame* frame, const CVectorPad* dir, s32 flip) {
+    if (frame == NULL) return;
+
+    CVehicleMatrixAttached mat;
+    mat.Attach(&frame->modelling);
+    CVectorPad savedPos = mat.GetPosition();
+
+    f32 a1 = (((p1 + p2) * 0.5f - dir->z == 0.0f) && (savedPos.y - dir->y == 0.0f))
+        ? 0.0f : FUN_0044a648((p1 + p2) * 0.5f - dir->z, savedPos.y - dir->y);
     a1 = -a1;
-    f32 a2 = (p1 - p2 != 0.0f || dir[0] != 0.0f) ? FUN_0044a648(p1 - p2, dir[0]) : 0.0f;
-    if (flip != 0) a1 += 3.1415927f;
-    f32 c1 = FUN_0044a0e0(a1), s1 = FUN_0044a2d0(a1);
-    f32 c2 = FUN_0044a0e0(a2), s2 = FUN_0044a2d0(a2);
-    mat[4] = c2; mat[5] = 0.0f; mat[6] = -s2;
-    mat[8] = s2 * s1; mat[9] = c1; mat[10] = c2 * s1;
-    mat[12] = s2 * c1; mat[13] = -s1; mat[14] = c2 * c1;
-    mat[16] = px; mat[17] = py; mat[18] = pz;
+    f32 a2 = ((p1 - p2 != 0.0f) || (dir->x != 0.0f)) ? FUN_0044a648(p1 - p2, dir->x) : 0.0f;
+    if (flip != 0) {
+        a1 += 3.1415927f;
+    }
+
+    f32 c1 = FUN_0044a0e0(a1);
+    f32 s1 = FUN_0044a2d0(a1);
+    f32 c2 = FUN_0044a0e0(a2);
+    f32 s2 = FUN_0044a2d0(a2);
+
+    mat.right.x = c2;
+    mat.right.y = 0.0f;
+    mat.right.z = -s2;
+    mat.up.x = s2 * s1;
+    mat.up.y = c1;
+    mat.up.z = c2 * s1;
+    mat.at.x = s2 * c1;
+    mat.at.y = -s1;
+    mat.at.z = c2 * c1;
+    mat.pos.x = savedPos.x;
+    mat.pos.y = savedPos.y;
+    mat.pos.z = savedPos.z;
+    mat.UpdateRW();
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f1fa8);
@@ -3266,10 +3343,13 @@ extern "C" void func_003F2338(void) {
 extern "C" {
 
 #ifdef NON_MATCHING
-void FUN_003f2340(void* self, void* frame) {
-    *(u64*)((u8*)self + 0x260) |= 0x0200000000000000ULL;
-    FUN_001b47a0(frame, 0x133780, 0);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CAutomobile::SetComponentVisibility(RwFrame* frame, u32 flags) {
+    m_bIsDamaged = true;
+    FUN_001b47a0(frame, 0x133780, (s32)flags);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2340);
@@ -3277,47 +3357,67 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003f2380(f32 ang, f32* mat, s32 axis, s32 reset) {
-    if (mat == 0) return;
-    f32 px = mat[16], py = mat[17], pz = mat[18];
-    f32 c = FUN_0044a0e0(ang), s = FUN_0044a2d0(ang);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 reset) {
+    if (frame == NULL) return;
+
+    CVehicleMatrixAttached mat;
+    mat.Attach(&frame->modelling);
+    CVectorPad savedPos = mat.GetPosition();
+
     if (reset == 0) {
         if (axis == 2) {
-            for (s32 i = 0; i < 3; i++) {
-                f32 x = mat[4 + i * 4], y = mat[5 + i * 4];
-                mat[4 + i * 4] = c * x - s * y;
-                mat[5 + i * 4] = s * x + c * y;
-            }
+            f32 c = FUN_0044a0e0(angle);
+            f32 s = FUN_0044a2d0(angle);
+            f32 x = mat.right.x, y = mat.right.y;
+            mat.right.x = c * x - s * y;
+            mat.right.y = s * x + c * y;
+            x = mat.up.x; y = mat.up.y;
+            mat.up.x = c * x - s * y;
+            mat.up.y = s * x + c * y;
+            x = mat.at.x; y = mat.at.y;
+            mat.at.x = c * x - s * y;
+            mat.at.y = s * x + c * y;
         } else if (axis == 1) {
-            for (s32 i = 0; i < 3; i++) {
-                f32 x = mat[4 + i * 4], z = mat[6 + i * 4];
-                mat[4 + i * 4] = c * x + s * z;
-                mat[6 + i * 4] = -s * x + c * z;
-            }
+            f32 c = FUN_0044a0e0(angle);
+            f32 s = FUN_0044a2d0(angle);
+            f32 x = mat.right.x, z = mat.right.z;
+            mat.right.x = c * x + s * z;
+            mat.right.z = -s * x + c * z;
+            x = mat.up.x; z = mat.up.z;
+            mat.up.x = c * x + s * z;
+            mat.up.z = -s * x + c * z;
+            x = mat.at.x; z = mat.at.z;
+            mat.at.x = c * x + s * z;
+            mat.at.z = -s * x + c * z;
         } else if (axis == 0) {
-            for (s32 i = 0; i < 3; i++) {
-                f32 y = mat[5 + i * 4], z = mat[6 + i * 4];
-                mat[5 + i * 4] = c * y - s * z;
-                mat[6 + i * 4] = s * y + c * z;
-            }
+            f32 c = FUN_0044a0e0(angle);
+            f32 s = FUN_0044a2d0(angle);
+            f32 y = mat.right.y, z = mat.right.z;
+            mat.right.y = c * y - s * z;
+            mat.right.z = s * y + c * z;
+            y = mat.up.y; z = mat.up.z;
+            mat.up.y = c * y - s * z;
+            mat.up.z = s * y + c * z;
+            y = mat.at.y; z = mat.at.z;
+            mat.at.y = c * y - s * z;
+            mat.at.z = s * y + c * z;
         }
     } else {
         if (axis == 2) {
-            mat[4] = c; mat[5] = s; mat[6] = 0.0f;
-            mat[8] = -s; mat[9] = c; mat[10] = 0.0f;
-            mat[12] = 0.0f; mat[13] = 0.0f; mat[14] = 1.0f;
+            mat.SetRotateZ(angle);
         } else if (axis == 1) {
-            mat[4] = c; mat[5] = 0.0f; mat[6] = -s;
-            mat[8] = 0.0f; mat[9] = 1.0f; mat[10] = 0.0f;
-            mat[12] = s; mat[13] = 0.0f; mat[14] = c;
+            mat.SetRotateY(angle);
         } else if (axis == 0) {
-            mat[4] = 1.0f; mat[5] = 0.0f; mat[6] = 0.0f;
-            mat[8] = 0.0f; mat[9] = c; mat[10] = s;
-            mat[12] = 0.0f; mat[13] = -s; mat[14] = c;
+            mat.SetRotateX(angle);
         }
     }
-    mat[16] = px; mat[17] = py; mat[18] = pz;
+
+    mat.pos = savedPos;
+    mat.UpdateRW();
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f2380);
@@ -3343,33 +3443,147 @@ void FUN_003f2990(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_003f29d8(f32 p1, void* self, void* p3, void* p4) {
-    f32* pf = (f32*)self;
-    u8* pu = (u8*)self;
-    f32 spd = sqrtf(pf[0x50] * pf[0x50] + pf[0x51] * pf[0x51]);
-    if ((*(u64*)(pu + 0xe8) & 0x0000010000000000ULL) == 0 || spd <= 0.05f || pf[10] <= 0.0f) return;
-    if (FUN_00377520(D_006f44d0) != 0 || FUN_003c42c0(self) == 0) return;
-    if (pu[0x215] == 1 && (D_004cd124 & 2) != 0) return;
-    u8* fh = *(u8**)(pu + 0x168);
-    f32 w = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(pu + 0x56)] + 0x14) + 0x24) * *(f32*)(fh + 0xa0);
-    f32 sz = spd * *(f32*)(fh + 0x90);
-    if (sz > 0.75f) sz = 0.75f;
-    f32 wz = 0.0f;
-    f32 pL[4] = { pf[12] + *(f32*)(fh + 0xa4) * pf[0] + w * pf[4], pf[13] + *(f32*)(fh + 0xa4) * pf[1] + w * pf[5], pf[14] + *(f32*)(fh + 0xa4) * pf[2] + w * pf[6] + *(f32*)(fh + 0xa8), 0.0f };
-    f32 pR[4] = { pf[12] - *(f32*)(fh + 0xa4) * pf[0] + w * pf[4], pf[13] - *(f32*)(fh + 0xa4) * pf[1] + w * pf[5], pf[14] - *(f32*)(fh + 0xa4) * pf[2] + w * pf[6] + *(f32*)(fh + 0xa8), 0.0f };
-    FUN_0026ee50(pL[0], pL[1], pL[2], &wz, 1);
-    if (pL[2] - wz < 3.0f && FUN_0036f130(pL) < D_006f4ca0 * D_006f4ca0 * 4900.0f) {
-        pL[2] = wz;
-        f32 v[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        FUN_001e9078(sz + 0.1f, 0x2c, pL, v, 0, p4, 0, 0, 1);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::AddWaterSplashes(f32 deltaVolume, const RwRGBA* jetColor, const RwRGBA* splashColor) {
+    f32 speed = CVectorSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                            m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
+    if (!m_bIsInWater || speed <= 0.05f || m_matrix.at.z <= 0.0f) {
+        return;
     }
-    FUN_0026ee50(pR[0], pR[1], pR[2], &wz, 1);
-    if (pR[2] - wz < 3.0f && FUN_0036f130(pR) < D_006f4ca0 * D_006f4ca0 * 4900.0f) {
-        pR[2] = wz;
-        f32 v[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        FUN_001e9078(sz + 0.1f, 0x2c, pR, v, 0, p4, 0, 0, 1);
+    if (CCamera_IsLookingForwardFirstPerson(&TheCamera) != 0 || !IsVisible()) {
+        return;
+    }
+    if (AutoPilot.m_nCarMission == MISSION_CRUISE && (CTimer::m_FrameCounter & 2) != 0) {
+        return;
+    }
+
+    tBoatHandlingData* handling = static_cast<tBoatHandlingData*>(m_pHandling168);
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+
+    f32 splashSize = speed * handling->m_fSplashSizeMult;
+    f32 front = colModel->m_boundBox.m_vecMax.y * handling->m_fSplashFrontMult;
+    const CVectorPad& right = m_matrix.right;
+    const CVectorPad& forward = m_matrix.up;
+    const CVectorPad& pos = m_matrix.pos;
+
+    f32 sideOffsetX = handling->m_fSplashSideOffset * right.x;
+    f32 sideOffsetY = handling->m_fSplashSideOffset * right.y;
+    f32 sideOffsetZ = handling->m_fSplashSideOffset * right.z;
+    f32 frontX = front * forward.x;
+    f32 frontY = front * forward.y;
+    f32 frontZ = front * forward.z;
+
+    CVectorPad splashPosLeft;
+    splashPosLeft.x = pos.x + sideOffsetX + frontX;
+    splashPosLeft.y = pos.y + sideOffsetY + frontY;
+    splashPosLeft.z = pos.z + sideOffsetZ + frontZ + handling->m_fSplashVerticalOffset;
+
+    CVectorPad splashPosRight;
+    splashPosRight.x = pos.x - sideOffsetX + frontX;
+    splashPosRight.y = pos.y - sideOffsetY + frontY;
+    splashPosRight.z = pos.z - sideOffsetZ + frontZ + handling->m_fSplashVerticalOffset;
+
+    f32 sideDirX = speed * handling->m_fSplashRightSpeedMult * right.x;
+    f32 sideDirY = speed * handling->m_fSplashRightSpeedMult * right.y;
+    f32 sideDirZ = speed * handling->m_fSplashRightSpeedMult * right.z;
+
+    f32 dirBaseX = handling->m_fSplashMoveSpeedMult * m_vecFrictionMoveSpeed.x;
+    f32 dirBaseY = handling->m_fSplashMoveSpeedMult * m_vecFrictionMoveSpeed.y;
+    f32 dirBaseZ = handling->m_fSplashMoveSpeedMult * m_vecFrictionMoveSpeed.z +
+                   handling->m_fSplashUpSpeedMult * speed;
+
+    CVectorPad dirLeft;
+    dirLeft.x = dirBaseX + sideDirX;
+    dirLeft.y = dirBaseY + sideDirY;
+    dirLeft.z = dirBaseZ + sideDirZ;
+
+    CVectorPad dirRight;
+    dirRight.x = dirBaseX - sideDirX;
+    dirRight.y = dirBaseY - sideDirY;
+    dirRight.z = dirBaseZ - sideDirZ;
+
+    f32 tilt = m_vecMoveSpeed.z * 70.0f;
+    if (tilt > 0.0f) {
+        dirLeft.x += tilt * dirLeft.x;
+        dirLeft.y += tilt * dirLeft.y;
+        dirLeft.z += tilt * dirLeft.z;
+    }
+    if (tilt < 0.0f) {
+        f32 absTilt = -tilt;
+        dirRight.x += absTilt * dirRight.x;
+        dirRight.y += absTilt * dirRight.y;
+        dirRight.z += absTilt * dirRight.z;
+    }
+
+    if (splashSize > 0.75f) {
+        splashSize = 0.75f;
+    }
+
+    if (AutoPilot.m_nCarMission == MISSION_CRUISE) {
+        dirLeft.x *= 1.5f;
+        dirLeft.y *= 1.5f;
+        dirLeft.z *= 1.5f;
+        dirRight.x *= 1.5f;
+        dirRight.y *= 1.5f;
+        dirRight.z *= 1.5f;
+    }
+
+    f32 waterZ = 0.0f;
+    dirLeft.z += deltaVolume * 0.0003f;
+    FUN_0026ee50(splashPosLeft.x, splashPosLeft.y, splashPosLeft.z, &waterZ, 1);
+    if (splashPosLeft.z - waterZ < 3.0f &&
+        CVisibilityPlugins_GetDistanceSquaredFromCamera(&splashPosLeft) <
+            TheCamera.GenerationDistMultiplier * TheCamera.GenerationDistMultiplier * 4900.0f) {
+        splashPosLeft.z = waterZ;
+        CVectorPad scaledDirLeft;
+        scaledDirLeft.x = dirLeft.x * 0.75f;
+        scaledDirLeft.y = dirLeft.y * 0.75f;
+        scaledDirLeft.z = dirLeft.z * 0.75f;
+        s32 lifeSpan = (s32)(D_0048A1D4 + dirLeft.z * D_0048A1D0);
+        s32 carRotSpeed = (s32)(RandFloat01() * 10.0f);
+        s32 carRotAngle = (s32)(RandFloat01() * 90.0f);
+        CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashPosLeft, scaledDirLeft, NULL,
+                               splashSize + 0.1f, *splashColor,
+                               carRotSpeed, carRotAngle, 1, lifeSpan);
+        s32 boatRotSpeed = (s32)(RandFloat01() * 0.4f);
+        s32 boatRotAngle = (s32)(RandFloat01() * 45.0f);
+        CParticle::AddParticle(PARTICLE_BOAT_SPLASH, splashPosLeft, dirLeft, NULL,
+                               splashSize, *jetColor,
+                               boatRotSpeed, boatRotAngle, 0, lifeSpan);
+
+        CVectorPad sideDir(sideDirX, sideDirY, sideDirZ);
+        FUN_00177ac8(m_pUnk174, &splashPosLeft, &dirLeft, &sideDir);
+    }
+
+    waterZ = 0.0f;
+    dirRight.z += deltaVolume * 0.0003f;
+    FUN_0026ee50(splashPosRight.x, splashPosRight.y, splashPosRight.z, &waterZ, 1);
+    if (splashPosRight.z - waterZ < 3.0f &&
+        CVisibilityPlugins_GetDistanceSquaredFromCamera(&splashPosRight) <
+            TheCamera.GenerationDistMultiplier * TheCamera.GenerationDistMultiplier * 4900.0f) {
+        splashPosRight.z = waterZ;
+        CVectorPad scaledDirRight;
+        scaledDirRight.x = dirRight.x * 0.75f;
+        scaledDirRight.y = dirRight.y * 0.75f;
+        scaledDirRight.z = dirRight.z * 0.75f;
+        s32 lifeSpan = (s32)(D_0048A1D4 + dirRight.z * D_0048A1D0);
+        s32 carRotSpeed = (s32)(RandFloat01() * 10.0f);
+        s32 carRotAngle = (s32)(RandFloat01() * 90.0f);
+        CParticle::AddParticle(PARTICLE_CAR_SPLASH, splashPosRight, scaledDirRight, NULL,
+                               splashSize + 0.1f, *splashColor,
+                               carRotSpeed, carRotAngle, 1, lifeSpan);
+        s32 boatRotSpeed = (s32)(RandFloat01() * 0.4f);
+        s32 boatRotAngle = (s32)(RandFloat01() * 45.0f);
+        CParticle::AddParticle(PARTICLE_BOAT_SPLASH, splashPosRight, dirRight, NULL,
+                               splashSize, *jetColor,
+                               boatRotSpeed, boatRotAngle, 0, lifeSpan);
+
+        CVectorPad negSideDir(-sideDirX, -sideDirY, -sideDirZ);
+        FUN_00177ac8(m_pUnk170, &splashPosRight, &dirRight, &negSideDir);
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f29d8);
@@ -3396,15 +3610,16 @@ u32 FUN_003f3370(void) {
 }
 
 #ifdef NON_MATCHING
-u8 FUN_003f3398(void* self) {
-    u8* pu = (u8*)self;
-    s16 m = *(s16*)(pu + 0x56);
-    void* mi = ((s32)m < D_004CD10C) ? D_00486518[m] : 0;
-    u8 c = FUN_003952b8(mi, pu + 0x224, pu + 0x228);
-    pu[0x381] = 0xff;
-    pu[0x380] = c;
-    return c;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+u8 CVehicle::ChooseVehicleColour(void) {
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(m_nModelIndex);
+    u8 colour = FUN_003952b8(mi, m_aColIndices1, m_aColIndices2);
+    m_currentColour2 = (s8)0xFF;
+    m_currentColour1 = (s8)colour;
+    return colour;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f3398);
