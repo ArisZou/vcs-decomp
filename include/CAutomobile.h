@@ -497,6 +497,16 @@ public:
                       const CVectorPad& wheelContactSpeed, const CVectorPad& wheelContactPoint,
                       s32 wheelsOnGround, s8 wheelId, f32* wheelSpeed,
                       s32* wheelState, s16 wheelStatus) __asm__("FUN_003e6c18");
+    void ProcessBikeWheel(f32 thrust, f32 brake, f32 adhesion, f32 destabTraction,
+                          const CVectorPad& wheelFwd, const CVectorPad& wheelRight,
+                          const CVectorPad& wheelContactSpeed, const CVectorPad& wheelContactPoint,
+                          s32 wheelsOnGround, s8 wheelId, f32* wheelSpeed,
+                          s32* wheelState, s32 special, s16 wheelStatus) __asm__("FUN_003e7618");
+    s32 FindTyreNearestPoint(f32 x, f32 y) __asm__("FUN_003e7ef8");
+    bool CanBeDamagedBy(CEntity* damager, s32 weaponType, u8* out) __asm__("FUN_003e7fc0");
+    void InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, const CVectorPad* pos) __asm__("FUN_003e80a0");
+    void ProcessDelayedExplosion(void) __asm__("FUN_003e86d0");
+    bool AddPassenger(CPed* passenger) __asm__("FUN_003e87c0");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");

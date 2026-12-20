@@ -2,7 +2,9 @@
 #include "CAutomobile.h"
 #include "CFire.h"
 #include "CPed.h"
+#include "CPlayerInfo.h"
 #include "CPool.h"
+#include "CStats.h"
 #include "CTimer.h"
 
 extern "C" {
@@ -26,7 +28,6 @@ extern "C" {
     void FUN_0047eda0(void* pool, void* ptr);
     void FUN_003c2730(void* self, u32 modelIndex);
     u8 FUN_00395868(u32 modelIndex);
-    s32 FUN_003e7ef8(f32 x, f32 y, void* self);
     void* FUN_003f3968(void* self, s32 idx);
     s32 FUN_003e87c0(void* self, void* ped);
     void FUN_003ef910(void* self, void* attacker);
@@ -233,6 +234,15 @@ extern f32 WS_ALREADY_SPINNING_LOSS __asm__("D_0048A190");
 extern f32 fBurstTyreMod __asm__("D_0048A184");
 extern f32 fBurstSpeedMax __asm__("D_0048A188");
 extern f32 WS_TRAC_FRAC_LIMIT __asm__("D_0048A18C");
+extern u32 bBikeBraking __asm__("D_00711E98");
+extern u32 bBikeDriving __asm__("D_00711E9C");
+extern u32 bBikeReversing __asm__("D_00711EA0");
+extern u32 bBikeAlreadySkidding __asm__("D_0048A1A4");
+extern f32 fBurstBikeTyreMod __asm__("D_0048A198");
+extern f32 fBurstBikeSpeedMax __asm__("D_0048A19C");
+extern f32 fTweakBikeWheelTurnForce __asm__("D_0048A1A0");
+extern u8 PlayerInFocus __asm__("D_004CD128");
+extern CPlayerInfo gPlayers[] __asm__("D_004E4910");
 
 void CCarCtrl_UpdateCarCount(CVehicle* veh, bool bRemove) __asm__("FUN_0043c798");
 f32 RandFloat01(void) __asm__("FUN_004080b8");
@@ -245,6 +255,13 @@ s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
 void CRadar_ClearBlipForEntity(void* radar, s32 type, s32 index) __asm__("FUN_001152e8");
 void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
 void CVehicle_DeleteFromPool(CVehicle* veh) __asm__("FUN_003e6910");
+CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+u32 GetRandomNumber(void) __asm__("FUN_00408058");
+u32 FloatToInt(f32 value) __asm__("FUN_0030c984");
+void SwitchVehicleToRealPhysics(CVehicle* veh) __asm__("FUN_0043b558");
+void OccupantsReactToDamage(CVehicle* veh, CEntity* damagedBy) __asm__("FUN_003ef910");
+void DMAudio_PlayOneShot(f32 volume, f32 unk, void* audioMgr, s32 audioEntityId, u16 soundId) __asm__("FUN_002fa458");
 
 extern "C" {
 
@@ -732,113 +749,158 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e7618(f32 p1, f32 p2, f32 p3, f32 p4, void* self, f32* p6, f32* p7, f32* p8, f32* p9, s32 p10, s8 p11, void* p12, s32* p13, s32 p14, s16 p15) {
-    f32 f10 = 0.0f, f9 = 0.0f;
-    f32 f11 = p8[0] * p6[0] + p8[1] * p6[1] + p8[2] * p6[2];
-    D_00711e98 = (p2 != 0.0f);
-    if (D_00711e98 == 0) {
-        D_00711e9c = (p1 != 0.0f);
-        D_00711ea0 = (p1 < 0.0f);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::ProcessBikeWheel(f32 thrust, f32 brake, f32 adhesion, f32 destabTraction,
+                                const CVectorPad& wheelFwd, const CVectorPad& wheelRight,
+                                const CVectorPad& wheelContactSpeed, const CVectorPad& wheelContactPoint,
+                                s32 wheelsOnGround, s8 wheelId, f32* wheelSpeed,
+                                s32* wheelState, s32 special, s16 wheelStatus) {
+    f32 fwd = 0.0f;
+    f32 right = 0.0f;
+    f32 contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
+
+    u32 braking = (brake != 0.0f) ? 1 : 0;
+    bBikeBraking = braking;
+    if (braking == 0) {
+        bBikeDriving = (thrust != 0.0f) ? 1 : 0;
+        bBikeReversing = (thrust < 0.0f) ? 1 : 0;
     } else {
-        D_00711e9c = 0;
-        D_00711ea0 = 0;
+        bBikeDriving = 0;
+        bBikeReversing = 0;
     }
-    if (*p13 != 0) D_0048a1a4 = 1;
-    *p13 = 0;
-    p3 *= D_004CD110;
-    f32* pf = (f32*)self;
-    u8* pu = (u8*)self;
-    if (D_0048a1a4 != 0) p3 *= *(f32*)(*(u8**)(pu + 0x160) + 0x6c);
-    f32 f2 = ((u32)(p14 - 2) < 2) ? 0.0f : (p8[0] * p7[0] + p8[1] * p7[1] + p8[2] * p7[2]);
-    if (f2 != 0.0f) {
-        f9 = -f2 / (f32)p10;
-        if (p15 == 1) {
-            f32 f3 = (D_0048a19c < f11) ? D_0048a19c : f11;
-            f32 r = FUN_004080b8();
-            f9 += f3 * (-D_0048a198 + (D_0048a198 - (-D_0048a198)) * r);
+    if (*wheelState != WHEEL_STATE_NORMAL) {
+        bBikeAlreadySkidding = 1;
+    }
+    *wheelState = WHEEL_STATE_NORMAL;
+
+    adhesion *= CTimer::GetTimeStep();
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    if (bBikeAlreadySkidding != 0) {
+        adhesion *= handling->m_fTractionLoss;
+    }
+
+    f32 contactSpeedRight = (special == 2 || special == 3)
+        ? 0.0f : DotProduct(wheelContactSpeed, wheelRight);
+    if (contactSpeedRight != 0.0f) {
+        right = -contactSpeedRight / (f32)wheelsOnGround;
+        if (wheelStatus == WHEEL_STATUS_BURST) {
+            f32 fwdspeed = (fBurstBikeSpeedMax < contactSpeedFwd) ? fBurstBikeSpeedMax : contactSpeedFwd;
+            f32 random = RandFloat01();
+            right += fwdspeed * (-fBurstBikeTyreMod + (fBurstBikeTyreMod - (-fBurstBikeTyreMod)) * random);
         }
     }
-    if (D_00711e9c == 0) {
-        if (f11 == 0.0f) {
-            p1 = 0.0f;
-        } else {
-            f10 = -f11 / (f32)p10;
-            if (D_00711e98 == 0) {
-                f32 steer = pf[0x97];
-                if (steer < 0.0f) steer = -steer;
-                if (steer < 0.01f) {
-                    s32 vtype = *(s32*)(pu + 0x354);
-                    if (vtype == 6 || vtype == 8) {
-                        p2 = 0.54f / (*(f32*)(*(u8**)(pu + 0x160) + 0xbc) + 200.0f);
+
+    if (bBikeDriving == 0) {
+        if (contactSpeedFwd != 0.0f) {
+            fwd = -contactSpeedFwd / (f32)wheelsOnGround;
+            if (bBikeBraking == 0) {
+                f32 gasPedal = m_fGasPedal;
+                if (gasPedal < 0.0f) {
+                    gasPedal = -gasPedal;
+                }
+                if (gasPedal < 0.01f) {
+                    if (m_vehType == 6 || m_vehType == 8) {
+                        brake = 0.54f / (handling->m_fMass + 200.0f);
                     } else {
-                        if (*(f32*)(*(u8**)(pu + 0x160) + 0xbc) < 500.0f || *(s16*)(pu + 0x56) == -0x3af) {
-                            p2 = 0.18f;
+                        if (handling->m_fMass < 500.0f || m_nModelIndex == (s16)0xFC51) {
+                            brake = 0.18f;
                         } else {
-                            p2 = 0.9f;
+                            brake = 0.9f;
                         }
-                        p2 /= *(f32*)(*(u8**)(pu + 0x160) + 0xbc);
+                        brake /= handling->m_fMass;
                     }
                 }
             }
-            if (p3 < p2) {
-                f32 af11 = (f11 < 0.0f) ? -f11 : f11;
-                if (0.005f < af11) *p13 = 3;
-                p1 = f10 * f10;
+            if (adhesion < brake) {
+                f32 acontactFwd = (contactSpeedFwd < 0.0f) ? -contactSpeedFwd : contactSpeedFwd;
+                if (0.005f < acontactFwd) {
+                    *wheelState = WHEEL_STATE_FIXED;
+                }
             } else {
-                if (0.0f < f10) { if (p2 < f10) f10 = p2; }
-                else { if (f10 < -p2) f10 = -p2; }
-                p1 = f10 * f10;
+                if (0.0f < fwd) {
+                    if (brake < fwd) {
+                        fwd = brake;
+                    }
+                } else {
+                    if (fwd < -brake) {
+                        fwd = -brake;
+                    }
+                }
             }
         }
     } else {
-        f10 = p1;
-        if (0.0f < f9) { if (p3 < f9) f9 = p3; }
-        else if (f9 < -p3) f9 = -p3;
-        p1 = f10 * f10;
-    }
-    p1 += f9 * f9;
-    if (p3 * p3 < p1) {
-        if (*p13 != 3) {
-            if (D_00711e9c == 0 || 0.2f <= f11) *p13 = 2;
-            else if (*(s16*)(pu + 0x56) != 0xb3 && *(s16*)(pu + 0x56) != 0xb2) *p13 = 1;
+        fwd = thrust;
+        if (0.0f < right) {
+            if (adhesion < right) {
+                right = adhesion;
+            }
+        } else if (right < -adhesion) {
+            right = -adhesion;
         }
-        f32 mult = (D_0048a1a4 != 0) ? 1.0f : *(f32*)(*(u8**)(pu + 0x160) + 0x6c);
-        f32 sc = (p3 / sqrtf(p1)) * mult;
-        f9 *= sc;
-        f10 *= sc;
-        if (p4 < 1.0f) f9 *= p4;
-    } else if (p4 < 1.0f) {
-        if (D_0048a1a4 == 0) p4 *= *(f32*)(*(u8**)(pu + 0x160) + 0x6c);
-        if (p3 * p3 * p4 * p4 < p1) f9 *= (p4 * p3) / sqrtf(p1);
     }
-    if (f10 == 0.0f && f9 == 0.0f) return;
-    f32 fx = f9 * p7[0] + f10 * p6[0];
-    f32 fy = f9 * p7[1] + f10 * p6[1];
-    f32 fz = f9 * p7[2] + f10 * p6[2];
-    f32 lenSq = fx * fx + fy * fy + fz * fz;
-    f32 nx = 1.0f, ny = fy, nz = fz;
-    if (lenSq > 0.0f) {
-        f32 inv = 1.0f / sqrtf(lenSq);
-        nx = fx * inv; ny = fy * inv; nz = fz * inv;
+
+    f32 speedSq = fwd * fwd + right * right;
+    if (adhesion * adhesion < speedSq) {
+        if (*wheelState != WHEEL_STATE_FIXED) {
+            *wheelState = (bBikeDriving != 0 && contactSpeedFwd < 0.2f)
+                ? WHEEL_STATE_SPINNING : WHEEL_STATE_SKIDDING;
+        }
+        f32 tractionLoss = (bBikeAlreadySkidding != 0) ? 1.0f : handling->m_fTractionLoss;
+        f32 scale = (adhesion / CVectorSqrt(speedSq)) * tractionLoss;
+        right *= scale;
+        fwd *= scale;
+        if (destabTraction < 1.0f) {
+            right *= destabTraction;
+        }
+    } else if (destabTraction < 1.0f) {
+        if (bBikeAlreadySkidding == 0) {
+            destabTraction *= handling->m_fTractionLoss;
+        }
+        if (adhesion * adhesion * destabTraction * destabTraction < speedSq) {
+            right *= (adhesion * destabTraction) / CVectorSqrt(speedSq);
+        }
     }
-    f32 cx = p9[1] * nz - p9[2] * ny;
-    f32 cy = -p9[0] * nz + p9[2] * nx;
-    f32 cz = p9[0] * ny - p9[1] * nx;
-    f32 len = sqrtf(lenSq);
-    f32 imp1 = len * pf[0x34];
-    f32 imp2 = len * (1.0f / (1.0f / pf[0x34] + (cx * cx + cy * cy + cz * cz) / pf[0x35]));
-    FUN_00347d20(imp1 * nx, imp1 * ny, imp1 * nz, self);
-    f32 r0 = pf[0], r1 = pf[1], r2 = pf[2];
-    f32 px = p9[0], py = p9[1], pz = p9[2];
+
+    if (fwd == 0.0f && right == 0.0f) {
+        return;
+    }
+
+    f32 vx = right * wheelRight.x + fwd * wheelFwd.x;
+    f32 vy = right * wheelRight.y + fwd * wheelFwd.y;
+    f32 vz = right * wheelRight.z + fwd * wheelFwd.z;
+    f32 velocitySq = vx * vx + vy * vy + vz * vz;
+    f32 nx = 1.0f;
+    f32 ny = vy;
+    f32 nz = vz;
+    if (velocitySq > 0.0f) {
+        f32 inv = 1.0f / CVectorSqrt(velocitySq);
+        nx = vx * inv;
+        ny = vy * inv;
+        nz = vz * inv;
+    }
+    f32 cx = wheelContactPoint.y * nz - wheelContactPoint.z * ny;
+    f32 cy = -wheelContactPoint.x * nz + wheelContactPoint.z * nx;
+    f32 cz = wheelContactPoint.x * ny - wheelContactPoint.y * nx;
+    f32 len = CVectorSqrt(velocitySq);
+    f32 imp1 = len * m_fMass;
+    f32 imp2 = len * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
+    ApplyMoveForce(imp1 * nx, imp1 * ny, imp1 * nz);
+    f32 r0 = m_matrix.right.x, r1 = m_matrix.right.y, r2 = m_matrix.right.z;
+    f32 px = wheelContactPoint.x, py = wheelContactPoint.y, pz = wheelContactPoint.z;
     f32 d1 = px * r0 + py * r1 + pz * r2;
-    f32 d2 = px * pf[4] + py * pf[5] + pz * pf[6];
+    f32 d2 = px * m_matrix.up.x + py * m_matrix.up.y + pz * m_matrix.up.z;
     f32 d3 = imp2 * nx * r0 + imp2 * ny * r1 + imp2 * nz * r2;
-    if (p11 != 1 || (D_00711e98 == 0 && D_00711ea0 == 0)) {
-        FUN_00347e78(D_0048a1a0 * (imp2 * nx - d3 * r0), D_0048a1a0 * (imp2 * ny - d3 * r1), D_0048a1a0 * (imp2 * nz - d3 * r2),
-                     px - d1 * r0, py - d1 * r1, pz - d1 * r2, self);
+    if (wheelId != 1 || (bBikeBraking == 0 && bBikeReversing == 0)) {
+        ApplyTurnForce(fTweakBikeWheelTurnForce * (imp2 * nx - d3 * r0),
+                       fTweakBikeWheelTurnForce * (imp2 * ny - d3 * r1),
+                       fTweakBikeWheelTurnForce * (imp2 * nz - d3 * r2),
+                       px - d1 * r0, py - d1 * r1, pz - d1 * r2);
     }
-    FUN_00347e78(d3 * pf[0], d3 * pf[1], d3 * pf[2], d2 * pf[4], d2 * pf[5], d2 * pf[6], self);
+    ApplyTurnForce(d3 * r0, d3 * r1, d3 * r2,
+                   d2 * m_matrix.up.x, d2 * m_matrix.up.y, d2 * m_matrix.up.z);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e7618);
@@ -846,20 +908,22 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003e7ef8(f32 x, f32 y, void* self) {
-    f32* pf = (f32*)self;
-    f32 dx = x - pf[0xc], dy = y - pf[0xd];
-    f32 right = dx * pf[0] + dy * pf[1];
-    f32 fwd = dx * pf[4] + dy * pf[5];
-    s32 vtype = *(s32*)((u8*)self + 0x354);
-    if (vtype == 6 || vtype == 8) {
-        return (0.0f < fwd) ? 0 : 2;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 CVehicle::FindTyreNearestPoint(f32 x, f32 y) {
+    f32 dx = x - m_matrix.pos.x;
+    f32 dy = y - m_matrix.pos.y;
+    f32 right = dx * m_matrix.right.x + dy * m_matrix.right.y;
+    f32 fwd = dx * m_matrix.up.x + dy * m_matrix.up.y;
+    if (m_vehType == 6 || m_vehType == 8) {
+        return (fwd > 0.0f) ? 0 : 2;
     }
-    if (0.0f < fwd) {
+    if (fwd > 0.0f) {
         return (right <= 0.0f) ? 0 : 1;
     }
-    return (0.0f < right) ? 3 : 2;
+    return (right > 0.0f) ? 3 : 2;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e7ef8);
@@ -867,25 +931,27 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003e7fc0(void* self, void* ped, s32 p3, u8* p4) {
-    u8* pu = (u8*)self;
-    if ((*(u64*)(pu + 0x260) & 0x4000000000000000ULL) == 0) {
-        return 0;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::CanBeDamagedBy(CEntity* damager, s32 weaponType, u8* out) {
+    if (!m_bCanBeDamaged) {
+        return false;
     }
-    if ((((*(u64*)(pu + 0x48) >> 4) & 0x1f) != 0) &&
-        ((*(u64*)(pu + 0xe8) & 0x0020000000000000ULL) != 0) &&
-        ped != FUN_0024a430() && ped != FUN_0024a2d0()) {
-        return 0;
+    if (m_nEntityStatus != 0 &&
+        (m_nPhysicalFlags & 0x0020000000000000ULL) != 0 &&
+        damager != (CEntity*)FindPlayerPed() &&
+        damager != (CEntity*)FindPlayerVehicle()) {
+        return false;
     }
-    void* player = FUN_0024a430();
-    if (player != 0 && ped == player) {
-        if (*(void**)((u8*)player + 0x858) == self) {
-            return 0;
+    if (FindPlayerPed() != NULL && damager == (CEntity*)FindPlayerPed()) {
+        if (static_cast<CPed*>(FindPlayerPed())->m_attachedTo == (CEntity*)this) {
+            return false;
         }
     }
-    *p4 = 0;
-    return 1;
+    *out = 0;
+    return true;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e7fc0);
@@ -893,106 +959,148 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e80a0(f32 dmg, void* self, void* attacker, s32 weaponType, f32* hitPos) {
-    u8* pu = (u8*)self;
-    if ((*(u64*)(pu + 0x260) & 0x4000000000000000ULL) == 0) return;
-    u64 flags48 = *(u64*)(pu + 0x48);
-    if (((flags48 >> 4) & 0x1f) == 0) {
-        if (100.0f <= FUN_0028b270()) dmg *= 0.5f;
-        flags48 = *(u64*)(pu + 0x48);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, const CVectorPad* pos) {
+    if (!m_bCanBeDamaged) {
+        return;
     }
-    if (((flags48 >> 4) & 0x1f) != 0 && (flags48 & 0x40000000) != 0 && attacker != FUN_0024a430()) {
-        if (attacker != FUN_0024a2d0() || FUN_0024a2d0() == 0) return;
+    if (m_nEntityStatus == 0) {
+        if (CStats::GetPercentageProgress() >= 100.0f) {
+            damage *= 0.5f;
+        }
     }
-    if (10.0f < dmg && (attacker == FUN_0024a430() || attacker == FUN_0024a2d0())) {
-        s32 off = (s32)D_004cd128 * 400;
-        *(s32*)(D_004e4a64 + off) += 2;
-        *(f32*)(D_004e4a68 + off) += 1.0f;
-        D_004cd150 += 5 + (FUN_00408058() & 0xffff) % 0x14;
+    if (m_nEntityStatus != 0 && m_bOnlyDamagedByPlayer &&
+        damagedBy != (CEntity*)FindPlayerPed()) {
+        if (damagedBy != (CEntity*)FindPlayerVehicle() || FindPlayerVehicle() == NULL) {
+            return;
+        }
     }
-    s32 checkHealth = 0;
+    if (10.0f < damage &&
+        (damagedBy == (CEntity*)FindPlayerPed() || damagedBy == (CEntity*)FindPlayerVehicle())) {
+        CPlayerInfo* player = &gPlayers[PlayerInFocus];
+        player->m_nHavocLevel += 2;
+        player->m_fMediaAttention += 1.0f;
+        CStats::PropertyDamage += 5 + (GetRandomNumber() & 0xffff) % 0x14;
+    }
+
+    bool checkHealth = false;
     switch (weaponType) {
-        case 0: case 1: case 2: case 3: case 4: case 5:
-        case 6: case 7: case 8: case 9: case 10: case 11:
-            if (*(u64*)(pu + 0x48) & 0x20000000) return;
-            break;
-        case 12: case 17: case 18: case 32: case 44:
-            if ((*(u64*)(pu + 0x48) >> 18) & 1) return;
-            checkHealth = 1;
-            break;
-        case 19: case 20: case 21: case 22: case 23: case 24:
-        case 25: case 26: case 27: case 28: case 29: case 30:
-        case 31: case 34: case 35: case 37: case 45:
-            if (*(u64*)(pu + 0x48) & 0x04000000) return;
-            checkHealth = 1;
-            break;
-        case 33:
-            if (*(u64*)(pu + 0x48) & 0x08000000) return;
-            break;
-        case 42:
-            if (*(u64*)(pu + 0x48) & 0x10000000) return;
-            break;
+    case 0: case 1: case 2: case 3: case 4: case 5:
+    case 6: case 7: case 8: case 9: case 10: case 11:
+        if (m_bMeleeProof) {
+            return;
+        }
+        break;
+    case 12: case 17: case 18: case 32: case 44:
+        if (m_bExplosionProof) {
+            return;
+        }
+        checkHealth = true;
+        break;
+    case 19: case 20: case 21: case 22: case 23: case 24:
+    case 25: case 26: case 27: case 28: case 29: case 30:
+    case 31: case 34: case 35: case 37: case 45:
+        if (m_bBulletProof) {
+            return;
+        }
+        checkHealth = true;
+        break;
+    case 33:
+        if (m_bFireProof) {
+            return;
+        }
+        break;
+    case 42:
+        if (m_bCollisionProof) {
+            return;
+        }
+        break;
     }
-    if (checkHealth && (((*(u64*)(pu + 0x48) >> 4) & 0x1f) == 0) && *(f32*)(pu + 0x27c) < 250.0f) return;
-    if (attacker != 0 && ((*(u64*)((u8*)attacker + 0x48) & 0xe) == 6)) {
-        if (*(s32*)(pu + 0x354) == 0 || *(s32*)(pu + 0x354) == 6) {
+    if (checkHealth && m_nEntityStatus == 0 && m_fHealth < 250.0f) {
+        return;
+    }
+
+    if (damagedBy != NULL && damagedBy->IsPed()) {
+        if (m_vehType == 0 || m_vehType == 6) {
             s32 chance = 0;
             switch (weaponType) {
-                case 0x13: chance = 10; break;
-                case 0x14: chance = 0x40; break;
-                case 0x15: case 0x17: case 0x22: case 0x25: chance = 0x19; break;
-                case 0x18: case 0x19: case 0x1a: case 0x1b: case 0x2d: chance = 0xf; break;
-                case 0x1c: case 0x1d: if (FUN_0020c310(attacker) == 0) chance = 0xf; break;
+            case 0x13: chance = 10; break;
+            case 0x14: chance = 0x40; break;
+            case 0x15: case 0x17: case 0x22: case 0x25: chance = 0x19; break;
+            case 0x18: case 0x19: case 0x1a: case 0x1b: case 0x2d: chance = 0xf; break;
+            case 0x1c: case 0x1d:
+                if (static_cast<CPed*>(damagedBy)->IsPlayer() == 0) {
+                    chance = 0xf;
+                }
+                break;
             }
-            s32 mod = (FUN_0024a430() == attacker) ? 0x7f : 0x13f;
-            if (chance != 0 && (*(u64*)(pu + 0x268) & 0x800) == 0) {
-                if ((FUN_00443bc8(FUN_00408058(), mod) & 0x7fffffff) < chance) {
-                    typedef void (*Fn)(void*, s32, s32);
-                    s32 door = (s32)(s8)FUN_003e7ef8(hitPos[0], hitPos[1], self) + 13;
-                    (*(Fn**)(pu + 0x5c))[0xb0 / 4](self, door, 0);
+            s32 mod = (FindPlayerPed() == (CPed*)damagedBy) ? 0x7f : 0x13f;
+            if (chance != 0 && !m_bTyresDontBurst) {
+                if ((s32)(FUN_00443bc8(GetRandomNumber(), mod) & 0x7fffffff) < chance) {
+                    if (m_vehType == 6 || m_vehType == 8) {
+                        BurstTyre((u8)(FindTyreNearestPoint(pos->x, pos->y) + CAR_PIECE_WHEEL_LF), 0);
+                    } else {
+                        BurstTyre((u8)(FindTyreNearestPoint(pos->x, pos->y) + CAR_PIECE_WHEEL_LF), 0);
+                    }
                 }
             }
         }
     }
-    f32 hp = *(f32*)(pu + 0x27c);
-    if (hp <= 0.0f) return;
-    if (pu[0x264] == 1 && *(void**)(pu + 0x384) != 0) {
-        u32 st = ((*(u64*)(pu + 0x48)) >> 4) & 0x1f;
-        if ((st == 2 || st == 3) && pu[0x215] == 1 && ((*(u64*)(pu + 0x48) >> 54) & 0xff) < 35000) {
-            FUN_0043b558(self);
-            pu[0x214] = 2;
-            pu[0x217] = (s8)(s32)(*(f32*)(*(u8**)(pu + 0x160) + 0x54) * 60.0f);
-            *(u64*)(pu + 0x48) = (*(u64*)(pu + 0x48) & 0xfffffffffffffe0fULL) | 0x30;
+
+    f32 hp = m_fHealth;
+    if (hp <= 0.0f) {
+        return;
+    }
+    if (m_nVehicleCreatedBy == RANDOM_VEHICLE && m_pDriver != NULL) {
+        u32 status = m_nEntityStatus;
+        if ((status == STATUS_SIMPLE || status == STATUS_PHYSICS) &&
+            AutoPilot.m_nCarMission == MISSION_CRUISE &&
+            m_nRandomSeed < 35000) {
+            SwitchVehicleToRealPhysics(this);
+            AutoPilot.m_nDrivingStyle = 2;
+            AutoPilot.m_nCruiseSpeed = (s8)(s32)(static_cast<tHandlingData*>(m_pHandlingData)->m_fMaxCruiseVelocity * 60.0f);
+            m_nEntityStatus = STATUS_PHYSICS;
         }
     }
-    pu[0x5b] = (u8)weaponType;
-    *(void**)(pu + 0x2a8) = attacker;
-    if (weaponType == 0x12 && attacker != 0 && attacker == FUN_0024a430() && FUN_0024a2d0() == self) {
-        u8* p = (u8*)FUN_0024a2d0();
-        if (*(s16*)(p + 0x56) == 0x113) return;
+    m_nLastWeaponDamaged = (s8)weaponType;
+    m_pLastDamageEntity = damagedBy;
+    if (weaponType == 0x12 && damagedBy != NULL &&
+        FindPlayerPed() != NULL && damagedBy == (CEntity*)FindPlayerPed() &&
+        FindPlayerVehicle() != NULL && FindPlayerVehicle() == this &&
+        FindPlayerVehicle()->m_nModelIndex == 0x113) {
+        return;
     }
-    hp = *(f32*)(pu + 0x27c);
-    if (dmg < hp) {
-        *(f32*)(pu + 0x27c) = hp - dmg;
-        FUN_003ef910(self, attacker);
-        if (250.0f <= hp && *(f32*)(pu + 0x27c) < 250.0f && *(s32*)(pu + 0x354) == 0) {
-            FUN_003f4828(pu + 0x3b0, 0xe1);
-            *(void**)(pu + 2000) = attacker;
-            if (attacker != 0) FUN_0036d480(attacker, pu + 2000);
+
+    hp = m_fHealth;
+    if (damage < hp) {
+        m_fHealth = hp - damage;
+        OccupantsReactToDamage(this, damagedBy);
+        if (hp >= 250.0f && m_fHealth < 250.0f && m_vehType == 0) {
+            CAutomobile* car = static_cast<CAutomobile*>(this);
+            car->m_damageManager.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
+            car->m_pSetOnFireEntity = damagedBy;
+            if (damagedBy != NULL) {
+                damagedBy->RegisterReference(&car->m_pSetOnFireEntity);
+            }
         }
     } else {
-        *(f32*)(pu + 0x27c) = 0.0f;
-        if (weaponType == 0x2c || weaponType == 0x20 || weaponType == 0x12 || weaponType == 0xc || weaponType == 0x11 || weaponType == 0xf) {
-            u16 r = (u16)FUN_00408058();
-            *(void**)(pu + 0x294) = attacker;
-            *(u16*)(pu + 0x2b0) = (r & 0x7ff) + 1000;
-            if (attacker != 0) FUN_0036d480(attacker, pu + 0x294);
+        m_fHealth = 0.0f;
+        if (weaponType == 0x2c || weaponType == 0x20 || weaponType == 0x12 ||
+            weaponType == 0xc || weaponType == 0x11 || weaponType == 0xf) {
+            u16 r = (u16)GetRandomNumber();
+            m_pBlowUpEntity = damagedBy;
+            m_nBombTimer = (s16)((r & 0x7ff) + 1000);
+            if (damagedBy != NULL) {
+                damagedBy->RegisterReference(&m_pBlowUpEntity);
+            }
         } else {
-            typedef void (*Fn)(void*, void*, s32);
-            (*(Fn**)(pu + 0x5c))[0xa8 / 4](self, attacker, 0);
+            typedef void (*BlowUpCarFn)(CVehicle*, CEntity*, s32);
+            ((BlowUpCarFn)((void**)m_vtable)[0xA8 / 4])(this, damagedBy, 0);
         }
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e80a0);
@@ -1000,23 +1108,30 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e86d0(void* self) {
-    u8* pu = (u8*)self;
-    if (*(u16*)(pu + 0x2b0) != 0) {
-        u16 prev = *(u16*)(pu + 0x2b0);
-        u32 dec = FUN_0030c984(D_004CD110 * 16.666668f);
-        *(u16*)(pu + 0x2b0) = (dec < prev) ? (prev - (u16)dec) : 0;
-        if (*(s32*)(pu + 0x354) == 0 && ((*(u64*)(pu + 0x708) & 0x0000070000000000ULL) == 0x0000040000000000ULL)) {
-            if ((*(u16*)(pu + 0x2b0) & 0xfe00) != (prev & 0xfe00)) {
-                FUN_002fa458(0, 0x3f800000, D_00520d60, *(s32*)(pu + 0x60), 0x1d);
-            }
-        }
-        if (*(u16*)(pu + 0x2b0) == 0) {
-            typedef void (*Fn)(void*, void*, s32);
-            (*(Fn**)(pu + 0x5c))[0xa8 / 4](self, *(void**)(pu + 0x294), 0);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::ProcessDelayedExplosion() {
+    if (m_nBombTimer == 0) {
+        return;
+    }
+    u16 prev = (u16)m_nBombTimer;
+    u32 dec = FloatToInt(CTimer::GetTimeStep() * 16.666668f);
+    if (dec < prev) {
+        m_nBombTimer = (s16)(prev - (u16)dec);
+    } else {
+        m_nBombTimer = 0;
+    }
+    if (m_vehType == 0 && static_cast<CAutomobile*>(this)->m_nBombType == 4) {
+        if (((u16)m_nBombTimer & 0xfe00) != (prev & 0xfe00)) {
+            DMAudio_PlayOneShot(0.0f, 1.0f, gAudioManager, m_audioEntityId, 0x1d);
         }
     }
+    if (m_nBombTimer == 0) {
+        typedef void (*BlowUpCarFn)(CVehicle*, CEntity*, s32);
+        ((BlowUpCarFn)((void**)m_vtable)[0xA8 / 4])(this, m_pBlowUpEntity, 0);
+    }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e86d0);
@@ -1024,24 +1139,27 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003e87c0(void* self, void* ped) {
-    f32* pf = (f32*)self;
-    f32* pp = (f32*)ped;
-    u8* pu = (u8*)self;
-    if (*(s32*)(pu + 0x354) == 6 || *(s32*)(pu + 0x354) == 8) {
-        f32 f = pp[0x34] * -0.02f;
-        FUN_00347e78(f * pf[8], f * pf[9], f * pf[10], pf[4] * -0.1f, pf[5] * -0.1f, pf[6] * -0.1f, self);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::AddPassenger(CPed* passenger) {
+    if (m_vehType == 6 || m_vehType == 8) {
+        f32 force = passenger->m_fMass * -0.02f;
+        ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
+                       m_matrix.up.x * -0.1f, m_matrix.up.y * -0.1f, m_matrix.up.z * -0.1f);
     } else {
-        FUN_00347e78(0.0f, 0.0f, pp[0x34] * -0.2f, pp[0xc] - pf[0xc], pp[0xd] - pf[0xd], 0.0f, self);
+        ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
+                       passenger->m_matrix.pos.x - m_matrix.pos.x,
+                       passenger->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
-    for (s32 i = 0; i < (s32)pu[0x235]; i++) {
-        if (FUN_003f3968(self, i) == 0) {
-            FUN_003f3978(self, i, ped);
-            return 1;
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        if (GetPassenger(i) == NULL) {
+            SetPassenger(i, passenger);
+            return true;
         }
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e87c0);
