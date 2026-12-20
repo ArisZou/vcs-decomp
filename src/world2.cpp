@@ -203,7 +203,7 @@ extern "C" {
     /* External functions */
     void* FUN_00130dc8(void*);
     void* FUN_00131380(s32);
-    s32 FUN_0010a700(void*, void*, void*, const char*);
+    s32 FUN_0010a700(void*, const char* (*)(void*, void*, u32*), void*, const char*);
     s32 FUN_0032c890(const char*, const char*, s32);
     s32 FUN_0032ca40(s32);
     u32 FUN_0032ca98(void*, s32, s32, s32);
@@ -371,7 +371,7 @@ extern "C" {
     s32 luaL_findstring(const char*, const char* const*) __asm__("FUN_00199f38");
     const char* FUN_0019a218(void*, s32, u32*);
     s32 FUN_0019a658(void*, s32);
-    s32 FUN_0019ad28(void*, s32);
+    s32 errfile(void*, s32) __asm__("FUN_0019ad28");
     s32 luaL_error(void*, const char*, ...) __asm__("FUN_00199ea8");
     const char* FUN_00109fe8(void*, const char*, ...);
     void FUN_00109e80(void*, f32);
@@ -434,7 +434,8 @@ extern "C" {
     void luaL_setn(void*, s32, s32) __asm__("FUN_0019a788");
     s32 luaL_getn(void*, s32) __asm__("FUN_0019a890");
     char* FUN_0019aad0(luaL_Buffer*);
-    void FUN_0019ab08(luaL_Buffer*, const char*, u32);
+    void luaL_addlstring(luaL_Buffer*, const char*, u32) __asm__("FUN_0019ab08");
+    void luaL_addvalue(luaL_Buffer*) __asm__("FUN_0019abd8");
     void tag_error(void*, s32, s32) __asm__("FUN_00199de8");
     void FUN_0019a178(void*, s32, s32);
     void FUN_0019a1c8(void*, s32);
@@ -454,7 +455,8 @@ extern "C" {
 
     /* Forward declarations for functions in this unit */
     void FUN_0019aca8(void*, luaL_Buffer*);
-    s32 FUN_0019af28(void*, const char*, u32, const char*);
+    s32 luaL_loadfile(void*, const char*) __asm__("FUN_0019ada8");
+    s32 luaL_loadbuffer(void*, const char*, u32, const char*) __asm__("FUN_0019af28");
     void FUN_0019af58(void*, s32);
     void FUN_0019b0f0(void);
     u32 FUN_0019b258(void*);
@@ -466,7 +468,7 @@ extern "C" {
     void FUN_0019b5b0(void*, void*, s32);
     void* FUN_0019c1d0(void*, s32);
     bool emptybuffer(luaL_Buffer*) __asm__("FUN_0019a9a0");
-    void FUN_0019aa08(luaL_Buffer*);
+    void adjuststack(luaL_Buffer*) __asm__("FUN_0019aa08");
     void FUN_0010a8c0(void*, s32);
     void FUN_002c0bd8(void*, void*);
     u32 FUN_0024e650(void*);
@@ -897,7 +899,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019a9a0);
 #endif
 #ifdef NON_MATCHING
 // luaL_Buffer adjuststack (Lua 5.0 lauxlib)
-void FUN_0019aa08(luaL_Buffer* B) {
+void adjuststack(luaL_Buffer* B) {
     if (B->lvl > 1) {
         void* L = B->L;
         s32 toget = 1;
@@ -922,7 +924,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aa08);
 #ifdef NON_MATCHING
 char* FUN_0019aad0(luaL_Buffer* B) {
     if (emptybuffer(B)) {
-        FUN_0019aa08(B);
+        adjuststack(B);
     }
     return B->buffer;
 }
@@ -931,7 +933,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aad0);
 #endif
 #ifdef NON_MATCHING
 // luaL_addlstring (Lua 5.0 lauxlib)
-void FUN_0019ab08(luaL_Buffer* B, const char* s, u32 l) {
+void luaL_addlstring(luaL_Buffer* B, const char* s, u32 l) {
     while (l--) {
         if (B->p >= B->buffer + LUAL_BUFFERSIZE) {
             FUN_0019aad0(B);
@@ -954,10 +956,10 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aba0);
 #endif
 #ifdef NON_MATCHING
 // luaL_addvalue (Lua 5.0 lauxlib)
-void FUN_0019abd8(luaL_Buffer* B) {
+void luaL_addvalue(luaL_Buffer* B) {
     void* L = B->L;
     u32 vl = FUN_00109cd0(L, -1);
-    u32 buffree = (u32)(LUAL_BUFFERSIZE - (B->p - B->buffer));
+    u32 buffree = static_cast<u32>(LUAL_BUFFERSIZE - (B->p - B->buffer));
     if (vl <= buffree) {
         FUN_0045ce10(B->p, FUN_00109c38(L, -1), vl);
         B->p += vl;
@@ -967,7 +969,7 @@ void FUN_0019abd8(luaL_Buffer* B) {
             FUN_00109860(L, -2);
         }
         B->lvl++;
-        FUN_0019aa08(B);
+        adjuststack(B);
     }
 }
 #else
@@ -986,7 +988,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019aca8);
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019ACC0);
 #ifdef NON_MATCHING
 // errfile (Lua 5.0 lauxlib)
-s32 FUN_0019ad28(void* L, s32 fnameindex) {
+s32 errfile(void* L, s32 fnameindex) {
     const char* filename = FUN_00109c38(L, fnameindex) + 1;
     FUN_00109fe8(L, D_004A6C10, filename, FUN_00461c10(*FUN_0045cc80()));
     FUN_001097f0(L, fnameindex);
@@ -997,23 +999,23 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ad28);
 #endif
 #ifdef NON_MATCHING
 // luaL_loadfile (Lua 5.0 lauxlib)
-s32 FUN_0019ada8(void* L, const char* filename) {
+s32 luaL_loadfile(void* L, const char* filename) {
     s32 fnameindex = FUN_00109770(L) + 1;
     FUN_00109fe8(L, D_004A6C28, filename);
     s32 stream = FUN_0032c890(filename, D_004A6C30, 1);
     if (stream != 0) {
         s8 c;
         FUN_0032ca98(&c, 1, 1, stream);
-        FUN_0032cc08(stream, (u32)-1, 1);
-        if ((D_004CB271[(s8)c] & 8) == 0 && (D_004CB271[(s8)c] & 0x97) == 0) {
+        FUN_0032cc08(stream, static_cast<u32>(-1), 1);
+        if ((D_004CB271[c] & 8) == 0 && (D_004CB271[c] & 0x97) == 0) {
             FUN_0032ca40(stream);
             stream = FUN_0032c890(filename, D_004A6C38, 1);
             if (stream == 0) {
-                return FUN_0019ad28(L, fnameindex);
+                return errfile(L, fnameindex);
             }
         }
         const char* chunkname = FUN_00109c38(L, -1);
-        s32 status = FUN_0010a700(L, (void*)func_0019ACC8, &stream, chunkname);
+        s32 status = FUN_0010a700(L, func_0019ACC8, &stream, chunkname);
         s32 readstatus = FUN_0032cd08(stream);
         FUN_0032ca40(stream);
         if (readstatus == 0) {
@@ -1022,22 +1024,22 @@ s32 FUN_0019ada8(void* L, const char* filename) {
         }
         FUN_00109788(L, fnameindex);
     }
-    return FUN_0019ad28(L, fnameindex);
+    return errfile(L, fnameindex);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ada8);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019AF00);
 #ifdef NON_MATCHING
-// luaL_loadbuffer helper
-s32 FUN_0019af28(void* L, const char* buff, u32 size, const char* chunkname) {
+// luaL_loadbuffer (Lua 5.0 lauxlib)
+s32 luaL_loadbuffer(void* L, const char* buff, u32 size, const char* chunkname) {
     struct {
         const char* buff;
         u32 size;
     } readerData;
     readerData.buff = buff;
     readerData.size = size;
-    return FUN_0010a700(L, (void*)func_0019AF00, &readerData, chunkname);
+    return FUN_0010a700(L, func_0019AF00, &readerData, chunkname);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019af28);
@@ -1073,7 +1075,7 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b018);
 #endif
 #ifdef NON_MATCHING
 void FUN_0019b070(void* L, const char* buff, u32 size, const char* chunkname) {
-    s32 status = FUN_0019af28(L, buff, size, chunkname);
+    s32 status = luaL_loadbuffer(L, buff, size, chunkname);
     FUN_0019b018(L, status);
 }
 #else
