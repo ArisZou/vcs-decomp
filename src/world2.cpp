@@ -515,7 +515,6 @@ extern "C" {
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
     void FUN_0019ecc8(void* boat);
-    void FUN_0019f728(void* boat, u8 padNum);
     void FUN_0019fda0(void* boat);
     void FUN_001a3150(void* boat, s32 flag);
     void FUN_001a3498(CBoat* boat, const CVectorPad* pos);
@@ -2393,107 +2392,107 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019ed50);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::ProcessControlInputs)
-void FUN_0019f728(CBoat* boat, u8 padNum) {
-    CPad* pad = CPad::GetPad((s32)padNum);
+void CBoat::ProcessControlInputs(u8 padNum) {
+    CPad* pad = CPad::GetPad(static_cast<s32>(padNum));
     bool pedalsReset = false;
 
     if (pad->GetBrake() != 0) {
-        pad = CPad::GetPad((s32)padNum);
+        pad = CPad::GetPad(static_cast<s32>(padNum));
         if (pad->GetAccelerate() != 0) {
-            pad = CPad::GetPad((s32)padNum);
+            pad = CPad::GetPad(static_cast<s32>(padNum));
             if (pad->GetHandBrake() == 0) {
-                boat->m_fAccelerate = 0.0f;
-                boat->m_fBrake = 0.0f;
+                m_fAccelerate = 0.0f;
+                m_fBrake = 0.0f;
                 pedalsReset = true;
             }
         }
     }
 
     if (!pedalsReset) {
-        pad = CPad::GetPad((s32)padNum);
+        pad = CPad::GetPad(static_cast<s32>(padNum));
         if (pad->GetHandBrake() == 0) {
-            f32 brake = (f32)CPad::GetPad((s32)padNum)->GetBrake() * 0.003921569f;
-            f32 value = boat->m_fBrake + (brake - boat->m_fBrake) * 0.1f;
+            f32 brake = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetBrake()) * 0.003921569f;
+            f32 value = m_fBrake + (brake - m_fBrake) * 0.1f;
             if (value < 0.0f) {
                 value = 0.0f;
             }
             if (value > 1.0f) {
                 value = 1.0f;
             }
-            boat->m_fBrake = value;
+            m_fBrake = value;
         } else {
-            boat->m_fBrake = 0.0f;
+            m_fBrake = 0.0f;
         }
 
-        if (boat->m_fBrake < 0.05f) {
-            boat->m_fBrake = 0.0f;
-            f32 accelerate = (f32)CPad::GetPad((s32)padNum)->GetAccelerate() * 0.003921569f;
-            boat->m_fAccelerate = accelerate;
+        if (m_fBrake < 0.05f) {
+            m_fBrake = 0.0f;
+            f32 accelerate = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetAccelerate()) * 0.003921569f;
+            m_fAccelerate = accelerate;
         } else {
-            boat->m_fAccelerate = -boat->m_fBrake * 0.3f;
+            m_fAccelerate = -m_fBrake * 0.3f;
         }
     }
 
-    f32 steering = (f32)CPad::GetPad((s32)padNum)->GetSteeringLeftRight();
-    f32 newSteering = boat->m_fSteeringLeftRight +
-                      (-steering * 0.0078125f - boat->m_fSteeringLeftRight) * 0.2f;
+    f32 steering = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetSteeringLeftRight());
+    f32 newSteering = m_fSteeringLeftRight +
+                      (-steering * 0.0078125f - m_fSteeringLeftRight) * 0.2f;
     if (newSteering < -1.0f) {
         newSteering = -1.0f;
     }
     if (newSteering > 1.0f) {
         newSteering = 1.0f;
     }
-    boat->m_fSteeringLeftRight = newSteering;
+    m_fSteeringLeftRight = newSteering;
 
-    if (boat->m_vehType == 2) {
-        f32 upDown = (f32)CPad::GetPad((s32)padNum)->GetSteeringUpDown();
-        f32 value = boat->m_vecUnk450.x +
-                    (-upDown * 0.0078125f - boat->m_vecUnk450.x) * D_004CD110 * 0.2f;
+    if (m_vehType == 2) {
+        f32 upDown = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetSteeringUpDown());
+        f32 value = m_vecUnk450.x +
+                    (-upDown * 0.0078125f - m_vecUnk450.x) * D_004CD110 * 0.2f;
         if (value < -1.0f) {
             value = -1.0f;
         }
         if (value > 1.0f) {
             value = 1.0f;
         }
-        boat->m_vecUnk450.x = value;
+        m_vecUnk450.x = value;
 
-        f32 leftRight = (f32)CPad::GetPad((s32)padNum)->GetSteeringLeftRight();
-        value = boat->m_vecUnk450.y +
-                (-leftRight * 0.0078125f - boat->m_vecUnk450.y) * D_004CD110 * 0.2f;
+        f32 leftRight = static_cast<f32>(CPad::GetPad(static_cast<s32>(padNum))->GetSteeringLeftRight());
+        value = m_vecUnk450.y +
+                (-leftRight * 0.0078125f - m_vecUnk450.y) * D_004CD110 * 0.2f;
         if (value < -1.0f) {
             value = -1.0f;
         }
         if (value > 1.0f) {
             value = 1.0f;
         }
-        boat->m_vecUnk450.y = value;
+        m_vecUnk450.y = value;
     }
 
-    f32 steer = boat->m_fSteeringLeftRight;
+    f32 steer = m_fSteeringLeftRight;
     f32 steeringSq = (steer < 0.0f) ? -(steer * steer) : (steer * steer);
-    tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
-    boat->m_fGasPedal = boat->m_fAccelerate;
-    boat->m_fSteerAngle = steeringSq * 0.017453294f * handling->m_fSteeringLock;
+    tHandlingData* handling = reinterpret_cast<tHandlingData*>(m_pHandlingData);
+    m_fGasPedal = m_fAccelerate;
+    m_fSteerAngle = steeringSq * 0.017453294f * handling->m_fSteeringLock;
 
     pad = CPad::GetPad(0);
     if (pad->DisablePlayerControls != 0 ||
         CPad::GetPad(0)->bApplyBrakes != 0 ||
-        boat->m_bSuperBrake != 0) {
-        boat->m_fBrakePedal = 1.0f;
-        FUN_003f3718(boat, 1);
-        boat->m_fGasPedal = 0.0f;
+        m_bSuperBrake != 0) {
+        m_fBrakePedal = 1.0f;
+        FUN_003f3718(this, 1);
+        m_fGasPedal = 0.0f;
         FUN_00237c30(FUN_0024a430());
 
-        CVectorPad speed = boat->m_vecFrictionMoveSpeed;
+        CVectorPad speed = m_vecFrictionMoveSpeed;
         f32 magnitude = CVectorSqrt(speed.x * speed.x + speed.y * speed.y + speed.z * speed.z);
         if (magnitude > 0.1f) {
             f32 scale = 0.1f / magnitude;
             CVectorPad clampedSpeed(speed.x * scale, speed.y * scale, speed.z * scale);
-            FUN_003562c0(boat, &clampedSpeed);
+            FUN_003562c0(this, &clampedSpeed);
         }
     }
 
-    if (boat->m_nModelIndex == 0xDB && boat->m_nEntityStatus == STATUS_PLAYER) {
+    if (m_nModelIndex == 0xDB && m_nEntityStatus == STATUS_PLAYER) {
         CVectorPad gunSources[2];
         gunSources[0].x = -1.0f;
         gunSources[0].y = 4.98f;
@@ -2504,20 +2503,20 @@ void FUN_0019f728(CBoat* boat, u8 padNum) {
 
         pad = CPad::GetPad(0);
         if (pad->GetCarGunFired() != 0 &&
-            (u32)(boat->m_nGunFiringTime + 0x5A) < D_004CD104) {
+            static_cast<u32>(m_nGunFiringTime + 0x5A) < D_004CD104) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x1C, 5000);
 
             for (s32 i = 0; i < 2; i++) {
-                CVectorPad pos = boat->m_matrix * gunSources[i] +
-                                 boat->m_vecFrictionMoveSpeed * D_004CD110;
+                CVectorPad pos = m_matrix * gunSources[i] +
+                                 m_vecFrictionMoveSpeed * D_004CD110;
                 CVectorPad dir = pos;
-                FUN_002c3e48(&weapon, boat, &pos, 0, 0, 0);
+                FUN_002c3e48(&weapon, this, &pos, 0, 0, 0);
                 dir.x = 0.0f;
                 dir.y = 0.1f;
-                FUN_002c5ab0(0.025f, boat, &pos, &dir);
-                FUN_002fa458(0.0f, 1.0f, D_00520D60, boat->m_audioEntityId, 0x37);
-                boat->m_nGunFiringTime = D_004CD104;
+                FUN_002c5ab0(0.025f, this, &pos, &dir);
+                FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x37);
+                m_nGunFiringTime = D_004CD104;
             }
         }
     }
