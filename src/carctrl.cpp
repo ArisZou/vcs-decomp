@@ -5,6 +5,7 @@
 #include "CCutsceneMgr.h"
 #include "CPlayerInfo.h"
 #include "CPed.h"
+#include "General.h"
 
 // CPathFind.h declares D_00487490 as CPathFind*; this unit keeps its legacy
 // array declaration for older functions, so suppress the header's declaration.
@@ -188,11 +189,7 @@ f32 FUN_00449d60(f32 x);
 f32 FUN_0044a0e0(f32 x);
 f32 FUN_0044a2d0(f32 x);
 void FUN_00472688(f32 x, f32 y, f32 z, u8* ent);
-void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 void FUN_0024a150(CVector* outPos);
-void FUN_00439580(f32 tx, f32 ty, u8* veh, u8* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
-void FUN_00439928(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
-void FUN_00439a40(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 void FUN_0043a0a8(f32 tx, f32 ty, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake);
 void FUN_0043a320(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 void FUN_0043a6a0(u8* veh);
@@ -208,7 +205,7 @@ CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
 s32 TrafficLights_ShouldCarStopForBridge(CVehicle* vehicle) __asm__("FUN_003155b8");
 void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00438420");
 void CCarCtrl_SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00438a80");
-void CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, CVehicle* targetVehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439580");
+void CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, CEntity* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439580");
 void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget(f32 targetX, f32 targetY, f32 targetSpeedX, f32 targetSpeedY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439928");
 void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(f32 targetX, f32 targetY, f32 targetSpeedX, f32 targetSpeedY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439a40");
 void CCarCtrl_SteerAIBoatWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake) __asm__("FUN_0043a0a8");
@@ -220,6 +217,13 @@ void CCarCtrl_SteerAICarMission27(CVehicle* vehicle) __asm__("FUN_0043c968");
 void CCarCtrl_SteerAICarMission30(CVehicle* vehicle) __asm__("FUN_0043d8f8");
 void FUN_00266cf0(void* carLink, s8* outX, s8* outY);
 s32 FUN_0026b5a8(void* carLink);
+void GetCarPathLinkDirection(CCarPathLink* link, s8* outX, s8* outY) __asm__("FUN_00266cf0");
+f32 GetCarPathLinkOneWayLaneOffset(CCarPathLink* link) __asm__("FUN_0026b5a8");
+CVectorPad GetCarPathLinkCentrePosition(CCarPathLink* link) __asm__("FUN_00266bc0");
+f32 CCarCtrl_FindMaxSteerAngle(CVehicle* vehicle) __asm__("FUN_00438a50");
+s32 TrafficLights_ShouldCarStopForLight(CVehicle* vehicle, s32 bSkip) __asm__("FUN_00312ce0");
+void CarAI_CarHasReasonToStop(CVehicle* vehicle) __asm__("FUN_0042a9c8");
+void CarAI_TellOccupantsToLeaveCar(CVehicle* vehicle) __asm__("FUN_0042ad80");
 f32 FUN_00438a50(u8* veh);
 f32 CCarCtrl_FindSpeedMultiplier(f32 angleChange, f32 minAngle, f32 maxAngle, f32 coef) __asm__("FUN_00438060");
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) __asm__("FUN_004380e0");
@@ -3080,76 +3084,86 @@ f32 FUN_00438a50(u8* veh) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
-    f32 fwdX = *(f32*)(veh + 0x10);
-    f32 fwdY = *(f32*)(veh + 0x14);
-    f32 len = sqrtf(fwdX * fwdX + fwdY * fwdY);
-    if (len == 0.0f) {
-        fwdX = 1.0f;
+void CCarCtrl_SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    CVectorPad forward = vehicle->GetForward();
+    f32 forwardLenSq = forward.x * forward.x + forward.y * forward.y;
+    if (forwardLenSq == 0.0f) {
+        forward.x = 1.0f;
     } else {
-        fwdX /= len;
-        fwdY /= len;
+        forward.x /= forwardLenSq;
+        forward.y /= forwardLenSq;
     }
-    u8* carLinks = (u8*)D_00487490[1];
-    s16 curLink = *(s16*)(veh + 0x1A8);
-    s8 curDir = *(s8*)(veh + 0x1AA);
-    s8 curLane = *(s8*)(veh + 0x1AB);
-    s16 nextLink = *(s16*)(veh + 0x1AE);
-    s8 nextDir = *(s8*)(veh + 0x1B0);
-    s8 nextLane = *(s8*)(veh + 0x1B1);
+
+    CAutoPilot* ap = &vehicle->AutoPilot;
+    CCarPathLink* carLinks = g_pThePaths->m_carPathLinks;
+    CAutoPilotPathNode curNode = ap->m_aPathNodeInfo[1];
+    CAutoPilotPathNode nextNode = ap->m_aPathNodeInfo[2];
+    s16 curLink = curNode.m_nLinkIndex;
+    s8 curDir = curNode.m_nDirection;
+    s8 curLane = (s8)curNode.m_nLane;
+    s16 nextLink = nextNode.m_nLinkIndex;
+    s8 nextDir = nextNode.m_nDirection;
+    s8 nextLane = (s8)nextNode.m_nLane;
 
     s8 dirX1, dirY1, dirX2, dirY2;
-    FUN_00266cf0(carLinks + curLink * 4, &dirX1, &dirY1);
+    GetCarPathLinkDirection(&carLinks[curLink], &dirX1, &dirY1);
     f32 offX1 = (f32)dirY1 * (f32)curDir * 0.01f;
     f32 offY1 = (f32)dirX1 * (f32)curDir * 0.01f;
-    FUN_00266cf0(carLinks + nextLink * 4, &dirX2, &dirY2);
+    GetCarPathLinkDirection(&carLinks[nextLink], &dirX2, &dirY2);
     f32 offX2 = (f32)dirY2 * (f32)nextDir * 0.01f;
     f32 offY2 = (f32)dirX2 * (f32)nextDir * 0.01f;
 
-    f32 laneW1 = ((f32)curLane + (f32)FUN_0026b5a8(carLinks + curLink * 4)) * 5.0f;
-    f32 laneW2 = ((f32)nextLane + (f32)FUN_0026b5a8(carLinks + nextLink * 4)) * 5.0f;
+    f32 laneW1 = ((f32)curLane + GetCarPathLinkOneWayLaneOffset(&carLinks[curLink])) * 5.0f;
+    f32 laneW2 = ((f32)nextLane + GetCarPathLinkOneWayLaneOffset(&carLinks[nextLink])) * 5.0f;
 
-    CVector linkPos1, linkPos2;
-    FUN_00266bc0(&linkPos1, carLinks + curLink * 4);
+    CVectorPad linkPos1 = GetCarPathLinkCentrePosition(&carLinks[curLink]);
     f32 x1 = linkPos1.x + offX1 * laneW1;
     f32 y1 = linkPos1.y - offY1 * laneW1;
-    FUN_00266bc0(&linkPos2, carLinks + nextLink * 4);
+    CVectorPad linkPos2 = GetCarPathLinkCentrePosition(&carLinks[nextLink]);
     f32 x2 = linkPos2.x + offX2 * laneW2;
     f32 y2 = linkPos2.y - offY2 * laneW2;
 
     f32 segX = x2 - x1;
     f32 segY = y2 - y1;
-    f32 dx = *(f32*)(veh + 0x30) - x1;
-    f32 dy = *(f32*)(veh + 0x34) - y1;
+    f32 dx = vehicle->m_matrix.pos.x - x1;
+    f32 dy = vehicle->m_matrix.pos.y - y1;
     f32 dist1 = sqrtf(dx * dx + dy * dy);
     f32 dot = segX * dx + segY * dy;
     if (dist1 < 5.0f || (dot > 0.0f && dist1 < 8.0f) ||
         dot / (dist1 * sqrtf(segX * segX + segY * segY)) > 0.7f ||
         nextLink == curLink) {
-        if (CCarCtrl_PickNextNodeAccordingStrategy(reinterpret_cast<CVehicle*>(veh), 2, 2, 0) != 0) {
-            if (*(u8*)(veh + 0x215) == 8) {
-                *(u8*)(veh + 0x215) = 9;
-                FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+        if (CCarCtrl_PickNextNodeAccordingStrategy(vehicle, 2, 2, 0) != 0) {
+            if (ap->m_nCarMission == MISSION_GOTOCOORDS) {
+                ap->m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+                CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+                    ap->m_vecDestinationCoors.x, ap->m_vecDestinationCoors.y,
+                    vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
                 return;
             }
-            if (*(u8*)(veh + 0x215) == 12) {
-                *(u8*)(veh + 0x215) = 13;
-                FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+            if (ap->m_nCarMission == MISSION_GOTOCOORDS_ACCURATE) {
+                ap->m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+                CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+                    ap->m_vecDestinationCoors.x, ap->m_vecDestinationCoors.y,
+                    vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
                 return;
             }
-            curLink = *(s16*)(veh + 0x1A8);
-            curDir = *(s8*)(veh + 0x1AA);
-            nextLink = *(s16*)(veh + 0x1AE);
-            nextDir = *(s8*)(veh + 0x1B0);
+            curNode = ap->m_aPathNodeInfo[1];
+            nextNode = ap->m_aPathNodeInfo[2];
+            curLink = curNode.m_nLinkIndex;
+            curDir = curNode.m_nDirection;
+            curLane = (s8)curNode.m_nLane;
+            nextLink = nextNode.m_nLinkIndex;
+            nextDir = nextNode.m_nDirection;
+            nextLane = (s8)nextNode.m_nLane;
         }
-        FUN_0026b5a8(carLinks + curLink * 4);
-        f32 tx = x1 - *(f32*)(veh + 0x30);
-        f32 ty = y1 - *(f32*)(veh + 0x34);
-        dist1 = sqrtf(tx * tx + ty * ty);
-        FUN_00266cf0(carLinks + curLink * 4, &dirX1, &dirY1);
+        GetCarPathLinkOneWayLaneOffset(&carLinks[curLink]);
+        f32 toX = x1 - vehicle->m_matrix.pos.x;
+        f32 toY = y1 - vehicle->m_matrix.pos.y;
+        dist1 = sqrtf(toX * toX + toY * toY);
+        GetCarPathLinkDirection(&carLinks[curLink], &dirX1, &dirY1);
         offX1 = (f32)dirY1 * (f32)curDir * 0.01f;
         offY1 = (f32)dirX1 * (f32)curDir * 0.01f;
-        FUN_00266cf0(carLinks + nextLink * 4, &dirX2, &dirY2);
+        GetCarPathLinkDirection(&carLinks[nextLink], &dirX2, &dirY2);
         offX2 = (f32)dirY2 * (f32)nextDir * 0.01f;
         offY2 = (f32)dirX2 * (f32)nextDir * 0.01f;
     }
@@ -3161,61 +3175,57 @@ void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
         aimY = y1;
     }
 
-    f32 angleToTarget = FUN_0044a648(aimY - *(f32*)(veh + 0x34), aimX - *(f32*)(veh + 0x30));
+    f32 angleToTarget = CVectorAtan2(aimY - vehicle->m_matrix.pos.y, aimX - vehicle->m_matrix.pos.x);
     if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
-    f32 angleFwd = FUN_0044a648(fwdY, fwdX);
+    f32 angleFwd = CVectorAtan2(forward.y, forward.x);
     if (angleFwd < 0.0f) angleFwd += 6.2831855f;
-    if (*(s8*)(veh + 0x214) == 2) {
-        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, reinterpret_cast<CVehicle*>(veh), NULL);
+    if (ap->m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS) {
+        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, vehicle, NULL);
     }
-    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
-    f32 maxSteer = FUN_00438a50(veh);
+    f32 swerve = CGeneral::LimitRadianAngle(angleToTarget - angleFwd);
+    f32 maxSteer = CCarCtrl_FindMaxSteerAngle(vehicle);
     if (swerve < -maxSteer) swerve = -maxSteer;
     if (swerve > maxSteer) swerve = maxSteer;
 
-    f32 spdSq = *(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
-                *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148);
-    if (sqrtf(spdSq) > 0.45f) {
+    const CVectorPad& speed = vehicle->m_vecFrictionMoveSpeed;
+    f32 speedSq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
+    if (speedSq > 0.45f) {
         if (swerve < -0.2f) swerve = -0.2f;
         if (swerve > 0.2f) swerve = 0.2f;
     }
 
-    s8 style = *(s8*)(veh + 0x214);
+    s8 style = ap->m_nDrivingStyle;
     f32 speedMult = 1.0f;
-    f32 curFwdSpeed = (*(f32*)(veh + 0x140) * *(f32*)(veh + 0x10) +
-                       *(f32*)(veh + 0x144) * *(f32*)(veh + 0x14) +
-                       *(f32*)(veh + 0x148) * *(f32*)(veh + 0x18)) * 60.0f;
+    f32 curFwdSpeed = DotProduct(vehicle->m_vecFrictionMoveSpeed, vehicle->GetForward()) * 60.0f;
     if (style >= 0 && (style < 2 || style == 4)) {
-        if (*(s8*)(veh + 0x217) == 0) {
-            speedMult = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(reinterpret_cast<CVehicle*>(veh));
+        if (ap->m_nCruiseSpeed == 0) {
+            speedMult = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(vehicle);
         } else {
-            speedMult = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(reinterpret_cast<CVehicle*>(veh)) /
-                        (f32)*(s8*)(veh + 0x217);
+            speedMult = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(vehicle) / (f32)ap->m_nCruiseSpeed;
         }
     }
-    if (style >= 0 && style < 2 && FUN_00312ce0(veh, 0) != 0) {
+    if (style >= 0 && style < 2 && TrafficLights_ShouldCarStopForLight(vehicle, 0) != 0) {
         speedMult = 0.0f;
-        FUN_0042a9c8(veh);
+        CarAI_CarHasReasonToStop(vehicle);
     }
-    if (FUN_003155b8(veh) != 0) {
+    if (TrafficLights_ShouldCarStopForBridge(vehicle) != 0) {
         speedMult = 0.0f;
-        FUN_0042a9c8(veh);
+        CarAI_CarHasReasonToStop(vehicle);
     }
 
-    FUN_0026b5a8(carLinks + curLink * 4);
-    f32 angleLink1 = FUN_0044a648(y1 - *(f32*)(veh + 0x34), x1 - *(f32*)(veh + 0x30));
+    GetCarPathLinkOneWayLaneOffset(&carLinks[curLink]);
+    f32 angleLink1 = CVectorAtan2(y1 - vehicle->m_matrix.pos.y, x1 - vehicle->m_matrix.pos.x);
     if (angleLink1 < 0.0f) angleLink1 += 6.2831855f;
     f32 m1 = CCarCtrl_FindSpeedMultiplier(angleLink1 - angleFwd, 0.4f, 1.2f, 0.4f);
 
-    f32 dirAng1 = FUN_0044a648(offX1, offY1);
+    f32 dirAng1 = CVectorAtan2(offX1, offY1);
     if (dirAng1 < 0.0f) dirAng1 += 6.2831855f;
-    f32 dirAng2 = FUN_0044a648(offX2, offY2);
+    f32 dirAng2 = CVectorAtan2(offX2, offY2);
     if (dirAng2 < 0.0f) dirAng2 += 6.2831855f;
     f32 m2 = CCarCtrl_FindSpeedMultiplier(dirAng1 - dirAng2, 0.1f, 1.2f, 0.4f);
 
     f32 mCorner;
-    if (dist1 > 40.0f || *(s8*)(veh + 0x217) < 12) {
+    if (dist1 > 40.0f || ap->m_nCruiseSpeed < 12) {
         mCorner = 1.0f;
     } else {
         mCorner = 1.0f - (1.0f - m2) * (1.0f - dist1 * 0.025f);
@@ -3224,7 +3234,7 @@ void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     if (speedMult < mFinal) mFinal = speedMult;
 
     *pBrake = 0.0f;
-    f32 targetSpeed = (f32)*(s8*)(veh + 0x217) * mFinal;
+    f32 targetSpeed = (f32)ap->m_nCruiseSpeed * mFinal;
     f32 diffSpeed = targetSpeed - curFwdSpeed;
     if (targetSpeed < 0.05f && diffSpeed < 0.03f) {
         *pBrake = 1.0f;
@@ -3249,40 +3259,39 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438a80);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00439580(f32 tx, f32 ty, u8* veh, u8* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+void CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(f32 tx, f32 ty, CVehicle* vehicle, CEntity* target, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
     *pHandbrake = 0;
-    f32 fwdX = *(f32*)(veh + 0x10);
-    f32 fwdY = *(f32*)(veh + 0x14);
-    f32 len = sqrtf(fwdX * fwdX + fwdY * fwdY);
-    if (len == 0.0f) {
-        fwdX = 1.0f;
+    CVectorPad forward = vehicle->GetForward();
+    f32 forwardLenSq = forward.x * forward.x + forward.y * forward.y;
+    if (forwardLenSq == 0.0f) {
+        forward.x = 1.0f;
     } else {
-        fwdX /= len;
-        fwdY /= len;
+        forward.x /= forwardLenSq;
+        forward.y /= forwardLenSq;
     }
-    f32 angleToTarget = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+
+    f32 angleToTarget = CVectorAtan2(ty - vehicle->m_matrix.pos.y, tx - vehicle->m_matrix.pos.x);
     if (angleToTarget < 0.0f) angleToTarget += 6.2831855f;
-    f32 angleFwd = FUN_0044a648(fwdY, fwdX);
+    f32 angleFwd = CVectorAtan2(forward.y, forward.x);
     if (angleFwd < 0.0f) angleFwd += 6.2831855f;
-    if (*(s8*)(veh + 0x214) == 2) {
-        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, reinterpret_cast<CVehicle*>(veh), reinterpret_cast<CEntity*>(target));
+    if (vehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS) {
+        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, vehicle, target);
     }
-    f32 swerve = FUN_00369178(angleToTarget - angleFwd);
-    f32 spd = sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                    *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) +
-                    *(f32*)(veh + 0x148) * *(f32*)(veh + 0x148));
-    if (spd > 0.3f && fabsf_c(swerve) > 0.7f) {
+    f32 swerve = CGeneral::LimitRadianAngle(angleToTarget - angleFwd);
+    const CVectorPad& speed = vehicle->m_vecFrictionMoveSpeed;
+    f32 speedSq = speed.x * speed.x + speed.y * speed.y + speed.z * speed.z;
+    if (speedSq > 0.3f && fabsf_c(swerve) > 0.7f) {
         *pHandbrake = 1;
     }
-    f32 maxSteer = FUN_00438a50(veh);
+    f32 maxSteer = CCarCtrl_FindMaxSteerAngle(vehicle);
     if (swerve < -maxSteer) swerve = -maxSteer;
     if (swerve > maxSteer) swerve = maxSteer;
 
-    f32 rawAngle = FUN_0044a648(ty - *(f32*)(veh + 0x34), tx - *(f32*)(veh + 0x30));
+    f32 rawAngle = CVectorAtan2(ty - vehicle->m_matrix.pos.y, tx - vehicle->m_matrix.pos.x);
     if (rawAngle < 0.0f) rawAngle += 6.2831855f;
     f32 mult = CCarCtrl_FindSpeedMultiplier(rawAngle - angleFwd, 0.4f, 1.2f, 0.4f);
-    f32 curSpeed = spd * 60.0f;
-    f32 diffSpeed = (f32)*(s8*)(veh + 0x217) * mult - curSpeed;
+    f32 curSpeed = speedSq * 60.0f;
+    f32 diffSpeed = (f32)vehicle->AutoPilot.m_nCruiseSpeed * mult - curSpeed;
     *pBrake = 0.0f;
     if (diffSpeed > 0.0f) {
         if (curSpeed < 25.0f) {
@@ -3305,21 +3314,24 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439580);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00439928(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
-    f32 spd = sqrtf(vx * vx + vy * vy);
-    if (spd > 0.13f) {
-        f32 scale = 0.13f / spd;
+void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget(f32 tx, f32 ty, f32 vx, f32 vy, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    f32 speedSq = vx * vx + vy * vy;
+    if (speedSq > 0.13f) {
+        f32 scale = 0.13f / speedSq;
         vx *= scale;
         vy *= scale;
     }
-    *(s8*)(veh + 0x214) = 2;
+    vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
     tx += vx * 60.0f;
     ty += vy * 60.0f;
-    FUN_00439580(tx, ty, veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
-    f32 dx = tx - *(f32*)(veh + 0x30);
-    f32 dy = ty - *(f32*)(veh + 0x34);
+    CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(tx, ty, vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+    f32 dx = tx - vehicle->m_matrix.pos.x;
+    f32 dy = ty - vehicle->m_matrix.pos.y;
     if (dx * dx + dy * dy < 25.0f) {
-        *(s8*)(veh + 0x215) = (*(s8*)(veh + 0x215) == 18) ? 19 : 6;
+        vehicle->AutoPilot.m_nCarMission =
+            (vehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_CLOSE)
+                ? MISSION_BLOCKCAR_HANDBRAKESTOP
+                : MISSION_BLOCKPLAYER_HANDBRAKESTOP;
     }
 }
 #else
@@ -3327,60 +3339,64 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00439928);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00439a40(f32 tx, f32 ty, f32 vx, f32 vy, u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(f32 tx, f32 ty, f32 vx, f32 vy, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
     *pSwerve = 0.0f;
     *pAccel = 0.0f;
     *pBrake = 1.0f;
     *pHandbrake = 1;
-    f32 dx = *(f32*)(veh + 0x30) - tx;
-    f32 dy = *(f32*)(veh + 0x34) - ty;
+    f32 dx = vehicle->m_matrix.pos.x - tx;
+    f32 dy = vehicle->m_matrix.pos.y - ty;
     f32 distSq = dx * dx + dy * dy;
     if (distSq > 100.0f) {
-        if (*(s8*)(veh + 0x215) == 19) {
-            *(s8*)(veh + 0x215) = 18;
-        } else {
-            *(s8*)(veh + 0x215) = 5;
-        }
+        vehicle->AutoPilot.m_nCarMission =
+            (vehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP)
+                ? MISSION_BLOCKCAR_CLOSE
+                : MISSION_BLOCKPLAYER_CLOSE;
     } else {
-        if (*(s8*)(veh + 0x215) == 19) {
-            if (*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) + *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144) >= 0.0001f) {
+        if (vehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP) {
+            const CVectorPad& speed = vehicle->m_vecFrictionMoveSpeed;
+            f32 speed2dSq = speed.x * speed.x + speed.y * speed.y;
+            if (speed2dSq >= 0.0001f) {
                 return;
             }
             if (vx * vx + vy * vy >= 0.0004f) {
                 return;
             }
-            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0) {
+            if (!vehicle->m_bIsLawEnforcer) {
                 return;
             }
         } else {
-            u8* playerVeh = FUN_0024a2d0();
-            if (playerVeh == NULL) {
-                *(u16*)(veh + 0x2AE) = 0;
+            if (FindPlayerVehicle() == NULL) {
+                vehicle->m_nTimeBlocked = 0;
             } else {
-                f32 pSpd = sqrtf(*(f32*)(playerVeh + 0x140) * *(f32*)(playerVeh + 0x140) +
-                                 *(f32*)(playerVeh + 0x144) * *(f32*)(playerVeh + 0x144) +
-                                 *(f32*)(playerVeh + 0x148) * *(f32*)(playerVeh + 0x148));
-                if (pSpd < 0.05f) {
-                    *(u16*)(veh + 0x2AE) = (u16)((f32)*(u16*)(veh + 0x2AE) + D_004CD110 * 16.666666f);
+                CVehicle* playerVehicle = FindPlayerVehicle();
+                const CVectorPad& playerSpeed = playerVehicle->m_vecFrictionMoveSpeed;
+                f32 playerSpeedSq = playerSpeed.x * playerSpeed.x +
+                                    playerSpeed.y * playerSpeed.y +
+                                    playerSpeed.z * playerSpeed.z;
+                if (playerSpeedSq < 0.05f) {
+                    vehicle->m_nTimeBlocked = (u16)((f32)vehicle->m_nTimeBlocked + D_004CD110 * 16.666666f);
                 } else {
-                    *(u16*)(veh + 0x2AE) = 0;
+                    vehicle->m_nTimeBlocked = 0;
                 }
             }
-            if (playerVeh != NULL && FUN_003e9878(playerVeh) == 0) {
-                f32 pSpd = sqrtf(*(f32*)(playerVeh + 0x140) * *(f32*)(playerVeh + 0x140) +
-                                 *(f32*)(playerVeh + 0x144) * *(f32*)(playerVeh + 0x144) +
-                                 *(f32*)(playerVeh + 0x148) * *(f32*)(playerVeh + 0x148));
-                if (pSpd >= 0.05f || *(u16*)(veh + 0x2AE) < 2501) {
+            if (FindPlayerVehicle() != NULL && !FindPlayerVehicle()->IsUpsideDown()) {
+                CVehicle* playerVehicle = FindPlayerVehicle();
+                const CVectorPad& playerSpeed = playerVehicle->m_vecFrictionMoveSpeed;
+                f32 playerSpeedSq = playerSpeed.x * playerSpeed.x +
+                                    playerSpeed.y * playerSpeed.y +
+                                    playerSpeed.z * playerSpeed.z;
+                if (playerSpeedSq >= 0.05f || vehicle->m_nTimeBlocked < 2501) {
                     return;
                 }
             }
-            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0 || distSq >= 100.0f) {
+            if (!vehicle->m_bIsLawEnforcer || distSq >= 100.0f) {
                 return;
             }
         }
-        FUN_0042ad80(veh);
-        *(s8*)(veh + 0x215) = 0;
-        *(s8*)(veh + 0x217) = 0;
+        CarAI_TellOccupantsToLeaveCar(vehicle);
+        vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+        vehicle->AutoPilot.m_nCruiseSpeed = 0;
     }
 }
 #else
