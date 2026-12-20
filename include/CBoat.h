@@ -27,6 +27,19 @@ struct tBoatHandlingData {
     f32 m_fSplashVerticalOffset;     // 0xA8
 };
 
+enum eBoatNodes {
+    BOAT_MOVING = 1,
+    BOAT_WINDSCREEN = 2,
+    BOAT_RUDDER = 3,
+    BOAT_FLAP_LEFT = 4,
+    BOAT_FLAP_RIGHT = 5,
+    BOAT_REARFLAP_LEFT = 6,
+    BOAT_REARFLAP_RIGHT = 7,
+    BOAT_SKIMMER_ENGINE_LEFT = 9,
+    BOAT_SKIMMER_ENGINE_RIGHT = 10,
+    NUM_BOAT_NODES = 13,
+};
+
 class CBoat : public CVehicle {
 public:
     f32 m_fMovingRotation;          // 0x3B0
@@ -89,6 +102,8 @@ public:
     CBoat* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0019c200");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_0019c5b0");
     void SetupModelNodes() __asm__("FUN_0019c5e0");
+    void GetComponentWorldPosition(s32 component, CVector4* pos) __asm__("FUN_0019c628");
+    void PreRender() __asm__("FUN_0019c690");
 };
 
 #endif /* CBOAT_H */

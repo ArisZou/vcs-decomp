@@ -110,6 +110,8 @@ struct CWorld2TextState {
 struct RpAtomic {
     u8 m_pad00[0x14];
     void* m_pGeometry;    // 0x14
+    u8 m_pad18[0x0C];     // 0x18..0x23
+    void (*m_pRenderCallback)(RpAtomic*); // 0x24
 };
 struct RpSkin {
     u32 m_nNumBones;               // 0x00
@@ -247,7 +249,8 @@ extern "C" {
     RwObject* GetFirstObject(RwFrame* frame) __asm__("FUN_0019b298");
     void FUN_0019c1e8(void);
     void func_0019C1E8(void);
-    void func_001337C8(void);
+    RwObject* GetBoatAtomicObjectCB(RwObject* object, void* data) __asm__("func_001337C8");
+    RwObject* BoatWingObjectCB(RwObject* object, void* data) __asm__("func_0019C1E8");
     void FUN_001b4688(void*);
     void* FUN_001b46b0(void);
     void FUN_001b47a0(void*, void*, void*);
@@ -459,7 +462,6 @@ extern "C" {
     f32 luaL_optnumber(void*, s32, f32) __asm__("FUN_0019a390");
     bool emptybuffer(luaL_Buffer*) __asm__("FUN_0019a9a0");
     void CBoat_Destruct(CBoat* self, s32 flags) __asm__("FUN_0019c548");
-    void FUN_0019c628(void*, s32, CVector4*);
     void FUN_0019a128(void*, s32, const char*);
     void lua_dostring(void*, const char*) __asm__("FUN_0019b0a0");
     RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* clump) __asm__("FUN_0019b500");
@@ -512,7 +514,6 @@ extern "C" {
     s32 func_0019B248(void*, u32*);
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
-    void FUN_0019c690(CBoat* boat);
     void FUN_0019ecc8(void* boat);
     void FUN_0019ed50(CBoat* boat);
     void FUN_0019f728(void* boat, u8 padNum);
@@ -1782,20 +1783,14 @@ void CBoat::SetupModelNodes() {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c5e0);
 #endif
 #ifdef NON_MATCHING
-struct World2NodePos {
-    u8 pad[0x30];
-    CVector4 pos;
-};
-
-void FUN_0019c628(void* object, s32 index, CVector4* out) {
-    s32* nodes = (s32*)((u8*)object + 0x3BC);
-    World2NodePos* node = (World2NodePos*)FUN_001b50b0((void*)nodes[index]);
-    CVector4* pos = &node->pos;
+void CBoat::GetComponentWorldPosition(s32 component, CVector4* pos) {
+    CMatrix* nodeMatrix = static_cast<CMatrix*>(FUN_001b50b0(m_aBoatNodes[component]));
+    CVectorPad* nodePos = &nodeMatrix->pos;
     CVector4 position;
-    position.x = pos->x;
-    position.y = pos->y;
-    position.z = pos->z;
-    *out = position;
+    position.x = nodePos->x;
+    position.y = nodePos->y;
+    position.z = nodePos->z;
+    *pos = position;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019c628);
@@ -1850,60 +1845,58 @@ struct CBoatMatrixAttached : public CMatrix {
 };
 
 // Logic-verified against SLUS_215.90 (CBoat::PreRender)
-void FUN_0019c690(CBoat* boat) {
-    FUN_003ef900(boat);
+void CBoat::PreRender() {
+    FUN_003ef900(this);
     CBoatMatrixAttached matrix;
-    s16 modelIndex = boat->m_nModelIndex;
+    const s16 modelIndex = m_nModelIndex;
 
     if (modelIndex == 0x116) { // MI_SKIMMER
-        boat->m_fMovingRotation += boat->m_fMovingSpeed * D_004CD110;
-        boat->m_fMovingRotation = FUN_0044a8e8(boat->m_fMovingRotation, 6.2831855f);
+        m_fMovingRotation += m_fMovingSpeed * D_004CD110;
+        m_fMovingRotation = FUN_0044a8e8(m_fMovingRotation, 6.2831855f);
 
-        f32 alphaScale = (boat->m_fMovingSpeed + boat->m_fMovingSpeed) * 2.546479f;
+        f32 alphaScale = (m_fMovingSpeed + m_fMovingSpeed) * 2.546479f;
         if (alphaScale > 1.0f) {
             alphaScale = 1.0f;
         }
-        s32 alpha = (s32)((1.0f - alphaScale) * 255.0f);
+        s32 alpha = static_cast<s32>((1.0f - alphaScale) * 255.0f);
 
-        if (boat->m_nEntityStatus == 0 || boat->m_nEntityStatus == 0xC) {
-            if (boat->m_aBoatNodes[3] != NULL) {
-                f32 rudderSine = FUN_0044a2d0(boat->m_fSteerAngle) * 0.38397247f;
-                matrix.Attach(&boat->m_aBoatNodes[3]->modelling);
+        if (m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PLAYER_REMOTE) {
+            if (m_aBoatNodes[BOAT_RUDDER] != NULL) {
+                f32 rudderSine = FUN_0044a2d0(m_fSteerAngle) * 0.38397247f;
+                matrix.Attach(&m_aBoatNodes[BOAT_RUDDER]->modelling);
                 CVectorPad pos = matrix.GetPosition();
-                matrix.SetRotate(0.0f, 0.0f, -boat->m_fSteerAngle);
+                matrix.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
                 matrix.Rotate(0.0f, rudderSine, 0.0f);
                 matrix.Translate(pos);
                 matrix.UpdateRW();
             }
-            if (boat->m_aBoatNodes[4] != NULL) {
-                matrix.Attach(&boat->m_aBoatNodes[4]->modelling);
+            if (m_aBoatNodes[BOAT_FLAP_LEFT] != NULL) {
+                matrix.Attach(&m_aBoatNodes[BOAT_FLAP_LEFT]->modelling);
                 CVectorPad pos = matrix.GetPosition();
-                matrix.SetRotateX(-boat->m_fSteerAngle);
+                matrix.SetRotateX(-m_fSteerAngle);
                 matrix.Translate(pos);
                 matrix.UpdateRW();
             }
-            if (boat->m_aBoatNodes[5] != NULL) {
-                matrix.Attach(&boat->m_aBoatNodes[5]->modelling);
+            if (m_aBoatNodes[BOAT_FLAP_RIGHT] != NULL) {
+                matrix.Attach(&m_aBoatNodes[BOAT_FLAP_RIGHT]->modelling);
                 CVectorPad pos = matrix.GetPosition();
-                matrix.SetRotateX(boat->m_fSteerAngle);
+                matrix.SetRotateX(m_fSteerAngle);
                 matrix.Translate(pos);
                 matrix.UpdateRW();
             }
-            if (boat->m_aBoatNodes[6] != NULL) {
-                matrix.Attach(&boat->m_aBoatNodes[6]->modelling);
+            if (m_aBoatNodes[BOAT_REARFLAP_LEFT] != NULL) {
+                matrix.Attach(&m_aBoatNodes[BOAT_REARFLAP_LEFT]->modelling);
                 CVectorPad pos = matrix.GetPosition();
-                void* pad = FUN_002852a8(0);
-                s32 steeringUpDown = FUN_00285460(pad);
-                matrix.SetRotateX((f32)(-steeringUpDown) * 0.0078125f);
+                s32 steeringUpDown = CPad::GetPad(0)->GetSteeringUpDown();
+                matrix.SetRotateX(static_cast<f32>(-steeringUpDown) * 0.0078125f);
                 matrix.Translate(pos);
                 matrix.UpdateRW();
             }
-            if (boat->m_aBoatNodes[7] != NULL) {
-                matrix.Attach(&boat->m_aBoatNodes[7]->modelling);
+            if (m_aBoatNodes[BOAT_REARFLAP_RIGHT] != NULL) {
+                matrix.Attach(&m_aBoatNodes[BOAT_REARFLAP_RIGHT]->modelling);
                 CVectorPad pos = matrix.GetPosition();
-                void* pad = FUN_002852a8(0);
-                s32 steeringUpDown = FUN_00285460(pad);
-                matrix.SetRotateX((f32)(-steeringUpDown) * 0.0078125f);
+                s32 steeringUpDown = CPad::GetPad(0)->GetSteeringUpDown();
+                matrix.SetRotateX(static_cast<f32>(-steeringUpDown) * 0.0078125f);
                 matrix.Translate(pos);
                 matrix.UpdateRW();
             }
@@ -1913,26 +1906,24 @@ void FUN_0019c690(CBoat* boat) {
         s32 solidIdx = 9;
         s32 blurIdx = 10;
         do {
-            if (boat->m_aBoatNodes[solidIdx] != NULL) {
-                FUN_003f2380((dir + dir) * boat->m_fMovingRotation,
-                             boat->m_aBoatNodes[solidIdx], 1, 1);
-                void* atomic = NULL;
-                FUN_001b47a0(boat->m_aBoatNodes[solidIdx], (void*)func_001337C8, &atomic);
+            if (m_aBoatNodes[solidIdx] != NULL) {
+                FUN_003f2380((dir + dir) * m_fMovingRotation, m_aBoatNodes[solidIdx], 1, 1);
+                RwObject* atomic = NULL;
+                RwFrameForAllObjects(m_aBoatNodes[solidIdx], GetBoatAtomicObjectCB, &atomic);
                 if (atomic != NULL) {
-                    FUN_003eee30(boat, atomic, alpha);
+                    FUN_003eee30(this, atomic, alpha);
                 }
             }
-            if (boat->m_aBoatNodes[blurIdx] != NULL) {
-                FUN_003f2380(-dir * boat->m_fMovingRotation,
-                             boat->m_aBoatNodes[blurIdx], 1, 1);
-                void* atomic = NULL;
-                FUN_001b47a0(boat->m_aBoatNodes[blurIdx], (void*)func_001337C8, &atomic);
+            if (m_aBoatNodes[blurIdx] != NULL) {
+                FUN_003f2380(-dir * m_fMovingRotation, m_aBoatNodes[blurIdx], 1, 1);
+                RwObject* atomic = NULL;
+                RwFrameForAllObjects(m_aBoatNodes[blurIdx], GetBoatAtomicObjectCB, &atomic);
                 if (atomic != NULL) {
                     s32 blurAlpha = 0x96 - alpha;
                     if (blurAlpha < 0) {
                         blurAlpha = 0;
                     }
-                    FUN_003eee30(boat, atomic, blurAlpha);
+                    FUN_003eee30(this, atomic, blurAlpha);
                 }
             }
             if (solidIdx == 12) {
@@ -1944,70 +1935,70 @@ void FUN_0019c690(CBoat* boat) {
             }
         } while (solidIdx != 0);
 
-        if (boat->m_aBoatNodes[1] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+        if (m_aBoatNodes[BOAT_MOVING] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_MOVING]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateY(boat->m_fMovingRotation);
+            matrix.SetRotateY(m_fMovingRotation);
             matrix.Translate(pos);
             matrix.UpdateRW();
 
-            void* atomic = NULL;
-            FUN_001b47a0(boat->m_aBoatNodes[1], (void*)func_0019C1E8, &atomic);
+            RwObject* atomic = NULL;
+            RwFrameForAllObjects(m_aBoatNodes[BOAT_MOVING], BoatWingObjectCB, &atomic);
             if (atomic != NULL) {
-                FUN_003eee30(boat, atomic, alpha);
+                FUN_003eee30(this, atomic, alpha);
             }
         }
-        if (boat->m_aBoatNodes[2] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[2]->modelling);
+        if (m_aBoatNodes[BOAT_WINDSCREEN] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_WINDSCREEN]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateY(-boat->m_fMovingRotation);
+            matrix.SetRotateY(-m_fMovingRotation);
             matrix.Translate(pos);
             matrix.UpdateRW();
 
-            void* atomic = NULL;
-            FUN_001b47a0(boat->m_aBoatNodes[2], (void*)func_0019C1E8, &atomic);
+            RwObject* atomic = NULL;
+            RwFrameForAllObjects(m_aBoatNodes[BOAT_WINDSCREEN], BoatWingObjectCB, &atomic);
             if (atomic != NULL) {
                 s32 blurAlpha = 0x96 - alpha;
                 if (blurAlpha < 0) {
                     blurAlpha = 0;
                 }
-                FUN_003eee30(boat, atomic, blurAlpha);
+                FUN_003eee30(this, atomic, blurAlpha);
             }
         }
-        FUN_0038a118(boat, 3);
-    } else if (modelIndex == (s16)-0x3E5 || modelIndex == 0x115 || modelIndex == 0xF9 ||
+        FUN_0038a118(this, 3);
+    } else if (modelIndex == static_cast<s16>(-0x3E5) || modelIndex == 0x115 || modelIndex == 0xF9 ||
                modelIndex == 0x101 || modelIndex == 0xE1 || modelIndex == 0xF8) {
-        if (boat->m_aBoatNodes[3] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[3]->modelling);
+        if (m_aBoatNodes[BOAT_RUDDER] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_RUDDER]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.SetRotateZ(-m_fSteerAngle);
             matrix.Translate(pos);
             matrix.UpdateRW();
         }
-        if (boat->m_aBoatNodes[6] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[6]->modelling);
+        if (m_aBoatNodes[BOAT_REARFLAP_LEFT] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_REARFLAP_LEFT]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.SetRotateZ(-m_fSteerAngle);
             matrix.Translate(pos);
             matrix.UpdateRW();
         }
-        if (boat->m_aBoatNodes[7] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[7]->modelling);
+        if (m_aBoatNodes[BOAT_REARFLAP_RIGHT] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_REARFLAP_RIGHT]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateZ(-boat->m_fSteerAngle);
+            matrix.SetRotateZ(-m_fSteerAngle);
             matrix.Translate(pos);
             matrix.UpdateRW();
         }
     }
 
     if (modelIndex == 0xF9 || modelIndex == 0xF8) { // MI_RIO / MI_MARQUIS
-        if (boat->m_aBoatNodes[4] != NULL) {
+        if (m_aBoatNodes[BOAT_FLAP_LEFT] != NULL) {
             f32 axes[3];
             FUN_0045cfb8(axes, 0, 0xC);
-            FUN_002f40b0(&boat->m_boom, boat);
-            axes[boat->m_boom.m_nAxis] = boat->m_boom.m_fAngle;
+            FUN_002f40b0(&m_boom, this);
+            axes[m_boom.m_nAxis] = m_boom.m_fAngle;
 
-            matrix.Attach(&boat->m_aBoatNodes[4]->modelling);
+            matrix.Attach(&m_aBoatNodes[BOAT_FLAP_LEFT]->modelling);
             CVectorPad pos = matrix.GetPosition();
             matrix.SetRotate(axes[0], axes[1], axes[2]);
             matrix.Translate(pos);
@@ -2016,11 +2007,11 @@ void FUN_0019c690(CBoat* boat) {
     }
 
     if (modelIndex == 0xF9) { // MI_RIO
-        if (boat->m_aBoatNodes[5] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[5]->modelling);
+        if (m_aBoatNodes[BOAT_FLAP_RIGHT] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_FLAP_RIGHT]->modelling);
             CVectorPad pos = matrix.GetPosition();
             f32 flapHeading = matrix.GetForward().Heading();
-            f32 boatHeading = boat->GetForward().Heading();
+            f32 boatHeading = GetForward().Heading();
             f32 rot = -0.7853982f - (flapHeading + boatHeading);
             FUN_00369178(rot);
             if (rot > 1.5707964f) {
@@ -2034,55 +2025,55 @@ void FUN_0019c690(CBoat* boat) {
                 rot = -1.0995574f;
             }
 
-            boat->m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
-            f32 speed = boat->m_fMovingSpeed;
+            m_fMovingSpeed += (D_004CD2A4 * 0.008f + 0.002f) * rot;
+            f32 speed = m_fMovingSpeed;
             f32 speedDecay = FUN_0044aa28(0.9985f, D_004CD110);
             f32 speedDenom = speed * 500.0f;
             speedDenom = speed * speedDenom + 1.0f;
-            boat->m_fMovingSpeed = speed * (speedDecay * (1.0f / speedDenom));
+            m_fMovingSpeed = speed * (speedDecay * (1.0f / speedDenom));
 
-            f32 angle = flapHeading + boat->m_fMovingSpeed * D_004CD110;
+            f32 angle = flapHeading + m_fMovingSpeed * D_004CD110;
             matrix.SetRotateZ(angle);
             matrix.Translate(pos);
             matrix.UpdateRW();
         }
-        if (boat->m_aBoatNodes[1] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+        if (m_aBoatNodes[BOAT_MOVING] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_MOVING]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateY(boat->m_fMovingRotation);
+            matrix.SetRotateY(m_fMovingRotation);
             matrix.Translate(pos);
             matrix.UpdateRW();
 
             CVectorPad wind(0.707f, 0.707f, 0.0f);
             wind *= (D_004CD2A4 + 0.15f) * 0.4f;
-            CVectorPad move = boat->m_vecFrictionMoveSpeed + wind;
-            boat->m_fMovingRotation += move.Magnitude() * D_004CD110;
+            CVectorPad move = m_vecFrictionMoveSpeed + wind;
+            m_fMovingRotation += move.Magnitude() * D_004CD110;
         }
     } else if (modelIndex == 0xDB || modelIndex == 0xD6) {
-        if (boat->m_aBoatNodes[1] != NULL) {
-            matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+        if (m_aBoatNodes[BOAT_MOVING] != NULL) {
+            matrix.Attach(&m_aBoatNodes[BOAT_MOVING]->modelling);
             CVectorPad pos = matrix.GetPosition();
-            matrix.SetRotateZ(boat->m_fMovingRotation);
+            matrix.SetRotateZ(m_fMovingRotation);
             matrix.Translate(pos);
             matrix.UpdateRW();
 
             if (D_0048A154 != 0) {
-                u8* atomic = (u8*)GetFirstObject(boat->m_aBoatNodes[1]);
-                void (*renderFn)(void*) = *(void (**)(void*))(atomic + 0x24);
-                if (renderFn == NULL || renderFn == (void (*)(void*))0xAAAAAAAA) {
+                RpAtomic* atomic = reinterpret_cast<RpAtomic*>(GetFirstObject(m_aBoatNodes[BOAT_MOVING]));
+                void (*renderFn)(RpAtomic*) = atomic->m_pRenderCallback;
+                if (renderFn == NULL || renderFn == (void (*)(RpAtomic*))0xAAAAAAAA) {
                     FUN_0039ec18(atomic);
                 } else {
                     renderFn(atomic);
                 }
             }
         }
-        boat->m_fMovingRotation += D_004CD110 * 0.02f;
+        m_fMovingRotation += D_004CD110 * 0.02f;
     }
 
-    if (boat->m_vehType == 2 && boat->m_aBoatNodes[1] != NULL) {
-        matrix.Attach(&boat->m_aBoatNodes[1]->modelling);
+    if (m_vehType == 2 && m_aBoatNodes[BOAT_MOVING] != NULL) {
+        matrix.Attach(&m_aBoatNodes[BOAT_MOVING]->modelling);
         CVectorPad pos = matrix.GetPosition();
-        f32 angle = boat->m_vecMoveSpeed.z * D_00486498;
+        f32 angle = m_vecMoveSpeed.z * D_00486498;
         if (angle < -D_0048649C) {
             angle = -D_0048649C;
         } else if (angle > D_0048649C) {
