@@ -71,10 +71,12 @@ struct FrontendXferNode {
 struct FrontendAnimCategory {
     u8 m_pad00[0x28];              // 0x00..0x27
     u64 m_nFlags28;                // 0x28..0x2F
-};
+    u8 m_pad30[0x10];              // 0x30..0x3F
+}; // 0x40 bytes
 
 struct FrontendAnimItem {
-    u8 m_pad00[2];                 // 0x00..0x01
+    u8 m_nId;                      // 0x00
+    u8 m_nCondition;               // 0x01
     u8 m_nValue2;                  // 0x02
     u8 m_nValue3;                  // 0x03
 };
@@ -101,8 +103,36 @@ struct FrontendTaskOutput {
     f32 m_fColorG;                 // 0x10
 };
 
-struct FrontendWidgetAnimState {
+struct FrontendAnimColorTableEntry {
+    u8 m_pad00[4];                 // 0x00..0x03
+    u8* m_pColorLevels;            // 0x04..0x07
+};
+
+struct FrontendAnimColorData {
+    u8 m_pad00[4];                 // 0x00..0x03
+    u8 m_nScale;                   // 0x04
+    u8 m_pad05[7];                 // 0x05..0x0B
+    FrontendAnimColorTableEntry* m_pColorTable; // 0x0C..0x0F
+    u8 m_pad10[0x1C];              // 0x10..0x2B
+}; // 0x2C bytes
+
+struct FrontendAnimColorStore {
+    FrontendAnimColorData* m_pColorData; // 0x00
+};
+
+struct FrontendAnimGroupConfig {
     u8 m_pad00[0x08];              // 0x00..0x07
+    FrontendAnimCategory* m_pCategories; // 0x08..0x0B
+    u8 m_pad0C[0x10];              // 0x0C..0x1B
+    u8 m_nCurrentCategory;         // 0x1C
+    u8 m_nAltCategory;             // 0x1D
+    u8 m_nActiveAnimId;            // 0x1E
+    u8 m_pad1F;                    // 0x1F
+};
+
+struct FrontendWidgetAnimState {
+    f32 m_fAlpha;                  // 0x00
+    u8 m_pad04[4];                 // 0x04..0x07
     union {
         u32 m_nFlags08;            // 0x08
         struct {
@@ -333,21 +363,35 @@ void FUN_00253d80(void* a, s32 handle, s32 b, CRunningScript* script);
 bool FUN_003ccda0(f32 ratio, FrontendWidgetAnimState* self, void* arg, u8 index,
                   u8* outA, u8* outB, s8* outC);
 u32 FUN_003ccd30_Ret(u8* self, void* arg1, u8 arg2) __asm__("FUN_003ccd30");
-u32 FUN_00179450(u8* data, void* ped, void* entity);
-u8 FUN_00179410(u8* data, void* entry);
+u32 FUN_00179450(FrontendAnimColorData* data, void* ped, void* entity);
+u8 FUN_00179410(FrontendAnimColorData* data, FrontendAnimEntry* entry);
 s32 FUN_001244f8(void* animCat);
 u32 FUN_00408058(void);
 
+FrontendWidgetAnimState* FrontendWidgetAnim_Init(FrontendWidgetAnimState* self)
+    __asm__("FUN_003cc198");
+void FrontendWidgetAnim_Reset(FrontendWidgetAnimState* self) __asm__("FUN_003cc210");
+u64 FrontendWidgetAnim_Update(FrontendWidgetAnimState* self, u8 animGroup, CPed* ped,
+                              u32 taskFlags, void* arg5, void* arg6)
+    __asm__("FUN_003cc2b8");
+void FrontendWidgetAnim_ResetCategory(FrontendWidgetAnimState* self, CPed* ped)
+    __asm__("FUN_003cc4d8");
+s32 FrontendAnimEntry_CheckConditions(void* self, void* animBase, u8 index,
+                                      FrontendTaskOutput* taskOut) __asm__("FUN_003cc580");
+s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
+                                       FrontendTaskOutput* taskOut, CPed* ped)
+    __asm__("FUN_003cc6d0");
+
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8* FUN_003cc198(u8* self) {
+FrontendWidgetAnimState* FrontendWidgetAnim_Init(FrontendWidgetAnimState* self) {
     FUN_00120dc8(self);
-    self[0x2E] = 0;
-    self[0x2D] = 0xFF;
-    self[0x2C] = 0xFF;
-    *(u32*)(self + 0x2C) = (*(u32*)(self + 0x2C) | 0x0F000000) & 0x0FFFFFFF;
-    *(void**)(self + 0x28) = D_004916E8;
-    *(f32*)(self + 0x00) = 255.0f;
+    self->m_nColorIndex = 0;
+    self->m_nAlphaTimer = 0xFF;
+    self->m_nAnimIndex = 0xFF;
+    self->m_nFlags2C = (self->m_nFlags2C | 0x0F000000U) & 0x0FFFFFFFU;
+    self->m_pVtable = reinterpret_cast<void**>(D_004916E8);
+    self->m_fAlpha = 255.0f;
     return self;
 }
 #else
@@ -360,19 +404,21 @@ u8 func_003CC208(CMenuWidget* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cc210(void* self) {
-    u8* s = (u8*)self;
+void FrontendWidgetAnim_Reset(FrontendWidgetAnimState* self) {
     FUN_00123250(self);
-    *(u32*)(s + 8) &= ~0x8100U;
+    self->m_nFlags08 &= ~0x8100U;
     FUN_00125568(self);
-    u8* obj = *(u8**)(s + 0xC);
-    if (obj != NULL && (*(u64*)(obj + 0x48) & 0xE) == 6) {
-        u64 v = ((u64 (*)(void*))(*(void***)(obj + 0x5C))[0x70 / 4])(obj);
-        if (FUN_00125f78((void*)v) == 1) {
+
+    CEntity* entity = self->m_pEntity;
+    if (entity != NULL && entity->IsPed()) {
+        typedef void* (*GetHostInfoFn)(CEntity*);
+        void** entityVtable = reinterpret_cast<void**>(entity->m_vtable);
+        void* hostInfo = ((GetHostInfoFn)entityVtable[0x70 / 4])(entity);
+        if (FUN_00125f78(hostInfo) == 1) {
             return;
         }
     }
-    *(u32*)(s + 8) &= ~0x1000U;
+    self->m_nFlags08 &= ~0x1000U;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc210);
@@ -380,44 +426,51 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc210);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u64 FUN_003cc2b8(FrontendWidgetAnimState* self, u8 param2, void* arg3, u32 arg4,
-                 void* param5, void* param6) {
+u64 FrontendWidgetAnim_Update(FrontendWidgetAnimState* self, u8 animGroup, CPed* ped,
+                              u32 taskFlags, void* arg5, void* arg6) {
     D_0048A020 += 1;
-    u32 local0 = 0;
-    u32 local4 = arg4;
+    u32 outAnimId = 0;
+    u32 outTaskFlags = taskFlags;
 
-    u64 r125fc0 = FUN_00125fc0(self, arg3);
-    u8 category = FUN_00122088(self, arg3, self->m_nAnimCategory, param2, param5, param6);
-    self->m_nAnimCategory = category;
+    u64 baseAnim = FUN_00125fc0(self, ped);
+    self->m_nAnimCategory =
+        FUN_00122088(self, ped, self->m_nAnimCategory, animGroup, arg5, arg6);
 
-    FrontendAnimCategory* paramCat = (FrontendAnimCategory*)(*(u8**)((u8*)D_00481960 + 8) +
-                                                             (u32)param2 * 0x40);
+    FrontendAnimGroupConfig* config =
+        reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    FrontendAnimCategory* requestedCategory = &config->m_pCategories[animGroup];
     s32 callCategory;
-    if ((paramCat->m_nFlags28 & (1ULL << 37)) != 0) {
-        callCategory = param2;
+    if ((requestedCategory->m_nFlags28 & (1ULL << 37)) != 0) {
+        callCategory = animGroup;
     } else {
         callCategory = self->m_nAnimCategory;
     }
-    u64 r121550 = FUN_00121550(self, arg3, &local0, callCategory, &local4);
+    u64 selectedAnim = FUN_00121550(self, ped, &outAnimId, callCategory, &outTaskFlags);
 
-    FUN_003cc210(self);
+    FrontendWidgetAnim_Reset(self);
 
-    FrontendAnimCategory* selfCat = (FrontendAnimCategory*)(*(u8**)((u8*)D_00481960 + 8) +
-                                                             (u32)self->m_nAnimCategory * 0x40);
-    s32 animIndex = (s32)((selfCat->m_nFlags28 >> 21) & 0x1F);
-    FUN_00122cc0(self, arg3, animIndex);
+    FrontendAnimCategory* activeCategory =
+        &config->m_pCategories[self->m_nAnimCategory];
+    s32 animIndex = static_cast<s32>((activeCategory->m_nFlags28 >> 21) & 0x1F);
+    FUN_00122cc0(self, ped, animIndex);
 
-    u64 ret = FUN_00121688(self, arg3, r121550, r125fc0, (s32)local0, &local4);
+    u64 result = FUN_00121688(self, ped, selectedAnim, baseAnim,
+                              static_cast<s32>(outAnimId), &outTaskFlags);
     self->m_nAnimIndex = 0xFF;
-    if (self->m_pEntity != NULL && (self->m_pEntity->m_nFlags & 0xE) == 6) {
-        void* v = ((void* (*)(void*))(*(void***)((u8*)self->m_pEntity + 0x5C))[0x78 / 4])(self->m_pEntity);
-        ((void (*)(void*, void*))(*(void***)v)[0xC / 4])(v, arg3);
+    CEntity* entity = self->m_pEntity;
+    if (entity != NULL && entity->IsPed()) {
+        typedef void* (*GetHostInfoFn)(CEntity*);
+        typedef void (*HostUpdateFn)(void*, void*);
+        void** entityVtable = reinterpret_cast<void**>(entity->m_vtable);
+        void* hostInfo = ((GetHostInfoFn)entityVtable[0x78 / 4])(entity);
+        void** hostVtable = *reinterpret_cast<void***>(hostInfo);
+        ((HostUpdateFn)hostVtable[0x0C / 4])(hostInfo, ped);
     }
-    self->m_nColorIndex = FUN_00179578(D_004860E0, arg3);
-    FUN_00121c90(self, param2, arg3, local4, param5, param6, 0);
-    FUN_001222c0(self, arg3);
+    self->m_nColorIndex = FUN_00179578(D_004860E0, ped);
+    FUN_00121c90(self, animGroup, ped, outTaskFlags, arg5, arg6, 0);
+    FUN_001222c0(self, ped);
     D_0048A020 -= 1;
-    return ret;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc2b8);
@@ -425,18 +478,18 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc2b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cc4d8(void* self, void* arg) {
-    FUN_003cc210(self);
-    u8* s = (u8*)self;
-    u8* g = (u8*)D_00481960;
-    u8 idx = g[0x1C];
-    s[8] = idx;
-    u8* animBase = *(u8**)(g + 8);
-    u32 animIndex = (u32)(*(u64*)(animBase + (u32)idx * 0x40 + 0x28) >> 21) & 0x1F;
-    FUN_00122cc0(self, arg, (s32)animIndex);
-    FUN_00121688(self, arg, 0, 0, 0, NULL);
-    s[0x2C] = 0xFF;
-    s[0x2E] = FUN_00179578(D_004860E0, arg);
+void FrontendWidgetAnim_ResetCategory(FrontendWidgetAnimState* self, CPed* ped) {
+    FrontendWidgetAnim_Reset(self);
+    FrontendAnimGroupConfig* config =
+        reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960);
+    u8 category = config->m_nCurrentCategory;
+    self->m_nAnimCategory = category;
+    FrontendAnimCategory* animCategory = &config->m_pCategories[category];
+    FUN_00122cc0(self, ped,
+                 static_cast<s32>((animCategory->m_nFlags28 >> 21) & 0x1F));
+    FUN_00121688(self, ped, 0, 0, 0, NULL);
+    self->m_nAnimIndex = 0xFF;
+    self->m_nColorIndex = FUN_00179578(D_004860E0, ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc4d8);
@@ -444,27 +497,29 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc4d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003cc580(void* self, void* arg, u8 index, u32* masks) {
+s32 FrontendAnimEntry_CheckConditions(void* self, void* animBase, u8 index,
+                                      FrontendTaskOutput* taskOut) {
     (void)self;
-    u8* entry = (u8*)FUN_001244a0(arg, index);
-    if (entry[0xD] == 0) {
+    FrontendAnimEntry* entry =
+        reinterpret_cast<FrontendAnimEntry*>(FUN_001244a0(animBase, index));
+    if (entry->m_nItemCount == 0) {
         return 1;
     }
-    for (u32 i = 0; i < entry[0xD]; i++) {
-        u8* item = *(u8**)(entry + 0x08) + i * 4;
-        if (item[0] < 0x15) {
+    for (u32 i = 0; i < entry->m_nItemCount; i++) {
+        FrontendAnimItem* item = &entry->m_pItems[i];
+        if (item->m_nId < 0x15) {
             continue;
         }
-        u32 bit = 1U << (item[0] & 0x1F);
+        u32 bit = 1U << (item->m_nId & 0x1F);
         u32 status = 1;
-        if (masks[0] & bit) {
+        if (taskOut->m_nUnk00 & bit) {
             status = 2;
-        } else if (masks[1] & bit) {
+        } else if (taskOut->m_nUnk04 & bit) {
             status = 5;
-        } else if ((masks[2] & bit) == 0) {
+        } else if ((taskOut->m_nUnk08 & bit) == 0) {
             status = 0;
         }
-        switch (item[1]) {
+        switch (item->m_nCondition) {
         case 0:
             return status == 1;
         case 1:
@@ -493,7 +548,8 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cc580);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, void* ped) {
+s32 FrontendWidgetAnim_SelectAnimation(FrontendWidgetAnimState* self,
+                                       FrontendTaskOutput* taskOut, CPed* ped) {
     struct Candidate {
         f32 m_fProb;
         u8 m_nOutA;
@@ -503,9 +559,16 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
         u8 m_nColor;
         u8 m_pad[3];
     };
+    typedef u32 (*CheckAnimEntryFn)(FrontendWidgetAnimState*, FrontendAnimCategory*,
+                                    u8, void*);
 
-    u8* colorData = *(u8**)D_004860E0 + (u32)self->m_nColorIndex * 0x2C;
-    u8* animBase = *(u8**)((u8*)D_00481960 + 8) + (u32)self->m_nAnimCategory * 0x40;
+    FrontendAnimColorStore* colorStore =
+        reinterpret_cast<FrontendAnimColorStore*>(D_004860E0);
+    FrontendAnimColorData* colorData =
+        &colorStore->m_pColorData[self->m_nColorIndex];
+    FrontendAnimCategory* animBase =
+        &reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960)
+             ->m_pCategories[self->m_nAnimCategory];
     u32 level = FUN_00179450(colorData, ped, self->m_pEntity);
 
     if (self->m_nAnimIndex != 0xFF) {
@@ -513,7 +576,7 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
             return 0;
         }
         if (level == ((self->m_nFlags2C >> 24) & 0xF) &&
-            ((u32 (*)(FrontendWidgetAnimState*, u8*, u8, void*))self->m_pVtable[0x20 / 4])(
+            ((CheckAnimEntryFn)self->m_pVtable[0x20 / 4])(
                 self, animBase, self->m_nAnimIndex, ped) == 0) {
             return 0;
         }
@@ -521,56 +584,60 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
 
     s32 candidateCount = 0;
     f32 ratio = FUN_00121ea8(self, ped);
-    u32 scaled = (u8)(s32)(ratio * 254.0f);
+    u8 scaled = static_cast<u8>(static_cast<s32>(ratio * 254.0f));
     s32 entryCount = FUN_001244f8(animBase);
     Candidate candidates[48];
 
     if (entryCount > 0) {
-        u8 invScaled = (u8)(0xFE - scaled);
+        u8 invScaled = static_cast<u8>(0xFE - scaled);
         for (s32 i = 0; i < entryCount; i++) {
-            FrontendAnimEntry* entry = (FrontendAnimEntry*)FUN_001244a0(animBase, i);
-            bool ok;
+            FrontendAnimEntry* entry =
+                reinterpret_cast<FrontendAnimEntry*>(FUN_001244a0(animBase, i));
+            bool valid;
             Candidate& candidate = candidates[candidateCount];
 
             if (i == 0) {
                 candidate.m_nOutA = 0;
                 candidate.m_nOutB = 0;
-                candidate.m_nOutC = (s8)invScaled;
-                ok = true;
+                candidate.m_nOutC = static_cast<s8>(invScaled);
+                valid = true;
             } else {
-                if (FUN_003cc580(self, animBase, (u8)i, (u32*)taskOut) == 0) {
+                if (FrontendAnimEntry_CheckConditions(self, animBase,
+                                                      static_cast<u8>(i), taskOut) == 0) {
                     continue;
                 }
-                ok = FUN_003ccda0(ratio, self, animBase, (u8)i,
-                                  &candidate.m_nOutA, &candidate.m_nOutB,
-                                  &candidate.m_nOutC);
+                valid = FUN_003ccda0(ratio, self, animBase, static_cast<u8>(i),
+                                     &candidate.m_nOutA, &candidate.m_nOutB,
+                                     &candidate.m_nOutC);
             }
-            if (!ok) {
+            if (!valid) {
                 continue;
             }
-            if (*(u8*)((u8*)D_00481960 + 0x1E) == entry->m_nAnimId) {
+            if (reinterpret_cast<FrontendAnimGroupConfig*>(D_00481960)
+                    ->m_nActiveAnimId == entry->m_nAnimId) {
                 continue;
             }
-            if (((u32 (*)(FrontendWidgetAnimState*, u8*, u8, void*))self->m_pVtable[0x20 / 4])(
-                    self, animBase, (u8)i, ped) != 0) {
+            if (((CheckAnimEntryFn)self->m_pVtable[0x20 / 4])(
+                    self, animBase, static_cast<u8>(i), ped) != 0) {
                 continue;
             }
 
             bool isDuplicate = false;
             for (s32 j = 0; j < candidateCount; j++) {
-                FrontendAnimEntry* prev =
-                    (FrontendAnimEntry*)FUN_001244a0(animBase, candidates[j].m_nIndex);
+                FrontendAnimEntry* prev = reinterpret_cast<FrontendAnimEntry*>(
+                    FUN_001244a0(animBase, candidates[j].m_nIndex));
                 if (prev->m_nItemCount == entry->m_nItemCount) {
-                    bool same = true;
+                    bool sameItems = true;
                     for (s32 k = 0; k < entry->m_nItemCount; k++) {
-                        u8* pa = (u8*)prev->m_pItems + k * 4;
-                        u8* pb = (u8*)entry->m_pItems + k * 4;
-                        if (pa[0] != pb[0] || pa[1] != pb[1]) {
-                            same = false;
+                        FrontendAnimItem* prevItem = &prev->m_pItems[k];
+                        FrontendAnimItem* item = &entry->m_pItems[k];
+                        if (prevItem->m_nId != item->m_nId ||
+                            prevItem->m_nCondition != item->m_nCondition) {
+                            sameItems = false;
                             break;
                         }
                     }
-                    if (same) {
+                    if (sameItems) {
                         isDuplicate = true;
                         break;
                     }
@@ -581,37 +648,42 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
             }
 
             candidate.m_nColor = FUN_00179410(colorData, entry);
-            candidate.m_nIndex = (u8)i;
-            bool add = true;
+            candidate.m_nIndex = static_cast<u8>(i);
+            bool addCandidate = true;
             for (s32 j = 0; j < candidateCount; j++) {
-                u32 rNew = FUN_003ccd30_Ret((u8*)self, ped, (u8)i);
-                u32 rOld = FUN_003ccd30_Ret((u8*)self, ped, candidates[j].m_nIndex);
-                if (rNew == rOld) {
-                    add = false;
-                    bool bVar1 = false;
-                    bool bVar2 = false;
-                    if (rNew == entry->m_nAnimId) {
-                        FrontendAnimEntry* oldEntry = (FrontendAnimEntry*)FUN_001244a0(
-                            animBase, candidates[j].m_nIndex);
-                        if (rNew == oldEntry->m_nAnimId) {
-                            bVar1 = true;
+                u32 newAnimId = FUN_003ccd30_Ret(reinterpret_cast<u8*>(self), ped,
+                                                static_cast<u8>(i));
+                u32 oldAnimId = FUN_003ccd30_Ret(reinterpret_cast<u8*>(self), ped,
+                                                candidates[j].m_nIndex);
+                if (newAnimId == oldAnimId) {
+                    addCandidate = false;
+                    bool compareOffsets = false;
+                    bool replaceCandidate = false;
+                    if (newAnimId == entry->m_nAnimId) {
+                        FrontendAnimEntry* oldEntry =
+                            reinterpret_cast<FrontendAnimEntry*>(FUN_001244a0(
+                                animBase, candidates[j].m_nIndex));
+                        if (newAnimId == oldEntry->m_nAnimId) {
+                            compareOffsets = true;
                         } else {
-                            bVar2 = true;
+                            replaceCandidate = true;
                         }
                     } else {
-                        bVar1 = true;
-                        FrontendAnimEntry* oldEntry = (FrontendAnimEntry*)FUN_001244a0(
-                            animBase, candidates[j].m_nIndex);
-                        if (rNew == oldEntry->m_nAnimId) {
-                            bVar1 = false;
+                        compareOffsets = true;
+                        FrontendAnimEntry* oldEntry =
+                            reinterpret_cast<FrontendAnimEntry*>(FUN_001244a0(
+                                animBase, candidates[j].m_nIndex));
+                        if (newAnimId == oldEntry->m_nAnimId) {
+                            compareOffsets = false;
                         }
                     }
-                    if (bVar1 &&
-                        (u32)(candidate.m_nOutA + candidate.m_nOutB) <
-                        (u32)(candidates[j].m_nOutA + candidates[j].m_nOutB)) {
-                        bVar2 = true;
+                    if (compareOffsets &&
+                        static_cast<u32>(candidate.m_nOutA + candidate.m_nOutB) <
+                            static_cast<u32>(candidates[j].m_nOutA +
+                                             candidates[j].m_nOutB)) {
+                        replaceCandidate = true;
                     }
-                    if (bVar2) {
+                    if (replaceCandidate) {
                         candidates[j].m_nOutA = candidate.m_nOutA;
                         candidates[j].m_nOutB = candidate.m_nOutB;
                         candidates[j].m_nOutC = candidate.m_nOutC;
@@ -620,7 +692,7 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
                     break;
                 }
             }
-            if (add) {
+            if (addCandidate) {
                 candidateCount++;
             }
         }
@@ -647,12 +719,12 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
                     cand.m_fProb = 0.001f;
                 }
             } else {
-                u8* colorTable = *(u8**)(colorData + 0xC);
-                u8* row = *(u8**)(colorTable + (u32)cand.m_nColor * 8 + 4);
-                cand.m_fProb = (f32)row[level];
+                FrontendAnimColorTableEntry* colorEntry =
+                    &colorData->m_pColorTable[cand.m_nColor];
+                cand.m_fProb = static_cast<f32>(colorEntry->m_pColorLevels[level]);
             }
-            FrontendAnimEntry* entry =
-                (FrontendAnimEntry*)FUN_001244a0(animBase, cand.m_nIndex);
+            FrontendAnimEntry* entry = reinterpret_cast<FrontendAnimEntry*>(
+                FUN_001244a0(animBase, cand.m_nIndex));
             if (entry->m_nAnimId == self->m_nAnimCategory) {
                 cand.m_fProb *= 0.16666667f;
             }
@@ -669,7 +741,7 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
                 }
             }
             u32 rnd = FUN_00408058();
-            f32 target = (f32)(s32)((rnd & 0xFFFF) % 100);
+            f32 target = static_cast<f32>(static_cast<s32>((rnd & 0xFFFF) % 100));
             if (candidateCount > 0 && !(target < candidates[0].m_fProb)) {
                 selected = 1;
                 while (selected < candidateCount &&
@@ -685,7 +757,7 @@ s32 FUN_003cc6d0(FrontendWidgetAnimState* self, FrontendTaskOutput* taskOut, voi
             self->m_nAlphaTimer = 0xFF;
         } else {
             self->m_nAlphaTimer =
-                chosen.m_nOutA + chosen.m_nOutB + (u8)scaled + chosen.m_nOutC;
+                chosen.m_nOutA + chosen.m_nOutB + scaled + chosen.m_nOutC;
         }
     }
     return 1;
