@@ -6,6 +6,19 @@
 #include "CPlayerInfo.h"
 #include "CPed.h"
 
+// CPathFind.h declares D_00487490 as CPathFind*; this unit keeps its legacy
+// array declaration for older functions, so suppress the header's declaration.
+#define D_00487490 D_00487490_PathFindHeaderDecl
+#include "CPathFind.h"
+#undef D_00487490
+#include "CModelInfo.h"
+#define CCAMERA_NO_RAW_CAMERA_GLOBAL
+#include "CCamera.h"
+#undef CCAMERA_NO_RAW_CAMERA_GLOBAL
+
+extern CPlayerInfo g_Players[] __asm__("D_004E4910");
+extern CPathFind* g_pThePaths __asm__("D_00487490");
+
 static inline f32 sqrtf(f32 x) {
     f32 res;
     __asm__("nop\n\tnop\n\tsqrt.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -85,7 +98,7 @@ extern s32 D_006F45C4[];
 extern f32 D_006F4CA0;
 
 void FUN_00472cf8(void);
-void FUN_00430290(void);
+void CCarCtrl_GenerateOneRandomCar(void) __asm__("FUN_00430290");
 void FUN_0043be00(void);
 u32 FUN_00408058(void);
 s64 FUN_00443bc8(u64 a, s32 b);
@@ -235,7 +248,7 @@ s32 FUN_0026ee50(f32 x, f32* outZ, s32 a);
 s32 FUN_001a7d68(s16 mi);
 void FUN_003c61e0(u8* ent, CVector* norm);
 void FUN_003ea0e0(u8* veh, s32 a);
-void FUN_0036ed60(f32 x, s32 a);
+void FUN_0036ed60(u32 x, s32 a);
 void FUN_003955d0(void* miPtr, u8* c1, u8* c2);
 void FUN_0042abb0(u8* veh);
 void FUN_003e90e8(u8* veh);
@@ -284,15 +297,15 @@ void CCarCtrl_GenerateRandomCars(void) {
     if (D_0048A96C < 30) {
         if (D_0048A994 == 0) {
             for (s32 i = 0; i < 6; i++) {
-                FUN_00430290();
+                CCarCtrl_GenerateOneRandomCar();
             }
         } else {
             D_0048A994--;
             if (D_0048A994 == 0) {
                 for (s32 i = 0; i < 100; i++) {
-                    FUN_00430290();
-                    FUN_00430290();
-                    FUN_00430290();
+                    CCarCtrl_GenerateOneRandomCar();
+                    CCarCtrl_GenerateOneRandomCar();
+                    CCarCtrl_GenerateOneRandomCar();
                 }
                 D_004CD61C = 20;
             }
@@ -307,20 +320,29 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430148);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00430290(void) {
+void CCarCtrl_GenerateOneRandomCar(void) {
     u32 playerIdx = D_004CD128;
+    CPlayerInfo* player = &g_Players[playerIdx];
     bool bEmergency = false;
-    s16 node1[4] = {0, 0, 0, 0};
-    s16 node2[4] = {0, 0, 0, 0};
-    s32 bBehind = 0;
+    CAutoPilotPathNode node1;
+    node1.m_nAttachedNode = 0;
+    node1.m_nLinkIndex = 0;
+    node1.m_nDirection = 0;
+    node1.m_pad05 = 0;
+    CAutoPilotPathNode node2;
+    node2.m_nAttachedNode = 0;
+    node2.m_nLinkIndex = 0;
+    node2.m_nDirection = 0;
+    node2.m_pad05 = 0;
+    bool bTopDownCamera = false;
 
-    CVectorPad playerPos = *(CVectorPad*)FUN_0024a458(playerIdx);
-    CVectorPad playerSpd = *(CVectorPad*)FUN_0024a238();
+    CVectorPad playerPos = *reinterpret_cast<CVectorPad*>(FUN_0024a458(playerIdx));
+    CVectorPad playerSpd = *reinterpret_cast<CVectorPad*>(FUN_0024a238());
 
     u16 zoneFreqs[40];
     FUN_00368260(D_00488C60, &playerPos, zoneFreqs);
-    f32 density = (f32)(s32)((f32)zoneFreqs[0] * *(f32*)(D_004E4910 + playerIdx * 0x190 + 0x148));
-    *(s16*)(D_004E4910 + playerIdx * 0x190 + 0x144) = (s16)(s32)density;
+    f32 density = (f32)(s32)((f32)zoneFreqs[0] * player->m_fRoadDensity);
+    player->m_nTrafficMultiplier = (s16)(s32)density;
     if ((f32)((s32)density & 0xFFFF) * D_0048A968 * D_0048A680 <= (f32)D_0048A96C) {
         return;
     }
@@ -331,11 +353,11 @@ void FUN_00430290(void) {
         return;
     }
 
-    u8* playerPed = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
-    s32 wantedLevel = *(s32*)(playerPed + 0x920);
+    CPed* playerPed = player->m_pPed;
+    s32 wantedLevel = playerPed->m_nWantedLevel;
     if (wantedLevel > 1 &&
-        D_0048A970 < (s32)*(u8*)(playerPed + 0x91A) &&
-        *(u8*)(playerPed + 0x918) < *(u8*)(playerPed + 0x919) &&
+        D_0048A970 < (s32)playerPed->m_nMaxLawEnforcerVehicles &&
+        playerPed->m_nCurrentCops < playerPed->m_nMaxCops &&
         D_00489F7C == 0) {
         u32 rnd = FUN_00408058();
         switch (wantedLevel) {
@@ -377,30 +399,30 @@ void FUN_00430290(void) {
 
     f32 dirX, dirY, distMax, cosAngle;
     s32 bUseDir = 1;
-    if (D_006F44E8 < -0.9f) {
+    if (TheCamera.GetForward().z < -0.9f) {
         dirX = 0.707f;
         dirY = 0.707f;
-        bBehind = 1;
+        bTopDownCamera = true;
         bUseDir = 1;
         cosAngle = -1.0f;
         distMax = 55.0f;
     } else {
-        u8* playerVeh = FUN_0024a2d0();
-        if (playerVeh == NULL) {
+        CVehicle* playerVehicle = reinterpret_cast<CVehicle*>(FUN_0024a2d0());
+        if (playerVehicle == NULL) {
             bUseDir = 1;
-            dirX = D_006F4534;
-            dirY = D_006F4538;
+            dirX = TheCamera.CamFrontXNorm;
+            dirY = TheCamera.CamFrontYNorm;
             if ((D_004CD124 & 1) == 0) {
                 cosAngle = 0.707f;
-                distMax = D_006F4CA0 * 110.0f;
+                distMax = TheCamera.GenerationDistMultiplier * 110.0f;
             } else {
                 bUseDir = 0;
                 cosAngle = 0.707f;
                 distMax = 40.0f;
             }
         } else {
-            f32 vx = *(f32*)(playerVeh + 0x140);
-            f32 vy = *(f32*)(playerVeh + 0x144);
+            f32 vx = playerVehicle->m_vecFrictionMoveSpeed.x;
+            f32 vy = playerVehicle->m_vecFrictionMoveSpeed.y;
             f32 spd = sqrtf(vx * vx + vy * vy);
             if (spd > 0.4f) {
                 dirX = vx / spd;
@@ -409,7 +431,7 @@ void FUN_00430290(void) {
                 if (m < 2) {
                     bUseDir = 1;
                     cosAngle = 0.85f;
-                    distMax = D_006F4CA0 * 110.0f;
+                    distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 } else if (m == 3) {
                     bUseDir = 0;
                     cosAngle = 0.707f;
@@ -417,7 +439,7 @@ void FUN_00430290(void) {
                 } else {
                     bUseDir = 1;
                     cosAngle = 0.707f;
-                    distMax = D_006F4CA0 * 110.0f;
+                    distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 }
             } else if (spd > 0.1f) {
                 dirX = vx / spd;
@@ -426,11 +448,11 @@ void FUN_00430290(void) {
                 if (m == 0) {
                     bUseDir = 1;
                     cosAngle = 0.85f;
-                    distMax = D_006F4CA0 * 110.0f;
+                    distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 } else if (m == 1) {
                     bUseDir = 1;
                     cosAngle = 0.707f;
-                    distMax = D_006F4CA0 * 110.0f;
+                    distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 } else {
                     bUseDir = 0;
                     cosAngle = 0.707f;
@@ -438,11 +460,11 @@ void FUN_00430290(void) {
                 }
             } else {
                 bUseDir = 1;
-                dirX = D_006F4534;
-                dirY = D_006F4538;
+                dirX = TheCamera.CamFrontXNorm;
+                dirY = TheCamera.CamFrontYNorm;
                 if ((D_004CD124 & 1) == 0) {
                     cosAngle = 0.707f;
-                    distMax = D_006F4CA0 * 110.0f;
+                    distMax = TheCamera.GenerationDistMultiplier * 110.0f;
                 } else {
                     bUseDir = 0;
                     cosAngle = 0.707f;
@@ -454,7 +476,8 @@ void FUN_00430290(void) {
 
     CVector curPos;
     FUN_0024a150(&curPos);
-    s32 closestNode = FUN_00268880(D_006F4CA0 * 110.0f, D_00487490, &curPos, 0, 0, 0, 0, 2, 0);
+    CPathFind* paths = g_pThePaths;
+    s32 closestNode = FUN_00268880(TheCamera.GenerationDistMultiplier * 110.0f, paths, &curPos, 0, 0, 0, 0, 2, 0);
     if (closestNode == -1) {
         return;
     }
@@ -462,19 +485,19 @@ void FUN_00430290(void) {
     if (rating == 13 || rating == 24) {
         bIgnoreDisabled = (wantedLevel > 0);
     }
-    u8* nodes = (u8*)D_00487490[0];
+    CPathNode* pathNodes = paths->m_pathNodes;
     CVector spawnPos;
     s32 n1Idx, n2Idx;
     f32 t;
-    if (FUN_00267928(playerPos.x, playerPos.y, dirX, dirY, distMax, cosAngle, D_00487490, bUseDir,
+    if (FUN_00267928(playerPos.x, playerPos.y, dirX, dirY, distMax, cosAngle, paths, bUseDir,
                      &spawnPos, &n1Idx, &n2Idx, &t, bIgnoreDisabled,
-                     (*(u16*)(nodes + closestNode * 10 + 8) >> 8) & 1) == 0) {
+                     (pathNodes[closestNode].m_flags >> 8) & 1) == 0) {
         return;
     }
 
-    s32 bWater = 0;
-    u8 d1 = D_00487498[(*(u16*)(nodes + n2Idx * 10 + 8) >> 12) & 3];
-    u8 d2 = D_00487498[(*(u16*)(nodes + n1Idx * 10 + 8) >> 12) & 3];
+    bool bWater = false;
+    u8 d1 = D_00487498[(pathNodes[n2Idx].m_flags >> 12) & 3];
+    u8 d2 = D_00487498[(pathNodes[n1Idx].m_flags >> 12) & 3];
     u8 minDensity = (d2 < d1) ? d2 : d1;
     if (FUN_0043c938() == 0) {
         return;
@@ -483,11 +506,11 @@ void FUN_00430290(void) {
         return;
     }
 
-    if ((*(u16*)(nodes + n1Idx * 10 + 8) & 0x100) != 0) {
+    if ((pathNodes[n1Idx].m_flags & 0x100) != 0) {
         if (D_0048A9C0 == 0) {
             return;
         }
-        bWater = 1;
+        bWater = true;
         if (rating == 13 || rating == 24) {
             model = 0xDB;
             rating = 23;
@@ -510,12 +533,12 @@ void FUN_00430290(void) {
         }
     }
 
-    if (bWater == 0) {
+    if (!bWater) {
         s32 z1 = FUN_00367bb0(D_00488C60, &playerPos);
-        s32 z2 = FUN_00367bb0(D_00488C60, (CVectorPad*)&spawnPos);
+        s32 z2 = FUN_00367bb0(D_00488C60, reinterpret_cast<CVectorPad*>(&spawnPos));
         if (z1 != z2) {
             u16 spawnFreqs[40];
-            FUN_00368260(D_00488C60, (CVectorPad*)&spawnPos, spawnFreqs);
+            FUN_00368260(D_00488C60, reinterpret_cast<CVectorPad*>(&spawnPos), spawnFreqs);
             if (bEmergency) {
                 model = FUN_00432be8();
                 rating = (model == 0xBF) ? 24 : 13;
@@ -538,77 +561,99 @@ void FUN_00430290(void) {
 
     s16 colCount[8];
     colCount[0] = 0;
-    FUN_00195380(bWater != 0 ? 40.0f : 10.0f, &spawnPos, 1, colCount, 2, 0, 0, 1, 1);
+    FUN_00195380(bWater ? 40.0f : 10.0f, &spawnPos, 1, colCount, 2, 0, 0, 1, 1);
     if (colCount[0] != 0) {
         return;
     }
 
-    u16* links = (u16*)D_00487490[0x1EE8];
-    u16* linkCarIdx = (u16*)D_00487490[2];
-    u8* carLinks = (u8*)D_00487490[1];
-    s16 baseLink = *(s16*)(nodes + n1Idx * 10 + 6);
-    u32 numLinks = *(u16*)(nodes + n1Idx * 10 + 8) & 0xF;
+    CPathNode* node1Path = &pathNodes[n1Idx];
+    CPathNode* node2Path = &pathNodes[n2Idx];
+    u16* links = paths->m_connections;
+    s16* linkCarIdx = paths->m_carPathConnections;
+    CCarPathLink* carLinks = paths->m_carPathLinks;
+    s16 baseLink = node1Path->m_firstLink;
+    u32 numLinks = node1Path->NumLinks();
     s32 linkIdx = 0;
     for (; linkIdx < (s32)numLinks; linkIdx++) {
         if ((links[baseLink + linkIdx] & 0x3FFF) == (u32)n2Idx) break;
     }
-    s16 carLink = (s16)linkCarIdx[baseLink + linkIdx];
-    u16* pCarLink = (u16*)(carLinks + carLink * 4);
-    u32 maxLanes = ((pCarLink[0] & 0x3FFF) == (u32)n2Idx) ? (pCarLink[1] & 7) : ((pCarLink[1] >> 3) & 7);
+    s16 carLink = linkCarIdx[baseLink + linkIdx];
+    CCarPathLink* pCarLink = &carLinks[carLink];
+    u32 maxLanes = ((pCarLink->m_attachedToNode & 0x3FFF) == (u32)n2Idx)
+                       ? (pCarLink->m_flags & 7)
+                       : ((pCarLink->m_flags >> 3) & 7);
     if (maxLanes == 0) {
         return;
     }
 
-    u8* mi = (model < D_004CD10C) ? (u8*)D_00486518[model] : NULL;
-    s32 vehType = *(s32*)(mi + 0x54);
-    u8* veh = NULL;
-    if (vehType == 6) {
-        veh = FUN_00335298(FUN_003e68e0(0x6C0), model, 1);
-    } else if (vehType == 8) {
-        veh = FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 1);
-    } else if (vehType == 2 || vehType == 1) {
-        veh = FUN_0019c200(FUN_003e68e0(0x4A0), model, 1);
-    } else if (vehType == 9) {
-        veh = FUN_00401b58(FUN_003e68e0(0x860), model, 1);
+    CVehicle* vehicle = NULL;
+    if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 6) {
+        vehicle = reinterpret_cast<CVehicle*>(FUN_00335298(FUN_003e68e0(0x6C0), model, 1));
+    } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 8) {
+        vehicle = reinterpret_cast<CVehicle*>(FUN_0024ebc8(FUN_003e68e0(0x6F0), model, 1));
+    } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 2) {
+        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
+    } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 9) {
+        vehicle = reinterpret_cast<CVehicle*>(FUN_00401b58(FUN_003e68e0(0x860), model, 1));
+    } else if (reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model))->m_vehicleType == 1) {
+        vehicle = reinterpret_cast<CVehicle*>(FUN_0019c200(FUN_003e68e0(0x4A0), model, 1));
     } else {
-        veh = FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1);
+        vehicle = reinterpret_cast<CVehicle*>(FUN_001337f0(FUN_003e68e0(0x820), model, 1, 1));
     }
+    u8* veh = reinterpret_cast<u8*>(vehicle);
 
-    node1[0] = (s16)n1Idx;
-    node2[0] = (s16)n2Idx;
+    node1.m_nAttachedNode = (s16)n1Idx;
+    node2.m_nAttachedNode = (s16)n2Idx;
     if (rating == 23) {
-        *(u8*)(veh + 0x216) = 0;
-        *(u8*)(veh + 0x214) = 2;
+        vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+        vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
         s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
-        *(s8*)(veh + 0x217) = spd;
-        *(f32*)(veh + 0x208) = (f32)spd;
-        *(u8*)(veh + 0x215) = FUN_0042b1c0(veh);
-        *(u64*)(veh + 0x268) |= 0x1000ULL;
-    } else if (rating == 13 || rating == 24) {
-        *(u8*)(veh + 0x216) = 0;
-        *(u64*)(veh + 0x218) |= 0x80000ULL;
+        vehicle->AutoPilot.m_nCruiseSpeed = spd;
+        vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
+        vehicle->AutoPilot.m_nCarMission = FUN_0042b1c0(veh);
+        vehicle->m_nFlags268 |= 0x1000ULL;
+    } else if (rating == 13) {
+        vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+        vehicle->AutoPilot.m_nFlags |= 0x80000ULL;
         if (wantedLevel == 0) {
-            *(u8*)(veh + 0x215) = 1;
-            *(u8*)(veh + 0x214) = 0;
+            vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
             s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
-            *(s8*)(veh + 0x217) = spd;
-            *(f32*)(veh + 0x208) = (f32)spd;
+            vehicle->AutoPilot.m_nCruiseSpeed = spd;
+            vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
         } else {
             s8 spd = FUN_0042b210(veh);
-            *(s8*)(veh + 0x217) = spd;
-            *(f32*)(veh + 0x208) = (f32)spd;
-            *(u8*)(veh + 0x215) = (rating == 13) ? FUN_0042b050(veh) : FUN_0042b140(veh);
-            *(u8*)(veh + 0x214) = 2;
+            vehicle->AutoPilot.m_nCruiseSpeed = spd;
+            vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
+            vehicle->AutoPilot.m_nCarMission = FUN_0042b050(veh);
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
         }
-        if (rating == 13 && model == 0xC1) {
-            *(u8*)(veh + 0x224) = 0;
-            *(u8*)(veh + 0x225) = 0;
-            *(u8*)(veh + 0x226) = 0;
-            *(u8*)(veh + 0x228) = 0;
-            *(u8*)(veh + 0x229) = 0;
-            *(u8*)(veh + 0x22A) = 0;
+        if (model == 0xC1) {
+            vehicle->m_aColIndices1[0] = 0;
+            vehicle->m_aColIndices1[1] = 0;
+            vehicle->m_aColIndices1[2] = 0;
+            vehicle->m_aColIndices2[0] = 0;
+            vehicle->m_aColIndices2[1] = 0;
+            vehicle->m_aColIndices2[2] = 0;
         }
-        *(u64*)(veh + 0x268) |= 0x1000ULL;
+        vehicle->m_nFlags268 |= 0x1000ULL;
+    } else if (rating == 24) {
+        vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+        vehicle->AutoPilot.m_nFlags |= 0x80000ULL;
+        if (wantedLevel == 0) {
+            vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+            s8 spd = (s8)(FUN_004080b8() * 4.0f + 12.0f);
+            vehicle->AutoPilot.m_nCruiseSpeed = spd;
+            vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
+        } else {
+            s8 spd = FUN_0042b210(veh);
+            vehicle->AutoPilot.m_nCruiseSpeed = spd;
+            vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)spd;
+            vehicle->AutoPilot.m_nCarMission = FUN_0042b140(veh);
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+        }
+        vehicle->m_nFlags268 |= 0x1000ULL;
     } else {
         s8 spd = (s8)(FUN_004080b8() * 5.0f + 9.0f);
         if (rating == 3) {
@@ -616,30 +661,32 @@ void FUN_00430290(void) {
         } else if (rating == 1) {
             spd = (s8)(FUN_004080b8() * 3.0f + 7.0f);
         }
-        *(s8*)(veh + 0x217) = spd;
-        u8* col = *(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14);
-        if (*(f32*)(col + 0x24) - *(f32*)(col + 0x14) > 10.0f || rating == 5) {
-            *(s8*)(veh + 0x217) = (s8)(((s32)*(s8*)(veh + 0x217) * 3) / 4);
+        vehicle->AutoPilot.m_nCruiseSpeed = spd;
+        CVehicleModelInfo* vehicleModel =
+            reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]);
+        CColModel* colModel = vehicleModel->base.GetColModel();
+        if (colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y > 10.0f || rating == 5) {
+            vehicle->AutoPilot.m_nCruiseSpeed = (s8)(((s32)vehicle->AutoPilot.m_nCruiseSpeed * 3) / 4);
         }
-        *(u8*)(veh + 0x215) = 1;
-        *(u8*)(veh + 0x216) = 0;
-        *(u8*)(veh + 0x214) = 0;
-        *(f32*)(veh + 0x208) = (f32)*(s8*)(veh + 0x217);
+        vehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+        vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+        vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+        vehicle->AutoPilot.m_fMaxTrafficSpeed = (f32)vehicle->AutoPilot.m_nCruiseSpeed;
     }
 
-    if (*(s16*)(veh + 0x56) == 0xF4) {
-        *(u64*)(veh + 0x268) |= 0x200000ULL;
+    if (vehicle->m_nModelIndex == 0xF4) {
+        vehicle->m_nFlags268 |= 0x200000ULL;
     }
-    node2[1] = carLink;
-    *((u8*)node1 + 5) = (u8)((FUN_00408058() & 0xFFFF) % maxLanes);
+    node2.m_nLinkIndex = carLink;
+    node1.m_pad05 = (u8)((FUN_00408058() & 0xFFFF) % maxLanes);
 
-    s16* pn1 = (s16*)(nodes + n1Idx * 10);
-    s16* pn2 = (s16*)(nodes + n2Idx * 10);
-    f32 segDx = (f32)pn1[0] * 0.125f - (f32)pn2[0] * 0.125f;
-    f32 segDy = (f32)pn1[1] * 0.125f - (f32)pn2[1] * 0.125f;
+    f32 segDx = node1Path->GetX() - node2Path->GetX();
+    f32 segDy = node1Path->GetY() - node2Path->GetY();
     f32 segLen = sqrtf(segDx * segDx + segDy * segDy);
-    u8* vCol = *(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14);
-    f32 halfLen = (*(f32*)(vCol + 0x24) - *(f32*)(vCol + 0x14)) * 0.5f + 1.0f;
+    CVehicleModelInfo* vehModel =
+        reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]);
+    CColModel* vehColModel = vehModel->base.GetColModel();
+    f32 halfLen = (vehColModel->m_boundBox.m_vecMax.y - vehColModel->m_boundBox.m_vecMin.y) * 0.5f + 1.0f;
     if (segLen * 0.5f < halfLen) {
         t = 0.5f;
     } else {
@@ -648,23 +695,23 @@ void FUN_00430290(void) {
         if (t < minT) t = minT;
         if (t > maxT) t = maxT;
     }
-    *((s8*)node2 + 4) = ((s32)n2Idx <= n1Idx) ? 1 : -1;
-    *((s8*)node2 + 5) = *((s8*)node1 + 5);
+    node2.m_nDirection = ((s32)n2Idx <= n1Idx) ? 1 : -1;
+    node2.m_pad05 = node1.m_pad05;
 
-    if ((*(u16*)(nodes + n1Idx * 10 + 8) & 0xF) != 1) {
+    if (node1Path->NumLinks() != 1) {
         s16 prevLink = carLink;
         u32 randIdx;
         do {
-            u32 nl = *(u16*)(nodes + n1Idx * 10 + 8) & 0xF;
+            u32 nl = node1Path->NumLinks();
             randIdx = (FUN_00408058() & 0xFFFF) % nl;
-            prevLink = (s16)linkCarIdx[*(s16*)(nodes + n1Idx * 10 + 6) + randIdx];
+            prevLink = linkCarIdx[node1Path->m_firstLink + randIdx];
         } while (prevLink == carLink);
-        *((s8*)node1 + 4) = ((s32)(links[*(s16*)(nodes + n1Idx * 10 + 6) + randIdx] & 0x3FFF) < n1Idx) ? -1 : 1;
+        node1.m_nDirection = ((s32)(links[node1Path->m_firstLink + randIdx] & 0x3FFF) < n1Idx) ? -1 : 1;
 
-        f32 z2 = (f32)*((s8*)pn2 + 4); if (*((s8*)pn2 + 4) < 0) z2 -= 100.0f;
-        f32 z1 = (f32)*((s8*)pn1 + 4); if (*((s8*)pn1 + 4) < 0) z1 -= 100.0f;
-        f32 fdx = (f32)pn2[0] * 0.125f - (f32)pn1[0] * 0.125f;
-        f32 fdy = (f32)pn2[1] * 0.125f - (f32)pn1[1] * 0.125f;
+        f32 z2 = node2Path->GetZ();
+        f32 z1 = node1Path->GetZ();
+        f32 fdx = node2Path->GetX() - node1Path->GetX();
+        f32 fdy = node2Path->GetY() - node1Path->GetY();
         f32 fdz = z2 - z1;
         f32 flen2d = sqrtf(fdx * fdx + fdy * fdy);
         f32 rx = 1.0f, ry = fdy;
@@ -680,25 +727,27 @@ void FUN_00430290(void) {
             fy = fdy * inv;
             fz = fdz * inv;
         }
-        *(f32*)(veh + 0x10) = fx;
-        *(f32*)(veh + 0x14) = fy;
-        *(f32*)(veh + 0x18) = fz;
-        *(f32*)(veh + 0x00) = ry;
-        *(f32*)(veh + 0x04) = -rx;
-        *(f32*)(veh + 0x08) = 0.0f;
-        *(f32*)(veh + 0x20) = 0.0f;
-        *(f32*)(veh + 0x24) = 0.0f;
-        *(f32*)(veh + 0x28) = 1.0f;
-        node1[1] = prevLink;
+        vehicle->m_matrix.up.x = fx;
+        vehicle->m_matrix.up.y = fy;
+        vehicle->m_matrix.up.z = fz;
+        vehicle->m_matrix.right.x = ry;
+        vehicle->m_matrix.right.y = -rx;
+        vehicle->m_matrix.right.z = 0.0f;
+        vehicle->m_matrix.at.x = 0.0f;
+        vehicle->m_matrix.at.y = 0.0f;
+        vehicle->m_matrix.at.z = 1.0f;
+        node1.m_nLinkIndex = prevLink;
 
-        FUN_00472688(spawnPos.x, spawnPos.y, spawnPos.z, veh);
-        FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
+        vehicle->SetPosn(spawnPos.x, spawnPos.y, spawnPos.z);
+        FUN_002d1bc0(reinterpret_cast<u8*>(&vehicle->AutoPilot), &node1, &node2, veh, 0);
         CVector initSpd;
-        FUN_002d16a8((f32)(s32)(D_004CD104 - *(s32*)(veh + 0x1F0)) / (f32)*(s32*)(veh + 0x1F4),
-                     veh + 0x180, (CVectorPad*)&spawnPos, &initSpd);
+        FUN_002d16a8((f32)(D_004CD104 - vehicle->AutoPilot.m_nTimeEnteredCurve) /
+                         (f32)vehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
+                     reinterpret_cast<u8*>(&vehicle->AutoPilot),
+                     reinterpret_cast<CVectorPad*>(&spawnPos), &initSpd);
 
-        f32 backDx = (f32)pn1[0] * 0.125f - (f32)pn2[0] * 0.125f;
-        f32 backDy = (f32)pn1[1] * 0.125f - (f32)pn2[1] * 0.125f;
+        f32 backDx = node1Path->GetX() - node2Path->GetX();
+        f32 backDy = node1Path->GetY() - node2Path->GetY();
         f32 backDz = z1 - z2;
         f32 bScale = 2.0f / sqrtf(backDx * backDx + backDy * backDy + backDz * backDz);
         CVectorPad testPos;
@@ -708,16 +757,16 @@ void FUN_00430290(void) {
         bool bHitGround = false;
         f32 hitZ = 1e9f;
         CVector hitNorm;
-        if (bWater == 0) {
+        if (!bWater) {
             testPos.z = estZ + 1.5f;
             CVectorPad hitPos;
-            u8 hitEnt[4];
-            if (FUN_001921a0(1000.0f, &testPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0) {
+            CEntity* hitEntity;
+            if (FUN_001921a0(1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0) {
                 bHitGround = true;
                 FUN_00108d58(&hitNorm, &hitPos);
                 hitZ = hitPos.z;
             }
-            if (FUN_001921a0(-1000.0f, &testPos, &hitPos, hitEnt, 1, 0, 0, 0, 1) != 0 &&
+            if (FUN_001921a0(-1000.0f, &testPos, &hitPos, &hitEntity, 1, 0, 0, 0, 1) != 0 &&
                 fabsf_c(hitPos.z - estZ) < fabsf_c(hitZ - estZ)) {
                 bHitGround = true;
                 FUN_00108d58(&hitNorm, &hitPos);
@@ -733,24 +782,26 @@ void FUN_00430290(void) {
         if (hitZ == 1e9f || fabsf_c(hitZ - testPos.z) > 7.0f) {
             goto cleanup;
         }
-        if (FUN_001a7d68(*(s16*)(veh + 0x56)) == 0) {
-            testPos.z = hitZ + (*(f32 (**)(u8*))(*(u8**)(veh + 0x5C) + 0xC4))(veh);
+        if (CModelInfo::IsBoatModel(vehicle->m_nModelIndex) == 0) {
+            testPos.z = hitZ + vehicle->GetHeightAboveRoad();
         } else {
-            *(u64*)(veh + 0x260) |= 0x80000000000000ULL;
+            vehicle->m_nFlags260 |= 0x80000000000000ULL;
             testPos.z = hitZ;
         }
-        FUN_00472688(testPos.x, testPos.y, testPos.z, veh);
+        vehicle->SetPosn(testPos.x, testPos.y, testPos.z);
         if (bHitGround) {
             FUN_003c61e0(veh, &hitNorm);
         }
-        FUN_002d1bc0(veh + 0x180, node1, node2, veh, 0);
-        FUN_002d16a8((f32)(s32)(D_004CD104 - *(s32*)(veh + 0x1F0)) / (f32)*(s32*)(veh + 0x1F4),
-                     veh + 0x180, (CVectorPad*)&spawnPos, &initSpd);
-        CVector scaledSpd;
+        FUN_002d1bc0(reinterpret_cast<u8*>(&vehicle->AutoPilot), &node1, &node2, veh, 0);
+        FUN_002d16a8((f32)(D_004CD104 - vehicle->AutoPilot.m_nTimeEnteredCurve) /
+                         (f32)vehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
+                     reinterpret_cast<u8*>(&vehicle->AutoPilot),
+                     reinterpret_cast<CVectorPad*>(&spawnPos), &initSpd);
+        CVectorPad scaledSpd;
         scaledSpd.x = initSpd.x * 0.016666668f;
         scaledSpd.y = initSpd.y * 0.016666668f;
         scaledSpd.z = initSpd.z * 0.016666668f;
-        FUN_003562c0(veh, &scaledSpd);
+        vehicle->SetFrictionMoveSpeed(scaledSpd);
 
         f32 relVx = scaledSpd.x - playerSpd.x;
         f32 relVy = scaledSpd.y - playerSpd.y;
@@ -759,140 +810,149 @@ void FUN_00430290(void) {
 
         if (rating == 23) {
             FUN_003ea0e0(veh, 1);
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
         } else if (rating == 13 || rating == 24) {
-            u64 statusVal = (*(u8*)(veh + 0x215) == 1) ? 0x20ULL : 0x30ULL;
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | statusVal;
+            u64 statusVal = (vehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) ? 0x20ULL : 0x30ULL;
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | statusVal;
             FUN_003ea0e0(veh, 1);
         } else {
             u64 statusVal = bWater ? 0x30ULL : 0x20ULL;
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | statusVal;
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | statusVal;
         }
-        FUN_0036ed60(*(f32*)(veh + 0x50), 0);
+        FUN_0036ed60(reinterpret_cast<u32>(vehicle->m_pRwObject), 0);
 
-        if (FUN_003c4318(veh) == 0) {
-            f32 d = sqrtf((playerPos.x - *(f32*)(veh + 0x30)) * (playerPos.x - *(f32*)(veh + 0x30)) +
-                          (playerPos.y - *(f32*)(veh + 0x34)) * (playerPos.y - *(f32*)(veh + 0x34)));
-            f32 limit = ((*(u64*)(veh + 0x260) & 0x80000000000000ULL) != 0) ? 90.0f : 60.0f;
-            if (d > limit && (bBehind ^ 1) != 0) {
+        if (vehicle->GetIsOnScreen() == 0) {
+            f32 dx = playerPos.x - vehicle->m_matrix.pos.x;
+            f32 dy = playerPos.y - vehicle->m_matrix.pos.y;
+            f32 d = sqrtf(dx * dx + dy * dy);
+            f32 limit = ((vehicle->m_nFlags260 & 0x80000000000000ULL) != 0) ? 90.0f : 60.0f;
+            if (d > limit && !bTopDownCamera) {
                 goto cleanup;
             }
         } else {
-            f32 d = sqrtf((playerPos.x - *(f32*)(veh + 0x30)) * (playerPos.x - *(f32*)(veh + 0x30)) +
-                          (playerPos.y - *(f32*)(veh + 0x34)) * (playerPos.y - *(f32*)(veh + 0x34)));
-            f32 maxD = D_006F4CA0 * 160.0f;
-            if ((*(u64*)(veh + 0x260) & 0x80000000000000ULL) != 0) maxD *= 1.5f;
-            if (d > maxD || d < D_006F4CA0 * 100.0f) {
+            f32 dx = playerPos.x - vehicle->m_matrix.pos.x;
+            f32 dy = playerPos.y - vehicle->m_matrix.pos.y;
+            f32 d = sqrtf(dx * dx + dy * dy);
+            f32 maxD = TheCamera.GenerationDistMultiplier * 160.0f;
+            if ((vehicle->m_nFlags260 & 0x80000000000000ULL) != 0) maxD *= 1.5f;
+            if (d > maxD || d < TheCamera.GenerationDistMultiplier * 100.0f) {
                 goto cleanup;
             }
-            f32 camD = sqrtf((D_006F4500 - *(f32*)(veh + 0x30)) * (D_006F4500 - *(f32*)(veh + 0x30)) +
-                             (D_006F4504 - *(f32*)(veh + 0x34)) * (D_006F4504 - *(f32*)(veh + 0x34)));
-            if (camD < D_006F4CA0 * 82.5f || bBehind != 0 || *(s16*)(veh + 0x56) == 0xF8) {
+            f32 camDx = TheCamera.GetPosition().x - vehicle->m_matrix.pos.x;
+            f32 camDy = TheCamera.GetPosition().y - vehicle->m_matrix.pos.y;
+            f32 camD = sqrtf(camDx * camDx + camDy * camDy);
+            if (camD < TheCamera.GenerationDistMultiplier * 82.5f || bTopDownCamera || vehicle->m_nModelIndex == 0xF8) {
                 goto cleanup;
             }
         }
 
-        f32 radius = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x0C);
-        if (bBehind != 0) {
-            FUN_00195380(radius + 20.0f, (CVector*)(veh + 0x30), 1, colCount, 2, 0, 0, 1, 0);
+        CVehicleModelInfo* radiusModel =
+            reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]);
+        f32 radius = radiusModel->base.GetColModel()->m_boundSphere.m_fRadius;
+        if (bTopDownCamera) {
+            FUN_00195380(radius + 20.0f, reinterpret_cast<CVector*>(&vehicle->m_matrix.pos),
+                         1, colCount, 2, 0, 0, 1, 0);
             if (colCount[0] != 0) goto cleanup;
         }
-        FUN_00195380(radius, (CVector*)(veh + 0x30), 1, colCount, 2, 0, 0, 1, 1);
+        FUN_00195380(radius, reinterpret_cast<CVector*>(&vehicle->m_matrix.pos),
+                     1, colCount, 2, 0, 0, 1, 1);
         if (colCount[0] != 0 || relVx * relPx + relVy * relPy >= 0.0f) {
             goto cleanup;
         }
 
-        void* miPtr = (*(s16*)(veh + 0x56) < D_004CD10C) ? D_00486518[*(s16*)(veh + 0x56)] : NULL;
-        FUN_003955d0(miPtr, veh + 0x224, veh + 0x228);
+        CVehicleModelInfo* spawnModel =
+            reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
+        FUN_003955d0(spawnModel, vehicle->m_aColIndices1, vehicle->m_aColIndices2);
         FUN_0018f8f8(veh);
         if (rating == 13 || rating == 24 || rating == 23) {
             FUN_0042abb0(veh);
         } else {
             s32 numPeds = 0;
-            FUN_003e90e8(veh);
-            u8 maxPass = *(u8*)(veh + 0x235);
+            vehicle->SetUpDriver();
+            u8 maxPass = vehicle->m_nMaxPassengers;
             for (u32 p = 0; p < maxPass; p++) {
                 if (FUN_004080b8() < 0.125f) numPeds++;
             }
-            s16 miIdx = *(s16*)(veh + 0x56);
-            if (FUN_001a7e08(miIdx) != 0) {
+            s16 miIdx = vehicle->m_nModelIndex;
+            if (CModelInfo::IsCarModel(miIdx) != 0) {
                 if (D_0048F048 == 0) FUN_0046fe00(0);
                 s32 txd = FUN_00224e48(D_0048F048, D_004C8AC0);
-                void* pMi = (miIdx < D_004CD10C) ? D_00486518[miIdx] : NULL;
-                s32 vTxd = (*(s32 (**)(void*))(*(u8**)((u8*)pMi + 0x24) + 0x28))(pMi);
+                CBaseModelInfo* pMi = CModelInfo::GetModelInfo(miIdx);
+                s32 vTxd = pMi->GetAnimFileIndex();
                 if (vTxd == txd && numPeds > 0) numPeds = 1;
             }
-            if (*(s32*)(veh + 0x354) == 9) numPeds = 0;
+            if (vehicle->m_vehType == 9) numPeds = 0;
             for (s32 i = 0; i < numPeds; i++) {
-                FUN_003e91b0(veh, i);
-                u8* pass = FUN_003f3968(veh, i);
-                if (pass != NULL) {
-                    *(u64*)(pass + 0x1D0) |= 0x40000ULL;
+                vehicle->SetupPassenger(i);
+                if (vehicle->GetPassenger(i) != NULL) {
+                    CPed* pass = vehicle->GetPassenger(i);
+                    pass->m_nPedFlags |= 0x40000ULL;
                     D_004CD31C++;
                 }
             }
         }
 
-        s32 vClass = FUN_003e6938(veh);
+        s32 vClass = vehicle->GetVehicleAppearance();
         u32 thresh = (vClass == 2) ? 20 : ((vClass == 4) ? 40 : 3);
         if ((FUN_00408058() & 0x7F) < thresh || D_0048A9B4 != 0) {
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-            *(u8*)(veh + 0x214) = 2;
-            *(s8*)(veh + 0x217) += 10;
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+            vehicle->AutoPilot.m_nCruiseSpeed += 10;
         }
         if (rating == 13 || rating == 24) {
             D_0048A990 = D_004CD104;
         }
-        if (*(s16*)(veh + 0x56) == -1000) {
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-            *(u8*)(veh + 0x214) = 2;
+        if (vehicle->m_nModelIndex == -1000) {
+            vehicle->m_nFlags = (vehicle->m_nFlags & ~0x1F0ULL) | 0x30ULL;
+            vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
         }
-        if ((rating == 13 || rating == 24) && *(s16*)(veh + 0x56) == 0xCC) {
+        if ((rating == 13 || rating == 24) && vehicle->m_nModelIndex == 0xCC) {
             u8 c0[4], c1[4], c2[4], c3[4], c4[4];
             FUN_003287d8(c0, 0xB8, 0xB8, 0xB8, 0xFF);
             FUN_003287d8(c1, 0x1C, 0x29, 0x48, 0xFF);
             FUN_003287d8(c2, 0x1C, 0x37, 0x6F, 0xFF);
             FUN_003287d8(c3, 0x8A, 0x3A, 0x42, 0xFF);
             FUN_003287d8(c4, 0x24, 0x2F, 0x2B, 0xFF);
-            void* pMi = (*(s16*)(veh + 0x56) < D_004CD10C) ? D_00486518[*(s16*)(veh + 0x56)] : NULL;
+            CVehicleModelInfo* colorModel =
+                reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(vehicle->m_nModelIndex));
             u8* colSel = NULL;
             if (D_0048A9AC == 0) colSel = c2;
             else if (D_0048A9AC == 1) colSel = c3;
             else if (D_0048A9AC == 2) colSel = c4;
             else if (D_0048A9AC == 3) colSel = c1;
             if (colSel != NULL) {
-                FUN_00395190(pMi, colSel, c0);
+                colorModel->SetVehicleColour(colSel, c0);
             }
         }
         if (FUN_004080b8() >= 0.995f &&
-            FUN_001a7e08(*(s16*)(veh + 0x56)) != 0 &&
-            (*(u64*)(veh + 0x260) & 0x10000000000ULL) == 0) {
+            CModelInfo::IsCarModel(vehicle->m_nModelIndex) != 0 &&
+            (vehicle->m_nFlags260 & 0x10000000000ULL) == 0) {
             CVector dropPos;
-            dropPos.x = *(f32*)(veh + 0x30) + *(f32*)(veh + 0x10) * 6.0f;
-            dropPos.y = *(f32*)(veh + 0x34) + *(f32*)(veh + 0x14) * 6.0f;
-            dropPos.z = *(f32*)(veh + 0x38) + *(f32*)(veh + 0x18) * 6.0f;
+            dropPos.x = vehicle->m_matrix.pos.x + vehicle->m_matrix.up.x * 6.0f;
+            dropPos.y = vehicle->m_matrix.pos.y + vehicle->m_matrix.up.y * 6.0f;
+            dropPos.z = vehicle->m_matrix.pos.z + vehicle->m_matrix.up.z * 6.0f;
             if (FUN_002b3020(&dropPos, veh) != 0) {
-                *(u8*)(veh + 0x217) = 0;
-                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
-                u8 maxP = *(u8*)(veh + 0x235);
+                vehicle->AutoPilot.m_nCruiseSpeed = 0;
+                vehicle->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+                u8 maxP = vehicle->m_nMaxPassengers;
                 for (s32 i = 0; i < (s32)maxP; i++) {
-                    u8* pass = FUN_003f3968(veh, i);
+                    CPed* pass = vehicle->GetPassenger(i);
                     if (pass != NULL) {
-                        FUN_003bb670(pass, 16, veh);
-                        FUN_002190c0(pass, 5);
-                        *(u8**)(pass + 0x538) = veh;
-                        *(u64*)(pass + 0x1D0) |= 0x40000000ULL;
-                        FUN_0036d480(veh, pass + 0x538);
+                        FUN_003bb670(reinterpret_cast<u8*>(pass), 16, veh);
+                        FUN_002190c0(reinterpret_cast<u8*>(pass), 5);
+                        pass->m_pCulprit = vehicle;
+                        pass->m_nPedFlags |= 0x40000000ULL;
+                        FUN_0036d480(veh, &pass->m_pCulprit);
                     }
                 }
-                u8* driver = *(u8**)(veh + 0x384);
+                CPed* driver = vehicle->m_pDriver;
                 if (driver != NULL) {
-                    FUN_003bb670(driver, 16, veh);
-                    FUN_002190c0(driver, 5);
-                    *(u8**)(driver + 0x538) = veh;
-                    *(u64*)(driver + 0x1D0) |= 0x40000000ULL;
-                    if (*(u8**)(driver + 0x538) != NULL) {
-                        FUN_0036d480(*(u8**)(driver + 0x538), driver + 0x538);
+                    FUN_003bb670(reinterpret_cast<u8*>(driver), 16, veh);
+                    FUN_002190c0(reinterpret_cast<u8*>(driver), 5);
+                    driver->m_pCulprit = vehicle;
+                    driver->m_nPedFlags |= 0x40000000ULL;
+                    if (driver->m_pCulprit != NULL) {
+                        FUN_0036d480(reinterpret_cast<u8*>(driver->m_pCulprit), &driver->m_pCulprit);
                     }
                 }
             }
@@ -901,8 +961,8 @@ void FUN_00430290(void) {
     }
 
 cleanup:
-    if (veh != NULL) {
-        (*(void (**)(u8*, s32))(*(u8**)(veh + 0x5C) + 0x10))(veh, 3);
+    if (vehicle != NULL) {
+        vehicle->DestroyEntity(3);
     }
 }
 #else
