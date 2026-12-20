@@ -539,7 +539,12 @@ public:
     inline f32 GetHeightAboveRoad() {
         return ((f32 (*)(CVehicle*))((void**)m_vtable)[0xC4 / 4])(this);
     }
-    s32 IsUpsideDown(void) __asm__("FUN_003e9878");
+    void KillPedsInVehicle(void) __asm__("FUN_003e9568");
+    bool IsUpsideDown(void) __asm__("FUN_003e9878");
+    bool IsOnItsSide(void) __asm__("FUN_003e98c8");
+    bool CanPedEnterCar(void) __asm__("FUN_003e99d0");
+    bool CanPedExitCar(bool jumpExit) __asm__("FUN_003e9ad8");
+    bool CanPedJumpOutCarBase(void) __asm__("FUN_003e9d68");
 }; // 0x3B0 bytes
 
 class CAutomobile : public CVehicle {
