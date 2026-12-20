@@ -21,6 +21,7 @@ extern "C" {
     extern u8 D_004CD2D5;
     extern u32 D_004CD184;
     extern u8 func_00474108[];
+    extern u8 func_00470C20[];
     extern CPhysical* D_004CD2D8;
     extern u8 D_004CD2DC;
 
@@ -75,14 +76,14 @@ extern "C" {
     CEntity* FUN_0024a430(void);
     CEntity* FUN_0024a2d0(void);
     u32 FUN_00199b00(CEntity*);
-    s32 FUN_002b7a10(void*, CEntity*, void*, void*, s32);
+    s32 FUN_002b7a10(const CColLine* colLine, const CMatrix* matrix, CColModel* colModel, s32 ignoreSeeThrough, s32 ignoreShootThrough);
 
     CEntity* FUN_00194180(s32 idx);
     void FUN_001941b0(void);
     void FUN_001943b8(void);
     void CWorld_ClearScanCodes(void) __asm__("FUN_001943b8");
-    s32 FUN_001944b8(CSector* sector, void* colLine, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, void* poly, s32 ignore, s32 a9);
-    s32 FUN_001946b8(CPtrListDoubleLink* list, void* colLine, void* poly, s32 ignore, s32 a4);
+    s32 CWorld_GetIsLineOfSightSectorClear(CSector* sector, CColLine* colLine, s32 checkBuildings, s32 checkVehicles, s32 checkPeds, s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough, s32 ignoreSomeObjects, s32 ignoreCameraObjects) __asm__("FUN_001944b8");
+    s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* colLine, s32 ignoreSeeThrough, s32 ignoreSomeObjects, s32 ignoreCameraObjects) __asm__("FUN_001946b8");
 
     extern CPool* D_00487A98;
     extern CPool* D_00487AA4;
@@ -155,10 +156,10 @@ extern "C" {
     void FUN_00199bc8(s32 a0, u32 a1);
     void FUN_00199c80(void);
 
-    void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat);
-    void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
-    void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects);
-    void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
+    void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat) __asm__("FUN_00194858");
+    void CWorld_FindObjectsInRangeSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00194c10");
+    void CWorld_FindAttachedEntitiesInRangeSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) __asm__("FUN_00194d00");
+    void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00194ec8");
     void FUN_00195288(f32 radius, s16 modelId, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities);
 
     void FUN_00195380(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies);
@@ -522,8 +523,8 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
     do {                                                                                      \
         CSector* sector = FUN_00472698((sx), (sy));                                           \
         FUN_003931d0(&colLine, p1, p2);                                                       \
-        if (FUN_001944b8(sector, &colLine, buildings, vehicles, peds, objects, dummies,       \
-                         reinterpret_cast<void*>(doSeeThroughCheck), ignoreSomeObjects,       \
+        if (CWorld_GetIsLineOfSightSectorClear(sector, &colLine, buildings, vehicles, peds,   \
+                         objects, dummies, doSeeThroughCheck, ignoreSomeObjects,             \
                          ignoreCameraObjects) != 1) {                                         \
             return 0;                                                                         \
         }                                                                                     \
@@ -533,8 +534,8 @@ s32 CWorld_GetIsLineOfSightClear(const CVector* p1, const CVector* p2,
         if (y1 == y2) {
             CSector* sector = FUN_00472698(x2, y1);
             FUN_003931d0(&colLine, p1, p2);
-            return FUN_001944b8(sector, &colLine, buildings, vehicles, peds, objects, dummies,
-                                reinterpret_cast<void*>(doSeeThroughCheck), ignoreSomeObjects,
+            return CWorld_GetIsLineOfSightSectorClear(sector, &colLine, buildings, vehicles, peds,
+                                objects, dummies, doSeeThroughCheck, ignoreSomeObjects,
                                 ignoreCameraObjects);
         }
         if (y1 < y2) {
@@ -1791,29 +1792,33 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001943b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_001944b8(CSector* sector, void* colLine, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, void* poly, s32 ignore, s32 a9) {
-    u8* s = (u8*)sector;
-    if (buildings) {
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x00), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x04), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x14), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x18), colLine, poly, 0, 0)) return 0;
+s32 CWorld_GetIsLineOfSightSectorClear(CSector* sector, CColLine* colLine,
+                                       s32 checkBuildings, s32 checkVehicles, s32 checkPeds,
+                                       s32 checkObjects, s32 checkDummies, s32 ignoreSeeThrough,
+                                       s32 ignoreSomeObjects, s32 ignoreCameraObjects) {
+    if (checkBuildings) {
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_buildings, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_buildingsOverlap, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_unk14, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_unk18, colLine, ignoreSeeThrough, 0, 0)) return 0;
     }
-    if (vehicles) {
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x1C), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x20), colLine, poly, 0, 0)) return 0;
+    if (checkVehicles) {
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_vehicles, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_vehiclesOverlap, colLine, ignoreSeeThrough, 0, 0)) return 0;
     }
-    if (peds) {
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x24), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x28), colLine, poly, 0, 0)) return 0;
+    if (checkPeds) {
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_peds, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_pedsOverlap, colLine, ignoreSeeThrough, 0, 0)) return 0;
     }
-    if (objects) {
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x0C), colLine, poly, ignore, a9)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x10), colLine, poly, ignore, a9)) return 0;
+    if (checkObjects) {
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_objects, colLine, ignoreSeeThrough,
+                                                    ignoreSomeObjects, ignoreCameraObjects)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_objectsOverlap, colLine, ignoreSeeThrough,
+                                                    ignoreSomeObjects, ignoreCameraObjects)) return 0;
     }
-    if (dummies) {
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x30), colLine, poly, 0, 0)) return 0;
-        if (!FUN_001946b8((CPtrListDoubleLink*)(s + 0x34), colLine, poly, 0, 0)) return 0;
+    if (checkDummies) {
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_dummies, colLine, ignoreSeeThrough, 0, 0)) return 0;
+        if (!CWorld_GetIsLineOfSightSectorListClear(&sector->m_dummiesOverlap, colLine, ignoreSeeThrough, 0, 0)) return 0;
     }
     return 1;
 }
@@ -1823,22 +1828,30 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001944b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_001946b8(CPtrListDoubleLink* list, void* colLine, void* poly, s32 ignore, s32 a4) {
+s32 CWorld_GetIsLineOfSightSectorListClear(CPtrListDoubleLink* list, CColLine* colLine,
+                                           s32 ignoreSeeThrough, s32 ignoreSomeObjects,
+                                           s32 ignoreCameraObjects) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
         if (ent != NULL) {
-            if (ent->m_nFlags1_3 != 4 || !(*(u64*)((u8*)ent + 0x1E0) & 0x2000000ULL) || !a4 || ent->m_matrix.at.z >= 0.66f) {
-                bool ok = true;
-                if (D_004CD180 == 0 && ent->m_nFlags1_3 == 3 && *(s32*)((u8*)ent + 0x8C4) == 0x3A) {
-                    ok = false;
+            if (ent->m_nFlags1_3 != 4 ||
+                !static_cast<CObject*>(ent)->m_bCollisionStreetLight ||
+                !ignoreCameraObjects ||
+                ent->m_matrix.at.z >= 0.66f) {
+                bool canCheck = true;
+                if (D_004CD180 == 0 && ent->m_nFlags1_3 == 3 &&
+                    static_cast<CPed*>(ent)->m_nPedState == 0x3A) {
+                    canCheck = false;
                 }
-                if (ok && (u16)ent->m_n54 != D_00486468 && ent->m_bUsesCollision) {
-                    ent->m_n54 = D_00486468;
-                    if (ent != (CEntity*)D_004CD184) {
-                        if ((!ignore || FUN_00199b00(ent) == 0) &&
-                            FUN_002b7a10(colLine, ent, *(void**)(D_00486518[ent->m_nModelIndex] + 0x14), poly, 0)) {
+                if (canCheck && (u16)ent->m_nScanCode != D_00486468 && ent->m_bUsesCollision) {
+                    ent->m_nScanCode = (s16)D_00486468;
+                    if (ent != reinterpret_cast<CEntity*>(D_004CD184)) {
+                        if ((!ignoreSomeObjects || FUN_00199b00(ent) == 0) &&
+                            FUN_002b7a10(colLine, &ent->m_matrix,
+                                         CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel(),
+                                         ignoreSeeThrough, 0)) {
                             return 0;
                         }
                     }
@@ -1853,7 +1866,7 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_001946b8);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (min/max clamp scheduling diff only)
-void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat) {
+void CWorld_FindObjectsInRange(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies, s32 repeat) {
     s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
     s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
     s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
@@ -1879,29 +1892,29 @@ void FUN_00194858(f32 radius, const CVector* pos, s32 b2D, s16* outCount, s16 ma
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
+            CSector* sector = FUN_00472698(x, y);
             if (buildings) {
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x00), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x04), pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (vehicles) {
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x1C), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x20), pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_vehicles, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_vehiclesOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (peds) {
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x24), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x28), pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_peds, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_pedsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (objects) {
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x0C), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x10), pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_objects, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_objectsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (dummies) {
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x30), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00194c10(radius, (CPtrListDoubleLink*)(s + 0x34), pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_dummies, pos, b2D, outCount, maxCount, outEntities);
+                CWorld_FindObjectsInRangeSectorList(radius, &sector->m_dummiesOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (repeat) {
-                FUN_00194d00(radius, (CPtrListDoubleLink*)(s + 0x08), pos, b2D, outCount, maxCount, outEntities, vehicles, peds, objects);
+                CWorld_FindAttachedEntitiesInRangeSectorList(radius, &sector->m_unk08, pos, b2D, outCount, maxCount, outEntities, vehicles, peds, objects);
             }
         }
     }
@@ -1911,13 +1924,13 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00194858);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00194c10(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
+void CWorld_FindObjectsInRangeSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_n54 != D_00486468) {
-            ent->m_n54 = D_00486468;
+        if ((u16)ent->m_nScanCode != D_00486468) {
+            ent->m_nScanCode = (s16)D_00486468;
             f32 dx = pos->x - ent->m_matrix.pos.x;
             f32 dy = pos->y - ent->m_matrix.pos.y;
             f32 dz = pos->z - ent->m_matrix.pos.z;
@@ -1936,20 +1949,19 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00194c10);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) {
-    typedef s32 (*CheckFn)(void*, u32);
+void CWorld_FindAttachedEntitiesInRangeSectorList(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ent->m_n54 != D_00486468) {
-            ent->m_n54 = D_00486468;
-            void* sub = *(void**)((u8*)ent + 0x160);
-            void* vtbl = *(void**)((u8*)sub + 0x84);
+        if ((u16)ent->m_nScanCode != D_00486468) {
+            ent->m_nScanCode = (s16)D_00486468;
+            CSpecialCarAttachment* attachment =
+                static_cast<CSpecialCarEntity*>(ent)->m_pAttachedEntity;
             bool match = false;
-            if ((*(CheckFn*)((u8*)vtbl + 0x0C))(sub, 0x474108)) {
+            if (attachment->IsType(func_00474108)) {
                 if (peds) match = true;
-            } else if ((*(CheckFn*)((u8*)vtbl + 0x0C))(sub, 0x470C20)) {
+            } else if (attachment->IsType(func_00470C20)) {
                 if (vehicles) match = true;
             } else if (objects) {
                 match = true;
@@ -1973,7 +1985,7 @@ void FUN_00194d00(f32 radius, CPtrListDoubleLink* list, const CVector* pos, s32 
     }
 }
 
-void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
+void CWorld_FindObjectsOfTypeInRange(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) {
     s32 minX = (s32)((pos->x - radius) * 0.0125f + 30.0f);
     s32 maxX = (s32)((pos->x + radius) * 0.0125f + 30.0f);
     s32 minY = (s32)((pos->y - radius) * 0.0125f + 25.0f);
@@ -1999,26 +2011,26 @@ void FUN_00194ec8(f32 radius, s32 modelId, const CVector* pos, s32 b2D, s16* out
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
+            CSector* sector = FUN_00472698(x, y);
             if (buildings) {
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x00), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x04), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_buildings, pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_buildingsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (vehicles) {
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x1C), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x20), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_vehicles, pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_vehiclesOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (peds) {
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x24), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x28), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_peds, pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_pedsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (objects) {
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x0C), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x10), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_objects, pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_objectsOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
             if (dummies) {
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x30), pos, b2D, outCount, maxCount, outEntities);
-                FUN_00195288(radius, (s16)modelId, (CPtrListDoubleLink*)(s + 0x34), pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_dummies, pos, b2D, outCount, maxCount, outEntities);
+                FUN_00195288(radius, (s16)modelId, &sector->m_dummiesOverlap, pos, b2D, outCount, maxCount, outEntities);
             }
         }
     }
