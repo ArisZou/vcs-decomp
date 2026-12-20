@@ -100,6 +100,7 @@ public:
     u8 m_pad494[0x0C];              // 0x494..0x49F
 
     void ProcessControlInputs(u8 pad) __asm__("FUN_0019f728");
+    void ProcessControl() __asm__("FUN_0019fda0");
     CBoat* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0019c200");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_0019c5b0");
     void SetupModelNodes() __asm__("FUN_0019c5e0");

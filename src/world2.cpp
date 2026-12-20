@@ -515,7 +515,6 @@ extern "C" {
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
     void FUN_0019ecc8(void* boat);
-    void FUN_0019fda0(void* boat);
     void FUN_001a3150(void* boat, s32 flag);
     void FUN_001a3498(CBoat* boat, const CVectorPad* pos);
     void FUN_001a3650(CBoat* boat);
@@ -2526,30 +2525,29 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019f728);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::ProcessControl)
-void FUN_0019fda0(void* param_1) {
-    CBoat* boat = (CBoat*)param_1;
-    tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
-    tBoatHandlingData* boatHandling = (tBoatHandlingData*)boat->m_pHandling168;
+void CBoat::ProcessControl() {
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    tBoatHandlingData* boatHandling = static_cast<tBoatHandlingData*>(m_pHandling168);
 
-    if (boat->m_pDriver != NULL) {
-        FUN_001f3060(boat->m_pDriver);
+    if (m_pDriver != NULL) {
+        FUN_001f3060(m_pDriver);
     }
-    FUN_00177c98(boat->m_pUnk170);
-    FUN_00177c98(boat->m_pUnk174);
+    FUN_00177c98(m_pUnk170);
+    FUN_00177c98(m_pUnk174);
 
-    bool onLand = boat->m_fDamageImpulse > 0.0f && boat->DamageNormal().z > 0.1f;
+    bool onLand = m_fDamageImpulse > 0.0f && DamageNormal().z > 0.1f;
 
-    CPed* playerPed = (CPed*)FUN_0024a430();
-    if (playerPed->m_nWantedLevel > 0 && boat->m_nModelIndex == 0xDB) {
-        CVehicle* playerVehicle = (CVehicle*)FUN_0024a2d0();
+    CPed* playerPed = static_cast<CPed*>(FUN_0024a430());
+    if (playerPed->m_nWantedLevel > 0 && m_nModelIndex == 0xDB) {
+        CVehicle* playerVehicle = static_cast<CVehicle*>(FUN_0024a2d0());
         if (playerVehicle != NULL &&
             playerVehicle->GetVehicleAppearance() == VEHICLE_APPEARANCE_BOAT &&
-            boat->AutoPilot.m_nCarMission > 1 &&
-            (boat->AutoPilot.m_nCarMission < 6 || boat->AutoPilot.m_nCarMission == 0x15) &&
-            boat->m_nPoliceShoutTimer < D_004CD104) {
-            FUN_002fa458(0.0f, 1.0f, D_00520D60, boat->m_audioEntityId, 0x72);
+            AutoPilot.m_nCarMission > 1 &&
+            (AutoPilot.m_nCarMission < 6 || AutoPilot.m_nCarMission == 0x15) &&
+            m_nPoliceShoutTimer < D_004CD104) {
+            FUN_002fa458(0.0f, 1.0f, D_00520D60, m_audioEntityId, 0x72);
             u32 random = FUN_00408058();
-            boat->m_nPoliceShoutTimer = D_004CD104 + (random & 0xFFF) + 4500;
+            m_nPoliceShoutTimer = D_004CD104 + (random & 0xFFF) + 4500;
         }
     }
 
@@ -2557,80 +2555,80 @@ void FUN_0019fda0(void* param_1) {
     u32 jetColor = FUN_001ce738(0.9f, 0.85f, gTimeCycle, 0xC4, 0xE4);
     FUN_001ce738(0.6f, 0.5f, gTimeCycle, 0xC4, 0xE4);
 
-    FUN_003eee68(boat);
-    FUN_003e9e38(boat);
+    FUN_003eee68(this);
+    FUN_003e9e38(this);
 
-    switch (boat->m_nEntityStatus) {
+    switch (m_nEntityStatus) {
     case STATUS_PLAYER:
-        boat->m_bIsAnchored = false;
-        boat->m_fOrientation = -9999.99f;
-        if (boat->m_matrix.at.z < -0.6f) {
+        m_bIsAnchored = false;
+        m_fOrientation = -9999.99f;
+        if (m_matrix.at.z < -0.6f) {
             break;
         }
-        boat->ProcessControlInputs(0);
-        if ((boat->m_nFlags268 & 0x1000000ULL) != 0) {
-            FUN_002cf868(boat);
+        ProcessControlInputs(0);
+        if ((m_nFlags268 & 0x1000000ULL) != 0) {
+            FUN_002cf868(this);
         }
-        if ((boat->m_nFlags268 & 0x800000ULL) != 0) {
+        if ((m_nFlags268 & 0x800000ULL) != 0) {
             if (FUN_00285f40(FUN_002852a8(0)) != 0) {
-                FUN_002cfdf8(boat);
+                FUN_002cfdf8(this);
             }
         }
         if (D_004CD138 != 1) {
-            FUN_002cf4a8(boat);
+            FUN_002cf4a8(this);
         }
         break;
 
     case STATUS_SIMPLE:
-        boat->m_bIsAnchored = false;
-        boat->m_fOrientation = -9999.99f;
-        FUN_00428c48(boat);
-        FUN_00348988(boat);
-        boat->bBoatInWater = true;
-        boat->m_nOutOfWaterCounter = 0;
-        boat->m_bIsInWater = true;
-        boat->bPropellerInWater = true;
+        m_bIsAnchored = false;
+        m_fOrientation = -9999.99f;
+        FUN_00428c48(this);
+        FUN_00348988(this);
+        bBoatInWater = true;
+        m_nOutOfWaterCounter = 0;
+        m_bIsInWater = true;
+        bPropellerInWater = true;
         return;
 
     case STATUS_PHYSICS:
-        boat->m_bIsAnchored = false;
-        boat->m_fOrientation = -9999.99f;
-        FUN_00428c48(boat);
-        FUN_004380e0(boat);
+        m_bIsAnchored = false;
+        m_fOrientation = -9999.99f;
+        FUN_00428c48(this);
+        FUN_004380e0(this);
         break;
 
     case STATUS_ABANDONED:
     case STATUS_WRECKED: {
-        boat->bBoatInWater = true;
-        boat->m_nOutOfWaterCounter = 0;
-        boat->m_bIsInWater = true;
-        boat->bPropellerInWater = true;
-        if (boat->m_vehType == 2) {
-            boat->m_fSteerAngle = handling->m_fSteeringLock * 0.017453294f;
-            FUN_003f3718(boat, 0);
-            boat->m_fGasPedal = 0.0f;
-            boat->m_fBrakePedal = 1.0f;
-            boat->m_vecUnk450.x = 0.0f;
-            boat->m_vecUnk450.y = 0.0f;
+        bBoatInWater = true;
+        m_nOutOfWaterCounter = 0;
+        m_bIsInWater = true;
+        bPropellerInWater = true;
+        if (m_vehType == 2) {
+            m_fSteerAngle = handling->m_fSteeringLock * 0.017453294f;
+            FUN_003f3718(this, 0);
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = 1.0f;
+            m_vecUnk450.x = 0.0f;
+            m_vecUnk450.y = 0.0f;
         } else {
-            boat->m_fSteerAngle = 0.0f;
-            FUN_003f3718(boat, 0);
-            boat->m_fGasPedal = 0.0f;
-            boat->m_fBrakePedal = 0.9f;
+            m_fSteerAngle = 0.0f;
+            FUN_003f3718(this, 0);
+            m_fGasPedal = 0.0f;
+            m_fBrakePedal = 0.9f;
         }
-        boat->m_vecUnk450.z = 0.0f;
-        boat->m_vecUnk450.pad = 0.0f;
+        m_vecUnk450.z = 0.0f;
+        m_vecUnk450.pad = 0.0f;
 
-        CVectorPad* playerCentre = (CVectorPad*)FUN_0024a4d0();
-        CVectorPad diff(boat->m_matrix.pos.x - playerCentre->x,
-                        boat->m_matrix.pos.y - playerCentre->y,
-                        boat->m_matrix.pos.z - playerCentre->z);
-        if (boat->m_nEntityStatus == STATUS_ABANDONED &&
+        CVectorPad* playerCentre = static_cast<CVectorPad*>(FUN_0024a4d0());
+        CVectorPad diff(m_matrix.pos.x - playerCentre->x,
+                        m_matrix.pos.y - playerCentre->y,
+                        m_matrix.pos.z - playerCentre->z);
+        if (m_nEntityStatus == STATUS_ABANDONED &&
             sqrtf_ps2(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) > 150.0f) {
-            FUN_00356288(0.0f, 0.0f, 0.0f, boat);
-            boat->m_vecMoveSpeed.x = 0.0f;
-            boat->m_vecMoveSpeed.y = 0.0f;
-            boat->m_vecMoveSpeed.z = 0.0f;
+            FUN_00356288(0.0f, 0.0f, 0.0f, this);
+            m_vecMoveSpeed.x = 0.0f;
+            m_vecMoveSpeed.y = 0.0f;
+            m_vecMoveSpeed.z = 0.0f;
             return;
         }
         break;
@@ -2641,60 +2639,60 @@ void FUN_0019fda0(void* param_1) {
     }
 
     typedef void (*VehicleDamageFn)(CBoat*, f32, u16, void*, void*, void*, s32);
-    ((VehicleDamageFn)((void**)boat->m_vtable)[0xD4 / 4])(boat, 0.0f, 0, NULL, NULL, NULL, 0x2A);
-    bool separateTurnForce = boat->m_bHasHitWall;
-    FUN_00348988(boat);
+    ((VehicleDamageFn)((void**)m_vtable)[0xD4 / 4])(this, 0.0f, 0, NULL, NULL, NULL, 0x2A);
+    bool separateTurnForce = m_bHasHitWall;
+    FUN_00348988(this);
 
-    if (boat->m_nModelIndex == 0x116) {
-        CVectorPad speed = boat->m_vecFrictionMoveSpeed;
-        if (boat->m_matrix.pos.x > 1550.0f) {
+    if (m_nModelIndex == 0x116) {
+        CVectorPad speed = m_vecFrictionMoveSpeed;
+        if (m_matrix.pos.x > 1550.0f) {
             if (speed.x > 0.0f) {
                 speed.x = -speed.x;
             }
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
             if (heading < 0.0f) {
-                FUN_003a60c8(-heading, boat);
+                FUN_003a60c8(-heading, this);
             }
-        } else if (boat->m_matrix.pos.x < -2100.0f) {
+        } else if (m_matrix.pos.x < -2100.0f) {
             if (speed.x < 0.0f) {
                 speed.x = -speed.x;
             }
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
             if (heading > 0.0f) {
-                FUN_003a60c8(-heading, boat);
+                FUN_003a60c8(-heading, this);
             }
         }
-        if (boat->m_matrix.pos.y > 1900.0f) {
+        if (m_matrix.pos.y > 1900.0f) {
             if (speed.y > 0.0f) {
                 speed.y = -speed.y;
             }
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
             if (heading < 1.5707964f && heading > 0.0f) {
                 volatile f32 newHeading = 3.1415927f - heading;
-                FUN_003a60c8(newHeading, boat);
+                FUN_003a60c8(newHeading, this);
             } else if (heading < -1.5707964f && heading < 0.0f) {
-                FUN_003a60c8(-3.1415927f - heading, boat);
+                FUN_003a60c8(-3.1415927f - heading, this);
             }
-        } else if (boat->m_matrix.pos.y < -1900.0f) {
+        } else if (m_matrix.pos.y < -1900.0f) {
             if (speed.y < 0.0f) {
                 speed.y = -speed.y;
             }
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
             if (heading > 1.5707964f) {
-                FUN_003a60c8(3.1415927f - heading, boat);
+                FUN_003a60c8(3.1415927f - heading, this);
             } else if (heading < -1.5707964f) {
-                FUN_003a60c8(-3.1415927f - heading, boat);
+                FUN_003a60c8(-3.1415927f - heading, this);
             }
         }
-        FUN_003562c0(boat, &speed);
+        FUN_003562c0(this, &speed);
     }
 
     CVectorPad buoyancyPoint;
@@ -2708,70 +2706,70 @@ void FUN_0019fda0(void* param_1) {
     buoyancyImpulse.z = 0.0f;
     buoyancyImpulse.pad = 0.0f;
 
-    s32 hasWater = FUN_0036a090(boat->m_fPercentSubmerged, &D_006F3F20, boat,
+    s32 hasWater = FUN_0036a090(m_fPercentSubmerged, &D_006F3F20, this,
                                 &buoyancyPoint, &buoyancyImpulse, separateTurnForce);
     if (hasWater == 0) {
-        if (boat->m_nOutOfWaterCounter < 5) {
-            boat->m_vecMoveSpeed.x = 0.0f;
-            boat->m_vecMoveSpeed.y = 0.0f;
-            boat->m_vecMoveSpeed.z = 0.0f;
-            boat->m_nOutOfWaterCounter++;
-        } else if (boat->m_vehType == 2) {
-            boat->m_fSkimmerWakeLevel = -1.0f;
+        if (m_nOutOfWaterCounter < 5) {
+            m_vecMoveSpeed.x = 0.0f;
+            m_vecMoveSpeed.y = 0.0f;
+            m_vecMoveSpeed.z = 0.0f;
+            m_nOutOfWaterCounter++;
+        } else if (m_vehType == 2) {
+            m_fSkimmerWakeLevel = -1.0f;
         }
-        boat->bBoatInWater = false;
-        boat->m_bIsInWater = false;
-        if (boat->m_vehType == 2 && !onLand) {
-            FUN_001a3150(boat, 1);
+        bBoatInWater = false;
+        m_bIsInWater = false;
+        if (m_vehType == 2 && !onLand) {
+            FUN_001a3150(this, 1);
         }
     } else {
-        boat->m_nOutOfWaterCounter = 0;
-        f32 buoyancyThreshold = boat->m_fMass * D_004CD110 * 0.00080000004f;
+        m_nOutOfWaterCounter = 0;
+        f32 buoyancyThreshold = m_fMass * D_004CD110 * 0.00080000004f;
         if (buoyancyThreshold * buoyancyThreshold <
             buoyancyImpulse.x * buoyancyImpulse.x +
             buoyancyImpulse.y * buoyancyImpulse.y +
             buoyancyImpulse.z * buoyancyImpulse.z) {
-            if (boat->m_bFlag21 && boat->m_matrix.pos.z > -15.0f) {
+            if (m_bFlag21 && m_matrix.pos.z > -15.0f) {
                 buoyancyImpulse.x *= 0.5f;
                 buoyancyImpulse.y *= 0.5f;
                 buoyancyImpulse.z *= 0.5f;
             }
-            boat->bBoatInWater = true;
-            boat->m_bIsInWater = true;
-            if (boat->m_matrix.at.z < -0.6f) {
-                if (boat->m_vehType == 2) {
-                    boat->m_nFlags268 &= ~0x400ULL;
-                    FUN_001a4b20(boat);
+            bBoatInWater = true;
+            m_bIsInWater = true;
+            if (m_matrix.at.z < -0.6f) {
+                if (m_vehType == 2) {
+                    m_nFlags268 &= ~0x400ULL;
+                    FUN_001a4b20(this);
                     f32 impulse = D_004CD110 * 10.0f;
-                    FUN_00347e78(impulse * boat->m_matrix.right.x,
-                                 impulse * boat->m_matrix.right.y,
-                                 impulse * boat->m_matrix.right.z,
-                                 boat->m_vecTurnSpeedAvg.x + boat->m_matrix.at.x,
-                                 boat->m_vecTurnSpeedAvg.y + boat->m_matrix.at.y,
-                                 boat->m_vecTurnSpeedAvg.z + boat->m_matrix.at.z, boat);
+                    FUN_00347e78(impulse * m_matrix.right.x,
+                                 impulse * m_matrix.right.y,
+                                 impulse * m_matrix.right.z,
+                                 m_vecTurnSpeedAvg.x + m_matrix.at.x,
+                                 m_vecTurnSpeedAvg.y + m_matrix.at.y,
+                                 m_vecTurnSpeedAvg.z + m_matrix.at.z, this);
                 } else {
-                    boat->m_nFlags268 |= 0x400ULL;
-                    if (boat->m_pDriver != NULL) {
-                        ((CPed*)boat->m_pDriver)->m_nPhysicalFlags |= 0x0400000000000000ULL;
-                        FUN_001d7940(D_004CD110, boat->m_pDriver, 0, 0x2E, 0, 0, 0);
+                    m_nFlags268 |= 0x400ULL;
+                    if (m_pDriver != NULL) {
+                        static_cast<CPed*>(m_pDriver)->m_nPhysicalFlags |= 0x0400000000000000ULL;
+                        FUN_001d7940(D_004CD110, m_pDriver, 0, 0x2E, 0, 0, 0);
                     }
                 }
             } else {
-                boat->m_nFlags268 &= ~0x400ULL;
+                m_nFlags268 &= ~0x400ULL;
             }
         } else {
-            boat->bBoatInWater = false;
-            boat->m_bIsInWater = false;
-            boat->m_nFlags268 &= ~0x400ULL;
+            bBoatInWater = false;
+            m_bIsInWater = false;
+            m_nFlags268 &= ~0x400ULL;
         }
 
-        if (boat->m_vehType == 2) {
+        if (m_vehType == 2) {
             if (separateTurnForce) {
-                boat->m_fSkimmerWakeLevel = 0.0f;
+                m_fSkimmerWakeLevel = 0.0f;
             }
-            if (boat->m_fSkimmerWakeLevel < 0.0f) {
-                CVectorPad forward = boat->m_matrix.up;
-                CVectorPad speed = boat->m_vecFrictionMoveSpeed;
+            if (m_fSkimmerWakeLevel < 0.0f) {
+                CVectorPad forward = m_matrix.up;
+                CVectorPad speed = m_vecFrictionMoveSpeed;
                 f32 lengthSq = forward.x * forward.x + forward.y * forward.y + forward.z * forward.z;
                 if (lengthSq <= 0.0f) {
                     forward.x = 1.0f;
@@ -2790,47 +2788,47 @@ void FUN_0019fda0(void* param_1) {
                     speed.y *= inv;
                     speed.z *= inv;
                 }
-                f32 t = fabsf_ps2(boat->m_matrix.up.z + D_0048648C);
+                f32 t = fabsf_ps2(m_matrix.up.z + D_0048648C);
                 if (t < 0.0f) {
                     t = 0.0f;
                 } else if (t > 1.0f) {
                     t = 1.0f;
                 }
-                f32 wake = D_0048647C * (1.0f - fabsf_ps2(boat->m_matrix.right.z)) *
+                f32 wake = D_0048647C * (1.0f - fabsf_ps2(m_matrix.right.z)) *
                            (1.0f - t) * DotProduct(forward, speed) *
-                           fabsf_ps2(boat->m_matrix.up.z);
+                           fabsf_ps2(m_matrix.up.z);
                 if (wake < 0.0f) {
                     wake = 0.0f;
                 } else if (wake > D_0048647C) {
                     wake = D_0048647C;
                 }
-                boat->m_fSkimmerWakeLevel = wake;
-                if (boat->m_nEntityStatus == STATUS_PLAYER) {
-                    FUN_002839d0(boat->m_matrix.pos.x, boat->m_matrix.pos.y,
-                                 boat->m_matrix.pos.z, FUN_002852a8(0), 0xF0, 0x80);
+                m_fSkimmerWakeLevel = wake;
+                if (m_nEntityStatus == STATUS_PLAYER) {
+                    FUN_002839d0(m_matrix.pos.x, m_matrix.pos.y,
+                                 m_matrix.pos.z, FUN_002852a8(0), 0xF0, 0x80);
                 }
             }
-            if (boat->m_fSkimmerWakeLevel > 0.0f) {
-                f32 steerX = boat->m_vecUnk450.x;
-                f32 next = boat->m_fSkimmerWakeLevel - D_004CD110;
-                boat->m_fSkimmerWakeLevel = next;
+            if (m_fSkimmerWakeLevel > 0.0f) {
+                f32 steerX = m_vecUnk450.x;
+                f32 next = m_fSkimmerWakeLevel - D_004CD110;
+                m_fSkimmerWakeLevel = next;
                 if (steerX < 0.0f) {
-                    boat->m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486484;
+                    m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486484;
                     f32 impulse = -steerX * D_00486490;
-                    FUN_00347e78(impulse * boat->m_matrix.at.x,
-                                 impulse * boat->m_matrix.at.y,
-                                 impulse * boat->m_matrix.at.z,
-                                 boat->m_matrix.up.x, boat->m_matrix.up.y,
-                                 boat->m_matrix.up.z, boat);
+                    FUN_00347e78(impulse * m_matrix.at.x,
+                                 impulse * m_matrix.at.y,
+                                 impulse * m_matrix.at.z,
+                                 m_matrix.up.x, m_matrix.up.y,
+                                 m_matrix.up.z, this);
                 } else {
-                    boat->m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486480;
+                    m_fSkimmerWakeLevel = next + steerX * D_004CD110 * D_00486480;
                 }
-                f32 steerY = boat->m_vecUnk450.y;
+                f32 steerY = m_vecUnk450.y;
                 if (fabsf_ps2(steerY) > 0.1f) {
-                    boat->m_fSkimmerWakeLevel -= fabsf_ps2(steerY) * D_004CD110 * D_00486488;
+                    m_fSkimmerWakeLevel -= fabsf_ps2(steerY) * D_004CD110 * D_00486488;
                 }
-                if (boat->m_fSkimmerWakeLevel < 0.0f) {
-                    boat->m_fSkimmerWakeLevel = 0.0f;
+                if (m_fSkimmerWakeLevel < 0.0f) {
+                    m_fSkimmerWakeLevel = 0.0f;
                 } else {
                     buoyancyImpulse.x *= D_00486478;
                     buoyancyImpulse.y *= D_00486478;
@@ -2839,118 +2837,118 @@ void FUN_0019fda0(void* param_1) {
             }
         }
 
-        boat->m_fVolumeUnderWater = D_006F3F20;
-        if (boat->m_nModelIndex == 0x116 && boat->m_matrix.at.z < -0.5f &&
-            fabsf_ps2(boat->m_vecFrictionMoveSpeed.x) < 0.2f &&
-            fabsf_ps2(boat->m_vecFrictionMoveSpeed.y) < 0.2f) {
+        m_fVolumeUnderWater = D_006F3F20;
+        if (m_nModelIndex == 0x116 && m_matrix.at.z < -0.5f &&
+            fabsf_ps2(m_vecFrictionMoveSpeed.x) < 0.2f &&
+            fabsf_ps2(m_vecFrictionMoveSpeed.y) < 0.2f) {
             FUN_00347d20(buoyancyImpulse.x * 0.03f,
                          buoyancyImpulse.y * 0.03f,
-                         buoyancyImpulse.z * 0.03f, boat);
+                         buoyancyImpulse.z * 0.03f, this);
         } else {
             FUN_00347d20(buoyancyImpulse.x, buoyancyImpulse.y,
-                         buoyancyImpulse.z, boat);
+                         buoyancyImpulse.z, this);
         }
         if (separateTurnForce) {
             FUN_00347e78(buoyancyImpulse.x * 0.4f,
                          buoyancyImpulse.y * 0.4f,
                          buoyancyImpulse.z * 0.4f,
                          buoyancyPoint.x, buoyancyPoint.y,
-                         buoyancyPoint.z, boat);
+                         buoyancyPoint.z, this);
         }
 
-        if (boat->m_nModelIndex == 0x116) {
+        if (m_nModelIndex == 0x116) {
             bool applySkimmerSpecial = false;
-            if (boat->m_fSkimmerThingTimer == 0.0f) {
-                if (boat->m_matrix.up.z < -0.5f &&
-                    boat->m_matrix.at.z > -0.5f &&
-                    boat->m_vecFrictionMoveSpeed.z < -0.15f &&
-                    boat->m_fMass * D_004CD110 * 8.0000005e-05f < buoyancyImpulse.z &&
-                    buoyancyImpulse.z < boat->m_fMass * D_004CD110 * 0.0032000002f) {
+            if (m_fSkimmerThingTimer == 0.0f) {
+                if (m_matrix.up.z < -0.5f &&
+                    m_matrix.at.z > -0.5f &&
+                    m_vecFrictionMoveSpeed.z < -0.15f &&
+                    m_fMass * D_004CD110 * 8.0000005e-05f < buoyancyImpulse.z &&
+                    buoyancyImpulse.z < m_fMass * D_004CD110 * 0.0032000002f) {
                     applySkimmerSpecial = true;
                 }
             } else {
                 applySkimmerSpecial = true;
             }
             if (applySkimmerSpecial) {
-                f32 turnImpulse = boat->m_matrix.up.z * buoyancyImpulse.z *
-                                  -0.00017f * boat->m_fTurnMass * D_004CD110;
-                FUN_00347e78(turnImpulse * boat->m_matrix.up.x,
-                             turnImpulse * boat->m_matrix.up.y,
-                             turnImpulse * boat->m_matrix.up.z,
-                             boat->m_matrix.at.x, boat->m_matrix.at.y,
-                             boat->m_matrix.at.z, boat);
-                boat->bBoatInWater = false;
-                f32 moveImpulse = (boat->m_vecFrictionMoveSpeed.x * boat->m_matrix.up.x +
-                                   boat->m_vecFrictionMoveSpeed.y * boat->m_matrix.up.y +
-                                   boat->m_vecFrictionMoveSpeed.z * boat->m_matrix.up.z) *
-                                  boat->m_fTurnMass * -0.5f;
-                FUN_00347d20(moveImpulse * boat->m_matrix.up.x,
-                             moveImpulse * boat->m_matrix.up.y,
-                             moveImpulse * boat->m_matrix.up.z, boat);
-                if (boat->m_fSkimmerThingTimer == 0.0f) {
-                    boat->m_fSkimmerThingTimer = (f32)D_004CD104 + 300.0f;
-                } else if (boat->m_fSkimmerThingTimer < (f32)D_004CD104) {
-                    boat->m_fSkimmerThingTimer = 0.0f;
+                f32 turnImpulse = m_matrix.up.z * buoyancyImpulse.z *
+                                  -0.00017f * m_fTurnMass * D_004CD110;
+                FUN_00347e78(turnImpulse * m_matrix.up.x,
+                             turnImpulse * m_matrix.up.y,
+                             turnImpulse * m_matrix.up.z,
+                             m_matrix.at.x, m_matrix.at.y,
+                             m_matrix.at.z, this);
+                bBoatInWater = false;
+                f32 moveImpulse = (m_vecFrictionMoveSpeed.x * m_matrix.up.x +
+                                   m_vecFrictionMoveSpeed.y * m_matrix.up.y +
+                                   m_vecFrictionMoveSpeed.z * m_matrix.up.z) *
+                                  m_fTurnMass * -0.5f;
+                FUN_00347d20(moveImpulse * m_matrix.up.x,
+                             moveImpulse * m_matrix.up.y,
+                             moveImpulse * m_matrix.up.z, this);
+                if (m_fSkimmerThingTimer == 0.0f) {
+                    m_fSkimmerThingTimer = (f32)D_004CD104 + 300.0f;
+                } else if (m_fSkimmerThingTimer < (f32)D_004CD104) {
+                    m_fSkimmerThingTimer = 0.0f;
                 }
             }
         }
 
-        if (boat->m_vehType == 2) {
-            FUN_001a3150(boat, 0);
+        if (m_vehType == 2) {
+            FUN_001a3150(this, 0);
         }
 
-        if (!onLand && boat->bBoatInWater && boat->m_matrix.at.z > 0.0f) {
+        if (!onLand && bBoatInWater && m_matrix.at.z > 0.0f) {
             f32 impulse = boatHandling->m_fAqPlaneForce * buoyancyImpulse.z *
-                          (boat->m_vecFrictionMoveSpeed.x * boat->m_vecFrictionMoveSpeed.x +
-                           boat->m_vecFrictionMoveSpeed.y * boat->m_vecFrictionMoveSpeed.y +
-                           boat->m_vecFrictionMoveSpeed.z * boat->m_vecFrictionMoveSpeed.z) *
+                          (m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                           m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                           m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z) *
                           D_004CD110 * 0.5f;
-            if (boat->m_nModelIndex == 0x116) {
-                impulse = boat->m_fGasPedal * impulse + impulse;
-            } else if (boat->m_fGasPedal > 0.05f) {
-                impulse = impulse * boat->m_fGasPedal;
+            if (m_nModelIndex == 0x116) {
+                impulse = m_fGasPedal * impulse + impulse;
+            } else if (m_fGasPedal > 0.05f) {
+                impulse = impulse * m_fGasPedal;
             } else {
                 impulse = 0.0f;
             }
-            f32 limit = boatHandling->m_fAqPlaneLimit * boat->m_fMass * 0.008f * D_004CD110;
+            f32 limit = boatHandling->m_fAqPlaneLimit * m_fMass * 0.008f * D_004CD110;
             if (limit < impulse) {
                 impulse = limit;
             }
-            FUN_00347d20(impulse * boat->m_matrix.at.x,
-                         impulse * boat->m_matrix.at.y,
-                         impulse * boat->m_matrix.at.z, boat);
+            FUN_00347d20(impulse * m_matrix.at.x,
+                         impulse * m_matrix.at.y,
+                         impulse * m_matrix.at.z, this);
             f32 offset = boatHandling->m_fAqPlaneOffset;
-            FUN_00347e78(impulse * boat->m_matrix.at.x,
-                         impulse * boat->m_matrix.at.y,
-                         impulse * boat->m_matrix.at.z,
-                         buoyancyPoint.x - offset * boat->m_matrix.up.x,
-                         buoyancyPoint.y - offset * boat->m_matrix.up.y,
-                         buoyancyPoint.z - offset * boat->m_matrix.up.z, boat);
+            FUN_00347e78(impulse * m_matrix.at.x,
+                         impulse * m_matrix.at.y,
+                         impulse * m_matrix.at.z,
+                         buoyancyPoint.x - offset * m_matrix.up.x,
+                         buoyancyPoint.y - offset * m_matrix.up.y,
+                         buoyancyPoint.z - offset * m_matrix.up.z, this);
         }
 
-        if ((boat->m_nFlags268 & 0x400ULL) == 0) {
+        if ((m_nFlags268 & 0x400ULL) == 0) {
             f32 fwdSpeed = 1.0f;
             bool moving = false;
-            if (fabsf_ps2(boat->m_fGasPedal) > 0.05f) {
+            if (fabsf_ps2(m_fGasPedal) > 0.05f) {
                 moving = true;
             } else {
-                fwdSpeed = sqrtf_ps2(boat->m_vecFrictionMoveSpeed.x * boat->m_vecFrictionMoveSpeed.x +
-                                     boat->m_vecFrictionMoveSpeed.y * boat->m_vecFrictionMoveSpeed.y);
+                fwdSpeed = sqrtf_ps2(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                     m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
                 moving = fwdSpeed > 0.01f;
             }
 
             if (moving) {
-                if (boat->bBoatInWater && fwdSpeed > 0.05f && boat->m_pUnk2CC != NULL) {
-                    FUN_0035aeb8(boat->m_pUnk2CC, boat);
+                if (bBoatInWater && fwdSpeed > 0.05f && m_pUnk2CC != NULL) {
+                    FUN_0035aeb8(m_pUnk2CC, this);
                 }
 
                 f32 steerFactor = 1.0f;
-                if (boat->m_nEntityStatus == STATUS_PLAYER) {
+                if (m_nEntityStatus == STATUS_PLAYER) {
                     f32 steerLoss = handling->m_fTractionBias *
-                                    (boat->m_vecFrictionMoveSpeed.x * boat->m_matrix.up.x +
-                                     boat->m_vecFrictionMoveSpeed.y * boat->m_matrix.up.y +
-                                     boat->m_vecFrictionMoveSpeed.z * boat->m_matrix.up.z);
-                    if (boat->m_vehType != 2) {
+                                    (m_vecFrictionMoveSpeed.x * m_matrix.up.x +
+                                     m_vecFrictionMoveSpeed.y * m_matrix.up.y +
+                                     m_vecFrictionMoveSpeed.z * m_matrix.up.z);
+                    if (m_vehType != 2) {
                         if (FUN_00285fa0(FUN_002852a8(0)) != 0) {
                             steerLoss *= 0.5f;
                         }
@@ -2963,28 +2961,28 @@ void FUN_0019fda0(void* param_1) {
                     }
                 }
 
-                CColModel* colModel = ((CBaseModelInfo*)D_00486518[boat->m_nModelIndex])->GetColModel();
+                CColModel* colModel = reinterpret_cast<CBaseModelInfo*>(D_00486518[m_nModelIndex])->GetColModel();
                 f32 boundMinY = colModel->m_boundBox.m_vecMin.y * boatHandling->m_fThrustY;
                 f32 boundMinZ = colModel->m_boundBox.m_vecMin.z * boatHandling->m_fThrustZ;
                 CVectorPad propeller;
-                propeller.x = boat->m_matrix.up.x * boundMinY + boat->m_matrix.at.x * boundMinZ;
-                propeller.y = boat->m_matrix.up.y * boundMinY + boat->m_matrix.at.y * boundMinZ;
-                propeller.z = boat->m_matrix.up.z * boundMinY + boat->m_matrix.at.z * boundMinZ;
+                propeller.x = m_matrix.up.x * boundMinY + m_matrix.at.x * boundMinZ;
+                propeller.y = m_matrix.up.y * boundMinY + m_matrix.at.y * boundMinZ;
+                propeller.z = m_matrix.up.z * boundMinY + m_matrix.at.z * boundMinZ;
                 propeller.pad = 0.0f;
 
                 CVectorPad propellerWorld;
-                propellerWorld.x = boat->m_matrix.pos.x + propeller.x;
-                propellerWorld.y = boat->m_matrix.pos.y + propeller.y;
-                propellerWorld.z = boat->m_matrix.pos.z + propeller.z;
+                propellerWorld.x = m_matrix.pos.x + propeller.x;
+                propellerWorld.y = m_matrix.pos.y + propeller.y;
+                propellerWorld.z = m_matrix.pos.z + propeller.z;
                 propellerWorld.pad = 0.0f;
 
-                f32 steerSin = FUN_0044a2d0(-boat->m_fSteerAngle * steerFactor);
-                f32 steerCos = FUN_0044a0e0(-boat->m_fSteerAngle * steerFactor);
+                f32 steerSin = FUN_0044a2d0(-m_fSteerAngle * steerFactor);
+                f32 steerCos = FUN_0044a0e0(-m_fSteerAngle * steerFactor);
                 f32 waterLevel = 0.0f;
                 FUN_0026ee50(propellerWorld.x, propellerWorld.y, propellerWorld.z, &waterLevel, 1);
 
                 if (waterLevel <= propellerWorld.z - 0.5f) {
-                    boat->bPropellerInWater = false;
+                    bPropellerInWater = false;
                 } else {
                     f32 propellerDepth = (waterLevel - propellerWorld.z) + 0.5f;
                     if (propellerDepth > 1.0f) {
@@ -2993,24 +2991,24 @@ void FUN_0019fda0(void* param_1) {
                         propellerDepth = propellerDepth * propellerDepth;
                     }
                     bool bSlowAhead = false;
-                    boat->bPropellerInWater = true;
+                    bPropellerInWater = true;
 
-                    if (boat->m_nModelIndex == 0x116) {
+                    if (m_nModelIndex == 0x116) {
                         bSlowAhead = true;
                     } else {
-                        if (fabsf_ps2(boat->m_fGasPedal) < 0.5f) {
-                            bSlowAhead = boat->m_nEntityStatus != STATUS_PLAYER;
+                        if (fabsf_ps2(m_fGasPedal) < 0.5f) {
+                            bSlowAhead = m_nEntityStatus != STATUS_PLAYER;
                         }
 
-                        f32 speedX = boat->m_vecFrictionMoveSpeed.x;
-                        f32 speedY = boat->m_vecFrictionMoveSpeed.y;
-                        f32 speedZ = boat->m_vecFrictionMoveSpeed.z;
+                        f32 speedX = m_vecFrictionMoveSpeed.x;
+                        f32 speedY = m_vecFrictionMoveSpeed.y;
+                        f32 speedZ = m_vecFrictionMoveSpeed.z;
                         f32 forceFactor = 1.0f;
-                        f32 dotForward = speedX * boat->m_matrix.up.x +
-                                         speedY * boat->m_matrix.up.y +
-                                         speedZ * boat->m_matrix.up.z;
+                        f32 dotForward = speedX * m_matrix.up.x +
+                                         speedY * m_matrix.up.y +
+                                         speedZ * m_matrix.up.z;
 
-                        if (boat->m_fGasPedal < 0.0f) {
+                        if (m_fGasPedal < 0.0f) {
                             if (speedX * speedX + speedY * speedY + speedZ * speedZ > 0.001f &&
                                 dotForward > 0.0f) {
                                 forceFactor = handling->m_fBrakeDeceleration * 2500.0f;
@@ -3019,25 +3017,25 @@ void FUN_0019fda0(void* param_1) {
 
                         f32 dirX = -steerSin;
                         f32 dirY = steerCos;
-                        f32 dirZ = -fabsf_ps2(boat->m_fSteerAngle);
-                        f32 forceDirX = boat->m_matrix.right.x * dirX +
-                                        boat->m_matrix.up.x * dirY +
-                                        boat->m_matrix.at.x * dirZ;
-                        f32 forceDirY = boat->m_matrix.right.y * dirX +
-                                        boat->m_matrix.up.y * dirY +
-                                        boat->m_matrix.at.y * dirZ;
-                        f32 forceDirZ = boat->m_matrix.right.z * dirX +
-                                        boat->m_matrix.up.z * dirY +
-                                        boat->m_matrix.at.z * dirZ;
+                        f32 dirZ = -fabsf_ps2(m_fSteerAngle);
+                        f32 forceDirX = m_matrix.right.x * dirX +
+                                        m_matrix.up.x * dirY +
+                                        m_matrix.at.x * dirZ;
+                        f32 forceDirY = m_matrix.right.y * dirX +
+                                        m_matrix.up.y * dirY +
+                                        m_matrix.at.y * dirZ;
+                        f32 forceDirZ = m_matrix.right.z * dirX +
+                                        m_matrix.up.z * dirY +
+                                        m_matrix.at.z * dirZ;
 
                         forceFactor *= propellerDepth;
-                        f32 gasAbs = fabsf_ps2(boat->m_fGasPedal);
+                        f32 gasAbs = fabsf_ps2(m_fGasPedal);
                         f32 forceX = forceDirX * forceFactor * gasAbs * 40.0f *
-                                     handling->m_fEngineAcceleration * boat->m_fMass;
+                                     handling->m_fEngineAcceleration * m_fMass;
                         f32 forceY = forceDirY * forceFactor * gasAbs * 40.0f *
-                                     handling->m_fEngineAcceleration * boat->m_fMass;
+                                     handling->m_fEngineAcceleration * m_fMass;
                         f32 forceZ = forceDirZ * forceFactor * gasAbs * 40.0f *
-                                     handling->m_fEngineAcceleration * boat->m_fMass;
+                                     handling->m_fEngineAcceleration * m_fMass;
 
                         f32 turnForceX = forceX;
                         f32 turnForceY = forceY;
@@ -3048,16 +3046,16 @@ void FUN_0019fda0(void* param_1) {
                             if (speed2D < 0.15f) {
                                 altFactor = speed2D * 6.6666665f;
                             }
-                            if (boat->m_fGasPedal < 0.0f) {
+                            if (m_fGasPedal < 0.0f) {
                                 altFactor = -altFactor;
                             }
                             altFactor = fabsf_ps2(altFactor);
                             f32 ax = propellerDepth * forceDirX;
                             f32 ay = propellerDepth * forceDirY;
                             f32 az = propellerDepth * forceDirZ;
-                            ax = ax * altFactor * 40.0f * handling->m_fEngineAcceleration * boat->m_fMass;
-                            ay = ay * altFactor * 40.0f * handling->m_fEngineAcceleration * boat->m_fMass;
-                            az = az * altFactor * 40.0f * handling->m_fEngineAcceleration * boat->m_fMass;
+                            ax = ax * altFactor * 40.0f * handling->m_fEngineAcceleration * m_fMass;
+                            ay = ay * altFactor * 40.0f * handling->m_fEngineAcceleration * m_fMass;
+                            az = az * altFactor * 40.0f * handling->m_fEngineAcceleration * m_fMass;
                             if (az > 0.2f) {
                                 az = (1.2f - az) * (1.2f - az) + 0.2f;
                             }
@@ -3068,9 +3066,9 @@ void FUN_0019fda0(void* param_1) {
 
                         if (forceZ > 0.8f) {
                             f32 groundZ = 0.0f;
-                            s32 hit = FUN_0026ee50(boat->m_matrix.pos.x, boat->m_matrix.pos.y,
-                                                   boat->m_matrix.pos.z, &groundZ, 0);
-                            if (hit == 0 || groundZ <= boat->m_matrix.pos.z) {
+                            s32 hit = FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y,
+                                                   m_matrix.pos.z, &groundZ, 0);
+                            if (hit == 0 || groundZ <= m_matrix.pos.z) {
                                 forceX *= D_00486494;
                                 forceY *= D_00486494;
                                 forceZ = 0.0f;
@@ -3080,14 +3078,14 @@ void FUN_0019fda0(void* param_1) {
                         }
 
                         if (!onLand) {
-                            if (boat->m_fGasPedal < 0.0f) {
+                            if (m_fGasPedal < 0.0f) {
                                 FUN_00347d20(D_004CD110 * -forceX,
                                              D_004CD110 * -forceY,
-                                             D_004CD110 * -forceZ, boat);
+                                             D_004CD110 * -forceZ, this);
                             } else {
                                 FUN_00347d20(D_004CD110 * forceX,
                                              D_004CD110 * forceY,
-                                             D_004CD110 * forceZ, boat);
+                                             D_004CD110 * forceZ, this);
                             }
 
                             f32 thrustAppZ = boatHandling->m_fThrustAppZ;
@@ -3095,29 +3093,29 @@ void FUN_0019fda0(void* param_1) {
                                 FUN_00347e78(D_004CD110 * turnForceX,
                                              D_004CD110 * turnForceY,
                                              D_004CD110 * turnForceZ,
-                                             propeller.x - thrustAppZ * boat->m_matrix.at.x,
-                                             propeller.y - thrustAppZ * boat->m_matrix.at.y,
-                                             propeller.z - thrustAppZ * boat->m_matrix.at.z, boat);
+                                             propeller.x - thrustAppZ * m_matrix.at.x,
+                                             propeller.y - thrustAppZ * m_matrix.at.y,
+                                             propeller.z - thrustAppZ * m_matrix.at.z, this);
                             } else {
                                 FUN_00347e78(D_004CD110 * -turnForceX,
                                              D_004CD110 * -turnForceY,
                                              D_004CD110 * -turnForceZ,
-                                             propeller.x - thrustAppZ * boat->m_matrix.at.x,
-                                             propeller.y - thrustAppZ * boat->m_matrix.at.y,
-                                             propeller.z - thrustAppZ * boat->m_matrix.at.z, boat);
+                                             propeller.x - thrustAppZ * m_matrix.at.x,
+                                             propeller.y - thrustAppZ * m_matrix.at.y,
+                                             propeller.z - thrustAppZ * m_matrix.at.z, this);
                             }
 
-                            f32 rightForce = -(boat->m_matrix.right.x * turnForceX +
-                                               boat->m_matrix.right.y * turnForceY +
-                                               boat->m_matrix.right.z * turnForceZ) *
+                            f32 rightForce = -(m_matrix.right.x * turnForceX +
+                                               m_matrix.right.y * turnForceY +
+                                               m_matrix.right.z * turnForceZ) *
                                              handling->m_fTractionMultiplier;
-                            FUN_00347e78(D_004CD110 * rightForce * boat->m_matrix.right.x,
-                                         D_004CD110 * rightForce * boat->m_matrix.right.y,
-                                         D_004CD110 * rightForce * boat->m_matrix.right.z,
-                                         boat->m_matrix.at.x, boat->m_matrix.at.y,
-                                         boat->m_matrix.at.z, boat);
+                            FUN_00347e78(D_004CD110 * rightForce * m_matrix.right.x,
+                                         D_004CD110 * rightForce * m_matrix.right.y,
+                                         D_004CD110 * rightForce * m_matrix.right.z,
+                                         m_matrix.at.x, m_matrix.at.y,
+                                         m_matrix.at.z, this);
                         } else {
-                            if (boat->m_fGasPedal < 0.0f) {
+                            if (m_fGasPedal < 0.0f) {
                                 forceX *= 5.0f;
                                 forceY *= 5.0f;
                             }
@@ -3126,24 +3124,24 @@ void FUN_0019fda0(void* param_1) {
                             }
                             FUN_00347d20(D_004CD110 * forceX,
                                          D_004CD110 * forceY,
-                                         D_004CD110 * forceZ, boat);
+                                         D_004CD110 * forceZ, this);
                         }
 
                         f32 jetX = forceX * -0.04f;
                         f32 jetY = forceY * -0.04f;
                         f32 jetZ = forceZ * -0.04f;
-                        if (boat->m_fGasPedal > 0.0f) {
-                            if (boat->m_nEntityStatus == STATUS_PLAYER) {
+                        if (m_fGasPedal > 0.0f) {
+                            if (m_nEntityStatus == STATUS_PLAYER) {
                                 volatile bool cameraSpecial =
                                     TheCamera.Cams[TheCamera.ActiveCam].Mode == 1 ||
                                     TheCamera.WhoIsInControlOfTheCamera == 3;
                                 CColModel* playerModel =
-                                    ((CBaseModelInfo*)D_00486518[boat->m_nModelIndex])->GetColModel();
+                                    reinterpret_cast<CBaseModelInfo*>(D_00486518[m_nModelIndex])->GetColModel();
                                 volatile f32 sternY = playerModel->m_boundBox.m_vecMin.y;
                                 (void)cameraSpecial;
                                 (void)sternY;
-                            } else if (FUN_003c42c0(boat) != 0 &&
-                                       ((((u32)boat->m_nRandomSeed + D_004CD124) & 1) != 0) &&
+                            } else if (FUN_003c42c0(this) != 0 &&
+                                       ((((u32)m_nRandomSeed + D_004CD124) & 1) != 0) &&
                                        FUN_0036f130(&propellerWorld) <
                                            D_006F4CA0 * D_006F4CA0 * 4900.0f) {
                                 jetX *= 3.5f;
@@ -3168,17 +3166,17 @@ void FUN_0019fda0(void* param_1) {
                     }
 
                     if (!onLand && bSlowAhead) {
-                        f32 slowForwardSpeed = boat->m_vecFrictionMoveSpeed.x * boat->m_matrix.up.x +
-                                               boat->m_vecFrictionMoveSpeed.y * boat->m_matrix.up.y +
-                                               boat->m_vecFrictionMoveSpeed.z * boat->m_matrix.up.z;
+                        f32 slowForwardSpeed = m_vecFrictionMoveSpeed.x * m_matrix.up.x +
+                                               m_vecFrictionMoveSpeed.y * m_matrix.up.y +
+                                               m_vecFrictionMoveSpeed.z * m_matrix.up.z;
                         f32 force = handling->m_fTractionLoss * slowForwardSpeed;
-                        if (boat->m_fTurnMass * 0.01f < force) {
-                            force = boat->m_fTurnMass * 0.01f;
+                        if (m_fTurnMass * 0.01f < force) {
+                            force = m_fTurnMass * 0.01f;
                         }
-                        f32 gas = boat->m_fGasPedal;
+                        f32 gas = m_fGasPedal;
                         f32 gasAbs2 = fabsf_ps2(gas);
                         if (gasAbs2 > 0.01f) {
-                            f32 mult = boat->m_nEntityStatus == STATUS_PLAYER ? 1.3f : 1.5f;
+                            f32 mult = m_nEntityStatus == STATUS_PLAYER ? 1.3f : 1.5f;
                             force = force * mult * (0.55f - gasAbs2);
                         }
                         if ((gas < 0.0f && force > 0.0f) ||
@@ -3186,67 +3184,67 @@ void FUN_0019fda0(void* param_1) {
                             force = -force;
                         }
                         f32 rightForce = force * -steerSin;
-                        f32 slowX = boat->m_matrix.right.x * rightForce * propellerDepth;
-                        f32 slowY = boat->m_matrix.right.y * rightForce * propellerDepth;
-                        f32 slowZ = boat->m_matrix.right.z * rightForce * propellerDepth;
+                        f32 slowX = m_matrix.right.x * rightForce * propellerDepth;
+                        f32 slowY = m_matrix.right.y * rightForce * propellerDepth;
+                        f32 slowZ = m_matrix.right.z * rightForce * propellerDepth;
                         FUN_00347d20(D_004CD110 * slowX,
                                      D_004CD110 * slowY,
-                                     D_004CD110 * slowZ, boat);
+                                     D_004CD110 * slowZ, this);
                         FUN_00347e78(D_004CD110 * slowX,
                                      D_004CD110 * slowY,
                                      D_004CD110 * slowZ,
-                                     propeller.x, propeller.y, propeller.z, boat);
+                                     propeller.x, propeller.y, propeller.z, this);
                         f32 steerForce = ((rightForce * 0.75f) / steerFactor) *
                                          maxf_ps2(D_004CD110, 0.5f);
-                        FUN_00347e78(steerForce * boat->m_matrix.right.x,
-                                     steerForce * boat->m_matrix.right.y,
-                                     steerForce * boat->m_matrix.right.z,
-                                     boat->m_matrix.at.x, boat->m_matrix.at.y,
-                                     boat->m_matrix.at.z, boat);
+                        FUN_00347e78(steerForce * m_matrix.right.x,
+                                     steerForce * m_matrix.right.y,
+                                     steerForce * m_matrix.right.z,
+                                     m_matrix.at.x, m_matrix.at.y,
+                                     m_matrix.at.z, this);
                     }
                 }
             }
         }
 
         if (handling->m_fSuspensionBias != 0.0f) {
-            f32 rightX = boat->m_matrix.up.y;
-            f32 rightY = -boat->m_matrix.up.x;
-            f32 dotRight = boat->m_vecFrictionMoveSpeed.x * rightX +
-                           boat->m_vecFrictionMoveSpeed.y * rightY;
-            f32 impulse = -(handling->m_fSuspensionBias * boat->m_fMass * 0.1f *
-                            boat->m_fVolumeUnderWater * dotRight * D_004CD110);
-            f32 dirX = rightX + 0.3f * boat->m_matrix.up.x;
+            f32 rightX = m_matrix.up.y;
+            f32 rightY = -m_matrix.up.x;
+            f32 dotRight = m_vecFrictionMoveSpeed.x * rightX +
+                           m_vecFrictionMoveSpeed.y * rightY;
+            f32 impulse = -(handling->m_fSuspensionBias * m_fMass * 0.1f *
+                            m_fVolumeUnderWater * dotRight * D_004CD110);
+            f32 dirX = rightX + 0.3f * m_matrix.up.x;
             f32 dirY = rightY + 0.3f * rightX;
-            FUN_00347d20(impulse * dirX, impulse * dirY, 0.0f, boat);
+            FUN_00347d20(impulse * dirX, impulse * dirY, 0.0f, this);
         }
 
-        if (boat->m_nEntityStatus == STATUS_PLAYER) {
-            if (FUN_00285fa0(FUN_002852a8(0)) != 0 && boat->m_vehType != 2) {
-                f32 forwardSpeed = boat->m_vecFrictionMoveSpeed.x * boat->m_matrix.up.x +
-                                   boat->m_vecFrictionMoveSpeed.y * boat->m_matrix.up.y +
-                                   boat->m_vecFrictionMoveSpeed.z * boat->m_matrix.up.z;
+        if (m_nEntityStatus == STATUS_PLAYER) {
+            if (FUN_00285fa0(FUN_002852a8(0)) != 0 && m_vehType != 2) {
+                f32 forwardSpeed = m_vecFrictionMoveSpeed.x * m_matrix.up.x +
+                                   m_vecFrictionMoveSpeed.y * m_matrix.up.y +
+                                   m_vecFrictionMoveSpeed.z * m_matrix.up.z;
                 if (forwardSpeed > 0.0f) {
                     f32 impulse = -handling->m_fSuspensionLowerLimit * forwardSpeed *
-                                  boat->m_fMass * 0.1f * boat->m_fVolumeUnderWater * D_004CD110;
-                    FUN_00347d20(impulse * boat->m_matrix.up.x,
-                                 impulse * boat->m_matrix.up.y,
-                                 impulse * boat->m_matrix.up.z, boat);
+                                  m_fMass * 0.1f * m_fVolumeUnderWater * D_004CD110;
+                    FUN_00347d20(impulse * m_matrix.up.x,
+                                 impulse * m_matrix.up.y,
+                                 impulse * m_matrix.up.z, this);
                 }
             }
         }
 
-        CVectorPad clampedSpeed = boat->m_vecFrictionMoveSpeed;
-        if (boat->m_nModelIndex != 0x116) {
-            f32 upperX = (1550.0f - boat->m_matrix.pos.x) * 0.01f;
-            f32 lowerX = (-2100.0f - boat->m_matrix.pos.x) * 0.01f;
+        CVectorPad clampedSpeed = m_vecFrictionMoveSpeed;
+        if (m_nModelIndex != 0x116) {
+            f32 upperX = (1550.0f - m_matrix.pos.x) * 0.01f;
+            f32 lowerX = (-2100.0f - m_matrix.pos.x) * 0.01f;
             if (clampedSpeed.x > upperX) {
                 clampedSpeed.x = upperX;
             }
             if (clampedSpeed.x < lowerX) {
                 clampedSpeed.x = lowerX;
             }
-            f32 upperY = (1900.0f - boat->m_matrix.pos.y) * 0.01f;
-            f32 lowerY = (-1900.0f - boat->m_matrix.pos.y) * 0.01f;
+            f32 upperY = (1900.0f - m_matrix.pos.y) * 0.01f;
+            f32 lowerY = (-1900.0f - m_matrix.pos.y) * 0.01f;
             if (clampedSpeed.y > upperY) {
                 clampedSpeed.y = upperY;
             }
@@ -3254,25 +3252,25 @@ void FUN_0019fda0(void* param_1) {
                 clampedSpeed.y = lowerY;
             }
         }
-        FUN_003562c0(boat, &clampedSpeed);
+        FUN_003562c0(this, &clampedSpeed);
 
-        if (boat->bBoatInWater && !onLand && !separateTurnForce) {
-            FUN_001a3650(boat);
+        if (bBoatInWater && !onLand && !separateTurnForce) {
+            FUN_001a3650(this);
         }
 
-        f32 fwdSpeed2D = sqrtf_ps2(boat->m_vecFrictionMoveSpeed.x * boat->m_vecFrictionMoveSpeed.x +
-                                   boat->m_vecFrictionMoveSpeed.y * boat->m_vecFrictionMoveSpeed.y);
-        if (!((boat->m_nModelIndex == 0x116) && boat->m_fSkimmerThingTimer != 0.0f)) {
+        f32 fwdSpeed2D = sqrtf_ps2(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                   m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y);
+        if (!((m_nModelIndex == 0x116) && m_fSkimmerThingTimer != 0.0f)) {
             if (!separateTurnForce) {
                 f32 turnResX = boatHandling->m_vecTurnRes.x;
                 f32 turnResZ = boatHandling->m_vecTurnRes.z;
-                if (boat->m_vehType == 2 && fwdSpeed2D > 0.1f) {
+                if (m_vehType == 2 && fwdSpeed2D > 0.1f) {
                     f32 scale = 1.0f;
                     if (fwdSpeed2D < 0.2f) {
                         scale = (fwdSpeed2D - 0.1f) * 10.0f;
                     }
                     if (FUN_00285fa0(FUN_002852a8(0)) == 0) {
-                        turnResZ -= boat->m_vecUnk450.x * scale * 0.09f;
+                        turnResZ -= m_vecUnk450.x * scale * 0.09f;
                     } else {
                         turnResZ += scale * 0.09f;
                     }
@@ -3285,38 +3283,38 @@ void FUN_0019fda0(void* param_1) {
                 f32 fx = FUN_0044aa28(turnResX, D_004CD110);
                 f32 fy = FUN_0044aa28(boatHandling->m_vecTurnRes.y, D_004CD110);
                 f32 fz = FUN_0044aa28(turnResZ, D_004CD110);
-                CVectorPad turnSpeed = boat->m_vecMoveSpeed;
-                f32 localX = boat->m_matrix.right.x * turnSpeed.x +
-                             boat->m_matrix.right.y * turnSpeed.y +
-                             boat->m_matrix.right.z * turnSpeed.z;
-                f32 localY = boat->m_matrix.up.x * turnSpeed.x +
-                             boat->m_matrix.up.y * turnSpeed.y +
-                             boat->m_matrix.up.z * turnSpeed.z;
-                f32 localZ = boat->m_matrix.at.x * turnSpeed.x +
-                             boat->m_matrix.at.y * turnSpeed.y +
-                             boat->m_matrix.at.z * turnSpeed.z;
+                CVectorPad turnSpeed = m_vecMoveSpeed;
+                f32 localX = m_matrix.right.x * turnSpeed.x +
+                             m_matrix.right.y * turnSpeed.y +
+                             m_matrix.right.z * turnSpeed.z;
+                f32 localY = m_matrix.up.x * turnSpeed.x +
+                             m_matrix.up.y * turnSpeed.y +
+                             m_matrix.up.z * turnSpeed.z;
+                f32 localZ = m_matrix.at.x * turnSpeed.x +
+                             m_matrix.at.y * turnSpeed.y +
+                             m_matrix.at.z * turnSpeed.z;
                 localX *= fx;
                 localY *= fy;
                 localZ *= fz;
-                boat->m_vecMoveSpeed.x = boat->m_matrix.right.x * localX +
-                                         boat->m_matrix.up.x * localY +
-                                         boat->m_matrix.at.x * localZ;
-                boat->m_vecMoveSpeed.y = boat->m_matrix.right.y * localX +
-                                         boat->m_matrix.up.y * localY +
-                                         boat->m_matrix.at.y * localZ;
-                boat->m_vecMoveSpeed.z = boat->m_matrix.right.z * localX +
-                                         boat->m_matrix.up.z * localY +
-                                         boat->m_matrix.at.z * localZ;
+                m_vecMoveSpeed.x = m_matrix.right.x * localX +
+                                         m_matrix.up.x * localY +
+                                         m_matrix.at.x * localZ;
+                m_vecMoveSpeed.y = m_matrix.right.y * localX +
+                                         m_matrix.up.y * localY +
+                                         m_matrix.at.y * localZ;
+                m_vecMoveSpeed.z = m_matrix.right.z * localX +
+                                         m_matrix.up.z * localY +
+                                         m_matrix.at.z * localZ;
             }
         }
 
-        s32 deltaVolume = (s32)((boat->m_fVolumeUnderWater - boat->m_fPrevVolumeUnderWater) * 10000.0f);
-        if (!onLand && boat->bBoatInWater && boat->m_matrix.at.z > 0.0f) {
+        s32 deltaVolume = (s32)((m_fVolumeUnderWater - m_fPrevVolumeUnderWater) * 10000.0f);
+        if (!onLand && bBoatInWater && m_matrix.at.z > 0.0f) {
             f32 splash = (f32)deltaVolume * boatHandling->m_fWaveAudioMult;
             if (200.0f < splash) {
-                FUN_002fa458(splash, 1.0f, D_00520D60, boat->m_audioEntityId, 0x18);
-                if (boat->m_nEntityStatus == STATUS_PLAYER && 200 < deltaVolume) {
-                    f32 strength = ((f32)deltaVolume * 400.0f) / boat->m_fMass + 100.0f;
+                FUN_002fa458(splash, 1.0f, D_00520D60, m_audioEntityId, 0x18);
+                if (m_nEntityStatus == STATUS_PLAYER && 200 < deltaVolume) {
+                    f32 strength = ((f32)deltaVolume * 400.0f) / m_fMass + 100.0f;
                     if (strength > 250.0f) {
                         strength = 250.0f;
                     }
@@ -3326,16 +3324,16 @@ void FUN_0019fda0(void* param_1) {
                 }
             }
         }
-        FUN_003f29d8((f32)deltaVolume, boat, &jetColor, &splashColor);
+        FUN_003f29d8((f32)deltaVolume, this, &jetColor, &splashColor);
 
-        f32 volume = boat->m_fVolumeUnderWater;
-        if (boat->m_fPrevVolumeUnderWater == 0.0f && volume > 0.0f &&
-            boat->m_nModelIndex != 0x116) {
+        f32 volume = m_fVolumeUnderWater;
+        if (m_fPrevVolumeUnderWater == 0.0f && volume > 0.0f &&
+            m_nModelIndex != 0x116) {
             CVectorPad splashPos;
-            splashPos.x = boat->m_matrix.pos.x;
-            splashPos.y = boat->m_matrix.pos.y;
-            splashPos.z = boat->m_matrix.pos.z;
-            splashPos.pad = boat->m_matrix.pos.pad;
+            splashPos.x = m_matrix.pos.x;
+            splashPos.y = m_matrix.pos.y;
+            splashPos.z = m_matrix.pos.z;
+            splashPos.pad = m_matrix.pos.pad;
             CVectorPad splashDir;
             splashDir.x = 0.0f;
             splashDir.y = 0.0f;
@@ -3345,65 +3343,65 @@ void FUN_0019fda0(void* param_1) {
             FUN_0026ee50(splashPos.x, splashPos.y, splashPos.z, &waterZ, 1);
             splashPos.z = waterZ;
             FUN_00228f38(0.0f, 7, &splashPos, &splashDir, 0x41, &splashColor, 1);
-            volume = boat->m_fVolumeUnderWater;
+            volume = m_fVolumeUnderWater;
         }
-        boat->m_fPrevVolumeUnderWater = volume;
+        m_fPrevVolumeUnderWater = volume;
     }
 
-    if (boat->m_nModelIndex == 0x116 && D_004CD110 > 0.0f) {
-        f32 speed = boat->m_fMovingSpeed;
-        if (boat->m_nEntityStatus == STATUS_PLAYER) {
+    if (m_nModelIndex == 0x116 && D_004CD110 > 0.0f) {
+        f32 speed = m_fMovingSpeed;
+        if (m_nEntityStatus == STATUS_PLAYER) {
             if (speed < 0.22f) {
-                boat->m_fMovingSpeed = speed + D_004CD110 * 0.001f;
+                m_fMovingSpeed = speed + D_004CD110 * 0.001f;
             }
-            FUN_003ea6c8(-9999.99f, -9999.99f, -9999.99f, -9999.99f, boat, 3);
+            FUN_003ea6c8(-9999.99f, -9999.99f, -9999.99f, -9999.99f, this, 3);
         } else {
             if (D_004CD110 * 0.0005f < speed) {
-                boat->m_fMovingSpeed = speed - D_004CD110 * 0.0005f;
+                m_fMovingSpeed = speed - D_004CD110 * 0.0005f;
             } else {
-                boat->m_fMovingSpeed = 0.0f;
+                m_fMovingSpeed = 0.0f;
             }
         }
     } else if (D_0048A170 != 0) {
-        FUN_003ea6c8(-9999.99f, -9999.99f, -9999.99f, -9999.99f, boat, 5);
+        FUN_003ea6c8(-9999.99f, -9999.99f, -9999.99f, -9999.99f, this, 5);
     }
 
-    if (boat->m_bIsAnchored) {
+    if (m_bIsAnchored) {
         CVectorPad velocity;
         velocity.x = 0.0f;
         velocity.y = 0.0f;
-        velocity.z = boat->m_vecFrictionMoveSpeed.z;
-        velocity.pad = boat->m_vecFrictionMoveSpeed.pad;
-        FUN_003562c0(boat, &velocity);
+        velocity.z = m_vecFrictionMoveSpeed.z;
+        velocity.pad = m_vecFrictionMoveSpeed.pad;
+        FUN_003562c0(this, &velocity);
 
-        if (boat->m_fOrientation == -9999.99f) {
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+        if (m_fOrientation == -9999.99f) {
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
-            boat->m_fOrientation = heading;
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+            m_fOrientation = heading;
         } else {
-            f32 heading = (-boat->m_matrix.up.x == 0.0f && boat->m_matrix.up.y == 0.0f)
+            f32 heading = (-m_matrix.up.x == 0.0f && m_matrix.up.y == 0.0f)
                               ? 0.0f
-                              : FUN_0044a648(-boat->m_matrix.up.x, boat->m_matrix.up.y);
-            f32 angle = boat->m_fOrientation - heading;
+                              : FUN_0044a648(-m_matrix.up.x, m_matrix.up.y);
+            f32 angle = m_fOrientation - heading;
             f32 c = FUN_0044a0e0(angle);
             f32 s = FUN_0044a2d0(angle);
-            f32 rightX = boat->m_matrix.right.x;
-            f32 rightY = boat->m_matrix.right.y;
-            f32 upX = boat->m_matrix.up.x;
-            f32 upY = boat->m_matrix.up.y;
-            f32 atX = boat->m_matrix.at.x;
-            f32 atY = boat->m_matrix.at.y;
-            boat->m_matrix.right.x = c * rightX - s * rightY;
-            boat->m_matrix.right.y = s * rightX + c * rightY;
-            boat->m_matrix.up.x = c * upX - s * upY;
-            boat->m_matrix.up.y = s * upX + c * upY;
-            boat->m_matrix.at.x = c * atX - s * atY;
-            boat->m_matrix.at.y = s * atX + c * atY;
+            f32 rightX = m_matrix.right.x;
+            f32 rightY = m_matrix.right.y;
+            f32 upX = m_matrix.up.x;
+            f32 upY = m_matrix.up.y;
+            f32 atX = m_matrix.at.x;
+            f32 atY = m_matrix.at.y;
+            m_matrix.right.x = c * rightX - s * rightY;
+            m_matrix.right.y = s * rightX + c * rightY;
+            m_matrix.up.x = c * upX - s * upY;
+            m_matrix.up.y = s * upX + c * upY;
+            m_matrix.at.x = c * atX - s * atY;
+            m_matrix.at.y = s * atX + c * atY;
         }
     }
 
-    FUN_003e86d0(boat);
+    FUN_003e86d0(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019fda0);
