@@ -10,6 +10,8 @@
 #include "CPathFind.h"
 #include "General.h"
 #include "CEventList.h"
+#include "CWorld.h"
+#include "CAnimManager.h"
 #include <math.h>
 
 struct AvoidancePoint {
@@ -37,6 +39,8 @@ struct AvoidanceRayResult {
 };
 
 void TeleportPed(CPed* ped, const CVectorPad& pos) __asm__("FUN_0020b3d8");
+void RemoveAnimBlockAssociations(void* clump, const char* name) __asm__("FUN_0020e828");
+void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, s32 numAnims) __asm__("FUN_0020e930");
 
 extern "C" {
     void FlushCache(s32 mode);
@@ -370,7 +374,7 @@ extern s32 D_0048A638;
 extern void* D_00491E78[];
 extern s32 D_0048A980;
 extern s32 D_0048A984;
-extern void* D_0048F048;
+extern CAnimManager* D_0048F048;
 extern const char D_004ABC20[];
 extern const char D_004ABC90[];
 extern const char D_004ABCA0[];
@@ -2779,89 +2783,89 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020d7f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020d9b8(u8* ped) {
-    if ((FUN_001fd9e0(ped) != 0 || *(s32*)(ped + 0x8c4) == 0x37) && *(u32*)(ped + 0x6c8) < D_004CD104) {
-        Vec4Pad pos = *(Vec4Pad*)(ped + 0x30);
-        s16 count[8];
-        u8* ents[8];
-        FUN_00194858(10.0f, &pos, 1, count, 6, ents, 0, 1, 0);
-        s32 bestIdx = 0;
-        u32 bestVal = 0;
-        for (s32 i = 0; i < count[0]; i++) {
-            if (ents[i] != *(u8**)(ped + 0x480)) {
-                u32 val = *(u32*)(*(s32*)(ents[i] + 0x160) + 0x90);
-                if (bestVal < val) {
-                    bestVal = val;
-                    bestIdx = i;
-                }
+void CPed::LookForSexyCars() {
+    if ((!IsPedInControl() && m_nPedState != PED_DRIVING) ||
+        m_lookTimer >= CTimer::GetTimeInMilliseconds()) {
+        return;
+    }
+
+    CVectorPad pos = m_matrix.pos;
+    s16 numVehicles;
+    CEntity* vehicles[8];
+    FUN_00194858(10.0f, &pos, 1, &numVehicles, 6, vehicles, 0, 1, 0);
+
+    s32 bestIndex = 0;
+    u32 bestValue = 0;
+    for (s32 i = 0; i < numVehicles; i++) {
+        if (vehicles[i] != m_pMyVehicle) {
+            CVehicle* vehicle = static_cast<CVehicle*>(vehicles[i]);
+            u32 value = static_cast<tHandlingData*>(vehicle->m_pHandlingData)->m_nMonetaryValue;
+            if (bestValue < value) {
+                bestValue = value;
+                bestIndex = i;
             }
         }
-        if (count[0] > 0 && bestVal > 40000) {
-            FUN_001f0d68(ped, ents[bestIdx], 0, 0, 0);
-        }
-        *(u32*)(ped + 0x6c8) = D_004CD104 + 10000;
     }
+    if (numVehicles > 0 && bestValue > 40000) {
+        FUN_001f0d68(this, vehicles[bestIndex], 0, 0, 0);
+    }
+    m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020d9b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0020db30(u8* ped) {
-    if ((((*(u64*)(ped + 0x48) >> 0x36) + D_004CD124) & 7) != 0 ||
-        D_004CD104 <= *(u32*)(ped + 0x6cc)) {
-        return 0;
+bool CPed::LookForInterestingNodes() {
+    if (((m_nRandomSeed + CTimer::GetFrameCounter()) & 7) != 0 ||
+        CTimer::GetTimeInMilliseconds() <= m_chatTimer) {
+        return false;
     }
-    u32 r = FUN_00408058() & 0xff;
-    s32 minY = (s32)((*(f32*)(ped + 0x34) - 15.0f) * 0.0125f + 25.0f);
-    s32 maxY = (s32)((*(f32*)(ped + 0x34) + 15.0f) * 0.0125f + 25.0f);
-    s32 minX = (s32)((*(f32*)(ped + 0x30) - 15.0f) * 0.0125f + 30.0f);
-    s32 maxX = (s32)((*(f32*)(ped + 0x30) + 15.0f) * 0.0125f + 30.0f);
-    if (minY > 0x31) minY = 0x31;
-    if (maxY > 0x31) maxY = 0x31;
-    if (minX > 0x31) minX = 0x31;
-    if (maxX > 0x31) maxX = 0x31;
+
+    u8 randVal = static_cast<u8>(CGeneral::GetRandomNumber() & 0xFF);
+    s32 minY = CWorld::GetSectorIndexY(m_matrix.pos.y - 15.0f);
+    s32 maxY = CWorld::GetSectorIndexY(m_matrix.pos.y + 15.0f);
+    s32 minX = CWorld::GetSectorIndexX(m_matrix.pos.x - 15.0f);
+    s32 maxX = CWorld::GetSectorIndexX(m_matrix.pos.x + 15.0f);
+    if (minY > 49) minY = 49;
+    if (maxY > 49) maxY = 49;
+    if (minX > 49) minX = 49;
+    if (maxX > 49) maxX = 49;
     if (minY < 0) minY = 0;
     if (maxY < 0) maxY = 0;
     if (minX < 0) minX = 0;
     if (maxX < 0) maxX = 0;
 
     bool found = false;
-    f32* bestMat = NULL;
-    u8* bestEff = NULL;
+    CEntity* bestEntity = NULL;
+    C2dEffect* bestEffect = NULL;
 
-    for (s32 y = minY; y <= maxY && !found; y++) {
-        for (s32 x = minX; x <= maxX && !found; x++) {
-            u8* sec = (u8*)FUN_00472698(x, y);
-            s32 offsets[4];
-            offsets[0] = 0x1c;
-            offsets[1] = 0xc;
-            offsets[2] = 0x4;
-            offsets[3] = 0x0;
-            for (s32 list = 0; list < 4 && !found; list++) {
-                u32* node = *(u32**)(sec + offsets[list]);
+    for (s32 curY = minY; curY <= maxY && !found; curY++) {
+        for (s32 curX = minX; curX <= maxX && !found; curX++) {
+            CSector* sector = CWorld::GetSector(curX, curY);
+            CPtrListDoubleLink* lists[4] = {
+                &sector->m_vehicles,
+                &sector->m_objects,
+                &sector->m_buildings,
+                &sector->m_buildingsOverlap,
+            };
+            for (s32 listIndex = 0; listIndex < 4 && !found; listIndex++) {
+                CPtrNodeDoubleLink* node = lists[listIndex]->m_pNode;
                 while (node != NULL && !found) {
-                    f32* mat = (f32*)node[0];
-                    node = (u32*)node[2];
-                    s16 mi = *(s16*)((u8*)mat + 0x56);
-                    u8* modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-                    u32 numEff = *(u8*)(modelInfo + 0x11);
-                    for (u32 e = 0; e < numEff; e++) {
-                        u8* eff = NULL;
-                        if (*(s16*)(modelInfo + 0x18) >= 0) {
-                            eff = (u8*)(FUN_00476898() + (*(s16*)(modelInfo + 0x18) + e) * 0x40);
-                        }
-                        if (*(u8*)(eff + 0x14) == 2 && r <= *(u8*)(eff + 0x25)) {
-                            f32 wx = mat[0] * *(f32*)eff + mat[4] * *(f32*)(eff + 4) + mat[8] * *(f32*)(eff + 8) + mat[12];
-                            f32 wy = mat[1] * *(f32*)eff + mat[5] * *(f32*)(eff + 4) + mat[9] * *(f32*)(eff + 8) + mat[13];
-                            f32 wz = mat[2] * *(f32*)eff + mat[6] * *(f32*)(eff + 4) + mat[10] * *(f32*)(eff + 8) + mat[14];
-                            f32 dx = wx - *(f32*)(ped + 0x30);
-                            f32 dy = wy - *(f32*)(ped + 0x34);
-                            f32 dz = wz - *(f32*)(ped + 0x38);
-                            if (dx * dx + dy * dy + dz * dz < 64.0f) {
+                    CEntity* entity = static_cast<CEntity*>(node->pItem);
+                    // In the sector list node layout, the next link is at +0x08.
+                    node = node->pPrev;
+                    CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(entity->m_nModelIndex);
+                    u8 numEffects = modelInfo->m_num2dEffects;
+                    for (u8 e = 0; e < numEffects; e++) {
+                        C2dEffect* effect = modelInfo->Get2dEffect(e);
+                        if (effect->type == EFFECT_ATTRACTOR &&
+                            effect->attractor.probability >= randVal) {
+                            CVectorPad effectPos = entity->m_matrix * effect->pos;
+                            if ((effectPos - m_matrix.pos).MagnitudeSqr() < 64.0f) {
                                 found = true;
-                                bestMat = mat;
-                                bestEff = eff;
+                                bestEntity = entity;
+                                bestEffect = effect;
                                 break;
                             }
                         }
@@ -2870,32 +2874,35 @@ s32 FUN_0020db30(u8* ped) {
             }
         }
     }
-    if (found) {
-        f32* lv = (f32*)(bestEff + 0x18);
-        f32 lx = bestMat[0] * lv[0] + bestMat[4] * lv[1] + bestMat[8] * lv[2] + bestMat[12];
-        f32 ly = bestMat[1] * lv[0] + bestMat[5] * lv[1] + bestMat[9] * lv[2] + bestMat[13];
-        f32 angle = FUN_0044a648(-(lx - bestMat[12]), ly - bestMat[13]);
-        if ((*(u64*)(ped + 0x48) >> 0x36 & 0xff) < (FUN_00408058() & 0xff)) {
-            Vec4Pad pos;
-            pos.x = bestMat[0] * *(f32*)bestEff + bestMat[4] * *(f32*)(bestEff + 4) + bestMat[8] * *(f32*)(bestEff + 8) + bestMat[12];
-            pos.y = bestMat[1] * *(f32*)bestEff + bestMat[5] * *(f32*)(bestEff + 4) + bestMat[9] * *(f32*)(bestEff + 8) + bestMat[13];
-            pos.z = bestMat[2] * *(f32*)bestEff + bestMat[6] * *(f32*)(bestEff + 4) + bestMat[10] * *(f32*)(bestEff + 8) + bestMat[14];
-            u8 b = *(u8*)(bestEff + 0x24);
-            if (b == 1) {
-                s32 t = FUN_00443bc8(FUN_00408058(), (u32)*(u8*)(bestEff + 0x25) * 10 + 500);
-                FUN_001d6e00(1.0f, angle, ped, 0x16, &pos, (u16)(t + 8000));
-                return 1;
-            } else if (b == 0) {
-                FUN_001d6e00(0.1f, angle, ped, 0x14, &pos, 15000);
-                return 1;
-            }
-            return 1;
-        }
-        *(u32*)(ped + 0x6cc) = D_004CD104 + 2000;
-        FUN_001f0cb0(angle, ped, 1, 0, 0);
-        FUN_00203a70(ped, 1000);
+
+    if (!found) {
+        return false;
     }
-    return 0;
+
+    CVectorPad effectFrontLocal = bestEntity->m_matrix * bestEffect->attractor.dir;
+    f32 angle = CVectorAtan2(-(effectFrontLocal.x - bestEntity->m_matrix.pos.x),
+                             effectFrontLocal.y - bestEntity->m_matrix.pos.y);
+    if (m_nRandomSeed < (CGeneral::GetRandomNumber() & 0xFF)) {
+        CVectorPad effectPos = bestEntity->m_matrix * bestEffect->pos;
+        u8 attractorType = static_cast<u8>(bestEffect->attractor.type);
+        if (attractorType == 1) {
+            s32 duration = FUN_00443bc8(CGeneral::GetRandomNumber(),
+                                        static_cast<u32>(bestEffect->attractor.probability) * 10 + 500);
+            FUN_001d6e00(1.0f, angle, this, 0x16, &effectPos,
+                         static_cast<u16>(duration + 8000));
+            return true;
+        }
+        if (attractorType == 0) {
+            FUN_001d6e00(0.1f, angle, this, 0x14, &effectPos, 15000);
+            return true;
+        }
+        return false;
+    }
+
+    m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
+    FUN_001f0cb0(angle, this, 1, 0, 0);
+    FUN_00203a70(this, 1000);
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020db30);
@@ -2903,21 +2910,25 @@ INCLUDE_ASM("asm/nonmatchings/ped3", func_0020E820);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020e828(void* clump, const char* name) {
+void RemoveAnimBlockAssociations(void* clump, const char* name) {
     if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
-    u8* grp = (u8*)FUN_00224d90(D_0048F048, name);
-    u32* assoc = (u32*)FUN_001566e0(clump);
+    CAnimBlock* animBlock = static_cast<CAnimBlock*>(FUN_00224d90(D_0048F048, name));
+    CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(FUN_001566e0(clump));
     while (assoc != NULL) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        s32 idx = (s32)(assoc[8] - *(s32*)(*(s32*)((u8*)D_0048F048 + 0xc) + 0x1013c)) / 0x28;
-        if (idx >= *(s32*)(grp + 0x1c) && idx < *(s32*)(grp + 0x1c) + *(s32*)(grp + 0x20)) {
-            *(f32*)(assoc + 9) = -1000.0f;
+        const char* hierarchyBegin =
+            reinterpret_cast<const char*>(D_0048F048->m_pData->m_pAnimations);
+        const char* hierarchy = reinterpret_cast<const char*>(assoc->m_pHierarchy);
+        s32 index = static_cast<s32>((hierarchy - hierarchyBegin) / 0x28);
+        if (index >= animBlock->m_firstIndex &&
+            index < animBlock->m_firstIndex + animBlock->m_numAnims) {
+            assoc->m_fBlendDelta = -1000.0f;
         }
-        assoc = (u32*)assoc[0];
+        assoc = assoc->m_pNext;
     }
 }
 #else
@@ -2925,42 +2936,56 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020e828);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020e930(u8* ped, s32 group, s32 baseAnim, s32 count) {
-    if (FUN_001fd9e0(ped) == 0) {
+void PlayRandomAnimationsFromAnimBlock(CPed* ped, s32 animGroup, s32 firstAnim, s32 numAnims) {
+    if (!ped->IsPedInControl()) {
         return;
     }
     if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
-    void* mgr = D_0048F048;
-    u8* grp = (u8*)FUN_00224d90(mgr, FUN_00224f48(mgr, group));
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
+    CAnimManager* animManager = D_0048F048;
+    if (animManager == NULL) {
+        FUN_0046fe00();
+        animManager = D_0048F048;
+    }
+    CAnimBlock* animBlock = static_cast<CAnimBlock*>(
+        FUN_00224d90(animManager, FUN_00224f48(animManager, animGroup)));
+    CAnimBlendAssociation* assoc =
+        static_cast<CAnimBlendAssociation*>(FUN_001566e0(ped->m_pRwObject));
     while (assoc != NULL) {
         if (D_0048F048 == NULL) {
             FUN_0046fe00();
         }
-        s32 idx = (s32)(assoc[8] - *(s32*)(*(s32*)((u8*)D_0048F048 + 0xc) + 0x1013c)) / 0x28;
-        if (idx >= *(s32*)(grp + 0x1c) && idx < *(s32*)(grp + 0x1c) + *(s32*)(grp + 0x20)) {
+        const char* hierarchyBegin =
+            reinterpret_cast<const char*>(D_0048F048->m_pData->m_pAnimations);
+        const char* hierarchy = reinterpret_cast<const char*>(assoc->m_pHierarchy);
+        s32 index = static_cast<s32>((hierarchy - hierarchyBegin) / 0x28);
+        if (index >= animBlock->m_firstIndex &&
+            index < animBlock->m_firstIndex + animBlock->m_numAnims) {
             break;
         }
-        assoc = (u32*)assoc[0];
+        assoc = assoc->m_pNext;
     }
-    if (*(u32*)(ped + 0x8d0) < D_004CD104 && assoc != NULL) {
-        assoc[2] &= ~2U;
+    if (ped->m_nWaitTimer < CTimer::GetTimeInMilliseconds() && assoc != NULL) {
+        assoc->m_nFlags &= ~ASSOC_REPEAT;
     }
-    if (assoc != NULL && 0.0f <= *(f32*)(assoc + 9)) {
+    if (assoc != NULL && 0.0f <= assoc->m_fBlendDelta) {
         return;
     }
+
     s32 animId;
     do {
-        animId = baseAnim + FUN_00443bc8(FUN_00408058(), count);
-    } while (assoc != NULL && *(s16*)(assoc + 0xc) == animId);
-    u8* newAssoc = (u8*)FUN_00215868(3.0f, ped, *(void**)(ped + 0x50), group, animId);
-    FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_002106e0, ped);
-    if ((*(u32*)(newAssoc + 8) & 2U) == 0) {
-        *(u32*)(ped + 0x8d0) = D_004CD104 + 8000;
+        animId = firstAnim + FUN_00443bc8(CGeneral::GetRandomNumber(), numAnims);
+    } while (assoc != NULL && assoc->m_nAnimId == animId);
+
+    CAnimBlendAssociation* newAssoc =
+        ped->BlendAnimation(3.0f, ped->m_pRwObject, animGroup, animId);
+    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_002106e0), ped);
+    if ((newAssoc->m_nFlags & ASSOC_REPEAT) == 0) {
+        ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 8000;
     } else {
-        *(u32*)(ped + 0x8d0) = D_004CD104 + FUN_00443bc8(FUN_00408058(), 5000) + 3000;
+        ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() +
+            FUN_00443bc8(CGeneral::GetRandomNumber(), 5000) + 3000;
     }
 }
 #else
@@ -2968,21 +2993,21 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020e930);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0020eb78(u8* ped) {
-    switch (*(s32*)(ped + 0x8cc)) {
+void CPed::ClearWaitState() {
+    switch (m_nWaitState) {
         case 0x13:
         case 0x15:
         case 0x16:
         case 0x17:
         case 0x18:
         case 0x19: {
-            if (*(u32*)(ped + 0x8d0) < D_004CD104) {
-                *(s32*)(ped + 0x8cc) = 0;
+            if (m_nWaitTimer < CTimer::GetTimeInMilliseconds()) {
+                m_nWaitState = 0;
                 return;
             }
             s32 animId = 0;
-            switch (*(s32*)(ped + 0x8cc)) {
-                case 0x13: animId = 0xe; break;
+            switch (m_nWaitState) {
+                case 0x13: animId = 0x0e; break;
                 case 0x15: animId = 0xa2; break;
                 case 0x17: animId = 0xa3; break;
                 case 0x18: animId = 0xa4; break;
@@ -2990,46 +3015,45 @@ void FUN_0020eb78(u8* ped) {
                 default: break;
             }
             if (animId != 0) {
-                u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), animId);
+                CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, animId);
                 if (assoc != NULL) {
-                    *(f32*)(assoc + 0x24) = -8.0f;
+                    assoc->m_fBlendDelta = -8.0f;
                 }
             }
-            if (*(s32*)(ped + 0x53c) != 0) {
-                FUN_003ffee8(FUN_003fe718(), ped, *(void**)(ped + 0x53c), 0);
+            if (m_attractor != NULL) {
+                FUN_003ffee8(FUN_003fe718(), this, m_attractor, 0);
             }
-            *(s32*)(ped + 0x8cc) = 0;
+            m_nWaitState = 0;
             break;
         }
-        case 0x1d: {
-            if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x1c) != NULL) {
-                FUN_00203240(ped);
+        case 0x1d:
+            if (GetAnimAssociation(m_pRwObject, 0x1c) != NULL) {
+                SetGetUp();
             }
-            *(s32*)(ped + 0x8cc) = 0;
+            m_nWaitState = 0;
             break;
-        }
         case 0x1e: {
-            u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x37);
+            CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0x37);
             if (assoc != NULL) {
-                *(f32*)(assoc + 0x24) = -8.0f;
+                assoc->m_fBlendDelta = -8.0f;
             }
-            *(s32*)(ped + 0x8cc) = 0;
+            m_nWaitState = 0;
             break;
         }
         case 0x1f:
-            FUN_0020e828(*(void**)(ped + 0x50), D_004ABD28);
-            *(s32*)(ped + 0x8cc) = 0;
+            RemoveAnimBlockAssociations(m_pRwObject, D_004ABD28);
+            m_nWaitState = 0;
             break;
         case 0x21: {
-            u8* assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0x9c);
+            CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0x9c);
             if (assoc != NULL) {
-                *(f32*)(assoc + 0x24) = -8.0f;
+                assoc->m_fBlendDelta = -8.0f;
             }
-            *(s32*)(ped + 0x8cc) = 0;
+            m_nWaitState = 0;
             break;
         }
         default:
-            *(s32*)(ped + 0x8cc) = 0;
+            m_nWaitState = 0;
             break;
     }
 }

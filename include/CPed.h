@@ -997,6 +997,8 @@ public:
     CPed* CheckForDeadPeds() __asm__("FUN_0020c258");
     void SetPedPositionInCar() __asm__("FUN_0020c468");
     void LookForSexyPeds() __asm__("FUN_0020d7f0");
+    void LookForSexyCars() __asm__("FUN_0020d9b8");
+    bool LookForInterestingNodes() __asm__("FUN_0020db30");
     bool InflictDamage(CEntity* attacker, s32 weaponType, f32 damage, s32 piece,
                        s32 localDir, s32 arg6) __asm__("FUN_001d7940");
     bool CheckIfInTheAir() __asm__("FUN_00202ad0");
@@ -1049,6 +1051,7 @@ public:
     CPed* CheckForGunShots() __asm__("FUN_0020c198");
     void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
+    void ClearWaitState() __asm__("FUN_0020eb78");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
     void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");

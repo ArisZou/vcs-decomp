@@ -56,6 +56,12 @@ struct C2dEffect {
         void* shadow;       // 0x34
     };
 
+    struct Attractor {
+        CVector dir;        // 0x18..0x23
+        s8 type;            // 0x24
+        u8 probability;     // 0x25
+    };
+
     struct PedAttractor {
         CVector queueDir;   // 0x18..0x23
         CVector useDir;     // 0x24..0x2F
@@ -67,6 +73,7 @@ struct C2dEffect {
     u8 type;                // 0x14
     union {
         Light light;        // 0x18..0x37
+        Attractor attractor;
         PedAttractor pedattr;
     };
     u32 pad38[2];           // 0x38..0x3F
