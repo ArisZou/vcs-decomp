@@ -403,6 +403,12 @@ extern "C" {
     s32 GetVBlankCount(void) __asm__("FUN_003703a8");
     void WaitVBlank(void) __asm__("FUN_003703b8");
     void RegisterVBlankCallback(void (*)(s32), s32) __asm__("FUN_003703f0");
+    void WaterLevel_InitialiseDisplaySystem(s32, s32, s16, s16, s16, s16, s16, s16, s16) __asm__("FUN_00370480");
+    s32 WaterLevel_ShutdownDisplaySystem(void) __asm__("FUN_00370668");
+    void WaterLevel_FlipDisplay(void) __asm__("FUN_003706c8");
+    s16 WaterLevel_GetCurrentDisplayXOffset(void) __asm__("FUN_00370b18");
+    u32 WaterLevel_GetNextDisplayBufferBase(void) __asm__("FUN_00370b38");
+    s32 WaterLevel_GetDisplayVertexCount(void) __asm__("FUN_00370bb0");
     void FUN_00371780(s32, s32);
     void FUN_0039e160(void*, void*, s32);
     void FUN_0039ec18(void*);
@@ -2285,14 +2291,16 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370478);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
-                             s16 param_5, s16 param_6, s16 param_7, s16 param_8,
-                             s16 param_9) {
+void WaterLevel_InitialiseDisplaySystem(s32 displayFlags, s32 displayType,
+                                        s16 viewWidth, s16 viewHeight, s16 viewFlags,
+                                        s16 width, s16 height, s16 formatFlags,
+                                        s16 flags) {
     D_006F4240 = 1;
 
     if (D_00488E98 == 0) {
-        WaterDisplayMode* mode = (WaterDisplayMode*)((u32)D_006F41C0 | 0x20000000u);
-        D_00488E88 = (u8*)mode;
+        WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(
+            reinterpret_cast<u32>(D_006F41C0) | 0x20000000u);
+        D_00488E88 = reinterpret_cast<u8*>(mode);
         mode->field68 = -1;
         mode->field64 = -1;
         mode->field54 = 0;
@@ -2300,14 +2308,14 @@ extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
         mode->field44 = 0;
     }
 
-    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
-    if (param_1 == 3) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    if (displayFlags == 3) {
         mode->field7C = 1;
     } else {
         mode->field7C = 0;
     }
 
-    WaterLevel_SetDisplayMode(param_2, param_1);
+    WaterLevel_SetDisplayMode(displayType, displayFlags);
 
     if (D_00488E98 == 0) {
         for (u32 i = 0; i < 0x1E; i++) {
@@ -2323,8 +2331,8 @@ extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
         D_004CD5E0 = 0x50000;
     }
 
-    WaterLevel_InitialiseDisplay(param_3, param_4, (u16)param_5, param_6, param_7,
-                                 (u16)param_8, (u16)param_9);
+    WaterLevel_InitialiseDisplay(viewWidth, viewHeight, (u16)viewFlags, width, height,
+                                 (u16)formatFlags, (u16)flags);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370480);
@@ -2332,7 +2340,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370480);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (branch/register allocation diff)
-extern "C" s32 FUN_00370668(void) {
+s32 WaterLevel_ShutdownDisplaySystem(void) {
     if (D_00488E90 < 0 || D_00488E94 < 0) {
         return 0;
     }
@@ -2347,9 +2355,9 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370668);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_003706c8(void) {
-    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
-    WaterDisplaySlot* slots = (WaterDisplaySlot*)D_00488E10;
+void WaterLevel_FlipDisplay(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(D_00488E10);
 
     D_00488E8C++;
     s32 renderMode = mode->field74;
@@ -2398,9 +2406,9 @@ extern "C" void FUN_003706c8(void) {
     if (mode->field70 != 0 && fieldBit == 0) {
         displayWindow += (u64)8 << 32;
     }
-    WaterDmaPacket* displayPacket = (WaterDmaPacket*)slot->packet;
-    *(u64*)((u8*)displayPacket + 0x30) = displayWindow;
-    *(u64*)((u8*)displayPacket + 0xC0) = *(u64*)((u8*)displayPacket + 0x30);
+    WaterDmaPacket* displayPacket = reinterpret_cast<WaterDmaPacket*>(slot->packet);
+    displayPacket->chain30 = displayWindow;
+    displayPacket->slotC0 = displayPacket->chain30;
 
     if (mode->field6C == 0) {
         WaterDisplaySlot* current = &slots[mode->field44];
@@ -2455,13 +2463,16 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_00370B10);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register allocation diff)
-extern "C" s16 FUN_00370b18(void) {
-    return *(s16*)(D_00488E88 + *(s32*)(D_00488E88 + 0x44) * 2 + 0x40);
+s16 WaterLevel_GetCurrentDisplayXOffset(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    return (mode->field44 == 0) ? mode->field40 : mode->field42;
 }
 
 // Logic-verified against ee-gcc2.95.3 (register allocation diff)
-extern "C" u32 FUN_00370b38(void) {
-    return *(u32*)(D_00488E88 + (*(u32*)(D_00488E88 + 0x44) ^ 1) * 8 + 0x20) & 0x1FF;
+u32 WaterLevel_GetNextDisplayBufferBase(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
+    u64 displayBuffer = (mode->field44 == 0) ? mode->tag28 : mode->tag20;
+    return static_cast<u32>(displayBuffer) & 0x1FF;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370b18);
@@ -2491,8 +2502,8 @@ extern "C" s16 FUN_00370ba0(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_00370bb0(void) {
-    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+s32 WaterLevel_GetDisplayVertexCount(void) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
 
     s32 widthRounded = mode->width + 0x3F;
     s32 blocksX = (widthRounded >= 0) ? widthRounded : mode->width + 0x7E;
@@ -2509,7 +2520,7 @@ extern "C" s32 FUN_00370bb0(void) {
         blocksY = t >> 6;
     }
 
-    return (s32)mode->xOffset + (s16)(blocksX * blocksY);
+    return static_cast<s32>(mode->xOffset) + static_cast<s16>(blocksX * blocksY);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370bb0);
