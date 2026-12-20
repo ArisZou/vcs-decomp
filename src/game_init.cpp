@@ -687,60 +687,54 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029a8f0);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::ProcessArrestCamTwo
-extern "C" s32 FUN_0029be08(CCam* cam) {
-    if (!cam->ResetStatics) {
-        return 1;
-    }
-    cam->ResetStatics = 0;
-
+bool CCam::ProcessArrestCamTwo(void) {
     CPlayerPed* player = D_004E4910[D_004CD128].m_pPed;
-    f32 sourceX;
-    f32 sourceY;
-    if (&TheCamera.Cams[TheCamera.ActiveCam] == cam) {
-        CCam& other = TheCamera.Cams[(TheCamera.ActiveCam + 1) % 2];
-        sourceX = other.Source.x;
-        sourceY = other.Source.y;
+    if (!ResetStatics) {
+        return true;
+    }
+    ResetStatics = false;
+
+    CVectorPad source;
+    if (&TheCamera.Cams[TheCamera.ActiveCam] == this) {
+        source = TheCamera.Cams[(TheCamera.ActiveCam + 1) % 2].Source;
     } else {
-        CCam& active = TheCamera.Cams[TheCamera.ActiveCam];
-        sourceX = active.Source.x;
-        sourceY = active.Source.y;
+        source = TheCamera.Cams[TheCamera.ActiveCam].Source;
     }
 
     for (s32 i = 0; i <= 1; i++) {
         s32 dir = (i == 0) ? 1 : -1;
 
-        cam->FOV = 60.0f;
+        FOV = 60.0f;
         CVectorPad target = player->GetPosition();
-        cam->Beta = CVectorAtan2(target.y - sourceY, target.x - sourceX);
-        if (cam->Beta < 0.0f) {
-            cam->Beta += 6.2831855f;
+        Beta = CVectorAtan2(target.y - source.y, target.x - source.x);
+        if (Beta < 0.0f) {
+            Beta += 6.2831855f;
         }
 
-        f32 betaOffset = (f32)(dir * 0x50) * 0.017453294f;
-        f32 angle = cam->Beta + betaOffset;
-        cam->Source = target;
-        cam->Source.x += 11.5f * FUN_0044a0e0(angle);
-        cam->Source.y += 11.5f * FUN_0044a2d0(angle);
+        f32 betaOffset = (f32)(dir * 80) * 0.017453294f;
+        f32 angle = Beta + betaOffset;
+        Source = target;
+        Source.x += 11.5f * FUN_0044a0e0(angle);
+        Source.y += 11.5f * FUN_0044a2d0(angle);
 
-        CVectorPad toCamera = cam->Source - target;
+        CVectorPad toCamera = Source - target;
         toCamera.Normalise();
         target.x += 0.4f * toCamera.x;
         target.y += 0.4f * toCamera.y;
 
-        if (CWorld::GetIsLineOfSightClear(&cam->Source, &target, 1, 1, 0, 1, 0, 1, 1)) {
-            cam->Source.z += 5.5f;
+        if (CWorld::GetIsLineOfSightClear(&Source, &target, 1, 1, 0, 1, 0, 1, 1)) {
+            Source.z += 5.5f;
             target.x -= 0.8f * toCamera.x;
             target.y -= 0.8f * toCamera.y;
             target.z += 2.2f;
-            cam->m_cvecTargetCoorsForFudgeInter = target;
-            cam->Front = target - cam->Source;
-            cam->ResetStatics = 0;
-            FUN_002924a0(cam);
-            return 1;
+            m_cvecTargetCoorsForFudgeInter = target;
+            Front = target - Source;
+            ResetStatics = false;
+            FUN_002924a0(this);
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029be08);

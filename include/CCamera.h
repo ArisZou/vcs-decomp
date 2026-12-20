@@ -185,6 +185,7 @@ struct CCam {
     void GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) __asm__("FUN_00297bc8");
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
     bool ProcessArrestCamOne(void) __asm__("FUN_0029a8f0");
+    bool ProcessArrestCamTwo(void) __asm__("FUN_0029be08");
 };
 
 struct CCamera {
