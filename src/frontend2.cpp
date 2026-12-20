@@ -1299,61 +1299,68 @@ void FrontendPage_Destroy(FrontendPage* page, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdc58);
 #endif
 
+void FrontendPage_Update(FrontendPage* page) __asm__("FUN_003cddd0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cddd0(FrontendPage* page) {
+void FrontendPage_Update(FrontendPage* page) {
+    typedef void (*UpdateWidgetFn)(CFrontendWidget*);
     u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+    if (static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-            ((void (*)(CFrontendWidget*))widget->m_vtable[0x18 / 4])(widget);
-            if (FUN_003b5130((CMenuManager*)FUN_00471400()) == 0) {
+            ((UpdateWidgetFn)widget->m_vtable[0x18 / 4])(widget);
+            if (FUN_003b5130(static_cast<CMenuManager*>(FUN_00471400())) == 0) {
                 return;
             }
-            if (((CMenuManager*)FUN_00471400())->m_unk68 != 0) {
+            if (static_cast<CMenuManager*>(FUN_00471400())->m_unk68 != 0) {
                 return;
             }
             i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+        } while (i < static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cddd0);
 #endif
 
+void FrontendPage_ResetWidgets(FrontendPage* page) __asm__("FUN_003cde90");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cde90(FrontendPage* page) {
+void FrontendPage_ResetWidgets(FrontendPage* page) {
+    typedef void (*ResetWidgetFn)(CFrontendWidget*);
     u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+    if (static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-            ((void (*)(CFrontendWidget*))widget->m_vtable[0x1C / 4])(widget);
+            ((ResetWidgetFn)widget->m_vtable[0x1C / 4])(widget);
             i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+        } while (i < static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cde90);
 #endif
 
+void FrontendPage_Draw(FrontendPage* page) __asm__("FUN_003cdf20");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cdf20(FrontendPage* page) {
+void FrontendPage_Draw(FrontendPage* page) {
+    typedef void (*DrawWidgetFn)(CFrontendWidget*);
     u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+    if (static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
             if (widget->m_bVisible != 0) {
-                if (FUN_003b5ba8((CMenuManager*)FUN_00471400()) == (void*)page &&
+                if (FUN_003b5ba8(static_cast<CMenuManager*>(FUN_00471400())) ==
+                        static_cast<void*>(page) &&
                     widget == page->m_pFocusedItem) {
-                    ((void (*)(CFrontendWidget*))widget->m_vtable[0x2C / 4])(widget);
+                    ((DrawWidgetFn)widget->m_vtable[0x2C / 4])(widget);
                 } else {
-                    ((void (*)(CFrontendWidget*))widget->m_vtable[0x14 / 4])(widget);
+                    ((DrawWidgetFn)widget->m_vtable[0x14 / 4])(widget);
                 }
             }
             i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+        } while (i < static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
     }
 }
 #else
@@ -1373,16 +1380,21 @@ void FUN_003cdff8(u8* self) {
 }
 __asm__(".balign 8\n");
 
+CFrontendWidget* FrontendPage_FindWidget(FrontendPage* page, const FXString* key)
+    __asm__("FUN_003ce150");
+s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 selected)
+    __asm__("FUN_003ce068");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003ce068(u8* self, const char* name, u8 selected) {
+s32 FrontendPage_SetWidgetSelection(FrontendPage* page, const char* name, u8 selected) {
+    typedef s64 (*IsAWidgetFn)(CFrontendWidget*, void*);
     FXString key;
     u8 allocTmp[16];
     FUN_00471070(&key, name, allocTmp);
-    u8* obj = (u8*)FUN_003ce150(self, &key);
-    if (obj == NULL) {
+    CFrontendWidget* widget = FrontendPage_FindWidget(page, &key);
+    if (widget == NULL) {
         if (key.m_pBegin != NULL) {
-            u32 size = (u32)(key.m_pCap - key.m_pBegin);
+            u32 size = static_cast<u32>(key.m_pCap - key.m_pBegin);
             if (size < 0x101) {
                 FUN_0046fcf0(key.m_pBegin, size);
             } else {
@@ -1392,15 +1404,14 @@ s32 FUN_003ce068(u8* self, const char* name, u8 selected) {
         return 0;
     }
 
-    CFrontendWidget* widget = (CFrontendWidget*)obj;
-    CFrontendXtraWidget* matched = NULL;
-    if (((s64 (*)(CFrontendWidget*, void*))widget->m_vtable[3])(widget, D_0047A7D0) != 0) {
-        matched = (CFrontendXtraWidget*)obj;
+    CFrontendXtraWidget* xtraWidget = NULL;
+    if (((IsAWidgetFn)widget->m_vtable[3])(widget, D_0047A7D0) != 0) {
+        xtraWidget = static_cast<CFrontendXtraWidget*>(widget);
     }
-    matched->m_nSelected = selected;
+    xtraWidget->m_nSelected = selected;
 
     if (key.m_pBegin != NULL) {
-        u32 size = (u32)(key.m_pCap - key.m_pBegin);
+        u32 size = static_cast<u32>(key.m_pCap - key.m_pBegin);
         if (size < 0x101) {
             FUN_0046fcf0(key.m_pBegin, size);
         } else {
@@ -1415,10 +1426,9 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce068);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_003ce150(void* self, void* arg) {
-    FrontendPage* page = (FrontendPage*)self;
-    const char* name = ((FXString*)arg)->m_pBegin;
-    s32 count = (s32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
+CFrontendWidget* FrontendPage_FindWidget(FrontendPage* page, const FXString* key) {
+    const char* name = key->m_pBegin;
+    s32 count = static_cast<s32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
     for (s32 i = 0; i < count; i++) {
         CFrontendWidget* widget = page->m_ppChildrenBegin[i];
         if (FUN_0045d41c(widget->m_name.m_pBegin, name) == 0) {
@@ -1447,24 +1457,27 @@ s32 FUN_003ce1f8(u8* self, void* arg) {
 }
 __asm__(".balign 8\n");
 
+void FrontendPage_ResetSelectionWidgets(FrontendPage* page) __asm__("FUN_003ce260");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ce260(FrontendPage* page) {
+void FrontendPage_ResetSelectionWidgets(FrontendPage* page) {
+    typedef s64 (*IsAWidgetFn)(CFrontendWidget*, void*);
+    typedef void (*ResetWidgetFn)(CFrontendWidget*);
     u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
+    if (static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
         do {
             CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-            CFrontendWidget* obj = NULL;
+            CFrontendWidget* matched = NULL;
             if (widget != NULL) {
-                if (((s64 (*)(CFrontendWidget*, void*))widget->m_vtable[0xC / 4])(widget, D_0047FA50) != 0) {
-                    obj = widget;
+                if (((IsAWidgetFn)widget->m_vtable[0xC / 4])(widget, D_0047FA50) != 0) {
+                    matched = widget;
                 }
             }
-            if (obj != NULL) {
-                ((void (*)(CFrontendWidget*))obj->m_vtable[0x38 / 4])(obj);
+            if (matched != NULL) {
+                ((ResetWidgetFn)matched->m_vtable[0x38 / 4])(matched);
             }
             i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+        } while (i < static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
     }
 }
 #else
