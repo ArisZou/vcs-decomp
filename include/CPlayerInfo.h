@@ -40,7 +40,10 @@ public:
     u32 m_nFieldD0;                             // 0xD0
     u32 m_nUnusedTaxiTimer;                     // 0xD4
     u32 m_nNextSexFrequencyUpdateTime;          // 0xD8
-    u32 m_nNextSexMoneyUpdateTime;              // 0xDC
+    union {
+        CPed* m_pHooker;                        // 0xDC
+        u32 m_nNextSexMoneyUpdateTime;          // legacy alias
+    };
     s8 m_WBState;                               // 0xE0
     u8 m_padE1[3];                              // 0xE1..0xE3
     u32 m_nWBTime;                              // 0xE4

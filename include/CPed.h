@@ -350,7 +350,7 @@ public:
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
             u64 m_nPedFlags0Pad46 : 1;
             u64 bFleeAfterExitingCar : 1; // 0x1C8 bit 47
-            u64 m_nPedFlags0Pad48 : 1;
+            u64 bWanderPathAfterExitingCar : 1; // 0x1C8 bit 48
             u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_53 : 3;
@@ -361,7 +361,8 @@ public:
             u64 bResetWalkAnims : 1;    // 0x1C8 bit 58 (0x400000000000000)
             u64 m_nPedFlags0Pad59 : 1;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
-            u64 m_nPedFlags0Pad61_62 : 2;
+            u64 bBusJacked : 1;         // 0x1C8 bit 61
+            u64 bGonnaKillTheCarJacker : 1; // 0x1C8 bit 62
             u64 bFadeOut : 1;            // 0x1C8 bit 63 (0x8000000000000000)
         };
     };
@@ -911,7 +912,8 @@ public:
     void ClearAll() __asm__("FUN_001f2f40");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
-    static void PedSetOutCarCB(void* assoc, CPed* ped) __asm__("FUN_001fde18");
+    static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");
+    static void PedSetDraggedOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fea30");
     void DeadPedMakesTyresBloody(void);
     void MakeTyresMuddySectorList(CPtrListDoubleLink& list) __asm__("FUN_0014f610");
     void UpdateStamina() __asm__("FUN_001f3060");
