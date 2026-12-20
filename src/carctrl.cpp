@@ -126,7 +126,7 @@ void FUN_002d1d90(CAutoPilot* ap);
 void FUN_003562c0(u8* phys, CVector* speed);
 void FUN_002d1230(f32 speed, u8* ap);
 f32 FUN_00443ae8(u32 t);
-s32 FUN_00435fb8(u8* veh, s32 a, s32 b, s32 c);
+s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* veh, s32 slot, s32 mode, s32 c) __asm__("FUN_00435fb8");
 void FUN_004361a8(u8* veh, s32 slot, u16* outNode);
 void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode);
 s32 FUN_00437408(u8* veh, s32 slot, s16* outNode);
@@ -146,7 +146,8 @@ void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMa
 s32 FUN_00288270(u8* veh);
 void FUN_0042a9c8(u8* veh);
 void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434b68");
-f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd1, CVector* fwd2);
+f32 CCarCtrl_TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, f32 projectionX, f32 projectionY, CVector* pForwardA, CVector* pForwardB) __asm__("FUN_00434f20");
+f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward, CVehicle* pVehicle, CEntity* pTarget) __asm__("FUN_00435348");
 u8* FUN_0024a2d0(void);
 void FUN_0043b558(u8* veh);
 void FUN_00209cd0(u8* ped, u8* veh, s32 a);
@@ -160,12 +161,12 @@ s32 FUN_001fd9e0(u8* ped);
 void FUN_00237ff8(u8* ped, s32 a);
 void FUN_001f0d68(u8* ped, u8* veh, s32 a, s32 b, s32 c);
 void FUN_00203a70(u8* ped, s32 a);
-void FUN_004357d0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight);
-void FUN_00435cc0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight);
-void FUN_00435e38(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, f32* pLeft, f32* pRight);
-void FUN_0047fcf0(u8* other, u8* veh, f32* pLeft, f32* pRight);
-void FUN_00480028(u8* ped, u8* veh, f32* pLeft, f32* pRight);
-void FUN_004801a8(u8* obj, u8* veh, f32* pLeft, f32* pRight);
+void CCarCtrl_WeaveThroughCarsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_004357d0");
+void CCarCtrl_WeaveThroughPedsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_00435cc0");
+void CCarCtrl_WeaveThroughObjectsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) __asm__("FUN_00435e38");
+void FUN_0047fcf0(CVehicle* other, CVehicle* veh, f32* pLeft, f32* pRight);
+void FUN_00480028(CPed* ped, CVehicle* veh, f32* pLeft, f32* pRight);
+void FUN_004801a8(CObject* obj, CVehicle* veh, f32* pLeft, f32* pRight);
 void FUN_00408028(s16 seed);
 s32 FUN_004369d0(s32 prevNode, s32 curNode, s32 nextNode);
 void FUN_00266e80(f32 distLimit, void* pathFind, s32 a, CVector* pos, s32 nodeIdx, CVector* target, s32* outNodes, u16* outCount, s32 maxNodes);
@@ -1374,7 +1375,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
         }
     } else {
         if ((f32)(ap->m_nTimeEnteredCurve + ap->m_nTimeToSpendOnCurrentCurve) <= FUN_00443ae8(D_004CD104)) {
-            FUN_00435fb8(reinterpret_cast<u8*>(veh), 2, 1, 0);
+            CCarCtrl_PickNextNodeAccordingStrategy(veh, 2, 1, 0);
         }
         ap->m_fPositionAlongCurrentCurve = FUN_0047fc60(ap);
         CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(veh);
@@ -1714,8 +1715,8 @@ void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, 
         }
         f32 dvx = other->m_vecFrictionMoveSpeed.x * 60.0f - fwdVeh.x * speed;
         f32 dvy = other->m_vecFrictionMoveSpeed.y * 60.0f - fwdVeh.y * speed;
-        f32 t1 = FUN_00434f20(dvx, dvy, reinterpret_cast<u8*>(other), reinterpret_cast<u8*>(veh), &fwdVeh, &fwdOther);
-        f32 t2 = FUN_00434f20(-dvx, -dvy, reinterpret_cast<u8*>(veh), reinterpret_cast<u8*>(other), &fwdOther, &fwdVeh);
+        f32 t1 = CCarCtrl_TestCollisionBetween2MovingRects(other, veh, dvx, dvy, &fwdVeh, &fwdOther);
+        f32 t2 = CCarCtrl_TestCollisionBetween2MovingRects(veh, other, -dvx, -dvy, &fwdOther, &fwdVeh);
         f32 t = t2 < t1 ? t2 : t1;
         if (t >= 0.0f && t < 1.5f) {
             f32 factor = (t - 0.2f) * 0.7692308f;
@@ -1754,17 +1755,17 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434b68);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd2, CVector* fwd1) {
-    u8* col2 = *(u8**)((u8*)D_00486518[*(s16*)(v2 + 0x56)] + 0x14);
-    u8* col1 = *(u8**)((u8*)D_00486518[*(s16*)(v1 + 0x56)] + 0x14);
-    f32 minY2 = -*(f32*)(col2 + 0x14);
-    f32 maxY2 = *(f32*)(col2 + 0x24);
-    f32 maxX2 = *(f32*)(col2 + 0x20);
-    f32 minY1 = -*(f32*)(col1 + 0x14);
-    f32 maxY1 = *(f32*)(col1 + 0x24);
-    f32 maxX1 = *(f32*)(col1 + 0x20);
-    f32 dx = *(f32*)(v1 + 0x30) - *(f32*)(v2 + 0x30);
-    f32 dy = *(f32*)(v1 + 0x34) - *(f32*)(v2 + 0x34);
+f32 CCarCtrl_TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, f32 projectionX, f32 projectionY, CVector* pForwardA, CVector* pForwardB) {
+    const CColModel* colModelB = CModelInfo::ms_modelInfoPtrs[pVehicleB->m_nModelIndex]->GetColModel();
+    const CColModel* colModelA = CModelInfo::ms_modelInfoPtrs[pVehicleA->m_nModelIndex]->GetColModel();
+    f32 minYB = -colModelB->m_boundBox.m_vecMin.y;
+    f32 maxYB = colModelB->m_boundBox.m_vecMax.y;
+    f32 maxXB = colModelB->m_boundBox.m_vecMax.x;
+    f32 minYA = -colModelA->m_boundBox.m_vecMin.y;
+    f32 maxYA = colModelA->m_boundBox.m_vecMax.y;
+    f32 maxXA = colModelA->m_boundBox.m_vecMax.x;
+    f32 dx = pVehicleA->m_matrix.pos.x - pVehicleB->m_matrix.pos.x;
+    f32 dy = pVehicleA->m_matrix.pos.y - pVehicleB->m_matrix.pos.y;
     f32 bestT = 1.0f;
 
     for (s32 i = 0; i < 4; i++) {
@@ -1772,89 +1773,89 @@ f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd2, CVector* fwd1)
         f32 cy = 0.0f;
         switch (i) {
         case 0:
-            cx = dx + maxY1 * fwd1->x + maxX1 * fwd1->y;
-            cy = dy + maxY1 * fwd1->y - maxX1 * fwd1->x;
+            cx = dx + maxYA * pForwardB->x + maxXA * pForwardB->y;
+            cy = dy + maxYA * pForwardB->y - maxXA * pForwardB->x;
             break;
         case 1:
-            cx = dx + maxY1 * fwd1->x - maxX1 * fwd1->y;
-            cy = dy + maxY1 * fwd1->y + maxX1 * fwd1->x;
+            cx = dx + maxYA * pForwardB->x - maxXA * pForwardB->y;
+            cy = dy + maxYA * pForwardB->y + maxXA * pForwardB->x;
             break;
         case 2:
-            cx = dx - minY1 * fwd1->x + maxX1 * fwd1->y;
-            cy = dy - minY1 * fwd1->y - maxX1 * fwd1->x;
+            cx = dx - minYA * pForwardB->x + maxXA * pForwardB->y;
+            cy = dy - minYA * pForwardB->y - maxXA * pForwardB->x;
             break;
         case 3:
-            cx = dx - minY1 * fwd1->x - maxX1 * fwd1->y;
-            cy = dy - minY1 * fwd1->y + maxX1 * fwd1->x;
+            cx = dx - minYA * pForwardB->x - maxXA * pForwardB->y;
+            cy = dy - minYA * pForwardB->y + maxXA * pForwardB->x;
             break;
         }
 
-        f32 xProj = cx * fwd2->y - cy * fwd2->x;
-        f32 vxProj = dvx * fwd2->y - dvy * fwd2->x;
+        f32 xProj = cx * pForwardA->y - cy * pForwardA->x;
+        f32 vxProj = projectionX * pForwardA->y - projectionY * pForwardA->x;
         f32 tEnterX = 0.0f;
         f32 tLeaveX = 1.0f;
-        if (xProj > maxX2) {
+        if (xProj > maxXB) {
             tEnterX = 1.0f;
             if (vxProj < 0.0f) {
-                tEnterX = (maxX2 - xProj) / vxProj;
+                tEnterX = (maxXB - xProj) / vxProj;
                 if (tEnterX >= 1.0f) {
                     tEnterX = 1.0f;
                 } else {
-                    f32 tl = tEnterX - (maxX2 + maxX2) / vxProj;
+                    f32 tl = tEnterX - (maxXB + maxXB) / vxProj;
                     if (tl < 1.0f) tLeaveX = tl;
                 }
             }
-        } else if (xProj < -maxX2) {
+        } else if (xProj < -maxXB) {
             tEnterX = 1.0f;
             if (vxProj > 0.0f) {
-                tEnterX = -(xProj + maxX2) / vxProj;
+                tEnterX = -(xProj + maxXB) / vxProj;
                 if (tEnterX >= 1.0f) {
                     tEnterX = 1.0f;
                 } else {
-                    f32 tl = tEnterX + (maxX2 + maxX2) / vxProj;
+                    f32 tl = tEnterX + (maxXB + maxXB) / vxProj;
                     if (tl < 1.0f) tLeaveX = tl;
                 }
             }
         } else if (vxProj > 0.0f) {
-            tLeaveX = (maxX2 - xProj) / vxProj;
+            tLeaveX = (maxXB - xProj) / vxProj;
         } else if (vxProj < 0.0f) {
-            tLeaveX = -(maxX2 + xProj) / vxProj;
+            tLeaveX = -(maxXB + xProj) / vxProj;
         }
 
-        f32 yProj = cx * fwd2->x + cy * fwd2->y;
-        f32 vyProj = dvx * fwd2->x + dvy * fwd2->y;
+        f32 yProj = cx * pForwardA->x + cy * pForwardA->y;
+        f32 vyProj = projectionX * pForwardA->x + projectionY * pForwardA->y;
         f32 tEnterY = 0.0f;
         f32 tLeaveY = 1.0f;
         f32 tEnter = tEnterX;
-        if (yProj > maxY2) {
+        if (yProj > maxYB) {
             tEnterY = 1.0f;
             if (vyProj < 0.0f) {
-                tEnterY = (maxY2 - yProj) / vyProj;
+                tEnterY = (maxYB - yProj) / vyProj;
                 if (tEnterY >= 1.0f) {
                     tEnterY = 1.0f;
                 } else {
-                    f32 tl = tEnterY - (maxY2 + minY2) / vyProj;
+                    f32 tl = tEnterY - (maxYB + minYB) / vyProj;
                     if (tl < 1.0f) tLeaveY = tl;
                 }
             }
             if (tEnter < tEnterY) tEnter = tEnterY;
-        } else if (yProj < -minY2) {
+        } else if (yProj < -minYB) {
             tEnterY = 1.0f;
             if (vyProj > 0.0f) {
-                tEnterY = -(yProj + minY2) / vyProj;
+                tEnterY = -(yProj + minYB) / vyProj;
                 if (tEnterY >= 1.0f) {
                     tEnterY = 1.0f;
                 } else {
-                    f32 tl = tEnterY + (maxY2 + minY2) / vyProj;
+                    f32 tl = tEnterY + (maxYB + minYB) / vyProj;
                     if (tl < 1.0f) tLeaveY = tl;
                 }
             }
             if (tEnter < tEnterY) tEnter = tEnterY;
         } else if (vyProj > 0.0f) {
-            tLeaveY = (maxY2 - yProj) / vyProj;
+            tLeaveY = (maxYB - yProj) / vyProj;
             if (tEnter < tEnterY) tEnter = tEnterY;
         } else if (vyProj < 0.0f) {
-            tLeaveY = -(minY2 + yProj) / vyProj;
+            tLeaveY = -(minYB + yProj) / vyProj;
             if (tEnter < tEnterY) tEnter = tEnterY;
         } else {
             if (tEnter < 0.0f) tEnter = 0.0f;
@@ -1873,15 +1874,15 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434f20);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_00435348(f32 angleToTarget, f32 angleForward, u8* veh, u8* target) {
-    f32 spd = sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +
-                    *(f32*)(veh + 0x144) * *(f32*)(veh + 0x144)) * 2.5f + 1.0f;
+f32 CCarCtrl_FindAngleToWeaveThroughTraffic(f32 angleToTarget, f32 angleForward, CVehicle* pVehicle, CEntity* pTarget) {
+    f32 spd = sqrtf(pVehicle->m_vecFrictionMoveSpeed.x * pVehicle->m_vecFrictionMoveSpeed.x +
+                    pVehicle->m_vecFrictionMoveSpeed.y * pVehicle->m_vecFrictionMoveSpeed.y) * 2.5f + 1.0f;
     if (spd > 2.0f) spd = 2.0f;
     f32 radius = spd * 12.0f;
-    f32 xMin = *(f32*)(veh + 0x30) - radius;
-    f32 xMax = *(f32*)(veh + 0x30) + radius;
-    f32 yMin = *(f32*)(veh + 0x34) - radius;
-    f32 yMax = *(f32*)(veh + 0x34) + radius;
+    f32 xMin = pVehicle->m_matrix.pos.x - radius;
+    f32 xMax = pVehicle->m_matrix.pos.x + radius;
+    f32 yMin = pVehicle->m_matrix.pos.y - radius;
+    f32 yMax = pVehicle->m_matrix.pos.y + radius;
     s32 xStart = (s32)(xMin * 0.0125f + 30.0f);
     s32 xEnd = (s32)(xMax * 0.0125f + 30.0f);
     s32 yStart = (s32)(yMin * 0.0125f + 25.0f);
@@ -1911,13 +1912,13 @@ f32 FUN_00435348(f32 angleToTarget, f32 angleForward, u8* veh, u8* target) {
             prevRight = angleRight;
             for (s32 y = yStart; y <= yEnd; y++) {
                 for (s32 x = xStart; x <= xEnd; x++) {
-                    u8* sector = (u8*)FUN_00472698(x, y);
-                    FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x1C, veh, target, &angleLeft, &angleRight);
-                    FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x20, veh, target, &angleLeft, &angleRight);
-                    FUN_00435cc0(xMin, yMin, xMax, yMax, sector + 0x24, veh, target, &angleLeft, &angleRight);
-                    FUN_00435cc0(xMin, yMin, xMax, yMax, sector + 0x28, veh, target, &angleLeft, &angleRight);
-                    FUN_00435e38(xMin, yMin, xMax, yMax, sector + 0x0C, veh, &angleLeft, &angleRight);
-                    FUN_00435e38(xMin, yMin, xMax, yMax, sector + 0x10, veh, &angleLeft, &angleRight);
+                    CSector* sector = FUN_00472698(x, y);
+                    CCarCtrl_WeaveThroughCarsSectorList(&sector->m_vehicles, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
+                    CCarCtrl_WeaveThroughCarsSectorList(&sector->m_vehiclesOverlap, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
+                    CCarCtrl_WeaveThroughPedsSectorList(&sector->m_peds, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
+                    CCarCtrl_WeaveThroughPedsSectorList(&sector->m_pedsOverlap, pVehicle, pTarget, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
+                    CCarCtrl_WeaveThroughObjectsSectorList(&sector->m_objects, pVehicle, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
+                    CCarCtrl_WeaveThroughObjectsSectorList(&sector->m_objectsOverlap, pVehicle, xMin, yMin, xMax, yMax, &angleLeft, &angleRight);
                 }
             }
         } while (prevLeft != angleLeft || angleRight != prevRight);
@@ -1942,23 +1943,26 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435348);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004357d0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight) {
-    u32* node = *(u32**)list;
+void CCarCtrl_WeaveThroughCarsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        u8* ent = (u8*)node[0];
-        node = (u32*)node[2];
-        if (*(u16*)(ent + 0x54) != D_00486468 &&
-            (*(u64*)(ent + 0x48) & 0x800ULL) != 0 &&
-            ent != target) {
-            *(u16*)(ent + 0x54) = D_00486468;
-            f32* colCenter = *(f32**)((u8*)D_00486518[*(s16*)(ent + 0x56)] + 0x14);
-            f32* mat = (f32*)ent;
-            f32 wx = mat[0] * colCenter[0] + mat[4] * colCenter[1] + mat[8] * colCenter[2] + mat[12];
-            f32 wy = mat[1] * colCenter[0] + mat[5] * colCenter[1] + mat[9] * colCenter[2] + mat[13];
+        CVehicle* pTestVehicle = reinterpret_cast<CVehicle*>(node->pItem);
+        node = node->pPrev;
+        if ((u16)pTestVehicle->m_nScanCode != D_00486468 &&
+            pTestVehicle->m_bFlag11 &&
+            pTestVehicle != pTarget) {
+            pTestVehicle->m_nScanCode = D_00486468;
+            const CColModel* colModel = CModelInfo::ms_modelInfoPtrs[pTestVehicle->m_nModelIndex]->GetColModel();
+            const CVector& center = colModel->m_boundSphere.m_vecCenter;
+            f32 wx = pTestVehicle->m_matrix.right.x * center.x + pTestVehicle->m_matrix.up.x * center.y +
+                     pTestVehicle->m_matrix.at.x * center.z + pTestVehicle->m_matrix.pos.x;
+            f32 wy = pTestVehicle->m_matrix.right.y * center.x + pTestVehicle->m_matrix.up.y * center.y +
+                     pTestVehicle->m_matrix.at.y * center.z + pTestVehicle->m_matrix.pos.y;
             if (xMin < wx && wx < xMax && yMin < wy && wy < yMax &&
-                fabsf_c(*(f32*)(ent + 0x38) - *(f32*)(veh + 0x38)) < 4.0f) {
-                if (ent != veh && ((*(u64*)(veh + 0x268) & 0x80ULL) == 0 || (*(u64*)(ent + 0x268) & 0x80ULL) == 0)) {
-                    FUN_0047fcf0(ent, veh, pLeft, pRight);
+                fabsf_c(pTestVehicle->m_matrix.pos.z - pVehicle->m_matrix.pos.z) < 4.0f) {
+                if (pTestVehicle != pVehicle &&
+                    ((pVehicle->m_nFlags268 & 0x80ULL) == 0 || (pTestVehicle->m_nFlags268 & 0x80ULL) == 0)) {
+                    FUN_0047fcf0(pTestVehicle, pVehicle, pLeft, pRight);
                 }
             }
         }
@@ -1969,20 +1973,20 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004357d0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00435cc0(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, u8* target, f32* pLeft, f32* pRight) {
-    u32* node = *(u32**)list;
+void CCarCtrl_WeaveThroughPedsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, CEntity* pTarget, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        u8* ped = (u8*)node[0];
-        node = (u32*)node[2];
-        if (*(u16*)(ped + 0x54) != D_00486468 &&
-            (*(u64*)(ped + 0x48) & 0x800ULL) != 0 &&
-            ped != target) {
-            *(u16*)(ped + 0x54) = D_00486468;
-            if (xMin < *(f32*)(ped + 0x30) && *(f32*)(ped + 0x30) < xMax &&
-                yMin < *(f32*)(ped + 0x34) && *(f32*)(ped + 0x34) < yMax &&
-                fabsf_c(*(f32*)(ped + 0x38) - *(f32*)(veh + 0x38)) < 4.0f &&
-                *(u8**)(ped + 0x530) != veh && *(u8**)(ped + 0x858) != veh) {
-                FUN_00480028(ped, veh, pLeft, pRight);
+        CPed* pPed = reinterpret_cast<CPed*>(node->pItem);
+        node = node->pPrev;
+        if ((u16)pPed->m_nScanCode != D_00486468 &&
+            pPed->m_bFlag11 &&
+            pPed != pTarget) {
+            pPed->m_nScanCode = D_00486468;
+            if (xMin < pPed->m_matrix.pos.x && pPed->m_matrix.pos.x < xMax &&
+                yMin < pPed->m_matrix.pos.y && pPed->m_matrix.pos.y < yMax &&
+                fabsf_c(pPed->m_matrix.pos.z - pVehicle->m_matrix.pos.z) < 4.0f &&
+                pPed->m_pCurSurface != pVehicle && pPed->m_attachedTo != pVehicle) {
+                FUN_00480028(pPed, pVehicle, pLeft, pRight);
             }
         }
     }
@@ -1992,19 +1996,19 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435cc0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00435e38(f32 xMin, f32 yMin, f32 xMax, f32 yMax, void* list, u8* veh, f32* pLeft, f32* pRight) {
-    u32* node = *(u32**)list;
+void CCarCtrl_WeaveThroughObjectsSectorList(CPtrListDoubleLink* list, CVehicle* pVehicle, f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32* pLeft, f32* pRight) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        u8* obj = (u8*)node[0];
-        node = (u32*)node[2];
-        if (*(u16*)(obj + 0x54) != D_00486468 &&
-            (*(u64*)(obj + 0x48) & 0x800ULL) != 0) {
-            *(u16*)(obj + 0x54) = D_00486468;
-            if (xMin < *(f32*)(obj + 0x30) && *(f32*)(obj + 0x30) < xMax &&
-                yMin < *(f32*)(obj + 0x34) && *(f32*)(obj + 0x34) < yMax &&
-                fabsf_c(*(f32*)(obj + 0x38) - *(f32*)(veh + 0x38)) < 8.0f &&
-                *(f32*)(obj + 0x28) > 0.9f) {
-                FUN_004801a8(obj, veh, pLeft, pRight);
+        CObject* pObject = reinterpret_cast<CObject*>(node->pItem);
+        node = node->pPrev;
+        if ((u16)pObject->m_nScanCode != D_00486468 &&
+            pObject->m_bFlag11) {
+            pObject->m_nScanCode = D_00486468;
+            if (xMin < pObject->m_matrix.pos.x && pObject->m_matrix.pos.x < xMax &&
+                yMin < pObject->m_matrix.pos.y && pObject->m_matrix.pos.y < yMax &&
+                fabsf_c(pObject->m_matrix.pos.z - pVehicle->m_matrix.pos.z) < 8.0f &&
+                pObject->GetUp().z > 0.9f) {
+                FUN_004801a8(pObject, pVehicle, pLeft, pRight);
             }
         }
     }
@@ -2015,67 +2019,63 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00435e38);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (jump table in rodata & split tail func_0043615C)
-struct CCarCtrlNodeAddr {
-    u16 a;
-    u16 b;
-    u16 c;
-};
-
-s32 FUN_00435fb8(u8* veh, s32 a, s32 b, s32 c) {
+s32 CCarCtrl_PickNextNodeAccordingStrategy(CVehicle* pVehicle, s32 slot, s32 mode, s32 c) {
     s32 ret = 0;
-    CCarCtrlNodeAddr node;
-    node.a = 0;
-    node.b = 0;
-    node.c = 0;
+    CAutoPilotPathNode node;
+    node.m_nAttachedNode = 0;
+    node.m_nLinkIndex = 0;
+    node.m_nDirection = 0;
+    node.m_pad05 = 0;
+    CAutoPilot* ap = &pVehicle->AutoPilot;
 
-    *(u8*)(veh + 0x218) = (*(u16*)(*(s16*)(veh + 0x1AC) * 10 + (u8*)D_00487490[0] + 8) >> 10) & 3;
+    ap->m_nCruiseSpeedMultiplierType =
+        (g_pThePaths->m_pathNodes[ap->m_aPathNodeInfo[2].m_nAttachedNode].m_flags >> 10) & 3;
 
     if (c == 0) {
-        s8 mission = *(s8*)(veh + 0x215);
+        u8 mission = ap->m_nCarMission;
         switch (mission) {
         case 2:
         case 4: {
             CVector pos1, pos2;
             FUN_0024a150(&pos1);
             FUN_0024a150(&pos2);
-            FUN_00436b88(pos1.x, pos2.y, veh, a, &node.a);
+            FUN_00436b88(pos1.x, pos2.y, reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
             break;
         }
         case 8:
         case 12:
-            ret = FUN_00437408(veh, a, (s16*)&node.a);
+            ret = FUN_00437408(reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<s16*>(&node));
             break;
         case 15:
         case 17: {
-            u8* target = *(u8**)(veh + 0x1B8);
-            if (target != NULL) {
-                FUN_00436b88(*(f32*)(target + 0x30), *(f32*)(target + 0x34), veh, a, &node.a);
+            CVehicle* pTargetCar = ap->m_pTargetCar;
+            if (pTargetCar != NULL) {
+                FUN_00436b88(pTargetCar->m_matrix.pos.x, pTargetCar->m_matrix.pos.y,
+                             reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
             }
             break;
         }
         default:
-            FUN_004361a8(veh, a, &node.a);
+            FUN_004361a8(reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<u16*>(&node));
             break;
         }
     } else {
-        ret = FUN_00437408(veh, a, (s16*)&node.a);
+        ret = FUN_00437408(reinterpret_cast<u8*>(pVehicle), slot, reinterpret_cast<s16*>(&node));
     }
 
-    if (b < 3) {
-        if (b > 0) {
-            u8* ap = veh + 0x180;
-            FUN_002d1370(ap);
-            *(CCarCtrlNodeAddr*)(veh + 0x1B2) = node;
-            FUN_002d17e8(ap);
-            FUN_0047fcc8(ap);
-        } else if (b == 0) {
-            FUN_002d1a20(veh + 0x180, &node, veh, c);
+    if (mode < 3) {
+        if (mode > 0) {
+            FUN_002d1370(reinterpret_cast<u8*>(ap));
+            ap->m_nextPathNode = node;
+            FUN_002d17e8(reinterpret_cast<u8*>(ap));
+            FUN_0047fcc8(reinterpret_cast<u8*>(ap));
+        } else if (mode == 0) {
+            FUN_002d1a20(reinterpret_cast<u8*>(ap), &node, reinterpret_cast<u8*>(pVehicle), c);
         }
-    } else if (b == 3) {
-        u8* ap = veh + 0x180;
-        *(CCarCtrlNodeAddr*)(veh + 0x1B2) = node;
-        FUN_002d17e8(ap);
-        FUN_0047fcc8(ap);
+    } else if (mode == 3) {
+        ap->m_nextPathNode = node;
+        FUN_002d17e8(reinterpret_cast<u8*>(ap));
+        FUN_0047fcc8(reinterpret_cast<u8*>(ap));
     }
 
     return ret;
@@ -3050,7 +3050,7 @@ void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     if (dist1 < 5.0f || (dot > 0.0f && dist1 < 8.0f) ||
         dot / (dist1 * sqrtf(segX * segX + segY * segY)) > 0.7f ||
         nextLink == curLink) {
-        if (FUN_00435fb8(veh, 2, 2, 0) != 0) {
+        if (CCarCtrl_PickNextNodeAccordingStrategy(reinterpret_cast<CVehicle*>(veh), 2, 2, 0) != 0) {
             if (*(u8*)(veh + 0x215) == 8) {
                 *(u8*)(veh + 0x215) = 9;
                 FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
@@ -3090,7 +3090,7 @@ void FUN_00438a80(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbra
     f32 angleFwd = FUN_0044a648(fwdY, fwdX);
     if (angleFwd < 0.0f) angleFwd += 6.2831855f;
     if (*(s8*)(veh + 0x214) == 2) {
-        angleToTarget = FUN_00435348(angleToTarget, angleFwd, veh, NULL);
+        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, reinterpret_cast<CVehicle*>(veh), NULL);
     }
     f32 swerve = FUN_00369178(angleToTarget - angleFwd);
     f32 maxSteer = FUN_00438a50(veh);
@@ -3189,7 +3189,7 @@ void FUN_00439580(f32 tx, f32 ty, u8* veh, u8* target, f32* pSwerve, f32* pAccel
     f32 angleFwd = FUN_0044a648(fwdY, fwdX);
     if (angleFwd < 0.0f) angleFwd += 6.2831855f;
     if (*(s8*)(veh + 0x214) == 2) {
-        angleToTarget = FUN_00435348(angleToTarget, angleFwd, veh, target);
+        angleToTarget = CCarCtrl_FindAngleToWeaveThroughTraffic(angleToTarget, angleFwd, reinterpret_cast<CVehicle*>(veh), reinterpret_cast<CEntity*>(target));
     }
     f32 swerve = FUN_00369178(angleToTarget - angleFwd);
     f32 spd = sqrtf(*(f32*)(veh + 0x140) * *(f32*)(veh + 0x140) +

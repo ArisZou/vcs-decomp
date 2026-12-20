@@ -285,7 +285,10 @@ enum eCarLock {
 struct CAutoPilot {
     u8 m_pad00[0x20];               // 0x00..0x1F (0x180..0x19F)
     CAutoPilotPathNode m_aPathNodeInfo[3]; // 0x20..0x31 (0x1A0..0x1B1)
-    u8 m_pad32[0x06];               // 0x32..0x37 (0x1B2..0x1B7)
+    union {
+        u8 m_pad32[0x06];           // 0x32..0x37 (0x1B2..0x1B7)
+        CAutoPilotPathNode m_nextPathNode; // 0x32..0x37 (0x1B2..0x1B7)
+    };
     CVehicle* m_pTargetCar;         // 0x38 (0x1B8)
     u8 m_pad3C[0x04];               // 0x3C..0x3F (0x1BC..0x1BF)
     CVector m_vecDestinationCoors;  // 0x40..0x4B (0x1C0..0x1CB)
@@ -310,6 +313,10 @@ struct CAutoPilot {
     s8 m_nCruiseSpeed;              // 0x97 (0x217)
     union {
         u64 m_nFlags;               // 0x98 (0x218)
+        struct {
+            u8 m_nCruiseSpeedMultiplierType; // 0x98 (0x218)
+            u8 m_padFlags1_7[7];    // 0x99..0x9F (0x219..0x21F)
+        };
         struct {
             u64 m_nPadFlags0_15 : 16;
             u64 m_bSlowedDownBecauseOfPeds : 1; // bit 16
