@@ -419,7 +419,8 @@ public:
             u64 bPathAvoidanceEnabled : 1;   // 0x1C8 bit 32 (0x100000000)
             u64 bAvoidanceVisionEnabled : 1; // 0x1C8 bit 33 (0x200000000)
             u64 m_nAvoidanceHeading : 3;     // 0x1C8 bits 34..36
-            u64 m_nPedFlags0Pad37_40 : 4;
+            u64 bAvoidancePathActive : 1; // 0x1C8 bit 37 (0x2000000000)
+            u64 m_nPedFlags0Pad38_40 : 3;
             u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
@@ -583,9 +584,12 @@ public:
         s32 m_followPathMoveState;  // legacy alias
     };
     u8 m_pad460[0x08];          // 0x460..0x467
-    CEntity* m_pFollowPathTargetEnt; // 0x468..0x46B
+    CEntity* m_pFollowPathTargetEnt; // 0x468..0x46B (legacy alias)
     u8 m_pad46C[0x04];          // 0x46C..0x46F
-    CEntity* m_pTargetEntity;   // 0x470..0x473
+    union {
+        CEntity* m_pTargetEntity;      // 0x470..0x473 (legacy alias)
+        CEntity* m_pFollowPathTarget;  // 0x470..0x473
+    };
     s16 m_routeLastPoint;       // 0x474..0x475
     u16 m_routeStartPoint;      // 0x476..0x477
     s16 m_routePointsPassed;    // 0x478..0x479
@@ -607,7 +611,10 @@ public:
             u64 m_nMatrixFlags4D8Pad : 63;
         };
     };
-    s32 m_nWaitMoveState;       // 0x4E0..0x4E3
+    union {
+        s32 m_nWaitMoveState;       // 0x4E0..0x4E3 (legacy alias)
+        s32 m_followPathMoveStateActual; // 0x4E0..0x4E3
+    };
     f32 m_fHealth;              // 0x4E4..0x4E7
     f32 m_fArmour;              // 0x4E8..0x4EB
     u32 m_nTimer4EC;            // 0x4EC..0x4EF
@@ -990,6 +997,11 @@ public:
     void ClearFlee() __asm__("FUN_00205db8");
     void Flee() __asm__("FUN_00205df8");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    void WanderPath() __asm__("FUN_00206878");
+    void Avoid() __asm__("FUN_00206ce8");
+    CVectorPad* SeekFollowingPath() __asm__("FUN_00206fd0");
+    bool SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
+                       CEntity* walkAroundEnt, CEntity* targetEnt, s32 time) __asm__("FUN_002071a0");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
