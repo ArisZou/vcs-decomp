@@ -377,7 +377,7 @@ void FUN_002bd1a8(void* ptr);
 void* FUN_0046fc98(u32 size);
 void* FUN_002bd148(s32 size);
 void* FUN_0045cebc(void* dst, const void* src, s32 size);
-void FUN_003cf8a8(FrontendEffect* self);
+void FrontendEffect_SyncFromEntity(FrontendEffect* self) __asm__("FUN_003cf8a8");
 void FUN_00471070(FXString* out, const char* str, void* allocTmp);
 s32 FUN_00254738(void* self, s32 carHandle, void* script);
 void FUN_00122f08(void* self, void* arg);
@@ -1937,12 +1937,15 @@ FrontendEffect* FrontendEffect_Reset(FrontendEffect* self) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf618);
 #endif
 
+FrontendEffect* FrontendEffect_Init(FrontendEffect* self, CEntity* entity)
+    __asm__("FUN_003cf700");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-FrontendEffect* FUN_003cf700(FrontendEffect* self, CEntity* entity) {
+FrontendEffect* FrontendEffect_Init(FrontendEffect* self, CEntity* entity) {
+    typedef void (*RefreshFn)(FrontendEffect*);
     self->m_nFlags04 = (self->m_nFlags04 & 0xFFFFFEC0U) | 0xC0U;
     self->m_nUnk02 = 0xFFFF;
-    self->m_pVtable08 = (void**)D_00491718;
+    self->m_pVtable08 = reinterpret_cast<void**>(D_00491718);
     self->m_nFlags50 = (self->m_nFlags50 & 0xFFFFFEEBFFFFFFFFULL) | 0x300000000ULL;
     self->m_nUnk00 = 0xFFFF;
     self->m_fUnk0C = 0.0f;
@@ -1950,14 +1953,14 @@ FrontendEffect* FUN_003cf700(FrontendEffect* self, CEntity* entity) {
     self->m_pEntity = NULL;
     self->m_pField1C = NULL;
     if (entity != NULL) {
-        ((void (*)(FrontendEffect*))self->m_pVtable08[0x20 / 4])(self);
+        ((RefreshFn)self->m_pVtable08[0x20 / 4])(self);
         self->m_pEntity = entity;
-        FUN_003cf8a8(self);
+        FrontendEffect_SyncFromEntity(self);
         if (self->m_pEntity != NULL) {
-            FUN_0036d480(self->m_pEntity, (void**)&self->m_pEntity);
+            FUN_0036d480(self->m_pEntity, reinterpret_cast<void**>(&self->m_pEntity));
         }
     }
-    FUN_003cf8a8(self);
+    FrontendEffect_SyncFromEntity(self);
     return self;
 }
 #else
@@ -1968,12 +1971,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CF838);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cf8a8(FrontendEffect* self) {
-    CEntity* ent = self->m_pEntity;
-    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex];
+void FrontendEffect_SyncFromEntity(FrontendEffect* self) {
+    CEntity* entity = self->m_pEntity;
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex];
     f32 radius = modelInfo->GetColModel()->m_boundSphere.m_fRadius;
     self->m_fRadius50 = radius;
-    u64 type = ent->m_nFlags & 0xE;
+    u64 type = entity->m_nFlags & 0xE;
     if (type == 6) {
         self->m_nFlags50 |= 0x800000000ULL;
         self->m_fRadius50 = radius * 0.3f;
@@ -1990,21 +1993,22 @@ void FUN_003cf8a8(FrontendEffect* self) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf8a8);
 #endif
 
+void FrontendEffect_Destroy(FrontendEffect* self, u64 flags)
+    __asm__("FUN_003cf9d8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cf9d8(void* self, u64 flags) {
-    u8* s = (u8*)self;
-    *(void**)(s + 8) = D_00491718;
-    if (*(void**)(s + 0x14) != NULL) {
-        FUN_0036d4f8(*(void**)(s + 0x14), s + 0x14);
+void FrontendEffect_Destroy(FrontendEffect* self, u64 flags) {
+    self->m_pVtable08 = reinterpret_cast<void**>(D_00491718);
+    if (self->m_pEntity != NULL) {
+        FUN_0036d4f8(self->m_pEntity, reinterpret_cast<void*>(&self->m_pEntity));
     }
-    if (*(void**)(s + 0x1C) != NULL) {
-        FUN_0036d4f8(*(void**)(s + 0x1C), s + 0x1C);
+    if (self->m_pField1C != NULL) {
+        FUN_0036d4f8(self->m_pField1C, reinterpret_cast<void*>(&self->m_pField1C));
     }
-    *(u64*)(s + 0x50) &= ~0x8000000000ULL;
-    *(u32*)(s + 0x20) = 0x4CABA950;
-    *(void**)(s + 8) = D_00491E78;
-    *(u32*)(s + 0x1C) = 0;
+    self->m_nFlags50 &= ~0x8000000000ULL;
+    self->m_fTimer20 = 90000000.0f;
+    self->m_pVtable08 = reinterpret_cast<void**>(D_00491E78);
+    self->m_pField1C = NULL;
     if (flags & 1) {
         FUN_002bd1a8(self);
     }
@@ -2024,10 +2028,11 @@ CVectorPad* FUN_003cfa80(CVectorPad* out, CMenuWidget* self) {
 }
 __asm__(".balign 8\n");
 
+void FrontendEffect_UpdatePosition(FrontendEffect* self) __asm__("FUN_003cfae0");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_003cfae0(void* selfPtr) {
-    FrontendEffect* self = (FrontendEffect*)selfPtr;
+void FrontendEffect_UpdatePosition(FrontendEffect* self) {
+    typedef void (*GetVelocityFn)(CVectorPad*, FrontendEffect*);
     CVectorPad vec;
     if (self->m_nFlags50 & 0x200000000ULL) {
         if (self->m_nFlags50 & 0x100000000ULL) {
@@ -2048,12 +2053,12 @@ void FUN_003cfae0(void* selfPtr) {
             self->m_nFlags50 &= ~0x100000000ULL;
         }
         if (self->m_nFlags50 & 0x1000000000ULL) {
-            ((void (*)(CVectorPad*, FrontendEffect*))self->m_pVtable08[4])(&vec, self);
+            ((GetVelocityFn)self->m_pVtable08[4])(&vec, self);
             self->m_vec30.x += vec.x + vec.x;
             self->m_vec30.y += vec.y + vec.y;
             self->m_vec30.z += vec.z + vec.z;
         }
-        FUN_0040d678(&self->m_vec30, &self->m_pad18[0]);
+        FUN_0040d678(&self->m_vec30, self->m_pad18);
         self->m_nFlags50 &= ~0x200000000ULL;
     }
 }
@@ -2098,16 +2103,21 @@ void FUN_003cfd78(CMenuWidget* self) {
 }
 __asm__(".balign 8\n");
 
+u32 FrontendEffect_TestCollision(FrontendEffect* self, FrontendEffect* other, u32* outFlag)
+    __asm__("FUN_003cfda0");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-u32 FUN_003cfda0(FrontendEffect* self, FrontendEffect* other, u32* outFlag) {
+u32 FrontendEffect_TestCollision(FrontendEffect* self, FrontendEffect* other, u32* outFlag) {
+    typedef void (*GetEffectPosFn)(CVectorPad*, FrontendEffect*);
+    typedef f32 (*GetEffectRadiusFn)(FrontendEffect*);
+    typedef void (*RefreshEffectFn)(FrontendEffect*);
     *outFlag = 0;
-    if ((((u8)other->m_nFlags04) >> 6) == (((u8)self->m_nFlags04) >> 6)) {
+    if (((other->m_nFlags04 & 0xC0U) >> 6) == ((self->m_nFlags04 & 0xC0U) >> 6)) {
         if (other->m_pEntity == self->m_pEntity) {
             CVectorPad posOther;
             CVectorPad posSelf;
-            ((void (*)(CVectorPad*, FrontendEffect*))other->m_pVtable08[0x3C / 4])(&posOther, other);
-            ((void (*)(CVectorPad*, FrontendEffect*))self->m_pVtable08[0x3C / 4])(&posSelf, self);
+            ((GetEffectPosFn)other->m_pVtable08[0x3C / 4])(&posOther, other);
+            ((GetEffectPosFn)self->m_pVtable08[0x3C / 4])(&posSelf, self);
             if (posOther.x == posSelf.x && posOther.y == posSelf.y) {
                 *outFlag = 1;
                 return 1;
@@ -2115,7 +2125,8 @@ u32 FUN_003cfda0(FrontendEffect* self, FrontendEffect* other, u32* outFlag) {
         }
 
         FrontendColLine colLine;
-        f32 radius = ((f32 (*)(FrontendEffect*))self->m_pVtable08[0x14 / 4])(self);
+        f32 radius =
+            ((GetEffectRadiusFn)self->m_pVtable08[0x14 / 4])(self);
         colLine.m_fRadius70 = radius;
         colLine.m_pStart = NULL;
         colLine.m_pEnd = NULL;
@@ -2129,24 +2140,27 @@ u32 FUN_003cfda0(FrontendEffect* self, FrontendEffect* other, u32* outFlag) {
         colLine.m_nFlags70 = (colLine.m_nFlags70 & ~0x400000000ULL) | 0x400000000ULL;
 
         if (FUN_00396e00(&colLine) < D_004C79E4) {
-            FrontendEffect* hit = (FrontendEffect*)FUN_0040d648(self);
+            FrontendEffect* hit =
+                reinterpret_cast<FrontendEffect*>(FUN_0040d648(self));
             hit->m_nFlags04 &= ~2U;
 
             CEntity* otherEntity = other->m_pEntity;
             if (self->m_pEntity != otherEntity) {
                 if (self->m_pEntity != NULL) {
-                    FUN_0036d4f8(self->m_pEntity, (void**)&self->m_pEntity);
+                    FUN_0036d4f8(self->m_pEntity,
+                                 reinterpret_cast<void*>(&self->m_pEntity));
                 }
-                ((void (*)(FrontendEffect*))self->m_pVtable08[0x20 / 4])(self);
+                ((RefreshEffectFn)self->m_pVtable08[0x20 / 4])(self);
                 self->m_pEntity = otherEntity;
-                FUN_003cf8a8(self);
+                FrontendEffect_SyncFromEntity(self);
                 if (self->m_pEntity != NULL) {
-                    FUN_0036d480(self->m_pEntity, (void**)&self->m_pEntity);
+                    FUN_0036d480(self->m_pEntity,
+                                 reinterpret_cast<void**>(&self->m_pEntity));
                 }
             }
             CVectorPad posOther;
-            ((void (*)(CVectorPad*, FrontendEffect*))other->m_pVtable08[0x3C / 4])(&posOther, other);
-            ((void (*)(FrontendEffect*))self->m_pVtable08[0x20 / 4])(self);
+            ((GetEffectPosFn)other->m_pVtable08[0x3C / 4])(&posOther, other);
+            ((RefreshEffectFn)self->m_pVtable08[0x20 / 4])(self);
             self->m_nFlags50 |= 0x400000000ULL;
             return 1;
         }
@@ -2157,15 +2171,18 @@ u32 FUN_003cfda0(FrontendEffect* self, FrontendEffect* other, u32* outFlag) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cfda0);
 #endif
 
+void FrontendEffect_Clear(FrontendEffect* self) __asm__("FUN_003cffc0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cffc0(FrontendEffect* self) {
+void FrontendEffect_Clear(FrontendEffect* self) {
+    typedef void (*GetVelocityFn)(CVectorPad*, FrontendEffect*);
     if (self->m_nFlags04 & 1) {
         FUN_0040d718();
         CVectorPad vec;
-        ((void (*)(CVectorPad*, FrontendEffect*))self->m_pVtable08[4])(&vec, self);
+        ((GetVelocityFn)self->m_pVtable08[4])(&vec, self);
         if (vec.MagnitudeSqr() > 0.0f) {
-            FrontendEffect* other = (FrontendEffect*)FUN_0040d648(self);
+            FrontendEffect* other =
+                reinterpret_cast<FrontendEffect*>(FUN_0040d648(self));
             if (other != NULL) {
                 other->m_nFlags04 = (other->m_nFlags04 & ~2U) | 0x10;
             }
@@ -2173,7 +2190,8 @@ void FUN_003cffc0(FrontendEffect* self) {
         }
     }
     if (self->m_pField1C != NULL) {
-        FUN_0036d4f8(self->m_pField1C, &self->m_pField1C);
+        FUN_0036d4f8(self->m_pField1C,
+                     reinterpret_cast<void*>(&self->m_pField1C));
     }
     self->m_pField1C = NULL;
     self->m_fTimer20 = 90000000.0f;
