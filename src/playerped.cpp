@@ -495,66 +495,111 @@ extern "C" void FUN_0022fef0(u8* ped) {
 }
 
 #ifdef NON_MATCHING
+namespace {
+    struct CPlayerModelIndices {
+        u8 m_pad00[0x86];
+        s16 m_nAimDummy; // 0x86
+    };
+
+    const u64 kPlayerFlagFadeDrunkenness = 1ULL << 40;
+    const u64 kPedFlagBit12 = 1ULL << 12;
+    const u64 kPedFlag0Bit3 = 1ULL << 3;
+    const u64 kPedFlag0RenderInCar = 1ULL << 19;
+    const u64 kEntityFlag200 = 0x200ULL;
+    const u64 kEntityFlag80000 = 0x80000ULL;
+    const u64 kEntityFlagBit46 = 0x400000000000ULL;
+    const u64 kEntityFlagBit51 = 0x8000000000000ULL;
+    const u64 kPhysicalFlag2Bit0 = 1ULL;
+    const s32 kDefaultPlayerAnimGroup = 0x1E;
+    const s8 kDefaultPlayerTemper = 50;
+    const u32 kAimDummyAllocSize = 0x1F0;
+}
+
+extern "C" {
+    void RegisterPlayerSubObjects(CPlayerPed* ped) __asm__("FUN_0022fb98");
+    void ClearDrunkBlur(CMBlur* blur) __asm__("FUN_001ad600");
+    void SetPedSeekEntity(CPed* ped, CEntity* target) __asm__("FUN_00218478");
+    void SetPedSeekPos(CPed* ped, const CVector* pos) __asm__("FUN_00218500");
+    void SetPedFleeFlag(CPed* ped, s32 flag) __asm__("FUN_002185d0");
+    void SetPedFleePos(CPed* ped, const CVector* pos) __asm__("FUN_00218640");
+    void RemoveRwObjectAnims(void* rwObject) __asm__("FUN_00178750");
+    void SetPedMoveTimerState(CPed* ped, s32 state) __asm__("FUN_002190c0");
+    CObject* ConstructObject(void* mem, s32 modelIndex, s32 createRW) __asm__("FUN_00130f40");
+    void AddEntityToWorld(CEntity* entity) __asm__("FUN_0018f8f8");
+    extern CPlayerModelIndices* g_pPlayerModelIndices __asm__("D_0048A040");
+}
+
 void CPlayerPed::SetInitialState(void) {
-    FUN_0022fb98(this);
+    RegisterPlayerSubObjects(this);
     m_nDrunkenness = 0;
-    m_nPlayerFlagsCC8 &= 0xFFFFFEFFFFFFFFFFULL;
-    FUN_001ad600(D_006F44D0 + 0xBD8);
+    m_nPlayerFlagsCC8 &= ~kPlayerFlagFadeDrunkenness;
+    ClearDrunkBlur(&TheCamera.m_Blur);
     m_nFadeDrunkenness = 0;
     m_nAdrenalineTime = 0;
     m_bAdrenalineActive = false;
     CTimer::ms_fTimeScale = 1.0f;
-    FUN_00218478(this, NULL);
+
+    SetPedSeekEntity(this, NULL);
     CVector zeroSeekPos;
     zeroSeekPos.x = 0.0f;
     zeroSeekPos.y = 0.0f;
     zeroSeekPos.z = 0.0f;
-    FUN_00218500(this, &zeroSeekPos);
-    FUN_002185d0(this, 0);
+    SetPedSeekPos(this, &zeroSeekPos);
+
+    SetPedFleeFlag(this, 0);
     CVector zeroFleePos;
     zeroFleePos.x = 0.0f;
     zeroFleePos.y = 0.0f;
     zeroFleePos.z = 0.0f;
-    FUN_00218640(this, &zeroFleePos);
+    SetPedFleePos(this, &zeroFleePos);
+
     m_fleeTimer = 0;
     m_objective = 0;
     m_prevObjective = 0;
-    m_nPhysicalFlags2 |= 1ULL;
-    m_nFlags |= 0x200ULL;
-    FUN_001f13d0(this);
+    m_nPhysicalFlags2 |= kPhysicalFlag2Bit0;
+    m_nFlags |= kEntityFlag200;
+
+    ClearAimFlag();
     ClearLookFlag();
-    m_nPedFlags &= ~0x1000ULL;
-    m_nPedFlags0 = (m_nPedFlags0 & ~8ULL) | 0x80000ULL;
+    m_nPedFlags &= ~kPedFlagBit12;
+    m_nPedFlags0 = (m_nPedFlags0 & ~kPedFlag0Bit3) | kPedFlag0RenderInCar;
+
     if (m_pFire != NULL) {
         m_pFire->Extinguish();
     }
-    FUN_00178750(m_pRwObject);
-    SetPedState(1);
-    SetMoveState(1);
-    FUN_002190c0(this, 0);
+
+    RemoveRwObjectAnims(m_pRwObject);
+    SetPedState(PED_IDLE);
+    SetMoveState(PEDMOVE_STILL);
+    SetPedMoveTimerState(this, 0);
+
     m_fMoveSpeed = 0.0f;
     m_nChosenWeapon = 0;
     m_bPadCC9 = 0;
     m_nPlayerFlagsC74 = 0;
-    m_animGroup = 0x1E;
+    m_animGroup = kDefaultPlayerAnimGroup;
     bIsPedDieAnimPlaying = false;
     SetRealMoveAnim();
+
     m_bCanBeDamaged = true;
-    m_pedStats->m_temper = 50;
+    m_pedStats->m_temper = kDefaultPlayerTemper;
     m_fWalkAngle = 0.0f;
+
     if (m_attachedTo != NULL) {
-        m_nFlags |= 0x200ULL;
+        m_nFlags |= kEntityFlag200;
     }
     m_attachedTo = NULL;
-    m_nPlayerFlagsCC8 &= 0xFFF7FFFFFFFFFFFFULL;
+    m_bFreeAimActive = false;
     m_nField764 = 0;
+
     if (m_pAimDummy == NULL) {
-        void* mem = FUN_00131380(0x1F0);
-        CObject* dummy = static_cast<CObject*>(FUN_00130f40(mem, *(s16*)(D_0048A040 + 0x86), 0));
-        m_pAimDummy = dummy;
-        dummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
-        FUN_0018f8f8(m_pAimDummy);
+        void* aimDummyMem = CObject::operator new(kAimDummyAllocSize);
+        CObject* aimDummy = ConstructObject(aimDummyMem, g_pPlayerModelIndices->m_nAimDummy, 0);
+        m_pAimDummy = aimDummy;
+        aimDummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
+        AddEntityToWorld(m_pAimDummy);
     }
+
     m_vecAimCarPos.x = 0.0f;
     m_vecAimCarPos.y = 0.0f;
     m_vecAimCarPos.z = 0.0f;
@@ -562,10 +607,10 @@ void CPlayerPed::SetInitialState(void) {
 
     m_pAimDummy->m_matrix = m_matrix;
     m_pAimDummy->UpdateRW();
-    m_pAimDummy->m_nFlags &= ~0x80000ULL;
-    m_pAimDummy->m_nFlags &= ~0x200ULL;
-    m_pAimDummy->m_nFlags &= ~0x400000000000ULL;
-    m_nFlags &= ~0x8000000000000ULL;
+    m_pAimDummy->m_nFlags &= ~kEntityFlag80000;
+    m_pAimDummy->m_nFlags &= ~kEntityFlag200;
+    m_pAimDummy->m_nFlags &= ~kEntityFlagBit46;
+    m_nFlags &= ~kEntityFlagBit51;
 }
 #else
 asm(".balign 8\n");
