@@ -397,6 +397,12 @@ extern "C" {
     void WaterLevel_InitDisplayTags(WaterDisplayMode*) __asm__("FUN_0036f598");
     void WaterLevel_InitDmaPacket(WaterDmaPacket*) __asm__("FUN_0036f688");
     void WaterLevel_InitVifPacket(WaterDisplayMode*) __asm__("FUN_0036f900");
+    void WaterLevel_UpdateVifPacket(WaterDisplayMode*, s32) __asm__("FUN_0036fba0");
+    void WaterLevel_SetDisplayMode(s32, s32) __asm__("FUN_00370058");
+    void WaterLevel_InitialiseDisplay(s16, s16, u16, s16, s16, u16, u16) __asm__("FUN_00370160");
+    s32 GetVBlankCount(void) __asm__("FUN_003703a8");
+    void WaitVBlank(void) __asm__("FUN_003703b8");
+    void RegisterVBlankCallback(void (*)(s32), s32) __asm__("FUN_003703f0");
     void FUN_00371780(s32, s32);
     void FUN_0039e160(void*, void*, s32);
     void FUN_0039ec18(void*);
@@ -1957,45 +1963,49 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036f900);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0036fba0(WaterDisplayMode* mode, s32 renderMode) {
-    s32 widthT = mode->width + 0x3F;
-    s32 widthRounded = (widthT >= 0) ? widthT : mode->width + 0x7E;
+void WaterLevel_UpdateVifPacket(WaterDisplayMode* mode, s32 renderMode) {
+    s32 widthPlus63 = mode->width + 0x3F;
+    s32 widthRounded = (widthPlus63 >= 0) ? widthPlus63 : mode->width + 0x7E;
     s32 blocksX = widthRounded >> 6;
 
     s32 blocksY;
     if ((mode->flags & 2) == 0) {
-        s32 t = mode->height + 0x1F;
-        s32 v = (t >= 0) ? t : mode->height + 0x3E;
-        blocksY = (v << 11) >> 16;
+        s32 heightPlus31 = mode->height + 0x1F;
+        s32 heightRounded = (heightPlus31 >= 0) ? heightPlus31 : mode->height + 0x3E;
+        blocksY = (heightRounded << 11) >> 16;
     } else {
-        s32 t = mode->height + 0x3F;
-        s32 v = (t >= 0) ? t : mode->height + 0x7E;
-        blocksY = v >> 6;
+        s32 heightPlus63 = mode->height + 0x3F;
+        s32 heightRounded = (heightPlus63 >= 0) ? heightPlus63 : mode->height + 0x7E;
+        blocksY = heightRounded >> 6;
     }
-    s32 blockHalf1 = (s32)((u32)(blocksX * blocksY) << 16) >> 17;
+    s32 blockHalf1 = static_cast<s32>(
+        static_cast<u32>(blocksX * blocksY) << 16) >> 17;
 
-    s32 widthT2 = mode->width + 0x3F;
-    s32 widthRounded2 = (widthT2 >= 0) ? widthT2 : mode->width + 0x7E;
-    s32 blocksX2 = widthRounded2 >> 6;
+    s32 widthPlus63B = mode->width + 0x3F;
+    s32 widthRoundedB = (widthPlus63B >= 0) ? widthPlus63B : mode->width + 0x7E;
+    s32 blocksXB = widthRoundedB >> 6;
 
-    s32 blocksY2;
+    s32 blocksYB;
     if ((mode->field58 & 2) == 0) {
-        s32 t = mode->height + 0x1F;
-        s32 v = (t >= 0) ? t : mode->height + 0x3E;
-        blocksY2 = (v << 11) >> 16;
+        s32 heightPlus31 = mode->height + 0x1F;
+        s32 heightRounded = (heightPlus31 >= 0) ? heightPlus31 : mode->height + 0x3E;
+        blocksYB = (heightRounded << 11) >> 16;
     } else {
-        s32 t = mode->height + 0x3F;
-        s32 v = (t >= 0) ? t : mode->height + 0x7E;
-        blocksY2 = v >> 6;
+        s32 heightPlus63 = mode->height + 0x3F;
+        s32 heightRounded = (heightPlus63 >= 0) ? heightPlus63 : mode->height + 0x7E;
+        blocksYB = heightRounded >> 6;
     }
-    s32 blockHalf2 = (s32)((u32)(blocksX2 * blocksY2) << 16) >> 17;
+    s32 blockHalf2 = static_cast<s32>(
+        static_cast<u32>(blocksXB * blocksYB) << 16) >> 17;
 
-    s32 widthScaled = (s32)((u32)(u16)mode->width << 16) >> 22;
+    s32 widthScaled = static_cast<s32>(
+        static_cast<u32>(static_cast<u16>(mode->width)) << 16) >> 22;
     s32 bufferIndex = mode->field44;
-    WaterDisplaySlot* slot = &((WaterDisplaySlot*)D_00488E10)[bufferIndex];
-    WaterVifPacket* vif = (WaterVifPacket*)slot->animVif;
-    WaterVifPacket* vifCopy = (WaterVifPacket*)slot->animVifCopy;
-    WaterDmaTagPacket* tag = (WaterDmaTagPacket*)slot->animDmaTag;
+    WaterDisplaySlot* slots = reinterpret_cast<WaterDisplaySlot*>(D_00488E10);
+    WaterDisplaySlot* slot = &slots[bufferIndex];
+    WaterVifPacket* vif = reinterpret_cast<WaterVifPacket*>(slot->animVif);
+    WaterVifPacket* vifCopy = reinterpret_cast<WaterVifPacket*>(slot->animVifCopy);
+    WaterDmaTagPacket* tag = reinterpret_cast<WaterDmaTagPacket*>(slot->animDmaTag);
     s16 otherBlocks = (bufferIndex == 0) ? mode->field42 : mode->field40;
 
     vif->field10 = 0;
@@ -2006,65 +2016,74 @@ extern "C" void FUN_0036fba0(WaterDisplayMode* mode, s32 renderMode) {
     vif->pad38 = 0;
 
     if (mode->field58 & 2) {
-        mode->field78 &= (s32)0xFFF8F8F8u;
+        mode->field78 &= static_cast<s32>(0xFFF8F8F8u);
     }
 
     s32 vifHeight = mode->height;
 
     if (renderMode == 1) {
         bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
-        u16 maskedHeight = (u16)mode->height & (tall ? 0x7F : 0x3F);
+        u16 maskedHeight = static_cast<u16>(mode->height) & (tall ? 0x7F : 0x3F);
         if (maskedHeight == 0) {
-            tag->tag10 = (u64)(s64)((s32)mode->xOffset + blockHalf1) |
-                         ((u64)(s64)(s16)mode->flags << 24);
-            tag->tag20 = (u64)(s64)mode->xOffset |
-                         ((u64)(s64)widthScaled << 16) |
-                         ((u64)(s64)mode->field58 << 24);
-            vifHeight = (s32)((u32)(u16)mode->height << 16) >> 17;
+            tag->tag10 = static_cast<u64>(static_cast<s64>(
+                             static_cast<s32>(mode->xOffset) + blockHalf1)) |
+                         (static_cast<u64>(static_cast<s64>(
+                             static_cast<s16>(mode->flags))) << 24);
+            tag->tag20 = static_cast<u64>(static_cast<s64>(mode->xOffset)) |
+                         (static_cast<u64>(static_cast<s64>(widthScaled)) << 16) |
+                         (static_cast<u64>(static_cast<s64>(mode->field58)) << 24);
+            vifHeight = static_cast<s32>(
+                static_cast<u32>(static_cast<u16>(mode->height)) << 16) >> 17;
         } else {
-            tag->tag10 = (u64)(s64)mode->xOffset |
-                         ((u64)(s64)(s16)mode->flags << 24);
-            tag->tag20 = (u64)(s64)otherBlocks |
-                         ((u64)(s64)widthScaled << 16) |
-                         ((u64)(s64)mode->field58 << 24) |
+            tag->tag10 = static_cast<u64>(static_cast<s64>(mode->xOffset)) |
+                         (static_cast<u64>(static_cast<s64>(
+                             static_cast<s16>(mode->flags))) << 24);
+            tag->tag20 = static_cast<u64>(static_cast<s64>(otherBlocks)) |
+                         (static_cast<u64>(static_cast<s64>(widthScaled)) << 16) |
+                         (static_cast<u64>(static_cast<s64>(mode->field58)) << 24) |
                          0xFFFFFFFF00000000ULL;
         }
     } else if (renderMode == 2) {
         bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
-        u16 maskedHeight = (u16)mode->height & (tall ? 0x7F : 0x3F);
+        u16 maskedHeight = static_cast<u16>(mode->height) & (tall ? 0x7F : 0x3F);
         if (maskedHeight != 0) {
-            tag->tag10 = (u64)(s64)mode->xOffset |
-                         ((u64)(s64)(s16)mode->flags << 24) |
+            tag->tag10 = static_cast<u64>(static_cast<s64>(mode->xOffset)) |
+                         (static_cast<u64>(static_cast<s64>(
+                             static_cast<s16>(mode->flags))) << 24) |
                          0x100000000ULL;
         } else {
-            tag->tag10 = (u64)(s64)(otherBlocks + blockHalf2) |
-                         ((u64)(s64)(s16)mode->flags << 24);
-            vifHeight = (s32)((u32)(u16)mode->height << 16) >> 17;
+            tag->tag10 = static_cast<u64>(static_cast<s64>(otherBlocks + blockHalf2)) |
+                         (static_cast<u64>(static_cast<s64>(
+                             static_cast<s16>(mode->flags))) << 24);
+            vifHeight = static_cast<s32>(
+                static_cast<u32>(static_cast<u16>(mode->height)) << 16) >> 17;
         }
-        tag->tag20 = (u64)(s64)otherBlocks |
-                     ((u64)(s64)widthScaled << 16) |
-                     ((u64)(s64)mode->field58 << 24);
+        tag->tag20 = static_cast<u64>(static_cast<s64>(otherBlocks)) |
+                     (static_cast<u64>(static_cast<s64>(widthScaled)) << 16) |
+                     (static_cast<u64>(static_cast<s64>(mode->field58)) << 24);
     } else if (renderMode == 3) {
-        u8* colorBytes = (u8*)&mode->field78;
+        u8* colorBytes = reinterpret_cast<u8*>(&mode->field78);
         vif->field10 = colorBytes[0];
         vif->field14 = colorBytes[1];
         vif->field18 = colorBytes[2];
         vif->field1C = colorBytes[3];
 
         bool tall = (mode->field58 & 2) != 0 || (mode->flags & 2) != 0;
-        u16 maskedHeight = (u16)mode->height & (tall ? 0x3F : 0x1F);
+        u16 maskedHeight = static_cast<u16>(mode->height) & (tall ? 0x3F : 0x1F);
         bool bothFlags = (mode->field58 & 2) != 0 && (mode->flags & 2) != 0;
         if (bothFlags && maskedHeight == 0 && mode->field78 == 0) {
-            vifHeight = ((s32)mode->height) >> 1;
-            tag->tag20 = (u64)(s64)otherBlocks |
-                         ((u64)(s64)widthScaled << 16);
-            tag->tag10 = (u64)(s64)mode->xOffset | 0x30000000ULL;
+            vifHeight = mode->height >> 1;
+            tag->tag20 = static_cast<u64>(static_cast<s64>(otherBlocks)) |
+                         (static_cast<u64>(static_cast<s64>(widthScaled)) << 16);
+            tag->tag10 = static_cast<u64>(static_cast<s64>(mode->xOffset)) |
+                         0x30000000ULL;
         } else {
-            tag->tag20 = (u64)(s64)otherBlocks |
-                         ((u64)(s64)widthScaled << 16) |
-                         ((u64)(s64)mode->field58 << 24);
-            tag->tag10 = (u64)(s64)mode->xOffset |
-                         ((u64)(s64)(s16)mode->flags << 24);
+            tag->tag20 = static_cast<u64>(static_cast<s64>(otherBlocks)) |
+                         (static_cast<u64>(static_cast<s64>(widthScaled)) << 16) |
+                         (static_cast<u64>(static_cast<s64>(mode->field58)) << 24);
+            tag->tag10 = static_cast<u64>(static_cast<s64>(mode->xOffset)) |
+                         (static_cast<u64>(static_cast<s64>(
+                             static_cast<s16>(mode->flags))) << 24);
         }
     }
 
@@ -2072,8 +2091,8 @@ extern "C" void FUN_0036fba0(WaterDisplayMode* mode, s32 renderMode) {
         tag->tag30 = 0;
         tag->tag00 = 0x30000;
         tag->tag40 = 0;
-        tag->tag50 = ((u64)(s64)(mode->width - 1) << 16) |
-                     ((u64)(s64)(mode->height - 1) << 48);
+        tag->tag50 = (static_cast<u64>(static_cast<s64>(mode->width - 1)) << 16) |
+                     (static_cast<u64>(static_cast<s64>(mode->height - 1)) << 48);
 
         vif->field00 = 0x3003400000008001ULL;
         vif->field0C = widthScaled;
@@ -2082,8 +2101,8 @@ extern "C" void FUN_0036fba0(WaterDisplayMode* mode, s32 renderMode) {
         vif->field20 = 0;
         vif->field24 = 0;
 
-        u64* src = (u64*)vif;
-        u64* dst = (u64*)vifCopy;
+        u64* src = reinterpret_cast<u64*>(vif);
+        u64* dst = reinterpret_cast<u64*>(vifCopy);
         for (s32 i = 0; i < 8; i++) {
             dst[i] = src[i];
         }
@@ -2095,27 +2114,27 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036fba0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00370058(s32 param_1, s32 param_2) {
-    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+void WaterLevel_SetDisplayMode(s32 displayType, s32 displayFlags) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
     s32 oldField64 = mode->field64;
 
     s32 newMode = 2;
-    if (param_1 == 2) {
+    if (displayType == 2) {
         newMode = 3;
-    } else if (param_1 == 4) {
+    } else if (displayType == 4) {
         newMode = 0x50;
-        param_2 = 0;
+        displayFlags = 0;
     }
 
-    if (param_2 == 1) {
+    if (displayFlags == 1) {
         mode->field64 = 1;
         mode->field60 = 1;
         mode->field70 = 1;
-    } else if (param_2 == 0) {
+    } else if (displayFlags == 0) {
         mode->field64 = 0;
         mode->field60 = 1;
         mode->field70 = 0;
-    } else if (param_2 < 4) {
+    } else if (displayFlags < 4) {
         mode->field64 = 1;
         mode->field60 = 0;
         mode->field70 = 0;
@@ -2123,7 +2142,9 @@ extern "C" void FUN_00370058(s32 param_1, s32 param_2) {
 
     if (mode->field68 != newMode || oldField64 != mode->field64) {
         mode->field68 = newMode;
-        FUN_00447670(0, (s16)mode->field64, (s16)mode->field68, (s16)mode->field60);
+        FUN_00447670(0, static_cast<s16>(mode->field64),
+                     static_cast<s16>(mode->field68),
+                     static_cast<s16>(mode->field60));
     }
 }
 #else
@@ -2132,56 +2153,58 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370058);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_00370160(s16 param_1, s16 param_2, u16 param_3,
-                             s16 param_4, s16 param_5, u16 param_6, u16 param_7) {
-    WaterDisplayMode* mode = (WaterDisplayMode*)D_00488E88;
+void WaterLevel_InitialiseDisplay(s16 viewWidth, s16 viewHeight, u16 viewFlags,
+                                  s16 width, s16 height, u16 formatFlags,
+                                  u16 flags) {
+    WaterDisplayMode* mode = reinterpret_cast<WaterDisplayMode*>(D_00488E88);
 
     mode->field78 = 0;
-    mode->field50 = param_1;
-    mode->field52 = param_2;
-    mode->field4E = (s16)param_3;
-    mode->width = param_4;
-    mode->height = param_5;
-    mode->field58 = (s16)param_6;
-    mode->flags = param_7;
+    mode->field50 = viewWidth;
+    mode->field52 = viewHeight;
+    mode->field4E = static_cast<s16>(viewFlags);
+    mode->width = width;
+    mode->height = height;
+    mode->field58 = static_cast<s16>(formatFlags);
+    mode->flags = flags;
     mode->field74 = 3;
 
-    s32 widthT = param_1 + 0x3F;
-    s32 blocksX = (widthT >= 0) ? widthT : param_1 + 0x7E;
+    s32 widthPlus63 = viewWidth + 0x3F;
+    s32 blocksX = (widthPlus63 >= 0) ? widthPlus63 : viewWidth + 0x7E;
     blocksX >>= 6;
 
     s32 blocksY;
-    if ((param_3 & 2) == 0) {
-        s32 t = param_2 + 0x1F;
-        s32 v = (t >= 0) ? t : param_2 + 0x3E;
-        blocksY = v >> 5;
+    if ((viewFlags & 2) == 0) {
+        s32 heightPlus31 = viewHeight + 0x1F;
+        s32 heightRounded = (heightPlus31 >= 0) ? heightPlus31 : viewHeight + 0x3E;
+        blocksY = heightRounded >> 5;
     } else {
-        s32 t = param_2 + 0x3F;
-        s32 v = (t >= 0) ? t : param_2 + 0x7E;
-        blocksY = v >> 6;
+        s32 heightPlus63 = viewHeight + 0x3F;
+        s32 heightRounded = (heightPlus63 >= 0) ? heightPlus63 : viewHeight + 0x7E;
+        blocksY = heightRounded >> 6;
     }
 
-    s16 blockCount = (s16)(blocksX * blocksY);
+    s16 blockCount = static_cast<s16>(blocksX * blocksY);
     mode->field42 = blockCount;
     mode->field40 = blockCount;
 
-    s32 width2T = param_4 + 0x3F;
-    s32 blocksX2 = (width2T >= 0) ? width2T : param_4 + 0x7E;
-    blocksX2 >>= 6;
+    s32 widthPlus63B = width + 0x3F;
+    s32 blocksXB = (widthPlus63B >= 0) ? widthPlus63B : width + 0x7E;
+    blocksXB >>= 6;
 
-    s32 blocksY2;
-    if ((param_6 & 2) == 0) {
-        s32 t = param_5 + 0x1F;
-        s32 v = (t >= 0) ? t : param_5 + 0x3E;
-        blocksY2 = v >> 5;
+    s32 blocksYB;
+    if ((formatFlags & 2) == 0) {
+        s32 heightPlus31 = height + 0x1F;
+        s32 heightRounded = (heightPlus31 >= 0) ? heightPlus31 : height + 0x3E;
+        blocksYB = heightRounded >> 5;
     } else {
-        s32 t = param_5 + 0x3F;
-        s32 v = (t >= 0) ? t : param_5 + 0x7E;
-        blocksY2 = v >> 6;
+        s32 heightPlus63 = height + 0x3F;
+        s32 heightRounded = (heightPlus63 >= 0) ? heightPlus63 : height + 0x7E;
+        blocksYB = heightRounded >> 6;
     }
-    mode->xOffset = (s16)(mode->field40 + (s16)(blocksX2 * blocksY2));
+    mode->xOffset = static_cast<s16>(
+        mode->field40 + static_cast<s16>(blocksXB * blocksYB));
 
-    if (param_5 > 0x120) {
+    if (height > 0x120) {
         mode->field70 = 0;
     }
     mode->field6C = 0;
@@ -2216,7 +2239,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370300);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
-extern "C" s32 FUN_003703a8(void) {
+s32 GetVBlankCount(void) {
     return D_00488EA0;
 }
 #else
@@ -2225,7 +2248,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_003703a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (delay slot scheduling diff)
-extern "C" void FUN_003703b8(void) {
+void WaitVBlank(void) {
     do {
     } while (D_006F4268 == 0);
     D_006F4268 = 0;
@@ -2238,7 +2261,7 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", func_003703E8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_003703f0(void (*callback)(s32), s32 arg) {
+void RegisterVBlankCallback(void (*callback)(s32), s32 arg) {
     FUN_0046d4a8();
     if (D_006F4248[0] == NULL) {
         D_006F4248[0] = callback;
@@ -2284,7 +2307,7 @@ extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
         mode->field7C = 0;
     }
 
-    FUN_00370058(param_2, param_1);
+    WaterLevel_SetDisplayMode(param_2, param_1);
 
     if (D_00488E98 == 0) {
         for (u32 i = 0; i < 0x1E; i++) {
@@ -2300,8 +2323,8 @@ extern "C" void FUN_00370480(s32 param_1, s32 param_2, s16 param_3, s16 param_4,
         D_004CD5E0 = 0x50000;
     }
 
-    FUN_00370160(param_3, param_4, (u16)param_5, param_6, param_7,
-                 (u16)param_8, (u16)param_9);
+    WaterLevel_InitialiseDisplay(param_3, param_4, (u16)param_5, param_6, param_7,
+                                 (u16)param_8, (u16)param_9);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00370480);
@@ -2364,7 +2387,7 @@ extern "C" void FUN_003706c8(void) {
             WaterLevel_InitDmaPacket(reinterpret_cast<WaterDmaPacket*>(slots[1].packet));
         }
         WaterLevel_InitVifPacket(mode);
-        FUN_0036fba0(mode, renderMode);
+        WaterLevel_UpdateVifPacket(mode, renderMode);
         mode->field48--;
     }
 
