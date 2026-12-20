@@ -200,6 +200,24 @@ void FUN_0043ad78(u8* veh);
 void FUN_00439ce0(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 void FUN_0043c968(u8* veh);
 void FUN_0043d8f8(u8* veh);
+
+// Clean typed entry points for the AI steering helpers (retail symbol linkage preserved).
+CVehicle* FindPlayerVehicle(void) __asm__("FUN_0024a2d0");
+CVectorPad FindPlayerCoors(void) __asm__("FUN_0024a150");
+CVectorPad* FindPlayerSpeed(void) __asm__("FUN_0024a238");
+s32 TrafficLights_ShouldCarStopForBridge(CVehicle* vehicle) __asm__("FUN_003155b8");
+void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00438420");
+void CCarCtrl_SteerAICarWithPhysicsFollowPath(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00438a80");
+void CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, CVehicle* targetVehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439580");
+void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget(f32 targetX, f32 targetY, f32 targetSpeedX, f32 targetSpeedY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439928");
+void CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(f32 targetX, f32 targetY, f32 targetSpeedX, f32 targetSpeedY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439a40");
+void CCarCtrl_SteerAIBoatWithPhysicsHeadingForTarget(f32 targetX, f32 targetY, CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake) __asm__("FUN_0043a0a8");
+void CCarCtrl_SteerAIHeliTowardsTargetCoors(CVehicle* vehicle) __asm__("FUN_0043a6a0");
+void CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_0043a320");
+void CCarCtrl_SteerAIPlaneTowardsTargetCoors(CVehicle* vehicle) __asm__("FUN_0043ad78");
+void CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) __asm__("FUN_00439ce0");
+void CCarCtrl_SteerAICarMission27(CVehicle* vehicle) __asm__("FUN_0043c968");
+void CCarCtrl_SteerAICarMission30(CVehicle* vehicle) __asm__("FUN_0043d8f8");
 void FUN_00266cf0(void* carLink, s8* outX, s8* outY);
 s32 FUN_0026b5a8(void* carLink);
 f32 FUN_00438a50(u8* veh);
@@ -2770,7 +2788,6 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00438060);
 
 #ifdef NON_MATCHING
 extern "C" void FUN_003f3718(u8* veh, s32 handbrake);
-void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake);
 
 void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
     CAutoPilot* ap = &vehicle->AutoPilot;
@@ -2789,7 +2806,7 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
         }
         break;
     case TEMPACT_REVERSE: {
-        FUN_00438420(reinterpret_cast<u8*>(vehicle), &swerve, &accel, &brake, &handbrake);
+        CCarCtrl_SteerAICarWithPhysics_OnlyMission(vehicle, &swerve, &accel, &brake, &handbrake);
         handbrake = 0;
         swerve = -swerve;
         f32 dot = vehicle->m_matrix.up.x * vehicle->m_vecFrictionMoveSpeed.x +
@@ -2863,7 +2880,7 @@ void CCarCtrl_SteerAICarWithPhysics(CVehicle* vehicle) {
         }
         break;
     default:
-        FUN_00438420(reinterpret_cast<u8*>(vehicle), &swerve, &accel, &brake, &handbrake);
+        CCarCtrl_SteerAICarWithPhysics_OnlyMission(vehicle, &swerve, &accel, &brake, &handbrake);
         break;
     }
 
@@ -2879,166 +2896,175 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", func_00438180);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00438420(u8* veh, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
-    switch (*(u8*)(veh + 0x215)) {
-    case 0:
+void CCarCtrl_SteerAICarWithPhysics_OnlyMission(CVehicle* vehicle, f32* pSwerve, f32* pAccel, f32* pBrake, s32* pHandbrake) {
+    CAutoPilot* ap = &vehicle->AutoPilot;
+
+    switch (ap->m_nCarMission) {
+    case MISSION_NONE:
         *pSwerve = 0.0f;
         *pAccel = 0.0f;
         *pHandbrake = 1;
         *pBrake = 0.5f;
         break;
-    case 1:
-        if (FUN_003155b8(veh) == 0) {
-            if ((*(u64*)(veh + 0x218) & 0x100000ULL) != 0) {
-                *pSwerve = 0.0f;
-                *pAccel = 1.0f;
-                *pHandbrake = 0;
-                *pBrake = 0.0f;
-            } else {
-                FUN_00438a80(veh, pSwerve, pAccel, pBrake, pHandbrake);
-            }
-        } else {
+    case MISSION_CRUISE:
+        if (TrafficLights_ShouldCarStopForBridge(vehicle) != 0) {
             *pAccel = 0.0f;
             *pHandbrake = 1;
             *pBrake = 1.0f;
-        }
-        break;
-    case 2:
-    case 4:
-    case 8:
-    case 12:
-    case 15:
-    case 17:
-        if ((*(u64*)(veh + 0x218) & 0x100000ULL) != 0) {
+        } else if ((ap->m_nFlags & 0x100000ULL) != 0) {
             *pSwerve = 0.0f;
             *pAccel = 1.0f;
             *pHandbrake = 0;
             *pBrake = 0.0f;
         } else {
-            FUN_00438a80(veh, pSwerve, pAccel, pBrake, pHandbrake);
+            CCarCtrl_SteerAICarWithPhysicsFollowPath(vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         }
         break;
-    case 3: {
-        CVector targetPos;
-        FUN_0024a150(&targetPos);
-        u8* playerVeh = FUN_0024a2d0();
-        if (playerVeh != NULL) {
-            if ((*(u64*)(veh + 0x48) & 0x40000000000000ULL) == 0 ||
-                *(f32*)(playerVeh + 0x10) * *(f32*)(veh + 0x10) +
-                *(f32*)(playerVeh + 0x14) * *(f32*)(veh + 0x14) +
-                *(f32*)(playerVeh + 0x18) * *(f32*)(veh + 0x18) <= 0.5f) {
-                targetPos.x += *(f32*)(playerVeh + 0x00) * 26843546.0f;
-                targetPos.y += *(f32*)(playerVeh + 0x04) * 26843546.0f;
+    case MISSION_RAMPLAYER_FARAWAY:
+    case MISSION_BLOCKPLAYER_FARAWAY:
+    case MISSION_GOTOCOORDS:
+    case MISSION_GOTOCOORDS_ACCURATE:
+    case MISSION_RAMCAR_FARAWAY:
+    case MISSION_BLOCKCAR_FARAWAY:
+        if ((ap->m_nFlags & 0x100000ULL) != 0) {
+            *pSwerve = 0.0f;
+            *pAccel = 1.0f;
+            *pHandbrake = 0;
+            *pBrake = 0.0f;
+        } else {
+            CCarCtrl_SteerAICarWithPhysicsFollowPath(vehicle, pSwerve, pAccel, pBrake, pHandbrake);
+        }
+        break;
+    case MISSION_RAMPLAYER_CLOSE: {
+        CVectorPad targetPos = FindPlayerCoors();
+        CVehicle* playerVehicle = FindPlayerVehicle();
+        if (playerVehicle != NULL) {
+            if ((vehicle->m_nRandomSeed & 1) == 0 ||
+                DotProduct(FindPlayerVehicle()->GetForward(), vehicle->GetForward()) <= 0.5f) {
+                targetPos.x += FindPlayerVehicle()->GetRight().x * 26843546.0f;
+                targetPos.y += FindPlayerVehicle()->GetRight().y * 26843546.0f;
             } else {
-                f32 w1 = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(playerVeh + 0x56)] + 0x14) + 0x20);
-                f32 w2 = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x20);
-                f32 offset = w1 + w2 - 0.2f;
-                if ((*(u64*)(veh + 0x48) & 0x80000000000000ULL) == 0) {
-                    targetPos.x -= *(f32*)(playerVeh + 0x00) * offset;
-                    targetPos.y -= *(f32*)(playerVeh + 0x04) * offset;
+                CVehicle* pPlayerVeh = FindPlayerVehicle();
+                f32 targetWidth = CModelInfo::ms_modelInfoPtrs[pPlayerVeh->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.x;
+                f32 ownWidth = CModelInfo::ms_modelInfoPtrs[vehicle->m_nModelIndex]->GetColModel()->m_boundBox.m_vecMax.x;
+                f32 offset = targetWidth + ownWidth - 0.2f;
+                if ((vehicle->m_nRandomSeed & 2) == 0) {
+                    targetPos.x -= FindPlayerVehicle()->GetRight().x * offset;
+                    targetPos.y -= FindPlayerVehicle()->GetRight().y * offset;
                 } else {
-                    targetPos.x += *(f32*)(playerVeh + 0x00) * offset;
-                    targetPos.y += *(f32*)(playerVeh + 0x04) * offset;
+                    targetPos.x += FindPlayerVehicle()->GetRight().x * offset;
+                    targetPos.y += FindPlayerVehicle()->GetRight().y * offset;
                 }
-                f32 dvx = *(f32*)(playerVeh + 0x140) - *(f32*)(veh + 0x140);
-                f32 dvy = *(f32*)(playerVeh + 0x144) - *(f32*)(veh + 0x144);
-                f32 dvz = *(f32*)(playerVeh + 0x148) - *(f32*)(veh + 0x148);
-                f32 dx = *(f32*)(veh + 0x30) - targetPos.x;
-                f32 dy = *(f32*)(veh + 0x34) - targetPos.y;
+                CVehicle* pPlayerVehSpeed = FindPlayerVehicle();
+                f32 dvx = pPlayerVehSpeed->m_vecFrictionMoveSpeed.x - vehicle->m_vecFrictionMoveSpeed.x;
+                f32 dvy = pPlayerVehSpeed->m_vecFrictionMoveSpeed.y - vehicle->m_vecFrictionMoveSpeed.y;
+                f32 dvz = pPlayerVehSpeed->m_vecFrictionMoveSpeed.z - vehicle->m_vecFrictionMoveSpeed.z;
+                f32 dx = vehicle->m_matrix.pos.x - targetPos.x;
+                f32 dy = vehicle->m_matrix.pos.y - targetPos.y;
                 if (sqrtf(dx * dx + dy * dy) < sqrtf(dvx * dvx + dvy * dvy + dvz * dvz) * 12.0f + 2.0f &&
-                    *(s8*)(veh + 0x216) == 0) {
-                    *(s8*)(veh + 0x216) = ((*(u64*)(veh + 0x48) & 0x80000000000000ULL) == 0) ? 7 : 6;
-                    *(u32*)(veh + 0x200) = D_004CD104 + 250;
+                    ap->m_nTempAction == TEMPACT_NONE) {
+                    ap->m_nTempAction = ((vehicle->m_nRandomSeed & 2) != 0) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
+                    ap->m_nTimeTempAction = D_004CD104 + 250;
                 }
             }
         }
-        FUN_00439580(targetPos.x, targetPos.y, veh, playerVeh, pSwerve, pAccel, pBrake, pHandbrake);
+        CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+            targetPos.x, targetPos.y, vehicle, FindPlayerVehicle(),
+            pSwerve, pAccel, pBrake, pHandbrake);
         break;
     }
-    case 5: {
-        CVector targetPos, dummyPos;
-        FUN_0024a150(&targetPos);
-        FUN_0024a150(&dummyPos);
-        f32* vel = FUN_0024a458(D_004CD128);
-        // Note: FUN_0024a238 is FindPlayerSpeed
-        FUN_00439928(targetPos.x, targetPos.y, vel[0], vel[1], veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_BLOCKPLAYER_CLOSE:
+        CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget(
+            FindPlayerCoors().x, FindPlayerCoors().y,
+            FindPlayerSpeed()->x, FindPlayerSpeed()->y,
+            vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         break;
-    }
-    case 6: {
-        CVector targetPos, dummyPos;
-        FUN_0024a150(&targetPos);
-        FUN_0024a150(&dummyPos);
-        f32* vel = FUN_0024a458(D_004CD128);
-        FUN_00439a40(targetPos.x, targetPos.y, vel[0], vel[1], veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+        CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(
+            FindPlayerCoors().x, FindPlayerCoors().y,
+            FindPlayerSpeed()->x, FindPlayerSpeed()->y,
+            vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         break;
-    }
-    case 9:
-    case 13:
-        FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_WAITFORDELETION:
+    case MISSION_HELI_LAND:
         break;
-    case 10:
-    case 11:
+    case MISSION_GOTOCOORDS_STRAIGHT:
+    case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
+        CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+            ap->m_vecDestinationCoors.x, ap->m_vecDestinationCoors.y,
+            vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+        break;
+    case MISSION_EMERGENCYVEHICLE_STOP:
+    case MISSION_STOP_FOREVER:
         *pSwerve = 0.0f;
         *pAccel = 0.0f;
         *pHandbrake = 1;
         *pBrake = 0.5f;
         break;
-    case 14:
-        FUN_0043a0a8(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, pSwerve, pAccel, pBrake);
+    case MISSION_GOTOCOORDS_ASTHECROWSWIMS:
+        CCarCtrl_SteerAIBoatWithPhysicsHeadingForTarget(
+            ap->m_vecDestinationCoors.x, ap->m_vecDestinationCoors.y,
+            vehicle, pSwerve, pAccel, pBrake);
         *pHandbrake = 0;
         break;
-    case 16: {
-        u8* targetEnt = *(u8**)(veh + 0x1B8);
-        if (targetEnt != NULL) {
-            FUN_00439580(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34), veh, targetEnt, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_RAMCAR_CLOSE: {
+        CVehicle* targetVehicle = ap->m_pTargetCar;
+        if (targetVehicle != NULL) {
+            CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+                targetVehicle->m_matrix.pos.x, targetVehicle->m_matrix.pos.y,
+                vehicle, targetVehicle, pSwerve, pAccel, pBrake, pHandbrake);
         }
         break;
     }
-    case 18: {
-        u8* targetEnt = *(u8**)(veh + 0x1B8);
-        if (targetEnt != NULL) {
-            FUN_00439928(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34),
-                         *(f32*)(targetEnt + 0x140), *(f32*)(targetEnt + 0x144),
-                         veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_BLOCKCAR_CLOSE: {
+        CVehicle* targetVehicle = ap->m_pTargetCar;
+        if (targetVehicle != NULL) {
+            CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget(
+                targetVehicle->m_matrix.pos.x, targetVehicle->m_matrix.pos.y,
+                targetVehicle->m_vecFrictionMoveSpeed.x, targetVehicle->m_vecFrictionMoveSpeed.y,
+                vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         }
         break;
     }
-    case 19: {
-        u8* targetEnt = *(u8**)(veh + 0x1B8);
-        if (targetEnt != NULL) {
-            FUN_00439a40(*(f32*)(targetEnt + 0x30), *(f32*)(targetEnt + 0x34),
-                         *(f32*)(targetEnt + 0x140), *(f32*)(targetEnt + 0x144),
-                         veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_BLOCKCAR_HANDBRAKESTOP: {
+        CVehicle* targetVehicle = ap->m_pTargetCar;
+        if (targetVehicle != NULL) {
+            CCarCtrl_SteerAICarWithPhysicsTryingToBlockTarget_Stop(
+                targetVehicle->m_matrix.pos.x, targetVehicle->m_matrix.pos.y,
+                targetVehicle->m_vecFrictionMoveSpeed.x, targetVehicle->m_vecFrictionMoveSpeed.y,
+                vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         }
         break;
     }
-    case 20:
-        FUN_0043a6a0(veh);
+    case MISSION_HELI_FLYTOCOORS:
+        CCarCtrl_SteerAIHeliTowardsTargetCoors(vehicle);
         break;
-    case 21:
-        FUN_0043a320(veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_ATTACKPLAYER:
+        CCarCtrl_SteerAIBoatWithPhysicsAttackingPlayer(vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         break;
-    case 22:
-        FUN_0043ad78(veh);
+    case MISSION_PLANE_FLYTOCOORS:
+        CCarCtrl_SteerAIPlaneTowardsTargetCoors(vehicle);
         break;
-    case 24:
-        FUN_00439580(*(f32*)(veh + 0x1C0), *(f32*)(veh + 0x1C4), veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_1:
+        CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+            ap->m_vecDestinationCoors.x, ap->m_vecDestinationCoors.y,
+            vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
         break;
-    case 25: {
-        CVector targetPos, dummyPos;
-        FUN_0024a150(&targetPos);
-        FUN_0024a150(&dummyPos);
-        FUN_00439580(targetPos.x, targetPos.y, veh, NULL, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_SLOWLY_DRIVE_TOWARDS_PLAYER_2:
+        CCarCtrl_SteerAICarWithPhysicsHeadingForTarget(
+            FindPlayerCoors().x, FindPlayerCoors().y,
+            vehicle, NULL, pSwerve, pAccel, pBrake, pHandbrake);
         break;
-    }
-    case 26:
-        FUN_00439ce0(veh, pSwerve, pAccel, pBrake, pHandbrake);
+    case MISSION_BLOCKPLAYER_FORWARDANDBACK:
+        CCarCtrl_SteerAICarBlockingPlayerForwardAndBack(vehicle, pSwerve, pAccel, pBrake, pHandbrake);
         break;
     case 27:
-        FUN_0043c968(veh);
+        CCarCtrl_SteerAICarMission27(vehicle);
         break;
     case 30:
-        FUN_0043d8f8(veh);
+        CCarCtrl_SteerAICarMission30(vehicle);
+        break;
+    default:
         break;
     }
 }
