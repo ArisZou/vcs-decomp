@@ -54,14 +54,14 @@ extern "C" {
     };
 
     struct CRadarNode {
-        s16 unk00;              // 0x00
-        s16 unk02;              // 0x02
-        s16 unk04;              // 0x04
-        s16 unk06;              // 0x06
-        s16 unk08;              // 0x08
-        s16 unk0A;              // 0x0A
-        s16 unk0C;              // 0x0C
-        s16 next;               // 0x0E
+        s16 length;             // 0x00
+        s16 width;              // 0x02
+        s16 height;             // 0x04
+        s16 x;                  // 0x06
+        s16 y;                  // 0x08
+        s16 z;                  // 0x0A
+        s16 angle;              // 0x0C
+        s16 listIndex;          // 0x0E
     };
 
     struct CRadarState {
@@ -263,6 +263,16 @@ extern "C" {
     void FUN_0046fe00(void);
     bool CalcScreenCoors(const CVectorPad* in, CVectorPad* out, f32* outWidth, f32* outHeight) __asm__("FUN_003fb610");
     bool CalcScreenCoorsNoSize(const CVectorPad* in, CVectorPad* out) __asm__("FUN_003fb778");
+    s32 DoesInfiniteLineCrossFiniteLine(f32 p1X, f32 p1Y, f32 p2X, f32 p2Y,
+                                         f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) __asm__("FUN_003fb898");
+    bool DoesInfiniteLineTouchScreen(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) __asm__("FUN_003fb8e8");
+    bool IsPointInsideLine(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY,
+                           f32 pX, f32 pY, f32 area) __asm__("FUN_003fba90");
+    void COcclusion_ProcessBeforeRendering(void) __asm__("FUN_003fbac0");
+    bool COcclusion_OccluderHidesBehind(CLineList* occ1, CLineList* occ2) __asm__("FUN_003fbec0");
+    s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) __asm__("FUN_003fbfc8");
+    bool COccluder_ProcessLineSegment(CRadarNode* node, s32 corner1, s32 corner2, CLineListEntry* entry) __asm__("FUN_003fc978");
+    bool COccluder_NearCamera(CRadarNode* node) __asm__("FUN_003fce88");
     s32 FUN_00400498(CPedAttractorManager* self, CPed* pPed);
     CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matrix, CPedAttractorVector* vec);
     s32 FUN_00400f38(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec, s32 flag);
@@ -920,20 +930,27 @@ s32 FUN_003fb898(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 dx, f32 dy)
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-bool FUN_003fb8e8(f32 x, f32 y, f32 dx, f32 dy) {
-    if (x > 0.0f && y > 0.0f && x < 640.0f && y < 448.0f) {
+bool DoesInfiniteLineTouchScreen(f32 lineX, f32 lineY, f32 lineDX, f32 lineDY) {
+    const f32 screenWidth = 640.0f;
+    const f32 screenHeight = 448.0f;
+
+    if (lineX > 0.0f && lineY > 0.0f && lineX < screenWidth && lineY < screenHeight) {
         return true;
     }
-    if (FUN_003fb898(0.0f, 0.0f, 640.0f, 0.0f, x, y, dx, dy) != 0) {
+    if (DoesInfiniteLineCrossFiniteLine(0.0f, 0.0f, screenWidth, 0.0f,
+                                        lineX, lineY, lineDX, lineDY) != 0) {
         return true;
     }
-    if (FUN_003fb898(0.0f, 0.0f, 0.0f, 448.0f, x, y, dx, dy) != 0) {
+    if (DoesInfiniteLineCrossFiniteLine(0.0f, 0.0f, 0.0f, screenHeight,
+                                        lineX, lineY, lineDX, lineDY) != 0) {
         return true;
     }
-    if (FUN_003fb898(640.0f, 0.0f, 640.0f, 448.0f, x, y, dx, dy) != 0) {
+    if (DoesInfiniteLineCrossFiniteLine(screenWidth, 0.0f, screenWidth, screenHeight,
+                                        lineX, lineY, lineDX, lineDY) != 0) {
         return true;
     }
-    if (FUN_003fb898(0.0f, 448.0f, 640.0f, 448.0f, x, y, dx, dy) != 0) {
+    if (DoesInfiniteLineCrossFiniteLine(0.0f, screenHeight, screenWidth, screenHeight,
+                                        lineX, lineY, lineDX, lineDY) != 0) {
         return true;
     }
     return false;
@@ -959,15 +976,11 @@ s32 FUN_003fba90(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6, f32 p7) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_003fbec0(CLineList* a, CLineList* b);
-s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry);
-s32 FUN_003fce88(CRadarNode* node);
-
-static inline CRadarNode* GetRadarNode(s16 index) {
-    return &reinterpret_cast<CRadarNode*>(D_004CD66C)[index];
+static inline CRadarNode* GetOccluder(s16 index) {
+    return reinterpret_cast<CRadarNode*>(D_004CD66C) + index;
 }
 
-void FUN_003fbac0(void) {
+void COcclusion_ProcessBeforeRendering(void) {
     extern u32 D_00489F7C;
     extern f32 D_0074B964[];
     enum { kEntryFloatStride = sizeof(CLineListEntry) / sizeof(f32) };
@@ -984,48 +997,48 @@ void FUN_003fbac0(void) {
 
     if (D_0048A4AC != -1) {
         for (s32 i = 0; i < 16 && D_0048A4AC != -1; i++) {
-            if (FUN_003fce88(GetRadarNode(D_0048A4AC)) == 0) {
-                D_0048A4AE = D_0048A4AC;
-                D_0048A4AC = GetRadarNode(D_0048A4AC)->next;
+            s16 currentIndex = D_0048A4AC;
+            if (COccluder_NearCamera(GetOccluder(currentIndex)) == 0) {
+                D_0048A4AE = currentIndex;
+                D_0048A4AC = GetOccluder(currentIndex)->listIndex;
             } else {
-                s16 cur = D_0048A4AC;
-                s16 next = GetRadarNode(cur)->next;
+                s16 nextIndex = GetOccluder(currentIndex)->listIndex;
                 if (D_0048A4AE == -1) {
-                    D_0048A4A8 = next;
+                    D_0048A4A8 = nextIndex;
                 } else {
-                    GetRadarNode(D_0048A4AE)->next = next;
+                    GetOccluder(D_0048A4AE)->listIndex = nextIndex;
                 }
-                D_0048A4AC = next;
-                GetRadarNode(cur)->next = D_0048A4AA;
-                D_0048A4AA = cur;
+                D_0048A4AC = nextIndex;
+                GetOccluder(currentIndex)->listIndex = D_0048A4AA;
+                D_0048A4AA = currentIndex;
             }
         }
     }
 
-    s16 prev = -1;
-    s16 cur = D_0048A4AA;
-    while (cur != -1) {
-        s16 nodeIndex = cur;
+    s16 prevIndex = -1;
+    s16 currentIndex = D_0048A4AA;
+    while (currentIndex != -1) {
+        s16 nodeIndex = currentIndex;
 
         if (D_004CD670 < 0x30) {
-            if (FUN_003fbfc8(GetRadarNode(nodeIndex), &D_0074B8E8[D_004CD670]) != 0) {
+            if (COccluder_ProcessOneOccluder(GetOccluder(nodeIndex), &D_0074B8E8[D_004CD670]) != 0) {
                 D_004CD670++;
             }
         }
 
-        if (FUN_003fce88(GetRadarNode(nodeIndex)) == 0) {
-            s16 next = GetRadarNode(nodeIndex)->next;
-            if (prev == -1) {
-                D_0048A4AA = next;
+        if (COccluder_NearCamera(GetOccluder(nodeIndex)) == 0) {
+            s16 nextIndex = GetOccluder(nodeIndex)->listIndex;
+            if (prevIndex == -1) {
+                D_0048A4AA = nextIndex;
             } else {
-                GetRadarNode(prev)->next = next;
+                GetOccluder(prevIndex)->listIndex = nextIndex;
             }
-            GetRadarNode(nodeIndex)->next = D_0048A4A8;
+            GetOccluder(nodeIndex)->listIndex = D_0048A4A8;
             D_0048A4A8 = nodeIndex;
-            cur = next;
+            currentIndex = nextIndex;
         } else {
-            prev = nodeIndex;
-            cur = GetRadarNode(nodeIndex)->next;
+            prevIndex = nodeIndex;
+            currentIndex = GetOccluder(nodeIndex)->listIndex;
         }
     }
 
@@ -1033,7 +1046,7 @@ void FUN_003fbac0(void) {
         for (s32 j = 0; j < D_004CD670; j++) {
             if (i != j) {
                 if (D_0074B964[j * kEntryFloatStride] < D_0074B964[i * kEntryFloatStride]) {
-                    if (FUN_003fbec0(&D_0074B8E8[i].lines, &D_0074B8E8[j].lines) != 0) {
+                    if (COcclusion_OccluderHidesBehind(&D_0074B8E8[i].lines, &D_0074B8E8[j].lines) != 0) {
                         for (s32 k = i; k < D_004CD670 - 1; k++) {
                             D_0074B8E8[k] = D_0074B8E8[k + 1];
                         }
@@ -1050,41 +1063,39 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbac0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003fbec0(CLineList* a, CLineList* b) {
-    for (s32 i = 0; i < a->count; i++) {
-        CLine* lineA = &a->lines[i];
-        for (s32 j = 0; j < b->count; j++) {
-            CLine* lineB = &b->lines[j];
-            if (FUN_003fba90(lineB->x1, lineB->y1, lineB->x2, lineB->y2,
-                             lineA->x1, lineA->y1, 0.0f) == 0) {
-                return 0;
+bool COcclusion_OccluderHidesBehind(CLineList* occ1, CLineList* occ2) {
+    for (s32 i = 0; i < occ1->count; i++) {
+        CLine* line1 = &occ1->lines[i];
+        for (s32 j = 0; j < occ2->count; j++) {
+            CLine* line2 = &occ2->lines[j];
+            if (!IsPointInsideLine(line2->x1, line2->y1, line2->x2, line2->y2,
+                                   line1->x1, line1->y1, 0.0f)) {
+                return false;
             }
-            f32 t = lineA->pad10;
-            f32 px = lineA->x1 + lineA->x2 * t;
-            f32 py = lineA->y1 + lineA->y2 * t;
-            if (FUN_003fba90(lineB->x1, lineB->y1, lineB->x2, lineB->y2,
-                             px, py, 0.0f) == 0) {
-                return 0;
+            f32 length = line1->pad10;
+            f32 endX = line1->x1 + line1->x2 * length;
+            f32 endY = line1->y1 + line1->y2 * length;
+            if (!IsPointInsideLine(line2->x1, line2->y1, line2->x2, line2->y2,
+                                   endX, endY, 0.0f)) {
+                return false;
             }
         }
     }
-    return 1;
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fbec0);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_003fc978(CRadarNode* node, s32 indexA, s32 indexB, CLineListEntry* entry);
-
-s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry) {
+s32 COccluder_ProcessOneOccluder(CRadarNode* node, CLineListEntry* entry) {
     const f32 kRadarAngleScale = 9.58738e-5f;
     f32 scaleX;
     f32 scaleY;
 
     entry->lines.count = 0;
 
-    CVectorPad center((f32)node->unk06, (f32)node->unk08, (f32)node->unk0A);
+    CVectorPad center((f32)node->x, (f32)node->y, (f32)node->z);
     if (CalcScreenCoors(&center, &D_00712390, &scaleX, &scaleY) == 0) {
         return 0;
     }
@@ -1092,18 +1103,18 @@ s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry) {
         return 0;
     }
 
-    s16 extent = node->unk02 < node->unk00 ? node->unk00 : node->unk02;
+    s16 extent = node->width < node->length ? node->length : node->width;
     entry->distance = D_00712390.z + (f32)extent * 0.35f;
 
-    f32 angle = (f32)(u16)node->unk0C * kRadarAngleScale;
+    f32 angle = (f32)(u16)node->angle * kRadarAngleScale;
     f32 sinHalf = FUN_0044a2d0(angle) * 0.5f;
     f32 cosHalf = FUN_0044a0e0(angle) * 0.5f;
 
-    CVectorPad axis0((f32)node->unk00 * sinHalf,
-                     -(f32)node->unk00 * cosHalf, 0.0f);
-    CVectorPad axis1((f32)node->unk02 * cosHalf,
-                     (f32)node->unk02 * sinHalf, 0.0f);
-    CVectorPad axis2(0.0f, 0.0f, (f32)node->unk04 * 0.5f);
+    CVectorPad axis0((f32)node->length * sinHalf,
+                     -(f32)node->length * cosHalf, 0.0f);
+    CVectorPad axis1((f32)node->width * cosHalf,
+                     (f32)node->width * sinHalf, 0.0f);
+    CVectorPad axis2(0.0f, 0.0f, (f32)node->height * 0.5f);
 
     const CVectorPad& camPos = D_006F44D0.m_matrix.pos;
     CVectorPad rel = center - camPos;
@@ -1137,18 +1148,18 @@ s32 FUN_003fbfc8(CRadarNode* node, CLineListEntry* entry) {
     D_00712448 = 999999.875f;
     D_0071244C = -999999.875f;
 
-    if (facePos0 != facePos1 && FUN_003fc978(node, 0, 4, entry) != 0) return 0;
-    if (facePos0 != faceNeg1 && FUN_003fc978(node, 2, 6, entry) != 0) return 0;
-    if (facePos0 != facePos2 && FUN_003fc978(node, 0, 2, entry) != 0) return 0;
-    if (facePos0 != faceNeg2 && FUN_003fc978(node, 4, 6, entry) != 0) return 0;
-    if (faceNeg0 != facePos1 && FUN_003fc978(node, 1, 5, entry) != 0) return 0;
-    if (faceNeg0 != faceNeg1 && FUN_003fc978(node, 3, 7, entry) != 0) return 0;
-    if (faceNeg0 != facePos2 && FUN_003fc978(node, 1, 3, entry) != 0) return 0;
-    if (faceNeg0 != faceNeg2 && FUN_003fc978(node, 5, 7, entry) != 0) return 0;
-    if (facePos1 != facePos2 && FUN_003fc978(node, 0, 1, entry) != 0) return 0;
-    if (faceNeg1 != facePos2 && FUN_003fc978(node, 2, 3, entry) != 0) return 0;
-    if (faceNeg1 != faceNeg2 && FUN_003fc978(node, 6, 7, entry) != 0) return 0;
-    if (facePos1 != faceNeg2 && FUN_003fc978(node, 4, 5, entry) != 0) return 0;
+    if (facePos0 != facePos1 && COccluder_ProcessLineSegment(node, 0, 4, entry) != 0) return 0;
+    if (facePos0 != faceNeg1 && COccluder_ProcessLineSegment(node, 2, 6, entry) != 0) return 0;
+    if (facePos0 != facePos2 && COccluder_ProcessLineSegment(node, 0, 2, entry) != 0) return 0;
+    if (facePos0 != faceNeg2 && COccluder_ProcessLineSegment(node, 4, 6, entry) != 0) return 0;
+    if (faceNeg0 != facePos1 && COccluder_ProcessLineSegment(node, 1, 5, entry) != 0) return 0;
+    if (faceNeg0 != faceNeg1 && COccluder_ProcessLineSegment(node, 3, 7, entry) != 0) return 0;
+    if (faceNeg0 != facePos2 && COccluder_ProcessLineSegment(node, 1, 3, entry) != 0) return 0;
+    if (faceNeg0 != faceNeg2 && COccluder_ProcessLineSegment(node, 5, 7, entry) != 0) return 0;
+    if (facePos1 != facePos2 && COccluder_ProcessLineSegment(node, 0, 1, entry) != 0) return 0;
+    if (faceNeg1 != facePos2 && COccluder_ProcessLineSegment(node, 2, 3, entry) != 0) return 0;
+    if (faceNeg1 != faceNeg2 && COccluder_ProcessLineSegment(node, 6, 7, entry) != 0) return 0;
+    if (facePos1 != faceNeg2 && COccluder_ProcessLineSegment(node, 4, 5, entry) != 0) return 0;
 
     if (D_00712444 - D_00712440 < 64.0f) {
         return 0;
@@ -1167,119 +1178,115 @@ static inline f32 AbsF32(f32 value) {
     return value < 0.0f ? -value : value;
 }
 
-bool FUN_003fc978(CRadarNode* node, s32 indexA, s32 indexB, CLineListEntry* entry) {
+static inline f32 GetCameraSpaceZ(const CMatrix& mat, const CVectorPad& pos) {
+    return mat.right.z * pos.x + mat.up.z * pos.y + mat.at.z * pos.z + mat.pos.z;
+}
+
+bool COccluder_ProcessLineSegment(CRadarNode* node, s32 corner1, s32 corner2, CLineListEntry* entry) {
     (void)node;
-    CVectorPad screenA;
-    CVectorPad screenB;
+    CVectorPad screen1;
+    CVectorPad screen2;
     f32 minX = D_00712440;
     f32 maxX = D_00712444;
     f32 minY = D_00712448;
     f32 maxY = D_0071244C;
 
-    if (D_00712420[indexA] == 0) {
-        if (D_00712420[indexB] == 0) {
+    if (D_00712420[corner1] == 0) {
+        if (D_00712420[corner2] == 0) {
             return false;
         }
         const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
-        f32 distB = AbsF32(mat.right.z * D_00712310[indexB].x +
-                           mat.up.z * D_00712310[indexB].y +
-                           mat.at.z * D_00712310[indexB].z + mat.pos.z - 1.1f);
-        f32 distA = AbsF32(mat.right.z * D_00712310[indexA].x +
-                           mat.up.z * D_00712310[indexA].y +
-                           mat.at.z * D_00712310[indexA].z + mat.pos.z - 1.1f);
-        f32 weightA = distB / (distA + distB);
-        f32 weightB = 1.0f - weightA;
-        CVectorPad world;
-        world.x = weightA * D_00712310[indexA].x + weightB * D_00712310[indexB].x;
-        world.y = weightA * D_00712310[indexA].y + weightB * D_00712310[indexB].y;
-        world.z = weightA * D_00712310[indexA].z + weightB * D_00712310[indexB].z;
+        f32 clipDist2 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner2]) - 1.1f);
+        f32 clipDist1 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner1]) - 1.1f);
+        f32 ratio = clipDist2 / (clipDist1 + clipDist2);
+        f32 invRatio = 1.0f - ratio;
+        CVectorPad clipped;
+        clipped.x = ratio * D_00712310[corner1].x + invRatio * D_00712310[corner2].x;
+        clipped.y = ratio * D_00712310[corner1].y + invRatio * D_00712310[corner2].y;
+        clipped.z = ratio * D_00712310[corner1].z + invRatio * D_00712310[corner2].z;
         f32 scaleX;
         f32 scaleY;
-        if (CalcScreenCoors(&world, &screenA, &scaleX, &scaleY) == 0) {
+        if (CalcScreenCoors(&clipped, &screen1, &scaleX, &scaleY) == 0) {
             return true;
         }
     } else {
-        screenA = D_007123A0[indexA];
+        screen1 = D_007123A0[corner1];
     }
 
-    if (D_00712420[indexB] == 0) {
+    if (D_00712420[corner2] == 0) {
         const CMatrix& mat = D_006F44D0.m_placeable.m_matrix;
-        f32 distA = AbsF32(mat.right.z * D_00712310[indexA].x +
-                           mat.up.z * D_00712310[indexA].y +
-                           mat.at.z * D_00712310[indexA].z + mat.pos.z - 1.1f);
-        f32 distB = AbsF32(mat.right.z * D_00712310[indexB].x +
-                           mat.up.z * D_00712310[indexB].y +
-                           mat.at.z * D_00712310[indexB].z + mat.pos.z - 1.1f);
-        f32 weightA = distA / (distA + distB);
-        f32 weightB = 1.0f - weightA;
-        CVectorPad world;
-        world.x = weightA * D_00712310[indexA].x + weightB * D_00712310[indexB].x;
-        world.y = weightA * D_00712310[indexA].y + weightB * D_00712310[indexB].y;
-        world.z = weightA * D_00712310[indexA].z + weightB * D_00712310[indexB].z;
+        f32 clipDist1 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner1]) - 1.1f);
+        f32 clipDist2 = AbsF32(GetCameraSpaceZ(mat, D_00712310[corner2]) - 1.1f);
+        f32 ratio = clipDist1 / (clipDist1 + clipDist2);
+        f32 invRatio = 1.0f - ratio;
+        CVectorPad clipped;
+        clipped.x = ratio * D_00712310[corner1].x + invRatio * D_00712310[corner2].x;
+        clipped.y = ratio * D_00712310[corner1].y + invRatio * D_00712310[corner2].y;
+        clipped.z = ratio * D_00712310[corner1].z + invRatio * D_00712310[corner2].z;
         f32 scaleX;
         f32 scaleY;
-        if (CalcScreenCoors(&world, &screenB, &scaleX, &scaleY) == 0) {
+        if (CalcScreenCoors(&clipped, &screen2, &scaleX, &scaleY) == 0) {
             return true;
         }
     } else {
-        screenB = D_007123A0[indexB];
+        screen2 = D_007123A0[corner2];
     }
 
-    if (screenA.x < minX) minX = screenA.x;
-    if (screenB.x < minX) minX = screenB.x;
-    if (screenA.x > maxX) maxX = screenA.x;
-    if (screenB.x > maxX) maxX = screenB.x;
-    if (screenA.y < minY) minY = screenA.y;
-    if (screenB.y < minY) minY = screenB.y;
-    if (screenA.y > maxY) maxY = screenA.y;
-    if (screenB.y > maxY) maxY = screenB.y;
+    if (screen1.x < minX) minX = screen1.x;
+    if (screen2.x < minX) minX = screen2.x;
+    if (screen1.x > maxX) maxX = screen1.x;
+    if (screen2.x > maxX) maxX = screen2.x;
+    if (screen1.y < minY) minY = screen1.y;
+    if (screen2.y < minY) minY = screen2.y;
+    if (screen1.y > maxY) maxY = screen1.y;
+    if (screen2.y > maxY) maxY = screen2.y;
     D_00712440 = minX;
     D_00712444 = maxX;
     D_00712448 = minY;
     D_0071244C = maxY;
 
-    f32 startX = screenA.x;
-    f32 startY = screenA.y;
-    f32 dx = screenB.x - screenA.x;
-    f32 dy = screenB.y - screenA.y;
+    f32 originX = screen1.x;
+    f32 originY = screen1.y;
+    f32 dx = screen2.x - screen1.x;
+    f32 dy = screen2.y - screen1.y;
 
-    if (FUN_003fba90(startX, startY, dx, dy, D_00712390.x, D_00712390.y, 0.0f) == 0) {
-        startX += dx;
-        startY += dy;
+    if (!IsPointInsideLine(originX, originY, dx, dy, D_00712390.x, D_00712390.y, 0.0f)) {
+        originX += dx;
+        originY += dy;
         dx = -dx;
         dy = -dy;
     }
 
-    f32 length = CVectorSqrt(dx * dx + dy * dy);
-    f32 dirX = dx / length;
-    f32 dirY = dy / length;
+    f32 magnitude = CVectorSqrt(dx * dx + dy * dy);
+    f32 directionX = dx / magnitude;
+    f32 directionY = dy / magnitude;
     CLine* line = &entry->lines.lines[entry->lines.count];
-    line->x1 = startX;
-    line->y1 = startY;
-    line->x2 = dirX;
-    line->y2 = dirY;
-    line->pad10 = length;
+    line->x1 = originX;
+    line->y1 = originY;
+    line->x2 = directionX;
+    line->y2 = directionY;
+    line->pad10 = magnitude;
 
-    if (FUN_003fb8e8(startX, startY, dirX, dirY) != 0) {
-        entry->lines.count++;
-        return false;
+    if (!DoesInfiniteLineTouchScreen(originX, originY, directionX, directionY)) {
+        return !IsPointInsideLine(originX, originY, directionX, directionY, 320.0f, 224.0f, 0.0f);
     }
-    return FUN_003fba90(startX, startY, dirX, dirY, 320.0f, 224.0f, 0.0f) == 0;
+    entry->lines.count++;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fc978);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003fce88(CRadarNode* node) {
-    f32 x = (f32)node->unk06;
-    f32 y = (f32)node->unk08;
-    f32 z = (f32)node->unk0A;
+bool COccluder_NearCamera(CRadarNode* node) {
+    f32 x = (f32)node->x;
+    f32 y = (f32)node->y;
+    f32 z = (f32)node->z;
     f32 dx = D_006F44D0.m_matrix.pos.x - x;
     f32 dy = D_006F44D0.m_matrix.pos.y - y;
     f32 dz = D_006F44D0.m_matrix.pos.z - z;
     f32 dist = CVectorSqrt(dx * dx + dy * dy + dz * dz);
-    s16 extent = node->unk02 < node->unk00 ? node->unk00 : node->unk02;
+    s16 extent = node->width < node->length ? node->length : node->width;
     return dist - (f32)extent * 0.5f < 250.0f;
 }
 #else
