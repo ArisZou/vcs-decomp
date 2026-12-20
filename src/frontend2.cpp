@@ -348,7 +348,7 @@ void FUN_003d9418(CCarGenerator* gen);
 void FUN_003d9430(CCarGenerator* gen);
 void FUN_00121fa0(void* a, void* b, u8 c, u8 d, s32 e);
 void* FUN_003ce150(void* self, void* arg);
-s32 FUN_003ce550(void* self, const char* path);
+s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) __asm__("FUN_003ce550");
 void FUN_0036d480(void* ent, void** refPtr);
 s32 FUN_0045f378(char* buf, const char* fmt, ...);
 void* FUN_004769a0();
@@ -1190,7 +1190,7 @@ FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
     } else {
         FUN_00220710(fp);
     }
-    FUN_003ce550(self, path);
+    FrontendPage_LoadFromXml(self, path);
     return self;
 }
 #else
@@ -1246,7 +1246,7 @@ FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
     } else {
         FUN_00220710(fp);
     }
-    FUN_003ce550(self, path);
+    FrontendPage_LoadFromXml(self, path);
     return self;
 }
 #else
@@ -1490,16 +1490,20 @@ void FUN_003ce330(u8* self) {
     ((void (*)(void*, s32))(*(void***)(obj + 0x28))[0x3C / 4])(obj, 6);
 }
 
+void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name)
+    __asm__("FUN_003ce370");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ce370(u8* self, u32* param_2) {
-    *(void**)(self + 0x3C) = FUN_003ce150(self, param_2);
-    void* ptr = (void*)param_2[0];
+void FrontendPage_FocusWidgetByName(FrontendPage* page, FXString* name) {
+    page->m_pFocusedItem = static_cast<CFrontendWidget*>(
+        FUN_003ce150(page, name));
+    char* ptr = name->m_pBegin;
     if (ptr != NULL) {
-        if (param_2[3] - (u32)ptr >= 0x101) {
+        u32 size = static_cast<u32>(name->m_pCap - ptr);
+        if (size >= 0x101) {
             FUN_002bd1a8(ptr);
         } else {
-            FUN_0046fcf0(ptr, param_2[3] - (u32)ptr);
+            FUN_0046fcf0(ptr, size);
         }
     }
 }
@@ -1507,54 +1511,57 @@ void FUN_003ce370(u8* self, u32* param_2) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce370);
 #endif
 
+void FrontendPage_AddWidget(FrontendPage* page, CFrontendWidget* widget)
+    __asm__("FUN_003ce3d8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003ce3d8(FrontendPage* self, u32 value) {
-    u32* vec = (u32*)((u8*)self + 0x2C);
-    u32* finish = (u32*)vec[1];
-    if (finish != (u32*)vec[3]) {
-        if (finish != NULL) {
-            *finish = value;
+void FrontendPage_AddWidget(FrontendPage* page, CFrontendWidget* widget) {
+    if (page->m_ppChildrenEnd != page->m_ppChildrenCap) {
+        if (page->m_ppChildrenEnd != NULL) {
+            *page->m_ppChildrenEnd = widget;
         }
-        vec[1] = (u32)(finish + 1);
+        page->m_ppChildrenEnd++;
         return;
     }
 
-    u32 count = ((u32)finish - vec[0]) >> 2;
+    u32 count = static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
     u32 newCount = count + (count != 0 ? count : 1);
-    u32 bytes = newCount * 4;
-    u32* newBuf;
+    u32 bytes = newCount * sizeof(CFrontendWidget*);
+    CFrontendWidget** newBuf;
     if (bytes == 0) {
         newBuf = NULL;
     } else if (bytes < 0x101) {
-        newBuf = (u32*)FUN_0046fc98(bytes);
+        newBuf = static_cast<CFrontendWidget**>(FUN_0046fc98(bytes));
     } else {
-        newBuf = (u32*)FUN_002bd148(bytes);
+        newBuf = static_cast<CFrontendWidget**>(FUN_002bd148(bytes));
     }
-    u32* oldBegin = (u32*)vec[0];
-    u32* newFinish;
-    if (finish == oldBegin) {
+
+    CFrontendWidget** oldBegin = page->m_ppChildrenBegin;
+    CFrontendWidget** newFinish;
+    if (page->m_ppChildrenEnd == oldBegin) {
         newFinish = newBuf;
     } else {
-        u32 oldBytes = (u32)finish - (u32)oldBegin;
-        u32* res = (u32*)FUN_0045cebc(newBuf, oldBegin, oldBytes);
-        newFinish = (u32*)((u8*)res + oldBytes);
+        u32 oldBytes = static_cast<u32>(page->m_ppChildrenEnd - oldBegin) *
+                       sizeof(CFrontendWidget*);
+        newFinish = static_cast<CFrontendWidget**>(
+            FUN_0045cebc(newBuf, oldBegin, oldBytes)) +
+            (oldBytes / sizeof(CFrontendWidget*));
     }
-    *newFinish = value;
+    *newFinish = widget;
     newFinish++;
 
     if (oldBegin != NULL) {
-        u32 oldCap = vec[3];
-        u32 oldSize = ((u32)((u8*)oldCap - (u8*)oldBegin) >> 2) << 2;
+        u32 oldSize = static_cast<u32>(page->m_ppChildrenCap - oldBegin) *
+                      sizeof(CFrontendWidget*);
         if (oldSize < 0x101) {
             FUN_0046fcf0(oldBegin, oldSize);
         } else {
             FUN_002bd1a8(oldBegin);
         }
     }
-    vec[0] = (u32)newBuf;
-    vec[3] = (u32)newBuf + bytes;
-    vec[1] = (u32)newFinish;
+    page->m_ppChildrenBegin = newBuf;
+    page->m_ppChildrenCap = newBuf + newCount;
+    page->m_ppChildrenEnd = newFinish;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce3d8);
@@ -1577,20 +1584,20 @@ void* FUN_0045ce10(void* dst, const void* src, u32 size);
 void FUN_00470f88(void* str);
 void FUN_00476180(TiXmlString* str);
 void FUN_00387930(TiXmlNode* self, u32 flags);
-void* FUN_002f0768(void* mem);
-void* FUN_002ab508(void* mem);
-void* FUN_001aad80(void* mem);
-void* FUN_001568f8(void* mem);
-void* FUN_0042db68(void* mem);
-void* FUN_0026b678(void* mem);
-void* FUN_0043f988(void* mem);
-void* FUN_0042d508(void* mem);
-void* FUN_00262f78(void* mem);
-void* FUN_00107438(void* mem, u32 slot);
-void* FUN_00107a00(void* mem);
-void* FUN_00107a60(void* mem);
-void* FUN_00107ac0(void* mem);
-void* FUN_001a8268(void* mem);
+CFrontendWidget* FUN_002f0768(void* mem);
+CFrontendWidget* FUN_002ab508(void* mem);
+CFrontendWidget* FUN_001aad80(void* mem);
+CFrontendWidget* FUN_001568f8(void* mem);
+CFrontendWidget* FUN_0042db68(void* mem);
+CFrontendWidget* FUN_0026b678(void* mem);
+CFrontendWidget* FUN_0043f988(void* mem);
+CFrontendWidget* FUN_0042d508(void* mem);
+CFrontendWidget* FUN_00262f78(void* mem);
+CFrontendWidget* FUN_00107438(void* mem, u32 slot);
+CFrontendWidget* FUN_00107a00(void* mem);
+CFrontendWidget* FUN_00107a60(void* mem);
+CFrontendWidget* FUN_00107ac0(void* mem);
+CFrontendWidget* FUN_001a8268(void* mem);
 
 static inline void FXString_Free(FXString* str) {
     if (str->m_pBegin != NULL) {
@@ -1688,11 +1695,12 @@ static inline void DestroyFrontendXmlDocument(TiXmlDocument* doc) {
 }
 
 // Logic-verified against SLUS_215.90
-s32 FUN_003ce550(void* self, const char* path) {
-    FrontendPage* page = (FrontendPage*)self;
+s32 FrontendPage_LoadFromXml(FrontendPage* page, const char* path) {
+    typedef void (*WidgetLoadXmlFn)(CFrontendWidget*, TiXmlNode*);
+
     TiXmlDocument doc;
     FXString key;
-    TiXmlElement* root;
+    TiXmlNode* root;
     TiXmlNode* node;
     TiXmlNode* container;
     TiXmlNode* customNode;
@@ -1701,66 +1709,66 @@ s32 FUN_003ce550(void* self, const char* path) {
     const char* attr2;
     const char* typeName;
     const char* customType;
-    void* widget;
+    CFrontendWidget* widget;
     s32 value;
 
     FUN_00388308(&doc, path);
     while (FUN_003883a8(&doc, NULL) == 0) {
     }
-    root = FUN_00387bc8(&doc.node);
+    root = reinterpret_cast<TiXmlNode*>(FUN_00387bc8(&doc.node));
 
     FUN_003e29f8(&key, 0x83, 0);
-    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    node = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
     FUN_003e29f8(&key, 0xAD, 0);
-    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     FXString_Assign(&page->m_sName, attr, FUN_0045d680(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0x82, 0);
-    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    node = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
     FUN_003e29f8(&key, 0xB1, 0);
-    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
-    page->m_nWidth = (u32)FUN_004605f0(attr);
+    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    page->m_nWidth = static_cast<u32>(FUN_004605f0(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0xB2, 0);
-    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
-    page->m_nHeight = (u32)FUN_004605f0(attr);
+    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
+    page->m_nHeight = static_cast<u32>(FUN_004605f0(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0x84, 0);
-    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    node = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (node == NULL) {
         goto fail;
     }
 
     FUN_003e29f8(&key, 0xAD, 0);
-    attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+    attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
     FXString_Assign(&page->m_sSubName, attr, FUN_0045d680(attr));
     FXString_Free(&key);
 
     FUN_003e29f8(&key, 0xAB, 0);
-    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    node = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (node != NULL) {
         value = 0;
         FUN_003e29f8(&key, 0xAD, 0);
-        attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+        attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
         FXString_Free(&key);
         if (attr != NULL) {
             FUN_003e29f8(&key, 0xAD, 0);
-            attr2 = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+            attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
             value = FUN_004605f0(attr2);
             FXString_Free(&key);
         }
@@ -1768,16 +1776,16 @@ s32 FUN_003ce550(void* self, const char* path) {
     }
 
     FUN_003e29f8(&key, 0xAC, 0);
-    node = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    node = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (node != NULL) {
         value = 0;
         FUN_003e29f8(&key, 0xAD, 0);
-        attr = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+        attr = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
         FXString_Free(&key);
         if (attr != NULL) {
             FUN_003e29f8(&key, 0xAD, 0);
-            attr2 = FUN_00387e40((TiXmlElement*)node, key.m_pBegin);
+            attr2 = FUN_00387e40(reinterpret_cast<TiXmlElement*>(node), key.m_pBegin);
             value = FUN_004605f0(attr2);
             FXString_Free(&key);
         }
@@ -1785,7 +1793,7 @@ s32 FUN_003ce550(void* self, const char* path) {
     }
 
     FUN_003e29f8(&key, 0x85, 0);
-    container = FUN_00387ad0((TiXmlNode*)root, key.m_pBegin);
+    container = FUN_00387ad0(root, key.m_pBegin);
     FXString_Free(&key);
     if (container == NULL) {
         goto success;
@@ -1795,65 +1803,67 @@ s32 FUN_003ce550(void* self, const char* path) {
         FUN_003e29f8(&key, 0x86, 0);
         typeNode = FUN_00387ad0(container, key.m_pBegin);
         FXString_Free(&key);
-        typeNode = ((TiXmlNode*)typeNode)->firstChild;
-        typeName = typeNode->value.m_cap ? typeNode->value.m_data : (const char*)D_004BDD10;
+        typeNode = typeNode->firstChild;
+        typeName = typeNode->value.m_cap
+                       ? typeNode->value.m_data
+                       : reinterpret_cast<const char*>(D_004BDD10);
 
         widget = NULL;
-        if (FUN_00461b00(typeName, (const char*)D_004BDEA8) == 0) {
-            widget = FUN_002f0768((void*)FUN_002bd148(0xF0));
-        } else if (FUN_00461b00(typeName, (const char*)D_004BDEC0) == 0) {
-            widget = FUN_002ab508((void*)FUN_002bd148(0xEC));
-        } else if (FUN_00461b00(typeName, (const char*)D_004BDED8) == 0) {
-            widget = FUN_001aad80((void*)FUN_002bd148(0x100));
-        } else if (FUN_00461b00(typeName, (const char*)D_004BDEE8) == 0) {
-            widget = FUN_001568f8((void*)FUN_002bd148(0x12C));
-        } else if (FUN_00461b00(typeName, (const char*)D_004BDEF8) == 0) {
-            widget = FUN_0042db68((void*)FUN_002bd148(0x14C));
-        } else if (FUN_00461b00(typeName, (const char*)D_004BDF10) == 0) {
+        if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEA8)) == 0) {
+            widget = FUN_002f0768(FUN_002bd148(0xF0));
+        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEC0)) == 0) {
+            widget = FUN_002ab508(FUN_002bd148(0xEC));
+        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDED8)) == 0) {
+            widget = FUN_001aad80(FUN_002bd148(0x100));
+        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEE8)) == 0) {
+            widget = FUN_001568f8(FUN_002bd148(0x12C));
+        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDEF8)) == 0) {
+            widget = FUN_0042db68(FUN_002bd148(0x14C));
+        } else if (FUN_00461b00(typeName, reinterpret_cast<const char*>(D_004BDF10)) == 0) {
             FUN_003e29f8(&key, 0xAA, 0);
             customNode = FUN_00387ad0(container, key.m_pBegin);
             FXString_Free(&key);
             FUN_003e29f8(&key, 0xAD, 0);
-            customType = FUN_00387e40((TiXmlElement*)customNode, key.m_pBegin);
+            customType = FUN_00387e40(reinterpret_cast<TiXmlElement*>(customNode), key.m_pBegin);
             FXString_Free(&key);
-            if (FUN_00461b00(customType, (const char*)D_004BDF20) == 0) {
-                widget = FUN_0026b678((void*)FUN_002bd148(0x114));
-            } else if (FUN_00461b00(customType, (const char*)D_004BDF30) == 0) {
-                widget = FUN_0043f988((void*)FUN_002bd148(0x134));
-            } else if (FUN_00461b00(customType, (const char*)D_004BDF48) == 0) {
-                widget = FUN_0042d508((void*)FUN_002bd148(0xDC));
-            } else if (FUN_00461b00(customType, (const char*)D_004BDF60) == 0) {
-                widget = FUN_00262f78((void*)FUN_002bd148(0xFC));
-            } else if (FUN_00461b00(customType, (const char*)D_004BDF78) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 1);
-            } else if (FUN_00461b00(customType, (const char*)D_004BDF90) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 2);
-            } else if (FUN_00461b00(customType, (const char*)D_004BDFA8) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 3);
-            } else if (FUN_00461b00(customType, (const char*)D_004BDFC0) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 4);
-            } else if (FUN_00461b00(customType, (const char*)D_004BDFD8) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 5);
-            } else if (FUN_00461b00(customType, (const char*)D_004BDFF0) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 6);
-            } else if (FUN_00461b00(customType, (const char*)D_004BE008) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 7);
-            } else if (FUN_00461b00(customType, (const char*)D_004BE020) == 0) {
-                widget = FUN_00107438((void*)FUN_002bd148(0xE0), 8);
-            } else if (FUN_00461b00(customType, (const char*)D_004BE038) == 0) {
-                widget = FUN_00107a00((void*)FUN_002bd148(0xE0));
-            } else if (FUN_00461b00(customType, (const char*)D_004BE050) == 0) {
-                widget = FUN_00107a60((void*)FUN_002bd148(0xE0));
-            } else if (FUN_00461b00(customType, (const char*)D_004BE068) == 0) {
-                widget = FUN_00107ac0((void*)FUN_002bd148(0xE0));
-            } else if (FUN_00461b00(customType, (const char*)D_004BE088) == 0) {
-                widget = FUN_001a8268((void*)FUN_002bd148(0x194));
+            if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF20)) == 0) {
+                widget = FUN_0026b678(FUN_002bd148(0x114));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF30)) == 0) {
+                widget = FUN_0043f988(FUN_002bd148(0x134));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF48)) == 0) {
+                widget = FUN_0042d508(FUN_002bd148(0xDC));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF60)) == 0) {
+                widget = FUN_00262f78(FUN_002bd148(0xFC));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF78)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 1);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDF90)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 2);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFA8)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 3);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFC0)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 4);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFD8)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 5);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BDFF0)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 6);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE008)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 7);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE020)) == 0) {
+                widget = FUN_00107438(FUN_002bd148(0xE0), 8);
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE038)) == 0) {
+                widget = FUN_00107a00(FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE050)) == 0) {
+                widget = FUN_00107a60(FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE068)) == 0) {
+                widget = FUN_00107ac0(FUN_002bd148(0xE0));
+            } else if (FUN_00461b00(customType, reinterpret_cast<const char*>(D_004BE088)) == 0) {
+                widget = FUN_001a8268(FUN_002bd148(0x194));
             }
         }
 
         if (widget != NULL) {
-            ((void (*)(void*, void*))(*(void***)((u8*)widget + 0x28))[0x24 / 4])(widget, container);
-            FUN_003ce3d8(page, (u32)widget);
+            ((WidgetLoadXmlFn)widget->m_vtable[0x24 / 4])(widget, container);
+            FrontendPage_AddWidget(page, widget);
         }
 
         FUN_003e29f8(&key, 0x85, 0);
@@ -1873,16 +1883,15 @@ fail:
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003ce550);
 #endif
 
+void FrontendPage_InitWidgets(FrontendPage* page) __asm__("FUN_003cf4e0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cf4e0(FrontendPage* page) {
-    u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
-        do {
-            CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-            ((void (*)(CFrontendWidget*))widget->m_vtable[0x28 / 4])(widget);
-            i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+void FrontendPage_InitWidgets(FrontendPage* page) {
+    typedef void (*InitWidgetFn)(CFrontendWidget*);
+    u32 count = static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
+    for (u32 i = 0; i < count; i++) {
+        CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+        ((InitWidgetFn)widget->m_vtable[0x28 / 4])(widget);
     }
 }
 #else
@@ -1894,34 +1903,34 @@ void FUN_003cf570(CMenuWidget* self, s32 value) {
         self->m_nState = value;
 }
 
+void FrontendPage_ShutdownWidgets(FrontendPage* page) __asm__("FUN_003cf588");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cf588(FrontendPage* page) {
-    u32 i = 0;
-    if ((u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin) != 0) {
-        do {
-            CFrontendWidget* widget = page->m_ppChildrenBegin[i];
-            ((void (*)(CFrontendWidget*))widget->m_vtable[0x20 / 4])(widget);
-            i++;
-        } while (i < (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin));
+void FrontendPage_ShutdownWidgets(FrontendPage* page) {
+    typedef void (*ShutdownWidgetFn)(CFrontendWidget*);
+    u32 count = static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
+    for (u32 i = 0; i < count; i++) {
+        CFrontendWidget* widget = page->m_ppChildrenBegin[i];
+        ((ShutdownWidgetFn)widget->m_vtable[0x20 / 4])(widget);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cf588);
 #endif
 
+FrontendEffect* FrontendEffect_Reset(FrontendEffect* self) __asm__("FUN_003cf618");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u8* FUN_003cf618(u8* self) {
-    *(u32*)(self + 0x04) = (*(u32*)(self + 0x04) & 0xFFFFFEC0U) | 0xC0U;
-    *(u16*)(self + 0x02) = 0xFFFF;
-    *(void**)(self + 0x08) = D_00491718;
-    *(u64*)(self + 0x50) = (*(u64*)(self + 0x50) & 0xFFFFFEE3FFFFFFFFULL) | 0x300000000ULL;
-    *(u16*)(self + 0x00) = 0xFFFF;
-    *(u32*)(self + 0x0C) = 0;
-    *(u32*)(self + 0x10) = 0;
-    *(u32*)(self + 0x14) = 0;
-    *(u32*)(self + 0x1C) = 0;
+FrontendEffect* FrontendEffect_Reset(FrontendEffect* self) {
+    self->m_nFlags04 = (self->m_nFlags04 & 0xFFFFFEC0U) | 0xC0U;
+    self->m_nUnk02 = 0xFFFF;
+    self->m_pVtable08 = reinterpret_cast<void**>(D_00491718);
+    self->m_nFlags50 = (self->m_nFlags50 & 0xFFFFFEE3FFFFFFFFULL) | 0x300000000ULL;
+    self->m_nUnk00 = 0xFFFF;
+    self->m_fUnk0C = 0.0f;
+    self->m_fUnk10 = 0.0f;
+    self->m_pEntity = NULL;
+    self->m_pField1C = NULL;
     return self;
 }
 #else
