@@ -9,6 +9,7 @@ class CVehicle;
 class CObject;
 class CFire;
 struct CPtrListDoubleLink;
+struct CPathNode;
 struct RwRGBA;
 
 enum eCarMission {
@@ -256,7 +257,14 @@ enum eCarTempAction {
     TEMPACT_NONE = 0,
     TEMPACT_WAIT = 1,
     TEMPACT_REVERSE = 2,
+    TEMPACT_HANDBRAKETURNLEFT = 3,
+    TEMPACT_HANDBRAKETURNRIGHT = 4,
+    TEMPACT_HANDBRAKESTRAIGHT = 5,
+    TEMPACT_TURNLEFT = 6,
+    TEMPACT_TURNRIGHT = 7,
     TEMPACT_GOFORWARD = 8,
+    TEMPACT_SWERVELEFT = 9,
+    TEMPACT_SWERVERIGHT = 10,
 };
 
 enum eCarDrivingStyle {
@@ -286,7 +294,10 @@ enum eCarLock {
 };
 
 struct CAutoPilot {
-    u8 m_pad00[0x20];               // 0x00..0x1F (0x180..0x19F)
+    union {
+        u8 m_pad00[0x20];           // 0x00..0x1F (0x180..0x19F)
+        CPathNode* m_aPathFindNodesInfo[8]; // 0x00..0x1F (path-find node pointers)
+    };
     CAutoPilotPathNode m_aPathNodeInfo[3]; // 0x20..0x31 (0x1A0..0x1B1)
     union {
         u8 m_pad32[0x06];           // 0x32..0x37 (0x1B2..0x1B7)
@@ -513,10 +524,18 @@ public:
     };
     u16* m_pUnk2CC;                 // 0x2CC
     u8 m_pad2D0[0x30];              // 0x2D0..0x2FF
-    f32 m_fUnk300;                  // 0x300..0x303
+    f32 m_fUnk300;                  // 0x300..0x303 (poly[0].valid)
     u8 m_pad304[0x3C];              // 0x304..0x33F
-    f32 m_fUnk340;                  // 0x340..0x343
+    f32 m_fUnk340;                  // 0x340..0x343 (poly[1].valid)
     u8 m_pad344[0x0C];              // 0x344..0x34F
+
+    inline CStoredCollPoly* GetStoredCollPolys() {
+        return reinterpret_cast<CStoredCollPoly*>(m_pad2D0);
+    }
+    inline CStoredCollPoly& GetStoredCollPoly(s32 index) {
+        return GetStoredCollPolys()[index];
+    }
+
     f32 m_fSteerInput;              // 0x350
     union {
         u32 m_nUnk354;              // 0x354

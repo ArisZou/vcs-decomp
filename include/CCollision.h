@@ -109,6 +109,7 @@ struct CColTrianglePlane {
 struct CStoredCollPoly {
     CVectorPad verts[3]; // 0x00..0x2F
     s32 valid;           // 0x30..0x33
+    u8 m_pad34[0x0C];    // 0x34..0x3F (VCS uses 0x40-byte stride)
 };
 
 struct CSphere {
