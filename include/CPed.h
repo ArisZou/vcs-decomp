@@ -363,7 +363,11 @@ public:
             u64 m_nPedFlags0Pad22_28 : 7; // 0x1C8 bits 22..28
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bUsePedNodeSeek : 1;    // 0x1C8 bit 30 (0x40000000)
-            u64 m_nPedFlags0Pad31_40 : 10;
+            u64 bAvoidanceUpdateEnabled : 1; // 0x1C8 bit 31 (0x80000000)
+            u64 bPathAvoidanceEnabled : 1;   // 0x1C8 bit 32 (0x100000000)
+            u64 bAvoidanceVisionEnabled : 1; // 0x1C8 bit 33 (0x200000000)
+            u64 m_nAvoidanceHeading : 3;     // 0x1C8 bits 34..36
+            u64 m_nPedFlags0Pad37_40 : 4;
             u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
@@ -945,6 +949,12 @@ public:
     bool IsSeekPositionClear(CEntity* target) __asm__("FUN_002041a0");
     void SetSeekEntityAndMove(CEntity* seeking, f32 distanceToCountDone) __asm__("FUN_002043b8");
     s32 ProcessSeekEntity() __asm__("FUN_002044e0");
+    void ClearSeek() __asm__("FUN_002045f0");
+    s32 GetNodeHeadingFromPositions(const CVectorPad* from, const CVectorPad* to) __asm__("FUN_002046d0");
+    void SetAvoidanceHeading(const CVectorPad* pos) __asm__("FUN_002047d0");
+    s32 IsPathAvoidanceEnabled() __asm__("FUN_00204830");
+    bool IsAvoidanceVisionEnabled() __asm__("FUN_002048f0");
+    s32 IsAvoidanceUpdateEnabled() __asm__("FUN_00204970");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");

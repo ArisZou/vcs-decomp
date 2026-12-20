@@ -40,7 +40,6 @@ extern "C" {
     void FUN_0014f420(void* ped);
     void FUN_001f0d68(void* ped, void* target, u64 run, s32 force, s32 forceDead);
     void FUN_00203a70(u8* ped, s32 time);
-    s32 FUN_00204830(u8* ped);
     void FUN_001ffc90(u8* ped, s32 modelIdx);
     s32 FUN_001ffe90(u8* ped, s32 weaponType, s32 ammo, s32 flag);
     s32 FUN_00200148(u8* ped, s32 weaponType);
@@ -305,12 +304,7 @@ extern "C" {
     void FUN_00202c68(u8* ped);
     bool FUN_00203e30(u8* ped);
     void FUN_002045b0(u8* ped);
-    void FUN_002045f0(u8* ped);
     void FUN_00204620(f32 dist, u8* ped, s32* moveState);
-    void FUN_002047d0(u8* ped, f32* pos);
-    s32 FUN_00204830(u8* ped);
-    bool FUN_002048f0(u8* ped);
-    s32 FUN_00204970(u8* ped);
     void FUN_00204a10(u8* ped);
     u32 FUN_001fbbf0(u8* ped, f32* dir);
     void FUN_001fbc10(u8* ped, void* ent);
@@ -2496,7 +2490,7 @@ u32 FUN_001fbbf0(u8* ped, f32* dir) {
 // 0x001fbc10
 void FUN_001fbc10(u8* ped, void* ent) {
     f32 pos[4];
-    if (FUN_00204830(ped) == 0) {
+    if (reinterpret_cast<CPed*>(ped)->IsPathAvoidanceEnabled() == 0) {
         s32 time = (*(s32*)(ped + 0x8D4) == 2 || *(s32*)(ped + 0x8D4) == 6) ? 2000 : 0xFA;
         FUN_00218990(ped);
         s32 obj = *(s32*)(ped + 0x8A0);
@@ -2510,7 +2504,7 @@ void FUN_001fbc10(u8* ped, void* ent) {
 // 0x001fbcb0
 #ifdef NON_MATCHING
 void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
-    if (FUN_00204830(reinterpret_cast<u8*>(this)) != 0 &&
+    if (IsPathAvoidanceEnabled() != 0 &&
         !obj->IsBuilding() && !obj->IsDummy()) {
         m_nPedStateTimer = FUN_0030c984((f32)CTimer::GetTimeInMilliseconds() + 200.0f);
         return;
@@ -5242,12 +5236,14 @@ void FUN_002045b0(u8* ped) {
 
 // 0x002045f0
 #ifdef NON_MATCHING
-void FUN_002045f0(u8* ped) {
-    FUN_00201ef0(reinterpret_cast<u8*>(ped));
-    *(u8*)(ped + 0x790) = 0;
-    *(u16*)(ped + 0x38A) = 0;
-    *(u16*)(ped + 0x388) = 0;
+} // extern "C"
+void CPed::ClearSeek() {
+    SetIdle();
+    m_nField790 = 0;
+    m_nCurPathNodeId = 0;
+    m_nNumPathNodes = 0;
 }
+extern "C" {
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002045f0);
@@ -5271,13 +5267,13 @@ void FUN_00204620(f32 dist, u8* ped, s32* moveState) {
 
 // 0x002046d0
 #ifdef NON_MATCHING
-s32 FUN_002046d0(u8* ped, f32* pos1, f32* pos2) {
-    f32 angle = 0.0f;
-    f32 dx = pos2[0] - pos1[0];
-    f32 dy = pos2[1] - pos1[1];
-    if (-dx != 0.0f || dy != 0.0f) {
-        angle = FUN_0044a648(-dx, dy);
-    }
+} // extern "C"
+s32 CPed::GetNodeHeadingFromPositions(const CVectorPad* from, const CVectorPad* to) {
+    CVector diff;
+    diff.x = to->x - from->x;
+    diff.y = to->y - from->y;
+    diff.z = to->z - from->z;
+    f32 angle = diff.Heading();
     f32 norm = ((angle - 0.3926991f) + 3.1415927f) * 0.15915494f;
     if (norm < 0.0f) {
         norm += 1.0f;
@@ -5285,6 +5281,7 @@ s32 FUN_002046d0(u8* ped, f32* pos1, f32* pos2) {
     s32 dir = (s32)(norm * 7.999999f) + 5;
     return dir % 8;
 }
+extern "C" {
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002046d0);
@@ -5292,10 +5289,12 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002046d0);
 
 // 0x002047d0
 #ifdef NON_MATCHING
-void FUN_002047d0(u8* ped, f32* pos) {
-    u64 dir = FUN_002046d0(ped, (f32*)(ped + 0x30), pos);
-    *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & 0xFFFFFFE3FFFFFFFFULL) | ((dir & 7) << 0x22);
+} // extern "C"
+void CPed::SetAvoidanceHeading(const CVectorPad* pos) {
+    u64 dir = GetNodeHeadingFromPositions(&m_matrix.pos, pos);
+    m_nPedFlags0 = (m_nPedFlags0 & 0xFFFFFFE3FFFFFFFFULL) | ((dir & 7) << 0x22);
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002047d0);
 #endif
@@ -5303,44 +5302,47 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_00204828);
 
 // 0x00204830
 #ifdef NON_MATCHING
-s32 FUN_00204830(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state != 0x3A && state != 0x39 && FUN_00219d50(ped) == 0) {
-        if ((*(s32*)(ped + 0x8F4) == 1 && D_00486DCC != 0) ||
-            (*(s32*)(ped + 0x8F4) == 2 && (FUN_0020c310(ped) != 0 || (*(u64*)(ped + 0x1C8) & 0x100000000ULL) != 0))) {
+} // extern "C"
+s32 CPed::IsPathAvoidanceEnabled() {
+    if (!DyingOrDead() && IsInVehicle() == 0) {
+        if ((CharCreatedBy == RANDOM_CHAR && D_00486DCC != 0) ||
+            (CharCreatedBy == MISSION_CHAR && (IsPlayer() != 0 || bPathAvoidanceEnabled))) {
             return 1;
         }
     }
     return 0;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00204830);
 #endif
 
 // 0x002048f0
 #ifdef NON_MATCHING
-bool FUN_002048f0(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state != 0x3A && state != 0x39 && FUN_00219d50(ped) == 0) {
-        return (*(u64*)(ped + 0x1C8) & 0x200000000ULL) != 0;
+} // extern "C"
+bool CPed::IsAvoidanceVisionEnabled() {
+    if (!DyingOrDead() && IsInVehicle() == 0) {
+        return bAvoidanceVisionEnabled;
     }
     return false;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002048f0);
 #endif
 
 // 0x00204970
 #ifdef NON_MATCHING
-s32 FUN_00204970(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state != 0x3A && state != 0x39 && FUN_00219d50(ped) == 0) {
-        if ((*(u64*)(ped + 0x1C8) & 0x80000000ULL) != 0 || D_00486DD0 != 0) {
+} // extern "C"
+s32 CPed::IsAvoidanceUpdateEnabled() {
+    if (!DyingOrDead() && IsInVehicle() == 0) {
+        if (bAvoidanceUpdateEnabled || D_00486DD0 != 0) {
             return 1;
         }
     }
     return 0;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00204970);
 #endif
@@ -5419,7 +5421,7 @@ s32 FUN_00204c40(u8* ped) {
     f32 dx = dest[0] - *(f32*)(ped + 0x30);
     f32 dy = dest[1] - *(f32*)(ped + 0x34);
     if (FUN_00218990(ped) == NULL && *(s32*)(ped + 0x8C4) == 7) {
-        FUN_002045f0(ped);
+        reinterpret_cast<CPed*>(ped)->ClearSeek();
     }
     if (*(s32*)(ped + 0x8A4) == 0xF && *(s32*)(ped + 0x8A0) == 0) {
         *(s32*)(ped + 0x8A4) = 0;
@@ -5464,13 +5466,14 @@ s32 FUN_00204c40(u8* ped) {
             *(u8**)(avoidBuf + 0x54) = avoidBuf + 0xE0;
         }
         *(u64*)(avoidBuf + 0x70) = (*(u64*)(avoidBuf + 0x70) & ~0x800000000ULL) | 0x400000000ULL;
-        if ((*(u64*)(ped + 0x1C8) & 0x1000000000000000ULL) == 0 && FUN_00204830(ped) != 0) {
+        if ((*(u64*)(ped + 0x1C8) & 0x1000000000000000ULL) == 0 &&
+            reinterpret_cast<CPed*>(ped)->IsPathAvoidanceEnabled() != 0) {
             f32 out[4];
             FUN_0017c700(out, ped, dest);
             FUN_0017de38(dest, out, 1);
             FUN_0040d678(dest, tmp);
         }
-        if (FUN_002048f0(ped) != 0) {
+        if (reinterpret_cast<CPed*>(ped)->IsAvoidanceVisionEnabled() != 0) {
             f32* dir = (f32*)FUN_00396e60(avoidBuf);
             u8* rp = *refPed;
             if (dir[0] * *(f32*)(rp + 0x10) + dir[1] * *(f32*)(rp + 0x14) + dir[2] * *(f32*)(rp + 0x18) > 0.9396f) {
@@ -5493,7 +5496,7 @@ s32 FUN_00204c40(u8* ped) {
         dy = out[1] - *(f32*)(ped + 0x34);
         dest[0] = out[0]; dest[1] = out[1]; dest[2] = out[2]; dest[3] = out[3];
     }
-    if (doAvoid && FUN_00204970(ped) != 0) {
+    if (doAvoid && reinterpret_cast<CPed*>(ped)->IsAvoidanceUpdateEnabled() != 0) {
         if ((((*(s64*)(ped + 0x48) << 0x12) >> 0x20) & 1) != 0 || *(s32*)(ped + 0x8CC) != 0) {
             if ((*(u64*)(ped + 0x1C8) & 0x2000000000ULL) != 0) {
                 *(u64*)(ped + 0x1C8) &= ~0x2000000000ULL;
@@ -5504,7 +5507,7 @@ s32 FUN_00204c40(u8* ped) {
         s32 idx = FUN_004701b8(D_00487A94, ped);
         if (wp == NULL && (s32)(D_004CD124 & 3) == (idx & 3)) {
             if (FUN_001c9f50(avoidBuf, ped) == 0) {
-                FUN_002047d0(ped, dest);
+                reinterpret_cast<CPed*>(ped)->SetAvoidanceHeading(reinterpret_cast<const CVectorPad*>(dest));
             } else if (*(s16*)(ped + 0x388) == 0) {
                 FUN_001ef918(ped, 1);
                 goto lbl_after_avoid;
