@@ -19,9 +19,12 @@
 #include "CStreaming.h"
 #include "CPad.h"
 #include "General.h"
+#include "misc_00408380.h"
 
 struct CEmpirePlane;
 struct EmpireMapRender;
+struct CEntityGridEntry;
+struct CNearbyEntityGrids;
 
 // Track segment recorded for an empire aircraft and later consumed by the
 // tracking HUD/renderer. 0x60 bytes per entry.
@@ -38,7 +41,7 @@ struct EmpireAircraftTrackEntry {
 
 extern "C" {
     extern u8 D_004B45A8[];
-    extern u8 D_00520F90[];
+    extern GsBuffer00520F90 D_00520F90;
     extern s32 D_00488308;
     extern u64 D_00729510[];
     s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) __asm__("FUN_002e4ae0");
@@ -52,22 +55,22 @@ extern "C" {
     void FUN_003cba00(s32 id);
     s32 FUN_003cba78(s32 id);
     s32 FUN_002f7528(void* a, s32 b);
-    s32 FUN_00478628(void* a);
+    u32 FUN_00478628(void* a);
     void FUN_003a7a28(s32 a);
     void FUN_003a7a70(s32 a, void* b);
     u64 FUN_00444200(u64 a, u64 b);
     void FUN_002f7418(void);
-    void FUN_002f5cd8(s32 a);
+    void FUN_002f5cd8(void* a);
     void FUN_002f5d68(s32 a);
     void FUN_002f5d40(s32 a);
-    void FUN_002f5ea0(s32 a);
+    void FUN_002f5ea0(u32 a);
     void FUN_002f8028(void);
     void FUN_002f8048(void);
     void FUN_002f8070(void* a);
     void FUN_002f80a0(s32 a);
     void FUN_002f5e30(s32 a);
-    u32 FUN_0019c1c8(void* a);
-    void* FUN_0019c1d0(void* a, u32 idx);
+    u32 FUN_0019c1c8(s32 drawId);
+    void* FUN_0019c1d0(s32 drawId, u32 idx);
     void FUN_0036d480(void* a, void* b);
     void FUN_0036d4f8(void* a, void* b);
     void FUN_003af028(void* a, s32 b, s32 c);
@@ -132,6 +135,14 @@ extern "C" {
     void SetEmpireMapRenderTexCoord(EmpireMapRender* self, f32 x, f32 y) __asm__("FUN_002ec018");
     void SetEmpireMapRenderAltCoord(f32 x, f32 y, f32 z, EmpireMapRender* self) __asm__("FUN_002ec070");
     void UpdateEmpireMapRenderRowSeams(EmpireMapRender* self) __asm__("FUN_002ec0e0");
+    void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) __asm__("FUN_002ec1e0");
+    void RenderEmpireMapRender(EmpireMapRender* self) __asm__("FUN_002ec360");
+    CNearbyEntityGrids* InitializeNearbyEntityGrids(CNearbyEntityGrids* self) __asm__("FUN_002ec618");
+    void CompactNearbyPedGrid(void* unused, CNearbyEntityGrids* self) __asm__("FUN_002ec698");
+    void GetNearbyEntityGridEntryBounds(const CEntityGridEntry* entry, CVectorPad* outMin,
+                                        CVectorPad* outMax) __asm__("FUN_002ec848");
+    void SetNearbyEntityGridEntryBounds(f32 minX, f32 minY, f32 maxX, f32 maxY,
+                                        CEntityGridEntry* entry) __asm__("FUN_002ec8b0");
     void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
@@ -3105,7 +3116,7 @@ struct EmpireMapRender {
     void* m_pStarter;            // 0x34
     void* m_pRegisterNode;       // 0x38
     void* m_pRegisterObj;        // 0x3C
-    u8 m_pad40[0x20];            // 0x40..0x5F
+    CVector4 m_aBounds[2];       // 0x40..0x5F
     s32 m_nCountA;               // 0x60
     s32 m_nCountB;               // 0x64
     s32 m_nCapacity;             // 0x68
@@ -3365,6 +3376,33 @@ void UpdateEmpireMapRenderRowSeams(EmpireMapRender* self) {
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec0e0);
 #endif
 
+struct CEntityGridEntry {
+    CVectorPad m_vecVelocity;   // 0x00..0x0F
+    CEntity* m_pEntity;         // 0x10
+    f32 m_fDistance;            // 0x14
+    f32 m_fZOffset;             // 0x18
+    f32 m_fMagnitudeSq;         // 0x1C
+    f32 m_fMinX;                // 0x20
+    f32 m_fMinY;                // 0x24
+    f32 m_fMaxX;                // 0x28
+    f32 m_fMaxY;                // 0x2C
+    f32 m_fRadius;              // 0x30
+    u32 m_nFlags;               // 0x34
+    u32 m_nPad38;               // 0x38
+    u32 m_nPad3C;               // 0x3C
+}; // 0x40 bytes
+
+struct CEntityGrid {
+    CEntityGridEntry m_aEntries[30]; // 0x000..0x77F
+    s32 m_nCount;                    // 0x780
+    u8 m_pad784[0x0C];               // 0x784..0x78F
+}; // 0x790 bytes
+
+struct CNearbyEntityGrids {
+    CEntityGrid m_aGrids[3]; // 0x000..0x16AF
+    CEntity* m_pTarget;      // 0x16B0
+};
+
 extern "C" void FUN_002ec1a8(u8* self, CVectorPad* a, CVectorPad* b) {
     __asm__("lq $2, 0(%0)\n\tsq $2, 0x40(%1)" : : "r"(a), "r"(self) : "$2", "memory");
     __asm__("lq $3, 0(%0)\n\tsq $3, 0x50(%1)" : : "r"(b), "r"(self) : "$3", "memory");
@@ -3377,42 +3415,42 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ec1e0(u8* self, void* param) {
-    FUN_002f5560(param);
-    s32 ret = FUN_002f7528(self + 0x40, 1);
-    if (ret == 0) {
+void AddEmpireMapRenderDraw(EmpireMapRender* self, CMatrix* matrix) {
+    FUN_002f5560(matrix);
+    s32 visible = FUN_002f7528(self->m_aBounds, 1);
+    if (visible == 0) {
         return;
     }
 
-    if (ret == 1) {
-        if (*(u32*)(self + 0x60) < *(u32*)(self + 0x68)) {
-            *(s32*)(D_00520F90 + 0x1C) -= 0x50;
-            u32 r = FUN_00478628(D_00520F90);
-            s32 value = 0;
-            if (0x4F < r) {
-                value = *(s32*)(D_00520F90 + 0x1C);
+    if (visible == 1) {
+        if (static_cast<u32>(self->m_nCountA) < static_cast<u32>(self->m_nCapacity)) {
+            D_00520F90.unk1C -= 0x50;
+            u32 freeBytes = FUN_00478628(&D_00520F90);
+            s32 packet = 0;
+            if (freeBytes > 0x4F) {
+                packet = static_cast<s32>(D_00520F90.unk1C);
             }
-            s32* count = (s32*)(self + 0x60);
-            s32* array = *(s32**)(self + 0x6C);
-            array[*count] = value;
-            FUN_003a7a28(array[*count]);
-            FUN_003a7a70(array[*count], param);
-            *count = *count + 1;
+
+            s32 index = self->m_nCountA;
+            self->m_pListA[index] = packet;
+            FUN_003a7a28(self->m_pListA[index]);
+            FUN_003a7a70(self->m_pListA[index], matrix);
+            self->m_nCountA = index + 1;
         }
     } else {
-        if (*(u32*)(self + 0x64) < *(u32*)(self + 0x68)) {
-            *(s32*)(D_00520F90 + 0x1C) -= 0x50;
-            u32 r = FUN_00478628(D_00520F90);
-            s32 value = 0;
-            if (0x4F < r) {
-                value = *(s32*)(D_00520F90 + 0x1C);
+        if (static_cast<u32>(self->m_nCountB) < static_cast<u32>(self->m_nCapacity)) {
+            D_00520F90.unk1C -= 0x50;
+            u32 freeBytes = FUN_00478628(&D_00520F90);
+            s32 packet = 0;
+            if (freeBytes > 0x4F) {
+                packet = static_cast<s32>(D_00520F90.unk1C);
             }
-            s32* count = (s32*)(self + 0x64);
-            s32* array = *(s32**)(self + 0x70);
-            array[*count] = value;
-            FUN_003a7a28(array[*count]);
-            FUN_003a7a70(array[*count], param);
-            *count = *count + 1;
+
+            s32 index = self->m_nCountB;
+            self->m_pListB[index] = packet;
+            FUN_003a7a28(self->m_pListB[index]);
+            FUN_003a7a70(self->m_pListB[index], matrix);
+            self->m_nCountB = index + 1;
         }
     }
 }
@@ -3422,54 +3460,54 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec1e0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ec360(u8* self) {
+void RenderEmpireMapRender(EmpireMapRender* self) {
     FUN_002f7418();
-    FUN_002f5cd8(*(s32*)(self + 0x34));
+    FUN_002f5cd8(self->m_pStarter);
     FUN_002f5d68(3);
 
-    if (*(s32*)(self + 0x00) != 0) {
+    if (self->m_nMode != 0) {
         FUN_002f5d40(7);
     } else {
         FUN_002f5d40(5);
     }
 
-    u8 flag = *(u8*)(self + 0x84);
+    u8 alpha = self->m_nAlpha;
     s32 idx = D_00488308;
-    D_00729510[idx * 2] = ((u64)(flag >> 1) << 32) | 100;
+    D_00729510[idx * 2] = (static_cast<u64>(alpha >> 1) << 32) | 100;
     D_00729510[idx * 2 + 1] = 0x42;
     D_00488308 = idx + 1;
 
-    FUN_002f5ea0(*(s32*)(self + 0x80));
+    FUN_002f5ea0(self->m_nColor);
     FUN_002f8028();
 
     u32 i = 0;
-    while (i < FUN_0019c1c8(*(void**)(self + 0x28 + *(s32*)(self + 0x74) * 4))) {
-        void* item = FUN_0019c1d0(*(void**)(self + 0x28 + *(s32*)(self + 0x74) * 4), i);
+    while (i < FUN_0019c1c8(self->m_aDrawId[self->m_nLayer])) {
+        void* item = FUN_0019c1d0(self->m_aDrawId[self->m_nLayer], i);
         FUN_002f8070(item);
         FUN_002f5e30(0);
 
-        if (*(u32*)(self + 0x60) != 0) {
+        if (self->m_nCountA != 0) {
             u32 j = 0;
             do {
-                FUN_002f80a0(*(s32*)(*(s32**)(self + 0x6C) + j * 4));
+                FUN_002f80a0(self->m_pListA[j]);
                 j++;
-            } while (j < *(u32*)(self + 0x60));
+            } while (j < static_cast<u32>(self->m_nCountA));
         }
 
         FUN_002f5e30(1);
-        if (*(u32*)(self + 0x64) != 0) {
+        if (self->m_nCountB != 0) {
             u32 j = 0;
             do {
-                FUN_002f80a0(*(s32*)(*(s32**)(self + 0x70) + j * 4));
+                FUN_002f80a0(self->m_pListB[j]);
                 j++;
-            } while (j < *(u32*)(self + 0x64));
+            } while (j < static_cast<u32>(self->m_nCountB));
         }
         i++;
     }
 
     FUN_002f8048();
-    *(s32*)(self + 0x64) = 0;
-    *(s32*)(self + 0x60) = 0;
+    self->m_nCountB = 0;
+    self->m_nCountA = 0;
     FUN_002f5d68(0);
 }
 #else
@@ -3517,12 +3555,12 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002EC610);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (loop counter diff only)
-extern "C" u8* FUN_002ec618(u8* self) {
+CNearbyEntityGrids* InitializeNearbyEntityGrids(CNearbyEntityGrids* self) {
     for (s32 i = 1; i >= 0; i--) {
         for (s32 j = 29; j >= 0; j--) {
         }
     }
-    *(s32*)(self + 0x16B0) = 0;
+    self->m_pTarget = NULL;
     FUN_0045cfb8(self, 0, 0x16B0);
     return self;
 }
@@ -3536,34 +3574,41 @@ extern "C" void FUN_002ec690(u8* self, u32 value) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ec698(void* unused, u8* self) {
-    *(s32*)(self + 0x780) = 0;
-    for (s32 i = 0; i < 0x1E; i++) {
-        u8* src = self + i * 0x40;
-        if (*(s32*)(src + 0x10) != 0) {
-            s32 dstIndex = *(s32*)(self + 0x780);
-            if (i == dstIndex) {
-                *(s32*)(self + 0x780) = i + 1;
-                continue;
-            }
-
-            FUN_0036d4f8(*(void**)(src + 0x10), src + 0x10);
-
-            u8* dst = self + dstIndex * 0x40;
-            for (s32 k = 0; k < 13; k++) {
-                *(u32*)(dst + k * 4) = *(u32*)(src + k * 4);
-            }
-            u64 dstFlags = *(u64*)(dst + 0x30);
-            u64 srcFlags = *(u64*)(src + 0x30);
-            *(u64*)(dst + 0x30) = (dstFlags & ~(7ULL << 32)) | (srcFlags & (7ULL << 32));
-
-            void* obj = *(void**)(dst + 0x10);
-            if (obj != NULL) {
-                FUN_0036d480(obj, dst + 0x10);
-            }
-            *(s32*)(src + 0x10) = 0;
-            *(s32*)(self + 0x780) = dstIndex + 1;
+void CompactNearbyPedGrid(void* unused, CNearbyEntityGrids* self) {
+    CEntityGrid* grid = &self->m_aGrids[0];
+    grid->m_nCount = 0;
+    for (s32 i = 0; i < 30; i++) {
+        CEntityGridEntry* src = &grid->m_aEntries[i];
+        if (src->m_pEntity == NULL) {
+            continue;
         }
+
+        s32 dstIndex = grid->m_nCount;
+        if (i == dstIndex) {
+            grid->m_nCount = i + 1;
+            continue;
+        }
+
+        FUN_0036d4f8(src->m_pEntity, &src->m_pEntity);
+
+        CEntityGridEntry* dst = &grid->m_aEntries[dstIndex];
+        dst->m_vecVelocity = src->m_vecVelocity;
+        dst->m_pEntity = src->m_pEntity;
+        dst->m_fDistance = src->m_fDistance;
+        dst->m_fZOffset = src->m_fZOffset;
+        dst->m_fMagnitudeSq = src->m_fMagnitudeSq;
+        dst->m_fMinX = src->m_fMinX;
+        dst->m_fMinY = src->m_fMinY;
+        dst->m_fMaxX = src->m_fMaxX;
+        dst->m_fMaxY = src->m_fMaxY;
+        dst->m_fRadius = src->m_fRadius;
+        dst->m_nFlags = (dst->m_nFlags & ~7u) | (src->m_nFlags & 7u);
+
+        if (dst->m_pEntity != NULL) {
+            FUN_0036d480(dst->m_pEntity, &dst->m_pEntity);
+        }
+        src->m_pEntity = NULL;
+        grid->m_nCount = dstIndex + 1;
     }
 }
 #else
@@ -3572,22 +3617,23 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec698);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (min/max branch vs min.s diff only)
-extern "C" void FUN_002ec848(u8* self, f32* out1, f32* out2) {
-    u8* entity = *(u8**)(self + 0x10);
-    s16 modelId = *(s16*)(entity + 0x56);
+void GetNearbyEntityGridEntryBounds(const CEntityGridEntry* entry, CVectorPad* outMin,
+                                    CVectorPad* outMax) {
+    CEntity* entity = entry->m_pEntity;
+    s16 modelId = entity->m_nModelIndex;
     CBaseModelInfo* info = CModelInfo::ms_modelInfoPtrs[modelId];
-    CColModel* col = (CColModel*)info->m_pColModel;
+    CColModel* col = info->GetColModel();
 
-    out1[0] = *(f32*)(self + 0x20);
-    out1[1] = *(f32*)(self + 0x24);
-    out2[0] = *(f32*)(self + 0x28);
-    out2[1] = *(f32*)(self + 0x2C);
+    outMin->x = entry->m_fMinX;
+    outMin->y = entry->m_fMinY;
+    outMax->x = entry->m_fMaxX;
+    outMax->y = entry->m_fMaxY;
 
     f32 zMin = col->m_boundBox.m_vecMin.z;
-    out1[2] = zMin;
+    outMin->z = zMin;
     f32 zMax = col->m_boundBox.m_vecMax.z;
     f32 limit = zMin + 2.08f;
-    out2[2] = (zMax < limit) ? zMax : limit;
+    outMax->z = (zMax < limit) ? zMax : limit;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec848);
@@ -3595,51 +3641,25 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec848);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" void FUN_002ec8b0(f32 x1, f32 y1, f32 x2, f32 y2, u8* self) {
-    *(f32*)(self + 0x20) = x1;
-    *(f32*)(self + 0x24) = y1;
-    *(f32*)(self + 0x28) = x2;
-    *(f32*)(self + 0x2C) = y2;
-    f32 w = x2 - x1;
-    f32 h = y2 - y1;
-    if (h < w) {
-        h = w;
+void SetNearbyEntityGridEntryBounds(f32 minX, f32 minY, f32 maxX, f32 maxY,
+                                    CEntityGridEntry* entry) {
+    entry->m_fMinX = minX;
+    entry->m_fMinY = minY;
+    entry->m_fMaxX = maxX;
+    entry->m_fMaxY = maxY;
+    f32 width = maxX - minX;
+    f32 height = maxY - minY;
+    if (height < width) {
+        height = width;
     }
-    f32 half = h * 0.5f;
-    *(f32*)(self + 0x30) = CVectorSqrt((half + half) * half);
+    f32 half = height * 0.5f;
+    entry->m_fRadius = CVectorSqrt((half + half) * half);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8b0);
 #endif
 
 #ifdef NON_MATCHING
-struct CEntityGridEntry {
-    CVectorPad m_vecVelocity;   // 0x00..0x0F
-    CEntity* m_pEntity;         // 0x10
-    f32 m_fDistance;            // 0x14
-    f32 m_fZOffset;             // 0x18
-    f32 m_fMagnitudeSq;         // 0x1C
-    f32 m_fMinX;                // 0x20
-    f32 m_fMinY;                // 0x24
-    f32 m_fMaxX;                // 0x28
-    f32 m_fMaxY;                // 0x2C
-    f32 m_fRadius;              // 0x30
-    u32 m_nFlags;               // 0x34
-    u32 m_nPad38;               // 0x38
-    u32 m_nPad3C;               // 0x3C
-}; // 0x40 bytes
-
-struct CEntityGrid {
-    CEntityGridEntry m_aEntries[30]; // 0x000..0x77F
-    s32 m_nCount;                    // 0x780
-    u8 m_pad784[0x0C];               // 0x784..0x78F
-}; // 0x790 bytes
-
-struct CNearbyEntityGrids {
-    CEntityGrid m_aGrids[3]; // 0x000..0x16AF
-    CEntity* m_pTarget;      // 0x16B0
-};
-
 extern "C" {
     void FUN_002bf1a8(CRect* r);
     s32 FUN_00219d50(void* ped);
@@ -3888,9 +3908,10 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                             }
                             k++;
                         }
-                        FUN_002ec8b0(minX - 0.56400001f, minY - 0.56400001f,
-                                     maxX + 0.56400001f, maxY + 0.56400001f,
-                                     (u8*)&self->m_aGrids[0].m_aEntries[firstId]);
+                        SetNearbyEntityGridEntryBounds(
+                            minX - 0.56400001f, minY - 0.56400001f,
+                            maxX + 0.56400001f, maxY + 0.56400001f,
+                            &self->m_aGrids[0].m_aEntries[firstId]);
                         pos = k + 1;
                     } else {
                         pos++;
@@ -3942,10 +3963,10 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                     }
                 }
                 if (!hasSphere) {
-                    FUN_002ec8b0(0.0f, 0.0f, 0.0f, 0.0f, (u8*)entry);
+                    SetNearbyEntityGridEntryBounds(0.0f, 0.0f, 0.0f, 0.0f, entry);
                     entry->m_nFlags |= 1u;
                 } else {
-                    FUN_002ec8b0(minX, minY, maxX, maxY, (u8*)entry);
+                    SetNearbyEntityGridEntryBounds(minX, minY, maxX, maxY, entry);
                     f32 ratio = (maxX - minX) / (maxY - minY) - 1.0f;
                     if (ratio < -0.1f || ratio > 0.1f) {
                         entry->m_nFlags &= ~1u;
@@ -3969,7 +3990,8 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8f8);
 extern "C" void FUN_002ed838(u8* self, CVectorPad* outCenter, f32* outRadius) {
     CVectorPad minPos;
     CVectorPad maxPos;
-    FUN_002ec848(self, &minPos.x, &maxPos.x);
+    GetNearbyEntityGridEntryBounds(reinterpret_cast<const CEntityGridEntry*>(self),
+                                   &minPos, &maxPos);
     CVectorPad center;
     center.x = (minPos.x + maxPos.x) * 0.5f;
     center.y = (minPos.y + maxPos.y) * 0.5f;
@@ -5138,7 +5160,7 @@ extern "C" void FUN_002f0360(u32 color) {
         u8 m_pad00[0x18];
         u64* m_pCursor;
     };
-    GsPacketBuffer* gs = (GsPacketBuffer*)D_00520F90;
+    GsPacketBuffer* gs = reinterpret_cast<GsPacketBuffer*>(&D_00520F90);
     u32 numStrips = ((u32)width >> 5) + 1;
     u64* oldCursor = gs->m_pCursor;
     u32 space = (u32)FUN_00478628(gs);
