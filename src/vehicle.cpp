@@ -2,11 +2,13 @@
 #include "CAutomobile.h"
 #include "CFire.h"
 #include "CModelInfo.h"
+#include "CPad.h"
 #include "CPed.h"
 #include "CPlayerInfo.h"
 #include "CPool.h"
 #include "CStats.h"
 #include "CTimer.h"
+#include "CWorld.h"
 #include "Darkel.h"
 
 extern "C" {
@@ -82,21 +84,19 @@ extern "C" {
     s32 FUN_00285ab0(void* pad);
     s32 FUN_00285940(void* pad);
     s32 FUN_00285600(void* pad, s32 a);
-    f32 FUN_0044aa28(f32 a, f32 b);
+    f32 Pow(f32 base, f32 exponent) __asm__("FUN_0044aa28");
     f32 FUN_0044a648(f32 y, f32 x);
     f32 FUN_0044a0e0(f32 a);
     f32 FUN_0044a2d0(f32 a);
     f32 FUN_0044a548(f32 a);
     f32 FUN_0044a448(f32 a);
     void FUN_003562c0(void* phys, f32* v);
-    f32 FUN_003ea618(f32 val, s32 unused, s32 type);
-    void FUN_001aa8a0(void* a, f32* b, f32* c);
-    void FUN_0031a1c0(f32 r, void* a, void* b);
+    void FUN_001aa8a0(CBox* a, const CVectorPad* b, const CVectorPad* c);
+    void FUN_0031a1c0(f32 r, CColModel* a, CVectorPad* b);
     void FUN_0031a1e0(f32 r, void* a, void* b, s32 c, s32 d);
     void FUN_001943b8(void);
-    s32 FUN_003ee308(f32 r, f32 g, void* self, void* sec, void* a, void* b, f32* c, f32* d, f32* e, s16 f);
-    void* FUN_00328fe8(void* mi, s32 anim);
-    s32 FUN_002b8ed0(void* a, void* b, void* ent, void* col, void* out, s32 c, s32 d);
+    void* FUN_00328fe8(void* mi, void* clump);
+    s32 FUN_002b8ed0(CMatrix* a, CColModel* b, CEntity* ent, CColModel* col, void* out, s32 c, s32 d);
     u8 FUN_001fbbf0(void* ped, f32* dir);
     void FUN_001d7940(f32 dmg, void* ped, void* src, s32 type, s32 a, u8 b, s32 c);
     s32 FUN_003c4318(void* ent);
@@ -106,7 +106,7 @@ extern "C" {
     void FUN_00120c40(void* atomic, void* cb);
     s32 FUN_0036ed68(void* rwObj);
     void FUN_0036ed60(void* rwObj, s32 alpha);
-    s32 FUN_001908c0(f32* a, f32* b, void* c, void** d, s32 e, s32 f, s32 g, s32 h);
+    s32 FUN_001908c0(const CVectorPad* a, const CVectorPad* b, CColPoint* c, CEntity** d, s32 e, s32 f, s32 g, s32 h);
     void FUN_003bb670(void* ped, s32 obj, void* veh);
     s32 FUN_001921a0(f32 z, f32* pos, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
     s32 FUN_0026ee50(f32 x, f32 y, f32 z, f32* out, s32 a);
@@ -210,9 +210,11 @@ extern f32 D_0048a1bc;
 extern f32 D_0048a1c0;
 extern s32 D_00489f80;
 extern u8 D_004e4ab0[];
-extern s16 D_00486468;
+extern u16 D_00486468;
 extern s32 D_00711ee4;
 extern void* D_00711ee8;
+extern CColModel gRotorColModel __asm__("D_00711EB0");
+extern CColSphere gRotorColSphere __asm__("D_00711F10");
 extern void* D_00486838;
 extern u8 D_004cd124;
 extern void* func_003EEE20;
@@ -1973,16 +1975,24 @@ s32 FUN_003ea5d0(void* self) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-f32 FUN_003ea618(f32 val, s32 unused, s32 type) {
-    if ((u32)(type - 1) < 2) {
-        if (val < 70.0f) return -1.0f;
-        if (val < 80.0f) return val - 70.0f;
-        if (!(val < 70.0f)) return val + 70.0f;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+f32 GetFlyingHeightLimit(f32 height, s32 unused, s32 flightModel) {
+    if ((u32)(flightModel - 1) < 2) {
+        if (height < 70.0f) {
+            return -1.0f;
+        }
+        if (height < 80.0f) {
+            return height - 70.0f;
+        }
+        return height + 70.0f;
+    }
+    if (height < 80.0f) {
         return -1.0f;
     }
-    if (val < 80.0f) return -1.0f;
-    return val - 80.0f;
+    return height - 80.0f;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea618);
@@ -1990,107 +2000,155 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003ea6c8(f32 p1, f32 p2, f32 p3, f32 p4, void* self, s32 p6) {
-    f32* pf = (f32*)self;
-    u8* pu = (u8*)self;
-    if (pf[0x59] == 0.0f || D_004CD110 <= 0.0f) return;
-    void* pad = 0;
-    if ((((*(u64*)(pu + 0x48)) >> 4) & 0x1f) == 0 && *(void**)(pu + 0x384) != 0) {
-        if (FUN_0020c310(*(void**)(pu + 0x384)) != 0) {
-            pad = FUN_002852a8(0);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle, s32 flightModel) {
+    if (m_pFlyingHandlingData == NULL || CTimer::GetTimeStep() <= 0.0f) {
+        return;
+    }
+    tFlyingHandlingData* flyingHandling = static_cast<tFlyingHandlingData*>(m_pFlyingHandlingData);
+    CPad* pad = NULL;
+    if (m_nEntityStatus == STATUS_PLAYER && m_pDriver != NULL) {
+        if (m_pDriver->IsPlayer()) {
+            pad = CPad::GetPad(0);
         }
     }
-    f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    if (pu[0x264] != 2) {
-        f32 ws = *(f32*)(*(u8**)(pu + 0x164) + 0x58);
-        vx = -(ws * D_00711720);
-        vy = -(ws * D_00711724);
-        vz = -(ws * D_00711728);
+
+    f32 vx = 0.0f;
+    f32 vy = 0.0f;
+    f32 vz = 0.0f;
+    if (m_nVehicleCreatedBy != MISSION_VEHICLE) {
+        f32 wind = flyingHandling->m_fUnk58;
+        vx = -(wind * D_00711720);
+        vy = -(wind * D_00711724);
+        vz = -(wind * D_00711728);
     }
-    vx += pf[0x50]; vy += pf[0x51]; vz += pf[0x52];
-    f32 comX = pf[0] * pf[0x30] + pf[4] * pf[0x31] + pf[8] * pf[0x32];
-    f32 comY = pf[1] * pf[0x30] + pf[5] * pf[0x31] + pf[9] * pf[0x32];
-    f32 comZ = pf[2] * pf[0x30] + pf[6] * pf[0x31] + pf[10] * pf[0x32];
-    if (p6 == 0) {
-        f32 spd2 = vx * vx + vy * vy + vz * vz;
-        f32 f11 = -(vx * pf[0] + vy * pf[1] + vz * pf[2]) / sqrtf(spd2);
-        f32 f14 = vx * pf[4] + vy * pf[5] + vz * pf[6];
-        f14 = f14 * spd2 * f14;
-        f32 t = (pf[0x96] * 0.001f + f11 * 0.003f) * f14 * pf[0x35] * D_004CD110;
-        FUN_00347e78(pf[0] * t, pf[1] * t, pf[2] * t, pf[4] * -4.0f, pf[5] * -4.0f, pf[6] * -4.0f, self);
-        f32 imp = f11 * f14 * 0.2f * pf[0x34] * D_004CD110;
-        FUN_00347d20(pf[0] * imp, pf[1] * imp, pf[2] * imp, self);
-        FUN_00347e78(pf[0] * imp, pf[1] * imp, pf[2] * imp, pf[8] * 2.0f, pf[9] * 2.0f, pf[10] * 2.0f, self);
-        f32 f16 = 0.0f;
-        f11 = -(vx * pf[8] + vy * pf[9] + vz * pf[10]) / sqrtf(spd2);
-        if (pad != 0) f16 = (f32)FUN_00285460(pad) * -0.0078125f;
-        t = (f16 * 0.001f + f11 * 0.002f) * f14 * pf[0x35] * D_004CD110;
-        FUN_00347e78(pf[8] * t, pf[9] * t, pf[10] * t, pf[4] * -4.0f, pf[5] * -4.0f, pf[6] * -4.0f, self);
-        f32 lift = (f11 * 3.5f + 0.5f) * f14 * 0.05f * pf[0x34] * D_004CD110;
-        u32 st = ((*(u64*)(pu + 0x48)) >> 4) & 0x1f;
-        if ((st == 0 || st == 0xc) && D_004CD110 * pf[0x34] * 0.008f < lift && FUN_003ea618(pf[0xe], (s32)self, p6) > 0.0f) {
-            lift = D_004CD110 * pf[0x34] * 0.0072f;
+    vx += m_vecFrictionMoveSpeed.x;
+    vy += m_vecFrictionMoveSpeed.y;
+    vz += m_vecFrictionMoveSpeed.z;
+
+    const CVectorPad& com = CentreOfMass();
+    f32 comX = m_matrix.right.x * com.x + m_matrix.up.x * com.y + m_matrix.at.x * com.z;
+    f32 comY = m_matrix.right.y * com.x + m_matrix.up.y * com.y + m_matrix.at.y * com.z;
+    f32 comZ = m_matrix.right.z * com.x + m_matrix.up.z * com.y + m_matrix.at.z * com.z;
+
+    if (flightModel == 0) {
+        f32 speedSq = vx * vx + vy * vy + vz * vz;
+        f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z) / CVectorSqrt(speedSq);
+        f32 fwdSpeed = vx * m_matrix.up.x + vy * m_matrix.up.y + vz * m_matrix.up.z;
+        f32 magic = fwdSpeed * speedSq * fwdSpeed;
+        f32 turnImpulse = (m_fSteerAngle * 0.001f + sideSpeed * 0.003f) * magic * m_fTurnMass * CTimer::GetTimeStep();
+        ApplyTurnForce(m_matrix.right.x * turnImpulse, m_matrix.right.y * turnImpulse, m_matrix.right.z * turnImpulse,
+                       m_matrix.up.x * -4.0f, m_matrix.up.y * -4.0f, m_matrix.up.z * -4.0f);
+        f32 impulse = sideSpeed * magic * 0.2f * m_fMass * CTimer::GetTimeStep();
+        ApplyMoveForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse);
+        ApplyTurnForce(m_matrix.right.x * impulse, m_matrix.right.y * impulse, m_matrix.right.z * impulse,
+                       m_matrix.at.x * 2.0f, m_matrix.at.y * 2.0f, m_matrix.at.z * 2.0f);
+
+        f32 upSteer = 0.0f;
+        f32 upSpeed = -(vx * m_matrix.at.x + vy * m_matrix.at.y + vz * m_matrix.at.z) / CVectorSqrt(speedSq);
+        if (pad != NULL) {
+            upSteer = (f32)pad->GetSteeringUpDown() * -0.0078125f;
         }
-        FUN_00347d20(lift * pf[8], lift * pf[9], lift * pf[10], self);
-        FUN_00347e78(lift * pf[8], lift * pf[9], lift * pf[10], pf[8] * 2.0f + comX, pf[9] * 2.0f + comY, pf[10] * 2.0f + comZ, self);
-        pf[0x1d] *= FUN_0044aa28(0.9f, D_004CD110);
-    } else if (p6 == 1 || p6 == 3 || p6 == 4 || p6 == 5) {
-        if (p1 == -9999.99f) { p1 = 0.0f; if (pad != 0) p1 = (f32)FUN_002852c0(pad) * 0.0078125f; }
-        if (p2 == -9999.99f) {
-            p2 = 0.0f;
-            if (pad != 0) {
-                s16 m = *(s16*)(pu + 0x56);
-                u8* mi = (m < D_004CD10C) ? (u8*)D_00486518[m] : 0;
-                if ((*(u32*)(mi + 0x27c) & 0x40) == 0) p2 = (f32)FUN_00285460(pad) * 0.0078125f;
+        turnImpulse = (upSteer * 0.001f + upSpeed * 0.002f) * magic * m_fTurnMass * CTimer::GetTimeStep();
+        ApplyTurnForce(m_matrix.at.x * turnImpulse, m_matrix.at.y * turnImpulse, m_matrix.at.z * turnImpulse,
+                       m_matrix.up.x * -4.0f, m_matrix.up.y * -4.0f, m_matrix.up.z * -4.0f);
+
+        f32 lift = (upSpeed * 3.5f + 0.5f) * magic * 0.05f * m_fMass * CTimer::GetTimeStep();
+        if ((m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PLAYER_REMOTE) &&
+            CTimer::GetTimeStep() * m_fMass * 0.008f < lift &&
+            GetFlyingHeightLimit(m_matrix.pos.z, 0, flightModel) > 0.0f) {
+            lift = CTimer::GetTimeStep() * m_fMass * 0.0072f;
+        }
+        ApplyMoveForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z);
+        ApplyTurnForce(lift * m_matrix.at.x, lift * m_matrix.at.y, lift * m_matrix.at.z,
+                       m_matrix.at.x * 2.0f + comX, m_matrix.at.y * 2.0f + comY, m_matrix.at.z * 2.0f + comZ);
+        m_vecMoveSpeed.y *= Pow(0.9f, CTimer::GetTimeStep());
+    } else if (flightModel == 1 || flightModel == 3 || flightModel == 4 || flightModel == 5) {
+        if (steerLR == -9999.99f) {
+            steerLR = 0.0f;
+            if (pad != NULL) {
+                steerLR = (f32)pad->GetSteeringLeftRight() * 0.0078125f;
             }
         }
-        f32 ang = (p2 != 0.0f || p1 != 0.0f) ? FUN_0044a648(p2, p1) : 0.0f;
-        f32 sc = 1.0f;
-        if (ang <= -0.7853982f || 0.7853982f < ang) {
-            if (0.7853982f < ang && ang <= 2.3561945f) sc = 1.0f / FUN_0044a0e0(ang - 1.5707964f);
-            else if (2.3561945f < ang) sc = 1.0f / FUN_0044a0e0(ang - 3.1415927f);
-            else if (ang <= -2.3561945f) sc = 1.0f / FUN_0044a0e0(ang + 3.1415927f);
-            else if (ang < -0.7853982f) sc = 1.0f / FUN_0044a0e0(ang + 1.5707964f);
+        if (steerUD == -9999.99f) {
+            steerUD = 0.0f;
+            if (pad != NULL) {
+                CVehicleModelInfo* modelInfo = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+                if ((modelInfo->m_nVehicleFlags & 0x40) == 0) {
+                    steerUD = (f32)pad->GetSteeringUpDown() * 0.0078125f;
+                }
+            }
+        }
+        f32 steerAngle = (steerUD != 0.0f || steerLR != 0.0f) ? CVectorAtan2(steerUD, steerLR) : 0.0f;
+        f32 steerMult = 1.0f;
+        if (steerAngle <= -0.7853982f || 0.7853982f < steerAngle) {
+            if (0.7853982f < steerAngle && steerAngle <= 2.3561945f) {
+                steerMult = 1.0f / FUN_0044a0e0(steerAngle - 1.5707964f);
+            } else if (2.3561945f < steerAngle) {
+                steerMult = 1.0f / FUN_0044a0e0(steerAngle - 3.1415927f);
+            } else if (steerAngle <= -2.3561945f) {
+                steerMult = 1.0f / FUN_0044a0e0(steerAngle + 3.1415927f);
+            } else if (steerAngle < -0.7853982f) {
+                steerMult = 1.0f / FUN_0044a0e0(steerAngle + 1.5707964f);
+            }
         } else {
-            sc = 1.0f / FUN_0044a0e0(ang);
+            steerMult = 1.0f / FUN_0044a0e0(steerAngle);
         }
-        p1 *= sc; p2 *= -sc;
-        if (p4 == -9999.99f) {
-            p4 = (pad != 0) ? (f32)(FUN_002861d0(pad) - FUN_00286030(pad)) * 0.003921569f : 0.0f;
+        steerLR *= steerMult;
+        steerUD *= -steerMult;
+        if (throttle == -9999.99f) {
+            throttle = (pad != NULL) ? (f32)(pad->GetAccelerate() - pad->GetBrake()) * 0.003921569f : 0.0f;
         }
-        f32 fwdSpd = vx * pf[4] + vy * pf[5] + vz * pf[6];
-        f32* fh = *(f32**)(pu + 0x164);
-        f32 thrust = fh[0] * (p4 + 1.0f) * 0.5f;
-        if (p6 == 4) thrust *= 0.3f;
-        else if (p6 == 5) thrust *= 0.1f;
-        f32 fImp = pf[0x34] * thrust * 0.008f * D_004CD110;
-        FUN_00347d20(fImp * pf[4], fImp * pf[5], fImp * pf[6], self);
-        f32 rSpd = -(vx * pf[0] + vy * pf[1] + vz * pf[2]);
-        f32 rDrag = fh[4] * rSpd * (rSpd < 0.0f ? -rSpd : rSpd) * pf[0x34] * D_004CD110;
-        FUN_00347d20(rDrag * pf[0], rDrag * pf[1], rDrag * pf[2], self);
-    } else if (p6 == 2 || p6 == 6 || p6 == 8) {
-        f32 damp = FUN_0044aa28(*(f32*)(*(u8**)(pu + 0x164) + 0x2c), D_004CD110);
-        f32 nv[4] = { pf[0x50] * damp, pf[0x51] * damp, pf[0x52] * damp, pf[0x53] };
-        FUN_003562c0(self, nv);
+        f32 thrust = flyingHandling->m_fThrust * (throttle + 1.0f) * 0.5f;
+        if (flightModel == 4) {
+            thrust *= 0.3f;
+        } else if (flightModel == 5) {
+            thrust *= 0.1f;
+        }
+        f32 thrustImpulse = m_fMass * thrust * 0.008f * CTimer::GetTimeStep();
+        ApplyMoveForce(m_matrix.up.x * thrustImpulse, m_matrix.up.y * thrustImpulse, m_matrix.up.z * thrustImpulse);
+        f32 sideSpeed = -(vx * m_matrix.right.x + vy * m_matrix.right.y + vz * m_matrix.right.z);
+        f32 sideDrag = flyingHandling->m_fSideSlip * sideSpeed * (sideSpeed < 0.0f ? -sideSpeed : sideSpeed) *
+                       m_fMass * CTimer::GetTimeStep();
+        ApplyMoveForce(m_matrix.right.x * sideDrag, m_matrix.right.y * sideDrag, m_matrix.right.z * sideDrag);
+    } else if (flightModel == 2 || flightModel == 6 || flightModel == 8) {
+        f32 damping = Pow(flyingHandling->m_fMoveRes, CTimer::GetTimeStep());
+        CVectorPad newSpeed = m_vecFrictionMoveSpeed;
+        newSpeed.x *= damping;
+        newSpeed.y *= damping;
+        newSpeed.z *= damping;
+        SetFrictionMoveSpeed(newSpeed);
     }
-    f32 dX = FUN_0044aa28(*(f32*)(*(u8**)(pu + 0x164) + 0x30), D_004CD110);
-    f32 dY = FUN_0044aa28(*(f32*)(*(u8**)(pu + 0x164) + 0x34), D_004CD110);
-    f32 dZ = FUN_0044aa28(*(f32*)(*(u8**)(pu + 0x164) + 0x38), D_004CD110);
-    f32 lx = pf[0] * pf[0x1c] + pf[1] * pf[0x1d] + pf[2] * pf[0x1e];
-    f32 ly = pf[4] * pf[0x1c] + pf[5] * pf[0x1d] + pf[6] * pf[0x1e];
-    f32 lz = pf[8] * pf[0x1c] + pf[9] * pf[0x1d] + pf[10] * pf[0x1e];
-    f32 spd = sqrtf(pf[0x50] * pf[0x50] + pf[0x51] * pf[0x51] + pf[0x52] * pf[0x52]);
+
+    f32 dampX = Pow(flyingHandling->m_vecTurnRes.x, CTimer::GetTimeStep());
+    f32 dampY = Pow(flyingHandling->m_vecTurnRes.y, CTimer::GetTimeStep());
+    f32 dampZ = Pow(flyingHandling->m_vecTurnRes.z, CTimer::GetTimeStep());
+    f32 localSpeedX = m_matrix.right.x * m_vecMoveSpeed.x + m_matrix.right.y * m_vecMoveSpeed.y +
+                      m_matrix.right.z * m_vecMoveSpeed.z;
+    f32 localSpeedY = m_matrix.up.x * m_vecMoveSpeed.x + m_matrix.up.y * m_vecMoveSpeed.y +
+                      m_matrix.up.z * m_vecMoveSpeed.z;
+    f32 localSpeedZ = m_matrix.at.x * m_vecMoveSpeed.x + m_matrix.at.y * m_vecMoveSpeed.y +
+                      m_matrix.at.z * m_vecMoveSpeed.z;
+    f32 speed = CVectorSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                            m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                            m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
     f32 scale = 1.0f;
-    if ((u32)(p6 - 3) < 3) scale = spd * 2.0f;
-    else if (p6 == 1) scale = spd * 6.0f;
-    else if (p6 == 6 || p6 == 8) scale = spd + 1.0f;
-    lx *= FUN_0044aa28(dX, scale);
-    ly *= FUN_0044aa28(dY, scale);
-    lz *= FUN_0044aa28(dZ, scale);
-    pf[0x1c] = pf[0] * lx + pf[4] * ly + pf[8] * lz;
-    pf[0x1d] = pf[1] * lx + pf[5] * ly + pf[9] * lz;
-    pf[0x1e] = pf[2] * lx + pf[6] * ly + pf[10] * lz;
+    if ((u32)(flightModel - 3) < 3) {
+        scale = speed * 2.0f;
+    } else if (flightModel == 1) {
+        scale = speed * 6.0f;
+    } else if (flightModel == 6 || flightModel == 8) {
+        scale = speed + 1.0f;
+    }
+    localSpeedX *= Pow(dampX, scale);
+    localSpeedY *= Pow(dampY, scale);
+    localSpeedZ *= Pow(dampZ, scale);
+    m_vecMoveSpeed.x = m_matrix.right.x * localSpeedX + m_matrix.up.x * localSpeedY + m_matrix.at.x * localSpeedZ;
+    m_vecMoveSpeed.y = m_matrix.right.y * localSpeedX + m_matrix.up.y * localSpeedY + m_matrix.at.y * localSpeedZ;
+    m_vecMoveSpeed.z = m_matrix.right.z * localSpeedX + m_matrix.up.z * localSpeedY + m_matrix.at.z * localSpeedZ;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea6c8);
@@ -2098,51 +2156,69 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003eda48(f32 r, f32 g, void* self, f32* pos, f32* mat, s16 type) {
-    u8* pu = (u8*)self;
-    if (pu[0x2bd] != 0) {
-        pu[0x2bd]--;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 CVehicle::DoBladeCollision(f32 radius, f32 damageMultiplier, CVectorPad* pos, CMatrix* matrix, s16 rotorType) {
+    if (m_nUnk2BD != 0) {
+        m_nUnk2BD--;
         return 0;
     }
-    f32 minB[3] = { pos[0] - r, pos[1] - r, pos[2] - r };
-    f32 maxB[3] = { pos[0] + r, pos[1] + r, pos[2] + r };
-    FUN_001aa8a0(D_00711ec0, minB, maxB);
-    FUN_0031a1c0(r, &D_00711eb0, pos);
-    FUN_0031a1e0(r, D_00711f10, pos, 0, 0);
-    D_00711ee4 = 1;
-    D_00711ee8 = D_00711f10;
-    f32 worldPos[3];
-    worldPos[0] = mat[0] * D_00711eb0 + mat[4] * D_00711eb4 + mat[8] * D_00711eb8 + mat[12];
-    worldPos[1] = mat[1] * D_00711eb0 + mat[5] * D_00711eb4 + mat[9] * D_00711eb8 + mat[13];
-    worldPos[2] = mat[2] * D_00711eb0 + mat[6] * D_00711eb4 + mat[10] * D_00711eb8 + mat[14];
-    s32 x0 = (s32)((worldPos[0] - r) * 0.0125f + 30.0f);
-    s32 y0 = (s32)((worldPos[1] - r) * 0.0125f + 25.0f);
-    s32 x1 = (s32)((worldPos[0] + r) * 0.0125f + 30.0f);
-    s32 y1 = (s32)((worldPos[1] + r) * 0.0125f + 25.0f);
-    if (x0 < 0) x0 = 0; if (x0 > 49) x0 = 49;
-    if (y0 < 0) y0 = 0; if (y0 > 49) y0 = 49;
-    if (x1 < 0) x1 = 0; if (x1 > 50) x1 = 50;
-    if (y1 < 0) y1 = 0; if (y1 > 50) y1 = 50;
-    if (D_00486468 < 0xffff) D_00486468++;
-    else { FUN_001943b8(); D_00486468 = 1; }
+    CVectorPad minB(pos->x - radius, pos->y - radius, pos->z - radius);
+    CVectorPad maxB(pos->x + radius, pos->y + radius, pos->z + radius);
+    FUN_001aa8a0(&gRotorColModel.m_boundBox, &minB, &maxB);
+    FUN_0031a1c0(radius, &gRotorColModel, pos);
+    gRotorColSphere.Set(radius, *pos, 0, 0);
+    gRotorColModel.m_nNumSpheres = 1;
+    gRotorColModel.m_pSpheres = &gRotorColSphere;
+
+    CVectorPad worldPos = (*matrix) * gRotorColModel.m_boundSphere.m_vecCenter;
+    s32 x0 = CWorld::GetSectorIndexX(worldPos.x - radius);
+    s32 y0 = CWorld::GetSectorIndexY(worldPos.y - radius);
+    s32 x1 = CWorld::GetSectorIndexX(worldPos.x + radius);
+    s32 y1 = CWorld::GetSectorIndexY(worldPos.y + radius);
+    if (x0 < 0) x0 = 0;
+    if (x0 > 49) x0 = 49;
+    if (y0 < 0) y0 = 0;
+    if (y0 > 49) y0 = 49;
+    if (x1 < 0) x1 = 0;
+    if (x1 > 50) x1 = 50;
+    if (y1 < 0) y1 = 0;
+    if (y1 > 50) y1 = 50;
+
+    CWorld::AdvanceCurrentScanCode();
     s32 hit = 0;
-    f32 zVec[3] = { 0.0f, 0.0f, 0.0f };
-    f32 tmp[4];
+    CVectorPad turnSpeed(0.0f, 0.0f, 0.0f);
+    CColPoint colPoints;
     for (s32 y = y0; y <= y1; y++) {
         for (s32 x = x0; x <= x1; x++) {
-            u8* sec = (u8*)FUN_00472698(x, y);
-            s32 offs[10] = { 0, 4, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0xc, 0x10 };
+            CSector* sector = CWorld::GetSector(x, y);
+            CPtrListDoubleLink* lists[10] = {
+                &sector->m_buildings,
+                &sector->m_buildingsOverlap,
+                &sector->m_unk14,
+                &sector->m_unk18,
+                &sector->m_vehicles,
+                &sector->m_vehiclesOverlap,
+                &sector->m_peds,
+                &sector->m_pedsOverlap,
+                &sector->m_objects,
+                &sector->m_objectsOverlap
+            };
             for (s32 k = 0; k < 10; k++) {
-                f32 gg = (k == 6 || k == 7) ? 0.0f : g;
-                if (FUN_003ee308(r, gg, self, sec + offs[k], &D_00711eb0, mat, worldPos, tmp, zVec, type) != 0) hit = 1;
+                f32 listDamage = (k == 6 || k == 7) ? 0.0f : damageMultiplier;
+                if (BladeColSectorList(radius, listDamage, lists[k], &gRotorColModel, matrix, &worldPos,
+                                       &colPoints, &turnSpeed, rotorType) != 0) {
+                    hit = 1;
+                }
             }
         }
     }
-    D_00711ee4 = 0;
-    D_00711ee8 = 0;
-    pu[0x2bd] = hit ? 0 : 12;
+    gRotorColModel.m_nNumSpheres = 0;
+    gRotorColModel.m_pSpheres = NULL;
+    m_nUnk2BD = hit ? 0 : 12;
     return hit;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003eda48);
@@ -2156,30 +2232,35 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", func_003EE15C);
 extern "C" {
 
 #ifdef NON_MATCHING
-s32 FUN_003ee308(f32 r, f32 g, void* self, void* sec, void* a, void* b, f32* c, f32* d, f32* e, s16 f) {
-    s32* node = *(s32**)sec;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubleLink* list,
+                                 CColModel* rotorColModel, CMatrix* matrix, const CVectorPad* worldPos,
+                                 CColPoint* colPoints, CVectorPad* turnSpeed, s16 rotorType) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     s32 hit = 0;
-    f32* ps = (f32*)self;
-    while (node != 0) {
-        f32* ent = (f32*)node[0];
-        node = (s32*)node[2];
-        u8* pe = (u8*)ent;
-        if (ent != ps && ((*(u64*)(pe + 0x48) >> 9) & 1) != 0 && *(s16*)(pe + 0x54) != D_00486468) {
-            *(s16*)(pe + 0x54) = D_00486468;
-            s16 model = *(s16*)(pe + 0x56);
-            void* col = ((*(u64*)(pe + 0x48) & 0xe) == 6)
-                ? FUN_00328fe8((model < D_004CD10C) ? D_00486518[model] : 0, (s32)ent[0x14])
-                : *(void**)((u8*)D_00486518[model] + 0x14);
-            f32* bnd = *(f32**)((u8*)D_00486518[model] + 0x14);
-            f32 wx = ent[0] * bnd[0] + ent[4] * bnd[1] + ent[8] * bnd[2] + ent[12];
-            f32 wy = ent[1] * bnd[0] + ent[5] * bnd[1] + ent[9] * bnd[2] + ent[13];
-            f32 wz = ent[2] * bnd[0] + ent[6] * bnd[1] + ent[10] * bnd[2] + ent[14];
-            f32 dx = c[0] - wx, dy = c[1] - wy, dz = c[2] - wz;
-            f32 rad = bnd[3] + r;
-            if (dx * dx + dy * dy + dz * dz < rad * rad) {
-                s32 n = (col == 0) ? 0 : FUN_002b8ed0(b, a, ent, col, D_004e4ab0, 0, 0);
-                if (n > 0) {
-                    if ((*(u64*)(pe + 0x48) & 0xe) == 6) {
+    while (node != NULL) {
+        CEntity* entity = static_cast<CEntity*>(node->pItem);
+        node = node->pPrev;
+        if (entity != this && entity->UsesCollision() &&
+            entity->m_nScanCode != CWorld::GetCurrentScanCode()) {
+            entity->m_nScanCode = CWorld::GetCurrentScanCode();
+            s16 model = entity->m_nModelIndex;
+            CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(model);
+            CColModel* entityColModel = entity->IsPed()
+                ? static_cast<CColModel*>(FUN_00328fe8(modelInfo, entity->m_pRwObject))
+                : modelInfo->GetColModel();
+            CColModel* boundingColModel = modelInfo->GetColModel();
+            CVectorPad worldCenter = entity->m_matrix * boundingColModel->m_boundSphere.m_vecCenter;
+            f32 dx = worldPos->x - worldCenter.x;
+            f32 dy = worldPos->y - worldCenter.y;
+            f32 dz = worldPos->z - worldCenter.z;
+            f32 combinedRadius = boundingColModel->m_boundSphere.m_fRadius + radius;
+            if (dx * dx + dy * dy + dz * dz < combinedRadius * combinedRadius) {
+                s32 numCollisions = (entityColModel == NULL) ? 0
+                    : FUN_002b8ed0(matrix, rotorColModel, entity, entityColModel, D_004e4ab0, 0, 0);
+                if (numCollisions > 0) {
+                    if (entity->IsPed()) {
                         hit = 1;
                     } else if (model != 0x159) {
                         hit = 1;
@@ -2190,6 +2271,7 @@ s32 FUN_003ee308(f32 r, f32 g, void* self, void* sec, void* a, void* b, f32* c, 
     }
     return hit;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ee308);
@@ -2210,20 +2292,24 @@ void FUN_003eee30(void* unused, void* obj) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_003eee68(void* self) {
-    void* rw = *(void**)((u8*)self + 0x50);
-    s32 alpha = FUN_0036ed68(rw);
-    if ((*(u64*)((u8*)self + 0x260) & 0x0800000000000000ULL) == 0) {
-        if (alpha < 0xff) {
-            alpha += 0x10;
-            if (alpha > 0xff) alpha = 0xff;
-        }
-    } else {
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::UpdateClumpAlpha() {
+    s32 alpha = FUN_0036ed68(m_pRwObject);
+    if (m_bFadeOut) {
         alpha -= 8;
-        if (alpha < 0) alpha = 0;
+        if (alpha < 0) {
+            alpha = 0;
+        }
+    } else if (alpha < 255) {
+        alpha += 16;
+        if (alpha > 255) {
+            alpha = 255;
+        }
     }
-    FUN_0036ed60(rw, alpha);
+    FUN_0036ed60(m_pRwObject, alpha);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003eee68);
@@ -2231,19 +2317,21 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003eeee0(void* self) {
-    u8* pu = (u8*)self;
-    f32* pf = (f32*)self;
-    u8* col = *(u8**)((u8*)D_00486518[*(s16*)(pu + 0x56)] + 0x14);
-    f32 dist = (*(f32*)(col + 0x24) - *(f32*)(col + 0x14)) * 0.5f + 3.0f;
-    f32 endPos[3] = { pf[12] + pf[4] * dist, pf[13] + pf[5] * dist, pf[14] + pf[6] * dist };
-    u8 colBuf[64];
-    void* hitEnt = 0;
-    if (FUN_001908c0(endPos, pf + 12, colBuf, &hitEnt, 1, 1, 0, 0) == 0 || hitEnt == self) {
-        return 1;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsClearToDriveAway() {
+    CBaseModelInfo* modelInfo = CModelInfo::ms_modelInfoPtrs[m_nModelIndex];
+    CColModel* colModel = modelInfo->GetColModel();
+    f32 dist = (colModel->m_boundBox.m_vecMax.y - colModel->m_boundBox.m_vecMin.y) * 0.5f + 3.0f;
+    CVectorPad endPos = m_matrix.pos + m_matrix.up * dist;
+    CColPoint colPoint;
+    CEntity* hitEntity = NULL;
+    if (FUN_001908c0(&endPos, &m_matrix.pos, &colPoint, &hitEntity, 1, 1, 0, 0) == 0 || hitEntity == this) {
+        return true;
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003eeee0);

@@ -105,8 +105,24 @@ struct tHandlingData {
 };
 
 struct tFlyingHandlingData {
-    u8 m_pad00[0x50];               // 0x00..0x4F
+    f32 m_fThrust;                  // 0x00
+    f32 m_fThrustFallOff;           // 0x04
+    f32 m_fYaw;                     // 0x08
+    f32 m_fYawStab;                 // 0x0C
+    f32 m_fSideSlip;                // 0x10
+    f32 m_fRoll;                    // 0x14
+    f32 m_fRollStab;                // 0x18
+    f32 m_fPitch;                   // 0x1C
+    f32 m_fPitchStab;               // 0x20
+    f32 m_fFormLift;                // 0x24
+    f32 m_fAttackLift;              // 0x28
+    f32 m_fMoveRes;                 // 0x2C
+    CVector m_vecTurnRes;           // 0x30..0x3B
+    CVector m_vecSpeedRes;          // 0x3C..0x47
+    u8 m_pad48[0x08];               // 0x48..0x4F
     f32 m_fGearUpR;                 // 0x50
+    u8 m_pad54[0x04];               // 0x54..0x57
+    f32 m_fUnk58;                   // 0x58
 };
 
 enum tComponent {
@@ -360,7 +376,8 @@ public:
             u64 m_nFlags260Pad54_55 : 2;
             u64 m_bTakeLessDamage : 1; // 0x260 bit 56
             u64 m_bIsDamaged : 1;       // 0x260 bit 57
-            u64 m_nFlags260Pad58_59 : 2;
+            u64 m_nFlags260Pad58 : 1;   // 0x260 bit 58
+            u64 m_bFadeOut : 1;         // 0x260 bit 59
             u64 m_bIsBeingCarJacked : 1; // 0x260 bit 60
             u64 m_nFlags260Pad61 : 1;
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
@@ -552,10 +569,18 @@ public:
     bool IsLawEnforcementVehicle(void) __asm__("FUN_003ea160");
     bool ShufflePassengersToMakeSpace(void) __asm__("FUN_003ea1a0");
     void ExtinguishCarFire(void) __asm__("FUN_003ea548");
+    void FlyingControl(f32 steerLR, f32 steerUD, f32 unused, f32 throttle, s32 flightModel) __asm__("FUN_003ea6c8");
+    s32 DoBladeCollision(f32 radius, f32 damageMultiplier, CVectorPad* pos, CMatrix* matrix, s16 rotorType) __asm__("FUN_003eda48");
+    s32 BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubleLink* list, CColModel* rotorColModel,
+                           CMatrix* matrix, const CVectorPad* worldPos, CColPoint* colPoints,
+                           CVectorPad* turnSpeed, s16 rotorType) __asm__("FUN_003ee308");
+    void UpdateClumpAlpha(void) __asm__("FUN_003eee68");
+    bool IsClearToDriveAway(void) __asm__("FUN_003eeee0");
 }; // 0x3B0 bytes
 
 bool IsVehiclePointerValid(CVehicle* pVehicle) __asm__("FUN_003e9fb0");
 void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle) __asm__("FUN_003e9ec8");
+f32 GetFlyingHeightLimit(f32 height, s32 unused, s32 flightModel) __asm__("FUN_003ea618");
 
 class CAutomobile : public CVehicle {
 public:
