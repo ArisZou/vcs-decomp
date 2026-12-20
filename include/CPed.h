@@ -419,12 +419,15 @@ public:
             u64 bIsLanding : 1;         // 0x1C8 bit 13 (0x2000)
             u64 bIsRunning : 1;         // 0x1C8 bit 14 (0x4000)
             u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
-            u64 m_nPedFlags0Pad16_17 : 2;  // 0x1C8 bits 16..17
+            u64 bVehEnterDoorIsBlocked : 1; // 0x1C8 bit 16
+            u64 bCanPedEnterSeekedCar : 1;  // 0x1C8 bit 17
             u64 bRespondsToThreats : 1;    // 0x1C8 bit 18 (0x40000)
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
             u64 m_nPedFlags0Pad20 : 1;     // 0x1C8 bit 20
             u64 bUpdateAnimHeading : 1;   // 0x1C8 bit 21 (0x200000)
-            u64 m_nPedFlags0Pad22_28 : 7; // 0x1C8 bits 22..28
+            u64 m_nPedFlags0Pad22_25 : 4; // 0x1C8 bits 22..25
+            u64 bGonnaInvestigateEvent : 1; // 0x1C8 bit 26
+            u64 m_nPedFlags0Pad27_28 : 2; // 0x1C8 bits 27..28
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bUsePedNodeSeek : 1;    // 0x1C8 bit 30 (0x40000000)
             u64 bAvoidanceUpdateEnabled : 1; // 0x1C8 bit 31 (0x80000000)
@@ -464,7 +467,8 @@ public:
             u64 bCullExtraFarAway : 1;            // 0x1D0 bit 2 (0x4)
             u64 m_nPedFlagsPad3 : 1;
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
-            u64 m_nPedFlagsPad5_6 : 2;
+            u64 bCollidedWithMyVehicle : 1;       // 0x1D0 bit 5
+            u64 m_nPedFlagsPad6 : 1;              // 0x1D0 bit 6
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
             u64 bShakeFist : 1;                  // 0x1D0 bit 8 (0x100)
             u64 m_nPedFlagsPad9 : 1;
@@ -1031,6 +1035,11 @@ public:
     bool FacePhone() __asm__("FUN_0020ae78");
     bool MakePhonecall() __asm__("FUN_0020afe0");
     void ClearAnswerMobile() __asm__("FUN_0020b1c0");
+    void AnswerMobile() __asm__("FUN_0020b280");
+    void SetSeekCar(CVehicle* car, s16 doorNode) __asm__("FUN_0020b460");
+    void SeekCar() __asm__("FUN_0020b558");
+    bool CheckForExplosions(CVector2D& area) __asm__("FUN_0020bfa0");
+    CPed* CheckForGunShots() __asm__("FUN_0020c198");
     void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
