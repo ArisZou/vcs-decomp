@@ -347,10 +347,8 @@ extern "C" {
     void FUN_00215150(u8* ped);
     void FUN_00215160(void);
     void FUN_00215188(void);
-    void* FUN_00215868(f32 blend, u8* ped, void* clump, s32 group, s32 animId);
     void* FUN_00215928(u8* ped, void* clump, s32 group, s32 animId);
     void* FUN_002159a8(u8* ped, void* clump, s32 animId);
-    void FUN_002159e8(u8* ped, s32* out);
 }
 
 extern u8* D_00481960;
@@ -2151,7 +2149,7 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_0020afe0);
 
 void FUN_0020b048(void* assoc, u8* ped) {
     if (*(s32*)(ped + 0x8c4) == 0x24) {
-        FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xa1);
+        reinterpret_cast<CPed*>(ped)->BlendAnimation(4.0f, *reinterpret_cast<void**>(ped + 0x50), 0, 0xa1);
     }
 }
 
@@ -2171,7 +2169,7 @@ void FUN_0020b0e0(u8* ped) {
     if (state != 0x24 && state != 0x39 && state != 0x3a) {
         FUN_00219340(ped, 0x24);
         FUN_001dd560(-4.0f, ped, *(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578));
-        void* assoc = FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x9f);
+        CAnimBlendAssociation* assoc = reinterpret_cast<CPed*>(ped)->BlendAnimation(4.0f, *reinterpret_cast<void**>(ped + 0x50), 0, 0x9f);
         FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_0020b048, ped);
         *(s32*)(ped + 0x6c8) = 0x7fffffff;
         if (*(s32*)(ped + 0x68c) == 0x30) {
@@ -4041,7 +4039,7 @@ void FUN_00211bb8(u8* assoc, u8* ped) {
     }
     FUN_002183c0(ped, 10);
     *(f32*)(assoc + 0x24) = -1000.0f;
-    u8* newAssoc = (u8*)FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), 0x3c, 0x104);
+    u8* newAssoc = reinterpret_cast<u8*>(reinterpret_cast<CPed*>(ped)->BlendAnimation(1000.0f, *reinterpret_cast<void**>(ped + 0x50), 0x3c, 0x104));
     FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_00211b58, ped);
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x400ULL;
@@ -4054,7 +4052,7 @@ void FUN_00211c70(u8* assoc, u8* ped) {
     }
     FUN_002183c0(ped, 0xc);
     *(f32*)(assoc + 0x24) = -1000.0f;
-    u8* newAssoc = (u8*)FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), 0x3c, 0x103);
+    u8* newAssoc = reinterpret_cast<u8*>(reinterpret_cast<CPed*>(ped)->BlendAnimation(1000.0f, *reinterpret_cast<void**>(ped + 0x50), 0x3c, 0x103));
     FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_00211bb8, ped);
     *(f32*)(newAssoc + 0x2c) = 1.0f;
     *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x300ULL;
@@ -4067,15 +4065,15 @@ void CPed::ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) {
         return;
     }
     if (ped->m_nClimbPhase != CLIMB_PHASE_STARTED) {
-        FUN_00215868(10.0f, reinterpret_cast<u8*>(ped), ped->m_pRwObject, 0x3c, 0x105);
+        ped->BlendAnimation(10.0f, ped->m_pRwObject, 0x3c, 0x105);
         FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211b58), ped);
         return;
     }
     ped->bIsStanding = false;
     ped->m_nClimbPhase = CLIMB_PHASE_MOUNT;
     assoc->m_fBlendDelta = -1000.0f;
-    CAnimBlendAssociation* newAssoc = static_cast<CAnimBlendAssociation*>(
-        FUN_00215868(1000.0f, reinterpret_cast<u8*>(ped), ped->m_pRwObject, 0x3c, 0x102));
+    CAnimBlendAssociation* newAssoc =
+        ped->BlendAnimation(1000.0f, ped->m_pRwObject, 0x3c, 0x102);
     newAssoc->m_fSpeed = 1.0f;
     FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211c70), ped);
     FUN_002fa458(0.0f, 1.0f, D_00520D60, ped->m_audioEntityId, 0x18);
@@ -4094,8 +4092,8 @@ void CPed::StartClimb(CPedClimbData* data) {
         FUN_00392e68(this);
         SetPedState(PED_CLIMB);
         FUN_00217f60(this, data->m_pEntity, &data->m_vecPos);
-        CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
-            FUN_00215868(1000.0f, reinterpret_cast<u8*>(this), m_pRwObject, 0x3c, 0x101));
+        CAnimBlendAssociation* assoc =
+            BlendAnimation(1000.0f, m_pRwObject, 0x3c, 0x101);
         FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(ClimbStartCB), this);
         assoc->m_fSpeed = 1.0f;
         m_fRotationDest = m_fRotationCur;
@@ -4146,7 +4144,7 @@ void CPed::ProcessClimb() {
 
     if (phase == CLIMB_PHASE_DETECT) {
         CPedClimbData data;
-        FUN_002159e8(reinterpret_cast<u8*>(this), reinterpret_cast<s32*>(&data));
+        FindClimbObstacle(&data);
         if (data.m_bFound != 0) {
             CVectorPad pos = data.m_vecPos;
             pos.z += 0.05f;
@@ -5126,20 +5124,21 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002156c0);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00215868(f32 blend, u8* ped, void* clump, s32 group, s32 animId) {
-    s32 g = group;
-    s32 a = animId;
-    CPed* pPed = reinterpret_cast<CPed*>(ped);
-    pPed->FadeOutSwimIncompatibleAnims(clump);
-    pPed->TranslateAnim(clump, &g, &a);
-    u8* cur = (u8*)FUN_00219438(ped);
-    if (cur != NULL && (*(s16*)(cur + 0x30) != a || *(s16*)(cur + 0x32) != g)) {
-        FUN_00219418(ped, NULL);
+CAnimBlendAssociation* CPed::BlendAnimation(f32 blendDelta, void* clump, s32 groupId, s32 animId) {
+    s32 group = groupId;
+    s32 anim = animId;
+    FadeOutSwimIncompatibleAnims(clump);
+    TranslateAnim(clump, &group, &anim);
+    CAnimBlendAssociation* currentAnim = GetVehicleAnim();
+    if (currentAnim != NULL &&
+        (currentAnim->m_nAnimId != anim || currentAnim->m_nGroupId != group)) {
+        SetVehicleAnim(NULL);
     }
     if (D_0048F048 == NULL) {
         FUN_0046fe00();
     }
-    return FUN_00225148(blend, D_0048F048, clump, g, a);
+    return static_cast<CAnimBlendAssociation*>(
+        FUN_00225148(blendDelta, D_0048F048, clump, group, anim));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00215868);
@@ -5169,79 +5168,80 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002159a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002159e8(u8* ped, s32* out) {
-    Vec4Pad hitPos, hitNorm, start, end, step;
-    s32 hitEnt[4];
-    f32 halfH = *(f32*)(*(u32*)(D_00486518[*(s16*)(ped + 0x56)] + 0x14) + 0xc) * 0.5f;
-    start.x = *(f32*)(ped + 0x30) + halfH * *(f32*)(ped + 0x20) + *(f32*)(ped + 0x10) * 0.24f;
-    start.y = *(f32*)(ped + 0x34) + halfH * *(f32*)(ped + 0x24) + *(f32*)(ped + 0x14) * 0.24f;
-    start.z = *(f32*)(ped + 0x38) + halfH * *(f32*)(ped + 0x28) + *(f32*)(ped + 0x18) * 0.24f;
-    step.x = *(f32*)(ped + 0x10) * 1.5f;
-    step.y = *(f32*)(ped + 0x14) * 1.5f;
-    step.z = *(f32*)(ped + 0x18) * 1.5f;
-    end.x = start.x + step.x;
-    end.y = start.y + step.y;
-    end.z = start.z + step.z;
-    if (FUN_001908c0(&start, &end, &hitPos, out + 2, 1, 1, 0, 1) != 1) {
-        start.x = *(f32*)(ped + 0x30) + *(f32*)(ped + 0x10) * 0.24f;
-        start.y = *(f32*)(ped + 0x34) + *(f32*)(ped + 0x14) * 0.24f;
-        start.z = *(f32*)(ped + 0x38) + *(f32*)(ped + 0x18) * 0.24f;
-        end.x = start.x + step.x;
-        end.y = start.y + step.y;
-        end.z = start.z + step.z;
-        if (FUN_001908c0(&start, &end, &hitPos, out + 2, 1, 1, 0, 1) != 1) {
-            out[0] = 0;
+void CPed::FindClimbObstacle(CPedClimbData* data) {
+    CColPoint colPoint;
+    CVectorPad start, end, step;
+    CEntity* hitEntity = NULL;
+
+    f32 halfH = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius * 0.5f;
+    start = m_matrix.pos + m_matrix.at * halfH + m_matrix.up * 0.24f;
+    step = m_matrix.up * 1.5f;
+    end = start + step;
+    if (CWorld::ProcessLineOfSight(&start, &end, &colPoint, &data->m_pEntity,
+                                   1, 1, 0, 1, 0, 0, 0, 0, 0) != 1) {
+        start = m_matrix.pos + m_matrix.up * 0.24f;
+        end = start + step;
+        if (CWorld::ProcessLineOfSight(&start, &end, &colPoint, &data->m_pEntity,
+                                       1, 1, 0, 1, 0, 0, 0, 0, 0) != 1) {
+            data->m_bFound = 0;
             return;
         }
     }
-    f32 dx = hitPos.x - start.x;
-    f32 dy = hitPos.y - start.y;
-    f32 dz = hitPos.z - start.z;
-    f32 hSq = dx * dx + dy * dy;
-    f32 lenSq = hSq + dz * dz;
-    ((f32*)out)[1] = sqrtf(hSq);
+
+    CVectorPad dir = colPoint.m_vecPosition - start;
+    f32 hSq = dir.x * dir.x + dir.y * dir.y;
+    f32 lenSq = hSq + dir.z * dir.z;
+    data->m_fDistance = sqrtf(hSq);
     if (lenSq <= 0.0f) {
-        dx = 1.0f;
+        dir.x = 1.0f;
     } else {
         f32 inv = 1.0f / sqrtf(lenSq);
-        dx *= inv; dy *= inv; dz *= inv;
+        dir.x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
     }
-    f32 nx = hitNorm.x;
-    f32 ny = hitNorm.y;
-    f32 nLenSq = nx * nx + ny * ny;
+
+    CVectorPad normal;
+    normal.x = colPoint.m_vecNormal.x;
+    normal.y = colPoint.m_vecNormal.y;
+    normal.z = 0.0f;
+    f32 nLenSq = normal.x * normal.x + normal.y * normal.y;
     if (0.0f < nLenSq) {
         f32 inv = 1.0f / sqrtf(nLenSq);
-        nx *= inv; ny *= inv;
+        normal.x *= inv;
+        normal.y *= inv;
     } else {
-        nx = 1.0f; ny = 0.0f;
+        normal.x = 1.0f;
+        normal.y = 0.0f;
     }
-    f32 thresh = (0.0f < ny * dx + (-nx) * dy) ? 0.88f : 0.939f;
-    if (thresh < -nx * dx + -ny * dy) {
-        Vec4Pad up2, top;
-        up2.x = *(f32*)(ped + 0x20) * 2.0f; up2.y = *(f32*)(ped + 0x24) * 2.0f; up2.z = *(f32*)(ped + 0x28) * 2.0f;
-        top.x = start.x + up2.x; top.y = start.y + up2.y; top.z = start.z + up2.z;
-        if (FUN_0018fc88(&start, &top, 1, 1, 0, 1, 0, 0) != 1) {
-            out[0] = 0;
+
+    f32 thresh = (0.0f < normal.y * dir.x + (-normal.x) * dir.y) ? 0.88f : 0.939f;
+    if (thresh < -normal.x * dir.x + -normal.y * dir.y) {
+        CVectorPad up2 = m_matrix.at * 2.0f;
+        CVectorPad top = start + up2;
+        if (CWorld::GetIsLineOfSightClear(&start, &top, 1, 1, 0, 1, 0, 0) != 1) {
+            data->m_bFound = 0;
             return;
         }
-        f32 adv = ((f32*)out)[1] + 0.1f;
-        Vec4Pad p1, p2;
-        p1.x = start.x + adv * *(f32*)(ped + 0x10); p1.y = start.y + adv * *(f32*)(ped + 0x14); p1.z = start.z + adv * *(f32*)(ped + 0x18);
-        p2.x = p1.x + up2.x; p2.y = p1.y + up2.y; p2.z = p1.z + up2.z;
-        if (FUN_001921a0(p1.z, &p2, &hitPos, hitEnt, 1, 1, 0, 1, 0) == 1) {
-            if ((hitEnt[0] == 0 || (*(u64*)(hitEnt[0] + 0x48) & 0xeULL) != 4) && hitNorm.z < 0.866f) {
-                out[0] = 0;
+        f32 adv = data->m_fDistance + 0.1f;
+        CVectorPad p1 = start + m_matrix.up * adv;
+        CVectorPad p2 = p1 + up2;
+        if (CWorld::ProcessVerticalLine(p1.z, &p2, &colPoint, &hitEntity,
+                                        1, 1, 0, 1, 0, 0, NULL, 0) == 1) {
+            if ((hitEntity == NULL || !hitEntity->IsVehicle()) &&
+                colPoint.m_vecNormal.z < 0.866f) {
+                data->m_bFound = 0;
                 return;
             }
-            *(Vec4Pad*)(out + 4) = hitPos;
-            ((f32*)out)[4] -= *(f32*)(ped + 0x10) * 0.1f;
-            ((f32*)out)[5] -= *(f32*)(ped + 0x14) * 0.1f;
-            ((f32*)out)[6] -= *(f32*)(ped + 0x18) * 0.1f;
-            out[0] = 1;
+            data->m_vecPos = colPoint.m_vecPosition;
+            data->m_vecPos.x -= m_matrix.up.x * 0.1f;
+            data->m_vecPos.y -= m_matrix.up.y * 0.1f;
+            data->m_vecPos.z -= m_matrix.up.z * 0.1f;
+            data->m_bFound = 1;
             return;
         }
     }
-    out[0] = 0;
+    data->m_bFound = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002159e8);
