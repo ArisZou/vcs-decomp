@@ -2765,12 +2765,13 @@ u64 CRunningScript_IsCarDead(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d15c8);
 #endif
 
+u64 CRunningScript_IsCarModel(CRunningScript* script) __asm__("FUN_003d16a8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d16a8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarModel(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     script->UpdateCompareFlag(veh->m_nModelIndex == params[1].i);
     return 0;
 }
@@ -2778,12 +2779,13 @@ u64 FUN_003d16a8(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d16a8);
 #endif
 
+u64 CRunningScript_GiveCarAlarm(CRunningScript* script) __asm__("FUN_003d1788");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1788(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_GiveCarAlarm(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     veh->m_nAlarmState = 0xFFFF;
     return 0;
 }
@@ -2791,12 +2793,13 @@ u64 FUN_003d1788(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1788);
 #endif
 
+u64 CRunningScript_SetCarAlarm(CRunningScript* script) __asm__("FUN_003d17d8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d17d8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarAlarm(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     veh->m_nAlarmState = 15000;
     return 0;
 }
@@ -2816,10 +2819,11 @@ u64 FUN_003d1828(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1828);
 #endif
 
+u64 CRunningScript_CreateCarGenerator(CRunningScript* script) __asm__("FUN_003d18e8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d18e8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_CreateCarGenerator(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 12, params);
     params[0].i = FUN_003da360(params[0].f, params[1].f, params[2].f, params[3].f,
                                params[4].i, params[5].i, params[6].i,
@@ -2832,10 +2836,11 @@ u64 FUN_003d18e8(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d18e8);
 #endif
 
+u64 CRunningScript_SwitchCarGenerator(CRunningScript* script) __asm__("FUN_003d1988");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1988(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SwitchCarGenerator(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
     CCarGenerator* gen = &D_00749168[params[0].uh];
     if (params[1].i == 0) {
@@ -2852,12 +2857,13 @@ u64 FUN_003d1988(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1988);
 #endif
 
+u64 CRunningScript_GetCarHeading(CRunningScript* script) __asm__("FUN_003d1a28");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1a28(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_GetCarHeading(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     f32 heading = veh->GetForward().Heading();
     heading *= 57.295776f;
     if (heading < 0.0f) {
