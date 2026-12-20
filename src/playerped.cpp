@@ -503,12 +503,18 @@ void CPlayerPed::SetInitialState(void) {
     m_nFadeDrunkenness = 0;
     m_nAdrenalineTime = 0;
     m_bAdrenalineActive = false;
-    D_004CD168 = 1.0f;
+    CTimer::ms_fTimeScale = 1.0f;
     FUN_00218478(this, NULL);
-    CVector zeroSeekPos = { 0.0f, 0.0f, 0.0f };
+    CVector zeroSeekPos;
+    zeroSeekPos.x = 0.0f;
+    zeroSeekPos.y = 0.0f;
+    zeroSeekPos.z = 0.0f;
     FUN_00218500(this, &zeroSeekPos);
     FUN_002185d0(this, 0);
-    CVector zeroFleePos = { 0.0f, 0.0f, 0.0f };
+    CVector zeroFleePos;
+    zeroFleePos.x = 0.0f;
+    zeroFleePos.y = 0.0f;
+    zeroFleePos.z = 0.0f;
     FUN_00218640(this, &zeroFleePos);
     m_fleeTimer = 0;
     m_objective = 0;
@@ -546,15 +552,13 @@ void CPlayerPed::SetInitialState(void) {
         void* mem = FUN_00131380(0x1F0);
         CObject* dummy = static_cast<CObject*>(FUN_00130f40(mem, *(s16*)(D_0048A040 + 0x86), 0));
         m_pAimDummy = dummy;
-        dummy->ObjectCreatedBy = 5;
+        dummy->ObjectCreatedBy = CONTROLLED_SUB_OBJECT;
         FUN_0018f8f8(m_pAimDummy);
     }
-    CVectorPad zeroPad;
-    zeroPad.x = 0.0f;
-    zeroPad.y = 0.0f;
-    zeroPad.z = 0.0f;
-    zeroPad.pad = 0.0f;
-    m_vecAimCarPos = zeroPad;
+    m_vecAimCarPos.x = 0.0f;
+    m_vecAimCarPos.y = 0.0f;
+    m_vecAimCarPos.z = 0.0f;
+    m_vecAimCarPos.pad = 0.0f;
 
     m_pAimDummy->m_matrix = m_matrix;
     m_pAimDummy->UpdateRW();
