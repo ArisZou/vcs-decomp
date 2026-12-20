@@ -2,6 +2,7 @@
 #define CPED_H
 
 #include "CPhysical.h"
+#include "CCollision.h"
 #include "CWeapon.h"
 #include "CWanted.h"
 
@@ -306,11 +307,17 @@ public:
         PED_DRIVING = 0x37,
         PED_DEAD = 0x3A,
     };
-    u8 m_pad160[0x30];          // 0x160..0x18F
-    u32 m_nField190;            // 0x190..0x193
+    u8 m_pad160[0x30];          // 0x160..0x18F (CStoredCollPoly)
+    u32 m_nField190;            // 0x190..0x193 (CStoredCollPoly::valid)
     u8 m_pad194[0x0C];          // 0x194..0x19F
-    u32 m_nField1A0;            // 0x1A0..0x1A3
+    union {
+        f32 m_fCollisionSpeed;  // 0x1A0..0x1A3
+        u32 m_nField1A0;        // legacy alias
+    };
     u32 m_nField1A4;            // 0x1A4..0x1A7
+    inline CStoredCollPoly& GetCollPoly() {
+        return *reinterpret_cast<CStoredCollPoly*>(m_pad160);
+    }
     u8 m_pad1A8[0x18];          // 0x1A8..0x1BF
     CEntity* m_pTrackedEntity;  // 0x1C0..0x1C3
     u8 m_pad1C4[0x04];          // 0x1C4..0x1C7
@@ -348,7 +355,9 @@ public:
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_53 : 3;
             u64 bObstacleShowedUpDuringKillObjective : 1; // 0x1C8 bit 54 (0x40000000000000)
-            u64 m_nPedFlags0Pad55_57 : 3;
+            u64 m_nPedFlags0Pad55 : 1;
+            u64 bStillOnValidPoly : 1;  // 0x1C8 bit 56 (0x100000000000000)
+            u64 m_nPedFlags0Pad57 : 1;
             u64 bResetWalkAnims : 1;    // 0x1C8 bit 58 (0x400000000000000)
             u64 m_nPedFlags0Pad59 : 1;
             u64 bOnBoat : 1;            // 0x1C8 bit 60 (0x1000000000000000)
@@ -382,7 +391,9 @@ public:
             u64 bStayInCarOnJack : 1;             // 0x1D0 bit 31 (0x80000000)
             u64 m_nPedFlagsPad32_33 : 2;
             u64 bCanBeShotInVehicle : 1;          // 0x1D0 bit 34 (0x400000000)
-            u64 m_nPedFlagsPad35_41 : 7;
+            u64 m_nPedFlagsPad35_36 : 2;
+            u64 bPushedAlongByCar : 1;            // 0x1D0 bit 37 (0x2000000000)
+            u64 m_nPedFlagsPad38_41 : 4;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
@@ -884,6 +895,7 @@ public:
     void UpdateStamina() __asm__("FUN_001f3060");
     void UpdateSwimmingAnims() __asm__("FUN_001f31a0");
     void ProcessBuoyancy() __asm__("FUN_001f3390");
+    s32 ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoints) __asm__("FUN_001f93b0");
     CPed* FindFightTarget() __asm__("FUN_001f4a60");
     void AlertNearbyPeds() __asm__("FUN_001f4a70");
 };

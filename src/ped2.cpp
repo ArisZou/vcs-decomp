@@ -1733,223 +1733,323 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001f4bf0);
 #endif
 
 
-extern "C" {
-
 // 0x001f93b0
 #ifdef NON_MATCHING
-s32 FUN_001f93b0(u8* ped, u8* ent, void* colPoint) {
-    bool bVar1 = false;
-    s32 lVar12 = 0;
-    f32 fVar16 = D_004CD110 * -0.15f;
-    if ((((*(s64*)(ped + 0x48) << 0x17) >> 0x20) & 1) == 0 && (*(u64*)(ped + 0xE8) & 0x800000000000ULL) == 0) {
+s32 CPed::ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoints) {
+    bool collidedWithBoat = false;
+    s32 belowTorsoCollided = 0;
+    f32 gravityEffect = D_004CD110 * -0.15f;
+
+    if (!UsesCollision() && !m_bJustCheckCollision) {
         return 0;
     }
-    if ((*(u64*)(ent + 0x48) & 0xE) == 4) {
-        s32 vtype = *(s32*)(ent + 0x354);
-        if (vtype == 1 || vtype == 2) bVar1 = true;
-        else if (vtype == 8 && *(s32*)(ped + 0x8C4) == 0x3A) return 0;
-    }
-    if ((*(u64*)(ped + 0xE8) & 0x500000000000ULL) == 0 && (*(u64*)(ent + 0x48) & 0xE) != 6) {
-        if ((((*(s64*)(ped + 0x48) << 0x16) >> 0x20) & 1) == 0) {
-            *(void**)(ped + 0x514) = NULL;
-            if ((*(u32*)(ped + 0x1C8) & 1) != 0) {
-                *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~3ULL) | 2ULL;
-            }
-            *(u64*)(ped + 0x48) |= 0x400ULL;
-            *(u64*)(ped + 0x1C8) &= ~0x100000000000000ULL;
-            *(f32*)(ped + 0x1A0) += sqrtf(*(f32*)(ped + 0x140) * *(f32*)(ped + 0x140) + *(f32*)(ped + 0x144) * *(f32*)(ped + 0x144)) * D_004CD110;
-            bool doGround = false;
-            if (FUN_0020c310(ped) == 0) {
-                if (*(f32*)(ped + 0x1A0) < 1.0f || (*(f32*)(ped + 0x1A0) < 2.0f && *(s32*)(ped + 0x8C4) == 5)) {
-                    doGround = true;
-                }
-            }
-            if (doGround) {
-                f32 pos[3] = {*(f32*)(ped + 0x30), *(f32*)(ped + 0x34), *(f32*)(ped + 0x38)};
-                f32 targetZ = pos[2] - 1.04f;
-                if ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) != 0) pos[2] -= 0.25f;
-                f32 hit[16];
-                if (FUN_002b8d00(targetZ, pos, hit, ped + 0x160) != 0) {
-                    u64 f = *(u64*)(ped + 0x1D0) & 0x20000000ULL;
-                    *(u64*)(ped + 0x1C8) |= 0x100000000000000ULL;
-                    if (f == 0 || hit[2] + 1.04f < *(f32*)(ped + 0x38)) {
-                        *(f32*)(ped + 0x38) = hit[2] + 1.04f;
-                        if (f != 0) *(u64*)(ped + 0x1D0) &= ~0x20000000ULL;
-                    }
-                    void* mi = (*(void* (**)(u8*))(*(s32*)(ped + 0x5C) + 0x70))(ped);
-                    if (FUN_00125f78(mi) == 0 || *(f32*)(ped + 0x148) <= 0.0f) {
-                        f32 vel[4] = {*(f32*)(ped + 0x140), *(f32*)(ped + 0x144), 0.0f, *(f32*)(ped + 0x14C)};
-                        FUN_003562c0(ped, vel);
-                        *(u64*)(ped + 0x1C8) |= 1ULL;
-                    }
-                } else {
-                    *(u32*)(ped + 0x190) = 0;
-                    *(u32*)(ped + 0x1A0) = 0;
-                    *(u64*)(ped + 0x1D0) &= ~2ULL;
-                }
-            } else {
-                *(u32*)(ped + 0x190) = 0;
-                *(u32*)(ped + 0x1A0) = 0;
-                *(u64*)(ped + 0x1D0) &= ~2ULL;
-            }
+
+    if (collidingEnt->IsVehicle()) {
+        s32 vehicleType = static_cast<CVehicle*>(collidingEnt)->m_vehType;
+        if (vehicleType == 1 || vehicleType == 2) {
+            collidedWithBoat = true;
+        } else if (vehicleType == 8 && m_nPedState == PED_DEAD) {
+            return 0;
         }
-        if ((*(u64*)(ped + 0x1C8) & 0x100000000000000ULL) == 0) {
-            f32 pz = *(f32*)(ped + 0x38) - 0.52f;
-            u8* cm = *(u8**)(*(u32*)(*(s16*)(ent + 0x56) * 4 + (u8*)D_00486518) + 0x14);
-            f32 rad = (*(f32*)(cm + 0xC) + 0.52f) - fVar16;
-            if ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) != 0) {
-                f32 dzOff = fVar16;
-                if (bVar1) {
-                    rad += fabsf(fVar16);
-                    dzOff = fVar16 + fVar16;
-                }
-                pz += dzOff;
+    }
+
+    if (!m_bIsVehicleBeingShifted && !bSkipLineCol && !collidingEnt->IsPed()) {
+        if (!bCollisionProcessed) {
+            m_pCurrentPhysSurface = NULL;
+            if (bIsStanding) {
+                bIsStanding = false;
+                bWasStanding = true;
             }
-            f32* c = (f32*)cm;
-            f32 wx = *(f32*)(ent + 0x00) * c[0] + *(f32*)(ent + 0x10) * c[1] + *(f32*)(ent + 0x20) * c[2] + *(f32*)(ent + 0x30);
-            f32 wy = *(f32*)(ent + 0x04) * c[0] + *(f32*)(ent + 0x14) * c[1] + *(f32*)(ent + 0x24) * c[2] + *(f32*)(ent + 0x34);
-            f32 wz = *(f32*)(ent + 0x08) * c[0] + *(f32*)(ent + 0x18) * c[1] + *(f32*)(ent + 0x28) * c[2] + *(f32*)(ent + 0x38);
-            f32 dx = *(f32*)(ped + 0x30) - wx, dy = *(f32*)(ped + 0x34) - wy, dz = pz - wz;
-            if (dx * dx + dy * dy + dz * dz < rad * rad) {
-                f32 pTop[3] = {*(f32*)(ped + 0x30), *(f32*)(ped + 0x34), *(f32*)(ped + 0x38)};
-                f32 pBot[3] = {*(f32*)(ped + 0x30), *(f32*)(ped + 0x34), *(f32*)(ped + 0x38) - 1.04f};
-                if ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) != 0) {
-                    pBot[2] += fVar16;
-                    pTop[2] -= 0.25f;
+            bCollisionProcessed = true;
+            bStillOnValidPoly = false;
+            m_fCollisionSpeed += CVectorSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                                             m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y) * D_004CD110;
+
+            bool checkGround = false;
+            if (IsPlayer() == 0) {
+                if (m_fCollisionSpeed < 1.0f ||
+                    (m_fCollisionSpeed < 2.0f && m_nPedState == 5)) {
+                    checkGround = true;
                 }
-                f32 scale = 1.0f;
-                f32 hit[16];
-                lVar12 = FUN_002b8508(pTop, ent, cm, hit, &scale, 0, 0, ped + 0x160);
-                if (bVar1 && ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) != 0) && lVar12 == 0) {
-                    pTop[2] = pBot[2];
-                    pBot[2] += fVar16;
-                    lVar12 = FUN_002b8508(pTop, ent, cm, hit, &scale, 0, 0, ped + 0x160);
+            }
+            if (checkGround) {
+                CVector pos;
+                pos.x = m_matrix.pos.x;
+                pos.y = m_matrix.pos.y;
+                pos.z = m_matrix.pos.z;
+                f32 potentialGroundZ = pos.z - 1.04f;
+                if (bWasStanding) {
+                    pos.z -= 0.25f;
                 }
-                if (lVar12 != 0) {
-                    bool apply = true;
-                    if ((*(u32*)(ped + 0x1C8) & 1) != 0) {
-                        if (*(f32*)(ped + 0x38) >= hit[2] + 1.04f) {
-                            if (!bVar1 || *(f32*)(ped + 0x38) >= hit[2] + 3.12f) apply = false;
+                CColPoint intersectionPoint;
+                if (FUN_002b8d00(potentialGroundZ, &pos, &intersectionPoint, &GetCollPoly()) != 0) {
+                    bool headStuck = bHeadStuckInCollision;
+                    bStillOnValidPoly = true;
+                    if (!headStuck || intersectionPoint.m_vecPosition.z + 1.04f < m_matrix.pos.z) {
+                        m_matrix.pos.z = intersectionPoint.m_vecPosition.z + 1.04f;
+                        if (headStuck) {
+                            bHeadStuckInCollision = false;
                         }
                     }
+                    CPedHostInfo* hostInfo = GetPedHostInfo();
+                    if (FUN_00125f78(hostInfo) == 0 || m_vecFrictionMoveSpeed.z <= 0.0f) {
+                        CVectorPad speed = m_vecFrictionMoveSpeed;
+                        speed.z = 0.0f;
+                        SetFrictionMoveSpeed(speed);
+                        bIsStanding = true;
+                    }
+                } else {
+                    GetCollPoly().valid = false;
+                    m_fCollisionSpeed = 0.0f;
+                    bHitSteepSlope = false;
+                }
+            } else {
+                GetCollPoly().valid = false;
+                m_fCollisionSpeed = 0.0f;
+                bHitSteepSlope = false;
+            }
+        }
+
+        if (!bStillOnValidPoly) {
+            CVector potentialCenter;
+            potentialCenter.x = m_matrix.pos.x;
+            potentialCenter.y = m_matrix.pos.y;
+            potentialCenter.z = m_matrix.pos.z - 0.52f;
+
+            CColModel* hisColModel = CModelInfo::ms_modelInfoPtrs[collidingEnt->m_nModelIndex]->GetColModel();
+            f32 totalRadius = (hisColModel->m_boundSphere.m_fRadius + 0.52f) - gravityEffect;
+            if (bWasStanding) {
+                if (collidedWithBoat) {
+                    totalRadius += fabsf(gravityEffect);
+                    potentialCenter.z += gravityEffect + gravityEffect;
+                } else {
+                    potentialCenter.z += gravityEffect;
+                }
+            }
+
+            const CVector& boundCenter = hisColModel->m_boundSphere.m_vecCenter;
+            f32 centreX = collidingEnt->m_matrix.right.x * boundCenter.x +
+                          collidingEnt->m_matrix.up.x * boundCenter.y +
+                          collidingEnt->m_matrix.at.x * boundCenter.z +
+                          collidingEnt->m_matrix.pos.x;
+            f32 centreY = collidingEnt->m_matrix.right.y * boundCenter.x +
+                          collidingEnt->m_matrix.up.y * boundCenter.y +
+                          collidingEnt->m_matrix.at.y * boundCenter.z +
+                          collidingEnt->m_matrix.pos.y;
+            f32 centreZ = collidingEnt->m_matrix.right.z * boundCenter.x +
+                          collidingEnt->m_matrix.up.z * boundCenter.y +
+                          collidingEnt->m_matrix.at.z * boundCenter.z +
+                          collidingEnt->m_matrix.pos.z;
+            f32 dx = potentialCenter.x - centreX;
+            f32 dy = potentialCenter.y - centreY;
+            f32 dz = potentialCenter.z - centreZ;
+            if (dx * dx + dy * dy + dz * dz < totalRadius * totalRadius) {
+                CColLine ourLine;
+                ourLine.m_vecStart.x = m_matrix.pos.x;
+                ourLine.m_vecStart.y = m_matrix.pos.y;
+                ourLine.m_vecStart.z = m_matrix.pos.z;
+                ourLine.m_vecEnd.x = m_matrix.pos.x;
+                ourLine.m_vecEnd.y = m_matrix.pos.y;
+                ourLine.m_vecEnd.z = m_matrix.pos.z - 1.04f;
+                if (bWasStanding) {
+                    ourLine.m_vecEnd.z += gravityEffect;
+                    ourLine.m_vecStart.z -= 0.25f;
+                }
+
+                f32 minDist = 1.0f;
+                CColPoint intersectionPoint;
+                belowTorsoCollided = FUN_002b8508(&ourLine, collidingEnt, hisColModel,
+                                                  &intersectionPoint, &minDist, 0, 0, &GetCollPoly());
+                if (collidedWithBoat && bWasStanding && belowTorsoCollided == 0) {
+                    ourLine.m_vecStart.z = ourLine.m_vecEnd.z;
+                    ourLine.m_vecEnd.z += gravityEffect;
+                    belowTorsoCollided = FUN_002b8508(&ourLine, collidingEnt, hisColModel,
+                                                      &intersectionPoint, &minDist, 0, 0, &GetCollPoly());
+                }
+                if (belowTorsoCollided != 0) {
+                    bool apply = true;
+                    if (bIsStanding) {
+                        if (m_matrix.pos.z >= intersectionPoint.m_vecPosition.z + 1.04f) {
+                            if (!collidedWithBoat ||
+                                m_matrix.pos.z >= intersectionPoint.m_vecPosition.z + 3.12f) {
+                                apply = false;
+                            }
+                        }
+                    }
+
                     if (apply) {
-                        if ((*(u64*)(ent + 0x48) & 0xE) == 4 || (*(u64*)(ent + 0x48) & 0xE) == 8) {
-                            *(u8**)(ped + 0x514) = ent;
-                            if (ent != NULL) FUN_0036d480(ent, ped + 0x514);
-                            *(f32*)(ped + 0x520) = hit[0] - *(f32*)(ent + 0x30);
-                            *(f32*)(ped + 0x524) = hit[1] - *(f32*)(ent + 0x34);
-                            *(f32*)(ped + 0x528) = hit[2] - *(f32*)(ent + 0x38);
-                            *(u8**)(ped + 0x530) = ent;
-                            if (ent != NULL) FUN_0036d480(ent, ped + 0x530);
-                            *(u32*)(ped + 0x190) = 0;
-                            if ((*(u64*)(ent + 0x48) & 0xE) == 4 && (*(s32*)(ent + 0x354) == 1 || *(s32*)(ent + 0x354) == 2)) {
-                                *(u64*)(ped + 0x1C8) |= 0x1000000000000000ULL;
+                        if (collidingEnt->IsVehicle() || collidingEnt->IsObject()) {
+                            m_pCurrentPhysSurface = collidingEnt;
+                            if (collidingEnt != NULL) {
+                                collidingEnt->RegisterReference(&m_pCurrentPhysSurface);
+                            }
+                            m_vecOffsetFromPhysSurface.x = intersectionPoint.m_vecPosition.x - collidingEnt->m_matrix.pos.x;
+                            m_vecOffsetFromPhysSurface.y = intersectionPoint.m_vecPosition.y - collidingEnt->m_matrix.pos.y;
+                            m_vecOffsetFromPhysSurface.z = intersectionPoint.m_vecPosition.z - collidingEnt->m_matrix.pos.z;
+                            m_pCurSurface = collidingEnt;
+                            if (collidingEnt != NULL) {
+                                collidingEnt->RegisterReference(&m_pCurSurface);
+                            }
+                            GetCollPoly().valid = false;
+                            if (collidingEnt->IsVehicle() &&
+                                (static_cast<CVehicle*>(collidingEnt)->m_vehType == 1 ||
+                                 static_cast<CVehicle*>(collidingEnt)->m_vehType == 2)) {
+                                bOnBoat = true;
                             } else {
-                                *(u64*)(ped + 0x1C8) &= ~0x1000000000000000ULL;
+                                bOnBoat = false;
                             }
                         } else {
-                            *(u8**)(ped + 0x530) = ent;
-                            if (ent != NULL) FUN_0036d480(ent, ped + 0x530);
-                            *(u64*)(ped + 0x1C8) &= ~0x1000000000000000ULL;
-                            *(u64*)(ped + 0x1D0) &= ~0x10ULL;
+                            m_pCurSurface = collidingEnt;
+                            if (collidingEnt != NULL) {
+                                collidingEnt->RegisterReference(&m_pCurSurface);
+                            }
+                            bOnBoat = false;
+                            bTryingToReachDryLand = false;
                         }
-                        u64 f29 = *(u64*)(ped + 0x1D0) & 0x20000000ULL;
-                        if ((f29 == 0 || hit[2] + 1.04f < *(f32*)(ped + 0x38)) && *(s32*)(ped + 0x8C4) != 0x2C) {
-                            *(f32*)(ped + 0x38) = hit[2] + 1.04f;
-                            if (f29 != 0) *(u64*)(ped + 0x1D0) &= ~0x20000000ULL;
-                        }
-                        u8 surf = *(u8*)((u8*)hit + 0x32);
-                        *(u8*)(ped + 0x137) = surf;
-                        if (surf == 0x1A) {
-                            *(u64*)(ped + 0x1D0) |= 2ULL;
-                            *(f32*)(ped + 0x120) = hit[8];
-                            *(f32*)(ped + 0x124) = hit[9];
-                            *(f32*)(ped + 0x128) = hit[10];
-                            *(f32*)(ped + 0x12C) = hit[11];
-                        }
-                        void* assoc = FUN_002159a8(ped, *(void**)(ped + 0x50), 0x8B);
-                        if ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) == 0) {
-                            f32 vx = *(f32*)(ped + 0x140), vy = *(f32*)(ped + 0x144);
-                            f32 hspd = sqrtf(vx * vx + vy * vy);
-                            if ((hspd > 0.66f && (*(u64*)(ped + 0x1D0) & 0x2000000000ULL) == 0) || *(f32*)(ped + 0x148) < -0.25f) {
-                                if (*(u8**)(ped + 0x854) != ent) {
-                                    f32 over = hspd - 0.25f;
-                                    f32 fallDmg = (over > 0.0f) ? over * 100.0f : 0.0f;
-                                    f32 totDmg = fallDmg;
-                                    if (*(f32*)(ped + 0x148) < -0.25f) totDmg += (-0.25f - *(f32*)(ped + 0x148)) * 300.0f;
-                                    u32 dir = 2;
-                                    if (vx > 0.01f || vx < -0.01f || vy > 0.01f || vy < -0.01f) {
-                                        f32 vdir[3] = {-vx, -vy, -*(f32*)(ped + 0x148)};
-                                        dir = FUN_001fbbf0(ped, vdir);
-                                    }
-                                    if (FUN_0036c650(surf) != 0) totDmg *= 0.5f;
-                                    FUN_001d7940(totDmg, ped, ent, 0x2F, 0, dir, 0);
-                                    if (FUN_0020c310(ped) != 0 && fallDmg > 5.0f) {
-                                        FUN_00174a90(ped, 0x69);
-                                        FUN_002fa458(1.0f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0x24);
-                                    }
-                                }
-                            } else if ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) == 0 && assoc != NULL &&
-                                       *(f32*)(ped + 0x148) < D_004CD110 * -0.016f) {
-                                FUN_001d7940(15.0f, ped, ent, 0x2F, 0, 2, 0);
+
+                        bool headStuck = bHeadStuckInCollision;
+                        if ((!headStuck || intersectionPoint.m_vecPosition.z + 1.04f < m_matrix.pos.z) &&
+                            m_nPedState != 0x2C) {
+                            m_matrix.pos.z = intersectionPoint.m_vecPosition.z + 1.04f;
+                            if (headStuck) {
+                                bHeadStuckInCollision = false;
                             }
                         }
-                        void* mi = (*(void* (**)(u8*))(*(s32*)(ped + 0x5C) + 0x70))(ped);
-                        if (FUN_00125f78(mi) == 0 || *(f32*)(ped + 0x148) <= 0.0f) {
-                            f32 vel[4] = {*(f32*)(ped + 0x140), *(f32*)(ped + 0x144), 0.0f, *(f32*)(ped + 0x14C)};
-                            FUN_003562c0(ped, vel);
-                            *(u64*)(ped + 0x1C8) |= 1ULL;
+                    }
+
+                    u8 surface = intersectionPoint.m_nSurfaceTypeB;
+                    if (apply) {
+                        m_nSurfaceTouched = surface;
+                        if (surface == SURFACE_STEEP_CLIFF) {
+                            bHitSteepSlope = true;
+                            DamageNormal().x = intersectionPoint.m_vecNormal.x;
+                            DamageNormal().y = intersectionPoint.m_vecNormal.y;
+                            DamageNormal().z = intersectionPoint.m_vecNormal.z;
+                            DamageNormal().pad = intersectionPoint.m_vecNormal.pad;
                         }
                     }
+
+                    CAnimBlendAssociation* fallAnim = reinterpret_cast<CAnimBlendAssociation*>(
+                        FUN_002159a8(this, m_pRwObject, 0x8B));
+                    if (!bWasStanding) {
+                        f32 speedX = m_vecFrictionMoveSpeed.x;
+                        f32 speedY = m_vecFrictionMoveSpeed.y;
+                        f32 verticalSpeed = m_vecFrictionMoveSpeed.z;
+                        f32 speed2D = CVectorSqrt(speedX * speedX + speedY * speedY);
+                        bool canTakeFallDamage = true;
+                        if ((speed2D > 0.66f && !bPushedAlongByCar) || verticalSpeed < -0.25f) {
+                            if (m_pCollidingEntity != collidingEnt) {
+                                f32 overSpeed = speed2D - 0.25f;
+                                f32 fallDamage = (overSpeed > 0.0f) ? overSpeed * 100.0f : 0.0f;
+                                f32 damage = fallDamage;
+                                if (verticalSpeed < -0.25f) {
+                                    damage += (-0.25f - verticalSpeed) * 300.0f;
+                                }
+                                u32 direction = 2;
+                                if (speedX > 0.01f || speedX < -0.01f ||
+                                    speedY > 0.01f || speedY < -0.01f) {
+                                    f32 dirVec[3] = {-speedX, -speedY, -verticalSpeed};
+                                    direction = FUN_001fbbf0(reinterpret_cast<u8*>(this), dirVec);
+                                }
+                                if (FUN_0036c650(surface) != 0) {
+                                    damage *= 0.5f;
+                                }
+                                InflictDamage(collidingEnt, 0x2F, damage, 0, direction, 0);
+                                if (IsPlayer() != 0 && fallDamage > 5.0f) {
+                                    FUN_00174a90(this, 0x69);
+                                    FUN_002fa458(1.0f, 1.0f, &D_00520D60, m_audioEntityId, 0x24);
+                                }
+                                canTakeFallDamage = false;
+                            }
+                        }
+                        if (canTakeFallDamage && fallAnim != NULL &&
+                            verticalSpeed < D_004CD110 * -0.016f) {
+                            InflictDamage(collidingEnt, 0x2F, 15.0f, 0, 2, 0);
+                        }
+                    }
+
+                    CPedHostInfo* hostInfo = GetPedHostInfo();
+                    if (FUN_00125f78(hostInfo) == 0 || m_vecFrictionMoveSpeed.z <= 0.0f) {
+                        CVectorPad speed = m_vecFrictionMoveSpeed;
+                        speed.z = 0.0f;
+                        SetFrictionMoveSpeed(speed);
+                        bIsStanding = true;
+                    }
                 } else {
-                    *(u64*)(ped + 0x1C8) &= ~0x1000000000000000ULL;
+                    bOnBoat = false;
                 }
             }
         }
     }
-    s32 numCol = FUN_002b8ed0(ped, *(void**)(*(u32*)(*(s16*)(ped + 0x56) * 4 + (u8*)D_00486518) + 0x14),
-                              ent, *(void**)(*(u32*)(*(s16*)(ent + 0x56) * 4 + (u8*)D_00486518) + 0x14),
-                              colPoint, 0, 0);
-    s32 res = numCol;
-    if (*(s16*)(ent + 0x56) == 0x159 && *(s32*)(ped + 0x8C4) != 0x3A) res = 0;
-    if (res > 0 || lVar12 != 0) {
-        FUN_0034a930(ped, ent);
-        if ((*(u64*)(ent + 0x48) & 0xE) != 2) FUN_0034a930(ent, ped);
-        if (res > 0 && ((*(u64*)(ent + 0x48) & 0xE) == 2 || (*(u64*)(ent + 0x48) & 0x80000000800ULL) != 0)) {
-            *(u64*)(ped + 0x48) |= 0x200000000ULL;
+
+    CColModel* ourColModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    CColModel* hisColModel = CModelInfo::ms_modelInfoPtrs[collidingEnt->m_nModelIndex]->GetColModel();
+    s32 numCollisions = FUN_002b8ed0(this, ourColModel, collidingEnt, hisColModel, collidingPoints, 0, 0);
+    s32 result = numCollisions;
+    if (collidingEnt->m_nModelIndex == 0x159 && m_nPedState != PED_DEAD) {
+        result = 0;
+    }
+    if (result > 0 || belowTorsoCollided != 0) {
+        AddCollisionRecord(collidingEnt);
+        if (!collidingEnt->IsBuilding()) {
+            static_cast<CPhysical*>(collidingEnt)->AddCollisionRecord(this);
+        }
+        if (result > 0 && (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic())) {
+            m_bHasHitWall = true;
         }
     }
-    if (((*(u64*)(ent + 0x48) & 0xE) == 2 || (*(u64*)(ent + 0x48) & 0x80000000800ULL) != 0) &&
-        ((((*(s64*)(ped + 0x1C8) << 0x1F) >> 0x20) & 1) != 0) && res > 0) {
-        f32* cp = (f32*)((u8*)colPoint + 0x20);
-        for (s32 i = 0; i < res; i++, cp += 0x10) {
-            f32 nx = cp[0], ny = cp[1], nz = cp[2];
-            if (nz < -0.99f && FUN_0020c310(ped) != 0) {
-                f32 vx = *(f32*)(ped + 0x140), vy = *(f32*)(ped + 0x144);
-                f32 h = sqrtf(vx * vx + vy * vy);
-                if (h < 0.001f) h = 0.001f;
-                nx = -vx / h; ny = -vy / h;
-                *(u64*)(ped + 0x1D0) |= 0x20000000ULL;
-                *(f32*)(ped + 0x38) -= 0.05f;
-                if (nz < 0.0f && nz > -1.0f) nz = 0.0f;
+    if ((collidingEnt->IsBuilding() || collidingEnt->GetIsStatic()) &&
+        bWasStanding && result > 0) {
+        for (s32 i = 0; i < result; i++) {
+            CColPoint* colPoint = &collidingPoints[i];
+            f32 normalX = colPoint->m_vecNormal.x;
+            f32 normalY = colPoint->m_vecNormal.y;
+            f32 normalZ = colPoint->m_vecNormal.z;
+            if (normalZ < -0.99f && IsPlayer() != 0) {
+                f32 speedX = m_vecFrictionMoveSpeed.x;
+                f32 speedY = m_vecFrictionMoveSpeed.y;
+                f32 speed2D = CVectorSqrt(speedX * speedX + speedY * speedY);
+                if (speed2D < 0.001f) {
+                    speed2D = 0.001f;
+                }
+                normalX = -speedX / speed2D;
+                normalY = -speedY / speed2D;
+                bHeadStuckInCollision = true;
+                m_matrix.pos.z -= 0.05f;
+                if (normalZ < 0.0f && normalZ > -1.0f) {
+                    normalZ = 0.0f;
+                }
             } else {
-                f32 h = sqrtf(nx * nx + ny * ny);
-                if (h != 0.0f) { nx /= h; ny /= h; }
+                f32 length2D = CVectorSqrt(normalX * normalX + normalY * normalY);
+                if (length2D != 0.0f) {
+                    normalX /= length2D;
+                    normalY /= length2D;
+                }
             }
-            f32 l2 = nx * nx + ny * ny + nz * nz;
-            if (l2 > 0.0f) {
-                f32 inv = 1.0f / sqrtf(l2);
-                nx *= inv; ny *= inv; nz *= inv;
-            } else nx = 1.0f;
-            cp[0] = nx; cp[1] = ny; cp[2] = nz;
-            if (*(u8*)((u8*)cp + 0x12) == 0x1A) *(u64*)(ped + 0x1D0) |= 2ULL;
+            f32 lengthSq = normalX * normalX + normalY * normalY + normalZ * normalZ;
+            if (lengthSq > 0.0f) {
+                f32 invLength = 1.0f / CVectorSqrt(lengthSq);
+                normalX *= invLength;
+                normalY *= invLength;
+                normalZ *= invLength;
+            } else {
+                normalX = 1.0f;
+            }
+            colPoint->m_vecNormal.x = normalX;
+            colPoint->m_vecNormal.y = normalY;
+            colPoint->m_vecNormal.z = normalZ;
+            if (colPoint->m_nSurfaceTypeB == SURFACE_STEEP_CLIFF) {
+                bHitSteepSlope = true;
+            }
         }
     }
-    return res;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001f93b0);
 #endif
+
+extern "C" {
 
 // 0x001fa3d8
 void FUN_001fa3d8(u8* ped, void* ent) {
