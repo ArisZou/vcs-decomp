@@ -96,10 +96,10 @@ extern "C" {
     void FUN_00205a68(CEntity*, void*, s32);
     void FUN_001d7940(f32, CEntity*, CEntity*, s32, s32, s32, s32);
 
-    f32 FUN_00196778(f32 x, f32 y);
-    f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound);
-    f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound);
-    void FUN_00196940(CEntity* entity);
+    f32 CWorld_FindGroundZForCoord(f32 x, f32 y) __asm__("FUN_00196778");
+    f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_001967f8");
+    f32 CWorld_FindRoofZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) __asm__("FUN_00196898");
+    void CWorld_RemoveReferencesToDeletedObject(CEntity* entity) __asm__("FUN_00196940");
     void FUN_00196b38(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
     void FUN_00196cf0(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
     void FUN_00196ec8(f32 x, f32 y, f32 z, f32 radius, CEntity* reason);
@@ -168,8 +168,8 @@ extern "C" {
     void CWorld_FindObjectsIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_00195c08");
     void CWorld_FindObjectsIntersectingAngledCollisionBox(f32 minXf, f32 minYf, f32 maxXf, f32 maxYf, const CBox* box, const CMatrix* matrix, const CVector* origin, s16* outCount, s16 maxCount, CEntity** outEntities, s32 buildings, s32 vehicles, s32 peds, s32 objects, s32 dummies) __asm__("FUN_00195d30");
     void CWorld_FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrListDoubleLink* list, const CBox* box, const CMatrix* matrix, const CVector* origin, s16* outCount, s16 maxCount, CEntity** outEntities) __asm__("FUN_001960f0");
-    void FUN_00196300(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects, s32 a8, s32 a9);
-    void FUN_00196620(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 a6, s32 a7);
+    void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) __asm__("FUN_00196300");
+    void CWorld_FindMissionEntitiesIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 bIsVehicleList, s32 bIsPedList) __asm__("FUN_00196620");
 
     extern s32 D_004CD10C;
     extern s16** D_00487490;
@@ -2326,7 +2326,7 @@ void CWorld_FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrListDoubleLi
     }
 }
 
-void FUN_00196300(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects, s32 a8, s32 a9) {
+void CWorld_FindMissionEntitiesIntersectingCube(const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 vehicles, s32 peds, s32 objects) {
     s32 minX = (s32)(minPos->x * 0.0125f + 30.0f);
     s32 maxX = (s32)(maxPos->x * 0.0125f + 30.0f);
     s32 minY = (s32)(minPos->y * 0.0125f + 25.0f);
@@ -2352,52 +2352,55 @@ void FUN_00196300(const CVector* minPos, const CVector* maxPos, s16* outCount, s
     *outCount = 0;
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
+            CSector* sector = FUN_00472698(x, y);
             if (vehicles) {
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x1C), minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x20), minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_vehicles, minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_vehiclesOverlap, minPos, maxPos, outCount, maxCount, outEntities, 1, 0);
             }
             if (peds) {
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x24), minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x28), minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_peds, minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_pedsOverlap, minPos, maxPos, outCount, maxCount, outEntities, 0, 1);
             }
             if (objects) {
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x0C), minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
-                FUN_00196620((CPtrListDoubleLink*)(s + 0x10), minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_objects, minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
+                CWorld_FindMissionEntitiesIntersectingCubeSectorList(&sector->m_objectsOverlap, minPos, maxPos, outCount, maxCount, outEntities, 0, 0);
             }
         }
     }
 }
 
-void FUN_00196620(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 a6, s32 a7) {
-    CPtrNodeDoubleLink* node = list->m_pNode;
-    while (node != NULL) {
-        CEntity* ent = (CEntity*)node->pItem;
-        node = node->pPrev;
-        if ((u16)ent->m_n54 != D_00486468) {
-            ent->m_n54 = D_00486468;
-            u32 createdBy;
-            if (a6 != 0) {
-                createdBy = *(u8*)((u8*)ent + 0x264);
-            } else if (a7 != 0) {
-                createdBy = *(u32*)((u8*)ent + 0x8F4);
-            } else {
-                createdBy = *(u8*)((u8*)ent + 0x1DC);
+void CWorld_FindMissionEntitiesIntersectingCubeSectorList(CPtrListDoubleLink* list, const CVector* minPos, const CVector* maxPos, s16* outCount, s16 maxCount, CEntity** outEntities, s32 bIsVehicleList, s32 bIsPedList) {
+    for (CPtrNodeDoubleLink* node = list->m_pNode; node != NULL; node = node->pPrev) {
+        CEntity* ent = static_cast<CEntity*>(node->pItem);
+        if ((u16)ent->m_nScanCode == D_00486468) {
+            continue;
+        }
+        ent->m_nScanCode = D_00486468;
+
+        bool bIsMissionEntity;
+        if (bIsVehicleList) {
+            bIsMissionEntity = static_cast<CVehicle*>(ent)->m_nVehicleCreatedBy == 2;
+        } else if (bIsPedList) {
+            bIsMissionEntity = static_cast<CPed*>(ent)->CharCreatedBy == 2;
+        } else {
+            bIsMissionEntity = static_cast<CObject*>(ent)->ObjectCreatedBy == 2;
+        }
+        if (!bIsMissionEntity) {
+            continue;
+        }
+
+        f32 colRad = CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex]->GetColModel()->m_boundSphere.m_fRadius;
+        const CVectorPad& entPos = ent->GetPosition();
+        if (minPos->x <= entPos.x + colRad && entPos.x - colRad <= maxPos->x &&
+            minPos->y <= entPos.y + colRad && entPos.y - colRad <= maxPos->y &&
+            minPos->z <= entPos.z + colRad && entPos.z - colRad <= maxPos->z) {
+            if (*outCount >= maxCount) {
+                return;
             }
-            if (createdBy == 2) {
-                f32 colRad = *(f32*)(*(u32*)(D_00486518[ent->m_nModelIndex] + 0x14) + 0x0C);
-                if (minPos->x <= ent->m_matrix.pos.x + colRad && ent->m_matrix.pos.x - colRad <= maxPos->x &&
-                    minPos->y <= ent->m_matrix.pos.y + colRad && ent->m_matrix.pos.y - colRad <= maxPos->y &&
-                    minPos->z <= ent->m_matrix.pos.z + colRad && ent->m_matrix.pos.z - colRad <= maxPos->z) {
-                    if (*outCount >= maxCount) {
-                        return;
-                    }
-                    if (outEntities != NULL) {
-                        outEntities[*outCount] = ent;
-                    }
-                    (*outCount)++;
-                }
+            if (outEntities != NULL) {
+                outEntities[*outCount] = ent;
             }
+            (*outCount)++;
         }
     }
 }
@@ -2408,7 +2411,7 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00196300);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00196620);
 #endif
 #ifdef NON_MATCHING
-f32 FUN_00196778(f32 x, f32 y) {
+f32 CWorld_FindGroundZForCoord(f32 x, f32 y) {
     CVector pos;
     pos.x = x;
     pos.y = y;
@@ -2421,7 +2424,7 @@ f32 FUN_00196778(f32 x, f32 y) {
     return 20.0f;
 }
 
-f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound) {
+f32 CWorld_FindGroundZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) {
     CVector pos;
     pos.x = x;
     pos.y = y;
@@ -2440,7 +2443,7 @@ f32 FUN_001967f8(f32 x, f32 y, f32 z, s32* outFound) {
     return colPoint.m_vecPosition.z;
 }
 
-f32 FUN_00196898(f32 x, f32 y, f32 z, s32* outFound) {
+f32 CWorld_FindRoofZFor3DCoord(f32 x, f32 y, f32 z, s32* outFound) {
     CVector pos;
     pos.x = x;
     pos.y = y;
@@ -2467,37 +2470,30 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00196898);
 INCLUDE_ASM("asm/nonmatchings/world", func_00196938);
 
 #ifdef NON_MATCHING
-void FUN_00196940(CEntity* entity) {
-    typedef void (*RemoveRefFn)(CEntity*, CEntity*);
-    for (s32 i = D_00487A94->m_nSize - 1; i != -1; i--) {
-        CEntity* ped = NULL;
-        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
-        }
+void CWorld_RemoveReferencesToDeletedObject(CEntity* entity) {
+    CPool* pedPool = CPools::GetPedPool();
+    for (s32 i = pedPool->GetSize() - 1; i != -1; i--) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
         if (ped != NULL && ped != entity) {
-            FUN_00355e68(ped, entity);
-            if (*(CEntity**)((u8*)ped + 0x514) == entity) {
-                *(CEntity**)((u8*)ped + 0x514) = NULL;
+            ped->RemoveRefsToEntity(entity);
+            if (ped->m_pCurrentPhysSurface == entity) {
+                ped->m_pCurrentPhysSurface = NULL;
             }
         }
     }
-    for (s32 i = D_00487A98->m_nSize - 1; i != -1; i--) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < D_00487A98->m_nSize && (D_00487A98->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)D_00487A98->m_pSlots + i * 0x8C0);
-        }
-        if (veh != NULL && veh != entity) {
-            FUN_00355e68(veh, entity);
-            (*(RemoveRefFn*)(*(u32*)veh->m_vtable + 0xA4))(veh, entity);
+    CPool* vehiclePool = CPools::GetVehiclePool();
+    for (s32 i = vehiclePool->GetSize() - 1; i != -1; i--) {
+        CVehicle* vehicle = vehiclePool->GetSlot<CVehicle>(i, 0x8C0);
+        if (vehicle != NULL && vehicle != entity) {
+            vehicle->RemoveRefsToEntity(entity);
+            ((void (*)(CVehicle*, CEntity*))((void**)vehicle->m_vtable)[0xA4 / 4])(vehicle, entity);
         }
     }
-    for (s32 i = D_00487AA4->m_nSize - 1; i != -1; i--) {
-        CEntity* obj = NULL;
-        if (i >= 0 && i < D_00487AA4->m_nSize && (D_00487AA4->m_byteMap[i] & 0x80) == 0) {
-            obj = (CEntity*)((u8*)D_00487AA4->m_pSlots + i * 0x220);
-        }
-        if (obj != NULL && obj != entity) {
-            FUN_00355e68(obj, entity);
+    CPool* objectPool = CPools::GetObjectPool();
+    for (s32 i = objectPool->GetSize() - 1; i != -1; i--) {
+        CObject* object = objectPool->GetSlot<CObject>(i, 0x220);
+        if (object != NULL && object != entity) {
+            object->RemoveRefsToEntity(entity);
         }
     }
 }
