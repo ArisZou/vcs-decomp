@@ -560,6 +560,22 @@ public:
     inline bool IsComponentPresent(s32 component) {
         return ((s32 (*)(CVehicle*, s32))((void**)m_vtable)[0x84 / 4])(this, component) != 0;
     }
+    inline bool IsDoorFullyOpenVirtual(s32 door) {
+        return ((s32 (*)(CVehicle*, s32))((void**)m_vtable)[0x94 / 4])(this, door) != 0;
+    }
+    inline bool IsDoorMissingVirtual(s32 door) {
+        return ((s32 (*)(CVehicle*, s32))((void**)m_vtable)[0x9C / 4])(this, door) != 0;
+    }
+    inline bool IsOpenTopCarVirtual() {
+        return ((s32 (*)(CVehicle*))((void**)m_vtable)[0xA0 / 4])(this) != 0;
+    }
+    inline s32 GetAnimGroupIdVirtual() {
+        return ((s32 (*)(CVehicle*))((void**)m_vtable)[0xC0 / 4])(this);
+    }
+    void StartPedEnterCarAnim(CPed* ped, s32 door) __asm__("FUN_003efd28");
+    void PlayPedDoorCloseAnim(CPed* ped) __asm__("FUN_003f04c8");
+    void PlayPedDoorOpenAnim(CPed* ped) __asm__("FUN_003f07f8");
+    CPed* RemoveOccupant(u32 weaponType, u8 direction, CPed* ped, s32 bGetBackOn) __asm__("FUN_003f0a58");
     inline void BurstTyre(u8 wheel, s32 bBurst) {
         ((void (*)(CVehicle*, u8, s32))((void**)m_vtable)[44])(this, wheel, bBurst);
     }

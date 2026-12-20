@@ -315,7 +315,7 @@ public:
         u64 m_nPedFlags0;       // 0x1C8..0x1CF
         struct {
             u64 bIsStanding : 1;        // 0x1C8 bit 0
-            u64 m_nPedFlags0Pad1 : 1;
+            u64 bWasStanding : 1;
             u64 bIsAttacking : 1;       // 0x1C8 bit 2
             u64 m_nPedFlags0Pad3 : 1;
             u64 bIsLooking : 1;         // 0x1C8 bit 4 (0x10)
@@ -372,7 +372,8 @@ public:
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
             u64 m_nPedFlagsPad25 : 1;
             u64 bHeldHostageInCar : 1;             // 0x1D0 bit 26 (0x04000000)
-            u64 m_nPedFlagsPad27_29 : 3;
+            u64 m_nPedFlagsPad27_28 : 2;
+            u64 bHeadStuckInCollision : 1; // 0x1D0 bit 29
             u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)
             u64 bStayInCarOnJack : 1;             // 0x1D0 bit 31 (0x80000000)
             u64 m_nPedFlagsPad32_33 : 2;
