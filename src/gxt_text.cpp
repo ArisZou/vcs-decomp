@@ -119,16 +119,16 @@ extern "C" {
     extern u8 D_007122F8[];
     extern u32 D_007124A0[];
 
-    extern u32 D_0048A4B0[];
+    extern CPedAttractorManager* D_0048A4B0;
     extern u16 D_0048A2A8[128];
     extern u16 D_0048A3A8[128];
-    extern u32 D_00491970[];
+    extern void* D_00491970[];
     extern u32 D_004919A0[];
     extern u32 D_004919D0[];
     extern u32 D_00491A00[];
     extern u32 D_00491A30[];
     extern u32 D_00491A60[];
-    extern u32 D_00491A90[];
+    extern void* D_00491A90[];
     extern f32 D_00487484;
     extern f32 D_004C32E4;
 
@@ -235,14 +235,15 @@ extern "C" {
     C2dEffect* CVehicleToEffect_ChooseEffect(CVehicleToEffect* self, const CVector& pos) __asm__("FUN_003fdf00");
     C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* self, CPlaceable* pVehicle, const CVector& pos) __asm__("FUN_003fe038");
     u32 CPedAttractorManager_GetIceCreamVanForEffect(CEffectEntryList* self, const C2dEffect* part) __asm__("FUN_003fe2f0");
-    void FUN_003fe378(CPedAttractorManager* manager, C2dEffect* pEffect);
-    void FUN_003fe4d8(CPedAttractor* self, u32 flags);
-    CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
-                                const CMatrix& matrix, s32 maxPeds, f32 qDist,
-                                f32 waitTime, f32 approachTime, f32 distance,
-                                f32 headingDiff, f32 posDisp, f32 headDisp);
-    s32 FUN_003fe698(u8* p, u32 val);
-    u32* FUN_003fe718(void);
+    void CPedAttractorManager_RemoveIceCreamVanEffects(CPedAttractorManager* manager, C2dEffect* pEffect) __asm__("FUN_003fe378");
+    void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) __asm__("FUN_003fe4d8");
+    CPedAttractor* CPedAttractor_Construct(CPedAttractor* self, C2dEffect* pEffect,
+                                           const CMatrix& matrix, s32 maxPeds, f32 qDist,
+                                           f32 waitTime, f32 approachTime, f32 distance,
+                                           f32 headingDiff, f32 posDisp, f32 headDisp) __asm__("FUN_003fe5c0");
+    bool CPedAttractor_IsInQueue(CPedAttractor* self, CPed* pPed) __asm__("FUN_003fe698");
+    CPedAttractorManager* GetPedAttractorManager(void) __asm__("FUN_003fe718");
+    void CPedShelterAttractor_ComputeAttractPos(CPedAttractor* self, s32 qid, CVectorPad* pos) __asm__("FUN_003fe898");
     void FUN_003fe7a8(CPedAttractor* self, s32 qid, CVectorPad* pos);
     void* FUN_003fe928(s32 a);
     f32 FUN_003fee40(u32 p);
@@ -1753,12 +1754,13 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe2f0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003fe378(CPedAttractorManager* self, C2dEffect* pEffect) {
+void CPedAttractorManager_RemoveIceCreamVanEffects(CPedAttractorManager* self, C2dEffect* pEffect) {
     CEffectEntryList* list = reinterpret_cast<CEffectEntryList*>(self);
     u32 id = CPedAttractorManager_GetIceCreamVanForEffect(list, pEffect);
     if (id == 0) {
         return;
     }
+
     CPointerList* iceCreamList = reinterpret_cast<CPointerList*>(&self->m_iceCreamAttractors);
     CEffectEntry* entry = list->begin;
     while (entry != list->end) {
@@ -1781,7 +1783,7 @@ void FUN_003fe378(CPedAttractorManager* self, C2dEffect* pEffect) {
                 for (CEffectEntry* src = entry + 1; src != list->end; ++src, ++dest) {
                     FUN_003fde28(dest, src);
                 }
-                list->end = list->end - 1;
+                list->end--;
                 CVehicleToEffect_Destructor(list->end, 2);
                 continue;
             }
@@ -1794,14 +1796,14 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe378);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003fe4d8(CPedAttractor* self, u32 flags) {
-    self->m_vtable = (void**)D_00491970;
-    CPedAttractorManager* manager = reinterpret_cast<CPedAttractorManager*>(FUN_003fe718());
-    FUN_003fe378(manager, self->m_pEffect);
-    self->m_vtable = (void**)D_00491A90;
+void CPedIceCreamAttractor_Destructor(CPedAttractor* self, u32 flags) {
+    self->m_vtable = D_00491970;
+    CPedAttractorManager* manager = GetPedAttractorManager();
+    CPedAttractorManager_RemoveIceCreamVanEffects(manager, self->m_pEffect);
+    self->m_vtable = D_00491A90;
 
     if (self->m_waitingQueue.m_begin != NULL) {
-        u32 size = (u32)(self->m_waitingQueue.m_capacity - self->m_waitingQueue.m_begin) * 4;
+        u32 size = static_cast<u32>(self->m_waitingQueue.m_capacity - self->m_waitingQueue.m_begin) * sizeof(CPed*);
         if (size > 0x100) {
             FUN_002bd1a8(self->m_waitingQueue.m_begin);
         } else {
@@ -1810,7 +1812,7 @@ void FUN_003fe4d8(CPedAttractor* self, u32 flags) {
     }
 
     if (self->m_approachingQueue.m_begin != NULL) {
-        u32 size = (u32)(self->m_approachingQueue.m_capacity - self->m_approachingQueue.m_begin) * 4;
+        u32 size = static_cast<u32>(self->m_approachingQueue.m_capacity - self->m_approachingQueue.m_begin) * sizeof(CPed*);
         if (size > 0x100) {
             FUN_002bd1a8(self->m_approachingQueue.m_begin);
         } else {
@@ -1827,10 +1829,10 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe4d8);
 #endif
 
 #ifdef NON_MATCHING
-CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
-                            const CMatrix& matrix, s32 maxPeds, f32 qDist,
-                            f32 waitTime, f32 approachTime, f32 distance,
-                            f32 headingDiff, f32 posDisp, f32 headDisp) {
+CPedAttractor* CPedAttractor_Construct(CPedAttractor* self, C2dEffect* pEffect,
+                                       const CMatrix& matrix, s32 maxPeds, f32 qDist,
+                                       f32 waitTime, f32 approachTime, f32 distance,
+                                       f32 headingDiff, f32 posDisp, f32 headDisp) {
     self->m_pEffect = pEffect;
     self->m_approachingQueue.m_begin = NULL;
     self->m_approachingQueue.m_end = NULL;
@@ -1846,7 +1848,7 @@ CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
     self->m_fAcceptableHeading = headingDiff;
     self->m_fMaxPositionDisplacement = posDisp;
     self->m_fMaxHeadingDisplacement = headDisp;
-    self->m_vtable = (void**)D_00491A90;
+    self->m_vtable = D_00491A90;
     FUN_004016a8(pEffect, matrix, &self->m_vecEffectPos);
     FUN_00401830(pEffect, matrix, &self->m_vecQueueDir);
     FUN_00401778(pEffect, matrix, &self->m_vecUseDir);
@@ -1864,15 +1866,15 @@ u32 func_003FE678(u32 p, u32 key) {
 u32 func_003FE690(void) { return 1; }
 
 #ifdef NON_MATCHING
-s32 FUN_003fe698(u8* p, u32 val) {
-    u32* start = *(u32**)(p + 0x14);
-    s32 count = (*(s32*)(p + 0x18) - (s32)start) >> 2;
-    for (s32 i = 0; i < count; i++, start++) {
-        if (*start == val) {
-            return 1;
+bool CPedAttractor_IsInQueue(CPedAttractor* self, CPed* pPed) {
+    CPed** it = self->m_waitingQueue.m_begin;
+    s32 count = static_cast<s32>(self->m_waitingQueue.m_end - it);
+    for (s32 i = 0; i < count; i++, it++) {
+        if (*it == pPed) {
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe698);
@@ -1889,33 +1891,36 @@ s32 FUN_003fe700(u32 p) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-u32* FUN_003fe718(void) {
-    if (D_0048A4B0[0] == 0) {
-        u32* p = (u32*)FUN_002bd148(0x70);
-        D_0048A4B0[0] = (u32)p;
-        p[0] = 0;
-        p[1] = 0;
-        p[3] = 0;
-        p[4] = 0;
-        p[5] = 0;
-        p[7] = 0;
-        p[8] = 0;
-        p[9] = 0;
-        p[11] = 0;
-        p[12] = 0;
-        p[13] = 0;
-        p[15] = 0;
-        p[16] = 0;
-        p[17] = 0;
-        p[19] = 0;
-        p[20] = 0;
-        p[21] = 0;
-        p[23] = 0;
-        p[24] = 0;
-        p[25] = 0;
-        p[27] = 0;
+CPedAttractorManager* GetPedAttractorManager(void) {
+    if (D_0048A4B0 == NULL) {
+        CPedAttractorManager* manager = static_cast<CPedAttractorManager*>(FUN_002bd148(0x70));
+        D_0048A4B0 = manager;
+
+        manager->m_seatAttractors.m_begin = NULL;
+        manager->m_seatAttractors.m_end = NULL;
+        manager->m_seatAttractors.m_capacity = NULL;
+        manager->m_atmAttractors.m_begin = NULL;
+        manager->m_atmAttractors.m_end = NULL;
+        manager->m_atmAttractors.m_capacity = NULL;
+        manager->m_stopAttractors.m_begin = NULL;
+        manager->m_stopAttractors.m_end = NULL;
+        manager->m_stopAttractors.m_capacity = NULL;
+        manager->m_pizzaAttractors.m_begin = NULL;
+        manager->m_pizzaAttractors.m_end = NULL;
+        manager->m_pizzaAttractors.m_capacity = NULL;
+        manager->m_shelterAttractors.m_begin = NULL;
+        manager->m_shelterAttractors.m_end = NULL;
+        manager->m_shelterAttractors.m_capacity = NULL;
+        manager->m_iceCreamAttractors.m_begin = NULL;
+        manager->m_iceCreamAttractors.m_end = NULL;
+        manager->m_iceCreamAttractors.m_capacity = NULL;
+
+        CEffectEntryList* vehicleEffects = reinterpret_cast<CEffectEntryList*>(manager);
+        vehicleEffects->begin = NULL;
+        vehicleEffects->end = NULL;
+        vehicleEffects->capacity = NULL;
     }
-    return (u32*)D_0048A4B0[0];
+    return D_0048A4B0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe718);
@@ -1937,12 +1942,10 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe7a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003fe898(s32* p, s32 a, f32* out) {
-    if (*p != 0) {
-        f32* v = (f32*)FUN_003fe928(a);
-        out[2] = *(f32*)(p + 0x16) + v[2];
-        out[0] = *(f32*)(p + 0x14) + v[0];
-        out[1] = *(f32*)(p + 0x15) + v[1];
+void CPedShelterAttractor_ComputeAttractPos(CPedAttractor* self, s32 qid, CVectorPad* pos) {
+    if (self->m_pEffect != NULL) {
+        CVectorPad* displacement = reinterpret_cast<CVectorPad*>(FUN_003fe928(qid));
+        *pos = self->m_vecEffectPos + *displacement;
     }
 }
 #else
@@ -2834,7 +2837,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     switch (pEffect->pedattr.type) {
     case ATTRACTOR_ATM: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C3218, D_004C321C, D_004C3220,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C3218, D_004C321C, D_004C3220,
                      D_004C3224, D_004C3228, D_004C322C, D_004C3230, D_004C3234);
         created->m_vtable = (void**)D_00491A60;
         attractor = created;
@@ -2843,7 +2846,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     }
     case ATTRACTOR_SEAT: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C3238, D_004C323C, D_004C3240,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C3238, D_004C323C, D_004C3240,
                      D_004C3244, D_004C3248, D_004C324C, D_004C3250, D_004C3254);
         created->m_vtable = (void**)D_00491A30;
         attractor = created;
@@ -2852,7 +2855,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     }
     case ATTRACTOR_STOP: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C3258, D_004C325C, D_004C3260,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C3258, D_004C325C, D_004C3260,
                      D_004C3264, D_004C3268, D_004C326C, D_004C3270, D_004C3274);
         created->m_vtable = (void**)D_00491A00;
         attractor = created;
@@ -2861,7 +2864,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     }
     case ATTRACTOR_PIZZA: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C3278, D_004C327C, D_004C3280,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C3278, D_004C327C, D_004C3280,
                      D_004C3284, D_004C3288, D_004C328C, D_004C3290, D_004C3294);
         created->m_vtable = (void**)D_004919D0;
         attractor = created;
@@ -2870,7 +2873,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     }
     case ATTRACTOR_SHELTER: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C329C, D_004C32A0, D_004C32A4,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C329C, D_004C32A0, D_004C32A4,
                      D_004C32A8, D_004C32AC, D_004C32B0, D_004C32B4, D_004C32B8);
         created->m_vtable = (void**)D_004919A0;
         attractor = created;
@@ -2879,7 +2882,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
     }
     case ATTRACTOR_ICECREAM: {
         CPedAttractor* created = (CPedAttractor*)FUN_002bd148(0x90);
-        FUN_003fe5c0(created, pEffect, matrix, D_004C32BC, D_004C32C0, D_004C32C4,
+        CPedAttractor_Construct(created, pEffect, matrix, D_004C32BC, D_004C32C0, D_004C32C4,
                      D_004C32C8, D_004C32CC, D_004C32D0, D_004C32D4, D_004C32D8);
         created->m_vtable = (void**)D_00491970;
         attractor = created;
@@ -3047,7 +3050,7 @@ s32 FUN_004012a8(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec
     if (found == NULL) {
         return 0;
     }
-    return FUN_003fe698(reinterpret_cast<u8*>(found), reinterpret_cast<u32>(pPed));
+    return CPedAttractor_IsInQueue(found, pPed);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004012a8);
