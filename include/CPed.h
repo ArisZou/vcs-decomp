@@ -408,7 +408,8 @@ public:
             u64 bIsLanding : 1;         // 0x1C8 bit 13 (0x2000)
             u64 bIsRunning : 1;         // 0x1C8 bit 14 (0x4000)
             u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
-            u64 m_nPedFlags0Pad16_18 : 3;  // 0x1C8 bits 16..18
+            u64 m_nPedFlags0Pad16_17 : 2;  // 0x1C8 bits 16..17
+            u64 bRespondsToThreats : 1;    // 0x1C8 bit 18 (0x40000)
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
             u64 m_nPedFlags0Pad20 : 1;     // 0x1C8 bit 20
             u64 bUpdateAnimHeading : 1;   // 0x1C8 bit 21 (0x200000)
@@ -841,6 +842,7 @@ public:
     f32 m_fAttackButtonCounter; // 0xC70..0xC73 (CPlayerPed)
     union {
         u32 m_nPlayerFlagsC74;  // 0xC74..0xC77
+        CEntity* m_pEvadingFrom; // 0xC74..0xC77 (CPlayerPed)
         struct {
             u8 m_bHaveTargetSelected : 1;
             u8 m_bHasLockOnTarget : 1;
@@ -1004,6 +1006,11 @@ public:
                        CEntity* walkAroundEnt, CEntity* targetEnt, s32 time) __asm__("FUN_002071a0");
     bool SetFollowPathStatic() __asm__("FUN_002076a8");
     bool SetFollowPathDynamic() __asm__("FUN_00207bc8");
+    void FollowPath() __asm__("FUN_002097e8");
+    void SetEvasiveStep(CPhysical* reason, u8 animType) __asm__("FUN_00209908");
+    void SetEvasiveDive(CPhysical* reason, s8 onlyRandomJump) __asm__("FUN_00209cd0");
+    static void PedEvadeCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_0020a260");
+    CAnimBlendAssociation* SetDie(f32 blend, f32 speed, s32 animId, s32 group) __asm__("FUN_0020a3b8");
     void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
