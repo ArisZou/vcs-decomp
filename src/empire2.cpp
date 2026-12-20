@@ -5291,14 +5291,15 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" void FUN_002f0950(u8* self) {
-    FUN_00410648(self);
-    FUN_00411d88(self);
-    u32 value = *(u32*)(self + 0x54);
-    u8 buf[16];
-    FUN_00470e40(buf, (u8)value, (u8)(value >> 8), (u8)(value >> 16), (u8)(value >> 24));
-    FUN_003f4020(buf);
-    FUN_002f0b20(self);
+void CFrontendXtraWidget::RenderHighlighted() {
+    FUN_00410648(this);
+    FUN_00411d88(this);
+
+    u8 colorBuf[16];
+    FUN_00470e40(colorBuf, m_cHighlightColor.r, m_cHighlightColor.g,
+                 m_cHighlightColor.b, m_cHighlightColor.a);
+    FUN_003f4020(colorBuf);
+    FUN_002f0b20(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0950);
@@ -5328,23 +5329,25 @@ extern "C" void FUN_002f0a10(CFrontendXtraWidget* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002f0a68(CFrontendXtraWidget* self) {
-    if (self->m_nType != 0) {
-        if (*(s32*)((u8*)self + 0x30) == 0) {
-            self->m_nSelected = (u8)FUN_00410a40(self, NULL);
-        } else if (*(s32*)((u8*)self + 0x30) == 1) {
-            FXString str;
-            u8 tmp[16];
-            FUN_00471070(&str, D_004B47B0, tmp);
-            FUN_00410a40(self, &str);
-            FUN_002f0d10(self, self->m_nSelected, &str);
-            if (str.m_pBegin != NULL) {
-                u32 capSize = (u32)(str.m_pCap - str.m_pBegin);
-                if (capSize < 0x101) {
-                    FUN_0046fcf0(str.m_pBegin, capSize);
-                } else {
-                    FUN_002bd1a8(str.m_pBegin);
-                }
+void CFrontendXtraWidget::RefreshValueFromOption() {
+    if (m_nType == 0) {
+        return;
+    }
+
+    if (m_nValueType == 0) {
+        m_nSelected = static_cast<u8>(FUN_00410a40(this, NULL));
+    } else if (m_nValueType == 1) {
+        FXString value;
+        u8 allocScratch[16];
+        FUN_00471070(&value, D_004B47B0, allocScratch);
+        FUN_00410a40(this, &value);
+        FUN_002f0d10(this, m_nSelected, &value);
+        if (value.m_pBegin != NULL) {
+            u32 capacity = static_cast<u32>(value.m_pCap - value.m_pBegin);
+            if (capacity < 0x101) {
+                FUN_0046fcf0(value.m_pBegin, capacity);
+            } else {
+                FUN_002bd1a8(value.m_pBegin);
             }
         }
     }

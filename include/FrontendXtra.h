@@ -2,6 +2,7 @@
 #define FRONTEND_XTRA_H
 
 #include "common.h"
+#include "CRGBA.h"
 
 struct TiXmlNode;
 
@@ -31,19 +32,25 @@ public:
 
 class CFrontendXtraWidget : public CFrontendWidget {
 public:
-    s32 m_nType;             // 0x2C
-    u8 m_pad30[0x30];        // 0x30
-    u32 m_nFlagMask;         // 0x60
-    u8 m_pad64[0x04];        // 0x64
-    u16 m_nUnk68;            // 0x68
-    u8 m_pad6A[0x72];        // 0x6A
-    FXString* m_pItemsBegin; // 0xDC
-    FXString* m_pItemsEnd;   // 0xE0
-    u8 m_padE4[0x04];        // 0xE4
-    FXString* m_pItemsCap;   // 0xE8
-    u8 m_nItemCount;         // 0xEC
-    u8 m_nSelected;          // 0xED
-    u8 m_nPrevSelected;      // 0xEE
+    s32 m_nType;               // 0x2C (option id)
+    s32 m_nValueType;          // 0x30 (0 = numeric, 1 = string)
+    u8 m_pad34[0x20];          // 0x34..0x53
+    CRGBA32 m_cHighlightColor; // 0x54
+    u8 m_pad58[0x08];          // 0x58..0x5F
+    u32 m_nFlagMask;           // 0x60
+    u8 m_pad64[0x04];          // 0x64
+    u16 m_nUnk68;              // 0x68
+    u8 m_pad6A[0x72];          // 0x6A
+    FXString* m_pItemsBegin;   // 0xDC
+    FXString* m_pItemsEnd;     // 0xE0
+    u8 m_padE4[0x04];          // 0xE4
+    FXString* m_pItemsCap;     // 0xE8
+    u8 m_nItemCount;           // 0xEC
+    u8 m_nSelected;            // 0xED
+    u8 m_nPrevSelected;        // 0xEE
+
+    void RenderHighlighted() __asm__("FUN_002f0950");
+    void RefreshValueFromOption() __asm__("FUN_002f0a68");
 };
 
 struct CFrontendWidgetVector {
