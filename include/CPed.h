@@ -353,6 +353,15 @@ struct CPedAnimFrameData {
     s32 m_nBoneId;                     // 0x14..0x17
 };
 
+// Obstacle description filled by CPed::FindClimbObstacle (FUN_002159e8).
+struct CPedClimbData {
+    s32 m_bFound;          // 0x00
+    f32 m_fDistance;       // 0x04
+    CEntity* m_pEntity;    // 0x08
+    u32 m_nPad0C;          // 0x0C
+    CVectorPad m_vecPos;   // 0x10..0x1F
+};
+
 class CPed : public CPhysical {
 public:
     enum ePedCreatedBy {
@@ -379,10 +388,23 @@ public:
         PED_BUY_ICECREAM = 0x1D,
         PED_ON_FIRE = 0x20,
         PED_ANSWER_MOBILE = 0x24,
+        PED_JUMP = 0x2B,
+        PED_CLIMB = 0x2C,
+        PED_FALL = 0x2D,
+        PED_GETUP = 0x2E,
         PED_ARREST_PLAYER = 0x36,
         PED_DRIVING = 0x37,
         PED_DIE = 0x39,
         PED_DEAD = 0x3A,
+    };
+
+    enum eClimbPhase {
+        CLIMB_PHASE_DETECT = 0,
+        CLIMB_PHASE_STARTED = 1,
+        CLIMB_PHASE_MOUNT = 2,
+        CLIMB_PHASE_OVER = 3,
+        CLIMB_PHASE_DISMOUNT = 4,
+        CLIMB_PHASE_DONE = 5,
     };
 
     enum eMoveState {
@@ -522,7 +544,8 @@ public:
             u64 bHitMoveArea : 1;                // 0x1D8 bit 5 (0x20)
             u64 m_nPedFlags2Pad6 : 1;
             u64 bWaterContact : 1;               // 0x1D8 bit 7 (0x80)
-            u64 m_nPedFlags2Pad8_13 : 6;
+            u64 m_nClimbPhase : 3;               // 0x1D8 bits 8..10 (0x700)
+            u64 m_nPedFlags2Pad11_13 : 3;
             u64 bDontCullPedInVehicle : 1;       // 0x1D8 bit 14 (0x4000)
             u64 m_nPedFlags2Pad15_23 : 9;
             u64 m_nWaterSplashMask : 4;          // 0x1D8 bits 24..27
@@ -1062,6 +1085,12 @@ public:
     void SetSolicit(s32 time) __asm__("FUN_002108b0");
     void Solicit() __asm__("FUN_00210a78");
     void BuyIceCream() __asm__("FUN_00210d58");
+    s32 FindClearDoorPosition(CVectorPad& pos, CVehicle* veh) __asm__("FUN_00210e48");
+    bool CheckJumpCollision(CEntity* ent, const f32* normal) __asm__("FUN_002118b0");
+    static void ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211d28");
+    void StartClimb(CPedClimbData* data) __asm__("FUN_00211e50");
+    void FinishClimb() __asm__("FUN_00211f70");
+    void ProcessClimb() __asm__("FUN_00212030");
     void SetChat(CEntity* chatWith, u32 time) __asm__("FUN_0020aab0");
     void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
     void SetCarInObjective(CVehicle* car) __asm__("FUN_00219688");

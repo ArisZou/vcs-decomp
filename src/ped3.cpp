@@ -2343,7 +2343,7 @@ void CPed::SeekCar() {
             return;
         }
     }
-    s32 blocked = (D_006F4D14 == 0) ? 0 : FUN_00210e48(reinterpret_cast<u8*>(this), &targetPos.x, reinterpret_cast<u8*>(veh));
+    s32 blocked = (D_006F4D14 == 0) ? 0 : FindClearDoorPosition(targetPos, veh);
     FUN_00218500(this, &targetPos);
     CVectorPad seekPos;
     FUN_002189e0(&seekPos, this);
@@ -3883,80 +3883,85 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00210d58);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00210e48(u8* ped, f32* pos, u8* veh) {
-    bool ok = false;
-    f32 px = *(f32*)(ped + 0x30);
-    f32 py = *(f32*)(ped + 0x34);
-    f32 pz = pos[2] - 0.3f;
-    f32 tx = pos[0];
-    f32 ty = pos[1];
-    Vec4Pad mid;
-    mid.x = (tx + px) * 0.5f; mid.y = (ty + py) * 0.5f; mid.z = (pz + pz) * 0.5f;
-    void* ignore = (*(s32*)(veh + 0x354) == 6) ? veh : NULL;
+s32 CPed::FindClearDoorPosition(CVectorPad& pos, CVehicle* veh) {
+    bool found = false;
+    f32 pedX = m_matrix.pos.x;
+    f32 pedY = m_matrix.pos.y;
+    f32 testZ = pos.z - 0.3f;
+    f32 targetX = pos.x;
+    f32 targetY = pos.y;
+
+    CVectorPad mid;
+    mid.x = (targetX + pedX) * 0.5f;
+    mid.y = (targetY + pedY) * 0.5f;
+    mid.z = (testZ + testZ) * 0.5f;
+
+    CEntity* ignore = (veh->m_vehType == 6) ? veh : NULL;
     if (FUN_00197908(0.1f, &mid, ignore, 1, 1, 0, 0, 0, 0) != 0) {
-        u8* cm = *(u8**)(D_00486518[*(s16*)(veh + 0x56)] + 0x14);
-        f32 minX = *(f32*)(cm + 0x10) - 0.5f;
-        f32 minY = *(f32*)(cm + 0x14) - 0.5f;
-        f32 maxX = *(f32*)(cm + 0x20) + 0.5f;
-        f32 maxY = *(f32*)(cm + 0x24) + 0.5f;
-        f32* m = (f32*)veh;
-        f32 c0x = m[0] * minX + m[4] * minY + m[12];
-        f32 c0y = m[1] * minX + m[5] * minY + m[13];
-        f32 c1x = m[0] * maxX + m[4] * minY + m[12];
-        f32 c1y = m[1] * maxX + m[5] * minY + m[13];
-        f32 c2x = m[0] * minX + m[4] * maxY + m[12];
-        f32 c2y = m[1] * minX + m[5] * maxY + m[13];
-        f32 c3x = m[0] * maxX + m[4] * maxY + m[12];
-        f32 c3y = m[1] * maxX + m[5] * maxY + m[13];
-        f32 dx = px - m[12];
-        f32 dy = py - m[13];
-        f32 dz = pz - m[14];
-        f32 wx = m[0] * dx + m[4] * dy + m[8] * dz + m[12];
-        f32 wy = m[1] * dx + m[5] * dy + m[9] * dz + m[13];
+        CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
+        f32 minX = colModel->m_boundBox.m_vecMin.x - 0.5f;
+        f32 minY = colModel->m_boundBox.m_vecMin.y - 0.5f;
+        f32 maxX = colModel->m_boundBox.m_vecMax.x + 0.5f;
+        f32 maxY = colModel->m_boundBox.m_vecMax.y + 0.5f;
 
-        f32 va = (-m[4] != 0.0f || m[5] != 0.0f) ? FUN_0044a648(-m[4], m[5]) : 0.0f;
-        f32 a0 = FUN_00369178(((c0x - wx != 0.0f || c0y - wy != 0.0f) ? FUN_0044a648(c0x - wx, c0y - wy) : 0.0f) - va);
-        f32 a1 = FUN_00369178(((c1x - wx != 0.0f || c1y - wy != 0.0f) ? FUN_0044a648(c1x - wx, c1y - wy) : 0.0f) - va);
-        f32 a2 = FUN_00369178(((c2x - wx != 0.0f || c2y - wy != 0.0f) ? FUN_0044a648(c2x - wx, c2y - wy) : 0.0f) - va);
-        f32 a3 = FUN_00369178(((c3x - wx != 0.0f || c3y - wy != 0.0f) ? FUN_0044a648(c3x - wx, c3y - wy) : 0.0f) - va);
+        const CMatrix& mat = veh->m_matrix;
+        CVectorPad c0 = mat * CVectorPad(minX, minY, 0.0f);
+        CVectorPad c1 = mat * CVectorPad(maxX, minY, 0.0f);
+        CVectorPad c2 = mat * CVectorPad(minX, maxY, 0.0f);
+        CVectorPad c3 = mat * CVectorPad(maxX, maxY, 0.0f);
 
-        bool b0 = (a0 <= -3.1415927f || -1.5707964f <= a0);
-        bool b1 = (a1 <= 1.5707964f || 3.1415927f <= a1);
-        bool b2 = (0.0f <= a2 || a2 <= -1.5707964f);
-        bool b3 = (a3 <= 0.0f || 1.5707964f <= a3);
-        s16 door = *(s16*)(ped + 0x8f2);
-        if (door == 10 || door == 0xb) {
+        CVectorPad pedLocal = mat * CVectorPad(pedX - mat.pos.x, pedY - mat.pos.y, testZ - mat.pos.z);
+        f32 localX = pedLocal.x;
+        f32 localY = pedLocal.y;
+
+        f32 a0 = CGeneral::LimitRadianAngle(
+            CVectorPad(localX - c0.x, c0.y - localY, 0.0f).Heading() - mat.up.Heading());
+        f32 a1 = CGeneral::LimitRadianAngle(
+            CVectorPad(localX - c1.x, c1.y - localY, 0.0f).Heading() - mat.up.Heading());
+        f32 a2 = CGeneral::LimitRadianAngle(
+            CVectorPad(localX - c2.x, c2.y - localY, 0.0f).Heading() - mat.up.Heading());
+        f32 a3 = CGeneral::LimitRadianAngle(
+            CVectorPad(localX - c3.x, c3.y - localY, 0.0f).Heading() - mat.up.Heading());
+
+        bool b0 = (a0 <= -PI || -HALF_PI <= a0);
+        bool b1 = (a1 <= HALF_PI || PI <= a1);
+        bool b2 = (0.0f <= a2 || a2 <= -HALF_PI);
+        bool b3 = (a3 <= 0.0f || HALF_PI <= a3);
+
+        u16 door = m_vehDoor;
+        if (door == 10 || door == 0xB) {
             if (door == 10) {
-                if (b2) { tx = c2x; ty = c2y; ok = true; }
-                else if (b0) { tx = c0x; ty = c0y; ok = true; }
-                else if (b3) { tx = c3x; ty = c3y; ok = true; }
-                else if (b1) { tx = c1x; ty = c1y; ok = true; }
+                if (b2) { targetX = c2.x; targetY = c2.y; found = true; }
+                else if (b0) { targetX = c0.x; targetY = c0.y; found = true; }
+                else if (b3) { targetX = c3.x; targetY = c3.y; found = true; }
+                else if (b1) { targetX = c1.x; targetY = c1.y; found = true; }
             } else {
-                if (b0) { tx = c0x; ty = c0y; ok = true; }
-                else if (b2) { tx = c2x; ty = c2y; ok = true; }
-                else if (b1) { tx = c1x; ty = c1y; ok = true; }
-                else if (b3) { tx = c3x; ty = c3y; ok = true; }
+                if (b0) { targetX = c0.x; targetY = c0.y; found = true; }
+                else if (b2) { targetX = c2.x; targetY = c2.y; found = true; }
+                else if (b1) { targetX = c1.x; targetY = c1.y; found = true; }
+                else if (b3) { targetX = c3.x; targetY = c3.y; found = true; }
             }
         } else if (door == 8 || door == 9) {
             if (door == 8) {
-                if (b3) { tx = c3x; ty = c3y; ok = true; }
-                else if (b1) { tx = c1x; ty = c1y; ok = true; }
-                else if (b2) { tx = c2x; ty = c2y; ok = true; }
-                else if (b0) { tx = c0x; ty = c0y; ok = true; }
+                if (b3) { targetX = c3.x; targetY = c3.y; found = true; }
+                else if (b1) { targetX = c1.x; targetY = c1.y; found = true; }
+                else if (b2) { targetX = c2.x; targetY = c2.y; found = true; }
+                else if (b0) { targetX = c0.x; targetY = c0.y; found = true; }
             } else {
-                if (b1) { tx = c1x; ty = c1y; ok = true; }
-                else if (b3) { tx = c3x; ty = c3y; ok = true; }
-                else if (b0) { tx = c0x; ty = c0y; ok = true; }
-                else if (b2) { tx = c2x; ty = c2y; ok = true; }
+                if (b1) { targetX = c1.x; targetY = c1.y; found = true; }
+                else if (b3) { targetX = c3.x; targetY = c3.y; found = true; }
+                else if (b0) { targetX = c0.x; targetY = c0.y; found = true; }
+                else if (b2) { targetX = c2.x; targetY = c2.y; found = true; }
             }
         }
     }
-    if (ok) {
-        f32 ddx = *(f32*)(ped + 0x30) - tx;
-        f32 ddy = *(f32*)(ped + 0x34) - ty;
-        if (ddx * ddx + ddy * ddy > 0.25f) {
-            pos[0] = tx;
-            pos[1] = ty;
+
+    if (found) {
+        f32 dx = m_matrix.pos.x - targetX;
+        f32 dy = m_matrix.pos.y - targetY;
+        if (dx * dx + dy * dy > 0.25f) {
+            pos.x = targetX;
+            pos.y = targetY;
             return 1;
         }
     }
@@ -3977,44 +3982,46 @@ void FUN_00211868(u8* ped, u8* driver) {
 }
 
 #ifdef NON_MATCHING
-bool FUN_002118b0(u8* ped, void* unk, f32* normal) {
-    Vec4Pad start;
-    start.x = *(f32*)(ped + 0x30); start.y = *(f32*)(ped + 0x34); start.z = *(f32*)(ped + 0x38); start.w = *(f32*)(ped + 0x3c);
-    f32 vx = *(f32*)(ped + 0x10);
-    f32 vy = *(f32*)(ped + 0x14);
-    f32 vz = *(f32*)(ped + 0x18);
-    if (*(s8*)(ped + 0x137) == 0x13) {
+bool CPed::CheckJumpCollision(CEntity* ent, const f32* normal) {
+    CVectorPad start = m_matrix.pos;
+    CVectorPad velocity = m_matrix.up;
+
+    if (m_nSurfaceTouched == SURFACE_WATER) {
         return true;
     }
-    if (normal != NULL && 0.17f < normal[2]) {
-        if (0.9f < normal[2]) {
+    if (normal != NULL && normal[2] > 0.17f) {
+        if (normal[2] > 0.9f) {
             return false;
         }
-        f32 nz = normal[2];
-        f32 ny = normal[1];
         f32 nx = normal[0];
-        u8* cm = *(u8**)(D_00486518[*(s16*)(ped + 0x56)] + 0x14);
+        f32 ny = normal[1];
+        f32 nz = normal[2];
+        CColModel* colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+        CColSphere* sphere = colModel->m_pSpheres;
         f32 hLen = sqrtf(nx * nx + ny * ny);
-        f32 colR = *(f32*)(*(s32*)(cm + 0x38) + 0xc);
-        start.z = *(f32*)(ped + 0x38) + (*(f32*)(*(s32*)(cm + 0x38) + 8) - colR * nz) + 0.05f;
-        if (0.5f < nz) {
+        f32 colRadius = sphere->m_fRadius;
+        start.z = m_matrix.pos.z + (sphere->m_vecCenter.z - colRadius * nz) + 0.05f;
+        if (nz > 0.5f) {
             f32 scale = 2.0f / hLen;
             if (scale >= 4.0f) scale = 4.0f;
             f32 sx = -nx / hLen;
             f32 sy = -ny / hLen;
-            vx = (sx + colR * (hLen * sx)) * scale;
-            vy = (sy + colR * (hLen * sy)) * scale;
-            vz = 0.0f;
+            velocity.x = (sx + colRadius * (hLen * sx)) * scale;
+            velocity.y = (sy + colRadius * (hLen * sy)) * scale;
+            velocity.z = 0.0f;
         } else {
-            vx += colR * (hLen * vx);
-            vy += colR * (hLen * vy);
-            vz += colR * (hLen * vz);
+            velocity.x += colRadius * (hLen * velocity.x);
+            velocity.y += colRadius * (hLen * velocity.y);
+            velocity.z += colRadius * (hLen * velocity.z);
         }
     } else {
-        start.z = *(f32*)(ped + 0x38) - 0.15f;
+        start.z = m_matrix.pos.z - 0.15f;
     }
-    Vec4Pad end;
-    end.x = start.x + vx; end.y = start.y + vy; end.z = start.z + vz;
+
+    CVectorPad end;
+    end.x = start.x + velocity.x;
+    end.y = start.y + velocity.y;
+    end.z = start.z + velocity.z;
     return FUN_0018fc88(&start, &end, 1, 0, 0, 1, 0, 0) != 0;
 }
 #else
@@ -4054,42 +4061,44 @@ void FUN_00211c70(u8* assoc, u8* ped) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00211d28(u8* assoc, u8* ped) {
-    if (*(s32*)(ped + 0x8c4) != 0x2c) {
-        FUN_00211b58(assoc, ped);
+void CPed::ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    if (ped->m_nPedState != PED_CLIMB) {
+        FUN_00211b58(reinterpret_cast<u8*>(assoc), reinterpret_cast<u8*>(ped));
         return;
     }
-    if ((*(u64*)(ped + 0x1d8) & 0x700ULL) != 0x100ULL) {
-        FUN_00215868(10.0f, ped, *(void**)(ped + 0x50), 0x3c, 0x105);
-        FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_00211b58, ped);
+    if (ped->m_nClimbPhase != CLIMB_PHASE_STARTED) {
+        FUN_00215868(10.0f, reinterpret_cast<u8*>(ped), ped->m_pRwObject, 0x3c, 0x105);
+        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211b58), ped);
         return;
     }
-    *(u64*)(ped + 0x1c8) &= ~1ULL;
-    *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x200ULL;
-    *(f32*)(assoc + 0x24) = -1000.0f;
-    u8* newAssoc = (u8*)FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), 0x3c, 0x102);
-    *(f32*)(newAssoc + 0x2c) = 1.0f;
-    FUN_0018ece8(newAssoc, (void (*)(void*, void*))FUN_00211c70, ped);
-    FUN_002fa458(0.0f, 1.0f, D_00520D60, *(s32*)(ped + 0x60), 0x18);
+    ped->bIsStanding = false;
+    ped->m_nClimbPhase = CLIMB_PHASE_MOUNT;
+    assoc->m_fBlendDelta = -1000.0f;
+    CAnimBlendAssociation* newAssoc = static_cast<CAnimBlendAssociation*>(
+        FUN_00215868(1000.0f, reinterpret_cast<u8*>(ped), ped->m_pRwObject, 0x3c, 0x102));
+    newAssoc->m_fSpeed = 1.0f;
+    FUN_0018ece8(newAssoc, reinterpret_cast<void (*)(void*, void*)>(FUN_00211c70), ped);
+    FUN_002fa458(0.0f, 1.0f, D_00520D60, ped->m_audioEntityId, 0x18);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00211d28);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00211e50(u8* ped, s32* data) {
-    s32 state = *(s32*)(ped + 0x8c4);
-    if (state != 0x2b && state != 0x2c && state != 0x2d && (*(u64*)(ped + 0x1c8) & 0x2000ULL) == 0) {
-        *(u64*)(ped + 0xe8) &= ~0x200000000ULL;
-        *(u64*)(ped + 0x1d8) &= ~0x700ULL;
-        *(u64*)(ped + 0x48) &= ~0x200ULL;
-        FUN_00392e68(ped);
-        FUN_00219340(ped, 0x2c);
-        FUN_00217f60(ped, (void*)data[2], &data[4]);
-        u8* assoc = (u8*)FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), 0x3c, 0x101);
-        FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_00211d28, ped);
-        *(f32*)(assoc + 0x2c) = 1.0f;
-        *(f32*)(ped + 0x8e4) = *(f32*)(ped + 0x8e0);
+void CPed::StartClimb(CPedClimbData* data) {
+    if (m_nPedState != PED_JUMP && m_nPedState != PED_CLIMB &&
+        m_nPedState != PED_FALL && !bIsLanding) {
+        m_nPhysicalFlags &= ~0x200000000ULL;
+        m_nClimbPhase = CLIMB_PHASE_DETECT;
+        m_bFlag9 = false;
+        FUN_00392e68(this);
+        SetPedState(PED_CLIMB);
+        FUN_00217f60(this, data->m_pEntity, &data->m_vecPos);
+        CAnimBlendAssociation* assoc = static_cast<CAnimBlendAssociation*>(
+            FUN_00215868(1000.0f, reinterpret_cast<u8*>(this), m_pRwObject, 0x3c, 0x101));
+        FUN_0018ece8(assoc, reinterpret_cast<void (*)(void*, void*)>(ClimbStartCB), this);
+        assoc->m_fSpeed = 1.0f;
+        m_fRotationDest = m_fRotationCur;
     }
 }
 #else
@@ -4097,78 +4106,81 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00211e50);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00211f70(u8* ped) {
-    if (*(u8**)(ped + 0x1c0) != NULL) {
-        FUN_0036d4f8(*(u8**)(ped + 0x1c0), ped + 0x1c0);
+void CPed::FinishClimb() {
+    if (m_pTrackedEntity != NULL) {
+        m_pTrackedEntity->CleanUpOldReference(&m_pTrackedEntity);
     }
-    *(u32*)(ped + 0x1c0) = 0;
-    *(u64*)(ped + 0xe8) &= ~0x8000000000000000ULL;
-    if (FUN_0010d458(ped + 0x30) == 0) {
-        *(u64*)(ped + 0x48) &= ~0x10000000000000ULL;
-        (*(void (*)(u8*))(*(u32*)(*(s32*)(ped + 0x5c) + 0x58)))(ped);
+    m_pTrackedEntity = NULL;
+    m_nPhysicalFlags &= ~0x8000000000000000ULL;
+    if (FUN_0010d458(&m_matrix.pos) == 0) {
+        m_bFlag52 = false;
+        typedef void (*ClearAttachFn)(CPed*);
+        ((ClearAttachFn)((void**)m_vtable)[0x58 / 4])(this);
     }
-    *(u64*)(ped + 0x48) |= 0x200ULL;
-    *(u64*)(ped + 0xe8) |= 0x200000000ULL;
+    m_bFlag9 = true;
+    m_nPhysicalFlags |= 0x200000000ULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00211f70);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00212030(u8* ped) {
-    s32 data[8];
-    f32 pos[4];
-    f32 bonePos[4];
-    f32 curPos[4];
-    u64 phase = (*(u64*)(ped + 0x1d8) >> 8) & 7ULL;
-    if (phase > 4) {
-        if (phase != 5 || FUN_002159a8(ped, *(void**)(ped + 0x50), 0x104) != NULL) {
+void CPed::ProcessClimb() {
+    s32 phase = m_nClimbPhase;
+    if (phase > CLIMB_PHASE_DISMOUNT) {
+        if (phase != CLIMB_PHASE_DONE ||
+            FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
             return;
         }
-        if (*(s32*)(ped + 0x8c4) == 0x2c) {
-            FUN_00218298(ped);
-            *(u64*)(ped + 0xe8) &= ~0x10000000000ULL;
-            *(u64*)(ped + 0x1d8) &= ~0x80000000ULL;
-            FUN_001f31a0(ped);
+        if (m_nPedState == PED_CLIMB) {
+            FUN_00218298(this);
+            m_nPhysicalFlags &= ~0x10000000000ULL;
+            m_nPedFlags2 &= ~0x80000000ULL;
+            FUN_001f31a0(this);
         }
-        FUN_00211f70(ped);
-        FUN_00392f10(ped);
-        *(u64*)(ped + 0x1d8) &= ~0x700ULL;
+        FinishClimb();
+        RestorePreviousState();
+        m_nClimbPhase = CLIMB_PHASE_DETECT;
         return;
     }
-    if (phase == 0) {
-        FUN_002159e8(ped, data);
-        if (data[0] != 0) {
-            pos[0] = *(f32*)&data[4]; pos[1] = *(f32*)&data[5]; pos[2] = *(f32*)&data[6] + 0.05f;
-            FUN_00217f60(ped, (void*)data[2], pos);
+
+    if (phase == CLIMB_PHASE_DETECT) {
+        CPedClimbData data;
+        FUN_002159e8(reinterpret_cast<u8*>(this), reinterpret_cast<s32*>(&data));
+        if (data.m_bFound != 0) {
+            CVectorPad pos = data.m_vecPos;
+            pos.z += 0.05f;
+            FUN_00217f60(this, data.m_pEntity, &pos);
         }
-        FUN_001d8e20(ped, bonePos, 5);
-        bonePos[2] += 0.3f;
-        FUN_00217e58(curPos, ped);
-        if (bonePos[2] <= curPos[2]) {
+        CVectorPad bonePos;
+        FUN_001d8e20(this, &bonePos, 5);
+        bonePos.z += 0.3f;
+        CVectorPad curPos;
+        FUN_00217e58(&curPos, this);
+        if (bonePos.z <= curPos.z) {
             return;
         }
-        *(u64*)(ped + 0x1d8) = (*(u64*)(ped + 0x1d8) & ~0x700ULL) | 0x100ULL;
-        *(u64*)(ped + 0xe8) |= 0x8000000000000000ULL;
-        FUN_00356288(0.0f, 0.0f, 0.0f, ped);
+        m_nClimbPhase = CLIMB_PHASE_STARTED;
+        m_nPhysicalFlags |= 0x8000000000000000ULL;
+        SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
     } else {
-        if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x104) != NULL) {
-            FUN_002180f0(ped, 10);
+        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x104) != NULL) {
+            FUN_002180f0(this, 10);
             return;
         }
-        if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x103) != NULL) {
-            FUN_002180f0(ped, 0xc);
+        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x103) != NULL) {
+            FUN_002180f0(this, 0xc);
             return;
         }
-        if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x101) == NULL &&
-            FUN_002159a8(ped, *(void**)(ped + 0x50), 0x102) == NULL) {
-            *(u64*)(ped + 0x1d8) &= ~0x700ULL;
-            FUN_00211f70(ped);
-            FUN_00392f10(ped);
+        if (FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x101) == NULL &&
+            FUN_002159a8(reinterpret_cast<u8*>(this), m_pRwObject, 0x102) == NULL) {
+            m_nClimbPhase = CLIMB_PHASE_DETECT;
+            FinishClimb();
+            RestorePreviousState();
             return;
         }
     }
-    FUN_002180f0(ped, 5);
+    FUN_002180f0(this, 5);
 }
 #else
 __asm__(".balign 8\n");
