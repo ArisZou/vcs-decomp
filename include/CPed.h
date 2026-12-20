@@ -220,7 +220,9 @@ struct CPedBoneNodeInfo {
 };
 
 struct CPedStats {
-    u8 m_pad00[0x14];           // 0x00..0x13
+    u8 m_pad00[0x08];           // 0x00..0x07
+    f32 m_fHeadingChangeRate;   // 0x08..0x0B
+    u8 m_pad0C[0x08];           // 0x0C..0x13
     u16 m_nPedStatsFlags;       // 0x14..0x15
     s8 m_fear;                  // 0x16
     s8 m_temper;                // 0x17
@@ -536,7 +538,8 @@ public:
     s32 m_nStoredWeapon;        // 0x68C..0x68F
     s32 m_nDelayedWeapon;       // 0x690..0x693
     u32 m_nDelayedWeaponAmmo;   // 0x694..0x697
-    u8 m_pad698[0x18];          // 0x698..0x6AF
+    u8 m_pad698[0x08];          // 0x698..0x69F
+    CVectorPad m_vecLastSafePosition; // 0x6A0..0x6AF
     CFire* m_pFire;             // 0x6B0..0x6B3
     union {
         CEntity* m_pSeekTarget; // 0x6B4..0x6B7
@@ -591,7 +594,8 @@ public:
     u8 m_nWeaponAccuracy;       // 0x78E
     s8 m_nField78F;             // 0x78F
     u8 m_nField790;             // 0x790
-    u8 m_pad791[2];             // 0x791..0x792
+    u8 m_pad791;                // 0x791
+    u8 m_nPanicCounter;         // 0x792
     u8 m_nField793;             // 0x793
     f32 m_fTargetMoveSpeedX;    // 0x794..0x797
     f32 m_fTargetMoveSpeedY;    // 0x798..0x79B
@@ -851,6 +855,7 @@ public:
     void RestorePreviousState() __asm__("FUN_00392f10");
     void SetFindPathAndFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
     void ClearWeapons() __asm__("FUN_00200440");
+    void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
     void SetMoveState(s32 state) __asm__("FUN_001ef918");

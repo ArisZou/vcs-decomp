@@ -30,11 +30,14 @@ public:
     u8 m_padBA[2];                              // 0xBA..0xBB
     s32 m_nMoney;                               // 0xBC
     s32 m_nVisibleMoney;                        // 0xC0
-    s32 m_nCollectedPackages;                   // 0xC4
+    union {
+        s32 m_nCollectedPackages;               // 0xC4
+        u32 m_nLastBumpPlayerCarTimer;          // 0xC4 (VCS bump timer)
+    };
     s32 m_nTotalPackages;                       // 0xC8
     u8 m_bUnusedTaxiThing;                      // 0xCC
     u8 m_padCD[3];                              // 0xCD..0xCF
-    u32 m_nLastBumpPlayerCarTimer;              // 0xD0
+    u32 m_nFieldD0;                             // 0xD0
     u32 m_nUnusedTaxiTimer;                     // 0xD4
     u32 m_nNextSexFrequencyUpdateTime;          // 0xD8
     u32 m_nNextSexMoneyUpdateTime;              // 0xDC
