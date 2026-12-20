@@ -301,72 +301,66 @@ extern CVectorPad D_00514A60;
 extern CVectorPad D_00514A70;
 
 #ifdef NON_MATCHING
-// CCam::Process_Player_Fallen_Water
-extern "C" void FUN_002994e8(CCam* cam, const CVectorPad* target, f32, f32, f32) {
+void CCam::Process_Player_Fallen_Water(const CVectorPad& CameraTarget, f32, f32, f32) {
     D_006F4DA0 = 0;
-    cam->FOV = 70.0f;
-    cam->Source = cam->m_vecLastAboveWaterCamPosition;
-    cam->Source.z += 4.0f;
-    cam->Front.x = target->x - cam->Source.x;
-    cam->Front.y = target->y - cam->Source.y;
-    cam->Front.z = target->z - cam->Source.z;
-    cam->Front.Normalise();
-    FUN_002924a0(cam);
+    FOV = 70.0f;
+    Source = m_vecLastAboveWaterCamPosition;
+    Source.z += 4.0f;
+    Front = CameraTarget - Source;
+    Front.Normalise();
+    FUN_002924a0(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002994e8);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::Process_SpecialFixedForSyphon
-extern "C" void FUN_00299610(CCam* cam, const CVectorPad* target,
-                             f32, f32, f32) {
-    cam->Source = cam->m_cvecCamFixedModeSource;
-    cam->m_cvecTargetCoorsForFudgeInter = *target;
-    cam->m_cvecTargetCoorsForFudgeInter.z += cam->m_fSyphonModeTargetZOffSet;
-    cam->Front = *target - cam->Source;
+void CCam::Process_SpecialFixedForSyphon(const CVectorPad& CameraTarget, f32, f32, f32) {
+    Source = m_cvecCamFixedModeSource;
+    m_cvecTargetCoorsForFudgeInter = CameraTarget;
+    m_cvecTargetCoorsForFudgeInter.z += m_fSyphonModeTargetZOffSet;
+    Front = CameraTarget - Source;
 
-    CVectorPad origSource = cam->Source;
-    FUN_00371a98(cam->FOV, &D_006F44D0, &origSource,
-                 &cam->m_cvecTargetCoorsForFudgeInter, &cam->Source);
-    cam->Front.z += cam->m_fSyphonModeTargetZOffSet;
+    CVectorPad origSource = Source;
+    FUN_00371a98(FOV, &TheCamera, &origSource,
+                 &m_cvecTargetCoorsForFudgeInter, &Source);
+    Front.z += m_fSyphonModeTargetZOffSet;
 
-    FUN_002924a0(cam);
+    FUN_002924a0(this);
 
-    cam->Up += cam->m_cvecCamFixedModeUpOffSet;
-    cam->Up.Normalise();
-    CVectorPad left = CrossProduct(cam->Up, cam->Front);
+    Up += m_cvecCamFixedModeUpOffSet;
+    Up.Normalise();
+    CVectorPad left = CrossProduct(Up, Front);
     left.Normalise();
-    cam->Front = CrossProduct(left, cam->Up);
-    cam->Front.Normalise();
-    cam->FOV = 70.0f;
+    Front = CrossProduct(left, Up);
+    Front.Normalise();
+    FOV = 70.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_00299610);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::Process_WheelCam
-extern "C" bool FUN_00299998(CCam* cam, const CVectorPad*, f32, f32, f32) {
-    cam->FOV = 70.0f;
+bool CCam::Process_WheelCam(const CVectorPad&, f32, f32, f32) {
+    FOV = 70.0f;
 
-    CEntity* target = (CEntity*)cam->CamTargetEntity;
+    CEntity* target = CamTargetEntity;
     CVectorPad wheelPos;
     if (target->IsPed()) {
-        cam->Source = Multiply3x3(target->m_matrix, CVectorPad(-0.3f, -0.5f, 0.1f));
-        cam->Source += target->GetPosition();
-        cam->Front = CVectorPad(1.0f, 0.0f, 0.0f);
+        Source = Multiply3x3(target->GetMatrix(), CVectorPad(-0.3f, -0.5f, 0.1f));
+        Source += target->GetPosition();
+        Front = CVectorPad(1.0f, 0.0f, 0.0f);
     } else {
         CBaseModelInfo* model = CModelInfo::ms_modelInfoPtrs[target->m_nModelIndex];
         wheelPos = model->GetColModel()->m_boundBox.m_vecMin;
         wheelPos.x -= D_00487AC4;
         wheelPos.y = -2.3f;
         wheelPos.z = 0.3f;
-        cam->Source = target->m_matrix * wheelPos;
-        cam->Front = target->GetForward();
+        Source = target->GetMatrix() * wheelPos;
+        Front = target->GetForward();
     }
 
-    CVehicle* vehicle = (CVehicle*)target;
+    CVehicle* vehicle = static_cast<CVehicle*>(target);
     CVectorPad newUp;
     CVectorPad right;
     if (target->IsVehicle() &&
@@ -375,18 +369,18 @@ extern "C" bool FUN_00299998(CCam* cam, const CVectorPad*, f32, f32, f32) {
         wheelPos.x = -1.55f;
         right = target->GetRight();
         newUp = target->GetUp();
-        cam->Source = target->m_matrix * wheelPos;
+        Source = target->GetMatrix() * wheelPos;
     } else if (target->IsVehicle() &&
                (vehicle->m_vehType == 1 || vehicle->m_vehType == 2)) {
         newUp = CVectorPad(0.0f, 0.0f, 1.0f);
-        right = CrossProduct(cam->Front, newUp);
+        right = CrossProduct(Front, newUp);
         right.Normalise();
-        newUp = CrossProduct(right, cam->Front);
+        newUp = CrossProduct(right, Front);
         newUp.Normalise();
 
         CVectorPad boatCamPos(0.0f, 0.0f, 0.0f);
         if (vehicle->m_pDriver != NULL) {
-            CPed* driver = (CPed*)vehicle->m_pDriver;
+            CPed* driver = vehicle->m_pDriver;
             driver->m_pedIK.GetComponentPosition(boatCamPos, 2);
             boatCamPos += vehicle->m_vecFrictionMoveSpeed * CTimer::GetTimeStep();
             boatCamPos += D_00514A40.x * right;
@@ -397,40 +391,41 @@ extern "C" bool FUN_00299998(CCam* cam, const CVectorPad*, f32, f32, f32) {
                 boatCamPos += D_00514A50.y * target->GetForward();
                 boatCamPos.z += D_00514A50.z;
             }
-            cam->Source = boatCamPos;
+            Source = boatCamPos;
         } else {
-            cam->Source.z += D_00514A48 + D_00514A48;
+            Source.z += D_00514A48 + D_00514A48;
         }
     } else if (target->IsVehicle() && vehicle->m_vehType == 6) {
         newUp = CVectorPad(0.0f, 0.0f, 1.0f);
-        cam->Front = CrossProduct(newUp, target->GetRight());
-        cam->Front.Normalise();
-        right = CrossProduct(cam->Front, newUp);
+        Front = CrossProduct(newUp, target->GetRight());
+        Front.Normalise();
+        right = CrossProduct(Front, newUp);
         right.Normalise();
 
         wheelPos.x += D_00487AC4 - D_00487AC8;
-        cam->Source = target->GetPosition();
-        cam->Source += wheelPos.x * target->GetRight();
-        cam->Source += wheelPos.y * cam->Front;
-        cam->Source += wheelPos.z * newUp;
+        Source = target->GetPosition();
+        Source += wheelPos.x * target->GetRight();
+        Source += wheelPos.y * Front;
+        Source += wheelPos.z * newUp;
     } else {
         newUp = CVectorPad(0.0f, 0.0f, 1.0f);
-        right = CrossProduct(cam->Front, newUp);
+        right = CrossProduct(Front, newUp);
         right.Normalise();
-        newUp = CrossProduct(right, cam->Front);
+        newUp = CrossProduct(right, Front);
         newUp.Normalise();
     }
 
     f32 roll = FUN_0044a0e0(
         (f32)(CTimer::GetTimeInMilliseconds() & 0x1FFFF) * 4.79369e-05f);
     f32 rollAngle = roll * 0.4f;
-    cam->Up = FUN_0044a0e0(rollAngle) * newUp + FUN_0044a2d0(rollAngle) * right;
+    Up = FUN_0044a0e0(rollAngle) * newUp + FUN_0044a2d0(rollAngle) * right;
 
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
     D_004CD184 = target;
-    s32 blocked = FUN_001908c0(&cam->Source, &target->GetPosition(), &colPoint,
-                               &hitEntity, 1, 0, 0, 1);
+    s32 blocked = CWorld::ProcessLineOfSight(&Source, &target->GetPosition(),
+                                             &colPoint, &hitEntity,
+                                             1, 0, 0, 1, 0, 0, 0, 0, 0);
     D_004CD184 = NULL;
     return blocked == 0;
 }
