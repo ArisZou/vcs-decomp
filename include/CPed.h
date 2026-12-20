@@ -108,6 +108,9 @@ struct CPedAttractor {
     inline s32 BroadcastDeparture(CPed* pPed) {
         return ((s32 (*)(CPedAttractor*, CPed*))m_vtable[9])(this, pPed);
     }
+    inline void UpdatePedStateOnDeparture(CPed* pPed) {
+        ((void (*)(CPedAttractor*, CPed*))m_vtable[5])(this, pPed);
+    }
 };
 
 struct CPedType {
