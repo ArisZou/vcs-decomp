@@ -59,6 +59,79 @@ extern "C" {
     void* FUN_0024a430(void);
 }
 
+struct CHeliModelInfo {
+    u8 m_pad00[0x3C];
+    tFlyingHandlingData* m_pFlyingHandling; // 0x3C
+};
+
+struct CHeliPed : public CEntity {
+    u8 m_pad60[0x168];
+    u64 m_nPedFlags;                        // 0x1C8
+    u8 m_pad1D0[0x13C];
+    s32 m_nEnterTask;                       // 0x30C
+    u8 m_pad310[0x240];
+    s32 m_nPedType;                         // 0x550
+    u8 m_pad554[0x370];
+    s32 m_nPedState;                        // 0x8C4
+    u8 m_pad8C8[0x2A];
+    u16 m_nDoorNode;                        // 0x8F2
+    u8 m_pad8F4[0x28];
+    s32 m_bJackingPlayer;                   // 0x91C
+};
+
+struct CHeli : public CAutomobile {
+    tFlyingHandlingData* m_pFlyingHandling; // 0x820
+    s32 m_nUnk824;                          // 0x824
+    u8 m_pad828[0x04];                      // 0x828..0x82B
+    f32 m_fRollFactor;                      // 0x82C
+    u8 m_pad830[0x04];                      // 0x830..0x833
+    f32 m_fThrottle;                        // 0x834
+    u8 m_pad838[0x08];                      // 0x838..0x83F
+    f32 m_fRotorSpeed;                      // 0x840
+    f32 m_fRotorUnk844;                     // 0x844
+    f32 m_fRotorUnk848;                     // 0x848
+    f32 m_fRotorUnk84C;                     // 0x84C
+    u64 m_nHeliFlags;                       // 0x850
+
+    inline void ProcessHeliControl() {
+        typedef void (*HeliControlFn)(CHeli*);
+        HeliControlFn* vtbl = static_cast<HeliControlFn*>(m_vtable);
+        vtbl[0xF4 / 4](this);
+    }
+};
+
+extern "C" {
+    extern void* gHeliVtable __asm__("D_00491AC0");
+    extern s32 gNumModelInfos __asm__("D_004CD10C");
+    extern CHeliModelInfo** gModelInfoPtrs __asm__("D_00486518");
+    extern s32 gHeliWindEnabled __asm__("D_0048A4B4");
+    extern CVector gHeliWindDamping __asm__("D_007124B0");
+    extern f32 gTimeStep __asm__("D_004CD110");
+    extern f32 gHeliThrustScale __asm__("D_0048A4B8");
+    extern s32 gPedAnimGroup __asm__("D_0048F048");
+
+    void InitHeliDoorData(s32* doorData) __asm__("FUN_003e5fa8");
+    f32 PowF(f32 base, f32 exponent) __asm__("FUN_0044aa28");
+    void UpdateHeliDriverState(CHeli* heli) __asm__("FUN_0036d5e8");
+    s32 IsPedPlayer(CHeliPed* ped) __asm__("FUN_0020c310");
+    void GetVehicleModelDummyPos(CHeliModelInfo* modelInfo, s32 dummyId, CVectorPad* outPos, s32 flags) __asm__("FUN_00394ba0");
+    void EnsurePedAnimGroup() __asm__("FUN_0046fe00");
+    s32 CreateEnterCarTaskWithTimeout(f32 timeout, s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00225148");
+    s32 CreateEnterCarTask(s32 animGroup, RwObject* rwObj, s32 unk824, s32 animId) __asm__("FUN_00224fd0");
+    void SetPedPrimaryTask(CHeliPed* ped, s32 task) __asm__("FUN_00219418");
+    void* GetPedPrimaryTask(CHeliPed* ped) __asm__("FUN_00219438");
+    void SetTaskCallback(void* task, void (*callback)(), CHeliPed* ped) __asm__("FUN_0018ece8");
+    void OnEnterCarTaskComplete() __asm__("FUN_002fd838");
+    void OnJackCarTaskComplete() __asm__("FUN_002fd668");
+    void OnPullOutTaskComplete() __asm__("FUN_002fd098");
+    void ClearPedEnterCarState(CHeliPed* ped) __asm__("FUN_003021c0");
+    void AddPedEvent(CHeliPed* ped, s32 duration, s32 eventType, s32 flags) __asm__("FUN_002022f0");
+    void NotifyPedRemovedFromCar(CHeliPed* targetPed, CHeli* heli, u16 doorNode, s32 flags) __asm__("FUN_00300818");
+    s32 IsPedTargetValid(CHeliPed* ped) __asm__("FUN_0020c320");
+    void NotifyTargetPedJacked(CHeliPed* targetPed, CHeliPed* attackerPed) __asm__("FUN_00307550");
+    CHeliPed* FindPlayerPed() __asm__("FUN_0024a430");
+}
+
 static inline f32 sqrtf_ee(f32 x) {
     f32 res;
     __asm__("sqrt.s\t%0,%1" : "=f"(res) : "f"(x));
@@ -70,25 +143,24 @@ void FUN_00401c90(void* self);
 void FUN_00402d28(void* self);
 
 #ifdef NON_MATCHING
-void* FUN_00401b58(void* self, s32 modelIndex, u8 createdBy) {
-    FUN_001337f0(self, modelIndex, createdBy, 0);
-    u8* p = (u8*)self;
-    *(void**)(p + 0x5C) = &D_00491AC0;
-    FUN_003e5fa8(p + 0x824);
-    u8* mi = (modelIndex < D_004CD10C) ? (u8*)D_00486518[modelIndex] : NULL;
-    *(u32*)(p + 0x824) = 0x3D;
-    *(u32*)(p + 0x820) = *(u32*)(mi + 0x3C);
-    *(s32*)(p + 0x354) = 9;
-    *(f32*)(p + 0x840) = 0.0f;
-    *(f32*)(p + 0x844) = 0.0f;
-    *(f32*)(p + 0x848) = 0.0f;
-    *(f32*)(p + 0x84C) = 0.0f;
-    *(u32*)(p + 0x820) = *(u32*)(mi + 0x3C);
-    FUN_00401c90(self);
-    *(u32*)(p + 0x258) = 0;
-    *(u64*)(p + 0x850) &= ~1ULL;
-    FUN_00402d28(self);
-    return self;
+CHeli* FUN_00401b58(CHeli* heli, s32 modelIndex, u8 createdBy) {
+    heli->Construct(modelIndex, createdBy, 0);
+    heli->m_vtable = &gHeliVtable;
+    InitHeliDoorData(&heli->m_nUnk824);
+    CHeliModelInfo* modelInfo = (modelIndex < gNumModelInfos) ? gModelInfoPtrs[modelIndex] : NULL;
+    heli->m_nUnk824 = 0x3D;
+    heli->m_pFlyingHandling = modelInfo->m_pFlyingHandling;
+    heli->m_vehType = 9;
+    heli->m_fRotorSpeed = 0.0f;
+    heli->m_fRotorUnk844 = 0.0f;
+    heli->m_fRotorUnk848 = 0.0f;
+    heli->m_fRotorUnk84C = 0.0f;
+    heli->m_pFlyingHandling = modelInfo->m_pFlyingHandling;
+    FUN_00401c90(heli);
+    heli->m_fSteerAngle = 0.0f;
+    heli->m_nHeliFlags &= ~1ULL;
+    FUN_00402d28(heli);
+    return heli;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/heli", FUN_00401b58);
@@ -114,64 +186,63 @@ void FUN_00401cb8(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00401cd8(void* self) {
-    u8* p = (u8*)self;
-    f32* pf = (f32*)self;
-    if (((*(u64*)(p + 0x48) >> 4) & 0x1F) == 0 && D_0048A4B4 != 0) {
-        CVector wind = D_007124B0;
-        f32 fDamp = wind.x;
-        f32 fSideDamp = 0.5f;
-        f32 fDotRight = pf[0] * pf[0x1C] + pf[1] * pf[0x1D] + pf[2] * pf[0x1E];
-        f32 fDotUp = pf[4] * pf[0x1C] + pf[5] * pf[0x1D] + pf[6] * pf[0x1E];
-        u8* flyingHandling = *(u8**)(p + 0x820);
-        if (pf[0x19C] == 1.0f && pf[0x19E] == 1.0f) {
-            fSideDamp = 0.995f;
-            if ((pf[0x19D] >= 1.0f && pf[0x19F] >= 1.0f) || pf[6] <= 0.0f) {
-                fDamp = 0.995f;
+void FUN_00401cd8(CHeli* heli) {
+    if (heli->m_nEntityStatus == STATUS_PLAYER && gHeliWindEnabled != 0) {
+        CVector wind = gHeliWindDamping;
+        f32 damping = wind.x;
+        f32 sideDamping = 0.5f;
+        f32 dotRight = DotProduct(heli->m_matrix.right, heli->m_vecMoveSpeed);
+        f32 dotUp = DotProduct(heli->m_matrix.up, heli->m_vecMoveSpeed);
+        tFlyingHandlingData* flyingHandling = heli->m_pFlyingHandling;
+        if (heli->m_aWheelSuspHeights[0] == 1.0f && heli->m_aWheelSuspHeights[2] == 1.0f) {
+            sideDamping = 0.995f;
+            if ((heli->m_aWheelSuspHeights[1] >= 1.0f && heli->m_aWheelSuspHeights[3] >= 1.0f) || heli->m_matrix.up.z <= 0.0f) {
+                damping = 0.995f;
             } else {
-                f32 diff = __builtin_fabsf(*(f32*)(flyingHandling + 0x28) - pf[6]) * 0.25f;
+                f32 diff = __builtin_fabsf(flyingHandling->m_fAttackLift - heli->m_matrix.up.z) * 0.25f;
                 if (diff >= 0.07f) {
                     diff = 0.07f;
                 }
-                fDamp = D_007124B0.x - diff;
+                damping = gHeliWindDamping.x - diff;
             }
-        } else if (pf[0x1A5] == 1.0f && pf[0x1A7] == 1.0f) {
-            fSideDamp = 0.995f;
-            if (pf[6] < 0.0f) {
-                f32 diff = __builtin_fabsf(*(f32*)(flyingHandling + 0x2C) - pf[6]) * 0.3f;
+        } else if (heli->m_aWheelTimer[1] == 1.0f && heli->m_aWheelTimer[3] == 1.0f) {
+            sideDamping = 0.995f;
+            if (heli->m_matrix.up.z < 0.0f) {
+                f32 diff = __builtin_fabsf(flyingHandling->m_fMoveRes - heli->m_matrix.up.z) * 0.3f;
                 if (diff >= 0.1f) {
                     diff = 0.1f;
                 }
-                fDamp = D_007124B0.x * (diff + 0.9f);
+                damping = gHeliWindDamping.x * (diff + 0.9f);
             }
         }
-        f32 fVert = wind.y * (1.0f / (fDotUp * 1.0f * fDotUp + 1.0f));
-        f32 fSidePow = FUN_0044aa28(fDamp * (1.0f / (fSideDamp * fDotRight * fDotRight + 1.0f)), D_004CD110);
-        f32 fVertPow = FUN_0044aa28(fVert, D_004CD110);
-        f32 dUp = fDotUp * fVertPow - fDotUp;
-        f32 dRight = fDotRight * fSidePow - fDotRight;
-        f32 mass = pf[0x35];
-        f32 cx = pf[0x30], cy = pf[0x31], cz = pf[0x32];
-        FUN_00347e78(
-            mass * dUp * -pf[8], mass * dUp * -pf[9], mass * dUp * -pf[10],
-            pf[0] + pf[0] * cx + pf[4] * cy + pf[8] * cz,
-            pf[1] + pf[1] * cx + pf[5] * cy + pf[9] * cz,
-            pf[2] + pf[2] * cx + pf[6] * cy + pf[10] * cz,
-            self
+        f32 vertFactor = wind.y * (1.0f / (dotUp * 1.0f * dotUp + 1.0f));
+        f32 sidePow = PowF(damping * (1.0f / (sideDamping * dotRight * dotRight + 1.0f)), gTimeStep);
+        f32 vertPow = PowF(vertFactor, gTimeStep);
+        f32 deltaUp = dotUp * vertPow - dotUp;
+        f32 deltaRight = dotRight * sidePow - dotRight;
+        f32 turnMass = heli->m_fTurnMass;
+        const CVectorPad& centreOfMass = heli->CentreOfMass();
+        heli->ApplyTurnForce(
+            turnMass * deltaUp * -heli->m_matrix.at.x,
+            turnMass * deltaUp * -heli->m_matrix.at.y,
+            turnMass * deltaUp * -heli->m_matrix.at.z,
+            heli->m_matrix.right.x + heli->m_matrix.right.x * centreOfMass.x + heli->m_matrix.up.x * centreOfMass.y + heli->m_matrix.at.x * centreOfMass.z,
+            heli->m_matrix.right.y + heli->m_matrix.right.y * centreOfMass.x + heli->m_matrix.up.y * centreOfMass.y + heli->m_matrix.at.y * centreOfMass.z,
+            heli->m_matrix.right.z + heli->m_matrix.right.z * centreOfMass.x + heli->m_matrix.up.z * centreOfMass.y + heli->m_matrix.at.z * centreOfMass.z
         );
-        mass = pf[0x35];
-        cx = pf[0x30];
-        FUN_00347e78(
-            mass * dRight * pf[8], mass * dRight * pf[9], mass * dRight * pf[10],
-            pf[4] + pf[0] * cx + pf[4] * cy + pf[8] * cz,
-            pf[5] + pf[1] * cx + pf[5] * cy + pf[9] * cz,
-            pf[6] + pf[2] * cx + pf[6] * cy + pf[10] * cz,
-            self
+        turnMass = heli->m_fTurnMass;
+        heli->ApplyTurnForce(
+            turnMass * deltaRight * heli->m_matrix.at.x,
+            turnMass * deltaRight * heli->m_matrix.at.y,
+            turnMass * deltaRight * heli->m_matrix.at.z,
+            heli->m_matrix.up.x + heli->m_matrix.right.x * centreOfMass.x + heli->m_matrix.up.x * centreOfMass.y + heli->m_matrix.at.x * centreOfMass.z,
+            heli->m_matrix.up.y + heli->m_matrix.right.y * centreOfMass.x + heli->m_matrix.up.y * centreOfMass.y + heli->m_matrix.at.y * centreOfMass.z,
+            heli->m_matrix.up.z + heli->m_matrix.right.z * centreOfMass.x + heli->m_matrix.up.z * centreOfMass.y + heli->m_matrix.at.z * centreOfMass.z
         );
     }
-    FUN_0013a0a0(self);
-    if (pf[10] < 0.0f && *(void**)(p + 0x384) != NULL) {
-        FUN_003f0a58(self, 0x2F, 0, *(void**)(p + 0x384), 0);
+    heli->ProcessControl();
+    if (heli->m_matrix.at.z < 0.0f && heli->m_pDriver != NULL) {
+        heli->RemoveOccupant(0x2F, 0, heli->m_pDriver, 0);
     }
 }
 #else
@@ -180,72 +251,78 @@ INCLUDE_ASM("asm/nonmatchings/heli", FUN_00401cd8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004022d8(void* self) {
-    u8* p = (u8*)self;
-    f32* pf = (f32*)self;
-    *(u64*)(p + 0x218) &= ~0x10000ULL;
-    *(u64*)(p + 0x218) &= ~0x20000ULL;
-    u8* handling = *(u8**)(p + 0x160);
-    pf[0x30] = *(f32*)(handling + 0xA0);
-    pf[0x31] = *(f32*)(handling + 0xA4);
-    pf[0x32] = *(f32*)(handling + 0xA8);
-    pf[0x33] = *(f32*)(handling + 0xAC);
-    void* driver = *(void**)(p + 0x384);
+s32 FUN_004022d8(CHeli* heli) {
+    heli->AutoPilot.m_bSlowedDownBecauseOfPeds = 0;
+    heli->AutoPilot.m_bSlowedDownBecauseOfCars = 0;
+    tHandlingData* handling = static_cast<tHandlingData*>(heli->m_pHandlingData);
+    heli->CentreOfMass() = handling->m_vecCentreOfMass;
+    CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
     if (driver == NULL) {
         return 0;
     }
-    if (FUN_0020c310(driver) == 0) {
+    if (IsPedPlayer(driver) == 0) {
         return 0;
     }
-    FUN_0036d5e8(self);
-    if (*(void**)(p + 0x384) != NULL && FUN_0020c310(*(void**)(p + 0x384)) != 0) {
-        ((void(*)(void*, u8))(*(void***)(p + 0x5C))[0x7C / 4])(self, *(u8*)(*(u8**)(p + 0x384) + 0x550));
+    UpdateHeliDriverState(heli);
+    driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
+    if (driver != NULL && IsPedPlayer(driver) != 0) {
+        heli->ProcessControlInputs(static_cast<u8>(driver->m_nPedType));
         FUN_002852a8(0);
     }
-    f32 fUpSpeed = pf[0x1C] * pf[0] + pf[0x1D] * pf[1] + pf[0x1E] * pf[2];
-    f32 fThrust = *(f32*)(p + 0x834);
-    f32* flyingHandling = *(f32**)(p + 0x820);
-    if (fThrust < 0.0f && fUpSpeed < flyingHandling[2]) {
+    f32 forwardSpeed = DotProduct(heli->m_vecMoveSpeed, heli->m_matrix.right);
+    f32 throttle = heli->m_fThrottle;
+    tFlyingHandlingData* flyingHandling = heli->m_pFlyingHandling;
+    if (throttle < 0.0f && forwardSpeed < flyingHandling->m_fYaw) {
         f32 force;
-        if (*(u8*)(p + 0x7FC) == 0) {
-            force = fThrust * pf[0x35] * D_0048A4B8;
-        } else if (*(f32*)(p + 0x260) == 0.0f && (*(u64*)(p + 0x260) & 0x200000000000ULL) == 0) {
-            f32 speedSq = pf[0x50] * pf[0x50] + pf[0x51] * pf[0x51] + pf[0x52] * pf[0x52];
+        if (heli->m_nWheelsOnGround == 0) {
+            force = throttle * heli->m_fTurnMass * gHeliThrustScale;
+        } else if (heli->m_fBrakePedal == 0.0f && !heli->m_bUnk45) {
+            f32 speedSq = heli->m_vecFrictionMoveSpeed.MagnitudeSqr();
             if (speedSq > 0.1f) {
                 speedSq = 0.1f;
             }
-            force = fThrust * pf[0x35] * flyingHandling[3] * speedSq;
+            force = throttle * heli->m_fTurnMass * flyingHandling->m_fYawStab * speedSq;
         } else {
             force = 0.0f;
         }
-        f32 j = -force * D_004CD110;
-        FUN_00347e78(
-            j * pf[8], j * pf[9], j * pf[10],
-            pf[0x30] + pf[4], pf[0x31] + pf[5], pf[0x32] + pf[6],
-            self
+        f32 impulse = -force * gTimeStep;
+        const CVectorPad& centreOfMass = heli->CentreOfMass();
+        heli->ApplyTurnForce(
+            impulse * heli->m_matrix.at.x,
+            impulse * heli->m_matrix.at.y,
+            impulse * heli->m_matrix.at.z,
+            centreOfMass.x + heli->m_matrix.up.x,
+            centreOfMass.y + heli->m_matrix.up.y,
+            centreOfMass.z + heli->m_matrix.up.z
         );
-    } else if (fThrust > 0.0f && fUpSpeed > -flyingHandling[0]) {
+    } else if (throttle > 0.0f && forwardSpeed > -flyingHandling->m_fThrust) {
         f32 force = 0.0f;
-        if (*(u8*)(p + 0x7FC) == 0) {
-            force = fThrust * pf[0x35] * D_0048A4B8;
-        } else if (*(f32*)(p + 0x260) > 0.0f) {
-            f32 speedSq = pf[0x50] * pf[0x50] + pf[0x51] * pf[0x51] + pf[0x52] * pf[0x52];
+        if (heli->m_nWheelsOnGround == 0) {
+            force = throttle * heli->m_fTurnMass * gHeliThrustScale;
+        } else if (heli->m_fBrakePedal > 0.0f) {
+            f32 speedSq = heli->m_vecFrictionMoveSpeed.MagnitudeSqr();
             if (speedSq > 0.1f) {
                 speedSq = 0.1f;
             }
-            force = fThrust * pf[0x35] * flyingHandling[1] * speedSq;
+            force = throttle * heli->m_fTurnMass * flyingHandling->m_fThrustFallOff * speedSq;
         }
-        f32 j = -force * D_004CD110;
-        FUN_00347e78(
-            j * pf[8], j * pf[9], j * pf[10],
-            pf[0x30] + pf[4], pf[0x31] + pf[5], pf[0x32] + pf[6],
-            self
+        f32 impulse = -force * gTimeStep;
+        const CVectorPad& centreOfMass = heli->CentreOfMass();
+        heli->ApplyTurnForce(
+            impulse * heli->m_matrix.at.x,
+            impulse * heli->m_matrix.at.y,
+            impulse * heli->m_matrix.at.z,
+            centreOfMass.x + heli->m_matrix.up.x,
+            centreOfMass.y + heli->m_matrix.up.y,
+            centreOfMass.z + heli->m_matrix.up.z
         );
     }
-    flyingHandling = *(f32**)(p + 0x820);
-    f32 fDamp = FUN_0044aa28(flyingHandling[6], D_004CD110);
-    pf[0x20B] = fDamp * pf[0x20B] - (1.0f - fDamp) * ((flyingHandling[5] * pf[0x96]) / (*(f32*)(*(u8**)(p + 0x160) + 0x68) * 0.017453294f));
-    ((void(*)(void*))(*(void***)(p + 0x5C))[0xF4 / 4])(self);
+    flyingHandling = heli->m_pFlyingHandling;
+    f32 rollDamp = PowF(flyingHandling->m_fRollStab, gTimeStep);
+    handling = static_cast<tHandlingData*>(heli->m_pHandlingData);
+    heli->m_fRollFactor = rollDamp * heli->m_fRollFactor
+        - (1.0f - rollDamp) * ((flyingHandling->m_fRoll * heli->m_fSteerAngle) / (handling->m_fSteeringLock * 0.017453294f));
+    heli->ProcessHeliControl();
     return 0;
 }
 #else
@@ -274,71 +351,42 @@ void FUN_004027a0(void* self, void* a1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_004027e8(void* self) {
-    u8* p = (u8*)self;
-    FUN_00141fe8(self);
-    s16 miIdx = *(s16*)(p + 0x56);
-    void* mi = (miIdx < D_004CD10C) ? D_00486518[miIdx] : NULL;
-    CVectorPad pos1;
-    FUN_00394ba0(mi, 1, &pos1, 0);
-    CVectorPad pos2 = pos1;
-    FUN_003f1fa8(*(f32*)(p + 0x6F0), *(f32*)(p + 0x6F8), *(void**)(p + 0x534), &pos2, 0);
-    FUN_00394ba0(mi, 0, &pos1, 0);
+void FUN_004027e8(CHeli* heli) {
+    heli->PreRender();
+    s16 modelIndex = heli->m_nModelIndex;
+    CHeliModelInfo* modelInfo = (modelIndex < gNumModelInfos) ? gModelInfoPtrs[modelIndex] : NULL;
+    CVectorPad dummyPos;
+    GetVehicleModelDummyPos(modelInfo, 1, &dummyPos, 0);
+    CVectorPad rotorPos = dummyPos;
+    CVehicle::SetRotorMatrix(
+        heli->m_aWheelPosition[1],
+        heli->m_aWheelPosition[3],
+        static_cast<RwFrame*>(heli->m_aCarNodes[17]),
+        &rotorPos,
+        0
+    );
+    GetVehicleModelDummyPos(modelInfo, 0, &dummyPos, 0);
 
-    u8* node = *(u8**)(p + 0x530);
-    if (node != NULL) {
+    RwFrame* leftNode = static_cast<RwFrame*>(heli->m_aCarNodes[16]);
+    if (leftNode != NULL) {
         f32 angle = 0.0f;
-        f32 px = *(f32*)(node + 0x40);
-        f32 py = *(f32*)(node + 0x44);
-        f32 pz = *(f32*)(node + 0x48);
-        if (*(f32*)(p + 0x6EC) - pos1.z != 0.0f || __builtin_fabsf(pos1.x) != 0.0f) {
-            angle = FUN_0044a648(*(f32*)(p + 0x6EC) - pos1.z, __builtin_fabsf(pos1.x));
+        f32 absX = __builtin_fabsf(dummyPos.x);
+        f32 deltaZ = heli->m_aWheelPosition[0] - dummyPos.z;
+        if (deltaZ != 0.0f || absX != 0.0f) {
+            angle = CVectorAtan2(deltaZ, absX);
         }
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
-        CMatrix* mat = (CMatrix*)(node + 0x10);
-        if (mat != NULL) {
-            mat->right.x = c;
-            mat->right.y = 0.0f;
-            mat->right.z = -s;
-            mat->up.x = 0.0f;
-            mat->up.y = 1.0f;
-            mat->up.z = 0.0f;
-            mat->at.x = s;
-            mat->at.y = 0.0f;
-            mat->at.z = c;
-            mat->pos.x = px + 0.0f;
-            mat->pos.y = py + 0.0f;
-            mat->pos.z = pz + 0.0f;
-        }
+        leftNode->modelling.SetRotateYOnly(angle);
     }
 
-    node = *(u8**)(p + 0x52C);
-    if (node != NULL) {
+    RwFrame* rightNode = static_cast<RwFrame*>(heli->m_aCarNodes[15]);
+    if (rightNode != NULL) {
         f32 angle = -0.0f;
-        f32 px = *(f32*)(node + 0x40);
-        f32 py = *(f32*)(node + 0x44);
-        f32 pz = *(f32*)(node + 0x48);
-        if (*(f32*)(p + 0x6F4) - pos1.z != 0.0f || __builtin_fabsf(pos1.x) != 0.0f) {
-            angle = -FUN_0044a648(*(f32*)(p + 0x6F4) - pos1.z, __builtin_fabsf(pos1.x));
+        f32 absX = __builtin_fabsf(dummyPos.x);
+        f32 deltaZ = heli->m_aWheelPosition[2] - dummyPos.z;
+        if (deltaZ != 0.0f || absX != 0.0f) {
+            angle = -CVectorAtan2(deltaZ, absX);
         }
-        f32 c = FUN_0044a0e0(angle);
-        f32 s = FUN_0044a2d0(angle);
-        CMatrix* mat = (CMatrix*)(node + 0x10);
-        if (mat != NULL) {
-            mat->right.x = c;
-            mat->right.y = 0.0f;
-            mat->right.z = -s;
-            mat->up.x = 0.0f;
-            mat->up.y = 1.0f;
-            mat->up.z = 0.0f;
-            mat->at.x = s;
-            mat->at.y = 0.0f;
-            mat->at.z = c;
-            mat->pos.x = px + 0.0f;
-            mat->pos.y = py + 0.0f;
-            mat->pos.z = pz + 0.0f;
-        }
+        rightNode->modelling.SetRotateYOnly(angle);
     }
 }
 #else
@@ -373,137 +421,136 @@ void FUN_00402e18(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00402e70(void* self, void* ped, s32 door) {
-    u8* p = (u8*)self;
-    u8* pedPtr = (u8*)ped;
-    void* targetPed = NULL;
+void FUN_00402e70(CHeli* heli, CHeliPed* ped, s32 door) {
+    CHeliPed* targetPed = NULL;
 
-    if (((*(u64*)(p + 0x48) >> 4) & 0x1F) == 4) {
-        if (*(u16*)(pedPtr + 0x8F2) == 0x14) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+    if (heli->m_nEntityStatus == STATUS_ABANDONED) {
+        if (ped->m_nDoorNode == 0x14) {
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00225148(6.0f, D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC4);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+            s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
         } else {
-            if (*(f32*)(p + 0x08) < 0.5f && *(f32*)(p + 0x08) > -0.5f && *(f32*)(p + 0x28) > 0.0f) {
-                if (door == 2 || door == 4) {
-                    if (D_0048F048 == 0) {
-                        FUN_0046fe00();
+            if (heli->m_matrix.right.z < 0.5f && heli->m_matrix.right.z > -0.5f && heli->m_matrix.at.z > 0.0f) {
+                if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
                     }
-                    s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC2);
-                    FUN_00219418(ped, task);
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC2);
+                    SetPedPrimaryTask(ped, task);
                 } else {
-                    if (D_0048F048 == 0) {
-                        FUN_0046fe00();
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
                     }
-                    s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC3);
-                    FUN_00219418(ped, task);
+                    s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC3);
+                    SetPedPrimaryTask(ped, task);
                 }
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
+                SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
             } else {
                 s32 anim;
-                if (door == 2 || door == 4) {
-                    if (D_0048F048 == 0) {
-                        FUN_0046fe00();
+                if (door == DOOR_FRONT_LEFT || door == DOOR_REAR_LEFT) {
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
                     }
-                    anim = (*(f32*)(p + 0x08) > 0.0f) ? 0x72 : 0x74;
+                    anim = (heli->m_matrix.right.z > 0.0f) ? 0x72 : 0x74;
                 } else {
-                    if (D_0048F048 == 0) {
-                        FUN_0046fe00();
+                    if (gPedAnimGroup == 0) {
+                        EnsurePedAnimGroup();
                     }
-                    anim = (*(f32*)(p + 0x08) < 0.0f) ? 0x73 : 0x75;
+                    anim = (heli->m_matrix.right.z < 0.0f) ? 0x73 : 0x75;
                 }
-                s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), 0, anim);
-                FUN_00219418(ped, task);
-                FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd098, ped);
+                s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, anim);
+                SetPedPrimaryTask(ped, task);
+                SetTaskCallback(GetPedPrimaryTask(ped), OnPullOutTaskComplete, ped);
             }
         }
-    } else if (*(u16*)(pedPtr + 0x8F2) == 0x14) {
-        u8* driver = *(u8**)(p + 0x384);
+    } else if (ped->m_nDoorNode == 0x14) {
+        CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
         if (driver == NULL) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00225148(6.0f, D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC4);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
-        } else if (*(s32*)(driver + 0x8C4) == 0x37 && (*(u64*)(driver + 0x1C8) & 0x4000000000000ULL) == 0) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+            s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+        } else if (driver->m_nPedState == 0x37 && (driver->m_nPedFlags & 0x4000000000000ULL) == 0) {
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00225148(6.0f, D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), 0xC4);
-            *(s32*)(pedPtr + 0x30C) = task;
-            FUN_0018ece8((void*)task, (void*)FUN_002fd838, ped);
-            targetPed = *(void**)(p + 0x384);
+            s32 task = CreateEnterCarTaskWithTimeout(6.0f, gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, 0xC4);
+            ped->m_nEnterTask = task;
+            SetTaskCallback(reinterpret_cast<void*>(task), OnEnterCarTaskComplete, ped);
+            targetPed = driver;
         } else {
-            FUN_003021c0(ped);
+            ClearPedEnterCarState(ped);
         }
-    } else if (door == 2 || door == 3) {
-        u8* driver = *(u8**)(p + 0x384);
+    } else if (door == DOOR_FRONT_LEFT || door == DOOR_FRONT_RIGHT) {
+        CHeliPed* driver = reinterpret_cast<CHeliPed*>(heli->m_pDriver);
         if (driver == NULL) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), (door == 2) ? 0xC2 : 0xC3);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
-        } else if (sqrtf_ee(*(f32*)(p + 0x140) * *(f32*)(p + 0x140) + *(f32*)(p + 0x144) * *(f32*)(p + 0x144) + *(f32*)(p + 0x148) * *(f32*)(p + 0x148)) > 0.2f) {
-            FUN_003021c0(ped);
-            s32 ev = (*(u16*)(pedPtr + 0x8F2) == 10 || *(u16*)(pedPtr + 0x8F2) == 11) ? 0x1F : 0x1D;
-            FUN_002022f0(ped, 1000, ev, 0);
+            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, (door == DOOR_FRONT_LEFT) ? 0xC2 : 0xC3);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+        } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
+            ClearPedEnterCarState(ped);
+            s32 eventType = (ped->m_nDoorNode == 10 || ped->m_nDoorNode == 11) ? 0x1F : 0x1D;
+            AddPedEvent(ped, 1000, eventType, 0);
             return;
-        } else if (*(s32*)(driver + 0x8C4) == 0x37 && (*(u64*)(driver + 0x1C8) & 0x4000000000000ULL) == 0) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+        } else if (driver->m_nPedState == 0x37 && (driver->m_nPedFlags & 0x4000000000000ULL) == 0) {
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), 0, (door == 2) ? 0x76 : 0x77);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
-            targetPed = *(void**)(p + 0x384);
-            *(s8*)(p + 0x26C) = -1;
+            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, (door == DOOR_FRONT_LEFT) ? 0x76 : 0x77);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
+            targetPed = driver;
+            heli->m_nGettingInFlags = -1;
         } else {
-            FUN_003021c0(ped);
+            ClearPedEnterCarState(ped);
         }
     } else {
-        u8* pass = (u8*)FUN_003f3968(self, 0);
-        if (pass == NULL) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+        CHeliPed* passenger = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
+        if (passenger == NULL) {
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), *(s32*)(p + 0x824), (door == 4) ? 0xC2 : 0xC3);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd838, ped);
-        } else if (sqrtf_ee(*(f32*)(p + 0x140) * *(f32*)(p + 0x140) + *(f32*)(p + 0x144) * *(f32*)(p + 0x144) + *(f32*)(p + 0x148) * *(f32*)(p + 0x148)) > 0.2f) {
-            FUN_003021c0(ped);
-            s32 ev = (*(u16*)(pedPtr + 0x8F2) == 10 || *(u16*)(pedPtr + 0x8F2) == 11) ? 0x1F : 0x1D;
-            FUN_002022f0(ped, 1000, ev, 0);
+            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, heli->m_nUnk824, (door == DOOR_REAR_LEFT) ? 0xC2 : 0xC3);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnEnterCarTaskComplete, ped);
+        } else if (heli->m_vecFrictionMoveSpeed.Magnitude() > 0.2f) {
+            ClearPedEnterCarState(ped);
+            s32 eventType = (ped->m_nDoorNode == 10 || ped->m_nDoorNode == 11) ? 0x1F : 0x1D;
+            AddPedEvent(ped, 1000, eventType, 0);
             return;
-        } else if (*(s32*)(pass + 0x8C4) == 0x37 && (*(u64*)(pass + 0x1C8) & 0x4000000000000ULL) == 0) {
-            if (D_0048F048 == 0) {
-                FUN_0046fe00();
+        } else if (passenger->m_nPedState == 0x37 && (passenger->m_nPedFlags & 0x4000000000000ULL) == 0) {
+            if (gPedAnimGroup == 0) {
+                EnsurePedAnimGroup();
             }
-            s32 task = FUN_00224fd0(D_0048F048, *(void**)(pedPtr + 0x50), 0, (door == 4) ? 0x76 : 0x77);
-            FUN_00219418(ped, task);
-            FUN_0018ece8(FUN_00219438(ped), (void*)FUN_002fd668, ped);
-            targetPed = FUN_003f3968(self, 0);
-            *(s8*)(p + 0x26C) = -1;
+            s32 task = CreateEnterCarTask(gPedAnimGroup, ped->m_pRwObject, 0, (door == DOOR_REAR_LEFT) ? 0x76 : 0x77);
+            SetPedPrimaryTask(ped, task);
+            SetTaskCallback(GetPedPrimaryTask(ped), OnJackCarTaskComplete, ped);
+            targetPed = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
+            heli->m_nGettingInFlags = -1;
         } else {
-            FUN_003021c0(ped);
+            ClearPedEnterCarState(ped);
         }
     }
 
     if (targetPed != NULL) {
-        FUN_00300818(targetPed, self, *(u16*)(pedPtr + 0x8F2), 0);
-        if (FUN_0020c320(targetPed) != 0) {
-            FUN_00307550(targetPed, ped);
+        NotifyPedRemovedFromCar(targetPed, heli, ped->m_nDoorNode, 0);
+        if (IsPedTargetValid(targetPed) != 0) {
+            NotifyTargetPedJacked(targetPed, ped);
         }
-        if (*(s32*)(pedPtr + 0x550) == 6 && targetPed == FUN_0024a430() && *(s32*)(p + 0x354) == 6) {
-            *(s32*)(pedPtr + 0x91C) = 1;
+        if (ped->m_nPedType == 6 && targetPed == FindPlayerPed() && heli->m_vehType == 6) {
+            ped->m_bJackingPlayer = 1;
         }
-        if (targetPed == *(void**)(p + 0x384) && FUN_003f3968(self, 0) != NULL) {
-            FUN_00300818(FUN_003f3968(self, 0), self, 0xB, 0);
+        CHeliPed* passenger = reinterpret_cast<CHeliPed*>(heli->GetPassenger(0));
+        if (targetPed == reinterpret_cast<CHeliPed*>(heli->m_pDriver) && passenger != NULL) {
+            NotifyPedRemovedFromCar(passenger, heli, 0xB, 0);
         }
     }
 }
