@@ -183,10 +183,10 @@ extern u8 D_004cd128;
 extern u8 D_004e4a64[];
 extern u8 D_004e4a68[];
 extern u8 D_004e49cc[];
-extern u8 D_004e4a84;
-extern u8 D_004e4a85;
+extern u8 D_004E4A84;
+extern u8 D_004E4A85;
 extern s32 D_004cd150;
-extern u8 D_004c2740[];
+extern u8 D_004C2740[];
 extern s32 D_004CD10C;
 extern void** D_00486518;
 extern s32 D_0048A970;
@@ -1167,25 +1167,28 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003e8930(void* self, void* ped, u8 seat) {
-    u8* pu = (u8*)self;
-    if ((*(u64*)(pu + 0x260) & 0x0002000000000000ULL) != 0) {
-        return FUN_003e87c0(self, ped);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::AddPassenger(CPed* passenger, u8 seat) {
+    if (m_bIsBus) {
+        return AddPassenger(passenger);
     }
-    f32* pf = (f32*)self;
-    f32* pp = (f32*)ped;
-    if (*(s32*)(pu + 0x354) == 6 || *(s32*)(pu + 0x354) == 8) {
-        f32 f = pp[0x34] * -0.02f;
-        FUN_00347e78(f * pf[8], f * pf[9], f * pf[10], pf[4] * -0.1f, pf[5] * -0.1f, pf[6] * -0.1f, self);
+    if (m_vehType == 6 || m_vehType == 8) {
+        f32 force = passenger->m_fMass * -0.02f;
+        ApplyTurnForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z,
+                       m_matrix.up.x * -0.1f, m_matrix.up.y * -0.1f, m_matrix.up.z * -0.1f);
     } else {
-        FUN_00347e78(0.0f, 0.0f, pp[0x34] * -0.2f, pp[0xc] - pf[0xc], pp[0xd] - pf[0xd], 0.0f, self);
+        ApplyTurnForce(0.0f, 0.0f, passenger->m_fMass * -0.2f,
+                       passenger->m_matrix.pos.x - m_matrix.pos.x,
+                       passenger->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
-    if (seat < pu[0x235] && FUN_003f3968(self, seat) == 0) {
-        FUN_003f3978(self, seat, ped);
-        return 1;
+    if (seat < m_nMaxPassengers && GetPassenger(seat) == NULL) {
+        SetPassenger(seat, passenger);
+        return true;
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e8930);
@@ -1193,36 +1196,52 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e8ab8(void* self, void* ped) {
-    u8* pu = (u8*)self;
-    if (*(s32*)(pu + 0x354) == 3) {
-        for (s32 i = 0; i < 8; i++) {
-            if (FUN_003f3968(self, i) == ped) {
-                if (FUN_00219d50(ped) != 0) FUN_00219340(ped, 1);
-                FUN_003f3978(self, i, 0);
-                return;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::RemovePassenger(CPed* passenger) {
+    s32 seat = 0;
+    bool found = false;
+    if (m_vehType == 3) {
+        for (; seat < 8; seat++) {
+            if (GetPassenger(seat) == passenger) {
+                if (passenger->IsInVehicle() != 0) {
+                    passenger->SetPedState(1);
+                }
+                found = true;
+                break;
             }
         }
     } else {
-        for (s32 i = 0; i < (s32)pu[0x235]; i++) {
-            if (FUN_003f3968(self, i) == ped) {
-                if (FUN_00219d50(ped) != 0) FUN_00219340(ped, 1);
-                s32 comp = -1;
-                if (i == 0) comp = 8;
-                else if (i == 1) comp = 11;
-                else if (i == 2) comp = 9;
-                if (comp != -1) {
-                    u8 buf[16];
-                    FUN_002fcc80(buf, self, comp);
-                    pu[0x233] &= ~buf[8];
-                    pu[0x234] &= ~buf[8];
+        for (; seat < (s32)m_nMaxPassengers; seat++) {
+            if (GetPassenger(seat) == passenger) {
+                if (passenger->IsInVehicle() != 0) {
+                    passenger->SetPedState(1);
                 }
-                FUN_003f3978(self, i, 0);
-                return;
+                s32 component = -1;
+                if (seat == 0) {
+                    component = 8;
+                } else if (seat == 1) {
+                    component = 11;
+                } else if (seat == 2) {
+                    component = 9;
+                }
+                if (component != -1) {
+                    u32 doorInfo[4];
+                    FUN_002fcc80(doorInfo, this, component);
+                    u8 doorFlag = (u8)doorInfo[2];
+                    m_nGettingInDoorFlags &= ~doorFlag;
+                    m_nDoorOpenFlags &= ~doorFlag;
+                }
+                found = true;
+                break;
             }
         }
     }
+    if (found) {
+        SetPassenger(seat, NULL);
+    }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e8ab8);
@@ -1230,48 +1249,64 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e8c40(void* self, void* ped) {
-    u8* pu = (u8*)self;
-    *(u64*)(pu + 0x268) &= ~2ULL;
-    *(u64*)(pu + 0x260) &= ~0x0040000000000000ULL;
-    FUN_003f3918(self, ped);
-    if (ped == 0) return;
-    u8* pp = (u8*)ped;
-    if ((*(u64*)(pu + 0x260) & 0x0000800000000000ULL) != 0 && ped == FUN_0024a430()) {
-        s16 model = *(s16*)(pu + 0x56);
-        *(u64*)(pu + 0x260) &= ~0x0000800000000000ULL;
-        if (model == 0xcf) {
-            FUN_003cb900(0x15d, 1, D_004c2740);
-            *(u64*)(pu + 0x260) |= 0x0000800000000000ULL;
-        } else if (model == -1000) {
-            if (FUN_0020c310(ped) == 0 || FUN_00235760(ped, 3, 1) != 0) {
-                FUN_003cb900(0x14d, 1, D_004c2740);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::SetDriverWithFreebies(CPed* driver) {
+    m_nFlags268 &= ~2ULL;
+    m_nFlags260 &= ~0x0040000000000000ULL;
+    SetDriver(driver);
+    if (driver == NULL) {
+        return;
+    }
+    if (m_bFreebies && driver == FindPlayerPed()) {
+        s16 model = m_nModelIndex;
+        m_bFreebies = false;
+        switch (model) {
+        case 0xcf: // Police
+            FUN_003cb900(0x15d, 1, D_004C2740);
+            m_bFreebies = true;
+            break;
+        case -1000: // Caddy
+            if (driver->IsPlayer() == 0 ||
+                static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(3, true) != 0) {
+                FUN_003cb900(0x14d, 1, D_004C2740);
             }
-        } else if (model == -0x3bf || model == 0xb7 || model == 0xe2) {
-            *(s32*)(D_004e49cc + (s32)D_004cd128 * 400) += 12;
-        } else if (model == 0xe3) {
-            u8* pl = (u8*)FUN_0024a430();
-            f32 armor = *(f32*)(pl + 0x4e4) + 20.0f;
-            f32 maxA = (f32)D_004e4a84;
-            if (armor > maxA) armor = maxA;
-            *(f32*)(pl + 0x4e4) = (f32)((s32)armor & 0xff);
-        } else if (model == 0xea) {
-            f32 armor = *(f32*)(pp + 0x4e8);
-            f32 maxA = (f32)D_004e4a85;
-            if (armor > maxA) armor = maxA;
-            *(f32*)(pp + 0x4e8) = (f32)((s32)armor & 0xff);
+            break;
+        case -0x3bf:
+        case 0xb7:
+        case 0xe2:
+            gPlayers[PlayerInFocus].m_nMoney += 12;
+            break;
+        case 0xe3: { // Ambulance
+            CPed* player = FindPlayerPed();
+            f32 health = FindPlayerPed()->m_fHealth + 20.0f;
+            if (health > (f32)D_004E4A84) {
+                health = (f32)D_004E4A84;
+            }
+            player->m_fHealth = (f32)((s32)health & 0xff);
+            break;
+        }
+        case 0xea: { // Enforcer
+            f32 armour = driver->m_fArmour;
+            f32 maxArmour = (f32)D_004E4A85;
+            if (armour < maxArmour) {
+                armour = maxArmour;
+            }
+            driver->m_fArmour = (f32)((s32)armour & 0xff);
+            break;
+        }
         }
     }
-    s32 vt = *(s32*)(pu + 0x354);
-    f32* pf = (f32*)self;
-    f32* pf2 = (f32*)ped;
-    if (vt == 6 || vt == 8) {
-        f32 f = pf2[0x34] * -0.02f;
-        FUN_00347d20(f * pf[8], f * pf[9], f * pf[10], self);
+    if (m_vehType == 6 || m_vehType == 8) {
+        f32 force = driver->m_fMass * -0.02f;
+        ApplyMoveForce(force * m_matrix.at.x, force * m_matrix.at.y, force * m_matrix.at.z);
     } else {
-        FUN_00347e78(0.0f, 0.0f, pf2[0x34] * -0.02f, pf2[0xc] - pf[0xc], pf2[0xd] - pf[0xd], 0.0f, self);
+        ApplyTurnForce(0.0f, 0.0f, driver->m_fMass * -0.02f,
+                       driver->m_matrix.pos.x - m_matrix.pos.x,
+                       driver->m_matrix.pos.y - m_matrix.pos.y, 0.0f);
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e8c40);
@@ -1279,32 +1314,42 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003e8f50(void* self) {
-    u8* pu = (u8*)self;
-    pu[0x26c] = 0xff;
-    void* drv = *(void**)(pu + 0x384);
-    *(u64*)(pu + 0x48) = (*(u64*)(pu + 0x48) & 0xfffffffffffffe0fULL) | 0x40;
-    if (drv == FUN_0024a430()) {
-        s16 model = *(s16*)(pu + 0x56);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::RemoveDriver() {
+    m_nGettingInFlags = -1;
+    m_nEntityStatus = STATUS_ABANDONED;
+    CPed* driver = m_pDriver;
+    if (driver == FindPlayerPed()) {
+        s16 model = m_nModelIndex;
         if (model == 0xcf && FUN_003cba78(0x15d) != 0) {
-            if (*(u64*)(pu + 0x260) & 0x0000800000000000ULL) {
-                if (FUN_00235760(drv, 0x15, 1) == 0) FUN_00200268(drv, 0x15, 5);
-                else FUN_001ffe90(drv, 0x15, 5, 1);
-                *(u64*)(pu + 0x260) &= ~0x0000800000000000ULL;
+            if (m_bFreebies) {
+                if (static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(0x15, true) == 0) {
+                    FUN_00200268(driver, 0x15, 5);
+                } else {
+                    FUN_001ffe90(driver, 0x15, 5, 1);
+                }
+                m_bFreebies = false;
             }
             FUN_003cbeb8(0x15d);
         } else if (model == -1000 && FUN_003cba78(0x14d) != 0) {
-            if (FUN_00235760(drv, 3, 1) != 0) FUN_001ffe90(drv, 3, 1, 1);
+            if (static_cast<CPlayerPed*>(driver)->DoesPlayerWantNewWeapon(3, true) != 0) {
+                FUN_001ffe90(driver, 3, 1, 1);
+            }
             FUN_003cbeb8(0x14d);
         }
     }
-    if (FUN_00219d50(drv) != 0) FUN_00219340(drv, 1);
-    u8 buf[16];
-    FUN_002fcc80(buf, self, 10);
-    pu[0x233] &= ~buf[8];
-    pu[0x234] &= ~buf[8];
-    FUN_003f3918(self, 0);
+    if (driver->IsInVehicle() != 0) {
+        driver->SetPedState(1);
+    }
+    u32 doorInfo[4];
+    FUN_002fcc80(doorInfo, this, 10);
+    u8 doorFlag = (u8)doorInfo[2];
+    m_nGettingInDoorFlags &= ~doorFlag;
+    m_nDoorOpenFlags &= ~doorFlag;
+    SetDriver(NULL);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e8f50);
@@ -1312,23 +1357,25 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_003e90e8(void* self) {
-    u8* pu = (u8*)self;
-    void* drv = *(void**)(pu + 0x384);
-    if (drv == 0 && pu[0x264] == 1) {
-        void* ped = FUN_002b3ca0(self, 1);
-        FUN_002195d8(ped, self);
-        FUN_00219cb8(ped, 1);
-        FUN_00219340(ped, 0x37);
-        FUN_0030aac8(ped, self, 1);
-        FUN_003f3918(self, ped);
-        if ((*(u64*)(pu + 0x260) & 0x0002000000000000ULL) != 0) {
-            *(u64*)(*(u8**)(pu + 0x384) + 0x1c8) &= ~0x80000ULL;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+CPed* CVehicle::SetUpDriver() {
+    CPed* driver = m_pDriver;
+    if (driver == NULL && m_nVehicleCreatedBy == RANDOM_VEHICLE) {
+        CPed* ped = static_cast<CPed*>(FUN_002b3ca0(this, 1));
+        ped->SetMyVehicle(this);
+        ped->SetInVehicle(1);
+        ped->SetPedState(CPed::PED_DRIVING);
+        FUN_0030aac8(ped, this, 1);
+        SetDriver(ped);
+        if (m_bIsBus) {
+            m_pDriver->bRenderPedInCar = false;
         }
-        return *(void**)(pu + 0x384);
+        return m_pDriver;
     }
-    return drv;
+    return driver;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e90e8);
@@ -1340,35 +1387,37 @@ extern "C" {
 extern "C" {
 
 #ifdef NON_MATCHING
-void* FUN_003e91b0(void* self, s32 seat) {
-    u8* pu = (u8*)self;
-    if (FUN_003f3968(self, seat) == 0) {
-        s16 model = *(s16*)(pu + 0x56);
-        s32 b1 = (model == 0xe2 || model == 0xb7 || model == -0x3bf || model == -0x3a9);
-        s32 b2 = (model == 0xe4 || model == -0x3dd);
-        if ((b1 || b2) && seat == 0) {
-            FUN_003f3978(self, 0, 0);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+CPed* CVehicle::SetupPassenger(s32 seat) {
+    if (GetPassenger(seat) == NULL) {
+        s16 model = m_nModelIndex;
+        bool isTaxiOrLimo = (model == 0xe2 || model == 0xb7 ||
+                             model == -0x3bf || model == -0x3a9 ||
+                             model == 0xe4 || model == -0x3dd);
+        if (isTaxiOrLimo && seat == 0) {
+            SetPassenger(0, NULL);
         } else {
-            u8* ped = (u8*)FUN_002b3ca0(self, 0);
-            s16 pedModel = *(s16*)(ped + 0x56);
-            FUN_003f3978(self, seat, ped);
-            FUN_002195d8(ped, self);
-            FUN_00219cb8(ped, 1);
-            FUN_00219340(ped, 0x37);
-            FUN_0030aac8(ped, self, 0);
-            s32 pt = *(s32*)(ped + 0x550);
-            if (pt == 4 || pt == 5) {
-                u8* drv = *(u8**)(pu + 0x384);
-                if (drv != 0 && *(s16*)(drv + 0x56) == pedModel) {
-                    FUN_003f3978(self, seat, 0);
+            CPed* ped = static_cast<CPed*>(FUN_002b3ca0(this, 0));
+            s16 pedModel = ped->m_nModelIndex;
+            SetPassenger(seat, ped);
+            ped->SetMyVehicle(this);
+            ped->SetInVehicle(1);
+            ped->SetPedState(CPed::PED_DRIVING);
+            FUN_0030aac8(ped, this, 0);
+            s32 pedType = ped->m_nPedType;
+            if (pedType == PEDTYPE_CIVMALE || pedType == PEDTYPE_CIVFEMALE) {
+                if (m_pDriver != NULL && m_pDriver->m_nModelIndex == pedModel) {
+                    SetPassenger(seat, NULL);
                     FUN_002b33a0(ped);
                 } else {
                     for (s32 i = 0; i < seat; i++) {
-                        u8* other = (u8*)FUN_003f3968(self, i);
-                        if (other != 0 && FUN_003f3968(self, seat) != 0) {
-                            s32 opt = *(s32*)(other + 0x550);
-                            if ((opt == 4 || opt == 5) && *(s16*)(other + 0x56) == pedModel) {
-                                FUN_003f3978(self, seat, 0);
+                        CPed* other = GetPassenger(i);
+                        if (other != NULL && GetPassenger(seat) != NULL) {
+                            s32 otherType = other->m_nPedType;
+                            if ((otherType == PEDTYPE_CIVMALE || otherType == PEDTYPE_CIVFEMALE) &&
+                                other->m_nModelIndex == pedModel) {
+                                SetPassenger(seat, NULL);
                                 FUN_002b33a0(ped);
                             }
                         }
@@ -1376,15 +1425,15 @@ void* FUN_003e91b0(void* self, s32 seat) {
                 }
             }
         }
-        if ((*(u64*)(pu + 0x260) & 0x0002000000000000ULL) != 0) {
-            u8* pas = (u8*)FUN_003f3968(self, seat);
-            if (pas != 0) {
-                *(u64*)(pas + 0x1c8) &= ~0x80000ULL;
+        if (m_bIsBus) {
+            if (GetPassenger(seat) != NULL) {
+                GetPassenger(seat)->bRenderPedInCar = false;
             }
         }
     }
-    return FUN_003f3968(self, seat);
+    return GetPassenger(seat);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e91b0);

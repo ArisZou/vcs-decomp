@@ -44,6 +44,15 @@ struct CPedAttractorManager {
     CPedAttractorVector m_iceCreamAttractors; // 0x50
 };
 
+enum ePedType {
+    PEDTYPE_PLAYER1 = 0,
+    PEDTYPE_PLAYER2,
+    PEDTYPE_PLAYER3,
+    PEDTYPE_PLAYER4,
+    PEDTYPE_CIVMALE,
+    PEDTYPE_CIVFEMALE,
+};
+
 struct CPedAttractor {
     C2dEffect* m_pEffect;                   // 0x00
     CPedAttractorQueue m_approachingQueue;  // 0x04
@@ -301,7 +310,9 @@ public:
             u64 bIsLanding : 1;         // 0x1C8 bit 13 (0x2000)
             u64 m_nPedFlags0Pad14 : 1;
             u64 bHitSomethingLastFrame : 1; // 0x1C8 bit 15 (0x8000)
-            u64 m_nPedFlags0Pad16_28 : 13;
+            u64 m_nPedFlags0Pad16_18 : 3;  // 0x1C8 bits 16..18
+            u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
+            u64 m_nPedFlags0Pad20_28 : 9;  // 0x1C8 bits 20..28
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
             u64 bDrawLast : 1;          // 0x1C8 bit 30
             u64 m_nPedFlags0Pad31_40 : 10;

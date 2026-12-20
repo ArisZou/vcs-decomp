@@ -483,7 +483,7 @@ public:
     s8 m_currentColour1;            // 0x380
     s8 m_currentColour2;            // 0x381
     u8 m_pad382[0x02];              // 0x382..0x383
-    void* m_pDriver;                // 0x384
+    CPed* m_pDriver;                // 0x384
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
@@ -507,6 +507,12 @@ public:
     void InflictDamage(CEntity* damagedBy, s32 weaponType, f32 damage, const CVectorPad* pos) __asm__("FUN_003e80a0");
     void ProcessDelayedExplosion(void) __asm__("FUN_003e86d0");
     bool AddPassenger(CPed* passenger) __asm__("FUN_003e87c0");
+    bool AddPassenger(CPed* passenger, u8 seat) __asm__("FUN_003e8930");
+    void RemovePassenger(CPed* passenger) __asm__("FUN_003e8ab8");
+    void SetDriverWithFreebies(CPed* driver) __asm__("FUN_003e8c40");
+    void RemoveDriver() __asm__("FUN_003e8f50");
+    CPed* SetUpDriver() __asm__("FUN_003e90e8");
+    CPed* SetupPassenger(s32 seat) __asm__("FUN_003e91b0");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");
