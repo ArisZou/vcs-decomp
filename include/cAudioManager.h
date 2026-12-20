@@ -302,6 +302,12 @@ struct cAudioManager {
     s32 IsScriptSoundPlaying(u32 soundId, const CVectorPad& pos, s32 owner) __asm__("FUN_002a6740");
     void AddScriptOneShot(u32 soundId, u32 owner) __asm__("FUN_002a67e8");
     s32 IsScriptOneShotPlaying(u32 soundId, u32 owner) __asm__("FUN_002a6838");
+    void PlayOneShot(f32 volume, f32 pitch, s32 audioEntity, u16 soundId) __asm__("FUN_002a69e0");
+    void ResetTimers(u32 time) __asm__("FUN_002a6cb0");
+    void DestroyAllGameCreatedEntities() __asm__("FUN_002a6e18");
+    void ServiceSoundEffects() __asm__("FUN_002a6ed0");
+    u8 ComputeVolume(u8 emittingVolume, f32 maxDistance, f32 distance) __asm__("FUN_002a7120");
+    void TranslateEntity(const CVector* in, CVector* out) __asm__("FUN_002a71c0");
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
