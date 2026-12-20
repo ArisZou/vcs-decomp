@@ -166,7 +166,7 @@ extern "C" {
     extern u32* D_00486518;
     extern s32 D_0048653C;
     extern u8* D_00486838;
-    extern u32 D_004874C8;
+    extern s32 gpWaterRaster __asm__("D_004874C8");
     extern f32 D_004878A0;
     extern s32 D_0048A154;
     extern s32 D_0048A170;
@@ -197,8 +197,8 @@ extern "C" {
     extern u8 D_004E5B00[];
     extern s32 D_004E5B30;
     extern u8 D_006EDCA0[];
-    extern u16 D_004E5B40[];
-    extern RwIm3DVertex D_004E5B50[];
+    extern u16 KeepWaterOutIndices[] __asm__("D_004E5B40");
+    extern RwIm3DVertex KeepWaterOutVertices[] __asm__("D_004E5B50");
     extern RwRGBAReal D_004E5BB8;
     extern RwRGBAReal D_004E5BC8;
     extern RwRGBAReal D_004E5BD8;
@@ -515,7 +515,6 @@ extern "C" {
     s32 func_0019B288(void*, u32*);
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
     void FUN_0019ecc8(void* boat);
-    void FUN_0019ed50(CBoat* boat);
     void FUN_0019f728(void* boat, u8 padNum);
     void FUN_0019fda0(void* boat);
     void FUN_001a3150(void* boat, s32 flag);
@@ -2101,285 +2100,287 @@ void FUN_0019ecc8(void* boat) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (CBoat::RenderWaterOutPolys)
-void FUN_0019ed50(CBoat* boat) {
-    if (boat->m_nEntityStatus == STATUS_WRECKED) {
+void CBoat::RenderWaterOutPolys() {
+    extern s32 bWheelsOnlyCheat __asm__("D_0048A154");
+
+    if (m_nEntityStatus == STATUS_WRECKED) {
         return;
     }
 
-    const s16 modelIndex = boat->m_nModelIndex;
+    const s16 modelIndex = m_nModelIndex;
     if (modelIndex == 0x116 || modelIndex == 0xE9) {
         return;
     }
 
-    D_004E5B40[0] = 0;
-    D_004E5B40[1] = 2;
-    D_004E5B40[2] = 1;
-    D_004E5B40[3] = 1;
-    D_004E5B40[4] = 2;
-    D_004E5B40[5] = 3;
+    KeepWaterOutIndices[0] = 0;
+    KeepWaterOutIndices[1] = 2;
+    KeepWaterOutIndices[2] = 1;
+    KeepWaterOutIndices[3] = 1;
+    KeepWaterOutIndices[4] = 2;
+    KeepWaterOutIndices[5] = 3;
 
     for (s32 i = 0; i < 4; i++) {
-        D_004E5B50[i].color = 0x00FFFFFF;
+        KeepWaterOutVertices[i].color = 0x00FFFFFF;
     }
 
     switch (modelIndex) {
     case 0xF7:
-        D_004E5B50[0].x = -0.8f;
-        D_004E5B50[0].y = 1.5f;
-        D_004E5B50[0].z = 0.8f;
-        D_004E5B50[1].x = 0.8f;
-        D_004E5B50[1].y = 1.5f;
-        D_004E5B50[1].z = 0.8f;
-        D_004E5B50[2].x = -1.0f;
-        D_004E5B50[2].y = -1.367f;
-        D_004E5B50[2].z = 0.65f;
-        D_004E5B50[3].x = 1.0f;
-        D_004E5B50[3].y = -1.367f;
-        D_004E5B50[3].z = 0.65f;
+        KeepWaterOutVertices[0].x = -0.8f;
+        KeepWaterOutVertices[0].y = 1.5f;
+        KeepWaterOutVertices[0].z = 0.8f;
+        KeepWaterOutVertices[1].x = 0.8f;
+        KeepWaterOutVertices[1].y = 1.5f;
+        KeepWaterOutVertices[1].z = 0.8f;
+        KeepWaterOutVertices[2].x = -1.0f;
+        KeepWaterOutVertices[2].y = -1.367f;
+        KeepWaterOutVertices[2].z = 0.65f;
+        KeepWaterOutVertices[3].x = 1.0f;
+        KeepWaterOutVertices[3].y = -1.367f;
+        KeepWaterOutVertices[3].z = 0.65f;
         break;
 
     case 0xD6:
-        D_004E5B50[0].x = -1.66f;
-        D_004E5B50[0].y = -4.48f;
-        D_004E5B50[0].z = 0.83f;
-        D_004E5B50[1].x = 1.66f;
-        D_004E5B50[1].y = -4.48f;
-        D_004E5B50[1].z = 0.83f;
-        D_004E5B50[2].x = -1.9f;
-        D_004E5B50[2].y = 2.83f;
-        D_004E5B50[2].z = 1.0f;
-        D_004E5B50[3].x = 1.9f;
-        D_004E5B50[3].y = 2.83f;
-        D_004E5B50[3].z = 1.0f;
+        KeepWaterOutVertices[0].x = -1.66f;
+        KeepWaterOutVertices[0].y = -4.48f;
+        KeepWaterOutVertices[0].z = 0.83f;
+        KeepWaterOutVertices[1].x = 1.66f;
+        KeepWaterOutVertices[1].y = -4.48f;
+        KeepWaterOutVertices[1].z = 0.83f;
+        KeepWaterOutVertices[2].x = -1.9f;
+        KeepWaterOutVertices[2].y = 2.83f;
+        KeepWaterOutVertices[2].z = 1.0f;
+        KeepWaterOutVertices[3].x = 1.9f;
+        KeepWaterOutVertices[3].y = 2.83f;
+        KeepWaterOutVertices[3].z = 1.0f;
         break;
 
     case -997:
-        D_004E5B50[0].x = -0.797f;
-        D_004E5B50[0].y = 1.641f;
-        D_004E5B50[0].z = 0.573f;
-        D_004E5B50[1].x = 0.797f;
-        D_004E5B50[1].y = 1.641f;
-        D_004E5B50[1].z = 0.573f;
-        D_004E5B50[2].x = -0.865f;
-        D_004E5B50[2].y = -1.444f;
-        D_004E5B50[2].z = 0.509f;
-        D_004E5B50[3].x = 0.865f;
-        D_004E5B50[3].y = -1.444f;
-        D_004E5B50[3].z = 0.509f;
+        KeepWaterOutVertices[0].x = -0.797f;
+        KeepWaterOutVertices[0].y = 1.641f;
+        KeepWaterOutVertices[0].z = 0.573f;
+        KeepWaterOutVertices[1].x = 0.797f;
+        KeepWaterOutVertices[1].y = 1.641f;
+        KeepWaterOutVertices[1].z = 0.573f;
+        KeepWaterOutVertices[2].x = -0.865f;
+        KeepWaterOutVertices[2].y = -1.444f;
+        KeepWaterOutVertices[2].z = 0.509f;
+        KeepWaterOutVertices[3].x = 0.865f;
+        KeepWaterOutVertices[3].y = -1.444f;
+        KeepWaterOutVertices[3].z = 0.509f;
         break;
 
     case 0xB9:
-        D_004E5B50[0].x = -1.222f;
-        D_004E5B50[0].y = 3.7f;
-        D_004E5B50[0].z = 1.0f;
-        D_004E5B50[1].x = 1.222f;
-        D_004E5B50[1].y = 3.7f;
-        D_004E5B50[1].z = 1.0f;
-        D_004E5B50[2].x = -1.2f;
-        D_004E5B50[2].y = -1.3f;
-        D_004E5B50[2].z = 1.0f;
-        D_004E5B50[3].x = 1.2f;
-        D_004E5B50[3].y = -1.3f;
-        D_004E5B50[3].z = 1.0f;
+        KeepWaterOutVertices[0].x = -1.222f;
+        KeepWaterOutVertices[0].y = 3.7f;
+        KeepWaterOutVertices[0].z = 1.0f;
+        KeepWaterOutVertices[1].x = 1.222f;
+        KeepWaterOutVertices[1].y = 3.7f;
+        KeepWaterOutVertices[1].z = 1.0f;
+        KeepWaterOutVertices[2].x = -1.2f;
+        KeepWaterOutVertices[2].y = -1.3f;
+        KeepWaterOutVertices[2].z = 1.0f;
+        KeepWaterOutVertices[3].x = 1.2f;
+        KeepWaterOutVertices[3].y = -1.3f;
+        KeepWaterOutVertices[3].z = 1.0f;
         break;
 
     case 0xDB:
-        D_004E5B50[0].x = -1.45f;
-        D_004E5B50[0].y = 1.9f;
-        D_004E5B50[0].z = 0.96f;
-        D_004E5B50[1].x = 1.45f;
-        D_004E5B50[1].y = 1.9f;
-        D_004E5B50[1].z = 0.96f;
-        D_004E5B50[2].x = -1.45f;
-        D_004E5B50[2].y = -3.75f;
-        D_004E5B50[2].z = 0.96f;
-        D_004E5B50[3].x = 1.45f;
-        D_004E5B50[3].y = -3.75f;
-        D_004E5B50[3].z = 0.96f;
+        KeepWaterOutVertices[0].x = -1.45f;
+        KeepWaterOutVertices[0].y = 1.9f;
+        KeepWaterOutVertices[0].z = 0.96f;
+        KeepWaterOutVertices[1].x = 1.45f;
+        KeepWaterOutVertices[1].y = 1.9f;
+        KeepWaterOutVertices[1].z = 0.96f;
+        KeepWaterOutVertices[2].x = -1.45f;
+        KeepWaterOutVertices[2].y = -3.75f;
+        KeepWaterOutVertices[2].z = 0.96f;
+        KeepWaterOutVertices[3].x = 1.45f;
+        KeepWaterOutVertices[3].y = -3.75f;
+        KeepWaterOutVertices[3].z = 0.96f;
         break;
 
     case 0xD7:
-        D_004E5B50[0].x = -1.0f;
-        D_004E5B50[0].y = 3.5f;
-        D_004E5B50[0].z = 1.0f;
-        D_004E5B50[1].x = 1.0f;
-        D_004E5B50[1].y = 3.5f;
-        D_004E5B50[1].z = 1.0f;
-        D_004E5B50[2].x = -1.24f;
-        D_004E5B50[2].y = -1.367f;
-        D_004E5B50[2].z = 1.0f;
-        D_004E5B50[3].x = 1.24f;
-        D_004E5B50[3].y = -1.367f;
-        D_004E5B50[3].z = 1.0f;
+        KeepWaterOutVertices[0].x = -1.0f;
+        KeepWaterOutVertices[0].y = 3.5f;
+        KeepWaterOutVertices[0].z = 1.0f;
+        KeepWaterOutVertices[1].x = 1.0f;
+        KeepWaterOutVertices[1].y = 3.5f;
+        KeepWaterOutVertices[1].z = 1.0f;
+        KeepWaterOutVertices[2].x = -1.24f;
+        KeepWaterOutVertices[2].y = -1.367f;
+        KeepWaterOutVertices[2].z = 1.0f;
+        KeepWaterOutVertices[3].x = 1.24f;
+        KeepWaterOutVertices[3].y = -1.367f;
+        KeepWaterOutVertices[3].z = 1.0f;
         break;
 
     case 0xE1:
-        D_004E5B50[0].x = -1.4f;
-        D_004E5B50[0].y = -5.7f;
-        D_004E5B50[0].z = 0.6f;
-        D_004E5B50[1].x = 1.4f;
-        D_004E5B50[1].y = -5.7f;
-        D_004E5B50[1].z = 0.6f;
-        D_004E5B50[2].x = -1.7f;
-        D_004E5B50[2].y = 1.0f;
-        D_004E5B50[2].z = 0.6f;
-        D_004E5B50[3].x = 1.7f;
-        D_004E5B50[3].y = 1.0f;
-        D_004E5B50[3].z = 0.6f;
+        KeepWaterOutVertices[0].x = -1.4f;
+        KeepWaterOutVertices[0].y = -5.7f;
+        KeepWaterOutVertices[0].z = 0.6f;
+        KeepWaterOutVertices[1].x = 1.4f;
+        KeepWaterOutVertices[1].y = -5.7f;
+        KeepWaterOutVertices[1].z = 0.6f;
+        KeepWaterOutVertices[2].x = -1.7f;
+        KeepWaterOutVertices[2].y = 1.0f;
+        KeepWaterOutVertices[2].z = 0.6f;
+        KeepWaterOutVertices[3].x = 1.7f;
+        KeepWaterOutVertices[3].y = 1.0f;
+        KeepWaterOutVertices[3].z = 0.6f;
         break;
 
     case 0x101:
-        D_004E5B50[0].x = -1.2f;
-        D_004E5B50[0].y = 1.0f;
-        D_004E5B50[0].z = 1.6f;
-        D_004E5B50[1].x = 1.2f;
-        D_004E5B50[1].y = 1.0f;
-        D_004E5B50[1].z = 1.6f;
-        D_004E5B50[2].x = -1.24f;
-        D_004E5B50[2].y = -2.5f;
-        D_004E5B50[2].z = 1.2f;
-        D_004E5B50[3].x = 1.24f;
-        D_004E5B50[3].y = -2.5f;
-        D_004E5B50[3].z = 1.2f;
+        KeepWaterOutVertices[0].x = -1.2f;
+        KeepWaterOutVertices[0].y = 1.0f;
+        KeepWaterOutVertices[0].z = 1.6f;
+        KeepWaterOutVertices[1].x = 1.2f;
+        KeepWaterOutVertices[1].y = 1.0f;
+        KeepWaterOutVertices[1].z = 1.6f;
+        KeepWaterOutVertices[2].x = -1.24f;
+        KeepWaterOutVertices[2].y = -2.5f;
+        KeepWaterOutVertices[2].z = 1.2f;
+        KeepWaterOutVertices[3].x = 1.24f;
+        KeepWaterOutVertices[3].y = -2.5f;
+        KeepWaterOutVertices[3].z = 1.2f;
         break;
 
     case 0xF8:
-        D_004E5B50[0].x = -1.246f;
-        D_004E5B50[0].y = -1.373f;
-        D_004E5B50[0].z = 0.787f;
-        D_004E5B50[1].x = 1.246f;
-        D_004E5B50[1].y = -1.373f;
-        D_004E5B50[1].z = 0.787f;
-        D_004E5B50[2].x = -1.023f;
-        D_004E5B50[2].y = -5.322f;
-        D_004E5B50[2].z = 0.787f;
-        D_004E5B50[3].x = 1.023f;
-        D_004E5B50[3].y = -5.322f;
-        D_004E5B50[3].z = 0.787f;
+        KeepWaterOutVertices[0].x = -1.246f;
+        KeepWaterOutVertices[0].y = -1.373f;
+        KeepWaterOutVertices[0].z = 0.787f;
+        KeepWaterOutVertices[1].x = 1.246f;
+        KeepWaterOutVertices[1].y = -1.373f;
+        KeepWaterOutVertices[1].z = 0.787f;
+        KeepWaterOutVertices[2].x = -1.023f;
+        KeepWaterOutVertices[2].y = -5.322f;
+        KeepWaterOutVertices[2].z = 0.787f;
+        KeepWaterOutVertices[3].x = 1.023f;
+        KeepWaterOutVertices[3].y = -5.322f;
+        KeepWaterOutVertices[3].z = 0.787f;
         break;
 
     case 0xF9:
-        D_004E5B50[0].x = -1.3f;
-        D_004E5B50[0].y = -1.016f;
-        D_004E5B50[0].z = 0.51f;
-        D_004E5B50[1].x = 1.3f;
-        D_004E5B50[1].y = -1.016f;
-        D_004E5B50[1].z = 0.51f;
-        D_004E5B50[2].x = -1.3f;
-        D_004E5B50[2].y = -2.832f;
-        D_004E5B50[2].z = 0.51f;
-        D_004E5B50[3].x = 1.3f;
-        D_004E5B50[3].y = -2.832f;
-        D_004E5B50[3].z = 0.51f;
+        KeepWaterOutVertices[0].x = -1.3f;
+        KeepWaterOutVertices[0].y = -1.016f;
+        KeepWaterOutVertices[0].z = 0.51f;
+        KeepWaterOutVertices[1].x = 1.3f;
+        KeepWaterOutVertices[1].y = -1.016f;
+        KeepWaterOutVertices[1].z = 0.51f;
+        KeepWaterOutVertices[2].x = -1.3f;
+        KeepWaterOutVertices[2].y = -2.832f;
+        KeepWaterOutVertices[2].z = 0.51f;
+        KeepWaterOutVertices[3].x = 1.3f;
+        KeepWaterOutVertices[3].y = -2.832f;
+        KeepWaterOutVertices[3].z = 0.51f;
         break;
 
     case 0xFA:
-        D_004E5B50[0].x = -1.886f;
-        D_004E5B50[0].y = -2.347f;
-        D_004E5B50[0].z = -0.3f;
-        D_004E5B50[1].x = 1.886f;
-        D_004E5B50[1].y = -2.347f;
-        D_004E5B50[1].z = -0.3f;
-        D_004E5B50[2].x = -1.886f;
-        D_004E5B50[2].y = -4.67f;
-        D_004E5B50[2].z = -0.2f;
-        D_004E5B50[3].x = 1.886f;
-        D_004E5B50[3].y = -4.67f;
-        D_004E5B50[3].z = -0.2f;
+        KeepWaterOutVertices[0].x = -1.886f;
+        KeepWaterOutVertices[0].y = -2.347f;
+        KeepWaterOutVertices[0].z = -0.3f;
+        KeepWaterOutVertices[1].x = 1.886f;
+        KeepWaterOutVertices[1].y = -2.347f;
+        KeepWaterOutVertices[1].z = -0.3f;
+        KeepWaterOutVertices[2].x = -1.886f;
+        KeepWaterOutVertices[2].y = -4.67f;
+        KeepWaterOutVertices[2].z = -0.2f;
+        KeepWaterOutVertices[3].x = 1.886f;
+        KeepWaterOutVertices[3].y = -4.67f;
+        KeepWaterOutVertices[3].z = -0.2f;
         break;
 
     case 0x102:
-        D_004E5B50[0].x = -1.8f;
-        D_004E5B50[0].y = 2.5f;
-        D_004E5B50[0].z = 0.9f;
-        D_004E5B50[1].x = 1.8f;
-        D_004E5B50[1].y = 2.5f;
-        D_004E5B50[1].z = 0.9f;
-        D_004E5B50[2].x = -1.8f;
-        D_004E5B50[2].y = -2.0f;
-        D_004E5B50[2].z = 0.9f;
-        D_004E5B50[3].x = 1.8f;
-        D_004E5B50[3].y = -2.0f;
-        D_004E5B50[3].z = 0.9f;
+        KeepWaterOutVertices[0].x = -1.8f;
+        KeepWaterOutVertices[0].y = 2.5f;
+        KeepWaterOutVertices[0].z = 0.9f;
+        KeepWaterOutVertices[1].x = 1.8f;
+        KeepWaterOutVertices[1].y = 2.5f;
+        KeepWaterOutVertices[1].z = 0.9f;
+        KeepWaterOutVertices[2].x = -1.8f;
+        KeepWaterOutVertices[2].y = -2.0f;
+        KeepWaterOutVertices[2].z = 0.9f;
+        KeepWaterOutVertices[3].x = 1.8f;
+        KeepWaterOutVertices[3].y = -2.0f;
+        KeepWaterOutVertices[3].z = 0.9f;
         break;
 
     case 0x108:
-        D_004E5B50[0].x = -1.4f;
-        D_004E5B50[0].y = 0.0f;
-        D_004E5B50[0].z = 0.7f;
-        D_004E5B50[1].x = 1.4f;
-        D_004E5B50[1].y = 0.0f;
-        D_004E5B50[1].z = 0.7f;
-        D_004E5B50[2].x = -1.5f;
-        D_004E5B50[2].y = -3.8f;
-        D_004E5B50[2].z = 0.4f;
-        D_004E5B50[3].x = 1.5f;
-        D_004E5B50[3].y = -3.8f;
-        D_004E5B50[3].z = 0.4f;
+        KeepWaterOutVertices[0].x = -1.4f;
+        KeepWaterOutVertices[0].y = 0.0f;
+        KeepWaterOutVertices[0].z = 0.7f;
+        KeepWaterOutVertices[1].x = 1.4f;
+        KeepWaterOutVertices[1].y = 0.0f;
+        KeepWaterOutVertices[1].z = 0.7f;
+        KeepWaterOutVertices[2].x = -1.5f;
+        KeepWaterOutVertices[2].y = -3.8f;
+        KeepWaterOutVertices[2].z = 0.4f;
+        KeepWaterOutVertices[3].x = 1.5f;
+        KeepWaterOutVertices[3].y = -3.8f;
+        KeepWaterOutVertices[3].z = 0.4f;
         break;
 
     case 0x115:
-        D_004E5B50[0].x = -1.22f;
-        D_004E5B50[0].y = -3.0f;
-        D_004E5B50[0].z = 1.0f;
-        D_004E5B50[1].x = 1.22f;
-        D_004E5B50[1].y = -3.0f;
-        D_004E5B50[1].z = 1.0f;
-        D_004E5B50[2].x = -1.24f;
-        D_004E5B50[2].y = 2.0f;
-        D_004E5B50[2].z = 0.846f;
-        D_004E5B50[3].x = 1.24f;
-        D_004E5B50[3].y = 2.0f;
-        D_004E5B50[3].z = 0.846f;
+        KeepWaterOutVertices[0].x = -1.22f;
+        KeepWaterOutVertices[0].y = -3.0f;
+        KeepWaterOutVertices[0].z = 1.0f;
+        KeepWaterOutVertices[1].x = 1.22f;
+        KeepWaterOutVertices[1].y = -3.0f;
+        KeepWaterOutVertices[1].z = 1.0f;
+        KeepWaterOutVertices[2].x = -1.24f;
+        KeepWaterOutVertices[2].y = 2.0f;
+        KeepWaterOutVertices[2].z = 0.846f;
+        KeepWaterOutVertices[3].x = 1.24f;
+        KeepWaterOutVertices[3].y = 2.0f;
+        KeepWaterOutVertices[3].z = 0.846f;
         break;
 
     default:
         return;
     }
 
-    D_004E5B50[0].u = 0.0f;
-    D_004E5B50[0].v = 0.0f;
-    D_004E5B50[1].u = 1.0f;
-    D_004E5B50[1].v = 0.0f;
-    D_004E5B50[2].u = 0.0f;
-    D_004E5B50[2].v = 1.0f;
-    D_004E5B50[3].u = 1.0f;
-    D_004E5B50[3].v = 1.0f;
+    KeepWaterOutVertices[0].u = 0.0f;
+    KeepWaterOutVertices[0].v = 0.0f;
+    KeepWaterOutVertices[1].u = 1.0f;
+    KeepWaterOutVertices[1].v = 0.0f;
+    KeepWaterOutVertices[2].u = 0.0f;
+    KeepWaterOutVertices[2].v = 1.0f;
+    KeepWaterOutVertices[3].u = 1.0f;
+    KeepWaterOutVertices[3].v = 1.0f;
 
-    FUN_00175198(1, (s32)D_004874C8);
+    FUN_00175198(1, gpWaterRaster);
     FUN_00175198(0xB, 0);
-    if (D_0048A154 == 0 &&
-        FUN_002fbfa8(&D_004E5B50[0], 4, (u32)boat->m_pMatrix, 1) != 0) {
-        FUN_002fc2e8(3, &D_004E5B40[0], 6);
+    if (bWheelsOnlyCheat == 0 &&
+        FUN_002fbfa8(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
+        FUN_002fc2e8(3, KeepWaterOutIndices, 6);
         FUN_002fc1f0();
     }
 
     if (modelIndex == 0x115) {
-        D_004E5B50[0].x = -1.087f;
-        D_004E5B50[0].y = 0.831f;
-        D_004E5B50[0].z = 0.381f;
-        D_004E5B50[1].x = 1.087f;
-        D_004E5B50[1].y = 0.831f;
-        D_004E5B50[1].z = 0.381f;
-        D_004E5B50[2].x = -1.097f;
-        D_004E5B50[2].y = -2.977f;
-        D_004E5B50[2].z = 0.381f;
-        D_004E5B50[3].x = 1.097f;
-        D_004E5B50[3].y = -2.977f;
-        D_004E5B50[3].z = 0.381f;
+        KeepWaterOutVertices[0].x = -1.087f;
+        KeepWaterOutVertices[0].y = 0.831f;
+        KeepWaterOutVertices[0].z = 0.381f;
+        KeepWaterOutVertices[1].x = 1.087f;
+        KeepWaterOutVertices[1].y = 0.831f;
+        KeepWaterOutVertices[1].z = 0.381f;
+        KeepWaterOutVertices[2].x = -1.097f;
+        KeepWaterOutVertices[2].y = -2.977f;
+        KeepWaterOutVertices[2].z = 0.381f;
+        KeepWaterOutVertices[3].x = 1.097f;
+        KeepWaterOutVertices[3].y = -2.977f;
+        KeepWaterOutVertices[3].z = 0.381f;
 
-        D_004E5B50[0].u = 0.0f;
-        D_004E5B50[0].v = 0.0f;
-        D_004E5B50[1].u = 1.0f;
-        D_004E5B50[1].v = 0.0f;
-        D_004E5B50[2].u = 0.0f;
-        D_004E5B50[2].v = 1.0f;
-        D_004E5B50[3].u = 1.0f;
-        D_004E5B50[3].v = 1.0f;
+        KeepWaterOutVertices[0].u = 0.0f;
+        KeepWaterOutVertices[0].v = 0.0f;
+        KeepWaterOutVertices[1].u = 1.0f;
+        KeepWaterOutVertices[1].v = 0.0f;
+        KeepWaterOutVertices[2].u = 0.0f;
+        KeepWaterOutVertices[2].v = 1.0f;
+        KeepWaterOutVertices[3].u = 1.0f;
+        KeepWaterOutVertices[3].v = 1.0f;
 
-        if (D_0048A154 == 0 &&
-            FUN_002fbfa8(&D_004E5B50[0], 4, (u32)boat->m_pMatrix, 1) != 0) {
-            FUN_002fc2e8(3, &D_004E5B40[0], 6);
+        if (bWheelsOnlyCheat == 0 &&
+            FUN_002fbfa8(KeepWaterOutVertices, 4, (u32)m_pMatrix, 1) != 0) {
+            FUN_002fc2e8(3, KeepWaterOutIndices, 6);
             FUN_002fc1f0();
         }
     }

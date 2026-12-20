@@ -104,6 +104,7 @@ public:
     void SetupModelNodes() __asm__("FUN_0019c5e0");
     void GetComponentWorldPosition(s32 component, CVector4* pos) __asm__("FUN_0019c628");
     void PreRender() __asm__("FUN_0019c690");
+    void RenderWaterOutPolys() __asm__("FUN_0019ed50");
 };
 
 #endif /* CBOAT_H */
