@@ -195,7 +195,6 @@ extern "C" {
     void FUN_004792c0(void*);
     void FUN_002a5590(CCam*, const CVector*);
     void FUN_002a4d90(CCam*, f32);
-    void FUN_0029f960(CCam*);
     s32 FUN_0026ee50(f32, f32, f32, f32*, s32);
     s32 FUN_0026f108(f32, f32, f32, f32*);
     void FUN_0010de00(void*, u8);
@@ -236,7 +235,7 @@ extern "C" {
     void FUN_001893e8(u8*);
     f32 FUN_0018f448(void*);
     void FUN_0018f3b0(f32, void*);
-    s32 FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
+    CEntity* FUN_00197908(f32, const CVectorPad*, void*, s32, s32, s32, s32, s32, s32);
     void FUN_001b5258(cAudioManager*);
     void FUN_001b5490(void*);
     void FUN_001b5590(void*);
@@ -1206,7 +1205,7 @@ void CCam::Process_LockOn(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     Front = targetCoors - Source;
     FUN_002924a0(this);
-    FUN_0029f960(this);
+    Process_PlayerInsidePed();
     ResetStatics = 0;
 }
 #else
@@ -1743,7 +1742,7 @@ void CCam::Process_FollowPed(const CVectorPad& CameraTarget, f32, f32, f32) {
 
     FUN_002a4ec8(this, &targetCoors, stickInUse ? 2 : 1);
     if (FUN_00285dd0(FUN_002852a8(0)) == 0) {
-        FUN_0029f960(this);
+        Process_PlayerInsidePed();
     }
 }
 #else
@@ -1752,17 +1751,17 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029dab0);
 
 #ifdef NON_MATCHING
 // CCam::Process_PlayerInsidePed / hide player when camera is inside them
-extern "C" void FUN_0029f960(CCam* cam) {
-    CVectorPad probe = cam->Source;
-    CEntity* entity = (CEntity*)FUN_00197908(1.0f, &probe, NULL, 0, 0, 0, 1, 0, 0);
+void CCam::Process_PlayerInsidePed(void) {
+    CVectorPad probe = Source;
+    CEntity* entity = FUN_00197908(1.0f, &probe, NULL, 0, 0, 0, 1, 0, 0);
     if (entity == NULL || !entity->IsPed()) {
         return;
     }
-    if (entity == (CEntity*)FUN_0024a430()) {
+    if (entity == FUN_0024a430()) {
         CVectorPad delta(
-            D_004E52B0.x - cam->Source.x,
-            D_004E52B0.y - cam->Source.y,
-            D_004E52B0.z - cam->Source.z);
+            D_004E52B0.x - Source.x,
+            D_004E52B0.y - Source.y,
+            D_004E52B0.z - Source.z);
         if (delta.Magnitude() >= FUN_0018f448(D_0051E490) + 0.1f) {
             return;
         }
