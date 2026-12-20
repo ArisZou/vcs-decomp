@@ -898,6 +898,10 @@ public:
     s32 ProcessEntityCollision(CEntity* collidingEnt, CColPoint* collidingPoints) __asm__("FUN_001f93b0");
     CPed* FindFightTarget() __asm__("FUN_001f4a60");
     void AlertNearbyPeds() __asm__("FUN_001f4a70");
+    void TransformToNode(CVectorPad& pos, s32 node) __asm__("FUN_001fa740");
+    s32 IsFreeAimBlocked() __asm__("FUN_001fa830");
+    void PlayFootSteps() __asm__("FUN_001fa930");
+    static u32 GetLocalDirection(f32 heading, const CVector2D& posOffset) __asm__("FUN_001fbaf8");
 };
 struct CPad;
 

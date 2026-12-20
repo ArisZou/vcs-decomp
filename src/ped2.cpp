@@ -36,7 +36,6 @@ extern "C" {
     void FUN_00203240(u8* ped);
     s32 FUN_00202d28(u8* ped);
     void FUN_00202f98(u8* ped);
-    u32 FUN_001fbaf8(f32 heading, f32* dir);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
     s32 FUN_001fd9e0(u8* ped);
     bool FUN_00203d18(f32 rate, u8* ped, f32* pos, s32 force);
@@ -307,10 +306,6 @@ extern "C" {
     bool FUN_002048f0(u8* ped);
     s32 FUN_00204970(u8* ped);
     void FUN_00204a10(u8* ped);
-    void FUN_001fa480(f32 size, u8* colPoint, f32* pos, s32 count);
-    void FUN_001fa600(f32 size, u8* colPoint, f32* pos, s32 count);
-    void* FUN_001fa740(u8* ped, void* outPos, s32 boneIdx);
-    void FUN_001fa930(u8* ped);
     u32 FUN_001fbbf0(u8* ped, f32* dir);
     void FUN_001fbc10(u8* ped, void* ent);
     void FUN_001fbcb0(u8* ped, u8* ent);
@@ -1440,7 +1435,7 @@ void CPed::ProcessControl() {
     }
 
     FUN_001ffd88(selfBytes);
-    FUN_001fa930(selfBytes);
+    PlayFootSteps();
     if (m_nPedState != PED_DEAD) {
         FUN_001f1d38(this);
         FUN_001f2df0(this);
@@ -2074,23 +2069,27 @@ void FUN_001fa430(u8* ped, void* ent) {
     }
 }
 
+}
+
 // 0x001fa480
+void particleProduceFootSplash(f32 size, CPed* ped, const CVectorPad& pos, s32 count) __asm__("FUN_001fa480");
 #ifdef NON_MATCHING
-void FUN_001fa480(f32 size, u8* colPoint, f32* pos, s32 count) {
-    u32 rgba[4];
-    rgba[0] = 0x20202020;
+void particleProduceFootSplash(f32 size, CPed* ped, const CVectorPad& pos, s32 count) {
+    u32 rgba = 0x20202020;
+    const CVectorPad& forward = ped->GetForward();
     for (s32 i = 0; i < count; i++) {
-        f32 p[4];
-        f32 dir[3];
-        p[0] = pos[0] + FUN_004080b8() * 0.2f - 0.1f;
-        p[1] = pos[1] + FUN_004080b8() * 0.2f - 0.1f;
-        p[2] = pos[2];
-        p[3] = pos[3];
-        dir[0] = *(f32*)(colPoint + 0x10) * -0.05f;
-        dir[1] = *(f32*)(colPoint + 0x14) * -0.05f;
-        dir[2] = *(f32*)(colPoint + 0x18) * -0.05f;
+        CVectorPad p;
+        CVectorPad dir;
+        p.x = pos.x + FUN_004080b8() * 0.2f - 0.1f;
+        p.y = pos.y + FUN_004080b8() * 0.2f - 0.1f;
+        p.z = pos.z;
+        p.pad = pos.pad;
+        dir.x = forward.x * -0.05f;
+        dir.y = forward.y * -0.05f;
+        dir.z = forward.z * -0.05f;
+        dir.pad = 0.0f;
         u32 r = FUN_00408058();
-        FUN_001e9078(size, 0x26, p, dir, 0, rgba, 0, 0, r & 1);
+        FUN_001e9078(size, 0x26, &p, &dir, 0, &rgba, 0, 0, r & 1);
     }
 }
 #else
@@ -2098,28 +2097,29 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa480);
 #endif
 
 // 0x001fa600
+void particleProduceFootDust(f32 size, CPed* ped, const CVectorPad& pos, s32 count) __asm__("FUN_001fa600");
 #ifdef NON_MATCHING
-void FUN_001fa600(f32 size, u8* colPoint, f32* pos, s32 count) {
-    u32 rgba[4];
-    rgba[0] = 0;
-    switch (*(u8*)(colPoint + 0x137)) {
-    case 1:
-    case 3:
-    case 5:
-    case 0x12:
-    case 0x21:
-    case 0x22:
+void particleProduceFootDust(f32 size, CPed* ped, const CVectorPad& pos, s32 count) {
+    u32 rgba = 0;
+    switch (ped->m_nSurfaceTouched) {
+    case SURFACE_TARMAC:
+    case SURFACE_GRAVEL:
+    case SURFACE_PAVEMENT:
+    case SURFACE_SAND:
+    case SURFACE_SAND_BEACH:
+    case SURFACE_CONCRETE_BEACH:
         for (s32 i = 0; i < count; i++) {
-            f32 p[4];
-            f32 dir[3];
-            p[0] = pos[0] + -0.1f + 0.2f * FUN_004080b8();
-            p[1] = pos[1] + -0.1f + 0.2f * FUN_004080b8();
-            p[2] = pos[2];
-            p[3] = pos[3];
-            dir[0] = 0.0f;
-            dir[1] = 0.0f;
-            dir[2] = 0.0f;
-            FUN_001e9078(size, 0x33, p, dir, 0, rgba, 0, 0, 0);
+            CVectorPad p;
+            CVectorPad dir;
+            p.x = pos.x + -0.1f + 0.2f * FUN_004080b8();
+            p.y = pos.y + -0.1f + 0.2f * FUN_004080b8();
+            p.z = pos.z;
+            p.pad = pos.pad;
+            dir.x = 0.0f;
+            dir.y = 0.0f;
+            dir.z = 0.0f;
+            dir.pad = 0.0f;
+            FUN_001e9078(size, 0x33, &p, &dir, 0, &rgba, 0, 0, 0);
         }
         break;
     }
@@ -2130,16 +2130,17 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa600);
 
 // 0x001fa740
 #ifdef NON_MATCHING
-void* FUN_001fa740(u8* ped, void* outPos, s32 boneIdx) {
-    void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-    s32 idx = FUN_0024e880(hier, *(s32*)(*(u8**)(ped + boneIdx * 4 + 700) + 0x14));
+void CPed::TransformToNode(CVectorPad& pos, s32 node) {
+    void* hier = FUN_0019b478(m_pRwObject);
+    s32 idx = FUN_0024e880(hier, m_pFrames[node]->m_nBoneId);
     s32 mats = FUN_0024e878(hier);
-    FUN_00175338(outPos, outPos, 1, (void*)(mats + idx * 0x40));
-    return outPos;
+    FUN_00175338(&pos, &pos, 1, reinterpret_cast<void*>(mats + idx * 0x40));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa740);
 #endif
+
+extern "C" {
 
 // 0x001fa7d0
 s32 FUN_001fa7d0(u8* ped, s32 boneId) {
@@ -2153,30 +2154,33 @@ extern "C" {
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", func_001FA828);
 
+}
+
 // 0x001fa830
 #ifdef NON_MATCHING
-s32 FUN_001fa830(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
+s32 CPed::IsFreeAimBlocked() {
+    s32 state = m_nPedState;
     if (state != 0x2D && state != 0x2E) {
         if (state == 0x30) {
             return 1;
         }
-        if ((*(u64*)(ped + 0x1C8) & 1) == 0) {
-            if (state != 0x3A && state != 0x39) {
+        if ((m_nPedFlags0 & 1ULL) == 0) {
+            if (state != PED_DEAD && state != 0x39) {
                 return 1;
             }
         }
-        if ((*(u64*)(ped + 0x1D0) & 0x1000) != 0) {
-            if (state != 0x3A && state != 0x39) {
+        if ((m_nPedFlags & 0x1000ULL) != 0) {
+            if (state != PED_DEAD && state != 0x39) {
                 return 1;
             }
         }
         if (state != 0x11) {
             return 0;
         }
-        u8* weaponInfo = (u8*)(*(s32(**)(u8*))(*(u8**)(ped + 0x5C) + 0x70))(ped);
-        s32 idx = (*(s32(**)(u8*))(*(u8**)(weaponInfo + 0x28) + 8))(weaponInfo);
-        if (((*(u64*)(*(s32*)(D_00481960 + 8) + idx * 0x40 + 0x28) >> 0x2C) & 2) == 0) {
+        CPedHostInfo* hostInfo = GetPedHostInfo();
+        s32 animGroupId = hostInfo->GetAnimGroupId();
+        CPedAnimGroupInfo* animGroups = *reinterpret_cast<CPedAnimGroupInfo**>(D_00481960 + 8);
+        if (((animGroups[animGroupId].m_nFlags >> 0x2C) & 2) == 0) {
             return 0;
         }
     }
@@ -2188,158 +2192,272 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa830);
 
 // 0x001fa930
 #ifdef NON_MATCHING
-void FUN_001fa930(u8* ped) {
-    s32 st = *(s32*)(ped + 0x8C4);
-    if (st == 0x38 || st == 0x3D || st == 0x3F || st == 0x2E || st == 0x2D || st == 0x30) return;
-    bool bVar6 = false, bVar5 = false;
-    u32* assocList = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
-    u32* piVar12 = NULL;
-    f32 fStack_d0[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    f32 fStack_c0[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    bool bVar4 = (*(void**)(ped + 0x554) != *(void**)(D_004CD320 + 0x9C));
-    if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) != 0) {
-        u32 t = *(u32*)(ped + 0x6E8);
-        if (t != 0 && t < 300) {
-            *(u32*)(ped + 0x6E8) = t - 1;
-            if (t - 1 == 0) *(u64*)(ped + 0x1D8) &= ~0x3000ULL;
+void CPed::PlayFootSteps() {
+    s32 state = m_nPedState;
+    if (state == 0x38 || state == 0x3D || state == 0x3F || state == 0x2E || state == 0x2D || state == 0x30) {
+        return;
+    }
+
+    bool footPosRValid = false;
+    bool footPosLValid = false;
+    CAnimBlendAssociation* assocList = reinterpret_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    CAnimBlendAssociation* walkRunAssoc = NULL;
+    CVectorPad footPosR;
+    CVectorPad footPosL;
+    footPosR.x = 0.0f;
+    footPosR.y = 0.0f;
+    footPosR.z = 0.0f;
+    footPosR.pad = 0.0f;
+    footPosL.x = 0.0f;
+    footPosL.y = 0.0f;
+    footPosL.z = 0.0f;
+    footPosL.pad = 0.0f;
+
+    bool isNotSkater = (m_pedStats != *reinterpret_cast<CPedStats**>(D_004CD320 + 0x9C));
+    if ((m_nPedFlags2 & 0x3000ULL) != 0) {
+        u32 timer = m_nDeathTime;
+        if (timer != 0 && timer < 300) {
+            m_nDeathTime = timer - 1;
+            if (timer - 1 == 0) {
+                m_nPedFlags2 &= ~0x3000ULL;
+            }
         }
     }
-    if ((*(u32*)(ped + 0x1C8) & 1) == 0) return;
-    if (*(s32*)(ped + 0x8D4) == 5) {
-        for (u32* a = assocList; a != NULL; a = (u32*)*a) {
-            if ((*(u8*)((u8*)a + 9) & 1) != 0) piVar12 = a;
+    if (!bIsStanding) {
+        return;
+    }
+    if (m_nMoveState == 5) {
+        for (CAnimBlendAssociation* assoc = assocList; assoc != NULL; assoc = assoc->m_pNext) {
+            if ((assoc->m_nFlags & ASSOC_WALK) != 0) {
+                walkRunAssoc = assoc;
+            }
         }
     } else {
-        for (u32* a = assocList; a != NULL; a = (u32*)*a) {
-            s16 id = (s16)a[0xC];
-            if (id == 2 || id == 3 || id == 4 || id == 5) piVar12 = a;
+        for (CAnimBlendAssociation* assoc = assocList; assoc != NULL; assoc = assoc->m_pNext) {
+            s16 animId = assoc->m_nAnimId;
+            if (animId == 2 || animId == 3 || animId == 4 || animId == 5) {
+                walkRunAssoc = assoc;
+            }
         }
     }
-    f32 spd = sqrtf(*(f32*)(ped + 0x140) * *(f32*)(ped + 0x140) + *(f32*)(ped + 0x144) * *(f32*)(ped + 0x144) + *(f32*)(ped + 0x148) * *(f32*)(ped + 0x148));
-    if (piVar12 != NULL) {
-        f32 t = *(f32*)(piVar12 + 10);
-        f32 mid = *(f32*)(piVar12[8] + 0x20) * 0.5f + 0.06666667f;
-        f32 step = *(f32*)(piVar12 + 3);
-        if (bVar4) {
-            if (t >= 0.06666667f && t - step < 0.06666667f) {
-                if (spd > 0.03f) FUN_002fa458(1.0f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0x21);
-                FUN_001fa740(ped, fStack_c0, 9);
-                bVar5 = true;
-                f32 pos[4] = {fStack_c0[0] + *(f32*)(ped + 0x10) * 0.2f, fStack_c0[1] + *(f32*)(ped + 0x14) * 0.2f, (fStack_c0[2] - 0.1f) + *(f32*)(ped + 0x18) * 0.2f, fStack_c0[3]};
-                if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) != 0) {
-                    if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) == 0x1000ULL) {
-                        FUN_003898e8(*(f32*)(ped + 0x10) * 0.16f, *(f32*)(ped + 0x14) * 0.16f, *(f32*)(ped + 0x00) * 0.16f, *(f32*)(ped + 0x04) * 0.16f, 4.0f, 1.0f, 1, D_00489194, pos, 0xFF, 100, 0, 0, 3000);
+    f32 speed = CVectorSqrt(m_vecFrictionMoveSpeed.x * m_vecFrictionMoveSpeed.x +
+                            m_vecFrictionMoveSpeed.y * m_vecFrictionMoveSpeed.y +
+                            m_vecFrictionMoveSpeed.z * m_vecFrictionMoveSpeed.z);
+    const CVectorPad& forward = m_matrix.up;
+    const CVectorPad& right = m_matrix.right;
+    if (walkRunAssoc != NULL) {
+        f32 currentTime = walkRunAssoc->m_fCurrentTime;
+        f32 stepStart = 0.06666667f;
+        f32 stepEnd = walkRunAssoc->m_pHierarchy->m_fTotalTime * 0.5f + stepStart;
+        f32 timeStep = walkRunAssoc->m_fTimeStep;
+        if (isNotSkater) {
+            if (currentTime >= stepStart && currentTime - timeStep < stepStart) {
+                if (speed > 0.03f) {
+                    FUN_002fa458(1.0f, 1.0f, &D_00520D60, m_audioEntityId, 0x21);
+                }
+                TransformToNode(footPosL, 9);
+                footPosLValid = true;
+                CVectorPad pos;
+                pos.x = footPosL.x + forward.x * 0.2f;
+                pos.y = footPosL.y + forward.y * 0.2f;
+                pos.z = (footPosL.z - 0.1f) + forward.z * 0.2f;
+                pos.pad = footPosL.pad;
+                if ((m_nPedFlags2 & 0x3000ULL) != 0) {
+                    if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
+                        FUN_003898e8(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
+                                     4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
                     }
-                    u32 tm = *(u32*)(ped + 0x6E8);
-                    if (tm < 0x15) { *(u32*)(ped + 0x6E8) = 0; *(u64*)(ped + 0x1D8) &= ~0x3000ULL; }
-                    else *(u32*)(ped + 0x6E8) = tm - 0x14;
-                }
-                if (*(u8*)(ped + 0x137) == 0x12 || *(u8*)(ped + 0x137) == 0x21) {
-                    FUN_003898e8(*(f32*)(ped + 0x10) * -0.26f, *(f32*)(ped + 0x14) * -0.26f, *(f32*)(ped + 0x00) * 0.1f, *(f32*)(ped + 0x04) * 0.1f, 4.0f, 1.0f, 1, D_0048916C, pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
-                }
-                if ((D_004CD144 <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) && FUN_0020c310(ped) != 0) {
-                    FUN_001fa600(0.0f, ped, pos, 4);
-                }
-            } else if (t >= mid && t - step < mid) {
-                if (spd > 0.03f) FUN_002fa458(1.0f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0x22);
-                FUN_001fa740(ped, fStack_d0, 10);
-                bVar6 = true;
-                f32 pos[4] = {fStack_d0[0] + *(f32*)(ped + 0x10) * 0.2f, fStack_d0[1] + *(f32*)(ped + 0x14) * 0.2f, (fStack_d0[2] - 0.1f) + *(f32*)(ped + 0x18) * 0.2f, fStack_d0[3]};
-                if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) != 0) {
-                    if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) == 0x1000ULL) {
-                        FUN_003898e8(*(f32*)(ped + 0x10) * 0.12f, *(f32*)(ped + 0x14) * 0.12f, *(f32*)(ped + 0x00) * 0.12f, *(f32*)(ped + 0x04) * 0.12f, 4.0f, 1.0f, 1, D_00489194, pos, 0xFF, 100, 0, 0, 3000);
+                    u32 timer = m_nDeathTime;
+                    if (timer < 0x15) {
+                        m_nDeathTime = 0;
+                        m_nPedFlags2 &= ~0x3000ULL;
+                    } else {
+                        m_nDeathTime = timer - 0x14;
                     }
-                    u32 tm = *(u32*)(ped + 0x6E8);
-                    if (tm < 0x15) { *(u32*)(ped + 0x6E8) = 0; *(u64*)(ped + 0x1D8) &= ~0x3000ULL; }
-                    else *(u32*)(ped + 0x6E8) = tm - 0x14;
                 }
-                if (*(u8*)(ped + 0x137) == 0x12 || *(u8*)(ped + 0x137) == 0x21) {
-                    FUN_003898e8(*(f32*)(ped + 0x10) * -0.26f, *(f32*)(ped + 0x14) * -0.26f, *(f32*)(ped + 0x00) * 0.14f, *(f32*)(ped + 0x04) * 0.14f, 4.0f, 1.0f, 1, D_0048916C, pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
+                if (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH) {
+                    FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.1f, right.y * 0.1f,
+                                 4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
                 }
                 if (D_004CD144 <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
-                    if (FUN_0020c310(ped) != 0) FUN_001fa600(0.0f, ped, pos, 4);
+                    if (IsPlayer() != 0) {
+                        particleProduceFootDust(0.0f, this, pos, 4);
+                    }
+                }
+            } else if (currentTime >= stepEnd && currentTime - timeStep < stepEnd) {
+                if (speed > 0.03f) {
+                    FUN_002fa458(1.0f, 1.0f, &D_00520D60, m_audioEntityId, 0x22);
+                }
+                TransformToNode(footPosR, 10);
+                footPosRValid = true;
+                CVectorPad pos;
+                pos.x = footPosR.x + forward.x * 0.2f;
+                pos.y = footPosR.y + forward.y * 0.2f;
+                pos.z = (footPosR.z - 0.1f) + forward.z * 0.2f;
+                pos.pad = footPosR.pad;
+                if ((m_nPedFlags2 & 0x3000ULL) != 0) {
+                    if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
+                        FUN_003898e8(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
+                                     4.0f, 1.0f, 1, D_00489194, &pos, 0xFF, 100, 0, 0, 3000);
+                    }
+                    u32 timer = m_nDeathTime;
+                    if (timer < 0x15) {
+                        m_nDeathTime = 0;
+                        m_nPedFlags2 &= ~0x3000ULL;
+                    } else {
+                        m_nDeathTime = timer - 0x14;
+                    }
+                }
+                if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
+                    FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                                 4.0f, 1.0f, 1, D_0048916C, &pos, 0x32, 0xFA, 0xFA, 0x32, 5000);
+                }
+                if (D_004CD144 <= 0.1f || FUN_0040d478() != 0 || FUN_0040d490() != 0) {
+                    if (IsPlayer() != 0) {
+                        particleProduceFootDust(0.0f, this, pos, 4);
+                    }
                 } else {
-                    FUN_001fa480(0.15f, ped, pos, 4);
+                    particleProduceFootSplash(0.15f, this, pos, 4);
                 }
             }
         } else {
-            f32 mid2 = ((s16)piVar12[0xC] == 2) ? 0.53333336f : 0.33333334f;
-            f32 vol = 1.0f;
-            switch (FUN_0036c558(*(u8*)(ped + 0x137))) {
+            f32 animMid = (walkRunAssoc->m_nAnimId == 2) ? 0.53333336f : 0.33333334f;
+            f32 volume = 1.0f;
+            switch (FUN_0036c558(m_nSurfaceTouched)) {
             case 3:
-                if ((FUN_00408058() & 0x7F) == 0) FUN_002022f0(ped, 0, 0x1E, 0);
-                else { *(f32*)(ped + 0x318) *= 0.5f; *(f32*)(ped + 0x31C) *= 0.5f; }
-                vol = 0.5f; break;
+                if ((FUN_00408058() & 0x7F) == 0) {
+                    SetFall(0, 0x1E, 0);
+                } else {
+                    m_vecAnimMoveDelta.x *= 0.5f;
+                    m_vecAnimMoveDelta.y *= 0.5f;
+                }
+                volume = 0.5f;
+                break;
             case 4:
-                if ((FUN_00408058() & 0x3F) == 0) FUN_002022f0(ped, 0, 0x1E, 0);
-                else { *(f32*)(ped + 0x318) *= 0.2f; *(f32*)(ped + 0x31C) *= 0.2f; }
-                vol = 0.2f; break;
+                if ((FUN_00408058() & 0x3F) == 0) {
+                    SetFall(0, 0x1E, 0);
+                } else {
+                    m_vecAnimMoveDelta.x *= 0.2f;
+                    m_vecAnimMoveDelta.y *= 0.2f;
+                }
+                volume = 0.2f;
+                break;
             case 5:
-                vol = 0.2f;
-                *(f32*)(ped + 0x318) *= 0.3f; *(f32*)(ped + 0x31C) *= 0.3f;
+                volume = 0.2f;
+                m_vecAnimMoveDelta.x *= 0.3f;
+                m_vecAnimMoveDelta.y *= 0.3f;
                 break;
             }
-            if (vol > 0.2f && ((t > 0.0f && t - step <= 0.0f) || (t > mid2 && t - step <= mid2))) {
-                FUN_002fa458((f32)(((s32)(s16)piVar12[0xC] << 8) | ((s32)(vol * 127.0f) & 0xFF)), 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0xBE);
+            if (volume > 0.2f && ((currentTime > 0.0f && currentTime - timeStep <= 0.0f) ||
+                                  (currentTime > animMid && currentTime - timeStep <= animMid))) {
+                f32 soundCode = (f32)(((s32)walkRunAssoc->m_nAnimId << 8) | ((s32)(volume * 127.0f) & 0xFF));
+                FUN_002fa458(soundCode, 1.0f, &D_00520D60, m_audioEntityId, 0xBE);
             }
         }
-        *(f32*)(ped + 0x8FC) = *(f32*)(piVar12 + 10);
+        m_fField8FC = walkRunAssoc->m_fCurrentTime;
     } else {
-        *(f32*)(ped + 0x8FC) = 10.0f;
-        if (FUN_0020c310(ped) != 0 && (*(u64*)(ped + 0x1C8) & 0x2000) != 0) {
-            if (!bVar5) FUN_001fa740(ped, fStack_c0, 9);
-            f32 pos1[4] = {fStack_c0[0] + *(f32*)(ped + 0x10) * 0.2f, fStack_c0[1] + *(f32*)(ped + 0x14) * 0.2f, (fStack_c0[2] - 0.1f) + *(f32*)(ped + 0x18) * 0.2f, fStack_c0[3]};
-            if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) != 0) {
-                if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) == 0x1000ULL) {
-                    FUN_003898e8(*(f32*)(ped + 0x10) * 0.16f, *(f32*)(ped + 0x14) * 0.16f, *(f32*)(ped + 0x00) * 0.16f, *(f32*)(ped + 0x04) * 0.16f, 4.0f, 1.0f, 1, D_00489194, pos1, 0xFF, 100, 0, 0, 3000);
+        m_fField8FC = 10.0f;
+        if (IsPlayer() != 0 && (m_nPedFlags0 & 0x2000ULL) != 0) {
+            if (!footPosLValid) {
+                TransformToNode(footPosL, 9);
+            }
+            CVectorPad posL;
+            posL.x = footPosL.x + forward.x * 0.2f;
+            posL.y = footPosL.y + forward.y * 0.2f;
+            posL.z = (footPosL.z - 0.1f) + forward.z * 0.2f;
+            posL.pad = footPosL.pad;
+            if ((m_nPedFlags2 & 0x3000ULL) != 0) {
+                if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
+                    FUN_003898e8(forward.x * 0.16f, forward.y * 0.16f, right.x * 0.16f, right.y * 0.16f,
+                                 4.0f, 1.0f, 1, D_00489194, &posL, 0xFF, 100, 0, 0, 3000);
                 }
-                u32 tm = *(u32*)(ped + 0x6E8);
-                if (tm < 0x15) { *(u32*)(ped + 0x6E8) = 0; *(u64*)(ped + 0x1D8) &= ~0x3000ULL; }
-                else *(u32*)(ped + 0x6E8) = tm - 0x14;
-            }
-            if (bVar4 && (*(u8*)(ped + 0x137) == 0x12 || *(u8*)(ped + 0x137) == 0x21)) {
-                FUN_003898e8(*(f32*)(ped + 0x10) * -0.26f, *(f32*)(ped + 0x14) * -0.26f, *(f32*)(ped + 0x00) * 0.14f, *(f32*)(ped + 0x04) * 0.14f, 4.0f, 1.0f, 1, D_0048916C, pos1, 5, 0xFA, 0xFA, 0x32, 5000);
-            }
-            if (!bVar6) FUN_001fa740(ped, fStack_d0, 10);
-            f32 pos2[4] = {fStack_d0[0] + *(f32*)(ped + 0x10) * 0.2f, fStack_d0[1] + *(f32*)(ped + 0x14) * 0.2f, (fStack_d0[2] - 0.1f) + *(f32*)(ped + 0x18) * 0.2f, fStack_d0[3]};
-            if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) != 0) {
-                if ((*(u64*)(ped + 0x1D8) & 0x3000ULL) == 0x1000ULL) {
-                    FUN_003898e8(*(f32*)(ped + 0x10) * 0.12f, *(f32*)(ped + 0x14) * 0.12f, *(f32*)(ped + 0x00) * 0.12f, *(f32*)(ped + 0x04) * 0.12f, 4.0f, 1.0f, 1, D_00489194, pos2, 0xFF, 100, 0, 0, 3000);
+                u32 timer = m_nDeathTime;
+                if (timer < 0x15) {
+                    m_nDeathTime = 0;
+                    m_nPedFlags2 &= ~0x3000ULL;
+                } else {
+                    m_nDeathTime = timer - 0x14;
                 }
-                u32 tm = *(u32*)(ped + 0x6E8);
-                if (tm < 0x15) { *(u32*)(ped + 0x6E8) = 0; *(u64*)(ped + 0x1D8) &= ~0x3000ULL; }
-                else *(u32*)(ped + 0x6E8) = tm - 0x14;
             }
-            if (bVar4 && (*(u8*)(ped + 0x137) == 0x12 || *(u8*)(ped + 0x137) == 0x21)) {
-                FUN_003898e8(*(f32*)(ped + 0x10) * -0.26f, *(f32*)(ped + 0x14) * -0.26f, *(f32*)(ped + 0x00) * 0.14f, *(f32*)(ped + 0x04) * 0.14f, 4.0f, 1.0f, 1, D_0048916C, pos2, 5, 0xFA, 0xFA, 0x32, 5000);
+            if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
+                FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                             4.0f, 1.0f, 1, D_0048916C, &posL, 5, 0xFA, 0xFA, 0x32, 5000);
+            }
+            if (!footPosRValid) {
+                TransformToNode(footPosR, 10);
+            }
+            CVectorPad posR;
+            posR.x = footPosR.x + forward.x * 0.2f;
+            posR.y = footPosR.y + forward.y * 0.2f;
+            posR.z = (footPosR.z - 0.1f) + forward.z * 0.2f;
+            posR.pad = footPosR.pad;
+            if ((m_nPedFlags2 & 0x3000ULL) != 0) {
+                if ((m_nPedFlags2 & 0x3000ULL) == 0x1000ULL) {
+                    FUN_003898e8(forward.x * 0.12f, forward.y * 0.12f, right.x * 0.12f, right.y * 0.12f,
+                                 4.0f, 1.0f, 1, D_00489194, &posR, 0xFF, 100, 0, 0, 3000);
+                }
+                u32 timer = m_nDeathTime;
+                if (timer < 0x15) {
+                    m_nDeathTime = 0;
+                    m_nPedFlags2 &= ~0x3000ULL;
+                } else {
+                    m_nDeathTime = timer - 0x14;
+                }
+            }
+            if (isNotSkater && (m_nSurfaceTouched == SURFACE_SAND || m_nSurfaceTouched == SURFACE_SAND_BEACH)) {
+                FUN_003898e8(forward.x * -0.26f, forward.y * -0.26f, right.x * 0.14f, right.y * 0.14f,
+                             4.0f, 1.0f, 1, D_0048916C, &posR, 5, 0xFA, 0xFA, 0x32, 5000);
             }
         }
     }
-    if (*(u8*)(ped + 0x137) != 0x13) return;
-    u32 col = 0xC4FFFFFF;
-    f32 vx = *(f32*)(ped + 0x140), vy = *(f32*)(ped + 0x144);
-    f32 spd2 = vx * vx + vy * vy;
-    if (spd2 > 0.0009f && ((D_004CD124 ^ 1) & 1) != 0 && spd2 > 0.0169f) {
-        f32 sz = sqrtf(spd2) * 2.0f;
-        if (sz < 0.25f) sz = 0.25f;
-        if (sz > 0.75f) sz = 0.75f;
-        f32 pos[3] = {*(f32*)(ped + 0x30) + *(f32*)(ped + 0x10) * 0.3f, *(f32*)(ped + 0x34) + *(f32*)(ped + 0x14) * 0.3f, (*(f32*)(ped + 0x38) + *(f32*)(ped + 0x18) * 0.3f) - 1.2f};
-        f32 dir[3] = {vx * -0.75f, vy * -0.75f, FUN_004080b8() * 0.02f + 0.01f};
-        u8 rgba[4];
-        FUN_003287d8(rgba, 0, 0, 0, 0);
-        FUN_001e9078(sz * 0.5f, 0x2C, pos, dir, 0, rgba, 0, 0, 0);
-        FUN_001e9078(sz, 0x42, pos, dir, 0, &col, 0, 0, 0);
+    if (m_nSurfaceTouched != SURFACE_WATER) {
+        return;
     }
-    if (*(s32*)(ped + 0x8C4) == 0x2B || *(s32*)(ped + 0x8C4) == 0x2C) {
-        f32 pos[4] = {*(f32*)(ped + 0x30), *(f32*)(ped + 0x34), *(f32*)(ped + 0x38) - 0.1f, *(f32*)(ped + 0x3C)};
-        f32 dir[3] = {0.0f, 0.0f, 0.075f};
-        u8 rgba[8];
+    u32 waterColor = 0xC4FFFFFF;
+    f32 vx = m_vecFrictionMoveSpeed.x;
+    f32 vy = m_vecFrictionMoveSpeed.y;
+    f32 speedSq = vx * vx + vy * vy;
+    if (speedSq > 0.0009f && ((D_004CD124 ^ 1) & 1) != 0 && speedSq > 0.0169f) {
+        f32 size = CVectorSqrt(speedSq) * 2.0f;
+        if (size < 0.25f) {
+            size = 0.25f;
+        }
+        if (size > 0.75f) {
+            size = 0.75f;
+        }
+        CVectorPad pos;
+        pos.x = m_matrix.pos.x + forward.x * 0.3f;
+        pos.y = m_matrix.pos.y + forward.y * 0.3f;
+        pos.z = (m_matrix.pos.z + forward.z * 0.3f) - 1.2f;
+        pos.pad = 0.0f;
+        CVectorPad dir;
+        dir.x = vx * -0.75f;
+        dir.y = vy * -0.75f;
+        dir.z = FUN_004080b8() * 0.02f + 0.01f;
+        dir.pad = 0.0f;
+        u32 rgba = 0;
+        FUN_003287d8(&rgba, 0, 0, 0, 0);
+        FUN_001e9078(size * 0.5f, 0x2C, &pos, &dir, 0, &rgba, 0, 0, 0);
+        FUN_001e9078(size, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
+    }
+    if (m_nPedState == 0x2B || m_nPedState == 0x2C) {
+        CVectorPad pos;
+        pos.x = m_matrix.pos.x;
+        pos.y = m_matrix.pos.y;
+        pos.z = m_matrix.pos.z - 0.1f;
+        pos.pad = m_matrix.pos.pad;
+        CVectorPad dir;
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 0.075f;
+        dir.pad = 0.0f;
+        u32 rgba[2];
         FUN_003287d8(rgba, 0, 0, 0, 0);
-        FUN_001e9078(0.005f, 0x2C, pos, dir, 0, rgba, 0, 0, 0);
-        dir[0] += FUN_004080b8() * 0.1f - 0.05f;
-        dir[1] += FUN_004080b8() * 0.1f - 0.05f;
-        dir[2] -= FUN_004080b8() * 0.025f + 0.025f;
-        FUN_001e9078(0.5f, 0x42, pos, dir, 0, &col, 0, 0, 0);
+        FUN_001e9078(0.005f, 0x2C, &pos, &dir, 0, rgba, 0, 0, 0);
+        dir.x += FUN_004080b8() * 0.1f - 0.05f;
+        dir.y += FUN_004080b8() * 0.1f - 0.05f;
+        dir.z -= FUN_004080b8() * 0.025f + 0.025f;
+        FUN_001e9078(0.5f, 0x42, &pos, &dir, 0, &waterColor, 0, 0, 0);
     }
 }
 #else
@@ -2348,28 +2466,30 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fa930);
 
 // 0x001fbaf8
 #ifdef NON_MATCHING
-u32 FUN_001fbaf8(f32 heading, f32* dir) {
+u32 CPed::GetLocalDirection(f32 heading, const CVector2D& posOffset) {
     f32 angle = 0.0f;
-    if (-dir[0] != 0.0f || dir[1] != 0.0f) {
-        angle = FUN_0044a648(-dir[0], dir[1]);
+    if (-posOffset.x != 0.0f || posOffset.y != 0.0f) {
+        angle = FUN_0044a648(-posOffset.x, posOffset.y);
     }
     angle = (angle - heading) + 0.7853982f;
     while (angle < 0.0f) {
         angle += 6.2831855f;
     }
-    u32 d = (u32)(angle * 0.63661975f);
-    while ((s32)d > 3) {
-        d -= 4;
+    s32 direction = (s32)(angle * 0.63661975f);
+    while (direction > 3) {
+        direction -= 4;
     }
-    return d & 0xFF;
+    return (u32)(direction & 0xFF);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fbaf8);
 #endif
 
+extern "C" {
+
 // 0x001fbbf0
 u32 FUN_001fbbf0(u8* ped, f32* dir) {
-    return FUN_001fbaf8(*(f32*)(ped + 0x8E0), dir);
+    return CPed::GetLocalDirection(*reinterpret_cast<f32*>(ped + 0x8E0), *reinterpret_cast<CVector2D*>(dir));
 }
 
 // 0x001fbc10
