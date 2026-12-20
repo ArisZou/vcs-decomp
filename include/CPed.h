@@ -249,6 +249,8 @@ enum LimbMoveStatus {
     ANGLES_SET_EXACTLY = 2
 };
 
+struct CPedAnimFrameData;
+
 struct CPedIK {
     enum {
         GUN_POINTED_SUCCESSFULLY = 1,
@@ -270,6 +272,12 @@ struct CPedIK {
     LimbMoveStatus MoveLimb(LimbOrientation& limb, f32 targetYaw, f32 targetPitch,
                             const LimbMovementInfo& moveInfo) __asm__("FUN_002edf98");
     bool LookAtPosition(const CVector& position) __asm__("FUN_002ee0c8");
+    bool LookInDirection(f32 targetYaw, f32 targetPitch) __asm__("FUN_002ee188");
+    bool RestoreLookAt(void) __asm__("FUN_002ee4c0");
+    bool PointGunAtPosition(const CVector& position) __asm__("FUN_002ee5c8");
+    bool PointGunInDirection(f32 targetYaw, f32 targetPitch) __asm__("FUN_002ee6f0");
+    bool PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) __asm__("FUN_002eea28");
+    void RotateTorso(CPedAnimFrameData* node, LimbOrientation* limb, s32 changeRoll) __asm__("FUN_002eef40");
 };
 
 struct CPedNearObjectState {
@@ -383,8 +391,31 @@ struct CPhoneSlot {
     u8 m_pad34[0x0C];            // 0x34..0x3F
 };
 
+enum ePedNode {
+    PED_TORSO = 0,
+    PED_MID,
+    PED_HEAD,
+    PED_UPPERARML,
+    PED_UPPERARMR,
+    PED_HANDL,
+    PED_HANDR,
+    PED_UPPERLEGL,
+    PED_UPPERLEGR,
+    PED_FOOTL,
+    PED_FOOTR,
+    PED_LOWERLEGR,
+    PED_LOWERLEGL,
+    PED_FOREARML,
+    PED_FOREARMR,
+    PED_CLAVICLEL,
+    PED_CLAVICLER,
+    PED_NECK,
+    PED_NODE_MAX
+};
+
 struct CPedAnimFrameData {
-    u8 m_pad00[0x10];                  // 0x00..0x0F
+    u8 m_nFlags;                       // 0x00
+    u8 m_pad01[0x0F];                  // 0x01..0x0F
     RpHAnimStdKeyFrame* m_pHanimFrame; // 0x10..0x13
     s32 m_nBoneId;                     // 0x14..0x17
 };

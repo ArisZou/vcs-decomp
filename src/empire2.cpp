@@ -179,7 +179,7 @@ extern "C" {
     void FUN_0047a268(void* out, void* self, void* value);
     void FUN_0047a388(void* self, void* value);
     void FUN_0047a4f0(void* self, void* end, void* value, void* out);
-    void FUN_0024e468(void* dst, f32 angle, const char* name, s32 flag);
+    CQuaternion* FUN_0024e468(CQuaternion* quat, f32 angle, const CVector* axis, s32 flag);
     void FUN_0024e420(const void* quat, void* matrix);
     void* FUN_002c04a8(void);
     s32 FUN_002c04c8(void* ptr);
@@ -261,13 +261,13 @@ extern "C" {
     extern LimbMovementInfo D_004881C0;
     extern s32 D_00488178[];
     extern s32 D_00488190;
-    extern const char D_004B46E8[];
-    extern const char D_004B46F8[];
-    extern const char D_004B4708[];
+    extern const CVector D_004B46E8;
+    extern const CVector D_004B46F8;
+    extern const CVector D_004B4708;
     extern const char D_004B47B0[];
-    extern u8 D_004B46B8[];
-    extern u8 D_004B46C8[];
-    extern u8 D_004B46D8[];
+    extern CVector D_004B46B8;
+    extern CVector D_004B46C8;
+    extern CVector D_004B46D8;
     extern LimbMovementInfo D_004881F0;
     extern LimbMovementInfo D_00488208;
     extern f32 D_00488220;
@@ -4234,55 +4234,51 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee0c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" bool FUN_002ee188(f32 yaw, f32 pitch, void* selfPtr) {
-    u8* self = (u8*)selfPtr;
-    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
-    void* hierarchy = FUN_0019b478(*(u32*)(*(u8**)self + 0x50));
+bool CPedIK::LookInDirection(f32 targetYaw, f32 targetPitch) {
+    CPed* ped = m_ped;
+    RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
+        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
 
-    u8* aim = *(u8**)(*(u8**)self + 0x2C4);
-    if ((*aim & 2) == 0) {
-        *aim |= 2;
+    CPedAnimFrameData* headFrame = ped->m_pFrames[PED_HEAD];
+    if ((headFrame->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
+        headFrame->m_nFlags |= ANIM_FRAME_IGNORE_ROTATION;
 
-        u8* ped = *(u8**)self;
-        u8* node = *(u8**)(ped + 0x300);
-        s32 index = FUN_0024e880(hierarchy, *(s32*)(node + 0x14));
-        u8* base = FUN_0024e878(hierarchy);
-        u8* matrix = base + index * 0x40;
+        CPedAnimFrameData* neckFrame = ped->m_pFrames[PED_NECK];
+        s32 index = FUN_0024e880(hierarchy, neckFrame->m_nBoneId);
+        CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
 
-        f32 atX = -*(f32*)(matrix + 0x24);
-        f32 atY = -*(f32*)(matrix + 0x20);
+        f32 atY = -matrix->at.y;
+        f32 atX = -matrix->at.x;
         f32 localYaw = 0.0f;
-        if (atX != 0.0f || atY != 0.0f) {
-            localYaw = FUN_0044a648(atX, atY);
+        if (atY != 0.0f || atX != 0.0f) {
+            localYaw = CVectorAtan2(atY, atX);
         }
-        *(f32*)(self + 0x04) = localYaw;
-        localYaw = localYaw - *(f32*)(*(u8**)self + 0x8E0);
-        *(f32*)(self + 0x04) = FUN_00369178(localYaw);
+        m_headOrient.yaw = localYaw;
+        m_headOrient.yaw = FUN_00369178(m_headOrient.yaw - ped->m_fRotationCur);
 
-        f32 pitchRatio = -*(f32*)(matrix + 0x18);
+        f32 pitchRatio = -matrix->up.z;
         if (pitchRatio < -1.0f) {
             pitchRatio = -1.0f;
         } else if (pitchRatio > 1.0f) {
             pitchRatio = 1.0f;
         }
-        *(f32*)(self + 0x08) = FUN_0044a548(pitchRatio);
+        m_headOrient.pitch = FUN_0044a548(pitchRatio);
     }
 
-    u8* ped = *(u8**)self;
-    u8* node = *(u8**)(ped + 0x300);
-    s32 index = FUN_0024e880(hierarchy, *(s32*)(node + 0x14));
-    u8* base = FUN_0024e878(hierarchy);
-    u8* matrix = base + index * 0x40;
+    ped = m_ped;
+    CPedAnimFrameData* neckFrame = ped->m_pFrames[PED_NECK];
+    s32 index = FUN_0024e880(hierarchy, neckFrame->m_nBoneId);
+    CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + index;
 
-    f32 atX = -*(f32*)(matrix + 0x24);
-    f32 atY = -*(f32*)(matrix + 0x20);
+    f32 atY = -matrix->at.y;
+    f32 atX = -matrix->at.x;
     f32 currentYaw = 0.0f;
-    if (atX != 0.0f || atY != 0.0f) {
-        currentYaw = FUN_0044a648(atX, atY);
+    if (atY != 0.0f || atX != 0.0f) {
+        currentYaw = CVectorAtan2(atY, atX);
     }
     currentYaw = FUN_00369178(currentYaw);
 
-    f32 pitchRatio = -*(f32*)(matrix + 0x18);
+    f32 pitchRatio = -matrix->up.z;
     if (pitchRatio < -1.0f) {
         pitchRatio = -1.0f;
     } else if (pitchRatio > 1.0f) {
@@ -4290,8 +4286,8 @@ extern "C" bool FUN_002ee188(f32 yaw, f32 pitch, void* selfPtr) {
     }
     f32 currentPitch = FUN_0044a548(pitchRatio);
 
-    f32 yawDelta = FUN_00369178(yaw - currentYaw);
-    f32 pitchDelta = FUN_00369178(pitch - currentPitch);
+    f32 yawDelta = FUN_00369178(targetYaw - currentYaw);
+    f32 pitchDelta = FUN_00369178(targetPitch - currentPitch);
 
     f32 absYaw = yawDelta < 0.0f ? -yawDelta : yawDelta;
     if (absYaw > 1.5707964f) {
@@ -4299,30 +4295,26 @@ extern "C" bool FUN_002ee188(f32 yaw, f32 pitch, void* selfPtr) {
     }
     f32 adjustedPitch = pitchDelta * FUN_0044a0e0(absYaw);
 
-    s32 ret = ik->MoveLimb(ik->m_headOrient, yawDelta, adjustedPitch, D_004881A8);
-    bool result = (ret != 0);
-    if (ret != 2) {
-        if ((*(u32*)(self + 0x2C) & 2) == 0) {
-            s32 ret2 = ik->MoveLimb(ik->m_torsoOrient, yawDelta, pitch, D_004881D8);
-            if (ret2 != 0) {
+    s32 ret = MoveLimb(m_headOrient, yawDelta, adjustedPitch, D_004881A8);
+    bool result = (ret != ANGLES_SET_TO_MAX);
+    if (ret != ANGLES_SET_EXACTLY) {
+        if ((m_nFlags & LOOKAROUND_HEAD_ONLY) == 0) {
+            s32 ret2 = MoveLimb(m_torsoOrient, yawDelta, targetPitch, D_004881D8);
+            if (ret2 != ANGLES_SET_TO_MAX) {
                 result = true;
             }
         }
     }
 
-    u8* ped2 = *(u8**)self;
-    u8* aimObj = *(u8**)(ped2 + 0x2C4);
-    u8* target = *(u8**)(aimObj + 0x10) + 8;
     const f32 radToDeg = 57.295776f;
-    FUN_0024e468(target, *(f32*)(self + 0x08) * radToDeg, D_004B4708, 0);
-    FUN_0024e468(target, *(f32*)(self + 0x04) * radToDeg, D_004B46E8, 1);
-    *(u32*)(self + 0x2C) |= 0x20;
-    ped2 = *(u8**)self;
-    *(u64*)(ped2 + 0x1D0) |= 0x2000;
+    CQuaternion* q = &m_ped->m_pFrames[PED_HEAD]->m_pHanimFrame->q;
+    FUN_0024e468(q, m_headOrient.pitch * radToDeg, &D_004B4708, 0);
+    FUN_0024e468(q, m_headOrient.yaw * radToDeg, &D_004B46E8, 1);
+    m_nFlags |= 0x20;
+    m_ped->m_nPedFlags |= 0x2000ULL;
 
-    if ((*(u32*)(self + 0x2C) & 2) == 0) {
-        ped2 = *(u8**)self;
-        FUN_002eef40(self, *(void**)(ped2 + 0x2C0), self + 0x0C, 0);
+    if ((m_nFlags & LOOKAROUND_HEAD_ONLY) == 0) {
+        RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, 0);
     }
 
     return result;
@@ -4333,24 +4325,23 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee188);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" bool FUN_002ee4c0(u8* self) {
+bool CPedIK::RestoreLookAt(void) {
     bool result = false;
-    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
-    u8* aim = *(u8**)(*(u8**)self + 0x2C4);
-    if ((*aim & 2) == 0) {
+    CPedAnimFrameData* headFrame = m_ped->m_pFrames[PED_HEAD];
+    if ((headFrame->m_nFlags & ANIM_FRAME_IGNORE_ROTATION) == 0) {
         f32 angle0;
         f32 angle1;
-        FUN_002eefe8(self, aim, &angle0, &angle1);
-        result = ik->MoveLimb(ik->m_headOrient, angle0, angle1, D_004881C0) == ANGLES_SET_EXACTLY;
+        FUN_002eefe8(this, headFrame, &angle0, &angle1);
+        result = MoveLimb(m_headOrient, angle0, angle1, D_004881C0) == ANGLES_SET_EXACTLY;
     } else {
-        *aim &= 0xFD;
+        headFrame->m_nFlags &= ~ANIM_FRAME_IGNORE_ROTATION;
     }
 
-    FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C4), self + 0x04, 0);
-    if ((*(u32*)(self + 0x2C) & 2) == 0) {
-        ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, D_004881D8);
-        if ((*(u32*)(self + 0x2C) & 2) == 0) {
-            FUN_002eef40(self, *(void**)(*(u8**)self + 0x2C0), self + 0x0C, 0);
+    RotateTorso(m_ped->m_pFrames[PED_HEAD], &m_headOrient, 0);
+    if ((m_nFlags & LOOKAROUND_HEAD_ONLY) == 0) {
+        MoveLimb(m_torsoOrient, 0.0f, 0.0f, D_004881D8);
+        if ((m_nFlags & LOOKAROUND_HEAD_ONLY) == 0) {
+            RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, 0);
         }
     }
     return result;
@@ -4361,30 +4352,31 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee4c0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ee5c8(u8* self, CVector* target) {
-    CVector pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+bool CPedIK::PointGunAtPosition(const CVector& position) {
+    CPed* ped = m_ped;
+    CVector startPoint;
+    startPoint.x = 0.0f;
+    startPoint.y = 0.0f;
+    startPoint.z = 0.0f;
 
-    u8* ped = *(u8**)self;
-    s32 type = *(s32*)(ped + 0x578 + *(s8*)(ped + 0x789) * 0x1c);
-    if (type == 0x17 || type == 0x16) {
-        pos.x = *(f32*)(ped + 0x30);
-        pos.y = *(f32*)(ped + 0x34);
-        pos.z = *(f32*)(ped + 0x38);
+    s32 weaponType = ped->GetWeapon()->m_eWeaponType;
+    if (weaponType == 0x17 || weaponType == 0x16) {
+        startPoint.x = ped->m_matrix.pos.x;
+        startPoint.y = ped->m_matrix.pos.y;
+        startPoint.z = ped->m_matrix.pos.z;
     } else {
-        reinterpret_cast<CPedIK*>(self)->GetComponentPosition(
-            *reinterpret_cast<CVectorPad*>(&pos), 4);
-        pos.x = *(f32*)(ped + 0x30);
-        pos.y = *(f32*)(ped + 0x34);
+        CVectorPad armPos;
+        GetComponentPosition(armPos, PED_UPPERARMR);
+        startPoint.x = ped->m_matrix.pos.x;
+        startPoint.y = ped->m_matrix.pos.y;
+        startPoint.z = armPos.z;
     }
 
-    f32 yaw = FUN_0044a648(pos.x - target->x, target->y - pos.y);
-    f32 dx = pos.x - target->x;
-    f32 dy = pos.y - target->y;
-    f32 pitch = FUN_0044a648(pos.z - target->z, CVectorSqrt(dx * dx + dy * dy));
-    FUN_002ee6f0(yaw, pitch, self);
+    f32 yaw = CVectorAtan2(startPoint.x - position.x, position.y - startPoint.y);
+    f32 dx = startPoint.x - position.x;
+    f32 dy = startPoint.y - position.y;
+    f32 pitch = CVectorAtan2(startPoint.z - position.z, CVectorSqrt(dx * dx + dy * dy));
+    return PointGunInDirection(yaw, pitch);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee5c8);
@@ -4392,83 +4384,72 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee5c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
-    s32 result = 1;
-    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
-    u8* ped = *(u8**)self;
+bool CPedIK::PointGunInDirection(f32 targetYaw, f32 targetPitch) {
+    bool result = true;
+    CPed* ped = m_ped;
 
-    f32 targetYaw = 0.0f;
-    f32 negUpX = -*(f32*)(ped + 0x10);
-    f32 upY = *(f32*)(ped + 0x14);
-    if (negUpX != 0.0f || upY != 0.0f) {
-        targetYaw = FUN_0044a648(negUpX, upY);
-    }
-    f32 yawDelta = FUN_00369178(yaw - targetYaw);
+    f32 yawDelta = FUN_00369178(targetYaw - ped->GetForward().Heading());
 
-    u32 flags = *(u32*)(self + 0x2C);
-    flags = (flags & ~1U) | 2U;
-    *(u32*)(self + 0x2C) = flags;
+    m_nFlags &= ~GUN_POINTED_SUCCESSFULLY;
+    m_nFlags |= LOOKAROUND_HEAD_ONLY;
 
     s32 moveResult = 0;
-    if (flags & 4U) {
-        moveResult = FUN_002eea28(yawDelta, pitch, self);
-        yawDelta = FUN_00369178(yawDelta - (*(f32*)(self + 0x14) + *(f32*)(self + 0x1C)));
+    if (m_nFlags & AIMS_WITH_ARM) {
+        moveResult = PointGunInDirectionUsingArm(yawDelta, targetPitch) ? 1 : 0;
+        yawDelta = FUN_00369178(yawDelta - (m_upperArmOrient.yaw + m_lowerArmOrient.yaw));
     }
 
     if (moveResult == 0) {
-        u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
-        s32 nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2FC) + 0x14));
-        u8* base = FUN_0024e878(hierarchy);
-        u8* matrixPtr = base + nodeIndex * 0x40;
-        CMatrix matrix;
-        matrix.right = *(CVectorPad*)(matrixPtr + 0x00);
-        matrix.up = *(CVectorPad*)(matrixPtr + 0x10);
-        matrix.at = *(CVectorPad*)(matrixPtr + 0x20);
-        matrix.pos = *(CVectorPad*)(matrixPtr + 0x30);
+        RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
+            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
+        CMatrix* matrixArray = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy));
+        CMatrix matrix = matrixArray[nodeIndex];
 
-        f32 out0;
-        f32 out1;
-        ik->ExtractYawAndPitchWorld(&matrix, &out0, &out1);
+        f32 unusedYaw;
+        f32 unusedPitch;
+        ExtractYawAndPitchWorld(&matrix, &unusedYaw, &unusedPitch);
 
-        if (*(u32*)(self + 0x2C) & 4U) {
+        if (m_nFlags & AIMS_WITH_ARM) {
             f32 absYaw = yawDelta < 0.0f ? -yawDelta : yawDelta;
-            if (pitch > 0.0f) {
-                pitch = pitch - absYaw;
-                if (pitch < 0.0f) {
-                    pitch = 0.0f;
+            if (targetPitch > 0.0f) {
+                targetPitch = targetPitch - absYaw;
+                if (targetPitch < 0.0f) {
+                    targetPitch = 0.0f;
                 }
             } else {
-                pitch = pitch + absYaw;
-                if (pitch > 0.0f) {
-                    pitch = 0.0f;
+                targetPitch = targetPitch + absYaw;
+                if (targetPitch > 0.0f) {
+                    targetPitch = 0.0f;
                 }
             }
         }
 
-        moveResult = ik->MoveLimb(ik->m_torsoOrient, yawDelta, pitch, D_004881D8);
-        if (moveResult == 0) {
-            result = 0;
-        } else if (moveResult == 2) {
-            *(u32*)(self + 0x2C) |= 1U;
+        moveResult = MoveLimb(m_torsoOrient, yawDelta, targetPitch, D_004881D8);
+        if (moveResult == ANGLES_SET_TO_MAX) {
+            result = false;
+        } else if (moveResult == ANGLES_SET_EXACTLY) {
+            m_nFlags |= GUN_POINTED_SUCCESSFULLY;
         }
     } else {
-        if ((*(u32*)(self + 0x2C) & 4U) != 0) {
-            if (*(f32*)(self + 0x0C) * *(f32*)(self + 0x14) < 0.0f) {
-                ik->MoveLimb(ik->m_torsoOrient, 0.0f, ik->m_torsoOrient.pitch, D_004881D8);
+        if ((m_nFlags & AIMS_WITH_ARM) != 0) {
+            if (m_torsoOrient.yaw * m_upperArmOrient.yaw < 0.0f) {
+                MoveLimb(m_torsoOrient, 0.0f, m_torsoOrient.pitch, D_004881D8);
             }
         }
     }
 
-    ped = *(u8**)self;
-    u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
-    u8* base = FUN_0024e878(hierarchy);
+    ped = m_ped;
+    RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
+        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+    CMatrix* spineMatrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + 2;
     f32 aimYaw = 0.0f;
-    f32 negAtY = -*(f32*)(base + 0xA4);
-    f32 negAtX = -*(f32*)(base + 0xA0);
+    f32 negAtY = -spineMatrix->at.y;
+    f32 negAtX = -spineMatrix->at.x;
     if (negAtY != 0.0f || negAtX != 0.0f) {
-        aimYaw = FUN_0044a648(negAtY, negAtX);
+        aimYaw = CVectorAtan2(negAtY, negAtX);
     }
-    aimYaw = FUN_00369178(aimYaw - *(f32*)(ped + 0x8E0));
+    aimYaw = FUN_00369178(aimYaw - ped->m_fRotationCur);
     aimYaw = -aimYaw;
 
     CVector axis;
@@ -4476,14 +4457,13 @@ extern "C" s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self) {
     axis.y = -FUN_0044a2d0(aimYaw);
     axis.z = FUN_0044a0e0(aimYaw);
 
-    u8* aimObject = *(u8**)(ped + 0x2C0);
-    u8* target = *(u8**)(aimObject + 0x10) + 8;
     const f32 radToDeg = 57.295776f;
-    FUN_0024e468(target, *(f32*)(self + 0x10) * radToDeg, (const char*)&axis, 2);
-    FUN_0024e468(target, *(f32*)(self + 0x0C) * radToDeg, D_004B46E8, 2);
+    CQuaternion* q = &ped->m_pFrames[PED_MID]->m_pHanimFrame->q;
+    FUN_0024e468(q, m_torsoOrient.pitch * radToDeg, &axis, 2);
+    FUN_0024e468(q, m_torsoOrient.yaw * radToDeg, &D_004B46E8, 2);
 
-    *(u32*)(self + 0x2C) |= 0x80U;
-    *(u64*)(ped + 0x1D0) |= 0x2000ULL;
+    m_nFlags |= 0x80;
+    ped->m_nPedFlags |= 0x2000ULL;
     return result;
 }
 #else
@@ -4492,27 +4472,26 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ee6f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
+bool CPedIK::PointGunInDirectionUsingArm(f32 targetYaw, f32 targetPitch) {
     const f32 radToDeg = 57.295776f;
     const f32 degToRad = 0.017453292f;
     f32 yawRange = D_00488220;
     f32 pitchRange = D_00488224;
-    s32 result = 0;
-    CPedIK* ik = reinterpret_cast<CPedIK*>(self);
+    bool result = false;
 
-    u8* ped = *(u8**)self;
-    u8* hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
-    s32 nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2FC) + 0x14));
-    u8* base = FUN_0024e878(hierarchy);
-    u8* matrix = base + nodeIndex * 0x40;
+    CPed* ped = m_ped;
+    RpHAnimHierarchy* hierarchy = static_cast<RpHAnimHierarchy*>(
+        FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+    s32 nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_CLAVICLER]->m_nBoneId);
+    CMatrix* matrix = reinterpret_cast<CMatrix*>(FUN_0024e878(hierarchy)) + nodeIndex;
 
     f32 currentYaw = 0.0f;
-    if (*(f32*)(matrix + 4) != 0.0f || *(f32*)(matrix + 0) != 0.0f) {
-        currentYaw = FUN_0044a648(*(f32*)(matrix + 4), *(f32*)(matrix + 0));
+    if (matrix->right.y != 0.0f || matrix->right.x != 0.0f) {
+        currentYaw = CVectorAtan2(matrix->right.y, matrix->right.x);
     }
-    currentYaw = FUN_00369178(currentYaw - *(f32*)(*(u8**)self + 0x8E0));
+    currentYaw = FUN_00369178(currentYaw - m_ped->m_fRotationCur);
 
-    f32 upZ = *(f32*)(matrix + 0x18);
+    f32 upZ = matrix->up.z;
     if (upZ < -1.0f) {
         upZ = -1.0f;
     } else if (upZ > 1.0f) {
@@ -4520,22 +4499,22 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
     }
     f32 currentPitch = FUN_0044a548(upZ);
 
-    f32 yawDelta = FUN_00369178((yaw - currentYaw) - D_0048823C);
-    f32 pitchDelta = FUN_00369178((pitch - currentPitch) - D_00488240);
+    f32 yawDelta = FUN_00369178((targetYaw - currentYaw) - D_0048823C);
+    f32 pitchDelta = FUN_00369178((targetPitch - currentPitch) - D_00488240);
 
     CVector axes[3];
-    axes[0] = *(CVector*)D_004B46B8;
-    axes[1] = *(CVector*)D_004B46C8;
-    axes[2] = *(CVector*)D_004B46D8;
+    axes[0] = D_004B46B8;
+    axes[1] = D_004B46C8;
+    axes[2] = D_004B46D8;
 
-    s32 ret = ik->MoveLimb(ik->m_upperArmOrient, yawDelta, pitchDelta, D_004881F0);
-    if (ret == 2) {
-        *(u32*)(self + 0x2C) |= 1;
-        result = 1;
+    s32 ret = MoveLimb(m_upperArmOrient, yawDelta, pitchDelta, D_004881F0);
+    if (ret == ANGLES_SET_EXACTLY) {
+        m_nFlags |= GUN_POINTED_SUCCESSFULLY;
+        result = true;
     }
 
-    if (ret == 0) {
-        yawDelta = yawDelta - *(f32*)(self + 0x14);
+    if (ret == ANGLES_SET_TO_MAX) {
+        yawDelta = yawDelta - m_upperArmOrient.yaw;
         if (yawDelta > 0.0f) {
             f32 factor = yawDelta / (D_00488228 * degToRad);
             if (factor > 1.0f) {
@@ -4545,10 +4524,10 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
             yawRange = D_00488220 * factor;
             pitchRange = D_00488224 * factor;
 
-            ret = ik->MoveLimb(ik->m_lowerArmOrient, yawDelta * D_0048822C, 0.0f, D_00488208);
+            ret = MoveLimb(m_lowerArmOrient, yawDelta * D_0048822C, 0.0f, D_00488208);
 
-            f32 value = *(f32*)(self + 0x18) + D_00488230 * *(f32*)(self + 0x1C);
-            f32 limit = 1.0f - D_00488244 * (*(f32*)(self + 0x1C) + *(f32*)(self + 0x14));
+            f32 value = m_upperArmOrient.pitch + D_00488230 * m_lowerArmOrient.yaw;
+            f32 limit = 1.0f - D_00488244 * (m_lowerArmOrient.yaw + m_upperArmOrient.yaw);
             if (limit < 0.0f) {
                 limit = 0.0f;
             }
@@ -4556,40 +4535,42 @@ extern "C" s32 FUN_002eea28(f32 yaw, f32 pitch, u8* self) {
             if (value > limit) {
                 value = limit;
             }
-            *(f32*)(self + 0x18) = value;
+            m_upperArmOrient.pitch = value;
         } else {
-            ret = ik->MoveLimb(ik->m_lowerArmOrient, yawDelta, 0.0f, D_00488208);
+            ret = MoveLimb(m_lowerArmOrient, yawDelta, 0.0f, D_00488208);
         }
-        if (ret == 2) {
-            *(u32*)(self + 0x2C) |= 1;
-            result = 1;
+        if (ret == ANGLES_SET_EXACTLY) {
+            m_nFlags |= GUN_POINTED_SUCCESSFULLY;
+            result = true;
         }
 
-        ped = *(u8**)self;
-        hierarchy = (u8*)FUN_0019b478(*(u32*)(ped + 0x50));
-        nodeIndex = FUN_0024e880(hierarchy, *(u32*)(*(u8**)(ped + 0x2F4) + 0x14));
-        u8* entryBase = *(u8**)(*(u8**)(ped + 0x50) + 0x18);
-        u8* table = *(u8**)(entryBase + 0x10);
-        u8* target = *(u8**)(table + nodeIndex * 0x18 + 0x10) + 8;
-        FUN_0024e468(target, -(*(f32*)(self + 0x1C) * radToDeg), D_004B4708, 0);
-        FUN_0024e468(target, -(*(f32*)(self + 0x20) * radToDeg), D_004B46E8, 2);
-        *(u64*)(*(u8**)(self) + 0x1D0) |= 0x2000ULL;
-        *(u32*)(self + 0x2C) |= 8;
+        ped = m_ped;
+        hierarchy = static_cast<RpHAnimHierarchy*>(
+            FUN_0019b478(reinterpret_cast<u32>(ped->m_pRwObject)));
+        nodeIndex = FUN_0024e880(hierarchy, ped->m_pFrames[PED_FOREARMR]->m_nBoneId);
+        CAnimBlendClumpData* clumpData = *reinterpret_cast<CAnimBlendClumpData**>(
+            reinterpret_cast<u8*>(ped->m_pRwObject) + 0x18);
+        CPedAnimFrameData* frames = reinterpret_cast<CPedAnimFrameData*>(clumpData->m_pEntries);
+        CQuaternion* forearmQ = &frames[nodeIndex].m_pHanimFrame->q;
+        FUN_0024e468(forearmQ, -(m_lowerArmOrient.yaw * radToDeg), &D_004B4708, 0);
+        FUN_0024e468(forearmQ, -(m_lowerArmOrient.pitch * radToDeg), &D_004B46E8, 2);
+        m_ped->m_nPedFlags |= 0x2000ULL;
+        m_nFlags |= 8;
     }
 
-    ped = *(u8**)self;
-    u8* aimTarget = *(u8**)(*(u8**)(ped + 0x2CC) + 0x10) + 8;
-    FUN_0024e468(aimTarget, yawRange, D_004B46E8, 0);
-    *(f32*)(self + 0x24) = yawRange * degToRad;
-    *(f32*)(self + 0x28) = pitchRange * degToRad;
-    FUN_0024e468(aimTarget, -(*(f32*)(self + 0x18) * radToDeg), D_004B46F8, 2);
-    FUN_0024e468(aimTarget, -((*(f32*)(self + 0x14) + 1.5707964f) * radToDeg),
-                 D_004B4708, 2);
-    ped = *(u8**)self;
-    *(u64*)(ped + 0x1D0) |= 0x2000ULL;
-    u8* secondaryTarget = *(u8**)(*(u8**)(ped + 0x2D4) + 0x10) + 8;
-    FUN_0024e468(secondaryTarget, pitchRange, D_004B46E8, 1);
-    *(u32*)(self + 0x2C) |= 0x10;
+    ped = m_ped;
+    CQuaternion* upperArmQ = &ped->m_pFrames[PED_UPPERARMR]->m_pHanimFrame->q;
+    FUN_0024e468(upperArmQ, yawRange, &D_004B46E8, 0);
+    m_fUnk24 = yawRange * degToRad;
+    m_fUnk28 = pitchRange * degToRad;
+    FUN_0024e468(upperArmQ, -(m_upperArmOrient.pitch * radToDeg), &D_004B46F8, 2);
+    FUN_0024e468(upperArmQ, -((m_upperArmOrient.yaw + 1.5707964f) * radToDeg),
+                 &D_004B4708, 2);
+    ped = m_ped;
+    ped->m_nPedFlags |= 0x2000ULL;
+    CQuaternion* handQ = &ped->m_pFrames[PED_HANDR]->m_pHanimFrame->q;
+    FUN_0024e468(handQ, pitchRange, &D_004B46E8, 1);
+    m_nFlags |= 0x10;
     return result;
 }
 #else
@@ -4606,15 +4587,14 @@ extern "C" bool FUN_002eeed0(u8* self) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002eef40(void* self, void* value, void* out, s32 arg3) {
-    f32* angles = (f32*)out;
-    u8* obj = *(u8**)((u8*)value + 0x10) + 8;
+void CPedIK::RotateTorso(CPedAnimFrameData* node, LimbOrientation* limb, s32 changeRoll) {
+    (void)changeRoll;
+    CQuaternion* q = &node->m_pHanimFrame->q;
     const f32 radToDeg = 57.295776f;
-    FUN_0024e468(obj, angles[0] * radToDeg, D_004B46E8, 0);
-    FUN_0024e468(obj, angles[1] * radToDeg, D_004B4708, 1);
-    *(u32*)((u8*)self + 0x2C) |= 0x40;
-    u8* p = *(u8**)self;
-    *(u64*)(p + 0x1D0) |= 0x2000;
+    FUN_0024e468(q, limb->yaw * radToDeg, &D_004B46E8, 0);
+    FUN_0024e468(q, limb->pitch * radToDeg, &D_004B4708, 1);
+    m_nFlags |= 0x40;
+    m_ped->m_nPedFlags |= 0x2000;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002eef40);
