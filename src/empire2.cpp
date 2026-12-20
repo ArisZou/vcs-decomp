@@ -3,6 +3,7 @@
 #include "CMatrix.h"
 #include "FrontendXtra.h"
 #include "CRGBA.h"
+#include "GsRegPair.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
 #include "CAutomobile.h"
@@ -69,6 +70,7 @@ extern "C" {
     extern GsBuffer00520F90 D_00520F90;
     extern s32 D_00488308;
     extern u64 D_00729510[];
+    extern GsRegPair D_00729510Regs[] __asm__("D_00729510");
     s32 FindEmpireSiteIndex(CEmpireMgr* mgr, const CVector* pos) __asm__("FUN_002e4ae0");
     CEmpireSite* InitialiseEmpireSite(CEmpireSite* site) __asm__("FUN_002e4b88");
     f32 UpdateEmpireSiteModel(CEmpireSite* site, s32 (*siteModelIds)[6],
@@ -104,7 +106,7 @@ extern "C" {
     extern u8 D_00490968[];
     extern u8 D_00490948[];
     extern u8 D_00490958[];
-    extern u8 D_00490A58[];
+    extern void* gFrontendXtraWidgetVtbl[] __asm__("D_00490A58");
     extern u8 D_0048F098[];
     extern CPool* D_00487A9C;
     extern EmpireSpecialModelIndices* D_0048A040;
@@ -389,6 +391,15 @@ extern "C" {
     void RefreshEmpireMap(EmpireMap* map) __asm__("FUN_002ef4c0");
     s32 FindNearestEmpireMapEntry(EmpireMap* map, const CVector* pos) __asm__("FUN_002ef5e8");
     void UpdateEmpireMap(EmpireMap* map) __asm__("FUN_002ef6a8");
+    s32 ActivateNearestEmpireMapEntry(EmpireMap* map, f32 x, f32 y) __asm__("FUN_002efeb0");
+    void SetEmpireMapEntryAnimations(EmpireMap* map, s32 index,
+                                     void* anim0, void* anim1, void* anim2,
+                                     void* anim3, void* anim4, void* anim5)
+        __asm__("FUN_002f0128");
+    u64 CalculateAdler32(u64 adler, const u8* buf, u32 len) __asm__("FUN_002f01c8");
+    void RenderColourOverlay(u32 color) __asm__("FUN_002f0360");
+    CFrontendXtraWidget* InitialiseFrontendXtraWidget(CFrontendXtraWidget* self) __asm__("FUN_002f0768");
+    void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) __asm__("FUN_002f07b8");
 }
 
 #ifdef NON_MATCHING
@@ -4962,20 +4973,20 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ef6a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002efeb0(u8* entries, f32 x, f32 y) {
-    u8 saved[0x38];
-    FUN_002ef490(saved);
+s32 ActivateNearestEmpireMapEntry(EmpireMap* map, f32 x, f32 y) {
+    EmpireMapEntry saved;
+    FUN_002ef490(&saved);
 
     s32 best = -1;
-    s32 total = *(s32*)(entries + 0x00);
-    s32 next = *(s32*)(entries + 0x04);
+    s32 total = map->m_nTotalEntries;
+    s32 next = map->m_nActiveEntries;
     f32 bestDistSq = 100.0f;
 
     if (next < total) {
         for (s32 i = next; i < total; i++) {
-            u8* entry = entries + i * 0x40;
-            f32 dx = *(f32*)(entry + 0x10) - x;
-            f32 dy = *(f32*)(entry + 0x14) - y;
+            const EmpireMapEntry& entry = map->m_aEntries[i];
+            f32 dx = entry.m_vecPos.x - x;
+            f32 dy = entry.m_vecPos.y - y;
             f32 distSq = dx * dx + dy * dy;
             if (distSq < bestDistSq) {
                 bestDistSq = distSq;
@@ -4984,28 +4995,16 @@ extern "C" s32 FUN_002efeb0(u8* entries, f32 x, f32 y) {
         }
     }
 
-    u8* bestEntry = entries + best * 0x40;
-    *(s32*)(bestEntry + 0x40) = 3;
+    map->m_aEntries[best].m_nState = 3;
 
-    next = *(s32*)(entries + 0x04);
-    u8* currentEntry = entries + next * 0x40;
+    next = map->m_nActiveEntries;
+    saved = map->m_aEntries[next];
+    map->m_aEntries[next] = map->m_aEntries[best];
+    map->m_aEntries[best] = saved;
 
-    u32* savedWords = (u32*)saved;
-    u32* currentWords = (u32*)(currentEntry + 0x10);
-    u32* bestWords = (u32*)(bestEntry + 0x10);
-    for (s32 i = 0; i < 14; i++) {
-        savedWords[i] = currentWords[i];
-    }
-    for (s32 i = 0; i < 14; i++) {
-        currentWords[i] = bestWords[i];
-    }
-    for (s32 i = 0; i < 14; i++) {
-        bestWords[i] = savedWords[i];
-    }
-
-    s32 result = *(s32*)(entries + 0x04);
-    *(s32*)(entries + 0x04) = result + 1;
-    FUN_002ef498(saved, 2);
+    s32 result = map->m_nActiveEntries;
+    map->m_nActiveEntries = result + 1;
+    FUN_002ef498(&saved, 2);
     return result;
 }
 #else
@@ -5014,18 +5013,20 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002efeb0);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (instruction scheduling diff only)
-extern "C" void FUN_002f0128(u8* self, s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
-    if (a != 0) {
-        u8* p = self + idx * 0x40;
-        *(s32*)(p + 0x40) = 4;
-        *(s32*)(p + 0x20) = a;
-        *(s32*)(p + 0x24) = b;
-        *(s32*)(p + 0x28) = c;
-        *(s32*)(p + 0x2C) = d;
-        *(s32*)(p + 0x30) = e;
-        *(s32*)(p + 0x34) = f;
+void SetEmpireMapEntryAnimations(EmpireMap* map, s32 index,
+                                 void* anim0, void* anim1, void* anim2,
+                                 void* anim3, void* anim4, void* anim5) {
+    EmpireMapEntry& entry = map->m_aEntries[index];
+    if (anim0 != NULL) {
+        entry.m_nState = 4;
+        entry.m_apAnims[0] = anim0;
+        entry.m_apAnims[1] = anim1;
+        entry.m_apAnims[2] = anim2;
+        entry.m_apAnims[3] = anim3;
+        entry.m_apAnims[4] = anim4;
+        entry.m_apAnims[5] = anim5;
     } else {
-        *(s32*)(self + idx * 0x40 + 0x40) = 3;
+        entry.m_nState = 3;
     }
 }
 #else
@@ -5046,7 +5047,7 @@ extern "C" void FUN_002f01a8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" u64 FUN_002f01c8(u64 adler, const u8* buf, u32 len) {
+u64 CalculateAdler32(u64 adler, const u8* buf, u32 len) {
     u64 s1 = adler & 0xFFFF;
     u64 s2 = (adler >> 16) & 0xFFFF;
 
@@ -5055,21 +5056,21 @@ extern "C" u64 FUN_002f01c8(u64 adler, const u8* buf, u32 len) {
     }
 
     while (len != 0) {
-        u32 n = (len < 0x15B0) ? len : 0x15B0;
-        len -= n;
+        u32 blockLen = (len < 0x15B0) ? len : 0x15B0;
+        len -= blockLen;
 
-        while (n >= 16) {
+        while (blockLen >= 16) {
             for (s32 k = 0; k < 16; k++) {
                 s1 += buf[k];
                 s2 += s1;
             }
             buf += 16;
-            n -= 16;
+            blockLen -= 16;
         }
-        while (n > 0) {
+        while (blockLen > 0) {
             s1 += *buf++;
             s2 += s1;
-            n--;
+            blockLen--;
         }
 
         s1 = FUN_00444200(s1, 0xFFF1);
@@ -5096,8 +5097,36 @@ extern "C" {
     void FUN_002f9ce8(void);
 }
 
+struct GsColourOverlayHeader {
+    u64 m_nTag;          // 0x00
+    u32 m_nField08;      // 0x08
+    u32 m_nTag2;         // 0x0C
+    u64 m_nUnpackDims;   // 0x10
+    u64 m_nField18;      // 0x18
+};
+
+struct GsColourOverlayStrip {
+    u64 m_nTexCoord0;    // 0x00
+    u64 m_nReg0;         // 0x08
+    u64 m_nColor0;       // 0x10
+    u64 m_nReg1;         // 0x18
+    u64 m_nVertex0;      // 0x20
+    u64 m_nReg2;         // 0x28
+    u64 m_nVertex1;      // 0x30
+    u64 m_nReg3;         // 0x38
+    u64 m_nColor1;       // 0x40
+    u64 m_nReg4;         // 0x48
+    u64 m_nVertex2;      // 0x50
+    u64 m_nReg5;         // 0x58
+};
+
+struct GsColourOverlayPacket {
+    GsColourOverlayHeader m_header;
+    GsColourOverlayStrip m_aStrips[1];
+};
+
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002f0360(u32 color) {
+void RenderColourOverlay(u32 color) {
     s32 a = FUN_00370b38();
     FUN_00370b18();
     s32 width = FUN_00370b70();
@@ -5122,35 +5151,31 @@ extern "C" void FUN_002f0360(u32 color) {
     FUN_002f6968(0, psm, (u32)(width >> 6), tw, th, 0, (u32)(a << 11));
 
     s32 idx = D_00488308;
-    D_00729510[idx * 2] = 0x30003;
-    D_00729510[idx * 2 + 1] = 0x47;
-    D_00729510[(idx + 1) * 2] = 0x15C;
-    D_00729510[(idx + 1) * 2 + 1] = 0;
-    D_00729510[(idx + 2) * 2] = ((u64)((color >> 25) & 0x7F) << 32) | 0x64;
-    D_00729510[(idx + 2) * 2 + 1] = 0x42;
+    D_00729510Regs[idx].val = 0x30003;
+    D_00729510Regs[idx].reg = 0x47;
+    D_00729510Regs[idx + 1].val = 0x15C;
+    D_00729510Regs[idx + 1].reg = 0;
+    D_00729510Regs[idx + 2].val = ((u64)((color >> 25) & 0x7F) << 32) | 0x64;
+    D_00729510Regs[idx + 2].reg = 0x42;
     D_00488308 = idx + 3;
     FUN_002f7908();
 
-    struct GsPacketBuffer {
-        u8 m_pad00[0x18];
-        u64* m_pCursor;
-    };
-    GsPacketBuffer* gs = reinterpret_cast<GsPacketBuffer*>(&D_00520F90);
     u32 numStrips = ((u32)width >> 5) + 1;
-    u64* oldCursor = gs->m_pCursor;
-    u32 space = (u32)FUN_00478628(gs);
+    u64* oldCursor = D_00520F90.GetPacketCursor();
+    u32 space = (u32)FUN_00478628(&D_00520F90);
     u64* dst = NULL;
     if (numStrips * 0x60 + 0x20 <= space) {
-        gs->m_pCursor = oldCursor + numStrips * 0xC + 4;
+        D_00520F90.SetPacketCursor(oldCursor + numStrips * 0xC + 4);
         dst = oldCursor;
     }
 
+    GsColourOverlayPacket* packet = reinterpret_cast<GsColourOverlayPacket*>(dst);
     u32 headerCount = numStrips * 6 + 1;
-    dst[0] = (u64)headerCount | 0x10000000ULL;
-    *(u32*)((u8*)dst + 8) = 0;
-    *(u32*)((u8*)dst + 12) = headerCount | 0x51000000U;
-    dst[2] = (u64)(numStrips * 6) | 0x1000000000008000ULL;
-    dst[3] = 0xE;
+    packet->m_header.m_nTag = (u64)headerCount | 0x10000000ULL;
+    packet->m_header.m_nField08 = 0;
+    packet->m_header.m_nTag2 = headerCount | 0x51000000U;
+    packet->m_header.m_nUnpackDims = (u64)(numStrips * 6) | 0x1000000000008000ULL;
+    packet->m_header.m_nField18 = 0xE;
 
     u32 r = (color >> 1) & 0x7F;
     u32 g = (color >> 9) & 0x7F;
@@ -5160,32 +5185,29 @@ extern "C" void FUN_002f0360(u32 color) {
     s32 centerY = 0x800 - (height >> 1);
     u32 edgeX = (u32)(0x800 - (width >> 1)) * 0x10;
     u32 texU = 8;
-    u64* p = dst + 4;
-    u32 i = 0;
-    do {
+    for (u32 i = 0; i < numStrips; i++) {
+        GsColourOverlayStrip& strip = packet->m_aStrips[i];
         u64 xCoord = edgeX;
-        p[0] = (u64)texU | 0x80000;
-        p[4] = ((u64)(u32)(centerY * 0x10) << 16) | xCoord;
+        strip.m_nTexCoord0 = (u64)texU | 0x80000;
+        strip.m_nVertex0 = ((u64)(u32)(centerY * 0x10) << 16) | xCoord;
         edgeX += 0x200;
-        p[6] = ((u64)(u32)(height * 0x10 + 8) << 16) | (u64)texU;
+        strip.m_nVertex1 = ((u64)(u32)(height * 0x10 + 8) << 16) | (u64)texU;
         texU += 0x200;
-        p[10] = ((u64)(u32)((centerY + height) * 0x10) << 16) | xCoord;
-        p[1] = 3;
-        p[3] = 1;
-        p[2] = packedColor;
-        p[5] = 5;
-        p[7] = 3;
-        p[9] = 1;
-        p[8] = packedColor;
-        p[11] = 5;
-        p += 0xC;
-        i++;
-    } while (i <= ((u32)width >> 5));
+        strip.m_nVertex2 = ((u64)(u32)((centerY + height) * 0x10) << 16) | xCoord;
+        strip.m_nReg0 = 3;
+        strip.m_nReg1 = 1;
+        strip.m_nColor0 = packedColor;
+        strip.m_nReg2 = 5;
+        strip.m_nReg3 = 3;
+        strip.m_nReg4 = 1;
+        strip.m_nColor1 = packedColor;
+        strip.m_nReg5 = 5;
+    }
 
     FUN_002f72c8(0, texBase << 11, unkA0, 0);
     idx = D_00488308;
-    D_00729510[idx * 2] = 0x50003;
-    D_00729510[idx * 2 + 1] = 0x47;
+    D_00729510Regs[idx].val = 0x50003;
+    D_00729510Regs[idx].reg = 0x47;
     D_00488308 = idx + 1;
     FUN_002f7908();
     FUN_002f9ce8();
@@ -5198,10 +5220,10 @@ INCLUDE_ASM("asm/nonmatchings/empire2", func_002F0760);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (stack frame size diff only)
-extern "C" CFrontendXtraWidget* FUN_002f0768(CFrontendXtraWidget* self) {
+CFrontendXtraWidget* InitialiseFrontendXtraWidget(CFrontendXtraWidget* self) {
     FUN_00410380(self);
     self->m_pItemsBegin = NULL;
-    *(void**)((u8*)self + 0x28) = D_00490A58;
+    self->m_vtable = gFrontendXtraWidgetVtbl;
     self->m_pItemsEnd = NULL;
     self->m_pItemsCap = NULL;
     self->m_nItemCount = 0;
@@ -5215,8 +5237,8 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002f0768);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002f07b8(CFrontendXtraWidget* self, u32 flags) {
-    *(void**)((u8*)self + 0x28) = D_00490A58;
+void DestroyFrontendXtraWidget(CFrontendXtraWidget* self, u32 flags) {
+    self->m_vtable = gFrontendXtraWidgetVtbl;
 
     FXString* begin = self->m_pItemsBegin;
     FXString* end = self->m_pItemsEnd;
@@ -5246,8 +5268,7 @@ extern "C" void FUN_002f07b8(CFrontendXtraWidget* self, u32 flags) {
     }
 
     if (begin != NULL) {
-        s32 count = ((s32)((u8*)self->m_pItemsCap - (u8*)begin)) >> 4;
-        u32 bytes = (u32)(count << 4);
+        u32 bytes = (u32)(self->m_pItemsCap - begin) * sizeof(FXString);
         if (bytes < 0x101) {
             FUN_0046fcf0(begin, bytes);
         } else {
