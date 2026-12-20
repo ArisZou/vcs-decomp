@@ -3058,197 +3058,222 @@ void CPed::ClearWaitState() {
     }
 }
 
-void FUN_0020ed50(u8* ped, s32 waitState, s32* timePtr, s32 flag, s32 force) {
-    if (FUN_001fd9e0(ped) == 0) {
+void CPed::SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) {
+    typedef void (*AnimCallback)(void*, void*);
+
+    if (!IsPedInControl()) {
         return;
     }
-    if ((*(u64*)(ped + 0xe8) >> 0x28 & 1ULL) != 0) {
+    if (m_bIsInWater) {
         waitState = 0;
     }
-    if (*(s32*)(ped + 0x8c4) == 0x11 && force == 0) {
+    if (m_nPedState == PED_FIGHT && force == 0) {
         return;
     }
-    if (waitState != *(s32*)(ped + 0x8cc)) {
-        FUN_002106e0(NULL, ped);
+    if (waitState != m_nWaitState) {
+        FUN_002106e0(NULL, reinterpret_cast<u8*>(this));
     }
-    s32 animId = 0xad;
-    u8* assoc = NULL;
+
+    s32 animId = 0xAD;
+    CAnimBlendAssociation* assoc = NULL;
     switch (waitState) {
-        case 1:
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 500;
-            FUN_001ef918(ped, 1);
+        case 1: // WAITSTATE_TRAFFIC_LIGHTS
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
+            SetMoveState(PEDMOVE_STILL);
             break;
-        case 2:
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 1000;
-            FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xb);
+        case 2: // WAITSTATE_CROSS_ROAD
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
+            BlendAnimation(4.0f, m_pRwObject, 0, 0x0B);
             break;
-        case 3:
-            FUN_00215868(8.0f, ped, *(void**)(ped + 0x50), 0, 0x95);
+        case 3: // WAITSTATE_CROSS_ROAD_LOOK
+            BlendAnimation(8.0f, m_pRwObject, 0, 0x95);
             if (timePtr == NULL) {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + FUN_00443bc8(FUN_00408058(), 3000) + 2000;
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds()
+                    + FUN_00443bc8(FUN_00408058(), 3000) + 2000;
             } else {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + *timePtr;
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             }
             break;
         case 4:
         case 5:
         case 6:
         case 7:
-        case 0x1f:
+        case 0x1F:
             break;
-        case 8:
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 0xdac;
-            FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xb);
+        case 8: // WAITSTATE_DOUBLEBACK
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 0xDAC;
+            BlendAnimation(4.0f, m_pRwObject, 0, 0x0B);
             break;
-        case 9:
-            *(f32*)(ped + 0x8e8) = 2.0f;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
-            assoc = (u8*)FUN_00215868(1.0f, ped, *(void**)(ped + 0x50), 0, 0x29);
-            *(u32*)(assoc + 8) |= 0xcU;
-            FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
-            if (*(s32*)(ped + 0x8a4) == 0x11 && *(s32*)(ped + 0x8f4) == 1 && *(s32*)(ped + 0x8c4) == 0x18) {
-                FUN_003bc778(ped);
-                FUN_00392f10(ped);
-                *(u32*)(ped + 0x6d8) = D_004CD104 + 30000;
+        case 9: // WAITSTATE_HITWALL
+            m_headingRate = 2.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+            assoc = BlendAnimation(1.0f, m_pRwObject, 0, 0x29);
+            assoc->m_nFlags |= ASSOC_DELETEFADEDOUT | ASSOC_FADEOUTWHENDONE;
+            FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            if (m_objective == 0x11 && CharCreatedBy == RANDOM_CHAR && m_nPedState == 0x18) {
+                ClearObjective();
+                RestorePreviousState();
+                m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
             }
             break;
-        case 10:
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x96);
-            FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+        case 0xA: // WAITSTATE_TURN180
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x96);
+            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
-        case 0xb:
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 2000;
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x29);
-            FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+        case 0xB: // WAITSTATE_SURPRISE
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x29);
+            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
-        case 0xc:
-            FUN_001ef918(ped, 1);
-            (*(void (*)(u8*, s32))(*(u32*)(*(s32*)(ped + 0x5c) + 0x80)))(ped, 0);
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
-            if (*(s32*)(ped + 0x8c4) != 0x11) {
-                FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xc);
+        case 0xC: // WAITSTATE_STUCK
+            SetMoveState(PEDMOVE_STILL);
+            SetMoveAnim(0);
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+            if (m_nPedState != PED_FIGHT) {
+                BlendAnimation(4.0f, m_pRwObject, 0, 0x0C);
             }
-            if (*(s32*)(ped + 0x8a4) == 0x11 && *(s32*)(ped + 0x8f4) == 1 && *(s32*)(ped + 0x8c4) == 0x18) {
-                FUN_003bc778(ped);
-                FUN_00392f10(ped);
-                *(u32*)(ped + 0x6d8) = D_004CD104 + 30000;
+            if (m_objective == 0x11 && CharCreatedBy == RANDOM_CHAR && m_nPedState == 0x18) {
+                ClearObjective();
+                RestorePreviousState();
+                m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
             }
             break;
-        case 0xd:
-            FUN_001ef918(ped, 1);
-            (*(void (*)(u8*, s32))(*(u32*)(*(s32*)(ped + 0x5c) + 0x80)))(ped, 0);
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
-            FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xb);
+        case 0xD: // WAITSTATE_LOOK_ABOUT
+            SetMoveState(PEDMOVE_STILL);
+            SetMoveAnim(0);
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+            BlendAnimation(4.0f, m_pRwObject, 0, 0x0B);
             break;
-        case 0xe:
+        case 0xE: // WAITSTATE_PLAYANIM_COWER
             animId = 0x99;
             // fallthrough
-        case 0x10:
-            if (animId == 0xad) animId = 0xf;
+        case 0x10: // WAITSTATE_PLAYANIM_HANDSUP
+            if (animId == 0xAD) {
+                animId = 0x0F;
+            }
             // fallthrough
-        case 0x13:
-            if (animId == 0xad) animId = 0xe;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + (timePtr != NULL ? *timePtr : 3000);
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, animId);
-            *(u32*)(assoc + 8) = (*(u32*)(assoc + 8) & ~8U) | 0x14U;
-            FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+        case 0x13: // WAITSTATE_PLAYANIM_HANDSCOWER
+            if (animId == 0xAD) {
+                animId = 0x0E;
+            }
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + (timePtr != NULL ? *timePtr : 3000);
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, animId);
+            assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE)
+                | (ASSOC_DELETEFADEDOUT | ASSOC_PARTIAL);
+            FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
-        case 0xf:
-            animId = 0x9d;
+        case 0xF: // WAITSTATE_PLAYANIM_DUCK
+            animId = 0x9D;
             // fallthrough
-        case 0x11:
-            if (animId == 0xad) animId = 0x9c;
+        case 0x11: // WAITSTATE_PLAYANIM_TAXI
+            if (animId == 0xAD) {
+                animId = 0x9C;
+            }
             // fallthrough
-        case 0x12:
-            if (animId == 0xad) animId = 0x9d;
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + (timePtr != NULL ? *timePtr : 3000);
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, animId);
-            FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+        case 0x12: // WAITSTATE_PLAYANIM_CHAT
+            if (animId == 0xAD) {
+                animId = 0x9D;
+            }
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + (timePtr != NULL ? *timePtr : 3000);
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, animId);
+            FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             break;
-        case 0x14:
-            FUN_001ef918(ped, 1);
-            (*(void (*)(u8*, s32))(*(u32*)(*(s32*)(ped + 0x5c) + 0x80)))(ped, 0);
-            *(u32*)(ped + 0x8e8) = 0;
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 0x9c4;
-            FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xc);
+        case 0x14: // WAITSTATE_FINISH_FLEE
+            SetMoveState(PEDMOVE_STILL);
+            SetMoveAnim(0);
+            m_headingRate = 0.0f;
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 0x9C4;
+            BlendAnimation(4.0f, m_pRwObject, 0, 0x0C);
             break;
-        case 0x15:
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xa2);
-            FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 100000;
+        case 0x15: // WAITSTATE_SIT_DOWN
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA2);
+            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 100000;
             break;
-        case 0x17:
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xa3);
-            FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
-            *(u32*)(ped + 0x8d0) = D_004CD104 + 100000;
+        case 0x17: // WAITSTATE_SIT_UP
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA3);
+            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 100000;
             break;
-        case 0x18:
-            assoc = (u8*)FUN_00215868(128.0f, ped, *(void**)(ped + 0x50), 0, 0xa4);
+        case 0x18: // WAITSTATE_SIT_IDLE
+            assoc = BlendAnimation(128.0f, m_pRwObject, 0, 0xA4);
             if (timePtr != NULL) {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + *timePtr;
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             } else {
                 f32 r = FUN_004080b8() * 5000.0f + 25000.0f;
-                *(u32*)(ped + 0x8d0) = FUN_0030c984((f32)D_004CD104 + r);
+                m_nWaitTimer = FUN_0030c984((f32)CTimer::GetTimeInMilliseconds() + r);
             }
             break;
-        case 0x19:
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0xa6);
-            FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+        case 0x19: // WAITSTATE_USE_ATM
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0xA6);
+            FUN_0018ece8(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             if (timePtr != NULL) {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + *timePtr;
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             } else {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + 100000;
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 100000;
             }
             break;
-        case 0x1c: {
-            *(u32*)(ped + 0x8e8) = 0;
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0x19, 0xdb);
-            FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_00210630, ped);
-            f32 r = FUN_004080b8() * 50000.0f + 50000.0f;
-            *(u32*)(ped + 0x8d0) = FUN_0030c984((f32)D_004CD104 + r);
+        case 0x1C: // WAITSTATE_SUN_BATHE_IDLE
+            m_headingRate = 0.0f;
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0x19, 0xDB);
+            FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_00210630), this);
+            {
+                f32 r = FUN_004080b8() * 50000.0f + 50000.0f;
+                m_nWaitTimer = FUN_0030c984((f32)CTimer::GetTimeInMilliseconds() + r);
+            }
             break;
-        }
-        case 0x1d:
-            FUN_002022f0(ped, -1, 0x1c, 1);
+        case 0x1D: // WAITSTATE_FAST_FALL
+            SetFall(-1, 0x1C, 1);
             break;
-        case 0x1e:
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x37);
-            *(u32*)(ped + 0x8d0) = D_004CD104 + *timePtr;
+        case 0x1E: // WAITSTATE_BOMBER
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x37);
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             break;
-        case 0x20: {
-            u8* winfo = (u8*)FUN_00407120(*(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578));
-            if (winfo == NULL) break;
-            s32 a = FUN_00476098(winfo, 0x2000) != 0 ? 0xd7 : (FUN_00476098(winfo, 0x80000) != 0 ? 0xda : 0);
-            if (a == 0) break;
-            assoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), a);
+        case 0x20: { // WAITSTATE_GROUND_ATTACK
+            CWeaponInfo* weaponInfo = static_cast<CWeaponInfo*>(
+                FUN_00407120(GetWeapon()->m_eWeaponType));
+            if (weaponInfo == NULL) {
+                break;
+            }
+            s32 waitAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
+                : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+            if (waitAnimId == 0) {
+                break;
+            }
+            s32 groundAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
+                : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+            assoc = GetAnimAssociation(m_pRwObject, groundAnimId);
             if (assoc == NULL) {
-                *(u32*)(ped + 0x8d0) = D_004CD104 + 5000;
-                assoc = (u8*)FUN_00215868(8.0f, ped, *(void**)(ped + 0x50), *(s32*)(winfo + 0x40), a);
-                FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
+                m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+                s32 blendAnimId = FUN_00476098(weaponInfo, 0x2000) != 0 ? 0xD7
+                    : (FUN_00476098(weaponInfo, 0x80000) != 0 ? 0xDA : 0);
+                assoc = BlendAnimation(8.0f, m_pRwObject, weaponInfo->m_AnimToPlay, blendAnimId);
+                FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
             }
             break;
         }
-        case 0x21:
-            assoc = (u8*)FUN_00215868(4.0f, ped, *(void**)(ped + 0x50), 0, 0x9c);
-            *(u32*)(assoc + 8) = (*(u32*)(assoc + 8) & ~8U) | 4U;
-            FUN_0018ecd0(assoc, (void (*)(void*, void*))FUN_002106e0, ped);
-            *(u32*)(ped + 0x8d0) = D_004CD104 + *timePtr;
+        case 0x21: // WAITSTATE_PLAYANIM_HANDSUP_SIMPLE
+            assoc = BlendAnimation(4.0f, m_pRwObject, 0, 0x9C);
+            assoc->m_nFlags = (assoc->m_nFlags & ~ASSOC_FADEOUTWHENDONE)
+                | ASSOC_DELETEFADEDOUT;
+            FUN_0018ecd0(assoc, reinterpret_cast<AnimCallback>(FUN_002106e0), this);
+            m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *timePtr;
             break;
         default:
-            FUN_0020eb78(ped);
-            FUN_00210720(ped);
+            ClearWaitState();
+            FUN_00210720(reinterpret_cast<u8*>(this));
             return;
     }
-    *(s32*)(ped + 0x8cc) = waitState;
+    m_nWaitState = waitState;
     if (flag != 0 && assoc != NULL) {
-        *(u32*)(assoc + 8) |= 2U;
+        assoc->m_nFlags |= ASSOC_REPEAT;
     }
 }
 #else
