@@ -47,6 +47,58 @@ struct CStreamingBufferTag {
     /* 0x08 */ void* m_data;
 };
 
+struct CStreamingPointerNode {
+    /* 0x00 */ CStreamingPointerNode* m_pNext;
+    /* 0x04 */ void* m_pPointer; // address of a registered pointer field
+};
+
+struct CStreamingPointerMap {
+    /* 0x00 */ u8 m_unk00;
+    /* 0x01 */ u8 m_unk01;
+    /* 0x02 */ u8 m_unk02;
+    /* 0x03 */ u8 m_pad03;
+    /* 0x04 */ CStreamingPointerNode** m_pBuckets;
+    /* 0x08 */ CStreamingPointerNode** m_pBucketsEnd;
+    /* 0x0C */ CStreamingPointerNode** m_pBucketsCap;
+    /* 0x10 */ u32 m_unk10;
+    /* 0x14 */ u8 m_pad14[0x04];
+    /* 0x18 */ s32 m_nNumEntries;
+};
+
+struct CStreamingPointerMapIterator {
+    /* 0x00 */ CStreamingPointerNode* m_pNode;
+    /* 0x04 */ CStreamingPointerMap* m_pMap;
+};
+
+struct CStreamingPointerMapInsertResult {
+    /* 0x00 */ CStreamingPointerNode* m_pNode;
+    /* 0x04 */ CStreamingPointerMap* m_pMap;
+    /* 0x08 */ u32 m_bInserted;
+};
+
+struct CStreamingPointerSubObject {
+    /* 0x00 */ u8 m_pad00[0x04];
+    /* 0x04 */ void* m_pPointer;
+};
+
+struct CStreamingPointerListItem {
+    /* 0x00 */ void* m_pPointer;
+    /* 0x04 */ u8 m_pad04[0x08];
+    /* 0x0C */ CStreamingPointerSubObject* m_pSubObject;
+};
+
+struct CStreamingPointerList {
+    /* 0x00 */ u8 m_pad00[0x0C];
+    /* 0x0C */ CStreamingPointerListItem** m_pItems;
+    /* 0x10 */ s32 m_nCount;
+};
+
+struct CStreamingPointerListOwner {
+    /* 0x00 */ u8 m_pad00[0x14];
+    /* 0x14 */ CStreamingPointerList* m_pList;
+};
+
+
 class CStreaming {
 public:
     /* 0x00 */ s32 m_disableStreaming;
@@ -84,6 +136,13 @@ public:
     /* 0xF4 */ s32 m_bLoadingRequestedModels;
     /* 0xF8 */ u8 m_padF8[0x04];
     /* 0xFC */
+
+    static void RegisterPointer(void* ptr, s32 category, bool flag) __asm__("FUN_002e5e88");
+    static void UnregisterPointer(void* ptr, s32 category) __asm__("FUN_002e5f50");
+    static void RelocatePointers(void) __asm__("FUN_002e5900");
+    static u8* RegisterAtomicPointers(u8* self) __asm__("FUN_002e6050");
+    static u8* UnregisterAtomicPointers(u8* self) __asm__("FUN_002e6110");
+    static void InitPointerMap(s64 init, s64 magic) __asm__("FUN_002e6220");
 };
 
 #endif /* CSTREAMING_H */

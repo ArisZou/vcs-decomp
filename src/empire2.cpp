@@ -15,6 +15,7 @@
 #include "CSimpleAllocator.h"
 #include "RwTexture.h"
 #include "CStats.h"
+#include "CStreaming.h"
 
 extern "C" {
     extern u8 D_004B45A8[];
@@ -83,9 +84,6 @@ extern "C" {
     void FUN_002f38d0(void* obj);
     void FUN_002f73d8(void);
     void FUN_002f5560(void* a);
-    void FUN_002e5e88(int* a, s32 b, s64 c);
-    void FUN_002e5f50(int a, s32 b);
-    void FUN_002e5900(void);
     void RemoveAllEmpireSiteObjects(CEmpireMgr* mgr) __asm__("FUN_002e43c8");
     void FUN_002e4bd0(u8* self, s32 flags);
     s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
@@ -111,7 +109,6 @@ extern "C" {
     void FUN_001337f0(void* self, s32 modelIndex, u8 createdBy, s32 unk);
     f32 FUN_004080b8(void);
     void FUN_00410448(void* self, s32 flags);
-    void FUN_002e6220(s64 a, s64 b);
     void FUN_002eba08(s64 a, s64 b);
     u8* FUN_002ef430(u8* self);
     void FUN_003e6910(void* ptr);
@@ -193,8 +190,6 @@ extern "C" {
 
     u8* FUN_002e56d8(u8* self);
     u8* FUN_002e5710(u8* self);
-    u8* FUN_002e6050(u8* self);
-    u8* FUN_002e6110(u8* self);
 
     extern u8 D_004CD128;
     extern s32 D_004CD104;
@@ -217,7 +212,7 @@ extern "C" {
     extern u8 D_004881D8[];
     extern u8* D_0048F050;
     extern u8 D_0051F420[];
-    extern u8 D_0051F558[];
+    extern CStreamingPointerMap D_0051F558;
     extern u8 D_004881C0[];
     extern s32 D_00488178[];
     extern s32 D_00488190;
@@ -906,12 +901,12 @@ extern "C" void FUN_002e5688(u8* self) {
 }
 
 extern "C" u8* FUN_002e56d8(u8* self) {
-    FUN_002e5e88((int*)(self + 0x14), 2, 1);
+    CStreaming::RegisterPointer(self + 0x14, 2, true);
     return self;
 }
 
 extern "C" u8* FUN_002e5710(u8* self) {
-    FUN_002e5f50((int)(self + 0x14), 2);
+    CStreaming::UnregisterPointer(self + 0x14, 2);
     return self;
 }
 
@@ -959,7 +954,7 @@ void EnsureStreamingMemory(u32 target, s64 force) {
             }
         }
     }
-    FUN_002e5900();
+    CStreaming::RelocatePointers();
     FUN_00221548(0, 0);
 }
 #else
@@ -978,17 +973,18 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e5900(void) {
-    u8* map = D_0051F558;
+void CStreaming::RelocatePointers(void) {
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    CStreamingPointerMap* map = &D_0051F558;
     u32* movedKeysBegin = NULL;
     u32* movedKeysEnd = NULL;
     u32* movedKeysCap = NULL;
 
     // Find the first live node in the hash table.
-    u8* firstNode = NULL;
-    u32 bucketCount = (*(u32*)(map + 8) - *(u32*)(map + 4)) >> 2;
-    for (u32 i = 0; i < bucketCount; i++) {
-        u8* node = *(u8**)(*(u32*)(map + 4) + i * 4);
+    CStreamingPointerNode* firstNode = NULL;
+    s32 bucketCount = map->m_pBucketsEnd - map->m_pBuckets;
+    for (s32 i = 0; i < bucketCount; i++) {
+        CStreamingPointerNode* node = map->m_pBuckets[i];
         if (node != NULL) {
             firstNode = node;
             break;
@@ -996,22 +992,26 @@ extern "C" void FUN_002e5900(void) {
     }
 
     // Walk the hash table and relocate the keys that moved with the allocator.
-    u8* itNode = firstNode;
+    CStreamingPointerNode* itNode = firstNode;
     while (itNode != NULL) {
-        u8* curNode = itNode;
-        u32 oldKey = *(u32*)(curNode + 4);
+        CStreamingPointerNode* curNode = itNode;
+        u32 oldKey = reinterpret_cast<u32>(curNode->m_pPointer);
 
-        u8* nextNode = *(u8**)curNode;
+        CStreamingPointerNode* nextNode = curNode->m_pNext;
         if (nextNode == NULL) {
-            u32 iterator[2] = { (u32)curNode, (u32)map };
-            nextNode = (u8*)FUN_00479e60(iterator);
+            CStreamingPointerMapIterator iterator;
+            iterator.m_pNode = curNode;
+            iterator.m_pMap = map;
+            nextNode = reinterpret_cast<CStreamingPointerNode*>(FUN_00479e60(&iterator));
         }
 
         u32 newKey = oldKey;
-        FUN_002bd038(D_0051F420, &newKey);
+        FUN_002bd038(heap, &newKey);
         if (newKey != oldKey) {
-            u32 eraseIterator[2] = { (u32)curNode, (u32)map };
-            FUN_00479ec8(D_0051F558, eraseIterator);
+            CStreamingPointerMapIterator eraseIterator;
+            eraseIterator.m_pNode = curNode;
+            eraseIterator.m_pMap = map;
+            FUN_00479ec8(map, &eraseIterator);
 
             if (movedKeysEnd == movedKeysCap) {
                 u32 oldSize = (u32)(movedKeysEnd - movedKeysBegin);
@@ -1019,23 +1019,24 @@ extern "C" void FUN_002e5900(void) {
                 u32 newCap = oldSize + grow;
                 u32* newBuf = NULL;
                 if (newCap != 0) {
-                    u32 bytes = newCap * 4;
+                    u32 bytes = newCap * sizeof(u32);
                     if (bytes < 0x101) {
-                        newBuf = (u32*)FUN_0046fc98(bytes);
+                        newBuf = static_cast<u32*>(FUN_0046fc98(bytes));
                     } else {
-                        newBuf = (u32*)FUN_002bd148((s32)bytes);
+                        newBuf = static_cast<u32*>(FUN_002bd148((s32)bytes));
                     }
                 }
 
                 u32* newEnd = newBuf;
                 if (movedKeysEnd != movedKeysBegin) {
-                    u32 oldBytes = oldSize * 4;
-                    newEnd = (u32*)((u8*)FUN_0045cebc(newBuf, movedKeysBegin, oldBytes) + oldBytes);
+                    u32 oldBytes = oldSize * sizeof(u32);
+                    newEnd = reinterpret_cast<u32*>(
+                        static_cast<u8*>(FUN_0045cebc(newBuf, movedKeysBegin, oldBytes)) + oldBytes);
                 }
                 *newEnd++ = newKey;
 
                 if (movedKeysBegin != NULL) {
-                    u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * 4;
+                    u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * sizeof(u32);
                     if (capacityBytes < 0x101) {
                         FUN_0046fcf0(movedKeysBegin, capacityBytes);
                     } else {
@@ -1053,33 +1054,35 @@ extern "C" void FUN_002e5900(void) {
             }
         }
 
-        FUN_002bd038(D_0051F420, (u32*)newKey);
+        FUN_002bd038(heap, reinterpret_cast<u32*>(newKey));
         itNode = nextNode;
     }
 
     // Re-insert the relocated keys into the hash table.
     s32 movedCount = (s32)(movedKeysEnd - movedKeysBegin);
-    FUN_0047a038(map, *(s32*)(map + 0x18) + movedCount);
+    FUN_0047a038(map, map->m_nNumEntries + movedCount);
     for (u32* p = movedKeysBegin; p != movedKeysEnd; p++) {
-        u32 result[3];
+        CStreamingPointerMapInsertResult result;
         u32 key = *p;
-        FUN_0047a268(result, map, &key);
+        FUN_0047a268(&result, map, &key);
     }
 
     // Fix up pointers inside every recognized allocator block.
     s32 recordCount = D_004CD554;
     for (s32 i = 0; i < recordCount; i++) {
         MoveRecord* rec = &D_00741EA0[i];
-        u8* newAddr = (u8*)rec->m_newAddr;
+        u8* newAddr = reinterpret_cast<u8*>(rec->m_newAddr);
         u32 oldAddr = rec->m_oldAddr;
-        u32 tag = *(u32*)newAddr;
+        CStreamingBufferHeader* header = reinterpret_cast<CStreamingBufferHeader*>(newAddr);
+        u32 tag = header->m_magic;
         s32 txdSlotIndex = -1;
         bool recognized = true;
 
         if (tag == 0x00746578) {
             for (s32 slotIdx = 0; slotIdx < 2000; slotIdx++) {
                 TxdDef* def = D_00489ECC->GetSlot<TxdDef>(slotIdx);
-                if (def != NULL && (u8*)def->texDict == newAddr + 0x20) {
+                if (def != NULL &&
+                    reinterpret_cast<u8*>(def->texDict) == newAddr + sizeof(CStreamingBufferHeader)) {
                     txdSlotIndex = slotIdx;
                     break;
                 }
@@ -1096,13 +1099,13 @@ extern "C" void FUN_002e5900(void) {
             continue;
         }
 
-        u32* pointerOffsets = (u32*)(newAddr + *(u32*)(newAddr + 0x10));
-        u32 count = *(u32*)(newAddr + 0x14);
+        u32* pointerOffsets = reinterpret_cast<u32*>(newAddr + header->m_pointerOffset);
+        u32 count = header->m_pointerCount;
         for (u32 j = 0; j < count; j++) {
             u32 offset = pointerOffsets[j];
             if (offset != 0) {
-                u32* target = (u32*)(newAddr + offset);
-                *target = (u32)newAddr + (*target - oldAddr);
+                u32* target = reinterpret_cast<u32*>(newAddr + offset);
+                *target = reinterpret_cast<u32>(newAddr) + (*target - oldAddr);
             }
         }
 
@@ -1113,7 +1116,7 @@ extern "C" void FUN_002e5900(void) {
     }
 
     if (movedKeysBegin != NULL) {
-        u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * 4;
+        u32 capacityBytes = (u32)(movedKeysCap - movedKeysBegin) * sizeof(u32);
         if (capacityBytes < 0x101) {
             FUN_0046fcf0(movedKeysBegin, capacityBytes);
         } else {
@@ -1127,13 +1130,15 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5900);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002e5e88(int* key, s32 category, s64 flag) {
-    if (flag == 0 ||
-        ((u32)*key - *(u32*)(D_0051F420 + 0x0C)) < *(u32*)(D_0051F420 + 0x00)) {
-        u32 result[3];
-        FUN_0047a038(D_0051F558, *(s32*)(D_0051F558 + 0x18) + 1);
-        FUN_0047a268(result, D_0051F558, &key);
-        if (result[2] != 0) {
+void CStreaming::RegisterPointer(void* ptr, s32 category, bool flag) {
+    CSimpleAllocator* heap = reinterpret_cast<CSimpleAllocator*>(D_0051F420);
+    if (flag ||
+        (*reinterpret_cast<u32*>(ptr) - reinterpret_cast<u32>(heap->m_heapStart)) < heap->m_totalSize) {
+        CStreamingPointerMap* map = &D_0051F558;
+        CStreamingPointerMapInsertResult result;
+        FUN_0047a038(map, map->m_nNumEntries + 1);
+        FUN_0047a268(&result, map, &ptr);
+        if (result.m_bInserted != 0) {
             D_00488178[category] += 1;
         }
     }
@@ -1144,18 +1149,19 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5e88);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002e5f50(int key, s32 category) {
-    s32 bucketCount = (*(s32*)(D_0051F558 + 0x08) - *(s32*)(D_0051F558 + 0x04)) >> 2;
-    u32 bucket = (u32)key % (u32)bucketCount;
-    u8* node = *(u8**)(*(u32*)(D_0051F558 + 0x04) + bucket * 4);
-    while (node != NULL && *(s32*)(node + 0x04) != key) {
-        node = *(u8**)node;
+void CStreaming::UnregisterPointer(void* ptr, s32 category) {
+    CStreamingPointerMap* map = &D_0051F558;
+    s32 bucketCount = map->m_pBucketsEnd - map->m_pBuckets;
+    u32 bucket = reinterpret_cast<u32>(ptr) % static_cast<u32>(bucketCount);
+    CStreamingPointerNode* node = map->m_pBuckets[bucket];
+    while (node != NULL && node->m_pPointer != ptr) {
+        node = node->m_pNext;
     }
     if (node != NULL) {
-        u32 iterator[2];
-        iterator[0] = (u32)node;
-        iterator[1] = (u32)D_0051F558;
-        FUN_00479ec8(D_0051F558, iterator);
+        CStreamingPointerMapIterator iterator;
+        iterator.m_pNode = node;
+        iterator.m_pMap = map;
+        FUN_00479ec8(map, &iterator);
         D_00488178[category] -= 1;
     }
 }
@@ -1165,18 +1171,17 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e5f50);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" u8* FUN_002e6050(u8* self) {
-    u8* container = *(u8**)(self + 0x14);
-    u8** items = *(u8***)(container + 0x0C);
-    s32 count = *(s32*)(container + 0x10);
-    for (s32 i = 0; i < count; i++) {
-        u8* item = items[i];
-        if (*(u32*)item != 0) {
-            FUN_002e5e88((int*)item, 2, 1);
+u8* CStreaming::RegisterAtomicPointers(u8* self) {
+    CStreamingPointerListOwner* owner = reinterpret_cast<CStreamingPointerListOwner*>(self);
+    CStreamingPointerList* list = owner->m_pList;
+    for (s32 i = 0; i < list->m_nCount; i++) {
+        CStreamingPointerListItem* item = list->m_pItems[i];
+        if (item->m_pPointer != NULL) {
+            RegisterPointer(&item->m_pPointer, 2, true);
         }
-        u8* sub = *(u8**)(item + 0x0C);
-        if (sub != NULL && *(u32*)(sub + 4) != 0) {
-            FUN_002e5e88((int*)(sub + 4), 2, 1);
+        CStreamingPointerSubObject* sub = item->m_pSubObject;
+        if (sub != NULL && sub->m_pPointer != NULL) {
+            RegisterPointer(&sub->m_pPointer, 2, true);
         }
     }
     return self;
@@ -1187,18 +1192,17 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6050);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" u8* FUN_002e6110(u8* self) {
-    u8* container = *(u8**)(self + 0x14);
-    u8** items = *(u8***)(container + 0x0C);
-    s32 count = *(s32*)(container + 0x10);
-    for (s32 i = 0; i < count; i++) {
-        u8* item = items[i];
-        if (*(u32*)item != 0) {
-            FUN_002e5f50((int)item, 2);
+u8* CStreaming::UnregisterAtomicPointers(u8* self) {
+    CStreamingPointerListOwner* owner = reinterpret_cast<CStreamingPointerListOwner*>(self);
+    CStreamingPointerList* list = owner->m_pList;
+    for (s32 i = 0; i < list->m_nCount; i++) {
+        CStreamingPointerListItem* item = list->m_pItems[i];
+        if (item->m_pPointer != NULL) {
+            UnregisterPointer(&item->m_pPointer, 2);
         }
-        u8* sub = *(u8**)(item + 0x0C);
-        if (sub != NULL && *(u32*)(sub + 4) != 0) {
-            FUN_002e5f50((int)(sub + 4), 2);
+        CStreamingPointerSubObject* sub = item->m_pSubObject;
+        if (sub != NULL && sub->m_pPointer != NULL) {
+            UnregisterPointer(&sub->m_pPointer, 2);
         }
     }
     return self;
@@ -1208,11 +1212,11 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6110);
 #endif
 
 extern "C" void FUN_002e61c8(u8* self) {
-    FUN_002c01f8(self, (void*)FUN_002e6050, NULL);
+    FUN_002c01f8(self, (void*)CStreaming::RegisterAtomicPointers, NULL);
 }
 
 extern "C" void FUN_002e61f0(u8* self) {
-    FUN_002c01f8(self, (void*)FUN_002e6110, NULL);
+    FUN_002c01f8(self, (void*)CStreaming::UnregisterAtomicPointers, NULL);
 }
 
 extern "C" void FUN_002e6218(void) {
@@ -1220,20 +1224,21 @@ extern "C" void FUN_002e6218(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_002e6220(s64 a, s64 b) {
-    if (b == 0xFFFF && a != 0) {
+void CStreaming::InitPointerMap(s64 init, s64 magic) {
+    if (magic == 0xFFFF && init != 0) {
         FUN_002e5658(D_0051F420);
-        *(u8*)(D_0051F558 + 1) = 0;
-        *(u8*)(D_0051F558 + 2) = 0;
-        *(u32*)(D_0051F558 + 4) = 0;
-        *(u32*)(D_0051F558 + 8) = 0;
-        *(u32*)(D_0051F558 + 0x10) = 0;
-        *(u32*)(D_0051F558 + 0x18) = 0;
-        void* value = FUN_00479fd8(D_0051F558, 100);
-        FUN_0047a388(D_0051F558 + 4, value);
+        CStreamingPointerMap* map = &D_0051F558;
+        map->m_unk01 = 0;
+        map->m_unk02 = 0;
+        map->m_pBuckets = NULL;
+        map->m_pBucketsEnd = NULL;
+        map->m_unk10 = 0;
+        map->m_nNumEntries = 0;
+        void* value = FUN_00479fd8(map, 100);
+        FUN_0047a388(&map->m_pBuckets, value);
         s32 zero = 0;
-        FUN_0047a4f0(D_0051F558 + 4, *(void**)(D_0051F558 + 8), value, &zero);
-        *(u32*)(D_0051F558 + 0x18) = 0;
+        FUN_0047a4f0(&map->m_pBuckets, map->m_pBucketsEnd, value, &zero);
+        map->m_nNumEntries = 0;
     }
 }
 #else
@@ -1241,7 +1246,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e6220);
 #endif
 
 extern "C" void FUN_002e62c8(void) {
-    FUN_002e6220(1, 0xFFFF);
+    CStreaming::InitPointerMap(1, 0xFFFF);
 }
 
 #ifdef NON_MATCHING
