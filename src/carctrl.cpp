@@ -1,6 +1,10 @@
 #include "common.h"
 #include "CPool.h"
 #include "CVector.h"
+#include "CAutomobile.h"
+#include "CCutsceneMgr.h"
+#include "CPlayerInfo.h"
+#include "CPed.h"
 
 static inline f32 sqrtf(f32 x) {
     f32 res;
@@ -15,7 +19,7 @@ static inline f32 fabsf_c(f32 x) {
 extern "C" {
 extern u8 D_004CD128;
 extern u8 D_004E4910[];
-extern u8* D_0048F820;
+extern CCutsceneMgr* D_0048F820;
 extern s32 D_00489F7C;
 extern u8 D_0048A994;
 extern s32 D_0048A96C;
@@ -123,7 +127,7 @@ void FUN_00434178(u8* veh);
 void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
 void FUN_00437b98(u8* veh, CVectorPad* pos);
 void FUN_001943b8(void);
-u8* FUN_00472698(s32 x, s32 y);
+CSector* FUN_00472698(s32 x, s32 y);
 void FUN_004342d8(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
 void FUN_00434948(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
 s32 FUN_00288270(u8* veh);
@@ -252,34 +256,34 @@ s32 FUN_00432788(u16* zoneFreqs);
 s32 FUN_00432be8(void);
 s32 FUN_00432e20(s32 gang);
 
+bool CCarCtrl_ShouldIgnoreDisabledPathNodes(CVehicle* veh) __asm__("FUN_004300e0");
+void CCarCtrl_GenerateRandomCars(void) __asm__("FUN_00430148");
+
 #ifdef NON_MATCHING
-bool FUN_004300e0(u8* veh) {
-    bool res = false;
-    s32 createdBy = *(s32*)(veh + 0x354);
-    if ((createdBy == 13 || createdBy == 24) &&
-        *(s32*)(*(u8**)(D_004E4910 + D_004CD128 * 0x190) + 0x920) > 0) {
-        res = true;
-    } else if ((*(u64*)(veh + 0x268) & 0x10000000ULL) != 0) {
-        res = true;
+bool CCarCtrl_ShouldIgnoreDisabledPathNodes(CVehicle* veh) {
+    CPlayerInfo* player = reinterpret_cast<CPlayerInfo*>(D_004E4910) + D_004CD128;
+    if ((veh->m_vehType == 13 || veh->m_vehType == 24) &&
+        player->m_pPed->m_nWantedLevel > 0) {
+        return true;
     }
-    return res;
+    return (veh->m_nFlags268 & 0x10000000ULL) != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004300e0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00430148(void) {
+void CCarCtrl_GenerateRandomCars(void) {
     if (D_0048F820 == NULL) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x1C) != 0 || D_00489F7C == 4) {
+    if (D_0048F820->m_bRunning != 0 || D_00489F7C == 4) {
         D_0048A994 = 2;
         return;
     }
     if (D_0048A96C < 30) {
         if (D_0048A994 == 0) {
-            for (s32 i = 5; i >= 0; i--) {
+            for (s32 i = 0; i < 6; i++) {
                 FUN_00430290();
             }
         } else {
@@ -1371,7 +1375,7 @@ f32 FUN_00433ae8(u8* veh) {
         speed = (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C);
         for (s32 y = yStart; y <= yEnd; y++) {
             for (s32 x = xStart; x <= xEnd; x++) {
-                u8* sector = FUN_00472698(x, y);
+                u8* sector = (u8*)FUN_00472698(x, y);
                 f32 curSpeed = (f32)*(s8*)(veh + 0x217) * *(f32*)(veh + 0x20C);
                 FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, sector + 0x1C, veh, &speed);
                 FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, sector + 0x20, veh, &speed);
@@ -1419,7 +1423,7 @@ void FUN_00433eb0(u8* veh) {
     f32 speed = (f32)*(s8*)(veh + 0x217);
     for (s32 y = yStart; y <= yEnd; y++) {
         for (s32 x = xStart; x <= xEnd; x++) {
-            u8* sector = FUN_00472698(x, y);
+            u8* sector = (u8*)FUN_00472698(x, y);
             FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x24, veh, &speed);
             FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x28, veh, &speed);
         }
@@ -1828,7 +1832,7 @@ f32 FUN_00435348(f32 angleToTarget, f32 angleForward, u8* veh, u8* target) {
             prevRight = angleRight;
             for (s32 y = yStart; y <= yEnd; y++) {
                 for (s32 x = xStart; x <= xEnd; x++) {
-                    u8* sector = FUN_00472698(x, y);
+                    u8* sector = (u8*)FUN_00472698(x, y);
                     FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x1C, veh, target, &angleLeft, &angleRight);
                     FUN_004357d0(xMin, yMin, xMax, yMax, sector + 0x20, veh, target, &angleLeft, &angleRight);
                     FUN_00435cc0(xMin, yMin, xMax, yMax, sector + 0x24, veh, target, &angleLeft, &angleRight);
@@ -2227,7 +2231,7 @@ void FUN_00436b88(f32 tx, f32 ty, u8* veh, s32 slot, u16* outNode) {
     targetPos.x = tx;
     targetPos.y = ty;
     targetPos.z = 0.0f;
-    FUN_004300e0(veh);
+    CCarCtrl_ShouldIgnoreDisabledPathNodes(reinterpret_cast<CVehicle*>(veh));
 
     s32 foundNodes[2];
     u16 numFound[8];
@@ -2386,7 +2390,7 @@ s32 FUN_00437408(u8* veh, s32 slot, s16* outNode) {
         CVectorPad curPos = *(CVectorPad*)(veh + 0x30);
         s16 numFound[8];
         numFound[0] = 0;
-        FUN_004300e0(veh);
+        CCarCtrl_ShouldIgnoreDisabledPathNodes(reinterpret_cast<CVehicle*>(veh));
         FUN_00266e80(100.0f, D_00487490, 0, (CVector*)&curPos, curNode, (CVector*)&targetPos, (s32*)ap, (u16*)numFound, 8);
         if (numFound[0] >= 0 && ((*(u8**)ap - nodes) / 10) == *prevSlot) {
             numFound[0] = 0;
@@ -3753,7 +3757,7 @@ s32 FUN_0043b858(u8* veh, CVectorPad* targetPos, s32 unused) {
             CVectorPad dst = *targetPos;
             s16 numFound[8];
             numFound[0] = *(s16*)(veh + 0x1BC);
-            FUN_004300e0(veh);
+            CCarCtrl_ShouldIgnoreDisabledPathNodes(reinterpret_cast<CVehicle*>(veh));
             FUN_00266e80(100.0f, D_00487490, 0, (CVector*)&curPos, -1, (CVector*)&dst, (s32*)ap, (u16*)numFound, 8);
             curPos = *(CVectorPad*)(veh + 0x30);
             FUN_00267208(D_00487490, &curPos, ap, numFound);
