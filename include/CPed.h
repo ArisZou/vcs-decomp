@@ -469,7 +469,10 @@ public:
             u8 m_pad2D8[0x2C];  // 0x2D8..0x303
         };
     };
-    u32 m_nField304;            // 0x304..0x307
+    union {
+        u32 m_nField304;        // 0x304..0x307 (legacy alias)
+        void* m_pWeaponModel;   // 0x304..0x307 (RpAtomic*)
+    };
     s32 m_animGroup;            // 0x308..0x30B
     CAnimBlendAssociation* m_pVehicleAnim; // 0x30C..0x30F
     u8 m_pad310[0x08];          // 0x310..0x317
@@ -803,7 +806,10 @@ public:
     f32 m_fStaminaProgress;     // 0xCD4..0xCD7
     u32 m_nSpeedTimer;          // 0xCD8..0xCDB
     u8 m_padCDC[4];             // 0xCDC..0xCDF
-    s32 m_nFieldCE0;            // 0xCE0..0xCE3
+    union {
+        s32 m_nFieldCE0;            // 0xCE0..0xCE3
+        s32 m_nLastBusFareCollected; // 0xCE0..0xCE3
+    };
     u8 m_padCE4[8];             // 0xCE4..0xCEB
     union {
         s32 m_nUnkCEC;          // 0xCEC..0xCEF
@@ -914,6 +920,11 @@ public:
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");
     static void PedSetDraggedOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fea30");
+    static void PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fedc8");
+    CAnimBlendAssociation* GetVehicleAnim() __asm__("FUN_00219438");
+    bool CanBeDeleted(void) __asm__("FUN_001ffa80");
+    bool CanBeDeletedEvenInVehicle(void) __asm__("FUN_001ffad8");
+    void AddWeaponModel(s32 modelId) __asm__("FUN_001ffb20");
     void DeadPedMakesTyresBloody(void);
     void MakeTyresMuddySectorList(CPtrListDoubleLink& list) __asm__("FUN_0014f610");
     void UpdateStamina() __asm__("FUN_001f3060");

@@ -23,7 +23,10 @@ enum ModelInfoType {
 struct CBaseModelInfo {
     u8 pad00[0x08];
     u32 m_hashKey;   // 0x08
-    u8 pad0C[0x04];
+    union {
+        u8 pad0C[0x04];
+        void* m_pName; // 0x0C (model name/chunk pointer)
+    };
     u8 m_type;       // 0x10
     u8 m_num2dEffects; // 0x11
     u8 m_bOwnsColModel; // 0x12
@@ -53,10 +56,15 @@ struct CBaseModelInfo {
         typedef s32 (*GetAnimFileIndexFn)(CBaseModelInfo*);
         return ((GetAnimFileIndexFn)vtable[0x28 / 4])(this);
     }
+    inline void* CreateInstance() {
+        typedef void* (*CreateInstanceFn)(CBaseModelInfo*);
+        return ((CreateInstanceFn)vtable[0x14 / 4])(this);
+    }
     inline void LoadModel(void* model, const void* chunk) {
         typedef void (*LoadModelFn)(CBaseModelInfo*, void*, const void*);
         ((LoadModelFn)vtable[0x2C / 4])(this, model, chunk);
     }
+    void AddRef() __asm__("FUN_001ceb00");
     void RemoveRef() __asm__("FUN_001ceb28");
 };
 

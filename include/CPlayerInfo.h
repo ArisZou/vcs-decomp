@@ -37,13 +37,16 @@ public:
     s32 m_nTotalPackages;                       // 0xC8
     u8 m_bUnusedTaxiThing;                      // 0xCC
     u8 m_padCD[3];                              // 0xCD..0xCF
-    u32 m_nFieldD0;                             // 0xD0
-    u32 m_nUnusedTaxiTimer;                     // 0xD4
-    u32 m_nNextSexFrequencyUpdateTime;          // 0xD8
     union {
-        CPed* m_pHooker;                        // 0xDC
-        u32 m_nNextSexMoneyUpdateTime;          // legacy alias
+        u32 m_nFieldD0;                         // 0xD0 (legacy alias)
+        u32 m_nNextSexFrequencyUpdateTime;      // 0xD0
     };
+    union {
+        u32 m_nUnusedTaxiTimer;                 // 0xD4 (legacy alias)
+        u32 m_nNextSexMoneyUpdateTime;          // 0xD4
+    };
+    u32 m_nSexFrequency;                        // 0xD8
+    CPed* m_pHooker;                            // 0xDC
     s8 m_WBState;                               // 0xE0
     u8 m_padE1[3];                              // 0xE1..0xE3
     u32 m_nWBTime;                              // 0xE4

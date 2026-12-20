@@ -3414,192 +3414,233 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_001FEDC0);
 
 // 0x001fedc8
 #ifdef NON_MATCHING
-void FUN_001fedc8(u8* assoc, u8* ped) {
-    u8* veh = *(u8**)(ped + 0x480);
+} // extern "C"
+void CPed::PedSetInCarCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    CVehicle* veh = ped->m_pMyVehicle;
     if (veh == NULL) {
-        FUN_00219cb8(ped, 0);
+        ped->SetInVehicle(0);
         return;
     }
     FUN_00215150(ped);
-    *(u64*)(ped + 0x1D8) &= ~7ULL;
-    u8* drv = *(u8**)(veh + 0x384);
-    if (drv != NULL && *(s32*)(drv + 0x8C4) == 0x37 && *(s32*)(drv + 0x8A4) != 0x10 &&
-        (*(s32*)(ped + 0x8A4) == 0x12 || *(s32*)(ped + 0x8C4) == 0x3B)) {
-        if (FUN_0020c310(ped) == 0 && (*(s32*)(ped + 0x8F4) != 2 || FUN_0020c310(drv) != 0)) {
-            FUN_003021c0(ped);
-            FUN_00219cb8(ped, 0);
-            FUN_002195d8(ped, 0);
+    ped->m_nPedFlags2 &= ~7ULL;
+    CPed* drv = veh->m_pDriver;
+    if (drv != NULL && drv->m_nPedState == PED_DRIVING && drv->m_objective != 0x10 &&
+        (ped->m_objective == 0x12 || ped->m_nPedState == 0x3B)) {
+        if (ped->IsPlayer() == 0 && (ped->CharCreatedBy != MISSION_CHAR || drv->IsPlayer() != 0)) {
+            ped->QuitEnteringCar();
+            ped->SetInVehicle(0);
+            ped->SetMyVehicle(NULL);
             return;
         }
-        if (*(s32*)(drv + 0x8F4) == 2) {
-            CPed::PedSetOutCarCB(NULL, reinterpret_cast<CPed*>(drv));
-            if (*(s32*)(drv + 0x480) == 0) {
-                FUN_002195d8(drv, (s32)veh);
+        if (drv->CharCreatedBy == MISSION_CHAR) {
+            CPed::PedSetOutCarCB(NULL, drv);
+            if (drv->m_pMyVehicle == NULL) {
+                drv->SetMyVehicle(veh);
                 FUN_0027a2a8(drv);
-                FUN_002195d8(drv, 0);
+                drv->SetMyVehicle(NULL);
             } else {
                 FUN_0027a2a8(drv);
             }
-            FUN_003e8c40(veh, NULL);
+            veh->SetDriverWithFreebies(NULL);
         } else {
             FUN_0020a818(drv);
-            (*(void (**)(u8*))(*(s32*)(drv + 0x5C) + 0x54))(drv);
-            FUN_003f3918(veh, NULL);
+            drv->FlagToDestroyWhenNextProcessed();
+            veh->SetDriver(NULL);
         }
     }
-    if ((*(u64*)(ped + 0x1D0) & 0x4000000000ULL) != 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x4000000000ULL;
-        *(u64*)(ped + 0x48) |= 0x100000000ULL;
+    if ((ped->m_nPedFlags & 0x4000000000ULL) != 0) {
+        ped->m_nPedFlags &= ~0x4000000000ULL;
+        ped->m_nFlags |= 0x100000000ULL;
     }
-    if ((*(u64*)(ped + 0x1D0) & 0x100000000000ULL) != 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x100000000000ULL;
-        u8* p = (u8*)FUN_0024a430();
-        if (p != NULL) *(s32*)(p + 0xCE0) += 5;
+    if ((ped->m_nPedFlags & 0x100000000000ULL) != 0) {
+        ped->m_nPedFlags &= ~0x100000000000ULL;
+        CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+        if (playerPed != NULL) {
+            playerPed->m_nLastBusFareCollected += 5;
+        }
     }
     if (veh == NULL) return;
-    if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 5) return;
-    if (*(s32*)(ped + 0x8C4) == 0x39 || *(s32*)(ped + 0x8C4) == 0x3A) return;
-    if (*(s32*)(ped + 0x550) == 0x14 && *(s32*)(veh + 0x384) != 0 && FUN_0020c310(ped) != 0 && *(s32*)(ped + 0x8F4) == 1) {
-        u32 idx = D_004CD128;
-        *(u32*)(D_004E49E8 + idx * 400) = 1000;
-        *(u32*)(D_004E49E4 + idx * 400) = D_004CD104 + 1000;
-        *(u32*)(D_004E49E0 + idx * 400) = D_004CD104 + 3000;
-        *(u8**)(D_004E49EC + idx * 400) = ped;
+    if (veh->m_nEntityStatus == STATUS_WRECKED) return;
+    if (ped->DyingOrDead()) return;
+    if (ped->m_nPedType == PEDTYPE_PROSTITUTE && veh->m_pDriver != NULL &&
+        ped->IsPlayer() != 0 && ped->CharCreatedBy == RANDOM_CHAR) {
+        CPlayerInfo& playerInfo = D_004E4910[D_004CD128];
+        playerInfo.m_nNextSexFrequencyUpdateTime = D_004CD104 + 3000;
+        playerInfo.m_nNextSexMoneyUpdateTime = D_004CD104 + 1000;
+        playerInfo.m_nSexFrequency = 1000;
+        playerInfo.m_pHooker = ped;
     }
-    if (*(s32*)(ped + 0x8A4) == 0x12 || *(s32*)(ped + 0x8C4) == 0x3B) {
-        *(u64*)(veh + 0x260) &= ~0x1000000000000000ULL;
+    if (ped->m_objective == 0x12 || ped->m_nPedState == 0x3B) {
+        veh->m_bIsBeingCarJacked = false;
     }
-    if (*(u8*)(veh + 0x232) != 0) (*(u8*)(veh + 0x232))--;
-    if (FUN_0020c310(ped) != 0 && (*(u64*)(ped + 0xCC8) & 0x80000000000ULL) != 0) {
+    if (veh->m_nNumGettingIn != 0) {
+        --veh->m_nNumGettingIn;
+    }
+    if (ped->IsPlayer() != 0 && ped->m_bAdrenalineActive) {
         FUN_00238038(ped);
     }
-    if (*(s32*)(veh + 0x354) == 2) FUN_003e8c40(veh, ped);
-    if (*(s32*)(veh + 0x354) == 1) {
-        if (FUN_0020c310(ped) != 0) {
-            if (((*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) FUN_002fa458(0.0f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0x18);
-            FUN_0043b370(veh);
-            if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 2) {
-                FUN_00356288(0.0f, 0.0f, -0.00001f, veh);
-                *(u32*)(veh + 0x70) = 0; *(u32*)(veh + 0x74) = 0; *(u32*)(veh + 0x78) = 0;
+    if (veh->m_vehType == 2) veh->SetDriverWithFreebies(ped);
+    if (veh->m_vehType == 1) {
+        if (ped->IsPlayer() != 0) {
+            if (ped->m_bIsInWater) {
+                FUN_002fa458(0.0f, 1.0f, &D_00520D60, ped->m_audioEntityId, 0x18);
             }
-            *(u64*)(veh + 0x48) &= ~0x1F0ULL;
+            FUN_0043b370(veh);
+            if (veh->m_nEntityStatus == STATUS_SIMPLE) {
+                veh->SetFrictionMoveSpeed(0.0f, 0.0f, -0.00001f);
+                veh->m_vecMoveSpeed.x = 0.0f;
+                veh->m_vecMoveSpeed.y = 0.0f;
+                veh->m_vecMoveSpeed.z = 0.0f;
+            }
+            veh->m_nEntityStatus = STATUS_PLAYER;
             FUN_001b9400(&D_00514A90);
         }
-        FUN_003e8c40(veh, ped);
-        *(u64*)(veh + 0x260) |= 0x100000000000ULL;
-        FUN_00219340(ped, 0x37);
-        FUN_00219cb8(ped, 1);
+        veh->SetDriverWithFreebies(ped);
+        veh->m_bEngineOn = true;
+        ped->SetPedState(PED_DRIVING);
+        ped->SetInVehicle(1);
         FUN_001eff08(ped);
-        FUN_002004b8(ped);
+        FUN_002004b8(reinterpret_cast<u8*>(ped));
         return;
     }
-    u8* seatAssoc = (u8*)FUN_00219438(ped);
-    if (seatAssoc != NULL) *(f32*)(seatAssoc + 0x24) = -1000.0f;
-    *(u64*)(ped + 0x1D8) &= ~0x3000ULL;
-    if (*(s16*)(veh + 0x22E) == -1) *(s16*)(veh + 0x22E) = 15000;
-    bool isPlayer = (FUN_0020c310(ped) != 0);
+    if (ped->GetVehicleAnim() != NULL) {
+        ped->GetVehicleAnim()->m_fBlendDelta = -1000.0f;
+    }
+    ped->m_nPedFlags2 &= ~0x3000ULL;
+    if (veh->m_nAlarmState == 0xFFFF) veh->m_nAlarmState = 15000;
+    bool isPlayer = (ped->IsPlayer() != 0);
     if (!isPlayer) {
-        if (*(s32*)(ped + 0x8A4) == 0x12) {
-            if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 2) {
-                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
-                *(u32*)(veh + 0x70) = 0; *(u32*)(veh + 0x74) = 0; *(u32*)(veh + 0x78) = 0;
+        if (ped->m_objective == 0x12) {
+            if (veh->m_nEntityStatus == STATUS_SIMPLE) {
+                veh->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+                veh->m_vecMoveSpeed.x = 0.0f;
+                veh->m_vecMoveSpeed.y = 0.0f;
+                veh->m_vecMoveSpeed.z = 0.0f;
             }
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
+            veh->m_nEntityStatus = STATUS_PHYSICS;
         }
     } else {
-        if (*(s32*)(ped + 0x8A4) == 0x12 || *(s32*)(veh + 0x354) == 6 || *(s32*)(veh + 0x354) == 2) {
-            if ((((*(s64*)(veh + 0x48) << 0x1C) >> 0x20) & 0x1F) == 2) {
-                FUN_00356288(0.0f, 0.0f, 0.0f, veh);
-                *(u32*)(veh + 0x70) = 0; *(u32*)(veh + 0x74) = 0; *(u32*)(veh + 0x78) = 0;
+        if (ped->m_objective == 0x12 || veh->m_vehType == 6 || veh->m_vehType == 2) {
+            if (veh->m_nEntityStatus == STATUS_SIMPLE) {
+                veh->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
+                veh->m_vecMoveSpeed.x = 0.0f;
+                veh->m_vecMoveSpeed.y = 0.0f;
+                veh->m_vecMoveSpeed.z = 0.0f;
             }
-            *(u64*)(veh + 0x48) &= ~0x1F0ULL;
+            veh->m_nEntityStatus = STATUS_PLAYER;
         }
         FUN_001b9400(&D_00514A90);
-        if (*(s32*)(ped + 0x8A4) == 0x12) {
-            for (s32 i = 0; i < (s32)*(u8*)(veh + 0x235); i++) {
-                u8* pass = (u8*)FUN_003f3968(veh, i);
-                if (pass != NULL && (*(u64*)(pass + 0x1D0) & 0x80000000ULL) == 0 &&
-                    (*(u64*)(pass + 0x1D0) & 0x4000000ULL) == 0 &&
-                    (*(u8**)(pass + 0x2A4) != ped || (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0)) {
-                    FUN_003bb670(pass, 0x10, veh);
-                    *(u32*)(pass + 0x6C0) = D_004CD104;
-                }
+    }
+    if (ped->m_objective == 0x12) {
+        for (s32 i = 0; i < (s32)veh->m_nMaxPassengers; i++) {
+            if (veh->GetPassenger(i) != NULL &&
+                (veh->GetPassenger(i)->m_nPedFlags & 0x80000000ULL) == 0 &&
+                (veh->GetPassenger(i)->m_nPedFlags & 0x4000000ULL) == 0 &&
+                (veh->GetPassenger(i)->m_leader != ped ||
+                 (ped->m_nPedFlags0 & 0x2000000000000ULL) == 0)) {
+                FUN_003bb670(veh->GetPassenger(i), 0x10, veh);
+                veh->GetPassenger(i)->m_leaveCarTimer = D_004CD104;
             }
         }
     }
-    if (*(s32*)(ped + 0x8A4) == 0x12 || *(s32*)(ped + 0x8C4) == 0x3B) {
-        if (isPlayer) {
-            FUN_003e8c40(veh, ped);
-            if (*(u8*)(veh + 0x264) == 3) {
-                *(u8*)(veh + 0x264) = 1;
-                D_0048A96C++;
-                D_0048A978--;
+    if (ped->m_objective == 0x12 || ped->m_nPedState == 0x3B) {
+        veh->SetDriverWithFreebies(ped);
+        if (veh->m_nVehicleCreatedBy == PARKED_VEHICLE) {
+            veh->m_nVehicleCreatedBy = RANDOM_VEHICLE;
+            D_0048A96C++;
+            D_0048A978--;
+        }
+        if (veh->m_bIsAmbulanceOnDuty) {
+            veh->m_bIsAmbulanceOnDuty = false;
+            D_0048A980--;
+        }
+        if (veh->m_bIsFireTruckOnDuty) {
+            veh->m_bIsFireTruckOnDuty = false;
+            D_0048A984--;
+        }
+        if (ped->m_nPedType == PEDTYPE_COP && FUN_003ea160(veh) != 0) {
+            FUN_003ea0e0(veh, 1);
+        }
+        if (!veh->m_bEngineOn) {
+            veh->m_bEngineOn = true;
+            FUN_002fa458(1.0f, 1.0f, &D_00520D60, veh->m_audioEntityId, 0x12);
+        }
+        if (ped->m_objective == 0x12 && ped->CharCreatedBy == RANDOM_CHAR &&
+            ped != FUN_0024a430() && ped->m_nPedType != PEDTYPE_EMERGENCY) {
+            FUN_0043b580(veh);
+            veh->AutoPilot.m_nCarMission = 1;
+            veh->AutoPilot.m_nCruiseSpeed = 0x19;
+            veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+            veh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+        }
+        ped->SetPedState(PED_DRIVING);
+        ped->SetInVehicle(1);
+        if (ped->m_objective == 0x12) {
+            s32 prev = ped->m_prevObjective;
+            if (prev == 0x19 || prev == 0x31 || prev == 0xC || prev == 8) {
+                ped->m_prevObjective = 0;
             }
-            if ((*(u64*)(veh + 0x260) & 0x20000000000ULL) != 0) {
-                *(u64*)(veh + 0x260) &= ~0x20000000000ULL;
-                D_0048A980--;
-            }
-            if ((*(u64*)(veh + 0x260) & 0x40000000000ULL) != 0) {
-                *(u64*)(veh + 0x260) &= ~0x40000000000ULL;
-                D_0048A984--;
-            }
-            if (*(s32*)(ped + 0x550) == 6 && FUN_003ea160(veh) != 0) FUN_003ea0e0(veh, 1);
-            if ((*(u64*)(veh + 0x260) & 0x100000000000ULL) == 0) {
-                *(u64*)(veh + 0x260) |= 0x100000000000ULL;
-                FUN_002fa458(1.0f, 1.0f, &D_00520D60, *(s32*)(veh + 0x60), 0x12);
-            }
-            if (*(s32*)(ped + 0x8A4) == 0x12 && *(s32*)(ped + 0x8F4) == 1 && ped != FUN_0024a430(ped) && *(s32*)(ped + 0x550) != 0x10) {
-                FUN_0043b580(veh);
-                *(u8*)(veh + 0x215) = 1; *(u8*)(veh + 0x217) = 0x19;
-                *(u8*)(veh + 0x214) = 2; *(u8*)(veh + 0x216) = 0;
-            }
-            FUN_00219340(ped, 0x37);
-            FUN_00219cb8(ped, 1);
-            if (*(s32*)(ped + 0x8A4) == 0x12) {
-                s32 g = *(s32*)(ped + 0x280);
-                if (g == 0x19 || g == 0x31 || g == 0xC || g == 8) *(s32*)(ped + 0x280) = 0;
-                FUN_003bc8f8(ped);
-            }
-        } else {
-            if (FUN_003f3968(veh, 0) == NULL) FUN_003e8930(veh, ped, 0);
-            else FUN_003e87c0(veh, ped);
-            FUN_00219340(ped, 0x37);
-            FUN_00219cb8(ped, 1);
-            s32 g = *(s32*)(ped + 0x280);
-            if (g == 0x19 || g == 0x31 || g == 0xC || g == 8) *(s32*)(ped + 0x280) = 0;
-            FUN_003bc8f8(ped);
-            FUN_003bb670(ped, 0x10, veh);
+            ped->RestorePreviousObjective();
         }
     } else {
-        bool bVar4 = (*(s32*)(ped + 0x8A4) == 0x11 && *(s32*)(veh + 0x384) != 0 && *(s32*)(ped + 0x8F4) == 1);
-        s32 vt = *(s32*)(veh + 0x354);
-        if (vt == 6 || vt == 9) {
-            FUN_003e8930(veh, ped, 0);
-        } else if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) == 0) {
-            u16 door = *(u16*)(ped + 0x8F2);
-            if (door == 9) FUN_003e8930(veh, ped, 2);
-            else if (door == 8) FUN_003e8930(veh, ped, 0);
-            else if (door == 0xB) FUN_003e8930(veh, ped, 1);
-            else FUN_003e87c0(veh, ped);
-        } else {
-            FUN_003e87c0(veh, ped);
+        bool bVar4 = (ped->m_objective == 0x11 && veh->m_pDriver != NULL &&
+                      ped->CharCreatedBy == RANDOM_CHAR);
+        bool bVar19 = false;
+        if (ped->m_nPedState == 0x3B && ped->m_objective == 0x11) {
+            if (veh->GetPassenger(0) == NULL) {
+                veh->AddPassenger(ped, 0);
+            } else {
+                veh->AddPassenger(ped);
+            }
+            bVar19 = true;
+            bVar4 = false;
         }
-        FUN_00219340(ped, 0x37);
-        FUN_00219cb8(ped, 1);
-        if (FUN_0020c310(ped) != 0 && *(s32*)(ped + 0x8A4) == 0x11) FUN_00219340(ped, 0x33);
-        s32 g = *(s32*)(ped + 0x280);
-        if (g == 0x19 || g == 0x31 || g == 0xC || g == 8) *(s32*)(ped + 0x280) = 0;
-        FUN_003bc8f8(ped);
-        if (bVar4) *(u8*)(veh + 0x217) = 0x11;
+        s32 vt = veh->m_vehType;
+        if (vt == 6 || vt == 9) {
+            veh->AddPassenger(ped, 0);
+        } else if (veh->m_bIsBus) {
+            veh->AddPassenger(ped);
+        } else {
+            switch (ped->m_vehDoor) {
+            case 9:
+                veh->AddPassenger(ped, 2);
+                break;
+            case 8:
+                veh->AddPassenger(ped, 0);
+                break;
+            case 0xB:
+                veh->AddPassenger(ped, 1);
+                break;
+            default:
+                veh->AddPassenger(ped);
+                break;
+            }
+        }
+        ped->SetPedState(PED_DRIVING);
+        ped->SetInVehicle(1);
+        if (ped->IsPlayer() != 0 && ped->m_objective == 0x11) {
+            ped->SetPedState(0x33);
+        }
+        s32 prev = ped->m_prevObjective;
+        if (prev == 0x19 || prev == 0x31 || prev == 0xC || prev == 8) {
+            ped->m_prevObjective = 0;
+        }
+        ped->RestorePreviousObjective();
+        if (bVar19) {
+            FUN_003bb670(ped, 0x10, veh);
+        }
+        if (bVar4) {
+            veh->AutoPilot.m_nCruiseSpeed = 0x11;
+        }
     }
     u8 doorInfo[16];
-    FUN_002fcc80(doorInfo, veh, *(s16*)(ped + 0x8F2));
-    u8 bVar12 = *(u8*)(veh + 0x233) & ~doorInfo[8];
-    *(u8*)(veh + 0x233) = bVar12;
-    if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) != 0 && bVar12 == 0) {
+    FUN_002fcc80(doorInfo, veh, ped->m_vehDoor);
+    u8 gettingInFlags = veh->m_nGettingInDoorFlags & ~doorInfo[8];
+    veh->m_nGettingInDoorFlags = gettingInFlags;
+    if (veh->m_bIsBus && gettingInFlags == 0) {
         FUN_0014fda8(veh, 1000, 1);
     }
-    switch (*(s32*)(ped + 0x8A4)) {
+    switch (ped->m_objective) {
     case 8: case 9: case 0x10: case 0x13: case 0x17: case 0x18: case 0x19:
     case 0x27: case 0x28: case 0x2B: case 0x2C: case 0x2D: case 0x31: case 0x35:
         break;
@@ -3607,78 +3648,82 @@ void FUN_001fedc8(u8* assoc, u8* ped) {
         FUN_003bb4e0(ped, 0);
         break;
     }
-    FUN_0030aac8(ped, veh, *(u8**)(veh + 0x384) == ped);
-    if (FUN_0020c310(ped) != 0 && *(s32*)(veh + 0x354) == 2) FUN_002004b8(ped);
-    if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) != 0) *(u64*)(ped + 0x1C8) &= ~0x80000ULL;
-    if (FUN_0020c310(ped) != 0 && FUN_0043b4a0(veh) == 0 && *(u8*)(veh + 0x264) != 2) {
+    FUN_0030aac8(ped, veh, veh->m_pDriver == ped);
+    if (ped->IsPlayer() != 0 && veh->m_vehType == 2) {
+        FUN_002004b8(reinterpret_cast<u8*>(ped));
+    }
+    if (veh->m_bIsBus) {
+        ped->bRenderPedInCar = false;
+    }
+    if (ped->IsPlayer() != 0 && FUN_0043b4a0(veh) == 0 &&
+        veh->m_nVehicleCreatedBy != MISSION_VEHICLE) {
         FUN_0043b370(veh);
-        if ((*(u64*)(veh + 0x260) & 0x400000000000000ULL) == 0 && *(u8*)(veh + 0x264) != 2) {
+        if ((veh->m_nFlags260 & 0x400000000000000ULL) == 0 &&
+            veh->m_nVehicleCreatedBy != MISSION_VEHICLE) {
             FUN_002792c0(8, 2, veh, ped, 0x5DC);
         }
-        *(u64*)(veh + 0x260) |= 0x400000000000000ULL;
+        veh->m_nFlags260 |= 0x400000000000000ULL;
     }
-    *(u64*)(ped + 0x1C8) |= 0x100000ULL;
+    ped->m_nPedFlags0 |= 0x100000ULL;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fedc8);
 #endif
 
 // 0x001ffa80
 #ifdef NON_MATCHING
-s32 FUN_001ffa80(u8* ped) {
-    if (FUN_00219d50(ped) == 0) {
-        s32 moveState = *(s32*)(ped + 0x8F4);
-        if (moveState == 1 || moveState != 2) {
-            return 1;
-        }
+} // extern "C"
+bool CPed::CanBeDeleted(void) {
+    if (IsInVehicle() == 0) {
+        return CharCreatedBy != MISSION_CHAR;
     }
-    return 0;
+    return false;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffa80);
 #endif
 
 // 0x001ffad8
 #ifdef NON_MATCHING
-s32 FUN_001ffad8(u8* ped) {
-    s32 moveState = *(s32*)(ped + 0x8F4);
-    if (moveState == 1 || moveState != 2) {
-        return 1;
-    }
-    return 0;
+} // extern "C"
+bool CPed::CanBeDeletedEvenInVehicle(void) {
+    return CharCreatedBy != MISSION_CHAR;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffad8);
 #endif
 
 // 0x001ffb20
 #ifdef NON_MATCHING
-void FUN_001ffb20(u8* ped, s32 modelIdx) {
-    if (modelIdx == -1) {
+} // extern "C"
+void CPed::AddWeaponModel(s32 modelId) {
+    if (modelId == -1) {
         return;
     }
-    u8* mi = (modelIdx < D_004CD10C) ? D_00486518[modelIdx] : NULL;
-    if (*(void**)(ped + 0x304) != NULL) {
-        FUN_001ffc90(ped, -1);
+    CBaseModelInfo* mi = CModelInfo::GetModelInfo(modelId);
+    if (m_pWeaponModel != NULL) {
+        FUN_001ffc90(reinterpret_cast<u8*>(this), -1);
     }
-    if (FUN_003cba78(modelIdx) == 0) {
-        FUN_003cb900(modelIdx, 4, &D_004ABBD8);
+    if (FUN_003cba78(modelId) == 0) {
+        FUN_003cb900(modelId, 4, &D_004ABBD8);
         FUN_003cba50(0);
     }
-    if (*(s32*)(mi + 0xC) == 0) {
+    if (mi->m_pName == NULL) {
         for (s32 i = 99; i >= 0; i--) {
-            FUN_00476968(D_004ABBE0, modelIdx);
+            FUN_00476968(D_004ABBE0, modelId);
         }
     }
-    void* (*createInst)(u8*) = *(void* (**)(u8*))(*(u8**)(mi + 0x24) + 0x14);
-    *(void**)(ped + 0x304) = createInst(mi);
-    FUN_001ceb00(mi);
-    if (FUN_0020c310(ped) != 0 && modelIdx == 0x16A) {
-        u8* mi2 = (D_004CD10C < 0x16F) ? NULL : D_00486518[0x16E];
-        void* (*createInst2)(u8*) = *(void* (**)(u8*))(*(u8**)(mi2 + 0x24) + 0x14);
-        *(void**)(ped + 0xCB8) = createInst2(mi2);
+    m_pWeaponModel = mi->CreateInstance();
+    mi->AddRef();
+    if (IsPlayer() != 0 && modelId == 0x16A) {
+        CBaseModelInfo* mi2 = CModelInfo::GetModelInfo(0x16E);
+        m_pMinigunTopAtomic = mi2->CreateInstance();
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffb20);
 #endif
