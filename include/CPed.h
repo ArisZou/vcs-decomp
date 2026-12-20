@@ -540,8 +540,14 @@ public:
     CPedStats* m_pedStats;      // 0x554..0x557
     u32 m_fleeTimer;            // 0x558..0x55B
     CEntity* m_pThreatEx;       // 0x55C..0x55F
-    CEntity* m_pLookEntity;     // 0x560..0x563
-    u32 m_nLookTimer;           // 0x564..0x567
+    union {
+        CEntity* m_pLookEntity; // 0x560..0x563
+        CEntity* m_collidingEntityWhileFleeing;
+    };
+    union {
+        u32 m_nLookTimer;       // 0x564..0x567
+        u32 m_collidingThingTimer;
+    };
     s32 m_nField568;            // 0x568..0x56B
     u32 m_nField56C;            // 0x56C..0x56F
     u32 m_nField570;            // 0x570..0x573
@@ -637,8 +643,16 @@ public:
     u8 m_nWidgetAnimIndex;      // 0x80C (FrontendWidgetAnimState::m_nAnimIndex)
     u8 m_pad80D[0x03];          // 0x80D..0x80F
     f32 m_distanceToCountSeekDone; // 0x810..0x813
-    f32 m_fField814;            // 0x814..0x817
-    f32 m_fField818;            // 0x818..0x81B
+    union {
+        struct {
+            f32 m_actionX;      // 0x814..0x817
+            f32 m_actionY;      // 0x818..0x81B
+        };
+        struct {
+            f32 m_fField814;
+            f32 m_fField818;
+        };
+    };
     u32 m_nPedStateTimer;       // 0x81C..0x81F
     CEntity* m_pPointGunAt;     // 0x820..0x823
     CEntity* m_pAttackEntity;   // 0x824..0x827
@@ -837,6 +851,8 @@ public:
     inline void SetMoveAnim(s32 arg = 0) {
         ((void (*)(CPed*, s32))((void**)m_vtable)[32])(this, arg);
     }
+
+    void SetDirectionToWalkAroundObject(CEntity* obj) __asm__("FUN_001fbcb0");
 
     void Construct(s32 pedType) __asm__("FUN_001ed840");
     void RemoveFromVehicle() __asm__("FUN_001ee730");

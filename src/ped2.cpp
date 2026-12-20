@@ -9,6 +9,9 @@
 #include "CPlayerInfo.h"
 #include "CCamera.h"
 #include "CShadows.h"
+#include "CWorld.h"
+#include "CTimer.h"
+#include "General.h"
 #include <math.h>
 
 extern "C" {
@@ -308,7 +311,6 @@ extern "C" {
     void FUN_00204a10(u8* ped);
     u32 FUN_001fbbf0(u8* ped, f32* dir);
     void FUN_001fbc10(u8* ped, void* ent);
-    void FUN_001fbcb0(u8* ped, u8* ent);
     s32 FUN_001fdae0(u8* ped);
     void FUN_001fde18(u8* assoc, u8* ped);
     void FUN_00203240(u8* ped);
@@ -784,7 +786,7 @@ void CPed::ProcessControl() {
                             m_nPedFlags0 |= 0x8000ULL;
                             goto done_switch;
                         }
-                        FUN_001fbcb0(selfBytes, reinterpret_cast<u8*>(collidingEnt));
+                        SetDirectionToWalkAroundObject(collidingEnt);
                         pedFlags0 = m_nPedFlags0;
                     }
                     break;
@@ -1005,7 +1007,7 @@ void CPed::ProcessControl() {
                                     CharCreatedBy == 2 ||
                                     D_004CD104 >= D_004E4910[D_004CD128].m_nLastBumpPlayerCarTimer) {
                                     if (m_nPedState == 0x18) {
-                                        FUN_001fbcb0(selfBytes, reinterpret_cast<u8*>(collidingVehicle));
+                                        SetDirectionToWalkAroundObject(collidingVehicle);
                                         D_004E4910[D_004CD128].m_nLastBumpPlayerCarTimer = m_nPedStateTimer;
                                     } else {
                                         callWalkAround = true;
@@ -1017,7 +1019,7 @@ void CPed::ProcessControl() {
                                         FUN_001ef918(this, 2);
                                     }
                                 } else if (m_nPedState == 0x18) {
-                                    FUN_001fbcb0(selfBytes, reinterpret_cast<u8*>(collidingVehicle));
+                                    SetDirectionToWalkAroundObject(collidingVehicle);
                                     D_004E4910[D_004CD128].m_nLastBumpPlayerCarTimer = m_nPedStateTimer;
                                 } else {
                                     callWalkAround = true;
@@ -2503,279 +2505,499 @@ void FUN_001fbc10(u8* ped, void* ent) {
         FUN_002071a0(0.0f, ped, pos, *(s32*)(ped + 0x8D4), ent, obj, time);
     }
 }
+
+}
+
 // 0x001fbcb0
 #ifdef NON_MATCHING
-void FUN_001fbcb0(u8* ped, u8* ent) {
-    if (FUN_00204830(ped) != 0 && (*(u64*)(ent + 0x48) & 0xE) != 2 && (*(u64*)(ent + 0x48) & 0xE) != 0xA) {
-        *(u32*)(ped + 0x81C) = FUN_0030c984((f32)D_004CD104 + 200.0f);
+void CPed::SetDirectionToWalkAroundObject(CEntity* obj) {
+    if (FUN_00204830(reinterpret_cast<u8*>(this)) != 0 &&
+        !obj->IsBuilding() && !obj->IsDummy()) {
+        m_nPedStateTimer = FUN_0030c984((f32)CTimer::GetTimeInMilliseconds() + 200.0f);
         return;
     }
-    u8* cm = *(u8**)(*(u32*)(*(s16*)(ent + 0x56) * 4 + (u8*)D_00486518) + 0x14);
-    f32 minX = *(f32*)(cm + 0x10), minY = *(f32*)(cm + 0x14), minZ = *(f32*)(cm + 0x18);
-    f32 maxX = *(f32*)(cm + 0x20), maxY = *(f32*)(cm + 0x24), maxZ = *(f32*)(cm + 0x28);
-    f32 cx = (minX + maxX) * 0.5f, cy = (minY + maxY) * 0.5f, cz = (minZ + maxZ) * 0.5f;
-    f32 maxD = 8.0f;
-    f32 m[12];
-    for (s32 i = 0; i < 3; i++) {
-        m[i*3+0] = *(f32*)(ent + i*0x10 + 0);
-        m[i*3+1] = *(f32*)(ent + i*0x10 + 4);
-        m[i*3+2] = *(f32*)(ent + i*0x10 + 8);
+
+    CColModel* objColModel = CModelInfo::ms_modelInfoPtrs[obj->m_nModelIndex]->GetColModel();
+    CVectorPad objColMin = objColModel->m_boundBox.m_vecMin;
+    CVectorPad objColMax = objColModel->m_boundBox.m_vecMax;
+    CVectorPad objColCenter = (objColMin + objColMax) * 0.5f;
+
+    CObjectPlaceable objMatrix;
+    objMatrix.m_matrix = obj->m_matrix;
+    objMatrix.m_pMatrix = NULL;
+    objMatrix.m_nFlags &= ~1ULL;
+
+    f32 dirToSet = 0.0f;
+    if (-obj->GetMatrix().up.x != 0.0f || obj->GetMatrix().up.y != 0.0f) {
+        dirToSet = CVectorAtan2(-obj->GetMatrix().up.x, obj->GetMatrix().up.y);
     }
-    m[9] = *(f32*)(ent + 0x30); m[10] = *(f32*)(ent + 0x34); m[11] = *(f32*)(ent + 0x38);
-    f32 entAng = 0.0f;
-    if (-*(f32*)(ent + 0x10) != 0.0f || *(f32*)(ent + 0x14) != 0.0f) {
-        entAng = FUN_0044a648(-*(f32*)(ent + 0x10), *(f32*)(ent + 0x14));
-    }
-    s32 ms = *(s32*)(ped + 0x8D4);
-    if (ms == 1 || ms == 0) return;
-    if (*(s32*)(ped + 0x8F4) != 2 && *(s16*)(ent + 0x56) == *(u16*)(D_0048A040 + 0x36)) {
-        bool b = (ms == 4 || ms == 5);
-        FUN_00205c20(ped, ent, 5000);
-        *(u64*)(ped + 0x1C8) |= 0x40000000ULL;
-        FUN_00218750(ped);
-        if (!b) FUN_001ef918(ped, 2);
+
+    if (m_nMoveState == 1 || m_nMoveState == 0) {
         return;
     }
-    minX -= 0.35f; maxX += 0.35f; minY -= 0.35f; maxY += 0.35f;
-    f32 probeR = (maxY - minY) * 0.1f;
-    if (probeR < 0.5f) probeR = 0.5f;
-    if ((maxZ - minZ) * 0.5f < probeR) probeR = (maxZ - minZ) * 0.5f;
-    if ((maxX - minX) * 0.5f < probeR) probeR = (maxX - minX) * 0.5f;
-    bool flipped = (m[8] < 0.0f);
-    u16 mid = *(u16*)(ent + 0x56);
-    f32 tgt[3];
-    if (mid == *(u16*)(D_0048A040 + 2) || mid == *(u16*)(D_0048A040 + 10) || mid == *(u16*)(D_0048A040 + 0xC)) {
-        probeR = 0.4f;
-        if (m[8] > 0.57f) {
-            f32 lx = maxX - 0.25f;
-            maxD = 0.75f;
-            tgt[0] = *(f32*)(ent + 0x00)*lx + *(f32*)(ent + 0x10)*cy + *(f32*)(ent + 0x20)*cz + *(f32*)(ent + 0x30);
-            tgt[1] = *(f32*)(ent + 0x04)*lx + *(f32*)(ent + 0x14)*cy + *(f32*)(ent + 0x24)*cz + *(f32*)(ent + 0x34);
-            tgt[2] = *(f32*)(ent + 0x08)*lx + *(f32*)(ent + 0x18)*cy + *(f32*)(ent + 0x28)*cz + *(f32*)(ent + 0x38);
-        } else {
-            f32 mn = (minY < minX) ? minY : minX;
-            f32 mx = (maxX < maxY) ? maxY : maxX;
-            minX = mn * 1.2f; maxX = mx * 1.2f; minY = minZ * 1.2f; maxY = maxZ * 1.2f;
-            if (-m[6] != 0.0f || m[7] != 0.0f) entAng = FUN_0044a648(-m[6], m[7]);
-            f32 sz = FUN_0044a0e0(entAng), cz2 = FUN_0044a2d0(entAng);
-            m[0] = sz; m[1] = cz2; m[2] = 0.0f;
-            m[3] = -cz2; m[4] = sz; m[5] = 0.0f;
-            m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;
-            m[9] = *(f32*)(ent + 0x30); m[10] = *(f32*)(ent + 0x34); m[11] = *(f32*)(ent + 0x38);
-            tgt[0] = m[9]; tgt[1] = m[10]; tgt[2] = m[11];
+
+    const u16* modelIndices = reinterpret_cast<const u16*>(D_0048A040);
+    const s16 modelIndex = obj->m_nModelIndex;
+    if (CharCreatedBy != MISSION_CHAR && modelIndex == modelIndices[0x36 / 2]) {
+        bool isRunning = (m_nMoveState == 4 || m_nMoveState == 5);
+        FUN_00205c20(this, obj, 5000);
+        m_nPedFlags0 |= 0x40000000ULL;
+        FUN_00218750(this);
+        if (!isRunning) {
+            FUN_001ef918(this, 2);
         }
-        flipped = false;
-    } else {
-        tgt[0] = *(f32*)(ent + 0x00)*cx + *(f32*)(ent + 0x10)*cy + *(f32*)(ent + 0x20)*cz + *(f32*)(ent + 0x30);
-        tgt[1] = *(f32*)(ent + 0x04)*cx + *(f32*)(ent + 0x14)*cy + *(f32*)(ent + 0x24)*cz + *(f32*)(ent + 0x34);
-        tgt[2] = *(f32*)(ent + 0x08)*cx + *(f32*)(ent + 0x18)*cy + *(f32*)(ent + 0x28)*cz + *(f32*)(ent + 0x38);
+        return;
     }
-    f32 dx = tgt[0] - *(f32*)(ped + 0x30), dy = tgt[1] - *(f32*)(ped + 0x34);
-    f32 prevDest = *(f32*)(ped + 0x8E4);
-    f32 angToTgt = (-dx != 0.0f || dy != 0.0f) ? FUN_0044a648(-dx, dy) : 0.0f;
-    f32 dAng = FUN_00369178(entAng - angToTgt);
-    f32 boxAng = ((maxX - minX) != 0.0f || (maxY - minY) != 0.0f) ? FUN_0044a648(maxX - minX, maxY - minY) : 0.0f;
-    f32 speedMul = 0.0f;
-    if (FUN_0020c310(ped) == 0) {
-        if (ms == 4 || ms == 5) speedMul = 0.5f;
-        else if (ms == 2 || ms == 6) speedMul = 2.0f;
-    } else {
-        u8* p = (u8*)FUN_0024a430();
-        if (*(f32*)(p + 0xC64) > 0.0f) speedMul = 2.0f / *(f32*)(p + 0xC64);
+
+    CVectorPad adjustedColMin(objColMin.x - 0.35f, objColMin.y - 0.35f, 0.0f);
+    CVectorPad adjustedColMax(objColMax.x + 0.35f, objColMax.y + 0.35f, 0.0f);
+
+    f32 checkIntervalInDist = (objColMax.y - objColMin.y) * 0.1f;
+    if (checkIntervalInDist < 0.5f) {
+        checkIntervalInDist = 0.5f;
     }
-    bool bVar5 = false, bVar2 = false;
-    if (FUN_00218990(ped) == ent && (*(u64*)(ent + 0x48) & 0xE) == 4 &&
-        (*(s32*)(ped + 0x8A4) == 0x12 || *(s32*)(ped + 0x8A4) == 0x11 || *(s32*)(ped + 0x8A4) == 0x1F)) {
-        bVar5 = true;
-        if (FUN_0020c310(ped) != 0) speedMul = 0.0f;
-        bVar2 = (*(u64*)(ent + 0x260) & 0x1000000000000ULL) != 0;
+    f32 intervalZ = (objColMax.z - objColMin.z) * 0.5f;
+    if (intervalZ < checkIntervalInDist) {
+        checkIntervalInDist = intervalZ;
     }
-    u8 corners[4] = {0, 0, 0, 0};
-    if (*(u32*)(ped + 0x564) < D_004CD104 || *(u8**)(ped + 0x560) != ent) {
-        bool bVar4 = ((*(u64*)(ent + 0x48) & 0xE) == 4 && !flipped);
-        if (bVar4) {
-            f32 lx[4] = {minX + probeR*0.7f, maxX - probeR*0.7f, maxX - probeR*0.7f, minX + probeR*0.7f};
-            f32 ly[4] = {maxY - probeR*0.7f, maxY - probeR*0.7f, minY + probeR*0.7f, minY + probeR*0.7f};
-            f32 cpos[4][3];
-            for (s32 i = 0; i < 4; i++) {
-                cpos[i][0] = m[0]*lx[i] + m[3]*ly[i] + m[9];
-                cpos[i][1] = m[1]*lx[i] + m[4]*ly[i] + m[10];
-                cpos[i][2] = m[2]*lx[i] + m[5]*ly[i] + m[11] + 0.6f;
-                void* hit = (void*)FUN_00197908(probeR, cpos[i], ent, 1, 1, 0, 1, 0, 0);
-                if (hit != NULL) {
-                    u64 t = *(u64*)((u8*)hit + 0x48) & 0xE;
-                    corners[i] = (t == 2) ? 1 : ((t == 4) ? 2 : 3);
-                }
+    f32 intervalX = (adjustedColMax.x - adjustedColMin.x) * 0.5f;
+    if (intervalX < checkIntervalInDist) {
+        checkIntervalInDist = intervalX;
+    }
+
+    bool objUpsideDown = (objMatrix.m_matrix.at.z < 0.0f);
+    f32 distLimitForTimer = 8.0f;
+    bool isTrafficLight =
+        modelIndex == modelIndices[2 / 2] ||
+        modelIndex == modelIndices[10 / 2] ||
+        modelIndex == modelIndices[0xC / 2];
+    if (isTrafficLight) {
+        checkIntervalInDist = 0.4f;
+        if (objMatrix.m_matrix.at.z > 0.57f) {
+            objColCenter.x = adjustedColMax.x - 0.25f;
+            objColCenter = objMatrix.m_matrix * objColCenter;
+            distLimitForTimer = 0.75f;
+        } else {
+            f32 minXY = (adjustedColMin.y < adjustedColMin.x) ? adjustedColMin.y : adjustedColMin.x;
+            f32 maxXY = (adjustedColMax.x < adjustedColMax.y) ? adjustedColMax.y : adjustedColMax.x;
+            adjustedColMin.x = minXY * 1.2f;
+            adjustedColMax.x = maxXY * 1.2f;
+            adjustedColMin.y = objColMin.z * 1.2f;
+            adjustedColMax.y = objColMax.z * 1.2f;
+            dirToSet = 0.0f;
+            if (-objMatrix.m_matrix.at.x != 0.0f || objMatrix.m_matrix.at.y != 0.0f) {
+                dirToSet = CVectorAtan2(-objMatrix.m_matrix.at.x, objMatrix.m_matrix.at.y);
             }
-            u8 colPt[64];
-            void* hitEnt = NULL;
+            objMatrix.m_matrix.SetRotateZOnly(dirToSet);
+            objMatrix.m_matrix.pos = obj->m_matrix.pos;
+            objColCenter = obj->GetPosition();
+        }
+        objUpsideDown = false;
+    } else {
+        objColCenter = objMatrix.m_matrix * objColCenter;
+    }
+
+    const f32 oldRotDest = m_fRotationDest;
+    f32 centerDx = objColCenter.x - m_matrix.pos.x;
+    f32 centerDy = objColCenter.y - m_matrix.pos.y;
+    f32 angleToFaceObjCenter = 0.0f;
+    if (-centerDx != 0.0f || centerDy != 0.0f) {
+        angleToFaceObjCenter = CVectorAtan2(-centerDx, centerDy);
+    }
+    f32 angleDiff = CGeneral::LimitRadianAngle(dirToSet - angleToFaceObjCenter);
+    f32 objTopRightHeading = 0.0f;
+    if ((adjustedColMax.x - adjustedColMin.x) != 0.0f ||
+        (adjustedColMax.y - adjustedColMin.y) != 0.0f) {
+        objTopRightHeading =
+            CVectorAtan2(adjustedColMax.x - adjustedColMin.x,
+                         adjustedColMax.y - adjustedColMin.y);
+    }
+
+    f32 checkIntervalInTime = 0.0f;
+    if (IsPlayer() != 0) {
+        if (reinterpret_cast<CPed*>(FUN_0024a430())->m_fMoveSpeed > 0.0f) {
+            checkIntervalInTime = 2.0f / reinterpret_cast<CPed*>(FUN_0024a430())->m_fMoveSpeed;
+        }
+    } else {
+        if (m_nMoveState == 4 || m_nMoveState == 5) {
+            checkIntervalInTime = 0.5f;
+        } else if (m_nMoveState == 2 || m_nMoveState == 6) {
+            checkIntervalInTime = 2.0f;
+        }
+    }
+
+    bool goingToEnterCar = false;
+    bool goingToEnterCarAndItsVan = false;
+    if (FUN_00218990(this) == obj && obj->IsVehicle() &&
+        (m_objective == 0x12 || m_objective == 0x11 || m_objective == 0x1F)) {
+        goingToEnterCar = true;
+        if (IsPlayer() != 0) {
+            checkIntervalInTime = 0.0f;
+        }
+        goingToEnterCarAndItsVan = static_cast<CVehicle*>(obj)->m_bIsVan != 0;
+    }
+
+    u8 corners[4];
+    corners[0] = 0;
+    corners[1] = 0;
+    corners[2] = 0;
+    corners[3] = 0;
+
+    if (m_collidingThingTimer < CTimer::GetTimeInMilliseconds() ||
+        m_collidingEntityWhileFleeing != obj) {
+        bool collidingThingChanged = obj->IsVehicle() && !objUpsideDown;
+
+        if (collidingThingChanged) {
+            CEntity* obstacle;
+            CVectorPad probePos;
+
+            probePos = objMatrix.m_matrix *
+                       CVectorPad(adjustedColMin.x + checkIntervalInDist * 0.7f,
+                                  adjustedColMax.y - checkIntervalInDist * 0.7f, 0.0f);
+            probePos.z += 0.6f;
+            obstacle = CWorld::TestSphereAgainstWorld(checkIntervalInDist, &probePos, obj,
+                                                      1, 1, 0, 1, 0, 0, 0, 0);
+            if (obstacle != NULL) {
+                s32 mask = obstacle->GetEntityTypeMask();
+                if (mask == 2) corners[0] = 1;
+                else if (mask == 4) corners[0] = 2;
+                else corners[0] = 3;
+            }
+
+            probePos = objMatrix.m_matrix *
+                       CVectorPad(adjustedColMax.x - checkIntervalInDist * 0.7f,
+                                  adjustedColMax.y - checkIntervalInDist * 0.7f, 0.0f);
+            probePos.z += 0.6f;
+            obstacle = CWorld::TestSphereAgainstWorld(checkIntervalInDist, &probePos, obj,
+                                                      1, 1, 0, 1, 0, 0, 0, 0);
+            if (obstacle != NULL) {
+                s32 mask = obstacle->GetEntityTypeMask();
+                if (mask == 2) corners[1] = 1;
+                else if (mask == 4) corners[1] = 2;
+                else corners[1] = 3;
+            }
+
+            probePos = objMatrix.m_matrix *
+                       CVectorPad(adjustedColMax.x - checkIntervalInDist * 0.7f,
+                                  adjustedColMin.y + checkIntervalInDist * 0.7f, 0.0f);
+            probePos.z += 0.6f;
+            obstacle = CWorld::TestSphereAgainstWorld(checkIntervalInDist, &probePos, obj,
+                                                      1, 1, 0, 1, 0, 0, 0, 0);
+            if (obstacle != NULL) {
+                s32 mask = obstacle->GetEntityTypeMask();
+                if (mask == 2) corners[2] = 1;
+                else if (mask == 4) corners[2] = 2;
+                else corners[2] = 3;
+            }
+
+            probePos = objMatrix.m_matrix *
+                       CVectorPad(adjustedColMin.x + checkIntervalInDist * 0.7f,
+                                  adjustedColMin.y + checkIntervalInDist * 0.7f, 0.0f);
+            probePos.z += 0.6f;
+            obstacle = CWorld::TestSphereAgainstWorld(checkIntervalInDist, &probePos, obj,
+                                                      1, 1, 0, 1, 0, 0, 0, 0);
+            if (obstacle != NULL) {
+                s32 mask = obstacle->GetEntityTypeMask();
+                if (mask == 2) corners[3] = 1;
+                else if (mask == 4) corners[3] = 2;
+                else corners[3] = 3;
+            }
+
             if (corners[0] == 0 && corners[1] == 0) {
-                f32 p1[3] = {m[0]*(minX-0.3f) + m[3]*(maxY+0.3f) + m[9], m[1]*(minX-0.3f) + m[4]*(maxY+0.3f) + m[10], m[2]*(minX-0.3f) + m[5]*(maxY+0.3f) + m[11]};
-                f32 p2[3] = {m[0]*(maxX+0.3f) + m[3]*(maxY+0.3f) + m[9], m[1]*(maxX+0.3f) + m[4]*(maxY+0.3f) + m[10], m[2]*(maxX+0.3f) + m[5]*(maxY+0.3f) + m[11]};
-                if (FUN_001908c0(p1, p2, colPt, &hitEnt, 1, 1, 0, 1) != 0) {
-                    u64 t = *(u64*)((u8*)hitEnt + 0x48) & 0xE;
-                    u8 v = (t == 4) ? 2 : ((t == 2) ? 1 : 3);
-                    corners[0] = v; corners[1] = v;
+                CVectorPad p1 = objMatrix.m_matrix *
+                                CVectorPad(adjustedColMin.x - 0.3f, adjustedColMax.y + 0.3f, 0.0f);
+                CVectorPad p2 = objMatrix.m_matrix *
+                                CVectorPad(adjustedColMax.x + 0.3f, adjustedColMax.y + 0.3f, 0.0f);
+                CColPoint colPoint;
+                CEntity* hitEnt = NULL;
+                if (CWorld::ProcessLineOfSight(&p1, &p2, &colPoint, &hitEnt,
+                                               1, 1, 0, 1, 0, 0, 0, 0, 0)) {
+                    s32 mask = hitEnt->GetEntityTypeMask();
+                    if (mask == 2) {
+                        corners[0] = 1;
+                        corners[1] = 1;
+                    } else if (mask == 4) {
+                        corners[0] = 2;
+                        corners[1] = 2;
+                    } else if (mask == 8) {
+                        corners[0] = 3;
+                        corners[1] = 3;
+                    }
                 }
             }
             if (corners[2] == 0 && corners[3] == 0) {
-                f32 p1[3] = {m[0]*(maxX+0.3f) + m[3]*(minY-0.3f) + m[9], m[1]*(maxX+0.3f) + m[4]*(minY-0.3f) + m[10], m[2]*(maxX+0.3f) + m[5]*(minY-0.3f) + m[11]};
-                f32 p2[3] = {m[0]*(minX-0.3f) + m[3]*(minY-0.3f) + m[9], m[1]*(minX-0.3f) + m[4]*(minY-0.3f) + m[10], m[2]*(minX-0.3f) + m[5]*(minY-0.3f) + m[11]};
-                if (FUN_001908c0(p1, p2, colPt, &hitEnt, 1, 1, 0, 1) != 0) {
-                    u64 t = *(u64*)((u8*)hitEnt + 0x48) & 0xE;
-                    u8 v = (t == 4) ? 2 : ((t == 2) ? 1 : 3);
-                    corners[2] = v; corners[3] = v;
+                CVectorPad p1 = objMatrix.m_matrix *
+                                CVectorPad(adjustedColMax.x + 0.3f, adjustedColMin.y - 0.3f, 0.0f);
+                CVectorPad p2 = objMatrix.m_matrix *
+                                CVectorPad(adjustedColMin.x - 0.3f, adjustedColMin.y - 0.3f, 0.0f);
+                CColPoint colPoint;
+                CEntity* hitEnt = NULL;
+                if (CWorld::ProcessLineOfSight(&p1, &p2, &colPoint, &hitEnt,
+                                               1, 1, 0, 1, 0, 0, 0, 0, 0)) {
+                    s32 mask = hitEnt->GetEntityTypeMask();
+                    if (mask == 2) {
+                        corners[2] = 1;
+                        corners[3] = 1;
+                    } else if (mask == 4) {
+                        corners[2] = 2;
+                        corners[3] = 2;
+                    } else if (mask == 8) {
+                        corners[2] = 3;
+                        corners[3] = 3;
+                    }
                 }
             }
         }
-        if (corners[0] && corners[1] && corners[2] && corners[3]) bVar4 = false;
-        if (!bVar4) {
-            *(u16*)(ped + 0x47E) = 0;
+
+        if (corners[0] != 0 && corners[1] != 0 && corners[2] != 0 && corners[3] != 0) {
+            corners[0] = 0;
+            corners[1] = 0;
+            corners[2] = 0;
+            corners[3] = 0;
+            collidingThingChanged = false;
+        }
+
+        if (!collidingThingChanged) {
+            m_walkAroundType = 0;
         } else {
-            f32 diff = FUN_00369178(*(f32*)(ped + 0x8E4) - angToTgt);
-            u16 dirChoice = 0;
-            if (fabsf(dAng) < boxAng) {
-                if (!bVar5 && *(s16*)(ped + 0x8F2) != 10 && *(s16*)(ped + 0x8F2) != 0xB && diff <= 0.0f) {
-                    if (corners[2] == 1 || (corners[2] != 0 && corners[0] == 0 && corners[3] == 0)) dirChoice = 1;
+            s16 walkAroundType = 0;
+            if (fabsf(angleDiff) < objTopRightHeading) {
+                if (!(goingToEnterCar &&
+                      (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR)) &&
+                    CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f) {
+                    if (corners[2] == 1 ||
+                        (corners[2] != 0 && corners[0] == 0 && corners[3] == 0)) {
+                        walkAroundType = 1;
+                    }
                 } else {
-                    if (corners[3] == 1 || (corners[3] != 0 && corners[1] == 0 && corners[2] == 0)) dirChoice = 2;
+                    if (corners[3] == 1 ||
+                        (corners[3] != 0 && corners[1] == 0 && corners[2] == 0)) {
+                        walkAroundType = 2;
+                    }
                 }
-            } else if (fabsf(dAng) > 3.1415927f - boxAng) {
-                if (!bVar5 && *(s16*)(ped + 0x8F2) != 10 && *(s16*)(ped + 0x8F2) != 0xB && diff >= 0.0f) {
-                    if (corners[1] == 1 || (corners[1] != 0 && corners[0] == 0 && corners[3] == 0)) dirChoice = 4;
+            } else if (fabsf(angleDiff) > 3.1415927f - objTopRightHeading) {
+                if (!(goingToEnterCar &&
+                      (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR)) &&
+                    CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) >= 0.0f) {
+                    if (corners[1] == 1 ||
+                        (corners[1] != 0 && corners[0] == 0 && corners[3] == 0)) {
+                        walkAroundType = 4;
+                    }
                 } else {
-                    if (corners[0] == 1 || (corners[0] != 0 && corners[1] == 0 && corners[2] == 0)) dirChoice = 3;
+                    if (corners[0] == 1 ||
+                        (corners[0] != 0 && corners[1] == 0 && corners[2] == 0)) {
+                        walkAroundType = 3;
+                    }
                 }
-            } else if ((dAng > 0.0f && !flipped) || (dAng <= 0.0f && flipped)) {
-                if (!bVar5 || (*(s16*)(ped + 0x8F2) != 10 && *(s16*)(ped + 0x8F2) != 0xB)) {
-                    if (diff <= 0.0f) {
-                        if (corners[3] == 1 || (corners[3] != 0 && corners[0] == 0 && corners[1] == 0) ||
-                            corners[2] == 1 || (corners[2] != 0 && corners[0] == 0 && corners[1] == 0)) dirChoice = 2;
+            } else if ((angleDiff <= 0.0f || objUpsideDown) &&
+                       (angleDiff < 0.0f || !objUpsideDown)) {
+                if (!goingToEnterCar ||
+                    (m_vehDoor != CAR_DOOR_RF && m_vehDoor != CAR_DOOR_RR)) {
+                    f32 rotationDiff =
+                        CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter);
+                    if (rotationDiff < 0.0f) {
+                        if (corners[1] == 1 ||
+                            (corners[1] != 0 && corners[2] == 0 && corners[3] == 0) ||
+                            corners[0] == 1 ||
+                            (corners[0] != 0 && corners[2] == 0 && corners[3] == 0)) {
+                            walkAroundType = 4;
+                        }
                     } else {
-                        if (corners[0] == 1 || (corners[0] != 0 && corners[2] == 0 && corners[3] == 0) ||
-                            corners[1] == 1 || (corners[1] != 0 && corners[2] == 0 && corners[3] == 0)) dirChoice = 3;
+                        if (corners[2] == 1 ||
+                            (corners[2] != 0 && corners[0] == 0 && corners[1] == 0) ||
+                            corners[3] == 1 ||
+                            (corners[3] != 0 && corners[0] == 0 && corners[1] == 0)) {
+                            walkAroundType = 1;
+                        }
                     }
                 }
             } else {
-                if (!bVar5 || (*(s16*)(ped + 0x8F2) != 8 && *(s16*)(ped + 0x8F2) != 9)) {
-                    if (diff < 0.0f) {
-                        if (corners[1] == 1 || (corners[1] != 0 && corners[2] == 0 && corners[3] == 0) ||
-                            corners[0] == 1 || (corners[0] != 0 && corners[2] == 0 && corners[3] == 0)) dirChoice = 4;
+                if (!goingToEnterCar ||
+                    (m_vehDoor != CAR_DOOR_LF && m_vehDoor != CAR_DOOR_LR)) {
+                    f32 rotationDiff =
+                        CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter);
+                    if (rotationDiff <= 0.0f) {
+                        if (corners[3] == 1 ||
+                            (corners[3] != 0 && corners[0] == 0 && corners[1] == 0) ||
+                            corners[2] == 1 ||
+                            (corners[2] != 0 && corners[0] == 0 && corners[1] == 0)) {
+                            walkAroundType = 2;
+                        }
                     } else {
-                        if (corners[2] == 1 || (corners[2] != 0 && corners[0] == 0 && corners[1] == 0) ||
-                            corners[3] == 1 || (corners[3] != 0 && corners[0] == 0 && corners[1] == 0)) dirChoice = 1;
+                        if (corners[0] == 1 ||
+                            (corners[0] != 0 && corners[2] == 0 && corners[3] == 0) ||
+                            corners[1] == 1 ||
+                            (corners[1] != 0 && corners[2] == 0 && corners[3] == 0)) {
+                            walkAroundType = 3;
+                        }
                     }
                 }
             }
-            *(u16*)(ped + 0x47E) = dirChoice;
+            m_walkAroundType = walkAroundType;
         }
-        *(u8**)(ped + 0x560) = ent;
-        FUN_0036d480(ent, ped + 0x560);
-        *(u32*)(ped + 0x564) = D_004CD104 + (FUN_00408058() & 0xFF) + 0x200;
+
+        m_collidingEntityWhileFleeing = obj;
+        obj->RegisterReference(&m_collidingEntityWhileFleeing);
+        m_collidingThingTimer =
+            CTimer::GetTimeInMilliseconds() + (CGeneral::GetRandomNumber() & 0xFF) + 0x200;
     }
-    f32 cxOut, cyOut;
-    if (fabsf(dAng) < boxAng) {
-        if (bVar5) {
-            s16 door = *(s16*)(ped + 0x8F2);
-            if (bVar2 && (door == 0xB || door == 9)) return;
-            if (door == 10 || door == 0xB || (corners[2] != 0 && corners[3] == 0)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 1.5707964f);
-                cxOut = minX; cyOut = minY;
+
+    CVectorPad localPosToHead;
+    localPosToHead.z = 0.0f;
+    if (fabsf(angleDiff) < objTopRightHeading) {
+        if (goingToEnterCar) {
+            const u16 door = m_vehDoor;
+            if (goingToEnterCarAndItsVan &&
+                (door == CAR_DOOR_LR || door == CAR_DOOR_RR)) {
+                return;
+            }
+            if (door == CAR_DOOR_LF || door == CAR_DOOR_LR ||
+                (corners[2] != 0 && corners[3] == 0)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 1.5707964f);
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMin.y;
             } else {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng - 1.5707964f);
-                cxOut = maxX; cyOut = minY;
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - 1.5707964f);
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMin.y;
             }
         } else {
-            s16 c = *(s16*)(ped + 0x47E);
-            if (c == 1 || c == 4 || (c == 0 && FUN_00369178(*(f32*)(ped + 0x8E4) - angToTgt) > 0.0f)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 1.5707964f);
-                cxOut = minX; cyOut = minY;
+            if (m_walkAroundType == 1 || m_walkAroundType == 4 ||
+                (m_walkAroundType == 0 &&
+                 CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 1.5707964f);
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMin.y;
             } else {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng - 1.5707964f);
-                cxOut = maxX; cyOut = minY;
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - 1.5707964f);
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMin.y;
             }
         }
-    } else if (fabsf(dAng) <= 3.1415927f - boxAng) {
-        if (dAng > 0.0f) {
-            if (bVar5) {
-                s16 door = *(s16*)(ped + 0x8F2);
-                if (bVar2 && (door == 0xB || door == 9)) {
-                    *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 3.1415927f);
-                    cxOut = minX; cyOut = minY;
-                    goto lbl_got_corner;
+    } else if (fabsf(angleDiff) <= 3.1415927f - objTopRightHeading) {
+        if (angleDiff > 0.0f) {
+            if (goingToEnterCar) {
+                const u16 door = m_vehDoor;
+                if (goingToEnterCarAndItsVan &&
+                    (door == CAR_DOOR_LR || door == CAR_DOOR_RR)) {
+                    m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 3.1415927f);
+                    localPosToHead.x = adjustedColMin.x;
+                    localPosToHead.y = adjustedColMin.y;
+                    goto got_corner;
                 }
-                if (door == 10 || (door == 0xB && !bVar2)) return;
+                if (door == CAR_DOOR_LF ||
+                    (door == CAR_DOOR_LR && !goingToEnterCarAndItsVan)) {
+                    return;
+                }
             }
-            u32 c = *(u16*)(ped + 0x47E);
-            if (c - 1 > 1 && (c != 0 || FUN_00369178(*(f32*)(ped + 0x8E4) - angToTgt) <= 0.0f)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 3.1415927f);
-                cxOut = minX; cyOut = minY;
+            if ((m_walkAroundType != 1 && m_walkAroundType != 2) &&
+                (m_walkAroundType != 0 ||
+                 CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 3.1415927f);
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMin.y;
             } else {
-                *(f32*)(ped + 0x8E4) = entAng;
-                cxOut = minX; cyOut = maxY;
+                m_fRotationDest = dirToSet;
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMax.y;
             }
         } else {
-            if (bVar5) {
-                s16 door = *(s16*)(ped + 0x8F2);
-                if (bVar2 && (door == 9 || door == 0xB)) {
-                    *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 3.1415927f);
-                    cxOut = maxX; cyOut = minY;
-                    goto lbl_got_corner;
+            if (goingToEnterCar) {
+                const u16 door = m_vehDoor;
+                if (goingToEnterCarAndItsVan &&
+                    (door == CAR_DOOR_RR || door == CAR_DOOR_LR)) {
+                    m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 3.1415927f);
+                    localPosToHead.x = adjustedColMax.x;
+                    localPosToHead.y = adjustedColMin.y;
+                    goto got_corner;
                 }
-                if (door == 8 || (door == 9 && !bVar2)) return;
+                if (door == CAR_DOOR_RF ||
+                    (door == CAR_DOOR_RR && !goingToEnterCarAndItsVan)) {
+                    return;
+                }
             }
-            u32 c = *(u16*)(ped + 0x47E);
-            if (c - 3 < 2 || (c == 0 && FUN_00369178(*(f32*)(ped + 0x8E4) - angToTgt) > 0.0f)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 3.1415927f);
-                cxOut = maxX; cyOut = minY;
+            if (m_walkAroundType == 3 || m_walkAroundType == 4 ||
+                (m_walkAroundType == 0 &&
+                 CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 3.1415927f);
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMin.y;
             } else {
-                *(f32*)(ped + 0x8E4) = entAng;
-                cxOut = maxX; cyOut = maxY;
+                m_fRotationDest = dirToSet;
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMax.y;
             }
         }
     } else {
-        if (bVar5 && (!bVar2 || (*(s16*)(ped + 0x8F2) != 0xB && *(s16*)(ped + 0x8F2) != 9))) {
-            s16 door = *(s16*)(ped + 0x8F2);
-            if (door == 10 || door == 0xB || (corners[1] != 0 && corners[0] == 0)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 1.5707964f);
-                cxOut = minX; cyOut = maxY;
+        if (goingToEnterCar &&
+            (!goingToEnterCarAndItsVan ||
+             (m_vehDoor != CAR_DOOR_LR && m_vehDoor != CAR_DOOR_RR))) {
+            const u16 door = m_vehDoor;
+            if (door == CAR_DOOR_LF || door == CAR_DOOR_LR ||
+                (corners[1] != 0 && corners[0] == 0)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 1.5707964f);
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMax.y;
             } else {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng - 1.5707964f);
-                cxOut = maxX; cyOut = maxY;
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - 1.5707964f);
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMax.y;
             }
         } else {
-            u32 c = *(u16*)(ped + 0x47E);
-            if (c - 2 < 2 || (c == 0 && FUN_00369178(*(f32*)(ped + 0x8E4) - angToTgt) > 0.0f)) {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng - 1.5707964f);
-                cxOut = maxX; cyOut = maxY;
+            if (m_walkAroundType == 2 || m_walkAroundType == 3 ||
+                (m_walkAroundType == 0 &&
+                 CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f)) {
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - 1.5707964f);
+                localPosToHead.x = adjustedColMax.x;
+                localPosToHead.y = adjustedColMax.y;
             } else {
-                *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 1.5707964f);
-                cxOut = minX; cyOut = maxY;
+                m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 1.5707964f);
+                localPosToHead.x = adjustedColMin.x;
+                localPosToHead.y = adjustedColMax.y;
             }
         }
     }
-lbl_got_corner:
-    if (flipped) cxOut = -cxOut;
-    f32 wx = m[0]*cxOut + m[3]*cyOut + m[9];
-    f32 wy = m[1]*cxOut + m[4]*cyOut + m[10];
-    *(f32*)(ped + 0x814) = wx;
-    *(f32*)(ped + 0x818) = wy;
-    f32 ddx = wx - *(f32*)(ped + 0x30), ddy = wy - *(f32*)(ped + 0x34);
-    f32 r = FUN_00369178((-ddx != 0.0f || ddy != 0.0f) ? FUN_0044a648(-ddx, ddy) : 0.0f);
-    *(f32*)(ped + 0x8E4) = r;
-    if (r == *(f32*)(ped + 0x8E0) && (*(u64*)(ped + 0x1C8) & 0x8000ULL) != 0) {
-        if (r == prevDest) *(f32*)(ped + 0x8E4) = FUN_00369178(entAng + 3.1415927f);
-        else *(f32*)(ped + 0x8E4) = prevDest;
+
+got_corner:
+    if (objUpsideDown) {
+        localPosToHead.x = -localPosToHead.x;
     }
-    f32 dist = sqrtf(ddx * ddx + ddy * ddy);
-    if (dist <= 0.5f) dist = 0.5f;
-    if (dist > maxD) dist = maxD;
-    *(u32*)(ped + 0x81C) = FUN_0030c984((f32)D_004CD104 + dist * speedMul * 280.0f);
+    CVectorPad worldPos = objMatrix.m_matrix * localPosToHead;
+    m_actionX = worldPos.x;
+    m_actionY = worldPos.y;
+
+    f32 dx = worldPos.x - m_matrix.pos.x;
+    f32 dy = worldPos.y - m_matrix.pos.y;
+    f32 heading = 0.0f;
+    if (-dx != 0.0f || dy != 0.0f) {
+        heading = CVectorAtan2(-dx, dy);
+    }
+    f32 newDest = CGeneral::LimitRadianAngle(heading);
+    m_fRotationDest = newDest;
+    if (newDest == m_fRotationCur && (m_nPedFlags0 & 0x8000ULL) != 0) {
+        if (newDest == oldRotDest) {
+            m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet + 3.1415927f);
+        } else {
+            m_fRotationDest = oldRotDest;
+        }
+    }
+
+    f32 dist = CVectorSqrt(dx * dx + dy * dy);
+    if (dist <= 0.5f) {
+        dist = 0.5f;
+    }
+    if (dist > distLimitForTimer) {
+        dist = distLimitForTimer;
+    }
+    m_nPedStateTimer = FUN_0030c984((f32)CTimer::GetTimeInMilliseconds() +
+                                    dist * checkIntervalInTime * 280.0f);
 }
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fbcb0);
 #endif
+
+extern "C" {
 
 // 0x001fd9e0
 #ifdef NON_MATCHING
