@@ -40,6 +40,20 @@ struct RwRGBAReal {
     f32 alpha;
 };
 
+struct CWorld2Light {
+    u8 m_nType;          // 0x00
+    u8 m_nSubType;       // 0x01
+    u8 m_nFlags;         // 0x02
+    u8 m_nPrivateFlags;  // 0x03
+    RwFrame* m_pFrame;   // 0x04
+    u8 m_pad08[0x10];    // 0x08..0x17
+    RwRGBAReal m_color;  // 0x18
+};
+
+static inline CWorld2Light* World2Light(u8* light) {
+    return reinterpret_cast<CWorld2Light*>(light);
+}
+
 struct RwIm3DVertex {
     f32 x, y, z;
     f32 u, v;
@@ -516,9 +530,8 @@ extern "C" {
     void func_0019B2D8(void) __asm__("func_0019B2C8 + 0x10");
     void FUN_0019ecc8(void* boat);
     void FUN_001a4b20(void* boat);
-    void FUN_001a5648(f32 damage, CBoat* boat);
     void FUN_001a6258(f32* col);
-    void FUN_001a6310(void);
+    void SetLightsWithTimeOfDayColour(void) __asm__("FUN_001a6310");
     void FUN_001a6920(void);
     void FUN_001a6b30(f32 val);
     void FUN_001a6b80(f32 r, f32 g, f32 b, f32* dir);
@@ -4164,134 +4177,135 @@ bool CBoat::IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_001a5068);
 #endif
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90 (CBoat::VehicleDamage / fire & smoke processing)
-void FUN_001a5648(f32 damage, CBoat* boat) {
-    if (!boat->m_bCanBeDamaged) {
+// Logic-verified against SLUS_215.90 (CBoat::VehicleDamage)
+void CBoat::VehicleDamage(f32 damage, u16 damagedPiece) {
+    (void)damagedPiece;
+    if (!m_bCanBeDamaged) {
         return;
     }
-    if (boat->m_bCollisionProof) {
+    if (m_bCollisionProof) {
         return;
     }
-    if (boat->m_nEntityStatus != STATUS_PLAYER && boat->m_bOnlyDamagedByPlayer &&
-        boat->m_pDamageEntity != (CEntity*)FUN_0024a430() &&
-        boat->m_pDamageEntity != (CEntity*)FUN_0024a2d0()) {
+    if (m_nEntityStatus != STATUS_PLAYER && m_bOnlyDamagedByPlayer &&
+        m_pDamageEntity != static_cast<CEntity*>(FUN_0024a430()) &&
+        m_pDamageEntity != static_cast<CEntity*>(FUN_0024a2d0())) {
         return;
     }
 
     if (damage == 0.0f) {
-        tHandlingData* handling = (tHandlingData*)boat->m_pHandlingData;
-        damage = boat->m_fDamageImpulse * handling->m_fCollisionDamageMultiplier;
+        tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+        damage = m_fDamageImpulse * handling->m_fCollisionDamageMultiplier;
     }
 
-    if (boat->m_nEntityStatus == STATUS_PLAYER && damage > 50.0f) {
-        f32 freqValue = damage * 800.0f / boat->m_fMass + 100.0f;
+    if (m_nEntityStatus == STATUS_PLAYER && damage > 50.0f) {
+        f32 freqValue = damage * 800.0f / m_fMass + 100.0f;
         if (freqValue > 250.0f) {
             freqValue = 250.0f;
         }
-        u32 freq = (u32)(s32)freqValue & 0xFF;
+        u32 freq = static_cast<u32>(static_cast<s32>(freqValue)) & 0xFF;
         CPad* pad = CPad::GetPad(0);
-        FUN_00283908(pad, (s16)(40000 / freq), freq);
+        FUN_00283908(pad, static_cast<s16>(40000 / freq), freq);
     }
 
     if (damage > 25.0f) {
-        if (boat->m_nEntityStatus != STATUS_WRECKED) {
-            f32 prevHealth = boat->m_fHealth;
+        if (m_nEntityStatus != STATUS_WRECKED) {
+            f32 prevHealth = m_fHealth;
             if (prevHealth >= 250.0f) {
-                if (boat->m_nEntityStatus == STATUS_PLAYER && FUN_0028b270() >= 100.0f) {
+                if (m_nEntityStatus == STATUS_PLAYER && FUN_0028b270() >= 100.0f) {
                     damage *= 0.5f;
                 }
 
-                if ((void*)boat == FUN_0024a2d0()) {
-                    f32 scale = boat->m_bTakeLessDamage ? 0.16666667f : 0.5f;
-                    boat->m_fHealth -= (damage - 25.0f) * scale;
+                if (static_cast<void*>(this) == FUN_0024a2d0()) {
+                    f32 scale = m_bTakeLessDamage ? 0.16666667f : 0.5f;
+                    m_fHealth -= (damage - 25.0f) * scale;
                 } else {
-                    if (damage > 60.0f && boat->m_pDriver != NULL) {
-                        FUN_00174a90(boat->m_pDriver, 0x91);
+                    if (damage > 60.0f && m_pDriver != NULL) {
+                        FUN_00174a90(m_pDriver, 0x91);
                     }
-                    f32 scale = boat->m_bTakeLessDamage ? 0.083333336f : 0.25f;
-                    boat->m_fHealth -= (damage - 25.0f) * scale;
+                    f32 scale = m_bTakeLessDamage ? 0.083333336f : 0.25f;
+                    m_fHealth -= (damage - 25.0f) * scale;
 
-                    if (boat->m_bIsLawEnforcer &&
+                    if (m_bIsLawEnforcer &&
                         FUN_0024a2d0() != NULL &&
-                        boat->m_pDamageEntity == (CEntity*)FUN_0024a2d0() &&
-                        boat->m_nEntityStatus != STATUS_ABANDONED &&
-                        boat->m_vecFrictionMoveSpeed.MagnitudeSqr() <=
-                            ((CVehicle*)FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
-                        ((CVehicle*)FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
+                        m_pDamageEntity == static_cast<CEntity*>(FUN_0024a2d0()) &&
+                        m_nEntityStatus != STATUS_ABANDONED &&
+                        m_vecFrictionMoveSpeed.MagnitudeSqr() <=
+                            static_cast<CVehicle*>(FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() &&
+                        static_cast<CVehicle*>(FUN_0024a2d0())->m_vecFrictionMoveSpeed.MagnitudeSqr() > 0.1f) {
                         FUN_002379e0(FUN_0024a430(), 1);
                     }
                 }
 
-                if (boat->m_fHealth <= 0.0f && prevHealth > 0.0f) {
-                    boat->m_fHealth = 1.0f;
-                    boat->m_pSetOnFireEntity = boat->m_pDamageEntity;
+                if (m_fHealth <= 0.0f && prevHealth > 0.0f) {
+                    m_fHealth = 1.0f;
+                    m_pSetOnFireEntity = m_pDamageEntity;
                 }
             }
         }
     }
 
-    if (boat->m_vehType == 2) {
-        boat->DamageOccupants();
+    if (m_vehType == 2) {
+        DamageOccupants();
     }
 
-    if (boat->m_fHealth <= 460.0f && boat->m_nEntityStatus != STATUS_WRECKED &&
-        fabsf_ps2(boat->m_matrix.pos.x - TheCamera.GetPosition().x) < 200.0f &&
-        fabsf_ps2(boat->m_matrix.pos.y - TheCamera.GetPosition().y) < 200.0f) {
-        f32 speedSq = boat->m_vecFrictionMoveSpeed.MagnitudeSqr();
+    if (m_fHealth <= 460.0f && m_nEntityStatus != STATUS_WRECKED &&
+        fabsf_ps2(m_matrix.pos.x - TheCamera.GetPosition().x) < 200.0f &&
+        fabsf_ps2(m_matrix.pos.y - TheCamera.GetPosition().y) < 200.0f) {
+        f32 speedSq = m_vecFrictionMoveSpeed.MagnitudeSqr();
         CVectorPad smokeDir;
-        smokeDir.x = boat->m_vecFrictionMoveSpeed.x * 0.8f;
-        smokeDir.y = boat->m_vecFrictionMoveSpeed.y * 0.8f;
-        smokeDir.z = boat->m_vecFrictionMoveSpeed.z * 0.8f;
+        smokeDir.x = m_vecFrictionMoveSpeed.x * 0.8f;
+        smokeDir.y = m_vecFrictionMoveSpeed.y * 0.8f;
+        smokeDir.z = m_vecFrictionMoveSpeed.z * 0.8f;
         smokeDir.pad = 0.0f;
 
         CVectorPad smokePos;
-        switch (boat->m_nModelIndex) {
+        switch (m_nModelIndex) {
         case 0xD6:
             smokePos = CVectorPad(-2.1f, -2.0f, 0.6f);
-            smokeDir.x -= boat->m_matrix.right.x * 0.07f;
-            smokeDir.y -= boat->m_matrix.right.y * 0.07f;
-            smokeDir.z -= boat->m_matrix.right.z * 0.07f;
+            smokeDir.x -= m_matrix.right.x * 0.07f;
+            smokeDir.y -= m_matrix.right.y * 0.07f;
+            smokeDir.z -= m_matrix.right.z * 0.07f;
             break;
         case 0xD7:
         case 0x101:
         case 0x102:
             smokePos = CVectorPad(0.4f, -2.4f, 0.8f);
-            smokeDir.x += boat->m_matrix.right.x * 0.05f;
-            smokeDir.y += boat->m_matrix.right.y * 0.05f;
-            smokeDir.z += boat->m_matrix.right.z * 0.05f;
-            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            smokeDir.x += m_matrix.right.x * 0.05f;
+            smokeDir.y += m_matrix.right.y * 0.05f;
+            smokeDir.z += m_matrix.right.z * 0.05f;
+            smokeDir.z += m_vecFrictionMoveSpeed.z * 0.2f;
             break;
         case 0xE9:
             smokePos = CVectorPad(0.0f, 1.1f, 0.5f);
-            smokeDir.x -= boat->m_matrix.right.x * 0.08f;
-            smokeDir.y -= boat->m_matrix.right.y * 0.08f;
-            smokeDir.z -= boat->m_matrix.right.z * 0.08f;
+            smokeDir.x -= m_matrix.right.x * 0.08f;
+            smokeDir.y -= m_matrix.right.y * 0.08f;
+            smokeDir.z -= m_matrix.right.z * 0.08f;
             break;
         case 0x108:
             smokePos = CVectorPad(0.0f, -3.5f, 0.5f);
-            smokeDir.x += boat->m_matrix.right.x * 0.05f;
-            smokeDir.y += boat->m_matrix.right.y * 0.05f;
-            smokeDir.z += boat->m_matrix.right.z * 0.05f;
-            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            smokeDir.x += m_matrix.right.x * 0.05f;
+            smokeDir.y += m_matrix.right.y * 0.05f;
+            smokeDir.z += m_matrix.right.z * 0.05f;
+            smokeDir.z += m_vecFrictionMoveSpeed.z * 0.2f;
             break;
         case 0x115:
             smokePos = CVectorPad(0.2f, -3.5f, 0.8f);
-            smokeDir.x += boat->m_matrix.right.x * 0.05f;
-            smokeDir.y += boat->m_matrix.right.y * 0.05f;
-            smokeDir.z += boat->m_matrix.right.z * 0.05f;
-            smokeDir.z += boat->m_vecFrictionMoveSpeed.z * 0.2f;
+            smokeDir.x += m_matrix.right.x * 0.05f;
+            smokeDir.y += m_matrix.right.y * 0.05f;
+            smokeDir.z += m_matrix.right.z * 0.05f;
+            smokeDir.z += m_vecFrictionMoveSpeed.z * 0.2f;
             break;
         default:
             smokePos = CVectorPad(-1.5f, -0.5f, 1.2f);
-            smokeDir.x -= boat->m_matrix.right.x * 0.08f;
-            smokeDir.y -= boat->m_matrix.right.y * 0.08f;
-            smokeDir.z -= boat->m_matrix.right.z * 0.08f;
+            smokeDir.x -= m_matrix.right.x * 0.08f;
+            smokeDir.y -= m_matrix.right.y * 0.08f;
+            smokeDir.z -= m_matrix.right.z * 0.08f;
             break;
         }
 
-        smokePos = boat->m_matrix * smokePos;
+        smokePos = m_matrix * smokePos;
 
-        if (boat->m_fHealth < 250.0f) {
+        if (m_fHealth < 250.0f) {
             CVectorPad flameVel;
             flameVel.x = 0.0f;
             flameVel.y = 0.0f;
@@ -4306,17 +4320,23 @@ void FUN_001a5648(f32 damage, CBoat* boat) {
             CVectorPad zeroVel(0.0f, 0.0f, 0.0f);
             FUN_001e9040(0.0f, 0x38, &smokePos2, &zeroVel, 0, 0, 0, 0, 0);
 
-            boat->m_fDamage += (f32)FUN_0030c984(D_004CD110 * 20.0f);
-            if (boat->m_fDamage > 5000.0f) {
-                ((void (*)(CBoat*, CEntity*, s32))((void**)boat->m_vtable)[0xA8 / 4])(
-                    boat, boat->m_pSetOnFireEntity, 0);
+            m_fDamage += static_cast<f32>(FUN_0030c984(D_004CD110 * 20.0f));
+            if (m_fDamage > 5000.0f) {
+                typedef void (*BlowUpCarVirtualFn)(CBoat*, CEntity*, s32);
+                union {
+                    void* address;
+                    BlowUpCarVirtualFn function;
+                } blowUpCar;
+                blowUpCar.address = reinterpret_cast<void**>(m_vtable)[0xA8 / 4];
+                blowUpCar.function(this, m_pSetOnFireEntity, 0);
             }
         }
 
-        if (speedSq < 0.25f && (((u64)boat->m_nRandomSeed + (u32)D_004CD124) & 1) != 0) {
+        if (speedSq < 0.25f &&
+            ((static_cast<u64>(m_nRandomSeed) + static_cast<u32>(D_004CD124)) & 1) != 0) {
             FUN_001e9040(0.0f, 0x21, &smokePos, &smokeDir, 0, 0, 0, 0, 0);
         }
-        if (speedSq < 0.25f && boat->m_fHealth <= 390.0f) {
+        if (speedSq < 0.25f && m_fHealth <= 390.0f) {
             smokeDir.x *= 1.25f;
             smokeDir.y *= 1.25f;
             smokeDir.z *= 1.25f;
@@ -4340,25 +4360,25 @@ void FUN_001a6258(f32* col) {
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A6300);
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (SetLightsWithTimeOfDayColour)
-void FUN_001a6310(void) {
+void SetLightsWithTimeOfDayColour(void) {
     if (D_004864D0 != NULL) {
         if (D_0048653C == 0) {
-            D_004E5BB8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed * D_004878A0;
-            D_004E5BB8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen * D_004878A0;
-            D_004E5BB8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue * D_004878A0;
+            D_004E5BB8.red = gTimeCycle->m_fCurrentAmbientRed * D_004878A0;
+            D_004E5BB8.green = gTimeCycle->m_fCurrentAmbientGreen * D_004878A0;
+            D_004E5BB8.blue = gTimeCycle->m_fCurrentAmbientBlue * D_004878A0;
         } else {
-            D_004E5BB8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Bl * D_004878A0;
-            D_004E5BB8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Bl * D_004878A0;
-            D_004E5BB8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Bl * D_004878A0;
+            D_004E5BB8.red = gTimeCycle->m_fCurrentAmbientRed_Bl * D_004878A0;
+            D_004E5BB8.green = gTimeCycle->m_fCurrentAmbientGreen_Bl * D_004878A0;
+            D_004E5BB8.blue = gTimeCycle->m_fCurrentAmbientBlue_Bl * D_004878A0;
         }
         if (D_0048653C == 0) {
-            D_004E5BC8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Obj * D_004878A0;
-            D_004E5BC8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Obj * D_004878A0;
-            D_004E5BC8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Obj * D_004878A0;
+            D_004E5BC8.red = gTimeCycle->m_fCurrentAmbientRed_Obj * D_004878A0;
+            D_004E5BC8.green = gTimeCycle->m_fCurrentAmbientGreen_Obj * D_004878A0;
+            D_004E5BC8.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj * D_004878A0;
         } else {
-            D_004E5BC8.red = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientRed_Obj_Bl * D_004878A0;
-            D_004E5BC8.green = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientGreen_Obj_Bl * D_004878A0;
-            D_004E5BC8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentAmbientBlue_Obj_Bl * D_004878A0;
+            D_004E5BC8.red = gTimeCycle->m_fCurrentAmbientRed_Obj_Bl * D_004878A0;
+            D_004E5BC8.green = gTimeCycle->m_fCurrentAmbientGreen_Obj_Bl * D_004878A0;
+            D_004E5BC8.blue = gTimeCycle->m_fCurrentAmbientBlue_Obj_Bl * D_004878A0;
         }
         if (D_004CD2E0 != 0 && FUN_0040d478() == 0) {
             D_004E5BC8.red = 1.0f;
@@ -4369,33 +4389,33 @@ void FUN_001a6310(void) {
             D_004E5BB8.blue = 1.0f;
         }
         FUN_001a6258(&D_004E5BB8.red);
-        *(RwRGBAReal*)(D_004864D0 + 0x18) = D_004E5BB8;
+        World2Light(D_004864D0)->m_color = D_004E5BB8;
     }
     if (D_004864D4 != NULL) {
-        D_004E5BD8.red = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalRed * D_004878A0;
-        D_004E5BD8.green = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalGreen * D_004878A0;
-        D_004E5BD8.blue = ((CTimeCycle*)D_00486838)->m_fCurrentDirectionalBlue * D_004878A0;
-        *(RwRGBAReal*)(D_004864D4 + 0x18) = D_004E5BD8;
+        D_004E5BD8.red = gTimeCycle->m_fCurrentDirectionalRed * D_004878A0;
+        D_004E5BD8.green = gTimeCycle->m_fCurrentDirectionalGreen * D_004878A0;
+        D_004E5BD8.blue = gTimeCycle->m_fCurrentDirectionalBlue * D_004878A0;
+        World2Light(D_004864D4)->m_color = D_004E5BD8;
 
         CVectorPad zAxis(0.0f, 0.0f, 1.0f);
         CVectorPad tangent = CrossProduct(
             zAxis,
-            ((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue]);
+            gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue]);
         tangent.Normalise();
         CVectorPad right = CrossProduct(
             tangent,
-            ((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue]);
+            gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue]);
         CMatrix mat;
-        mat.at.x = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].x;
-        mat.at.y = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].y;
-        mat.at.z = -((CTimeCycle*)D_00486838)->m_vecDir[((CTimeCycle*)D_00486838)->m_nCurrentStoredValue].z;
+        mat.at.x = -gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue].x;
+        mat.at.y = -gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue].y;
+        mat.at.z = -gTimeCycle->m_vecDir[gTimeCycle->m_nCurrentStoredValue].z;
         mat.right.x = right.x;
         mat.right.y = right.y;
         mat.right.z = right.z;
         mat.up.x = tangent.x;
         mat.up.y = tangent.y;
         mat.up.z = tangent.z;
-        FUN_001b48d8(*(void**)(D_004864D4 + 4), &mat, 0);
+        FUN_001b48d8(World2Light(D_004864D4)->m_pFrame, &mat, 0);
     }
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
@@ -4406,46 +4426,46 @@ void FUN_001a6310(void) {
             FUN_00470fa8();
         }
         u32 b1 = FUN_002af108(D_0048F3D0);
-        f32 factor2 = (f32)b1 * 0.00390625f - 1.0f;
-        factor2 = (factor2 + factor2) * 0.6f + 1.0f;
+        f32 objectFactor = static_cast<f32>(b1) * 0.00390625f - 1.0f;
+        objectFactor = (objectFactor + objectFactor) * 0.6f + 1.0f;
 
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
         u32 b2 = FUN_002af108(D_0048F3D0);
-        f32 factor3 = (f32)b2 * 0.00390625f - 1.0f;
-        factor3 = factor3 * 1.8f + 1.0f;
+        f32 ambientFactor = static_cast<f32>(b2) * 0.00390625f - 1.0f;
+        ambientFactor = ambientFactor * 1.8f + 1.0f;
 
-        f32 v;
-        v = D_004E5BC8.red * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BC8.red = v;
-        v = D_004E5BC8.green * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BC8.green = v;
-        v = D_004E5BC8.blue * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BC8.blue = v;
+        f32 value;
+        value = D_004E5BC8.red * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BC8.red = value;
+        value = D_004E5BC8.green * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BC8.green = value;
+        value = D_004E5BC8.blue * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BC8.blue = value;
 
-        v = D_004E5BB8.red * factor3;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BB8.red = v;
-        v = D_004E5BB8.green * factor3;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BB8.green = v;
-        v = D_004E5BB8.blue * factor3;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BB8.blue = v;
+        value = D_004E5BB8.red * ambientFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BB8.red = value;
+        value = D_004E5BB8.green * ambientFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BB8.green = value;
+        value = D_004E5BB8.blue * ambientFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BB8.blue = value;
 
-        v = D_004E5BB8.red * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BD8.red = v;
-        v = D_004E5BB8.green * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BD8.green = v;
-        v = D_004E5BB8.blue * factor2;
-        if (v > 1.0f) v = 1.0f;
-        D_004E5BD8.blue = v;
+        value = D_004E5BB8.red * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BD8.red = value;
+        value = D_004E5BB8.green * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BD8.green = value;
+        value = D_004E5BB8.blue * objectFactor;
+        if (value > 1.0f) value = 1.0f;
+        D_004E5BD8.blue = value;
     }
 }
 #else

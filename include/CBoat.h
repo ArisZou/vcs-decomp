@@ -105,6 +105,7 @@ public:
     void Teleport(const CVectorPad& pos) __asm__("FUN_001a3498");
     void ApplyWaterResistance() __asm__("FUN_001a3650");
     void BlowUpCar(CEntity* culprit) __asm__("FUN_001a3ac8");
+    void VehicleDamage(f32 impulse, u16 damagedPiece) __asm__("FUN_001a5648");
     CBoat* Construct(s32 modelIndex, u8 createdBy) __asm__("FUN_0019c200");
     void SetModelIndex(u32 modelIndex) __asm__("FUN_0019c5b0");
     void SetupModelNodes() __asm__("FUN_0019c5e0");
