@@ -895,6 +895,11 @@ public:
     void RestorePreviousState() __asm__("FUN_00392f10");
     void SetFindPathAndFlee(CEntity* fleeFrom, s32 time) __asm__("FUN_00205c20");
     void ClearWeapons() __asm__("FUN_00200440");
+    s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
+    void GrantAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200268");
+    void SetAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200358");
+    void RemoveWeaponWhenEnteringVehicle() __asm__("FUN_002004b8");
+    void PreRender() __asm__("FUN_00200660");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");

@@ -12,6 +12,7 @@
 #include "CShadows.h"
 #include "CWorld.h"
 #include "CTimer.h"
+#include "CTimeCycle.h"
 #include "General.h"
 #include <math.h>
 
@@ -226,7 +227,7 @@ extern "C" {
     void FUN_002c0dc0(void* weapon, s32 type, s32 ammo);
     void* FUN_00237fb0(void* ped);
     s32 FUN_002a9e08(void);
-    void FUN_0038ad60(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, void* ent);
+    void FUN_0038ad60(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, void* ent);
     void FUN_003c3250(void* ent);
     s32 FUN_002d1f38(void* pos, void* out1, void* out2);
     s32 FUN_003a8270(s32 id);
@@ -374,7 +375,6 @@ extern u8 D_006F4540[];
 extern f32 D_006F4CAC;
 extern f32 D_006F4CB8;
 extern f32 D_006F4CF8;
-extern u8* D_00486838;
 extern u8 func_00470C20[];
 
 // 0x001f4bf0
@@ -3785,63 +3785,67 @@ void FUN_001ffe68(u8* ped, s32 weapon, s32 ammo) {
 
 // 0x001ffe90
 #ifdef NON_MATCHING
-s32 FUN_001ffe90(u8* ped, s32 weaponType, s32 ammo, s32 flag) {
-    s32 slot = FUN_00200148(ped, weaponType);
-    u8* w = ped + slot * 0x1C + 0x574;
-    if (*(s32*)(w + 4) == weaponType) {
-        *(s32*)(w + 0x10) += ammo;
+} // extern "C"
+s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
+    (void)unused;
+    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
+    CWeapon* weapon = &m_Weapons[slot];
+
+    if (weapon->m_eWeaponType == weaponType) {
+        weapon->m_nAmmoTotal += ammo;
         if ((u32)(weaponType - 1) < 0x27 && D_0048A4C0[weaponType] >= 0) {
-            if (*(s32*)(w + 0x10) > D_0048A4C0[weaponType]) {
-                *(s32*)(w + 0x10) = D_0048A4C0[weaponType];
+            if (weapon->m_nAmmoTotal > D_0048A4C0[weaponType]) {
+                weapon->m_nAmmoTotal = D_0048A4C0[weaponType];
             }
-        } else {
-            if (*(s32*)(w + 0x10) > 99999) {
-                *(s32*)(w + 0x10) = 99999;
-            }
+        } else if (weapon->m_nAmmoTotal > 99999) {
+            weapon->m_nAmmoTotal = 99999;
         }
-        if (*(s32*)(w + 0x10) >= 10000 && *(s32*)(w + 0x10) < 20000) {
-            *(s32*)(w + 0x10) = 9999;
+        if (weapon->m_nAmmoTotal >= 10000 && weapon->m_nAmmoTotal < 20000) {
+            weapon->m_nAmmoTotal = 9999;
         }
-        FUN_002cdfb0(w);
-        if (*(s32*)(w + 8) == 3 && *(s32*)(w + 0x10) > 0) {
-            *(s32*)(w + 8) = 0;
+        FUN_002cdfb0(weapon);
+        if (weapon->m_eWeaponState == 3 && weapon->m_nAmmoTotal > 0) {
+            weapon->m_eWeaponState = 0;
         }
     } else {
-        if (*(s32*)(w + 4) != 0) {
+        if (weapon->m_eWeaponType != 0) {
             if ((u32)(slot - 4) < 3) {
-                ammo += *(s32*)(w + 0x10);
+                ammo += weapon->m_nAmmoTotal;
                 if ((u32)(ammo - 10000) < 10000) {
                     ammo = 9999;
                 }
             }
-            u8* info = FUN_00407120(*(s32*)(w + 4));
-            FUN_001ffc90(ped, *(s32*)(info + 0x60));
-            FUN_002c0ec0(w);
+            u8* info = FUN_00407120(weapon->m_eWeaponType);
+            FUN_001ffc90(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
+            FUN_002c0ec0(weapon);
         }
         if (weaponType != 0) {
-            s32 m1 = *(s32*)(FUN_00407120(weaponType) + 0x60);
-            s32 m2 = *(s32*)(FUN_00407120(weaponType) + 0x64);
-            if ((m1 >= 0 && FUN_003cba78(m1) == 0) || (m2 >= 0 && FUN_003cba78(m2) == 0)) {
-                if (m1 >= 0) {
-                    FUN_003cb900(m1, 4, &D_004ABBD8);
+            s32 modelId1 = *(s32*)(FUN_00407120(weaponType) + 0x60);
+            s32 modelId2 = *(s32*)(FUN_00407120(weaponType) + 0x64);
+            if ((modelId1 >= 0 && FUN_003cba78(modelId1) == 0) ||
+                (modelId2 >= 0 && FUN_003cba78(modelId2) == 0)) {
+                if (modelId1 >= 0) {
+                    FUN_003cb900(modelId1, 4, &D_004ABBD8);
                 }
-                if (m2 >= 0) {
-                    FUN_003cb900(m2, 4, &D_004ABBD8);
+                if (modelId2 >= 0) {
+                    FUN_003cb900(modelId2, 4, &D_004ABBD8);
                 }
                 FUN_003cba50(0);
             }
         }
-        FUN_002c0dc0(w, weaponType, ammo);
-        if (slot == *(s8*)(ped + 0x789) && FUN_00219d50(ped) == 0) {
-            u8* info = FUN_00407120(*(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578));
-            FUN_001ffb20(ped, *(s32*)(info + 0x60));
+        FUN_002c0dc0(weapon, weaponType, ammo);
+        if (slot == m_nActiveWeaponSlot && FUN_00219d50(this) == 0) {
+            u8* info = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+            FUN_001ffb20(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
         }
     }
-    if (*(s32*)(w + 8) != 3) {
-        *(s32*)(w + 8) = 0;
+
+    if (weapon->m_eWeaponState != 3) {
+        weapon->m_eWeaponState = 0;
     }
     return slot;
 }
+extern "C" {
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001ffe90);
@@ -3879,52 +3883,52 @@ void FUN_00200238(u8* ped, s32 weaponType) {
 
 // 0x00200268
 #ifdef NON_MATCHING
-void FUN_00200268(u8* ped, s32 weaponType, s32 ammo) {
-    s32 slot = FUN_00200148(ped, weaponType);
+} // extern "C"
+void CPed::GrantAmmo(s32 weaponType, s32 ammo) {
+    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
     if (slot == -1) {
         return;
     }
-    u8* w = ped + slot * 0x1C + 0x574;
-    *(s32*)(w + 0x10) += ammo;
+    CWeapon* weapon = &m_Weapons[slot];
+    weapon->m_nAmmoTotal += ammo;
     if ((u32)(weaponType - 1) < 0x27 && D_0048A4C0[weaponType] >= 0) {
-        if (*(s32*)(w + 0x10) > D_0048A4C0[weaponType]) {
-            *(s32*)(w + 0x10) = D_0048A4C0[weaponType];
+        if (weapon->m_nAmmoTotal > D_0048A4C0[weaponType]) {
+            weapon->m_nAmmoTotal = D_0048A4C0[weaponType];
         }
-    } else {
-        if (*(s32*)(w + 0x10) > 99999) {
-            *(s32*)(w + 0x10) = 99999;
-        }
+    } else if (weapon->m_nAmmoTotal > 99999) {
+        weapon->m_nAmmoTotal = 99999;
     }
-    if (*(s32*)(w + 8) == 3 && *(s32*)(w + 0x10) > 0) {
-        *(s32*)(w + 8) = 0;
+    if (weapon->m_eWeaponState == 3 && weapon->m_nAmmoTotal > 0) {
+        weapon->m_eWeaponState = 0;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200268);
 #endif
 
 // 0x00200358
 #ifdef NON_MATCHING
-void FUN_00200358(u8* ped, s32 weaponType, s32 ammo) {
-    s32 slot = FUN_00200148(ped, weaponType);
+} // extern "C"
+void CPed::SetAmmo(s32 weaponType, s32 ammo) {
+    s32 slot = FUN_00200148(reinterpret_cast<u8*>(this), weaponType);
     if (slot == -1) {
         return;
     }
-    u8* w = ped + slot * 0x1C + 0x574;
-    *(s32*)(w + 0x10) = ammo;
+    CWeapon* weapon = &m_Weapons[slot];
+    weapon->m_nAmmoTotal = ammo;
     if ((u32)(weaponType - 1) < 0x27 && D_0048A4C0[weaponType] >= 0) {
-        if (*(s32*)(w + 0x10) > D_0048A4C0[weaponType]) {
-            *(s32*)(w + 0x10) = D_0048A4C0[weaponType];
+        if (weapon->m_nAmmoTotal > D_0048A4C0[weaponType]) {
+            weapon->m_nAmmoTotal = D_0048A4C0[weaponType];
         }
-    } else {
-        if (*(s32*)(w + 0x10) > 99999) {
-            *(s32*)(w + 0x10) = 99999;
-        }
+    } else if (weapon->m_nAmmoTotal > 99999) {
+        weapon->m_nAmmoTotal = 99999;
     }
-    if (*(s32*)(w + 8) == 3 && *(s32*)(w + 0x10) > 0) {
-        *(s32*)(w + 8) = 0;
+    if (weapon->m_eWeaponState == 3 && weapon->m_nAmmoTotal > 0) {
+        weapon->m_eWeaponState = 0;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200358);
 #endif
@@ -3940,27 +3944,29 @@ void FUN_00200440(u8* ped) {
 
 // 0x002004b8
 #ifdef NON_MATCHING
-void FUN_002004b8(u8* ped) {
-    bool hasSlot2 = false;
-    if (FUN_0020c310(ped) == 0) {
-        if (*(s32*)(ped + 0x604) != 0 && *(s32*)(ped + 0x610) > 0) {
-            hasSlot2 = true;
+} // extern "C"
+void CPed::RemoveWeaponWhenEnteringVehicle() {
+    bool hasSlot5Ammo = false;
+    if (IsPlayer() == 0) {
+        if (m_Weapons[5].m_eWeaponType != 0 && m_Weapons[5].m_nAmmoTotal > 0) {
+            hasSlot5Ammo = true;
         }
-    } else if (*(s32*)(ped + 0x604) != 0 && *(s32*)(ped + 0x610) > 0) {
-        u8* data = (u8*)FUN_00237fb0(ped);
-        hasSlot2 = *(s32*)(data + 0x180) != 0;
+    } else if (m_Weapons[5].m_eWeaponType != 0 && m_Weapons[5].m_nAmmoTotal > 0) {
+        CPlayerInfo* playerInfo = reinterpret_cast<CPlayerInfo*>(FUN_00237fb0(this));
+        hasSlot5Ammo = playerInfo->m_bDriveByAllowed != 0;
     }
-    if (*(s32*)(ped + 0x68C) == 0x30) {
-        *(s32*)(ped + 0x68C) = *(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578);
+    if (m_nStoredWeapon == 0x30) {
+        m_nStoredWeapon = m_Weapons[m_nActiveWeaponSlot].m_eWeaponType;
     }
-    if (hasSlot2 && (FUN_002a9e08() == 0 || D_004CD324 == 0x2D)) {
-        FUN_00200238(ped, *(s32*)(ped + 0x604));
+    if (hasSlot5Ammo && (FUN_002a9e08() == 0 || D_004CD324 == 0x2D)) {
+        FUN_00200238(reinterpret_cast<u8*>(this), m_Weapons[5].m_eWeaponType);
         return;
     }
-    u8* info = FUN_00407120(*(s32*)(ped + *(s8*)(ped + 0x789) * 0x1C + 0x578));
-    FUN_001ffc90(ped, *(s32*)(info + 0x60));
-    FUN_00200238(ped, 0);
+    u8* info = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
+    FUN_001ffc90(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
+    FUN_00200238(reinterpret_cast<u8*>(this), 0);
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002004b8);
 #endif
@@ -3980,109 +3986,181 @@ void FUN_002005c8(u8* ped) {
 
 // 0x00200660
 #ifdef NON_MATCHING
-void FUN_00200660(u8* ped) {
-    if (((*(u64*)(ped + 0x48) >> 0x34) & 1) != 0) return;
-    if (ped == FUN_0024a430() && (*(u64*)(ped + 0x48) & 0x8000000000000ULL) != 0) return;
-    bool bVar3 = false, bVar2 = false;
-    s32 iVar4 = *(s32*)(D_00486838 + 0x3368);
-    FUN_0038ad60(*(u32*)(D_00486838 + iVar4 * 4 + 0x200), *(u32*)(D_00486838 + iVar4 * 4 + 0x240),
-                 *(u32*)(D_00486838 + iVar4 * 4 + 0x100), *(u32*)(D_00486838 + iVar4 * 4 + 0x140),
-                 *(u32*)(D_00486838 + iVar4 * 4 + 0x180), *(u32*)(D_00486838 + iVar4 * 4 + 0x1C0), ped);
-    FUN_003c3250(ped);
-    f32 afStack_80[4] = {1.0f, 0.0f, 0.0f, 0.0f};
-    if (FUN_0020c310(ped) != 0) {
-        f32 pos[4] = {*(f32*)(ped + 0x30), *(f32*)(ped + 0x34), *(f32*)(ped + 0x38), *(f32*)(ped + 0x3C)};
-        if (FUN_002d1f38(pos, afStack_80, afStack_80) != 0) {
-            bVar2 = (FUN_0040d490() == 0);
+} // extern "C"
+void CPed::PreRender() {
+    if (m_bFlag52) {
+        return;
+    }
+    if (this == reinterpret_cast<CPed*>(FUN_0024a430()) && m_bFlag51) {
+        return;
+    }
+
+    bool useWindModifier = false;
+    bool isDrivingBikeOrOpenTopCar = false;
+    s32 timeIndex = gTimeCycle->m_nCurrentStoredValue;
+    FUN_0038ad60(gTimeCycle->m_fSunDistance[timeIndex], gTimeCycle->m_fSunBlocked[timeIndex],
+                 gTimeCycle->m_fSunCoreX[timeIndex], gTimeCycle->m_fSunCoreY[timeIndex],
+                 gTimeCycle->m_fSunCoronaX[timeIndex], gTimeCycle->m_fSunCoronaY[timeIndex], this);
+    UpdateRpHAnim();
+
+    f32 anyDirectionShift = 1.0f;
+    if (IsPlayer() != 0) {
+        CVectorPad position = m_matrix.pos;
+        if (FUN_002d1f38(&position, &anyDirectionShift, &anyDirectionShift) != 0) {
+            useWindModifier = (FUN_0040d490() == 0);
         }
     }
-    if (*(s32*)(ped + 0x8C4) == 0x37 && *(u8**)(ped + 0x480) != NULL && *(s32*)(*(u8**)(ped + 0x480) + 0x354) == 6) {
-        bVar3 = true;
+
+    if (m_nPedState == PED_DRIVING && m_pMyVehicle != NULL && m_pMyVehicle->m_vehType == 6) {
+        isDrivingBikeOrOpenTopCar = true;
     }
-    if (bVar2 || bVar3) {
-        f32 intensity = 0.0f;
-        if (bVar3) {
-            u8* veh = *(u8**)(ped + 0x480);
-            intensity = *(f32*)(veh + 0x140) * *(f32*)(veh + 0x10) + *(f32*)(veh + 0x144) * *(f32*)(veh + 0x14) + *(f32*)(veh + 0x148) * *(f32*)(veh + 0x18);
-            if (intensity > 0.4f) {
-                FUN_002fa458((intensity - 0.4f) * 1.6666666f, 1.0f, &D_00520D60, *(s32*)(ped + 0x60), 0xCB);
+
+    if (useWindModifier || isDrivingBikeOrOpenTopCar) {
+        f32 windMult = 0.0f;
+        if (isDrivingBikeOrOpenTopCar) {
+            windMult = m_pMyVehicle->m_vecFrictionMoveSpeed.x * m_pMyVehicle->m_matrix.up.x +
+                       m_pMyVehicle->m_vecFrictionMoveSpeed.y * m_pMyVehicle->m_matrix.up.y +
+                       m_pMyVehicle->m_vecFrictionMoveSpeed.z * m_pMyVehicle->m_matrix.up.z;
+            if (windMult > 0.4f) {
+                FUN_002fa458((windMult - 0.4f) * 1.6666666f, 1.0f, &D_00520D60, m_audioEntityId, 0xCB);
             }
         }
-        if (bVar2 && intensity < fabsf(afStack_80[0] - 1.0f)) intensity = fabsf(afStack_80[0] - 1.0f);
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        f32 sc[4];
-        f32 a = D_00486DA4 * intensity;
-        sc[0] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[1] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[2] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(0x11)) * 0x40, sc, 1);
-        a = D_00486DA8 * intensity;
-        sc[0] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[1] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[2] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(0xF)) * 0x40, sc, 1);
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(0x10)) * 0x40, sc, 1);
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(1)) * 0x40, sc, 1);
-        a = D_00486DAC * intensity;
-        sc[0] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[1] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        sc[2] = (1.0f - a) + (2.0f * a) * FUN_004080b8();
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(3)) * 0x40, sc, 1);
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(4)) * 0x40, sc, 1);
+        if (useWindModifier && windMult < fabsf(anyDirectionShift - 1.0f)) {
+            windMult = fabsf(anyDirectionShift - 1.0f);
+        }
+
+        void* hier = FUN_0019b478(m_pRwObject);
+        CVector scale;
+
+        f32 scaleOffset = D_00486DA4 * windMult;
+        scale.x = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.y = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.z = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(0x11)) * 0x40, &scale, 1);
+
+        scaleOffset = D_00486DA8 * windMult;
+        scale.x = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.y = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.z = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(0xF)) * 0x40, &scale, 1);
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(0x10)) * 0x40, &scale, 1);
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(1)) * 0x40, &scale, 1);
+
+        scaleOffset = D_00486DAC * windMult;
+        scale.x = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.y = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        scale.z = (1.0f - scaleOffset) + (2.0f * scaleOffset) * FUN_004080b8();
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(3)) * 0x40, &scale, 1);
+        FUN_002c04e8(reinterpret_cast<u8*>(FUN_0024e878(hier)) +
+                         FUN_0024e880(hier, FUN_003a8270(4)) * 0x40, &scale, 1);
     }
+
     if (D_00486D90 != 0) {
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        f32 sc[4] = {2.5f, 2.5f, 2.5f, 0.0f};
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(2)) * 0x40, sc, 1);
+        void* hier = FUN_0019b478(m_pRwObject);
+        s32 idx = FUN_0024e880(hier, FUN_003a8270(2));
+        s32 mats = FUN_0024e878(hier);
+        CVector scale;
+        FUN_0045cfb8(&scale, 0, 0xC);
+        scale.x = 2.5f;
+        scale.y = 2.5f;
+        scale.z = 2.5f;
+        FUN_002c04e8(reinterpret_cast<u8*>(mats) + idx * 0x40, &scale, 1);
     }
-    if ((*(u64*)(ped + 0x1C8) & 0x400000ULL) != 0 && *(s8*)(ped + 0x786) == 2) {
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        f32 sc[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        FUN_0045cfb8(sc, 0, 0xC);
-        FUN_002c04e8((u8*)FUN_0024e878(hier) + FUN_0024e880(hier, FUN_003a8270(2)) * 0x40, sc, 1);
-        s32 idx = FUN_0024e880(hier, 6);
-        u8* mat = (u8*)FUN_0024e878(hier) + idx * 0x40;
-        if (mat != NULL) FUN_002c04e8(mat, sc, 1);
+
+    if ((m_nPedFlags0 & 0x400000ULL) != 0 && m_nField786 == 2) {
+        void* hier = FUN_0019b478(m_pRwObject);
+        s32 idx = FUN_0024e880(hier, FUN_003a8270(2));
+        s32 mats = FUN_0024e878(hier);
+        CVector zeroScale;
+        FUN_0045cfb8(&zeroScale, 0, 0xC);
+        FUN_002c04e8(reinterpret_cast<u8*>(mats) + idx * 0x40, &zeroScale, 1);
+        s32 extraIdx = FUN_0024e880(hier, 6);
+        s32 extraMats = FUN_0024e878(hier);
+        u8* mat = reinterpret_cast<u8*>(extraMats) + extraIdx * 0x40;
+        if (mat != NULL) {
+            FUN_002c04e8(mat, &zeroScale, 1);
+        }
     }
-    if ((*(u64*)(ped + 0x1C8) & 0x20400000ULL) == 0x20400000ULL && *(s8*)(ped + 0x786) != -1 && (D_004CD124 & 7) > 3) {
-        f32 pt[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        f32 dir[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        s32 bone = *(s32*)(*(u8**)(ped + *(s8*)(ped + 0x786) * 4 + 0x2BC) + 0x14);
-        FUN_00175338(pt, pt, 1, (u8*)FUN_0024e878(hier) + FUN_0024e880(hier, bone) * 0x40);
-        for (u8 i = 0; i < 4; i++) FUN_001e9040(0.0f, 8, pt, dir, 0, NULL, 0, 0, 0);
+
+    if ((m_nPedFlags0 & 0x20400000ULL) == 0x20400000ULL && m_nField786 != -1 &&
+        (CTimer::GetFrameCounter() & 7) > 3) {
+        CVector bloodPos;
+        CVector bloodDir;
+        bloodPos.x = 0.0f;
+        bloodPos.y = 0.0f;
+        bloodPos.z = 0.0f;
+        bloodDir.x = 0.0f;
+        bloodDir.y = 0.0f;
+        bloodDir.z = 0.0f;
+        void* hier = FUN_0019b478(m_pRwObject);
+        s32 bone = m_pFrames[m_nField786]->m_nBoneId;
+        s32 idx = FUN_0024e880(hier, bone);
+        s32 mats = FUN_0024e878(hier);
+        FUN_00175338(&bloodPos, &bloodPos, 1, reinterpret_cast<u8*>(mats) + idx * 0x40);
+
+        switch (m_nField786) {
+        case 2:
+            bloodDir.x = 0.1f * m_matrix.at.x;
+            bloodDir.y = 0.1f * m_matrix.at.y;
+            bloodDir.z = 0.1f * m_matrix.at.z;
+            break;
+        case 3:
+            bloodDir.x = 0.04f * m_matrix.at.x - 0.04f * m_matrix.right.x;
+            bloodDir.y = 0.04f * m_matrix.at.y - 0.04f * m_matrix.right.y;
+            bloodDir.z = 0.04f * m_matrix.at.z - 0.04f * m_matrix.right.z;
+            break;
+        case 4:
+            bloodDir.x = 0.04f * m_matrix.at.x + 0.04f * m_matrix.right.x;
+            bloodDir.y = 0.04f * m_matrix.at.y + 0.04f * m_matrix.right.y;
+            bloodDir.z = 0.04f * m_matrix.at.z + 0.04f * m_matrix.right.z;
+            break;
+        case 7:
+        case 8:
+            bloodDir.x = 0.04f * m_matrix.at.x + 0.05f * m_matrix.up.x;
+            bloodDir.y = 0.04f * m_matrix.at.y + 0.05f * m_matrix.up.y;
+            bloodDir.z = 0.04f * m_matrix.at.z + 0.05f * m_matrix.up.z;
+            break;
+        default:
+            break;
+        }
+
+        for (u8 i = 0; i < 4; i++) {
+            FUN_001e9040(0.0f, 8, &bloodPos, &bloodDir, 0, NULL, 0, 0, 0);
+        }
     }
-    if (D_004CD144 <= 0.3f || D_006F4CF8 <= 15.0f) return;
-    f32 dx = D_006F4500 - *(f32*)(ped + 0x30), dy = D_006F4504 - *(f32*)(ped + 0x34), dz = D_006F4508 - *(f32*)(ped + 0x38);
-    if (sqrtf(dx*dx + dy*dy + dz*dz) >= 25.0f) return;
-    bool doRain = true;
-    u8* cm = *(u8**)(*(u32*)(*(s16*)(ped + 0x56) * 4 + (u8*)D_00486518) + 0x14);
-    f32* wind = (f32*)FUN_0024a238();
-    if (fabsf(wind[0]) <= 0.05f && fabsf(wind[1]) <= 0.05f) {
-        s32 st = *(s32*)(ped + 0x8C4);
-        if (st != 0x2D && st != 0x39 && st != 0x3A && st != 0x10 && st != 0x11 &&
-            FUN_001d8d78(0.3f, ped) != 0 && FUN_002159a8(ped, *(void**)(ped + 0x50), 0xC) != NULL) {
-            doRain = false;
+
+    if (D_004CD144 <= 0.3f || TheCamera.SoundDistUp <= 15.0f) {
+        return;
+    }
+    f32 dx = TheCamera.m_matrix.pos.x - m_matrix.pos.x;
+    f32 dy = TheCamera.m_matrix.pos.y - m_matrix.pos.y;
+    f32 dz = TheCamera.m_matrix.pos.z - m_matrix.pos.z;
+    if (CVectorSqrt(dx * dx + dy * dy + dz * dz) >= 25.0f) {
+        return;
+    }
+
+    bool doRainSplash = true;
+    CColModel* volatile colModel = CModelInfo::ms_modelInfoPtrs[m_nModelIndex]->GetColModel();
+    CVector* wind = reinterpret_cast<CVector*>(FUN_0024a238());
+    if (fabsf(wind->x) <= 0.05f && fabsf(wind->y) <= 0.05f) {
+        if (m_nPedState == 0x2D || m_nPedState == 0x39 || m_nPedState == 0x3A ||
+            m_nPedState == 0x10 || m_nPedState == 0x11 ||
+            FUN_001d8d78(0.3f, this) == 0 ||
+            FUN_002159a8(this, m_pRwObject, 0xC) != NULL) {
+            doRainSplash = false;
         }
     } else {
-        doRain = false;
+        doRainSplash = false;
     }
-    u8 numSpheres = *(u8*)(cm + 0x34);
-    if (!doRain || numSpheres == 0) return;
-    f32* spheres = *(f32**)(cm + 0x38);
-    for (s32 i = 0; i < (s32)numSpheres; i++) {
-        f32* sp = spheres + i * 8;
-        u8 b = *(u8*)((u8*)sp + 0x11);
-        if (b == 2 || b == 3 || b == 6) {
-            f32 wx = *(f32*)(ped + 0x00)*sp[0] + *(f32*)(ped + 0x10)*sp[1] + *(f32*)(ped + 0x20)*sp[2] + *(f32*)(ped + 0x30);
-            f32 wy = *(f32*)(ped + 0x04)*sp[0] + *(f32*)(ped + 0x14)*sp[1] + *(f32*)(ped + 0x24)*sp[2] + *(f32*)(ped + 0x34);
-            f32 wz = *(f32*)(ped + 0x08)*sp[0] + *(f32*)(ped + 0x18)*sp[1] + *(f32*)(ped + 0x28)*sp[2] + *(f32*)(ped + 0x38) + sp[3] * 0.7f;
-            f32 ppos[4] = {wx - 0.15f + 0.3f * FUN_004080b8(), wy - 0.15f + 0.3f * FUN_004080b8(), wz, 0.0f};
-            f32 pdir[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-            FUN_001e9040(0.0f, 0x26, ppos, pdir, 0, NULL, 0, FUN_00408058() & 1, 0);
-        }
-    }
+    (void)doRainSplash;
+    (void)colModel;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00200660);
 #endif
