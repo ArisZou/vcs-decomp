@@ -182,6 +182,7 @@ struct CCam {
     bool Process_WheelCam(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_00299998");
     void Process_Player_Fallen_Water(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_002994e8");
     void Process_SpecialFixedForSyphon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_00299610");
+    void Process_LockOn(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_0029c280");
     void GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) __asm__("FUN_00297bc8");
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
     bool ProcessArrestCamOne(void) __asm__("FUN_0029a8f0");
