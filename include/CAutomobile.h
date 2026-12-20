@@ -296,11 +296,12 @@ struct CAutoPilot {
             s32 m_nTimeEnteredCurve; // 0x70..0x73 (0x1F0..0x1F3)
             s32 m_nTimeToSpendOnCurrentCurve; // 0x74..0x77 (0x1F4..0x1F7)
             u32 m_nAntiReverseTimer; // 0x78..0x7B (0x1F8..0x1FB)
-            u8 m_pad7C[0x04];       // 0x7C..0x7F (0x1FC..0x1FF)
+            u32 m_nTimeToStartMission; // 0x7C..0x7F (0x1FC..0x1FF)
             u32 m_nTimeTempAction;  // 0x80..0x83 (0x200..0x203)
             u32 m_pad84;            // 0x84..0x87 (0x204..0x207)
             f32 m_fMaxTrafficSpeed; // 0x88 (0x208)
-            u8 m_pad8C[0x08];       // 0x8C..0x93 (0x20C..0x213)
+            f32 m_fCruiseSpeedMultiplier; // 0x8C (0x20C)
+            f32 m_fPositionAlongCurrentCurve; // 0x90 (0x210)
         };
     };
     s8 m_nDrivingStyle;             // 0x94 (0x214)
@@ -384,13 +385,14 @@ public:
             u64 m_bLowVehicle : 1;   // 0x260 bit 51
             u64 m_bComedyControls : 1; // 0x260 bit 52
             u64 m_bWarnedPeds : 1;   // 0x260 bit 53
-            u64 m_nFlags260Pad54_55 : 2;
+            u64 m_nFlags260Pad54 : 1;
+            u64 m_bExtendedRange : 1; // 0x260 bit 55
             u64 m_bTakeLessDamage : 1; // 0x260 bit 56
             u64 m_bIsDamaged : 1;       // 0x260 bit 57
             u64 m_nFlags260Pad58 : 1;   // 0x260 bit 58
             u64 m_bFadeOut : 1;         // 0x260 bit 59
             u64 m_bIsBeingCarJacked : 1; // 0x260 bit 60
-            u64 m_nFlags260Pad61 : 1;
+            u64 m_bCreateRoadBlockPeds : 1; // 0x260 bit 61
             u64 m_bCanBeDamaged : 1; // 0x260 bit 62
             u64 m_bUsingSpecialColModel : 1; // 0x260 bit 63
         };
@@ -427,7 +429,7 @@ public:
     };
     u8 m_nUnk270;                   // 0x270
     u8 m_nAmmoInClip;               // 0x271 (used by boat guns)
-    u8 m_pad272;                    // 0x272
+    u8 m_nRoadblockType;            // 0x272
     u8 m_bGarageTurnedLightsOff;    // 0x273
     f32 m_fWheelSpin;               // 0x274..0x277
     f32 m_fMaxHealth;               // 0x278..0x27B
