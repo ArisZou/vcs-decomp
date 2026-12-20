@@ -16,7 +16,10 @@ extern "C" {
 
     typedef C2dEffect CEffectPart;
     struct CEffectEntry {
-        u32 id;
+        union {
+            u32 id;
+            CPlaceable* m_pVehicle;
+        };
         u8 pad04[0xC];
         CEffectPart parts[4];
     };
@@ -225,8 +228,12 @@ extern "C" {
     void StripTextFormatting(u16* str) __asm__("FUN_003fb290");
     void InitOcclusionTables(void) __asm__("FUN_003fb408");
     void CWeaponModelInfo_StaticInit(s32 initialize, u32 priority) __asm__("FUN_003fb580");
-    void FUN_003fd978(s32 a, s32 b);
-    void FUN_003fda10(s32 a, s32 b);
+    s32 CEntity_IsEntityOccluded(CEntity* self) __asm__("FUN_003fd028");
+    s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) __asm__("FUN_003fd528");
+    s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) __asm__("FUN_003fd650");
+    void StaticInit_NoOp(s32 initialize, s32 priority) __asm__("FUN_003fd978");
+    void StaticInit_DefaultStates(s32 initialize, s32 priority) __asm__("FUN_003fda10");
+    CEffectEntry* CVehicleToEffect_Construct(CEffectEntry* self, CPlaceable* pVehicle) __asm__("FUN_003fdb28");
     void FUN_003fde50(void* dst, void* src);
     void FUN_003fe378(CPedAttractorManager* manager, C2dEffect* pEffect);
     void FUN_003fe4d8(CPedAttractor* self, u32 flags);
@@ -1304,7 +1311,7 @@ s32 FUN_003fcf80(CLineList* self, f32 p1, f32 p2, f32 p3) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_003fd028(CEntity* self) {
+s32 CEntity_IsEntityOccluded(CEntity* self) {
     if (D_004CD670 == 0) {
         return 0;
     }
@@ -1378,7 +1385,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd028);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003fd528(f32 scale, CVectorPad* pos) {
+s32 COcclusion_IsPositionOccluded(f32 scale, CVectorPad* pos) {
     if (D_004CD670 == 0) {
         return 0;
     }
@@ -1407,7 +1414,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd528);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003fd650(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
+s32 COcclusion_IsAABoxOccluded(f32 dx, f32 dy, f32 dz, const CVectorPad* pos) {
     if (D_004CD670 == 0) {
         return 0;
     }
@@ -1481,8 +1488,8 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd650);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003fd978(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void StaticInit_NoOp(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
         // The original body runs two seven-iteration trivial initialization
         // loops with no memory or call side effects.
         for (s32 i = 0; i < 7; i++) {
@@ -1495,13 +1502,13 @@ void FUN_003fd978(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fd978);
 #endif
 
-void FUN_003fd9e0(void) { FUN_003fd978(1, 0xFFFF); }
+void FUN_003fd9e0(void) { StaticInit_NoOp(1, 0xFFFF); }
 
 INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FDA00);
 
 #ifdef NON_MATCHING
-void FUN_003fda10(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
+void StaticInit_DefaultStates(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
         D_00712450.unk04 = 0.0f;
         D_00712450.unk08 = 0.0f;
         D_00712450.unk0C = 0.0f;
@@ -1527,11 +1534,11 @@ void FUN_003fda10(s32 a, s32 b) {
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fda10);
 #endif
 
-void FUN_003fdb08(void) { FUN_003fda10(1, 0xFFFF); }
+void FUN_003fdb08(void) { StaticInit_DefaultStates(1, 0xFFFF); }
 
 #ifdef NON_MATCHING
-CEffectEntry* FUN_003fdb28(CEffectEntry* self, CPlaceable* pVehicle) {
-    self->id = reinterpret_cast<u32>(pVehicle);
+CEffectEntry* CVehicleToEffect_Construct(CEffectEntry* self, CPlaceable* pVehicle) {
+    self->m_pVehicle = pVehicle;
 
     CRGBA col;
     col.r = 0;
@@ -1664,7 +1671,7 @@ C2dEffect* FUN_003fe038(CPedAttractorManager* self, CPlaceable* pVehicle, const 
     }
 
     CEffectEntry temp;
-    FUN_003fdb28(&temp, pVehicle);
+    CVehicleToEffect_Construct(&temp, pVehicle);
     C2dEffect* result = FUN_003fdf00(reinterpret_cast<CVehicleToEffect*>(&temp), pos);
 
     if (list->end == list->capacity) {
