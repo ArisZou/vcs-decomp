@@ -18,7 +18,7 @@
 
 struct WaterNode {
     WaterNode* next;
-    s32 val;
+    CEntity** ref;
 };
 
 struct AlphaNode {
@@ -351,7 +351,6 @@ extern "C" {
     void FUN_0026a6e0(f32, f32, f32, f32, f32, f32, f32, CPathFind*, u8, u8);
     void FUN_0026ac98(f32, f32, f32, f32, f32, f32, CPathFind*);
     void FUN_0035d610(CEntity*, s32);
-    void FUN_0036d548(CEntity*);
     WaterRenderNode* FUN_0036db80(WaterRenderNode*);
     WaterRenderNode* FUN_0036de58(WaterRenderNode*);
     WaterRenderNode* FUN_0036e100(WaterRenderNode*);
@@ -440,7 +439,6 @@ extern "C" {
     void FUN_002fa808(void* audio, s32 sound, s32 arg3);
     s32 FUN_003e6938(CEntity* veh);
     u8 FUN_001f1698(CPed* ped);
-    void FUN_0036d480(CEntity* target, s32 ref) __attribute__((noinline));
     s32 FUN_0040d3e0(void);
     s32 FUN_0040d3f0(void);
     CCullZone* FUN_0040d130(void);
@@ -484,6 +482,9 @@ extern "C" {
     s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) __asm__("FUN_0036cc98");
     s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) __asm__("FUN_0036cdf0");
     s32 CommandGetClosestStraightRoad(CRunningScript* script) __asm__("FUN_0036ce98");
+    s32 CommandGetNthClosestCarNode(CRunningScript* script) __asm__("FUN_0036d008");
+    s32 CommandGetNthClosestCharNode(CRunningScript* script) __asm__("FUN_0036d140");
+    s32 CommandGetClosestWaterNode(CRunningScript* script) __asm__("FUN_0036d2f0");
 }
 
 extern "C" f32 FUN_0036c4f8(u8* param_1) {
@@ -929,8 +930,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036ce98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036d008(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, (s32*)D_0050DEF8);
+s32 CommandGetNthClosestCarNode(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -944,7 +945,7 @@ extern "C" s32 FUN_0036d008(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 skipCount = ((s32*)D_0050DEF8)[3] - 1;
+    s32 skipCount = reinterpret_cast<s32*>(D_0050DEF8)[3] - 1;
     s32 result = FUN_00268cf0(999999.9f, D_00487490, &pos, 0, 1, 1, skipCount, 0);
     FUN_0026b200(&pos, D_00487490, result);
 
@@ -960,8 +961,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d008);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036d140(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 4, (s32*)D_0050DEF8);
+s32 CommandGetNthClosestCharNode(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -975,7 +976,7 @@ extern "C" s32 FUN_0036d140(CRunningScript* script) {
     pos.y = y;
     pos.z = z;
 
-    s32 skipCount = ((s32*)D_0050DEF8)[3] - 1;
+    s32 skipCount = reinterpret_cast<s32*>(D_0050DEF8)[3] - 1;
     s32 nodeIdx = FUN_00268cf0(999999.9f, D_00487490, &pos, 1, 1, 1, skipCount, 0);
     CPathNode* node = &D_00487490->m_pathNodes[nodeIdx];
     pos.x = node->GetX();
@@ -994,8 +995,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036d140);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036d2f0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+s32 CommandGetClosestWaterNode(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -1026,75 +1027,79 @@ extern "C" void FUN_0036d428(void) {
     D_004CD5B8 = D_007477B0;
     for (s16 i = 0; i < 800; i++) {
         D_007477B0[i].next = &D_007477B0[i + 1];
-        D_007477B0[i].val = 0;
+        D_007477B0[i].ref = NULL;
     }
     D_007477B0[799].next = NULL;
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (bitfield/register allocation diff)
-extern "C" void FUN_0036d480(CEntity* param_1, s32 param_2) {
-    if (param_1->m_nFlags1_3 != 1) {
-        WaterNode* node = (WaterNode*)param_1->m_pEntry;
-        while (node != NULL) {
-            if (node->val == param_2) {
-                return;
-            }
-            node = node->next;
+// Logic-verified against SLUS_215.90
+void CEntity::RegisterReference(CEntity** ref) {
+    if (m_nFlags1_3 == 1) {
+        return;
+    }
+    WaterNode* node = static_cast<WaterNode*>(m_pEntry);
+    while (node != NULL) {
+        if (node->ref == ref) {
+            return;
         }
-        WaterNode* freeNode = D_004CD5B8;
-        if (freeNode != NULL) {
-            D_004CD5B8 = freeNode->next;
-            freeNode->next = (WaterNode*)param_1->m_pEntry;
-            param_1->m_pEntry = freeNode;
-            freeNode->val = param_2;
-        }
+        node = node->next;
+    }
+    WaterNode* freeNode = D_004CD5B8;
+    if (freeNode != NULL) {
+        D_004CD5B8 = freeNode->next;
+        freeNode->next = static_cast<WaterNode*>(m_pEntry);
+        m_pEntry = freeNode;
+        freeNode->ref = ref;
     }
 }
 
-// Logic-verified against ee-gcc2.95.3 (register allocation diff)
-extern "C" void FUN_0036d4f8(CEntity* param_1, s32 param_2) {
-    WaterNode* node = (WaterNode*)param_1->m_pEntry;
+// Logic-verified against SLUS_215.90
+void CEntity::CleanUpOldReference(CEntity** ref) {
+    WaterNode* node = static_cast<WaterNode*>(m_pEntry);
     if (node != NULL) {
-        s32 val = node->val;
-        WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
+        WaterNode* prev = NULL;
         while (true) {
-            if (val == param_2) {
-                *prev = node->next;
+            if (node->ref == ref) {
+                if (prev == NULL) {
+                    m_pEntry = node->next;
+                } else {
+                    prev->next = node->next;
+                }
                 node->next = D_004CD5B8;
                 D_004CD5B8 = node;
                 return;
             }
-            prev = &node->next;
+            prev = node;
             node = node->next;
             if (node == NULL) {
                 break;
             }
-            val = node->val;
         }
     }
 }
 
-// Logic-verified against ee-gcc2.95.3 (bitfield/register allocation diff)
-extern "C" void FUN_0036d548(CEntity* param_1) {
-    if (param_1->m_nFlags1_3 != 6) {
-        WaterNode* node = (WaterNode*)param_1->m_pEntry;
-        while (node != NULL) {
-            CEntity** ptr = (CEntity**)node->val;
-            if (*ptr == param_1) {
-                *ptr = NULL;
-            }
+// Logic-verified against SLUS_215.90
+void CEntity::ResolveReferences() {
+    if (m_nFlags1_3 == 6) {
+        return;
+    }
+    WaterNode* node = static_cast<WaterNode*>(m_pEntry);
+    while (node != NULL) {
+        CEntity** ptr = node->ref;
+        if (*ptr == this) {
+            *ptr = NULL;
+        }
+        node = node->next;
+    }
+    node = static_cast<WaterNode*>(m_pEntry);
+    if (node != NULL) {
+        while (node->next != NULL) {
             node = node->next;
         }
-        node = (WaterNode*)param_1->m_pEntry;
-        if (node != NULL) {
-            while (node->next != NULL) {
-                node = node->next;
-            }
-            node->next = D_004CD5B8;
-            D_004CD5B8 = (WaterNode*)param_1->m_pEntry;
-            param_1->m_pEntry = NULL;
-        }
+        node->next = D_004CD5B8;
+        D_004CD5B8 = static_cast<WaterNode*>(m_pEntry);
+        m_pEntry = NULL;
     }
 }
 #else
@@ -1109,7 +1114,7 @@ extern "C" void FUN_0036d5e8(CEntity* param_1) {
     WaterNode* node = (WaterNode*)param_1->m_pEntry;
     WaterNode** prev = (WaterNode**)&param_1->m_pEntry;
     while (node != NULL) {
-        CEntity** ptr = (CEntity**)node->val;
+        CEntity** ptr = node->ref;
         if (*ptr != param_1) {
             WaterNode* next = node->next;
             *prev = next;
@@ -1125,10 +1130,10 @@ extern "C" void FUN_0036d5e8(CEntity* param_1) {
 
 extern "C" void FUN_0036d640(void) {
     if (FUN_0024a2d0() != NULL) {
-        FUN_0036d548((CEntity*)FUN_0024a2d0());
+        static_cast<CEntity*>(FUN_0024a2d0())->ResolveReferences();
     }
     if (FUN_0024a430() != NULL) {
-        FUN_0036d548((CEntity*)FUN_0024a430());
+        static_cast<CEntity*>(FUN_0024a430())->ResolveReferences();
     }
 }
 
@@ -3862,11 +3867,12 @@ extern "C" void FUN_00372450(CCamera* cam) {
         cam->m_bRestoreByJumpCut = 0;
         cam->Cams[cam->ActiveCam].ResetStatics = 1;
         if (cam->m_pTargetEntity != NULL) {
-            FUN_0036d480((CEntity*)cam->m_pTargetEntity, (s32)&cam->m_pTargetEntity);
+            static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
+                reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
         }
         if (cam->Cams[cam->ActiveCam].CamTargetEntity != NULL) {
-            FUN_0036d480(cam->Cams[cam->ActiveCam].CamTargetEntity,
-                         (s32)&cam->Cams[cam->ActiveCam].CamTargetEntity);
+            cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(
+                &cam->Cams[cam->ActiveCam].CamTargetEntity);
         }
         cam->CarZoomValueSmooth = cam->CarZoomValue;
         cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
@@ -4186,7 +4192,8 @@ obbe_done:
                 cam->Cams[cam->ActiveCam].ResetStatics = 1;
                 refEntity = cam->Cams[cam->ActiveCam].CamTargetEntity;
                 if (cam->m_pTargetEntity != NULL) {
-                    FUN_0036d480((CEntity*)cam->m_pTargetEntity, (s32)&cam->m_pTargetEntity);
+                    static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
+                reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
                 }
                 if (refEntity != NULL) {
                     goto shared_cam_target_ref;
@@ -4198,7 +4205,8 @@ obbe_done:
                 }
                 FUN_0037c9c8(cam, D_006F43E0);
                 if (cam->m_pTargetEntity != NULL) {
-                    FUN_0036d480((CEntity*)cam->m_pTargetEntity, (s32)&cam->m_pTargetEntity);
+                    static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
+                reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
                 }
                 refEntity = cam->Cams[cam->ActiveCam].CamTargetEntity;
                 if (refEntity != NULL) {
@@ -4340,7 +4348,8 @@ call_start_transition_shared:
     FUN_0037c9c8(cam, transitionMode);
 shared_target_refs:
     if (cam->m_pTargetEntity != NULL) {
-        FUN_0036d480((CEntity*)cam->m_pTargetEntity, (s32)&cam->m_pTargetEntity);
+        static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
+                reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
     }
     refEntity = cam->Cams[cam->ActiveCam].CamTargetEntity;
     if (refEntity != NULL) {
@@ -4349,7 +4358,7 @@ shared_target_refs:
     goto done_transition_update;
 
 shared_cam_target_ref:
-    FUN_0036d480(refEntity, (s32)&cam->Cams[cam->ActiveCam].CamTargetEntity);
+    refEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
     goto done_transition_update;
 
 apply_jumpcut:
@@ -4375,11 +4384,12 @@ apply_jumpcut:
         cam->Cams[(cam->ActiveCam + 1) & 1].m_vecLastAboveWaterCamPosition;
     cam->m_bJust_Switched = 1;
     if (cam->m_pTargetEntity != NULL) {
-        FUN_0036d480((CEntity*)cam->m_pTargetEntity, (s32)&cam->m_pTargetEntity);
+        static_cast<CEntity*>(cam->m_pTargetEntity)->RegisterReference(
+                reinterpret_cast<CEntity**>(&cam->m_pTargetEntity));
     }
     if (cam->Cams[cam->ActiveCam].CamTargetEntity != NULL) {
-        FUN_0036d480(cam->Cams[cam->ActiveCam].CamTargetEntity,
-                     (s32)&cam->Cams[cam->ActiveCam].CamTargetEntity);
+        cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(
+            &cam->Cams[cam->ActiveCam].CamTargetEntity);
     }
     cam->CarZoomValueSmooth = cam->CarZoomValue;
     cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
