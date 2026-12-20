@@ -308,6 +308,11 @@ struct cAudioManager {
     void ServiceSoundEffects() __asm__("FUN_002a6ed0");
     u8 ComputeVolume(u8 emittingVolume, f32 maxDistance, f32 distance) __asm__("FUN_002a7120");
     void TranslateEntity(const CVector* in, CVector* out) __asm__("FUN_002a71c0");
+    s32 ComputeFrontRearMix(f32 dist, CVector* vec) __asm__("FUN_002a72c8");
+    s32 ComputePan(f32 dist, CVector* vec) __asm__("FUN_002a7370");
+    u32 ComputeDopplerEffectedFrequency(u32 oldFreq, f32 position1, f32 position2, f32 speedMultiplier) __asm__("FUN_002a7410");
+    s32 RandomDisplacement(u32 seed) __asm__("FUN_002a7560");
+    void InterrogateAudioEntities() __asm__("FUN_002a75d8");
     void DoPoliceRadioCrackle();
     void InitialisePoliceRadio() __asm__("FUN_0027f1e8");
     void ResetPoliceRadio();
@@ -315,7 +320,7 @@ struct cAudioManager {
     void AgeCrimes() __asm__("FUN_0027ff60");
     void ReportCrime(s32 type, const CVectorPad& pos);
     void PlaySuspectLastSeen(f32 x, f32 y, f32 z);
-    void AddSampleToRequestedQueue(u8) __asm__("FUN_002a7658");
+    void AddSampleToRequestedQueue(u8 lcsFlag) __asm__("FUN_002a7658");
     void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
     void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");
     s32 ProcessVehicleEngine(cVehicleParams& params) __asm__("FUN_003568c8");

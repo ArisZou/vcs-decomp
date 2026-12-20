@@ -247,6 +247,10 @@ extern "C" {
     void FUN_002a6ed0(cAudioManager*);
     u32 FUN_002a7120(f32, f32, void*, u32);
     void FUN_002a71c0(cAudioManager*, const CVector*, CVector*);
+    u32 FUN_002a72c8(f32, cAudioManager*, const CVector*);
+    u32 FUN_002a7370(f32, cAudioManager*, const CVector*);
+    u32 FUN_002a7410(cAudioManager*, u32, f32, f32, f32);
+    s32 FUN_002a7560(cAudioManager*, u32);
     void FUN_002a75d8(cAudioManager*);
     void FUN_002a7658(void*, s32);
     void FUN_002a78b0(cAudioManager*, u8);
@@ -3963,8 +3967,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a71c0);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::ComputeFrontRearMix
-extern "C" u32 FUN_002a72c8(f32 dist, cAudioManager* self, const CVector* vec) {
+s32 cAudioManager::ComputeFrontRearMix(f32 dist, CVector* vec) {
     s32 index = (s32)(vec->y / (dist * 0.015625f));
     if (index < 0) {
         index = -index;
@@ -3977,9 +3980,9 @@ extern "C" u32 FUN_002a72c8(f32 dist, cAudioManager* self, const CVector* vec) {
         if (result > 0x7f) {
             result = 0x7f;
         }
-        return result;
+        return (s32)result;
     }
-    u32 result = 0x3f - (u32)D_00487F90[index];
+    s32 result = 0x3f - (s32)D_00487F90[index];
     if (result < 1) {
         result = 0;
     }
@@ -3990,8 +3993,7 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a72c8);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::ComputePan
-extern "C" u32 FUN_002a7370(f32 dist, cAudioManager* self, const CVector* vec) {
+s32 cAudioManager::ComputePan(f32 dist, CVector* vec) {
     s32 index = (s32)(vec->x / (dist * 0.015625f));
     if (index < 0) {
         index = -index;
@@ -4004,10 +4006,10 @@ extern "C" u32 FUN_002a7370(f32 dist, cAudioManager* self, const CVector* vec) {
         if (result > 0x6b) {
             result = 0x6b;
         }
-        return result;
+        return (s32)result;
     }
-    u32 result = 0x3f - (u32)D_00487F90[index];
-    if ((s32)result < 0x14) {
+    s32 result = 0x3f - (s32)D_00487F90[index];
+    if (result < 0x14) {
         result = 0x14;
     }
     return result;
@@ -4017,28 +4019,21 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7370);
 #endif
 
 #ifdef NON_MATCHING
-static inline f32 AudioFabs(f32 x) {
-    f32 res;
-    __asm__("abs.s %0, %1" : "=f"(res) : "f"(x));
-    return res;
-}
-
-// cAudioManager::ComputeDopplerEffectedFrequency
-extern "C" u32 FUN_002a7410(cAudioManager* self, u32 oldFreq, f32 position1,
-                            f32 position2, f32 speedMultiplier) {
+u32 cAudioManager::ComputeDopplerEffectedFrequency(u32 oldFreq, f32 position1,
+                                                   f32 position2, f32 speedMultiplier) {
     u32 newFreq = oldFreq;
     if (FUN_00377410(&TheCamera) == 0 && speedMultiplier != 0.0f) {
         f32 dist = position2 - position1;
         if (dist != 0.0f) {
-            f32 speedOfSource = (dist / (f32)self->m_nTimeSpent) * speedMultiplier;
-            if (self->m_fSpeedOfSound > AudioFabs(speedOfSource)) {
+            f32 speedOfSource = (dist / (f32)m_nTimeSpent) * speedMultiplier;
+            if (m_fSpeedOfSound > AbsF(speedOfSource)) {
                 if (speedOfSource > 1.5f) {
                     speedOfSource = 1.5f;
                 } else if (speedOfSource < -1.5f) {
                     speedOfSource = -1.5f;
                 }
-                newFreq = (u32)FUN_0030c984(((f32)oldFreq * self->m_fSpeedOfSound) /
-                                            (speedOfSource + self->m_fSpeedOfSound));
+                newFreq = (u32)FUN_0030c984(((f32)oldFreq * m_fSpeedOfSound) /
+                                            (speedOfSource + m_fSpeedOfSound));
             }
         }
     }
@@ -4049,13 +4044,12 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7410);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::RandomDisplacement
-extern "C" s32 FUN_002a7560(cAudioManager* self, u32 seed) {
+s32 cAudioManager::RandomDisplacement(u32 seed) {
     if (seed == 0) {
         return 0;
     }
     u32 idx = (seed + D_00487FD4) % 5;
-    u32 val = self->m_anRandomTable[idx] % seed;
+    u32 val = m_anRandomTable[idx] % seed;
     D_00487FD4 += val;
     if (val & 1) {
         D_00487FD0 = !D_00487FD0;
@@ -4067,14 +4061,14 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7560);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::InterrogateAudioEntities
-extern "C" void FUN_002a75d8(cAudioManager* self) {
-    if (self->m_nActiveEntities != 0) {
-        u32* p = self->m_aAudioEntityOrderList;
-        for (u32 i = 0; i < self->m_nActiveEntities; i++, p++) {
-            FUN_001b5b18(self, *p);
-            self->m_asAudioEntities[*p].m_AudioEvents = 0;
-        }
+void cAudioManager::InterrogateAudioEntities() {
+    if (m_nActiveEntities == 0) {
+        return;
+    }
+    u32* entity = m_aAudioEntityOrderList;
+    for (u32 i = 0; i < m_nActiveEntities; i++, entity++) {
+        FUN_001b5b18(this, *entity);
+        m_asAudioEntities[*entity].m_AudioEvents = 0;
     }
 }
 #else
@@ -4082,54 +4076,49 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a75d8);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::AddSampleToRequestedQueue
-extern "C" void FUN_002a7658(void* param_1, s32 param_2) {
-    cAudioManager* self = (cAudioManager*)param_1;
-    u8 lcsFlag = (u8)param_2;
-
-    if (self->m_sQueueSample.m_nSampleIndex >= 0x1752) {
+void cAudioManager::AddSampleToRequestedQueue(u8 lcsFlag) {
+    if (m_sQueueSample.m_nSampleIndex >= 0x1752) {
         return;
     }
 
-    u32 finalPriority = self->m_sQueueSample.m_nPriority *
-                        (0x7f - (u32)self->m_sQueueSample.m_nVolume);
-    u8 sampleIndex = self->m_nRequestedCount[self->m_nActiveQueue];
-    if (sampleIndex < self->m_nActiveSamples) {
-        self->m_nRequestedCount[self->m_nActiveQueue] = sampleIndex + 1;
+    u32 finalPriority = m_sQueueSample.m_nPriority *
+                        (0x7f - (u32)m_sQueueSample.m_nVolume);
+    u8 sampleIndex = m_nRequestedCount[m_nActiveQueue];
+    if (sampleIndex < m_nActiveSamples) {
+        m_nRequestedCount[m_nActiveQueue] = sampleIndex + 1;
     } else {
-        sampleIndex = self->m_aRequestedOrderList[self->m_nActiveQueue][self->m_nActiveSamples - 1];
-        if (self->m_aRequestedQueue[self->m_nActiveQueue][sampleIndex].m_nFinalPriority <= finalPriority) {
+        sampleIndex = m_aRequestedOrderList[m_nActiveQueue][m_nActiveSamples - 1];
+        if (m_aRequestedQueue[m_nActiveQueue][sampleIndex].m_nFinalPriority <= finalPriority) {
             return;
         }
     }
 
-    self->m_sQueueSample.m_nFinalPriority = finalPriority;
-    self->m_sQueueSample.m_bIsPlayingFinished = 0;
+    m_sQueueSample.m_nFinalPriority = finalPriority;
+    m_sQueueSample.m_bIsPlayingFinished = 0;
 
-    if (self->m_sQueueSample.m_bIs2D != 0 || FUN_0040d450() != 0) {
-        self->m_sQueueSample.m_bReflections = 0;
-        self->m_sQueueSample.m_bReverb = 0;
+    if (m_sQueueSample.m_bIs2D != 0 || FUN_0040d450() != 0) {
+        m_sQueueSample.m_bReflections = 0;
+        m_sQueueSample.m_bReverb = 0;
     }
 
     u8 reflections = 0;
-    if (self->m_bDynamicAcousticModelingStatus != 0 &&
-        self->m_sQueueSample.m_nLoopCount != 0) {
-        reflections = self->m_sQueueSample.m_bReflections;
+    if (m_bDynamicAcousticModelingStatus != 0 && m_sQueueSample.m_nLoopCount != 0) {
+        reflections = m_sQueueSample.m_bReflections;
     } else {
-        self->m_sQueueSample.m_bReverb = 0;
+        m_sQueueSample.m_bReverb = 0;
     }
-    self->m_sQueueSample.m_bReflections = 0;
+    m_sQueueSample.m_bReflections = 0;
 
-    if (self->m_bIsSurround != 0 && self->m_sQueueSample.m_bIs2D != 0) {
-        self->m_sQueueSample.m_nFrontRearPan = 30;
+    if (m_bIsSurround != 0 && m_sQueueSample.m_bIs2D != 0) {
+        m_sQueueSample.m_nFrontRearPan = 30;
     }
 
-    self->m_sQueueSample.field_51_lcs = lcsFlag;
-    self->m_aRequestedQueue[self->m_nActiveQueue][sampleIndex] = self->m_sQueueSample;
-    FUN_002a78b0(self, sampleIndex);
+    m_sQueueSample.field_51_lcs = lcsFlag;
+    m_aRequestedQueue[m_nActiveQueue][sampleIndex] = m_sQueueSample;
+    FUN_002a78b0(this, sampleIndex);
 
     if (reflections != 0) {
-        FUN_002a7998(self);
+        FUN_002a7998(this);
     }
 }
 #else
