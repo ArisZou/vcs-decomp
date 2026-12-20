@@ -504,7 +504,7 @@ extern "C" {
     s32 BuildMeshDrawPackets(CWorld2MeshDrawDesc* desc, u32 count, u32 mask,
                              CWorld2SlotLayout* layout) __asm__("FUN_0019bd10");
     u16* ParseToken(u16*, u8*, s32*, s32*) __asm__("func_001A7778");
-    u16* func_001A7930(u16*);
+    u16* ParseTextColourTag(u16*) __asm__("func_001A7930");
 
     /* Forward declarations for functions in this unit */
     void FUN_0019aca8(void*, luaL_Buffer*);
@@ -4908,87 +4908,87 @@ u16* ParseToken(u16* text, u8* colour, s32* flash, s32* bold) {
 INCLUDE_ASM("asm/nonmatchings/world2", func_001A7778);
 #endif
 #ifdef NON_MATCHING
-u16* func_001A7930(u16* text) {
+u16* ParseTextColourTag(u16* text) {
     u16* p = text + 1;
     D_004E5C20.m_nActive = 0;
     if ((D_004E5C20.m_nColorBits & 0xFFFFFF) != 0) {
         switch (*p) {
-        case 0x42:
+        case 'B':
             D_004E5C20.m_nToggle20 = (D_004E5C20.m_nToggle20 == 0);
             break;
-        case 0x62:
+        case 'b':
             D_004E5C20.m_nRed = 0x1B;
             D_004E5C20.m_nGreen = 0x59;
             D_004E5C20.m_nBlue = 0x82;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x66:
+        case 'f':
             D_004E5C20.m_nToggle1F = (D_004E5C20.m_nToggle1F == 0);
             if (!D_004E5C20.m_nToggle1F) {
                 D_004E5C20.m_nFlag03 = 0xFF;
             }
             break;
-        case 0x67:
+        case 'g':
             D_004E5C20.m_nRed = 0xFF;
             D_004E5C20.m_nGreen = 0x96;
             D_004E5C20.m_nBlue = 0xE1;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x68:
+        case 'h':
             D_004E5C20.m_nRed = 0xFF;
             D_004E5C20.m_nGreen = 0xFF;
             D_004E5C20.m_nBlue = 0xFF;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x6C:
+        case 'l':
             D_004E5C20.m_nRed = 0;
             D_004E5C20.m_nGreen = 0;
             D_004E5C20.m_nBlue = 0;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x6F:
+        case 'o':
             D_004E5C20.m_nRed = 0xE5;
             D_004E5C20.m_nGreen = 0x7D;
             D_004E5C20.m_nBlue = 0x7E;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x70:
+        case 'p':
             D_004E5C20.m_nRed = 0xA8;
             D_004E5C20.m_nGreen = 0x6E;
             D_004E5C20.m_nBlue = 0xFC;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x71:
+        case 'q':
             D_004E5C20.m_nRed = 0xC7;
             D_004E5C20.m_nGreen = 0x90;
             D_004E5C20.m_nBlue = 0xCB;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x72:
+        case 'r':
             D_004E5C20.m_nRed = 0xFF;
             D_004E5C20.m_nGreen = 0x48;
             D_004E5C20.m_nBlue = 0x4D;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x74:
+        case 't':
             D_004E5C20.m_nRed = 0x56;
             D_004E5C20.m_nGreen = 0xD4;
             D_004E5C20.m_nBlue = 0x92;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x77:
+        case 'w':
             D_004E5C20.m_nRed = 0xE1;
             D_004E5C20.m_nGreen = 0xE1;
             D_004E5C20.m_nBlue = 0xE1;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x78:
+        case 'x':
             D_004E5C20.m_nRed = 0x84;
             D_004E5C20.m_nGreen = 0x92;
             D_004E5C20.m_nBlue = 0xC5;
             D_004E5C20.m_nActive = 1;
             break;
-        case 0x79:
+        case 'y':
             D_004E5C20.m_nRed = 0xFF;
             D_004E5C20.m_nGreen = 0xE3;
             D_004E5C20.m_nBlue = 0x4F;
@@ -4998,7 +4998,7 @@ u16* func_001A7930(u16* text) {
             break;
         }
     }
-    while (*p != 0x7E) {
+    while (*p != '~') {
         p++;
     }
     return p + 1;
