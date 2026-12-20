@@ -478,6 +478,12 @@ extern "C" {
     s32 CommandSwitchRoadsOn(CRunningScript* script) __asm__("FUN_0036c698");
     s32 CommandSwitchRoadsOff(CRunningScript* script) __asm__("FUN_0036c748");
     s32 CommandSwitchPedRoadsOn(CRunningScript* script) __asm__("FUN_0036c7f8");
+    s32 CommandSwitchPedRoadsOff(CRunningScript* script) __asm__("FUN_0036c8a8");
+    s32 CommandGetClosestCharNode(CRunningScript* script) __asm__("FUN_0036c958");
+    s32 CommandGetClosestCarNode(CRunningScript* script) __asm__("FUN_0036caf0");
+    s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) __asm__("FUN_0036cc98");
+    s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) __asm__("FUN_0036cdf0");
+    s32 CommandGetClosestStraightRoad(CRunningScript* script) __asm__("FUN_0036ce98");
 }
 
 extern "C" f32 FUN_0036c4f8(u8* param_1) {
@@ -696,8 +702,8 @@ s32 CommandSwitchPedRoadsOn(CRunningScript* script) {
 }
 
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036c8a8(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, (s32*)D_0050DEF8);
+s32 CommandSwitchPedRoadsOff(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
 
     f32 x1 = D_0050DEF8[0];
     f32 x2 = D_0050DEF8[3];
@@ -738,8 +744,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c8a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036c958(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+s32 CommandGetClosestCharNode(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -767,8 +773,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036c958);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036caf0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+s32 CommandGetClosestCarNode(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -811,8 +817,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc28);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036cc98(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 3, (s32*)D_0050DEF8);
+s32 CommandGetClosestCarNodeWithHeading(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
 
     f32 x = D_0050DEF8[0];
     f32 y = D_0050DEF8[1];
@@ -842,8 +848,8 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cc98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036cdf0(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 6, (s32*)D_0050DEF8);
+s32 CommandMarkRoadsBetweenLevels(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 6, D_0050DEF8);
 
     f32 x1 = D_0050DEF8[0];
     f32 x2 = D_0050DEF8[3];
@@ -878,22 +884,22 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_0036cdf0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0036ce98(CRunningScript* script) {
-    FUN_00254b90(script, &script->m_nIp, 5, (s32*)D_0050DEF8);
+s32 CommandGetClosestStraightRoad(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
 
     CVector pos;
     pos.x = D_0050DEF8[0];
     pos.y = D_0050DEF8[1];
     pos.z = D_0050DEF8[2];
 
-    u32 outNode1;
-    u32 outNode2;
-    f32 outAngle;
+    u32 node1;
+    u32 node2;
+    f32 angle;
     FUN_00269978(
         D_0050DEF8[3], D_0050DEF8[4], D_00487490, &pos,
-        0, &outNode1, &outNode2, &outAngle, 1, 1, 0);
+        0, &node1, &node2, &angle, 1, 1, 0);
 
-    if (outNode1 == 0xFFFFFFFFu) {
+    if (node1 == 0xFFFFFFFFu) {
         D_0050DEF8[0] = 0.0f;
         D_0050DEF8[1] = 0.0f;
         D_0050DEF8[2] = 0.0f;
@@ -902,17 +908,17 @@ extern "C" s32 FUN_0036ce98(CRunningScript* script) {
         D_0050DEF8[5] = 0.0f;
         D_0050DEF8[6] = 0.0f;
     } else {
-        FUN_0026b200(&pos, D_00487490, (s32)outNode1);
+        FUN_0026b200(&pos, D_00487490, node1);
         D_0050DEF8[0] = pos.x;
         D_0050DEF8[1] = pos.y;
         D_0050DEF8[2] = pos.z;
 
         CVector pos2;
-        FUN_0026b200(&pos2, D_00487490, (s32)outNode2);
+        FUN_0026b200(&pos2, D_00487490, node2);
         D_0050DEF8[3] = pos2.x;
         D_0050DEF8[4] = pos2.y;
         D_0050DEF8[5] = pos2.z;
-        D_0050DEF8[6] = outAngle;
+        D_0050DEF8[6] = angle;
     }
     FUN_00254f70(script, &script->m_nIp, 7);
     return 0;
