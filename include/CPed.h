@@ -911,6 +911,10 @@ public:
     void ResetToIdle() __asm__("FUN_00201dc0");
     void SetIdle() __asm__("FUN_00201ef0");
     void Idle() __asm__("FUN_00201fd0");
+    void Pause() __asm__("FUN_002021b8");
+    void SetDrowning() __asm__("FUN_00202208");
+    void ProcessDrowning() __asm__("FUN_002026f0");
+    void Fall() __asm__("FUN_00202808");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
@@ -925,6 +929,8 @@ public:
     void ProcessMoveAnim(CAnimBlendAssociation* excludeAssoc) __asm__("FUN_001efa58");
     u32 ScanForThreats() __asm__("FUN_001effb0");
     void ClearLookFlag() __asm__("FUN_001f0e48");
+    void ClearAimFlag() __asm__("FUN_001f13d0");
+    void SetStoredState() __asm__("FUN_00392e68");
     void MoveHeadToLook() __asm__("FUN_001f0f08");
     void AimGun() __asm__("FUN_001f1438");
     void ScanForInterestingStuff() __asm__("FUN_001f16d0");
@@ -933,6 +939,9 @@ public:
     void UpdatePosition() __asm__("FUN_001f25f0");
     void ClearAll() __asm__("FUN_001f2f40");
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
+    CAnimBlendAssociation* GetAnimAssociation(void* clump, s32 animId) __asm__("FUN_002159a8");
+    CAnimBlendAssociation* BlendAnimation(f32 blendDelta, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
+    void Say(s32 soundId) __asm__("FUN_00174a90");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");
     static void PedSetDraggedOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fea30");
