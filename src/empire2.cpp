@@ -1566,103 +1566,97 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e64b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e7068(u8* self, u8 padNum) {
-    bool invalid = false;
-    u8* driver = *(u8**)(self + 0x384);
+void CEmpireAircraft::ProcessControlInputs(u8 padNum) {
+    bool bDriverInvalid = false;
+    CPed* driver = m_pDriver;
     if (driver == NULL) {
-        invalid = true;
-    } else if (FUN_001fd9e0(driver) == 0) {
-        invalid = *(s32*)(driver + 0x8C4) != 0x37;
+        bDriverInvalid = true;
+    } else if (!driver->IsPedInControl()) {
+        bDriverInvalid = driver->m_nPedState != CPed::PED_DRIVING;
     }
 
-    if (invalid) {
-        *(f32*)(self + 0x824) = 0.0f;
-        *(f32*)(self + 0x830) = 0.0f;
-        *(f32*)(self + 0x828) = 0.0f;
-        *(f32*)(self + 0x82C) = 0.0f;
+    if (bDriverInvalid) {
+        m_fGunYaw = 0.0f;
+        m_fPropSpeed = 0.0f;
+        m_fGunPitch = 0.0f;
+        m_fGunRoll = 0.0f;
         return;
     }
 
-    u8* pad = FUN_002852a8((s32)padNum);
-    s32 accel = FUN_002861d0(pad);
-    s32 brake = FUN_00286030(pad);
-    *(f32*)(self + 0x830) = (f32)(accel - brake) * 0.003921569f;
+    CPad* pad = CPad::GetPad(static_cast<s32>(padNum));
+    s32 accel = pad->GetAccelerate();
+    s32 brake = pad->GetBrake();
+    m_fPropSpeed = static_cast<f32>(accel - brake) * 0.003921569f;
 
     if (D_00488194 == 0) {
-        *(f32*)(self + 0x828) = (f32)FUN_00285460(pad) * 0.0078125f;
-        *(f32*)(self + 0x82C) = (f32)(-FUN_002852c0(pad)) * 0.0078125f;
+        m_fGunPitch = static_cast<f32>(pad->GetSteeringUpDown()) * 0.0078125f;
+        m_fGunRoll = static_cast<f32>(-pad->GetSteeringLeftRight()) * 0.0078125f;
 
-        u32 yaw = FUN_00285ab0(pad);
-        *(f32*)(self + 0x824) = (f32)yaw;
-        if (FUN_00285940(pad) != 0) {
-            *(f32*)(self + 0x824) = -1.0f;
+        u32 yaw = static_cast<u32>(pad->GetLookRight());
+        m_fGunYaw = static_cast<f32>(yaw);
+        if (pad->GetLookLeft() != 0) {
+            m_fGunYaw = -1.0f;
         }
     } else {
-        *(f32*)(self + 0x828) = (f32)FUN_00285460(pad) * 0.0078125f;
+        m_fGunPitch = static_cast<f32>(pad->GetSteeringUpDown()) * 0.0078125f;
 
-        u32 pitch = FUN_00285940(pad);
-        *(f32*)(self + 0x82C) = (f32)pitch;
-        if (FUN_00285ab0(pad) != 0) {
-            *(f32*)(self + 0x82C) = -1.0f;
+        u32 pitch = static_cast<u32>(pad->GetLookLeft());
+        m_fGunRoll = static_cast<f32>(pitch);
+        if (pad->GetLookRight() != 0) {
+            m_fGunRoll = -1.0f;
         }
-        *(f32*)(self + 0x824) = (f32)FUN_002852c0(pad) * 0.0078125f;
+        m_fGunYaw = static_cast<f32>(pad->GetSteeringLeftRight()) * 0.0078125f;
     }
 
-    if (FUN_00285e08(pad) != 0 && *(f32*)(self + 0x28) > 0.0f) {
-        CVectorPad right(*(f32*)(self + 0x00), *(f32*)(self + 0x04), *(f32*)(self + 0x08));
-        CVectorPad up(*(f32*)(self + 0x10), *(f32*)(self + 0x14), *(f32*)(self + 0x18));
-        CVectorPad moveSpeed(*(f32*)(self + 0x140), *(f32*)(self + 0x144), *(f32*)(self + 0x148));
-        u8* flyingHandling = *(u8**)(self + 0x164);
+    if (pad->GetHorn() && m_matrix.at.z > 0.0f) {
+        const CVectorPad& right = m_matrix.right;
+        const CVectorPad& forward = m_matrix.up;
+        tFlyingHandlingData* flyingHandling =
+            reinterpret_cast<tFlyingHandlingData*>(m_pFlyingHandlingData);
 
         CVectorPad lateral(-right.y, right.x, 0.0f);
         lateral.Normalise();
-        f32 lateralDot = DotProduct(moveSpeed, lateral) * *(f32*)(flyingHandling + 0x20);
+        f32 lateralDot =
+            DotProduct(m_vecFrictionMoveSpeed, lateral) * flyingHandling->m_fPitchStab;
         if (lateralDot > 2.0f) {
             lateralDot = 2.0f;
         }
         if (lateralDot < -2.0f) {
             lateralDot = -2.0f;
         }
-        *(f32*)(self + 0x828) = lateralDot;
+        m_fGunPitch = lateralDot;
 
-        CVectorPad longitudinal(up.y, -up.x, 0.0f);
+        CVectorPad longitudinal(forward.y, -forward.x, 0.0f);
         longitudinal.Normalise();
-        f32 longitudinalDot = DotProduct(moveSpeed, longitudinal) * *(f32*)(flyingHandling + 0x18);
+        f32 longitudinalDot =
+            DotProduct(m_vecFrictionMoveSpeed, longitudinal) * flyingHandling->m_fRollStab;
         if (longitudinalDot > 2.0f) {
             longitudinalDot = 2.0f;
         }
         if (longitudinalDot < -2.0f) {
             longitudinalDot = -2.0f;
         }
-        *(f32*)(self + 0x82C) = longitudinalDot;
+        m_fGunRoll = longitudinalDot;
     }
 
-    *(f32*)(self + 0x258) = 0.0f;
-    *(f32*)(self + 0x25C) = 0.0f;
-    *(f32*)(self + 0x260) = 1.0f;
-    FUN_003f3718(self, 0);
+    m_fSteerAngle = 0.0f;
+    m_fGasPedal = 0.0f;
+    m_fBrakePedal = 1.0f;
+    FUN_003f3718(this, 0);
 
-    f32 health;
-    if (*(u16*)(pad + 0x96) != 0) {
-        FUN_00237c30((void*)FUN_0024a430());
+    if (pad->DisablePlayerControls != 0) {
+        reinterpret_cast<CPlayerPed*>(FUN_0024a430())->KeepAreaAroundPlayerClear();
 
-        f32 vx = *(f32*)(self + 0x140);
-        f32 vy = *(f32*)(self + 0x144);
-        f32 vz = *(f32*)(self + 0x148);
-        f32 speed = CVectorSqrt(vx * vx + vy * vy + vz * vz);
+        f32 speed = m_vecFrictionMoveSpeed.Magnitude();
         if (speed > 0.28f) {
-            f32 scale = 0.28f / speed;
-            CVectorPad clampedSpeed(vx * scale, vy * scale, vz * scale);
-            FUN_003562c0(self, &clampedSpeed);
+            CVectorPad clampedSpeed = m_vecFrictionMoveSpeed * (0.28f / speed);
+            SetFrictionMoveSpeed(clampedSpeed);
         }
-        health = *(f32*)(self + 0x27C);
-    } else {
-        health = *(f32*)(self + 0x27C);
     }
 
-    if (health < 250.0f) {
-        *(f32*)(self + 0x830) = -0.1f;
-        *(f32*)(self + 0x824) += 0.5f;
+    if (m_fHealth < 250.0f) {
+        m_fPropSpeed = -0.1f;
+        m_fGunYaw += 0.5f;
     }
 }
 #else
