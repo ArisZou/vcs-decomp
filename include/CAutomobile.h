@@ -255,6 +255,14 @@ enum eCarTempAction {
     TEMPACT_GOFORWARD = 8,
 };
 
+enum eCarDrivingStyle {
+    DRIVINGSTYLE_STOP_FOR_CARS = 0,
+    DRIVINGSTYLE_SLOW_DOWN_FOR_CARS,
+    DRIVINGSTYLE_AVOID_CARS,
+    DRIVINGSTYLE_PLOUGH_THROUGH,
+    DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS,
+};
+
 enum eVehicleCreatedBy {
     RANDOM_VEHICLE = 1,
     MISSION_VEHICLE = 2,
@@ -530,6 +538,8 @@ public:
     void RemoveDriver() __asm__("FUN_003e8f50");
     CPed* SetUpDriver() __asm__("FUN_003e90e8");
     CPed* SetupPassenger(s32 seat) __asm__("FUN_003e91b0");
+    void MakeNonDraggedPedsLeaveVehicle(CPed* ped1, CPed* ped2, CPed** player, CPed** cop) __asm__("FUN_003ef018");
+    static void HeliDustGenerate(f32 radius, f32 ground, CVehicle* heli, u32 rnd) __asm__("FUN_003ef3b8");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");

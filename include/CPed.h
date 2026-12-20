@@ -51,6 +51,23 @@ enum ePedType {
     PEDTYPE_PLAYER4,
     PEDTYPE_CIVMALE,
     PEDTYPE_CIVFEMALE,
+    PEDTYPE_COP,
+    PEDTYPE_GANG1,
+    PEDTYPE_GANG2,
+    PEDTYPE_GANG3,
+    PEDTYPE_GANG4,
+    PEDTYPE_GANG5,
+    PEDTYPE_GANG6,
+    PEDTYPE_GANG7,
+    PEDTYPE_GANG8,
+    PEDTYPE_GANG9,
+    PEDTYPE_EMERGENCY,
+    PEDTYPE_FIREMAN,
+    PEDTYPE_CRIMINAL,
+    PEDTYPE_UNUSED1,
+    PEDTYPE_PROSTITUTE,
+    PEDTYPE_SPECIAL,
+    PEDTYPE_UNUSED2,
 };
 
 struct CPedAttractor {
@@ -321,7 +338,9 @@ public:
             u64 bNotAllowedToDuck : 1;  // 0x1C8 bit 43 (0x80000000000)
             u64 bCrouchWhenShooting : 1; // 0x1C8 bit 44
             u64 bIsDucking : 1;         // 0x1C8 bit 45 (0x200000000000)
-            u64 m_nPedFlags0Pad46_48 : 3;
+            u64 m_nPedFlags0Pad46 : 1;
+            u64 bFleeAfterExitingCar : 1; // 0x1C8 bit 47
+            u64 m_nPedFlags0Pad48 : 1;
             u64 bIsLeader : 1;          // 0x1C8 bit 49 (0x2000000000000)
             u64 bDontDragMeOutCar : 1;  // 0x1C8 bit 50 (0x4000000000000)
             u64 m_nPedFlags0Pad51_53 : 3;
@@ -351,9 +370,12 @@ public:
             u64 m_nPedFlagsPad17_22 : 6;
             u64 bHasBeenPhotographed : 1;         // 0x1D0 bit 23 (0x800000)
             u64 bDrownsInWater : 1;               // 0x1D0 bit 24 (0x1000000)
-            u64 m_nPedFlagsPad25_29 : 5;
+            u64 m_nPedFlagsPad25 : 1;
+            u64 bHeldHostageInCar : 1;             // 0x1D0 bit 26 (0x04000000)
+            u64 m_nPedFlagsPad27_29 : 3;
             u64 bDeadPedInFrontOfCar : 1;         // 0x1D0 bit 30 (0x40000000)
-            u64 m_nPedFlagsPad31_33 : 3;
+            u64 bStayInCarOnJack : 1;             // 0x1D0 bit 31 (0x80000000)
+            u64 m_nPedFlagsPad32_33 : 2;
             u64 bCanBeShotInVehicle : 1;          // 0x1D0 bit 34 (0x400000000)
             u64 m_nPedFlagsPad35_41 : 7;
             u64 bKnockedOffBike : 1;              // 0x1D0 bit 42
@@ -362,7 +384,9 @@ public:
             u64 bCanAttackPlayerWithCops : 1;    // 0x1D0 bit 47 (0x800000000000)
             u64 bOnlyAllowedToSitBehind : 1;     // 0x1D0 bit 48
             u64 bOnlyAllowedToSitInFront : 1;    // 0x1D0 bit 49
-            u64 m_nPedFlagsPad50_58 : 9;
+            u64 m_nPedFlagsPad50_53 : 4;
+            u64 b1A4_2 : 1;                      // 0x1D0 bit 54 (car hostage flag)
+            u64 m_nPedFlagsPad55_58 : 4;
             u64 m_nMoveSpeedZeroTimer : 3;       // 0x1D0 bits 59..61 (countdown)
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
             u64 m_nPedFlagsPad63 : 1;
