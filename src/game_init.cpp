@@ -253,10 +253,6 @@ extern "C" {
     s32 FUN_002a7560(cAudioManager*, u32);
     void FUN_002a75d8(cAudioManager*);
     void FUN_002a7658(void*, s32);
-    void FUN_002a78b0(cAudioManager*, u8);
-    void FUN_002a7998(cAudioManager*);
-    void FUN_002a7cc8(cAudioManager*);
-    void FUN_002a8218(cAudioManager*);
     void FUN_002a84c0(cAudioManager*);
     void FUN_002a8e70(cAudioManager*);
     void FUN_002a8ec8(cAudioManager*);
@@ -3567,7 +3563,7 @@ void cAudioManager::Service() {
     s32 menuPaused = FUN_003b5130(menu);
     m_bIsPaused = D_00486DF0 | D_0048A654 |
                   (D_004CD2AC != 0 || menuPaused != 0);
-    FUN_002a7cc8(this);
+    UpdateReflections();
     FUN_002a6ed0(this);
     FUN_001893e8(D_004E41E0);
 }
@@ -3903,7 +3899,7 @@ void cAudioManager::ServiceSoundEffects() {
         FUN_00311db8(this);
     }
 
-    FUN_002a8218(this);
+    AddReleasingSounds();
 
     if (!m_bIsPaused) {
         FUN_001c72c0(this);
@@ -4115,10 +4111,10 @@ void cAudioManager::AddSampleToRequestedQueue(u8 lcsFlag) {
 
     m_sQueueSample.field_51_lcs = lcsFlag;
     m_aRequestedQueue[m_nActiveQueue][sampleIndex] = m_sQueueSample;
-    FUN_002a78b0(this, sampleIndex);
+    AddDetailsToRequestedOrderList(sampleIndex);
 
     if (reflections != 0) {
-        FUN_002a7998(this);
+        AddReflectionsToRequestedQueue();
     }
 }
 #else
@@ -4126,33 +4122,31 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7658);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::AddDetailsToRequestedOrderList
-extern "C" void FUN_002a78b0(cAudioManager* self, u8 sample) {
+void cAudioManager::AddDetailsToRequestedOrderList(u8 sample) {
     u32 i = 0;
     if (sample > 0) {
         for (; i < sample; i++) {
-            u8 other = self->m_aRequestedOrderList[self->m_nActiveQueue][i];
-            if (self->m_aRequestedQueue[self->m_nActiveQueue][other].m_nFinalPriority >
-                self->m_aRequestedQueue[self->m_nActiveQueue][sample].m_nFinalPriority) {
+            u8 other = m_aRequestedOrderList[m_nActiveQueue][i];
+            if (m_aRequestedQueue[m_nActiveQueue][other].m_nFinalPriority >
+                m_aRequestedQueue[m_nActiveQueue][sample].m_nFinalPriority) {
                 break;
             }
         }
         if (i < sample) {
-            FUN_0045cebc(&self->m_aRequestedOrderList[self->m_nActiveQueue][i + 1],
-                         &self->m_aRequestedOrderList[self->m_nActiveQueue][i],
-                         self->m_nActiveSamples - i - 1);
+            FUN_0045cebc(&m_aRequestedOrderList[m_nActiveQueue][i + 1],
+                         &m_aRequestedOrderList[m_nActiveQueue][i],
+                         m_nActiveSamples - i - 1);
         }
     }
-    self->m_aRequestedOrderList[self->m_nActiveQueue][i] = sample;
+    m_aRequestedOrderList[m_nActiveQueue][i] = sample;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a78b0);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::AddReflectionsToRequestedQueue
-extern "C" void FUN_002a7998(cAudioManager* self) {
-    tSound& sample = self->m_sQueueSample;
+void cAudioManager::AddReflectionsToRequestedQueue() {
+    tSound& sample = m_sQueueSample;
     u32 oldCounter = sample.m_nCounter;
     f32 oldDist = sample.m_fDistance;
     CVectorPad oldPos = sample.m_vecPos;
@@ -4163,17 +4157,17 @@ extern "C" void FUN_002a7998(cAudioManager* self) {
         emittingVolume = sample.m_nVolume;
         oldFreq = sample.m_nFrequency;
     } else {
-        emittingVolume = (u8)((sample.m_nVolume * 9) >> 4);
+        emittingVolume = static_cast<u8>((sample.m_nVolume * 9) >> 4);
     }
     sample.m_MaxDistance *= 0.5f;
     u32 halfOldFreq = oldFreq >> 1;
 
     for (u32 i = 0; i < 5; i++) {
         if (FUN_002f4d00()) {
-            self->m_afReflectionsDistances[i] =
-                (f32)(self->m_anRandomTable[i & 3] % 3) * 6.25f;
+            m_afReflectionsDistances[i] =
+                static_cast<f32>(m_anRandomTable[i & 3] % 3) * 6.25f;
         }
-        f32 reflectionDistance = self->m_afReflectionsDistances[i];
+        f32 reflectionDistance = m_afReflectionsDistances[i];
         if (reflectionDistance > 0.0f && reflectionDistance < 50.0f &&
             reflectionDistance < sample.m_MaxDistance) {
             f32 delay;
@@ -4182,11 +4176,11 @@ extern "C" void FUN_002a7998(cAudioManager* self) {
             } else {
                 delay = reflectionDistance * 0.29154515f;
             }
-            sample.m_nReflectionDelay = (u8)(s32)delay;
+            sample.m_nReflectionDelay = static_cast<u8>(static_cast<s32>(delay));
             if (sample.m_nReflectionDelay > 3) {
                 sample.m_fDistance = reflectionDistance;
-                sample.m_nVolume = (u8)FUN_002a7120(
-                    sample.m_MaxDistance, reflectionDistance, self, emittingVolume);
+                sample.m_nVolume = ComputeVolume(emittingVolume, sample.m_MaxDistance,
+                                                 reflectionDistance);
                 if (sample.m_nVolume > (emittingVolume >> 4)) {
                     sample.m_nCounter = oldCounter + ((i + 1) << 8);
                     if (sample.m_nLoopCount != 0) {
@@ -4194,7 +4188,7 @@ extern "C" void FUN_002a7998(cAudioManager* self) {
                             sample.m_nFrequency =
                                 halfOldFreq + (halfOldFreq * i) / 5;
                         } else {
-                            s32 noise = FUN_002a7560(self, sample.m_nFrequency >> 5);
+                            s32 noise = RandomDisplacement(sample.m_nFrequency >> 5);
                             if (noise > 0) {
                                 sample.m_nFrequency -= noise;
                             } else {
@@ -4203,8 +4197,8 @@ extern "C" void FUN_002a7998(cAudioManager* self) {
                         }
                     }
                     sample.m_nPriority += 20;
-                    sample.m_vecPos = self->m_avecReflectionsPos[i];
-                    FUN_002a7658(self, 0);
+                    sample.m_vecPos = m_avecReflectionsPos[i];
+                    AddSampleToRequestedQueue(0);
                 }
             }
         }
@@ -4218,57 +4212,60 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7998);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::UpdateReflections
-extern "C" void FUN_002a7cc8(cAudioManager* self) {
+void cAudioManager::UpdateReflections() {
     CVectorPad camPos;
     CColPoint colPoint;
     CEntity* hitEntity;
 
-    if ((self->m_FrameCounter & 7) == 0) {
+    if ((m_FrameCounter & 7) == 0) {
         camPos = TheCamera.GetPosition();
-        self->m_avecReflectionsPos[0] = camPos;
-        self->m_avecReflectionsPos[0].y += 50.0f;
-        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[0], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
-            self->m_afReflectionsDistances[0] = (colPoint.m_vecPosition - camPos).Magnitude();
+        m_avecReflectionsPos[0] = camPos;
+        m_avecReflectionsPos[0].y += 50.0f;
+        if (CWorld::ProcessLineOfSight(&camPos, &m_avecReflectionsPos[0], &colPoint, &hitEntity,
+                                       1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            m_afReflectionsDistances[0] = (colPoint.m_vecPosition - camPos).Magnitude();
         } else {
-            self->m_afReflectionsDistances[0] = 50.0f;
+            m_afReflectionsDistances[0] = 50.0f;
         }
-    } else if (((self->m_FrameCounter + 1) & 7) == 0) {
+    } else if (((m_FrameCounter + 1) & 7) == 0) {
         camPos = TheCamera.GetPosition();
-        self->m_avecReflectionsPos[1] = camPos;
-        self->m_avecReflectionsPos[1].y -= 50.0f;
-        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[1], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
-            self->m_afReflectionsDistances[1] = (colPoint.m_vecPosition - camPos).Magnitude();
+        m_avecReflectionsPos[1] = camPos;
+        m_avecReflectionsPos[1].y -= 50.0f;
+        if (CWorld::ProcessLineOfSight(&camPos, &m_avecReflectionsPos[1], &colPoint, &hitEntity,
+                                       1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            m_afReflectionsDistances[1] = (colPoint.m_vecPosition - camPos).Magnitude();
         } else {
-            self->m_afReflectionsDistances[1] = 50.0f;
+            m_afReflectionsDistances[1] = 50.0f;
         }
-    } else if (((self->m_FrameCounter + 2) & 7) == 0) {
+    } else if (((m_FrameCounter + 2) & 7) == 0) {
         camPos = TheCamera.GetPosition();
-        self->m_avecReflectionsPos[2] = camPos;
-        self->m_avecReflectionsPos[2].x -= 50.0f;
-        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[2], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
-            self->m_afReflectionsDistances[2] = (colPoint.m_vecPosition - camPos).Magnitude();
+        m_avecReflectionsPos[2] = camPos;
+        m_avecReflectionsPos[2].x -= 50.0f;
+        if (CWorld::ProcessLineOfSight(&camPos, &m_avecReflectionsPos[2], &colPoint, &hitEntity,
+                                       1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            m_afReflectionsDistances[2] = (colPoint.m_vecPosition - camPos).Magnitude();
         } else {
-            self->m_afReflectionsDistances[2] = 50.0f;
+            m_afReflectionsDistances[2] = 50.0f;
         }
-    } else if (((self->m_FrameCounter + 3) & 7) == 0) {
+    } else if (((m_FrameCounter + 3) & 7) == 0) {
         camPos = TheCamera.GetPosition();
-        self->m_avecReflectionsPos[3] = camPos;
-        self->m_avecReflectionsPos[3].x += 50.0f;
-        if (FUN_001908c0(&camPos, &self->m_avecReflectionsPos[3], &colPoint, &hitEntity, 1, 0, 0, 1) != 0) {
-            self->m_afReflectionsDistances[3] = (colPoint.m_vecPosition - camPos).Magnitude();
+        m_avecReflectionsPos[3] = camPos;
+        m_avecReflectionsPos[3].x += 50.0f;
+        if (CWorld::ProcessLineOfSight(&camPos, &m_avecReflectionsPos[3], &colPoint, &hitEntity,
+                                       1, 0, 0, 1, 0, 1, 1, 0, 0) != 0) {
+            m_afReflectionsDistances[3] = (colPoint.m_vecPosition - camPos).Magnitude();
         } else {
-            self->m_afReflectionsDistances[3] = 50.0f;
+            m_afReflectionsDistances[3] = 50.0f;
         }
-    } else if (((self->m_FrameCounter + 4) & 7) == 0) {
+    } else if (((m_FrameCounter + 4) & 7) == 0) {
         camPos = TheCamera.GetPosition();
-        self->m_avecReflectionsPos[4] = camPos;
-        self->m_avecReflectionsPos[4].z += 50.0f;
-        if (CWorld::ProcessVerticalLine(self->m_avecReflectionsPos[4].z, &camPos, &colPoint,
+        m_avecReflectionsPos[4] = camPos;
+        m_avecReflectionsPos[4].z += 50.0f;
+        if (CWorld::ProcessVerticalLine(m_avecReflectionsPos[4].z, &camPos, &colPoint,
                                         &hitEntity, 1, 0, 0, 0, 1, 0, NULL, 0) != 0) {
-            self->m_afReflectionsDistances[4] = colPoint.m_vecPosition.z - camPos.z;
+            m_afReflectionsDistances[4] = colPoint.m_vecPosition.z - camPos.z;
         } else {
-            self->m_afReflectionsDistances[4] = 50.0f;
+            m_afReflectionsDistances[4] = 50.0f;
         }
     }
 }
@@ -4277,25 +4274,24 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_002a7cc8);
 #endif
 
 #ifdef NON_MATCHING
-// cAudioManager::AddReleasingSounds
-extern "C" void FUN_002a8218(cAudioManager* self) {
-    u8 queue = self->m_nActiveQueue == 0 ? 1 : 0;
-    u8 count = self->m_nRequestedCount[queue];
+void cAudioManager::AddReleasingSounds() {
+    u8 queue = m_nActiveQueue == 0 ? 1 : 0;
+    u8 count = m_nRequestedCount[queue];
     if (count == 0) {
         return;
     }
 
     u8 toProcess[0x25];
     for (u8 i = 0; i < count; i++) {
-        tSound& sample = self->m_aRequestedQueue[queue][self->m_aRequestedOrderList[queue][i]];
+        tSound& sample = m_aRequestedQueue[queue][m_aRequestedOrderList[queue][i]];
         if (sample.m_bIsPlayingFinished != 0) {
             continue;
         }
 
         toProcess[i] = 0;
-        for (u8 j = 0; j < self->m_nRequestedCount[self->m_nActiveQueue]; j++) {
-            tSound& current = self->m_aRequestedQueue[self->m_nActiveQueue]
-                                                  [self->m_aRequestedOrderList[self->m_nActiveQueue][j]];
+        for (u8 j = 0; j < m_nRequestedCount[m_nActiveQueue]; j++) {
+            tSound& current = m_aRequestedQueue[m_nActiveQueue]
+                                            [m_aRequestedOrderList[m_nActiveQueue][j]];
             if (sample.m_nEntityIndex == current.m_nEntityIndex &&
                 sample.m_nCounter == current.m_nCounter) {
                 toProcess[i] = 1;
@@ -4307,8 +4303,8 @@ extern "C" void FUN_002a8218(cAudioManager* self) {
         }
 
         if (sample.m_nCounter >= 0x100 && sample.m_bReverb != 0) {
-            self->m_sQueueSample = sample;
-            FUN_002a7658(self, 0);
+            m_sQueueSample = sample;
+            AddSampleToRequestedQueue(0);
             continue;
         }
 
@@ -4318,30 +4314,30 @@ extern "C" void FUN_002a8218(cAudioManager* self) {
 
         if (sample.m_nLoopCount == 0) {
             if (sample.m_nVolumeChange == -1) {
-                s32 change = (s32)(sample.m_nVolume / sample.m_nFramesToPlay);
+                s32 change = static_cast<s32>(sample.m_nVolume / sample.m_nFramesToPlay);
                 if (change <= 0) {
                     change = 1;
                 }
-                sample.m_nVolumeChange = (s8)change;
+                sample.m_nVolumeChange = static_cast<s8>(change);
             }
 
             u32 volume = sample.m_nVolume;
-            u32 change = (u8)sample.m_nVolumeChange;
+            u32 change = static_cast<u8>(sample.m_nVolumeChange);
             if (change >= volume) {
                 sample.m_nFramesToPlay = 0;
                 continue;
             }
-            sample.m_nVolume = (u8)(volume - change);
+            sample.m_nVolume = static_cast<u8>(volume - change);
             sample.m_nFramesToPlay--;
 
-            if (self->m_bReduceReleasingPriority != 0 && sample.m_nPriority < 20) {
+            if (m_bReduceReleasingPriority != 0 && sample.m_nPriority < 20) {
                 sample.m_nPriority++;
             }
         }
 
         sample.m_bStatic = 0;
-        self->m_sQueueSample = sample;
-        FUN_002a7658(self, 0);
+        m_sQueueSample = sample;
+        AddSampleToRequestedQueue(0);
     }
 }
 #else

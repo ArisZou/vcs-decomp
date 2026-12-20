@@ -321,6 +321,10 @@ struct cAudioManager {
     void ReportCrime(s32 type, const CVectorPad& pos);
     void PlaySuspectLastSeen(f32 x, f32 y, f32 z);
     void AddSampleToRequestedQueue(u8 lcsFlag) __asm__("FUN_002a7658");
+    void AddDetailsToRequestedOrderList(u8 sample) __asm__("FUN_002a78b0");
+    void AddReflectionsToRequestedQueue() __asm__("FUN_002a7998");
+    void UpdateReflections() __asm__("FUN_002a7cc8");
+    void AddReleasingSounds() __asm__("FUN_002a8218");
     void ProcessVehicle(CVehicle* veh) __asm__("FUN_00356448");
     void UpdateGasPedalAudio(CVehicle* veh, s32 vehType) __asm__("FUN_00356808");
     s32 ProcessVehicleEngine(cVehicleParams& params) __asm__("FUN_003568c8");
