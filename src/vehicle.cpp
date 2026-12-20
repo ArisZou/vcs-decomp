@@ -205,7 +205,7 @@ extern "C" {
     void* FUN_00225be8(void);
     u8 FUN_003952b8(void* mi, void* a, void* b);
     f32 FUN_001967f8(f32 x, f32 y, f32 z, void* out);
-    s32 FUN_002192e0(void* ped);
+    s32 CPed_IsKnockedDown(CPed* ped) __asm__("FUN_002192e0");
     void FUN_00288440(void* pool);
     void FUN_003f3a28(s32 a, s32 b);
 }
@@ -3627,24 +3627,26 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_003f3410(void* self) {
-    u8* pu = (u8*)self;
-    f32* pf = (f32*)self;
-    f32 buf[2];
-    f32 gz = FUN_001967f8(pf[12], pf[13], pf[14], buf);
-    if (FUN_0026ee50(pf[12], pf[13], pf[14], &buf[1], 1) != 0 && gz < buf[1]) {
-        gz = buf[1];
+} // extern "C"
+f32 CVehicle::GetHeightAboveGround() {
+    s32 groundFound = 0;
+    f32 waterZ = 0.0f;
+    f32 groundZ = CWorld::FindGroundZFor3DCoord(m_matrix.pos.x, m_matrix.pos.y,
+                                                m_matrix.pos.z, &groundFound);
+    if (FUN_0026ee50(m_matrix.pos.x, m_matrix.pos.y, m_matrix.pos.z, &waterZ, 1) != 0 &&
+        groundZ < waterZ) {
+        groundZ = waterZ;
     }
-    f32 h = pf[14] - gz;
-    if ((*(s32*)(pu + 0x354) == 4 || *(s32*)(pu + 0x354) == 5) && 2.0f < h) {
-        u8* q = pu + 0x570;
-        for (s32 i = 3; i >= 0; i--) {
-            q[0x32] = 0;
-            q += 0x40;
+    f32 height = m_matrix.pos.z - groundZ;
+    if ((m_vehType == 4 || m_vehType == 5) && height > 2.0f) {
+        CAutomobile* car = static_cast<CAutomobile*>(this);
+        for (s32 i = 0; i < 4; i++) {
+            car->m_aWheelColPoints[i].m_nSurfaceTypeB = 0;
         }
     }
-    return h;
+    return height;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f3410);
@@ -3652,30 +3654,39 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003f34f0(void* self, f32* pos) {
-    u8* pu = (u8*)self;
-    f32* pf = (f32*)self;
-    u8* drv = *(u8**)(pu + 0x384);
-    if (drv == 0) return;
-    u32 st = ((*(u64*)(pu + 0x48)) >> 4) & 0x1f;
-    if (st == 5 || st == 4 || pf[10] < 0.1f) return;
-    s32 vt = *(s32*)(pu + 0x354);
-    if (vt == 2 || vt == 1 || FUN_0020c310(drv) == 0) return;
-    if (pf[0x50] * pf[0x50] + pf[0x51] * pf[0x51] + pf[0x52] * pf[0x52] < 0.0001f) return;
-    f32 imp = pf[0x34] * 0.01f;
-    if (vt == 0) imp *= 1.5f;
-    for (u16 i = 0; i < *(u16*)(drv + 0x77a); i++) {
-        u8* p = *(u8**)(drv + i * 4 + 0x6f8);
-        if (*(s32*)(p + 0x8c4) == 0x3a || FUN_002192e0(p) != 0) {
-            f32 dx = (pf[12] + pos[0]) - *(f32*)(p + 0x30);
-            f32 dy = (pf[13] + pos[1]) - *(f32*)(p + 0x34);
+} // extern "C"
+void CVehicle::BumpPedUnderWheel(const CVectorPad* pos) {
+    CPed* driver = m_pDriver;
+    if (driver == NULL) {
+        return;
+    }
+    if (m_nEntityStatus == STATUS_WRECKED || m_nEntityStatus == STATUS_ABANDONED ||
+        GetUp().z < 0.1f) {
+        return;
+    }
+    if (m_vehType == 2 || m_vehType == 1 || !driver->IsPlayer()) {
+        return;
+    }
+    if (m_vecFrictionMoveSpeed.MagnitudeSqr() < 0.0001f) {
+        return;
+    }
+    f32 impulse = m_fMass * 0.01f;
+    if (m_vehType == 0) {
+        impulse *= 1.5f;
+    }
+    for (u16 i = 0; i < driver->m_nNumNearPeds; i++) {
+        CPed* ped = driver->m_apNearPeds[i];
+        if (ped->m_nPedState == CPed::PED_DEAD || CPed_IsKnockedDown(ped)) {
+            f32 dx = (m_matrix.pos.x + pos->x) - ped->m_matrix.pos.x;
+            f32 dy = (m_matrix.pos.y + pos->y) - ped->m_matrix.pos.y;
             if (dx * dx + dy * dy < 1.0f) {
-                FUN_00347e78(0.0f, 0.0f, imp, pos[0], pos[1], pos[2], self);
+                ApplyTurnForce(0.0f, 0.0f, impulse, pos->x, pos->y, pos->z);
                 return;
             }
         }
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f34f0);
@@ -3694,23 +3705,26 @@ void FUN_003f3718(void* self, u64 val) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_003f3790(void* self) {
-    u8* pu = (u8*)self;
-    s16 m = *(s16*)(pu + 0x56);
-    if (m == -0x3bd || m == -0x3d8 || m == -1000 || m == -0x3af || m == 0xae || (m > -0x3cd && m < -0x3ca)) {
-        pu[0x2ba] = 9;
-    } else if ((m > 0xe6 && m < 0xe9) || m == 0x113) {
-        pu[0x2ba] = 4;
+} // extern "C"
+void CVehicle::InitRadioStation() {
+    m_nRadioStation = (u8)((GetRandomNumber() & 0xffff) % 9);
+    s16 model = m_nModelIndex;
+    if (model == -0x3bd || model == -0x3d8 || model == -1000 || model == -0x3af || model == 0xae ||
+        (model > -0x3cd && model < -0x3ca)) {
+        m_nRadioStation = 9;
+    } else if ((model > 0xe6 && model < 0xe9) || model == 0x113) {
+        m_nRadioStation = 4;
     } else {
-        pu[0x2ba] = (u8)((FUN_00408058() & 0xffff) % 9);
+        m_nRadioStation = (u8)((GetRandomNumber() & 0xffff) % 9);
     }
-    if (m >= 0) {
-        u8* mi = ((s32)m < (s32)D_004CD10C) ? (u8*)D_00486518[m] : 0;
-        if ((s8)mi[0x29d] >= 0) {
-            pu[0x2ba] = mi[0x29d];
+    if (model >= 0) {
+        CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(model));
+        if (mi->m_nDefaultRadioStation >= 0) {
+            m_nRadioStation = (u8)mi->m_nDefaultRadioStation;
         }
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f3790);
@@ -3746,15 +3760,17 @@ void FUN_003f3978(void* self, s32 idx, void* ped) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_003f39f0(void* self) {
-    u8* pu = (u8*)self;
-    s32 cnt = 0;
-    void** slots = (void**)(pu + 0x388);
-    for (u32 i = 0; i < pu[0x235]; i++) {
-        if (slots[i] != 0) cnt++;
+} // extern "C"
+s32 CVehicle::GetNumPassengers() {
+    s32 count = 0;
+    for (u16 i = 0; i < m_nMaxPassengers; i++) {
+        if (m_apPassengers[i] != NULL) {
+            count++;
+        }
     }
-    return cnt;
+    return count;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003f39f0);

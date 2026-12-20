@@ -608,6 +608,10 @@ public:
     static void SetComponentRotation(f32 angle, RwFrame* frame, s32 axis, s32 reset) __asm__("FUN_003f2380");
     void AddWaterSplashes(f32 deltaVolume, const RwRGBA* jetColor, const RwRGBA* splashColor) __asm__("FUN_003f29d8");
     u8 ChooseVehicleColour(void) __asm__("FUN_003f3398");
+    f32 GetHeightAboveGround(void) __asm__("FUN_003f3410");
+    void BumpPedUnderWheel(const CVectorPad* pos) __asm__("FUN_003f34f0");
+    void InitRadioStation(void) __asm__("FUN_003f3790");
+    s32 GetNumPassengers(void) __asm__("FUN_003f39f0");
 }; // 0x3B0 bytes
 
 bool IsVehiclePointerValid(CVehicle* pVehicle) __asm__("FUN_003e9fb0");

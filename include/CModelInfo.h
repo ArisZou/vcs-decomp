@@ -107,6 +107,8 @@ struct CVehicleModelInfo {
     u32 m_nHornFrequency;       // 0x290..0x293
     u32 m_nSirenOrAlarmSample;  // 0x294..0x297
     u32 m_nSirenOrAlarmFrequency; // 0x298..0x29B
+    u8 m_pad29C;                // 0x29C
+    s8 m_nDefaultRadioStation;  // 0x29D (-1 = choose randomly)
 
     void SetVehicleColour(u8* col1, u8* col2) __asm__("FUN_00395190");
     void GetWheelPosn(s32 wheel, CVectorPad& outPos, s32 flag = 0) __asm__("FUN_00394ba0");
