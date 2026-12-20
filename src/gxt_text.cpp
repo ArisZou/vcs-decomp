@@ -30,6 +30,14 @@ extern "C" {
         CEffectEntry* capacity;  // 0x6C
     };
 
+    struct CListBlock {
+        CListBlock* m_pNext;     // 0x00
+        CListBlock* m_pPrev;     // 0x04
+        s32 m_nCount;            // 0x08
+        s32 m_nField0C;          // 0x0C
+        u8* m_pEntries;          // 0x10
+    };
+
     struct CLine {
         f32 x1;                 // 0x00
         f32 y1;                 // 0x04
@@ -122,7 +130,6 @@ extern "C" {
     extern u16 D_00712278[25];
     extern CWeaponModelInfo D_007122B0;
     extern u8 D_007122F8[];
-    extern u32 D_007124A0[];
 
     extern CPedAttractorManager* D_0048A4B0;
     extern u16 D_0048A2A8[128];
@@ -288,7 +295,9 @@ extern "C" {
     void FUN_004016a8(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
     void FUN_00401778(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
     void FUN_00401830(const C2dEffect* pEffect, const CMatrix& matrix, CVectorPad* out);
-    void FUN_00401980(s32 a, s32 b);
+    void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed) __asm__("FUN_004018e8");
+    void StaticInit_ShelterDisplacements(s32 initialize, s32 priority) __asm__("FUN_00401980");
+    void CListBlock_ForEach(CListBlock* list, void (*callback)(void*, s32), s32 arg) __asm__("FUN_00401ad8");
     u32 FUN_00408058(void);
     f32 FUN_004080b8(void);
     u64 FUN_00443bc8(u32 a, s32 b);
@@ -329,7 +338,7 @@ extern "C" {
     s32 CPedAttractorManager_IsInQueueFromVector(CPed* pPed, CPedAttractor* pAttractor,
                                                   CPedAttractorVector* vec) __asm__("FUN_004012a8");
     void* FUN_0045cebc(void* dst, void* src, u32 size);
-    bool FUN_00401458(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed);
+    bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed) __asm__("FUN_00401458");
     void FUN_003bb4e0(CPed* pPed, s32 objective);
     u16 FUN_00369258(f32 x, f32 y);
     void FUN_00206568(CPed* pPed, s8 heading);
@@ -2846,7 +2855,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
             effectPos.y == existing->m_vecEffectPos.y &&
             effectPos.z == existing->m_vecEffectPos.z) {
             s32 slot = CPedAttractor_ComputeFreeSlot(existing);
-            if (FUN_00401458(pEffect, matrix, slot, pPed) == 0) {
+            if (CPedAttractorManager_IsApproachable(pEffect, matrix, slot, pPed) == 0) {
                 return NULL;
             }
             attractor = existing;
@@ -2858,7 +2867,7 @@ CPedAttractor* CPedAttractorManager_RegisterPed(CPed* pPed, C2dEffect* pEffect,
         goto register_attractor;
     }
 
-    if (FUN_00401458(pEffect, matrix, 0, pPed) == 0) {
+    if (CPedAttractorManager_IsApproachable(pEffect, matrix, 0, pPed) == 0) {
         return NULL;
     }
 
@@ -3144,7 +3153,10 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401408);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_00401458(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+bool CPedAttractorManager_IsApproachable(const C2dEffect* pEffect, const CMatrix& matrix,
+                                         s32 slot, CPed* pPed) {
+    (void)slot;
     if (pEffect->pedattr.type == ATTRACTOR_SHELTER) {
         CVectorPad effectPos;
         FUN_004016a8(pEffect, matrix, &effectPos);
@@ -3210,10 +3222,11 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401830);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004018e8(u32 a, u8* b) {
-    (void)a;
-    s32 value = (s32)((FUN_00443bc8(FUN_00408058(), 0x32) << 1) >> 32) + 1;
-    *(u16*)(b + 0x77E) = *(u16*)(b + 0x77E) + value * 0x14;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CPedAtmAttractor_UpdatePedStateOnDeparture(CPedAttractor* self, CPed* pPed) {
+    (void)self;
+    s32 amount = static_cast<s32>((FUN_00443bc8(FUN_00408058(), 50) << 1) >> 32) + 1;
+    pPed->m_nPedMoney = static_cast<u16>(pPed->m_nPedMoney + amount * 20);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_004018e8);
@@ -3240,18 +3253,18 @@ void func_00401960(u32 a, u8* b) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00401980(s32 a, s32 b) {
-    if (b == 0xFFFF && a != 0) {
-        D_007124A0[0] = 0;
-        D_007124A0[3] = 0;
-        D_007124A0[1] = 0;
+void StaticInit_ShelterDisplacements(s32 initialize, s32 priority) {
+    if (priority == 0xFFFF && initialize != 0) {
+        g_ShelterDisplacements.begin = NULL;
+        g_ShelterDisplacements.capacity = NULL;
+        g_ShelterDisplacements.end = NULL;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_00401980);
 #endif
 
-void FUN_004019b0(void) { FUN_00401980(1, 0xFFFF); }
+void FUN_004019b0(void) { StaticInit_ShelterDisplacements(1, 0xFFFF); }
 
 void* FUN_004019d0(void* p) {
     u32* w = (u32*)p;
@@ -3293,15 +3306,15 @@ void FUN_00401a78(u32* p, s32 count) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00401ad8(u32* p, void (*cb)(void*, s32), s32 arg) {
+void CListBlock_ForEach(CListBlock* list, void (*callback)(void*, s32), s32 arg) {
     s32 i = 0;
-    if (p[2] > 0) {
-        s32 off = 0;
+    if (list->m_nCount > 0) {
+        s32 offset = 0;
         do {
             i++;
-            cb((void*)(p[4] + off), arg);
-            off += 0x18;
-        } while (i < (s32)p[2]);
+            callback(list->m_pEntries + offset, arg);
+            offset += 0x18;
+        } while (i < list->m_nCount);
     }
 }
 #else
