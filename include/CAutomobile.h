@@ -539,13 +539,23 @@ public:
     inline f32 GetHeightAboveRoad() {
         return ((f32 (*)(CVehicle*))((void**)m_vtable)[0xC4 / 4])(this);
     }
+    inline bool IsRoomForPedToLeaveCar(u32 component, CVectorPad* doorOffset) {
+        return ((bool (*)(CVehicle*, u32, CVectorPad*))((void**)m_vtable)[0xB4 / 4])(this, component, doorOffset) != 0;
+    }
     void KillPedsInVehicle(void) __asm__("FUN_003e9568");
     bool IsUpsideDown(void) __asm__("FUN_003e9878");
     bool IsOnItsSide(void) __asm__("FUN_003e98c8");
     bool CanPedEnterCar(void) __asm__("FUN_003e99d0");
     bool CanPedExitCar(bool jumpExit) __asm__("FUN_003e9ad8");
     bool CanPedJumpOutCarBase(void) __asm__("FUN_003e9d68");
+    bool IsVehicleNormal(void) __asm__("FUN_003ea040");
+    bool IsLawEnforcementVehicle(void) __asm__("FUN_003ea160");
+    bool ShufflePassengersToMakeSpace(void) __asm__("FUN_003ea1a0");
+    void ExtinguishCarFire(void) __asm__("FUN_003ea548");
 }; // 0x3B0 bytes
+
+bool IsVehiclePointerValid(CVehicle* pVehicle) __asm__("FUN_003e9fb0");
+void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle) __asm__("FUN_003e9ec8");
 
 class CAutomobile : public CVehicle {
 public:
@@ -767,6 +777,13 @@ enum eCarNodes {
     CAR_BONNET = 18,
     CAR_BOOT = 19,
     CAR_WINDSCREEN = 20,
+};
+
+enum {
+    CAR_DOOR_FLAG_LF = 0x1,
+    CAR_DOOR_FLAG_LR = 0x2,
+    CAR_DOOR_FLAG_RF = 0x4,
+    CAR_DOOR_FLAG_RR = 0x8,
 };
 
 enum eCarPieces {

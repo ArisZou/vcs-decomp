@@ -360,7 +360,9 @@ public:
             u64 m_nPedFlagsPad43_45 : 3;
             u64 bDonePositionOutOfCollision : 1; // 0x1D0 bit 46
             u64 bCanAttackPlayerWithCops : 1;    // 0x1D0 bit 47 (0x800000000000)
-            u64 m_nPedFlagsPad48_58 : 11;
+            u64 bOnlyAllowedToSitBehind : 1;     // 0x1D0 bit 48
+            u64 bOnlyAllowedToSitInFront : 1;    // 0x1D0 bit 49
+            u64 m_nPedFlagsPad50_58 : 9;
             u64 m_nMoveSpeedZeroTimer : 3;       // 0x1D0 bits 59..61 (countdown)
             u64 bStayInArea : 1;                 // 0x1D0 bit 62 (0x4000000000000000)
             u64 m_nPedFlagsPad63 : 1;

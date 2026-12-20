@@ -1729,28 +1729,28 @@ void FUN_003e9e38(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_003e9ec8(void* self) {
-    u8* pu = (u8*)self;
-    if (*(void**)(pu + 0x384) != 0) {
-        u8* drv = *(u8**)(pu + 0x384);
-        FUN_002a9e70(drv, 0x30, 0);
-        typedef void (*Fn)(void*);
-        (*(Fn**)(drv + 0x5c))[0x54 / 4](drv);
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle) {
+    if (pVehicle->m_pDriver != NULL) {
+        CDarkel::RegisterKillByPlayer(pVehicle->m_pDriver, 0x30, 0);
+        pVehicle->m_pDriver->FlagToDestroyWhenNextProcessed();
     }
-    for (s32 i = 0; i < (s32)pu[0x235]; i++) {
-        u8* pas = (u8*)FUN_003f3968(self, i);
-        if (pas != 0) {
-            FUN_002a9e70(pas, 0x30, 0);
-            typedef void (*Fn)(void*);
-            (*(Fn**)(pas + 0x5c))[0x54 / 4](pas);
+    for (s32 i = 0; i < (s32)pVehicle->m_nMaxPassengers; i++) {
+        if (pVehicle->GetPassenger(i) != NULL) {
+            CDarkel::RegisterKillByPlayer(pVehicle->GetPassenger(i), 0x30, 0);
+            CPed* passenger = pVehicle->GetPassenger(i);
+            if (passenger != NULL) {
+                passenger->FlagToDestroyWhenNextProcessed();
+            }
         }
     }
-    FUN_0018fa50(self, 1);
-    if (self != 0) {
-        typedef void (*Fn)(void*, s32);
-        (*(Fn**)(pu + 0x5c))[0x10 / 4](self, 3);
+    FUN_0018fa50(pVehicle, 1);
+    if (pVehicle != NULL) {
+        pVehicle->DestroyEntity(3);
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9ec8);
@@ -1758,12 +1758,15 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003e9fb0(void* self) {
-    if (FUN_003ea008(self) == 0) return 0;
-    u8* pu = (u8*)self;
-    if (*(s32*)(pu + 0x354) == 5 || *(s32*)(pu + 0xe4) != 0) return 1;
-    return 0;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool IsVehiclePointerValid(CVehicle* pVehicle) {
+    if (FUN_003ea008(pVehicle) == 0) {
+        return false;
+    }
+    return pVehicle->m_vehType == 5 || pVehicle->m_pEntryInfoList != NULL;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e9fb0);
@@ -1777,15 +1780,22 @@ s32 FUN_003ea008(void* ptr) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_003ea040(void* self) {
-    u8* pu = (u8*)self;
-    if (*(void**)(pu + 0x384) == 0) return 0;
-    if (FUN_003f39f0(self) != 0) return 0;
-    if (((*(u64*)(pu + 0x48) >> 4) & 0x1f) == 5) return 0;
-    s16 model = *(s16*)(pu + 0x56);
-    u8* mi = ((s32)model < D_004CD10C) ? (u8*)D_00486518[model] : 0;
-    return *(s8*)(mi + 0x275) != -1;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsVehicleNormal() {
+    if (m_pDriver == NULL) {
+        return false;
+    }
+    if (FUN_003f39f0(this) != 0) {
+        return false;
+    }
+    if (m_nEntityStatus == STATUS_WRECKED) {
+        return false;
+    }
+    CVehicleModelInfo* mi = reinterpret_cast<CVehicleModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    return mi->m_vehicleClass != -1;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea040);
@@ -1808,8 +1818,10 @@ void FUN_003ea0e0(void* self, u8 on) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_003ea160(void* self) {
-    switch (*(s16*)((u8*)self + 0x56)) {
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::IsLawEnforcementVehicle() {
+    switch (m_nModelIndex) {
         case 0xbf:
         case 0xc1:
         case 0xcc:
@@ -1819,11 +1831,12 @@ s32 FUN_003ea160(void* self) {
         case 0xea:
         case 0xf6:
         case 0x10c:
-            return 1;
+            return true;
         default:
-            return 0;
+            return false;
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea160);
@@ -1831,61 +1844,91 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003ea1a0(void* self) {
-    u8* pu = (u8*)self;
-    if (FUN_003f39f0(self) >= (s32)pu[0x235]) return 0;
-    typedef s32 (*Fn)(void*, s32, s32);
-    Fn isDoor = (*(Fn**)(pu + 0x5c))[0xb4 / 4];
-    u8* p1 = (u8*)FUN_003f3968(self, 1);
-    if (p1 != 0 && ((*(u64*)(pu + 0x230) & 0x202000000ULL) == 0) && isDoor(self, 11, 0) != 0) {
-        if (FUN_003f3968(self, 2) == 0 && (pu[0x233] & 8) == 0) {
-            FUN_003f3978(self, 2, p1);
-            FUN_003f3978(self, 1, 0);
-            *(u16*)(p1 + 0x8f2) = 9;
-            return 1;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+bool CVehicle::ShufflePassengersToMakeSpace() {
+    if (FUN_003f39f0(this) >= (s32)m_nMaxPassengers) {
+        return false;
+    }
+    if (GetPassenger(1) != NULL &&
+        (m_nGettingInDoorFlags & CAR_DOOR_FLAG_LR) == 0 &&
+        (m_nDoorOpenFlags & CAR_DOOR_FLAG_LR) == 0 &&
+        IsRoomForPedToLeaveCar(CAR_DOOR_LR, NULL)) {
+        if (GetPassenger(2) == NULL && (m_nGettingInDoorFlags & CAR_DOOR_FLAG_RR) == 0) {
+            SetPassenger(2, GetPassenger(1));
+            SetPassenger(1, NULL);
+            GetPassenger(2)->m_vehDoor = CAR_DOOR_RR;
+            return true;
         }
-        if (FUN_003f3968(self, 0) != 0) return 0;
-        if (*(u64*)(p1 + 0x1d0) & 0x0001000000000000ULL) return 0;
-        if (pu[0x233] & 4) return 0;
-        FUN_003f3978(self, 0, p1);
-        FUN_003f3978(self, 1, 0);
-        *(u16*)(p1 + 0x8f2) = 8;
-        return 1;
-    }
-    u8* p2 = (u8*)FUN_003f3968(self, 2);
-    if (p2 != 0 && ((*(u64*)(pu + 0x230) & 0x808000000ULL) == 0) && isDoor(self, 9, 0) != 0) {
-        if (FUN_003f3968(self, 1) == 0 && (pu[0x233] & 2) == 0) {
-            FUN_003f3978(self, 1, p2);
-            FUN_003f3978(self, 2, 0);
-            *(u16*)(p2 + 0x8f2) = 11;
-            return 1;
+        if (GetPassenger(0) != NULL) {
+            return false;
         }
-        if (FUN_003f3968(self, 0) != 0) return 0;
-        if (*(u64*)(p2 + 0x1d0) & 0x0001000000000000ULL) return 0;
-        if (pu[0x233] & 4) return 0;
-        FUN_003f3978(self, 0, p2);
-        FUN_003f3978(self, 2, 0);
-        *(u16*)(p2 + 0x8f2) = 8;
-        return 1;
+        if (GetPassenger(1)->bOnlyAllowedToSitBehind) {
+            return false;
+        }
+        if (m_nGettingInDoorFlags & CAR_DOOR_FLAG_RF) {
+            return false;
+        }
+        SetPassenger(0, GetPassenger(1));
+        SetPassenger(1, NULL);
+        GetPassenger(0)->m_vehDoor = CAR_DOOR_RF;
+        return true;
     }
-    u8* p0 = (u8*)FUN_003f3968(self, 0);
-    if (p0 == 0) return 0;
-    if (*(u64*)(p0 + 0x1d0) & 0x0002000000000000ULL) return 0;
-    if (*(u64*)(pu + 0x230) & 0x404000000ULL) return 0;
-    if (isDoor(self, 8, 0) == 0) return 0;
-    if (FUN_003f3968(self, 1) == 0 && (pu[0x233] & 2) == 0) {
-        FUN_003f3978(self, 1, p0);
-        FUN_003f3978(self, 0, 0);
-        *(u16*)(p0 + 0x8f2) = 11;
-        return 1;
+    if (GetPassenger(2) != NULL &&
+        (m_nGettingInDoorFlags & CAR_DOOR_FLAG_RR) == 0 &&
+        (m_nDoorOpenFlags & CAR_DOOR_FLAG_RR) == 0 &&
+        IsRoomForPedToLeaveCar(CAR_DOOR_RR, NULL)) {
+        if (GetPassenger(1) == NULL && (m_nGettingInDoorFlags & CAR_DOOR_FLAG_LR) == 0) {
+            SetPassenger(1, GetPassenger(2));
+            SetPassenger(2, NULL);
+            GetPassenger(1)->m_vehDoor = CAR_DOOR_LR;
+            return true;
+        }
+        if (GetPassenger(0) != NULL) {
+            return false;
+        }
+        if (GetPassenger(2)->bOnlyAllowedToSitBehind) {
+            return false;
+        }
+        if (m_nGettingInDoorFlags & CAR_DOOR_FLAG_RF) {
+            return false;
+        }
+        SetPassenger(0, GetPassenger(2));
+        SetPassenger(2, NULL);
+        GetPassenger(0)->m_vehDoor = CAR_DOOR_RF;
+        return true;
     }
-    if (FUN_003f3968(self, 2) != 0) return 0;
-    if (pu[0x233] & 8) return 0;
-    FUN_003f3978(self, 2, p0);
-    FUN_003f3978(self, 0, 0);
-    *(u16*)(p0 + 0x8f2) = 9;
-    return 1;
+    if (GetPassenger(0) == NULL) {
+        return false;
+    }
+    if (GetPassenger(0)->bOnlyAllowedToSitInFront) {
+        return false;
+    }
+    if ((m_nGettingInDoorFlags & CAR_DOOR_FLAG_RF) != 0 ||
+        (m_nDoorOpenFlags & CAR_DOOR_FLAG_RF) != 0) {
+        return false;
+    }
+    if (!IsRoomForPedToLeaveCar(CAR_DOOR_RF, NULL)) {
+        return false;
+    }
+    if (GetPassenger(1) == NULL && (m_nGettingInDoorFlags & CAR_DOOR_FLAG_LR) == 0) {
+        SetPassenger(1, GetPassenger(0));
+        SetPassenger(0, NULL);
+        GetPassenger(1)->m_vehDoor = CAR_DOOR_LR;
+        return true;
+    }
+    if (GetPassenger(2) != NULL) {
+        return false;
+    }
+    if (m_nGettingInDoorFlags & CAR_DOOR_FLAG_RR) {
+        return false;
+    }
+    SetPassenger(2, GetPassenger(0));
+    SetPassenger(0, NULL);
+    GetPassenger(2)->m_vehDoor = CAR_DOOR_RR;
+    return true;
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea1a0);
@@ -1893,21 +1936,24 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003ea548(void* self) {
-    u8* pu = (u8*)self;
-    if (*(f32*)(pu + 0x27c) < 301.0f) {
-        *(f32*)(pu + 0x27c) = 301.0f;
+} // extern "C"
+// Logic-verified against SLUS_215.90
+void CVehicle::ExtinguishCarFire() {
+    if (m_fHealth < 301.0f) {
+        m_fHealth = 301.0f;
     }
-    if (*(void**)(pu + 0x254) != 0) {
-        FUN_002be8d0(*(void**)(pu + 0x254));
+    if (m_pCarFire != NULL) {
+        m_pCarFire->Extinguish();
     }
-    if (*(s32*)(pu + 0x354) == 0) {
-        if (FUN_003f4848(pu + 0x3b0) >= 0xe1) {
-            FUN_003f4828(pu + 0x3b0, 0xd7);
+    if (m_vehType == 0) {
+        CAutomobile* car = static_cast<CAutomobile*>(this);
+        if (car->m_damageManager.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE) {
+            car->m_damageManager.SetEngineStatus(ENGINE_STATUS_ON_FIRE - 10);
         }
-        *(u32*)(pu + 0x770) = 0;
+        car->m_fFireBlowUpTimer = 0.0f;
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003ea548);
