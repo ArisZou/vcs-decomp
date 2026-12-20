@@ -107,6 +107,14 @@ struct CWorld2TextState {
     u8 m_nActive;         // 0x50
 };
 
+struct RpAtomic {
+    u8 m_pad00[0x14];
+    void* m_pGeometry;    // 0x14
+};
+struct RpClump;
+struct RwTexture;
+struct RwTexDictionary;
+
 extern "C" {
     /* External data */
     extern u32 D_004CD104;
@@ -228,7 +236,7 @@ extern "C" {
     void FUN_0018fa50(void*, s32);
     s32 FUN_00197908(f32 radius, const CVectorPad* pos, CEntity* ignore,
                      s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-    RwObject* FUN_0019b298(void*);
+    RwObject* GetFirstObject(RwFrame* frame) __asm__("FUN_0019b298");
     void FUN_0019c1e8(void);
     void func_0019C1E8(void);
     void func_001337C8(void);
@@ -461,10 +469,20 @@ extern "C" {
     void World2MatrixCleanup(void) __asm__("FUN_0019b0f0");
     void Init2DRenderState(void) __asm__("FUN_0019b118");
     u32 GetFirstAtomic(void*) __asm__("FUN_0019b258");
-    u32 FUN_0019b478(void*);
+    RpHAnimHierarchy* GetAnimHierarchyFromSkinClump(RpClump* clump) __asm__("FUN_0019b478");
     s32 aux_do(void*, s32) __asm__("FUN_0019b018");
-    void* FUN_0019b2e8(void*);
-    void* FUN_0019b448(void*, u32*);
+    RwTexture* GetFirstTexture(RwTexDictionary* txd) __asm__("FUN_0019b2e8");
+    RpAtomic* GetAnimHierarchyCallback(RpAtomic* atomic, void* data) __asm__("FUN_0019b448");
+    bool IsClumpSkinned(RpClump* clump) __asm__("FUN_0019b320");
+    RpHAnimAnimation* HAnimAnimationCreateForHierarchy(RpHAnimHierarchy* hierarchy) __asm__("FUN_0019b358");
+    RwObject* GetFirstObjectCallback(RwObject* object, void* data) __asm__("func_0019B288");
+    RwFrame* RwFrameForAllObjects(RwFrame* frame, RwObject* (*callback)(RwObject*, void*), void* data) __asm__("FUN_001b47a0");
+    RwTexture* GetFirstTextureCallback(RwTexture* texture, void* data) __asm__("func_0019B2C8 + 0x10");
+    RwTexDictionary* RwTexDictionaryForAllTextures(RwTexDictionary* txd, RwTexture* (*callback)(RwTexture*, void*), void* data) __asm__("FUN_00346a10");
+    void* RpSkinGeometryGetSkin(void* geometry) __asm__("FUN_0024e650");
+    RpHAnimAnimation* RpHAnimAnimationCreate(s32 typeID, s32 numFrames, s32 flags, f32 duration) __asm__("FUN_0024e7b8");
+    RpHAnimHierarchy* RpSkinAtomicGetHAnimHierarchy(RpAtomic* atomic) __asm__("FUN_0024ebb0");
+    RpClump* RpClumpForAllAtomics(RpClump* clump, RpAtomic* (*callback)(RpAtomic*, void*), void* data) __asm__("FUN_002c01f8");
     void FUN_0019b550(void*, void*, s32);
     void FUN_0019b5b0(void*, void*, s32);
     void* FUN_0019c1d0(void*, s32);
@@ -1142,9 +1160,9 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b258);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B288);
 #ifdef NON_MATCHING
-RwObject* FUN_0019b298(void* frame) {
+RwObject* GetFirstObject(RwFrame* frame) {
     RwObject* result = NULL;
-    FUN_001b47a0(frame, (void*)func_0019B288, &result);
+    RwFrameForAllObjects(frame, GetFirstObjectCallback, &result);
     return result;
 }
 #else
@@ -1152,9 +1170,9 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b298);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B2C8);
 #ifdef NON_MATCHING
-void* FUN_0019b2e8(void* texDict) {
-    void* result = NULL;
-    FUN_00346a10(texDict, (void*)func_0019B2D8, &result);
+RwTexture* GetFirstTexture(RwTexDictionary* texDict) {
+    RwTexture* result = NULL;
+    RwTexDictionaryForAllTextures(texDict, GetFirstTextureCallback, &result);
     return result;
 }
 #else
@@ -1162,23 +1180,23 @@ INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b2e8);
 #endif
 INCLUDE_ASM("asm/nonmatchings/world2", func_0019B318);
 #ifdef NON_MATCHING
-s32 FUN_0019b320(void* object) {
-    u32 frame = GetFirstAtomic(object);
-    if (frame == 0) {
-        return 0;
+bool IsClumpSkinned(RpClump* clump) {
+    RpAtomic* atomic = reinterpret_cast<RpAtomic*>(GetFirstAtomic(clump));
+    if (atomic == NULL) {
+        return false;
     }
-    return FUN_0024e650((void*)*(u32*)(frame + 0x14)) != 0;
+    return RpSkinGeometryGetSkin(atomic->m_pGeometry) != NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b320);
 #endif
 #ifdef NON_MATCHING
-RpHAnimAnimation* FUN_0019b358(RpHAnimAnimation* source) {
-    if (source == NULL) {
+RpHAnimAnimation* HAnimAnimationCreateForHierarchy(RpHAnimHierarchy* hierarchy) {
+    if (hierarchy == NULL) {
         return NULL;
     }
-    s32 numFrames = source->numFrames;
-    RpHAnimAnimation* animation = (RpHAnimAnimation*)FUN_0024e7b8(1, numFrames, 0, 0.0f);
+    s32 numFrames = hierarchy->numNodes;
+    RpHAnimAnimation* animation = RpHAnimAnimationCreate(1, numFrames, 0, 0.0f);
     if (animation == NULL) {
         return NULL;
     }
@@ -1202,18 +1220,18 @@ RpHAnimAnimation* FUN_0019b358(RpHAnimAnimation* source) {
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b358);
 #endif
 #ifdef NON_MATCHING
-void* FUN_0019b448(void* object, u32* out) {
-    *out = FUN_0024ebb0(object);
+RpAtomic* GetAnimHierarchyCallback(RpAtomic* atomic, void* data) {
+    *static_cast<RpHAnimHierarchy**>(data) = RpSkinAtomicGetHAnimHierarchy(atomic);
     return NULL;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b448);
 #endif
 #ifdef NON_MATCHING
-u32 FUN_0019b478(void* object) {
-    u32 result = 0;
-    FUN_002c01f8(object, (void*)FUN_0019b448, &result);
-    return result;
+RpHAnimHierarchy* GetAnimHierarchyFromSkinClump(RpClump* clump) {
+    RpHAnimHierarchy* hierarchy = NULL;
+    RpClumpForAllAtomics(clump, GetAnimHierarchyCallback, &hierarchy);
+    return hierarchy;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/world2", FUN_0019b478);
@@ -1288,7 +1306,7 @@ void FUN_0019b5e8(void* clump, CVector* boneTable) {
     }
     World2Atomic* atomic = (World2Atomic*)GetFirstAtomic(clump);
     World2Skin* skin = (World2Skin*)FUN_0024e650(atomic->geometry);
-    RpHAnimHierarchy* hierarchy = (RpHAnimHierarchy*)FUN_0019b478(clump);
+    RpHAnimHierarchy* hierarchy = GetAnimHierarchyFromSkinClump(static_cast<RpClump*>(clump));
 
     boneTable[0].x = 0.0f;
     boneTable[0].y = 0.0f;
@@ -2045,7 +2063,7 @@ void FUN_0019c690(CBoat* boat) {
             matrix.UpdateRW();
 
             if (D_0048A154 != 0) {
-                u8* atomic = (u8*)FUN_0019b298(boat->m_aBoatNodes[1]);
+                u8* atomic = (u8*)GetFirstObject(boat->m_aBoatNodes[1]);
                 void (*renderFn)(void*) = *(void (**)(void*))(atomic + 0x24);
                 if (renderFn == NULL || renderFn == (void (*)(void*))0xAAAAAAAA) {
                     FUN_0039ec18(atomic);
