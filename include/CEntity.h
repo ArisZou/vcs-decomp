@@ -21,6 +21,13 @@ struct RwFrame {
     CMatrix ltm;        // 0x50..0x8F
 };
 
+struct RwSphere {
+    f32 x;              // 0x00
+    f32 y;              // 0x04
+    f32 z;              // 0x08
+    f32 radius;         // 0x0C
+};
+
 struct RpHAnimNodeInfo {
     s16 nodeID;         // 0x00
     u8 flags;           // 0x02

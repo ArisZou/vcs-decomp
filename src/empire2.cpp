@@ -20,6 +20,8 @@
 #include "CPad.h"
 #include "General.h"
 
+struct CEmpirePlane;
+
 extern "C" {
     extern u8 D_004B45A8[];
     extern u8 D_00520F90[];
@@ -144,13 +146,13 @@ extern "C" {
     s32 FUN_00285fa0(void* pad);
     CWeapon* FUN_002c0ce8(CWeapon* weap, s32 type, s32 ammo);
     s32 FUN_002c3e48(CWeapon* weap, void* ent, CVectorPad* pos, void* veh, CVectorPad* p1, CVectorPad* p2);
-    void FUN_002c5ab0(f32 scale, void* ent, void* pos, CVector* dir);
-    void FUN_002c9660(f32 dist, CWeapon* weap, void* ent, CVector* pos);
-    void FUN_002d1e70(f32* pos, u32 type);
+    void FUN_002c5ab0(f32 scale, void* ent, CVectorPad* pos, CVector* dir);
+    void FUN_002c9660(f32 dist, CWeapon* weap, void* ent, CVectorPad* pos);
+    void FUN_002d1e70(CVectorPad* pos, u32 type);
     void FUN_002fa458(f32 unk, f32 vol, void* audio, s32 audioId, s32 soundId);
-    void* FUN_0039fb60(void* atomic);
-    s32 FUN_003eda48(f32 radius, f32 damageScale, void* self, f32* pos, f32* mat, s16 type);
-    s32 FUN_002e8368(CAutomobile* self);
+    RwSphere* FUN_0039fb60(void* atomic);
+    s32 ProcessEmpirePlaneWeapons(CAutomobile* self) __asm__("FUN_002e8368");
+    void ProcessEmpirePlane(CEmpirePlane* self) __asm__("FUN_002e7600");
     void FUN_003ea6c8(f32 p1, f32 p2, f32 p3, f32 p4, void* self, s32 type);
     CPlayerInfo* FUN_00237fb0(void* ped);
     extern f32 D_004CD110;
@@ -1678,25 +1680,32 @@ struct CMatrixCleanupGuard {
 };
 
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e7600(CEmpirePlane* self) {
+void ProcessEmpirePlane(CEmpirePlane* self) {
     bool bBustedPlayerDriver = false;
     bool bPlayRotorSound = false;
     f32& rotorSpeed = self->m_aWheelSkidUnk[1];
-    tHandlingData* handling = (tHandlingData*)self->m_pHandlingData;
+    tHandlingData* handling = reinterpret_cast<tHandlingData*>(self->m_pHandlingData);
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
 
-    if (self->m_pDriver == (void*)FUN_0024a430()) {
-        CPlayerInfo* playerInfo = (CPlayerInfo*)FUN_00237fb0(FUN_0024a430());
+    if (self->m_pDriver == playerPed) {
+        CPlayerInfo* playerInfo = FUN_00237fb0(FUN_0024a430());
         bBustedPlayerDriver = playerInfo->m_WBState == WBSTATE_BUSTED;
     }
 
     s16 model = self->m_nModelIndex;
-    u32 status = (u32)self->m_nEntityStatus;
+    u32 status = static_cast<u32>(self->m_nEntityStatus);
     f32& planeTimer = D_0048819C;
 
-    if ((status == STATUS_PLAYER &&
-         (planeTimer = 3.0f, status == STATUS_PLAYER)) ||
-        status == STATUS_PLAYER_REMOTE || status == STATUS_PHYSICS ||
-        planeTimer > 0.0f) {
+    bool bShouldUpdate = false;
+    if (status == STATUS_PLAYER) {
+        planeTimer = 3.0f;
+        bShouldUpdate = true;
+    } else if (status == STATUS_PLAYER_REMOTE || status == STATUS_PHYSICS ||
+               planeTimer > 0.0f) {
+        bShouldUpdate = true;
+    }
+
+    if (bShouldUpdate) {
         planeTimer -= D_004CD110 * 0.02f;
 
         bool bInWaterAndSlow = false;
@@ -1717,7 +1726,7 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
                 if (rotorSpeed < 0.22f &&
                     ((self->m_nPhysicalFlags & (1ULL << 40)) == 0 ||
                      (handling->m_nHandlingFlags & 0x80000) != 0)) {
-                    if (model == (s16)-0x3CC || model == (s16)-0x3CB) {
+                    if (model == static_cast<s16>(-0x3CC) || model == static_cast<s16>(-0x3CB)) {
                         rotorSpeed += 0.003f;
                     } else {
                         rotorSpeed += 0.001f;
@@ -1741,25 +1750,25 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
         }
 
         if (rotorSpeed > 0.015000001f) {
-            RwFrame* rotorFrame = (RwFrame*)self->m_aCarNodes[12];
+            RwFrame* rotorFrame = reinterpret_cast<RwFrame*>(self->m_aCarNodes[12]);
             if (rotorFrame != NULL) {
                 CMatrixCleanupGuard guard;
-                guard.ptr = (void*)((u8*)rotorFrame + 0x10);
+                guard.ptr = reinterpret_cast<void*>(&rotorFrame->modelling);
                 guard.flags &= ~1ULL;
 
                 RwObject* atomic = NULL;
                 FUN_001b47a0(rotorFrame, (void*)func_001337E0, &atomic);
                 f32 radius = 0.0f;
                 if (atomic != NULL) {
-                    u8* sphere = (u8*)FUN_0039fb60(atomic);
-                    radius = *(f32*)(sphere + 0x0C);
+                    RwSphere* sphere = FUN_0039fb60(atomic);
+                    radius = sphere->radius;
                 }
 
                 if (radius > 0.1f) {
                     f32 damageScale = 1.0f;
-                    if (model == (s16)-0x3CC || model == (s16)-0x3CB) {
+                    if (model == static_cast<s16>(-0x3CC) || model == static_cast<s16>(-0x3CB)) {
                         damageScale = 0.9f;
-                    } else if (model == (s16)-0x3E3 || model == 0x107) {
+                    } else if (model == static_cast<s16>(-0x3E3) || model == 0x107) {
                         damageScale = 0.8f;
                     } else if (model == 0x113) {
                         damageScale = 0.5f;
@@ -1767,8 +1776,8 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
 
                     if (status == STATUS_PLAYER || status == STATUS_PLAYER_REMOTE) {
                         CVectorPad rotorPos = rotorFrame->modelling.pos;
-                        FUN_003eda48(radius, damageScale, self, (f32*)&rotorPos,
-                                     (f32*)self, (s16)-3);
+                        self->DoBladeCollision(radius, damageScale, &rotorPos,
+                                               &self->m_matrix, static_cast<s16>(-3));
                     }
                 }
 
@@ -1779,11 +1788,11 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
                             strength = 1.0f;
                         }
                         CVectorPad pos = self->m_matrix.pos;
-                        FUN_002d1e70((f32*)&pos, 1);
+                        FUN_002d1e70(&pos, 1);
                     }
                 } else if (status == STATUS_SIMPLE) {
                     CVectorPad pos = self->m_matrix.pos;
-                    FUN_002d1e70((f32*)&pos, 1);
+                    FUN_002d1e70(&pos, 1);
                 }
 
                 if (guard.flags & 1ULL) {
@@ -1801,10 +1810,10 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
             fireWeapons = FUN_00285fa0(pad) != 0;
         }
         if (fireWeapons) {
-            FUN_002e8368(self);
+            ProcessEmpirePlaneWeapons(self);
         }
 
-        if (model != (s16)-0x3CC && model != (s16)-0x3CB &&
+        if (model != static_cast<s16>(-0x3CC) && model != static_cast<s16>(-0x3CB) &&
             rotorSpeed < 0.154f && rotorSpeed > 0.0044f) {
             bPlayRotorSound = true;
         }
@@ -1820,16 +1829,16 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
         } else {
             rotorSpeed = 0.0f;
         }
-        if (model != (s16)-0x3CC && model != (s16)-0x3CB &&
+        if (model != static_cast<s16>(-0x3CC) && model != static_cast<s16>(-0x3CB) &&
             rotorSpeed < 0.154f && rotorSpeed > 0.0044f) {
             bPlayRotorSound = true;
         }
     }
 
     if (bPlayRotorSound) {
-        RwFrame* rotorFrame = (RwFrame*)self->m_aCarNodes[12];
+        RwFrame* rotorFrame = reinterpret_cast<RwFrame*>(self->m_aCarNodes[12]);
         if (rotorFrame != NULL) {
-            CMatrix* cameraMatrix = (CMatrix*)D_006F44D0;
+            CMatrix* cameraMatrix = reinterpret_cast<CMatrix*>(D_006F44D0);
             f32 dx = cameraMatrix->pos.x - self->m_matrix.pos.x;
             f32 dy = cameraMatrix->pos.y - self->m_matrix.pos.y;
             f32 dz = cameraMatrix->pos.z - self->m_matrix.pos.z;
@@ -1838,7 +1847,7 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
                 __builtin_fabsf(self->m_fPropellerRotation - self->m_aWheelRotation[1]) > 0.5235988f) {
                 CMatrixCleanupGuard guard1;
                 CMatrixCleanupGuard guard2;
-                guard1.ptr = (void*)((u8*)rotorFrame + 0x10);
+                guard1.ptr = reinterpret_cast<void*>(&rotorFrame->modelling);
                 guard1.flags &= ~1ULL;
                 guard2.ptr = NULL;
                 guard2.flags &= ~1ULL;
@@ -1884,7 +1893,7 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
 
         u8* pad = FUN_002852a8(0);
         if (FUN_00285f20(pad) != 0 &&
-            (u32)(self->m_nGunFiringTime + 0x5A) < (u32)D_004CD104) {
+            static_cast<u32>(self->m_nGunFiringTime + 0x5A) < static_cast<u32>(D_004CD104)) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x1C, 5000);
 
@@ -1898,7 +1907,7 @@ extern "C" void FUN_002e7600(CEmpirePlane* self) {
                 dir.y = 0.1f;
                 FUN_002c5ab0(0.1f, self, &pos, &dir);
                 FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
-                self->m_nGunFiringTime = (u32)D_004CD104;
+                self->m_nGunFiringTime = static_cast<u32>(D_004CD104);
             }
         }
     }
@@ -1909,7 +1918,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e7600);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002e8368(CAutomobile* self) {
+s32 ProcessEmpirePlaneWeapons(CAutomobile* self) {
     CVectorPad pos;
     CVector shellDir;
 
@@ -1919,7 +1928,8 @@ extern "C" s32 FUN_002e8368(CAutomobile* self) {
         }
 
         u8* pad = FUN_002852a8(0);
-        if (FUN_00285f40(pad) != 0 && (u32)(self->m_nGunFiringTime + 350) < (u32)D_004CD104) {
+        if (FUN_00285f40(pad) != 0 &&
+            static_cast<u32>(self->m_nGunFiringTime + 350) < static_cast<u32>(D_004CD104)) {
             CWeapon weapon;
             FUN_002c0ce8(&weapon, 0x20, 100);
 
@@ -1930,27 +1940,27 @@ extern "C" s32 FUN_002e8368(CAutomobile* self) {
             CVectorPad boost = self->m_matrix.up * (alongUp * D_004CD110);
 
             pos = self->m_matrix * CVectorPad(2.75f, 2.5f, -0.5f) + boost;
-            FUN_002c9660(0.0f, &weapon, self, (CVector*)&pos);
+            FUN_002c9660(0.0f, &weapon, self, &pos);
 
             pos = self->m_matrix * CVectorPad(-2.75f, 2.5f, -0.5f) + boost;
-            FUN_002c9660(0.0f, &weapon, self, (CVector*)&pos);
+            FUN_002c9660(0.0f, &weapon, self, &pos);
 
             FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
-            goto done;
+            goto fireDone;
         }
 
         pad = FUN_002852a8(0);
         if (FUN_00285fa0(pad) == 0) {
             return 0;
         }
-        if ((u32)(self->m_nGunFiringTime + 60) >= (u32)D_004CD104) {
+        if (static_cast<u32>(self->m_nGunFiringTime + 60) >= static_cast<u32>(D_004CD104)) {
             return 0;
         }
 
         CWeapon weapon;
         FUN_002c0ce8(&weapon, 0x23, 5000);
 
-        pos = self->m_matrix * *(CVectorPad*)D_0051F700 +
+        pos = self->m_matrix * *reinterpret_cast<CVectorPad*>(D_0051F700) +
               self->m_vecFrictionMoveSpeed * D_004CD110;
         shellDir.x = 0.0f;
         shellDir.y = 0.1f;
@@ -1967,7 +1977,7 @@ extern "C" s32 FUN_002e8368(CAutomobile* self) {
         if (FUN_00285f20(pad) == 0) {
             return 0;
         }
-        if ((u32)(self->m_nGunFiringTime + 40) >= (u32)D_004CD104) {
+        if (static_cast<u32>(self->m_nGunFiringTime + 40) >= static_cast<u32>(D_004CD104)) {
             return 0;
         }
 
@@ -1983,8 +1993,8 @@ extern "C" s32 FUN_002e8368(CAutomobile* self) {
     FUN_002c5ab0(0.025f, self, &pos, &shellDir);
     FUN_002fa458(0.0f, 1.0f, D_00520D60, self->m_audioEntityId, 0x37);
 
-done:
-    self->m_nGunFiringTime = (u32)D_004CD104;
+fireDone:
+    self->m_nGunFiringTime = static_cast<u32>(D_004CD104);
     return 1;
 }
 #else
