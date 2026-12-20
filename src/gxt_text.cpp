@@ -75,6 +75,14 @@ extern "C" {
         f32 unk24;              // 0x24
     };
 
+    struct CVectorPadVector {
+        CVectorPad* begin;      // 0x00
+        CVectorPad* end;        // 0x04
+        u32 pad08;              // 0x08
+        CVectorPad* capacity;   // 0x0C
+    };
+    extern CVectorPadVector g_ShelterDisplacements __asm__("D_007124A0");
+
     extern u8 D_0074B6E8[256];
     extern u8 D_0074B7E8[256];
     extern CText* D_0048A2A0;
@@ -245,10 +253,21 @@ extern "C" {
     CPedAttractorManager* GetPedAttractorManager(void) __asm__("FUN_003fe718");
     void CPedShelterAttractor_ComputeAttractPos(CPedAttractor* self, s32 qid, CVectorPad* pos) __asm__("FUN_003fe898");
     void FUN_003fe7a8(CPedAttractor* self, s32 qid, CVectorPad* pos);
-    void* FUN_003fe928(s32 a);
+    CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) __asm__("FUN_003fe928");
+    void CPedAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f32* out) __asm__("FUN_003fed40");
+    void CPedShelterAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f32* out) __asm__("FUN_003fede0");
+    s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) __asm__("FUN_003feeb0");
+    s32 CPedAttractor_DeRegisterPed(CPedAttractor* self, CPed* pPed, s32 flag) __asm__("FUN_003ff148");
+    s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) __asm__("FUN_003ff348");
+    s32 FUN_003fe6d8(u32 p);
+    s32 FUN_003fe700(u32 p);
+    void FUN_003fee20(u32 p, s32 a1, s32 flag, f32* out);
     f32 FUN_003fee40(u32 p);
     f32 FUN_003fee78(u32 p);
-    s32 FUN_003ff348(CPedAttractor* self, CPed* pPed);
+    f32 CPedAttractor_ComputeDeltaHeading(CPedAttractor* self) __asm__("FUN_003fee78");
+    s32 CPedAttractor_GetNoOfRegisteredPeds(CPedAttractor* self) __asm__("FUN_003fe6d8");
+    s32 CPedAttractor_ComputeFreeSlot(CPedAttractor* self) __asm__("FUN_003fe700");
+    void CPedAttractor_ComputeAttractTime(CPedAttractor* self, s32 qid, s32 flag, f32* out) __asm__("FUN_003fee20");
     s32 FUN_003ffd40(CValueLookup* self, u32 value);
     s32 FUN_00400538(CPed* pPed, CPedAttractorVector* vec);
     bool FUN_00401338(CPedAttractorManager* self, const C2dEffect* pEffect);
@@ -288,10 +307,8 @@ extern "C" {
     s32 FUN_004010e8(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec);
     s32 FUN_00401210(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec);
     s32 FUN_004012a8(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec);
-    s32 FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag);
     void* FUN_0045cebc(void* dst, void* src, u32 size);
     bool FUN_00401458(const C2dEffect* pEffect, const CMatrix& matrix, s32 slot, CPed* pPed);
-    s32 FUN_003feeb0(CPedAttractor* self, CPed* pPed);
     void FUN_003bb4e0(CPed* pPed, s32 objective);
     u16 FUN_00369258(f32 x, f32 y);
     void FUN_00206568(CPed* pPed, s8 heading);
@@ -1944,7 +1961,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe7a8);
 #ifdef NON_MATCHING
 void CPedShelterAttractor_ComputeAttractPos(CPedAttractor* self, s32 qid, CVectorPad* pos) {
     if (self->m_pEffect != NULL) {
-        CVectorPad* displacement = reinterpret_cast<CVectorPad*>(FUN_003fe928(qid));
+        CVectorPad* displacement = CPedShelterAttractor_GetDisplacement(qid);
         *pos = self->m_vecEffectPos + *displacement;
     }
 }
@@ -1953,17 +1970,8 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe898);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_003fe928(s32 index) {
-    extern s32 D_004C329C;
-
-    struct CRandomPointList {
-        CVectorPad* begin;    // 0x00
-        CVectorPad* end;      // 0x04
-        u32 pad08;            // 0x08
-        CVectorPad* capacity; // 0x0C
-    };
-
-    CRandomPointList* list = reinterpret_cast<CRandomPointList*>(&D_007124A0[0]);
+CVectorPad* CPedShelterAttractor_GetDisplacement(s32 qid) {
+    CVectorPadVector* list = &g_ShelterDisplacements;
 
     if (list->end == list->begin && D_004C329C > 0) {
         s32 iter = 0;
@@ -1980,7 +1988,7 @@ void* FUN_003fe928(s32 index) {
                 point.y = radius * sinAngle;
                 point.z = 0.0f;
 
-                s32 numPoints = (s32)((u8*)list->end - (u8*)list->begin) >> 4;
+                s32 numPoints = static_cast<s32>(list->end - list->begin);
                 for (s32 i = 0; i < numPoints; i++) {
                     const CVectorPad& p = list->begin[i];
                     f32 dx = p.x - point.x;
@@ -1994,18 +2002,18 @@ void* FUN_003fe928(s32 index) {
             } while (overlap);
 
             if (list->end == list->capacity) {
-                s32 oldCount = (s32)((u8*)list->end - (u8*)list->begin) >> 4;
+                s32 oldCount = static_cast<s32>(list->end - list->begin);
                 s32 appendCount = oldCount != 0 ? oldCount : 1;
                 s32 newCount = oldCount + appendCount;
-                u32 bytes = (u32)newCount * sizeof(CVectorPad);
+                u32 bytes = static_cast<u32>(newCount) * sizeof(CVectorPad);
                 CVectorPad* newBuf;
                 if (newCount == 0) {
                     newBuf = NULL;
                     bytes = 0;
                 } else if (bytes < 0x101) {
-                    newBuf = (CVectorPad*)FUN_0046fc98(bytes);
+                    newBuf = static_cast<CVectorPad*>(FUN_0046fc98(bytes));
                 } else {
-                    newBuf = (CVectorPad*)FUN_002bd148((s32)bytes);
+                    newBuf = static_cast<CVectorPad*>(FUN_002bd148(static_cast<s32>(bytes)));
                 }
 
                 CVectorPad* newDst = newBuf;
@@ -2022,7 +2030,7 @@ void* FUN_003fe928(s32 index) {
                 }
 
                 if (list->begin != NULL) {
-                    u32 oldBytes = (u32)((u8*)list->capacity - (u8*)list->begin);
+                    u32 oldBytes = static_cast<u32>(list->capacity - list->begin) * sizeof(CVectorPad);
                     if (oldBytes < 0x101) {
                         FUN_0046fcf0(list->begin, oldBytes);
                     } else {
@@ -2030,7 +2038,7 @@ void* FUN_003fe928(s32 index) {
                     }
                 }
                 list->begin = newBuf;
-                list->capacity = (CVectorPad*)((u8*)newBuf + bytes);
+                list->capacity = newBuf + newCount;
                 list->end = newDst;
             } else {
                 if (list->end != NULL) {
@@ -2042,7 +2050,7 @@ void* FUN_003fe928(s32 index) {
         } while (iter < D_004C329C);
     }
 
-    return list->begin + index;
+    return list->begin + qid;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe928);
@@ -2050,7 +2058,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe928);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_003fed40(CPedAttractor* self, s32 qid, f32* out) {
+void CPedAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f32* out) {
     if (self->m_pEffect != NULL) {
         f32 x;
         f32 y;
@@ -2063,7 +2071,7 @@ void FUN_003fed40(CPedAttractor* self, s32 qid, f32* out) {
         }
         *out = CVectorAtan2(-x, y);
         if (qid != 0) {
-            *out += FUN_003fee78((u32)self);
+            *out += CPedAttractor_ComputeDeltaHeading(self);
         }
     }
 }
@@ -2072,7 +2080,9 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fed40);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_003fede0(s32 a, s32 b, f32* out) {
+void CPedShelterAttractor_ComputeAttractHeading(CPedAttractor* self, s32 qid, f32* out) {
+    (void)self;
+    (void)qid;
     *out = 6.2831855f * FUN_004080b8();
 }
 #else
@@ -2099,48 +2109,48 @@ f32 FUN_003fee78(u32 p) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_003feeb0(CPedAttractor* self, CPed* pPed) {
+s32 CPedAttractor_RegisterPed(CPedAttractor* self, CPed* pPed) {
     CPedAttractorQueue* queue = &self->m_approachingQueue;
     for (CPed** it = queue->m_begin; it != queue->m_end; ++it) {
         if (*it == pPed) {
             CPed** next = it + 1;
             if (next != queue->m_end) {
-                FUN_0045cebc(it, next, (u8*)queue->m_end - (u8*)next);
+                FUN_0045cebc(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
             }
             queue->m_end--;
             return 0;
         }
     }
 
-    if (FUN_003fe6d8(reinterpret_cast<u32>(self)) < self->m_nMaxPedsInAttractor) {
+    if (CPedAttractor_GetNoOfRegisteredPeds(self) < self->m_nMaxPedsInAttractor) {
         if (queue->m_end == queue->m_capacity) {
-            s32 oldCount = (s32)(queue->m_end - queue->m_begin);
-            s32 append = 1;
-            s32 newCount = oldCount + (oldCount != 0 ? oldCount : append);
-            u32 bytes = (u32)newCount * sizeof(CPed*);
+            s32 oldCount = static_cast<s32>(queue->m_end - queue->m_begin);
+            s32 appendCount = 1;
+            s32 newCount = oldCount + (oldCount != 0 ? oldCount : appendCount);
+            u32 bytes = static_cast<u32>(newCount) * sizeof(CPed*);
             CPed** newBuf;
             if (newCount == 0) {
                 newBuf = NULL;
                 bytes = 0;
             } else if (bytes < 0x101) {
-                newBuf = (CPed**)FUN_0046fc98(bytes);
+                newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
             } else {
-                newBuf = (CPed**)FUN_002bd148(bytes);
+                newBuf = static_cast<CPed**>(FUN_002bd148(static_cast<s32>(bytes)));
             }
 
             CPed** dst = newBuf;
             if (queue->m_end != queue->m_begin) {
-                u32 oldBytes = (u32)((u8*)queue->m_end - (u8*)queue->m_begin);
+                u32 oldBytes = static_cast<u32>(queue->m_end - queue->m_begin) * sizeof(CPed*);
                 FUN_0045cebc(newBuf, queue->m_begin, oldBytes);
-                dst = (CPed**)((u8*)newBuf + oldBytes);
+                dst = newBuf + oldCount;
             }
-            for (s32 i = append; i != 0; --i) {
+            for (s32 i = appendCount; i != 0; --i) {
                 *dst = pPed;
                 dst++;
             }
 
             if (queue->m_begin != NULL) {
-                u32 oldBytes = (u32)((u8*)queue->m_capacity - (u8*)queue->m_begin);
+                u32 oldBytes = static_cast<u32>(queue->m_capacity - queue->m_begin) * sizeof(CPed*);
                 if (oldBytes < 0x101) {
                     FUN_0046fcf0(queue->m_begin, oldBytes);
                 } else {
@@ -2148,7 +2158,7 @@ s32 FUN_003feeb0(CPedAttractor* self, CPed* pPed) {
                 }
             }
             queue->m_begin = newBuf;
-            queue->m_capacity = (CPed**)((u8*)newBuf + bytes);
+            queue->m_capacity = newBuf + newCount;
             queue->m_end = dst;
         } else {
             if (queue->m_end != NULL) {
@@ -2157,13 +2167,13 @@ s32 FUN_003feeb0(CPedAttractor* self, CPed* pPed) {
             queue->m_end++;
         }
 
-        s32 slot = FUN_003fe700(reinterpret_cast<u32>(self));
+        s32 slot = CPedAttractor_ComputeFreeSlot(self);
         CVectorPad pos;
         f32 heading;
         f32 time;
-        ((void (*)(CPedAttractor*, s32, CVectorPad*))self->m_vtable[7])(self, slot, &pos);
-        ((void (*)(CPedAttractor*, s32, f32*))self->m_vtable[8])(self, slot, &heading);
-        FUN_003fee20(reinterpret_cast<u32>(self), slot, 0, &time);
+        self->ComputeAttractPos(slot, pos);
+        self->ComputeAttractHeading(slot, heading);
+        CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
         FUN_00213658(pPed, self, &pos, slot, heading, time);
         return 1;
     }
@@ -2174,14 +2184,14 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003feeb0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag) {
+s32 CPedAttractor_DeRegisterPed(CPedAttractor* self, CPed* pPed, s32 flag) {
     CPedAttractorQueue* queue = &self->m_approachingQueue;
     CPed** it = queue->m_begin;
     while (it != queue->m_end && *it != pPed) {
         ++it;
     }
     if (it == queue->m_end) {
-        return ((s32 (*)(CPedAttractor*, CPed*))self->m_vtable[9])(self, pPed);
+        return self->BroadcastDeparture(pPed);
     }
 
     pPed->m_attractor = NULL;
@@ -2191,22 +2201,26 @@ s32 FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag) {
     bool isUsing = false;
     switch (self->m_pEffect->pedattr.type) {
     case ATTRACTOR_ATM:
-        isUsing = (pPed->m_objective == 0x28);
+        isUsing = (pPed->m_objective == 0x28); // OBJECTIVE_GOTO_ATM_ON_FOOT
         break;
     case ATTRACTOR_SEAT:
-        isUsing = (pPed->m_objective == 0x27);
+        isUsing = (pPed->m_objective == 0x27); // OBJECTIVE_GOTO_SEAT_ON_FOOT
         break;
     case ATTRACTOR_STOP:
-        isUsing = (pPed->m_objective == 0x2b || pPed->m_objective == 0x34 || pPed->m_objective == 0x1);
+        isUsing = (pPed->m_objective == 0x2b || pPed->m_objective == 0x34 ||
+                   pPed->m_objective == 0x1); // GOTO_BUS_STOP / WAIT_AT_BUS_STOP / WAIT_ON_FOOT
         break;
     case ATTRACTOR_PIZZA:
-        isUsing = (pPed->m_objective == 0x2c || pPed->m_objective == 0x1);
+        isUsing = (pPed->m_objective == 0x2c ||
+                   pPed->m_objective == 0x1); // GOTO_PIZZA / WAIT_ON_FOOT
         break;
     case ATTRACTOR_SHELTER:
-        isUsing = (pPed->m_objective == 0x2d || pPed->m_objective == 0x30);
+        isUsing = (pPed->m_objective == 0x2d ||
+                   pPed->m_objective == 0x30); // GOTO_SHELTER / WAIT_AT_SHELTER
         break;
     case ATTRACTOR_ICECREAM:
-        isUsing = (pPed->m_objective == 0x35 || pPed->m_objective == 0x36);
+        isUsing = (pPed->m_objective == 0x35 ||
+                   pPed->m_objective == 0x36); // GOTO_ICE_CREAM_VAN / WAIT_AT_ICE_CREAM_VAN
         break;
     default:
         break;
@@ -2215,17 +2229,17 @@ s32 FUN_003ff148(CPedAttractor* self, CPed* pPed, s32 flag) {
     if (flag == 0) {
         if (isUsing) {
             FUN_003bb4e0(pPed, 0);
-            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             FUN_00206568(pPed, heading);
         } else if (pPed->m_nPedState == 1 || pPed->m_nPedState == 0) {
-            s8 heading = (s8)FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y);
+            s8 heading = static_cast<s8>(FUN_00369258(-self->m_vecQueueDir.x, -self->m_vecQueueDir.y));
             FUN_00206568(pPed, heading);
         }
     }
 
     CPed** next = it + 1;
     if (next != queue->m_end) {
-        FUN_0045cebc(it, next, (u8*)queue->m_end - (u8*)next);
+        FUN_0045cebc(it, next, static_cast<u32>(queue->m_end - next) * sizeof(CPed*));
     }
     queue->m_end--;
     return 1;
@@ -2235,7 +2249,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ff148);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_003ff348(CPedAttractor* self, CPed* pPed) {
+s32 CPedAttractor_BroadcastArrival(CPedAttractor* self, CPed* pPed) {
     CPedAttractorQueue* waiting = &self->m_waitingQueue;
     for (CPed** it = waiting->m_begin; it != waiting->m_end; ++it) {
         if (*it == pPed) {
@@ -2244,33 +2258,33 @@ s32 FUN_003ff348(CPedAttractor* self, CPed* pPed) {
     }
 
     if (waiting->m_end == waiting->m_capacity) {
-        s32 oldCount = (s32)(waiting->m_end - waiting->m_begin);
-        s32 append = 1;
-        s32 newCount = oldCount + (oldCount != 0 ? oldCount : append);
-        u32 bytes = (u32)newCount * sizeof(CPed*);
+        s32 oldCount = static_cast<s32>(waiting->m_end - waiting->m_begin);
+        s32 appendCount = 1;
+        s32 newCount = oldCount + (oldCount != 0 ? oldCount : appendCount);
+        u32 bytes = static_cast<u32>(newCount) * sizeof(CPed*);
         CPed** newBuf;
         if (newCount == 0) {
             newBuf = NULL;
             bytes = 0;
         } else if (bytes < 0x101) {
-            newBuf = (CPed**)FUN_0046fc98(bytes);
+            newBuf = static_cast<CPed**>(FUN_0046fc98(bytes));
         } else {
-            newBuf = (CPed**)FUN_002bd148(bytes);
+            newBuf = static_cast<CPed**>(FUN_002bd148(static_cast<s32>(bytes)));
         }
 
         CPed** dst = newBuf;
         if (waiting->m_end != waiting->m_begin) {
-            u32 oldBytes = (u32)((u8*)waiting->m_end - (u8*)waiting->m_begin);
+            u32 oldBytes = static_cast<u32>(waiting->m_end - waiting->m_begin) * sizeof(CPed*);
             FUN_0045cebc(newBuf, waiting->m_begin, oldBytes);
-            dst = (CPed**)((u8*)newBuf + oldBytes);
+            dst = newBuf + oldCount;
         }
-        for (s32 i = append; i != 0; --i) {
+        for (s32 i = appendCount; i != 0; --i) {
             *dst = pPed;
             dst++;
         }
 
         if (waiting->m_begin != NULL) {
-            u32 oldBytes = (u32)((u8*)waiting->m_capacity - (u8*)waiting->m_begin);
+            u32 oldBytes = static_cast<u32>(waiting->m_capacity - waiting->m_begin) * sizeof(CPed*);
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(waiting->m_begin, oldBytes);
             } else {
@@ -2278,7 +2292,7 @@ s32 FUN_003ff348(CPedAttractor* self, CPed* pPed) {
             }
         }
         waiting->m_begin = newBuf;
-        waiting->m_capacity = (CPed**)((u8*)newBuf + bytes);
+        waiting->m_capacity = newBuf + newCount;
         waiting->m_end = dst;
     } else {
         if (waiting->m_end != NULL) {
@@ -2295,32 +2309,25 @@ s32 FUN_003ff348(CPedAttractor* self, CPed* pPed) {
     if (found != approaching->m_end) {
         CPed** next = found + 1;
         if (next != approaching->m_end) {
-            FUN_0045cebc(found, next, (u8*)approaching->m_end - (u8*)next);
+            FUN_0045cebc(found, next, static_cast<u32>(approaching->m_end - next) * sizeof(CPed*));
         }
         approaching->m_end--;
     }
 
-    s32 result = 1;
     if (approaching->m_begin != approaching->m_end) {
-        CPed** cur = approaching->m_begin;
-        while (true) {
+        for (CPed** cur = approaching->m_begin; cur != approaching->m_end; ++cur) {
             CPed* pending = *cur;
-            ++cur;
-            s32 slot = FUN_003fe700(reinterpret_cast<u32>(self));
+            s32 slot = CPedAttractor_ComputeFreeSlot(self);
             CVectorPad pos;
             f32 heading;
             f32 time;
-            ((void (*)(CPedAttractor*, s32, CVectorPad*))self->m_vtable[7])(self, slot, &pos);
-            ((void (*)(CPedAttractor*, s32, f32*))self->m_vtable[8])(self, slot, &heading);
-            FUN_003fee20(reinterpret_cast<u32>(self), slot, 0, &time);
+            self->ComputeAttractPos(slot, pos);
+            self->ComputeAttractHeading(slot, heading);
+            CPedAttractor_ComputeAttractTime(self, slot, 0, &time);
             FUN_00213658(pending, self, &pos, slot, heading, time);
-            if (cur == approaching->m_end) {
-                break;
-            }
         }
-        result = 1;
     }
-    return result;
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003ff348);
@@ -2895,7 +2902,7 @@ CPedAttractor* FUN_004005c8(CPed* pPed, C2dEffect* pEffect, const CMatrix& matri
 
 register_attractor:
     if (attractor != NULL) {
-        FUN_003feeb0(attractor, pPed);
+        CPedAttractor_RegisterPed(attractor, pPed);
     }
     return attractor;
 }
@@ -2920,7 +2927,7 @@ s32 FUN_00400f38(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec
     if (found == NULL) {
         return 0;
     }
-    FUN_003ff148(found, pPed, flag);
+    CPedAttractor_DeRegisterPed(found, pPed, flag);
     if (FUN_003fe6d8((u32)found) != 0) {
         return 1;
     }
@@ -2959,7 +2966,7 @@ s32 FUN_00401058(CPed* pPed, CPedAttractor* pAttractor, CPedAttractorVector* vec
     if (found == NULL) {
         return 0;
     }
-    FUN_003ff348(found, pPed);
+    CPedAttractor_BroadcastArrival(found, pPed);
     return 1;
 }
 #else

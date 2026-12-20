@@ -96,6 +96,18 @@ struct CPedAttractor {
     inline s32 IsAtHeadOfQueue(CPed* pPed) {
         return ((s32 (*)(CPedAttractor*, CPed*))m_vtable[6])(this, pPed);
     }
+
+    inline void ComputeAttractPos(s32 qid, CVectorPad& pos) {
+        ((void (*)(CPedAttractor*, s32, CVectorPad*))m_vtable[7])(this, qid, &pos);
+    }
+
+    inline void ComputeAttractHeading(s32 qid, f32& heading) {
+        ((void (*)(CPedAttractor*, s32, f32*))m_vtable[8])(this, qid, &heading);
+    }
+
+    inline s32 BroadcastDeparture(CPed* pPed) {
+        return ((s32 (*)(CPedAttractor*, CPed*))m_vtable[9])(this, pPed);
+    }
 };
 
 struct CPedType {
