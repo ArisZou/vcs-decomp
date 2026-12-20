@@ -8,6 +8,7 @@
 #include "ScriptParam.h"
 #include "CarGen.h"
 #include "CModelInfo.h"
+#include "CStats.h"
 
 struct FrontendEffect {
     u16 m_nUnk00;            // 0x00
@@ -67,6 +68,17 @@ struct FrontendXferNode {
     FrontendXferNode* m_apNext[2]; // 0x00..0x07
     u8 m_pad08[0x04];              // 0x08..0x0B
     s32 m_nId;                     // 0x0C
+};
+
+struct FrontendActionTable {
+    u8 m_pad00[0x0C];               // 0x00..0x0B
+    const char* m_pPlayerKill;      // 0x0C
+    u8 m_pad10[0x28];               // 0x10..0x37
+    const char* m_pGameState;       // 0x38
+    u8 m_pad3C[0x04];               // 0x3C..0x3F
+    const char* m_pHeartbeat;       // 0x40
+    const char* m_pTransfer;        // 0x44
+    u8 m_pad48[0x84];               // 0x48..0xCB
 };
 
 struct FrontendAnimCategory {
@@ -201,7 +213,7 @@ extern u8 D_0047A7D0[];
 extern u8 D_004916E8[];
 extern u32 D_004CD104;
 extern s32 D_00520FA4;
-extern void* D_0048A028[];
+extern FrontendXferNode* D_0048A028[];
 extern s32 D_0048A030[];
 extern s32 D_0048A020;
 extern u32 D_00710C48[];
@@ -211,12 +223,12 @@ extern u8 D_00710CD0;
 extern u8 D_00710CD8;
 extern u8 D_00710CE0;
 extern u8 D_00710CE8;
-extern u8 D_0072A590[];
-extern u8 D_004BDCA8[];
-extern u8 D_004BDCB8[];
-extern u8 D_004BDCC8[];
-extern u8 D_004BDCD8[];
-extern u8 D_004BDD10[];
+extern FrontendActionTable D_0072A590;
+extern const char D_004BDCA8[];
+extern const char D_004BDCB8[];
+extern const char D_004BDCC8[];
+extern const char D_004BDCD8[];
+extern const char D_004BDD10[];
 extern u8 D_004BDEA8[];
 extern u8 D_004BDEC0[];
 extern u8 D_004BDED8[];
@@ -239,16 +251,16 @@ extern u8 D_004BE038[];
 extern u8 D_004BE050[];
 extern u8 D_004BE068[];
 extern u8 D_004BE088[];
-extern u8 D_004BDD90[];
-extern u8 D_004BDDA0[];
-extern u8 D_004BDDB0[];
-extern u8 D_004BDDC0[];
-extern u8 D_004BDDD0[];
-extern u8 D_004BDDD8[];
-extern u8 D_004BDDF8[];
-extern u8 D_004BDE08[];
-extern u8 D_004BDE48[];
-extern u8 D_004BDE68[];
+extern const char D_004BDD90[];
+extern const char D_004BDDA0[];
+extern const char D_004BDDB0[];
+extern const char D_004BDDC0[];
+extern const char D_004BDDD0[];
+extern const char D_004BDDD8[];
+extern const char D_004BDDF8[];
+extern const char D_004BDE08[];
+extern const char D_004BDE48[];
+extern const char D_004BDE68[];
 extern CCarGenerator D_00749168[];
 extern u8 D_00491718[];
 extern u8 D_00491E78[];
@@ -1043,18 +1055,19 @@ void FrontendWidgetAnim_Stop(FrontendWidgetAnimState* self, CPed* ped) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd5f0);
 #endif
 
+void FrontendXferNode_Queue(FrontendXferNode* self) __asm__("FUN_003cd678");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cd678(u8* self) {
-    if (*(s32*)(self + 0x0C) != 0) {
-        s32 idx = D_00520FA4;
-        void** slot = (void**)(self + idx * 4);
+void FrontendXferNode_Queue(FrontendXferNode* self) {
+    if (self->m_nId != 0) {
+        s32 channel = D_00520FA4;
+        FrontendXferNode** slot = &self->m_apNext[channel];
         if (*slot == NULL) {
             FUN_001ceb00();
             FUN_001cea90(self);
-            *slot = D_0048A028[idx];
-            D_0048A028[idx] = self;
-            FUN_002bcf88(D_0051F420, *(s32*)(self + 0x0C), 0);
+            *slot = D_0048A028[channel];
+            D_0048A028[channel] = self;
+            FUN_002bcf88(D_0051F420, self->m_nId, 0);
         }
     }
 }
@@ -1064,17 +1077,18 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd678);
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD708);
 
+void FrontendXfer_Flush() __asm__("FUN_003cd710");
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_003cd710() {
-    for (s32 i = 0; i < 2; i++) {
-        if (FUN_00317b50(D_00520F90, i) == NULL) {
-            if (D_0048A028[i] != (void*)-1) {
-                FrontendXferNode* node = (FrontendXferNode*)D_0048A028[i];
+void FrontendXfer_Flush() {
+    for (s32 channel = 0; channel < 2; channel++) {
+        if (FUN_00317b50(D_00520F90, channel) == NULL) {
+            if (D_0048A028[channel] != (FrontendXferNode*)-1) {
+                FrontendXferNode* node = D_0048A028[channel];
                 do {
-                    FrontendXferNode* next = node->m_apNext[i];
-                    node->m_apNext[i] = NULL;
-                    if (node->m_apNext[i ^ 1] == NULL && node->m_nId != 0) {
+                    FrontendXferNode* next = node->m_apNext[channel];
+                    node->m_apNext[channel] = NULL;
+                    if (node->m_apNext[channel ^ 1] == NULL && node->m_nId != 0) {
                         FUN_002bcf88(D_0051F420, node->m_nId, 1);
                     }
                     FUN_001ceb28(node);
@@ -1082,14 +1096,14 @@ void FUN_003cd710() {
                     node = next;
                 } while (node != (FrontendXferNode*)-1);
             }
-            D_0048A028[i] = (void*)-1;
-            if (D_0048A030[i] > 0) {
-                u32* ids = &D_00710C48[i * 16];
-                for (s32 j = 0; j < D_0048A030[i]; j++) {
+            D_0048A028[channel] = (FrontendXferNode*)-1;
+            if (D_0048A030[channel] > 0) {
+                u32* ids = &D_00710C48[channel * 16];
+                for (s32 j = 0; j < D_0048A030[channel]; j++) {
                     FUN_003a5d10(ids[j]);
                 }
             }
-            D_0048A030[i] = 0;
+            D_0048A030[channel] = 0;
         }
     }
 }
@@ -1104,18 +1118,19 @@ void FUN_003cd8a0() {
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD8C8);
 
+void FrontendActionTable_SetupDefaults(int enabled, int id) __asm__("FUN_003cd8d0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cd8d0(int a, int b) {
-    if (b == 0xFFFF && a != 0) {
+void FrontendActionTable_SetupDefaults(int enabled, int id) {
+    if (id == 0xFFFF && enabled != 0) {
         D_00710CD0 = 3;
         D_00710CD8 = 0xE;
         D_00710CE0 = 0x10;
         D_00710CE8 = 0x11;
-        *(u8**)(D_0072A590 + 0x44) = D_004BDCD8;
-        *(u8**)(D_0072A590 + 0x0C) = D_004BDCA8;
-        *(u8**)(D_0072A590 + 0x38) = D_004BDCB8;
-        *(u8**)(D_0072A590 + 0x40) = D_004BDCC8;
+        D_0072A590.m_pTransfer = D_004BDCD8;
+        D_0072A590.m_pPlayerKill = D_004BDCA8;
+        D_0072A590.m_pGameState = D_004BDCB8;
+        D_0072A590.m_pHeartbeat = D_004BDCC8;
     }
 }
 #else
@@ -1128,49 +1143,50 @@ void FUN_003cd950() {
 
 INCLUDE_ASM("asm/nonmatchings/frontend2", func_003CD970);
 
+FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) __asm__("FUN_003cd978");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-FrontendPage* FUN_003cd978(FrontendPage* self, const char* name) {
+FrontendPage* FrontendPage_Init(FrontendPage* self, const char* name) {
     u8 allocTmp1[16];
     u8 allocTmp2[16];
     char path[1024];
-    FUN_00471070(&self->m_sName, (const char*)D_004BDD10, allocTmp1);
-    self->m_anUnk10[0] = 0;
-    self->m_anUnk10[1] = 0;
-    self->m_anUnk10[2] = 0;
-    FUN_00471070(&self->m_sSubName, (const char*)D_004BDD10, allocTmp2);
+    FUN_00471070(&self->m_sName, D_004BDD10, allocTmp1);
+    self->m_nWidth = 0;
+    self->m_nHeight = 0;
+    self->m_nUnk18 = 0;
+    FUN_00471070(&self->m_sSubName, D_004BDD10, allocTmp2);
     self->m_ppChildrenBegin = NULL;
     self->m_ppChildrenEnd = NULL;
     self->m_ppChildrenCap = NULL;
     self->m_pFocusedItem = NULL;
     self->m_nUnk44 = 6;
 
-    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    s32 language = reinterpret_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
     const char* langDir;
     switch (language) {
     case 0:
-        langDir = (const char*)D_004BDD90;
+        langDir = D_004BDD90;
         break;
     case 1:
-        langDir = (const char*)D_004BDDA0;
+        langDir = D_004BDDA0;
         break;
     case 2:
-        langDir = (const char*)D_004BDDB0;
+        langDir = D_004BDDB0;
         break;
     case 3:
-        langDir = (const char*)D_004BDDC0;
+        langDir = D_004BDDC0;
         break;
     case 4:
-        langDir = (const char*)D_004BDDD0;
+        langDir = D_004BDDD0;
         break;
     default:
-        langDir = (const char*)D_004BDD10;
+        langDir = D_004BDD10;
         break;
     }
-    FUN_0045f378(path, (const char*)D_004BDDD8, (const char*)D_004BDDF8, langDir, name);
+    FUN_0045f378(path, D_004BDDD8, D_004BDDF8, langDir, name);
     s32 fp = FUN_002206f0(path);
     if (fp == 0) {
-        FUN_0045f378(path, (const char*)D_004BDE08, (const char*)D_004BDDF8, name);
+        FUN_0045f378(path, D_004BDE08, D_004BDDF8, name);
     } else {
         FUN_00220710(fp);
     }
@@ -1181,49 +1197,52 @@ FrontendPage* FUN_003cd978(FrontendPage* self, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cd978);
 #endif
 
+FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
+                                       const char* subName) __asm__("FUN_003cdae0");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-FrontendPage* FUN_003cdae0(FrontendPage* self, const char* name, const char* subName) {
+FrontendPage* FrontendPage_InitSubPage(FrontendPage* self, const char* name,
+                                       const char* subName) {
     u8 allocTmp1[16];
     u8 allocTmp2[16];
     char path[1024];
-    FUN_00471070(&self->m_sName, (const char*)D_004BDD10, allocTmp1);
-    self->m_anUnk10[0] = 0;
-    self->m_anUnk10[1] = 0;
-    self->m_anUnk10[2] = 0;
-    FUN_00471070(&self->m_sSubName, (const char*)D_004BDD10, allocTmp2);
+    FUN_00471070(&self->m_sName, D_004BDD10, allocTmp1);
+    self->m_nWidth = 0;
+    self->m_nHeight = 0;
+    self->m_nUnk18 = 0;
+    FUN_00471070(&self->m_sSubName, D_004BDD10, allocTmp2);
     self->m_ppChildrenBegin = NULL;
     self->m_ppChildrenEnd = NULL;
     self->m_ppChildrenCap = NULL;
     self->m_pFocusedItem = NULL;
     self->m_nUnk44 = 6;
 
-    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    s32 language = reinterpret_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
     const char* langDir;
     switch (language) {
     case 0:
-        langDir = (const char*)D_004BDD90;
+        langDir = D_004BDD90;
         break;
     case 1:
-        langDir = (const char*)D_004BDDA0;
+        langDir = D_004BDDA0;
         break;
     case 2:
-        langDir = (const char*)D_004BDDB0;
+        langDir = D_004BDDB0;
         break;
     case 3:
-        langDir = (const char*)D_004BDDC0;
+        langDir = D_004BDDC0;
         break;
     case 4:
-        langDir = (const char*)D_004BDDD0;
+        langDir = D_004BDDD0;
         break;
     default:
-        langDir = (const char*)D_004BDD10;
+        langDir = D_004BDD10;
         break;
     }
-    FUN_0045f378(path, (const char*)D_004BDE48, (const char*)D_004BDDF8, langDir, name, subName);
+    FUN_0045f378(path, D_004BDE48, D_004BDDF8, langDir, name, subName);
     s32 fp = FUN_002206f0(path);
     if (fp == 0) {
-        FUN_0045f378(path, (const char*)D_004BDE68, (const char*)D_004BDDF8, name, subName);
+        FUN_0045f378(path, D_004BDE68, D_004BDDF8, name, subName);
     } else {
         FUN_00220710(fp);
     }
@@ -1234,10 +1253,11 @@ FrontendPage* FUN_003cdae0(FrontendPage* self, const char* name, const char* sub
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003cdae0);
 #endif
 
+void FrontendPage_Destroy(FrontendPage* page, u32 flags) __asm__("FUN_003cdc58");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003cdc58(FrontendPage* page, u32 flags) {
-    u32 count = (u32)(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
+void FrontendPage_Destroy(FrontendPage* page, u32 flags) {
+    u32 count = static_cast<u32>(page->m_ppChildrenEnd - page->m_ppChildrenBegin);
     for (u32 i = 0; i < count; i++) {
         CFrontendWidget* widget = page->m_ppChildrenBegin[i];
         if (widget != NULL) {
@@ -1248,7 +1268,7 @@ void FUN_003cdc58(FrontendPage* page, u32 flags) {
     page->m_pFocusedItem = NULL;
 
     if (page->m_ppChildrenBegin != NULL) {
-        u32 size = (u32)((u8*)page->m_ppChildrenCap - (u8*)page->m_ppChildrenBegin) & ~3U;
+        u32 size = static_cast<u32>(page->m_ppChildrenCap - page->m_ppChildrenBegin) * 4;
         if (size < 0x101) {
             FUN_0046fcf0(page->m_ppChildrenBegin, size);
         } else {
@@ -1256,7 +1276,7 @@ void FUN_003cdc58(FrontendPage* page, u32 flags) {
         }
     }
     if (page->m_sSubName.m_pBegin != NULL) {
-        u32 size = (u32)(page->m_sSubName.m_pCap - page->m_sSubName.m_pBegin);
+        u32 size = static_cast<u32>(page->m_sSubName.m_pCap - page->m_sSubName.m_pBegin);
         if (size < 0x101) {
             FUN_0046fcf0(page->m_sSubName.m_pBegin, size);
         } else {
@@ -1264,7 +1284,7 @@ void FUN_003cdc58(FrontendPage* page, u32 flags) {
         }
     }
     if (page->m_sName.m_pBegin != NULL) {
-        u32 size = (u32)(page->m_sName.m_pCap - page->m_sName.m_pBegin);
+        u32 size = static_cast<u32>(page->m_sName.m_pCap - page->m_sName.m_pBegin);
         if (size < 0x101) {
             FUN_0046fcf0(page->m_sName.m_pBegin, size);
         } else {
