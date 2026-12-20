@@ -812,7 +812,7 @@ public:
     bool PositionPedOutOfCollisionFallback();
     bool PositionAnyPedOutOfCollision();
     bool WarpPedToNearLeaderOffScreen();
-    bool WarpPedToNearEntityOffScreen(CEntity* warpTo);
+    bool WarpPedToNearEntityOffScreen(CEntity* warpTo) __asm__("FUN_0027bca8");
     void SetStoredObjective() __asm__("FUN_003bb408");
     void ForceStoredObjective(s32 objective) __asm__("FUN_003bb450");
     void RestorePreviousObjective() __asm__("FUN_003bc8f8");
