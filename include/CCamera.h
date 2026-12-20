@@ -184,6 +184,7 @@ struct CCam {
     void Process_SpecialFixedForSyphon(const CVectorPad& CameraTarget, f32 TargetOrientation, f32 SpeedVar, f32 TargetSpeedVar) __asm__("FUN_00299610");
     void GetFirstPersonAlphaLimits(f32* outMax, f32* outMin) __asm__("FUN_00297bc8");
     void ProcessPedsDeadBaby(void) __asm__("FUN_002a1de0");
+    bool ProcessArrestCamOne(void) __asm__("FUN_0029a8f0");
 };
 
 struct CCamera {

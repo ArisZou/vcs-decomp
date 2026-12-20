@@ -300,6 +300,7 @@ public:
     };
 
     enum ePedState {
+        PED_ARREST_PLAYER = 0x36,
         PED_DRIVING = 0x37,
         PED_DEAD = 0x3A,
     };

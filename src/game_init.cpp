@@ -445,7 +445,7 @@ enum eArrestCamMode {
 };
 
 // CCam::ProcessArrestCamOne
-extern "C" bool FUN_0029a8f0(CCam* cam) {
+bool CCam::ProcessArrestCamOne(void) {
     CVectorPad targetPos;
     CVectorPad camSource;
     CVectorPad origSource;
@@ -457,19 +457,18 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
         D_004B1950[3], D_004B1950[4]
     };
 
-    cam->FOV = 45.0f;
+    FOV = 45.0f;
     CEntity* targetEntity = static_cast<CEntity*>(TheCamera.m_pTargetEntity);
 
-    if (cam->ResetStatics != 0) {
+    if (ResetStatics != 0) {
         nUsingWhichCamera = 0;
 
         CPed* targetPed = NULL;
         if (targetEntity->IsPed()) {
             targetPed = static_cast<CPed*>(targetEntity);
             targetPed->m_pedIK.GetComponentPosition(targetPos, 1);
-            if (FUN_0024a430() != NULL &&
-                static_cast<CPed*>(FUN_0024a430())->m_pArrestingCop != NULL) {
-                cop = static_cast<CPed*>(FUN_0024a430())->m_pArrestingCop;
+            if (FUN_0024a430() != NULL && FUN_0024a430()->m_pArrestingCop != NULL) {
+                cop = FUN_0024a430()->m_pArrestingCop;
             }
             if (cop != NULL && FUN_004080b8() > 0.5f) {
                 arrestModes[0] = ARRESTCAM_OVERSHOULDER;
@@ -484,16 +483,15 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
         } else if (targetEntity->IsVehicle()) {
             CVehicle* targetVehicle = static_cast<CVehicle*>(targetEntity);
             if (targetVehicle->m_pDriver != NULL &&
-                static_cast<CPed*>(targetVehicle->m_pDriver)->IsPlayer()) {
-                targetPed = static_cast<CPed*>(targetVehicle->m_pDriver);
+                targetVehicle->m_pDriver->IsPlayer()) {
+                targetPed = targetVehicle->m_pDriver;
                 targetPed->m_pedIK.GetComponentPosition(targetPos, 1);
             } else {
                 targetPed = NULL;
                 targetPos = targetEntity->GetPosition();
             }
-            if (FUN_0024a430() != NULL &&
-                static_cast<CPed*>(FUN_0024a430())->m_pArrestingCop != NULL) {
-                cop = static_cast<CPed*>(FUN_0024a430())->m_pArrestingCop;
+            if (FUN_0024a430() != NULL && FUN_0024a430()->m_pArrestingCop != NULL) {
+                cop = FUN_0024a430()->m_pArrestingCop;
             }
             if (cop != NULL && FUN_004080b8() > 0.65f) {
                 arrestModes[0] = ARRESTCAM_OVERSHOULDER;
@@ -513,14 +511,14 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
             switch (arrestModes[i]) {
             case ARRESTCAM_OVERSHOULDER:
                 if (cop != NULL) {
-                    foundPos = FUN_002a40e0(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
+                    foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
                     pStoredCopPed = cop;
                     cop = NULL;
                 } else if (targetPed != NULL) {
                     for (s32 j = 0; j < targetPed->m_nNumNearPeds; j++) {
                         CPed* nearPed = targetPed->m_apNearPeds[j];
-                        if (nearPed->m_nPedState == 0x36) {
-                            foundPos = FUN_002a40e0(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
+                        if (nearPed->GetPedState() == CPed::PED_ARREST_PLAYER) {
+                            foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
                                                     &targetPos, &camSource);
                         }
                         if (foundPos != 0) {
@@ -532,7 +530,7 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
                 break;
             case ARRESTCAM_ALONGGROUND:
                 if (cop != NULL) {
-                    foundPos = FUN_002a4538(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop,
+                    foundPos = FUN_002a4538(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop,
                                             reinterpret_cast<const CVector*>(&targetPos),
                                             &camSource);
                     pStoredCopPed = cop;
@@ -540,8 +538,8 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
                 } else if (targetPed != NULL) {
                     for (s32 j = 0; j < targetPed->m_nNumNearPeds; j++) {
                         CPed* nearPed = targetPed->m_apNearPeds[j];
-                        if (nearPed->m_nPedState == 0x36) {
-                            foundPos = FUN_002a4538(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
+                        if (nearPed->GetPedState() == CPed::PED_ARREST_PLAYER) {
+                            foundPos = FUN_002a4538(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), nearPed,
                                                     reinterpret_cast<const CVector*>(&targetPos),
                                                     &camSource);
                         }
@@ -553,13 +551,13 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
                 }
                 break;
             case ARRESTCAM_LAMPPOST:
-                foundPos = FUN_002a4740(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
+                foundPos = FUN_002a4740(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), cop, &targetPos, &camSource);
                 break;
             }
 
             if (foundPos != 0) {
                 if (pStoredCopPed != NULL) {
-                    FUN_0036d480(pStoredCopPed, reinterpret_cast<CEntity**>(&pStoredCopPed));
+                    pStoredCopPed->RegisterReference(reinterpret_cast<CEntity**>(&pStoredCopPed));
                 }
                 nUsingWhichCamera = arrestModes[i];
                 if (arrestModes[i] == ARRESTCAM_ALONGGROUND) {
@@ -581,19 +579,19 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
             }
         }
 
-        cam->Source = camSource;
-        origSource = cam->Source;
-        FUN_00371a98(cam->FOV, &TheCamera, &origSource, &targetPos, &cam->Source);
+        Source = camSource;
+        origSource = Source;
+        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
 
-        cam->Front = targetPos - cam->Source;
-        cam->Front.Normalise();
-        cam->Up = CVectorPad(0.0f, 0.0f, 1.0f);
-        CVectorPad right = CrossProduct(cam->Front, cam->Up);
+        Front = targetPos - Source;
+        Front.Normalise();
+        Up = CVectorPad(0.0f, 0.0f, 1.0f);
+        CVectorPad right = CrossProduct(Front, Up);
         right.Normalise();
-        cam->Up = CrossProduct(right, cam->Front);
+        Up = CrossProduct(right, Front);
 
         if (nUsingWhichCamera != 0) {
-            cam->ResetStatics = 0;
+            ResetStatics = 0;
         }
         return true;
     }
@@ -603,8 +601,8 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
     } else if (targetEntity->IsVehicle()) {
         CVehicle* targetVehicle = static_cast<CVehicle*>(targetEntity);
         if (targetVehicle->m_pDriver != NULL &&
-            static_cast<CPed*>(targetVehicle->m_pDriver)->IsPlayer()) {
-            static_cast<CPed*>(targetVehicle->m_pDriver)->m_pedIK.GetComponentPosition(targetPos, 1);
+            targetVehicle->m_pDriver->IsPlayer()) {
+            targetVehicle->m_pDriver->m_pedIK.GetComponentPosition(targetPos, 1);
         } else {
             targetPos = targetEntity->GetPosition();
         }
@@ -613,18 +611,18 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
     }
 
     if (nUsingWhichCamera == ARRESTCAM_OVERSHOULDER && pStoredCopPed != NULL) {
-        foundPos = FUN_002a40e0(cam, static_cast<CEntity*>(TheCamera.m_pTargetEntity), pStoredCopPed, &targetPos, &camSource);
-        f32 newZ = cam->Source.z + CTimer::GetTimeStep() * 0.1f;
+        foundPos = FUN_002a40e0(this, static_cast<CEntity*>(TheCamera.m_pTargetEntity), pStoredCopPed, &targetPos, &camSource);
+        f32 newZ = Source.z + CTimer::GetTimeStep() * 0.1f;
         if (camSource.z > newZ) {
             camSource.z = newZ;
         }
     } else if (nUsingWhichCamera >= ARRESTCAM_ALONGGROUND_RIGHT &&
                nUsingWhichCamera <= ARRESTCAM_ALONGGROUND_LEFT_UP) {
-        camSource = cam->Source;
-        cam->Front = targetPos - cam->Source;
-        cam->Front.Normalise();
-        cam->Up = CVectorPad(0.0f, 0.0f, 1.0f);
-        CVectorPad right = CrossProduct(cam->Front, cam->Up);
+        camSource = Source;
+        Front = targetPos - Source;
+        Front.Normalise();
+        Up = CVectorPad(0.0f, 0.0f, 1.0f);
+        CVectorPad right = CrossProduct(Front, Up);
         right.Normalise();
         if (nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT ||
             nUsingWhichCamera == ARRESTCAM_ALONGGROUND_LEFT_UP) {
@@ -642,45 +640,45 @@ extern "C" bool FUN_0029a8f0(CCam* cam) {
                 camSource.z += CTimer::GetTimeStep() * 0.05f;
             } else {
                 s32 foundGround = 0;
-                f32 groundZ = FUN_001967f8(camSource.x, camSource.y, camSource.z,
-                                           &foundGround);
+                f32 groundZ = CWorld::FindGroundZFor3DCoord(camSource.x, camSource.y, camSource.z,
+                                                            &foundGround);
                 if (foundGround != 0) {
                     camSource.z = groundZ + 0.7f;
                 }
             }
         }
     } else if (nUsingWhichCamera == ARRESTCAM_LAMPPOST) {
-        camSource = cam->Source;
-        cam->Front = targetPos - cam->Source;
-        cam->Front.z = 0.0f;
-        cam->Front.Normalise();
-        cam->Up = CVectorPad(0.0f, 0.0f, 1.0f);
-        CVectorPad right = CrossProduct(cam->Front, cam->Up);
+        camSource = Source;
+        Front = targetPos - Source;
+        Front.z = 0.0f;
+        Front.Normalise();
+        Up = CVectorPad(0.0f, 0.0f, 1.0f);
+        CVectorPad right = CrossProduct(Front, Up);
         right.Normalise();
-        cam->Front = targetPos - cam->Source + right * 10.0f;
-        cam->Front.z = 0.0f;
-        cam->Front.Normalise();
-        probe = camSource + cam->Front * 0.5f;
+        Front = targetPos - Source + right * 10.0f;
+        Front.z = 0.0f;
+        Front.Normalise();
+        probe = camSource + Front * 0.5f;
         if (FUN_00197908(0.4f, &probe, static_cast<CEntity*>(TheCamera.m_pTargetEntity),
                          1, 1, 0, 1, 0, 1) == 0) {
             foundPos = 1;
-            camSource += cam->Front * (CTimer::GetTimeStep() * 0.1f);
+            camSource += Front * (CTimer::GetTimeStep() * 0.1f);
         }
     }
 
     if (foundPos != 0) {
-        cam->Source = camSource;
-        origSource = cam->Source;
-        FUN_00371a98(cam->FOV, &TheCamera, &origSource, &targetPos, &cam->Source);
-        cam->Front = targetPos - cam->Source;
-        cam->Front.Normalise();
-        cam->Up = CVectorPad(0.0f, 0.0f, 1.0f);
-        CVectorPad right = CrossProduct(cam->Front, cam->Up);
+        Source = camSource;
+        origSource = Source;
+        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
+        Front = targetPos - Source;
+        Front.Normalise();
+        Up = CVectorPad(0.0f, 0.0f, 1.0f);
+        CVectorPad right = CrossProduct(Front, Up);
         right.Normalise();
-        cam->Up = CrossProduct(right, cam->Front);
+        Up = CrossProduct(right, Front);
     } else {
-        origSource = cam->Source;
-        FUN_00371a98(cam->FOV, &TheCamera, &origSource, &targetPos, &cam->Source);
+        origSource = Source;
+        FUN_00371a98(FOV, &TheCamera, &origSource, &targetPos, &Source);
     }
     return true;
 }
