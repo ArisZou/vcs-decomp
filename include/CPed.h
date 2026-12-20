@@ -306,9 +306,25 @@ public:
     };
 
     enum ePedState {
+        PED_NONE = 0x00,
+        PED_IDLE = 0x01,
+        PED_SEEK_POS = 0x06,
+        PED_SEEK_ENTITY = 0x07,
+        PED_FOLLOW_PATH = 0x0B,
+        PED_FIGHT = 0x11,
         PED_ARREST_PLAYER = 0x36,
         PED_DRIVING = 0x37,
         PED_DEAD = 0x3A,
+    };
+
+    enum eMoveState {
+        PEDMOVE_NONE = 0,
+        PEDMOVE_STILL,
+        PEDMOVE_WALK,
+        PEDMOVE_JOG,
+        PEDMOVE_RUN,
+        PEDMOVE_SPRINT,
+        PEDMOVE_THROWN,
     };
     u8 m_pad160[0x30];          // 0x160..0x18F (CStoredCollPoly)
     u32 m_nField190;            // 0x190..0x193 (CStoredCollPoly::valid)
@@ -923,6 +939,12 @@ public:
     void Mug() __asm__("FUN_002038b0");
     void SetAttackTimer(u32 time) __asm__("FUN_00203a98");
     void SetShootTimer(u32 time) __asm__("FUN_00203ba0");
+    bool TurnBodyToPos(f32 rate, const CVectorPad* pos, s32 force) __asm__("FUN_00203d18");
+    void SetSeek(const CVectorPad& pos, f32 distanceToCountDone) __asm__("FUN_00203e90");
+    void SetSeek(CEntity* seeking, f32 distanceToCountDone) __asm__("FUN_00204038");
+    bool IsSeekPositionClear(CEntity* target) __asm__("FUN_002041a0");
+    void SetSeekEntityAndMove(CEntity* seeking, f32 distanceToCountDone) __asm__("FUN_002043b8");
+    s32 ProcessSeekEntity() __asm__("FUN_002044e0");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
