@@ -19,6 +19,7 @@ public:
 
     static void Initialise(void) __asm__("FUN_002f4858");
     static void Update(void) __asm__("FUN_002f4960");
+    static void Stop(void) __asm__("FUN_002f4d30");
     static f32 GetCurrentTimeInSeconds(void) __asm__("FUN_002f4de8");
 
     static inline u32 GetTimeInMilliseconds() { return m_snTimeInMilliseconds; }
