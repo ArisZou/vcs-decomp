@@ -2259,7 +2259,7 @@ void CRadar_DrawEmpireSites(CRadar* radar, f32 x, f32 y, f32 scale, s32 sx, s32 
                 screenPt[1] >= y - 12.0f && screenPt[1] <= y + 12.0f) {
                 hx = screenPt[0];
                 hy = screenPt[1];
-                hoverGang = site->m_nGangId;
+                hoverGang = site->m_nOwnerId;
                 hovered = i;
             }
         }

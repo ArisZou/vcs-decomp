@@ -70,14 +70,6 @@ bool IsBuildingPointerValid(CBuilding* pBuilding) {
 }
 
 #ifdef NON_MATCHING
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
-    return CVectorPad(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
-static inline f32 DotProduct(const CVectorPad& a, const CVectorPad& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 static inline void EvaluateFlicker(u32 seed, u32 shift, bool& lightOn, bool& lightFlickering) {
     u32 timeMs = CTimer::GetTimeInMilliseconds();
     if ((timeMs ^ (seed << shift)) & 0x60) {

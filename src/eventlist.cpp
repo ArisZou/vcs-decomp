@@ -20,7 +20,6 @@ extern "C" {
     void Error(const char* msg) __asm__("FUN_00473dc8");
     void CEntityRegisterReference(CEntity* ent, CEntity** ref) __asm__("FUN_0036d480");
     CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
-    bool IsPedPointerValid(CPed* ped) __asm__("FUN_0020c348");
     void CHudSetHelpMessage(const char* text, s16 a, u32 duration, s16 b) __asm__("FUN_0025d090");
     void FindPlayerCoors(CVectorPad* out) __asm__("FUN_0024a150");
     s32 CWanted_WorkOutPolicePresence(f32 radius, const CVectorPad* pos) __asm__("FUN_003aafb0");

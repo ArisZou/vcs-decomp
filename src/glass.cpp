@@ -29,26 +29,6 @@ struct RwIm3DVertexStub {
     u8 r, g, b, a;
 }; // 0x18 bytes
 
-static inline CVectorPad operator-(const CVectorPad& a, const CVectorPad& b) {
-    CVectorPad r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
-}
-
-static inline CVectorPad operator*(f32 s, const CVectorPad& a) {
-    CVectorPad r;
-    r.x = s * a.x;
-    r.y = s * a.y;
-    r.z = s * a.z;
-    return r;
-}
-
-static inline f32 DotProduct(const CVectorPad& v1, const CVectorPad& v2) {
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
-
 extern "C" {
     extern CFallingGlassPane D_004DC8B0[45];
     extern CVector2D D_004DE200[5];

@@ -1683,7 +1683,7 @@ void CPlane::UpdatePlanes(void) {
             plane->m_fUnk848 = zOffset;
             f32 sx = GameCos(heading) * 0.6666667f;
             f32 sy = GameSin(heading) * 0.6666667f;
-            SetFrictionMoveSpeed(veh, sx, sy, 0.0f);
+            veh->SetFrictionMoveSpeed(sx, sy, 0.0f);
             veh->m_nFlags268 |= 0x100000;
             veh->m_nUnk26E = 0xF0;
             veh->AutoPilot.m_nCruiseSpeed = 0x32;
@@ -1712,7 +1712,7 @@ void CPlane::UpdatePlanes(void) {
             plane->m_fUnk848 = zOffset;
             f32 sx = GameCos(heading) * 0.6666667f;
             f32 sy = GameSin(heading) * 0.6666667f;
-            SetFrictionMoveSpeed(plane, sx, sy, 0.0f);
+            plane->SetFrictionMoveSpeed(sx, sy, 0.0f);
             plane->m_nFlags268 |= 0x100000;
             if (bBig == 0 && D_004CD664 != -0x3D7) {
                 plane->m_nUnk26E = 0x96;
