@@ -190,11 +190,20 @@ struct CAnimBlendAssociation {
 struct CVector2D;
 struct CAnimBlendAssociation;
 
+struct CAnimBlendClumpEffectEntry {
+    u8 m_nFlags;                    // 0x00
+    u8 m_pad01[3];                  // 0x01..0x03
+    CVector m_vecOffset;            // 0x04..0x0F
+    void* m_pData;                  // 0x10
+    u8 m_pad14[4];                  // 0x14..0x17
+}; // 0x18 bytes
+
 struct CAnimBlendClumpData {
     CAnimBlendAssociation* m_pNext; // 0x00..0x03 (CAnimBlendLink::next)
     CAnimBlendAssociation* m_pPrev; // 0x04..0x07 (CAnimBlendLink::prev)
     s32 m_nNumFrames;               // 0x08..0x0B
     CVector2D* m_pVelocity2d;       // 0x0C..0x0F (velocity2d / velocity3d)
+    CAnimBlendClumpEffectEntry* m_pEntries; // 0x10
 };
 
 struct CPedIK {
