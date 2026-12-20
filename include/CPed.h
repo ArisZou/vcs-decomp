@@ -520,7 +520,9 @@ public:
     CPathNode* m_pNextPathNode; // 0x408..0x40B
     u8 m_pad40C[0x04];          // 0x40C..0x40F
     CVectorPad m_followPathDestPos; // 0x410..0x41F
-    u8 m_pad420[0x30];          // 0x420..0x44F
+    CVectorPad m_vecSeekPosOffset; // 0x420..0x42F
+    u8 m_pad430[0x10];          // 0x430..0x43F
+    CVectorPad m_vecSeekPos;    // 0x440..0x44F
     f32 m_followPathAbortDist;  // 0x450..0x453
     u8 m_pad454[0x08];          // 0x454..0x45B
     s32 m_followPathMoveState;  // 0x45C..0x45F
@@ -955,6 +957,8 @@ public:
     s32 IsPathAvoidanceEnabled() __asm__("FUN_00204830");
     bool IsAvoidanceVisionEnabled() __asm__("FUN_002048f0");
     s32 IsAvoidanceUpdateEnabled() __asm__("FUN_00204970");
+    void UpdateAvoidancePath() __asm__("FUN_00204a10");
+    bool Seek() __asm__("FUN_00204c40");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
