@@ -155,7 +155,9 @@ extern "C" {
     void* FUN_0024a430(void);
     s32 FUN_0024e878(void* animHier);
     s32 FUN_0024e880(void* animHier, s32 boneId);
-    void FUN_00266e80(f32 dist, void* paths, s32 a, void* startPos, s32 b, void* endPos, s32* outNodes, s16* outCount, s32 maxNodes);
+    void FUN_00266e80(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
+                      void* endPos, CPathNode** outNodes, s16* outCount, s32 maxNodes,
+                      void* vehicle, f32* outDist, s32 targetNodeId, s32 extra);
     s32 FUN_00268880(f32 dist, void* paths, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
     void FUN_002792c0(s32 a, s32 b, void* ped, s32 c, s32 d);
     void FUN_00279670(s32 idx);
@@ -270,7 +272,6 @@ extern "C" {
     f32* FUN_00206fd0(u8* ped);
     s32 FUN_002071a0(f32 dist, u8* ped, f32* pos, s32 moveState, u8* ent, u8* tgtEnt, s32 time);
     u32 FUN_002074d8(f32* p1, f32* p2);
-    s32 FUN_002076a8(u8* ped);
     s32 FUN_00207bc8(u8* ped);
     void FUN_002097b8(u8* ped);
     void FUN_002097e8(u8* ped);
@@ -969,7 +970,7 @@ bool CPed::SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
     }
     m_followPathMoveStateActual = state;
     if (FUN_00218ba8(this) == NULL) {
-        return FUN_002076a8(reinterpret_cast<u8*>(this)) != 0;
+        return SetFollowPathStatic();
     }
     if (IsPathAvoidanceEnabled() != 0) {
         CEntity* e = static_cast<CEntity*>(FUN_00218ba8(this));
@@ -1024,106 +1025,108 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002074d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002076a8(u8* ped) {
+bool CPed::SetFollowPathStatic() {
     s16 dummyCount[8];
-    Vec4Pad p1, p2, p3;
-    u8 dummyBuf[16];
-    s32 dummyNodes[4];
-    FUN_002097b8(ped);
+    CVectorPad p1, p2, p3;
+    CPathNode* dummyNodes[4];
+
+    ResetPathNodes();
     dummyCount[0] = 0;
+
     s16* countPtr;
-    s32* nodesPtr;
+    CPathNode** nodesPtr;
     s32 maxNodes;
     if (D_0048A638 == 0) {
-        countPtr = (s16*)(ped + 0x388);
-        nodesPtr = (s32*)(ped + 0x38c);
+        countPtr = &m_nNumPathNodes;
+        nodesPtr = m_pPathNodesToGo;
         maxNodes = 8;
     } else {
         countPtr = dummyCount;
         nodesPtr = dummyNodes;
         maxNodes = 1;
     }
-    FUN_002188f0(&p2, ped);
-    p1.x = *(f32*)(ped + 0x30) - p2.x;
-    p1.y = *(f32*)(ped + 0x34) - p2.y;
-    p1.z = *(f32*)(ped + 0x38) - p2.z;
-    f32 maxDist = FUN_00218f68(ped);
-    if (p1.x * p1.x + p1.y * p1.y + p1.z * p1.z < maxDist * maxDist) {
-        FUN_002188f0(&p3, ped);
-        if (FUN_002074d8((f32*)(ped + 0x30), (f32*)&p3) != 0) {
-            FUN_00392f10(ped);
-            if (*(s32*)(ped + 0x8a4) == 0) {
-                FUN_002188f0(dummyBuf, ped);
-                FUN_003bc148(ped, *(s32*)(ped + 0x4e0) == 4 ? 0x19 : 0x18, dummyBuf);
+
+    FUN_002188f0(&p2, this);
+    p1 = m_matrix.pos - p2;
+    if (p1.MagnitudeSqr() < FUN_00218f68(this) * FUN_00218f68(this)) {
+        FUN_002188f0(&p3, this);
+        if (IsWanderPathClear(m_matrix.pos, p3) != 0) {
+            RestorePreviousState();
+            if (m_objective == 0) {
+                if (m_followPathMoveStateActual == PEDMOVE_RUN) {
+                    FUN_002188f0(&p1, this);
+                    FUN_003bc148(this, 0x19, &p1);
+                } else {
+                    FUN_002188f0(&p1, this);
+                    FUN_003bc148(this, 0x18, &p1);
+                }
             }
-            FUN_00219340(ped, 0);
-            return 1;
+            SetPedState(PED_NONE);
+            return true;
         }
     }
+
     if (D_0048A638 == 0) {
-        p1 = *(Vec4Pad*)(ped + 0x30);
-        FUN_002188f0(&p2, ped);
-        FUN_00266e80(999999.9f, D_00487490, 1, &p1, -1, &p2, nodesPtr, countPtr, maxNodes);
+        p1 = m_matrix.pos;
+        FUN_002188f0(&p2, this);
+        FUN_00266e80(999999.9f, D_00487490, 1, &p1, -1, &p2, nodesPtr, countPtr, maxNodes,
+                     NULL, NULL, -1, CharCreatedBy == 2);
         if (*countPtr == 0) {
-            FUN_00392f10(ped);
-            if (*(s32*)(ped + 0x8a4) == 0) {
-                FUN_002188f0(&p1, ped);
-                FUN_003bc148(ped, *(s32*)(ped + 0x4e0) == 4 ? 0x19 : 0x18, &p1);
+            RestorePreviousState();
+            if (m_objective == 0) {
+                if (m_followPathMoveStateActual == PEDMOVE_RUN) {
+                    FUN_002188f0(&p1, this);
+                    FUN_003bc148(this, 0x19, &p1);
+                } else {
+                    FUN_002188f0(&p1, this);
+                    FUN_003bc148(this, 0x18, &p1);
+                }
             }
-            FUN_00219340(ped, 0);
-            return 1;
+            SetPedState(PED_NONE);
+            return true;
         }
-        if (*countPtr > 0 && *nodesPtr != *(s32*)(ped + 0x400)) {
-            s32 n = maxNodes - 1;
-            s32* p = nodesPtr;
-            for (s32 i = 0; i < n; i++) {
-                p[0] = p[1];
-                p++;
+        if (*countPtr > 0 && nodesPtr[0] != m_pCurPathNode) {
+            s32 numToShift = maxNodes - 1;
+            for (s32 i = 0; i < numToShift; i++) {
+                nodesPtr[i] = nodesPtr[i + 1];
             }
-            (*countPtr)--;
+            --*countPtr;
         }
     }
-    if (FUN_00204970(ped) == 0) {
+
+    if (IsAvoidanceUpdateEnabled() == 0) {
         for (s32 i = 0; i < *countPtr; i++) {
-            s16* node = (s16*)nodesPtr[i];
-            p1.x = (f32)node[0] * 0.125f;
-            p1.y = (f32)node[1] * 0.125f;
-            p1.z = (f32)(s8)node[2];
-            if ((s8)node[2] < 0) {
-                p1.z -= 100.0f;
-            }
-            FUN_002188f0(&p2, ped);
-            p3.x = p1.x - p2.x;
-            p3.y = p1.y - p2.y;
-            p3.z = p1.z - p2.z;
-            f32 dSq = p3.x * p3.x + p3.y * p3.y + p3.z * p3.z;
-            f32 r = FUN_00218f68(ped);
-            if (dSq < r * r && FUN_002074d8((f32*)&p1, (f32*)&p2) != 0) {
-                *countPtr = (s16)(i + 1);
+            CVectorPad nodePos = nodesPtr[i]->GetPos();
+            FUN_002188f0(&p2, this);
+            p3 = nodePos - p2;
+            if (p3.MagnitudeSqr() < FUN_00218f68(this) * FUN_00218f68(this) &&
+                IsWanderPathClear(nodePos, p2) != 0) {
+                *countPtr = static_cast<s16>(i + 1);
                 break;
             }
         }
     }
-    s32 curNode = *(s32*)(ped + 0x400);
-    *(s16*)(ped + 0x38a) = 0;
-    if (curNode != 0) {
+
+    m_nCurPathNodeId = 0;
+    if (m_pCurPathNode != NULL) {
         for (s32 i = 0; i < *countPtr; i++) {
-            if (nodesPtr[i] == curNode) {
-                *(s16*)(ped + 0x38a) = (s16)i;
+            if (nodesPtr[i] == m_pCurPathNode) {
+                m_nCurPathNodeId = static_cast<s16>(i);
                 break;
             }
         }
     }
-    s32 prevWait = *(s32*)(ped + 0x8c8);
-    *(s32*)(ped + 0x400) = nodesPtr[*(s16*)(ped + 0x38a)];
-    FUN_002190c0(ped, 0);
-    FUN_00392e68(ped);
-    if (*(s32*)(ped + 0x8c8) == 0) {
-        FUN_002190c0(ped, prevWait);
+
+    s32 prevLastState = m_nLastPedState;
+    m_pCurPathNode = nodesPtr[m_nCurPathNodeId];
+    FUN_002190c0(this, 0);
+    SetStoredState();
+    if (m_nLastPedState == 0) {
+        FUN_002190c0(this, prevLastState);
     }
-    FUN_00219340(ped, 0xb);
-    FUN_001ef918(ped, *(s32*)(ped + 0x4e0));
-    return 1;
+    SetPedState(PED_FOLLOW_PATH);
+    SetMoveState(m_followPathMoveStateActual);
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_002076a8);

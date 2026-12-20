@@ -1002,6 +1002,8 @@ public:
     CVectorPad* SeekFollowingPath() __asm__("FUN_00206fd0");
     bool SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
                        CEntity* walkAroundEnt, CEntity* targetEnt, s32 time) __asm__("FUN_002071a0");
+    bool SetFollowPathStatic() __asm__("FUN_002076a8");
+    void ResetPathNodes() __asm__("FUN_002097b8");
     void SetWaitState(s32 waitState, s32* timePtr, s32 flag, s32 force) __asm__("FUN_0020ed50");
     void ClearWeapons() __asm__("FUN_00200440");
     s32 GiveWeapon(s32 weaponType, s32 ammo, s32 unused) __asm__("FUN_001ffe90");
