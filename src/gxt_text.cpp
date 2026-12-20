@@ -8,6 +8,7 @@
 #include "CEntity.h"
 #include "CModelInfo.h"
 #include "CCollision.h"
+#include "CStats.h"
 
 extern "C" {
     struct CValueLookup;
@@ -214,7 +215,12 @@ extern "C" {
     void FUN_003fb130(CText* self);
     u16* FUN_003fb1a8(CText* self, const char* key);
     CText* FUN_003fb340(CText* self);
-    void FUN_003fa598(CMissionTextOffsets* self, u32 length, s32 file, s32* offset);
+    void CMissionTextOffsets_Load(CMissionTextOffsets* self, u32 length, s32 file, s32* offset) __asm__("FUN_003fa598");
+    u16 CText_GetUpperCase(CText* self, u16 c) __asm__("func_003FA6D8");
+    char* UnicodeToAscii(u16* src) __asm__("FUN_003fa798");
+    char* UnicodeToAsciiTruncated(u16* src) __asm__("FUN_003fa808");
+    char* UnicodeToAsciiForSaveLoad(u16* src) __asm__("FUN_003fa868");
+    void CText_Load(CText* self) __asm__("FUN_003fa960");
     void FUN_003fb580(s32 a, s32 b);
     void FUN_003fd978(s32 a, s32 b);
     void FUN_003fda10(s32 a, s32 b);
@@ -367,39 +373,43 @@ void FUN_003fa558(CData* self) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_003fa598(CMissionTextOffsets* self, u32 length, s32 file, s32* offset) {
+void CMissionTextOffsets_Load(CMissionTextOffsets* self, u32 length, s32 file, s32* offset) {
     u32 numEntries = length / sizeof(CMissionTextOffsetEntry);
     for (u32 i = 0; i < numEntries; i++) {
-        for (u16 j = 0; j < 8; j++) {
+        for (u16 j = 0; j < sizeof(self->data[i].szMissionName); j++) {
             u8 byte;
             FUN_001791a8(file, &byte, 1);
-            self->data[i].szMissionName[j] = (char)byte;
+            self->data[i].szMissionName[j] = static_cast<char>(byte);
             (*offset)++;
         }
         u8 offsetBytes[4];
-        for (u16 k = 0; k < 4; k++) {
+        for (u16 k = 0; k < sizeof(offsetBytes); k++) {
             FUN_001791a8(file, &offsetBytes[k], 1);
             (*offset)++;
         }
-        self->data[i].offset = *reinterpret_cast<u32*>(offsetBytes);
+        u32 missionOffset = static_cast<u32>(offsetBytes[0])
+                          | (static_cast<u32>(offsetBytes[1]) << 8)
+                          | (static_cast<u32>(offsetBytes[2]) << 16)
+                          | (static_cast<u32>(offsetBytes[3]) << 24);
+        self->data[i].offset = missionOffset;
     }
-    self->size = (u16)numEntries;
+    self->size = static_cast<u16>(numEntries);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fa598);
 #endif
 
 #ifdef NON_MATCHING
-u16 func_003FA6D8(CText* self, u16 c) {
+u16 CText_GetUpperCase(CText* self, u16 c) {
     switch (self->encoding) {
     case 'e':
         if (c >= 'a' && c <= 'z') {
-            return c - 32;
+            return static_cast<u16>(c - 32);
         }
         break;
     case 'f':
         if (c >= 'a' && c <= 'z') {
-            return c - 32;
+            return static_cast<u16>(c - 32);
         }
         if (c >= 128 && c <= 255) {
             return D_0048A3A8[c - 128];
@@ -409,7 +419,7 @@ u16 func_003FA6D8(CText* self, u16 c) {
     case 'i':
     case 's':
         if (c >= 'a' && c <= 'z') {
-            return c - 32;
+            return static_cast<u16>(c - 32);
         }
         if (c >= 128 && c <= 255) {
             return D_0048A2A8[c - 128];
@@ -425,13 +435,13 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", func_003FA6D8);
 #endif
 
 #ifdef NON_MATCHING
-char* FUN_003fa798(u16* src) {
+char* UnicodeToAscii(u16* src) {
     s32 len = 0;
     if (src != NULL && *src != 0) {
         char* dst = D_00711F78;
         for (; src != NULL && len < 255 && *src != 0; src++, dst++, len++) {
             if (*src < 128) {
-                *dst = *src;
+                *dst = static_cast<char>(*src);
             } else {
                 *dst = '#';
             }
@@ -441,25 +451,25 @@ char* FUN_003fa798(u16* src) {
     return D_00711F78;
 }
 
-char* FUN_003fa808(u16* src) {
+char* UnicodeToAsciiTruncated(u16* src) {
     s32 len = 0;
     if (src != NULL && *src != 0) {
         char* dst = D_00712078;
         for (; src != NULL && len < 255 && *src != 0; src++, dst++, len++) {
-            *dst = *src;
+            *dst = static_cast<char>(*src);
         }
     }
     D_00712078[len] = '\0';
     return D_00712078;
 }
 
-char* FUN_003fa868(u16* src) {
+char* UnicodeToAsciiForSaveLoad(u16* src) {
     s32 len = 0;
     if (src != NULL && *src != 0) {
         char* dst = D_00712178;
         for (; src != NULL && len < 256 && *src != 0; src++, dst++, len++) {
             if (*src < 256) {
-                *dst = *src;
+                *dst = static_cast<char>(*src);
             } else {
                 *dst = '#';
             }
@@ -490,20 +500,20 @@ void FUN_003fa8e0(CText* self, ChunkHeader* buf, s32 file, s32* offset) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_003fa960(CText* self) {
+void CText_Load(CText* self) {
     char filename[32];
     ChunkHeader header;
     u8 dummy;
     s32 offset = 0;
-    bool keysLoaded = false;
-    bool dataLoaded = false;
+    bool tkeyLoaded = false;
+    bool tdatLoaded = false;
 
     self->bIsMissionTextLoaded = 0;
     self->bHasMissionTextOffsets = 0;
     FUN_003fb130(self);
     FUN_001790f0(D_004C2DB0);
 
-    s32 language = *(s32*)((u8*)FUN_004769a0() + 4);
+    s32 language = static_cast<CMenuPrefs*>(FUN_004769a0())->m_nLanguage;
     switch (language) {
     case 0:
         FUN_0045f378(filename, D_004C2DB8);
@@ -528,16 +538,16 @@ void FUN_003fa960(CText* self) {
         FUN_003fa8e0(self, &header, file, &offset);
         if (header.size != 0) {
             if (FUN_0045d980(header.magic, D_004C2E10, 4) == 0) {
-                FUN_003fa598(&self->MissionTextOffsets, (u32)header.size, file, &offset);
+                CMissionTextOffsets_Load(&self->MissionTextOffsets, static_cast<u32>(header.size), file, &offset);
                 self->bHasMissionTextOffsets = 1;
             } else if (FUN_0045d980(header.magic, D_004C2E18, 4) == 0) {
-                FUN_003fa1e8(&self->keyArray, (u32)header.size, file, &offset);
-                keysLoaded = true;
+                FUN_003fa1e8(&self->keyArray, static_cast<u32>(header.size), file, &offset);
+                tkeyLoaded = true;
             } else if (FUN_0045d980(header.magic, D_004C2E20, 4) == 0) {
-                FUN_003fa4b8(&self->data, (u32)header.size, file, &offset);
-                dataLoaded = true;
+                FUN_003fa4b8(&self->data, static_cast<u32>(header.size), file, &offset);
+                tdatLoaded = true;
             } else {
-                u32 skip = (u32)header.size;
+                u32 skip = static_cast<u32>(header.size);
                 u32 i = 0;
                 if (skip != 0) {
                     do {
@@ -548,35 +558,35 @@ void FUN_003fa960(CText* self) {
                 }
             }
         }
-    } while (!keysLoaded || !dataLoaded);
+    } while (!tkeyLoaded || !tdatLoaded);
 
-    FUN_003fa2d8(&self->keyArray, (u32)self->data.chars);
+    FUN_003fa2d8(&self->keyArray, reinterpret_cast<u32>(self->data.chars));
     FUN_00179208(file);
     FUN_001790f0(D_004C2D68);
     self->bIsLoaded = 1;
 
     if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
     }
     FUN_003aea70(self->m_aOpenCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E28), 0xFF);
 
     if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
     }
     FUN_003aea70(self->m_aWrongCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E30), 0xFF);
 
     if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
     }
     FUN_003aea70(self->m_aNoCDText, FUN_003fb1a8(D_0048A2A0, D_004C2E38), 0xFF);
 
     if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
     }
     FUN_003aea70(self->m_aLoadIn2Text, FUN_003fb1a8(D_0048A2A0, D_004C2E40), 0xFF);
 
     if (D_0048A2A0 == NULL) {
-        D_0048A2A0 = FUN_003fb340((CText*)FUN_002bd148(5000));
+        D_0048A2A0 = FUN_003fb340(static_cast<CText*>(FUN_002bd148(5000)));
     }
     FUN_003aea70(self->m_aCDErrorText, FUN_003fb1a8(D_0048A2A0, D_004C2E48), 0xFF);
 
