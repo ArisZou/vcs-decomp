@@ -103,12 +103,12 @@ void FUN_0043be00(void);
 u32 FUN_00408058(void);
 s64 FUN_00443bc8(u64 a, s32 b);
 s32 FUN_00432a38(s32 rating);
-s32 FUN_0024a430(void);
+CPed* FUN_0024a430(void);
 f32* FUN_0024a458(u8 playerIdx);
-s32 FUN_003aada0(s32 a);
-s32 FUN_003aadb0(s32 a);
-s32 FUN_003aade8(s32 a);
-s32 FUN_003aae20(s32 a);
+s32 FUN_003aada0(CWanted* wanted);
+s32 FUN_003aadb0(CWanted* wanted);
+s32 FUN_003aade8(CWanted* wanted);
+s32 FUN_003aae20(CWanted* wanted);
 s32 FUN_003cba78(s32 mi);
 void FUN_00433378(u8* veh);
 void FUN_0040ada0(u8* veh, u8 door);
@@ -268,6 +268,13 @@ void FUN_0036d480(u8* ent, void* ptr);
 s32 FUN_00432788(u16* zoneFreqs);
 s32 FUN_00432be8(void);
 s32 FUN_00432e20(s32 gang);
+
+s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) __asm__("FUN_00432788");
+s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) __asm__("FUN_00432800");
+s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) __asm__("FUN_00432888");
+s32 CCarCtrl_ChooseCarModel(s32 rating) __asm__("FUN_00432a38");
+s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) __asm__("FUN_00432b38");
+s32 CCarCtrl_ChoosePoliceCarModel(void) __asm__("FUN_00432be8");
 
 bool CCarCtrl_ShouldIgnoreDisabledPathNodes(CVehicle* veh) __asm__("FUN_004300e0");
 void CCarCtrl_GenerateRandomCars(void) __asm__("FUN_00430148");
@@ -972,50 +979,44 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00430290);
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432784);
 
 #ifdef NON_MATCHING
-s32 FUN_00432788(u16* zoneFreqs) {
+s32 CCarCtrl_ChooseCarRating(u16* zoneFreqs) {
     u16 total = zoneFreqs[9];
     s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), total) << 1) >> 32);
-    s32 i = 0;
-    do {
-        zoneFreqs++;
-        if (rnd < (s32)*zoneFreqs) {
+    for (s32 i = 0; i < 8; i++) {
+        if (rnd < (s32)zoneFreqs[i + 1]) {
             return i;
         }
-        i++;
-    } while (i < 8);
-    return i;
+    }
+    return 8;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432788);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00432800(u16* zoneFreqs) {
+s32 CCarCtrl_ChooseBoatRating(u16* zoneFreqs) {
     u16 base = zoneFreqs[9];
     u16 total = zoneFreqs[13];
     s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), (s32)total - (s32)base) << 1) >> 32);
-    u16* p = zoneFreqs + 10;
-    s32 i;
-    for (i = 9; i < 12; i++) {
-        if ((s32)base + rnd < (s32)*p) {
+    for (s32 i = 9; i < 12; i++) {
+        if ((s32)base + rnd < (s32)zoneFreqs[i + 1]) {
             return i;
         }
-        p++;
     }
-    return i;
+    return 12;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432800);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00432888(u16* zoneFreqs, s32* outRating) {
+s32 CCarCtrl_ChooseModel(u16* zoneFreqs, s32* outRating) {
     s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 1000) << 1) >> 32);
     s32 tries = 10;
     s32 model = -1;
     while (true) {
         if (rnd < (s32)zoneFreqs[23]) {
-            model = FUN_00432be8();
+            model = CCarCtrl_ChoosePoliceCarModel();
             *outRating = (model == 0xBF) ? 24 : 13;
         } else {
             s32 gang = 0;
@@ -1027,9 +1028,9 @@ s32 FUN_00432888(u16* zoneFreqs, s32* outRating) {
                 }
             }
             if (gang == 9) {
-                s32 rating = FUN_00432788(zoneFreqs);
+                s32 rating = CCarCtrl_ChooseCarRating(zoneFreqs);
                 *outRating = rating;
-                model = FUN_00432a38(rating);
+                model = CCarCtrl_ChooseCarModel(rating);
             }
         }
         tries--;
@@ -1041,9 +1042,12 @@ s32 FUN_00432888(u16* zoneFreqs, s32* outRating) {
         }
     }
     if (tries != 0) {
-        u8* mi = (model < D_004CD10C) ? (u8*)D_00486518[model] : NULL;
-        if (mi != NULL && *(u8**)(mi + 0x14) != NULL && *(f32*)(*(u8**)(mi + 0x14) + 0x0C) <= 20.0f) {
-            return model;
+        CBaseModelInfo* modelInfo = (model < D_004CD10C) ? (CBaseModelInfo*)D_00486518[model] : NULL;
+        if (modelInfo != NULL) {
+            CColModel* colModel = modelInfo->GetColModel();
+            if (colModel != NULL && colModel->m_boundSphere.m_fRadius <= 20.0f) {
+                return model;
+            }
         }
     }
     return -1;
@@ -1055,7 +1059,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432888);
 INCLUDE_ASM("asm/nonmatchings/carctrl", func_00432A34);
 
 #ifdef NON_MATCHING
-s32 FUN_00432a38(s32 rating) {
+s32 CCarCtrl_ChooseCarModel(s32 rating) {
     D_00749130[rating]++;
     if (D_0074D4F0[rating] == 0) {
         return -1;
@@ -1073,7 +1077,7 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00432a38);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00432b38(s32 rating) {
+s32 CCarCtrl_ChooseCarModelToLoad(s32 rating) {
     s32 count = D_0048A9A0[rating];
     s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), count) << 1) >> 32);
     return D_004CD590[rating][rnd];
@@ -1088,34 +1092,34 @@ s32 FUN_00432bb0(s32 rating) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00432be8(void) {
-    s32 pos = FUN_0024a430();
-    if (FUN_003aada0(pos + 0x900) != 0 &&
+s32 CCarCtrl_ChoosePoliceCarModel(void) {
+    CPed* playerPed = FUN_0024a430();
+    if (FUN_003aada0(playerPed->GetWanted()) != 0 &&
         D_0048A9B0 + 120000U < D_004CD104 &&
         FUN_003cba78(0xCC) != 0 &&
         D_0048A9AC < 4 && D_0048A9AC >= 0 &&
         FUN_003cba78(0x75) != 0 && FUN_003cba78(0x76) != 0) {
         return 0xCC;
     }
-    pos = FUN_0024a430();
-    if (FUN_003aadb0(pos + 0x900) != 0 &&
+    playerPed = FUN_0024a430();
+    if (FUN_003aadb0(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xEA) != 0 && FUN_003cba78(9) != 0) {
         s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
         return (rnd == 2) ? 0xEA : 0xCF;
     }
-    pos = FUN_0024a430();
-    if (FUN_003aade8(pos + 0x900) != 0 &&
+    playerPed = FUN_0024a430();
+    if (FUN_003aade8(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xC1) != 0 && FUN_003cba78(10) != 0) {
         return 0xC1;
     }
-    pos = FUN_0024a430();
-    if (FUN_003aae20(pos + 0x900) != 0 &&
+    playerPed = FUN_0024a430();
+    if (FUN_003aae20(playerPed->GetWanted()) != 0 &&
         FUN_003cba78(0xF6) != 0 && FUN_003cba78(0xDA) != 0 && FUN_003cba78(11) != 0) {
         s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 2) << 1) >> 32);
         return (rnd == 0) ? 0xDA : 0xF6;
     }
-    u8* player = *(u8**)(D_004E4910 + D_004CD128 * 0x190);
-    if (*(s32*)(player + 0x920) < 2 &&
+    playerPed = g_Players[D_004CD128].m_pPed;
+    if (playerPed->m_nWantedLevel < 2 &&
         FUN_003cba78(0xBF) != 0 && FUN_003cba78(0x77) != 0) {
         s32 rnd = (s32)((FUN_00443bc8(FUN_00408058(), 3) << 1) >> 32);
         if (rnd == 2) {
