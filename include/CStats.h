@@ -95,9 +95,8 @@ public:
 
 struct CEmpireSite {
     s32 m_nOwnerId;                    // 0x00 (index into CEmpireMgr::m_aSiteRank)
-    s32 m_nLevel;                      // 0x04
-    u8 m_nGangId;                      // 0x08
-    u8 m_pad09[3];                     // 0x09..0x0B
+    s32 m_nSiteType;                   // 0x04 (row into CEmpireMgr::m_aSiteModelIds)
+    s32 m_nLevel;                      // 0x08 (1..3)
     s32 m_nField0C;                    // 0x0C
     s32 m_nState;                      // 0x10
     s32 m_nModelId;                    // 0x14
@@ -110,16 +109,32 @@ struct CEmpireSite {
     u8* m_pObject;                     // 0x44
     u8* m_pWorkshop;                   // 0x48
     u8 m_pad4C[4];                     // 0x4C..0x4F
+
+    inline void CopyFrom(const CEmpireSite& src) {
+        m_nOwnerId = src.m_nOwnerId;
+        m_nSiteType = src.m_nSiteType;
+        m_nLevel = src.m_nLevel;
+        m_nField0C = src.m_nField0C;
+        m_nState = src.m_nState;
+        m_nModelId = src.m_nModelId;
+        m_nField18 = src.m_nField18;
+        m_bHasWorkshop = src.m_bHasWorkshop;
+        m_fHeading = src.m_fHeading;
+        m_vecPos = src.m_vecPos;
+        m_nField40 = src.m_nField40;
+        m_pObject = src.m_pObject;
+        m_pWorkshop = src.m_pWorkshop;
+    }
 };
 
 struct CEmpireMgr {
     u8 m_pad00[0x08];                  // 0x00..0x07
     void* m_pVtable;                   // 0x08
     s32 m_nTotalSites;                 // 0x0C
-    u8* m_pSitesBegin;                 // 0x10
-    u8* m_pSitesEnd;                   // 0x14
+    CEmpireSite* m_pSitesBegin;        // 0x10
+    CEmpireSite* m_pSitesEnd;          // 0x14
     u8 m_pad18[0x04];                  // 0x18..0x1B
-    u8* m_pSitesCap;                   // 0x1C
+    CEmpireSite* m_pSitesCap;          // 0x1C
     s32 m_aSiteModelIds[7][6];         // 0x20..0xC7
     s32 m_aSiteModelIdsC[7][3];        // 0xC8..0x11B
     s32 m_nConsModelId;                // 0x11C

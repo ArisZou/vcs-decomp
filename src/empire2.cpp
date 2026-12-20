@@ -82,7 +82,7 @@ extern "C" {
     void FUN_002e5e88(int* a, s32 b, s64 c);
     void FUN_002e5f50(int a, s32 b);
     void FUN_002e5900(void);
-    void FUN_002e43c8(u8* self);
+    void RemoveAllEmpireSiteObjects(CEmpireMgr* mgr) __asm__("FUN_002e43c8");
     void FUN_002e4bd0(u8* self, s32 flags);
     s32 FUN_002ee6f0(f32 yaw, f32 pitch, u8* self);
     s32 FUN_002eea28(f32 a, f32 b, u8* self);
@@ -300,8 +300,13 @@ extern "C" {
     void FUN_002ef390(u8* self, u8* ped);
 
     void FUN_002ec8f8(void* self, s32 idx);
-    s32 FUN_002e45a8(u8* self, u8* vec, f32 angle);
-    void FUN_002e4a60(u8* self, u8* vec, f32 a, f32 b, f32 c, f32 d);
+    CEmpireMgr* InitializeEmpireMgr(CEmpireMgr* mgr) __asm__("FUN_002e3568");
+    void DestroyEmpireMgr(CEmpireMgr* mgr, u32 flags) __asm__("FUN_002e4278");
+    void UpdateEmpireSites(CEmpireMgr* mgr) __asm__("FUN_002e4428");
+    s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) __asm__("FUN_002e45a8");
+    void AddEmpireSiteWithHeading(CEmpireMgr* mgr, const CVectorPad* pos,
+                                  f32 unusedA, f32 unusedB, f32 unusedC,
+                                  f32 headingCos) __asm__("FUN_002e4a60");
     u8* FUN_002e4b88(u8* self);
     void FUN_002e5250(u8* self);
     void* FUN_002ef490(void* self);
@@ -318,7 +323,7 @@ extern "C" {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" CEmpireMgr* FUN_002e3568(CEmpireMgr* mgr) {
+CEmpireMgr* InitializeEmpireMgr(CEmpireMgr* mgr) {
     mgr->m_pVtable = D_00490948;
     mgr->m_nTotalSites = 0;
     mgr->m_pSitesBegin = NULL;
@@ -334,7 +339,7 @@ extern "C" CEmpireMgr* FUN_002e3568(CEmpireMgr* mgr) {
                 if (info != NULL && (u32)(col - 3) < 3) {
                     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(mgr->m_aSiteModelIds[row][col]);
                     CBaseModelInfo* sourceInfo = CModelInfo::GetModelInfo(mgr->m_aSiteModelIds[row][col - 3]);
-                    *(u8*)((u8*)modelInfo + 0x12) = 0;
+                    modelInfo->m_bOwnsColModel = 0;
                     modelInfo->m_pColModel = sourceInfo->m_pColModel;
                 }
             }
@@ -363,14 +368,14 @@ extern "C" CEmpireMgr* FUN_002e3568(CEmpireMgr* mgr) {
         pos.x = (vx); \
         pos.y = (vy); \
         pos.z = (vz); \
-        FUN_002e4a60((u8*)mgr, (u8*)&pos, 0.0f, 0.0f, (c), (d)); \
+        AddEmpireSiteWithHeading(mgr, &pos, 0.0f, 0.0f, (c), (d)); \
     } while (0)
 #define EMPIRE_ADD_SITE_ANGLE(vx, vy, vz, angle) \
     do { \
         pos.x = (vx); \
         pos.y = (vy); \
         pos.z = (vz); \
-        FUN_002e45a8((u8*)mgr, (u8*)&pos, (angle)); \
+        AddEmpireSite(mgr, &pos, (angle)); \
     } while (0)
 
     EMPIRE_ADD_SITE(-933.377991f, -1102.32996f, 13.8280001f, -1.0f, 7.54979013e-08f);
@@ -423,33 +428,30 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e3568);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e4278(u8* self, u32 flags) {
-    *(void**)(self + 8) = D_00490948;
-    FUN_002e43c8(self);
+void DestroyEmpireMgr(CEmpireMgr* mgr, u32 flags) {
+    mgr->m_pVtable = D_00490948;
+    RemoveAllEmpireSiteObjects(mgr);
 
-    u8* begin = *(u8**)(self + 0x10);
-    u8* end = *(u8**)(self + 0x14);
-    while (begin != end) {
-        FUN_002e4bd0(begin, 2);
-        begin += 0x50;
+    for (CEmpireSite* site = mgr->m_pSitesBegin; site != mgr->m_pSitesEnd; site++) {
+        FUN_002e4bd0(reinterpret_cast<u8*>(site), 2);
     }
 
-    begin = *(u8**)(self + 0x10);
-    if (begin != NULL) {
-        s32 count = (*(s32*)(self + 0x1C) - (s32)begin) / 0x50;
-        u32 bytes = (u32)(count * 0x50);
+    CEmpireSite* sites = mgr->m_pSitesBegin;
+    if (sites != NULL) {
+        s32 count = mgr->m_pSitesCap - mgr->m_pSitesBegin;
+        u32 bytes = (u32)(count * sizeof(CEmpireSite));
         if (bytes < 0x101) {
-            FUN_0046fcf0(begin, bytes);
+            FUN_0046fcf0(sites, bytes);
         } else {
-            FUN_002bd1a8(begin);
+            FUN_002bd1a8(sites);
         }
     }
 
-    *(void**)(self + 8) = D_00490958;
+    mgr->m_pVtable = D_00490958;
     D_0048F050 = NULL;
-    *(void**)(self + 8) = D_0048F098;
+    mgr->m_pVtable = D_0048F098;
     if (flags & 1) {
-        FUN_002bd1a8(self);
+        FUN_002bd1a8(mgr);
     }
 }
 #else
@@ -458,9 +460,9 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4278);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" void FUN_002e43c8(u8* self) {
-    for (s32 i = 0; i < *(s32*)(self + 0x0C); i++) {
-        FUN_002e5250(*(u8**)(self + 0x10) + i * 0x50);
+void RemoveAllEmpireSiteObjects(CEmpireMgr* mgr) {
+    for (s32 i = 0; i < mgr->m_nTotalSites; i++) {
+        FUN_002e5250(reinterpret_cast<u8*>(mgr->m_pSitesBegin + i));
     }
 }
 #else
@@ -469,20 +471,22 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e43c8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002e4428(u8* self) {
+void UpdateEmpireSites(CEmpireMgr* mgr) {
     s32 ids[16];
     s32 count = 0;
     s32 bestId = -1;
     f32 bestDist = 1000000.0f;
 
-    s32 count52 = *(s32*)(self + 0x0C);
-    for (s32 i = 0; i < count52; i++) {
-        u8* entry = *(u8**)(self + 0x10) + i * 0x50;
-        f32 dist = FUN_002e4d38(entry, self + 0x20, self + 0xC8);
-        FUN_002e4ef0(entry);
-        FUN_002e52a8(entry, *(s32*)(self + 0x11C));
+    for (s32 i = 0; i < mgr->m_nTotalSites; i++) {
+        CEmpireSite* site = mgr->m_pSitesBegin + i;
+        f32 dist = FUN_002e4d38(
+            reinterpret_cast<u8*>(site),
+            reinterpret_cast<u8*>(mgr->m_aSiteModelIds),
+            reinterpret_cast<u8*>(mgr->m_aSiteModelIdsC));
+        FUN_002e4ef0(reinterpret_cast<u8*>(site));
+        FUN_002e52a8(reinterpret_cast<u8*>(site), mgr->m_nConsModelId);
 
-        s32 id = *(s32*)(entry + 0x14);
+        s32 id = site->m_nModelId;
         if (id >= 0) {
             if (FUN_003cba78(id) == 0) {
                 if (dist < bestDist) {
@@ -494,7 +498,6 @@ extern "C" void FUN_002e4428(u8* self) {
                 }
             }
         }
-        count52 = *(s32*)(self + 0x0C);
     }
 
     if (bestId >= 0) {
@@ -519,118 +522,71 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4428);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_002e45a8(u8* self, u8* vecPtr, f32 angle) {
-    struct EmpireEntry {
-        s32 m_nField00;       // 0x00
-        s32 m_nField04;       // 0x04
-        s32 m_nField08;       // 0x08
-        s32 m_nField0C;       // 0x0C
-        s32 m_nField10;       // 0x10
-        s32 m_nModelId;       // 0x14
-        s32 m_nField18;       // 0x18
-        s32 m_nField1C;       // 0x1C
-        f32 m_fHeading;       // 0x20
-        u8 m_pad24[0x0C];     // 0x24..0x2F
-        CVectorPad m_vecPos;  // 0x30..0x3F
-        s32 m_nField40;       // 0x40
-        u8* m_pField44;       // 0x44
-        u8* m_pField48;       // 0x48
-        u8 m_pad4C[0x04];     // 0x4C..0x4F
+s32 AddEmpireSite(CEmpireMgr* mgr, const CVectorPad* pos, f32 angle) {
+    CEmpireSite entry;
+    FUN_002e4b88(reinterpret_cast<u8*>(&entry));
 
-        void CopyValuesFrom(const EmpireEntry& src) {
-            m_nField00 = src.m_nField00;
-            m_nField04 = src.m_nField04;
-            m_nField08 = src.m_nField08;
-            m_nField0C = src.m_nField0C;
-            m_nField10 = src.m_nField10;
-            m_nModelId = src.m_nModelId;
-            m_nField18 = src.m_nField18;
-            m_nField1C = src.m_nField1C;
-            m_fHeading = src.m_fHeading;
-            m_vecPos.x = src.m_vecPos.x;
-            m_vecPos.y = src.m_vecPos.y;
-            m_vecPos.z = src.m_vecPos.z;
-            m_vecPos.pad = src.m_vecPos.pad;
-            m_nField40 = src.m_nField40;
-            m_pField44 = src.m_pField44;
-            m_pField48 = src.m_pField48;
-        }
-    };
-
-    struct EmpireEntryList {
-        u8 m_pad00[0x0C];       // 0x00..0x0B
-        s32 m_nCount;           // 0x0C
-        EmpireEntry* m_pBegin;  // 0x10
-        EmpireEntry* m_pEnd;    // 0x14
-        u8 m_pad18[0x04];       // 0x18..0x1B
-        EmpireEntry* m_pCap;    // 0x1C
-    };
-
-    EmpireEntry entry;
-    FUN_002e4b88((u8*)&entry);
-
-    CVectorPad position = *(CVectorPad*)vecPtr;
+    CVectorPad position = *pos;
     entry.m_fHeading = angle;
     entry.m_vecPos.x = position.x;
     entry.m_vecPos.y = position.y;
     entry.m_vecPos.z = position.z;
     entry.m_vecPos.pad = position.pad;
     if (position.x == 0.0f && position.y == 0.0f) {
-        entry.m_nField04 = -1;
+        entry.m_nSiteType = -1;
     }
 
-    EmpireEntryList* list = (EmpireEntryList*)self;
-    if (list->m_pEnd == list->m_pCap) {
-        s32 oldSize = (s32)(list->m_pEnd - list->m_pBegin);
+    if (mgr->m_pSitesEnd == mgr->m_pSitesCap) {
+        s32 oldSize = mgr->m_pSitesEnd - mgr->m_pSitesBegin;
         s32 grow = oldSize != 0 ? oldSize : 1;
         s32 newCap = oldSize + grow;
 
-        EmpireEntry* newBuf = NULL;
+        CEmpireSite* newBuf = NULL;
         if (newCap != 0) {
-            u32 bytes = (u32)(newCap * sizeof(EmpireEntry));
+            u32 bytes = (u32)(newCap * sizeof(CEmpireSite));
             if (bytes < 0x101) {
-                newBuf = (EmpireEntry*)FUN_0046fc98(bytes);
+                newBuf = reinterpret_cast<CEmpireSite*>(FUN_0046fc98(bytes));
             } else {
-                newBuf = (EmpireEntry*)FUN_002bd148((s32)bytes);
+                newBuf = reinterpret_cast<CEmpireSite*>(FUN_002bd148((s32)bytes));
             }
         }
 
-        EmpireEntry* newEnd = newBuf;
-        for (EmpireEntry* p = list->m_pBegin; p != list->m_pEnd; p++, newEnd++) {
+        CEmpireSite* newEnd = newBuf;
+        for (CEmpireSite* p = mgr->m_pSitesBegin; p != mgr->m_pSitesEnd; p++, newEnd++) {
             if (newEnd != NULL) {
-                newEnd->CopyValuesFrom(*p);
+                newEnd->CopyFrom(*p);
             }
         }
         if (newEnd != NULL) {
-            newEnd->CopyValuesFrom(entry);
+            newEnd->CopyFrom(entry);
         }
         newEnd++;
 
-        for (EmpireEntry* p = list->m_pBegin; p != list->m_pEnd; p++) {
-            FUN_002e4bd0((u8*)p, 2);
+        for (CEmpireSite* p = mgr->m_pSitesBegin; p != mgr->m_pSitesEnd; p++) {
+            FUN_002e4bd0(reinterpret_cast<u8*>(p), 2);
         }
-        if (list->m_pBegin != NULL) {
-            u32 oldBytes = (u32)(list->m_pCap - list->m_pBegin) * sizeof(EmpireEntry);
+        if (mgr->m_pSitesBegin != NULL) {
+            u32 oldBytes = (u32)(mgr->m_pSitesCap - mgr->m_pSitesBegin) * sizeof(CEmpireSite);
             if (oldBytes < 0x101) {
-                FUN_0046fcf0(list->m_pBegin, oldBytes);
+                FUN_0046fcf0(mgr->m_pSitesBegin, oldBytes);
             } else {
-                FUN_002bd1a8(list->m_pBegin);
+                FUN_002bd1a8(mgr->m_pSitesBegin);
             }
         }
 
-        list->m_pBegin = newBuf;
-        list->m_pEnd = newEnd;
-        list->m_pCap = newBuf + newCap;
+        mgr->m_pSitesBegin = newBuf;
+        mgr->m_pSitesEnd = newEnd;
+        mgr->m_pSitesCap = newBuf + newCap;
     } else {
-        if (list->m_pEnd != NULL) {
-            list->m_pEnd->CopyValuesFrom(entry);
+        if (mgr->m_pSitesEnd != NULL) {
+            mgr->m_pSitesEnd->CopyFrom(entry);
         }
-        list->m_pEnd++;
+        mgr->m_pSitesEnd++;
     }
 
-    s32 index = list->m_nCount;
-    list->m_nCount = index + 1;
-    FUN_002e4bd0((u8*)&entry, 2);
+    s32 index = mgr->m_nTotalSites;
+    mgr->m_nTotalSites = index + 1;
+    FUN_002e4bd0(reinterpret_cast<u8*>(&entry), 2);
     return index;
 }
 #else
@@ -639,15 +595,21 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e45a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" void FUN_002e4a60(u8* self, u8* vec, f32 a, f32 b, f32 c, f32 d) {
-    f32 v = d;
+void AddEmpireSiteWithHeading(CEmpireMgr* mgr, const CVectorPad* pos,
+                              f32 unusedA, f32 unusedB, f32 unusedC,
+                              f32 headingCos) {
+    (void)unusedA;
+    (void)unusedB;
+    (void)unusedC;
+
+    f32 v = headingCos;
     if (v < -1.0f) {
         v = -1.0f;
     } else if (v > 1.0f) {
         v = 1.0f;
     }
     f32 angle = FUN_0044a448(v);
-    FUN_002e45a8(self, vec, angle + angle);
+    AddEmpireSite(mgr, pos, angle + angle);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002e4a60);
