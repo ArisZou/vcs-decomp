@@ -152,8 +152,8 @@ extern "C" {
     s32 FUN_0025e6a0(s16);
     void FUN_00288440(void*);
 
-    void FUN_00199a20(void);
-    s32 FUN_00199b68(CEntity* entity);
+    void CWorld_StopAllLawEnforcersInTheirTracks(void) __asm__("FUN_00199a20");
+    s32 CWorld_IsSpecialMissionCharacter(CEntity* entity) __asm__("FUN_00199b68");
     u32 FUN_00199bb8(void);
     void FUN_00199bc8(s32 a0, u32 a1);
     void FUN_00199c80(void);
@@ -3209,15 +3209,13 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00199458);
 INCLUDE_ASM("asm/nonmatchings/world", FUN_00199600);
 #endif
 #ifdef NON_MATCHING
-void FUN_00199a20(void) {
-    CPool* pool = D_00487A98;
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+void CWorld_StopAllLawEnforcersInTheirTracks(void) {
+    CPool* pool = CPools::GetVehiclePool();
     for (s32 i = pool->m_nSize - 1; i != -1; i--) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
-        }
-        if (veh != NULL && (*(u64*)((u8*)veh + 0x260) & 0x10000000000ULL)) {
-            FUN_00356288(0.0f, 0.0f, 0.0f, veh);
+        CVehicle* veh = static_cast<CVehicle*>(pool->GetSlotRaw(i, 0x8C0));
+        if (veh != NULL && veh->m_bIsLawEnforcer) {
+            veh->SetFrictionMoveSpeed(0.0f, 0.0f, 0.0f);
         }
     }
 }
@@ -3236,11 +3234,13 @@ u32 FUN_00199b00(CEntity* entity) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00199b68(CEntity* entity) {
-    if (*(s32*)((u8*)entity + 0x8F4) != 2) {
+// Logic-verified against SLUS_215.90 (switch jump-table diff only)
+s32 CWorld_IsSpecialMissionCharacter(CEntity* entity) {
+    CPed* ped = static_cast<CPed*>(entity);
+    if (ped->CharCreatedBy != 2) {
         return 0;
     }
-    s32 modelId = entity->m_nModelIndex;
+    s32 modelId = ped->m_nModelIndex;
     switch (modelId) {
     case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D:
     case 0x7F: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84:
