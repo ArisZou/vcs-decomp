@@ -3815,13 +3815,13 @@ s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
                     ammo = 9999;
                 }
             }
-            u8* info = FUN_00407120(weapon->m_eWeaponType);
-            FUN_001ffc90(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
+            CWeaponInfo* oldInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weapon->m_eWeaponType));
+            FUN_001ffc90(reinterpret_cast<u8*>(this), oldInfo->m_nModelId);
             FUN_002c0ec0(weapon);
         }
         if (weaponType != 0) {
-            s32 modelId1 = *(s32*)(FUN_00407120(weaponType) + 0x60);
-            s32 modelId2 = *(s32*)(FUN_00407120(weaponType) + 0x64);
+            s32 modelId1 = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType))->m_nModelId;
+            s32 modelId2 = reinterpret_cast<CWeaponInfo*>(FUN_00407120(weaponType))->m_nModelId2;
             if ((modelId1 >= 0 && FUN_003cba78(modelId1) == 0) ||
                 (modelId2 >= 0 && FUN_003cba78(modelId2) == 0)) {
                 if (modelId1 >= 0) {
@@ -3834,9 +3834,9 @@ s32 CPed::GiveWeapon(s32 weaponType, s32 ammo, s32 unused) {
             }
         }
         FUN_002c0dc0(weapon, weaponType, ammo);
-        if (slot == m_nActiveWeaponSlot && FUN_00219d50(this) == 0) {
-            u8* info = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
-            FUN_001ffb20(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
+        if (slot == m_nActiveWeaponSlot && !IsInVehicle()) {
+            CWeaponInfo* activeInfo = reinterpret_cast<CWeaponInfo*>(FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+            FUN_001ffb20(reinterpret_cast<u8*>(this), activeInfo->m_nModelId);
         }
     }
 
@@ -3962,8 +3962,8 @@ void CPed::RemoveWeaponWhenEnteringVehicle() {
         FUN_00200238(reinterpret_cast<u8*>(this), m_Weapons[5].m_eWeaponType);
         return;
     }
-    u8* info = FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType);
-    FUN_001ffc90(reinterpret_cast<u8*>(this), *(s32*)(info + 0x60));
+    CWeaponInfo* info = reinterpret_cast<CWeaponInfo*>(FUN_00407120(m_Weapons[m_nActiveWeaponSlot].m_eWeaponType));
+    FUN_001ffc90(reinterpret_cast<u8*>(this), info->m_nModelId);
     FUN_00200238(reinterpret_cast<u8*>(this), 0);
 }
 extern "C" {
@@ -4168,67 +4168,110 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_002010FC);
 
 // 0x00201300
 #ifdef NON_MATCHING
-void FUN_00201300(u8* ped) {
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL &&
-        *(s32*)(ped + 0x8C4) != 0x3F && *(s32*)(ped + 0x8C4) != 0x3C &&
-        *(s32*)(*(u8**)(ped + 0x480) + 0x354) != 6 && *(s32*)(*(u8**)(ped + 0x480) + 0x354) != 9 &&
-        FUN_0020c310(ped) == 0) {
-        if ((*(u64*)(ped + 0x1C8) & 0x80000ULL) == 0) return;
-        if ((*(u64*)(ped + 0x1D8) & 0x4000ULL) == 0) {
-            f32 dx = D_006F4500 - *(f32*)(ped + 0x30), dy = D_006F4504 - *(f32*)(ped + 0x34), dz = D_006F4508 - *(f32*)(ped + 0x38);
-            s32 vt = *(s32*)(*(u8**)(ped + 0x480) + 0x354);
-            f32 lim = D_006F4CAC * ((vt == 1 || vt == 6 || vt == 2) ? (D_006F4CAC * 4900.0f) : (D_006F4CAC * 625.0f));
-            if (dx*dx + dy*dy + dz*dz > lim) return;
+} // extern "C"
+void CPed::Render() {
+    if (IsInVehicle() != 0 && m_pMyVehicle != NULL &&
+        m_nPedState != 0x3F && m_nPedState != 0x3C &&
+        m_pMyVehicle->m_vehType != 6 && m_pMyVehicle->m_vehType != 9 &&
+        IsPlayer() == 0) {
+        if (!bRenderPedInCar) {
+            return;
+        }
+        if (!bDontCullPedInVehicle) {
+            f32 dx = D_006F4500 - m_matrix.pos.x;
+            f32 dy = D_006F4504 - m_matrix.pos.y;
+            f32 dz = D_006F4508 - m_matrix.pos.z;
+            s32 vehType = m_pMyVehicle->m_vehType;
+            f32 limit = D_006F4CAC * ((vehType == 1 || vehType == 6 || vehType == 2)
+                                          ? (D_006F4CAC * 4900.0f)
+                                          : (D_006F4CAC * 625.0f));
+            if (dx * dx + dy * dy + dz * dz > limit) {
+                return;
+            }
         }
     }
-    void* mi = (*(s16*)(ped + 0x56) < D_004CD10C) ? *(void**)(*(s16*)(ped + 0x56) * 4 + (u8*)D_00486518) : NULL;
-    FUN_00329630(mi, ped + 0x4FC);
-    FUN_003c3e58(ped);
-    if (*(u8**)(ped + 0x304) != NULL && ((*(u64*)(ped + 0xE8) >> 0x28) & 1) == 0) {
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        s32 idx = FUN_0024e880(hier, *(s32*)(*(u8**)(ped + 0x2D4) + 0x14));
-        u32* src = (u32*)((u8*)FUN_0024e878(hier) + idx * 0x40);
-        u8* frm = *(u8**)(*(u8**)(ped + 0x304) + 4);
-        for (s32 i = 0; i < 16; i++) ((u32*)(frm + 0x10))[i] = src[i];
-        FUN_001b4688(frm);
-        void (*cb)(void) = *(void (**)(void))(*(u8**)(ped + 0x304) + 0x24);
-        if (cb == NULL || cb == (void (*)(void))0xAAAAAAAA) FUN_0039ec18();
-        else cb();
-        if (FUN_0020c310(ped) != 0 && *(u8**)(ped + 0xCB8) != NULL) {
-            u8* frm2 = *(u8**)(*(u8**)(ped + 0xCB8) + 4);
-            for (s32 i = 0; i < 16; i++) ((u32*)(frm2 + 0x10))[i] = src[i];
-            f32 ang = *(f32*)(ped + 0xCC0) + *(f32*)(ped + 0xCBC) * D_004CD110;
-            if (ang > 6.2831855f) ang -= 6.2831855f;
-            *(f32*)(ped + 0xCC0) = ang;
-            f32* fm = (f32*)(frm2 + 0x10);
-            f32 sz = FUN_0044a0e0(ang), cz = FUN_0044a2d0(ang);
+
+    void* modelInfo = (m_nModelIndex < D_004CD10C) ? D_00486518[m_nModelIndex] : NULL;
+    FUN_00329630(modelInfo, m_aPedColors);
+    CEntity::Render();
+
+    if (m_pWeaponModel != NULL && !m_bIsInWater) {
+        struct RpAtomicView {
+            RwObject object;              // 0x00..0x07 (parent frame at 0x04)
+            u8 pad08[0x1C];               // 0x08..0x23
+            void (*renderCallback)(void); // 0x24
+        };
+
+        RpAtomicView* weaponAtomic = reinterpret_cast<RpAtomicView*>(m_pWeaponModel);
+        RpHAnimHierarchy* hier = reinterpret_cast<RpHAnimHierarchy*>(FUN_0019b478(m_pRwObject));
+        s32 idx = FUN_0024e880(hier, m_pBoneNodeInfo->m_nBoneId);
+        CMatrix* src = reinterpret_cast<CMatrix*>(FUN_0024e878(hier)) + idx;
+
+        RwFrame* frame = reinterpret_cast<RwFrame*>(weaponAtomic->object.parent);
+        frame->modelling = *src;
+        FUN_001b4688(frame);
+        if (weaponAtomic->renderCallback == NULL ||
+            weaponAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
+            FUN_0039ec18();
+        } else {
+            weaponAtomic->renderCallback();
+        }
+
+        if (IsPlayer() != 0 && m_pMinigunTopAtomic != NULL) {
+            RpAtomicView* minigunAtomic = reinterpret_cast<RpAtomicView*>(m_pMinigunTopAtomic);
+            RwFrame* minigunFrame = reinterpret_cast<RwFrame*>(minigunAtomic->object.parent);
+            minigunFrame->modelling = *src;
+
+            f32 angle = m_fGunSpinAngle + m_fGunSpinSpeed * D_004CD110;
+            if (angle > 6.2831855f) {
+                angle -= 6.2831855f;
+            }
+            m_fGunSpinAngle = angle;
+
+            CMatrix& dst = minigunFrame->modelling;
+            f32 sz = FUN_0044a0e0(angle), cz = FUN_0044a2d0(angle);
             f32 rx = D_004FF1B0 * -0.0781384f;
             f32 ry = D_004FF1B4 * 0.017453294f * D_00486DC0;
             f32 rz = D_004FF1B8 * 0.018570304f;
             f32 sx = FUN_0044a0e0(rx), cx = FUN_0044a2d0(rx);
             f32 sy = FUN_0044a0e0(ry), cy = FUN_0044a2d0(ry);
             f32 sz2 = FUN_0044a0e0(rz), cz2 = FUN_0044a2d0(rz);
-            f32 r00 = sz2*sy - cz2*cx*cy, r01 = -cz2*sx, r02 = sz2*cy + cz2*cx*sy;
-            f32 r10 = cz2*sy + sz2*cx*cy, r11 = sz2*sx,  r12 = cz2*cy - sz2*cx*sy;
-            f32 r20 = -sx*cy,             r21 = cx,      r22 = sx*sy;
-            f32 a00 = r00, a01 = r01*sz + r02*cz, a02 = r01*(-cz) + r02*sz;
-            f32 a10 = r10, a11 = r11*sz + r12*cz, a12 = r11*(-cz) + r12*sz;
-            f32 a20 = r20, a21 = r21*sz + r22*cz, a22 = r21*(-cz) + r22*sz;
+            f32 r00 = sz2 * sy - cz2 * cx * cy, r01 = -cz2 * sx, r02 = sz2 * cy + cz2 * cx * sy;
+            f32 r10 = cz2 * sy + sz2 * cx * cy, r11 = sz2 * sx, r12 = cz2 * cy - sz2 * cx * sy;
+            f32 r20 = -sx * cy, r21 = cx, r22 = sx * sy;
+            f32 a00 = r00, a01 = r01 * sz + r02 * cz, a02 = r01 * (-cz) + r02 * sz;
+            f32 a10 = r10, a11 = r11 * sz + r12 * cz, a12 = r11 * (-cz) + r12 * sz;
+            f32 a20 = r20, a21 = r21 * sz + r22 * cz, a22 = r21 * (-cz) + r22 * sz;
             f32 tx = D_00486DC8, ty = -0.01f, tz = D_00486DC4;
+
+            f32* fm = &dst.right.x;
             f32 m00 = fm[0], m01 = fm[1], m02 = fm[2];
             f32 m10 = fm[4], m11 = fm[5], m12 = fm[6];
             f32 m20 = fm[8], m21 = fm[9], m22 = fm[10];
-            fm[0] = m00*a00 + m10*a10 + m20*a20; fm[1] = m01*a00 + m11*a10 + m21*a20; fm[2] = m02*a00 + m12*a10 + m22*a20;
-            fm[4] = m00*a01 + m10*a11 + m20*a21; fm[5] = m01*a01 + m11*a11 + m21*a21; fm[6] = m02*a01 + m12*a11 + m22*a21;
-            fm[8] = m00*a02 + m10*a12 + m20*a22; fm[9] = m01*a02 + m11*a12 + m21*a22; fm[10] = m02*a02 + m12*a12 + m22*a22;
-            fm[12] += m00*tx + m10*ty + m20*tz; fm[13] += m01*tx + m11*ty + m21*tz; fm[14] += m02*tx + m12*ty + m22*tz;
-            FUN_001b4688(frm2);
-            void (*cb2)(void) = *(void (**)(void))(*(u8**)(ped + 0xCB8) + 0x24);
-            if (cb2 == NULL || cb2 == (void (*)(void))0xAAAAAAAA) FUN_0039ec18();
-            else cb2();
+            fm[0] = m00 * a00 + m10 * a10 + m20 * a20;
+            fm[1] = m01 * a00 + m11 * a10 + m21 * a20;
+            fm[2] = m02 * a00 + m12 * a10 + m22 * a20;
+            fm[4] = m00 * a01 + m10 * a11 + m20 * a21;
+            fm[5] = m01 * a01 + m11 * a11 + m21 * a21;
+            fm[6] = m02 * a01 + m12 * a11 + m22 * a21;
+            fm[8] = m00 * a02 + m10 * a12 + m20 * a22;
+            fm[9] = m01 * a02 + m11 * a12 + m21 * a22;
+            fm[10] = m02 * a02 + m12 * a12 + m22 * a22;
+            fm[12] += m00 * tx + m10 * ty + m20 * tz;
+            fm[13] += m01 * tx + m11 * ty + m21 * tz;
+            fm[14] += m02 * tx + m12 * ty + m22 * tz;
+
+            FUN_001b4688(minigunFrame);
+            if (minigunAtomic->renderCallback == NULL ||
+                minigunAtomic->renderCallback == (void (*)(void))0xAAAAAAAA) {
+                FUN_0039ec18();
+            } else {
+                minigunAtomic->renderCallback();
+            }
         }
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00201300);
 #endif
@@ -4236,101 +4279,121 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_00201DB8);
 
 // 0x00201dc0
 #ifdef NON_MATCHING
-void FUN_00201dc0(u8* ped) {
-    if (*(s32*)(ped + 0x8C4) == 0x3D) {
+} // extern "C"
+void CPed::ResetToIdle() {
+    if (m_nPedState == 0x3D) {
         return;
     }
-    FUN_00219340(ped, 0x45);
-    FUN_002195d8(ped, 0);
-    *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x200ULL) | 0x200ULL;
-    FUN_00201ef0(reinterpret_cast<u8*>(ped));
-    s32* link = (s32*)**(s32**)(*(u8**)(ped + 0x50) + 0x18);
+    SetPedState(0x45);
+    SetMyVehicle(NULL);
+    m_nFlags |= 0x200ULL;
+    SetIdle();
+
+    struct ClumpAnimView {
+        u8 pad00[0x18];
+        CAnimBlendClumpData* m_pAnimData; // 0x18
+    };
+    CAnimBlendClumpData* animData = reinterpret_cast<ClumpAnimView*>(m_pRwObject)->m_pAnimData;
+    CAnimBlendAssociation* link = animData->m_pNext;
     if (link != NULL) {
-        link[9] = (s32)0xC47A0000;
-        while ((link = (s32*)*link) != NULL) {
-            link[9] = (s32)0xC47A0000;
+        link->m_fBlendDelta = -1000.0f;
+        while ((link = link->m_pNext) != NULL) {
+            link->m_fBlendDelta = -1000.0f;
         }
     }
-    u32* assoc = (u32*)FUN_001566e0(*(void**)(ped + 0x50));
-    bool found = false;
-    for (; assoc != NULL; assoc = (u32*)*assoc) {
-        if (*(s16*)(assoc + 0xC) == 6) {
-            found = true;
-            assoc[9] = 0x3F800000;
-            assoc[4] = 0x3F800000;
+
+    CAnimBlendAssociation* assoc = reinterpret_cast<CAnimBlendAssociation*>(FUN_001566e0(m_pRwObject));
+    bool foundIdle = false;
+    for (; assoc != NULL; assoc = assoc->m_pNext) {
+        if (assoc->m_nAnimId == 6) {
+            foundIdle = true;
+            assoc->m_fBlendDelta = 1.0f;
+            assoc->m_fBlendAmount = 1.0f;
             break;
         }
     }
-    if (!found) {
-        FUN_00215928(ped, *(void**)(ped + 0x50), 0, 6);
+    if (!foundIdle) {
+        FUN_00215928(this, m_pRwObject, 0, 6);
     }
-    *(u64*)(ped + 0x1D0) = (*(u64*)(ped + 0x1D0) & 0xC7FFFFFFFFFFFFFFULL) | 0x2000000000000000ULL;
+    m_nMoveSpeedZeroTimer = 4;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00201dc0);
 #endif
 
 // 0x00201ef0
 #ifdef NON_MATCHING
-void FUN_00201ef0(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
+} // extern "C"
+void CPed::SetIdle() {
+    s32 state = m_nPedState;
     if (state == 0x3A || state == 0x39) {
         return;
     }
     if (state != 1 && state != 0x15 && state != 9) {
         if (state == 0x16) {
-            FUN_001d0820(ped);
+            FUN_001d0820(this);
         }
-        FUN_00219340(ped, 1);
-        FUN_001ef918(ped, 1);
-        FUN_002190c0(ped, 0);
+        SetPedState(1);
+        SetMoveState(1);
+        FUN_002190c0(this, 0);
     }
-    if (*(s32*)(ped + 0x8CC) == 0) {
+    if (m_nWaitState == 0) {
         s32 rnd = (s32)((u64)(FUN_00443bc8(FUN_00408058(), 2000) << 1) >> 0x20);
-        *(u32*)(ped + 0x8D0) = D_004CD104 + rnd + 2000;
+        m_nWaitTimer = D_004CD104 + rnd + 2000;
     }
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00201ef0);
 #endif
 
 // 0x00201fd0
 #ifdef NON_MATCHING
-void FUN_00201fd0(u8* ped) {
-    if ((*(u64*)(ped + 0x1D0) & 0x8000000000000ULL) != 0) {
-        *(u64*)(ped + 0x1D0) &= ~0x8000000000000ULL;
-        f32 h = *(f32*)(ped + 0x8E0) + 3.1415927f;
-        *(f32*)(ped + 0x8E4) = h;
-        *(f32*)(ped + 0x8E0) = h;
+} // extern "C"
+void CPed::Idle() {
+    if (bTurnAroundAfterBus) {
+        bTurnAroundAfterBus = false;
+        f32 heading = m_fRotationCur + 3.1415927f;
+        m_fRotationDest = heading;
+        m_fRotationCur = heading;
     }
-    u8* veh = *(u8**)(ped + 0x480);
-    if (veh != NULL && *(u8*)(veh + 0x234) != 0) {
-        u16 door = *(u16*)(ped + 0x8F2);
+
+    CVehicle* veh = m_pMyVehicle;
+    if (veh != NULL && veh->m_nDoorOpenFlags != 0) {
+        u16 door = m_vehDoor;
         if (door != 0) {
-            u8 mask = 0;
-            if (door == 9) mask = 8;
-            else if (door == 10) mask = 1;
-            else if (door == 0xB) mask = 2;
-            else if (door == 8) mask = 4;
-            if ((*(u8*)(veh + 0x234) & mask) != 0 && *(s32*)(ped + 0x8A4) != 8) {
-                f32 pos[3];
-                FUN_00303800(pos, veh, door, ped);
-                f32 dx = *(f32*)(ped + 0x30) - pos[0];
-                f32 dy = *(f32*)(ped + 0x34) - pos[1];
-                f32 dz = *(f32*)(ped + 0x38) - pos[2];
+            u8 doorMask = 0;
+            if (door == 9) {
+                doorMask = 8;
+            } else if (door == 10) {
+                doorMask = 1;
+            } else if (door == 0xB) {
+                doorMask = 2;
+            } else if (door == 8) {
+                doorMask = 4;
+            }
+            if ((veh->m_nDoorOpenFlags & doorMask) != 0 && m_objective != 8) {
+                f32 doorPos[3];
+                FUN_00303800(doorPos, veh, door, this);
+                f32 dx = m_matrix.pos.x - doorPos[0];
+                f32 dy = m_matrix.pos.y - doorPos[1];
+                f32 dz = m_matrix.pos.z - doorPos[2];
                 if (dx * dx + dy * dy + dz * dz < 0.25f) {
-                    FUN_001ef918(ped, 2);
+                    SetMoveState(2);
                     return;
                 }
             }
         }
     }
-    if (*(s32*)(ped + 0x8D4) != 1 && FUN_0020c310(ped) == 0) {
-        FUN_001ef918(ped, 1);
+
+    if (m_nMoveState != 1 && !IsPlayer()) {
+        SetMoveState(1);
     }
-    *(u32*)(ped + 0x798) = 0;
-    *(u32*)(ped + 0x794) = 0;
+    m_fTargetMoveSpeedY = 0.0f;
+    m_fTargetMoveSpeedX = 0.0f;
 }
+extern "C" {
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00201fd0);
 #endif

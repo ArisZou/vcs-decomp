@@ -173,10 +173,13 @@ struct CAnimBlendAssociation {
 };
 
 struct CVector2D;
+struct CAnimBlendAssociation;
 
 struct CAnimBlendClumpData {
-    u8 m_pad00[0x0C];            // 0x00..0x0B
-    CVector2D* m_pVelocity2d;    // 0x0C..0x0F (velocity2d / velocity3d)
+    CAnimBlendAssociation* m_pNext; // 0x00..0x03 (CAnimBlendLink::next)
+    CAnimBlendAssociation* m_pPrev; // 0x04..0x07 (CAnimBlendLink::prev)
+    s32 m_nNumFrames;               // 0x08..0x0B
+    CVector2D* m_pVelocity2d;       // 0x0C..0x0F (velocity2d / velocity3d)
 };
 
 struct CPedIK {
@@ -401,7 +404,9 @@ public:
             u64 bCanAttackPlayerWithCops : 1;    // 0x1D0 bit 47 (0x800000000000)
             u64 bOnlyAllowedToSitBehind : 1;     // 0x1D0 bit 48
             u64 bOnlyAllowedToSitInFront : 1;    // 0x1D0 bit 49
-            u64 m_nPedFlagsPad50_53 : 4;
+            u64 m_nPedFlagsPad50 : 1;
+            u64 bTurnAroundAfterBus : 1;         // 0x1D0 bit 51 (0x8000000000000)
+            u64 m_nPedFlagsPad52_53 : 2;
             u64 b1A4_2 : 1;                      // 0x1D0 bit 54 (car hostage flag)
             u64 m_nPedFlagsPad55_58 : 4;
             u64 m_nMoveSpeedZeroTimer : 3;       // 0x1D0 bits 59..61 (countdown)
@@ -417,7 +422,9 @@ public:
             u64 bHitMoveArea : 1;                // 0x1D8 bit 5 (0x20)
             u64 m_nPedFlags2Pad6 : 1;
             u64 bWaterContact : 1;               // 0x1D8 bit 7 (0x80)
-            u64 m_nPedFlags2Pad8_23 : 16;
+            u64 m_nPedFlags2Pad8_13 : 6;
+            u64 bDontCullPedInVehicle : 1;       // 0x1D8 bit 14 (0x4000)
+            u64 m_nPedFlags2Pad15_23 : 9;
             u64 m_nWaterSplashMask : 4;          // 0x1D8 bits 24..27
             u64 m_nPedFlags2Pad28_30 : 3;
             u64 bInWaterVolume : 1;              // 0x1D8 bit 31 (0x80000000)
@@ -900,6 +907,10 @@ public:
     void SetAmmo(s32 weaponType, s32 ammo) __asm__("FUN_00200358");
     void RemoveWeaponWhenEnteringVehicle() __asm__("FUN_002004b8");
     void PreRender() __asm__("FUN_00200660");
+    void Render() __asm__("FUN_00201300");
+    void ResetToIdle() __asm__("FUN_00201dc0");
+    void SetIdle() __asm__("FUN_00201ef0");
+    void Idle() __asm__("FUN_00201fd0");
     void ProcessControl() __asm__("FUN_001f4bf0");
     void ProcessObjective() __asm__("FUN_003bc9a8");
     void SetPedState(s32 state) __asm__("FUN_00219340");
