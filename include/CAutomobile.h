@@ -67,7 +67,7 @@ struct tHandlingData {
     f32 m_fSuspensionUpperLimit;    // 0x7C
     f32 m_fSuspensionLowerLimit;    // 0x80
     f32 m_fSuspensionBias;          // 0x84
-    u8 m_pad88[0x04];               // 0x88..0x8B
+    f32 m_fSuspensionAntidiveMultiplier; // 0x88
     f32 m_fSeatOffsetDistance;      // 0x8C
     union {
         u8 m_pad90[0x04];           // 0x90..0x93
@@ -239,6 +239,24 @@ enum eCarTempAction {
     TEMPACT_GOFORWARD = 8,
 };
 
+enum eVehicleCreatedBy {
+    RANDOM_VEHICLE = 1,
+    MISSION_VEHICLE = 2,
+    PARKED_VEHICLE = 3,
+    PERMANENT_VEHICLE = 4,
+};
+
+enum eCarLock {
+    CARLOCK_NOT_USED = 0,
+    CARLOCK_UNLOCKED,
+    CARLOCK_LOCKED,
+    CARLOCK_LOCKOUT_PLAYER_ONLY,
+    CARLOCK_LOCKED_PLAYER_INSIDE,
+    CARLOCK_LOCKED_INITIALLY,
+    CARLOCK_FORCE_SHUT_DOORS,
+    CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED,
+};
+
 struct CAutoPilot {
     u8 m_pad00[0x20];               // 0x00..0x1F (0x180..0x19F)
     CAutoPilotPathNode m_aPathNodeInfo[3]; // 0x20..0x31 (0x1A0..0x1B1)
@@ -271,6 +289,9 @@ struct CAutoPilot {
             u64 m_nPadFlags18_63 : 46;
         };
     };
+
+    void Init() __asm__("FUN_002d1120");
+    void SetSwitchDistance(u8 distance) __asm__("FUN_002d1e68");
 }; // 0xA0 bytes (0x180..0x21F)
 
 class CVehicle : public CPhysical {
@@ -296,8 +317,11 @@ public:
     u8 m_nVariationA;               // 0x22C
     u8 m_nVariationB;               // 0x22D
     u16 m_nAlarmState;              // 0x22E..0x22F
-    u8 m_pad230[0x02];              // 0x230..0x231
-    u8 m_nUnk232;                   // 0x232
+    s16 m_nRouteSeed;               // 0x230..0x231
+    union {
+        u8 m_nUnk232;               // 0x232
+        u8 m_nNumGettingIn;         // 0x232
+    };
     u8 m_nGettingInDoorFlags;       // 0x233
     u8 m_nDoorOpenFlags;            // 0x234
     u8 m_nMaxPassengers;            // 0x235
@@ -395,16 +419,32 @@ public:
         s32 m_nDoorLock;            // 0x2A0
         s32 m_nCreatedBy;           // legacy alias (same field)
     };
-    u8 m_pad2A4[0x04];              // 0x2A4..0x2A7
+    union {
+        u8 m_pad2A4[0x04];          // 0x2A4..0x2A7
+        u32 m_nUnk2A4;              // 0x2A4..0x2A7
+    };
     CEntity* m_pLastDamageEntity;   // 0x2A8..0x2AB
-    u8 m_pad2AC[0x04];              // 0x2AC..0x2AF
+    union {
+        u8 m_pad2AC[0x04];          // 0x2AC..0x2AF
+        struct {
+            u16 m_nUnk2AC;          // 0x2AC..0x2AD
+            u16 m_nTimeBlocked;     // 0x2AE..0x2AF
+        };
+    };
     s16 m_nBombTimer;               // 0x2B0..0x2B1
     u8 m_pad2B2[0x02];              // 0x2B2..0x2B3
     s32 m_nCarHornTimer;            // 0x2B4..0x2B7
     u8 m_nCarHornPattern;           // 0x2B8
     u8 m_nCurrentGear;              // 0x2B9
     u8 m_nRadioStation;             // 0x2BA
-    u8 m_pad2BB[0x03];              // 0x2BB..0x2BD
+    union {
+        u8 m_pad2BB[0x03];          // 0x2BB..0x2BD
+        struct {
+            u8 m_nUnk2BB;           // 0x2BB
+            u8 m_nUnk2BC;           // 0x2BC
+            u8 m_nUnk2BD;           // 0x2BD
+        };
+    };
     u8 m_nUnk2BE;                   // 0x2BE
     u8 m_nUnk2BF;                   // 0x2BF
     union {
@@ -417,9 +457,16 @@ public:
             u32 m_pad2C4;               // 0x2C4..0x2C7
         };
     };
-    u8 m_pad2C8[0x04];              // 0x2C8..0x2CB
+    union {
+        u8 m_pad2C8[0x04];          // 0x2C8..0x2CB
+        u32 m_nUnk2C8;              // 0x2C8..0x2CB
+    };
     u16* m_pUnk2CC;                 // 0x2CC
-    u8 m_pad2D0[0x80];              // 0x2D0..0x34F
+    u8 m_pad2D0[0x30];              // 0x2D0..0x2FF
+    f32 m_fUnk300;                  // 0x300..0x303
+    u8 m_pad304[0x3C];              // 0x304..0x33F
+    f32 m_fUnk340;                  // 0x340..0x343
+    u8 m_pad344[0x0C];              // 0x344..0x34F
     f32 m_fSteerInput;              // 0x350
     union {
         u32 m_nUnk354;              // 0x354
@@ -440,6 +487,16 @@ public:
     void* m_apPassengers[8];        // 0x388..0x3A7
     u8 m_pad3A8[0x08];              // 0x3A8..0x3AF
 
+    inline CVehicle() {}
+    CVehicle(u8 CreatedBy) __asm__("FUN_003e5ff8");
+    void Destroy(s32 inChrg) __asm__("FUN_003e66f8");
+    bool CanBeDeleted(void) __asm__("FUN_003e69f0");
+    static f32 ProcessWheelRotation(f32 radius, s32 state, const CVectorPad& fwd, const CVectorPad& speed) __asm__("FUN_003e6b68");
+    void ProcessWheel(f32 thrust, f32 brake, f32 adhesion,
+                      const CVectorPad& wheelFwd, const CVectorPad& wheelRight,
+                      const CVectorPad& wheelContactSpeed, const CVectorPad& wheelContactPoint,
+                      s32 wheelsOnGround, s8 wheelId, f32* wheelSpeed,
+                      s32* wheelState, s16 wheelStatus) __asm__("FUN_003e6c18");
     s32 GetVehicleAppearance() __asm__("FUN_003e6938");
     void SetDriver(CPed* driver) __asm__("FUN_003f3918");
     CPed* GetPassenger(s32 idx) __asm__("FUN_003f3968");

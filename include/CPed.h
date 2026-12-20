@@ -267,6 +267,16 @@ struct CPedAnimFrameData {
 
 class CPed : public CPhysical {
 public:
+    enum ePedCreatedBy {
+        RANDOM_CHAR = 1,
+        MISSION_CHAR,
+        UNK_CHAR,
+    };
+
+    enum ePedState {
+        PED_DRIVING = 0x37,
+        PED_DEAD = 0x3A,
+    };
     u8 m_pad160[0x30];          // 0x160..0x18F
     u32 m_nField190;            // 0x190..0x193
     u8 m_pad194[0x0C];          // 0x194..0x19F
@@ -751,6 +761,10 @@ public:
 
     inline bool DyingOrDead() const {
         return m_nPedState == 0x39 || m_nPedState == 0x3A;
+    }
+
+    inline s32 GetPedState() const {
+        return m_nPedState;
     }
 
     inline CPedHostInfo* GetPedHostInfo() {

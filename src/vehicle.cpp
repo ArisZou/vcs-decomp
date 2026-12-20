@@ -1,5 +1,9 @@
 #include "common.h"
 #include "CAutomobile.h"
+#include "CFire.h"
+#include "CPed.h"
+#include "CPool.h"
+#include "CTimer.h"
 
 extern "C" {
     void FUN_00346d08(void* self);
@@ -217,101 +221,123 @@ extern f32 D_006f4ca0;
 extern u8 D_006f44d0[];
 extern void* D_00711EB0;
 
+extern u8 gAudioManager[] __asm__("D_00520D60");
+extern void* gRadar __asm__("D_0048F548");
+extern s32 CCarCtrl_NumAmbulancesOnDuty __asm__("D_0048A980");
+extern s32 CCarCtrl_NumFiretrucksOnDuty __asm__("D_0048A984");
+
+extern u32 bBraking __asm__("D_00711E90");
+extern u32 bDriving __asm__("D_00711E94");
+extern u32 bAlreadySkidding __asm__("D_0048A194");
+extern f32 WS_ALREADY_SPINNING_LOSS __asm__("D_0048A190");
+extern f32 fBurstTyreMod __asm__("D_0048A184");
+extern f32 fBurstSpeedMax __asm__("D_0048A188");
+extern f32 WS_TRAC_FRAC_LIMIT __asm__("D_0048A18C");
+
+void CCarCtrl_UpdateCarCount(CVehicle* veh, bool bRemove) __asm__("FUN_0043c798");
+f32 RandFloat01(void) __asm__("FUN_004080b8");
+s32 AudioManager_CreateEntity(void* mgr, s32 type, void* ent) __asm__("FUN_002fa3f0");
+void AudioManager_SetEntityStatus(void* mgr, s32 id, s32 status) __asm__("FUN_002fa430");
+void AudioManager_DestroyEntity(void* mgr, s32 id) __asm__("FUN_002fa410");
+void CVehicle_InitRadioStation(CVehicle* veh) __asm__("FUN_003f3790");
+void CRadar_Init(void) __asm__("FUN_00471a48");
+s32 CPool_GetIndex(CPool* pool, void* item) __asm__("FUN_00478928");
+void CRadar_ClearBlipForEntity(void* radar, s32 type, s32 index) __asm__("FUN_001152e8");
+void FreeMemory(void* ptr) __asm__("FUN_002bd1a8");
+void CVehicle_DeleteFromPool(CVehicle* veh) __asm__("FUN_003e6910");
+
 extern "C" {
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void* FUN_003e5ff8(void* self, u8 createdBy) {
-    FUN_00346d08(self);
-    u8* p = (u8*)self;
-    *(void**)(p + 0x170) = 0;
-    *(void**)(p + 0x174) = 0;
-    *(void***)(p + 0x5c) = D_00491768;
-    FUN_002d1120(p + 0x180);
-    p[0x2b9] = 1;
-    p[0x2be] = 0xff;
-    *(u32*)(p + 0x274) = 0;
-    *(u32*)(p + 0x284) = 0;
-    *(u16*)(p + 0x2ac) = 0;
-    p[0x2b8] = 0;
-    p[0x2bd] = 0;
-    *(void**)(p + 0x2cc) = 0;
-    *(u32*)(p + 0x35c) = 0;
-    *(u32*)(p + 0x370) = 0;
-    *(u32*)(p + 0x378) = 0;
-    *(u32*)(p + 0x374) = 0;
-    *(u64*)(p + 0x260) &= ~0x0020000000000000ULL;
-    p[0x264] = createdBy;
-    *(u32*)(p + 0x350) = 0;
-    *(u16*)(p + 0x230) = 0;
-    *(u32*)(p + 0x360) = 0;
-    *(u64*)(p + 0x268) &= 0xffffffffc060f7feULL;
-    *(u64*)(p + 0x48) = (*(u64*)(p + 0x48) & 0xfffffffffffffff1ULL) | 4;
-    *(u64*)(p + 0x260) &= 0xfffff0ffffffffffULL;
-    FUN_0043c798(self, 0);
-    *(f32*)(p + 0x27c) = 1000.0f;
-    *(u64*)(p + 0x260) |= 0x0000900000000000ULL;
-    p[0x235] = 8;
-    *(f32*)(p + 0x278) = 1000.0f;
-    *(void**)(p + 0x384) = 0;
-    p[0x232] = 0;
-    p[0x233] = 0;
-    p[0x234] = 0;
-    for (s32 i = 0; i < (s32)p[0x235]; i++) {
-        ((void**)(p + 0x388))[i] = 0;
+} // extern "C"
+CVehicle::CVehicle(u8 CreatedBy) : CPhysical() {
+    m_pUnk170 = NULL;
+    m_pUnk174 = NULL;
+    m_vtable = D_00491768;
+    AutoPilot.Init();
+    m_nCurrentGear = 1;
+    m_nUnk2BE = 0xFF;
+    m_fWheelSpin = 0.0f;
+    m_fChangeGearTime = 0.0f;
+    m_nUnk2AC = 0;
+    m_nCarHornPattern = 0;
+    m_nUnk2BD = 0;
+    m_pUnk2CC = NULL;
+    m_nUnk35C = 0;
+    m_vecUnk370.x = 0.0f;
+    m_vecUnk370.z = 0.0f;
+    m_vecUnk370.y = 0.0f;
+    m_nFlags260 &= ~0x0020000000000000ULL;
+    m_nVehicleCreatedBy = CreatedBy;
+    m_fSteerInput = 0.0f;
+    m_nRouteSeed = 0;
+    m_nUnk360 = 0;
+    m_nFlags268 &= 0xffffffffc060f7feULL;
+    m_nFlags = (m_nFlags & 0xfffffffffffffff1ULL) | 4ULL;
+    m_nFlags260 &= 0xfffff0ffffffffffULL;
+    CCarCtrl_UpdateCarCount(this, false);
+    m_fHealth = 1000.0f;
+    m_nFlags260 |= 0x0000900000000000ULL;
+    m_nMaxPassengers = 8;
+    m_fMaxHealth = 1000.0f;
+    m_pDriver = NULL;
+    m_nNumGettingIn = 0;
+    m_nGettingInDoorFlags = 0;
+    m_nDoorOpenFlags = 0;
+    for (s32 i = 0; i < (s32)m_nMaxPassengers; i++) {
+        m_apPassengers[i] = NULL;
     }
-    p[0x26c] = 0xff;
-    *(u64*)(p + 0x2c0) &= 0xfffffffffffcffffULL;
-    *(u16*)(p + 0x2b0) = 0;
-    *(u32*)(p + 0x294) = 0;
-    *(u32*)(p + 0x290) = 0;
-    *(u32*)(p + 0x254) = 0;
-    *(u32*)(p + 0x28c) = 0;
-    *(u16*)(p + 0x2ae) = 0;
-    p[0x270] = 0;
-    *(u32*)(p + 0x2b4) = 0;
-    p[0x2c0] = 0;
-    p[0x2c1] = 0;
-    *(u64*)(p + 0x260) = (*(u64*)(p + 0x260) & 0x402f9fffffffffffULL) | 0x4000000000000000ULL;
-    *(u64*)(p + 0x268) &= 0xffffffffffdf8003ULL;
-    f32 r = FUN_004080b8();
-    *(u32*)(p + 0x298) = 0;
-    *(u32*)(p + 0x280) = 0;
-    *(u32*)(p + 0x220) = 0;
-    *(u32*)(p + 0x2c4) = 0;
-    *(u32*)(p + 0x2c8) = 0;
-    *(u32*)(p + 0x288) = 0;
-    *(u16*)(p + 0x22e) = 0;
-    p[0x273] = 0;
-    *(u32*)(p + 0x2a4) = 0;
-    *(u32*)(p + 0x2a8) = 0;
-    *(u32*)(p + 0x29c) = 0;
-    *(u64*)(p + 0x260) &= 0xfff0ffffffffffffULL;
-    *(u64*)(p + 0x268) &= 0xffffffffffbe7ffdULL;
-    if (r < 0.0f) {
-        *(u64*)(p + 0x268) |= 0x8000ULL;
+    m_nGettingInFlags = -1;
+    m_nFlags2C0 &= 0xfffffffffffcffffULL;
+    m_nBombTimer = 0;
+    m_pBlowUpEntity = NULL;
+    m_nTimeOfDeath = 0;
+    m_pCarFire = NULL;
+    m_nGunFiringTime = 0;
+    m_nTimeBlocked = 0;
+    m_nUnk270 = 0;
+    m_nCarHornTimer = 0;
+    m_pad2C0 = 0;
+    m_nCarHornDelay = 0;
+    m_nFlags260 = (m_nFlags260 & 0x402f9fffffffffffULL) | 0x4000000000000000ULL;
+    m_nFlags268 &= 0xffffffffffdf8003ULL;
+    f32 random = RandFloat01();
+    m_fMapObjectHeightAhead = 0.0f;
+    m_fEngineEnergy = 0.0f;
+    m_nUnk220 = 0;
+    m_pad2C4 = 0;
+    m_nUnk2C8 = 0;
+    m_nSetPieceExtendedRangeTime = 0;
+    m_nAlarmState = 0;
+    m_bGarageTurnedLightsOff = 0;
+    m_nUnk2A4 = 0;
+    m_pLastDamageEntity = NULL;
+    m_fMapObjectHeightBehind = 0.0f;
+    m_nFlags260 &= 0xfff0ffffffffffffULL;
+    m_nFlags268 &= 0xffffffffffbe7ffdULL;
+    if (random < 0.0f) {
+        m_nFlags268 |= 0x8000ULL;
     }
-    *(s32*)(p + 0x2a0) = 1;
-    p[0x5b] = 0xff;
-    s32 idx = FUN_002fa3f0(D_00520d60, 0, self);
-    *(s32*)(p + 0x60) = idx;
-    if (idx >= 0) {
-        FUN_002fa430(D_00520d60, idx, 1);
+    m_nDoorLock = CARLOCK_UNLOCKED;
+    m_nLastWeaponDamaged = -1;
+    m_audioEntityId = AudioManager_CreateEntity(gAudioManager, 0, this);
+    if (m_audioEntityId >= 0) {
+        AudioManager_SetEntityStatus(gAudioManager, m_audioEntityId, 1);
     }
-    FUN_003f3790(self);
-    *(u32*)(p + 0x250) = 0;
-    p[0x2bb] = 0;
-    p[0x2bc] = 0;
-    p[0x2c3] = 0;
-    *(u32*)(p + 0x300) = 0;
-    *(u32*)(p + 0x340) = 0;
-    p[0x215] = 0;
-    p[0x216] = 0;
-    *(u64*)(p + 0x218) &= 0xffffffffffebffffULL;
-    *(f32*)(p + 0x1f8) = D_004cd104;
-    FUN_002d1e68(p + 0x180, 0x14);
-    return self;
+    CVehicle_InitRadioStation(this);
+    m_pCurGroundEntity = NULL;
+    m_nUnk2BB = 0;
+    m_nUnk2BC = 0;
+    m_nComedyControlState = 0;
+    m_fUnk300 = 0.0f;
+    m_fUnk340 = 0.0f;
+    AutoPilot.m_nCarMission = MISSION_NONE;
+    AutoPilot.m_nTempAction = TEMPACT_NONE;
+    AutoPilot.m_nFlags &= 0xffffffffffebffffULL;
+    AutoPilot.m_nAntiReverseTimer = CTimer::m_snTimeInMilliseconds;
+    AutoPilot.SetSwitchDistance(20);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e5ff8);
@@ -335,50 +361,50 @@ void FUN_003e6660(void* self) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_003e66f8(void* self, s32 flags) {
-    u8* p = (u8*)self;
-    *(void***)(p + 0x5c) = D_00491768;
-    *(u16*)(p + 0x22e) = 0;
-    if (*(s32*)(p + 0x60) >= 0) {
-        FUN_002fa410(D_00520d60, *(s32*)(p + 0x60));
-        *(s32*)(p + 0x60) = -5;
+} // extern "C"
+void CVehicle::Destroy(s32 inChrg) {
+    m_vtable = D_00491768;
+    m_nAlarmState = 0;
+    if (m_audioEntityId >= 0) {
+        AudioManager_DestroyEntity(gAudioManager, m_audioEntityId);
+        m_audioEntityId = -5;
     }
-    if (D_0048f548 == 0) {
-        FUN_00471a48();
+    if (gRadar == NULL) {
+        CRadar_Init();
     }
-    FUN_001152e8(D_0048f548, 1, FUN_00478928(D_00487A98, self));
-    for (u16 i = 1; i < p[0x235]; i++) {
+    CRadar_ClearBlipForEntity(gRadar, 1, CPool_GetIndex(CPools::GetVehiclePool(), this));
+    for (u16 i = 1; i < m_nMaxPassengers; i++) {
     }
-    if (*(void**)(p + 0x2cc) != 0) {
-        FUN_002bd1a8(*(void**)(p + 0x2cc));
+    if (m_pUnk2CC != NULL) {
+        FreeMemory(m_pUnk2CC);
     }
-    if (*(void**)(p + 0x170) != 0) {
-        FUN_002bd1a8(*(void**)(p + 0x170));
+    if (m_pUnk170 != NULL) {
+        FreeMemory(m_pUnk170);
     }
-    if (*(void**)(p + 0x174) != 0) {
-        FUN_002bd1a8(*(void**)(p + 0x174));
+    if (m_pUnk174 != NULL) {
+        FreeMemory(m_pUnk174);
     }
-    if (*(void**)(p + 0x254) != 0) {
-        FUN_002be8d0(*(void**)(p + 0x254));
+    if (m_pCarFire != NULL) {
+        m_pCarFire->Extinguish();
     }
-    FUN_0043c798(self, 1);
-    if ((*(u64*)(p + 0x260) & 0x0000020000000000ULL) != 0) {
-        D_0048a980--;
-        *(u64*)(p + 0x260) &= ~0x0000020000000000ULL;
+    CCarCtrl_UpdateCarCount(this, true);
+    if (m_bIsAmbulanceOnDuty) {
+        CCarCtrl_NumAmbulancesOnDuty--;
+        m_bIsAmbulanceOnDuty = false;
     }
-    if ((*(u64*)(p + 0x260) & 0x0000040000000000ULL) != 0) {
-        D_0048a984--;
-        *(u64*)(p + 0x260) &= ~0x0000040000000000ULL;
+    if (m_bIsFireTruckOnDuty) {
+        CCarCtrl_NumFiretrucksOnDuty--;
+        m_bIsFireTruckOnDuty = false;
     }
-    if (*(void**)(p + 0x1b8) != 0) {
-        FUN_0036d4f8(*(void**)(p + 0x1b8), p + 0x1b8);
+    if (AutoPilot.m_pTargetCar != NULL) {
+        AutoPilot.m_pTargetCar->CleanUpOldReference(reinterpret_cast<CEntity**>(&AutoPilot.m_pTargetCar));
     }
-    FUN_003470f0(self, 0);
-    if (flags & 1) {
-        FUN_0047eda0(D_00487A98, self);
+    CPhysical::Destroy(0);
+    if (inChrg & 1) {
+        CVehicle_DeleteFromPool(this);
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e66f8);
@@ -418,31 +444,49 @@ void FUN_003e6998(void* self, u32 modelIndex) {
 }
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_003e69f0(void* self) {
-    u8* p = (u8*)self;
-    if (p[0x232] != 0) return 0;
-    if (p[0x234] != 0) return 0;
-    u8* drv = *(u8**)(p + 0x384);
-    if (drv != 0) {
-        if (*(s32*)(drv + 0x8f4) == 2) return 0;
-        if (*(s32*)(drv + 0x8c4) != 0x37 && *(s32*)(drv + 0x8c4) != 0x3a) return 0;
+} // extern "C"
+bool CVehicle::CanBeDeleted(void) {
+    if (m_nNumGettingIn != 0) {
+        return false;
     }
-    for (u16 i = 0; i < p[0x235]; i++) {
-        u8* pas = (u8*)FUN_003f3968(self, i);
-        if (pas != 0) {
-            if (*(s32*)(pas + 0x8f4) == 2) return 0;
-            if (*(s32*)(pas + 0x8c4) != 0x37 && *(s32*)(pas + 0x8c4) != 0x3a) return 0;
+    if (m_nDoorOpenFlags != 0) {
+        return false;
+    }
+    if (m_pDriver != NULL) {
+        CPed* driver = static_cast<CPed*>(m_pDriver);
+        if (driver->CharCreatedBy == CPed::MISSION_CHAR) {
+            return false;
+        }
+        if (driver->GetPedState() != CPed::PED_DRIVING && driver->GetPedState() != CPed::PED_DEAD) {
+            return false;
         }
     }
-    switch (p[0x264]) {
-        case 2:
-        case 4:
-            return 0;
-        default:
-            return 1;
+    for (u16 i = 0; i < m_nMaxPassengers; i++) {
+        if (GetPassenger(i) != NULL) {
+            if (GetPassenger(i)->CharCreatedBy == CPed::MISSION_CHAR) {
+                return false;
+            }
+            if (GetPassenger(i)->GetPedState() != CPed::PED_DRIVING &&
+                GetPassenger(i)->GetPedState() != CPed::PED_DEAD) {
+                return false;
+            }
+        }
+        if (GetPassenger(i) != NULL) {
+            if (GetPassenger(i)->GetPedState() != CPed::PED_DRIVING &&
+                GetPassenger(i)->GetPedState() != CPed::PED_DEAD) {
+                return false;
+            }
+        }
+    }
+    switch (m_nVehicleCreatedBy) {
+    case MISSION_VEHICLE:
+    case PERMANENT_VEHICLE:
+        return false;
+    default:
+        return true;
     }
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e69f0);
@@ -450,22 +494,23 @@ extern "C" {
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-f32 FUN_003e6b68(f32 denom, s32 type, f32* a, f32* b) {
-    f32 val;
-    switch (type) {
-        case 1:
-            val = -1.1f;
-            break;
-        case 3:
-            val = 0.0f;
-            break;
-        default:
-            val = -(b[0] * a[0] + b[1] * a[1] + b[2] * a[2]) / denom;
-            break;
+} // extern "C"
+f32 CVehicle::ProcessWheelRotation(f32 radius, s32 state, const CVectorPad& fwd, const CVectorPad& speed) {
+    f32 angularVelocity;
+    switch (state) {
+    case WHEEL_STATE_SPINNING:
+        angularVelocity = -1.1f;
+        break;
+    case WHEEL_STATE_FIXED:
+        angularVelocity = 0.0f;
+        break;
+    default:
+        angularVelocity = -DotProduct(fwd, speed) / radius;
+        break;
     }
-    return val * D_004CD110;
+    return angularVelocity * CTimer::GetTimeStep();
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e6b68);
@@ -486,150 +531,200 @@ s32 FUN_003e6be8(void* self) {
 extern "C" {
 
 #ifdef NON_MATCHING
-void FUN_003e6c18(f32 p1, f32 p2, f32 p3, void* self, f32* p5, f32* p6, f32* p7, f32* p8, s32 p9, s8 p10, void* p11, s32* p12, s16 p13) {
-    f32 f9 = 0.0f;
-    f32 f11 = 0.0f;
-    f32 f10 = p7[0] * p5[0] + p7[1] * p5[1] + p7[2] * p5[2];
-    D_00711e90 = (p2 != 0.0f);
-    D_00711e94 = D_00711e90 ? 0 : (p1 != 0.0f);
-    p3 *= D_004CD110;
-    f32* pf = (f32*)self;
-    u8* pu = (u8*)self;
-    if (*p12 != 0) {
-        D_0048a194 = 1;
-        p3 *= *(f32*)(*(u8**)(pu + 0x160) + 0x6c);
-        if (*p12 == 1) {
-            u32 st = ((*(u64*)(pu + 0x48)) >> 4) & 0x1f;
-            if (st == 0 || st == 0xc) {
-                f32 steer = pf[0x97];
-                if (steer < 0.0f) steer = -steer;
-                p3 *= (1.0f - steer * D_0048a190);
+} // extern "C"
+void CVehicle::ProcessWheel(f32 thrust, f32 brake, f32 adhesion,
+                            const CVectorPad& wheelFwd, const CVectorPad& wheelRight,
+                            const CVectorPad& wheelContactSpeed, const CVectorPad& wheelContactPoint,
+                            s32 wheelsOnGround, s8 wheelId, f32* wheelSpeed,
+                            s32* wheelState, s16 wheelStatus) {
+    f32 fwd = 0.0f;
+    f32 right = 0.0f;
+    f32 contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
+
+    bBraking = (brake != 0.0f) ? 1 : 0;
+    bDriving = bBraking ? 0 : ((thrust != 0.0f) ? 1 : 0);
+    adhesion *= CTimer::GetTimeStep();
+
+    tHandlingData* handling = static_cast<tHandlingData*>(m_pHandlingData);
+    if (*wheelState != WHEEL_STATE_NORMAL) {
+        bAlreadySkidding = 1;
+        adhesion *= handling->m_fTractionLoss;
+        if (*wheelState == WHEEL_STATE_SPINNING) {
+            if (m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PLAYER_REMOTE) {
+                f32 gasPedal = m_fGasPedal;
+                if (gasPedal < 0.0f) {
+                    gasPedal = -gasPedal;
+                }
+                adhesion *= 1.0f - gasPedal * WS_ALREADY_SPINNING_LOSS;
             }
         }
     }
-    *p12 = 0;
-    f32 f5 = p7[0] * p6[0] + p7[1] * p6[1] + p7[2] * p6[2];
-    if (f5 != 0.0f) {
-        f11 = -f5 / (f32)p9;
-        if (p13 == 1) {
-            f32 f7 = (D_0048a188 < f10) ? D_0048a188 : f10;
-            f32 r = FUN_004080b8();
-            f11 += f7 * (-D_0048a184 + (D_0048a184 - (-D_0048a184)) * r);
+    *wheelState = WHEEL_STATE_NORMAL;
+
+    f32 contactSpeedRight = DotProduct(wheelContactSpeed, wheelRight);
+    if (contactSpeedRight != 0.0f) {
+        right = -contactSpeedRight / (f32)wheelsOnGround;
+        if (wheelStatus == WHEEL_STATUS_BURST) {
+            f32 fwdspeed = (fBurstSpeedMax < contactSpeedFwd) ? fBurstSpeedMax : contactSpeedFwd;
+            f32 random = RandFloat01();
+            right += fwdspeed * (-fBurstTyreMod + (fBurstTyreMod - (-fBurstTyreMod)) * random);
         }
     }
-    if (D_00711e94 == 0) {
-        if (f10 == 0.0f) {
-            p1 = f9 * f9;
+
+    if (bDriving == 0) {
+        if (contactSpeedFwd == 0.0f) {
+            fwd = 0.0f;
         } else {
-            f9 = -f10 / (f32)p9;
-            if (D_00711e90 == 0) {
-                f32 steer = pf[0x97];
-                if (steer < 0.0f) steer = -steer;
-                if (steer < 0.01f) {
-                    s32 vtype = *(s32*)(pu + 0x354);
+            fwd = -contactSpeedFwd / (f32)wheelsOnGround;
+            if (bBraking == 0) {
+                f32 gasPedal = m_fGasPedal;
+                if (gasPedal < 0.0f) {
+                    gasPedal = -gasPedal;
+                }
+                if (gasPedal < 0.01f) {
+                    s32 vtype = m_vehType;
                     if (vtype == 6 || vtype == 8) {
-                        p2 = 0.54f / (*(f32*)(*(u8**)(pu + 0x160) + 0xbc) + 200.0f);
+                        brake = 0.54f / (handling->m_fMass + 200.0f);
                     } else if (vtype == 5) {
-                        p2 = 0.0f;
+                        brake = 0.0f;
                     } else {
-                        if (*(f32*)(*(u8**)(pu + 0x160) + 0xbc) < 500.0f) {
-                            p2 = 0.09f;
+                        if (handling->m_fMass < 500.0f) {
+                            brake = 0.09f;
                         } else {
-                            p2 = 0.9f;
-                            if (*(s16*)(pu + 0x56) == -0x3af) {
-                                p2 = 0.18f;
+                            brake = 0.9f;
+                            if (m_nModelIndex == (s16)0xFC51) {
+                                brake = 0.18f;
                             }
                         }
-                        p2 /= *(f32*)(*(u8**)(pu + 0x160) + 0xbc);
+                        brake /= handling->m_fMass;
                     }
                 }
             }
-            if (p3 < p2) {
-                f32 af10 = (f10 < 0.0f) ? -f10 : f10;
-                if (0.005f < af10) *p12 = 3;
-                p1 = f9 * f9;
-            } else {
-                if (0.0f < f9) {
-                    if (p2 < f9) f9 = p2;
-                } else {
-                    if (f9 < -p2) f9 = -p2;
+            if (adhesion < brake) {
+                f32 afwd = (contactSpeedFwd < 0.0f) ? -contactSpeedFwd : contactSpeedFwd;
+                if (0.005f < afwd) {
+                    *wheelState = WHEEL_STATE_FIXED;
                 }
-                p1 = f9 * f9;
+            } else {
+                if (0.0f < fwd) {
+                    if (brake < fwd) {
+                        fwd = brake;
+                    }
+                } else {
+                    if (fwd < -brake) {
+                        fwd = -brake;
+                    }
+                }
             }
         }
     } else {
-        f9 = p1;
-        if (0.0f < f11) {
-            if (p3 < f11) f11 = p3;
-        } else if (f11 < -p3) {
-            f11 = -p3;
-        }
-        p1 = f9 * f9;
-    }
-    p1 += f11 * f11;
-    if (p3 * p3 < p1) {
-        if (*p12 != 3) {
-            f32 f6 = D_0048a18c;
-            if (0.15f < f10 && (p10 == 0 || p10 == 2)) {
-                f6 = D_0048a18c + D_0048a18c;
+        fwd = thrust;
+        if (0.0f < right) {
+            if (adhesion < right) {
+                right = adhesion;
             }
-            s32 v = 2;
-            f32 af9 = (f9 < 0.0f) ? -f9 : f9;
-            if (D_00711e94 != 0 && af9 > f6 * p3) v = 1;
-            *p12 = v;
+        } else if (right < -adhesion) {
+            right = -adhesion;
         }
-        f32 mult = *(f32*)(*(u8**)(pu + 0x160) + 0x6c);
-        if (D_0048a194 == 0) {
-            if (*p12 == 1) {
-                u32 st = ((*(u64*)(pu + 0x48)) >> 4) & 0x1f;
-                if (st == 0 || st == 0xc) {
-                    f32 steer = pf[0x97];
-                    if (steer < 0.0f) steer = -steer;
-                    mult *= (1.0f - steer * D_0048a190);
+    }
+
+    f32 speedSq = fwd * fwd + right * right;
+    if (adhesion * adhesion < speedSq) {
+        if (*wheelState != WHEEL_STATE_FIXED) {
+            f32 tractionLimit = WS_TRAC_FRAC_LIMIT;
+            if (0.15f < contactSpeedFwd && (wheelId == 0 || wheelId == 2)) {
+                tractionLimit = WS_TRAC_FRAC_LIMIT + WS_TRAC_FRAC_LIMIT;
+            }
+            s32 state = WHEEL_STATE_SKIDDING;
+            f32 afwd = (fwd < 0.0f) ? -fwd : fwd;
+            if (bDriving != 0 && afwd > tractionLimit * adhesion) {
+                state = WHEEL_STATE_SPINNING;
+            }
+            *wheelState = state;
+        }
+        f32 mult = handling->m_fTractionLoss;
+        if (bAlreadySkidding == 0) {
+            if (*wheelState == WHEEL_STATE_SPINNING) {
+                if (m_nEntityStatus == STATUS_PLAYER || m_nEntityStatus == STATUS_PLAYER_REMOTE) {
+                    f32 gasPedal = m_fGasPedal;
+                    if (gasPedal < 0.0f) {
+                        gasPedal = -gasPedal;
+                    }
+                    mult *= 1.0f - gasPedal * WS_ALREADY_SPINNING_LOSS;
                 }
             }
         } else {
             mult = 1.0f;
         }
-        f32 scale = (p3 / sqrtf(p1)) * mult;
-        f11 *= scale;
-        f9 *= scale;
+        f32 scale = (adhesion / CVectorSqrt(speedSq)) * mult;
+        right *= scale;
+        fwd *= scale;
     }
-    if (f9 == 0.0f && f11 == 0.0f) return;
-    f32 vx = f11 * p6[0] + f9 * p5[0];
-    f32 vy = f11 * p6[1] + f9 * p5[1];
-    f32 vz = f11 * p6[2] + f9 * p5[2];
-    f32 vx2 = vx, vy2 = vy, vz2 = vz;
-    f32 bias = *(f32*)(*(u8**)(pu + 0x160) + 0x88);
+
+    if (fwd == 0.0f && right == 0.0f) {
+        return;
+    }
+
+    f32 vx = right * wheelRight.x + fwd * wheelFwd.x;
+    f32 vy = right * wheelRight.y + fwd * wheelFwd.y;
+    f32 vz = right * wheelRight.z + fwd * wheelFwd.z;
+    f32 vx2 = vx;
+    f32 vy2 = vy;
+    f32 vz2 = vz;
+    f32 bias = handling->m_fSuspensionAntidiveMultiplier;
     s32 hasBias = 0;
     if (0.0f < bias) {
-        if (D_00711e90 != 0 || D_00711e94 != 0) {
-            if (D_00711e90 == 0) bias *= 0.5f;
-            vx2 -= f9 * bias * p5[0];
-            vy2 -= f9 * bias * p5[1];
-            vz2 -= f9 * bias * p5[2];
+        if (bBraking != 0 || bDriving != 0) {
+            if (bBraking == 0) {
+                bias *= 0.5f;
+            }
+            vx2 -= fwd * bias * wheelFwd.x;
+            vy2 -= fwd * bias * wheelFwd.y;
+            vz2 -= fwd * bias * wheelFwd.z;
             hasBias = 1;
         }
     }
-    f32 len1 = sqrtf(vx * vx + vy * vy + vz * vz);
-    f32 len2 = hasBias ? sqrtf(vx2 * vx2 + vy2 * vy2 + vz2 * vz2) : len1;
-    if (len1 <= 0.0f) { vx = 1.0f; } else { f32 inv = 1.0f / len1; vx *= inv; vy *= inv; vz *= inv; }
-    if (hasBias) {
-        if (len2 <= 0.0f) { vx2 = 1.0f; } else { f32 inv = 1.0f / len2; vx2 *= inv; vy2 *= inv; vz2 *= inv; }
+
+    f32 len1 = CVectorSqrt(vx * vx + vy * vy + vz * vz);
+    f32 len2 = hasBias ? CVectorSqrt(vx2 * vx2 + vy2 * vy2 + vz2 * vz2) : len1;
+    if (len1 <= 0.0f) {
+        vx = 1.0f;
     } else {
-        vx2 = vx; vy2 = vy; vz2 = vz;
+        f32 inv = 1.0f / len1;
+        vx *= inv;
+        vy *= inv;
+        vz *= inv;
     }
-    f32 rx = p8[0] - (pf[0] * pf[0x30] + pf[4] * pf[0x31] + pf[8] * pf[0x32]);
-    f32 ry = p8[1] - (pf[1] * pf[0x30] + pf[5] * pf[0x31] + pf[9] * pf[0x32]);
-    f32 rz = p8[2] - (pf[2] * pf[0x30] + pf[6] * pf[0x31] + pf[10] * pf[0x32]);
+    if (hasBias) {
+        if (len2 <= 0.0f) {
+            vx2 = 1.0f;
+        } else {
+            f32 inv = 1.0f / len2;
+            vx2 *= inv;
+            vy2 *= inv;
+            vz2 *= inv;
+        }
+    } else {
+        vx2 = vx;
+        vy2 = vy;
+        vz2 = vz;
+    }
+
+    CVectorPad& com = CentreOfMass();
+    f32 rx = wheelContactPoint.x - (m_matrix.right.x * com.x + m_matrix.up.x * com.y + m_matrix.at.x * com.z);
+    f32 ry = wheelContactPoint.y - (m_matrix.right.y * com.x + m_matrix.up.y * com.y + m_matrix.at.y * com.z);
+    f32 rz = wheelContactPoint.z - (m_matrix.right.z * com.x + m_matrix.up.z * com.y + m_matrix.at.z * com.z);
     f32 cx = ry * vz2 - rz * vy2;
     f32 cy = -rx * vz2 + rz * vx2;
     f32 cz = rx * vy2 - ry * vx2;
-    f32 imp1 = len1 * pf[0x34];
-    f32 imp2 = len2 * (1.0f / (1.0f / pf[0x34] + (cx * cx + cy * cy + cz * cz) / pf[0x35]));
-    FUN_00347d20(imp1 * vx, imp1 * vy, imp1 * vz, self);
-    FUN_00347e78(imp2 * vx2, imp2 * vy2, imp2 * vz2, p8[0], p8[1], p8[2], self);
+    f32 imp1 = len1 * m_fMass;
+    f32 imp2 = len2 * (1.0f / (1.0f / m_fMass + (cx * cx + cy * cy + cz * cz) / m_fTurnMass));
+
+    ApplyMoveForce(imp1 * vx, imp1 * vy, imp1 * vz);
+    ApplyTurnForce(imp2 * vx2, imp2 * vy2, imp2 * vz2,
+                   wheelContactPoint.x, wheelContactPoint.y, wheelContactPoint.z);
 }
+extern "C" {
 #else
 } // extern "C"
 INCLUDE_ASM("asm/nonmatchings/vehicle", FUN_003e6c18);
