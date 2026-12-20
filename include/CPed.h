@@ -853,6 +853,12 @@ public:
     }
 
     void SetDirectionToWalkAroundObject(CEntity* obj) __asm__("FUN_001fbcb0");
+    bool IsPedInControl() __asm__("FUN_001fd9e0");
+    bool CanUsePartialAnim(CAnimBlendAssociation* assoc) __asm__("FUN_001fda30");
+    bool CanPedReturnToState() __asm__("FUN_001fda88");
+    bool CanSetPedState() __asm__("FUN_001fdae0");
+    bool CanStrafeOrMouseControl() __asm__("FUN_001fdb28");
+    static void PedLandCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fddb0");
 
     void Construct(s32 pedType) __asm__("FUN_001ed840");
     void RemoveFromVehicle() __asm__("FUN_001ee730");

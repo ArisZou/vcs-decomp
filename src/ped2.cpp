@@ -40,7 +40,6 @@ extern "C" {
     s32 FUN_00202d28(u8* ped);
     void FUN_00202f98(u8* ped);
     void FUN_001ffb20(u8* ped, s32 modelIdx);
-    s32 FUN_001fd9e0(u8* ped);
     bool FUN_00203d18(f32 rate, u8* ped, f32* pos, s32 force);
     s32 FUN_00292b00(void* cut);
     s32 FUN_003899b0(f32 frontX, f32 frontY, f32 sideX, f32 sideY, f32 zDist, f32 scale, f32 drawDist, f32 unk8,
@@ -311,7 +310,6 @@ extern "C" {
     void FUN_00204a10(u8* ped);
     u32 FUN_001fbbf0(u8* ped, f32* dir);
     void FUN_001fbc10(u8* ped, void* ent);
-    s32 FUN_001fdae0(u8* ped);
     void FUN_001fde18(u8* assoc, u8* ped);
     void FUN_00203240(u8* ped);
 }
@@ -550,7 +548,7 @@ void CPed::ProcessControl() {
         return;
     }
 
-    if (FUN_001fd9e0(selfBytes) == 0) {
+    if (!IsPedInControl()) {
         m_nPanicCounter = 0;
     } else if (m_nWaitState == 0 && m_fDistanceTravelled < D_004CD110 * 0.01f) {
         s32 moveState = m_nStoredMoveState;
@@ -579,7 +577,7 @@ void CPed::ProcessControl() {
         if (hasCollision && m_nPedState != 0x39 &&
             FUN_00400370(FUN_003fe718(), this, reinterpret_cast<u32>(m_attractor)) == 0) {
             CEntity* collidingEnt = m_pDamageEntity;
-            if (m_nPanicCounter == 0x32 && FUN_001fd9e0(selfBytes) != 0) {
+            if (m_nPanicCounter == 0x32 && IsPedInControl()) {
                 FUN_0020ed50(this, 0xC, NULL, 0, 0);
                 pedFlags0 = m_nPedFlags0;
             } else if (collidingEnt != NULL) {
@@ -960,7 +958,7 @@ void CPed::ProcessControl() {
                                                  objective == 0x2B || objective == 0x2C || objective == 0x2D ||
                                                  objective == 0x35 || objective == 0x12 || objective == 0x31 ||
                                                  objective == 0x19);
-                        if (FUN_001fd9e0(selfBytes) == 0 || (IsPlayer() != 0 && !specialObjective)) {
+                        if (!IsPedInControl() || (IsPlayer() != 0 && !specialObjective)) {
                             if (IsPlayer() != 0 && (m_nPedFlags0 & 0x1000) == 0) {
                                 u32 flag = 0;
                                 if ((collidingVehicle->m_nFlags & 0xE) == 0xE) {
@@ -977,7 +975,7 @@ void CPed::ProcessControl() {
                                 } else {
                                     flag = (collidingVehicle->m_pDriver != NULL) ? 1 : 0;
                                 }
-                                if (FUN_001fd9e0(selfBytes) == 0 || m_fMoveSpeed != 0.0f ||
+                                if (!IsPedInControl() || m_fMoveSpeed != 0.0f ||
                                     (m_nPedFlags0 & 0x10) != 0 || D_004CD104 <= m_lookTimer || flag == 0) {
                                     FUN_001f0d68(this, collidingVehicle, 1, 0, 0);
                                     FUN_00203a70(selfBytes, 500);
@@ -1041,7 +1039,7 @@ void CPed::ProcessControl() {
                     FUN_001d9268(this, otherPed);
                     if (FUN_0020c310(otherPed) != 0) {
                         FUN_00174a90(this, 0x9B);
-                        if (m_nMoveState >= 2 && FUN_001fd9e0(reinterpret_cast<u8*>(otherPed)) != 0 &&
+                        if (m_nMoveState >= 2 && otherPed->IsPedInControl() &&
                             otherPed->m_fMoveSpeed < 1.0f && (otherPed->m_nPedFlags0 & 0x10) == 0 &&
                             otherPed->m_lookTimer < D_004CD104) {
                             FUN_00237ff8(otherPed, 0);
@@ -1366,7 +1364,7 @@ void CPed::ProcessControl() {
         pedFlags0 = m_nPedFlags0;
     }
     if ((pedFlags0 & 0x800000000000000ULL) != 0) {
-        if (FUN_001fd9e0(selfBytes) == 0) {
+        if (!IsPedInControl()) {
             if (m_nPedState == 0x37) {
                 m_nPedFlags0 |= 0x1000000000000ULL;
                 FUN_003bb670(this, 0x10, m_pMyVehicle);
@@ -1449,7 +1447,7 @@ void CPed::ProcessControl() {
 
     typedef CBaseModelInfo* (*GetModelInfoFn)(CEntity*);
     CBaseModelInfo* modelInfo = reinterpret_cast<GetModelInfoFn*>(m_vtable)[0x70 / 4](this);
-    if (modelInfo != NULL && (modelInfo->m_hashKey >> 9 & 1) == 0 && FUN_001fd9e0(selfBytes) != 0 &&
+    if (modelInfo != NULL && (modelInfo->m_hashKey >> 9 & 1) == 0 && IsPedInControl() &&
         (m_nPedFlags0 & 1) == 0 && m_pDamageEntity == NULL) {
         if (m_attachedTo == NULL) {
             if (CheckIfInTheAir()) {
@@ -2997,15 +2995,10 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fbcb0);
 #endif
 
-extern "C" {
-
 // 0x001fd9e0
 #ifdef NON_MATCHING
-s32 FUN_001fd9e0(u8* ped) {
-    if (*(s32*)(ped + 0x8C4) < 0x29 && (*(u64*)(ped + 0x1C8) & 0x3000) == 0 && *(f32*)(ped + 0x4E4) > 0.0f) {
-        return 1;
-    }
-    return 0;
+bool CPed::IsPedInControl() {
+    return m_nPedState < 0x29 && !bIsInTheAir && !bIsLanding && m_fHealth > 0.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fd9e0);
@@ -3013,8 +3006,8 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fd9e0);
 
 // 0x001fda30
 #ifdef NON_MATCHING
-bool FUN_001fda30(u8* ped, u8* assoc) {
-    switch (*(s32*)(ped + 0x8C4)) {
+bool CPed::CanUsePartialAnim(CAnimBlendAssociation* assoc) {
+    switch (m_nPedState) {
     case 0:
     case 1:
     case 2:
@@ -3038,27 +3031,29 @@ bool FUN_001fda30(u8* ped, u8* assoc) {
     default:
         return false;
     case 0x10:
-        return (*(u32*)(assoc + 8) & 0x10) != 0;
+        return (assoc->m_nFlags & ASSOC_PARTIAL) != 0;
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fda30);
 #endif
 
+extern "C" {
 // 0x001fda78
 bool FUN_001fda78(u8* ped) {
     return *(s32*)(ped + 0x8C4) < 0x32;
 }
+}
 
 // 0x001fda88
 #ifdef NON_MATCHING
-s32 FUN_001fda88(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
+bool CPed::CanPedReturnToState() {
+    s32 state = m_nPedState;
     if (state < 0x29 && state != 0x16 && state != 0x10 && state != 0x11 &&
         state != 0x1F && state != 0xC && state != 2 && state != 0x27) {
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 #else
 __asm__(".balign 8\n");
@@ -3067,13 +3062,15 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fda88);
 
 // 0x001fdae0
 #ifdef NON_MATCHING
-s32 FUN_001fdae0(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state == 0x39 || state == 0x3A || state == 0x41 ||
-        state == 0x3D || state == 0x3B || state == 0x3E) {
-        return 0;
+bool CPed::CanSetPedState() {
+    if (DyingOrDead()) {
+        return false;
     }
-    return 1;
+    s32 state = m_nPedState;
+    if (state == 0x41 || state == 0x3D || state == 0x3B || state == 0x3E) {
+        return false;
+    }
+    return true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fdae0);
@@ -3081,35 +3078,36 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fdae0);
 
 // 0x001fdb28
 #ifdef NON_MATCHING
-s32 FUN_001fdb28(u8* ped) {
-    s32 state = *(s32*)(ped + 0x8C4);
-    if (state != 1 && state != 9 && state != 8 && state != 0 &&
-        state != 0x16 && state != 0x10 && state != 0x11 &&
-        state != 0x2B && state != 0x2C) {
-        return 0;
-    }
-    return 1;
+bool CPed::CanStrafeOrMouseControl() {
+    s32 state = m_nPedState;
+    return state == 0 || state == 1 || state == 8 || state == 9 ||
+           state == 0x10 || state == 0x11 || state == 0x16 ||
+           state == 0x2B || state == 0x2C;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fdb28);
 #endif
 
+extern "C" {
 INCLUDE_ASM("asm/nonmatchings/ped2", func_001FDB98);
+}
 
 // 0x001fddb0
 #ifdef NON_MATCHING
-void FUN_001fddb0(u8* assoc, u8* ped) {
+void CPed::PedLandCB(CAnimBlendAssociation* assoc, CPed* ped) {
     if (assoc != NULL) {
-        *(f32*)(assoc + 0x24) = -1000.0f;
+        assoc->m_fBlendDelta = -1000.0f;
     }
-    *(u64*)(ped + 0x1C8) &= ~0x2000ULL;
-    if (*(s32*)(ped + 0x8C4) == 0x2B || *(s32*)(ped + 0x8C4) == 0x2C) {
-        FUN_00392f10(ped);
+    ped->bIsLanding = false;
+    if (ped->m_nPedState == 0x2B || ped->m_nPedState == 0x2C) {
+        ped->RestorePreviousState();
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped2", FUN_001fddb0);
 #endif
+
+extern "C" {
 
 // 0x001fde18
 #ifdef NON_MATCHING
@@ -3348,7 +3346,7 @@ void FUN_001fea30(u8* assoc, u8* ped) {
     } else {
         if (dieAssoc == NULL) {
             FUN_0018ecd0(assoc, (void*)FUN_00306680, ped);
-            if (FUN_001fdae0(ped) != 0) {
+            if (reinterpret_cast<CPed*>(ped)->CanSetPedState()) {
                 FUN_00215868(1000.0f, ped, *(void**)(ped + 0x50), 0, 0x84);
             }
         } else {
@@ -4184,7 +4182,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002021b8);
 // 0x00202208
 #ifdef NON_MATCHING
 void FUN_00202208(u8* ped) {
-    if (*(s32*)(ped + 0x858) == 0 && FUN_001fd9e0(ped) != 0) {
+    if (*(s32*)(ped + 0x858) == 0 && reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         s32 state = *(s32*)(ped + 0x8C4);
         if (state != 0x3A && state != 0x39 && state != 0x44 &&
             ((*(u64*)(ped + 0xE8) >> 0x28) & 1) != 0) {
@@ -4212,7 +4210,7 @@ void FUN_002022f0(u8* ped, s32 time, s32 animId, s8 force) {
     if (*(s32*)(ped + 0x858) != 0) {
         return;
     }
-    if (FUN_001fd9e0(ped) == 0) {
+    if (!reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         if (force == 0) {
             return;
         }
@@ -4517,9 +4515,9 @@ void FUN_00202f98(u8* ped) {
     *(f32*)(ped + 0x1C4) = 0.0f;
     *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x1000ULL) | 0x2000ULL;
     if (assoc == NULL) {
-        FUN_001fddb0(NULL, ped);
+        CPed::PedLandCB(NULL, reinterpret_cast<CPed*>(ped));
     } else {
-        FUN_0018ece8(assoc, (void*)FUN_001fddb0, ped);
+        FUN_0018ece8(assoc, (void*)CPed::PedLandCB, ped);
     }
 }
 #else
@@ -4530,7 +4528,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00202f98);
 #ifdef NON_MATCHING
 void FUN_00203240(u8* ped) {
     if (*(s32*)(ped + 0x8C4) == 0x2E && (*(u64*)(ped + 0x1C8) & 0x400000000000ULL) != 0) return;
-    if (FUN_001fdae0(ped) == 0) return;
+    if (!reinterpret_cast<CPed*>(ped)->CanSetPedState()) return;
     if (*(f32*)(ped + 0x4E4) < 1.0f && FUN_001d8d78(-0.3f, ped) == 0) {
         *(f32*)(ped + 0x4E4) = 0.0f;
         if ((*(u64*)(ped + 0x1C8) & 0x400000ULL) == 0) FUN_0020a3b8(4.0f, 0.0f, ped, 0xAD, 0);
@@ -4662,7 +4660,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", func_00203A00);
 
 // 0x00203a08
 void FUN_00203a08(u8* ped, void* target) {
-    if (FUN_001fd9e0(ped) != 0) {
+    if (reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         FUN_00392e68(ped);
         FUN_00219340(ped, 2);
         FUN_001f0d68(ped, target, 0, 0, 0);
@@ -4784,7 +4782,7 @@ bool FUN_00203e30(u8* ped) {
 void FUN_00203e90(s32 obj, u8* ped, f32* pos) {
     f32 p1[4];
     f32 p2[4];
-    if (FUN_001fd9e0(ped) == 0) {
+    if (!reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         return;
     }
     void* info = (*(void* (**)(u8*))(*(u8**)(ped + 0x5C) + 0x70))(ped);
@@ -4829,7 +4827,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_00203e90);
 // 0x00204038
 #ifdef NON_MATCHING
 void FUN_00204038(s32 obj, u8* ped, void* target) {
-    if (FUN_001fd9e0(ped) == 0) {
+    if (!reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         return;
     }
     void* info = (*(void* (**)(u8*))(*(u8**)(ped + 0x5C) + 0x70))(ped);
@@ -4901,7 +4899,7 @@ INCLUDE_ASM("asm/nonmatchings/ped2", FUN_002041a0);
 // 0x002043b8
 #ifdef NON_MATCHING
 void FUN_002043b8(s32 obj, u8* ped, void* target) {
-    if (FUN_001fd9e0(ped) == 0) {
+    if (!reinterpret_cast<CPed*>(ped)->IsPedInControl()) {
         return;
     }
     void* info = (*(void* (**)(u8*))(*(u8**)(ped + 0x5C) + 0x70))(ped);
