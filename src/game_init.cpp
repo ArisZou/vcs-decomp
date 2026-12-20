@@ -11,6 +11,7 @@
 #include "CPlayerInfo.h"
 #include "CTimer.h"
 #include "CPad.h"
+#include "General.h"
 
 static inline f32 AbsF(f32 x) {
     f32 res;
@@ -1774,18 +1775,18 @@ INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029f960);
 #endif
 
 #ifdef NON_MATCHING
-// CCam::Process_FollowCar (modes MODE_CAM_ON_A_STRING / MODE_BEHINDBOAT)
-extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
-    CEntity* targetEntity = static_cast<CEntity*>(cam->CamTargetEntity);
-    if (!targetEntity->IsVehicle()) {
+// Logic-verified against SLUS_215.90 (register/scheduling diff only)
+// CCam::Process_FollowCar_SA (modes MODE_CAM_ON_A_STRING / MODE_BEHINDBOAT)
+void CCam::Process_FollowCar_SA(const CVectorPad& CameraTarget, f32, f32, f32) {
+    if (!CamTargetEntity->IsVehicle()) {
         return;
     }
-    CVehicle* car = static_cast<CVehicle*>(targetEntity);
-    CVectorPad targetCoors = *cameraTarget;
-    CPad* pad = static_cast<CPad*>(FUN_002852a8(0));
+    CVehicle* car = static_cast<CVehicle*>(CamTargetEntity);
+    CVectorPad targetCoors = CameraTarget;
+    CPad* pad = CPad::GetPad(0);
 
     CBaseModelInfo* modelInfo = CModelInfo::GetModelInfo(car->m_nModelIndex);
-    CColModel* colModel = static_cast<CColModel*>(modelInfo->GetColModel());
+    CColModel* colModel = modelInfo->GetColModel();
     s16 modelIndex = car->m_nModelIndex;
 
     u32 camSetArrPos;
@@ -1811,7 +1812,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
     f32 zoomModeAlphaOffset = 0.0f;
     f32 newDistance = TheCamera.CarZoomValueSmooth + tuning->m_fBaseDistance;
     s32 appearance = car->GetVehicleAppearance();
-    FUN_00377560(&TheCamera, appearance, &arrPos);
+    TheCamera.GetArrPosForVehicleType(appearance, &arrPos);
     if (car->m_nEntityStatus == STATUS_PLAYER_REMOTE) {
         zoomModeAlphaOffset = D_004B1990[arrPos];
     } else if (TheCamera.CarZoomIndicator == 1.0f) {
@@ -1856,96 +1857,96 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
     }
     f32 nextDistance = (finalNewDistance >= minDistForVehType) ? finalNewDistance
                                                                : minDistForVehType;
-    cam->CA_MIN_DISTANCE = 3.5f;
-    cam->CA_MAX_DISTANCE = finalNewDistance;
+    CA_MIN_DISTANCE = 3.5f;
+    CA_MAX_DISTANCE = finalNewDistance;
 
-    if (cam->ResetStatics == 0) {
+    if (ResetStatics == 0) {
         if (car->m_vehType == 0 || car->m_vehType == 6) {
             f32 fwdSpeed = DotProduct(car->m_vecFrictionMoveSpeed, car->GetForward());
             if (fwdSpeed > 0.4f) {
-                cam->FOV += (fwdSpeed - 0.4f) * CTimer::GetTimeStep();
+                FOV += (fwdSpeed - 0.4f) * CTimer::GetTimeStep();
             }
         } else if (car->m_vehType == 2) {
             f32 fwdSpeed = DotProduct(car->m_vecFrictionMoveSpeed, car->GetForward());
             if (fwdSpeed > 0.1f) {
-                cam->FOV += (fwdSpeed * 1.1f - 0.1f) * CTimer::GetTimeStep();
+                FOV += (fwdSpeed * 1.1f - 0.1f) * CTimer::GetTimeStep();
             }
         }
-        f32 fovNow = cam->FOV;
+        f32 fovNow = FOV;
         if (fovNow > 70.0f) {
             f32 fade = FUN_0044aa28(0.98f, CTimer::GetTimeStep());
-            cam->FOV = (cam->FOV - 70.0f) * fade + 70.0f;
+            FOV = (FOV - 70.0f) * fade + 70.0f;
         }
-        if (cam->FOV > 100.0f) {
-            cam->FOV = 100.0f;
-        } else if (cam->FOV < 70.0f) {
-            cam->FOV = 70.0f;
+        if (FOV > 100.0f) {
+            FOV = 100.0f;
+        } else if (FOV < 70.0f) {
+            FOV = 70.0f;
         }
     } else {
-        cam->FOV = 70.0f;
+        FOV = 70.0f;
     }
 
-    if (cam->ResetStatics != 0 ||
+    if (ResetStatics != 0 ||
         TheCamera.m_bCamDirectlyInFront != 0 ||
         TheCamera.m_bCamDirectlyBehind != 0 ||
-        FUN_002866a8(FUN_002852a8(0)) != 0) {
-        cam->ResetStatics = 0;
-        cam->m_bCollisionChecksOn = 1;
-        cam->m_nUnkB0 = 0;
+        FUN_002866a8(CPad::GetPad(0)) != 0) {
+        ResetStatics = 0;
+        m_bCollisionChecksOn = 1;
+        m_nUnkB0 = 0;
 
         if (TheCamera.m_bJustCameOutOfGarage == 0) {
-            cam->Alpha = 0.0f;
+            Alpha = 0.0f;
             f32 heading = 0.0f;
             if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
                 heading = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
             }
-            cam->Beta = heading - 1.5707964f;
+            Beta = heading - 1.5707964f;
             if (TheCamera.m_bCamDirectlyBehind != 0) {
-                cam->Beta += 3.1415927f;
+                Beta += 3.1415927f;
             }
         }
-        cam->BetaSpeed = 0.0f;
-        cam->AlphaSpeed = 0.0f;
-        cam->Distance = 1000.0f;
+        BetaSpeed = 0.0f;
+        AlphaSpeed = 0.0f;
+        Distance = 1000.0f;
 
-        f32 cosBeta = FUN_0044a0e0(cam->Beta);
-        f32 cosAlpha = FUN_0044a0e0(cam->Alpha);
+        f32 cosBeta = FUN_0044a0e0(Beta);
+        f32 cosAlpha = FUN_0044a0e0(Alpha);
         f32 frontX = -cosBeta * cosAlpha;
-        f32 sinBeta = FUN_0044a2d0(cam->Beta);
-        f32 cosAlpha2 = FUN_0044a0e0(cam->Alpha);
+        f32 sinBeta = FUN_0044a2d0(Beta);
+        f32 cosAlpha2 = FUN_0044a0e0(Alpha);
         f32 frontY = -sinBeta * cosAlpha2;
-        f32 sinAlpha = FUN_0044a2d0(cam->Alpha);
-        cam->Front.x = frontX;
-        cam->Front.y = frontY;
-        cam->Front.z = sinAlpha;
-        cam->Front.pad = targetCoors.pad;
+        f32 sinAlpha = FUN_0044a2d0(Alpha);
+        Front.x = frontX;
+        Front.y = frontY;
+        Front.z = sinAlpha;
+        Front.pad = targetCoors.pad;
 
-        cam->m_vecSourcePoint0.x = targetCoors.x - nextDistance * cam->Front.x;
-        cam->m_vecSourcePoint0.y = targetCoors.y - nextDistance * cam->Front.y;
-        cam->m_vecSourcePoint0.z = targetCoors.z - nextDistance * cam->Front.z;
-        cam->m_vecSourcePoint0.pad = targetCoors.pad;
-        cam->m_aSourcePointTime[0] = CTimer::GetTimeInMilliseconds();
+        m_vecSourcePoint0.x = targetCoors.x - nextDistance * Front.x;
+        m_vecSourcePoint0.y = targetCoors.y - nextDistance * Front.y;
+        m_vecSourcePoint0.z = targetCoors.z - nextDistance * Front.z;
+        m_vecSourcePoint0.pad = targetCoors.pad;
+        m_aSourcePointTime[0] = CTimer::GetTimeInMilliseconds();
 
-        cam->m_vecSourcePoint1.x = targetCoors.x - finalNewDistance * cam->Front.x;
-        cam->m_vecSourcePoint1.y = targetCoors.y - finalNewDistance * cam->Front.y;
-        cam->m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * cam->Front.z;
-        cam->m_vecSourcePoint1.pad = targetCoors.pad;
+        m_vecSourcePoint1.x = targetCoors.x - finalNewDistance * Front.x;
+        m_vecSourcePoint1.y = targetCoors.y - finalNewDistance * Front.y;
+        m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * Front.z;
+        m_vecSourcePoint1.pad = targetCoors.pad;
 
         if (TheCamera.m_bJustCameOutOfGarage == 0) {
-            cam->Alpha = -zoomModeAlphaOffset;
+            Alpha = -zoomModeAlphaOffset;
         }
     }
 
-    cam->Front = targetCoors - cam->m_vecSourcePoint0;
-    cam->Front.pad = targetCoors.pad;
-    cam->Front.Normalise();
+    Front = targetCoors - m_vecSourcePoint0;
+    Front.pad = targetCoors.pad;
+    Front.Normalise();
 
-    CVectorPad source1Delta = targetCoors - cam->m_vecSourcePoint1;
+    CVectorPad source1Delta = targetCoors - m_vecSourcePoint1;
     f32 source1Dist = source1Delta.Magnitude();
 
     f32 camRightHeading = 0.0f;
-    if (-cam->Front.x != 0.0f || cam->Front.y != 0.0f) {
-        camRightHeading = FUN_0044a648(-cam->Front.x, cam->Front.y);
+    if (-Front.x != 0.0f || Front.y != 0.0f) {
+        camRightHeading = FUN_0044a648(-Front.x, Front.y);
     }
     camRightHeading -= 1.5707964f;
     if (camRightHeading < -3.1415927f) {
@@ -1974,9 +1975,9 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         velocityRightHeading += 6.2831855f;
     }
 
-    f32 speedAlongFront = DotProduct(cam->Front, car->m_vecFrictionMoveSpeed);
+    f32 speedAlongFront = DotProduct(Front, car->m_vecFrictionMoveSpeed);
     f32 betaTurnLimit = tuning->m_fBetaTurnLimit * CTimer::GetTimeStep();
-    CVectorPad speedPerp = car->m_vecFrictionMoveSpeed - cam->Front * speedAlongFront;
+    CVectorPad speedPerp = car->m_vecFrictionMoveSpeed - Front * speedAlongFront;
     f32 betaTurnShare = speedPerp.Magnitude() * tuning->m_fBetaTurnRate * CTimer::GetTimeStep();
     if (betaTurnShare > 1.0f) {
         betaTurnShare = 1.0f;
@@ -1991,9 +1992,9 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         betaChange = -betaTurnLimit;
     }
     f32 targetBeta = camRightHeading + betaChange;
-    if (targetBeta > cam->Beta + 3.1415927f) {
+    if (targetBeta > Beta + 3.1415927f) {
         targetBeta -= 6.2831855f;
-    } else if (targetBeta < cam->Beta - 3.1415927f) {
+    } else if (targetBeta < Beta - 3.1415927f) {
         targetBeta += 6.2831855f;
     }
 
@@ -2001,7 +2002,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         finalNewDistance = (source1Dist > minDistForThisCar) ? source1Dist : minDistForThisCar;
     }
 
-    f32 frontZ = cam->Front.z;
+    f32 frontZ = Front.z;
     if (frontZ > 1.0f) {
         frontZ = 1.0f;
     }
@@ -2009,7 +2010,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         frontZ = -1.0f;
     }
     f32 targetAlpha = FUN_0044a548(frontZ);
-    f32 betaSpeedTarget = (targetBeta - cam->Beta) /
+    f32 betaSpeedTarget = (targetBeta - Beta) /
                           ((CTimer::GetTimeStep() > 1.0f) ? CTimer::GetTimeStep() : 1.0f);
 
     f32 maxAlphaAllowed = tuning->m_fMaxAlphaUp;
@@ -2029,7 +2030,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         left.Normalise();
         CVectorPad up = CrossProduct(left, car->GetForward());
         up.Normalise();
-        if (DotProduct(cam->Front, up) > 0.0f) {
+        if (DotProduct(Front, up) > 0.0f) {
             f32 heightTerm = car->GetHeightAboveRoad() +
                              (targetCoors.z - car->GetPosition().z);
             f32 threshold = 0.0f;
@@ -2042,7 +2043,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
             if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
                 heading = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
             }
-            f32 bendAngle = AbsF(FUN_0044a2d0(cam->Beta - (heading - 1.5707964f)));
+            f32 bendAngle = AbsF(FUN_0044a2d0(Beta - (heading - 1.5707964f)));
             if (bendAngle < -1.0f) {
                 bendAngle = -1.0f;
             } else if (bendAngle > 1.0f) {
@@ -2076,7 +2077,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
                 if (-car->GetForward().x != 0.0f || car->GetForward().y != 0.0f) {
                     heading2 = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
                 }
-                f32 cosTerm = FUN_0044a0e0(cam->Beta - (heading2 - 1.5707964f));
+                f32 cosTerm = FUN_0044a0e0(Beta - (heading2 - 1.5707964f));
                 f32 atanTerm = 0.0f;
                 if (car->GetForward().z != 0.0f ||
                     car->GetForward().Magnitude2D() != 0.0f) {
@@ -2093,7 +2094,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
                         heading3 = FUN_0044a648(-car->GetForward().x, car->GetForward().y);
                     }
                     f32 cosTerm2 = FUN_0044a0e0(
-                        (cam->Beta - (heading3 - 1.5707964f)) + 1.5707964f);
+                        (Beta - (heading3 - 1.5707964f)) + 1.5707964f);
                     f32 atanTerm2 = 0.0f;
                     if (car->GetRight().z != 0.0f ||
                         car->GetRight().Magnitude2D() != 0.0f) {
@@ -2118,36 +2119,36 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
 
     f32 alphaEase = FUN_0044aa28(tuning->m_fAlphaPow, CTimer::GetTimeStep());
     f32 alphaStep = tuning->m_fAlphaStep * CTimer::GetTimeStep();
-    f32 alphaDelta = (1.0f - alphaEase) * (targetAlpha - cam->Alpha);
+    f32 alphaDelta = (1.0f - alphaEase) * (targetAlpha - Alpha);
     if (alphaDelta > alphaStep) {
         alphaDelta = alphaStep;
     } else if (alphaDelta < -alphaStep) {
         alphaDelta = -alphaStep;
     }
 
-    f32 lookLR = (f32)(-FUN_00286af0(pad));
-    f32 lookUD = (f32)FUN_00286b20(pad);
-    f32 betaStick = AbsF(lookLR) * lookLR * 4.9000002e-05f * 0.0008928572f * cam->FOV;
-    f32 alphaStick = AbsF(lookUD) * lookUD * 4.9000002e-05f * 0.0005357144f * cam->FOV;
-    if (cam->DirectionWasLooking != 3) {
+    f32 lookLR = static_cast<f32>(-FUN_00286af0(pad));
+    f32 lookUD = static_cast<f32>(FUN_00286b20(pad));
+    f32 betaStick = AbsF(lookLR) * lookLR * 4.9000002e-05f * 0.0008928572f * FOV;
+    f32 alphaStick = AbsF(lookUD) * lookUD * 4.9000002e-05f * 0.0005357144f * FOV;
+    if (DirectionWasLooking != 3) {
         betaStick = 0.0f;
         alphaStick = 0.0f;
     }
 
     if (camSetArrPos < 2) {
-        if (AbsF((f32)FUN_00285460(pad)) > 125.0f &&
-            AbsF((f32)FUN_002852c0(pad)) < 20.0f &&
+        if (AbsF(static_cast<f32>(pad->GetSteeringUpDown())) > 125.0f &&
+            AbsF(static_cast<f32>(pad->GetSteeringLeftRight())) < 20.0f &&
             car->m_pDriver != NULL &&
-            static_cast<CPed*>(car->m_pDriver)->m_nPedState == 0x37) {
-            f32 steer = (f32)FUN_00285460(pad);
-            alphaStick += AbsF(steer) * steer * 2.4500001e-05f * 0.0005357144f * cam->FOV;
+            car->m_pDriver->m_nPedState == 0x37) {
+            f32 steer = static_cast<f32>(pad->GetSteeringUpDown());
+            alphaStick += AbsF(steer) * steer * 2.4500001e-05f * 0.0005357144f * FOV;
         }
     }
     if (camSetArrPos == 7) {
-        if (AbsF((f32)FUN_00285460(pad)) > 125.0f &&
-            AbsF((f32)FUN_002852c0(pad)) < 20.0f) {
-            f32 steer = (f32)FUN_00285460(pad);
-            alphaStick += AbsF(steer) * steer * 2.4500001e-05f * 0.0005357144f * cam->FOV;
+        if (AbsF(static_cast<f32>(pad->GetSteeringUpDown())) > 125.0f &&
+            AbsF(static_cast<f32>(pad->GetSteeringLeftRight())) < 20.0f) {
+            f32 steer = static_cast<f32>(pad->GetSteeringUpDown());
+            alphaStick += AbsF(steer) * steer * 2.4500001e-05f * 0.0005357144f * FOV;
         }
     }
 
@@ -2169,26 +2170,26 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
     } else if (betaSpeedTarget < -speedLimit) {
         betaSpeedTarget = -speedLimit;
     }
-    f32 newBetaSpeed = speedPow * cam->BetaSpeed + (1.0f - speedPow) * betaSpeedTarget;
-    cam->BetaSpeed = newBetaSpeed;
+    f32 newBetaSpeed = speedPow * BetaSpeed + (1.0f - speedPow) * betaSpeedTarget;
+    BetaSpeed = newBetaSpeed;
     if (AbsF(newBetaSpeed) < D_00487E7C) {
-        cam->BetaSpeed = 0.0f;
+        BetaSpeed = 0.0f;
     }
-    cam->Beta += cam->BetaSpeed * CTimer::GetTimeStep();
+    Beta += BetaSpeed * CTimer::GetTimeStep();
 
     if (TheCamera.m_bJustCameOutOfGarage != 0) {
-        f32 invHeading = FUN_0044a648(cam->Front.y, cam->Front.x);
+        f32 invHeading = FUN_0044a648(Front.y, Front.x);
         if (invHeading < 0.0f) {
             invHeading += 6.2831855f;
         }
-        cam->Beta = invHeading + 3.1415927f;
+        Beta = invHeading + 3.1415927f;
     }
-    cam->Beta = FUN_00369178(cam->Beta);
-    if (cam->Beta < 0.0f) {
-        cam->Beta += 6.2831855f;
+    Beta = CGeneral::LimitRadianAngle(Beta);
+    if (Beta < 0.0f) {
+        Beta += 6.2831855f;
     }
 
-    if (camSetArrPos < 3 && targetAlpha < cam->Alpha && finalNewDistance <= source1Dist) {
+    if (camSetArrPos < 3 && targetAlpha < Alpha && finalNewDistance <= source1Dist) {
         u8 wheelsOnGround = 0;
         if (car->m_vehType == 0) {
             wheelsOnGround = static_cast<CAutomobile*>(car)->m_nWheelsOnGround;
@@ -2196,101 +2197,101 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
             wheelsOnGround = static_cast<CBike*>(car)->m_nWheelsOnGround;
         }
         if (wheelsOnGround > 1) {
-            alphaSpeedTarget += (targetAlpha - cam->Alpha) * D_00487E80;
+            alphaSpeedTarget += (targetAlpha - Alpha) * D_00487E80;
         }
     }
 
-    f32 newAlphaSpeed = speedPow * cam->AlphaSpeed +
+    f32 newAlphaSpeed = speedPow * AlphaSpeed +
                         (1.0f - speedPow) * alphaSpeedTarget;
-    cam->AlphaSpeed = newAlphaSpeed;
+    AlphaSpeed = newAlphaSpeed;
     f32 alphaSpeedLimit = speedLimit;
     if (alphaSpeedTarget > 0.0f) {
         alphaSpeedLimit *= 0.5f;
     }
     if (newAlphaSpeed > alphaSpeedLimit) {
-        cam->AlphaSpeed = alphaSpeedLimit;
+        AlphaSpeed = alphaSpeedLimit;
     } else if (newAlphaSpeed < -alphaSpeedLimit) {
-        cam->AlphaSpeed = -alphaSpeedLimit;
+        AlphaSpeed = -alphaSpeedLimit;
     }
-    if (AbsF(cam->AlphaSpeed) < D_00487E84) {
-        cam->AlphaSpeed = 0.0f;
+    if (AbsF(AlphaSpeed) < D_00487E84) {
+        AlphaSpeed = 0.0f;
     }
 
-    f32 alphaAdvance = cam->AlphaSpeed * CTimer::GetTimeStep();
-    f32 newAlpha = cam->Alpha + alphaDelta;
-    cam->Alpha = newAlpha;
+    f32 alphaAdvance = AlphaSpeed * CTimer::GetTimeStep();
+    f32 newAlpha = Alpha + alphaDelta;
+    Alpha = newAlpha;
     if (newAlpha > maxAlphaAllowed) {
-        cam->Alpha = maxAlphaAllowed;
-        cam->AlphaSpeed = 0.0f;
+        Alpha = maxAlphaAllowed;
+        AlphaSpeed = 0.0f;
     } else if (newAlpha < -tuning->m_fMaxAlphaDown) {
-        cam->Alpha = -tuning->m_fMaxAlphaDown;
-        cam->AlphaSpeed = 0.0f;
+        Alpha = -tuning->m_fMaxAlphaDown;
+        AlphaSpeed = 0.0f;
     }
 
     if (car->GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI &&
-        FUN_003f3410(car) < 1.5f) {
-        if (cam->Alpha > 0.18f) {
-            cam->Alpha = 0.18f;
-            cam->AlphaSpeed = 0.0f;
+        car->GetHeightAboveGround() < 1.5f) {
+        if (Alpha > 0.18f) {
+            Alpha = 0.18f;
+            AlphaSpeed = 0.0f;
         }
     }
 
-    f32 alphaForSnap = cam->Alpha;
+    f32 alphaForSnap = Alpha;
     if (AbsF(D_00487E88 - alphaForSnap) < D_00487E90) {
-        cam->Alpha = D_00487E88;
+        Alpha = D_00487E88;
     }
-    D_00487E88 = cam->Alpha;
-    if (AbsF(D_00487E8C - cam->Beta) < D_00487E94) {
-        cam->Beta = D_00487E8C;
+    D_00487E88 = Alpha;
+    if (AbsF(D_00487E8C - Beta) < D_00487E94) {
+        Beta = D_00487E8C;
     }
-    D_00487E8C = cam->Beta;
+    D_00487E8C = Beta;
 
     s32 avoidCollision = 0;
     f32 sourcePitch = targetAlpha + alphaAdvance + zoomModeAlphaOffset;
 
-    f32 cosBeta2 = FUN_0044a0e0(cam->Beta);
-    f32 cosAlpha3 = FUN_0044a0e0(cam->Alpha);
+    f32 cosBeta2 = FUN_0044a0e0(Beta);
+    f32 cosAlpha3 = FUN_0044a0e0(Alpha);
     f32 frontX2 = -cosBeta2 * cosAlpha3;
-    f32 sinBeta2 = FUN_0044a2d0(cam->Beta);
-    f32 cosAlpha4 = FUN_0044a0e0(cam->Alpha);
+    f32 sinBeta2 = FUN_0044a2d0(Beta);
+    f32 cosAlpha4 = FUN_0044a0e0(Alpha);
     f32 frontY2 = -sinBeta2 * cosAlpha4;
-    f32 sinAlpha2 = FUN_0044a2d0(cam->Alpha);
-    cam->Front.x = frontX2;
-    cam->Front.y = frontY2;
-    cam->Front.z = sinAlpha2;
-    cam->Front.pad = targetCoors.pad;
-    FUN_002924a0(cam);
+    f32 sinAlpha2 = FUN_0044a2d0(Alpha);
+    Front.x = frontX2;
+    Front.y = frontY2;
+    Front.z = sinAlpha2;
+    Front.pad = targetCoors.pad;
+    FUN_002924a0(this);
     TheCamera.m_bCamDirectlyBehind = 0;
     TheCamera.m_bCamDirectlyInFront = 0;
 
-    cam->Source = targetCoors - finalNewDistance * cam->Front;
-    cam->Source.pad = targetCoors.pad;
-    cam->m_cvecTargetCoorsForFudgeInter = targetCoors;
-    cam->m_vecSourcePoint2 = cam->m_vecSourcePoint0;
+    Source = targetCoors - finalNewDistance * Front;
+    Source.pad = targetCoors.pad;
+    m_cvecTargetCoorsForFudgeInter = targetCoors;
+    m_vecSourcePoint2 = m_vecSourcePoint0;
 
-    f32 dirCosBeta0 = FUN_0044a0e0(cam->Beta);
+    f32 dirCosBeta0 = FUN_0044a0e0(Beta);
     f32 dirCosPitch0 = FUN_0044a0e0(sourcePitch);
     f32 dirX0 = -dirCosBeta0 * dirCosPitch0;
-    f32 dirSinBeta0 = FUN_0044a2d0(cam->Beta);
+    f32 dirSinBeta0 = FUN_0044a2d0(Beta);
     f32 dirCosPitch0b = FUN_0044a0e0(sourcePitch);
     f32 dirY0 = -dirSinBeta0 * dirCosPitch0b;
     f32 dirSinPitch0 = FUN_0044a2d0(sourcePitch);
-    cam->m_vecSourcePoint0.x = targetCoors.x - nextDistance * dirX0;
-    cam->m_vecSourcePoint0.y = targetCoors.y - nextDistance * dirY0;
-    cam->m_vecSourcePoint0.z = targetCoors.z - nextDistance * dirSinPitch0;
-    cam->m_vecSourcePoint0.pad = targetCoors.pad;
+    m_vecSourcePoint0.x = targetCoors.x - nextDistance * dirX0;
+    m_vecSourcePoint0.y = targetCoors.y - nextDistance * dirY0;
+    m_vecSourcePoint0.z = targetCoors.z - nextDistance * dirSinPitch0;
+    m_vecSourcePoint0.pad = targetCoors.pad;
 
-    f32 dirCosBeta1 = FUN_0044a0e0(cam->Beta);
+    f32 dirCosBeta1 = FUN_0044a0e0(Beta);
     f32 dirCosPitch1 = FUN_0044a0e0(sourcePitch);
     f32 dirX1 = -dirCosBeta1 * dirCosPitch1;
-    f32 dirSinBeta1 = FUN_0044a2d0(cam->Beta);
+    f32 dirSinBeta1 = FUN_0044a2d0(Beta);
     f32 dirCosPitch1b = FUN_0044a0e0(sourcePitch);
     f32 dirY1 = -dirSinBeta1 * dirCosPitch1b;
     f32 dirSinPitch1 = FUN_0044a2d0(sourcePitch);
-    cam->m_vecSourcePoint1.x = targetCoors.x - finalNewDistance * dirX1;
-    cam->m_vecSourcePoint1.y = targetCoors.y - finalNewDistance * dirY1;
-    cam->m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * dirSinPitch1;
-    cam->m_vecSourcePoint1.pad = targetCoors.pad;
+    m_vecSourcePoint1.x = targetCoors.x - finalNewDistance * dirX1;
+    m_vecSourcePoint1.y = targetCoors.y - finalNewDistance * dirY1;
+    m_vecSourcePoint1.z = targetCoors.z - finalNewDistance * dirSinPitch1;
+    m_vecSourcePoint1.pad = targetCoors.pad;
 
     f32 speedEase = FUN_0044aa28(0.99f, CTimer::GetTimeStep());
     D_00487E98 = speedEase * D_00487E98 +
@@ -2299,26 +2300,26 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
         avoidCollision = 1;
     }
 
-    D_004CD184 = cam->CamTargetEntity;
+    D_004CD184 = CamTargetEntity;
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    if (FUN_001908c0(&targetCoors, &cam->Source, &colPoint, &hitEntity,
+    if (FUN_001908c0(&targetCoors, &Source, &colPoint, &hitEntity,
                      1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) != 0) {
         CVectorPad colDelta = targetCoors - colPoint.m_vecPosition;
         f32 colDist = colDelta.Magnitude();
         if (!hitEntity->IsPed() || finalNewDistance - colDist <= 0.2125f) {
-            cam->Source = colPoint.m_vecPosition;
+            Source = colPoint.m_vecPosition;
             if (colDist < 0.41250002f) {
                 FUN_0018f3b0(MaxF(colDist - 0.3f, 0.05f), D_0051E490);
             }
         } else {
             D_004CD184 = hitEntity;
-            if (FUN_001908c0(&colPoint.m_vecPosition, &cam->Source, &colPoint, &hitEntity,
+            if (FUN_001908c0(&colPoint.m_vecPosition, &Source, &colPoint, &hitEntity,
                              1, avoidCollision, 0, 1, 0, 1, 1, 0, 0) == 0) {
                 FUN_0018f3b0(MinF((finalNewDistance - colDist) - 0.35f, 0.9f), D_0051E490);
             } else {
                 CVectorPad dir = targetCoors - colPoint.m_vecPosition;
-                cam->Source = colPoint.m_vecPosition;
+                Source = colPoint.m_vecPosition;
                 f32 colDist2 = dir.Magnitude();
                 if (colDist2 < 0.41250002f) {
                     FUN_0018f3b0(MaxF(colDist2 - 0.3f, 0.05f), D_0051E490);
@@ -2328,7 +2329,7 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
     }
     D_004CD184 = NULL;
 
-    f32 tanHalfFov = FUN_0044a3c0(cam->FOV * 0.008726647f);
+    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
     if (D_0048F3D0 == NULL) {
         FUN_00470fa8();
     }
@@ -2336,20 +2337,20 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
     f32 radiusCoeff = tanHalfFov * 1.1f * D_00487488;
     f32 nearClip = FUN_0018f448(D_0051E490);
     CVectorPad probe;
-    probe.x = cam->Source.x + nearClip * cam->Front.x;
-    probe.y = cam->Source.y + nearClip * cam->Front.y;
-    probe.z = cam->Source.z + nearClip * cam->Front.z;
-    probe.pad = cam->Source.pad;
+    probe.x = Source.x + nearClip * Front.x;
+    probe.y = Source.y + nearClip * Front.y;
+    probe.z = Source.z + nearClip * Front.z;
+    probe.pad = Source.pad;
     if (FUN_00197908(nearClip * radiusCoeff, &probe, 0, 1, 1, 0, 1, 0, 1) != 0) {
         s32 iteration = 0;
         f32 moveFactor = 0.3f;
         do {
             CVectorPad toTarget;
-            toTarget.x = D_004E52B0.x - cam->Source.x;
-            toTarget.y = D_004E52B0.y - cam->Source.y;
-            toTarget.z = D_004E52B0.z - cam->Source.z;
-            f32 dot = DotProduct(toTarget, cam->Front);
-            CVectorPad perp = toTarget - cam->Front * dot;
+            toTarget.x = D_004E52B0.x - Source.x;
+            toTarget.y = D_004E52B0.y - Source.y;
+            toTarget.z = D_004E52B0.z - Source.z;
+            f32 dot = DotProduct(toTarget, Front);
+            CVectorPad perp = toTarget - Front * dot;
             f32 newNear = perp.Magnitude() / radiusCoeff;
             if (newNear > nearClip) {
                 newNear = nearClip;
@@ -2361,19 +2362,19 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
                 FUN_0018f3b0(newNear, D_0051E490);
             }
             if (newNear == 0.1f) {
-                CVectorPad shift = targetCoors - cam->Source;
-                cam->Source.x += shift.x * moveFactor;
-                cam->Source.y += shift.y * moveFactor;
-                cam->Source.z += shift.z * moveFactor;
-                cam->Source.pad = targetCoors.pad;
+                CVectorPad shift = targetCoors - Source;
+                Source.x += shift.x * moveFactor;
+                Source.y += shift.y * moveFactor;
+                Source.z += shift.z * moveFactor;
+                Source.pad = targetCoors.pad;
             }
             iteration++;
             nearClip = FUN_0018f448(D_0051E490);
-            f32 tanFov = FUN_0044a3c0(cam->FOV * 0.008726647f);
-            probe.x = cam->Source.x + nearClip * cam->Front.x;
-            probe.y = cam->Source.y + nearClip * cam->Front.y;
-            probe.z = cam->Source.z + nearClip * cam->Front.z;
-            probe.pad = cam->Source.pad;
+            f32 tanFov = FUN_0044a3c0(FOV * 0.008726647f);
+            probe.x = Source.x + nearClip * Front.x;
+            probe.y = Source.y + nearClip * Front.y;
+            probe.z = Source.z + nearClip * Front.z;
+            probe.pad = Source.pad;
             if (FUN_00197908(nearClip * tanFov, &probe, 0, 1, 1, 0, 1, 0, 1) == 0) {
                 break;
             }
@@ -2385,11 +2386,11 @@ extern "C" void FUN_0029faf0(CCam* cam, const CVectorPad* cameraTarget) {
 
     TheCamera.m_bCamDirectlyBehind = 0;
     TheCamera.m_bCamDirectlyInFront = 0;
-    FUN_004792c0(cam);
-    FUN_002a5590(cam, reinterpret_cast<const CVector*>(cameraTarget));
-    cam->Front = targetCoors - cam->Source;
-    cam->Front.pad = targetCoors.pad;
-    FUN_002924a0(cam);
+    FUN_004792c0(this);
+    FUN_002a5590(this, reinterpret_cast<const CVector*>(&CameraTarget));
+    Front = targetCoors - Source;
+    Front.pad = targetCoors.pad;
+    FUN_002924a0(this);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game_init", FUN_0029faf0);
