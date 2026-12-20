@@ -331,7 +331,7 @@ public:
             u64 bRenderPedInCar : 1;       // 0x1C8 bit 19 (0x80000)
             u64 m_nPedFlags0Pad20_28 : 9;  // 0x1C8 bits 20..28
             u64 bIsPedDieAnimPlaying : 1; // 0x1C8 bit 29 (0x20000000)
-            u64 bDrawLast : 1;          // 0x1C8 bit 30
+            u64 bUsePedNodeSeek : 1;    // 0x1C8 bit 30 (0x40000000)
             u64 m_nPedFlags0Pad31_40 : 10;
             u64 bKindaStayInSamePlace : 1; // 0x1C8 bit 41 (0x20000000000)
             u64 bBeingChasedByPolice : 1; // 0x1C8 bit 42 (0x40000000000)
@@ -363,7 +363,8 @@ public:
             u64 bTryingToReachDryLand : 1;       // 0x1D0 bit 4 (0x10)
             u64 m_nPedFlagsPad5_6 : 2;
             u64 bChrisCriminal : 1;              // 0x1D0 bit 7 (0x80)
-            u64 m_nPedFlagsPad8_9 : 2;
+            u64 bShakeFist : 1;                  // 0x1D0 bit 8 (0x100)
+            u64 m_nPedFlagsPad9 : 1;
             u64 bVehExitWillBeInstant : 1;       // 0x1D0 bit 10 (0x400)
             u64 m_nPedFlagsPad11_15 : 5;
             u64 bHasAlreadyUsedAttractor : 1;    // 0x1D0 bit 16

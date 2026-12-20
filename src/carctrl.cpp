@@ -135,16 +135,17 @@ void FUN_002d1370(u8* ap);
 void FUN_002d17e8(u8* ap);
 void FUN_0047fcc8(u8* ap);
 f32 FUN_0047fc60(CAutoPilot* ap);
-void FUN_00434178(u8* veh);
+void CCarCtrl_ScanForPedDanger(CVehicle* veh) __asm__("FUN_00433eb0");
+void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) __asm__("FUN_00434178");
 void FUN_002d16a8(f32 t, u8* ap, CVectorPad* outPos, CVector* outSpeed);
 void FUN_00437b98(u8* veh, CVectorPad* pos);
 void FUN_001943b8(void);
 CSector* FUN_00472698(s32 x, s32 y);
-void FUN_004342d8(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
-void FUN_00434948(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed);
+void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_004342d8");
+void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434948");
 s32 FUN_00288270(u8* veh);
 void FUN_0042a9c8(u8* veh);
-void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed);
+void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, f32* pSpeed) __asm__("FUN_00434b68");
 f32 FUN_00434f20(f32 dvx, f32 dvy, u8* v1, u8* v2, CVector* fwd1, CVector* fwd2);
 u8* FUN_0024a2d0(void);
 void FUN_0043b558(u8* veh);
@@ -1376,7 +1377,7 @@ void CCarCtrl_UpdateCarOnRails(CVehicle* veh, bool bInit) {
             FUN_00435fb8(reinterpret_cast<u8*>(veh), 2, 1, 0);
         }
         ap->m_fPositionAlongCurrentCurve = FUN_0047fc60(ap);
-        FUN_00434178(reinterpret_cast<u8*>(veh));
+        CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(veh);
         if (veh->m_nEntityStatus != STATUS_PHYSICS) {
             CVectorPad targetPos;
             CVector speed;
@@ -1430,16 +1431,16 @@ f32 CCarCtrl_FindMaximumSpeedForThisCarInTraffic(CVehicle* veh) {
             for (s32 x = xStart; x <= xEnd; x++) {
                 CSector* sector = FUN_00472698(x, y);
                 f32 curSpeed = (f32)veh->AutoPilot.m_nCruiseSpeed * veh->AutoPilot.m_fCruiseSpeedMultiplier;
-                FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, &sector->m_vehicles,
-                             reinterpret_cast<u8*>(veh), &speed);
-                FUN_00434948(xMin, yMin, xMax, yMax, curSpeed, &sector->m_vehiclesOverlap,
-                             reinterpret_cast<u8*>(veh), &speed);
-                FUN_00434948(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
-                             &sector->m_unk08, reinterpret_cast<u8*>(veh), &speed);
-                FUN_004342d8(xMin, yMin, xMax, yMax, curSpeed, &sector->m_peds,
-                             reinterpret_cast<u8*>(veh), &speed);
-                FUN_004342d8(xMin, yMin, xMax, yMax, curSpeed, &sector->m_pedsOverlap,
-                             reinterpret_cast<u8*>(veh), &speed);
+                CCarCtrl_SlowCarDownForCarsSectorList(xMin, yMin, xMax, yMax, curSpeed, &sector->m_vehicles,
+                             veh, &speed);
+                CCarCtrl_SlowCarDownForCarsSectorList(xMin, yMin, xMax, yMax, curSpeed, &sector->m_vehiclesOverlap,
+                             veh, &speed);
+                CCarCtrl_SlowCarDownForCarsSectorList(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
+                             &sector->m_unk08, veh, &speed);
+                CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, curSpeed, &sector->m_peds,
+                             veh, &speed);
+                CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, curSpeed, &sector->m_pedsOverlap,
+                             veh, &speed);
             }
         }
         veh->m_bWarnedPeds = true;
@@ -1456,12 +1457,12 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433ae8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00433eb0(u8* veh) {
-    f32 xMin = *(f32*)(veh + 0x30) - 11.0f;
-    f32 yMin = *(f32*)(veh + 0x34) - 11.0f;
-    f32 xMax = *(f32*)(veh + 0x30) + 11.0f;
-    f32 yMax = *(f32*)(veh + 0x34) + 11.0f;
-    bool bWasBlocked = (*(u64*)(veh + 0x218) & 0x20000ULL) != 0;
+void CCarCtrl_ScanForPedDanger(CVehicle* veh) {
+    f32 xMin = veh->m_matrix.pos.x - 11.0f;
+    f32 yMin = veh->m_matrix.pos.y - 11.0f;
+    f32 xMax = veh->m_matrix.pos.x + 11.0f;
+    f32 yMax = veh->m_matrix.pos.y + 11.0f;
+    bool bWasSlowedDownByPeds = (veh->AutoPilot.m_nFlags & 0x20000ULL) != 0;
     s32 xStart = (s32)(xMin * 0.0125f + 30.0f);
     s32 xEnd = (s32)(xMax * 0.0125f + 30.0f);
     s32 yStart = (s32)(yMin * 0.0125f + 25.0f);
@@ -1480,19 +1481,21 @@ void FUN_00433eb0(u8* veh) {
         FUN_001943b8();
         D_00486468 = 1;
     }
-    f32 speed = (f32)*(s8*)(veh + 0x217);
+    f32 speed = (f32)veh->AutoPilot.m_nCruiseSpeed;
     for (s32 y = yStart; y <= yEnd; y++) {
         for (s32 x = xStart; x <= xEnd; x++) {
-            u8* sector = (u8*)FUN_00472698(x, y);
-            FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x24, veh, &speed);
-            FUN_004342d8(xMin, yMin, xMax, yMax, (f32)*(s8*)(veh + 0x217), sector + 0x28, veh, &speed);
+            CSector* sector = FUN_00472698(x, y);
+            CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
+                                                  &sector->m_peds, veh, &speed);
+            CCarCtrl_SlowCarDownForPedsSectorList(xMin, yMin, xMax, yMax, (f32)veh->AutoPilot.m_nCruiseSpeed,
+                                                  &sector->m_pedsOverlap, veh, &speed);
         }
     }
-    *(u64*)(veh + 0x260) |= 0x20000000000000ULL;
-    if (bWasBlocked) {
-        *(u64*)(veh + 0x218) |= 0x20000ULL;
+    veh->m_bWarnedPeds = true;
+    if (bWasSlowedDownByPeds) {
+        veh->AutoPilot.m_nFlags |= 0x20000ULL;
     } else {
-        *(u64*)(veh + 0x218) &= ~0x20000ULL;
+        veh->AutoPilot.m_nFlags &= ~0x20000ULL;
     }
 }
 #else
@@ -1500,29 +1503,30 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00433eb0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00434178(u8* veh) {
+void CCarCtrl_SlowCarOnRailsDownForTrafficAndLights(CVehicle* veh) {
     f32 targetSpeed;
-    if (FUN_00312ce0(veh, 0) == 0 && FUN_003155b8(veh) == 0) {
-        s32 idx = FUN_00288270(veh);
+    if (FUN_00312ce0(reinterpret_cast<u8*>(veh), 0) == 0 &&
+        FUN_003155b8(reinterpret_cast<u8*>(veh)) == 0) {
+        s32 idx = FUN_00288270(reinterpret_cast<u8*>(veh));
         if (D_004CD124 % 3 != (u32)(idx % 3)) {
             return;
         }
-        targetSpeed = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(reinterpret_cast<CVehicle*>(veh));
+        targetSpeed = CCarCtrl_FindMaximumSpeedForThisCarInTraffic(veh);
     } else {
-        FUN_0042a9c8(veh);
+        FUN_0042a9c8(reinterpret_cast<u8*>(veh));
         targetSpeed = 0.0f;
     }
-    f32 curSpeed = *(f32*)(veh + 0x208);
+    f32 curSpeed = veh->AutoPilot.m_fMaxTrafficSpeed;
     if (targetSpeed < curSpeed) {
         if (curSpeed != 0.0f) {
             if (curSpeed < 0.1f) {
-                FUN_002d1230(0, veh + 0x180);
+                FUN_002d1230(0.0f, reinterpret_cast<u8*>(&veh->AutoPilot));
             } else {
                 f32 nextSpeed = curSpeed - D_004CD110 * 0.7f;
                 if (nextSpeed < targetSpeed) {
                     nextSpeed = targetSpeed;
                 }
-                FUN_002d1230((s32)nextSpeed, veh + 0x180);
+                FUN_002d1230(nextSpeed, reinterpret_cast<u8*>(&veh->AutoPilot));
             }
         }
     } else if (curSpeed < targetSpeed) {
@@ -1530,7 +1534,7 @@ void FUN_00434178(u8* veh) {
         if (targetSpeed < nextSpeed) {
             nextSpeed = targetSpeed;
         }
-        FUN_002d1230((s32)nextSpeed, veh + 0x180);
+        FUN_002d1230(nextSpeed, reinterpret_cast<u8*>(&veh->AutoPilot));
     }
 }
 #else
@@ -1538,96 +1542,107 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434178);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004342d8(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed) {
-    u32* node = *(u32**)list;
-    f32 frontDist = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x24);
+void CCarCtrl_SlowCarDownForPedsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed,
+                                           CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
+    CColModel* vehColModel =
+        reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex])->base.GetColModel();
+    f32 frontDist = vehColModel->m_boundBox.m_vecMax.y;
     while (node != NULL) {
-        u8* ped = (u8*)node[0];
-        node = (u32*)node[2];
-        if (*(u16*)(ped + 0x54) != D_00486468 && (*(u64*)(ped + 0x48) & 0x800ULL) != 0) {
-            f32 px = *(f32*)(ped + 0x30);
-            *(u16*)(ped + 0x54) = D_00486468;
-            f32 py = *(f32*)(ped + 0x34);
+        CPed* ped = reinterpret_cast<CPed*>(node->pItem);
+        node = node->pPrev;
+        if ((u16)ped->m_nScanCode != D_00486468 && ped->UsesCollision()) {
+            ped->m_nScanCode = D_00486468;
+            f32 px = ped->m_matrix.pos.x;
+            f32 py = ped->m_matrix.pos.y;
             if (xMin < px && px < xMax && yMin < py && py < yMax) {
-                f32 dz = *(f32*)(ped + 0x38) - *(f32*)(veh + 0x38);
+                f32 dz = ped->m_matrix.pos.z - veh->m_matrix.pos.z;
                 if (fabsf_c(dz) < 4.0f) {
-                    f32 dx = px - *(f32*)(veh + 0x30);
-                    f32 dy = py - *(f32*)(veh + 0x34);
-                    f32 fwdProj = *(f32*)(veh + 0x10) * dx + *(f32*)(veh + 0x14) * dy + *(f32*)(veh + 0x18) * dz;
-                    f32 fwdSpeed = *(f32*)(veh + 0x10) * *(f32*)(veh + 0x140) +
-                                   *(f32*)(veh + 0x14) * *(f32*)(veh + 0x144) +
-                                   *(f32*)(veh + 0x18) * *(f32*)(veh + 0x148);
+                    f32 dx = px - veh->m_matrix.pos.x;
+                    f32 dy = py - veh->m_matrix.pos.y;
+                    f32 fwdProj = veh->m_matrix.up.x * dx + veh->m_matrix.up.y * dy + veh->m_matrix.up.z * dz;
+                    f32 fwdSpeed = veh->m_matrix.up.x * veh->m_vecFrictionMoveSpeed.x +
+                                   veh->m_matrix.up.y * veh->m_vecFrictionMoveSpeed.y +
+                                   veh->m_matrix.up.z * veh->m_vecFrictionMoveSpeed.z;
                     f32 distInFront = fwdProj - frontDist;
                     if (frontDist < fwdProj && distInFront < fwdSpeed * 200.0f) {
-                        f32 halfWidth = *(f32*)(*(u8**)((u8*)D_00486518[*(s16*)(veh + 0x56)] + 0x14) + 0x20);
-                        f32 sideDist = fabsf_c(*(f32*)(veh + 0x00) * dx + *(f32*)(veh + 0x04) * dy + *(f32*)(veh + 0x08) * dz);
-                        if (*(s32*)(veh + 0x354) == 6) {
+                        CColModel* modelColModel =
+                            reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex])->base.GetColModel();
+                        f32 halfWidth = modelColModel->m_boundBox.m_vecMax.x;
+                        f32 sideDist = fabsf_c(veh->m_matrix.right.x * dx + veh->m_matrix.right.y * dy + veh->m_matrix.right.z * dz);
+                        if (veh->m_vehType == 6) {
                             halfWidth *= 1.6f;
                         }
                         if (sideDist <= halfWidth + 0.5f) {
-                            if ((*(u64*)(ped + 0x48) & 0xEULL) == 6 &&
-                                *(s32*)(ped + 0x8C4) != 0x1F && *(s32*)(ped + 0x8C4) != 0x30) {
-                                s32 pedState = *(s32*)(ped + 0x8C4);
+                            s32 pedState = ped->m_nPedState;
+                            if (ped->IsPed() && pedState != 0x1F && pedState != 0x30) {
                                 if (distInFront < fwdSpeed * 50.0f) {
-                                    if (*(s16*)(veh + 0x56) == -0x3AF) {
+                                    if (veh->m_nModelIndex == -0x3AF) {
                                         if (distInFront < fwdSpeed * 25.0f) {
-                                            FUN_00209908(ped, veh, 0);
+                                            FUN_00209908(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 0);
                                         }
                                     } else if (fwdSpeed > 0.3f) {
                                         if (halfWidth + 0.1f < sideDist) {
-                                            FUN_00209908(ped, veh, 0);
+                                            FUN_00209908(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 0);
                                         } else {
-                                            FUN_00209cd0(ped, veh, 0);
+                                            FUN_00209cd0(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 0);
                                         }
                                     } else if (fwdSpeed > 0.1f && pedState != 0x11) {
                                         if (sideDist <= halfWidth - 0.5f) {
-                                            FUN_00209cd0(ped, veh, 0);
+                                            FUN_00209cd0(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 0);
                                         } else {
-                                            FUN_00209908(ped, veh, 0);
+                                            FUN_00209908(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 0);
                                         }
                                     }
-                                } else if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) == 0 && pedState != 9 && *(s32*)(ped + 0x8F4) == 1) {
-                                    f32 angle = FUN_00369178(FUN_0044a648(*(f32*)(ped + 0x30) - *(f32*)(veh + 0x30),
-                                                                          *(f32*)(veh + 0x34) - *(f32*)(ped + 0x34)));
-                                    f32 pedRot = FUN_00369178(*(f32*)(ped + 0x8E0));
-                                    *(f32*)(ped + 0x8E0) = pedRot;
+                                } else if (veh->m_nEntityStatus == STATUS_PLAYER && pedState != 9 &&
+                                           ped->CharCreatedBy == 1) {
+                                    f32 angle = FUN_00369178(
+                                        FUN_0044a648(ped->m_matrix.pos.x - veh->m_matrix.pos.x,
+                                                     veh->m_matrix.pos.y - ped->m_matrix.pos.y));
+                                    f32 pedRot = FUN_00369178(ped->m_fRotationCur);
+                                    ped->m_fRotationCur = pedRot;
                                     f32 diff = fabsf_c(angle - pedRot);
                                     if (diff > 3.1415927f) {
                                         diff = 6.2831855f - diff;
                                     }
-                                    if (diff < 1.5707964f || *(f32*)(veh + 0x2B4) != 0.0f) {
-                                        FUN_00205c20(ped, veh, 2000);
-                                        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
-                                        FUN_001ef918(ped, 4);
+                                    if (diff < 1.5707964f || veh->m_nCarHornTimer != 0) {
+                                        FUN_00205c20(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 2000);
+                                        ped->bUsePedNodeSeek = false;
+                                        FUN_001ef918(reinterpret_cast<u8*>(ped), 4);
                                     }
-                                } else if (FUN_0020c310(ped) != 0 &&
+                                } else if (FUN_0020c310(reinterpret_cast<u8*>(ped)) != 0 &&
                                            fwdProj < frontDist + 3.0f &&
-                                           FUN_001fd9e0(ped) != 0 &&
-                                           *(f32*)(ped + 0xC64) < 1.0f &&
-                                           (*(u64*)(ped + 0x1C8) & 0x10ULL) == 0 &&
-                                           *(u32*)(ped + 0x6C8) < D_004CD104) {
-                                    FUN_00237ff8(ped, 0);
-                                    FUN_001f0d68(ped, veh, 1, 0, 0);
-                                    FUN_00203a70(ped, 0x5DC);
-                                    s32 pedType = *(s32*)(ped + 0x578 + *(s8*)(ped + 0x789) * 0x1C);
-                                    if (pedType == 0 || pedType == 6 || pedType == 0x13 || pedType == 0x19) {
-                                        *(u64*)(ped + 0x1D0) |= 0x100ULL;
+                                           FUN_001fd9e0(reinterpret_cast<u8*>(ped)) != 0 &&
+                                           ped->m_fMoveSpeed < 1.0f &&
+                                           !ped->bIsLooking &&
+                                           ped->m_lookTimer < D_004CD104) {
+                                    FUN_00237ff8(reinterpret_cast<u8*>(ped), 0);
+                                    FUN_001f0d68(reinterpret_cast<u8*>(ped), reinterpret_cast<u8*>(veh), 1, 0, 0);
+                                    FUN_00203a70(reinterpret_cast<u8*>(ped), 0x5DC);
+                                    s32 weaponType = ped->m_Weapons[ped->m_nActiveWeaponSlot].m_eWeaponType;
+                                    if (weaponType == 0 || weaponType == 6 ||
+                                        weaponType == 0x13 || weaponType == 0x19) {
+                                        ped->bShakeFist = true;
                                     }
                                 }
                             }
                             if (distInFront < 10.0f) {
-                                s8 drivingStyle = *(s8*)(veh + 0x214);
-                                if (drivingStyle == 0 || drivingStyle == 4 || drivingStyle == 1) {
+                                s8 drivingStyle = veh->AutoPilot.m_nDrivingStyle;
+                                if (drivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
+                                    drivingStyle == DRIVINGSTYLE_STOP_FOR_CARS_IGNORE_LIGHTS ||
+                                    drivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS) {
                                     f32 d = distInFront - 1.0f;
-                                    if (d < 0.0f) d = 0.0f;
+                                    if (d < 0.0f) {
+                                        d = 0.0f;
+                                    }
                                     f32 s = d * speed * 0.1f;
                                     if (s < *pSpeed) {
                                         *pSpeed = s;
                                     }
-                                    *(u64*)(veh + 0x218) |= 0x20000ULL;
+                                    veh->AutoPilot.m_nFlags |= 0x20000ULL;
                                     if (distInFront < 2.0f) {
-                                        *(s8*)(veh + 0x216) = 1;
-                                        *(u32*)(veh + 0x200) = D_004CD104 + 3000;
+                                        veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+                                        veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 3000;
                                     }
                                 }
                             }
@@ -1643,24 +1658,26 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_004342d8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00434948(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed, void* list, u8* veh, f32* pSpeed) {
-    u32* node = *(u32**)list;
+void CCarCtrl_SlowCarDownForCarsSectorList(f32 xMin, f32 yMin, f32 xMax, f32 yMax, f32 speed,
+                                           CPtrListDoubleLink* list, CVehicle* veh, f32* pSpeed) {
+    CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        u8* ent = (u8*)node[0];
-        node = (u32*)node[2];
-        if (ent != veh && *(u16*)(ent + 0x54) != D_00486468 && (*(u64*)(ent + 0x48) & 0x800ULL) != 0) {
-            *(u16*)(ent + 0x54) = D_00486468;
-            f32* colCenter = *(f32**)((u8*)D_00486518[*(s16*)(ent + 0x56)] + 0x14);
-            f32 cx = colCenter[0];
-            f32 cy = colCenter[1];
-            f32 cz = colCenter[2];
-            f32* mat = (f32*)ent;
-            f32 wx = mat[0] * cx + mat[4] * cy + mat[8] * cz + mat[12];
-            f32 wy = mat[1] * cx + mat[5] * cy + mat[9] * cz + mat[13];
-            f32 wz = mat[2] * cx + mat[6] * cy + mat[10] * cz + mat[14];
+        CVehicle* ent = reinterpret_cast<CVehicle*>(node->pItem);
+        node = node->pPrev;
+        if (ent != veh && (u16)ent->m_nScanCode != D_00486468 && ent->UsesCollision()) {
+            ent->m_nScanCode = D_00486468;
+            CColModel* colModel =
+                reinterpret_cast<CVehicleModelInfo*>(CModelInfo::ms_modelInfoPtrs[ent->m_nModelIndex])->base.GetColModel();
+            const CVector& center = colModel->m_boundSphere.m_vecCenter;
+            f32 wx = ent->m_matrix.right.x * center.x + ent->m_matrix.up.x * center.y +
+                     ent->m_matrix.at.x * center.z + ent->m_matrix.pos.x;
+            f32 wy = ent->m_matrix.right.y * center.x + ent->m_matrix.up.y * center.y +
+                     ent->m_matrix.at.y * center.z + ent->m_matrix.pos.y;
+            f32 wz = ent->m_matrix.right.z * center.x + ent->m_matrix.up.z * center.y +
+                     ent->m_matrix.at.z * center.z + ent->m_matrix.pos.z;
             if (xMin < wx && wx < xMax && yMin < wy && wy < yMax &&
-                fabsf_c(wz - *(f32*)(veh + 0x38)) < 5.0f) {
-                FUN_00434b68(speed, ent, veh, pSpeed);
+                fabsf_c(wz - veh->m_matrix.pos.z) < 5.0f) {
+                CCarCtrl_SlowCarDownForOtherCar(speed, ent, veh, pSpeed);
             }
         }
     }
@@ -1670,10 +1687,10 @@ INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_00434948);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed) {
+void CCarCtrl_SlowCarDownForOtherCar(f32 speed, CVehicle* other, CVehicle* veh, f32* pSpeed) {
     CVector fwdVeh;
-    fwdVeh.x = *(f32*)(veh + 0x10);
-    fwdVeh.y = *(f32*)(veh + 0x14);
+    fwdVeh.x = veh->m_matrix.up.x;
+    fwdVeh.y = veh->m_matrix.up.y;
     fwdVeh.z = 0.0f;
     f32 len = sqrtf(fwdVeh.x * fwdVeh.x + fwdVeh.y * fwdVeh.y);
     if (len == 0.0f) {
@@ -1682,11 +1699,11 @@ void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed) {
         fwdVeh.x /= len;
         fwdVeh.y /= len;
     }
-    if ((*(f32*)(other + 0x30) - *(f32*)(veh + 0x30)) * fwdVeh.x +
-        (*(f32*)(other + 0x34) - *(f32*)(veh + 0x34)) * fwdVeh.y >= 0.0f) {
+    if ((other->m_matrix.pos.x - veh->m_matrix.pos.x) * fwdVeh.x +
+        (other->m_matrix.pos.y - veh->m_matrix.pos.y) * fwdVeh.y >= 0.0f) {
         CVector fwdOther;
-        fwdOther.x = *(f32*)(other + 0x10);
-        fwdOther.y = *(f32*)(other + 0x14);
+        fwdOther.x = other->m_matrix.up.x;
+        fwdOther.y = other->m_matrix.up.y;
         fwdOther.z = 0.0f;
         f32 lenOther = sqrtf(fwdOther.x * fwdOther.x + fwdOther.y * fwdOther.y);
         if (lenOther == 0.0f) {
@@ -1695,37 +1712,39 @@ void FUN_00434b68(f32 speed, u8* other, u8* veh, f32* pSpeed) {
             fwdOther.x /= lenOther;
             fwdOther.y /= lenOther;
         }
-        f32 dvx = *(f32*)(other + 0x140) * 60.0f - fwdVeh.x * speed;
-        f32 dvy = *(f32*)(other + 0x144) * 60.0f - fwdVeh.y * speed;
-        f32 t1 = FUN_00434f20(dvx, dvy, other, veh, &fwdVeh, &fwdOther);
-        f32 t2 = FUN_00434f20(-dvx, -dvy, veh, other, &fwdOther, &fwdVeh);
+        f32 dvx = other->m_vecFrictionMoveSpeed.x * 60.0f - fwdVeh.x * speed;
+        f32 dvy = other->m_vecFrictionMoveSpeed.y * 60.0f - fwdVeh.y * speed;
+        f32 t1 = FUN_00434f20(dvx, dvy, reinterpret_cast<u8*>(other), reinterpret_cast<u8*>(veh), &fwdVeh, &fwdOther);
+        f32 t2 = FUN_00434f20(-dvx, -dvy, reinterpret_cast<u8*>(veh), reinterpret_cast<u8*>(other), &fwdOther, &fwdVeh);
         f32 t = t2 < t1 ? t2 : t1;
         if (t >= 0.0f && t < 1.5f) {
             f32 factor = (t - 0.2f) * 0.7692308f;
-            *(u64*)(veh + 0x218) |= 0x10000ULL;
-            if (factor < 0.0f) factor = 0.0f;
+            veh->AutoPilot.m_nFlags |= 0x10000ULL;
+            if (factor < 0.0f) {
+                factor = 0.0f;
+            }
             f32 newSpeed = factor * speed;
             if (newSpeed < *pSpeed) {
                 *pSpeed = newSpeed;
             }
         }
         if (t >= 0.0f && t < 0.5f &&
-            (*(u64*)(other + 0x48) & 0xEULL) == 4 &&
-            D_004CD104 - *(u32*)(veh + 0x1FC) > 15000 &&
-            D_004CD104 - *(u32*)(other + 0x1FC) > 15000) {
-            f32 dot = *(f32*)(veh + 0x10) * *(f32*)(other + 0x10) +
-                      *(f32*)(veh + 0x14) * *(f32*)(other + 0x14);
-            if (other != FUN_0024a2d0() && dot < -0.5f && veh < other) {
+            other->IsVehicle() &&
+            D_004CD104 - veh->AutoPilot.m_nTimeToStartMission > 15000 &&
+            D_004CD104 - other->AutoPilot.m_nTimeToStartMission > 15000) {
+            f32 dot = veh->m_matrix.up.x * other->m_matrix.up.x +
+                      veh->m_matrix.up.y * other->m_matrix.up.y;
+            if (reinterpret_cast<u8*>(other) != FUN_0024a2d0() && dot < -0.5f && veh < other) {
                 f32 slowed = speed * 0.2f;
                 if (*pSpeed < slowed) {
                     *pSpeed = slowed;
                 }
-                if (((*(u64*)(veh + 0x48) >> 4) & 0x1F) == 2) {
-                    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-                    FUN_0043b558(veh);
+                if (veh->m_nEntityStatus == STATUS_SIMPLE) {
+                    veh->m_nEntityStatus = STATUS_PHYSICS;
+                    FUN_0043b558(reinterpret_cast<u8*>(veh));
                 }
-                *(s8*)(veh + 0x214) = 2;
-                *(u32*)(veh + 0x200) = D_004CD104 + 1000;
+                veh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+                veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 1000;
             }
         }
     }
