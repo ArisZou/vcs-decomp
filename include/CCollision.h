@@ -51,6 +51,7 @@ struct CColSphere {
     u8 m_pad[0xE];       // 0x12..0x1F
 
     void Set(f32 radius, const CVectorPad& center, u8 surface, u8 piece) __asm__("FUN_0031a1e0");
+    bool IntersectRay(const CVectorPad& from, const CVectorPad& dir, CVectorPad& entry, CVectorPad& exit) __asm__("FUN_0031a208");
 };
 
 struct CColBox {

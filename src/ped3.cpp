@@ -229,7 +229,7 @@ extern "C" {
     void FUN_003cbf88(s16 modelIdx);
     void FUN_003e8ab8(void* veh, void* ped);
     void FUN_003e8c40(void* veh, void* ped);
-    void FUN_003e9878(void* veh);
+    s32 FUN_003e9878(void* veh);
     s32 FUN_003e9930(void* veh, void* ped);
     s32 FUN_003e99d0(void* veh);
     void FUN_003f3918(void* veh, void* ped);
@@ -272,7 +272,6 @@ extern "C" {
     f32* FUN_00206fd0(u8* ped);
     s32 FUN_002071a0(f32 dist, u8* ped, f32* pos, s32 moveState, u8* ent, u8* tgtEnt, s32 time);
     u32 FUN_002074d8(f32* p1, f32* p2);
-    s32 FUN_00207bc8(u8* ped);
     void FUN_002097b8(u8* ped);
     void FUN_002097e8(u8* ped);
     void FUN_00209908(u8* ped, u8* veh, u8 flag);
@@ -980,7 +979,7 @@ bool CPed::SetFollowPath(const CVectorPad& dest, f32 radius, s32 state,
         }
     }
     if (IsAvoidanceUpdateEnabled() == 0) {
-        return FUN_00207bc8(reinterpret_cast<u8*>(this)) != 0;
+        return SetFollowPathDynamic();
     }
     return true;
 }
@@ -1134,146 +1133,120 @@ INCLUDE_ASM("asm/nonmatchings/ped3", func_00207BC0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00207bc8(u8* ped) {
-    Vec4Pad localCorners[4];
-    Vec4Pad worldCorners[4];
-    Vec4Pad edgeNormals[4];
+bool CPed::SetFollowPathDynamic() {
+    CVectorPad localCorners[4];
+    CVectorPad worldCorners[4];
+    CVectorPad edgeNormals[4];
     f32 planeD[4];
-    Vec4Pad path1[5];
-    Vec4Pad path2[5];
-    u8 colPoint[0x40];
+    CVectorPad path1[5];
+    CVectorPad path2[5];
+    CColPoint colPoint;
 
-    u8* ent = (u8*)FUN_00218ba8(ped);
-    u8* cm = *(u8**)(D_00486518[*(s16*)(ent + 0x56)] + 0x14);
-    f32 minX = *(f32*)(cm + 0x10) - 0.35f;
-    f32 minY = *(f32*)(cm + 0x14) - 0.35f;
-    f32 minZ = *(f32*)(cm + 0x18);
+    CEntity* walkAround = static_cast<CEntity*>(FUN_00218ba8(this));
+    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[walkAround->m_nModelIndex]->GetColModel();
+    f32 minX = colModel->m_boundBox.m_vecMin.x - 0.35f;
+    f32 minY = colModel->m_boundBox.m_vecMin.y - 0.35f;
 
-    ent = (u8*)FUN_00218ba8(ped);
-    cm = *(u8**)(D_00486518[*(s16*)(ent + 0x56)] + 0x14);
-    f32 maxX = *(f32*)(cm + 0x20) + 0.35f;
-    f32 maxY = *(f32*)(cm + 0x24) + 0.35f;
-    f32 maxZ = *(f32*)(cm + 0x28);
+    walkAround = static_cast<CEntity*>(FUN_00218ba8(this));
+    colModel = CModelInfo::ms_modelInfoPtrs[walkAround->m_nModelIndex]->GetColModel();
+    f32 maxX = colModel->m_boundBox.m_vecMax.x + 0.35f;
+    f32 maxY = colModel->m_boundBox.m_vecMax.y + 0.35f;
 
-    localCorners[0].x = minX; localCorners[0].y = minY; localCorners[0].z = minZ;
-    localCorners[1].x = maxX; localCorners[1].y = minY; localCorners[1].z = minZ;
-    localCorners[2].x = maxX; localCorners[2].y = maxY; localCorners[2].z = maxZ;
-    localCorners[3].x = minX; localCorners[3].y = maxY; localCorners[3].z = minZ;
+    localCorners[0].x = minX; localCorners[0].y = minY; localCorners[0].z = 0.0f;
+    localCorners[1].x = maxX; localCorners[1].y = minY; localCorners[1].z = 0.0f;
+    localCorners[2].x = maxX; localCorners[2].y = maxY; localCorners[2].z = 0.0f;
+    localCorners[3].x = minX; localCorners[3].y = maxY; localCorners[3].z = 0.0f;
 
-    ent = (u8*)FUN_00218ba8(ped);
-    if ((*(u64*)(ent + 0x48) & 0xeULL) == 4) {
-        FUN_003e9878(FUN_00218ba8(ped));
+    walkAround = static_cast<CEntity*>(FUN_00218ba8(this));
+    if (walkAround->IsVehicle() && FUN_003e9878(FUN_00218ba8(this))) {
+        CVectorPad savedCorner = localCorners[0];
+        localCorners[0] = localCorners[1];
+        localCorners[1] = savedCorner;
+        savedCorner = localCorners[2];
+        localCorners[2] = localCorners[3];
+        localCorners[3] = savedCorner;
     }
-    f32* mat = (f32*)FUN_00218ba8(ped);
-    f32 pedZ = *(f32*)(ped + 0x38);
+
+    const CMatrix& mat = static_cast<CEntity*>(FUN_00218ba8(this))->m_matrix;
+    f32 pedZ = m_matrix.pos.z;
     for (s32 i = 0; i < 4; i++) {
-        worldCorners[i].x = mat[0] * localCorners[i].x + mat[4] * localCorners[i].y + mat[8] * localCorners[i].z + mat[12];
-        worldCorners[i].y = mat[1] * localCorners[i].x + mat[5] * localCorners[i].y + mat[9] * localCorners[i].z + mat[13];
+        worldCorners[i].x = mat.right.x * localCorners[i].x + mat.up.x * localCorners[i].y +
+                            mat.at.x * localCorners[i].z + mat.pos.x;
+        worldCorners[i].y = mat.right.y * localCorners[i].x + mat.up.y * localCorners[i].y +
+                            mat.at.y * localCorners[i].z + mat.pos.y;
         worldCorners[i].z = pedZ;
     }
 
-    Vec4Pad prev = worldCorners[3];
+    CVectorPad prev = worldCorners[3];
     for (s32 i = 0; i < 4; i++) {
-        f32 dx = worldCorners[i].x - prev.x;
-        f32 dy = worldCorners[i].y - prev.y;
-        f32 dz = worldCorners[i].z - prev.z;
-        f32 lenSq = dx * dx + dy * dy + dz * dz;
-        if (lenSq <= 0.0f) {
-            dx = 1.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(lenSq);
-            dx *= inv;
-            dy *= inv;
-        }
-        edgeNormals[i].x = dy;
-        edgeNormals[i].y = -dx;
+        CVectorPad edge = worldCorners[i] - prev;
+        edge.Normalise();
+        edgeNormals[i].x = edge.y;
+        edgeNormals[i].y = -edge.x;
         edgeNormals[i].z = 0.0f;
-        planeD[i] = -(prev.x * dy + prev.y * (-dx));
+        planeD[i] = -(prev.x * edgeNormals[i].x + prev.y * edgeNormals[i].y);
         prev = worldCorners[i];
     }
 
-    Vec4Pad startPos = *(Vec4Pad*)(ped + 0x30);
-    Vec4Pad endPos;
-    FUN_002188f0(&endPos, ped);
-    Vec4Pad dir;
-    dir.x = endPos.x - startPos.x;
-    dir.y = endPos.y - startPos.y;
-    dir.z = endPos.z - startPos.z;
-    f32 dirLenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-    if (dirLenSq <= 0.0f) {
-        dir.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(dirLenSq);
-        dir.x *= inv;
-        dir.y *= inv;
-        dir.z *= inv;
-    }
+    CVectorPad startPos = m_matrix.pos;
+    CVectorPad endPos;
+    FUN_002188f0(&endPos, this);
+    CVectorPad dir = endPos - startPos;
+    dir.Normalise();
 
-    Vec4Pad origStart = startPos;
+    CVectorPad origStart = startPos;
     bool anyClear = false;
     for (s32 i = 0; i < 4; i++) {
-        f32 d1 = edgeNormals[i].x * startPos.x + edgeNormals[i].y * startPos.y + edgeNormals[i].z * startPos.z + planeD[i];
+        f32 d1 = DotProduct(edgeNormals[i], startPos) + planeD[i];
         s32 s1 = (d1 > 0.1f) ? 1 : ((d1 < -0.1f) ? -1 : 0);
-        f32 d2 = edgeNormals[i].x * endPos.x + edgeNormals[i].y * endPos.y + edgeNormals[i].z * endPos.z + planeD[i];
+        f32 d2 = DotProduct(edgeNormals[i], endPos) + planeD[i];
         s32 s2 = (d2 > 0.1f) ? 1 : ((d2 < -0.1f) ? -1 : 0);
         if (s1 == -1 && s2 == 1) {
-            f32 t = -(edgeNormals[i].x * origStart.x + edgeNormals[i].y * origStart.y + edgeNormals[i].z * origStart.z + planeD[i]) /
-                    (edgeNormals[i].x * dir.x + edgeNormals[i].y * dir.y + edgeNormals[i].z * dir.z);
-            endPos.x = origStart.x + t * dir.x;
-            endPos.y = origStart.y + t * dir.y;
-            endPos.z = origStart.z + t * dir.z;
+            f32 t = -(DotProduct(edgeNormals[i], origStart) + planeD[i]) / DotProduct(edgeNormals[i], dir);
+            endPos = origStart + dir * t;
         } else if (s1 == 1 && s2 == -1) {
-            f32 t = -(edgeNormals[i].x * origStart.x + edgeNormals[i].y * origStart.y + edgeNormals[i].z * origStart.z + planeD[i]) /
-                    (edgeNormals[i].x * dir.x + edgeNormals[i].y * dir.y + edgeNormals[i].z * dir.z);
-            startPos.x = origStart.x + t * dir.x;
-            startPos.y = origStart.y + t * dir.y;
-            startPos.z = origStart.z + t * dir.z;
+            f32 t = -(DotProduct(edgeNormals[i], origStart) + planeD[i]) / DotProduct(edgeNormals[i], dir);
+            startPos = origStart + dir * t;
         } else if (s1 != -1 && s2 != -1) {
             anyClear = true;
             if (s1 == 0) {
-                f32 push = 0.1f - d1;
-                startPos.x += push * edgeNormals[i].x;
-                startPos.y += push * edgeNormals[i].y;
-                startPos.z += push * edgeNormals[i].z;
+                startPos += edgeNormals[i] * (0.1f - d1);
             }
             if (s2 == 0) {
-                f32 push = 0.1f - d2;
-                endPos.x += push * edgeNormals[i].x;
-                endPos.y += push * edgeNormals[i].y;
-                endPos.z += push * edgeNormals[i].z;
+                endPos += edgeNormals[i] * (0.1f - d2);
             }
         }
     }
 
     if (!anyClear) {
-        Vec4Pad center;
+        CVectorPad center;
         center.x = 0.0f; center.y = 0.0f; center.z = 0.0f;
         for (s32 i = 0; i < 4; i++) {
-            center.x += worldCorners[i].x;
-            center.y += worldCorners[i].y;
-            center.z += worldCorners[i].z;
+            center += worldCorners[i];
         }
-        center.x *= 0.25f; center.y *= 0.25f; center.z *= 0.25f;
+        center *= 0.25f;
+
         f32 maxRSq = 0.0f;
         for (s32 i = 0; i < 4; i++) {
-            f32 dx = worldCorners[i].x - center.x;
-            f32 dy = worldCorners[i].y - center.y;
-            f32 dz = worldCorners[i].z - center.z;
-            f32 rSq = dx * dx + dy * dy + dz * dz;
-            if (maxRSq < rSq) maxRSq = rSq;
+            f32 rSq = (worldCorners[i] - center).MagnitudeSqr();
+            if (maxRSq < rSq) {
+                maxRSq = rSq;
+            }
         }
-        u8 sphere[16];
-        FUN_0031a1e0(sqrtf(maxRSq) * 1.1f, sphere, &center, 0, 0);
-        Vec4Pad dest;
-        FUN_002188f0(&dest, ped);
-        f32 dx = dest.x - *(f32*)(ped + 0x30);
-        f32 dy = dest.y - *(f32*)(ped + 0x34);
+        CColSphere sphere;
+        sphere.Set(sqrtf(maxRSq) * 1.1f, center, 0, 0);
+
+        CVectorPad dest;
+        FUN_002188f0(&dest, this);
+        f32 dx = dest.x - m_matrix.pos.x;
+        f32 dy = dest.y - m_matrix.pos.y;
         f32 dSq = dx * dx + dy * dy;
         f32 dLen = sqrtf(dSq);
         if (dLen == 0.0f) {
-            return 0;
+            return false;
         }
-        Vec4Pad rayDir;
+
+        CVectorPad rayDir;
         if (0.0f < dSq) {
             f32 inv = 1.0f / dLen;
             rayDir.x = dx * inv;
@@ -1283,113 +1256,94 @@ s32 FUN_00207bc8(u8* ped) {
             rayDir.y = 0.0f;
         }
         rayDir.z = 0.0f;
-        Vec4Pad pedPos = *(Vec4Pad*)(ped + 0x30);
-        if (FUN_0031a208(sphere, &pedPos, &rayDir, &startPos, &endPos) == 0) {
-            FUN_002188e0(ped, 0);
-            if (*(s32*)(ped + 0x8c4) == 0xb) {
-                FUN_00392f10(ped);
+        CVectorPad pedPos = m_matrix.pos;
+        if (!sphere.IntersectRay(pedPos, rayDir, startPos, endPos)) {
+            FUN_002188e0(this, 0);
+            if (m_nPedState == PED_FOLLOW_PATH) {
+                RestorePreviousState();
             }
-            return 0;
+            return false;
         }
     }
 
     s32 enterEdge = -1;
     s32 exitEdge = -1;
-    Vec4Pad segDir;
-    segDir.x = endPos.x - startPos.x;
-    segDir.y = endPos.y - startPos.y;
-    segDir.z = endPos.z - startPos.z;
-    f32 segLenSq = segDir.x * segDir.x + segDir.y * segDir.y + segDir.z * segDir.z;
-    if (segLenSq <= 0.0f) {
-        segDir.x = 1.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(segLenSq);
-        segDir.x *= inv;
-        segDir.y *= inv;
-        segDir.z *= inv;
-    }
-    Vec4Pad clipStart = startPos;
+    CVectorPad segDir = endPos - startPos;
+    segDir.Normalise();
+    CVectorPad clipStart = startPos;
     for (s32 i = 0; i < 4; i++) {
-        f32 d1 = edgeNormals[i].x * startPos.x + edgeNormals[i].y * startPos.y + edgeNormals[i].z * startPos.z + planeD[i];
-        f32 d2 = edgeNormals[i].x * endPos.x + edgeNormals[i].y * endPos.y + edgeNormals[i].z * endPos.z + planeD[i];
+        f32 d1 = DotProduct(edgeNormals[i], startPos) + planeD[i];
+        f32 d2 = DotProduct(edgeNormals[i], endPos) + planeD[i];
         if (d1 > 0.0f && d2 < 0.0f) {
-            f32 t = -(planeD[i] + edgeNormals[i].x * clipStart.x + edgeNormals[i].y * clipStart.y + edgeNormals[i].z * clipStart.z) /
-                    (edgeNormals[i].x * segDir.x + edgeNormals[i].y * segDir.y + edgeNormals[i].z * segDir.z);
-            startPos.x = clipStart.x + t * segDir.x;
-            startPos.y = clipStart.y + t * segDir.y;
-            startPos.z = clipStart.z + t * segDir.z;
+            f32 t = -(planeD[i] + DotProduct(edgeNormals[i], clipStart)) / DotProduct(edgeNormals[i], segDir);
+            startPos = clipStart + segDir * t;
             enterEdge = i;
         } else if (d1 < 0.0f && d2 > 0.0f) {
-            f32 t = -(planeD[i] + edgeNormals[i].x * clipStart.x + edgeNormals[i].y * clipStart.y + edgeNormals[i].z * clipStart.z) /
-                    (edgeNormals[i].x * segDir.x + edgeNormals[i].y * segDir.y + edgeNormals[i].z * segDir.z);
-            endPos.x = clipStart.x + t * segDir.x;
-            endPos.y = clipStart.y + t * segDir.y;
-            endPos.z = clipStart.z + t * segDir.z;
+            f32 t = -(planeD[i] + DotProduct(edgeNormals[i], clipStart)) / DotProduct(edgeNormals[i], segDir);
+            endPos = clipStart + segDir * t;
             exitEdge = i;
         }
     }
     if (exitEdge < 0 || enterEdge < 0) {
-        FUN_002188e0(ped, 0);
-        if (*(s32*)(ped + 0x8c4) == 0xb) {
-            FUN_00392f10(ped);
+        FUN_002188e0(this, 0);
+        if (m_nPedState == PED_FOLLOW_PATH) {
+            RestorePreviousState();
         }
-        return 0;
+        return exitEdge >= 0 && enterEdge >= 0;
     }
 
-    s32 ccwStart = (enterEdge + 3) % 4;
-    s32 ccwEnd = (exitEdge + 3) % 4;
-    s32 cwStart = (enterEdge + 4) % 4; // wait: enterEdge % 4
-    s32 cwEnd = (exitEdge + 4) % 4;
-    // Wait: in Ghidra: iVar15 = iVar18 + 4 -> exitEdge % 4; iVar17 = iVar2 + 4 -> enterEdge % 4;
-    // iVar14 = exitEdge + 3 -> (exitEdge + 3) % 4; iVar16 = enterEdge + 3 -> (enterEdge + 3) % 4;
-    s32 idx1 = ccwStart;
-    s32 end1 = cwEnd;
-    s32 n1 = 2;
-    path1[0] = *(Vec4Pad*)(ped + 0x30);
-    path1[1] = worldCorners[idx1];
-    while (idx1 != end1) {
+    s32 frontCircular = (enterEdge + 4) % 4;
+    s32 frontCircularMinusOne = (enterEdge + 3) % 4;
+    s32 behindCircular = (exitEdge + 4) % 4;
+    s32 behindCircularMinusOne = (exitEdge + 3) % 4;
+
+    s32 path1Count = 2;
+    path1[0] = m_matrix.pos;
+    path1[1] = worldCorners[frontCircularMinusOne];
+    s32 idx1 = frontCircularMinusOne;
+    while (idx1 != behindCircular) {
         idx1 = (idx1 + 3) % 4;
-        path1[n1++] = worldCorners[idx1];
+        path1[path1Count++] = worldCorners[idx1];
     }
-    Vec4Pad tmpPos;
-    FUN_002188f0(&tmpPos, ped);
-    path1[n1++] = tmpPos;
+    CVectorPad followDest;
+    FUN_002188f0(&followDest, this);
+    path1[path1Count++] = followDest;
 
-    s32 idx2 = cwStart;
-    s32 end2 = ccwEnd;
-    s32 n2 = 2;
-    path2[0] = *(Vec4Pad*)(ped + 0x30);
-    path2[1] = worldCorners[idx2];
-    while (idx2 != end2) {
+    s32 path2Count = 2;
+    path2[0] = m_matrix.pos;
+    path2[1] = worldCorners[frontCircular];
+    s32 idx2 = frontCircular;
+    while (idx2 != behindCircularMinusOne) {
         idx2 = (idx2 + 5) % 4;
-        path2[n2++] = worldCorners[idx2];
+        path2[path2Count++] = worldCorners[idx2];
     }
-    FUN_002188f0(&tmpPos, ped);
-    path2[n2++] = tmpPos;
+    FUN_002188f0(&followDest, this);
+    path2[path2Count++] = followDest;
 
-    Vec4Pad center2;
+    CVectorPad center2;
     center2.x = 0.0f; center2.y = 0.0f; center2.z = 0.0f;
     for (s32 i = 0; i < 4; i++) {
-        center2.x += worldCorners[i].x;
-        center2.y += worldCorners[i].y;
-        center2.z += worldCorners[i].z;
+        center2 += worldCorners[i];
     }
-    center2.x *= 0.25f; center2.y *= 0.25f; center2.z *= 0.25f;
+    center2 *= 0.25f;
 
-    s32 ok1 = 1;
-    s32 hit1 = 0;
-    Vec4Pad cur = path1[0];
-    for (s32 i = 1; i < n1; i++) {
-        Vec4Pad next = path1[i];
-        f32 dx = next.x - cur.x;
-        f32 dy = next.y - cur.y;
-        f32 dSq = dx * dx + dy * dy;
+    bool path1Ok = true;
+    CEntity* hit1 = NULL;
+    s32 stopNode1 = path1Count;
+    CVectorPad current = path1[0];
+    for (s32 i = 1; i < path1Count; i++) {
+        CVectorPad next = path1[i];
+        CVectorPad route = next - current;
+        f32 dx;
+        f32 dy;
+        f32 dSq = route.x * route.x + route.y * route.y;
         if (dSq <= 0.0f) {
             dx = 1.0f;
+            dy = 0.0f;
         } else {
             f32 inv = 1.0f / sqrtf(dSq);
-            dx *= inv;
-            dy *= inv;
+            dx = route.x * inv;
+            dy = route.y * inv;
         }
         f32 nx = dy * 0.5f;
         f32 ny = -dx * 0.5f;
@@ -1397,40 +1351,54 @@ s32 FUN_00207bc8(u8* ped) {
             nx = -nx;
             ny = -ny;
         }
-        Vec4Pad s1, s2;
-        s1.x = cur.x + nx; s1.y = cur.y + ny; s1.z = cur.z; s1.w = cur.w;
-        s2.x = next.x + nx; s2.y = next.y + ny; s2.z = next.z; s2.w = next.w;
-        if (FUN_001908c0(&cur, &next, colPoint, &hit1, 1, 1, 1, 1) != 0 ||
-            FUN_001908c0(&s1, &s2, colPoint, &hit1, 1, 1, 1, 1) != 0) {
-            u8* h = (u8*)hit1;
-            if (h == (u8*)FUN_00218ba8(ped) || h == ped || h == (u8*)FUN_00218990(ped)) {
-                hit1 = 0;
-            } else if (((*(s64*)(h + 0x48) >> 1) & 7U) == 3 && *(s32*)(h + 0x8c4) != 1 &&
-                       0.0f <= (next.x - cur.x) * *(f32*)(h + 0x10) + (next.y - cur.y) * *(f32*)(h + 0x14) + (next.z - cur.z) * *(f32*)(h + 0x18) &&
-                       *(u8**)(h + 0x8a0) != ped) {
-                // ignore
+        CVectorPad sideStart = current;
+        sideStart.x += nx;
+        sideStart.y += ny;
+        CVectorPad sideEnd = next;
+        sideEnd.x += nx;
+        sideEnd.y += ny;
+        if (FUN_001908c0(&current, &next, &colPoint, &hit1, 1, 1, 1, 1) != 0 ||
+            FUN_001908c0(&sideStart, &sideEnd, &colPoint, &hit1, 1, 1, 1, 1) != 0) {
+            if (hit1 == static_cast<CEntity*>(FUN_00218ba8(this)) || hit1 == this ||
+                hit1 == static_cast<CEntity*>(FUN_00218990(this))) {
+                hit1 = NULL;
             } else {
-                ok1 = 0;
-                break;
+                bool ignore = false;
+                if (hit1 != NULL && hit1->IsPed()) {
+                    CPed* hitPed = static_cast<CPed*>(hit1);
+                    if (hitPed->m_nPedState != PED_IDLE &&
+                        DotProduct(next - current, hit1->GetForward()) >= 0.0f &&
+                        hitPed->m_pedInObjective != this) {
+                        ignore = true;
+                    }
+                }
+                if (!ignore) {
+                    path1Ok = false;
+                    stopNode1 = i;
+                    break;
+                }
             }
         }
-        cur = next;
+        current = next;
     }
 
-    s32 ok2 = 1;
-    s32 hit2 = 0;
-    cur = path2[0];
-    for (s32 i = 1; i < n2; i++) {
-        Vec4Pad next = path2[i];
-        f32 dx = next.x - cur.x;
-        f32 dy = next.y - cur.y;
-        f32 dSq = dx * dx + dy * dy;
+    bool path2Ok = true;
+    CEntity* hit2 = NULL;
+    s32 stopNode2 = path2Count;
+    current = path2[0];
+    for (s32 i = 1; i < path2Count; i++) {
+        CVectorPad next = path2[i];
+        CVectorPad route = next - current;
+        f32 dx;
+        f32 dy;
+        f32 dSq = route.x * route.x + route.y * route.y;
         if (dSq <= 0.0f) {
             dx = 1.0f;
+            dy = 0.0f;
         } else {
             f32 inv = 1.0f / sqrtf(dSq);
-            dx *= inv;
-            dy *= inv;
+            dx = route.x * inv;
+            dy = route.y * inv;
         }
         f32 nx = dy * 0.5f;
         f32 ny = -dx * 0.5f;
@@ -1438,96 +1406,114 @@ s32 FUN_00207bc8(u8* ped) {
             nx = -nx;
             ny = -ny;
         }
-        Vec4Pad s1, s2;
-        s1.x = cur.x + nx; s1.y = cur.y + ny; s1.z = cur.z; s1.w = cur.w;
-        s2.x = next.x + nx; s2.y = next.y + ny; s2.z = next.z; s2.w = next.w;
-        if (FUN_001908c0(&cur, &next, colPoint, &hit2, 1, 1, 1, 1) != 0 ||
-            FUN_001908c0(&s1, &s2, colPoint, &hit2, 1, 1, 1, 1) != 0) {
-            u8* h = (u8*)hit2;
-            if (h == (u8*)FUN_00218ba8(ped) || h == ped || h == (u8*)FUN_00218990(ped)) {
-                hit2 = 0;
-            } else if (((*(s64*)(h + 0x48) >> 1) & 7U) == 3 && *(s32*)(h + 0x8c4) != 1 &&
-                       0.0f <= (next.x - cur.x) * *(f32*)(h + 0x10) + (next.y - cur.y) * *(f32*)(h + 0x14) + (next.z - cur.z) * *(f32*)(h + 0x18) &&
-                       *(u8**)(h + 0x8a0) != ped) {
-                // ignore
+        CVectorPad sideStart = current;
+        sideStart.x += nx;
+        sideStart.y += ny;
+        CVectorPad sideEnd = next;
+        sideEnd.x += nx;
+        sideEnd.y += ny;
+        if (FUN_001908c0(&current, &next, &colPoint, &hit2, 1, 1, 1, 1) != 0 ||
+            FUN_001908c0(&sideStart, &sideEnd, &colPoint, &hit2, 1, 1, 1, 1) != 0) {
+            if (hit2 == static_cast<CEntity*>(FUN_00218ba8(this)) || hit2 == this ||
+                hit2 == static_cast<CEntity*>(FUN_00218990(this))) {
+                hit2 = NULL;
             } else {
-                ok2 = 0;
-                break;
+                bool ignore = false;
+                if (hit2 != NULL && hit2->IsPed()) {
+                    CPed* hitPed = static_cast<CPed*>(hit2);
+                    if (hitPed->m_nPedState != PED_IDLE &&
+                        DotProduct(next - current, hit2->GetForward()) >= 0.0f &&
+                        hitPed->m_pedInObjective != this) {
+                        ignore = true;
+                    }
+                }
+                if (!ignore) {
+                    path2Ok = false;
+                    stopNode2 = i;
+                    break;
+                }
             }
         }
-        cur = next;
+        current = next;
     }
 
-    f32 len1 = 0.0f;
-    for (s32 i = 0; i < n1 - 1; i++) {
-        f32 dx = path1[i + 1].x - path1[i].x;
-        f32 dy = path1[i + 1].y - path1[i].y;
-        f32 dz = path1[i + 1].z - path1[i].z;
-        len1 += sqrtf(dx * dx + dy * dy + dz * dz);
+    f32 path1Length = 0.0f;
+    for (s32 i = 0; i < path1Count - 1; i++) {
+        path1Length += sqrtf((path1[i + 1] - path1[i]).MagnitudeSqr());
     }
-    f32 len2 = 0.0f;
-    for (s32 i = 0; i < n2 - 1; i++) {
-        f32 dx = path2[i + 1].x - path2[i].x;
-        f32 dy = path2[i + 1].y - path2[i].y;
-        f32 dz = path2[i + 1].z - path2[i].z;
-        len2 += sqrtf(dx * dx + dy * dy + dz * dz);
+    f32 path2Length = 0.0f;
+    for (s32 i = 0; i < path2Count - 1; i++) {
+        path2Length += sqrtf((path2[i + 1] - path2[i]).MagnitudeSqr());
     }
 
-    s32 chosen = 1;
-    if (ok1 == 0) {
-        if (ok2 != 0 || (n1 - 1 == 1 && n2 - 1 > 1)) {
-            chosen = 2;
-        } else if (n1 - 1 >= 2 && n2 - 1 == 1) {
-            chosen = 1;
-        } else {
-            bool prefer1;
-            if (hit1 == hit2) {
-                prefer1 = (len1 < len2);
-            } else {
-                prefer1 = (*(f32*)(*(u32*)(D_00486518[*(s16*)((u8*)hit1 + 0x56)] + 0x14) + 0xc) <
-                           *(f32*)(*(u32*)(D_00486518[*(s16*)((u8*)hit2 + 0x56)] + 0x14) + 0xc));
-            }
-            chosen = prefer1 ? 1 : 2;
-        }
-    } else if (ok2 != 0 && !(len1 < len2)) {
+    s32 chosen;
+    if (path1Ok && path2Ok) {
+        chosen = (path1Length < path2Length) ? 1 : 2;
+    } else if (path1Ok) {
+        chosen = 1;
+    } else if (path2Ok) {
         chosen = 2;
+    } else if (stopNode1 == 1 && stopNode2 > 1) {
+        chosen = 2;
+    } else if (stopNode1 > 1 && stopNode2 == 1) {
+        chosen = 1;
+    } else if (hit1 == hit2) {
+        chosen = (path1Length < path2Length) ? 1 : 2;
+    } else {
+        CColModel* hit1ColModel = CModelInfo::ms_modelInfoPtrs[hit1->m_nModelIndex]->GetColModel();
+        CColModel* hit2ColModel = CModelInfo::ms_modelInfoPtrs[hit2->m_nModelIndex]->GetColModel();
+        chosen = (hit1ColModel->m_boundSphere.m_fRadius < hit2ColModel->m_boundSphere.m_fRadius) ? 1 : 2;
     }
 
     if (D_0048A638 == 0) {
-        Vec4Pad* chosenPath = (chosen == 1) ? path1 : path2;
-        s32 chosenN = (chosen == 1) ? (n1 - 1) : (n2 - 1);
-        FUN_002097b8(ped);
-        for (s32 i = 1; i < chosenN; i++) {
-            s16* node = (s16*)(ped + *(s16*)(ped + 0x388) * 10 + 0x3b0);
-            node[0] = (s16)(s32)(chosenPath[i].x * 8.0f);
-            node[1] = (s16)(s32)(chosenPath[i].y * 8.0f);
-            if (chosenPath[i].z < 0.0f) {
-                *(s8*)(node + 2) = (s8)(s32)(chosenPath[i].z + 100.0f);
-            } else {
-                *(s8*)(node + 2) = (s8)(s32)chosenPath[i].z;
+        if (chosen == 1) {
+            ResetPathNodes();
+            for (s32 i = 1; i < path1Count - 1; i++) {
+                CPedPathNode& node = m_pathNodeObjPool[m_nNumPathNodes];
+                node.x = static_cast<s16>(static_cast<s32>(path1[i].x * 8.0f));
+                node.y = static_cast<s16>(static_cast<s32>(path1[i].y * 8.0f));
+                if (path1[i].z < 0.0f) {
+                    node.z = static_cast<s8>(static_cast<s32>(path1[i].z + 100.0f));
+                } else {
+                    node.z = static_cast<s8>(static_cast<s32>(path1[i].z));
+                }
+                m_pPathNodesToGo[m_nNumPathNodes] = reinterpret_cast<CPathNode*>(&node);
+                m_nNumPathNodes++;
             }
-            *(s16**)(ped + 0x38c + *(s16*)(ped + 0x388) * 4) = node;
-            *(s16*)(ped + 0x388) += 1;
+        } else if (chosen == 2) {
+            ResetPathNodes();
+            for (s32 i = 1; i < path2Count - 1; i++) {
+                CPedPathNode& node = m_pathNodeObjPool[m_nNumPathNodes];
+                node.x = static_cast<s16>(static_cast<s32>(path2[i].x * 8.0f));
+                node.y = static_cast<s16>(static_cast<s32>(path2[i].y * 8.0f));
+                if (path2[i].z < 0.0f) {
+                    node.z = static_cast<s8>(static_cast<s32>(path2[i].z + 100.0f));
+                } else {
+                    node.z = static_cast<s8>(static_cast<s32>(path2[i].z));
+                }
+                m_pPathNodesToGo[m_nNumPathNodes] = reinterpret_cast<CPathNode*>(&node);
+                m_nNumPathNodes++;
+            }
         }
     }
 
-    if (FUN_00218f98(ped) == 0) {
-        s32 prevWait = *(s32*)(ped + 0x8c8);
-        FUN_002190c0(ped, 0);
-        FUN_00392e68(ped);
-        if (*(s32*)(ped + 0x8c8) == 0) {
-            FUN_002190c0(ped, prevWait);
+    s32 pathStatus = FUN_00218f98(this);
+    if (pathStatus == 0) {
+        s32 oldLastState = m_nLastPedState;
+        FUN_002190c0(this, 0);
+        SetStoredState();
+        if (m_nLastPedState == 0) {
+            FUN_002190c0(this, oldLastState);
         }
-        FUN_00219340(ped, 0xb);
-        FUN_001ef918(ped, *(s32*)(ped + 0x4e0));
-        return 1;
-    } else {
-        FUN_002188e0(ped, 0);
-        if (*(s32*)(ped + 0x8c4) == 0xb) {
-            FUN_00392f10(ped);
-        }
-        return 0;
+        SetPedState(PED_FOLLOW_PATH);
+        SetMoveState(m_followPathMoveStateActual);
+        return true;
     }
+    FUN_002188e0(this, 0);
+    if (m_nPedState == PED_FOLLOW_PATH) {
+        RestorePreviousState();
+    }
+    return pathStatus == 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00207bc8);
