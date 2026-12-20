@@ -2649,25 +2649,29 @@ u64 CRunningScript_SetCarCruiseSpeed(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1128);
 #endif
 
+u64 CRunningScript_SetCarIgnoreDisabledPathNodes(CRunningScript* script)
+    __asm__("FUN_003d11c8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d11c8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarIgnoreDisabledPathNodes(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    veh->m_nFlags268 = (veh->m_nFlags268 & ~0x10000000ULL) | ((u64)(params[1].ub & 1) << 28);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    veh->m_nFlags268 = (veh->m_nFlags268 & ~0x10000000ULL) |
+                       (static_cast<u64>(params[1].ub & 1) << 28);
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d11c8);
 #endif
 
+u64 CRunningScript_SetCarDrivingStyle(CRunningScript* script) __asm__("FUN_003d1240");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1240(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarDrivingStyle(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     veh->AutoPilot.m_nDrivingStyle = params[1].b;
     return 0;
 }
@@ -2675,44 +2679,46 @@ u64 FUN_003d1240(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1240);
 #endif
 
+u64 CRunningScript_SetCarMission(CRunningScript* script) __asm__("FUN_003d1298");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1298(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_SetCarMission(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     s32 mission = params[1].i;
-    s8 currentMission = (s8)veh->AutoPilot.m_nCarMission;
+    s8 currentMission = static_cast<s8>(veh->AutoPilot.m_nCarMission);
     bool same = false;
     if (currentMission == mission) {
         same = true;
-    } else if ((u32)(currentMission - 0x11) < 2) {
-        same = ((u32)(mission - 0x11) < 2);
+    } else if (static_cast<u32>(currentMission - 0x11) < 2) {
+        same = static_cast<u32>(mission - 0x11) < 2;
     }
     if (!same) {
-        veh->AutoPilot.m_nCarMission = (u8)mission;
-        if (mission != 10) {
+        veh->AutoPilot.m_nCarMission = static_cast<u8>(mission);
+        if (mission != MISSION_EMERGENCYVEHICLE_STOP) {
             FUN_0043b580(veh);
         }
-        veh->AutoPilot.m_nAntiReverseTimer = D_004CD104;
+        veh->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
     }
-    veh->m_nFlags260 |= 0x100000000000ULL;
+    veh->m_bEngineOn = true;
     return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1298);
 #endif
 
+u64 CRunningScript_IsCarInArea2D(CRunningScript* script) __asm__("FUN_003d1370");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1370(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarInArea2D(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 6, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     script->UpdateCompareFlag(veh->IsWithinArea(params[1].f, params[2].f, params[3].f, params[4].f));
     if (params[5].i != 0) {
         FUN_0025a810(params[1].f, params[2].f, params[3].f, params[4].f, -100.0f,
-                     (s32)((u8*)script + script->m_nIp));
+                     reinterpret_cast<s32>(reinterpret_cast<u8*>(script) + script->m_nIp));
     }
     return 0;
 }
@@ -2720,19 +2726,20 @@ u64 FUN_003d1370(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1370);
 #endif
 
+u64 CRunningScript_IsCarInArea3D(CRunningScript* script) __asm__("FUN_003d1490");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d1490(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarInArea3D(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 8, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     bool inArea = veh->IsWithinArea(params[1].f, params[2].f, params[3].f,
                                     params[4].f, params[5].f, params[6].f);
     script->UpdateCompareFlag(inArea);
     if (params[7].i != 0) {
         FUN_0025a810(params[1].f, params[2].f, params[4].f, params[5].f,
                      (params[3].f + params[6].f) * 0.5f,
-                     (s32)((u8*)script + script->m_nIp));
+                     reinterpret_cast<s32>(reinterpret_cast<u8*>(script) + script->m_nIp));
     }
     return 0;
 }
@@ -2740,12 +2747,13 @@ u64 FUN_003d1490(CRunningScript* script) {
 INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d1490);
 #endif
 
+u64 CRunningScript_IsCarDead(CRunningScript* script) __asm__("FUN_003d15c8");
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d15c8(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarDead(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
     bool flag = true;
     if (veh != NULL) {
         flag = FUN_003d0370(veh) != 0;
