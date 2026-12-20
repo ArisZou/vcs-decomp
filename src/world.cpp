@@ -10,6 +10,7 @@
 #include "CModelInfo.h"
 #include "CPathFind.h"
 #include "CSpecialCarEntity.h"
+#include "CWorld.h"
 
 extern "C" {
     extern u8 D_004CD2D0;
@@ -125,7 +126,7 @@ extern "C" {
     void FUN_002e3448(f32, void*);
     void FUN_0038dfe0(void);
     void FUN_001e15f0(f32, const CVector*);
-    void FUN_003ea548(void);
+    void FUN_003ea548(CVehicle* veh);
     void FUN_003562c0(CEntity*, void*);
     s32 FUN_001fd9e0(CEntity*);
     void FUN_002190c0(CEntity*, s32);
@@ -139,12 +140,12 @@ extern "C" {
 
     void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag) __asm__("FUN_001984a8");
     void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) __asm__("FUN_001988a8");
-    void FUN_00198ae0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2);
-    void FUN_00198c78(u64 val);
-    void FUN_00198d20(f32 radius, const CVector* pos);
-    void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2);
-    void FUN_001990e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list);
-    void FUN_00199458(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list);
+    void CWorld_ClearPedsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) __asm__("FUN_00198ae0");
+    void CWorld_SetAllCarsCanBeDamaged(u64 val) __asm__("FUN_00198c78");
+    void CWorld_ExtinguishAllCarFiresInArea(f32 radius, const CVector* pos) __asm__("FUN_00198d20");
+    void CWorld_CallOffChaseForArea(f32 x1, f32 y1, f32 x2, f32 y2) __asm__("FUN_00198e30");
+    void CWorld_CallOffChaseForAreaSectorListVehicles(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_001990e8");
+    void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) __asm__("FUN_00199458");
     s32 FUN_00199600(f32 maxZDiff, const CVector* p1, const CVector* p2, s32 maxSteps);
 
     void FUN_00356288(f32, f32, f32, CEntity*);
@@ -2908,7 +2909,7 @@ void CWorld_ClearExcitingStuffFromArea(f32 radius, const CVector* pos, u32 flag)
     copy = *(const CVectorPad*)pos;
     FUN_002be9f8(radius, D_0051D7D0, &copy);
     copy = *(const CVectorPad*)pos;
-    FUN_00198d20(radius, (const CVector*)&copy);
+    CWorld_ExtinguishAllCarFiresInArea(radius, (const CVector*)&copy);
     copy = *(const CVectorPad*)pos;
     FUN_002e3448(radius, &copy);
     if (bFlag != 0) {
@@ -2949,12 +2950,10 @@ void CWorld_ClearCarsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
     }
 }
 
-void FUN_00198ae0(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
-    for (s32 i = 0; i < D_00487A94->m_nSize; i++) {
-        CEntity* ped = NULL;
-        if (i >= 0 && i < D_00487A94->m_nSize && (D_00487A94->m_byteMap[i] & 0x80) == 0) {
-            ped = (CEntity*)((u8*)D_00487A94->m_pSlots + i * 0xD20);
-        }
+void CWorld_ClearPedsFromArea(f32 x1, f32 y1, f32 z1, f32 x2, f32 y2, f32 z2) {
+    CPool* pedPool = D_00487A94;
+    for (s32 i = 0; i < pedPool->m_nSize; i++) {
+        CPed* ped = pedPool->GetSlot<CPed>(i, 0xD20);
         if (ped != NULL && FUN_0020c310(ped) == 0 && FUN_001ffa80(ped) != 0 &&
             x1 <= ped->m_matrix.pos.x && ped->m_matrix.pos.x <= x2 &&
             y1 <= ped->m_matrix.pos.y && ped->m_matrix.pos.y <= y2 &&
@@ -2970,34 +2969,28 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00198ae0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00198c78(u64 val) {
+void CWorld_SetAllCarsCanBeDamaged(u64 val) {
     CPool* pool = D_00487A98;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
-        }
+        CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh != NULL) {
-            *(u64*)((u8*)veh + 0x260) = (*(u64*)((u8*)veh + 0x260) & 0xBFFFFFFFFFFFFFFFULL) | ((val & 1) << 62);
+            veh->m_bCanBeDamaged = val & 1;
         }
     }
 }
 
-void FUN_00198d20(f32 radius, const CVector* pos) {
+void CWorld_ExtinguishAllCarFiresInArea(f32 radius, const CVector* pos) {
     CPool* pool = D_00487A98;
     s32 size = pool->m_nSize;
     for (s32 i = 0; i < size; i++) {
-        CEntity* veh = NULL;
-        if (i >= 0 && i < pool->m_nSize && (pool->m_byteMap[i] & 0x80) == 0) {
-            veh = (CEntity*)((u8*)pool->m_pSlots + i * 0x8C0);
-        }
+        CVehicle* veh = pool->GetSlot<CVehicle>(i, 0x8C0);
         if (veh != NULL) {
             f32 dx = pos->x - veh->m_matrix.pos.x;
             f32 dy = pos->y - veh->m_matrix.pos.y;
             f32 dz = pos->z - veh->m_matrix.pos.z;
             if (dx * dx + dy * dy + dz * dz < radius * radius) {
-                FUN_003ea548();
+                FUN_003ea548(veh);
             }
         }
     }
@@ -3008,7 +3001,7 @@ INCLUDE_ASM("asm/nonmatchings/world", FUN_00198d20);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2) {
+void CWorld_CallOffChaseForArea(f32 x1, f32 y1, f32 x2, f32 y2) {
     f32 x1b = x1 - 20.0f;
     f32 y2b = y2 + 20.0f;
     f32 y1b = y1 - 20.0f;
@@ -3029,58 +3022,58 @@ void FUN_00198e30(f32 x1, f32 y1, f32 x2, f32 y2) {
     if (minY < 1) minY = 0;
     if (maxX > 50) maxX = 50;
     if (maxY > 50) maxY = 50;
-    if (D_00486468 < 0xFFFF) {
-        D_00486468++;
-    } else {
-        FUN_001943b8();
-        D_00486468 = 1;
-    }
+    CWorld::AdvanceCurrentScanCode();
     for (s32 y = minY; y <= maxY; y++) {
         for (s32 x = minX; x <= maxX; x++) {
-            u8* s = (u8*)FUN_00472698(x, y);
-            FUN_001990e8(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x1C));
-            FUN_001990e8(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x20));
-            FUN_00199458(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x24));
-            FUN_00199458(x1, y1, x2, y2, x1b, y1b, x2b, y2b, (CPtrListDoubleLink*)(s + 0x28));
+            CSector* sector = FUN_00472698(x, y);
+            CWorld_CallOffChaseForAreaSectorListVehicles(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_vehicles);
+            CWorld_CallOffChaseForAreaSectorListVehicles(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_vehiclesOverlap);
+            CWorld_CallOffChaseForAreaSectorListPeds(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_peds);
+            CWorld_CallOffChaseForAreaSectorListPeds(x1, y1, x2, y2, x1b, y1b, x2b, y2b, &sector->m_pedsOverlap);
         }
     }
 }
 
-void FUN_001990e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) {
+void CWorld_CallOffChaseForAreaSectorListVehicles(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32 y2b, CPtrListDoubleLink* list) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* veh = (CEntity*)node->pItem;
+        CVehicle* veh = static_cast<CVehicle*>(node->pItem);
         node = node->pPrev;
-        if ((u16)veh->m_n54 != D_00486468) {
-            veh->m_n54 = D_00486468;
-            CEntity* playerVeh = FUN_0024a2d0();
-            if (veh != playerVeh &&
+        if (veh->m_nScanCode != (s16)CWorld::GetCurrentScanCode()) {
+            veh->m_nScanCode = CWorld::GetCurrentScanCode();
+            if (veh != FUN_0024a2d0() &&
                 x1b < veh->m_matrix.pos.x && veh->m_matrix.pos.x < x2b &&
                 y1b < veh->m_matrix.pos.y && veh->m_matrix.pos.y < y2b &&
-                (*(u64*)((u8*)veh + 0x260) & 0x10000000000ULL)) {
-                u8 st = *(u8*)((u8*)veh + 0x215);
-                if (st == 2 || st == 3 || st == 4 || st == 5) {
-                    *(u8*)((u8*)veh + 0x216) = 1;
-                    *(f32*)((u8*)veh + 0x200) = (f32)(D_004CD104 + 2000);
-                    u32 col = *(u32*)(D_00486518[veh->m_nModelIndex] + 0x14);
+                veh->m_bIsLawEnforcer) {
+                u8 mission = veh->AutoPilot.m_nCarMission;
+                if (mission == MISSION_RAMPLAYER_FARAWAY || mission == MISSION_RAMPLAYER_CLOSE ||
+                    mission == MISSION_BLOCKPLAYER_FARAWAY || mission == MISSION_BLOCKPLAYER_CLOSE) {
+                    veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+                    veh->AutoPilot.m_nTimeTempAction = D_004CD104 + 2000;
+                    CColModel* colModel = CModelInfo::ms_modelInfoPtrs[veh->m_nModelIndex]->GetColModel();
                     bool hit = false;
-                    u8 nSpheres = *(u8*)(col + 0x34);
-                    for (s32 i = 0; i < (s32)nSpheres; i++) {
-                        f32* sp = (f32*)(*(u32*)(col + 0x38) + i * 0x20);
-                        f32 wx = veh->m_matrix.right.x * sp[0] + veh->m_matrix.up.x * sp[1] + veh->m_matrix.at.x * sp[2] + veh->m_matrix.pos.x;
-                        f32 wy = veh->m_matrix.right.y * sp[0] + veh->m_matrix.up.y * sp[1] + veh->m_matrix.at.y * sp[2] + veh->m_matrix.pos.y;
-                        f32 r = sp[3];
+                    for (s32 i = 0; i < (s32)colModel->m_nNumSpheres; i++) {
+                        CColSphere& sphere = colModel->m_pSpheres[i];
+                        f32 wx = veh->m_matrix.right.x * sphere.m_vecCenter.x +
+                                  veh->m_matrix.up.x * sphere.m_vecCenter.y +
+                                  veh->m_matrix.at.x * sphere.m_vecCenter.z +
+                                  veh->m_matrix.pos.x;
+                        f32 wy = veh->m_matrix.right.y * sphere.m_vecCenter.x +
+                                  veh->m_matrix.up.y * sphere.m_vecCenter.y +
+                                  veh->m_matrix.at.y * sphere.m_vecCenter.z +
+                                  veh->m_matrix.pos.y;
+                        f32 r = sphere.m_fRadius;
                         if (x1 < wx + r && wx - r < x2 && y1 < wy + r && wy - r < y2) {
                             hit = true;
                         }
                     }
                     if (hit) {
-                        CVectorPad speed = *(CVectorPad*)((u8*)veh + 0x140);
+                        CVectorPad speed = veh->m_vecFrictionMoveSpeed;
                         bool clearX = ((x1 + x2) * 0.5f < veh->m_matrix.pos.x) ? (speed.x > 0.0f) : (speed.x < 0.0f);
                         if (!clearX) speed.x = 0.0f;
                         bool clearY = ((y1 + y2) * 0.5f < veh->m_matrix.pos.y) ? (speed.y > 0.0f) : (speed.y < 0.0f);
                         if (!clearY) speed.y = 0.0f;
-                        FUN_003562c0(veh, &speed);
+                        veh->SetFrictionMoveSpeed(speed);
                     }
                 }
             }
@@ -3088,35 +3081,34 @@ void FUN_001990e8(f32 x1, f32 y1, f32 x2, f32 y2, f32 x1b, f32 y1b, f32 x2b, f32
     }
 }
 
-void FUN_00199458(f32 x1, f32 y1, f32 x2, f32 y2, f32, f32, f32, f32, CPtrListDoubleLink* list) {
+void CWorld_CallOffChaseForAreaSectorListPeds(f32 x1, f32 y1, f32 x2, f32 y2, f32, f32, f32, f32, CPtrListDoubleLink* list) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     while (node != NULL) {
-        CEntity* ped = (CEntity*)node->pItem;
+        CPed* ped = static_cast<CPed*>(node->pItem);
         node = node->pPrev;
-        if ((u16)ped->m_n54 != D_00486468) {
-            ped->m_n54 = D_00486468;
-            CEntity* player = FUN_0024a430();
-            if (ped != player && *(CEntity**)((u8*)ped + 0x2A4) != player &&
+        if (ped->m_nScanCode != (s16)CWorld::GetCurrentScanCode()) {
+            ped->m_nScanCode = CWorld::GetCurrentScanCode();
+            if (ped != static_cast<CPed*>(FUN_0024a430()) &&
+                ped->m_leader != static_cast<CPed*>(FUN_0024a430()) &&
                 x1 < ped->m_matrix.pos.x && ped->m_matrix.pos.x < x2 &&
                 y1 < ped->m_matrix.pos.y && ped->m_matrix.pos.y < y2) {
-                CEntity* owner = *(CEntity**)((u8*)ped + 0x8A0);
-                bool ok = (owner == player);
+                bool ok = (ped->m_pedInObjective == static_cast<CPed*>(FUN_0024a430()));
                 if (!ok) {
-                    CEntity* veh = *(CEntity**)((u8*)ped + 0x484);
-                    if (veh != NULL && veh == FUN_0024a2d0()) {
+                    CVehicle* veh = ped->m_carInObjective;
+                    if (veh != NULL && veh == static_cast<CVehicle*>(FUN_0024a2d0())) {
                         ok = true;
                     }
                 }
                 if (ok) {
-                    s32 pedType = *(s32*)((u8*)ped + 0x8C4);
-                    if (pedType != 0x3A && pedType != 0x39) {
-                        s32 state = *(s32*)((u8*)ped + 0x8A4);
-                        if (state == 8 || state == 0x12 || state == 9) {
+                    s32 pedState = ped->m_nPedState;
+                    if (pedState != 0x3A && pedState != 0x39) {
+                        s32 objective = ped->m_objective;
+                        if (objective == 8 || objective == 0x12 || objective == 9) {
                             if (FUN_001fd9e0(ped) == 0) {
-                                *(u32*)((u8*)ped + 0x280) = 0;
+                                ped->m_prevObjective = 0;
                                 FUN_002190c0(ped, 1);
                             } else {
-                                if (*(s32*)((u8*)ped + 0x550) == 6) {
+                                if (ped->m_nPedType == 6) {
                                     FUN_003271e8(ped);
                                 } else {
                                     FUN_00201ef0(ped);
