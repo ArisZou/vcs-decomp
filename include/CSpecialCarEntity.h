@@ -1,12 +1,11 @@
 #ifndef CSPECIALCARENTITY_H
 #define CSPECIALCARENTITY_H
 
-#include "CEntity.h"
+#include "CPhysical.h"
 
 struct CSpecialCarAttachment;
 
-struct CSpecialCarEntity : public CEntity {
-    u8 m_pad060[0x100];              // 0x060..0x15F
+struct CSpecialCarEntity : public CPhysical {
     CSpecialCarAttachment* m_pAttachedEntity; // 0x160
     u8 m_pad164[0x18];               // 0x164..0x17B
     s32 m_nSubType;                  // 0x17C

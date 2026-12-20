@@ -13,6 +13,7 @@ class CPed;
 class CObject;
 struct CPedAttractor;
 struct C2dEffect;
+struct CSpecialCarEntity;
 
 enum ePedAttractorType {
     ATTRACTOR_ATM = 0,
@@ -1040,6 +1041,12 @@ public:
     void PositionAttachedPed() __asm__("FUN_00213fb8");
     void Undress(const char* name) __asm__("FUN_00214900");
     void AdjustPedPositionInCar(CVectorPad& pos) __asm__("FUN_00214ad0");
+    void KnockPedUpBySpecialCar(CSpecialCarEntity* car) __asm__("FUN_00214bc0");
+    void MoveToNearestPathNode() __asm__("FUN_00215190");
+    void FadeOutSwimIncompatibleAnims(void* clump) __asm__("FUN_002153d0");
+    void ConvertAnimToSwim(void* clump, s32* group, s32* animId) __asm__("FUN_00215560");
+    void ConvertAnimFromSwim(void* clump, s32* group, s32* animId) __asm__("FUN_002155f0");
+    void TranslateAnim(void* clump, s32* group, s32* animId) __asm__("FUN_002156c0");
     static s32 IsExitPosClear(CPhysical* phys, CVehicle* veh, const CVectorPad* vehPos, const CVectorPad* testPos);
     bool PositionPedOutOfCollision();
     bool PositionPedOutOfCollisionFallback();
