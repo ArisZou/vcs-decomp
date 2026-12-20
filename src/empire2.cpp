@@ -341,7 +341,7 @@ extern "C" {
     void FUN_002ef1e8(u8* self, u8* entry);
     void FUN_002ef390(u8* self, u8* ped);
 
-    void FUN_002ec8f8(void* self, s32 idx);
+    void UpdateNearbyEntityGrid(CNearbyEntityGrids* self, s32 idx) __asm__("FUN_002ec8f8");
     CEmpireMgr* InitializeEmpireMgr(CEmpireMgr* mgr) __asm__("FUN_002e3568");
     void DestroyEmpireMgr(CEmpireMgr* mgr, u32 flags) __asm__("FUN_002e4278");
     void UpdateEmpireSites(CEmpireMgr* mgr) __asm__("FUN_002e4428");
@@ -3660,15 +3660,13 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec8b0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" {
-    void FUN_002bf1a8(CRect* r);
-    s32 FUN_00219d50(void* ped);
-    void FUN_002ed948(f32* entry);
-}
+void InitialiseRect(CRect* rect) __asm__("FUN_002bf1a8");
+void UpdateEntityGridEntryVector(CEntityGridEntry* entry) __asm__("FUN_002ed948");
 
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
-    CNearbyEntityGrids* self = (CNearbyEntityGrids*)selfPtr;
+// Regrids nearby entities around the current target into grid idx:
+// 0 = peds (40m), 1 = vehicles (80m), 2 = objects (20m).
+void UpdateNearbyEntityGrid(CNearbyEntityGrids* self, s32 idx) {
     CEntityGrid* grid = &self->m_aGrids[idx];
 
     f32 radius = 0.0f;
@@ -3682,7 +3680,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
 
     CEntity* target = self->m_pTarget;
     CRect bounds;
-    FUN_002bf1a8(&bounds);
+    InitialiseRect(&bounds);
     bounds.left = target->m_matrix.pos.x - radius;
     bounds.right = target->m_matrix.pos.x + radius;
     bounds.bottom = target->m_matrix.pos.y - radius;
@@ -3708,20 +3706,14 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
         for (s32 sectorX = x1; sectorX <= x2; sectorX++) {
             CPtrListDoubleLink* list = NULL;
             if (idx == 1) {
-                CSector* sector = FUN_00472698(sectorX, sectorY);
+                CSector* sector = CWorld::GetSector(sectorX, sectorY);
                 list = &sector->m_vehicles;
-            } else if (idx < 2) {
-                if (idx == 0) {
-                    CSector* sector = FUN_00472698(sectorX, sectorY);
-                    list = &sector->m_peds;
-                } else {
-                    list = NULL;
-                }
+            } else if (idx == 0) {
+                CSector* sector = CWorld::GetSector(sectorX, sectorY);
+                list = &sector->m_peds;
             } else if (idx == 2) {
-                CSector* sector = FUN_00472698(sectorX, sectorY);
+                CSector* sector = CWorld::GetSector(sectorX, sectorY);
                 list = &sector->m_objects;
-            } else {
-                list = NULL;
             }
 
             if (list == NULL || list->m_pNode == NULL) {
@@ -3730,14 +3722,14 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
 
             CPtrNodeDoubleLink* node = list->m_pNode;
             do {
-                CEntity* candidate = (CEntity*)node->pItem;
+                CEntity* candidate = static_cast<CEntity*>(node->pItem);
                 f32 dx = candidate->m_matrix.pos.x - target->m_matrix.pos.x;
                 f32 dy = candidate->m_matrix.pos.y - target->m_matrix.pos.y;
                 f32 distSq = dx * dx + dy * dy;
 
                 if (distSq <= radiusSq) {
                     CBaseModelInfo* info = CModelInfo::ms_modelInfoPtrs[candidate->m_nModelIndex];
-                    CColModel* col = (CColModel*)info->m_pColModel;
+                    CColModel* col = info->GetColModel();
                     if (col->m_boundBox.m_vecMax.z - col->m_boundBox.m_vecMin.z >= 0.2f) {
                         f32 dist = CVectorSqrt(distSq);
 
@@ -3764,7 +3756,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                                 CEntityGridEntry* dst = &grid->m_aEntries[i + 1];
 
                                 if (src->m_pEntity != NULL) {
-                                    FUN_0036d4f8(src->m_pEntity, &src->m_pEntity);
+                                    src->m_pEntity->CleanUpOldReference(&src->m_pEntity);
                                 }
 
                                 dst->m_vecVelocity = src->m_vecVelocity;
@@ -3780,18 +3772,18 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                                 dst->m_nFlags = (dst->m_nFlags & ~7u) | (src->m_nFlags & 7u);
 
                                 if (dst->m_pEntity != NULL) {
-                                    FUN_0036d480(dst->m_pEntity, &dst->m_pEntity);
+                                    dst->m_pEntity->RegisterReference(&dst->m_pEntity);
                                 }
                             }
                         }
 
                         CEntityGridEntry* dst = &grid->m_aEntries[insertIndex];
                         if (dst->m_pEntity != NULL) {
-                            FUN_0036d4f8(dst->m_pEntity, &dst->m_pEntity);
+                            dst->m_pEntity->CleanUpOldReference(&dst->m_pEntity);
                         }
                         dst->m_pEntity = candidate;
                         if (candidate != NULL) {
-                            FUN_0036d480(candidate, &dst->m_pEntity);
+                            candidate->RegisterReference(&dst->m_pEntity);
                         }
                         dst->m_fDistance = dist;
                         dst->m_fMinX = col->m_boundBox.m_vecMin.x;
@@ -3820,8 +3812,8 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
         for (s32 i = 0; i < count; i++) {
             CEntityGridEntry* entry = &self->m_aGrids[1].m_aEntries[i];
             CEntity* entity = entry->m_pEntity;
-            FUN_002ed948((f32*)entry);
-            CColModel* col = (CColModel*)CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->m_pColModel;
+            UpdateEntityGridEntryVector(entry);
+            CColModel* col = CModelInfo::ms_modelInfoPtrs[entity->m_nModelIndex]->GetColModel();
             entry->m_nFlags &= ~1u;
             entry->m_fZOffset = -col->m_boundBox.m_vecMin.z;
         }
@@ -3830,10 +3822,10 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
             s32 count = self->m_aGrids[0].m_nCount;
             for (s32 i = 0; i < count; i++) {
                 CEntityGridEntry* entry = &self->m_aGrids[0].m_aEntries[i];
-                if (FUN_00219d50(entry->m_pEntity) != 0) {
+                if (static_cast<CPed*>(entry->m_pEntity)->IsInVehicle() != 0) {
                     entry->m_nFlags |= 2u;
                 }
-                FUN_002ed948((f32*)entry);
+                UpdateEntityGridEntryVector(entry);
                 entry->m_fRadius = 0.4f;
                 entry->m_fZOffset = -1.04f;
                 entry->m_nFlags |= 1u;
@@ -3846,7 +3838,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
             if (gridCount > 0) {
                 for (s32 i = 0; i < gridCount && groupIDCount < 0x800; i++) {
                     CEntityGridEntry* entry = &self->m_aGrids[0].m_aEntries[i];
-                    CPed* ped = (CPed*)entry->m_pEntity;
+                    CPed* ped = static_cast<CPed*>(entry->m_pEntity);
                     groupIDs[groupIDCount] = i;
                     bool hasPartner = false;
                     if (ped->m_nMoveState < 2) {
@@ -3854,7 +3846,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                             if (i == j) {
                                 continue;
                             }
-                            CPed* other = (CPed*)self->m_aGrids[0].m_aEntries[j].m_pEntity;
+                            CPed* other = static_cast<CPed*>(self->m_aGrids[0].m_aEntries[j].m_pEntity);
                             if (other->m_nMoveState >= 2) {
                                 continue;
                             }
@@ -3888,12 +3880,12 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                     f32 maxY = 0.0f;
                     s32 firstId = groupIDs[pos];
                     if (firstId != -1) {
-                        CPed* firstPed = (CPed*)self->m_aGrids[0].m_aEntries[firstId].m_pEntity;
+                        CPed* firstPed = static_cast<CPed*>(self->m_aGrids[0].m_aEntries[firstId].m_pEntity);
                         s32 k = pos;
                         while (groupIDs[k] != -1) {
                             s32 memberId = groupIDs[k];
                             if (memberId != firstId) {
-                                CPed* other = (CPed*)self->m_aGrids[0].m_aEntries[memberId].m_pEntity;
+                                CPed* other = static_cast<CPed*>(self->m_aGrids[0].m_aEntries[memberId].m_pEntity);
                                 f32 dx = other->m_matrix.pos.x - firstPed->m_matrix.pos.x;
                                 f32 dy = other->m_matrix.pos.y - firstPed->m_matrix.pos.y;
                                 f32 dz = other->m_matrix.pos.z - firstPed->m_matrix.pos.z;
@@ -3925,8 +3917,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
             CEntityGridEntry* entry = &self->m_aGrids[2].m_aEntries[i];
             CEntity* entity = entry->m_pEntity;
             s16 modelIndex = entity->m_nModelIndex;
-            CColModel* col = (CColModel*)CModelInfo::ms_modelInfoPtrs[modelIndex]->m_pColModel;
-            bool found = false;
+            CColModel* col = CModelInfo::ms_modelInfoPtrs[modelIndex]->GetColModel();
 
             if (i > 0) {
                 CEntityGridEntry* prev = &self->m_aGrids[2].m_aEntries[0];
@@ -3935,10 +3926,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                 entry->m_fMinX = prev->m_fMinX;
                 entry->m_fMinY = prev->m_fMinY;
                 entry->m_fRadius = prev->m_fRadius;
-                found = true;
-            }
-
-            if (!found) {
+            } else {
                 f32 zMin = col->m_boundBox.m_vecMin.z;
                 f32 minX = 999999.0f;
                 f32 minY = 999999.0f;
@@ -3976,7 +3964,7 @@ extern "C" void FUN_002ec8f8(void* selfPtr, s32 idx) {
                 }
             }
 
-            CColModel* endCol = (CColModel*)CModelInfo::ms_modelInfoPtrs[modelIndex]->m_pColModel;
+            CColModel* endCol = CModelInfo::ms_modelInfoPtrs[modelIndex]->GetColModel();
             entry->m_fZOffset = -endCol->m_boundBox.m_vecMin.z;
         }
     }
@@ -4008,7 +3996,7 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ed838);
 extern "C" void FUN_002ed8e8(void* self) {
     u32 r = (u32)D_004CD124 % 0x12;
     if (r % 6 == 0) {
-        FUN_002ec8f8(self, r / 6);
+        UpdateNearbyEntityGrid(static_cast<CNearbyEntityGrids*>(self), r / 6);
     }
 }
 #else
