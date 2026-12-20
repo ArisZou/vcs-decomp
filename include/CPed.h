@@ -722,7 +722,10 @@ public:
     u32 m_objectiveTimer;       // 0x6DC..0x6DF
     u32 m_duckTimer;            // 0x6E0..0x6E3
     u32 m_duckAndCoverTimer;    // 0x6E4..0x6E7
-    u32 m_nDeathTime;           // 0x6E8..0x6EB
+    union {
+        u32 m_nDeathTime;           // 0x6E8..0x6EB
+        u32 m_bloodyFootprintCountOrDeathTime;
+    };
     union {
         u32 m_nField6EC;        // 0x6EC..0x6EF
         u32 m_shotTime;         // 0x6EC..0x6EF
@@ -1090,6 +1093,13 @@ public:
     static void ClimbStartCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00211d28");
     void StartClimb(CPedClimbData* data) __asm__("FUN_00211e50");
     void FinishClimb() __asm__("FUN_00211f70");
+    void FindClimbObstacle(CPedClimbData* data) __asm__("FUN_002159e8");
+    void SetJump() __asm__("FUN_00212290");
+    static void FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00212510");
+    static void FinishHitHeadCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_00212d50");
+    void SetRadioStation() __asm__("FUN_00212e80");
+    void WarpPedIntoCar(CVehicle* car) __asm__("FUN_00212fd0");
+    void WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) __asm__("FUN_00213308");
     void ProcessClimb() __asm__("FUN_00212030");
     void SetChat(CEntity* chatWith, u32 time) __asm__("FUN_0020aab0");
     void SetObjectiveTimer(s32 time) __asm__("FUN_003bb3d8");
@@ -1156,6 +1166,7 @@ public:
     void SetFall(s32 extraTime, s32 animId, u8 flags) __asm__("FUN_002022f0");
     CAnimBlendAssociation* GetAnimAssociation(void* clump, s32 animId) __asm__("FUN_002159a8");
     CAnimBlendAssociation* BlendAnimation(f32 blendDelta, void* clump, s32 groupId, s32 animId) __asm__("FUN_00215868");
+    CAnimBlendAssociation* AddAnimation(void* clump, s32 groupId, s32 animId) __asm__("FUN_00215928");
     void Say(s32 soundId) __asm__("FUN_00174a90");
     void SetMyVehicle(CVehicle* veh) __asm__("FUN_002195d8");
     static void PedSetOutCarCB(CAnimBlendAssociation* assoc, CPed* ped) __asm__("FUN_001fde18");

@@ -143,6 +143,8 @@ struct CPedModelInfo : CBaseModelInfo {
     s32 m_pedStatType;       // 0x38
     s32 m_carsCanDrive;      // 0x3C
     CColModel* m_hitColModel; // 0x40
+    s8 radio1;                // 0x44
+    s8 radio2;                // 0x45
 };
 
 struct CXtraCompsModelInfo {

@@ -163,7 +163,7 @@ extern "C" {
     void* FUN_0023ac08(void* ped);
     void* FUN_0024a2d0(void* ped);
     void* FUN_0024a430(void);
-    s32 FUN_0024e878(void* animHier);
+    u8* FUN_0024e878(void* animHier);
     s32 FUN_0024e880(void* animHier, s32 boneId);
     void FUN_00266e80(f32 dist, void* paths, s32 type, void* startPos, s32 startNodeId,
                       void* endPos, CPathNode** outNodes, s16* outCount, s32 maxNodes,
@@ -4188,158 +4188,168 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212030);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00212290(u8* ped) {
-    s32 data[8];
-    if (FUN_00219d50(ped) != 0) {
+void CPed::SetJump() {
+    CPedClimbData climbData;
+    if (IsInVehicle() != 0) {
         return;
     }
-    s32 state = *(s32*)(ped + 0x8c4);
-    if (state == 0x2b || state == 0x2c) {
+    if (m_nPedState == PED_JUMP || m_nPedState == PED_CLIMB) {
         return;
     }
-    if ((*(u64*)(ped + 0xe8) >> 0x28 & 1ULL) != 0) {
-        FUN_002159e8(ped, data);
-        if (data[0] != 0) {
-            FUN_00211e50(ped, data);
+    if (m_bIsInWater) {
+        FindClimbObstacle(&climbData);
+        if (climbData.m_bFound != 0) {
+            StartClimb(&climbData);
         }
         return;
     }
-    if (FUN_002159a8(ped, *(void**)(ped + 0x50), 0x88) != NULL ||
-        FUN_002159a8(ped, *(void**)(ped + 0x50), 0x8a) != NULL) {
+    if (GetAnimAssociation(m_pRwObject, 0x88) != NULL ||
+        GetAnimAssociation(m_pRwObject, 0x8a) != NULL) {
         return;
     }
-    if (*(s8*)(ped + 0x137) == 0x1a &&
-        *(f32*)(ped + 0x10) * *(f32*)(ped + 0x120) +
-        *(f32*)(ped + 0x14) * *(f32*)(ped + 0x124) +
-        *(f32*)(ped + 0x18) * *(f32*)(ped + 0x128) < 0.0f) {
+    if (m_nSurfaceTouched == SURFACE_STEEP_CLIFF &&
+        DotProduct(GetForward(), DamageNormal()) < 0.0f) {
         return;
     }
-    if ((1UL << *(s32*)(*(s8*)(ped + 0x789) * 0x1c + ped + 0x578) & 0xe3afffffeUL) != 0) {
-        u8* a = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xd6);
-        if (a != NULL) *(f32*)(a + 0x24) = -1000.0f;
-        a = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xd7);
-        if (a != NULL) *(f32*)(a + 0x24) = -1000.0f;
-        a = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xd8);
-        if (a != NULL) *(f32*)(a + 0x24) = -1000.0f;
-        a = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 0xd9);
-        if (a != NULL) *(f32*)(a + 0x24) = -1000.0f;
+    if (((1UL << GetWeapon()->m_eWeaponType) & 0xe3afffffeUL) != 0) {
+        CAnimBlendAssociation* assoc = GetAnimAssociation(m_pRwObject, 0xd6);
+        if (assoc != NULL) assoc->m_fBlendDelta = -1000.0f;
+        assoc = GetAnimAssociation(m_pRwObject, 0xd7);
+        if (assoc != NULL) assoc->m_fBlendDelta = -1000.0f;
+        assoc = GetAnimAssociation(m_pRwObject, 0xd8);
+        if (assoc != NULL) assoc->m_fBlendDelta = -1000.0f;
+        assoc = GetAnimAssociation(m_pRwObject, 0xd9);
+        if (assoc != NULL) assoc->m_fBlendDelta = -1000.0f;
     }
-    if ((*(u64*)(ped + 0xe8) & 0x10000000000ULL) == 0) {
-        *(u64*)(ped + 0x1d0) &= ~0x400000000000000ULL;
+    if (!m_bIsInWater) {
+        b1A4_2 = false;
     } else {
-        *(u64*)(ped + 0x1d0) |= 0x400000000000000ULL;
+        b1A4_2 = true;
     }
-    FUN_00392e68(ped);
-    FUN_00219340(ped, 0x2b);
-    void* assoc = FUN_00215928(ped, *(void**)(ped + 0x50), 0, 0x88);
-    FUN_0018ece8(assoc, (void (*)(void*, void*))FUN_00212510, ped);
-    *(u32*)(ped + 0x1c4) = 0;
-    *(f32*)(ped + 0x8e4) = *(f32*)(ped + 0x8e0);
+    SetStoredState();
+    SetPedState(PED_JUMP);
+    CAnimBlendAssociation* jumpAssoc = AddAnimation(m_pRwObject, 0, 0x88);
+    FUN_0018ece8(jumpAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishLaunchCB), this);
+    m_fFallDistance = 0.0f;
+    m_fRotationDest = m_fRotationCur;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212290);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00212510(u8* assoc, u8* ped) {
-    Vec4Pad probe;
-    Vec4Pad vel;
-    Vec4Pad bonePos;
-    if (*(s32*)(ped + 0x8c4) != 0x2b) {
+void CPed::FinishLaunchCB(CAnimBlendAssociation* assoc, CPed* ped) {
+    if (ped->m_nPedState != PED_JUMP) {
         return;
     }
-    f32 stepX = *(f32*)(ped + 0x10) * 0.09f;
-    f32 stepY = *(f32*)(ped + 0x14) * 0.09f;
-    f32 stepZ = *(f32*)(ped + 0x18) * 0.09f;
-    f32 bx = *(f32*)(ped + 0x30) + stepX;
-    f32 by = *(f32*)(ped + 0x34) + stepY;
-    f32 bz = *(f32*)(ped + 0x38) + stepZ +
-             *(f32*)(*(s32*)(*(s32*)(D_00486518[*(s16*)(ped + 0x56)] + 0x14) + 0x38) + 0x48) + 0.35f;
+    CVectorPad probe;
+    CVectorPad vel;
+    CVectorPad bonePos;
+    const CVectorPad& forward = ped->GetForward();
+    const CVectorPad& right = ped->GetRight();
+    const CVectorPad& pos = ped->GetPosition();
+    f32 stepX = forward.x * 0.09f;
+    f32 stepY = forward.y * 0.09f;
+    f32 stepZ = forward.z * 0.09f;
+    f32 bx = pos.x + stepX;
+    f32 by = pos.y + stepY;
+    f32 bz = pos.z + stepZ +
+             CModelInfo::ms_modelInfoPtrs[ped->m_nModelIndex]->GetColModel()->m_pSpheres[2].m_vecCenter.z + 0.35f;
     s32 hit = 0;
-    if ((*(u64*)(ped + 0xe8) >> 0x28 & 1ULL) == 0) {
+    if (!ped->m_bIsInWater) {
         probe.x = bx; probe.y = by; probe.z = bz;
         hit = FUN_00197908(0.25f, &probe, NULL, 1, 1, 0, 1, 0, 0);
         if (hit == 0) {
-            probe.x = bx + *(f32*)(ped + 0x10) * 0.15f;
-            probe.y = by + *(f32*)(ped + 0x14) * 0.15f;
-            probe.z = bz + *(f32*)(ped + 0x18) * 0.15f + 0.15f;
+            probe.x = bx + forward.x * 0.15f;
+            probe.y = by + forward.y * 0.15f;
+            probe.z = bz + forward.z * 0.15f + 0.15f;
             hit = FUN_00197908(0.25f, &probe, NULL, 1, 1, 0, 1, 0, 0);
         }
     }
     if (hit != 0) {
-        *(u32*)(assoc + 8) |= 4U;
-        u8* landAssoc = (u8*)FUN_00215868(8.0f, ped, *(void**)(ped + 0x50), 0, 0x29);
-        *(u32*)(landAssoc + 8) &= ~8U;
-        FUN_0018ece8(landAssoc, (void (*)(void*, void*))FUN_00212d50, ped);
-        *(u64*)(ped + 0x1c8) |= 0x2000ULL;
+        assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+        CAnimBlendAssociation* landAssoc = ped->BlendAnimation(8.0f, ped->m_pRwObject, 0, 0x29);
+        landAssoc->m_nFlags &= ~ASSOC_FADEOUTWHENDONE;
+        FUN_0018ece8(landAssoc, reinterpret_cast<void (*)(void*, void*)>(FinishHitHeadCB), ped);
+        ped->bIsLanding = true;
         return;
     }
     f32 spd = 0.1f;
-    u8* runAssoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 5);
+    CAnimBlendAssociation* runAssoc = ped->GetAnimAssociation(ped->m_pRwObject, 5);
     if (runAssoc != NULL) {
-        spd = *(f32*)(runAssoc + 0x10) * 0.049999997f + 0.17f;
+        spd = runAssoc->m_fBlendAmount * 0.049999997f + 0.17f;
     } else {
-        u8* walkAssoc = (u8*)FUN_002159a8(ped, *(void**)(ped + 0x50), 4);
+        CAnimBlendAssociation* walkAssoc = ped->GetAnimAssociation(ped->m_pRwObject, 4);
         if (walkAssoc != NULL) {
-            spd += *(f32*)(walkAssoc + 0x10) * 0.07f;
+            spd += walkAssoc->m_fBlendAmount * 0.07f;
         }
     }
-    f32 jumpMul = ((*(u64*)(ped + 0xe8) & 0x10000000000ULL) != 0) ? 1.75f : 1.0f;
-    if (FUN_0020c310(ped) == 0 && (*(s32*)(ped + 0x8a0) == 0 || FUN_0020c310(*(u8**)(ped + 0x8a0)) == 0)) {
-        FUN_00347d20(0.0f, 0.0f, jumpMul * 4.5f, ped);
+    f32 jumpMul = ped->m_bIsInWater ? 1.75f : 1.0f;
+    if (!ped->IsPlayer() && (ped->m_pedInObjective == NULL || !ped->m_pedInObjective->IsPlayer())) {
+        ped->ApplyMoveForce(0.0f, 0.0f, jumpMul * 4.5f);
     } else {
-        FUN_00347d20(0.0f, 0.0f, jumpMul * 8.5f, ped);
+        ped->ApplyMoveForce(0.0f, 0.0f, jumpMul * 8.5f);
     }
-    f32 curVx = *(f32*)(ped + 0x140);
-    f32 curVy = *(f32*)(ped + 0x144);
-    if (curVx * curVx + curVy * curVy < spd * spd || *(s32*)(ped + 0x514) != 0) {
-        vel.z = *(f32*)(ped + 0x148);
-        vel.w = *(f32*)(ped + 0x14c);
-        if (*(u8**)(ped + 0x514) == NULL) {
-            f32 rot = (FUN_002a2e30(D_006F4540) == 0) ? *(f32*)(ped + 0x8e0) : FUN_001f24f0(*(f32*)(ped + 0x8e0), ped);
-            vel.x = -spd * FUN_0044a2d0(rot);
-            vel.y = spd * FUN_0044a0e0(rot);
+    f32 curVx = ped->m_vecFrictionMoveSpeed.x;
+    f32 curVy = ped->m_vecFrictionMoveSpeed.y;
+    if (curVx * curVx + curVy * curVy < spd * spd || ped->m_pCurrentPhysSurface != NULL) {
+        vel = ped->m_vecFrictionMoveSpeed;
+        if (ped->m_pCurrentPhysSurface == NULL) {
+            f32 vx;
+            f32 vy;
+            if (FUN_002a2e30(D_006F4540) != 0) {
+                f32 angle = FUN_001f24f0(ped->m_fRotationCur, ped);
+                vx = -spd * FUN_0044a2d0(angle);
+                vy = spd * FUN_0044a0e0(angle);
+            } else {
+                vx = -spd * FUN_0044a2d0(ped->m_fRotationCur);
+                vy = spd * FUN_0044a0e0(ped->m_fRotationCur);
+            }
+            vel.x = vx;
+            vel.y = vy;
         } else {
-            u8* ground = *(u8**)(ped + 0x514);
-            f32 rot = *(f32*)(ped + 0x8e0);
-            vel.x = -spd * FUN_0044a2d0(rot) + *(f32*)(ground + 0x140);
-            vel.y = spd * FUN_0044a0e0(rot) + *(f32*)(ground + 0x144);
+            CPhysical* ground = static_cast<CPhysical*>(ped->m_pCurrentPhysSurface);
+            f32 rot = ped->m_fRotationCur;
+            vel.x = -spd * FUN_0044a2d0(rot) + ground->m_vecFrictionMoveSpeed.x;
+            vel.y = spd * FUN_0044a0e0(rot) + ground->m_vecFrictionMoveSpeed.y;
         }
-        FUN_003562c0(ped, &vel);
+        ped->SetFrictionMoveSpeed(vel);
     }
-    *(u64*)(ped + 0x1c8) = (*(u64*)(ped + 0x1c8) & ~1ULL) | 0x1000ULL;
-    *(f32*)(assoc + 0x24) = -1000.0f;
-    if ((*(u64*)(ped + 0x1d0) & 0x400000000000000ULL) == 0) {
-        FUN_00215928(ped, *(void**)(ped + 0x50), 0, 0x89);
+    ped->bIsStanding = false;
+    ped->bIsInTheAir = true;
+    assoc->m_fBlendDelta = -1000.0f;
+    if (!ped->b1A4_2) {
+        ped->AddAnimation(ped->m_pRwObject, 0, 0x89);
     }
-    if ((*(u64*)(ped + 0x1d8) & 0x3000ULL) != 0) {
-        void* hier = FUN_0019b478(*(void**)(ped + 0x50));
-        s32 bIdx = FUN_0024e880(hier, *(s32*)(*(s32*)(ped + 0x2e0) + 0x14));
-        u8* mats = (u8*)FUN_0024e878(hier);
+    if ((ped->m_nPedFlags2 & 0x3000ULL) != 0) {
+        void* hier = FUN_0019b478(ped->m_pRwObject);
+        s32 bIdx = FUN_0024e880(hier, ped->m_pFrames[9]->m_nBoneId);
+        u8* mats = FUN_0024e878(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
         FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
-        bonePos.x += *(f32*)(ped + 0x10) * 0.2f;
-        bonePos.y += *(f32*)(ped + 0x14) * 0.2f;
-        bonePos.z = (bonePos.z - 0.1f) + *(f32*)(ped + 0x18) * 0.2f;
-        FUN_003898e8(*(f32*)(ped + 0x10) * 0.26f, *(f32*)(ped + 0x14) * 0.26f,
-                     *(f32*)(ped + 0x00) * 0.14f, *(f32*)(ped + 0x04) * 0.14f,
+        bonePos.x += forward.x * 0.2f;
+        bonePos.y += forward.y * 0.2f;
+        bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
+        FUN_003898e8(forward.x * 0.26f, forward.y * 0.26f,
+                     right.x * 0.14f, right.y * 0.14f,
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
 
-        bIdx = FUN_0024e880(hier, *(s32*)(*(s32*)(ped + 0x2e4) + 0x14));
-        mats = (u8*)FUN_0024e878(hier);
+        hier = FUN_0019b478(ped->m_pRwObject);
+        bIdx = FUN_0024e880(hier, ped->m_pFrames[10]->m_nBoneId);
+        mats = FUN_0024e878(hier);
         bonePos.x = 0.0f; bonePos.y = 0.0f; bonePos.z = 0.0f;
         FUN_00175338(&bonePos, &bonePos, 1, mats + bIdx * 0x40);
-        bonePos.x += *(f32*)(ped + 0x10) * 0.2f;
-        bonePos.y += *(f32*)(ped + 0x14) * 0.2f;
-        bonePos.z = (bonePos.z - 0.1f) + *(f32*)(ped + 0x18) * 0.2f;
-        FUN_003898e8(*(f32*)(ped + 0x10) * 0.26f, *(f32*)(ped + 0x14) * 0.26f,
-                     *(f32*)(ped + 0x00) * 0.14f, *(f32*)(ped + 0x04) * 0.14f,
+        bonePos.x += forward.x * 0.2f;
+        bonePos.y += forward.y * 0.2f;
+        bonePos.z = (bonePos.z - 0.1f) + forward.z * 0.2f;
+        FUN_003898e8(forward.x * 0.26f, forward.y * 0.26f,
+                     right.x * 0.14f, right.y * 0.14f,
                      4.0f, 1.0f, 1, D_00489190, &bonePos, 0xff, 0xff, 0, 0, 3000);
-        if (*(u32*)(ped + 0x6e8) < 0x29) {
-            *(u32*)(ped + 0x6e8) = 0;
-            *(u64*)(ped + 0x1d8) &= ~0x3000ULL;
+        if (ped->m_bloodyFootprintCountOrDeathTime < 0x29) {
+            ped->m_bloodyFootprintCountOrDeathTime = 0;
+            ped->m_nPedFlags2 &= ~0x3000ULL;
         } else {
-            *(u32*)(ped + 0x6e8) -= 0x28;
+            ped->m_bloodyFootprintCountOrDeathTime -= 0x28;
         }
     }
 }
@@ -4354,16 +4364,15 @@ void func_00212D20(u8* assoc, u8* ped) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-void FUN_00212d50(u8* assoc, u8* ped) {
+void CPed::FinishHitHeadCB(CAnimBlendAssociation* assoc, CPed* ped) {
     if (assoc != NULL) {
-        *(u32*)(assoc + 8) |= 4U;
-        *(f32*)(assoc + 0x24) = -4.0f;
+        assoc->m_nFlags |= ASSOC_DELETEFADEDOUT;
+        assoc->m_fBlendDelta = -4.0f;
     }
-    s32 state = *(s32*)(ped + 0x8c4);
-    if (state == 0x2b || state == 0x2c) {
-        FUN_00392f10(ped);
+    if (ped->m_nPedState == PED_JUMP || ped->m_nPedState == PED_CLIMB) {
+        ped->RestorePreviousState();
     }
-    *(u64*)(ped + 0x1c8) &= ~0x2000ULL;
+    ped->bIsLanding = false;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212d50);
@@ -4386,23 +4395,22 @@ s32 FUN_00212dd0(u8* ped) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00212e80(u8* ped) {
-    s16 mi = *(s16*)(ped + 0x56);
-    u8* modelInfo = (mi < D_004CD10C) ? D_00486518[mi] : NULL;
-    u8* veh = *(u8**)(ped + 0x480);
-    if (FUN_0020c310(ped) == 0 && veh != NULL && *(u8**)(veh + 900) == ped) {
-        if (mi == 0x67 || mi == 0x68) {
-            *(u8*)(veh + 0x2ba) = FUN_002facd0(D_00520D60);
+void CPed::SetRadioStation() {
+    CPedModelInfo* modelInfo = static_cast<CPedModelInfo*>(CModelInfo::GetModelInfo(m_nModelIndex));
+    CVehicle* veh = m_pMyVehicle;
+    if (!IsPlayer() && veh != NULL && veh->m_pDriver == this) {
+        if (m_nModelIndex == 0x67 || m_nModelIndex == 0x68) {
+            veh->m_nRadioStation = FUN_002facd0(D_00520D60);
         } else {
-            s8 r1 = *(s8*)(modelInfo + 0x44);
-            s8 r2 = *(s8*)(modelInfo + 0x45);
-            if ((r1 != 9 && *(u8*)(veh + 0x2ba) == (u8)r1) ||
-                (r2 != 9 && *(u8*)(veh + 0x2ba) == (u8)r2)) {
+            s8 r1 = modelInfo->radio1;
+            s8 r2 = modelInfo->radio2;
+            if ((r1 != 9 && veh->m_nRadioStation == static_cast<u8>(r1)) ||
+                (r2 != 9 && veh->m_nRadioStation == static_cast<u8>(r2))) {
                 return;
             }
-            *(u8*)(veh + 0x2ba) = (FUN_00443bc8(FUN_00408058(), 2) == 0) ? (u8)r1 : (u8)r2;
-            if (*(s8*)(veh + 0x2ba) == 9) {
-                *(s8*)(veh + 0x2ba) = (s8)((FUN_00408058() & 0xffff) % 9);
+            veh->m_nRadioStation = (FUN_00443bc8(FUN_00408058(), 2) == 0) ? static_cast<u8>(r1) : static_cast<u8>(r2);
+            if (veh->m_nRadioStation == 9) {
+                veh->m_nRadioStation = static_cast<u8>((FUN_00408058() & 0xffff) % 9);
             }
         }
     }
@@ -4412,60 +4420,60 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212e80);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00212fd0(u8* ped, u8* veh) {
-    if (*(s32*)(ped + 0x8c4) == 0x12) {
-        FUN_003021c0(ped);
+void CPed::WarpPedIntoCar(CVehicle* car) {
+    if (m_nPedState == 0x12) {
+        QuitEnteringCar();
     }
-    FUN_00219f08(ped, 0x45);
-    FUN_00219cb8(ped, 1);
-    FUN_002195d8(ped, veh);
-    FUN_00219340(ped, 0x37);
-    FUN_00219688(ped, veh);
-    *(u64*)(ped + 0x48) &= ~0x200ULL;
-    *(u64*)(ped + 0x1c8) &= ~0x1000ULL;
-    *(u64*)(ped + 0x1d0) |= 0x400ULL;
-    if (*(s32*)(ped + 0x8a4) == 0x12) {
-        FUN_003e8c40(veh, ped);
-    } else if (*(s32*)(ped + 0x8a4) == 0x11) {
-        if (*(s32*)(veh + 0x354) == 6 && FUN_003f3968(veh, 0) == NULL) {
-            FUN_003f3978(veh, 0, ped);
+    FUN_00219f08(this, 0x45);
+    SetInVehicle(1);
+    SetMyVehicle(car);
+    SetPedState(PED_DRIVING);
+    SetCarInObjective(car);
+    m_bFlag9 = false;
+    bIsInTheAir = false;
+    bVehExitWillBeInstant = true;
+    if (m_objective == 0x12) {
+        car->SetDriverWithFreebies(this);
+    } else if (m_objective == 0x11) {
+        if (car->m_vehType == 6 && car->GetPassenger(0) == NULL) {
+            car->SetPassenger(0, this);
         }
-        if (FUN_003f3968(veh, 0) == NULL) FUN_003f3978(veh, 0, ped);
-        else if (FUN_003f3968(veh, 1) == NULL) FUN_003f3978(veh, 1, ped);
-        else if (FUN_003f3968(veh, 2) == NULL) FUN_003f3978(veh, 2, ped);
-        else if (FUN_003f3968(veh, 3) == NULL) FUN_003f3978(veh, 3, ped);
+        if (car->GetPassenger(0) == NULL) car->SetPassenger(0, this);
+        else if (car->GetPassenger(1) == NULL) car->SetPassenger(1, this);
+        else if (car->GetPassenger(2) == NULL) car->SetPassenger(2, this);
+        else if (car->GetPassenger(3) == NULL) car->SetPassenger(3, this);
     } else {
         return;
     }
-    if (FUN_0020c310(ped) != 0) {
+    if (IsPlayer()) {
         FUN_001b9400(D_00514A90);
-        FUN_0043b370(veh);
+        FUN_0043b370(car);
     }
-    if (*(u8**)(veh + 900) != NULL && FUN_0020c310(*(u8**)(veh + 900)) != 0) {
-        *(u64*)(veh + 0x48) &= ~0x1f0ULL;
+    if (car->m_pDriver != NULL && car->m_pDriver->IsPlayer()) {
+        car->m_nEntityStatus = STATUS_PLAYER;
     } else {
-        *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1f0ULL) | 0x30ULL;
+        car->m_nEntityStatus = STATUS_PHYSICS;
     }
-    FUN_0018fa50(ped, 2);
-    FUN_00472688(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), *(f32*)(veh + 0x38), ped);
-    FUN_0018f8f8(ped);
-    if ((*(u64*)(veh + 0x260) & 0x20000000000ULL) != 0) {
-        *(u64*)(veh + 0x260) &= ~0x20000000000ULL;
+    FUN_0018fa50(this, 2);
+    SetPosn(car->m_matrix.pos.x, car->m_matrix.pos.y, car->m_matrix.pos.z);
+    FUN_0018f8f8(this);
+    if (car->m_bIsAmbulanceOnDuty) {
+        car->m_bIsAmbulanceOnDuty = false;
         D_0048A980--;
     }
-    if ((*(u64*)(veh + 0x260) & 0x40000000000ULL) != 0) {
-        *(u64*)(veh + 0x260) &= ~0x40000000000ULL;
+    if (car->m_bIsFireTruckOnDuty) {
+        car->m_bIsFireTruckOnDuty = false;
         D_0048A984--;
     }
-    if ((*(u64*)(veh + 0x260) & 0x100000000000ULL) == 0) {
-        *(u64*)(veh + 0x260) |= 0x100000000000ULL;
-        FUN_002fa458(1.0f, 1.0f, D_00520D60, *(s32*)(veh + 0x60), 0x12);
+    if (!car->m_bEngineOn) {
+        car->m_bEngineOn = true;
+        FUN_002fa458(1.0f, 1.0f, D_00520D60, car->m_audioEntityId, 0x12);
     }
-    FUN_001786b8(-1000.0f, *(void**)(ped + 0x50), 0x10);
-    FUN_0030aac8(ped, veh, *(u8**)(veh + 900) == ped);
-    FUN_002004b8(ped);
-    if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) != 0) {
-        *(u64*)(ped + 0x1c8) &= ~0x80000ULL;
+    FUN_001786b8(-1000.0f, m_pRwObject, 0x10);
+    FUN_0030aac8(this, car, car->m_pDriver == this);
+    RemoveWeaponWhenEnteringVehicle();
+    if (car->m_bIsBus) {
+        bRenderPedInCar = false;
     }
 }
 #else
@@ -4473,61 +4481,61 @@ INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00212fd0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00213308(u8* ped, u8* veh, s32 seat) {
-    if (*(s32*)(ped + 0x8c4) == 0x12) {
-        FUN_003021c0(ped);
+void CPed::WarpPedIntoCarAsPassenger(CVehicle* car, s32 position) {
+    if (m_nPedState == 0x12) {
+        QuitEnteringCar();
     }
-    FUN_00219f08(ped, 0x45);
-    FUN_00219cb8(ped, 1);
-    FUN_002195d8(ped, veh);
-    FUN_00219340(ped, 0x33);
-    FUN_00219688(ped, veh);
-    *(u64*)(ped + 0x48) &= ~0x200ULL;
-    *(u64*)(ped + 0x1c8) &= ~0x1000ULL;
-    *(u64*)(ped + 0x1d0) |= 0x400ULL;
-    if (*(s32*)(veh + 0x354) == 6) {
-        if (FUN_003f3968(veh, 0) == NULL) {
-            FUN_003f3978(veh, 0, ped);
+    FUN_00219f08(this, 0x45);
+    SetInVehicle(1);
+    SetMyVehicle(car);
+    SetPedState(0x33);
+    SetCarInObjective(car);
+    m_bFlag9 = false;
+    bIsInTheAir = false;
+    bVehExitWillBeInstant = true;
+    if (car->m_vehType == 6) {
+        if (car->GetPassenger(0) == NULL) {
+            car->SetPassenger(0, this);
         }
-    } else if (seat < 0) {
-        if (FUN_003f3968(veh, 0) == NULL) FUN_003f3978(veh, 0, ped);
-        else if (FUN_003f3968(veh, 1) == NULL) FUN_003f3978(veh, 1, ped);
-        else if (FUN_003f3968(veh, 2) == NULL) FUN_003f3978(veh, 2, ped);
-        else if (FUN_003f3968(veh, 3) == NULL) FUN_003f3978(veh, 3, ped);
-    } else if (FUN_003f3968(veh, seat) == NULL) {
-        FUN_003f3978(veh, seat, ped);
+    } else if (position < 0) {
+        if (car->GetPassenger(0) == NULL) car->SetPassenger(0, this);
+        else if (car->GetPassenger(1) == NULL) car->SetPassenger(1, this);
+        else if (car->GetPassenger(2) == NULL) car->SetPassenger(2, this);
+        else if (car->GetPassenger(3) == NULL) car->SetPassenger(3, this);
+    } else if (car->GetPassenger(position) == NULL) {
+        car->SetPassenger(position, this);
     }
-    if (FUN_0020c310(ped) != 0) {
+    if (IsPlayer()) {
         FUN_001b9400(D_00514A90);
-        FUN_0043b370(veh);
+        FUN_0043b370(car);
     }
-    if (*(u8**)(veh + 900) != NULL && FUN_0020c310(*(u8**)(veh + 900)) != 0) {
-        *(u64*)(veh + 0x48) &= ~0x1f0ULL;
+    if (car->m_pDriver != NULL && car->m_pDriver->IsPlayer()) {
+        car->m_nEntityStatus = STATUS_PLAYER;
     } else {
-        *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1f0ULL) | 0x30ULL;
+        car->m_nEntityStatus = STATUS_PHYSICS;
     }
-    FUN_0018fa50(ped, 2);
-    FUN_00472688(*(f32*)(veh + 0x30), *(f32*)(veh + 0x34), *(f32*)(veh + 0x38), ped);
-    FUN_0018f8f8(ped);
-    if ((*(u64*)(veh + 0x260) & 0x20000000000ULL) != 0) {
-        *(u64*)(veh + 0x260) &= ~0x20000000000ULL;
+    FUN_0018fa50(this, 2);
+    SetPosn(car->m_matrix.pos.x, car->m_matrix.pos.y, car->m_matrix.pos.z);
+    FUN_0018f8f8(this);
+    if (car->m_bIsAmbulanceOnDuty) {
+        car->m_bIsAmbulanceOnDuty = false;
         D_0048A980--;
     }
-    if ((*(u64*)(veh + 0x260) & 0x40000000000ULL) != 0) {
-        *(u64*)(veh + 0x260) &= ~0x40000000000ULL;
+    if (car->m_bIsFireTruckOnDuty) {
+        car->m_bIsFireTruckOnDuty = false;
         D_0048A984--;
     }
-    if ((*(u64*)(veh + 0x260) & 0x100000000000ULL) == 0) {
-        *(u64*)(veh + 0x260) |= 0x100000000000ULL;
-        FUN_002fa458(1.0f, 1.0f, D_00520D60, *(s32*)(veh + 0x60), 0x12);
+    if (!car->m_bEngineOn) {
+        car->m_bEngineOn = true;
+        FUN_002fa458(1.0f, 1.0f, D_00520D60, car->m_audioEntityId, 0x12);
     }
-    FUN_001786b8(-1000.0f, *(void**)(ped + 0x50), 0x10);
-    FUN_0030aac8(ped, veh, *(u8**)(veh + 900) == ped);
-    FUN_002004b8(ped);
-    if ((*(u64*)(veh + 0x260) & 0x2000000000000ULL) != 0) {
-        *(u64*)(ped + 0x1c8) &= ~0x80000ULL;
+    FUN_001786b8(-1000.0f, m_pRwObject, 0x10);
+    FUN_0030aac8(this, car, car->m_pDriver == this);
+    RemoveWeaponWhenEnteringVehicle();
+    if (car->m_bIsBus) {
+        bRenderPedInCar = false;
     }
-    *(u64*)(ped + 0x1c8) |= 0x100000ULL;
+    bChangedSeat = true;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/ped3", FUN_00213308);
