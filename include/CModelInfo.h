@@ -80,6 +80,13 @@ struct CSimpleModelInfo : CBaseModelInfo {
     inline bool IsGlass() const { return (m_flags & 0x6000) != 0; }
 };
 
+struct CWeaponModelInfo : CSimpleModelInfo {
+    union {
+        s32 m_animFileIndex;    // 0x40
+        char* m_animFileName;   // 0x40
+    };
+};
+
 struct CVehicleModelInfo {
     CBaseModelInfo base;        // 0x00..0x27
     u8 pad28[0x10];             // 0x28..0x37
