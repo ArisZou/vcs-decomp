@@ -325,7 +325,7 @@ extern "C" {
     extern f32 D_00488EC0;
     extern f32 D_00488EC4;
     extern void* D_0048F3D0;
-    extern CEntity* D_004CD184;
+    extern CEntity* CWorld_pIgnoreEntity __asm__("D_004CD184");
     extern void* D_0051E490;
     extern CColPoint D_004E52B0;
 
@@ -418,6 +418,26 @@ extern "C" {
     void CRestart_FindClosestPoliceRestartPoint(const CVectorPad*, CVectorPad*, f32*) __asm__("FUN_00371370");
     WaterRenderMeshSet* Renderer_CreateVuCodePacketSet(
         WaterRenderMeshSet*, void*, void*, void*, void*, void*, void*) __asm__("FUN_00371808");
+    void WellBufferMe(f32, f32, f32, f32*, f32*, s32) __asm__("FUN_00371938");
+    void CCamera_AvoidTheGeometry(f32, CCamera*, const CVectorPad*, const CVectorPad*,
+                                  CVectorPad*) __asm__("FUN_00371a98");
+    f32 NormaliseAngle(f32) __asm__("FUN_00369178");
+    f32 RwCameraGetNearClipPlane(void*) __asm__("FUN_0018f448");
+    void RwCameraSetNearClipPlane(f32, void*) __asm__("FUN_0018f3b0");
+    CPed* FindPlayerPed(void) __asm__("FUN_0024a430");
+    f32 Cos(f32) __asm__("FUN_0044a0e0");
+    f32 Sin(f32) __asm__("FUN_0044a2d0");
+    f32 Tan(f32) __asm__("FUN_0044a3c0");
+    f32 CamATan2(f32, f32) __asm__("FUN_0044a648");
+    f32 Pow(f32, f32) __asm__("FUN_0044aa28");
+    s32 MenuPrefs_GetWidescreen(void*) __asm__("FUN_002af658");
+    void MenuPrefs_Initialise(void) __asm__("FUN_00470fa8");
+    s32 CWorld_ProcessLineOfSight(const CVectorPad*, const CVectorPad*, CColPoint*, CEntity**,
+                                  s32, s32, s32, s32, s32, s32, s32, s32, s32)
+        __asm__("FUN_001908c0");
+    s32 CWorld_TestSphereAgainstWorld(f32, const CVectorPad*, void*,
+                                      s32, s32, s32, s32, s32, s32)
+        __asm__("FUN_00197908");
     void FUN_00371780(s32, s32);
     void FUN_0039e160(void*, void*, s32);
     void FUN_0039ec18(void*);
@@ -2825,36 +2845,39 @@ INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371808);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against SLUS_215.90
-extern "C" void FUN_00371938(f32 value, f32 speed, f32 rate, f32* current, f32* step, s32 wrap) {
-    f32 delta = value - *current;
-    if (wrap == 1) {
-        delta = FUN_00369178(delta);
+// WellBufferMe (logic-verified against SLUS_215.90)
+void WellBufferMe(f32 Target, f32 MaxSpeed, f32 Acceleration,
+                  f32* CurrentValue, f32* CurrentSpeed, s32 IsAngle) {
+    f32 Delta = Target - *CurrentValue;
+    if (IsAngle == 1) {
+        Delta = NormaliseAngle(Delta);
     }
-    delta *= speed;
+    f32 TargetSpeed = Delta * MaxSpeed;
 
-    f32 diff = delta - *step;
-    if (0.0f < diff) {
-        *step = *step + rate * __builtin_fabsf(diff) * CTimer::ms_fTimeStep;
+    f32 SpeedDiff = TargetSpeed - *CurrentSpeed;
+    if (0.0f < SpeedDiff) {
+        *CurrentSpeed = *CurrentSpeed
+                      + Acceleration * __builtin_fabsf(SpeedDiff) * CTimer::ms_fTimeStep;
     } else {
-        *step = *step - rate * __builtin_fabsf(diff) * CTimer::ms_fTimeStep;
+        *CurrentSpeed = *CurrentSpeed
+                      - Acceleration * __builtin_fabsf(SpeedDiff) * CTimer::ms_fTimeStep;
     }
 
-    if (delta < 0.0f) {
-        if (*step < delta) {
-            *step = delta;
+    if (TargetSpeed < 0.0f) {
+        if (*CurrentSpeed < TargetSpeed) {
+            *CurrentSpeed = TargetSpeed;
         }
     } else {
-        if (0.0f < delta && delta < *step) {
-            *step = delta;
+        if (0.0f < TargetSpeed && TargetSpeed < *CurrentSpeed) {
+            *CurrentSpeed = TargetSpeed;
         }
     }
 
-    f32 timeStep = CTimer::ms_fTimeStep;
-    if (timeStep > 10.0f) {
-        timeStep = 10.0f;
+    f32 TimeStep = CTimer::ms_fTimeStep;
+    if (TimeStep > 10.0f) {
+        TimeStep = 10.0f;
     }
-    *current = *current + *step * timeStep;
+    *CurrentValue = *CurrentValue + *CurrentSpeed * TimeStep;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/waterlevel2", FUN_00371938);
@@ -2868,8 +2891,8 @@ __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
 // CCamera::AvoidTheGeometry (logic-verified against SLUS_215.90)
-extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
-                             const CVectorPad* TargetPos, CVectorPad* NewSource) {
+void CCamera_AvoidTheGeometry(f32 FOV, CCamera* cam, const CVectorPad* Source,
+                              const CVectorPad* TargetPos, CVectorPad* NewSource) {
     CVectorPad vDist = *TargetPos - *Source;
     cam->m_vecClearGeometryVec = CVectorPad(0.0f, 0.0f, 0.0f);
 
@@ -2878,9 +2901,9 @@ extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
 
     f32 Beta;
     if (vDist.x == 0.0f && vDist.y == 0.0f) {
-        Beta = FUN_0044a648(cam->m_matrix.up.y, cam->m_matrix.up.x);
+        Beta = CamATan2(cam->m_matrix.up.y, cam->m_matrix.up.x);
     } else {
-        Beta = FUN_0044a648(vDist.y, vDist.x);
+        Beta = CamATan2(vDist.y, vDist.x);
     }
     if (Beta < 0.0f) {
         Beta += 6.2831855f;
@@ -2888,19 +2911,19 @@ extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
 
     f32 Alpha = 0.0f;
     if (fDistOnGround != 0.0f || vDist.z != 0.0f) {
-        Alpha = FUN_0044a648(vDist.z, fDistOnGround);
+        Alpha = CamATan2(vDist.z, fDistOnGround);
         if (Alpha < 0.0f) {
             Alpha += 6.2831855f;
         }
     }
 
-    f32 cosBeta = FUN_0044a0e0(Beta);
-    f32 cosAlpha = FUN_0044a0e0(Alpha);
+    f32 cosBeta = Cos(Beta);
+    f32 cosAlpha = Cos(Alpha);
     f32 frontX = cosBeta * cosAlpha;
-    f32 sinBeta = FUN_0044a2d0(Beta);
-    f32 cosAlpha2 = FUN_0044a0e0(Alpha);
+    f32 sinBeta = Sin(Beta);
+    f32 cosAlpha2 = Cos(Alpha);
     f32 frontY = sinBeta * cosAlpha2;
-    f32 frontZ = FUN_0044a2d0(Alpha);
+    f32 frontZ = Sin(Alpha);
 
     CVectorPad Front(frontX, frontY, frontZ);
     *NewSource = *TargetPos - Front * fDist;
@@ -2908,44 +2931,44 @@ extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
 
     CColPoint colPoint;
     CEntity* hitEntity = NULL;
-    D_004CD184 = static_cast<CEntity*>(cam->m_pTargetEntity);
-    if (FUN_001908c0(TargetPos, NewSource, &colPoint, &hitEntity,
-                     1, 0, 0, 1, 0, 0, 1, 0, 0) != 0) {
+    CWorld_pIgnoreEntity = static_cast<CEntity*>(cam->m_pTargetEntity);
+    if (CWorld_ProcessLineOfSight(TargetPos, NewSource, &colPoint, &hitEntity,
+                                  1, 0, 0, 1, 0, 0, 1, 0, 0) != 0) {
         *NewSource = colPoint.m_vecPosition;
     }
-    D_004CD184 = NULL;
+    CWorld_pIgnoreEntity = NULL;
 
     f32 targetDist = (*TargetPos - *NewSource).Magnitude();
-    if (FUN_0024a430() != NULL) {
+    if (FindPlayerPed() != NULL) {
         f32 d = targetDist - 0.5f;
-        f32 nearClip = FUN_0018f448(D_0051E490);
+        f32 nearClip = RwCameraGetNearClipPlane(D_0051E490);
         if (d < nearClip) {
-            FUN_0018f3b0(d < 0.15f ? 0.15f : d, D_0051E490);
+            RwCameraSetNearClipPlane(d < 0.15f ? 0.15f : d, D_0051E490);
         }
     }
 
-    f32 tanHalfFov = FUN_0044a3c0(FOV * 0.008726647f);
+    f32 tanHalfFov = Tan(FOV * 0.008726647f);
     if (D_0048F3D0 == NULL) {
-        FUN_00470fa8();
+        MenuPrefs_Initialise();
     }
-    FUN_002af658(D_0048F3D0);
+    MenuPrefs_GetWidescreen(D_0048F3D0);
     f32 viewPlaneWidth = tanHalfFov * (D_00488EC4 * D_00487488);
-    f32 near = FUN_0018f448(D_0051E490);
+    f32 near = RwCameraGetNearClipPlane(D_0051E490);
     f32 radius = near * viewPlaneWidth;
     CVectorPad center = *NewSource + Front * near;
 
-    if (FUN_00197908(radius, &center, NULL, 1, 0, 0, 1, 0, 1) != 0) {
+    if (CWorld_TestSphereAgainstWorld(radius, &center, NULL, 1, 0, 0, 1, 0, 1) != 0) {
         CVectorPad camToCol = D_004E52B0.m_vecPosition - *NewSource;
         CVectorPad centerToCol = D_004E52B0.m_vecPosition - center;
         f32 frontDist = DotProduct(camToCol, Front);
 
         if (frontDist > 0.15f && frontDist < 0.9f) {
-            f32 nearClip2 = FUN_0018f448(D_0051E490);
+            f32 nearClip2 = RwCameraGetNearClipPlane(D_0051E490);
             if (frontDist < nearClip2) {
-                FUN_0018f3b0(frontDist, D_0051E490);
+                RwCameraSetNearClipPlane(frontDist, D_0051E490);
             }
         } else if (frontDist < 0.15f) {
-            FUN_0018f3b0(0.15f, D_0051E490);
+            RwCameraSetNearClipPlane(0.15f, D_0051E490);
         }
 
         f32 colDepth = radius - centerToCol.Magnitude();
@@ -2960,7 +2983,7 @@ extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
         cam->m_vecClearGeometryVec = Normal * distToMove;
 
         CEntity* target = static_cast<CEntity*>(cam->m_pTargetEntity);
-        if (target != NULL && target->IsPed() && FUN_0018f448(D_0051E490) < 0.3f) {
+        if (target != NULL && target->IsPed() && RwCameraGetNearClipPlane(D_0051E490) < 0.3f) {
             f32 dir = DotProduct(Normal, target->m_matrix.up);
             if (dir < 0.0f) {
                 if (cam->m_fAvoidTheGeometryProbsTimer < 0.0f) {
@@ -2976,9 +2999,9 @@ extern "C" void FUN_00371a98(f32 FOV, CCamera* cam, const CVectorPad* Source,
         }
     }
 
-    f32 damp = FUN_0044aa28(D_00488EC0, CTimer::ms_fTimeStep);
+    f32 damp = Pow(D_00488EC0, CTimer::ms_fTimeStep);
     cam->m_fAvoidTheGeometryProbsTimer *= damp;
-    FUN_00371938(1.0f, 0.2f, 0.05f, &D_00488EB8, &D_00488EBC, 0);
+    WellBufferMe(1.0f, 0.2f, 0.05f, &D_00488EB8, &D_00488EBC, 0);
     cam->m_vecClearGeometryVec = cam->m_vecClearGeometryVec * D_00488EB8;
     cam->m_bMoveCamToAvoidGeom = 1;
 }
@@ -3456,7 +3479,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                     }
                 }
                 CCam* activeCam = &cam->Cams[cam->ActiveCam];
-                FUN_00371938(closeInCarHeightTarget, 0.1f, 0.25f,
+                WellBufferMe(closeInCarHeightTarget, 0.1f, 0.25f,
                              &activeCam->m_fCloseInCarHeightOffset,
                              &activeCam->m_fCloseInCarHeightOffsetSpeed, 0);
                 if (FUN_00292cf0(activeCam) == 0) {
@@ -3537,7 +3560,7 @@ extern "C" void FUN_00372450(CCamera* cam) {
                     }
                 }
                 CCam* activeCam = &cam->Cams[cam->ActiveCam];
-                FUN_00371938(closeInPedHeightTarget, 0.1f, 0.025f,
+                WellBufferMe(closeInPedHeightTarget, 0.1f, 0.025f,
                              &activeCam->m_fCloseInPedHeightOffset,
                              &activeCam->m_fCloseInPedHeightOffsetSpeed, 0);
 
