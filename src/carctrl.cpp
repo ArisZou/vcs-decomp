@@ -261,7 +261,7 @@ u32 FUN_002bb658(void);
 u32 FUN_002bc1a8(u32 a);
 u64 FUN_003cbdc8(s32 mi);
 s32 FUN_00268880(f32 distLimit, void* pathFind, CVector* pos, s32 a, s32 b, s32 c, s32 d, s32 type, s32 e);
-s32 FUN_0043c938(void);
+s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) __asm__("FUN_0043c938");
 s32 FUN_00432800(u16* zoneFreqs);
 s32 FUN_00432bb0(s32 rating);
 s32 FUN_00432888(u16* zoneFreqs, s32* outRating);
@@ -584,7 +584,7 @@ void CCarCtrl_GenerateOneRandomCar(void) {
     u8 d1 = D_00487498[(pathNodes[n2Idx].m_flags >> 12) & 3];
     u8 d2 = D_00487498[(pathNodes[n1Idx].m_flags >> 12) & 3];
     u8 minDensity = (d2 < d1) ? d2 : d1;
-    if (FUN_0043c938() == 0) {
+    if (CCarCtrl_OkToCreateVehicleAtThisPosition() == 0) {
         return;
     }
     if (minDensity < (FUN_00408058() & 0xF)) {
@@ -4322,31 +4322,32 @@ s32 CCarCtrl_GenerateOneEmergencyServicesCar(s32 mi, CVectorPad* targetPos) {
 INCLUDE_ASM("asm/nonmatchings/carctrl", FUN_0043c130);
 #endif
 
+void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) __asm__("FUN_0043c798");
+
 #ifdef NON_MATCHING
-void FUN_0043c798(u8* veh, bool bRemove) {
-    u8 createdBy = *(u8*)(veh + 0x264);
+void CCarCtrl_UpdateCarCount(CVehicle* pVehicle, bool bRemove) {
     if (!bRemove) {
-        switch (createdBy) {
-        case 1:
-            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) != 0) {
+        switch (pVehicle->m_nVehicleCreatedBy) {
+        case RANDOM_VEHICLE:
+            if (pVehicle->m_bIsLawEnforcer) {
                 D_0048A970++;
             }
             D_0048A96C++;
             break;
-        case 2:
+        case MISSION_VEHICLE:
             D_0048A974++;
             break;
-        case 3:
+        case PARKED_VEHICLE:
             D_0048A978++;
             break;
-        case 4:
+        case PERMANENT_VEHICLE:
             D_0048A97C++;
             break;
         }
     } else {
-        switch (createdBy) {
-        case 1:
-            if ((*(u64*)(veh + 0x260) & 0x10000000000ULL) != 0) {
+        switch (pVehicle->m_nVehicleCreatedBy) {
+        case RANDOM_VEHICLE:
+            if (pVehicle->m_bIsLawEnforcer) {
                 D_0048A970--;
                 if (D_0048A970 < 0) {
                     D_0048A970 = 0;
@@ -4357,19 +4358,19 @@ void FUN_0043c798(u8* veh, bool bRemove) {
                 D_0048A96C = 0;
             }
             break;
-        case 2:
+        case MISSION_VEHICLE:
             D_0048A974--;
             if (D_0048A974 < 0) {
                 D_0048A974 = 0;
             }
             break;
-        case 3:
+        case PARKED_VEHICLE:
             D_0048A978--;
             if (D_0048A978 < 0) {
                 D_0048A978 = 0;
             }
             break;
-        case 4:
+        case PERMANENT_VEHICLE:
             D_0048A97C--;
             if (D_0048A97C < 0) {
                 D_0048A97C = 0;
@@ -4391,7 +4392,7 @@ s64 FUN_0043c930(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0043c938(void) {
+s32 CCarCtrl_OkToCreateVehicleAtThisPosition(void) {
     return 1;
 }
 #else
