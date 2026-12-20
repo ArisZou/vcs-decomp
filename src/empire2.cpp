@@ -126,6 +126,12 @@ extern "C" {
                                      CVectorPad* out, s32 delta) __asm__("FUN_002eb720");
     EmpireMapRender* InitializeEmpireMapRender(EmpireMapRender* self, s32 rows, s32 cols,
                                                s32 capacity, s32 mode) __asm__("FUN_002eba90");
+    void SetEmpireMapRenderCellIndices(EmpireMapRender* self, s32 row, u32 col) __asm__("FUN_002ebec0");
+    void SetEmpireMapRenderVertexPosition(EmpireMapRender* self, f32 x, f32 y, f32 z) __asm__("FUN_002ebf58");
+    void SetEmpireMapRenderVertexComponent(EmpireMapRender* self, s32 component, f32 value) __asm__("FUN_002ebfb8");
+    void SetEmpireMapRenderTexCoord(EmpireMapRender* self, f32 x, f32 y) __asm__("FUN_002ec018");
+    void SetEmpireMapRenderAltCoord(f32 x, f32 y, f32 z, EmpireMapRender* self) __asm__("FUN_002ec070");
+    void UpdateEmpireMapRenderRowSeams(EmpireMapRender* self) __asm__("FUN_002ec0e0");
     void FUN_002edcd8(u8* self, CVector* outPos, s32 node);
     u32 FUN_002bbb00(void* self);
     u32 FUN_002bc1a8(void* self);
@@ -3088,12 +3094,13 @@ struct EmpireRenderTexture {
 };
 
 struct EmpireMapRender {
-    s32 m_nMode;                 // 0x00
-    void* m_aPosition[2];        // 0x04..0x0B
-    void* m_aTexCoord[2];        // 0x0C..0x13
-    void* m_aAltCoord[2];        // 0x14..0x1B
-    u8 m_pad1C[0x0C];            // 0x1C..0x27
-    s32 m_aDrawId[2];            // 0x28..0x2F
+    s32 m_nMode;                    // 0x00
+    void* m_aPosition[2];           // 0x04..0x0B
+    void* m_aTexCoord[2];           // 0x0C..0x13
+    void* m_aAltCoord[2];           // 0x14..0x1B
+    s32 m_nVertexIndexCount;        // 0x1C
+    u32 m_aVertexIndices[2];        // 0x20..0x27
+    s32 m_aDrawId[2];               // 0x28..0x2F
     EmpireRenderTexture* m_pTexture; // 0x30
     void* m_pStarter;            // 0x34
     void* m_pRegisterNode;       // 0x38
@@ -3239,26 +3246,26 @@ extern "C" void FUN_002ebeb8(void) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (store scheduling diff only)
-extern "C" void FUN_002ebec0(u8* self, s32 row, u32 col) {
+void SetEmpireMapRenderCellIndices(EmpireMapRender* self, s32 row, u32 col) {
     if (row == 0) {
-        *(s32*)(self + 0x1C) = 1;
-        *(u32*)(self + 0x20) = (col << 5) >> 4;
+        self->m_nVertexIndexCount = 1;
+        self->m_aVertexIndices[0] = (col << 5) >> 4;
         return;
     }
 
-    s32 numRows = *(s32*)(self + 0x78);
+    s32 numRows = self->m_nRows;
     if (row == numRows - 1) {
-        *(s32*)(self + 0x1C) = 1;
-        u32 stride = (u32)(*(s32*)(self + 0x7C) + 1);
-        u32 value = ((stride * (u32)(numRows - 2) + col) << 5) | 0x10;
-        *(u32*)(self + 0x20) = value >> 4;
+        self->m_nVertexIndexCount = 1;
+        u32 stride = (u32)(self->m_nCols + 1);
+        u32 index = ((stride * (u32)(numRows - 2) + col) << 5) | 0x10;
+        self->m_aVertexIndices[0] = index >> 4;
     } else {
-        *(s32*)(self + 0x1C) = 2;
-        u32 stride = (u32)(*(s32*)(self + 0x7C) + 1);
-        u32 value24 = ((stride * (u32)(row - 1) + col) << 5) | 0x10;
-        u32 value20 = (stride * (u32)row + col) << 5;
-        *(u32*)(self + 0x24) = value24 >> 4;
-        *(u32*)(self + 0x20) = value20 >> 4;
+        self->m_nVertexIndexCount = 2;
+        u32 stride = (u32)(self->m_nCols + 1);
+        u32 backIndex = ((stride * (u32)(row - 1) + col) << 5) | 0x10;
+        u32 frontIndex = (stride * (u32)row + col) << 5;
+        self->m_aVertexIndices[1] = backIndex >> 4;
+        self->m_aVertexIndices[0] = frontIndex >> 4;
     }
 }
 #else
@@ -3267,22 +3274,21 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ebec0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (instruction count/scheduling diff only)
-extern "C" void FUN_002ebf58(u8* self, f32 x, f32 y, f32 z) {
-    for (u32 i = 0; i < *(u32*)(self + 0x1C); i++) {
-        u8* buf = *(u8**)(self + 4 + *(s32*)(self + 0x74) * 4);
-        s32 idx = *(s32*)(self + 0x20 + i * 4);
-        f32* dst = (f32*)(buf + (idx << 4));
-        dst[2] = z;
-        dst[0] = x;
-        dst[1] = y;
+void SetEmpireMapRenderVertexPosition(EmpireMapRender* self, f32 x, f32 y, f32 z) {
+    for (u32 i = 0; i < (u32)self->m_nVertexIndexCount; i++) {
+        CVectorPad* vertices = static_cast<CVectorPad*>(self->m_aPosition[self->m_nLayer]);
+        CVectorPad& vertex = vertices[self->m_aVertexIndices[i]];
+        vertex.x = x;
+        vertex.y = y;
+        vertex.z = z;
     }
 }
 
-extern "C" void FUN_002ebfb8(u8* self, s32 index, f32 value) {
-    for (u32 i = 0; i < *(u32*)(self + 0x1C); i++) {
-        u8* buf = *(u8**)(self + 4 + *(s32*)(self + 0x74) * 4);
-        s32 idx = *(s32*)(self + 0x20 + i * 4);
-        *(f32*)(buf + (idx << 4) + index * 4) = value;
+void SetEmpireMapRenderVertexComponent(EmpireMapRender* self, s32 component, f32 value) {
+    for (u32 i = 0; i < (u32)self->m_nVertexIndexCount; i++) {
+        CVectorPad* vertices = static_cast<CVectorPad*>(self->m_aPosition[self->m_nLayer]);
+        f32* components = &vertices[self->m_aVertexIndices[i]].x;
+        components[component] = value;
     }
 }
 #else
@@ -3292,14 +3298,12 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ebfb8);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (loop hoisting / store scheduling diff only)
-extern "C" void FUN_002ec018(u8* self, f32 x, f32 y) {
-    u8** bufs = (u8**)(self + 0x0C);
-    for (u32 i = 0; i < *(u32*)(self + 0x1C); i++) {
-        u8* buf = bufs[*(s32*)(self + 0x74)];
-        s32 idx = *(s32*)(self + 0x20 + i * 4);
-        f32* dst = (f32*)(buf + (idx << 4));
-        dst[1] = y;
-        dst[0] = x;
+void SetEmpireMapRenderTexCoord(EmpireMapRender* self, f32 x, f32 y) {
+    for (u32 i = 0; i < (u32)self->m_nVertexIndexCount; i++) {
+        CVectorPad* texCoords = static_cast<CVectorPad*>(self->m_aTexCoord[self->m_nLayer]);
+        CVectorPad& texCoord = texCoords[self->m_aVertexIndices[i]];
+        texCoord.x = x;
+        texCoord.y = y;
     }
 }
 #else
@@ -3308,15 +3312,14 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec018);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (loop guard/store scheduling diff only)
-extern "C" void FUN_002ec070(f32 x, f32 y, f32 z, u8* self) {
-    if (*(s32*)(self + 0x00) != 0 && *(u32*)(self + 0x1C) != 0) {
-        for (u32 i = 0; i < *(u32*)(self + 0x1C); i++) {
-            u8* buf = *(u8**)(self + 0x14 + *(s32*)(self + 0x74) * 4);
-            s32 idx = *(s32*)(self + 0x20 + i * 4);
-            f32* dst = (f32*)(buf + (idx << 4));
-            dst[2] = z;
-            dst[0] = x;
-            dst[1] = y;
+void SetEmpireMapRenderAltCoord(f32 x, f32 y, f32 z, EmpireMapRender* self) {
+    if (self->m_nMode != 0 && self->m_nVertexIndexCount != 0) {
+        for (u32 i = 0; i < (u32)self->m_nVertexIndexCount; i++) {
+            CVectorPad* altCoords = static_cast<CVectorPad*>(self->m_aAltCoord[self->m_nLayer]);
+            CVectorPad& altCoord = altCoords[self->m_aVertexIndices[i]];
+            altCoord.x = x;
+            altCoord.y = y;
+            altCoord.z = z;
         }
     }
 }
@@ -3326,32 +3329,35 @@ INCLUDE_ASM("asm/nonmatchings/empire2", FUN_002ec070);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (vector copy lowering/scheduling diff only)
-extern "C" void FUN_002ec0e0(u8* self) {
-    s32 bufferIdx = *(s32*)(self + 0x74);
-    u32 rowOffset = *(u32*)(self + 0x7C) * 0x20;
-    CVectorPad* a = (CVectorPad*)(*(u32*)(self + 0x04 + bufferIdx * 4) + rowOffset);
-    CVectorPad* b = (CVectorPad*)(*(u32*)(self + 0x0C + bufferIdx * 4) + rowOffset);
-    CVectorPad* c = NULL;
-    if (*(s32*)(self + 0x00) != 0) {
-        c = (CVectorPad*)(*(u32*)(self + 0x14 + bufferIdx * 4) + rowOffset);
+void UpdateEmpireMapRenderRowSeams(EmpireMapRender* self) {
+    s32 layer = self->m_nLayer;
+    u32 rowOffset = (u32)self->m_nCols * 0x20;
+    CVectorPad* positions = reinterpret_cast<CVectorPad*>(
+        static_cast<u8*>(self->m_aPosition[layer]) + rowOffset);
+    CVectorPad* texCoords = reinterpret_cast<CVectorPad*>(
+        static_cast<u8*>(self->m_aTexCoord[layer]) + rowOffset);
+    CVectorPad* altCoords = NULL;
+    if (self->m_nMode != 0) {
+        altCoords = reinterpret_cast<CVectorPad*>(
+            static_cast<u8*>(self->m_aAltCoord[layer]) + rowOffset);
     }
 
-    u32 rowCount = *(u32*)(self + 0x78);
+    u32 rowCount = (u32)self->m_nRows;
     for (u32 i = 0; i < rowCount - 2; i++) {
-        a[0] = a[-1];
-        a[1] = a[2];
-        b[0] = b[-1];
-        b[1] = b[2];
-        if (*(s32*)(self + 0x00) != 0) {
-            c[0] = c[-1];
-            c[1] = c[2];
+        positions[0] = positions[-1];
+        positions[1] = positions[2];
+        texCoords[0] = texCoords[-1];
+        texCoords[1] = texCoords[2];
+        if (self->m_nMode != 0) {
+            altCoords[0] = altCoords[-1];
+            altCoords[1] = altCoords[2];
         }
 
-        s32 stride = *(s32*)(self + 0x7C);
-        a += (stride + 1) * 2;
-        b += (stride + 1) * 2;
-        if (*(s32*)(self + 0x00) != 0) {
-            c += (stride + 1) * 2;
+        s32 stride = self->m_nCols;
+        positions += (stride + 1) * 2;
+        texCoords += (stride + 1) * 2;
+        if (self->m_nMode != 0) {
+            altCoords += (stride + 1) * 2;
         }
     }
 }
