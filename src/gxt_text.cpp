@@ -23,6 +23,7 @@ extern "C" {
         u8 pad04[0xC];
         CEffectPart parts[4];
     };
+    typedef CEffectEntry CVehicleToEffect;
 
     struct CEffectEntryList {
         u8 pad60[0x60];
@@ -30,12 +31,6 @@ extern "C" {
         CEffectEntry* end;       // 0x64
         u32 pad68;               // 0x68
         CEffectEntry* capacity;  // 0x6C
-    };
-
-    struct CVehicleToEffect {
-        CPlaceable* m_pVehicle;     // 0x00
-        u8 pad04[0x0C];             // 0x04..0x0F
-        C2dEffect m_effects[4];     // 0x10..0x10F
     };
 
     struct CLine {
@@ -234,7 +229,12 @@ extern "C" {
     void StaticInit_NoOp(s32 initialize, s32 priority) __asm__("FUN_003fd978");
     void StaticInit_DefaultStates(s32 initialize, s32 priority) __asm__("FUN_003fda10");
     CEffectEntry* CVehicleToEffect_Construct(CEffectEntry* self, CPlaceable* pVehicle) __asm__("FUN_003fdb28");
-    void FUN_003fde50(void* dst, void* src);
+    CEffectEntry* CVehicleToEffect_Copy(CEffectEntry* dst, const CEffectEntry* src) __asm__("FUN_003fdd70");
+    void CVehicleToEffect_Destructor(CEffectEntry* self, u32 flags) __asm__("FUN_003fddc8");
+    void CVehicleToEffect_From(CEffectEntry* dst, const CEffectEntry* src) __asm__("FUN_003fde50");
+    C2dEffect* CVehicleToEffect_ChooseEffect(CVehicleToEffect* self, const CVector& pos) __asm__("FUN_003fdf00");
+    C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* self, CPlaceable* pVehicle, const CVector& pos) __asm__("FUN_003fe038");
+    u32 CPedAttractorManager_GetIceCreamVanForEffect(CEffectEntryList* self, const C2dEffect* part) __asm__("FUN_003fe2f0");
     void FUN_003fe378(CPedAttractorManager* manager, C2dEffect* pEffect);
     void FUN_003fe4d8(CPedAttractor* self, u32 flags);
     CPedAttractor* FUN_003fe5c0(CPedAttractor* self, C2dEffect* pEffect,
@@ -1592,13 +1592,13 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdb28);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_003fdd70(void* dst, void* src) {
-    FUN_003fde50(dst, src);
+CEffectEntry* CVehicleToEffect_Copy(CEffectEntry* dst, const CEffectEntry* src) {
+    CVehicleToEffect_From(dst, src);
     return dst;
 }
 
-void FUN_003fddc8(void* self, u32 flags) {
-    *(u32*)self = 0;
+void CVehicleToEffect_Destructor(CEffectEntry* self, u32 flags) {
+    self->id = 0;
     if (flags & 1) {
         FUN_002bd1a8(self);
     }
@@ -1610,14 +1610,12 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fddc8);
 #endif
 
 void* FUN_003fde28(void* dst, void* src) {
-    FUN_003fde50(dst, src);
+    CVehicleToEffect_From(static_cast<CEffectEntry*>(dst), static_cast<CEffectEntry*>(src));
     return dst;
 }
 
 #ifdef NON_MATCHING
-void FUN_003fde50(void* dst, void* src) {
-    CEffectEntry* dEntry = reinterpret_cast<CEffectEntry*>(dst);
-    const CEffectEntry* sEntry = reinterpret_cast<const CEffectEntry*>(src);
+void CVehicleToEffect_From(CEffectEntry* dEntry, const CEffectEntry* sEntry) {
     dEntry->id = sEntry->id;
     for (s32 i = 0; i < 4; i++) {
         C2dEffect& d = dEntry->parts[i];
@@ -1635,7 +1633,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fde50);
 #endif
 
 #ifdef NON_MATCHING
-C2dEffect* FUN_003fdf00(CVehicleToEffect* self, const CVector& pos) {
+C2dEffect* CVehicleToEffect_ChooseEffect(CVehicleToEffect* self, const CVector& pos) {
     if (self->m_pVehicle == NULL) {
         return NULL;
     }
@@ -1645,75 +1643,74 @@ C2dEffect* FUN_003fdf00(CVehicleToEffect* self, const CVector& pos) {
     f32 dz = pos.z - matrix.pos.z;
     if (dx * matrix.right.x + dy * matrix.right.y + dz * matrix.right.z > 0.0f) {
         if (dx * matrix.up.x + dy * matrix.up.y + dz * matrix.up.z > 0.0f) {
-            return &self->m_effects[1];
+            return &self->parts[1];
         }
-        return &self->m_effects[3];
+        return &self->parts[3];
     }
     if (dx * matrix.up.x + dy * matrix.up.y + dz * matrix.up.z > 0.0f) {
-        return &self->m_effects[0];
+        return &self->parts[0];
     }
-    return &self->m_effects[2];
+    return &self->parts[2];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fdf00);
 #endif
 
 #ifdef NON_MATCHING
-C2dEffect* FUN_003fe038(CPedAttractorManager* self, CPlaceable* pVehicle, const CVector& pos) {
+C2dEffect* CPedAttractorManager_GetEffectForIceCreamVan(CPedAttractorManager* self, CPlaceable* pVehicle, const CVector& pos) {
     CEffectEntryList* list = reinterpret_cast<CEffectEntryList*>(self);
-    u32 id = reinterpret_cast<u32>(pVehicle);
-    s32 count = (s32)((u8*)list->end - (u8*)list->begin) / (s32)sizeof(CEffectEntry);
+    s32 count = list->end - list->begin;
     for (s32 i = 0; i < count; i++) {
         CEffectEntry* entry = &list->begin[i];
-        if (entry->id == id) {
-            return FUN_003fdf00(reinterpret_cast<CVehicleToEffect*>(entry), pos);
+        if (entry->m_pVehicle == pVehicle) {
+            return CVehicleToEffect_ChooseEffect(entry, pos);
         }
     }
 
     CEffectEntry temp;
     CVehicleToEffect_Construct(&temp, pVehicle);
-    C2dEffect* result = FUN_003fdf00(reinterpret_cast<CVehicleToEffect*>(&temp), pos);
+    C2dEffect* result = CVehicleToEffect_ChooseEffect(&temp, pos);
 
     if (list->end == list->capacity) {
-        s32 oldCount = (s32)((u8*)list->end - (u8*)list->begin) / (s32)sizeof(CEffectEntry);
+        s32 oldCount = list->end - list->begin;
         volatile s32 append = 1;
         s32 newCount = oldCount + (oldCount != 0 ? oldCount : append);
-        u32 bytes = (u32)newCount * sizeof(CEffectEntry);
+        u32 bytes = static_cast<u32>(newCount * sizeof(CEffectEntry));
         CEffectEntry* newBuf;
         if (newCount == 0) {
             newBuf = NULL;
             bytes = 0;
         } else if (bytes < 0x101) {
-            newBuf = (CEffectEntry*)FUN_0046fc98(bytes);
+            newBuf = static_cast<CEffectEntry*>(FUN_0046fc98(bytes));
         } else {
-            newBuf = (CEffectEntry*)FUN_002bd148(bytes);
+            newBuf = static_cast<CEffectEntry*>(FUN_002bd148(bytes));
         }
 
         CEffectEntry* dst = newBuf;
         for (CEffectEntry* src = list->begin; src != list->end; ++src, ++dst) {
             if (dst != NULL) {
-                FUN_003fdd70(dst, src);
+                CVehicleToEffect_Copy(dst, src);
             }
         }
         if (append == 1) {
             if (dst != NULL) {
-                FUN_003fdd70(dst, &temp);
+                CVehicleToEffect_Copy(dst, &temp);
             }
             dst++;
         } else {
             for (s32 i = append; i != 0; --i) {
                 if (dst != NULL) {
-                    FUN_003fdd70(dst, &temp);
+                    CVehicleToEffect_Copy(dst, &temp);
                 }
                 dst++;
             }
         }
 
         for (CEffectEntry* old = list->begin; old != list->end; ++old) {
-            FUN_003fddc8(old, 2);
+            CVehicleToEffect_Destructor(old, 2);
         }
         if (list->begin != NULL) {
-            u32 oldBytes = (u32)((u8*)list->capacity - (u8*)list->begin);
+            u32 oldBytes = static_cast<u32>((list->capacity - list->begin) * sizeof(CEffectEntry));
             if (oldBytes < 0x101) {
                 FUN_0046fcf0(list->begin, oldBytes);
             } else {
@@ -1722,15 +1719,15 @@ C2dEffect* FUN_003fe038(CPedAttractorManager* self, CPlaceable* pVehicle, const 
         }
         list->begin = newBuf;
         list->end = dst;
-        list->capacity = (CEffectEntry*)((u8*)newBuf + bytes);
+        list->capacity = newBuf + newCount;
     } else {
         if (list->end != NULL) {
-            FUN_003fdd70(list->end, &temp);
+            CVehicleToEffect_Copy(list->end, &temp);
         }
         list->end++;
     }
 
-    FUN_003fddc8(&temp, 2);
+    CVehicleToEffect_Destructor(&temp, 2);
     return result;
 }
 #else
@@ -1738,9 +1735,9 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe038);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_003fe2f0(CEffectEntryList* self, const CEffectPart* part) {
+u32 CPedAttractorManager_GetIceCreamVanForEffect(CEffectEntryList* self, const C2dEffect* part) {
     CEffectEntry* entry = self->begin;
-    s32 count = (s32)(self->end - entry);
+    s32 count = self->end - entry;
     for (s32 i = 0; i < count; i++, entry++) {
         if (part == &entry->parts[0] ||
             part == &entry->parts[1] ||
@@ -1758,7 +1755,7 @@ INCLUDE_ASM("asm/nonmatchings/gxt_text", FUN_003fe2f0);
 #ifdef NON_MATCHING
 void FUN_003fe378(CPedAttractorManager* self, C2dEffect* pEffect) {
     CEffectEntryList* list = reinterpret_cast<CEffectEntryList*>(self);
-    u32 id = FUN_003fe2f0(list, pEffect);
+    u32 id = CPedAttractorManager_GetIceCreamVanForEffect(list, pEffect);
     if (id == 0) {
         return;
     }
@@ -1785,7 +1782,7 @@ void FUN_003fe378(CPedAttractorManager* self, C2dEffect* pEffect) {
                     FUN_003fde28(dest, src);
                 }
                 list->end = list->end - 1;
-                FUN_003fddc8(list->end, 2);
+                CVehicleToEffect_Destructor(list->end, 2);
                 continue;
             }
         }
