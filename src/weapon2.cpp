@@ -3422,22 +3422,27 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7aa0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d7b00(u8* script) {
+s32 Command_CreatePickup(u8* script) __asm__("FUN_002d7b00");
+s32 Command_CreatePickup(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    s32 model = D_0050DEF8[0];
+    s32* params = D_0050DEF8;
+    f32* fparams = (f32*)D_0050DEF8;
+    s32* scriptIp = (s32*)(script + 0x10);
+
+    FUN_00254b90(script, scriptIp, 5, params);
+    s32 model = params[0];
     if (model < 0) {
         model = *(s32*)(D_0072A990 + 0x18 - model * 0x1C);
     }
-    pos.x = *(f32*)&D_0050DEF8[2];
-    pos.y = *(f32*)&D_0050DEF8[3];
-    pos.z = *(f32*)&D_0050DEF8[4];
+    pos.x = fparams[2];
+    pos.y = fparams[3];
+    pos.z = fparams[4];
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *(s32*)(script + 0x10)));
-    D_0050DEF8[0] = FUN_001ddb38(&pos, model, (u8)D_0050DEF8[1], 0, 0, 0, 0);
-    FUN_00254f70(script, script + 0x10, 1);
+    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
+    params[0] = FUN_001ddb38(&pos, model, (u8)params[1], 0, 0, 0, 0);
+    FUN_00254f70(script, scriptIp, 1);
     return 0;
 }
 #else
@@ -3461,18 +3466,24 @@ s32 FUN_002d7d08(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d7d48(u8* script) {
+s32 Command_CreateMoneyPickup(u8* script) __asm__("FUN_002d7d48");
+s32 Command_CreateMoneyPickup(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    pos.x = *(f32*)&D_0050DEF8[0];
-    pos.y = *(f32*)&D_0050DEF8[1];
-    pos.z = *(f32*)&D_0050DEF8[2];
+    s32* params = D_0050DEF8;
+    f32* fparams = (f32*)D_0050DEF8;
+    s32* scriptIp = (s32*)(script + 0x10);
+
+    FUN_00254b90(script, scriptIp, 4, params);
+    pos.x = fparams[0];
+    pos.y = fparams[1];
+    pos.z = fparams[2];
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *(s32*)(script + 0x10)));
-    D_0050DEF8[0] = FUN_001ddb38(&pos, *(s16*)(D_0048A040 + 0x50), 8, D_0050DEF8[3], 0, 0, 0);
-    FUN_00254f70(script, script + 0x10, 1);
+    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
+    s16 moneyModel = *(s16*)(D_0048A040 + 0x50);
+    params[0] = FUN_001ddb38(&pos, moneyModel, 8, params[3], 0, 0, 0);
+    FUN_00254f70(script, scriptIp, 1);
     return 0;
 }
 #else
@@ -3481,22 +3492,27 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d7d48);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d7e70(u8* script) {
+s32 Command_CreatePickupWithAmmo(u8* script) __asm__("FUN_002d7e70");
+s32 Command_CreatePickupWithAmmo(u8* script) {
     CVector pos;
-    FUN_00254b90(script, script + 0x10, 6, D_0050DEF8);
-    s32 model = D_0050DEF8[0];
+    s32* params = D_0050DEF8;
+    f32* fparams = (f32*)D_0050DEF8;
+    s32* scriptIp = (s32*)(script + 0x10);
+
+    FUN_00254b90(script, scriptIp, 6, params);
+    s32 model = params[0];
     if (model < 0) {
         model = *(s32*)(D_0072A990 + 0x18 - model * 0x1C);
     }
-    pos.x = *(f32*)&D_0050DEF8[3];
-    pos.y = *(f32*)&D_0050DEF8[4];
-    pos.z = *(f32*)&D_0050DEF8[5];
+    pos.x = fparams[3];
+    pos.y = fparams[4];
+    pos.z = fparams[5];
     if (pos.z == -100.0f || pos.z <= -250.0f) {
         pos.z = FUN_00196778(pos.x, pos.y) + 0.5f;
     }
-    FUN_001e2ce0(FUN_00254dc8(script, *(s32*)(script + 0x10)));
-    D_0050DEF8[0] = FUN_001ddb38(&pos, model, (u8)D_0050DEF8[1], D_0050DEF8[2], 0, 0, 0);
-    FUN_00254f70(script, script + 0x10, 1);
+    FUN_001e2ce0(FUN_00254dc8(script, *scriptIp));
+    params[0] = FUN_001ddb38(&pos, model, (u8)params[1], params[2], 0, 0, 0);
+    FUN_00254f70(script, scriptIp, 1);
     return 0;
 }
 #else
