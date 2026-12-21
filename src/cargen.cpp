@@ -5564,15 +5564,20 @@ struct CGangZoneEntry {
     s32 m_nPedCount;
 };
 
+struct CGangZoneManager {
+    u8 m_pad00[0xF0];
+    CGangZoneEntry m_aZones[1];
+};
+
 s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) __asm__("FUN_003df078");
 s64 ScriptCmd_AreAllGangZonePedsReady(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     bool allReady = true;
-    u8* manager = (u8*)FUN_0011b680();
+    CGangZoneManager* manager = static_cast<CGangZoneManager*>(FUN_0011b680());
     s32 zoneIndex = D_0050DEF8[0];
-    s32 count = *(s32*)(manager + zoneIndex * 0x1C + 0x108);
+    s32 count = manager->m_aZones[zoneIndex].m_nPedCount;
     for (s32 i = 0; i < count; i++) {
-        CPed* ped = (CPed*)FUN_0011b608(manager, zoneIndex, i);
+        CPed* ped = static_cast<CPed*>(FUN_0011b608(manager, zoneIndex, i));
         if (!ped->IsPed())
             continue;
         if (FUN_00219d50(ped) == 0) {
@@ -5640,14 +5645,14 @@ s64 FUN_003df3e8(void) {
 }
 
 #ifdef NON_MATCHING
-s64 FUN_003df410(CRunningScript* script) {
-    s32 ret = FUN_00255168(script, &script->m_nIp, 2);
-    s32 idx = ret - D_0048741C;
+s64 ScriptCmd_SetEntryActive(CRunningScript* script) __asm__("FUN_003df410");
+s64 ScriptCmd_SetEntryActive(CRunningScript* script) {
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
     if (D_0050DEF8[0] == 0) {
-        FUN_003967a8(D_0050AA18, idx, 0, 0);
+        FUN_003967a8(D_0050AA18, entryIndex, 0, 0);
     } else {
-        FUN_003967a8(D_0050AA18, idx, 0, 1);
+        FUN_003967a8(D_0050AA18, entryIndex, 0, 1);
     }
     return 0;
 }
@@ -5702,16 +5707,17 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003df600);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003df658(CRunningScript* script) {
-    s32 idx = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
+s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) __asm__("FUN_003df658");
+s64 ScriptCmd_SetEntryActiveWithParam(CRunningScript* script) {
+    s32 entryIndex = FUN_00255168(script, &script->m_nIp, 2) - D_0048741C;
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    s32 flag = (D_0050DEF8[0] != 0);
-    s32 param;
-    FUN_00254b90(script, &script->m_nIp, 1, &param);
-    if (param != 0) {
-        param = D_0048741C + param;
+    s32 isEnabled = (D_0050DEF8[0] != 0);
+    s32 targetIndex;
+    FUN_00254b90(script, &script->m_nIp, 1, &targetIndex);
+    if (targetIndex != 0) {
+        targetIndex = D_0048741C + targetIndex;
     }
-    FUN_003967a8(D_0050AA18, idx, param, flag);
+    FUN_003967a8(D_0050AA18, entryIndex, targetIndex, isEnabled);
     return 0;
 }
 #else
