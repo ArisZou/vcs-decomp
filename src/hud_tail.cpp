@@ -495,7 +495,9 @@ extern s32 D_0048A9C8;
 extern s32 D_00718910[0x150];
 extern CPickup D_004EA740[336];
 extern SpecialModels* D_0048A040;
-void  FUN_0043ec10(void*, u32);
+void  LuaPushBlipHandle(void* luaState, u32 handle) __asm__("FUN_0043ec10");
+s32   LuaCreateBlipType5(void* luaState) __asm__("FUN_0043ec68");
+s32   LuaCreateBlipType4(void* luaState) __asm__("FUN_0043edf0");
 void  FUN_00446658(EhFrameFDEList*, EhFrameFDEList*);
 extern u8 D_006EDEC0[];
 extern u8 D_00446368[];
@@ -520,52 +522,68 @@ u32   FUN_00395ed0(void*, u32);
 u32   FUN_00408058(void);
 }
 
+struct BlipAttachment {
+    u8 pad00[0x08];
+    u16 m_handle;
+};
+
+struct BlipEntry {
+    u64 m_flags;
+    u8 pad08[0x28];
+};
+
+static inline BlipEntry* GetBlipEntry(s32 index) {
+    return (BlipEntry*)((u8*)D_0048F548 + 0x2A0) + index;
+}
+
 #ifdef NON_MATCHING
-void FUN_0043ec10(void* param_1, u32 param_2) {
-    u32* p = (u32*)FUN_0010a980(param_1, 4);
-    *p = param_2;
-    FUN_0019a058(param_1, D_004C8D18);
-    FUN_0010a520(param_1, -2);
+void LuaPushBlipHandle(void* luaState, u32 handle) {
+    u32* userdata = (u32*)FUN_0010a980(luaState, 4);
+    *userdata = handle;
+    FUN_0019a058(luaState, D_004C8D18);
+    FUN_0010a520(luaState, -2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec10);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043ec68(void* param_1) {
-    s32 value = (s32)FUN_00109b90(param_1, 1);
-    f32 vec[4];
-    FUN_0021a2d8(vec, param_1, 1, 1);
-    FUN_0019a318(param_1, 2);
+s32 LuaCreateBlipType5(void* luaState) {
+    s32 ownerId = (s32)FUN_00109b90(luaState, 1);
+    f32 rawPos[4];
+    FUN_0021a2d8(rawPos, luaState, 1, 1);
+    FUN_0019a318(luaState, 2);
+
     f32 pos[4];
-    pos[0] = vec[0];
-    pos[1] = vec[1];
-    pos[2] = vec[2];
-    pos[3] = vec[3];
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    s32 handle = FUN_00114f00(D_0048F548, 5, pos, 5, 3);
-    if (D_0048F548 == NULL) {
-        FUN_00471a48();
-    }
-    FUN_00115590(D_0048F548, handle, 3);
-
-    void* obj = FUN_002bd148(0x8C);
-    void* attached = FUN_00330a38(obj, handle);
-    void* wrapper = FUN_0021bf50(D_006EDEC0 + 0x88, value);
-    FUN_001adc18(wrapper, attached);
+    pos[0] = rawPos[0];
+    pos[1] = rawPos[1];
+    pos[2] = rawPos[2];
+    pos[3] = rawPos[3];
 
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
+    s32 blipHandle = FUN_00114f00(D_0048F548, 5, pos, 5, 3);
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    s32 index = FUN_00110e78(D_0048F548, handle);
-    u64* flags = (u64*)((u8*)D_0048F548 + index * 0x30 + 0x2A0);
-    *flags = (*flags & ~1ULL) | 1ULL;
-    FUN_0043ec10(param_1, *(u16*)((u8*)attached + 8));
+    FUN_00115590(D_0048F548, blipHandle, 3);
+
+    void* blipObj = FUN_002bd148(0x8C);
+    BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
+    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
+    FUN_001adc18(owner, attached);
+
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    if (D_0048F548 == NULL) {
+        FUN_00471a48();
+    }
+    s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+    BlipEntry* entry = GetBlipEntry(blipIndex);
+    entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
+    LuaPushBlipHandle(luaState, attached->m_handle);
     return 1;
 }
 #else
@@ -573,56 +591,56 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043ec68);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043edf0(void* param_1) {
-    s32 arg = 5;
-    s32 value = (s32)FUN_00109b90(param_1, 1);
+s32 LuaCreateBlipType4(void* luaState) {
+    s32 sprite = 5;
+    s32 ownerId = (s32)FUN_00109b90(luaState, 1);
 
-    f32 vec[4];
-    FUN_0021a2d8(vec, param_1, 2, 1);
-    if (FUN_00109770(param_1) > 1) {
-        arg = (s32)FUN_00109b90(param_1, 3);
+    f32 rawPos[4];
+    FUN_0021a2d8(rawPos, luaState, 2, 1);
+    if (FUN_00109770(luaState) > 1) {
+        sprite = (s32)FUN_00109b90(luaState, 3);
     }
 
     f32 pos[4];
-    pos[0] = vec[0];
-    pos[1] = vec[1];
-    pos[2] = vec[2];
-    pos[3] = vec[3];
+    pos[0] = rawPos[0];
+    pos[1] = rawPos[1];
+    pos[2] = rawPos[2];
+    pos[3] = rawPos[3];
 
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    s32 handle = FUN_00114f00(D_0048F548, 4, pos, arg, 3);
+    s32 blipHandle = FUN_00114f00(D_0048F548, 4, pos, sprite, 3);
 
-    if (FUN_00109770(param_1) > 1) {
-        s32 v = (s32)FUN_00109b90(param_1, 4);
+    if (FUN_00109770(luaState) > 1) {
+        s32 displayMode = (s32)FUN_00109b90(luaState, 4);
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
-        FUN_00115650(D_0048F548, handle, v);
+        FUN_00115650(D_0048F548, blipHandle, displayMode);
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
-        FUN_00115590(D_0048F548, handle, 2);
+        FUN_00115590(D_0048F548, blipHandle, 2);
     }
 
-    if (FUN_00109770(param_1) > 3 && FUN_00109970(param_1, 5) == 1) {
+    if (FUN_00109770(luaState) > 3 && FUN_00109970(luaState, 5) == 1) {
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
         if (D_0048F548 == NULL) {
             FUN_00471a48();
         }
-        s32 index = FUN_00110e78(D_0048F548, handle);
-        u64 flag = (u64)(FUN_00109be8(param_1, 5) & 1);
-        u64* flags = (u64*)((u8*)D_0048F548 + index * 0x30 + 0x2A0);
-        *flags = (*flags & ~8ULL) | (flag << 3);
+        s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+        u64 flagBit = (u64)(FUN_00109be8(luaState, 5) & 1);
+        BlipEntry* entry = GetBlipEntry(blipIndex);
+        entry->m_flags = (entry->m_flags & ~8ULL) | (flagBit << 3);
     }
 
-    void* obj = FUN_002bd148(0x8C);
-    void* attached = FUN_00330a38(obj, handle);
-    void* wrapper = FUN_0021bf50(D_006EDEC0 + 0x88, value);
-    FUN_001adc18(wrapper, attached);
+    void* blipObj = FUN_002bd148(0x8C);
+    BlipAttachment* attached = (BlipAttachment*)FUN_00330a38(blipObj, blipHandle);
+    void* owner = FUN_0021bf50(D_006EDEC0 + 0x88, ownerId);
+    FUN_001adc18(owner, attached);
 
     if (D_0048F548 == NULL) {
         FUN_00471a48();
@@ -630,10 +648,10 @@ s32 FUN_0043edf0(void* param_1) {
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    s32 index = FUN_00110e78(D_0048F548, handle);
-    u64* flags = (u64*)((u8*)D_0048F548 + index * 0x30 + 0x2A0);
-    *flags = (*flags & ~1ULL) | 1ULL;
-    FUN_0043ec10(param_1, *(u16*)((u8*)attached + 8));
+    s32 blipIndex = FUN_00110e78(D_0048F548, blipHandle);
+    BlipEntry* entry = GetBlipEntry(blipIndex);
+    entry->m_flags = (entry->m_flags & ~1ULL) | 1ULL;
+    LuaPushBlipHandle(luaState, attached->m_handle);
     return 1;
 }
 #else
