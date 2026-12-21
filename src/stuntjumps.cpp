@@ -2635,23 +2635,48 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274740);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002749b8(u32 a0) {
-    u8* obj = *(u8**)(D_004E4910 + (u32)D_004CD128 * 400 + 4);
-    if (*(s8*)(obj + 0x264) == 2) {
-        if (((*(u64*)(obj + 0x48) >> 4) & 0x1f) != 5) {
-            *(u64*)(obj + 0x48) = (*(u64*)(obj + 0x48) & 0xfffffffffffffe0fULL) | 0x40;
+struct PlayerActionPed {
+    u8 pad00[0x48];
+    u64 stateFlags;      // 0x48
+    u8 pad50[0x210];
+    union {
+        u64 statusFlags; // 0x260
+        struct {
+            u32 statusFlagsLo;
+            s8 actionState; // 0x264
+        };
+    };
+};
+
+struct PlayerActionInfo {
+    u8 pad00[0x04];
+    PlayerActionPed* ped; // 0x04
+    u8 pad08[0xe0];
+    u32 actionActive;     // 0xe8
+    u32 actionParam;      // 0xec
+    u32 actionPending;    // 0xf0
+    u32 actionTime;       // 0xf4
+    u8 padF8[0x98];       // total size 0x190 (400)
+};
+
+void SetPlayerActionState(u32 actionParam) __asm__("FUN_002749b8");
+void SetPlayerActionState(u32 actionParam) {
+    PlayerActionInfo* players = reinterpret_cast<PlayerActionInfo*>(D_004E4910);
+    PlayerActionPed* ped = players[static_cast<u32>(D_004CD128)].ped;
+    if (ped->actionState == 2) {
+        if (((ped->stateFlags >> 4) & 0x1f) != 5) {
+            ped->stateFlags = (ped->stateFlags & 0xfffffffffffffe0fULL) | 0x40;
         }
-        *(u8*)(*(u8**)(D_004E4910 + (u32)D_004CD128 * 400 + 4) + 0x264) = 1;
+        players[static_cast<u32>(D_004CD128)].ped->actionState = 1;
         D_0048A974 -= 1;
         D_0048A96C += 1;
     }
-    u8* obj2 = *(u8**)(D_004E4910 + (u32)D_004CD128 * 400 + 4);
-    *(u64*)(obj2 + 0x260) &= 0xfffff7ffffffffffULL;
-    u32 pIdx = D_004CD128;
-    *(u32*)(D_004E4910 + pIdx * 400 + 0xf4) = D_004CD104;
-    *(u32*)(D_004E4910 + pIdx * 400 + 0xe8) = 1;
-    *(u32*)(D_004E4910 + pIdx * 400 + 0xec) = a0;
-    *(u32*)(D_004E4910 + pIdx * 400 + 0xf0) = 1;
+    players[static_cast<u32>(D_004CD128)].ped->statusFlags &= 0xfffff7ffffffffffULL;
+    u32 playerIdx = D_004CD128;
+    players[playerIdx].actionTime = D_004CD104;
+    players[playerIdx].actionActive = 1;
+    players[playerIdx].actionParam = actionParam;
+    players[playerIdx].actionPending = 1;
 }
 #else
 __asm__(".balign 8\n");
@@ -2662,18 +2687,42 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00274AE0);
 
 #ifdef NON_MATCHING
-void* FUN_00274af0(void* self) {
-    s32 base = (s32)self;
-    s32 p = base + 0x400;
+struct MemoryCardPortEntry {
+    u8 pad00[0x18];
+};
+
+struct MemoryCardPort {
+    u8 pad00[0x08];
+    u32 field08;                    // 0x08
+    u32 field0c;                    // 0x0c
+    u32 field10;                    // 0x10
+    char name[0x28];                // 0x14
+    u8 pad3c[0x3c4];
+    MemoryCardPortEntry entries[8]; // 0x400
+};
+
+struct MemoryCardManager {
+    u32 field00;             // 0x00
+    u8 pad04[0x08];
+    u8 field0c;              // 0x0c
+    u8 pad0d[0x87];
+    u32 field94;             // 0x94
+    u8 pad98[0x28];
+    MemoryCardPort ports[2]; // 0xc0 (stride 0x4c0)
+};
+
+MemoryCardPort* InitMemoryCardPort(MemoryCardPort* port) __asm__("FUN_00274af0");
+MemoryCardPort* InitMemoryCardPort(MemoryCardPort* port) {
+    MemoryCardPortEntry* entry = port->entries;
     for (s32 i = 7; i >= 0; i--) {
-        FUN_003ad460((void*)p);
-        p += 0x18;
+        FUN_003ad460(entry);
+        entry++;
     }
-    *(u32*)(base + 8) = 0;
-    *(u32*)(base + 0xc) = 0;
-    *(u32*)(base + 0x10) = 0;
-    FUN_0045db48((void*)(base + 0x14), D_00487630, 0x27);
-    return self;
+    port->field08 = 0;
+    port->field0c = 0;
+    port->field10 = 0;
+    FUN_0045db48(port->name, D_00487630, 0x27);
+    return port;
 }
 #else
 __asm__(".balign 8\n");
@@ -2681,22 +2730,22 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274af0);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00274b70(void* self) {
-    u32* puVar2 = (u32*)self;
-    u32* puVar1 = puVar2 + 0x30;
+MemoryCardManager* InitMemoryCardManager(MemoryCardManager* manager) __asm__("FUN_00274b70");
+MemoryCardManager* InitMemoryCardManager(MemoryCardManager* manager) {
+    MemoryCardPort* port = manager->ports;
     for (s32 i = 1; i >= 0; i--) {
-        FUN_00274af0(puVar1);
-        puVar1 += 0x130;
+        InitMemoryCardPort(port);
+        port++;
     }
-    *puVar2 = 0;
-    puVar2[0x160] = 1;
-    puVar2[0x25] = 0;
-    puVar2[0x30] = 0;
-    *(u8*)(puVar2 + 3) = 0;
+    manager->field00 = 0;
+    reinterpret_cast<u32*>(manager)[0x160] = 1;
+    manager->field94 = 0;
+    *reinterpret_cast<u32*>(&manager->ports[0]) = 0;
+    manager->field0c = 0;
     D_00489F1C = 0x6d6;
     D_00489F18 = 0;
     D_00489F24 = 0;
-    return self;
+    return manager;
 }
 #else
 __asm__(".balign 8\n");
