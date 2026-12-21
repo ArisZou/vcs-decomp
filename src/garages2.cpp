@@ -5128,10 +5128,11 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041ae70);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041af38(u8* script) {
+s32 ProcessCheckCharWaitState(u8* script) __asm__("FUN_0041af38");
+s32 ProcessCheckCharWaitState(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    UpdateCompareFlag(script, *(s32*)(ped + 0x8CC) == 0xC);
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    UpdateCompareFlag(script, ped->m_nWaitState == 0xC);
     return 0;
 }
 #else
@@ -5139,14 +5140,18 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041af38);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b008(u8* script) {
+s32 ProcessSetCharStayInSamePlace(u8* script) __asm__("FUN_0041b008");
+s32 ProcessSetCharStayInSamePlace(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x20010000000ULL;
+        ped->bStopAndShoot = false;
+        ped->bKindaStayInSamePlace = false;
         FUN_002190c0(ped, 0);
     } else {
-        *(u64*)(ped + 0x1C8) = (*(u64*)(ped + 0x1C8) & ~0x20000000000ULL) | 0x20010000000ULL;
+        ped->bKindaStayInSamePlace = false;
+        ped->bStopAndShoot = true;
+        ped->bKindaStayInSamePlace = true;
         FUN_002190c0(ped, 0);
     }
     return 0;
@@ -5156,30 +5161,32 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041b008);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041b0e0(u8* script) {
+s32 ProcessClearCharTasksImmediately(u8* script) __asm__("FUN_0041b0e0");
+s32 ProcessClearCharTasksImmediately(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    if (ped != NULL && *(s32*)(ped + 0x8C4) != 0x37 && *(s32*)(ped + 0x8C4) != 0x16) {
+    CPed* ped = (CPed*)GetPed(PARAM_I(0));
+    if (ped != NULL && ped->m_nPedState != CPed::PED_DRIVING && ped->m_nPedState != 0x16) {
         FUN_00219418(ped, 0);
         FUN_001eff60(ped);
-        if (*(s32*)(ped + 0x8C4) == 0x3D || *(s32*)(ped + 0x8C4) == 0x3B) {
+        if (ped->m_nPedState == 0x3D || ped->m_nPedState == 0x3B) {
             FUN_003021c0(ped);
         }
-        FUN_00178750(*(s32*)(ped + 0x50));
+        FUN_00178750((s32)ped->m_pRwObject);
         FUN_00219340(ped, 1);
         FUN_001ef918(ped, 1);
         FUN_002190c0(ped, 0);
-        *(u64*)(ped + 0x1C8) &= ~0x3000ULL;
+        ped->bIsInTheAir = false;
+        ped->bIsLanding = false;
         FUN_001f13d0(ped);
         FUN_001f0e48(ped);
-        *(u64*)(ped + 0x1C8) &= ~0x8ULL;
+        ped->bIsPointingGunAt = false;
         if (FUN_0020c310(ped) == 0) {
             FUN_001ef928(ped, 1);
         } else {
-            *(u32*)(ped + 0xC64) = 0;
+            ped->m_fMoveSpeed = 0.0f;
         }
-        FUN_00215928(ped, *(s32*)(ped + 0x50), *(s32*)(ped + 0x308), 6);
-        *(u64*)(ped + 0x1C8) &= ~0x20000000ULL;
+        FUN_00215928(ped, (s32)ped->m_pRwObject, ped->m_animGroup, 6);
+        ped->bIsPedDieAnimPlaying = false;
     }
     return 0;
 }
