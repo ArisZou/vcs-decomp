@@ -6125,22 +6125,34 @@ void DrawScreenOverlayBorder(u32 color) {
     FUN_002f6ee0(0, 0);
     FUN_002f7908();
 
-    s32 numStrips = (s32)widthBlocks + 1;
-    u8* gfxBase = D_00520F90;
-    u64* oldPtr = *(u64**)(gfxBase + 0x18);
-    u32 space = FUN_00478628(gfxBase);
+    s32 numStrips = static_cast<s32>(widthBlocks) + 1;
+    struct GsPacketBuffer {
+        u8 m_pad00[0x18];
+        u64* m_pCursor;
+    };
+    struct GsPacketHeader {
+        u64 m_dmaTag;
+        u32 m_nop;
+        u32 m_direct;
+        u64 m_gifTag;
+        u64 m_adReg;
+    };
+    GsPacketBuffer* gfxBuf = reinterpret_cast<GsPacketBuffer*>(D_00520F90);
+    u64* oldPtr = gfxBuf->m_pCursor;
+    u32 space = FUN_00478628(D_00520F90);
     u64* dst = NULL;
-    if ((u32)(numStrips * 0x60 + 0x20) <= space) {
-        *(u64**)(gfxBase + 0x18) = oldPtr + numStrips * 0xC + 4;
+    if (static_cast<u32>(numStrips * 0x60 + 0x20) <= space) {
+        gfxBuf->m_pCursor = oldPtr + numStrips * 0xC + 4;
         dst = oldPtr;
     }
 
+    GsPacketHeader* header = reinterpret_cast<GsPacketHeader*>(dst);
     u32 headerCount = numStrips * 6 + 1;
-    *(u32*)((u8*)dst + 0xC) = headerCount | 0x51000000;
-    dst[0] = (u64)headerCount | 0x10000000ULL;
-    dst[2] = (u64)(u32)(numStrips * 6) | 0x1000000000008000ULL;
-    dst[3] = 0xE;
-    *(u32*)((u8*)dst + 8) = 0;
+    header->m_direct = headerCount | 0x51000000;
+    header->m_dmaTag = static_cast<u64>(headerCount) | 0x10000000ULL;
+    header->m_gifTag = static_cast<u64>(static_cast<u32>(numStrips * 6)) | 0x1000000000008000ULL;
+    header->m_adReg = 0xE;
+    header->m_nop = 0;
 
     u32 r = (color & 0xFF) >> 1;
     u32 g = ((color >> 8) & 0xFF) >> 1;
