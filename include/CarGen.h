@@ -23,6 +23,13 @@ public:
     u16 m_nUsesRemaining;
     u8 m_bIsBlocking;
     u8 pad2F;
+
+    void DoInternalProcessing() __asm__("FUN_003d9480");
+    void Process() __asm__("FUN_003d9c90");
+    void Setup(f32 x, f32 y, f32 z, f32 angle,
+               s32 modelId, s32 color1, s32 color2,
+               u8 forceSpawn, u8 alarm, u8 doorlock,
+               u16 minDelay, u16 maxDelay) __asm__("FUN_003d9db0");
 };
 
 #endif
