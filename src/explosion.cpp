@@ -710,9 +710,16 @@ void FUN_002e34c8(s32 initialize_p, s32 priority) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void InitialiseExplosionsDefaultPriority(void) __asm__("FUN_002e3528");
+void InitialiseExplosionsDefaultPriority(void) {
+    FUN_002e34c8(1, 0xFFFF);
+}
+#else
 void FUN_002e3528(void) {
     FUN_002e34c8(1, 0xFFFF);
 }
+#endif
 
 __asm__(".balign 8\n");
 __asm__(
