@@ -117,13 +117,13 @@ void FUN_00428098(CCutsceneMgr* mgr, void* unused, CObject* obj);
 void FUN_00428110(CCutsceneMgr* mgr, CObject* child, CObject* parent, s32 boneId);
 
 s32 FindCutsceneAudioTrackId(const char* name) __asm__("FUN_00426088");
-char* FUN_00426188(char* src, char* dst);
+char* ReadCutsceneLine(char* src, char* dst) __asm__("FUN_00426188");
 void HideRequestedObjects(CCutsceneMgr* mgr) __asm__("FUN_00427170");
 void LoadCutsceneData_postload(CCutsceneMgr* mgr) __asm__("FUN_00427318");
 void LoadCutsceneData_loading(CCutsceneMgr* mgr) __asm__("FUN_00427640");
-void FUN_004277b8(CCutsceneMgr* mgr, const char* name);
+void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) __asm__("FUN_004277b8");
 void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) __asm__("FUN_00427820");
-void* FUN_00427d50(void* atomic, f32* maxRadius);
+void* ComputeAtomicBoundingRadius(void* atomic, f32* maxRadius) __asm__("FUN_00427d50");
 void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) __asm__("FUN_00427e38");
 void FUN_00428170(CCutsceneMgr* mgr);
 void SetupCutsceneToStart(CCutsceneMgr* mgr) __asm__("FUN_00428200");
@@ -268,7 +268,8 @@ s32 FindCutsceneAudioTrackId(const char* name) {
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00426088);
 #endif
 
-char* FUN_00426188(char* src, char* dst) {
+#ifdef NON_MATCHING
+char* ReadCutsceneLine(char* src, char* dst) {
     while (*src == '\n' || *src == '\r') {
         src++;
     }
@@ -281,6 +282,21 @@ char* FUN_00426188(char* src, char* dst) {
     *dst = '\0';
     return src;
 }
+#else
+extern "C" char* FUN_00426188(char* src, char* dst) {
+    while (*src == '\n' || *src == '\r') {
+        src++;
+    }
+    if (*src == '\0') {
+        return NULL;
+    }
+    while (*src != '\n' && *src != '\r' && *src != '\0') {
+        *dst++ = *src++;
+    }
+    *dst = '\0';
+    return src;
+}
+#endif
 
 #ifdef NON_MATCHING
 static bool cs_strcmp_eq(const char* a, const char* b) {
@@ -394,7 +410,7 @@ void LoadCutsceneData_preload(CCutsceneMgr* mgr) {
         s32 section = CUTSECTION_NONE;
         bool bExtraColSet = false;
         char line[1024];
-        while ((curLine = FUN_00426188(curLine, line)) != NULL) {
+        while ((curLine = ReadCutsceneLine(curLine, line)) != NULL) {
             if (cs_strcmp_eq(line, D_004C82C8)) {
                 section = CUTSECTION_NONE;
                 continue;
@@ -730,7 +746,8 @@ INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427318);
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427640);
 #endif
 
-void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
+#ifdef NON_MATCHING
+void LoadCutsceneData(CCutsceneMgr* mgr, const char* name) {
     FUN_002f4ca8();
     mgr->m_bLoaded = 1;
     mgr->m_bCutsceneFinished = 0;
@@ -741,6 +758,19 @@ void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
     LoadCutsceneData_preload(mgr);
     FUN_002f4cc0();
 }
+#else
+extern "C" void FUN_004277b8(CCutsceneMgr* mgr, const char* name) {
+    FUN_002f4ca8();
+    mgr->m_bLoaded = 1;
+    mgr->m_bCutsceneFinished = 0;
+    if (mgr->m_bHasStoredWeapons == 0) {
+        FUN_003cc080();
+    }
+    FUN_0045d568(mgr->m_szCutsceneName, name);
+    LoadCutsceneData_preload(mgr);
+    FUN_002f4cc0();
+}
+#endif
 
 #ifdef NON_MATCHING
 void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
@@ -869,7 +899,43 @@ void DeleteCutsceneData_overlay(CCutsceneMgr* mgr) {
 INCLUDE_ASM("asm/nonmatchings/cutscene", FUN_00427820);
 #endif
 
-void* FUN_00427d50(void* atomic, f32* maxRadius) {
+#ifdef NON_MATCHING
+struct RwCutsceneSphere {
+    CVector center;
+    f32 radius;
+};
+
+struct RwCutsceneFrame {
+    u8 pad_00[0x04];
+    RwCutsceneFrame* parent;
+    u8 pad_08[0x08];
+    u8 modelling[0x40];
+};
+
+struct RpCutsceneAtomic {
+    u8 pad_00[0x04];
+    RwCutsceneFrame* frame;
+};
+
+void* ComputeAtomicBoundingRadius(void* atomicPtr, f32* maxRadius) {
+    RpCutsceneAtomic* atomic = static_cast<RpCutsceneAtomic*>(atomicPtr);
+    RwCutsceneSphere* sphere = static_cast<RwCutsceneSphere*>(FUN_0039fb60(atomic));
+    f32 radius = sphere->radius;
+    RwCutsceneSphere* centerSphere = static_cast<RwCutsceneSphere*>(FUN_0039fb60(atomic));
+    CVector pos = centerSphere->center;
+    RwCutsceneFrame* frame = atomic->frame;
+    while (frame->parent != NULL) {
+        FUN_00175280(&pos, &pos, 1, frame->modelling);
+        frame = frame->parent;
+    }
+    radius += cs_sqrtf(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
+    if (radius > *maxRadius) {
+        *maxRadius = radius;
+    }
+    return atomic;
+}
+#else
+extern "C" void* FUN_00427d50(void* atomic, f32* maxRadius) {
     f32* sphere = (f32*)FUN_0039fb60(atomic);
     f32 radius = sphere[3];
     CVector* center = (CVector*)FUN_0039fb60(atomic);
@@ -885,12 +951,13 @@ void* FUN_00427d50(void* atomic, f32* maxRadius) {
     }
     return atomic;
 }
+#endif
 
 #ifdef NON_MATCHING
 void UpdateCutsceneObjectBoundingBox(void* clump, s32 modelId) {
     f32 maxRadius = D_004DD550[modelId].col.m_boundSphere.m_fRadius;
     f32 radius = maxRadius;
-    FUN_002c01f8(clump, FUN_00427d50, &radius);
+    FUN_002c01f8(clump, ComputeAtomicBoundingRadius, &radius);
     if (maxRadius < 20.0f) {
         maxRadius = 20.0f;
     }
