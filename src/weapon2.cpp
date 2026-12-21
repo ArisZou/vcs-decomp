@@ -3311,40 +3311,58 @@ bool FUN_002d78b8(s32 param_1) {
 }
 __asm__("nop\n");
 
+struct RsGlobalType {
+    const void* appName;    // 0x00
+    s32 maximumWidth;       // 0x04
+    s32 maximumHeight;      // 0x08
+    s32 width;              // 0x0C
+    s32 height;             // 0x10
+    s32 maxFPS;             // 0x14
+    s32 quit;               // 0x18 (D_0051E4B0)
+    s32 pad1C;              // 0x1C
+    s32 keyboard;           // 0x20
+    s32 mouse;              // 0x24
+    s32 pad;                // 0x28
+    s32 field_2C;           // 0x2C
+    s32 field_30;           // 0x30
+    s32 field_34;           // 0x34
+};
+
 void FUN_002d79c0(void);
-s32 FUN_002d79f0(s32 param_1);
-s32 FUN_002d7aa0(void);
+s32 RsEventHandler(s32 event, s32 param) __asm__("FUN_002d78e0");
+s32 RsRwInitialize(s32 param) __asm__("FUN_002d79f0");
+s32 RsInitialize(void) __asm__("FUN_002d7aa0");
 
 #ifdef NON_MATCHING
-s32 FUN_002d78e0(s32 param_1, s32 param_2) {
-    s32 res = FUN_0021f950();
-    if (param_1 == 0x1A) {
+s32 RsEventHandler(s32 event, s32 param) {
+    s32 result = FUN_0021f950();
+    if (event == 0x1A) {
         D_0051E4B0 = 1;
     }
-    if (res == 2) {
-        switch (param_1) {
+    if (result == 2) {
+        switch (event) {
         case 1:
-            return FUN_002d7890(param_2) != 0;
+            return FUN_002d7890(param) != 0;
         case 3:
-            return res;
+            return result;
         case 8:
         case 0x13:
         case 0x15:
             return 1;
         case 0x11:
-            return FUN_002d79f0(param_2) != 0;
+            return RsRwInitialize(param) != 0;
         case 0x12:
             FUN_002d79c0();
             return 1;
         case 0x14:
-            return FUN_002d7aa0() != 0;
+            return RsInitialize() != 0;
         case 0x21:
-            return FUN_002d78b8(param_2) != 0;
+            return FUN_002d78b8(param) != 0;
         default:
-            return res;
+            return result;
         }
     }
-    return res;
+    return result;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d78e0);
@@ -3358,16 +3376,16 @@ void FUN_002d79c0(void) {
 __asm__("nop\n");
 
 #ifdef NON_MATCHING
-s32 FUN_002d79f0(s32 param_1) {
+s32 RsRwInitialize(s32 param) {
     if (FUN_00174fe0(0) != 0) {
-        FUN_002d78e0(3, 0);
-        if (FUN_002d78e0(7, 0) != 0) {
-            if (FUN_002d78e0(4, 0) == 0) {
+        RsEventHandler(3, 0);
+        if (RsEventHandler(7, 0) != 0) {
+            if (RsEventHandler(4, 0) == 0) {
                 return 0;
             }
             if (FUN_00175000(1) != 0) {
-                if (FUN_002d78e0(0x13, param_1) != 0 && FUN_00175050() != 0) {
-                    FUN_002d78e0(8, 0);
+                if (RsEventHandler(0x13, param) != 0 && FUN_00175050() != 0) {
+                    RsEventHandler(8, 0);
                     return 1;
                 }
                 FUN_001753f8();
@@ -3382,20 +3400,21 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d79f0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d7aa0(void) {
-    *(void**)(D_0051E498 + 0x00) = D_004B2CC8;
-    *(s32*)(D_0051E498 + 0x0C) = 0x1E0;
-    *(s32*)(D_0051E498 + 0x10) = 0x110;
-    *(s32*)(D_0051E498 + 0x14) = 0x1E;
-    *(s32*)(D_0051E498 + 0x2C) = 1;
-    *(s32*)(D_0051E498 + 0x30) = 0;
-    *(s32*)(D_0051E498 + 0x04) = 0x1E0;
-    *(s32*)(D_0051E498 + 0x08) = 0x110;
-    D_0051E4B0 = 0;
-    *(s32*)(D_0051E498 + 0x20) = 0;
-    *(s32*)(D_0051E498 + 0x28) = 0;
-    *(s32*)(D_0051E498 + 0x24) = 0;
-    *(s32*)(D_0051E498 + 0x34) = 0;
+s32 RsInitialize(void) {
+    RsGlobalType* rsGlobal = (RsGlobalType*)D_0051E498;
+    rsGlobal->appName = D_004B2CC8;
+    rsGlobal->width = 480;
+    rsGlobal->height = 272;
+    rsGlobal->maxFPS = 30;
+    rsGlobal->field_2C = 1;
+    rsGlobal->field_30 = 0;
+    rsGlobal->maximumWidth = 480;
+    rsGlobal->maximumHeight = 272;
+    rsGlobal->quit = 0;
+    rsGlobal->keyboard = 0;
+    rsGlobal->pad = 0;
+    rsGlobal->mouse = 0;
+    rsGlobal->field_34 = 0;
     return 1;
 }
 #else
