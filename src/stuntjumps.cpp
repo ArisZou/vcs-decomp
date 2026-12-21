@@ -4663,9 +4663,6 @@ u32 FUN_00276ab0(void* mgr, s32 port) {
     return 0;
 }
 
-__asm__(".balign 8\n");
-INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276bf0);
-
 #ifdef NON_MATCHING
 struct MemCardSaveDirEntry {
     u8 pad00[0x110];
@@ -4693,9 +4690,130 @@ struct MemCardMgr {
 };
 
 struct MemCardSaveDate {
-    u64 parts[3];     // 24 bytes (0x18)
+    u32 second;       // 0x00
+    u32 minute;       // 0x04
+    u32 hour;         // 0x08
+    u32 day;          // 0x0c
+    u32 month;        // 0x10
+    u32 year;         // 0x14
 };
 
+s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) __asm__("FUN_00276bf0");
+s32 MemCardScanSaveSlots(MemCardMgr* mgr, s32 port) {
+    char slotStr[0x20];
+    MemCardSaveDate slotDates;
+    char dateBuf[0x20];
+    s32 dateLen = 0;
+
+    for (s32 i = 0; i < 8; i++) {
+        D_0070F098[i] = 1;
+        D_0070F0B8[i * 0x1e] = 0;
+        D_0070EE70[i * 0x1e + dateLen] = 0;
+
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        const u16* emptyText = reinterpret_cast<const u16*>(FUN_003fb1a8(D_0048A2A0, D_004B01F8));
+        dateLen = 0;
+        u16* dst = &D_0070EE70[i * 0x1e];
+        while (*emptyText != 0) {
+            *dst++ = *emptyText++;
+            dateLen++;
+        }
+    }
+
+    MemCardMgr* cardMgr = reinterpret_cast<MemCardMgr*>(D_00510480);
+    FUN_00274eb0(reinterpret_cast<s32>(cardMgr), port, 0, 0, 1, 1);
+    s32 status = mgr->status;
+    if (status != 0x1b) {
+        return status;
+    }
+
+    FUN_002751d8(reinterpret_cast<s32>(cardMgr), port, cardMgr->ports[0].rootDir);
+    if (mgr->status != status && mgr->status != 3) {
+        return mgr->status;
+    }
+
+    FUN_00275068(reinterpret_cast<s32>(mgr), port);
+    if (mgr->status != 0x1b && mgr->status != 0x0e) {
+        return mgr->status;
+    }
+
+    FUN_003ad460(&slotDates);
+
+    u8* mgrBytes = reinterpret_cast<u8*>(mgr);
+    static const char* const kMonthKeys[12] = {
+        D_004B0200, D_004B0208, D_004B0210, D_004B0218,
+        D_004B0220, D_004B0228, D_004B0230, D_004B0238,
+        D_004B0240, D_004B0248, D_004B0250, D_004B0258,
+    };
+
+    for (s32 slot = 0; slot < 8; slot++) {
+        for (s32 dirIdx = 5; dirIdx < 15; dirIdx++) {
+            u8* entryBase = D_00510480 + dirIdx * 0x40;
+            MemCardSaveDirEntry* entry = reinterpret_cast<MemCardSaveDirEntry*>(entryBase);
+            if (entry->name[0] == 0) {
+                continue;
+            }
+
+            s32 found = 0;
+            s32 portEntryOff = port * 0x4c0 + dirIdx * 0x40;
+            u8* portDirName = mgrBytes + portEntryOff + 0x120;
+            u8* portTitleSrc = mgrBytes + portEntryOff + 0x120;
+
+            if ((entry->attr & 0x80) != 0 && entry->size > 0x17fff) {
+                for (s32 probe = 5; probe < 15 && !found; probe++) {
+                    FUN_0045f378(slotStr, D_004B00A8, slot + 1);
+                    if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
+                        D_0070F098[slot] = 0;
+                        found = 1;
+                        FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
+                        s32 slotRes = FUN_003ae160(slot);
+                        if (slotRes != 0x1b) {
+                            return slotRes;
+                        }
+                        D_0070EE70[slot * 0x1e + dateLen] = 0;
+                        s32 curPort = cardMgr->currentPort;
+                        u8* srcDate = D_00510940 + curPort * 0x4c0 + slot * 0x18;
+                        slotDates = *reinterpret_cast<MemCardSaveDate*>(srcDate);
+                        dateBuf[dateLen] = 0;
+
+                        u32 monthName = 0;
+                        if (slotDates.month >= 1 && slotDates.month <= 12) {
+                            if (D_0048A2A0 == 0) {
+                                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+                            }
+                            monthName = FUN_003fa868(reinterpret_cast<void*>(
+                                FUN_003fb1a8(D_0048A2A0, kMonthKeys[slotDates.month - 1])));
+                        }
+                        FUN_0045f378(dateBuf, D_004B0260, slotDates.day, monthName,
+                                     slotDates.year, slotDates.hour, slotDates.minute,
+                                     slotDates.second);
+                        FUN_00277b20(mgr, reinterpret_cast<const u8*>(dateBuf),
+                                     &D_0070EE70[slot * 0x1e]);
+                    }
+                }
+            } else {
+                for (s32 probe = 5; probe < 15 && !found; probe++) {
+                    FUN_0045f378(slotStr, D_004B00A8, slot + 1);
+                    if (static_cast<u8>(slotStr[0]) == portDirName[0]) {
+                        D_0070F098[slot] = 2;
+                        found = 1;
+                        FUN_00277b20(mgr, portTitleSrc, &D_0070F0B8[slot * 0x1e]);
+                    }
+                }
+            }
+        }
+    }
+
+    return 0x1b;
+}
+#else
+__asm__(".balign 8\n");
+INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276bf0);
+#endif
+
+#ifdef NON_MATCHING
 s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) __asm__("FUN_00277318");
 s32 MemCardCheckSaveSlots(MemCardMgr* mgr, s32 port) {
     u8 tempBuf[0x24];
