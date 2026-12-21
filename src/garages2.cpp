@@ -4826,15 +4826,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419e58);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419f98(u8* script) {
+extern "C" s32 ScriptIsCharTargetCar(u8* script) __asm__("FUN_00419f98");
+s32 ScriptIsCharTargetCar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    bool res = false;
-    if (ped != NULL && *(u8**)(ped + 0x748) != NULL) {
-        res = (*(u8**)(ped + 0x748) == veh);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    void* vehicle = GetVehicle(PARAM_I(1));
+    bool result = false;
+    if (ped != NULL && ped->m_nField748 != 0) {
+        result = (reinterpret_cast<void*>(ped->m_nField748) == vehicle);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -4842,14 +4843,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419f98);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041a0a0(u8* script) {
+extern "C" s32 ScriptIsCharInState44(u8* script) __asm__("FUN_0041a0a0");
+s32 ScriptIsCharInState44(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    bool result = false;
     if (ped != NULL) {
-        res = (*(s32*)(ped + 0x8C4) == 0x44);
+        result = (ped->m_nPedState == 0x44);
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -4897,15 +4899,16 @@ s32 FUN_0041a308(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0041a358(u8* script) {
+extern "C" s32 ScriptIsCharOrCarNearCar(u8* script) __asm__("FUN_0041a358");
+s32 ScriptIsCharOrCarNearCar(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    u8* veh = GetVehicle(PARAM_I(1));
-    u8* ent = ped;
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        ent = *(u8**)(ped + 0x480);
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    void* vehicle = GetVehicle(PARAM_I(1));
+    void* entity = ped;
+    if (FUN_00219d50(ped) != 0 && ped->m_pMyVehicle != NULL) {
+        entity = ped->m_pMyVehicle;
     }
-    UpdateCompareFlag(script, FUN_0034aa58(ent, veh) != 0);
+    UpdateCompareFlag(script, FUN_0034aa58(entity, vehicle) != 0);
     return 0;
 }
 #else
