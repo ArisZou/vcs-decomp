@@ -3394,48 +3394,57 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415ae8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00415d68(u8* script) {
+s32 ScriptFindRandomCharInZone(u8* script) __asm__("FUN_00415d68");
+s32 ScriptFindRandomCharInZone(u8* script) {
     CollectParameters(script, 1);
-    s32 zoneOff = PARAM_I(0);
-    if (zoneOff != 0) {
-        zoneOff = D_0048741C + zoneOff;
+    s32 zoneOffset = PARAM_I(0);
+    if (zoneOffset != 0) {
+        zoneOffset = D_0048741C + zoneOffset;
     }
-    u16 zidx = FUN_003675c0(D_00488C60, zoneOff, 0);
-    s32 zone = FUN_00368230(D_00488C60, zidx);
+    u16 zoneIndex = FUN_003675c0(D_00488C60, zoneOffset, 0);
+    s32 zone = FUN_00368230(D_00488C60, zoneIndex);
     CollectParameters(script, 3);
-    s32 crime = -1;
-    f32 ppos[4];
-    FUN_0024a150(ppos);
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && crime == -1; i--) {
+
+    s32 foundHandle = -1;
+    f32 playerPos[4];
+    FUN_0024a150(playerPos);
+
+    s32 pedCount = D_00487A94[2];
+    for (s32 i = pedCount - 1; i >= 0 && foundHandle == -1; i--) {
         u8* ped = NULL;
         if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
             ped = (u8*)(D_00487A94[0] + i * 0xD20);
         }
-        if (ped != NULL && FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
-            *(s32*)(ped + 0x8F4) == 1 && FUN_001fd9e0(ped) != 0 &&
+        if (ped != NULL &&
+            FUN_004701b8(D_00487A94, ped) != D_004CD3E0 &&
+            *(s32*)(ped + 0x8F4) == 1 &&
+            FUN_001fd9e0(ped) != 0 &&
             (*(u64*)(ped + 0x48) & 0x100000000ULL) == 0 &&
-            *(s64*)(ped + 0x1C8) >= 0 && *(s32*)(ped + 0x8CC) == 0 &&
+            *(s64*)(ped + 0x1C8) >= 0 &&
+            *(s32*)(ped + 0x8CC) == 0 &&
             FUN_0025b668(script, *(s32*)(ped + 0x550), PARAM_F(0), PARAM_F(1), PARAM_F(2)) != 0 &&
             (*(u64*)(ped + 0x1C8) & 0x2000000000000ULL) == 0 &&
             *(s32*)(ped + 0x2A4) == 0) {
-            f32 pos[4];
-            pos[0] = *(f32*)(ped + 0x30);
-            pos[1] = *(f32*)(ped + 0x34);
-            pos[2] = *(f32*)(ped + 0x38);
-            pos[3] = *(f32*)(ped + 0x3C);
-            if (FUN_00367528(D_00488C60, pos, zone) != 0 &&
-                pos[2] >= ppos[2] - 5.0f && pos[2] <= ppos[2] + 5.0f) {
-                crime = FUN_004701b8(D_00487A94, ped);
-                D_004CD3E0 = crime;
+            f32 pedPos[4];
+            pedPos[0] = *(f32*)(ped + 0x30);
+            pedPos[1] = *(f32*)(ped + 0x34);
+            pedPos[2] = *(f32*)(ped + 0x38);
+            pedPos[3] = *(f32*)(ped + 0x3C);
+            if (FUN_00367528(D_00488C60, pedPos, zone) != 0 &&
+                pedPos[2] >= playerPos[2] - 5.0f &&
+                pedPos[2] <= playerPos[2] + 5.0f) {
+                foundHandle = FUN_004701b8(D_00487A94, ped);
+                D_004CD3E0 = foundHandle;
                 FUN_00219590(ped, 2);
                 *(u64*)(ped + 0x1C8) &= ~0x40000ULL;
                 if (script[0x20A] != 0) {
-                    FUN_00253d80(0x50C970, crime, 2, script);
+                    FUN_00253d80(0x50C970, foundHandle, 2, script);
                 }
             }
         }
     }
-    PARAM_I(0) = crime;
+
+    PARAM_I(0) = foundHandle;
     StoreParameters(script, 1);
     return 0;
 }
@@ -3444,7 +3453,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00415d68);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416068(u8* script) {
+s32 ScriptCheckCharFlag23(u8* script) __asm__("FUN_00416068");
+s32 ScriptCheckCharFlag23(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     UpdateCompareFlag(script, (*(u64*)(ped + 0x1C8) & 0x800000ULL) != 0);
@@ -3455,12 +3465,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416068);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416140(u8* script) {
+s32 ScriptSetCharAccuracy(u8* script) __asm__("FUN_00416140");
+s32 ScriptSetCharAccuracy(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    f32 v = (f32)(u8)PARAM_I(1) * 1.25f;
-    if (v >= 100.0f) v = 100.0f;
-    ped[0x78E] = (u8)(s32)v;
+    f32 scaledValue = (f32)(u8)PARAM_I(1) * 1.25f;
+    if (scaledValue >= 100.0f) {
+        scaledValue = 100.0f;
+    }
+    ped[0x78E] = (u8)(s32)scaledValue;
     return 0;
 }
 #else
