@@ -4587,7 +4587,8 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419308);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419428(u8* script) {
+s32 Script_GetCharCoordinates(u8* script) __asm__("FUN_00419428");
+s32 Script_GetCharCoordinates(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
     f32 x, y, z;
@@ -4603,14 +4604,15 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419428);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004194d0(u8* script) {
+s32 Script_IsCharFlagSetE8(u8* script) __asm__("FUN_004194d0");
+s32 Script_IsCharFlagSetE8(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    bool res = false;
-    if (ped != NULL && (*(u64*)(ped + 0xE8) & 0x10000000000ULL) != 0) {
-        res = true;
+    bool hasFlag = false;
+    if (ped != NULL && (*reinterpret_cast<u64*>(ped + 0xE8) & 0x10000000000ULL) != 0) {
+        hasFlag = true;
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, hasFlag);
     return 0;
 }
 #else
@@ -4618,12 +4620,14 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004194d0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004195b8(u8* script) {
+s32 Script_GetCharWeaponInSlot(u8* script) __asm__("FUN_004195b8");
+s32 Script_GetCharWeaponInSlot(u8* script) {
     CollectParameters(script, 2);
     u8* ped = GetPed(PARAM_I(0));
-    u8* slot = ped + PARAM_I(1) * 0x1C;
-    PARAM_I(0) = *(s32*)(slot + 0x55C);
-    PARAM_I(1) = *(s32*)(slot + 0x568);
+    s32 slotIndex = PARAM_I(1);
+    u8* weaponSlot = ped + slotIndex * 0x1C;
+    PARAM_I(0) = *reinterpret_cast<s32*>(weaponSlot + 0x55C);
+    PARAM_I(1) = *reinterpret_cast<s32*>(weaponSlot + 0x568);
     PARAM_I(2) = FUN_001ddfc8();
     StoreParameters(script, 3);
     return 0;
