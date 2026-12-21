@@ -1488,15 +1488,33 @@ s32 ScriptCmd_SetPedObjFlag17C(u8* script) {
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3d78);
 #endif
 
+struct W2WeaponSlot {
+    u32 m_nUnk00;       // 0x00
+    s32 m_nWeaponType;  // 0x04
+    u32 m_nUnk08;       // 0x08
+    u32 m_nUnk0C;       // 0x0C
+    s32 m_nAmmoTotal;   // 0x10
+    u32 m_nUnk14;       // 0x14
+    u32 m_nUnk18;       // 0x18
+};
+
+struct W2PlayerInfoVehicle {
+    u32 m_nUnk00;       // 0x00
+    s32 m_pVehicle;     // 0x04
+    u8 m_pad[0x188];    // 0x08..0x18F (stride 0x190)
+};
+
 #ifdef NON_MATCHING
-s32 FUN_002d3df0(u8* script) {
+s32 ScriptCmd_GetPedWeaponAmmo(u8* script) __asm__("FUN_002d3df0");
+s32 ScriptCmd_GetPedWeaponAmmo(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    s32 weaponType = D_0050DEF8[1];
     D_0050DEF8[0] = 0;
-    s32 slot = ped + 0x574;
-    for (s32 i = 9; i >= 0; i--, slot += 0x1C) {
-        if (*(s32*)(slot + 4) == D_0050DEF8[1]) {
-            D_0050DEF8[0] = *(s32*)(slot + 0x10);
+    W2WeaponSlot* slot = (W2WeaponSlot*)(ped + 0x574);
+    for (s32 i = 9; i >= 0; i--, slot++) {
+        if (slot->m_nWeaponType == weaponType) {
+            D_0050DEF8[0] = slot->m_nAmmoTotal;
         }
     }
     FUN_00254f70(script, script + 0x10, 1);
@@ -1513,17 +1531,20 @@ s32 FUN_002d3e90(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d3ec0(u8* script) {
+s32 ScriptCmd_SetPedCoordAndHeading(u8* script) __asm__("FUN_002d3ec0");
+s32 ScriptCmd_SetPedCoordAndHeading(u8* script) {
     FUN_00254b90(script, script + 0x10, 6, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+    f32* fParams = (f32*)D_0050DEF8;
+    f32 x = fParams[1];
+    f32 y = fParams[2];
+    f32 z = fParams[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    FUN_00274740(x, y, z, *(f32*)&D_0050DEF8[4] * 0.017453294f, D_0050DEF8[5]);
+    f32 headingRad = fParams[4] * 0.017453294f;
+    FUN_00274740(x, y, z, headingRad, (u16)D_0050DEF8[5]);
     return 0;
 }
 #else
@@ -1531,13 +1552,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3ec0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3fa8(u8* script) {
+s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) __asm__("FUN_002d3fa8");
+s32 ScriptCmd_GetPlayerVehicleHandle(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32* arr = (s32*)(D_004E4910 + 4);
-    if (arr[D_0050DEF8[0] * 100] == 0) {
+    W2PlayerInfoVehicle* players = (W2PlayerInfoVehicle*)D_004E4910;
+    s32 vehicle = players[D_0050DEF8[0]].m_pVehicle;
+    if (vehicle == 0) {
         D_0050DEF8[0] = -1;
     } else {
-        D_0050DEF8[0] = FUN_00478928(D_00487A98, arr[D_0050DEF8[0] * 100]);
+        D_0050DEF8[0] = FUN_00478928(D_00487A98, vehicle);
     }
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
