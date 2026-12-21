@@ -661,9 +661,10 @@ s32 IsAnimValueInSlotRange(CMultiplayerAnimState* state, u8 value, const CMultip
 void SetAnimClipSlotValue(CMultiplayerAnimState* state, u32 index, u32 value) __asm__("FUN_0032b0c8");
 u32 FUN_0032b120(s32, u32);
 u32 DoesAnimSubEntryMatchState(CMultiplayerAnimState* state, const CMultiplayerAnimSubEntry* subEntry, u32 stateValue) __asm__("FUN_0032b160");
-s32 FUN_0032b220(s32, u32, s32);
-void FUN_0032b2b8(void*, u32);
-s32 FUN_0032b368(void*, s32, u32, void*, void*, CPed*, s32, u8);
+s32 GetAnimSubEntryClipIndex(CMultiplayerAnimState* state, u32 slot, s32 subEntryIndex) __asm__("FUN_0032b220");
+void ClearAnimSlotClipState(CMultiplayerAnimState* state, u32 slot) __asm__("FUN_0032b2b8");
+s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* animGroup,
+                    CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isResetPass, u8 rawLastAnim) __asm__("FUN_0032b368");
 void FUN_0032bc90(void*, void*, CPed*, s32);
 void FUN_0032c130(void*, void*);
 void FUN_003aea70(void*, const void*, s32);
@@ -5316,35 +5317,35 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b160);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0032b220(s32 param_1, u32 param_2, s32 param_3) {
-    u32 uVar4 = 1;
-    s32 iVar5 = 0;
-    u8 bVar1 = *(u8*)(param_1 + 8);
-    s32 iVar2 = *(s32*)(D_00481960 + 8);
-    if (1 < param_2) {
-        do {
-            s32 iVar3 = (s32)FUN_001244a0(iVar2 + bVar1 * 0x40, uVar4);
-            uVar4++;
-            iVar5 += *(u8*)(iVar3 + 0xD);
-        } while (uVar4 < param_2);
+s32 GetAnimSubEntryClipIndex(CMultiplayerAnimState* state, u32 slot, s32 subEntryIndex) {
+    CMultiplayerAnimGroupConfig* config =
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
+    s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
+    s32 clipOffset = 0;
+    for (u32 i = 1; i < slot; i++) {
+        CMultiplayerAnimEntry* entry =
+            static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(groupEntryAddr, i));
+        clipOffset += entry->m_nSubEntryCount;
     }
-    return iVar5 + param_3;
+    return clipOffset + subEntryIndex;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b220);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032b2b8(void* param_1, u32 param_2) {
-    s32 iVar2 = FUN_0032b220((s32)param_1, param_2, 0);
-    s32 iVar3 = (s32)FUN_001244a0(*(s32*)(D_00481960 + 8) + *(u8*)((s32)param_1 + 8) * 0x40, param_2);
-    u8 bVar1 = *(u8*)(iVar3 + 0xD);
-    if (bVar1 != 0) {
-        for (s32 i = 0; i < (s32)bVar1; i++) {
-            SetAnimClipSlotValue((CMultiplayerAnimState*)param_1, iVar2 + i, 0);
-        }
+void ClearAnimSlotClipState(CMultiplayerAnimState* state, u32 slot) {
+    s32 baseIndex = GetAnimSubEntryClipIndex(state, slot, 0);
+    CMultiplayerAnimGroupConfig* config =
+        reinterpret_cast<CMultiplayerAnimGroupConfig*>(D_00481960);
+    s32 groupEntryAddr = reinterpret_cast<s32>(config->m_pEntries) + state->m_nAnimGroup * 0x40;
+    CMultiplayerAnimEntry* entry =
+        static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(groupEntryAddr, slot));
+    s32 subEntryCount = entry->m_nSubEntryCount;
+    for (s32 i = 0; i < subEntryCount; i++) {
+        SetAnimClipSlotValue(state, baseIndex + i, 0);
     }
-    *(u8*)((s32)param_2 + (s32)param_1 + 99) = 0xFF;
+    state->m_aSlotAlpha[slot] = 0xFF;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b2b8);
@@ -5352,21 +5353,18 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032b2b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
-                 void* param_5, CPed* param_6, s32 param_7, u8 param_8) {
-    CMultiplayerAnimState* state = (CMultiplayerAnimState*)param_1;
-    CMultiplayerTaskFlags* taskFlags = (CMultiplayerTaskFlags*)param_5;
+s32 ProcessAnimSlot(CMultiplayerAnimState* state, s32 slot, u32 rawAlpha, void* animGroup,
+                    CMultiplayerTaskFlags* taskFlags, CPed* ped, s32 isResetPass, u8 rawLastAnim) {
     CMultiplayerAnimEntry* entry =
-        (CMultiplayerAnimEntry*)FUN_001244a0((s32)param_4, param_2);
+        static_cast<CMultiplayerAnimEntry*>(FUN_001244a0(reinterpret_cast<s32>(animGroup), slot));
 
-    u32 alpha = param_3 & 0xFF;
-    u32 lastAnim = param_8 & 0xFF;
-    s32 slot = param_2;
+    u32 alpha = rawAlpha & 0xFF;
+    u32 lastAnim = rawLastAnim & 0xFF;
     u32 slotBit = 1u << (slot & 0x1F);
 
-    if (param_7 == 0 &&
-        state->m_pInterface->m_pfnCheckEntry(state, param_4, slot, param_6) != 0) {
-        FUN_0032b2b8(state, (u32)slot);
+    if (isResetPass == 0 &&
+        state->m_pInterface->m_pfnCheckEntry(state, animGroup, slot, ped) != 0) {
+        ClearAnimSlotClipState(state, slot);
 
         CMultiplayerTaskFlags temp;
         temp.m_nFlags = 0;
@@ -5375,7 +5373,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
         temp.m_fValue0C = 0.0f;
         temp.m_fValue10 = 0.0f;
 
-        FUN_0032b368(state, slot, alpha, param_4, &temp, param_6, 1, (u8)lastAnim);
+        ProcessAnimSlot(state, slot, alpha, animGroup, &temp, ped, 1, lastAnim);
         state->m_nPlayedMask &= ~slotBit;
         return 0;
     }
@@ -5387,22 +5385,22 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
 
     s32 matchedCount = 0;
     s32 hasValidEntry = 0;
-    s32 numSubEntries = (s32)entry->m_nSubEntryCount;
+    s32 numSubEntries = entry->m_nSubEntryCount;
 
     for (s32 i = 0; i < numSubEntries; i++) {
-        s32 baseIndex = FUN_0032b220((s32)state, (u32)slot, i);
-        u32 stateValue = FUN_0032b120((s32)state, (u32)baseIndex);
+        s32 baseIndex = GetAnimSubEntryClipIndex(state, slot, i);
+        u32 stateValue = FUN_0032b120(reinterpret_cast<s32>(state), baseIndex);
         CMultiplayerAnimSubEntry* subEntry = &entry->m_pSubEntries[i];
 
-        s32 alreadyMatched = (s32)DoesAnimSubEntryMatchState(state, subEntry, stateValue);
+        u32 alreadyMatched = DoesAnimSubEntryMatchState(state, subEntry, stateValue);
 
         s32 condAlpha = 0;
         s32 condLast = 0;
         if (skipSlotCheck == 0) {
             s8 outAlpha;
             s8 outLast;
-            condAlpha = IsAnimValueInSlotRange(state, (u8)alpha, subEntry, slot, &outAlpha);
-            condLast = IsAnimValueInSlotRange(state, (u8)lastAnim, subEntry, slot, &outLast);
+            condAlpha = IsAnimValueInSlotRange(state, alpha, subEntry, slot, &outAlpha);
+            condLast = IsAnimValueInSlotRange(state, lastAnim, subEntry, slot, &outLast);
         }
 
         s32 cond = condAlpha;
@@ -5411,7 +5409,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
             if (alreadyMatched == 0) {
                 cond = (i == matchedCount) ? 1 : 0;
             } else if (i < numSubEntries - 1) {
-                u32 nextValue = FUN_0032b120((s32)state, (u32)(baseIndex + 1));
+                u32 nextValue = FUN_0032b120(reinterpret_cast<s32>(state), baseIndex + 1);
                 cond = 1;
                 if (DoesAnimSubEntryMatchState(state, &entry->m_pSubEntries[i + 1], nextValue) != 0) {
                     cond = 0;
@@ -5424,7 +5422,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
             cond = combinedCond;
         }
 
-        if (param_7 == 0 && i == 0) {
+        if (isResetPass == 0 && i == 0) {
             if (cond == 0) {
                 if (condLast != 0) {
                     state->m_nUnk60 |= slotBit;
@@ -5432,7 +5430,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
             } else if (condLast == 0 && (state->m_nUnk60 & slotBit) != 0) {
                 if ((state->m_nPlayedMask & slotBit) == 0) {
                     if ((entry->m_nFlags & 0x20) == 0) {
-                        FUN_0032b2b8(state, (u32)slot);
+                        ClearAnimSlotClipState(state, slot);
 
                         CMultiplayerTaskFlags temp;
                         temp.m_nFlags = 0;
@@ -5442,16 +5440,16 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
                         temp.m_fValue0C = 0.0f;
                         temp.m_fValue10 = 0.0f;
 
-                        FUN_0032b368(state, slot, alpha, param_4, &temp, param_6,
-                                     1, (u8)lastAnim);
+                        ProcessAnimSlot(state, slot, alpha, animGroup, &temp, ped,
+                                        1, lastAnim);
                         state->m_nUnk60 &= ~slotBit;
-                        return FUN_0032b368(state, slot, alpha, param_4, taskFlags,
-                                            param_6, 0, (u8)alpha);
+                        return ProcessAnimSlot(state, slot, alpha, animGroup, taskFlags,
+                                               ped, 0, alpha);
                     }
                     return 0;
                 }
 
-                FUN_0032af08(state, taskFlags, param_6);
+                FUN_0032af08(state, taskFlags, ped);
 
                 CMultiplayerTaskFlags temp;
                 temp.m_nFlags = 0;
@@ -5461,15 +5459,15 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
                 temp.m_fValue0C = 0.0f;
                 temp.m_fValue10 = 0.0f;
 
-                FUN_0032bc90(state, &temp, param_6, 1);
-                FUN_0032bc90(state, taskFlags, param_6, 0);
+                FUN_0032bc90(state, &temp, ped, 1);
+                FUN_0032bc90(state, taskFlags, ped, 0);
                 return 1;
             }
         }
 
         if (cond != 0) {
             if (matchedCount < i && (entry->m_nFlags & 0x30) == 0) {
-                FUN_0032b2b8(state, (u32)slot);
+                ClearAnimSlotClipState(state, slot);
                 return 0;
             }
 
@@ -5499,35 +5497,35 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
                 stateValue &= 0xFFFE;
             }
 
-            if (param_7 == 0 && (entry->m_nFlags & 0x10) == 0 && i == 0 &&
+            if (isResetPass == 0 && (entry->m_nFlags & 0x10) == 0 && i == 0 &&
                 stateValue != resultCode && state->m_aSlotAlpha[slot] == 0xFF) {
-                state->m_aSlotAlpha[slot] = (u8)alpha;
+                state->m_aSlotAlpha[slot] = alpha;
             }
 
             stateValue = (stateValue | resultCode) & 0xFFFF;
-            SetAnimClipSlotValue(state, (u32)baseIndex, stateValue);
+            SetAnimClipSlotValue(state, baseIndex, stateValue);
         }
 
-        if (param_7 == 0) {
+        if (isResetPass == 0) {
             if (DoesAnimSubEntryMatchState(state, subEntry, stateValue) != 0) {
                 matchedCount++;
             }
             if (cond == 0 && condLast != 0 && i == numSubEntries - 1 &&
                 matchedCount != numSubEntries && (entry->m_nFlags & 0x38) == 0x08) {
-                FUN_0032b2b8(state, (u32)slot);
+                ClearAnimSlotClipState(state, slot);
                 return 0;
             }
         }
     }
 
     s32 result = 0;
-    if (param_7 == 0) {
+    if (isResetPass == 0) {
         if (matchedCount == numSubEntries) {
             state->m_nPlayedMask |= slotBit;
             result = 0;
             if ((entry->m_nFlags & 0x08) != 0 &&
                 ((entry->m_nFlags & 0x20) != 0 || hasValidEntry == 0)) {
-                FUN_0032af08(state, taskFlags, param_6);
+                FUN_0032af08(state, taskFlags, ped);
 
                 if ((entry->m_nFlags & 0x20) == 0 ||
                     (state->m_nPlayedMask & (slotBit - 1)) != 0) {
@@ -5539,8 +5537,8 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
                     temp.m_fValue0C = 0.0f;
                     temp.m_fValue10 = 0.0f;
 
-                    FUN_0032bc90(state, &temp, param_6, 1);
-                    FUN_0032bc90(state, taskFlags, param_6, 0);
+                    FUN_0032bc90(state, &temp, ped, 1);
+                    FUN_0032bc90(state, taskFlags, ped, 0);
                     result = 1;
                 } else {
                     CMultiplayerTaskFlags temp;
@@ -5564,7 +5562,7 @@ s32 FUN_0032b368(void* param_1, s32 param_2, u32 param_3, void* param_4,
                         temp.m_nFlags &= ~lastBit;
                     }
 
-                    FUN_0032bc90(state, &temp, param_6, 0);
+                    FUN_0032bc90(state, &temp, ped, 0);
                     result = 1;
                 }
             }
@@ -5705,8 +5703,8 @@ void FUN_0032bc90(void* param_1, void* param_2, CPed* param_3, s32 param_4) {
         } else {
             s32 i;
             for (i = 1; i < count; i++) {
-                if (FUN_0032b368(state, i, alpha, animEntry, taskFlags,
-                                 param_3, param_4, state->m_nLastAnim) != 0) {
+                if (ProcessAnimSlot(state, i, alpha, animEntry, taskFlags,
+                                    param_3, param_4, state->m_nLastAnim) != 0) {
                     break;
                 }
             }
