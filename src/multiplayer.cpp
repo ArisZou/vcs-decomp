@@ -6741,16 +6741,16 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4d0);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032e4ec(Vec4f* v) {
+void Vec4f_FloatToFixed4(Vec4f* v) __asm__("FUN_0032e4ec");
+void Vec4f_FloatToFixed4(Vec4f* v) {
     f32 x = v->x;
     f32 y = v->y;
     f32 z = v->z;
     f32 w = v->w;
-    s32* out = (s32*)v;
-    out[0] = (s32)(x * 16.0f);
-    out[1] = (s32)(y * 16.0f);
-    out[2] = (s32)(z * 16.0f);
-    out[3] = (s32)(w * 16.0f);
+    v->i[0] = (s32)(x * 16.0f);
+    v->i[1] = (s32)(y * 16.0f);
+    v->i[2] = (s32)(z * 16.0f);
+    v->i[3] = (s32)(w * 16.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e4ec);
@@ -6776,7 +6776,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e508);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032e530(f32 scale, Vec4f* out, const Vec4f* in) {
+void Vec4f_Scale(f32 scale, Vec4f* out, const Vec4f* in) __asm__("FUN_0032e530");
+void Vec4f_Scale(f32 scale, Vec4f* out, const Vec4f* in) {
     f32 x = in->x * scale;
     f32 y = in->y * scale;
     f32 z = in->z * scale;
@@ -6791,7 +6792,8 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032e530);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032e54c(Vec4f* out, const Vec4f* a, const Vec4f* b) {
+void Vec4f_Min(Vec4f* out, const Vec4f* a, const Vec4f* b) __asm__("FUN_0032e54c");
+void Vec4f_Min(Vec4f* out, const Vec4f* a, const Vec4f* b) {
     f32 x = (a->x < b->x) ? a->x : b->x;
     f32 y = (a->y < b->y) ? a->y : b->y;
     f32 z = (a->z < b->z) ? a->z : b->z;
