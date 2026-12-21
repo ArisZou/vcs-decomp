@@ -4174,7 +4174,8 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_00277CF8);
 
 #ifdef NON_MATCHING
-u32 FUN_00277d00(void) {
+u32 MemCardInit(void) __asm__("FUN_00277d00");
+u32 MemCardInit(void) {
     FUN_0010b270(D_004B02B8, 0, D_004B00B0, 0);
     FUN_0010b270(D_004B02C0, 0, D_004B00B0, 0);
     FUN_0010b270(D_004B02C8, 0, D_004B00B0, 0);
@@ -4204,13 +4205,14 @@ void FUN_00277de0(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00277e00(void) {
+void MemCardResetState(void) __asm__("FUN_00277e00");
+void MemCardResetState(void) {
     D_00487728 = D_00487724;
     D_0048772C = -1;
     D_00487724 = 0;
     D_00487730 = 0;
-    u64* src = (u64*)D_004B0328;
-    u64* dst = (u64*)D_00510F68;
+    u64* src = reinterpret_cast<u64*>(D_004B0328);
+    u64* dst = reinterpret_cast<u64*>(D_00510F68);
     for (s32 i = 0; i < 4; i++) {
         dst[0] = src[0];
         dst[1] = src[1];
@@ -4222,7 +4224,7 @@ void FUN_00277e00(void) {
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
-    *(u32*)(dst + 3) = *(u32*)(src + 3);
+    *reinterpret_cast<u32*>(dst + 3) = *reinterpret_cast<u32*>(src + 3);
 }
 #else
 __asm__(".balign 8\n");
@@ -4239,23 +4241,33 @@ void FUN_00277f08(s32 ok, s32 err) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00277f58(void* a0, s32 res, s32 done) {
+struct MemCardRequest {
+    s32 port;
+    s32 slot;
+};
+
+void MemCardUpdateGetInfo(void* context, s32 result, s32 done) __asm__("FUN_00277f58");
+void MemCardUpdateGetInfo(void* context, s32 result, s32 done) {
+    (void)context;
     if (D_00487730 == 0) {
-        res = FUN_00450440(*(s32*)(D_00510F68 + 0), *(s32*)(D_00510F68 + 4));
-        if (res >= 0) {
+        MemCardRequest* req = reinterpret_cast<MemCardRequest*>(D_00510F68);
+        result = FUN_00450440(req->port, req->slot);
+        if (result >= 0) {
             D_00487730 += 1;
             return;
         }
-        D_00487744 = res;
+        D_00487744 = result;
     } else {
-        if (D_00487730 != 1 || done != 1) return;
-        if (res >= 0) {
+        if (D_00487730 != 1 || done != 1) {
+            return;
+        }
+        if (result >= 0) {
             FUN_00277f08(1, 0);
             return;
         }
-        D_00487744 = res;
+        D_00487744 = result;
     }
-    FUN_00277f08(0, res);
+    FUN_00277f08(0, result);
 }
 #else
 __asm__(".balign 8\n");
