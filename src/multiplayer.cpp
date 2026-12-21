@@ -1303,6 +1303,16 @@ void DrawOnscreenCounters(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00320f28);
 #endif
 #ifdef NON_MATCHING
+struct CRadarOverlayState {
+    u8 m_pad00[0x1AD4];
+    s32 m_bShiftSubtitleForRadar; // 0x1AD4
+};
+
+struct CCutsceneSubtitleState {
+    u8 m_pad00[0x1C];
+    s32 m_bHideSubtitle; // 0x1C
+};
+
 void DrawRadar(CHud* hud) __asm__("FUN_00321500");
 void DrawRadar(CHud* hud) {
     if (hud->m_aHudItems[8] != 0) {
@@ -1351,7 +1361,7 @@ void DrawRadar(CHud* hud) {
             if (D_0048F548 == NULL) {
                 FUN_00471a48();
             }
-            *(s32*)((u8*)D_0048F548 + 0x1AD4) = 0;
+            ((CRadarOverlayState*)D_0048F548)->m_bShiftSubtitleForRadar = 0;
         }
     }
 }
@@ -1417,7 +1427,8 @@ void DrawScriptTextAndRectsBeforeFade(CHud* hud) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00321758);
 #endif
 #ifdef NON_MATCHING
-void FUN_003219e0(CHud* hud) {
+void DrawMessage(CHud* hud) __asm__("FUN_003219e0");
+void DrawMessage(CHud* hud) {
     if (hud->m_Message[0] == 0 || hud->m_BigMessage[2][0] != 0 || hud->m_bMessageFlag != 0) {
         return;
     }
@@ -1443,7 +1454,7 @@ void FUN_003219e0(CHud* hud) {
             if (D_0048F820 == 0) {
                 FUN_00472cf8();
             }
-            if (*(s32*)((u8*)D_0048F820 + 0x1C) != 0) {
+            if (((CCutsceneSubtitleState*)D_0048F820)->m_bHideSubtitle != 0) {
                 return;
             }
         }
@@ -1489,14 +1500,15 @@ void FUN_003219e0(CHud* hud) {
     if (D_0048F548 == NULL) {
         FUN_00471a48();
     }
-    *(s32*)((u8*)D_0048F548 + 0x1AD4) = 1;
+    ((CRadarOverlayState*)D_0048F548)->m_bShiftSubtitleForRadar = 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_003219e0);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-void FUN_00321cf8(CHud* hud) {
+void DrawHelpMessage(CHud* hud) __asm__("FUN_00321cf8");
+void DrawHelpMessage(CHud* hud) {
     if (hud->m_aHelpText1[0] == 0) {
         hud->m_nHelpState = 0;
         return;
