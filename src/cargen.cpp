@@ -815,13 +815,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3c60);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d3cc8(CRunningScript* script) {
+s64 Script_SwitchCarSiren(CRunningScript* script) __asm__("FUN_003d3cc8");
+s64 Script_SwitchCarSiren(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_nFlags268 &= ~0x200000ULL;
-    else
-        veh->m_nFlags268 |= 0x200000ULL;
+    veh->m_bSirenOrAlarm = (D_0050DEF8[1] != 0);
     return 0;
 }
 #else
@@ -831,14 +829,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3cc8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3d48(CRunningScript* script) {
+s64 Script_SetCarWaterTight(CRunningScript* script) __asm__("FUN_003d3d48");
+s64 Script_SetCarWaterTight(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     if (veh->m_vehType == 0 || veh->m_vehType == 6) {
-        if (D_0050DEF8[1] != 0)
-            veh->m_nFlags268 |= 0x20000ULL;
-        else
-            veh->m_nFlags268 &= ~0x20000ULL;
+        veh->m_bWaterTight = (D_0050DEF8[1] != 0);
     }
     return 0;
 }
@@ -849,18 +845,27 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d3d48);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d3df8(CRunningScript* script) {
+s64 Script_TurnCarToFaceCoord(CRunningScript* script) __asm__("FUN_003d3df8");
+s64 Script_TurnCarToFaceCoord(CRunningScript* script) {
+    const f32 kTwoPi = 6.2831855f;
+    const f32 kHalfPi = 1.5707964f;
     FUN_00254b90(script, &script->m_nIp, 3, D_0050DEF8);
     CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    union {
+        s32 i;
+        f32 f;
+    } targetX, targetY;
+    targetX.i = D_0050DEF8[1];
+    targetY.i = D_0050DEF8[2];
     f32 angle = CVectorAtan2(
-        veh->m_matrix.pos.y - *(f32*)&D_0050DEF8[2],
-        veh->m_matrix.pos.x - *(f32*)&D_0050DEF8[1]);
+        veh->m_matrix.pos.y - targetY.f,
+        veh->m_matrix.pos.x - targetX.f);
     if (angle < 0.0f) {
-        angle += 6.2831855f;
+        angle += kTwoPi;
     }
-    angle += 1.5707964f;
-    if (angle > 6.2831855f) {
-        angle -= 6.2831855f;
+    angle += kHalfPi;
+    if (angle > kTwoPi) {
+        angle -= kTwoPi;
     }
     veh->SetHeading(angle);
     return 0;
