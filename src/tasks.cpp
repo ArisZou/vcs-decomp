@@ -775,10 +775,10 @@ extern "C" {
     u64 SetTaskPendingFlag(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c260");
     void FlushTaskStreamingAndQueue(u64 unused0 = 0, u64 unused1 = 0) __asm__("FUN_0021c270");
     u64 RunTaskFlushAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c300");
-    void FUN_0021c3a8(u64 param_1 = 0, u64 param_2 = 0);
+    void ResetTaskStreamingQueues(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c3a8");
     void FUN_0021c408(u64 param_1 = 0, u64 param_2 = 0);
-    u64 FUN_0021c468(u64 param_1 = 0, u64 param_2 = 0);
-    u64 FUN_0021c5e8(u64 _a0 = 0, u64 _a1 = 0);
+    u64 FlushTaskPoolsAndDispatch(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c468");
+    u64 InitTaskMemoryAndCallbacks(u64 arg0 = 0, u64 arg1 = 0) __asm__("FUN_0021c5e8");
     u64 FUN_0021c928(u64 param_1 = 0, u64 param_2 = 0);
     void FUN_0021c980(u64 _a0 = 0, u64 _a1 = 0);
     void FUN_0021ca70(u64 _a0 = 0, u64 _a1 = 0);
@@ -4177,12 +4177,10 @@ u64 RunTaskFlushAndDispatch(u64 arg0, u64 arg1) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c300);
 #endif
 #ifdef NON_MATCHING
-void FUN_0021c3a8(u64 param_1, u64 param_2)
-{
-  FUN_002aacb8(0x51c660,0);
-  FUN_002aac20(0x51c660,0);
-  FUN_002bc730(param_1,param_2);
-  return;
+void ResetTaskStreamingQueues(u64 arg0, u64 arg1) {
+  FUN_002aacb8(0x51c660, 0);
+  FUN_002aac20(0x51c660, 0);
+  FUN_002bc730(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c3a8);
@@ -4198,130 +4196,79 @@ void FUN_0021c408(u64 param_1, u64 param_2)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u64 FUN_0021c468(u64 param_1, u64 param_2)
-{
-  s32 iVar1;
-  s32 iVar2;
-  s64 lVar3;
-  s64 lVar4;
-  s64 lVar5;
-  u64 uVar6;
-  s32 iVar7;
-  
-  if (D_00486E18 == 0) {
-    D_00486E18 = 1;
-    iVar7 = 0;
-    lVar3 = FUN_002bc1a8();
-    iVar2 = (s32)D_00487A94;
-    if (0 < *(s32 *)(D_00487A94 + 8)) {
-      do {
-        lVar4 = FUN_00471788(iVar2,iVar7);
-        if (lVar4 == 0) {
-          iVar1 = *(s32 *)(iVar2 + 8);
-        }
-        else {
-          lVar5 = FUN_001ffa80(lVar4);
-          if (lVar5 != 0) {
-            FUN_0018fa50(lVar4,1);
-            (**(u64 (**)(...))(*(s32 *)((s32)lVar4 + 0x5c) + 0x10))(lVar4,3);
-          }
-          iVar1 = *(s32 *)(iVar2 + 8);
-        }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < iVar1);
-    }
-    iVar2 = (s32)D_00487A98;
-    iVar7 = 0;
-    if (0 < *(s32 *)(D_00487A98 + 8)) {
-      do {
-        lVar4 = FUN_004717d0(iVar2,iVar7);
-        if (lVar4 == 0) {
-          iVar1 = *(s32 *)(iVar2 + 8);
-        }
-        else {
-          lVar5 = FUN_003e69f0(lVar4);
-          if (lVar5 != 0) {
-            FUN_0018fa50(lVar4,1);
-            (**(u64 (**)(...))(*(s32 *)((s32)lVar4 + 0x5c) + 0x10))(lVar4,3);
-          }
-          iVar1 = *(s32 *)(iVar2 + 8);
-        }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < iVar1);
-    }
-    lVar4 = FUN_002bc1a8(param_1);
-    if (lVar4 != lVar3) {
-      D_00486E18 = 0;
-    }
-    uVar6 = FUN_002bc730(param_1,param_2);
-  }
-  else {
+struct TaskPoolHeader {
+  u8 pad_00[0x08];
+  s32 size;
+};
+
+struct TaskPoolEntity {
+  u8 pad_00[0x5c];
+  u8* vtable;
+};
+
+typedef u64 (*TaskEntityDispatchFn)(s64, s32);
+
+u64 FlushTaskPoolsAndDispatch(u64 arg0, u64 arg1) {
+  if (D_00486E18 != 0) {
     D_00486E18 = 0;
-    uVar6 = 0;
+    return 0;
   }
-  return uVar6;
+
+  D_00486E18 = 1;
+  s64 prevState = FUN_002bc1a8();
+
+  TaskPoolHeader* pedPool = (TaskPoolHeader*)D_00487A94;
+  for (s32 i = 0; i < pedPool->size; i++) {
+    s64 entity = FUN_00471788((s32)pedPool, i);
+    if (entity != 0 && FUN_001ffa80(entity) != 0) {
+      FUN_0018fa50(entity, 1);
+      TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);
+      dispatch(entity, 3);
+    }
+  }
+
+  TaskPoolHeader* vehiclePool = (TaskPoolHeader*)D_00487A98;
+  for (s32 i = 0; i < vehiclePool->size; i++) {
+    s64 entity = FUN_004717d0((s32)vehiclePool, i);
+    if (entity != 0 && FUN_003e69f0(entity) != 0) {
+      FUN_0018fa50(entity, 1);
+      TaskEntityDispatchFn dispatch = *(TaskEntityDispatchFn*)(((TaskPoolEntity*)entity)->vtable + 0x10);
+      dispatch(entity, 3);
+    }
+  }
+
+  if (FUN_002bc1a8(arg0) != prevState) {
+    D_00486E18 = 0;
+  }
+  return FUN_002bc730(arg0, arg1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021c468);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021c5e8(u64 _a0, u64 _a1)
-{
-  u32 uVar1;
-  u64 uVar2;
-  s64 lVar3;
-  
-  FUN_002bcc50(0x51f420,0x21c300);
-  FUN_002bcc50(0x51c660,0x21c3a8);
-  uVar2 = FUN_002bb658();
-  FUN_002bcc50(uVar2,0x21c468);
-  FUN_002bcc50(0x6f3db8,0x21c408);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,4,0x2000);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,8,0x400);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xc,0xc00);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x10,0xc00);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x18,0xc00);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x20,0x800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x28,0x3c00);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x30,0xc00);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x38,0xf400);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x40,0x800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x50,0x1800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x60,0x1000);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x70,0xa000);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x80,0x2800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x90,0x1800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xa0,0x800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xb0,0x45000);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xc0,0x800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xd0,0x1800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xe0,0x2800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0xf0,0x8800);
-  uVar2 = FUN_002bb658();
-  FUN_002bd0c8(uVar2,0x100,0x5800);
-  uVar1 = FUN_0046e278();
-  FUN_00408028(uVar1);
+u64 InitTaskMemoryAndCallbacks(u64 arg0, u64 arg1) {
+  FUN_002bcc50(0x51f420, 0x21c300);
+  FUN_002bcc50(0x51c660, 0x21c3a8);
+  FUN_002bcc50(FUN_002bb658(), 0x21c468);
+  FUN_002bcc50(0x6f3db8, 0x21c408);
+
+  struct PoolBucketConfig {
+    s32 blockSize;
+    s32 poolSize;
+  };
+  static const PoolBucketConfig kPoolBuckets[] = {
+      {0x04, 0x2000},  {0x08, 0x0400},  {0x0c, 0x0c00},  {0x10, 0x0c00},
+      {0x18, 0x0c00},  {0x20, 0x0800},  {0x28, 0x3c00},  {0x30, 0x0c00},
+      {0x38, 0xf400},  {0x40, 0x0800},  {0x50, 0x1800},  {0x60, 0x1000},
+      {0x70, 0xa000},  {0x80, 0x2800},  {0x90, 0x1800},  {0xa0, 0x0800},
+      {0xb0, 0x45000}, {0xc0, 0x0800},  {0xd0, 0x1800},  {0xe0, 0x2800},
+      {0xf0, 0x8800},  {0x100, 0x5800},
+  };
+  for (u32 i = 0; i < sizeof(kPoolBuckets) / sizeof(kPoolBuckets[0]); i++) {
+    FUN_002bd0c8(FUN_002bb658(), kPoolBuckets[i].blockSize, kPoolBuckets[i].poolSize);
+  }
+
+  FUN_00408028(FUN_0046e278());
   FUN_0021c980();
   FUN_002209b8();
   if (D_0048F4F8 == 0) {
@@ -4332,8 +4279,7 @@ u64 FUN_0021c5e8(u64 _a0, u64 _a1)
     FUN_00473e30();
   }
   D_00486E1C = 0;
-  lVar3 = FUN_002d78e0(0x14,0);
-  if (lVar3 != 0) {
+  if (FUN_002d78e0(0x14, 0) != 0) {
     FUN_002e5688(0x51f420);
     FUN_0021cb98();
     FUN_0021ca70();
@@ -4358,7 +4304,7 @@ u64 FUN_0021c928(u64 param_1, u64 param_2)
     uVar2 = 0;
   }
   else {
-    uVar2 = FUN_0021c5e8(param_1,param_2);
+    uVar2 = InitTaskMemoryAndCallbacks(param_1,param_2);
   }
   return uVar2;
 }
