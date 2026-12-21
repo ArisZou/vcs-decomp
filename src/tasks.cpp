@@ -715,10 +715,10 @@ extern "C" {
     u8 IsPedInVehicleTaskState(struct TaskPed* ped = 0) __asm__("FUN_00219cc0");
     u64 IsPedInVehicle(struct TaskPed* ped = 0) __asm__("FUN_00219d50");
     u32 IsPedSpecialType(struct TaskPed* ped = 0) __asm__("FUN_00219d80");
-    void FUN_00219dd8(u64 param_1 = 0);
-    void FUN_00219f08(s32 param_1 = 0, u64 param_2 = 0);
+    void SetPedPositionToHandBone(struct TaskPed* ped = 0) __asm__("FUN_00219dd8");
+    void RemovePedFromVehicle(struct TaskPed* ped = 0, u64 taskState = 0) __asm__("FUN_00219f08");
     void FUN_00219ff8(u64 _a0 = 0, u64 _a1 = 0);
-    u32 FUN_0021a000(s32 param_1 = 0);
+    u32 GetPedWeaponAnimGroup(struct TaskPed* ped = 0) __asm__("FUN_0021a000");
     u32 FUN_0021a0d8(f32 param_1 = 0, s32 param_2 = 0);
     void FUN_0021a158(s32 param_1 = 0, u64 param_2 = 0);
     void FUN_0021a178(s64 param_1 = 0, s64 param_2 = 0);
@@ -1059,7 +1059,9 @@ struct TaskPed {
   u64 stateFlags1C8;
   u64 stateFlags1D0;
   u64 flags;
-  u8 pad_1E0[0xF4];
+  u8 pad_1E0[0xE0];
+  TaskPedBoneInfo* handBoneInfo;
+  u8 pad_2C4[0x10];
   TaskPedBoneInfo* boneInfo;
   u8 pad_2D8[0x34];
   TaskAnimAssoc* currentAnimAssoc;
@@ -2924,65 +2926,41 @@ u32 IsPedSpecialType(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219d80);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219dd8(u64 param_1)
-{
-  s32 iVar1;
-  s32 iVar2;
-  u64 uVar3;
-  s32 iVar4;
-  
-  iVar4 = (s32)param_1;
-  uVar3 = FUN_0019b478(*(u32 *)(iVar4 + 0x50));
-  iVar1 = FUN_0024e880(uVar3,*(u32 *)(*(s32 *)(iVar4 + 0x2c0) + 0x14));
-  iVar2 = FUN_0024e878(uVar3);
-  iVar2 = iVar2 + iVar1 * 0x40;
-  FUN_00472688(*(u32 *)(iVar2 + 0x30),*(u32 *)(iVar2 + 0x34),
-               *(u32 *)(iVar4 + 0x38),param_1);
-  return;
+void SetPedPositionToHandBone(TaskPed* ped) {
+  u64 clump = FUN_0019b478(ped->assocGroupId);
+  s32 boneIdx = FUN_0024e880(clump, ped->handBoneInfo->handBoneId);
+  f32* boneMatrix = (f32*)(FUN_0024e878(clump) + boneIdx * 0x40);
+  FUN_00472688(*(u32*)&boneMatrix[12], *(u32*)&boneMatrix[13],
+               *(u32*)&ped->matrix[14], (u64)ped);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219dd8);
 #endif
 #ifdef NON_MATCHING
-void FUN_00219f08(s32 param_1, u64 param_2)
-{
-  u32 uVar1;
-  s32 iVar2;
-  u8 auStack_30 [16];
-  
-  iVar2 = *(s32 *)(param_1 + 0x480);
-  if (iVar2 != 0) {
-    if (*(s32 *)(iVar2 + 900) == param_1) {
-      FUN_003e8f50();
-      FUN_002fcc80(auStack_30,*(u32 *)(param_1 + 0x480),10);
-    }
-    else {
-      FUN_003e8ab8(iVar2,param_1);
-      iVar2 = FUN_003f3968(*(u32 *)(param_1 + 0x480),0);
-      if (iVar2 == param_1) {
-        FUN_002fcc80(auStack_30,*(u32 *)(param_1 + 0x480),8);
-        uVar1 = *(u32 *)(param_1 + 0x480);
-      }
-      else {
-        uVar1 = *(u32 *)(param_1 + 0x480);
-      }
-      iVar2 = FUN_003f3968(uVar1,1);
-      if (iVar2 == param_1) {
-        FUN_002fcc80(auStack_30,*(u32 *)(param_1 + 0x480),0xb);
-        uVar1 = *(u32 *)(param_1 + 0x480);
-      }
-      else {
-        uVar1 = *(u32 *)(param_1 + 0x480);
-      }
-      iVar2 = FUN_003f3968(uVar1,2);
-      if (iVar2 == param_1) {
-        FUN_002fcc80(auStack_30,*(u32 *)(param_1 + 0x480),9);
-      }
-    }
-    SetPedTaskState((TaskPed*)param_1,param_2);
-    SetPedVehicle((TaskPed*)param_1, NULL);
+void RemovePedFromVehicle(TaskPed* ped, u64 taskState) {
+  TaskPedVehicle* vehicle = ped->vehicle;
+  if (vehicle == NULL) {
+    return;
   }
-  return;
+
+  u8 exitPos[16];
+  if (vehicle->driver == ped) {
+    FUN_003e8f50();
+    FUN_002fcc80(exitPos, (u32)ped->vehicle, 10);
+  } else {
+    FUN_003e8ab8((s32)vehicle, (s32)ped);
+    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 0) == ped) {
+      FUN_002fcc80(exitPos, (u32)ped->vehicle, 8);
+    }
+    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 1) == ped) {
+      FUN_002fcc80(exitPos, (u32)ped->vehicle, 0xb);
+    }
+    if ((TaskPed*)FUN_003f3968((u32)ped->vehicle, 2) == ped) {
+      FUN_002fcc80(exitPos, (u32)ped->vehicle, 9);
+    }
+  }
+  SetPedTaskState(ped, taskState);
+  SetPedVehicle(ped, NULL);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00219f08);
@@ -2993,33 +2971,30 @@ void FUN_00219ff8(u64 _a0, u64 _a1)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-u32 FUN_0021a000(s32 param_1)
-{
-  s32 iVar1;
-  u32 uVar2;
-  s64 lVar3;
-  
-  iVar1 = *(s32 *)(param_1 + *(char *)(param_1 + 0x789) * 0x1c + 0x578);
-  uVar2 = 0x1f;
-  if (iVar1 != 0x20) {
-    if (((((iVar1 == 0x13) || (iVar1 == 0x14)) || (iVar1 == 0x18)) ||
-        ((((iVar1 == 0x19 || (iVar1 == 0x1a)) ||
-          ((iVar1 == 0x1b || ((iVar1 == 3 || (iVar1 == 10)))))) || (iVar1 == 6)))) || (iVar1 == 9))
-    {
-      uVar2 = 0x20;
-    }
-    else if (((iVar1 == 0xb) || (iVar1 == 0x21)) || (iVar1 == 0x23)) {
-      uVar2 = 0x24;
-    }
-    else {
-      lVar3 = FUN_002cea98();
-      uVar2 = 0x1e;
-      if (lVar3 != 0) {
-        uVar2 = 0x21;
-      }
-    }
+u32 GetPedWeaponAnimGroup(TaskPed* ped) {
+  s32 weaponType = ped->weapons[ped->activeWeaponSlot].weaponType;
+  if (weaponType == 0x20) {
+    return 0x1f;
   }
-  return uVar2;
+  switch (weaponType) {
+    case 3:
+    case 6:
+    case 9:
+    case 10:
+    case 0x13:
+    case 0x14:
+    case 0x18:
+    case 0x19:
+    case 0x1a:
+    case 0x1b:
+      return 0x20;
+    case 0xb:
+    case 0x21:
+    case 0x23:
+      return 0x24;
+    default:
+      return (FUN_002cea98() != 0) ? 0x21 : 0x1e;
+  }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021a000);
