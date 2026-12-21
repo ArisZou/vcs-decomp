@@ -257,13 +257,15 @@ extern f32 D_00711eb0;
 extern f32 D_00711eb4;
 extern f32 D_00711eb8;
 extern u8 D_00711f10[];
-extern s32 D_0048a1ac;
+extern f32 D_0048a1ac;
+extern f32 D_0048a1b0;
 extern f32 D_0048a1b4;
 extern f32 D_0048a1b8;
 extern f32 D_0048a1bc;
 extern f32 D_0048a1c0;
 extern s32 D_00489f80;
 extern u8 D_004e4ab0[];
+extern u8 D_00520d60[];
 extern u16 D_00486468;
 extern s32 D_00711ee4;
 extern void* D_00711ee8;
@@ -2218,15 +2220,72 @@ s32 CVehicle::DoBladeCollision(f32 radius, f32 damageMultiplier, CVectorPad* pos
         m_nUnk2BD--;
         return 0;
     }
-    CVectorPad minB(pos->x - radius, pos->y - radius, pos->z - radius);
-    CVectorPad maxB(pos->x + radius, pos->y + radius, pos->z + radius);
-    FUN_001aa8a0(&gRotorColModel.m_boundBox, &minB, &maxB);
+    CVectorPad minB(-radius, -radius, -radius);
+    CVectorPad maxB(radius, radius, radius);
+    switch (rotorType) {
+        case 0:
+        case 1:
+            minB.z = -D_0048a1ac;
+            maxB.z = D_0048a1ac;
+            break;
+        case 2:
+        case 3:
+            minB.y = -D_0048a1ac;
+            maxB.y = D_0048a1ac;
+            break;
+        case 4:
+        case 5:
+            minB.x = -D_0048a1ac;
+            maxB.x = D_0048a1ac;
+            break;
+    }
+    minB.x += pos->x;
+    minB.y += pos->y;
+    minB.z += pos->z;
+    maxB.x += pos->x;
+    maxB.y += pos->y;
+    maxB.z += pos->z;
+
+    FUN_001aa8a0(reinterpret_cast<CBox*>(D_00711ec0), &minB, &maxB);
     FUN_0031a1c0(radius, &gRotorColModel, pos);
     gRotorColSphere.Set(radius, *pos, 0, 0);
     gRotorColModel.m_nNumSpheres = 1;
     gRotorColModel.m_pSpheres = &gRotorColSphere;
 
+    CVectorPad turnSpeed(0.0f, 0.0f, 0.0f);
+    CVectorPad axis(0.0f, 0.0f, 0.0f);
+    switch (rotorType) {
+        case 0:
+            turnSpeed.z = -D_0048a1b0;
+            axis = CVectorPad(-matrix->at.x, -matrix->at.y, -matrix->at.z);
+            break;
+        case 1:
+            turnSpeed.z = D_0048a1b0;
+            axis = CVectorPad(matrix->at.x, matrix->at.y, matrix->at.z);
+            break;
+        case 2:
+            turnSpeed.y = -D_0048a1b0;
+            axis = CVectorPad(-matrix->up.x, -matrix->up.y, -matrix->up.z);
+            break;
+        case 3:
+            turnSpeed.y = D_0048a1b0;
+            axis = CVectorPad(matrix->up.x, matrix->up.y, matrix->up.z);
+            break;
+        case 4:
+            turnSpeed.x = -D_0048a1b0;
+            axis = CVectorPad(-matrix->right.x, -matrix->right.y, -matrix->right.z);
+            break;
+        case 5:
+            turnSpeed.x = D_0048a1b0;
+            axis = CVectorPad(matrix->right.x, matrix->right.y, matrix->right.z);
+            break;
+    }
+
     CVectorPad worldPos = (*matrix) * gRotorColModel.m_boundSphere.m_vecCenter;
+    turnSpeed.x = matrix->right.x * turnSpeed.x + matrix->up.x * turnSpeed.y + matrix->at.x * turnSpeed.z;
+    turnSpeed.y = matrix->right.y * turnSpeed.x + matrix->up.y * turnSpeed.y + matrix->at.y * turnSpeed.z;
+    turnSpeed.z = matrix->right.z * turnSpeed.x + matrix->up.z * turnSpeed.y + matrix->at.z * turnSpeed.z;
+
     s32 x0 = CWorld::GetSectorIndexX(worldPos.x - radius);
     s32 y0 = CWorld::GetSectorIndexY(worldPos.y - radius);
     s32 x1 = CWorld::GetSectorIndexX(worldPos.x + radius);
@@ -2242,30 +2301,39 @@ s32 CVehicle::DoBladeCollision(f32 radius, f32 damageMultiplier, CVectorPad* pos
 
     CWorld::AdvanceCurrentScanCode();
     s32 hit = 0;
-    CVectorPad turnSpeed(0.0f, 0.0f, 0.0f);
-    CColPoint colPoints;
     for (s32 y = y0; y <= y1; y++) {
         for (s32 x = x0; x <= x1; x++) {
             CSector* sector = CWorld::GetSector(x, y);
-            CPtrListDoubleLink* lists[10] = {
-                &sector->m_buildings,
-                &sector->m_buildingsOverlap,
-                &sector->m_unk14,
-                &sector->m_unk18,
-                &sector->m_vehicles,
-                &sector->m_vehiclesOverlap,
-                &sector->m_peds,
-                &sector->m_pedsOverlap,
-                &sector->m_objects,
-                &sector->m_objectsOverlap
-            };
-            for (s32 k = 0; k < 10; k++) {
-                f32 listDamage = (k == 6 || k == 7) ? 0.0f : damageMultiplier;
-                if (BladeColSectorList(radius, listDamage, lists[k], &gRotorColModel, matrix, &worldPos,
-                                       &colPoints, &turnSpeed, rotorType) != 0) {
-                    hit = 1;
-                }
-            }
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_buildings, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_buildingsOverlap, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_unk14, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_unk18, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_vehicles, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_vehiclesOverlap, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, 0.0f, &sector->m_peds, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, 0.0f, &sector->m_pedsOverlap, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_objects, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
+            if (BladeColSectorList(radius, damageMultiplier, &sector->m_objectsOverlap, &gRotorColModel, matrix, &worldPos,
+                                   reinterpret_cast<CColPoint*>(&axis), &turnSpeed, rotorType) != 0)
+                hit = 1;
         }
     }
     gRotorColModel.m_nNumSpheres = 0;
@@ -2294,6 +2362,8 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                                  CColPoint* colPoints, CVectorPad* turnSpeed, s16 rotorType) {
     CPtrNodeDoubleLink* node = list->m_pNode;
     s32 hit = 0;
+    const f32* axis = reinterpret_cast<const f32*>(colPoints);
+    f32* self = reinterpret_cast<f32*>(this);
     while (node != NULL) {
         CEntity* entity = static_cast<CEntity*>(node->pItem);
         node = node->pPrev;
@@ -2317,8 +2387,106 @@ s32 CVehicle::BladeColSectorList(f32 radius, f32 damageMultiplier, CPtrListDoubl
                 if (numCollisions > 0) {
                     if (entity->IsPed()) {
                         hit = 1;
+                        f32* entF = reinterpret_cast<f32*>(entity);
+                        f32 dirX = self[0xc] - entF[0xc];
+                        f32 dirY = self[0xd] - entF[0xd];
+                        f32 lenSq = dirX * dirX + dirY * dirY;
+                        f32 dir[2];
+                        dir[0] = 1.0f;
+                        dir[1] = dirY;
+                        if (lenSq > 0.0f) {
+                            f32 invLen = 1.0f / CVectorSqrt(lenSq);
+                            dir[0] = dirX * invLen;
+                            dir[1] = dirY * invLen;
+                        }
+                        u8 localDir = FUN_001fbbf0(entity, dir);
+                        if (entF[0x216] == 0.0f) {
+                            *reinterpret_cast<u32*>(reinterpret_cast<u8*>(entity) + 0x1c8) &= ~1u;
+                            FUN_00347d20(dir[0] * -5.0f, dir[1] * -5.0f, 5.0f, entity);
+                            FUN_001d7940(1000.0f, entity, this, 0x2b, 0, localDir, 0);
+                            if (D_00489f80 != 0) {
+                                f32 vel[3] = { dir[0] * 0.01f, dir[1] * 0.01f, 0.01f };
+                                f32 pos[3] = { entF[0xc], entF[0xd], entF[0xe] };
+                                if (FUN_003c4318(entity) != 0) {
+                                    for (s32 i = 0; i < 16; i++) {
+                                        FUN_001e9040(0.0f, 7, pos, vel, 0, 0, 0, 0, 0);
+                                    }
+                                    f32 v1[3] = { 0.0f, 0.0f, 0.02f };
+                                    FUN_001e9040(0.1f, 0x51, pos, v1, 0, 0, 0, 0, 0);
+                                    f32 p2[3] = { pos[0], pos[1], pos[2] + 0.2f };
+                                    f32 v2[3] = { 0.0f, 0.0f, -0.01f };
+                                    FUN_001e9040(0.1f, 0x51, p2, v2, 0, 0, 0, 0, 0);
+                                }
+                            }
+                        }
                     } else if (model != 0x159) {
-                        hit = 1;
+                        f32 savedElasticity = self[0x38];
+                        f32 outImpulse = 0.0f;
+                        s32 hadCollision = 0;
+                        self[0x38] = D_0048a1b8;
+                        for (s32 i = 0; i < numCollisions; i++) {
+                            f32* pt = reinterpret_cast<f32*>(D_004e4ab0 + i * 0x40);
+                            f32* norm = pt + 8;
+                            f32 colpos[3] = { pt[0], pt[1], pt[2] };
+                            f32 relX = colpos[0] - worldPos->x;
+                            f32 relY = colpos[1] - worldPos->y;
+                            f32 relZ = colpos[2] - worldPos->z;
+                            f32 axisDir = relX * axis[0] + relY * axis[1] + relZ * axis[2];
+                            f32 absAxis = axisDir < 0.0f ? -axisDir : axisDir;
+                            f32 colDir = relX * norm[0] + relY * norm[1] + relZ * norm[2];
+                            f32 absCol = colDir < 0.0f ? -colDir : colDir;
+                            if (absAxis <= D_0048a1ac + D_0048a1ac || absAxis <= D_0048a1b4 * absCol) {
+                                colpos[0] -= axisDir * axis[0];
+                                colpos[1] -= axisDir * axis[1];
+                                colpos[2] -= axisDir * axis[2];
+                                f32 rX = colpos[0] - worldPos->x;
+                                f32 rY = colpos[1] - worldPos->y;
+                                f32 rZ = colpos[2] - worldPos->z;
+                                f32 tangX = turnSpeed->y * rZ - turnSpeed->z * rY;
+                                f32 tangY = turnSpeed->z * rX - turnSpeed->x * rZ;
+                                f32 tangZ = turnSpeed->x * rY - turnSpeed->y * rX;
+                                hit = 1;
+                                hadCollision = 1;
+                                for (s32 j = 0; j < 4; j++) {
+                                    f32 sparkVel[3] = {
+                                        (tangX + self[0x50]) * 0.5f,
+                                        (tangY + self[0x51]) * 0.5f,
+                                        (tangZ + self[0x52]) * 0.5f
+                                    };
+                                    FUN_001e9040(0.0f, 1, colpos, sparkVel, 0, 0, 0, 0, 0);
+                                    f32 normVel[3] = { norm[0] * 0.1f, norm[1] * 0.1f, norm[2] * 0.1f };
+                                    FUN_001e9040(0.0f, 0, colpos, normVel, 0, 0, 0, 0, 0);
+                                }
+                                if (self[0xd5] == 0.0f) {
+                                    f32 rotorSpeed = self[0x1c0];
+                                    if (rotorSpeed > 0.15f) {
+                                        FUN_0034ac70(this, pt, &outImpulse);
+                                        f32 forceMult = self[0x35] * D_0048a1bc;
+                                        FUN_00347e78(forceMult * tangX, forceMult * tangY, forceMult * tangZ,
+                                                     rX, rY, rZ, this);
+                                        self[0x1c0] = 0.15f;
+                                    } else if (rotorSpeed < 0.075f && rotorSpeed > 0.0f) {
+                                        self[0x1c0] = -rotorSpeed;
+                                    }
+                                }
+                                f32 dmg = D_0048a1c0 * self[0x34] * 0.00033333333f;
+                                f32 maxDmg = (dmg < outImpulse ? outImpulse : dmg) * damageMultiplier;
+                                if (self[0x43] < maxDmg) {
+                                    *reinterpret_cast<s16*>(reinterpret_cast<u8*>(this) + 0x132) = 0;
+                                    *reinterpret_cast<CEntity**>(self + 0x54) = entity;
+                                    self[0x43] = maxDmg;
+                                    FUN_0036d480(entity, self + 0x54);
+                                    self[0x48] = norm[0];
+                                    self[0x49] = norm[1];
+                                    self[0x4a] = norm[2];
+                                    self[0x4b] = norm[3];
+                                }
+                            }
+                        }
+                        if (hadCollision && !entity->IsPed()) {
+                            FUN_002fa7e0(50.0f, 0.09f, D_00520d60, this, entity, 10, 1);
+                        }
+                        self[0x38] = savedElasticity;
                     }
                 }
             }
