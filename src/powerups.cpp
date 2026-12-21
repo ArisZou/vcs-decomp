@@ -217,7 +217,7 @@ extern "C" {
     void FUN_0046fcf0(void*);
     void FUN_0030c538(u8*, PowerUpCommand*);
     void FUN_0030c5b8(u8*, PowerUpCommand*);
-    void FUN_0030b3a0(s32, s32);
+    void CreatePowerUpOverlay(s32 enable, s32 mode) __asm__("FUN_0030b3a0");
     void FUN_0030c230(s32, s32);
     void FUN_00312b98(s32, s32);
     s32 FUN_00310e90(u8*);
@@ -239,7 +239,7 @@ extern "C" {
                       s16*, s32, CEntity**, s32, s32, s32, s32, s32);
     CEntity* FUN_00132198(CObject*, CEntity*, CVector*, s32);
     void* FUN_002bd148(s32);
-    UnkPowerUpB2D0* FUN_0030b2d0(void*, void*, f32, f32);
+    UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0*, const void*, f32, f32) __asm__("FUN_0030b2d0");
     void FUN_00355f10(CPhysical*, CPhysical*, const CVector*);
     s32 FUN_0045d680(const void*);
     void FUN_0046fe48(void*, const void*, s32);
@@ -1631,25 +1631,25 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b280);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" UnkPowerUpB2D0* FUN_0030b2d0(void* pv, void* str, f32 x, f32 y) {
-    UnkPowerUpB2D0* p = (UnkPowerUpB2D0*)pv;
-    p->m_fX = x;
-    p->m_fY = y;
-    p->m_nUnk08 = 0;
-    p->m_nUnk0C = 0;
-    p->m_nUnk10 = 0;
-    p->m_nUnk14 = 0;
-    p->m_nUnk1C = 0;
-    p->m_nUnk20 = 0;
-    p->m_nStrLen = 0;
-    p->m_pStr = D_004CD030;
+extern "C" UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0* entry, const void* str, f32 x, f32 y) __asm__("FUN_0030b2d0");
+extern "C" UnkPowerUpB2D0* InitPowerUpOverlay(UnkPowerUpB2D0* entry, const void* str, f32 x, f32 y) {
+    entry->m_fX = x;
+    entry->m_fY = y;
+    entry->m_nUnk08 = 0;
+    entry->m_nUnk0C = 0;
+    entry->m_nUnk10 = 0;
+    entry->m_nUnk14 = 0;
+    entry->m_nUnk1C = 0;
+    entry->m_nUnk20 = 0;
+    entry->m_nStrLen = 0;
+    entry->m_pStr = D_004CD030;
     s32 len = 0;
     if (str != NULL) {
         len = FUN_0045d680(str);
     }
-    FUN_0046fe48(&p->m_nStrLen, str, len);
-    p->m_nUnk2C = 0;
-    return p;
+    FUN_0046fe48(&entry->m_nStrLen, str, len);
+    entry->m_nUnk2C = 0;
+    return entry;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b2d0);
@@ -1659,9 +1659,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", func_0030B368);
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" void FUN_0030b3a0(s32 a, s32 b) {
-    if (b == 0xffff && a != 0) {
-        D_00520EE0 = FUN_0030b2d0(FUN_002bd148(0x30), D_004B5400, 8.0f, 8.0f);
+extern "C" void CreatePowerUpOverlay(s32 enable, s32 mode) __asm__("FUN_0030b3a0");
+extern "C" void CreatePowerUpOverlay(s32 enable, s32 mode) {
+    if (mode == 0xffff && enable != 0) {
+        D_00520EE0 = InitPowerUpOverlay(static_cast<UnkPowerUpB2D0*>(FUN_002bd148(0x30)), D_004B5400, 8.0f, 8.0f);
     }
 }
 #else
@@ -1669,20 +1670,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b3a0);
 #endif
 
 extern "C" void FUN_0030b3f8(void) {
-    FUN_0030b3a0(1, 0xffff);
+    CreatePowerUpOverlay(1, 0xffff);
 }
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-extern "C" UnkPowerUpB418* FUN_0030b418(UnkPowerUpB418* p) {
-    p->m_nUnk0 = 0;
-    p->m_pVtbl = &D_00490B60;
-    p->m_vecPos.x = 0.0f;
-    p->m_vecPos.z = 0.0f;
-    p->m_vecPos.y = 0.0f;
-    p->m_nUnk20 = 1;
-    p->m_nUnk21 = -1;
-    return p;
+extern "C" UnkPowerUpB418* InitPowerUpState(UnkPowerUpB418* state) __asm__("FUN_0030b418");
+extern "C" UnkPowerUpB418* InitPowerUpState(UnkPowerUpB418* state) {
+    state->m_nUnk0 = 0;
+    state->m_pVtbl = &D_00490B60;
+    state->m_vecPos.x = 0.0f;
+    state->m_vecPos.z = 0.0f;
+    state->m_vecPos.y = 0.0f;
+    state->m_nUnk20 = 1;
+    state->m_nUnk21 = -1;
+    return state;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b418);
