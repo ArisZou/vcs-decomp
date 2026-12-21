@@ -1597,23 +1597,24 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004411f0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441298(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
+s32 ScriptCmdSendVehicleActionB(void* luaState) __asm__("FUN_00441298");
+s32 ScriptCmdSendVehicleActionB(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     s32 result = 0;
-    if (p != NULL && *(u32*)(p + 0x80) != 0) {
-        u8 msg[0x10];
-        u8 extra[0x10];
-        *(u16*)(msg + 0) = 0x0C;
-        msg[2] = D_006F2768;
-        *(s32*)(msg + 4) = *(s8*)(p + 3);
-        *(u32*)(msg + 8) = *(u16*)(p + 8);
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            *(u16*)(extra + 2) = 0;
-            FUN_003315f8(msg, *(s8*)(p + 3), extra, 1);
+    if (handle != NULL && handle->m_pPhysical80 != NULL) {
+        ScriptMessageHeader msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x0C;
+        msg.m_nType = D_006F2768;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            extra.m_nValue = 0;
+            FUN_003315f8(&msg, handle->m_nIndex03, &extra, 1);
         }
         result = 1;
     }
-    FUN_0010a148(param_1, result);
+    FUN_0010a148(luaState, result);
     return 1;
 }
 #else
