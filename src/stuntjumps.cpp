@@ -643,7 +643,54 @@ extern "C" {
 }
 
 #ifdef NON_MATCHING
-void* FUN_0026b678(void* self) { return self; }
+void* MenuMapScreenCtor(void* self) __asm__("FUN_0026b678");
+void* MenuMapScreenCtor(void* self) {
+    u8* bytes = static_cast<u8*>(self);
+    FUN_00410380(self);
+    bytes[0xdc] = 0;
+    *reinterpret_cast<void**>(bytes + 0x28) = &D_004905E8;
+    FUN_003dfb58(bytes + 0xe0);
+
+    *reinterpret_cast<f32*>(bytes + 0xe4) = 240.0f;
+    *reinterpret_cast<f32*>(bytes + 0xe8) = 115.0f;
+    *reinterpret_cast<f32*>(bytes + 0xf0) = 110.0f;
+    *reinterpret_cast<f32*>(bytes + 0xfc) = 4.0f;
+    *reinterpret_cast<f32*>(bytes + 0x100) = 8.0f;
+    *reinterpret_cast<f32*>(bytes + 0x104) = 100.0f;
+    *reinterpret_cast<f32*>(bytes + 0x108) = 580.0f;
+    bytes[0x111] = 1;
+    *reinterpret_cast<u32*>(bytes + 0xec) = 0;
+    *reinterpret_cast<u32*>(bytes + 0xf4) = 0;
+    *reinterpret_cast<u32*>(bytes + 0xf8) = 0;
+    *reinterpret_cast<u32*>(bytes + 0x10c) = 1;
+    bytes[0x110] = 0;
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0)) = reinterpret_cast<u32>(D_004AFD30);
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 4) = 0x30;
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0) + 8) = reinterpret_cast<u32>(D_004AFD38);
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 0xc) = 0x31;
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<u32*>(FUN_002af3c8(D_0048F3D0) + 0x10) = reinterpret_cast<u32>(D_004AFD40);
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    *reinterpret_cast<s16*>(FUN_002af3c8(D_0048F3D0) + 0x14) = 0x32;
+    return self;
+}
 #else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026b678);
@@ -699,12 +746,16 @@ u32 FUN_0026ba40(void* self) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0026ba60(void* self) {
-    u8 auStack_60[16];
-    u8 auStack_50[16];
+void DrawMapBackground(void* self) __asm__("FUN_0026ba60");
+void DrawMapBackground(void* self) {
+    u8 rect[16];
+    u8 color[16];
+    u8* page = static_cast<u8*>(self);
+
     FUN_00317e20(D_006EDCA0, 1, 1);
-    s32 iVar8 = (s32)self;
-    FUN_00175408(*(s32*)(iVar8 + 0x10), *(s32*)(iVar8 + 0x14), *(s32*)(iVar8 + 0x18), *(s32*)(iVar8 + 0x1c));
+    FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
+                 *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
+
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
@@ -712,33 +763,37 @@ void FUN_0026ba60(void* self) {
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    s32 iVar2 = D_0048F548;
-    *(u32*)(iVar2 + 0x1adc) = *(u32*)(iVar8 + 0xe4);
-    *(u32*)(iVar2 + 0x1ae0) = *(u32*)(iVar8 + 0xe8);
+    s32 radar = D_0048F548;
+    *reinterpret_cast<u32*>(radar + 0x1adc) = *reinterpret_cast<u32*>(page + 0xe4);
+    *reinterpret_cast<u32*>(radar + 0x1ae0) = *reinterpret_cast<u32*>(page + 0xe8);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(u32*)(D_0048F548 + 0x1ae4) = *(u32*)(iVar8 + 0xf0);
+    *reinterpret_cast<u32*>(D_0048F548 + 0x1ae4) = *reinterpret_cast<u32*>(page + 0xf0);
+
     FUN_00175198(7, 2);
     FUN_00175198(2, 1);
+
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
-    s32 lVar6 = FUN_002af658(D_0048F3D0);
-    f32 fVar3 = 1.3333334f;
-    f32 fVar10 = *(f32*)(iVar8 + 0xf0);
-    if (lVar6 != 0) {
-        fVar3 = 1.0f;
-    }
-    FUN_002bf1d8(*(f32*)(iVar8 + 0xe4) - fVar3 * fVar10, *(f32*)(iVar8 + 0xe8) - fVar10,
-                 *(f32*)(iVar8 + 0xe4) + fVar3 * fVar10, *(f32*)(iVar8 + 0xe8) + fVar10, auStack_60);
-    FUN_003287d8(auStack_50, 0xff, 0xff, 0xff, 0xff);
-    FUN_003dff20((void*)(iVar8 + 0xe0), auStack_60, auStack_50);
+    s32 isWidescreen = FUN_002af658(D_0048F3D0);
+    f32 aspectScale = isWidescreen != 0 ? 1.0f : 1.3333334f;
+    f32 zoom = *reinterpret_cast<f32*>(page + 0xf0);
+    f32 centerX = *reinterpret_cast<f32*>(page + 0xe4);
+    f32 centerY = *reinterpret_cast<f32*>(page + 0xe8);
+
+    FUN_002bf1d8(centerX - aspectScale * zoom, centerY - zoom,
+                 centerX + aspectScale * zoom, centerY + zoom, rect);
+    FUN_003287d8(color, 0xff, 0xff, 0xff, 0xff);
+    FUN_003dff20(page + 0xe0, rect, color);
     FUN_0026dce8();
+
     if (FUN_004109a0(self) != 0) {
-        FUN_0026dcf0(iVar8);
+        FUN_0026dcf0(reinterpret_cast<s32>(page));
     }
-    if (D_004E4910[(u32)D_004CD128 * 100] != 0) {
+
+    if (D_004E4910[static_cast<u32>(D_004CD128) * 100] != 0) {
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
@@ -746,48 +801,54 @@ void FUN_0026ba60(void* self) {
             if (D_0048F548 == 0) {
                 FUN_00471a48();
             }
-            iVar2 = D_0048F548;
+            s32 radarPtr = D_0048F548;
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            s32 uVar7 = FUN_002af3e8(D_0048F3D0);
+            s32 selectedIdx = FUN_002af3e8(D_0048F3D0);
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            u8* iVar4 = FUN_002af3c8(D_0048F3D0);
+            u8* legendTable = FUN_002af3c8(D_0048F3D0);
             if (D_0048F3D0 == 0) {
                 FUN_00470fa8();
             }
-            s32 iVar5 = FUN_002af3e8(D_0048F3D0);
-            FUN_00117f90(iVar2, uVar7, *(s16*)(iVar4 + iVar5 * 8 + 4));
+            s32 iconIdx = FUN_002af3e8(D_0048F3D0);
+            FUN_00117f90(radarPtr, selectedIdx, *reinterpret_cast<s16*>(legendTable + iconIdx * 8 + 4));
         }
+
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
-        u32 lVar6_2 = FUN_002af3d0(D_0048F3D0);
-        if (lVar6_2 == 0 || D_00488060 == 0) {
-            FUN_00175408(*(s32*)(iVar8 + 0x10), *(s32*)(iVar8 + 0x14), *(s32*)(iVar8 + 0x18), *(s32*)(iVar8 + 0x1c));
+        u32 showMarker = FUN_002af3d0(D_0048F3D0);
+        if (showMarker == 0 || D_00488060 == 0) {
+            FUN_00175408(*reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
+                         *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c));
             if (D_0048F548 == 0) {
                 FUN_00471a48();
             }
             FUN_00113418(D_0048F548);
         } else {
-            s32 bVar1 = (u32)(*(s32*)(iVar8 + 0xec) + 0x4b0) <= D_00488280;
+            s32 isActive = static_cast<u32>(*reinterpret_cast<s32*>(page + 0xec) + 0x4b0) <= D_00488280;
             if (D_0048F548 == 0) {
                 FUN_00471a48();
             }
-            FUN_00118360(*(f32*)(iVar8 + 0xf4), *(f32*)(iVar8 + 0xf8), 0.6f, D_0048F548,
-                         *(s32*)(iVar8 + 0x10), *(s32*)(iVar8 + 0x14), *(s32*)(iVar8 + 0x18),
-                         *(s32*)(iVar8 + 0x1c), *(u32*)(iVar8 + 0x54), bVar1);
+            FUN_00118360(*reinterpret_cast<f32*>(page + 0xf4), *reinterpret_cast<f32*>(page + 0xf8),
+                         0.6f, D_0048F548,
+                         *reinterpret_cast<s32*>(page + 0x10), *reinterpret_cast<s32*>(page + 0x14),
+                         *reinterpret_cast<s32*>(page + 0x18), *reinterpret_cast<s32*>(page + 0x1c),
+                         *reinterpret_cast<u32*>(page + 0x54), isActive);
         }
-        FUN_0026de08(iVar8);
+
+        FUN_0026de08(reinterpret_cast<s32>(page));
         if (D_0048F3D0 == 0) {
             FUN_00470fa8();
         }
         if (FUN_002af158(D_0048F3D0) != 0) {
-            FUN_0026e488(iVar8);
+            FUN_0026e488(reinterpret_cast<s32>(page));
         }
     }
+
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
@@ -800,7 +861,9 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026ba60);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0026be00(void* self) {
+void UpdatePauseMapInput(void* self) __asm__("FUN_0026be00");
+void UpdatePauseMapInput(void* self) {
+    (void)self;
     /* Large pause-map input handler; kept in NON_MATCHING if register diff */
 }
 #else
