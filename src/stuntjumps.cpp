@@ -1865,8 +1865,270 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00270550);
 #endif
 
+#ifdef NON_MATCHING
+void RenderTransparentWater(void) __asm__("FUN_002705c8");
+void RenderTransparentWater(void) {
+    struct WaterColorRGBA {
+        u8 r;
+        u8 g;
+        u8 b;
+        u8 a;
+    };
+
+    struct WaterLevelGridData {
+        u8 pad00[0x4];
+        f32* heights;        // 0x04
+        u8 pad08[0x4];
+        u8 coarseGrid[0x1000]; // 0x0c
+        u8 fineGrid[1];      // 0x100c
+    };
+
+    D_004874F4 ^= 1;
+    bool lookingPosX = false;
+    bool lookingNegX = false;
+    bool lookingPosY = false;
+    bool lookingNegY = false;
+
+    if (FUN_003bacf8() == 0) {
+        return;
+    }
+
+    f32 detailDist = D_00487540;
+    f32 detailDistSq = detailDist * detailDist;
+    f32 midDetailDist = D_00487538 + (D_00487540 - D_0048753C);
+
+    f32* camForward = reinterpret_cast<f32*>(D_006F44D0 + 0x10);
+    f32* camPos = reinterpret_cast<f32*>(D_006F44D0 + 0x30);
+    f32 fwdX = camForward[0];
+    f32 fwdY = camForward[1];
+    f32 fwdZ = camForward[2];
+    f32 camX = camPos[0];
+    f32 camY = camPos[1];
+    f32 camZ = camPos[2];
+
+    if (fwdZ > -0.8f) {
+        if (AbsF(fwdY) < AbsF(fwdX)) {
+            if (fwdX > 0.0f) {
+                lookingPosX = true;
+            } else {
+                lookingNegX = true;
+            }
+        } else {
+            if (fwdY > 0.0f) {
+                lookingPosY = true;
+            } else {
+                lookingNegY = true;
+            }
+        }
+    }
+
+    f32 viewDist;
+    if (camZ < 15.0f) {
+        viewDist = D_00487530;
+    } else if (camZ > 60.0f) {
+        viewDist = D_00487534;
+    } else {
+        viewDist = D_00487530 + (D_00487534 - D_00487530) * (camZ - 15.0f) * 0.022222223f;
+    }
+    f32 viewDistSq = viewDist * viewDist;
+
+    u8* timeCycle = reinterpret_cast<u8*>(D_00486838);
+    u32 r = static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3350))) & 0xffU;
+    u32 g = static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3354))) & 0xffU;
+    u32 b = static_cast<u32>(static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x3358))) & 0xffU;
+    s32 alphaRaw = static_cast<s32>(*reinterpret_cast<f32*>(timeCycle + 0x335c));
+
+    u32 opaqueColor = r | (g << 8) | (b << 16) | 0xff000000U;
+    u32 rgb = r | (g << 8) | (b << 16);
+    u32 alphaColor = rgb | (static_cast<u32>(alphaRaw) << 24);
+    if ((static_cast<u32>(alphaRaw) & 0xffU) < 200) {
+        alphaColor = rgb | 0xc8000000U;
+    }
+
+    if (camZ > D_00487524) {
+        alphaColor |= 0xff000000U;
+        D_0048752C = 1.0f;
+    } else if (camZ > D_00487520) {
+        f32 t = (camZ - D_00487520) / (D_00487524 - D_00487520);
+        u32 baseAlpha = alphaColor >> 24;
+        u32 newAlpha = baseAlpha + static_cast<u32>(FUN_0030c984(static_cast<f32>(0xff - baseAlpha) * t));
+        if (newAlpha > 0xff) {
+            newAlpha = 0xff;
+        }
+        D_0048752C = D_00487528 + t * (1.0f - D_00487528);
+        alphaColor = (alphaColor & 0xffffffU) | (newAlpha << 24);
+    }
+
+    D_004CD428 = 0;
+    D_0070CE54 = 0;
+    D_0070CE50 = 0;
+
+    FUN_00175198(1, D_004874C8);
+    FUN_00175198(0xb, 1);
+    FUN_00175198(8, 5);
+    FUN_00175198(9, 6);
+
+    f32 minXf = lookingPosX ? camX : (camX - viewDist);
+    f32 maxXf = lookingNegX
+        ? ((camX + 2048.0f + 400.0f) * 0.0078125f)
+        : ((camX + viewDist + 2048.0f + 400.0f) * 0.0078125f + 1.0f);
+    f32 minYf = lookingPosY ? camY : (camY - viewDist);
+    f32 maxYf = lookingNegY
+        ? ((camY + 2048.0f) * 0.0078125f)
+        : ((camY + viewDist + 2048.0f) * 0.0078125f + 1.0f);
+
+    s32 minX = static_cast<s32>((minXf + 2048.0f + 400.0f) * 0.0078125f);
+    s32 maxX = static_cast<s32>(maxXf);
+    s32 minY = static_cast<s32>((minYf + 2048.0f) * 0.0078125f);
+    s32 maxY = static_cast<s32>(maxYf);
+
+    if (minX < 0) minX = 0;
+    if (minY < 0) minY = 0;
+    if (minX > 0x1f) minX = 0x1f;
+    if (maxX < 0) maxX = 0;
+    if (maxX > 0x1f) maxX = 0x1f;
+    if (minY > 0x1f) minY = 0x1f;
+    if (maxY < 0) maxY = 0;
+    if (maxY > 0x1f) maxY = 0x1f;
+
+    WaterColorRGBA color;
+    FUN_003287d8(
+        &color,
+        static_cast<u8>(alphaColor & 0xff),
+        static_cast<u8>((alphaColor >> 8) & 0xff),
+        static_cast<u8>((alphaColor >> 16) & 0xff),
+        static_cast<u8>((alphaColor >> 24) & 0xff));
+    color.r >>= 1;
+    color.g >>= 1;
+    color.b >>= 1;
+
+    u32* waterMeshes = &D_004874B0;
+    for (s32 i = 0; i < 2; i++) {
+        u32 mesh = waterMeshes[i];
+        FUN_002ec540(mesh, color.a);
+        FUN_002ec538(
+            mesh,
+            (static_cast<u32>(color.a) << 24) |
+                (static_cast<u32>(color.b) << 16) |
+                (static_cast<u32>(color.g) << 8) |
+                static_cast<u32>(color.r));
+        FUN_002ec1c0(mesh);
+    }
+
+    WaterLevelGridData* waterData = reinterpret_cast<WaterLevelGridData*>(D_004874C0);
+    f32 fineDetailDistSq = D_00487544 * D_00487544;
+    f32 midDetailThresholdSq = (midDetailDist + 16.0f) * (midDetailDist + 16.0f);
+    void* frustum = D_006F44D0 + 0xaa0;
+
+    for (s32 gx = minX; gx <= maxX; gx++) {
+        s32 row0 = gx * 0x80;
+        s32 row1 = row0 + 0x40;
+        for (s32 gy = minY; gy <= maxY; gy++) {
+            s32 col = gy * 2;
+            u8 c00 = waterData->coarseGrid[row0 + col];
+            u8 c10 = waterData->coarseGrid[row1 + col];
+            u8 c01 = waterData->coarseGrid[row0 + col + 1];
+            u8 c11 = waterData->coarseGrid[row1 + col + 1];
+
+            if ((c00 & 0x80) == 0 || (c10 & 0x80) == 0 ||
+                (c01 & 0x80) == 0 || (c11 & 0x80) == 0) {
+                f32 centerX = (static_cast<f32>(gx - 0x10) * 128.0f - 400.0f) + 64.0f;
+                f32 centerY = static_cast<f32>(gy - 0x10) * 128.0f + 64.0f;
+                f32 dx = camX - centerX;
+                f32 dy = camY - centerY;
+                f32 distSq = dx * dx + dy * dy;
+
+                if (distSq < viewDistSq) {
+                    f32 spherePos[3] = { centerX, centerY, 0.0f };
+                    if (FUN_003816f8(181.76f, D_006F44D0, spherePos, frustum) != 0 &&
+                        distSq < fineDetailDistSq) {
+                        for (s32 sx = gx * 2; sx <= gx * 2 + 1; sx++) {
+                            for (s32 sy = gy * 2; sy <= gy * 2 + 1; sy++) {
+                                u8 cell = waterData->coarseGrid[sx * 0x40 + sy];
+                                if ((cell & 0x80) == 0) {
+                                    f32 tileX = static_cast<f32>(sx - 0x20) * 64.0f - 400.0f;
+                                    f32 tileY = static_cast<f32>(sy - 0x20) * 64.0f;
+                                    f32 tdx = camX - (tileX + 32.0f);
+                                    f32 tdy = camY - (tileY + 32.0f);
+                                    f32 tDistSq = tdx * tdx + tdy * tdy;
+
+                                    if (tDistSq < viewDistSq) {
+                                        f32 tileSphere[3] = { tileX + 32.0f, tileY + 32.0f, 0.0f };
+                                        if (FUN_003816f8(90.88f, D_006F44D0, tileSphere, frustum) != 0) {
+                                            if (tDistSq >= midDetailThresholdSq) {
+                                                FUN_00271570(tileX, tileY, waterData->heights[cell]);
+                                            } else {
+                                                s32 fx = sy * 2;
+                                                for (s32 subX = 0; subX < 2; subX++) {
+                                                    for (s32 subY = 0; subY < 2; subY++) {
+                                                        u8 fineCell = waterData->fineGrid[fx + subY + ((sx * 2 + subX) * 0x80)];
+                                                        if ((fineCell & 0x80) == 0) {
+                                                            f32 subPosX = tileX + static_cast<f32>(subX) * 32.0f;
+                                                            f32 subPosY = tileY + static_cast<f32>(subY) * 32.0f;
+                                                            f32 sdx = camX - (subPosX + 16.0f);
+                                                            f32 sdy = camY - (subPosY + 16.0f);
+                                                            if (sdx * sdx + sdy * sdy < detailDistSq) {
+                                                                FUN_00271fe8(subPosX, subPosY, waterData->heights[fineCell], &alphaColor);
+                                                            } else {
+                                                                FUN_00271618(subPosX, subPosY, waterData->heights[fineCell]);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    FUN_00175198(1, D_004874C8);
+    FUN_00175198(1, D_004874C8);
+
+    for (s32 level = 0; level < 2; level++) {
+        u32 mesh = waterMeshes[level];
+        FUN_002ebeb8(mesh);
+        f32 uvScale = static_cast<f32>(0x20 << (level & 0x1f)) * 0.03125f;
+        for (s32 u = 0; u < 2; u++) {
+            for (s32 v = 0; v < 2; v++) {
+                FUN_002ebec0(mesh, u, v);
+                FUN_002ec018(
+                    static_cast<f32>(u) * uvScale + D_00487548,
+                    static_cast<f32>(v) * uvScale + D_0048754C,
+                    mesh);
+            }
+        }
+        FUN_002ec0e0(mesh);
+        FUN_002ec360(mesh);
+        FUN_002ec528(mesh);
+    }
+
+    if (D_004CD428 != 0) {
+        FUN_00175198(1, D_004874C8);
+        D_00729510[D_00488308 * 2 + 2] = 0x48;
+        D_00729510[D_00488308 * 2] = 0x5c002;
+        D_00488308++;
+        FUN_00317fb8(D_006EDCA0, D_004874D8, 1, 1);
+        FUN_002f7b30();
+        FUN_002ec360(D_004874A8);
+        FUN_002ec528(D_004874A8);
+    }
+
+    FUN_002719f8(0);
+    if (D_00487514 != 0) {
+        RenderBoatWakes();
+    }
+    FUN_0019b118();
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002705c8);
+#endif
 
 void FUN_00271420(f32 x, f32 y, f32 z) {
     u8 mat[64];
