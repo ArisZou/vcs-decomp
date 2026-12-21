@@ -4240,8 +4240,9 @@ void FUN_00328a20(void) {}
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328A28);
 
 #ifdef NON_MATCHING
-void FUN_00328a48(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+void SetupMultiplayerHudIconMappings(s32 enable, s32 mode) __asm__("FUN_00328a48");
+void SetupMultiplayerHudIconMappings(s32 enable, s32 mode) {
+    if (mode == 0xFFFF && enable != 0) {
         D_006EE250 = 0xB;
         D_006EE218 = 0x3D;
         D_006EE248 = 10;
@@ -4302,43 +4303,43 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328CF8);
 INCLUDE_ASM("asm/nonmatchings/multiplayer", func_00328D88);
 
 #ifdef NON_MATCHING
-s32 FUN_00328e68(s32 param_1, void* param_2) {
-    FUN_0019b478(param_2);
-    void* uVar3 = FUN_00288440(FUN_002bd148(0x60));
-    u8* puVar2 = (u8*)FUN_002bd178(0x140);
-    u8* puVar5 = &D_00488678;
-    u8* puVar4 = puVar2;
-    for (s32 i = 9; i >= 0; i--) {
-        u32 uVar7 = *(u32*)(puVar5 + 0xC);
-        u8 uVar1 = *puVar5;
-        *(u32*)(puVar4 + 0) = 0;
-        *(u32*)(puVar4 + 4) = 0;
-        *(u32*)(puVar4 + 8) = 0;
-        puVar5 += 0x18;
-        *(u32*)(puVar4 + 0xC) = uVar7;
-        puVar4[0x11] = uVar1;
-        puVar4[0x10] = 0x11;
-        puVar4 += 0x20;
+s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_00328e68");
+s32 CreatePedHitColModel(CPedModelInfo* modelInfo, void* clump) {
+    FUN_0019b478(clump);
+    CColModel* colModel = static_cast<CColModel*>(FUN_00288440(FUN_002bd148(sizeof(CColModel))));
+    CColSphere* spheres = static_cast<CColSphere*>(FUN_002bd178(10 * sizeof(CColSphere)));
+    CColNodeInfo* nodeInfo = D_00488670;
+
+    for (s32 i = 0; i < 10; i++) {
+        spheres[i].m_vecCenter.x = 0.0f;
+        spheres[i].m_vecCenter.y = 0.0f;
+        spheres[i].m_vecCenter.z = 0.0f;
+        spheres[i].m_fRadius = nodeInfo[i].m_fRadius;
+        spheres[i].m_nPiece = static_cast<u8>(nodeInfo[i].m_nPieceType);
+        spheres[i].m_nSurface = SURFACE_PED;
     }
-    s32 iVar6 = (s32)uVar3;
-    *(u8**)(iVar6 + 0x38) = puVar2;
-    *(u8*)(iVar6 + 0x34) = 10;
-    f32 pos[3];
-    pos[0] = 0.0f;
-    pos[1] = 0.0f;
-    pos[2] = 0.0f;
-    FUN_0031a1c0(2.0f, uVar3, pos);
-    f32 bmin[3];
-    bmin[0] = -0.5f;
-    bmin[1] = -0.5f;
-    bmin[2] = -1.2f;
-    f32 bmax[3];
-    bmax[0] = 0.5f;
-    bmax[1] = 0.5f;
-    bmax[2] = 1.2f;
-    FUN_001aa8a0(iVar6 + 0x10, bmin, bmax);
-    *(u8*)(iVar6 + 0x37) = 0;
-    *(s32*)(param_1 + 0x40) = iVar6;
+
+    colModel->m_pSpheres = spheres;
+    colModel->m_nNumSpheres = 10;
+
+    CVector center;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
+    FUN_0031a1c0(2.0f, colModel, &center);
+
+    CVector boxMin;
+    boxMin.x = -0.5f;
+    boxMin.y = -0.5f;
+    boxMin.z = -1.2f;
+    CVector boxMax;
+    boxMax.x = 0.5f;
+    boxMax.y = 0.5f;
+    boxMax.z = 1.2f;
+    FUN_001aa8a0(reinterpret_cast<s32>(&colModel->m_boundBox), &boxMin, &boxMax);
+
+    colModel->m_nFlags = 0;
+    modelInfo->m_hitColModel = colModel;
     return 1;
 }
 #else
@@ -4346,17 +4347,18 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328e68);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00328fe8(CPedModelInfo* mi, void* clump) {
-    if (mi->m_hitColModel == 0) {
-        FUN_00328e68((s32)mi, clump);
-        return mi->m_hitColModel;
+CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) __asm__("FUN_00328fe8");
+CColModel* AnimatePedColModelSkinned(CPedModelInfo* modelInfo, void* clump) {
+    if (modelInfo->m_hitColModel == NULL) {
+        CreatePedHitColModel(modelInfo, clump);
+        return modelInfo->m_hitColModel;
     }
 
-    RwObject* rwObj = (RwObject*)clump;
-    RpHAnimHierarchy* hier = (RpHAnimHierarchy*)FUN_0019b478(clump);
+    RwObject* rwObj = static_cast<RwObject*>(clump);
+    RpHAnimHierarchy* hier = static_cast<RpHAnimHierarchy*>(FUN_0019b478(clump));
     CMatrix invMat;
-    FUN_002c0bd8(&invMat, &((RwFrame*)rwObj->parent)->modelling);
-    CColSphere* spheres = mi->m_hitColModel->m_pSpheres;
+    FUN_002c0bd8(&invMat, &reinterpret_cast<RwFrame*>(rwObj->parent)->modelling);
+    CColSphere* spheres = modelInfo->m_hitColModel->m_pSpheres;
     CColNodeInfo* nodeInfo = D_00488670;
 
     for (s32 i = 0; i < 10; i++) {
@@ -4364,7 +4366,7 @@ void* FUN_00328fe8(CPedModelInfo* mi, void* clump) {
         s32 boneId = FUN_003a8270(nodeInfo[i].m_nPedNode);
         s32 idx = FUN_0024e880(hier, boneId);
         u8* mats = FUN_0024e878(hier);
-        FUN_002c0988(&mat, mats + idx * 0x40, 1);
+        FUN_002c0988(&mat, mats + idx * sizeof(CMatrix), 1);
 
         CVector pos;
         pos.x = 0.0f;
@@ -4375,10 +4377,10 @@ void* FUN_00328fe8(CPedModelInfo* mi, void* clump) {
         CVector center;
         center.x = pos.x + nodeInfo[i].m_fX;
         center.y = pos.y;
-        center.z = pos.z + D_00488680[i * 6];
+        center.z = pos.z + nodeInfo[i].m_fZ;
         spheres[i].m_vecCenter = center;
     }
-    return mi->m_hitColModel;
+    return modelInfo->m_hitColModel;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328fe8);
@@ -4387,7 +4389,7 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00328fe8);
 #ifdef NON_MATCHING
 void* FUN_003291b8(CPedModelInfo* mi, void* clump) {
     if (mi->m_hitColModel == 0) {
-        FUN_00328e68((s32)mi, clump);
+        CreatePedHitColModel(mi, clump);
     }
 
     RpHAnimHierarchy* hier = (RpHAnimHierarchy*)FUN_0019b478(clump);
