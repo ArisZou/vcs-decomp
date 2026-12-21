@@ -2487,6 +2487,32 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00355f10);
 #endif
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90
+static s32 SelectVectorQuadrant(const CVectorPad* vectors, const CVector* dir) __asm__("FUN_003561c0");
+static s32 SelectVectorQuadrant(const CVectorPad* vectors, const CVector* dir) {
+    const CVectorPad& v0 = vectors[0];
+    const CVectorPad& v1 = vectors[1];
+    CVector sum;
+    sum.x = v1.x + v0.x;
+    sum.y = v1.y + v0.y;
+    sum.z = v1.z + v0.z;
+
+    CVector diff;
+    diff.x = v1.x - v0.x;
+    diff.y = v1.y - v0.y;
+    diff.z = v1.z - v0.z;
+
+    f32 dotDiff = dir->x * diff.x + dir->y * diff.y + dir->z * diff.z;
+    f32 dotSum = dir->x * sum.x + dir->y * sum.y + dir->z * sum.z;
+    if (dotSum > 0.0f) {
+        return (dotDiff > 0.0f) ? 0 : 3;
+    }
+    return (dotDiff > 0.0f) ? 1 : 2;
+}
+extern "C" {
+#else
 s32 FUN_003561c0(const CVectorPad* vectors, const CVector* dir) {
     const CVectorPad* v0 = &vectors[0];
     const CVectorPad* v1 = &vectors[1];
@@ -2515,6 +2541,7 @@ s32 FUN_003561c0(const CVectorPad* vectors, const CVector* dir) {
     }
     return res;
 }
+#endif
 
 #ifdef NON_MATCHING
 }
@@ -2529,6 +2556,14 @@ extern "C" {
 INCLUDE_ASM("asm/nonmatchings/physical2", FUN_00356288);
 #endif
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90
+void CPhysical::SetFrictionMoveSpeed(const CVectorPad& speed) {
+    m_vecFrictionMoveSpeed = speed;
+}
+extern "C" {
+#else
 void FUN_003562c0(CPhysical* self, const CVectorPad* v) {
     f32* dst = (f32*)((u8*)self + 0x140);
     dst[0] = v->x;
@@ -2536,7 +2571,27 @@ void FUN_003562c0(CPhysical* self, const CVectorPad* v) {
     dst[2] = v->z;
     dst[3] = v->pad;
 }
+#endif
 
+#ifdef NON_MATCHING
+}
+// Logic-verified against SLUS_215.90
+void UpdateWaterSubmergedFlag(CPhysical* self) __asm__("FUN_003562e8");
+void UpdateWaterSubmergedFlag(CPhysical* self) {
+    if (FUN_0010d438(self) == 0) {
+        if ((self->m_nFlags & 0x0010000000000000ULL) == 0) {
+            self->m_nFlags |= 0x0010000000000000ULL;
+            self->m_nPhysicalFlags |= 0x4000000000000000ULL;
+        }
+    } else {
+        if ((self->m_nFlags & 0x0010000000000000ULL) != 0) {
+            self->m_nFlags &= ~0x0010000000000000ULL;
+            self->m_nPhysicalFlags &= ~0x4000000000000000ULL;
+        }
+    }
+}
+extern "C" {
+#else
 void FUN_003562e8(CPhysical* self) {
     if (FUN_0010d438(self) == 0) {
         if (((*(u64*)((u8*)self + 0x48) >> 52) & 1) == 0) {
@@ -2551,6 +2606,7 @@ void FUN_003562e8(CPhysical* self) {
         }
     }
 }
+#endif
 
 __asm__(".balign 8\n");
 
@@ -2559,7 +2615,7 @@ __asm__(".balign 8\n");
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 s32 CPhysical::ProcessBuoyancy() {
     if ((m_nUnk154 & 4) != 0) {
-        FUN_003562e8(this);
+        UpdateWaterSubmergedFlag(this);
         return 0;
     }
     if (m_bIsInWater) {
