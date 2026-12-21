@@ -408,6 +408,9 @@ s32 LoadSampleBankHeader(void) __asm__("FUN_0010d788");
 s32 InitialiseSfxSystem(SfxDriverState* driver) __asm__("FUN_0010d868");
 s32 FUN_0010dce8(void);
 s32 FUN_0010dd50(u32, s32);
+s32 SendSfxRpcCommand(u32 command, s32 value) __asm__("FUN_0010dd50");
+void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAltVolume) __asm__("FUN_0010df98");
+void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) __asm__("FUN_0010e128");
 void FUN_0010e320(u8*, u8);
 s8 FUN_0010e418(s32, u32);
 s32 FUN_0010e918(void);
@@ -1674,16 +1677,10 @@ s32 FUN_0010dce8(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010dd50(u32 param_1, s32 param_2) {
-    if ((param_1 & 0xfff00) == 0x80200) {
-        D_004CE280 = param_2;
-        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
-        return D_004CE280;
-    } else {
-        D_004CE280 = param_2;
-        FUN_0046ad58(D_004CE2C0, param_1, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
-        return D_004CE280;
-    }
+s32 SendSfxRpcCommand(u32 command, s32 value) {
+    D_004CE280 = value;
+    FUN_0046ad58(D_004CE2C0, command, 0, &D_004CE280, 0x10, &D_004CE280, 0x40, 0, 0);
+    return D_004CE280;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010dd50);
@@ -1734,30 +1731,29 @@ s32 FUN_0010df70(u8* param_1, s32 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_0010df98(u8* param_1, s32 param_2, u32 param_3, s32 param_4) {
-    u8 vol = (param_4 != 0) ? param_1[5] : param_1[4];
-    if (param_3 > 0x7f) {
-        param_3 = 0x7f;
+void SetChannelVolume(SfxDriverState* driver, s32 channel, u32 volume, s32 useAltVolume) {
+    u32 driverVolume = (useAltVolume != 0) ? driver->m_nUnk05 : driver->m_nUnk04;
+    if (volume > 0x7f) {
+        volume = 0x7f;
     }
-    u32 uvol = vol;
-    if ((u32)(param_2 - 0x26) < 5) {
+    if ((u32)(channel - 0x26) < 5) {
         if (D_006F4FD4 == 0) {
-            D_004CDC40.vol[param_2] = (s32)(param_3 * uvol) / 0x7f;
+            D_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0x7f;
             return;
         }
-        D_004CDC40.vol[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
-        D_004CDC40.pan[param_2] = 0x40;
+        D_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
+        D_004CDC40.pan[channel] = 0x40;
         return;
     }
-    if (D_004CDC40.unkD4[param_2] == 3) {
-        D_004CDC40.vol[param_2] = (s32)(param_3 * uvol) / 0xa8;
+    if (D_004CDC40.unkD4[channel] == 3) {
+        D_004CDC40.vol[channel] = (s32)(volume * driverVolume) / 0xa8;
         return;
     }
-    if (D_004CDC40.unk184[param_2] == 0) {
-        D_004CDC40.vol[param_2] = (s32)((f32)(param_3 * uvol * (u32)param_1[6]) * D_00481918 * (1.0f / 21336.0f));
+    if (D_004CDC40.unk184[channel] == 0) {
+        D_004CDC40.vol[channel] = (s32)((f32)(volume * driverVolume * driver->m_nMasterVolume) * D_00481918 * (1.0f / 21336.0f));
         return;
     }
-    D_004CDC40.vol[param_2] = (s32)(param_3 * uvol * (u32)param_1[6]) / 0x5358;
+    D_004CDC40.vol[channel] = (s32)(volume * driverVolume * driver->m_nMasterVolume) / 0x5358;
 }
 #else
 __asm__(".balign 8\n");
@@ -1765,18 +1761,18 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010df98);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0010e128(void* param_1, s32 param_2, u32 param_3) {
-    (void)param_1;
+void SetChannelPan(SfxDriverState* driver, s32 channel, u32 pan) {
+    (void)driver;
     if (D_0048F3D0 == 0) {
         FUN_00470fa8();
     }
     if (FUN_002af450(D_0048F3D0) != 0) {
-        param_3 = 0x3f;
+        pan = 0x3f;
     }
-    if (param_3 > 0x7e) {
-        param_3 = 0x7f;
+    if (pan > 0x7e) {
+        pan = 0x7f;
     }
-    D_004CDC40.pan[param_2] = (s32)param_3;
+    D_004CDC40.pan[channel] = (s32)pan;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010e128);
