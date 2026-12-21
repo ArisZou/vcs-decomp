@@ -2253,10 +2253,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5a38);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5b50(u8* script) {
+s32 ScriptCmd_SetPlayerFlag170(u8* script) __asm__("FUN_002d5b50");
+s32 ScriptCmd_SetPlayerFlag170(u8* script) {
+    struct PlayerInfoFlagStub {
+        u8 pad_00[0x170];
+        u32 m_nFlag170;
+    };
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* base = D_004E4910 + D_004CD128 * 400;
-    *(u32*)(base + 0x170) = (D_0050DEF8[0] != 0) ? 1 : 0;
+    PlayerInfoFlagStub* playerInfo = (PlayerInfoFlagStub*)(D_004E4910 + D_004CD128 * 400);
+    playerInfo->m_nFlag170 = (D_0050DEF8[0] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -2264,13 +2269,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5b50);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5bb0(u8* script) {
-    CVector v;
+s32 ScriptCmd_SetPosWithFlags(u8* script) __asm__("FUN_002d5bb0");
+s32 ScriptCmd_SetPosWithFlags(u8* script) {
+    CVector pos;
     FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    v.x = *(f32*)&D_0050DEF8[0];
-    v.y = *(f32*)&D_0050DEF8[1];
-    v.z = *(f32*)&D_0050DEF8[2];
-    FUN_003ae8f8(&v, D_0050DEF8[3] != 0, D_0050DEF8[4]);
+    f32* params = (f32*)D_0050DEF8;
+    pos.x = params[0];
+    pos.y = params[1];
+    pos.z = params[2];
+    FUN_003ae8f8(&pos, D_0050DEF8[3] != 0, D_0050DEF8[4]);
     return 0;
 }
 #else
@@ -2278,18 +2285,27 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5bb0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5c20(u8* script) {
+s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) __asm__("FUN_002d5c20");
+s32 ScriptCmd_SetPlayerForceFreeAiming(u8* script) {
+    struct PedAimFlagsStub {
+        u8 pad_00[0xCC8];
+        u64 m_nFlagsCC8;
+    };
+    struct PlayerPedRefStub {
+        PedAimFlagsStub* m_pPed;
+    };
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    s32 p = *obj;
+    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    PlayerPedRefStub* playerRef = (PlayerPedRefStub*)FUN_00237fb0(pedHandle);
+    PedAimFlagsStub* ped = playerRef->m_pPed;
+    const u64 forceFreeAimFlag = 0x20000000000000ULL;
     if (D_0050DEF8[1] == 0) {
-        *(u64*)(p + 0xCC8) &= ~0x20000000000000ULL;
-        FUN_0023adc0(*obj);
+        ped->m_nFlagsCC8 &= ~forceFreeAimFlag;
+        FUN_0023adc0((s32)playerRef->m_pPed);
     } else {
-        *(u64*)(p + 0xCC8) |= 0x20000000000000ULL;
-        if (FUN_00235c70(*obj) == 0) {
-            FUN_002394d8(*obj);
+        ped->m_nFlagsCC8 |= forceFreeAimFlag;
+        if (FUN_00235c70((s32)playerRef->m_pPed) == 0) {
+            FUN_002394d8((s32)playerRef->m_pPed);
             FUN_0037c488(D_006F44D0, 0xB, 0, 0);
         }
     }
