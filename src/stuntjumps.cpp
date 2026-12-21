@@ -3393,9 +3393,23 @@ u32 FUN_00275cb8(void* mgr, s32 slot) {
 
 #ifdef NON_MATCHING
 struct McDirEntry {
-    u8 pad00[0x10];
+    u8 pad00;
+    u8 createSec;
+    u8 createMin;
+    u8 createHour;
+    u8 createDay;
+    u8 createMonth;
+    u16 createYear;
+    u8 pad08;
+    u8 modSec;
+    u8 modMin;
+    u8 modHour;
+    u8 modDay;
+    u8 modMonth;
+    u16 modYear;
     u32 size;
-    u32 attr;
+    u16 attr;
+    u16 pad16;
     u8 pad18[0x08];
     char name[0x20];
 };
@@ -3553,24 +3567,30 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002760d8);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00276190(void* mgr, s32 port, const void* name) {
-    s32 m = (s32)mgr;
-    s32 fd = FUN_00275918(m, *(s32*)(port * 0x4c0 + m + 0xc0), name, 0x203);
+struct McScratchBuffer {
+    u8 pad00[0x1c];
+    u8* top;
+};
+
+u32 WriteSaveFilePadding(McManager* mgr, s32 port, const void* name) __asm__("FUN_00276190");
+u32 WriteSaveFilePadding(McManager* mgr, s32 port, const void* name) {
+    s32 fd = FUN_00275918(reinterpret_cast<s32>(mgr), mgr->ports[port].port, name, 0x203);
     u32 ok = 0;
-    if (*(s32*)(m + 0x54) == 0x1b) {
-        *(s32*)(D_00520F90 + 0x1c) -= 0xc360;
+    if (mgr->status == 0x1b) {
+        McScratchBuffer* scratch = reinterpret_cast<McScratchBuffer*>(D_00520F90);
+        scratch->top -= 0xc360;
         u32 avail = FUN_00478628(D_00520F90);
-        s32 buf = 0;
+        u8* buf = 0;
         if (avail > 0xc35f) {
-            buf = *(s32*)(D_00520F90 + 0x1c);
+            buf = scratch->top;
         }
-        *(u8*)(buf + 0xc359) = 5;
-        FUN_00275b70(m, (u32)fd, (void*)buf, 0xc35a);
-        FUN_00275b70(m, (u32)fd, (void*)buf, 0xfc9e);
-        FUN_00275b70(m, (u32)fd, (void*)buf, 0xfc9e);
-        if (*(s32*)(m + 0x54) == 0x1b) {
-            FUN_00275890(m, (u32)fd);
-            ok = *(s32*)(m + 0x54) == 0x1b;
+        buf[0xc359] = 5;
+        FUN_00275b70(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), buf, 0xc35a);
+        FUN_00275b70(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), buf, 0xfc9e);
+        FUN_00275b70(reinterpret_cast<s32>(mgr), static_cast<u32>(fd), buf, 0xfc9e);
+        if (mgr->status == 0x1b) {
+            FUN_00275890(reinterpret_cast<s32>(mgr), static_cast<u32>(fd));
+            ok = mgr->status == 0x1b;
         }
     }
     return ok;
@@ -3581,7 +3601,11 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00276190);
 #endif
 
 #ifdef NON_MATCHING
-u64 FUN_002762a8(void* mgr, s32 port, void* out) {
+u64 ReadSaveFileSlot(void* mgr, s32 port, void* out) __asm__("FUN_002762a8");
+u64 ReadSaveFileSlot(void* mgr, s32 port, void* out) {
+    (void)mgr;
+    (void)port;
+    (void)out;
     return 0;
 }
 #else
@@ -3590,29 +3614,26 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_002762a8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00276488(s32 mgr, s32 port) {
-    s32 iVar1 = port * 0x4c0 + mgr;
-    *(u32*)(iVar1 + 0x110) = 0;
-    s32 iVar2 = mgr + port * 0x4c0 + 0x120;
-    for (s32 i = 0xe; ; i--) {
-        *(u16*)(iVar1 + 0x114) = 0;
-        *(u8*)(iVar1 + 0x101) = 0;
-        *(u8*)(iVar1 + 0x102) = 0;
-        *(u8*)(iVar1 + 0x103) = 0;
-        *(u8*)(iVar1 + 0x104) = 0;
-        *(u8*)(iVar1 + 0x105) = 0;
-        *(u16*)(iVar1 + 0x106) = 0;
-        *(u8*)(iVar1 + 0x109) = 0;
-        *(u8*)(iVar1 + 0x10a) = 0;
-        *(u8*)(iVar1 + 0x10b) = 0;
-        *(u8*)(iVar1 + 0x10c) = 0;
-        *(u8*)(iVar1 + 0x10d) = 0;
-        *(u16*)(iVar1 + 0x10e) = 0;
-        FUN_0045cfb8((void*)iVar2, 0, 0x20);
-        if (i - 1 < 0) break;
-        *(u32*)(iVar1 + 0x150) = 0;
-        iVar1 += 0x40;
-        iVar2 += 0x40;
+void ClearMcDirEntries(McManager* mgr, s32 port) __asm__("FUN_00276488");
+void ClearMcDirEntries(McManager* mgr, s32 port) {
+    McDirEntry* entries = mgr->ports[port].entries;
+    for (s32 i = 0; i < 15; i++) {
+        McDirEntry& entry = entries[i];
+        entry.size = 0;
+        entry.attr = 0;
+        entry.createSec = 0;
+        entry.createMin = 0;
+        entry.createHour = 0;
+        entry.createDay = 0;
+        entry.createMonth = 0;
+        entry.createYear = 0;
+        entry.modSec = 0;
+        entry.modMin = 0;
+        entry.modHour = 0;
+        entry.modDay = 0;
+        entry.modMonth = 0;
+        entry.modYear = 0;
+        FUN_0045cfb8(entry.name, 0, sizeof(entry.name));
     }
 }
 #else
