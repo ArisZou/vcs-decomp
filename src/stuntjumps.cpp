@@ -1485,7 +1485,8 @@ void FUN_00271fe0(void) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00271fe8(f32 x, f32 y, f32 z, u32* color) {
+void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) __asm__("FUN_00271fe8");
+void RenderWaterTile(f32 x, f32 y, f32 z, u32* color) {
     u8 col[4];
     f32 pos[4];
     u8 mat[64];
@@ -1494,15 +1495,21 @@ void FUN_00271fe8(f32 x, f32 y, f32 z, u32* color) {
         if (D_00487518 != 0) {
             FUN_0011a690(D_004CD42C, D_00487504);
         }
-        u32 c = *color;
-        *(u32*)(D_00487504 + 0x10) = (c & 0xff000000) + (c & 0xff0000) + (c & 0xff00) + (c & 0xff);
+        u32 packedColor = *color;
+        u32* waterColor = reinterpret_cast<u32*>(D_00487504 + 0x10);
+        *waterColor = (packedColor & 0xff000000) + (packedColor & 0xff0000) + (packedColor & 0xff00) + (packedColor & 0xff);
         D_004CD428 = 1;
         FUN_00271fe0();
-        FUN_003287d8(col, ((u8*)color)[0], ((u8*)color)[1], ((u8*)color)[2], ((u8*)color)[3]);
+        const u8* rgba = reinterpret_cast<const u8*>(color);
+        FUN_003287d8(col, rgba[0], rgba[1], rgba[2], rgba[3]);
         col[2] >>= 1;
         col[1] >>= 1;
         col[0] >>= 1;
-        FUN_002ec538(D_004874A8, ((u32)col[3] * 0x1000000 + (u32)col[2] * 0x10000 + (u32)col[1] * 0x100) | (u32)col[0]);
+        u32 halvedColor = (static_cast<u32>(col[3]) * 0x1000000 +
+                           static_cast<u32>(col[2]) * 0x10000 +
+                           static_cast<u32>(col[1]) * 0x100) |
+                          static_cast<u32>(col[0]);
+        FUN_002ec538(D_004874A8, halvedColor);
         FUN_002ec540(D_004874A8, col[3]);
         FUN_002ec1c0(D_004874A8);
     }
@@ -1527,15 +1534,17 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00271fe8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002721f8(void) {
-    u32 old = D_00510410[1];
+void FlushDmaChain(void) __asm__("FUN_002721f8");
+void FlushDmaChain(void) {
+    u32 oldMode = D_00510410[1];
     if (D_00510438 != 0) {
-        D_00510410[1] = old | 0x41;
-        *(u8*)(D_0051043C + 3) = 0x70;
+        D_00510410[1] = oldMode | 0x41;
+        u8* tailTag = reinterpret_cast<u8*>(D_0051043C);
+        tailTag[3] = 0x70;
         FUN_002723e8(1, D_00510438);
         D_00510438 = 0;
     }
-    D_00510410[1] = old;
+    D_00510410[1] = oldMode;
 }
 #else
 __asm__(".balign 8\n");
@@ -1573,7 +1582,8 @@ void FUN_002722c8(u32 addr, s32 tag) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00272318(void) {
+void InitDmacState(void) __asm__("FUN_00272318");
+void InitDmacState(void) {
     REG_DMAC_CTRL = 1;
     u32 stat = REG_DMAC_STAT;
     REG_DMAC_STAT = (stat & 0x631f0000) | 0xe31f;
@@ -1581,13 +1591,13 @@ void FUN_00272318(void) {
     REG_DMAC_ENABLEW = 0;
     D_00510438 = 0;
     D_0051043C = 0;
-    u32* p = &D_00510410[9];
-    s32 i = 9;
+    u32* channelMode = &D_00510410[9];
+    s32 idx = 9;
     do {
-        *p = 1;
-        i--;
-        p--;
-    } while (i >= 0);
+        *channelMode = 1;
+        idx--;
+        channelMode--;
+    } while (idx >= 0);
 }
 #else
 __asm__(".balign 8\n");
