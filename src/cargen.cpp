@@ -1696,20 +1696,22 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ca0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d5da0(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) __asm__("FUN_003d5da0");
+s64 ScriptCommand_HasCarBeenDamagedByChar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
     CPed* ped = (CPed*)FUN_00471788(D_00487A94, D_0050DEF8[1]);
-    bool flag = false;
-    if (veh != NULL && veh->m_pLastDamageEntity != NULL) {
-        flag = veh->m_pLastDamageEntity == (CEntity*)ped;
+    bool damaged = false;
+    if (vehicle != NULL && vehicle->m_pLastDamageEntity != NULL) {
+        damaged = vehicle->m_pLastDamageEntity == ped;
         if (FUN_00219d50(ped) != 0) {
-            if (veh->m_pLastDamageEntity == (CEntity*)ped->m_pMyVehicle) {
-                flag = true;
+            if (vehicle->m_pLastDamageEntity == ped->m_pMyVehicle) {
+                damaged = true;
             }
         }
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(damaged);
     return 0;
 }
 #else
@@ -1719,15 +1721,16 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5da0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d5ee0(CRunningScript* script) {
+s64 ScriptCommand_HasCarBeenDamagedByCar(CRunningScript* script) __asm__("FUN_003d5ee0");
+s64 ScriptCommand_HasCarBeenDamagedByCar(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    CVehicle* other = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
-    bool flag = false;
-    if (veh != NULL && veh->m_pLastDamageEntity != NULL) {
-        flag = veh->m_pLastDamageEntity == (CEntity*)other;
+    CVehicle* vehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* otherVehicle = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[1]);
+    bool damaged = false;
+    if (vehicle != NULL && vehicle->m_pLastDamageEntity != NULL) {
+        damaged = vehicle->m_pLastDamageEntity == otherVehicle;
     }
-    script->UpdateCompareFlag(flag);
+    script->UpdateCompareFlag(damaged);
     return 0;
 }
 #else
@@ -1736,7 +1739,9 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d5ee0);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d5fe8(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) __asm__("FUN_003d5fe8");
+s64 ScriptCommand_StoreClampedAreaOrValue(CRunningScript* script) {
     u32 result = FUN_002fac20(D_00520D60);
     if (result < 9 || result == 0x6F) {
         D_0050DEF8[0] = result;
