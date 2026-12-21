@@ -2349,13 +2349,15 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7b08);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d7b78(CRunningScript* script) {
+s64 ScriptCmd_SetCarFlags268Bit16(CRunningScript* script) __asm__("FUN_003d7b78");
+s64 ScriptCmd_SetCarFlags268Bit16(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (D_0050DEF8[1] == 0)
-        veh->m_nFlags268 &= ~0x10000ULL;
-    else
-        veh->m_nFlags268 |= 0x10000ULL;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (D_0050DEF8[1] == 0) {
+        vehicle->m_nFlags268 &= ~0x10000ULL;
+    } else {
+        vehicle->m_nFlags268 |= 0x10000ULL;
+    }
     return 0;
 }
 #else
@@ -2377,12 +2379,14 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7bf8);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d7cd0(CRunningScript* script) {
+// Logic-verified against SLUS_215.90
+s64 ScriptCmd_SetCarHealth(CRunningScript* script) __asm__("FUN_003d7cd0");
+s64 ScriptCmd_SetCarHealth(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    f32 v = (f32)D_0050DEF8[1];
-    *(f32*)(p + 0x27C) = v;
-    *(f32*)(p + 0x278) = v;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    f32 health = static_cast<f32>(D_0050DEF8[1]);
+    vehicle->m_fHealth = health;
+    vehicle->m_fMaxHealth = health;
     return 0;
 }
 #else
@@ -2392,10 +2396,11 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d7cd0);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s64 FUN_003d7d38(CRunningScript* script) {
+s64 ScriptCmd_GetCarHealth(CRunningScript* script) __asm__("FUN_003d7d38");
+s64 ScriptCmd_GetCarHealth(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    D_0050DEF8[0] = (s32)veh->m_fMaxHealth;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    D_0050DEF8[0] = static_cast<s32>(vehicle->m_fMaxHealth);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
