@@ -4732,14 +4732,19 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00329c48);
 
 #ifdef NON_MATCHING
 struct CPedAnimActionState {
-    u8 m_pad00[0x04];                    // 0x00..0x03
+    union {
+        u32 m_nField00;                  // 0x00..0x03
+        f32 m_fAlpha;                    // 0x00..0x03
+    };
     CAnimBlendAssociation* m_pAnimAssoc; // 0x04..0x07
     union {
         u8 m_nCurrentGroup;              // 0x08
         u32 m_nActionFlags;              // 0x08..0x0B
     };
     CEntity* m_pPartner;                 // 0x0C..0x0F
-    u8 m_pad10[0x18];                    // 0x10..0x27
+    u8 m_pad10[0x04];                    // 0x10..0x13
+    void* m_pCurrentSubAction;           // 0x14..0x17
+    u8 m_pad18[0x10];                    // 0x18..0x27
     void* m_vtable;                      // 0x28..0x2B
     u8 m_aResetBuffer2C[0x30];           // 0x2C..0x5B
     u32 m_nField5C;                      // 0x5C..0x5F
@@ -5055,21 +5060,24 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032a288);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032aa78(void* param_1, void* param_2) {
-    u32* puVar1 = (u32*)param_1;
-    puVar1[0] = 0x437F0000;
-    *(u8*)(puVar1 + 2) = *(u8*)(D_00481960 + 0x1C);
-    FUN_0032a040(param_1, 0);
-    FUN_00122cc0(param_1, param_2,
-                 (*(u64*)(*(s32*)(D_00481960 + 8) + *(u8*)(puVar1 + 2) * 0x40 + 0x28) >> 0x15) & 0x1F);
-    FUN_00121688(param_1, param_2, 0, 0, 0, 0);
+extern "C" void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) __asm__("FUN_0032aa78");
+void ResetPedAnimActionToDefault(CPedAnimActionState* state, CPed* ped) {
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    state->m_fAlpha = 255.0f;
+    state->m_nCurrentGroup = animTable->m_nDefaultGroup;
+    FUN_0032a040(state, 0);
+    CPedAnimGroupInfo* groupInfo = &animTable->m_pEntries[state->m_nCurrentGroup];
+    u32 animSlot = (groupInfo->m_nFlags >> 0x15) & 0x1F;
+    FUN_00122cc0(state, ped, animSlot);
+    FUN_00121688(state, ped, 0, 0, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032aa78);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032ab20(void* unused, CPed* ped) {
+extern "C" void FaceNearestTargetForPedAnim(void* unused, CPed* ped) __asm__("FUN_0032ab20");
+void FaceNearestTargetForPedAnim(void* unused, CPed* ped) {
     (void)unused;
     CPedNearObject* bestObject = NULL;
     CPed* bestPed = NULL;
@@ -5170,40 +5178,47 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032ab20);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0032af08(void* param_1, void* param_2, void* param_3) {
-    u32 uVar5 = 1;
-    FUN_00122f08(param_1, param_3);
-    s32 iVar6 = (s32)param_1;
-    s32 iVar4 = *(s32*)(D_00481960 + 8) + *(u8*)(iVar6 + 8) * 0x40;
-    s32 iVar1 = FUN_001244f8(iVar4);
-    u8 unaff_s3 = 0;
+struct CPedAnimSubAction {
+    u8 m_pad00[0x0C];
+    u8 m_nActionId; // 0x0C
+};
+
+extern "C" void AdvancePedAnimSubAction(CPedAnimActionState* state, void* unused, CPed* ped) __asm__("FUN_0032af08");
+void AdvancePedAnimSubAction(CPedAnimActionState* state, void* unused, CPed* ped) {
+    (void)unused;
+    typedef void (*SetSubActionFn)(CPedAnimActionState*, u32, CPed*, s32, s32, s32, s32);
+
+    u32 index = 1;
+    FUN_00122f08(state, ped);
+
+    CPedAnimTable* animTable = reinterpret_cast<CPedAnimTable*>(D_00481960);
+    CPedAnimGroupInfo* groupInfo = &animTable->m_pEntries[state->m_nCurrentGroup];
+    s32 groupInfoAddr = reinterpret_cast<s32>(groupInfo);
+    s32 subActionCount = FUN_001244f8(groupInfoAddr);
+    u8 actionId = 0;
+
     while (true) {
-        if (iVar1 <= (s32)uVar5) {
-            u32 uVar2 = FUN_001244f8(iVar4);
-            if (uVar5 == uVar2) {
-                s32 tmp = (s32)FUN_001244a0(iVar4, 0);
-                uVar5 = 0;
-                unaff_s3 = *(u8*)(tmp + 0xC);
+        if (subActionCount <= static_cast<s32>(index)) {
+            if (index == static_cast<u32>(FUN_001244f8(groupInfoAddr))) {
+                CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(FUN_001244a0(groupInfoAddr, 0));
+                index = 0;
+                actionId = subAction->m_nActionId;
             }
-            *(void**)(iVar6 + 0x14) = FUN_001244a0(iVar4, uVar5);
-            *(void**)(iVar6 + 0x14) = FUN_001244a0(iVar4, uVar5);
-            FUN_0032c130(param_1, param_3);
-            typedef void (*FnC)(void*, u32, void*, s32, s32, s32, s32);
-            (*(FnC)(*(s32*)(*(s32*)(iVar6 + 0x28) + 0xC)))(param_1, unaff_s3, param_3, 4, 1, 0, 0);
-            return;
+            break;
         }
-        if ((*(u32*)(iVar6 + 0x5C) & (1 << (uVar5 & 0x1F))) != 0) {
-            s32 tmp = (s32)FUN_001244a0(iVar4, uVar5);
-            unaff_s3 = *(u8*)(tmp + 0xC);
-            *(void**)(iVar6 + 0x14) = FUN_001244a0(iVar4, uVar5);
-            *(void**)(iVar6 + 0x14) = FUN_001244a0(iVar4, uVar5);
-            FUN_0032c130(param_1, param_3);
-            typedef void (*FnC)(void*, u32, void*, s32, s32, s32, s32);
-            (*(FnC)(*(s32*)(*(s32*)(iVar6 + 0x28) + 0xC)))(param_1, unaff_s3, param_3, 4, 1, 0, 0);
-            return;
+        if ((state->m_nField5C & (1u << (index & 0x1F))) != 0) {
+            CPedAnimSubAction* subAction = static_cast<CPedAnimSubAction*>(FUN_001244a0(groupInfoAddr, index));
+            actionId = subAction->m_nActionId;
+            break;
         }
-        uVar5++;
+        index++;
     }
+
+    state->m_pCurrentSubAction = FUN_001244a0(groupInfoAddr, index);
+    FUN_0032c130(state, ped);
+    SetSubActionFn setSubAction = *reinterpret_cast<SetSubActionFn*>(
+        static_cast<u8*>(state->m_vtable) + 0x0C);
+    setSubAction(state, actionId, ped, 4, 1, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_0032af08);
