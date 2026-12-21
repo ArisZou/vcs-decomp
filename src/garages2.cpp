@@ -4637,13 +4637,17 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004195b8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00419660(u8* script) {
+s32 ProcessGetOffsetFromCharInWorldCoords(u8* script) __asm__("FUN_00419660");
+s32 ProcessGetOffsetFromCharInWorldCoords(u8* script) {
     CollectParameters(script, 4);
-    f32* m = (f32*)GetPed(PARAM_I(0));
-    f32 ox = PARAM_F(1), oy = PARAM_F(2), oz = PARAM_F(3);
-    PARAM_F(0) = m[0] * ox + m[4] * oy + m[8] * oz + m[12];
-    PARAM_F(1) = m[1] * ox + m[5] * oy + m[9] * oz + m[13];
-    PARAM_F(2) = m[2] * ox + m[6] * oy + m[10] * oz + m[14];
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const f32 offsetX = PARAM_F(1);
+    const f32 offsetY = PARAM_F(2);
+    const f32 offsetZ = PARAM_F(3);
+    const CMatrix& mat = ped->m_matrix;
+    PARAM_F(0) = mat.right.x * offsetX + mat.up.x * offsetY + mat.at.x * offsetZ + mat.pos.x;
+    PARAM_F(1) = mat.right.y * offsetX + mat.up.y * offsetY + mat.at.y * offsetZ + mat.pos.y;
+    PARAM_F(2) = mat.right.z * offsetX + mat.up.z * offsetY + mat.at.z * offsetZ + mat.pos.z;
     StoreParameters(script, 3);
     return 0;
 }
@@ -4652,14 +4656,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00419660);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004197d8(u8* script) {
+s32 ProcessCheckAndClearCharFlag(u8* script) __asm__("FUN_004197d8");
+s32 ProcessCheckAndClearCharFlag(u8* script) {
     CollectParameters(script, 1);
-    u8* ped = GetPed(PARAM_I(0));
-    bool res = (*(u64*)(ped + 0x1D0) & 0x800000ULL) != 0;
-    if (res) {
-        *(u64*)(ped + 0x1D0) &= ~0x800000ULL;
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 flagMask = 0x800000ULL;
+    const bool isSet = (ped->m_nPedFlags & flagMask) != 0;
+    if (isSet) {
+        ped->m_nPedFlags &= ~flagMask;
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, isSet);
     return 0;
 }
 #else
@@ -4667,18 +4673,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004197d8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004198d0(u8* script) {
+s32 ProcessSetCharFlagAndReset(u8* script) __asm__("FUN_004198d0");
+s32 ProcessSetCharFlagAndReset(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
+    const u64 physFlagMask = 0x4000000000000000ULL;
+    u64* physFlags = reinterpret_cast<u64*>(reinterpret_cast<u8*>(ped) + 0xE8);
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0xE8) &= ~0x4000000000000000ULL;
-        if (FUN_0010d458(ped + 0x30) == 0) {
-            *(u64*)(ped + 0x48) &= ~0x0010000000000000ULL;
-            void** vtbl = *(void***)(ped + 0x5C);
-            ((void (*)(void*))vtbl[22])(ped);
+        *physFlags &= ~physFlagMask;
+        if (FUN_0010d458(&ped->m_matrix.pos) == 0) {
+            ped->m_bFlag52 = 0;
+            typedef void (*PedResetFn)(CPed*);
+            reinterpret_cast<PedResetFn*>(ped->m_vtable)[22](ped);
         }
     } else {
-        *(u64*)(ped + 0xE8) |= 0x4000000000000000ULL;
+        *physFlags |= physFlagMask;
     }
     return 0;
 }
