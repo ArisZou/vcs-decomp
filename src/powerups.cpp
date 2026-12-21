@@ -2410,14 +2410,16 @@ extern "C" s32 ProcessCreateObjectScriptCommand(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)&script->m_nIp, 4, D_0050DEF8);
     s32 modelIndex = D_0050DEF8[0];
     if (modelIndex < 0) {
-        modelIndex = *(s32*)(D_0072A990 + (-modelIndex) * 0x1C + 0x18);
+        const tUsedObject* usedObjects = (const tUsedObject*)D_0072A990;
+        modelIndex = usedObjects[-modelIndex].index;
     }
     CObject* object = (CObject*)FUN_00130f40(FUN_00131380(0x1f0), modelIndex, 0);
-    object->ObjectCreatedBy = 2;
+    object->ObjectCreatedBy = MISSION_OBJECT;
 
-    f32 x = D_0050DEFC;
-    f32 y = *(f32*)((u8*)&D_0050DEFC + 4);
-    f32 z = *(f32*)((u8*)&D_0050DEFC + 8);
+    const f32* posParams = &D_0050DEFC;
+    f32 x = posParams[0];
+    f32 y = posParams[1];
+    f32 z = posParams[2];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
@@ -2446,27 +2448,29 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030c990);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030cce0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 7, D_0050DEF8);
-    s32 weapon = D_0050DEF8[0];
-    f32 x = *(f32*)&D_0050DEF8[1];
-    f32 y = *(f32*)&D_0050DEF8[2];
-    f32 z = *(f32*)&D_0050DEF8[3];
+extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) __asm__("FUN_0030cce0");
+extern "C" s32 ProcessCreatePickupScriptCommand(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)&script->m_nIp, 7, D_0050DEF8);
+    s32 weaponType = D_0050DEF8[0];
+    const f32* floatParams = (const f32*)D_0050DEF8;
+    f32 x = floatParams[1];
+    f32 y = floatParams[2];
+    f32 z = floatParams[3];
     if (z == -100.0f || z <= -250.0f) {
         z = FUN_00196778(x, y);
     }
-    f32 speed = *(f32*)&D_0050DF08;
-    s32 arg5 = *(s32*)((u8*)&D_0050DF08 + 4);
-    if (arg5 != -1) {
-        FUN_00471788(D_00487A94, arg5);
+    f32 speed = floatParams[4];
+    s32 entityHandle = D_0050DEF8[5];
+    if (entityHandle != -1) {
+        FUN_00471788(D_00487A94, entityHandle);
     }
     CVectorPad pos;
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    u8 result = FUN_0017f008(speed, NULL, weapon, &pos, (u32)D_0050DF10);
-    D_0050DEF8[0] = result;
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
+    u8 pickupIndex = FUN_0017f008(speed, NULL, weaponType, &pos, (u32)D_0050DF10);
+    D_0050DEF8[0] = pickupIndex;
+    FUN_00254f70((u8*)script, (u8*)&script->m_nIp, 1, NULL);
     return 0;
 }
 #else
@@ -2481,14 +2485,15 @@ extern "C" s32 FUN_0030ce00(u8* p) {
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030ce50(CRunningScript* script) {
-    FUN_00254b90((u8*)script, (u8*)script + 0x10, 2, D_0050DEF8);
-    s32 id = D_0050DEF8[0];
-    bool flag = D_004E3460[id].m_eWeaponType == D_0050DEF8[1];
+extern "C" s32 ProcessIsProjectileTypeScriptCommand(CRunningScript* script) __asm__("FUN_0030ce50");
+extern "C" s32 ProcessIsProjectileTypeScriptCommand(CRunningScript* script) {
+    FUN_00254b90((u8*)script, (u8*)&script->m_nIp, 2, D_0050DEF8);
+    s32 projectileIndex = D_0050DEF8[0];
+    bool matches = D_004E3460[projectileIndex].m_eWeaponType == D_0050DEF8[1];
     if (script->m_bNotFlag != 0) {
-        flag = !flag;
+        matches = !matches;
     }
-    UpdatePowerUpCompareFlag(script, flag);
+    UpdatePowerUpCompareFlag(script, matches);
     return 0;
 }
 #else
