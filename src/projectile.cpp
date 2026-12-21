@@ -51,17 +51,17 @@ extern "C" {
     f32 sqrtf(f32 x);
     f32 fabsf(f32 x);
     void ProjectileInfoInitialise(void) __asm__("FUN_0017efa8");
-    CProjectileInfo* FUN_0017eff0(s32 id);
+    CProjectileInfo* GetProjectileInfo(s32 id) __asm__("FUN_0017eff0");
     u8 AddProjectile(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, u32 extraArg) __asm__("FUN_0017f008");
     u8 AddProjectileTowardTarget(f32 speed, CEntity* entity, s32 weapon, const CVectorPad* pos, const CVector* target, u32 extraArg) __asm__("FUN_00180568");
     u8 CreateProjectile(f32 elasticity, s32 weapon, CEntity* source, const CMatrix* mat, const CVector* velocity, s32 gravity, u32 explosionTime, u8 specialCollisionResponseCase, u32 explosionFlags, s32 projectileParam, s32 owner) __asm__("FUN_001809a0");
     void RemoveDetonatorProjectiles(s32 owner) __asm__("FUN_00180ec0");
     void FUN_00180f70(s32 id, s32 bExplode);
     void RemoveProjectile(CProjectileInfo* info, CObject* projectile, s32 bExplode) __asm__("FUN_00180fc8");
-    void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos);
+    void RemoveNotAdd(CEntity* entity, s32 weaponType, const CVectorPad* pos) __asm__("FUN_00181170");
     void UpdateProjectiles(void) __asm__("FUN_00181208");
     void RemoveAllProjectiles(void) __asm__("FUN_00181b78");
-    s32 FUN_00181be0(CObject* object, s32 bExplode);
+    s32 RemoveIfThisIsAProjectile(CObject* object, s32 bExplode) __asm__("FUN_00181be0");
 }
 
 #ifdef NON_MATCHING
@@ -83,9 +83,15 @@ void ProjectileInfoInitialise(void) {
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_0017efa8);
 #endif
 
-CProjectileInfo* FUN_0017eff0(s32 id) {
+#ifdef NON_MATCHING
+CProjectileInfo* GetProjectileInfo(s32 id) {
     return &D_004E3460[id];
 }
+#else
+extern "C" CProjectileInfo* FUN_0017eff0(s32 id) {
+    return &D_004E3460[id];
+}
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -460,8 +466,9 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00180fc8);
 #endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
+void RemoveNotAdd(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
     if (weaponType == 12) {
         FUN_002e1140(NULL, entity, 0, pos, 0, 1, 0, 0);
     } else if (weaponType == 17) {
@@ -470,6 +477,17 @@ void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
         FUN_002e1140(NULL, entity, 2, pos, 0, 1, 0, 0);
     }
 }
+#else
+extern "C" void FUN_00181170(CEntity* entity, s32 weaponType, const CVectorPad* pos) {
+    if (weaponType == 12) {
+        FUN_002e1140(NULL, entity, 0, pos, 0, 1, 0, 0);
+    } else if (weaponType == 17) {
+        FUN_002e1140(NULL, entity, 1, pos, 0, 1, 0, 0);
+    } else if (weaponType == 18) {
+        FUN_002e1140(NULL, entity, 2, pos, 0, 1, 0, 0);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
@@ -636,8 +654,9 @@ void RemoveAllProjectiles(void) {
 INCLUDE_ASM("asm/nonmatchings/projectile", FUN_00181b78);
 #endif
 
+#ifdef NON_MATCHING
 // Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-s32 FUN_00181be0(CObject* object, s32 bExplode) {
+s32 RemoveIfThisIsAProjectile(CObject* object, s32 bExplode) {
     CProjectileInfo* info = D_004E3460;
     CObject** proj = D_0072D358;
     for (s32 i = 0; i < 32; i++) {
@@ -651,6 +670,22 @@ s32 FUN_00181be0(CObject* object, s32 bExplode) {
     }
     return 0;
 }
+#else
+extern "C" s32 FUN_00181be0(CObject* object, s32 bExplode) {
+    CProjectileInfo* info = D_004E3460;
+    CObject** proj = D_0072D358;
+    for (s32 i = 0; i < 32; i++) {
+        if (*proj == object) {
+            RemoveProjectile(info, *proj, bExplode);
+            *proj = NULL;
+            return 1;
+        }
+        info++;
+        proj++;
+    }
+    return 0;
+}
+#endif
 
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/projectile", func_00181C50);
