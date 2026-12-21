@@ -2487,29 +2487,44 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274328);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00274488(void* p, void* pts) {
-    u32 res = 0;
-    s32 iVar2 = (s32)p;
-    WaitSema(*(s32*)(iVar2 + 0x40));
-    if (*(s32*)(iVar2 + 0x58) < *(s32*)(iVar2 + 0x54)) {
-        FUN_00274328(iVar2, (s32)pts);
-        s64* plVar3 = (s64*)pts;
-        if (*plVar3 < 0 && plVar3[1] < 0) {
-            res = 1;
+struct AudioStreamPts {
+    s64 pts0;    // 0x00
+    s64 pts1;    // 0x08
+    s32 field10; // 0x10
+    u32 field14; // 0x14
+};
+
+struct AudioStreamQueue {
+    u8 pad00[0x40];
+    s32 semaId;              // 0x40
+    u8 pad44[0x0c];
+    AudioStreamPts* entries; // 0x50
+    s32 capacity;            // 0x54
+    s32 count;               // 0x58
+    s32 writeIdx;            // 0x5c
+};
+
+u32 EnqueueAudioStreamPts(AudioStreamQueue* queue, AudioStreamPts* pts) __asm__("FUN_00274488");
+u32 EnqueueAudioStreamPts(AudioStreamQueue* queue, AudioStreamPts* pts) {
+    u32 result = 0;
+    WaitSema(queue->semaId);
+    if (queue->count < queue->capacity) {
+        FUN_00274328(reinterpret_cast<s32>(queue), reinterpret_cast<s32>(pts));
+        if (pts->pts0 < 0 && pts->pts1 < 0) {
+            result = 1;
         } else {
-            s32 idx = *(s32*)(iVar2 + 0x5c);
-            s32 base = *(s32*)(iVar2 + 0x50);
-            *(s64*)(idx * 0x18 + base) = *plVar3;
-            *(s64*)(*(s32*)(iVar2 + 0x5c) * 0x18 + *(s32*)(iVar2 + 0x50) + 8) = plVar3[1];
-            *(s32*)(*(s32*)(iVar2 + 0x5c) * 0x18 + *(s32*)(iVar2 + 0x50) + 0x10) = (s32)plVar3[2];
-            *(u32*)(*(s32*)(iVar2 + 0x5c) * 0x18 + *(s32*)(iVar2 + 0x50) + 0x14) = *(u32*)((s32)plVar3 + 0x14);
-            *(s32*)(iVar2 + 0x58) += 1;
-            *(s32*)(iVar2 + 0x5c) = (*(s32*)(iVar2 + 0x5c) + 1) % *(s32*)(iVar2 + 0x54);
-            res = 1;
+            AudioStreamPts& dst = queue->entries[queue->writeIdx];
+            dst.pts0 = pts->pts0;
+            dst.pts1 = pts->pts1;
+            dst.field10 = pts->field10;
+            dst.field14 = pts->field14;
+            queue->count += 1;
+            queue->writeIdx = (queue->writeIdx + 1) % queue->capacity;
+            result = 1;
         }
     }
-    SignalSema(*(s32*)(iVar2 + 0x40));
-    return res;
+    SignalSema(queue->semaId);
+    return result;
 }
 #else
 __asm__(".balign 8\n");
@@ -2517,7 +2532,10 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274488);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00274598(s32* p, u64* out) {
+u32 DequeueAudioStreamPts(s32* stream, u64* outPts) __asm__("FUN_00274598");
+u32 DequeueAudioStreamPts(s32* stream, u64* outPts) {
+    (void)stream;
+    (void)outPts;
     return 1;
 }
 #else
@@ -2526,59 +2544,90 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274598);
 #endif
 
 #ifdef NON_MATCHING
-void* FUN_00274740(f32 x, f32 y, f32 z, f32 angle, s16 model) {
-    u8 col[16];
-    void* obj = FUN_003e68e0(0x820);
-    obj = FUN_001337f0(obj, model, 2, 1);
-    f32 groundZ = FUN_001967f8(x, y, z + 2.0f, col);
-    f32 minZ = FUN_003c4b08(obj);
-    f32 c = FUN_0044a0e0(angle);
-    f32 s = FUN_0044a2d0(angle);
-    f32* fp = (f32*)obj;
-    u32* up = (u32*)obj;
-    fp[5] = c;
-    fp[0xc] = x;
-    fp[0xd] = y;
-    fp[0xe] = groundZ + minZ;
-    fp[0] = c;
-    fp[2] = 0.0f;
-    fp[6] = 0.0f;
-    fp[8] = 0.0f;
-    fp[9] = 0.0f;
-    fp[4] = -s;
-    fp[10] = 1.0f;
-    *(u64*)(up + 0x12) = (*(u64*)(up + 0x12) & 0xfffffffffffffe0fULL) | 0xc0;
-    *(u64*)(up + 0x98) |= 0x80000000000ULL;
-    fp[1] = s;
-    FUN_0043b580(obj);
-    *((u8*)up + 0x1a5) = 0;
-    *((u8*)up + 0x217) = 9;
-    fp[0x82] = 9.0f;
-    *((u8*)up + 0x215) = 0;
-    *((u8*)up + 0x216) = 0;
-    *((u8*)up + 0x214) = 0;
-    *((u8*)up + 0x1b7) = 0;
-    *((u8*)up + 0x1b1) = 0;
-    *((u8*)up + 0x1ab) = 0;
-    *(u64*)(up + 0x98) |= 0x100000000000ULL;
-    FUN_0018f8f8(obj);
-    if (FUN_0024a2d0() != NULL) {
-        u8* veh = (u8*)FUN_0024a2d0();
-        *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & 0xfffffffffffffe0fULL) | 0xd0;
+struct PreviewEntity {
+    f32 right[4];    // 0x00
+    f32 forward[4];  // 0x10
+    f32 up[4];       // 0x20
+    f32 pos[4];      // 0x30
+    u8 pad40[0x08];
+    u64 statusFlags; // 0x48
+    u8 pad50[0x155];
+    u8 field1a5;     // 0x1a5
+    u8 pad1a6[0x05];
+    u8 field1ab;     // 0x1ab
+    u8 pad1ac[0x05];
+    u8 field1b1;     // 0x1b1
+    u8 pad1b2[0x05];
+    u8 field1b7;     // 0x1b7
+    u8 pad1b8[0x50];
+    f32 field208;    // 0x208
+    u8 pad20c[0x08];
+    u8 field214;     // 0x214
+    u8 field215;     // 0x215
+    u8 field216;     // 0x216
+    u8 field217;     // 0x217
+    u8 pad218[0x48];
+    u64 extraFlags;  // 0x260
+};
+
+void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) __asm__("FUN_00274740");
+void* SpawnPlayerPreviewObject(f32 x, f32 y, f32 z, f32 angle, s16 model) {
+    u8 colPoint[16];
+    PreviewEntity* entity = static_cast<PreviewEntity*>(FUN_003e68e0(0x820));
+    entity = static_cast<PreviewEntity*>(FUN_001337f0(entity, model, 2, 1));
+    f32 groundZ = FUN_001967f8(x, y, z + 2.0f, colPoint);
+    f32 minZ = FUN_003c4b08(entity);
+    f32 cosAngle = FUN_0044a0e0(angle);
+    f32 sinAngle = FUN_0044a2d0(angle);
+
+    entity->right[0] = cosAngle;
+    entity->right[1] = sinAngle;
+    entity->right[2] = 0.0f;
+    entity->forward[0] = -sinAngle;
+    entity->forward[1] = cosAngle;
+    entity->forward[2] = 0.0f;
+    entity->up[0] = 0.0f;
+    entity->up[1] = 0.0f;
+    entity->up[2] = 1.0f;
+    entity->pos[0] = x;
+    entity->pos[1] = y;
+    entity->pos[2] = groundZ + minZ;
+    entity->statusFlags = (entity->statusFlags & 0xfffffffffffffe0fULL) | 0xc0;
+    entity->extraFlags |= 0x80000000000ULL;
+
+    FUN_0043b580(entity);
+    entity->field1a5 = 0;
+    entity->field217 = 9;
+    entity->field208 = 9.0f;
+    entity->field215 = 0;
+    entity->field216 = 0;
+    entity->field214 = 0;
+    entity->field1b7 = 0;
+    entity->field1b1 = 0;
+    entity->field1ab = 0;
+    entity->extraFlags |= 0x100000000000ULL;
+    FUN_0018f8f8(entity);
+
+    PreviewEntity* playerVeh = static_cast<PreviewEntity*>(FUN_0024a2d0());
+    if (playerVeh != NULL) {
+        playerVeh->statusFlags = (playerVeh->statusFlags & 0xfffffffffffffe0fULL) | 0xd0;
     }
-    u32 pIdx = D_004CD128;
-    *(void**)(D_004E4910 + pIdx * 400 + 4) = obj;
-    if (*(void**)(D_004E4910 + pIdx * 400 + 4) != NULL) {
-        FUN_0036d480(*(void**)(D_004E4910 + pIdx * 400 + 4), D_004E4910 + pIdx * 400 + 4);
+
+    u32 playerIdx = D_004CD128;
+    void** previewSlot = reinterpret_cast<void**>(D_004E4910 + playerIdx * 400 + 4);
+    *previewSlot = entity;
+    if (*previewSlot != NULL) {
+        FUN_0036d480(*previewSlot, previewSlot);
     }
-    s32 type = FUN_003e6938(*(void**)(D_004E4910 + (u32)D_004CD128 * 400 + 4));
+
+    s32 type = FUN_003e6938(*previewSlot);
     if (type == 5 || type == 3) {
-        FUN_0037dda0(D_006F44D0, obj, 0x12, 1, 1);
+        FUN_0037dda0(D_006F44D0, entity, 0x12, 1, 1);
         FUN_0037c8e8(D_006F44D0, 0);
     } else {
-        FUN_0037dda0(D_006F44D0, obj, 3, 1, 1);
+        FUN_0037dda0(D_006F44D0, entity, 3, 1, 1);
     }
-    return obj;
+    return entity;
 }
 #else
 __asm__(".balign 8\n");
