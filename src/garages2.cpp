@@ -3627,18 +3627,21 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00416820);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004168c0(u8* script) {
+s32 ScriptCommand_UndressAndDressChar(u8* script) __asm__("FUN_004168c0");
+s32 ScriptCommand_UndressAndDressChar(u8* script) {
     CollectParameters(script, 1);
     u8* ped = GetPed(PARAM_I(0));
-    s32 off;
+
     CollectParameters(script, 1);
-    off = PARAM_I(0);
-    u8* s = off != 0 ? (u8*)(D_0048741C + off) : NULL;
-    for (u8 i = 0; s[i] != 0; i++) {
-        if ((u8)(s[i] - 'A') < 26) {
-            s[i] += 0x20;
+    s32 strOffset = PARAM_I(0);
+    u8* text = strOffset != 0 ? reinterpret_cast<u8*>(D_0048741C + strOffset) : NULL;
+
+    for (u8 i = 0; text[i] != 0; i++) {
+        if (static_cast<u8>(text[i] - 'A') < 26) {
+            text[i] += 0x20;
         }
     }
+
     FUN_00214900(ped);
     FUN_002f4d30();
     FUN_003cba50(0);
@@ -3651,18 +3654,35 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004168c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004169c0(u8* script) {
+s32 ScriptCommand_AddArmourToChar(u8* script) __asm__("FUN_004169c0");
+s32 ScriptCommand_AddArmourToChar(u8* script) {
+    struct PedArmourView {
+        u8 pad00[0x4E8];
+        f32 armour;
+    };
+    struct PlayerInfoMaxArmourView {
+        u8 pad00[0x175];
+        u8 maxArmour;
+    };
+
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
-    f32 armour = *(f32*)(ped + 0x4E8) + (f32)PARAM_I(1);
+    PedArmourView* ped = reinterpret_cast<PedArmourView*>(GetPed(PARAM_I(0)));
+    f32 newArmour = ped->armour + static_cast<f32>(PARAM_I(1));
     f32 maxArmour = 100.0f;
-    if (FUN_0020c310(ped) != 0) {
-        u8* info = FUN_00237fb0(ped);
-        maxArmour = (f32)info[0x175];
+
+    if (FUN_0020c310(reinterpret_cast<u8*>(ped)) != 0) {
+        PlayerInfoMaxArmourView* info =
+            reinterpret_cast<PlayerInfoMaxArmourView*>(FUN_00237fb0(reinterpret_cast<u8*>(ped)));
+        maxArmour = static_cast<f32>(info->maxArmour);
     }
-    if (armour > maxArmour) armour = maxArmour;
-    if (armour < 0.0f) armour = 0.0f;
-    *(f32*)(ped + 0x4E8) = armour;
+
+    if (newArmour > maxArmour) {
+        newArmour = maxArmour;
+    }
+    if (newArmour < 0.0f) {
+        newArmour = 0.0f;
+    }
+    ped->armour = newArmour;
     return 0;
 }
 #else
@@ -3670,88 +3690,166 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004169c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_00416a80(u8* script) {
+s32 ScriptCommand_SetCharCoordinates(u8* script) __asm__("FUN_00416a80");
+s32 ScriptCommand_SetCharCoordinates(u8* script) {
+    struct VehicleView {
+        u8 pad00[0x48];
+        u64 entityFlags;        // 0x48
+        u8 pad50[0x0C];
+        void** vtable;          // 0x5C
+        u8 pad60[0x10];
+        f32 turnSpeed[4];       // 0x70
+        u8 pad80[0x197];
+        u8 field217;            // 0x217
+        u8 pad218[0x1C];
+        u8 doorDamageMask;      // 0x234
+        u8 isBigVehicle;        // 0x235
+        u8 pad236[0x2A];
+        u64 vehicleFlags;       // 0x260
+        u8 pad268[0xEC];
+        s32 vehicleType;        // 0x354
+        u8 pad358[0x2C];
+        u8* driver;             // 0x384
+    };
+    struct PedView {
+        u8 pad00[0x48];
+        u64 entityFlags;        // 0x48
+        s32 rwObject;           // 0x50
+        u8 pad54[0x08];
+        void** vtable;          // 0x5C
+        u8 pad60[0x168];
+        u64 pedFlags0;          // 0x1C8
+        u8 pad1D0[0x138];
+        s32 field308;           // 0x308
+        u8 pad30C[0x174];
+        VehicleView* vehicle;   // 0x480
+        u8 pad484[0x440];
+        s32 carState;           // 0x8C4
+        u8 pad8C8[0x2A];
+        u16 targetDoor;         // 0x8F2
+    };
+    struct TaskView {
+        u8 pad00[0x24];
+        f32 timer;              // 0x24
+    };
+
+    enum {
+        DOOR_NONE = 0,
+        DOOR_BACK_RIGHT = 8,
+        DOOR_BACK_LEFT = 9,
+        DOOR_FRONT_LEFT = 10,
+        DOOR_FRONT_RIGHT = 11,
+        DOOR_BIKE_ALT = 0x14,
+        VEHICLE_TYPE_BIKE = 6,
+    };
+
     CollectParameters(script, 4);
-    u8* ped = GetPed(PARAM_I(0));
-    f32 x = PARAM_F(1), y = PARAM_F(2), z = PARAM_F(3);
-    if (z == -100.0f || z <= -250.0f) {
-        z = FUN_00196778(x, y);
+    u8* pedRaw = GetPed(PARAM_I(0));
+    PedView* ped = reinterpret_cast<PedView*>(pedRaw);
+    f32 posX = PARAM_F(1);
+    f32 posY = PARAM_F(2);
+    f32 posZ = PARAM_F(3);
+
+    if (posZ == -100.0f || posZ <= -250.0f) {
+        posZ = FUN_00196778(posX, posY);
     }
-    if (FUN_00219d50(ped) != 0 && *(u8**)(ped + 0x480) != NULL) {
-        u8* veh = *(u8**)(ped + 0x480);
-        if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
-            *(u64*)(ped + 0x1C8) |= 0x80000ULL;
+
+    if (FUN_00219d50(pedRaw) != 0 && ped->vehicle != NULL) {
+        VehicleView* veh = ped->vehicle;
+        if (veh->vehicleFlags & 0x2000000000000ULL) {
+            ped->pedFlags0 |= 0x80000ULL;
         }
-        if (*(u8**)(veh + 0x384) == ped) {
+        if (veh->driver == pedRaw) {
             FUN_003e8f50(veh);
-            *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x40ULL;
-            *(u64*)(veh + 0x260) &= ~0x100000000000ULL;
-            veh[0x217] = 0;
+            veh->entityFlags = (veh->entityFlags & ~0x1F0ULL) | 0x40ULL;
+            veh->vehicleFlags &= ~0x100000000000ULL;
+            veh->field217 = 0;
             FUN_00356288(0.0f, 0.0f, -0.00001f, veh);
-            *(u32*)(veh + 0x70) = 0;
-            *(u32*)(veh + 0x74) = 0;
-            *(u32*)(veh + 0x78) = 0;
+            veh->turnSpeed[0] = 0.0f;
+            veh->turnSpeed[1] = 0.0f;
+            veh->turnSpeed[2] = 0.0f;
         } else {
-            FUN_003e8ab8(veh, ped);
+            FUN_003e8ab8(veh, pedRaw);
         }
-        u16 door = *(u16*)(ped + 0x8F2);
-        if (door != 0) {
+
+        u16 door = ped->targetDoor;
+        if (door != DOOR_NONE) {
             s32 doorId = 2;
-            if (door == 9) doorId = 5;
-            else if (door == 10) doorId = 2;
-            else if (door == 0xB) doorId = 4;
-            else if (door == 8) doorId = 3;
-            s32 st = *(s32*)(ped + 0x8C4);
-            bool doDamage = (st == 0x3F || st == 0x3C);
+            if (door == DOOR_BACK_LEFT) {
+                doorId = 5;
+            } else if (door == DOOR_FRONT_LEFT) {
+                doorId = 2;
+            } else if (door == DOOR_FRONT_RIGHT) {
+                doorId = 4;
+            } else if (door == DOOR_BACK_RIGHT) {
+                doorId = 3;
+            }
+
+            bool doDamage = (ped->carState == 0x3F || ped->carState == 0x3C);
             if (!doDamage) {
-                void** vv = *(void***)(veh + 0x5C);
-                if (((s32 (*)(void*, s32))vv[38])(veh, doorId) == 0) {
+                typedef s32 (*IsDoorMissingFn)(void*, s32);
+                if (((IsDoorMissingFn)veh->vtable[38])(veh, doorId) == 0) {
                     doDamage = true;
                 }
             }
+
             if (doDamage) {
                 u8 mask = 0;
-                if (*(s32*)(veh + 0x354) == 6) {
-                    s16 d = *(s16*)(ped + 0x8F2);
-                    if (d == 10 || d == 8 || d == 0x14) mask = 5;
-                    else if (d == 0xB || d == 9) mask = 10;
+                if (veh->vehicleType == VEHICLE_TYPE_BIKE) {
+                    s16 signedDoor = static_cast<s16>(ped->targetDoor);
+                    if (signedDoor == DOOR_FRONT_LEFT || signedDoor == DOOR_BACK_RIGHT || signedDoor == DOOR_BIKE_ALT) {
+                        mask = 5;
+                    } else if (signedDoor == DOOR_FRONT_RIGHT || signedDoor == DOOR_BACK_LEFT) {
+                        mask = 10;
+                    }
                 } else {
-                    if (door == 9) mask = 8;
-                    else if (door == 10) mask = veh[0x235] != 0 ? 1 : 3;
-                    else if (door == 0xB) mask = veh[0x235] != 0 ? 2 : 3;
-                    else if (door == 8) mask = 4;
+                    if (door == DOOR_BACK_LEFT) {
+                        mask = 8;
+                    } else if (door == DOOR_FRONT_LEFT) {
+                        mask = veh->isBigVehicle != 0 ? 1 : 3;
+                    } else if (door == DOOR_FRONT_RIGHT) {
+                        mask = veh->isBigVehicle != 0 ? 2 : 3;
+                    } else if (door == DOOR_BACK_RIGHT) {
+                        mask = 4;
+                    }
                 }
-                veh[0x234] &= ~mask;
-                void** vv = *(void***)(veh + 0x5C);
-                ((void (*)(s32, void*, s16, s32))vv[35])(0, veh, *(s16*)(ped + 0x8F2), 0xAD);
+                veh->doorDamageMask &= ~mask;
+                typedef void (*OpenDoorFn)(s32, void*, s16, s32);
+                ((OpenDoorFn)veh->vtable[35])(0, veh, static_cast<s16>(ped->targetDoor), 0xAD);
             }
         }
     }
-    FUN_0030ae08(ped, 1);
-    FUN_00219cb8(ped, 0);
-    FUN_00219340(ped, 1);
-    FUN_002190c0(ped, 0);
-    FUN_002195d8(ped, NULL);
-    *(u64*)(ped + 0x48) = (*(u64*)(ped + 0x48) & ~0x200ULL) | 0x200ULL;
-    f32 zero[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    FUN_003562c0(ped, zero);
-    FUN_002005c8(ped);
-    u8* task = FUN_00219438(ped);
+
+    FUN_0030ae08(pedRaw, 1);
+    FUN_00219cb8(pedRaw, 0);
+    FUN_00219340(pedRaw, 1);
+    FUN_002190c0(pedRaw, 0);
+    FUN_002195d8(pedRaw, NULL);
+    ped->entityFlags = (ped->entityFlags & ~0x200ULL) | 0x200ULL;
+
+    f32 zeroVel[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    FUN_003562c0(pedRaw, zeroVel);
+    FUN_002005c8(pedRaw);
+
+    TaskView* task = reinterpret_cast<TaskView*>(FUN_00219438(pedRaw));
     if (task != NULL) {
-        *(f32*)(task + 0x24) = -1000.0f;
+        task->timer = -1000.0f;
     }
-    FUN_00219418(ped, 0);
-    FUN_001eff60(ped);
-    FUN_001ef918(ped, 0);
+
+    FUN_00219418(pedRaw, 0);
+    FUN_001eff60(pedRaw);
+    FUN_001ef918(pedRaw, 0);
+
     if (D_0048F048 == 0) {
         FUN_0046fe00();
     }
-    FUN_00225148(1000.0f, D_0048F048, *(s32*)(ped + 0x50), *(s32*)(ped + 0x308), 6);
-    f32 zoff = FUN_003c4b08(ped);
-    f32 pos[4] = { x, y, z + zoff, 0.0f };
-    void** pv = *(void***)(ped + 0x5C);
-    ((void (*)(void*, f32*))pv[15])(ped, pos);
-    FUN_0025a428(pos, ped, script);
+    FUN_00225148(1000.0f, D_0048F048, ped->rwObject, ped->field308, 6);
+
+    f32 baseOffset = FUN_003c4b08(pedRaw);
+    f32 targetPos[4] = { posX, posY, posZ + baseOffset, 0.0f };
+    typedef void (*TeleportFn)(void*, f32*);
+    ((TeleportFn)ped->vtable[15])(pedRaw, targetPos);
+    FUN_0025a428(targetPos, pedRaw, script);
     return 0;
 }
 #else
