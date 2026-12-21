@@ -761,9 +761,9 @@ extern "C" {
     u64 ScriptCmdQueryManagerValue(u64 script = 0) __asm__("FUN_0021b918");
     u64 ScriptCmdQueryManagerVector(u64 script = 0) __asm__("FUN_0021b9b8");
     u64 ScriptCmdSetFloatFlagFromParam(s32 script = 0) __asm__("FUN_0021ba78");
-    u64 FUN_0021bad0(u64 param_1 = 0);
-    u64 FUN_0021bb18(u64 param_1 = 0);
-    u64 FUN_0021bc50(u64 param_1 = 0);
+    u64 ScriptCmdSetBoolFlagFromParam(s32 script = 0) __asm__("FUN_0021bad0");
+    u64 ScriptCmdRegisterCorona(s32 script = 0) __asm__("FUN_0021bb18");
+    u64 ScriptCmdRegisterProjectedCorona(s32 script = 0) __asm__("FUN_0021bc50");
     u64 FUN_0021bf10(u64 param_1 = 0);
     u32 FUN_0021bf50(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_0021c048(u64 param_1 = 0, s32 param_2 = 0);
@@ -3862,9 +3862,9 @@ u64 ScriptCmdSetFloatFlagFromParam(s32 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021ba78);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021bad0(u64 param_1)
+u64 ScriptCmdSetBoolFlagFromParam(s32 script)
 {
-  FUN_00254b90(param_1,(s32)param_1 + 0x10,1,0x50def8);
+  FUN_00254b90(script, script + 0x10, 1, 0x50def8);
   D_0048A9C0 = (u32)(D_0050DEF8 != 0);
   return 0;
 }
@@ -3872,124 +3872,82 @@ u64 FUN_0021bad0(u64 param_1)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bad0);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021bb18(u64 param_1)
+u64 ScriptCmdRegisterCorona(s32 script)
 {
-  s32 iVar1;
-  u32 uVar2;
-  u32 uVar3;
-  u32 uVar4;
-  f32 fVar5;
-  s32 iVar6;
-  s32 iVar7;
-  s32 iVar8;
-  s32 iVar9;
-  u32 uStack_60;
-  u32 uStack_5c;
-  u32 uStack_58;
-  
-  iVar9 = (s32)param_1;
-  FUN_00254b90(param_1,iVar9 + 0x10,8,0x50def8);
-  fVar5 = D_0050DF14;
-  uStack_60 = D_0050DEF8;
-  uStack_58 = D_0050DF00;
-  uStack_5c = D_0050DEFC;
-  iVar1 = *(s32 *)(iVar9 + 0x10);
-  iVar6 = FUN_0030c984(D_0050DEF8);
-  uVar4 = D_0050DF10;
-  iVar7 = FUN_0030c984(uStack_5c);
-  uVar3 = D_0050DF08;
-  uVar2 = D_0050DF04;
-  iVar8 = FUN_0030c984(uStack_58);
-  FUN_003899b0(fVar5 + fVar5,0,0,-fVar5 + -fVar5,12.0f,1.0f,200.0f,0,
-               iVar9 + iVar1 + iVar6 + iVar7 + iVar8,1,D_004891A4,&uStack_60,(s16)uVar4,
-               uVar2 & 0xff,uVar3 & 0xff,D_0050DF0C & 0xff);
+  u32 pos[3];
+
+  FUN_00254b90(script, script + 0x10, 8, 0x50def8);
+  f32 radius = D_0050DF14;
+  pos[0] = D_0050DEF8;
+  pos[1] = D_0050DEFC;
+  pos[2] = D_0050DF00;
+  s32 scriptOffset = *(s32 *)(script + 0x10);
+  s32 idX = FUN_0030c984(D_0050DEF8);
+  u32 coronaType = D_0050DF10;
+  s32 idY = FUN_0030c984(pos[1]);
+  u32 colorG = D_0050DF08;
+  u32 colorR = D_0050DF04;
+  s32 idZ = FUN_0030c984(pos[2]);
+  FUN_003899b0(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 200.0f, 0,
+               script + scriptOffset + idX + idY + idZ, 1, D_004891A4, pos, (s16)coronaType,
+               colorR & 0xff, colorG & 0xff, D_0050DF0C & 0xff);
   return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bb18);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021bc50(u64 param_1)
+u64 ScriptCmdRegisterProjectedCorona(s32 script)
 {
-  s32 iVar1;
-  u32 uVar2;
-  f32 fVar3;
-  s32 iVar4;
-  s32 iVar5;
-  s32 iVar6;
-  s32 iVar7;
-  s64 lVar8;
-  s32 iVar9;
-  f32 fVar10;
-  f32 fStack_d0;
-  f32 fStack_cc;
-  f32 fStack_c8;
-  u32 uStack_c4;
-  f32 fStack_c0;
-  f32 fStack_bc;
-  f32 fStack_b8;
-  u32 uStack_b4;
-  f32 fStack_b0;
-  f32 fStack_ac;
-  f32 fStack_a8;
-  u32 uStack_a4;
-  f32 fStack_a0;
-  f32 fStack_9c;
-  f32 fStack_98;
-  u32 uStack_94;
-  f32 fStack_90;
-  u32 uStack_8c;
-  f32 fStack_88;
-  u32 uStack_84;
-  u8 auStack_50 [16];
-  
-  iVar9 = (s32)param_1;
-  FUN_00254b90(param_1,iVar9 + 0x10,9,0x50def8);
-  fVar3 = D_0050DF14;
-  fStack_d0 = D_0050DEF8;
-  fStack_cc = D_0050DEFC;
-  fStack_c8 = D_0050DF00;
-  fStack_b0 = D_0050DF04 - D_0050DEF8;
-  fStack_ac = D_0050DF08 - D_0050DEFC;
-  fStack_a8 = D_0050DF0C - D_0050DF00;
-  uStack_b4 = uStack_a4;
-  fVar10 = fStack_b0 * fStack_b0 + fStack_ac * fStack_ac + fStack_a8 * fStack_a8;
-  if (fVar10 <= 0.0f) {
-    fStack_c0 = 1.0f;
-    fStack_bc = fStack_ac;
-    fStack_b8 = fStack_a8;
+  f32 startPos[4];
+  f32 dirNorm[4];
+  f32 endPos[4];
+  f32 hitPos[4];
+  f32 coronaPos[4];
+  u8 colPoint[16];
+
+  FUN_00254b90(script, script + 0x10, 9, 0x50def8);
+  f32 radius = D_0050DF14;
+  startPos[0] = D_0050DEF8;
+  startPos[1] = D_0050DEFC;
+  startPos[2] = D_0050DF00;
+  endPos[0] = D_0050DF04 - D_0050DEF8;
+  endPos[1] = D_0050DF08 - D_0050DEFC;
+  endPos[2] = D_0050DF0C - D_0050DF00;
+  f32 lenSq = endPos[0] * endPos[0] + endPos[1] * endPos[1] + endPos[2] * endPos[2];
+  if (lenSq <= 0.0f) {
+    dirNorm[0] = 1.0f;
+    dirNorm[1] = endPos[1];
+    dirNorm[2] = endPos[2];
+  } else {
+    f32 invLen = 1.0f / sqrtf(lenSq);
+    dirNorm[0] = endPos[0] * invLen;
+    dirNorm[1] = endPos[1] * invLen;
+    dirNorm[2] = endPos[2] * invLen;
   }
-  else {
-    fVar10 = 1.0f / sqrtf(fVar10);
-    fStack_c0 = fStack_b0 * fVar10;
-    fStack_bc = fStack_ac * fVar10;
-    fStack_b8 = fStack_a8 * fVar10;
-  }
-  iVar1 = *(s32 *)(iVar9 + 0x10);
-  iVar4 = FUN_0030c984(D_0050DF04);
-  uVar2 = D_0050DF10;
-  iVar5 = FUN_0030c984(D_0050DF08);
-  iVar6 = FUN_0030c984(D_0050DF0C);
-  iVar7 = FUN_0030c984(fVar3);
-  fStack_ac = fStack_cc + fStack_bc * 130.0f;
-  fStack_a8 = fStack_c8 + fStack_b8 * 130.0f;
-  fStack_b0 = fStack_d0 + fStack_c0 * 130.0f;
-  fStack_a0 = fStack_d0;
-  fStack_9c = fStack_cc;
-  fStack_98 = fStack_c8;
-  uStack_94 = uStack_c4;
-  lVar8 = FUN_001908c0(&fStack_d0,&fStack_b0,&fStack_90,auStack_50,1,0,0,0);
-  if (lVar8 != 0) {
-    fStack_a0 = fStack_90;
-    fStack_9c = (f32)uStack_8c;
-    fStack_98 = fStack_88 + fVar3 + fVar3;
-    uStack_94 = uStack_84;
-    if (fStack_c8 < fStack_98) {
-      fStack_98 = fStack_c8;
+  s32 scriptOffset = *(s32 *)(script + 0x10);
+  s32 idX = FUN_0030c984(D_0050DF04);
+  u32 coronaType = D_0050DF10;
+  s32 idY = FUN_0030c984(D_0050DF08);
+  s32 idZ = FUN_0030c984(D_0050DF0C);
+  s32 idR = FUN_0030c984(radius);
+  endPos[0] = startPos[0] + dirNorm[0] * 130.0f;
+  endPos[1] = startPos[1] + dirNorm[1] * 130.0f;
+  endPos[2] = startPos[2] + dirNorm[2] * 130.0f;
+  coronaPos[0] = startPos[0];
+  coronaPos[1] = startPos[1];
+  coronaPos[2] = startPos[2];
+  s64 hit = FUN_001908c0(startPos, endPos, hitPos, colPoint, 1, 0, 0, 0);
+  if (hit != 0) {
+    coronaPos[0] = hitPos[0];
+    coronaPos[1] = hitPos[1];
+    coronaPos[2] = hitPos[2] + radius + radius;
+    if (startPos[2] < coronaPos[2]) {
+      coronaPos[2] = startPos[2];
     }
-    FUN_003899b0(fVar3 + fVar3,0,0,-fVar3 + -fVar3,12.0f,1.0f,120.0f,0,
-                 iVar9 + iVar1 + iVar4 + iVar5 + iVar6 + iVar7,1,D_0048916C,&fStack_a0,
-                 (s16)uVar2,0,0,0);
+    FUN_003899b0(radius + radius, 0, 0, -radius + -radius, 12.0f, 1.0f, 120.0f, 0,
+                 script + scriptOffset + idX + idY + idZ + idR, 1, D_0048916C, coronaPos,
+                 (s16)coronaType, 0, 0, 0);
   }
   return 0;
 }
