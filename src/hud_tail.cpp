@@ -402,7 +402,7 @@ extern CHud* D_0048F374;
 extern void* D_0048F3D0;
 void FUN_00440090(void*);
 void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
-s32  FUN_00441778(void*);
+s32  LuaSendHandleIntMessage(void* luaState) __asm__("FUN_00441778");
 s32  FUN_00441d68(void*);
 s32  FUN_00442688(void*);
 s32  FUN_00442730(void*);
@@ -1748,10 +1748,11 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004415c0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_004416b8(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 LuaSendHandleVec3Message(void* luaState) __asm__("FUN_004416b8");
+s32 LuaSendHandleVec3Message(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     f32 vec[4];
-    FUN_0021a2d8(vec, param_1, 2, 1);
+    FUN_0021a2d8(vec, luaState, 2, 1);
     if (handle != NULL) {
         ScriptMessageVec3 msg;
         ScriptMessageExtra extra;
@@ -1775,21 +1776,21 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004416b8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441778(void* param_1) {
-    u8* p = FUN_0042baa8(param_1, 1);
-    FUN_00109a20(param_1, 2);
-    s32 value = (s32)FUN_00109b90(param_1, 2);
-    if (p != NULL) {
-        u8 msg[0x10];
-        u8 extra[0x10];
-        *(u16*)(msg + 0) = 0x10;
-        msg[2] = D_006EE2A0;
-        *(s32*)(msg + 4) = *(s8*)(p + 3);
-        *(u32*)(msg + 8) = *(u16*)(p + 8);
-        *(s32*)(msg + 0xC) = value;
-        if (*(s8*)(p + 3) == *(u16*)(D_006EDF34 + 0x3C)) {
-            *(u16*)(extra + 2) = 0;
-            FUN_00328a20(msg, *(s8*)(p + 3), extra, 1);
+s32 LuaSendHandleIntMessage(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
+    FUN_00109a20(luaState, 2);
+    s32 value = (s32)FUN_00109b90(luaState, 2);
+    if (handle != NULL) {
+        ScriptMessageInt msg;
+        ScriptMessageExtra extra;
+        msg.m_nSize = 0x10;
+        msg.m_nType = D_006EE2A0;
+        msg.m_nIndex = handle->m_nIndex03;
+        msg.m_nId = handle->m_nId08;
+        msg.m_nValue = value;
+        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+            extra.m_nValue = 0;
+            FUN_00328a20(&msg, handle->m_nIndex03, &extra, 1);
         }
     }
     return 0;
