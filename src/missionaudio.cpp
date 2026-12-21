@@ -20,6 +20,8 @@ public:
 
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
+    void SetObjective(s32 objective) __asm__("FUN_003bb4e0");
+    void SetObjective(s32 objective, const CVector& target) __asm__("FUN_003bc148");
     void ClearObjective() __asm__("FUN_003bc778");
 };
 
@@ -712,11 +714,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b760);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b840(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 1);
+s32 CmdSetCharObjWaitOnFoot(CRunningScript* script) __asm__("FUN_0010b840");
+s32 CmdSetCharObjWaitOnFoot(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(1); // OBJECTIVE_WAIT_ON_FOOT
     return 0;
 }
 #else
@@ -724,11 +727,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b840);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b8b0(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 3);
+s32 CmdSetCharObjFleeOnFootTillSafe(CRunningScript* script) __asm__("FUN_0010b8b0");
+s32 CmdSetCharObjFleeOnFootTillSafe(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(3); // OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE
     return 0;
 }
 #else
@@ -736,18 +740,19 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b8b0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010b920(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    pos[0] = D_0050DEF8[1].f;
-    pos[1] = D_0050DEF8[2].f;
-    pos[2] = D_0050DEF8[3].f;
-    if (pos[2] == -100.0f || pos[2] <= -250.0f) {
-        pos[2] = FUN_00196778(pos[0], pos[1]);
+s32 CmdSetCharObjGuardSpot(CRunningScript* script) __asm__("FUN_0010b920");
+s32 CmdSetCharObjGuardSpot(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 4, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    pos.x = D_0050DEF8[1].f;
+    pos.y = D_0050DEF8[2].f;
+    pos.z = D_0050DEF8[3].f;
+    if (pos.z == -100.0f || pos.z <= -250.0f) {
+        pos.z = FUN_00196778(pos.x, pos.y);
     }
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bc148(ped, 4, pos);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(4, pos); // OBJECTIVE_GUARD_SPOT
     return 0;
 }
 #else
