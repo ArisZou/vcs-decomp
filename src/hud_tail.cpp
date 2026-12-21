@@ -259,7 +259,7 @@ struct EhFrameFDEList;
 
 extern "C" {
 void* FUN_0010a980(void*, s32);
-void  FUN_00440e08(u8*);
+void  FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
 s32   FUN_0030c984(f32);
 s32   FUN_00110e78(void*, s32);
 void  FUN_00471a48(void);
@@ -401,7 +401,7 @@ extern FrontendSource* D_0048FCB0;
 extern CHud* D_0048F374;
 extern void* D_0048F3D0;
 void FUN_00440090(void*);
-void FUN_00440d20(u8*);
+void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
 s32  FUN_00441778(void*);
 s32  FUN_00441d68(void*);
 s32  FUN_00442688(void*);
@@ -1031,10 +1031,10 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
     }
     FUN_004405b0((s32)(u32)self);
     FrontendCustomWidget_SyncMode(self);
-    FUN_00440e08((u8*)self);
+    FrontendCustomWidget_UpdateSound(self);
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if (count != 0 && FUN_004109a0(self) != 0) {
-        FUN_00440d20((u8*)self);
+        FrontendCustomWidget_UpdateInput(self);
         if (self->m_nFlag128 != 0) {
             self->m_nUnk11C = 0;
             FUN_0043feb0();
@@ -1438,22 +1438,22 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440c80);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-void FUN_00440d20(u8* param_1) {
-    s32* flag = (s32*)(param_1 + 0x128);
-    if (*flag != 0) {
+void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) __asm__("FUN_00440d20");
+void FrontendCustomWidget_UpdateInput(FrontendCustomWidget* self) {
+    if (self->m_nFlag128 != 0) {
         CPad* pad = CPad::GetPad(0);
         if (pad->NewState.Cross == 0 && pad->OldState.Cross != 0) {
-            *flag = 0;
+            self->m_nFlag128 = 0;
         } else {
             pad = CPad::GetPad(0);
             if (pad->NewState.LeftShock == 0 && pad->OldState.LeftShock != 0) {
-                *flag = 0;
+                self->m_nFlag128 = 0;
             }
         }
     } else {
         CPad* pad = CPad::GetPad(0);
         if (pad->NewState.Circle == 0 && pad->OldState.Circle != 0) {
-            *flag = 1;
+            self->m_nFlag128 = 1;
         }
     }
 }
@@ -1468,10 +1468,10 @@ void FUN_00440dd0(u8* param_1) {
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_00440e08(u8* param_1) {
-    s32* timer = (s32*)(param_1 + 0x130);
-    if (*timer > 0) {
-        *timer -= 1;
+void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) __asm__("FUN_00440e08");
+void FrontendCustomWidget_UpdateSound(FrontendCustomWidget* self) {
+    if (self->m_nTimer130 > 0) {
+        self->m_nTimer130 -= 1;
         return;
     }
     if (D_0048F3D0 == NULL) {
