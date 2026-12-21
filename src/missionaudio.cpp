@@ -2321,7 +2321,8 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f298);
 #endif
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_0010f2d8(void* L) {
+s32 luaB_type(void* L) __asm__("FUN_0010f2d8");
+s32 luaB_type(void* L) {
     FUN_0019a1c8(L, 1);
     FUN_00109f28(L, FUN_001099a0(L, FUN_00109970(L, 1)));
     return 1;
@@ -2330,7 +2331,8 @@ s32 FUN_0010f2d8(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f2d8);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010f328(void* L) {
+s32 luaB_next(void* L) __asm__("FUN_0010f328");
+s32 luaB_next(void* L) {
     FUN_0019a178(L, 1, 5);
     FUN_00109788(L, 2);
     s32 result = 2;
@@ -2344,7 +2346,8 @@ s32 FUN_0010f328(void* L) {
 INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010f328);
 #endif
 #ifdef NON_MATCHING
-s32 FUN_0010f380(void* L) {
+s32 luaB_pairs(void* L) __asm__("FUN_0010f380");
+s32 luaB_pairs(void* L) {
     FUN_0019a178(L, 1, 5);
     FUN_00109ea0(L, D_00499BC8, 4);
     FUN_0010a1e0(L, -0x2711);
