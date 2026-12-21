@@ -46,6 +46,7 @@ public:
     static s32 GetIsTimeInRange(u8 hourA, u8 hourB) __asm__("FUN_002287e8");
     static void Update(void) __asm__("FUN_00228840");
     static void StoreClock(void) __asm__("FUN_002289f0");
+    static void RestoreClock(void) __asm__("FUN_00228a30");
 };
 
 void CClock::Initialise(u32 msPerGameMinute) {
@@ -209,8 +210,16 @@ void FUN_002289f0(void) {
 }
 #endif
 
+#ifdef NON_MATCHING
+void CClock::RestoreClock(void) {
+    D_004CD148 = D_004CD350;
+    D_004CD149 = D_004CD351;
+    D_004CD2C4 = D_004CD352;
+}
+#else
 void FUN_00228a30(void) {
     D_004CD148 = D_004CD350;
     D_004CD149 = D_004CD351;
     D_004CD2C4 = D_004CD352;
 }
+#endif
