@@ -1831,11 +1831,12 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6260);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d6478(CRunningScript* script) {
+s64 Command_ClearCarLastDamageEntity(CRunningScript* script) __asm__("FUN_003d6478");
+s64 Command_ClearCarLastDamageEntity(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    u8* p = (u8*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    if (p != NULL) {
-        *(s32*)(p + 0x2A8) = 0;
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    if (vehicle != NULL) {
+        vehicle->m_pLastDamageEntity = NULL;
     }
     return 0;
 }
@@ -1846,12 +1847,13 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d6478);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-s64 FUN_003d64c8(CRunningScript* script) {
+s64 ScriptCmd_IsCarHandleValid(CRunningScript* script) __asm__("FUN_003d64c8");
+s64 ScriptCmd_IsCarHandleValid(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
-    bool flag = veh != NULL &&
-                ((u32)(D_0050DEF8[0] >> 8) - 1U) < 0x27U;
-    script->UpdateCompareFlag(flag);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
+    bool isValid = (vehicle != NULL) &&
+                   (static_cast<u32>(D_0050DEF8[0] >> 8) - 1U) < 0x27U;
+    script->UpdateCompareFlag(isValid);
     return 0;
 }
 #else
@@ -1875,21 +1877,24 @@ INCLUDE_ASM("asm/nonmatchings/cargen", FUN_003d65a8);
 #endif
 
 #ifdef NON_MATCHING
-s64 FUN_003d6600(CRunningScript* script) {
+s64 ScriptCmd_FreezeCarPosition(CRunningScript* script) __asm__("FUN_003d6600");
+s64 ScriptCmd_FreezeCarPosition(CRunningScript* script) {
     FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, D_0050DEF8[0]);
+    CVehicle* vehicle = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, D_0050DEF8[0]));
     if (D_0050DEF8[1] == 0) {
-        veh->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
-        if (FUN_0010d458(&veh->m_matrix.pos) == 0) {
-            veh->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
-            ((void (*)(CVehicle*))((void**)veh->m_vtable)[0x58 / 4])(veh);
+        vehicle->m_nPhysicalFlags &= 0xBFFFFFFBFFFFFFFFULL;
+        if (FUN_0010d458(&vehicle->m_matrix.pos) == 0) {
+            vehicle->m_nFlags &= 0xFFEFFFFFFFFFFFFFULL;
+            typedef void (*RemoveFn)(CVehicle*);
+            RemoveFn fn = (RemoveFn)(reinterpret_cast<void**>(vehicle->m_vtable)[0x58 / 4]);
+            fn(vehicle);
         }
     } else {
-        veh->m_nPhysicalFlags |= 0x4000000400000000ULL;
+        vehicle->m_nPhysicalFlags |= 0x4000000400000000ULL;
         if (script->m_bIsMissionScript != 0) {
-            FUN_0018fa50(veh, 2);
-            veh->m_nFlags |= 0x80000000000ULL;
-            FUN_0018f8f8(veh);
+            FUN_0018fa50(vehicle, 2);
+            vehicle->m_nFlags |= 0x80000000000ULL;
+            FUN_0018f8f8(vehicle);
         }
     }
     return 0;
