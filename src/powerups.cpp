@@ -2502,7 +2502,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030ce50);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030cf40(CRunningScript* script) {
+extern "C" s32 IsProjectileInUse(CRunningScript* script) __asm__("FUN_0030cf40");
+extern "C" s32 IsProjectileInUse(CRunningScript* script) {
     FUN_00254b90((u8*)script, (u8*)script + 0x10, 1, D_0050DEF8);
     s32 id = D_0050DEF8[0];
     u32 inUse = D_004E3460[id].m_bInUse;
@@ -2516,20 +2517,21 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030cf40);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" s32 FUN_0030d018(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 DeletePowerUpObject(CRunningScript* script) __asm__("FUN_0030d018");
+extern "C" s32 DeletePowerUpObject(CRunningScript* script) {
+    u8* raw = (u8*)script;
+    FUN_00254b90(raw, raw + 0x10, 1, D_0050DEF8);
     if (D_0050DEF8[0] > 0x1dd00) {
         return 0;
     }
     CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
-    if (*(u8*)(p + 0x20a) != 0) {
-        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, p, 0);
+    if (script->m_bIsMissionScript != 0) {
+        FUN_00253de0(D_0050C970, D_0050DEF8[0], 3, raw, 0);
     }
     if (obj != NULL) {
         FUN_0018fa50(obj, 1);
         FUN_00196940(obj);
-        void** vtbl = *(void***)((u8*)obj + 0x5c);
-        ((void (*)(CEntity*, s32))vtbl[4])(obj, 3);
+        obj->DestroyEntity(3);
     }
     return 0;
 }
@@ -2539,8 +2541,10 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030d018);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" s32 FUN_0030d0e0(u8* p) {
-    FUN_00254b90(p, p + 0x10, 1, D_0050DEF8);
+extern "C" s32 GetPowerUpObjectHeading(CRunningScript* script) __asm__("FUN_0030d0e0");
+extern "C" s32 GetPowerUpObjectHeading(CRunningScript* script) {
+    u8* raw = (u8*)script;
+    FUN_00254b90(raw, raw + 0x10, 1, D_0050DEF8);
     CEntity* obj = (CEntity*)FUN_00471818(D_00487AA4, D_0050DEF8[0]);
     f32 x = obj->m_matrix.up.x;
     f32 y = obj->m_matrix.up.y;
@@ -2553,7 +2557,7 @@ extern "C" s32 FUN_0030d0e0(u8* p) {
         angle -= 360.0f;
     }
     *(f32*)&D_0050DEF8[0] = angle;
-    ((void (*)(u8*, u8*, s32))FUN_00254f70)(p, p + 0x10, 1);
+    ((void (*)(u8*, u8*, s32))FUN_00254f70)(raw, raw + 0x10, 1);
     return 0;
 }
 #else
