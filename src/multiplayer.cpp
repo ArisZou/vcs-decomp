@@ -632,6 +632,7 @@ void FUN_00324c38(s32, s32);
 void InitMultiplayerModelInfo(s32 enabled, s32 flags) __asm__("FUN_00324c78");
 CPed* ConstructCopPed(CPed* ped, s32 copType, s32 modifier) __asm__("FUN_00324d08");
 void FUN_003271e8(void*);
+void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
 void* FUN_00328278(void*, s32);
 void FUN_003282a8(void*, void*);
 void* FUN_003287d8(void*, u8, u8, u8, u8);
@@ -691,6 +692,7 @@ void FUN_003bc8f8(CPed*);
 s32 FUN_003e99d0(CVehicle*);
 void FUN_00325cd8(CPed*);
 void FUN_00326e18(s32);
+void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
 void FUN_00327478(CPed*, CPed*);
 void FUN_00327740(CPed*);
 void FUN_003279c8(CPed*);
@@ -710,6 +712,7 @@ void FUN_002195d8(CPed*, CVehicle*);
 s32 FUN_00200148(CPed*, s32);
 CVectorPad* FUN_0024a238(void);
 void FUN_00326fd8(void*, s32);
+void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
 void FUN_00328200(void*);
 
 #ifdef NON_MATCHING
@@ -3404,36 +3407,36 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00325cd8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00326e18(s32 param_1) {
-    s32 iVar2;
-    if (FUN_0024a2d0() == 0) {
-        iVar2 = *(s32*)(param_1 + 0x908);
-    } else {
-        s32 p = FUN_0024a2d0();
-        if (*(s32*)(p + 0x354) == 0) {
-            s32 p2 = FUN_0024a2d0();
-            bool bVar1 = false;
-            if (*(s16*)(p2 + 0x22E) != 0 && *(s16*)(p2 + 0x22E) != -1) {
-                bVar1 = ((*(s64*)(p2 + 0x48) << 0x1C) >> 0x20 & 0x1F) != 5;
+// Logic-verified against SLUS_215.90 (CCopPed::ScanForCrimes)
+void FUN_00326e18(s32);
+void CCopPed_ScanForCrimes(CPed* ped) __asm__("FUN_00326e18");
+void CCopPed_ScanForCrimes(CPed* ped) {
+    CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
+    CVehicle* playerVeh = reinterpret_cast<CVehicle*>(FUN_0024a2d0());
+    if (playerVeh != NULL) {
+        if (playerVeh->m_nVehicleCreatedBy == 0) {
+            bool isStolenActiveVeh = false;
+            if (playerVeh->m_nAlarmState != 0 && playerVeh->m_nAlarmState != 0xFFFF) {
+                isStolenActiveVeh = (((playerVeh->m_nFlags << 0x1C) >> 0x20) & 0x1F) != STATUS_WRECKED;
             }
-            if (bVar1) {
-                s32 p3 = FUN_0024a2d0();
-                f32 fVar6 = *(f32*)(p3 + 0x30) - *(f32*)(param_1 + 0x30);
-                f32 fVar5 = *(f32*)(p3 + 0x34) - *(f32*)(param_1 + 0x34);
-                f32 fVar4 = *(f32*)(p3 + 0x38) - *(f32*)(param_1 + 0x38);
-                if (fVar6 * fVar6 + fVar5 * fVar5 + fVar4 * fVar4 < 400.0f) {
-                    FUN_002379e0(D_004E4910[D_004CD128 * 100], 1);
+            if (isStolenActiveVeh) {
+                f32 dx = playerVeh->m_matrix.pos.x - ped->m_matrix.pos.x;
+                f32 dy = playerVeh->m_matrix.pos.y - ped->m_matrix.pos.y;
+                f32 dz = playerVeh->m_matrix.pos.z - ped->m_matrix.pos.z;
+                if (dx * dx + dy * dy + dz * dz < 400.0f) {
+                    FUN_002379e0(reinterpret_cast<s32>(player), 1);
                 }
             }
         }
-        iVar2 = *(s32*)(param_1 + 0x908);
     }
-    if (iVar2 == 0 &&
-        ((*(s32*)(param_1 + 0x8A4) == 0x12 || *(s32*)(param_1 + 0x8A4) == 0x11) &&
-         *(s32*)(FUN_0024a430() + 0x920) == 0) &&
-        *(s32*)(FUN_0024a430() + 0x480) != 0 &&
-        (*(u64*)(*(s32*)(FUN_0024a430() + 0x480) + 0x260) & 0x10000000000ULL) != 0) {
-        FUN_002379e0(D_004E4910[D_004CD128 * 100], 1);
+
+    CPed* playerPed = reinterpret_cast<CPed*>(FUN_0024a430());
+    if (ped->m_nUnk908 == 0 &&
+        (ped->m_objective == 0x12 || ped->m_objective == 0x11) &&
+        playerPed->m_nWantedLevel == 0 &&
+        playerPed->m_pMyVehicle != NULL &&
+        playerPed->m_pMyVehicle->m_bIsLawEnforcer) {
+        FUN_002379e0(reinterpret_cast<s32>(player), 1);
     }
 }
 #else
@@ -3441,10 +3444,12 @@ INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326e18);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_00326fd8(void* pedArg, s32 force) {
-    CPed* ped = (CPed*)pedArg;
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
-    CPed* playerPed = (CPed*)player->m_pPed;
+// Logic-verified against SLUS_215.90 (CCopPed::SetPursuit)
+void FUN_00326fd8(void*, s32);
+void CCopPed_SetPursuit(CPed* ped, s32 force) __asm__("FUN_00326fd8");
+void CCopPed_SetPursuit(CPed* ped, s32 force) {
+    CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
+    CPed* playerPed = player->m_pPed;
 
     if (ped->m_nUnk93C > D_004CD104) {
         return;
@@ -3466,13 +3471,13 @@ void FUN_00326fd8(void* pedArg, s32 force) {
     }
 
     if (playerPed->m_nMaxCops != 0) {
-        if (playerPed->m_apUnkC30[0] == 0) {
+        if (playerPed->m_apUnkC30[0] == NULL) {
             ped->m_nUnk908 = 1;
             playerPed->m_nCurrentCops++;
             playerPed->m_apUnkC30[0] = ped;
         } else {
-            for (s32 i = 1; i < (s32)playerPed->m_nMaxCops; i++) {
-                if (playerPed->m_apUnkC30[i] == 0) {
+            for (s32 i = 1; i < static_cast<s32>(playerPed->m_nMaxCops); i++) {
+                if (playerPed->m_apUnkC30[i] == NULL) {
                     ped->m_nUnk908 = 1;
                     playerPed->m_nCurrentCops++;
                     playerPed->m_apUnkC30[i] = ped;
@@ -3497,9 +3502,11 @@ void FUN_00326fd8(void* pedArg, s32 force) {
 INCLUDE_ASM("asm/nonmatchings/multiplayer", FUN_00326fd8);
 #endif
 #ifdef NON_MATCHING
-void FUN_003271e8(void* pedArg) {
-    CPed* ped = (CPed*)pedArg;
-    CPlayerInfo* player = &((CPlayerInfo*)D_004E4910)[D_004CD128];
+// Logic-verified against SLUS_215.90 (CCopPed::ClearPursuit)
+void FUN_003271e8(void*);
+void CCopPed_ClearPursuit(CPed* ped) __asm__("FUN_003271e8");
+void CCopPed_ClearPursuit(CPed* ped) {
+    CPlayerInfo* player = &reinterpret_cast<CPlayerInfo*>(D_004E4910)[D_004CD128];
     CPed* playerPed = player->m_pPed;
     if (playerPed == NULL) {
         return;
@@ -3567,7 +3574,7 @@ void FUN_003271e8(void* pedArg) {
         }
 
         FUN_002190c0(ped, 5);
-        CPed* leader = (CPed*)FUN_0024a430();
+        CPed* leader = reinterpret_cast<CPed*>(FUN_0024a430());
         f32 pos[2];
         pos[0] = leader->m_matrix.pos.x;
         pos[1] = leader->m_matrix.pos.y;
