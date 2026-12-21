@@ -839,15 +839,22 @@ __asm__("nop\nnop\n");
 
 INCLUDE_ASM("asm/nonmatchings/weapon2", func_002D21E0);
 
+struct CPedScriptObj {
+    u8 m_pad00[0xBC];
+    s32 m_nValue; // 0xBC
+};
+
 #ifdef NON_MATCHING
-s32 FUN_002d2798(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    s32 val = *(s32*)(obj + 0xBC) + D_0050DEF8[1];
-    *(s32*)(obj + 0xBC) = val;
-    if (val < 0) {
-        *(s32*)(obj + 0xBC) = 0;
+s32 ScriptCmd_AddPedObjValue(u8* script) __asm__("FUN_002d2798");
+s32 ScriptCmd_AddPedObjValue(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    s32 updatedValue = obj->m_nValue + scriptParams[1];
+    obj->m_nValue = updatedValue;
+    if (updatedValue < 0) {
+        obj->m_nValue = 0;
     }
     return 0;
 }
@@ -856,11 +863,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2798);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d2810(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    UpdateCompareFlag(script, D_0050DEF8[1] < *(s32*)(obj + 0xBC));
+s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) __asm__("FUN_002d2810");
+s32 ScriptCmd_IsPedObjValueGreaterThan(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 2, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    UpdateCompareFlag(script, scriptParams[1] < obj->m_nValue);
     return 0;
 }
 #else
@@ -868,11 +877,13 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d2810);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d28f8(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    D_0050DEF8[0] = *(s32*)(obj + 0xBC);
+s32 ScriptCmd_GetPedObjValue(u8* script) __asm__("FUN_002d28f8");
+s32 ScriptCmd_GetPedObjValue(u8* script) {
+    s32* scriptParams = D_0050DEF8;
+    FUN_00254b90(script, script + 0x10, 1, scriptParams);
+    s32 ped = FUN_00471788(D_00487A94, scriptParams[0]);
+    CPedScriptObj* obj = reinterpret_cast<CPedScriptObj*>(FUN_00237fb0(ped));
+    scriptParams[0] = obj->m_nValue;
     FUN_00254f70(script, script + 0x10, 1);
     return 0;
 }
