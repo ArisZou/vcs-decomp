@@ -840,55 +840,92 @@ void AddPointLight(f32 range, f32 r, f32 g, f32 b, u8 type,
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e1d0);
 #endif
 
+enum PointLightType {
+    LIGHT_POINT = 0,
+    LIGHT_DIRECTIONAL = 1,
+    LIGHT_DARKEN = 2,
+    LIGHT_FOGONLY_ALWAYS = 3,
+    LIGHT_FOGONLY = 4
+};
+
+enum PointLightFogType {
+    FOG_NONE = 0,
+    FOG_NORMAL = 1,
+    FOG_ALWAYS = 2
+};
+
+struct RegisteredPointLight {
+    f32 pos[4];
+    f32 dir[4];
+    f32 radius;
+    f32 red;
+    f32 green;
+    f32 blue;
+    u8 type;
+    u8 fogType;
+    u8 pad32[2];
+    u32 extra;
+    u8 pad38[8];
+};
+
+struct CutsceneMgrState {
+    u8 pad0[0x1C];
+    s32 isRunning;
+};
+
 #ifdef NON_MATCHING
-f32 FUN_0040e380(f32* param_1) {
+f32 CPointLights_GenerateLightsAffectingObject(const f32* objCoors) __asm__("FUN_0040e380");
+f32 CPointLights_GenerateLightsAffectingObject(const f32* objCoors) {
     f32 ret = 1.0f;
     if (D_004CD340 > 0) {
         s32 i = 0;
-        u8* p = D_007169F0;
+        const RegisteredPointLight* lights = reinterpret_cast<const RegisteredPointLight*>(D_007169F0);
         do {
-            u8 type = p[0x30];
-            if ((u8)(type - 3) > 1) {
-                f32 vec[3];
-                vec[0] = *(f32*)(p + 0) - param_1[0];
-                vec[1] = *(f32*)(p + 4) - param_1[1];
-                vec[2] = *(f32*)(p + 8) - param_1[2];
-                f32 range = *(f32*)(p + 0x20);
-                f32 dist = Sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
-                if (dist < range) {
-                    if (type == 2) {
-                        ret *= (dist / range);
+            const RegisteredPointLight* light = &lights[i];
+            if (light->type != LIGHT_FOGONLY_ALWAYS && light->type != LIGHT_FOGONLY) {
+                f32 dir[3];
+                dir[0] = light->pos[0] - objCoors[0];
+                dir[1] = light->pos[1] - objCoors[1];
+                dir[2] = light->pos[2] - objCoors[2];
+                f32 radius = light->radius;
+                f32 distance = Sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+                if (distance < radius) {
+                    if (light->type == LIGHT_DARKEN) {
+                        ret *= distance / radius;
                     } else {
-                        f32 strength;
-                        if (dist / range < 0.5f) {
-                            strength = 1.0f;
+                        f32 distNorm = distance / radius;
+                        f32 intensity;
+                        if (distNorm < 0.5f) {
+                            intensity = 1.0f;
                         } else {
-                            f32 t = dist / range - 0.5f;
-                            strength = 1.0f - (t + t);
+                            f32 fade = distNorm - 0.5f;
+                            intensity = 1.0f - (fade + fade);
                         }
-                        if (dist != 0.0f) {
-                            f32 invDist = 1.0f / dist;
-                            vec[2] *= invDist;
-                            vec[0] *= invDist;
-                            vec[1] *= invDist;
-                            if (type == 1) {
-                                f32 dot = -(vec[0] * *(f32*)(p + 0x10) + vec[1] * *(f32*)(p + 0x14) + vec[2] * *(f32*)(p + 0x18)) - 0.5f;
+                        if (distance != 0.0f) {
+                            f32 invDist = 1.0f / distance;
+                            dir[2] *= invDist;
+                            dir[0] *= invDist;
+                            dir[1] *= invDist;
+                            if (light->type == LIGHT_DIRECTIONAL) {
+                                f32 dot = -(dir[0] * light->dir[0] + dir[1] * light->dir[1] + dir[2] * light->dir[2]) - 0.5f;
                                 dot += dot;
                                 if (dot <= 0.0f) {
                                     dot = 0.0f;
                                 }
-                                strength *= dot;
+                                intensity *= dot;
                             }
-                            if (strength > 0.0f) {
-                                f32 half = strength * 0.5f;
-                                FUN_001a6b80(*(f32*)(p + 0x24) * half, *(f32*)(p + 0x28) * half, *(f32*)(p + 0x2C) * half, vec);
+                            if (intensity > 0.0f) {
+                                f32 halfIntensity = intensity * 0.5f;
+                                FUN_001a6b80(light->red * halfIntensity,
+                                             light->green * halfIntensity,
+                                             light->blue * halfIntensity,
+                                             dir);
                             }
                         }
                     }
                 }
             }
             i++;
-            p += 0x40;
         } while (i < D_004CD340);
     }
     return ret;
@@ -901,86 +938,98 @@ void FUN_0040e5e0(void) {
     FUN_001a6ce0();
 }
 
-s32 FUN_0040f0f0(f32* param_1, f32* param_2);
+s32 CPointLights_ProcessVerticalLineUsingCache(const f32* coors, f32* groundZ) __asm__("FUN_0040f0f0");
 
 #ifdef NON_MATCHING
-void FUN_0040e600(void) {
+void CPointLights_RenderFogEffect(void) __asm__("FUN_0040e600");
+void CPointLights_RenderFogEffect(void) {
+    const f32 fogAreaLength = 12.0f;
+    const f32 fogAreaWidth = 5.0f;
+    const f32 fogAreaRadius = 9.0f;
+    const f32 maxCamDist = 22.0f;
+    const f32 halfMaxCamDist = 11.0f;
+
     if (D_0048F820 == 0) {
         FUN_00472cf8();
     }
-    if (*(s32*)(D_0048F820 + 0x1C) != 0) {
+    CutsceneMgrState* cutsceneMgr = reinterpret_cast<CutsceneMgrState*>(D_0048F820);
+    if (cutsceneMgr->isRunning != 0) {
         return;
     }
+
     FUN_00175198(6, 0);
     FUN_00175198(10, 1);
     FUN_00175198(8, 2);
     FUN_00175198(9, 2);
     FUN_00175198(1, D_004FE70C);
+
     if (D_004CD340 > 0) {
         s16 i = 0;
-        u8* p = D_007169F0;
+        const RegisteredPointLight* lights = reinterpret_cast<const RegisteredPointLight*>(D_007169F0);
         do {
-            u8 fogType = p[0x31];
-            if ((u8)(fogType - 1) < 2) {
-                f32 intensity = (fogType == 1) ? D_004CD14C : 1.0f;
-                if (intensity != 0.0f) {
-                    u8 type = p[0x30];
-                    if (type == 1) {
-                        f32 x0 = *(f32*)(p + 0x00);
-                        f32 y0 = *(f32*)(p + 0x04);
-                        f32 z0 = *(f32*)(p + 0x08);
-                        f32 dx = *(f32*)(p + 0x10) * 12.0f;
-                        f32 dy = *(f32*)(p + 0x14) * 12.0f;
-                        f32 dz = *(f32*)(p + 0x18) * 12.0f;
-                        f32 x1 = x0 + dx;
-                        f32 y1 = y0 + dy;
-                        f32 minX = x1 < x0 ? x1 : x0;
-                        f32 maxX = x1 < x0 ? x0 : x1;
-                        f32 minY = y1 < y0 ? y1 : y0;
-                        f32 maxY = y1 < y0 ? y0 : y1;
-                        s16 sx0 = (s16)(minX - 5.0f);
-                        s16 sx1 = (s16)(maxX + 5.0f) + 4;
-                        s16 x = (s16)(minX - 5.0f) - (sx0 % 4);
-                        for (; x <= sx1; x += 4) {
-                            s16 sy0 = (s16)(minY - 5.0f);
-                            s16 sy1 = (s16)(maxY + 5.0f) + 4;
-                            s16 y = (s16)(minY - 5.0f) - (sy0 % 4);
-                            for (; y <= sy1; y += 4) {
-                                u32 checker = (u32)(y ^ x) >> 2;
-                                if (checker & 1) {
-                                    f32 fx = (f32)x;
-                                    f32 fy = (f32)y;
-                                    f32 rx = fx - x0;
-                                    f32 ry = fy - y0;
-                                    f32 dot2d = rx * *(f32*)(p + 0x10) + ry * *(f32*)(p + 0x14);
-                                    if (dot2d > 0.0f && dot2d < 12.0f && (rx * rx + ry * ry - dot2d * dot2d) < 25.0f) {
-                                        f32 pos[4];
-                                        pos[0] = fx;
-                                        pos[1] = fy;
-                                        pos[2] = z0 + 10.0f;
+            const RegisteredPointLight* light = &lights[i];
+            if (light->fogType == FOG_NORMAL || light->fogType == FOG_ALWAYS) {
+                f32 fogginess = (light->fogType == FOG_NORMAL) ? D_004CD14C : 1.0f;
+                if (fogginess != 0.0f) {
+                    if (light->type == LIGHT_DIRECTIONAL) {
+                        f32 x0 = light->pos[0];
+                        f32 y0 = light->pos[1];
+                        f32 z0 = light->pos[2];
+                        f32 endX = x0 + light->dir[0] * fogAreaLength;
+                        f32 endY = y0 + light->dir[1] * fogAreaLength;
+                        f32 minX = endX < x0 ? endX : x0;
+                        f32 maxX = endX < x0 ? x0 : endX;
+                        f32 minY = endY < y0 ? endY : y0;
+                        f32 maxY = endY < y0 ? y0 : endY;
+                        s16 startXi = static_cast<s16>(minX - fogAreaWidth);
+                        s16 endXi = static_cast<s16>(maxX + fogAreaWidth) + 4;
+                        s16 xi = startXi - (startXi % 4);
+                        for (; xi <= endXi; xi += 4) {
+                            s16 startYi = static_cast<s16>(minY - fogAreaWidth);
+                            s16 endYi = static_cast<s16>(maxY + fogAreaWidth) + 4;
+                            s16 yi = startYi - (startYi % 4);
+                            for (; yi <= endYi; yi += 4) {
+                                u32 randBits = static_cast<u32>(yi ^ xi) >> 2;
+                                if ((randBits & 1) != 0) {
+                                    f32 fx = static_cast<f32>(xi);
+                                    f32 fy = static_cast<f32>(yi);
+                                    f32 dx = fx - x0;
+                                    f32 dy = fy - y0;
+                                    f32 dot2d = dx * light->dir[0] + dy * light->dir[1];
+                                    if (dot2d > 0.0f && dot2d < fogAreaLength &&
+                                        (dx * dx + dy * dy - dot2d * dot2d) < 25.0f) {
+                                        f32 rayStart[4];
+                                        rayStart[0] = fx;
+                                        rayStart[1] = fy;
+                                        rayStart[2] = z0 + 10.0f;
                                         f32 colPoint[12];
-                                        s32 hitEnt;
-                                        if (FUN_001921a0(pos[2] - 20.0f, pos, colPoint, &hitEnt, 1, 0, 0, 0, 1)) {
+                                        s32 hitEntity;
+                                        if (FUN_001921a0(rayStart[2] - 20.0f, rayStart, colPoint, &hitEntity, 1, 0, 0, 0, 1)) {
                                             f32 pz = colPoint[2] + 1.3f;
-                                            f32 rz = pz - z0;
-                                            f32 dot3d = rx * *(f32*)(p + 0x10) + ry * *(f32*)(p + 0x14) + rz * *(f32*)(p + 0x18);
-                                            if (dot3d > 0.0f && dot3d < 12.0f) {
-                                                f32 d2 = rx * rx + ry * ry + rz * rz;
-                                                f32 perp2 = d2 - dot3d * dot3d;
-                                                if (perp2 < 25.0f) {
-                                                    f32 perp = Sqrt(perp2);
-                                                    f32 alpha = ((intensity * dot3d * 158.0f) / Sqrt(d2)) * (1.0f - dot3d * dot3d * 0.006944445f) * (1.0f - perp * perp * 0.040000003f);
-                                                    f32 sp[3] = { fx, fy, pz };
-                                                    f32 sc[3];
-                                                    f32 w, h;
-                                                    if (FUN_0039fc48(sp, sc, &w, &h, 1)) {
-                                                        f32 s = D_0048A5D8[(checker & 0xF) >> 1];
-                                                        FUN_003a07d8(sc[0], sc[1], sc[2], s * w, s * h, 1.0f / sc[2],
-                                                            (f32)(D_004CD104 & 0x1FFF) * 0.0007666016f,
-                                                            (s32)(alpha * *(f32*)(p + 0x24)) & 0xFF,
-                                                            (s32)(alpha * *(f32*)(p + 0x28)) & 0xFF,
-                                                            (s32)(alpha * *(f32*)(p + 0x2C)) & 0xFF,
-                                                            (s16)alpha, 0xFF);
+                                            f32 dz = pz - z0;
+                                            f32 dot3d = dx * light->dir[0] + dy * light->dir[1] + dz * light->dir[2];
+                                            if (dot3d > 0.0f && dot3d < fogAreaLength) {
+                                                f32 distSq = dx * dx + dy * dy + dz * dz;
+                                                f32 lineDistSq = distSq - dot3d * dot3d;
+                                                if (lineDistSq < 25.0f) {
+                                                    f32 lineDist = Sqrt(lineDistSq);
+                                                    f32 intensity = ((fogginess * dot3d * 158.0f) / Sqrt(distSq)) *
+                                                                    (1.0f - dot3d * dot3d * 0.006944445f) *
+                                                                    (1.0f - lineDist * lineDist * 0.040000003f);
+                                                    f32 fogCoors[3] = { fx, fy, pz };
+                                                    f32 screenCoors[3];
+                                                    f32 spriteW;
+                                                    f32 spriteH;
+                                                    if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
+                                                        f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
+                                                        f32 rotation = static_cast<f32>(D_004CD104 & 0x1FFF) * 0.0007666016f;
+                                                        FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
+                                                                     size * spriteW, size * spriteH, 1.0f / screenCoors[2],
+                                                                     rotation,
+                                                                     static_cast<s32>(intensity * light->red) & 0xFF,
+                                                                     static_cast<s32>(intensity * light->green) & 0xFF,
+                                                                     static_cast<s32>(intensity * light->blue) & 0xFF,
+                                                                     static_cast<s16>(intensity), 0xFF);
                                                     }
                                                 }
                                             }
@@ -989,47 +1038,59 @@ void FUN_0040e600(void) {
                                 }
                             }
                         }
-                    } else if (type == 0 || type == 4 || type == 3) {
+                    } else if (light->type == LIGHT_POINT ||
+                               light->type == LIGHT_FOGONLY ||
+                               light->type == LIGHT_FOGONLY_ALWAYS) {
                         f32 pos[4];
-                        pos[0] = *(f32*)(p + 0x00);
-                        pos[1] = *(f32*)(p + 0x04);
-                        pos[2] = *(f32*)(p + 0x08);
-                        pos[3] = *(f32*)(p + 0x0C);
-                        f32 gz;
-                        if (FUN_0040f0f0(pos, &gz)) {
-                            f32 x0 = *(f32*)(p + 0x00);
-                            f32 y0 = *(f32*)(p + 0x04);
-                            s16 sx0 = (s16)(x0 - 9.0f);
-                            s16 sx1 = (s16)(x0 + 9.0f) + 2;
-                            s16 x = (s16)(x0 - 9.0f) - (sx0 % 2);
-                            for (; x <= sx1; x += 2) {
-                                s16 sy0 = (s16)(y0 - 9.0f);
-                                s16 sy1 = (s16)(y0 + 9.0f) + 2;
-                                s16 y = (s16)(y0 - 9.0f) - (sy0 % 2);
-                                for (; y <= sy1; y += 2) {
-                                    u32 checker = (u32)((x < 0 ? -x : x) ^ (y < 0 ? -y : y)) >> 1;
-                                    if (checker & 1) {
-                                        f32 fx = (f32)x;
-                                        f32 fy = (f32)y;
-                                        f32 rx = fx - x0;
-                                        f32 ry = fy - y0;
-                                        f32 r = Sqrt(rx * rx + ry * ry);
-                                        if (r < 9.0f) {
-                                            f32 cd = Sqrt((fx - D_006F4500[0]) * (fx - D_006F4500[0]) + (fy - D_006F4500[1]) * (fy - D_006F4500[1]));
-                                            if (cd < 22.0f) {
-                                                f32 fade = cd < 11.0f ? 1.0f : 1.0f - (cd - 11.0f) * 0.09090909f;
-                                                f32 alpha = fade * intensity * (1.0f - r * r * 0.012345679f) * 132.0f;
-                                                f32 sp[3] = { fx, fy, gz + 1.6f };
-                                                f32 sc[3];
-                                                f32 w, h;
-                                                if (FUN_0039fc48(sp, sc, &w, &h, 1)) {
-                                                    f32 s = D_0048A5D8[(checker & 0xF) >> 1];
-                                                    FUN_003a07d8(sc[0], sc[1], sc[2], s * w, s * h, 1.0f / sc[2],
-                                                        (f32)(D_004CD104 & 0x3FFF) * 0.0003833008f,
-                                                        (s32)(alpha * *(f32*)(p + 0x24)) & 0xFF,
-                                                        (s32)(alpha * *(f32*)(p + 0x28)) & 0xFF,
-                                                        (s32)(alpha * *(f32*)(p + 0x2C)) & 0xFF,
-                                                        (s16)alpha, 0xFF);
+                        pos[0] = light->pos[0];
+                        pos[1] = light->pos[1];
+                        pos[2] = light->pos[2];
+                        pos[3] = light->pos[3];
+                        f32 groundZ;
+                        if (CPointLights_ProcessVerticalLineUsingCache(pos, &groundZ)) {
+                            f32 x0 = light->pos[0];
+                            f32 y0 = light->pos[1];
+                            s16 startXi = static_cast<s16>(x0 - fogAreaRadius);
+                            s16 endXi = static_cast<s16>(x0 + fogAreaRadius) + 2;
+                            s16 xi = startXi - (startXi % 2);
+                            for (; xi <= endXi; xi += 2) {
+                                s16 startYi = static_cast<s16>(y0 - fogAreaRadius);
+                                s16 endYi = static_cast<s16>(y0 + fogAreaRadius) + 2;
+                                s16 yi = startYi - (startYi % 2);
+                                for (; yi <= endYi; yi += 2) {
+                                    s32 absX = xi < 0 ? -xi : xi;
+                                    s32 absY = yi < 0 ? -yi : yi;
+                                    u32 randBits = static_cast<u32>(absX ^ absY) >> 1;
+                                    if ((randBits & 1) != 0) {
+                                        f32 fx = static_cast<f32>(xi);
+                                        f32 fy = static_cast<f32>(yi);
+                                        f32 dx = fx - x0;
+                                        f32 dy = fy - y0;
+                                        f32 lightDist = Sqrt(dx * dx + dy * dy);
+                                        if (lightDist < fogAreaRadius) {
+                                            f32 camDx = fx - D_006F4500[0];
+                                            f32 camDy = fy - D_006F4500[1];
+                                            f32 camDist = Sqrt(camDx * camDx + camDy * camDy);
+                                            if (camDist < maxCamDist) {
+                                                f32 fade = (camDist < halfMaxCamDist)
+                                                               ? 1.0f
+                                                               : (1.0f - (camDist - halfMaxCamDist) * 0.09090909f);
+                                                f32 intensity = fade * fogginess *
+                                                                (1.0f - lightDist * lightDist * 0.012345679f) * 132.0f;
+                                                f32 fogCoors[3] = { fx, fy, groundZ + 1.6f };
+                                                f32 screenCoors[3];
+                                                f32 spriteW;
+                                                f32 spriteH;
+                                                if (FUN_0039fc48(fogCoors, screenCoors, &spriteW, &spriteH, 1)) {
+                                                    f32 size = D_0048A5D8[(randBits & 0xF) >> 1];
+                                                    f32 rotation = static_cast<f32>(D_004CD104 & 0x3FFF) * 0.0003833008f;
+                                                    FUN_003a07d8(screenCoors[0], screenCoors[1], screenCoors[2],
+                                                                 size * spriteW, size * spriteH, 1.0f / screenCoors[2],
+                                                                 rotation,
+                                                                 static_cast<s32>(intensity * light->red) & 0xFF,
+                                                                 static_cast<s32>(intensity * light->green) & 0xFF,
+                                                                 static_cast<s32>(intensity * light->blue) & 0xFF,
+                                                                 static_cast<s16>(intensity), 0xFF);
                                                 }
                                             }
                                         }
@@ -1042,7 +1103,6 @@ void FUN_0040e600(void) {
                 FUN_0039fde8();
             }
             i++;
-            p += 0x40;
         } while (i < D_004CD340);
     }
 }
@@ -1052,33 +1112,32 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040e600);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0040f0f0(f32* param_1, f32* param_2) {
-    s32 i = 0;
-    f32* cache = D_007171F0;
-    while (true) {
-        if (cache[0] == param_1[0] && cache[1] == param_1[1] && cache[2] == param_1[2]) {
-            *param_2 = *(f32*)&D_0074D470[i];
+s32 CPointLights_ProcessVerticalLineUsingCache(const f32* coors, f32* groundZ) {
+    f32* cachedGroundZ = reinterpret_cast<f32*>(D_0074D470);
+    f32* cachedCoors = D_007171F0;
+    for (s32 i = 0; i < 32; i++) {
+        if (cachedCoors[0] == coors[0] && cachedCoors[1] == coors[1] && cachedCoors[2] == coors[2]) {
+            *groundZ = cachedGroundZ[i];
             return 1;
         }
-        i++;
-        cache += 4;
-        if (i > 0x1F) {
-            f32 colPoint[12];
-            s32 hitEnt;
-            if (FUN_001921a0(param_1[2] - 20.0f, param_1, colPoint, &hitEnt, 1, 0, 0, 0, 1) == 0) {
-                return 0;
-            }
-            s32 idx = D_0048A5D0;
-            D_007171F0[idx * 4 + 0] = param_1[0];
-            D_007171F0[idx * 4 + 1] = param_1[1];
-            D_007171F0[idx * 4 + 2] = param_1[2];
-            D_007171F0[idx * 4 + 3] = param_1[3];
-            D_0074D470[idx] = *(u32*)&colPoint[2];
-            D_0048A5D0 = (idx + 1) % 32;
-            *param_2 = colPoint[2];
-            return 1;
-        }
+        cachedCoors += 4;
     }
+
+    f32 colPoint[12];
+    s32 hitEntity;
+    if (FUN_001921a0(coors[2] - 20.0f, const_cast<f32*>(coors), colPoint, &hitEntity, 1, 0, 0, 0, 1) == 0) {
+        return 0;
+    }
+
+    s32 idx = D_0048A5D0;
+    D_007171F0[idx * 4 + 0] = coors[0];
+    D_007171F0[idx * 4 + 1] = coors[1];
+    D_007171F0[idx * 4 + 2] = coors[2];
+    D_007171F0[idx * 4 + 3] = coors[3];
+    cachedGroundZ[idx] = colPoint[2];
+    D_0048A5D0 = (idx + 1) % 32;
+    *groundZ = colPoint[2];
+    return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040f0f0);
