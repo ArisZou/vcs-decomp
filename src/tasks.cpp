@@ -764,7 +764,7 @@ extern "C" {
     u64 ScriptCmdSetBoolFlagFromParam(s32 script = 0) __asm__("FUN_0021bad0");
     u64 ScriptCmdRegisterCorona(s32 script = 0) __asm__("FUN_0021bb18");
     u64 ScriptCmdRegisterProjectedCorona(s32 script = 0) __asm__("FUN_0021bc50");
-    u64 FUN_0021bf10(u64 param_1 = 0);
+    u64 ScriptCmdSetByteFlagFromParam(s32 script = 0) __asm__("FUN_0021bf10");
     u32 FUN_0021bf50(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_0021c048(u64 param_1 = 0, s32 param_2 = 0);
     void FUN_0021c1f8(s32 param_1 = 0);
@@ -3955,9 +3955,9 @@ u64 ScriptCmdRegisterProjectedCorona(s32 script)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_0021bc50);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_0021bf10(u64 param_1)
+u64 ScriptCmdSetByteFlagFromParam(s32 script)
 {
-  FUN_00254b90(param_1,(s32)param_1 + 0x10,1,0x50def8);
+  FUN_00254b90(script, script + 0x10, 1, 0x50def8);
   D_004CD2DC = (u8)D_0050DEF8;
   return 0;
 }
