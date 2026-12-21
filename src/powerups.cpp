@@ -1789,6 +1789,39 @@ extern "C" void FUN_0030b698(void) {
 
 INCLUDE_ASM("asm/nonmatchings/powerups", func_0030B6A0);
 
+// Local helper views for network power-up sync state, model indices, and sync object.
+struct PowerUpNetSyncState {
+    u8 m_pad00[0x3C];
+    u16 m_nLocalPlayerId;   // 0x3C
+    u8 m_pad3E[0x2A];
+    u32 m_nSyncKey;         // 0x68
+};
+
+struct PowerUpModelTable {
+    u8 m_pad00[0x84];
+    u16 m_nModel84;         // 0x84
+    u8 m_pad86[0x0C];
+    u16 m_nModel92;         // 0x92
+    u16 m_nModel94;         // 0x94
+    u16 m_nModel96;         // 0x96
+    u8 m_pad98[0x10];
+    u16 m_nModelA8;         // 0xA8
+};
+
+struct PowerUpSyncObject {
+    u8 m_pad00[0x08];
+    u16 m_nSecondaryType;             // 0x08
+    u8 m_pad0A[0x0E];
+    PowerUpDirtyFlags** m_ppDirtyFlags; // 0x18
+    u8 m_pad1C[0x6C];
+    u32 m_nPickupHandle;              // 0x88
+    u8 m_pad8C[0x04];
+    u32 m_bPendingCollect;            // 0x90
+    u32 m_nCollectKey;                // 0x94
+    u8 m_pad98[0x04];
+    u32 m_nCollectorId;               // 0x9C
+};
+
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
 extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, s32 flag) __asm__("FUN_0030b6a8");
@@ -1797,8 +1830,9 @@ extern "C" void ProcessPowerUpEffect(PowerUpSoundInfo* info, u32 tag, u32* key, 
     (void)key;
     (void)flag;
     (void)*(volatile u8*)&D_006EE220;
+    PowerUpNetSyncState* netState = (PowerUpNetSyncState*)D_006EDF34;
     CPed* ped = (CPed*)FUN_0024a430();
-    if ((u32)info->m_nEntity != (u32)*(u16*)(D_006EDF34 + 0x3C)) {
+    if ((u32)info->m_nEntity != (u32)netState->m_nLocalPlayerId) {
         if (info->m_nAction == 0x20) {
             return;
         }
@@ -1889,26 +1923,30 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b6a8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" void FUN_0030b9d8(u8* self, PowerUpKey* key) {
-    u32 selfKey = *(u32*)(self + 0x94);
-    if (*(u32*)(self + 0x90) != 0 &&
-        (s16)(*(u16*)((u8*)key + 2) - (u16)(selfKey >> 16)) >= 0) {
-        *(u32*)(self + 0x90) = 0;
-        s32 index = FUN_001e2ce0(*(u32*)(self + 0x88));
+extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key) __asm__("FUN_0030b9d8");
+extern "C" void UpdatePowerUpSyncState(PowerUpSyncObject* self, PowerUpKey* key) {
+    u32 selfKey = self->m_nCollectKey;
+    u16 keySeq = (u16)(key->m_abBytes[2] | (key->m_abBytes[3] << 8));
+    if (self->m_bPendingCollect != 0 &&
+        (s16)(keySeq - (u16)(selfKey >> 16)) >= 0) {
+        self->m_bPendingCollect = 0;
+        s32 index = FUN_001e2ce0(self->m_nPickupHandle);
         PowerUpPickup* pickup = &D_004EA740[index];
+        PowerUpNetSyncState* netState = (PowerUpNetSyncState*)D_006EDF34;
         if (pickup->m_bRemoved != 1) {
             if ((u8)(pickup->m_eType - 0x0f) < 2) {
+                PowerUpModelTable* models = (PowerUpModelTable*)D_0048A040;
                 u16 model = pickup->m_eModelIndex;
                 u8 mask = 0;
-                if (model == *(u16*)(D_0048A040 + 0x92)) {
+                if (model == models->m_nModel92) {
                     mask = 1;
-                } else if (model == *(u16*)(D_0048A040 + 0x94)) {
+                } else if (model == models->m_nModel94) {
                     mask = 2;
-                } else if (model == *(u16*)(D_0048A040 + 0x96)) {
+                } else if (model == models->m_nModel96) {
                     mask = 4;
-                } else if (model == *(u16*)(D_0048A040 + 0xA8)) {
+                } else if (model == models->m_nModelA8) {
                     mask = 8;
-                } else if (model == *(u16*)(D_0048A040 + 0x84)) {
+                } else if (model == models->m_nModel84) {
                     mask = 0x20;
                 }
                 PowerUpSoundInfo info;
@@ -1916,38 +1954,38 @@ extern "C" void FUN_0030b9d8(u8* self, PowerUpKey* key) {
                 info.m_nSoundId = D_00520EF8;
                 info.m_nAction = mask;
                 info.m_nParam = (u8)pickup->m_nQuantity;
-                info.m_nEntity = (u8)*(u32*)(self + 0x9C);
-                u32 syncKey = *(u32*)(D_006EDF34 + 0x68);
-                ProcessPowerUpEffect(&info, *(u32*)(self + 0x9C), &syncKey, 1);
-                pickup->m_nUnk3C = *(u8*)(self + 0x9C);
+                info.m_nEntity = (u8)self->m_nCollectorId;
+                u32 syncKey = netState->m_nSyncKey;
+                ProcessPowerUpEffect(&info, self->m_nCollectorId, &syncKey, 1);
+                pickup->m_nUnk3C = (s8)self->m_nCollectorId;
                 FUN_001ded90(pickup, NULL, NULL, -1, 100, -1);
             } else {
                 u16 model = 0xffff;
                 CEntity* obj = pickup->m_pObject;
-                pickup->m_nUnk3C = *(u8*)(self + 0x9C);
+                pickup->m_nUnk3C = (s8)self->m_nCollectorId;
                 if (obj != NULL) {
                     model = (u16)obj->m_nModelIndex;
                 }
                 PowerUpSoundInfo info;
                 info.m_nType = 10;
                 info.m_nSoundId = D_00520EE8;
-                info.m_nSecondaryType = *(u16*)(self + 8);
+                info.m_nSecondaryType = self->m_nSecondaryType;
                 info.m_pad06 = 0;
                 info.m_nModelLow = (u8)model;
                 info.m_nModelHigh = (u8)(model >> 8);
-                if (*(u32*)(self + 0x9C) == (u32)*(u16*)(D_006EDF34 + 0x3C)) {
-                    u32 syncKey = *(u32*)(D_006EDF34 + 0x68);
+                if (self->m_nCollectorId == (u32)netState->m_nLocalPlayerId) {
+                    u32 syncKey = netState->m_nSyncKey;
                     (void)syncKey;
                     FUN_0030b698();
                 } else {
-                    FUN_001ded90(pickup, NULL, NULL, -1, (s32)*(u8*)(self + 0x9C), -1);
+                    FUN_001ded90(pickup, NULL, NULL, -1, (s32)(u8)self->m_nCollectorId, -1);
                 }
             }
         }
     }
-    u32 id = *(u32*)key;
+    PowerUpKey id = *key;
     void* state = FUN_002bc730(D_007094E8, 0x30);
-    s32 index = FUN_001e2ce0(*(u32*)(self + 0x88));
+    s32 index = FUN_001e2ce0(self->m_nPickupHandle);
     state = FUN_0030b450((UnkPowerUpB418*)state, (u8*)&D_004EA740[index]);
     FUN_0038f5c0(self, &id, state);
 }
@@ -1957,9 +1995,11 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030b9d8);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" bool FUN_0030bc70(void* self, PowerUpBitWriter* writer, PowerUpKey* keyA, PowerUpKey* keyB) {
-    PowerUpDirtyFlags dirty = **(PowerUpDirtyFlags**)((u8*)self + 0x18);
-    if ((s16)(*(u16*)((u8*)keyB + 2) - dirty.m_nBaseFlags) < 0) {
+extern "C" bool WritePowerUpSyncDelta(PowerUpSyncObject* self, PowerUpBitWriter* writer, PowerUpKey* keyA, PowerUpKey* keyB) __asm__("FUN_0030bc70");
+extern "C" bool WritePowerUpSyncDelta(PowerUpSyncObject* self, PowerUpBitWriter* writer, PowerUpKey* keyA, PowerUpKey* keyB) {
+    PowerUpDirtyFlags dirty = **self->m_ppDirtyFlags;
+    u16 keyBSeq = (u16)(keyB->m_abBytes[2] | (keyB->m_abBytes[3] << 8));
+    if ((s16)(keyBSeq - dirty.m_nBaseFlags) < 0) {
         UnkPowerUpB418* state = (UnkPowerUpB418*)FUN_0038e9f8(self, *keyA, NULL);
         FUN_0030be60(self, writer, state, 0xff);
         return true;
