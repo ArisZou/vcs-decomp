@@ -1801,8 +1801,9 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00441778);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-s32 FUN_00441828(void* param_1) {
-    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(param_1, 1);
+s32 LuaGetHandleStateValue(void* luaState) __asm__("FUN_00441828");
+s32 LuaGetHandleStateValue(void* luaState) {
+    ScriptHandle* handle = (ScriptHandle*)FUN_0042baa8(luaState, 1);
     if (handle == NULL) {
         return 0;
     }
@@ -1833,7 +1834,7 @@ s32 FUN_00441828(void* param_1) {
             value = 0;
         }
     }
-    FUN_00109e80(param_1, (f32)value);
+    FUN_00109e80(luaState, (f32)value);
     return 1;
 }
 #else
