@@ -168,6 +168,16 @@ struct ScriptMessageExtra {
     u8 m_pad04[0x0C]; // 0x04..0x0F
 };
 
+struct NetworkSessionInfo {
+    u8 m_pad00[0x3C];
+    u16 m_nLocalPlayerIndex; // 0x3C
+};
+
+struct FrontendPageState {
+    u8 m_pad00[0x40];
+    s32 m_nAction;           // 0x40
+};
+
 struct FrontendCustomWidgetItem {
     u32 m_nId;            // 0x00
     f32 m_fValue;         // 0x04
@@ -1426,9 +1436,9 @@ void FrontendCustomWidget_OnAction(FrontendCustomWidget* self, s32 action) {
         FUN_00470fa8();
     }
     if (FUN_002af330(D_0048F3D0) != 1) {
-        u8* page = FUN_003b5ba8(FUN_00471400());
+        FrontendPageState* page = (FrontendPageState*)FUN_003b5ba8(FUN_00471400());
         if (action == 6) {
-            FUN_00411e70(self, *(s32*)(page + 0x40));
+            FUN_00411e70(self, page->m_nAction);
         }
     }
 }
@@ -1558,7 +1568,7 @@ s32 ScriptCmdSendVehicleMsg(void* luaState) {
         msg.m_nType = D_006EE258;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
             FUN_003289d0(&msg, handle->m_nIndex03, &extra, 1);
         }
@@ -1582,7 +1592,7 @@ s32 ScriptCmdSendVehicleActionA(void* luaState) {
         msg.m_nType = D_006F2760;
         msg.m_nIndex = handle->m_nIndex03;
         msg.m_nId = handle->m_nId08;
-        if (handle->m_nIndex03 == *(u16*)(D_006EDF34 + 0x3C)) {
+        if (handle->m_nIndex03 == ((NetworkSessionInfo*)D_006EDF34)->m_nLocalPlayerIndex) {
             extra.m_nValue = 0;
             FUN_00331590(&msg, handle->m_nIndex03, &extra, 1);
         }
