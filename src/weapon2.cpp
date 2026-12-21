@@ -1143,10 +1143,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3178);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3228(u8* script) {
+s32 ScriptCmd_SetCameraFlagA4(u8* script) __asm__("FUN_002d3228");
+s32 ScriptCmd_SetCameraFlagA4(u8* script) {
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
     s32 cam = FUN_002852a8(0);
-    *(u8*)(cam + 0xA4) = (D_0050DEF8[1] != 0) ? 1 : 0;
+    u8* camFlag = reinterpret_cast<u8*>(cam) + 0xA4;
+    *camFlag = (D_0050DEF8[1] != 0) ? 1 : 0;
     return 0;
 }
 #else
@@ -1154,11 +1156,12 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3228);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3290(u8* script) {
+s32 ScriptCmd_CheckCharState(u8* script) __asm__("FUN_002d3290");
+s32 ScriptCmd_CheckCharState(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    UpdateCompareFlag(script, FUN_00248d28(obj) != 0);
+    s32 pedData = FUN_00237fb0(ped);
+    UpdateCompareFlag(script, FUN_00248d28(pedData) != 0);
     return 0;
 }
 #else
@@ -1166,19 +1169,21 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d3290);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d3368(u8* script) {
-    f32 pos[3];
+s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) __asm__("FUN_002d3368");
+s32 ScriptCmd_SetCharCoordAndTrigger(u8* script) {
+    CVector pos;
     FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    pos[0] = *(f32*)&D_0050DEF8[0];
-    pos[1] = *(f32*)&D_0050DEF8[1];
-    pos[2] = *(f32*)&D_0050DEF8[2];
-    if (pos[2] == -100.0f || pos[2] <= -250.0f) {
-        pos[2] = FUN_00196778(pos[0], pos[1]);
+    f32* paramFloats = reinterpret_cast<f32*>(D_0050DEF8);
+    pos.x = paramFloats[0];
+    pos.y = paramFloats[1];
+    pos.z = paramFloats[2];
+    if (pos.z == -100.0f || pos.z <= -250.0f) {
+        pos.z = FUN_00196778(pos.x, pos.y);
     }
-    FUN_00371730(D_0050DEF8[3], pos);
+    FUN_00371730(D_0050DEF8[3], &pos.x);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32 obj = FUN_00237fb0(ped);
-    FUN_0024a880(obj);
+    s32 pedData = FUN_00237fb0(ped);
+    FUN_0024a880(pedData);
     return 0;
 }
 #else
