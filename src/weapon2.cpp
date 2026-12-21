@@ -746,19 +746,25 @@ void FUN_002d1e68(u8* param_1, u8 param_2) {
 }
 
 #ifdef NON_MATCHING
-void FUN_002d1e70(f32* param_1, u32 param_2) {
-    if (D_00488050 < 16) {
-        f32 dx = param_1[0] - *(f32*)(D_006F44D0 + 0x30);
-        f32 dy = param_1[1] - *(f32*)(D_006F44D0 + 0x34);
-        f32 dz = param_1[2] - *(f32*)(D_006F44D0 + 0x38);
+struct CWindSource {
+    CVectorPad pos;
+    s32 type;
+    u32 pad[3];
+};
+
+static void AddWindSource(const CVectorPad* pos, u32 type) __asm__("FUN_002d1e70");
+static void AddWindSource(const CVectorPad* pos, u32 type) {
+    s32 count = D_00488050;
+    if (count < 16) {
+        const f32* camPos = (const f32*)(D_006F44D0 + 0x30);
+        f32 dx = pos->x - camPos[0];
+        f32 dy = pos->y - camPos[1];
+        f32 dz = pos->z - camPos[2];
         if (Sqrt(dx * dx + dy * dy + dz * dz) < 100.0f) {
-            s32 idx = D_00488050 * 0x20;
-            *(f32*)(D_0051E290 + idx + 0) = param_1[0];
-            *(f32*)(D_0051E290 + idx + 4) = param_1[1];
-            *(f32*)(D_0051E290 + idx + 8) = param_1[2];
-            *(f32*)(D_0051E290 + idx + 12) = param_1[3];
-            *(u32*)(D_0051E290 + 0x10 + D_00488050 * 0x20) = param_2;
-            D_00488050++;
+            CWindSource* sources = (CWindSource*)D_0051E290;
+            sources[count].pos = *pos;
+            sources[count].type = type;
+            D_00488050 = count + 1;
         }
     }
 }
@@ -767,20 +773,20 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1e70);
 #endif
 
 #ifdef NON_MATCHING
-bool FUN_002d1f38(f32* param_1, f32* param_2, f32* param_3) {
-    f32 fVar10 = 0.0f;
-    bool bVar4 = false;
-    f32 fVar9 = 0.0f;
+static bool ApplyWindSources(const CVector* pos, f32* outWindX, f32* outWindY) __asm__("FUN_002d1f38");
+static bool ApplyWindSources(const CVector* pos, f32* outWindX, f32* outWindY) {
+    f32 windY = 0.0f;
+    bool affected = false;
+    f32 windX = 0.0f;
     if (D_00488050 > 0) {
-        f32* pfVar1 = (f32*)D_0051E290;
-        for (s32 i = D_00488050; i != 0; i--, pfVar1 += 8) {
-            s32 type = ((s32*)pfVar1)[4];
-            if (type != 0 && type == 1) {
-                f32 fVar5 = Abs((param_1[2] + 15.0f) - pfVar1[2]);
-                if (fVar5 < 40.0f) {
-                    f32 dx = param_1[0] - pfVar1[0];
-                    f32 dy = param_1[1] - pfVar1[1];
-                    f32 dz = param_1[2] - pfVar1[2];
+        const CWindSource* source = (const CWindSource*)D_0051E290;
+        for (s32 i = D_00488050; i != 0; i--, source++) {
+            if (source->type != 0 && source->type == 1) {
+                f32 heightDiff = Abs((pos->z + 15.0f) - source->pos.z);
+                if (heightDiff < 40.0f) {
+                    f32 dx = pos->x - source->pos.x;
+                    f32 dy = pos->y - source->pos.y;
+                    f32 dz = pos->z - source->pos.z;
                     f32 dist = Sqrt(dx * dx + dy * dy + dz * dz);
                     if (dist < 50.0f) {
                         f32 strength;
@@ -789,30 +795,31 @@ bool FUN_002d1f38(f32* param_1, f32* param_2, f32* param_3) {
                         } else {
                             strength = 1.0f - (dist - 20.0f) * 0.033333335f;
                         }
-                        bVar4 = true;
-                        strength = strength * 0.5f * (1.0f - fVar5 * 0.025f);
-                        fVar10 = (dy * strength) / dist;
-                        fVar9 = (dx * strength) / dist;
+                        affected = true;
+                        strength = strength * 0.5f * (1.0f - heightDiff * 0.025f);
+                        windY = (dy * strength) / dist;
+                        windX = (dx * strength) / dist;
                     }
                 }
             }
         }
     }
-    if (bVar4) {
-        u32 r = FUN_00408058();
-        f32 jitter = (f32)((s32)((r & 0x1F) - 0x10)) * 0.0035f + 1.0f;
-        *param_2 += fVar9 * jitter;
-        *param_3 += fVar10 * jitter;
+    if (affected) {
+        u32 randVal = FUN_00408058();
+        f32 jitter = (f32)((s32)((randVal & 0x1F) - 0x10)) * 0.0035f + 1.0f;
+        *outWindX += windX * jitter;
+        *outWindY += windY * jitter;
     }
-    return bVar4;
+    return affected;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d1f38);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_002d2178(s32 param_1, s32 param_2) {
-    if (param_2 == 0xFFFF && param_1 != 0) {
+static void ResetWindSlots(s32 enable, s32 slotId) __asm__("FUN_002d2178");
+static void ResetWindSlots(s32 enable, s32 slotId) {
+    if (slotId == 0xFFFF && enable != 0) {
         s32 i = 14;
         do {
             i--;
