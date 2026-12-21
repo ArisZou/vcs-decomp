@@ -467,19 +467,20 @@ void FUN_0040d928(void) {
 }
 
 void FUN_0040dc30(void);
-s32 FUN_0040dc50(void);
+s32 MoviePlayer_IsAudioReady(void) __asm__("FUN_0040dc50");
 void FUN_0040e138(void);
 
 #ifdef NON_MATCHING
-s32 FUN_0040d930(void* param_1, u8* param_2, u8* param_3, u32 param_4, s32 param_5) {
-    bool bVar2 = false;
-    s32 iVar6 = *(s32*)(param_3 + 4);
-    s32 iStack_58 = 1;
-    s32 iVar8 = param_5 != 0 ? param_5 : iVar6;
-    iVar8 = iVar6 - iVar8;
-    s32 iVar7 = iVar6;
-    s32 uStack_60[2];
-    while (iStack_58 == 1 && iVar6 > 4 && FUN_0031a548(param_1) != 3) {
+s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s32 skipOffset) __asm__("FUN_0040d930");
+s32 MoviePlayer_Play(void* mpeg, u8* streamBuf, u8* fileStream, u32 allowSkip, s32 skipOffset) {
+    bool playbackStarted = false;
+    s32 bytesRemaining = *(s32*)(fileStream + 4);
+    s32 keepPlaying = 1;
+    s32 skipThreshold = skipOffset != 0 ? skipOffset : bytesRemaining;
+    skipThreshold = bytesRemaining - skipThreshold;
+    s32 readRemaining = bytesRemaining;
+    s32 bufPtrs[2];
+    while (keepPlaying == 1 && bytesRemaining > 4 && FUN_0031a548(mpeg) != 3) {
         FUN_00284390();
         u8* pad = FUN_002852a8(0);
         if (*(s16*)(pad + 10) != 0) {
@@ -494,46 +495,46 @@ s32 FUN_0040d930(void* param_1, u8* param_2, u8* param_3, u32 param_4, s32 param
                 }
             }
         }
-        if (param_4 != 0 || (param_4 = (u32)(iVar6 < iVar8), param_4 != 0)) {
-            u8* p = FUN_002852a8(0);
-            bool bVar1 = false;
-            if (*(s16*)(p + 0x2A) != 0) {
-                bVar1 = (*(s16*)(p + 0x5A) == 0);
+        if (allowSkip != 0 || (allowSkip = (u32)(bytesRemaining < skipThreshold), allowSkip != 0)) {
+            u8* padState = FUN_002852a8(0);
+            bool crossPressed = false;
+            if (*(s16*)(padState + 0x2A) != 0) {
+                crossPressed = (*(s16*)(padState + 0x5A) == 0);
             }
-            if (bVar1) {
-                iStack_58 = 0;
+            if (crossPressed) {
+                keepPlaying = 0;
                 FUN_001ecd30(0);
                 FUN_001ecd98(0);
-                FUN_0031a550(param_1, 1);
+                FUN_0031a550(mpeg, 1);
             }
         }
-        s32 lVar5 = FUN_00365bf0(param_2, &uStack_60[0]);
-        if (iVar7 > 0 && lVar5 > 0xFFFF) {
-            s32 n = FUN_001e7bc0(param_3, uStack_60[0], 0x10000);
-            iVar7 -= n;
-            FUN_00365c20(param_2, n);
+        s32 freeSpace = FUN_00365bf0(streamBuf, &bufPtrs[0]);
+        if (readRemaining > 0 && freeSpace > 0xFFFF) {
+            s32 bytesRead = FUN_001e7bc0(fileStream, bufPtrs[0], 0x10000);
+            readRemaining -= bytesRead;
+            FUN_00365c20(streamBuf, bytesRead);
         }
         FUN_0040dc30();
-        lVar5 = FUN_00365c68(param_2, &uStack_60[1]);
-        if (lVar5 > 0) {
-            s32 n = FUN_00456ce8(param_1, uStack_60[1], lVar5, param_2, *(s32*)(param_2 + 0x50008));
-            iVar6 -= n;
-            FUN_00365cb0(param_2, n);
+        s32 availBytes = FUN_00365c68(streamBuf, &bufPtrs[1]);
+        if (availBytes > 0) {
+            s32 bytesSent = FUN_00456ce8(mpeg, bufPtrs[1], availBytes, streamBuf, *(s32*)(streamBuf + 0x50008));
+            bytesRemaining -= bytesSent;
+            FUN_00365cb0(streamBuf, bytesSent);
         }
         FUN_0040e138();
-        if (!bVar2 && FUN_00288ce0(D_00673094 + D_00486B08) != 0 && FUN_0040dc50() != 0) {
+        if (!playbackStarted && FUN_00288ce0(D_00673094 + D_00486B08) != 0 && MoviePlayer_IsAudioReady() != 0) {
             FUN_003e3570(1);
-            bVar2 = true;
+            playbackStarted = true;
             if (*(s32*)((u8*)&D_006730AC + D_00486B08) != 0) {
                 FUN_001ec760((void*)(D_00486B08 + 0x673038));
-                bVar2 = true;
+                playbackStarted = true;
             }
         }
     }
-    while (FUN_0031a5d0(param_1) == 0) {
+    while (FUN_0031a5d0(mpeg) == 0) {
         FUN_0040dc30();
     }
-    while (FUN_0031a6a8(param_1) == 0 && FUN_0031a548(param_1) != 3) {
+    while (FUN_0031a6a8(mpeg) == 0 && FUN_0031a548(mpeg) != 3) {
         FUN_0040dc30();
     }
     FUN_003e35d8();
@@ -554,7 +555,7 @@ void FUN_0040dc30(void) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0040dc50(void) {
+s32 MoviePlayer_IsAudioReady(void) {
     if (*(s32*)((u8*)&D_006730AC + D_00486B08) == 0) {
         return 1;
     }
@@ -566,12 +567,13 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040dc50);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0040dc98(void) {
+void MoviePlayer_WaitForDiscReady(void) __asm__("FUN_0040dc98");
+void MoviePlayer_WaitForDiscReady(void) {
     while (true) {
         while (true) {
-            s32 l1 = FUN_0044f068();
-            s32 l2 = FUN_0044ed60(1);
-            if (l1 != 1 && l2 != 6) break;
+            s32 discState = FUN_0044f068();
+            s32 driveStatus = FUN_0044ed60(1);
+            if (discState != 1 && driveStatus != 6) break;
             FUN_00468318(1000);
         }
         FUN_0044ed60(0);
@@ -629,7 +631,7 @@ void FUN_0040dd30(void* param_1) {
     *(s32*)((u8*)&D_00672F40 + D_00486B08) = tid;
     FUN_004683e0(tid, D_00486B08 + 0x672F80);
     while (FUN_001e78f0((void*)(D_00486B08 + 0x672F48), param_1) == 0) {
-        FUN_0040dc98();
+        MoviePlayer_WaitForDiscReady();
     }
     s32 ih = AddIntcHandler(2, 0x3E3318, 0);
     *(s32*)(D_00486B08 + 0x673034) = ih;
