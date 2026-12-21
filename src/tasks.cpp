@@ -674,9 +674,9 @@ extern "C" {
     S8_218b40 FUN_00218b40(s32 param_2);
     void SetPedRefEntity3AC(struct TaskPed* ped = 0, struct TaskMatrixEntity* entity = 0) __asm__("FUN_00218b58");
     struct TaskMatrixEntity* GetPedRefEntity3AC(struct TaskPed* ped = 0) __asm__("FUN_00218ba8");
-    u64 FUN_00218bc8(u64 param_1 = 0, s32 param_2 = 0);
-    u64 FUN_00218c20(u64 param_1 = 0, s32 param_2 = 0);
-    void FUN_00218ce8(u64 param_1 = 0);
+    f32* GetPedPathNodePos(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218bc8");
+    f32* GetPedCurrentPathNode2D(f32* outPos = 0, struct TaskPed* ped = 0) __asm__("FUN_00218c20");
+    void UpdatePedTaskTargetFromPath(struct TaskPed* ped = 0) __asm__("FUN_00218ce8");
     u64 FUN_00218d48(s32 param_1 = 0);
     u64 FUN_00218db0(s32 param_1 = 0);
     void FUN_00218e18(s32 param_1 = 0);
@@ -1029,9 +1029,16 @@ struct TaskMatrixEntity {
   f32 matrix[16];
 };
 
+struct TaskPathNode {
+  s16 x;
+  s16 y;
+  s8 z;
+};
+
 struct TaskPed {
   f32 matrix[16];
-  u8 pad_40[0x10];
+  u8 pad_40[0x08];
+  u64 pathFlags48;
   u32 assocGroupId;
   u8 pad_54[0x08];
   u8* vtable;
@@ -1050,7 +1057,9 @@ struct TaskPed {
   s8 moveSpeedTier;
   u8 pad_37C[0x08];
   u32 taskFlags384;
-  u8 pad_388[0x24];
+  u8 pad_388[0x02];
+  s16 pathNodeIndex;
+  TaskPathNode* pathNodes[8];
   TaskMatrixEntity* refEntity3AC;
   u8 pad_3B0[0x58];
   s32 taskValue408;
@@ -2142,63 +2151,45 @@ TaskMatrixEntity* GetPedRefEntity3AC(TaskPed* ped)
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ba8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00218bc8(u64 param_1, s32 param_2)
-{
+f32* GetPedPathNodePos(f32* outPos, TaskPed* ped) {
   if (D_0048A638 == 0) {
-    FUN_0026b428(param_1,*(u32 *)(param_2 + 0x408),*(u64 *)(param_2 + 0x48) >> 0x36 & 0xff)
-    ;
+    FUN_0026b428((u64)outPos, ped->taskValue408, (ped->pathFlags48 >> 0x36) & 0xff);
+  } else {
+    FUN_0017b900((u64)outPos, (s32)ped->taskState360);
   }
-  else {
-    FUN_0017b900(param_1,param_2 + 0x360);
-  }
-  return param_1;
+  return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218bc8);
 #endif
 #ifdef NON_MATCHING
-u64 FUN_00218c20(u64 param_1, s32 param_2)
-{
-  s16 sVar1;
-  s16 *psVar2;
-  f32 *pfVar3;
-  f32 fStack_20;
-  f32 fStack_1c;
-  
-  pfVar3 = (f32 *)param_1;
+f32* GetPedCurrentPathNode2D(f32* outPos, TaskPed* ped) {
   if (D_0048A638 == 0) {
-    psVar2 = *(s16 **)(param_2 + *(s16 *)(param_2 + 0x38a) * 4 + 0x38c);
-    sVar1 = psVar2[1];
-    *pfVar3 = (f32)(s32)*psVar2 * 0.125f;
-    pfVar3[1] = (f32)(s32)sVar1 * 0.125f;
+    TaskPathNode* node = ped->pathNodes[ped->pathNodeIndex];
+    outPos[0] = (f32)node->x * 0.125f;
+    outPos[1] = (f32)node->y * 0.125f;
+  } else {
+    f32 tmp[2];
+    FUN_0017b900(tmp, (s32)ped->taskState360);
+    outPos[0] = tmp[0];
+    outPos[1] = tmp[1];
   }
-  else {
-    FUN_0017b900(&fStack_20,param_2 + 0x360);
-    *pfVar3 = fStack_20;
-    pfVar3[1] = fStack_1c;
-  }
-  return param_1;
+  return outPos;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218c20);
 #endif
 #ifdef NON_MATCHING
-void FUN_00218ce8(u64 param_1)
-{
-  u32 uStack_30;
-  u32 uStack_2c;
-  u32 uStack_20;
-  u32 uStack_1c;
-  u32 uStack_18;
-  
+void UpdatePedTaskTargetFromPath(TaskPed* ped) {
   if (D_0048A638 == 0) {
-    FUN_00218c20((u64)&uStack_30,param_1);
-    uStack_18 = *(u32 *)((s32)param_1 + 0x38);
-    uStack_20 = uStack_30;
-    uStack_1c = uStack_2c;
-    SetPedTaskTargetPos((TaskPed*)param_1, (f32*)&uStack_20);
+    f32 nodePos[2];
+    GetPedCurrentPathNode2D(nodePos, ped);
+    f32 targetPos[3];
+    targetPos[0] = nodePos[0];
+    targetPos[1] = nodePos[1];
+    targetPos[2] = ped->matrix[14];
+    SetPedTaskTargetPos(ped, targetPos);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218ce8);
@@ -2368,7 +2359,7 @@ void FUN_00219018(f32 param_1, u64 param_2)
   f32 fStack_28;
   
   if (D_0048A638 == 0) {
-    FUN_00218bc8((u64)auStack_30,param_2);
+    GetPedPathNodePos((f32*)auStack_30, (TaskPed*)param_2);
     fStack_28 = fStack_28 + param_1;
     SetPedTaskTargetPos((TaskPed*)param_2, (f32*)auStack_30);
   }
