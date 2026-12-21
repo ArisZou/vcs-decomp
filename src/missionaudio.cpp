@@ -6,7 +6,9 @@
 
 class CPed {
 public:
-    u8 m_pad00[0x1C8];
+    u8 m_pad00[0x30];
+    CVector m_vecPos; // 0x30..0x3B
+    u8 m_pad3C[0x1C8 - 0x3C];
     union {
         u64 m_nPedFlags0; // 0x1C8..0x1CF
         struct {
@@ -21,7 +23,9 @@ public:
     void ClearAll() __asm__("FUN_001f2f40");
     bool SetWanderPath(s8 pathStateDest) __asm__("FUN_00206568");
     void SetObjective(s32 objective) __asm__("FUN_003bb4e0");
+    void SetObjective(s32 objective, void* entity) __asm__("FUN_003bb670");
     void SetObjective(s32 objective, const CVector& target) __asm__("FUN_003bc148");
+    void SetObjective(s32 objective, const CVector& target, f32 radius) __asm__("FUN_003bbd68");
     void ClearObjective() __asm__("FUN_003bc778");
 };
 
@@ -760,35 +764,36 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010b920);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010ba10(u8* script) {
-    f32 pos[3];
-    FUN_00254b90(script, script + 0x10, 5, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    f32 x1 = D_0050DEF8[1].f;
-    f32 x2 = D_0050DEF8[3].f;
-    if (x2 < x1) {
-        f32 tmp = x1;
-        x1 = x2;
-        x2 = tmp;
+s32 CmdSetCharObjGuardArea(CRunningScript* script) __asm__("FUN_0010ba10");
+s32 CmdSetCharObjGuardArea(CRunningScript* script) {
+    CVector pos;
+    FUN_00254b90(script, &script->m_nIp, 5, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    f32 infX = D_0050DEF8[1].f;
+    f32 supX = D_0050DEF8[3].f;
+    if (supX < infX) {
+        f32 tmp = infX;
+        infX = supX;
+        supX = tmp;
     }
-    f32 y1 = D_0050DEF8[2].f;
-    f32 y2 = D_0050DEF8[4].f;
-    if (y2 < y1) {
-        f32 tmp = y1;
-        y1 = y2;
-        y2 = tmp;
+    f32 infY = D_0050DEF8[2].f;
+    f32 supY = D_0050DEF8[4].f;
+    if (supY < infY) {
+        f32 tmp = infY;
+        infY = supY;
+        supY = tmp;
     }
-    f32 cx = (x1 + x2) * 0.5f;
-    f32 cy = (y1 + y2) * 0.5f;
-    u8* player = (u8*)FUN_0024a430();
-    f32 dx = cx - x1;
-    f32 dy = cy - y1;
-    pos[2] = (*(f32*)(player + 0x38) - 1.04f) + 0.1f;
+    f32 centerX = (infX + supX) * 0.5f;
+    f32 centerY = (infY + supY) * 0.5f;
+    CPed* player = static_cast<CPed*>(FUN_0024a430());
+    f32 dx = centerX - infX;
+    f32 dy = centerY - infY;
+    pos.z = (player->m_vecPos.z - 1.04f) + 0.1f;
     f32 radius = (dy < dx) ? dx : dy;
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    pos[0] = cx;
-    pos[1] = cy;
-    FUN_003bbd68(radius, ped, 4, pos);
+    ped->bScriptObjectiveCompleted = 0;
+    pos.x = centerX;
+    pos.y = centerY;
+    ped->SetObjective(4, pos, radius); // OBJECTIVE_GUARD_SPOT
     return 0;
 }
 #else
@@ -796,11 +801,12 @@ INCLUDE_ASM("asm/nonmatchings/missionaudio", FUN_0010ba10);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0010bb58(u8* script) {
-    FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb4e0(ped, 6);
+s32 CmdSetCharObjWaitInCar(CRunningScript* script) __asm__("FUN_0010bb58");
+s32 CmdSetCharObjWaitInCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 1, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(6); // OBJECTIVE_WAIT_IN_CAR
     return 0;
 }
 #else
@@ -844,12 +850,13 @@ s32 FUN_0010bd90(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_0010be28(u8* script) {
-    FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    u8* ped = (u8*)FUN_00471788(D_00487A94, D_0050DEF8[0].i);
-    void* veh = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
-    *(u64*)(ped + 0x1c8) &= ~0x10000000000ULL;
-    FUN_003bb670(ped, 16, veh);
+s32 CmdSetCharObjLeaveCar(CRunningScript* script) __asm__("FUN_0010be28");
+s32 CmdSetCharObjLeaveCar(CRunningScript* script) {
+    FUN_00254b90(script, &script->m_nIp, 2, D_0050DEF8);
+    CPed* ped = static_cast<CPed*>(FUN_00471788(D_00487A94, D_0050DEF8[0].i));
+    void* vehicle = FUN_004717d0(D_00487A98, D_0050DEF8[1].i);
+    ped->bScriptObjectiveCompleted = 0;
+    ped->SetObjective(16, vehicle); // OBJECTIVE_LEAVE_CAR
     return 0;
 }
 #else
