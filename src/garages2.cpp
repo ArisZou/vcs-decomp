@@ -1597,15 +1597,16 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0040ffc0);
 #endif
 
 #ifdef NON_MATCHING
-f32 FUN_004101d8(f32 param_1) {
-    union { f32 f; u32 u; } val;
-    val.f = param_1;
-    if (param_1 < 1.0f) {
+f32 NoiseField_Floor(f32 value) __asm__("FUN_004101d8");
+f32 NoiseField_Floor(f32 value) {
+    union { f32 f; u32 u; } bits;
+    bits.f = value;
+    if (value < 1.0f) {
         return 0.0f;
     }
-    u32 shift = (val.u >> 23) + 1;
-    val.u &= ~(0x7FFFFF >> shift);
-    return val.f;
+    u32 shift = (bits.u >> 23) + 1;
+    bits.u &= ~(0x7FFFFF >> shift);
+    return bits.f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_004101d8);
@@ -1622,28 +1623,29 @@ void FUN_00410228(u32* param_1) {
 }
 
 #ifdef NON_MATCHING
-void FUN_00410290(u32* param_1, s32 param_2) {
-    u32* rows = (u32*)param_1[param_2 + 2];
-    u32 (*fn)(void) = (u32 (*)(void))param_1[12];
+void NoiseField_FillLayer(NoiseField* field, s32 layerIdx) __asm__("FUN_00410290");
+void NoiseField_FillLayer(NoiseField* field, s32 layerIdx) {
+    u32** rows = field->layers[layerIdx];
+    f32 (*nextRand)(void) = reinterpret_cast<f32 (*)(void)>(field->randFn);
     u32 x = 0;
     do {
-        u32* p0 = (u32*)rows[x];
-        u32* p = p0;
+        f32* row = reinterpret_cast<f32*>(rows[x]);
+        f32* dst = row;
         u32 y = 0;
         do {
-            p[0] = fn();
-            p[1] = fn();
-            p[2] = fn();
-            p[3] = fn();
-            p += 4;
+            dst[0] = nextRand();
+            dst[1] = nextRand();
+            dst[2] = nextRand();
+            dst[3] = nextRand();
+            dst += 4;
             y++;
-        } while ((y >> (param_1[1] & 0x1F)) == 0);
-        p0[y * 4 + 0] = p0[0];
-        p0[y * 4 + 1] = p0[1];
-        p0[y * 4 + 2] = p0[2];
-        p0[y * 4 + 3] = p0[3];
+        } while ((y >> (field->shiftY & 0x1F)) == 0);
+        row[y * 4 + 0] = row[0];
+        row[y * 4 + 1] = row[1];
+        row[y * 4 + 2] = row[2];
+        row[y * 4 + 3] = row[3];
         x++;
-    } while ((x >> (param_1[0] & 0x1F)) == 0);
+    } while ((x >> (field->shiftX & 0x1F)) == 0);
 }
 #else
 __asm__(".balign 8\n");
@@ -1652,31 +1654,57 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410290);
 
 INCLUDE_ASM("asm/nonmatchings/garages2", func_00410378);
 
+struct GaragesList {
+    u32 begin;
+    u32 end;
+    u32 reserved;
+    u32 capacity;
+};
+
+struct GaragesNode {
+    u8 base[0x28];
+    void* vtable;
+    u32 unk2C;
+    u32 unk30;
+    u32 unk34;
+    u8 label[0x10];
+    u32 unk48;
+    u32 unk4C;
+    u32 color;
+    u32 unk54;
+    f32 paramA;
+    f32 paramB;
+    u32 unk60;
+    u32 unk64;
+    u16 unk68;
+    u16 pad6A;
+    GaragesList lists[7];
+};
+
 #ifdef NON_MATCHING
-u8* FUN_00410380(u8* param_1) {
-    u8 dummy[32];
-    FUN_00279ab8(param_1);
-    *(u32*)(param_1 + 0x2C) = 0;
-    *(u32*)(param_1 + 0x30) = 0;
-    *(u32*)(param_1 + 0x34) = 0;
-    *(void**)(param_1 + 0x28) = D_00491EB8;
-    FUN_00471070(param_1 + 0x38, 0x4C7AE0, dummy);
-    *(u32*)(param_1 + 0x48) = 0;
-    *(u32*)(param_1 + 0x4C) = 0;
-    FUN_003287d8(param_1 + 0x50, 0xFF, 0xFF, 0xFF, 0xFF);
-    *(f32*)(param_1 + 0x58) = 0.5f;
-    *(f32*)(param_1 + 0x5C) = 0.7f;
-    *(u16*)(param_1 + 0x68) = 1;
-    *(u32*)(param_1 + 0x60) = 0;
-    *(u32*)(param_1 + 0x64) = 1;
-    u32* p = (u32*)(param_1 + 0x6C);
-    for (s32 i = 6; i >= 0; i--) {
-        p[0] = 0;
-        p[1] = 0;
-        p[3] = 0;
-        p += 4;
+GaragesNode* GaragesNode_Init(GaragesNode* node) __asm__("FUN_00410380");
+GaragesNode* GaragesNode_Init(GaragesNode* node) {
+    u8 scratch[32];
+    FUN_00279ab8(node);
+    node->unk2C = 0;
+    node->unk30 = 0;
+    node->unk34 = 0;
+    node->vtable = D_00491EB8;
+    FUN_00471070(node->label, 0x4C7AE0, scratch);
+    node->unk48 = 0;
+    node->unk4C = 0;
+    FUN_003287d8(&node->color, 0xFF, 0xFF, 0xFF, 0xFF);
+    node->paramA = 0.5f;
+    node->paramB = 0.7f;
+    node->unk68 = 1;
+    node->unk60 = 0;
+    node->unk64 = 1;
+    for (s32 i = 0; i < 7; i++) {
+        node->lists[i].begin = 0;
+        node->lists[i].end = 0;
+        node->lists[i].capacity = 0;
     }
-    return param_1;
+    return node;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/garages2", FUN_00410380);
