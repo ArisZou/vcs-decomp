@@ -300,9 +300,60 @@ struct sRadarBuildingInfo {
 CRadar* CRadar_Construct(CRadar* radar) {
     radar->m_pVTable = D_0048F550;
     radar->m_nMapLegendCounter = 1;
-    for (s32 i = 0; i < 54; i++) {
-        FUN_003dfb58(&radar->m_RadarSprites[i]);
-    }
+    FUN_003dfb58(&radar->m_RadarSprites[0]);
+    FUN_003dfb58(&radar->m_RadarSprites[1]);
+    FUN_003dfb58(&radar->m_RadarSprites[2]);
+    FUN_003dfb58(&radar->m_RadarSprites[3]);
+    FUN_003dfb58(&radar->m_RadarSprites[4]);
+    FUN_003dfb58(&radar->m_RadarSprites[5]);
+    FUN_003dfb58(&radar->m_RadarSprites[6]);
+    FUN_003dfb58(&radar->m_RadarSprites[7]);
+    FUN_003dfb58(&radar->m_RadarSprites[8]);
+    FUN_003dfb58(&radar->m_RadarSprites[9]);
+    FUN_003dfb58(&radar->m_RadarSprites[10]);
+    FUN_003dfb58(&radar->m_RadarSprites[11]);
+    FUN_003dfb58(&radar->m_RadarSprites[12]);
+    FUN_003dfb58(&radar->m_RadarSprites[13]);
+    FUN_003dfb58(&radar->m_RadarSprites[14]);
+    FUN_003dfb58(&radar->m_RadarSprites[15]);
+    FUN_003dfb58(&radar->m_RadarSprites[16]);
+    FUN_003dfb58(&radar->m_RadarSprites[17]);
+    FUN_003dfb58(&radar->m_RadarSprites[18]);
+    FUN_003dfb58(&radar->m_RadarSprites[19]);
+    FUN_003dfb58(&radar->m_RadarSprites[20]);
+    FUN_003dfb58(&radar->m_RadarSprites[21]);
+    FUN_003dfb58(&radar->m_RadarSprites[22]);
+    FUN_003dfb58(&radar->m_RadarSprites[23]);
+    FUN_003dfb58(&radar->m_RadarSprites[24]);
+    FUN_003dfb58(&radar->m_RadarSprites[25]);
+    FUN_003dfb58(&radar->m_RadarSprites[26]);
+    FUN_003dfb58(&radar->m_RadarSprites[27]);
+    FUN_003dfb58(&radar->m_RadarSprites[28]);
+    FUN_003dfb58(&radar->m_RadarSprites[29]);
+    FUN_003dfb58(&radar->m_RadarSprites[30]);
+    FUN_003dfb58(&radar->m_RadarSprites[31]);
+    FUN_003dfb58(&radar->m_RadarSprites[32]);
+    FUN_003dfb58(&radar->m_RadarSprites[33]);
+    FUN_003dfb58(&radar->m_RadarSprites[34]);
+    FUN_003dfb58(&radar->m_RadarSprites[35]);
+    FUN_003dfb58(&radar->m_RadarSprites[36]);
+    FUN_003dfb58(&radar->m_RadarSprites[37]);
+    FUN_003dfb58(&radar->m_RadarSprites[38]);
+    FUN_003dfb58(&radar->m_RadarSprites[39]);
+    FUN_003dfb58(&radar->m_RadarSprites[40]);
+    FUN_003dfb58(&radar->m_RadarSprites[41]);
+    FUN_003dfb58(&radar->m_RadarSprites[42]);
+    FUN_003dfb58(&radar->m_RadarSprites[43]);
+    FUN_003dfb58(&radar->m_RadarSprites[44]);
+    FUN_003dfb58(&radar->m_RadarSprites[45]);
+    FUN_003dfb58(&radar->m_RadarSprites[46]);
+    FUN_003dfb58(&radar->m_RadarSprites[47]);
+    FUN_003dfb58(&radar->m_RadarSprites[48]);
+    FUN_003dfb58(&radar->m_RadarSprites[49]);
+    FUN_003dfb58(&radar->m_RadarSprites[50]);
+    FUN_003dfb58(&radar->m_RadarSprites[51]);
+    FUN_003dfb58(&radar->m_RadarSprites[52]);
+    FUN_003dfb58(&radar->m_RadarSprites[53]);
     radar->m_bFrontendOpen = 0;
     radar->m_fMapCentreX = 0.0f;
     radar->m_fMapCentreY = 0.0f;
@@ -355,23 +406,63 @@ void FUN_00110a88(u8* radar, u32 val) {
 
 #ifdef NON_MATCHING
 void CRadar_LoadTextures(CRadar* radar) {
-    static const char* const sSpriteNames[54] = {
-        D_0049A140, D_0049A150, D_0049A158, D_0049A168, D_0049A170, D_0049A180,
-        D_0049A190, D_0049A1A0, D_0049A1A8, D_0049A1B0, D_0049A1C0, D_0049A1D0,
-        D_0049A1E0, D_0049A1E8, D_0049A1F8, D_0049A208, D_0049A218, D_0049A220,
-        D_0049A228, D_0049A238, D_0049A248, D_0049A258, D_0049A268, D_0049A278,
-        D_0049A288, D_0049A298, D_0049A2A8, D_0049A2B8, D_0049A2C8, D_0049A2D8,
-        D_0049A2F0, D_0049A308, D_0049A318, D_0049A328, D_0049A338, D_0049A348,
-        D_0049A358, D_0049A368, D_0049A378, D_0049A388, D_0049A398, D_0049A3A8,
-        D_0049A3B8, D_0049A3C8, D_0049A3D8, D_0049A3E8, D_0049A3F8, D_0049A408,
-        D_0049A418, D_0049A428, D_0049A438, D_0049A448, D_0049A458, D_0049A468,
-    };
     FUN_003a5b40();
     s32 slot = FUN_003a5830(D_0049A138);
     FUN_003a5ad8(slot);
-    for (s32 i = 0; i < 54; i++) {
-        FUN_003dfbc8(&radar->m_RadarSprites[i], sSpriteNames[i]);
-    }
+    FUN_003dfbc8(&radar->m_RadarSprites[0], D_0049A140);
+    FUN_003dfbc8(&radar->m_RadarSprites[1], D_0049A150);
+    FUN_003dfbc8(&radar->m_RadarSprites[2], D_0049A158);
+    FUN_003dfbc8(&radar->m_RadarSprites[3], D_0049A168);
+    FUN_003dfbc8(&radar->m_RadarSprites[4], D_0049A170);
+    FUN_003dfbc8(&radar->m_RadarSprites[5], D_0049A180);
+    FUN_003dfbc8(&radar->m_RadarSprites[6], D_0049A190);
+    FUN_003dfbc8(&radar->m_RadarSprites[7], D_0049A1A0);
+    FUN_003dfbc8(&radar->m_RadarSprites[8], D_0049A1A8);
+    FUN_003dfbc8(&radar->m_RadarSprites[9], D_0049A1B0);
+    FUN_003dfbc8(&radar->m_RadarSprites[10], D_0049A1C0);
+    FUN_003dfbc8(&radar->m_RadarSprites[11], D_0049A1D0);
+    FUN_003dfbc8(&radar->m_RadarSprites[12], D_0049A1E0);
+    FUN_003dfbc8(&radar->m_RadarSprites[13], D_0049A1E8);
+    FUN_003dfbc8(&radar->m_RadarSprites[14], D_0049A1F8);
+    FUN_003dfbc8(&radar->m_RadarSprites[15], D_0049A208);
+    FUN_003dfbc8(&radar->m_RadarSprites[16], D_0049A218);
+    FUN_003dfbc8(&radar->m_RadarSprites[17], D_0049A220);
+    FUN_003dfbc8(&radar->m_RadarSprites[18], D_0049A228);
+    FUN_003dfbc8(&radar->m_RadarSprites[19], D_0049A238);
+    FUN_003dfbc8(&radar->m_RadarSprites[20], D_0049A248);
+    FUN_003dfbc8(&radar->m_RadarSprites[21], D_0049A258);
+    FUN_003dfbc8(&radar->m_RadarSprites[22], D_0049A268);
+    FUN_003dfbc8(&radar->m_RadarSprites[23], D_0049A278);
+    FUN_003dfbc8(&radar->m_RadarSprites[24], D_0049A288);
+    FUN_003dfbc8(&radar->m_RadarSprites[25], D_0049A298);
+    FUN_003dfbc8(&radar->m_RadarSprites[26], D_0049A2A8);
+    FUN_003dfbc8(&radar->m_RadarSprites[27], D_0049A2B8);
+    FUN_003dfbc8(&radar->m_RadarSprites[28], D_0049A2C8);
+    FUN_003dfbc8(&radar->m_RadarSprites[29], D_0049A2D8);
+    FUN_003dfbc8(&radar->m_RadarSprites[30], D_0049A2F0);
+    FUN_003dfbc8(&radar->m_RadarSprites[31], D_0049A308);
+    FUN_003dfbc8(&radar->m_RadarSprites[32], D_0049A318);
+    FUN_003dfbc8(&radar->m_RadarSprites[33], D_0049A328);
+    FUN_003dfbc8(&radar->m_RadarSprites[34], D_0049A338);
+    FUN_003dfbc8(&radar->m_RadarSprites[35], D_0049A348);
+    FUN_003dfbc8(&radar->m_RadarSprites[36], D_0049A358);
+    FUN_003dfbc8(&radar->m_RadarSprites[37], D_0049A368);
+    FUN_003dfbc8(&radar->m_RadarSprites[38], D_0049A378);
+    FUN_003dfbc8(&radar->m_RadarSprites[39], D_0049A388);
+    FUN_003dfbc8(&radar->m_RadarSprites[40], D_0049A398);
+    FUN_003dfbc8(&radar->m_RadarSprites[41], D_0049A3A8);
+    FUN_003dfbc8(&radar->m_RadarSprites[42], D_0049A3B8);
+    FUN_003dfbc8(&radar->m_RadarSprites[43], D_0049A3C8);
+    FUN_003dfbc8(&radar->m_RadarSprites[44], D_0049A3D8);
+    FUN_003dfbc8(&radar->m_RadarSprites[45], D_0049A3E8);
+    FUN_003dfbc8(&radar->m_RadarSprites[46], D_0049A3F8);
+    FUN_003dfbc8(&radar->m_RadarSprites[47], D_0049A408);
+    FUN_003dfbc8(&radar->m_RadarSprites[48], D_0049A418);
+    FUN_003dfbc8(&radar->m_RadarSprites[49], D_0049A428);
+    FUN_003dfbc8(&radar->m_RadarSprites[50], D_0049A438);
+    FUN_003dfbc8(&radar->m_RadarSprites[51], D_0049A448);
+    FUN_003dfbc8(&radar->m_RadarSprites[52], D_0049A458);
+    FUN_003dfbc8(&radar->m_RadarSprites[53], D_0049A468);
     FUN_003a5b68();
 }
 #else
@@ -2458,12 +2549,24 @@ INCLUDE_ASM("asm/nonmatchings/radar", FUN_00119918);
 void CRadar_InitialiseSpritePointers(s32 bInit, s32 spriteIndex) {
     if (spriteIndex == 0xFFFF && bInit != 0) {
         D_004D3D88[0] = NULL;
-        for (s32 i = 0; i < 54; i++) {
-            if (D_0048F548 == NULL) {
-                FUN_00471a48();
-            }
-            D_004D3D88[i + 1] = &D_0048F548->m_RadarSprites[i];
-        }
+        #define SET_RADAR_SPRITE(i) \
+            if (D_0048F548 == NULL) { FUN_00471a48(); } \
+            D_004D3D88[(i) + 1] = &D_0048F548->m_RadarSprites[i]
+        SET_RADAR_SPRITE(0);  SET_RADAR_SPRITE(1);  SET_RADAR_SPRITE(2);  SET_RADAR_SPRITE(3);
+        SET_RADAR_SPRITE(4);  SET_RADAR_SPRITE(5);  SET_RADAR_SPRITE(6);  SET_RADAR_SPRITE(7);
+        SET_RADAR_SPRITE(8);  SET_RADAR_SPRITE(9);  SET_RADAR_SPRITE(10); SET_RADAR_SPRITE(11);
+        SET_RADAR_SPRITE(12); SET_RADAR_SPRITE(13); SET_RADAR_SPRITE(14); SET_RADAR_SPRITE(15);
+        SET_RADAR_SPRITE(16); SET_RADAR_SPRITE(17); SET_RADAR_SPRITE(18); SET_RADAR_SPRITE(19);
+        SET_RADAR_SPRITE(20); SET_RADAR_SPRITE(21); SET_RADAR_SPRITE(22); SET_RADAR_SPRITE(23);
+        SET_RADAR_SPRITE(24); SET_RADAR_SPRITE(25); SET_RADAR_SPRITE(26); SET_RADAR_SPRITE(27);
+        SET_RADAR_SPRITE(28); SET_RADAR_SPRITE(29); SET_RADAR_SPRITE(30); SET_RADAR_SPRITE(31);
+        SET_RADAR_SPRITE(32); SET_RADAR_SPRITE(33); SET_RADAR_SPRITE(34); SET_RADAR_SPRITE(35);
+        SET_RADAR_SPRITE(36); SET_RADAR_SPRITE(37); SET_RADAR_SPRITE(38); SET_RADAR_SPRITE(39);
+        SET_RADAR_SPRITE(40); SET_RADAR_SPRITE(41); SET_RADAR_SPRITE(42); SET_RADAR_SPRITE(43);
+        SET_RADAR_SPRITE(44); SET_RADAR_SPRITE(45); SET_RADAR_SPRITE(46); SET_RADAR_SPRITE(47);
+        SET_RADAR_SPRITE(48); SET_RADAR_SPRITE(49); SET_RADAR_SPRITE(50); SET_RADAR_SPRITE(51);
+        SET_RADAR_SPRITE(52); SET_RADAR_SPRITE(53);
+        #undef SET_RADAR_SPRITE
     }
 }
 #else
