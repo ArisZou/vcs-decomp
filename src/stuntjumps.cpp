@@ -2753,14 +2753,34 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274b70);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00274c08(s32 mgr, s32 port, const void* name) {
-    if (FUN_00275068(mgr, port) == 0x1b) {
-        s32 p = mgr + port * 0x4c0 + 0x120;
+struct MemCardDirEntry {
+    u8 pad00[0x20];
+    char name[0x20]; // 0x20
+};
+
+struct MemCardPort {
+    s32 portIndex;                 // 0x00 (mgr + port * 0x4c0 + 0xc0)
+    u8 pad04[0x3c];
+    MemCardDirEntry dirTable[0xf]; // 0x40 (mgr + port * 0x4c0 + 0x100)
+    u8 pad400[0xc0];
+};
+
+struct MemCardManager {
+    u8 pad00[0x54];
+    s32 lastResult;        // 0x54
+    u8 pad58[0x68];
+    MemCardPort ports[2];  // 0xc0
+};
+
+u32 MemCard_FileExists(MemCardManager* mgr, s32 port, const char* fileName) __asm__("FUN_00274c08");
+u32 MemCard_FileExists(MemCardManager* mgr, s32 port, const char* fileName) {
+    if (FUN_00275068(reinterpret_cast<s32>(mgr), port) == 0x1b) {
+        MemCardDirEntry* entry = mgr->ports[port].dirTable;
         for (s32 i = 0; i < 0xf; i++) {
-            if (FUN_0045d41c(name, (const void*)p) == 0) {
+            if (FUN_0045d41c(fileName, entry->name) == 0) {
                 return 1;
             }
-            p += 0x40;
+            entry++;
         }
     }
     return 0;
@@ -2866,22 +2886,23 @@ u32 FUN_00274eb0(s32 mgr, s32 port, s32 a2, s32 a3, s32 a4, s32 a5) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00274fd0(s32 mgr, s32 port) {
-    s32 buf[4];
-    buf[0] = 0x10;
-    s32 r = FUN_00274de8(mgr, port);
-    if (r == 0x1b) {
-        FUN_00450440(*(s32*)(port * 0x4c0 + mgr + 0xc0), 0);
-        FUN_0044fe80(0, &buf[0], &buf[1]);
-        if (buf[1] < 0) {
-            r = 0xd;
-            *(s32*)(mgr + 0x54) = 0xd;
+s32 MemCard_Format(MemCardManager* mgr, s32 port) __asm__("FUN_00274fd0");
+s32 MemCard_Format(MemCardManager* mgr, s32 port) {
+    s32 cmd = 0x10;
+    s32 syncResult = 0;
+    s32 status = FUN_00274de8(reinterpret_cast<s32>(mgr), port);
+    if (status == 0x1b) {
+        FUN_00450440(mgr->ports[port].portIndex, 0);
+        FUN_0044fe80(0, &cmd, &syncResult);
+        if (syncResult < 0) {
+            status = 0xd;
+            mgr->lastResult = 0xd;
         } else {
-            r = 0x1b;
-            *(s32*)(mgr + 0x54) = 0x1b;
+            status = 0x1b;
+            mgr->lastResult = 0x1b;
         }
     }
-    return r;
+    return status;
 }
 #else
 __asm__(".balign 8\n");
@@ -2889,25 +2910,26 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00274fd0);
 #endif
 
 #ifdef NON_MATCHING
-u32 FUN_00275068(s32 mgr, s32 port) {
-    s32 buf[4];
-    buf[0] = 0xd;
-    FUN_00276488(mgr, port);
-    FUN_00450120(*(s32*)(mgr + port * 0x4c0 + 0xc0), 0, D_004B0148, 0, 0xf, (void*)(port * 0x4c0 + mgr + 0x100));
-    FUN_0044fe80(0, &buf[0], &buf[1]);
-    u32 r = 0x1b;
-    if (buf[1] < 0) {
-        if (buf[1] == -2) {
-            r = 1;
-        } else if (buf[1] == -4) {
-            r = 0xe;
+u32 MemCard_GetDir(MemCardManager* mgr, s32 port) __asm__("FUN_00275068");
+u32 MemCard_GetDir(MemCardManager* mgr, s32 port) {
+    s32 cmd = 0xd;
+    s32 syncResult = 0;
+    FUN_00276488(reinterpret_cast<s32>(mgr), port);
+    FUN_00450120(mgr->ports[port].portIndex, 0, D_004B0148, 0, 0xf, mgr->ports[port].dirTable);
+    FUN_0044fe80(0, &cmd, &syncResult);
+    u32 status = 0x1b;
+    if (syncResult < 0) {
+        if (syncResult == -2) {
+            status = 1;
+        } else if (syncResult == -4) {
+            status = 0xe;
         } else {
-            *(s32*)(mgr + 0x54) = 0;
+            mgr->lastResult = 0;
             return 0;
         }
     }
-    *(u32*)(mgr + 0x54) = r;
-    return r;
+    mgr->lastResult = status;
+    return status;
 }
 #else
 __asm__(".balign 8\n");
