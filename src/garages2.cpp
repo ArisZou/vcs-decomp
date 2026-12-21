@@ -4917,28 +4917,33 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a358);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041a470(u8* script) {
+s32 CmdIsPedOfModelNearChar3D(u8* script) __asm__("FUN_0041a470");
+s32 CmdIsPedOfModelNearChar3D(u8* script) {
     CollectParameters(script, 6);
-    u8* ped = GetPed(PARAM_I(0));
-    f32 x1 = *(f32*)(ped + 0x30) - PARAM_F(1);
-    f32 x2 = *(f32*)(ped + 0x30) + PARAM_F(1);
-    f32 y1 = *(f32*)(ped + 0x34) - PARAM_F(2);
-    f32 y2 = *(f32*)(ped + 0x34) + PARAM_F(2);
-    f32 z1 = *(f32*)(ped + 0x38) - PARAM_F(3);
-    f32 z2 = *(f32*)(ped + 0x38) + PARAM_F(3);
-    bool res = false;
-    for (s32 i = D_00487A94[2] - 1; i >= 0 && !res; i--) {
-        u8* p = NULL;
-        if (i < D_00487A94[2] && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
-            p = (u8*)(D_00487A94[0] + i * 0xD20);
+    CEntity* targetPed = (CEntity*)GetPed(PARAM_I(0));
+    const CVectorPad& pos = targetPed->m_matrix.pos;
+    f32 x1 = pos.x - PARAM_F(1);
+    f32 x2 = pos.x + PARAM_F(1);
+    f32 y1 = pos.y - PARAM_F(2);
+    f32 y2 = pos.y + PARAM_F(2);
+    f32 z1 = pos.z - PARAM_F(3);
+    f32 z2 = pos.z + PARAM_F(3);
+    s32 model1 = PARAM_I(4);
+    s32 model2 = PARAM_I(5);
+    bool found = false;
+    s32 poolSize = D_00487A94[2];
+    for (s32 i = poolSize - 1; i >= 0 && !found; i--) {
+        CPed* ped = NULL;
+        if (i < poolSize && !(*(u8*)(D_00487A94[1] + i) & 0x80)) {
+            ped = (CPed*)(D_00487A94[0] + i * 0xD20);
         }
-        if (p != NULL && (*(s16*)(p + 0x56) == PARAM_I(4) || *(s16*)(p + 0x56) == PARAM_I(5))) {
-            if (FUN_003a6238(x1, y1, z1, x2, y2, z2, p) != 0) {
-                res = true;
+        if (ped != NULL && (ped->m_nModelIndex == model1 || ped->m_nModelIndex == model2)) {
+            if (FUN_003a6238(x1, y1, z1, x2, y2, z2, ped) != 0) {
+                found = true;
             }
         }
     }
-    UpdateCompareFlag(script, res);
+    UpdateCompareFlag(script, found);
     return 0;
 }
 #else
@@ -4967,38 +4972,40 @@ s32 FUN_0041a720(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_0041a770(u8* script) {
+s32 CmdCreateRandomCharAsDriver(u8* script) __asm__("FUN_0041a770");
+s32 CmdCreateRandomCharAsDriver(u8* script) {
     CollectParameters(script, 1);
-    u8* veh = GetVehicle(PARAM_I(0));
-    u8* ped = (u8*)FUN_002b3ca0(veh, 1);
+    u8* vehicle = GetVehicle(PARAM_I(0));
+    CPed* ped = (CPed*)FUN_002b3ca0(vehicle, 1);
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
         return 0;
     }
     FUN_00219590(ped, 2);
-    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
-    u64 flags = *(u64*)(ped + 0x1C8);
-    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
-    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
-        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    ped->m_nPedFlags &= ~0x0000000010000000ULL;
+    u64 flags = ped->m_nPedFlags0;
+    ped->m_nPedFlags0 = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
+        ped->m_nPedFlags0 = flags & ~0x02000000000C0000ULL;
     }
     f32 pos[4];
-    pos[0] = *(f32*)(veh + 0x30);
-    pos[1] = *(f32*)(veh + 0x34);
-    pos[2] = *(f32*)(veh + 0x38);
-    pos[3] = *(f32*)(veh + 0x3C);
-    FUN_002195d8(ped, veh);
+    pos[0] = *(f32*)(vehicle + 0x30);
+    pos[1] = *(f32*)(vehicle + 0x34);
+    pos[2] = *(f32*)(vehicle + 0x38);
+    pos[3] = *(f32*)(vehicle + 0x3C);
+    FUN_002195d8(ped, vehicle);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, 0x37);
-    FUN_0030aac8(ped, veh, 1);
-    FUN_003f3918(veh, ped);
-    *(u64*)(veh + 0x48) = (*(u64*)(veh + 0x48) & ~0x1F0ULL) | 0x30ULL;
-    if (*(s32*)(veh + 0x354) != 1 && *(s32*)(veh + 0x354) != 2) {
-        veh[0x215] = 0;
+    FUN_00219340(ped, CPed::PED_DRIVING);
+    FUN_0030aac8(ped, vehicle, 1);
+    FUN_003f3918(vehicle, ped);
+    *(u64*)(vehicle + 0x48) = (*(u64*)(vehicle + 0x48) & ~0x1F0ULL) | 0x30ULL;
+    s32 vehicleType = *(s32*)(vehicle + 0x354);
+    if (vehicleType != 1 && vehicleType != 2) {
+        vehicle[0x215] = 0;
     }
-    *(u64*)(veh + 0x260) |= 0x100000000000ULL;
-    ped[0x138] = FUN_00367880(D_00488C60, pos);
+    *(u64*)(vehicle + 0x260) |= 0x100000000000ULL;
+    ((u8*)ped)[0x138] = FUN_00367880(D_00488C60, pos);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
@@ -5012,37 +5019,39 @@ INCLUDE_ASM("asm/nonmatchings/garages2", FUN_0041a770);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0041a9a8(u8* script) {
+s32 CmdCreateRandomCharAsPassenger(u8* script) __asm__("FUN_0041a9a8");
+s32 CmdCreateRandomCharAsPassenger(u8* script) {
     CollectParameters(script, 2);
-    u8* veh = GetVehicle(PARAM_I(0));
-    u8* ped = (u8*)FUN_002b3ca0(veh, 0);
+    u8* vehicle = GetVehicle(PARAM_I(0));
+    CPed* ped = (CPed*)FUN_002b3ca0(vehicle, 0);
     if (ped == NULL) {
         PARAM_I(0) = -1;
         StoreParameters(script, 1);
         return 0;
     }
     FUN_00219590(ped, 2);
-    *(u64*)(ped + 0x1D0) &= ~0x0000000010000000ULL;
-    u64 flags = *(u64*)(ped + 0x1C8);
-    *(u64*)(ped + 0x1C8) = flags & ~0x0200000000040000ULL;
-    if (*(u64*)(veh + 0x260) & 0x2000000000000ULL) {
-        *(u64*)(ped + 0x1C8) = flags & ~0x02000000000C0000ULL;
+    ped->m_nPedFlags &= ~0x0000000010000000ULL;
+    u64 flags = ped->m_nPedFlags0;
+    ped->m_nPedFlags0 = flags & ~0x0200000000040000ULL;
+    if (*(u64*)(vehicle + 0x260) & 0x2000000000000ULL) {
+        ped->m_nPedFlags0 = flags & ~0x02000000000C0000ULL;
     }
     f32 pos[4];
-    pos[0] = *(f32*)(veh + 0x30);
-    pos[1] = *(f32*)(veh + 0x34);
-    pos[2] = *(f32*)(veh + 0x38);
-    pos[3] = *(f32*)(veh + 0x3C);
-    ped[0x138] = FUN_00367880(D_00488C60, pos);
-    if (PARAM_I(1) < 0) {
-        FUN_003e87c0(veh, ped);
+    pos[0] = *(f32*)(vehicle + 0x30);
+    pos[1] = *(f32*)(vehicle + 0x34);
+    pos[2] = *(f32*)(vehicle + 0x38);
+    pos[3] = *(f32*)(vehicle + 0x3C);
+    ((u8*)ped)[0x138] = FUN_00367880(D_00488C60, pos);
+    s32 seat = PARAM_I(1);
+    if (seat < 0) {
+        FUN_003e87c0(vehicle, ped);
     } else {
-        FUN_003e8930(veh, ped, (u8)PARAM_I(1));
+        FUN_003e8930(vehicle, ped, (u8)seat);
     }
-    FUN_002195d8(ped, veh);
+    FUN_002195d8(ped, vehicle);
     FUN_00219cb8(ped, 1);
-    FUN_00219340(ped, 0x37);
-    FUN_0030aac8(ped, veh, 0);
+    FUN_00219340(ped, CPed::PED_DRIVING);
+    FUN_0030aac8(ped, vehicle, 0);
     FUN_00412088(ped);
     PARAM_I(0) = FUN_004701b8(D_00487A94, ped);
     StoreParameters(script, 1);
