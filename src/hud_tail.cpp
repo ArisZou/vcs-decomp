@@ -461,14 +461,14 @@ void  FUN_00115590(void*, s32, s32);
 s32   FUN_00287490(CPad*);
 s32   FUN_002874e0(CPad*);
 CEntity* FUN_0024a430(void);
-void  FUN_004405d8(FrontendCustomWidget*);
+void  FrontendCustomWidget_ReorderSelection(FrontendCustomWidget*) __asm__("FUN_004405d8");
 void  FUN_00440ab8(void*);
 void  FUN_00440ac0(void*);
 void  FUN_00440b60(u8*);
 void  FUN_0043feb0(void);
 void  FrontendCustomWidget_UpdateSelection(FrontendCustomWidget*) __asm__("FUN_0043ff50");
-void  FUN_00440420(FrontendCustomWidget*, s32);
-void  FUN_004404e8(FrontendCustomWidget*, s32);
+void  FrontendCustomWidget_ScrollUp(FrontendCustomWidget*, s32) __asm__("FUN_00440420");
+void  FrontendCustomWidget_ScrollDown(FrontendCustomWidget*, s32) __asm__("FUN_004404e8");
 void  FUN_00445820(void);
 u32   FUN_00445be0(u32*, u32, void*, u32, u32*);
 s32   FUN_004469c0(EhFrameFDE*);
@@ -1039,7 +1039,7 @@ void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
             self->m_nUnk11C = 0;
             FUN_0043feb0();
             FrontendCustomWidget_UpdateSelection(self);
-            FUN_004405d8(self);
+            FrontendCustomWidget_ReorderSelection(self);
             FUN_00440ab8(self);
             FUN_00440ac0(self);
             FUN_00440af8(self, 0);
@@ -1102,9 +1102,9 @@ void FrontendCustomWidget_UpdateSelection(FrontendCustomWidget* self) {
     s32 current = (s32)self->m_pItemsBegin[index].m_fValue;
     s32 target = (s32)FrontendCustomWidget_GetSelectedItemY(self);
     if (target < current) {
-        FUN_00440420(self, current - target);
+        FrontendCustomWidget_ScrollUp(self, current - target);
     } else if (current < target) {
-        FUN_004404e8(self, target - current);
+        FrontendCustomWidget_ScrollDown(self, target - current);
     }
     if (FUN_002874e0(CPad::GetPad(0)) != 0) {
         index = self->m_nSelected + 1;
@@ -1202,7 +1202,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_004400a0);
 INCLUDE_ASM("asm/nonmatchings/hud_tail", func_00440418);
 
 #ifdef NON_MATCHING
-void FUN_00440420(FrontendCustomWidget* self, s32 delta) {
+void FrontendCustomWidget_ScrollUp(FrontendCustomWidget* self, s32 delta) {
     s32 step = (delta >> 2) + 1;
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if (count == 0) {
@@ -1221,7 +1221,7 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_00440420);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_004404e8(FrontendCustomWidget* self, s32 delta) {
+void FrontendCustomWidget_ScrollDown(FrontendCustomWidget* self, s32 delta) {
     s32 step = (delta >> 2) + 1;
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if (count == 0) {
@@ -1264,7 +1264,7 @@ static inline void CheckedWidgetItemBounds(FrontendCustomWidget* self, s32 index
 
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_004405d8(FrontendCustomWidget* self) {
+void FrontendCustomWidget_ReorderSelection(FrontendCustomWidget* self) {
     s32 count = (s32)(self->m_pItemsEnd - self->m_pItemsBegin);
     if ((u32)count < 2) {
         return;
