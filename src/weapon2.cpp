@@ -2316,18 +2316,30 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5c20);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5d08(u8* script) {
+s32 ScriptCmd_IsCharHoldingHeavyWeapon(u8* script) __asm__("FUN_002d5d08");
+s32 ScriptCmd_IsCharHoldingHeavyWeapon(u8* script) {
+    struct WeaponSlotStub {
+        s32 m_eWeaponType;
+        u8 pad_04[0x18];
+    };
+    struct PedWeaponStub {
+        u8 pad_00[0x578];
+        WeaponSlotStub m_aWeapons[13];
+        u8 pad_6E4[0xA5];
+        s8 m_nCurrentWeapon;
+    };
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    FUN_00237fb0(ped);
-    bool bVar4 = false;
+    s32 pedHandle = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    FUN_00237fb0(pedHandle);
+    PedWeaponStub* ped = (PedWeaponStub*)pedHandle;
+    bool result = false;
     if (*D_006F4CC0 == 7) {
-        s32 w = *(s32*)(*(s8*)(ped + 0x789) * 0x1C + ped + 0x578);
-        if (w == 0x1E || w == 0x1F) {
-            bVar4 = true;
+        s32 weaponType = ped->m_aWeapons[ped->m_nCurrentWeapon].m_eWeaponType;
+        if (weaponType == 0x1E || weaponType == 0x1F) {
+            result = true;
         }
     }
-    UpdateCompareFlag(script, bVar4);
+    UpdateCompareFlag(script, result);
     return 0;
 }
 #else
@@ -2335,18 +2347,27 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5d08);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5e20(u8* script) {
+s32 ScriptCmd_SetCharFlagsAndLock(u8* script) __asm__("FUN_002d5e20");
+s32 ScriptCmd_SetCharFlagsAndLock(u8* script) {
+    struct PedFlagsStub {
+        u8 pad_00[0x48];
+        u64 m_nFlags48;
+        u8 pad_50[0xC78];
+        u64 m_nFlagsCC8;
+    };
     FUN_00254b90(script, script + 0x10, 2, D_0050DEF8);
-    s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    PedFlagsStub* ped = (PedFlagsStub*)FUN_00471788(D_00487A94, D_0050DEF8[0]);
+    const u64 mask48 = 0x7C040000ULL;
+    const u64 maskCC8 = 0x100000000000ULL;
     if (D_0050DEF8[1] == 0) {
-        *(u64*)(ped + 0x48) |= 0x7C040000ULL;
+        ped->m_nFlags48 |= mask48;
     } else {
-        *(u64*)(ped + 0x48) &= ~0x7C040000ULL;
+        ped->m_nFlags48 &= ~mask48;
     }
     if (D_0050DEF8[1] & 1) {
-        *(u64*)(ped + 0xCC8) |= 0x100000000000ULL;
+        ped->m_nFlagsCC8 |= maskCC8;
     } else {
-        *(u64*)(ped + 0xCC8) &= ~0x100000000000ULL;
+        ped->m_nFlagsCC8 &= ~maskCC8;
     }
     return 0;
 }
@@ -2355,14 +2376,20 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d5e20);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d5f50(u8* script) {
+s32 ScriptCmd_SetTargetPosition(u8* script) __asm__("FUN_002d5f50");
+s32 ScriptCmd_SetTargetPosition(u8* script) {
+    struct TargetStateStub {
+        u8 pad_00[0x1B00];
+        CVectorPad m_vecTargetPos;
+    };
     FUN_00254b90(script, script + 0x10, 3, D_0050DEF8);
+    f32* params = (f32*)D_0050DEF8;
+    CVectorPad pos(params[0], params[1], params[2]);
     if (D_0048F548 == 0) {
         FUN_00471a48();
     }
-    *(s32*)(D_0048F548 + 0x1B00) = D_0050DEF8[0];
-    *(s32*)(D_0048F548 + 0x1B04) = D_0050DEF8[1];
-    *(s32*)(D_0048F548 + 0x1B08) = D_0050DEF8[2];
+    TargetStateStub* state = (TargetStateStub*)D_0048F548;
+    state->m_vecTargetPos = pos;
     return 0;
 }
 #else
