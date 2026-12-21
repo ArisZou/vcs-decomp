@@ -3171,12 +3171,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d27a8);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2808(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_GetCarHealth(CRunningScript* script) __asm__("FUN_003d2808");
+u64 CRunningScript_GetCarHealth(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 1, params);
-    CVehicle* veh = (CVehicle*)FUN_004717d0(D_00487A98, params[0].i);
-    params[0].i = (s32)veh->m_fUnk27C;
+    CVehicle* veh = static_cast<CVehicle*>(FUN_004717d0(D_00487A98, params[0].i));
+    params[0].i = static_cast<s32>(veh->m_fHealth);
     FUN_00254f70(script, &script->m_nIp, 1);
     return 0;
 }
@@ -3185,12 +3185,12 @@ INCLUDE_ASM("asm/nonmatchings/frontend2", FUN_003d2808);
 #endif
 
 #ifdef NON_MATCHING
-// Logic-verified against ee-gcc2.95.3 (register/scheduling diff only)
-u64 FUN_003d2880(CRunningScript* script) {
-    ScriptParam* params = (ScriptParam*)D_0050DEF8;
+u64 CRunningScript_IsCarArmedWithBomb(CRunningScript* script) __asm__("FUN_003d2880");
+u64 CRunningScript_IsCarArmedWithBomb(CRunningScript* script) {
+    ScriptParam* params = reinterpret_cast<ScriptParam*>(D_0050DEF8);
     FUN_00254b90(script, &script->m_nIp, 2, params);
-    CAutomobile* veh = (CAutomobile*)FUN_004717d0(D_00487A98, params[0].i);
-    script->UpdateCompareFlag((s32)veh->m_nBombType == params[1].i);
+    CAutomobile* veh = static_cast<CAutomobile*>(FUN_004717d0(D_00487A98, params[0].i));
+    script->UpdateCompareFlag(static_cast<s32>(veh->m_nBombType) == params[1].i);
     return 0;
 }
 #else
