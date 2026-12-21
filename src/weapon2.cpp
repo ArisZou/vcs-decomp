@@ -1925,13 +1925,15 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4e90);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4ef8(u8* script) {
-    CVector v;
+s32 ProcessScriptCommandSetCoord(u8* script) __asm__("FUN_002d4ef8");
+s32 ProcessScriptCommandSetCoord(u8* script) {
+    CVector pos;
     FUN_00254b90(script, script + 0x10, 4, D_0050DEF8);
-    v.x = *(f32*)&D_0050DEF8[0];
-    v.y = *(f32*)&D_0050DEF8[1];
-    v.z = *(f32*)&D_0050DEF8[2];
-    FUN_0024e1d0(D_0050DEF8[3], &v);
+    f32* floatParams = reinterpret_cast<f32*>(D_0050DEF8);
+    pos.x = floatParams[0];
+    pos.y = floatParams[1];
+    pos.z = floatParams[2];
+    FUN_0024e1d0(D_0050DEF8[3], &pos);
     return 0;
 }
 #else
@@ -1939,16 +1941,17 @@ INCLUDE_ASM("asm/nonmatchings/weapon2", FUN_002d4ef8);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_002d4f60(u8* script) {
+s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) __asm__("FUN_002d4f60");
+s32 ProcessScriptCommandIsPedInCurrentVehicle(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
-    bool bVar3 = false;
+    bool isInVehicle = false;
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
-    s32* obj = (s32*)FUN_00237fb0(ped);
-    if (FUN_00219d50(*obj) != 0) {
-        s32 veh = *(s32*)(*obj + 0x480);
-        bVar3 = (veh != 0 && veh == D_004CD358);
+    s32* pedObj = reinterpret_cast<s32*>(FUN_00237fb0(ped));
+    if (FUN_00219d50(*pedObj) != 0) {
+        s32 vehicle = *reinterpret_cast<s32*>(*pedObj + 0x480);
+        isInVehicle = (vehicle != 0 && vehicle == D_004CD358);
     }
-    UpdateCompareFlag(script, bVar3);
+    UpdateCompareFlag(script, isInVehicle);
     return 0;
 }
 #else
@@ -1962,7 +1965,8 @@ s32 FUN_002d5068(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_002d50a8(u8* script) {
+s32 ProcessScriptCommandCheckPedFlag(u8* script) __asm__("FUN_002d50a8");
+s32 ProcessScriptCommandCheckPedFlag(u8* script) {
     FUN_00254b90(script, script + 0x10, 1, D_0050DEF8);
     s32 ped = FUN_00471788(D_00487A94, D_0050DEF8[0]);
     FUN_00237fb0(ped);
