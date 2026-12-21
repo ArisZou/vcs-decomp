@@ -2014,7 +2014,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030bc70);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90 (register/scheduling diff only)
-extern "C" bool FUN_0030bd98(void* a, void* b, UnkPowerUpB418* cur, UnkPowerUpB418* prev) {
+extern "C" bool WritePowerUpSyncDiff(PowerUpSyncEntity* entity, PowerUpBitWriter* writer, UnkPowerUpB418* cur, UnkPowerUpB418* prev) __asm__("FUN_0030bd98");
+extern "C" bool WritePowerUpSyncDiff(PowerUpSyncEntity* entity, PowerUpBitWriter* writer, UnkPowerUpB418* cur, UnkPowerUpB418* prev) {
     u32 diff = 0;
     if (cur->m_vecPos.x != prev->m_vecPos.x ||
         cur->m_vecPos.y != prev->m_vecPos.y ||
@@ -2028,7 +2029,7 @@ extern "C" bool FUN_0030bd98(void* a, void* b, UnkPowerUpB418* cur, UnkPowerUpB4
         diff |= 8;
     }
     if (diff != 0) {
-        FUN_0030be60(a, b, cur, (u8)diff);
+        FUN_0030be60(entity, writer, cur, (u8)diff);
         return true;
     }
     return false;
@@ -2039,9 +2040,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030bd98);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030be60(void* entityRaw, void* writerRaw, UnkPowerUpB418* state, u8 flags) {
-    PowerUpSyncEntity* entity = (PowerUpSyncEntity*)entityRaw;
-    PowerUpBitWriter* writer = (PowerUpBitWriter*)writerRaw;
+extern "C" void WritePowerUpSyncData(PowerUpSyncEntity* entity, PowerUpBitWriter* writer, UnkPowerUpB418* state, u8 flags) __asm__("FUN_0030be60");
+extern "C" void WritePowerUpSyncData(PowerUpSyncEntity* entity, PowerUpBitWriter* writer, UnkPowerUpB418* state, u8 flags) {
     writer->WriteU8(flags);
     if (flags & 1) {
         u16 modelIndex = entity->m_nModelIndex;
@@ -2066,7 +2066,8 @@ INCLUDE_ASM("asm/nonmatchings/powerups", FUN_0030be60);
 
 #ifdef NON_MATCHING
 // Logic-verified against SLUS_215.90
-extern "C" void FUN_0030bf90(PowerUpSyncEntity* entity, PowerUpBitReader* reader, UnkPowerUpB418* state) {
+extern "C" void ReadPowerUpSyncData(PowerUpSyncEntity* entity, PowerUpBitReader* reader, UnkPowerUpB418* state) __asm__("FUN_0030bf90");
+extern "C" void ReadPowerUpSyncData(PowerUpSyncEntity* entity, PowerUpBitReader* reader, UnkPowerUpB418* state) {
     u8 flags = *reader->m_pCursor++;
     if (flags & 1) {
         u8 lo = reader->m_pCursor[0];
