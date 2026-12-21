@@ -651,10 +651,10 @@ extern "C" {
     void SetPedMoveSpeedRatio(f32 speedRatio = 0, struct TaskPed* ped = 0) __asm__("FUN_00218400");
     void SetPedTaskTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_00218478");
     void SetPedTaskTargetPos(struct TaskPed* ped = 0, f32* targetPos = 0) __asm__("FUN_00218500");
-    void FUN_002185d0(s32 param_1 = 0, s64 param_2 = 0);
+    void SetPedSecondaryTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002185d0");
     void FUN_00218640(s32 param_1 = 0, f32 * param_2 = 0);
-    void FUN_002186b0(s32 param_1 = 0, s64 param_2 = 0);
-    void FUN_002186e8(s32 param_1 = 0, s64 param_2 = 0);
+    void SetPedTaskValue408(struct TaskPed* ped = 0, s32 value = 0) __asm__("FUN_002186b0");
+    void SetPedLookTargetEntity(struct TaskPed* ped = 0, struct TaskMatrixEntity* target = 0) __asm__("FUN_002186e8");
     void FUN_00218738(s32 param_1 = 0, u32 * param_2 = 0);
     void FUN_00218750(s32 param_1 = 0);
     u32 FUN_00218758(s32 param_1 = 0);
@@ -1050,10 +1050,16 @@ struct TaskPed {
   s8 moveSpeedTier;
   u8 pad_37C[0x08];
   u32 taskFlags384;
-  u8 pad_388[0xB8];
+  u8 pad_388[0x80];
+  s32 taskValue408;
+  u8 pad_40C[0x34];
   f32 moveTargetPos[4];
   TaskMatrixEntity* moveTargetEntity;
-  u8 pad_454[0x2C];
+  u8 pad_454[0x08];
+  TaskMatrixEntity* secondaryTargetEntity;
+  u8 pad_460[0x08];
+  TaskMatrixEntity* lookTargetEntity;
+  u8 pad_46C[0x14];
   TaskPedVehicle* vehicle;
   u8 pad_484[0xF0];
   TaskPedWeapon weapons[1];
@@ -1860,19 +1866,17 @@ void SetPedTaskTargetPos(TaskPed* ped, f32* targetPos) {
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_00218500);
 #endif
 #ifdef NON_MATCHING
-void FUN_002185d0(s32 param_1, s64 param_2)
-{
-  if (*(s32 *)(param_1 + 0x45c) != 0) {
-    FUN_0036d4f8(*(s32 *)(param_1 + 0x45c),param_1 + 0x45c);
+void SetPedSecondaryTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
+  if (ped->secondaryTargetEntity != NULL) {
+    FUN_0036d4f8((s32)ped->secondaryTargetEntity, (s32)&ped->secondaryTargetEntity);
   }
-  *(s32 *)(param_1 + 0x45c) = (s32)param_2;
-  if (param_2 != 0) {
-    FUN_0036d480(param_2,param_1 + 0x45c);
+  ped->secondaryTargetEntity = target;
+  if (target != NULL) {
+    FUN_0036d480((u64)target, (s32)&ped->secondaryTargetEntity);
   }
-  if ((D_0048A638 != 0) && (param_2 == 0)) {
-    FUN_0017aca8(param_1 + 0x360);
+  if ((D_0048A638 != 0) && (target == NULL)) {
+    FUN_0017aca8((s32)ped->taskState360);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002185d0);
@@ -1888,28 +1892,24 @@ void FUN_00218640(s32 param_1, f32 * param_2)
 }
 __asm__(".balign 8\n");
 #ifdef NON_MATCHING
-void FUN_002186b0(s32 param_1, s64 param_2)
-{
-  *(s32 *)(param_1 + 0x408) = (s32)param_2;
-  if ((D_0048A638 != 0) && (param_2 == 0)) {
-    FUN_0017aca8(param_1 + 0x360);
+void SetPedTaskValue408(TaskPed* ped, s32 value) {
+  ped->taskValue408 = value;
+  if ((D_0048A638 != 0) && (value == 0)) {
+    FUN_0017aca8((s32)ped->taskState360);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002186b0);
 #endif
 #ifdef NON_MATCHING
-void FUN_002186e8(s32 param_1, s64 param_2)
-{
-  if (*(s32 *)(param_1 + 0x468) != 0) {
-    FUN_0036d4f8(*(s32 *)(param_1 + 0x468),param_1 + 0x468);
+void SetPedLookTargetEntity(TaskPed* ped, TaskMatrixEntity* target) {
+  if (ped->lookTargetEntity != NULL) {
+    FUN_0036d4f8((s32)ped->lookTargetEntity, (s32)&ped->lookTargetEntity);
   }
-  *(s32 *)(param_1 + 0x468) = (s32)param_2;
-  if (param_2 != 0) {
-    FUN_0036d480(param_2,param_1 + 0x468);
+  ped->lookTargetEntity = target;
+  if (target != NULL) {
+    FUN_0036d480((u64)target, (s32)&ped->lookTargetEntity);
   }
-  return;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/tasks", FUN_002186e8);
@@ -6415,7 +6415,7 @@ LAB_0021fd3c:
       FUN_0036d480(param_2,iVar9 + 0x6b4);
       FUN_001ef918(param_1,0);
       if (*(s32 *)(iVar9 + 0x8c4) == 9) {
-        FUN_002185d0(param_1,param_2);
+        SetPedSecondaryTargetEntity((TaskPed*)param_1, (TaskMatrixEntity*)param_2);
       }
       iVar4 = FUN_0024a430();
       if ((iVar4 == param_2) && ((*(u64 *)(iVar9 + 0x1d0) & 0x40) != 0)) {
