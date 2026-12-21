@@ -4067,18 +4067,19 @@ s32 FUN_00417b50(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00417bc0(u8* script) {
+s32 SetCharUsePedNodeSeek(u8* script) __asm__("FUN_00417bc0");
+s32 SetCharUsePedNodeSeek(u8* script) {
     CollectParameters(script, 2);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
-        ped[0x379] = 0x1E;
-        ped[0x378] = 0xF;
+        ped->bUsePedNodeSeek = 0;
+        ped->m_pathFind.m_nUnk19 = 0x1E;
+        ped->m_pathFind.m_nUnk18 = 0x0F;
     } else {
         FUN_00218750(ped);
-        *(u64*)(ped + 0x1C8) |= 0x40000000ULL;
-        ped[0x379] = 0xF;
-        ped[0x378] = 2;
+        ped->bUsePedNodeSeek = 1;
+        ped->m_pathFind.m_nUnk19 = 0x0F;
+        ped->m_pathFind.m_nUnk18 = 2;
     }
     return 0;
 }
@@ -4110,29 +4111,22 @@ s32 FUN_00417cf0(u8* script) {
 }
 
 #ifdef NON_MATCHING
-s32 FUN_00417d78(u8* script) {
+s32 SetCharAvoidance(u8* script) __asm__("FUN_00417d78");
+s32 SetCharAvoidance(u8* script) {
     CollectParameters(script, 4);
-    u8* ped = GetPed(PARAM_I(0));
+    CPed* ped = reinterpret_cast<CPed*>(GetPed(PARAM_I(0)));
     if (PARAM_I(1) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x40000000ULL;
-        ped[0x379] = 0x1E;
-        ped[0x378] = 0xF;
+        ped->bUsePedNodeSeek = 0;
+        ped->m_pathFind.m_nUnk19 = 0x1E;
+        ped->m_pathFind.m_nUnk18 = 0x0F;
     } else {
         FUN_00218750(ped);
-        *(u64*)(ped + 0x1C8) |= 0x40000000ULL;
-        ped[0x379] = 0xF;
-        ped[0x378] = 2;
+        ped->bUsePedNodeSeek = 1;
+        ped->m_pathFind.m_nUnk19 = 0x0F;
+        ped->m_pathFind.m_nUnk18 = 2;
     }
-    if (PARAM_I(2) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x100000000ULL;
-    } else {
-        *(u64*)(ped + 0x1C8) |= 0x100000000ULL;
-    }
-    if (PARAM_I(3) == 0) {
-        *(u64*)(ped + 0x1C8) &= ~0x80000000ULL;
-    } else {
-        *(u64*)(ped + 0x1C8) |= 0x80000000ULL;
-    }
+    ped->bPathAvoidanceEnabled = (PARAM_I(2) != 0);
+    ped->bAvoidanceUpdateEnabled = (PARAM_I(3) != 0);
     return 0;
 }
 #else
@@ -4161,13 +4155,21 @@ s32 FUN_00417f28(u8* script) {
 __asm__(".balign 8\n");
 
 #ifdef NON_MATCHING
-s32 FUN_00417f98(u8* script) {
+s32 SetAreaBoundsCommand(u8* script) __asm__("FUN_00417f98");
+s32 SetAreaBoundsCommand(u8* script) {
     CollectParameters(script, 6);
-    f32 x1 = PARAM_F(0), y1 = PARAM_F(1), z1 = PARAM_F(2);
-    f32 x2 = PARAM_F(3), y2 = PARAM_F(4), z2 = PARAM_F(5);
-    f32 minX = x2 < x1 ? x2 : x1, maxX = x2 < x1 ? x1 : x2;
-    f32 minY = y2 < y1 ? y2 : y1, maxY = y2 < y1 ? y1 : y2;
-    f32 minZ = z2 < z1 ? z2 : z1, maxZ = z2 < z1 ? z1 : z2;
+    f32 x1 = PARAM_F(0);
+    f32 y1 = PARAM_F(1);
+    f32 z1 = PARAM_F(2);
+    f32 x2 = PARAM_F(3);
+    f32 y2 = PARAM_F(4);
+    f32 z2 = PARAM_F(5);
+    f32 minX = x2 < x1 ? x2 : x1;
+    f32 maxX = x2 < x1 ? x1 : x2;
+    f32 minY = y2 < y1 ? y2 : y1;
+    f32 maxY = y2 < y1 ? y1 : y2;
+    f32 minZ = z2 < z1 ? z2 : z1;
+    f32 maxZ = z2 < z1 ? z1 : z2;
     FUN_00198ae0(minX, minY, minZ, maxX, maxY, maxZ);
     return 0;
 }

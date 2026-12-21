@@ -386,7 +386,10 @@ struct CPedPathNode {
 };
 
 struct CPedPathFindData {
-    u8 m_data[0x24];
+    u8 m_data[0x18];            // 0x00..0x17
+    u8 m_nUnk18;                // 0x18 (CPed + 0x378)
+    u8 m_nUnk19;                // 0x19 (CPed + 0x379)
+    u8 m_pad1A[0x0A];           // 0x1A..0x23
     u32 m_nFlags;               // 0x24..0x27
 };
 
