@@ -910,8 +910,97 @@ INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026de08);
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", func_0026E480);
 
+#ifdef NON_MATCHING
+void DrawPauseMapLegend(u8* page) __asm__("FUN_0026e488");
+void DrawPauseMapLegend(u8* page) {
+    u8 rect[16];
+    u8 fontColor[4];
+    u8 bgColor[12];
+    f32 top = 45.0f;
+    f32 bottom = (static_cast<f32>(D_00488060 + 1) * 16.0f + 35.0f) + top;
+    FUN_002bf1d8(13.0f, bottom, 467.0f, top, rect);
+    FUN_003287d8(bgColor, 100, 100, 100, 190);
+    FUN_003e0b10(rect, bgColor, 1);
+
+    FUN_003f4000(1);
+    FUN_003f3c30();
+    FUN_003f40b0(0.6f);
+
+    u8* col = page + 0x54;
+    FUN_00470e40(fontColor, col[0], col[1], col[2], col[3]);
+    FUN_003f4020(fontColor);
+
+    u8* titleCol = (page[0xdc] != 0) ? (page + 0x50) : (page + 0x54);
+    FUN_00470e40(fontColor, titleCol[0], titleCol[1], titleCol[2], titleCol[3]);
+    FUN_003f4020(fontColor);
+
+    if (D_0048A2A0 == 0) {
+        D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+    }
+    u32 titleText = FUN_003fb1a8(D_0048A2A0, D_004AFD78);
+    FUN_003f3d10(titleText, 0x2b, 0x3b);
+
+    if (D_0048F3D0 == 0) {
+        FUN_00470fa8();
+    }
+    if (FUN_002af3e8(D_0048F3D0) == -1) {
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        u32 valueText = FUN_003fb1a8(D_0048A2A0, D_004AFD80);
+        FUN_003f3d10(valueText, 0x139, 0x3b);
+    } else {
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        u32 textBuf = D_0048A2A0;
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        u8* legendTable = FUN_002af3c8(D_0048F3D0);
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        s32 selectedIdx = FUN_002af3e8(D_0048F3D0);
+        const char* label = *reinterpret_cast<const char**>(legendTable + selectedIdx * 8);
+        u32 valueText = FUN_003fb1a8(textBuf, label);
+        FUN_003f3d10(valueText, 0x139, 0x3b);
+    }
+
+    s32 nextY = static_cast<s32>(static_cast<f32>(0x3b) + 16.0f);
+    if (D_00488060 != 0) {
+        u8* optCol = (page[0xdc] == 1) ? (page + 0x54) : (page + 0x50);
+        FUN_00470e40(fontColor, optCol[0], optCol[1], optCol[2], optCol[3]);
+        FUN_003f4020(fontColor);
+
+        if (D_0048A2A0 == 0) {
+            D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+        }
+        u32 optText = FUN_003fb1a8(D_0048A2A0, D_004AFD88);
+        FUN_003f3d10(optText, 0x2b, nextY);
+
+        if (D_0048F3D0 == 0) {
+            FUN_00470fa8();
+        }
+        if (FUN_002af3d0(D_0048F3D0) != 0) {
+            if (D_0048A2A0 == 0) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            u32 stateText = FUN_003fb1a8(D_0048A2A0, D_004AFD90);
+            FUN_003f3d10(stateText, 0x139, nextY);
+        } else {
+            if (D_0048A2A0 == 0) {
+                D_0048A2A0 = FUN_003fb340(FUN_002bd148(5000));
+            }
+            u32 stateText = FUN_003fb1a8(D_0048A2A0, D_004AFD80);
+            FUN_003f3d10(stateText, 0x139, nextY);
+        }
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_0026e488);
+#endif
 
 void FUN_0026e948(s32 self) {
     FUN_003a5b40();
@@ -2330,8 +2419,103 @@ __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273080);
 #endif
 
+#ifdef NON_MATCHING
+void BuildCreditsList(s32 startIdx) __asm__("FUN_00273180");
+void BuildCreditsList(s32 startIdx) {
+    char headerKey[16];
+    char lineKey[16];
+    u8 rect[16];
+
+    FUN_0045f378(headerKey, D_004AFFB0, startIdx + 1);
+    CreditsBuffer* buf = GetCreditsBuffer();
+    FUN_003fadb0(reinterpret_cast<u32>(buf), headerKey);
+
+    D_004875B4 = 0x30;
+    D_004875B0 = 1;
+    D_00510450[1] = D_00510450[0];
+
+    s32 lineIdx = 0;
+    s32 yOffset = 0;
+    s32 creditIdx = 0;
+    while (creditIdx < GetCreditsBuffer()->count) {
+        s32 nextStart = startIdx + 1;
+        FUN_0045f378(lineKey, D_004AFFC0, nextStart, lineIdx + 1);
+        if (FUN_003fb218(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey) == 0) {
+            startIdx = nextStart;
+            lineIdx = 0;
+            FUN_0045f378(lineKey, D_004AFFC0, nextStart + 1, 1);
+        }
+
+        FUN_003f4000(1);
+        FUN_003f40b0(0.6f);
+        u32 text = FUN_003fb1a8(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
+        FUN_0017a818(0.0f, 0.0f, 478.0f, 270.0f, rect);
+        s32 numLines = FUN_003f4308(text, 0, rect, 1);
+        f32 lineHeight = FUN_003f4138();
+        s32 stepY = static_cast<s32>(static_cast<f32>(numLines) * lineHeight);
+
+        CreditEntry entry;
+        entry.offsetY = static_cast<u32>(yOffset);
+        entry.text = FUN_003fb1a8(reinterpret_cast<u32>(GetCreditsBuffer()), lineKey);
+
+        u64* begin = D_00510450[0];
+        u64* end = D_00510450[1];
+        u64* cap = D_00510450[3];
+        if (end != cap) {
+            if (end != NULL) {
+                *reinterpret_cast<CreditEntry*>(end) = entry;
+            }
+            D_00510450[1] = end + 1;
+        } else {
+            s32 oldCount = end - begin;
+            s32 growCount = (oldCount != 0) ? oldCount : 1;
+            s32 newCount = oldCount + growCount;
+            u32 newBytes = static_cast<u32>(newCount) * sizeof(u64);
+
+            u64* newBegin = NULL;
+            if (newCount != 0) {
+                if (newBytes <= 0x100) {
+                    newBegin = static_cast<u64*>(FUN_0046fc98(newBytes));
+                } else {
+                    newBegin = static_cast<u64*>(FUN_002bd148(static_cast<s32>(newBytes)));
+                }
+            }
+
+            u64* dst = newBegin;
+            for (u64* src = begin; src != end; ++src, ++dst) {
+                if (dst != NULL) {
+                    *dst = *src;
+                }
+            }
+            for (s32 i = 0; i < growCount; ++i, ++dst) {
+                if (dst != NULL) {
+                    *reinterpret_cast<CreditEntry*>(dst) = entry;
+                }
+            }
+
+            if (begin != NULL) {
+                u32 oldBytes = static_cast<u32>(cap - begin) * sizeof(u64);
+                if (oldBytes <= 0x100) {
+                    FUN_0046fcf0(begin);
+                } else {
+                    FUN_002bd1a8(begin);
+                }
+            }
+
+            D_00510450[0] = newBegin;
+            D_00510450[1] = dst;
+            D_00510450[3] = newBegin + newCount;
+        }
+
+        yOffset += stepY;
+        lineIdx++;
+        creditIdx++;
+    }
+}
+#else
 __asm__(".balign 8\n");
 INCLUDE_ASM("asm/nonmatchings/stuntjumps", FUN_00273180);
+#endif
 
 #ifdef NON_MATCHING
 void ClearCreditsList(void) __asm__("FUN_00273610");
