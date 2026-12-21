@@ -323,11 +323,12 @@ void* FUN_002bd208(s32);
 void  FUN_0045cfb8(void*, s32, s32);
 s32   FUN_0043f308(void*);
 s32   FUN_0043f3f0(void*);
-void  FUN_0043fcb8(u8*);
+void  FrontendCustomWidget_OnDeactivate(FrontendCustomWidget* self) __asm__("FUN_0043fcb8");
 FrontendCustomWidget* FrontendCustomWidget_Ctor(FrontendCustomWidget* self) __asm__("FUN_0043f988");
 void FrontendCustomWidget_Dtor(FrontendCustomWidget* self, s32 flags) __asm__("FUN_0043fb88");
 void FrontendCustomWidget_OnActivate(void* self) __asm__("FUN_0043fc50");
-s32   FUN_0043fe58(u8*);
+void  FrontendCustomWidget_Update(FrontendCustomWidget* self) __asm__("FUN_0043fce0");
+s32   FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) __asm__("FUN_0043fe58");
 s32   FUN_004423b0(void*);
 s32   FUN_004427d8(void*);
 void  FUN_00442808(void*, u8*);
@@ -1013,15 +1014,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fc50);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043fcb8(u8* param_1) {
-    (*(void (***)(void))(param_1 + 0x28))[5]();
+void FrontendCustomWidget_OnDeactivate(FrontendCustomWidget* self) {
+    ((void (*)(void))self->m_vtable[5])();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fcb8);
 #endif
 
 #ifdef NON_MATCHING
-void FUN_0043fce0(FrontendCustomWidget* self) {
+void FrontendCustomWidget_Update(FrontendCustomWidget* self) {
     FUN_00411d88(self);
     void* manager = FUN_00471400();
     if (FUN_003b62d8(manager) == 1) {
@@ -1063,15 +1064,15 @@ INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fce0);
 #endif
 
 #ifdef NON_MATCHING
-s32 FUN_0043fe58(u8* param_1) {
-    s32 res = FUN_00410ab0(param_1);
-    if (res != 0) {
-        *(u32*)(param_1 + 0xDC) = *(u32*)(param_1 + 0x14);
-        *(u32*)(param_1 + 0xE8) = *(u32*)(param_1 + 0x1C);
-        *(u32*)(param_1 + 0xE0) = *(u32*)(param_1 + 0x10);
-        *(u32*)(param_1 + 0xE4) = *(u32*)(param_1 + 0x18);
+s32 FrontendCustomWidget_RefreshBounds(FrontendCustomWidget* self) {
+    s32 result = FUN_00410ab0(self);
+    if (result != 0) {
+        self->m_nUnkDC = self->m_y;
+        self->m_nUnkE8 = self->m_h;
+        self->m_nUnkE0 = self->m_x;
+        self->m_nUnkE4 = self->m_w;
     }
-    return res != 0;
+    return result != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/hud_tail", FUN_0043fe58);
